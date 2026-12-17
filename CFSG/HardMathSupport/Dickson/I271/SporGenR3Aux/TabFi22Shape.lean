@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi22L
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFiGen
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi22Small
+import CFSG.Shared.ClassicalGroups.Unitary.Simple
 
 public section
 
@@ -20,7 +21,7 @@ theorem nonempty_lSub_equiv : Nonempty (↥lSub ≃* CFSG.LieType.Multipliers.U4
 
 theorem isSimpleGroup_lSub : IsSimpleGroup ↥lSub := by
   obtain ⟨e⟩ := nonempty_lSub_equiv
-  have := isSimpleGroup_X₀
+  have := ComponentClassification.CatFC.psu_isSimpleGroup_X₀
   exact e.isSimpleGroup_congr.2 inferInstance
 
 theorem nonabelian_lSub : ∃ a b : ↥lSub, a * b ≠ b * a := by
@@ -76,7 +77,7 @@ theorem fixCard_xPerm : fixCard xPerm = 126 := card_fix_xPerm
 theorem eJP_apply (g : J) : ((eJP g : ↥fi22P) : Equiv.Perm (Fin 3510)) = Fi22Copy.iotaJ g := rfl
 
 theorem shapeRkAt_xRep_three : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (xRep 3) := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have hOP : OPrimeCoreTrivialAt 3 ↥fi22P :=
     @OPrimeCoreTrivialAt.of_mulEquiv 3 ↥fi22P _ ↥J inferInstance eJP.symm oPrimeCoreTrivialAt_Fi22J
   have hcore : GLAPPrimeCore 3 ↥(Subgroup.centralizer ({xP} : Set ↥fi22P)) = ⊥ :=
@@ -86,7 +87,7 @@ theorem shapeRkAt_xRep_three : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (xRep 
     fun _ _ _ _ e h => LeafType.of_equiv e h
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
   have hJ := @ShapeRkAt.of_equiv ↥fi22P ↥J _ _ inferInstance 3 Nat.prime_three (LeafType 3)
-    (fun _ _ => True) hGood hRk finite_J_tab eJP.symm xP hshape
+    (fun _ _ => True) hGood hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J eJP.symm xP hshape
   set t : J := eJP.symm xP with ht
   have hord : orderOf t = 3 := by rw [MulEquiv.orderOf_eq]; exact orderOf_xP
   have hiota : Fi22Copy.iotaJ t = xPerm := by
@@ -103,8 +104,8 @@ theorem shapeRkAt_xRep_three : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (xRep 
     simp only [fixN_eq_card] at hf
     interval_cases k <;> omega
   subst hk3
-  have h2 := @ShapeRkAt.of_equiv ↥J ↥J _ finite_J_tab inferInstance 3 Nat.prime_three
-    (LeafType 3) (fun _ _ => True) hGood hRk finite_J_tab (MulAut.conj c) t hJ
+  have h2 := @ShapeRkAt.of_equiv ↥J ↥J _ CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three
+    (LeafType 3) (fun _ _ => True) hGood hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J (MulAut.conj c) t hJ
   rw [MulAut.conj_apply, hc] at h2
   exact h2
 
@@ -116,7 +117,7 @@ theorem shapeRkAt_xRep {k : ℕ} (hk : k < 4) :
   · exact Or.inl (tabFi22_pConstrained_xRep (by omega))
 
 theorem centShapeRk_J : CentShapeRk 3 (LeafType 3) (fun _ _ => True) J := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hGood : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → LeafType 3 T → LeafType 3 T' :=
     fun _ _ _ _ e h => LeafType.of_equiv e h
@@ -125,8 +126,8 @@ theorem centShapeRk_J : CentShapeRk 3 (LeafType 3) (fun _ _ => True) J := by
   have hord : orderOf k = 3 := orderOf_eq_prime hk3 hk1
   obtain ⟨j, hj4, hconj⟩ := fi22_classify k hord
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
-  have h := @ShapeRkAt.of_equiv ↥J ↥J _ finite_J_tab inferInstance 3 Nat.prime_three
-    (LeafType 3) (fun _ _ => True) hGood hRk finite_J_tab (MulAut.conj c⁻¹) (xRep j)
+  have h := @ShapeRkAt.of_equiv ↥J ↥J _ CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three
+    (LeafType 3) (fun _ _ => True) hGood hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J (MulAut.conj c⁻¹) (xRep j)
     (shapeRkAt_xRep hj4)
   have hk : (MulAut.conj c⁻¹) (xRep j) = k := by
     rw [MulAut.conj_apply, ← hc]
@@ -135,14 +136,14 @@ theorem centShapeRk_J : CentShapeRk 3 (LeafType 3) (fun _ _ => True) J := by
   exact h
 
 theorem leafShape_Fi22 : LeafShape .Fi22 3 := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have : Finite CFSG.Blueprint.NativeSporadic.Fi22 :=
     Finite.of_equiv J (CFSG.Sporadic.Fi22.fi22EquivJ.symm.toEquiv)
   have hGood : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → LeafType 3 T → LeafType 3 T' :=
     fun _ _ _ _ e h => LeafType.of_equiv e h
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
   exact CentShape.of_centShapeRk (@CentShapeRk.of_equiv ↥J CFSG.Blueprint.NativeSporadic.Fi22
-    inferInstance finite_J_tab inferInstance 3 Nat.prime_three (LeafType 3) (fun _ _ => True)
+    inferInstance CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three (LeafType 3) (fun _ _ => True)
     hGood hRk inferInstance CFSG.Sporadic.Fi22.fi22EquivJ.symm centShapeRk_J)
 
 end ClassAJ

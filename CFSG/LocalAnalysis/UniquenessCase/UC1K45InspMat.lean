@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,14 +21,6 @@ theorem orderOf_mk_eq_three {x : SL(2, K)} (h3 : x ^ 3 ∈ Subgroup.center SL(2,
   · intro h; exact h1 ((QuotientGroup.eq_one_iff _).1 h)
 
 theorem not_mem_center_of_entry10 {x : SL(2, K)} (h : (x : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0) :
-    x ∉ Subgroup.center SL(2, K) := by
-  intro hx
-  obtain ⟨r, -, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
-  apply h
-  rw [← hr]
-  simp [Matrix.scalar_apply]
-
-theorem not_mem_center_of_entry01 {x : SL(2, K)} (h : (x : Matrix (Fin 2) (Fin 2) K) 0 1 ≠ 0) :
     x ∉ Subgroup.center SL(2, K) := by
   intro hx
   obtain ⟨r, -, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
@@ -193,9 +186,9 @@ theorem exists_pair_torus (l : Kˣ) (hodd : Odd (orderOf l)) (hne : l ≠ 1) :
     simpa [a] using htr
   have hbtr : (b : Matrix (Fin 2) (Fin 2) K) 0 0 + (b : Matrix (Fin 2) (Fin 2) K) 1 1 = -1 := by
     simpa [b] using htrb
-  have ha_nc : a ∉ Subgroup.center SL(2, K) := not_mem_center_of_entry01 (by simp [a])
+  have ha_nc : a ∉ Subgroup.center SL(2, K) := not_mem_center_of_apply_zero_one_ne_zero (by simp [a])
   have hb_nc : b ∉ Subgroup.center SL(2, K) :=
-    not_mem_center_of_entry01 (by simp [b])
+    not_mem_center_of_apply_zero_one_ne_zero (by simp [b])
   have hz : orderOf z = orderOf l := orderOf_injective _ (diag2Hom_injective) l
   refine ⟨QuotientGroup.mk a, QuotientGroup.mk b,
     orderOf_mk_eq_three (by rw [cube_eq_one_of_trace a hatr]; exact Subgroup.one_mem _) ha_nc,

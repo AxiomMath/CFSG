@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.FiveReflection
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -155,8 +156,6 @@ lemma sum_pair_eq {k n : ℕ} (hn : k + 1 = 2 * n) (g : Fin (k + 1) → ZMod 5) 
         (⟨j.1 + n, by omega⟩ : Fin (k + 1)) by
       ext; simp]
 
-lemma two_ne_zero_zmod5 : (2 : ZMod 5) ≠ 0 := by decide
-
 lemma zmod5_pair_sq' (a b : ZMod 5) : (a + 2 * b) * (a + (-2) * b) = a ^ 2 + b ^ 2 := by
   rw [show a + (-2 : ZMod 5) * b = a - 2 * b by ring]
   exact zmod5_pair_sq a b
@@ -182,7 +181,7 @@ lemma fiveScaleLast_eq_zero {k : ℕ} {w : Fin (k + 1) → ZMod 5}
   simp only [fiveScaleLast, fiveScaleCoordLast, LinearMap.pi_apply, Pi.zero_apply] at h
   by_cases hi : i = Fin.last k
   · rw [ite_eq_left hi] at h
-    exact zmod5_mul_eq_zero two_ne_zero_zmod5 h
+    exact zmod5_mul_eq_zero zmod5_two_ne h
   · rw [ite_eq_right hi] at h
     exact h
 

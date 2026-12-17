@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveOrbit
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveBound
 public import CFSG.Quasithin.Recognition.M12AscTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,33 +18,10 @@ open Subgroup CFSG.Semidihedral.Principal.PrimewiseScalar
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-theorem card_inf_centralizer_conj {U : Subgroup G} {g : G} (hg : g ∈ normalizer (U : Set G))
-    (a : G) :
-    Nat.card (U ⊓ centralizer ({g * a * g⁻¹} : Set G) : Subgroup G) =
-      Nat.card (U ⊓ centralizer ({a} : Set G) : Subgroup G) := by
-  have key : ∀ (g a : G), g ∈ normalizer (U : Set G) →
-      Nat.card (U ⊓ centralizer ({a} : Set G) : Subgroup G) ≤
-        Nat.card (U ⊓ centralizer ({g * a * g⁻¹} : Set G) : Subgroup G) := by
-    intro g a hg
-    rw [← Subgroup.card_map_of_injective (K := U ⊓ centralizer ({a} : Set G))
-      (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective]
-    apply Subgroup.card_le_of_le
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨hxU, hxa⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxU, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hxa ⊢
-    change g * x * g⁻¹ * (g * a * g⁻¹) = g * a * g⁻¹ * (g * x * g⁻¹)
-    calc g * x * g⁻¹ * (g * a * g⁻¹) = g * (x * a) * g⁻¹ := by group
-      _ = g * (a * x) * g⁻¹ := by rw [hxa]
-      _ = g * a * g⁻¹ * (g * x * g⁻¹) := by group
-  refine le_antisymm ?_ (key g a hg)
-  have := key g⁻¹ (g * a * g⁻¹) (inv_mem hg)
-  rwa [show g⁻¹ * (g * a * g⁻¹) * g⁻¹⁻¹ = a by group] at this
-
 theorem card_eq_two_mul_inf {V X₀ Y : Subgroup G} (hX₀ : X₀ ≤ V)
     (hV : V ≤ normalizer (X₀ : Set G)) (hcard : Nat.card V = 2 * Nat.card X₀) (hY : Y ≤ V)
     (hYX : ¬ Y ≤ X₀) : Nat.card Y = 2 * Nat.card (Y ⊓ X₀ : Subgroup G) := by
-  have h1 := card_sup_mul_card_inf (hY.trans hV)
+  have h1 := nfCard_sup_mul_card_inf (hY.trans hV)
   have h2 : Nat.card (Y ⊔ X₀ : Subgroup G) ∣ 2 * Nat.card X₀ :=
     hcard ▸ Subgroup.card_dvd_of_le (sup_le hY hX₀)
   obtain ⟨d, hd⟩ := Subgroup.card_dvd_of_le (le_sup_right : X₀ ≤ Y ⊔ X₀)
@@ -104,11 +87,11 @@ theorem normalizer_N_inf_H_le (h : Hyp fr) :
   obtain ⟨hgN, hgz⟩ := Subgroup.mem_inf.mp hg
   refine Subgroup.mem_inf.mpr ⟨?_, hgz⟩
   rw [← h.p11.N_inf_centralizer_z]
-  exact inf_mem_normalizer hgN
+  exact mem_normalizer_inf_of_mem hgN
     (mem_normalizer_centralizer_singleton (Subgroup.mem_centralizer_singleton_iff.mp hgz))
 
 theorem card_E_sup_K (_h : Hyp fr) : Nat.card (fr.E ⊔ fr.K : Subgroup G) = 1296 := by
-  rw [sup_comm, card_sup_of_inf_eq_bot fr.K_le_normalizer (by rw [inf_comm]; exact fr.E_inf_K),
+  rw [sup_comm, card_sup_mul fr.K_le_normalizer (by rw [inf_comm]; exact fr.E_inf_K),
     fr.card_K, fr.card_E]
 
 theorem card_dvd_of_le_V_H (h : Hyp fr) {D : Subgroup G}
@@ -144,9 +127,9 @@ theorem conj_t_not_mem_Q (h : Hyp fr) {a : G} (ha : a ∈ normalizer (fr.N : Set
     a⁻¹ * fr.t * a ∉ fr.Q := by
   intro hQ
   have h2 : orderOf (a⁻¹ * fr.t * a) = 2 := by
-    rw [show a⁻¹ * fr.t * a = a⁻¹ * fr.t * a⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, fr.orderOf_t]
+    rw [show a⁻¹ * fr.t * a = a⁻¹ * fr.t * a⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, fr.orderOf_t]
   have hz := fr.eq_z_of_mem_Q _ hQ h2
-  obtain ⟨x, hxA, hxP⟩ := IsConcreteLE.not_le_iff_exists.mp h.p10.not_At_le
+  obtain ⟨x, hxA, hxP⟩ := not_le_iff_exists_mem_notMem.mp h.p10.not_At_le
   rw [Subgroup.mem_centralizer_iff] at hxP
   push Not at hxP
   obtain ⟨p, hp, hpx⟩ := hxP
@@ -177,7 +160,7 @@ theorem card_U_inf_t_eq_tz (h : Hyp fr) :
     Nat.card (fr.U ⊓ centralizer ({fr.t * z} : Set G) : Subgroup G) =
       Nat.card (fr.U ⊓ centralizer ({fr.t} : Set G) : Subgroup G) := by
   rw [← h.ℓ_sq_conj_t]
-  exact card_inf_centralizer_conj (h.V_le_normalizer_U h.ℓ_sq_mem_normalizer_N) _
+  exact card_inf_centralizer_conj' (h.V_le_normalizer_U h.ℓ_sq_mem_normalizer_N) _
 
 theorem bw (h : Hyp fr) {W : Subgroup G} (htW : fr.t ∈ normalizer (W : Set G))
     (hzW : z ∈ normalizer (W : Set G)) (hW : Odd (Nat.card W)) :
@@ -220,7 +203,7 @@ theorem card_U (h : Hyp fr) : Nat.card fr.U = 3 ^ 9 := by
       omega)
     h.t_mul_t h.t_mem_L fun a ha => h.conj_t_not_mem_Q ha
   have hVX₀ : V ≤ normalizer (X₀ : Set G) := fun x hx =>
-    CFSG.Walter.J1.mem_normalizer_of_conj_mem fun w hw => hX₀n x hx w hw
+    mem_normalizer_of_forall fun w hw => hX₀n x hx w hw
   have hX₀c : Nat.card X₀ = 3 ^ 9 * 8 := by
     rw [h.card_normalizer_N] at hX₀card
     omega
@@ -269,7 +252,7 @@ theorem card_U (h : Hyp fr) : Nat.card fr.U = 3 ^ 9 := by
         exact Subgroup.mem_inf.mpr ⟨hxU, (Subgroup.mem_inf.mp hxD).2⟩
       · obtain ⟨hxU, hxz⟩ := Subgroup.mem_inf.mp hx
         exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hUX₀ hxU, hxz⟩, hxU⟩
-    have hprod := card_sup_mul_card_inf hDU
+    have hprod := nfCard_sup_mul_card_inf hDU
     rw [hsup, hinf, hX₀c, ha] at hprod
     obtain ⟨b, hba, hb⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
       (ha ▸ Subgroup.card_dvd_of_le (inf_le_left : fr.U ⊓ centralizer ({z} : Set G) ≤ fr.U))

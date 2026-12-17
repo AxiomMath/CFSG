@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.K1R.OddConfig
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddOrthogonal
+import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -342,7 +344,7 @@ theorem split_case_false_noFour {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
       T.toLinearMap) : TauCeti.QuadraticMap.orthogonalGroup Q).val := fun y hy => by
     rw [← hι, MulEquiv.apply_symm_apply]
   rcases LocalAnalysis.ComponentInitial.CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-      (LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent E hY₁) with h2 | h1
+      (LocalCores.isComponent_map_mulEquiv E hY₁) with h2 | h1
   ·
     have h2' : ∀ x ∈ Y₁, (E x).2 = 1 := fun x hx => h2 _ (Subgroup.mem_map_of_mem _ hx)
     obtain ⟨ρ₁, hρ₁i, hρ₁c, -⟩ := OddClassSelector.restrict_component E hY₁ h2'
@@ -436,7 +438,7 @@ theorem coordinate_false_noFour {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (h
   set τ₀ := coordinateSemilinearMap g.val with hτ₀
   have hYl : CFSG.Assembly.IsComponentOf (Y.map J)
       (TauCeti.QuadraticMap.orthogonalGroup Q ⊓ commutant τ₀) := by
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective J hJi hY
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective J hJi hY
     rw [OddClassSelector.map_derivedLinear_fixed] at h1
     have hle : orthogonalOmega Q ⊓ commutant τ₀ ≤
         TauCeti.QuadraticMap.orthogonalGroup Q ⊓ commutant τ₀ :=
@@ -533,7 +535,7 @@ theorem coordinate_false_noFour {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (h
     have hc0 : c' ≠ 0 := by
       rintro rfl
       have h0 := LinearMap.congr_fun hc' (Pi.single ⟨0, by omega⟩ 1)
-      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_coe,
+      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.map_eq_zero_iff] at h0
       simpa using congrFun h0 ⟨0, by omega⟩
     apply hlin hσ1 (Units.mk0 c' hc0)
@@ -543,7 +545,7 @@ theorem coordinate_false_noFour {F : Type} [Field F] [Finite F] {ℓ e : ℕ} (h
       Aₗ v
     rw [LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
     have := LinearMap.congr_fun hc' v
-    rw [LinearEquiv.coe_coe] at this
+    rw [LinearEquiv.coe_toLinearMap] at this
     rw [this]
     rfl
   exact similitude_case_false_noFour hℓ hℓ2 he hF (by omega) hQ Aₗ c (multiplier Q g) hsquare
@@ -617,6 +619,6 @@ theorem innerKernelSelector_oddOrthogonal :
   intro D _ _ _ ⟨t, r, p, f, ht, hp, hM⟩ n hn K _ _ hK α hα _ S hSα hSn hSK hnf
   exact OddOrthogonalInner.odd_orthogonal_noFour_exclusion K hn
     (by rw [Nat.card_eq_fintype_card, hK]) α hα (noFourConfig_of_data hn hK hSα hSn hSK hnf) ht p
-    f r hp (statedClassicalModel_of_lieModel (by rcases ht with rfl | rfl | rfl <;> decide) hM)
+    f r hp (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by rcases ht with rfl | rfl | rfl <;> decide) hM)
 
 end CFSG.CGT.PushingUpLit.K1R

@@ -11,16 +11,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_map_conj (U : Subgroup G) (g a : G) :
-    (U.map (MulAut.conj g).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      U.map (MulAut.conj (a * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    mul_inv_rev]
-  group
-
 variable [Finite G]
 
 theorem conjugate_eq_of_le_sylow (T : Sylow 2 G) (U : Subgroup G)
@@ -84,7 +74,7 @@ theorem inf_conjugate_normalizer_eq_bot (T : Sylow 2 G) (U : Subgroup G)
     rw [← hRmap]
     exact Subgroup.map_mono (le_sup_left.trans hR)
   have hVmapU : V.map (MulAut.conj a).toMonoidHom = U := by
-    have hcomp := map_conj_map_conj U g a
+    have hcomp := Subgroup.map_conj_map_conj U g a
     change V.map (MulAut.conj a).toMonoidHom =
       U.map (MulAut.conj (a * g)).toMonoidHom at hcomp
     rw [hcomp] at hVmapT ⊢

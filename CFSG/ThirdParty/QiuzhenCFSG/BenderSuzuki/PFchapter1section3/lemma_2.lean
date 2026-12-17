@@ -6,6 +6,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_2
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_1_d
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.Basic
 
 namespace CFSG
 end CFSG
@@ -31,24 +33,6 @@ private theorem lemma_2_rightConjugateSet_empty
     cases hx
   · intro hy
     cases hy
-
-private theorem lemma_2_rightConjugateSet_comp
-    {G : Type*} [Group G] (X : Set G) (g h : G) :
-    rightConjugateSet (rightConjugateSet X g) h =
-      rightConjugateSet X (g * h) := by
-  ext y
-  constructor
-  · intro hy
-    rcases hy with ⟨z, hz, hyz⟩
-    rcases hz with ⟨x, hx, hzx⟩
-    refine ⟨x, hx, ?_⟩
-    rw [hyz, hzx]
-    simp [rightConjugateElem, mul_assoc]
-  · intro hy
-    rcases hy with ⟨x, hx, hyx⟩
-    refine ⟨rightConjugateElem x g, ⟨x, hx, rfl⟩, ?_⟩
-    rw [hyx]
-    simp [rightConjugateElem, mul_assoc]
 
 private theorem lemma_2_rightConjugateSet_eq_self_of_mem_centralizer
     {G : Type*} [Group G] {Y : Set G} {h : G}
@@ -89,12 +73,6 @@ private theorem lemma_2_same_conjugate_after_centralizer_adjustment
     _ = rightConjugateSet X (g * h) :=
       lemma_2_rightConjugateSet_comp X g h
 
-private theorem lemma_2_rightConjugate_comp_subgroup
-    {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    rightConjugate (rightConjugate H g) h =
-      rightConjugate H (g * h) := by
-  simp [rightConjugate, Subgroup.conjBy_conjBy, mul_inv_rev]
-
 private theorem lemma_2_fixed_of_closure
     {G Ω : Type*} [Group G] [MulAction G Ω] {X : Set G} {ω : Ω}
     (hfix : ∀ x : G, x ∈ X → x • ω = ω) :
@@ -133,36 +111,6 @@ private theorem lemma_2_mem_rightConjugate_iff_conj_mem
     rw [rightConjugate, Subgroup.conjBy, Subgroup.mem_map]
     refine ⟨t * x * t⁻¹, hx, ?_⟩
     simp [mul_assoc]
-
-private theorem lemma_2_mem_normalizer_of_conjBy_eq
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hxconj : g * x * g⁻¹ ∈ H.conjBy g := by
-      rw [Subgroup.conjBy, Subgroup.mem_map]
-      exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [h] using hxconj
-  · intro hx
-    have h_inv : H.conjBy g⁻¹ = H := by
-      simpa [h] using (Subgroup.conjBy_inv H g)
-    have hxpre : x ∈ H.conjBy g⁻¹ := by
-      rw [Subgroup.conjBy, Subgroup.mem_map]
-      refine ⟨g * x * g⁻¹, hx, ?_⟩
-      simp [mul_assoc]
-    simpa [h_inv] using hxpre
-
-private theorem lemma_2_mem_normalizer_of_rightConjugate_eq_self
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : rightConjugate H g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  apply lemma_2_mem_normalizer_of_conjBy_eq
-  have h' : H.conjBy g⁻¹ = H := by
-    simpa [rightConjugate] using h
-  simpa [h'] using (Subgroup.conjBy_inv' H g)
 
 private theorem lemma_2_conjugate_mem_normalizer_of_mem_rightConjugate_normalizer
     {G : Type*} [Group G] {H : Subgroup G} {t a : G}
@@ -218,7 +166,7 @@ private theorem lemma_2_mem_D_of_adjusted_stabilizers
     (htaH : rightConjugate H (t * a) = rightConjugate H t) :
     a ∈ D := by
   have haNormH : a ∈ Subgroup.normalizer (H : Set G) :=
-    lemma_2_mem_normalizer_of_rightConjugate_eq_self haH
+    ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer.invariant_subgroup_mem_normalizer haH
   have hnormH := (proposition_1_d H D Q t hsec.section2.hA.A1).2
   have haHmem : a ∈ H := by
     simpa [hnormH] using haNormH
@@ -227,10 +175,10 @@ private theorem lemma_2_mem_D_of_adjusted_stabilizers
     calc
       rightConjugate (rightConjugate H t) a =
           rightConjugate H (t * a) :=
-        lemma_2_rightConjugate_comp_subgroup H t a
+        PFchapter1section1.rightConjugate_rightConjugate H t a
       _ = rightConjugate H t := htaH
   have haNormHt : a ∈ Subgroup.normalizer ((rightConjugate H t) : Set G) :=
-    lemma_2_mem_normalizer_of_rightConjugate_eq_self hfixHt
+    ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer.invariant_subgroup_mem_normalizer hfixHt
   have htatNormH : t * a * t⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
     lemma_2_conjugate_mem_normalizer_of_mem_rightConjugate_normalizer haNormHt
   have htatH : t * a * t⁻¹ ∈ H := by
@@ -240,83 +188,6 @@ private theorem lemma_2_mem_D_of_adjusted_stabilizers
       (x := a)).mpr htatH
   rw [hsec.section2.hA.A1.D_eq]
   exact ⟨haHmem, haHt⟩
-
-private theorem lemma_2_eq_one_of_mem_odd_subgroup_of_sq_eq_one
-    {G : Type*} [Group G] [Finite G] {D : Subgroup G}
-    (hDodd : Odd (Nat.card D)) {x : G} (hxD : x ∈ D)
-    (hx2 : x ^ 2 = 1) :
-    x = 1 := by
-  let xd : D := ⟨x, hxD⟩
-  have hxd2 : xd ^ 2 = 1 := by
-    ext
-    simpa [xd] using hx2
-  have horder_two : orderOf xd ∣ 2 := orderOf_dvd_of_pow_eq_one hxd2
-  have horder_card : orderOf xd ∣ Nat.card D := orderOf_dvd_natCard xd
-  have hcop : Nat.Coprime (Nat.card D) 2 := hDodd.coprime_two_right
-  have horder_one : orderOf xd = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop horder_card horder_two
-  have hxd_one : xd = 1 := orderOf_eq_one_iff.mp horder_one
-  simpa [xd] using congrArg Subtype.val hxd_one
-
-private theorem lemma_2_rightConjugateElem_eq_self_of_mem_centralizer
-    {G : Type*} [Group G] {t x : G}
-    (ht : IsInvolution t) (hx : x ∈ Subgroup.centralizer ({t} : Set G)) :
-    rightConjugateElem x t = x := by
-  change ∀ y ∈ ({t} : Set G), y * x = x * y at hx
-  have hcomm : t * x = x * t := hx t (by simp)
-  have htt : t * t = 1 := by
-    simpa [pow_two] using ht.sq_eq_one
-  calc
-    rightConjugateElem x t = t * x * t := by
-      rw [rightConjugateElem, ht.inv_eq_self]
-    _ = x * (t * t) := by rw [hcomm, mul_assoc]
-    _ = x := by simp [htt]
-
-private theorem lemma_2_t_mem_normalizer_D
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    t ∈ Subgroup.normalizer (D : Set G) := by
-  classical
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  have ht_inv : t⁻¹ = t :=
-    hA1.involution_t.inv_eq_self
-  have ht_sq : t * t = 1 := by
-    simpa [pow_two] using hA1.involution_t.sq_eq_one
-  have hforward : ∀ d : G, d ∈ D → t * d * t⁻¹ ∈ D := by
-    intro d hdD
-    have hdInf : d ∈ H ⊓ rightConjugate H t := by
-      simpa [hA1.D_eq] using hdD
-    rw [hA1.D_eq]
-    have hdRight : d ∈ rightConjugate H t := hdInf.2
-    rcases
-      (show d ∈ H.conjBy t⁻¹ from by
-        simpa [rightConjugate] using hdRight) with
-      ⟨h, hhH, hmap⟩
-    have hd_eq : t⁻¹ * h * t = d := by
-      simpa [MulAut.conj_apply] using hmap
-    have htarget : t * d * t⁻¹ = h := by
-      calc
-        t * d * t⁻¹ = t * (t⁻¹ * h * t) * t⁻¹ := by rw [hd_eq]
-        _ = h := by simp [mul_assoc]
-    constructor
-    · simpa [htarget] using hhH
-    · change t * d * t⁻¹ ∈ H.conjBy t⁻¹
-      refine ⟨d, hdInf.1, ?_⟩
-      calc
-        (MulAut.conj t⁻¹) d = t⁻¹ * d * (t⁻¹)⁻¹ := rfl
-        _ = t * d * t⁻¹ := by simp [ht_inv]
-  constructor
-  · exact hforward d
-  · intro htdD
-    have hback := hforward (t * d * t⁻¹) htdD
-    have hcollapse : t * (t * (d * (t * t))) = d := by
-      calc
-        t * (t * (d * (t * t))) = (t * t) * (d * (t * t)) := by
-          rw [← mul_assoc]
-        _ = d := by simp [ht_sq]
-    simpa [ht_inv, hcollapse, mul_assoc] using hback
 
 public theorem lemma_2_D_mem_decompose_VK
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -344,7 +215,7 @@ public theorem lemma_2_D_mem_decompose_VK
   let Y : Subgroup G := D ⊓ Subgroup.centralizer ({t} : Set G)
   let Z : Set G := {z : G | z ∈ D ∧ rightConjugateElem z t = z⁻¹}
   have htNormD : t ∈ Subgroup.normalizer (D : Set G) :=
-    lemma_2_t_mem_normalizer_D H D Q t hsec.section2.hA.A1
+    PFchapter1section1.proposition_5_involution_t_mem_normalizer_D H D Q t hsec.section2.hA.A1
   have hbij :
       Set.BijOn (fun p : Y × Z => (p.1 : G) * (p.2 : G)) Set.univ (D : Set G) := by
     simpa [Y, Z] using
@@ -410,7 +281,7 @@ private theorem lemma_2_rightConjugateElem_eq_self_of_K_mem_of_mem_V
   have hy_anti : rightConjugateElem y t = y⁻¹ :=
     (hsec.section2.K_def y).mp hyK |>.2
   have hy_fixed : rightConjugateElem y t = y :=
-    lemma_2_rightConjugateElem_eq_self_of_mem_centralizer
+    PFchapter1section1.rightConjugateElem_eq_self_of_mem_centralizer
       hsec.section2.hA.A1.involution_t hyVpet.2
   have hy_eq_inv : y = y⁻¹ := by
     calc
@@ -423,7 +294,7 @@ private theorem lemma_2_rightConjugateElem_eq_self_of_K_mem_of_mem_V
         _ = 1 := by simp
     simpa [pow_two] using hy2mul
   have hy_one : y = 1 :=
-    lemma_2_eq_one_of_mem_odd_subgroup_of_sq_eq_one
+    eq_one_of_mem_odd_subgroup_of_sq_eq_one
       hsec.section2.hA.A1.D_odd hyD hy2
   have hy_one' : rightConjugateElem a k * a⁻¹ = 1 := by
     simpa [y] using hy_one

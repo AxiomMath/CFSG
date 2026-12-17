@@ -1,27 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.Leaves
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.OddStandard.HigherRank
 
 open CFSG.Open CFSG.Yardstones.M0362f3a873a3
-
-theorem eq_three_of_pow_lt_five {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
-    (h : p ^ f < 5) : p = 3 ∧ f = 1 := by
-  have hp5 : p < 5 := lt_of_le_of_lt (Nat.le_self_pow (by omega) p) h
-  have hp3 : p = 3 := by
-    have h2 := hp.two_le
-    interval_cases p
-    · exact absurd rfl hp2
-    · rfl
-    · exact absurd hp (by norm_num)
-  subst hp3
-  refine ⟨rfl, ?_⟩
-  by_contra hne
-  have h9 : 3 ^ 2 ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
 
 theorem hr_trichotomy {Q : Type} [Group Q] (hodd : CFSG.Blueprint.OddLieType Q)
     (hF3 : ¬ SmallF3LieQuotient Q) (hL2 : ¬ L2OrReeLieQuotient Q) :
@@ -43,7 +29,7 @@ theorem hr_trichotomy {Q : Type} [Group Q] (hodd : CFSG.Blueprint.OddLieType Q)
         exact absurd rfl hp2
     · rintro ⟨rfl, rfl⟩
       exact hL2 (Or.inl ⟨p, f, hm⟩)
-  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_lt_five hp hp2 hf (by omega)
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_lt_five hp hp2 hf (by omega)
     cases t with
     | PSL =>
       obtain ⟨hn, -, h23⟩ := hadm'

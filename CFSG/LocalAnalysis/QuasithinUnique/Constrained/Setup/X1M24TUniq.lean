@@ -1,25 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TightGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.QuasithinUnique.Setup.X1
 
 section Union
-
-theorem le_or_le_of_forall_mem {G : Type*} [Group G] {B E₁ E₂ : Subgroup G}
-    (h : ∀ x ∈ B, x ∈ E₁ ∨ x ∈ E₂) : B ≤ E₁ ∨ B ≤ E₂ := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hn1, hn2⟩ := hcon
-  obtain ⟨a, haB, haE⟩ := IsConcreteLE.not_le_iff_exists.1 hn1
-  obtain ⟨b, hbB, hbE⟩ := IsConcreteLE.not_le_iff_exists.1 hn2
-  have ha2 : a ∈ E₂ := (h a haB).resolve_left haE
-  have hb1 : b ∈ E₁ := (h b hbB).resolve_right hbE
-  rcases h (a * b) (B.mul_mem haB hbB) with hab | hab
-  · exact haE (by simpa using E₁.mul_mem hab (E₁.inv_mem hb1))
-  · exact hbE (by simpa using E₂.mul_mem (E₂.inv_mem ha2) hab)
 
 theorem card_eq_length_of_list_subgroup {S : Type} [Group S] {E : Subgroup S} {El : List S}
     (hEl : ∀ x, x ∈ E ↔ x ∈ El) (hnd : El.Nodup) : Nat.card E = El.length := by
@@ -113,7 +102,7 @@ theorem SylowData.unique64 (h : SylowData S a m Rl) (E₁ E₂ : Subgroup S) (El
         exact this
       rw [← this]
       exact hx'
-  rcases le_or_le_of_forall_mem hcov with hle | hle
+  rcases le_or_le_of_forall_mem_or hcov with hle | hle
   · exact ⟨g, Or.inl (hconj E₁ (Subgroup.eq_of_le_of_card_ge hle (by rw [hB'card, hE₁])))⟩
   · exact ⟨g, Or.inr (hconj E₂ (Subgroup.eq_of_le_of_card_ge hle (by rw [hB'card, hE₂])))⟩
 

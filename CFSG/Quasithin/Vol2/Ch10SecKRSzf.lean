@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKRSr
 public import CFSG.Quasithin.Vol2.Ch10SecKRSzb
 public import CFSG.Quasithin.Vol2.Ch10SecKRSzc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,9 +77,9 @@ theorem Conf.false_of_multi_triv (c : Conf T L I t w J) {k : ℕ}
     rw [commutatorElement_def, show v * l * v⁻¹ * l⁻¹ = v * (l * v * l⁻¹)⁻¹ by group]
     refine ⟨Subgroup.mul_mem _ hvW (Subgroup.inv_mem _ hlv), fun i hi => ?_⟩
     rw [C.map_mul v hvW _ (Subgroup.inv_mem _ hlv), C.E_inv hlv, Pi.add_apply, hS v hv l hl i hi,
-      add_self_vec]
+      inv_add_self_fin]
   have hJY : J ≤ Subgroup.normalizer (Y : Set G) := fun j hj =>
-    mem_normalizer_of_conj_mem fun y hy => ⟨C.conj_mem ⟨j, hj⟩ hy.1, fun i hi => by
+    mem_normalizer_of_forall_conj_mem fun y hy => ⟨C.conj_mem ⟨j, hj⟩ hy.1, fun i hi => by
       rw [show j * y * j⁻¹ = ((⟨j, hj⟩ : ↥J) : G) * y * ((⟨j, hj⟩ : ↥J) : G)⁻¹ from rfl,
         C.conj _ y hy.1 i, hy.2 i hi, Matrix.mulVec_zero]⟩
   have hVY : VI T L I J w ≤ Y := Conf.VI_le_of c hJY (inf_le_left.trans hV1Y)

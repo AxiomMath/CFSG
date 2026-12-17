@@ -66,7 +66,7 @@ variable {G : Type} [Group G] [Finite G] {K K' R R' : Subgroup G} {z t a c : G}
 theorem VertexW.isElemAbelian_B (hw : VertexW K K' R R' z t a c) :
     IsElemAbelian 2 (Subgroup.closure ({z, t, a} : Set G)) := by
   rw [hw.gen]
-  exact isElemAbelian_closure_three hw.hzK.sq hw.tsq hw.sq hw.zt
+  exact ConnectedA2.isElemAbelian_closure_triple hw.hzK.sq hw.tsq hw.sq hw.zt
     (Subgroup.mem_centralizer_singleton_iff.mp hw.z_cent)
     (Subgroup.mem_centralizer_singleton_iff.mp hw.t_cent)
 
@@ -79,7 +79,7 @@ theorem VertexW.typeRHyp (hw : VertexW K K' R R' z t a c) :
       K.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     exact hw.twoGroup.of_equiv (QuotientGroup.congr _ _ e
       (CFSG.ComponentClassification.OddCore.equiv_invariant e))
-  sylow := fun L hL P hP => Out.nonempty_equiv_q8'
+  sylow := fun L hL P hP => Sec13.perpB_q8_iso
     (Sec6Gen.isQuatSub_of_mem_RSet hw.hyp (mem_RSet_of_isSylow2In hL hP))
     (by rw [hw.hyp.omega3 L hL K (CoreAssembly.mem_conjClass_self K) P R hP hw.hR, hw.card8])
 
@@ -135,7 +135,7 @@ theorem isUniqueInvolution_frameKaW (hw : VertexW K K' R R' z t a c) :
       (⟨z, hw.z_cent⟩ : ↥(Subgroup.centralizer ({c} : Set G))) := by
   have hz : z ∈ tightCore (K ⊓ Subgroup.centralizer ({c} : Set G)) :=
     Subgroup.mem_subgroupOf.mp (z_mem_frameKaW hw)
-  exact isUniqueInvolution_subgroupOf (isUniqueInvolution_mono hw.hzK
+  exact isUniqueInvolution_subgroupOf (AscL62.isUniqueInvolution_of_le hw.hzK
     ((tightCore_le _).trans inf_le_left) hz) ((tightCore_le _).trans inf_le_right)
 
 theorem isUniqueInvolution_frameKa'W (hw : VertexW K K' R R' z t a c) :
@@ -143,7 +143,7 @@ theorem isUniqueInvolution_frameKa'W (hw : VertexW K K' R R' z t a c) :
       (⟨z, hw.z_cent⟩ : ↥(Subgroup.centralizer ({c} : Set G))) := by
   have hz : z ∈ tightCore (K' ⊓ Subgroup.centralizer ({c} : Set G)) :=
     Subgroup.mem_subgroupOf.mp (z_mem_frameKa'W hw)
-  exact isUniqueInvolution_subgroupOf (isUniqueInvolution_mono hw.hzK'
+  exact isUniqueInvolution_subgroupOf (AscL62.isUniqueInvolution_of_le hw.hzK'
     ((tightCore_le _).trans inf_le_left) hz) ((tightCore_le _).trans inf_le_right)
 
 theorem isUniqueInvolution_map_of_odd_coreW

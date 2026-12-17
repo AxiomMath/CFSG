@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.E6TenBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,74 +17,28 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem coe_dm' (c : Fˣ) :
-    ((dm c : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![(c : F), 0; 0, ((c⁻¹ : Fˣ) : F)] := rfl
-
-theorem coe_xm' (t : F) : ((xm t : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1] := rfl
-
 theorem dm_mul' (c c' : Fˣ) : dm c * dm c' = dm (c * c') := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_dm', coe_dm', coe_dm']
+  rw [Matrix.SpecialLinearGroup.coe_mul, SBc5SL2.coe_dm, SBc5SL2.coe_dm, SBc5SL2.coe_dm]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
-theorem dm_one' : dm (1 : Fˣ) = (1 : SL2 F) := by
-  apply Subtype.ext
-  rw [coe_dm']
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem dm_pow' (c : Fˣ) (j : ℕ) : dm c ^ j = dm (c ^ j) := by
   induction j with
-  | zero => rw [pow_zero, pow_zero, dm_one']
+  | zero => rw [pow_zero, pow_zero, SBc5SL2.dm_one]
   | succ j ih => rw [pow_succ, ih, dm_mul', pow_succ]
 
 theorem dm_mulVec_zero (c : Fˣ) (w : Fin 2 → F) :
     ((dm c : SL2 F) : Matrix (Fin 2) (Fin 2) F).mulVec w 0 = (c : F) * w 0 := by
-  rw [coe_dm']
+  rw [SBc5SL2.coe_dm]
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem eq_zero_of_xm_one_fixed {w : Fin 2 → F}
     (h : ((xm (1 : F) : SL2 F) : Matrix (Fin 2) (Fin 2) F).mulVec w = w) : w 1 = 0 := by
   have h0 := congrFun h 0
-  rw [coe_xm'] at h0
+  rw [SBc5SL2.coe_xm] at h0
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0
   exact h0
-
-theorem sl2_mul_self_eq_one_of_mulVec [CharP F 2] {A : Matrix.SpecialLinearGroup (Fin 2) F}
-    {w : Fin 2 → F} (hw : w ≠ 0) (hA : (A : Matrix (Fin 2) (Fin 2) F).mulVec w = w) :
-    A * A = 1 := by
-  have hdet := A.2
-  rw [Matrix.det_fin_two] at hdet
-  have h0 := congrFun hA 0
-  have h1 := congrFun hA 1
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0 with ha
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1 with hb
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0 with hc
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1 with hd
-  have htr : a + d = 0 := by
-    have hk0 : ((a - 1) * (d - 1) - b * c) * w 0 = 0 := by
-      linear_combination (d - 1) * h0 - b * h1
-    have hk1 : ((a - 1) * (d - 1) - b * c) * w 1 = 0 := by
-      linear_combination (a - 1) * h1 - c * h0
-    have hdet0 : (a - 1) * (d - 1) - b * c = 0 := by
-      by_contra hne
-      apply hw
-      funext i
-      fin_cases i
-      · exact (mul_eq_zero.1 hk0).resolve_left hne
-      · exact (mul_eq_zero.1 hk1).resolve_left hne
-    linear_combination -hdet0 + hdet + h2
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination a * htr - hdet - h2
-  · linear_combination b * htr
-  · linear_combination c * htr
-  · linear_combination d * htr - hdet - h2
 
 end SL2
 
@@ -130,18 +86,18 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
   have hVN : ∀ v ∈ V, v ∈ Subgroup.normalizer (L : Set G) := fun v hv =>
     mem_normalizer_of_commute_sylow hK hL hP (hQK.1 (hVQ hv)) (hVP v hv)
   have hQP : pCoreOf 2 L ≤ P := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hP
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLs).trans (C1.blockQ_le L)
-  have hUP : blockU L ≤ P := (C1.blockU_le_blockQ hLs).trans hQP
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans (Setup.Campbell.blockQ_le_self L)
+  have hUP : blockU L ≤ P := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans hQP
   have hVU : ∀ v ∈ V, ∀ u ∈ blockU L, v * u = u * v := fun v hv u hu => hVP v hv u (hUP hu)
   have hUc : ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a := (C1.elemAb2_blockU hLs).1
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) := C1.le_normalizer_blockU L
   obtain ⟨F, hFfield, hFfin, hFcard, α, hαs, hαk, β, hβs, hβk, hβe⟩ := hlin
   have hFfinite : Finite F := Finite.of_fintype F
   have hcardF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hFcard]
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hcardF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcardF
   have hker : ∀ x : ↥L, x ∈ α.ker ↔ (x : G) ∈ pCoreOf 2 L := fun x => by
     rw [hαk]
-    exact AppC.mem_pCore_iff_mem_blockQ x
+    exact ModA5.mem_pCore_iff_mem_blockQ' x
   have hσmem : ∀ v ∈ V, ∀ l : ↥L, v * (l : G) * v⁻¹ ∈ L := fun v hv l =>
     (Subgroup.mem_normalizer_iff.mp (hVN v hv) l).1 l.2
   have hαv : ∀ v (hv : v ∈ V) (l : ↥L), α ⟨v * l * v⁻¹, hσmem v hv l⟩ = α l := by
@@ -197,7 +153,7 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
       calc v * ((x : G) * s) * v⁻¹ * ((x : G) * s)⁻¹
           = v * x * v⁻¹ * (v * (s : G) * v⁻¹) * (s : G)⁻¹ * (x : G)⁻¹ := by group
         _ = v * x * v⁻¹ * (x : G)⁻¹ := by rw [hvs]; group
-    have hA2 : IsPGroup 2 A := (C1.blockQ_isPGroup L).to_le (C1.blockU_le_blockQ hLs)
+    have hA2 : IsPGroup 2 A := (C1.blockQ_isPGroup L).to_le (H13.Ch4.G2Ru.blockU_le_blockQ hLs)
     obtain ⟨k, hk⟩ := hA2.exists_card_eq
     have hcop : Nat.Coprime (Nat.card A) (P.subgroupOf L).index := by
       rw [hk]
@@ -210,7 +166,7 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
       _ = (b : G) * (l * (b : G) * l⁻¹)⁻¹ * l := by rw [h]
       _ = (b : G) * l * (b : G)⁻¹ := by group
   set P' : Subgroup ↥L := P.subgroupOf L with hP'def
-  have hP' : IsSylowTwoOf P' (⊤ : Subgroup ↥L) := isSylowTwoOf_subgroupOf_top hP
+  have hP' : IsSylowTwoOf P' (⊤ : Subgroup ↥L) := isSylowTwoOf_top_subgroupOf hP
   have hkerP' : α.ker ≤ P' := fun x hx => hQP ((hker x).1 hx)
   have hPbar : IsSylowTwoOf (P'.map α) (⊤ : Subgroup (SL2 F)) :=
     isSylowTwoOf_map_surjective α hαs hP'
@@ -247,7 +203,7 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
       rw [hc_apply]
       group
   have hα₁B : (Subgroup.normalizer (P' : Set ↥L)).map α₁ = Tplus F := by
-    have := map_normalizer_eq_of_ker_le α₁ hα₁s (hα₁k ▸ hkerP')
+    have := normalizer_map_of_ker_le α₁ hα₁s (hα₁k ▸ hkerP')
     rw [this, hα₁P, normalizer_Uplus]
   have hgg : ((g : SL2 F) : Matrix (Fin 2) (Fin 2) F) *
       ((g⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
@@ -494,7 +450,7 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
       have h1 : c₀ ^ j = 1 := by
         rw [← hc₀ord] at hj
         exact orderOf_dvd_iff_pow_eq_one.1 hj
-      have h2 : m₀ ^ j ∈ α₁.ker := by rw [MonoidHom.mem_ker, hpow j, h1, dm_one']
+      have h2 : m₀ ^ j ∈ α₁.ker := by rw [MonoidHom.mem_ker, hpow j, h1, SBc5SL2.dm_one]
       rw [hα₁k, hker] at h2
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
@@ -548,7 +504,7 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
     have h1 : c₀ ^ j = 1 := by
       rw [← hc₀ord] at hdvd
       exact orderOf_dvd_iff_pow_eq_one.1 hdvd
-    have h2 : m₀ ^ j ∈ α₁.ker := by rw [MonoidHom.mem_ker, hpow j, h1, dm_one']
+    have h2 : m₀ ^ j ∈ α₁.ker := by rw [MonoidHom.mem_ker, hpow j, h1, SBc5SL2.dm_one]
     rw [hα₁k, hker] at h2
     have h3 : (m₀ : G) ^ j ∈ P := by
       have := hQP h2
@@ -573,7 +529,7 @@ theorem lin2_block_torus'' {T M V K L : Subgroup G} (hV : IsElemAbelian 2 V) (hV
       rw [← h1, mul_inv_cancel_right]
     have hfixw : ((α₁ ⟨l, hl⟩ : SL2 F) : Matrix (Fin 2) (Fin 2) F).mulVec (β₁ (bv v)) =
         β₁ (bv v) := (hβ₁e ⟨l, hl⟩ (bv v) (bv v) hlb'.symm).symm
-    have hsq := sl2_mul_self_eq_one_of_mulVec hb0 hfixw
+    have hsq := mul_self_eq_one_of_mulVec_eq hb0 hfixw
     have h2 : (⟨l, hl⟩ : ↥L) ^ 2 ∈ α₁.ker := by
       rw [MonoidHom.mem_ker, pow_two, map_mul, hsq]
     rw [hα₁k, hker] at h2

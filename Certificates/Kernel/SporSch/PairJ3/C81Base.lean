@@ -14,6 +14,8 @@ import CFSG.Certificates.Kernel.HeFixKFix
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
+import CFSG.Init.Core
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -73,10 +75,6 @@ theorem nfp_rep {F : Nat} (hF : nfValidK 4 PJ3.LR F = true) : RepF 6156 (nfp F) 
 theorem nfi_rep {F : Nat} (hF : nfValidK 4 PJ3.LR F = true) : RepF 6156 (nfi F) (E F)⁻¹ :=
   nfInv4_sound tc hF
 
-theorem bNot {a b : Nat} (h : bIf(Nat.beq a b, false, true) = true) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
-
 theorem ptF {x : Nat} (hx : x < 6156) : cP 0 (cP 0 x) = x ∧ cP 21 (cP 21 x) = x ∧ cP 0 x ≠ x ∧
     cP 21 x ≠ x ∧ stAt x = true := by
   have h := allN_spec pt_all x hx
@@ -85,7 +83,7 @@ theorem ptF {x : Nat} (hx : x < 6156) : cP 0 (cP 0 x) = x ∧ cP 21 (cP 21 x) = 
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 h
-  exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, bNot h3, bNot h4, h5⟩
+  exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, CFSG.ne_of_bIf h3, CFSG.ne_of_bIf h4, h5⟩
 
 theorem smF : allN 20 (fun g => nfValidK 4 PJ3.LR (bNF g)) = true ∧
     List.rec (motive := fun _ => Bool) true
@@ -186,7 +184,7 @@ theorem gen_rep {k : Nat} (hk : k < 2) : RepF 6156 (sP k) (j3Gen k) := by
   have h := (PJ3Check.rep_g k (by omega)).1
   have e : j3Gen k = PJ3Check.g k := by
     unfold j3Gen j3StrongPerm PJ3Check.g
-    rw [PJ3Check.arr_eq k (by omega)]
+    rw [PJ3Cert.arr_eq k (by omega)]
   rw [e]
   exact repF_of_rep h
 

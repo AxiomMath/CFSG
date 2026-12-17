@@ -13,6 +13,12 @@ public import CFSG.Certificates.Kernel.Spor.HNAOrbSound
 public import CFSG.Sporadic.HNOddCore.ChainUtil
 import CFSG.Sporadic.Schreier.ONPermArr
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.TBfsSound
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Data.List.Basic_3
 
 public section
 
@@ -131,7 +137,7 @@ theorem push_loop (m : Nat) (x0 : Array Nat) (f : Nat → Array (Array Nat) → 
     Id.run (forIn (List.range' 1 m) #[x0]
       (fun k E => (pure (ForInStep.yield (E.push (f k E))) : Id (ForInStep (Array (Array Nat)))))) =
       Array.ofFn (n := m + 1) fun i => A i.val := by
-  have := IdxBfs.forIn_range'_yield m 1 #[x0]
+  have := CFSG.forIn_range'_yield m 1 #[x0]
     (fun k E => (pure (ForInStep.yield (E.push (f k E))) : Id (ForInStep (Array (Array Nat)))))
     (fun j E => E.size = j + 1 ∧ ∀ i < j + 1, E[i]! = A i)
     (fun j hj E hP => ⟨E.push (f (1 + j) E), rfl, by simp [hP.1], fun i hi => by
@@ -140,7 +146,7 @@ theorem push_loop (m : Nat) (x0 : Array Nat) (f : Nat → Array (Array Nat) → 
         exact hP.2 i a
       · have e : i = E.size := by rw [hP.1]; omega
         subst e
-        rw [IdxBfs.push_eq, hf j hj E hP.1 hP.2, hP.1]⟩)
+        rw [BfsReplay.push_eq, hf j hj E hP.1 hP.2, hP.1]⟩)
     ⟨rfl, fun i hi => by
       have : i = 0 := by omega
       subst this
@@ -176,7 +182,7 @@ theorem pIdx_get {E : Array (Array Nat)}
   unfold pIdx
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  have := IdxBfs.forIn_range'_yield E.size 0 (∅ : Std.HashMap (Array Nat) Nat)
+  have := CFSG.forIn_range'_yield E.size 0 (∅ : Std.HashMap (Array Nat) Nat)
     (fun k m => (pure (ForInStep.yield (m.insert E[k]! k)) :
       Id (ForInStep (Std.HashMap (Array Nat) Nat))))
     (fun j m => ∀ i < j, m.getD E[i]! d = i)
@@ -305,7 +311,7 @@ theorem left_eq {g k : Nat} (hg : g < 14) (hk : k < 16384) :
     (fun s hs => lsK.all s hs) k hk) g hg
   refine ⟨hl.1, sep (mem_pcomp (mem_g g hg) (mem_EA k hk)) (mem_EA _ hl.1) fun p hp => ?_⟩
   have hp8 := bp_lt p hp
-  rw [pcomp_get hp8, EA_get hk, upk_get hp8, g_get.2 g hg,
+  rw [PW.pcomp_get' hp8, EA_get hk, upk_get hp8, g_get.2 g hg,
     upk_get (canon_lt (T_canon k hk) hp8), EA_get hl.1, upk_get hp8]
   exact hl.2 p hp
 
@@ -318,7 +324,7 @@ theorem conj_eq {g x y : Nat} (hg : g < 14) (hx : x < 16384) (hy : y < 16384)
   have hp8 := bp_lt p hp
   have h1 := canon_lt (gi_canon g hg) hp8
   unfold pconj
-  rw [pcomp_get hp8, pcomp_get hp8, gi_get g hg, upk_get hp8, EA_get hx, upk_get h1, g_get.2 g hg,
+  rw [PW.pcomp_get' hp8, PW.pcomp_get' hp8, gi_get g hg, upk_get hp8, EA_get hx, upk_get h1, g_get.2 g hg,
     upk_get (canon_lt (T_canon x hx) h1), EA_get hy, upk_get hp8]
   exact h p hp
 
@@ -330,7 +336,7 @@ theorem sq_iff {k : Nat} (hk : k < 16384) :
   · intro h p hp
     have hp8 := bp_lt p hp
     have := allBelowN_iff.1 h p hp8
-    rw [beq_iff_eq, pcomp_get hp8, pid_get hp8, EA_get hk, upk_get hp8,
+    rw [beq_iff_eq, PW.pcomp_get' hp8, PW.pid_get' hp8, EA_get hk, upk_get hp8,
       upk_get (canon_lt (T_canon k hk) hp8)] at this
     exact this
   · intro h
@@ -338,7 +344,7 @@ theorem sq_iff {k : Nat} (hk : k < 16384) :
       rw [← EA_zero]
       refine sep (mem_pcomp (mem_EA k hk) (mem_EA k hk)) (mem_EA 0 (by norm_num)) fun p hp => ?_
       have hp8 := bp_lt p hp
-      rw [EA_zero, pcomp_get hp8, pid_get hp8, EA_get hk, upk_get hp8,
+      rw [EA_zero, PW.pcomp_get' hp8, PW.pid_get' hp8, EA_get hk, upk_get hp8,
         upk_get (canon_lt (T_canon k hk) hp8)]
       exact h p hp
     rw [e]
@@ -379,7 +385,7 @@ theorem Lr_px {c j : Nat} (hc : c < 29) (hj : j < cnt c) : r32 HPF.PX (Lr c j) =
 
 theorem lexK_iff {a b c d : Nat} : lexLtK a b c d = true ↔ IdxBfs.Lex a b c d := by
   unfold lexLtK IdxBfs.Lex
-  rw [bIf_eq, bAnd_eq, blt_eq, beq_eq, blt_eq]
+  rw [ON.bIfE, CFSG.KC.C690.gcBA, CFSG.blt_eq_decide, beq_eq, CFSG.blt_eq_decide]
   by_cases h : a < c
   · simp [h]
   · simp [h]
@@ -469,10 +475,6 @@ theorem cs_eq : (pReps.map fun r => conjOrbit (pIdx EA) EA pgenPerms (pinvs 800 
       reps_get hc, conjOrbit_eq]
     exact IdxBfs.idxBFS_replay (facts hc)
 
-theorem ofFn_get' {m : Nat} {f : Nat → Nat} {i : Nat} (hi : i < m) :
-    (Array.ofFn (n := m) fun j => f j.val)[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem mem_L {c x : Nat} : (Array.ofFn (n := cnt c) fun j => Lr c j.val).contains x = true ↔
     ∃ j < cnt c, Lr c j = x := by
   rw [Array.contains_iff_mem, Array.mem_ofFn]
@@ -482,41 +484,13 @@ theorem mem_L {c x : Nat} : (Array.ofFn (n := cnt c) fun j => Lr c j.val).contai
   · rintro ⟨j, hj, e⟩
     exact ⟨⟨j, hj⟩, e⟩
 
-theorem forIn_list_yield {α β : Type} (l : List α) (init : β)
-    (f : α → β → Id (ForInStep β)) (P : Nat → β → Prop)
-    (h : ∀ j (hj : j < l.length), ∀ b, P j b →
-      ∃ b', f l[j] b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P l.length (Id.run (forIn l init f)) := by
-  induction l generalizing init P with
-  | nil => simpa using h0
-  | cons a l ih =>
-    rw [List.forIn_cons]
-    obtain ⟨b', hb, hP⟩ := h 0 (by simp) init h0
-    rw [List.getElem_cons_zero] at hb
-    rw [hb]
-    have := ih b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by simp only [List.length_cons]; omega) b hbj
-      rw [List.getElem_cons_succ] at e
-      exact ⟨b'', e, p⟩) hP
-    simpa using this
-
-theorem forIn_array_yield {α β : Type} (A : Array α) (init : β)
-    (f : α → β → Id (ForInStep β)) (P : Nat → β → Prop)
-    (h : ∀ j (hj : j < A.size), ∀ b, P j b →
-      ∃ b', f A[j] b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P A.size (Id.run (forIn A init f)) := by
-  have := forIn_list_yield A.toList init f P (fun j hj b hb => by
-    obtain ⟨b', e, p⟩ := h j (by simpa using hj) b hb
-    exact ⟨b', by rw [Array.getElem_toList]; exact e, p⟩) h0
-  rwa [Array.length_toList, Array.forIn_toList] at this
-
 theorem classMarks_spec (Ls : Array (Array Nat)) :
     (classMarks Ls).size = 16384 ∧ ∀ k < 16384, (∃ c < Ls.size, k ∈ Ls[c]!) →
       (classMarks Ls)[k]! < Ls.size ∧ k ∈ Ls[(classMarks Ls)[k]!]! := by
   unfold classMarks
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  have := IdxBfs.forIn_range'_yield Ls.size 0 (Array.replicate 16384 29)
+  have := CFSG.forIn_range'_yield Ls.size 0 (Array.replicate 16384 29)
     (fun c mk => (pure (ForInStep.yield (Id.run (forIn Ls[c]! mk
       (fun k mk => (pure (ForInStep.yield (mk.set! k c)) : Id (ForInStep (Array Nat))))))) :
       Id (ForInStep (Array Nat))))
@@ -527,7 +501,7 @@ theorem classMarks_spec (Ls : Array (Array Nat)) :
     have := this.2 k hk hm
     exact this
   · rw [Nat.zero_add]
-    have hin := forIn_array_yield Ls[c]! mk
+    have hin := BfsL.forIn_array_yield Ls[c]! mk
       (fun k mk => (pure (ForInStep.yield (mk.set! k c)) : Id (ForInStep (Array Nat))))
       (fun t mk' => mk'.size = 16384 ∧ ∀ k < 16384,
         ((∃ c' < c, k ∈ Ls[c']!) ∨ ∃ i, ∃ hi : i < Ls[c]!.size, i < t ∧ (Ls[c]!)[i] = k) →
@@ -545,7 +519,7 @@ theorem classMarks_spec (Ls : Array (Array Nat)) :
         subst e
         obtain ⟨i, hi, hik⟩ := Array.mem_iff_getElem.1 hkm
         exact hin.2 k hk (Or.inr ⟨i, hi, hi, hik⟩)
-    · rw [IdxBfs.set_get (by rw [hQ.1]; exact hk)]
+    · rw [CFSG.set!_get' (by rw [hQ.1]; exact hk)]
       by_cases e : (Ls[c]!)[t] = k
       · rw [ite_eq_left e]
         refine ⟨by omega, ?_⟩
@@ -572,17 +546,17 @@ theorem classOK_true {c : Nat} (hc : c < 29) :
   unfold classOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.or_eq_true, Array.size_ofFn,
     allBelowN_iff]
-  refine ⟨⟨⟨⟨⟨⟨h2, h1⟩, ofFn_get' h1⟩, trivial⟩, trivial⟩, fun j hj => ?_⟩, fun j hj g hg => ?_⟩
-  · rw [ofFn_get' hj]
+  refine ⟨⟨⟨⟨⟨⟨h2, h1⟩, CH.getD_ofFn h1⟩, trivial⟩, trivial⟩, fun j hj => ?_⟩, fun j hj g hg => ?_⟩
+  · rw [CH.getD_ofFn hj]
     refine ⟨Lr_lt hc hj, ?_⟩
     by_cases j0 : j = 0
     · exact Or.inl j0
     · right
       obtain ⟨a1, a2, a3⟩ := tree_conj hc hj j0
-      rw [ofFn_get' hj, ofFn_get' hj, ofFn_get' (by omega : Pr c j < cnt c), a3]
+      rw [CH.getD_ofFn hj, CH.getD_ofFn hj, CH.getD_ofFn (by omega : Pr c j < cnt c), a3]
       exact ⟨⟨a1, a2⟩, peq_self _⟩
   · obtain ⟨a1, a2, -⟩ := close_conj hc hj hg
-    rw [ofFn_get' hj, a2, pIdx_get EA_inj (by rw [EA_size]; exact Lr_lt hc a1)]
+    rw [CH.getD_ofFn hj, a2, pIdx_get EA_inj (by rw [EA_size]; exact Lr_lt hc a1)]
     exact ⟨⟨Lr_lt hc a1, peq_self _⟩, mem_L.2 ⟨_, a1, rfl⟩⟩
 
 theorem words_ok : ∀ i < 14, plettersOK 11 pWords[i]! = true ∧

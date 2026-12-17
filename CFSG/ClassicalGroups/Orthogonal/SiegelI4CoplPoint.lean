@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4CoplAxis
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -60,24 +61,6 @@ theorem linearIndependent_triple_of_notMem {a b c : N} (hab : LinearIndependent 
   · exact h0
   · exact h1
   · exact hg2
-
-omit [FiniteDimensional K N] in
-theorem linearIndependent_pair_of_triple₀₂ {a b c : N} (h : LinearIndependent K ![a, b, c]) :
-    LinearIndependent K ![a, c] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  rw [Fintype.linearIndependent_iff] at h
-  have := h ![s, 0, t] (by simpa [Fin.sum_univ_three] using hst)
-  exact ⟨by simpa using this 0, by simpa using this 2⟩
-
-omit [FiniteDimensional K N] in
-theorem linearIndependent_pair_of_triple₁₂ {a b c : N} (h : LinearIndependent K ![a, b, c]) :
-    LinearIndependent K ![b, c] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  rw [Fintype.linearIndependent_iff] at h
-  have := h ![0, s, t] (by simpa [Fin.sum_univ_three] using hst)
-  exact ⟨by simpa using this 1, by simpa using this 2⟩
 
 theorem exists_notMem_span_pair {π : Submodule K N} (hπ : IsPlane BN π) {a b : N}
     (hab : LinearIndependent K ![a, b]) : ∃ c ∈ π, c ∉ Submodule.span K {a, b} := by
@@ -343,7 +326,7 @@ theorem planePt_ne {π : Submodule K N} (hπ : IsPlane BN π) {a b : N} (ha : a 
   obtain ⟨c, hc, hnot⟩ := exists_notMem_span_pair hπ hab
   have hind₃ := linearIndependent_triple_of_notMem hab hnot
   have hac_ind := linearIndependent_pair_of_triple₀₂ hind₃
-  have hbc_ind := linearIndependent_pair_of_triple₁₂ hind₃
+  have hbc_ind := linearIndependent_tail_pair hind₃
   have hspan : ∀ {x y : N}, x ∈ π → y ∈ π → Submodule.span K {x, y} ≤ π := by
     intro x y hx hy
     rw [Submodule.span_le]

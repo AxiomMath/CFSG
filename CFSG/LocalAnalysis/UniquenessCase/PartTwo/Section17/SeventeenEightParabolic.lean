@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSevenD
 public import CFSG.GroupTheory.LiftPermutes
 public import CFSG.GroupTheory.PermutesPullback
 public import CFSG.GroupTheory.PermutingProducts
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,7 +63,7 @@ private theorem imageBar2_innerT17_8 {D : Data G} {L : Subgroup G} :
     rw [Subgroup.map_eq_bot_iff]
     intro z hz
     exact (QuotientGroup.eq_one_iff z).mpr
-      ((CFSG.mem_openPCoreOf_iff z).mp (Subgroup.mem_subgroupOf.mp hz))
+      ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff z).mp (Subgroup.mem_subgroupOf.mp hz))
   have himageL : S18.imageBar2 H (L ⊔ pCoreOf 2 H) = S18.imageBar2 H L := by
     rw [S18.imageBar2_sup hLH hO2H, hO2image, sup_bot_eq]
   rw [innerT17_8]

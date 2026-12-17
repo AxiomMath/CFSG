@@ -20,7 +20,7 @@ theorem exists_sylow_three_oTwoUpper {T H : Subgroup G} (hTH : T ≤ H) (hT2 : I
   obtain ⟨P, hP, -⟩ := exists_isSylowIn_ge 3 (bot_le : ⊥ ≤ H) IsPGroup.of_bot
   have hfac : (Nat.card H).factorization 3 = 2 := by
     rw [← h, ha, Nat.factorization_mul (by norm_num) (pow_ne_zero _ two_ne_zero),
-      Finsupp.add_apply, show (9 : ℕ) = 3 ^ 2 by norm_num,
+      add_apply, show (9 : ℕ) = 3 ^ 2 by norm_num,
       Nat.Prime.factorization_pow Nat.prime_three, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hPc : Nat.card P = 9 := by
@@ -36,15 +36,6 @@ theorem exists_sylow_three_oTwoUpper {T H : Subgroup G} (hTH : T ≤ H) (hT2 : I
   have h1 := Subgroup.relIndex_mul_relIndex P (oTwoUpper H) H hPK (oTwoUpper_le H)
   rw [← h1]
   exact Dvd.dvd.mul_right hdvd _
-
-theorem isElemAbelian_of_isXi_sylow {T K P : Subgroup G} (hX : IsXi T K) (hP : IsSylowIn 3 P K)
-    (hP9 : Nat.card P = 9) : IsElemAbelian 3 P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3K : 3 ∣ Nat.card K :=
-    ((by rw [hP9]; norm_num : 3 ∣ Nat.card P).trans (Subgroup.card_dvd_of_le hP.le))
-  have hc : IsMulCommutative ↥P :=
-    IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hP9]; norm_num)
-  exact ⟨hc, fun x hx => hX.pow_eq_one (by norm_num) h3K hP hx⟩
 
 theorem isSolvable_of_isXi_sylow {T K P : Subgroup G} (hX : IsXi T K) (hP : IsSylowIn 3 P K)
     (hP9 : Nat.card P = 9) : Group.IsSolvable ↥K := by

@@ -33,27 +33,6 @@ theorem orthogonal_three_p_components_frontier (hodd : Odd (Nat.card K))
     have : Fact p.Prime := ⟨hp⟩
     exact hno p L
 
-theorem orthogonal_four_split_p_components_frontier (hodd : Odd (Nat.card K))
-    (Q : QuadraticForm K V) (hQ : Q.polarBilin.Nondegenerate)
-    (hdim : Module.finrank K V = 4)
-    (hsplit : ∃ S : Submodule K V, Module.finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0) :
-    (∀ p : ℕ, p.Prime → ∀ L : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q),
-      CFSG.IsPComponent p L → CFSG.IsQuasisimple L) ∧
-    (Nat.card K = 3 → Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) ∧
-      ∀ p : ℕ, p.Prime → ∀ L : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q),
-        ¬ CFSG.IsPComponent p L) :=
-  CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
-    hodd Q hQ hdim hsplit
-
-theorem orthogonal_four_nonsplit_p_components_frontier (hodd : Odd (Nat.card K))
-    (Q : QuadraticForm K V) (hQ : Q.polarBilin.Nondegenerate)
-    (hdim : Module.finrank K V = 4)
-    (hno : ¬ ∃ S : Submodule K V, Module.finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0) :
-    ∀ p : ℕ, p.Prime → ∀ L : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q),
-      CFSG.IsPComponent p L → CFSG.IsQuasisimple L := by
-  open CatalogueBOrthogonalNonsplitFourComponents in
-  exact orthogonal_four_nonsplit_actual_p_component_verification hodd Q hQ hdim hno
-
 theorem orthogonal_five_p_components_frontier (hodd : Odd (Nat.card K))
     (Q : QuadraticForm K V) (hQ : Q.polarBilin.Nondegenerate)
     (hdim : Module.finrank K V = 5) :

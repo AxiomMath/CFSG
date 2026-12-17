@@ -5,6 +5,7 @@ public import Certificates.Kernel.U6Three.Checks
 public import CFSG.Certificates.Kernel.U6NA.Sound
 public import CFSG.Certificates.Kernel.F4NA.Group
 public import CFSG.RankThree.PartOne.F106.NoQD32NAU6Tab
+import CFSG.Mathlib.Data.Bool.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -23,14 +24,12 @@ theorem tabArr_getD {i : ℕ} (hi : i < 729) :
 theorem enc_tab' (i : ℕ) : enc (u6ThreeCert.tab i) = tabN D.TP i :=
   enc_tab ch271061_tab (of_decide_eq_true ch271061_paths) i
 
-theorem l10_eq (X k : ℕ) : l10 X k = Nat.land (Nat.shiftRight X (10 * k)) (2 ^ 10 - 1) := rfl
-
 theorem rtv_eq (a g : ℕ) : u6ThreeCert.rtv a g = l10 RT (6 * a + g) := by
-  rw [l10_eq, bind_sound ch271034_rt]
+  rw [F4NA.l10_eq, bind_sound ch271034_rt]
   rfl
 
 theorem invv_eq' (u : ℕ) : u6ThreeCert.invv u = l10 INV u := by
-  rw [l10_eq, bind_sound ch271034_inv]
+  rw [F4NA.l10_eq, bind_sound ch271034_inv]
   rfl
 
 abbrev pth (j : ℕ) : List ℕ := u6ThreeCert.paths.getD j []
@@ -76,18 +75,6 @@ theorem tor_arr {i : ℕ} (hi : i < 729) :
 theorem trB_arr {i : ℕ} (hi : i < 729) :
     (u6ThreeCert.tabArr.getD i U6Mon.one).trB = trN (tabN D.TP i) :=
   (congrArg U6Mon.trB (tabArr_getD hi)).trans (trB_tab i)
-
-theorem count_of {p q : ℕ → Bool} {n : ℕ} (hpq : ∀ i < 729, p i = q i)
-    (h : Nat.beq (cnt q) n = true) : ((List.range 729).filter p).length = n := by
-  rw [List.filter_congr (fun i hi => hpq i (List.mem_range.1 hi)), ← cnt_eq]
-  exact Nat.eq_of_beq_eq_true h
-
-theorem dec_ne (i : ℕ) : decide (i ≠ 0) = !Nat.beq i 0 := by
-  cases h : Nat.beq i 0
-  · have := Nat.ne_of_beq_eq_false h
-    simp [this]
-  · have := Nat.eq_of_beq_eq_true h
-    simp [this]
 
 section Sel
 

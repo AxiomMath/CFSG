@@ -6,6 +6,8 @@ public import CFSG.Timmesfeld.ARS.NaturalModule
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoMatrices
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3Geom
 public import CFSG.Quasithin.Vol2.KGNatSL3Line
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -51,20 +53,20 @@ private theorem swap23_mulVec_e0 :
     ((swap23 : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       ![1, 0, 0] = ![1, 0, 0] := by
   rw [swap23_mulVec]
-  exact vec3_eq (by simp) (by simp) (by simp)
+  exact vec3_ext (by simp) (by simp) (by simp)
 
 private theorem swap23_mulVec_e1 :
     ((swap23 : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       ![0, 1, 0] = ![0, 0, 1] := by
   rw [swap23_mulVec]
-  exact vec3_eq (by simp) (by simp) (by simp)
+  exact vec3_ext (by simp) (by simp) (by simp)
 
 omit [CharP K 2] in
 private theorem lowerSL_mulVec_e1 (t : K) :
     ((lowerSL t : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       ![0, 1, 0] = ![0, 1, t] := by
   rw [lowerSL_mulVec]
-  exact vec3_eq (by simp) (by simp) (by simp)
+  exact vec3_ext (by simp) (by simp) (by simp)
 
 omit [CharP K 2] in
 private theorem unitriangular_le_Usl : unitriangular 3 K ≤ Usl K := by
@@ -327,7 +329,7 @@ private theorem exists_blockSL_apply_eq
       have h0 := congrFun hv 0
       have h1 := congrFun hv 1
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply] at h0 h1
-      exact vec3_eq (by simpa using h0) (by simpa using h1) (by simpa using hy2)
+      exact vec3_ext (by simpa using h0) (by simpa using h1) (by simpa using hy2)
     have hw1 : w = 1 := by
       have hf0 : f w = 0 := by rw [← hy, hy0, Matrix.mulVec_zero]
       exact Subgroup.mem_bot.mp ((hf.ker w).mp hf0)
@@ -349,12 +351,12 @@ private theorem exists_blockSL_apply_eq
         ((A : Matrix (Fin 2) (Fin 2) K)) 1 0 * ![1, 0, 0] 0 +
           ((A : Matrix (Fin 2) (Fin 2) K)) 1 1 * ![1, 0, 0] 1,
         (![1, 0, 0] : Fin 3 → K) 2] : Fin 3 → K) = ![y 0, y 1, 0] := by
-      refine vec3_eq ?_ ?_ ?_ <;> simp [hA0, hA1]
+      refine vec3_ext ?_ ?_ ?_ <;> simp [hA0, hA1]
     refine ⟨A, w₀, hw₀U, hinj _ _ ?_⟩
     rw [hf.act3, gconj_mulVec, hw₀, ginv_g_mulVec, blockSL_mulVec, hblock]
     conv_rhs => rw [← hy]
     congr 1
-    exact vec3_eq rfl rfl hy2.symm
+    exact vec3_ext rfl rfl hy2.symm
 
 omit [CharP K 2] [Finite W] in
 private theorem closure_iUnion_smul_eq
@@ -448,7 +450,7 @@ theorem mem_Hinf_subgroupOf_iff {G : Type} [Group G] [Finite G] {H A : Subgroup 
     unfold Hinf CFSG.inSubgroup
     rw [perfectCore_eq_map_perfectResidual]
   rw [hcore, ← Subgroup.mem_map_iff_mem H.subtype_injective,
-    ← perfectCore_map H.subtype H.subtype_injective, Subgroup.subgroupOf_map_subtype,
+    ← H13.F431.perfectCore_map_of_injective H.subtype H.subtype_injective, Subgroup.subgroupOf_map_subtype,
     inf_of_le_left hAH]
   rfl
 
@@ -480,7 +482,7 @@ private theorem eq_top_of_coords
   obtain ⟨c1, hc1, hc1f⟩ := h1 (y 1)
   obtain ⟨c2, hc2, hc2f⟩ := h2 (y 2)
   have hvec : (![y 0, 0, 0] + ![0, y 1, 0] + ![0, 0, y 2] : Fin 3 → K) = y :=
-    vec3_eq (by simp) (by simp) (by simp)
+    vec3_ext (by simp) (by simp) (by simp)
   have hy : (g : Matrix (Fin 3) (Fin 3) K) *ᵥ y = f w := g_ginv_mulVec g (f w)
   have hw : w = c0 * c1 * c2 := by
     refine hinj _ _ ?_
@@ -524,7 +526,7 @@ private theorem comm_closure_eq_top
     · rw [hw]
       congr 1
       rw [coe_uSL, uMat_mulVec]
-      exact vec3_eq (by simp) (by simp) (by simp)
+      exact vec3_ext (by simp) (by simp) (by simp)
   · obtain ⟨w, hw⟩ := exists_coord_comm hf g (uSL 0 0 t) ![0, 0, 1]
     have hk : rho3 ρ (g * uSL 0 0 t * g⁻¹) ∈ Ks :=
       hKs _ (by rw [coe_uSL, uMat_mulVec_e0])
@@ -533,16 +535,16 @@ private theorem comm_closure_eq_top
     · rw [hw]
       congr 1
       rw [coe_uSL, uMat_mulVec]
-      exact vec3_eq (by simp) (by simp) (by simp)
+      exact vec3_ext (by simp) (by simp) (by simp)
   · obtain ⟨w, hw⟩ := exists_coord_comm hf g (lowerSL t) ![0, 1, 0]
     have hk : rho3 ρ (g * lowerSL t * g⁻¹) ∈ Ks :=
-      hKs _ (by rw [lowerSL_mulVec]; exact vec3_eq (by simp) (by simp) (by simp))
+      hKs _ (by rw [lowerSL_mulVec]; exact vec3_ext (by simp) (by simp) (by simp))
     refine ⟨w⁻¹ * (((rho3 ρ (g * lowerSL t * g⁻¹) : ↥H) : MulAut W) w), ?_, ?_⟩
     · exact Subgroup.subset_closure ⟨_, hk, w, rfl⟩
     · rw [hw]
       congr 1
       rw [lowerSL_mulVec]
-      exact vec3_eq (by simp) (by simp) (by simp)
+      exact vec3_ext (by simp) (by simp) (by simp)
 
 omit [CharP K 2] [Finite K] [Finite W] in
 private theorem mem_prePlane_of_mulVec_eq
@@ -604,7 +606,7 @@ private theorem span_conclusion
       exact ⟨w, hwU, rfl⟩
     · rw [hf.act3, gconj_mulVec, hw, ginv_g_mulVec, swap23_mulVec];
         exact congrArg (fun v => (g : Matrix (Fin 3) (Fin 3) K) *ᵥ v)
-          (vec3_eq (by simp) (by simp) (by simp))
+          (vec3_ext (by simp) (by simp) (by simp))
 
 end Coordinates
 
@@ -863,7 +865,7 @@ private theorem pre_line_sup_eq_pre_plane
       rw [hf.map_mul, hw₁, hw₂, ← h₁, ← h₂, ← Matrix.mulVec_smul, ← Matrix.mulVec_smul,
         ← Matrix.mulVec_add, ← hy]
       congr 1
-      exact vec3_eq (by simp) (by simp) (by simp [hy2])
+      exact vec3_ext (by simp) (by simp) (by simp [hy2])
     rw [show w = w₁ * w₂ from (hinj _ _ hsum).symm]
     exact Subgroup.mul_mem_sup hw₁U hw₂U
 

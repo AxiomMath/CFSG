@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabAbel
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenGraphAllWire
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -151,11 +152,6 @@ theorem muIsoS4_of_shape (hone : ∀ K ∈ Ω, ∀ J ∈ omegaNbr Ω K, ∀ L �
   omega
 
 omit hP hW [Finite G] in
-theorem le_centralizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.centralizer (B : Set G) := fun a ha =>
-  Subgroup.mem_centralizer_iff.mpr fun b hb => (h a ha b hb).symm
-
-omit hP hW [Finite G] in
 theorem commute_conjSub {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (g : G) :
     ∀ a ∈ conjSub g A, ∀ b ∈ conjSub g B, a * b = b * a := by
   intro a ha b hb
@@ -171,9 +167,9 @@ theorem muIsoWylD4_of_shape (hle : ∀ K ∈ Ω, (omegaNbr Ω K).ncard ≤ 3) (K
     (hcomp : ∃ M ∈ Ω, dComp Ω M ≠ dstarComp Ω M) : MuIsoWylD4 Ω W := by
   obtain ⟨M, hM, hne⟩ := hcomp
   have hnc := not_dbarConnected_of_shape hP hW hM hne
-  choose R hR using fun i => exists_sylow2In (K i)
+  choose R hR using fun i => Disconnected.AschTight.Sec7.exists_isSylow2In (K i)
   have hRle : ∀ i j, i ≠ j → R i ≤ Subgroup.centralizer (R j : Set G) := fun i j hij =>
-    le_centralizer_of_commute fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
+    le_centralizer_of_comm fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
   have hN : ∀ {A B : Subgroup G}, A ≤ Subgroup.centralizer (B : Set G) →
       A ≤ Subgroup.normalizer (B : Set G) := fun h => h.trans (Subgroup.centralizer_le_normalizer _)
   have h01 : IsPGroup 2 ↥(R 0 ⊔ R 1) :=

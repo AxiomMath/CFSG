@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 import CFSG.Quasithin.Recognition.Stroth.Str86AbC8
 import CFSG.Quasithin.Recognition.Stroth.Str86Q1EqDisp
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexDisplacement
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,7 +34,7 @@ theorem str86_commutator_oTwoUpper_le_of_mem
     (u3H_le_p2 L1 L2 S).trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
   have hCQ : centralizerMod (Z2 L1 L2 S) (u3H L1 L2 S) X ⊔ Q2 L1 L2 S = u3H L1 L2 S := by
     rcases eq_or_eq_sup_of_normal_of_isL2Quot hI.hF.toW hI.hm hI.hL2
-        (sup_le (centralizerMod_le_left _ _ _) hQH) (F1.le_normalizer_sup hHC hHQ)
+        (sup_le (centralizerMod_le_left _ _ _) hQH) (A1a.le_normalizer_sup hHC hHQ)
         le_sup_right with h | h
     · exact absurd (h ▸ Subgroup.mem_sup_left hdC) hdQ
     · exact h
@@ -45,7 +46,7 @@ theorem str86_commutator_oTwoUpper_le_of_mem
     obtain ⟨n, hn⟩ := pCoreOf_isPGroup 2 (P2 L1 L2 S) ⟨q, hq⟩
     have hqn : q ^ 2 ^ n = 1 := by
       simpa using congrArg Subtype.val hn
-    obtain ⟨c', hc', he⟩ := A4.exists_pow_mul_eq hc (hHC (hQH hq)) (2 ^ n)
+    obtain ⟨c', hc', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hc (hHC (hQH hq)) (2 ^ n)
     refine ⟨n, ?_⟩
     rw [he, hqn, mul_one]
     exact hc'
@@ -97,7 +98,7 @@ theorem str86_two_pow_le_of_commutator_mod_z2
     exact (Z2 L1 L2 S).inv_mem (htY y hy)
   calc 2 ^ m ≤ (2 ^ m) ^ c := Nat.le_self_pow hc.ne' _
     _ ≤ (centralizerMod (Z2 L1 L2 S) X (Subgroup.zpowers t)).relIndex X := hpow
-    _ ≤ Y.relIndex X := Subgroup.relIndex_le_of_le_left hYC (D15Proof.relIndex_ne_zero _ _)
+    _ ≤ Y.relIndex X := Subgroup.relIndex_le_of_le_left hYC (relIndex_ne_zero_of_finite' _ _)
     _ ≤ 2 ^ k := hidx
 
 end CFSG.Quasithin.Stroth

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.L32NInputs
 public import CFSG.Quasithin.H13.A6Inputs13_3
 public import CFSG.Quasithin.Recognition.HSTypeModels
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -50,7 +54,7 @@ theorem hyp1281One (h1332 : Stmt13_3_2) (hH : QTH13 G T L)
     (hnat : BinaryNaturalSL (V := ↥V) (autOn L V) ⊤ ⊥ 3 1) : Hyp1281One G T L V 3 where
   hyp := hyp1223 h1332 hH hV
   n_mem := Or.inl rfl
-  quot := nonempty_equiv_SL32_of_lieModel hlin
+  quot := LieModel.nonempty_mulEquiv_SL_three_two hlin
   natural := ⟨inferInstance, hnat⟩
   not_linear := fun hL => hH.not_excluded (Or.inr (Or.inl (Or.inl hL)))
   not_alt9 := fun hA => hH.not_excluded (Or.inr (Or.inr (Or.inl hA)))
@@ -79,29 +83,6 @@ theorem isTSub_V1 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (hH : QTH13 G T L
 
 end Inputs
 
-theorem card_sup_mul_card_inf {X N : Subgroup G} (hXN : X ≤ normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-
-theorem mem_span_pair_zmod2 {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {p r q : W}
-    (hq : q ∈ (ZMod 2) ∙ p ⊔ (ZMod 2) ∙ r) : q = 0 ∨ q = p ∨ q = r ∨ q = p + r := by
-  obtain ⟨y, hy, y', hy', rfl⟩ := Submodule.mem_sup.mp hq
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
-  obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hy'
-  have h01 : ∀ e : ZMod 2, e = 0 ∨ e = 1 := by decide
-  rcases h01 c with rfl | rfl <;> rcases h01 d with rfl | rfl <;> simp
 
 theorem exists_four_pow (m : ℕ) : ∃ q : ℕ, 1 + 3 * q = 4 ^ m := by
   induction m with
@@ -156,7 +137,7 @@ theorem card_L : Nat.card L = 168 * Nat.card (pCoreOf 2 L) := by
   obtain ⟨θ, hθ, hker⟩ := exists_surj_SL32_of_lieModel S.hlin
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ hθ).toEquiv,
-    HSType.card_SL_three_two, hker,
+    E9P2.FinL3.card_sl3, hker,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (CFSG.LieType.BorelTits.pCoreOf_le 2 L)).toEquiv] at h1
   exact h1
@@ -168,7 +149,7 @@ theorem card_autOn : Nat.card (autOn L V) = 168 := by
 theorem cent_eq : L ⊓ centralizer (V : Set G) = pCoreOf 2 L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hrel := Subgroup.relIndex_mul_card (L ⊓ centralizer (V : Set G)) L
-  rw [← card_autOn_eq_relIndex S.LV, inf_right_comm, inf_idem, S.card_autOn, S.card_L] at hrel
+  rw [← AutOn.card_autOn_eq_relIndex S.LV, inf_right_comm, inf_idem, S.card_autOn, S.card_L] at hrel
   have hc : Nat.card ↥(L ⊓ centralizer (V : Set G)) = Nat.card (pCoreOf 2 L) := by omega
   obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).exists_card_eq
   have hp : IsPGroup 2 ↥(L ⊓ centralizer (V : Set G)) := IsPGroup.of_card (by rw [hc, hk])
@@ -201,10 +182,10 @@ theorem isPGroup_cent_sup : IsPGroup 2 ↥((L ⊔ T) ⊓ centralizer (V : Set G)
   have hA : autOn (L ⊔ T) V = autOn L V := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S.h1281
     rw [h1, eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   have hrel := Subgroup.relIndex_mul_card ((L ⊔ T) ⊓ centralizer (V : Set G)) (L ⊔ T)
-  rw [← card_autOn_eq_relIndex hLTV, inf_right_comm, inf_idem, hA, S.card_autOn] at hrel
-  have hsup := card_sup_mul_card_inf S.TL
+  rw [← AutOn.card_autOn_eq_relIndex hLTV, inf_right_comm, inf_idem, hA, S.card_autOn] at hrel
+  have hsup := L32A.TJ1.card_sup_mul_card_inf S.TL
   rw [sup_comm T L, S.card_L] at hsup
   obtain ⟨a, ha⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).exists_card_eq
   obtain ⟨b, hb⟩ := S.hH.sylow.1.exists_card_eq

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRedTheta
 public import CFSG.Quasithin.EmptyFaithful.LRed4Alt
 public import CFSG.Quasithin.EmptyFaithful.R3cBlocks
 public import CFSG.Quasithin.EmptyFaithful.S152U21
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -44,10 +45,10 @@ theorem oPrime_eq_X (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
   rcases hLn with h | h
   · obtain ⟨e⟩ := h
     exact eq_oPrimeResidualOf_three_of_exclusion hF318 h36 h38 c.hyp.sqtk c.comp c.quasi
-      (MulEquiv.refl _) (hK.l42 _ (LRed4.isPSL_two_of_statedSL' (by norm_num) e))
+      (MulEquiv.refl _) (hK.l42 _ (R3c2.isPSL_two_of_statedSL (by norm_num) e))
   · obtain ⟨e⟩ := h
     exact eq_oPrimeResidualOf_three_of_exclusion hF318 h36 h38 c.hyp.sqtk c.comp c.quasi
-      (MulEquiv.refl _) (hK.l52 _ (LRed4.isPSL_two_of_statedSL' (by norm_num) e))
+      (MulEquiv.refl _) (hK.l52 _ (R3c2.isPSL_two_of_statedSL (by norm_num) e))
 
 theorem CData.mk' (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
     (hK : KnownFacts15122Types) (c : P4Ctx T Mc M H B₀ I X)

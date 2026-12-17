@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.KGFact12618a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -126,48 +128,6 @@ theorem exists_orderOf_eq_fifteen {M : Type*} [Group M] [Finite M] (hM : Nat.car
   refine ⟨x * y, ?_⟩
   rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hx, hy]; norm_num), hx, hy]
 
-theorem not_orderOf_perm6_eq_fifteen (σ : Perm (Fin 6)) : orderOf σ ≠ 15 := by
-  classical
-  intro h
-  have hmem : ∀ a ∈ σ.cycleType, a ∣ 15 := fun a ha => h ▸ Perm.dvd_of_mem_cycleType ha
-  have hsum : σ.cycleType.sum ≤ 6 := by
-    rw [Perm.sum_cycleType]
-    exact (Finset.card_le_univ _).trans (by simp)
-  have hle : ∀ a ∈ σ.cycleType, a ≤ 6 := fun a ha =>
-    (Multiset.le_sum_of_mem ha).trans hsum
-  have hlcm := Perm.lcm_cycleType σ
-  have hex : ∀ d : ℕ, ¬ 15 ∣ d → ∃ a ∈ σ.cycleType, ¬ a ∣ d := by
-    intro d hd
-    by_contra hc
-    push Not at hc
-    have : σ.cycleType.lcm ∣ d := Multiset.lcm_dvd.2 hc
-    rw [hlcm, h] at this
-    exact hd this
-  obtain ⟨a, ha, ha5⟩ := hex 5 (by norm_num)
-  obtain ⟨b, hb, hb3⟩ := hex 3 (by norm_num)
-  have ha3 : a = 3 := by
-    have h1 := hmem a ha
-    have h2 := Perm.two_le_of_mem_cycleType ha
-    have h4 := hle a ha
-    interval_cases a <;> omega
-  have hb5 : b = 5 := by
-    have h1 := hmem b hb
-    have h2 := Perm.two_le_of_mem_cycleType hb
-    have h4 := hle b hb
-    interval_cases b <;> omega
-  subst ha3 hb5
-  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem ha
-  have h5t : 5 ∈ t := by
-    rw [ht, Multiset.mem_cons] at hb
-    exact hb.resolve_left (by norm_num)
-  obtain ⟨u, hu⟩ := Multiset.exists_cons_of_mem h5t
-  rw [ht, hu, Multiset.sum_cons, Multiset.sum_cons] at hsum
-  omega
-
-theorem not_orderOf_alt6_eq_fifteen (x : ↥(alternatingGroup (Fin 6))) : orderOf x ≠ 15 := by
-  rw [← Subgroup.orderOf_coe]
-  exact not_orderOf_perm6_eq_fifteen _
-
 end Fifteen
 
 section SmallIndex
@@ -256,7 +216,7 @@ theorem orbit_ncard_eq_six {H : Subgroup (Perm (Fin 8))} (φ : ↥H →* ↥(alt
       omega
     obtain ⟨x, hx⟩ := exists_orderOf_eq_fifteen h45
     rw [← Subgroup.orderOf_coe] at hx
-    exact not_orderOf_alt6_eq_fifteen _ hx
+    exact EvenSporadicStandard.HSStd.InvCent.no_order_fifteen_alternatingGroup_six _ hx
 
 theorem exists_two_fixed_eight {H : Subgroup (Perm (Fin 8))}
     (horb : ∀ p : Fin 8, (∃ h ∈ H, h p ≠ p) → (MulAction.orbit ↥H p).ncard = 6)

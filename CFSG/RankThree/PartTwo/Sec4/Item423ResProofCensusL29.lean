@@ -20,7 +20,7 @@ theorem eq_two_of_maximal {e : ℕ} (he : 1 ≤ e) {X : Type} [Group X] [Finite 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK : Nat.card (GaloisField 3 e) = 3 ^ e := GaloisField.card 3 e (by omega)
   have hD'p : IsPGroup 3 (D.map φ.toMonoidHom) :=
-    (Sec5.isPGroup_of_isElemAbelian hD.prop).map _
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD.prop).map _
   obtain ⟨c, hc⟩ := KFacts.exists_map_conj_le_psl2UpperUnipotentSubgroup hK hD'p
   set U := psl2UpperUnipotentSubgroup (GaloisField 3 e) with hU
   set U' := (U.map (MulAut.conj c⁻¹).toMonoidHom).map φ.symm.toMonoidHom with hU'
@@ -34,7 +34,7 @@ theorem eq_two_of_maximal {e : ℕ} (he : 1 ≤ e) {X : Type} [Group X] [Finite 
     refine ⟨⟨⟨fun a b => Subtype.ext (KFacts.psl2Upper_mul_comm a.2 b.2)⟩⟩, fun x hx => ?_⟩
     exact KFacts.psl2Upper_pow_three hx
   have hU'e : CFSG.Assembly.IsElemAbelian 3 U' :=
-    isElemAbelian_map _ (isElemAbelian_map _ hUe)
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hUe)
   have heq : D = U' := le_antisymm hDU' (hD.2 hU'e hDU')
   have hU'card : Nat.card U' = 3 ^ e := by
     rw [hU', Subgroup.card_map_of_injective φ.symm.injective,

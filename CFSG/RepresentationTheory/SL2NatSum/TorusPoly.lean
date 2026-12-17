@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCHigmanDesc
 public import Mathlib.RepresentationTheory.Subrepresentation
 public import Mathlib.Algebra.Algebra.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,12 +84,9 @@ variable {K : Type} [Field K] [CharP K 2]
 
 open Matrix
 
-private lemma zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  decide +revert
-
 private lemma algebraMap_zmod_two_eq_castHom [Algebra (ZMod 2) K] (a : ZMod 2) :
     algebraMap (ZMod 2) K a = ZMod.castHom (dvd_refl 2) K a := by
-  rcases zmod_two_eq_zero_or_one a with rfl | rfl <;> simp
+  rcases zmod2_cases a with rfl | rfl <;> simp
 
 private lemma AmatK_hMat (i : ℕ) (t : Kˣ) :
     AmatK i (hMat t) =
@@ -111,7 +109,7 @@ private def diagLin [Algebra (ZMod 2) K] (α β : K) :
     ext j
     fin_cases j <;> simp [mul_add]
   map_smul' c w := by
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
+    rcases zmod2_cases c with rfl | rfl <;> simp
 
 omit [CharP K 2] in
 private lemma diagLin_pow_apply [Algebra (ZMod 2) K] (α β : K) (n : ℕ)
@@ -254,7 +252,7 @@ private lemma aeval_zero_on_atom {n : ℕ}
   have hβ : p₀.eval₂ (ZMod.castHom (dvd_refl 2) K) β = 0 := (hp₀ i hi).2
   let ψl : N.toSubmodule ≃ₗ[ZMod 2] (Fin 2 → K) :=
     ψ.toLinearEquiv (fun c x => by
-      rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp)
+      rcases zmod2_cases c with rfl | rfl <;> simp)
   have hconj : ∀ x : N.toSubmodule,
       ψl (N.toRepresentation (hMat t) x) = diagLin α β (ψl x) := by
     intro x

@@ -156,7 +156,7 @@ theorem exists_conj_eq_pow_card_GL_of_fintype {ι : Type*} [Fintype ι] [Decidab
       (LinearMap.GeneralLinearGroup.generalLinearEquiv K (ι → K))
   have hΦ : ∀ A : GL (ι) K,
       ((Φ A : (ι → K) ≃ₗ[K] (ι → K)) : (ι → K) →ₗ[K] (ι → K)) =
-        Matrix.toLin' (A : Matrix (ι) (ι) K) := fun _ => LinearMap.ext fun _ => rfl
+        (A : Matrix (ι) (ι) K).mulVecLin := fun _ => LinearMap.ext fun _ => rfl
   let S' : Subgroup ((ι → K) ≃ₗ[K] (ι → K)) := S.map Φ.toMonoidHom
   have : Finite S' := inferInstanceAs (Finite ↥(Φ.toMonoidHom '' (S : Set (GL (ι) K))))
   have hcard' : (Nat.card S' : K) ≠ 0 := by
@@ -173,7 +173,7 @@ theorem exists_conj_eq_pow_card_GL_of_fintype {ι : Type*} [Fintype ι] [Decidab
     · let : IsEmpty ι := hι
       exact Matrix.det_isEmpty
     · let : Nonempty ι := hι
-      rw [← LinearMap.det_toLin', ← hΦ, MulEquiv.apply_symm_apply]
+      rw [← Matrix.det_mulVecLin, ← hΦ, MulEquiv.apply_symm_apply]
       exact hdet inferInstance
   · rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, map_pow]
     exact hg' (Φ s) ⟨s, hs, rfl⟩

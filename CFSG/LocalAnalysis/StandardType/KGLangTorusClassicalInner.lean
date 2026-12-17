@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldUnitary
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUSpLabels
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -126,7 +127,7 @@ theorem kgLangC_conjImage_pow_inner_unitary {d n : ℕ} (_hd : 1 ≤ d) (𝕂 : 
       norm_num at h𝕂
       omega
     · exact h
-  have hfield := unitaryFieldData_of_card hn h𝕂
+  have hfield := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn h𝕂
   have : CharP 𝕂 2 := hfield.charP
   let σ : 𝕂 →+* 𝕂 := iterateFrobenius 𝕂 2 n
   have hσ : ∀ x, σ x = x ^ 2 ^ n := iterateFrobenius_def 2 n
@@ -219,7 +220,7 @@ theorem kgLangC_conjImage_pow_inner_unitary {d n : ℕ} (_hd : 1 ≤ d) (𝕂 : 
           rw [← pow_succ', ← pow_succ, add_comm]
         rw [← hcomm]
         exact inv_mul_cancel₀ (mul_ne_zero hδ0 (pow_ne_zero _ hδ0))
-      rw [hMmat, TableB.transpose_map_smul, Matrix.map_pow, Matrix.transpose_pow,
+      rw [hMmat, adj_smul, Matrix.map_pow, Matrix.transpose_pow,
         Matrix.smul_mul, Matrix.mul_smul]
       rw [hpow, smul_smul, smul_smul, hscalar, one_smul]
   have hM : M ∈ LargeEvenSUGroup (Fin d) 𝕂 (2 ^ n) := by

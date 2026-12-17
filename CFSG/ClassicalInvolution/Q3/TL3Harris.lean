@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.ClassicalInvolution.Q3.Q3PlanSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,17 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.Harris3
 
 open CFSG.Open CFSG.ClassicalInvolution.Balance
 open scoped MatrixGroups
-
-private theorem sl2Three_center_sq : ∀ g : SL(2, ZMod 3), (∀ h : SL(2, ZMod 3), g * h = h * g) →
-    g * g = 1 := by
-  decide +kernel
-
-private theorem sl2Three_factorization_two : (Nat.card SL(2, ZMod 3)).factorization 2 = 3 := by
-  rw [Q3T6.Aut.sl2Three_natCard]
-  have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem sl2Three_mulAut_inner_of_pow_three {β : MulAut SL(2, ZMod 3)} (hβ : β ^ 3 = 1) :
     ∃ g : SL(2, ZMod 3), MulAut.conj g = β := by
@@ -53,7 +44,7 @@ theorem centralizes_of_normalizes_sl2 [Finite C] {H P : Subgroup C} (e : H ≃* 
   set α : MulAut SL(2, ZMod 3) := (e.symm.trans σ).trans e with hα
   set P' : Subgroup SL(2, ZMod 3) := (P.subgroupOf H).map e.toMonoidHom with hP'
   have hcard : Nat.card P' = 2 ^ (Nat.card SL(2, ZMod 3)).factorization 2 := by
-    rw [sl2Three_factorization_two, hP', Subgroup.card_map_of_injective e.injective,
+    rw [Q3T6.factorization_two_card, hP', Subgroup.card_map_of_injective e.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPH).toEquiv, hP8]
     norm_num
   have hfix : ∀ x ∈ Sylow.ofCard P' hcard, α x = x := by
@@ -150,7 +141,7 @@ theorem mem_of_pow_three_of_normal_sl2 {M H : Subgroup C} (e : H ≃* SL(2, ZMod
       have h2 : (⟨c ^ 3, hc3H⟩ : H) * e.symm k = e.symm k * ⟨c ^ 3, hc3H⟩ := Subtype.ext h1
       have h3 := congrArg e h2
       simpa using h3
-    have h4 := sl2Three_center_sq _ hcen
+    have h4 := sl3_central_sq _ hcen
     have h5 : (⟨c ^ 3, hc3H⟩ : H) * ⟨c ^ 3, hc3H⟩ = 1 := by
       apply e.injective
       rw [map_mul, h4, map_one]
@@ -223,15 +214,6 @@ theorem mem_of_pow_three_of_normal_sl2 {M H : Subgroup C} (e : H ≃* SL(2, ZMod
   rw [hxyc]
   exact H.mul_mem hyH hcH'
 
-theorem mem_normalizer_of_forall_conj_mem {M H : Subgroup C}
-    (hHn : ∀ m ∈ M, ∀ h ∈ H, m * h * m⁻¹ ∈ H) {m : C} (hm : m ∈ M) :
-    m ∈ Subgroup.normalizer (H : Set C) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hHn m hm h hh, fun hh => ?_⟩
-  have := hHn m⁻¹ (M.inv_mem hm) _ hh
-  simpa [mul_assoc] using this
-
 theorem eq_of_normal_sl2 [Finite C] {M H₁ H₂ P : Subgroup C} (e₁ : H₁ ≃* SL(2, ZMod 3))
     (e₂ : H₂ ≃* SL(2, ZMod 3)) (hH₁M : H₁ ≤ M) (hH₂M : H₂ ≤ M)
     (hH₁n : ∀ m ∈ M, ∀ h ∈ H₁, m * h * m⁻¹ ∈ H₁) (hH₂n : ∀ m ∈ M, ∀ h ∈ H₂, m * h * m⁻¹ ∈ H₂)
@@ -244,10 +226,10 @@ theorem eq_of_normal_sl2 [Finite C] {M H₁ H₂ P : Subgroup C} (e₁ : H₁ �
     intro c hcM hcH
     have hcP : ∀ p ∈ P, c * p = p * c := fun p hp => hcH p (hP₁ hp)
     exact (centralizes_of_normalizes_sl2 e₂ hP₂ hP8
-      (mem_normalizer_of_forall_conj_mem hH₂n hcM) hcP ha).symm
+      (d391nf_mem_normalizer hH₂n hcM) hcP ha).symm
   have hle : H₂ ≤ H₁ := by
     intro x hx
-    obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl2Three_exists_cubes (e₂ ⟨x, hx⟩)
+    obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl3_three_factors (e₂ ⟨x, hx⟩)
     have hx' : (⟨x, hx⟩ : H₂) = e₂.symm a * e₂.symm b * e₂.symm c := by
       apply e₂.injective
       simpa using hg
@@ -281,7 +263,7 @@ theorem normalizes_of_isSubnormal_sl2_aux [Finite C] {K P : Subgroup C} (hP8 : N
   | @step X M K hXM hXn hMK ih =>
     intro H hHX hHn hH hPH
     obtain ⟨e⟩ := hH
-    have hMK' : M ≤ K := isSubnormal_le hMK
+    have hMK' : M ≤ K := IsSubnormal.le hMK
     have hXK : IsSubnormal X K := IsSubnormal.step hXM hXn hMK
     have hXn' : ∀ m ∈ M, ∀ x ∈ X, m * x * m⁻¹ ∈ X := by
       intro m hm x hx
@@ -291,9 +273,9 @@ theorem normalizes_of_isSubnormal_sl2_aux [Finite C] {K P : Subgroup C} (hP8 : N
         (∀ n ∈ N, n ^ 3 = 1) → N = ⊥ := by
       intro N hNX hNn hN3
       have hNsub : IsSubnormal N K := by
-        refine isSubnormal_trans (isSubnormal_of_normal_subgroupOf hNX ?_) hXK
+        refine IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hNX ?_) hXK
         rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNX]
-        exact fun x hx => mem_normalizer_of_forall_conj_mem hNn hx
+        exact fun x hx => d391nf_mem_normalizer hNn hx
       have := le_oddCoreIn_of_isSubnormal hNsub (odd_card_of_pow_three_eq_one hN3)
       rw [hK] at this
       exact le_bot_iff.mp this
@@ -344,21 +326,21 @@ theorem centralizes_of_isSubnormal_sl2 [Finite C] {K H P : Subgroup C} (hHK : Is
     (hPK : ∀ g ∈ K, ∀ p ∈ P, g * p * g⁻¹ ∈ P) (hK : oddCoreIn K = ⊥) {d : C} (hdK : d ∈ K)
     (hdP : ∀ p ∈ P, d * p = p * d) {h : C} (hh : h ∈ H) : d * h = h * d :=
   centralizes_of_normalizes_sl2 e hPH hP8
-    (mem_normalizer_of_forall_conj_mem (normalizes_of_isSubnormal_sl2 hHK e hPH hP8 hPK hK) hdK)
+    (d391nf_mem_normalizer (normalizes_of_isSubnormal_sl2 hHK e hPH hP8 hPK hK) hdK)
     hdP hh
 
 theorem eq_of_isSubnormal_sl2 [Finite C] {K H₁ H₂ P : Subgroup C} (h₁ : IsSubnormal H₁ K)
     (h₂ : IsSubnormal H₂ K) (e₁ : H₁ ≃* SL(2, ZMod 3)) (e₂ : H₂ ≃* SL(2, ZMod 3))
     (hP₁ : P ≤ H₁) (hP₂ : P ≤ H₂) (hP8 : Nat.card P = 8)
     (hPK : ∀ g ∈ K, ∀ p ∈ P, g * p * g⁻¹ ∈ P) (hK : oddCoreIn K = ⊥) : H₁ = H₂ := by
-  refine eq_of_normal_sl2 e₁ e₂ (isSubnormal_le h₁) (isSubnormal_le h₂)
+  refine eq_of_normal_sl2 e₁ e₂ (IsSubnormal.le h₁) (IsSubnormal.le h₂)
     (normalizes_of_isSubnormal_sl2 h₁ e₁ hP₁ hP8 hPK hK)
     (normalizes_of_isSubnormal_sl2 h₂ e₂ hP₂ hP8 hPK hK) hP₁ hP₂ hP8 ?_
   intro N hNK hNn hN3
   have hNsub : IsSubnormal N K := by
-    refine isSubnormal_of_normal_subgroupOf hNK ?_
+    refine Quasithin.A3.subnormal_of_normal hNK ?_
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNK]
-    exact fun x hx => mem_normalizer_of_forall_conj_mem hNn hx
+    exact fun x hx => d391nf_mem_normalizer hNn hx
   have := le_oddCoreIn_of_isSubnormal hNsub (odd_card_of_pow_three_eq_one hN3)
   rw [hK] at this
   exact le_bot_iff.mp this

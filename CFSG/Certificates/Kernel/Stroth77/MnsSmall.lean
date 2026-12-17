@@ -8,7 +8,7 @@ public section
 namespace CFSG.KC.Stroth77MN
 
 open Equiv Equiv.Perm CFSG.CGT.Stroth77
-open CFSG.KC.Stroth77SP (rd mulK permOf memB selK l16 l32 l256 mem_l16 mem_l256 xor_lt16 rd4_lt)
+open CFSG.KC.Stroth77SP (rd mulK permOf memB selK l16 l32 l256 mem_l16 mem_l256 rd4_lt)
 
 @[expose] def elS (c : ℕ) : Mns := ePhiN (c % 16) * pPhiN (c / 16 % 16)
 
@@ -63,7 +63,7 @@ theorem encN_elS (h : tabOK D = true) (c : ℕ) : encN (elS c) = fullOf D c := b
 theorem ePhiN_mul (h : tabOK D = true) {i k : ℕ} (hi : i < 16) (hk : k < 16) :
     ePhiN i * ePhiN k = ePhiN (i ^^^ k) := by
   refine encN_injective ?_
-  rw [encN_mul, encN_ePhiN_rd h hi, encN_ePhiN_rd h hk, encN_ePhiN_rd h (xor_lt16 i hi k hk),
+  rw [encN_mul, encN_ePhiN_rd h hi, encN_ePhiN_rd h hk, encN_ePhiN_rd h (CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux i hi k hk),
     (tab_facts h hi hk).2.1]
 
 theorem pPhiN_mul (h : tabOK D = true) {i k : ℕ} (hi : i < 16) (hk : k < 16) :
@@ -91,7 +91,7 @@ theorem ePhiN_perm (h : tabOK D = true) {i : ℕ} (hi : i < 16) : (ePhiN i).perm
   exact perm_eq_of_permOf h1
 
 theorem xor3_lt16 {a b c : ℕ} (ha : a < 16) (hb : b < 16) (hc : c < 16) : a ^^^ b ^^^ c < 16 :=
-  xor_lt16 _ (xor_lt16 a ha b hb) c hc
+  CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux _ (CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux a ha b hb) c hc
 
 theorem mulS_mod (c d : ℕ) :
     mulS D c d % 16 = c % 16 ^^^ rd 4 D.AT (16 * (c / 16 % 16) + d % 16) ^^^
@@ -114,7 +114,7 @@ theorem invS_mod (c : ℕ) :
         rd 8 D.ITC (c / 16 % 16) % 16 ∧
       invS D c / 16 % 16 = rd 8 D.ITC (c / 16 % 16) / 16 % 16 ∧ invS D c < 256 := by
   simp only [invS]
-  have h1 := xor_lt16 _ (rd4_lt D.AT (16 * (rd 8 D.ITC (c / 16 % 16) / 16 % 16) + c % 16)) _
+  have h1 := CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux _ (rd4_lt D.AT (16 * (rd 8 D.ITC (c / 16 % 16) / 16 % 16) + c % 16)) _
     (Nat.mod_lt (rd 8 D.ITC (c / 16 % 16)) (by norm_num : 0 < 16))
   have h2 := Nat.mod_lt (rd 8 D.ITC (c / 16 % 16) / 16) (by norm_num : 0 < 16)
   generalize rd 4 D.AT (16 * (rd 8 D.ITC (c / 16 % 16) / 16 % 16) + c % 16) ^^^
@@ -130,7 +130,7 @@ theorem elS_mulS (h : tabOK D = true) (c d : ℕ) : elS (mulS D c d) = elS c * e
   have P1 := pPhiN_mul_ePhiN h (mod16_lt (c / 16)) (mod16_lt d)
   have P2 := pPhiN_mul h (mod16_lt (c / 16)) (mod16_lt (d / 16))
   have E1 := ePhiN_mul h (mod16_lt c) ha
-  have E2 := ePhiN_mul h (xor_lt16 _ (mod16_lt c) _ ha)
+  have E2 := ePhiN_mul h (CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux _ (mod16_lt c) _ ha)
     (mod16_lt (rd 8 D.MTC (16 * (c / 16 % 16) + d / 16 % 16)))
   rw [elS_def (mulS D c d), m1, m2, elS_def c, elS_def d, mul_assoc, ← mul_assoc (pPhiN _), P1,
     mul_assoc, P2, elS_def (rd 8 D.MTC _), ← mul_assoc (ePhiN (c % 16)), E1, ← mul_assoc, E2]

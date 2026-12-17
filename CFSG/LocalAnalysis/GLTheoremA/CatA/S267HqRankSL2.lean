@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267HqRankCrit
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267HqRankLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.PSLTwoRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.HqRank
 
 open CFSG.Open Subgroup Matrix
 open scoped MatrixGroups
-
-private theorem card_SL_two {K : Type} [Field K] [Finite K] :
-    Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
 
 theorem le_pRank_PSL_two {K : Type} [Field K] [Fintype K] {q f : ℕ} (hq : q.Prime)
     (hK : Fintype.card K = q ^ f) : f ≤ CFSG.Open.pRank q (⊤ : Subgroup PSL(2, K)) := by
@@ -85,7 +77,7 @@ theorem le_pRank_of_surj_SL2
     exact hprim 1 one_pos (by omega) (by simpa using (hq.even_sub_one hq2).two_dvd)
   have hℓF : ℓ ∣ Nat.card PSL(2, K) := by
     have hSL : ℓ ∣ Nat.card SL(2, K) := by
-      rw [card_SL_two, Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm f 2]
+      rw [card_specialLinearGroup_two, Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm f 2]
       exact Dvd.dvd.mul_left hℓd _
     have hsplit : Nat.card SL(2, K) = Nat.card PSL(2, K) * Nat.card (center SL(2, K)) :=
       card_eq_card_quotient_mul_card_subgroup _

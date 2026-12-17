@@ -4,6 +4,9 @@ public import CFSG.LinearAlgebra.TwoGroupNormalizerLargePrime
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZF
 public import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -85,7 +88,7 @@ theorem conj_action_eq_on_weightSpace {K V Γ : Type*} [Field K] [IsAlgClosed K]
     rw [mem_subgroupOf, mem_subgroupOf]
     exact mem_normalizer_iff.mp hyC g
   have hconj := CFSG.Walter.JT.map_conj_eq_of_isPGroup Ad (C.subgroupOf H) hAdcomm hCchar hr
-    hfin' (CFSG.LinearAlgebra.TwoGroupNormalizer.isPGroup_zpowers_of_pow_eq_one hy'k) hRN y'
+    hfin' (isPGroup_zpowers_of_pow_pow_eq_one hy'k) hRN y'
     (mem_zpowers y') ⟨z, hCH hz⟩ (mem_subgroupOf.mpr hz)
   have hT := LinearMap.congr_fun (LinearMap.congr_fun hconj (σ ⟨c, hCH hc⟩)) ⟨v, hv⟩
   have hT' := congrArg Subtype.val hT
@@ -175,7 +178,7 @@ theorem commute_of_mem_normalizer_of_sq_lt {K V Γ : Type*} [Field K] [IsAlgClos
   have hα : ∀ x : P, ((α x : P) : Γ) = y * x * y⁻¹ := fun _ => rfl
   set Z₀ : Subgroup P := C₀ ⊓ centralizer (C₀ : Set P) with hZ₀
   have hZ₀char : Z₀.Characteristic := by
-    have := CFSG.SectionRank.Ccomm.characteristic_centralizer C₀
+    have := centralizer_characteristic C₀
     exact CFSG.SectionRank.Ccomm.characteristic_inf _ _
   set C : Subgroup Γ := C₀.map P.subtype with hCdef
   set Z : Subgroup Γ := Z₀.map P.subtype with hZdef
@@ -203,7 +206,7 @@ theorem commute_of_mem_normalizer_of_sq_lt {K V Γ : Type*} [Field K] [IsAlgClos
   have hyZ :=
     CFSG.LinearAlgebra.TwoGroupNormalizer.mem_normalizer_map_of_characteristic hy hZ₀char
   have hstep1 := CFSG.Walter.JT.map_conj_eq_of_isPGroup ρ Z hZcomm hZchar hr hVr
-    (CFSG.LinearAlgebra.TwoGroupNormalizer.isPGroup_zpowers_of_pow_eq_one hyk)
+    (isPGroup_zpowers_of_pow_pow_eq_one hyk)
     (zpowers_le.mpr hyZ)
   have hyZc : ∀ n ∈ Z, y * n = n * y := by
     intro n hn

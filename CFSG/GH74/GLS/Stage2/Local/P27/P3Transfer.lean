@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import Mathlib.GroupTheory.IndexNormal
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,42 +63,11 @@ theorem transfer_normal_of_sep {P Q : Subgroup X} (hP : IsPGroup 2 ↥P) (hPidx 
   · exact absurd hgQ (hsep g (hQP hgQ))
 
 omit [Finite X] in
-theorem commutator_le_of_isCyclic_quotient {N : Subgroup X} [N.Normal] (hN : IsCyclic (X ⧸ N)) :
-    commutator X ≤ N := by
-  have hc : IsMulCommutative (X ⧸ N) :=
-    ⟨⟨fun a b => (IsCyclic.commGroup (α := X ⧸ N)).mul_comm a b⟩⟩
-  exact Subgroup.Normal.quotient_commutative_iff_commutator_le.1 hc
-
-omit [Finite X] in
 theorem le_of_perfect_of_isCyclic_quotient {J N : Subgroup X} [N.Normal] (hJ : ⁅J, J⁆ = J)
     (hN : IsCyclic (X ⧸ N)) : J ≤ N := by
   have h2 : ⁅J, J⁆ ≤ commutator X := Subgroup.commutator_mono le_top le_top
   rw [← hJ]
-  exact h2.trans (commutator_le_of_isCyclic_quotient hN)
-
-omit [Finite X] in
-theorem mem_sup_of_comm {D₁ D₂ : Subgroup X} (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a) {w : X} :
-    w ∈ D₁ ⊔ D₂ ↔ ∃ a ∈ D₁, ∃ b ∈ D₂, a * b = w := by
-  constructor
-  · intro hw
-    rw [Subgroup.sup_eq_closure] at hw
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hw
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, D₂.one_mem, by simp⟩
-      · exact ⟨1, D₁.one_mem, x, hx, by simp⟩
-    · exact ⟨1, D₁.one_mem, 1, D₂.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-      refine ⟨a₁ * a₂, D₁.mul_mem ha₁ ha₂, b₁ * b₂, D₂.mul_mem hb₁ hb₂, ?_⟩
-      have h := hcomm a₂ ha₂ b₁ hb₁
-      calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by simp only [mul_assoc]
-        _ = a₁ * (b₁ * a₂) * b₂ := by rw [h]
-        _ = a₁ * b₁ * (a₂ * b₂) := by simp only [mul_assoc]
-    · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-      refine ⟨a⁻¹, D₁.inv_mem ha, b⁻¹, D₂.inv_mem hb, ?_⟩
-      rw [mul_inv_rev]
-      exact hcomm a⁻¹ (D₁.inv_mem ha) b⁻¹ (D₂.inv_mem hb)
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
+  exact h2.trans (commutator_le_of_isCyclic hN)
 
 omit [Finite X] in
 theorem relIndex_sup_comm_eq_two {D₁ D₂ T₁ : Subgroup X} (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a)
@@ -109,7 +80,7 @@ theorem relIndex_sup_comm_eq_two {D₁ D₂ T₁ : Subgroup X} (hcomm : ∀ a �
     intro d₁ hd₁ d₂ hd₂
     constructor
     · intro h
-      obtain ⟨t, ht, e, he, hte⟩ := (mem_sup_of_comm hcomm').1 h
+      obtain ⟨t, ht, e, he, hte⟩ := (mem_sup_iff_of_comm hcomm').1 h
       have h1 : t⁻¹ * d₁ ∈ D₁ ⊓ D₂ := by
         refine ⟨D₁.mul_mem (D₁.inv_mem (hT₁ ht)) hd₁, ?_⟩
         have : t⁻¹ * d₁ = e * d₂⁻¹ := by
@@ -127,7 +98,7 @@ theorem relIndex_sup_comm_eq_two {D₁ D₂ T₁ : Subgroup X} (hcomm : ∀ a �
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
   refine ⟨⟨(a₀ : X), Subgroup.mem_sup_left a₀.2⟩, fun b => ?_⟩
   obtain ⟨w, hw⟩ := b
-  obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (mem_sup_of_comm hcomm).1 hw
+  obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hw
   have hx := ha₀ ⟨d₁, hd₁⟩
   simp only [Subgroup.mem_subgroupOf] at hx ⊢
   have e1 : d₁ * d₂ * (a₀ : X) = (d₁ * (a₀ : X)) * d₂ := by
@@ -157,7 +128,7 @@ theorem inter_le_of_transfer {P M D₁ D₂ T₁ J : Subgroup X} (hP : IsPGroup 
   obtain ⟨N, hN, hcyc, -, haN⟩ := transfer_normal_of_sep hP hPidx hMP hM haP haM (hrefl a ha haT₁)
     (hsep a ha haT₁)
   have hJN : J ≤ N := le_of_perfect_of_isCyclic_quotient hJ hcyc
-  have hbN : b ∈ N := commutator_le_of_isCyclic_quotient hcyc (hD₂c hb)
+  have hbN : b ∈ N := commutator_le_of_isCyclic hcyc (hD₂c hb)
   apply haN
   have : a = w * b⁻¹ := by rw [← hab]; group
   rw [this]
@@ -198,7 +169,7 @@ theorem inter_le_of_transfer_amb {X P M D₁ D₂ T₁ J : Subgroup G} (hP : CFS
     (D₁ := D₁.subgroupOf X) (D₂ := D₂.subgroupOf X) (T₁ := T₁.subgroupOf X) (J := J.subgroupOf X)
     hP2.comap_subtype hPidx (fun y hy => hD₁ hy)
     (fun w hw => by
-      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_comm hcomm).1 (hPeq hw)
+      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hcomm).1 (hPeq hw)
       exact ⟨⟨a, hPX (hD₁ ha)⟩, ha, ⟨b, hPX (hD₂ hb)⟩, hb, Subtype.ext hab⟩)
     (fun y hy => hT₁M hy) (fun y hy => hD₂M hy)
     (fun a ha haT => by

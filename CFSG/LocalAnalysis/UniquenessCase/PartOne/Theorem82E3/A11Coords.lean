@@ -42,7 +42,7 @@ private theorem a11c_commute (i j : Fin 3) : Commute (a11c i) (a11c j) := by
   fin_cases i <;> fin_cases j <;> decide
 
 private theorem a11c_support (j : Fin 3) :
-    ((a11c j : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3 := by
+    ((a11c j : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3 := by
   fin_cases j <;> decide +kernel
 
 private theorem a11c_mem_a11A0 (j : Fin 3) : a11c j ∈ a11A0 := by
@@ -58,7 +58,7 @@ private theorem a11Coords_single (j : Fin 3) (δ : ZMod 3) :
 
 private theorem card_support_eq_three_iff_a11Coords (u : Fin 3 → ZMod 3) :
     (((a11Coords (Multiplicative.ofAdd u) : alternatingGroup (Fin 11)) :
-      Equiv.Perm (Fin 11)).support.card = 3) ↔
+      Equiv.Perm (Fin 11)).supportFinset.card = 3) ↔
       ∃ j : Fin 3, ∃ δ : ZMod 3, δ ≠ 0 ∧ u = fun i => if i = j then δ else 0 := by
   decide +kernel +revert
 
@@ -227,11 +227,11 @@ private lemma exists_normalizer_action (n : alternatingGroup (Fin 11))
       n * a11c j * n⁻¹ := fun j => by
     simpa using hu j
   have hsupport : ∀ j, (((a11Coords (Multiplicative.ofAdd (Multiplicative.toAdd (u j))) :
-      alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card) = 3 := by
+      alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card) = 3 := by
     intro j
     rw [hu' j]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [Equiv.Perm.card_support_conj]
+    rw [Equiv.Perm.card_supportFinset_conj]
     exact a11c_support j
   choose kj δj hδj hwj using fun j =>
     (card_support_eq_three_iff_a11Coords (Multiplicative.toAdd (u j))).mp (hsupport j)

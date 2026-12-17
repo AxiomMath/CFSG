@@ -46,10 +46,6 @@ theorem a5_perfect_eq_top155 (H : Subgroup (alternatingGroup (Fin 5))) (hH : ⁅
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_pCore155 {p : ℕ} {H : Type*} [Group H] {N : Subgroup H} (hN : N.Normal)
-    (hp : IsPGroup p N) : N ≤ CFSG.pCore p H :=
-  le_sSup ⟨hN, hp⟩
-
 theorem nonempty_mulEquiv_a5_of_le155 {X J : Subgroup G} (hXJ : X ≤ J)
     (hXp : Group.IsPerfect ↥X) (hX1 : X ≠ ⊥)
     (e : ↥J ⧸ CFSG.pCore 2 ↥J ≃* alternatingGroup (Fin 5)) :
@@ -101,7 +97,7 @@ theorem nonempty_mulEquiv_a5_of_le155 {X J : Subgroup G} (hXJ : X ≤ J)
         have : Group.IsNilpotent ↥X := hX2.isNilpotent
         exact Group.IsPerfect.not_isSolvable ↥X inferInstance
     exact MonoidHom.range_eq_top.mp hrange
-  have hkerle : f.ker ≤ CFSG.pCore 2 ↥X := le_pCore155 (MonoidHom.normal_ker f) hker2
+  have hkerle : f.ker ≤ CFSG.pCore 2 ↥X := Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly (MonoidHom.normal_ker f) hker2
   have hle : CFSG.pCore 2 ↥X ≤ f.ker := by
     have hn : ((CFSG.pCore 2 ↥X).map f).Normal :=
       (CFSG.pCore_normal (p := 2) (G := ↥X)).map f hsurj

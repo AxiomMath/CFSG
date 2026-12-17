@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.I43Dihedral.GroupLemmas
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.G118S3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,11 +28,6 @@ theorem threePhi_apply (y : MulAut U) (u : U) : threePhi y u = y u * u⁻¹ := r
 theorem mem_ker_threePhi {y : MulAut U} {u : U} : u ∈ (threePhi y).ker ↔ y u = u := by
   rw [MonoidHom.mem_ker, threePhi_apply, mul_inv_eq_one]
 
-theorem three_apply {y : MulAut U} (hy3 : y ^ 3 = 1) (u : U) : y (y (y u)) = u := by
-  have h := congrArg (fun f : MulAut U => f u) hy3
-  simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] at h
-  exact h
-
 theorem three_decomp (hU2 : ∀ u : U, u * u = 1) {y : MulAut U} (hy3 : y ^ 3 = 1) (u : U) :
     threePhi y (y u) * (u * y u * y (y u)) = u ∧ u * y u * y (y u) ∈ (threePhi y).ker := by
   have hinv : ∀ a : U, a⁻¹ = a := fun a => inv_eq_of_mul_eq_one_right (hU2 a)
@@ -41,7 +37,7 @@ theorem three_decomp (hU2 : ∀ u : U, u * u = 1) {y : MulAut U} (hy3 : y ^ 3 = 
         = (y (y u) * y (y u)) * (y u * y u) * u := by
           simp only [mul_comm, mul_left_comm]
       _ = u := by rw [hU2, hU2, one_mul, one_mul]
-  · rw [mem_ker_threePhi, map_mul, map_mul, three_apply hy3]
+  · rw [mem_ker_threePhi, map_mul, map_mul, z_cube_apply hy3]
     simp only [mul_comm, mul_left_comm]
 
 theorem three_range_inf_ker (hU2 : ∀ u : U, u * u = 1) {y : MulAut U} (hy3 : y ^ 3 = 1) :
@@ -64,7 +60,7 @@ theorem three_range_inf_ker (hU2 : ∀ u : U, u * u = 1) {y : MulAut U} (hy3 : y
       _ = w := by rw [this, one_mul]
   have h2 : y w = w := by
     have := congrArg y h1
-    rw [three_apply hy3] at this
+    rw [z_cube_apply hy3] at this
     exact this.symm
   show threePhi y w = 1
   rw [threePhi_apply, h2, mul_inv_cancel]
@@ -192,7 +188,7 @@ theorem three_trivial_of_comm (hU2 : ∀ u : U, u * u = 1) {y : MulAut U} (hy3 :
   have hy2 : y (y w) = w := by
     rw [hyw, map_mul, hC c hcC, hyw, ← mul_assoc, hU2, one_mul]
   have := congrArg y hy2
-  rw [three_apply hy3] at this
+  rw [z_cube_apply hy3] at this
   exact this.symm
 
 end Three

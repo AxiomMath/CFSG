@@ -31,7 +31,7 @@ theorem isSolvable_centralizer_modelT (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 L)
   have hcomp := modelBaseFourCentralizer_oddCore_complement n hn S e
   have : (CFSG.oddCore ↥C).Characteristic := oddCore_characteristic
   have : Group.IsSolvable ↥(CFSG.oddCore ↥C) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (weakClosure_oddCore_card C)
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C)
   have : Group.IsSolvable (↥C ⧸ CFSG.oddCore ↥C) := by
     refine Group.isSolvable_of_comm fun a b => ?_
     induction a using QuotientGroup.induction_on with

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtA6RowsFrame
 public import CFSG.Quasithin.H13.A6Rows1321
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem pm_mulVec (σ : Equiv.Perm (Fin 6)) (x : Fin 6 → ZMod 2) :
     simp [Matrix.mulVec_add, ofAdd_add]
 
 theorem mem_ker6 (x : ↥(G6.coreMod 6)) : x ∈ D6.Ker6 ↔ x.1 = 1 ∨ x.1 = G6.allOnes 6 := by
-  rw [D6.Ker6, Subgroup.mem_subgroupOf, Subgroup.mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [D6.Ker6, Subgroup.mem_subgroupOf, Subgroup.mem_inf, L13825.mem_zpowers_allOnes]
   exact ⟨fun h => h.1, fun h => ⟨h, x.2⟩⟩
 
 theorem crdHom_ker : D6.Ker6 ≤ crdHom.ker := by
@@ -145,11 +146,6 @@ end Row6
 
 namespace Row6
 
-theorem commutator_range_eq_map {G H : Type} [Group G] [Group H] (f : G →* H) :
-    ⁅f.range, f.range⁆ = (commutator G).map f := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
-  rfl
-
 open Equiv CFSG.Assembly.LowTwoRank in
 theorem alt6_data {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup (MulAut V)}
     (hB4 : B4Hyp G L) (hrow : B42Case6 G L A ∨ BinaryNaturalSp4 (ffJ G) ⊤ ⊥ 1) :
@@ -157,7 +153,7 @@ theorem alt6_data {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup (MulAut 
       ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : V),
         e (((ψ γ : ↥L) : MulAut V) w) = D6.aut6 γ.1 (e w) := by
   rcases hrow with ⟨-, ⟨π, hπ⟩, -⟩ | hSp
-  · have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+  · have hinj := FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
     obtain ⟨e₀, he₀⟩ := G64.RealizesVia.exists_modEquiv hπ
     let e : V ≃* D6.Mod6 := e₀
     refine ⟨e, π, ⟨hinj, hπ.1⟩, fun γ w => ?_⟩
@@ -166,7 +162,7 @@ theorem alt6_data {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup (MulAut 
     exact he₀ γ w m (G6.permAct_mem_coreMod (γ : Perm (Fin 6)) m.2) hm.symm
   · obtain ⟨-, hLJ, -⟩ := FFC.ident_sp4 hB4 hSp
     obtain ⟨π₀, hπ⟩ := asSp4S6 V _ ⊤ ⊥ hSp
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful (by norm_num)) hπ
     obtain ⟨e₀, he₀⟩ := G64.RealizesVia.exists_modEquiv hπ
     let e : V ≃* D6.Mod6 := e₀
     let π : Perm (Fin 6) →* ↥(ffJ G) := π₀

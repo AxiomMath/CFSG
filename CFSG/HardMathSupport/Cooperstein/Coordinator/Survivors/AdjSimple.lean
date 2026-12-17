@@ -36,19 +36,13 @@ section Span
 
 variable [CharP K 2] {θ : Fin τ.rank → ℤ}
 
-theorem weylElt_one_rootVec' (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    (weylElt τ K i 1 : Module.End K (RootModule τ K)) (rootVec τ K α) =
-      rootVec τ K (reflect τ i α) := by
-  rw [weylElt_rootVec i 1 hα]
-  simp [CharTwo.neg_eq]
-
 abbrev spanθ (θ : Fin τ.rank → ℤ) : Submodule K (RootModule τ K) :=
   orbitSpan (adjRep τ K) (rootVec τ K θ)
 
 theorem span_reflect (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h : rootVec τ K α ∈ spanθ θ) : rootVec τ K (reflect τ i α) ∈ spanθ (K := K) θ := by
   have := orbitSpan_stable (adjRep τ K) (rootVec τ K θ) (nC τ K i) h
-  rwa [adjRep_nC, weylElt_one_rootVec' i hα] at this
+  rwa [adjRep_nC, Min.weylElt_one_rootVec' i hα] at this
 
 theorem span_foldr (l : List (Fin τ.rank)) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h : rootVec τ K α ∈ spanθ θ) :
@@ -75,7 +69,7 @@ theorem span_hVec (hθ : IsRoot τ θ) {words : Fin τ.rank → List (Fin τ.ran
   have h2 := span_all_roots (K := K) hθ hwords (isRoot_single τ i)
   have h3 := span_all_roots (K := K) hθ hwords (isRoot_neg_single τ i)
   have h1 := orbitSpan_stable (adjRep τ K) (rootVec τ K θ) (yC τ K i 1) h2
-  rw [adjRep_yC, yOp_rootVec_single_eq] at h1
+  rw [adjRep_yC, LieType.Chevalley.yOp_apply_rootVec_single] at h1
   have := sub_mem (sub_mem h1 h2) h3
   simpa [add_assoc] using this
 
@@ -87,7 +81,7 @@ theorem orbitSpan_adjRep (hθ : IsRoot τ θ) {words : Fin τ.rank → List (Fin
     (fun c _ h => Submodule.smul_mem _ c h) (span_hVec hθ hwords) (fun α => ?_) v
   by_cases hα : IsRoot τ α
   · exact span_all_roots hθ hwords hα
-  · rw [rootVec_eq_zero hα]; exact zero_mem _
+  · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hα]; exact zero_mem _
 
 end Span
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.ModEGrp
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -160,16 +161,9 @@ theorem card_C0_le : Nat.card C0 ≤ 384 := by
 
 theorem fac_190080 : (190080 : ℕ).factorization 2 = 7 := by
   have h : (190080 : ℕ) = 2 ^ 7 * 1485 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 1485 by norm_num)]
-  rfl
-
-theorem fac_384 : (384 : ℕ).factorization 2 = 7 := by
-  have h : (384 : ℕ) = 2 ^ 7 * 3 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 3 by norm_num)]
   rfl
 
 theorem exists_conj_T0 {T : Subgroup P24} (hT : T ≤ autModel) (hcard : Nat.card T = 128) :

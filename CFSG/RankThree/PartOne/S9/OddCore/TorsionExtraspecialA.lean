@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.GroupTheory.SteinbergBMExtraspecialCentralProduct
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,20 +19,6 @@ section Shape
 
 variable {G : Type*} [Group G]
 
-theorem map_subtype_center (D : Subgroup G) :
-    (Subgroup.center ↥D).map D.subtype = D ⊓ Subgroup.centralizer (D : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.coe_subtype, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun g hg => ?_⟩
-    have := Subgroup.mem_center_iff.1 hy ⟨g, hg⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxD, hx⟩
-    refine ⟨⟨x, hxD⟩, Subgroup.mem_center_iff.2 fun g => ?_, rfl⟩
-    exact Subtype.ext (hx g g.2)
-
 theorem isExtraspecialPGroup_of_shape {q : ℕ} {D : Subgroup G} (hDq : IsPGroup q D)
     (hcard : Nat.card (⁅D, D⁆ : Subgroup G) = q)
     (hZ : D ⊓ Subgroup.centralizer (D : Set G) = ⁅D, D⁆)
@@ -37,11 +26,11 @@ theorem isExtraspecialPGroup_of_shape {q : ℕ} {D : Subgroup G} (hDq : IsPGroup
   have hinj := Subgroup.map_injective (D.subtype_injective)
   refine ⟨hDq, ?_, ?_, ?_⟩
   · apply hinj
-    rw [OddCore37.map_subtype_commutator, map_subtype_center, hZ]
+    rw [Subgroup.map_subtype_commutator, center_map_subtype_eq_inf_centralizer, hZ]
   · apply hinj
-    rw [map_subtype_center, hZ, ← hΦ]
+    rw [center_map_subtype_eq_inf_centralizer, hZ, ← hΦ]
     rfl
-  · rw [← Subgroup.card_map_of_injective D.subtype_injective, map_subtype_center, hZ, hcard]
+  · rw [← Subgroup.card_map_of_injective D.subtype_injective, center_map_subtype_eq_inf_centralizer, hZ, hcard]
 
 end Shape
 
@@ -54,7 +43,7 @@ theorem exists_mul_of_central_product {G : Type} [Group G] [Finite G] {q : ℕ} 
     ∀ x ∈ Q, ∃ d ∈ D, ∃ c ∈ Q ⊓ Subgroup.centralizer (D : Set G), x = d * c := by
   classical
   have hD'ext : IsExtraspecialPGroup q ↥(D.subgroupOf Q) :=
-    isExtraspecialPGroup_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDQ).symm hExt
+    FixedRank36.isExtraspecialPGroup_of_equiv (Subgroup.subgroupOfEquivOfLe hDQ).symm hExt
   set D' : Subgroup ↥Q := D.subgroupOf Q with hD'
   set H : Subgroup (MulAut ↥Q) := ((MulAut.conjNormal (H := Q)).comp R.subtype).range with hH
   have hHD : ∀ h ∈ H, ∀ x ∈ D', h x ∈ D' := by
@@ -97,7 +86,7 @@ theorem exists_mul_of_central_product {G : Type} [Group G] [Finite G] {q : ℕ} 
       have h1 : (⟨z, hzQ⟩ : ↥Q) ∈ (Subgroup.center ↥D').map D'.subtype := (hcenter _).2 hz
       exact ⟨⟨z, hzQ⟩, hZX h1, rfl⟩
     have hRX' : R ≤ Subgroup.normalizer (X' : Set G) := by
-      refine le_normalizer_of_forall fun r hr y hy => ?_
+      refine le_normalizer_of_forall_conj fun r hr y hy => ?_
       obtain ⟨x, hx, rfl⟩ := hy
       refine ⟨MulAut.conjNormal (H := Q) r x, hXH _ ⟨⟨r, hr⟩, rfl⟩ x hx, ?_⟩
       rw [Subgroup.coe_subtype, MulAut.conjNormal_apply]

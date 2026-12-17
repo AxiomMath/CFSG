@@ -41,7 +41,7 @@ theorem two_sections_count (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut
   have hA₂ := a_stab_irr hV hA hL hLA h₂
   have hind := inf_le_fixV_of_ne h₁ h₂ hne
   have hAY : ∀ a ∈ A, ∀ y ∈ W₁ ⊔ W₂, a y ∈ W₁ ⊔ W₂ := isInv_sup hA₁ hA₂
-  have hAst : A ≤ stabSub (W₁ ⊔ W₂) := B1.le_stabSub_of_invariant hAY
+  have hAst : A ≤ stabSub (W₁ ⊔ W₂) := le_stabSub_of_forall hAY
   have hnt : commSub (W₁ ⊔ W₂) A ≠ ⊥ := fun h =>
     commSub_ne_bot_of_irr hLA h₁ (eq_bot_iff.2 (h ▸ commSub_mono le_sup_left le_rfl))
   obtain ⟨hmin, -⟩ := B1_5_2 hV hA hAY hnt

@@ -302,23 +302,6 @@ theorem normal_fixSU {G : Type} [Group G] {φ : ↥(unitarySU 2 f K n) →* G} {
   · simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact H.mul_mem (H.mul_mem g.2 hmH) (H.inv_mem g.2)
 
-theorem exists_cover_two {s : ℕ} (P : Fin s → Prop)
-    (h : ∀ a b c, a ≠ b → a ≠ c → b ≠ c → P a → P b → P c → False) (i₀ : Fin s) :
-    ∃ j₁ j₂, ∀ i, P i → i = j₁ ∨ i = j₂ := by
-  by_cases h1 : ∃ a, P a
-  · obtain ⟨a, ha⟩ := h1
-    by_cases h2 : ∃ b, P b ∧ b ≠ a
-    · obtain ⟨b, hb, hba⟩ := h2
-      refine ⟨a, b, fun i hi => ?_⟩
-      by_contra hne
-      push Not at hne
-      exact h a b i (Ne.symm hba) (Ne.symm hne.1) (Ne.symm hne.2) ha hb hi
-    · refine ⟨a, a, fun i hi => ?_⟩
-      by_contra hne
-      push Not at hne
-      exact h2 ⟨i, hi, hne.1⟩
-  · exact ⟨i₀, i₀, fun i hi => absurd ⟨i, hi⟩ h1⟩
-
 theorem ofAdd_sum_smul_mem {G : Type} [Group G] {s m : ℕ} [NeZero p]
     {ι : Multiplicative (Fin s → ZMod p) →* G} {H : Subgroup G} (w : Fin m → Fin s → ZMod p)
     (hw : ∀ a, ι (ofAdd (w a)) ∈ H) (x : Fin m → ZMod p) : ι (ofAdd (∑ a, x a • w a)) ∈ H := by
@@ -328,13 +311,6 @@ theorem ofAdd_sum_smul_mem {G : Type} [Group G] {s m : ℕ} [NeZero p]
     exact H.mul_mem ha hb
   · rw [ofAdd_zero, map_one]
     exact H.one_mem
-
-theorem mem_centralizer_of_commutator_eq_bot {G : Type} [Group G] {J N : Subgroup G}
-    (hN : ⁅J, N⁆ = ⊥) {b : G} (hb : b ∈ N) : b ∈ Subgroup.centralizer (J : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hN ha
-  exact ((Subgroup.mem_centralizer_iff.mp h1) b hb).symm
 
 end Fix
 

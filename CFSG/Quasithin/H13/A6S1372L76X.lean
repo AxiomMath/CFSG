@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenLinea
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.Quasithin.H13.A6S1372L76M
 public import CFSG.Quasithin.H13.A6S1372L76O
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -109,20 +112,6 @@ theorem three_le_pRank_statedSL {n : ℕ} (hn : 6 ≤ n) {F : Type} [Field F] [F
       Pi.single_eq_same, Pi.single_eq_of_ne (hne 5 4 (by decide))] at h1
     exact one_ne_zero h1
 
-theorem not_isPerfect_statedSp_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    ¬ Group.IsPerfect ↥(StatedSp 2 F) := by
-  intro hp
-  have hperf : commutator ↥(StatedSp 2 F) = ⊤ := Group.isPerfect_def.1 hp
-  have h1 : Nat.card ↥(commutator ↥(StatedSp 2 F)) = 360 := by
-    rw [Nat.card_congr (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hF).toEquiv,
-      R3c2.card_alternatingGroup_six]
-  have h2 : Nat.card ↥(StatedSp 2 F) = 720 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hF,
-      show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
-    norm_num
-  rw [hperf, Subgroup.card_top, h2] at h1
-  omega
-
 theorem not_isPerfect_g2_two
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     ¬ Group.IsPerfect ↥(CFSG.Open.quasithinG2 F) := by
@@ -213,7 +202,7 @@ theorem lem1376L1K_of
         (R3c2.isPSL_two_of_statedSL (by norm_num) (E.trans A6L76X.alt8Equiv)))
     · obtain ⟨E⟩ := hR (FFC.altDn_faithful (by omega)) hA
       have h1 := hr2 (X := ↥(alternatingGroup (Fin n))) E
-      have h2 := A6L76E.three_le_pRank_alt h9
+      have h2 := CFSG.SectionRank.three_le_pRank_alternating h9
       omega
   ·
     obtain ⟨E⟩ := hR (FFC.extSq_faithful (d := 4) (by norm_num)) hX4
@@ -227,9 +216,9 @@ theorem lem1376L1K_of
   ·
     obtain ⟨F, _, _, hFn, hRe⟩ := id hSp
     obtain ⟨E⟩ := hR (FFModel.nat_faithful _) hRe
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hFn
+    have hn1 := one_le_of_card_field hFn
     rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | hn2
-    · exact (A6L76X.not_isPerfect_statedSp_two (by simpa using hFn)
+    · exact (RonanF918.not_isPerfect_statedSp_card_two (by simpa using hFn)
         (Setting4.isPerfect_of_quotEquiv hK E)).elim
     · have h4 : 4 ≤ Nat.card F := by
         rw [hFn]
@@ -240,16 +229,16 @@ theorem lem1376L1K_of
       exact hX (MulEquiv.refl _) (R3c2.exclusion_sp4 factA318Excl_holds hFn E hq)
   ·
     obtain ⟨F, _, _, hFn, hRe⟩ := id hG2
-    have : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hFn
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
     obtain ⟨E⟩ := hR (FFC.zornQ_faithful _ le_rfl) hRe
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hFn
+    have hn1 := one_le_of_card_field hFn
     rcases (show n = 1 ∨ 2 ≤ n by omega) with rfl | hn2
     · exact (A6L76X.not_isPerfect_g2_two (by simpa using hFn)
         (Setting4.isPerfect_of_quotEquiv hK E)).elim
     · have : IsSimpleGroup (FFModel.zornQ (CFSG.Open.quasithinG2 F)).Gam :=
         A6L76X.isSimpleGroup_g2 hn2 hFn
       have : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := E.isSimpleGroup
-      have hq := isQuasisimple_of_perfect_of_isSimple1521d
+      have hq := isQuasisimple_of_perfect_of_isSimpleGroup
         (Setting4.isPerfect_of_quotEquiv hK (MulEquiv.refl _)) this
       exact hX (MulEquiv.refl _) (R3c2.exclusion_g2 factA318Excl_holds hFn E hq)
 

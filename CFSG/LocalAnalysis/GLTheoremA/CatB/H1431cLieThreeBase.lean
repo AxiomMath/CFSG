@@ -88,7 +88,7 @@ theorem lieS3_typeLayer_psl2 {K : Type} [Field K] [Finite K]
         exact ((QuotientGroup.quotientMulEquivOfEq hZ₀).trans
           QuotientGroup.quotientBot).symm.isSimpleGroup
       have := hsimple
-      refine typeLayer_of_fixed_equiv β ψ1 hsimple (exists_noncomm_of_center_bot hZ₀) fun hT => ?_
+      refine typeLayer_of_fixed_equiv β ψ1 hsimple (exists_ne_comm_of_center_eq_bot hZ₀) fun hT => ?_
       rw [hcard, lieS3_card_of_catalog h4 hT]
       norm_num
     · have : Group.IsSolvable (StatedProj (StatedSL 2 F₀)) :=

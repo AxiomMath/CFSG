@@ -78,15 +78,15 @@ theorem surjective_comp_inclusion_commV (hm : 4 ≤ m) (hπ : Function.Surjectiv
     (heq : ∀ (h : ↥K) (u v : ↥(commV K)), (v : X) = (h : MulAut X) (u : X) →
       Multiplicative.toAdd (π v) = altAct (κ h) (Multiplicative.toAdd (π u)))
     (r : alternatingGroup (Fin m) →* ↥K) (hr : ∀ σ, κ (r σ) = σ) :
-    Function.Surjective (π.comp (Subgroup.inclusion (commV_mono (range_subtype_comp_le r)))) := by
+    Function.Surjective (π.comp (Subgroup.inclusion (GroupTheory.commV_mono_g7m (range_subtype_comp_le r)))) := by
   set E := (K.subtype.comp r).range with hE
-  set hle := commV_mono (range_subtype_comp_le r) with hhle
+  set hle := GroupTheory.commV_mono_g7m (range_subtype_comp_le r) with hhle
   have hrE : ∀ σ, ((r σ : ↥K) : MulAut X) ∈ E := fun σ => ⟨σ, rfl⟩
   have hinvE : ∀ σ (u : X), u ∈ commV E → (r σ : MulAut X) u ∈ commV E := fun σ u hu => by
-    have h2 := (commV E).mul_mem (mul_inv_mem_commV (hrE σ) u) hu
+    have h2 := (commV E).mul_mem (H13.M338.gen_mem_commV (hrE σ) u) hu
     rwa [inv_mul_cancel_right] at h2
   have hinvK : ∀ (g : ↥K) (u : X), u ∈ commV K → (g : MulAut X) u ∈ commV K := fun g u hu => by
-    have h2 := (commV K).mul_mem (mul_inv_mem_commV g.2 u) hu
+    have h2 := (commV K).mul_mem (H13.M338.gen_mem_commV g.2 u) hu
     rwa [inv_mul_cancel_right] at h2
   let Y : AddSubgroup (altHeart m) :=
     { carrier := {z | ∃ u : ↥(commV E), Multiplicative.toAdd (π (Subgroup.inclusion hle u)) = z}
@@ -106,7 +106,7 @@ theorem surjective_comp_inclusion_commV (hm : 4 ≤ m) (hπ : Function.Surjectiv
     obtain ⟨u, hu⟩ := hπ (Multiplicative.ofAdd z)
     set g := r ⟨σ, hσ⟩ with hg
     have hgu : (g : MulAut X) u ∈ commV K := hinvK g u u.2
-    have hmem : (g : MulAut X) u * (u : X)⁻¹ ∈ commV E := mul_inv_mem_commV (hrE _) u
+    have hmem : (g : MulAut X) u * (u : X)⁻¹ ∈ commV E := H13.M338.gen_mem_commV (hrE _) u
     refine ⟨_, ⟨⟨_, hmem⟩, rfl⟩, ?_⟩
     have hval : Subgroup.inclusion hle ⟨_, hmem⟩ = ⟨(g : MulAut X) u, hgu⟩ * u⁻¹ :=
       Subtype.ext rfl

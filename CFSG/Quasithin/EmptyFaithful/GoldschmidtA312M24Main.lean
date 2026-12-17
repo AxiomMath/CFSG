@@ -24,7 +24,7 @@ theorem false_of_card_pq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {j : ℕ} (hj : j < 13) {B : Subgroup G24}
     (hB : B ∈ lFamily (m24CtxE hM24Lat).S) (hY : B ⊔ (m24CtxE hM24Lat).S = (m24CtxE hM24Lat).Y j) {a b : ℕ}
     (h : memIdx[j]! * 2 ^ 10 = 2 ^ a * 3 ^ b) : False :=
-  A312S.not_isSolvable_sup hB (hY ▸ A312S.isSolvable_of_card_pq Nat.prime_two Nat.prime_three
+  A312Ru.not_isSolvable_join hB (hY ▸ A312S.isSolvable_of_card_pq Nat.prime_two Nat.prime_three
     (by norm_num) ((m24_card_Y hM24Lat j (by simpa [memIdx] using hj)).trans h))
 
 theorem a312For_M24 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)

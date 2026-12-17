@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -138,15 +139,6 @@ end Coord
   toFun := matOf
   map_one' := matOf_one
   map_mul' := matOf_mul
-
-theorem exists_ne_one_of_card_five {V : Type} [Group V] {W : Subgroup V} (hW : Nat.card W = 5) :
-    ∃ w ∈ W, w ≠ 1 := by
-  have hbot : W ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hW
-    omega
-  obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hbot
-  exact ⟨a, a.2, fun h => ha (Subtype.ext h)⟩
 
 theorem exists_matrix_rep (V : Type) [CommGroup V] [Finite V] (hV : Nat.card V = 25)
     (h5 : ∀ x : V, x ^ 5 = 1) (V₁ V₂ : Subgroup V) (h1 : Nat.card V₁ = 5) (h2 : Nat.card V₂ = 5)

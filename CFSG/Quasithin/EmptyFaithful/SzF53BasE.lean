@@ -88,7 +88,7 @@ omit [Finite G] in
 theorem stab_le_normalizer_Vn (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Vn δ : Set G) := by
   intro x hx
   obtain ⟨hmem, hfix⟩ := mem_stab.mp hx
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := Vn_smul (⟨x, hmem⟩ : ↥(H ⊔ M)) δ
   rw [hfix] at this
   exact this.symm
@@ -258,3 +258,44 @@ theorem Zv_central_of_conj (_hA : F53Amalgam H M S) {δ δ' : Geo H M} (h : vtyp
 end F53
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53
+open CFSG.Open
+open CosetGeom
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem zvCentral_of_comm (hA : F53Amalgam H M S) {α β α' : Geo H M} (hc : IsCritData α β α')
+    (h1 : ⁅Zv α, Zv α'⁆ = ⊥) : Zv β ≤ centerOf (stab β) := by
+  have hle : Zv α ≤ stab α' :=
+    Zv_le_stab_of_dist_le hA (by rw [hc.dist_eq, hc.bAt_eq])
+  have hZ : Zv α' = quasithinOmegaOneCenter (stab α') := by
+    rcases centralizer_Zv_dichotomy hA α' with hQ | hZ
+    · exfalso
+      apply hc.not_le
+      rw [← hQ]
+      exact le_inf hle (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1)
+    · exact hZ
+  have hαβ : vtype α ≠ vtype β := vtype_ne_of_adj hc.adj
+  have hty : vtype α' = vtype β := by
+    by_contra hne
+    have hv : vtype α = vtype α' := by
+      cases h1 : vtype α <;> cases h2 : vtype α' <;> cases h3 : vtype β <;> simp_all
+    have hb' : bAt α' = bMin H M := by
+      rw [← bAt_eq_of_vtype_eq hv]; exact hc.bAt_eq
+    have h12 := centralizer_Zv_eq_Qv_of_bAt hA hb'
+    have hcen : stab α' ≤ Subgroup.centralizer (Zv α' : Set G) := by
+      intro x hx
+      rw [Subgroup.mem_centralizer_iff]
+      intro z hz
+      have hz' : z ∈ centerOf (stab α') := omegaOneCenter_le_centerOf_self _ (hZ ▸ hz)
+      exact ((Subgroup.mem_centralizer_iff.mp hz'.2) x hx).symm
+    have : stab α' ⊓ Subgroup.centralizer (Zv α' : Set G) = stab α' := inf_eq_left.mpr hcen
+    rw [this] at h12
+    exact pCoreOf_ne_stab hA α' h12.symm
+  have hZβ := Zv_central_of_conj hA hty hZ
+  rw [hZβ]
+  exact omegaOneCenter_le_centerOf_self _
+
+end CFSG.Quasithin.F53

@@ -96,7 +96,7 @@ theorem sporadicLocalOnePairs_of_parts (hB : SporadicBridges) (hOut : SporadicOu
     rcases hpair with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num
   have hcen : Subgroup.center S = ⊥ := by
     have := hS
-    exact center_eq_bot_of_isSimpleGroup hnab
+    exact Solomon.Coordinator.b3Lie_center_eq_bot hnab
   obtain ⟨h1, h2⟩ := h.holds name p hpair
   have he' : Nonempty (S ≃* NativeSporadic.Carrier name) := ⟨he.some.trans (hB name).some.symm⟩
   have := hS

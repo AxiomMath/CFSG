@@ -25,13 +25,6 @@ theorem row80 {L : Nat} (hL : L < 8) : ruArr80 L = unpack 80 7 (RuT80.L L) := by
   rw [ruArr80, ruBytes80]
   exact row_of RuT80.eq RuT80.all hL
 
-theorem isInv_of {n w P R : Nat} {a : Array Nat} (ha : a = unpack n w P)
-    (h : permOK n w (mask w) (n * w) P R = true) :
-    isInvA n a (invCand n a) = true := by
-  obtain ⟨h1, h2⟩ := invEqK_sound (r := R) h
-  rw [ha, h1]
-  exact h2
-
 theorem layout : ruLayoutOK ruBytes4060 4060 45 = true ∧ ruLayoutOK ruBytes1920 1920 41 = true ∧
     ruLayoutOK ruBytes80 80 8 = true := by
   rw [ruBytes4060, ruBytes1920, ruBytes80]
@@ -41,9 +34,9 @@ theorem layout : ruLayoutOK ruBytes4060 4060 45 = true ∧ ruLayoutOK ruBytes192
 theorem isInv : (∀ L < 45, isInvA 4060 (ruArr4060 L) (invCand 4060 (ruArr4060 L)) = true) ∧
     (∀ L < 41, isInvA 1920 (ruArr1920 L) (invCand 1920 (ruArr1920 L)) = true) ∧
     (∀ L < 8, isInvA 80 (ruArr80 L) (invCand 80 (ruArr80 L)) = true) :=
-  ⟨fun L hL => isInv_of (row4060 hL) (perm4060 L hL),
-    fun L hL => isInv_of (row1920 hL) (perm1920 L hL),
-    fun L hL => isInv_of (row80 hL) (perm80 L hL)⟩
+  ⟨fun L hL => KernelSpor.Fi22E2067.isInv_of (row4060 hL) (perm4060 L hL),
+    fun L hL => KernelSpor.Fi22E2067.isInv_of (row1920 hL) (perm1920 L hL),
+    fun L hL => KernelSpor.Fi22E2067.isInv_of (row80 hL) (perm80 L hL)⟩
 
 end CertificateChecks.KernelSporSch.RuLines
 

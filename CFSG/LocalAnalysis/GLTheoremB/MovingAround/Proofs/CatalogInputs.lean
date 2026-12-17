@@ -8,24 +8,14 @@ public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.Sporadic.Schreier.TitsIso
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
 
 namespace CatalogInputs
-
-theorem center_eq_bot_of_simple_not_prime {X : Type} [Group X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with hc | hc
-  · exact hc
-  · exfalso
-    have : IsMulCommutative X := Subgroup.center_eq_top_iff.mp hc
-    exact h ((Group.is_simple_iff_prime_card).mp inferInstance)
-
-theorem card_quotient_center_of_eq_bot {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card X :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).toEquiv
 
 theorem card_GL_zmod_two_eq (ι : Type) [Fintype ι] [DecidableEq ι] (k : ℕ)
     (hk : Fintype.card ι = k) :
@@ -58,7 +48,7 @@ theorem Input_Fi22_centreless_holds :
   obtain ⟨e⟩ := CatalogInputs.fi22_nonempty_mulEquiv_native hX
   have : IsSimpleGroup X :=
     @MulEquiv.isSimpleGroup X _ _ _ CFSG.Sporadic.Fi22.isSimpleGroup_Fi22 e
-  apply CatalogInputs.center_eq_bot_of_simple_not_prime
+  apply center_eq_bot_of_isSimpleGroup_of_not_prime
   rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Fi22.card_Fi22]
   norm_num
 
@@ -93,9 +83,9 @@ theorem Input_not_LTwoTwentySeven_holds : Input_not_LTwoTwentySeven := by
   have hX27 : Nat.card X = 9828 :=
     (Nat.card_congr e.toEquiv).trans CFSG.RankThree.PartTwo.KFacts.card_psl2_27
   have hZ : Subgroup.center X = ⊥ :=
-    CatalogInputs.center_eq_bot_of_simple_not_prime (by rw [hX27]; norm_num)
+    center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hX27]; norm_num)
   have hcard : Nat.card (X ⧸ Subgroup.center X) = 9828 := by
-    rw [CatalogInputs.card_quotient_center_of_eq_bot hZ, hX27]
+    rw [card_quotient_center_of_eq_bot hZ, hX27]
   rcases hor with hL | hA
   · obtain ⟨K, _, _, hK4, ⟨f⟩⟩ := hL
     have h1 : Nat.card (X ⧸ Subgroup.center X) = 20160 := by
@@ -135,12 +125,12 @@ noncomputable def extMat {E : (I → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
   map_one' := by
     have hid : E ∘ₗ LinearMap.id ∘ₗ R + P = LinearMap.id :=
       LinearMap.ext fun z => by simp [h.sum z]
-    rw [Matrix.toLin'_one, hid, LinearMap.toMatrix'_id]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, hid, LinearMap.toMatrix'_id]
   map_mul' M N := by
     rw [← LinearMap.toMatrix'_mul]
     congr 1
     refine LinearMap.ext fun z => ?_
-    simp [Matrix.toLin'_mul, h.RE, h.RP, h.PE, h.PP, map_add]
+    simp [Matrix.toLin'_apply', Matrix.mulVecLin_mul, h.RE, h.RP, h.PE, h.PP, map_add]
 
 theorem extMat_mulVec {E : (I → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
     {R : (J → ZMod 2) →ₗ[ZMod 2] (I → ZMod 2)} {P : (J → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
@@ -148,7 +138,7 @@ theorem extMat_mulVec {E : (I → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
     extMat h M *ᵥ z = E (M *ᵥ R z) + P z := by
   change LinearMap.toMatrix' (E ∘ₗ Matrix.toLin' M ∘ₗ R + P) *ᵥ z = _
   rw [LinearMap.toMatrix'_mulVec]
-  simp [Matrix.toLin'_apply]
+  simp [Matrix.toLin'_apply']
 
 theorem extMat_injective {E : (I → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
     {R : (J → ZMod 2) →ₗ[ZMod 2] (I → ZMod 2)} {P : (J → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
@@ -161,7 +151,7 @@ theorem extMat_injective {E : (I → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
   apply hE
   have h1 := congrArg (fun A : Matrix J J (ZMod 2) => A *ᵥ E w) hMN
   simp only [extMat_mulVec, h.RE, h.PE, add_zero] at h1
-  simpa only [Matrix.toLin'_apply] using h1
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h1
 
 theorem units_map_injective {E : (I → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
     {R : (J → ZMod 2) →ₗ[ZMod 2] (I → ZMod 2)} {P : (J → ZMod 2) →ₗ[ZMod 2] (J → ZMod 2)}
@@ -362,9 +352,9 @@ theorem Prop1116.InputNotL27Pi_holds : Prop1116.InputNotL27Pi := by
   have hX27 : Nat.card X = 9828 :=
     (Nat.card_congr e.toEquiv).trans CFSG.RankThree.PartTwo.KFacts.card_psl2_27
   have hZ : Subgroup.center X = ⊥ :=
-    CatalogInputs.center_eq_bot_of_simple_not_prime (by rw [hX27]; norm_num)
+    center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hX27]; norm_num)
   have hcard : Nat.card (X ⧸ Subgroup.center X) = 9828 := by
-    rw [CatalogInputs.card_quotient_center_of_eq_bot hZ, hX27]
+    rw [card_quotient_center_of_eq_bot hZ, hX27]
   rcases hPi with ⟨n, hn5, ⟨g⟩, -⟩ | ⟨ε, n, hn1, hO, -⟩
   ·
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)

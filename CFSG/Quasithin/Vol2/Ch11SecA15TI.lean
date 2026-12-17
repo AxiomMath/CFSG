@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15Three
 public import CFSG.Quasithin.Vol2.Ch11SecA15M
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,13 +30,6 @@ theorem conj_le_L (h1104 : Stmt11_0_4) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n
   · exact conj_le_of_oPrimeResidualOf_eq
       (h1 3 Nat.prime_three (Or.inl ⟨Or.inl hk, three_dvd_two_pow_two_mul_sub_one n⟩)) hy
 
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_le [Finite G] {L : Subgroup G} {y : G}
-    (hy : L.map (MulAut.conj y).toMonoidHom ≤ L) : y ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge hy
-  rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-
 theorem mem_normalizer_of_inf_ne_bot (h4213 : TmpL6_4_2_13) (h1104 : Stmt11_0_4)
     (hG2 : FactG2DerivedOrder) (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     (hk : KindSL3 L (fsuV T I) n ∨ KindSp4 L (fsuV T I) n) (hVM : fsuV T I = VM T L I)
@@ -57,9 +53,9 @@ theorem mem_normalizer_of_inf_ne_bot (h4213 : TmpL6_4_2_13) (h1104 : Stmt11_0_4)
       _ = y * (x * c) * y⁻¹ := by rw [hxc]
       _ = y * x * y⁻¹ * (y * c * y⁻¹) := by group
   have hUM := isUniqueM_L' h4213 hG2 h331 h1102 h
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨W, hW, hW2, rfl⟩ : IsTwoLocal _)
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨W, hW, hW2, rfl⟩ : IsTwoLocal _)
   have hM := hUM.2 M' ⟨hM', hLW.trans hle⟩
-  exact mem_normalizer_of_map_conj_le
+  exact CFSG.mem_normalizer_of_map_le
     (conj_le_L h1104 h1102 h hk hVM (hM ▸ (hLyW.trans hle)))
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

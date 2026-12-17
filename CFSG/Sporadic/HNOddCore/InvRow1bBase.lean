@@ -3,24 +3,19 @@ module
 
 public import CFSG.Sporadic.HNOddCore.InvRow1Base
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.SCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
@@ -51,7 +46,7 @@ theorem thetaJ_comm_of_comm
     apply jR_injective
     have := (cR_mul_jR h).symm.trans hc.symm
     exact mul_right_cancel this
-  have e2 := thetaJ_conjC h hh
+  have e2 := HNSchreier.theta_conjC h hh
   have e3 : (⟨conjC h, conjC_mem_HJ hh⟩ : HJ) = ⟨h, hh⟩ := Subtype.ext e
   rw [e3] at e2
   calc (thetaJ ⟨h, hh⟩ : Perm (Fin 12)) * swap 0 1

@@ -143,11 +143,6 @@ theorem eq_one_of_frobenius_twentyOne' {V : Type*} [Group V] [Finite V]
   let _ : CommGroup V := { (inferInstance : Group V) with mul_comm := hcomm }
   exact eq_one_of_frobenius_twentyOne hV t c ht7 hc3 htc hfix
 
-theorem eq_one_of_pow_eq_one_of_coprime {X : Type*} [Monoid X] {x : X} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (hm : x ^ m = 1) (hn : x ^ n = 1) : x = 1 := by
-  have h := pow_gcd_eq_one.mpr ⟨hm, hn⟩
-  rwa [Nat.Coprime.gcd_eq_one hmn, pow_one] at h
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem pCoreOf_inf_centralizer_ne_bot_of_twoCycles {Y : Subgroup G} {c g : G}
@@ -249,7 +244,7 @@ theorem pCoreOf_inf_centralizer_ne_bot_of_twoCycles {Y : Subgroup G} {c g : G}
     simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
   obtain ⟨T, hTP, hT7, hcT, hTcard⟩ :=
-    CFSG.RankThree.PartTwo.Sec17.HeadProof.exists_invariant_sylow hcp3 hP3 hcP hp7
+    Sec14.Ronan1422IQB.exists_invariant_sylow_of_three hcp3 hP3 hcP hp7
   have h7P : 7 ∣ Nat.card P := by
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective N zb
     have hyP₀ : y ∈ P₀ := Subgroup.mem_comap.mpr (by
@@ -289,7 +284,7 @@ theorem pCoreOf_inf_centralizer_ne_bot_of_twoCycles {Y : Subgroup G} {c g : G}
     have h2 : t₀ ^ 7 ∈ N := by rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h3 : t ^ 7 ∈ O := by
       rw [← ht₀]
-      simpa using (mem_pCore_two_iff (t₀ ^ 7)).mp h2
+      simpa using (Quasithin.szN4_mem_pCore_iff (t₀ ^ 7)).mp h2
     exact hTO _ (pow_mem htT 7) h3
   have hctc : c * t * c⁻¹ = t ^ 2 := by
     have hct : c * t * c⁻¹ ∈ T :=
@@ -311,7 +306,7 @@ theorem pCoreOf_inf_centralizer_ne_bot_of_twoCycles {Y : Subgroup G} {c g : G}
       rw [hF, Subgroup.mem_centralizer_iff]
       intro q hq
       apply Subtype.ext
-      have hqO : (q : G) ∈ O := (mem_pCore_two_iff q).mp hq
+      have hqO : (q : G) ∈ O := (Quasithin.szN4_mem_pCore_iff q).mp hq
       have ht₀' : (t₀ : G) = t := ht₀
       simp only [Subgroup.coe_mul, ht₀']
       exact hc _ hqO
@@ -319,7 +314,7 @@ theorem pCoreOf_inf_centralizer_ne_bot_of_twoCycles {Y : Subgroup G} {c g : G}
     rw [hF] at h1
     have htO : t ∈ O := by
       rw [← ht₀]
-      exact (mem_pCore_two_iff t₀).mp h1
+      exact (Quasithin.szN4_mem_pCore_iff t₀).mp h1
     exact ht1' (hTO t htT htO)
   intro hbot
   have hcfix : ∀ o ∈ O, c * o * c⁻¹ = o → o = 1 := by

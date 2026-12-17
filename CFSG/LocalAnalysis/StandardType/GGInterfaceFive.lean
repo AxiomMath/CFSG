@@ -51,7 +51,6 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import CFSG.LieType.CurtisTits
 
 public section
 
@@ -215,3 +214,15 @@ theorem lc_gl_std_of_v2_steps' (hHolt : HoltUniqueFixedPointSimple) (ha : GGBsta
 end Assembly
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmstm_hinj (n f : ℕ) : Function.Injective (Spin.spinMatrix (Spin.quadMinus n
+    (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2)) := by
+  rw [← MonoidHom.ker_eq_bot_iff]
+  exact Spin.ker_spinMatrix_quadMinus_eq_bot (minusCoeffs_irr 2 f) CharTwo.two_eq_zero
+
+end CFSG.StandardType.ClassicalPosition

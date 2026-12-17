@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZL
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,28 +16,6 @@ variable {G : Type} [Group G] [Finite G] {T L I H K : Subgroup G} {n k : ℕ} {b
   {hel : IsElemAbelian 2 (VZ T H)} {I' : Finset (Subgroup (MulAut (IntMod (VZ T H) hel)))}
   {K₀ : Subgroup (MulAut (IntMod (VZ T H) hel))}
   {c : Ctx T L I H K n k b hel I' K₀} {t : G} {L₁ : Subgroup G}
-
-omit [Finite G] in
-theorem mem_map_conj_iff {X : Subgroup G} {g x : G} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite G] in
-theorem mem_normalizer_map_conj {X : Subgroup G} {g y : G}
-    (hy : g⁻¹ * y * g ∈ Subgroup.normalizer (X : Set G)) :
-    y ∈ Subgroup.normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [mem_map_conj_iff, mem_map_conj_iff]
-  have e : g⁻¹ * (y * x * y⁻¹) * g = (g⁻¹ * y * g) * (g⁻¹ * x * g) * (g⁻¹ * y * g)⁻¹ := by group
-  rw [e]
-  exact Subgroup.mem_normalizer_iff.mp hy _
-
-omit [Finite G] in
-theorem odd_orderOf_conj {t b : G} (hb : Odd (orderOf b)) : Odd (orderOf (t * b * t⁻¹)) := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-  exact hb
 
 theorem Ctx.hKF_n (c : Ctx T L I H K n k b hel I' K₀) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ n ∧
@@ -69,11 +48,11 @@ theorem t_not_mem_normalizer_L₁ : t ∉ Subgroup.normalizer (L₁ : Set G) := 
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have h1 := Subgroup.mem_normalizer_iff.mp h (t⁻¹ * x * t)
-    rw [SecA.mem_conjugate_iff, SecA.mem_conjugate_iff] at h1
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     simpa [mul_assoc] using h1
 
 theorem L₂_ne : L₁.map (MulAut.conj t).toMonoidHom ≠ L₁ := fun h =>
-  d.t_not_mem_normalizer_L₁ (A38.map_conj_eq_iff.mp h)
+  d.t_not_mem_normalizer_L₁ (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
 
 theorem L₂_short : IsShort2 (L₁.map (MulAut.conj t).toMonoidHom) :=
   (Lin2.isShort2_map_equiv_iff (MulAut.conj t) L₁).mpr d.hL₁blk.1
@@ -121,7 +100,7 @@ theorem b_centralizes_K₂ :
       ((K.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) :=
     H13.LocDbl.le_normalizer_of_mem_cComp d.K₂_mem_cComp c.hKc c.hbK
   refine centralizes_of_sylow hF ⟨(C10P34.conjQuot K _ t rfl).symm.trans e⟩
-    (isSylowTwoOf_map_conj d.hS₁K t) hbN c.hbo fun s hs => ?_
+    (A5.isSylowTwoOf_map_conj d.hS₁K t) hbN c.hbo fun s hs => ?_
   obtain ⟨s₀, hs₀, rfl⟩ := hs
   have h := d.comm_L d.hbL₁ (⟨s₀, d.hS₁L₁.1 hs₀, rfl⟩ :
     (MulAut.conj t).toMonoidHom s₀ ∈ L₁.map (MulAut.conj t).toMonoidHom)

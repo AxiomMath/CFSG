@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -99,15 +100,6 @@ section Frobenius
 
 variable {K : Type*} [Field K]
 
-theorem pow_frobenius_apply {r : ℕ} {φ : K ≃+* K} (hφ : ∀ a, φ a = a ^ r) (k : ℕ) (a : K) :
-    (φ ^ k) a = a ^ r ^ k := by
-  induction k generalizing a with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ φ k]
-    change (φ ^ k) (φ a) = _
-    rw [hφ, ih, ← pow_mul, pow_succ r k, mul_comm r (r ^ k)]
-
 theorem mem_zpowers_of_fix [Finite K] {r p : ℕ} {φ : K ≃+* K} (hφ : ∀ a, φ a = a ^ r)
     (hφtop : Subgroup.zpowers φ = ⊤) (hr : 1 ≤ r) {ζ : K} (hζ : IsPrimitiveRoot ζ p)
     (hp : 1 ≤ p) {σ : K ≃+* K} (hσ : σ ζ = ζ) :
@@ -120,7 +112,7 @@ theorem mem_zpowers_of_fix [Finite K] {r p : ℕ} {φ : K ≃+* K} (hφ : ∀ a,
     rw [mem_powers_iff_mem_zpowers, hφtop]
     trivial
   obtain ⟨k, rfl⟩ := hσφ
-  rw [pow_frobenius_apply hφ] at hσ
+  rw [frob_pow_apply hφ] at hσ
   have hζ0 : ζ ≠ 0 := hζ.ne_zero (by omega)
   have hrk : 1 ≤ r ^ k := Nat.one_le_pow _ _ (by omega)
   have h1 : ζ ^ (r ^ k - 1) = 1 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54P
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,22 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private theorem y54_conj_mem_centralizer {F : Subgroup G} {n y : G}
-    (hn : n ∈ Subgroup.normalizer (F : Set G))
-    (hy : y ∈ Subgroup.centralizer (F : Set G)) :
-    n * y * n⁻¹ ∈ Subgroup.centralizer (F : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro f hf
-  have hf' : n⁻¹ * f * n ∈ F := by
-    have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) f).mp hf
-    simpa using h
-  have hcomm := hy (n⁻¹ * f * n) hf'
-  calc f * (n * y * n⁻¹)
-      = n * ((n⁻¹ * f * n) * y) * n⁻¹ := by group
-    _ = n * (y * (n⁻¹ * f * n)) * n⁻¹ := by rw [hcomm]
-    _ = (n * y * n⁻¹) * f := by group
 
 private theorem y54_conj_mem_H {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {x y : G}
     (hyX : y ∈ f4X s) (hxH : x ∈ Subgroup.centralizer ({s.t} : Set G))
@@ -138,7 +123,7 @@ theorem y54_N_norm_Y {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   rw [f4Y, centIn]
   exact Subgroup.mem_inf.mpr
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hnX hy.1) (Subgroup.inv_mem _ hnX),
-      y54_conj_mem_centralizer hn.2 hy.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn.2 hy.2⟩
 
 theorem y54_N_norm_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ n ∈ f4N s, ∀ x ∈ f4X0 s, n * x * n⁻¹ ∈ f4X0 s := by
@@ -148,7 +133,7 @@ theorem y54_N_norm_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
   rw [f4X0, centIn, Subgroup.mem_inf] at hx
   rw [f4X0, centIn]
   exact Subgroup.mem_inf.mpr
-    ⟨y54_conj_mem_H hH hnX hx.1 hx.2, y54_conj_mem_centralizer hn.2 hx.2⟩
+    ⟨y54_conj_mem_H hH hnX hx.1 hx.2, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn.2 hx.2⟩
 
 theorem y54_Y_norm_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ y ∈ f4Y s, ∀ x ∈ f4X0 s, y * x * y⁻¹ ∈ f4X0 s := by
@@ -174,7 +159,7 @@ theorem y54_NL_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     simpa only [mul_assoc] using h
   have hmemC : n⁻¹ * x * n * x⁻¹ ∈ Subgroup.centralizer (s.fr.F : Set G) := by
     have h1 : n⁻¹ * x * (n⁻¹)⁻¹ ∈ Subgroup.centralizer (s.fr.F : Set G) :=
-      y54_conj_mem_centralizer (Subgroup.inv_mem _ hnN) hxC
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hnN) hxC
     have h := Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hxC)
     simpa only [inv_inv, mul_assoc] using h
   have hmemF : n⁻¹ * x * n * x⁻¹ ∈ s.fr.F := by

@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalComp.K3HSData
-public import CFSG.Certificates.Kernel.K3Sound
 public import Certificates.Kernel.LocalComp.BlockGen
 public import Certificates.Kernel.LocalComp.K3HSP0
 public import Certificates.Kernel.LocalComp.K3HSP1
@@ -15,6 +14,8 @@ meta import CFSG.Sporadic.Schreier.PairHSCertInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+public import CFSG.Certificates.Kernel.K3ProgProved
+public import CFSG.Certificates.Kernel.K3Proved
 
 public section
 
@@ -47,7 +48,7 @@ theorem aS : ∀ t < 1499, fS t = true := by
 theorem prog_eq : hsK3.prog = (List.range K.N).map (instrOf K) := by
   change parseProg hsK3Prog = _
   rw [HST.eq]
-  exact progK_sound kProg aS
+  exact CFSG.KC.K3.progK_sound_proved kProg aS
 
 theorem gens_eq : ∀ i < K.g, hsK3.gens[i]! = tblOf K (K.GP i) := by
   intro i hi
@@ -66,7 +67,7 @@ theorem gens_eq : ∀ i < K.g, hsK3.gens[i]! = tblOf K (K.GP i) := by
     simp only [hsK3, List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
 
 theorem check_ok : check hsK3 = true :=
-  k3_sound (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
+  CFSG.KC.K3.k3_sound_proved (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
     aS
     (cover_of_blocks (B := 29) (nb := 1) (by omega) (by decide) BF.all)
     (cover_of_blocks (B := 1) (nb := 9) (by omega) (by decide) BE.all)

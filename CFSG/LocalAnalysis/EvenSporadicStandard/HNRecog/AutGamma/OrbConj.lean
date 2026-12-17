@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.AutGamma
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section3
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem orderOf_conj (g w : G) : orderOf (g * w * g⁻¹) = orderOf w := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g) w
-  rwa [MulAut.conj_apply] at h
 
 private theorem conj_mem_Gx' (g : G) {x t : G} :
     g * t * g⁻¹ ∈ Gx (g * x * g⁻¹) ↔ t ∈ Gx x := by
@@ -103,7 +100,7 @@ theorem conj_mem_orb3A (g : G) {x c : G} :
       exact ⟨g * d * g⁻¹, (conj_mem_orb2A (a := a) (g := g) (x := x) (c := d)).mpr hd1,
         (conj_mem_orb2A (a := a) (g := g) (x := c) (c := d)).mpr hd2⟩
   simp only [orb3A, Set.mem_ofPred_eq]
-  rw [show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, orderOf_conj g (x * c)]
+  rw [show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (x * c)]
   exact and_congr (isConj_conj_iff (x := c) g) (and_congr Iff.rfl aux)
 
 theorem conj_mem_orb4A (g : G) {x c : G} :
@@ -123,14 +120,14 @@ theorem conj_mem_orb6A (g : G) {x c : G} :
     g * c * g⁻¹ ∈ orb6A a (g * x * g⁻¹) ↔ c ∈ orb6A a x := by
   simp only [orb6A, Set.mem_ofPred_eq]
   rw [show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group,
-    orderOf_conj g (x * c), conj_pow]
+    ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (x * c), conj_pow]
   exact and_congr (isConj_conj_iff (x := c) g)
     (and_congr Iff.rfl (isConj_conj_iff (x := (x * c) ^ 3) g))
 
 theorem conj_mem_oddSet (g : G) {x c : G} :
     g * c * g⁻¹ ∈ oddSet a (g * x * g⁻¹) ↔ c ∈ oddSet a x := by
   simp only [oddSet, Set.mem_ofPred_eq]
-  rw [show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, orderOf_conj g (x * c)]
+  rw [show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (x * c)]
   refine and_congr (isConj_conj_iff (x := c) g) (and_congr ?_ (and_congr Iff.rfl ?_))
   · exact (conj_injective (x := g)).ne_iff
   · constructor
@@ -149,7 +146,7 @@ theorem conj_mem_orb5A (g : G) {x c : G} :
     g * c * g⁻¹ ∈ orb5A a (g * x * g⁻¹) ↔ c ∈ orb5A a x := by
   simp only [orb5A, Set.mem_ofPred_eq]
   rw [conj_mem_oddSet (g := g) (x := x) (c := c),
-    show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, orderOf_conj g (x * c)]
+    show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (x * c)]
   refine and_congr Iff.rfl (and_congr Iff.rfl ?_)
   constructor
   · intro h t ht hmem
@@ -180,7 +177,7 @@ theorem conj_mem_orb5E (g : G) {x c : G} :
     g * c * g⁻¹ ∈ orb5E a (g * x * g⁻¹) ↔ c ∈ orb5E a x := by
   simp only [orb5E, Set.mem_ofPred_eq]
   rw [conj_mem_oddSet (g := g) (x := x) (c := c),
-    show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, orderOf_conj g (x * c)]
+    show (g * x * g⁻¹) * (g * c * g⁻¹) = g * (x * c) * g⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g (x * c)]
   refine and_congr Iff.rfl (and_congr Iff.rfl ?_)
   constructor
   · intro h t ht hmem

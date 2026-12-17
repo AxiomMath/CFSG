@@ -34,7 +34,7 @@ theorem sylow_card_of_two_pow_mul_odd
     (hcard:Nat.card G=2^k*m) (hm:Odd m) (T:Sylow 2 G) : Nat.card T=2^k := by
   have hm0:m≠0 := by intro h; subst m; norm_num at hm
   rw [T.card_eq_multiplicity,hcard,
-    Nat.factorization_mul (pow_ne_zero k (by decide)) hm0,Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero k (by decide)) hm0,add_apply,
     Nat.prime_two.factorization_pow,Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat,add_zero]
 

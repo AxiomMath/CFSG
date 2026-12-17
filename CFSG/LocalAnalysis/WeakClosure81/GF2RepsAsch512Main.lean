@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512Wr
 public import CFSG.LocalAnalysis.AGLEmbedding.CatalogSchreier
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeSchreier
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5CF2a
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -73,11 +75,11 @@ theorem asch5_12_of_inputs (hA : Asch80L3EpsWreathed) (hS : L3EpsWreathedNoCalL1
       CFSG.Open.genFittingFStar (↥H ⧸ ((relPPrimeCore 3 H).subgroupOf H).normalCore)) :=
     isSolvable_quotient_of_outSolvable _ (by rw [hEC]; exact bot_le)
       (CFSG.QuasithinUnique.Vol2Native.outSolvable_of_isSolvable_outer
-        (CFSG.AGLEmbedding.kFactCatalogSchreier_holds _ hEs hEnab hcat))
+        (AGLEmbedding.kFactCatalogSchreier _ hEs hEnab hcat))
   have h3E : CFSG.Open.pRank 3 (⊤ : Subgroup ↥(CFSG.Open.genFittingFStar
       (↥H ⧸ ((relPPrimeCore 3 H).subgroupOf H).normalCore))) = 1 := by
     refine le_antisymm ((CFSG.RankThree.PartTwo.Sec20.Res5.pRank_top_subgroup_le _).trans
-      ((pRank_three_quot_relPPrimeCore_le H).trans h3)) (one_le_pRank_three_of_three_dvd ?_)
+      ((pRank_three_quot_relPPrimeCore_le H).trans h3)) (RankThreeTheoremC.L28.OutThree.one_le_pRank_three_top ?_)
     by_contra h3d
     obtain ⟨i, ⟨ei⟩⟩ := hcat
     obtain ⟨f, hf⟩ := CFSG.RankThree.PartTwo.KFacts.KS14.suzukiModel_of_inCatalog_of_not_three_dvd

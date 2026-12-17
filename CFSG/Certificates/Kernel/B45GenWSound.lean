@@ -13,24 +13,6 @@ open Equiv CFSG.QuasithinUnique.Setup.X1 CFSG.KC.LQT.W CFSG.KC.LQT.Syl CFSG.KC.L
 
 variable {n : ℕ} {H : Subgroup (Perm (Fin n))}
 
-theorem genAt_cH (L : List H) (i : ℕ) : genAt n (L.map (cH H)) i = cH H (L.getD i 1) := by
-  have h1 : L.map (cH H) = (L.map Subtype.val).map codeP := by
-    simp only [List.map_map]
-    rfl
-  have h2 : (L.map Subtype.val).getD i 1 = ((L.getD i 1 : H) : Perm (Fin n)) :=
-    List.getD_map (l := L) (n := i) (d := (1 : H)) Subtype.val
-  rw [h1, genAt_map, h2]
-  rfl
-
-theorem evalWK_cH (hn : n ≤ 32) (L : List H) (w : List ℕ) :
-    evalWK n (L.map (cH H)) w = cH H (prodWord L w) := by
-  induction w with
-  | nil => exact cH_one
-  | cons i w ih =>
-    change CFSG.KC.LQT.P.mul n (genAt n (L.map (cH H)) i) (evalWK n (L.map (cH H)) w) = _
-    rw [genAt_cH, ih, cH_mul hn]
-    simp [prodWord]
-
 theorem conjGens_two (t c₁ c₂ : H) :
     conjGens [t] [c₁, c₂] = [t, c₁ * t * c₁⁻¹, c₂ * t * c₂⁻¹] := by
   simp [conjGens]
@@ -46,11 +28,11 @@ theorem genWE_sound (hn : n ≤ 32) (Rl : List H) (gA gB : H) {cA cB : ℕ}
   rw [CFSG.KC.LQT.P.andB_iff] at h
   obtain ⟨hl, h⟩ := h
   have hl' : ws.length = 2 := by
-    rw [lenK_eq] at hl
+    rw [LQT.Cov.Eqns.lenK_eq] at hl
     exact Nat.eq_of_beq_eq_true hl
   match ws, hl' with
   | [w₁, w₂], _ =>
-    simp only [CFSG.KC.LQT.P.letB_eq] at h
+    simp only [Misc.E6Std.letB_eq'] at h
     rw [getK_H, getK_eq, getK_eq, zk_eq gA gB hn hA hB, zk_eq gA gB hn hA hB, cH_conj hn,
       cH_conj hn, CFSG.KC.LQT.P.andB_iff] at h
     obtain ⟨h1, h2⟩ := h
@@ -65,8 +47,8 @@ theorem genWE_sound (hn : n ≤ 32) (Rl : List H) (gA gB : H) {cA cB : ℕ}
       rfl
     have eA : cA = cH H gA := hA.symm
     have eB : cB = cH H gB := hB.symm
-    rw [hr, evalWK_cH hn, eA, beq_cH hn] at h1
-    rw [hr, evalWK_cH hn, eB, beq_cH hn] at h2
+    rw [hr, Pf.evalWK_H hn, eA, beq_cH hn] at h1
+    rw [hr, Pf.evalWK_H hn, eB, beq_cH hn] at h2
     simp only at h1 h2 ⊢
     rw [h1, h2]
     simp

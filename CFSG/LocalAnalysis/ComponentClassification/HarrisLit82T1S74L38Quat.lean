@@ -27,11 +27,6 @@ theorem mul_eq_inv_mul_of_mul_self {G : Type*} [Group G] {c d m : G} (hc : c * c
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem sl2_eq_one_or_eq_neg_one (hodd : Odd (Nat.card K)) {g : SL(2, K)} (hg : g * g = 1) :
-    g = 1 ∨ g = -1 :=
-  Semidihedral.OddFieldSL2.eq_one_or_minusIdentity_of_inv_eq_self K
-    (Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd) g (inv_eq_of_mul_eq_one_right hg)
-
 theorem exists_mul_self_conj_eq_or_inv (hodd : Odd (Nat.card K)) {G : Type*} [Group G]
     (ρ : SL(2, K) →* G) (hρ : Function.Injective ρ) {Q : Subgroup G}
     (hQ : IsSylowIn 2 Q ρ.range) {x : G} (hxx : x * x = 1)

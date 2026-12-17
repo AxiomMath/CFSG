@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.D4RC.Order3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -58,25 +59,6 @@ theorem rce_conj_mem (Ln : RceLines F S c E) {n : 𝒞[K, σ]}
   refine rcy_mem_of_pow_eq_one F.hp κ hκ Ln.hES Ln.hEp Ln.hEc hyS ?_
   rw [conj_pow, Ln.hEp y hy, mul_one, mul_inv_cancel]
 
-theorem rce_card_centralizer_conj {G : Type*} [Group G] (n y : G) :
-    Nat.card (Subgroup.centralizer ({n * y * n⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun z => ⟨n⁻¹ * z * n, ?_⟩
-      invFun := fun z => ⟨n * z * n⁻¹, ?_⟩
-      left_inv := fun z => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun z => Subtype.ext (by simp [mul_assoc]) }
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := (Subgroup.mem_centralizer_singleton_iff.1 z.2)
-    calc n⁻¹ * z * n * y = n⁻¹ * (z * (n * y * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * y * n⁻¹) * z) * n := by rw [h]
-      _ = y * (n⁻¹ * z * n) := by group
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := (Subgroup.mem_centralizer_singleton_iff.1 z.2)
-    calc n * z * n⁻¹ * (n * y * n⁻¹) = n * (z * y) * n⁻¹ := by group
-      _ = n * (y * z) * n⁻¹ := by rw [h]
-      _ = n * y * n⁻¹ * (n * z * n⁻¹) := by group
-
 theorem rce_conj_mem_lines (Ln : RceLines F S c E) {n : 𝒞[K, σ]}
     (hn : n ∈ Subgroup.normalizer ((S : Subgroup 𝒞[K, σ]) : Set 𝒞[K, σ])) (j : Fin 4) :
     ∃ j', n * Ln.x j * n⁻¹ ∈ Subgroup.zpowers (Ln.x j') := by
@@ -91,7 +73,7 @@ theorem rce_conj_mem_lines (Ln : RceLines F S c E) {n : 𝒞[K, σ]}
   · exfalso
     have hord : orderOf (n * Ln.x j * n⁻¹) = p := orderOf_eq_prime (Ln.hEp _ hy) hy1
     have hodd := rcr_odd_card_centralizer F hord hb hker
-    rw [rce_card_centralizer_conj] at hodd
+    rw [natCard_centralizer_conj] at hodd
     exact (Nat.not_odd_iff_even.2 (rcr_even_card_centralizer F (Ln.sp j))) hodd
 
 theorem rce_idx_unique (Ln : RceLines F S c E) {y : 𝒞[K, σ]} (hy1 : y ≠ 1) {a b : Fin 4}
@@ -330,7 +312,7 @@ theorem rceR_eq_rclPx {x : 𝒞[K, σ]} {i : Fin 4} (sp : RclSpecial F x i) : rc
       rw [h1, rceR_conj]
       exact ⟨z, hz, rfl⟩⟩
     have hM''n : (M'.map e.toMonoidHom).Normal := Subgroup.Normal.map hM'n _ e.surjective
-    rcases rct_normal_dichotomy hq (M'.map e.toMonoidHom) with hZ | hT
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (M'.map e.toMonoidHom) with hZ | hT
     · exfalso
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hfin : Finite ↥(rclPx sp) := Nat.finite_of_card_ne_zero (by

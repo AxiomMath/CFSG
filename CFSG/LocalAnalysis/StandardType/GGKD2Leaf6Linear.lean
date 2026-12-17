@@ -20,37 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.Open (StatedSL StatedProj)
 
-private lemma ltrl6lin_kernel_scalar {d n : ℕ} {K : Type} [Field K] [Finite K]
-    (hcard : Nat.card K = 2 ^ n) (hd : 2 ≤ d) (hdn : d = 2 → 2 ≤ n)
-    (X : Subgroup.normalizer (LargeEvenSLGroup (Fin d) K : Set (GL (Fin d) K)))
-    (hX : TableB.projConj (LargeEvenSLGroup (Fin d) K) X = 1) :
-    (X : GL (Fin d) K) ∈ LargeEvenScalars (Fin d) K := by
-  have hperf : Group.IsPerfect ↥(LargeEvenSLGroup (Fin d) K) := by
-    let e := MulEquiv.subgroupCongr (largeEvenSLGroup_eq_statedSL (K := K) d)
-    have : Group.IsPerfect ↥(StatedSL d K) := by
-      by_cases hd3 : 3 ≤ d
-      · exact CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le hd3 K
-      · have hd2 : d = 2 := by omega
-        rw [hd2]
-        refine CFSG.Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card ?_
-        rw [hcard]
-        calc 4 = 2 ^ 2 := by norm_num
-          _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (hdn hd2)
-    exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have hker : (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)).ker ≤
-      Subgroup.center ↥(LargeEvenSLGroup (Fin d) K) := by
-    rw [largeEvenSLGroup_eq_statedSL]
-    exact CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ker_projMk_le_center
-  have hcomm := CFSG.LocalAnalysis.GLTheoremA.T171Sh.commute_of_projConj_eq_one hperf hker X hX
-  have hcenter : (X : GL (Fin d) K) ∈ Subgroup.center (GL (Fin d) K) :=
-    CFSG.RankThree.PartOne.FOC.mem_center_of_commute_SL (X : GL (Fin d) K) fun s => by
-      have hmem : Matrix.SpecialLinearGroup.toGL s ∈ LargeEvenSLGroup (Fin d) K := by
-        rw [largeEvenSLGroup_eq_statedSL, CFSG.Open.StatedAPI.mem_statedSL_iff]
-        exact s.2
-      exact (hcomm _ hmem).symm
-  rw [largeEvenScalars_def, ← Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact hcenter
-
 private lemma ltrl6lin_comp_transfer {P L' : Type} [Group P] [Group L'] (ψ₀ : L' →* P)
     (hψ₀ : Function.Surjective ψ₀) (hker : ψ₀.ker ≤ Subgroup.center L')
     {u : MulAut P} {e : MulAut L'} (he : ∀ l : L', u (ψ₀ l) = ψ₀ (e l))
@@ -72,7 +41,7 @@ private lemma ltrl6lin_comp_transfer {P L' : Type} [Group P] [Group L'] (ψ₀ :
     exact Subgroup.mem_center_iff.mp hxc (y : L')
   obtain ⟨φ⟩ :=
     CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hperf (ψ₀.subgroupMap J) hf hkerf
-  exact ggHasLabel_of_mulEquiv φ hlab
+  exact StandardType.ggTP_hasLabel_of_mulEquiv φ hlab
 
 theorem leaf6Linear_false {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (htag : lab.tag = .A) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ lab.n)
@@ -132,7 +101,7 @@ theorem leaf6Linear_false {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     rw [h3, map_pow, ← hAφ, hφ3]
   have hscal : (A ^ 3 : GL (Fin (lab.rank + 1)) K) ∈
       LargeEvenScalars (Fin (lab.rank + 1)) K :=
-    ltrl6lin_kernel_scalar hK hd hdn ⟨A ^ 3, pow_mem hAN 3⟩ hXproj
+    KD2Pieces1615.ltrclh3_kernel_scalar hK hd hdn ⟨A ^ 3, pow_mem hAN 3⟩ hXproj
   rw [largeEvenScalars_def] at hscal
   obtain ⟨κ, hκ⟩ := hscal
   by_cases hcube : ∃ c : Kˣ, c ^ 3 = κ

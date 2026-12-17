@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item1411Chain
 import CFSG.Sporadic.J2
 import CFSG.Sporadic.ON
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,27 +17,9 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec14 CFSG.GH74.GLS
 open scoped Pointwise
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  rfl
-
 theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup]
   rfl
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  rfl
-
-theorem card_alternatingGroup_ten : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  rfl
-
-theorem card_of_isTripleCover {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (h : Sec4.IsTripleCover X Y) : Nat.card X = 3 * Nat.card Y := by
-  obtain ⟨h3, ⟨e⟩⟩ := h
-  rw [← Nat.card_congr e.toEquiv, ← h3, mul_comm]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
 
 theorem checkSL_60 : ∀ q < 4, 2 ≤ q → q ^ 3 ∣ 60 →
     60 * Nat.gcd 3 (q - 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
@@ -90,7 +73,7 @@ theorem not_mem_list136_of_card_small {X : Type} [Group X]
   · exact not_isoLThreePi_of_card_small hX p f hL
   · obtain ⟨e⟩ := he
     have h := Nat.card_congr e.toEquiv
-    rw [card_alternatingGroup_seven] at h
+    rw [card_alt7] at h
     omega
   · obtain ⟨e⟩ := he
     have h := Nat.card_congr e.toEquiv
@@ -185,7 +168,7 @@ theorem exists_hj_of_img148
       exfalso
       obtain ⟨φ⟩ := hφ
       have h := Nat.card_congr φ.toEquiv
-      rw [card_alternatingGroup_seven] at h
+      rw [card_alt7] at h
       omega
     ·
       exact (not_isLThreeEpsAt_of_card_small hcard2 p f hL3').elim
@@ -197,7 +180,7 @@ theorem exists_hj_of_img148
     rcases h with hON | ⟨U, V, hU, hV, hUV, -, hUV3, hU6, hV6⟩ |
         ⟨U, V, hU, hV, hUV, -, hU6, heV⟩ | hφ | hφ | ⟨_, hφ⟩
     · have h := card_of_isTripleCover hON
-      rw [CFSG.Sporadic.ON.card_ON] at h
+      rw [CFSG.Sporadic.ON.card_ON_eq] at h
       omega
     ·
       have hU1 : Nat.card ↥U = 1080 := by
@@ -217,17 +200,17 @@ theorem exists_hj_of_img148
       rw [hUt, top_inf_eq] at hUV
       obtain ⟨eV⟩ := heV
       have h := Nat.card_congr eV.toEquiv
-      rw [hUV, Subgroup.card_bot, card_alternatingGroup_five] at h
+      rw [hUV, Subgroup.card_bot, card_alternatingGroup_fin_five] at h
       omega
     ·
       obtain ⟨φ⟩ := hφ
       have h := Nat.card_congr φ.toEquiv
-      rw [Nat.card_prod, card_alternatingGroup_five] at h
+      rw [Nat.card_prod, card_alternatingGroup_fin_five] at h
       omega
     ·
       obtain ⟨φ⟩ := hφ
       have h := Nat.card_congr φ.toEquiv
-      rw [card_alternatingGroup_seven] at h
+      rw [card_alt7] at h
       omega
     ·
       exact not_isLThreeEpsAt_of_card_small hcard2 7 1 (Or.inl hφ)
@@ -236,7 +219,7 @@ theorem exists_hj_of_img148
     obtain ⟨hφ, -⟩ := h4
     obtain ⟨φ⟩ := hφ
     have h := Nat.card_congr φ.toEquiv
-    rw [card_alternatingGroup_ten] at h
+    rw [card_alt_ten] at h
     omega
   ·
     exfalso
@@ -248,7 +231,7 @@ theorem exists_hj_of_img148
     obtain ⟨hφ, -⟩ := h6
     obtain ⟨φ⟩ := hφ
     have h := Nat.card_congr φ.toEquiv
-    rw [Nat.card_prod, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h
+    rw [Nat.card_prod, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h
     omega
   ·
     exfalso
@@ -289,7 +272,7 @@ theorem exists_hj_of_img148
     have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
       intro J hJY hJ p f hZ
-      rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+      rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
       obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
       exact hab (img148_comm hAab a b)
     rcases hbot with h | h

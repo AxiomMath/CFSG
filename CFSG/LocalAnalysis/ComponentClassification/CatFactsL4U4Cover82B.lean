@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Cover82A
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZ
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -66,13 +70,13 @@ theorem cf82Cover_of (hMult : MultiplierL4U4) (hA10 : A10CoverComponents) : CF82
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hMC (mem_subgroupOf.mp hx)).2)
   have eJM : ↥J ≃* ↥M := subgroupOfEquivOfLe hMY
   have hJtype : IsSec8JType (↥J ⧸ pPrimeCore 2 ↥J) p f :=
-    isSec8JType_of_mulEquiv
+    Eight2.isSec8JType_of_mulEquiv
       (QuotientGroup.congr (pPrimeCore 2 ↥J) (pPrimeCore 2 ↥M) eJM (pPrimeCore_map_iso 2 eJM)).symm
       hMtype
   have hZJ := center_eq_bot_of_isSec8JType hp hp2 hf hJtype
   obtain ⟨hJc, ⟨s, hs, hs2, hsq, hsQ, hsJ⟩, hnc⟩ := jdata hp hp2 hf hJtype
   have hJp : ⁅J, J⁆ = J :=
-    AZ.subgroupOf_perfect hMY (commutator_eq_self_of_isPComponent hMC hMcomp)
+    perfect_subgroupOf hMY (commutator_eq_self_of_isPComponent hMC hMcomp)
   by_cases hℓZ : ℓ ∈ center ↥Y
   ·
     have hCY : Y ⊓ centralizer ({y₀} : Set G) = Y := by
@@ -81,7 +85,7 @@ theorem cf82Cover_of (hMult : MultiplierL4U4) (hA10 : A10CoverComponents) : CF82
       exact congrArg Subtype.val (mem_center_iff.mp hℓZ ⟨w, hw⟩)
     rw [hCY] at hMcomp
     obtain ⟨-, -, hJsub, -, -⟩ := hMcomp
-    have hq := le_sq_mul (three_le_pow hp hp2 hf)
+    have hq := le_sq_mul (three_le_prime_pow hp hp2 hf)
     rcases hJsub.lt_normal with htop | ⟨K, hKn, hJK, hKlt⟩
     · have hMeq : M = Y := by
         refine le_antisymm hMY fun w hw => ?_
@@ -92,7 +96,7 @@ theorem cf82Cover_of (hMult : MultiplierL4U4) (hA10 : A10CoverComponents) : CF82
       rw [hMeq] at hMtype
       exact false_of_central hp hp2 hf hYq htype hMtype
     · have : K.Normal := hKn
-      rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hYq K with hK | hK
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hYq K with hK | hK
       · have hJb : J = ⊥ := by
           rw [← hJp, commutator_eq_bot_iff_le_centralizer]
           exact (hJK.trans hK).trans (center_le_centralizer _)
@@ -102,18 +106,18 @@ theorem cf82Cover_of (hMult : MultiplierL4U4) (hA10 : A10CoverComponents) : CF82
   rcases htype with hL | hU | hA
   ·
     have hZ2 := hMult ↥Y hYq p f hp hp2 hf (Or.inl hL)
-    obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+    obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
     let : Fintype F := Fintype.ofFinite F
     have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
     have hqF : Odd (Fintype.card F) := hFq ▸ (hp.odd_of_ne_two hp2).pow
     exact hYZ (center_eq_bot_of_inner_L4 hZ2 hqF eL hℓZ hℓ2 hJC hJp (by rw [hFq]; exact hJc) hs
       hs2 (by rw [hFq]; exact hsq) hsJ hnc)
   ·
-    obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+    obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
     have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
       ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
     have : IsSimpleGroup (↥Y ⧸ center ↥Y) := hYq.2.1
-    have hZbar : center (↥Y ⧸ center ↥Y) = ⊥ := center_eq_bot_of_simple hYq.2.2
+    have hZbar : center (↥Y ⧸ center ↥Y) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hYq.2.2
     have hZ2bar : IsPGroup 2 (center (↥Y ⧸ center ↥Y)) := by
       rw [hZbar]
       exact IsPGroup.of_card (n := 0) (by rw [card_bot, pow_zero])

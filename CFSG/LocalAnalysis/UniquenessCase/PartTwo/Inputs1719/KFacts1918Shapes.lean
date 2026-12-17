@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918AltSwap
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918ThreeA6
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918OmegaPlusSix
 import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ExtensionPCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,25 +22,12 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.LocalAnalysis.UniquenessCase
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem closure_conj_mem_aux {G : Type} [Group G] {s : Set G} {c : G}
-    (hc : ∀ x ∈ s, c * x * c⁻¹ ∈ s) {x : G}
-    (hx : x ∈ Subgroup.closure s) : c * x * c⁻¹ ∈ Subgroup.closure s := by
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact Subgroup.subset_closure (hc y hy)
-  | one => simp
-  | mul a b _ _ iha ihb =>
-    rw [show c * (a * b) * c⁻¹ = (c * a * c⁻¹) * (c * b * c⁻¹) by group]
-    exact mul_mem iha ihb
-  | inv a _ iha =>
-    rw [show c * a⁻¹ * c⁻¹ = (c * a * c⁻¹)⁻¹ by group]
-    exact inv_mem iha
-
 private theorem oUpperTwo_subgroupOf_normal_self {G : Type} [Group G] [Finite G]
     (H : Subgroup G) : ((S17.oUpperTwo H).subgroupOf H).Normal := by
   rw [S17.oUpperTwo_eq_closure]
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
-  refine closure_conj_mem_aux ?_ hn
+  refine conj_mem_closure_of_invariant ?_ hn
   rintro x ⟨hxH, hxodd⟩
   have hconj : orderOf ((g : G) * x * (g : G)⁻¹) = orderOf x := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
@@ -49,7 +38,7 @@ private theorem opp_subgroupOf_normal_self {G : Type} [Group G] [Finite G]
   unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
-  refine closure_conj_mem_aux ?_ hn
+  refine conj_mem_closure_of_invariant ?_ hn
   rintro x ⟨hxH, k, hk⟩
   have hconj : orderOf ((g : G) * x * (g : G)⁻¹) = orderOf x := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]

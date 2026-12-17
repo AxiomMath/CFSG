@@ -25,31 +25,6 @@ theorem conjHom_compat (A R X : Subgroup G) (hAR : A ≤ Subgroup.normalizer (R 
   simp only [coe_conjHom, coe_conjHom_inv]
   group
 
-theorem isExtraspecialPGroup_of_equiv {p : ℕ} {M N : Type*} [Group M] [Group N] (e : M ≃* N)
-    (h : IsExtraspecialPGroup p M) : IsExtraspecialPGroup p N := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hcen : (Subgroup.center M).map e.toMonoidHom = Subgroup.center N := by
-    ext x
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-    constructor
-    · intro hx g
-      apply e.symm.injective
-      rw [map_mul, map_mul]
-      exact hx (e.symm g)
-    · intro hx g
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hx (e g)
-  have hc : (commutator M).map e.toMonoidHom = commutator N := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini M).map e.toMonoidHom = frattini N :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, hcen]
-  · rw [← hf, hfrat, hcen]
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
-
 end Helpers
 
 
@@ -154,7 +129,7 @@ theorem isMinInv_top_of_frattiniIrreducible (X R A : Subgroup G)
   refine ⟨isInv_top, ?_, fun W' _ hW' => ?_⟩
   ·
     intro h
-    obtain ⟨x, hxX, hxΦ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxX, hxΦ⟩ := exists_mem_notMem_of_lt hlt
     have hmem : Additive.ofMul ((⟨x, hxX⟩ : ↥X) : ↥X ⧸ frattini ↥X) ∈ (⊤ : Submodule (ZMod q)
         (Additive (↥X ⧸ frattini ↥X))) := Submodule.mem_top
     rw [h, Submodule.mem_bot] at hmem
@@ -381,7 +356,7 @@ theorem kernel_trivial_of_QD32 {q : ℕ} [hq : Fact q.Prime] (hq2 : q ≠ 2) {A 
   have hXclass : commutator ↥X ≤ Subgroup.center ↥X := by
     intro x hx
     have hx' : (x : G) ∈ ⁅X, X⁆ := by
-      rw [← map_commutator_subtype]
+      rw [← Subgroup.map_subtype_commutator]
       exact Subgroup.mem_map_of_mem _ hx
     have hx'' : (x : G) ∈ ⁅D, D⁆ := Subgroup.commutator_mono hXD hXD hx'
     have hDc : (x : G) ∈ Subgroup.centralizer (D : Set G) :=

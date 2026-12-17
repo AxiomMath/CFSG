@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347E
 public import CFSG.Quasithin.H13.U3S1348S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -47,8 +51,8 @@ theorem s1347_relIndex_H0 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hK3 : (oTwoRes H₁ ⊓ T).relIndex (oTwoRes H₁) = 3 := by
     have hsup' : oTwoRes H₁ ⊔ T = H₁ :=
       le_antisymm (sup_le (oTwoRes_le H₁) h.inH₁.1) hH₁
-    rw [← relIndex_sup_eq (h.inH₁.1.trans (le_normalizer_oTwoRes H₁)), hsup', h3₁]
-  have h1 := relIndex_sup_eq (le_sup_right.trans hN₁ : H₂ ≤ normalizer (oTwoRes H₁ : Set G))
+    rw [← burnsideF429_relIndex_sup (h.inH₁.1.trans (le_normalizer_oTwoRes H₁)), hsup', h3₁]
+  have h1 := burnsideF429_relIndex_sup (le_sup_right.trans hN₁ : H₂ ≤ normalizer (oTwoRes H₁ : Set G))
   rw [hsup, hinf, hK3] at h1
   rw [← relIndex_mul_relIndex T H₂ (H₁ ⊔ H₂) h.inH₂.1 le_sup_right, h3₂, h1]
 
@@ -63,8 +67,8 @@ theorem s1347_quot_of_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
   have hsyl₁ := A5.isSylowTwoOf_of_le S.h13.sylow h.inH₁.1
   have hsyl₂ := A5.isSylowTwoOf_of_le S.h13.sylow h.inH₂.1
-  have hO₁T := pCoreOf_two_le_of_isSylowTwoOf hsyl₁
-  have hO₂T := pCoreOf_two_le_of_isSylowTwoOf hsyl₂
+  have hO₁T := F53Push.pCoreOf_le_of_sylow hsyl₁
+  have hO₂T := F53Push.pCoreOf_le_of_sylow hsyl₂
   have h2₁ := relIndex_pCoreOf_T h.s3₁ h.inH₁.1 h3₁ hO₁T
   have h2₂ := relIndex_pCoreOf_T h.s3₂ h.inH₂.1 h3₂ hO₂T
   have hc₁ := card_pCoreOf_of_relIndex_two h2₁ hO₁T
@@ -82,9 +86,9 @@ theorem s1347_quot_of_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     · rw [e] at hm
       exact le_antisymm (sup_le hO₁T hO₂T) (relIndex_eq_one.1 (by omega))
   have hH₂A : H₂ ≤ normalizer ((oTwoRes H₁ ⊔ pCoreOf 2 H₂ : Subgroup G) : Set G) :=
-    fun g hg => F6.mem_normalizer_sup (hN₁ (mem_sup_right hg)) (le_normalizer_pCoreOf 2 H₂ hg)
+    fun g hg => mem_normalizer_sup' (hN₁ (Subgroup.mem_sup_right hg)) (le_normalizer_pCoreOf 2 H₂ hg)
   have hH₁B : H₁ ≤ normalizer ((oTwoRes H₂ ⊔ pCoreOf 2 H₁ : Subgroup G) : Set G) :=
-    fun g hg => F6.mem_normalizer_sup (hN₂ (mem_sup_left hg)) (le_normalizer_pCoreOf 2 H₁ hg)
+    fun g hg => mem_normalizer_sup' (hN₂ (Subgroup.mem_sup_left hg)) (le_normalizer_pCoreOf 2 H₁ hg)
   have hNA : H₁ ⊔ H₂ ≤ normalizer ((oTwoRes H₁ ⊔ pCoreOf 2 H₂ : Subgroup G) : Set G) :=
     sup_le (hH₁.trans (sup_le (le_sup_left.trans le_normalizer) (h.inH₂.1.trans hH₂A))) hH₂A
   have hNB : H₁ ⊔ H₂ ≤ normalizer ((oTwoRes H₂ ⊔ pCoreOf 2 H₁ : Subgroup G) : Set G) :=
@@ -111,7 +115,7 @@ theorem s1347_quot_of_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
       hH₀.1.trans hNX
     have hsylX := A4.isSylowTwoOf_inf_normal hsyl₀ hXH hNX
     have h3X : (T ⊓ (oTwoRes Hi ⊔ pCoreOf 2 Hj)).relIndex (oTwoRes Hi ⊔ pCoreOf 2 Hj) = 3 := by
-      rw [inf_comm, ← relIndex_sup_eq hTX, hXT, h3i]
+      rw [inf_comm, ← burnsideF429_relIndex_sup hTX, hXT, h3i]
     refine quot_S3_of_index_three hsylX h3X fun hN => hneij ?_
     have hHiN : Hi ≤ normalizer ((T ⊓ (oTwoRes Hi ⊔ pCoreOf 2 Hj) : Subgroup G) : Set G) := by
       exact hXT.symm.le.trans
@@ -119,7 +123,7 @@ theorem s1347_quot_of_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     have hle : T ⊓ (oTwoRes Hi ⊔ pCoreOf 2 Hj) ≤ pCoreOf 2 Hi :=
       le_pCoreOf_of_le_normalizer (inf_le_left.trans hTi) hHiN
         (S.h13.sylow.1.to_le inf_le_left)
-    exact eq_of_le_of_card_ge (fun x hx => hle ⟨hOjT hx, mem_sup_right hx⟩) hcard.ge
+    exact eq_of_le_of_card_ge (fun x hx => hle ⟨hOjT hx, Subgroup.mem_sup_right hx⟩) hcard.ge
   have hfacA := hfac h.inH₁.1 h3₁ (Ne.symm hne) (by omega) hO₂T hAH hNA hAT
   have hfacB := hfac h.inH₂.1 h3₂ hne (by omega) hO₁T hBH hNB hBT
   have hAB : (oTwoRes H₁ ⊔ pCoreOf 2 H₂) ⊓ (oTwoRes H₂ ⊔ pCoreOf 2 H₁) ≤
@@ -138,18 +142,18 @@ theorem s1347_quot_of_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     have hle : H₁ ⊔ H₂ ≤ (oTwoRes H₁ ⊔ pCoreOf 2 H₂) ⊔ (oTwoRes H₂ ⊔ pCoreOf 2 H₁) :=
       sup_le (hH₁.trans (sup_le (le_sup_left.trans le_sup_left) hTAB))
         (hH₂.trans (sup_le (le_sup_left.trans le_sup_right) hTAB))
-    exact Vol2.Ch11.SecC.mem_sup_of_le_normalizer (hBH.trans hNA) (hle hx)
+    exact SBd8.mem_sup_of_le_normalizer (hBH.trans hNA) (hle hx)
   have hQ₀₁ : pCoreOf 2 (H₁ ⊔ H₂) ≤ pCoreOf 2 H₁ :=
-    le_pCoreOf_of_le_normalizer ((pCoreOf_two_le_of_isSylowTwoOf hsyl₀).trans h.inH₁.1)
+    le_pCoreOf_of_le_normalizer ((F53Push.pCoreOf_le_of_sylow hsyl₀).trans h.inH₁.1)
       (le_sup_left.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
   have hOA : pCoreOf 2 (oTwoRes H₁ ⊔ pCoreOf 2 H₂) =
       (oTwoRes H₁ ⊔ pCoreOf 2 H₂) ⊓ pCoreOf 2 (H₁ ⊔ H₂) :=
-    le_antisymm (le_inf (pCoreOf_le 2 _) (pCoreOf_le_pCoreOf hAH hNA))
+    le_antisymm (le_inf (pCoreOf_le 2 _) (S1549D.pCoreOf_le_pCoreOf_of_normalizes hAH hNA))
       (le_pCoreOf_of_le_normalizer inf_le_left (fun g hg => mem_normalizer_inf_of
         (le_normalizer hg) (le_normalizer_pCoreOf 2 _ (hAH hg)))
         ((pCoreOf_isPGroup 2 _).to_le inf_le_right))
   have hOB : pCoreOf 2 (oTwoRes H₂ ⊔ pCoreOf 2 H₁) = pCoreOf 2 (H₁ ⊔ H₂) :=
-    le_antisymm (pCoreOf_le_pCoreOf hBH hNB)
+    le_antisymm (S1549D.pCoreOf_le_pCoreOf_of_normalizes hBH hNB)
       (le_pCoreOf_of_le_normalizer (hQ₀₁.trans le_sup_right)
         (fun g hg => le_normalizer_pCoreOf 2 _ (hBH hg)) (pCoreOf_isPGroup 2 _))
   exact quasithinO2QuotientIso_prod hAH hBH hNA hNB hdec hAB hfacA hfacB hOA hOB
@@ -274,8 +278,8 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
   have hsyl₁ := A5.isSylowTwoOf_of_le S.h13.sylow h.inH₁.1
   have hsyl₂ := A5.isSylowTwoOf_of_le S.h13.sylow h.inH₂.1
-  have hO₁T := pCoreOf_two_le_of_isSylowTwoOf hsyl₁
-  have hO₀T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₁T := F53Push.pCoreOf_le_of_sylow hsyl₁
+  have hO₀T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have h2₁ := relIndex_pCoreOf_T h.s3₁ h.inH₁.1 h3₁ hO₁T
   have hH₁ := le_oTwoRes_sup_of_isSylowTwoOf hsyl₁
   have hH₂ := le_oTwoRes_sup_of_isSylowTwoOf hsyl₂
@@ -292,7 +296,7 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
       (pCoreOf_le 2 _)
   have hNE : H₁ ⊔ H₂ ≤ normalizer ((oTwoRes H₁ ⊔ oTwoRes H₂ ⊔ pCoreOf 2 (H₁ ⊔ H₂) :
       Subgroup G) : Set G) := fun g hg =>
-    F6.mem_normalizer_sup (F6.mem_normalizer_sup (hN₁ hg) (hN₂ hg))
+    mem_normalizer_sup' (mem_normalizer_sup' (hN₁ hg) (hN₂ hg))
       (le_normalizer_pCoreOf 2 _ hg)
   have hET : (oTwoRes H₁ ⊔ oTwoRes H₂ ⊔ pCoreOf 2 (H₁ ⊔ H₂)) ⊔ T = H₁ ⊔ H₂ := by
     refine le_antisymm (sup_le hEH hH₀.1) (sup_le ?_ ?_)
@@ -304,9 +308,9 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     obtain ⟨hxE, hxT⟩ := mem_inf.1 hx
     have hQN : pCoreOf 2 (H₁ ⊔ H₂) ≤
         normalizer ((oTwoRes H₁ ⊔ oTwoRes H₂ : Subgroup G) : Set G) := fun g hg =>
-      F6.mem_normalizer_sup (hN₁ (pCoreOf_le 2 _ hg)) (hN₂ (pCoreOf_le 2 _ hg))
-    obtain ⟨u, hu, q, hq, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hQN hxE
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
+      mem_normalizer_sup' (hN₁ (pCoreOf_le 2 _ hg)) (hN₂ (pCoreOf_le 2 _ hg))
+    obtain ⟨u, hu, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer hQN hxE
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := SBd8.mem_sup_of_le_normalizer
       ((oTwoRes_le H₂).trans (le_sup_right.trans hN₁)) hu
     have hqT := hO₀T hq
     have hk₂T : k₂ ∈ T := by
@@ -334,7 +338,7 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     rw [← relIndex_mul_relIndex _ T _ hO₀T hH₀.1, ← hQ, h2₁, h9]
   have h9E : (pCoreOf 2 (H₁ ⊔ H₂)).relIndex
       (oTwoRes H₁ ⊔ oTwoRes H₂ ⊔ pCoreOf 2 (H₁ ⊔ H₂)) = 9 := by
-    have := relIndex_sup_eq (hH₀.1.trans hNE)
+    have := burnsideF429_relIndex_sup (hH₀.1.trans hNE)
     rw [hET, h9, hEinfT] at this
     exact this.symm
   obtain ⟨y₁, hy₁K, hy₁3, hy₁T, -⟩ :=
@@ -342,7 +346,7 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   obtain ⟨y₂, hy₂K, hy₂3, hy₂T, -⟩ :=
     s1347_exists_gen S hH₀ le_sup_right h.inH₂.1 h3₂ h.s3₂ h.index₂ hN₂
   have hO₁ : pCoreOf 2 (oTwoRes H₁) ≤ pCoreOf 2 (H₁ ⊔ H₂) :=
-    pCoreOf_le_pCoreOf ((oTwoRes_le H₁).trans le_sup_left) hN₁
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes ((oTwoRes_le H₁).trans le_sup_left) hN₁
   have hcube : ∀ {y : G} {n : ℕ}, y ^ 3 = 1 → (y ^ n) ^ 3 = 1 := fun {y n} h3 => by
     rw [← pow_mul, mul_comm, pow_mul, h3, one_pow]
   have hzero : ∀ {y : G} {n : ℕ}, y ∉ T → y ^ 3 = 1 → n < 3 → y ^ n = 1 → n = 0 :=
@@ -350,8 +354,8 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
       by_contra hn0
       have ho : orderOf y = 3 := orderOf_eq_prime h3 fun e => hyT (e ▸ one_mem T)
       exact pow_ne_one_of_lt_orderOf hn0 (ho ▸ hn) hyn
-  refine isExtensionOf_E9_of hEH hNE le_sup_right h18 h9E (mem_sup_left (mem_sup_left hy₁K))
-    (mem_sup_left (mem_sup_right hy₂K)) hy₁3 hy₂3
+  refine isExtensionOf_E9_of hEH hNE le_sup_right h18 h9E (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy₁K))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₂K)) hy₁3 hy₂3
     (hO₁ (hcomm (commutator_mem_commutator hy₁K hy₂K)).1) fun i j hi hj hij => ?_
   have hK1 : y₁ ^ i ∈ T := by
     rw [← s1347_inf_eq S h]
@@ -359,9 +363,9 @@ theorem s1347_quot_of_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     have e : y₁ ^ i = y₁ ^ i * y₂ ^ j * (y₂ ^ j)⁻¹ := by group
     rw [e]
     exact mul_mem (h.inH₂.1 (hO₀T hij)) (inv_mem (oTwoRes_le H₂ (pow_mem hy₂K j)))
-  have hy₁i : y₁ ^ i = 1 := eq_one_of_mem_of_cube S.h13.sylow.1 hK1 (hcube hy₁3)
+  have hy₁i : y₁ ^ i = 1 := eq_one_of_pow_three S.h13.sylow.1 hK1 (hcube hy₁3)
   rw [hy₁i, one_mul] at hij
-  have hy₂j : y₂ ^ j = 1 := eq_one_of_mem_of_cube S.h13.sylow.1 (hO₀T hij) (hcube hy₂3)
+  have hy₂j : y₂ ^ j = 1 := eq_one_of_pow_three S.h13.sylow.1 (hO₀T hij) (hcube hy₂3)
   exact ⟨hzero hy₁T hy₁3 hi hy₁i, hzero hy₂T hy₂3 hj hy₂j⟩
 
 theorem s1347_quot_of_normal (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}

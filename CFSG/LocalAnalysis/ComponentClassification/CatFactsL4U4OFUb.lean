@@ -26,7 +26,7 @@ theorem exists_hyp_of_sq (hp2 : p ≠ 2) {W : GL (Fin 4) K}
   classical
   have : Finite K := h.finite
   have : CharP K p := h.charP
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set Asq := toSesqU h hα.1 with hAsq
   have hA2 := orderOf_mk_toSesqU h hp2 hα hα1 hα2
   have hfin : Module.finrank K (Fin 4 → K) = 4 := Module.finrank_fin_fun K

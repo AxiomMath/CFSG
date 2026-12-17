@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,41 +15,12 @@ open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
-private theorem exp_twelve {m N : ℕ} {Z : ℕ → Prop} (hP : Profile m N Z)
-    (hm : m = 174182400) : N = 12 := by
-  obtain ⟨r, hr, hmr⟩ := hP.two
-  exact eq_of_two_pow_mul_odd hr (by decide : Odd 42525)
-    ((hmr.symm.trans hm).trans (by norm_num : (174182400 : ℕ) = 2 ^ 12 * 42525))
-
-private theorem two_pow_card {q : TauCeti.PrimePower} (hp : q.p = 2) :
-    ∃ f, 1 ≤ f ∧ q.card = 2 ^ f :=
-  ⟨q.exponent, q.exponent_pos, by rw [TauCeti.PrimePower.card_def, hp]⟩
-
-private theorem ordTwistedA_eq (n Q : ℕ) (hQ : 1 ≤ Q) : ordTwistedA n Q = orderTwistedA n Q := by
-  unfold ordTwistedA orderTwistedA
-  congr 2
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : 1 ≤ Q ^ i := Nat.one_le_pow _ _ hQ
-  have hc : ((Q ^ i : ℕ) : ℤ) = (Q : ℤ) ^ i := Nat.cast_pow Q i
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    omega
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 hi), hi.neg_one_pow]
-    omega
-
-private theorem le_four {n f : ℕ} (hf : 1 ≤ f) (hN : f * (n * (n + 1) / 2) = 12) : n ≤ 4 := by
-  by_contra hlt
-  push Not at hlt
-  have h15 : 15 ≤ n * (n + 1) / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by nlinarith)
-  have := Nat.le_mul_of_pos_left (n * (n + 1) / 2) hf
-  omega
-
 private theorem no_A {n : ℕ} {q : TauCeti.PrimePower} (hn : 1 ≤ n) (hp : q.p = 2)
     (h : orderA n q.card = 174182400) : False := by
-  obtain ⟨f, hf, hq⟩ := two_pow_card hp
+  obtain ⟨f, hf, hq⟩ := S265.two_pow_card hp
   rw [hq] at h
   have hN := exp_twelve (profile_ordA hn hf) h
-  have hn4 := le_four hf hN
+  have hn4 := le_four_d4 hf hN
   interval_cases n
   · obtain rfl : f = 12 := by omega
     revert h
@@ -61,10 +35,10 @@ private theorem no_A {n : ℕ} {q : TauCeti.PrimePower} (hn : 1 ≤ n) (hp : q.p
 
 private theorem no_twistedA {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 ≤ n) (hp : q.p = 2)
     (h : orderTwistedA n q.card = 174182400) : False := by
-  obtain ⟨f, hf, hq⟩ := two_pow_card hp
-  rw [hq, ← ordTwistedA_eq n (2 ^ f) Nat.one_le_two_pow] at h
+  obtain ⟨f, hf, hq⟩ := S265.two_pow_card hp
+  rw [hq, ← S265.ordTwistedA_eq n (2 ^ f) Nat.one_le_two_pow] at h
   have hN := exp_twelve (profile_ordTwistedA hn hf) h
-  have hn4 := le_four hf hN
+  have hn4 := le_four_d4 hf hN
   interval_cases n
   · obtain rfl : f = 4 := by omega
     revert h
@@ -76,7 +50,7 @@ private theorem no_twistedA {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 ≤ n) (h
 
 private theorem no_B {n : ℕ} {q : TauCeti.PrimePower} (hn : 2 ≤ n) (hp : q.p = 2)
     (h : orderBC n q.card = 174182400) : False := by
-  obtain ⟨f, hf, hq⟩ := two_pow_card hp
+  obtain ⟨f, hf, hq⟩ := S265.two_pow_card hp
   rw [hq] at h
   have hN := exp_twelve (profile_ordBC hf) h
   have hn3 : n ≤ 3 := by
@@ -103,7 +77,7 @@ private theorem d_params {n f : ℕ} (hn : 4 ≤ n) (hf : 1 ≤ f) (hN : f * (n 
 private theorem no_const {q : TauCeti.PrimePower} (hp : q.p = 2) {F : ℕ → ℕ} {c : ℕ}
     {Z : ℕ → ℕ → Prop} (hP : ∀ {f : ℕ}, 1 ≤ f → Profile (F (2 ^ f)) (f * c) (Z f))
     (h : F q.card = 174182400) (hc : ¬c ∣ 12) : False := by
-  obtain ⟨f, hf, hq⟩ := two_pow_card hp
+  obtain ⟨f, hf, hq⟩ := S265.two_pow_card hp
   rw [hq] at h
   exact hc (Dvd.intro_left _ (exp_twelve (hP hf) h))
 
@@ -119,13 +93,13 @@ theorem eq_d4two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.Valid)
   | C n q => exact absurd (by simpa using hc) hs.2
   | D n q =>
     have hn4 : 4 ≤ n := hs
-    obtain ⟨f, hf, hq⟩ := two_pow_card (q := q) (by simpa using hc)
+    obtain ⟨f, hf, hq⟩ := S265.two_pow_card (q := q) (by simpa using hc)
     rw [show lieOrderFormula (.D n q) = orderD n q.card from rfl, hq] at h
     obtain ⟨rfl, rfl⟩ := d_params hn4 hf (exp_twelve (profile_ordD (by omega) hf) h)
     exact ⟨q, rfl, hq⟩
   | twistedD n q =>
     have hn4 : 4 ≤ n := hs
-    obtain ⟨f, hf, hq⟩ := two_pow_card (q := q) (by simpa using hc)
+    obtain ⟨f, hf, hq⟩ := S265.two_pow_card (q := q) (by simpa using hc)
     rw [show lieOrderFormula (.twistedD n q) = orderTwistedD n q.card from rfl, hq] at h
     obtain ⟨rfl, rfl⟩ := d_params hn4 hf (exp_twelve (profile_ordTwistedD (by omega) hf) h)
     exact absurd h (by decide +kernel)
@@ -135,12 +109,12 @@ theorem eq_d4two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.Valid)
   | F4 q => exact (no_const (by simpa using hc) profile_ordF4 h (by decide)).elim
   | twistedE6 q => exact (no_const (by simpa using hc) profile_ordTwistedE6 h (by decide)).elim
   | G2 q =>
-    obtain ⟨f, hf, hq⟩ := two_pow_card (q := q) (by simpa using hc)
+    obtain ⟨f, hf, hq⟩ := S265.two_pow_card (q := q) (by simpa using hc)
     rw [show lieOrderFormula (.G2 q) = orderG2 q.card from rfl, hq] at h
     obtain rfl : f = 2 := by have := exp_twelve (profile_ordG2 hf) h; omega
     exact absurd h (by decide +kernel)
   | trialityD4 q =>
-    obtain ⟨f, hf, hq⟩ := two_pow_card (q := q) (by simpa using hc)
+    obtain ⟨f, hf, hq⟩ := S265.two_pow_card (q := q) (by simpa using hc)
     rw [show lieOrderFormula (.trialityD4 q) = orderTrialityD4 q.card from rfl, hq] at h
     obtain rfl : f = 1 := by have := exp_twelve (profile_ordTrialityD4 hf) h; omega
     exact absurd h (by decide +kernel)
@@ -150,12 +124,6 @@ theorem eq_d4two_of_lieOrderFormula {e : TauCeti.LieTypeIndex} (he : e.Valid)
     have := exp_twelve (profile_ordTwistedF4 (by omega : 1 ≤ 2 * k + 1)) h
     omega
   | tits => exact absurd h (by decide +kernel)
-
-private theorem eq_two_of_pow {a j : ℕ} (hj : 1 ≤ j) (h : a ^ j = 2) : a = 2 := by
-  have hd : a ∣ 2 := by rw [← h]; exact dvd_pow_self a (by omega)
-  rcases Nat.prime_two.eq_one_or_self_of_dvd a hd with rfl | rfl
-  · simp at h
-  · rfl
 
 private theorem card_alt_ne {T : Type} {n : ℕ} (ψ : T ≃ alternatingGroup (Fin n))
     (hT : Nat.card T = 174182400) (h : n = 5 ∨ n = 6 ∨ n = 8) : False := by

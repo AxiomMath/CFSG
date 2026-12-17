@@ -52,13 +52,6 @@ theorem center_Hn {n : ℕ} (hn : 5 ≤ n) : Subgroup.center ↥(TwinThinPf8.Hn 
   rw [e] at h
   exact h
 
-theorem comm_memBar_twin {n : ℕ} (α : Finset (Fin n)) (h : α.card = 4) :
-    ∀ x ∈ AE.memBar α h true, ∀ y ∈ AE.memBar α h false, x * y = y * x := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact AE.comm_memK_memKStar (AE.emb α h) a ha b hb
-
 variable {G : Type} [Group G] [Finite G] {K₀ K K' : Subgroup G} {z : G} {π : Set (Subgroup G)}
   {g : G}
 

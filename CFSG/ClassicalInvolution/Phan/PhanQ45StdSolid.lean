@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanQ44Dict
 public import CFSG.ClassicalInvolution.Phan.PhanQ41Inj
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -97,7 +98,7 @@ variable {p e : ℕ} [Fact p.Prime] {M : StdModel p e}
 
 theorem StdSolid.ptVec_mem (hS : StdSolid M D e' ψ k J JF) (hp2 : p ≠ 2)
     (h : Su (GaloisField p (2 * e)) p e 4) : ptVec M D (ψ h) ∈ solidOf D J := by
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   unfold ptVec
   rw [(vecK_mem_solidOf_iff h2K M.hε JF hS.hext hS.hsq ((ψ h) • z0 M.ε))]
   rw [NPair.smul_x, NPair.smul_y, hS.hψJ, hS.hz0]
@@ -134,7 +135,7 @@ theorem StdSolid.points_complete (hS : StdSolid M D e' ψ k J JF) (hp2 : p ≠ 2
       (ptGraph M.S).Adj (ptMap M.S (hS.chain.Phi f)) (ptMap M.S (hS.chain.Phi f')) →
         IsCollinear (unitaryInvolution (GaloisField p (2 * e)) p e) (f.line 0) (f'.line 0)) := by
   have C := hS.chain
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   have hW := hS.hJ.phanSolid h2K M.hε
   obtain ⟨β, hβ⟩ := PhanSolid.exists_pointEquiv D hW h2K M.hε (hS.hσ hq) C.hσ
   have : Finite (Submodule (GaloisField p (2 * e)) (Fin 4 → GaloisField p (2 * e))) :=

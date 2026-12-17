@@ -260,7 +260,7 @@ theorem lieModel_psl_of_central {p f' : ℕ} (hp5 : 5 ≤ p) (hf' : 1 ≤ f') [F
       simp only [Prod.mk.injEq] at h
       omega
   refine Or.inl ⟨by decide, ?_⟩
-  refine CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e' ?_
+  refine Open.StatedAPI.statedClassicalModel_of_mulEquiv e' ?_
   exact ⟨hadm, K', inferInstance, inferInstance, hK',
     ⟨projectiveSpecialLinearGroupEquivStatedProj (m + 2) K'⟩⟩
 

@@ -32,21 +32,6 @@ theorem card_gu2 (h : UnitaryFieldData 5 1 K) :
     decide
   exact_mod_cast h2
 
-theorem entries_of_commute (hc : (2 : K) ≠ 0) {g : Matrix (Fin 3) (Fin 3) K}
-    (hg : g * negNegOneDiag K = negNegOneDiag K * g) :
-    g 0 2 = 0 ∧ g 1 2 = 0 ∧ g 2 0 = 0 ∧ g 2 1 = 0 := by
-  have e : ∀ i j, g i j * ![(-1 : K), -1, 1] j = ![(-1 : K), -1, 1] i * g i j := fun i j => by
-    have := congrFun (congrFun hg i) j
-    simpa [negNegOneDiag, mul_diagonal, diagonal_mul] using this
-  have key : ∀ x : K, x * 1 = -1 * x → x = 0 := fun x hx => by
-    have h2 : (2 : K) * x = 0 := by linear_combination hx
-    exact (mul_eq_zero.mp h2).resolve_left hc
-  have key' : ∀ x : K, x * -1 = 1 * x → x = 0 := fun x hx => by
-    have h2 : (2 : K) * x = 0 := by linear_combination -hx
-    exact (mul_eq_zero.mp h2).resolve_left hc
-  exact ⟨key _ (by simpa using e 0 2), key _ (by simpa using e 1 2),
-    key' _ (by simpa using e 2 0), key' _ (by simpa using e 2 1)⟩
-
 @[expose] def block (g : Matrix (Fin 3) (Fin 3) K) : Matrix (Fin 2) (Fin 2) K :=
   Matrix.of fun i j => g i.castSucc j.castSucc
 
@@ -88,7 +73,7 @@ theorem entries_of_mem_centralizer (h : UnitaryFieldData 5 1 K)
   have hg := Subgroup.mem_centralizer_singleton_iff.mp g.2
   have hg' := congrArg (fun x : unitarySU 5 1 K 3 => mat x) hg
   simp only [mat, Subgroup.coe_mul, Units.val_mul, coe_unitaryInvT] at hg'
-  exact entries_of_commute hc hg'
+  exact Background.Harris.KFact2d.blockzero_F hc hg'
 
 theorem card_centralizer_invT_le (h : UnitaryFieldData 5 1 K) :
     Nat.card (Subgroup.centralizer {unitaryInvT h}) ≤ 720 := by

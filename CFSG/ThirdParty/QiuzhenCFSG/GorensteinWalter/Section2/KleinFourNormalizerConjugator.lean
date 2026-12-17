@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.KleinFourNor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerSetupCentralInvolution
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -30,7 +31,7 @@ private theorem kleinFour_mulAut_sq_apply_eq_mul
     φ (φ x) = x * φ x := by
   have hfix_none : ∀ y : K, y ≠ 1 → φ y ≠ y := by
     intro y hy hfix
-    exact hφ2 (mulAut_sq_eq_one_of_fixed_ne_one φ hy hfix)
+    exact hφ2 (mulAut_sq_eq_one_of_kleinFour φ hy hfix)
   have hφx1 : φ x ≠ 1 := by
     intro h
     apply hx1
@@ -99,7 +100,7 @@ public theorem exists_outside_normalizer_conjugating_t_to
     ∃ g : G, g ∈ Subgroup.normalizer (V : Set G) ∧ g ∉ A ∧
       g * c.t * g⁻¹ = s := by
   classical
-  obtain ⟨g0, hg0N, hg0A⟩ := IsConcreteLE.not_le_iff_exists.mp hescape
+  obtain ⟨g0, hg0N, hg0A⟩ := not_le_iff_exists_mem_notMem.mp hescape
   let s0 : G := g0 * c.t * g0⁻¹
   have hs0V : s0 ∈ V :=
     (Subgroup.mem_normalizer_iff.mp hg0N c.t).1 htV
@@ -252,7 +253,7 @@ public theorem exists_outside_normalizer_conjugating_t_to
       have hφt1 : φ tS ≠ 1 := by simpa [tS] using c.t_involution.1
       have hφt_ne : φ tS ≠ tS := by
         intro hfix
-        exact hφ2 (mulAut_sq_eq_one_of_fixed_ne_one φ
+        exact hφ2 (mulAut_sq_eq_one_of_kleinFour φ
           (by simpa [tS] using c.t_involution.1) hfix)
       by_cases hφts : φ tS = sS
       · refine ⟨n, hnN, hnA, ?_⟩

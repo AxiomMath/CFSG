@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Z17
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -88,7 +89,7 @@ theorem pCoreOf_eq_bot_of_five_le (hV : ∀ v : V, v ^ 2 = 1) {s : ℕ}
   have htop := iSup_commV_eq_top hV d hW
   have : fixV (Subgroup.zpowers y) = ⊤ := by
     rw [eq_top_iff, ← htop]
-    exact iSup_le fun i w hw => mem_fixV_zpowers_iff.mpr (htriv i w hw)
+    exact iSup_le fun i w hw => mem_fixV_zpowers_iff_apply.mpr (htriv i w hw)
   exact Subgroup.mem_bot.mpr (eq_one_of_fixV_eq_top this)
 
 theorem rk_eq_two_mul (hV : ∀ v : V, v ^ 2 = 1) {s : ℕ} {Pi : Fin s → Subgroup (MulAut V)}
@@ -163,7 +164,7 @@ theorem D2_22_five_iso {Pi : Fin 2 → Subgroup (MulAut V)} {A : Subgroup (MulAu
     (hc : Case7i X A Pi) (hXeq : X = pCoreOf 3 X ⊔ A) :
     Nonempty (↥X ≃* DihedralGroup 3 × DihedralGroup 3) := by
   obtain ⟨-, L₁, L₂, hcomm, hinf, hsup, ⟨e₁⟩, ⟨e₂⟩, -⟩ := hc
-  obtain ⟨e⟩ := sup_mulEquiv_prod hcomm hinf
+  obtain ⟨e⟩ := nonempty_mulEquiv_prod hcomm hinf
   have hX : X = L₁ ⊔ L₂ := by rw [hsup]; exact hXeq
   exact ⟨(MulEquiv.subgroupCongr hX).trans (e.trans (MulEquiv.prodCongr e₁ e₂))⟩
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5W1623a
 public import CFSG.Quasithin.H13.A5W1622u
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2B
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_slHom_plus (h1222 : Stmt12_2_2)
       α.ker = CFSG.pCore 2 ↥K ∧
       ∀ k : ↥K, α k = 1 ↔ (k : G) ∈ Subgroup.centralizer (S.WK K : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK2 : Nat.card (ZMod 2) = 2 := Ln2P.card_zmod_two
+  have hK2 : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have hR := S.isTwoReducedIn_WK h1222 h517 hF hKG hT
   have hKH : K ≤ S.HK K := le_sup_left.trans le_sup_left
   have hKW : K ≤ Subgroup.normalizer (S.WK K : Set G) := hKH.trans hR.2.1
@@ -76,7 +77,7 @@ theorem exists_slHom_plus (h1222 : Stmt12_2_2)
       rw [hqmk]
       exact MulEquiv.map_eq_one_iff e₂
     have hqn : q.ker.Normal := MonoidHom.normal_ker q
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq q.ker with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq q.ker with hc | htop
     ·
       have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hqs hc
       have hcard : Nat.card ↥q.ker ∣ 2 := by
@@ -242,7 +243,7 @@ theorem inner_of_sl {K : Subgroup G} (hT : S.Tv ≤ Subgroup.normalizer (K : Set
       intro x hx
       refine ⟨⟨x, hx.2⟩, ?_, rfl⟩
       show α ⟨x, hx.2⟩ ∈ flagStabilizer m (ZMod 2) {1}
-      apply unitriangular_le_flagStabilizer
+      apply KG1297.unitriangular_le_flag
       rw [← hmapU]
       exact ⟨⟨x, hx.2⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
     have hCY : K ⊓ Subgroup.centralizer (S.WK K : Set G) ≤ Y := by
@@ -255,7 +256,7 @@ theorem inner_of_sl {K : Subgroup G} (hT : S.Tv ≤ Subgroup.normalizer (K : Set
     apply Ln2P.graphAut_not_map_stab_one (n := m) (by omega)
     intro g hg
     obtain ⟨l, hl⟩ := hαs (u⁻¹ * g * u)
-    have huQ : u ∈ flagStabilizer m (ZMod 2) {1} := unitriangular_le_flagStabilizer _ hu
+    have huQ : u ∈ flagStabilizer m (ZMod 2) {1} := KG1297.unitriangular_le_flag _ hu
     have hlY : (l : G) ∈ Y := by
       refine ⟨l, ?_, rfl⟩
       show α l ∈ flagStabilizer m (ZMod 2) {1}

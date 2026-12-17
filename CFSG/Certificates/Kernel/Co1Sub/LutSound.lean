@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Co1Sub.SlpSound
 import CFSG.Certificates.Kernel.Co1DceLemmas
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.KC.Co1Sub
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.F2W CFSG.KC.TabMatGrp
 open CFSG.Sporadic.SmallF2 (rowsMatrix rowsMatrix_apply toVecD_apply)
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
 
 theorem MatP_apply (U : Nat) (i j : Fin 24) :
     MatP 24 U i j = if U.testBit (i.val * 24 + j.val) then 1 else 0 := by
@@ -120,42 +115,24 @@ theorem conj_pow {B Bi U : Matrix (Fin 24) (Fin 24) (ZMod 2)} (h : Bi * B = 1) (
 
 end Low
 
-theorem allN_iff' (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
-  | succ n ih =>
-    change CFSG.KLie.CT.andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
-      · exact h2 i h
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
-
-theorem shiftRight_one_eq_six (n : Nat) : n.shiftRight 6 = n / 64 := by
-  change n >>> 6 = n / 64
-  rw [Nat.shiftRight_eq_div_pow]
-
 theorem flagAt_spec {gens : List Nat} {P0 : Nat} {P Pi R : List Nat}
     (h : flagK gens P0 P Pi R = true) {k : Nat} (hk : k < P.length) :
     mulS (P.getD k 0) (Pi.getD k 0) = oneS ∧ ∀ t < gens.length, ∃ j < P.length,
       lutK (mulS (mulS (P.getD k 0) (gens.getD t 0)) (Pi.getD j 0)) = true := by
   unfold flagK at h
-  rw [strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨-, -, h3⟩ := h
   have hN : lenL P ≤ 64 * Nat.succ (Nat.shiftRight (lenL P) 6) := by
     rw [lenL_eq_length, shiftRight_one_eq_six]
     omega
   have hk' := CFSG.Certificates.Co1D.allBelow_spec h3 hN k (by rw [lenL_eq_length]; exact hk)
   unfold flagAt at hk'
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hk'
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at hk'
   obtain ⟨h1, h2, -⟩ := hk'
   rw [getL_zero_eq, getL_zero_eq] at h1
   refine ⟨Nat.eq_of_beq_eq_true h1, fun t ht => ?_⟩
   have h2' := (allN_iff' _ _).1 h2 t (by rw [lenL_eq_length]; exact ht)
-  rw [strictB_eq, andB_eq, Bool.and_eq_true] at h2'
+  rw [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h2'
   simp only [getL_zero_eq, lenL_eq_length] at h2'
   exact ⟨_, Nat.blt_eq.mp h2'.1, h2'.2⟩
 

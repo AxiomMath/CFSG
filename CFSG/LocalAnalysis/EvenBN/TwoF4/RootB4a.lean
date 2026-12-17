@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootB3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -260,14 +262,14 @@ theorem C_inf_centralizer_S₂_le : h.C ⊓ centralizer (h.S₂ : Set G) ≤ h.S
     have hl : r * m ∈ h.S₄ := h.L_inf_centralizer_S₂_le
       (mem_inf.2 ⟨mul_mem (h.R_le_L hr) (h.N_le_L _ hm), hlS⟩)
     rw [hxe]
-    exact mem_sup_left hl
+    exact Subgroup.mem_sup_left hl
   · have hlS : r * m ∈ centralizer (h.S₂ : Set G) := by
       have := mul_mem hxS (inv_mem htS)
       rwa [hxe, mul_inv_cancel_right] at this
     have hl : r * m ∈ h.S₄ := h.L_inf_centralizer_S₂_le
       (mem_inf.2 ⟨mul_mem (h.R_le_L hr) (h.N_le_L _ hm), hlS⟩)
     rw [hxe]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem comm_S₄_S₄_mem {u v : G} (hu : u ∈ h.S₄) (hv : v ∈ h.S₄) : ⁅u, v⁆ ∈ h.S₂ := by
   have e := h.pull_mono (commutator_S4_S4_le h.card_K)
@@ -284,7 +286,7 @@ theorem elt_rootElt_three_mem_Kp (c : h.K) : h.elt (rootElt h.K h.a .i3 c) ∈ h
     have hmem : rootElt h.K h.a .i3 c ∈ F4.reeGamma h.K h.a ⊓
         normalizer (radS h.K h.a : Set (ModGL F4.tag h.K)) := by
       rw [(miyamoto_2_3 h.one_le_a h.card_K).2.1]
-      exact mem_sup_left (mem_sup_right (rootV_le_leviN h.card_K .i3 (rootElt_mem_rootV _ _)))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (rootV_le_leviN h.card_K .i3 (rootElt_mem_rootV _ _)))
     exact hmem.2
   refine mem_inf.2 ⟨h.L_le_C (h.elt_mem hΓ), ?_⟩
   have hle := h.pull_le_normalizer (M := normalizer (radS h.K h.a : Set (ModGL F4.tag h.K)))
@@ -295,11 +297,11 @@ theorem mem_normalizer_unpull_inf {N : Subgroup G} {g : ModGL F4.tag h.K}
     (hg : g ∈ F4.reeGamma h.K h.a) (hgN : h.elt g ∈ normalizer (N : Set G)) :
     g ∈ normalizer (h.unpull (N ⊓ h.L) : Set (ModGL F4.tag h.K)) := by
   have hgL : h.elt g ∈ normalizer ((N ⊓ h.L : Subgroup G) : Set G) :=
-    mem_normalizer_inf hgN (le_normalizer (h.elt_mem hg))
+    mem_normalizer_inf_of_mem hgN (le_normalizer (h.elt_mem hg))
   have hgL' : h.elt g⁻¹ ∈ normalizer ((N ⊓ h.L : Subgroup G) : Set G) := by
     rw [h.elt_inv' hg]
     exact inv_mem hgL
-  refine mem_normalizer_of_conj_mem (fun x hx => h.conj_mem_unpull hg hgL hx) (fun x hx => ?_)
+  refine mem_normalizer_of_both (fun x hx => h.conj_mem_unpull hg hgL hx) (fun x hx => ?_)
   have := h.conj_mem_unpull (inv_mem hg) hgL' hx
   rwa [inv_inv] at this
 
@@ -392,8 +394,8 @@ theorem WA10_sq_mem {x : G} (hx : x ∈ d.WA .i10) : x * x ∈ h.V .i10 := by
 
 theorem B2_sq_mem {x : G} (hx : x ∈ d.B2) : x * x ∈ h.V .i10 := by
   have hle : d.B2 ≤ d.sqIn (h.V .i10) :=
-    sup_le (fun y hy => ⟨mem_sup_left hy, d.WA10_sq_mem hy⟩)
-      (fun y hy => ⟨mem_sup_right hy, by rw [d.B1_mul_self hy]; exact one_mem _⟩)
+    sup_le (fun y hy => ⟨Subgroup.mem_sup_left hy, d.WA10_sq_mem hy⟩)
+      (fun y hy => ⟨Subgroup.mem_sup_right hy, by rw [d.B1_mul_self hy]; exact one_mem _⟩)
   exact (hle hx).2
 
 theorem WA10_mul_self {x : G} (hx : x ∈ d.WA .i10) : x * x = 1 := by
@@ -402,7 +404,7 @@ theorem WA10_mul_self {x : G} (hx : x ∈ d.WA .i10) : x * x = 1 := by
   have hyK : y ∈ h.Kp := h.S₂_le_S₃_le_S₄_le_S.2.2.2.2
     (h.S₂_le_S₃_le_S₄_le_S.2.2.2.1 (h.V_le_S (k := .i1) (by decide) (h.elt_rootElt_mem_V _ _)))
   have hyB : y * x * y⁻¹ ∈ d.B2 :=
-    (mem_normalizer_iff.1 (d.Kp_le_normalizer_B2 hyK) x).1 (mem_sup_left hx)
+    (mem_normalizer_iff.1 (d.Kp_le_normalizer_B2 hyK) x).1 (Subgroup.mem_sup_left hx)
   have hsq := d.B2_sq_mem hyB
   have hΓ : ∀ k c, rootElt h.K h.a k c ∈ F4.reeGamma h.K h.a := fun k c =>
     rootV_le_reeGamma h.card_K k (rootElt_mem_rootV _ _)
@@ -424,8 +426,8 @@ theorem WA10_mul_self {x : G} (hx : x ∈ d.WA .i10) : x * x = 1 := by
 
 theorem B2_mul_self {x : G} (hx : x ∈ d.B2) : x * x = 1 := by
   have hle : d.B2 ≤ d.sqIn ⊥ :=
-    sup_le (fun y hy => ⟨mem_sup_left hy, by rw [d.WA10_mul_self hy]; exact one_mem _⟩)
-      (fun y hy => ⟨mem_sup_right hy, by rw [d.B1_mul_self hy]; exact one_mem _⟩)
+    sup_le (fun y hy => ⟨Subgroup.mem_sup_left hy, by rw [d.WA10_mul_self hy]; exact one_mem _⟩)
+      (fun y hy => ⟨Subgroup.mem_sup_right hy, by rw [d.B1_mul_self hy]; exact one_mem _⟩)
   exact (mem_bot).1 (hle hx).2
 
 theorem mem_S₂_of_mem_B2 {x : G} (hx : x ∈ d.B2) (hxt : ⁅x, h.t⁆ = 1) : x ∈ h.S₂ :=
@@ -440,9 +442,9 @@ theorem exists_B2_comm_t {v : G} (hv : v ∈ h.S₂) : ∃ x ∈ d.B2, ⁅x, h.t
     (h.V_le_CH rfl (Or.inl rfl)) hv10
   have e12' : ⁅w₁₂, h.t⁆ = v₁₂ := by
     rw [commutatorElement_def, e12, ← h.mul_t_comm (h.V12_le_L hv12), mul_inv_cancel_right]
-  have h11B : w₁₁ ∈ d.B2 := mem_sup_right (d.W11_le_B1 hw11)
-  have h12B : w₁₂ ∈ d.B2 := mem_sup_right (d.W12_le_B1 hw12)
-  have h10B : w₁₀ ∈ d.B2 := mem_sup_left hw10
+  have h11B : w₁₁ ∈ d.B2 := Subgroup.mem_sup_right (d.W11_le_B1 hw11)
+  have h12B : w₁₂ ∈ d.B2 := Subgroup.mem_sup_right (d.W12_le_B1 hw12)
+  have h10B : w₁₀ ∈ d.B2 := Subgroup.mem_sup_left hw10
   have hB := fun {z} (hz : z ∈ d.B2) => d.B2_le_B3 hz
   refine ⟨w₁₁ * w₁₂ * w₁₀, mul_mem (mul_mem h11B h12B) h10B, ?_⟩
   rw [d.comm_t_mul_B3 (hB (mul_mem h11B h12B)) (hB h10B), d.comm_t_mul_B3 (hB h11B) (hB h12B),

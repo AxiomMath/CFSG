@@ -37,15 +37,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -66,7 +63,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -93,6 +89,9 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Certificates.Certificate7014
 
 public section
 
@@ -117,7 +116,7 @@ theorem card_le_of_outer_coordinate {K : Type} [Field K] [Finite K] [CharP K 2] 
     Nat.card X ≤ 3 ^ 3 := by
   classical
   have hQv :=
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value
+    exists_nonzero_value
       (coordinateQuadPlus 4 K) hQ
   have hcop : Nat.Coprime 3 f := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hf
   have hEI : ∀ y ∈ matrixProjectiveImage (coordinateQuadPlus 4 K), y ^ 3 = 1 →
@@ -159,7 +158,7 @@ theorem card_le_of_outer {T : Type} [Group T] [Finite T] {f : ℕ}
   obtain ⟨hQ, hab, hidx⟩ := coordinate_facts_four hm K hK e
   have : CharP K 2 := ringChar.of_eq (coordinate_model_witness_plus hm K hK e).1
   set φ := coordinatePlusWitnessEquiv K e with hφ
-  have hcen' := center_eq_bot_of_mulEquiv φ hcen
+  have hcen' := kdSporC_center_eq_bot_of_equiv φ hcen
   have hX' : CFSG.Open.IsElemAbelian 3 (X.map (MulAut.congr φ).toMonoidHom) :=
     ⟨by
       have := hX.1

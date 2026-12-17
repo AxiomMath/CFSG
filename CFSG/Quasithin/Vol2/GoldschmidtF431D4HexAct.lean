@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4HexSpec
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -77,7 +78,7 @@ theorem ActsAs.mul {x y : X} {t u : Array ℕ} (hx : ActsAs x t) (hy : ActsAs y 
   obtain ⟨q, hq, hyq⟩ := hy p
   obtain ⟨q', hq', hxq⟩ := hx q
   refine ⟨q', ?_, ?_⟩
-  · rw [compA_get p.2, hq]
+  · rw [CertificateChecks.KernelSpor.OddCore.compA_get p.2, hq]
     exact hq'
   · rw [mul_smul, hyq, hxq]
 

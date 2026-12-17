@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38cAutOn
 public import CFSG.Quasithin.EmptyFaithful.S153F19
 public import CFSG.Quasithin.EmptyFaithful.A38cOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Quasithin.Background.B6Sections_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem lin2QuotIsLin2OrA5_holds : Lin2QuotIsLin2OrA5 := by
     · have : 4 ^ 2 ≤ 4 ^ n₀ := Nat.pow_le_pow_right (by norm_num) hn₀
       omega
   have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-    center_eq_bot_of_simple_of_card_not_prime hnp
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hnp
   have hO : pCoreOf 2 (K ⊔ R) ≤ Subgroup.centralizer (V : Set G) := h1.1.trans inf_le_right
   have hNV : K ⊔ R ≤ Subgroup.normalizer (V : Set G) := h1.2.2.2.1
   rcases h3 with ⟨hchi, hi | hii | hiii | hiv⟩ | hb | hc | hd | he | hf | hg | hh
@@ -74,7 +76,7 @@ theorem lin2QuotIsLin2OrA5_holds : Lin2QuotIsLin2OrA5 := by
     obtain ⟨⟨n, F, _, _, hn1, hF, ⟨e⟩⟩, -, -⟩ := hg
     have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
     have hA : Nat.card ↥(autOn K V) = 2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hF']
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hF']
     have hnt : 1 < Nat.card ↥(autOn K V) := by
       rw [hA]
       have h8 : 2 ≤ 2 ^ (3 * n) := by
@@ -97,14 +99,14 @@ theorem lin2QuotIsLin2OrA5_holds : Lin2QuotIsLin2OrA5 := by
     obtain ⟨hSL, -, -⟩ := hh
     rcases hSL with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · have hA : Nat.card ↥(autOn K V) = 20160 := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL,
-          card_SL_four_of_two (K := ZMod 2) (by simp)]
+        rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          card_sl_four (F := ZMod 2) (by simp)]
       have heq := card_autOn_eq_card_quot hR hO hNV (by rw [hA]; norm_num)
       rw [hA] at heq
       exact not_shapeCard_20160 (heq ▸ hShape)
     · have hA : Nat.card ↥(autOn K V) = 9999360 := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL,
-          card_SL_five_of_two (K := ZMod 2) (by simp)]
+        rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          card_sl_five (F := ZMod 2) (by simp)]
       have heq := card_autOn_eq_card_quot hR hO hNV (by rw [hA]; norm_num)
       rw [hA] at heq
       exact not_shapeCard_9999360 (heq ▸ hShape)

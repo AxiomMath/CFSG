@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentEmbeddingLayer
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.QuasithinUnique.ComponentEmbedding
 open Subgroup CFSG.ComponentClassification OuterAutomorphisms
 
 variable {G : Type*} [Group G]
-
-theorem isComponentIn_map_subtype {H : Subgroup G} {K' : Subgroup H} (hK' : CFSG.IsComponent K') :
-    IsComponentIn (K'.map H.subtype) H := by
-  refine ⟨map_subtype_le K', ?_⟩
-  have h : (K'.map H.subtype).subgroupOf H = K' :=
-    comap_map_eq_self_of_injective H.subtype_injective K'
-  rwa [h]
-
-theorem mem_map_subtype_iff {H : Subgroup G} {K' : Subgroup H} {x : H} :
-    (x : G) ∈ K'.map H.subtype ↔ x ∈ K' :=
-  mem_map_iff_mem H.subtype_injective
 
 variable [Finite G]
 
@@ -40,8 +30,8 @@ theorem exists_isComponentIn_of_isComponentIn_inf_centralizer {H : Subgroup G}
     intro K' hK'
     have h := mem_normalizer_iff.1 (hnorm _ (isComponentIn_map_subtype hK'))
     refine mem_normalizer_iff.2 fun x => ?_
-    exact (mem_map_subtype_iff (K' := K')).symm.trans
-      ((h (x : G)).trans (mem_map_subtype_iff (K' := K') (x := tH * x * tH⁻¹)))
+    exact (coe_mem_map_subtype_iff_D4 (K' := K')).symm.trans
+      ((h (x : G)).trans (coe_mem_map_subtype_iff_D4 (K' := K') (x := tH * x * tH⁻¹)))
   have hout' : ∀ K' : Subgroup H, CFSG.IsComponent K' →
       Group.IsSolvable (Outer (K' ⧸ center K')) := by
     intro K' hK'

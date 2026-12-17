@@ -22,20 +22,16 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial.SteinbergBI
 
 open Subgroup Matrix CFSG.Assembly.LowTwoRank
-open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits
-  (isSimpleGroup_GL_three_two)
 open CFSG.ComponentClassification.OutcomeLocal
   (faithful_even_symplectic_socle_small_source_involution_selector)
 open scoped commutatorElement
-
-theorem exists_mul_ne_mul_GL_three_two : ∃ a b : GL (Fin 3) (ZMod 2), a * b ≠ b * a :=
-  CFSG.LocalAnalysis.ComponentInitial.SteinbergCF.exists_ne_GL_three_two
 
 theorem isQuasisimple_and_center_eq_bot {S : Type*} [Group S] [IsSimpleGroup S]
     (hnab : ∃ a b : S, a * b ≠ b * a) :
@@ -86,7 +82,7 @@ theorem not_lieModel_PSp_of_GL_three_two_component {Y : Type} [Group Y] [Finite 
     ∀ r e : ℕ, 2 ≤ r → 1 ≤ e → ¬ CFSG.Blueprint.LieModel D .PSp r 2 e := by
   intro r e _ _ hD
   obtain ⟨eJ⟩ := hJ
-  have := isSimpleGroup_GL_three_two
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup J := eJ.isSimpleGroup
   have hJnab : ∃ x y : J, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two

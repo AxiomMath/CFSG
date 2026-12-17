@@ -83,7 +83,7 @@ theorem natMat_torus
     {t : hV.minGroup K} (ht : t ∈ ⨆ i, hV.torus K i) {r s : Fin D.d}
     (hrs : r ≠ s) : natMat K (hV.endo K t) r s = 0 := by
   obtain ⟨μ, hμ⟩ := hV.exists_diagOp_of_mem_iSup_torus K ht
-  rw [hμ, natMat_apply, diagOp_single, Finsupp.smul_apply, Finsupp.single_eq_of_ne hrs,
+  rw [hμ, natMat_apply, diagOp_single, smul_apply, Finsupp.single_eq_of_ne hrs,
     smul_zero]
 
 theorem exists_torusElt_eq

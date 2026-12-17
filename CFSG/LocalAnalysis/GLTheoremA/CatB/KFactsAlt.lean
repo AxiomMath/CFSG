@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.KFactsAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +22,7 @@ theorem card3_alt12 : (Nat.card ↥(alternatingGroup (Fin 12))).factorization 3 
   have h := Subgroup.card_mul_index (alternatingGroup (Fin 12))
   rw [alternatingGroup.index_eq_two] at h
   have h2 := factorization_twelve
-  rw [← h, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), add_zero] at h2
   exact h2
 

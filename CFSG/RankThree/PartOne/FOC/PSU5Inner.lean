@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.FOC.SU5Cen
 public import CFSG.RankThree.PartOne.FOC.CompGroup
 public import CFSG.RankThree.PartOne.FOC.Assemble
 public import CFSG.RankThree.PartOne.S11c.Sec66PSUFrame
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -65,7 +66,7 @@ theorem innerComp_psu_five (h5 : 5 ∣ 2 ^ f + 1) [Finite (psu5 h)] [IsSimpleGro
         apply Subtype.ext
         rw [Subgroup.coe_mul, Subgroup.coe_mul, hμ]
         exact (commute_scalar (ι := Fin 5) μ _).eq
-      rw [center_eq_bot_of_nonab inferInstance hnab, Subgroup.mem_bot] at hcen
+      rw [center_eq_bot_of_simple' inferInstance hnab, Subgroup.mem_bot] at hcen
       exact hcen
     have htop : Subgroup.centralizer ({(QuotientGroup.mk B : psu5 h)} : Set (psu5 h)) = ⊤ := by
       rw [hb1]

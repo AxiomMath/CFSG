@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,7 +29,7 @@ theorem noSignalizer_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* 
     intro σ
     have hdN := Subgroup.mem_normalizer_iff.mp (hN ⟨d, hd, rfl⟩) (Ψ.symm σ)
     have hconj : MulAut.conj (e d) = Ψ (MulAut.conj d) := by
-      rw [hΨ, mulAut_congr_conj]
+      rw [hΨ, ggCongr_conj_eq]
     constructor
     · rintro ⟨τ, hτ, rfl⟩
       refine ⟨MulAut.conj d * τ * (MulAut.conj d)⁻¹, ?_, ?_⟩
@@ -63,14 +64,6 @@ theorem ne_bot_of_card_nine {G : Type*} [Group G] {D : Subgroup G} (hD9 : Nat.ca
   intro h
   rw [h, Subgroup.card_bot] at hD9
   norm_num at hD9
-
-theorem comm_of_isElemAbelian {G : Type*} [Group G] {D : Subgroup G}
-    (hD : CFSG.Assembly.IsElemAbelian 3 D) : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a :=
-  fun _ ha _ hb => CFSG.Open.IsElemAbelian.comm hD ha hb
-
-theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 theorem center_eq_bot_of_mulEquiv {X M : Type} [Group X] [Group M] (hZ : Subgroup.center X = ⊥)
     (e : X ≃* M) : Subgroup.center M = ⊥ := by

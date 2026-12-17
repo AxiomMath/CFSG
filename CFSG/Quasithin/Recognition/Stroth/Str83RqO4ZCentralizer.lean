@@ -6,6 +6,7 @@ import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.GroupTheory.CoprimeActionSupport.CoprimeSeries
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqTrack
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -60,7 +61,7 @@ private theorem le_sup_pCoreOf_of_inf_of_simple {M C D0 : Subgroup G}
   let π : ↥M →* oTwoQuot ↥M := QuotientGroup.mk' (pCore 2 ↥M)
   have hN : ((C ⊓ D0).subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_left.trans hC)).mpr
-      (F7.le_normalizer_inf hCN hD0N)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCN hD0N)
   have hNmap : (((C ⊓ D0).subgroupOf M).map π).Normal :=
     hN.map π (QuotientGroup.mk'_surjective _)
   have hne' : ((C ⊓ D0).subgroupOf M).map π ≠ ⊥ := by
@@ -110,7 +111,7 @@ private theorem le_of_sup_eq_of_isPGroup {M Q X D : Subgroup G}
   have hQN : Q ≤ Subgroup.normalizer (X : Set G) := hQM.trans hXN
   have hrel : X.relIndex M = X.relIndex Q := by
     rw [← hXQ, sup_comm]
-    exact F1.relIndex_sup_eq_of_le_normalizer hQN
+    exact Lin2.relIndex_sup_of_le_normalizer hQN
   have hdvd : X.relIndex M ∣ 2 ^ n := by
     rw [hrel, ← Subgroup.inf_relIndex_right X Q, ← hn]
     exact Subgroup.relIndex_dvd_card _ _
@@ -122,7 +123,7 @@ private theorem le_of_sup_eq_of_isPGroup {M Q X D : Subgroup G}
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (X : Set G) :=
     (Subgroup.zpowers_le.mpr (hDM hx)).trans hXN
   have hrel1 : X.relIndex (X ⊔ Subgroup.zpowers x) ∣ orderOf x := by
-    rw [sup_comm, F1.relIndex_sup_eq_of_le_normalizer hxN,
+    rw [sup_comm, Lin2.relIndex_sup_of_le_normalizer hxN,
       ← Subgroup.inf_relIndex_right X (Subgroup.zpowers x), ← Nat.card_zpowers]
     exact Subgroup.relIndex_dvd_card _ _
   have hYX : X ⊔ Subgroup.zpowers x ≤ M := sup_le hXM (Subgroup.zpowers_le.mpr hxM)
@@ -161,7 +162,7 @@ private theorem pCoreOf_sup_eq {L Q Z D P S : Subgroup G} (hd : CentralizerData 
   · have h := le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 (L ⊔ Q)).trans hLβP) ?_
       (pCoreOf_isPGroup 2 (L ⊔ Q))
     · rwa [← hd.hQ] at h
-    · exact (F1.le_normalizer_sup hd.hPN hQP).trans
+    · exact (A1a.le_normalizer_sup hd.hPN hQP).trans
         (normalizer_le_normalizer_pCoreOf 2 (L ⊔ Q))
   · refine le_pCoreOf_of_le_normalizer 2 le_sup_right (hQP.trans' hLβP) ?_
     exact hd.hQ ▸ pCoreOf_isPGroup 2 P
@@ -173,7 +174,7 @@ private theorem normalizer_inf_of_data {L Q Z D P S : Subgroup G}
       L ⊔ Q ≤ Subgroup.normalizer ((Z ⊓ Q : Subgroup G) : Set G) ∧
       ∀ z ∈ Z, ∀ q ∈ Q, z * q * z⁻¹ * q⁻¹ ∈ (Z ⊓ Q : Subgroup G) := by
   have hWQn : Q ≤ Subgroup.normalizer ((Z ⊓ Q : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hd.hQN Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hd.hQN Subgroup.le_normalizer
   have hWLβ : L ⊔ Q ≤ Subgroup.normalizer ((Z ⊓ Q : Subgroup G) : Set G) := by
     refine sup_le ?_ hWQn
     refine h.trans (sup_le (inf_le_right.trans
@@ -215,8 +216,8 @@ private theorem normalizer_centralizers {L Q Z D P S : Subgroup G}
   have hQP : P ≤ Subgroup.normalizer (Q : Set G) := hd.hQ ▸ le_normalizer_pCoreOf 2 P
   have hLβP : L ⊔ Q ≤ P := sup_le hd.hLP (hd.hQ ▸ pCoreOf_le 2 P)
   refine ⟨?_, ?_⟩
-  · refine F7.le_normalizer_inf (X := L ⊔ Q) (A := L ⊔ Q)
-      (B := Subgroup.centralizer ((Z ⊓ Q : Subgroup G) : Set G))
+  · refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := L ⊔ Q) (H := L ⊔ Q)
+      (K := Subgroup.centralizer ((Z ⊓ Q : Subgroup G) : Set G))
       Subgroup.le_normalizer ?_
     exact hWLβ.trans (F7.normalizer_le_normalizer_centralizer (Z ⊓ Q))
   · exact le_normalizer_commutatorCentralizerIn hWLβ hWLβ Subgroup.le_normalizer
@@ -247,7 +248,7 @@ private theorem D_le_inf {L Q Z D P S : Subgroup G} (hd : CentralizerData L Q Z 
     D ≤ vertexCentralizer L Q Z ⊓ vertexCentralizerMod L Q Z hWLβ := by
   refine le_of_sup_eq_of_isPGroup (M := L ⊔ Q)
     (X := vertexCentralizer L Q Z ⊓ vertexCentralizerMod L Q Z hWLβ) (Q := Q) (D := D)
-    (inf_le_left.trans inf_le_left) (F7.le_normalizer_inf hCN hD0N)
+    (inf_le_left.trans inf_le_left) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCN hD0N)
     (show vertexCentralizer L Q Z ⊓ vertexCentralizerMod L Q Z hWLβ ⊔ Q = L ⊔ Q from
       le_antisymm (sup_le (inf_le_left.trans inf_le_left) le_sup_right) hcover)
     (hd.hQ ▸ pCoreOf_isPGroup 2 P) (hd.hDL.trans le_sup_left) hd.hDodd
@@ -315,12 +316,6 @@ private theorem not_le_centralizer_sup_of_vertex {L Q Z D P S : Subgroup G}
   have hcover := sup_inf_cover hd hWLβ hZC hZD0 hCN hD0N
   exact false_of_data hd hWLβ (D_le_inf hd hWLβ hCN hD0N hcover)
 
-omit [Finite G] in
-private theorem bigB_le_sup (L1 L2 S : Subgroup G) : bigB L1 L2 S ≤ L1 ⊔ L2 ⊔ S := by
-  rw [bigB]
-  exact sup_le (sup_le ((F1.borelOf_le L1 S).trans (le_sup_left.trans le_sup_left))
-    ((F1.borelOf_le L2 S).trans (le_sup_right.trans le_sup_left))) le_sup_right
-
 namespace Track
 
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
@@ -366,7 +361,7 @@ private theorem Zv_zero_not_le_Qv_one {a f : ℕ}
     sup_le (sup_le ((le_sup_left : L1 ≤ P1 L1 L2 S).trans hP1N) hL2N) hSN
   have hZle : t.Zv 0 ≤ L1 ⊔ L2 ⊔ S :=
     (t.Zv_le_Qv 0).trans (hQ1S.trans ((le_sup_right : S ≤ bigB L1 L2 S).trans
-      (bigB_le_sup L1 L2 S)))
+      (WBN.bigB_le_sup L1 L2 S)))
   have hle := le_pCoreOf_of_le_normalizer 2 hZle hG0N (t.isPGroup_Zv 0)
   rw [hF.1.o2] at hle
   exact t.Zv_ne_bot hF 0 (le_bot_iff.mp hle)
@@ -401,7 +396,7 @@ private theorem Zv_one_not_le_Qv_zero {a f : ℕ}
     sup_le (sup_le hL1N ((le_sup_left : L2 ≤ P2 L1 L2 S).trans hP2N)) hSN
   have hZle : t.Zv 1 ≤ L1 ⊔ L2 ⊔ S :=
     (t.Zv_le_Qv 1).trans (hQ2S.trans ((le_sup_right : S ≤ bigB L1 L2 S).trans
-      (bigB_le_sup L1 L2 S)))
+      (WBN.bigB_le_sup L1 L2 S)))
   have hle := le_pCoreOf_of_le_normalizer 2 hZle hG0N (t.isPGroup_Zv 1)
   rw [hF.1.o2] at hle
   exact t.Zv_ne_bot hF 1 (le_bot_iff.mp hle)
@@ -463,31 +458,6 @@ private theorem simple_oTwoQuot_sup_Qv_zero {a f : ℕ}
   have h1 : oTwoQuot ↥(L1 ⊔ Q1 L1 L2 S) ≃* oTwoQuot ↥L1 := oTwoQuotSupEquiv hfr.hF.1
   have hsub : (L1 ⊔ Q1 L1 L2 S : Subgroup G) = (L1 ⊔ t.Qv 0) := by rw [t.Qv_zero]
   exact MulEquiv.isSimpleGroup ((oTwoQuot_congr (MulEquiv.subgroupCongr hsub)).symm.trans h1)
-
-private theorem D2_ne_bot {a f : ℕ} (hfr : Frame L1 L2 S a f) :
-    t.D2 ≠ ⊥ := by
-  intro hbot
-  have h1 : Nat.card t.D2 = 1 := by
-    rw [hbot]
-    exact Subgroup.card_bot
-  rw [t.card_D2 hfr] at h1
-  have h4 : 4 ≤ 2 ^ f := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num : 1 ≤ (2 : ℕ)) hfr.hf
-  omega
-
-private theorem D1_ne_bot {a f : ℕ} (hfr : Frame L1 L2 S a f) :
-    t.D1 ≠ ⊥ := by
-  intro hbot
-  have h1 : Nat.card t.D1 = 1 := by
-    rw [hbot]
-    exact Subgroup.card_bot
-  rw [t.card_D1 hfr] at h1
-  have h8 : 8 ≤ 2 ^ (2 * a + 1) := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ (2 * a + 1) :=
-        Nat.pow_le_pow_right (by norm_num) (by have h := hfr.ha; omega)
-  omega
 
 theorem not_le_centralizer_sup_one {a f : ℕ}
     (hfr : Frame L1 L2 S a f) :

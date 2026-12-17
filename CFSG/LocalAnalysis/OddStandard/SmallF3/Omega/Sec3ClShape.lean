@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrInner
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IOrd
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFShapesAux
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrthHigh
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -44,7 +45,7 @@ theorem cl_isFStarGroup_omegaGroup_five (hQ : Q.Nondegenerate)
   have hfs := ff_fin_simple_psp hLie
   have : Finite (omegaGroup hQ) := hfs.1
   have hquot := ff_lieModel_quot_oddCore hLie hfs.2
-    (by rw [ff_card_model_psp hLie]; norm_num)
+    (by rw [card_lieModel_PSp_2_3 hLie]; norm_num)
   exact Or.inl ⟨hq, Or.inl (Or.inl hquot)⟩
 
 theorem cl_isFStarGroup_omegaGroup_six_plus (hQ : Q.Nondegenerate)

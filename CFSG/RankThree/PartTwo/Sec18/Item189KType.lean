@@ -16,20 +16,6 @@ theorem three_dvd_of_pRank_eq_one {X : Type} [Group X] [Finite X]
   rw [hE] at hd
   exact hd
 
-theorem quasisimple_of_mem_thetaComponentsIn {G : Type} [Group G] [Finite G] {M K : Subgroup G}
-    (hK : K ∈ thetaComponentsIn M) :
-    CFSG.IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K) := by
-  obtain ⟨hKM, hθ⟩ := mem_thetaComponentsIn_iff.mp hK
-  obtain ⟨-, -, hQ⟩ := hθ
-  let e : ↥(K.subgroupOf M) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKM
-  have hmap : Subgroup.map e.toMonoidHom (aschbacherSolvableCore 3 ↥(K.subgroupOf M)) =
-      aschbacherSolvableCore 3 ↥K :=
-    aschbacherSolvableCore_map_mulEquiv Nat.prime_three e
-  let e2 : ↥(K.subgroupOf M) ⧸ aschbacherSolvableCore 3 ↥(K.subgroupOf M) ≃*
-      ↥K ⧸ aschbacherSolvableCore 3 ↥K :=
-    QuotientGroup.congr _ _ e hmap
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e2 hQ
-
 theorem central_normal_eq_bot {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (hsolv : Group.IsSolvable ↥N) (hndvd : ¬ 3 ∣ Nat.card ↥N)
     (hmax : ∀ T : Subgroup X, T.Normal → Group.IsSolvable ↥T → ¬ 3 ∣ Nat.card ↥T → T ≤ N)
@@ -132,15 +118,6 @@ theorem center_eq_bot_of_quasisimple_pPrime {Y : Type} [Group Y] [Finite Y]
   rw [Subgroup.mem_bot]
   exact congrArg Subtype.val hzt
 
-theorem isSimpleGroup_of_quasisimple_centerless {Q : Type} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) (hz : Subgroup.center Q = ⊥) : IsSimpleGroup Q := by
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  refine ⟨fun H _ => ?_⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ (N := H) inferInstance with h | h
-  · exact Or.inr h
-  · rw [hz] at h
-    exact Or.inl (eq_bot_iff.mpr h)
-
 theorem simple_of_quasisimple_quotient {X : Type} [Group X] [Finite X]
     (hQ : CFSG.IsQuasisimple (X ⧸ aschbacherSolvableCore 3 X))
     (h3 : 3 ∣ Nat.card X) (hr : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 1) :
@@ -162,7 +139,7 @@ theorem simple_of_quasisimple_quotient {X : Type} [Group X] [Finite X]
     rw [← heq]
     exact hr
   have hcen := center_eq_bot_of_quasisimple_pPrime hQ hpY hrY
-  exact isSimpleGroup_of_quasisimple_centerless hQ hcen
+  exact Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hQ hcen
 
 theorem ktype_simple {G : Type} [Group G] [Finite G] {M K : Subgroup G}
     (hK : K ∈ thetaComponentsIn M) (hr : CFSG.Open.pRank 3 K = 1) :

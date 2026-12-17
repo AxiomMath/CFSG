@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSLDiag
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSLComplex
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem oddCoreIn_centralizer_eq_bot_of_sq_eq_one (hF : Nat.card F = 3) {n : ℕ
   have hg₀m : (g₀ : Matrix (Fin n) (Fin n) F) =
       Matrix.diagonal (fun j : Fin n => if j.val < a then (-1 : F) else 1) := by
     rw [hg₀, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.mul_assoc, hP, ← Matrix.mul_assoc, coe_inv_mul_coe, Matrix.one_mul]
+      Matrix.mul_assoc, hP, ← Matrix.mul_assoc, sl_coe_inv_mul, Matrix.one_mul]
   have hg₀c : g₀ ∉ Subgroup.center SL(n, F) := by
     intro hc
     apply hgc

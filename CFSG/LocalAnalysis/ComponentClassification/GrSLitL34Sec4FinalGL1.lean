@@ -16,6 +16,8 @@ public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Chain
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem c_not_mem_L₁ : D.c ∉ D.L₁ := by
 theorem nonempty_seven : Nonempty D.Seven := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨M, hM⟩ := exists_prime_orderOf_dvd_card' (G := GL (Fin 3) (ZMod 2)) 7
-    (by rw [LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.card_GL_three_two]
+    (by rw [card_gl32]
         norm_num)
   obtain ⟨n, hn⟩ := D.φ_surjective M
   obtain ⟨e, q, hq, hoq⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos n).ne' 7 (by norm_num)
@@ -181,7 +183,7 @@ theorem map_L₁_eq_top : (D.L₁.subgroupOf D.L).map D.φ = ⊤ := by
   have hn : (D.L₁.subgroupOf D.L).Normal :=
     (normal_subgroupOf_iff_le_normalizer (oddGen_le D.L)).mpr (le_normalizer_oddGen D.L)
   have hmn := hn.map D.φ D.φ_surjective
-  have := LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rcases hmn.eq_bot_or_eq_top with hbot | htop
   · exfalso
     have hmem : D.φ ⟨H.h, H.h_mem⟩ ∈ (D.L₁.subgroupOf D.L).map D.φ :=

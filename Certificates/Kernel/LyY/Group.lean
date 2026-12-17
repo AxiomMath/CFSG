@@ -33,7 +33,7 @@ theorem mem_of_sift {X : Nat} {γ : Perm (Fin 1080)} (hc : canonK 1080 11 (mask 
     (hp : Raw.Orb.PRep 1080 11 X γ) : γ ∈ GY := by
   obtain ⟨γ', h1, h2⟩ :=
     ((GrpPf.group3 binds YC.head YC.hl (by norm_num) YC.hs).2.2.1 X hc).1 hs
-  rwa [Raw.Orb.prep_unique hp h2]
+  rwa [Suz27216.suzPrep_eq hp h2]
 
 theorem yS_get {j : Nat} (hj : j < 8) : yS[j]! = unpack 1080 11 (YC.S j) := binds.2.2.2.2.1 j hj
 
@@ -175,10 +175,6 @@ noncomputable def gT (j : Fin 5) : Perm (Fin 1080) := permOfArr 1080 (unpack 108
 
 theorem prep_gT (j : Fin 5) : Raw.Orb.PRep 1080 11 (R1.GI j) (gT j) :=
   prep_perm (allN_spec c_r1 j j.2)
-
-theorem txySize : txyTabs.size = 5 := by
-  have hs : txyWords.length = 5 := by decide
-  simp [txyTabs, hs]
 
 theorem tp_txy {j : Nat} (hj : j < 5) : tp deg txyTabs[j]! = gT ⟨j, hj⟩ := by
   rw [txy1080T hj]

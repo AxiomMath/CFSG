@@ -63,7 +63,7 @@ theorem m22_overgroups_of_equiv {Y : Type} [Group Y] [Finite Y]
   obtain ⟨e', he'⟩ := exists_equiv_sylow e hSK m22_isSylow
   have hα : ∀ t ∈ S, Ugrp.map (autK e' t).toMonoidHom = Ugrp := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (SporB.le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   have hcardSK : Nat.card ↥(S ⊓ K) = Nat.card Ugrp := by
     rw [← he', Subgroup.card_map_of_injective e'.injective]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).symm

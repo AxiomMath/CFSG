@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.ChainHyp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.AutAFacts
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -116,7 +118,7 @@ private theorem layerX_conj_t (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   obtain ⟨hxC, hxN, hxF⟩ := hx
   have ht : t * t = 1 := by simpa [sq] using H.sq_t
   have htD : t ∈ normalizer (D : Set G) :=
-    le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
+    le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD)
   have htF : t ∈ normalizer (F : Set G) := by
     rw [mem_normalizer_iff]
     intro y
@@ -144,7 +146,7 @@ private theorem layerX_conj_Hn (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     rw [H.inf_normalizer_D_eq W W2 hD]
     exact hn
   have hnF : n ∈ normalizer (F : Set G) :=
-    le_normalizer_of_conj_mem (N := L ⊓ normalizer (A : Set G)) (D := F) hF.conj_mem hn
+    le_normalizer_of_conj (T := L ⊓ normalizer (A : Set G)) (X := F) hF.conj_mem hn
   refine ⟨?_, ?_, ?_⟩
   · exact (mem_normalizer_iff.1
       (CFSG.BenderSuzuki.normalizer_le_normalizer_centralizer D hnD.2) x).1 hxC

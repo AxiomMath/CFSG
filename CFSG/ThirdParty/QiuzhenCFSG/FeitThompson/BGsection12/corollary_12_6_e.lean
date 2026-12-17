@@ -46,7 +46,7 @@ public theorem CFSG.corollary_12_6_e
     have hqE1 : q.val ∣ Nat.card E₁ :=
       hqX.trans (Subgroup.card_dvd_of_le hX_le_E1)
     exact hHallE1.p_in_pi_of_p_dvd_card q
-      (by simpa [natCard_subgroupOf_eq _ _ hE1E12] using hqE1)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE1E12] using hqE1)
   have hA_normX : A ≤ Subgroup.normalizer (X : Set G) :=
     section12_rankTwo_le_normalizer_of_le_centralizerIn_pre (E₁ := E₁) (A := A) hX_le_C
   have hCX : subgroupCentralizerIn (section10Msigma M) X = ⊥ :=

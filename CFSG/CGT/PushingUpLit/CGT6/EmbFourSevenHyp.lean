@@ -6,6 +6,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

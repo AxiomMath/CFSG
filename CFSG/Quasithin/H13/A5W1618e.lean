@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5W1618d
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,7 +46,7 @@ theorem coe_conjAct_pow {W : Subgroup G} {y : G} (hy : y ∈ Subgroup.normalizer
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ', MulAut.mul_apply, InternalSec.coe_conjAct_apply, ih, pow_succ']
+    rw [pow_succ', MulAut.mul_apply, Ch4.G2Ru.conjAct_apply_coe, ih, pow_succ']
     group
 
 end Conj
@@ -99,7 +100,7 @@ theorem false_of_sl2_ge_eight
   set N := S.plus K with hNdef
   obtain ⟨G₂, U, C, K', _, _, π, hK', hsup, hinf, hc, hπ, hCfix, hUV⟩ :=
     sl2_natural_of_b56 hV2 hb hcases hKJ hNn hq hn hF e
-  have hcharK : CharP K' 2 := R3c.charP_two_of_natCard_eq_two_pow hK'
+  have hcharK : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have hG₂J : G₂ ≤ J := hsup ▸ le_sup_right
   have hKHK : K ≤ S.HK K := le_sup_left.trans le_sup_left
   have hKW : K ≤ Subgroup.normalizer ((W : Subgroup G) : Set G) := hKHK.trans hHKW
@@ -107,23 +108,23 @@ theorem false_of_sl2_ge_eight
   set zW : ↥W := ⟨S.z, hzW⟩ with hzWdef
   have hTz : ∀ q ∈ autOn S.Tv W, q zW = zW := by
     intro q hq
-    obtain ⟨⟨t, htN⟩, ht, rfl⟩ := Setup.mem_autOn_iff.1 hq
+    obtain ⟨⟨t, htN⟩, ht, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hq
     exact Subtype.ext (by
-      rw [InternalSec.coe_conjAct_apply]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact S.conj_z_of_mem_T (Subgroup.mem_inf.mp ht).1)
   have hNz : ¬ ∀ g ∈ N, g zW = zW := by
     intro hfix
     apply S.not_le_centralizer_z_of_inYz hK hT
     intro k hk
-    have h1 := hfix _ (Setup.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩)
+    have h1 := hfix _ (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩)
     have h2 : k * S.z * k⁻¹ = S.z := by
       have := congrArg Subtype.val h1
-      rwa [InternalSec.coe_conjAct_apply] at this
+      rwa [Ch4.G2Ru.conjAct_apply_coe] at this
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc k * S.z = k * S.z * k⁻¹ * k := by group
       _ = S.z * k := by rw [h2]
   have hTvHK : IsSylowTwoOf (autOn S.Tv W) (autOn (S.HK K) W) :=
-    Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK h1222 h517 hK.1) hHKW
+    AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK h1222 h517 hK.1) hHKW
   have hJHK : J ≤ autOn (S.HK K) W := jStar_le (S.Tv_le_HK K)
   have hsylJ : IsSylowTwoOf (autOn S.Tv W ⊓ J) J :=
     A4.isSylowTwoOf_inf_normal hTvHK hJHK le_normalizer_jStar
@@ -137,7 +138,7 @@ theorem false_of_sl2_ge_eight
     have h2 := card_sup_eq_mul_of_commute hinfP fun a ha b hb => hc a ha.2 b hb.2
     refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_
     rw [h2, h1]
-  have hπinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hπinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   obtain ⟨s, hsU, hsT⟩ := exists_conj_unitriangular hπinj hπ.1 hQ₁syl
   obtain ⟨μ, hμgen⟩ := IsCyclic.exists_generator (α := K'ˣ)
   have hμord : 7 ≤ orderOf μ := by
@@ -211,7 +212,7 @@ theorem false_of_sl2_two (h1222 : Stmt12_2_2)
     (hF : Nat.card F = 2) (e : ↥(S.plus K) ≃* ↥(StSL 2 F)) : False := by
   have hq := S.isQuasisimple_plus h1222 h517 hH.hF hK hT
   have h6 : Nat.card ↥(StSL 2 F) = 6 := by
-    rw [R3c.card_statedSL_two_pow (n := 1) (by rw [hF]; norm_num)]
+    rw [SmithD321.card_statedSL_two (n := 1) (by rw [hF]; norm_num)]
     norm_num
   have hsolv : Group.IsSolvable ↥(StSL 2 F) := by
     refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
@@ -232,7 +233,7 @@ theorem lemma13618_of
     (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one) (h56 : AsB56)
     (h4 : Lemma13618Four) : Lemma13618 := by
   intro G _ _ T L V S hH K hK hT n F _ _ hF ⟨e⟩
-  have hn := two_le_of_field hF
+  have hn := one_le_of_card_field hF
   rcases Nat.lt_or_ge n 3 with h3 | h3
   · rcases Nat.lt_or_ge n 2 with h2 | h2
     · have hn1 : n = 1 := by omega

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Basic
 public import CFSG.Quasithin.Recognition.F112WLocal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -205,41 +208,9 @@ structure IsNaturalAt (H T : Subgroup D) (z : D) (V : Subgroup D) : Prop where
 
 
 omit [Finite D] in
-theorem zpow_eq_one_or_self {z : D} (hz : z ^ 2 = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have hz' : z ^ (2 : ℤ) = 1 := by exact_mod_cast hz
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hz', one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hz', one_zpow, one_mul]
-
-omit [Finite D] in
 theorem eq_of_conj_eq_of_conj_fixed {t w ω : D} (hω : t * ω * t⁻¹ = ω)
     (h : t * w * t⁻¹ = ω) : w = ω :=
   mul_left_cancel (mul_right_cancel (h.trans hω.symm))
-
-omit [Finite D] in
-theorem mul_eq_of_conj_eq {t z : D} (h : t * z * t⁻¹ = z) : t * z = z * t := by
-  calc t * z = (t * z * t⁻¹) * t := by group
-    _ = z * t := by rw [h]
-
-omit [Finite D] in
-theorem conj_mem_centralizer' {S : Subgroup D} {g c : D}
-    (hg : g ∈ Subgroup.normalizer (S : Set D)) (hc : c ∈ Subgroup.centralizer (S : Set D)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set D) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
-
-omit [Finite D] in
-theorem conj_mem_centerOf' {O : Subgroup D} {g c : D}
-    (hg : g ∈ Subgroup.normalizer (O : Set D)) (hc : c ∈ centerOf O) :
-    g * c * g⁻¹ ∈ centerOf O :=
-  ⟨(Subgroup.mem_normalizer_iff.mp hg c).mp hc.1, conj_mem_centralizer' hg hc.2⟩
 
 theorem exists_natural_data {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ : ω ∈ centerOf T)
     (hω2 : ω ^ 2 = 1) (hn : ∃ g ∈ H, g * ω * g⁻¹ ≠ ω) :
@@ -294,9 +265,9 @@ theorem exists_natural_data {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ 
   have hωQ : ω ∈ centerOf (pCoreOf 2 H) :=
     ⟨hv.centerOf_le hωZ, Subgroup.centralizer_le hQT hωZ.2⟩
   have hw₁Q : w₁ ∈ centerOf (pCoreOf 2 H) := by
-    rw [hw₁]; exact conj_mem_centerOf' (hQN hxH) hωQ
+    rw [hw₁]; exact F112R.St84.conj_mem_centerOf_tor (hQN hxH) hωQ
   have hw₂Q : w₂ ∈ centerOf (pCoreOf 2 H) := by
-    rw [← hx_w₁]; exact conj_mem_centerOf' (hQN hxH) hw₁Q
+    rw [← hx_w₁]; exact F112R.St84.conj_mem_centerOf_tor (hQN hxH) hw₁Q
   have hcomm : ∀ u ∈ centerOf (pCoreOf 2 H), ∀ v ∈ centerOf (pCoreOf 2 H), u * v = v * u :=
     fun u hu v hv' => Subgroup.mem_centralizer_iff.mp hv'.2 u hu.1
   have hw₁2 : w₁ * w₁ = 1 := by
@@ -345,7 +316,7 @@ theorem exists_natural_data {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ 
     · rw [h1, h2, hz]; exact hcomm w₂ hw₂Q w₁ hw₁Q
     · exact absurd (h1.trans h2.symm) hinj
   have hzZ : z ∈ centerOf T :=
-    ⟨hQT hzQ.1, Subgroup.mem_centralizer_iff.mpr fun t ht => mul_eq_of_conj_eq (hzc t ht)⟩
+    ⟨hQT hzQ.1, Subgroup.mem_centralizer_iff.mpr fun t ht => CFSG.commute_of_conj_eq (hzc t ht)⟩
   have hz2 : z * z = 1 := by
     rw [hz]
     calc w₁ * w₂ * (w₁ * w₂) = w₁ * (w₂ * w₁) * w₂ := by group
@@ -417,7 +388,7 @@ theorem exists_natural_data {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ 
     apply le_antisymm
     · refine conjClosure_le fun g hg y hy => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      rcases zpow_eq_one_or_self hz2' k with h | h
+      rcases zpow_sq_eq hz2' k with h | h
       · rw [h]; simp
       · rw [h]; exact hz_cl g hg
     · intro y hy
@@ -445,7 +416,7 @@ theorem exists_natural_data {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ 
     have h1 := (Subgroup.mem_normalizer_iff.mp (hHN hxH) z).mp (Subgroup.mem_zpowers z)
     rw [hxz] at h1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-    rcases zpow_eq_one_or_self hz2' k with h | h
+    rcases zpow_sq_eq hz2' k with h | h
     · exact hz₁1 (hk.symm.trans h)
     · exact hzz₁ (h.symm.trans hk)
   have hQcent : pCoreOf 2 H ≤
@@ -471,7 +442,7 @@ theorem exists_natural_data {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ 
     ⟨z₁, hz₁1, hzz₁.symm, by rw [hVK]; exact hKset⟩, hVle, hred,
     ⟨hcard, ?_⟩, hcentEq, ?_⟩, by rw [hz]; exact Subgroup.mul_mem _ hw₁C hw₂C⟩
   · rw [hcentEq]; exact hv.relIndex_pCoreOf
-  · rw [hcentEq, pCoreOf_eq_self_of_isPGroup (pCoreOf_isPGroup 2 H)]
+  · rw [hcentEq, EmptyFaithfulMultiple.L1547.pCoreOf_eq_self (pCoreOf_isPGroup 2 H)]
     exact le_antisymm ((inf_le_inf_right _ hTH).trans hcentEq.le) (le_inf hQT hQcent)
 
 theorem exists_natural {H T : Subgroup D} (hv : Vertex H T) {ω : D} (hωZ : ω ∈ centerOf T)

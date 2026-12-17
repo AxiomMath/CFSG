@@ -71,7 +71,7 @@ theorem twin_images_ne {m : ℕ} {𝒜 : Set (Finset (Fin m))} {H : Subgroup (AE
     (J : AEIdentOn (conjSub g⁻¹ '' fam K (conjSub g (piGen π))) m 𝒜 H) :
     ((conjSub g K).subgroupOf (pSpan (conjSub g⁻¹ '' fam K (conjSub g (piGen π))))).map J.φ ≠
       ((conjSub g K').subgroupOf (pSpan (conjSub g⁻¹ '' fam K (conjSub g (piGen π))))).map J.φ := by
-  have hZ : Subgroup.center G = ⊥ := InductionBridge.center_eq_bot_of_fstar_simple hS hnab
+  have hZ : Subgroup.center G = ⊥ := TL4.center_eq_bot_of_fstar_simple hS hnab
   have hgen : (⨆ M ∈ π ∪ conjSub g '' π, M) = ⊤ :=
     (graph_17_10 S.hos.graph S.hK S.hπ).generate (iSup_conjClass_eq_top S.hs.gen) g S.hg
   have hPQ : pSpan (conjSub g⁻¹ '' fam K (conjSub g (piGen π))) = piGen π := S.pSpan_conj_fam

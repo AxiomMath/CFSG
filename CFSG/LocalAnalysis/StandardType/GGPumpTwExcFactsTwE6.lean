@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTwE6RankOuter
 import CFSG.LocalAnalysis.StandardType.GGIrred937TwE6Transport
 import CFSG.LocalAnalysis.StandardType.GGF4AutWeyl
 import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcOutdiag
+import CFSG.Shared.LocalAnalysis.StandardType.GGKGAF4Defs
 
 public section
 
@@ -17,23 +18,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional
-
-private theorem l04fHE4b_autOrderAt_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
-    (e : R ≃* R') (h : KGA.GGF4AutOrderAt p R') : KGA.GGF4AutOrderAt p R := by
-  intro E hE hr
-  let E' := E.map e.toMonoidHom
-  have hE' : IsElemAbelian p E' := TableB.isElemAbelian_map hE e.toMonoidHom
-  have hcardE : Nat.card E' = Nat.card E := Subgroup.card_map_of_injective e.injective
-  have hr' : p ^ 4 ≤ Nat.card E' := hr.trans hcardE.ge
-  obtain ⟨hcard', h1152'⟩ := h E' hE' hr'
-  refine ⟨hcardE.symm.trans hcard', ?_⟩
-  have hmap := F4AutWeyl.ggAutomizer_map_eq e.injective ⊤ E
-    (show E.map e.toMonoidHom = E' from rfl)
-  rw [Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hmap
-  have hcardAut : Nat.card (ggAutomizer ⊤ E') = Nat.card (ggAutomizer ⊤ E) := by
-    rw [hmap]
-    exact Subgroup.card_map_of_injective (MulAut.congr _).injective
-  exact hcardAut.symm.trans h1152'
 
 private theorem l04fHE4b_autOrderAt_recipe
     {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
@@ -57,8 +41,8 @@ private theorem l04fHE4b_autOrderAt_recipe
       ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)) :=
     ggPumpTwExc_autOrderAt_twE6 hf h3
   have hKσ : KGA.GGF4AutOrderAt 3 ↥(graphFixedRootGroup TwistTag.E6 K σ) :=
-    l04fHE4b_autOrderAt_of_mulEquiv e₂.symm hgf
-  exact l04fHE4b_autOrderAt_of_mulEquiv e hKσ
+    l04fHE4a_autOrderAt_of_mulEquiv e₂.symm hgf
+  exact l04fHE4a_autOrderAt_of_mulEquiv e hKσ
 
 theorem ggPumpTwExc_facts_twE6
     {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ 2 ^ f - 1) :

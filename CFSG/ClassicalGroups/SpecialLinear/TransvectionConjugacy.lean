@@ -56,7 +56,7 @@ theorem exists_conj_transvSL_eq {K : Type*} [Field K]
     rw [← h, h1] at h2
     omega
   have hlt : Submodule.span K {v} < LinearMap.ker φ := lt_of_le_of_ne hspan_le hspan_ne
-  obtain ⟨u, hu_ker, hu_span⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, hu_ker, hu_span⟩ := exists_mem_notMem_of_lt hlt
   have hwu : w ⬝ᵥ u = 0 := by
     simpa [φ] using hu_ker
   have hvu : LinearIndependent K ![v, u] := by

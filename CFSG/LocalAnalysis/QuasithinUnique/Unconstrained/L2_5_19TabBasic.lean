@@ -34,15 +34,6 @@ theorem quotProj_ker (e : (↥X ⧸ Subgroup.center ↥X) ≃* Q) :
 
 end Proj
 
-theorem mem_center_iff_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    e a ∈ Subgroup.center B ↔ a ∈ Subgroup.center A := by
-  rw [← Subgroup.map_center_eq e]
-  exact Subgroup.mem_map_iff_mem e.injective
-
-theorem perfectResidualOf_le {G : Type} [Group G] (O : Subgroup G) :
-    CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf O ≤ O :=
-  Subgroup.map_subtype_le _
-
 section Action
 
 variable {G : Type} [Group G]

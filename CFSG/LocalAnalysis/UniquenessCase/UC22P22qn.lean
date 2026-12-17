@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -57,37 +58,6 @@ theorem uc22p22qn_infty_le {X E : Subgroup G} [hn : (E.subgroupOf X).Normal]
       rintro _ ⟨y, hy, rfl⟩
       exact hy
 
-omit [Finite G] in
-theorem uc22p22qn_le_infty {X E : Subgroup G} (hEX : E ≤ X) (hperf : ⁅E, E⁆ = E) : E ≤ UC6.inftyOf X := by
-  have hcomm : ⁅E.subgroupOf X, E.subgroupOf X⁆ = E.subgroupOf X := by
-    apply Subgroup.map_injective X.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEX, hperf]
-  have key : ∀ k : ℕ, E.subgroupOf X ≤ Subgroup.derivedSeries ↥X k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc E.subgroupOf X = ⁅E.subgroupOf X, E.subgroupOf X⁆ := hcomm.symm
-        _ ≤ ⁅Subgroup.derivedSeries ↥X k, Subgroup.derivedSeries ↥X k⁆ := Subgroup.commutator_mono ih ih
-  calc E = (E.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hEX).symm
-    _ ≤ (Subgroup.derivedSeries ↥X (Nat.card ↥X)).map X.subtype := Subgroup.map_mono (key _)
-    _ = UC6.inftyOf X := rfl
-
-theorem uc22p22qn_isPerfect_of_simple {K : Type*} [Group K] [IsSimpleGroup K] (hnc : ¬ IsMulCommutative K) :
-    Group.IsPerfect K := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h | h
-  · exfalso
-    apply hnc
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have h1 : ⁅a, b⁆ ∈ commutator K := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  · exact h
-
 theorem uc22p22qn_quot_solvable {p : ℕ} [Fact p.Prime] {X E S : Subgroup G} (hEX : E ≤ X)
     [hn : (E.subgroupOf X).Normal] (hS : IsSylowOf p S E)
     (hsolv : Group.IsSolvable ↥(X ⊓ normalizer (S : Set G))) :
@@ -109,7 +79,7 @@ theorem uc22p22qn_quot_solvable {p : ℕ} [Fact p.Prime] {X E S : Subgroup G} (h
       · rw [← hEmap, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj x).injective]
         exact hrel
     obtain ⟨e, he, hk⟩ := hS.exists_mem_conj hS'E
-    refine ⟨e, he, uc22p22qk_mem_normalizer fun s hs => ?_⟩
+    refine ⟨e, he, mem_normalizer_of_forall_conj_mem fun s hs => ?_⟩
     have h1 : x * s * x⁻¹ ∈ S' := ⟨s, hs, rfl⟩
     have h2 := (hk _).1 h1
     simpa [mul_assoc] using h2

@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Parrott.SpinRigidityChecks
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
 public import Certificates.Data.ParrottSpin
 public import Certificates.Data.ParrottPSp43
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -61,22 +65,10 @@ theorem commute_evalSpinWord {n : ℕ} {M : Type*} [Monoid M] (X : M) (g : Fin n
     exact Commute.mul_right (Commute.pow_right (h l List.mem_cons_self) _)
       (ih fun l' hl' => h l' (List.mem_cons_of_mem _ hl'))
 
-theorem spin_x45_mem : x45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact Subgroup.subset_closure (by simp)
-
-theorem spin_y45_mem : y45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact Subgroup.subset_closure (by simp)
-
-theorem spin_f45_mem : f45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact Subgroup.subset_closure (by simp)
-
 @[expose] def spinGenA : Fin 3 → A45
   | 0 => ⟨x45, spin_x45_mem⟩
   | 1 => ⟨y45, spin_y45_mem⟩
-  | 2 => ⟨f45, spin_f45_mem⟩
+  | 2 => ⟨f45, CentralizerJoinQA45Aux.f45_mem⟩
 
 @[expose] def spinE27a : A45 :=
   evalSpinWord spinGenA [(1, 1), (0, 1), (1, 1), (2, 1), (1, 2), (2, 1), (1, 1), (0, 1), (1, 1),
@@ -219,21 +211,6 @@ theorem spin_f_word :
   rw [h2]
   exact tab_f
 
-theorem bitmask_lt (v : V) : bitmask v < 256 := by
-  unfold bitmask
-  rw [Fin.sum_univ_eight]
-  have h0 : (v 0).val < 2 := ZMod.val_lt _
-  have h1 : (v 1).val < 2 := ZMod.val_lt _
-  have h2 : (v 2).val < 2 := ZMod.val_lt _
-  have h3 : (v 3).val < 2 := ZMod.val_lt _
-  have h4 : (v 4).val < 2 := ZMod.val_lt _
-  have h5 : (v 5).val < 2 := ZMod.val_lt _
-  have h6 : (v 6).val < 2 := ZMod.val_lt _
-  have h7 : (v 7).val < 2 := ZMod.val_lt _
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.shiftLeft_eq]
-  norm_num
-  omega
-
 theorem bitmask_zero : bitmask (0 : V) = 0 := by
   unfold bitmask
   simp
@@ -253,7 +230,7 @@ theorem bitmask_add (v w : V) : bitmask (v + w) = bitmask v ^^^ bitmask w := by
         decide ((a + b).val = 1) = (decide (a.val = 1) ^^ decide (b.val = 1)) := by decide
     exact key _ _
   · have hl : ∀ u : V, (bitmask u).testBit i = false := fun u =>
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le (bitmask_lt u)
+      Nat.testBit_lt_two_pow (lt_of_lt_of_le (SpinFaithful.bitmask_lt u)
         (by calc 256 = 2 ^ 8 := by norm_num
                  _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)))
     rw [hl, hl, hl]
@@ -261,10 +238,6 @@ theorem bitmask_add (v w : V) : bitmask (v + w) = bitmask v ^^^ bitmask w := by
 
 theorem bapply_zero (A : B8) : bapply A 0 = 0 := by
   simp [bapply]
-
-theorem ite_testBit (b : Bool) (c i : ℕ) :
-    (if b = true then c else 0).testBit i = (b && c.testBit i) := by
-  cases b <;> simp
 
 theorem bool_xor_merge16 (p0 p1 p2 p3 p4 p5 p6 p7 q0 q1 q2 q3 q4 q5 q6 q7 : Bool) :
     ((((((((p0 ^^ q0) ^^ (p1 ^^ q1)) ^^ (p2 ^^ q2)) ^^ (p3 ^^ q3)) ^^ (p4 ^^ q4)) ^^
@@ -278,7 +251,7 @@ theorem bapply_xor (A : B8) (m m' : ℕ) :
     bapply A (m ^^^ m') = bapply A m ^^^ bapply A m' := by
   apply Nat.eq_of_testBit_eq
   intro i
-  simp only [bapply, Nat.testBit_xor, ite_testBit, Bool.and_xor_distrib_right]
+  simp only [bapply, Nat.testBit_xor, testBit_ite, Bool.and_xor_distrib_right]
   exact bool_xor_merge16 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 theorem bapply_bit0 (A : B8) : bapply A 1 = A.c0 := by
@@ -308,10 +281,6 @@ theorem bapply_bit7 (A : B8) : bapply A 128 = A.c7 := by
 theorem eq_sum_basis (v : V) : v = ∑ j, v j • basis j := by
   ext i
   simp [basis, Finset.sum_apply, Pi.single_apply]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 theorem additive_decomp (f : V → ℕ) (hadd : ∀ u w, f (u + w) = f u ^^^ f w) (h0 : f 0 = 0)
     (v : V) :
@@ -383,11 +352,6 @@ theorem colsOf_one : colsOf (1 : Matrix (Fin 8) (Fin 8) (ZMod 2)) = bone := by
   · exact h 6
   · exact h 7
 
-theorem fin8_cases (j : Fin 8) :
-    j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 := by
-  revert j
-  decide
-
 theorem colsOf_injective : Function.Injective colsOf := by
   intro A B h
   simp only [colsOf, B8.mk.injEq] at h
@@ -395,7 +359,7 @@ theorem colsOf_injective : Function.Injective colsOf := by
   have hj : ∀ j : Fin 8, A *ᵥ basis j = B *ᵥ basis j := by
     intro j
     apply bitmask_injective
-    rcases fin8_cases j with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases ComponentClassification.GMS78.RuCode.fin8_cases j with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact h0
     · exact h1
     · exact h2
@@ -425,9 +389,6 @@ theorem bnd_iff (A : B8) : bnd A = true ↔
     A.c0 < 256 ∧ A.c1 < 256 ∧ A.c2 < 256 ∧ A.c3 < 256 ∧ A.c4 < 256 ∧ A.c5 < 256 ∧ A.c6 < 256 ∧
       A.c7 < 256 := by
   simp [bnd, and_assoc]
-
-theorem xor_lt_256 {a b : ℕ} (ha : a < 256) (hb : b < 256) : a ^^^ b < 256 :=
-  Nat.xor_lt_two_pow (n := 8) ha hb
 
 theorem ite_lt_256 (b : Bool) {c : ℕ} (hc : c < 256) : (if b = true then c else 0) < 256 := by
   cases b <;> simp [hc]
@@ -477,7 +438,7 @@ theorem bitmask_vecOfNat (n : ℕ) (hn : n < 256) : bitmask (vecOfNat n) = n := 
     · simp [h1.2 h2, h2]
     · have : ¬ (vecOfNat n ⟨i, hi⟩).val = 1 := fun h => h2 (h1.1 h)
       simp [this, h2]
-  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (bitmask_lt _)
+  · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (SpinFaithful.bitmask_lt _)
       (by calc 256 = 2 ^ 8 := by norm_num
                _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega))),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hn

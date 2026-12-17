@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualDecomp
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.CharSum
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualEichler
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -138,7 +139,7 @@ theorem res_exists_two_singular (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3
     refine ⟨?_, ⟨?_, ?_, ?_⟩, hQs⟩
     · intro h
       apply hne
-      have : -s₂ = s₂ := neg_eq_of_add_eq_zero_right (res_add_self K s₂)
+      have : -s₂ = s₂ := neg_eq_of_add_eq_zero_right (vec_add_self K s₂)
       rw [← this]
       exact eq_neg_of_add_eq_zero_left h
     · rw [map_add, hs₁.2.1.1, hs₂.2.1.1]

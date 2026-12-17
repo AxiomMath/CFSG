@@ -93,7 +93,7 @@ theorem mem_Qset_autSec (hU2 : ∀ u ∈ U, u ^ 2 = 1) (hYU : Y ≤ Subgroup.nor
       obtain ⟨b₂, hb₂, rfl⟩ := (mem_autSec_iff hYU hYC hBY).1 hχ
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (F7.isElemAbelian_comm hBel hb₁ hb₂)
+      exact Subtype.ext (StandardType.a8nr_comm_of_mem hBel hb₁ hb₂)
     · intro ψ hψ
       obtain ⟨b, hb, rfl⟩ := (mem_autSec_iff hYU hYC hBY).1 hψ
       rw [← map_pow]
@@ -147,7 +147,7 @@ theorem mem_Qset_sec (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz)
   set U := conjClosure S.V3 H with hU
   have hHU : H ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure S.V3 H
   have hHUW : H ≤ Subgroup.normalizer ((U ⊓ W : Subgroup G) : Set G) := fun _ hh =>
-    F7.mem_normalizer_inf (hHU hh) (hHW hh)
+    ABGLocalTools.mem_normalizer_inf (hHU hh) (hHW hh)
   have hU2 : ∀ u ∈ U, u ^ 2 = 1 := (L13825.isElemAbelian_UH hS hH).2
   have hK : ∀ b ∈ F8.Uγ S.V3 H (g : G), b ∈ pCoreOf 2 H ↔
       ∀ u ∈ U, b * u * b⁻¹ * u⁻¹ ∈ W := by

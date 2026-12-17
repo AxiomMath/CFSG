@@ -11,13 +11,10 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public meta import CFSG.Monster.B.GSide.MuFourOmega
 public import Certificates.Certificate3132
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3061
 public import Certificates.Certificate3079
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3057
@@ -38,6 +35,7 @@ public meta import CFSG.Monster.B.TwoA.Sp8.SubgeomFiveBase
 public meta import CFSG.Monster.B.TwoA.Sp8.SubgeomIsoBase
 public meta import CFSG.Monster.B.TwoA.Sp8.SubgeomStdBase
 public meta import CFSG.Monster.B.TwoA.Unitary.Twenty
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -62,16 +60,13 @@ theorem card_Wv :
   rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card,
     Co2.finrank_W]
 
-theorem finite_Wv :
-    Finite (Wv v0) := inferInstance
-
 theorem ncard_eq_of_translate {S T : Set (Wv v0)} (z : Wv v0) (h : (· + z) '' S = T) :
     S.ncard = T.ncard := by
   rw [← h, Set.ncard_image_of_injective _ (add_left_injective z)]
 
 theorem ncard_bV_sigma_one :
     {v : Wv v0 | bV Unitary.sigmaW v = 1}.ncard = 2 ^ 21 := by
-  have hfin := finite_Wv
+  have hfin := CFSG.Monster.B.TwoA.finite_W
   obtain ⟨z, hz⟩ : ∃ z, bV Unitary.sigmaW z = 1 := Unitary.exists_bW_sigmaW_eq_one
   have himg : (· + z) '' {v : Wv v0 | bV Unitary.sigmaW v = 0} =
       {v | bV Unitary.sigmaW v = 1} := by
@@ -91,14 +86,14 @@ theorem ncard_bV_sigma_one :
   have hu : {v : Wv v0 | bV Unitary.sigmaW v = 0} ∪ {v | bV Unitary.sigmaW v = 1} = Set.univ := by
     ext v
     simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-    exact Fischer.zmod2_cases _
+    exact zmod2_cases _
   have h := Set.ncard_union_eq hd
   rw [hu, Set.ncard_univ, card_Wv, hc] at h
   omega
 
 theorem ncard_edgeV :
     edgeV.ncard = 2 ^ 20 := by
-  have hfin := finite_Wv
+  have hfin := CFSG.Monster.B.TwoA.finite_W
   have himg : (· + Unitary.sigmaW) '' edgeV =
       {v : Wv v0 | bV Unitary.sigmaW v = 1 ∧ qV v = 1} := by
     have key : ∀ v : Wv v0, bV Unitary.sigmaW v = 1 →
@@ -128,7 +123,7 @@ theorem ncard_edgeV :
       · exact h.1
       · exact h.1
     · intro h
-      rcases Fischer.zmod2_cases (qV v) with h0 | h0
+      rcases zmod2_cases (qV v) with h0 | h0
       · exact Or.inl ⟨h, h0⟩
       · exact Or.inr ⟨h, h0⟩
   have h := Set.ncard_union_eq hd
@@ -189,23 +184,6 @@ theorem ncard_edgeT
   · exact ncard_usigOrbit_of_orbitOK orbitOK_35
   · exact ncard_usigOrbit_of_orbitOK orbitOK_32
 
-theorem vec_checks : Co2.Native.vectors.contains 2311997 = true ∧
-    Co2.Native.vectors.contains 3378621 = true ∧ Co2.Native.vectors.contains 1100455 = true ∧
-    Co2.Native.vectors.contains 1050624 = true ∧ Co2.Native.vectors.contains 2099200 = true ∧
-    Co2.Native.vectors.contains 3145763 = true ∧ Co2.Native.vectors.contains 12315 = true ∧
-    Co2.Native.vectors.contains 12347 = true :=
-  Certificates.certificate3132.2.2.2.1
-
-theorem bW_sigma_checks :
-    bWcode 6144 39 = 1 ∧ bWcode 6144 35 = 1 ∧ bWcode 6144 32 = 1 :=
-  Certificates.certificate3132.2.2.2.2.1
-
-theorem bW_orth_checks :
-    bWcode 2311997 3378621 = 0 ∧ bWcode 2311997 1100455 = 0 ∧
-    bWcode 3378621 1100455 = 0 ∧ bWcode 1050624 2099200 = 0 ∧ bWcode 1050624 3145763 = 0 ∧
-    bWcode 2099200 3145763 = 0 ∧ bWcode 12315 12347 = 0 :=
-  Certificates.certificate3132.2.2.2.2.2
-
 theorem qV_of_mem_OmegaW
     {x : Wv v0} (hx : x ∈ Unitary.OmegaW) : qV x = 0 := by
   rw [native_Co2_coset_fiber_data.2.2.2.2.1] at hx
@@ -250,9 +228,9 @@ theorem bV_sigma_decW_one
 
 theorem orbRep_mem_edgeV
     (i : Fin 4) : decW (orbRep i) ∈ edgeV := by
-  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8⟩ := vec_checks
-  obtain ⟨h39, h35, h32⟩ := bW_sigma_checks
-  obtain ⟨b1, b2, b3, b4, b5, b6, b7⟩ := bW_orth_checks
+  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8⟩ := CertificateChecks.Batch3132.vec_checks
+  obtain ⟨h39, h35, h32⟩ := CertificateChecks.Batch3132.bW_sigma_checks
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7⟩ := CertificateChecks.Batch3132.bW_orth_checks
   fin_cases i
   · exact ⟨bV_sigmaW_of_mem_tauOrb (Unitary.mem_usigOrbit_self _),
       qV_of_mem_OmegaW Unitary.tauW_mem_OmegaW⟩
@@ -300,7 +278,7 @@ theorem edgeT_disjoint :
 theorem iUnion_edgeT :
     ⋃
     i, edgeT i = edgeV := by
-  have hfin := finite_Wv
+  have hfin := CFSG.Monster.B.TwoA.finite_W
   refine Set.eq_of_subset_of_ncard_le (Set.iUnion_subset edgeT_subset) ?_ (Set.toFinite _)
   rw [ncard_edgeV, Set.ncard_iUnion_of_finite (fun i => Set.toFinite _) edgeT_disjoint,
     finsum_eq_sum_of_fintype, Fin.sum_univ_four, ncard_edgeT, ncard_edgeT, ncard_edgeT,

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviResidualLattices
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviModels
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -28,7 +29,7 @@ theorem residualLeviCase_of_reeF4 (hree : ReeF4MinLevi) : ResidualLeviCase := by
   · obtain ⟨dd, hv⟩ := d
     simp only at hdq
     subst hdq
-    obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
     rw [hp, hf] at h
     obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

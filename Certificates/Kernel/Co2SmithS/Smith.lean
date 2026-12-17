@@ -11,6 +11,7 @@ public import CFSG.Certificates.Kernel.Co2Smith.RowsSound
 public import Certificates.Kernel.Co2Smith.Pts
 public import Certificates.Kernel.Co2Smith.Cox
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -140,12 +141,12 @@ theorem elements_ok : elementsOK seedRowsArr = true := by
   · rw [colAct_eq]; exact e5
   · rw [colAct_eq]; exact e6
   · rw [hRows_size]; rfl
-  · refine Eq.trans (KernelCo2Smith.all_congr_mem fun i hi => ?_) e8
+  · refine Eq.trans (CFSG.all_eq_of fun i hi => ?_) e8
     have hi' : i < 8 := List.mem_range.1 hi
     rw [hRows_get hi', mulRows_unpack, idRows_eq, beq_unpack, commRows_unpack, mulRows_unpack,
       beq_unpack]
     refine congrArg (fun t => (eqK (mulV (hS i) (hS i)) IDP && commK (hS i) (LT 0) &&
-      eqK (mulV (hS i) zmS) zmS) && t) (KernelCo2Smith.all_congr_mem fun j hj => ?_)
+      eqK (mulV (hS i) zmS) zmS) && t) (CFSG.all_eq_of fun j hj => ?_)
     rw [hRows_get (List.mem_range.1 hj)]
     by_cases hc : hypC i j = true
     · rw [ite_eq_left hc, ite_eq_left hc, mulRows_unpack, mulRows_unpack, mulRows_unpack, beq_unpack]

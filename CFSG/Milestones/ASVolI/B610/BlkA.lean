@@ -114,18 +114,6 @@ theorem burnsideB610_isSubnormal_autI {V : Subgroup G} (hV : IsElemAbelian 2 V)
     exact burnsideB610_autI_le_normalizer hV
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hn)
 
-theorem burnsideB610_pCoreOf_le_of_isSubnormal {Γ : Type*} [Group Γ] [Finite Γ] (p : ℕ)
-    [Fact p.Prime] {A B : Subgroup Γ} (h : IsSubnormal A B) : pCoreOf p A ≤ pCoreOf p B := by
-  induction h with
-  | refl A => exact le_rfl
-  | @step A M B hAM hn _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p
-      ((CFSG.LieType.BorelTits.pCoreOf_le p A).trans hAM) ?_
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup p A)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hn).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf p A)
-
 theorem burnsideB610_le_pCoreOf_of_isSubnormal {Γ : Type*} [Group Γ] [Finite Γ] (p : ℕ)
     [Fact p.Prime] {A B : Subgroup Γ} (h : IsSubnormal A B) (hA : IsPGroup p A) :
     A ≤ pCoreOf p B :=
@@ -151,29 +139,6 @@ theorem burnsideB610_le_autI_twoResidual [Finite G] {V : Subgroup G} (hV : IsEle
   have h1 : orderOf (⟨y, hy⟩ : ↥B) ∣ Nat.card B := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk] at h1
   exact E2.mem_autI_twoResidual_of_odd (hBH hy) (Odd.of_dvd_nat hB h1)
-
-theorem burnsideB610_exists_gen {Γ : Type*} [Group Γ] {A : Subgroup Γ} (hA : Nat.card A = 3) :
-    ∃ x ∈ A, x ^ 3 = 1 ∧ x ≠ 1 ∧ A = Subgroup.zpowers x := by
-  have : Finite A := Nat.finite_of_card_ne_zero (by rw [hA]; norm_num)
-  have hne : A ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hA
-    norm_num at hA
-  obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
-  have h1 : orderOf (⟨x, hx⟩ : ↥A) ∣ Nat.card A := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk, hA] at h1
-  have hord : orderOf x = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).1 h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hx1'
-    · exact h
-  refine ⟨x, hx, by rw [← hord]; exact pow_orderOf_eq_one x, hx1', ?_⟩
-  have : Finite (Subgroup.zpowers x) := by
-    refine Nat.finite_of_card_ne_zero ?_
-    rw [Nat.card_zpowers, hord]
-    norm_num
-  exact (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hx)
-    (by rw [hA, Nat.card_zpowers, hord])).symm
 
 theorem burnsideB610_natTwo_data {L V : Subgroup G} (h : IsNaturalL2Prime 1 L V) :
     ∃ Γ : Subgroup (Matrix.GeneralLinearGroup (Fin 2) (ZMod 2)), Nat.card Γ = 3 ∧

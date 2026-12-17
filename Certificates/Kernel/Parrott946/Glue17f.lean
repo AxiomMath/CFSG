@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Parrott946.Glue17e
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -41,7 +42,7 @@ theorem xI_inj {j k : ℕ} (hj : j < 43) (hk : k < 43) (e : xI j = xI k) : j = k
   exact (I_nodup.getElem_inj_iff).1 h
 
 theorem eq_xI {j : ℕ} (hj : j < 43) {x : P45} (hx : PRep 45 6 (iE j) x) : x = xI j :=
-  prep_eq hx (xI_spec hj).1
+  Suz27216.suzPrep_eq hx (xI_spec hj).1
 
 theorem comm_bit {j k : ℕ} (hj : j < 43) (hk : k < 43) (hb : bitB (D17.CM.getD j 0) k = true) :
     xI j * xI k = xI k * xI j := by
@@ -70,7 +71,7 @@ theorem span_set {js : List ℕ} {m : ℕ} (hjs : ∀ j ∈ js, j < 43) (hspan :
   · intro hx
     obtain ⟨P, hP, hPx⟩ := f2_mem_right hs hx
     rcases hc.1 P hP with rfl | ⟨j, hj, hb, e⟩
-    · exact Or.inl (prep_eq hPx prep_pid)
+    · exact Or.inl (Suz27216.suzPrep_eq hPx KernelA45.prep_pid)
     · refine Or.inr ⟨j, hj, hb, eq_xI hj ?_⟩
       rw [iE_eq hj, e]
       exact hPx

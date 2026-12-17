@@ -160,7 +160,7 @@ theorem oInf_top_eq_bot {Q : Type} [Group Q] [Finite Q] (h : CFSG.solvableRadica
     Group.isSolvable_of_surjective
       (f := ((CFSG.solvableRadical ↥(⊤ : Subgroup Q)).equivMapOfInjective _
         (⊤ : Subgroup Q).subtype_injective).toMonoidHom) (MulEquiv.surjective _)
-  have := CFSG.Quasithin.A3.le_solvableRadical hNn hNs
+  have := Timmesfeld.Bridge.le_solvableRadical' hNn hNs
   rw [h] at this
   exact le_bot_iff.mp this
 

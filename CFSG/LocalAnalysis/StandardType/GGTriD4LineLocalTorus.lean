@@ -15,15 +15,6 @@ private lemma triD4LineMk_congr (k K : Type) [Field k] [Field K] [Algebra k K]
     triD4LineMk k K g c h = triD4LineMk k K g c h' := by
   simp [triD4LineMk]
 
-private lemma triD4LineMk_eq_of_eq (k K : Type) [Field k] [Field K] [Algebra k K]
-    {g g' : GL (Fin 3) k} {c c' : Kˣ} (hg : g = g') (hc : c = c')
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    triD4LineMk k K g c h = triD4LineMk k K g' c' h' := by
-  subst hg
-  subst hc
-  exact triD4LineMk_congr k K h h'
-
 private lemma triD4Line_algHom_det_eq_norm (k K : Type) [Field k] [Field K] [Algebra k K]
     [Finite K] (hdeg : Module.finrank k K = 3) (φ : K →ₐ[k] Matrix (Fin 3) (Fin 3) k) (t : K) :
     (φ t).det = Algebra.norm k t := by

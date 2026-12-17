@@ -6,6 +6,7 @@ import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.PartOne.FOC.Assemble
 public import CFSG.RankThree.PartOne.FOC.CentralQuot
 public import CFSG.RankThree.PartOne.FOC.UnitarySplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,9 +20,6 @@ open Matrix CFSG CFSG.LocalAnalysis.ComponentInitial
 section Main
 
 variable {ℓ f n : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
-
-theorem two_le_pow_of_unitaryFieldData (h : UnitaryFieldData ℓ f K) : 2 ≤ ℓ ^ f :=
-  h.prime.two_le.trans (Nat.le_self_pow (by have := h.one_le; omega) ℓ)
 
 @[expose] def DetTrivial (h : UnitaryFieldData ℓ f K) (x : ↥(gramSU h (idGram K n))) (p : ℕ) : Prop :=
   ∀ a : primaryFactors ((phiS h x : LinearMap.GeneralLinearGroup K (Fin n → K)) :
@@ -46,7 +44,7 @@ theorem mem_sup_centralizer_psu_aux {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp
   have hZc : normOneScalars h (gramSU h (idGram K n)) n ≤
       Subgroup.center ↥(gramSU h (idGram K n)) := normOneScalars_le_center h _ n
   have hp3 : 3 < p := by omega
-  have hq := two_le_pow_of_unitaryFieldData h
+  have hq := UnitaryHigher.two_le_q h
   set xl : LinearMap.GeneralLinearGroup K (Fin n → K) := phiS h x with hxl
   have HU : UnitaryPrimaryData h.bar (idForm h n) xl := primaryData_phiS hpℓ hp hxp
   have hsplit : GoodSplit h (idForm h n) xl p := goodSplit_of_det HU hp hdet
@@ -148,7 +146,7 @@ theorem detTrivial_of_localRank {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpℓ 
   classical
   have : Finite K := h.finite
   have : Fact p.Prime := ⟨hp⟩
-  have hq := two_le_pow_of_unitaryFieldData h
+  have hq := UnitaryHigher.two_le_q h
   set xl : LinearMap.GeneralLinearGroup K (Fin n → K) := phiS h x with hxl
   have HU : UnitaryPrimaryData h.bar (idForm h n) xl := primaryData_phiS hpℓ hp hxp
   intro a ha hpm g hg hgp
@@ -214,7 +212,7 @@ theorem detTrivial_of_localRank {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpℓ 
       have : r ^ p = 1 := Prod.ext (hMp r.1) (Prod.ext (hMp r.2.1) (hMp r.2.2))
       rw [this, map_one, map_one]
     have h1 : ψ (R' r) = 1 :=
-      eq_one_of_pow_eq_one_of_not_dvd_card _ hp hZ hmem hpow
+      leviBlock_eq_one_of_mem_center _ hp hZ hmem hpow
     have h2 : R' r = 1 := hψR r h1
     have h3 : R r = 1 := congrArg Subtype.val h2
     exact hRinj (h3.trans (map_one R).symm)

@@ -32,7 +32,7 @@ theorem Lbar_inf_Nbar_eq_zpowers (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311 
     rw [h8] at h1
     omega
   have hle : zpowers t ≤ S.Lbar g ⊓ Nbar S g t :=
-    le_inf (zpowers_le.mpr ht) (zpowers_le.mpr (S6.self_mem_Nbar H ht))
+    le_inf (zpowers_le.mpr ht) (zpowers_le.mpr (S5.mem_Nbar_self H ht))
   exact (eq_of_le_of_card_ge hle (by rw [hcard, S7.card_zpowers_eq_two H ht ht1])).symm
 
 theorem Nbar_eq_zpowers_omega4 (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hyp4 S g)
@@ -137,7 +137,7 @@ theorem eq_one_of_fixes_D_omega (hCE : CentralExtInput.{0}) (hw : S.width = 4) (
     rw [hbot, Submodule.mem_bot, sub_eq_zero] at h0
     exact h0
   have hVU : Vt S g t ≤ U := Vt_le_of_invariant H hUne fun x hx u hu =>
-    S6.apply_mem_commSpace_of_commute (mem_centralizer_singleton_iff.mp (hcent hx)) hu
+    S7.apply_mem_commSpace_of_comm (mem_centralizer_singleton_iff.mp (hcent hx)) hu
   have hUD : U ≤ S.clSub (S.QG ⊓ S.Qa g) := by
     rw [← S6.orthogonal_clSub_eq haQ H.conj_ne C.card_QG_inf_Qa]
     intro u hu

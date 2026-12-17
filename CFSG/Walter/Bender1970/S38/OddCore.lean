@@ -4,6 +4,7 @@ public import CFSG.Walter.Bender1970.S3.Coprime
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Assembly.Defs
 public import CFSG.Walter.Bender1970.S3.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem fittingSubgroupOf_map_conj (X : Subgroup G) (g : G) :
     rfl
   calc CFSG.fittingSubgroupOf B = (CFSG.fittingSubgroup B).map B.subtype := rfl
     _ = ((CFSG.fittingSubgroup X).map e.toMonoidHom).map B.subtype := by
-      rw [map_fittingSubgroup_of_mulEquiv' e]
+      rw [GorensteinWalter.map_fittingSubgroup_of_mulEquiv e]
     _ = (CFSG.fittingSubgroup X).map (B.subtype.comp e.toMonoidHom) := by rw [Subgroup.map_map]
     _ = (CFSG.fittingSubgroup X).map (f.comp X.subtype) := by rw [hmap]
     _ = ((CFSG.fittingSubgroup X).map X.subtype).map f := by rw [Subgroup.map_map]
@@ -106,9 +107,9 @@ theorem oddCoreOf_eq_bot
   have hOH : O ≤ H := Subgroup.map_subtype_le _
   have hOnH : IsNormalIn O H := oddCoreOf_isNormalIn' H
   have hF₁nH : IsNormalIn F₁ H := fittingSubgroupOf_isNormalIn_of_isNormalIn hOnH
-  have hF₁nil : Group.IsNilpotent F₁ := CFSG.fittingSubgroupOf_isNilpotent O
+  have hF₁nil : Group.IsNilpotent F₁ := OddStandard.HigherRank.YamadaG23.litFit_nilpotent O
   have hF₁odd : Odd (Nat.card F₁) := Odd.of_dvd_nat hOodd (Subgroup.card_dvd_of_le hF₁O)
-  have hHN : H ≤ Subgroup.normalizer (F₁ : Set G) := le_normalizer_of_isNormalIn hF₁nH
+  have hHN : H ≤ Subgroup.normalizer (F₁ : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hF₁nH
   have hNF : Subgroup.normalizer (F₁ : Set G) = H := by
     refine ((hHco.le_iff.mp hHN).resolve_left fun htop => ?_)
     have hn : F₁.Normal := Subgroup.normalizer_eq_top_iff.mp htop
@@ -121,7 +122,7 @@ theorem oddCoreOf_eq_bot
   have hsT : s ∈ (T : Subgroup G) := (Subgroup.mem_normalizer_iff.mp hn w).mp hwT
   set M := H.map (MulAut.conj n).toMonoidHom with hMdef
   have hMs : M = Subgroup.centralizer ({s} : Set G) := by
-    rw [hMdef, ← hHw, map_conj_centralizer_singleton]
+    rw [hMdef, ← hHw, map_centralizer_conj]
   have hMco : IsCoatom M := isCoatom_map_conj n hHco
   have hMA : IsAStar M := hG.isAStar_of_isCoatom hMco
   have hOM : oddCoreOf M = O.map (MulAut.conj n).toMonoidHom := oddCoreOf_map_conj H n
@@ -178,7 +179,7 @@ theorem oddCoreOf_eq_bot
     Subgroup.eq_of_le_of_card_ge hF₁F₂ hcard.le
   have hMN : M ≤ Subgroup.normalizer (F₁ : Set G) := by
     rw [heq]
-    exact le_normalizer_of_isNormalIn
+    exact GorensteinWalter.le_normalizer_of_isNormalIn_local
       (fittingSubgroupOf_isNormalIn_of_isNormalIn (oddCoreOf_isNormalIn' M))
   rw [hNF] at hMN
   have hMH : M = H := ((hMco.le_iff.mp hMN).resolve_left hHco.1).symm

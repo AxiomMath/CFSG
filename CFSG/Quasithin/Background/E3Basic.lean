@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.FixVTransport
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,15 +25,6 @@ theorem mem_conjSubgroup_inv_iff {A : Subgroup G} {g x : G} :
     x ∈ conjSubgroup A g⁻¹ ↔ g⁻¹ * x * g ∈ A := by
   rw [mem_conjSubgroup_iff]
   simp
-
-theorem conjSubgroup_conj_inv (A : Subgroup G) (g : G) :
-    conjSubgroup (conjSubgroup A g) g⁻¹ = A := by
-  rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
-
-theorem conjSubgroup_inv_conj (A : Subgroup G) (g : G) :
-    conjSubgroup (conjSubgroup A g⁻¹) g = A := by
-  have := conjSubgroup_conj_inv A g⁻¹
-  rwa [inv_inv] at this
 
 theorem conjSubgroup_mono_left {A B : Subgroup G} (g : G) (h : A ≤ B) :
     conjSubgroup A g ≤ conjSubgroup B g := fun x hx => by
@@ -97,29 +91,10 @@ theorem conjSubgroup_normalizer (A : Subgroup G) (g : G) :
     rw [e1, e2] at h1
     exact h1
 
-theorem conjSubgroup_commutator (A B : Subgroup G) (g : G) :
-    conjSubgroup ⁅A, B⁆ g = ⁅conjSubgroup A g, conjSubgroup B g⁆ := by
-  unfold conjSubgroup
-  exact Subgroup.map_commutator A B _
-
-theorem card_conjSubgroup (A : Subgroup G) (g : G) :
-    Nat.card (conjSubgroup A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g⁻¹))
-
-theorem relIndex_conjSubgroup (A B : Subgroup G) (g : G) :
-    (conjSubgroup A g).relIndex (conjSubgroup B g) = A.relIndex B :=
-  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) A B
-    (MulEquiv.injective (MulAut.conj g⁻¹))
-
 theorem mQuot_conjSubgroup (V U : Subgroup G) (g : G) :
     mQuot (conjSubgroup V g) (conjSubgroup U g) = mQuot V U := by
   unfold mQuot
   rw [relIndex_conjSubgroup]
-
-theorem isPGroup_conjSubgroup {p : ℕ} {A : Subgroup G} (hA : IsPGroup p A) (g : G) :
-    IsPGroup p (conjSubgroup A g) := by
-  have := hA.map (MulAut.conj g⁻¹).toMonoidHom
-  exact this
 
 theorem isElemAbelian_conjSubgroup {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
     IsElemAbelian 2 (conjSubgroup A g) := by
@@ -128,7 +103,7 @@ theorem isElemAbelian_conjSubgroup {A : Subgroup G} (hA : IsElemAbelian 2 A) (g 
   · have hx := mem_conjSubgroup_iff.1 x.2
     have hy := mem_conjSubgroup_iff.1 y.2
     apply Subtype.ext
-    have h := B2F.isElemAbelian_comm hA hx hy
+    have h := LocalAnalysis.RankThreeTheoremC.parity_comm hA hx hy
     have h2 : g⁻¹ * (g * x * g⁻¹ * (g * y * g⁻¹)) * g = g⁻¹ * (g * y * g⁻¹ * (g * x * g⁻¹)) * g := by
       rw [h]
     simpa [mul_assoc] using h2
@@ -195,34 +170,16 @@ section ModuleLemmas
 
 variable {W : Type*} [CommGroup W]
 
-theorem exists_orderOf_two_of_isPGroup {M : Type*} [Group M] [Finite M] {A : Subgroup M}
-    (hA : IsPGroup 2 A) (h1 : A ≠ ⊥) : ∃ t ∈ A, orderOf t = 2 := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hA
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    apply h1
-    rw [Subgroup.eq_bot_iff_card]
-    simpa using hn
-  have h2 : 2 ∣ Nat.card A := by rw [hn]; exact dvd_pow_self 2 hn0
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := A) 2 h2
-  exact ⟨x.1, x.2, (Subgroup.orderOf_coe x).trans hx⟩
-
-theorem isPGroup_of_isElemAbelian2 {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) :
-    IsPGroup 2 A := fun x => ⟨1, by
-  apply Subtype.ext
-  simpa using hA.2 x x.2⟩
-
 theorem even_card_of_isPGroup [Finite W] {X A : Subgroup (MulAut W)} (hAX : A ≤ X)
     (hA : IsPGroup 2 A) (hA1 : A ≠ ⊥) : Even (Nat.card X) := by
-  obtain ⟨t, htA, hto⟩ := exists_orderOf_two_of_isPGroup hA hA1
+  obtain ⟨t, htA, hto⟩ := ABGTheoremB.exists_orderOf_eq_two hA hA1
   have h : orderOf (⟨t, hAX htA⟩ : X) ∣ Nat.card X := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk, hto] at h
   exact even_iff_two_dvd.2 h
 
 theorem mParam_le_rkIdx_fixV [Finite W] {X A : Subgroup (MulAut W)} (hAX : A ≤ X)
     (hA : IsPGroup 2 A) (hA1 : A ≠ ⊥) : mParam X ≤ rkIdx (fixV A) := by
-  obtain ⟨t, htA, hto⟩ := exists_orderOf_two_of_isPGroup hA hA1
+  obtain ⟨t, htA, hto⟩ := ABGTheoremB.exists_orderOf_eq_two hA hA1
   have hev := even_card_of_isPGroup hAX hA hA1
   have hmem : rkIdx (fixV (Subgroup.zpowers t)) ∈ {n : ℕ | ∃ t ∈ X, orderOf t = 2 ∧
       n = rkIdx (fixV (Subgroup.zpowers t))} := ⟨t, hAX htA, hto, rfl⟩
@@ -233,7 +190,7 @@ theorem mParam_le_rkIdx_fixV [Finite W] {X A : Subgroup (MulAut W)} (hAX : A ≤
 
 theorem e3_2 [Finite W] {X A : Subgroup (MulAut W)} (hAX : A ≤ X) (hA : IsElemAbelian2 A)
     (hA1 : A ≠ ⊥) : mParam X ≤ rkIdx (fixV A) :=
-  mParam_le_rkIdx_fixV hAX (isPGroup_of_isElemAbelian2 hA) hA1
+  mParam_le_rkIdx_fixV hAX (IsElemAbelian2.isPGroup hA) hA1
 
 end ModuleLemmas
 
@@ -289,7 +246,7 @@ theorem aSet_one [Finite W] (X : Subgroup (MulAut W)) :
   · rintro ⟨h1, h2, h3⟩
     refine ⟨h1, h2, h3, fun B hB hm => ?_⟩
     have hm0 : mQuot A B = 0 := by omega
-    rw [(mQuot_eq_zero_iff (isPGroup_of_isElemAbelian2 h3) hB).1 hm0]
+    rw [(mQuot_eq_zero_iff (IsElemAbelian2.isPGroup h3) hB).1 hm0]
 
 theorem le_mQuot_bot_of_mem_aSet [Finite W] {k : ℕ} {X A : Subgroup (MulAut W)}
     (hA : A ∈ aSet k X) : k ≤ mQuot A ⊥ := by
@@ -321,7 +278,7 @@ theorem aSet_bddAbove [Finite W] (X : Subgroup (MulAut W)) :
 
 theorem le_aParam_of_mem_aSet [Finite W] {k : ℕ} {X A : Subgroup (MulAut W)}
     (hk : 0 < k) (hA : A ∈ aSet k X) : k ≤ aParam X := by
-  have hev := even_card_of_isPGroup hA.1 (isPGroup_of_isElemAbelian2 hA.2.2.1) hA.2.1
+  have hev := even_card_of_isPGroup hA.1 (IsElemAbelian2.isPGroup hA.2.2.1) hA.2.1
   simp only [aParam, hev, ↓reduceIte]
   exact le_csSup (aSet_bddAbove X) ⟨hk, A, hA⟩
 
@@ -338,7 +295,7 @@ theorem aParam_mono [Finite W] {X X' : Subgroup (MulAut W)} (h : X ≤ X') :
     · refine csSup_le_csSup (aSet_bddAbove X') hne fun k hk => ?_
       obtain ⟨A, hA⟩ := hk.2
       exact ⟨hk.1, A, aSet_mono h hA⟩
-    · rw [Set.not_nonempty_iff_eq_empty.1 hne, csSup_empty]
+    · rw [Set.not_nonempty_iff_eq_empty.1 hne, sSup_empty]
       exact Nat.zero_le _
   · rw [aParam_of_odd hev]
     exact Nat.zero_le _
@@ -504,7 +461,7 @@ theorem e3_7 (hV : IsElemAbelian 2 V) {g : G} {B : Subgroup G}
     V ⊓ Subgroup.centralizer (B : Set G) = V ⊓ Subgroup.centralizer (conjSubgroup V g : Set G) := by
   have hVg := isElemAbelian_conjSubgroup hV g
   have h := e3_6 hVg (A := conjSubgroup V g) (B := B) (E := V) (hB.trans inf_le_left) le_rfl
-    (by rwa [sParam_conj hV g hVg]) (B2F.isPGroup_of_isElemAbelian hV)
+    (by rwa [sParam_conj hV g hVg]) (G92.isPGroup_two_of_elem hV)
   exact h.1.symm
 
 omit [Finite G] in
@@ -530,7 +487,7 @@ omit [Finite G] in
 theorem card_inf_centralizer_conj (A B : Subgroup G) (g : G) :
     Nat.card ↥(conjSubgroup A g ⊓ Subgroup.centralizer (conjSubgroup B g : Set G)) =
       Nat.card ↥(A ⊓ Subgroup.centralizer (B : Set G)) := by
-  rw [← conjSubgroup_centralizer, ← conjSubgroup_inf, card_conjSubgroup]
+  rw [← conjSubgroup_centralizer, ← conjSubgroup_inf, S153E.card_conjSubgroup153]
 
 omit [Finite G] in
 theorem e3_11 (hV : IsElemAbelian 2 V) (hFF : ¬ IsFFModule (autI hV ⊤)) {g : G}
@@ -562,10 +519,10 @@ theorem e3_11 (hV : IsElemAbelian 2 V) (hFF : ¬ IsFFModule (autI hV ⊤)) {g : 
   by_cases hle : Nat.card ↥(conjSubgroup V g ⊓ Subgroup.centralizer (V : Set G)) ≤
       Nat.card ↥(V ⊓ Subgroup.centralizer (conjSubgroup V g : Set G))
   · exact isFFModule_autI_of_card_le hV (X := ⊤) le_top hg (isElemAbelian_conjSubgroup hV g) hnc
-      (card_conjSubgroup V g).symm hle
+      (S153E.card_conjSubgroup153 V g).symm hle
   · push Not at hle
     exact isFFModule_autI_of_card_le hV (X := ⊤) le_top hg' (isElemAbelian_conjSubgroup hV g⁻¹)
-      hnc' (card_conjSubgroup V g⁻¹).symm (by rw [hc1, hc2]; exact hle.le)
+      hnc' (S153E.card_conjSubgroup153 V g⁻¹).symm (by rw [hc1, hc2]; exact hle.le)
 
 theorem mQuot_autI_preI (hV : IsElemAbelian 2 V) {A : Subgroup G}
     (hAN : A ≤ Subgroup.normalizer (V : Set G)) {B' : Subgroup (MulAut (IntMod V hV))}
@@ -609,7 +566,7 @@ theorem e3_10_two (hV : IsElemAbelian 2 V) {g : G}
     inf_le_right
   have hAVg : conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) ≤ conjSubgroup V g := inf_le_left
   have hAel : IsElemAbelian 2 (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G)) :=
-    B2F.isElemAbelian_mono hAVg hVg
+    Fan86.Sigma3.elem_mono hAVg hVg
   have hC := e3_10_one hV hb
   refine ⟨autI_mono hV le_top, ?_, isElemAbelian2_autI hV hAel hAN, ?_⟩
   · intro h
@@ -668,3 +625,84 @@ end Lemmas
 end E3
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem nineThree_mem_normalizer_of_le {P : Subgroup G} {n : G}
+    (h1 : conjSubgroup P n ≤ P) (h2 : conjSubgroup P n⁻¹ ≤ P) : n ∈ normalizer (P : Set G) := by
+  have h3 := E3.conjSubgroup_mono_left n h2
+  rw [E3.conjSubgroup_inv_conj] at h3
+  exact conjSubgroup_eq_iff_mem_normalizer.mp (le_antisymm h1 h3)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16c167_conjSubgroup_inj {A B : Subgroup G} {g : G}
+    (h : conjSubgroup A g = conjSubgroup B g) : A = B := by
+  have hc := congrArg (fun C : Subgroup G => conjSubgroup C g⁻¹) h
+  rwa [E3.conjSubgroup_conj_inv, E3.conjSubgroup_conj_inv] at hc
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem nine3_isSylowIn_conj {P H : Subgroup G} (hP : IsSylowIn 2 P H) (g : G) :
+    IsSylowIn 2 (conjSubgroup P g) (conjSubgroup H g) := by
+  refine ⟨E3.conjSubgroup_mono_left g hP.le, E3.isPGroup_conjSubgroup hP.isPGroup g, ?_⟩
+  rw [E3.relIndex_conjSubgroup]
+  exact hP.not_dvd_relIndex
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Quasithin.E3
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mQuot_inf_left (V U : Subgroup G) : E3.mQuot V (V ⊓ U) = E3.mQuot V U := by
+  rw [inf_comm, mQuot_inf_right]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.nineStep6b_mQuot_bot (B : Subgroup G) : E3.mQuot B ⊥ = rk ↥B := by
+  unfold E3.mQuot rk
+  rw [Subgroup.relIndex_bot_left]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB
+
+public theorem conjSubgroup_eq_bot_iff {G : Type} [Group G] {X : Subgroup G} {g : G} :
+    conjSubgroup X g = ⊥ ↔ X = ⊥ :=
+  ⟨fun h => by rw [← E3.conjSubgroup_conj_inv X g, h, E3.conjSubgroup_bot],
+    fun h => by rw [h, E3.conjSubgroup_bot]⟩
+
+end CFSG.Quasithin.Vol2.Ch11.SecB

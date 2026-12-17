@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Foote82.T66.CaseITheta
 public import CFSG.CGT.Foote82.T66.CaseISyl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -209,8 +211,8 @@ theorem Hyp.not_sq (h : Hyp G L z v H₁ m ψ)
     (Subgroup.zpowers_le.2 (Subgroup.mem_sup_right (Subgroup.mem_zpowers ℓ)))
   have hE2 : IsPGroup 2 E := by
     refine IsPGroup.to_sup_of_normal_right'
-      (isPGroup_zpowers_of_mul_self (mul_self_of_orderOf_two hz2))
-      (isPGroup_zpowers_of_mul_self (mul_self_of_orderOf_two hℓ2)) ?_
+      (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two hz2))
+      (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two hℓ2)) ?_
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro x hx

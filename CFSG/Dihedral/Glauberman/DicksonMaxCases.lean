@@ -2,6 +2,11 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxTrace
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -49,13 +54,9 @@ theorem alternatingFive_klein : ∃ a b : alternatingGroup (Fin 5), a * a = 1 �
     ⟨Equiv.swap 0 2 * Equiv.swap 1 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
     by decide⟩
 
-theorem alternatingFour_sq_mul : ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 →
-    a * b * (a * b) = 1 := by
-  decide
-
 @[expose] def kleinFour : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {σ | σ * σ = 1}
-  mul_mem' {a b} ha hb := alternatingFour_sq_mul a b ha hb
+  mul_mem' {a b} ha hb := ComponentClassification.SolMax.altFour_sq_mul a b ha hb
   one_mem' := mul_one 1
   inv_mem' {a} ha := by
     change a⁻¹ * a⁻¹ = 1
@@ -192,11 +193,11 @@ theorem not_isCoatom_normalizer_of_sylow [Finite G] {r : ℕ} [Fact r.Prime]
     rw [← this, hg]
     rfl
   have hND : Nat.card (Subgroup.normalizer (D : Set G)) ≤ Nat.card A := by
-    rw [hVeq, normalizer_map_conj, card_map_conj] at hAcard
+    rw [hVeq, burnsideJ4NP_normalizer_map_conj, card_map_conj] at hAcard
     exact hAcard
   have hAeq : A = Subgroup.normalizer (D : Set G) := Subgroup.eq_of_le_of_card_ge hAD hND
   have hNV : Subgroup.normalizer (V : Set G) = A.map (MulAut.conj g).toMonoidHom := by
-    rw [hVeq, normalizer_map_conj, hAeq]
+    rw [hVeq, burnsideJ4NP_normalizer_map_conj, hAeq]
   rw [hNV]
   refine not_isCoatom_of_lt (Subgroup.map_mono hAK) ?_ ?_
   · rw [card_map_conj, card_map_conj]
@@ -269,13 +270,6 @@ theorem half_lt_half_of_sq_le {x y : ℕ} (hx : 3 ≤ x) (hxy : x ^ 2 ≤ y) :
     x * (x ^ 2 - 1) / 2 < y * (y ^ 2 - 1) / 2 :=
   lt_of_le_of_lt (Nat.div_le_self _ _) (lt_half_of_sq_le hx hxy)
 
-theorem sq_mod_sixteen_of_mod_eight' {p : ℕ} (hp : p % 8 = 1 ∨ p % 8 = 7) : p ^ 2 % 16 = 1 := by
-  have h := Nat.pow_mod p 2 16
-  have hlt : p % 16 < 16 := Nat.mod_lt _ (by norm_num)
-  have h8 : p % 8 = (p % 16) % 8 := (Nat.mod_mod_of_dvd _ (by norm_num)).symm
-  rw [h]
-  interval_cases hr : p % 16 <;> omega
-
 theorem mod_eight_of_sq_mod_sixteen {p : ℕ} (hp : p ^ 2 % 16 = 1) : p % 8 = 1 ∨ p % 8 = 7 := by
   have h := Nat.pow_mod p 2 16
   have hlt : p % 16 < 16 := Nat.mod_lt _ (by norm_num)
@@ -293,7 +287,7 @@ theorem sq_mod_five_of_mod_ten' {p : ℕ} (hp : p % 10 = 1 ∨ p % 10 = 9) : p ^
 theorem not_sixteen_dvd {p f : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) (hf : ¬ 2 ∣ f) :
     ¬ 16 ∣ p ^ (2 * f) - 1 := by
   intro h
-  have h9 := sq_mod_sixteen_of_mod_eight hp
+  have h9 := sq_mod_sixteen hp
   have hodd : Odd f := Nat.odd_iff.mpr (by omega)
   have hpow : p ^ (2 * f) % 16 = 9 := by
     rw [pow_mul, Nat.pow_mod, h9]
@@ -324,12 +318,6 @@ theorem not_five_dvd {p f : ℕ} (hp : p ^ 2 % 5 = 4) (hf : ¬ 2 ∣ f) :
   omega
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
-
-omit [Field F] [Finite F] in
-theorem three_le_of_ne_two (hp2 : p ≠ 2) : 3 ≤ p := by
-  have h2 := hp.out.two_le
-  rcases hp.out.odd_of_ne_two hp2 with ⟨j, hj⟩
-  omega
 
 theorem isSquare_of_mem_fixField [CharP F p] (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) {k : ℕ}
     (hk : 2 * k ∣ f) {x : F} (hx : x ∈ fixField F p k) : IsSquare x := by
@@ -441,7 +429,7 @@ theorem card_eq_of_isCoatom_subfield
     {k : ℕ} (hmk : m ∣ k) (hkf : 2 * k ∣ f) :
     Nat.card M = p ^ k * ((p ^ k) ^ 2 - 1) := by
   have hp' := hp.out
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hk0 : k ≠ 0 := by
     rintro rfl
     exact hf0 (Nat.eq_zero_of_zero_dvd (by simpa using hkf))

@@ -46,12 +46,6 @@ private theorem nilpSpan_aux_mat_sq {E : Subgroup (GL (Fin n) F)} (hE : IsElemAb
         ((e : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
   rw [← Units.val_mul, hE.mul_self_eq_one e.2, Units.val_one]
 
-omit [Finite F] in
-private theorem nilpSpan_aux_add_self (M : Matrix (Fin n) (Fin n) F) : M + M = 0 := by
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
 omit [Finite F] [CharP F 2] in
 private theorem nilpSpan_aux_gen_comm {E : Subgroup (GL (Fin n) F)} (hE : IsElemAbelian 2 E)
     (e e' : E) :
@@ -125,18 +119,14 @@ theorem nilpSpan_sq {E : Subgroup (GL (Fin n) F)} (hE : IsElemAbelian 2 E)
     have hsq : ∀ M : Matrix (Fin n) (Fin n) F, (M - 1) * (M - 1) = M * M - (M + M) + 1 :=
       fun M => by noncomm_ring
     unfold nilpOf
-    rw [hsq, hee, nilpSpan_aux_add_self, sub_zero, nilpSpan_aux_add_self]
+    rw [hsq, hee, ASVolI.burnsideF4f_add_self_matrix, sub_zero, ASVolI.burnsideF4f_add_self_matrix]
   | zero => simp
   | add z w hz hw ihz ihw =>
     rw [add_mul, mul_add, mul_add, ihz, ihw, nilpSpan_comm hE hz hw, zero_add, add_zero]
-    exact nilpSpan_aux_add_self _
+    exact ASVolI.burnsideF4f_add_self_matrix _
   | smul a z _ ih =>
     rw [smul_mul_assoc, mul_smul_comm, ih]
     simp
-
-omit [Finite F] in
-private theorem matrix_add_self_aux (M : Matrix (Fin n) (Fin n) F) : M + M = 0 :=
-  Matrix.ext fun i j => CharTwo.add_self_eq_zero (M i j)
 
 omit [Finite F] [CharP F 2] in
 private theorem one_add_mul_aux (X Y : Matrix (Fin n) (Fin n) F) :
@@ -146,7 +136,7 @@ private theorem one_add_mul_aux (X Y : Matrix (Fin n) (Fin n) F) :
 omit [Finite F] in
 private theorem one_add_sq_zero_aux (X : Matrix (Fin n) (Fin n) F) (h : X * X = 0) :
     (1 + X) * (1 + X) = 1 := by
-  rw [one_add_mul_aux, matrix_add_self_aux X, h, add_zero, add_zero]
+  rw [one_add_mul_aux, ASVolI.burnsideF4f_add_self_matrix X, h, add_zero, add_zero]
 
 @[expose] def unitOfSqZero (X : Matrix (Fin n) (Fin n) F) (h : X * X = 0) : GL (Fin n) F where
   val := 1 + X
@@ -201,18 +191,12 @@ theorem isElemAbelian_oneAdd (S : Submodule F (Matrix (Fin n) (Fin n) F))
     exact hxx
 
 omit [Finite F] [CharP F 2] in
-private theorem conjTr_smul_aux (σ : F ≃+* F) (c : F) (A : Matrix (Fin n) (Fin n) F) :
-    conjTr σ (c • A) = σ c • conjTr σ A := by
-  ext i j
-  simp [conjTr]
-
-omit [Finite F] [CharP F 2] in
 private theorem selfAdjoint_pair_eq {σ : F ≃+* F} {ω : F} (hω : σ ω ≠ ω)
     {a a' b b' : Matrix (Fin n) (Fin n) F} (ha : conjTr σ a = a) (ha' : conjTr σ a' = a')
     (hb : conjTr σ b = b) (hb' : conjTr σ b' = b') (h : a + ω • b = a' + ω • b') :
     a = a' ∧ b = b' := by
   have hc := congrArg (conjTr σ) h
-  rw [conjTr_add, conjTr_add, conjTr_smul_aux, conjTr_smul_aux, ha, ha', hb, hb'] at hc
+  rw [conjTr_add, conjTr_add, LocalAnalysis.RankThreeUC.qd_conjTr_smul, LocalAnalysis.RankThreeUC.qd_conjTr_smul, ha, ha', hb, hb'] at hc
   have h1 : (a - a') + ω • (b - b') = 0 := by
     have e : (a - a') + ω • (b - b') = (a + ω • b) - (a' + ω • b') := by
       rw [smul_sub]; abel
@@ -366,33 +350,6 @@ end FixedField
 section StatedProjU
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-private theorem odd_card_subgroupOf_scalars_aux {K : Type} [Field K] [Finite K] {q d : ℕ}
-    (hK : Nat.card K = q ^ 2) (hq : Even q) (hq0 : q ≠ 0) (H : Subgroup (GL (Fin d) K)) :
-    Odd (Nat.card ((StatedScalars (Fin d) K).subgroupOf H)) := by
-  by_contra hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card ((StatedScalars (Fin d) K).subgroupOf H) :=
-    even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hodd)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 x.2
-  have hcard : Nat.card Kˣ = q ^ 2 - 1 := by
-    classical
-    have := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have hm : x ^ (q ^ 2 - 1) = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    have hc1 : c ^ (q ^ 2 - 1) = 1 := by rw [← hcard]; exact pow_card_eq_one'
-    have : ((x : H) : GL (Fin d) K) ^ (q ^ 2 - 1) = 1 := by
-      rw [← hc, ← map_pow, hc1, map_one]
-    simpa using this
-  have hdvd : orderOf x ∣ q ^ 2 - 1 := orderOf_dvd_of_pow_eq_one hm
-  rw [hx] at hdvd
-  have hqq : Even (q ^ 2) := hq.pow_of_ne_zero (by norm_num)
-  have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hq0)
-  obtain ⟨r, hr⟩ := hqq
-  omega
 
 theorem card_le_pow_nine_of_isElemAbelian_statedProjU {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
     {E : Subgroup (StatedProj (StatedSU 6 (2 ^ f) F))} (hE : IsElemAbelian 2 E) :

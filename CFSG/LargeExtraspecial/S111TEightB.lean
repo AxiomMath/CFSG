@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S111TEightA
 public import CFSG.LargeExtraspecial.S111BEF
 public import CFSG.LargeExtraspecial.S111TNoOdd
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -152,7 +153,7 @@ theorem mem_clSub'_cases (W' : Ord3 S k' m) (h8 : Nat.card A = 8) {v : S.Qt}
       v = S.cl (k' * S.z * k'⁻¹) +
         ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k' * S.z * k'⁻¹)) := by
   have hbB := S.cl_mem_clSub P.mem' P.memQ'
-  have hb0 := cl_conj_z_ne_zero S P.memQ' P.ne'
+  have hb0 := Setting.cl_conj_z_ne_zero S P.memQ' P.ne'
   refine mem_four (P.card_clSub' h8) hbB (W'.apply_mem_clSub P.swap.cfg P.mem' P.ne' hbB) hb0
     (fun h0 => hb0 ((LinearEquiv.map_eq_zero_iff _).mp h0)) (fun e => ?_) hv
   apply W'.cl_ne P.swap.cfg P.mem' P.ne'
@@ -174,7 +175,7 @@ theorem mem_perp_clSub' (W' : Ord3 S k' m) (h8 : Nat.card A = 8) {u : S.Qt}
 theorem exists_vec (W' : Ord3 S k' m) :
     ∃ x₀ : S.Qt, polar S.q (S.cl (k' * S.z * k'⁻¹)) x₀ = 0 ∧
       polar S.q (((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k' * S.z * k'⁻¹))) x₀ = 1 := by
-  have hb0 := cl_conj_z_ne_zero S P.memQ' P.ne'
+  have hb0 := Setting.cl_conj_z_ne_zero S P.memQ' P.ne'
   have hwb0 : ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k' * S.z * k'⁻¹)) ≠ 0 :=
     fun h0 => hb0 ((LinearEquiv.map_eq_zero_iff _).mp h0)
   have hne : ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k' * S.z * k'⁻¹)) ≠
@@ -183,7 +184,7 @@ theorem exists_vec (W' : Ord3 S k' m) :
     exact W'.cl_ne P.swap.cfg P.mem' P.ne'
   obtain ⟨ℓ, hℓ1, hℓ0⟩ := exists_form_eq_one (p := (ZMod 2) ∙ S.cl (k' * S.z * k'⁻¹))
     (x := ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k' * S.z * k'⁻¹))) (by
-      rw [mem_span_cl_iff]
+      rw [mem_span_singleton_iff]
       rintro (e | e)
       · exact hwb0 e
       · exact hne e)
@@ -266,7 +267,7 @@ theorem eq_one_of_comm_mem (W' : Ord3 S k' m)
     rw [polar_comm] at h1
     exact (S.polar_cl_eq_zero_iff hxQ P.memQ').mp h1
   have hB0 := P.mem_clSub'_of_mem_Wt hfx hW
-  have hfw : f * S.ρ m = S.ρ m * f := hc f (mem_sup_right hf)
+  have hfw : f * S.ρ m = S.ρ m * f := hc f (Subgroup.mem_sup_right hf)
   have hB1 : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) (w x₀) - w x₀ ∈ B := by
     have e : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) (w x₀) - w x₀ =
         w ((f : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ - x₀) := by
@@ -306,7 +307,7 @@ theorem eq_one_of_comm_mem (W' : Ord3 S k' m)
     have hv := sub_mem_commSpace (f : S.Qt ≃ₗ[ZMod 2] S.Qt) v
     rw [Submodule.finrank_eq_zero.mp h0, Submodule.mem_bot, sub_eq_zero] at hv
     exact hv
-  obtain ⟨y, hyL0, rfl⟩ := (mem_Lbar S).mp hf.1
+  obtain ⟨y, hyL0, rfl⟩ := (Setting.mem_Lbar_iff S).mp hf.1
   have hyQ : (y : G) ∉ S.QG := fun hq => hf1 ((S.ρ_eq_one_iff y).mpr hq)
   apply P.hy'.noA2' y (L0_le_La S k' hyL0) hyQ
   obtain ⟨e, he⟩ := hev
@@ -389,7 +390,7 @@ theorem card_Lbar_le_mul (hE : Ebar S k k' ≠ ⊥) :
         change ((x * y : S.Lbar k) : S.O) * f * ((x * y : S.Lbar k) : S.O)⁻¹ * f⁻¹ =
           ((x : S.O) * f * (x : S.O)⁻¹ * f⁻¹) * ((y : S.O) * f * (y : S.O)⁻¹ * f⁻¹)
         rw [Subgroup.coe_mul]
-        have hcd := Lbar_comm S hkQ (hc x x.2) (mul_mem y.2 (hc y y.2))
+        have hcd := Setting.Lbar_comm S hkQ (hc x x.2) (mul_mem y.2 (hc y y.2))
         calc (x : S.O) * y * f * ((x : S.O) * y)⁻¹ * f⁻¹ =
             x * ((y * (f * (y : S.O)⁻¹ * f⁻¹)) * (f * (x : S.O)⁻¹ * f⁻¹)) := by group
           _ = x * ((f * (x : S.O)⁻¹ * f⁻¹) * (y * (f * (y : S.O)⁻¹ * f⁻¹))) := by rw [← hcd]

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Over
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -70,53 +72,10 @@ theorem false_of_solvOver {A : Type} [Group A] [Finite A] {K Y M₀ V : Subgroup
     (QuotientGroup.mk'_surjective _)
   exact hns (h T _ hT hTY hne)
 
-theorem isSolvable_of_card_pow_mul_pow {G : Type*} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  let _ : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem card_of_isSylowTwoOf {X : Type} [Group X] [Finite X] {T : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) {a m : ℕ} (hX : Nat.card X = 2 ^ a * m) (hm : ¬ 2 ∣ m) :
-    Nat.card T = 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hp, hidx⟩ := hT
-  rw [index_subgroupOf_top] at hidx
-  obtain ⟨k, hk⟩ := hp.exists_card_eq
-  have hmul := T.card_mul_index
-  rw [hk, hX] at hmul
-  have hka : k = a := by
-    rcases lt_trichotomy k a with h | h | h
-    · exfalso
-      obtain ⟨d, rfl⟩ : ∃ d, a = k + d + 1 := ⟨a - k - 1, by omega⟩
-      have : T.index = 2 ^ (d + 1) * m := by
-        apply Nat.eq_of_mul_eq_mul_left (pow_pos (by norm_num : 0 < 2) k)
-        rw [hmul]
-        ring
-      exact hidx (this ▸ dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) m)
-    · exact h
-    · exfalso
-      obtain ⟨d, rfl⟩ : ∃ d, k = a + d + 1 := ⟨k - a - 1, by omega⟩
-      have : 2 ^ (d + 1) * T.index = m := by
-        apply Nat.eq_of_mul_eq_mul_left (pow_pos (by norm_num : 0 < 2) a)
-        rw [← hmul]
-        ring
-      exact hm (this ▸ dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) _)
-  rw [hk, hka]
-
-theorem card_le_factorial_index {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    {M : Subgroup X} (hM : M ≠ ⊤) : Nat.card X ≤ M.index.factorial := by
-  have hfi : M.FiniteIndex := inferInstance
-  have h1 := M.index_normalCore_le_factorial_index
-  rcases (M.normalCore_normal).eq_bot_or_eq_top with h | h
-  · rwa [h, Subgroup.index_bot] at h1
-  · exact absurd (eq_top_iff.2 (h ▸ M.normalCore_le)) hM
-
 theorem card_overgroup {X : Type} [Group X] [Finite X] {T M : Subgroup X} (hT : IsSylowTwoOf T ⊤)
     (hTM : T ≤ M) (hM : M ≠ ⊤) {a m : ℕ} (hX : Nat.card X = 2 ^ a * m) (hm : ¬ 2 ∣ m) :
     ∃ k, Nat.card M = 2 ^ a * k ∧ k ∣ m ∧ k ≠ m := by
-  have hTc := card_of_isSylowTwoOf hT hX hm
+  have hTc := ModH.card_eq_pow_of_isSylowTwoOf_top hT hX hm
   have h1 : 2 ^ a ∣ Nat.card M := by
     have h := Subgroup.card_dvd_of_le hTM
     rwa [hTc] at h
@@ -132,11 +91,11 @@ theorem solvOver_of_card60 {X : Type} [Group X] [Finite X] (hX : Nat.card X = 60
     (by rw [hX]; norm_num) (by decide)
   have key : ∀ k ≤ 15, k ∣ 15 → k ≠ 15 → k = 1 ∨ k = 3 ∨ k = 5 := by decide
   rcases key k (Nat.le_of_dvd (by norm_num) hkd) hkd hkne with rfl | rfl | rfl
-  · exact isSolvable_of_card_pow_mul_pow (a := 2) (b := 0) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 0) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 2) (b := 1) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 2) (b := 1) Nat.prime_two Nat.prime_five
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 1) Nat.prime_two Nat.prime_five
       (by norm_num) (by rw [hk]; norm_num)
 
 theorem solvOver_of_card168 {X : Type} [Group X] [Finite X] (hX : Nat.card X = 168) :
@@ -146,11 +105,11 @@ theorem solvOver_of_card168 {X : Type} [Group X] [Finite X] (hX : Nat.card X = 1
     (by rw [hX]; norm_num) (by decide)
   have key : ∀ k ≤ 21, k ∣ 21 → k ≠ 21 → k = 1 ∨ k = 3 ∨ k = 7 := by decide
   rcases key k (Nat.le_of_dvd (by norm_num) hkd) hkd hkne with rfl | rfl | rfl
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 0) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 0) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 1) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 1) Nat.prime_two (by norm_num : (7).Prime)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two (by norm_num : (7).Prime)
       (by norm_num) (by rw [hk]; norm_num)
 
 theorem solvOver_of_card360 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
@@ -160,20 +119,20 @@ theorem solvOver_of_card360 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (by rw [hX]; norm_num) (by decide)
   have key : ∀ k ≤ 45, k ∣ 45 → k ≠ 45 → k = 1 ∨ k = 3 ∨ k = 5 ∨ k = 9 ∨ k = 15 := by decide
   rcases key k (Nat.le_of_dvd (by norm_num) hkd) hkd hkne with rfl | rfl | rfl | rfl | rfl
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 0) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 0) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 1) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 1) Nat.prime_two Nat.prime_five
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 1) Nat.prime_two Nat.prime_five
       (by norm_num) (by rw [hk]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (a := 3) (b := 2) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 2) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hk]; norm_num)
   · exfalso
     have hidx : M.index = 3 := by
       have := M.card_mul_index
       rw [hk, hX] at this
       omega
-    have := card_le_factorial_index hM
+    have := card_le_factorial_of_index hM
     rw [hidx, hX] at this
     norm_num [Nat.factorial] at this
 
@@ -192,7 +151,7 @@ theorem solvOver_of_isPSL2 {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 1 ≤
   let e' : X ≃* projectiveSL 2 F := e.trans (statedSLEquivProjectiveSL 2 F)
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 2) (by norm_num)
   have hT₀ : IsSylowTwoOf (projUnitriangular 2 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   exact SolvOver.of_mulEquiv e'.symm (solvOver_of_sylow hT₀ fun M hM hne =>
     isSolvable_of_overgroup_two ⟨f, hcard⟩ M hM hne)
 

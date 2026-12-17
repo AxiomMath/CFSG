@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofSplit
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofG2OddCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.Centralizers
 
 public section
 
@@ -194,35 +196,6 @@ theorem kappaB_apply (A : SL2 L) (t : Lˣ) :
     kappaB L (A, t) = simpleRootSL2 .G2 L g2ir A * rootDiagUnit .G2 (Pi.mulSingle g2ia t) :=
   rfl
 
-theorem sl2_eq_one_of_commute [CharP L 2] {A : SL2 L} (hu : A * uSL 1 = uSL 1 * A)
-    (hv : A * vSL 1 = vSL 1 * A) : A = 1 := by
-  have hu' := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L)) hu
-  have hv' := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L)) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at hu' hv'
-  have e := fun i j => congrFun (congrFun hu' i) j
-  have e' := fun i j => congrFun (congrFun hv' i) j
-  simp only [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at e e'
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have f00 := e' 0 0
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_one, mul_zero, one_mul, zero_mul,
-    add_zero] at e00 e01 f00
-  have hc : (A : Matrix (Fin 2) (Fin 2) L) 1 0 = 0 := by linear_combination -e00
-  have hb : (A : Matrix (Fin 2) (Fin 2) L) 0 1 = 0 := by linear_combination f00
-  have had : (A : Matrix (Fin 2) (Fin 2) L) 0 0 = (A : Matrix (Fin 2) (Fin 2) L) 1 1 := by
-    linear_combination e01
-  have hdet := A.2
-  rw [Matrix.det_fin_two, hb, hc, mul_zero, sub_zero, ← had] at hdet
-  have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
-  have ha : (A : Matrix (Fin 2) (Fin 2) L) 0 0 = 1 := by
-    have h : ((A : Matrix (Fin 2) (Fin 2) L) 0 0 - 1) ^ 2 = 0 := by
-      linear_combination hdet + (1 - (A : Matrix (Fin 2) (Fin 2) L) 0 0) * h2
-    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ha, hb, hc, ← had]
-
 theorem kappaB_injective [CharP L 2] : Function.Injective (kappaB L) := by
   refine (MonoidHom.noncommCoprod_injective _ _ _).mpr ⟨simpleRootSL2_injective_g2 g2ir,
     fun t t' h => Pi.mulSingle_injective (M := fun _ : Fin Tag.G2.rank => Lˣ) g2ia
@@ -232,13 +205,13 @@ theorem kappaB_injective [CharP L 2] : Function.Injective (kappaB L) := by
   have hcomm : ∀ B : SL2 L, A * B = B * A := fun B => simpleRootSL2_injective_g2 g2ir (by
     rw [map_mul, map_mul, ← ht]
     exact (g2TorusA_commute B t).symm)
-  rw [sl2_eq_one_of_commute (hcomm _) (hcomm _), map_one]
+  rw [StandardType.ExcFramesHalf.eq_one_of_commute_uSL_vSL_charTwo (hcomm _) (hcomm _), map_one]
 
 theorem torusGroup_le_range_kappaB [Finite L] [CharP L 2] :
     torusGroup .G2 L ≤ (kappaB L).range := by
   intro h hh
   obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-  have hodd : Odd (Nat.card L - 1) := CFSG.LocalAnalysis.EvenBN.G2.card_sub_one_odd
+  have hodd : Odd (Nat.card L - 1) := odd_card_sub_one
   have hpos : 0 < Nat.card L := Nat.card_pos
   have heven : 2 * (Nat.card L / 2) = Nat.card L := by
     obtain ⟨k, hk⟩ := hodd
@@ -348,7 +321,7 @@ theorem kappaB_twist [CharP L 2] (σ : L →+* L) (x : SL2 L × Lˣ) :
   have hT : ∀ t : Lˣ, rootDiagUnit .G2 (Pi.mulSingle g2ia (Units.map (σ : L →* L) t)⁻¹) =
       F (rootDiagUnit .G2 (Pi.mulSingle g2ia t)) := by
     intro t
-    rw [hFapp, baseChangeGL_rootDiagUnit, g2_longest_conj_rootDiagUnit]
+    rw [hFapp, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, g2_longest_conj_rootDiagUnit]
     congr 1
     funext j
     by_cases hj : j = g2ia
@@ -424,12 +397,12 @@ theorem conjTr_threeB_form [CharP L 2] (σ : L ≃+* L) {A₀ : SL2 L}
   have h1 : (((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L).map σ)ᵀ =
       ((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L) := by
     have h := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L)) hσW
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingEquiv.coe_toRingHom] at h
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.coe_coe] at h
     rw [h, hWt]
   have h2 : (M₀ : Matrix (Fin 2) (Fin 2) L).map σ =
       ((M₀⁻¹ : SL2 L) : Matrix (Fin 2) (Fin 2) L) := by
     have h := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L)) hMσ
-    simpa only [Matrix.SpecialLinearGroup.map_apply_coe, RingEquiv.coe_toRingHom] using h
+    simpa only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.coe_coe] using h
   rw [h1, h2]
   calc ((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L) * ((M₀⁻¹ : SL2 L) : Matrix (Fin 2) (Fin 2) L) =
       (M₀ : Matrix (Fin 2) (Fin 2) L)ᵀ * ((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L) *

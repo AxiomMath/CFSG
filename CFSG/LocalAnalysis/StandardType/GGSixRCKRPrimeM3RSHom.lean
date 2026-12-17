@@ -509,9 +509,9 @@ lemma rckBlockRSMat_mul
     (b : Module.Basis (Fin (k + 1)) K (LinearMap.range (Matrix.mulVecLin e)))
     (x y : Matrix (Fin (k + 1)) (Fin (k + 1)) K) :
     rckBlockRSMat b (x * y) = rckBlockRSMat b x * rckBlockRSMat b y := by
-  apply Matrix.toLin'.injective
-  rw [rckM3hm_mat_eq, rckM3hm_mat_eq, rckM3hm_mat_eq, Matrix.toLin'_mul]
-  rw [Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix']
+  apply Matrix.mulVecLin_injective
+  rw [rckM3hm_mat_eq, rckM3hm_mat_eq, rckM3hm_mat_eq, Matrix.mulVecLin_mul]
+  rw [LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
   exact rckM3hm_L_comp_L he b x y
 
 omit [DecidableEq ι] in
@@ -582,8 +582,8 @@ private lemma rckM3hm_exists_uM
   have hcomm := rckM3hm_ext_commute hS he π hπ.2.1 (Matrix.toLin b b x) u huW huK
   obtain ⟨uM, huM⟩ := rckM3hm_ext_mem he (Matrix.toLin b b x) u hcomm huK hdetu
   refine ⟨uM, ?_⟩
-  apply Matrix.toLin'.injective
-  rw [rckM3hm_mat_eq, hLu, Matrix.toLin'_toMatrix', Matrix.toLin'_apply']
+  apply Matrix.mulVecLin_injective
+  rw [rckM3hm_mat_eq, hLu, LinearMap.mulVecLin_toMatrix']
   exact LinearMap.ext fun v => (huM v).symm
 
 theorem rckBlockRS_hom
@@ -677,7 +677,7 @@ theorem rckBlockRS_hom
     have hL : rckM3hm_L b (x : Matrix (Fin (k + 1)) (Fin (k + 1)) K) =
         rckM3hm_L b (y : Matrix (Fin (k + 1)) (Fin (k + 1)) K) := by
       have := congrArg Matrix.toLin' hmat
-      simpa only [rckM3hm_mat_eq, Matrix.toLin'_toMatrix'] using this
+      simpa only [rckM3hm_mat_eq, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix'] using this
     have hx : Matrix.toLin b b (x : Matrix (Fin (k + 1)) (Fin (k + 1)) K) =
         Matrix.toLin b b (y : Matrix (Fin (k + 1)) (Fin (k + 1)) K) :=
       rckM3hm_toLin_eq_of_L_eq hee b hL
@@ -708,7 +708,7 @@ theorem rckBlockRS_hom
       rckM3hm_L_eq_mulVecLin he b uG actK hact
     have hmat : rckBlockRSMat b x = ((uG : Matrix.SpecialLinearGroup ι F) : Matrix ι ι F) := by
       rw [rckM3hm_mat_eq, hL]
-      exact LinearMap.toMatrix'_toLin' _
+      exact Matrix.toMatrix'_mulVecLin _
     refine MonoidHom.mem_range.mpr ⟨⟨x, hx⟩, ?_⟩
     apply Subtype.ext
     exact hmat

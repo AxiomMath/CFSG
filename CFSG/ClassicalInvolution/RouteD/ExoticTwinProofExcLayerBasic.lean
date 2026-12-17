@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.LieType.Universal.Spin.Twisted.Graded
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_4
 
 public section
 
@@ -20,14 +25,9 @@ variable {K : Type*} [Group K]
     (∀ P : Subgroup K, P ≤ Subgroup.centralizer (R₀ : Set K) → P ≤ ⁅P, P⁆ → P ≤ L) ∧
     L ∉ Fund
 
-theorem open_isQuasisimple_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    CFSG.Open.IsQuasisimple G ↔ CFSG.Open.IsQuasisimple H :=
-  ⟨fun h => CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm h,
-    fun h => CFSG.ComponentClassification.Components.quasisimple_of_equiv e h⟩
-
 theorem open_isQuasisimple_conjSub (g : K) {L : Subgroup K} :
     CFSG.Open.IsQuasisimple ↥(conjSub g L) ↔ CFSG.Open.IsQuasisimple ↥L :=
-  (open_isQuasisimple_congr
+  (Open.IsQuasisimple.congr
     (Subgroup.equivMapOfInjective L (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)).symm
 
 theorem conjSub_le_centralizer_iff (g : K) {P R : Subgroup K} :
@@ -106,17 +106,6 @@ theorem mem_sup_iff_of_le_centralizer {A B : Subgroup K}
   · rintro ⟨a, ha, b, hb, rfl⟩
     exact Subgroup.mul_mem_sup ha hb
 
-theorem commutator_mul_mul_eq_of_commute {a₁ a₂ b₁ b₂ : K} (h1 : Commute a₁ b₁)
-    (h2 : Commute a₁ b₂) (h3 : Commute a₁ a₂) (h4 : Commute a₂ b₁) (h5 : Commute a₂ b₂) :
-    ⁅a₁ * b₁, a₂ * b₂⁆ = ⁅b₁, b₂⁆ := by
-  have e1 : a₁ * b₁ = b₁ * a₁ := h1.eq
-  have e2 : a₂ * b₂ = b₂ * a₂ := h5.eq
-  have c1 : ⁅a₁, b₂ * a₂⁆ = 1 := (h2.mul_right h3).commutator_eq
-  have c2 : ⁅b₁, a₂⁆ = 1 := h4.symm.commutator_eq
-  rw [e1, e2, commutatorElement_mul_left_eq_conj_mul, c1, commutatorElement_mul_right_eq_mul_conj,
-    c2]
-  simp
-
 theorem le_of_perfect_of_le_sup_of_commutes {A B P : Subgroup K}
     (h : A ≤ Subgroup.centralizer (B : Set K)) (hP : P ≤ A ⊔ B) (hperf : P ≤ ⁅P, P⁆)
     (hPA : P ≤ Subgroup.centralizer (A : Set K)) : P ≤ B := by
@@ -136,7 +125,7 @@ theorem le_of_perfect_of_le_sup_of_commutes {A B P : Subgroup K}
         _ = a * a' * b := by group
     exact (mul_right_cancel h2).symm
   have hc12 : Commute a₁ a₂ := hcen ha₁ hb₁ hx ha₂
-  rw [commutator_mul_mul_eq_of_commute (hAB ha₁ hb₁) (hAB ha₁ hb₂) hc12 (hAB ha₂ hb₁)
+  rw [commutatorElement_central_mul (hAB ha₁ hb₁) (hAB ha₁ hb₂) hc12 (hAB ha₂ hb₁)
     (hAB ha₂ hb₂), commutatorElement_def]
   exact B.mul_mem (B.mul_mem (B.mul_mem hb₁ hb₂) (B.inv_mem hb₁)) (B.inv_mem hb₂)
 
@@ -203,7 +192,7 @@ theorem commutes_of_commutator_mem_center {R : Subgroup K} (hR : R ≤ ⁅R, R�
         _ = ⁅r₁, r₂⁆ * x := by
           rw [CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_left _ _ _
               (hx r₁ hr₁),
-            CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_right _ _ _
+            commutatorElement_mul_of_mem_center _ _ _
               (hx r₂ hr₂)]
   intro r hr
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hr).2).symm
@@ -214,30 +203,6 @@ section Derived
 
 variable {K C : Type*} [Group K] [Group C]
 
-theorem map_commutator_comap_eq (θ : K →* C) (hθ : Function.Surjective θ) {L : Subgroup C}
-    (hL : ⁅L, L⁆ = L) : (⁅L.comap θ, L.comap θ⁆).map θ = L := by
-  rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hθ, hL]
-
-theorem commutator_comap_perfect (θ : K →* C) (hθ : Function.Surjective θ)
-    (hker : θ.ker ≤ Subgroup.center K) {L : Subgroup C} (hL : ⁅L, L⁆ = L) :
-    ⁅⁅L.comap θ, L.comap θ⁆, ⁅L.comap θ, L.comap θ⁆⁆ = ⁅L.comap θ, L.comap θ⁆ := by
-  set M := L.comap θ with hM
-  set N := ⁅M, M⁆ with hN
-  have hmapN : N.map θ = L := map_commutator_comap_eq θ hθ hL
-  have hMN : M ≤ N ⊔ θ.ker := by
-    intro m hm
-    have h1 : θ m ∈ N.map θ := by rw [hmapN]; exact hm
-    obtain ⟨n, hn, hnm⟩ := h1
-    have : n⁻¹ * m ∈ θ.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hnm, inv_mul_cancel]
-    have hm' : m = n * (n⁻¹ * m) := by group
-    rw [hm']
-    exact Subgroup.mul_mem_sup hn this
-  refine le_antisymm (Subgroup.commutator_le_self N) ?_
-  calc N = ⁅M, M⁆ := rfl
-    _ ≤ ⁅N ⊔ θ.ker, N ⊔ θ.ker⁆ := Subgroup.commutator_mono hMN hMN
-    _ = ⁅N, N⁆ := CFSG.ComponentClassification.CentralExtensions.commutator_sup_central N θ.ker hker
-
 theorem isQuasisimple_commutator_comap (θ : K →* C) (hθ : Function.Surjective θ)
     (hker : θ.ker ≤ Subgroup.center K) {L : Subgroup C} (hL : CFSG.Open.IsQuasisimple ↥L) :
     CFSG.Open.IsQuasisimple ↥⁅L.comap θ, L.comap θ⁆ := by
@@ -246,10 +211,10 @@ theorem isQuasisimple_commutator_comap (θ : K →* C) (hθ : Function.Surjectiv
     exact Subgroup.isPerfect_iff.mp this
   set M := L.comap θ with hM
   set N := ⁅M, M⁆ with hN
-  have hmapN : N.map θ = L := map_commutator_comap_eq θ hθ hLperf
+  have hmapN : N.map θ = L := map_commutator_comap θ hθ hLperf
   have hNM : N ≤ M := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hNperf : Group.IsPerfect ↥N :=
-    Subgroup.isPerfect_iff.mpr (commutator_comap_perfect θ hθ hker hLperf)
+    Subgroup.isPerfect_iff.mpr (Quasithin.HSRuLoc.Lift.commutator_commutator_comap θ hθ hker hLperf)
   let π : ↥N →* ↥L := (θ.comp N.subtype).codRestrict L (fun x => hNM x.2)
   have hπsurj : Function.Surjective π := by
     intro y
@@ -311,7 +276,7 @@ theorem StdLayer.of_central_cover (θ : G →* C) (hθ : Function.Surjective θ)
     exact Subgroup.isPerfect_iff.mp this
   set M := L.comap θ with hM
   set N := ⁅M, M⁆ with hN
-  have hmapN : N.map θ = L := map_commutator_comap_eq θ hθ hLperf
+  have hmapN : N.map θ = L := map_commutator_comap θ hθ hLperf
   have hNM : N ≤ M := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hMC : M ≤ Subgroup.centralizer (R₀ : Set G) := by
     intro x hx

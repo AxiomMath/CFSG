@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
 public import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,9 +13,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem comm_of_isElemAbelian {p : ℕ} {W : Subgroup G} (hW : IsElemAbelian p W) {a b : G}
-    (ha : a ∈ W) (hb : b ∈ W) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hW ha hb
 
 theorem card_le_card_commutator_mul [Finite G] {p : ℕ} {W : Subgroup G} (hW : IsElemAbelian p W)
     {x : G} (hx : x ∈ normalizer (W : Set G)) :
@@ -41,8 +39,8 @@ theorem card_le_card_commutator_mul [Finite G] {p : ℕ} {W : Subgroup G} (hW : 
         have hyb := hy b b.2
         generalize x * (a : G)⁻¹ * x⁻¹ = ya at hya ⊢
         generalize x * (b : G)⁻¹ * x⁻¹ = yb at hyb ⊢
-        have h1 := comm_of_isElemAbelian hW hyb hya
-        have h2 := comm_of_isElemAbelian hW b.2 hya
+        have h1 := LocalAnalysis.RankThreeUC.S15.tiPair_comm hW hyb hya
+        have h2 := LocalAnalysis.RankThreeUC.S15.tiPair_comm hW b.2 hya
         calc (a : G) * b * (yb * ya) = a * (b * (yb * ya)) := by group
           _ = a * (b * (ya * yb)) := by rw [h1]
           _ = a * ((b * ya) * yb) := by group
@@ -104,7 +102,7 @@ theorem card_mul_card_le [Finite G] (hWT : W ≤ T₁) (hT₁N : T₁ ≤ normal
     (hXRW : ∀ x ∈ X, x ∈ R ⊔ W → x ∈ W) :
     Nat.card W * Nat.card X * Nat.card R ≤ Nat.card T₁ * Nat.card (X ⊓ W : Subgroup G) := by
   have hXN : X ≤ normalizer (W : Set G) := hXT.trans hT₁N
-  have hM := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hXN
+  have hM := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXN
   rw [sup_comm, inf_comm] at hM
   have hMR : ∀ m ∈ X ⊔ W, m ∈ R → m = 1 := by
     intro m hm hmR
@@ -114,7 +112,7 @@ theorem card_mul_card_le [Finite G] (hWT : W ≤ T₁) (hT₁N : T₁ ≤ normal
     have hxRW : x ∈ R ⊔ W := by
       have e : x = (x * w) * w⁻¹ := by group
       rw [e]
-      exact (R ⊔ W).mul_mem (mem_sup_left hmR) (mem_sup_right (W.inv_mem hw))
+      exact (R ⊔ W).mul_mem (Subgroup.mem_sup_left hmR) (Subgroup.mem_sup_right (W.inv_mem hw))
     have hxw : x * w ∈ R ⊓ W := ⟨hmR, W.mul_mem (hXRW x hx hxRW) hw⟩
     rwa [hRW1, mem_bot] at hxw
   have hMT : X ⊔ W ≤ T₁ := sup_le hXT hWT
@@ -181,12 +179,12 @@ theorem rightConjugate_eq_of_le (g : G) (hg : rightConjugate W g ≤ T₁) :
   set X := rightConjugate W g with hXdef
   have hX : Nat.card X = 256 := (rightConjugate_card W g).trans hW256
   have hXW : ¬ X ≤ W := fun hle => hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hX, hW256]))
-  obtain ⟨x, hxX, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hXW
+  obtain ⟨x, hxX, hxW⟩ := not_le_iff_exists_mem_notMem.mp hXW
   have hxg : g * x * g⁻¹ ∈ W := (mem_rightConjugate_iff W g x).mp hxX
   have hXcomm : ∀ y ∈ X, x * y = y * x := by
     intro y hy
     have hyg : g * y * g⁻¹ ∈ W := (mem_rightConjugate_iff W g y).mp hy
-    have h1 := comm_of_isElemAbelian hW hxg hyg
+    have h1 := LocalAnalysis.RankThreeUC.S15.tiPair_comm hW hxg hyg
     calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
       _ = y * x := by group
@@ -223,7 +221,7 @@ theorem exists_sylow_eq : ∃ P : Sylow 2 G, (P : Subgroup G) = T₁ := by
     exact this
   have : Group.IsNilpotent ↥(P : Subgroup G) := IsPGroup.isNilpotent P.isPGroup
   have hlt := Group.normalizerCondition_of_isNilpotent H (lt_top_iff_ne_top.mpr hHtop)
-  obtain ⟨s, hsN, hsH⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨s, hsN, hsH⟩ := exists_mem_notMem_of_lt hlt
   have hsT : ∀ t ∈ T₁, (s : G) * t * (s : G)⁻¹ ∈ T₁ := by
     intro t ht
     have ht' : (⟨t, hP ht⟩ : ↥(P : Subgroup G)) ∈ H := ht
@@ -241,7 +239,7 @@ theorem exists_sylow_eq : ∃ P : Sylow 2 G, (P : Subgroup G) = T₁ := by
   have hle : T₁ ⊔ zpowers (s : G) ≤ (P : Subgroup G) := sup_le hP (zpowers_le.mpr s.2)
   have heq := hT₁.eq_of_le le_sup_left (sup_le hT₁.le (zpowers_le.mpr hsW))
     (P.isPGroup.to_le hle)
-  have hsT₁ : (s : G) ∈ T₁ := heq ▸ mem_sup_right (mem_zpowers (s : G))
+  have hsT₁ : (s : G) ∈ T₁ := heq ▸ Subgroup.mem_sup_right (mem_zpowers (s : G))
   exact hsH (mem_subgroupOf.mpr hsT₁)
 
 include hW hW256 hWT hT₁ h32 hRT hR4 hRW1 hC hRWc hRG in
@@ -257,7 +255,7 @@ theorem false_of_not_stronglyClosed_elem256
     (hP ▸ hWT) hW hwc hnsc
   set X := rightConjugate U h
   have hXT : X ≤ T₁ := hP ▸ hXP
-  obtain ⟨x, hxX, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hXW
+  obtain ⟨x, hxX, hxW⟩ := not_le_iff_exists_mem_notMem.mp hXW
   have hxU : h * x * h⁻¹ ∈ U := (mem_rightConjugate_iff U h x).mp hxX
   have hx2 : x ^ 2 = 1 := by
     have h2 := hW.2 _ (hUW hxU)

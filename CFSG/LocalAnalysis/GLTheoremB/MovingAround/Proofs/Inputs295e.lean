@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295d2
-public import Certificates.Certificate2012
 import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutU42Aut
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvNine
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
@@ -27,6 +26,13 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvEngLift
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SurvU4Core
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvDefs
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvEngLift
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+public import CFSG.GH74.KGroups.NativeChecks2
+public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelData
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,15 +42,11 @@ section U42
 
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
 
-theorem p_exponent_of_card_two {q : TauCeti.PrimePower} (hq : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 :=
-  Inputs295d.p_eq_two_of_card_two hq
-
 theorem lieModel_psu42_of_equiv {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA 3 q).Valid) (hq : q.card = 2) {K : Type} [Group K]
     (e : K ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group) :
     CFSG.Blueprint.LieModel K .PSU 4 2 1 := by
-  obtain ⟨hp, hf⟩ := p_exponent_of_card_two hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv e
   rw [hp, hf] at h
   exact Or.inl ⟨by decide, h⟩
@@ -67,20 +69,13 @@ theorem exists_orderOf_nine_of_lieModel_psu42 {K : Type} [Group K]
   refine ⟨φ.symm ⟨x45 * y45, mul_mem hx hy⟩, ?_⟩
   rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, h9]
 
-theorem factorization_three_51840 : (51840 : ℕ).factorization 3 = 4 := by
-  have e : (51840 : ℕ) = 3 ^ 4 * 640 := by norm_num
-  rw [e, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_three.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 640)]
-  simp
-
 theorem pRank_mulAut_le_three_u42 {K : Type} [Group K] [Finite K]
     (h : CFSG.Blueprint.LieModel K .PSU 4 2 1) (hnab : ∃ a b : K, a * b ≠ b * a)
     [IsSimpleGroup K] : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut K)) ≤ 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hAut, -⟩ := CFSG.EvenSporadicStandard.M22Std.card_mulAut_of_lieModel_psu42 h
   obtain ⟨g, hg⟩ := exists_orderOf_nine_of_lieModel_psu42 h
-  have hZ : Subgroup.center K = ⊥ := GL83.I713.center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
@@ -112,7 +107,7 @@ theorem pRank_mulAut_le_three_u42 {K : Type} [Group K] [Finite K]
     by_contra hne
     exact hlt (Nat.pow_le_pow_right (by norm_num) (by omega))
   obtain ⟨x, hxE, hx3⟩ := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.exists_pow_three_ne_one_of_card_81
-    (G := MulAut K) (by rw [hAut]; exact factorization_three_51840) hg' (X := E)
+    (G := MulAut K) (by rw [hAut]; exact factorization_51840) hg' (X := E)
     (by rw [hk, hk4']; norm_num)
   exact hx3 (hE.2 x hxE)
 
@@ -135,12 +130,6 @@ open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem uSL_one_ne_one : CFSG.LieType.Chevalley.uSL (1 : K) ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [CFSG.LieType.Chevalley.uSL] at h1
-
 theorem not_isPSolvable_of_sl2_le {G : Type} [Group G] [Finite G] (hK4 : 4 ≤ Nat.card K)
     (f : SL2 K →* G) (hf : ∃ A, f A ≠ 1) {H : Subgroup G} (hle : f.range ≤ H) :
     ¬ CFSG.HallHigman.IsPSolvable 3 ↥H := fun hs =>
@@ -161,34 +150,6 @@ theorem five_le_ringChar (h2 : ringChar K ≠ 2) (h3 : ringChar K ≠ 3) : 5 ≤
   have h4 : ringChar K ≠ 4 := fun h => by rw [h] at hp; norm_num at hp
   omega
 
-theorem not_isMulCommutative_of_simple {G : Type} [Group G] (hs : IsSimpleGroup G)
-    (h9 : 9 ∣ Nat.card G) : ¬ IsMulCommutative G := by
-  intro hc
-  let : CommGroup G := { (inferInstance : Group G) with mul_comm := hc.is_comm.comm }
-  have hp : (Nat.card G).Prime := IsSimpleGroup.prime_card
-  rcases hp.eq_one_or_self_of_dvd 9 h9 with h | h
-  · norm_num at h
-  · rw [← h] at hp
-    norm_num at hp
-
-omit [Finite K] in
-theorem map_uSL (τ : K →+* K) (c : K) :
-    Matrix.SpecialLinearGroup.map τ (CFSG.LieType.Chevalley.uSL c) =
-      CFSG.LieType.Chevalley.uSL (τ c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.uSL]
-
-omit [Finite K] in
-theorem map_vSL (τ : K →+* K) (c : K) :
-    Matrix.SpecialLinearGroup.map τ (CFSG.LieType.Chevalley.vSL c) =
-      CFSG.LieType.Chevalley.vSL (τ c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.vSL]
-
 end Generic
 
 section D4
@@ -204,20 +165,12 @@ open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem sl2At_injective (i : Fin Tag.D4.rank) : Function.Injective (sl2At K i) := by
-  intro A B h
-  apply CFSG.RankThree.Chevalley.rootSL2_injective_of_field (τ := Tag.D4) (K := K)
-    (Pi.single i 1)
-  rw [CFSG.RankThree.Chevalley.rootSL2_single_apply, CFSG.RankThree.Chevalley.rootSL2_single_apply]
-  exact congrArg Subtype.val h
-
 theorem not_isPSolvable_fixedSubgroup_d4Graph (hK4 : 4 ≤ Nat.card K) {ε : ℕ}
     (hε : ε = 1 ∨ ε = 2) : ¬ CFSG.HallHigman.IsPSolvable 3 ↥(fixedSubgroup (d4Graph K ε)) := by
   have : Finite (ModGL Tag.D4 K) := finite_modGL
   have : Finite ↥(adjointGroup Tag.D4 K) := Subtype.finite
   refine not_isPSolvable_of_sl2_le hK4 (sl2At K ⟨2, by decide⟩)
-    ⟨_, fun h => uSL_one_ne_one (sl2At_injective _ (h.trans (map_one _).symm))⟩ ?_
+    ⟨_, fun h => StandardType.TableBF4Two.uSL_one_ne_one (sl2At_injective _ (h.trans (map_one _).symm))⟩ ?_
   rintro _ ⟨A, rfl⟩
   rw [mem_fixedSubgroup, d4Graph_sl2At]
   rcases hε with rfl | rfl
@@ -244,7 +197,7 @@ theorem not_isPSolvable_fixedSubgroup_gammaP (hK4 : 4 ≤ Nat.card K) (B : SL2 K
   have hf : Function.Injective f :=
     (Subgroup.subtype_injective _).comp (E.symm.injective.comp hρv)
   refine not_isPSolvable_of_sl2_le hK4 f
-    ⟨_, fun h => uSL_one_ne_one (hf (h.trans (map_one f).symm))⟩ ?_
+    ⟨_, fun h => StandardType.TableBF4Two.uSL_one_ne_one (hf (h.trans (map_one f).symm))⟩ ?_
   rintro _ ⟨A, rfl⟩
   rw [mem_fixedSubgroup]
   have h1 : d4Graph K 1 (f A) = f A := (E.symm (ρv A)).2
@@ -294,7 +247,7 @@ theorem not_isPSolvable_fixedSubgroup_field (_hK3 : ringChar K ≠ 3)
   classical
   have : Finite (ModGL Tag.D4 K) := finite_modGL
   have : Finite ↥(adjointGroup Tag.D4 K) := Subtype.finite
-  rw [CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero, mul_one] at hα
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
   have : Fact (ringChar K).Prime := ⟨hℓ⟩
@@ -336,12 +289,12 @@ theorem d4Twist_one_sl2At (τ : K ≃+* K) (i : Fin Tag.D4.rank) (A : SL2 K) :
       sl2At K (d4Rho i) (Matrix.SpecialLinearGroup.map (τ : K →+* K) A) := by
   have h : (d4Twist 1 τ).toMonoidHom.comp (sl2At K i) =
       (sl2At K (d4Rho i)).comp (Matrix.SpecialLinearGroup.map (τ : K →+* K)) := by
-    refine sl2_hom_ext (fun c => ?_) fun c => ?_
+    refine RankThree.Chevalley.sixTorus_hom_ext (fun c => ?_) fun c => ?_
     · simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, sl2At_uSL]
-      rw [d4Twist_one_adjX, map_uSL, sl2At_uSL]
+      rw [d4Twist_one_adjX, ClassicalInvolution.Disconnected.AschTight.S19F.slMap_uSL, sl2At_uSL]
       rfl
     · simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, sl2At_vSL]
-      rw [map_vSL, sl2At_vSL]
+      rw [ClassicalInvolution.Disconnected.AschTight.S19F.slMap_vSL, sl2At_vSL]
       exact CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthD4.twistedEntrywiseAut_one_adjY'
         τ i c
   exact DFunLike.congr_fun h A
@@ -389,13 +342,13 @@ theorem not_isPSolvable_fixedSubgroup_d4Twist (hK4 : 4 ≤ Nat.card K) (τ : K �
   have hfA : ∀ A, f A = sl2At K i0 A * sl2At K i1 (m A) * sl2At K i3 (m (m A)) := fun A => rfl
   have hf1 : f (CFSG.LieType.Chevalley.uSL 1) ≠ 1 := by
     have hmu : m (CFSG.LieType.Chevalley.uSL 1) = CFSG.LieType.Chevalley.uSL 1 := by
-      rw [hm, map_uSL, map_one]
+      rw [hm, ClassicalInvolution.Disconnected.AschTight.S19F.slMap_uSL, map_one]
     rw [hfA, hmu, hmu]
     intro h1
     have h2 : sl2ShortFix (CFSG.LieType.Chevalley.uSL (1 : K)) = 1 := Subtype.ext h1
     have h3 := fixSubgroupEquivG2_sl2Short hK3 (CFSG.LieType.Chevalley.uSL (1 : K))
     rw [h2, map_one] at h3
-    apply uSL_one_ne_one (K := K)
+    apply StandardType.TableBF4Two.uSL_one_ne_one (K := K)
     apply CFSG.RankThree.Chevalley.rootSL2_injective_of_field (τ := Tag.G2) (K := K)
       (Pi.single ⟨1, by decide⟩ 1)
     rw [CFSG.RankThree.Chevalley.rootSL2_single_apply,
@@ -476,7 +429,7 @@ theorem outer295At_D4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q
   refine Or.inr (Or.inr fun hs => h ?_)
   have hfix : fixedSubgroup (MulAut.congr θ α) =
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map θ.toMonoidHom :=
-    Inputs295c.fixSubgroup_congr θ α
+    Inputs256d.fixSubgroup_congr θ α
   rw [hfix]
   exact isPSolvable_of_mulEquiv
     ((CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).equivMapOfInjective _ θ.injective) hs

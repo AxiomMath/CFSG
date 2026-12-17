@@ -4,37 +4,26 @@ public import CFSG.Certificates.Kernel.LyOmega.Defs
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 public import Certificates.Data.Kernel.LyOmega.Small
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 namespace CFSG.KS.LyOm.SB5
 open CFSG.KC.LyOm CFSG.KC.LL CFSG.KS.LyOm
 
-private theorem bAnd_true' {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-private theorem bAnd_eq (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-private theorem nIf_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem bIf_eq (c : Bool) (t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 private theorem sc_consts {C : SConsts} (hC : sConstsOK C = true) :
     CFSG.KC.Ord.constsOK 5 11 77 7 7 C.L7 C.H7 C.CM7 (Nat.sub (Nat.shiftLeft 1 77) 1) C.ONE
       (CFSG.KC.Ord.rep1 11 7) (Nat.shiftLeft (CFSG.KC.Ord.rep1 11 7) 10) = true := by
   unfold sConstsOK at hC
-  obtain ⟨-, hC⟩ := bAnd_true' hC
-  obtain ⟨-, hC⟩ := bAnd_true' hC
-  obtain ⟨-, hC⟩ := bAnd_true' hC
-  obtain ⟨hL7, hC⟩ := bAnd_true' hC
-  obtain ⟨hH7, hC⟩ := bAnd_true' hC
-  obtain ⟨hCM, hONE⟩ := bAnd_true' hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hL7, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hH7, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hCM, hONE⟩ := SporSch.Pf.band_t hC
   have e1 := Nat.eq_of_beq_eq_true hL7
   have e2 := Nat.eq_of_beq_eq_true hH7
   have e3 := Nat.eq_of_beq_eq_true hCM
@@ -179,7 +168,7 @@ private theorem rank_le_one_of {K : Type*} [Field K] (M : Matrix (Fin 7) (Fin 7)
     by_contra hcon
     push Not at hcon
     exact h0 (by ext i j; exact hcon i j)
-  rw [M.rank_eq_finrank_span_row]
+  rw [← M.finrank_span_range_row]
   have hle : Submodule.span K (Set.range M.row) ≤ Submodule.span K {M.row r} := by
     refine Submodule.span_le.2 ?_
     rintro _ ⟨i, rfl⟩
@@ -213,13 +202,9 @@ private theorem two_le_rank_of {K : Type*} [Field K] (M : Matrix (Fin 7) (Fin 7)
   have h2 := Matrix.rank_submatrix_le M ![i, k] (id : Fin 7 → Fin 7)
   omega
 
-private theorem fldW_eq (r o w : ℕ) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 private theorem sEnt_eq (X i j : ℕ) : sEnt X i j = X / 2 ^ (77 * i + 11 * j) % 2 ^ 11 := by
   unfold sEnt
-  rw [fldW_eq]
+  rw [SporSch.HNXP.fldW_eq]
   rfl
 
 private theorem smM_apply (X : ℕ) (i j : Fin 7) :
@@ -227,21 +212,10 @@ private theorem smM_apply (X : ℕ) (i j : Fin 7) :
   rw [sEnt_eq]
   rfl
 
-private theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-private theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-private theorem rec_add (f : ℕ → ℕ) : ∀ n,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.add acc (f i)) n = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← rec_add f n]
-    rfl
-
 private theorem trace_iff (X : ℕ) : sTrace X = 1 ↔ (smM X).trace = 1 := by
   have h1 : sTrace X = (∑ i ∈ Finset.range 7, sEnt X i i) % 5 := by
     unfold sTrace
-    exact congrArg (· % 5) (rec_add (fun i => sEnt X i i) 7)
+    exact congrArg (· % 5) (rec_sum (fun i => sEnt X i i) 7)
   have h2 : (smM X).trace = ((∑ i ∈ Finset.range 7, sEnt X i i : ℕ) : ZMod 5) := by
     rw [Matrix.trace, Nat.cast_sum, ← Fin.sum_univ_eq_sum_range (fun i => ((sEnt X i i : ℕ) : ZMod 5)) 7]
     simp only [Matrix.diag, smM_apply]
@@ -257,7 +231,7 @@ private theorem recAll_iff (g : ℕ → Bool) : ∀ n,
   | n + 1 => by
     show Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
       (fun k ih => Bool.rec (motive := fun _ => Bool) false ih (g k)) n) (g n) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, recAll_iff g n]
+    rw [KC.C690.gcBA, Bool.and_eq_true, recAll_iff g n]
     constructor
     · rintro ⟨h1, h2⟩ k hk
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with h | h
@@ -288,11 +262,11 @@ private theorem allBelow_iff {m hi : ℕ} {f : ℕ → Bool} (hm : m ≤ 64 * hi
           (Nat.add (Nat.shiftLeft h 6) l)) 64]
     refine forall_congr' fun l => imp_congr_right fun _ => ?_
     simp only [e]
-    rw [bIf_eq]
+    rw [ON.bIfE]
     by_cases hlt : 64 * h + l < m
-    · have : Nat.blt (64 * h + l) m = true := blt_iff.2 hlt
+    · have : Nat.blt (64 * h + l) m = true := blt_eq_true.2 hlt
       simp [this, hlt]
-    · have : ¬ Nat.blt (64 * h + l) m = true := fun hh => hlt (blt_iff.1 hh)
+    · have : ¬ Nat.blt (64 * h + l) m = true := fun hh => hlt (blt_eq_true.1 hh)
       simp [this, hlt]
   simp only [inner]
   constructor
@@ -316,16 +290,16 @@ private theorem sRk1_eq (Y : ℕ) : sRk1 Y = CFSG.KC.Loop.allBelow 2401 38
 private theorem minorB_iff (Y i k j l : ℕ) : minorB Y i k j l = true ↔
     (i < k → j < l → (sEnt Y i j * sEnt Y k l + 4 * (sEnt Y i l * sEnt Y k j)) % 5 = 0) := by
   unfold minorB
-  rw [bAnd_eq, bIf_eq]
+  rw [KC.C690.gcBA, ON.bIfE]
   by_cases h1 : i < k
   · by_cases h2 : j < l
-    · have e1 : Nat.blt i k = true := blt_iff.2 h1
-      have e2 : Nat.blt j l = true := blt_iff.2 h2
+    · have e1 : Nat.blt i k = true := blt_eq_true.2 h1
+      have e2 : Nat.blt j l = true := blt_eq_true.2 h2
       simp [e1, e2, h1, h2]
       exact Iff.rfl
-    · have e2 : ¬ Nat.blt j l = true := fun hh => h2 (blt_iff.1 hh)
+    · have e2 : ¬ Nat.blt j l = true := fun hh => h2 (blt_eq_true.1 hh)
       simp [h1, h2, e2]
-  · have e1 : ¬ Nat.blt i k = true := fun hh => h1 (blt_iff.1 hh)
+  · have e1 : ¬ Nat.blt i k = true := fun hh => h1 (blt_eq_true.1 hh)
     simp [h1, e1]
 
 private theorem minor_zmod (Y i k j l : ℕ) :
@@ -412,13 +386,13 @@ theorem sClass_sound {C : SConsts} (hC : sConstsOK C = true) {X : ℕ} (hX : LCa
   obtain ⟨hW, eW⟩ := sMul_fact hC hS hS
   have hOne : ∀ Z, LCanon 11 7 7 Z → (Nat.beq Z C.ONE = true ↔ smM Z = 1) := by
     intro Z hZ
-    rw [beq_iff]
+    rw [beq_eq_true]
     constructor
     · intro h; rw [h, hO2]
     · intro h; exact canon_inj hZ hO1 (by rw [hO2, h])
   have hZero : ∀ Z, LCanon 11 7 7 Z → (Nat.beq Z 0 = true ↔ smM Z = 0) := by
     intro Z hZ
-    rw [beq_iff]
+    rw [beq_eq_true]
     constructor
     · intro h; rw [h, zero_fact.2]
     · intro h; exact canon_inj hZ zero_fact.1 (by rw [zero_fact.2, h])
@@ -443,7 +417,7 @@ theorem sClass_sound {C : SConsts} (hC : sConstsOK C = true) {X : ℕ} (hX : LCa
     cases h : Nat.beq (sMul C (sMul C (sMul C X X) X) (sMul C X X)) C.ONE <;> simp_all
   have bt : Nat.beq (sTrace X) 1 = decide ((smM X).trace = 1) := by
     have := trace_iff X
-    rw [← beq_iff] at this
+    rw [← beq_eq_true] at this
     cases h : Nat.beq (sTrace X) 1 <;> simp_all
   have bW : Nat.beq (sMul C (sSub1 C X) (sSub1 C X)) 0 = decide ((smM X - 1) ^ 2 = 0) := by
     have := hZero _ hW
@@ -460,7 +434,7 @@ theorem sClass_sound {C : SConsts} (hC : sConstsOK C = true) {X : ℕ} (hX : LCa
   have s16 : Nat.shiftLeft (nat_lit 1) (nat_lit 16) = 65536 := rfl
   have s32 : Nat.shiftLeft (nat_lit 1) (nat_lit 32) = 4294967296 := rfl
   have s48 : Nat.shiftLeft (nat_lit 1) (nat_lit 48) = 281474976710656 := rfl
-  simp only [nIf_eq, bIf_eq, b1, b2, b3, b5, bt, bW, bR, Nat.add_eq,
+  simp only [nIf_eq, ON.bIfE, b1, b2, b3, b5, bt, bW, bR, Nat.add_eq,
     decide_eq_true_eq]
   by_cases ha : smM X = 1
   · simp [ha]

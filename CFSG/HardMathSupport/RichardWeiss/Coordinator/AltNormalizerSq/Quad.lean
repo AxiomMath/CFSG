@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -92,7 +93,7 @@ theorem quad_case {M S L : Subgroup G} {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hN : ∀ u : ↥U, (⟨π u, hAlt u⟩ : AltW (Fin n) (Fin 4)) ∈ wN d8 (Fin n) := by
     intro u
     have hu1 : (u : G) ∈ Subgroup.normalizer ((Subgroup.normalizer (S : Set G) ⊓ L : Subgroup G) :
-        Set G) := mem_normalizer_inf (Subgroup.le_normalizer (hUS u.2)) (hUL u.2)
+        Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hUS u.2)) (hUL u.2)
     exact mem_wN_of_mem_normalizer_wN hn (perm_mem_normalizer φ (wN d8 (Fin n)) hB
       (mk_mem_normalizer_barM (hUM u.2) (hUL u.2)) (mk_mem_normalizer_barM (hUM u.2) hu1) (hπ u)
       (hAlt u))

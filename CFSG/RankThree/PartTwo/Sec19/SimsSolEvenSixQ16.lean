@@ -36,7 +36,7 @@ theorem q16Residual_of_stroth
         exact x.2
       have h2 := C.S.elemU.2 _ hx
       exact Subtype.ext (by simpa using h2)
-  have hSyl := isSylowIn_of_centralizer_eq (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' M)
+  have hSyl := isSylowIn_of_centralizer_eq (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
     (C.centralizer_Q_eq hR)
   exact inCatalog_of_strothSigma6_footeMain hStroth hFM hCIT C.S.simple hE
     (C.isQuotIso_sym hR hsurj) hSyl

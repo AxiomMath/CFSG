@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Split.SplitY
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Split.SylowAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -278,7 +281,7 @@ theorem orderOf_yP (hω : orderOf ω = 3) : orderOf (yP (K := K) hω3) = 3 := by
 
 theorem card_S1 (hω : orderOf ω = 3) (μ : Subgroup Kˣ) :
     Nat.card (S1 (K := K) hω3 μ) = Nat.card (torusSub (K := K) μ) * 3 := by
-  rw [S1, card_sup_of_le_normalizer ((Subgroup.zpowers_le).2 (yP_mem_normalizer hω3 μ))
+  rw [S1, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot ((Subgroup.zpowers_le).2 (yP_mem_normalizer hω3 μ))
     (torusSub_inf_zpowers_yP hω3 hω μ), Nat.card_zpowers, orderOf_yP hω3 hω]
 
 omit [Finite K] in
@@ -295,7 +298,7 @@ theorem gammaP_HSL_pow_diag (ω : Kˣ) (j : ℕ) {g : ↥(adjointGroup Tag.D4 K)
 theorem gammaP_HSL_mem_S1 (μ : Subgroup Kˣ) {x : ↥(adjointGroup Tag.D4 K)}
     (hx : x ∈ S1 hω3 μ) : gammaP K (HSL ω) x ∈ S1 hω3 μ := by
   obtain ⟨t, ht, b, hb, rfl⟩ :=
-    exists_mul_of_mem_sup ((Subgroup.zpowers_le).2 (yP_mem_normalizer hω3 μ)) hx
+    exists_mul_of_sup ((Subgroup.zpowers_le).2 (yP_mem_normalizer hω3 μ)) hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
   rw [map_mul, map_zpow, gammaP_HSL_yP]
   refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ?_)
@@ -309,7 +312,7 @@ theorem beta_diag (μ : Subgroup Kˣ) {s : ↥(adjointGroup Tag.D4 K)} (hs : s �
       (((MulAut.conj s * gammaP K (HSL ω) ^ j) g : ↥(adjointGroup Tag.D4 K)) : ModGL Tag.D4 K) =
         rootDiagUnit Tag.D4 (tupAct (weylG2M ^ (4 * k) * permM ^ j) a) := by
   obtain ⟨t, ht, b, hb, rfl⟩ :=
-    exists_mul_of_mem_sup ((Subgroup.zpowers_le).2 (yP_mem_normalizer hω3 μ)) hs
+    exists_mul_of_sup ((Subgroup.zpowers_le).2 (yP_mem_normalizer hω3 μ)) hs
   obtain ⟨k0, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
   obtain ⟨c, -, htc⟩ := ht
   refine ⟨(k0 % 3).toNat, by have := Int.emod_lt_of_pos k0 (by norm_num : (0 : ℤ) < 3); omega,
@@ -420,7 +423,7 @@ theorem yP_mem_normalizer_T3fix (μ : Subgroup Kˣ) :
 
 theorem card_Q0 (hω : orderOf ω = 3) (μ : Subgroup Kˣ) :
     Nat.card (Q0 (K := K) hω3 μ) = Nat.card (T3fix (ω := ω) (K := K) μ) * 3 := by
-  rw [Q0, card_sup_of_le_normalizer ((Subgroup.zpowers_le).2 (yP_mem_normalizer_T3fix hω3 μ)),
+  rw [Q0, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot ((Subgroup.zpowers_le).2 (yP_mem_normalizer_T3fix hω3 μ)),
     Nat.card_zpowers, orderOf_yP hω3 hω]
   rw [eq_bot_iff]
   exact le_trans (inf_le_inf_right _ inf_le_left)

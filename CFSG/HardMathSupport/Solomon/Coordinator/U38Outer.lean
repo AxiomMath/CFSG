@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10U38Core
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSUDescent
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -48,7 +49,7 @@ variable {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
 
 include h hω in
 theorem u38_sigma_omega {σ : K ≃+* K} (hσ : orderOf σ = 3) : σ ω = ω := by
-  have h3 := u38_omega_pow_three hω
+  have h3 := omega_cube hω
   have h2 := u38_two_eq_zero h
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
   have hroot : (σ ω - ω) * (σ ω - ω ^ 2) = 0 := by

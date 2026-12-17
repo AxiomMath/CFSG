@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item153Twin2ProofOmega
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +67,7 @@ theorem inf_centralizer_le_thetaQuotCentralizer
   have hRN : (Subgroup.centralizer ({z} : Set (↥Lf ⧸ aschbacherSolvableCore 3 ↥Lf))).map
       (MulAut.conj : (↥Lf ⧸ aschbacherSolvableCore 3 ↥Lf) →* MulAut _) ≤
       Subgroup.normalizer (R : Set (MulAut (↥Lf ⧸ aschbacherSolvableCore 3 ↥Lf))) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun a ha r hr => ?_
+    refine le_normalizer_of_forall_conj fun a ha r hr => ?_
     obtain ⟨g, hg, rfl⟩ := ha
     rw [← hD'img] at hg
     obtain ⟨y, hy, rfl⟩ := hg
@@ -75,7 +77,7 @@ theorem inf_centralizer_le_thetaQuotCentralizer
     have hyX : (y : G) ∈ X₁ := (hD'XL hyD).1
     have hyN : (y : G) ∈ Subgroup.normalizer (Lf : Set G) := Subgroup.le_normalizer hyL
     have hφy : φ ⟨y, hyN⟩ = MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥Lf) y) :=
-      thetaQuotMulAut_eq_conj hyL
+      Proof142Res.thetaQuotMulAut_of_mem hyL
     have hqU : (q : G) ∈ U := Subgroup.mem_subgroupOf.mp hq
     have hyqU : (y : G) * q * (y : G)⁻¹ ∈ U := by
       have hyC : (y : G) ∈ Subgroup.centralizer ({f} : Set G) :=
@@ -211,7 +213,7 @@ theorem false_of_meet
   intro q hq
   obtain ⟨hqQ, hqF⟩ := Subgroup.mem_inf.mp hq
   have hqf : q ∈ Subgroup.centralizer ({f} : Set G) := by
-    rw [← KFacts.KS14.centralizer_zpowers_eq f, ← hFf]
+    rw [← centralizer_zpowers' f, ← hFf]
     exact hqF
   have hqθ := (Sec6.mem_thetaQuotCentralizer_iff.mp (hUC ⟨hqQ, hqf⟩)).2 d' hd'Lf
   have hd'N : d'⁻¹ ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G) :=
@@ -239,7 +241,7 @@ theorem false_of_meet
       exact (Subgroup.mem_centralizer_iff.mp hqf x (Set.mem_singleton x))
     · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
       exact hqd'.symm
-  rw [KFacts.KS14.centralizer_zpowers_eq d, Subgroup.mem_centralizer_iff]
+  rw [centralizer_zpowers' d, Subgroup.mem_centralizer_iff]
   rintro y (rfl : y = d)
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hqE hdfd'))
 

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadL33
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma33
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.Quasithin.Background.C1PackS15348
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_lt_four_of_centralizes_odd {X : Type} [Group X] [Finite X] (hD : Ra
     ⟨u, huR, hu4⟩ | ⟨a, haR, b, hbR, ha1, hb1, hab, haa, hbb, hcab⟩
   · have hu4' : u * u * (u * u) = 1 := by
       have : u ^ 4 = 1 := hu4 ▸ pow_orderOf_eq_one u
-      calc u * u * (u * u) = u ^ 4 := (pow_four_eq' u).symm
+      calc u * u * (u * u) = u ^ 4 := (pow_four_eq_mul u).symm
         _ = 1 := this
     have h := hD.odd_no4 x hx1 hxo u (hRx u huR) hu4'
     have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
@@ -378,16 +380,16 @@ theorem noL33
   have hSX : s1516 T Z₁ ≤ Subgroup.normalizer (X : Set G) :=
     (hc.h17.sylow.1).trans (by rw [inf_comm]; exact le_normalizer_oTwoUpper (M ⊓ g1_1516 Z₁))
   have hV2e : IsElemAbelian 2 V₂ :=
-    isElemAbelian_mono151 hc.ctx.setting.v2_le (isElemAbelian_V154 hc.ctx.qtfe hc.ctx.mf)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hc.ctx.setting.v2_le (isElemAbelian_V154_c4 hc.ctx.qtfe hc.ctx.mf)
   have hfacts : SmallListFacts ↥L := (Unc25L33.l33_facts ↥L hmodel).1
   have hZ : Subgroup.center ↥L = ⊥ := F420.center_eq_bot_of_statedPSL hmodel
   set X' : Subgroup (MulAut ↥L) := autOn X L with hX'
   set V' : Subgroup (MulAut ↥L) := autOn V₂ L with hV'
   have hV'comm : V' = ⁅V', X'⁆ := by
-    rw [hV', hX', ← C1Pack5.autOn_commutator hVN hXN, hcomm]
+    rw [hV', hX', ← CGT.PushingUpLit.BHS7.autOn_commutator_eq hVN hXN, hcomm]
   have hV'e : IsElemAbelian 2 V' := H13.isElemAbelian_autOn hV2e
   have hX'o : oTwoUpper X' = X' := by
-    rw [hX', A4.oTwoUpper_autOn hXN, hX, C1Pack153.oTwoUpper_idem']
+    rw [hX', A4.oTwoUpper_autOn hXN, hX, S15221.oTwoUpper_idem_eq]
   have hX'inn : X' ≤ innerAut ↥L := by
     conv_lhs => rw [← hX'o]
     exact oTwoUpper_le_of_pow_mem fun a _ => hfacts.out_two a
@@ -410,7 +412,7 @@ theorem noL33
     have hle : ⁅X', V'⁆ ≤ V' := by
       rw [Subgroup.commutator_comm]
       exact hV'comm.ge
-    have h2 : IsPGroup 2 ↥V' := isPGroup_of_isElemAbelian hV'e
+    have h2 : IsPGroup 2 ↥V' := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV'e
     exact ((isSignalizer_iff_commutator_le (M := ⊤) le_top h2).mpr hle).2.2
   have hinj : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) := by
     rw [injective_iff_map_eq_one]
@@ -475,7 +477,7 @@ theorem noL33
     rw [← hFmap, h, Subgroup.map_bot]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF4 : Nat.card F = 4 := by
-    have hF2 : IsPGroup 2 ↥F := isPGroup_of_isElemAbelian hFe
+    have hF2 : IsPGroup 2 ↥F := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hFe
     obtain ⟨k, hk⟩ := hF2.exists_card_eq
     have hk0 : k ≠ 0 := by
       rintro rfl

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtShultI85
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,24 +10,6 @@ namespace CFSG.Quasithin.Loc442Q
 
 open CFSG.Open CFSG.Quasithin.Shult MulAction
 
-
-theorem centralizer_subgroupOf_normal {G : Type*} [Group G] {X V : Subgroup G}
-    (hVn : ∀ x ∈ X, ∀ v ∈ V, x * v * x⁻¹ ∈ V) :
-    ((Subgroup.centralizer (V : Set G)).subgroupOf X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at hn ⊢
-  intro v hv
-  have hv' : (g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹ ∈ V := hVn _ (X.inv_mem g.2) v hv
-  have h := hn _ hv'
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  calc v * ((g : G) * (n : G) * (g : G)⁻¹)
-      = (g : G) * (((g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹) * (n : G)) * (g : G)⁻¹ := by group
-    _ = (g : G) * ((n : G) * ((g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹)) * (g : G)⁻¹ := by rw [h]
-    _ = (g : G) * (n : G) * (g : G)⁻¹ * v := by group
-
-theorem mk_eq_one_iff_mem {K : Type*} [Group K] {X : Subgroup K} (l : K) :
-    ((l : K ⧸ X) = ((1 : K) : K ⧸ X)) ↔ l ∈ X := by
-  rw [QuotientGroup.eq, mul_one, inv_mem_iff]
 
 theorem shult_finish {G : Type} [Group G] [Finite G] {K X V : Subgroup G} (hXK : X ≤ K)
     (hVX : V ≤ X) (hVn : ∀ x ∈ X, ∀ v ∈ V, x * v * x⁻¹ ∈ V) (hV1 : V ≠ ⊥)
@@ -62,7 +46,7 @@ theorem shult_finish {G : Type} [Group G] [Finite G] {K X V : Subgroup G} (hXK :
     refine ⟨((1 : ↥K) : ↥K ⧸ X.subgroupOf K), ?_, ?_⟩
     · show ((v * 1 : ↥K) : ↥K ⧸ X.subgroupOf K) = ((1 : ↥K) : ↥K ⧸ X.subgroupOf K)
       rw [mul_one]
-      exact (mk_eq_one_iff_mem _).2 (hVX' hv)
+      exact (mk_eq_base_iff _).2 (hVX' hv)
     · intro c hc
       induction c using QuotientGroup.induction_on with
       | H g =>
@@ -72,7 +56,7 @@ theorem shult_finish {G : Type} [Group G] [Finite G] {K X V : Subgroup G} (hXK :
           have := X.inv_mem (Subgroup.mem_subgroupOf.1 h')
           simpa [mul_assoc] using this
         have hgX := hfix v hv (fun h => hv1 (Subtype.ext h)) g g.2 hg
-        exact ((mk_eq_one_iff_mem (X := X.subgroupOf K) g).2 hgX).trans rfl
+        exact ((mk_eq_base_iff (X := X.subgroupOf K) g).2 hgX).trans rfl
   have hyp : ShultI85Hyp (X.subgroupOf K) (V.subgroupOf K) :=
     ⟨hX', hV1', hVX', hVnn, hVel, hfix'⟩
   have : ((Subgroup.centralizer ((V.subgroupOf K : Subgroup ↥K) : Set ↥K)).subgroupOf

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.RootSystem.Cartan
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -74,13 +75,13 @@ theorem cartanForm_weylAction (hsymm : ∀ i j, A i j = A j i)
   | nil => simp
   | cons j ω ih =>
     rw [CoxeterSystem.wordProd_cons, weylAction_mul_apply, weylAction_simple,
-      cartanForm_reflection hsymm (hA.apply_self j), ih]
+      cartanForm_reflection hsymm (hA.isGeneralizedCartan.diag j), ih]
 
 include hA in
 theorem cartanForm_eq_two (hsymm : ∀ i j, A i j = A j i) {γ : I → ℤ} (hγ : γ ∈ roots hA ∅) :
     cartanForm A γ = 2 := by
   rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, hi, -⟩
-  · rw [cartanForm_weylAction hA hsymm, cartanForm_single, hA.apply_self]
+  · rw [cartanForm_weylAction hA hsymm, cartanForm_single, hA.isGeneralizedCartan.diag]
   · exact absurd hi (Set.notMem_empty i)
 
 omit [Fintype I] [DecidableEq I] in
@@ -110,7 +111,7 @@ theorem coroot_le_one (hpd : (A.map (Int.cast : ℤ → ℚ)).PosDef) {γ : I �
   have hsymm := cartan_symm_of_posDef hpd
   have h1 := cartanForm_pos hpd (v := γ + (-1 : ℤ) • Pi.single k 1)
     (by rw [neg_one_smul, ← sub_eq_add_neg, sub_ne_zero]; exact hne)
-  rw [cartanForm_add_smul_single hsymm (hA.apply_self k), cartanForm_eq_two hA hsymm hγ] at h1
+  rw [cartanForm_add_smul_single hsymm (hA.isGeneralizedCartan.diag k), cartanForm_eq_two hA hsymm hγ] at h1
   linarith
 
 include hA in
@@ -119,7 +120,7 @@ theorem neg_one_le_coroot (hpd : (A.map (Int.cast : ℤ → ℚ)).PosDef) {γ : 
   have hsymm := cartan_symm_of_posDef hpd
   have h1 := cartanForm_pos hpd (v := γ + (1 : ℤ) • Pi.single k 1)
     (by rw [one_smul, ← sub_neg_eq_add, sub_ne_zero]; exact hne)
-  rw [cartanForm_add_smul_single hsymm (hA.apply_self k), cartanForm_eq_two hA hsymm hγ] at h1
+  rw [cartanForm_add_smul_single hsymm (hA.isGeneralizedCartan.diag k), cartanForm_eq_two hA hsymm hγ] at h1
   linarith
 
 
@@ -151,8 +152,8 @@ theorem sq_add_sq_eq_one_of_support (hsymm : ∀ i j, A i j = A j i) {i j : I} (
         simp [Pi.single_eq_of_ne hki]
       · simp [Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj, hsupp k hki hkj]
   have h2 := cartanForm_eq_two hA hsymm hγ
-  rw [e, cartanForm_add_smul_single hsymm (hA.apply_self j),
-    cartanForm_add_smul_single hsymm (hA.apply_self i)] at h2
+  rw [e, cartanForm_add_smul_single hsymm (hA.isGeneralizedCartan.diag j),
+    cartanForm_add_smul_single hsymm (hA.isGeneralizedCartan.diag i)] at h2
   simp only [cartanForm, Pi.zero_apply, map_zero, mul_zero, Finset.sum_const_zero, zero_add,
     map_zsmul, coroot_single, smul_eq_mul] at h2
   rw [hsymm j i] at h2
@@ -206,9 +207,9 @@ theorem exists_weylAction_pair (hpd : (A.map (Int.cast : ℤ → ℚ)).PosDef) {
     rw [show Pi.single m 1 + δ'' m • Pi.single m 1 = (1 + δ'' m) • (Pi.single m 1 : I → ℤ) by
       rw [add_smul, one_smul]] at h2
     rw [show δ'' m • (Pi.single m 1 : I → ℤ) = 0 + δ'' m • Pi.single m 1 by rw [zero_add],
-      cartanForm_add_smul_single hsymm (hA.apply_self m)] at h1
+      cartanForm_add_smul_single hsymm (hA.isGeneralizedCartan.diag m)] at h1
     rw [show (1 + δ'' m) • (Pi.single m 1 : I → ℤ) = 0 + (1 + δ'' m) • Pi.single m 1 by
-      rw [zero_add], cartanForm_add_smul_single hsymm (hA.apply_self m)] at h2
+      rw [zero_add], cartanForm_add_smul_single hsymm (hA.isGeneralizedCartan.diag m)] at h2
     simp only [cartanForm, Pi.zero_apply, map_zero, Finset.sum_const_zero, mul_zero,
       zero_add] at h1 h2
     nlinarith
@@ -231,7 +232,7 @@ theorem exists_weylAction_pair (hpd : (A.map (Int.cast : ℤ → ℚ)).PosDef) {
   have hs2 := sq_add_sq_eq_one_of_support hA hsymm hjm.symm hsumr
     fun k hkm hkj => hssum k (hJ₂ k hkm hkj)
   simp only [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hjm] at hs2
-  have hAle : A m j ≤ 0 := hA.apply_le_zero_of_ne hjm.symm
+  have hAle : A m j ≤ 0 := hA.isGeneralizedCartan.offDiag_nonpos _ _ hjm.symm
   have hAge : -1 ≤ A m j := by
     have := neg_one_le_coroot hA hpd (Or.inl ⟨1, j, by simp⟩ : Pi.single j 1 ∈ roots hA ∅)
       (k := m) (fun e => by
@@ -284,11 +285,11 @@ theorem exists_weylAction_pair (hpd : (A.map (Int.cast : ℤ → ℚ)).PosDef) {
       rw [weylAction_simple, reflection_apply_coroot, coroot_single]
     have hy1 : weylAction hA (cs.simple j * cs.simple m) (Pi.single j 1) = Pi.single m 1 := by
       rw [weylAction_mul_apply, hr m j, map_sub, map_zsmul, hr j j, hr j m, hA1, hAjm,
-        hA.apply_self]
+        hA.isGeneralizedCartan.diag]
       abel
     have hy2 : weylAction hA (cs.simple j * cs.simple m) (Pi.single m 1) =
         -(Pi.single m 1 + Pi.single j 1) := by
-      rw [weylAction_mul_apply, hr m m, map_sub, map_zsmul, hr j m, hAjm, hA.apply_self]
+      rw [weylAction_mul_apply, hr m m, map_sub, map_zsmul, hr j m, hAjm, hA.isGeneralizedCartan.diag]
       abel
     refine ⟨u⁻¹ * z⁻¹ * (cs.simple j * cs.simple m), j, m, hAjm, ?_, ?_⟩
     · rw [weylAction_mul_apply, hy1, weylAction_mul_apply, hzγ, weylAction_inv_apply_apply]

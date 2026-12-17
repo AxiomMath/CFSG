@@ -23,7 +23,7 @@ theorem cubeEnd_diagonal_wedgeBasis (d : Fin 6 → K) (I : powersetCard (Fin 6) 
         fun k => d (enum I k) • ((fun i : Fin 6 => (Pi.single i 1 : Fin 6 → K)) ∘ enum I) k := by
     funext k
     ext r
-    simp only [Function.comp_apply, Matrix.toLin'_apply, Matrix.mulVec_single_one, Pi.smul_apply,
+    simp only [Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Pi.smul_apply,
       smul_eq_mul]
     by_cases hr : r = enum I k
     · subst hr
@@ -70,7 +70,7 @@ variable (K) in
 theorem torusElt_mem_groupA
     (t : Fin 5) (s : Kˣ) : torusElt Tag.E6 K (jA t) s ∈ groupA K :=
   subsystemTorus_le_subsystemGroup (τ := Tag.E6) (K := K) (A := setA)
-    (Subgroup.subset_closure ⟨jA t, jA_mem_setA t, s, rfl⟩)
+    (Subgroup.subset_closure ⟨jA t, C2E6Std.jA_mem_setA t, s, rfl⟩)
 
 theorem psiA_torusElt
     (t : Fin 5) (s : Kˣ) :
@@ -189,7 +189,7 @@ theorem xUnit_mem_unipotentA
   rw [← pinnedX_single]
   refine (le_iSup₂_of_le (Pi.single (jA t) 1) ?_ le_rfl :
     rootSubgroup Tag.E6 K (Pi.single (jA t) 1) ≤ unipotentA K) (Subgroup.subset_closure ⟨c, rfl⟩)
-  exact mem_parabolicPosRoots_of (single_mem_parabolicRoots (jA_mem_setA t))
+  exact mem_parabolicPosRoots_of (single_mem_parabolicRoots (C2E6Std.jA_mem_setA t))
     (by rw [height, Finset.sum_pi_single']; simp)
 
 theorem unitriangular_le_closure_upAdjSet :

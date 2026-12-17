@@ -5,6 +5,8 @@ public import CFSG.RankThree.SubgroupLists.SymplecticBaseChange
 public import CFSG.RankThree.SubgroupLists.MitchellQOne
 public import Certificates.Certificate113
 public import Certificates.Certificate43
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -88,7 +90,7 @@ theorem cliffB_tStd_of_thm_eight' (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 : p 
     cliffB tStdMat (w : Matrix V₄ V₄ K) = 0 ∨
       cliffB tStdMat (w : Matrix V₄ V₄ K) * cliffB tStdMat (w : Matrix V₄ V₄ K) = 1 := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   set Z := plusBlock (z : Matrix V₄ V₄ K) with hZ
   have hdetZ : Z.det = 1 := det_plusBlock h2 (hGS hzG) hzt
   have hCH : Z * Z = Z.trace • Z - (1 : Matrix (Fin 2) (Fin 2) K) := by
@@ -148,7 +150,7 @@ theorem cliffB_tStd_of_thm_eight' (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 : p 
     rw [pow_two, h1, pow_two, heps, one_smul]
   ·
     obtain ⟨K₁, iF, iFin, iCh, φ, s, hs⟩ := exists_isSquare_map (p := p) (τ * τ - 4)
-    have h2' : (2 : K₁) ≠ 0 := two_ne_zero_of_charP hp2
+    have h2' : (2 : K₁) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
     have hs' : φ τ * φ τ - 4 = s * s := by
       rw [← hs, map_sub, map_mul, map_ofNat]
     have hs0 : s ≠ 0 := by
@@ -261,7 +263,7 @@ theorem cliffB_tStd_of_thm_eight' (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 : p 
         exact (eq_inv_of_mul_eq_one_left he).symm
       have hZk : Z' ^ k = eps' ^ k • 1 := by
         have h1 := hpowW k
-        rw [diag_two_pow, hlk, hl'k] at h1
+        rw [diag_pow, hlk, hl'k] at h1
         have hdg : (!![eps' ^ k, 0; 0, eps' ^ k] : Matrix (Fin 2) (Fin 2) K₁) =
             eps' ^ k • 1 := by
           ext i j

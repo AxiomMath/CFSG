@@ -41,13 +41,6 @@ open scoped Matrix
 
 namespace CFSG.ASVolI.ChH
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem vec_add_self {n : ℕ} (x : Fin n → ZMod 2) : x + x = 0 :=
-  funext fun i => CharTwo.add_self_eq_zero (x i)
-
 theorem GL_mulVec_eq_zero_iff {n : ℕ} (A : GL (Fin n) (ZMod 2)) (v : Fin n → ZMod 2) :
     (A : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v = 0 ↔ v = 0 := by
   constructor

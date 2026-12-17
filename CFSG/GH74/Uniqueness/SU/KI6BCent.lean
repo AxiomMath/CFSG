@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI6BInner
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -97,7 +99,7 @@ theorem Cfg.isCyclic_center (F : KI6BFacts) (h : Cfg H T H₀)
     intro w hw
     set u : H := (((w : ↥(T : Subgroup H)) : ↥(T : Subgroup H)) : H) with hu
     have hu2 : u * u = 1 := by
-      apply mul_self_eq_one_of_orderOf_two
+      apply mul_self_eq_one_of_orderOf_eq_two
       rw [hu, Subgroup.orderOf_coe, Subgroup.orderOf_coe]; exact hw
     obtain ⟨k, hkK, hkc⟩ := h.exists_inner F hr htc ht2 hK hKH
       (w : ↥(T : Subgroup H)).2 hu2

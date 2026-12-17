@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim78S31Model
 public import CFSG.RankThree.GF2n.Tim78S31Split
 import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.CGT.PushingUpLit.SolKR2
 open CFSG.GroupTheory.ComplementLifting (out_inv_mul_mem commGroupOf)
 open CFSG CFSG.Open CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Tim78
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup IsTI BenderCenterInput
-  UnitaryTwoGenerationInput pslMulEquivSL center_sl2_eq_bot)
+  UnitaryTwoGenerationInput pslMulEquivSL)
 open scoped MatrixGroups
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 
@@ -210,11 +212,11 @@ theorem odd_index :
     exact D.inf_N hCen hU
   rw [hinf] at hcard1
   have hC₀card : Nat.card ↥(omegaOneSub (conjSubgroup x U)) = 2 ^ f := by
-    rw [omegaOneSub_conj K.comm x, card_conjSubgroup, hce, hrel]
+    rw [omegaOneSub_conj K.comm x, Stroth80.natCard_conjSubgroup, hce, hrel]
   have hCcard : Nat.card ↥(conjSubgroup x U) = 2 ^ f * 2 ^ f := by
     have h1 := Subgroup.relIndex_mul_card (omegaOneSub U) U
     rw [inf_of_le_left (omegaOneSub_le U), hrel, hce, hrel] at h1
-    rw [card_conjSubgroup, ← h1]
+    rw [Stroth80.natCard_conjSubgroup, ← h1]
   rw [hC₀card, hCcard] at hcard1
   have hCbar := Nat.eq_of_mul_eq_mul_right (by positivity : 0 < 2 ^ f) hcard1
   have hXbar : Nat.card (↥(U ⊔ conjSubgroup α U) ⧸ (omegaOneSub U ⊔
@@ -302,7 +304,7 @@ theorem cent_S2_S {z : G} (hz : z ∈ dS2 U x) (hzS : ∀ t ∈ dS U g x, z * t 
       _ = t * n := by group
   obtain ⟨t, htS, htN⟩ := exists_S_not_N D hCen hU
   have htS2 : t ∈ dS2 U x := (Subgroup.mem_inf.mp htS).1
-  obtain ⟨nt, hnt, c, hc, hteq⟩ := exists_mul_of_mem_sup
+  obtain ⟨nt, hnt, c, hc, hteq⟩ := exists_mul_of_sup
     (le_trans le_sup_right (D.le_normalizer hCen hU)) htS2
   have hc0 : c ∉ omegaOneSub (conjSubgroup x U) := fun h0 => htN (by
     rw [hteq]
@@ -443,7 +445,7 @@ theorem center_X {z : G} (hz : z ∈ dX U x) (hzc : ∀ w ∈ dX U x, z * w = w 
       _ = φ (π (⟨z, hzα⟩ * w)) := by rw [hcomm]
       _ = φ (π ⟨z, hzα⟩) * φ (π w) := by simp only [map_mul]
       _ = φ (π ⟨z, hzα⟩) * B := by rw [hB]
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hcen
+  rw [RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot, Subgroup.mem_bot] at hcen
   have h1 : π ⟨z, hzα⟩ = 1 := φ.injective (by rw [hcen, map_one])
   have hzN : z ∈ dN U x := by
     have h2 := (QuotientGroup.eq_one_iff _).mp h1

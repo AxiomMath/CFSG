@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceIrreducibleModulesFlag
 public import CFSG.LocalAnalysis.UniquenessCase.UCFrontExt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,16 +16,6 @@ open scoped Matrix
 
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 variable {ρ : Representation (ZMod 2) G V}
-
-theorem statedSL_three_zmod_two_eq_top : StatedSL 3 (ZMod 2) = ⊤ := by
-  refine eq_top_iff.2 fun A _ => Subgroup.subset_closure ?_
-  show (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1
-  have hu : IsUnit (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det :=
-    (Matrix.isUnit_iff_isUnit_det _).1 A.isUnit
-  rcases zmod_two_eq_zero_or_one (A : Matrix (Fin 3) (Fin 3) (ZMod 2)).det with h | h
-  · rw [h] at hu
-    exact absurd hu not_isUnit_zero
-  · exact h
 
 theorem eq_zero_of_forall_apply_eq {w : Fin 3 → ZMod 2}
     (h : ∀ g : (Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2), g w = w) : w = 0 := by
@@ -55,9 +46,9 @@ theorem natL3_of_linear {L : Subgroup G} {A B : Submodule (ZMod 2) V} (hA : CFSG
   let β : Module.Basis (Fin 3) (ZMod 2) W := Module.finBasisOfFinrankEq (ZMod 2) W hW
   have hbij : Function.Bijective (FixedCodim.toGL β) :=
     (FixedCodim.toGL_injective β).bijective_of_nat_card_le
-      (by rw [FixedCodim.card_GL3, natCard_linearEquiv hW])
+      (by rw [card_GL_three_two, natCard_linearEquiv hW])
   let eSL : GL (Fin 3) (ZMod 2) ≃* ↥(StatedSL 3 (ZMod 2)) :=
-    Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr statedSL_three_zmod_two_eq_top.symm)
+    Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr PartTwo.s16t3_special_statedSL_three_zmod_two_eq_top.symm)
   let φG : ↥L ≃* ↥(StatedSL 3 (ZMod 2)) := θ.trans ((MulEquiv.ofBijective _ hbij).trans eSL)
   refine ⟨hA, hB, hBA, φG, (β.equivFun.toLinearMap ∘ₗ φ).toAddMonoidHom, ?_, ?_, ?_, ?_⟩
   · intro x hx

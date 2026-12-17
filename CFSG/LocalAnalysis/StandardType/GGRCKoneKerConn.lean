@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRCKoneHyps
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -9,107 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nC2c_reflTransGen_map {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
-    (f : α → β) (h : ∀ a b, r a b → s (f a) (f b)) :
-    ∀ a b, Relation.ReflTransGen r a b → Relation.ReflTransGen s (f a) (f b) := by
-  intro a b hab
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact ih.tail (h _ _ hbc)
-
-private theorem l05nC2c_reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hsymm : ∀ a b, r a b → r b a) :
-    ∀ a b, Relation.ReflTransGen r a b → Relation.ReflTransGen r b a := by
-  intro a b h
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact (Relation.ReflTransGen.single (hsymm _ _ hbc)).trans ih
-
-private theorem l05nC2c_intCast_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {z : ℤ}
-    (hz : z = -1 ∨ z = -2) : (z : ZMod p) ≠ 0 := by
-  have hp : p.Prime := Fact.out
-  intro h0
-  have hdvd : (p : ℤ) ∣ z := (ZMod.intCast_zmod_eq_zero_iff_dvd z p).mp h0
-  have hnat : p ∣ z.natAbs := by
-    have := Int.natAbs_dvd_natAbs.mpr hdvd
-    simpa using this
-  rcases hz with rfl | rfl
-  · exact hp.not_dvd_one (by simpa using hnat)
-  · have h2 : p ∣ 2 := by simpa using hnat
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-
-private theorem l05nC2c_A_ne_six (n : ℕ) (u v : Fin n) : CoxeterMatrix.A n u v ≠ 6 := by
-  intro h
-  simp only [CoxeterMatrix.A, Matrix.of_apply] at h
-  split_ifs at h <;> omega
-
-private theorem l05nC2c_B_ne_six (n : ℕ) (u v : Fin n) : CoxeterMatrix.B n u v ≠ 6 := by
-  intro h
-  simp only [CoxeterMatrix.B, Matrix.of_apply] at h
-  split_ifs at h <;> omega
-
-private theorem l05nC2c_D_ne_six (n : ℕ) (u v : Fin n) : ggCoxeterMatrixD n u v ≠ 6 := by
-  intro h
-  rw [ggCoxeterMatrixD_apply] at h
-  split_ifs at h <;> omega
-
-private theorem l05nC2c_E6_ne_six (u v : Fin 6) : CoxeterMatrix.E₆ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem l05nC2c_E7_ne_six (u v : Fin 7) : CoxeterMatrix.E₇ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem l05nC2c_E8_ne_six (u v : Fin 8) : CoxeterMatrix.E₈ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem l05nC2c_F4_ne_six (u v : Fin 4) : CoxeterMatrix.F₄ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem l05nC2c_weylMatrix_ne_six {Γ : Type} [Fintype Γ] {M : CoxeterMatrix Γ}
-    (hM : GGIsWeylMatrix M) (hrk : 3 ≤ Fintype.card Γ) (i j : Γ) : M.M i j ≠ 6 := by
-  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ |
-    ⟨e, h⟩
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_A_ne_six n _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_B_ne_six n _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_D_ne_six n _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_E6_ne_six _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_E7_ne_six _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_E8_ne_six _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact l05nC2c_F4_ne_six _ _
-  · exfalso
-    have hc : Fintype.card Γ = 2 := (Fintype.card_congr e).symm.trans (Fintype.card_fin 2)
-    omega
-
-private theorem l05nC2c_intCartan_ne {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
-    {Γ : Type} [Fintype Γ] {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (hM : GGIsWeylMatrix M) (hrk : 3 ≤ Fintype.card Γ) (hC : GGIntCartan M C)
-    {i j : Γ} (hij : i ≠ j) (hlab : M.M i j ≠ 2) :
-    (C i j : ZMod p) ≠ 0 ∧ (C j i : ZMod p) ≠ 0 := by
-  rcases hC.entries hij with ⟨hm2, -, -⟩ | ⟨hm3, h1, h2⟩ | ⟨hm4, h1 | h1⟩ | ⟨hm6, h1 | h1⟩
-  · exact absurd hm2 hlab
-  · exact ⟨by rw [h1]; exact l05nC2c_intCast_ne_zero hp2 (Or.inl rfl),
-      by rw [h2]; exact l05nC2c_intCast_ne_zero hp2 (Or.inl rfl)⟩
-  · exact ⟨by rw [h1.1]; exact l05nC2c_intCast_ne_zero hp2 (Or.inl rfl),
-      by rw [h1.2]; exact l05nC2c_intCast_ne_zero hp2 (Or.inr rfl)⟩
-  · exact ⟨by rw [h1.1]; exact l05nC2c_intCast_ne_zero hp2 (Or.inr rfl),
-      by rw [h1.2]; exact l05nC2c_intCast_ne_zero hp2 (Or.inl rfl)⟩
-  · exact absurd hm6 (l05nC2c_weylMatrix_ne_six hM hrk i j)
-  · exact absurd hm6 (l05nC2c_weylMatrix_ne_six hM hrk i j)
 
 theorem ggRC_kone_ker_conn (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B Bs : Subgroup G}
@@ -182,14 +84,14 @@ theorem ggRC_kone_ker_conn (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
       omega
     have hstepL : ∀ u v : Λ, (u ≠ v ∧ ML.M u v ≠ 2) → R (some u) (some v) := by
       rintro u v ⟨huv, hMuv⟩
-      have hne := l05nC2c_intCartan_ne hp2 hWL hrk hCL huv hMuv
+      have hne := ggQ2mcr_intCartan_ne hp2 hWL hrk hCL huv hMuv
       exact ⟨by rw [hL u v]; exact hne.1, by rw [hL v u]; exact hne.2⟩
     have hsome : ∀ i j : Λ, Relation.ReflTransGen R (some i) (some j) := fun i j =>
-      l05nC2c_reflTransGen_map (some) hstepL i j (ggRC_weyl_connected hWL i j)
+      ggQ2mcr_reflTransGen_map (some) hstepL i j (ggRC_weyl_connected hWL i j)
     have hstepK : ∀ u v : Option {i : Λ // i ≠ b},
         (u ≠ v ∧ MK.M u v ≠ 2) → R (u.map Subtype.val) (v.map Subtype.val) := by
       rintro u v ⟨huv, hMuv⟩
-      have hne := l05nC2c_intCartan_ne hp2 hWK (by rw [hcardMK]; exact hrk) hCK huv hMuv
+      have hne := ggQ2mcr_intCartan_ne hp2 hWK (by rw [hcardMK]; exact hrk) hCK huv hMuv
       refine ⟨?_, ?_⟩
       · have e : α (u.map Subtype.val) (h (v.map Subtype.val)) = (CK u v : ZMod p) := by
           simpa using hK u v
@@ -200,7 +102,7 @@ theorem ggRC_kone_ker_conn (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
     obtain ⟨j₀, hj₀⟩ := Fintype.exists_ne_of_one_lt_card (by omega : 1 < Fintype.card Λ) b
     let j : {i : Λ // i ≠ b} := ⟨j₀, hj₀⟩
     have hnone : Relation.ReflTransGen R none (some j₀) := by
-      have hpath := l05nC2c_reflTransGen_map
+      have hpath := ggQ2mcr_reflTransGen_map
         (fun o : Option {i : Λ // i ≠ b} => o.map Subtype.val) hstepK none (some j)
         (ggRC_weyl_connected hWK none (some j))
       simpa using hpath

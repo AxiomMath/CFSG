@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.FrameRel
-public import CFSG.Sporadic.Co2Smith.Sp6PresCheck
+import CFSG.Certificates.Kernel.Co2SmithS.RowsSound
+public import Certificates.Certificate10085
+public meta import Certificates.Data.CFSGNative.Co2Smith.Sp6Pres
 
 public section
 
@@ -25,7 +27,7 @@ theorem sp6Check_parts :
         Native.mRows seedRowsArr [2]) = true ∧
       (Native.wRows (Native.sp6LetterRows seedRowsArr) (Native.sp6Wb.map Native.sCode) ==
         Native.mRows seedRowsArr [3]) = true := by
-  have h := sp6Check_ok
+  have h := Certificates.certificate10085
   simp only [Native.sp6Check, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -66,16 +68,6 @@ theorem lWord_sp6_eq
     lWord_val sp6Letters w' (fun k hk => sp6Letters_size ▸ hw' k hk)]
   exact congrArg (rowsMatrix 22) (beq_iff_eq.mp h)
 
-theorem sCode_lt (l : Fin 8 × Bool) : Native.sCode l < 16 := by
-  obtain ⟨i, b⟩ := l
-  have := i.isLt
-  cases b <;> simp [Native.sCode] <;> omega
-
-theorem sCode_mem_lt (w : List (Fin 8 × Bool)) : ∀ k ∈ w.map Native.sCode, k < 16 := by
-  intro k hk
-  obtain ⟨l, -, rfl⟩ := List.mem_map.mp hk
-  exact sCode_lt l
-
 theorem sp6Letters_inv
     (i : ℕ) (hi : i < 8) :
     sp6Letters.elt (2 * i + 1) = (sp6Letters.elt (2 * i))⁻¹ := by
@@ -113,7 +105,7 @@ theorem lift_sp6Gen_rel
   apply Subtype.ext
   rw [lift_sp6Gen_mk, Subgroup.coe_one]
   have h := List.all_eq_true.mp sp6Check_parts.2.1 r hr
-  exact lWord_sp6_eq (w' := []) (sCode_mem_lt r) (by simp) h
+  exact lWord_sp6_eq (w' := []) (KC.Co2SmithS.map_sCode_lt r) (by simp) h
 
 theorem lift_sp6Gen_comm
     (i : Fin 8) :
@@ -121,7 +113,7 @@ theorem lift_sp6Gen_comm
   apply Subtype.ext
   rw [lift_sp6Gen_mk, sp6Gen_val]
   have h := List.all_eq_true.mp sp6Check_parts.2.2.1 i (List.mem_finRange i)
-  rw [lWord_sp6_eq (sCode_mem_lt _) (by intro k hk; simp at hk; omega) h]
+  rw [lWord_sp6_eq (KC.Co2SmithS.map_sCode_lt _) (by intro k hk; simp at hk; omega) h]
   simp only [lWord, mul_one]
 
 theorem lift_sp6Gen_mix
@@ -131,7 +123,7 @@ theorem lift_sp6Gen_mix
     ((FreeGroup.lift sp6Gen (FreeGroup.mk w) : S0) : K) = mWord [l] := by
   rw [lift_sp6Gen_mk]
   apply eq_of_val_eq
-  rw [lWord_val sp6Letters _ (fun k hk => sp6Letters_size ▸ sCode_mem_lt w k hk),
+  rw [lWord_val sp6Letters _ (fun k hk => sp6Letters_size ▸ KC.Co2SmithS.map_sCode_lt w k hk),
     mWord_val [l] (by rcases hl with rfl | rfl <;> simp)]
   exact congrArg (rowsMatrix 22) (beq_iff_eq.mp h)
 

@@ -134,8 +134,8 @@ theorem rootSL2_HSL_mem_rationalComponent_of_entrywise_step
         (rootChar (b⁻¹) (Pi.single j 1))⁻¹ := by
       rw [show -(Pi.single j 1 : Fin τ.rank → ℤ) = 0 - Pi.single j 1 by simp,
         rootChar_sub, rootChar_zero, one_mul]
-    rw [hneg, rootChar_inv_apply, inv_inv,
-      CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single]
+    rw [hneg, HardMathSupport.C14Torus.rootChar_inv_left, inv_inv,
+      RankThree.PartOne.KE.CTTorus.rootChar_single]
   have hmodel_diag : rootDiagUnit τ b ∈ S.D.model := by
     refine S.D.mem_model.2 ⟨?_, ?_⟩
     · exact hSL2 ▸ CFSG.LieType.Chevalley.rootSL2_mem_adjointGroup γ (HSL t)

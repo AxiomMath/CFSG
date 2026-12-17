@@ -27,9 +27,6 @@ structure Core (G : Type) [Group G] [Finite G] (T L I : Subgroup G) (n : ℕ)
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G}
 
 omit [Finite G] in
-theorem lOf_le_L : LOf L V₁ ≤ L := (perfectCore_le _).trans inf_le_left
-
-omit [Finite G] in
 theorem lOf_le_G₁ : LOf L V₁ ≤ Subgroup.normalizer (V₁ : Set G) :=
   (perfectCore_le _).trans inf_le_right
 
@@ -88,10 +85,10 @@ theorem mem_U_of_theta_mem_Qv (l : ↥L) (hl : C.St.D.θ l ∈ Qv (vE (GaloisFie
   rwa [mul_inv_cancel_left] at h4
 
 theorem theta_mem_Pt (k : ↥(LOf L V₁)) :
-    C.St.D.θ ⟨k, lOf_le_L k.2⟩ ∈ Pt (vE (GaloisField 2 n) 0) :=
+    C.St.D.θ ⟨k, SecA.lOf_le_L k.2⟩ ∈ Pt (vE (GaloisField 2 n) 0) :=
   C.St.theta_mem_Pt_of_normalizer _ (lOf_le_G₁ k.2)
 
-theorem theta_entry00 (k : ↥(LOf L V₁)) : (C.St.D.θ ⟨k, lOf_le_L k.2⟩).1 0 0 = 1 := by
+theorem theta_entry00 (k : ↥(LOf L V₁)) : (C.St.D.θ ⟨k, SecA.lOf_le_L k.2⟩).1 0 0 = 1 := by
   set H : Subgroup G := L ⊓ Subgroup.normalizer (V₁ : Set G) with hH
   have hne : ∀ h : ↥H, (C.St.D.θ ⟨h, h.2.1⟩).1 0 0 ≠ 0 := fun h =>
     left_ne_zero_of_mul_eq_one (entry00_mul_det_blk22 (C.St.theta_mem_Pt_of_normalizer _ h.2.2))
@@ -116,19 +113,19 @@ theorem theta_entry00 (k : ↥(LOf L V₁)) : (C.St.D.θ ⟨k, lOf_le_L k.2⟩).
   have h1 : f h = 1 := Group.Abelianization.commutator_le_ker f hh
   have h2 := congrArg Units.val h1
   simp only [f, MonoidHom.coe_mk, OneHom.coe_mk, Units.val_mk0, Units.val_one] at h2
-  have h3 : (⟨(h : G), h.2.1⟩ : ↥L) = ⟨k, lOf_le_L k.2⟩ := Subtype.ext hhk
+  have h3 : (⟨(h : G), h.2.1⟩ : ↥L) = ⟨k, SecA.lOf_le_L k.2⟩ := Subtype.ext hhk
   rwa [h3] at h2
 
-theorem theta_mem_Pt1 (k : ↥(LOf L V₁)) : C.St.D.θ ⟨k, lOf_le_L k.2⟩ ∈ Pt1 (GaloisField 2 n) :=
+theorem theta_mem_Pt1 (k : ↥(LOf L V₁)) : C.St.D.θ ⟨k, SecA.lOf_le_L k.2⟩ ∈ Pt1 (GaloisField 2 n) :=
   ⟨C.theta_mem_Pt k, C.theta_entry00 k⟩
 
 @[expose] noncomputable def alpha : ↥(LOf L V₁) →* SL(2, GaloisField 2 n) :=
-  blkHom.comp ((C.St.D.θ.comp (Subgroup.inclusion lOf_le_L)).codRestrict
+  blkHom.comp ((C.St.D.θ.comp (Subgroup.inclusion SecA.lOf_le_L)).codRestrict
     (Pt1 (GaloisField 2 n)) C.theta_mem_Pt1)
 
 theorem coe_alpha (k : ↥(LOf L V₁)) :
     ((C.alpha k : SL(2, GaloisField 2 n)) : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)) =
-      blk22 (C.St.D.θ ⟨k, lOf_le_L k.2⟩).1 := rfl
+      blk22 (C.St.D.θ ⟨k, SecA.lOf_le_L k.2⟩).1 := rfl
 
 theorem alpha_surjective : Function.Surjective C.alpha := by
   intro M
@@ -164,7 +161,7 @@ theorem alpha_surjective : Function.Surjective C.alpha := by
     exact ⟨k', hk', rfl⟩
   refine ⟨⟨k', hkK⟩, Subtype.ext ?_⟩
   rw [C.coe_alpha]
-  have : (⟨((⟨(k' : G), hkK⟩ : ↥(LOf L V₁)) : G), lOf_le_L hkK⟩ : ↥L) = k' := rfl
+  have : (⟨((⟨(k' : G), hkK⟩ : ↥(LOf L V₁)) : G), SecA.lOf_le_L hkK⟩ : ↥L) = k' := rfl
   rw [this, hk'θ]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blk22, blk_coe]
@@ -195,8 +192,8 @@ theorem pCoreOf_lOf_le_U :
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).comap_of_injective L.subtype
       Subtype.val_injective).map _
   have hPQ := normal_two_le_Qv P hPPt hPn hP2
-  exact C.mem_U_of_theta_mem_Qv ⟨y, lOf_le_L hyK⟩
-    (hPQ ⟨⟨y, lOf_le_L hyK⟩, Subgroup.mem_subgroupOf.2 hy, rfl⟩)
+  exact C.mem_U_of_theta_mem_Qv ⟨y, SecA.lOf_le_L hyK⟩
+    (hPQ ⟨⟨y, SecA.lOf_le_L hyK⟩, Subgroup.mem_subgroupOf.2 hy, rfl⟩)
 
 end Core
 

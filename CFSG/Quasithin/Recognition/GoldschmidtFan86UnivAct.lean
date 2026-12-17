@@ -163,3 +163,34 @@ theorem ofB_smul_inl (h b : B) :
   rw [map_mul]
 
 end CFSG.Quasithin.Fan86.Univ
+
+end
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem dist_smul_le (g : X.Universal) (u w : Vtx X) :
+    X.treeGraph.dist (g • u) (g • w) ≤ X.treeGraph.dist u w := by
+  obtain ⟨p, hp⟩ := (treeGraph_connected X).exists_walk_length_eq_dist u w
+  let f : X.treeGraph →g X.treeGraph := ⟨(g • ·), fun h => (adj_smul X g _ _).2 h⟩
+  calc X.treeGraph.dist (g • u) (g • w) ≤ (p.map f).length := SimpleGraph.dist_le _
+    _ = X.treeGraph.dist u w := by rw [SimpleGraph.Walk.length_map, hp]
+
+end CFSG.Quasithin.MS93.PU
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem dist_smul (g : X.Universal) (u w : Vtx X) :
+    X.treeGraph.dist (g • u) (g • w) = X.treeGraph.dist u w := by
+  refine le_antisymm (dist_smul_le X g u w) ?_
+  have := dist_smul_le X g⁻¹ (g • u) (g • w)
+  rwa [inv_smul_smul, inv_smul_smul] at this
+
+end CFSG.Quasithin.MS93.PU

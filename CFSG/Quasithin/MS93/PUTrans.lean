@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.PUEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,7 +20,7 @@ variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmal
 theorem PU.map_ofA_map_conj_ofA (N : Subgroup A) [hN : N.Normal] (a : A) :
     (N.map X.ofA).map (MulAut.conj (X.ofA a)).toMonoidHom = N.map X.ofA := by
   ext x
-  rw [PU.mem_map_conj]
+  rw [mem_map_conj_iff']
   constructor
   · rintro ⟨n, hn, hx⟩
     refine ⟨a * n * a⁻¹, hN.conj_mem n hn a, ?_⟩
@@ -34,7 +35,7 @@ theorem transN_smul_baseA (N : Subgroup A) [N.Normal] (g : X.Universal) :
   show (N.map X.ofA).map
     (MulAut.conj (Quotient.out (g : X.Universal ⧸ X.ofA.range))).toMonoidHom = _
   obtain ⟨⟨_, a, rfl⟩, ha⟩ := QuotientGroup.mk_out_eq_mul X.ofA.range g
-  rw [ha, PU.map_conj_mul, PU.map_ofA_map_conj_ofA]
+  rw [ha, map_conj_mul_eq, PU.map_ofA_map_conj_ofA]
 
 theorem transN_smul_baseB (N : Subgroup A) (g : X.Universal) : transN X N (g • baseB X) = ⊥ := by
   rw [smul_baseB]
@@ -42,13 +43,13 @@ theorem transN_smul_baseB (N : Subgroup A) (g : X.Universal) : transN X N (g •
 
 theorem transN_baseA (N : Subgroup A) [N.Normal] : transN X N (baseA X) = N.map X.ofA := by
   have := transN_smul_baseA X N 1
-  rwa [one_smul, PU.map_conj_one] at this
+  rwa [one_smul, map_conj_one'] at this
 
 theorem transN_smul (N : Subgroup A) [N.Normal] (h : X.Universal) (α : Vtx X) :
     transN X N (h • α) = (transN X N α).map (MulAut.conj h).toMonoidHom := by
   by_cases hα : IsMVtx X α
   · obtain ⟨g, rfl⟩ := (PU.isMVtx_iff X).1 hα
-    rw [smul_smul, transN_smul_baseA, transN_smul_baseA, PU.map_conj_mul]
+    rw [smul_smul, transN_smul_baseA, transN_smul_baseA, map_conj_mul_eq]
   · obtain ⟨g, rfl⟩ := (PU.not_isMVtx_iff X).1 hα
     rw [smul_smul, transN_smul_baseB, transN_smul_baseB, Subgroup.map_bot]
 

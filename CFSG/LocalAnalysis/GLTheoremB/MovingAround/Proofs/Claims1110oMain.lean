@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110oInner
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110oKac
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.RationalTypeAModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -124,9 +125,9 @@ theorem e8TwoFive_outerE_card_ne {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
     Nat.card (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) ≠ 174182400 := by
   have h5L : ((5 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_five
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_five
       (ringChar_ne_of_pow_eq_one Nat.prime_five hap h1)
-  have hTp : rootDiagUnit Tag.E8 a ^ 5 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E8 a ^ 5 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨f, hf, -, hlie⟩ :=
     lieModel_rationalComponent_of_outer_E8 S Nat.prime_five h5L hT hTp i h6 hn hout
   exact card_lieModel_twistedE6_ne_d4n hlie
@@ -146,9 +147,9 @@ theorem e8TwoFiveRatNotD4_holds : E8TwoFiveRatNotD4 := by
     exact (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 hdvd
   have : CharP L 2 := hr2 ▸ hchar
   have h5L : ((5 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_five
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_five
       (ringChar_ne_of_pow_eq_one Nat.prime_five hap h1)
-  have hTp : rootDiagUnit Tag.E8 a ^ 5 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E8 a ^ 5 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

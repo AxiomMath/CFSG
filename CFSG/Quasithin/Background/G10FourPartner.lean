@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G10FourSetup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -151,7 +152,7 @@ theorem partner_contradiction (hyp : G101Hyp B Γ v₁ W X X₀) (U : Submodule 
   have hel : (e : V) = l • c' := by
     rw [← hl, hmove]
     abel
-  rcases g10Four_zmod_two_cases l with rfl | rfl
+  rcases zmod2_cases l with rfl | rfl
   · apply he0
     apply Subtype.ext
     rw [hel, zero_smul]

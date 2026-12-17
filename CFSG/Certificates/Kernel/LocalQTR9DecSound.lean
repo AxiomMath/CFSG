@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTR9ConjSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadListCheck
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -29,7 +33,7 @@ theorem v3n (a b c d e f : ℕ) :
 theorem m3n (a b c d : ℕ) : (a * b + 2 * (c * d)) % 3 = ((a : ZMod 3) * b - c * d).val :=
   val_of (by
     push_cast
-    linear_combination ((c : ZMod 3) * d) * three_eq)
+    linear_combination ((c : ZMod 3) * d) * three_eq_zero)
 
 theorem mulK_dec (x y : ℕ) : mulK x y = codeR (rmul (dec x) (dec y)) := by
   rw [mulK_eq, codeR_eq]
@@ -47,7 +51,7 @@ theorem detK_dec (x : ℕ) : detK x = (rdet (dec x)).val := by
   push_cast
   simp only [rdet, dec]
   linear_combination ((ent x 0 : ZMod 3) * ent x 5 * ent x 7 + (ent x 1 : ZMod 3) * ent x 3 * ent x 8 +
-    (ent x 2 : ZMod 3) * ent x 4 * ent x 6) * three_eq
+    (ent x 2 : ZMod 3) * ent x 4 * ent x 6) * three_eq_zero
 
 theorem pwK_dec (x n : ℕ) : pwK x n = codeR (rpw (dec x) n) := by
   induction n with
@@ -68,7 +72,7 @@ theorem commK_dec (x y : ℕ) : commK x y = true ↔ rmul (dec x) (dec y) = rmul
   rw [commK, mulK_dec, mulK_dec, beq_codeR]
 
 theorem invoK_dec (x : ℕ) : invoK x = true ↔ x ≠ oneK ∧ rmul (dec x) (dec x) = rone := by
-  rw [invoK, P.andB_iff, P.notB_iff, P.beq_iff, P.beq_iff, mulK_dec, oneK_eq, codeR_eq_iff]
+  rw [invoK, P.andB_iff, P.notB_iff, beq_eq_true, beq_eq_true, mulK_dec, oneK_eq, codeR_eq_iff]
 
 theorem rpw_succ' (x : R9) (n : ℕ) : rpw x (n + 1) = rmul (rpw x n) x := by
   induction n with
@@ -97,7 +101,7 @@ theorem pwB_step (x e nb : ℕ) : ∀ k ≤ nb, e < 2 ^ nb →
     rfl
   | k + 1, hk, he => by
     change CFSG.KC.Loop.strictN (mulK _ _) _ = _
-    rw [pwB_step x e nb k (by omega) he, strictN_eq, mulK_dec, dec_codeR, ← rpw_add, P.bit_eq]
+    rw [pwB_step x e nb k (by omega) he, KS.Ord.strictN_eqO, mulK_dec, dec_codeR, ← rpw_add, CoPair.blt_land_shiftLeft]
     have hm : nb - k = (nb - 1 - k) + 1 := by omega
     have hd : e / 2 ^ (nb - k) + e / 2 ^ (nb - k) + e / 2 ^ (nb - 1 - k) % 2 =
         e / 2 ^ (nb - (k + 1)) := by

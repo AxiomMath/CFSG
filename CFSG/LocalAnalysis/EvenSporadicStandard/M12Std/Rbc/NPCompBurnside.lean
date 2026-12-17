@@ -2,21 +2,13 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.CyclicOddComplement
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M12Std.Rbc
 
 open Subgroup
-
-private theorem eq_of_ne_one_of_card_le_two {α : Type*} [Group α] [Finite α]
-    (hcard : Nat.card α ≤ 2) {a b : α} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have h3 : ({1, a, b} : Set α).ncard = 3 := by
-    rw [Set.ncard_eq_three]
-    exact ⟨1, a, b, fun h => ha h.symm, fun h => hb h.symm, hab, rfl⟩
-  have hle : ({1, a, b} : Set α).ncard ≤ Nat.card α := Set.ncard_le_card _
-  omega
 
 theorem card_eq_card_sylow_of_oddCore_eq_bot {M : Type*} [Group M] [Finite M]
     (hO : CFSG.oddCore M = ⊥) (P : Sylow 2 M) (hP : IsCyclic ↥(P : Subgroup M)) :
@@ -45,11 +37,11 @@ theorem card_eq_card_sylow_of_oddCore_eq_bot {M : Type*} [Group M] [Finite M]
 theorem oddCore_eq_bot_of_normal {K : Type*} [Group K] [Finite K] (hO : CFSG.oddCore K = ⊥)
     (N : Subgroup K) [N.Normal] : CFSG.oddCore ↥N = ⊥ := by
   have hO2 : CFSG.pPrimeCore 2 K = ⊥ :=
-    (CFSG.EvenSporadicStandard.Solomon78.oddCore_eq_pPrimeCore_two' K).symm.trans hO
+    (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two K).symm.trans hO
   have hs : N.IsSubnormal := (inferInstance : N.Normal).isSubnormal
   have hle := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal (G := K) hs
   rw [hO2, le_bot_iff] at hle
-  rw [CFSG.EvenSporadicStandard.Solomon78.oddCore_eq_pPrimeCore_two']
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact (Subgroup.map_eq_bot_iff_of_injective (H := CFSG.pPrimeCore 2 N)
     N.subtype_injective).1 hle
 

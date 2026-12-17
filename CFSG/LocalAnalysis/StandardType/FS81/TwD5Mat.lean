@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Split
 public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Mat
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvOrth
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -41,7 +43,7 @@ theorem Basis3.stabMatHyp_xg {G : Type} [Group G] [Finite G] {n : ℕ} (B : Basi
     have himg := B.conj_b_of_mulVec_single hg hc
     rw [hb0] at himg
     have hgb : g ∈ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
-      refine mem_normalizer_zpowers_of_conj ?_
+      refine CFSG.mem_normalizer_zpowers_of_conj_mem ?_
       rw [himg]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers b₀) _
     rw [← hN]

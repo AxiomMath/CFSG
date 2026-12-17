@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.OddCentralizerFree
 public import CFSG.ClassicalInvolution.Q3.WeakBalance
 public import CFSG.ClassicalInvolution.Q3.ClassicalFundamentalModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem oddCoreFreeInvolutions_of_oddCoreFree {G : Type} [Group G] [Finite G] {S
     (h : OddCoreFree S) : OddCoreFreeInvolutions S := by
   intro s hs hss
   have hss' : (⟨s, hs⟩ : S) * ⟨s, hs⟩ = 1 := Subtype.ext hss
-  rw [← map_centralizer_subtype hs, ← map_oddCoreIn_subtype, h _ hss', Subgroup.map_bot]
+  rw [← RankThree.PartOne.KFU.map_centralizer_subtype hs, ← map_oddCoreIn_subtype, h _ hss', Subgroup.map_bot]
 
 theorem OddCoreFree.of_mulEquiv {P P' : Type} [Group P] [Finite P] [Group P'] [Finite P']
     (e : P ≃* P') (h : OddCoreFree P') : OddCoreFree P := by
@@ -112,7 +113,7 @@ theorem oddCoreFree_of_isQuasisimple {P : Type} [Group P] [Finite P]
     have hSn : S.Normal :=
       Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (normalizer_oddCoreIn ⊤))
     have hSodd : Odd (Nat.card S) := odd_card_oddCoreIn _
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hP S with hc | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hP S with hc | htop
     · have hle : S ≤ oddCoreIn (Subgroup.centralizer ({x} : Set P)) := by
         refine le_oddCoreIn_of_normalizes ?_ ?_ hSodd
         · intro g hg
@@ -133,7 +134,7 @@ theorem oddCoreFree_of_isQuasisimple {P : Type} [Group P] [Finite P]
 theorem isQuasisimple_of_centralQuotient {K P : Type} [Group K] [Group P]
     (hK : CFSG.Open.IsQuasisimple K) (ψ : K →* P) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center K) : CFSG.Open.IsQuasisimple P :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm
     (CFSG.ComponentClassification.Quasisimple.central_quotient hK ψ.ker hker)
 
@@ -163,10 +164,6 @@ theorem ker_comp_le_center {K X : Type} [Group K] [Group X] (φ : K →* X)
 
 section SL23
 
-private theorem sl23_center : ∀ g : SL(2, ZMod 3), (∀ y : SL(2, ZMod 3), y * g = g * y) →
-    g = 1 ∨ g = -1 := by
-  decide +kernel
-
 private theorem sl23_secondCenter : ∀ g : SL(2, ZMod 3),
     (∀ h : SL(2, ZMod 3), ⁅g, h⁆ = 1 ∨ ⁅g, h⁆ = -1) → g = 1 ∨ g = -1 := by
   decide +kernel
@@ -175,34 +172,22 @@ private theorem sl23_selfCentralizing : ∀ g : SL(2, ZMod 3),
     (∀ q : SL(2, ZMod 3), q ^ 4 = 1 → ⁅g, q⁆ = 1 ∨ ⁅g, q⁆ = -1) → g ^ 4 = 1 := by
   decide +kernel
 
-private theorem sl23_quaternionComm : ∀ q h : SL(2, ZMod 3), q ^ 4 = 1 → h ^ 4 = 1 →
-    ⁅q, h⁆ = 1 ∨ ⁅q, h⁆ = -1 := by
-  decide +kernel
-
-private theorem sl23_sq_one : ∀ s : SL(2, ZMod 3), s * s = 1 → s = 1 ∨ s = -1 := by
-  decide +kernel
-
-private theorem sl23_neg_central : ∀ s : SL(2, ZMod 3), s * (-1) = (-1) * s := by
-  decide +kernel
-
-private theorem sl23_neg_mul_neg : (-1 : SL(2, ZMod 3)) * (-1) = 1 := by decide +kernel
-
 theorem sl23_second_center {X : Type} [Group X] (φ : SL(2, ZMod 3) →* X)
     (hφ : φ.ker ≤ Subgroup.center SL(2, ZMod 3)) :
     ∀ g : SL(2, ZMod 3), (∀ h : SL(2, ZMod 3), ⁅g, h⁆ ∈ φ.ker) →
       g ∈ Subgroup.center SL(2, ZMod 3) := by
   intro g hg
   have h1 : ∀ h : SL(2, ZMod 3), ⁅g, h⁆ = 1 ∨ ⁅g, h⁆ = -1 := fun h =>
-    sl23_center _ (fun y => Subgroup.mem_center_iff.mp (hφ (hg h)) y)
+    sl23_center_decide _ (fun y => Subgroup.mem_center_iff.mp (hφ (hg h)) y)
   rcases sl23_secondCenter g h1 with rfl | rfl
   · exact Subgroup.one_mem _
-  · exact Subgroup.mem_center_iff.mpr fun y => sl23_neg_central y
+  · exact Subgroup.mem_center_iff.mpr fun y => neg_one_central y
 
 theorem oddCoreFree_of_sl23 {P : Type} [Group P] [Finite P] (ψ : SL(2, ZMod 3) →* P)
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center SL(2, ZMod 3)) :
     OddCoreFree P := by
   have hkerpm : ∀ x ∈ ψ.ker, x = 1 ∨ x = -1 := fun x hx =>
-    sl23_center _ (fun y => Subgroup.mem_center_iff.mp (hker hx) y)
+    sl23_center_decide _ (fun y => Subgroup.mem_center_iff.mp (hker hx) y)
   set V : Subgroup P := sl2ThreeQ.map ψ with hV
   have hVn : V.Normal := sl2ThreeQ_normal.map ψ hψ
   have hV2 : IsPGroup 2 V :=
@@ -224,22 +209,22 @@ theorem oddCoreFree_of_sl23 {P : Type} [Group P] [Finite P] (ψ : SL(2, ZMod 3) 
     have e : h ^ 4 = (h * h) * (h * h) := by simp [pow_succ, mul_assoc]
     rcases hkerpm _ hh2 with h' | h'
     · rw [e, h', one_mul]
-    · rw [e, h', sl23_neg_mul_neg]
+    · rw [e, h', neg_one_mul_self]
   have hs_cent : ψ h ∈ Subgroup.centralizer (V : Set P) := by
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨q, hq, rfl⟩
     have hqh : ⁅q, h⁆ ∈ ψ.ker := by
       by_cases hneg : (-1 : SL(2, ZMod 3)) ∈ ψ.ker
-      · rcases sl23_quaternionComm q h (mem_sl2ThreeQ_iff.mp hq) hhs with h' | h'
+      · rcases comm_fourth_central q h (mem_sl2ThreeQ_iff.mp hq) hhs with h' | h'
         · rw [h']; exact ψ.ker.one_mem
         · rw [h']; exact hneg
       · have hh1 : h * h = 1 := by
           rcases hkerpm _ hh2 with h' | h'
           · exact h'
           · exact absurd (h' ▸ hh2) hneg
-        rcases sl23_sq_one h hh1 with h' | h'
+        rcases eq_of_mul_self h hh1 with h' | h'
         · rw [h']; simp
-        · rw [h', commutatorElement_def, sl23_neg_central q]
+        · rw [h', commutatorElement_def, neg_one_central q]
           group
           exact ψ.ker.one_mem
     rw [MonoidHom.mem_ker, map_commutatorElement] at hqh

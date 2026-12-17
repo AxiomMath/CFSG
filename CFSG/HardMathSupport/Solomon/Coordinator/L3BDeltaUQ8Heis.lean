@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutCommon
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalHeis
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -28,7 +29,7 @@ theorem coe_Xg : ((Xg ω : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) = hX (ω : 
 
 theorem coe_Pg : ((Pg : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) = hP := by
   ext i j
-  rw [Pg, coe_unitaryPermGL, permMatrix_apply']
+  rw [Pg, coe_unitaryPermGL, permMatrix_apply]
   simp only [hP, Matrix.of_apply]
   have : ((finRotate 3)⁻¹ i = j) ↔ i = j + 1 := by
     rw [Equiv.Perm.inv_eq_iff_eq, finRotate_apply]

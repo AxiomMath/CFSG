@@ -29,7 +29,7 @@ theorem sec5cn_mem_normalizer_of_le {K : Subgroup G} {m : G} (hle : K ≤ CFSG.c
     simpa only [CFSG.conjugate] using
       (Subgroup.card_map_of_injective (K := K) (f := (MulAut.conj m⁻¹).toMonoidHom)
         (MulAut.conj m⁻¹).injective).le
-  exact (sec5b513_conjugate_eq_iff).mp (Subgroup.eq_of_le_of_card_ge hle hcard).symm
+  exact (sec63P_conjugate_eq_iff).mp (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
 theorem sec5cn_le_conjugate (c : Sec5HCtx G t L S z r B A K₁ K₂ h) {m : G}
     (hmz : m ∈ centralizer ({z} : Set G)) (hKL : K₁ ⊔ K₂ ≤ CFSG.conjugate L m) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NextBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -129,7 +130,7 @@ theorem isPGroup : IsPGroup 2 U' :=
 
 theorem isSylowOf : CFSG.ABGLocalTools.IsSylowOf 2 U' (normalizer (U : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP, hUP⟩ := exists_isSylowOf_le_of_isPGroup hD.le hD.isPGroup
+  obtain ⟨P, hP, hUP⟩ := LocalAnalysis.RankThreeTheoremC.zje_exists_isSylowOf_ge hD.le hD.isPGroup
   have hle : Nat.card P ≤ Nat.card U' := by
     rw [hD.card]
     calc Nat.card P ≤ 2 ^ f * Nat.card U :=
@@ -155,7 +156,7 @@ theorem conj_t_not_mem {x : G} (hx : x ∈ U') (hxU : x ∉ U) : x * t * x⁻¹ 
     mem_normalizer_of_forall_inv_mul_mul_mem fun b hb => by
       rw [H.stage.t_inv, ← H.stage.t_comm (szA₁_le _ hb), mul_assoc, H.stage.t_mul_self, mul_one]
       exact hb
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers H.stage.t_mul_self htN hA with
+  rcases diag_mem_sup_zpowers H.stage.t_mul_self htN hA with
     h1 | h1
   · exact H.stage.conj_not_mem_U₁ x (H.stage.V_le_U₁ (H.stage.le h1))
   · apply hxU

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -8,8 +11,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups Pointwise commutatorElement
 
 namespace Setting
@@ -117,7 +119,7 @@ theorem Y2_le_centralizer_D [Fintype k] (hS : Setting h L η t Q T)
   intro y hy
   have hle : 𝓦₂ ⊔ prodFactorOne ψ₂ ≤ centralizer ({y} : Set G) :=
     sup_le (fun x hx => mem_centralizer_singleton_iff.2
-        (mem_centralizer_iff.1 (hY2 hy) x (mem_sup_left hx)))
+        (mem_centralizer_iff.1 (hY2 hy) x (Subgroup.mem_sup_left hx)))
       (fun x hx => mem_centralizer_singleton_iff.2
         (mem_centralizer_iff.1 (Common.prodFactorOne_le_centralizer ψ₂ hx) y hy).symm)
   exact mem_centralizer_iff.2 fun x hx => mem_centralizer_singleton_iff.1 (hle hx)
@@ -137,7 +139,7 @@ theorem R2G_mem_normalizer_D [Fintype k] (hS : Setting h L η t Q T)
   obtain ⟨y, hy, y', hy', hr⟩ :=
     Common.exists_mul_of_mem ψ₂ (hS.sec3_12_two.2.2.1 hS.R2G_mem_N2)
   have hy'c := hS.Y2_le_centralizer_D hk hψA hψt hZ hk₂ hj hj1 hjC hjY hy'
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   have e : miyamotoR2G h L η * x * (miyamotoR2G h L η)⁻¹ = y * x * y⁻¹ := by
     rw [hr]
     have h1 : x * y' = y' * x := mem_centralizer_iff.1 hy'c x hx
@@ -145,7 +147,7 @@ theorem R2G_mem_normalizer_D [Fintype k] (hS : Setting h L η t Q T)
       _ = y * (x * y') * y'⁻¹ * y⁻¹ := by rw [h1]
       _ = y * x * y⁻¹ := by group
   rw [e]
-  have hyD : y ∈ 𝓦₂ ⊔ prodFactorOne ψ₂ := mem_sup_right hy
+  have hyD : y ∈ 𝓦₂ ⊔ prodFactorOne ψ₂ := Subgroup.mem_sup_right hy
   exact mul_mem (mul_mem hyD hx) (inv_mem hyD)
 
 theorem commutator_D_eq_bot [Fintype k] (hS : Setting h L η t Q T)
@@ -180,9 +182,9 @@ theorem commutator_D_eq_bot [Fintype k] (hS : Setting h L η t Q T)
     Common.conj_mem_prodFactorTwo_of_swap ψ₂ htM hψt₂ hy
   have hvt : t⁻¹ * v * t ∈ 𝓦₂ := by
     rw [← hW2t] at hv
-    exact mem_map_conj_iff.1 hv
+    exact mem_map_conj_iff'.1 hv
   have hc : (t⁻¹ * v * t) * (t⁻¹ * y * t) = (t⁻¹ * y * t) * (t⁻¹ * v * t) :=
-    mem_centralizer_iff.1 (hY2C hyt) _ (mem_sup_left hvt)
+    mem_centralizer_iff.1 (hY2C hyt) _ (Subgroup.mem_sup_left hvt)
   have e : t⁻¹ * (v * y) * t = t⁻¹ * (y * v) * t := by
     calc t⁻¹ * (v * y) * t = (t⁻¹ * v * t) * (t⁻¹ * y * t) := by group
       _ = (t⁻¹ * y * t) * (t⁻¹ * v * t) := hc
@@ -222,7 +224,7 @@ theorem D_inf_eq_bot [Fintype k] (hS : Setting h L η t Q T)
   obtain ⟨w, hw, y, hy, rfl⟩ := hx1'
   have hx2' : t * (w * y) * t⁻¹ ∈ ((𝓦₂ : Subgroup G) : Set G) * (prodFactorOne ψ₂ : Set G) := by
     rw [← e1]
-    exact Common.mem_map_conj_inv_iff.1 hx2
+    exact mem_conjMap.1 hx2
   obtain ⟨w', hw', y', hy', e⟩ := hx2'
   have e' : w * y = (t⁻¹ * w' * t) * (t⁻¹ * y' * t) := by
     calc w * y = t⁻¹ * (t * (w * y) * t⁻¹) * t := by group
@@ -297,7 +299,7 @@ theorem range_diagonalHom_W2_sup_Y1 [Fintype k] (hS : Setting h L η t Q T)
       exact hx
     obtain ⟨w, hw, y, hy, rfl⟩ := hx'
     have e : (⟨w * y, hx⟩ : (𝓦₂ ⊔ prodFactorOne ψ₂ : Subgroup G)) =
-        ⟨w, mem_sup_left hw⟩ * ⟨y, mem_sup_right hy⟩ := rfl
+        ⟨w, Subgroup.mem_sup_left hw⟩ * ⟨y, Subgroup.mem_sup_right hy⟩ := rfl
     rw [e, map_mul]
     refine mul_mem_sup ?_ ?_
     · rw [← hS.F2_inf_C]
@@ -308,7 +310,7 @@ theorem range_diagonalHom_W2_sup_Y1 [Fintype k] (hS : Setting h L η t Q T)
       have := (mem_normalizer_iff.1 htF2 w).1 hwF
       rwa [inv_inv] at this
     · have hyM : y ∈ miyamotoM2G h L η t Q := Common.prodFactorOne_le ψ₂ hy
-      have hδy := Common.range_diagonalHom_le hcomm ht ⟨⟨y, mem_sup_right hy⟩, rfl⟩
+      have hδy := Common.range_diagonalHom_le hcomm ht ⟨⟨y, Subgroup.mem_sup_right hy⟩, rfl⟩
       refine hS.mem_N2_of_mem_M2 hψα₂ hψt₂ ?_ ?_
       · rw [Common.diagonalHom_apply]
         refine mul_mem hyM ?_
@@ -318,7 +320,7 @@ theorem range_diagonalHom_W2_sup_Y1 [Fintype k] (hS : Setting h L η t Q T)
         rw [mul_assoc, hc, inv_mul_cancel_left]
   · refine sup_le (fun a ha => ?_) (fun n hn => ?_)
     · obtain ⟨x, hx, rfl⟩ := hS.exists_W2_of_mem_A2 hk hψA hψt hZ ha
-      exact ⟨⟨x, mem_sup_left hx⟩, by rw [Common.diagonalHom_apply, hti]⟩
+      exact ⟨⟨x, Subgroup.mem_sup_left hx⟩, by rw [Common.diagonalHom_apply, hti]⟩
     · have hnM : n ∈ miyamotoM2G h L η t Q := hS.sec3_12_two.2.2.1 hn
       set a := α₂ ⟨n, hn⟩ with ha
       have hy : ((ψ₂.symm (a, 1) : miyamotoM2G h L η t Q) : G) ∈ prodFactorOne ψ₂ :=
@@ -335,7 +337,7 @@ theorem range_diagonalHom_W2_sup_Y1 [Fintype k] (hS : Setting h L η t Q T)
         apply ψ₂.injective
         rw [map_mul, MulEquiv.apply_symm_apply, hψy', hψα₂ ⟨n, hn⟩ ⟨n, hnM⟩ rfl, ← ha]
         simp
-      refine ⟨⟨_, mem_sup_right hy⟩, ?_⟩
+      refine ⟨⟨_, Subgroup.mem_sup_right hy⟩, ?_⟩
       rw [Common.diagonalHom_apply]
       exact congrArg Subtype.val hprod
 

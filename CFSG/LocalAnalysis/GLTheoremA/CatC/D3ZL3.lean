@@ -144,20 +144,4 @@ end IsSemiDirect
 
 end SemiDirect
 
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] (U : Subgroup G) [Finite U] {x : G}
-    (hx : ∀ u ∈ U, x * u * x⁻¹ ∈ U) : x ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hx h hh, fun hh => ?_⟩
-  let f : U → U := fun u => ⟨x * u * x⁻¹, hx u u.2⟩
-  have hinj : Function.Injective f := by
-    intro u v huv
-    apply Subtype.ext
-    have := congrArg Subtype.val huv
-    simpa [f] using this
-  obtain ⟨u, hu⟩ := Finite.injective_iff_surjective.1 hinj ⟨x * h * x⁻¹, hh⟩
-  have h1 : x * (u : G) * x⁻¹ = x * h * x⁻¹ := congrArg Subtype.val hu
-  have h2 : (u : G) = h := by simpa using h1
-  rw [← h2]; exact u.2
-
 end CFSG.LocalAnalysis.GLTheoremA

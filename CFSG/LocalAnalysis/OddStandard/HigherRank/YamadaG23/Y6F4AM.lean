@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,37 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {C Y : Type} [Group C] [Group Y] {π : C →* Y}
-
-private lemma commutatorElement_mul_central {G : Type*} [Group G] {k k' z z' : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) :
-    ⁅k * z, k' * z'⁆ = ⁅k, k'⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have hz1 : ⁅z, k' * z'⁆ = 1 := by
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      Commute.commutator_eq (Subgroup.mem_center_iff.mp hz k').symm,
-      Commute.commutator_eq (Subgroup.mem_center_iff.mp hz z').symm]
-    group
-  have hk1 : ⁅k, k' * z'⁆ = ⁅k, k'⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      Commute.commutator_eq (Subgroup.mem_center_iff.mp hz' k)]
-    group
-  rw [hz1, hk1]
-  group
-
-private lemma commutator_sup_central_le {G : Type*} [Group G] {K Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅K ⊔ Z, K ⊔ Z⁆ ≤ ⁅K, K⁆ := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨k, hk, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨k', hk', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  rw [commutatorElement_mul_central (hZ hz) (hZ hz')]
-  exact Subgroup.commutator_mem_commutator hk hk'
-
-private lemma commutator_sup_central_eq {G : Type*} [Group G] {K Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅K ⊔ Z, K ⊔ Z⁆ = ⁅K, K⁆ :=
-  le_antisymm (commutator_sup_central_le hZ)
-    (Subgroup.commutator_mono le_sup_left le_sup_left)
 
 private lemma comap_eq_sup_commutator_ker (hπ : Function.Surjective π)
     {B : Subgroup Y} (hB : Group.IsPerfect ↥B) :

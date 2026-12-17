@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Sma
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQTrivType
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusFinite
 import CFSG.LieType.Steinberg.CurtisDatum.TorusSums
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 
 variable {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
   (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Type*} [Field k] [CharP k 2]
-
-private theorem c2slomqml_mul_self_ne_one_of_ne_one {a : k} (ha : a ≠ 1) : a * a ≠ 1 := by
-  rw [← pow_two, sq_ne_one_iff]
-  exact ⟨ha, by simpa [CharTwo.neg_eq] using ha⟩
 
 private theorem c2slomqml_minusWeyl_inv_conj (i : Fin (n - 1))
     {h : spinGroup (quadMinus n K b c)} (hh : h ∈ minusTorus n hirr i) :
@@ -89,7 +86,7 @@ theorem omq_omMinus_dScalar_eq_zero (χ : spinGroup (quadMinus n K b c) → k)
     rw [e, h, inv_inv]
   have hcond : χ h₀ * χ ((minusWeyl n hirr i)⁻¹ * h₀⁻¹ * minusWeyl n hirr i) ≠ 1 := by
     rw [hconj]
-    exact c2slomqml_mul_self_ne_one_of_ne_one hχh₀
+    exact mul_self_ne_one_of_ne_one hχh₀
   exact CFSG.LieType.Steinberg.curtisDatumOf_dScalar_eq_zero_of_conj
     (minusDatum_isCTGroupDatum n hirr hn)
     (minusDatum_steinbergExtras n hirr)

@@ -120,7 +120,7 @@ theorem w115_nu_conj_u (g : N0) :
   have hu2 : (⟨u, u_mem_N0⟩ : N0) * ⟨u, u_mem_N0⟩ = 1 := by
     apply Subtype.ext
     simp only [Subgroup.coe_mul, Subgroup.coe_one]
-    exact uU_sq
+    exact Certificates.certificate660109_usq
   have hnu_u2 : w115_nu ⟨u, u_mem_N0⟩ * w115_nu ⟨u, u_mem_N0⟩ = 1 := by
     rw [← map_mul, hu2, map_one]
   rcases w115_N0_mem_cases_u g with ⟨h, hh⟩ | ⟨h, hh⟩
@@ -244,7 +244,7 @@ theorem w115_nu_u_sq :
   have h : (⟨u, u_mem_N0⟩ : N0) * ⟨u, u_mem_N0⟩ = 1 := by
     apply Subtype.ext
     show (u : Equiv.Perm (Fin 22)) * u = 1
-    exact uU_sq
+    exact Certificates.certificate660109_usq
   rw [← map_mul, h, map_one]
 
 theorem w115_nu_t_not_inner :

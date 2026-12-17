@@ -5,6 +5,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3Sec29D1
 public import CFSG.GH74.Generic.BProg.B3.Lemma212S45
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61A7
 public import CFSG.GH74.Generic.BProg.B2.SDUnique
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -84,18 +87,9 @@ theorem card_le_four_of_unique_involution {P : Subgroup (Equiv.Perm (Fin 7))}
   calc 2 ^ n ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hn2
     _ = 4 := by norm_num
 
-theorem card_sl2 (F : Type) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  let := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem eight_dvd_card_sl2 (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
     8 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  rw [card_sl2]
+  rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
   obtain ⟨m, hm⟩ := hodd
   have h1 : Nat.card F ^ 2 - 1 = 4 * (m * (m + 1)) := by
     rw [hm]
@@ -113,7 +107,7 @@ theorem exists_layerHyp' {x : G} {K : Subgroup G} {y : G}
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (S : Subgroup ↥(S3.imgBar x K)),
       S3L3Lift.LayerHyp x hK.1 hyK S F := by
   obtain ⟨eK⟩ := B1.PilotS5.hat_equiv_imgBar hK
-  have hq3 : QShape3 ↥(S3.imgBar x K) := qShape3_of_mulEquiv eK h3
+  have hq3 : QShape3 ↥(S3.imgBar x K) := B2.T4.T4ElimAssembly.qShape3_of_equiv eK h3
   have hZt := B1.PilotS3.center_trivial_of_shape3 hK h3
   have hZ : ∀ z : ↥(S3.imgBar x K), (∀ g, g * z = z * g) → z = 1 := by
     intro z hz

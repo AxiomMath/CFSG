@@ -11,6 +11,7 @@ import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -18,20 +19,13 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
 
-private theorem sympLift_charP {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := n)
-    (by rwa [← Nat.card_eq_fintype_card])
-
 private theorem sympLift_center_eq_bot {K : Type} [Field K] [Fintype K] [CharP K 2] (m : ℕ) :
     Subgroup.center (LargeEvenProj (LargeEvenSpGroup K m)) = ⊥ := by
   have hb := CFSG.HardMathSupport.C14Cl.sp_proj_bijective (K := K) m
   let e : CFSG.Open.StatedSp m K ≃* LargeEvenProj (LargeEvenSpGroup K m) :=
     MulEquiv.ofBijective (LargeEvenProjMk (LargeEvenSpGroup K m)) hb
   have hmap := Subgroup.map_center_eq e
-  rw [← hmap, CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := K) m,
+  rw [← hmap, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) m,
     Subgroup.map_bot]
 
 private theorem sympLift_proj_injective {K : Type} [Field K] [Fintype K] [CharP K 2] (m : ℕ) :
@@ -56,7 +50,7 @@ theorem sympShape_lift {K : Type} [Field K] [Finite K] {n m : ℕ} (hK : Nat.car
         CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = Nat.card Ā := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := sympLift_charP hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h2 : (2 : K) = 0 := by simpa using CharP.cast_eq_zero K 2
   have hZ := sympLift_center_eq_bot (K := K) m
   let c := sympLift_conjHom m K

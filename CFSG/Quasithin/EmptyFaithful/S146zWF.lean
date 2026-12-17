@@ -139,7 +139,7 @@ theorem pairModel_offender_sylow [Finite V] [Finite K₁] [Finite K₂] {m₁ m�
         exact (Nat.even_pow' (by omega)).mpr even_two
       exact Nat.Even.sub_odd (Nat.one_le_pow _ _ Nat.card_pos) hev odd_one
     refine isSylowTwoOf_of_card hBL (k := m) (m := Nat.card K ^ 2 - 1) (by rw [hB, hK]) ?_ hodd
-    rw [hL, card_statedSL_two, hK]
+    rw [hL, Open.StatedAPI.card_statedSL_two, hK]
   by_cases hb₁ : A₁ = ⊥
   · have hb₂ : A₂ ≠ ⊥ := fun hb₂ => hA0 (by rw [hAeq, hb₁, hb₂, sup_bot_eq])
     refine Or.inr ⟨A₂, hsyl hK₂ hm₂ hL₂ h₂ (hA₂.resolve_left hb₂), ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreGood
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreAssemble
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 variable {E : Subgroup (V ≃ₗ[ZMod 2] V)} {k : ℕ} {X : Fin k → Submodule (ZMod 2) V}
   {ρf : Fin k → (V ≃ₗ[ZMod 2] V)}
-
-theorem isElemAbelian_le' {G : Type*} [Group G] {p : ℕ} {E F : Subgroup G} (h : F ≤ E)
-    (hE : IsElemAbelian p E) : IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (show a.1 * b.1 = b.1 * a.1 from congrArg Subtype.val
-      (hE.1.is_comm.comm ⟨a.1, h a.2⟩ ⟨b.1, h b.2⟩))⟩⟩, fun x hx => hE.2 x (h hx)⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem mul_on_p1 {p₁ p₂ : Fin k} (_D : PieceData E X ρf) (hne : p₁ ≠ p₂)
@@ -66,7 +62,7 @@ theorem core_good (D : PieceData E X ρf) (hdual : DualData E X ρf)
           CFSG.Open.IsQuasisimple L ∧ 3 ∣ Nat.card (L ⧸ Subgroup.center L) := by
   classical
   have hFE : Fset D hp₁ hp₂ ≤ E := fun g hg => ((mem_Fset D hp₁ hp₂).1 hg).1
-  refine ⟨Fset D hp₁ hp₂, hFE, isElemAbelian_le' hFE D.ab,
+  refine ⟨Fset D hp₁ hp₂, hFE, GorensteinLyons.isElemAbelian_of_le_elem hFE D.ab,
     card_eq_three_mul D hp₁ hp₂ he₁ he₁a (he₁b p₂ (Ne.symm hne)), ?_⟩
   obtain ⟨Uc, hUc⟩ : ∃ Uc : Submodule (ZMod 2) V,
       Uc = ⨆ i ∈ ({p₁, p₂} : Set (Fin k))ᶜ, X i := ⟨_, rfl⟩
@@ -91,9 +87,9 @@ theorem core_good (D : PieceData E X ρf) (hdual : DualData E X ρf)
   have hinv2 : ∀ x ∈ X p₂, ρf p₂ x ∈ X p₂ := fun x hx => D.inv p₂ (ρf p₂) (D.gen_mem p₂) x hx
   obtain ⟨w₁, hw₁X, hw₁0⟩ := exists_ne_zero_of_ne_bot (D.irr p₁).1
   obtain ⟨w₂, hw₂X, hw₂0⟩ := exists_ne_zero_of_ne_bot (D.irr p₂).1
-  have li₁ := li_plane hw₁X hw₁0 (fun x => cube_apply (pow3_eq_one_of_mem D.ab (D.gen_mem p₁)) x)
+  have li₁ := li_plane hw₁X hw₁0 (fun x => cube_apply' (pow3_eq_one_of_mem D.ab (D.gen_mem p₁)) x)
     (D.plane_fixed hp₁) (D.plane_quad hp₁) hinv1
-  have li₂ := li_plane hw₂X hw₂0 (fun x => cube_apply (pow3_eq_one_of_mem D.ab (D.gen_mem p₂)) x)
+  have li₂ := li_plane hw₂X hw₂0 (fun x => cube_apply' (pow3_eq_one_of_mem D.ab (D.gen_mem p₂)) x)
     (D.plane_fixed hp₂) (D.plane_quad hp₂) hinv2
   have hr1 : LinearMap.range (psiOf w₁ (ρf p₁)) = X p₁ := psiOf_range hw₁X hinv1 hp₁ li₁
   have hr2 : LinearMap.range (psiOf w₂ (ρf p₂)) = X p₂ := psiOf_range hw₂X hinv2 hp₂ li₂
@@ -244,7 +240,7 @@ theorem core_good (D : PieceData E X ρf) (hdual : DualData E X ρf)
       ((Fset D hp₁ hp₂ : Subgroup (V ≃ₗ[ZMod 2] V)) : Set (V ≃ₗ[ZMod 2] V))) :=
     CFSG.Open.IsSubnormal.step hL_le hnorm (CFSG.Open.IsSubnormal.refl _)
   have hQ : CFSG.Open.IsQuasisimple ↥(glueSL hcU phiU).range :=
-    CFSG.LargeExtraspecial.Bridge.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MonoidHom.ofInjective (glueSL_injective hcU phiU)) isQuasisimple_sl_F4
   have hcenter : Subgroup.center ↥(glueSL hcU phiU).range = ⊥ := by
     rw [eq_bot_iff]

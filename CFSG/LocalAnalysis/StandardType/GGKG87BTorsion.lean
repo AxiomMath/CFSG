@@ -15,7 +15,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Re
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -45,7 +44,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -78,8 +76,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -110,7 +109,7 @@ theorem e6AdToral_of_rootGroup_line
     · right; left; omega
     · right; right; show _ = 40; omega
   refine (e6AdToral_map_conj (inv_mem hg) X).1 (e6LeviThreeToralBar (AlgebraicClosure K)
-    (ringChar K) ?_ (isAlgebraic_zmod_algebraicClosure_of_finite K (ringChar K)) D.a D.hap hk _
+    (ringChar K) ?_ (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K (ringChar K)) D.a D.hap hk _
     (hX.map _) ?_)
   · intro h3
     apply D.hL3

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,21 +13,6 @@ open scoped Pointwise
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem szN8_card_sup_mul_card_inf {X N : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have : (N.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem szN8_pow_cong {D C : Subgroup G} (hD : D ≤ Subgroup.normalizer (C : Set G)) {x p : G}
     (hx : x ∈ D) (hp : p ∈ D) (hxp : p⁻¹ * x ∈ C) (n : ℕ) : (p ^ n)⁻¹ * x ^ n ∈ C := by
@@ -73,8 +59,8 @@ theorem szN8_index_le_three {L P C : Subgroup G} (hP3 : IsPGroup 3 P) (hPe : ∀
     obtain ⟨e, he, c, hc, rfl⟩ := hkey d hd
     exact (E ⊔ C).mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hc)
   have hEN : E ≤ Subgroup.normalizer (C : Set G) := inf_le_right.trans hDN
-  have f1 := szN8_card_sup_mul_card_inf hPN
-  have f2 := szN8_card_sup_mul_card_inf hEN
+  have f1 := nfCard_sup_mul_card_inf hPN
+  have f2 := nfCard_sup_mul_card_inf hEN
   rw [hED] at f2
   have hC0 : 0 < Nat.card C := Nat.card_pos
   have hmain : Nat.card P * Nat.card ↥(E ⊓ C) = Nat.card E * Nat.card ↥(P ⊓ C) := by
@@ -107,7 +93,7 @@ theorem szN8_index_le_three {L P C : Subgroup G} (hP3 : IsPGroup 3 P) (hPe : ∀
   obtain ⟨S⟩ : Nonempty (Sylow 3 ↥E) := inferInstance
   have hScard : Nat.card (S : Subgroup ↥E) = 3 ^ (s - r) := by
     rw [S.card_eq_multiplicity, hEcard, Nat.factorization_mul (by positivity) (by positivity),
-      Finsupp.add_apply, Nat.factorization_pow, Nat.factorization_pow]
+      add_apply, Nat.factorization_pow, Nat.factorization_pow]
     simp [Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num)]
   let S' : Subgroup G := (S : Subgroup ↥E).map E.subtype

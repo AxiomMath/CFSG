@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.TableC.POmegaLeafDefs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepACore
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDPOmegaPlus
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPOmegaPlus
 
 public section
 
@@ -11,49 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Universal
 open CFSG.StandardType.ClassicalPosition
-
-private lemma o1p_spinMatrix_injective (F : Type) [Field F] [CharP F 2] (n : ℕ) :
-    Function.Injective (Spin.spinMatrix (Spin.quadPlus n F)) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Spin.ker_spinMatrix_quadPlus_eq_bot (CharP.cast_eq_zero F 2)
-
-private lemma o1p_conj_of_lift {F : Type} [Field F] [CharP F 2] {n : ℕ}
-    {X : Type} [Group X] (ψ : spinGroup (Spin.quadPlus n F) →* X)
-    {d : X} {s₀ : spinGroup (Spin.quadPlus n F)}
-    (hsl : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
-      (Spin.spinMatrix (Spin.quadPlus n F) s₀) d) :
-    ∀ u, d⁻¹ * ψ u * d = ψ (s₀ * u * s₀⁻¹) := by
-  intro u
-  obtain ⟨u', hu'j, hu'ψ⟩ := hsl u
-  have h : u' = s₀ * u * s₀⁻¹ :=
-    o1p_spinMatrix_injective F n (by rw [hu'j]; simp only [map_mul, map_inv])
-  rw [h] at hu'ψ
-  exact hu'ψ
-
-private lemma o1p_spin_pow_eq_one {F : Type} [Field F] [CharP F 2] {n : ℕ} (hn : 3 ≤ n)
-    {X : Type} [Group X] (ψ : spinGroup (Spin.quadPlus n F) →* X)
-    (hψ : ψ.ker ≤ Subgroup.center (spinGroup (Spin.quadPlus n F)))
-    {d : X} {p : ℕ} (hdp : d ^ p = 1)
-    {s₀ : spinGroup (Spin.quadPlus n F)}
-    (hconj : ∀ u, d⁻¹ * ψ u * d = ψ (s₀ * u * s₀⁻¹)) :
-    s₀ ^ p = 1 := by
-  have hinj := o1p_spinMatrix_injective F n
-  have hsl : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
-      (Spin.spinMatrix (Spin.quadPlus n F) s₀) d := by
-    intro u
-    exact ⟨s₀ * u * s₀⁻¹, by simp only [map_mul, map_inv], hconj u⟩
-  have hslp : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
-      (Spin.spinMatrix (Spin.quadPlus n F) (s₀ ^ p)) 1 := by
-    have h := hsl.pow p
-    rw [hdp, ← map_pow] at h
-    exact h
-  apply conj_eq_unique_POmegaPlus n F hn ψ hψ (s' := 1)
-  intro u
-  obtain ⟨u', hu'j, hu'ψ⟩ := hslp u
-  have h : u' = (s₀ ^ p) * u * (s₀ ^ p)⁻¹ :=
-    hinj (by rw [hu'j]; simp only [map_mul, map_inv])
-  rw [h] at hu'ψ
-  simpa using hu'ψ.symm
 
 section POmegaPlusLift
 
@@ -83,7 +41,7 @@ theorem ggSixTCLiftPOmegaPlus_holds
     intro s b
     constructor
     · intro hs
-      exact o1p_conj_of_lift ψ' hs
+      exact a0p_conj_of_lift ψ' hs
     · intro h u
       exact ⟨s * u * s⁻¹, by simp only [map_mul, map_inv], h u⟩
   have hg_lift : ∀ d : ↥D, IsGLLift j ψ' (j (g d)) (d : X) :=
@@ -116,7 +74,7 @@ theorem ggSixTCLiftPOmegaPlus_holds
   have hpow : ∀ d : ↥D, g d ^ p = 1 := by
     intro d
     have hdB : (d : X) ∈ B₁ := hpos.D_le d.2
-    exact o1p_spin_pow_eq_one (n := n) (F := F) (by omega) ψ' hker
+    exact ClassicalPosition.spin_pow_eq_one_of_conj_POmegaPlus (n := n) (F := F) (by omega) ψ' hker
       (hpos.elemAbelian.2 (d : X) hdB) (hg d)
   let ℓ : ↥D →* spinGroup (Spin.quadPlus n F) :=
     { toFun := g, map_one' := hone, map_mul' := hmul }
@@ -133,7 +91,7 @@ theorem ggSixTCLiftPOmegaPlus_holds
       intro d hd
       exact ⟨j (g ⟨d, hd⟩), ⟨g ⟨d, hd⟩, rfl⟩, hg_lift ⟨d, hd⟩⟩
     obtain ⟨J', hJ'comp, hJ'map⟩ :=
-      StepA.exists_isComponentOf_comap_lift_of_isGLLift j (o1p_spinMatrix_injective F n) ψ'
+      StepA.exists_isComponentOf_comap_lift_of_isGLLift j (ClassicalPosition.sAOp_spinMatrix_injective F n) ψ'
         hker (fun s => s ∈ j.range) hJ hlift
     refine ⟨J', ?_, hJ'map⟩
     have hset : Set.range (fun d : ↥D => j (ℓ d)) =

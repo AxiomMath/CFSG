@@ -51,13 +51,6 @@ theorem eq_bot_of_forall_rootDiagUnit_eq_one {τ : Tag} {L : Type} [Field L]
     (ha : ∀ u, rootDiagUnit τ (a u) = u) (h : ∀ u, rootDiagUnit τ (a u) = 1) : A = ⊥ :=
   (Subgroup.eq_bot_iff_forall A).2 fun x hx => (ha ⟨x, hx⟩).symm.trans (h ⟨x, hx⟩)
 
-theorem ggLinImage_bot {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G} {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V) :
-    ggLinImage (p := p) ι (⊥ : Subgroup G) = ⊥ := by
-  ext v
-  rw [mem_ggLinImage]
-  simp
-
 theorem codeComponent_univ
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
     {S : LangSetup τ L p} {T₀ : Subgroup (ModGL τ L)} {m : Fin 6}
@@ -91,7 +84,7 @@ theorem isComponentOf_codeComponent_of_occurs
     CFSG.Assembly.IsComponentOf (codeComponent S d.γ c)
       (S.Γ ⊓ Subgroup.centralizer (A : Set (ModGL τ L))) := by
   have hchar : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (hS.1.trans (pow_one 2).symm)
+    LangRat.orbitTwo_charP_two S (f := 1) (hS.1.trans (pow_one 2).symm)
   obtain ⟨a, ha, hT, hap⟩ := exists_excFamily d hA
   by_cases h1 : ∃ u, rootDiagUnit τ (a u) ≠ 1
   · obtain ⟨j, hj⟩ := exists_kernelComponent_of_occurs d hA ha hc
@@ -127,7 +120,7 @@ theorem exists_code_of_isComponentOf
     ∃ c : Finset (ExcRaw.Root m), ExcRaw.admissible m c ∧
       ExcRaw.occurs m (ggLinImage (p := 3) d.coord A) c ∧ X = codeComponent S d.γ c := by
   have hchar : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (hS.1.trans (pow_one 2).symm)
+    LangRat.orbitTwo_charP_two S (f := 1) (hS.1.trans (pow_one 2).symm)
   obtain ⟨a, ha, hT, hap⟩ := exists_excFamily d hA
   by_cases h1 : ∃ u, rootDiagUnit τ (a u) ≠ 1
   · have hX' : CFSG.Open.IsComponentOf X

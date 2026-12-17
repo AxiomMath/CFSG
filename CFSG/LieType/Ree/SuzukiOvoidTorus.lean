@@ -51,3 +51,18 @@ theorem suzuki_ovoid_torus_action
     all_goals ring
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.LieType.Ree
+open CFSG.Blueprint
+open Matrix
+open scoped LinearAlgebra.Projectivization Pointwise
+variable {a : ℕ} {K : Type} [Field K]
+
+public theorem suzukiDElt_smul_suzukiLine_zero
+    [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
+    (l : Kˣ) : suzukiDElt a K l • suzukiLine a K 0 0 = suzukiLine a K 0 0 := by
+  rw [(suzuki_ovoid_torus_action a hK l 0 0).2, mul_zero, mul_zero]
+
+end CFSG.LieType.Ree

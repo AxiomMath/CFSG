@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10Sp4Sq
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10SpTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4X11Conf
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ theorem eq_two_of_fixed_psp4_three [Finite F] {f : ℕ} (hf : 2 ≤ f) (hF : Nat
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hf1 : 1 ≤ f := by omega
   have hodd : Odd (Nat.card F) := odd_card_of_card_eq hp hp2 hF
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h9 : 9 ≤ 3 ^ f := by
     calc 9 = 3 ^ 2 := by norm_num
       _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -46,7 +48,7 @@ theorem eq_two_of_fixed_psp4_three [Finite F] {f : ℕ} (hf : 2 ≤ f) (hF : Nat
     norm_num at hZ
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, -, hfield⟩ :=
     (CatalogueBSymplecticRepresentation.odd_symplectic_automorphism_semilinear_representation
-      (GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hF) le_rfl).2.2 α hα2 hα1
+      (ringChar_ne_two_of_card hp hp2 hF) le_rfl).2.2 α hα2 hα1
   rw [hα] at hMX hM hα1
   by_cases hσ : σ = 1
   ·
@@ -59,11 +61,11 @@ theorem eq_two_of_fixed_psp4_three [Finite F] {f : ℕ} (hf : 2 ≤ f) (hF : Nat
       have hO : pPrimeCore 2 ↥M = ⊥ := by
         rw [← pPrimeCore_map_iso 2 e.symm, pPrimeCore_SL2 h2 (by omega), Subgroup.map_bot]
       have h3 := hcM hO
-      rw [Nat.card_congr e.toEquiv, card_SL2, hF] at h3
+      rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hF] at h3
       exact false_of_psp_eq_sl hp hp2 le_rfl hf1 (Or.inr rfl)
         (by rw [← h3]; exact Nat.mul_comm _ _)
     · have h3 := hcM (hOs h1.2.1)
-      rw [h1.2.2, card_SL2, hF] at h3
+      rw [h1.2.2, card_specialLinearGroup_two, hF] at h3
       exact false_of_psp_eq_sl hp hp2 le_rfl hf1 (Or.inl rfl) (by rw [← h3, one_mul])
     · have h3 := hcM (hOs h1.1)
       rw [h1.2] at h3
@@ -113,7 +115,7 @@ theorem eq_one_of_conf_psp {G : Type} [Group G] [Finite G] {N : Subgroup G}
   have eK : ↥K ≃* ↥((K.subgroupOf N).map e.toMonoidHom) := (subgroupOfEquivOfLe hKN).symm.trans
     ((K.subgroupOf N).equivMapOfInjective e.toMonoidHom e.injective)
   have hf : f = 2 := eq_two_of_fixed_psp4_three hf2 hF hβ2' hβ1' hK₀X hK₀
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eK (pPrimeCore_map_iso 2 eK)) hKm)
   subst hf
   obtain ⟨hα2, hα1⟩ := X10Rec.conjNormal_involutive hC ha

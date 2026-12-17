@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3P
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
 open CFSG
 
 variable {G : Type} [Group G]
-
-theorem commute_inv_mul_of_conj_eq {a a' c d : G} (h : a * c * a⁻¹ = d) (h' : a' * c * a'⁻¹ = d) :
-    Commute (a⁻¹ * a') c := by
-  show a⁻¹ * a' * c = c * (a⁻¹ * a')
-  calc a⁻¹ * a' * c = a⁻¹ * (a' * c * a'⁻¹) * a' := by group
-    _ = a⁻¹ * (a * c * a⁻¹) * a' := by rw [h, h']
-    _ = c * (a⁻¹ * a') := by group
 
 theorem isPGroup_conjBy {p : ℕ} {W : Subgroup G} (n : G) (hW : IsPGroup p W) :
     IsPGroup p (conjBy n W) := by
@@ -61,22 +55,6 @@ theorem nor_inf_cen [Finite G] {V : Subgroup G} {x g : G} (hg : g ∈ Nor V)
       _ = (g * x⁻¹ * g⁻¹) * (g * w * g⁻¹) := by group
       _ = x * (g * w * g⁻¹) := by rw [hx']
 
-theorem zpow_eq_one_of_two_pow_S3 {b : G} (hb : orderOf b = 3) {k : ℤ} {n : ℕ}
-    (h : (b ^ k) ^ (2 ^ n) = 1) : b ^ k = 1 := by
-  rw [← zpow_natCast, ← zpow_mul] at h
-  have h1 : (3 : ℤ) ∣ k * 2 ^ n := by
-    have := orderOf_dvd_iff_zpow_eq_one.2 h
-    rw [hb] at this
-    exact_mod_cast this
-  have h3 : (3 : ℤ) ∣ k := by
-    have hp : Prime (3 : ℤ) := Int.prime_three
-    rcases hp.dvd_or_dvd h1 with h | h
-    · exact h
-    · exfalso
-      have := hp.dvd_of_dvd_pow h
-      omega
-  exact orderOf_dvd_iff_zpow_eq_one.1 (by rw [hb]; exact_mod_cast h3)
-
 theorem two_elt_mem_L {b : G} {L : Subgroup G} (hb : orderOf b = 3) (hbc : ∀ l ∈ L, b * l = l * b)
     (hbL : Subgroup.zpowers b ⊓ L = ⊥) {w : G} (hw : w ∈ Subgroup.zpowers b ⊔ L) {k : ℕ}
     (hk : w ^ (2 ^ k) = 1) : w ∈ L := by
@@ -112,7 +90,7 @@ theorem two_elt_mem_L {b : G} {L : Subgroup G} (hb : orderOf b = 3) (hbc : ∀ l
     Subgroup.mem_inf.2 ⟨Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) _, by rw [h1]; exact inv_mem (pow_mem hl _)⟩
   rw [hbL, Subgroup.mem_bot] at h2
   have h3 : b ^ i = 1 := by
-    refine zpow_eq_one_of_two_pow_S3 hb (n := k) ?_
+    refine zpow_eq_one_of_two_pow hb (n := k) ?_
     rw [← zpow_natCast, ← zpow_mul]
     exact h2
   rw [h3, one_mul]
@@ -173,11 +151,11 @@ theorem F5_Ci (h : FF84Sec3 b L B b₁ b₂) (hbL : Subgroup.zpowers b ⊓ L = �
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
       rcases hz with rfl | rfl | rfl
       · exact Subgroup.mem_centralizer_singleton_iff.2
-          (commute_inv_mul_of_conj_eq htb ht'b).symm.eq
+          (StandardType.GGFF.Setting.inv_mul_comm_of_conj_eq htb ht'b).symm.eq
       · exact Subgroup.mem_centralizer_singleton_iff.2
-          (commute_inv_mul_of_conj_eq htx ht'x).symm.eq
+          (StandardType.GGFF.Setting.inv_mul_comm_of_conj_eq htx ht'x).symm.eq
       · exact Subgroup.mem_centralizer_singleton_iff.2
-          (commute_inv_mul_of_conj_eq hty ht'y).symm.eq
+          (StandardType.GGFF.Setting.inv_mul_comm_of_conj_eq hty ht'y).symm.eq
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hc)
   have hβB : t⁻¹ * t' ∈ B := by
     have := hβ

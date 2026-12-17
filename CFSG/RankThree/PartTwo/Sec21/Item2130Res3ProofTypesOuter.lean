@@ -36,7 +36,7 @@ theorem isSLThreePiTheta_of_inducesOuterTheta
   have hbH : b ∈ H := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   obtain ⟨hYH, hY'⟩ := mem_thetaComponentsIn_iff.mp hYb
   have haH : a ∈ H := Subgroup.mem_centralizer_singleton_iff.mpr (hcomm b hbA a haA).symm
-  have hH : SectionFourHyp H := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hb1)
+  have hH : SectionFourHyp H := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hb1)
   have h3H : 3 ∣ Nat.card (Subgroup.center H) := by
     have hz : (⟨b, hbH⟩ : H) ∈ Subgroup.center H := by
       rw [Subgroup.mem_center_iff]
@@ -68,13 +68,13 @@ theorem isSLThreePiTheta_of_inducesOuterTheta
   · refine ⟨p, e, inferInstance, he, ?_⟩
     rcases hsl with h | h
     · exact Or.inl (Sec4.Res417.isSLThreePiAt_congr eθ.symm h)
-    · exact Or.inr (Sec4.Res417.isoLThreePi_congr eθ.symm h)
+    · exact Or.inr (Sec14.isoLThreePi_of_mulEquiv148 eθ.symm h)
   · exact ((hNF a haA).1 (hk _ hf)).elim
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine ⟨2, n, inferInstance, hn, ?_⟩
     rcases hsl with h | h
     · exact Or.inl (Sec4.Res417.isSLThreePiAt_congr eθ.symm h)
-    · exact Or.inr (Sec4.Res417.isoLThreePi_congr eθ.symm h)
+    · exact Or.inr (Sec14.isoLThreePi_of_mulEquiv148 eθ.symm h)
   · exact ((hNF a haA).2 (hk _ hgf)).elim
 
 end Item2130Res3Proof

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatCore
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermIso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,13 +19,6 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.QuasithinUnique.Ch1.SporLat
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem not_isSolvable_sup {S B : Subgroup Γ} (hB : B ∈ lFamily S) :
-    ¬ Group.IsSolvable ↥(B ⊔ S) := fun _ =>
-  not_isSolvable_of_mem_cComp hB
-    (Group.isSolvable_of_isSolvable_injective
-      (f := Subgroup.inclusion (le_of_mem_cComp hB : B ≤ B ⊔ S))
-      (Subgroup.inclusion_injective _))
 
 theorem isSolvable_of_card_pq {Y : Subgroup Γ} {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hpq : p ≠ q) (h : Nat.card Y = p ^ a * q ^ b) : Group.IsSolvable ↥Y := by
@@ -62,7 +59,7 @@ theorem a312For_of_members (hq : CFSG.IsQuasisimple Γ) {S : Subgroup Γ}
 
 theorem perfectCore_eq_of_index_two {Y A : Subgroup Γ} (hAY : A ≤ Y)
     (hcard : Nat.card Y = 2 * Nat.card A) (hA : ⁅A, A⁆ = A) : perfectCore Y = A := by
-  have hcomm : ⁅Y, Y⁆ ≤ A := PermLat.commutator_le_of_card_eq_two_mul hAY hcard
+  have hcomm : ⁅Y, Y⁆ ≤ A := commutator_le_of_card_two_mul hAY hcard
   exact le_antisymm ((Seven.perfectCore_le_commutator Y).trans hcomm)
     (le_perfectCore_of_perfect hAY hA)
 
@@ -70,7 +67,17 @@ theorem isAlt5_of_perfectCore {S B : Subgroup Γ} (hB : B ∈ lFamily S)
     [IsSimpleGroup ↥(perfectCore (B ⊔ S))] (h60 : Nat.card ↥(perfectCore (B ⊔ S)) = 60) :
     IsAlt 5 ↥B := by
   obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
-  have := Seven.alt5_simple
-  exact Seven.lFamily_equiv_of_perfectCore_equiv hB Seven.alt5_nonabelian e
+  have := isSimpleGroup_alt5
+  exact Seven.lFamily_equiv_of_perfectCore_equiv hB RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian e
 
 end CFSG.Quasithin.A312S
+
+end
+
+namespace CFSG.Quasithin.A312J2
+
+public theorem false_of_solvable_member {Γ : Type} [Group Γ] [Finite Γ] {S B Y : Subgroup Γ}
+    (hB : B ∈ lFamily S) (hY : B ⊔ S = Y) (hs : Group.IsSolvable ↥Y) : False :=
+  A312Ru.not_isSolvable_join hB (hY ▸ hs)
+
+end CFSG.Quasithin.A312J2

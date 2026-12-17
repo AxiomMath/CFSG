@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127DegMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127DegLin2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -22,10 +26,6 @@ namespace L246C127
 
 @[expose] def KBlockTypeOf {G : Type} [Group G] (K : Subgroup G) : Prop :=
   (∃ e : ℕ, 1 < e ∧ IsLin2Type K e) ∨ ∃ k : ℕ, 1 ≤ k ∧ IsAltType K (2 ^ k + 1)
-
-theorem card_sl3_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -82,7 +82,7 @@ theorem degree_cases_K (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ VZ T 
       have hn4 : 4 ≤ Nat.card (Fin n) := by
         rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega
       have hc : Subgroup.center ↥(autI hV K) = ⊥ :=
-        center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot hn4)
+        GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot hn4)
       obtain ⟨φ⟩ := S.nonempty_equiv_of_center_eq_bot hV hUV α hα hker hc
       have hcard := Nat.card_congr (e.symm.trans φ).toEquiv
       have hpos : 1 ≤ 2 ^ k := Nat.one_le_two_pow
@@ -108,12 +108,12 @@ theorem isEmpty_equiv_sl3_K (hV : IsElemAbelian 2 (VZ T X)) (hUV : blockU K ≤ 
   · exact S.isEmpty_equiv_sl3 hV hUV (Or.inl ⟨e', he', hlin⟩)
   · refine ⟨fun e => ?_⟩
     obtain ⟨α, hα, hker, -⟩ := halt
-    have hc : Subgroup.center ↥(autI hV K) = ⊥ := center_eq_bot_of_mulEquiv e center_sl3_eq_bot
+    have hc : Subgroup.center ↥(autI hV K) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e LocalAnalysis.ComponentInitial.center_SL_three_zmod_two_eq_bot
     obtain ⟨φ⟩ := S.nonempty_equiv_of_center_eq_bot hV hUV α hα hker hc
     have hcard := Nat.card_congr (e.symm.trans φ).toEquiv
     have hpos : 1 ≤ 2 ^ k := Nat.one_le_two_pow
     have : Nontrivial (Fin (2 ^ k + 1)) := ⟨⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩⟩
-    rw [card_sl3_two, nat_card_alternatingGroup, Nat.card_eq_fintype_card (α := Fin (2 ^ k + 1)),
+    rw [E9P2.FinL3.card_sl3, nat_card_alternatingGroup, Nat.card_eq_fintype_card (α := Fin (2 ^ k + 1)),
       Fintype.card_fin] at hcard
     have h2 : 2 ∣ (2 ^ k + 1).factorial := Nat.dvd_factorial (by norm_num) (by omega)
     have hfac : (2 ^ k + 1).factorial = 336 := by omega

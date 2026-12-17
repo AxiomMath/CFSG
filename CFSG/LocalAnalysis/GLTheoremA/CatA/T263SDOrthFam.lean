@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,14 +17,6 @@ section Famsel
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [Finite K] [CharP K 2] in
-theorem sdo_nontrivial_of_threeSingular
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) : Nontrivial V := by
-  obtain ⟨U, hU, -⟩ := hT
-  refine Module.nontrivial_of_finrank_pos (R := K) ?_
-  have := Submodule.finrank_le U
-  omega
 
 theorem sdo_center_orthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
@@ -53,9 +46,9 @@ theorem sdo_transfer {G : Type*} [Group G] {p : ℕ} (Ω C : Subgroup G) (hCΩ :
   have hmapJ : (J.subgroupOf Ω).map Ω.subtype = J := Subgroup.map_subgroupOf_eq_of_le hJΩ
   refine ⟨J.subgroupOf Ω, ?_, ?_, ?_, ?_⟩
   · rw [← hCeq]
-    exact ⟨Subgroup.subgroupOf_mono Ω hJc.1, sdo_isSubnormal_subgroupOf Ω hJc.2.1,
-      sdo_isQuasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hJΩ).symm hJc.2.2⟩
-  · rw [sdo_card_quot_center_congr (Subgroup.subgroupOfEquivOfLe hJΩ)]
+    exact ⟨Subgroup.subgroupOf_mono Ω hJc.1, Quasithin.A4.subnormal_subgroupOf Ω hJc.2.1,
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJΩ).symm hJc.2.2⟩
+  · rw [card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hJΩ)]
     exact hJp
   · intro h
     apply hJne

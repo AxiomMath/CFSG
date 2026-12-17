@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovS7Blk
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Seven
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +56,7 @@ theorem Setting.cover_dichotomy_cv (hB69 : B69Struct) (hB1 : B69One) (h : Settin
     have hd₀' := Subgroup.mem_subgroupOf.mp hd₀
     refine Subgroup.mem_map.mpr ⟨g₀ * d₀ * g₀⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by simp⟩
     refine ⟨M₂.mul_mem (M₂.mul_mem hg₀' hd₀'.1) (M₂.inv_mem hg₀'), ?_⟩
-    exact conj_mem_centralizer (hMV _ hg₀') hd₀'.2
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hMV _ hg₀') hd₀'.2
   have h5 : ∃ x ∈ ffJ (chiefAut H L N), orderOf x = 5 :=
     ⟨chiefPsi hHL hHN g, Ch3w.odd_mem_ffJ hctx (chiefPsi_mem hHL hHN g) (by rw [hg5]; decide), hg5⟩
   have key := BlkCtx.cover_dichotomy_cv hctx (h.rank hstep) hsym hstrong hAT hAe hA1 hoff hAD hDM h5

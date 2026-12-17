@@ -24,8 +24,8 @@ theorem false_of_sp4_block {J : Subgroup G} (h : IsSp4Block J) (hrank : CFSG.pRa
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα)
   have h3 := CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 5) (by norm_num) e
-  have h4 := CFSG.SectionRank.pRank_quotient_two_group (CFSG.pCore 2 ↥J) (isPGroup_pCore J)
-    (r := 5) (by norm_num) (by norm_num)
+  have h4 := H13.Ch4.CentK.pRank_quotient_two_top (CFSG.pCore 2 ↥J) (MS93.isPGroup_pCore_two J)
+    (p := 5) (by norm_num) (by norm_num)
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at hrank
   omega
 

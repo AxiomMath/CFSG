@@ -36,6 +36,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Open.MonsterDefs
 public import CFSG.Open.MonsterY443Defs
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -56,7 +57,7 @@ theorem D1CaseThreeFineKFacts3.of_inputs (hg : D1CaseThreeG28A15Facts) (hL : D2K
     D1CaseThreeFineKFacts3 := by
   have hbr : ∀ s : TauCeti.SporadicName,
       Nonempty (CFSG.Blueprint.NativeSporadic.Carrier s ≃* (TauCeti.CFSGIndex.sporadic s).Group) :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hMcard : Nat.card CFSG.Open.MonsterY443Derived = CFSG.Open.monsterOrder :=
     CFSG.Milestones.fam_m_finiteness
   have hMsimple : IsSimpleGroup CFSG.Open.MonsterY443Derived := CFSG.Milestones.fam_m_simplicity

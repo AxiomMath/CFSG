@@ -134,3 +134,121 @@ theorem fam_ree_tits_simplicity
     exact h'.elim
 
 end CFSG.LieType.Simplicity
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T156
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem sq_mem_commutator_reeFixed {k : Type} [Field k] [Finite k] [CharP k ReeTag.F4.prime]
+    (hk : Nat.card k = 2)
+    (g : reeFixed ReeTag.F4 k 0) : g ^ 2 ∈ commutator (reeFixed ReeTag.F4 k 0) := by
+  set T := CFSG.LieType.Simplicity.titsData k hk
+  set N := commutator (reeFixed ReeTag.F4 k 0) with hN
+  have htop := T.commutator_sup_zpowers_eq_top hk
+  set Q := QuotientGroup.mk' N with hQ
+  have hzp : Q g ∈ Subgroup.zpowers (Q T.g₁) := by
+    have h1 : Q g ∈ (N ⊔ Subgroup.zpowers T.g₁).map Q :=
+      Subgroup.mem_map_of_mem Q (htop ▸ Subgroup.mem_top g)
+    rwa [Subgroup.map_sup, hQ, QuotientGroup.map_mk'_self, bot_sup_eq,
+      MonoidHom.map_zpowers] at h1
+  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp hzp
+  have hg1 : Q T.g₁ ^ 2 = 1 := by
+    rw [← map_pow, hQ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+    exact T.g₁_sq_mem
+  have h2 : Q (g ^ 2) = 1 := by
+    rw [map_pow, ← hz, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg1,
+      one_zpow]
+  rw [hQ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
+  exact h2
+
+end CFSG.LocalAnalysis.GLTheoremA.T156
+
+namespace CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Simplicity
+
+public theorem center_commutator_reeFixed_eq_bot {k : Type} [Field k] [Finite k]
+    [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2) :
+    Subgroup.center (commutator (reeFixed ReeTag.F4 k 0)) = ⊥ := by
+  set T := titsData k hk
+  set D := commutator (reeFixed ReeTag.F4 k 0)
+  set M := (Subgroup.center D).map D.subtype
+  have hMD : M ≤ D := Subgroup.map_subtype_le _
+  have hMn : ∀ d ∈ D, ∀ m ∈ M, d * m * d⁻¹ ∈ M := by
+    rintro d hd _ ⟨z, hz, rfl⟩
+    have hc := Subgroup.mem_center_iff.1 hz ⟨d, hd⟩
+    have hc' : d * (z : reeFixed ReeTag.F4 k 0) = (z : reeFixed ReeTag.F4 k 0) * d :=
+      congrArg Subtype.val hc
+    refine ⟨z, hz, ?_⟩
+    change (z : reeFixed ReeTag.F4 k 0) = d * z * d⁻¹
+    rw [hc', mul_inv_cancel_right]
+  rcases T.eq_bot_or_eq_of_le hk M hMD hMn with h | h
+  · exact (Subgroup.map_eq_bot_iff_of_injective _ D.subtype_injective).1 h
+  · exfalso
+    obtain ⟨x, hx, y, hy, hxy⟩ := T.nonabelian
+    have hxM : x ∈ M := h ▸ hx
+    obtain ⟨z, hz, rfl⟩ := hxM
+    exact hxy (congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨y, hy⟩)).symm
+
+end CFSG.LocalAnalysis.ComponentInitial
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof
+open CFSG
+open CFSG.LieType.Ree
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+public theorem index_commutator_tits_le (hK2 : Nat.card K = 2) :
+    (commutator (reeFixed ReeTag.F4 K 0)).index ≤ 2 := by
+  set T := CFSG.LieType.Simplicity.titsData K hK2
+  set D := commutator (reeFixed ReeTag.F4 K 0)
+  have htop := T.commutator_sup_zpowers_eq_top hK2
+  set π := QuotientGroup.mk' D
+  have hsurj : ∀ y : reeFixed ReeTag.F4 K 0 ⧸ D, y ∈ Subgroup.zpowers (π T.g₁) := by
+    intro y
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective D y
+    have hg : g ∈ D ⊔ Subgroup.zpowers T.g₁ := htop ▸ Subgroup.mem_top g
+    obtain ⟨d, hd, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg
+    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
+    refine ⟨n, ?_⟩
+    have hπd : π d = 1 := (QuotientGroup.eq_one_iff d).2 hd
+    show π T.g₁ ^ n = π (d * T.g₁ ^ n)
+    rw [map_mul, hπd, one_mul, map_zpow]
+  have hsq : π T.g₁ ^ 2 = 1 := by
+    rw [← map_pow]
+    exact (QuotientGroup.eq_one_iff _).2 T.g₁_sq_mem
+  have hord : orderOf (π T.g₁) ≤ 2 := orderOf_le_of_pow_eq_one (by norm_num) hsq
+  have htop' : Subgroup.zpowers (π T.g₁) = ⊤ := eq_top_iff.2 fun y _ => hsurj y
+  calc D.index = Nat.card (reeFixed ReeTag.F4 K 0 ⧸ D) := rfl
+    _ = Nat.card (⊤ : Subgroup (reeFixed ReeTag.F4 K 0 ⧸ D)) := Subgroup.card_top.symm
+    _ = Nat.card (Subgroup.zpowers (π T.g₁)) := by rw [htop']
+    _ = orderOf (π T.g₁) := Nat.card_zpowers _
+    _ ≤ 2 := hord
+
+end CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof
+
+namespace CFSG.Sporadic.Schreier.Tits
+open CFSG.LieType.Ree
+open CFSG.LieType.Simplicity
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+public theorem commutator_reeFixed_simple
+    (hK : Nat.card K = 2) :
+    IsSimpleGroup (commutator (reeFixed ReeTag.F4 K 0)) := by
+  have hQ := (titsData K hK).isQuasisimple hK
+  have hZ := CFSG.LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK
+  have hs := hQ.2.1
+  have e : commutator (reeFixed ReeTag.F4 K 0) ⧸ Subgroup.center
+      (commutator (reeFixed ReeTag.F4 K 0)) ≃* commutator (reeFixed ReeTag.F4 K 0) :=
+    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
+  have : Nontrivial (commutator (reeFixed ReeTag.F4 K 0)) :=
+    ⟨⟨⟨(titsData K hK).g₀, (titsData K hK).g₀_mem⟩, 1,
+      fun h => (titsData K hK).g₀_ne_one (congrArg Subtype.val h)⟩⟩
+  exact IsSimpleGroup.isSimpleGroup_of_surjective e.toMonoidHom e.surjective
+
+end CFSG.Sporadic.Schreier.Tits

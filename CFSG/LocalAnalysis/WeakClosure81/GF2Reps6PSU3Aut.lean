@@ -11,6 +11,8 @@ import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
 public import CFSG.GH74.GLS.IVK.L2.Fixed
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -238,11 +240,11 @@ theorem psu3_cent (hq : Odd q) (hq5 : 5 ≤ q) (hF : Nat.card F = q ^ 2)
   have hmulconj : ∀ (α : MulAut (unitaryPSU h 3)) (y : unitaryPSU h 3),
       α * MulAut.conj y = MulAut.conj (α y) * α := by
     intro α y
-    rw [← mul_mulAutConj_mul_inv α y]
+    rw [← Fischer.mul_conj_mul_inv α y]
     group
   have hmulconj' : ∀ (α : MulAut (unitaryPSU h 3)) (y : unitaryPSU h 3),
       MulAut.conj (α y) = α * MulAut.conj y * α⁻¹ := fun α y =>
-    (mul_mulAutConj_mul_inv α y).symm
+    (Fischer.mul_conj_mul_inv α y).symm
   have h2' : β' * β' = 1 := by
     apply (MulAut.congr e).injective
     rw [map_mul, hβ, h2, map_one]
@@ -336,7 +338,7 @@ theorem psu3_cent (hq : Odd q) (hq5 : 5 ≤ q) (hF : Nat.card F = q ^ 2)
     have hconj : MulAut.conj
         (unitaryProj h 3 (suEquivUnitarySU F (ringChar F) f hKcard 3 s)) = 1 := hs
     have hx1 : unitaryProj h 3 (suEquivUnitarySU F (ringChar F) f hKcard 3 s) = 1 :=
-      CFSG.mulAutConj_injective_of_center_eq_bot hZ (by simpa using hconj)
+      conj_injective_of_center_bot hZ (by simpa using hconj)
     have hmem : suEquivUnitarySU F (ringChar F) f hKcard 3 s ∈
         Subgroup.center (unitarySU (ringChar F) f F 3) := by
       rw [hSU.2, ← ker_unitaryProj h 3, MonoidHom.mem_ker]
@@ -386,7 +388,7 @@ theorem psu3_cent (hq : Odd q) (hq5 : 5 ≤ q) (hF : Nat.card F = q ^ 2)
       rw [hmulconj' γ x]
       calc γ * MulAut.conj x * γ⁻¹ = (MulAut.conj x * γ) * γ⁻¹ := by rw [h1]
         _ = MulAut.conj x := by rw [mul_assoc, mul_inv_cancel, mul_one]
-    exact CFSG.mulAutConj_injective_of_center_eq_bot hZ h2
+    exact conj_injective_of_center_bot hZ h2
   rcases hstd with hcen | hcen
   · left
     have hβ'1 : β' = 1 := hcen_eq_one β' hcen

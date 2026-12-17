@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentAlt
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentCharPSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentSporHS5
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

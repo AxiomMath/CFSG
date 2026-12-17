@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveSplitting
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -48,7 +51,7 @@ theorem subI_le_commutator (hb : b.IsAlt) (hnd : b.Nondegenerate) (hsurj : ∀ a
     {C : Subgroup D} (hAC : subA θ ≤ C) (hidx : ∀ d, d ∈ C ∨ d * zz θ ∈ C) {w : E}
     (hw : w ≠ 0) : subI θ ≤ ⁅C, C⁆ := by
   rintro _ ⟨c, rfl⟩
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, Prod.mk_zero_zero, bv_zero]
     exact one_mem _
   · obtain ⟨c₁, hc₁, hl⟩ := L.exists_mem_lab hb hsurj hidx (w, 0)
@@ -96,7 +99,7 @@ theorem mem_closure_of_mem (hb : b.IsAlt) {C : Subgroup D} {ξ : D}
     g ∈ Subgroup.closure (subA θ ∪ {ξ} ∪ Set.range c : Set D) := by
   have hpow : ∀ (x : D) (k : ZMod 2), (L.lab (x ^ k.val)).1 = k • (L.lab x).1 := by
     intro x k
-    rcases zmod_two_cases k with rfl | rfl
+    rcases zmod2_cases k with rfl | rfl
     · rw [ZMod.val_zero, pow_zero, L.lab_one, zero_smul]
       rfl
     · rw [ZMod.val_one, pow_one, one_smul]
@@ -115,7 +118,7 @@ theorem mem_closure_of_mem (hb : b.IsAlt) {C : Subgroup D} {ξ : D}
     mul_mem (mul_mem (mul_mem (pow_mem (hcC 0) _) (pow_mem (hcC 1) _)) (pow_mem (hcC 2) _))
       (pow_mem (hcC 3) _)
   have hh : (L.lab (P⁻¹ * g)).1 = 0 := by
-    rw [L.lab_mul_fst hb, L.lab_inv_fst hb, hPl, add_self_eq_zero_zmod_two]
+    rw [L.lab_mul_fst hb, L.lab_inv_fst hb, hPl, f2_add_self]
   have hg' : g = P * (P⁻¹ * g) := by group
   rw [hg']
   refine mul_mem hPcl ?_
@@ -149,7 +152,7 @@ theorem center_props (hb : b.IsAlt) (hnd : b.Nondegenerate)
       (L.lab (ξ ^ t.val)).2 = t ∧
       ∀ i, (ξ ^ t.val)⁻¹ * (c i)⁻¹ * ξ ^ t.val * c i = bv θ ((t * β i) • rV, 0) := by
     intro t
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · refine ⟨by simp, by simp, by rw [ZMod.val_zero, pow_zero, L.lab_one]; rfl, fun i => ?_⟩
       rw [ZMod.val_zero, pow_zero, zero_mul, zero_smul, Prod.mk_zero_zero, bv_zero]
       group
@@ -228,9 +231,9 @@ theorem center_props (hb : b.IsAlt) (hnd : b.Nondegenerate)
       have h2 := congrArg (fun x : (E × ZMod 2) × ZMod 2 => x.1.2) (bv_injective θ h)
       simp only [Prod.snd_zero, Prod.fst_zero, Prod.smul_snd, rV, smul_eq_mul, mul_one] at h2
       rw [hb']
-      exact (eq_of_add_eq_zero_zmod2 h2.symm).symm
+      exact (eq_of_add_eq_zero_V h2.symm).symm
     · rintro rfl
-      exact hgens t s _ fun i => by rw [hb', add_self_eq_zero_zmod_two]
+      exact hgens t s _ fun i => by rw [hb', f2_add_self]
   have hmemC : ∀ t s : ZMod 2, ξ ^ t.val * bv θ ((t • u₀, s), 0) ∈ C := fun t s =>
     mul_mem (hξpow t).1 (hAC ⟨_, rfl⟩)
   have hmemZ : ∀ t s : ZMod 2,

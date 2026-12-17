@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBauma
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -100,11 +101,11 @@ theorem bar_setting (hSQT : CFSG.IsStronglyQuasithin L)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨fun r hr hr2 => ?_, ?_, ?_, fun h => hq (CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (barEquiv L).symm h), ?_⟩
-  · rw [← CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv (barEquiv L) r,
+  · rw [← pRank_congr_of_mulEquiv (barEquiv L) r,
       CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd hr _
         (CFSG.LocalAnalysis.SQTKTwoCoreQuotient.not_dvd_card_pCore_two hr hr2)]
     exact hSQT r hr hr2
-  · rw [← CFSG.LieType.SteinbergBR.pCore_map_equiv 2 (barEquiv L),
+  · rw [← pCore_map_iso 2 (barEquiv L),
       CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot, Subgroup.map_bot]
   · have h := map_mem_cComp_top (barRestrict L) (barRestrict_surjective L)
       (isSolvable_barRestrict_ker L) (mem_cComp_top_iff_isCComponent.mpr hLC)

@@ -59,11 +59,11 @@ theorem s16t3_cycleType_of_isPGroup_three {n : ℕ} (hn : n ≤ 8) (σ : Equiv.P
     have h8 : m ≤ 8 := by
       have hle := Multiset.le_sum_of_mem hm
       rw [Equiv.Perm.sum_cycleType] at hle
-      exact hle.trans ((Finset.card_le_univ σ.support).trans (by simpa using hn))
+      exact hle.trans ((Finset.card_le_univ σ.supportFinset).trans (by simpa using hn))
     have hjle : j ≤ 1 := by
       by_contra h
       have h2j : 2 ≤ j := by omega
-      have hpow : 3 ^ 2 ≤ 3 ^ j := pow_le_pow_right' (by norm_num) h2j
+      have hpow : 3 ^ 2 ≤ 3 ^ j := pow_le_pow_right (by norm_num) h2j
       norm_num at hpow
       omega
     have hjge : 1 ≤ j := by
@@ -84,7 +84,7 @@ theorem s16t3_cycleType_of_isPGroup_three {n : ℕ} (hn : n ≤ 8) (σ : Equiv.P
       rw [Multiset.sum_replicate]
       exact Nat.nsmul_eq_mul _ _
     rw [← hsum, Equiv.Perm.sum_cycleType]
-    exact (Finset.card_le_univ σ.support).trans (by simpa using hn)
+    exact (Finset.card_le_univ σ.supportFinset).trans (by simpa using hn)
   have hc2 : Multiset.card σ.cycleType ≤ 2 := by omega
   set c := Multiset.card σ.cycleType with hc
   interval_cases c

@@ -37,25 +37,13 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.NearSolvable
-
-theorem pow_mod_eq_pow_mod_mod {a m n : ℕ} (h : a ^ n % m = 1) (p : ℕ) :
-    a ^ p % m = a ^ (p % n) % m := by
-  conv_lhs => rw [← Nat.div_add_mod p n, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod, h]
-  rw [one_pow, Nat.mod_mul_mod, one_mul, Nat.mod_mod]
-
-theorem two_pow_mod_three {p : ℕ} (hp : Odd p) : 2 ^ p % 3 = 2 := by
-  rw [pow_mod_eq_pow_mod_mod (n := 2) (by norm_num), Nat.odd_iff.mp hp]
-  norm_num
-
-theorem two_pow_mod_five {p : ℕ} (hp : Odd p) : 2 ^ p % 5 = 2 ∨ 2 ^ p % 5 = 3 := by
-  rw [pow_mod_eq_pow_mod_mod (n := 4) (by norm_num)]
-  have h2 : p % 2 = 1 := Nat.odd_iff.mp hp
-  have : p % 4 = 1 ∨ p % 4 = 3 := by omega
-  rcases this with h | h <;> rw [h] <;> norm_num
 
 theorem two_pow_mod_nine {p : ℕ} (hp : p % 6 = 1 ∨ p % 6 = 5) :
     2 ^ p % 9 = 2 ∨ 2 ^ p % 9 = 5 := by
@@ -81,10 +69,6 @@ variable {q : ℕ}
 theorem three_dvd_sq_sub_one (h : q % 3 = 2) : 3 ∣ q ^ 2 - 1 := by
   have h1 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h]
   have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  omega
-
-theorem three_dvd_cube_add_one (h : q % 3 = 2) : 3 ∣ q ^ 3 + 1 := by
-  have h1 : q ^ 3 % 3 = 2 := by rw [Nat.pow_mod, h]
   omega
 
 theorem not_three_dvd_suzuki (h : q % 3 = 2) : ¬ 3 ∣ q ^ 2 * (q ^ 2 + 1) * (q - 1) := by
@@ -144,18 +128,12 @@ theorem two_pow_mod_two {p : ℕ} (hp : 1 ≤ p) : 2 ^ p % 2 = 0 := by
 theorem two_pow_sq_mod_two {p : ℕ} (hp : 1 ≤ p) : (2 ^ p) ^ 2 % 2 = 0 := by
   rw [Nat.pow_mod, two_pow_mod_two hp]
 
-theorem odd_two_pow_sq_sub_one {p : ℕ} (hp : 1 ≤ p) : Odd ((2 ^ p) ^ 2 - 1) := by
-  have h1 := two_pow_sq_mod_two hp
-  have h2 : 1 ≤ (2 ^ p) ^ 2 := Nat.one_le_pow _ _ Nat.one_le_two_pow
-  rw [Nat.odd_iff]
-  omega
-
 theorem not_two_pow_succ_dvd_psl2 {p : ℕ} (hp : 1 ≤ p) :
     ¬ 2 ^ (p + 1) ∣ 2 ^ p * ((2 ^ p) ^ 2 - 1) := by
   rw [pow_succ]
   intro hd
   have h2 := (Nat.mul_dvd_mul_iff_left (Nat.two_pow_pos p)).mp hd
-  exact (Nat.not_even_iff_odd.mpr (odd_two_pow_sq_sub_one hp)) (even_iff_two_dvd.mpr h2)
+  exact (Nat.not_even_iff_odd.mpr (StandardType.l02qu6_odd_card_sub_one hp)) (even_iff_two_dvd.mpr h2)
 
 theorem not_two_pow_two_mul_succ_dvd_suzuki {p : ℕ} (hp : 1 ≤ p) :
     ¬ 2 ^ (2 * p + 1) ∣ (2 ^ p) ^ 2 * ((2 ^ p) ^ 2 + 1) * (2 ^ p - 1) := by
@@ -191,7 +169,7 @@ theorem twentyseven_dvd_three_pow {p : ℕ} (hp : 3 ≤ p) : 27 ∣ 3 ^ p := pow
 theorem two_pow_cube_dvd_psu3 {p : ℕ} (hp : Odd p) :
     (2 ^ p) ^ 3 ∣ (2 ^ p) ^ 3 * ((2 ^ p) ^ 3 + 1) * ((2 ^ p) ^ 2 - 1) / 3 := by
   have h3 : 3 ∣ ((2 ^ p) ^ 3 + 1) * ((2 ^ p) ^ 2 - 1) :=
-    (three_dvd_cube_add_one (two_pow_mod_three hp)).mul_right _
+    (three_dvd_cube_add_one (two_pow_mod_three_odd hp)).mul_right _
   rw [mul_assoc, Nat.mul_div_assoc _ h3]
   exact dvd_mul_right _ _
 
@@ -203,10 +181,6 @@ theorem two_dvd_three_pow_sq_sub_one (p : ℕ) : 2 ∣ (3 ^ p) ^ 2 - 1 := by
   have h1 : (3 ^ p) ^ 2 % 2 = 1 := by rw [Nat.pow_mod, three_pow_mod_two]
   have h2 : 1 ≤ (3 ^ p) ^ 2 := Nat.one_le_pow _ _ (pow_pos (by norm_num) p)
   omega
-
-theorem three_pow_dvd_psl2_three (p : ℕ) : 3 ^ p ∣ 3 ^ p * ((3 ^ p) ^ 2 - 1) / 2 := by
-  rw [Nat.mul_div_assoc _ (two_dvd_three_pow_sq_sub_one p)]
-  exact dvd_mul_right _ _
 
 theorem not_eight_dvd_psl2_three {p : ℕ} (hp : Odd p) : ¬ 8 ∣ 3 ^ p * ((3 ^ p) ^ 2 - 1) / 2 := by
   intro hd

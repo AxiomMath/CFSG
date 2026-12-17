@@ -40,7 +40,7 @@ theorem lOne_inner_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12_2_2_F4) {T L 
   simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hlL
   have hlv : ∀ v ∈ V, l * v * l⁻¹ = y * v * y⁻¹ := fun v hv => by
     have h1 := congrArg Subtype.val (DFunLike.congr_fun hle ⟨v, hv⟩)
-    rwa [A1b.conjAct_coe, A1b.conjAct_coe] at h1
+    rwa [AutOn.coe_conjAct_apply, AutOn.coe_conjAct_apply] at h1
 
   have hlV₁ : l ∈ Subgroup.normalizer (V₁ : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

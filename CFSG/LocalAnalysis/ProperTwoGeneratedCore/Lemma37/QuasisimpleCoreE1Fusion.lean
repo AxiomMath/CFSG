@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1FusionBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Classes
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1WordsCosets
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -213,7 +214,7 @@ theorem exists_conj_caseC3Word {H : Subgroup (J ⧸ Subgroup.center J)}
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
       (orderOf_dvd_of_pow_eq_one (show t ^ 2 ^ 1 = 1 by rw [pow_one, pow_two, htt]))
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  obtain ⟨k, hk, hkt⟩ := exists_conj_mem_sylow_of_le S'' (hS''.symm ▸ hHS)
+  obtain ⟨k, hk, hkt⟩ := exists_conj_le_of_le S'' (hS''.symm ▸ hHS)
     (Subgroup.zpowers_le.mpr htH) hp
   have hmem := hkt t (Subgroup.mem_zpowers t)
   rw [hS''] at hmem

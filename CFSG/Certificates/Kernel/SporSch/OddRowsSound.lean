@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporSch.ChainKClassEq
 public import CFSG.Certificates.Kernel.SporSch.CodesImg
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -73,9 +74,6 @@ theorem reps_of_classesG (hn : n < 2 ^ 32) {gens gensInv : Array Table}
 variable {cg : List (Equiv.Perm (Fin n))} {words : List (List Int)} {k : Nat}
   {bv : Vector (Fin n) k} {PS PSI LR TR TRI : Nat → Nat} {kS BP NS CH : Nat}
 
-theorem strictB_id (y : Nat) (f : Nat → Bool) : strictB y f = f y := by
-  cases y <;> rfl
-
 theorem specK_facts {g cap : Nat} {sp : WordRowSpec}
     (h : specK n w PS PSI LR TR TRI BP k g cap sp = true) :
     lettersK g sp.repWord = true ∧ lettersK g sp.conjWord = true ∧ 0 < sp.prime ∧
@@ -87,7 +85,7 @@ theorem specK_facts {g cap : Nat} {sp : WordRowSpec}
         (pcomp n w (mask w) (wv n w PS PSI sp.conjWord) (wv n w PS PSI sp.repWord))
         (pinvS n w (mask w) (wv n w PS PSI sp.conjWord)))) = sp.productOrder := by
   unfold specK at h
-  rw [strictB_id, strictB_id] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, Nat.eq_of_beq_eq_true h6, Nat.eq_of_beq_eq_true h7,
@@ -194,7 +192,7 @@ theorem oddRowsCheck_of_rowsK {ps : List Nat} {specs : List WordRowSpec} {cap : 
         (fun g => ∃ p ∈ ps, orderOf g = p), List.countP_map, cntIn]
     apply List.countP_congr
     intro j _
-    rw [strictB_id, Function.comp_apply, ← orderOf_of_ordC (prep_elemK hQ j)]
+    rw [PackFld.strictB_eqP, Function.comp_apply, ← orderOf_of_ordC (prep_elemK hQ j)]
     simp only [List.any_eq_true, decide_eq_true_eq]
     constructor
     · rintro ⟨p, hp, e⟩

@@ -4,28 +4,15 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarResidualDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open
-
-theorem isElemAbelian_of_equiv_le {p : ℕ} {G H : Type*} [Group G] [Group H] {U : Subgroup H}
-    (hU : IsElemAbelian p U) {D : Subgroup H} (hDU : D ≤ U) {D₀ : Subgroup G} (f : D₀ ≃* D) :
-    IsElemAbelian p D₀ := by
-  refine ⟨⟨⟨fun y z => ?_⟩⟩, fun y hy => ?_⟩
-  · apply f.injective
-    rw [map_mul, map_mul]
-    have := hU.1.is_comm.comm ⟨(f y : H), hDU (f y).2⟩ ⟨(f z : H), hDU (f z).2⟩
-    have h := congrArg Subtype.val this
-    exact Subtype.ext h
-  · have h1 := hU.2 (f ⟨y, hy⟩ : H) (hDU (f ⟨y, hy⟩).2)
-    have h2 : f ((⟨y, hy⟩ : D₀) ^ p) = f 1 := by
-      rw [map_pow, map_one]
-      exact Subtype.ext (by simpa using h1)
-    have h3 := f.injective h2
-    simpa using congrArg Subtype.val h3
 
 theorem not_jStarElimData_three_three_of_rank {L : Type} [Group L] [Finite L]
     (hZ : Subgroup.center L = ⊥) (h4 : 3 ^ 4 ∣ Nat.card L)
@@ -152,7 +139,7 @@ theorem jStarResidualD4TwoThree_of_rank (h : D4TwoRankTwo)
   have h4 : 3 ^ 4 ∣ Nat.card L := by rw [hcard]; decide
   have hnc : ∃ a b : L, a * b ≠ b * a :=
     nonabelian_of_simple_of_sq_dvd Nat.prime_three ((pow_dvd_pow 3 (by norm_num : 2 ≤ 4)).trans h4)
-  exact not_jStarElimData_three_three_of_rank (center_bot_of_simple_nonab hnc) h4
+  exact not_jStarElimData_three_three_of_rank (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc) h4
     (h L d q hq hq1 hdq ⟨e⟩)
 
 theorem jStarResidualE6TwoSix_of_rank (h : E6TwoRankFour)
@@ -165,7 +152,7 @@ theorem jStarResidualE6TwoSix_of_rank (h : E6TwoRankFour)
   have h6 : 3 ^ 6 ∣ Nat.card L := by rw [hcard]; decide
   have hnc : ∃ a b : L, a * b ≠ b * a :=
     nonabelian_of_simple_of_sq_dvd Nat.prime_three ((pow_dvd_pow 3 (by norm_num : 2 ≤ 6)).trans h6)
-  exact not_jStarElimData_three_six_of_rank (center_bot_of_simple_nonab hnc) h6
+  exact not_jStarElimData_three_six_of_rank (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc) h6
     (h L d q hq hq1 hdq ⟨e⟩)
 
 theorem jStarResidualE6TwoTwo_of_order_nine (hKU2 : KFactUnitarySylowStructure)
@@ -180,7 +167,7 @@ theorem jStarResidualE6TwoTwo_of_order_nine (hKU2 : KFactUnitarySylowStructure)
   have h7 : ¬ 3 ^ 7 ∣ Nat.card L := by rw [hcard]; decide
   have hnc : ∃ a b : L, a * b ≠ b * a :=
     nonabelian_of_simple_of_sq_dvd Nat.prime_three ((pow_dvd_pow 3 (by norm_num : 2 ≤ 6)).trans h6)
-  exact not_jStarElimDataOf_unitary_of_order_nine hKU2 hd₀ hn (center_bot_of_simple_nonab hnc) h6 h7
+  exact not_jStarElimDataOf_unitary_of_order_nine hKU2 hd₀ hn (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc) h6 h7
     (h L d q hq hq1 hdq ⟨e⟩)
 
 end CFSG.AGLEmbedding

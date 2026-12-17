@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.ElementaryRowOperations
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -259,15 +261,6 @@ private theorem mod_deltaL_mem
   rw [h1, h2]
   exact hsum
 
-private lemma mod_exists_ne_ne {n : ℕ} (h : 3 ≤ n) {j l : Fin n} (hjl : j ≠ l) :
-    ∃ k : Fin n, k ≠ j ∧ k ≠ l := by
-  have hcard : ({j, l} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    rw [Finset.card_univ, Fintype.card_fin, Finset.card_pair hjl]
-    omega
-  obtain ⟨k, _, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  rw [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk.1, hk.2⟩
-
 theorem eq_bot_or_eq_top_of_actA (W : AddSubgroup (Matrix (Fin r) (Fin m) (ZMod 2)))
     (hW : ∀ (P : GL (Fin r) (ZMod 2)) (R : GL (Fin m) (ZMod 2)), ∀ a ∈ W, actA r m P R a ∈ W) :
     W = ⊥ ∨ W = ⊤ := by
@@ -322,7 +315,7 @@ private theorem mod_fst_eq_zero_of_three_le_m {a : Matrix (Fin r) (Fin m) (ZMod 
     (hw : (a, b) ∈ W) : a = 0 := by
   have hza : ∀ {j l : Fin m}, j ≠ l → a * Matrix.single j l (1 : ZMod 2) = 0 := by
     intro j l hjl
-    obtain ⟨k, hkj, hkl⟩ := mod_exists_ne_ne hm hjl
+    obtain ⟨k, hkj, hkl⟩ := LocalAnalysis.WeakClosure81.w85g_exists_third hm hjl
     have hjk : j ≠ k := fun h => hkj h.symm
     have h1 : (a * Matrix.single j k (1 : ZMod 2),
         Matrix.single j k (1 : ZMod 2) * b) ∈ W :=
@@ -355,7 +348,7 @@ private theorem mod_snd_eq_zero_of_three_le_m {a : Matrix (Fin r) (Fin m) (ZMod 
     (hw : (a, b) ∈ W) : b = 0 := by
   have hzb : ∀ {j l : Fin m}, j ≠ l → Matrix.single j l (1 : ZMod 2) * b = 0 := by
     intro j l hjl
-    obtain ⟨k, hkj, hkl⟩ := mod_exists_ne_ne hm hjl
+    obtain ⟨k, hkj, hkl⟩ := LocalAnalysis.WeakClosure81.w85g_exists_third hm hjl
     have hjk : j ≠ k := fun h => hkj h.symm
     have h1 : (a * Matrix.single k l (1 : ZMod 2),
         Matrix.single k l (1 : ZMod 2) * b) ∈ W :=
@@ -388,7 +381,7 @@ private theorem mod_fst_eq_zero_of_three_le_r {a : Matrix (Fin r) (Fin m) (ZMod 
     (hw : (a, b) ∈ W) : a = 0 := by
   have hza : ∀ {i l : Fin r}, i ≠ l → Matrix.single i l (1 : ZMod 2) * a = 0 := by
     intro i l hil
-    obtain ⟨j, hji, hjl⟩ := mod_exists_ne_ne hr hil
+    obtain ⟨j, hji, hjl⟩ := LocalAnalysis.WeakClosure81.w85g_exists_third hr hil
     have hij : i ≠ j := fun h => hji h.symm
     have h1 : (Matrix.single j l (1 : ZMod 2) * a,
         b * Matrix.single j l (1 : ZMod 2)) ∈ W :=
@@ -421,7 +414,7 @@ private theorem mod_snd_eq_zero_of_three_le_r {a : Matrix (Fin r) (Fin m) (ZMod 
     (hw : (a, b) ∈ W) : b = 0 := by
   have hzb : ∀ {i l : Fin r}, i ≠ l → b * Matrix.single i l (1 : ZMod 2) = 0 := by
     intro i l hil
-    obtain ⟨j, hji, hjl⟩ := mod_exists_ne_ne hr hil
+    obtain ⟨j, hji, hjl⟩ := LocalAnalysis.WeakClosure81.w85g_exists_third hr hil
     have hij : i ≠ j := fun h => hji h.symm
     have h1 : (Matrix.single i j (1 : ZMod 2) * a,
         b * Matrix.single i j (1 : ZMod 2)) ∈ W :=

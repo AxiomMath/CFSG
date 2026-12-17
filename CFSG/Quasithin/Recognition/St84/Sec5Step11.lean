@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec5Step10
 public import CFSG.Quasithin.Recognition.St84.Sec5Kline
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -164,7 +165,7 @@ private theorem card_pCoreOf_arcStab_of_odd (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
   have hdisj : Disjoint (pCoreOf 2 A) Y.K := by
     rw [disjoint_iff, inf_comm]
     exact inf_eq_bot_of_odd_of_isPGroup (A := Y.K) (B := pCoreOf 2 A) hKodd
-      (pCoreOf_isPGroup' A)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
   have hKnormP : Y.K ≤ Subgroup.normalizer (pCoreOf 2 A : Set G) :=
     hK_le_A.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A)
   have hcardP : Nat.card (pCoreOf 2 A) * Nat.card Y.K = Nat.card A := by
@@ -195,7 +196,7 @@ private theorem Q_one_eq_inf_sup_commutator (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
     finite_of_le_stabilizer Y.hyp (H := Y.Q 1) (Y.Q_le_Gi 1)
   have hFinK : Finite ↥Y.K :=
     finite_of_le_stabilizer Y.hyp (H := Y.K) (Y.K_le_Gi 0)
-  have hQ1p : IsPGroup 2 ↥(Y.Q 1) := pCoreOf_isPGroup' (Y.Gi 1)
+  have hQ1p : IsPGroup 2 ↥(Y.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQ1p
   have hcop : Nat.Coprime (Nat.card ↥Y.K) (Nat.card ↥(Y.Q 1)) := by
     rw [hn]
@@ -273,7 +274,7 @@ private theorem pCoreOf_arcStab_one_nine_le_Z_five (Y : Setup Γ G) (H : Y.Sec5H
     rw [hZ5K] at h
     exact le_bot_iff.mp h
   have hthree : ⁅⁅Z.Q 1, Y.K⁆, Q⁆ = ⊥ :=
-    CFSG.Quasithin.three_subgroup_lemma (X := Y.K) (Y := Q) (Z := Z.Q 1)
+    three_subgroup_lemma (X := Y.K) (Y := Q) (Z := Z.Q 1)
       (by simp [hKQ]) hQQ5K
   have hQcentQ5 : Q ≤ Subgroup.centralizer (Z.Q 1 : Set G) := by
     rw [hQ5_eq, Subgroup.le_centralizer_iff]

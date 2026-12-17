@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTWNatWord
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,71 +11,20 @@ open Certificates.TwoDepSmall Certificates.DepASmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nE4_cast_sub (p : ℕ) [Fact p.Prime] (x y : ℕ) :
-    (((x + (p - y % p)) % p : ℕ) : ZMod p) = (x : ZMod p) - (y : ZMod p) := by
-  have hp : 0 < p := (Fact.out : p.Prime).pos
-  rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (le_of_lt (Nat.mod_lt y hp)),
-    ZMod.natCast_self, ZMod.natCast_mod]
-  ring
-
-private lemma l05nE4_sub_length {p N : ℕ} {a b : List ℕ} (ha : a.length = N) (hb : b.length = N) :
-    (ggDepANSub p a b).length = N := by
-  simp only [ggDepANSub, List.length_zipWith, ha, hb, min_self]
-
-private lemma l05nE4_smul_length {p N k : ℕ} {a : List ℕ} (ha : a.length = N) :
-    (ggDepANSmul p k a).length = N := by
-  simp only [ggDepANSmul, List.length_map, ha]
-
-private lemma l05nE4_toZ_sub {p N : ℕ} [Fact p.Prime] {a b : List ℕ} (ha : a.length = N)
-    (hb : b.length = N) :
-    ggDepANToZ p N (ggDepANSub p a b) = ggDepANToZ p N a - ggDepANToZ p N b := by
-  funext j
-  have hj : j.val < N := j.isLt
-  have hja : j.val < a.length := by rw [ha]; exact hj
-  have hjb : j.val < b.length := by rw [hb]; exact hj
-  have hjl : j.val < (a.zipWith (fun x y => (x + (p - y % p)) % p) b).length := by
-    rw [List.length_zipWith, ha, hb, min_self]; exact hj
-  simp only [ggDepANToZ, ggDepANSub, Pi.sub_apply]
-  rw [List.getD_eq_getElem (l := a.zipWith _ b) (d := 0) (n := j.val) hjl,
-    List.getD_eq_getElem (l := a) (d := 0) (n := j.val) hja,
-    List.getD_eq_getElem (l := b) (d := 0) (n := j.val) hjb]
-  rw [List.getElem_zipWith]
-  exact l05nE4_cast_sub p _ _
-
-private lemma l05nE4_toZ_smul {p N : ℕ} [Fact p.Prime] {a : List ℕ} (ha : a.length = N) (k : ℕ) :
-    ggDepANToZ p N (ggDepANSmul p k a) = (k : ZMod p) • ggDepANToZ p N a := by
-  funext j
-  have hj : j.val < N := j.isLt
-  have hja : j.val < a.length := by rw [ha]; exact hj
-  have hjl : j.val < (a.map (fun x => k * x % p)).length := by
-    rw [List.length_map, ha]; exact hj
-  simp only [ggDepANToZ, ggDepANSmul, Pi.smul_apply, smul_eq_mul]
-  rw [List.getD_eq_getElem (l := a.map _) (d := 0) (n := j.val) hjl,
-    List.getD_eq_getElem (l := a) (d := 0) (n := j.val) hja]
-  rw [List.getElem_map, ZMod.natCast_mod, Nat.cast_mul]
-
-private lemma l05nE4_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot]
-
-private lemma l05nE4_refl_apply {p N : ℕ} (c f v : GGDepAE p N) :
-    ggDepARefl c f v = v - ggDepAdot f v • c := by
-  simp [ggDepARefl, l05nE4_form_apply]
-
-private lemma l05nE4_toZ_refl {p N : ℕ} [Fact p.Prime] {q : GGDepANPair} {v : List ℕ}
+public lemma l05nE4_toZ_refl {p N : ℕ} [Fact p.Prime] {q : GGDepANPair} {v : List ℕ}
     (hq1 : q.1.length = N - 1) (hq2 : q.2.length = N - 1) (hv : v.length = N - 1) :
     ggTWNToZ p N (ggTWNRefl p q v) =
       ggTWRefl (ggTWNToZ p N q.1) (ggTWNToZ p N q.2) (ggTWNToZ p N v) := by
   unfold ggTWNRefl ggTWNToZ ggTWRefl
-  rw [l05nE4_toZ_sub hv (l05nE4_smul_length hq1), l05nE4_toZ_smul hq1,
+  rw [l05nNC_toZ_sub hv (l05nNC_smul_length hq1), l05nNC_toZ_smul hq1,
     ggDepANDot_cast q.2 v hq2 hv]
-  rw [l05nE4_refl_apply]
+  rw [l05nPT_refl_apply]
 
-private lemma l05nE4_refl_length {p N : ℕ} {q : GGDepANPair} {v : List ℕ}
+public lemma l05nE4_refl_length {p N : ℕ} {q : GGDepANPair} {v : List ℕ}
     (hq1 : q.1.length = N) (hv : v.length = N) :
     (ggTWNRefl p q v).length = N := by
   rw [ggTWNRefl]
-  exact l05nE4_sub_length hv (l05nE4_smul_length hq1)
+  exact l05nNC_sub_length hv (l05nNC_smul_length hq1)
 
 private lemma l05nE4_apply_length {p N : ℕ} (w : List ℕ) (v : List ℕ) (hv : v.length = N - 1)
     (hw : ∀ g ∈ w, g + 1 < N) :
@@ -142,45 +92,26 @@ private lemma l05nE4_stable_of_OK {p N : ℕ} (hR : ggTWNRootsOK p N (ggTWNRoots
   have hinner := (List.all_eq_true.mp h3) u hu
   exact List.contains_iff_mem.mp ((List.all_eq_true.mp hinner) g.val (List.mem_range.mpr g.isLt))
 
-private lemma l05nE4_firstNZ_spec {p : ℕ} {l : List ℕ} {i : ℕ}
-    (h : ggDepANFirstNZ p l = some i) :
-    i < l.length ∧ (l.getD i 0 % p != 0) = true := by
-  rw [ggDepANFirstNZ] at h
-  refine ⟨List.mem_range.mp (List.mem_of_find?_eq_some
-    (p := fun j => l.getD j 0 % p != 0) (a := i) h), ?_⟩
-  exact List.find?_some (p := fun j => l.getD j 0 % p != 0) (a := i) h
-
-private lemma l05nE4_natCast_mod_ne_zero {p x : ℕ} (hx : x % p ≠ 0) : (x : ZMod p) ≠ 0 := by
-  intro h0
-  exact hx (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff x p).mp h0))
-
-private lemma l05nE4_natCast_eq_zero_of_mod_eq {p x : ℕ} (hx : x % p = 0) :
-    (x : ZMod p) = 0 :=
-  (ZMod.natCast_eq_zero_iff x p).mpr (Nat.dvd_of_mod_eq_zero hx)
-
-private lemma l05nE4_mod_eq_of_natCast_eq {p x y : ℕ} (h : (x : ZMod p) = (y : ZMod p)) :
-    x % p = y % p := (ZMod.natCast_eq_natCast_iff' x y p).mp h
-
 private lemma l05nE4_par_of_prop {p : ℕ} [Fact p.Prime] {a b : List ℕ} {c : ZMod p}
     (hc : c ≠ 0) (hprop : ∀ j : ℕ, j < a.length →
       (b.getD j 0 : ZMod p) = c * (a.getD j 0 : ZMod p))
     {i : ℕ} (hfirst : ggDepANFirstNZ p a = some i) :
     ggDepANPar p a b = true := by
-  obtain ⟨hi_lt, hi_pred⟩ := l05nE4_firstNZ_spec hfirst
+  obtain ⟨hi_lt, hi_pred⟩ := l05nNB_firstNZ_spec hfirst
   have hai_mod : a.getD i 0 % p ≠ 0 := bne_iff_ne.mp hi_pred
-  have hai : (a.getD i 0 : ZMod p) ≠ 0 := l05nE4_natCast_mod_ne_zero hai_mod
+  have hai : (a.getD i 0 : ZMod p) ≠ 0 := l05nNB_natCast_mod_ne_zero hai_mod
   rw [ggDepANPar, hfirst, Bool.and_eq_true]
   constructor
   · rw [bne_iff_ne]
     intro hmod
-    have hbi : (b.getD i 0 : ZMod p) = 0 := l05nE4_natCast_eq_zero_of_mod_eq hmod
+    have hbi : (b.getD i 0 : ZMod p) = 0 := kHK_cast_eq_zero_of_mod_eq hmod
     rw [hprop i hi_lt] at hbi
     exact mul_ne_zero hc hai hbi
   · rw [List.all_eq_true]
     intro k hk
     rw [List.mem_range] at hk
     rw [beq_iff_eq]
-    apply l05nE4_mod_eq_of_natCast_eq
+    apply kHK_mod_eq_of_cast_eq
     rw [Nat.cast_mul, Nat.cast_mul, hprop k hk, hprop i hi_lt]
     ring
 
@@ -308,7 +239,7 @@ theorem ggTWNLine_sound {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N)
         rw [hdot] at h
         rw [← ggTWNX_toZ]
         simpa using h.symm
-      rw [l05nE4_refl_apply, hx0, zero_smul, sub_zero]
+      rw [l05nPT_refl_apply, hx0, zero_smul, sub_zero]
     · refine ⟨ggTWNToZ p N (ggTWNApply p N w.wv (ggTWNH p N w.i)),
         ggTWNApply_mem (p := p) (N := N) hp hvwv hvi, ?_⟩
       intro w' hw' c d hc heq
@@ -372,3 +303,23 @@ theorem ggTWNKillTest_sound {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 �
 
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TWLK
+open Certificates.TwoDepSmall
+open Certificates.DepASmall
+open CFSG.StandardType
+
+public lemma kHK_foldr_length {p N : ℕ} (og : List GGDepANPair) (ow : List ℕ) (v0 : List ℕ)
+    (hL : ∀ q ∈ og, q.1.length = N - 1) (how : ∀ k ∈ ow, k < og.length)
+    (hv0 : v0.length = N - 1) :
+    (ow.foldr (fun k acc => ggTWNRefl p (og.getD k ([], [])) acc) v0).length = N - 1 := by
+  induction ow with
+  | nil => simpa using hv0
+  | cons k ow ih =>
+      rw [List.foldr_cons]
+      exact l05nE4_refl_length (hL _ (kHK_getD_og og ([], []) (how k (List.mem_cons_self ..))))
+        (ih (fun k' hk' => how k' (List.mem_cons_of_mem k hk')))
+
+end CFSG.StandardType.TWLK

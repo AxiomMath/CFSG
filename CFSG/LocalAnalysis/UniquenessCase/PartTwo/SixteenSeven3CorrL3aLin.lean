@@ -3,35 +3,13 @@ module
 public import CFSG.Quasithin.Background.Module
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
-
-private lemma mem_fixV_zpowers_iff {W : Type} [CommGroup W] {f : MulAut W} {x : W} :
-    x ∈ fixV (Subgroup.zpowers f) ↔ f x = x := by
-  rw [mem_fixV]
-  constructor
-  · intro h
-    exact h f (Subgroup.mem_zpowers f)
-  · intro h g hg
-    have hle : Subgroup.zpowers f ≤ MulAction.stabilizer (MulAut W) x := by
-      rw [Subgroup.zpowers_le]
-      simpa [MulAction.mem_stabilizer_iff, MulAut.smul_def] using h
-    simpa [MulAut.smul_def] using hle hg
-
-private lemma card_sup_mul_card_inf {W : Type} [CommGroup W] (H K : Subgroup W) :
-    Nat.card (H ⊔ K : Subgroup W) * Nat.card (H ⊓ K : Subgroup W) =
-      Nat.card H * Nat.card K := by
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := H ⊔ K)
-  have h2 := Subgroup.relIndex_mul_card (H := H) (K := K)
-  have h3 : H.relIndex (H ⊔ K) = H.relIndex K :=
-    Subgroup.relIndex_sup_left (H := K) (K := H)
-  have h4 : H ⊓ (H ⊔ K) = H := inf_eq_left.mpr le_sup_left
-  rw [h4, h3] at h1
-  rw [← h1, mul_comm (H.relIndex K) (Nat.card H), mul_assoc, h2]
 
 theorem s16c167_fixV_sup_index_le_two {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ x : W, x * x = 1) (hcard : Nat.card W = 2 ^ 6) {z c d : MulAut W}
@@ -71,9 +49,9 @@ theorem s16c167_fixV_sup_index_le_two {W : Type} [CommGroup W] [Finite W]
   set C : Subgroup W := fixV (Subgroup.zpowers c) with hC
   set K : Subgroup W := fixV (Subgroup.zpowers d) with hK
   have memC : ∀ x : W, x ∈ C ↔ c x = x := by
-    intro x; rw [hC]; exact mem_fixV_zpowers_iff
+    intro x; rw [hC]; exact Vol2.Ch10.SecB.KL7.mem_fixV_zp
   have memK : ∀ x : W, x ∈ K ↔ d x = x := by
-    intro x; rw [hK]; exact mem_fixV_zpowers_iff
+    intro x; rw [hK]; exact Vol2.Ch10.SecB.KL7.mem_fixV_zp
   let φ : W →* W := MonoidHom.id W * (c : W →* W)
   have hφx : ∀ x : W, φ x = x * c x := fun x => rfl
   set R : Subgroup W := φ.range with hR
@@ -231,7 +209,7 @@ theorem s16c167_fixV_sup_index_le_two {W : Type} [CommGroup W] [Finite W]
     rw [← hkEq, hzfix k (hzk.trans hzz)]
     simp
   have hK8 : Nat.card K = 8 := by
-    have hprod := card_sup_mul_card_inf K' K
+    have hprod := card_sup_mul_inf K' K
     rw [hsup, hdisj] at hprod
     rw [Subgroup.card_top, Subgroup.card_bot, hcard, hK'card] at hprod
     rw [mul_one] at hprod
@@ -269,7 +247,7 @@ theorem s16c167_fixV_sup_index_le_two {W : Type} [CommGroup W] [Finite W]
       exact hKC (hEq ▸ inf_le_left)
   have hA32 : 32 ≤ Nat.card (C ⊔ K : Subgroup W) := by
     have h3 : 16 * 8 ≤ Nat.card (C ⊔ K : Subgroup W) * Nat.card (C ⊓ K : Subgroup W) := by
-      rw [card_sup_mul_card_inf C K, hK8]
+      rw [card_sup_mul_inf C K, hK8]
       nlinarith [hC16]
     have h4 : Nat.card (C ⊔ K : Subgroup W) * Nat.card (C ⊓ K : Subgroup W) ≤
         Nat.card (C ⊔ K : Subgroup W) * 4 :=

@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -34,12 +35,6 @@ theorem n8D8Perm_injective : Function.Injective n8D8Perm := by
   revert x y
   decide +kernel
 
-theorem n8_factorization_twentyFour : (24 : ℕ).factorization 2 = 3 := by
-  have hprod : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [hprod, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 3)]
-
 theorem exists_dihedral_of_perm_four {R : Type*} [Group R] (hR : IsPGroup 2 R)
     (ψ : R →* Equiv.Perm (Fin 4)) (hψ : Function.Injective ψ) :
     ∃ f : R →* DihedralGroup 4, Function.Injective f := by
@@ -47,7 +42,7 @@ theorem exists_dihedral_of_perm_four {R : Type*} [Group R] (hR : IsPGroup 2 R)
   have hcard : Nat.card n8D8Perm.range = 2 ^ (Nat.card (Equiv.Perm (Fin 4))).factorization 2 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective n8D8Perm_injective).toEquiv, DihedralGroup.nat_card,
       Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin,
-      show Nat.factorial 4 = 24 from rfl, n8_factorization_twentyFour]
+      show Nat.factorial 4 = 24 from rfl, factorization_twentyFour]
     rfl
   let H : Sylow 2 (Equiv.Perm (Fin 4)) := Sylow.ofCard n8D8Perm.range hcard
   let e : T ≃* H := Sylow.equiv T H

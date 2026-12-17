@@ -43,7 +43,7 @@ theorem ggKGOneOn_unitary :
     subst h hl3
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (3 = 2) by decide), ite_eq_left (show (3 = 3) from rfl)] at hQ ⊢
-    have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
     refine recipeUnitary_rootSL2 hp hl.1 hpn hn (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)

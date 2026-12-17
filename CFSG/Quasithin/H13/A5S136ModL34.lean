@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.Quasithin.Background.B69Iso
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
+import CFSG.Shared.Quasithin.Background.B69Iso
 
 public section
 
@@ -47,24 +53,6 @@ theorem false_of_lt {t c : ℕ} (hc : c < 20160) (h : 20160 * 2 ^ t = c) : False
   have h1 : 1 ≤ 2 ^ t := Nat.one_le_two_pow
   generalize 2 ^ t = x at h h1
   omega
-
-theorem psl22_ne_20160 (n : ℕ) : 2 ^ n * (4 ^ n - 1) ≠ 20160 := by
-  intro h
-  rcases Nat.lt_or_ge n 7 with hlt | hge
-  · interval_cases n <;> omega
-  · have h1 : 2 ^ 7 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hge
-    have h2 : 4 ^ 7 ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) hge
-    have h3 : 2 ^ 7 * (4 ^ 7 - 1) ≤ 2 ^ n * (4 ^ n - 1) :=
-      Nat.mul_le_mul h1 (Nat.sub_le_sub_right h2 1)
-    norm_num at h3
-    omega
-
-theorem false_of_isPSL_three_four_of_isPSL_four_two {X : Type} [Group X] (h3 : IsPSL 3 2 2 X)
-    (h4 : IsPSL 4 2 1 X) : False := by
-  obtain ⟨-, K3, _, _, hK3, ⟨e3⟩⟩ := h3
-  obtain ⟨-, K4, _, _, hK4, ⟨e4⟩⟩ := h4
-  exact B69.not_equiv_sl_four_psl_three (K := K4) (F := K3) (by rw [hK4]; norm_num)
-    (by rw [hK3]; norm_num) e4 e3
 
 variable {Q : Type} [Group Q] [Finite Q]
 
@@ -146,10 +134,10 @@ theorem ModL34.isSporadic_M23_of_a312Case
     isPGroup_of_isE2 h
   have hX2 : ∀ k, ∀ (V : Type) [Group V], IsExtraspecial2 k V → IsPGroup 2 V := fun k V _ h =>
     isPGroup_of_isExtraspecial2 h
-  have hA5 : ∀ (Y : Type) [Group Y], IsAlt 5 Y → Nat.card Y = 60 := fun Y _ h => card_alt5 h
-  have hA6 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 360 := fun Y _ h => card_alt6 h
+  have hA5 : ∀ (Y : Type) [Group Y], IsAlt 5 Y → Nat.card Y = 60 := fun Y _ h => L32A.C.card_of_isAlt_five h
+  have hA6 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 360 := fun Y _ h => SBc11.card_of_isAlt_six h
   have hH6 : ∀ (Y : Type) [Group Y], IsHat Y (alternatingGroup (Fin 6)) → Nat.card Y = 1080 :=
-    fun Y _ h => card_hat6 h
+    fun Y _ h => card_hat_six h
   have hL32 : ∀ (Y : Type) [Group Y], IsPSL 3 2 1 Y → Nat.card Y = 168 := fun Y _ h =>
     card_of_isPSL_three_two h
   have hmod := h.card
@@ -157,22 +145,22 @@ theorem ModL34.isSporadic_M23_of_a312Case
     h' | h' | h'
   ·
     obtain ⟨⟨n, hn⟩, -, -⟩ := h'
-    exact (psl22_ne_20160 n ((card_of_isPSL_two_two hn).2.symm.trans hmod)).elim
+    exact (two_pow_mul_ne_20160 n ((card_of_isPSL_two_two hn).2.symm.trans hmod)).elim
   ·
     obtain ⟨f, hf, -, -⟩ := h'
-    exact (not_three_dvd_card_of_isSz' hf (by rw [hmod]; norm_num)).elim
+    exact (A6.SzCase.not_three_dvd_of_isSz hf (by rw [hmod]; norm_num)).elim
   ·
     exact absurd ((card_of_isPSL_three_two h'.1).symm.trans hmod) (by norm_num)
   ·
     exact (h.false_of_modO2_L42 h'.1).elim
   ·
     rcases h'.1 with hB | hB
-    · exact (h.false_of_card (by norm_num) (card_alt5 hB)).elim
+    · exact (h.false_of_card (by norm_num) (L32A.C.card_of_isAlt_five hB)).elim
     · exact (h.false_of_card (by norm_num) (card_of_isPSL_three_two hB)).elim
   ·
     rcases h' with ⟨hB, -⟩ | ⟨hB, -⟩
-    · exact (h.false_of_card (by norm_num) (card_alt6 hB)).elim
-    · exact (h.false_of_card (by norm_num) (card_hat6 hB)).elim
+    · exact (h.false_of_card (by norm_num) (SBc11.card_of_isAlt_six hB)).elim
+    · exact (h.false_of_card (by norm_num) (card_hat_six hB)).elim
   ·
     rcases h' with ⟨p, hp, hp3, hB, -⟩ | ⟨hB, -⟩
     · obtain ⟨j, hj⟩ := h.exists_card
@@ -180,14 +168,14 @@ theorem ModL34.isSporadic_M23_of_a312Case
       refine (false_of_eq_psl2 hp (five_le_of_prime hp hp3) (j := j + 1) ?_).elim
       rw [pow_succ, ← mul_assoc, hj, Nat.mul_comm (Nat.card ↥B) 2]
       exact h2
-    · exact (h.false_of_card (by norm_num) (card_alt5 hB)).elim
+    · exact (h.false_of_card (by norm_num) (L32A.C.card_of_isAlt_five hB)).elim
   ·
     rcases h' with ⟨s, p, hp, hp3, hB, -⟩ | ⟨hB, -⟩ | ⟨hB, -⟩
     · obtain ⟨j, hj⟩ := h.exists_card
       exact (false_of_eq_psl2 hp (five_le_of_prime hp hp3)
         (hj.trans (card_of_isSL2' hp hB))).elim
-    · exact (h.false_of_card (by norm_num) (card_alt6 hB)).elim
-    · exact (h.false_of_card (by norm_num) (card_hat6 hB)).elim
+    · exact (h.false_of_card (by norm_num) (SBc11.card_of_isAlt_six hB)).elim
+    · exact (h.false_of_card (by norm_num) (card_hat_six hB)).elim
   ·
     obtain ⟨p, hp, hp3, ⟨V, hVn, hV, hY⟩, -⟩ := h'
     have hp5 := five_le_of_prime hp hp3
@@ -209,7 +197,7 @@ theorem ModL34.isSporadic_M23_of_a312Case
       omega
     · exact (hne ht).elim
   ·
-    exact (h.false_of_card (by norm_num) (card_alt6 h'.1)).elim
+    exact (h.false_of_card (by norm_num) (SBc11.card_of_isAlt_six h'.1)).elim
   ·
     rcases h' with ⟨hB | hB, -⟩ | ⟨hB | hB, -⟩
     · exact (h.false_of_ext hB (hE2 4) (by norm_num) hA5).elim
@@ -225,24 +213,24 @@ theorem ModL34.isSporadic_M23_of_a312Case
     · exact (h.false_of_ext hB (hX2 3) (by norm_num) hL32).elim
     · exact (h.false_of_ext hB (hE2 6) (by norm_num) hH6).elim
   ·
-    exact (h.false_of_card (by norm_num) (card_alt5 h'.1)).elim
+    exact (h.false_of_card (by norm_num) (L32A.C.card_of_isAlt_five h'.1)).elim
   ·
     exact (h.false_of_ext h'.1 (hX2 2) (by norm_num) hA5).elim
   ·
     rcases h'.2 with hB | hB | hB | hB | hB | hB
     · exact (h.false_of_ext_eleven hB (hX2 6) (by norm_num)
-        (fun Y _ h => card_hatM22 h)).elim
+        (fun Y _ h => card_hat_M22 h)).elim
     · exact (h.false_of_ext_eleven hB (hE2 11) (by norm_num)
-        (fun Y _ h => card_of_isSporadic_M24' h)).elim
-    · exact absurd ((card_alt5 hB).symm.trans hmod) (by norm_num)
-    · exact absurd ((card_hat6 hB).symm.trans hmod) (by norm_num)
+        (fun Y _ h => Vol2.Ch10.A312C.card_m24 h)).elim
+    · exact absurd ((L32A.C.card_of_isAlt_five hB).symm.trans hmod) (by norm_num)
+    · exact absurd ((card_hat_six hB).symm.trans hmod) (by norm_num)
     · exact (h.false_of_modO2_L42 hB).elim
     · exact absurd ((card_of_isPSL_three_two hB).symm.trans hmod) (by norm_num)
   ·
     rcases h'.1 with hB | hB
     · exact (h.false_of_ext hB (fun V _ h => isPGroup_of_isZ4StarExtra2 h) (by norm_num)
         hA5).elim
-    · exact (h.false_of_ext hB (fun V _ h => isPGroup_of_isZ4Cubed h) (by norm_num)
+    · exact (h.false_of_ext hB (fun V _ h => C48Spor.isPGroup_of_isZ4Cubed h) (by norm_num)
         hL32).elim
   ·
     rcases h'.1 with hB | hB
@@ -250,7 +238,7 @@ theorem ModL34.isSporadic_M23_of_a312Case
     · exact (h.false_of_ext hB (hE2 6) (by norm_num) hH6).elim
   ·
     rcases h'.1 with hB | hB
-    · exact absurd ((card_alt5 hB).symm.trans hmod) (by norm_num)
+    · exact absurd ((L32A.C.card_of_isAlt_five hB).symm.trans hmod) (by norm_num)
     · exact absurd ((card_of_isPSL_three_two hB).symm.trans hmod) (by norm_num)
 
 theorem ModL34.false_of_a312Nonquasi (h : ModL34 B) (hBL : B ≤ L) (hperf : Group.IsPerfect ↥B)
@@ -272,7 +260,7 @@ theorem ModL34.false_of_a312Nonquasi (h : ModL34 B) (hBL : B ≤ L) (hperf : Gro
     have h3 : Nat.card OL = Nat.card (CFSG.oddCore ↥L) :=
       Subgroup.card_map_of_injective L.subtype_injective
     rw [h1]
-    exact (h3 ▸ A312.odd_card_oddCore ↥L).of_dvd_nat h2
+    exact (h3 ▸ ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L).of_dvd_nat h2
   have : (OL.subgroupOf (B ⊔ OL)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBO
   have hφ : Nat.card (↥B ⧸ V) = (OL.subgroupOf (B ⊔ OL)).index :=
     Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B OL hBO).toEquiv

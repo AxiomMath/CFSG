@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearLagrangianRigid
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public noncomputable section
 
@@ -168,7 +171,7 @@ theorem extra_mem_closure_odd_fixed
     refine mul_rankOne_eq_rankOne_mul d h₀ h ?_
     rw [hd, coe_leviElt]
     congr 1
-    · simp [leviQ, add_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
+    · simp [leviQ, add_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
     · simp [leviQ, vecMul_add, vecMul_vecMulVec, dualVec_dotProduct_basis, h01.symm,
         sub_dotProduct]
   have hfix : conjAut n K s (proj n K d) = proj n K d :=
@@ -185,7 +188,7 @@ variable {ι : Type*} [DecidableEq ι] (b' : Module.Basis ι K (Fin n → K))
 
 theorem dilMat_mulVec_basis (k m : ι) (c : K) :
     dilMat b' k c *ᵥ b' m = (if m = k then c else 1) • b' m := by
-  rw [dilMat, add_mulVec, one_mulVec, vecMulVec_mulVec', dualVec_dotProduct_basis]
+  rw [dilMat, add_mulVec, one_mulVec, vecMulVec_mulVec_smul, dualVec_dotProduct_basis]
   split_ifs with hmk
   · subst hmk
     rw [one_smul, sub_smul, one_smul, add_sub_cancel]
@@ -266,8 +269,8 @@ theorem torusCoeff_right (h01 : i₀ ≠ i₁) (t : K) : torusCoeff i₀ i₁ t 
 
 theorem matrix_eq_of_mulVec_basis {ι : Type*} (b' : Module.Basis ι K (Fin n → K))
     {M M' : Matrix (Fin n) (Fin n) K} (h : ∀ m, M *ᵥ b' m = M' *ᵥ b' m) : M = M' :=
-  Matrix.toLin'.injective (b'.ext fun m => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h m])
+  Matrix.mulVecLin_injective (b'.ext fun m => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h m])
 
 variable {s : GL (Fin n) K}
 

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.U4ParOuterO2
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -62,7 +66,7 @@ theorem det_eq_one_of_mem_statedSp {F : Type} [Field F] [CharP F 2] {A : GL (Fin
   have e' : ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).det *
       (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).det - 1) * (spJ F).det = 0 := by
     linear_combination e
-  exact eq_one_of_mul_self_eq_one (sub_eq_zero.mp ((mul_eq_zero.mp e').resolve_right
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (sub_eq_zero.mp ((mul_eq_zero.mp e').resolve_right
     (det_spJ_ne_zero F)))
 
 @[expose] noncomputable def inclMat (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) h.fixedField) :
@@ -319,7 +323,7 @@ theorem isMaxParabolic2_Q2_zero (F : Type) [Field F] [Finite F] [CharP F 2] :
   have hw0 : weylRep F 0 ∉ Q2 F 0 := by
     rw [Q2_eq, weylRep_mem_flagStabilizer_singleton_iff (by decide)]
     decide
-  refine ⟨⟨le_top, unipotent 2 F, SzN2.isSylowTwoOf_unipotent, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨le_top, unipotent 2 F, LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top, ?_⟩, ?_, ?_⟩
   · rw [top_inf_eq, hNU]
     exact hB0
   · intro htop
@@ -495,7 +499,7 @@ theorem perfectCore_inf_frobFix (hm : 2 ≤ m) :
     have hN : (levHom h).range ≤ Subgroup.normalizer (radQ h : Set (hypSU h 2 0)) :=
       (levHom_le_parP h).trans (parP_le_normalizer_radQ h)
     obtain ⟨s, hs, _, ⟨A, rfl⟩, rfl⟩ :=
-      exists_mul_eq_of_mem_sup_of_le_normalizer hN
+      sixK_mem_sup_factor hN
         (parH_le_radQ_sup h (perfectCore_parP_le_parH h hl))
     have hsF : s ∈ frobFix h := by
       have e := (mem_frobFix h).mp hlF

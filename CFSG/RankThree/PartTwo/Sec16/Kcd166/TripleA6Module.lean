@@ -733,13 +733,13 @@ private theorem exists_fixed_outside {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {α β : Ω} (hαβ : α ≠ β) (hα : c α = α) (hβ : c β = β) :
     ∃ γ : Ω, γ ≠ α ∧ γ ≠ β ∧ c γ = γ := by
   classical
-  let T : Finset Ω := c.support
-  have hTcard : T.card = 3 := hc3.card_support
+  let T : Finset Ω := c.supportFinset
+  have hTcard : T.card = 3 := hc3.card_supportFinset
   have hαT : α ∉ T := by
-    rw [show α ∈ T ↔ c α ≠ α from Equiv.Perm.mem_support, not_not]
+    rw [show α ∈ T ↔ c α ≠ α from Equiv.Perm.mem_supportFinset_iff, not_not]
     exact hα
   have hβT : β ∉ T := by
-    rw [show β ∈ T ↔ c β ≠ β from Equiv.Perm.mem_support, not_not]
+    rw [show β ∈ T ↔ c β ≠ β from Equiv.Perm.mem_supportFinset_iff, not_not]
     exact hβ
   let U : Finset Ω := Tᶜ \ {α, β}
   have hcard2 : ({α, β} : Finset Ω).card = 2 := by
@@ -764,8 +764,8 @@ private theorem exists_fixed_outside {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
   have hγα : γ ≠ α := by simpa using fun h => hγnot (by rw [h]; simp)
   have hγβ : γ ≠ β := by simpa using fun h => hγnot (by rw [h]; simp)
   refine ⟨γ, hγα, hγβ, ?_⟩
-  have h : γ ∉ c.support := hγT
-  rwa [Equiv.Perm.mem_support, not_not] at h
+  have h : γ ∉ c.supportFinset := hγT
+  rwa [Equiv.Perm.mem_supportFinset_iff, not_not] at h
 
 private theorem exists_threeCycle_moving {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {c : Equiv.Perm Ω} {α β γ : Ω} (hαβ : α ≠ β) (hαγ : α ≠ γ) (hβγ : β ≠ γ)
@@ -1574,26 +1574,26 @@ private theorem charHom_eq_one_of_mem_stabilizer
 private theorem involution_fixed_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {c : Equiv.Perm Ω} (h2 : c ^ 2 = 1) (hne : c ≠ 1) (hcard : Fintype.card Ω = 6)
     (hEven : Even ((Fintype.card Ω - Fintype.card {x : Ω // c x = x}) / 2))
-    (hsuppf : Fintype.card {x : Ω // c x = x} + c.support.card = 6) :
+    (hsuppf : Fintype.card {x : Ω // c x = x} + c.supportFinset.card = 6) :
     Fintype.card {x : Ω // c x = x} = 2 := by
   have hf : Fintype.card {x : Ω // c x = x} = 2 := by
-    have h2dvd : 2 ∣ c.support.card := Equiv.Perm.two_dvd_card_support h2
-    have hpos : 0 < c.support.card := by
+    have h2dvd : 2 ∣ c.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset h2
+    have hpos : 0 < c.supportFinset.card := by
       rw [Finset.card_pos]
       by_contra hempty
       apply hne
       apply Equiv.Perm.ext
       intro x
       by_contra hx
-      exact hempty ⟨x, Equiv.Perm.mem_support.mpr hx⟩
-    have hle : c.support.card ≤ 6 := by
-      have := Finset.card_le_univ c.support
+      exact hempty ⟨x, Equiv.Perm.mem_supportFinset_iff.mpr hx⟩
+    have hle : c.supportFinset.card ≤ 6 := by
+      have := Finset.card_le_univ c.supportFinset
       simpa [hcard] using this
     obtain ⟨m, hm⟩ := h2dvd
     have hmpos : 0 < m := by omega
     have hmle : m ≤ 3 := by omega
     have hEvenm : Even m := by
-      have h6 : Fintype.card Ω - Fintype.card {x : Ω // c x = x} = c.support.card := by
+      have h6 : Fintype.card Ω - Fintype.card {x : Ω // c x = x} = c.supportFinset.card := by
         omega
       rw [h6, hm, mul_comm] at hEven
       simpa [Nat.mul_div_cancel_left _ (by norm_num : 0 < 2)] using hEven
@@ -1606,7 +1606,7 @@ private theorem involution_fixed_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 private theorem involution_fixed_support_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (c : Equiv.Perm Ω) (h2 : c ^ 2 = 1) (hne : c ≠ 1)
     (halt : c ∈ alternatingGroup Ω) (hcard : Fintype.card Ω = 6) :
-    Fintype.card {x : Ω // c x = x} = 2 ∧ c.support.card = 4 := by
+    Fintype.card {x : Ω // c x = x} = 2 ∧ c.supportFinset.card = 4 := by
   classical
   have hsign : Equiv.Perm.sign c = 1 := Equiv.Perm.mem_alternatingGroup.mp halt
   have hsign2 := Equiv.Perm.sign_of_pow_two_eq_one h2
@@ -1618,11 +1618,11 @@ private theorem involution_fixed_support_card {Ω : Type*} [Fintype Ω] [Decidab
     by_contra hodd
     rw [neg_one_pow_eq_ite, ite_eq_right hodd] at hsign
     exact absurd hsign (by decide : (-1 : ℤˣ) ≠ 1)
-  have hsuppf : Fintype.card {x : Ω // c x = x} + c.support.card = 6 := by
+  have hsuppf : Fintype.card {x : Ω // c x = x} + c.supportFinset.card = 6 := by
     have hcompl := Fintype.card_subtype_compl (p := fun x : Ω => c x = x)
-    have hsupp : Fintype.card {x : Ω // ¬ (c x = x)} = c.support.card :=
-      Fintype.card_ofFinset (p := {x : Ω | ¬ (c x = x)}) c.support (fun x => by
-        rw [Equiv.Perm.mem_support]
+    have hsupp : Fintype.card {x : Ω // ¬ (c x = x)} = c.supportFinset.card :=
+      Fintype.card_ofFinset (p := {x : Ω | ¬ (c x = x)}) c.supportFinset (fun x => by
+        rw [Equiv.Perm.mem_supportFinset_iff]
         rfl)
     rw [hsupp, hcard] at hcompl
     have hle : Fintype.card {x : Ω // c x = x} ≤ 6 := by
@@ -1632,52 +1632,52 @@ private theorem involution_fixed_support_card {Ω : Type*} [Fintype Ω] [Decidab
   exact ⟨hf, by omega⟩
 
 private theorem exists_first_transposition_pair {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {c : Equiv.Perm Ω} (h2 : c ^ 2 = 1) (hS : c.support.card = 4) :
+    {c : Equiv.Perm Ω} (h2 : c ^ 2 = 1) (hS : c.supportFinset.card = 4) :
     ∃ α₁ α₂ : Ω, c α₁ = α₂ ∧ c α₂ = α₁ ∧ α₁ ≠ α₂ ∧
-      α₁ ∈ c.support ∧ α₂ ∈ c.support := by
+      α₁ ∈ c.supportFinset ∧ α₂ ∈ c.supportFinset := by
   classical
   obtain ⟨α₁, hα₁⟩ := Finset.card_pos.mp (by rw [hS]; norm_num)
-  have hcα₁ : c α₁ ≠ α₁ := Equiv.Perm.mem_support.mp hα₁
+  have hcα₁ : c α₁ ≠ α₁ := Equiv.Perm.mem_supportFinset_iff.mp hα₁
   let α₂ : Ω := c α₁
   have hcα₁₂ : c α₁ = α₂ := rfl
   have hcα₂ : c α₂ = α₁ := by
     have h := congrArg (fun f : Equiv.Perm Ω => f α₁) h2
     simpa [pow_two, α₂] using h
-  have hα₂_mem : α₂ ∈ c.support := by
-    rw [Equiv.Perm.mem_support]
+  have hα₂_mem : α₂ ∈ c.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     rw [hcα₂]
     exact hcα₁.symm
   have hα₁₂ : α₁ ≠ α₂ := by simpa [α₂] using hcα₁.symm
   exact ⟨α₁, α₂, hcα₁₂, hcα₂, hα₁₂, hα₁, hα₂_mem⟩
 
 private theorem exists_two_transposition_pairs {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {c : Equiv.Perm Ω} (h2 : c ^ 2 = 1) (hS : c.support.card = 4) :
+    {c : Equiv.Perm Ω} (h2 : c ^ 2 = 1) (hS : c.supportFinset.card = 4) :
     ∃ α₁ α₂ α₃ α₄ : Ω,
       c α₁ = α₂ ∧ c α₂ = α₁ ∧ c α₃ = α₄ ∧ c α₄ = α₃ ∧
       α₁ ≠ α₂ ∧ α₃ ≠ α₄ ∧ α₁ ≠ α₃ ∧ α₁ ≠ α₄ ∧ α₂ ≠ α₃ ∧ α₂ ≠ α₄ ∧
-      α₁ ∈ c.support ∧ α₂ ∈ c.support ∧ α₃ ∈ c.support ∧ α₄ ∈ c.support := by
+      α₁ ∈ c.supportFinset ∧ α₂ ∈ c.supportFinset ∧ α₃ ∈ c.supportFinset ∧ α₄ ∈ c.supportFinset := by
   classical
   obtain ⟨α₁, α₂, hcα₁₂, hcα₂, hα₁₂, hα₁, hα₂_mem⟩ :=
     exists_first_transposition_pair h2 hS
-  have hcard_erase : (c.support.erase α₁).card = 3 := by
+  have hcard_erase : (c.supportFinset.erase α₁).card = 3 := by
     rw [Finset.card_erase_of_mem hα₁, hS]
-  have hα₂_erase : α₂ ∈ c.support.erase α₁ :=
+  have hα₂_erase : α₂ ∈ c.supportFinset.erase α₁ :=
     Finset.mem_erase.mpr ⟨hα₁₂.symm, hα₂_mem⟩
-  have hcard_erase2 : ((c.support.erase α₁).erase α₂).card = 2 := by
+  have hcard_erase2 : ((c.supportFinset.erase α₁).erase α₂).card = 2 := by
     rw [Finset.card_erase_of_mem hα₂_erase, hcard_erase]
   obtain ⟨α₃, hα₃⟩ := Finset.card_pos.mp (by rw [hcard_erase2]; norm_num)
-  have hα₃_mem : α₃ ∈ c.support :=
+  have hα₃_mem : α₃ ∈ c.supportFinset :=
     Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hα₃)
   have hα₃_ne1 : α₃ ≠ α₁ := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hα₃)).1
   have hα₃_ne2 : α₃ ≠ α₂ := (Finset.mem_erase.mp hα₃).1
-  have hcα₃ : c α₃ ≠ α₃ := Equiv.Perm.mem_support.mp hα₃_mem
+  have hcα₃ : c α₃ ≠ α₃ := Equiv.Perm.mem_supportFinset_iff.mp hα₃_mem
   let α₄ : Ω := c α₃
   have hcα₃₄ : c α₃ = α₄ := rfl
   have hcα₄ : c α₄ = α₃ := by
     have h := congrArg (fun f : Equiv.Perm Ω => f α₃) h2
     simpa [pow_two, α₄] using h
-  have hα₄_mem : α₄ ∈ c.support := by
-    rw [Equiv.Perm.mem_support]
+  have hα₄_mem : α₄ ∈ c.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     rw [hcα₄]
     exact hcα₃.symm
   have hα₃₄ : α₃ ≠ α₄ := by simpa [α₄] using hcα₃.symm
@@ -1712,11 +1712,11 @@ private theorem exists_involution_points {Ω : Type*} [Fintype Ω] [DecidableEq 
   have hα₅ : c x₅.1 = x₅.1 := x₅.2
   have hα₆ : c x₆.1 = x₆.1 := x₆.2
   have hx56' : x₅.1 ≠ x₆.1 := fun h => hx56 (Subtype.ext h)
-  have hα₅_supp : x₅.1 ∉ c.support := by
-    rw [Equiv.Perm.mem_support]
+  have hα₅_supp : x₅.1 ∉ c.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact not_not.mpr hα₅
-  have hα₆_supp : x₆.1 ∉ c.support := by
-    rw [Equiv.Perm.mem_support]
+  have hα₆_supp : x₆.1 ∉ c.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact not_not.mpr hα₆
   exact ⟨α₁, α₂, α₃, α₄, x₅.1, x₆.1, hc12, hc21, hc34, hc43, hα₅, hα₆,
     hd12, hd34, hx56', hd13, hd14, hd23, hd24,

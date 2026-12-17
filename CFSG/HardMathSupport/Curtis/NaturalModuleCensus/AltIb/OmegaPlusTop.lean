@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusBase
 public import CFSG.ClassicalGroups.Orthogonal.OddOrder
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -307,17 +310,6 @@ end Levi
 
 section Cyclic
 
-theorem isCyclic_of_pGroup_le {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {H : Subgroup G} (hH : ¬ p ^ 2 ∣ Nat.card H) {Q : Subgroup G} (hQH : Q ≤ H)
-    (hQ : IsPGroup p Q) : IsCyclic Q := by
-  have hQ' : IsPGroup p (Q.subgroupOf H) := by
-    intro g
-    obtain ⟨m, hm⟩ := hQ (⟨(g.1 : G), g.2⟩ : Q)
-    exact ⟨m, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hm))⟩
-  have hc := isCyclic_of_isPGroup_of_not_sq_dvd hp hH hQ'
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hQH).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hQH).surjective
-
 variable [Finite F] [CharP F 2]
 
 theorem isCyclic_map_top_of_A1 {p : ℕ} (hp57 : p = 5 ∨ p = 7) (ht : 3 ≤ topN n S)
@@ -330,11 +322,11 @@ theorem isCyclic_map_top_of_A1 {p : ℕ} (hp57 : p = 5 ∨ p = 7) (ht : 3 ≤ to
   have hodd : Odd p := by rcases hp57 with rfl | rfl <;> decide
   obtain ⟨φ, hinj, hmem, -⟩ := exists_topLeviO (F := F) hS
   have hq : CFSG.Open.IsQuasisimple ↥(Om (topN n S) F) :=
-    open_of_isQuasisimple (CFSG.LieType.Universal.Spin.isQuasisimple_statedOmega_quadPlus ht)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LieType.Universal.Spin.isQuasisimple_statedOmega_quadPlus ht)
   have hcard : ¬ p ^ 2 ∣ Nat.card ↥(Om (topN n S) F) := by
     intro hd
     have hX : CFSG.Open.IsQuasisimple ↥φ.range :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (MonoidHom.ofInjective hinj).symm hq
     exact hA1 φ.range (by rintro _ ⟨B, rfl⟩; exact hmem B) hX
       (by rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]; exact hd)

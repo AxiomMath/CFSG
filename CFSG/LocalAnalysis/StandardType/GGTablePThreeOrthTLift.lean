@@ -36,20 +36,6 @@ namespace CFSG.StandardType.TablePThreeKG
 open CFSG CFSG.Assembly Polynomial CFSG.RankThree.Classical2 CFSG.RankThree.PartOne.KCPrimary
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.ClassicalGroups.Orthogonal
 
-private theorem orthTLift_center_eq_bot {K : Type} [Field K] [Finite K]
-    {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Subgroup.center (ProjOrthDerived Q) = ⊥ := by
-  obtain ⟨-, -, -, hsimple, hnonab, -⟩ :=
-    CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (ProjOrthDerived Q)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨c, e, hce⟩ := hnonab
-    exact hce (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top e) c)
-
 private theorem orthTLift_liftA
     {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -201,35 +187,6 @@ private theorem orthTLift_rho_injective {K : Type} [Field K] [Finite K] [CharP K
     _ = 1 * b := by rw [hmem]
     _ = b := one_mul b
 
-private theorem orthTLift_conj_injective {K : Type} [Field K] [Finite K]
-    {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) := by
-  have hc := orthTLift_center_eq_bot hQ hT
-  intro a b hab
-  have h1 : MulAut.conj (b⁻¹ * a) = 1 := by
-    rw [map_mul, map_inv, ← hab, inv_mul_cancel]
-  have hmem : b⁻¹ * a ∈ Subgroup.center (ProjOrthDerived Q) := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun f : MulAut (ProjOrthDerived Q) => f x) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * (b⁻¹ * a) = ((b⁻¹ * a) * x * (b⁻¹ * a)⁻¹) * (b⁻¹ * a) := by rw [hx]
-      _ = (b⁻¹ * a) * x := by group
-  have hz : b⁻¹ * a = 1 := Subgroup.mem_bot.mp (hc ▸ hmem)
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b * 1 := by rw [hz]
-    _ = b := mul_one b
-
-private theorem orthTLift_fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (t : G) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj t) =
-      Subgroup.centralizer ({t} : Set G) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 private theorem orthTLift_centralizer {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
     [Nontrivial V]
@@ -264,7 +221,7 @@ private theorem orthTLift_comp_iff {K : Type} [Field K] [Finite K]
   rw [CFSG.Assembly.isComponentOf_iff_open]
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup δ' =
       ggAutFixedSubgroup δ' := by ext y; rfl
-  rw [← hfix, hδ, orthTLift_fixSubgroup_conj_eq_centralizer]
+  rw [← hfix, hδ, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
 
 private theorem orthTLift_block_comp {K : Type} [Field K] [Finite K]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -354,7 +311,7 @@ private theorem orthTLift_ker {K : Type} [Field K] [Finite K] [CharP K 2]
   obtain ⟨n, hn⟩ := hzp
   refine ⟨n, ?_⟩
   refine orthTLift_rho_injective hQ ?_
-  refine orthTLift_conj_injective hQ hT ?_
+  refine RankThree.PartOne.AUTSL.Four.projOrth_conj_injective hQ hT ?_
   rw [map_zpow, map_zpow]
   exact hn
 

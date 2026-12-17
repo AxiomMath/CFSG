@@ -22,11 +22,13 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.SDWr
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt5
 public import CFSG.Goldschmidt.Basic
 public import CFSG.Goldschmidt.Steps.Sec8Bender
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.Bender1970.S3
-public import CFSG.Walter.Bender1970.S38
-public import CFSG.Walter.PSL2Facts
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.Bender1970.S38.NotCyclic
+public import CFSG.Walter.Bender1970.S38.PSL2Odd
 
 public section
 

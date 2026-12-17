@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Bridge
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -137,49 +138,6 @@ theorem exists_minimal_supplement {Y : Type} [Group Y] [Finite Y] (Chat E₂ : S
       _ = V := by rw [hC', Subgroup.map_top, Subgroup.range_subtype]
   exact ⟨V, hVE, hVsup, hperfV, hnil, hmin'⟩
 
-theorem quasisimple_normal_le_center_or_eq {W : Type} [Group W] (hq : CFSG.Open.IsQuasisimple W)
-    (N : Subgroup W) [N.Normal] : N ≤ Subgroup.center W ∨ N = ⊤ := by
-  have := hq.2
-  have hmapN : (N.map (QuotientGroup.mk' (Subgroup.center W))).Normal :=
-    Subgroup.Normal.map ‹N.Normal› _ (QuotientGroup.mk'_surjective _)
-  rcases hmapN.eq_bot_or_eq_top with h | h
-  · left
-    intro n hn
-    have : QuotientGroup.mk' (Subgroup.center W) n ∈ N.map (QuotientGroup.mk' (Subgroup.center W)) :=
-      Subgroup.mem_map_of_mem _ hn
-    rw [h] at this
-    simpa [QuotientGroup.eq_one_iff] using this
-  · right
-    have key : ∀ (n m z : W), z ∈ Subgroup.center W → ⁅n * z, m⁆ = ⁅n, m⁆ := by
-      intro n m z hz
-      have hc : Commute z m := ((Subgroup.mem_center_iff.1 hz) m).symm
-      have h1 : z * m * z⁻¹ = m := hc.mul_inv_cancel
-      calc ⁅n * z, m⁆ = n * (z * m * z⁻¹) * n⁻¹ * m⁻¹ := by
-            simp [commutatorElement_def, mul_assoc]
-        _ = ⁅n, m⁆ := by rw [h1]; simp [commutatorElement_def]
-    have hdec : ∀ w : W, ∃ n ∈ N, ∃ z ∈ Subgroup.center W, w = n * z := by
-      intro w
-      have : QuotientGroup.mk' (Subgroup.center W) w ∈ N.map (QuotientGroup.mk' (Subgroup.center W)) := by
-        rw [h]; trivial
-      obtain ⟨n, hn, hnw⟩ := this
-      refine ⟨n, hn, n⁻¹ * w, ?_, by simp⟩
-      have : (n⁻¹ * w : W) ∈ (QuotientGroup.mk' (Subgroup.center W)).ker := by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, hnw]; simp
-      simpa using this
-    have hcomm : ⁅(⊤ : Subgroup W), ⊤⁆ ≤ N := by
-      rw [Subgroup.commutator_le]
-      intro a _ b _
-      obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hdec a
-      obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hdec b
-      rw [key _ _ _ hz₁, ← commutatorElement_inv, key _ _ _ hz₂, commutatorElement_inv]
-      exact Subgroup.commutator_le_right N N (Subgroup.commutator_mem_commutator hn₁ hn₂)
-    have : (⊤ : Subgroup W) ≤ N := by
-      have := hq.1
-      rw [commutator_def] at this
-      rw [← this]
-      exact hcomm
-    exact top_le_iff.1 this
-
 theorem centralizer_conj_mem {Y : Type} [Group Y] (Q : Subgroup Y) [Q.Normal] {g n : Y}
     (hn : n ∈ Subgroup.centralizer (Q : Set Y)) :
     g * n * g⁻¹ ∈ Subgroup.centralizer (Q : Set Y) := by
@@ -215,7 +173,7 @@ theorem centralizes_or_solvable {Y Z : Type} [Group Y] [Finite Y] [Group Z] (π 
     ⟨fun n hn g => by
       have := hnorm g.1 g.2 n.1 hn
       exact this⟩
-  rcases quasisimple_normal_le_center_or_eq hLs.2.2 ((D.map π).subgroupOf Ls) with h | h
+  rcases AGLEmbedding.le_center_or_eq_top_of_normal_quasisimple hLs.2.2 ((D.map π).subgroupOf Ls) with h | h
   · right
     have hcent : D.map π ≤ (Subgroup.center ↥Ls).map Ls.subtype := by
       intro x hx
@@ -310,20 +268,6 @@ theorem ker_barToStar {X : Type} [Group X] (T : Subgroup X) (hle : CFSG.pCore 2 
     rw [hx]
     exact (gnC T).mul_mem hc (hle h1)
 
-theorem commutator_eq_self_of_isQuasisimple {Z : Type} [Group Z] {Ls : Subgroup Z}
-    (h : CFSG.Open.IsQuasisimple ↥Ls) : ⁅Ls, Ls⁆ = Ls := by
-  apply le_antisymm (Subgroup.commutator_le_of_le (le_refl Ls) (le_refl Ls))
-  intro x hx
-  have h1 : ⁅(⊤ : Subgroup ↥Ls), (⊤ : Subgroup ↥Ls)⁆ = ⊤ := by
-    have := h.1
-    rwa [commutator_def] at this
-  have h2 : (⟨x, hx⟩ : ↥Ls) ∈ ⁅(⊤ : Subgroup ↥Ls), (⊤ : Subgroup ↥Ls)⁆ := by
-    rw [h1]
-    exact Subgroup.mem_top _
-  have h3 := Subgroup.mem_map_of_mem Ls.subtype h2
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h3
-  exact h3
-
 theorem quotient_center_nonabelian_of_isQuasisimple {W : Type} [Group W]
     (h : CFSG.Open.IsQuasisimple W) : ¬ IsMulCommutative (W ⧸ Subgroup.center W) := by
   intro hc
@@ -402,13 +346,6 @@ theorem zPre_equiv {Y Z : Type} [Group Y] [Group Z] (π : Y →* Z) (Ls : Subgro
   (IsClassicalTwoOrG2 S ∧ ¬ RankOneChevTwo S) ∨
     ∃ n : ℕ, (n = 7 ∨ (8 < n ∧ Even n)) ∧ Nonempty (S ≃* alternatingGroup (Fin n))
 
-theorem isClassicalTwoOrG2_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : IsClassicalTwoOrG2 S) : IsClassicalTwoOrG2 S' := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
-
 theorem rankOneChevTwo_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
     (h : RankOneChevTwo S) : RankOneChevTwo S' := by
   rcases h with ⟨d, hd, ⟨f⟩⟩ | h
@@ -419,7 +356,7 @@ theorem rankOneChevTwo_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S
 theorem ShapeI1.of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') (h : ShapeI1 S) :
     ShapeI1 S' := by
   rcases h with ⟨h1, h2⟩ | ⟨n, hn, ⟨f⟩⟩
-  · exact Or.inl ⟨isClassicalTwoOrG2_of_equiv e h1, fun h => h2 (rankOneChevTwo_of_equiv e.symm h)⟩
+  · exact Or.inl ⟨AGLEmbedding.isClassicalTwoOrG2_of_iso e h1, fun h => h2 (rankOneChevTwo_of_equiv e.symm h)⟩
   · exact Or.inr ⟨n, hn, ⟨e.symm.trans f⟩⟩
 
 theorem pCoreOf_isPGroup {Y : Type} [Group Y] [Finite Y] (r : ℕ) (_hr : r.Prime) (Chat : Subgroup Y) :
@@ -613,21 +550,6 @@ theorem constrained_quotient {r : ℕ} (hr : r.Prime) {G : Type} [Group G] [Fini
   have h2 := CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hUs h1
   exact hFU_le ⟨_, h2, rfl⟩
 
-theorem isSubnormal_comap_aux {Y Z : Type} [Group Y] [Group Z] (π : Y →* Z) {A B : Subgroup Z}
-    (h : CFSG.Open.IsSubnormal A B) :
-    CFSG.Open.IsSubnormal (A.comap π) (B.comap π) := by
-  induction h with
-  | refl H => exact CFSG.Open.IsSubnormal.refl _
-  | @step H M K hHM hnorm hMK ih =>
-    refine CFSG.Open.IsSubnormal.step (Subgroup.comap_mono hHM) ?_ ih
-    refine ⟨fun n hn g => ?_⟩
-    have hnM : π n.1 ∈ M := n.2
-    have hgM : π g.1 ∈ M := g.2
-    have h1 := hnorm.conj_mem ⟨π n.1, hnM⟩ hn ⟨π g.1, hgM⟩
-    change π (g.1 * n.1 * g.1⁻¹) ∈ H
-    rw [map_mul, map_mul, map_inv]
-    exact h1
-
 theorem isSubnormal_comap {Y Z : Type} [Group Y] [Group Z] (π : Y →* Z) {A : Subgroup Z}
     (h : CFSG.Open.IsSubnormal A ⊤) : CFSG.Open.IsSubnormal (A.comap π) ⊤ := by
   have := isSubnormal_comap_aux π h
@@ -662,12 +584,7 @@ open scoped MatrixGroups in
 
 theorem isKGroup_barO2 {X : Type} [Group X] [Finite X] (hX : CFSG.IsKGroup X) :
     CFSG.Open.IsKGroup (X ⧸ CFSG.pCore 2 X) :=
-  CFSG.HardMathSupport.Solomon.Proving.isKGroup_open_of_catalog (hX.quotient _)
-
-theorem pCore_two_quotient_eq_bot {X : Type} [Group X] [Finite X] :
-    CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.GH74.GLS.Stage2.Signalizer.pCore_quotient_pCore 2
+  CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup (hX.quotient _)
 
 theorem three_dvd_card_of_gnThree {X : Type} [Group X] [Finite X] {T T₁ T₂ : Subgroup X}
     (h : GNThree T T₁ T₂) {Ls : Subgroup (X ⧸ gnC T)} (hLs : GNYComponent T T₁ T₂ Ls) :
@@ -754,7 +671,7 @@ theorem exists_perfect_cover {Y Z : Type} [Group Y] [Finite Y] [Group Z] (π : Y
       rw [hsucc]
       change (⁅a n, a n⁆).map π = Ls
       rw [Subgroup.map_commutator, ih]
-      exact commutator_eq_self_of_isQuasisimple hLs.2.2
+      exact QuasithinUnique.L246C127.MAbs.comm_eq_self hLs.2.2
   obtain ⟨m, k, hmk, hk⟩ := Finite.exists_ne_map_eq_of_infinite a
   have hanti' : Antitone a := antitone_nat_of_succ_le hanti
   have hstab : ∃ n, a (n + 1) = a n := by

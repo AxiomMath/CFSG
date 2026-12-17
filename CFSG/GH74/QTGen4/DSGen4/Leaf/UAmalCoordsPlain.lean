@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.U42.CoordsC
 public import CFSG.GH74.QTGen4.U42.U0CoreE
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeavesAmal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,14 +33,6 @@ theorem dsucp_pact_of_coords (σ : Equiv.Perm (Fin 5)) (x y : W5)
   funext i
   rw [pw_coe]
   exact h i
-
-theorem dsucp_pact_conj (σ g : Equiv.Perm (Fin 5)) (x : W5) :
-    pact (σ * g * σ⁻¹) (pact σ x) = pact σ (pact g x) := by
-  have h : pact (σ * g * σ⁻¹) * pact σ = pact σ * pact g := by
-    rw [← map_mul, ← map_mul]
-    congr 1
-    group
-  exact congrArg (fun φ : MulAut W5 => φ x) h
 
 theorem dsucp_norm_K4_fix4 : ∀ σ : Equiv.Perm (Fin 5), σ.sign = 1 →
     (∀ k : Equiv.Perm (Fin 5), CFSG.Quasithin.H13.A5.InK4 k →
@@ -99,9 +93,6 @@ theorem dsucp_sylow_K4 (T0 : Subgroup A5) (hT0 : IsPGroup 2 T0) (hT0i : ¬ 2 ∣
     exact hs
 
 
-theorem dsucp_pCoreOf_le {G : Type} [Group G] (L : Subgroup G) : pCoreOf 2 L ≤ L :=
-  Subgroup.map_subtype_le _
-
 
 theorem dsucp_conj_eq_one_iff (σ : Equiv.Perm (Fin 5)) (a : alternatingGroup (Fin 5)) :
     σ * (a : Equiv.Perm (Fin 5)) * σ⁻¹ = 1 ↔ a = 1 := by
@@ -116,11 +107,6 @@ theorem dsucp_conj_eq_one_iff (σ : Equiv.Perm (Fin 5)) (a : alternatingGroup (F
     subst h
     simp
 
-theorem dsucp_V_normal {G : Type} [Group G] (L : Subgroup G) :
-    ((pCoreOf 2 L).subgroupOf L).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (dsucp_pCoreOf_le L)).mpr
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
-
 @[expose] noncomputable def dsucp_coords {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (α : ↥L →* alternatingGroup (Fin 5)) (ψ : ↥(pCoreOf 2 L) ≃* W5)
     (hαk : α.ker = CFSG.pCore 2 ↥L)
@@ -128,23 +114,23 @@ theorem dsucp_V_normal {G : Type} [Group G] (L : Subgroup G) :
       ψ w = pact (α ℓ : Equiv.Perm (Fin 5)) (ψ u))
     (σ : alternatingGroup (Fin 5)) : CFSG.GH74.QTGen4.U42.CoordData ↥L where
   V := (pCoreOf 2 L).subgroupOf L
-  hV := dsucp_V_normal L
-  ψ := (Subgroup.subgroupOfEquivOfLe (dsucp_pCoreOf_le L)).trans (ψ.trans (pact (σ : Equiv.Perm (Fin 5))))
+  hV := LocalAnalysis.RankThreeTheoremC.normal_subgroupOf_pCoreOf_two L
+  ψ := (Subgroup.subgroupOfEquivOfLe (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L)).trans (ψ.trans (pact (σ : Equiv.Perm (Fin 5))))
   ρ := (MulAut.conj (σ : Equiv.Perm (Fin 5))).toMonoidHom.comp ((alternatingGroup (Fin 5)).subtype.comp α)
   ker_ρ := by
     ext m
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     show (σ : Equiv.Perm (Fin 5)) * ((α m : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) * (σ : Equiv.Perm (Fin 5))⁻¹ = 1 ↔ (m : G) ∈ pCoreOf 2 L
     rw [dsucp_conj_eq_one_iff, ← MonoidHom.mem_ker, hαk]
-    exact CFSG.Quasithin.F1.mem_pCore_iff_coe m
+    exact A38c8.mem_pCore_iff_coe' m
   conj_ψ := fun m v => by
     have h2 : (v : G) ∈ pCoreOf 2 L := Subgroup.mem_subgroupOf.mp v.2
     have h1 : ((m * (v : ↥L) * m⁻¹ : ↥L) : G) ∈ pCoreOf 2 L :=
-      Subgroup.mem_subgroupOf.mp ((dsucp_V_normal L).conj_mem _ v.2 m)
+      Subgroup.mem_subgroupOf.mp ((LocalAnalysis.RankThreeTheoremC.normal_subgroupOf_pCoreOf_two L).conj_mem _ v.2 m)
     have key := hψ m ⟨(v : G), h2⟩ ⟨((m * (v : ↥L) * m⁻¹ : ↥L) : G), h1⟩ (by simp)
     show pact (σ : Equiv.Perm (Fin 5)) (ψ ⟨((m * (v : ↥L) * m⁻¹ : ↥L) : G), h1⟩) =
       pact ((σ : Equiv.Perm (Fin 5)) * ((α m : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) * (σ : Equiv.Perm (Fin 5))⁻¹) (pact (σ : Equiv.Perm (Fin 5)) (ψ ⟨(v : G), h2⟩))
-    rw [key, dsucp_pact_conj]
+    rw [key, U42.pact_conj]
 
 
 theorem dsucp_range {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -202,14 +188,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open CFSG.Quasithin.A5Model
 
-theorem dsucp_s3_centralizer : ∀ a g : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 →
-    g * a = a * g → g = 1 ∨ g = a := by
-  decide
-
-theorem dsucp_perm3_card : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem dsucp_normalizer_sylow {G : Type} [Group G] [Finite G] {L2 S : Subgroup G}
     (hsyl : IsSylowTwoOf (S ⊓ L2) L2)
     (e : oTwoQuot ↥L2 ≃* Equiv.Perm (Fin 3))
@@ -230,13 +208,13 @@ theorem dsucp_normalizer_sylow {G : Type} [Group G] [Finite G] {L2 S : Subgroup 
     ext y
     simp [φ]
   have hpc_mem : ∀ y : ↥L2, y ∈ CFSG.pCore 2 ↥L2 ↔ (y : G) ∈ pCoreOf 2 L2 :=
-    fun y => CFSG.Quasithin.F1.mem_pCore_iff_coe y
+    fun y => A38c8.mem_pCore_iff_coe' y
   have hcardpc : Nat.card ↥(CFSG.pCore 2 ↥L2) = 32 := by
     rw [← hNc]
     exact (Subgroup.card_map_of_injective (K := CFSG.pCore 2 ↥L2) (f := L2.subtype) (Subgroup.subtype_injective L2)).symm
   have hcardL2 : Nat.card ↥L2 = 192 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L2), hcardpc,
-      Nat.card_congr e.toEquiv, dsucp_perm3_card]
+      Nat.card_congr e.toEquiv, card_perm_three]
   set T : Subgroup ↥L2 := (S ⊓ L2 : Subgroup G).subgroupOf L2 with hTdef
   have hTpc : CFSG.pCore 2 ↥L2 ≤ T := by
     intro y hy
@@ -285,7 +263,7 @@ theorem dsucp_normalizer_sylow {G : Type} [Group G] [Finite G] {L2 S : Subgroup 
     rw [Subgroup.index_map_eq T hφsurj hker_le, hTindex]
   have hHcard : Nat.card ↥(T.map φ) = 2 := by
     have h1 := Subgroup.card_mul_index (T.map φ)
-    rw [hHindex, dsucp_perm3_card] at h1
+    rw [hHindex, card_perm_three] at h1
     omega
   obtain ⟨a', ha'1, ha'u⟩ := (Nat.card_eq_two_iff' (1 : ↥(T.map φ))).mp hHcard
   set a : Equiv.Perm (Fin 3) := (a' : Equiv.Perm (Fin 3)) with ha_def
@@ -335,7 +313,7 @@ theorem dsucp_normalizer_sylow {G : Type} [Group G] [Finite G] {L2 S : Subgroup 
     calc φ X * a = (φ X * a * (φ X)⁻¹) * φ X := by group
       _ = a * φ X := by rw [h1]
   have hgT : φ X ∈ T.map φ := by
-    rcases dsucp_s3_centralizer a (φ X) ha_sq ha_ne hcomm with h | h
+    rcases s3_cent a (φ X) ha_sq ha_ne hcomm with h | h
     · rw [h]
       exact (T.map φ).one_mem
     · rw [h]
@@ -575,7 +553,7 @@ theorem dsucp_L2_cards {G : Type} [Group G] [Finite G] {L2 S : Subgroup G}
       (Subgroup.subtype_injective L2)).symm
   have hcardL2 : Nat.card ↥L2 = 192 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L2), hcardpc,
-      Nat.card_congr e.toEquiv, dsucp_perm3_card]
+      Nat.card_congr e.toEquiv, card_perm_three]
   refine ⟨hcardL2, ?_⟩
   set T : Subgroup ↥L2 := (S ⊓ L2 : Subgroup G).subgroupOf L2 with hTdef
   have hTodd : ¬ 2 ∣ T.index := hsyl.2.2
@@ -796,7 +774,7 @@ theorem dsucp_main {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G}
       _ = S := hQQ
   have hpcL1S : pCoreOf 2 L1 ≤ S := by rw [hE1]; exact hdsQ1
   have hQ2S : pCoreOf 2 L2 ≤ S := by rw [hQ2]; exact hdsQ2
-  have hpcS2 : pCoreOf 2 L2 ≤ S ⊓ L2 := le_inf hQ2S (dsucp_pCoreOf_le L2)
+  have hpcS2 : pCoreOf 2 L2 ≤ S ⊓ L2 := le_inf hQ2S (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L2)
   have hb2 : borelOf L2 S ≤ S := by
     intro x hx
     obtain ⟨hxL2, hxN⟩ := hx
@@ -836,7 +814,7 @@ theorem dsucp_main {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G}
   have hkerT : α.ker ≤ T := by
     rw [hαk]
     intro y hy
-    exact Subgroup.mem_subgroupOf.mpr (hpcL1S ((CFSG.Quasithin.F1.mem_pCore_iff_coe y).mp hy))
+    exact Subgroup.mem_subgroupOf.mpr (hpcL1S ((A38c8.mem_pCore_iff_coe' y).mp hy))
   have hTp : IsPGroup 2 ↥T := hsylS1.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS).symm
   have hTi : ¬ 2 ∣ T.index := hsylS1.2.2
   have hT0p : IsPGroup 2 (T.map α) := hTp.map α
@@ -936,7 +914,7 @@ theorem dsucp_main {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G}
     apply hnotZ
     rw [← hEZ, ← hE1, ← hQ2]
     exact hle
-  have hU0 := dsucp_U0 hS hQ2S hQ2c hBQ hnotE (dsucp_pCoreOf_le L1) e hBe hc2 hEw
+  have hU0 := dsucp_U0 hS hQ2S hQ2c hBQ hnotE (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L1) e hBe hc2 hEw
   have hBle : bigB L1 L2 S ≤ L1 := by
     rw [hBeq]
     exact inf_le_left

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53A
 public import CFSG.CGT.PushingUpLit.LIT.Foote.TheoremADef
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Top
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -84,7 +85,7 @@ theorem endgame (hA : FooteTheoremA) {x z : G} {Ω Zg : Subgroup G}
       obtain ⟨ta, haJ, hta, hza⟩ := hcent a ha
       obtain ⟨tb, hbJ, htb, hzb⟩ := hcent b hb
       have e : z * ⁅a, b⁆ * z⁻¹ = ⁅z * a * z⁻¹, z * b * z⁻¹⁆ := conjugate_commutatorElement a b z
-      rw [hza, hzb, commutator_mul_central (hta b hb) (hta tb hbJ) (htb a ha)] at e
+      rw [hza, hzb, commutator_mul_commuting (hta b hb) (hta tb hbJ) (htb a ha)] at e
       calc ⁅a, b⁆ * z = (z * ⁅a, b⁆ * z⁻¹) * z := by rw [e]
         _ = z * ⁅a, b⁆ := by group
     have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := by

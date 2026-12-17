@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,7 +39,7 @@ theorem regular_root_automorphism_layer_kernel_of_normalizes (hΩ : 3 ≤ Nat.ca
   have hγξ : τ γ ξ = ξ := by
     apply φ.injective
     rw [hτφ, hφξ]
-    exact Sylow.ext (by rw [coe_mulAut_smul_sylow', hγP])
+    exact Sylow.ext (by rw [coe_mulAut_smul_sylow, hγP])
   have hγη : τ γ η ≠ ξ := fun h => hξη ((τ γ).injective (hγξ.trans h.symm))
   obtain ⟨b, hb⟩ := htr (τ γ η) η hγη hξη.symm
   set γ' := MulAut.conj (b : G) * γ with hγ'

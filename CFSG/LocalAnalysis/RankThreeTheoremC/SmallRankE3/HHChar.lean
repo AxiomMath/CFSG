@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergCBHHBCoreInduction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FPFSCoprimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_fixed_of_abelian_char [FiniteDimensional K V]
         intro v hv
         have hfix := hcon χ hbot
         have h1 := apply_eq_smul_of_mem_jointGen (p := ℓ) hq hqℓ hAq hv
-          ⟨x⁻¹ * a * x, inv_mul_mul_mem_of_mem_normalizer hx ha⟩
+          ⟨x⁻¹ * a * x, CFSG.GroupTheory.HallHigmanB.inv_mul_mul_mem_of_mem_normalizer hx ha⟩
         have h2 := apply_eq_smul_of_mem_jointGen (p := ℓ) hq hqℓ hAq hv ⟨a, ha⟩
         change ((x⁻¹ * a * x : (Module.End K V)ˣ) : Module.End K V) v =
           (a : Module.End K V) v
@@ -177,9 +178,9 @@ theorem klCore_nonabelian_char (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) (
     constructor
     · intro ha
       obtain ⟨haQ, hac⟩ := (hAmem a).1 ha
-      refine (hAmem _).2 ⟨conj_mem_of_mem_normalizer hxQ haQ, fun g hg => ?_⟩
+      refine (hAmem _).2 ⟨conj_mem_of_norm hxQ haQ, fun g hg => ?_⟩
       have hg' : x⁻¹ * g * x ∈ Q := by
-        have := conj_mem_of_mem_normalizer (inv_mem hxQ) hg
+        have := conj_mem_of_norm (inv_mem hxQ) hg
         rwa [inv_inv] at this
       have h1 := hac _ hg'
       calc x * a * x⁻¹ * g = x * (a * (x⁻¹ * g * x)) * x⁻¹ := by group
@@ -188,10 +189,10 @@ theorem klCore_nonabelian_char (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) (
     · intro ha
       obtain ⟨haQ, hac⟩ := (hAmem _).1 ha
       have haQ' : a ∈ Q := by
-        have := conj_mem_of_mem_normalizer (inv_mem hxQ) haQ
+        have := conj_mem_of_norm (inv_mem hxQ) haQ
         rwa [inv_inv, show x⁻¹ * (x * a * x⁻¹) * x = a by group] at this
       refine (hAmem a).2 ⟨haQ', fun g hg => ?_⟩
-      have h1 := hac _ (conj_mem_of_mem_normalizer hxQ hg)
+      have h1 := hac _ (conj_mem_of_norm hxQ hg)
       calc a * g = x⁻¹ * ((x * a * x⁻¹) * (x * g * x⁻¹)) * x := by group
         _ = x⁻¹ * ((x * g * x⁻¹) * (x * a * x⁻¹)) * x := by rw [h1]
         _ = g * a := by group
@@ -353,7 +354,7 @@ theorem klCore_nonabelian_char (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) (
               ρ.ker.map Q.subtype := by
             rw [closure_le]
             rintro _ ⟨h, hh, i, rfl⟩
-            have hzi : x ^ i * h * (x ^ i)⁻¹ ∈ Q := conj_mem_of_mem_normalizer
+            have hzi : x ^ i * h * (x ^ i)⁻¹ ∈ Q := conj_mem_of_norm
               (pow_mem hxQ _) hh
             refine ⟨⟨h, hh⟩⁻¹ * ⟨_, hzi⟩, ?_, rfl⟩
             rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one]

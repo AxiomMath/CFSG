@@ -25,7 +25,7 @@ theorem exists_surjective_to_normal {Y A : Type*} [Group Y] [Group A]
     · obtain ⟨y, hy⟩ := hLr a.2
       exact ⟨y, Subtype.ext hy⟩
   · exfalso
-    have hc := normal_le_center_of_quasisimple hY P htop
+    have hc := ComponentClassification.Quasisimple.normal_le_center_of_ne_top hY P htop
     obtain ⟨a, ha, b, hb, hab⟩ := hnc
     obtain ⟨y₁, rfl⟩ := hLr ha
     obtain ⟨y₂, rfl⟩ := hLr hb
@@ -50,12 +50,5 @@ theorem isPerfect_of_sl2_equiv {L F : Type} [Group L] [Field F] [Fintype F] {n :
   have hp : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) :=
     CFSG.LinearGroups.special_linear_isPerfect le_rfl (Or.inr ⟨s, hs⟩)
   exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-
-theorem exists_noncomm_of_perfect {X : Type*} [Group X] [Nontrivial X] (h : Group.IsPerfect X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative X := ⟨⟨hcon⟩⟩
-  exact Group.IsPerfect.not_isMulCommutative (G := X) this
 
 end CFSG.Quasithin.C126

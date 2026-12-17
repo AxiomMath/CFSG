@@ -108,7 +108,7 @@ theorem exists_canonical_parabolic (hBT : Holds G r) {A : Subgroup G} (hA1 : A �
       rw [hH, Subgroup.subgroupOf_eq_top] at h
       exact absurd (le_antisymm hVP h) hne
     have hgrow := (Group.normalizerCondition_of_isNilpotent (G := ↥Q)) H hHtop
-    obtain ⟨x, hxN, hxH⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+    obtain ⟨x, hxN, hxH⟩ := _root_.exists_mem_notMem_of_lt hgrow
     have hxN' : (x : G) ∈ Subgroup.normalizer (V : Set G) := by
       have := Subgroup.subgroupOf_normalizer_eq hVP
       rw [← hH] at this

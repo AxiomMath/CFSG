@@ -11,7 +11,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assem
   CFSG.LieType CFSG.LieType.RootSystem CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.Timmesfeld
 open CFSG.LieType.Steinberg.Adjoint (iform iform_comm)
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 variable {p f : ℕ} [Fact p.Prime]
 
@@ -62,7 +61,7 @@ theorem r1_false (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
     hmem hN₃.mem_Ω (hN₃.commutes_of_orth hB8 hNγ hl₃ hγ ((iform_comm (τ := .E7) l₃ γ).trans oγ₃))
   have hKL := ETCtx.IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := ETCtx.IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : Gaps.ModelAdj (Subgroup.center (modelUniv .E7 0 p f Fact.out).K) RK Rβ :=
@@ -80,7 +79,7 @@ theorem r1_false (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
     exact ⟨ETCtx.IsLayerMember.of_not_commutes cx hL hL' (ne_of_linearBlockStandardPair hW₀)
       (not_commutes_of_linearBlockStandardPair hW₀),
       ETCtx.IsLayerMember.of_not_commutes cx hL' hL (ne_of_linearBlockStandardPair hW₀).symm
-        (fun h => not_commutes_of_linearBlockStandardPair hW₀ (commutes_symm h))⟩
+        (fun h => not_commutes_of_linearBlockStandardPair hW₀ (Commutes.symm h))⟩
   obtain ⟨hcL, h1L⟩ := hlay hcx h1x hstd₁
   obtain ⟨-, h2L⟩ := hlay hcx h2x hstd₂
   obtain ⟨-, h3L⟩ := hlay hcx h3x hstd₃

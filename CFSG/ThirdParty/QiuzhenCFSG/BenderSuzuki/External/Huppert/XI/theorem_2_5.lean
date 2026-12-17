@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.TopRe
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixII.Semilinear
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Clifford
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 namespace CFSG
 end CFSG
@@ -27,7 +28,7 @@ private theorem finiteField_ringAut_isCyclic
     IsCyclic (F ≃+* F) := by
   let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) := {
     toFun := fun σ =>
-      AlgEquiv.ofRingEquiv (f := σ) (by
+      AlgEquiv.ofCommutes (e := σ) (by
         intro x
         have h :
             (σ.toRingHom.comp (algebraMap (ZMod p) F) : ZMod p →+* F) =

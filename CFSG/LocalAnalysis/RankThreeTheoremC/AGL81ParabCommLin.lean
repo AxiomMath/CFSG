@@ -24,7 +24,7 @@ theorem parabComm_of_projectiveSL
     (hna : ∃ x ∈ P, ∃ y ∈ P, x * y * x⁻¹ * y⁻¹ ∉ pCoreOf 2 P) : PairComm p Y P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card (Subgroup.center ↥Y)) :=
-    odd_card_center_of_pCore_eq_bot (pCore_eq_bot_of_pCoreOf h2)
+    GroupTheory.odd_card_center_of_pCore (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2)
   obtain ⟨I, C, hI, hne'⟩ := exists_linCover hGA hY hodd hn e hpar
   have hPY : P ≤ Y := hpar.1
   have hn1 : 1 ≤ n := by omega

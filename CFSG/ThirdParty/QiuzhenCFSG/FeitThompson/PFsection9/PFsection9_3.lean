@@ -4,6 +4,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 namespace CFSG
 end CFSG
@@ -203,7 +204,7 @@ public theorem ambientDerived_disjoint_W1_of_hypothesis_9_2_sec9
   have hindex : ((ambientDerivedSubgroup M).subgroupOf M).index = Nat.card W1 := by
     simpa [Subgroup.relIndex] using hW1card.symm
   have hcop : Nat.Coprime (Nat.card (ambientDerivedSubgroup M)) (Nat.card W1) := by
-    simpa [natCard_subgroupOf_eq (ambientDerivedSubgroup M) M hDleM, hindex] using
+    simpa [rankThree_card_subgroupOf_eq (ambientDerivedSubgroup M) M hDleM, hindex] using
       hcopDsub
   exact Subgroup.disjoint_of_coprime_natCard hcop
 
@@ -281,8 +282,8 @@ public theorem nat_card_MF_coprime_U_sup_W1_of_hypothesis_9_2_sec9
       (U.subgroupOf (U ⊔ W1)) (W1.subgroupOf (U ⊔ W1)) hUWdisjSub hUWsupTop
   have hcardUW : Nat.card (U ⊔ W1 : Subgroup G) = Nat.card U * Nat.card W1 := by
     have hmul := hUWcompSub.card_mul_card
-    simpa [natCard_subgroupOf_eq U (U ⊔ W1) le_sup_left,
-      natCard_subgroupOf_eq W1 (U ⊔ W1) le_sup_right] using hmul.symm
+    simpa [rankThree_card_subgroupOf_eq U (U ⊔ W1) le_sup_left,
+      rankThree_card_subgroupOf_eq W1 (U ⊔ W1) le_sup_right] using hmul.symm
   have hMleNormMF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
   have hMFnormalD : (MF.subgroupOf D).Normal := by
@@ -312,7 +313,7 @@ public theorem nat_card_MF_coprime_U_sup_W1_of_hypothesis_9_2_sec9
       (MF.subgroupOf D) (U.subgroupOf D) hMFUdisjSub hMFUsupTop
   have hindexMF_D : (MF.subgroupOf D).index = Nat.card U := by
     have hidx := hMFUcompSub.symm.index_eq_card
-    simpa [natCard_subgroupOf_eq U D hUleD] using hidx
+    simpa [rankThree_card_subgroupOf_eq U D hUleD] using hidx
   have hMFsubM_le_DsubM : MF.subgroupOf M ≤ D.subgroupOf M := by
     intro x hx
     simpa [Subgroup.mem_subgroupOf, D] using
@@ -335,7 +336,7 @@ public theorem nat_card_MF_coprime_U_sup_W1_of_hypothesis_9_2_sec9
     rw [← hDindex_eq_cardW1, Nat.mul_comm]
     exact (Subgroup.relIndex_mul_index hMFsubM_le_DsubM).symm
   have hcopMFindex : Nat.Coprime (Nat.card MF) (MF.subgroupOf M).index := by
-    simpa [natCard_subgroupOf_eq MF M hMFleM] using hMFhall.card_coprime_index
+    simpa [rankThree_card_subgroupOf_eq MF M hMFleM] using hMFhall.card_coprime_index
   have hcopU : Nat.Coprime (Nat.card MF) (Nat.card U) :=
     Nat.Coprime.coprime_dvd_right hcardU_dvd_indexMF hcopMFindex
   have hcopW1 : Nat.Coprime (Nat.card MF) (Nat.card W1) :=
@@ -404,7 +405,7 @@ private theorem theorem_9_3_frobenius_action_source_core_sec9
         Nat.card (U.subgroupOf S) = 1 :=
       (Subgroup.eq_bot_iff_card (H := U.subgroupOf S)).1 hbot
     have hcardU : Nat.card U = 1 := by
-      rw [natCard_subgroupOf_eq U S (by simp [S])] at hcard
+      rw [rankThree_card_subgroupOf_eq U S (by simp [S])] at hcard
       exact hcard
     exact (Subgroup.eq_bot_iff_card (H := U)).2 hcardU
   have hW1_ne_bot : W1 ≠ ⊥ := by
@@ -419,7 +420,7 @@ private theorem theorem_9_3_frobenius_action_source_core_sec9
         Nat.card (W1.subgroupOf S) = 1 :=
       (Subgroup.eq_bot_iff_card (H := W1.subgroupOf S)).1 hbot
     have hcardW1 : Nat.card W1 = 1 := by
-      rw [natCard_subgroupOf_eq W1 S (by simp [S])] at hcard
+      rw [rankThree_card_subgroupOf_eq W1 S (by simp [S])] at hcard
       exact hcard
     exact (Subgroup.eq_bot_iff_card (H := W1)).2 hcardW1
   have hcent :
@@ -539,7 +540,7 @@ private theorem theorem_9_3_typeIIIIV_centralizer_eq_bot_of_W2_prime_sec9
       _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD, _hW2le, _hW2cyc, _hW2ne,
       _hcentW1, _hnormX⟩
   have hUM : U ≤ M :=
-    hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
   have hU_le_CMF : U ≤ subgroupCentralizerIn M MF := by
     intro u hu
     have huM : u ∈ M := hUM hu
@@ -610,35 +611,6 @@ private theorem normalizer_nonidentityElements_le_of_subgroup_sec9
     refine ⟨(Subgroup.mem_normalizer_iff.mp hg y).2 hyU, ?_⟩
     intro h1
     exact hyne (by simp [h1])
-
-private theorem maximal_normalizer_eq_self_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G) :
-    Subgroup.normalizer (M : Set G) = M := by
-  classical
-  have hMsigma_ne : section10Msigma M ≠ ⊥ := theorem_10_2_e (G := G) hM
-  have hMsigmaSub_ne : section10MsigmaSubgroup M ≠ ⊥ := by
-    intro hbot
-    exact hMsigma_ne (by simp [section10Msigma, hbot])
-  have hnorm :=
-    section10_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
-      (G := G) hM (N := section10MsigmaSubgroup M) hMsigmaSub_ne
-  have hnormSigma :
-      Subgroup.normalizer (section10Msigma M : Set G) = M := by
-    simpa [section10Msigma] using hnorm
-  apply le_antisymm
-  · intro g hgNormM
-    have hle :
-        Subgroup.normalizer (M : Set G) ≤
-          Subgroup.normalizer
-            (((section10MsigmaSubgroup M : Subgroup M).map M.subtype : Subgroup G) : Set G) :=
-      section9_normalizer_le_normalizer_map_subtype_of_characteristic
-        (G := G) (H := M) (K := section10MsigmaSubgroup M)
-    have hgNormSigma : g ∈ Subgroup.normalizer (section10Msigma M : Set G) := by
-      simpa [section10Msigma] using hle hgNormM
-    simpa [hnormSigma] using hgNormSigma
-  · exact Subgroup.le_normalizer
 
 private theorem theorem_9_3_typeII_canonical_unique_maximal_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -723,7 +695,7 @@ private theorem theorem_9_3_typeII_fixed_subset_normalizer_source_bridge_sec9
       hM hMF hKU hW1ne hUcne hCompU with
     ⟨d, hUconj⟩
   have hdM : (d : G) ∈ M :=
-    (section12_ambientDerivedSubgroup_le (G := G) (E := M)) d.property
+    (section15_ambientDerived_le (G := G) (M := M)) d.property
   let X : Subgroup G := Subgroup.closure A
   have hXU : X ≤ U := by
     refine (Subgroup.closure_le (K := U)).2 ?_
@@ -786,12 +758,12 @@ private theorem theorem_9_3_typeII_fixed_subset_normalizer_source_bridge_sec9
   have hYconj : Y.conjBy (d : G) = X := by
     simpa [Y] using (Subgroup.conjBy_inv' X (d : G))
   have hMconj : M.conjBy (d : G) = M :=
-    section11_conjBy_eq_of_mem_normalizer (H := M) (Subgroup.le_normalizer hdM)
+    conjBy_eq_of_mem_normalizer_local (H := M) (Subgroup.le_normalizer hdM)
   have huniqX :
       section9MaximalSubgroupsContaining
         (Subgroup.centralizer (X : Set G)) = {M} := by
     have hConj :=
-      section16_maximalSubgroupsContaining_centralizer_conjBy
+      section14_maximalSubgroupsContaining_centralizer_conjBy
         (G := G) (X := Y) (M := M) hM (d : G) huniqY
     simpa [hYconj, hMconj] using hConj
   intro g hgNormA
@@ -821,14 +793,14 @@ private theorem theorem_9_3_typeII_fixed_subset_normalizer_source_bridge_sec9
     · exact hconj_le_of_mem_normalizer hgNormA
     · have hginv : g⁻¹ ∈ Subgroup.normalizer A := Subgroup.inv_mem _ hgNormA
       simpa using
-        (section10_le_conjBy_inv_of_conjBy_le
-          (H := X) (K := X) (a := g⁻¹)
+        (section9_c93_le_conjBy_inv_of_conjBy_le
+          (H := X) (K := X) (g := g⁻¹)
           (hconj_le_of_mem_normalizer hginv))
   have huniqX_from_g :
       section9MaximalSubgroupsContaining
         (Subgroup.centralizer (X : Set G)) = {M.conjBy g} := by
     have hConj :=
-      section16_maximalSubgroupsContaining_centralizer_conjBy
+      section14_maximalSubgroupsContaining_centralizer_conjBy
         (G := G) (X := X) (M := M) hM g huniqX
     simpa [hgX] using hConj
   have hMg_mem :
@@ -841,8 +813,8 @@ private theorem theorem_9_3_typeII_fixed_subset_normalizer_source_bridge_sec9
       simpa [huniqX] using hMg_mem
     simpa using hsingle
   have hgNormM : g ∈ Subgroup.normalizer M :=
-    section10_mem_normalizer_of_conjBy_eq (G := G) hMg_eq_M
-  simpa [maximal_normalizer_eq_self_sec9 (G := G) hM] using hgNormM
+    mem_normalizer_of_conjBy_eq_local (G := G) hMg_eq_M
+  simpa [section16_maximal_normalizer_eq_self (G := G) hM] using hgNormM
 
 private theorem theorem_9_3_nat_prime_card_of_section16HasPrimeOrder_sec9
     {G : Type u} [Group G] [Finite G]

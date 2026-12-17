@@ -131,7 +131,7 @@ theorem commG_le_commOn (hperf : commutator Γ = ⊤) (hV : ∀ v : V, v ^ 2 = 1
   set M := commG ρ with hMdef
   set M' := commOn ρ M with hM'def
   by_contra hle
-  obtain ⟨m, hmM, hmM'⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨m, hmM, hmM'⟩ := not_le_iff_exists_mem_notMem.1 hle
   obtain ⟨N', hM'N', hmN', hsup'⟩ := exists_hyperplane hV M' hmM'
   set N₁ : Subgroup V := N' ⊓ M with hN₁
   have hMinv : IsInv ρ M := isInv_commG ρ

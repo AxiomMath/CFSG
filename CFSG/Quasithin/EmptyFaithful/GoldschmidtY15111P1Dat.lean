@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Cop
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Om4
 public import CFSG.Quasithin.EmptyFaithful.S14117Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +52,7 @@ theorem TN [Finite G] : T ≤ Ng T V M := by
   refine le_inf h.TM fun t ht => ?_
   have htN : t ∈ Subgroup.normalizer (V : Set G) := h.NV ▸ h.TM ht
   have h1 : t ∈ Subgroup.normalizer (T : Set G) := Subgroup.le_normalizer ht
-  have h2 := mem_normalizer_centralizer htN
+  have h2 := mem_normalizer_centralizer_of_mem_normalizer htN
   rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
   intro x
   simp only [Subgroup.mem_inf]
@@ -74,7 +76,7 @@ theorem exists_c {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
         conjAct V ⟨a, haN⟩ * α * (conjAct V ⟨a, haN⟩)⁻¹ = α⁻¹ := by
   classical
   have haN : a ∈ Subgroup.normalizer (V : Set G) := h.NV ▸ h.TM haT
-  have hāM : conjAct V ⟨a, haN⟩ ∈ autOn M V := mem_autOn_iff_exists.mpr ⟨a, haN, h.TM haT, rfl⟩
+  have hāM : conjAct V ⟨a, haN⟩ ∈ autOn M V := FLc.mem_autOn_iff.mpr ⟨a, haN, h.TM haT, rfl⟩
   have hā1 : conjAct V ⟨a, haN⟩ ≠ 1 := fun h1 => haC (A4.conjAct_eq_one_iff.mp h1)
   have hā2 : conjAct V ⟨a, haN⟩ ^ 2 = 1 := by
     rw [← map_pow]
@@ -83,7 +85,7 @@ theorem exists_c {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
     rw [this, map_one]
   obtain ⟨α, hαM, hα3, hα1, hαfree, hinv, hnorm⟩ := om4_free_three_on h.Om hāM hā1 hā2
   have hαN : α⁻¹ ∈ autOn (Ng T V M) V := h.aut ▸ (autOn M V).inv_mem hαM
-  obtain ⟨n, hnN', hnN, hnρ⟩ := mem_autOn_iff_exists.mp hαN
+  obtain ⟨n, hnN', hnN, hnρ⟩ := FLc.mem_autOn_iff.mp hαN
   have haA : a ∈ h.A := ⟨h.TN haT, haR⟩
   have hyA : n * a * n⁻¹ * a⁻¹ ∈ h.A :=
     h.A.mul_mem (conj_mem_cenMod hnN haA) (h.A.inv_mem haA)
@@ -97,7 +99,7 @@ theorem exists_c {a : G} (haT : a ∈ T) (ha2 : a * a = 1)
         = α⁻¹ * (conjAct V ⟨a, haN⟩ * α * (conjAct V ⟨a, haN⟩)⁻¹) := by group
       _ = α⁻¹ * α⁻¹ := by rw [hinv]
       _ = α := by rw [hα2, ← pow_add, show 2 + 2 = 3 + 1 from rfl, pow_add, hα3, one_mul, pow_one]
-  obtain ⟨y2, c, hyy, hy2z, hcz, ⟨k, hk⟩, hcodd⟩ := E2.exists_two_part_odd_part (n * a * n⁻¹ * a⁻¹)
+  obtain ⟨y2, c, hyy, hy2z, hcz, ⟨k, hk⟩, hcodd⟩ := exists_two_part_odd_part (n * a * n⁻¹ * a⁻¹)
   have hcA : c ∈ h.A := (Subgroup.zpowers_le.mpr hyA) hcz
   have hcN : c ∈ Subgroup.normalizer (V : Set G) := h.NVn (cenMod_le hcA)
   have hy2N : y2 ∈ Subgroup.normalizer (V : Set G) :=

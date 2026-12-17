@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdList
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdShape
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -77,7 +79,7 @@ theorem ne_bot : Ki ≠ ⊥ := Unc25G2.isComponentIn_ne_bot c.comp
 omit [Finite G] in
 theorem not_le_centralizer : ¬ Ki ≤ Subgroup.centralizer ({t} : Set G) := by
   intro h
-  have := commutator_zpowers_eq_bot_of_commute (A := Ki) (t := t) fun a ha =>
+  have := commutator_zpowers_eq_bot_of_commute (D := Ki) (t := t) fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mp (h ha)
   rw [c.comm] at this
   exact c.ne_bot this
@@ -96,7 +98,7 @@ theorem center_three {x : G} (hx : x ∈ centerOf Ki) (h3 : x ^ 3 = 1) : x = 1 :
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx.2 g g.2)
-  have := eq_one_of_isPGroup_two_of_pow_three c.z2 hmem (Subtype.ext (by simpa using h3))
+  have := eq_one_of_pow_three c.z2 hmem (Subtype.ext (by simpa using h3))
   exact congrArg Subtype.val this
 
 end Case2
@@ -117,7 +119,7 @@ theorem case2_of_shape (hI : Inputs2519) (h : Lv2518 N t zK) (hi : Hyp2519 N i)
   have hq := hs.setting.qtke
   obtain ⟨hKP, hcomm⟩ := hsh.case2 heq
   have htN : t ∈ Subgroup.normalizer (Ki : Set G) :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mp heq.symm
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp heq.symm
   have hKiq := hsh.isQuasisimple
   have hKle : N.K ≤ Ki := by rw [← hKP]; exact hsh.K_le
   have hKtype : IsKType N.K := by

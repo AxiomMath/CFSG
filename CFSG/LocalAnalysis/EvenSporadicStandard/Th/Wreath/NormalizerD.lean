@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralizerBp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndD
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,7 +25,7 @@ theorem ThCyc.centralizer_D_inf_centralizer_t (H : ThCyc G L R t) (W : ThLocalIn
     have hcomm : zpowers t ≤ centralizer (L : Set G) := by
       rw [zpowers_le]
       exact mem_centralizer_iff.2 fun l hl => (H.comm_of_mem_L hl).symm
-    obtain ⟨l, hlL, r, hr, rfl⟩ := exists_mul_of_mem_sup hcomm hxC
+    obtain ⟨l, hlL, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hxC
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     have hlt : ∀ a ∈ Aa, a * t ^ k = t ^ k * a := fun a ha =>
       (((show Commute a t from
@@ -40,7 +43,7 @@ theorem ThCyc.centralizer_D_inf_centralizer_t (H : ThCyc G L R t) (W : ThLocalIn
             _ = (l * a) * t ^ k := by group
         exact mul_right_cancel h2
       rwa [W2.inf_centralizer_Aa_eq W] at hmem
-    rcases zpow_eq_one_or_self H.sq_t k with hk | hk
+    rcases rankBound_zpow_cases H.sq_t k with hk | hk
     · rw [hk, mul_one]
       exact hlAa
     · exfalso
@@ -107,21 +110,21 @@ theorem ThCyc.inf_normalizer_D_eq (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   · rintro l ⟨hlL, hlA⟩
     have hNW : l ∈ normalizer ((W5 A t : Subgroup G) : Set G) :=
       H.mem_normalizer_W5_of_L W hlL fun x hx => (mem_normalizer_iff.1 hlA x).1 hx
-    exact ⟨hlL, le_normalizer_of_conj_mem hD.norm hNW⟩
+    exact ⟨hlL, le_normalizer_of_conj hD.norm hNW⟩
 
 theorem ThCyc.normalizer_D_inf_centralizer_t (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) :
     normalizer (D : Set G) ⊓ centralizer ({t} : Set G) =
       (L ⊓ normalizer (A : Set G)) ⊔ zpowers t := by
   have hzD : zpowers t ≤ normalizer (D : Set G) :=
-    zpowers_le.2 (le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD))
+    zpowers_le.2 (le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD))
   have hcomm : zpowers t ≤ centralizer (L : Set G) := by
     rw [zpowers_le]
     exact mem_centralizer_iff.2 fun l hl => (H.comm_of_mem_L hl).symm
   refine le_antisymm ?_ ?_
   · rintro x ⟨hxN, hxt⟩
     have hxC : x ∈ L ⊔ zpowers t := by rw [← H.centralizer_eq_zpowers]; exact hxt
-    obtain ⟨l, hlL, r, hr, rfl⟩ := exists_mul_of_mem_sup hcomm hxC
+    obtain ⟨l, hlL, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hxC
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     have htkN : t ^ k ∈ normalizer (D : Set G) := hzD (zpow_mem (mem_zpowers t) k)
     have hlD : l ∈ normalizer (D : Set G) := by

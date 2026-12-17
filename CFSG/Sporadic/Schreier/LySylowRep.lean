@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Sporadic.Schreier.LySylowCertificate
 public import Certificates.Certificate3085
 public import CFSG.Sporadic.Schreier.LyCover
+import Certificates.Kernel.SporSch.Ly.Syl2190
+public meta import CFSG.Sporadic.Schreier.LyCheckSeven
+public meta import CFSG.Sporadic.Schreier.LyCheckSylow
 
 public noncomputable section
 
@@ -10,7 +12,6 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 
 @[expose] def CanonM (X : Mat) : Prop :=
   X.size = 111 ∧ ∀ r < 111, (X[r]!).size = 111 ∧ ∀ c < 111, (X[r]!)[c]! < 5
@@ -72,7 +73,7 @@ theorem sylow_parts :
     tableOK sTab 256 sDT.1 sDT.2.1 sDT.2.2.1 sDT.2.2.2 (sEA 1) (sEA 2) (sEA 3) (sEA 4) 38 =
       true ∧
     localOK (powM 5 111 matB 4) csArr syGenArr sTab sPts = true := by
-  have h := ly_sylow_certificate
+  have h := CertificateChecks.KernelSporSch.LySyF.facts
   unfold sylowCertificate at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← csArr_def] at h
@@ -99,18 +100,18 @@ theorem enum_parts :
     refine ⟨by rw [getElem!_pos sLam k (by rw [h4]; exact hk)]; exact this.1, fun i hi => ?_⟩
     have h' := this.2 i (by rw [this.1]; exact hi)
     rwa [getElem!_pos sLam k (by rw [h4]; exact hk), getElem!_pos _ i (by rw [this.1]; exact hi)]
-  · have e1 := (allIn_eq_true.1 h7) i (Nat.zero_le _) hi
-    have e2 := (allIn_eq_true.1 h7) j (Nat.zero_le _) hj
+  · have e1 := (KS.PK.mth_allIn_iff.1 h7) i (Nat.zero_le _) hi
+    have e2 := (KS.PK.mth_allIn_iff.1 h7) j (Nat.zero_le _) hj
     simp only [beq_iff_eq] at e1 e2
     rw [← e1, ← e2, hij]
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h8) i (Nat.zero_le _) hi)) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h8) i (Nat.zero_le _) hi)) k (Nat.zero_le _) hk
     simpa using this
-  · have := (allIn_eq_true.1 h9) j hj1 hj2
+  · have := (KS.PK.mth_allIn_iff.1 h9) j hj1 hj2
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have := (allIn_eq_true.1 h10) j hj1 (by omega)
+  · have := (KS.PK.mth_allIn_iff.1 h10) j hj1 (by omega)
     simpa using this
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 h11) i (Nat.zero_le _) hi)) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h11) i (Nat.zero_le _) hi)) k (Nat.zero_le _) hk
     simpa [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] using this
 
 theorem syGenArr_size : syGenArr.size = 6 := by simp [syGenArr, sylowGens]

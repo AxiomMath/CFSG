@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.E3A.Lin
 public import CFSG.CGT.PushingUpLit.E3A.Borel
 public import CFSG.CGT.PushingUpLit.E3A.Prime
 public import CFSG.CGT.Timmesfeld75.ListWCCert
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem wcBlockCentralizer_of_list
     ⟨k, hk6, hk9, he⟩ | hM22 | hM23 | hM24
   · by_cases hm3 : 3 ≤ m
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-      have : CharP K 2 := charP_two_of_card hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       obtain ⟨-, hR⟩ := hstd.of_psl hm3 K hK e
       exact false_of_lin hn hm3 e hR hnat hXC
     · have hm2 : m = 2 := by omega

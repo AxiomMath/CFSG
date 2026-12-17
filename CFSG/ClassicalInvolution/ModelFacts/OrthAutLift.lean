@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinus
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 public import CFSG.LieType.Steinberg.Classical.SpinPlus
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -79,15 +80,10 @@ section Families
 
 variable {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
 
-omit [Finite F] [Fact (Nat.Prime p)] in
-theorem ringChar_ne_two_of_ne_two (hp2 : p ≠ 2) : ringChar F ≠ 2 := by
-  rw [ringChar.eq F p]
-  exact hp2
-
 theorem centralPSection_spinOdd (hp2 : p ≠ 2) {n : ℕ} (hn : 3 ≤ n) :
     CentralPSection p (spinGroup (quadOdd n F)) := by
   intro E _ _ π hπ hcen hC
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   refine existsUnique_section_of_sl2_lift (p := p)
     (oddDatum_isCTGroupDatum n F (oddDatum_iSup_eq_top n F h2 hn)) (oddDatum_steinbergExtras h2)
     SpinOdd.isParametrization SpinOdd.rankOne hπ hcen hC fun ρ => ?_
@@ -107,7 +103,7 @@ theorem centralPSection_spinMinus (hp2 : p ≠ 2) {n : ℕ} (hn : 4 ≤ n) {b c 
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     CentralPSection p (spinGroup (quadMinus n F b c)) := by
   intro E _ _ π hπ hker hC
-  have hk : ringChar F ≠ 2 := ringChar_ne_two_of_ne_two (F := F) hp2
+  have hk : ringChar F ≠ 2 := LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2
   have := fact_shortField hirr
   have := finite_shortField (b := b) (c := c)
   have : CharP (ShortField b c) p :=

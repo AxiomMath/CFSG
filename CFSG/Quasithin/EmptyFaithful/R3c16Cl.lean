@@ -145,7 +145,7 @@ theorem cl_case1_of_noTwoKlein {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G} (h
   have hZ' : a⁻¹ * b ∈ Subgroup.center ↥L := by
     have := (QuotientGroup.eq (a := a) (b := b)).mp hab'
     exact this
-  have hz : ((a : G))⁻¹ * (b : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hZ'
+  have hz : ((a : G))⁻¹ * (b : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hZ'
   have hb1 : (b : G) = 1 :=
     eq_one_of_central_quot hh.decomp.inf hYN₁ hYN₂ hfix₂ hYL (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb) hz

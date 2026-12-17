@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplitBasic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplitLocal
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit
 open CFSG CFSG.LocalCores CFSG.Open Subgroup
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} {x : Y}
-
-theorem isSylowOf_inf_subnormal {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup X} (hP : CFSG.ABGLocalTools.IsSylowOf p P ⊤) {H : Subgroup X}
-    (hH : H.IsSubnormal) : CFSG.ABGLocalTools.IsSylowOf p (P ⊓ H) H := by
-  induction hH with
-  | top => simpa using hP
-  | step H K hHK _ hN ih =>
-    have h1 := ih.inf_of_le_normalizer hHK
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hHK).mp hN)
-    rwa [inf_assoc, inf_eq_right.mpr hHK] at h1
-
-theorem simple_of_centre {K : Type*} [Group K] (hq : CFSG.IsQuasisimple K) (hZ : center K = ⊥) :
-    IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, hs, a, b, hab⟩ := hq
-  let e : K ⧸ center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h' => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h']
 
 theorem sylow_comp (h : SplitCfg p P x) (C : ComponentIndex Y) :
     CFSG.ABGLocalTools.IsSylowOf p (P ⊓ C.1) C.1 := by

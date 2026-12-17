@@ -11,11 +11,8 @@ namespace CFSG.Sporadic.Recognition.McLMultiplier
 open CFSG.Sporadic.McL CFSG.LieType.Multipliers CFSG.Sporadic.Th
 
 
-theorem b_pow_five : b ^ 5 = 1 :=
-  mat_injective (by rw [mat_pow, mat_one]; exact matrixFacts.B_pow)
-
 theorem b_inv_eq : b⁻¹ = b ^ 4 :=
-  (eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact b_pow_five)).symm
+  (eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact CFSG.Sporadic.McL.b_pow)).symm
 
 theorem mat_mclGenG (z : ℤ) : mat (mclGenG z) = mclLetY z := by
   unfold mclGenG mclLetY

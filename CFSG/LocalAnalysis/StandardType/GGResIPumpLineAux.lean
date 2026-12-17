@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem ggCoroot_mem (hp2 : p ≠ 2) (hBsN : Bs ≤ Subgroup.normalizer (X : Set
     module
   have h20 : (-2 : ZMod p) ≠ 0 := by
     rw [neg_ne_zero]
-    exact zmod_two_ne_zero hp2
+    exact two_ne_zero_of_ne_two hp2
   set k : ℕ := ((-2 : ZMod p)⁻¹).val with hk
   have hdk : d ^ k = c := by
     apply Additive.ofMul.injective

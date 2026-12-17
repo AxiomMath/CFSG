@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.IsPerfect
 import TauCeti.GroupTheory.DerivedCentralQuotient
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,20 +17,20 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 section SmallSupport
 
 theorem commute_of_card_support_lt {A : Subgroup (Perm α)} {s : ℕ}
-    (hmin : ∀ d ∈ A, d ≠ 1 → s ≤ d.support.card) {c : Perm α}
-    (hc : c ∈ Subgroup.normalizer (A : Set (Perm α))) (hcs : 2 * c.support.card < s) :
+    (hmin : ∀ d ∈ A, d ≠ 1 → s ≤ d.supportFinset.card) {c : Perm α}
+    (hc : c ∈ Subgroup.normalizer (A : Set (Perm α))) (hcs : 2 * c.supportFinset.card < s) :
     ∀ b ∈ A, c * b = b * c := by
   intro b hb
   have hcb : c * b * c⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hc b).mp hb
   have hd : c * b * c⁻¹ * b⁻¹ ∈ A := A.mul_mem hcb (A.inv_mem hb)
-  have hsupp : (c * b * c⁻¹ * b⁻¹).support.card ≤ 2 * c.support.card := by
+  have hsupp : (c * b * c⁻¹ * b⁻¹).supportFinset.card ≤ 2 * c.supportFinset.card := by
     have h1 : c * b * c⁻¹ * b⁻¹ = c * (b * c⁻¹ * b⁻¹) := by group
     rw [h1]
-    calc (c * (b * c⁻¹ * b⁻¹)).support.card ≤ (c.support ⊔ (b * c⁻¹ * b⁻¹).support).card :=
-          Finset.card_le_card (Perm.support_mul_le _ _)
-      _ ≤ c.support.card + (b * c⁻¹ * b⁻¹).support.card := Finset.card_union_le _ _
-      _ = 2 * c.support.card := by
-          rw [Perm.card_support_conj, Perm.support_inv]
+    calc (c * (b * c⁻¹ * b⁻¹)).supportFinset.card ≤ (c.supportFinset ⊔ (b * c⁻¹ * b⁻¹).supportFinset).card :=
+          Finset.card_le_card (Perm.supportFinset_mul_subset _ _)
+      _ ≤ c.supportFinset.card + (b * c⁻¹ * b⁻¹).supportFinset.card := Finset.card_union_le _ _
+      _ = 2 * c.supportFinset.card := by
+          rw [Perm.card_supportFinset_conj, Perm.supportFinset_inv]
           ring
   by_contra hne
   have hd1 : c * b * c⁻¹ * b⁻¹ ≠ 1 := by
@@ -90,19 +91,19 @@ theorem dblSwap_apply_of_notMem {x y w : α} (hw : w ∉ ({x, y, a x, a y} : Fin
   obtain ⟨h1, h2, h3, h4⟩ := hw
   simp [dblSwap, swap_apply_of_ne_of_ne h3 h4, swap_apply_of_ne_of_ne h1 h2]
 
-theorem card_support_dblSwap_le (x y : α) : (dblSwap a x y).support.card ≤ 4 := by
-  calc (dblSwap a x y).support.card ≤ ((swap x y).support ⊔ (swap (a x) (a y)).support).card :=
-        Finset.card_le_card (Perm.support_mul_le _ _)
-    _ ≤ (swap x y).support.card + (swap (a x) (a y)).support.card := Finset.card_union_le _ _
+theorem card_support_dblSwap_le (x y : α) : (dblSwap a x y).supportFinset.card ≤ 4 := by
+  calc (dblSwap a x y).supportFinset.card ≤ ((swap x y).supportFinset ⊔ (swap (a x) (a y)).supportFinset).card :=
+        Finset.card_le_card (Perm.supportFinset_mul_subset _ _)
+    _ ≤ (swap x y).supportFinset.card + (swap (a x) (a y)).supportFinset.card := Finset.card_union_le _ _
     _ ≤ 4 := by
-        have h1 : (swap x y).support.card ≤ 2 := by
+        have h1 : (swap x y).supportFinset.card ≤ 2 := by
           by_cases hxy : x = y
           · simp [hxy]
-          · rw [card_support_swap hxy]
-        have h2 : (swap (a x) (a y)).support.card ≤ 2 := by
+          · rw [card_supportFinset_swap hxy]
+        have h2 : (swap (a x) (a y)).supportFinset.card ≤ 2 := by
           by_cases hxy : a x = a y
           · simp [hxy]
-          · rw [card_support_swap hxy]
+          · rw [card_supportFinset_swap hxy]
         omega
 
 theorem dblSwap_mem_alternatingGroup (haa : ∀ w, a (a w) = w) {x y : α} (h : DiffCycles a x y) :
@@ -118,8 +119,8 @@ theorem dblSwap_commute (haa : ∀ w, a (a w) = w) {x y : α} (h : DiffCycles a 
   have e2 : a * swap (a x) (a y) * a⁻¹ = swap x y := by
     rw [← swap_apply_apply, haa, haa]
   have hdisj : Disjoint (swap x y) (swap (a x) (a y)) := by
-    rw [Perm.disjoint_iff_disjoint_support, support_swap h.hxy.symm,
-      support_swap (h.ne_aa haa)]
+    rw [Perm.disjoint_iff_disjoint_supportFinset, supportFinset_swap h.hxy.symm,
+      supportFinset_swap (h.ne_aa haa)]
     rw [Finset.disjoint_left]
     intro w hw hw'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hw hw'
@@ -140,13 +141,6 @@ theorem dblSwap_commute (haa : ∀ w, a (a w) = w) {x y : α} (h : DiffCycles a 
 end PairSwap
 
 section CaseLarge
-
-omit [Fintype α] in
-theorem commute_swap_of_apply_eq_self {d : Perm α} {x y : α} (hx : d x = x) (hy : d y = y) :
-    d * swap x y = swap x y * d := by
-  have h := swap_apply_apply d x y
-  rw [hx, hy] at h
-  exact (eq_mul_inv_iff_mul_eq.mp h).symm
 
 variable {A : Subgroup (Perm α)}
 
@@ -174,16 +168,16 @@ theorem eq_one_or_eq_of_large_support
     (hT1 : ∀ u ∈ A, u ≠ 1 → ∀ c ∈ alternatingGroup α, c * u = u * c →
       c ∈ Subgroup.normalizer (A : Set (Perm α)))
     {a : Perm α} (ha : a ∈ A) (ha1 : a ≠ 1) (ha2 : a * a = 1)
-    (hmin : ∀ d ∈ A, d ≠ 1 → a.support.card ≤ d.support.card)
-    (h9 : 9 ≤ a.support.card) : ∀ b ∈ A, b = 1 ∨ b = a := by
+    (hmin : ∀ d ∈ A, d ≠ 1 → a.supportFinset.card ≤ d.supportFinset.card)
+    (h9 : 9 ≤ a.supportFinset.card) : ∀ b ∈ A, b = 1 ∨ b = a := by
   have haa : ∀ w, a (a w) = w := fun w => by
     have := congrArg (fun f : Perm α => f w) ha2
     simpa using this
-  have hex : ∀ T : Finset α, T.card ≤ 8 → ∃ y ∈ a.support, y ∉ T := by
+  have hex : ∀ T : Finset α, T.card ≤ 8 → ∃ y ∈ a.supportFinset, y ∉ T := by
     intro T hT
     by_contra hcon
     push Not at hcon
-    have := Finset.card_le_card (show a.support ⊆ T from hcon)
+    have := Finset.card_le_card (show a.supportFinset ⊆ T from hcon)
     omega
   have hXcomm : ∀ x y : α, DiffCycles a x y → ∀ b ∈ A, b * dblSwap a x y = dblSwap a x y * b := by
     intro x y hxy b hb
@@ -191,19 +185,19 @@ theorem eq_one_or_eq_of_large_support
     have := commute_of_card_support_lt hmin hN
       (by have := card_support_dblSwap_le (a := a) x y; omega) b hb
     exact this.symm
-  have hpair : ∀ x ∈ a.support, ∃ y ∈ a.support, DiffCycles a x y := by
+  have hpair : ∀ x ∈ a.supportFinset, ∃ y ∈ a.supportFinset, DiffCycles a x y := by
     intro x hx
     obtain ⟨y, hy, hyT⟩ := hex {x, a x} (Finset.card_le_two.trans (by norm_num))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hyT
-    exact ⟨y, hy, ⟨Perm.mem_support.mp hx, Perm.mem_support.mp hy, hyT.1, hyT.2⟩⟩
-  have hstep1 : ∀ b ∈ A, ∀ x ∈ a.support, b x = x ∨ b x = a x := by
+    exact ⟨y, hy, ⟨Perm.mem_supportFinset_iff.mp hx, Perm.mem_supportFinset_iff.mp hy, hyT.1, hyT.2⟩⟩
+  have hstep1 : ∀ b ∈ A, ∀ x ∈ a.supportFinset, b x = x ∨ b x = a x := by
     intro b hb x hx
     obtain ⟨y, hy, hxy⟩ := hpair x hx
-    obtain ⟨y', hy', hyT⟩ : ∃ y' ∈ a.support, y' ∉ ({x, a x, y, a y} : Finset α) :=
+    obtain ⟨y', hy', hyT⟩ : ∃ y' ∈ a.supportFinset, y' ∉ ({x, a x, y, a y} : Finset α) :=
       hex _ (Finset.card_le_four.trans (by norm_num))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hyT
     obtain ⟨h1, h2, h3, h4⟩ := hyT
-    have hxy' : DiffCycles a x y' := ⟨Perm.mem_support.mp hx, Perm.mem_support.mp hy', h1, h2⟩
+    have hxy' : DiffCycles a x y' := ⟨Perm.mem_supportFinset_iff.mp hx, Perm.mem_supportFinset_iff.mp hy', h1, h2⟩
     have m1 := mem_of_commute_dblSwap (hXcomm x y hxy b hb) (dblSwap_apply_left haa hxy)
       hxy.hxy
     have m2 := mem_of_commute_dblSwap (hXcomm x y' hxy' b hb) (dblSwap_apply_left haa hxy')
@@ -218,9 +212,9 @@ theorem eq_one_or_eq_of_large_support
     have e7 := hxy.hyx
     have e8 := hxy.hxy
     grind
-  have hstep2 : ∀ b ∈ A, (∀ y ∈ a.support, b y = y) ∨ (∀ y ∈ a.support, b y = a y) := by
+  have hstep2 : ∀ b ∈ A, (∀ y ∈ a.supportFinset, b y = y) ∨ (∀ y ∈ a.supportFinset, b y = a y) := by
     intro b hb
-    obtain ⟨x₀, hx₀⟩ : a.support.Nonempty := Finset.card_pos.mp (by omega)
+    obtain ⟨x₀, hx₀⟩ : a.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
     have hba : ∀ w, b (a w) = a (b w) := fun w => by
       have := hAc b hb a ha
       simpa using congrArg (fun f : Perm α => f w) this
@@ -234,7 +228,7 @@ theorem eq_one_or_eq_of_large_support
       · subst hy2
         rw [hba, h0]
       · have hxy : DiffCycles a x₀ y :=
-          ⟨Perm.mem_support.mp hx₀, Perm.mem_support.mp hy, hy1, hy2⟩
+          ⟨Perm.mem_supportFinset_iff.mp hx₀, Perm.mem_supportFinset_iff.mp hy, hy1, hy2⟩
         rw [apply_eq_of_commute_dblSwap (hXcomm x₀ y hxy b hb) (dblSwap_apply_left haa hxy), h0,
           dblSwap_apply_left haa hxy]
     · right
@@ -246,15 +240,15 @@ theorem eq_one_or_eq_of_large_support
       · subst hy2
         rw [hba, h0]
       · have hxy : DiffCycles a x₀ y :=
-          ⟨Perm.mem_support.mp hx₀, Perm.mem_support.mp hy, hy1, hy2⟩
+          ⟨Perm.mem_supportFinset_iff.mp hx₀, Perm.mem_supportFinset_iff.mp hy, hy1, hy2⟩
         rw [apply_eq_of_commute_dblSwap (hXcomm x₀ y hxy b hb) (dblSwap_apply_left haa hxy), h0,
           dblSwap_apply_a haa hxy]
-  have hstep3 : ∀ d ∈ A, (∀ y ∈ a.support, d y = y) → d = 1 := by
+  have hstep3 : ∀ d ∈ A, (∀ y ∈ a.supportFinset, d y = y) → d = 1 := by
     intro d hd hdS
     by_contra hd1
-    obtain ⟨x, hx⟩ : a.support.Nonempty := Finset.card_pos.mp (by omega)
+    obtain ⟨x, hx⟩ : a.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
     obtain ⟨y, hy, hxy⟩ := hpair x hx
-    obtain ⟨z, hz, hzT⟩ : ∃ z ∈ a.support, z ∉ ({x, a x, y, a y} : Finset α) :=
+    obtain ⟨z, hz, hzT⟩ : ∃ z ∈ a.supportFinset, z ∉ ({x, a x, y, a y} : Finset α) :=
       hex _ (Finset.card_le_four.trans (by norm_num))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hzT
     obtain ⟨h1, h2, h3, h4⟩ := hzT
@@ -262,8 +256,8 @@ theorem eq_one_or_eq_of_large_support
     have hdy : d y = y := hdS y hy
     have hdz : d z = z := hdS z hz
     have hcd : (swap x y * swap x z) * d = d * (swap x y * swap x z) := by
-      have e1 := commute_swap_of_apply_eq_self hdx hdy
-      have e2 := commute_swap_of_apply_eq_self hdx hdz
+      have e1 := swap_comm_of_fixed hdx hdy
+      have e2 := swap_comm_of_fixed hdx hdz
       calc swap x y * swap x z * d = swap x y * (swap x z * d) := by rw [mul_assoc]
         _ = swap x y * (d * swap x z) := by rw [e2]
         _ = (swap x y * d) * swap x z := by rw [mul_assoc]
@@ -275,21 +269,21 @@ theorem eq_one_or_eq_of_large_support
       rw [sign_swap hxy.hxy.symm, sign_swap (Ne.symm h1)]
       decide
     have hN := hT1 d hd hd1 _ hcalt hcd
-    have hcs : (swap x y * swap x z).support.card ≤ 4 := by
-      calc (swap x y * swap x z).support.card ≤ ((swap x y).support ⊔ (swap x z).support).card :=
-            Finset.card_le_card (Perm.support_mul_le _ _)
-        _ ≤ (swap x y).support.card + (swap x z).support.card := Finset.card_union_le _ _
+    have hcs : (swap x y * swap x z).supportFinset.card ≤ 4 := by
+      calc (swap x y * swap x z).supportFinset.card ≤ ((swap x y).supportFinset ⊔ (swap x z).supportFinset).card :=
+            Finset.card_le_card (Perm.supportFinset_mul_subset _ _)
+        _ ≤ (swap x y).supportFinset.card + (swap x z).supportFinset.card := Finset.card_union_le _ _
         _ ≤ 4 := by
-            rw [card_support_swap hxy.hxy.symm, card_support_swap (Ne.symm h1)]
+            rw [card_supportFinset_swap hxy.hxy.symm, card_supportFinset_swap (Ne.symm h1)]
     have hca := commute_of_card_support_lt hmin hN (by omega) a ha
     have hx' := congrArg (fun f : Perm α => f x) hca
     simp only [Perm.mul_apply] at hx'
     have e1 : swap x z x = z := swap_apply_left x z
     have e2 : swap x y z = z := swap_apply_of_ne_of_ne h1 h3
     have e3 : swap x z (a x) = a x :=
-      swap_apply_of_ne_of_ne (Perm.mem_support.mp hx) (Ne.symm h2)
+      swap_apply_of_ne_of_ne (Perm.mem_supportFinset_iff.mp hx) (Ne.symm h2)
     have e4 : swap x y (a x) = a x :=
-      swap_apply_of_ne_of_ne (Perm.mem_support.mp hx) (Ne.symm hxy.hyx)
+      swap_apply_of_ne_of_ne (Perm.mem_supportFinset_iff.mp hx) (Ne.symm hxy.hyx)
     rw [e1, e2, e3, e4] at hx'
     exact h1 (a.injective hx').symm
   intro b hb
@@ -308,7 +302,7 @@ section CaseFixed
   ((alternatingGroup α).subtype.comp (alternatingGroup.ofSubtype F)).range
 
 theorem mem_altSupportedOn_iff {F : Finset α} {k : Perm α} :
-    k ∈ altSupportedOn F ↔ k ∈ alternatingGroup α ∧ k.support ⊆ F := by
+    k ∈ altSupportedOn F ↔ k ∈ alternatingGroup α ∧ k.supportFinset ⊆ F := by
   constructor
   · rintro ⟨g, rfl⟩
     exact ⟨(alternatingGroup.ofSubtype F g).2,
@@ -339,8 +333,8 @@ theorem threeCycle_mem_altSupportedOn {F : Finset α} {x y z : α} (hx : x ∈ F
   rw [mem_altSupportedOn_iff]
   refine ⟨(isThreeCycle_swap_mul_swap_same hxy hxz hyz).mem_alternatingGroup, ?_⟩
   intro w hw
-  have h := Perm.support_mul_le (swap x y) (swap x z) hw
-  rw [Finset.mem_union, support_swap hxy, support_swap hxz] at h
+  have h := Perm.supportFinset_mul_subset (swap x y) (swap x z) hw
+  rw [Finset.mem_union, supportFinset_swap hxy, supportFinset_swap hxz] at h
   simp only [Finset.mem_insert, Finset.mem_singleton] at h
   rcases h with (rfl | rfl) | (rfl | rfl) <;> assumption
 
@@ -388,10 +382,10 @@ theorem false_of_many_fixed_points {A Q : Subgroup (Perm α)}
     intro k hk
     have hs := (mem_altSupportedOn_iff.mp hk).2
     have hdisj : Perm.Disjoint k a := by
-      rw [Perm.disjoint_iff_disjoint_support, Finset.disjoint_left]
+      rw [Perm.disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
       intro w hwk hwa
       have := (hFmem w).mp (hs hwk)
-      exact (Perm.mem_support.mp hwa) this
+      exact (Perm.mem_supportFinset_iff.mp hwa) this
     exact hdisj.commute.eq
   have hKN : altSupportedOn F ≤ Subgroup.normalizer (A : Set (Perm α)) := fun k hk =>
     hT1 a ha ha1 k (hKalt hk) (hKa k hk)
@@ -417,7 +411,7 @@ theorem false_of_many_fixed_points {A Q : Subgroup (Perm α)}
     refine ⟨?_, ?_⟩
     · rw [Perm.mem_alternatingGroup] at hka ⊢
       simp [hka]
-    · rw [Perm.support_conj]
+    · rw [Perm.supportFinset_conj]
       intro w hw
       obtain ⟨w', hw', rfl⟩ := Finset.mem_map.mp hw
       exact hNF t ht w' (hks hw')
@@ -534,14 +528,14 @@ theorem false_of_alternating_config {A Q : Subgroup (Perm α)}
     have hbot : A = ⊥ := (Subgroup.eq_bot_iff_forall A).mpr hcon
     rw [hbot, Subgroup.card_bot] at hA4
     omega
-  have hex : ∃ s, ∃ d ∈ A, d ≠ 1 ∧ d.support.card = s := ⟨_, d₀, hd₀, hd₀1, rfl⟩
+  have hex : ∃ s, ∃ d ∈ A, d ≠ 1 ∧ d.supportFinset.card = s := ⟨_, d₀, hd₀, hd₀1, rfl⟩
   obtain ⟨a, ha, ha1, has⟩ := Nat.find_spec hex
-  have hmin : ∀ d ∈ A, d ≠ 1 → a.support.card ≤ d.support.card := by
+  have hmin : ∀ d ∈ A, d ≠ 1 → a.supportFinset.card ≤ d.supportFinset.card := by
     intro d hd hd1
     rw [has]
     exact Nat.find_min' hex ⟨d, hd, hd1, rfl⟩
   have ha2 := hA2 a ha
-  by_cases h9 : 9 ≤ a.support.card
+  by_cases h9 : 9 ≤ a.supportFinset.card
   · have hsub := eq_one_or_eq_of_large_support hAc hT1 ha ha1 ha2 hmin h9
     have hle : Nat.card A ≤ 2 := by
       have hsub' : (A : Set (Perm α)) ⊆ {1, a} := fun b hb => by
@@ -559,11 +553,11 @@ theorem false_of_alternating_config {A Q : Subgroup (Perm α)}
     by_cases h5 : 5 ≤ (Finset.univ.filter fun x => a x = x).card
     · exact false_of_many_fixed_points hA2 hT1 hT2 hQ2 hQN hNQ hCQ ha ha1 h5
     · push Not at h5
-      have hsum : (Finset.univ.filter fun x => a x = x).card + a.support.card =
+      have hsum : (Finset.univ.filter fun x => a x = x).card + a.supportFinset.card =
           Fintype.card α := by
         have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset α))
           (fun x => a x = x)
-        simpa [Perm.support, Finset.card_univ] using this
+        simpa [Perm.supportFinset, Finset.card_univ] using this
       have h13 := thirteen_le_card_of_isPGroup hQalt hQ2 hQbig
       rw [Nat.card_eq_fintype_card] at h13
       omega

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagA
 import CFSG.RankThree.PartTwo.KFacts.K412AlternatingSix
 import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofCases
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,7 +25,7 @@ omit [Finite Γ] in
 theorem comm_sup_of_comm (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {x : Γ}
     (hW : ∀ u ∈ W, u * x = x * u) (hW' : ∀ u ∈ W', u * x = x * u) {d : Γ} (hd : d ∈ W ⊔ W') :
     d * x = x * d := by
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_eq_of_mem_sup hc hd
+  obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hd
   rw [mul_assoc, hW' w' hw', ← mul_assoc, hW w hw, mul_assoc]
 
 omit [Finite Γ] in
@@ -51,7 +55,7 @@ theorem exists_center_mul_of_comm (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' 
     (hx : x ∈ W ⊔ W') (hW : ∀ u ∈ W, u * x = x * u) (hW' : ∀ u ∈ W', u * x = x * u) :
     ∃ z ∈ W, (∀ u ∈ W, u * z = z * u) ∧ ∃ z' ∈ W', (∀ u ∈ W', u * z' = z' * u) ∧
       x = z * z' := by
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_eq_of_mem_sup hc hx
+  obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   exact ⟨w, hw, fun u hu => comm_left_of_comm_mul hc hu hw' (hW u hu), w', hw',
     fun u hu => comm_right_of_comm_mul hc hu hw (hW' u hu), rfl⟩
 
@@ -59,7 +63,7 @@ omit [Finite Γ] in
 theorem mem_of_comm_of_center_eq_bot (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w)
     (hZ : Subgroup.center ↥W = ⊥) {x : Γ} (hx : x ∈ W ⊔ W') (hxW : ∀ u ∈ W, u * x = x * u) :
     x ∈ W' := by
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_eq_of_mem_sup hc hx
+  obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hwc : (⟨w, hw⟩ : ↥W) ∈ Subgroup.center ↥W := by
     rw [Subgroup.mem_center_iff]
     intro u
@@ -71,9 +75,9 @@ theorem mem_of_comm_of_center_eq_bot (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = 
 
 theorem le_normalizer_inf (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {Y : Subgroup Γ}
     (hYD : Y ≤ W ⊔ W') : Y ≤ Subgroup.normalizer ((Y ⊓ W : Subgroup Γ) : Set Γ) := fun _ hy =>
-  mem_normalizer_of_conj_mem fun x hx =>
+  mem_normalizer_of_forall fun x hx =>
     ⟨Y.mul_mem (Y.mul_mem hy hx.1) (Y.inv_mem hy),
-      (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_comm hc (hYD hy)) x).mp hx.2⟩
+      (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_commute hc (hYD hy)) x).mp hx.2⟩
 
 theorem inf_le_center (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {Y : Subgroup Γ}
     (hYD : Y ≤ W ⊔ W') (hYp : Group.IsPerfect Y)
@@ -101,7 +105,7 @@ theorem inf_le_center (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {Y : Su
   have hTS : (Y.subgroupOf (W ⊔ W')).map (projQ hc) ≤
       Subgroup.normalizer (S : Set (↥W ⧸ Subgroup.center ↥W)) := by
     rintro _ ⟨y, hy, rfl⟩
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨s, hs, rfl⟩
     have hs' : (s : Γ) ∈ Y ⊓ W := Subgroup.mem_subgroupOf.mp hs
     have hy' : (y : Γ) ∈ Y := Subgroup.mem_subgroupOf.mp hy
@@ -174,7 +178,7 @@ theorem le_normalizer_map_conj {D : Subgroup Γ} (hWD : D ≤ Subgroup.normalize
     {e : Γ} (heD : e ∈ Subgroup.normalizer (D : Set Γ)) :
     D ≤ Subgroup.normalizer ((W.map (MulAut.conj e).toMonoidHom : Subgroup Γ) : Set Γ) := by
   intro d hd
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro _ ⟨w, hw, rfl⟩
   have hd' : e⁻¹ * d * e ∈ D := by
     have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem heD) d).mp hd
@@ -200,7 +204,7 @@ theorem map_conj_eq_or_comm {D : Subgroup Γ} (hWD' : W ≤ D)
   have hn : ((We ⊓ W).subgroupOf We).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro a ha
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     exact ⟨We.mul_mem (We.mul_mem ha hx.1) (We.inv_mem ha),
       (Subgroup.mem_normalizer_iff.mp (hWD (hWeD ha)) x).mp hx.2⟩
@@ -229,7 +233,7 @@ theorem mem_normalizer_of_partner (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' 
     (heD : e ∈ Subgroup.normalizer ((W ⊔ W' : Subgroup Γ) : Set Γ))
     (heW : e ∈ Subgroup.normalizer (W : Set Γ)) :
     e ∈ Subgroup.normalizer (W' : Set Γ) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   refine mem_of_comm_of_center_eq_bot hc hZ
     ((Subgroup.mem_normalizer_iff.mp heD x).mp (Subgroup.mem_sup_right hx)) fun u hu => ?_
@@ -275,17 +279,7 @@ theorem conj_conj_conj {e : Γ} (he : e ^ 3 = 1) (x : Γ) :
   calc e * (e * (e * x * e⁻¹) * e⁻¹) * e⁻¹ = e * e * e * x * (e * e * e)⁻¹ := by group
     _ = x := by rw [he']; group
 
-theorem mem_normalizer_of_map_eq {e : Γ} (h : W.map (MulAut.conj e).toMonoidHom = W) :
-    e ∈ Subgroup.normalizer (W : Set Γ) :=
-  mem_normalizer_of_conj_mem fun x hx => by
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-
 end Pair
-
-omit [Finite Γ] in
-theorem isElemAbelian_zpowers {x : Γ} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 theorem exists_elemAbelian_nine_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
     ∃ F : Subgroup X, CFSG.Assembly.IsElemAbelian 3 F ∧ Nat.card F = 9 := by

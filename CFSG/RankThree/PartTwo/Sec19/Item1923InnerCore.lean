@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -23,18 +25,9 @@ private theorem quat_comm_of_sq_ne :
     ∀ q q' : QuaternionGroup 2, q ^ 2 ≠ QuaternionGroup.a 2 → q * q' = q' * q := by
   decide
 
-private theorem quat_a_one_sq :
-    (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 = QuaternionGroup.a 2 := by
-  decide
-
 private theorem quat_commutator :
     (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 *
       (QuaternionGroup.a 1)⁻¹ * (QuaternionGroup.xa 0)⁻¹ = QuaternionGroup.a 2 := by
-  decide
-
-private theorem quat_noncomm :
-    (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
-      QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
   decide
 
 private theorem quaternion_package {Γ B : Type} [Group Γ] [Group B] (ρ : Γ →* MulAut B)
@@ -111,7 +104,7 @@ theorem exists_mem_inverting_inner {Γ B X : Type} [Group Γ] [Finite Γ] [Group
       group
   · obtain ⟨s, hs, hρs⟩ := hS (f (QuaternionGroup.a 1)) (hmem _)
     refine ⟨s ^ 2, Subgroup.sq_mem_of_index_two h2 s, ?_, hπ1 _ ?_⟩
-    · rw [map_pow, hρs, ← map_pow, quat_a_one_sq, hzf]
+    · rw [map_pow, hρs, ← map_pow, OddTranspositions.PartThree.Wong.RootData.q8_a_one_sq, hzf]
     · have h3 := hexp h2 _ hπ (π s) ⟨s, hs, rfl⟩
       rwa [← map_pow] at h3
 
@@ -168,7 +161,7 @@ theorem exists_mem_square_inverting_inner {Γ B X : Type} [Group Γ] [Finite Γ]
     rw [← hsu, ← htv]
     simp only [map_mul, map_zpow]
     rw [Commute.mul_mul_mul_comm h2n.symm, Commute.mul_mul_mul_comm h1m.symm, h12.eq, hnm.eq]
-  exact quat_noncomm (hfinj (by rw [map_mul, map_mul]; exact key))
+  exact q8_noncomm (hfinj (by rw [map_mul, map_mul]; exact key))
 
 theorem mem_inner_of_inverted {X : Type} [Group X] {ι β : MulAut X} (hι : ι ∈ inner X)
     (hβ : β ^ 3 = 1) (h : ι * β * ι⁻¹ = β⁻¹) : β ∈ inner X := by

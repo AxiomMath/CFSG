@@ -45,8 +45,8 @@ theorem a6_orderOf_ne_eight (g : alternatingGroup (Fin 6)) : orderOf g ≠ 8 := 
     rw [← Equiv.Perm.lcm_cycleType]
     refine Multiset.lcm_dvd.mpr fun n hn => ?_
     have h2n := Equiv.Perm.two_le_of_mem_cycleType hn
-    have h6 : n ≤ 6 := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
-      (by simpa using Finset.card_le_univ (g : Equiv.Perm (Fin 6)).support)
+    have h6 : n ≤ 6 := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn).trans
+      (by simpa using Finset.card_le_univ (g : Equiv.Perm (Fin 6)).supportFinset)
     interval_cases n <;> decide
   rw [h1] at h2
   exact absurd h2 (by norm_num)

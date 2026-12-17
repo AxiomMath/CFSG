@@ -170,10 +170,6 @@ theorem d4E_ne_zero (L : Type*) [CommRing L] [Nontrivial L] (j : Fin (Tag.rank .
     Int.cast_one, Matrix.zero_apply] at e
   exact one_ne_zero e
 
-theorem cartan_D4_off (i j : Fin (Tag.rank .D4)) (hij : i ≠ j) :
-    Tag.cartan .D4 i j = 0 ∨ Tag.cartan .D4 i j = -1 := by
-  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | (left; rfl) | (right; rfl)
-
 theorem reflection_eq_self_of_wt_eq_zero :
     ∀ (i : Fin 4) (c : Fin 24), d4TripledWeight c i = 0 → d4TripledReflection i c = c := by
   decide +kernel

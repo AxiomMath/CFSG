@@ -31,7 +31,7 @@ theorem card_NFix_F4 {F : Type} [Field F] [Finite F] {L : Type} [Field L] [Algeb
       (Nat.card F + 1) ^ 4 * 1152 := by
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed F
   rw [card_NFix Fr hw0 hFr, card_twistedTorusOf_negOne Fr w0 hw0 hFr,
-    CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+    Monster.B.Geometry.card_f4WeylGroup]
   rfl
 
 theorem finite_NFix_F4 {F : Type} [Field F] [Finite F] {L : Type} [Field L] [Algebra F L]

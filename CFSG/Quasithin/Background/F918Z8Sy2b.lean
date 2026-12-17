@@ -207,7 +207,7 @@ theorem sxc_notX_Q {X : Subgroup (MulAut Y)} (hXK : X ≤ stabSub I ⊓ stabSub 
     (hnotX : ∃ T : Subgroup Y, J ≤ T ∧ T ≤ I ∧ (∀ x ∈ X, ∀ s ∈ T, x s ∈ T) ∧ T ≠ J ∧ T ≠ I) :
     ∃ T' : Subgroup (Sec I J), autSec X I J ≤ stabSub T' ∧ T' ≠ ⊥ ∧ T' ≠ ⊤ := by
   obtain ⟨T, hJT, hTI, hXT, hTJ, hTI'⟩ := hnotX
-  refine ⟨sxc_secImage I J T, le_stabSub_of_forall_mem fun a ha q hq => ?_, fun h => ?_,
+  refine ⟨sxc_secImage I J T, RonanD34.leStab_of_inv fun a ha q hq => ?_, fun h => ?_,
     fun h => ?_⟩
   · obtain ⟨g, hgX, rfl⟩ := (Bridge.mem_autSec_iff_secHom hXK).1 ha
     obtain ⟨⟨u, hu⟩, rfl⟩ := QuotientGroup.mk_surjective q

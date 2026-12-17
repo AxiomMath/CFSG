@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.RootPairOrthSplit
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -237,13 +238,6 @@ section Symm
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-theorem polar_mulVec_sim {g : Matrix (Fin d) (Fin d) K} {μ : K}
-    (hg : ∀ v, Q (g *ᵥ v) = μ * Q v) (a b : Fin d → K) :
-    polar Q (g *ᵥ a) (g *ᵥ b) = μ * polar Q a b := by
-  unfold QuadraticMap.polar
-  rw [← Matrix.mulVec_add, hg, hg, hg]
-  ring
-
 theorem phi_symm {g : Matrix (Fin d) (Fin d) K} {μ : K} (hμ : μ ≠ 0)
     (hg : ∀ v, Q (g *ᵥ v) = μ * Q v) (hdet : IsUnit g.det) (x y x₀ y₀ : Fin d → K) :
     Phi Q g μ x y x₀ y₀ = Phi Q g⁻¹ μ⁻¹ x₀ y₀ x y := by
@@ -310,16 +304,6 @@ theorem polar_expand_left (w v : Fin d → K) :
   rw [← polarBilin_apply_apply, map_sum, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [map_smul, LinearMap.smul_apply, polarBilin_apply_apply, smul_eq_mul]
-
-theorem polar_expand_right (v w : Fin d → K) :
-    polar Q v w = ∑ c, w c * polar Q v (Pi.single c 1 : Fin d → K) := by
-  have hw : w = ∑ c, w c • (Pi.single c 1 : Fin d → K) := by
-    funext i
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hw]
-  rw [← polarBilin_apply_apply, map_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  rw [map_smul, polarBilin_apply_apply, smul_eq_mul]
 
 theorem gramMat_mulVec (v : Fin d → K) (r : Fin d) :
     (gramMat Q *ᵥ v) r = polar Q (Pi.single r 1) v := by

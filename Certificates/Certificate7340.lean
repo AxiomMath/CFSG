@@ -9,12 +9,32 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Quasithin.H13.F45Ru in
-theorem certificate7340 : (∀ p : Fin 1755, (octGraph.neighborSet (Sum.inl p)).ncard = 5) ∧
-    (∀ v : Fin 2925, (octGraph.neighborSet (Sum.inr v)).ncard = 3) ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 2}.ncard = 10 ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 4}.ncard = 80 ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 6}.ncard = 640 ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 8}.ncard = 1024 := KernelTitsOct.facts7340
-
 end Certificates
+
+end
+
+namespace CertificateChecks.KernelTitsOct
+open CFSG.KC.TitsOctLamK
+open CFSG.KD.TitsOct
+open CFSG.KD.TitsOctLam
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.F45Ru
+set_option maxRecDepth 400000
+
+public theorem _root_.Certificates.certificate7341 (j : Fin 1755) (hj : octGraph.dist (Sum.inl 0) (Sum.inl j) = 2 ∨
+      octGraph.dist (Sum.inl 0) (Sum.inl j) = 4 ∨ octGraph.dist (Sum.inl 0) (Sum.inl j) = 6) :
+    {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
+        0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard
+      ≤ 2 ^ 9 ∧
+    ({c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
+        0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard
+      = 2 ^ 9 ↔ octGraph.dist (Sum.inl 0) (Sum.inl j) = 2) := by
+  rcases hj with h | h | h
+  · rw [lam_of recA layA j h, Nat.eq_of_beq_eq_true lamA, h]
+    norm_num
+  · rw [lam_of recC layC j h, Nat.eq_of_beq_eq_true lamC, h]
+    norm_num
+  · rw [lam_of recD layD j h, Nat.eq_of_beq_eq_true lamD, h]
+    norm_num
+
+end CertificateChecks.KernelTitsOct

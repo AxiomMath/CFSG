@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,27 +11,6 @@ namespace CFSG.Semidihedral.StationaryConfinement
 section Elements
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_commute {H K : Subgroup G} (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [hHK h₂ hh₂ k₁ hk₁]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        have hc : h⁻¹ * k⁻¹ = k⁻¹ * h⁻¹ := by
-          rw [← mul_inv_rev, ← mul_inv_rev, hHK h hh k hk]
-        rw [mul_inv_rev, hc] }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by rw [mul_one]⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, by rw [one_mul]⟩)
-  exact hle hx
 
 theorem ambient_core_of_subgroup_map (K : Subgroup G) (H : Subgroup K) :
     (CFSG.pPrimeCore 2 (H.map K.subtype)).map (H.map K.subtype).subtype =
@@ -46,7 +27,7 @@ theorem involution_trivial_mod_of_trivial_mod_product {R W A₀ : Subgroup G} {k
     (hB : ∀ r ∈ R, r⁻¹ * (k * r * k⁻¹) ∈ W ⊔ A₀) :
     ∀ r ∈ R, r⁻¹ * (k * r * k⁻¹) ∈ W := by
   intro r hr
-  obtain ⟨w, hw, a, ha, hwa⟩ := mem_sup_of_commute hWA (hB r hr)
+  obtain ⟨w, hw, a, ha, hwa⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWA (hB r hr)
   have hkinv : k⁻¹ = k := inv_eq_of_mul_eq_one_right hk
   have hkr : k * r * k⁻¹ = r * (w * a) := by rw [← hwa]; group
   have h2 : k * (k * r * k⁻¹) * k⁻¹ = r := by
@@ -184,7 +165,7 @@ theorem cyclic_of_inf_eq_bot_of_commute {W A₀ A' : Subgroup G} [IsCyclic W]
   have hnormal : A₀B.Normal := by
     constructor
     intro x hx b
-    obtain ⟨w, hw, a, ha, hb⟩ := mem_sup_of_commute hWA b.2
+    obtain ⟨w, hw, a, ha, hb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWA b.2
     change (b : G) * (x : G) * (b : G)⁻¹ ∈ A₀
     rw [hb]
     have hxA : (x : G) ∈ A₀ := hx
@@ -200,7 +181,7 @@ theorem cyclic_of_inf_eq_bot_of_commute {W A₀ A' : Subgroup G} [IsCyclic W]
   have hWsurj : Function.Surjective (q.comp WB.subtype) := by
     intro y
     obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective A₀B y
-    obtain ⟨w, hw, a, ha, hb⟩ := mem_sup_of_commute hWA b.2
+    obtain ⟨w, hw, a, ha, hb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWA b.2
     refine ⟨⟨⟨w, hWB hw⟩, hw⟩, ?_⟩
     change q ⟨w, hWB hw⟩ = q b
     apply QuotientGroup.eq.mpr

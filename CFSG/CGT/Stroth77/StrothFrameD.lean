@@ -37,3 +37,12 @@ theorem mem_of_mem_centralizer (h : F.IsD D dD) {x : G} (hxS : x ∈ (F.S : Subg
 end StrothFrame.IsD
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77.StrothFrame.IsD
+variable {G : Type} [Group G] [Finite G] {F : StrothFrame G} {D : Subgroup G} {τ : StrothTypeIndex} {dD : StrothWeakTypeData D τ}
+
+public theorem u_mem_S' (h : F.IsD D dD) : dD.u ∈ (F.S : Subgroup G) := h.u_eq ▸ F.u_mem_S
+
+end CFSG.CGT.Stroth77.StrothFrame.IsD

@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Representations.InverseDadeNormQuadraticForm
 public import CFSG.FeitThompson.Representations.DadeBetaProjectionIntegralParameter
 import CFSG.FeitThompson.Representations.NonprincipalInducedOrthPrincipalInduced
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
+import CFSG.Mathlib.Analysis.Complex.Basic
 
 public section
 
@@ -16,10 +17,6 @@ namespace NormalInducedFamily
 
 open ComplexConjugate
 open CrossFamilyProjection (coherentImage coherentImage_apply)
-
-private theorem index_ne_zero' {K : Type*} [Group K] [Finite K] (H : Subgroup K) :
-    (H.index : ℂ) ≠ 0 := by
-  exact_mod_cast (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite).ne'
 
 private theorem sum_sum_eq_of_row_col_eq_zero {α : Type*} (s : Finset α)
     (F : α → α → ℂ) {p q : α} (hp : p ∈ s) (hq : q ∈ s) (hpq : p ≠ q)

@@ -24,7 +24,7 @@ theorem sig_parts (i : Fin 6) :
     sigY i = tabT (CFSG.KS.Raw.unpack 11200 14 (SG i)) ∧ Cn (SG i) ∧
       sigYI i = tabT (CFSG.KS.Raw.unpack 11200 14 (SGI i)) ∧ Cn (SGI i) ∧
       permOK 11200 (sigY i) = true ∧ invOK 11200 (sigY i) (sigYI i) = true :=
-  word_inv (lettersOK_getD sigWords_letters i.val)
+  word_inv (wkLettersOK_getD wkSigWords_letters i.val)
     (List.all_eq_true.1 sig_inv i (List.mem_finRange i))
 
 theorem sigY_eq (i : Fin 6) : sigY i = tabT (CFSG.KS.Raw.unpack 11200 14 (SG i)) ∧ Cn (SG i) :=
@@ -64,13 +64,13 @@ theorem sigmaOK_true : sigmaOK = true := by
       tblEq 11200 (wordTbl 11200 harYs (sigWord (sigWords.getD i.val []))) (harY i)) = true := by
     rw [List.all_eq_true]
     intro i _
-    obtain ⟨e, c⟩ := wordTbl_eq (lettersOK_sigWord (sigWords.getD i.val []))
+    obtain ⟨e, c⟩ := wordTbl_eq (CFSG.KD.TwoHS.wkLettersOK_sigWord (sigWords.getD i.val []))
     rw [e, harY_eq i, tblEq_eq c (hy i.isLt).1]
     exact sig_sq i
   have c5 : (fixCnt 11200 (wordTbl 11200 harYs outerWord) !=
       fixCnt 11200 (wordTbl 11200 harYs (sigWord outerWord))) = true := by
     obtain ⟨e1, c1⟩ := wordTbl_eq (wd := outerWord) (by decide)
-    obtain ⟨e2, c2⟩ := wordTbl_eq (lettersOK_sigWord outerWord)
+    obtain ⟨e2, c2⟩ := wordTbl_eq (CFSG.KD.TwoHS.wkLettersOK_sigWord outerWord)
     rw [e1, e2, fixCnt_eq c1, fixCnt_eq c2]
     exact sig_fix
   unfold sigmaOK

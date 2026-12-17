@@ -10,7 +10,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2PRankHNFive
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporadicRankFiveB
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MonsterD2PRank
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.SevenRank
-public import CFSG.Open.MonsterY443Finiteness
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.Milestones.FAM_M_simplicity
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -86,16 +88,16 @@ theorem kdI278Spor_holds
   have : K.Normal := hKn
   have hKC : Nonempty (↥K ≃* NativeSporadic.Carrier s) := by
     obtain ⟨eK⟩ := hs
-    obtain ⟨eC⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+    obtain ⟨eC⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
     exact ⟨eK.trans eC.symm⟩
   obtain ⟨e⟩ := hKC
   have hfinC : Finite (NativeSporadic.Carrier s) := Finite.of_equiv _ e.toEquiv
   have hsimpM : IsSimpleGroup (NativeSporadic.Carrier .M) :=
-    (CFSG.Sporadic.Bridge.carrier_M_finite_simple CFSG.Open.Thm.monster_y443_derived_card
-      CFSG.Open.Thm.monster_y443_derived_simple).2
+    (CFSG.Sporadic.Bridge.carrier_M_finite_simple CFSG.Milestones.fam_m_finiteness
+      CFSG.Milestones.fam_m_simplicity).2
   have hcardK : Nat.card ↥K = CFSG.AGLEmbedding.sporOrd s := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card s
+    exact CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness s
   have hC : Subgroup.centralizer (K : Set Z) ≤ K := by
     rw [hcen]
     exact bot_le

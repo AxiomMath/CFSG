@@ -101,15 +101,6 @@ theorem exists_orderOf_eq_three_of_surjective {K : Type*} [Group K] [Finite K]
     exact Dvd.dvd.mul_right (by norm_num) _
   exact exists_prime_orderOf_dvd_card' 3 this
 
-theorem mem_zpowers_of_mem_zpowers_prime {p : ℕ} [hp : Fact p.Prime] {x y : G}
-    (hx : orderOf x = p) (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) :
-    x ∈ Subgroup.zpowers y := by
-  have hcard : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
-  have := mem_zpowers_of_prime_card (G := Subgroup.zpowers x) hcard (g := ⟨y, hy⟩)
-    (g' := ⟨x, Subgroup.mem_zpowers x⟩) (fun h => hy1 (congrArg Subtype.val h))
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 this
-  exact Subgroup.mem_zpowers_iff.2 ⟨n, by simpa using congrArg Subtype.val hn⟩
-
 end A320
 
 end CFSG.Quasithin

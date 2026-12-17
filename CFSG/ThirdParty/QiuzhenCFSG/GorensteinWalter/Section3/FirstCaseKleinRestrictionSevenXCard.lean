@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinRestrictionSixIndex
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinRestrictionFive
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -15,12 +16,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem card_ne_one_of_ne_bot_restriction_seven
-    {G : Type u} [Group G] [Finite G]
-    (X : Subgroup G) (hXne : X ≠ ⊥) : Nat.card X ≠ 1 := by
-  intro hcard
-  exact hXne (Subgroup.eq_bot_of_card_eq X hcard)
 
 /-- The odd subgroup in source restriction (7) has order three once the
 order-six intersection from restriction (6) is available.  Restriction (5)
@@ -141,7 +136,7 @@ public theorem firstCase_klein_restrictionSeven_X_card_three
   rw [hqcard] at hdiv
   have hle : Nat.card X ≤ 6 := Nat.le_of_dvd (by norm_num) hdiv
   have hcardne1 : Nat.card X ≠ 1 :=
-    card_ne_one_of_ne_bot_restriction_seven X hXne
+    card_ne_one_of_ne_bot_local X hXne
   have hcardne2 : Nat.card X ≠ 2 := by
     intro h
     rw [h] at hXodd

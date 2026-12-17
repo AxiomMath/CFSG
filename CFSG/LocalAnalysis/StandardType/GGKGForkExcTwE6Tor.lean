@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwE6Fix
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwCent
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwNorm2
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.ExcFiveToralAux.SylowFrame
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -34,21 +35,6 @@ private theorem ggKGTt_padicValNat_51840_eq_zero {p : ℕ} (hp : p.Prime) (hp7 :
     have hle := Nat.le_of_dvd (by norm_num) h5'
     omega
 
-private theorem ggKGTt_charpoly_neg_one_eval_natAbs {r : ℕ} (q : ℕ) :
-    ((-1 : Matrix (Fin r) (Fin r) ℤ).charpoly.eval (q : ℤ)).natAbs = (q + 1) ^ r := by
-  rw [CFSG.LieType.SeitzGeneration.natAbs_eval_charpoly]
-  have hM : (-1 : Matrix (Fin r) (Fin r) ℤ) - (q : ℤ) • (1 : Matrix (Fin r) (Fin r) ℤ) =
-      (-(q + 1 : ℤ)) • (1 : Matrix (Fin r) (Fin r) ℤ) := by
-    ext i j
-    simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, Matrix.one_apply]
-    split_ifs with hij
-    · ring
-    · ring
-  rw [hM, Matrix.det_smul, Matrix.det_one, mul_one]
-  rw [Int.natAbs_pow, Int.natAbs_neg]
-  have hcast : (q + 1 : ℤ) = ((q + 1 : ℕ) : ℤ) := by norm_num
-  rw [hcast, Int.natAbs_natCast, Fintype.card_fin]
-
 private theorem ggKGTt_charpoly_neg_one_ne_zero {r : ℕ} (q : ℕ) :
     (-1 : Matrix (Fin r) (Fin r) ℤ).charpoly.eval (q : ℤ) ≠ 0 := by
   intro h
@@ -58,29 +44,6 @@ private theorem ggKGTt_charpoly_neg_one_ne_zero {r : ℕ} (q : ℕ) :
   have hpos : 0 < (q + 1) ^ r := pow_pos (Nat.succ_pos q) r
   omega
 
-private theorem ggKGTt_torus_commute
-    {L : Type} [Field L] (n : ModGL TwistTag.E6.tag L)
-    (Φ : ModGL TwistTag.E6.tag L →* ModGL TwistTag.E6.tag L)
-    {h h' : ModGL TwistTag.E6.tag L} (hh : h ∈ twistedTorusOf n Φ)
-    (hh' : h' ∈ twistedTorusOf n Φ) : Commute h h' := by
-  have h1 : h ∈ torusGroup TwistTag.E6.tag L := (mem_twistedTorusOf.1 hh).1
-  have h2 : h' ∈ torusGroup TwistTag.E6.tag L := (mem_twistedTorusOf.1 hh').1
-  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
-    (torusGroup_le_diagonalGroup h2)
-
-private lemma ggKGTt_mul_pow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x y : G}
-    (hcomm : Commute x y) {a b : ℕ} (hx : x ^ p ^ a = 1) (hy : y ^ p ^ b = 1) :
-    (x * y) ^ p ^ (a + b) = 1 := by
-  have hx' : x ^ p ^ (a + b) = 1 := by
-    rw [show p ^ (a + b) = p ^ a * p ^ b from pow_add p a b, pow_mul, hx, one_pow]
-  have hy' : y ^ p ^ (a + b) = 1 := by
-    rw [show p ^ (a + b) = p ^ b * p ^ a by rw [pow_add, mul_comm], pow_mul, hy, one_pow]
-  rw [hcomm.mul_pow (p ^ (a + b)), hx', hy', mul_one]
-
-private lemma ggKGTt_inv_pow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x : G} {k : ℕ}
-    (hx : x ^ p ^ k = 1) : x⁻¹ ^ p ^ k = 1 := by
-  rw [inv_pow, hx, inv_one]
-
 private def ggKGTt_pTorsion {G : Type*} [Group G] (p : ℕ) (TF : Subgroup G)
     (hcomm : ∀ x ∈ TF, ∀ y ∈ TF, Commute x y) : Subgroup G where
   carrier := {x | x ∈ TF ∧ ∃ k : ℕ, x ^ p ^ k = 1}
@@ -88,10 +51,10 @@ private def ggKGTt_pTorsion {G : Type*} [Group G] (p : ℕ) (TF : Subgroup G)
   mul_mem' := by
     rintro x y ⟨hxT, k, hxk⟩ ⟨hyT, l, hyl⟩
     exact ⟨TF.mul_mem hxT hyT, k + l,
-      ggKGTt_mul_pow_pow_eq_one (hcomm x hxT y hyT) hxk hyl⟩
+      ggKGNt_mul_pow_pow_eq_one (hcomm x hxT y hyT) hxk hyl⟩
   inv_mem' := by
     rintro x ⟨hxT, k, hxk⟩
-    exact ⟨TF.inv_mem hxT, k, ggKGTt_inv_pow_pow_eq_one hxk⟩
+    exact ⟨TF.inv_mem hxT, k, ggKGNt_inv_pow_pow_eq_one hxk⟩
 
 private lemma ggKGTt_pTorsion_le {G : Type*} [Group G] {p : ℕ} {TF : Subgroup G}
     (hcomm : ∀ x ∈ TF, ∀ y ∈ TF, Commute x y) :
@@ -256,7 +219,7 @@ theorem exists_twFrame_conj_into_torus
       show x * y = y * x
       apply hYinj
       rw [map_mul, map_mul]
-      exact (ggKGTt_torus_commute nT ΦT ((Subgroup.mem_comap).1 hx) ((Subgroup.mem_comap).1 hy)).eq
+      exact (ExcTwE6Split.ggKGTz_torus_commute nT ΦT ((Subgroup.mem_comap).1 hx) ((Subgroup.mem_comap).1 hy)).eq
     let Q : Subgroup (twistedE6RootGroup K σ) := ggKGTt_pTorsion p TF hcommTF
     have hQpg : IsPGroup p Q := ggKGTt_pTorsion_isPGroup hcommTF
     have hQle : Q ≤ TF := ggKGTt_pTorsion_le hcommTF

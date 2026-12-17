@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedBAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieBender
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -41,7 +42,7 @@ theorem ReducedNongeneration.le_centralizer_of_inf_eq_bot (h : ReducedNongenerat
   have : Fact p.Prime := ⟨hp⟩
   have := hcyc L hL
   obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨⟨s, hsN, hsfix⟩, hinn, -⟩ := (hKL p L hiso).2.2 T
   obtain ⟨t, ht, htp, -⟩ := exists_mem_sylow_inf_component hp h.ne_two h.core_eq_bot Rb hL
@@ -49,7 +50,7 @@ theorem ReducedNongeneration.le_centralizer_of_inf_eq_bot (h : ReducedNongenerat
     have hs := (coe_mem_normalizer_map hsN).2
     rwa [hT] at hs
   have hsY₀ : (s : Y) ∈ Y₀ :=
-    hN t ht htp ⟨s.2, mem_normalizer_zpowers_of_mem_zpowers
+    hN t ht htp ⟨s.2, mem_normalizer_zpowers_of_mem
       (conj_mem_zpowers_of_isCyclic rfl ht ((Subgroup.mem_normalizer_iff.mp hsT t).mp ht))⟩
   intro v hv
   have hvN : v ∈ Subgroup.normalizer (L : Set Y) := h.sylow_le_normalizer_component hL (hVR hv)
@@ -220,7 +221,7 @@ theorem ReducedNongeneration.centralizer_le_of_mem_pCore (h : ReducedNongenerati
   have hzC : z ∈ Subgroup.centralizer (L : Set Y) :=
     Subgroup.le_centralizer_iff.mp ((le_layer_of_isComponentOf hL).trans hEC) hz
   have hzN : ∀ g : Y, g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set Y) := fun g =>
-    mem_normalizer_zpowers_of_mem_zpowers
+    mem_normalizer_zpowers_of_mem
       (conj_mem_zpowers_of_isCyclic rfl hz (‹(CFSG.pCore p Y).Normal›.conj_mem z hz g))
   have hz1 : Subgroup.zpowers z ≠ ⊥ := by
     rw [Ne, Subgroup.zpowers_eq_bot]

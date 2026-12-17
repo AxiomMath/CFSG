@@ -12,6 +12,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.theorem_5_3
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.lemma_6_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.corollary_12_9_b
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG
 end CFSG
@@ -58,36 +60,6 @@ public structure Lemma99NineF
     let F : Subgroup X := (fittingSubgroup R).map R.subtype
     (derivedSubgroup E).map E.subtype ⊓ peterfalviV D t ≤ F
 
-private theorem lemma99_isMulCommutative_of_closure_eq_set
-    {X : Type u} [Group X]
-    {D K : Subgroup X} {t : X}
-    (hKset : (K : Set X) = peterfalviKSet D t) :
-    IsMulCommutative K := by
-  refine IsMulCommutative.mk ⟨?_⟩
-  intro a b
-  apply Subtype.ext
-  have haI : (a : X) ∈ peterfalviKSet D t := by
-    rw [← hKset]
-    exact a.property
-  have hbI : (b : X) ∈ peterfalviKSet D t := by
-    rw [← hKset]
-    exact b.property
-  have habI : (a : X) * (b : X) ∈ peterfalviKSet D t := by
-    rw [← hKset]
-    exact K.mul_mem a.property b.property
-  have hinvComm : (a : X)⁻¹ * (b : X)⁻¹ =
-      (b : X)⁻¹ * (a : X)⁻¹ := by
-    calc
-      (a : X)⁻¹ * (b : X)⁻¹ =
-          rightConjugateElem (a : X) t *
-            rightConjugateElem (b : X) t := by rw [haI.2, hbI.2]
-      _ = rightConjugateElem ((a : X) * (b : X)) t := by
-            simp [rightConjugateElem, mul_assoc]
-      _ = ((a : X) * (b : X))⁻¹ := habI.2
-      _ = (b : X)⁻¹ * (a : X)⁻¹ := by simp
-  have := congrArg Inv.inv hinvComm
-  simpa using this.symm
-
 /-- Checked final assembly: `[II1; 4.3(c)]`, `(9F)`, Corollary 9.6, and
 `[IG; 9.11(ii)]` contradict Lemma 9.8(b). -/
 public theorem lemma99_false_of_nineF
@@ -113,7 +85,7 @@ public theorem lemma99_false_of_nineF
   have hKset : (K : Set X) = peterfalviKSet D t := by
     simpa [K] using h43c.closure_eq_set
   have hKcomm : IsMulCommutative K :=
-    lemma99_isMulCommutative_of_closure_eq_set hKset
+    isMulCommutative_of_coe_eq_peterfalviKSet hKset
   let : IsMulCommutative K := hKcomm
   have hRleE : R ≤ E := inf_le_left
   have hFleR : F ≤ R := by
@@ -205,7 +177,7 @@ public theorem lemma99_false_of_nineF
     hRodd.of_dvd_nat (Subgroup.card_dvd_of_le hFleR)
   have hFnil : Group.IsNilpotent F := by
     change Group.IsNilpotent (fittingSubgroupOf (G := X) R)
-    exact fittingSubgroupOf_isNilpotent (G := X) R
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := X) R
   have hFcyclic : IsCyclic F :=
     h911 (K ⊔ F) K F le_sup_left le_sup_right hKFrob hFnil hFodd
   have hKRdisj : Disjoint K R := by
@@ -513,7 +485,7 @@ private theorem lemma99_ambient_order_p_fitting_centralizer_chain
   let A : Subgroup R :=
     (pPrimeCore p (fittingSubgroup R)).map (fittingSubgroup R).subtype
   have hPRcard : Nat.card PR = p := by
-    simpa [PR] using (natCard_subgroupOf_eq P R hPR).trans hPcard
+    simpa [PR] using (rankThree_card_subgroupOf_eq P R hPR).trans hPcard
   have hPRcentral : PR ≤ Subgroup.centralizer (A : Set R) := by
     intro x hxP
     rw [Subgroup.mem_centralizer_iff]
@@ -569,7 +541,7 @@ private theorem lemma99_subgroupCentralizerIn_eq_bot
     (hPtrivial : PeterfalviCentralizersTrivial D t P) :
     subgroupCentralizerIn K P = ⊥ := by
   obtain ⟨g, hgP, hgnot⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hPne)
+    _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hPne)
   have hgne : g ≠ 1 := by simpa using hgnot
   rw [Subgroup.eq_bot_iff_forall]
   intro k hk
@@ -922,32 +894,6 @@ public theorem lemma99_first_nineF_fitting_center
 
 /-! ## Second assertion of `(9F)` -/
 
-private theorem lemma99_conjNormal_ker_eq_centralizer
-    {G : Type*} [Group G] {H : Subgroup G} [H.Normal] :
-    (MulAut.conjNormal (H := H)).ker = Subgroup.centralizer (H : Set G) := by
-  let phi : G →* MulAut H := MulAut.conjNormal (H := H)
-  ext x
-  rw [Subgroup.mem_centralizer_iff, MonoidHom.mem_ker]
-  constructor
-  · intro hx h hh
-    have hx_apply : phi x ⟨h, hh⟩ = ⟨h, hh⟩ := by
-      change (MulAut.conjNormal (H := H) x) ⟨h, hh⟩ = ⟨h, hh⟩
-      rw [hx]
-      rfl
-    have hconj : x * h * x⁻¹ = h := by
-      simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using
-        congrArg Subtype.val hx_apply
-    have heq := congrArg (fun y : G => y * x) hconj
-    simpa [mul_assoc] using heq.symm
-  · intro hx
-    ext h
-    have hcomm : (h : G) * x = x * h := hx h h.2
-    have hconj : x * (h : G) * x⁻¹ = h := by
-      calc
-        x * (h : G) * x⁻¹ = ((h : G) * x) * x⁻¹ := by rw [hcomm]
-        _ = h := by simp [mul_assoc]
-    simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using hconj
-
 private theorem lemma99_fitting_quotient_commutative
     {R : Type*} [Group R] [Finite R]
     (hsolv : Group.IsSolvable R)
@@ -962,7 +908,7 @@ private theorem lemma99_fitting_quotient_commutative
   let phi : R →* MulAut (fittingSubgroup R) :=
     MulAut.conjNormal (H := fittingSubgroup R)
   have hker : phi.ker = fittingSubgroup R := by
-    simpa [phi, lemma99_conjNormal_ker_eq_centralizer] using hcent_eq
+    simpa [phi, External.conjNormal_ker_eq_centralizer] using hcent_eq
   have hAutComm : IsMulCommutative (MulAut (fittingSubgroup R)) := by
     refine ⟨⟨fun alpha beta => ?_⟩⟩
     apply (IsCyclic.mulAutMulEquiv (fittingSubgroup R)).injective
@@ -1363,7 +1309,7 @@ private theorem lemma99_quotient_pPrimeCore_isPGroup_of_nilpotent
   let O : Subgroup F := pPrimeCore p F
   let q : F →* F ⧸ O := QuotientGroup.mk' O
   have htop : (⊤ : Subgroup F) ≤ pCore p F ⊔ O := by
-    simpa [O] using nilpotent_top_le_pCore_sup_pPrimeCore hFnil
+    simpa [O] using GorensteinWalter.top_le_pCore_sup_pPrimeCore hFnil
   apply (pCore_isPGroup (G := F) (p := p)).of_surjective
     (q.comp (pCore p F).subtype)
   intro z
@@ -1438,10 +1384,10 @@ private theorem lemma99_unique_order_p_subgroup_of_cyclic_sylows
   have : IsCyclic S := hcyclic S
   have hPS_card : Nat.card PS = p := by
     simpa [PS] using
-      (natCard_subgroupOf_eq P (S : Subgroup F) hPS).trans hPcard
+      (rankThree_card_subgroupOf_eq P (S : Subgroup F) hPS).trans hPcard
   have hQS_card : Nat.card QS = p := by
     simpa [QS] using
-      (natCard_subgroupOf_eq Q (S : Subgroup F) hQS).trans hQcard
+      (rankThree_card_subgroupOf_eq Q (S : Subgroup F) hQS).trans hQcard
   have hsubEq : PS = QS :=
     unique_subgroup_of_prime_order_in_cyclic_pre PS QS hPS_card hQS_card
   have hmapEq := congrArg (Subgroup.map (S : Subgroup F).subtype) hsubEq
@@ -1516,7 +1462,7 @@ public theorem lemma99_nilpotent_normalizer_eq_pPrimeCore
   have hnormalizerGrow :
       H.subgroupOf O < Subgroup.normalizer (H.subgroupOf O : Set O) :=
     Group.normalizerCondition_of_isNilpotent (H.subgroupOf O) hHsub_lt_top
-  obtain ⟨x, hxNorm, hxNotH⟩ := _root_.IsConcreteLE.exists_of_lt hnormalizerGrow
+  obtain ⟨x, hxNorm, hxNotH⟩ := _root_.exists_mem_notMem_of_lt hnormalizerGrow
   have hxNormF :
       (x : F) ∈ Subgroup.normalizer (H : Set F) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -1645,7 +1591,7 @@ public theorem lemma99_first_nineF
   have hPnotH : ¬ P ≤ H := by
     intro hPH
     obtain ⟨g, hgP, hgnot⟩ :=
-      _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hPne)
+      _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hPne)
     have hgne : g ≠ 1 := by simpa using hgnot
     obtain ⟨q, hqI, hqCH, hqne⟩ := hHcentral
     have hqcomm : q * g = g * q :=
@@ -1665,13 +1611,13 @@ public theorem lemma99_first_nineF
       hPne (by simpa [D] using hPtrivial)
   have hFnil : Group.IsNilpotent F := by
     change Group.IsNilpotent (fittingSubgroupOf (G := X) R)
-    exact fittingSubgroupOf_isNilpotent (G := X) R
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := X) R
   have hFleE : F ≤ E := hFleR.trans hRleE
   have hcyclicF : ∀ Q : Sylow p F, IsCyclic (Q : Subgroup F) :=
     lemma99_all_sylow_cyclic_of_ambient_sylow
       E F hFleE S hScyclic
   have hPcardF : Nat.card (P.subgroupOf F) = p := by
-    simpa using (natCard_subgroupOf_eq P F hPF).trans hPcard
+    simpa using (rankThree_card_subgroupOf_eq P F hPF).trans hPcard
   have hPnotHsub : ¬ P.subgroupOf F ≤ H.subgroupOf F := by
     intro hsub
     apply hPnotH
@@ -1740,7 +1686,7 @@ public theorem lemma99_fitting_cyclic_of_first_nineF
   have hKset : (K : Set X) = peterfalviKSet D t := by
     simpa [K] using h43c.closure_eq_set
   have hKcomm : IsMulCommutative K :=
-    lemma99_isMulCommutative_of_closure_eq_set hKset
+    isMulCommutative_of_coe_eq_peterfalviKSet hKset
   let : IsMulCommutative K := hKcomm
   have hRleE : R ≤ E := inf_le_left
   have hFleR : F ≤ R := by
@@ -1840,7 +1786,7 @@ public theorem lemma99_fitting_cyclic_of_first_nineF
     hRodd.of_dvd_nat (Subgroup.card_dvd_of_le hFleR)
   have hFnil : Group.IsNilpotent F := by
     change Group.IsNilpotent (fittingSubgroupOf (G := X) R)
-    exact fittingSubgroupOf_isNilpotent (G := X) R
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := X) R
   have hFcyclic : IsCyclic F :=
     h911 (K ⊔ F) K F le_sup_left le_sup_right hKFrob hFnil hFodd
   simpa [R, F] using hFcyclic

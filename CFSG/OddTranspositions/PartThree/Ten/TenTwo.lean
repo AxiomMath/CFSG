@@ -3,6 +3,8 @@ module
 public import CFSG.OddTranspositions.PartThree.Ten.Steps
 public import CFSG.OddTranspositions.PartThree.HalphaCentralizer
 import CFSG.Timmesfeld.Bridge.Asc72ZQuot
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem not_alpha_subset_Halpha_of_pCore_eq_bot (hC : HypothesisC D)
     Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hcent)
   have hdd : d' ^ 2 ^ 1 = 1 :=
     Subtype.ext (by simpa [pow_two] using hC.setup.oddT.mul_self_eq_one hC.hd)
-  have hp : IsPGroup 2 (Subgroup.zpowers d') := CentralQuot.isPGroup_zpowers_of_pow hdd
+  have hp : IsPGroup 2 (Subgroup.zpowers d') := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hdd
   have hle : Subgroup.zpowers d' ≤ CFSG.pCore 2 (Halpha D hC.alpha) := le_sSup ⟨hnorm, hp⟩
   rw [hQ] at hle
   have h1 : d' = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers d'))

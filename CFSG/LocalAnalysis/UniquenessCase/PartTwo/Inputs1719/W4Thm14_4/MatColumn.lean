@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.MatRows
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.A5Irr
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.A5Types
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -87,7 +90,7 @@ private theorem false_of_binaryNaturalSL_column {V : Type} [CommGroup V] {F : Ty
       rw [hφw, hfcu₂]
     exact hleft.trans hright
   obtain ⟨c, hc⟩ := hM.comm_F φ hφcomm
-  have hc01 : c = 0 ∨ c = 1 := CFSG.Quasithin.G64.eq_zero_or_eq_one_of_card_two hF2 c
+  have hc01 : c = 0 ∨ c = 1 := eq_zero_or_eq_one_of_natCard_two hF2 c
   rcases hc01 with hc0 | hc1
   · obtain ⟨u, hu⟩ := hf_ne1
     have hw : φ (Multiplicative.toAdd (e u)) = 0 := by
@@ -178,7 +181,7 @@ theorem matModel_column_cases {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : 
     have hperfD : Group.IsPerfect ↥D := isPerfect_of_isAlt_five hD
     have hρ1 : ρ = 1 :=
       CFSG.RankThree.SubgroupLists.perfect_hom_eq_one_of_commute hperfD ρ
-        (fun a _ b _ => CFSG.RankThree.SubgroupLists.gl_fin_one_comm a b)
+        (fun a _ b _ => GL_one_comm a b)
     have hDbot : D = ⊥ := by
       rw [eq_bot_iff]
       intro g hg

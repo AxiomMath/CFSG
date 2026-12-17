@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.FIS.SymLocal
 public import CFSG.Permutation.SymmetricCoxeter
 public import CFSG.RankThree.PartOne.FIS.Reduction
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Classification Equiv Equiv
 open CFSG.Permutation.SymmetricCoxeter
 
 variable {X : Type} [Group X] {E : Set X} {d : X} {n : ℕ}
-
-theorem isSwap_conj' {α : Type*} [DecidableEq α] {s : Perm α} (hs : s.IsSwap) (g : Perm α) :
-    (g * s * g⁻¹).IsSwap := by
-  obtain ⟨a, b, hab, rfl⟩ := hs
-  exact ⟨g a, g b, g.injective.ne hab, by rw [swap_apply_apply]⟩
 
 theorem isSwap_conj_iff {α : Type*} [DecidableEq α] {s : Perm α} (g : Perm α) :
     (g * s * g⁻¹).IsSwap ↔ s.IsSwap := by
@@ -49,10 +45,6 @@ theorem adjSwap_last_ne {m i : ℕ} (hi : i < m) :
     rw [← this, swap_apply_right]
     simp [Fin.ext_iff]
 
-theorem adjSwap_isSwap {m i : ℕ} (hi : i < m) : (adjSwap m i).IsSwap := by
-  rw [adjSwap_of_lt hi]
-  exact ⟨_, _, by simp [Fin.ext_iff], rfl⟩
-
 theorem coxeter_build {m : ℕ} (hP : Pair X E) (hd : d ∈ E)
     (L : LocalIso E d (m + 1)) {c : X} (hc : c ∈ E) (hcd : c * d ≠ d * c)
     (hstar : ∀ e (he : e ∈ LocalClass E d),
@@ -73,7 +65,7 @@ theorem coxeter_build {m : ℕ} (hP : Pair X E) (hd : d ∈ E)
   have hgT : ∀ i < m, g i ∈ LocalClass E d := by
     intro i hi
     rw [hg_lt i hi]
-    exact L.mem_of_swap (adjSwap_isSwap hi)
+    exact L.mem_of_swap (OddStandard.AltStdSec.adjSwap_isSwap hi)
   have hgE : ∀ i < m + 2, g i ∈ E := by
     intro i hi
     rcases (by omega : i < m ∨ i = m ∨ i = m + 1) with h | h | h
@@ -145,7 +137,7 @@ theorem image_swap_mem (hP : Pair X E) {m : ℕ} (hd : d ∈ E) (Ψ : Perm (Fin 
     (hΨd : Ψ (adjSwap (m + 2) (m + 1)) = d) {s : Perm (Fin (m + 2 + 1))} (hs : s.IsSwap) :
     Ψ s ∈ E := by
   obtain ⟨a, b, hab, rfl⟩ := hs
-  obtain ⟨a1, b1, hab1, h1⟩ := adjSwap_isSwap (m := m + 2) (i := m + 1) (by omega)
+  obtain ⟨a1, b1, hab1, h1⟩ := OddStandard.AltStdSec.adjSwap_isSwap (m := m + 2) (i := m + 1) (by omega)
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_swap hab1 hab)
   have : Ψ (swap a b) = Ψ g * d * (Ψ g)⁻¹ := by
     rw [← hg, ← h1, map_mul, map_mul, map_inv, hΨd]
@@ -174,10 +166,10 @@ theorem localClass_subset_image {m : ℕ} (hm : 0 < m) (L : LocalIso E d (m + 1)
   have hτ : (L.φ ⟨e, mem_localGroup he⟩).IsSwap := L.swap_of_mem he
   have he' : e = Θ (L.φ ⟨e, mem_localGroup he⟩) := by rw [hΘ]; simp
   obtain ⟨a, b, hab, hτab⟩ := hτ
-  obtain ⟨a0, b0, hab0, h0⟩ := adjSwap_isSwap hm
+  obtain ⟨a0, b0, hab0, h0⟩ := OddStandard.AltStdSec.adjSwap_isSwap hm
   obtain ⟨w, hw⟩ := isConj_iff.1 (isConj_swap hab0 hab)
   obtain ⟨w', hw'⟩ := hrange w
-  refine ⟨w' * adjSwap (m + 2) 0 * w'⁻¹, isSwap_conj' (adjSwap_isSwap (by omega)) w', ?_⟩
+  refine ⟨w' * adjSwap (m + 2) 0 * w'⁻¹, isSwap_conj' (OddStandard.AltStdSec.adjSwap_isSwap (by omega)) w', ?_⟩
   have h3 : Θ (w * adjSwap m 0 * w⁻¹) = e := by
     rw [h0, hw, ← hτab]
     exact he'.symm
@@ -190,7 +182,7 @@ theorem star_subset_image (hP : Pair X E) {m : ℕ} (hm : 0 < m) (L : LocalIso E
     (hΨd : Ψ (adjSwap (m + 2) (m + 1)) = d) {t e : X} (ht : t ∈ Ψ '' {σ | σ.IsSwap})
     (he : e ∈ LocalClass E t) : e ∈ Ψ '' {σ | σ.IsSwap} := by
   obtain ⟨s, ⟨a, b, hab, hsab⟩, rfl⟩ := ht
-  obtain ⟨a1, b1, hab1, h1⟩ := adjSwap_isSwap (m := m + 2) (i := m + 1) (by omega)
+  obtain ⟨a1, b1, hab1, h1⟩ := OddStandard.AltStdSec.adjSwap_isSwap (m := m + 2) (i := m + 1) (by omega)
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_swap hab1 hab)
   have hs' : Ψ s = Ψ g * d * (Ψ g)⁻¹ := by
     rw [hsab, ← hg, ← h1, map_mul, map_mul, map_inv, hΨd]
@@ -214,7 +206,7 @@ theorem image_swaps_eq (hP : Pair X E) (hconn : (commGraph E).Connected) {m : �
   · rintro ⟨s, hs, rfl⟩
     exact image_swap_mem hP hd Ψ hΨd hs
   · intro hx
-    have hdT : d ∈ Ψ '' {σ | σ.IsSwap} := ⟨adjSwap (m + 2) (m + 1), adjSwap_isSwap (by omega), hΨd⟩
+    have hdT : d ∈ Ψ '' {σ | σ.IsSwap} := ⟨adjSwap (m + 2) (m + 1), OddStandard.AltStdSec.adjSwap_isSwap (by omega), hΨd⟩
     exact reachable_induction (G := commGraph E) (p := fun a : E => (a : X) ∈ Ψ '' {σ | σ.IsSwap})
       (fun a b hab ha => star_subset_image hP hm L Ψ hΨ hΨd ha
         ⟨b.2, fun h => hab.1 (Subtype.ext h.symm), hab.2.symm⟩)

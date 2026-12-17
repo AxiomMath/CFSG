@@ -11,23 +11,6 @@ namespace CFSG.ComponentClassification.CatFC.KGHS3
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.EvenSmallLie.CatalogOrders
 
-theorem three_not_dvd_ordSuzuki {f : ℕ} (hf : Odd f) : ¬ 3 ∣ ordSuzuki (2 ^ f) := by
-  have hq : 2 ^ f % 3 = 2 := by
-    obtain ⟨k, rfl⟩ := hf
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq2 : (2 ^ f) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  have hpos : 0 < 2 ^ f := pow_pos (by norm_num) f
-  unfold ordSuzuki
-  intro h
-  rcases Nat.prime_three.dvd_mul.mp h with h1 | h1
-  · rcases Nat.prime_three.dvd_mul.mp h1 with h2 | h2
-    · have h4 := Nat.prime_three.dvd_of_dvd_pow h2
-      omega
-    · omega
-  · omega
-
 
 
 theorem no_hsType_chevalley_large {S : Type} [Group S] [Finite S] {t : StatedLieTag} {p f : ℕ}
@@ -73,6 +56,6 @@ theorem no_hsType_suzuki {S : Type} [Group S] [Finite S] {p f : ℕ} (hM : Suzuk
   have hcard' : Nat.card S = ordSuzuki (2 ^ f) := hcard
   have h3 : 3 ∣ Nat.card S := (by norm_num : (3 : ℕ) ∣ 44352000).trans hK.dvd_card
   rw [hcard'] at h3
-  exact three_not_dvd_ordSuzuki ⟨a, hf⟩ h3
+  exact LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow ⟨a, hf⟩ h3
 
 end CFSG.ComponentClassification.CatFC.KGHS3

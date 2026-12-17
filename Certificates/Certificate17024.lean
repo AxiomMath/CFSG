@@ -11,11 +11,11 @@ namespace CertificateChecks.Batch17024
 
 open CFSG CFSG.Quasithin Subgroup
 
-private theorem tab_pow6_of_comm_0 :  ∀ q ∈ ascHTabs, tpow q 3 = tid → q ≠ tid →
+public theorem tab_pow6_of_comm_0 :  ∀ q ∈ ascHTabs, tpow q 3 = tid → q ≠ tid →
     ∀ h ∈ ascHTabs, tmul h q = tmul q h → tpow h 6 = tid  := by
   decide +kernel
 
-private theorem tab_cube_cases_1 :  ∀ h ∈ ascHTabs, h ∉ qTabs → tpow h 3 ∈ qTabs →
+public theorem tab_cube_cases_1 :  ∀ h ∈ ascHTabs, h ∉ qTabs → tpow h 3 ∈ qTabs →
     tpow h 3 = tid ∨ tpow h 3 = zTab  := by
   decide +kernel
 

@@ -31,12 +31,12 @@ theorem gsFixedLayer_le_footeFixed' (L : Subgroup G) (b : G) :
       have := congrArg (fun z : P => (((z : X) : ↥(L ⊓ centralizer ({b} : Set G))) : G)) hi
       simpa using this
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hyi)
-    exact subset_closure ⟨mem_sup_left ((y : X) : ↥(L ⊓ centralizer ({b} : Set G))).2, j, hj⟩
+    exact subset_closure ⟨Subgroup.mem_sup_left ((y : X) : ↥(L ⊓ centralizer ({b} : Set G))).2, j, hj⟩
   exact hle hxtop
 
 omit [Finite G] in
 theorem le_conjClosure' (Y E : Subgroup G) : Y ≤ FooteLit.conjClosure Y E := fun y hy =>
-  subset_closure (Set.mem_iUnion₂.mpr ⟨1, one_mem E, by rw [conjugate_one]; exact hy⟩)
+  subset_closure (Set.mem_iUnion₂.mpr ⟨1, one_mem E, by rw [LiteratureLocal.conjugate_one']; exact hy⟩)
 
 theorem gsWeakCorr_of_footeStep {L K : Subgroup G} (h : FooteLit.FooteStep L K) :
     ∃ a b : G, GSWeakCorr a L b K := by

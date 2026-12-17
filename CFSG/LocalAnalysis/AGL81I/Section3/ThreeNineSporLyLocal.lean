@@ -37,27 +37,19 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2185
 public import CFSG.Sporadic.Schreier.LyCheckSep
 public import CFSG.Sporadic.Ly.KeySpec
 public import CFSG.Sporadic.He.FpSpec
-import Certificates.Kernel.SporSch.Ly.SepGlue
-public import Certificates.Certificate2189
 public import Certificates.Certificate3085
-public import Certificates.Certificate8025
 public import Certificates.Certificate8130
-public import Certificates.Certificate8131
 public import Certificates.Certificate9310
 public import Certificates.Certificate1322151
 public import CFSG.Sporadic.Ly.FiveFacts
 import CFSG.Sporadic.Ly.Certificate
 public import Certificates.Certificate14967
-public import Certificates.Certificate14968
-public import Certificates.Certificate14970
 
 import CFSG.GH74.Generic.S1.KL5LyRee
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNFiveOrders
-import CFSG.LocalAnalysis.SectionRank.Sporadic.Ly
 import CFSG.RankThree.Native.LyFiveLocal
 import CFSG.RankThree.PartOne.KS.LyFiveCore
 import CFSG.Sporadic.Ly
@@ -74,7 +66,6 @@ public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.LySeven
 public import CFSG.Sporadic.Schreier.LySevenRep
 import CFSG.Certificates.Kernel.LocalCompTits.Span
-import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 import CFSG.Fischer.Uniq.CompTau
 import CFSG.GH74.AS16.Defs
@@ -99,7 +90,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -112,7 +102,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
@@ -121,7 +110,6 @@ import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
 import CFSG.Quasithin.Background.C2Inputs
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -133,10 +121,14 @@ import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 import Certificates.Certificate3953
 import Certificates.Certificate5007
-import Certificates.Certificate5022
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.RankThree.Native.LyFiveSpec
+import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
+import Certificates.Data.CFSGNative.Filter.TitsElem
+import Certificates.Kernel.SporSch.Ly.Seed8132
+meta import Certificates.Kernel.SporSch.Ly.SepGen
 
 public section
 
@@ -432,7 +424,7 @@ theorem exists_involution_commute_seven_Ly
     ∃ t : L, orderOf t = 2 ∧ t * x = x * t := by
   have : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   have hcardL : Nat.card L = 51765179004000000 :=
-    (Nat.card_congr e.toEquiv).trans card_Ly
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly'
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := L) 2 (by rw [hcardL]; norm_num)
   have hCy : Nat.card (Subgroup.centralizer ({y} : Set L)) = 39916800 :=
     CFSG.GH74.Generic.S1.kl5_card_centralizer_ly ⟨e⟩ hy

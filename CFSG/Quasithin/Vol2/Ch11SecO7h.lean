@@ -176,7 +176,7 @@ theorem not_eight_dvd_psl2 {p N : ℕ} (h8 : p % 8 = 3 ∨ p % 8 = 5) (hN : N * 
 theorem not_list701Excl_psl2 {Y : Type} [Group Y] {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
     (h8 : p % 8 = 3 ∨ p % 8 = 5) (hY : Nat.card Y * 2 = p * (p ^ 2 - 1)) : ¬ List701Excl Y := by
   have hn8 := not_eight_dvd_psl2 h8 hY
-  have hge : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) := cube_sub_le (by norm_num) hp11
+  have hge : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by norm_num) hp11
   have h8f : ∀ j m, 1 ≤ m → 1 ≤ j → ∀ x, (2 ^ m) ^ (3 * j) * x ≠ Nat.card Y := by
     intro j m hm hj x h
     apply hn8

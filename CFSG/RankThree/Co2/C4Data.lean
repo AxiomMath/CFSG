@@ -1,9 +1,10 @@
 module
 
-public import CFSG.RankThree.Co2.C4Cert
 public import CFSG.RankThree.Co2.C4CertInputs
 public import CFSG.RankThree.Co2.Pairs
 public import CFSG.RankThree.Co2.SylM
+import Certificates.Kernel.Co2Cen.Facts100
+public import Certificates.Certificate8100
 
 public noncomputable section
 
@@ -46,13 +47,7 @@ theorem eq_rep7_of_lam {y : Cr} {c : ℕ} (hc : c = 2 ∨ c = 7) (hy : IsConj (r
     · exact Or.inr (Or.inr ((isConj_iff_crConj (by norm_num)).1 e))
   apply crMat_injective
   rw [crMat_rep (i := 7) (by norm_num)]
-  exact c4Facts_cert.lam _ hy' hcomm' hA'
-
-theorem zuGenWords_letters : ∀ k < 4, ∀ l ∈ zuGenWords[k]!, l < 42 := by
-  decide +kernel
-
-theorem pWords8_letters : ∀ k < pWords8.size, ∀ l ∈ pWords8[k]!, l < 42 := by
-  decide +kernel
+  exact CertificateChecks.KernelSpor.Co2Cen.c4Facts.lam _ hy' hcomm' hA'
 
 theorem zuCls_lt {m : ℕ} (hm : m < 16) : zuCls[m]! < 10 := by
   have h : ∀ m < 16, zuCls[m]! < 10 := by decide
@@ -73,7 +68,7 @@ theorem crMat_zuPtN (m : ℕ) :
   | n + 1, hn => by
     rw [zuPtN, zuMatN, map_mul, crMat_zuPtN m n (by omega), zuBit]
     split_ifs
-    · rw [crMat_wordCr (zuGenWords_letters n (by omega))]
+    · rw [crMat_wordCr (CertificateChecks.KernelSpor.Co2Cen.zuGenWords_lt n (by omega))]
     · rw [map_one]
 
 theorem crMat_zuPt (m : ℕ) : crMat (zuPt m) = zuMat m :=
@@ -82,17 +77,17 @@ theorem crMat_zuPt (m : ℕ) : crMat (zuPt m) = zuMat m :=
 theorem zuGen_sq {k : ℕ} (hk : k < 4) :
     wordCr zuGenWords[k]! * wordCr zuGenWords[k]! = 1 := by
   apply crMat_injective
-  rw [map_mul, map_one, crMat_wordCr (zuGenWords_letters k hk)]
-  exact c4Facts_cert.sq k hk
+  rw [map_mul, map_one, crMat_wordCr (CertificateChecks.KernelSpor.Co2Cen.zuGenWords_lt k hk)]
+  exact CertificateChecks.KernelSpor.Co2Cen.c4Facts.sq k hk
 
 theorem zuBit_comm {k j : ℕ} (hk : k < 4) (hj : j < 4) (m m' : ℕ) :
     zuBit k m * zuBit j m' = zuBit j m' * zuBit k m := by
   unfold zuBit
   split_ifs
   · apply crMat_injective
-    rw [map_mul, map_mul, crMat_wordCr (zuGenWords_letters k hk),
-      crMat_wordCr (zuGenWords_letters j hj)]
-    exact c4Facts_cert.comm k hk j hj
+    rw [map_mul, map_mul, crMat_wordCr (CertificateChecks.KernelSpor.Co2Cen.zuGenWords_lt k hk),
+      crMat_wordCr (CertificateChecks.KernelSpor.Co2Cen.zuGenWords_lt j hj)]
+    exact CertificateChecks.KernelSpor.Co2Cen.c4Facts.comm k hk j hj
   all_goals simp only [mul_one, one_mul]
 
 theorem zuBit_comm_zuPtN {k : ℕ} (hk : k < 4) (m m' : ℕ) :
@@ -151,7 +146,7 @@ theorem zuPt_two : zuPt 2 = rep 7 := by
 
 theorem zuPt_isConj {m : ℕ} (hm : m < 16) (hm0 : m ≠ 0) : IsConj (rep zuCls[m]!) (zuPt m) := by
   rw [isConj_iff_crConj (zuCls_lt hm), crMat_zuPt]
-  exact c4Facts_cert.cls m (Nat.pos_of_ne_zero hm0) hm
+  exact CertificateChecks.KernelSpor.Co2Cen.c4Facts.cls m (Nat.pos_of_ne_zero hm0) hm
 
 theorem zuPt_ne_one {m : ℕ} (hm : m < 16) (hm0 : m ≠ 0) : zuPt m ≠ 1 := by
   intro e
@@ -169,7 +164,7 @@ theorem zuPt_inj {m m' : ℕ} (hm : m < 16) (hm' : m' < 16) (e : zuPt m = zuPt m
   rw [← zuPt_mul hm hm', e, zuPt_mul hm' hm', Nat.xor_self, zuPt_zero]
 
 theorem zuPt_mem {m : ℕ} (hm : m < 16) : zuPt m ∈ subW pWords8 := by
-  obtain ⟨x, hx, e⟩ := matGrp_le_map pWords8_letters (c4Facts_cert.mem m hm).1
+  obtain ⟨x, hx, e⟩ := matGrp_le_map CFSG.RankThree.Co2.sylLetters8 (CertificateChecks.KernelSpor.Co2Cen.c4Facts.mem m hm).1
   rw [← crMat_zuPt] at e
   rw [← crMat_injective e]
   exact hx
@@ -178,23 +173,20 @@ theorem zuPt_central {m : ℕ} (hm : m < 16) {u : Cr} (hu : u ∈ subW pWords8) 
     zuPt m * u = u * zuPt m := by
   apply crMat_injective
   rw [map_mul, map_mul, crMat_zuPt]
-  exact (c4Facts_cert.mem m hm).2 _ (map_subW_le pWords8_letters ⟨u, hu, rfl⟩)
+  exact (CertificateChecks.KernelSpor.Co2Cen.c4Facts.mem m hm).2 _ (map_subW_le CFSG.RankThree.Co2.sylLetters8 ⟨u, hu, rfl⟩)
 
 theorem exists_zuPt {y : Cr} (hy : y ∈ subW pWords8)
     (hc : ∀ u ∈ subW pWords8, y * u = u * y) : ∃ m < 16, y = zuPt m := by
   have hcard : Nat.card (matGrp pWords8) ≤ 2 ^ 14 :=
-    (card_matGrp_le pWords8_letters).trans (le_of_eq sylCard8)
+    (card_matGrp_le CFSG.RankThree.Co2.sylLetters8).trans (le_of_eq sylCard8)
   have hz : ∀ z ∈ matGrp pWords8, crMat y * z = z * crMat y := by
     intro z hz
-    obtain ⟨x, hx, rfl⟩ := matGrp_le_map pWords8_letters hz
+    obtain ⟨x, hx, rfl⟩ := matGrp_le_map CFSG.RankThree.Co2.sylLetters8 hz
     rw [← map_mul, ← map_mul, hc x hx]
-  obtain ⟨m, hm, e⟩ := c4Facts_cert.all hcard _ (map_subW_le pWords8_letters ⟨y, hy, rfl⟩) hz
+  obtain ⟨m, hm, e⟩ := CertificateChecks.KernelSpor.Co2Cen.c4Facts.all hcard _ (map_subW_le CFSG.RankThree.Co2.sylLetters8 ⟨y, hy, rfl⟩) hz
   exact ⟨m, hm, crMat_injective (by rw [e, crMat_zuPt])⟩
 
 @[expose] def zuLab (m : ℕ) : ℕ := if m = 0 then 0 else gLab zuCls[m]!
-
-theorem xor_lt16 {a b : ℕ} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 :=
-  Nat.xor_lt_two_pow (n := 4) ha hb
 
 theorem zu_aut : ∀ t₂ < 16, ∀ t₃ < 16, (∀ m < 16, sigma t₂ t₃ (sigma t₂ t₃ m) = m ∧
     zuLab (sigma t₂ t₃ m) = zuLab m) → ∃ m < 16, zuLab (m ^^^ sigma t₂ t₃ m) = 1 := by
@@ -215,8 +207,8 @@ theorem eq_sigma {p : ℕ → ℕ} (hp : ∀ a < 16, ∀ b < 16, p (a ^^^ b) = p
   have x2 := hlt (m.testBit 1) 2 (by norm_num)
   have x3 := hlt (m.testBit 2) 4 (by norm_num)
   have x4 := hlt (m.testBit 3) 8 (by norm_num)
-  have y12 := xor_lt16 x1 x2
-  have y123 := xor_lt16 y12 x3
+  have y12 := CFSG.Monster.B.TwoA.Co2Inv.xor_lt_sixteen x1 x2
+  have y123 := CFSG.Monster.B.TwoA.Co2Inv.xor_lt_sixteen y12 x3
   calc p m = p ((if m.testBit 0 then 1 else 0) ^^^ (if m.testBit 1 then 2 else 0) ^^^
         (if m.testBit 2 then 4 else 0) ^^^ (if m.testBit 3 then 8 else 0)) :=
         congrArg p (key m hm)

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.ThPump.Defs
 public import CFSG.Certificates.Kernel.ThCent.PinSoundBase
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.ThCent CFSG.KC.Th.Spec
 theorem andP_tt {a b : Bool} (h : andP a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andP]
 
-theorem beq_false_of_ne {r n : Nat} (h : r ≠ n) : Nat.beq r n = false := by
-  cases e : Nat.beq r n
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem isLet_sound {r : Nat} (h : isLet r = true) : r = 19 ∨ r = 99 ∨ r = 114 ∨ r = 115 := by
   by_cases h1 : r = 19
   · exact Or.inl h1
@@ -25,7 +21,7 @@ theorem isLet_sound {r : Nat} (h : isLet r = true) : r = 19 ∨ r = 99 ∨ r = 1
   by_cases h3 : r = 114
   · exact Or.inr (Or.inr (Or.inl h3))
   unfold isLet at h
-  rw [beq_false_of_ne h1, beq_false_of_ne h2, beq_false_of_ne h3] at h
+  rw [nbeqF h1, nbeqF h2, nbeqF h3] at h
   exact Or.inr (Or.inr (Or.inr (Nat.eq_of_beq_eq_true h)))
 
 theorem letsOK_sound : ∀ U : List (List Nat), letsOK U = true →
@@ -78,7 +74,7 @@ theorem pkVec_vWord (F : ℕ → ℕ) : ∀ (w : List ℕ) (v : ℕ),
     rw [List.map_nil, List.prod_nil, Matrix.vecMul_one]
   | r :: w, v => by
     change pkVec (strictF (vecB rm v (F r)) (vWord rm F w)) = _
-    rw [strictF_eq, pkVec_vWord F w, pkVec_vecB hk, Matrix.vecMul_vecMul, List.map_cons,
+    rw [KD.ThCent.L.strictF_eq7, pkVec_vWord F w, pkVec_vecB hk, Matrix.vecMul_vecMul, List.map_cons,
       List.prod_cons]
 
 theorem pkVec_vWordRev (G : ℕ → ℕ) : ∀ (w : List ℕ) (v : ℕ),
@@ -88,14 +84,14 @@ theorem pkVec_vWordRev (G : ℕ → ℕ) : ∀ (w : List ℕ) (v : ℕ),
     rw [List.reverse_nil, List.map_nil, List.prod_nil, Matrix.vecMul_one]
   | r :: w, v => by
     change pkVec (strictF (vWordRev rm G w v) fun x => vecB rm x (G r)) = _
-    rw [strictF_eq, pkVec_vecB hk, pkVec_vWordRev G w, Matrix.vecMul_vecMul, List.reverse_cons,
+    rw [KD.ThCent.L.strictF_eq7, pkVec_vecB hk, pkVec_vWordRev G w, Matrix.vecMul_vecMul, List.reverse_cons,
       List.map_append, List.prod_append, List.map_singleton, List.prod_singleton]
 
 theorem pkVec_conjRow (F G : ℕ → ℕ) (T : ℕ) (w : List ℕ) :
     pkVec (conjRow rm F G T w) = Matrix.vecMul (pkVec 1)
       ((w.map fun r => pkMat (F r)).prod * pkMat T * (w.reverse.map fun r => pkMat (G r)).prod) := by
   unfold conjRow
-  rw [strictF_eq, strictF_eq, pkVec_vWordRev hk, pkVec_vecB hk, pkVec_vWord hk,
+  rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7, pkVec_vWordRev hk, pkVec_vecB hk, pkVec_vWord hk,
     Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, Matrix.mul_assoc]
 
 theorem vWordRev_lt (G : ℕ → ℕ) : ∀ (w : List ℕ) (v : ℕ), v < 2 ^ 248 →
@@ -103,12 +99,12 @@ theorem vWordRev_lt (G : ℕ → ℕ) : ∀ (w : List ℕ) (v : ℕ), v < 2 ^ 24
   | [], _, h => h
   | r :: w, v, _ => by
     change strictF (vWordRev rm G w v) (fun x => vecB rm x (G r)) < 2 ^ 248
-    rw [strictF_eq]
+    rw [KD.ThCent.L.strictF_eq7]
     exact vecB_lt hk _ _
 
 theorem conjRow_lt (F G : ℕ → ℕ) (T : ℕ) (w : List ℕ) : conjRow rm F G T w < 2 ^ 248 := by
   unfold conjRow
-  rw [strictF_eq, strictF_eq]
+  rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7]
   exact vWordRev_lt hk G w _ (vecB_lt hk _ _)
 
 end CFSG.KC.ThPump

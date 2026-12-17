@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Parrott946.Glue17i
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -69,7 +70,7 @@ theorem normS_of_mask {P : ℕ} {r : P45} (hP : PRep 45 6 P r)
   intro x hx
   obtain ⟨j, hj, rfl⟩ := mem_Sgens hx
   rcases normMaskK_spec h (j := j) (by exact hj) with h1 | ⟨k, hk, hb, h1⟩
-  · have e := mul_eq_of_eq22 hP (sG_rec j hj) prep_pid hP h1
+  · have e := mul_eq_of_eq22 hP (sG_rec j hj) KernelA45.prep_pid hP h1
     rw [e, one_mul, mul_inv_cancel]
     exact mem_S.2 (Or.inl rfl)
   · rw [len_I] at hk
@@ -87,7 +88,7 @@ theorem mask_of_normS {P : ℕ} {r : P45} (hP : PRep 45 6 P r) (h : NormS r) :
     exact List.getElem_mem _
   rw [Bool.or_eq_true]
   rcases mem_S.1 (h _ hmem) with e | ⟨k, hk, hb, e⟩
-  · refine Or.inl (eq22_of_mul17 hP (sG_rec j hj4) prep_pid hP ?_)
+  · refine Or.inl (eq22_of_mul17 hP (sG_rec j hj4) KernelA45.prep_pid hP ?_)
     calc r * Sgens.getD j 1 = r * Sgens.getD j 1 * r⁻¹ * r := by group
       _ = 1 * r := by rw [e]
   · refine Or.inr (anyL_of k (by rw [len_I]; exact hk) ?_)
@@ -157,14 +158,14 @@ theorem T0g_le_norm : T0g ≤ NS := by
   rw [closure_le]
   rintro _ ⟨k, hk, rfl⟩
   have h := c17_ns
-  rw [strictB_eq', Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   have h0 := h.1
   simp only [Bool.and_eq_true] at h0
   exact mem_normalizer_of (normS_of_mask (prep_g0 k hk) (allN_spec h0.1.1.1.1.1.1.1 k hk))
 
 theorem rep_norm {i : ℕ} (hi : i < 9) (h : NormS (rr i)) : i = 0 ∨ i = 5 ∨ i = 6 := by
   have hns := c17_ns
-  simp only [strictB_eq', Bool.and_eq_true, Bool.not_eq_true'] at hns
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.not_eq_true'] at hns
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, n1⟩, n2⟩, n3⟩, n4⟩, n7⟩, n8⟩ := hns
   have key : ∀ {k : ℕ}, k < 9 → normMaskK 45 6 D17.I D17.M0 (pidn 45 6) (rE k) sG = false →
       ¬ NormS (rr k) := by
@@ -202,7 +203,7 @@ theorem cent_S {c : P45} (hc : c ∈ A)
     have := prep_pc (he i' hi').1 (prep_rr hi).1
     rwa [hei', inv_mul_cancel_right] at this
   have hcs := c17_cs
-  rw [strictB_eq'] at hcs
+  rw [CFSG.KS.PF.strictB_eqP] at hcs
   have h1 := allN_spec hcs i' hi'
   have hpos : ∃ p < 3, [rE 0, rE 5, rE 6].getD p 0 = rE i := by
     rcases rep_norm hi hrN with rfl | rfl | rfl
@@ -211,7 +212,7 @@ theorem cent_S {c : P45} (hc : c ∈ A)
     · exact ⟨2, by norm_num, rfl⟩
   obtain ⟨p, hp, ep⟩ := hpos
   have h2 := allL_spec h1 p hp
-  rw [ep, strictB_eq', Bool.or_eq_true, Bool.not_eq_true'] at h2
+  rw [ep, CFSG.KS.PF.strictB_eqP, Bool.or_eq_true, Bool.not_eq_true'] at h2
   rcases h2 with h2 | h2
   · exfalso
     have : allL sG (fun _ g => cmm (pc (T0Z.T i') (rE i)) g) 0 = true := by
@@ -225,11 +226,11 @@ theorem cent_S {c : P45} (hc : c ∈ A)
     exact absurd h2 (by decide)
   · rcases inMaskK_spec h2 with e | ⟨j, hj, hb, e⟩
     · rw [e] at hrec
-      rw [prep_eq hrec prep_pid]
+      rw [Suz27216.suzPrep_eq hrec KernelA45.prep_pid]
       exact mem_S.2 (Or.inl rfl)
     · rw [len_I] at hj
       rw [← e, ← iE_eq hj] at hrec
-      rw [prep_eq hrec (xI_spec hj).1]
+      rw [Suz27216.suzPrep_eq hrec (xI_spec hj).1]
       exact mem_S.2 (Or.inr ⟨j, hj, hb, rfl⟩)
 
 theorem s_centralizer : centralizerSCheck () = true := by

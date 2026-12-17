@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec4Model
 public import CFSG.Quasithin.Vol2.Ch9Lem935
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -332,17 +334,17 @@ theorem mem_lFamily_lPt (h37c : Vol2Native.A37ForSQTKCat)
     {R : Subgroup G} (hR : R ≤ Subgroup.normalizer (lPt T L (inV e (Om4Pt.lineM X₀)) : Set G)) :
     lPt T L (inV e (Om4Pt.lineM X₀)) ∈ lFamily R := by
   have hA := hc.mem_cComp_lPt h37c h38c hK4 hX
-  refine ⟨hA.1, hA.2.1, A4.subnormal_of_normal le_sup_left
+  refine ⟨hA.1, hA.2.1, A3.subnormal_of_normal le_sup_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hR)), fun K' hK' hK'1 hK'p hK'sub => ?_⟩
-  exact hA.2.2.2 K' hK' hK'1 hK'p (A4.subnormal_of_le_of_le hK'sub hK'.le le_sup_left)
+  exact hA.2.2.2 K' hK' hK'1 hK'p (A3.subnormal_of_le_of_le hK'sub hK'.le le_sup_left)
 
 theorem lPt_quot (h37c : Vol2Native.A37ForSQTKCat)
     (h38c : Vol2Native.A38ForSQTKCat) (hK4 : Fintype.card K = 4) (hX : X₀.det ≠ 0) :
     Nonempty (↥(lPt T L (inV e (Om4Pt.lineM X₀))) ⧸
       CFSG.pCore 2 ↥(lPt T L (inV e (Om4Pt.lineM X₀))) ≃* alternatingGroup (Fin 5)) ∧
     CFSG.pCore 2 ↥(lPt T L (inV e (Om4Pt.lineM X₀))) = (lPtHom ψ (inV e (Om4Pt.lineM X₀))).ker := by
-  obtain ⟨e5⟩ := sl2_four_equiv_alt_five (K := K) (by rw [Nat.card_eq_fintype_card, hK4])
+  obtain ⟨e5⟩ := S153D.nonempty_SL_two_four_equiv_alt_five (K := K) (by rw [Nat.card_eq_fintype_card, hK4])
   set f := lPtHom ψ (inV e (Om4Pt.lineM X₀)) with hf
   let g : ↥(lPt T L (inV e (Om4Pt.lineM X₀))) →* alternatingGroup (Fin 5) :=
     ((Om4Pt.dgMEquiv hX).trans e5).toMonoidHom.comp
@@ -365,8 +367,8 @@ theorem lPt_quot (h37c : Vol2Native.A37ForSQTKCat)
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hker : IsPGroup 2 ↥g.ker := hgk ▸ hc.isPGroup_ker_lPtHom h37c h38c _
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact ⟨⟨Vol2Native.A312L.modO2EquivOfHom Vol2Native.A312L.Seven.alt5_nonabelian g hg hker⟩,
-    (Vol2Native.A312L.pCore_two_eq_ker Vol2Native.A312L.Seven.alt5_nonabelian g hg hker).trans
+  exact ⟨⟨Vol2Native.A312L.modO2EquivOfHom RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian g hg hker⟩,
+    (Vol2Native.A312L.pCore_two_eq_ker RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian g hg hker).trans
       hgk⟩
 
 theorem lPt_le_centralizer (hK4 : Fintype.card K = 4) (hX : X₀.det ≠ 0) :

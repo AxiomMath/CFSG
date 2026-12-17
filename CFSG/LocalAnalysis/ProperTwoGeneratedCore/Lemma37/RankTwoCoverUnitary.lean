@@ -7,6 +7,11 @@ public import CFSG.Milestones.SE_simple_strong_embedding_models
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelHold
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.BenderCoverStatement
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BenderCoverCentral
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -39,17 +44,17 @@ theorem rankTwoCoverUnitaryExcluded :
   have hnonab := exists_mul_ne_of_perfect (commutator_quotient_center_eq_top hperf)
   have hemb := (CFSG.LyonsUnitaryFour.lyons_unitary_four_sylow_strong_embedding hnonab hT
     (centralSylow Q) U hSU).2
-  have hB := CFSG.Milestones.bender_suzuki _ hemb
+  have hB := BenderSuzuki.bender_suzuki _ hemb
   have hBF : BenderBorelFacts (J ⧸ Subgroup.center J) (centralImage (Q : Subgroup J)) :=
     benderBorelFactsHold (J ⧸ Subgroup.center J) hB (centralSylow Q)
   obtain ⟨-, hZcomm, hsq_iff, -, hZcard⟩ :=
     CFSG.LyonsUnitaryFour.unitary_four_sylow_structure hT (centralSylow Q) U hSU
-  obtain ⟨u, huZ, hu2⟩ := exists_orderOf_eq_two_of_isPGroup hZ hZne
+  obtain ⟨u, huZ, hu2⟩ := ABGTheoremB.exists_orderOf_eq_two hZ hZne
   have hu : ∀ s ∈ Subgroup.center J, s * s = 1 → s = 1 ∨ s = u := by
     intro s hs hs2
     by_cases hs1 : s = 1
     · exact Or.inl hs1
-    · exact Or.inr (eq_of_orderOf_eq_two_of_isCyclic hcyc hs huZ
+    · exact Or.inr (LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hcyc hs huZ
         (orderOf_eq_prime (by rw [pow_two]; exact hs2) hs1) hu2)
   have hZQ : Subgroup.center J ≤ (Q : Subgroup J) := hZ.le_sylow_of_normal Q
   have hW2 : ∀ ω, InCenterOf (centralImage (Q : Subgroup J)) ω → ω * ω = 1 := by

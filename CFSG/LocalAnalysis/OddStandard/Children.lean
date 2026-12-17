@@ -53,3 +53,21 @@ structure StandardSetting (G : Type) [Group G] [Finite G] (L : Subgroup G) : Pro
       IsSporadic G .ONan)
 
 end CFSG.OddStandard
+
+end
+
+namespace CFSG.EvenSporadicStandard.M12Std.Rbc
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+open CFSG.OddStandard
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oddOutcome_of_childOddLie
+    (h : AltOutcome G ∨ OddLieType G ∨
+      (IsSporadic G .M12 ∨ IsSporadic G .J1 ∨ IsSporadic G .J2 ∨ IsSporadic G .HS)) :
+    OddOutcome G := by
+  unfold OddOutcome
+  tauto
+
+end CFSG.EvenSporadicStandard.M12Std.Rbc

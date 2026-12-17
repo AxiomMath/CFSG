@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.TorusBound
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6WeylFix
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TorusLower
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,12 +38,8 @@ end Faithful
 section Basic
 
 
-theorem canonicalRep_mem_monomialSubgroup (w : WeylGroup Tag.E6) :
-    canonicalRep (coxeterSystem Tag.E6) K w ∈ monomialSubgroup Tag.E6 K :=
-  Subgroup.mem_sup_right (canonicalRep_mem_closure (coxeterSystem Tag.E6) K w)
-
 @[expose] noncomputable def nwMono (w : WeylGroup Tag.E6) : monomialSubgroup Tag.E6 K :=
-  ⟨canonicalRep (coxeterSystem Tag.E6) K w, canonicalRep_mem_monomialSubgroup w⟩
+  ⟨canonicalRep (coxeterSystem Tag.E6) K w, Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial w⟩
 
 @[expose] noncomputable def cmHom : monomialSubgroup Tag.E6 K →* adjointGroup Tag.E6 K :=
   Subgroup.inclusion monomialSubgroup_le_adjointGroup'
@@ -83,7 +80,7 @@ theorem exists_rootDiagUnit_conj_monomial (a : Fin Tag.E6.rank → Kˣ)
   obtain ⟨t, ht, hnt⟩ := exists_conj_canonicalRep (K := K) a w
   have hmem : k * t * canonicalRep (coxeterSystem Tag.E6) K w ∈ monomialSubgroup Tag.E6 K :=
     mul_mem (mul_mem (torusGroup_le_monomialSubgroup hk) (torusGroup_le_monomialSubgroup ht))
-      (canonicalRep_mem_monomialSubgroup w)
+      (Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial w)
   have heq : rootDiagUnit Tag.E6 a * (m : ModGL Tag.E6 K) * (rootDiagUnit Tag.E6 a)⁻¹ =
       k * t * canonicalRep (coxeterSystem Tag.E6) K w := by
     rw [hgk]
@@ -125,7 +122,7 @@ theorem exists_rootDiagAut_mul_conj (a : Fin Tag.E6.rank → Kˣ) (m : monomialS
   refine ⟨m', ?_, hρ⟩
   have hβ : rootDiagAutHom Tag.E6 K a (cmHom m) = cmHom m' :=
     Subtype.ext (by rw [coe_cmHom, hm']; rfl)
-  rw [mulAut_mul_conj, hβ]
+  rw [aut_mul_conj, hβ]
 
 theorem exists_nf_mul (m₁ m₂ : monomialSubgroup Tag.E6 K) (a₁ a₂ : Fin Tag.E6.rank → Kˣ) :
     ∃ m' : monomialSubgroup Tag.E6 K, weylQuotientHom Tag.E6 K m' = weylQuotientHom Tag.E6 K m₂ ∧
@@ -252,7 +249,7 @@ theorem card_e6NJ [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
     Nat.card (e6NJ (K := K)) = Nat.card (e6TH (K := K)) * 51840 := by
   have h := Subgroup.card_ker_mul_card_range (e6NJHom (K := K) h3)
   rw [MonoidHom.range_eq_top.2 (e6NJHom_surjective h3), Subgroup.card_top,
-    card_weylGroup_E6'] at h
+    card_weylGroup_E6] at h
   have hker : (e6NJHom (K := K) h3).ker = e6TH.subgroupOf e6NJ := by
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, e6NJHom_eq_one_iff]
@@ -324,7 +321,7 @@ theorem card_torusGroup_dvd_inf [Finite K] :
     rw [hl]
   have h1 := Subgroup.card_dvd_of_le hle
   rwa [Subgroup.card_map_of_injective mulAut_conj_injective_E6,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe torusGroup_le_adjointGroup').toEquiv] at h1
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe RankThree.Classical2.torusGroup_le_adjointGroup_E6).toEquiv] at h1
 
 theorem not_three_dvd_relIndex_e6NJ [Finite K]
     (h3 : 3 ∣ Nat.card K - 1) : ¬ 3 ∣ (e6NJ (K := K)).relIndex (diagJ K) := by

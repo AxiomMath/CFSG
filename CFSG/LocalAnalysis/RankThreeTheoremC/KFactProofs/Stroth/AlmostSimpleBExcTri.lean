@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResExcE
 public import CFSG.RankThree.PartOne.S11d.HighRankExc
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -95,7 +97,7 @@ theorem noSylowNormalizesTwo_D4 {K : Type} [Field K] [Finite K] [CharP K 2] (σ 
     rw [card_graphFixedParabolic_D4 σ hn hK hσc a]
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
   rw [eX, eP, Nat.factorization_mul hBne hWne, Nat.factorization_mul hBne hAne,
-    Finsupp.add_apply, Finsupp.add_apply] at hval
+    add_apply, add_apply] at hval
   have hlt := factorization_prod_lt_of_cnt_lt hp (by omega) hpq hq2 he hGa hGI hcnt
   omega
 
@@ -121,12 +123,12 @@ theorem chevTwoPClosureOddTrialityD4_of_split (hsplit : ChevTwoPClosureOddTriali
     · exact hsplit p hp hp2 L hs hnab hrk hSE ⟨.trialityD4 q, hv⟩ hS hdi ⟨e⟩
     · push Not at hS
       obtain ⟨hp3, hne1⟩ := hS
-      have hp5 := five_le_of_prime_ne hp hp2 hp3
+      have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       have hn := q.exponent_pos
       have hqcard : q.card = 2 ^ q.exponent := by rw [PrimePower.card_def, hq2]
       have hCEM0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).trialityD4 q hv hq2
       have hCEM : ChevalleyExceptionalModel L .trialityD4 2 q.exponent :=
-        CFSG.RankThree.PartOne.chevalleyExceptionalModel_congr e.symm hCEM0
+        SectionRank.QTK.chevalley_mulEquiv e.symm hCEM0
       obtain ⟨K, hKf, hKfin, σ, hKcard, hσ, ⟨eL⟩⟩ :=
         exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hn hCEM.2
       have hK : Nat.card K = (2 ^ q.exponent) ^ 3 := hKcard

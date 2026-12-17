@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.AssocSup
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.External
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.Thm41AuxBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -105,7 +106,7 @@ theorem isGreatest_sol (hθ : NearFunctor p A θ) {X : Subgroup G}
   refine (le_sSup ⟨hMT, hZM⟩ : M ≤ M₀).trans ?_
   have hM₀T : M₀ ≤ T := sSup_le fun M' hM' => hM'.1
   have hZM₀ : Admits Z M₀ := admits_sSup_of_forall fun z hz M' hM' => by
-    rw [map_conj_eq_of_mem_normalizer (hM'.2 hz)]
+    rw [seven_eight_core_grp_map_conj_eq_self (hM'.2 hz)]
     exact hM'
   have hDAZ : Admits (dsub A θ ⊔ A) Z := sup_le hZ.2 hZ.1.1
   have hDAT : Admits (dsub A θ ⊔ A) T := sup_le hT.2 hT.1.1
@@ -115,7 +116,7 @@ theorem isGreatest_sol (hθ : NearFunctor p A θ) {X : Subgroup G}
   have hsolM₀ : sol X ≤ M₀ := le_sSup ⟨hsolT, hZXsol⟩
   have hUassoc : M₀ ⊔ Z ∈ assoc p A θ :=
     sup_mem_assoc hθ.prime hθ.elemAbelian hM₀mhat.1 hZ.1 hZM₀
-  have hUmhat : M₀ ⊔ Z ∈ mhat p A θ := ⟨hUassoc, admits_sup (le_sup_left.trans hDA) hZ.2⟩
+  have hUmhat : M₀ ⊔ Z ∈ mhat p A θ := ⟨hUassoc, Admits.sup (le_sup_left.trans hDA) hZ.2⟩
   have hWU : kOf X ≤ M₀ ⊔ Z := by
     intro w hw
     have : w ∈ (Z : Set G) * (sol (kOf X) : Set G) := by

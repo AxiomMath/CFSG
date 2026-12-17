@@ -29,11 +29,6 @@ private theorem mat_eq_suMat (g : SU σ m) : mat σ m g = suMat σ m g := rfl
 private theorem lowIdx_injective : Function.Injective (lowIdx (n := m)) :=
   fun _ _ h => Fin.ext (by simpa [val_lowIdx] using congrArg Fin.val h)
 
-private theorem mulVec_single_one_apply (M : Matrix (Fin m) (Fin m) F) (j i : Fin m) :
-    (M *ᵥ Pi.single i 1) j = M j i := by
-  rw [Matrix.mulVec_single_one]
-  rfl
-
 private theorem suMat_apply_eq_one_of_mem_lowRad {w : SU σ m} (hw : w ∈ lowRad σ m)
     {j i : Fin m} (h : ¬(j.val < m / 2 ∧ m / 2 ≤ i.val)) :
     suMat σ m w j i = (1 : Matrix (Fin m) (Fin m) F) j i := by

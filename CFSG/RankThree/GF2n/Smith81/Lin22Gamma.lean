@@ -1,7 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Lin31TwoModel
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 
@@ -127,7 +127,7 @@ theorem inSubgroup_pCore_centPreimage_le (hc : Ctx M Q Z B) :
     IsPGroup.map (pCore_isPGroup (p := 2) (G := ↥C₀)) C₀.subtype
   have hcore_norm : M ≤
       Subgroup.normalizer ((inSubgroup (CFSG.pCore 2) C₀ : Subgroup G) : Set G) :=
-    fun m hm => mem_normalizer_map_subtype_of_characteristic
+    fun m hm => Monster.Existence.StdOdd.mem_normalizer_map_characteristic
       (centPreimage_normal hc.hyp hm) (CFSG.pCore 2 ↥C₀)
   have hleM : inSubgroup (CFSG.pCore 2) C₀ ≤ M := (Subgroup.map_subtype_le _).trans hC₀M
   have hN : (inSubgroup (CFSG.pCore 2) C₀).subgroupOf M ≤ CFSG.pCore 2 M := by

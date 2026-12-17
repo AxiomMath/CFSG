@@ -39,13 +39,13 @@ theorem vw_cons (c : ℕ) (l : List ℕ) : vw (c :: l) = rho432F (yGen 4 3 2 c) 
   rw [vw, vw, evalWord_cons, map_mul]
 
 theorem vw_reverse (a : List ℕ) : vw a.reverse = (vw a)⁻¹ := by
-  rw [vw, vw, evalWord_reverse (yGen_mul_self 4 3 2), map_inv]
+  rw [vw, vw, CFSG.Monster.GMS.R433Cover.evalWord_reverse_inv (yGen_mul_self 4 3 2), map_inv]
 
 theorem lettersOK_iff : ∀ {l : List ℕ}, CFSG.KC.B4A.lettersOK l = true ↔ ∀ c ∈ l, c < 10
   | [] => by simp [CFSG.KC.B4A.lettersOK]
   | c :: l => by
     change andB (Nat.blt c 10) (CFSG.KC.B4A.lettersOK l) = true ↔ _
-    rw [andB_iff, lettersOK_iff, Nat.blt_eq]
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true, lettersOK_iff, Nat.blt_eq]
     simp only [List.mem_cons, forall_eq_or_imp]
 
 theorem evL_spec : ∀ (l : List ℕ), (∀ c ∈ l, c < 10) → ∀ (x : ℕ) (hx : x < 31671),
@@ -152,7 +152,7 @@ theorem belowAll_iff (f : ℕ → Bool) : ∀ n, belowAll n f = true ↔ ∀ i <
   | 0 => by simp [belowAll]
   | n + 1 => by
     change andB (belowAll n f) (f n) = true ↔ _
-    rw [andB_iff, belowAll_iff f n]
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true, belowAll_iff f n]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -241,7 +241,7 @@ theorem nodupB_spec : ∀ (l : List ℕ) (used : ℕ), nodupB l used = true →
   | p :: l, used, h => by
     change andB (notB (Nat.beq (Nat.land (Nat.shiftRight used p) 1) 1))
       (nodupB l (Nat.lor used (Nat.shiftLeft 1 p))) = true at h
-    rw [andB_iff] at h
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h
     obtain ⟨h1, h2⟩ := h
     obtain ⟨hnd, hbits⟩ := nodupB_spec l _ h2
     have hp : used.testBit p = false := by
@@ -278,7 +278,7 @@ theorem orbListChk_spec {W : ℕ → List ℕ} (hW : ∀ t, ∀ c ∈ W t, c < 1
     P.length ≤ (MulAction.orbit (Subgroup.closure {σ | ∃ w ∈ gens, σ = tv W w})
       (⟨b, hb⟩ : Fin 31671)).ncard := by
   unfold orbListChk at h
-  simp only [andB_iff] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
   obtain ⟨h0, hpos, hnd, hall⟩ := h
   rw [belowAll_iff] at hall
   have hP0 : P.getD 0 0 = b := Nat.eq_of_beq_eq_true h0
@@ -293,7 +293,7 @@ theorem orbListChk_spec {W : ℕ → List ℕ} (hW : ∀ t, ∀ c ∈ W t, c < 1
       | succ n => rfl
     rw [hne] at this
     change andB _ _ = true at this
-    rw [andB_iff] at this
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true] at this
     exact ⟨Nat.blt_eq.mp this.1, Nat.eq_of_beq_eq_true this.2⟩
   have hlt : ∀ i (hi : i < P.length), P[i] < 31671 := by
     intro i

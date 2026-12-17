@@ -11,6 +11,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.OTwoPrimeL2
 import CFSG.Quasithin.Recognition.St84.Gen.TreeSLB
 public import CFSG.GH74.QTGen4.DSGen4.Statements
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -30,8 +31,8 @@ theorem pCoreOf_oTwoPrime (Y : Subgroup G) [Finite ↥Y] :
       CFSG.LieType.BorelTits.pCore_characteristic 2
     have hnorm : Y ≤ Subgroup.normalizer (pCoreOf 2 (oTwoPrime Y) : Set G) :=
       (le_normalizer_oTwoPrime Y).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-          (H := oTwoPrime Y) (K := CFSG.pCore 2 ↥(oTwoPrime Y)))
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map
+          (M := oTwoPrime Y) (K := CFSG.pCore 2 ↥(oTwoPrime Y)))
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hle hnorm
       (pCore_isPGroup (G := ↥(oTwoPrime Y)) (p := 2) |>.map (oTwoPrime Y).subtype)
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ ?_
@@ -81,7 +82,7 @@ theorem oTwoPrime_eq_sup_pCoreOf_of_isL2Quot_of_two_le {A E : Subgroup G} [Finit
     have e : (↥L ⧸ Q.subgroupOf L) ≃* oTwoQuot ↥L :=
       QuotientGroup.quotientMulEquivOfEq hQeq
     exact e.isSimpleGroup_congr.mpr
-      (CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hn hq)
+      (Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hn hq)
   have hAbarNe : Abar ≠ ⊥ := by
     intro hbar
     apply hAQ
@@ -212,16 +213,10 @@ theorem f112sa_oTwoRes_le_oTwoPrime_P1' {L1 L2 S : Subgroup H}
     oTwoRes L1 ≤ oTwoPrime (f112saP1' L1 L2 S) :=
   f112sa_oTwoRes_le_oTwoPrime_P1'_of_isL2Quot (m := 2) le_rfl h1
 
-theorem f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot {L1 L2 S : Subgroup H} {n : ℕ}
-    (hn : 2 ≤ n) (h2 : IsL2Quot n (oTwoQuot ↥L2)) :
-    oTwoRes L2 ≤ oTwoPrime (f112saP2' L1 L2 S) := by
-  rw [f112saP2'_eq_P1'_swap]
-  exact f112sa_oTwoRes_le_oTwoPrime_P1'_of_isL2Quot hn h2
-
 theorem f112sa_oTwoRes_le_oTwoPrime_P2' {L1 L2 S : Subgroup H}
     (_hF : F112HypW L1 L2 S) (h2 : VA5 L2) :
     oTwoRes L2 ≤ oTwoPrime (f112saP2' L1 L2 S) :=
-  f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot (n := 2) le_rfl h2
+  f112sl_oTwoRes_le_oTwoPrime_P2' (n := 2) le_rfl h2
 
 theorem f112sa_oTwoPrime_eq_oTwoRes_sup_pCoreOf_P1'_of_isL2Quot {L1 L2 S : Subgroup H}
     {m k : ℕ} (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (h1 : IsL2Quot m (oTwoQuot ↥L1))

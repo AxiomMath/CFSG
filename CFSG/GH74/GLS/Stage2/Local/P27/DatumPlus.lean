@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Ps4Glue
 public import CFSG.GH74.GLS.Stage2.Local.Prop27Br
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,7 +92,7 @@ theorem Extra.of_parts {z x t' : G} {T D₁ D₂ U T₁ : Subgroup G} {q n : ℕ
   have hT₁J : T₁ ⊓ Jx x = ⊥ := T₁_inf_Jx_of_parts hcfg hsyl htr
   apply le_antisymm
   · intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_comm hcomm).1 (htr.S1 g hg)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (htr.S1 g hg)
     have haJ : a ∈ Jx x := by
       have := (Jx x).mul_mem hg.2 ((Jx x).inv_mem (hD₂J hb))
       simpa using this

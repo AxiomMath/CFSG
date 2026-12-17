@@ -24,6 +24,8 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,12 +58,6 @@ theorem zpowers_eq_of_mem_zpowers {p : ℕ} [Fact p.Prime] {y c : H} (hy : y ^ p
     (hy1 : y ≠ 1) (hc1 : c ≠ 1) (h : y ∈ zpowers c) : zpowers y = zpowers c :=
   eq_of_le_of_card_ge (zpowers_le.2 h) (by
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hy hy1, orderOf_eq_prime hc hc1])
-
-omit [Finite H] in
-theorem map_conj_zpowers_eq_zpowers (g z : H) :
-    (zpowers z).map (MulAut.conj g).toMonoidHom = zpowers (g * z * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 namespace Lemma212ConfigGe
 
@@ -99,8 +95,8 @@ theorem exists_mem_normalizer_inf_notMem (hp : p.Prime) (h : Lemma212ConfigGe n 
     ∃ t ∈ normalizer (D : Set H) ⊓ (P : Subgroup H), t ∉ D ∧ t ∈ centralizer ({z} : Set H) := by
   have hDP : D < (P : Subgroup H) := lt_of_le_of_ne h.le fun heq =>
     h.notNormal (by rw [← heq]; exact le_normalizer)
-  obtain ⟨t, ⟨htP, htN⟩, htD⟩ := _root_.IsConcreteLE.exists_of_lt
-    (pGroup_proper_subgroup_lt_internal_normalizer p hp (P : Subgroup H) D P.isPGroup hDP)
+  obtain ⟨t, ⟨htP, htN⟩, htD⟩ := _root_.exists_mem_notMem_of_lt
+    (pgroup_normalizer_strict_growth p hp (P : Subgroup H) D P.isPGroup hDP)
   exact ⟨t, ⟨htN, htP⟩, htD, mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp h.central
     t htP)⟩
 
@@ -130,8 +126,8 @@ theorem exists_transvection_of_three_le_pRank (hp : p.Prime) (h : Lemma212Config
     refine lt_of_le_of_ne hDR fun heq => ?_
     have := pRank_le_of_isSylowOf hp (K := centralizer ({d} : Set H)) ⟨S, heq.symm⟩ h.card
     omega
-  obtain ⟨t, ⟨htR, htN⟩, htD⟩ := _root_.IsConcreteLE.exists_of_lt
-    (pGroup_proper_subgroup_lt_internal_normalizer p hp R D hRp hRD)
+  obtain ⟨t, ⟨htR, htN⟩, htD⟩ := _root_.exists_mem_notMem_of_lt
+    (pgroup_normalizer_strict_growth p hp R D hRp hRD)
   refine ⟨t, ?_, htN, mem_centralizer_singleton_iff.mp (hRC htR), fun htC => htD ?_⟩
   · obtain ⟨k, hk⟩ := hRp ⟨t, htR⟩
     exact ⟨k, congrArg Subtype.val hk⟩
@@ -170,13 +166,13 @@ theorem exists_mem_normalizer_zpowers_eq_of_transvections {p : ℕ} [Fact p.Prim
     obtain ⟨k, hk⟩ := exists_pow_conj_zpowers_eq hD hDc hzD hz1 ht₁p ht₁N ht₁z ht₁C hdD hdz hwD hwz
     obtain ⟨j, hj⟩ := exists_pow_conj_zpowers_eq hD hDc hdD hd1 ht₂p ht₂N ht₂d ht₂C hzD hzd hwD hwd
     refine ⟨(t₁ ^ k)⁻¹ * t₂ ^ j, mul_mem (inv_mem (pow_mem ht₁N k)) (pow_mem ht₂N j), ?_⟩
-    rw [zpowers_eq_of_mem_zpowers (hD.2 y hyD) hdp hy1 hd1 hyd, map_conj_zpowers_eq_zpowers]
+    rw [zpowers_eq_of_mem_zpowers (hD.2 y hyD) hdp hy1 hd1 hyd, map_conj_zpowers]
     have h2 := congrArg (Subgroup.map (MulAut.conj (t₁ ^ k)⁻¹).toMonoidHom) (hk.trans hj.symm)
     rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers] at h2
     convert h2 using 2 <;> simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] <;> group
   ·
     obtain ⟨j, hj⟩ := exists_pow_conj_zpowers_eq hD hDc hdD hd1 ht₂p ht₂N ht₂d ht₂C hzD hzd hyD hyd
-    exact ⟨t₂ ^ j, pow_mem ht₂N j, by rw [map_conj_zpowers_eq_zpowers, hj]⟩
+    exact ⟨t₂ ^ j, pow_mem ht₂N j, by rw [map_conj_zpowers, hj]⟩
 
 namespace Lemma212ConfigGe
 

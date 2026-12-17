@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoSetup
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveUDvdRRoot
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -132,7 +134,7 @@ theorem root_downstairs {Lb : Type} [Group Lb] [Finite Lb] {K : Type} [Field K] 
         simpa using this.symm
       · intro hz j hj
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-        exact IOneUDelta.zpow_fix_of (hle hj) k
+        exact zpow_fix_of (hle hj) k
     have hg1' : (g : MulAut Lb) ≠ 1 := by
       intro h1
       have hg' : g = 1 := Subtype.ext (by simpa using h1)
@@ -141,7 +143,7 @@ theorem root_downstairs {Lb : Type} [Group Lb] [Finite Lb] {K : Type} [Field K] 
     refine ⟨(g : MulAut Lb), S, ⟨g.2, hg1', hcomp, hcentEnd⟩, hsS, htS, Or.inl hS5, hlay,
       fun h4 => absurd hS5 (by omega)⟩
   ·
-    obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_of_dvd hp (TableBUE.dvd_card_sub_one hK hpq)
+    obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp (TableBUE.dvd_card_sub_one hK hpq)
     set F : Finset (Fin 6) := ({s, t} : Finset (Fin 6))ᶜ with hFdef
     have hF : ∀ (g : ↥Ab) (k : Fin 6), k ∉ F → ν g k = 1 := by
       intro g k hk

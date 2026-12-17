@@ -2,6 +2,12 @@ module
 
 public import Certificates.Kernel.MonsterExist.ELevel.Pauli
 public import Certificates.Kernel.MonsterExist.Eb.Sound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -29,23 +35,9 @@ theorem checkX_of {sl : List ℕ} {tt td : Array Model.Pauli} {xw : ℕ} {PIV : 
   refine ⟨h1, fun xv hxv xS hxS => ?_⟩
   exact hd xv (hb xv hxv.1 hxv.2) xS (hc xS hxS.1 (List.all_eq_true.2 hxS.2))
 
-theorem parN_xor (k a b : ℕ) : Model.parN k (a ^^^ b) = (Model.parN k a ^^ Model.parN k b) := by
-  rw [parN_eq, parN_eq, parN_eq, ← xorSum_xor]
-  congr 1
-  funext i
-  rw [Nat.testBit_xor]
-
-theorem pairN_xor_right (a d e : ℕ) : Model.pairN a (d ^^^ e) = (Model.pairN a d ^^ Model.pairN a e) := by
-  unfold Model.pairN
-  rw [Nat.and_xor_distrib_left, parN_xor]
-
-theorem pairN_xor_left (a b d : ℕ) : Model.pairN (a ^^^ b) d = (Model.pairN a d ^^ Model.pairN b d) := by
-  unfold Model.pairN
-  rw [Nat.and_xor_distrib_right, parN_xor]
-
 theorem bX_xor (f a b : ℕ) : bX f (a ^^^ b) = (bX f a ^^ bX f b) := by
   unfold bX
-  rw [Nat.shiftRight_xor_distrib, pairN_xor_right, pairN_xor_left]
+  rw [Nat.shiftRight_xor_distrib, Sp8Span.pairN_xor_right, Sp8Span.pairN_xor_left]
   cases Model.pairN f (a >>> 12) <;> cases Model.pairN f (b >>> 12) <;>
     cases Model.pairN a (f >>> 12) <;> cases Model.pairN b (f >>> 12) <;> rfl
 
@@ -132,7 +124,7 @@ theorem tPoint_eq (j b : ℕ) (hb : b < 256) : tPoint (256 * j + b) = b <<< (8 *
 
 theorem lane40_eq {TB DB TT : ℕ} {FB : List ℕ} (h : ttOK TB DB FB TT = true) {e : ℕ} (he : e < 768) :
     laneW 40 TT e = Fv TB DB FB (tPoint e) :=
-  beq_true.1 ((allN_iff _ _).1 h e he)
+  CFSG.beq_eq_true.1 ((allN_iff _ _).1 h e he)
 
 theorem or_shift_xor {k k' s s' : ℕ} (hk : k < 2 ^ 24) (hk' : k' < 2 ^ 24) :
     (k ||| (s <<< 24)) ^^^ (k' ||| (s' <<< 24)) = (k ^^^ k') ||| ((s ^^^ s') <<< 24) := by
@@ -171,14 +163,12 @@ theorem bytes_split {x : ℕ} (hx : x < 2 ^ 24) :
         simp [h1, show 8 ≤ i by omega, show 16 ≤ i by omega, show ¬ i - 8 < 8 by omega,
           show ¬ i - 16 < 8 by omega, hb]
 
-theorem and255_lt (y : ℕ) : y &&& 255 < 256 := lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
 theorem tabK_eq {TB DB TT : ℕ} {FB : List ℕ} (h : ttOK TB DB FB TT = true) {x : ℕ} (hx : x < 2 ^ 24) :
     tabK TT x = Fv TB DB FB x := by
-  have l0 := lane40_eq h (e := 256 * 0 + (x &&& 255)) (by have := and255_lt x; omega)
-  have l1 := lane40_eq h (e := 256 * 1 + ((x >>> 8) &&& 255)) (by have := and255_lt (x >>> 8); omega)
-  have l2 := lane40_eq h (e := 256 * 2 + ((x >>> 16) &&& 255)) (by have := and255_lt (x >>> 16); omega)
-  rw [tPoint_eq _ _ (and255_lt _)] at l0 l1 l2
+  have l0 := lane40_eq h (e := 256 * 0 + (x &&& 255)) (by have := CFSG.and255_lt x; omega)
+  have l1 := lane40_eq h (e := 256 * 1 + ((x >>> 8) &&& 255)) (by have := CFSG.and255_lt (x >>> 8); omega)
+  have l2 := lane40_eq h (e := 256 * 2 + ((x >>> 16) &&& 255)) (by have := CFSG.and255_lt (x >>> 16); omega)
+  rw [tPoint_eq _ _ (CFSG.and255_lt _)] at l0 l1 l2
   have e0 : 256 * 0 + (x &&& 255) = x &&& 255 := by omega
   have e1 : 256 * 1 + ((x >>> 8) &&& 255) = 256 + ((x >>> 8) &&& 255) := by omega
   have e2 : 256 * 2 + ((x >>> 16) &&& 255) = 512 + ((x >>> 16) &&& 255) := by omega
@@ -222,11 +212,6 @@ theorem passRange_iff (P : ℕ → Bool) (lo n : ℕ) :
     passRange P lo n = true ↔ ∀ k < n, bucketAll P (lo + k) = true :=
   allN_iff (fun k => bucketAll P (Nat.add lo k)) n
 
-theorem bNot_of {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
-
 theorem lanes_mem {n L x : ℕ} (hL : L < 2 ^ (25 * n)) (hl : ∀ t < n, laneW 25 L t < 2 ^ 24)
     (hx : x < 2 ^ 24) (h : absentL 25 n L x = false) : ∃ t < n, laneW 25 L t = x := by
   have := absentL_iff (W := 25) (n := n) (v := L) (d := x) (by norm_num) hL hl hx
@@ -247,13 +232,13 @@ theorem passT_spec {TB DB TT sw nCV CV nCS CS : ℕ} {FB : List ℕ} (htt : ttOK
   rw [tabK_eq htt hx] at h
   change bAnd(bIf(Nat.beq (Nat.land (Fv TB DB FB x) (nat_lit 16777215)) x, bIf(absentL 25 nCV CV x, false, true), true),
     bIf(Nat.beq (Fv TB DB FB x >>> 24) sw, bIf(absentL 25 nCS CS x, false, true), true)) = true at h
-  rw [land24, Fv_low, Fv_high, bAnd_true] at h
+  rw [land24, Fv_low, Fv_high, CFSG.band_true] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun hk => ?_, fun hs => ?_⟩
-  · rw [hk, show Nat.beq x x = true from beq_true.2 rfl] at h1
-    exact lanes_mem hcv.1 hcv.2 hx (bNot_of h1)
-  · rw [hs, show Nat.beq sw sw = true from beq_true.2 rfl] at h2
-    exact lanes_mem hcs.1 hcs.2 hx (bNot_of h2)
+  · rw [hk, show Nat.beq x x = true from CFSG.beq_eq_true.2 rfl] at h1
+    exact lanes_mem hcv.1 hcv.2 hx (CFSG.KS.MaxD2.bnot_e h1)
+  · rw [hs, show Nat.beq sw sw = true from CFSG.beq_eq_true.2 rfl] at h2
+    exact lanes_mem hcs.1 hcs.2 hx (CFSG.KS.MaxD2.bnot_e h2)
 
 theorem bitN_le1 (x i : ℕ) : bitN x i = 0 ∨ bitN x i = 1 := by
   rw [bitN_eq]
@@ -294,7 +279,7 @@ theorem inner_spec {TB DB xw v s : ℕ} {PIV : List (ℕ × ℕ)} {su : Option �
   rw [hsu, third_eq TB DB xw v s su tt td hk hc, ← memK_eq_isShortX (Nat.xor_lt_two_pow hs hv)]
   unfold innerP at h
   change bIf(Nat.beq (bXK s v) 1, true, bIf(memK (s ^^^ v), thirdK TB DB xw v su (csK TB DB v) s, true)) = true at h
-  rw [bXK_eq, beq_one_toNat] at h
+  rw [bXK_eq, CFSG.beq_toNat_one] at h
   revert h
   cases bX s v <;> cases memK (s ^^^ v) <;> cases thirdK TB DB xw v su (csK TB DB v) s <;> decide
 
@@ -330,7 +315,7 @@ theorem checkX_of_kernel {i TB DB TT sw nCV CV nCS CS xw : ℕ}
     refine (passT_spec htt hcv hcs hx24 hp).2 ?_
     have h0 := (synL_eq_zero FB (xS ^^^ xw)).2 horth
     rw [synL_xor, hsw] at h0
-    exact (xor_eq_zero_iff'.1 h0)
+    exact (Nat.xor_eq_zero_iff.1 h0)
   · rintro _ ⟨t, ht, rfl⟩ _ ⟨r, hr, rfl⟩
     have hv := hin t ht
     unfold innerV at hv

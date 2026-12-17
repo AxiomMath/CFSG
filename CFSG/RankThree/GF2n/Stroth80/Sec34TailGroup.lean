@@ -97,7 +97,7 @@ private theorem Ctx.conj_LB_eq_of_le_sup (hc : Ctx M Q Z B) {a : G} (haM : a ∈
   have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
   have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
   rw [← hc.LB_conj haM, ← hpB, hc.LB_conj hpM, hLp]
 
 private theorem Ctx.Spure_conj_aux (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
@@ -106,7 +106,7 @@ private theorem Ctx.Spure_conj_aux (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
       conjSubgroup m (Q ⊓ Subgroup.centralizer (B : Set G)) := by
     rw [conjSubgroup_inf, conjSubgroup_centralizer, hc.conj_Q_eq hm]
   have hBZ : (conjSubgroup m B ⊔ Z : Subgroup G) = conjSubgroup m (B ⊔ Z) := by
-    rw [conjSubgroup_sup', hc.conj_Z_eq hm]
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hm]
   ext t
   rw [Ctx.mem_Spure, mem_conjSubgroup, Ctx.mem_Spure, hc.LB_conj hm, mem_conjSubgroup, hCQ, hBZ]
   refine and_congr_right fun _ => ⟨fun h y hy => ?_, fun h y hy => ?_⟩
@@ -123,58 +123,9 @@ private theorem Ctx.Spure_conj_aux (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
       simp only [commutatorElement_def]; group
     rwa [e] at h1
 
-private theorem Ctx.exists_conj_not_le_sup (hc : Ctx M Q Z B) :
-    ∃ m ∈ M, ¬ conjSubgroup m B ≤ B ⊔ Z := by
-  by_contra hcon
-  push Not at hcon
-  apply hc.not_commutative_genB
-  have hle : (⨆ (m : G) (_ : m ∈ M), conjSubgroup m B) ≤ Q ⊓ QB B :=
-    iSup₂_le fun m hm => (hcon m hm).trans (sup_comm B Z ▸ hc.ZB_le_inf)
-  have : IsMulCommutative ↥(Q ⊓ QB B) := hc.inf_QB_elemAbelian.1
-  exact fun x hx y hy => setLike_mul_comm (hle hx) (hle hy)
-
-omit [Finite G] in
-private theorem Ctx.conj_le_of_commute (hc : Ctx M Q Z B)
-    (horth : ∀ m ∈ M, (∀ x ∈ conjSubgroup m B, ∀ y ∈ B, x * y = y * x) →
-      conjSubgroup m B ≤ B ⊔ Z)
-    {m₁ m₂ : G} (hm₁ : m₁ ∈ M) (hm₂ : m₂ ∈ M)
-    (hcomm : ∀ x ∈ conjSubgroup m₂ B, ∀ y ∈ conjSubgroup m₁ B, x * y = y * x) :
-    conjSubgroup m₂ B ≤ conjSubgroup m₁ B ⊔ Z := by
-  have hm : m₁⁻¹ * m₂ ∈ M := M.mul_mem (M.inv_mem hm₁) hm₂
-  have he : conjSubgroup m₁ (conjSubgroup (m₁⁻¹ * m₂) B) = conjSubgroup m₂ B := by
-    rw [← conjSubgroup_mul, mul_inv_cancel_left]
-  have h1 : conjSubgroup (m₁⁻¹ * m₂) B ≤ B ⊔ Z := by
-    refine horth _ hm fun x hx y hy => ?_
-    have hx' : m₁ * x * m₁⁻¹ ∈ conjSubgroup m₂ B := by
-      rw [← he, mem_conjSubgroup]
-      simpa [mul_assoc] using hx
-    have hy' : m₁ * y * m₁⁻¹ ∈ conjSubgroup m₁ B := by
-      rw [mem_conjSubgroup]
-      simpa [mul_assoc] using hy
-    have h2 := hcomm _ hx' _ hy'
-    have h3 : m₁ * (x * y) * m₁⁻¹ = m₁ * (y * x) * m₁⁻¹ := by
-      calc m₁ * (x * y) * m₁⁻¹ = (m₁ * x * m₁⁻¹) * (m₁ * y * m₁⁻¹) := by group
-        _ = (m₁ * y * m₁⁻¹) * (m₁ * x * m₁⁻¹) := h2
-        _ = m₁ * (y * x) * m₁⁻¹ := by group
-    simpa using h3
-  have h2 : conjSubgroup m₁ (conjSubgroup (m₁⁻¹ * m₂) B) ≤ conjSubgroup m₁ (B ⊔ Z) :=
-    Subgroup.map_mono h1
-  rwa [he, conjSubgroup_sup', hc.conj_Z_eq hm₁] at h2
-
 section Glue
 
 variable {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
-
-omit [Finite G] [Finite K] in
-private theorem img_le_of_le_sup_Z (h : GlobalModelData M Q Z γ M₀) {C D : Subgroup G}
-    (hC : C ≤ Q) (hDC : D ≤ C ⊔ Z) : M₀.img D ≤ M₀.img C := by
-  have hle : C ⊔ Z ≤ M₀.lift (M₀.img C) := by
-    refine sup_le (fun u hu => ⟨hC hu, M₀.pi_mem_img hu (hC hu)⟩) (fun z hz => ?_)
-    refine ⟨h.reg.V_le hz, ?_⟩
-    rw [(M₀.π_ker z (h.reg.V_le hz)).mpr hz]
-    exact AddSubgroup.zero_mem _
-  rintro _ ⟨x, hxD, -, rfl⟩
-  exact (hle (hDC hxD)).2
 
 omit [Finite K] in
 private theorem Ctx.sing_fixed_aux (hc : Ctx M Q Z B) (hw : Width Q Z 3)
@@ -198,7 +149,7 @@ private theorem Ctx.sing_fixed_aux (hc : Ctx M Q Z B) (hw : Width Q Z 3)
   have hxBZ : x ∈ (B ⊔ Z : Subgroup G) := by
     by_contra hnot
     exact hc.no_involution_CQt hw (by norm_num) hno ⟨x, hxC, hnot, hx2⟩
-  exact (hB _).mp (img_le_of_le_sup_Z h hc.le le_rfl (M₀.pi_mem_img hxBZ hxQ))
+  exact (hB _).mp (Gl37.img_le_of_le_sup_Z h hc.le le_rfl (M₀.pi_mem_img hxBZ hxQ))
 
 omit [Finite K] in
 private theorem Ctx.mem_range_of_Spure (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀)
@@ -362,50 +313,6 @@ private theorem Ctx.exists_moves_aux (hc : Ctx M Q Z B) (hw : Width Q Z 3)
   obtain ⟨hTb', hb'R⟩ :=
     hc'.mem_range_of_Spure h hb'0 hb's hB' hcent' htS (hφπ ⟨_, htH⟩) (hφiso _) hT1
   exact not_smul_of_mem_range (T := (φ ⟨_, htH⟩ : M₀.E →ₗ[K] M₀.E)) (hφiso _) hbb' hTb' hb'R hμ
-
-omit [Finite K] in
-private theorem Ctx.orth_aux (hc : Ctx M Q Z B)
-    (horth : ∀ m ∈ M, (∀ x ∈ conjSubgroup m B, ∀ y ∈ B, x * y = y * x) →
-      conjSubgroup m B ≤ B ⊔ Z)
-    (h : GlobalModelData M Q Z γ M₀) {p p' : M₀.E} {m₁ m₂ : G} (hm₁ : m₁ ∈ M) (hm₂ : m₂ ∈ M)
-    (hp0 : p ≠ 0) (hp : p ∈ M₀.img (conjSubgroup m₁ B)) (hp' : p' ∈ M₀.img (conjSubgroup m₂ B))
-    (hnp : ∀ c : K, p' ≠ c • p) : M₀.B p p' ≠ 0 := by
-  intro h0
-  have hc₁ := hc.conj_of_mem hm₁
-  have hc₂ := hc.conj_of_mem hm₂
-  obtain ⟨b₁, -, -, hB₁, -, -⟩ := hc₁.dictB h
-  obtain ⟨b₂, -, -, hB₂, -, -⟩ := hc₂.dictB h
-  obtain ⟨s₁, rfl⟩ := (hB₁ p).mp hp
-  obtain ⟨s₂, rfl⟩ := (hB₂ p').mp hp'
-  have hs₁ : s₁ ≠ 0 := fun h' => hp0 (by rw [h', zero_smul])
-  have hs₂ : s₂ ≠ 0 := fun h' => hnp 0 (by rw [h', zero_smul, zero_smul])
-  have h12 : M₀.B b₁ b₂ = 0 := by
-    simpa only [map_smul, LinearMap.smul_apply, smul_eq_mul, mul_eq_zero, hs₁, hs₂, false_or]
-      using h0
-  have hcomm : ∀ x ∈ conjSubgroup m₂ B, ∀ y ∈ conjSubgroup m₁ B, x * y = y * x := by
-    rw [M₀.commute_iff h.reg hc₂.le hc₁.le]
-    intro e he f hf
-    obtain ⟨t₂, rfl⟩ := (hB₂ e).mp he
-    obtain ⟨t₁, rfl⟩ := (hB₁ f).mp hf
-    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, Tim79.QuadModel.B_comm b₂ b₁, h12,
-      neg_zero, mul_zero]
-  have hle := img_le_of_le_sup_Z h hc₁.le (hc.conj_le_of_commute horth hm₁ hm₂ hcomm)
-  obtain ⟨r, hr⟩ := (hB₁ _).mp (hle hp')
-  exact hnp (r * s₁⁻¹) (by rw [hr, smul_smul, mul_assoc, inv_mul_cancel₀ hs₁, mul_one])
-
-omit [Finite K] in
-omit [Finite G] in
-private theorem Ctx.conj_mem_img_aux (hc : Ctx M Q Z B) {φ : ↥(H0 M Z) →* (M₀.E ≃ₗ[K] M₀.E)}
-    (hφπ : ∀ (m : H0 M Z) (x : G), x ∈ Q → M₀.π ((m : G) * x * (m : G)⁻¹) = φ m (M₀.π x))
-    (a : H0 M Z) {m : G} {p : M₀.E} (hp : p ∈ M₀.img (conjSubgroup m B)) :
-    φ a p ∈ M₀.img (conjSubgroup ((a : G) * m) B) := by
-  obtain ⟨x, hxB, hxQ, rfl⟩ := hp
-  have haM : (a : G) ∈ M := (a.2 : (a : G) ∈ M ⊓ _).1
-  rw [← hφπ a x hxQ]
-  refine M₀.pi_mem_img ?_ ((hc.conj_mem_Q_of_mem_M haM).1 x hxQ)
-  rw [conjSubgroup_mul, mem_conjSubgroup,
-    show (a : G)⁻¹ * ((a : G) * x * (a : G)⁻¹) * (a : G) = x by group]
-  exact hxB
 
 omit [Finite K] in
 omit [Finite G] in

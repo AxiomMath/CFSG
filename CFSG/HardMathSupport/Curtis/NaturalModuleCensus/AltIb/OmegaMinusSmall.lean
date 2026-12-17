@@ -13,25 +13,6 @@ open Module QuadraticMap CFSG.Assembly.LowTwoRank CFSG.Open CFSG.AGLEmbedding.Li
 open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus nondegenerate_polarBilin_quadMinus_of_finite)
 open scoped MatrixGroups commutatorElement
 
-theorem isQuasisimple_of_simple_nonabelian {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : CFSG.Open.IsQuasisimple G := by
-  obtain ⟨a, b, hab⟩ := h
-  have hZ : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      have h' : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [← _root_.commutator_def, h, Subgroup.mem_bot, commutatorElement_def] at h'
-      exact hab (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h'))
-    · exact h
-  · have e : G ⧸ Subgroup.center G ≃* G :=
-      (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
 section Small
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
@@ -73,7 +54,7 @@ theorem nonempty_range_equiv_statedOmega {n : ℕ} {S : Type} [Group S]
 theorem isQuasisimple_of_range_equiv {G H : Type} [Group G] [Group H] [IsSimpleGroup G]
     (hna : ¬ ∀ x y : G, x * y = y * x) (e : G ≃* H) : CFSG.Open.IsQuasisimple H := by
   have : IsSimpleGroup H := e.symm.isSimpleGroup
-  refine isQuasisimple_of_simple_nonabelian ?_
+  refine LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple ?_
   by_contra hH
   push Not at hH
   apply hna

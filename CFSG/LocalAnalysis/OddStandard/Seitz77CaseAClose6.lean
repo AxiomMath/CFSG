@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseBasic
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseGal
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +20,7 @@ variable {G : Type} [Group G]
 @[expose] def conjSub (δ : G) (W : Subgroup G) : Subgroup G := W.map (MulAut.conj δ).toMonoidHom
 
 theorem mem_conjSub_iff {δ x : G} {W : Subgroup G} : x ∈ conjSub δ W ↔ δ⁻¹ * x * δ ∈ W :=
-  mem_map_conj_iff W δ x
+  ffTorus_mem_map_conj_iff W δ x
 
 structure Delta (S₁ T : Subgroup G) (δ : G) : Prop where
   mem : δ ∈ T

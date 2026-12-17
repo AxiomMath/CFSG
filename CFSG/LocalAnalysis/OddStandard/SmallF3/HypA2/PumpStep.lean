@@ -18,7 +18,7 @@ private theorem fixedSubgroup_conjAut {G : Type} [Group G] (K : Subgroup G) (x :
     (hx : K.map (MulAut.conj x).toMonoidHom = K) :
     fixSub (conjAut K x hx) = (K ⊓ centralizer ({x} : Set G)).subgroupOf K := by
   ext k
-  rw [CFSG.LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, Subgroup.mem_subgroupOf,
+  rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup, Subgroup.mem_subgroupOf,
     Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   constructor
   · intro hk
@@ -73,7 +73,7 @@ theorem pumpStep {G : Type} [Group G] [Finite G]
         exact hKK' (le_antisymm hKK'le (Subgroup.subgroupOf_eq_top.mp htop))
       have hXF : X' ≤ fixSub (conjAut K' x hfix) := by
         intro k hk
-        rw [CFSG.LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+        rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup]
         apply Subtype.ext
         rw [coe_conjAut_apply]
         have hkK : (k : G) ∈ K := Subgroup.mem_subgroupOf.mp hk

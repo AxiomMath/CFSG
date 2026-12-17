@@ -36,7 +36,7 @@ theorem getElem!_frobCode (A : Array ℕ) {i : ℕ} (hi : i < A.size) :
 theorem valid_frobCode {A : Array ℕ} (hA : Valid A) : Valid (frobCode A) := by
   refine ⟨by simp [frobCode, hA.1], fun i hi => ?_⟩
   rw [getElem!_frobCode A (by rw [hA.1]; exact hi)]
-  exact mulNat_lt' (hA.2 i hi) (hA.2 i hi)
+  exact Sp48.mulNat_lt (hA.2 i hi) (hA.2 i hi)
 
 theorem decode_frobCode {A : Array ℕ} (hA : Valid A) :
     decode (frobCode A) = frobM (decode A) := by
@@ -45,7 +45,7 @@ theorem decode_frobCode {A : Array ℕ} (hA : Valid A) :
   have hj := j.2
   have hlt : 6 * i.val + j.val < 36 := by omega
   simp only [frobM, decode, Matrix.of_apply, Matrix.map_apply]
-  rw [getElem!_frobCode A (by rw [hA.1]; exact hlt), ofNat'_mulNat' (hA.2 _ hlt) (hA.2 _ hlt)]
+  rw [getElem!_frobCode A (by rw [hA.1]; exact hlt), Sp48.ofNat_mulNat (hA.2 _ hlt) (hA.2 _ hlt)]
   show _ = GF8.ofNat' A[6 * i.val + j.val]! ^ 2
   rw [sq]
 
@@ -68,7 +68,7 @@ theorem frobCode_rootCode : ∀ r : Fin 12, ∀ t : Fin 8,
 theorem frobCode_letterCode (n : ℕ) :
     frobCode (letterCode n) = letterCode (8 * (n / 8) + GF8.mulNat (n % 8) (n % 8)) := by
   have h8 : n % 8 < 8 := Nat.mod_lt _ (by norm_num)
-  have hm : GF8.mulNat (n % 8) (n % 8) < 8 := mulNat_lt' h8 h8
+  have hm : GF8.mulNat (n % 8) (n % 8) < 8 := Sp48.mulNat_lt h8 h8
   have e1 : (8 * (n / 8) + GF8.mulNat (n % 8) (n % 8)) / 8 = n / 8 := by omega
   have e2 : (8 * (n / 8) + GF8.mulNat (n % 8) (n % 8)) % 8 = GF8.mulNat (n % 8) (n % 8) := by
     omega

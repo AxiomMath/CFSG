@@ -45,15 +45,15 @@ private theorem factorization_eq_one
   rw [hi] at hm
   have hprime : p.Prime := by rcases hp with rfl | rfl <;> norm_num
   have hn := hfree s hs
-  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',Finsupp.add_apply,
+  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',add_apply,
     Nat.factorization_eq_zero_of_not_dvd hn,add_zero]
   rcases hp with rfl | rfl
   · rw [show 115511760 = 41 * 2817360 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
       (show Nat.Prime 41 by norm_num).factorization,Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
   · rw [show 115511760 = 43 * 2686320 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
       (show Nat.Prime 43 by norm_num).factorization,Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
 

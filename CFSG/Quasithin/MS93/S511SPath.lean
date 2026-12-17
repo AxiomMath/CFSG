@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S511SStep1
 public import CFSG.Quasithin.MS93.S511SX1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -71,7 +73,7 @@ theorem commutator_zm_qv_le_zm_gp (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
     ⁅ZM _ ρ, Qv _ σ⁆ ≤ ZM _ σ := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hσ hσε
   have e1 : ρ = g • (g⁻¹ • ρ) := (smul_inv_smul g ρ).symm
   have hβδ : (puAmalgam h.le).treeGraph.Adj (baseB (puAmalgam h.le)) (g⁻¹ • ρ) := by
@@ -163,9 +165,9 @@ theorem le_stabCenter_x1 (h32 : S32) (h53 : S53) (h59 : S5B.S59) (hmin : PUMin M
   have key := S511S.le_stabCenter_x1 h32 h53 h59 h hmin hb hd hc' hβ' hgd hcμ hμα hE₀ hEq₀
   have e1 : geo _ s t (2 * j - 2) = g • (g⁻¹ • geo _ s t (2 * j - 2)) := (smul_inv_smul g _).symm
   have e2 : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [e1, hg0, e2, zm_smul (g := g), qv_smul (g := g), S510.stabCenter_smul,
-    PU.centralizer_map_mulEquiv, PU.centralizer_map_mulEquiv,
+    centralizer_map_mulEquiv_toMonoidHom, centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_le_map_conj_iff]
   exact key
@@ -200,8 +202,8 @@ theorem relIndex_x1_le (h32 : S32) (h53 : S53) (h59 : S5B.S59) (hmin : PUMin M T
         Subgroup.centralizer (E.map (MulAut.conj g⁻¹).toMonoidHom : Set _) := by
     have h1 := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hH
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective,
-      Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, ← PU.centralizer_map_mulEquiv,
-      ← PU.centralizer_map_mulEquiv, ← zm_smul, ← qv_smul, ← e] at h1
+      Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, ← centralizer_map_mulEquiv_toMonoidHom,
+      ← centralizer_map_mulEquiv_toMonoidHom, ← zm_smul, ← qv_smul, ← e] at h1
     exact h1
   have key := S511S.relIndex_x1_le h32 h53 h59 h hmin hb hd hc' hβ' hgd hcμ hμα hE₀ hEQ₀ hH₀
   rw [← Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) _ _

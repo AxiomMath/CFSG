@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Base
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Fin
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109A2Card
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L111Na
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,11 +64,11 @@ theorem sec113_swap [Finite G] (hp : Asc82Pre11) {R : Subgroup G}
     (Subgroup.mem_centralizer_singleton_iff.mp
       (sec11_K0_le t z (sec11_K_le_K0 hp.r10.lK0 h10 (Subgroup.mem_sup_left hy))).1).symm
   have hat : φ (Pi.single k 1) = t * φ (Pi.single 0 1 + Pi.single k 1) := by
-    rw [hm.t_eq, ← hm.perm.mul, ← add_assoc, sec11_vec_add_self, zero_add]
+    rw [hm.t_eq, ← hm.perm.mul, ← add_assoc, w6_add_self, zero_add]
   have hbinv : (φ (Pi.single 0 1 + Pi.single k 1))⁻¹ = φ (Pi.single 0 1 + Pi.single k 1) :=
     hm.perm.inv_eq _
   ext x
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hconj : φ (Pi.single k 1) * x * (φ (Pi.single k 1))⁻¹ =
       t * (φ (Pi.single 0 1 + Pi.single k 1) * x * (φ (Pi.single 0 1 + Pi.single k 1))⁻¹) *
         t⁻¹ := by
@@ -110,7 +111,7 @@ theorem sec113_a_comm (hm : Sec11Model t L S z K1 K2 T Alt φ) {k : Fin 6} (hk :
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle z hz hc)).symm
   · have hrk : φ (Pi.single k 1) * r = r * φ (Pi.single k 1) := by
       have h1 := hr (Pi.single k 1)
-      rw [sec11_permVec_single] at h1
+      rw [sec5c_permVec_single] at h1
       have h2 : Equiv.swap (0 : Fin 6) 1 k = k := by
         apply Equiv.swap_apply_of_ne_of_ne <;> intro h <;> subst h <;> revert hk <;> decide
       rw [h2] at h1

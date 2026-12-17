@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabTwelveC
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -86,7 +87,7 @@ theorem lemma_12_8_12_three (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutative �
         HatModel.img_sup_eq_of_forall_rho_eq_one hXN hCN hCρ
       intro γ hγ
       obtain ⟨t, htT, htN, rfl⟩ := HatModel.mem_img.mp hγ
-      apply mem_normalizer_of_conj_mem_of_finite
+      apply mem_normalizer_of_forall_conj_mem
       intro δ hδ
       obtain ⟨x, hxX, hxN, rfl⟩ := HatModel.mem_img.mp hδ
       have hxC : t * x * t⁻¹ ∈ rconj (wOfU T M) g ⊔ centralizerHat T M :=

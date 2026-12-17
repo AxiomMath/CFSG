@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderHypII
 public import CFSG.Walter.W67.W2Cor32A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -61,7 +65,7 @@ theorem card_le_two_mul_of_forall_mem [Finite G] {E F : Subgroup G} (hFE : F ≤
     rw [h1]
     exact F.one_mem
   have hFZcard : Nat.card (F ⊔ Z : Subgroup G) = 2 * Nat.card F := by
-    have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hZN
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hZN
     rw [hFZ, card_bot, mul_one, hZcard, mul_comm] at h
     exact h
   obtain ⟨e₂, he₂E, he₂FZ⟩ : ∃ e₂ ∈ E, e₂ ∉ F ⊔ Z := by
@@ -69,7 +73,7 @@ theorem card_le_two_mul_of_forall_mem [Finite G] {E F : Subgroup G} (hFE : F ≤
     push Not at hall
     have := card_le_of_le (show E ≤ F ⊔ Z from hall)
     omega
-  have he₂F : e₂ ∉ F := fun h => he₂FZ (mem_sup_left h)
+  have he₂F : e₂ ∉ F := fun h => he₂FZ (Subgroup.mem_sup_left h)
   have he₁₂F : e₁ * e₂ ∉ F := by
     intro h
     apply he₂FZ
@@ -92,7 +96,7 @@ theorem eq_one_of_mk_eq_one_of_isPGroup [Finite G] {K : Subgroup G} {Q : Subgrou
     simpa using this)
   have h3 : orderOf a ∣ Nat.card (pPrimeCore 2 ↥K) := Subgroup.orderOf_dvd_natCard _ h1
   have hcop : Nat.Coprime (2 ^ k) (Nat.card (pPrimeCore 2 ↥K)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥K))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K))
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h2 h3)
 
 theorem commute_of_oddBarConj_eq_conj {K R : Subgroup G}
@@ -123,8 +127,8 @@ theorem commute_of_oddBarConj_eq_conj {K R : Subgroup G}
     rw [mem_normalizer_iff]
     intro z
     rw [show x * z * x⁻¹ = z by rw [hab x z, mul_inv_cancel_right]]
-  obtain ⟨-, hZ⟩ := open_isQuasisimple_of_isSimpleGroup hnc
-  have hcinj := injective_mulAut_conj hZ
+  obtain ⟨-, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnc
+  have hcinj := conj_injective_of_center_bot hZ
   have hact : ∀ (n : ↥(normalizer (K : Set G))) (a : ↥K),
       oddBarConj K n (ρ a) = ρ ⟨(n : G) * a * (n : G)⁻¹,
         (mem_normalizer_iff.mp n.2 a).mp a.2⟩ := fun n a => by
@@ -156,11 +160,11 @@ theorem commute_of_oddBarConj_eq_conj {K R : Subgroup G}
       rwa [h3] at h2
   have hsR : s ∈ Rs := by
     have hp : IsPGroup 2 ↥(zpowers s ⊔ Rs) :=
-      (isPGroup_two_zpowers_of_sq_eq_one (by rw [sq]; exact hs2)).to_sup_of_normal_right'
+      (GroupTheory.isPGroup_zpowers_of_sq_eq_one (by rw [sq]; exact hs2)).to_sup_of_normal_right'
         Rsyl.isPGroup (zpowers_le.mpr hsN)
     have h : zpowers s ⊔ Rs = Rs := Rsyl.maximal_isPGroup.eq_of_ge hp le_sup_right
     rw [← h]
-    exact mem_sup_left (mem_zpowers s)
+    exact Subgroup.mem_sup_left (mem_zpowers s)
   have hsZ : s ∈ sylowCenter Rs :=
     AschbacherToolkit.Goldschmidt.mem_sylowCenter_of_sq_eq_one hB (by omega) Rsyl hsR
       (by rw [sq]; exact hs2)

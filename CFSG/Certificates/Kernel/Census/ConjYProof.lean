@@ -73,7 +73,7 @@ theorem conjCensusY_of_packed {n w : Nat} {ps : List Nat} {testP : Array Nat →
     · left
       rw [← hinP P hPc hPv, h1]
     · right
-      rw [hu, ← unpackP_pc hn hw huc, ← hinP _ (SP.canon_pc hn hw)
+      rw [hu, ← unpackP_pc hn hw huc, ← hinP _ (CFSG.KC.Census.canon1_pc hn hw)
         (pvalid_pc hn hw huc huv hPc hPv), h1]
   · have hXc : Xs.toList.all (canon1 n w) = true :=
       List.all_eq_true.2 fun P hP => (hX' P hP).1

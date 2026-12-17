@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.E64Cases
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra.Rigid
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -12,12 +14,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.TwoHS CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {t z b z₁ : G} {S Eg T T' W0 : Subgroup G} {ι : Elem2 6 →* G}
-
-private theorem coordElt_injective {G : Type} [Group G] {ι : Elem2 6 →* G}
-    (hι : Function.Injective ι) : Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
 
 theorem harada_prop_2_1 [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     (hD : HData G t z b z₁ S Eg T T' W0 ι) : 2 ∣ S.index := by

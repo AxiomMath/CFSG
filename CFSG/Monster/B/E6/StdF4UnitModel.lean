@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.E6.StdF4OrthModel
 public import CFSG.Monster.B.Geometry.UnitaryModel
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ abbrev sigmaInvL : (Fin 6 → K) →ₗ[K] (Fin 6 → K) :=
 
 theorem map_sigma_map_symm (U : Submodule K (Fin 6 → K)) : (U.map sigmaInvL).map sigmaL = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.apply_symm_apply]
@@ -36,7 +37,7 @@ theorem map_sigma_map_symm (U : Submodule K (Fin 6 → K)) : (U.map sigmaInvL).m
 
 theorem map_symm_map_sigma (U : Submodule K (Fin 6 → K)) : (U.map sigmaL).map sigmaInvL = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.symm_apply_apply]

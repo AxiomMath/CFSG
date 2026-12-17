@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Lang.Proving.OrthogonalFieldDescentOdd
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldForms
 import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneModel
 import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneWiring
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 
 public section
 
@@ -24,35 +25,10 @@ open CFSG.RankThree.PartOne.KCOrthogonalNoninner (mem_of_pow_eq_one_of_relIndex_
 open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.inner_normal
   OuterAutomorphisms.congr_conj)
 
-private theorem perfectInLayer_of_fix_eq_omega {S : Type*} [Group S] {β : MulAut S}
-    {N J : Subgroup S} (hfix : fixSubgroup β = N) (hJN : J ≤ N) (hJn : (J.subgroupOf N).Normal)
-    (hJq : CFSG.IsQuasisimple J) (hsol : Group.IsSolvable (↥N ⧸ J.subgroupOf N)) :
-    PerfectInLayer β := by
-  subst hfix
-  have := hJn
-  exact perfectInLayer_of_normal_quasisimple hJN hJq hsol
-
 section Field
 
 variable {K : Type} [Field K] [Finite K] {k : Subfield K} {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q : QuadraticForm K (Fin d → K)} {σ : K ≃+* K} {p : ℕ}
-
-private theorem perfectInLayer_fieldAutT_omega (S : SubfieldSetup k Q₀ Q σ p) :
-    PerfectInLayer (fieldAutT Q σ S.hQσ) := by
-  have hd : 0 < d := three_le_of_totallySingular k S.hT₀
-  obtain ⟨hsimp, hnonab⟩ := matrix_simple_nonabelian hd S.hnd₀ S.hT₀
-  have hJq : CFSG.IsQuasisimple ↥(subfieldDerivedImage k S.hext) :=
-    CFSG.IsQuasisimple.of_mulEquiv (inclEquiv k S.hext hd).symm
-      (isQuasisimple_of_isSimpleGroup hsimp hnonab)
-  have hfix : fixSubgroup (fieldAutT Q σ S.hQσ) = subfieldFixedGroup k Q₀ Q :=
-    Subgroup.ext fun t => fieldAutT_apply_iff S t
-  have hJn := subfieldDerivedImage_normal k S.hext
-  have := hJn
-  have hquot := fixedGroup_quotient_isPGroup k S.hext S.hnd₀ S.hT₀
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := IsPGroup.isNilpotent hquot
-  exact perfectInLayer_of_fix_eq_omega hfix (subfieldDerivedImage_le k S.hext) hJn hJq
-    inferInstance
 
 private theorem perfectInLayer_of_fieldDescent_omega {Q' : QuadraticForm K (Fin d → K)}
     {Q₀' : QuadraticForm k (Fin d → k)} (S : SubfieldSetup k Q₀' Q' σ p) (U : similarityPairs Q)
@@ -68,7 +44,7 @@ private theorem perfectInLayer_of_fieldDescent_omega {Q' : QuadraticForm K (Fin 
         Θ (matrixProjectiveConjugationHom Q U (Θ.symm x)) := rfl
     rw [h1, hΘ, MulEquiv.apply_symm_apply, hg']
     rfl
-  exact perfectInLayer_of_congr Θ _ (hcongr ▸ perfectInLayer_fieldAutT_omega S)
+  exact perfectInLayer_of_congr Θ _ (hcongr ▸ Dickson.DefCharOuter.perfectInLayer_fieldAutT_omega S)
 
 end Field
 

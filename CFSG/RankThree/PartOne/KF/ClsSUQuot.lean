@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem le_localRank_statedSU_torus_quot [Finite K] {p f : ℕ} (h : UnitaryFiel
       show p ^ f * p ^ f - 1 = p ^ f * p ^ f - 1 * 1 by rw [mul_one],
       Nat.mul_self_sub_mul_self_eq]
     exact dvd_mul_of_dvd_left hrq _
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set u : (Fin (k + 1) → μ) →* (Fin n → μ) := (torusEntries μ (k + 2) n).comp (dupHom μ k)
@@ -62,7 +63,7 @@ theorem le_localRank_statedSU_torus_quot [Finite K] {p f : ℕ} (h : UnitaryFiel
     exact dupHom_injective k (torusEntries_injective hkn.le h3)
   set t : StatedSU n (p ^ f) K := ⟨swapGL hn2, swapGL_mem_statedSU h hn2⟩
   refine le_localRank_quotient_of_commute N hr (E := ψ'.range)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ') ?_ ?_
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ') ?_ ?_
     (t := t) ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hψ').toEquiv]
     exact card_fun_rootsOfUnity hμ

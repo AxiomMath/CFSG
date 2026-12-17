@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -48,19 +49,6 @@ theorem exists_involution_lift {A B : Type*} [Group A] [Finite A] [Group B] (φ 
   rw [h1, map_one] at hφs
   rw [← hφs, orderOf_one] at hb
   exact absurd hb (by norm_num)
-
-theorem fusionZStar_eq_center {Q : Type*} [Group Q] (hO : pPrimeCore 2 Q = ⊥) :
-    Open.fusionZStar Q = center Q := by
-  ext l
-  rw [GSThmB.OddQuot.mem_fusionZStar_iff, hO, mem_center_iff]
-  constructor
-  · intro h m
-    have h1 := h m
-    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact h1.symm
-  · intro h m
-    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact (h m).symm
 
 variable {X B : Type} [Group X] [Group B] [Finite X] [Finite B] {f : X →* B}
 
@@ -132,7 +120,7 @@ theorem map_twoComponent (hf : Function.Surjective f) (hk : ¬ 2 ∣ Nat.card f.
   have h1 : IsPComponent 2
       ((L.subgroupOf (centralizer {u})).map (f.subgroupMap (centralizer {u}))) :=
     hbij.mapsTo ((isTwoComponentIn_iff hL.1).mp hL)
-  rw [GSThmB.OddQuot.map_subgroupOf_subgroupMap f hL.1] at h1
+  rw [map_subgroupMap_subgroupOf f hL.1] at h1
   have h2 := (isTwoComponentIn_iff (map_mono hL.1)).mpr h1
   rwa [map_centralizer hf hk hu] at h2
 
@@ -145,8 +133,8 @@ theorem eq_of_map_eq (hk : ¬ 2 ∣ Nat.card f.ker) {u : X} {L L' : Subgroup X}
     (GSThmB.OddQuot.not_two_dvd_card_ker_subgroupMap f hk _)
   have h1 : (L.subgroupOf (centralizer {u})).map (f.subgroupMap (centralizer {u})) =
       (L'.subgroupOf (centralizer {u})).map (f.subgroupMap (centralizer {u})) := by
-    rw [GSThmB.OddQuot.map_subgroupOf_subgroupMap f hL.1,
-      GSThmB.OddQuot.map_subgroupOf_subgroupMap f hL'.1, h]
+    rw [map_subgroupMap_subgroupOf f hL.1,
+      map_subgroupMap_subgroupOf f hL'.1, h]
   have h2 := hbij.injOn ((isTwoComponentIn_iff hL.1).mp hL) ((isTwoComponentIn_iff hL'.1).mp hL')
     h1
   rwa [Subgroup.subgroupOf_inj, inf_eq_left.mpr hL.1, inf_eq_left.mpr hL'.1] at h2
@@ -191,7 +179,7 @@ theorem exists_lift_twoComponent (hf : Function.Surjective f) (hk : ¬ 2 ∣ Nat
 
 theorem isPGroup_center_bar : IsPGroup 2 (center (X ⧸ pPrimeCore 2 X)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact TBLit.center_isPGroup_two_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+  exact Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
 
 theorem card_fusionZStar :
     Nat.card (Open.fusionZStar X) =
@@ -217,10 +205,10 @@ theorem ordProj_card_fusionZStar :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e, he⟩ := (IsPGroup.iff_card (p := 2)).mp (isPGroup_center_bar (X := X))
   have hO : ¬ 2 ∣ Nat.card (pPrimeCore 2 X) := fun h =>
-    Nat.not_even_iff_odd.mpr (GSThmB.OddQuot.odd_card_pPrimeCore (H := X)) (even_iff_two_dvd.mpr h)
+    Nat.not_even_iff_odd.mpr (Burgoyne.C.odd_card_pPrimeCore (R := X)) (even_iff_two_dvd.mpr h)
   rw [card_fusionZStar, he,
     Nat.factorization_mul (Nat.card_pos (α := pPrimeCore 2 X)).ne' (pow_ne_zero _ two_ne_zero),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hO, Nat.prime_two.factorization_pow,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hO, Nat.prime_two.factorization_pow,
     Finsupp.single_eq_same, zero_add]
 
 end CFSG.ComponentClassification.HarrisLit.T1.Frame

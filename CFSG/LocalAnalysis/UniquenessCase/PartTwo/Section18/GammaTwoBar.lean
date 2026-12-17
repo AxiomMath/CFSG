@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -65,7 +66,7 @@ theorem isCyclic_of_isPGroup_le_cTilde {D : Data G} {V₀ V : Subgroup G} (h : H
   have hpodd : Odd p := (D.sig_prime p hp).1.eq_two_or_odd'.resolve_left hp2
   have hPV : P ≤ Subgroup.centralizer (V : Set G) := by
     intro x hx
-    have hxM : x ∈ D.M := CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M V₀ V (hPC hx)
+    have hxM : x ∈ D.M := c8_cTilde_le D.M V₀ V (hPC hx)
     have hxC : CentralizesMod V₀ V x :=
       CFSG.LocalAnalysis.WeakClosure81.centralizesMod_of_mem_cTilde h.pairFacts.elemAbelian
         h.pairFacts.le_normalizer h.pairFacts.le_normalizer₀ (hPC hx)
@@ -85,7 +86,7 @@ theorem isCyclic_of_isPGroup_le_cTilde {D : Data G} {V₀ V : Subgroup G} (h : H
     rw [hxeq]
     exact Subgroup.pow_mem _ hx2 (k + 1)
   exact s15_13A_isCyclic_of_le_centralizer D h129 h61 h hp
-    (fun x hx => CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M V₀ V (hPC hx)) hPV hP
+    (fun x hx => c8_cTilde_le D.M V₀ V (hPC hx)) hPV hP
 
 theorem normalizer_inf_cTilde_le_normalizer_wClos {D : Data G} {V₀ V : Subgroup G}
     (hW : E3.wClos V 0 D.T ≤ F11.CTilde D.M V₀ V) :
@@ -108,7 +109,7 @@ theorem normalizer_wClos_le_of_le_cTilde (D : Data G) (h129 : R129_1 D) (h61 : U
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C : Subgroup G := F11.CTilde D.M V₀ V with hCdef
-  have hCM : C ≤ D.M := CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M V₀ V
+  have hCM : C ≤ D.M := c8_cTilde_le D.M V₀ V
   have hMN : D.M ≤ Subgroup.normalizer (C : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCM).mp
       (CFSG.LocalAnalysis.WeakClosure81.cTilde_subgroupOf_normal h.pairFacts.elemAbelian

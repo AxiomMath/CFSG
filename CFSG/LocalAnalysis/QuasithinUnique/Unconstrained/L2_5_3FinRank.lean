@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinF1
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,11 +20,6 @@ theorem isElemAbelian_sup_of_commute {p : ℕ} {A B : Subgroup G}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hA : IsElemAbelian p A) (hB : IsElemAbelian p B) :
     IsElemAbelian p (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hc
 
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {v : G} (hv : orderOf v = p) :
-    IsElemAbelian p (Subgroup.zpowers v) :=
-  CFSG.Open.isElemAbelian_zpowers (hv ▸ pow_orderOf_eq_one v)
-
 theorem conjugate_eq_of_elemAbelian_sq (hs : UnconstrainedSetting G T M) (ht : Tuple25 T M H S z)
     (hinn : ∀ L : Subgroup G, IsComponentIn L H → Ch1.InducesInner z L) {K : Subgroup G}
     (hK : IsComponentIn K H) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgroup G} (hEK : E ≤ K)
@@ -34,13 +31,13 @@ theorem conjugate_eq_of_elemAbelian_sq (hs : UnconstrainedSetting G T M) (ht : T
   have hcomm : ⁅K, CFSG.conjugate K g⁆ = ⊥ :=
     (BenderBranch.eq_or_commute_of_isComponentIn hK hK').resolve_left fun h => hne h.symm
   have hc : ∀ a ∈ K, ∀ b ∈ CFSG.conjugate K g, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+    commute_of_commutator_eq_bot hcomm ha hb
   have hE' : IsElemAbelian p (CFSG.conjugate E g) :=
     CFSG.SectionRank.isElemAbelian_map hE (MulAut.conj g⁻¹).toMonoidHom
   have hEcard' : Nat.card (CFSG.conjugate E g) = p ^ 2 := by
-    rw [BenderBranch.card_conjugate]
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     exact hcard
-  have hEK' : CFSG.conjugate E g ≤ CFSG.conjugate K g := BenderBranch.conjugate_mono hEK g
+  have hEK' : CFSG.conjugate E g ≤ CFSG.conjugate K g := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hEK g
   have hdvd : p ∣ Nat.card (CFSG.conjugate E g) := by
     rw [hEcard']
     exact dvd_pow_self p two_ne_zero
@@ -57,7 +54,7 @@ theorem conjugate_eq_of_elemAbelian_sq (hs : UnconstrainedSetting G T M) (ht : T
     have hyK' : y ∈ CFSG.conjugate K g := hFK' hy.2
     obtain ⟨k, hk⟩ := hcen y hyK fun w hw => hc w hw y hyK'
     have hyp : y ^ p = 1 := hE.2 y hy.1
-    exact Unc25G2.eq_one_of_pow_eq_one_of_two_pow hp hp2 hyp hk
+    exact eq_one_of_two_pow_of_exp hp hp2 hyp hk
   have hcommEF : ∀ a ∈ E, ∀ b ∈ Subgroup.zpowers (x : G), a * b = b * a := fun a ha b hb =>
     hc a (hEK ha) b (hFK' hb)
   have hE'' : IsElemAbelian p (E ⊔ Subgroup.zpowers (x : G)) :=

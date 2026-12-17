@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Grp2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Grp3
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Mat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_18
 
 public section
 
@@ -41,14 +46,14 @@ theorem s9g4_c2 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
   have hX2 : IsPGroup 2
       ↥(E2.star M H T ⊓ Subgroup.normalizer ((E2.star M H K : Subgroup _) : Set _)) :=
     hTs2.to_le inf_le_left
-  obtain ⟨ψ⟩ := s9g2_iso_sl32 hPSL
+  obtain ⟨ψ⟩ := nonempty_mulEquiv_slThree_of_isPSL hPSL
   have hKsCard : Nat.card ↥(E2.star M H K) = 168 := by
-    rw [Nat.card_congr ψ.toEquiv, s9g2_card_sl32]
+    rw [Nat.card_congr ψ.toEquiv, E9P2.FinL3.card_sl3]
   have hZ : ∀ u : ↥(E2.star M H K), (∀ y : ↥(E2.star M H K), u * y = y * u) → u = 1 := by
     intro u hu
     apply ψ.injective
     rw [map_one]
-    apply s9g2_center_sl32
+    apply sl3_central_eq_one
     intro h
     obtain ⟨y, rfl⟩ := ψ.surjective h
     rw [← map_mul, ← map_mul, hu y]
@@ -139,19 +144,6 @@ theorem s9g4_c2 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
   have h168 := h16.trans hdvdKs
   norm_num at h168
 
-theorem s9g4_conj_inf {G : Type} [Group G] {T K : Subgroup G} {t : G} (ht : t ∈ T)
-    (htK : t ∈ Subgroup.normalizer (K : Set G)) (a : G) :
-    a ∈ T ⊓ K ↔ t * a * t⁻¹ ∈ T ⊓ K := by
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨haT, haK⟩
-    exact ⟨T.mul_mem (T.mul_mem ht haT) (T.inv_mem ht), (Subgroup.mem_normalizer_iff.mp htK a).mp haK⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp htK a).mpr h2⟩
-    have e : a = t⁻¹ * (t * a * t⁻¹) * t := by group
-    rw [e]
-    exact T.mul_mem (T.mul_mem (T.inv_mem ht) h1) ht
-
 theorem s9g4_c1 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
     (hKH : K ≤ H) (hTH : T ≤ H) (hHKT : H = K ⊔ T) (hTK : T ≤ Subgroup.normalizer (K : Set G))
     (hTsyl : CFSG.QuasithinUnique.IsSylowTwoOf T H)
@@ -161,7 +153,7 @@ theorem s9g4_c1 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
   have hHn : H ≤ Subgroup.normalizer (K : Set G) := by
     rw [hHKT]
     exact sup_le Subgroup.le_normalizer hTK
-  have hKn : (K.subgroupOf H).Normal := s9g3_subgroupOf_normal hHn
+  have hKn : (K.subgroupOf H).Normal := subgroupOf_normal_of_le hHn
   have hTKs_le : E2.star M H (T ⊓ K) ≤ E2.star M H K := by
     intro y hy
     obtain ⟨z, hz, rfl⟩ := s9g3_mem_star.mp hy
@@ -177,9 +169,9 @@ theorem s9g4_c1 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
     change ¬ 2 ∣ (((T ⊓ K).subgroupOf K).map (s9gStar M H K hKH)).relIndex ⊤
     rw [Subgroup.relIndex_top_right]
     exact s9g3_index_odd hKH hTH hHKT hKn hTsyl.2.2
-  obtain ⟨ψ⟩ := s9g2_iso_sl32 hPSL
-  obtain ⟨P₀, hmax₀, hnorm₀⟩ := s9_exists_parabolic _ (s9g2_isSylow_map ψ hSyl)
-  have hmaxR := s9g2_maxParabolic_map ψ.symm hmax₀
+  obtain ⟨ψ⟩ := nonempty_mulEquiv_slThree_of_isPSL hPSL
+  obtain ⟨P₀, hmax₀, hnorm₀⟩ := s9_exists_parabolic _ (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv ψ hSyl)
+  have hmaxR := E2.isMaxParabolic2_map_equiv ψ.symm hmax₀
   have hmaxP := s9g2_maxParabolic_subgroup hmaxR
   set P := (P₀.map ψ.symm.toMonoidHom).map (E2.star M H K).subtype with hPdef
   have hPKs : P ≤ E2.star M H K := Subgroup.map_subtype_le _
@@ -199,7 +191,7 @@ theorem s9g4_c1 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
     have hψP : ψ ⟨k, hkKs⟩ ∈ P₀ := hnorm₀ (Subgroup.mem_inf.mpr ⟨Subgroup.mem_top _, hψk⟩)
     have hk'R : (⟨k, hkKs⟩ : ↥(E2.star M H K)) ∈ P₀.map ψ.symm.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨ψ ⟨k, hkKs⟩, hψP, by simp⟩
-    exact (s9g2_mem_map_subtype (⟨k, hkKs⟩ : ↥(E2.star M H K))).mpr hk'R
+    exact (EvenSporadicStandard.TwoFi22.DS81.mem_map_subtype_iff (⟨k, hkKs⟩ : ↥(E2.star M H K))).mpr hk'R
   obtain ⟨x, hxTs, hxP⟩ : ∃ x ∈ E2.star M H T, x ∉ Subgroup.normalizer (P : Set _) := by
     by_contra hc
     push Not at hc
@@ -215,7 +207,7 @@ theorem s9g4_c1 {G : Type} [Group G] [Finite G] {M H K T : Subgroup G}
   have hxNKs : s9gPi M H t ∈ Subgroup.normalizer ((E2.star M H K : Subgroup _) : Set _) :=
     s9g3_star_normalizes t.2 (Subgroup.mem_normalizer_iff.mp htK)
   have hxNTKs : s9gPi M H t ∈ Subgroup.normalizer ((E2.star M H (T ⊓ K) : Subgroup _) : Set _) :=
-    s9g3_star_normalizes t.2 (fun a => s9g4_conj_inf htT htK a)
+    s9g3_star_normalizes t.2 (fun a => mem_inf_conj_iff htT htK a)
   have hxKs : ∀ h : E2.StarQuot M H, h ∈ E2.star M H K ↔
       s9gPi M H t * h * (s9gPi M H t)⁻¹ ∈ E2.star M H K :=
     fun h => Subgroup.mem_normalizer_iff.mp hxNKs h

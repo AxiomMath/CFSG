@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenXs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -23,7 +25,7 @@ theorem exists_mem_normalizer_sdiff {T S : Subgroup G} [Finite S] (hS : IsPGroup
   have : Group.IsNilpotent S := hS.isNilpotent
   have hlt : IP < Subgroup.normalizer (IP : Set S) :=
     Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨x, x.2, fun hx => hxnot (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
   have hxsub : x ∈ (Subgroup.normalizer (T : Set G)).subgroupOf S := by
     rw [Subgroup.subgroupOf_normalizer_eq hTS.le]
@@ -98,7 +100,7 @@ theorem isExtraspecial_of_nondeg_chain (hR : timmesfeldIsExtraspecial ↥R)
     rw [hZ, Subgroup.card_map_of_injective R.subtype_injective]
     exact hR.2.2.2
   have hZc : ∀ z ∈ Z, ∀ r ∈ R, r * z = z * r := fun z hz r hr =>
-    (mem_center_map_iff.1 (hZ ▸ hz)).2 r hr
+    (Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hZ ▸ hz)).2 r hr
   obtain ⟨hR₁R, -, hrad⟩ : R₁ ≤ R ∧ A ≤ Subgroup.normalizer (R₁ : Set G) ∧
       ∀ s ∈ R₁, (∀ t ∈ R₁, s * t = t * s) → s ∈ Z :=
     forall_of_normalizer_step hR₁ (fun T => T ≤ R ∧ A ≤ Subgroup.normalizer (T : Set G) ∧

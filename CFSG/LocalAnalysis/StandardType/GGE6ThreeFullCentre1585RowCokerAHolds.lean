@@ -15,12 +15,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private lemma ltrv4c1_zero_le_nodeSub {lab : LargeEvenLabel} {p : ℕ}
-    (row : KacRow lab p) (ε q : ℤ) :
-    zeroNodeLattice row ≤ nodeSub row ε q := by
-  rw [nodeSub, zeroNodeLattice]
-  exact le_sup_of_le_left le_sup_right
-
 private lemma ltrv4c1_zero_mem {lab : LargeEvenLabel} {p : ℕ}
     (row : KacRow lab p) (i : Fin row.diagram.marks.length)
     (hi : row.s.getD i.val 0 = 0) :
@@ -28,23 +22,11 @@ private lemma ltrv4c1_zero_mem {lab : LargeEvenLabel} {p : ℕ}
   rw [zeroNodeLattice]
   exact Submodule.subset_span ⟨i, hi, rfl⟩
 
-private lemma ltrv4c1_defect_le_nodeSub {lab : LargeEvenLabel} {p : ℕ}
-    (row : KacRow lab p) (ε q : ℤ) :
-    nodeDefect row ε q ≤ nodeSub row ε q := by
-  rw [nodeSub]
-  exact le_sup_right
-
 private lemma ltrv4c1_nodePermMap_single {lab : LargeEvenLabel} {p : ℕ}
     (row : KacRow lab p) (i : Fin row.diagram.marks.length) :
     nodePermMap row (Pi.single i (1 : ℤ)) = Pi.single (row.nodePerm i) (1 : ℤ) := by
   funext j
   simp [nodePermMap, LinearMap.funLeft_apply, Pi.single_apply, Equiv.symm_apply_eq]
-
-private lemma ltrv4c1_marks_mem_nodeSub {lab : LargeEvenLabel} {p : ℕ}
-    (row : KacRow lab p) (ε q : ℤ) :
-    nodeMarks row ∈ nodeSub row ε q := by
-  rw [nodeSub]
-  exact Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.subset_span (Set.mem_singleton _)))
 
 private theorem ltrv4c1_finite_cyclic_of_gen (N : ℕ) (S : Submodule ℤ (Fin N → ℤ))
     (g : Fin N → ℤ) (n : ℕ) (hn : n ≠ 0)
@@ -145,19 +127,19 @@ theorem nodeCokerCyclicR1_holds : NodeCokerCyclicR1 := by
   have hz4s : s.getD 4 0 = 0 := hz_getD 4 rfl rfl
   have hz5s : s.getD 5 0 = 0 := hz_getD 5 rfl rfl
   have hz0 : (Pi.single (0 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (0 : Fin 7) hz0s
   have hz2 : (Pi.single (2 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (2 : Fin 7) hz2s
   have hz3 : (Pi.single (3 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (3 : Fin 7) hz3s
   have hz4 : (Pi.single (4 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (4 : Fin 7) hz4s
   have hz5 : (Pi.single (5 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (5 : Fin 7) hz5s
   have hmarks_mem : nodeMarks row' ∈ S := ltrv4c1_marks_mem_nodeSub row' ε q
   let hzsum : NodeLat row' := Pi.single (0 : Fin 7) (1 : ℤ) + 2 • Pi.single (2 : Fin 7) (1 : ℤ)
@@ -188,7 +170,7 @@ theorem nodeCokerCyclicR1_holds : NodeCokerCyclicR1 := by
     rw [hPg]
     rw [sub_smul]
   have hdefect_mem : ((ε - q) • g : NodeLat row') ∈ S :=
-    ltrv4c1_defect_le_nodeSub row' ε q hdefect
+    ltrv4c2_defect_le_nodeSub row' ε q hdefect
   have hnpos : 0 < q - ε := by
     rcases hε with rfl | rfl <;> linarith
   let n : ℕ := (q - ε).natAbs
@@ -244,22 +226,22 @@ theorem nodeCokerCyclicR3_holds : NodeCokerCyclicR3 := by
     have h := rho_apply (4 : Fin 7)
     rcases hrho with hrho | hrho <;> rw [hrho] at h <;> simpa using h.symm
   have hz0 : (Pi.single (0 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (0 : Fin 7) rfl
   have hz1 : (Pi.single (1 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (1 : Fin 7) rfl
   have hz2 : (Pi.single (2 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (2 : Fin 7) rfl
   have hz3 : (Pi.single (3 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (3 : Fin 7) rfl
   have hz5 : (Pi.single (5 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (5 : Fin 7) rfl
   have hz6 : (Pi.single (6 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (6 : Fin 7) rfl
   let g : NodeLat row' := Pi.single (4 : Fin 7) (1 : ℤ)
   have hPg : nodePermMap row' g = g := by
@@ -273,7 +255,7 @@ theorem nodeCokerCyclicR3_holds : NodeCokerCyclicR3 := by
     rw [hPg]
     rw [sub_smul]
   have hdefect_mem : ((ε - q) • g : NodeLat row') ∈ S :=
-    ltrv4c1_defect_le_nodeSub row' ε q hdefect
+    ltrv4c2_defect_le_nodeSub row' ε q hdefect
   have hnpos : 0 < q - ε := by
     rcases hε with rfl | rfl <;> linarith
   let n : ℕ := (q - ε).natAbs
@@ -333,19 +315,19 @@ theorem nodeCokerCyclicR4_holds : NodeCokerCyclicR4 := by
     funext i
     fin_cases i <;> rfl
   have hz0 : (Pi.single (0 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (0 : Fin 7) rfl
   have hz1 : (Pi.single (1 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (1 : Fin 7) rfl
   have hz2 : (Pi.single (2 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (2 : Fin 7) rfl
   have hz3 : (Pi.single (3 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (3 : Fin 7) rfl
   have hz4 : (Pi.single (4 : Fin 7) (1 : ℤ) : NodeLat row') ∈ S := by
-    apply ltrv4c1_zero_le_nodeSub row' ε q
+    apply ltrv4c2_zero_le_nodeSub row' ε q
     exact ltrv4c1_zero_mem row' (4 : Fin 7) rfl
   have hmarks_mem : nodeMarks row' ∈ S := ltrv4c1_marks_mem_nodeSub row' ε q
   let hzsum : NodeLat row' := Pi.single (0 : Fin 7) (1 : ℤ) + Pi.single (1 : Fin 7) (1 : ℤ)
@@ -376,7 +358,7 @@ theorem nodeCokerCyclicR4_holds : NodeCokerCyclicR4 := by
     rw [hPg]
     rw [sub_smul]
   have hdefect_mem : ((ε - q) • g : NodeLat row') ∈ S :=
-    ltrv4c1_defect_le_nodeSub row' ε q hdefect
+    ltrv4c2_defect_le_nodeSub row' ε q hdefect
   have hnpos : 0 < q - ε := by
     rcases hε with rfl | rfl <;> linarith
   let n : ℕ := (q - ε).natAbs

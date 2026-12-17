@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE42Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -9,39 +12,6 @@ namespace CFSG.Quasithin.RonanE43
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.Quasithin.RonanE42
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_sup_pair {H A B : Subgroup G} (hA : H ≤ Subgroup.normalizer (A : Set G))
-    (hB : H ≤ Subgroup.normalizer (B : Set G)) :
-    H ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ k ∈ H, ∀ w ∈ A ⊔ B, k * w * k⁻¹ ∈ A ⊔ B := by
-    intro k hk w hw
-    have hmap : (A ⊔ B).map (MulAut.conj k).toMonoidHom ≤ A ⊔ B := by
-      rw [Subgroup.map_sup]
-      refine sup_le_sup ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp (hA hk) a).mp ha
-      · rintro _ ⟨b, hb, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp (hB hk) b).mp hb
-    exact hmap ⟨w, hw, rfl⟩
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · exact key h hh w
-  · intro hw
-    have := key h⁻¹ (H.inv_mem hh) _ hw
-    simpa [mul_assoc] using this
-
-theorem le_normalizer_of_conj_mem {H Y : Subgroup G}
-    (hYn : ∀ h ∈ H, ∀ y ∈ Y, h * y * h⁻¹ ∈ Y) : H ≤ Subgroup.normalizer (Y : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact hYn h hh y
-  · intro hy
-    have := hYn h⁻¹ (H.inv_mem hh) _ hy
-    simpa [mul_assoc] using this
 
 variable [Finite G]
 
@@ -53,7 +23,7 @@ theorem good_of_card_le {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤
   have hRT : R ≤ T := pCoreOf_le_of_sylow hT hTH
   have hRH : R ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hRn : H ≤ Subgroup.normalizer (R : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
-  have hYnorm : H ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_conj_mem hYn
+  have hYnorm : H ≤ Subgroup.normalizer (Y : Set G) := CFSG.le_normalizer_of_conj hYn
   obtain ⟨y, hyYT, hyR⟩ : ∃ y ∈ Y ⊓ T, y ∉ R := by
     by_contra hcon
     push Not at hcon
@@ -96,7 +66,7 @@ theorem good_of_card_le {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤
   have hXT : (Y ⊔ R) ⊔ T = Y ⊔ R := sup_eq_left.mpr hTYR
   have hnorm : H ≤ Subgroup.normalizer (((Y ⊔ R) ⊔ T : Subgroup G) : Set G) := by
     rw [hXT]
-    exact le_normalizer_sup_pair hYnorm hRn
+    exact H13.Ch4.CentK.le_normalizer_sup_centKU5 hYnorm hRn
   have hFr := le_normalizer_sup_of_normal hT hTH hXH hnorm
   refine hFr.trans (sup_le_sup_left ?_ _)
   exact sup_le (le_sup_of_le_right le_rfl) (hRT.trans le_sup_left)

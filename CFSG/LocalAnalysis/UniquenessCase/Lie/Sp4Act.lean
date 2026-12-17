@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Sp4
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Std
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -277,7 +278,7 @@ theorem uc22pwI2_act_eq_rho_pow [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n) 
     {β : MulAut (StatedSp 2 K)} (hβ : β ∈ uc22pwI2Stab K) :
     ∃ m : ℕ, ∀ t, uc22pwI2ActOf K β hβ t = ((uc22pwI2RhoE K) ^ m) t := by
   obtain ⟨σ, u, s, ε, hu, hform⟩ := uc22pwI2_std_form hn hK hβ
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   refine ⟨2 * i + (if ε then 1 else 0), fun t => ?_⟩
   apply uc22pwI2Act_eq
   have hx : u * torusHom s ∈ borelSubgroup 2 K :=
@@ -291,7 +292,7 @@ theorem uc22pwI2_act_eq_rho_pow [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n) 
   have hfield : ∀ t' : Fin 2 → Kˣ,
       fieldSp 2 K σ (torusHom t') = torusHom (((uc22pwI2RhoE K) ^ (2 * i)) t') := by
     intro t'
-    rw [uc22pwI2_sp4_field_torus, uc22pwI2Rho_pow_even]
+    rw [Quasithin.F7Two.sp4_fieldSp_torusHom, uc22pwI2Rho_pow_even]
     congr 1
     funext j
     apply Units.ext

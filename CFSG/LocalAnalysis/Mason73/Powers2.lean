@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Powers
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -152,8 +155,8 @@ theorem card_centralizer_uvxyT (hn : 2 ≤ n) :
 theorem card_centralizer_of_piT_zP (hn : 3 ≤ n) {μ : L4Model n} (h2 : μ * μ = 1)
     (hπ : piT μ = zP) : Nat.card (centralizer {μ}) = 2 ^ (n + 3) := by
   rcases isConj_uvT_or_uvxyT hn h2 hπ with h | h
-  · rw [card_centralizer_eq_of_isConj h, card_centralizer_uvT (by omega)]
-  · rw [card_centralizer_eq_of_isConj h, card_centralizer_uvxyT (by omega)]
+  · rw [natCard_centralizer_eq_of_isConj h, card_centralizer_uvT (by omega)]
+  · rw [natCard_centralizer_eq_of_isConj h, card_centralizer_uvxyT (by omega)]
 
 theorem le_card_centralizer_of_piT_zP (hn : 3 ≤ n) {μ : L4Model n} (h2 : μ * μ = 1)
     (hπ : piT μ = zP) : 2 ^ (n + 3) ≤ Nat.card (centralizer {μ}) :=

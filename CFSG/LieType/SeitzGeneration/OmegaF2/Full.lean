@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Line
 public import CFSG.LieType.SeitzGeneration.OmegaF2.BridgeGen
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

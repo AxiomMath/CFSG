@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneLayer
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFix
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +64,7 @@ theorem eq_or_eq_of_isPComponent_le_sup {C M K₁ K₂ : Subgroup G} (hMC : M �
   have h1 : K₁ ≤ coreActionKernel M := GSThmB.B5a.le_coreActionKernel_of_ne hMC hK₁C hM hK₁ hn1
   have h2 : K₂ ≤ coreActionKernel M := GSThmB.B5a.le_coreActionKernel_of_ne hMC hK₂C hM hK₂ hn2
   have hMK : M ≤ coreActionKernel M := hle.trans (sup_le h1 h2)
-  obtain ⟨u, v, huv⟩ := exists_mul_ne_mul_of_isQuasisimple
+  obtain ⟨u, v, huv⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm
     (isQuasisimple_quotient_of_isPComponent hMC hM)
   obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
   obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
@@ -80,13 +82,6 @@ theorem eq_or_eq_of_isPComponent_le_sup {C M K₁ K₂ : Subgroup G} (hMC : M �
 section Quotient
 
 local notation "π" => QuotientGroup.mk' (pPrimeCore 2 G)
-
-theorem orderOf_mk_eq_two {x : G} (hx : orderOf x = 2) : orderOf (π x) = 2 := by
-  refine orderOf_eq_prime ?_ ?_
-  · rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
-  · intro h
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-    exact not_mem_pPrimeCore_two_of_orderOf hx h
 
 theorem map_centralizer_mk {x : G} (hx : orderOf x = 2) :
     (centralizer ({x} : Set G)).map π = centralizer ({π x} : Set (G ⧸ pPrimeCore 2 G)) := by
@@ -132,7 +127,7 @@ theorem exists_involution_lift_commute {a : G} (ha : orderOf a = 2) {cq : G ⧸ 
 theorem isTwoComponentAt_map {x : G} {K : Subgroup G} (hK : IsTwoComponentAt x K) :
     IsTwoComponentAt (π x) (K.map π) := by
   obtain ⟨hx, hKC, hpc⟩ := hK
-  refine ⟨orderOf_mk_eq_two hx, ?_, ?_⟩
+  refine ⟨OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hx, ?_, ?_⟩
   · rw [← map_centralizer_mk hx]
     exact map_mono hKC
   · have h := GSThmB.OddQuot.isPComponent_map π (GSThmB.OddQuot.not_two_dvd_card_ker (H := G))
@@ -170,10 +165,6 @@ theorem eq_of_isTwoComponentAt_of_map_eq {x : G} {K M : Subgroup G} (hK : IsTwoC
   GSThmB.OddQuot.eq_of_map_eq π (GSThmB.OddQuot.not_two_dvd_card_ker (H := G)) hK.2.1 hM.2.1
     hK.2.2 hM.2.2 h
 
-theorem isPGroup_zpowers_of_orderOf {X : Type*} [Group X] {b : X} (hb : orderOf b = 2) :
-    IsPGroup 2 (zpowers b) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb, pow_one])
-
 theorem mem_coreActionKernel_of_map {x b : G} {K : Subgroup G} (hK : IsTwoComponentAt x K)
     (hb : orderOf b = 2) (hxb : x * b = b * x) (hbK : π b ∈ coreActionKernel (K.map π)) :
     b ∈ coreActionKernel K := by
@@ -181,10 +172,10 @@ theorem mem_coreActionKernel_of_map {x b : G} {K : Subgroup G} (hK : IsTwoCompon
   have hKb : IsTwoComponentAt x (conjugate K b) :=
     ⟨hK.1, conjugate_le_of_mem hK.2.1 hbC, isPComponent_conjugate_subgroupOf hbC hK.2.2⟩
   have hNb : b ∈ normalizer (K : Set G) := by
-    apply mem_normalizer_of_conjugate_eq
+    apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
     apply eq_of_isTwoComponentAt_of_map_eq hKb hK
-    rw [UnbalancedLayer.map_conjugate, conjugate_eq_of_mem_normalizer hbK.1]
-  have hz := isPGroup_zpowers_of_orderOf hb
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom, conjugate_eq_of_mem_normalizer hbK.1]
+  have hz := isPGroup_zpowers_of_orderOf_two hb
   have h1 := GSThmB.OddQuot.map_inf_coreActionKernel (H := G) (X := K) (Y := zpowers b)
     ((zpowers_le).mpr hNb)
   have h2 : π b ∈ (zpowers b ⊓ coreActionKernel K).map π := by
@@ -198,13 +189,13 @@ theorem mem_coreActionKernel_of_map {x b : G} {K : Subgroup G} (hK : IsTwoCompon
 
 theorem map_footeFixed {b : G} {K : Subgroup G} (hb : orderOf b = 2)
     (hbK : b ∈ coreActionKernel K) : (footeFixed K b).map π = footeFixed (K.map π) (π b) := by
-  have hz := isPGroup_zpowers_of_orderOf hb
+  have hz := isPGroup_zpowers_of_orderOf_two hb
   have hA : (K ⊓ centralizer ({b} : Set G)).map π =
       K.map π ⊓ centralizer ({π b} : Set (G ⧸ pPrimeCore 2 G)) := by
     have h := GSThmB.OddQuot.map_inf_centralizer π hz ((zpowers_le).mpr hbK.1)
       (GSThmB.OddQuot.not_two_dvd_card_ker_domRestrict π
         (GSThmB.OddQuot.not_two_dvd_card_ker (H := G)) K)
-    rw [centralizer_zpowers_eq, MonoidHom.map_zpowers, centralizer_zpowers_eq] at h
+    rw [centralizer_zpowers', MonoidHom.map_zpowers, centralizer_zpowers'] at h
     exact h
   have hB : (oddCoreOfCentralizer b).map π = oddCoreOfCentralizer (π b) := by
     have h := GSThmB.OddQuot.map_oddCoreIn π (GSThmB.OddQuot.not_two_dvd_card_ker (H := G))
@@ -234,7 +225,7 @@ theorem exists_footePointedStep_lift (hLB : FooteLBalanceInput) {a : G} {K : Sub
   have hcK : c ∈ coreActionKernel K := mem_coreActionKernel_of_map hK hc hac hcKq
   obtain ⟨B, hBc, -, -, hclB, -⟩ := exists_footeStep hLB hK hc hac hne hcK
   have hmap : B.map π ⊔ conjugate (B.map π) (π a) = Mq ⊔ conjugate Mq (π a) := by
-    rw [← hclq, ← UnbalancedLayer.map_conjugate, ← Subgroup.map_sup, ← hclB, map_conjClosure,
+    rw [← hclq, ← Quasithin.H13.NQRigid.map_conjugate_hom, ← Subgroup.map_sup, ← hclB, map_conjClosure,
       map_footeFixed hc hcK, map_twoLayerOf hc]
   have hπB := isTwoComponentAt_map hBc
   have hπaC : π a ∈ centralizer ({π c} : Set (G ⧸ pPrimeCore 2 G)) :=
@@ -250,7 +241,7 @@ theorem exists_footePointedStep_lift (hLB : FooteLBalanceInput) {a : G} {K : Sub
     refine ⟨c, conjugate B a, rfl, ?_, hK,
       ⟨hc, conjugate_le_of_mem hBc.2.1 haC, isPComponent_conjugate_subgroupOf haC hBc.2.2⟩,
       hac, hne, hcK, ?_⟩
-    · rw [UnbalancedLayer.map_conjugate, h1, conjugate_conjugate_self_of_mul_self hπaa]
+    · rw [Quasithin.H13.NQRigid.map_conjugate_hom, h1, conjugate_conjugate_self_of_mul_self hπaa]
     · rw [hclB, conjugate_conjugate_self_of_mul_self haa, sup_comm]
 
 theorem exists_footePointedReach_lift (hLB : FooteLBalanceInput) {t : G} {L : Subgroup G}

@@ -72,9 +72,9 @@ theorem q4_data [Finite G] (hS : Setup G D)
     have huv := htri.2.2.2.2.1
     have hdab := (hD.commute_mul_iff htri.1 htri.2.1 huvz.1 htri.2.2.2.1 huv).mp
       ((Commute.refl (u * v)).mul_left (hzu.mul_right hzv))
-    have h1 : Commute u' v' := commute_coe_iff.mp huv
-    have h2 : Commute u' d' := commute_coe_iff.mp hdab.1.symm
-    have h3 : Commute v' d' := commute_coe_iff.mp hdab.2.symm
+    have h1 : Commute u' v' := commute_coe_iff_of_subgroup.mp huv
+    have h2 : Commute u' d' := commute_coe_iff_of_subgroup.mp hdab.1.symm
+    have h3 : Commute v' d' := commute_coe_iff_of_subgroup.mp hdab.2.symm
     have h1' := h1.symm; have h2' := h2.symm; have h3' := h3.symm
     intro s hs t ht _
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ht
@@ -107,12 +107,12 @@ theorem q4_data [Finite G] (hS : Setup G D)
     exact T₀.mul_mem (T₀.mul_mem (hmemT u' (by simp)) (hmemT v' (by simp))) (hmemT d' (by simp))
   obtain ⟨-, hB'⟩ := CentralQuot.quot_facts hz'c (Subtype.ext hzz) hSH (fun h => hzD h.1) hdiscH
     hu'L hv'L (fun h => htri.2.2.2.1 (congrArg Subtype.val h))
-    (commute_coe_iff.mp htri.2.2.2.2.1) hd'L
+    (commute_coe_iff_of_subgroup.mp htri.2.2.2.2.1) hd'L
   have hB := CentralQuot.isBenderGroup_zStar (Subtype.ext hzz) hB'
   set Q : Sylow 2 (H ⧸ zStar H) := T₀.mapSurjective (QuotientGroup.mk'_surjective (zStar H))
   have hcard := CentralQuot.card_center_sylow_le hz'c (Subtype.ext hzz) hSH (fun h => hzD h.1)
     hdiscH hu'L hv'L (fun h => htri.2.2.2.1 (congrArg Subtype.val h))
-    (commute_coe_iff.mp htri.2.2.2.2.1) hd'L hO2' T₀ hzT Q (Sylow.coe_mapSurjective _ _)
+    (commute_coe_iff_of_subgroup.mp htri.2.2.2.2.1) hd'L hO2' T₀ hzT Q (Sylow.coe_mapSurjective _ _)
   have hle : (localSet D ((u * v * w) ^ n) ∩ (T₀ : Set H)).ncard ≤ 3 := by
     rw [← h3, ← Set.ncard_image_of_injective _ H.subtype_injective]
     refine Set.ncard_le_ncard ?_ (Set.toFinite _)

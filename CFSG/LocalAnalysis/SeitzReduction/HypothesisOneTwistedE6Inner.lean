@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6InnerBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -173,7 +175,7 @@ theorem highRoot_mem_closure_odd [CharP K 2] {f : ℕ} (hf : 2 ≤ f) [Finite K]
       c * t = t * c ∧ Odd (orderOf c)} := by
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨hxr, hxΓ⟩ := Subgroup.mem_inf.1 hx
-  rw [CFSG.LieType.Chevalley.rootSpan_singleton] at hxr
+  rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hxr
   obtain ⟨c, hc⟩ := mem_rootSubgroup.1 hxr
   have hF := ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 hxΓ).2
   rw [← hc, twistHom_pinnedX_eq_of_charTwo h2 _ isRoot_e6HighestRoot,
@@ -195,7 +197,7 @@ theorem highRoot_mem_closure_odd [CharP K 2] {f : ℕ} (hf : 2 ≤ f) [Finite K]
   obtain ⟨hε, hcomm⟩ := (simply_laced_root_commutator_unit.{0} TwistTag.E6.tag
     (Or.inr (Or.inl rfl)) hβ he hβe hβe').1 (hsum.symm ▸ isRoot_e6HighestRoot)
   have hε1 : (commConst TwistTag.E6.tag β e (1, 1) : K) = 1 := by
-    refine eq_one_of_mul_self_eq_one_of_two_eq_zero h2 ?_
+    refine eq_one_of_mul_self_eq_one_char_two h2 ?_
     rcases hε with h | h <;> simp [h]
   have e1 : pinnedX TwistTag.E6.tag K e6HighestRoot c =
       ⁅pinnedX TwistTag.E6.tag K β 1, pinnedX TwistTag.E6.tag K e c⁆ := by
@@ -218,7 +220,7 @@ theorem highRoot_mem_closure_odd [CharP K 2] {f : ℕ} (hf : 2 ≤ f) [Finite K]
     refine orbit_mem_closure_odd hf hK hσ ht ⟨α, hα, rfl⟩
       (fun β hβ => by rw [hO, Finset.mem_singleton] at hβ; rw [hβ]; exact hαp)
       (by rw [hO, Finset.mem_singleton]; exact fun h => hαr h.symm) (Subgroup.mem_inf.2 ⟨?_, hyΓ⟩)
-    rw [hO, Finset.coe_singleton, CFSG.LieType.Chevalley.rootSpan_singleton, hyd]
+    rw [hO, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton, hyd]
     exact mem_rootSubgroup.2 ⟨d, rfl⟩
   have hy₁ := hy hβ hβp hβρ hβr (y := y₁) rfl (Subgroup.mem_inf.1 hmemβ).2
   have hy₂ := hy he hep heρ her (y := y₂) rfl (Subgroup.mem_inf.1 hmeme).2
@@ -241,7 +243,7 @@ theorem posRoots_twistedE6_facts :
           a • α + b • β ∈
             {α : Fin TwistTag.E6.tag.rank → ℤ | IsRoot TwistTag.E6.tag α ∧ 0 < height α}) := by
   refine ⟨fun α hα => hα, fun α hα => ⟨hα.1.permLattice TwistTag.E6.cartan_perm,
-    by rw [height_permLattice]; exact hα.2⟩, fun α hα β hβ a b ha hb hr => ⟨hr, ?_⟩⟩
+    by rw [ToralSign.height_permLattice]; exact hα.2⟩, fun α hα β hβ a b ha hb hr => ⟨hr, ?_⟩⟩
   rw [height_nsmul_add_nsmul]
   have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
@@ -322,7 +324,7 @@ theorem sq_eq_one_of_commute_odd [CharP K 2] {f : ℕ} (hf : 2 ≤ f) [Finite K]
       fun h => hne (Set.mem_singleton_iff.2 h)
     exact hbβ (hβB b ⟨hbC, hbr⟩)
   have h2 := rootSpan_mono hsub h1
-  rw [CFSG.LieType.Chevalley.rootSpan_singleton] at h2
+  rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at h2
   obtain ⟨c, hcz⟩ := mem_rootSubgroup.1 h2
   refine Subtype.ext ?_
   rw [SubgroupClass.coe_pow, OneMemClass.coe_one, ← hcz, sq, ← pinnedX_add,
@@ -383,7 +385,7 @@ theorem innerCentralizerCriterion_of_fixedHeightSeries_twistedE6 {f : ℕ} (hf :
             c * ⟨u, hu⟩) → u ^ 2 = 1) :
     InnerCentralizerCriterion t := by
   refine innerCentralizerCriterion_of_pointwise
-    (CFSG.ComponentClassification.UnbalancedCatalog.conj_injective
+    (conj_injective_of_center_bot
       (exceptional_fixed_center_trivial TwistTag.E6 K σ))
     (V := (heightSeries TwistTag.E6.tag K h).subgroupOf
       (graphFixedRootGroup TwistTag.E6 K σ.toRingHom))

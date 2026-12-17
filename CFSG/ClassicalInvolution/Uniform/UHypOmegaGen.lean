@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Uniform.USylow
 public import CFSG.ClassicalInvolution.Uniform.UStand
 public import CFSG.ClassicalInvolution.AschTight.HypOmegaGenMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem hypOmegaGenU_of_modU (hc : t.Cert) {Ω : Set (Subgroup G)} (h : HypOmega
   conjInvariant := h.conjInvariant
   omega1 K hK := by
     obtain ⟨z, hz⟩ := h.classical K hK
-    obtain ⟨P, hP⟩ := exists_isSylow2In K
+    obtain ⟨P, hP⟩ := Sec7.exists_isSylow2In K
     exact ⟨⟨z, hz.isUniqueInvolution hc⟩, P, hP, hz.not_isMulCommutative_sylow hc hP⟩
   omega2 K hK := by
     obtain ⟨z, hz⟩ := h.classical K hK
@@ -32,10 +33,6 @@ theorem hypOmegaGenU_of_modU (hc : t.Cert) {Ω : Set (Subgroup G)} (h : HypOmega
     exact hz.natCard_isSylow2In_eq_of_members hw hP hQ
   omega4 := h.omega4
   omega5 := h.omega5
-
-theorem hypOmegaGen_of_mod_via_U {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
-    {Ω : Set (Subgroup G)} (h : HypOmegaMod p f Ω) : HypOmegaGen Ω :=
-  hypOmegaGenU_of_modU (MemberType.cert_sl2 p f) ((hypOmegaModU_iff_hypOmegaMod hp2 hq).mpr h)
 
 theorem hypOmegaGen_conjClass (hc : t.Cert) {K₀ : Subgroup G} {z₀ : G}
     (h₀ : IsClassicalMemberU t K₀ z₀) (hint : IsIntrinsicU t K₀ z₀)
@@ -54,7 +51,7 @@ theorem omega5At_of_twoElementsNormalize {K : Subgroup G} {z : G}
     exact this
   have hvk : a * k * a⁻¹ = v := by rw [hk]; group
   have hk2 : IsPGroup 2 (Subgroup.zpowers k) := by
-    have := AscHypOmega.isPGroup_zpowers_conj hv2 a⁻¹
+    have := isPGroup_zpowers_conj hv2 a⁻¹
     rw [inv_inv] at this
     exact this
   have hkz : k ∉ Subgroup.zpowers z := by
@@ -84,3 +81,18 @@ theorem hypOmegaGen_conjClass_of_twoElementsNormalize (hc : t.Cert) {K₀ : Subg
   hypOmegaGen_conjClass hc h₀ hint (omega5At_of_twoElementsNormalize h₀ h3)
 
 end CFSG.ClassicalInvolution.Uniform
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6D
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Uniform
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem hypGen_of_modU {Ω : Set (Subgroup G)} (h : HypOmegaModU (.sl2 3 1) Ω) : HypOmegaGen Ω :=
+  hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) h
+
+end CFSG.ClassicalInvolution.Q3.Q3T6D

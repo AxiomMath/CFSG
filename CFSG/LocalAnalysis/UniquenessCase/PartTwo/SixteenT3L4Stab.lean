@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3L4Cover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Zc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -16,19 +18,11 @@ section Elementwise
 
 variable {G : Type} [Group G]
 
-private theorem s16t_l4_comm_mul_of_commute {x y w : G} (h : x * ⁅y, w⁆ = ⁅y, w⁆ * x) :
-    ⁅x * y, w⁆ = ⁅y, w⁆ * ⁅x, w⁆ := by
-  have h1 : ⁅x * y, w⁆ = (x * ⁅y, w⁆ * x⁻¹) * ⁅x, w⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [h1, h]
-  group
-
 theorem s16t_l4_comm_commutator {Y V₀ : Subgroup G} (hY : ∀ y ∈ Y, ∀ u ∈ V₀, y * u = u * y)
     (hV₀ : ∀ a ∈ V₀, ∀ b ∈ V₀, a * b = b * a) {w x y : G} (hx : x ∈ Y) (hy : y ∈ Y)
     (hxw : ⁅x, w⁆ ∈ V₀) (hyw : ⁅y, w⁆ ∈ V₀) : ⁅⁅x, y⁆, w⁆ = 1 := by
   have hmul : ∀ a ∈ Y, ∀ b ∈ Y, ⁅b, w⁆ ∈ V₀ → ⁅a * b, w⁆ = ⁅b, w⁆ * ⁅a, w⁆ :=
-    fun a ha b _ hbw => s16t_l4_comm_mul_of_commute (hY a ha _ hbw)
+    fun a ha b _ hbw => tim77_commutator_mul_left (hY a ha _ hbw)
   have hinv : ∀ a ∈ Y, ⁅a, w⁆ ∈ V₀ → ⁅a⁻¹, w⁆ = ⁅a, w⁆⁻¹ := by
     intro a ha haw
     have h1 : ⁅a⁻¹ * a, w⁆ = a⁻¹ * ⁅a, w⁆ * a * ⁅a⁻¹, w⁆ := by
@@ -57,7 +51,7 @@ theorem s16t_l4_comm_conj {Y V₀ : Subgroup G} (hY : ∀ y ∈ Y, ∀ u ∈ V�
     {w x z : G} (hx : x ∈ Y) (hz : z ∈ Y) (hxw : ⁅x, w⁆ ∈ V₀) (hzw : ⁅z, w⁆ = 1) :
     ⁅x * z * x⁻¹, w⁆ = 1 := by
   have hmul : ∀ a ∈ Y, ∀ b ∈ Y, ⁅b, w⁆ ∈ V₀ → ⁅a * b, w⁆ = ⁅b, w⁆ * ⁅a, w⁆ :=
-    fun a ha b _ hbw => s16t_l4_comm_mul_of_commute (hY a ha _ hbw)
+    fun a ha b _ hbw => tim77_commutator_mul_left (hY a ha _ hbw)
   have hinv : ⁅x⁻¹, w⁆ = ⁅x, w⁆⁻¹ := by
     have h1 : ⁅x⁻¹ * x, w⁆ = x⁻¹ * ⁅x, w⁆ * x * ⁅x⁻¹, w⁆ := by
       simp only [commutatorElement_def]
@@ -98,7 +92,7 @@ theorem s16t_l4_ptStab_perfect {W : Type} [CommGroup W] [Finite W] {H : Subgroup
     · rintro ⟨⟨h⟩⟩
       obtain ⟨a, b, hab⟩ := GoldS146P.sl_nonabelian 3 le_rfl
       exact hab (h a b)
-    · rw [close16_card_sl_three_two]
+    · rw [E9P2.FinL3.card_sl3]
       norm_num
   have h := hq.opp_perfect
   rwa [hpt.opp] at h

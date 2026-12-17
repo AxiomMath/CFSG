@@ -65,7 +65,7 @@ theorem mem_deltaAt_iff_frame {i : Fin 5} {a : G ⧸ c.G1} {m n : G ⧸ c.G2} {g
         rwa [c.stab_x0] at h1
       · have h2 : g⁻¹ * g' ∈ stabilizer G c.l0 := MulAction.mem_stabilizer_iff.2 (by
           rw [mul_smul, hl', ← hl, inv_smul_smul])
-        rwa [show stabilizer G c.l0 = c.G2 from stabilizer_mk_one c.G2] at h2
+        rwa [show stabilizer G c.l0 = c.G2 from MulAction.stabilizer_quotient c.G2] at h2
     have e : g⁻¹ • n = (g⁻¹ * g') • (g'⁻¹ • n) := by
       rw [← mul_smul]
       group
@@ -121,7 +121,7 @@ theorem eq_of_onL (hLU : Stmt5_LineU) (hJ : HypJ4 G z) {a b : G ⧸ c.G1} {m n :
     simpa using inv_mem this
   have hl : (h : G) • c.l0 = c.l0 := by
     have : (h : G) ∈ stabilizer G c.l0 := by
-      rw [show stabilizer G c.l0 = c.G2 from stabilizer_mk_one c.G2]
+      rw [show stabilizer G c.l0 = c.G2 from MulAction.stabilizer_quotient c.G2]
       exact hhG2
     exact MulAction.mem_stabilizer_iff.1 this
   have hn : g⁻¹ • n = c.l0 := by rw [← hh, hl]

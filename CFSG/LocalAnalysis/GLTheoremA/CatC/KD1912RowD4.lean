@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoProj
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalD4Eight
 public import CFSG.LieType.ChevTwo.OutDataOrth
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +41,7 @@ theorem gLAPPrimeCoreOf_fixSub_matrixProjectiveDerived_four_eq_bot {K : Type} [F
     [Finite K] (hK : Nat.card K = 2)
     {x : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))} (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) : GLAPPrimeCoreOf 3 (fixSub x) = ⊥ := by
-  have : CharP K 2 := CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two.charP_two hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hd : 0 < 2 * 4 := by norm_num
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
   have hpar : CFSG.GroupTheory.WeirSylow.IsPlusType (coordinateQuadPlus 4 K) ↔
@@ -60,14 +62,14 @@ theorem gLAPPrimeCoreOf_fixSub_matrixProjectiveDerived_four_eq_bot {K : Type} [F
         (K := K) (g := MulAut.congr φ.symm g) (by rwa [MulEquiv.orderOf_eq])
     refine ⟨MulAut.congr φ β₀, ?_⟩
     rwa [map_mul, map_mul, map_inv,
-      CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.congr_symm_congr]
+      congr_symm_congr]
   have hcore : NoNormalCop 3 (fixSub x) := by
     by_cases hxE : x ∈ matrixProjectiveImage (coordinateQuadPlus 4 K)
     · exact (CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two.coreFreeAt_of_mem_matrixProjectiveImage
         hK hd hQ hT hpar (by norm_num) hE hxE hx3 hx1).1
     · exact (CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.d4TrialityCoreFree_holds
         K (by rw [hK]; decide) x hx3 hxE).1
-  exact CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.core_eq_bot_of_noNormalPPrime
+  exact AQ2.core_eq_bot_of_noNormalPPrime
     Nat.prime_three hcore
 
 theorem oddCoreFact_three_matrixProjectiveDerived_four {K : Type} [Field K] [Finite K]

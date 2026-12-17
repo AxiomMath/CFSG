@@ -10,13 +10,6 @@ open Subgroup CFSG CFSG.ABGLocalTools
 
 namespace CompNC
 
-theorem exists_sylow_of_isSylowOf_top {A : Type*} [Group A] [Finite A] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup A} (h : IsSylowOf p P ⊤) : ∃ Q : Sylow p A, (Q : Subgroup A) = P := by
-  rw [isSylowOf_iff] at h
-  obtain ⟨-, hP, hdvd⟩ := h
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hP.toSylow hdvd, IsPGroup.toSylow_coe hP hdvd⟩
-
 end CompNC
 
 theorem AFrame.exists_comp_nc {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup A}
@@ -32,7 +25,7 @@ theorem AFrame.exists_comp_nc {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : 
     refine sSup_le fun K hK => ?_
     exact Subgroup.le_centralizer_iff.mp (hcon K hK)
   have hle : pCore 2 A ≤ Sb := by
-    obtain ⟨Q, hQ⟩ := CompNC.exists_sylow_of_isSylowOf_top hfr.sylow
+    obtain ⟨Q, hQ⟩ := RankThree.PartTwo.Sec9.exists_sylow_coe_eq hfr.sylow
     rw [← hQ]
     exact IsPGroup.le_sylow_of_normal pCore_isPGroup Q
   have hO : pCore 2 A ≤ centralizer (Vb : Set A) := by

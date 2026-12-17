@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiFusion
 public import CFSG.GF2Type.Aschbacher1976Common.NotZStar
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiHat
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiTwist
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -187,7 +189,7 @@ theorem exists_conj_ne (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b *
     have hxC : g * z * g⁻¹ ∈ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hg
     have h2 : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
-      rw [show (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, zz_one hz]
+      rw [show (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, mul_self_eq_one_of_orderOf_eq_two hz]
       group
     obtain ⟨c, hc, hcA⟩ := Y.exists_conj_mem_A_of_mem_C P hP hxC h2
     by_contra hne
@@ -201,7 +203,7 @@ theorem exists_conj_ne (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b *
         _ = c⁻¹ * z * c := by rw [h]
         _ = z := by rw [mul_assoc, ← hcz, ← mul_assoc, inv_mul_cancel, one_mul]
     exact hno _ hcA hne' hconj
-  obtain ⟨N, hN, hNodd, hNc⟩ := CFSG.ZStar.glauberman_zStar G z hz1 (zz_one hz) hisolated
+  obtain ⟨N, hN, hNodd, hNc⟩ := CFSG.ZStar.glauberman_zStar G z hz1 (mul_self_eq_one_of_orderOf_eq_two hz) hisolated
   exact CFSG.GF2Type.Aschbacher1976Common.not_inZStar_of_isSimpleGroup hnab hz ⟨N, hN, hNodd, hNc⟩
 
 omit [Finite G] in

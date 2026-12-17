@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,10 +19,10 @@ theorem mem_innerPart_of_conj_mem [Finite S] (hZ : center S = ⊥) {α : MulAut 
     {R : Subgroup (MulAut S)} (hRodd : Odd (Nat.card R)) (hRi : ∀ r ∈ R, r * α = α * r)
     {g : S} (hg : MulAut.conj g ∈ R) : g ∈ innerPart α R := by
   refine mem_inf.2 ⟨subset_closure ⟨?_, ?_⟩, hg⟩
-  · apply conj_injective hZ
-    rw [conj_apply_eq, ← hRi _ hg, mul_inv_cancel_right]
-  · rw [← orderOf_injective _ (conj_injective hZ) g]
-    exact odd_orderOf_of_mem hRodd hg
+  · apply conj_inj_of_center_bot hZ
+    rw [StandardType.conj_apply_mulAut, ← hRi _ hg, mul_inv_cancel_right]
+  · rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) g]
+    exact ABGTheoremB.odd_orderOf_of_mem hRodd hg
 
 theorem innerPart_eq_bot [Finite S] (hZ : center S = ⊥) {α : MulAut S}
     {R : Subgroup (MulAut S)} (hRodd : Odd (Nat.card R))
@@ -92,7 +96,7 @@ theorem outerCoreTrivAt_of_component [Finite S] (hZ : center S = ⊥) {α : MulA
       r ∈ (MulAut.conj : S →* MulAut S).range) :
     OuterCoreTrivAt α :=
   outerCoreTrivAt_of_inner hZ hO fun _ hRodd hRi hRc r hr =>
-    hinn r (odd_orderOf_of_mem hRodd hr) (hRi r hr) fun _ hy =>
+    hinn r (ABGTheoremB.odd_orderOf_of_mem hRodd hr) (hRi r hr) fun _ hy =>
       fix_of_isComponentOf hRi hRc hZ hRodd hr hX hy
 
 theorem outerCoreAt_of_component [Finite S] (hZ : center S = ⊥) {α : MulAut S}
@@ -105,19 +109,19 @@ theorem outerCoreAt_of_component [Finite S] (hZ : center S = ⊥) {α : MulAut S
   intro R hRodd hRi hRc r₁ h₁ r₂ h₂
   have hfix : ∀ r ∈ R, ∀ y ∈ X, r y = y := fun r hr _ hy =>
     fix_of_isComponentOf hRi hRc hZ hRodd hr hX hy
-  obtain ⟨g₁, rfl⟩ := hinn r₁ (odd_orderOf_of_mem hRodd h₁) (hRi r₁ h₁) (hfix r₁ h₁)
-  obtain ⟨g₂, rfl⟩ := hinn r₂ (odd_orderOf_of_mem hRodd h₂) (hRi r₂ h₂) (hfix r₂ h₂)
+  obtain ⟨g₁, rfl⟩ := hinn r₁ (ABGTheoremB.odd_orderOf_of_mem hRodd h₁) (hRi r₁ h₁) (hfix r₁ h₁)
+  obtain ⟨g₂, rfl⟩ := hinn r₂ (ABGTheoremB.odd_orderOf_of_mem hRodd h₂) (hRi r₂ h₂) (hfix r₂ h₂)
   have hg₁ := mem_innerPart_of_conj_mem hZ hRodd hRi h₁
   have hg₂ := mem_innerPart_of_conj_mem hZ hRodd hRi h₂
   have hle : oddFixed α ≤ fixedSubgroup α := (closure_le _).2 fun s hs => hs.1
   have hf₁ : α g₁ = g₁ := hle (mem_inf.1 hg₁).1
   have hf₂ : α g₂ = g₂ := hle (mem_inf.1 hg₂).1
   have ho₁ : Odd (orderOf g₁) := by
-    rw [← orderOf_injective _ (conj_injective hZ) g₁]
-    exact odd_orderOf_of_mem hRodd h₁
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) g₁]
+    exact ABGTheoremB.odd_orderOf_of_mem hRodd h₁
   have ho₂ : Odd (orderOf g₂) := by
-    rw [← orderOf_injective _ (conj_injective hZ) g₂]
-    exact odd_orderOf_of_mem hRodd h₂
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) g₂]
+    exact ABGTheoremB.odd_orderOf_of_mem hRodd h₂
   have hc := hab g₁ g₂ hf₁ hf₂ ho₁ ho₂ (fun y hy => hfix _ h₁ y hy)
     (fun y hy => hfix _ h₂ y hy)
   rw [← map_mul, ← map_mul, hc]

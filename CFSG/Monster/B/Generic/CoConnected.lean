@@ -65,7 +65,7 @@ theorem locally_coconnected_graph_complement_connected {V : Type*} [Nonempty V]
     hsplit u y v hy hv hyA huv
   obtain ⟨e, he⟩ := hedge u
   induction e using Sym2.ind with
-  | h y z =>
+  | mk y z =>
     rw [SimpleGraph.mem_edgeSet] at he
     exact hsplit y u z (X.adj_symm y.2) (by simpa using he) (SimpleGraph.Reachable.refl u)
       (hout z z.2)

@@ -21,8 +21,6 @@ theorem loc_vec : ∀ c ∈ [(1 : Equiv.Perm (Fin 4)), d₁, d₂, d₃], ∀ V 
     c = 1 ∧ (V = 0 ∨ V = fun _ => 1) := by
   decide +kernel
 
-theorem d1_fixed_free : ∀ i : Fin 4, d₁ i ≠ i := by decide
-
 theorem exists_kList_d₁ : ∃ k ∈ kList, k.perm = d₁ := by decide +kernel
 theorem exists_kList_d₂ : ∃ k ∈ kList, k.perm = d₂ := by decide +kernel
 theorem exists_kList_d₃ : ∃ k ∈ kList, k.perm = d₃ := by decide +kernel
@@ -111,7 +109,7 @@ theorem cent_pair (ι : Fin 4 ↪ Fin 5) {x : AEQ 5}
       have := congrArg (fun f : Equiv.Perm (Fin 5) => f (ι i)) hc
       simpa using this
     rw [embedPerm_apply, embedPerm_of_not_mem ι d₁ hy] at e1
-    exact d1_fixed_free i (ι.injective (w.perm.injective e1))
+    exact TwinThinPf.d₁_ne i (ι.injective (w.perm.injective e1))
   set c := localPerm ι w.perm hmap with hcdef
   have hspec : ∀ i, w.perm (ι i) = ι (c i) := localPerm_spec ι w.perm hmap
   have hcomm_c : ∀ a ∈ kList ++ kStarList, c * a.perm = a.perm * c := by

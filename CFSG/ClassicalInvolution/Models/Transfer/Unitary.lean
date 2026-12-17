@@ -29,7 +29,7 @@ theorem exists_scalar_of_mem_center_su (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 �
     (pair_ne_three_two_of_five_le hq)).2
   let e := MulEquiv.subgroupCongr (SUid_eq_statedSU hK n)
   have hz' : e z ∈ Subgroup.center (StatedSU n (p ^ f) K) := by
-    rw [← map_center_mulEquiv e]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
     exact ⟨z, hz, rfl⟩
   rw [hZ, Subgroup.mem_subgroupOf] at hz'
   obtain ⟨c, hc⟩ := hz'
@@ -65,7 +65,7 @@ theorem not_mem_center_of_isLongRootSU2 (hn3 : 3 ≤ n) {hn : 2 ≤ n}
     {L : Subgroup (Su K p f n)} {i : Su K p f n} (h : IsLongRootSU2 K p f hn L i) :
     i ∉ Subgroup.center (Su K p f n) := by
   intro hc
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hdim := h.finrank_minusSpaceSU h2
   rcases eq_one_or_suMat_eq_neg_one hK hq hn3 hc h.mul_self with h1 | h1
   · have := (h.isClassicalSL2 hK hp).orderOf_eq_two
@@ -95,7 +95,7 @@ theorem eq_of_map_eq_of_isLongRootSU2 (hn3 : 3 ≤ n) {hn : 2 ≤ n}
     (h₂ : IsLongRootSU2 K p f hn L₂ i₂) {X : Type*} [Group X] {θ : Su K p f n →* X}
     (hker : θ.ker ≤ Subgroup.center (Su K p f n)) (hlift : n ≠ 4 ∨ KerInvolutionFree θ)
     (hθ : θ i₁ = θ i₂) : i₁ = i₂ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hz : i₁ * i₂⁻¹ ∈ θ.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hθ, mul_inv_cancel]
   have hzi : i₁ = (i₁ * i₂⁻¹) * i₂ := by rw [inv_mul_cancel_right]
@@ -181,7 +181,7 @@ theorem IsLongRootSU2Image.eq_of_involution_eq (hn3 : 3 ≤ n)
   obtain ⟨L₂, i₂, h₂, rfl, hθ₂⟩ := h₂
   have := eq_of_map_eq_of_isLongRootSU2 hK hp hq hn3 h₁ h₂ hker hlift (hθ₁.trans hθ₂.symm)
   subst this
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   exact congrArg (Subgroup.map θ)
     ((h₁.eq_longRootGroupSU h2).trans (h₂.eq_longRootGroupSU h2).symm)
 
@@ -211,7 +211,7 @@ theorem map_mem_normalizer_of_isLongRootSU2 {L : Subgroup (Su K p f n)} {i : Su 
     (h : IsLongRootSU2 K p f hn L i) {g : Su K p f n}
     (hg : g ∈ Subgroup.centralizer ({i} : Set (Su K p f n))) :
     θ g ∈ Subgroup.normalizer ((L.map θ : Subgroup X) : Set X) :=
-  map_mem_normalizer θ ((h.isClassicalSL2 hK hp).centralizer_le_normalizer hg)
+  StandardType.mem_normalizer_map_aux θ ((h.isClassicalSL2 hK hp).centralizer_le_normalizer hg)
 
 omit hK hp hq in
 theorem IsLongRootSU2Image.conj (hsurj : Function.Surjective θ) {L' : Subgroup X} {i' : X}

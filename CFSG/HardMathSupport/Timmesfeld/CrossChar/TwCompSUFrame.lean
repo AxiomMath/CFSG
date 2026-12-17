@@ -135,7 +135,7 @@ theorem exists_frame_of_typeA_T_of_prime (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .
   obtain ⟨ψ, σ, hψ, hσ⟩ := exists_frame_of_path hτ K (List.nodup_iff_injective_get.1 hnd) hG hA2 v
   refine ⟨P.length + 1, ψ, σ, by omega, hψ, fun a b hab => ?_, ?_⟩
   · rw [mul_one]
-    exact CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (hψ.isRoot a b hab)
+    exact Dickson.Sec6.I1431.excOth_iform_self hτ (hψ.isRoot a b hab)
   · rw [hi', hCP, hσ]
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar

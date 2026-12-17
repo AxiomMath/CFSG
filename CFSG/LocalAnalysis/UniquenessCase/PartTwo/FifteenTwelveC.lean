@@ -149,11 +149,11 @@ theorem s15_Twelve_count (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     ∑ Z ∈ S, E3.mQuot (fSub15 D.M V₀ V hV L Z) (kSub15 D.M V₀ V hV L Y Z) ≤
       E3.mQuot V (centralizer (Y : Set G)) := by
   classical
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hYV : Y ≤ normalizer (V : Set G) :=
     fun y hy => h.hyp125.pairFacts.le_normalizer (hY hy)
   have hYV₁ : Y ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    fun y hy => s15_Infra_le_normalizer_v1Sub h.hyp125 hV (hY hy)
+    fun y hy => s15_LP_le_normalizer_v1Sub h.hyp125 hV (hY hy)
   have hYstab : Y ≤ stabTil (v1Sub D.M V₀ V hV L) V := le_stabTil hYV hYV₁
   obtain ⟨hind_set, hspan⟩ := fifteen_two_directSum D h1217 h hV hL
   let 𝓤 : Set (Subgroup (vStar D.M V₀ V hV L)) := wStarConj D.M V₀ V hV L
@@ -180,7 +180,7 @@ theorem s15_Twelve_count (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     have himg : imgTil (v1Sub D.M V₀ V hV L) V hV
         (fSub15 D.M V₀ V hV L (conjSubgroup (wSub V₀ V hV L) m)) =
         imgTil (v1Sub D.M V₀ V hV L) V hV (conjSubgroup (wSub V₀ V hV L) m) :=
-      s15_Infra_imgTil_sup_left hV (s15_Tools_conj_wSub_le D h.hyp125 hV hm) hV₁V
+      WeakClosure81.imgTil_sup_V₀ hV (s15_Tools_conj_wSub_le D h.hyp125 hV hm) hV₁V
     rwa [himg] at hle
   have hfix : Ch = ⨆ i : 𝓤, ((i : Subgroup (vStar D.M V₀ V hV L)) ⊓ Ch) := by
     refine le_antisymm ?_ (iSup_le fun i => inf_le_right)
@@ -191,7 +191,7 @@ theorem s15_Twelve_count (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     exact hle
   have hPtop : IsPGroup 2 (⊤ : Subgroup (vStar D.M V₀ V hV L)) :=
     isPGroup_two_of_sq_eq_one fun g =>
-      Subtype.ext (s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+      Subtype.ext (s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
         (g : vStar D.M V₀ V hV L))
   have hper : ∀ i : 𝓤, b (i : Subgroup (vStar D.M V₀ V hV L)) +
       rk ↥((i : Subgroup (vStar D.M V₀ V hV L)) ⊓ Ch) =
@@ -265,7 +265,7 @@ theorem s15_Twelve_count (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
       (F := fSub15 D.M V₀ V hV L Z) (K := kSub15 D.M V₀ V hV L Y Z) hV hV₁K inf_le_left hFZ
     have h1 : imgTil (v1Sub D.M V₀ V hV L) V hV (fSub15 D.M V₀ V hV L Z) =
         imgTil (v1Sub D.M V₀ V hV L) V hV Z :=
-      s15_Infra_imgTil_sup_left hV hzV hV₁V
+      WeakClosure81.imgTil_sup_V₀ hV hzV hV₁V
     have h2 : imgTil (v1Sub D.M V₀ V hV L) V hV (kSub15 D.M V₀ V hV L Y Z) =
         imgTil (v1Sub D.M V₀ V hV L) V hV Z ⊓ Ch := by
       rw [show kSub15 D.M V₀ V hV L Y Z = fSub15 D.M V₀ V hV L Z ⊓

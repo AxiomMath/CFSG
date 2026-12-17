@@ -10,6 +10,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -129,7 +133,7 @@ theorem centralizer_decomp_frame_four {K V : Type} [Field K] [Finite K] [CharP K
         leviFix (elementaryGroup Q) (framePair F k true) (flipPair (framePair F l true)) := by
     refine le_antisymm (fun g hg => ?_) (sup_le hLa hLb)
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_card_le hLa hLb hab hdisj hcard' g hg
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   have hRE : rootRadical Q (framePair F j t) (smulPair (framePair F i s) hc) ≤ σ.range :=
     hσE ▸ rootRadical_le_elementaryGroup h₁₂
   have hL₁E : leviFix (elementaryGroup Q) (framePair F j t) (smulPair (framePair F i s) hc) ≤
@@ -229,7 +233,7 @@ theorem centralizer_decomp_frame_four {K V : Type} [Field K] [Finite K] [CharP K
       CFSG.IsQuasisimple L ∧ Subgroup.center L = ⊥ :=
     fun L e => ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hSL, by
       rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm,
-        center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]⟩
+        ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]⟩
   obtain ⟨hAq, hAZ⟩ := qz L₁ eA
   obtain ⟨hB₁q, hB₁Z⟩ := qz B₁ eB₁
   obtain ⟨hB₂q, hB₂Z⟩ := qz B₂ eB₂
@@ -351,7 +355,7 @@ theorem isSolvable_centralizer_frame_four_two {K V : Type} [Field K] [Finite K] 
     (L₁.equivMapOfInjective σ hσ).trans
       ((MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hL₁E)).trans
         (leviFixEquiv (framePair F j t) (smulPair (framePair F i s) hc) h₁₂ hEich))
-  obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+  obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
   have hL₁card : Nat.card L₁ = 6 := by
     rw [Nat.card_congr (eA.trans e3).toEquiv, card_perm_three]
   have eL₂ : ↥L₂ ≃* omFix Q (framePair F j t) (smulPair (framePair F i s) hc) :=

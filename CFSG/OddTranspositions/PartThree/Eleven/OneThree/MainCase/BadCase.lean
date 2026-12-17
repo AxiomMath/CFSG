@@ -8,7 +8,6 @@ import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.WreathKey
 import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.OFourLine
 import CFSG.OddTranspositions.PartThree.EightEight.ClosedBlocks
 import CFSG.OddTranspositions.FaithfulBlocks
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc72Lift

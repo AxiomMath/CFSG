@@ -35,7 +35,7 @@ theorem rbar_ne_of_linCase (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} {ht : t âˆ
   intro hR
   have h1 := Submodule.finrank_mono (S11.Vt_le_span_of_Rbar_eq H C hR)
   have h2 := finrank_span_singleton (K := ZMod 2)
-    (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
+    (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
   have h3 := hL.two_le_finrank
   omega
 

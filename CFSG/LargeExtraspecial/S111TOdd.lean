@@ -45,12 +45,6 @@ open Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem eq_one_of_pow_two_pow_of_odd {a : H} {m n : ℕ} (ha : a ^ (2 ^ n) = 1) (hm : Odd m)
-    (ham : a ^ m = 1) : a = 1 := by
-  have hcop : Nat.Coprime (2 ^ n) m := Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hm)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one ha)
-    (orderOf_dvd_of_pow_eq_one ham))
-
 variable [Finite H]
 
 theorem le_of_oddCore_eq_bot {Y N R : Subgroup H} (hNR : N ≤ R) (hRY : R ≤ Y)

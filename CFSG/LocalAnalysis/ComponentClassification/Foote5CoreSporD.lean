@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreSporBasic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ4CoverCert
 public import CFSG.Sporadic.Schreier.J4SCatalogU
 public import CFSG.Sporadic.ONOddCore.ONan
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem coreCondition_J4
     {a : K} (ha : orderOf a = 2) {Y : Subgroup K} (hY : IsPComponent 2 Y)
     (θ : Y ⧸ Open.fusionZStar Y ≃* NativeSporadic.Carrier .J4) :
     ⁅⁅oddCoreOfCentralizer a, oddCoreOfCentralizer a⁆, Y⁆ ≤ pPrimeCore 2 K :=
-  (commutator_mono (commutator_self_le _) le_rfl).trans
+  (commutator_mono (sd_commutator_self_le _) le_rfl).trans
     (coreCondition_of_sporadic_lift CatalogueU.sporadicOddCoreFree_J4
       (RankTwoSporadic.oddMultiplier_of_noPerfectDoubleCover
         RankTwoSporadic.J4.j4NoDoubleCover_checked) ha hY θ)

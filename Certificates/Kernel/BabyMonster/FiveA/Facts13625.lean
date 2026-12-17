@@ -24,24 +24,8 @@ local notation "MZ" => stripMat CFSG.KC.BM.Five.Z
 
 set_option maxRecDepth 100000
 
-theorem eq12 {A B C D E : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (hC : wfMat C = true) (hD : wfMat D = true) (hE : wfMat E = true)
-    (h : AllStrips2 [B] [D, E] A C) :
-    stripMat A * stripMat B = stripMat C * stripMat D * stripMat E := by
-  have e := stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D, E]) (by simp [hB])
-    (by simp [hD, hE]) hA hC h
-  simpa using e
-
-theorem eq21 {A B C D E : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (hC : wfMat C = true) (hD : wfMat D = true) (hE : wfMat E = true)
-    (h : AllStrips2 [B, C] [E] A D) :
-    stripMat A * stripMat B * stripMat C = stripMat D * stripMat E := by
-  have e := stripMat_mul_eq_of_allStrips2 (Ws := [B, C]) (Ds := [E]) (by simp [hB, hC])
-    (by simp [hE]) hA hD h
-  simpa using e
-
 theorem sqp {A B : List Nat} (hA : wfMat A = true) (h : AllStrips [A] A B) :
-    stripMat B = stripMat A ^ 2 := by rw [← mul1 hA hA h, sq]
+    stripMat B = stripMat A ^ 2 := by rw [← E35.mulA hA hA h, sq]
 
 theorem w2 : stripMat W_sq3_sq1 = MW ^ 2 := sqp wf_W_sq3 (by bm_strips CFSG.KC.BM.Five.cW_sq3_sq1 69)
 theorem w4 : stripMat W_sq3_sq2 = MW ^ 4 := by
@@ -63,15 +47,15 @@ theorem d4 : stripMat Q4_sq2 = M4 ^ 4 := by
   rw [sqp wf_Q4_sq1 (by bm_strips CFSG.KC.BM.Five.cQ4_sq2 69), d2, ← pow_mul]
 theorem z2 : stripMat Zp2 = MZ ^ 2 := sqp wf_Z (by bm_strips CFSG.KC.BM.Five.cZp2 69)
 theorem z3 : stripMat Zp3 = MZ ^ 3 := by
-  rw [← mul1 wf_Zp2 wf_Z (by bm_strips CFSG.KC.BM.Five.cZp3 69), z2, ← pow_succ]
+  rw [← E35.mulA wf_Zp2 wf_Z (by bm_strips CFSG.KC.BM.Five.cZp3 69), z2, ← pow_succ]
 theorem z4 : stripMat Zp4 = MZ ^ 4 := by
-  rw [← mul1 wf_Zp3 wf_Z (by bm_strips CFSG.KC.BM.Five.cZp4 69), z3, ← pow_succ]
+  rw [← E35.mulA wf_Zp3 wf_Z (by bm_strips CFSG.KC.BM.Five.cZp4 69), z3, ← pow_succ]
 theorem zs1 : stripMat Z_sq1 = MZ ^ 2 := sqp wf_Z (by bm_strips CFSG.KC.BM.Five.cZ_sq1 69)
 theorem zs2 : stripMat Z_sq2 = MZ ^ 4 := by
   rw [sqp wf_Z_sq1 (by bm_strips CFSG.KC.BM.Five.cZ_sq2 69), zs1, ← pow_mul]
 
 theorem z_five : MZ ^ 5 = 1 := by
-  have e := one1 wf_Z_sq2 wf_Z (by bm_strips CFSG.KC.BM.Five.oz_pow 69)
+  have e := E35.oneA wf_Z_sq2 wf_Z (by bm_strips CFSG.KC.BM.Five.oz_pow 69)
   rwa [zs2, ← pow_succ] at e
 
 theorem q_four : M4 = MX ^ 4 * M2 * MX := by
@@ -85,16 +69,16 @@ theorem conj_of {b A T : MatB} {k : ℕ} (hb : b ^ (k + 1) = 1) (h : b * T = A *
     _ = T := by rw [← mul_assoc, ← pow_succ, hb, one_mul]
 
 theorem tx2 : stripMat Tx2 = MW ^ 2 * M2 ^ 2 * M3 ^ 4 * M4 ^ 2 := by
-  rw [← mul1 wf_Tx2_0 wf_Q4e2 (by bm_strips CFSG.KC.BM.Five.cTx2 69),
+  rw [← E35.mulA wf_Tx2_0 wf_Q4e2 (by bm_strips CFSG.KC.BM.Five.cTx2 69),
     ← mul2 wf_Q1e2 wf_Q2e2 wf_Q3_sq2 (by bm_strips CFSG.KC.BM.Five.cTx2_0 69), w2', b2', c4, d2']
 theorem tx3 : stripMat Tx3 = MW * M2 ^ 4 * M3 ^ 4 * MZ := by
-  rw [← mul1 wf_Tx3_0 wf_Z (by bm_strips CFSG.KC.BM.Five.cTx3 69),
+  rw [← E35.mulA wf_Tx3_0 wf_Z (by bm_strips CFSG.KC.BM.Five.cTx3 69),
     ← mul2 wf_W_sq3 wf_Q2_sq2 wf_Q3_sq2 (by bm_strips CFSG.KC.BM.Five.cTx3_0 69), b4, c4]
 theorem th1 : stripMat Th1 = MW ^ 3 * M2 * M3 * MZ := by
-  rw [← mul1 wf_Th1_0 wf_Z (by bm_strips CFSG.KC.BM.Five.cTh1 69),
+  rw [← E35.mulA wf_Th1_0 wf_Z (by bm_strips CFSG.KC.BM.Five.cTh1 69),
     ← mul2 wf_Q1e3 wf_Q2 wf_Q3 (by bm_strips CFSG.KC.BM.Five.cTh1_0 69), w3]
 theorem th2 : stripMat Th2 = MW ^ 2 * M2 ^ 2 * M3 ^ 2 * MZ ^ 2 := by
-  rw [← mul1 wf_Th2_0 wf_Zp2 (by bm_strips CFSG.KC.BM.Five.cTh2 69),
+  rw [← E35.mulA wf_Th2_0 wf_Zp2 (by bm_strips CFSG.KC.BM.Five.cTh2 69),
     ← mul2 wf_Q1e2 wf_Q2e2 wf_Q3e2 (by bm_strips CFSG.KC.BM.Five.cTh2_0 69), w2', b2', c2', z2]
 theorem th3 : stripMat Th3 = MW * M2 * M3 * M4 ^ 4 * MZ ^ 2 := by
   rw [← mul2 wf_Th3_0 wf_Q4_sq2 wf_Zp2 (by bm_strips CFSG.KC.BM.Five.cTh3 69),
@@ -135,6 +119,8 @@ theorem cz : ((zW xU hU : MatBˣ) : MatB) = MZ := by
   rw [← e3] at e2
   exact (Units.mul_right_inj _).1 e2
 
+set_option shiftLeft.threshold 1000000 in
+set_option maxRecDepth 100000 in
 theorem fiveRel : FiveRel xU hU where
   x5 := Units.ext (by rw [Units.val_pow_eq_pow_val, cx, x_five, Units.val_one])
   h8 := Units.ext (by rw [Units.val_pow_eq_pow_val, ch, h_eight, Units.val_one])
@@ -144,7 +130,10 @@ theorem fiveRel : FiveRel xU hU where
     intro h1
     have e := congrArg Units.val h1
     rw [cz, Units.val_one] at e
-    have := orbOK_sound (V := Voz) (A := Z) (m := 5) (m₁ := 4) rfl (by norm_num) wf_Z oz_orb 1
+    have hoz : orbOK Voz Z 5 4 = true := by
+      unfold orbOK
+      exact oz_orb
+    have := orbOK_sound (V := Voz) (A := Z) (m := 5) (m₁ := 4) rfl (by norm_num) wf_Z hoz 1
       (by norm_num) (by norm_num)
     rw [pow_one] at this
     exact this e
@@ -323,17 +312,17 @@ theorem naRel : NaRel xU hU := by
   intro j hj
   interval_cases j
   · refine na_of (m := FiveN.m0) n0_eq (by rw [psi_val, e0_eq]; rfl)
-      (mul1 FiveN.wf_n0 wf_f85 (by bm_strips4 CFSG.KC.BM.FiveN.cm0 69))
-      (mul1 FiveN.wf_e0 FiveN.wf_n0 (by bm_strips4 CFSG.KC.BM.FiveN.dm0 69))
+      (E35.mulA FiveN.wf_n0 wf_f85 (by bm_strips4 CFSG.KC.BM.FiveN.cm0 69))
+      (E35.mulA FiveN.wf_e0 FiveN.wf_n0 (by bm_strips4 CFSG.KC.BM.FiveN.dm0 69))
   · refine na_of (m := FiveN.m1) n1_eq (by rw [psi_val, e1_eq]; rfl)
-      (mul1 FiveN.wf_n1 wf_f85 (by bm_strips4 CFSG.KC.BM.FiveN.cm1 69))
-      (mul1 FiveN.wf_e1 FiveN.wf_n1 (by bm_strips4 CFSG.KC.BM.FiveN.dm1 69))
+      (E35.mulA FiveN.wf_n1 wf_f85 (by bm_strips4 CFSG.KC.BM.FiveN.cm1 69))
+      (E35.mulA FiveN.wf_e1 FiveN.wf_n1 (by bm_strips4 CFSG.KC.BM.FiveN.dm1 69))
   · refine na_of (m := FiveN.m2) n2_eq (by rw [psi_val, e2_eq]; rfl)
-      (mul1 FiveN.wf_n2 wf_f85 (by bm_strips4 CFSG.KC.BM.FiveN.cm2 69))
-      (mul1 FiveN.wf_e2 FiveN.wf_n2 (by bm_strips4 CFSG.KC.BM.FiveN.dm2 69))
+      (E35.mulA FiveN.wf_n2 wf_f85 (by bm_strips4 CFSG.KC.BM.FiveN.cm2 69))
+      (E35.mulA FiveN.wf_e2 FiveN.wf_n2 (by bm_strips4 CFSG.KC.BM.FiveN.dm2 69))
 
 theorem fact13625 : Fact13625 xU hU :=
-  fact13625_of fiveRel naRel CertificateChecks.KernelBM.PcFive.phiOK_true
+  fact13625_of fiveRel naRel CFSG.KC.BM.PcFiveD.tphi
 
 end CertificateChecks.KernelBM.FiveA
 

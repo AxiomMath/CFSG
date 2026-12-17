@@ -12,7 +12,7 @@ theorem pv_ok : ∀ d < 32, PVs d = LabZ.pwN (LabZ.pcode d) := by decide +kernel
 
 theorem codeT_unf (i : Nat) : codeT i = Nat.land (Nat.shiftRight (LCs (Nat.shiftRight i 12))
     (Nat.mul 5 (Nat.land i 4095))) 31 :=
-  LabZ.strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem LB_eq (i : Nat) : LB i = LabZ.pwN (LabZ.pcode (codeT i)) := by
   rw [codeT_unf]

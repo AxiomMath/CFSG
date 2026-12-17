@@ -49,7 +49,7 @@ theorem omqnf_vanish_of_involution {n : ℕ} {K : Type*} [Field K] [CharP K 2] {
         rw [← Pi.single_smul']
         simp
       rw [hx]
-      simp only [LinearMap.comp_apply, LinearMap.coe_proj, Function.eval, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.coe_proj, Function.eval, LinearEquiv.coe_toLinearMap,
         map_smul, hTsingle, Pi.single_apply, smul_eq_mul]
       by_cases hji : j = τ i
       · have : τ j = i := by rw [hji, hτ]

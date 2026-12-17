@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -108,9 +109,9 @@ theorem exists_twinPair_of_perp {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] 
     (hcomm : SocleComm2 ↥(genFittingFStar Y)) : TwinPair ↥(genFittingFStar Y) := by
   have hsimple := h.core.simple
   have hnab := h.core.nonab
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot hnab
+    ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core h.core.datum
   obtain ⟨K', hK'tw, hne⟩ := h.core.twin

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -12,12 +14,6 @@ open scoped commutatorElement
 section Two
 
 variable {K : Type} [Field K]
-
-theorem eq_zero_or_one_of_card_two (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  obtain ⟨a₀, rfl⟩ := (castTwo_bijective hK).2 a
-  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) a₀ with rfl | rfl
-  · exact Or.inl (map_zero _)
-  · exact Or.inr (map_one _)
 
 theorem zornNorm_add_one {x : quasithinZorn K} (hx : x.1 + x.2.2.2 = 0) :
     zornNorm (x + zornOne) = zornNorm x + 1 := by
@@ -161,7 +157,7 @@ theorem exists_g2Derived_of_cls [DecidableEq K] (hK : Nat.card K = 2) {m m' : qu
 theorem zornClsD_add_one [DecidableEq K] (hK : Nat.card K = 2) {x : quasithinZorn K}
     (hx : x.1 + x.2.2.2 = 0) (hx0 : x ≠ 0) (hx1 : x ≠ zornOne) :
     zornClsD (x + zornOne) = 1 - zornClsD x := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_two hK
+  have h2 : (2 : K) = 0 := HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK
   have hy0 : x + zornOne ≠ 0 := by
     intro h
     apply hx1
@@ -173,7 +169,7 @@ theorem zornClsD_add_one [DecidableEq K] (hK : Nat.card K = 2) {x : quasithinZor
   unfold zornClsD
   rw [ite_eq_right hy0, ite_eq_right hy1, ite_eq_right hx0, ite_eq_right hx1,
     zornNorm_add_one hx]
-  rcases eq_zero_or_one_of_card_two hK (zornNorm x) with h | h
+  rcases eq_zero_or_eq_one_of_card hK (zornNorm x) with h | h
   · rw [h, zero_add, ite_eq_right one_ne_zero, ite_eq_left rfl]
   · rw [h, one_add_one_eq_two, h2, ite_eq_left rfl, ite_eq_right one_ne_zero]
 
@@ -194,15 +190,9 @@ theorem zornClsD_add_one_eq [DecidableEq K] (hK : Nat.card K = 2) {x y : quasith
 theorem zornOne_add_mem {x : quasithinZorn K} (hK : Nat.card K = 2) (hx : x.1 + x.2.2.2 = 0) :
     (x + zornOne).1 + (x + zornOne).2.2.2 = 0 := by
   simp only [Prod.fst_add, Prod.snd_add]
-  rw [add_add_add_comm, hx, zornOne_tr, two_eq_zero_of_card_two hK, zero_add]
+  rw [add_add_add_comm, hx, zornOne_tr, HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK, zero_add]
 
 end Two
-
-theorem derived_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem orbitG2Natural :
     ∀ (V : Type) [CommGroup V] [Finite V] (H : Subgroup (MulAut V)),
@@ -280,7 +270,7 @@ theorem orbitG2Weyl : OrbitG2Weyl := by
       ∀ m ∈ (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).sec,
         f ((zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).act γ m) = f m := by
     intro γ m _
-    exact zornClsD_g2 (derived_le _ γ.2) _
+    exact zornClsD_g2 (Subgroup.commutator_le_self _ γ.2) _
   have htrans : ∀ m ∈ (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).sec,
       ∀ m' ∈ (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).sec, f m = f m' →
         ∃ γ : (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).Gam,

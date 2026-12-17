@@ -2,14 +2,17 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.ComponentClassification.J2Cover.CyclicKernel
 
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_normalizer_action
-  exists_mul_of_mem_sup_of_commute mul_comm_of_isCyclic)
+open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_normalizer_action)
 open scoped Pointwise
 
 section Action
@@ -43,9 +46,9 @@ theorem action_mem_inner_iff (hθ1 : ∀ h : H, θ h = 1 ↔ (h : X) ∈ central
     rw [hθ1] at h1
     have h2 : (h : X) = l * ((l : X)⁻¹ * h) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left l.2) (mem_sup_right ⟨h1, H.mul_mem (H.inv_mem (hLH l.2)) h.2⟩)
+    exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right ⟨h1, H.mul_mem (H.inv_mem (hLH l.2)) h.2⟩)
   · intro hh
-    obtain ⟨k, hk, n, hn, hkn⟩ := exists_mul_of_mem_sup_of_commute hc hh
+    obtain ⟨k, hk, n, hn, hkn⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hh
     have hsplit : h = ⟨k, hLH hk⟩ * ⟨n, hn.2⟩ := Subtype.ext hkn
     have hn1 : θ ⟨n, hn.2⟩ = 1 := (hθ1 _).mpr hn.1
     rw [hsplit, map_mul, hn1, mul_one, action_eq_conj hLH hπ hθ ⟨k, hk⟩]
@@ -92,9 +95,9 @@ theorem sq_mul_comm_of_kernel {Q : Type*} [Group Q] (hidx : (inner Q).index = 2)
     have hc : ∀ k ∈ L, ∀ n ∈ T, k * n = n * k := fun k hk n hn => by
       rw [← hT] at hn
       exact mem_centralizer_iff.mp hn.1 k hk
-    obtain ⟨k, hk, n, hn, hkn⟩ := exists_mul_of_mem_sup_of_commute hc h2
+    obtain ⟨k, hk, n, hn, hkn⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc h2
     simp only at hkn
-    rw [hkn, mul_assoc, mul_comm_of_isCyclic hTc hn hs, ← mul_assoc, hc k hk s hs, mul_assoc]
+    rw [hkn, mul_assoc, cyc_comm hTc hn hs, ← mul_assoc, hc k hk s hs, mul_assoc]
 
 theorem j2_cyclic_kernel_obstruction {L T : Subgroup G} {t : G}
     (hLq : CFSG.Assembly.IsQuasisimple L) (π : L →* P) (hπ : Function.Surjective π)

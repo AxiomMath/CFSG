@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec7.S73Bar
 import CFSG.RankThree.GF2n.Tim81.Sec4.CentralQuot
 import CFSG.GroupTheory.CommutingConjugatePair
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ omit [Finite G] in
 private theorem conjSubgroup_normalizer_conj_oOf {y : G} :
     conjSubgroup y (rOf M h) ≤ Subgroup.normalizer (conjSubgroup y (oOf M h) : Set G) := by
   have hRN : rOf M h ≤ Subgroup.normalizer (oOf M h : Set G) :=
-    le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h))
+    le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h))
   have hmap := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hRN
   rwa [Subgroup.map_equiv_normalizer_eq] at hmap
 
@@ -55,12 +57,12 @@ private theorem conj_oOf_le_rOf (hE : EpsIn M V h) {y : G} (hy : y ∈ yOf h)
       hVleC.trans (Subgroup.centralizer_le_normalizer _)
     have hVM : V ≤ conjSubgroup y M := by
       calc V ≤ Subgroup.normalizer (conjSubgroup y V : Set G) := hVN
-        _ = conjSubgroup y (Subgroup.normalizer (V : Set G)) := normalizer_conjSubgroup y V
+        _ = conjSubgroup y (Subgroup.normalizer (V : Set G)) := Stroth80.normalizer_conj_aux y V
         _ = conjSubgroup y M := by rw [hE.root.normalizer_eq]
     rw [show conjSubgroup y (rOf M h) =
         conjSubgroup y M ⊓ yOf h by
       rw [rOf, conjSubgroup_inf,
-        conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hy)]]
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hy)]]
     exact le_inf hVM hE.le_yOf
   have hRyY : conjSubgroup y (rOf M h) ≤ yOf h := by
     rintro z ⟨r, hr, rfl⟩
@@ -74,7 +76,7 @@ private theorem conj_oOf_le_rOf (hE : EpsIn M V h) {y : G} (hy : y ∈ yOf h)
   have hnormOy : V ≤ Subgroup.normalizer (conjSubgroup y (oOf M h) : Set G) :=
     hVRy.trans hRyN
   have hOyodd : Odd (Nat.card (conjSubgroup y (oOf M h))) := by
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hE.odd_oOf
   have hCV : conjSubgroup y (oOf M h) ≤ Subgroup.centralizer (V : Set G) :=
     CentralTI.le_centralizer_of_odd_card (T := V) (O := conjSubgroup y (oOf M h))
@@ -90,19 +92,19 @@ private theorem conj_oOf_commute_p0_inf_centralizer (hE : EpsIn M V h) {y : G}
     (hcC : c ∈ Subgroup.centralizer (conjSubgroup y V : Set G)) :
     o * c = c * o := by
   have hOyodd : Odd (Nat.card (conjSubgroup y (oOf M h))) := by
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hE.odd_oOf
   have hoR : o ∈ rOf M h := hOyR ho
   have hcY : c ∈ yOf h := rOf_le_yOf (M := M) (h := h) (hP0_R hcP0)
   have hcN : c ∈ Subgroup.normalizer (conjSubgroup y V : Set G) :=
     Subgroup.centralizer_le_normalizer (conjSubgroup y V : Set G) hcC
   have hcMy : c ∈ conjSubgroup y M := by
-    rw [normalizer_conjSubgroup y V, hE.root.normalizer_eq] at hcN
+    rw [Stroth80.normalizer_conj_aux y V, hE.root.normalizer_eq] at hcN
     exact hcN
   have hC_le_Ry : c ∈ conjSubgroup y (rOf M h) := by
     rw [show conjSubgroup y (rOf M h) = conjSubgroup y M ⊓ yOf h by
       rw [rOf, conjSubgroup_inf,
-        conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hy)]]
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hy)]]
     exact ⟨hcMy, hcY⟩
   have hC_N_Oy : c ∈ Subgroup.normalizer (conjSubgroup y (oOf M h) : Set G) :=
     conjSubgroup_normalizer_conj_oOf hC_le_Ry
@@ -127,7 +129,7 @@ private theorem conj_oOf_commute_p0_inf_centralizer (hE : EpsIn M V h) {y : G}
       _ ≤ P0 := h
   have hdisj : conjSubgroup y (oOf M h) ⊓ P0 = ⊥ := by
     rw [inf_comm]
-    exact CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hP0_2 hOyodd
+    exact OddKernel.inf_eq_bot_of_odd hP0_2 hOyodd
   have hbot : ⁅Subgroup.zpowers c, Subgroup.zpowers o⁆ = ⊥ := by
     apply le_bot_iff.mp
     exact (le_inf h1 h2).trans (le_of_eq hdisj)
@@ -150,10 +152,10 @@ private theorem conj_oOf_le_oOf (hE : EpsIn M V h) {y : G}
     (hOyOV : conjSubgroup y (oOf M h) ≤ oOf M h ⊔ V) :
     conjSubgroup y (oOf M h) ≤ oOf M h := by
   have hOyodd : Odd (Nat.card (conjSubgroup y (oOf M h))) := by
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hE.odd_oOf
   have hdisj : V ⊓ oOf M h = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hE.root.isPGroup_V hE.odd_oOf
+    OddKernel.inf_eq_bot_of_odd hE.root.isPGroup_V hE.odd_oOf
   intro z hz
   have hzOV : z ∈ oOf M h ⊔ V := by
     have := hOyOV hz
@@ -161,8 +163,8 @@ private theorem conj_oOf_le_oOf (hE : EpsIn M V h) {y : G}
   have hzodd : Odd (orderOf z) :=
     hOyodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hz)
   have hOVnorm : V ≤ Subgroup.normalizer (oOf M h : Set G) :=
-    hE.le_rOf.trans (le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
-  obtain ⟨o, ho, v, hv, hzv⟩ := exists_mul_of_mem_sup hOVnorm hzOV
+    hE.le_rOf.trans (le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
+  obtain ⟨o, ho, v, hv, hzv⟩ := exists_mul_of_sup hOVnorm hzOV
   have hcomm : Commute o v := hE.oOf_commute_V ho hv
   have hv2 : v * v = 1 := by
     have := hE.root.elem.2 v hv
@@ -202,7 +204,7 @@ theorem conj_oOf_eq (hE : EpsIn M V h) {y : G} (hy : y ∈ yOf h)
   have hVyR := conjSubgroup_le_rOf hE hy hc
   have hOyR := conj_oOf_le_rOf hE hy hc
   have hOyodd : Odd (Nat.card (conjSubgroup y (oOf M h))) := by
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hE.odd_oOf
   set P0 : Subgroup G := p0Of M V (Subgroup.zpowers h) with hP0
   have hP0_2 : IsPGroup 2 P0 := by
@@ -214,7 +216,7 @@ theorem conj_oOf_eq (hE : EpsIn M V h) {y : G} (hy : y ∈ yOf h)
   have hR_NP0 : rOf M h ≤ Subgroup.normalizer (P0 : Set G) := by
     intro r hr
     obtain ⟨hrM, hrY⟩ := Subgroup.mem_inf.mp hr
-    exact mem_normalizer_inf (hE.root.le_normalizer_Pc hrM) (Subgroup.le_normalizer hrY)
+    exact ABGLocalTools.mem_normalizer_inf (hE.root.le_normalizer_Pc hrM) (Subgroup.le_normalizer hrY)
   have hOy_le_C : conjSubgroup y (oOf M h) ≤ cenOf P0 := by
     intro a ha
     have hoddA : Odd (orderOf a) :=
@@ -235,7 +237,7 @@ theorem conj_oOf_eq (hE : EpsIn M V h) {y : G} (hy : y ∈ yOf h)
     exact le_inf hOyR hOy_le_C
   have hOyO := conj_oOf_le_oOf hE hOy_OV
   have heq : conjSubgroup y (oOf M h) = oOf M h :=
-    Subgroup.eq_of_le_of_card_ge hOyO (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hOyO (by rw [Stroth80.natCard_conjSubgroup])
   exact heq
 
 private theorem inv_mem_normalizer_of_conj_mem_rOf (hE : EpsIn M V h) {u k : G}
@@ -261,7 +263,7 @@ private theorem inv_mem_normalizer_of_conj_mem_rOf (hE : EpsIn M V h) {u k : G}
     exact (hcomm a ha b hb).symm
   have hkO : conjSubgroup k⁻¹ (oOf M h) = oOf M h :=
     hE.conj_oOf_eq (by simpa using hkY) hcbot
-  exact conjSubgroup_eq_self_iff.mp hkO
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hkO
 
 private theorem exists_conj_mem_rOf_of_mem_normalizer (hE : EpsIn M V h) {u g : G}
     (hu : u ∈ V) (hu1 : u ≠ 1) (hg : g ∈ yOf h)
@@ -296,14 +298,14 @@ private theorem exists_conj_mem_rOf_of_mem_normalizer (hE : EpsIn M V h) {u g : 
   have hSK : (S : Subgroup Y) ≤ K := by
     intro s hs
     exact Subgroup.mem_subgroupOf.mpr
-      (le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h))
+      (le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h))
         (hSR (Subgroup.mem_map_of_mem (yOf h).subtype hs)))
   have hWK : Subgroup.zpowers xY ≤ K := by
     intro w hw
     exact Subgroup.mem_subgroupOf.mpr (by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
       exact N.zpow_mem hmem n)
-  obtain ⟨c, hcK, hcW⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow K S hSK
+  obtain ⟨c, hcK, hcW⟩ := Asc75.exists_conj_le_sylow K S hSK
     (Subgroup.zpowers xY) hWK hW
   have hcxS : c * xY * c⁻¹ ∈ (S : Subgroup Y) := by
     have hmemW : xY ∈ Subgroup.zpowers xY := Subgroup.mem_zpowers xY
@@ -346,7 +348,7 @@ theorem conj_mem_normalizer_oOf_iff (hE : EpsIn M V h) {u g : G} (hu : u ∈ V)
   · intro hgN
     have huN : u ∈ Subgroup.normalizer (oOf M h : Set G) := by
       have huR : u ∈ rOf M h := hE.le_rOf hu
-      exact le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h)) huR
+      exact le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h)) huR
     have hg'inv : g⁻¹ ∈ Subgroup.normalizer (oOf M h : Set G) :=
       (Subgroup.normalizer (oOf M h : Set G)).inv_mem hgN
     exact (Subgroup.normalizer (oOf M h : Set G)).mul_mem

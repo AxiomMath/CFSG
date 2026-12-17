@@ -12,8 +12,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1420
 open CFSG.Blueprint CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.HardMathSupport.Lang.Coordinator
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.HardMathSupport.Dickson.Sec6.I923 (FamReeG2 congr_mem_inner_iff_of_equiv
-  exists_noncomm_of_center_bot)
+open CFSG.HardMathSupport.Dickson.Sec6.I923 (FamReeG2 congr_mem_inner_iff_of_equiv)
 
 
 private theorem outerSubThree_reeGammaFieldAut_G2 {a b f : ℕ} (hb : 1 ≤ b)
@@ -42,11 +41,11 @@ private theorem outerSubThree_reeGammaFieldAut_G2 {a b f : ℕ} (hb : 1 ≤ b)
     ⟨⟨Nat.prime_three, by omega, rfl, rfl, ⟨b, rfl⟩, by omega⟩, b, rfl,
       (reeTitsRelationModel_iff ReeTag.G2 _ (2 * b + 1) b).2
         ⟨fixSubfield σ, inferInstance, inferInstance, inferInstance, hk,
-          ⟨(nonempty_derivedCentralQuotient_reeGamma_G2 hb hk).some.symm⟩⟩⟩
+          ⟨(AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma hb hk).some.symm⟩⟩⟩
   obtain ⟨-, hsimp⟩ := CFSG.LieType.Simplicity.fam_2g2_simplicity (h := hrel)
   have : Nontrivial ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) := hsimp.toNontrivial
   exact outerSubThree_of_fixed_equiv _ eC hsimp
-    (exists_noncomm_of_center_bot (ReeTag.center_reeGamma_G2_eq_bot hk))
+    (exists_ne_comm_of_center_eq_bot (ReeTag.center_reeGamma_G2_eq_bot hk))
     (outerLayerThree_of_field (by decide) hf (Or.inr (Or.inr (Or.inl ⟨rfl, by decide, hrel⟩))))
 
 private theorem outerSubThree_reeGamma_G2 {a : ℕ} (ha : 1 ≤ a) (F : Type) [Field F] [Finite F]
@@ -82,7 +81,7 @@ theorem lieOuterThreeAt_reeG2 : LieOuterThreeAt FamReeG2 := by
   obtain ⟨F, _, _, _, hF, ⟨e₁⟩⟩ := (reeTitsRelationModel_iff ReeTag.G2 P (2 * a + 1) a).1 hrel
   have ha : 1 ≤ a := by omega
   have hF' : Nat.card F = 3 ^ (2 * a + 1) := hF
-  obtain ⟨e₂⟩ := nonempty_derivedCentralQuotient_reeGamma_G2 (K := F) ha hF'
+  obtain ⟨e₂⟩ := AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma (K := F) ha hF'
   let e := e₁.trans e₂
   have hβ3 : MulAut.congr e ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr e ψ ∉ inner ↥(ReeTag.G2.reeGamma F a) := fun hin =>

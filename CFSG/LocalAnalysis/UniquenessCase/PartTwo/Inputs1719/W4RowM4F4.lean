@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Orb
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -82,13 +84,6 @@ omit [Finite U] in
 private lemma m4pow_apply_pow {u : MulAut U} (i j : ℕ) (v : U) :
     (u ^ i) ((u ^ j) v) = (u ^ (i + j)) v := by
   rw [← MulAut.mul_apply, ← pow_add]
-
-omit [Finite U] in
-private lemma m4pow_apply_self {u : MulAut U} {v : U} (h : u v = v) (n : ℕ) :
-    (u ^ n) v = v := by
-  induction n with
-  | zero => rw [pow_zero, MulAut.one_apply]
-  | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, h]
 
 omit [Finite U] in
 private lemma m4pow5_apply {u : MulAut U} (hu5 : u ^ 5 = 1) {v : U} : (u ^ 5) v = v := by
@@ -171,11 +166,6 @@ private lemma m4p_sq {u : MulAut U} (hU : ∀ w : U, w * w = 1) (hu5 : u ^ 5 = 1
       ← mul_assoc v v ((u ^ 3) v), hU v, one_mul]
 
 omit [Finite U] in
-private lemma m4comm_apply {ω : MulAut U} {a : MulAut U} (ha : a * ω = ω * a) (v : U) :
-    a (ω v) = ω (a v) := by
-  rw [← MulAut.mul_apply, ha, MulAut.mul_apply]
-
-omit [Finite U] in
 private lemma m4omega_u_apply {ω u : MulAut U} (huω : u * ω = ω * u) (v : U) :
     ω (u v) = u (ω v) := by
   rw [← MulAut.mul_apply, ← huω, MulAut.mul_apply]
@@ -192,8 +182,8 @@ omit [Finite U] in
 private lemma m4q_omega {ω u : MulAut U} (huω : u * ω = ω * u) (v : U) :
     m4q u (ω v) = ω (m4q u v) := by
   rw [m4q_apply, m4q_apply, map_mul,
-      m4comm_apply ((show Commute u ω from huω).pow_left 2) v,
-      m4comm_apply ((show Commute u ω from huω).pow_left 3) v]
+      apply_comm ((show Commute u ω from huω).pow_left 2) v,
+      apply_comm ((show Commute u ω from huω).pow_left 3) v]
 
 omit [Finite U] in
 private lemma m4step1 {ω : MulAut U} (hω3 : ω ^ 3 = 1)
@@ -305,7 +295,7 @@ private lemma m4fix_of_memV {u : MulAut U} (hU : ∀ w : U, w * w = 1) (hu5 : u 
     {v : U} (hv : v ∈ m4V u) (h : u v = v) : v = 1 := by
   have hPhi := m4Phi_memV hu5 hv
   rw [m4Phi_apply] at hPhi
-  rw [h, m4pow_apply_self h 2, m4pow_apply_self h 3, m4pow_apply_self h 4] at hPhi
+  rw [h, pow_apply_of_apply_eq h 2, pow_apply_of_apply_eq h 3, pow_apply_of_apply_eq h 4] at hPhi
   have hv2 : v * v = 1 := hU v
   have hvv : v * v * v * v * v = v := by
     calc v * v * v * v * v = (v * v) * (v * v) * v := by group

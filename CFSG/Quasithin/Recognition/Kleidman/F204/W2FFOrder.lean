@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -8,47 +10,6 @@ namespace CFSG.Quasithin.Kleidman.F204
 
 open Subgroup
 
-
-theorem card_modEq_fix_five {X : Type*} [Finite X] (σ : Equiv.Perm X) (hσ : σ ^ 5 = 1) :
-    Nat.card X ≡ Nat.card {x : X // σ x = x} [MOD 5] := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  let H : Subgroup (Equiv.Perm X) := Subgroup.zpowers σ
-  have hH : IsPGroup 5 H := by
-    intro g
-    refine ⟨1, ?_⟩
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    apply Subtype.ext
-    rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one, ← hm, ← zpow_natCast, ← zpow_mul,
-      mul_comm, zpow_mul, zpow_natCast, hσ, one_zpow]
-  have key := hH.card_modEq_card_fixedPoints X
-  have hfix : Nat.card (MulAction.fixedPoints H X) = Nat.card {x : X // σ x = x} := by
-    apply Nat.card_congr
-    refine Equiv.subtypeEquivRight fun x => ?_
-    constructor
-    · intro hx
-      have : σ ∈ H := Subgroup.mem_zpowers σ
-      exact hx ⟨σ, this⟩
-    · intro hx g
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-      show (g : Equiv.Perm X) x = x
-      rw [← hm]
-      exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self hx m
-  rw [hfix] at key
-  exact key
-
-theorem four_dvd_of_two_pow_mod_five (d : ℕ) (h : 2 ^ d % 5 = 1) : 4 ∣ d := by
-  have key : ∀ q r : ℕ, 2 ^ (4 * q + r) % 5 = 2 ^ r % 5 := by
-    intro q r
-    rw [pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hd : 2 ^ (d % 4) % 5 = 1 := by
-    have := key (d / 4) (d % 4)
-    rw [Nat.div_add_mod] at this
-    omega
-  have hr : d % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  have hr0 : d % 4 = 0 := by
-    interval_cases hm : d % 4 <;> first | rfl | (norm_num at hd)
-  exact Nat.dvd_of_mod_eq_zero hr0
 
 theorem sixteen_le_card_of_fix {W : Type*} [Group W] [Finite W] (hW : IsPGroup 2 W)
     (σ : Equiv.Perm W) (hσ5 : σ ^ 5 = 1) (hσ : σ ≠ 1) (C : Subgroup W)
@@ -63,7 +24,7 @@ theorem sixteen_le_card_of_fix {W : Type*} [Group W] [Finite W] (hW : IsPGroup 2
     apply Nat.card_congr
     exact (Equiv.subtypeEquivRight fun w => (hC w).symm)
   have hcong : 2 ^ n ≡ 2 ^ k [MOD 5] := by
-    have h := card_modEq_fix_five σ hσ5
+    have h := lit_card_modEq_fix σ hσ5
     rw [hfixeq, hk, hn] at h
     exact h
   have hkle : k ≤ n := (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp
@@ -89,7 +50,7 @@ theorem sixteen_le_card_of_fix {W : Type*} [Group W] [Finite W] (hW : IsPGroup 2
       norm_num
     have h2 := Nat.ModEq.cancel_left_of_coprime (Nat.Coprime.symm hcop) h1
     exact h2
-  have h4 : 4 ∣ d := four_dvd_of_two_pow_mod_five d hmod
+  have h4 : 4 ∣ d := four_dvd_of_pow_two d hmod
   rw [hn]
   have hpow : 2 ^ 4 ≤ 2 ^ (k + d) := Nat.pow_le_pow_right (by norm_num) (by
     obtain ⟨c, rfl⟩ := h4

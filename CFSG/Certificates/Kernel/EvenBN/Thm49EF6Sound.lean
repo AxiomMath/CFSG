@@ -108,7 +108,7 @@ theorem orbMask_cons (r : Nat) (rs : List Nat) (S : Nat) :
 theorem pick2_prep {G0 G1 : Nat} {u0 u1 : Equiv.Perm (Fin 1755)} (h0 : PR G0 u0) (h1 : PR G1 u1)
     {g : Nat} (hg : g < 2) : PR (pick2 G0 G1 g) (if g = 0 then u0 else u1) := by
   unfold pick2
-  rw [CFSG.KS.Raw.Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
   rcases g with _ | _ | g
   · simpa using h0
   · simpa using h1
@@ -156,7 +156,7 @@ theorem orbMask_mem : ∀ (rs : List Nat) (S y : Nat), y ∈ rs.map recY →
 theorem mem_fixed {P : Nat} {g : Equiv.Perm (Fin 1755)} {L : List Nat} (hP : PR P g)
     (h : fixedK 1755 11 (mask 11) P L = true) (x : Fin 1755) : (x : Nat) ∈ L ↔ g x = x := by
   rw [← fixedK_sound h, CFSG.Certificates.Native.fixedList, List.mem_filter, List.mem_range,
-    unpack_get x.2, beq_iff_eq, hP x]
+    SporSch.unpack_getT x.2, beq_iff_eq, hP x]
   constructor
   · rintro ⟨-, h⟩
     exact Fin.ext h

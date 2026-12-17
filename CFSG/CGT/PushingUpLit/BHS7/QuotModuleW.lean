@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.QuotModuleU
 public import CFSG.CGT.PushingUpLit.BHS7.OffenderModule
 public import CFSG.CGT.PushingUpLit.BHS7.ModuleW
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -58,9 +59,9 @@ theorem coe_mem_pCoreOf_of_mem_pCoreOf_top {P : Subgroup Γ} [Finite Γ] {q : �
     (hq : q ∈ pCoreOf 2 (⊤ : Subgroup ↥P)) : (q : Γ) ∈ pCoreOf 2 P := by
   have hn : (pCoreOf 2 (⊤ : Subgroup ↥P)).Normal :=
     ⟨fun x hx g => (Subgroup.mem_normalizer_iff.1
-      (le_normalizer_pCoreOf_self (⊤ : Subgroup ↥P) (Subgroup.mem_top g)) x).1 hx⟩
+      (AGLEmbeddingD2.le_normalizer_twoCore (⊤ : Subgroup ↥P) (Subgroup.mem_top g)) x).1 hx⟩
   have hN : (pCoreOf 2 (⊤ : Subgroup ↥P)).map P.subtype ≤ pCoreOf 2 P := by
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       (Subgroup.map_subtype_le _) ?_
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _).map _)
     have h1 : ((pCoreOf 2 (⊤ : Subgroup ↥P)).map P.subtype).subgroupOf P =

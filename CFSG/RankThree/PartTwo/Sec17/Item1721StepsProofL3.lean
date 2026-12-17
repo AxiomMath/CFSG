@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofSW
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -59,7 +63,7 @@ theorem exists_inverting_of_fourier {X : Type} [Group X] [Finite X] {d c f : X}
     rw [SetLike.mem_coe, ← conj_zpow, show c * d * c⁻¹ = d by rw [← hdc, mul_inv_cancel_right]]
     exact Subgroup.zpow_mem_zpowers d k
   have hdisj : Disjoint (Subgroup.zpowers d) (Subgroup.zpowers c) :=
-    disjoint_iff.mpr (inf_zpowers_eq_bot hco hcd)
+    disjoint_iff.mpr (inf_zpowers_eq_bot_of_not_mem' hco hcd)
   have hE₀9 : Nat.card E₀ = 9 := by
     rw [hE₀, CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hcN hdisj,
       Nat.card_zpowers, Nat.card_zpowers, hdo, hco]
@@ -93,13 +97,13 @@ theorem exists_inverting_of_fourier {X : Type} [Group X] [Finite X] {d c f : X}
 theorem ks1721InvertL3_proof : KS1721InvertL3 := by
   intro X _ _ hX E hE9 _ h27
   obtain ⟨p, e, hp, he, hiso⟩ := hX
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hπ : π = false → CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p e K := fun h => by
     subst h; exact hK.unitary
   have hq' : π = false → Sec4.ModThree false (p ^ e) := fun h => by subst h; exact hq
   obtain ⟨τ, hτ, hτ1⟩ := Sec4.exists_tau hK hq
   have h3 := hK.three_ne_zero hq
-  have hs := Sec4.one_add_tau_add_sq hτ hτ1
+  have hs := one_add_tau_add_sq hτ hτ1
   set H := Sec4.slPi π 3 (p ^ e) K with hH
   set D : projImage H := Sec4.projOf H ⟨Sec4.diagTau hτ, Sec4.diagTau_mem_slPi hπ hq' hτ⟩
   set C : projImage H := Sec4.projOf H ⟨Sec4.cycThree, Sec4.cycThree_mem_slPi hπ⟩
@@ -111,7 +115,7 @@ theorem ks1721InvertL3_proof : KS1721InvertL3 := by
   have hC3 : C ^ 3 = 1 := by
     apply Subtype.ext
     change ProjGenLinGroup.mk Sec4.cycThree ^ 3 = 1
-    rw [← map_pow, Sec4.cycThree_pow_three, map_one]
+    rw [← map_pow, RonanItem137PGL.cycThree_cube, map_one]
   have hC1 : C ≠ 1 := fun h => KFacts.mk_cycThree_ne_one (K := K) (congrArg Subtype.val h)
   have hD3 : D ^ 3 = 1 := by
     rw [← hFC, conj_pow, hC3, mul_one, mul_inv_cancel]

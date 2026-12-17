@@ -13,23 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem gg6D2_isReflection_ne_one {p : ℕ} (hp : p.Prime) {Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (h : GGIsReflection p φ) : φ ≠ 1 := by
-  intro h1
-  have hcard : Nat.card {b : ↥Bs // φ b = b} = Nat.card ↥Bs := by
-    refine Nat.card_congr ?_
-    exact
-      { toFun := fun b => b.1
-        invFun := fun b => ⟨b, by rw [h1, MulAut.one_apply]⟩
-        left_inv := fun b => rfl
-        right_inv := fun b => rfl }
-  have hpos : 0 < Nat.card ↥Bs := Nat.card_pos
-  have h2 : Nat.card ↥Bs * p = Nat.card ↥Bs * 1 := by
-    have := h.2
-    rw [hcard] at this
-    simpa using this
-  exact hp.ne_one (Nat.eq_of_mul_eq_mul_left hpos h2)
-
 omit [Finite G] in
 private theorem gg6D2_overGamma_unique {Bs X : Subgroup G}
     {hN : Bs ≤ Subgroup.normalizer (X : Set G)}

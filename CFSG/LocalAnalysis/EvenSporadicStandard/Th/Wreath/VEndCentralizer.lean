@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.AutAFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.NormalizerTQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.VEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,15 +13,6 @@ open Subgroup SylowEnd CFSG.GroupTheory
 
 variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B Aa D : Subgroup G}
   {z b : G}
-
-theorem ThCyc.t_mem_normalizer_D (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : t ∈ normalizer (D : Set G) :=
-  le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
-
-theorem ThCyc.t_mem_normalizer_omega1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) :
-    t ∈ normalizer (omega1 D hD.comm : Set G) :=
-  H.normalizer_le_normalizer_omega1 W W2 hD (H.t_mem_normalizer W W2 hD)
 
 theorem ThCyc.vConj_t_mul_self (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) :

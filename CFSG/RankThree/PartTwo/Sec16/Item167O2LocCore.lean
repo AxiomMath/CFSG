@@ -13,6 +13,9 @@ import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 import CFSG.RankThree.PartTwo.Sec15.Item152GenProofXTools
 import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
 import CFSG.RankThree.CentralLift.LinearTwoLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -44,7 +47,7 @@ theorem commutator_le_normalizer_of_mem_thetaComponentsIn {M E V J : Subgroup G}
         Subgroup.normalizer (L : Set G))
     refine Subgroup.mem_iInf.mpr fun L => ?_
     have hLv : L.1.map (MulAut.conj v⁻¹).toMonoidHom ∈ thetaComponentsIn M :=
-      Sec15.map_conj_mem_thetaComponentsIn (Subgroup.inv_mem _ (hV hv)) L.2
+      Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.inv_mem _ (hV hv)) L.2
     have hx : e ∈ Subgroup.normalizer
         ((L.1.map (MulAut.conj v⁻¹).toMonoidHom : Subgroup G) : Set G) :=
       hEK e he ⟨_, hLv⟩
@@ -56,7 +59,7 @@ theorem commutator_le_normalizer_of_mem_thetaComponentsIn {M E V J : Subgroup G}
     rw [Subgroup.map_equiv_normalizer_eq] at hmem
     have hLmap : (L.1.map (MulAut.conj v⁻¹).toMonoidHom : Subgroup G).map
         (MulAut.conj v).toMonoidHom = L.1 := by
-      rw [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+      rw [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
     rw [hLmap] at hmem
     simpa [MulAut.conj_apply] using hmem
   have heK : ∀ e ∈ E, e ∈ K := by
@@ -201,7 +204,7 @@ theorem le_of_mem_scriptY0_of_le {Y₀ J P : Subgroup G} (hY₀ : Y₀ ∈ scrip
       exact hxk
     have hxM : x ∈ M := by
       rw [← hxeq]
-      exact CFSG.Quasithin.EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem hcop hpow
+      exact mem_of_pow_mem_of_pow_mem hcop hpow
         (hxk'.symm ▸ M.one_mem)
     exact hxM
   intro y hy
@@ -255,7 +258,7 @@ theorem exists_thetaComponent
   refine ⟨J, hJ, hLJ, hAJ, ?_⟩
   intro Q hQN hAQ hQ3
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hAel
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel
   have hQ3' : ¬ 3 ∣ Nat.card Q :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hQ3.symm
   have hfac :=

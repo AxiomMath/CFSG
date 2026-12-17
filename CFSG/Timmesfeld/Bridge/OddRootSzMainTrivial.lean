@@ -5,6 +5,8 @@ import CFSG.Timmesfeld.Bridge.RootSetsConn16
 import CFSG.Timmesfeld.Bridge.OddRootOrbit
 public import CFSG.Timmesfeld.Bridge.OddRootSzMainLineQ
 public import CFSG.Timmesfeld.Bridge.OddRootSzMainTwoTransSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -114,7 +116,7 @@ private theorem szLineT_conj_eq_self_of_card_le_two (c : SzCfg G D d E e n)
     have hu : x * t * x⁻¹ ∈ Subgroup.zpowers t := by
       rw [hT0eq]
       exact c.szLineT_normal x hx hxα t ht
-    rcases CFSG.Timmesfeld.Bridge.eq_one_or_eq_of_mem_zpowers ht2 hu with h1 | h1
+    rcases mem_zpowers_involution ht2 hu with h1 | h1
     · exfalso
       have ht1' : t = 1 := by
         have := congrArg (fun z => x⁻¹ * z * x) h1

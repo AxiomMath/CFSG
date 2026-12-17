@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveJ4
 public import CFSG.Quasithin.Vol2.Ch12Sec5KGJ4Lat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -116,7 +118,7 @@ private theorem alt5_le_map_rho
     have h2 := CFSG.Quasithin.H13.FiveNorm.card_eq_of_isSylowTwoOf_top
       (CFSG.Quasithin.isSylowTwoOf_top_subgroupOf h1)
       (k := 2) (m := 15)
-      (by rw [CFSG.Quasithin.H13.FiveNorm.J4F.card_alt5]; norm_num) (by decide)
+      (by rw [card_alternatingGroup_fin_five]; norm_num) (by decide)
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv] at h2
   have hPbR : (P0.subgroupOf M3).map (CFSG.Quasithin.J4Fam.rho3 hF) ⊓
       alternatingGroup (Fin 5) ≤
@@ -139,7 +141,7 @@ private theorem alt5_le_map_rho
     have := Subgroup.card_dvd_of_le
       (inf_le_right : (X.subgroupOf M3).map (CFSG.Quasithin.J4Fam.rho3 hF) ⊓
         alternatingGroup (Fin 5) ≤ alternatingGroup (Fin 5))
-    rwa [CFSG.Quasithin.H13.FiveNorm.J4F.card_alt5] at this
+    rwa [card_alternatingGroup_fin_five] at this
   obtain ⟨c, hc⟩ : ∃ c, n = 20 * c :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h4 h5'
   have hc3 : c ∣ 3 := by
@@ -157,10 +159,10 @@ private theorem alt5_le_map_rho
         (((X.subgroupOf M3).map (CFSG.Quasithin.J4Fam.rho3 hF) ⊓
           alternatingGroup (Fin 5)).subgroupOf (alternatingGroup (Fin 5)))
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv,
-        ← hn, CFSG.Quasithin.H13.FiveNorm.J4F.card_alt5, hn20] at h
+        ← hn, card_alternatingGroup_fin_five, hn20] at h
       omega
     exact CFSG.Quasithin.H13.FiveNorm.J4F.index_ne_three_of_isSimpleGroup
-      (by rw [CFSG.Quasithin.H13.FiveNorm.J4F.card_alt5]; norm_num) _ hidx
+      (by rw [card_alternatingGroup_fin_five]; norm_num) _ hidx
   · have hn60 : n = 60 := by rw [hc, hc3']
     have hidx1 : (((X.subgroupOf M3).map (CFSG.Quasithin.J4Fam.rho3 hF) ⊓
         alternatingGroup (Fin 5)).subgroupOf (alternatingGroup (Fin 5))).index = 1 := by
@@ -168,7 +170,7 @@ private theorem alt5_le_map_rho
         (((X.subgroupOf M3).map (CFSG.Quasithin.J4Fam.rho3 hF) ⊓
           alternatingGroup (Fin 5)).subgroupOf (alternatingGroup (Fin 5)))
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv,
-        ← hn, CFSG.Quasithin.H13.FiveNorm.J4F.card_alt5, hn60] at h
+        ← hn, card_alternatingGroup_fin_five, hn60] at h
       omega
     rw [Subgroup.inf_subgroupOf_right] at hidx1
     exact Subgroup.subgroupOf_eq_top.mp (Subgroup.index_eq_one.mp hidx1)
@@ -226,7 +228,7 @@ private theorem three_dvd_card_ker
   · have hA5S : Alt ≤ S := Subgroup.subgroupOf_eq_top.mp h
     have h3R : 3 ∣ Nat.card ↥R := by
       have h60 : 60 ∣ Nat.card ↥R := by
-        rw [← CFSG.Quasithin.H13.FiveNorm.J4F.card_alt5]
+        rw [← card_alternatingGroup_fin_five]
         exact Subgroup.card_dvd_of_le (hA5S.trans inf_le_left)
       exact (by norm_num : 3 ∣ 60).trans h60
     exact h3R.trans (Subgroup.card_map_dvd K ρX)
@@ -412,14 +414,14 @@ theorem le_centralizer_of_five
   rcases CFSG.Quasithin.H13.S125KG.J4.over_P0 hP with htop | hHj | hM3 | hM2
   · exfalso
     apply h9
-    rw [htop, Subgroup.card_top, card_J hF]
+    rw [htop, Subgroup.card_top, J4Facts.cardJ hF]
     norm_num
   · rcases CFSG.Quasithin.H13.KGT3J4.card_of_le_Hj
       (CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert) hP hHj with
       htop | ⟨j, hj, hcard⟩
     · exfalso
       apply h9
-      rw [htop, card_Hj hF]
+      rw [htop, J4Facts.cardHj hF]
       norm_num
     · exfalso
       have h5' : 5 ∣ CFSG.Quasithin.A312M24.memIdx[j]! * 2 ^ 10 := by

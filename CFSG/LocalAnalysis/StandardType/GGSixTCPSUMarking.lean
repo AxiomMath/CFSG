@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSU
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,7 +66,7 @@ theorem tcMarkingUnitary_of_conj (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) 
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (s := (LargeEvenScalars (Fin (m + 1)) F).subgroupOf H) (E u) :
       LargeEvenProj H) = 1 ↔ _
-    rw [QuotientGroup.eq_one_iff, ← mem_center_iff_of_mulEquiv E, hZ]
+    rw [QuotientGroup.eq_one_iff, ← GH74.GLS.LU.Local.mem_center_equiv_iff E, hZ]
   let θ : ↥ψ.range ⧸ Subgroup.center ↥ψ.range ≃* LargeEvenProj H :=
     (QuotientGroup.quotientKerEquivOfSurjective q₁ hq₁).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq (hk₁.trans hk₂.symm)).trans

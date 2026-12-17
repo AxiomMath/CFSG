@@ -5,6 +5,7 @@ public import CFSG.Blueprint.Catalog
 
 import CFSG.GH74.KGroups.PSL2
 import CFSG.Walter.ReeOrder.JT.PSL24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -46,7 +47,7 @@ theorem odd_core_inf_ker_eq_bot_A_of_lieModel {H N : Type*} [Group H] [Finite H]
   have := hs
   have h := odd_core_inf_ker_eq_bot_A ρ hρ π Hh hperf hodd e.isSimpleGroup
     (by rw [Nat.card_congr e.toEquiv, hc])
-  obtain ⟨e₂⟩ := oddCore_nonempty_mulEquiv_map_of_inf_ker_eq_bot π Hh h
+  obtain ⟨e₂⟩ := nonempty_equiv_map_of_inf_ker π Hh h
   exact ⟨h, ⟨e₂.trans e⟩⟩
 
 theorem odd_core_inf_ker_eq_bot_B_of_lieModel {H N : Type*} [Group H] [Finite H] [Group N]
@@ -60,7 +61,7 @@ theorem odd_core_inf_ker_eq_bot_B_of_lieModel {H N : Type*} [Group H] [Finite H]
   have := hs₁
   have := hs₂
   have h := odd_core_inf_ker_eq_bot_B ρ hρ π Hh hperf hodd hc₁ hc₂ e
-  obtain ⟨e₂⟩ := oddCore_nonempty_mulEquiv_map_of_inf_ker_eq_bot π Hh h
+  obtain ⟨e₂⟩ := nonempty_equiv_map_of_inf_ker π Hh h
   exact ⟨h, ⟨e₂.trans e⟩⟩
 
 end CFSG.OddStandard.Seitz77

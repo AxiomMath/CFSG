@@ -275,7 +275,7 @@ theorem not_quaternion_of_hasDihedralSylowTwo {X : Type} [Group X] [Finite X]
   let g : ↥H'' ≃* ↥H :=
     (Subgroup.equivMapOfInjective H' e.toMonoidHom e.injective).symm.trans
       (Subgroup.subgroupOfEquivOfLe hHS)
-  rcases GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm H'' with hc | ⟨k, hk, ⟨d⟩⟩
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm H'' with hc | ⟨k, hk, ⟨d⟩⟩
   · have hcyc : IsCyclic (QuaternionGroup 2) := (g.trans f).isCyclic.1 hc
     have hcomm : IsMulCommutative (QuaternionGroup 2) := hcyc.isMulCommutative
     have : ∀ a b : QuaternionGroup 2, a * b = b * a := fun a b => hcomm.is_comm.comm a b

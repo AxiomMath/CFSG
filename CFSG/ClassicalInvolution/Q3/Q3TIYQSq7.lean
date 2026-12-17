@@ -59,7 +59,7 @@ theorem sqCntLe_odd3 : SqCntLe (CompData.model .POmegaOdd 3) 90 := by
     rfl
   have hnd' := nondegenerate_polarBilin_restrict hnd
   have hX5 : Module.finrank (GaloisField 3 1) X' = 2 * (0 + 2) + 1 := by omega
-  have hf := card_frame_regular_odd Q3W.odd_gf3 hnd' hX5
+  have hf := card_frame_regular_odd Quasithin.Ch3E213M.OLB.odd_card_gf3 hnd' hX5
   rw [hO, hf, hcard, framesPlus3_zero, framesOdd3_zero] at hN
   have h90 : Nat.card {S : Subgroup (spinGroup (quadOdd 3 (GaloisField 3 1))) //
       S ∈ GFund .POmegaOdd (oddDatum 3 (GaloisField 3 1)) ∧

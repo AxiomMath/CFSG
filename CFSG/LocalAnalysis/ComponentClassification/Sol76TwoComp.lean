@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm13Aux
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Semisimple
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78SwapBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,13 +34,6 @@ theorem mem_of_sup_odd {Q : Type*} [Group Q] {H O : Subgroup Q} [hH : H.Normal]
   rw [orderOf_eq_one_iff, ← h1, QuotientGroup.eq_one_iff] at h7
   exact h7
 
-theorem mem_normalizer_inf {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [mem_inf, mem_inf, hA x, hB x]
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem le_conjClosure_of_not_le_coreActionKernel {C K J : Subgroup G}
@@ -58,7 +53,7 @@ theorem le_conjClosure_of_not_le_coreActionKernel {C K J : Subgroup G}
   have hPK : P ≤ normalizer (K : Set G) := hPE.trans hEN
   have hDn : ((K ⊓ P).subgroupOf K).Normal :=
     normal_subgroupOf_of_le_normalizer fun k hk =>
-      mem_normalizer_inf (le_normalizer hk) (hKP hk)
+      mem_normalizer_inf_of_mem (le_normalizer hk) (hKP hk)
   have hcomm : ∀ k ∈ K, ∀ j ∈ J, k⁻¹ * j⁻¹ * k * j ∈ K ⊓ P := by
     intro k hk j hj
     have hjP := hJP hj
@@ -76,7 +71,7 @@ theorem le_conjClosure_of_not_le_coreActionKernel {C K J : Subgroup G}
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hπ
   have hD'n : (((K ⊓ P).subgroupOf K).map π).Normal :=
     hDn.map π (QuotientGroup.mk'_surjective _)
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq hD'n.isSubnormal with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hD'n.isSubnormal with
     htop | hcen
   ·
     have hmem : ∀ x : K, (∃ k : ℕ, orderOf x = 2 ^ k) → x ∈ P.subgroupOf K := by
@@ -89,7 +84,7 @@ theorem le_conjClosure_of_not_le_coreActionKernel {C K J : Subgroup G}
         rw [hdx, inv_mul_cancel]
       have hsup : x ∈ pPrimeCore 2 ↥K ⊔ (K ⊓ P).subgroupOf K := by
         rw [show x = d * (d⁻¹ * x) by group]
-        exact mul_mem (mem_sup_right hd) (mem_sup_left h1)
+        exact mul_mem (Subgroup.mem_sup_right hd) (Subgroup.mem_sup_left h1)
       have h2 := mem_of_sup_odd (H := (K ⊓ P).subgroupOf K)
         (pPrimeCore_coprime_card (p := 2) (G := ↥K)) hsup (k := k)
         (by rw [← hk, pow_orderOf_eq_one])
@@ -134,7 +129,7 @@ theorem le_conjClosure_of_not_le_coreActionKernel {C K J : Subgroup G}
           rw [mul_assoc (π k₂)⁻¹, ← hcm, ← mul_assoc, inv_mul_cancel, one_mul] }
     have hperf : commutator K = ⊤ :=
       Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr
-        (UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2))
+        (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2))
     have hf : f ⟨k, hk⟩ = 1 :=
       MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker f (by rw [hperf]; trivial))
     have h1 : π ⟨k⁻¹ * j⁻¹ * k * j, hKmem ⟨k, hk⟩⟩ = 1 := congrArg Subtype.val hf
@@ -181,10 +176,10 @@ theorem sup_oddCoreIn_eq_of_le {J K : Subgroup G} (hJK : J ≤ K) (hK : ⁅K, K�
   have hOK : O ≤ K := map_subtype_le _
   have hWK : J ⊔ O ≤ K := sup_le hJK hOK
   have hJO : J ≤ normalizer (O : Set G) :=
-    hJK.trans (le_normalizer_map_subtype' (pPrimeCore 2 ↥K))
+    hJK.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥K))
   have hOcard : Nat.card O = Nat.card (pPrimeCore 2 ↥K) :=
     Subgroup.card_map_of_injective K.subtype_injective
-  have hcardW := Sol78.card_sup_mul_card_inf' hJO
+  have hcardW := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hJO
   have hcardJ : Nat.card J = Nat.card (alternatingGroup (Fin n)) * Nat.card (pPrimeCore 2 ↥J) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥J),
       Nat.card_congr eJ.toEquiv]

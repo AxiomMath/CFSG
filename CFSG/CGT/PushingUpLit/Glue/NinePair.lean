@@ -5,6 +5,10 @@ public import CFSG.CGT.PushingUpLit.Glue.BlockJ
 public import CFSG.CGT.PushingUpLit.BlocksCommuteCore
 public import CFSG.CGT.PushingUpLit.EightOneRel
 public import CFSG.CGT.PushingUpLit.NineChoiceSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
 
 public section
 
@@ -54,7 +58,7 @@ theorem characteristicCoreStar_subgroupOf_le {H S M : Subgroup G} (T' : Sylow 2 
       exact hB'c
     have hB0 : B'.map H.subtype ≠ ⊥ := fun hb =>
       hB'0 ((Subgroup.map_eq_bot_iff_of_injective B' H.subtype_injective).mp hb)
-    exact hN _ hB0 hBS hBc (Subgroup.mem_inf.2 ⟨coe_mem_normalizer_map hx, x.2⟩)
+    exact hN _ hB0 hBS hBc (Subgroup.mem_inf.2 ⟨Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hx, x.2⟩)
 
 theorem exists_btBlock_not_le (h : BHSLocalCStar) {Γ : Type} [Group Γ] [Finite Γ]
     (hchar : IsCharacteristicP 2 Γ) (T : Sylow 2 Γ) {M' : Subgroup Γ}
@@ -82,10 +86,6 @@ theorem exists_btBlock_not_le (h : BHSLocalCStar) {Γ : Type} [Group Γ] [Finite
   rw [← hgen]
   exact sup_le hM' (iSup₂_le fun E hE => hle E hE)
 
-theorem jIn_eq_thompsonJ' {X : Type} [Group X] [Finite X] (P : Subgroup X) :
-    jIn P = CFSG.Quasithin.thompsonJ P :=
-  CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ P
-
 theorem exists_base_pair (h : BHSLocalCStar) (hchar : CFSG.Assembly.IsCharTwoType G)
     (T : Sylow 2 G) {I H S : Subgroup G}
     (hc : NineChoice (characteristicCoreStar (T : Subgroup G)) I H S) :
@@ -102,12 +102,12 @@ theorem exists_base_pair (h : BHSLocalCStar) (hchar : CFSG.Assembly.IsCharTwoTyp
   have hWT : oTwoIn E' ≤ (T' : Subgroup ↥H) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : (pCore 2 ↥H).Normal := pCore_normal
-    exact (oTwoIn_le_pCore hsub).trans (IsPGroup.le_sylow_of_normal pCore_isPGroup T')
+    exact (ThreeFromEight.oTwoIn_le_pCore_of_isSubnormal hsub).trans (IsPGroup.le_sylow_of_normal pCore_isPGroup T')
   obtain ⟨hJn, hJc⟩ := commutator_thompsonJ_eq hblock hX T'.isPGroup hWT
   have hjS : jIn S = I :=
     (hc.sylow_jIn H S hHchar (hc.I_le_S.trans hSH) hc.not_le hc.sylow hc.I_le_S).1
   have hI : (CFSG.Quasithin.thompsonJ (T' : Subgroup ↥H)).map H.subtype = I := by
-    rw [← jIn_eq_thompsonJ', hT', ← hjS]
+    rw [← CGT6.jIn_eq_thompsonJ, hT', ← hjS]
     exact map_jIn_subgroupOf hSH
   have hYsub : (E'.map H.subtype).subgroupOf H = E' :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective E'
@@ -122,7 +122,7 @@ theorem exists_base_pair (h : BHSLocalCStar) (hchar : CFSG.Assembly.IsCharTwoTyp
         intro i hi
         rw [← hI] at hi
         obtain ⟨j, hj, rfl⟩ := hi
-        exact coe_mem_normalizer_map (hJn hj)
+        exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hJn hj)
       commutator_eq := by
         rw [← hI, ← Subgroup.map_commutator, hJc]
       I_le := hc.I_le_S.trans hSH
@@ -133,9 +133,9 @@ theorem exists_base_pair (h : BHSLocalCStar) (hchar : CFSG.Assembly.IsCharTwoTyp
       oTwo_ne_bot := hHne
       closed := by
         have hloc : IsPLocal 2 (Subgroup.normalizer (oTwoIn H : Set G)) :=
-          isPLocal_normalizer_of_isPGroup (isPGroup_oTwoIn H) hHne
+          isPLocal_normalizer_of_isPGroup (SixThree.isPGroup_oTwoIn H) hHne
         have hle : H ≤ Subgroup.normalizer (oTwoIn H : Set G) :=
-          Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn H)
+          Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn H)
         by_contra hnot
         exact hc.maxLocal.2 _ (lt_of_le_of_ne hle fun heq => hnot heq.symm.le) hloc }
 

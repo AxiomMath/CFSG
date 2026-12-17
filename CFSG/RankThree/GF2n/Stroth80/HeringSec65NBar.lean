@@ -73,10 +73,10 @@ theorem bar_normalizer {N : Subgroup G} (hQM : Q ≤ M) (hQN : Q ≤ N) (hNM : N
   constructor
   · intro hy
     obtain ⟨g, hg, hgM, rfl⟩ := (mem_bar y).mp hy
-    exact piM_mem_normalizer hQM hgM (conjSubgroup_eq_self_iff.mpr hg.1)
+    exact piM_mem_normalizer hQM hgM (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg.1)
   · intro hy
     obtain ⟨h, hhM, rfl, hhN⟩ := exists_lift_normalizer hQM hQn hQN hNM hy
-    exact piM_mem_bar ⟨conjSubgroup_eq_self_iff.mp hhN, hhM⟩ hhM
+    exact piM_mem_bar ⟨LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hhN, hhM⟩ hhM
 
 end BarEquiv
 

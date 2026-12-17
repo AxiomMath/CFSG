@@ -26,7 +26,7 @@ theorem exists_y₀ (hlt : quasithinOmegaOneCenter T < centerOf (uOfL22 T M)) :
     ∃ y : G, y ∈ rconj (centerOf (uOfL22 T M)) g ∧
       ∃ hyH : y ∈ mcOf T, S143V.rhoH h D ⟨y, hyH⟩ ≠ 1 := by
   have hlt' := h.lemma_12_8_13_four hU hg hlt
-  obtain ⟨-, y, hy, hyn⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hlt'
+  obtain ⟨-, y, hy, hyn⟩ := lt_iff_le_and_exists_mem_notMem.mp hlt'
   have hyT : y ∈ T := rconj_centerOf_le_T h hU hg hy
   have hyH : y ∈ mcOf T := h.almostSpecialHyp_g1.T_le_H hyT
   refine ⟨y, hy, hyH, fun h1 => hyn ?_⟩
@@ -153,7 +153,7 @@ end S143W
     ∀ H : Subgroup G, InH T H → (T.relIndex H = 3 ∨ T.relIndex H = 5) → H ≤ M
 
 theorem lemma1435_of_14220 (h14220 : StageTheorem14220) : Lemma1435 :=
-  fun _ _ _ _ _ h hnot _ hH hidx => lemma_14_3_5 h14220 card_sz_zero_eq_twenty
+  fun _ _ _ _ _ h hnot _ hH hidx => lemma_14_3_5 h14220 CFSG.Quasithin.card_sz_zero
       pCore_two_sz_zero_eq_bot h hnot hH hidx
 
 end CFSG.Quasithin

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Fischer.Classification.Orthogonal2.LocalData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,8 +24,8 @@ theorem span_map_eq_one_eq_top [FiniteDimensional (ZMod 2) V]
   by_cases hx : Q x = 1
   · exact Submodule.subset_span hx
   obtain ⟨r, hr1, -, hr3⟩ := exists_polar_eq_zero_map_ne_zero hnd h5 x x
-  have hQr : Q r = 1 := zmod_two_eq_one_of_ne_zero hr3
-  have hQx0 : Q x = 0 := (zmod_two_eq_zero_or_eq_one _).resolve_right hx
+  have hQr : Q r = 1 := zmod_two_eq_one hr3
+  have hQx0 : Q x = 0 := (CFSG.zmod2_cases _).resolve_right hx
   have hxr : Q (x + r) = 1 := by
     rw [QuadraticMap.map_add (⇑Q) x r, hQx0, hQr, hr1, zero_add, add_zero]
   have hrr : r + r = 0 := by
@@ -53,8 +55,8 @@ theorem exists_eq_conj_of_reflClass [FiniteDimensional (ZMod 2) V]
     have e3 : ψ (T u) * ψ (T w) = ψ (T w) * ψ (T u) ↔ T u * T w = T w * T u := by
       rw [← map_mul, ← map_mul]
       exact ψ.injective.eq_iff
-    rcases zmod_two_eq_zero_or_eq_one (polar Q u w) with h0 | h0 <;>
-      rcases zmod_two_eq_zero_or_eq_one (polar Q (π u) (π w)) with h1 | h1
+    rcases CFSG.zmod2_cases (polar Q u w) with h0 | h0 <;>
+      rcases CFSG.zmod2_cases (polar Q (π u) (π w)) with h1 | h1
     · rw [h0, h1]
     · exact absurd (e1.mp (e3.mpr (e2.mpr h0))) (by rw [h1]; exact one_ne_zero)
     · exact absurd (e2.mp (e3.mp (e1.mpr h1))) (by rw [h0]; exact one_ne_zero)
@@ -122,7 +124,7 @@ theorem exists_eq_conj_of_reflClass [FiniteDimensional (ZMod 2) V]
       rw [map_add, QuadraticMap.map_add (⇑Q) (g₀ x), QuadraticMap.map_add (⇑Q) x, hx, hy,
         hpres]
     | smul c x _ hx =>
-      rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+      rcases CFSG.zmod2_cases c with rfl | rfl
       · rw [zero_smul, map_zero]
       · rw [one_smul, hx]
   have hinj : Function.Injective g₀ := by

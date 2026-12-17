@@ -1,27 +1,14 @@
 module
 
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 
 open Subgroup
-
-theorem i66_zpowers_normal {K : Type} [Group K] {x : K} (hx : x ∈ Subgroup.center K) :
-    (Subgroup.zpowers x).Normal where
-  conj_mem n hn g := by
-    have hc : n ∈ Subgroup.center K := (Subgroup.zpowers_le.mpr hx) hn
-    have hcomm := Subgroup.mem_center_iff.mp hc g
-    rw [hcomm, mul_inv_cancel_right]
-    exact hn
-
-theorem i66_pow_three_of_mem_center {K : Type} [Group K] (hn : Nat.card (Subgroup.center K) = 3)
-    {c : K} (hc : c ∈ Subgroup.center K) : c ^ 3 = 1 := by
-  have h1 : (⟨c, hc⟩ : Subgroup.center K) ^ 3 = 1 := by
-    have h2 := pow_card_eq_one' (G := Subgroup.center K) (x := ⟨c, hc⟩)
-    rwa [hn] at h2
-  simpa using congrArg Subtype.val h1
 
 theorem i66_card_center_eq_three {K : Type} [Group K] [Finite K]
     (hO : CFSG.Open.GLAPPrimeCore 3 K = ⊥) {z : K} (hz : z ∈ Subgroup.center K)
@@ -36,7 +23,7 @@ theorem i66_card_center_eq_three {K : Type} [Group K] [Finite K]
     have hxo : orderOf (x : K) = q := by rw [Subgroup.orderOf_coe]; exact hx
     have hNle : Subgroup.zpowers (x : K) ≤ CFSG.pPrimeCore 3 K := by
       apply le_sSup
-      refine ⟨i66_zpowers_normal x.2, ?_⟩
+      refine ⟨zpowers_normal_of_mem_center x.2, ?_⟩
       rw [Nat.card_zpowers, hxo]
       exact (Nat.coprime_primes Nat.prime_three hq).2 (Ne.symm hq3)
     rw [hO'] at hNle
@@ -71,7 +58,7 @@ theorem i66_cube_false {K Y : Type} [Group K] [Finite K] [Group Y] {z : K}
   by_cases ht1 : (QuotientGroup.mk g : K ⧸ Subgroup.center K) = 1
   ·
     have hgc : g ∈ Subgroup.center K := (QuotientGroup.eq_one_iff g).mp ht1
-    have h1 := i66_pow_three_of_mem_center hn hgc
+    have h1 := pow_three_of_mem_center hn hgc
     rw [hg] at h1
     rw [h1, orderOf_one] at hzo
     norm_num at hzo
@@ -102,7 +89,7 @@ theorem i66_cube_false {K Y : Type} [Group K] [Finite K] [Group Y] {z : K}
       rw [conj_pow, hg, (Subgroup.mem_center_iff.mp hz k)]
       group
     have h2 : (k * g * k⁻¹) ^ 3 = z⁻¹ := by
-      rw [hkey, hcomm.mul_pow, inv_pow, hg, i66_pow_three_of_mem_center hn hcen, mul_one]
+      rw [hkey, hcomm.mul_pow, inv_pow, hg, pow_three_of_mem_center hn hcen, mul_one]
     have hz1 : z = z⁻¹ := h1.symm.trans h2
     have hz2 : z ^ 2 = 1 := by
       rw [pow_two]

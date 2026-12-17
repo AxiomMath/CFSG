@@ -65,14 +65,14 @@ theorem conj_zGen_le {R : Subgroup G} {g : G}
 theorem normalizer_le_normalizer_zGen [Finite G] (R : Subgroup G) :
     Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (zGen R : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine Subgroup.eq_of_le_of_card_ge (conj_zGen_le fun k hk => ?_)
-    (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])
+    (by rw [Stroth80.natCard_conjSubgroup])
   rw [conjSubgroup_mul]
   calc conjSubgroup m (conjSubgroup k (zCenter R)) ≤ conjSubgroup m (Subgroup.normalizer
         (R : Set G)) := Subgroup.map_mono hk
     _ = Subgroup.normalizer (R : Set G) :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm)
 
 namespace FinalCase
 
@@ -113,9 +113,9 @@ theorem mem_normalizer_of_conj_Z_le {g : G}
     (hg : conjSubgroup g (zCenter R) ≤ Subgroup.normalizer (R : Set G)) :
     g ∈ Subgroup.normalizer (R : Set G) := by
   have h1 : g⁻¹ ∈ Subgroup.normalizer (zGen R : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact Subgroup.eq_of_le_of_card_ge (conj_zGen_le fun k hk => F.conj_inv_mul_le hg hk)
-      (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])
+      (by rw [Stroth80.natCard_conjSubgroup])
   have h2 : g ∈ Subgroup.normalizer (zGen R : Set G) := by
     simpa using (Subgroup.normalizer (zGen R : Set G)).inv_mem h1
   have hWne : zGen R ≠ ⊥ := by

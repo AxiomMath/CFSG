@@ -13,7 +13,7 @@ open CFSG.Assembly CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 theorem zmod_two_ringEquiv {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     Nonempty (ZMod 2 ≃+* K) := by
   have := Fintype.ofFinite K
-  have : CharP K 2 := charP_two_of_card_pow (m := 1) (by rw [hK]; norm_num)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; norm_num)
   let f : ZMod 2 →+* K := ZMod.castHom (dvd_refl 2) K
   have hbij : Function.Bijective f := by
     rw [Fintype.bijective_iff_injective_and_card]
@@ -41,19 +41,11 @@ theorem largeEvenScalars_two_subgroupOf_eq_bot {K : Type} [Field K] [Finite K] (
   rw [← hu, hu1]
   simp
 
-theorem commutator_statedSp_le (K : Type) [Field K] :
-    ⁅StatedSp 2 K, StatedSp 2 K⁆ ≤ StatedSp 2 K := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-    (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
-
 theorem conj_mem_derived_I (K : Type) [Field K] (g : ↥⁅StatedSp 2 K, StatedSp 2 K⁆) :
     MulAut.conj (LargeEvenProjMk ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆ g) ∈
       LargeEvenMatConjImage (LargeEvenProjMk ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆)
         (LargeEvenGSpSet K 2) := by
-  have hg : ((g : GL (Fin 2 ⊕ Fin 2) K)) ∈ StatedSp 2 K := commutator_statedSp_le K g.2
+  have hg : ((g : GL (Fin 2 ⊕ Fin 2) K)) ∈ StatedSp 2 K := ASVolI.burnsideI23x_comm_le_sp K g.2
   refine ⟨(g : GL (Fin 2 ⊕ Fin 2) K), ⟨1, one_ne_zero, ?_⟩, fun h h' hh' => ?_⟩
   · rw [one_smul]
     exact StatedAPI.mem_statedSp_iff.1 hg
@@ -67,7 +59,7 @@ theorem innDiag_B2der (S : Type) [Group S] (p : ℕ) (α : MulAut S) (labK : GLA
     InnDiagKind S labK α := by
   have hlab' : LargeEvenMarking S (fun lab _ _ _ _ _ => lab = labK) := hlab
   obtain ⟨hcomm, lab, hΛ, hraw⟩ := hlab'
-  obtain ⟨_, _, _, _, hQ0⟩ := rawDatum_exists hraw
+  obtain ⟨_, _, _, _, hQ0⟩ := StandardType.Canonical.largeEvenRawDatum_exists hraw
   obtain ⟨_, _, θ0, hlabEq⟩ := hQ0
   subst hlabEq
   have hrec : ∀ Q : LargeEvenRawCont, LargeEvenRawDatum lab Q ↔

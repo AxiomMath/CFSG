@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.E6.FixedE6RootVector
 public import CFSG.Monster.B.E6.StdF4LeviRank
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -206,8 +207,6 @@ theorem finrank_range_ad_a0_add_two :
   finrank_range_of_certOK _ fIdxC
     (fun L hL => ad_add_lvec _ _ a0_eq_single_lab rootVec_repRootL_two L hL)
     pivC preC zsC certOK_C
-
-theorem fin5_cases : ∀ i : Fin 5, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by decide
 
 abbrev rootVecSet :
     Set fixedL := rootVecOf '' rootClass

@@ -53,7 +53,7 @@ theorem exists_uniform_invariant_of_normalizes_parabolic [Finite F] [CharP F 2]
     obtain ⟨_, hjn, _⟩ := hj
     exact hjn
   obtain ⟨i, hi⟩ : I.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hI
     apply hP₀top
     rw [hQ, hI, flagStabilizer_empty]

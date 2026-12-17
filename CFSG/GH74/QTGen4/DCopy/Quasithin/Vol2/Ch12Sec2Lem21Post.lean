@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem21Post
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem21Stmts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
     congrArg Subtype.val (mul_comm (⟨x, hx⟩ : ↥V) ⟨y, hy⟩)
   have hVhc : ∀ x ∈ CFSG.conjugate V h, ∀ y ∈ CFSG.conjugate V h, x * y = y * x := by
     intro x hx y hy
-    rw [mem_conjugate_iff] at hx hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx hy
     have h' : h * (x * y) * h⁻¹ = h * (y * x) * h⁻¹ := by
       calc h * (x * y) * h⁻¹ = (h * x * h⁻¹) * (h * y * h⁻¹) := by group
         _ = (h * y * h⁻¹) * (h * x * h⁻¹) := hVc _ hx _ hy
@@ -48,7 +51,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
   have hvh : ¬ v * h = h * v := by
     intro hvh
     have hvVh : v ∈ CFSG.conjugate V h := by
-      rw [mem_conjugate_iff, ← hvh, mul_inv_cancel_right]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ← hvh, mul_inv_cancel_right]
       exact hvV
     have hle : I ≤ Subgroup.centralizer ({v} : Set G) := by
       rw [hI]
@@ -72,7 +75,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
     P.mul_mem ((Subgroup.mem_normalizer_iff.mp hvP h⁻¹).mp (P.inv_mem hhP)) hhP
   have hxI : v * h⁻¹ * v⁻¹ * h ∈ I := by
     have hy : h⁻¹ * v⁻¹ * h ∈ CFSG.conjugate V h := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using V.inv_mem hvV
     have := I.mul_mem (hVI hvV) (hVhI hy)
     simpa [mul_assoc] using this
@@ -99,7 +102,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
     refine le_antisymm ?_ (sup_le (sup_le hPI hUI') hVI)
     rw [hI]
     refine sup_le le_sup_right fun y hy => ?_
-    rw [mem_conjugate_iff] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have hhJ : h ∈ P ⊔ U ⊔ V := Subgroup.mem_sup_left (Subgroup.mem_sup_left hhP)
     have hyJ : h⁻¹ * (h * y * h⁻¹) * h ∈ P ⊔ U ⊔ V :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hhJ)
@@ -110,7 +113,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
   have hTI : T ≤ Subgroup.normalizer (I : Set G) := by
     intro t ht
     rw [hIPUV, ← hO2U]
-    exact mem_normalizer_sup (le_normalizer_oTwoUpper H (hTH ht)) (hTV ht)
+    exact mem_normalizer_sup_of_mem (le_normalizer_oTwoUpper H (hTH ht)) (hTV ht)
   have hHI : H ≤ Subgroup.normalizer (I : Set G) := by
     rw [hHPT]
     exact sup_le (hPI.trans Subgroup.le_normalizer) hTI
@@ -149,8 +152,8 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
   have hCUV : ∀ c ∈ U, c ∈ Subgroup.centralizer (V : Set G) → c ∈ V := by
     intro c hcU hcV
     have hc : c ∈ (U ⊓ V) ⊔ (U ⊓ CFSG.conjugate V h) := hUs ▸ hcU
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup (A := U ⊓ V)
-      (B := U ⊓ CFSG.conjugate V h) (fun x hx y hy => hUc x hx.1 y hy.1) hc
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' (H := U ⊓ V)
+      (K := U ⊓ CFSG.conjugate V h) (fun x hx y hy => hUc x hx.1 y hy.1) hc
 
     have haC : a ∈ Subgroup.centralizer (V : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun y hy => hVc y hy a ha.2
@@ -167,7 +170,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
       have := Subgroup.mem_centralizer_singleton_iff.mp (hbI (hPI hhP))
       rw [this, mul_inv_cancel_right]
     have hbV : b ∈ V := by
-      have := mem_conjugate_iff.mp hb.2
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb.2
       rwa [hbh] at this
     have hb1 : b = 1 := by
       have hb0 : b ∈ (U ⊓ V) ⊓ (U ⊓ CFSG.conjugate V h) := ⟨⟨hb.1, hbV⟩, hb⟩
@@ -177,7 +180,7 @@ theorem lem12223Post_of_F4 (h1222 : Stmt12_2_2_F4) : Lem12223Post_F4 := by
     exact ha.2
 
   have hQT : pCoreOf 2 (L ⊔ T) ≤ T :=
-    B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right)
+    pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right)
   have hQV : pCoreOf 2 (L ⊔ T) ≤ Subgroup.centralizer (V : Set G) :=
     pCoreOf_sup_le_centralizer (le_sup_of_hyp1223 hyp) hred
   have hQU : ⁅pCoreOf 2 (L ⊔ T), U⁆ ≤ U ⊓ V := by

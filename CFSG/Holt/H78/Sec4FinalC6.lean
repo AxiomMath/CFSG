@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalC5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -105,7 +106,7 @@ theorem mem_fixingSubgroup_of_commute (hS : Sec4Setting G Ω) (D : C.Splitting h
       rw [← hψe]
       exact heodd.of_dvd_nat ((orderOf_map_dvd (C.piPhi hS) _).trans
         (by rw [Subgroup.orderOf_mk]))
-    have h1 := eq_one_of_odd_of_pow hodd' hk'
+    have h1 := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hodd' hk'
     calc o * r = o * r * o⁻¹ * r⁻¹ * (r * o) := by group
       _ = r * o := by rw [h1, one_mul]
   have hoZ := hM.mem_rootCenter_seRadical_of_commute hoN hcomm
@@ -114,7 +115,7 @@ theorem mem_fixingSubgroup_of_commute (hS : Sec4Setting G Ω) (D : C.Splitting h
   have hk' : o ^ 2 ^ k = 1 := by
     simpa only [Subgroup.coe_pow, Subgroup.coe_mk, OneMemClass.coe_one] using
       congrArg Subtype.val hk
-  have ho1 : o = 1 := eq_one_of_odd_of_pow hoodd hk'
+  have ho1 : o = 1 := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hoodd hk'
   exact (mem_fixingSubgroup_iff G).mpr ((C.piPhi_eq_one_iff hS _).mp ho1)
 
 theorem conj_mem_fixingSubgroup_of_mem_oddCoreOf (hS : Sec4Setting G Ω) (D : C.Splitting hS)

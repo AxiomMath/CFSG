@@ -83,10 +83,10 @@ theorem nine_two_commutator_eq (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V 
   obtain ⟨x0, hx0B, hx0eq⟩ := Subgroup.mem_map.mp hzP'
   have hx0X : (x0 : G) ∈ X := Subgroup.mem_subgroupOf.mp hx0B
   obtain ⟨-, -, -, hAnotR⟩ := mem_omegaSet.mp hA.1
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.mp hAnotR
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.mp hAnotR
   have haK : a ∈ K := hAK haA
   have ha2 : a * a = 1 := by
-    have := (isElemAbelian_of_mem_omegaSet hV.1 hA.1).2 a haA
+    have := (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hA.1).2 a haA
     simpa [pow_two] using this
   have hBmem : (⟨a, haK⟩ : Q) ∈ B := Subgroup.mem_subgroupOf.mpr haA
   have hāmem : π ⟨a, haK⟩ ∈ E1.barO2 Q B := Subgroup.mem_map_of_mem π hBmem
@@ -107,7 +107,7 @@ theorem nine_two_commutator_eq (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V 
   have hprod_mem : (⟨a, haK⟩ * x0 * ⟨a, haK⟩⁻¹ * x0 : Q) ∈ R0 := by
     have hcoe : ((⟨a, haK⟩ * x0 * ⟨a, haK⟩⁻¹ * x0 : Q) : G)
         = a * (x0 : G) * a⁻¹ * (x0 : G) := rfl
-    exact (CFSG.mem_openPCoreOf_iff
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff
       (p := 2) (H := K) (⟨a, haK⟩ * x0 * ⟨a, haK⟩⁻¹ * x0 : Q)).mp (by
         rw [hcoe]
         exact nine_two_inv hV hm h hA haA haR hx0X)
@@ -168,7 +168,7 @@ theorem nine_two_eOne (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
       have hxK : x ∈ K := h.base.sylowP.le hxX
       have hmem : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
         hXleR (Subgroup.mem_subgroupOf.mpr hxX)
-      exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) ⟨x, hxK⟩).mpr hmem
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) ⟨x, hxK⟩).mpr hmem
     have hbotX : X = ⊥ := by
       rw [← inf_eq_left.mpr hXle]
       exact TwoPTwo.sylowP_inf_pCoreOf hbase

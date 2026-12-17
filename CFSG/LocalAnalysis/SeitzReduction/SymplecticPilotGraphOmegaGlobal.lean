@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaDickson
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem spOmegaRowGlobal_of_sp2mKindType (hset : SeitzSetting G L) {n f : ℕ} (
     (hκ : κ = .omegaPlus ∨ κ = .omegaMinus) (hty : Sp2mKindType (spGlobal e) n f κ) :
     SpOmegaRowGlobal e t f κ := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   have hLS : L ≤ spGlobal e := le_spGlobal hK4 (by omega) e
   obtain ⟨τ, hτ, hτm⟩ : ∃ τ : StatedLieTag, (τ = .POmegaPlus ∨ τ = .POmegaMinus) ∧
@@ -31,7 +32,7 @@ theorem spOmegaRowGlobal_of_sp2mKindType (hset : SeitzSetting G L) {n f : ℕ} (
     rcases hκ with rfl | rfl
     · exact ⟨_, Or.inl rfl, hty⟩
     · exact ⟨_, Or.inr rfl, hty⟩
-  have hadm : StatedLieAdmissible τ (n + 1) 2 f := F4Pilot.statedLieAdmissible_of_lieModel hτm
+  have hadm : StatedLieAdmissible τ (n + 1) 2 f := LieModel.admissible hτm
   have hS : IsSimpleGroup (spGlobal e) := LinearPilot.isSimpleGroup_of_lieModel_POmega hτ hτm
   have hLm : LieModel L .PSp n 2 f := lieModel_of_mulEquiv_statedSp e hKc (by omega) (by
     intro h
@@ -81,7 +82,7 @@ theorem spOmegaRowGlobal_of_sp2mKindType (hset : SeitzSetting G L) {n f : ℕ} (
     have heq : spGlobal e = L :=
       le_antisymm (std_perfect_le hset.standardSetting hOut htC ht hSperf hSt) hLS
     have hLτ : LieModel L τ (n + 1) 2 f :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.subgroupCongr heq) hτm
+      LieModel.of_mulEquiv (MulEquiv.subgroupCongr heq) hτm
     exact false_of_lieModel_ne_PSp (sp2mEvenTypeDetClassical n) hLm
       (Or.inl (by rcases hτ with rfl | rfl <;> decide)) (by rcases hτ with rfl | rfl <;> decide)
       hadm hLτ
@@ -89,7 +90,7 @@ theorem spOmegaRowGlobal_of_sp2mKindType (hset : SeitzSetting G L) {n f : ℕ} (
   let D : Subgroup (fixedSubgroup θ) := (L.subgroupOf (spGlobal e)).subgroupOf (fixedSubgroup θ)
   have eD : D ≃* L :=
     (Subgroup.subgroupOfEquivOfLe hLS').trans (Subgroup.subgroupOfEquivOfLe hLS)
-  have hDm : LieModel D .PSp n 2 f := LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLm
+  have hDm : LieModel D .PSp n 2 f := LieModel.of_mulEquiv eD.symm hLm
   have hDq : IsQuasisimple D :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv
       (isComponent_top_of_lieModel_PSp hDm).1.1

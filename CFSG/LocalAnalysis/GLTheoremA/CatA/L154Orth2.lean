@@ -14,6 +14,9 @@ public import CFSG.RankThree.PartOne.K159.Klein
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -48,7 +51,7 @@ theorem orth_realize_of_model {J₀ M : Subgroup G₀} (hJM : J₀ ≤ M)
       exact ⟨⟨ω, hω⟩, Subtype.ext hωg⟩
   set e : ↥J₀ ≃* ↥H := MulEquiv.ofBijective κ₀ hbij with he
   refine ⟨(LargeEvenProjMk H).comp e.toMonoidHom, (QuotientGroup.mk'_surjective _).comp e.surjective,
-    orth_ker_mk'_comp_le_center e _ (orth_statedScalars_subgroupOf_le_center H), ?_⟩
+    orth_ker_mk'_comp_le_center e _ (StatedAPI.statedScalars_subgroupOf_le_center H), ?_⟩
   rintro φ ⟨A, hA, hφ⟩
   obtain ⟨L, hLM, hLconj⟩ := hS A hA
   refine ⟨L, hMn L hLM, fun ω => ?_⟩
@@ -142,7 +145,7 @@ theorem orth_kline_of_unipotent (hx : OddOrderIsometry Q p x) {h : K[X]} [Fact (
   have hNh : ∀ w : primaryComponent x.toLinearMap h,
       N (w : V) = ((T w : primaryComponent x.toLinearMap h) : V) := by
     intro w
-    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hVh 1 w, one_smul,
+    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hVh 1 w, one_smul,
       add_sub_cancel_left]
   refine ⟨N, ?_, fun c => ⟨(g c : V ≃ₗ[K] V), mem_specialBlock.mpr ⟨(g c).2, hdet c⟩, fun v => ?_⟩⟩
   · intro hN0
@@ -153,12 +156,12 @@ theorem orth_kline_of_unipotent (hx : OddOrderIsometry Q p x) {h : K[X]} [Fact (
   have key : ((g c : V ≃ₗ[K] V) : V →ₗ[K] V) = LinearMap.id + c • N := by
     refine orth_linearMap_ext_orbit hx hh ?_ ?_ ?_
     · intro u hu
-      rw [LinearEquiv.coe_coe, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply]
       have := hVh c ⟨u, hu⟩
       rw [hNh ⟨u, hu⟩]
       exact this
     · intro w hw
-      rw [LinearEquiv.coe_coe, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply]
       have hcc : ∀ c' : K, (g c' : V ≃ₗ[K] V) ∈ Subgroup.centralizer ({x} : Set (V ≃ₗ[K] V)) :=
         fun c' => supportedBlock_le_centralizer h (g c').2
       have hO : ∀ c' : K, (g c' : V ≃ₗ[K] V) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
@@ -190,7 +193,7 @@ theorem orth_kline_of_unipotent (hx : OddOrderIsometry Q p x) {h : K[X]} [Fact (
           QuadraticMap.polar_sub_right, hpol c ⟨u, hu⟩, hpol 1 ⟨u, hu⟩, smul_eq_mul]
         ring
       have hNw : N w = (g 1 : V ≃ₗ[K] V) w - w := by
-        rw [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+        rw [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [hNw]
       have h3 : (g c : V ≃ₗ[K] V) w - w = c • ((g 1 : V ≃ₗ[K] V) w - w) := sub_eq_zero.1 hD0
       rw [← h3]
@@ -198,8 +201,8 @@ theorem orth_kline_of_unipotent (hx : OddOrderIsometry Q p x) {h : K[X]} [Fact (
     · intro r hr
       have h1 : (g c : V ≃ₗ[K] V) r = r := (mem_supportedBlock.mp (g c).2).2 r hr
       have h2 : (g 1 : V ≃ₗ[K] V) r = r := (mem_supportedBlock.mp (g 1).2).2 r hr
-      rw [LinearEquiv.coe_coe, h1, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply, hN,
-        LinearMap.sub_apply, LinearEquiv.coe_coe, h2, LinearMap.id_apply, sub_self, smul_zero, add_zero]
+      rw [LinearEquiv.coe_toLinearMap, h1, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply, hN,
+        LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, h2, LinearMap.id_apply, sub_self, smul_zero, add_zero]
   have := congrArg (fun F : V →ₗ[K] V => F v) key
   simpa using this
 
@@ -255,7 +258,7 @@ theorem orthBlockData_paired (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2 :
   have hn2 : 2 ≤ n := by
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh (by omega))
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh (by omega))
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -356,14 +359,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.StandardType
   CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.K155X
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.PartOne.KCPrimary
 open Polynomial
-
-theorem orth_not_isSolvable_of_isQuasisimple {G : Type*} [Group G] (hG : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hsolv
-  obtain ⟨-, hsimple, a, b, hab⟩ := hG
-  have hsolv' : Group.IsSolvable (G ⧸ Subgroup.center G) :=
-    Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (Subgroup.center G))
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hsolv') a b)
 
 theorem orth_largeEvenProj_congr {ι : Type} [Fintype ι] [DecidableEq ι] {E : Type} [Field E]
     {H₁ H₂ : Subgroup (GL ι E)} (h : H₁ = H₂) : Nonempty (LargeEvenProj H₁ ≃* LargeEvenProj H₂) := by
@@ -525,7 +520,7 @@ theorem orthBlockData_selfDual (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2
   have hn2 : 2 ≤ n := by
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh (by omega))
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh (by omega))
   have hf1 : 1 ≤ f₀ := hU.one_le
   have hE : Nat.card (AdjoinRoot h) = (2 ^ f₀) ^ 2 := by rw [hU.card, ← pow_mul, mul_comm]
   set e₁ : ↥(specialBlock Q x h) ≃* ↥(sesqSpecialUnitaryGroup B) :=
@@ -536,7 +531,7 @@ theorem orthBlockData_selfDual (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2
   have hsmall : ¬ (f₀ = 1 ∧ (n = 2 ∨ n = 3)) := by
     rintro ⟨hf, hn23⟩
     have hcard := (CFSG.LinearGroups.unitary_full_group_order hU hBsymm hBl hnW (by omega)).2.1
-    apply orth_not_isSolvable_of_isQuasisimple hq
+    apply RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
     have := Fintype.ofFinite ↥(specialBlock Q x h)
     rcases hn23 with h2' | h3'
     · rw [h2', show (2 : ℕ) ^ f₀ = 2 ^ 1 by rw [hf]] at hcard
@@ -712,11 +707,11 @@ theorem orth_kline_fixed (hx : OddOrderIsometry Q p x) {F : Subgroup (V ≃ₗ[K
   set N : V →ₗ[K] V := ((g 1 : V ≃ₗ[K] V) : V →ₗ[K] V) - LinearMap.id with hN
   have hNW : ∀ w : fixedSpace x, N (w : V) = ((T w : fixedSpace x) : V) := by
     intro w
-    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hgW 1 w, one_smul,
+    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hgW 1 w, one_smul,
       add_sub_cancel_left]
   have hNr : ∀ r ∈ othersSpace x.toLinearMap (X - 1), N r = 0 := by
     intro r hr
-    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, (mem_supportedBlock.mp (hgS 1)).2 r hr,
+    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, (mem_supportedBlock.mp (hgS 1)).2 r hr,
       LinearMap.id_apply, sub_self]
   refine ⟨N, fun hN0 => hT0 (LinearMap.ext fun w => Subtype.ext ?_), fun c => ⟨g c, hgF c, fun v => ?_⟩⟩
   · rw [← hNW w, hN0]
@@ -800,14 +795,6 @@ section InnRecipes
 
 variable {G₀ : Type} [Group G₀] {J₀ : Subgroup G₀}
 
-theorem orth_not_isQuasisimple_of_comm {G : Type*} [Group G] (h : ∀ a b : G, a * b = b * a) :
-    ¬ CFSG.IsQuasisimple G := by
-  rintro ⟨-, -, a, b, hab⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem orth_linear_inn_data (hq : CFSG.IsQuasisimple ↥J₀) {E : Type} [Field E] [Finite E] [CharP E 2]
     {d j N : ℕ} (hdj : d = 2 ^ j) (hd2 : 2 ≤ d) (h22 : d ≠ 2 ∨ Nat.card E ≠ 2) (hN : Nat.card E = N)
     (e : ↥J₀ ≃* ↥(StatedSL d E)) :
@@ -831,7 +818,7 @@ theorem orth_linear_inn_data (hq : CFSG.IsQuasisimple ↥J₀) {E : Type} [Field
   have hΘs : Function.Surjective Θ₁ := (QuotientGroup.mk'_surjective _).comp e'.surjective
   refine ⟨E, inferInstance, inferInstance, hN, hs, orth_exists_noncomm_of_surjective hq.1 Θ₁ hΘs,
     orth_matConj_SL_sub_inn fun c hc => ?_, Θ₁, hΘs,
-    orth_ker_mk'_comp_le_center e' _ (orth_statedScalars_subgroupOf_le_center _)⟩
+    orth_ker_mk'_comp_le_center e' _ (StatedAPI.statedScalars_subgroupOf_le_center _)⟩
   obtain ⟨c', hc', hc'j⟩ := orth_exists_pow_two_pow j c hc
   exact ⟨c', hc', by rw [hdj]; exact hc'j⟩
 
@@ -851,7 +838,7 @@ theorem orth_unitary4_inn_data (hq : CFSG.IsQuasisimple ↥J₀) {E : Type} [Fie
   have hΘs : Function.Surjective Θ₁ := (QuotientGroup.mk'_surjective _).comp e'.surjective
   exact ⟨E, inferInstance, inferInstance, hE, hs, orth_exists_noncomm_of_surjective hq.1 Θ₁ hΘs,
     orth_matConj_SU_sub_inn rfl hf hE, Θ₁, hΘs,
-    orth_ker_mk'_comp_le_center e' _ (orth_statedScalars_subgroupOf_le_center _)⟩
+    orth_ker_mk'_comp_le_center e' _ (StatedAPI.statedScalars_subgroupOf_le_center _)⟩
 
 end InnRecipes
 
@@ -860,32 +847,6 @@ section DetFactor
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem orth_nonempty_mulEquiv_determinantFactor (F : Subgroup (DeterminantIsometries K))
-    (hF : F = determinantLeftFactor K ∨ F = determinantRightFactor K) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥F) := by
-  have hsq : ∀ c : Kˣ, c ^ 2 = 1 → c = 1 := by
-    intro c hc
-    have h1 : ((c : K) - 1) ^ 2 = 0 := by
-      have h2 : (c : K) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-      have h3 : (2 : K) = 0 := CharTwo.two_eq_zero
-      linear_combination h2 - (c : K) * h3 + h3
-    exact Units.ext (sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h1))
-  rcases hF with rfl | rfl
-  · have hinj : Function.Injective ((specialRho (K := K)).comp (MonoidHom.inl _ _)) := by
-      rw [injective_iff_map_eq_one]
-      intro A hA
-      obtain ⟨c, hc2, hcA, -⟩ := (specialRho_eq_one_iff (A, (1 : Matrix.SpecialLinearGroup (Fin 2) K))).1 hA
-      rw [hsq c hc2, map_one] at hcA
-      exact Matrix.SpecialLinearGroup.toGL_injective (hcA.trans (map_one _).symm)
-    exact ⟨MonoidHom.ofInjective hinj⟩
-  · have hinj : Function.Injective ((specialRho (K := K)).comp (MonoidHom.inr _ _)) := by
-      rw [injective_iff_map_eq_one]
-      intro A hA
-      obtain ⟨c, hc2, -, hcA⟩ := (specialRho_eq_one_iff ((1 : Matrix.SpecialLinearGroup (Fin 2) K), A)).1 hA
-      rw [hsq c hc2, map_one] at hcA
-      exact Matrix.SpecialLinearGroup.toGL_injective (hcA.trans (map_one _).symm)
-    exact ⟨MonoidHom.ofInjective hinj⟩
 
 end DetFactor
 
@@ -967,9 +928,9 @@ theorem orthBlockData_fixed_split (hx : OddOrderIsometry Q p x) (hlist : FixedLa
     intro i
     fin_cases i
     · exact ⟨hLfC, CFSG.Open.IsSubnormal.step hLfC hLn' (CFSG.Open.IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq'⟩
+        T263.DX.open_of_native hLq'⟩
     · exact ⟨hRfC, CFSG.Open.IsSubnormal.step hRfC hRn' (CFSG.Open.IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hRq'⟩
+        T263.DX.open_of_native hRq'⟩
   have hperf : ∀ P : Subgroup ↥(TauCeti.QuadraticMap.orthogonalGroup R),
       P ≤ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup R) → commutator ↥P = ⊤ →
       P ≤ ⨆ i, ![Lf, Rf] i := by
@@ -979,7 +940,7 @@ theorem orthBlockData_fixed_split (hx : OddOrderIsometry Q p x) (hlist : FixedLa
     · exact le_iSup (fun i => ![Lf, Rf] i) 1
   have hLc : CFSG.Open.IsComponentOf L (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup R)) :=
     ⟨hLle, CFSG.Open.IsSubnormal.step hLle hLn (CFSG.Open.IsSubnormal.refl _),
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq⟩
+      T263.DX.open_of_native hLq⟩
   obtain ⟨i, hi⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.component_mem_named_factors _ hFc hperf hLc
   have hact : ∀ (z : DeterminantIsometries K) (w : fixedSpace x),
@@ -997,7 +958,7 @@ theorem orthBlockData_fixed_split (hx : OddOrderIsometry Q p x) (hlist : FixedLa
     set eLFac : ↥L ≃* ↥Fac := (MulEquiv.subgroupCongr hLFac).trans
       (Fac.equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm with heLFac
     set eF : ↥F ≃* ↥(StatedSL 2 K) := eFL.trans (eLFac.trans
-      ((orth_nonempty_mulEquiv_determinantFactor Fac hFac).some.symm.trans
+      ((HardMathSupport.Dickson.Sec6.OrthBlocks.nonempty_mulEquiv_determinantFactor Fac hFac).some.symm.trans
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K))) with heF
     have hlab : LargeEvenInLambda2 ⟨.A, 1, f⟩ := by
       show 1 ≤ f ∧ 1 ≤ 1 ∧ (1 = 1 → 2 ≤ f)
@@ -1074,34 +1035,6 @@ section Klein
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W]
   [FiniteDimensional K W]
 
-theorem orth_klein_commutator_six (R : QuadraticForm K W) (hR : (polarBilin R).Nondegenerate)
-    (hd : Module.finrank K W = 6) (hts : ∃ U : Submodule K W, Module.finrank K U = 3 ∧ ∀ u ∈ U, R u = 0) :
-    Nonempty (commutator (TauCeti.QuadraticMap.orthogonalGroup R) ≃* StatedSL 4 K) := by
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.K159.Klein.exists_isometry_quadPlus_three R hR hd hts
-  obtain ⟨hs, hp⟩ := CFSG.RankThree.PartOne.K159.Klein.sl4_isSimpleGroup_and_perfect (K := K)
-  have hρinj := transportHom_injective e
-    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _)
-    CFSG.RankThree.PartOne.K159.Klein.rho_injective
-  have hρmem := transportHom_mem e
-    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _)
-    CFSG.RankThree.PartOne.K159.Klein.rho_mem
-  set O := TauCeti.QuadraticMap.orthogonalGroup R with hO
-  set ρ := transportHom e
-    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _) with hρ
-  have hle : ρ.range ≤ O := by
-    rintro _ ⟨g, rfl⟩
-    exact hρmem g
-  have hcard : Nat.card O = 2 * Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_congr e,
-      CFSG.RankThree.PartOne.K159.Klein.card_orthogonalGroup_quadPlus_three]
-  obtain ⟨-, -, -, -, -, -, hcomm, -⟩ := derived_of_index_two_model O ρ hρinj hle hcard
-  have h1 : (commutator ↥O).map O.subtype = ρ.range := by
-    rw [Subgroup.map_subtype_commutator, hcomm]
-  let e1 : commutator ↥O ≃* ρ.range :=
-    (Subgroup.equivMapOfInjective _ O.subtype O.subtype_injective).trans (MulEquiv.subgroupCongr h1)
-  let e2 : ρ.range ≃* Matrix.SpecialLinearGroup (Fin 4) K := (MonoidHom.ofInjective hρinj).symm
-  exact ⟨e1.trans (e2.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K))⟩
-
 end Klein
 
 section FixedMain
@@ -1122,7 +1055,7 @@ theorem orth_eq_supportedFixedDerived (hx : OddOrderIsometry Q p x) {F : Subgrou
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hsq hFn with h | h
   · exact le_antisymm hFle (Subgroup.subgroupOf_eq_top.1 h)
   · exfalso
-    refine orth_not_isQuasisimple_of_comm (fun a b => ?_) hFq
+    refine S2019.not_isQuasisimple_of_comm' (fun a b => ?_) hFq
     have ha : (⟨a.1, hFle a.2⟩ : ↥(supportedFixedDerived Q x)) ∈
         F.subgroupOf (supportedFixedDerived Q x) := Subgroup.mem_subgroupOf.2 a.2
     have hc := Subgroup.mem_center_iff.1 (h ha) ⟨b.1, hFle b.2⟩
@@ -1198,7 +1131,7 @@ theorem orthBlockData_fixed (hx : OddOrderIsometry Q p x) (hQ : (polarBilin Q).N
     · have hs33 : s = 3 := by omega
       by_cases hT : ∃ U : Submodule K (fixedSpace x), Module.finrank K U = 3 ∧ ∀ u ∈ U, R u = 0
       ·
-        obtain ⟨κ⟩ := orth_klein_commutator_six R hR (by omega) hT
+        obtain ⟨κ⟩ := HardMathSupport.Dickson.Sec6.OrthBlocks.klein_commutator_orthogonal_six_all R hR (by omega) hT
         refine finish ⟨.D, 3, f⟩ (by show 1 ≤ f ∧ 3 ≤ 3; exact ⟨hf1, le_rfl⟩)
           (show LargeEvenLieTag.D ≠ .triD4 by decide)
           (fun h => absurd h.2.1 (show (3 : ℕ) ≠ 4 by decide)) (orthRealized_of_inn ?_)

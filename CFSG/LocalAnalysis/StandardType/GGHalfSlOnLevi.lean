@@ -8,21 +8,21 @@ namespace CFSG.StandardType.GGHalf
 
 open CFSG.LieType.Universal.SpecialLinear Matrix
 
-private theorem slLower2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
+public theorem slLower2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
     slLower2Hom m (SpecialLinearGroup.transvection hij c) =
       SpecialLinearGroup.transvection
         ((Fin.succ_injective _).ne ((Fin.succ_injective _).ne hij)) c := by
   rw [slLower2Hom, MonoidHom.comp_apply, slLowerBlockHom_transvection,
     slLowerBlockHom_transvection]
 
-private theorem slUpper2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
+public theorem slUpper2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
     slUpper2Hom m (SpecialLinearGroup.transvection hij c) =
       SpecialLinearGroup.transvection
         ((Fin.castSucc_injective _).ne ((Fin.castSucc_injective _).ne hij)) c := by
   rw [slUpper2Hom, MonoidHom.comp_apply, slUpperBlockHom_transvection,
     slUpperBlockHom_transvection]
 
-private theorem slLower2Hom_map_slOn_aux (m : ℕ) (S : Set (Fin (m + 1))) :
+public theorem slLower2Hom_map_slOn_aux (m : ℕ) (S : Set (Fin (m + 1))) :
     (slOn (m + 1) S).map (slLower2Hom m) =
       slOn (m + 1 + 1 + 1) ((fun i : Fin (m + 1) => i.succ.succ) '' S) := by
   rw [slOn, MonoidHom.map_closure, slOn]
@@ -39,7 +39,7 @@ private theorem slLower2Hom_map_slOn_aux (m : ℕ) (S : Set (Fin (m + 1))) :
       ⟨a₀, b₀, _, c, ha₀, hb₀, rfl⟩, ?_⟩
     rw [slLower2Hom_transvection]
 
-private theorem slUpper2Hom_map_slOn_aux (m : ℕ) (S : Set (Fin (m + 1))) :
+public theorem slUpper2Hom_map_slOn_aux (m : ℕ) (S : Set (Fin (m + 1))) :
     (slOn (m + 1) S).map (slUpper2Hom m) =
       slOn (m + 1 + 1 + 1) ((fun i : Fin (m + 1) => i.castSucc.castSucc) '' S) := by
   rw [slOn, MonoidHom.map_closure, slOn]
@@ -86,16 +86,6 @@ theorem range_slUpper2Hom (m : ℕ) :
     refine ⟨⟨i.val, by omega⟩, ?_⟩
     ext
     simp only [Fin.val_castSucc]
-
-theorem slLower2Hom_map_slOn (m : ℕ) (S : Set (Fin (m + 1))) :
-    (slOn (m + 1) S).map (slLower2Hom m) =
-      slOn (m + 1 + 1 + 1) ((fun i : Fin (m + 1) => i.succ.succ) '' S) :=
-  slLower2Hom_map_slOn_aux m S
-
-theorem slUpper2Hom_map_slOn (m : ℕ) (S : Set (Fin (m + 1))) :
-    (slOn (m + 1) S).map (slUpper2Hom m) =
-      slOn (m + 1 + 1 + 1) ((fun i : Fin (m + 1) => i.castSucc.castSucc) '' S) :=
-  slUpper2Hom_map_slOn_aux m S
 
 end CFSG.StandardType.GGHalf
 

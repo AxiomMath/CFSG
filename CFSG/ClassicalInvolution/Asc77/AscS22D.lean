@@ -124,7 +124,7 @@ theorem third_le_normalizer_alpha (h2 : C22_2S p f)
     (Commute.mul_left (h.comm_z₁.symm : Commute u₁ z) (h.comm_z₂.symm : Commute u₂ z)).eq.symm
   have hu₁C : u₁ ∈ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr h.comm_z₁.symm
-  have hsub := T7A.isSubnormal_centralizer hΩ hK₃Ω h.hzK₃
+  have hsub := AscE184Sect.isSubnormal_member hΩ hK₃Ω h.hzK₃
   have hc₁ : ⁅u₁, ℓ⁆ ∈ oddCoreOf (Subgroup.centralizer ({z} : Set G)) := by
     have := hΩ.comm_le_oddCore_of_twin hK hK₃Ω h.hK₃K.symm h.hz h.hzK₃
       (Subgroup.commutator_mem_commutator h.hu₁.1 hℓ)

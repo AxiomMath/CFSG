@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusForms
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -11,22 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly TableB
 open CFSG.RankThree.Classical2 (orthDerived)
-
-theorem selfCent_map_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    {E : Subgroup R} (hsc : ∀ g : R, (∀ x ∈ E, g * x = x * g) → g ^ p = 1 → g ∈ E) :
-    ∀ g : R', (∀ x ∈ E.map e.toMonoidHom, g * x = x * g) → g ^ p = 1 →
-      g ∈ E.map e.toMonoidHom := by
-  intro g hg hgp
-  refine ⟨e.symm g, hsc (e.symm g) (fun x hx => ?_) ?_, e.apply_symm_apply g⟩
-  · apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hg (e x) ⟨x, hx, rfl⟩
-  · apply e.injective
-    rw [map_pow, e.apply_symm_apply, hgp, map_one]
-
-theorem natCard_map_mulEquiv {R R' : Type} [Group R] [Group R'] (e : R ≃* R') (E : Subgroup R) :
-    Nat.card (E.map e.toMonoidHom) = Nat.card E := by
-  exact Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective
 
 theorem exists_ne_one_of_pow_le_card {p : ℕ} (hp : p.Prime) {R : Type} [Group R]
     {E : Subgroup R} (h3 : p ^ 3 ≤ Nat.card E) : ∃ b ∈ E, b ≠ 1 := by
@@ -103,7 +88,7 @@ theorem modEq_neg_one_charSum {K : Type} [Finite K] [Nonempty K] {p m : ℕ}
     -(Nat.card K : ℤ) ^ (m + 1) ≡ -1 [ZMOD p] := by
   have hq : (Nat.card K : ℤ) ^ (m + 1) ≡ 1 [ZMOD p] := by
     rcases hpq with h1 | ⟨hmo, h1⟩
-    · simpa using (OrthTorus.modEq_one_of_dvd Nat.card_pos h1).pow (m + 1)
+    · simpa using (modEq_one_of_dvd Nat.card_pos h1).pow (m + 1)
     · have h2 := (OrthTorus.modEq_neg_one_of_dvd h1).pow (m + 1)
       rwa [Even.neg_one_pow hmo.add_one] at h2
   exact hq.neg

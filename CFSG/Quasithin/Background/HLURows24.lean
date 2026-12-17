@@ -24,7 +24,7 @@ theorem luRow_Code24
   obtain ⟨e₀, he₀⟩ := code24_std h
   have hV : ∀ v : V, v ^ 2 = 1 := sq_eq_one_of_equiv e₀
   have hVc : Nat.card V = 2 ^ 11 := card_of_equiv e₀
-  have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ B1.card_elemAbelian hXe
   have hrk : rk V = 11 := by
     unfold rk
     rw [hVc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
@@ -55,7 +55,7 @@ theorem luRow_Coc24
   obtain ⟨e₀, he₀⟩ := cocode24_std h
   have hV : ∀ v : V, v ^ 2 = 1 := sq_eq_one_of_equiv e₀
   have hVc : Nat.card V = 2 ^ 11 := card_of_equiv e₀
-  have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ B1.card_elemAbelian hXe
   have hfXc : Nat.card ↥(fixV X) = 2 ^ 3 := hfX ▸ card_eq_two_pow hV (fixV X)
   obtain ⟨g, hXU⟩ := fixV_eq_UT he₀ hXc hfXc hXN (isElemAbelian2_iff.1 hXe)
   set e := twistEquiv e₀ rhoM24 g

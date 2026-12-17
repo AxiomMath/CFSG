@@ -10,6 +10,11 @@ public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -107,7 +112,7 @@ theorem z_mul_z : z * z = 1 := by
   rw [← pow_two, ← H.orderOf_z, pow_orderOf_eq_one]
 
 theorem pair_of_mem {x : P} (hx : x ∈ zpowers z) : x = 1 ∨ x = z :=
-  eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two H.orderOf_z hx
+  ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_z hx
 
 theorem z_mem_center : z ∈ center P := H.center_eq ▸ mem_zpowers z
 
@@ -120,7 +125,7 @@ theorem comm_center (a b : P) : ⁅a, b⁆ ∈ center P := by
   · rw [h]; exact H.z_mem_center
 
 theorem comm_mul_left (a a' b : P) : ⁅a * a', b⁆ = ⁅a, b⁆ * ⁅a', b⁆ := by
-  rw [commutatorElement_mul_left_of_mem_center (H.comm_center a' b)]
+  rw [GLTheoremA.H301.commutatorElement_mul_left_of_central (H.comm_center a' b)]
   exact (mem_center_iff.mp (H.comm_center a' b) _).symm
 
 theorem comm_mul_right (a b b' : P) : ⁅a, b * b'⁆ = ⁅a, b⁆ * ⁅a, b'⁆ := by
@@ -308,10 +313,6 @@ section Perfect
 
 variable {w : ℕ} {z : P} {K : Subgroup P} [CFSG.IsElementaryAbelian 2 K]
 
-theorem add_self_eq_zero_zmod2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem fr_inv (H : PtwHyp P w z K) (r : P) : fr H r⁻¹ = fr H r := by
   refine LinearMap.ext fun v => ?_
   induction v using vsp_induction with
@@ -445,7 +446,7 @@ theorem disp_mem [Finite P] (H : PtwHyp P w z K) {α : MulAut P} (hα : α ∈ a
       rw [fr_apply, fr_apply]
       conv_lhs => rw [← (hα k k.2 : α k = k)]
       exact pv_aut H α r k
-  rw [h, add_self_eq_zero_zmod2]
+  rw [h, f2_add_self]
 
 @[expose] noncomputable def dispHom [Finite P] (H : PtwHyp P w z K) (α : autFixing K) :
     P →* Multiplicative (Vsp K z) where

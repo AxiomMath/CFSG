@@ -208,7 +208,7 @@ theorem oddCoreIn_centralizer_eq_bot
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eA⟩ := h.equiv
   have hNA := h.normalizer_le_sup_of_eps_one hP hε
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   have hcls : ∀ x : G, x ^ 2 = 1 → x ≠ 1 → IsConj z x ∨ IsConj r₀ x := fun x hx2 hx1 =>
     h.isConj_or_isConj hIIa hP hPC hGold hGs hP64 hVP hε hV'P hV'e hV'16 hinf hsup hV'inv hz hz1
@@ -228,7 +228,7 @@ theorem oddCoreIn_centralizer_eq_bot
   obtain ⟨-, -, -, hswap, -, -⟩ := h.sylow_of_eps_one hP hPC hIIa hGold hGs hP64 hVP hε hV'P
     hV'e hV'16 hinf hsup hV'inv S hPS
   have hPS' : P < S := lt_of_le_of_ne hPS (h.P_not_sylow hP hPC hGold hGs hIIa hP64 hVP S).symm
-  obtain ⟨s₀, hs₀, hs₀P⟩ := IsConcreteLE.exists_of_lt hPS'
+  obtain ⟨s₀, hs₀, hs₀P⟩ := exists_mem_notMem_of_lt hPS'
   obtain ⟨hVs, hV's⟩ := hswap s₀ hs₀ hs₀P
   have hV₀V' : V₀ ≤ V' := hinf ▸ inf_le_right
   have hPz : ∀ t ∈ P, t * t = 1 → IsConj z t → t ∈ V₀ := by
@@ -313,9 +313,9 @@ theorem oddCoreIn_centralizer_eq_bot
     have hc2 : c * c = 1 := by rw [← sq]; exact hV'e.2 c hc
     have hr₀o : orderOf r₀ = 2 := orderOf_eq_prime (by rw [sq]; exact hR2 r₀ hr₀) hr₀1
     have hcomm := CFSG.StronglyEmbedded.commute_of_mem_sylow_of_fusionStronglyEmbedded hSE S
-      (hPS (hVP (mem_sup_left hr₀))) hr₀o (hPS (hV'P hc))
+      (hPS (hVP (Subgroup.mem_sup_left hr₀))) hr₀o (hPS (hV'P hc))
     have hfix : c * r₀ * c⁻¹ = r₀ := by rw [hcomm.eq]; group
-    have hr₀0 := h.P_fixed hP hPC (hV'P hc) hcV (mem_sup_left hr₀) hfix
+    have hr₀0 := h.P_fixed hP hPC (hV'P hc) hcV (Subgroup.mem_sup_left hr₀) hfix
     have h1 : r₀ ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr₀, hr₀0⟩
     rw [h.inf_R_V₀, mem_bot] at h1
     exact hr₀1 h1

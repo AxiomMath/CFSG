@@ -29,6 +29,11 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.GF2n.Smith81.Orth28Omega
 
 public section
 
@@ -59,113 +64,15 @@ private lemma ggJSo1_statedOmega_eq_commutator {ι K : Type} [Fintype ι] [Decid
   unfold StatedOmega
   rw [h]
 
-private lemma ggJSo1_pair_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ x ∈ Units.val '' S, ∀ y ∈ Units.val '' S, x * y = y * x := by
-  intro x hx y hy
-  rcases hx with ⟨s, hs, rfl⟩
-  rcases hy with ⟨s', hs', rfl⟩
-  simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F))
-    (hS s hs s' hs')
-
-private lemma ggJSo1_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      a * b = b * a := by
-  intro a ha b hb
-  exact Algebra.adjoin_induction₂ (R := F) (A := Matrix ι ι F) (s := Units.val '' S)
-    (p := fun a b _ _ => a * b = b * a)
-    (fun x y hx hy => ggJSo1_pair_comm S hS x hx y hy)
-    (fun r₁ r₂ => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun r x hx => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun r x hx => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun x y z hx hy hz hxz hyz => by rw [add_mul, mul_add, hxz, hyz])
-    (fun x y z hx hy hz hxy hxz => by rw [mul_add, add_mul, hxy, hxz])
-    (fun x y z hx hy hz hxz hyz => by
-      rw [mul_assoc, hyz, ← mul_assoc, hxz, mul_assoc])
-    (fun x y z hx hy hz hxy hxz => by
-      rw [← mul_assoc, hxy, mul_assoc, hxz, ← mul_assoc])
-    (x := a) (y := b) ha hb
-
-private lemma ggJSo1_adjoin_commute_S {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (a : Matrix ι ι F) (ha : a ∈ Algebra.adjoin F (Units.val '' S))
-    (s : GL ι F) (hs : s ∈ S) :
-    a * (s : Matrix ι ι F) = (s : Matrix ι ι F) * a :=
-  ggJSo1_adjoin_comm S hS a ha (s : Matrix ι ι F)
-    (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
-
-private lemma ggJSo1_mem_adjoin_commute {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι]
-    [Field F] (j : U →* GL ι F) (S : Set (GL ι F))
-    (x : U) (hx : x ∈ (Subgroup.centralizer S).comap j) :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S),
-      (j x : Matrix ι ι F) * a = a * (j x : Matrix ι ι F) := by
-  have hgen : Units.val '' S ⊆ Subalgebra.centralizer F {(j x : Matrix ι ι F)} := by
-    intro y hy
-    change y ∈ Subalgebra.centralizer F {(j x : Matrix ι ι F)}
-    rw [Subalgebra.mem_centralizer_iff]
-    intro g hg
-    rw [Set.mem_singleton_iff] at hg
-    subst hg
-    rcases hy with ⟨t, ht, rfl⟩
-    have hmem := (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hx)) t ht
-    have hm : (t : Matrix ι ι F) * (j x : Matrix ι ι F) =
-        (j x : Matrix ι ι F) * (t : Matrix ι ι F) := by
-      simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
-    exact hm.symm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F {(j x : Matrix ι ι F)} :=
-    Algebra.adjoin_le hgen
-  intro a ha
-  exact (Subalgebra.mem_centralizer_iff F).mp (hA ha) (j x) (Set.mem_singleton _)
-
-private lemma ggJSo1_inv_comm {R : Type} [Ring R] {x xi e : R} (hx : x * xi = 1)
-    (hxi : xi * x = 1) (hc : x * e = e * x) : xi * e = e * xi := by
-  calc xi * e = xi * e * (x * xi) := by rw [hx, mul_one]
-    _ = xi * (e * x) * xi := by noncomm_ring
-    _ = xi * (x * e) * xi := by rw [hc]
-    _ = xi * x * e * xi := by noncomm_ring
-    _ = e * xi := by rw [hxi]; noncomm_ring
-
-private lemma ggJSo1_blk_val_mul_inv {R : Type} [Ring R] (x xi e : R) (hx : x * xi = 1)
-    (hid : e * e = e) (hci : xi * e = e * xi) :
-    (x * e + (1 - e)) * (xi * e + (1 - e)) = 1 := by
-  have hxe : x * (xi * e) = e := by rw [← mul_assoc, hx, one_mul]
-  have hexi : e * (xi * e) = xi * e := by
-    calc e * (xi * e) = (e * xi) * e := by rw [mul_assoc]
-      _ = (xi * e) * e := by rw [← hci]
-      _ = xi * (e * e) := by rw [mul_assoc]
-      _ = xi * e := by rw [hid]
-  have hxe' : (x * e) * (xi * e) = e := by rw [mul_assoc, hexi, hxe]
-  noncomm_ring [hxe', hexi, hid]
-
-private lemma ggJSo1_blk_inv_mul {R : Type} [Ring R] (x xi e : R) (hxi : xi * x = 1)
-    (hid : e * e = e) (hc : x * e = e * x) :
-    (xi * e + (1 - e)) * (x * e + (1 - e)) = 1 := by
-  have hxe : xi * (x * e) = e := by rw [← mul_assoc, hxi, one_mul]
-  have hexi : e * (x * e) = x * e := by
-    calc e * (x * e) = (e * x) * e := by rw [mul_assoc]
-      _ = (x * e) * e := by rw [← hc]
-      _ = x * (e * e) := by rw [mul_assoc]
-      _ = x * e := by rw [hid]
-  have hxe' : (xi * e) * (x * e) = e := by rw [mul_assoc, hexi, hxe]
-  noncomm_ring [hxe', hexi, hid]
-
 private noncomputable def ggJSo1_blkAux {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (x : GL ι F) (e : Matrix ι ι F) (hid : IsIdempotentElem e)
     (hcomm : (x : Matrix ι ι F) * e = e * (x : Matrix ι ι F)) : GL ι F :=
   Units.mk ((x : Matrix ι ι F) * e + (1 - e))
     (((x⁻¹ : GL ι F) : Matrix ι ι F) * e + (1 - e))
-    (ggJSo1_blk_val_mul_inv (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
+    (cc_blk_mul_inv (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
       (Units.mul_inv x) hid.eq
-      (ggJSo1_inv_comm (Units.mul_inv x) (Units.inv_mul x) hcomm))
-    (ggJSo1_blk_inv_mul (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
+      (cc_inv_comm (Units.mul_inv x) (Units.inv_mul x) hcomm))
+    (cc_blk_inv_mul (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
       (Units.inv_mul x) hid.eq hcomm)
 
 private noncomputable def ggJSo1_blk {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -199,7 +106,7 @@ private lemma ggJSo1_blk_mem_centralizer {U ι F : Type} [Group U] [Fintype ι] 
     have hmem := (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hx)) s hs
     simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
   have hes : e * (s : Matrix ι ι F) = (s : Matrix ι ι F) * e :=
-    ggJSo1_adjoin_commute_S S hS e heA s hs
+    Block.cc_adjoin_commute_S S hS e heA s hs
   have h1 : (s : Matrix ι ι F) * ((j x : Matrix ι ι F) * e) =
       (j x : Matrix ι ι F) * ((s : Matrix ι ι F) * e) := by
     rw [← mul_assoc, hxs, mul_assoc]
@@ -266,7 +173,7 @@ private lemma ggJSo1_blk_inv_val {ι F : Type} [Fintype ι] [DecidableEq ι] [Fi
       (((x⁻¹ : GL ι F) : Matrix ι ι F) * e + (1 - e)) := by
   have hcomm : ((x⁻¹ : GL ι F) : Matrix ι ι F) * e =
       e * ((x⁻¹ : GL ι F) : Matrix ι ι F) :=
-    ggJSo1_inv_comm (Units.mul_inv x) (Units.inv_mul x) hx
+    cc_inv_comm (Units.mul_inv x) (Units.inv_mul x) hx
   have hprod : ggJSo1_blk x e * ggJSo1_blk x⁻¹ e = 1 := by
     rw [← ggJSo1_blk_mul x x⁻¹ e hid hx hcomm, mul_inv_cancel]
     apply Units.ext
@@ -286,7 +193,7 @@ private lemma ggJSo1_blk_conj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field
   rw [ggJSo1_blk_val x e hid hxe, ggJSo1_blk_inv_val x e hid hxe]
   have hxi : ((x⁻¹ : GL ι F) : Matrix ι ι F) * e =
       e * ((x⁻¹ : GL ι F) : Matrix ι ι F) :=
-    ggJSo1_inv_comm (Units.mul_inv x) (Units.inv_mul x) hxe
+    cc_inv_comm (Units.mul_inv x) (Units.inv_mul x) hxe
   have hcfix' : (1 - e) * (c : Matrix ι ι F) = 1 - e := by
     calc (1 - e) * (c : Matrix ι ι F)
         = (c : Matrix ι ι F) - e * (c : Matrix ι ι F) := by
@@ -442,51 +349,7 @@ private lemma ggJSo1_blk_commute_matrices {ι F : Type} [Fintype ι] [DecidableE
     exact Finset.sum_congr rfl (fun p hp => hMNp p hp)
   rwa [hPsum, Matrix.mul_one, Matrix.mul_one] at hsum
 
-private theorem ggJSo1_exists_ne_zero_ne_one_of_card_ne_two
-    {K : Type} [Field K] [Fintype K] (hK : Nat.card K ≠ 2) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  have : Nontrivial K := ⟨0, 1, zero_ne_one⟩
-  have h1 : 1 < Nat.card K := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  have h2 : 2 < Nat.card K := by omega
-  have hcard : ({0, 1} : Finset K).card = 2 := by
-    rw [Finset.card_pair_eq_two_iff]
-    exact zero_ne_one
-  have hlt : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [hcard, Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact h2
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  refine ⟨c, ?_, ?_⟩
-  · intro h
-    exact hc (by simp [h])
-  · intro h
-    exact hc (by simp [h])
-
-private theorem ggJSo1_omegaGroup_le_commutator
-    {ι K : Type} [Fintype ι] [Field K] [Fintype K] [CharP K 2]
-    (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (h4 : 4 ≤ Fintype.card ι) (h5 : 5 ≤ Fintype.card ι) :
-    CFSG.RankThree.OrthogonalInvolutions.omegaGroup Φ hΦ ≤
-      ⁅TauCeti.QuadraticMap.orthogonalGroup Φ, TauCeti.QuadraticMap.orthogonalGroup Φ⁆ := by
-  have hdim : Module.finrank K (ι → K) = Fintype.card ι :=
-    Module.finrank_fintype_fun_eq_card K
-  have h4' : 4 ≤ Module.finrank K (ι → K) := by rw [hdim]; exact h4
-  have h5' : 5 ≤ Module.finrank K (ι → K) := by rw [hdim]; exact h5
-  refine (CFSG.RankThree.GF2n.Smith81.omegaGroup_le_elementaryGroup_of_four_le
-    (V := ι → K) hΦ h4').trans ?_
-  by_cases hK2 : Nat.card K = 2
-  · have : CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2 K :=
-      CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2.of_natCard_eq_two hK2
-    exact CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.elementaryGroup_le_commutator
-      (V := ι → K) hΦ (Or.inl h5')
-  · obtain ⟨c, hc0, hc1⟩ := ggJSo1_exists_ne_zero_ne_one_of_card_ne_two (K := K) hK2
-    exact CFSG.RankThree.GF2n.Stroth80.Classify.elementaryGroup_le_commutator
-      (V := ι → K) hΦ hc0 hc1
-
-private theorem ggJSo1_omegaGroup_eq_commutator
+public theorem ggJSo1_omegaGroup_eq_commutator
     {ι K : Type} [Fintype ι] [Field K] [Fintype K] [CharP K 2]
     (Φ : QuadraticForm K (ι → K))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
@@ -573,22 +436,6 @@ private lemma ggJSo1_eps_fixed_scalar {ι K : Type} [Fintype ι] [DecidableEq ι
     rw [hW v hv]
     simp
 
-private lemma ggJSo1_oddOrderIsometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) :
-    CFSG.RankThree.PartOne.KCOrthogonal.OddOrderIsometry Φ (orderOf b)
-      (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-    intro v
-    rw [CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
-    exact ggJSo1_statedOmega_le_orth Φ hb v
-  · rw [← map_pow, pow_orderOf_eq_one, map_one]
-  · intro h
-    exact hodd.not_two_dvd_nat ((CharP.cast_eq_zero_iff K 2 (orderOf b)).mp h)
-  · exact hΦ.1
-
 private lemma ggJSo1_blk_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
@@ -617,12 +464,12 @@ private lemma ggJSo1_blk_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq
     Subgroup.mem_comap.mp hu
   have huAcomm : ∀ a ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))),
       ((u : GL ι K) : Matrix ι ι K) * a = a * ((u : GL ι K) : Matrix ι ι K) :=
-    ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K)) u hu
+    cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K)) u hu
   have hid : IsIdempotentElem ε := hε.2.1
   have hadj : formAdj (RingHom.id K)
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) ε = ε := hε.2.2.2.1
   have hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det :=
-    ggOmegaBlk_G_isUnit_det Φ hΦ
+    polarGram_isUnit_det Φ hΦ
   have huε : ((u : GL ι K) : Matrix ι ι K) * ε = ε * ((u : GL ι K) : Matrix ι ι K) := huAcomm ε hε.1
   have huorth : (u : GL ι K) ∈ ggJSo1_orth Φ := ggJSo1_statedOmega_le_orth Φ u.2
   have hAiso : ∀ v, Φ (((u : GL ι K) : Matrix ι ι K) *ᵥ v) = Φ v := huorth
@@ -667,7 +514,7 @@ private lemma ggJSo1_blk_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq
     ⟨u₀, Subgroup.mem_inf.mpr ⟨hUo,
       Subgroup.mem_centralizer_singleton_iff.mpr hUcomm⟩⟩
   have hx : CFSG.RankThree.PartOne.KCOrthogonal.OddOrderIsometry Φ (orderOf b) x :=
-    ggJSo1_oddOrderIsometry Φ hΦ b hb hodd
+    ggJSo3_oddOrderIsometry Φ hΦ b hb hodd
   obtain ⟨Rep, hRep⟩ := hx.exists_orbitRepresentatives
   have hhom := hx.dicksonCentralizer_eq_dicksonFixed hodd hΦ hRep
   have huom : u₀ ∈ CFSG.RankThree.OrthogonalInvolutions.omegaGroup Φ hΦ :=
@@ -773,7 +620,7 @@ private lemma ggJSo1_blk_mem_glBlockCentralizer {ι K : Type} [Fintype ι] [Deci
     rw [hs, hs']
   have huε : (((u : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * ε =
       ε * (((u : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) :=
-    ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+    cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
       (u : StatedOmega ⇑Φ) u.2 ε hε.1
   show (⟨ggJSo1_blk ((u : StatedOmega ⇑Φ) : GL ι K) ε,
       ggJSo1_blk_mem_statedOmega Φ hΦ h8 b hb hodd u u.2 ε hε⟩ :
@@ -808,11 +655,11 @@ noncomputable def omegaBlockHom {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
       apply Units.ext
       have huε : (((u : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * ε =
           ε * (((u : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) :=
-        ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+        cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
           (u : StatedOmega ⇑Φ) u.2 ε hε.1
       have hvε : (((v : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * ε =
           ε * (((v : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) :=
-        ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+        cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
           (v : StatedOmega ⇑Φ) v.2 ε hε.1
       exact congrArg (fun w : GL ι K => (w : Matrix ι ι K))
         (ggJSo1_blk_mul (((u : StatedOmega ⇑Φ) : GL ι K))
@@ -836,7 +683,7 @@ lemma omegaBlockHom_val {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   change (ggJSo1_blk ((u : StatedOmega ⇑Φ) : GL ι K) ε : Matrix ι ι K) =
     (((u : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * ε + (1 - ε)
   exact ggJSo1_blk_val ((u : StatedOmega ⇑Φ) : GL ι K) ε hε.2.1
-    (ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+    (cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
       (u : StatedOmega ⇑Φ) u.2 ε hε.1)
 
 lemma omegaBlockHom_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
@@ -860,14 +707,14 @@ lemma omegaBlockHom_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   apply Units.ext
   have hgε : (((g : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * ε =
       ε * (((g : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) :=
-    ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+    cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
       (g : StatedOmega ⇑Φ) g.2 ε hε.1
   have hc_inf : ((c : StatedOmega ⇑Φ) : GL ι K) ∈
       Subgroup.centralizer ({b} : Set (GL ι K)) ⊓ glFixing (1 - ε) :=
     Subgroup.mem_inf.mp (Subgroup.mem_comap.mp c.2)
   have hcε : (((c : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * ε =
       ε * (((c : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) :=
-    ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+    cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
       (c : StatedOmega ⇑Φ) (Subgroup.mem_comap.mpr hc_inf.1) ε hε.1
   have hcfix : (((c : StatedOmega ⇑Φ) : GL ι K) : Matrix ι ι K) * (1 - ε) = 1 - ε :=
     hc_inf.2
@@ -879,181 +726,6 @@ lemma omegaBlockHom_conj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
       (((((g : StatedOmega ⇑Φ) : GL ι K))⁻¹ : GL ι K) : Matrix ι ι K)
   exact ggJSo1_blk_conj (((g : StatedOmega ⇑Φ) : GL ι K))
     (((c : StatedOmega ⇑Φ) : GL ι K)) ε hε.2.1 hgε hcε hcfix
-
-private lemma ggJSo1_exists_prod {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F]
-    (j : U →* GL ι F) (G : Matrix ι ι F → Subgroup U)
-    (P : Finset (Matrix ι ι F))
-    (horth : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → p * q = 0)
-    (hfix : ∀ p ∈ P, ∀ x ∈ G p, (j x : Matrix ι ι F) * (1 - p) = 1 - p)
-    (hcomm : ∀ p ∈ P, ∀ x ∈ G p, (j x : Matrix ι ι F) * p = p * (j x : Matrix ι ι F))
-    (g : ∀ ε : {p // p ∈ P}, G (ε : Matrix ι ι F)) :
-    ∃ w : U, w ∈ (⨆ ε : {p // p ∈ P}, G (ε : Matrix ι ι F)) ∧
-      ∀ ε : {p // p ∈ P},
-        (j w : Matrix ι ι F) * (ε : Matrix ι ι F) =
-        (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F) := by
-  classical
-  have key : ∀ sT : Finset {p // p ∈ P},
-      ∃ w ∈ (⨆ ε ∈ sT, G (ε : Matrix ι ι F)),
-        (∀ ε ∈ sT, (j w : Matrix ι ι F) * (ε : Matrix ι ι F) =
-          (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F)) ∧
-        (∀ ε : {p // p ∈ P}, ε ∉ sT →
-          (j w : Matrix ι ι F) * (ε : Matrix ι ι F) = (ε : Matrix ι ι F)) := by
-    intro sT
-    induction sT using Finset.induction_on with
-    | empty =>
-        refine ⟨1, Subgroup.one_mem _, ?_, ?_⟩
-        · intro ε hε; simp at hε
-        · intro ε _; show (j 1 : Matrix ι ι F) * (ε : Matrix ι ι F) = (ε : Matrix ι ι F)
-          rw [map_one, Units.val_one, Matrix.one_mul]
-    | insert a sT ha ih =>
-        obtain ⟨w, hw_mem, hw_in, hw_out⟩ := ih
-        have hga_fix : (j (g a) : Matrix ι ι F) * (1 - (a : Matrix ι ι F)) =
-            1 - (a : Matrix ι ι F) := hfix a a.2 (g a) (g a).2
-        have hga_fix_ne : ∀ ε : Matrix ι ι F, ε ∈ P → ε ≠ (a : Matrix ι ι F) →
-            (j (g a) : Matrix ι ι F) * ε = ε := by
-          intro ε hεP hne
-          have h1 : (1 - (a : Matrix ι ι F)) * ε = ε := by
-            rw [Matrix.sub_mul, Matrix.one_mul,
-              horth a a.2 ε hεP (fun h => hne h.symm), sub_zero]
-          calc (j (g a) : Matrix ι ι F) * ε
-              = (j (g a) : Matrix ι ι F) * ((1 - (a : Matrix ι ι F)) * ε) := by rw [h1]
-            _ = ((j (g a) : Matrix ι ι F) * (1 - (a : Matrix ι ι F))) * ε := by
-                rw [Matrix.mul_assoc]
-            _ = (1 - (a : Matrix ι ι F)) * ε := by rw [hga_fix]
-            _ = ε := h1
-        have hle_a : G (a : Matrix ι ι F) ≤ ⨆ p ∈ insert a sT, G (p : Matrix ι ι F) := by
-          apply le_iSup_of_le (f := fun p => ⨆ (_ : p ∈ insert a sT), G (p : Matrix ι ι F)) a
-          apply le_iSup_of_le (f := fun _ : a ∈ insert a sT =>
-            G (a : Matrix ι ι F)) (Finset.mem_insert_self a sT)
-          exact le_rfl
-        have hle_T : (⨆ p ∈ sT, G (p : Matrix ι ι F)) ≤
-            ⨆ p ∈ insert a sT, G (p : Matrix ι ι F) := by
-          apply iSup_le; intro p; apply iSup_le; intro hp
-          apply le_iSup_of_le (f := fun q =>
-            ⨆ (_ : q ∈ insert a sT), G (q : Matrix ι ι F)) p
-          apply le_iSup_of_le (f := fun _ : p ∈ insert a sT => G (p : Matrix ι ι F))
-            (Finset.mem_insert_of_mem hp)
-          exact le_rfl
-        refine ⟨(g a) * w, ?_, ?_, ?_⟩
-        · exact (⨆ p ∈ insert a sT, G (p : Matrix ι ι F)).mul_mem (hle_a (g a).2) (hle_T hw_mem)
-        · intro ε hε
-          rw [Finset.mem_insert] at hε
-          rcases hε with hεa | hε
-          · rw [hεa]
-            have hw_a : (j w : Matrix ι ι F) * (a : Matrix ι ι F) = (a : Matrix ι ι F) :=
-              hw_out a ha
-            rw [map_mul, Units.val_mul, Matrix.mul_assoc, hw_a]
-          · have hw_e := hw_in ε hε
-            have hcomm_e : (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F) =
-                (ε : Matrix ι ι F) * (j (g ε) : Matrix ι ι F) := hcomm ε ε.2 (g ε) (g ε).2
-            have hga_e : (j (g a) : Matrix ι ι F) * (ε : Matrix ι ι F) = (ε : Matrix ι ι F) :=
-              hga_fix_ne (ε : Matrix ι ι F) ε.2 (fun hmat => ha (by
-                have hsub : ε = a := Subtype.ext hmat
-                exact hsub ▸ hε))
-            calc (j ((g a) * w) : Matrix ι ι F) * (ε : Matrix ι ι F)
-                = (j (g a) : Matrix ι ι F) *
-                    ((j w : Matrix ι ι F) * (ε : Matrix ι ι F)) := by
-                  rw [map_mul, Units.val_mul, Matrix.mul_assoc]
-              _ = (j (g a) : Matrix ι ι F) *
-                    ((j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F)) := by rw [hw_e]
-              _ = (j (g a) : Matrix ι ι F) *
-                    ((ε : Matrix ι ι F) * (j (g ε) : Matrix ι ι F)) := by rw [hcomm_e]
-              _ = ((j (g a) : Matrix ι ι F) * (ε : Matrix ι ι F)) *
-                    (j (g ε) : Matrix ι ι F) := by rw [Matrix.mul_assoc]
-              _ = (ε : Matrix ι ι F) * (j (g ε) : Matrix ι ι F) := by rw [hga_e]
-              _ = (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F) := hcomm_e.symm
-        · intro ε hε
-          have hne : (ε : Matrix ι ι F) ≠ (a : Matrix ι ι F) := fun hmat =>
-            hε ((Subtype.ext hmat).symm ▸ Finset.mem_insert_self a sT)
-          have hw_e := hw_out ε (fun hmem => hε (Finset.mem_insert_of_mem hmem))
-          rw [map_mul, Units.val_mul, Matrix.mul_assoc, hw_e, hga_fix_ne (ε : Matrix ι ι F) ε.2 hne]
-  obtain ⟨w, hw_mem, hw_in, _⟩ := key Finset.univ
-  exact ⟨w, by simpa using hw_mem, fun ε => hw_in ε (Finset.mem_univ ε)⟩
-
-private lemma ggJSo1_eq_of_blocks {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F]
-    (j : U →* GL ι F) (hj : Function.Injective j)
-    (P : Finset (Matrix ι ι F)) (hPsum : ∑ p ∈ P, p = 1)
-    {x y : U}
-    (h : ∀ ε : {p // p ∈ P}, (j x : Matrix ι ι F) * (ε : Matrix ι ι F) =
-        (j y : Matrix ι ι F) * (ε : Matrix ι ι F)) :
-    x = y := by
-  apply hj
-  apply Units.ext
-  have hsum1 : (∑ ε : {p : Matrix ι ι F // p ∈ P}, (ε : Matrix ι ι F)) = 1 := by
-    rw [Finset.sum_coe_sort P (fun i : Matrix ι ι F => i), hPsum]
-  calc (j x : Matrix ι ι F)
-      = (j x : Matrix ι ι F) * 1 := (Matrix.mul_one _).symm
-    _ = (j x : Matrix ι ι F) * (∑ ε : {p : Matrix ι ι F // p ∈ P}, (ε : Matrix ι ι F)) := by
-        rw [hsum1]
-    _ = ∑ ε : {p : Matrix ι ι F // p ∈ P}, (j x : Matrix ι ι F) * (ε : Matrix ι ι F) := by
-        rw [Finset.mul_sum]
-    _ = ∑ ε : {p : Matrix ι ι F // p ∈ P}, (j y : Matrix ι ι F) * (ε : Matrix ι ι F) :=
-        Finset.sum_congr rfl (fun ε _ => h ε)
-    _ = (j y : Matrix ι ι F) * (∑ ε : {p : Matrix ι ι F // p ∈ P}, (ε : Matrix ι ι F)) := by
-        rw [Finset.mul_sum]
-    _ = (j y : Matrix ι ι F) * 1 := by rw [hsum1]
-    _ = (j y : Matrix ι ι F) := Matrix.mul_one _
-
-private lemma ggJSo1_eq_of_blk {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F]
-    (j : U →* GL ι F) (hj : Function.Injective j)
-    {G : Matrix ι ι F → Subgroup U} {ε : Matrix ι ι F} {x y : G ε}
-    (hfixx : (j x : Matrix ι ι F) * (1 - ε) = 1 - ε)
-    (hfixy : (j y : Matrix ι ι F) * (1 - ε) = 1 - ε)
-    (h : (j x : Matrix ι ι F) * ε = (j y : Matrix ι ι F) * ε) :
-    x = y := by
-  apply Subtype.ext
-  apply hj
-  apply Units.ext
-  calc (j x : Matrix ι ι F)
-      = (j x : Matrix ι ι F) * ε + (j x : Matrix ι ι F) * (1 - ε) := by
-        rw [← Matrix.mul_add, add_sub_cancel, Matrix.mul_one]
-    _ = (j x : Matrix ι ι F) * ε + (1 - ε) := by rw [hfixx]
-    _ = (j y : Matrix ι ι F) * ε + (1 - ε) := by rw [h]
-    _ = (j y : Matrix ι ι F) * ε + (j y : Matrix ι ι F) * (1 - ε) := by rw [hfixy]
-    _ = (j y : Matrix ι ι F) := by rw [← Matrix.mul_add, add_sub_cancel, Matrix.mul_one]
-
-private lemma ggJSo1_card_eq_prod {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F]
-    (j : U →* GL ι F) (hj : Function.Injective j) (G : Matrix ι ι F → Subgroup U)
-    (P : Finset (Matrix ι ι F)) (hPsum : ∑ p ∈ P, p = 1)
-    (horth : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → p * q = 0)
-    (hfix : ∀ p ∈ P, ∀ x ∈ G p, (j x : Matrix ι ι F) * (1 - p) = 1 - p)
-    (hcomm : ∀ p ∈ P, ∀ x ∈ G p, (j x : Matrix ι ι F) * p = p * (j x : Matrix ι ι F))
-    (C : Subgroup U) (hGleC : ∀ p, G p ≤ C)
-    (toBlock : ↥C → ∀ ε : {p // p ∈ P}, G (ε : Matrix ι ι F))
-    (htoBlock : ∀ u : ↥C, ∀ ε : {p // p ∈ P},
-      (j (toBlock u ε) : Matrix ι ι F) * (ε : Matrix ι ι F) =
-      (j (u : U) : Matrix ι ι F) * (ε : Matrix ι ι F)) :
-    Nat.card ↥C = ∏ p ∈ P, Nat.card ↥(G p) := by
-  classical
-  let Ψ : (∀ ε : {p // p ∈ P}, G (ε : Matrix ι ι F)) → ↥C := fun g =>
-    ⟨Classical.choose (ggJSo1_exists_prod j G P horth hfix hcomm g),
-      (iSup_le (fun ε : {p // p ∈ P} => hGleC (ε : Matrix ι ι F)))
-        (Classical.choose_spec (ggJSo1_exists_prod j G P horth hfix hcomm g)).1⟩
-  have hsurj : Function.Surjective Ψ := by
-    intro u
-    refine ⟨toBlock u, ?_⟩
-    apply Subtype.ext
-    apply ggJSo1_eq_of_blocks j hj P hPsum
-    intro ε
-    rw [(Classical.choose_spec
-      (ggJSo1_exists_prod j G P horth hfix hcomm (toBlock u))).2 ε]
-    exact htoBlock u ε
-  have hinj : Function.Injective Ψ := by
-    intro g h hgh
-    funext ε
-    apply ggJSo1_eq_of_blk j hj
-      (hfix (ε : Matrix ι ι F) ε.2 (g ε) (g ε).2)
-      (hfix (ε : Matrix ι ι F) ε.2 (h ε) (h ε).2)
-    have hb : (j ((Ψ g : ↥C) : U) : Matrix ι ι F) * (ε : Matrix ι ι F) =
-        (j ((Ψ h : ↥C) : U) : Matrix ι ι F) * (ε : Matrix ι ι F) := by rw [hgh]
-    rw [(Classical.choose_spec (ggJSo1_exists_prod j G P horth hfix hcomm g)).2 ε,
-      (Classical.choose_spec (ggJSo1_exists_prod j G P horth hfix hcomm h)).2 ε] at hb
-    exact hb
-  calc Nat.card ↥C = Nat.card (∀ ε : {p // p ∈ P}, G (ε : Matrix ι ι F)) :=
-        (Nat.card_congr (Equiv.ofBijective Ψ ⟨hinj, hsurj⟩)).symm
-    _ = ∏ ε : {p // p ∈ P}, Nat.card ↥(G (ε : Matrix ι ι F)) := Nat.card_pi
-    _ = ∏ p ∈ P, Nat.card ↥(G p) :=
-        Finset.prod_coe_sort P (fun p : Matrix ι ι F => Nat.card ↥(G p))
 
 theorem centralizer_block_decomp_Omega {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
@@ -1080,13 +752,13 @@ theorem centralizer_block_decomp_Omega {ι K : Type} [Fintype ι] [DecidableEq �
     fun ε => glBlockCentralizer (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K)) ε
   let C : Subgroup ↥(StatedOmega ⇑Φ) :=
     (Subgroup.centralizer ({b} : Set (GL ι K))).comap (StatedOmega ⇑Φ).subtype
-  have hGdet : IsUnit G.det := by simpa [G] using ggOmegaBlk_G_isUnit_det Φ hΦ
+  have hGdet : IsUnit G.det := by simpa [G] using polarGram_isUnit_det Φ hΦ
   have hS : ∀ s ∈ ({b} : Set (GL ι K)), ∀ s' ∈ ({b} : Set (GL ι K)), Commute s s' := by
     intro s hs s' hs'
     rw [Set.mem_singleton_iff] at hs hs'
     rw [hs, hs']
   have hAcomm : ∀ a ∈ A, ∀ b' ∈ A, a * b' = b' * a :=
-    ggJSo1_adjoin_comm ({b} : Set (GL ι K)) hS
+    Block.cc_adjoin_comm ({b} : Set (GL ι K)) hS
   have hone : star 1 = 1 := by
     simpa [star] using Geo.formAdj_one (RingHom.id K) hGdet
   have hadd : ∀ a ∈ A, ∀ b' ∈ A, star (a + b') = star a + star b' := by
@@ -1137,10 +809,10 @@ theorem centralizer_block_decomp_Omega {ι K : Type} [Fintype ι] [DecidableEq �
         Subgroup.centralizer ({b} : Set (GL ι K)) ⊓ glFixing (1 - ε') :=
       Subgroup.mem_inf.mp (Subgroup.mem_comap.mp hy)
     have hMA : ∀ a ∈ A, (x : GL ι K) * a = a * (x : GL ι K) :=
-      ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+      cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
         x (Subgroup.mem_comap.mpr hx_inf.1)
     have hNA : ∀ a ∈ A, (y : GL ι K) * a = a * (y : GL ι K) :=
-      ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+      cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
         y (Subgroup.mem_comap.mpr hy_inf.1)
     have key : ((x : GL ι K) : Matrix ι ι K) * ((y : GL ι K) : Matrix ι ι K) =
         ((y : GL ι K) : Matrix ι ι K) * ((x : GL ι K) : Matrix ι ι K) :=
@@ -1158,7 +830,7 @@ theorem centralizer_block_decomp_Omega {ι K : Type} [Fintype ι] [DecidableEq �
       obtain ⟨w, hw_mem, hw_prop⟩ :=
         ggJSo1_exists_prod (StatedOmega ⇑Φ).subtype GG P hPorth
           (fun p hp x hx => (Subgroup.mem_inf.mp (Subgroup.mem_comap.mp hx)).2)
-          (fun p hp x hx => ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype
+          (fun p hp x hx => cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype
             ({b} : Set (GL ι K)) x
             (Subgroup.mem_comap.mpr (Subgroup.mem_inf.mp (Subgroup.mem_comap.mp hx)).1)
             p (hpA p hp))
@@ -1166,14 +838,14 @@ theorem centralizer_block_decomp_Omega {ι K : Type} [Fintype ι] [DecidableEq �
       have hw_mem' : w ∈ (⨆ ε ∈ P, GG ε) := by
         simpa only [iSup_subtype] using hw_mem
       have hw_eq : w = u :=
-        ggJSo1_eq_of_blocks (StatedOmega ⇑Φ).subtype (Subgroup.subtype_injective _) P hPsum
+        ggJS3_eq_of_blocks (StatedOmega ⇑Φ).subtype (Subgroup.subtype_injective _) P hPsum
           (fun ε => by rw [hw_prop ε, htoBlock ⟨u, hu⟩ ε])
       rw [← hw_eq]; exact hw_mem'
   · show Nat.card ↥C = ∏ p ∈ P, Nat.card ↥(GG p)
     exact ggJSo1_card_eq_prod (StatedOmega ⇑Φ).subtype (Subgroup.subtype_injective _) GG P hPsum
       hPorth
       (fun p hp x hx => (Subgroup.mem_inf.mp (Subgroup.mem_comap.mp hx)).2)
-      (fun p hp x hx => ggJSo1_mem_adjoin_commute (StatedOmega ⇑Φ).subtype
+      (fun p hp x hx => cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype
         ({b} : Set (GL ι K)) x
         (Subgroup.mem_comap.mpr (Subgroup.mem_inf.mp (Subgroup.mem_comap.mp hx)).1)
         p (hpA p hp))
@@ -1589,9 +1261,9 @@ theorem omegaSemilin_isometry_mul_eq {ι K : Type} [Fintype ι] [DecidableEq ι]
   intro y
   rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-    Matrix.vecMul_transpose, ← ggOmegaBlk_polar_eq_dot Φ
+    Matrix.vecMul_transpose, ← nbrpom_polar_eq_dot Φ
       (((b : GL ι K) : Matrix ι ι K) *ᵥ x) (((b : GL ι K) : Matrix ι ι K) *ᵥ y),
-    ← ggOmegaBlk_polar_eq_dot Φ x y]
+    ← nbrpom_polar_eq_dot Φ x y]
   exact hpol x y
 
 theorem omegaSemilin_isPrimIdemIn_formAdj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]

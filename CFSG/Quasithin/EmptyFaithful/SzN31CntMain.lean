@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31Top
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntM3p
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -39,7 +40,7 @@ theorem g94Counting : G94Counting := by
   have hk := hkc 3 Nat.prime_three (by norm_num) (pCoreOf 3 Γ) A (Subgroup.map_subtype_le _)
     hyp.A_le (isPGroup_pCoreOf 3 Γ)
     (fun b hb => ⟨by rw [← pow_two]; exact hyp.A_elem.2 b hb, fun c hc =>
-      G8.commute_of_isElemAbelian hyp.A_elem hb hc⟩)
+      IsElemAbelian.comm hyp.A_elem hb hc⟩)
     (fun b hb x hx => pCoreOf_normal_conj 3 Γ b (hyp.A_le hb) x hx)
   exact counting_bound hyp hk
 

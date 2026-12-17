@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionColumns
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.IrreducibleDegree
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+public import CFSG.Shared.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
 
 public noncomputable section
 
@@ -118,22 +119,6 @@ theorem exists_int_of_mem_adjoin_neg_one {t : ℂ}
     obtain ⟨s', rfl⟩ := hy
     exact ⟨s * s', by push_cast; ring⟩
 
-theorem exists_gaussian_of_mem_adjoin {i : ℂ} (hi : i ^ 2 = -1) {t : ℂ}
-    (ht : t ∈ Algebra.adjoin ℤ ({i} : Set ℂ)) : ∃ s k : ℤ, t = s + k * i := by
-  induction ht using Algebra.adjoin_induction with
-  | mem x hx =>
-    rw [Set.mem_singleton_iff] at hx
-    exact ⟨0, 1, by rw [hx]; push_cast; ring⟩
-  | algebraMap r => exact ⟨r, 0, by simp⟩
-  | add x y _ _ hx hy =>
-    obtain ⟨s, k, rfl⟩ := hx
-    obtain ⟨s', k', rfl⟩ := hy
-    exact ⟨s + s', k + k', by push_cast; ring⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨s, k, rfl⟩ := hx
-    obtain ⟨s', k', rfl⟩ := hy
-    exact ⟨s * s' - k * k', s * k' + k * s', by push_cast; linear_combination (k * k' : ℂ) * hi⟩
-
 section Conjugation
 
 variable {G : Type} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
@@ -143,7 +128,7 @@ theorem characterSubsetIdempotent_coeff_sum (S : Finset basis.index) (g : G) :
       ∑ l ∈ S, (basis.representation l).character 1 / (Nat.card G : ℂ) *
         (basis.representation l).character g⁻¹ := by
   simp only [characterSubsetIdempotent, characterIdempotentExpansion, MonoidAlgebra.coeff_sum,
-    Finsupp.finsetSum_apply, MonoidAlgebra.coeff_smul, Finsupp.smul_apply,
+    sum_apply, MonoidAlgebra.coeff_smul, smul_apply,
     complexCharacterIdempotent_coeff, smul_eq_mul, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_ite_mem, Finset.univ_inter]
 
@@ -271,3 +256,15 @@ theorem sum_eq_sum_pos_add_sum_neg_add_sum_zero {ι : Type*} (B : Finset ι) (f 
       exact ⟨h1, by omega, by omega⟩
 
 end CFSG.Wreathed.FourPointGaussianColumns
+
+end
+
+namespace CFSG.Wreathed.FourPointThreePairs
+open CFSG.Wreathed.FourPointGaussianColumns
+open scoped BigOperators Classical
+
+public theorem conj_eq_neg_of_sq_eq_neg_one {i : ℂ} (hi : i ^ 2 = -1) : starRingEnd ℂ i = -i := by
+  obtain ⟨h0, -⟩ := re_eq_zero_and_im_sq_eq_one hi
+  apply Complex.ext <;> simp [h0]
+
+end CFSG.Wreathed.FourPointThreePairs

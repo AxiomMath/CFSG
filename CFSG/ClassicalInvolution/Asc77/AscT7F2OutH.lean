@@ -72,14 +72,6 @@ theorem Setting.coord_of_mem {m : G} (hm : m ∈ N) :
 
 
 omit s in
-theorem coord_mul_a {m₁ m₂ : G} {i₁ i₂ : ℤ} (h₁a : m₁ * a * m₁⁻¹ = a ^ i₁)
-    (h₂a : m₂ * a * m₂⁻¹ = a ^ i₂) : (m₁ * m₂) * a * (m₁ * m₂)⁻¹ = a ^ (i₁ * i₂) := by
-  calc (m₁ * m₂) * a * (m₁ * m₂)⁻¹ = m₁ * (m₂ * a * m₂⁻¹) * m₁⁻¹ := by group
-    _ = m₁ * a ^ i₂ * m₁⁻¹ := by rw [h₂a]
-    _ = (m₁ * a * m₁⁻¹) ^ i₂ := (conj_zpow).symm
-    _ = a ^ (i₁ * i₂) := by rw [h₁a, ← zpow_mul]
-
-omit s in
 theorem coord_mul_b {m₁ m₂ : G} {i₁ j₁ j₂ : ℤ} (h₁a : m₁ * a * m₁⁻¹ = a ^ i₁)
     (h₁b : m₁ * b * m₁⁻¹ = b * a ^ j₁) (h₂b : m₂ * b * m₂⁻¹ = b * a ^ j₂) :
     (m₁ * m₂) * b * (m₁ * m₂)⁻¹ = b * a ^ (j₁ + i₁ * j₂) := by

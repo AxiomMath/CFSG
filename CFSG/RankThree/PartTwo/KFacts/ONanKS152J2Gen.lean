@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate9566
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Bridge
+import Certificates.Kernel.KS152Gen.Final
+public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Sound
 
 public section
 
@@ -21,7 +22,7 @@ theorem ks152J2Gen :
   obtain ⟨e⟩ := hΓ
   have hP : KS152J2.GenStmt (↥P) := by
     obtain ⟨Tp, Wp, Sp, z0, y0, hT, hTc, hW, hWT, hS, hSc, hz1, hzS, hSz, hy, hy5, hy1, hzy,
-      hcore⟩ := Certificates.certificate9566
+      hcore⟩ := KD.KS152Gen.facts
     have hX : Nat.card (↥P) = 604800 := KS152J2.card_of_j2 ⟨nativeEquivP.symm⟩
     obtain ⟨T, W, S₀, z₀, y₀, hWT', hz₀, hz₀S, hS₀, hy₀, hzy₀, hcore'⟩ :=
       KS152J2.core_of_perm (X := P) hX hT hTc hW hWT hS hSc hz1 hzS hSz hy hy5 hy1 hzy hcore

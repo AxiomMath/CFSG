@@ -80,3 +80,30 @@ theorem kN_fst_ne_zero {γ δ : Fin 6 → ℤ} (hγ : γ ∈ k3Roots) (hδ : δ 
   · exact h'
 
 end CFSG.StandardType.GGKG3.K3dCheck
+
+end
+
+namespace CFSG.StandardType.GGKG3
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.E6
+open CFSG.StandardType.GGKG3.K3dCheck
+
+public theorem kg3_e6RootVec_mem (m : Fin 72) : (e6RootVec m : Fin 6 → ℤ) ∈ k3Roots := by
+  change e6RootVec m ∈ (List.range 72).map e6Certificate.root
+  exact List.mem_map.mpr ⟨m, List.mem_range.mpr m.2, rfl⟩
+
+end CFSG.StandardType.GGKG3
+
+namespace CFSG.StandardType.GGKG3
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.E6
+open CFSG.StandardType.GGKG3.K3dCheck
+
+public theorem k3_mem_k3Roots {γ : Fin Tag.E6.rank → ℤ}
+    (hγ : IsRoot Tag.E6 γ) : (γ : Fin 6 → ℤ) ∈ k3Roots := by
+  rw [isRoot_iff_exists_e6RootVec] at hγ
+  obtain ⟨m, hm⟩ := hγ
+  rw [← hm]
+  exact kg3_e6RootVec_mem m
+
+end CFSG.StandardType.GGKG3

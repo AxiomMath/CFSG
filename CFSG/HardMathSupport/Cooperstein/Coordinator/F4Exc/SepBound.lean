@@ -62,7 +62,7 @@ theorem dim_ge_of_sep [Module.Finite k V] {n : ℕ} (hK : Nat.card K = 2 ^ n)
       rw [pow_succ]; ring
     intro i t
     have := weight_shift ρ s (fun i => ((a i : ℕ) : ℤ)) hy ((2 : ℤ) ^ b) he hes' i t
-    rw [this, mExp_combF, mExp_lamF, mExp_singleF]
+    rw [this, CurtisExc.mExp_comb, mExp_lamF, mExp_singleF]
     congr 1
     simp only [one_mul]
     ring_nf
@@ -81,7 +81,7 @@ theorem dim_ge_of_sep [Module.Finite k V] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     have h2 := wt_nWC exists_weyl_neg_F4' ρ (w p.1) h1
     have hνeq : w p.1 • (u p.2.1 • ((1 : ℤ) • lamF a - (2 : ℤ) ^ (p.2.2 : ℕ) • Pi.single s (1 : ℤ))) =
         ν p := by
-      rw [weyl_smul_combF, hu, weyl_smul_combF]
+      rw [CurtisExc.weyl_smul_comb, hu, CurtisExc.weyl_smul_comb]
     rw [← hνeq]
     exact h2
   have hsepdvd : ∀ p q, wcls .F4 K k (ν p) = wcls .F4 K k (ν q) → ∀ c,
@@ -89,7 +89,7 @@ theorem dim_ge_of_sep [Module.Finite k V] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     intro p q h
     have h1 := dvd_of_wcls_eq h
     rw [hMcard] at h1
-    exact dvd_of_dvd_mExpF _ (ν p - ν q) (fun c => by rw [mExp_subF]; exact h1 c)
+    exact dvd_of_dvd_mExpF _ (ν p - ν q) (fun c => by rw [CurtisExc.mExp_sub]; exact h1 c)
   have hsep' : ∀ p q, wcls .F4 K k (ν p) = wcls .F4 K k (ν q) → p.1 = q.1 ∧ p.2.2 = q.2.2 := by
     intro p q h
     have := hsep p.1 q.1 p.2.1 q.2.1 p.2.2 q.2.2 p.2.2.2 q.2.2.2 (fun c => by

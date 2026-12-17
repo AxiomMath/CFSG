@@ -40,7 +40,7 @@ theorem commutator_normalizer_sylow_le_of_mulEquiv_psl2GF {p n : ℕ} [Fact p.Pr
     rw [Subgroup.commutator_le]
     intro g hg h hh
     rw [commutatorElement_def]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC6.commutator_borel_mem_unipotent hg hh
+    exact GH74.GLS.Stage2.Signalizer.Odd87.borel_commutator_mem_unipotent hg hh
   rw [hU, ← Subgroup.map_equiv_normalizer_eq, ← Subgroup.map_commutator] at key
   exact (Subgroup.map_le_map_iff_of_injective e.injective).mp key
 

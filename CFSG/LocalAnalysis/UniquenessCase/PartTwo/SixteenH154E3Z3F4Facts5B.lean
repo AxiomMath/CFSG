@@ -171,7 +171,7 @@ theorem s16h_e3_z3f5_X_pow_five_sub_one_eq :
   have hw : C omega + C (omega ^ 2) = (1 : F[X]) := by
     rw [← C_add, omega_add_omega_sq', C_1]
   have hw3 : C omega * C (omega ^ 2) = (1 : F[X]) := by
-    rw [← C_mul, ← pow_succ', s16h_e3_z3f5_omega_cube, C_1]
+    rw [← C_mul, ← pow_succ', AGLEmbedding.OmegaMinusPerf.omega_pow_three, C_1]
   linear_combination (-X ^ 4 + X ^ 3 - X ^ 2 + X : F[X]) * hw + (X ^ 2 - X ^ 3) * hw3 +
     (X ^ 2 - X ^ 3) * h2
 where

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.RankThreeDefs
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -89,74 +91,6 @@ theorem rankThreePrimeCore_spec (p : ℕ) [Fact p.Prime] (M : Subgroup G) :
   exact ⟨hmem.1, (normal_subgroupOf_iff_le_normalizer hmem.1).mp hmem.2.1, hmem.2.2⟩
 
 
-omit [Finite G] in
-theorem le_of_normalized_of_not_dvd_index {p : ℕ} [Fact p.Prime] {K Z Q : Subgroup G}
-    (hZK : Z ≤ K) (hKZ : K ≤ normalizer (Z : Set G)) (hZ : IsPGroup p Z) (hQ : IsPGroup p Q)
-    (hQK : ¬ p ∣ (Q.subgroupOf K).index) : Z ≤ Q := by
-  have : (Z.comap K.subtype).Normal := (normal_subgroupOf_iff_le_normalizer hZK).mpr hKZ
-  let S : Sylow p K := (hQ.comap_subtype (K := K)).toSylow hQK
-  have h := (hZ.comap_subtype (K := K)).le_sylow_of_normal S
-  intro z hz
-  exact h (show (⟨z, hZK hz⟩ : K) ∈ Z.subgroupOf K from hz)
-
-theorem le_rankThreePrimeCore_of_isPGroup_two {M Z : Subgroup G} (hZM : Z ≤ M)
-    (hZ : M ≤ normalizer (Z : Set G)) (hZ2 : IsPGroup 2 Z) : Z ≤ rankThreePrimeCore 3 M := by
-  refine le_sSup ⟨hZM, (normal_subgroupOf_iff_le_normalizer hZM).mpr hZ, ?_⟩
-  obtain ⟨k, hk⟩ := hZ2.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
-
-private theorem quaternionGroup_two_eq_of_forall_mul_comm (q : QuaternionGroup 2)
-    (h : ∀ g, g * q = q * g) : q = 1 ∨ q = QuaternionGroup.a 2 := by
-  revert q
-  decide
-
-private theorem mem_of_forall_mul_comm_of_card_eq_two {A D : Subgroup G}
-    (e : A ≃* QuaternionGroup 2) (hDA : D ≤ A) (hD : Nat.card D = 2)
-    (hDc : ∀ d ∈ D, ∀ a ∈ A, a * d = d * a) {x : G} (hxA : x ∈ A)
-    (hx : ∀ a ∈ A, a * x = x * a) : x ∈ D := by
-  have hcentral : ∀ y : A, (∀ a ∈ A, a * (y : G) = (y : G) * a) →
-      ∀ g : QuaternionGroup 2, g * e y = e y * g := by
-    intro y hy g
-    have h : e.symm g * y = y * e.symm g := Subtype.ext (hy (e.symm g : A) (e.symm g).2)
-    simpa using congrArg e h
-  have : Nontrivial D := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨d, hd1⟩ := exists_ne (1 : D)
-  have hdA : (d : G) ∈ A := hDA d.2
-  have hd := quaternionGroup_two_eq_of_forall_mul_comm _
-    (hcentral ⟨d, hdA⟩ fun a ha => hDc d d.2 a ha)
-  have hd' : e ⟨d, hdA⟩ ≠ 1 := by
-    intro h
-    apply hd1
-    have h' : (⟨d, hdA⟩ : A) = 1 := e.injective (by rw [h, map_one])
-    exact Subtype.ext (congrArg Subtype.val h' : (d : G) = 1)
-  rcases quaternionGroup_two_eq_of_forall_mul_comm _ (hcentral ⟨x, hxA⟩ hx) with h | h
-  · have h' : (⟨x, hxA⟩ : A) = 1 := e.injective (by rw [h, map_one])
-    have hx1 : x = 1 := congrArg Subtype.val h'
-    rw [hx1]
-    exact D.one_mem
-  · have h' : (⟨x, hxA⟩ : A) = ⟨d, hdA⟩ := e.injective (h.trans (hd.resolve_left hd').symm)
-    have hxd : x = d := congrArg Subtype.val h'
-    rw [hxd]
-    exact d.2
-
-private theorem eq_of_sq_eq_one_of_isCyclic {B : Type*} [Group B] [Finite B] [IsCyclic B]
-    {x y : B} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have : Fintype B := Fintype.ofFinite B
-  by_contra hne
-  have hle := IsCyclic.card_pow_eq_one_le (α := B) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset B) ⊆ Finset.univ.filter fun a : B => a ^ 2 = 1 := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl <;> simp [*]
-  have h3 : ({1, x, y} : Finset B).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hne
-    · simp [hx1.symm, hy1.symm]
-  have := Finset.card_le_card hsub
-  omega
-
 theorem false_of_two_central_involutions {H : Subgroup G} {m : ℕ}
     (hH : rankThreeIsQ8CentralCyclic H m) {z₁ z₂ : G} (h₁ : z₁ ∈ H) (h₂ : z₂ ∈ H)
     (hc₁ : ∀ h ∈ H, h * z₁ = z₁ * h) (hc₂ : ∀ h ∈ H, h * z₂ = z₂ * h)
@@ -191,3 +125,41 @@ theorem false_of_two_central_involutions {H : Subgroup G} {m : ℕ}
   exact hne (congrArg Subtype.val hne')
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem fit3_mem_normalizer_primeCore (q : ℕ) [Fact q.Prime] (D : Subgroup G) {g : G}
+    (hg : g ∈ normalizer (D : Set G)) : g ∈ normalizer (rankThreePrimeCore q D : Set G) := by
+  obtain ⟨hOD, hDO, hcop⟩ := CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec q D
+  have key : ∀ g ∈ normalizer (D : Set G), ∀ y ∈ rankThreePrimeCore q D,
+      g * y * g⁻¹ ∈ rankThreePrimeCore q D := by
+    intro g hg y hy
+    have h1 : D.map (MulAut.conj g).toMonoidHom = D := mem_normalizer_iff_map_conj_eq.mp hg
+    have h2 : (normalizer (rankThreePrimeCore q D : Set G)).map (MulAut.conj g).toMonoidHom =
+        normalizer (((rankThreePrimeCore q D).map (MulAut.conj g).toMonoidHom : Subgroup G) :
+          Set G) :=
+      Subgroup.map_equiv_normalizer_eq (rankThreePrimeCore q D) (MulAut.conj g)
+    have hle : (rankThreePrimeCore q D).map (MulAut.conj g).toMonoidHom ≤
+        rankThreePrimeCore q D := by
+      have hsub : (rankThreePrimeCore q D).map (MulAut.conj g).toMonoidHom ≤ D := by
+        rintro _ ⟨y, hy, rfl⟩
+        exact (mem_normalizer_iff.mp hg y).mp (hOD hy)
+      refine le_sSup ⟨hsub, (normal_subgroupOf_iff_le_normalizer hsub).mpr ?_, ?_⟩
+      · calc D = D.map (MulAut.conj g).toMonoidHom := h1.symm
+          _ ≤ (normalizer (rankThreePrimeCore q D : Set G)).map (MulAut.conj g).toMonoidHom :=
+            map_mono hDO
+          _ = _ := h2
+      · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) hcop
+    exact hle ⟨y, hy, rfl⟩
+  rw [mem_normalizer_iff]
+  intro y
+  refine ⟨key g hg y, fun hy => ?_⟩
+  have := key g⁻¹ (inv_mem hg) _ hy
+  simpa [mul_assoc] using this
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3

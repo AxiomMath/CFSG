@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1OutLinRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1OutUniDet
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -167,7 +168,7 @@ theorem kdY1UPhi_card (h : UnitaryFieldData ℓ f K) (hdiv : 3 ∣ ℓ ^ f + 1) 
   have h3N : 3 ∣ Nat.card K - 1 := by
     rw [hsq]
     exact three_dvd_sq_sub_one _ (pow_pos h.prime.pos f) hdiv
-  obtain ⟨ζ, hζ⟩ := kdY1Out_exists_isPrimitiveRoot_three K h3N
+  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three_of_dvd K h3N
   have hmu : Nat.card (kdY1Mu3 K) = 3 := hζ.card_rootsOfUnity
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective (kdY1UPhi_injective h hdiv hm),
     Subgroup.card_top, Nat.card_fun, hmu]

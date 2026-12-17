@@ -41,7 +41,7 @@ macro "kd_cm12% " pre:ident eqs:term:max nes:term:max : term => do
 theorem c17702 : m12Check () = true := by
   obtain ⟨he, hn⟩ := kd_cm12% CFSG.KD.CM12.c17702 m12Pairs n17702
   unfold m12Check
-  simp only [he, moveCheck_of_sepL (hn (m12aW, []) (by simp [n17702])), Bool.and_self]
+  simp only [he, MonThreeB.moveCheck_of_sep (hn (m12aW, []) (by simp [n17702])), Bool.and_self]
 
 end CertificateChecks.KernelKDenseP.CM12
 

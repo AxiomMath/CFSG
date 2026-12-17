@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryPartition
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryAffinePerm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -225,7 +226,7 @@ theorem exists_translation_of_card_sylow (h : U3Start G L f t T)
       rw [hx]
       exact congrArg Subtype.val he
     change (zpowers t).map (MulAut.conj (x : G)).toMonoidHom = _ at h2
-    rw [map_conj_zpowers, hxt] at h2
+    rw [a10yK_map_conj_zpowers, hxt] at h2
     have h3 : (1 : G) = a := hD.eq_of_zpowers_eq (one_mem _) a.2 (by rw [one_mul]; exact h2)
     exact ha1' h3.symm
 

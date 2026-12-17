@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Cls
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Mod
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Cls
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -61,7 +63,7 @@ theorem card_listSub {F : List PL} {h1 : idL ∈ F} {hmul : ∀ a ∈ F, ∀ b �
 theorem twoPart_D
     {P : Subgroup Ah} (hcard : Nat.card ↥(P ⊓ Subgroup.centralizer ({fhatA} : Set Ah)) = 96) :
     twoPart (P ⊓ Subgroup.centralizer ({fhatA} : Set Ah)) = 32 := by
-  rw [twoPart_eq_of_card_eq (k := 5) (m := 3) (by norm_num) (by rw [hcard]; norm_num)]
+  rw [Un.OL.tfc_twoPart_eq_of_card (n := 5) (m := 3) (by norm_num) (by rw [hcard]; norm_num)]
   norm_num
 
 theorem isSylowTwoOf_Tf_D

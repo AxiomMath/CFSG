@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLangTorus
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Plane
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Order
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFivePBig
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 
 public section
 
@@ -347,7 +348,7 @@ theorem perfectCentralizerPlanes_adjointGroup_E8_four_five (K : Type) [Field K] 
   have hTc : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := by
     intro x hx y hy
     apply Subtype.ext
-    exact E8Lift.torusGroup_mul_comm ((mem_torus_iff S).1 (Subgroup.mem_subgroupOf.1 hx)).1
+    exact RankThree.Chevalley.commute_of_mem_torusGroup ((mem_torus_iff S).1 (Subgroup.mem_subgroupOf.1 hx)).1
       ((mem_torus_iff S).1 (Subgroup.mem_subgroupOf.1 hy)).1
   have hvT' : ∀ t ∈ T, v * t * v⁻¹ ∈ T := by
     intro t ht

@@ -257,10 +257,10 @@ theorem exists_rank_bound_e3 {f p : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) (hp : p.
   have hle : (⁅Ω, Ω⁆ : Subgroup K) ≤ Ω := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2.commutator_le_self Ω
   obtain ⟨W, _, _, _, π, ρ, hs⟩ := exists_elemSec (f := f) (Y := Ω) (M := ⁅Ω, Ω⁆) (G := N) hle
     (fun x hx m hm => (mem_normalizer_iff.mp
-      (normalizer_le_normalizer_commutator Ω (le_normalizer hx)) m).mp hm)
+      (CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2.normalizer_le_normalizer_commutator Ω (le_normalizer hx)) m).mp hm)
     (fun x hx y hy => Subgroup.commutator_mem_commutator hx hy)
     (fun x hx => by rw [hΩ.exp x hx]; exact one_mem _)
-    hΩ.norm (fun g hg => normalizer_le_normalizer_commutator Ω (hΩ.norm hg))
+    hΩ.norm (fun g hg => CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2.normalizer_le_normalizer_commutator Ω (hΩ.norm hg))
   have : Finite W := Module.finite_of_finite (ZMod f)
   set d := Module.finrank (ZMod f) W with hd
   have hrK : ((p : ℕ) : ZMod f) ≠ 0 := by

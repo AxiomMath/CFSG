@@ -24,8 +24,8 @@ theorem mem_sup_iff_of_comps {W : Subgroup Γ}
     (hne : E₁ ≠ E₂) (γ : ↥W) : (γ : Γ) ∈ A₁ ⊔ A₂ ↔ Ψ γ ∈ E₁ ⊔ E₂ := by
   set F₁ : Subgroup Γ := (E₁.map Ψ.symm.toMonoidHom).map W.subtype with hF₁
   set F₂ : Subgroup Γ := (E₂.map Ψ.symm.toMonoidHom).map W.subtype with hF₂
-  have hc₁ : IsComponent F₁ := hWc _ (isComponent_map_of_isComponent Ψ.symm hE₁)
-  have hc₂ : IsComponent F₂ := hWc _ (isComponent_map_of_isComponent Ψ.symm hE₂)
+  have hc₁ : IsComponent F₁ := hWc _ (LocalCores.isComponent_map_mulEquiv Ψ.symm hE₁)
+  have hc₂ : IsComponent F₂ := hWc _ (LocalCores.isComponent_map_mulEquiv Ψ.symm hE₂)
   have hF₁m : F₁ ∈ ({A₁, A₂} : Set (Subgroup Γ)) := by rw [← hcomps]; exact hc₁
   have hF₂m : F₂ ∈ ({A₁, A₂} : Set (Subgroup Γ)) := by rw [← hcomps]; exact hc₂
   have hFne : F₁ ≠ F₂ := by
@@ -58,10 +58,6 @@ end Abstract
 section Transport
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
-
-theorem LBar_eq_imgBar (hII : II4_4_4_center) (h41 : Prop4_1) (hs : Std4 G z S K₁ K₂) :
-    LBar z = imgBar z K₁ ⊔ imgBar z K₂ :=
-  LBar_eq_pair_of_std4 hII h41 hs
 
 theorem exists_sigma_of_compat (hXC : K₁ ⊔ K₂ ⊔ S ≤ centralizer ({z} : Set G))
     (hWc : ∀ H : Subgroup ↥(barOf z (K₁ ⊔ K₂ ⊔ S)), IsComponent H →

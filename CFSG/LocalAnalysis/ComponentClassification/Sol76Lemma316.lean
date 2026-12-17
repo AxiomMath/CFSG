@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Props316
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Proof
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm29
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Residual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,7 +24,7 @@ theorem isQuasisimple_of_oddCoreIn_le_centralizer {K C : Subgroup G} (hK : IsTwo
     (h : oddCoreIn K ≤ centralizer (K : Set G)) : IsQuasisimple ↥K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hperf : Group.IsPerfect ↥K :=
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2)
   have hq : IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K C hK.1).mp hK.2).2.2
   refine (LocalCores.isQuasisimple_iff_of_surjective hperf (QuotientGroup.mk' (pPrimeCore 2 ↥K))
@@ -57,7 +61,7 @@ theorem commutator_eq_bot_of_mem_kStarComponents (h315a : Lemma315aInputFor 𝒜
   have h2 : ⁅K, K'⁆ ≤ centralizer (K : Set G) :=
     (h1.trans (h315a G hG N hN)).trans (centralizer_le hKD)
   have hperf : Group.IsPerfect ↥K :=
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2)
   exact LocalCores.perfect_double_commutator hperf (commutator_eq_bot_iff_le_centralizer.mpr h2)
 
 theorem isQuasisimple_of_mem_kStarComponents (h315a : Lemma315aInputFor 𝒜) (hG : 𝒜 G)
@@ -146,7 +150,7 @@ theorem isTwoComponentIn_centralizer_of_ne (h32 : Lemma32InputFor 𝒜) (h315a :
       rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hx2] at h3
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp
         (pPrimeCore_coprime_card (p := 2) (G := ↥C)) h3
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKq
         (hMb.2.subgroupOf (K := Kb)) with htop | hcen
     · have h4 : Kb ≤ Mb := fun x hx => by
         have : (⟨x, hx⟩ : ↥Kb) ∈ Mb.subgroupOf Kb := htop ▸ mem_top _
@@ -193,7 +197,7 @@ theorem isTwoComponentIn_centralizer_of_ne (h32 : Lemma32InputFor 𝒜) (h315a :
       intro m hm
       have hK'n : K' ≤ normalizer (oddCoreIn C : Set G) :=
         hK'C.trans (le_normalizer_oddCoreIn C)
-      obtain ⟨o, ho, k, hk, rfl⟩ := exists_mul_of_mem_sup_normalizer hK'n (hMle hm)
+      obtain ⟨o, ho, k, hk, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hK'n (hMle hm)
       refine ⟨o, ?_, k, hk, rfl⟩
       have hoM : o ∈ M := by
         have : o = o * k * k⁻¹ := by group
@@ -201,7 +205,7 @@ theorem isTwoComponentIn_centralizer_of_ne (h32 : Lemma32InputFor 𝒜) (h315a :
         exact mul_mem hm (inv_mem (hK'M hk))
       exact inf_le_oddCoreIn (coprime_card_oddCoreIn C) (hMC.1.trans (le_normalizer_oddCoreIn C))
         ⟨ho, hoM⟩
-    have hMp : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hMC.1 hMC.2
+    have hMp : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMC.1 hMC.2
     rw [← hMp]
     refine commutator_le.mpr fun x hx y hy => ?_
     obtain ⟨o, ho, k, hk, rfl⟩ := hdec x hx
@@ -227,20 +231,6 @@ theorem isTwoComponentIn_centralizer_of_ne (h32 : Lemma32InputFor 𝒜) (h315a :
     exact mul_mem (mul_mem (mul_mem hk hk') (inv_mem hk)) (inv_mem hk')
   rw [← hMK']
   exact hMC
-
-omit [Finite G] in
-theorem mem_normalizer_sSup {𝒮 : Set (Subgroup G)} {x : G}
-    (h : ∀ K ∈ 𝒮, x ∈ normalizer (K : Set G)) : x ∈ normalizer ((sSup 𝒮 : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hφ := fun K (hK : K ∈ 𝒮) => mem_normalizer_iff_map_conj_eq.mp (h K hK)
-  apply le_antisymm
-  · rw [map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← map_le_iff_le_comap, hφ K hK]
-    exact le_sSup hK
-  · refine sSup_le fun K hK => ?_
-    rw [← hφ K hK]
-    exact map_mono (le_sSup hK)
 
 theorem kStarComponents_subset_normalizer (h32 : Lemma32InputFor 𝒜) (h315a : Lemma315aInputFor 𝒜)
     (h315c : Lemma315cInputFor 𝒜) (hG : 𝒜 G) {N : Subgroup G} (hN : IsSolomonChoice N)
@@ -284,7 +274,7 @@ theorem kStarComponents_subset_normalizer (h32 : Lemma32InputFor 𝒜) (h315a : 
       ⟨hK'CD, CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hK'CD hCDb hA.2⟩
     have hCDN : CD ≤ N' := centralizer_le_normalizer _
     have hCDn : (CD.subgroupOf N').IsSubnormal := Normal.isSubnormal
-      ((normal_subgroupOf_iff_le_normalizer hCDN).mpr (le_normalizer_centralizer le_rfl))
+      ((normal_subgroupOf_iff_le_normalizer hCDN).mpr (le_normalizer_centralizer_of_le le_rfl))
     exact ⟨hK'CD.trans hCDN, GrSLit.isPComponent_subgroupOf_of_isSubnormal hK'CD hCDN hCDn hK'c.2⟩
 
 theorem kStarComponents_eq_of_isKBalanced {N N' : Subgroup G} (hN : IsSolomonChoice N)
@@ -347,7 +337,7 @@ theorem twoLayerIn_centralizer_le_twoLayerIn_normalizer (h32 : Lemma32InputFor �
   have hLC : twoLayerIn C ≤ H := by
     refine le_trans ?_ (normalizer_sSup_le hbal hG hN h𝒮₀ hne₀)
     intro x hx
-    exact mem_normalizer_sSup fun K' hK' =>
+    exact sk_mem_normalizer_sSup fun K' hK' =>
       twoLayerIn_le_normalizer (hA K' hK').1 (hA K' hK').2 hx
   have hKD : K ≤ solomonKStarOf N := le_iSup₂_of_le K hK le_rfl
   have hbH : b ∈ H := le_normalizer (hKD hb)
@@ -401,3 +391,26 @@ theorem lemma316Input_of_inputs (h32 : Lemma32Input) (h315a : Lemma315aInput)
   lemma316InputFor_of_inputs h32 h315a h315c hbal hprod
 
 end CFSG.ComponentClassification.Sol76
+
+end
+
+namespace CFSG.ComponentClassification.Sol76T13
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FooteLit
+open CFSG.ComponentClassification.Sol76
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_kStarComponents_normalizer {N K : Subgroup G} (hK : K ∈ kStarComponents N) :
+    K ∈ kStarComponents (normalizer (solomonKStarOf N : Set G)) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hKD : K ≤ solomonKStarOf N := le_iSup₂_of_le K hK le_rfl
+  have hKDc := isTwoComponentIn_of_le hK.1 hKD (solomonKStarOf_le N)
+  have hDn : ((solomonKStarOf N).subgroupOf
+      (normalizer ((solomonKStarOf N : Subgroup G) : Set G))).Normal :=
+    Subgroup.normal_in_normalizer
+  refine ⟨⟨hKD.trans le_normalizer, ?_⟩, hK.2⟩
+  exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hKD le_normalizer
+    hDn.isSubnormal).mpr hKDc.2
+
+end CFSG.ComponentClassification.Sol76T13

@@ -325,3 +325,317 @@ theorem coe_signedPermutation (w : Equiv.Perm (Fin n)) :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.TorusComm
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped Pointwise
+variable {k : Type} [Field k]
+
+public theorem fieldAut_map_mem_upper (σ : k ≃+* k) {g : SpecialLinearGroup (Fin 3) k}
+    (hg : g ∈ upperTriangular 3 k) :
+    SpecialLinearGroup.map σ.toRingHom g ∈ upperTriangular 3 k := fun i j hij => by
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
+    hg i j hij, map_zero]
+
+end CFSG.Quasithin.H13.TorusComm
+
+namespace CFSG.Quasithin.SzN15
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.Quasithin.Vol2.KGNat.g_ginv_mulVec (A : SpecialLinearGroup (Fin 3) K) (v : Fin 3 → K) :
+    (A : Matrix (Fin 3) (Fin 3) K) *ᵥ
+      (((A⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v) = v := by
+  rw [Matrix.mulVec_mulVec, mul_eq_one_comm.mp (coe_inv_mul_coe A), Matrix.one_mulVec]
+
+end CFSG.Quasithin.SzN15
+
+namespace CFSG.RankThree.PartOne.AUTSL
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {K : Type*} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem coe_inv_mulVec_mulVec {n : ℕ} (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K) :
+    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
+      ((g : Matrix (Fin n) (Fin n) K) *ᵥ w) = w := by
+  rw [Matrix.mulVec_mulVec, coe_inv_mul_coe, Matrix.one_mulVec]
+
+end CFSG.RankThree.PartOne.AUTSL
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem wcgapsp_unitri_entries {A : SpecialLinearGroup (Fin 3) F}
+    (hA : A ∈ unitriangular 3 F) :
+    ((A : Matrix (Fin 3) (Fin 3) F)) 0 0 = 1 ∧ ((A : Matrix (Fin 3) (Fin 3) F)) 1 1 = 1 ∧
+      ((A : Matrix (Fin 3) (Fin 3) F)) 2 2 = 1 ∧ ((A : Matrix (Fin 3) (Fin 3) F)) 1 0 = 0 ∧
+      ((A : Matrix (Fin 3) (Fin 3) F)) 2 0 = 0 ∧ ((A : Matrix (Fin 3) (Fin 3) F)) 2 1 = 0 := by
+  obtain ⟨hlo, hdiag⟩ := mem_unitriangular.mp hA
+  exact ⟨hdiag 0, hdiag 1, hdiag 2, hlo 1 0 (by decide), hlo 2 0 (by decide),
+    hlo 2 1 (by decide)⟩
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.H13.Ch4.C135
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F] {u : SpecialLinearGroup (Fin 3) F}
+
+public theorem ut_entries (hu : u ∈ unitriangular 3 F) :
+    (u : Matrix (Fin 3) (Fin 3) F) = !![1, (u : Matrix (Fin 3) (Fin 3) F) 0 1,
+      (u : Matrix (Fin 3) (Fin 3) F) 0 2; 0, 1, (u : Matrix (Fin 3) (Fin 3) F) 1 2; 0, 0, 1] := by
+  obtain ⟨h1, h2⟩ := hu
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [h2] <;> exact h1 _ _ (by decide)
+
+end CFSG.Quasithin.H13.Ch4.C135
+
+namespace CFSG.ASVolI
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem burnsideF411_mem_flag1 {w : Fin 3 → K} : w ∈ flagSpace 3 K 1 ↔ w 1 = 0 ∧ w 2 = 0 := by
+  rw [mem_flagSpace]
+  constructor
+  · intro h
+    exact ⟨h 1 le_rfl, h 2 (by decide)⟩
+  · rintro ⟨h1, h2⟩ j hj
+    fin_cases j
+    · simp at hj
+    · exact h1
+    · exact h2
+
+end CFSG.ASVolI
+
+namespace CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.ASVolI.burnsideF45_single_mem_flag_one : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 1 :=
+  mem_flagSpace.mpr fun j hj => Pi.single_eq_of_ne (by rintro rfl; simp at hj) _
+
+end CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+
+namespace CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F]
+
+public theorem single_one_mem_flagSpace_two : (Pi.single 1 1 : Fin 3 → F) ∈ flagSpace 3 F 2 :=
+  mem_flagSpace.mpr fun j hj => Pi.single_eq_of_ne (by rintro rfl; simp at hj) _
+
+end CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+
+namespace CFSG.Quasithin.H13.KGX27
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.ASVolI.burnsideC135_transvection_mem_ut {K : Type} [Field K] {i j : Fin 3} (hij : i < j) (c : K) :
+    SpecialLinearGroup.transvection (ne_of_lt hij) c ∈ unitriangular 3 K := by
+  refine ⟨fun a b hba => ?_, fun a => ?_⟩
+  · rw [SpecialLinearGroup.transvection_coe]
+    simp only [Matrix.add_apply, Matrix.single_apply, Matrix.one_apply_ne (ne_of_lt hba).symm,
+      zero_add]
+    split_ifs with h
+    · obtain ⟨h1, h2⟩ := h
+      subst h1 h2
+      exact absurd (hij.trans hba) (lt_irrefl _)
+    · rfl
+  · rw [SpecialLinearGroup.transvection_coe]
+    simp only [Matrix.add_apply, Matrix.single_apply, Matrix.one_apply_eq]
+    split_ifs with h
+    · exact absurd (h.1.trans h.2.symm) (ne_of_lt hij)
+    · rw [add_zero]
+
+end CFSG.Quasithin.H13.KGX27
+
+namespace CFSG.Quasithin.H13.Ch9.L34T
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {k : Type} [Field k]
+
+public theorem _root_.CFSG.Quasithin.H13.P31X.l3r_pow_diag {M : Matrix (Fin 3) (Fin 3) k} (hM : M.IsUpperTriangular) (n : ℕ)
+    (i : Fin 3) : (M ^ n) i i = M i i ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, mul_apply_self_of_isUpperTriangular (hM.pow n) hM, ih, pow_succ]
+
+end CFSG.Quasithin.H13.Ch9.L34T
+
+namespace CFSG.LieType.SteinbergBR
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type*} [Field K]
+
+public theorem _root_.CFSG.AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt {n : ℕ} {i : ℕ} {j : Fin n} (hj : (j : ℕ) < i) :
+    (Pi.single j (1 : K) : Fin n → K) ∈ flagSpace n K i :=
+  Submodule.subset_span ⟨j, hj, rfl⟩
+
+end CFSG.LieType.SteinbergBR
+
+namespace CFSG.ASVolI
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem burnsideF411_l3_stab_mulVec {W : Submodule K (Fin 3 → K)} {s : SpecialLinearGroup (Fin 3) K}
+    (hs : s ∈ stabilizer W) {w : Fin 3 → K} (hw : w ∈ W) :
+    (s : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W := by
+  have : (s : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W.map (mulVecLin (s : Matrix (Fin 3) (Fin 3) K)) :=
+    ⟨w, hw, rfl⟩
+  rwa [mem_stabilizer.mp hs] at this
+
+end CFSG.ASVolI
+
+namespace CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+open Subgroup
+variable {K : Type*} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.Quasithin.H13.conj_mem_unitriangular_ch615 {b u : SpecialLinearGroup (Fin n) K}
+    (hb : b ∈ upperTriangular n K) (hu : u ∈ unitriangular n K) :
+    b * u * b⁻¹ ∈ unitriangular n K := by
+  have hb' : (b : Matrix (Fin n) (Fin n) K).IsUpperTriangular :=
+    mem_upperTriangular_iff_isUpperTriangular.mp hb
+  have hu' : (u : Matrix (Fin n) (Fin n) K).IsUpperTriangular := fun _ _ h => hu.1 _ _ h
+  have hbinv := coe_inv_isUpperTriangular hb'
+  refine ⟨(upperTriangular n K).mul_mem (mul_mem hb (unitriangular_le_upperTriangular n K hu))
+    (inv_mem hb), fun i => ?_⟩
+  rw [SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul,
+    mul_apply_self_of_isUpperTriangular (hb'.mul hu') hbinv,
+    mul_apply_self_of_isUpperTriangular hb' hu', hu.2 i, mul_one,
+    coe_inv_apply_self_of_isUpperTriangular hb' i]
+
+end CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+namespace CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F]
+
+end CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+
+namespace CFSG.Quasithin.SzN15
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.Quasithin.Vol2.KGNat.ginv_g_mulVec (A : SpecialLinearGroup (Fin 3) K) (v : Fin 3 → K) :
+    ((A⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
+      ((A : Matrix (Fin 3) (Fin 3) K) *ᵥ v) = v := by
+  rw [Matrix.mulVec_mulVec, coe_inv_mul_coe, Matrix.one_mulVec]
+
+end CFSG.Quasithin.SzN15
+
+namespace CFSG.AGLEmbedding.ToralCensus
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+variable {K : Type*} [Field K] {n : ℕ}
+
+public theorem apply_eq_zero_of_mem_stabilizer_flagSpace {d : ℕ} {x : SpecialLinearGroup (Fin n) K}
+    (hx : x ∈ stabilizer (flagSpace n K d)) {k l : Fin n} (hl : (l : ℕ) < d)
+    (hk : d ≤ (k : ℕ)) : (x : Matrix (Fin n) (Fin n) K) k l = 0 := by
+  have hc : (x : Matrix (Fin n) (Fin n) K) *ᵥ Pi.single l 1 ∈ flagSpace n K d :=
+    (mem_stabilizer.mp hx) ▸ ⟨_, single_mem_flagSpace_of_lt hl, rfl⟩
+  simpa [Matrix.mulVec_single_one] using mem_flagSpace.mp hc k hk
+
+end CFSG.AGLEmbedding.ToralCensus
+
+namespace CFSG.Quasithin.H13.L3318
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem flagStabilizer_singleton {n : ℕ} (i : ℕ) :
+    flagStabilizer n K {i} = stabilizer (flagSpace n K i) := by
+  ext g
+  rw [mem_flagStabilizer]
+  simp
+
+end CFSG.Quasithin.H13.L3318
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem mulVec_mem_of_mem_stabilizer {W : Submodule K (Fin n → K)}
+    {s : SpecialLinearGroup (Fin n) K} (hs : s ∈ stabilizer W) {w : Fin n → K} (hw : w ∈ W) :
+    (s : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W := by
+  have hs' : W.map (mulVecLin (s : Matrix (Fin n) (Fin n) K)) = W := hs
+  have : (s : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W.map (mulVecLin (s : Matrix (Fin n) (Fin n) K)) :=
+    ⟨w, hw, mulVecLin_apply _ _⟩
+  rwa [hs'] at this
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.StandardType.GGLinRad
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type*} [Field F] {n : ℕ}
+
+public theorem stabilizer_mulVec_mem {W : Submodule F (Fin n → F)}
+    {g : SpecialLinearGroup (Fin n) F} (hg : g ∈ stabilizer W) {w : Fin n → F} (hw : w ∈ W) :
+    (g : Matrix (Fin n) (Fin n) F) *ᵥ w ∈ W := by
+  have hmap : W.map (mulVecLin (g : Matrix (Fin n) (Fin n) F)) = W := mem_stabilizer.mp hg
+  rw [← hmap, Submodule.mem_map]
+  exact ⟨w, hw, by rw [Matrix.mulVecLin_apply]⟩
+
+end CFSG.StandardType.GGLinRad
+
+namespace CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {K : Type*} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.QuasithinUnique.K1.transvection_mem_unitriangular {i j : Fin n} (h : i < j) (c : K) :
+    SpecialLinearGroup.transvection h.ne c ∈ unitriangular n K := by
+  rw [mem_unitriangular, SpecialLinearGroup.transvection_coe]
+  refine ⟨fun r s hrs => ?_, fun r => ?_⟩
+  · rw [Matrix.add_apply, one_apply_ne hrs.ne', single_apply, ite_eq_right_iff.mpr, add_zero]
+    rintro ⟨rfl, rfl⟩
+    exact absurd (h.trans hrs) (lt_irrefl _)
+  · rw [Matrix.add_apply, one_apply_eq, single_apply, ite_eq_right_iff.mpr, add_zero]
+    rintro ⟨rfl, rfl⟩
+    exact absurd h (lt_irrefl _)
+
+end CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc.TwE6Vtw
+variable {K : Type} [Field K] [Finite K] {ℓ : ℕ} [CharP K ℓ]
+
+omit [Finite K] [CharP K ℓ] in
+public theorem permMatrix_apply (π : Equiv.Perm (Fin 6)) (i j : Fin 6) :
+    (π.permMatrix K) i j = if π i = j then 1 else 0 := by
+  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.BadExc.TwE6Vtw

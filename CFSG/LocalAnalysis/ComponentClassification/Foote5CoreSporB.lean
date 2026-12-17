@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Co2Schreier.ModelSimple
 public import CFSG.Sporadic.HNOddCore.HN
 public import CFSG.Sporadic.Schreier.LyOddCoreFree
 public import CFSG.RankThree.PartOne.SPOR.Outer
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 

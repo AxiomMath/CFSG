@@ -101,18 +101,11 @@ theorem eq_one_of_conjSp_mul_fieldSp_eq [Finite F] {A C : gsp 2 F} {σ : F ≃+*
     rw [map_mul, MulAut.mul_apply, hg, map_inv, MulAut.inv_apply, MulEquiv.symm_apply_apply]
   exact ((conjAut_mul_fieldAut_eq_one_iff (by norm_num) _ σ).1 hP).1
 
-theorem multiplier_scalarGsp (b : Fˣ) :
-    multiplier 2 F (CFSG.RankThree.Classical.SteinbergBY.scalarGsp b) = b * b := by
-  refine multiplier_eq _ ?_
-  rw [CFSG.RankThree.Classical.SteinbergBY.coe_scalarGsp, GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, Matrix.diagonal_transpose, ← Matrix.smul_one_eq_diagonal,
-    Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul, Units.val_mul]
-
 theorem conjSp_eq_conj_of_multiplier {A : gsp 2 F} {l : Fˣ} (h : multiplier 2 F A = l * l) :
     ∃ g : StatedSp 2 F, conjSp 2 F A = MulAut.conj g := by
   set A' : gsp 2 F := A * CFSG.RankThree.Classical.SteinbergBY.scalarGsp l⁻¹ with hA'
   have hm : multiplier 2 F A' = 1 := by
-    rw [hA', map_mul, h, multiplier_scalarGsp]
+    rw [hA', map_mul, h, GLS.Stage2.Signalizer.Odd87.multiplier_scalarGsp]
     group
   have hmem : (A' : GL (Fin 2 ⊕ Fin 2) F) ∈ StatedSp 2 F := by
     have h1 : A' ∈ (multiplier 2 F).ker := MonoidHom.mem_ker.mpr hm
@@ -128,13 +121,5 @@ theorem conjSp_eq_conj_of_multiplier {A : gsp 2 F} {l : Fˣ} (h : multiplier 2 F
   refine MulEquiv.ext fun g => Subtype.ext ?_
   rw [coe_conjSp]
   rfl
-
-theorem isSquare_mul_of_not_isSquare [Finite F] {x y : F} (hx : x ≠ 0) (hy : y ≠ 0)
-    (hxs : ¬ IsSquare x) (hys : ¬ IsSquare y) : IsSquare (x * y) := by
-  classical
-  have := Fintype.ofFinite F
-  rw [← quadraticChar_one_iff_isSquare (mul_ne_zero hx hy), map_mul,
-    quadraticChar_neg_one_iff_not_isSquare.2 hxs, quadraticChar_neg_one_iff_not_isSquare.2 hys]
-  norm_num
 
 end CFSG.GH74.Generic.BProg.B3.S3T2A7.GLR

@@ -281,7 +281,7 @@ theorem sylowShape_of_surjective {G Q M : Type*} [Group G] [Group Q] [Group M] [
     rw [h1, mul_comm]
   have hQfin : Finite Q := Finite.of_surjective π hπ
   have hfact : (Nat.card G).factorization p = (Nat.card Q).factorization p := by
-    rw [hcardG, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcardG, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   have hinj : Function.Injective (π.comp (P : Subgroup G).subtype) :=
     injective_comp_subtype_of_isPGroup π hker P.isPGroup

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoActionFaithful
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionGeneratedSubgroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +55,7 @@ theorem intersection_centralizes {G : Type*} [Group G] [Finite G]
     rw [Subgroup.card_map_of_injective intersection.subtype_injective]
     exact OddCore.odd_card intersection
   rw [Subgroup.commutator_comm] at hcommutatorLe
-  have hbot := TwoActionOddIntersection.two_in_odd_eq_bot ⁅elementary, intersection⁆
+  have hbot := two_in_odd_eq_bot ⁅elementary, intersection⁆
     ((componentClassificationOddCore intersection).map intersection.subtype) (htwo.to_le hcommutatorLe) hcoreOdd hcore
   exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot)
 

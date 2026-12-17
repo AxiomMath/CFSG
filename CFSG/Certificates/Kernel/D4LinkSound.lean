@@ -6,6 +6,13 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42LinkCheck
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Check
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
+import CFSG.Shared.Mathlib.Data.Finset.Card
 
 public section
 
@@ -17,7 +24,7 @@ open CFSG.KLie.CT (fget)
 
 section Replay
 
-open CFSG.KC.Bfs (gF gStep gLoop push_get_lt push_get_of_eq)
+open CFSG.KC.Bfs (gF gStep gLoop push_get_of_eq)
 
 private theorem runFV_succ (actK : ℕ → ℕ → ℕ) (ng : ℕ) (V E : ℕ → ℕ) (len lo c : ℕ) :
     runFV actK ng V E (len + 1) lo c =
@@ -25,9 +32,9 @@ private theorem runFV_succ (actK : ℕ → ℕ → ℕ) (ng : ℕ) (V E : ℕ �
   have h : runFV actK ng V E (len + 1) lo c =
       runFV actK ng V E len (Nat.succ lo)
         (nIf(Nat.blt lo c, pointStepV actK ng V E lo c, nat_lit 0)) :=
-    CFSG.KC.BfsPin.strictN_app _ _
+    QMdlK.strictN_q _ _
   rw [h]
-  simp only [CFSG.KC.BfsPin.nIf_ite, Nat.blt_eq]
+  simp only [nIf_eq, Nat.blt_eq]
 
 private theorem runFV_zero (actK : ℕ → ℕ → ℕ) (ng : ℕ) (V E : ℕ → ℕ) :
     ∀ len lo, runFV actK ng V E len lo 0 = 0
@@ -60,7 +67,7 @@ private theorem genStepV_eq (actK : ℕ → ℕ → ℕ) (V : ℕ → ℕ) (t ro
         (if V (fget row k 12) = actK k t then c else 0)
       else if fget row k 12 = c then (if V c = actK k t then c + 1 else 0) else 0 := by
   unfold genStepV
-  simp only [CFSG.KC.BfsPin.strictN_app, CFSG.KC.BfsPin.nIf_ite, Nat.beq_eq, Nat.blt_eq]
+  simp only [QMdlK.strictN_q, nIf_eq, Nat.beq_eq, Nat.blt_eq]
 
 private theorem genStepV_zero (actK : ℕ → ℕ → ℕ) (V : ℕ → ℕ) (t row k : ℕ) :
     genStepV actK V t row k 0 = 0 := by
@@ -111,7 +118,7 @@ private theorem recV_eq (g : ℕ → ℕ → ℕ) (ng : ℕ) : ∀ r, r ≤ ng �
         (fun r ih c => strictN (g (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) ih) (r + 1) c =
         Nat.rec (motive := fun _ => ℕ → ℕ) (fun c => c)
           (fun r ih c => strictN (g (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) ih) r
-          (g (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := CFSG.KC.BfsPin.strictN_app _ _
+          (g (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := QMdlK.strictN_q _ _
     have e2 : ng - r = ng - (r + 1) + 1 := by omega
     rw [s1, e1, recV_eq g ng r (by omega), e2, List.range'_succ, List.foldl_cons]
 
@@ -122,12 +129,7 @@ private theorem pointStepV_foldl (actK : ℕ → ℕ → ℕ) (ng : ℕ) (V E : 
   rw [Nat.sub_self, ← List.range_eq_range'] at h
   refine Eq.trans ?_ h
   unfold pointStepV
-  rw [CFSG.KC.BfsPin.strictN_app, CFSG.KC.BfsPin.strictN_app]
-
-private theorem foldl_zero_v {g : ℕ → ℕ → ℕ} (hz : ∀ k, g k 0 = 0) :
-    ∀ L : List ℕ, L.foldl (fun c k => g k c) 0 = 0
-  | [] => rfl
-  | k :: L => by rw [List.foldl_cons, hz, foldl_zero_v hz L]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 private theorem foldl_mono_v {g : ℕ → ℕ → ℕ} (hz : ∀ k, g k 0 = 0)
     (hg : ∀ k c, g k c ≠ 0 → c ≤ g k c) :
@@ -135,7 +137,7 @@ private theorem foldl_mono_v {g : ℕ → ℕ → ℕ} (hz : ∀ k, g k 0 = 0)
   | [], _, _ => le_rfl
   | k :: L, c, h => by
     rw [List.foldl_cons] at h ⊢
-    have h1 : g k c ≠ 0 := fun e => h (by rw [e, foldl_zero_v hz])
+    have h1 : g k c ≠ 0 := fun e => h (by rw [e, foldl_zero_of hz])
     exact le_trans (hg k c h1) (foldl_mono_v hz hg L _ h)
 
 private theorem pointStepV_mono {actK : ℕ → ℕ → ℕ} {ng : ℕ} {V E : ℕ → ℕ} {i c : ℕ}
@@ -188,7 +190,7 @@ private theorem EdOK.push {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ} {
     EdOK act ngen U E (lo + 1) c' (edges.push row) := by
   refine ⟨by rw [Array.size_push, he.1], fun j hj => ?_⟩
   rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
-  · rw [push_get_lt _ _ (by rw [he.1]; exact hj)]
+  · rw [get!_push_lt _ _ (by rw [he.1]; exact hj)]
     exact (he.2 j hj).mono hc
   · rw [hj, push_get_of_eq _ _ he.1]
     exact hr
@@ -225,7 +227,7 @@ private theorem gF_st {act : ℕ → Array ℕ → Array ℕ} {key : Array ℕ �
       · show (row.push j)[k']! = fget (E i) k' 12 ∧ (row.push j)[k']! < c ∧
           U (row.push j)[k']! = act k' (U i)
         rcases Nat.lt_succ_iff_lt_or_eq.1 hk' with hk' | hk'
-        · rw [push_get_lt _ _ (by rw [hrow.1]; exact hk')]
+        · rw [get!_push_lt _ _ (by rw [hrow.1]; exact hk')]
           exact hrow.2 k' hk'
         · rw [hk', push_get_of_eq _ _ hrow.1, hjk]
           exact ⟨rfl, h1, h2.symm⟩
@@ -246,7 +248,7 @@ private theorem gF_st {act : ℕ → Array ℕ → Array ℕ} {key : Array ℕ �
         ⟨by rw [Array.size_push, ht.1], by rw [Array.size_push, ht.2.1], fun j h0 hj => ?_⟩,
         by rw [Array.size_push, hrow.1], fun k' hk' => ?_⟩
       · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
-        · rw [push_get_lt _ _ (by rw [hsz]; exact hj)]
+        · rw [get!_push_lt _ _ (by rw [hsz]; exact hj)]
           exact hs.2.1 j hj
         · rw [hj]
           exact push_get_of_eq _ _ hsz
@@ -266,13 +268,13 @@ private theorem gF_st {act : ℕ → Array ℕ → Array ℕ} {key : Array ℕ �
           exact ⟨by omega, e'⟩
       · rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
         · obtain ⟨hp, hl, e⟩ := ht.2.2 j h0 hj
-          rw [push_get_lt par i (by rw [ht.1]; exact hj),
-            push_get_lt lab k (by rw [ht.2.1]; exact hj)]
+          rw [get!_push_lt par i (by rw [ht.1]; exact hj),
+            get!_push_lt lab k (by rw [ht.2.1]; exact hj)]
           exact ⟨hp, hl, e⟩
         · rw [hj, push_get_of_eq par i ht.1, push_get_of_eq lab k ht.2.1]
           exact ⟨hi, hk, h2.symm⟩
       · rcases Nat.lt_succ_iff_lt_or_eq.1 hk' with hk' | hk'
-        · rw [push_get_lt _ _ (by rw [hrow.1]; exact hk')]
+        · rw [get!_push_lt _ _ (by rw [hrow.1]; exact hk')]
           obtain ⟨a, b, d⟩ := hrow.2 k' hk'
           exact ⟨a, by omega, d⟩
         · rw [hk', push_get_of_eq _ _ hrow.1, hsz]
@@ -461,7 +463,7 @@ theorem arrPin_sound {act : ℕ → Array ℕ → Array ℕ} {valid : Array ℕ 
   refine ⟨?_, hsz, hget, fun i hi k hk => ((he'.2 i hi).2 k hk).1⟩
   simp only [arrCertOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range]
-  refine ⟨⟨⟨by omega, ?_⟩, fun i hi => ?_⟩, CFSG.KC.Bfs.pairwise_lt_mergeSort hnd⟩
+  refine ⟨⟨⟨by omega, ?_⟩, fun i hi => ?_⟩, SporSch.VOrb.TowerLib.mergeSort_lt hnd⟩
   · rw [hst'.2.1 0 (by omega), hU0]
   · have hi' : i < N := by omega
     simp only [arrPointOK, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq,
@@ -525,8 +527,6 @@ theorem nzF_congr {f g : ℕ → ℕ} (h : ∀ j < 8, f j = g j) : nzF f = nzF g
   unfold nzF
   simp only [h']
 
-theorem strictN_app' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem leadCode_eq (w : Array ℕ) : leadCode w = leadF (fun j => w[j]!) := rfl
 
 theorem unpack8_size (V : ℕ) : (unpack 8 3 V).size = 8 := by simp [unpack]
@@ -570,7 +570,7 @@ theorem projAct_eq {GM : ℕ → ℕ} {k : ℕ}
     rw [← invK_eq _ hl8]
     exact invK_lt _
   unfold projAct normCode mulVecCode actK normK
-  rw [strictN_app', strictN_app', hl, hlc, invK_eq _ hl8]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, hl, hlc, invK_eq _ hl8]
   apply Array.ext
   · simp [unpack]
   · intro i h1 h2

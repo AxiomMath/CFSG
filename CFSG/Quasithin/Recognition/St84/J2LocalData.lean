@@ -79,7 +79,7 @@ theorem J2LocalData.card_S [Finite G] {L1 L2 S : Subgroup G}
     (hF : F112Hyp L1 L2 S) (h1 : VS3 L1) (h2 : VA5 L2) (hD : J2LocalData L1 L2 S) :
     Nat.card S = 2 ^ 7 := by
   rw [(J2LocalData.isSylowTwoOf_right hF h1 h2 hD).card_eq]
-  exact CFSG.Quasithin.S1421QA17.twoPart_eq_of_card (n := 7) (m := 15) (by norm_num)
+  exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 15) (by norm_num)
     (by rw [J2LocalData.card_right h2 hD]; norm_num)
 
 theorem J2LocalData.S_le_left [Finite G] {L1 L2 S : Subgroup G}
@@ -98,7 +98,7 @@ theorem J2LocalData.S_le_left [Finite G] {L1 L2 S : Subgroup G}
     omega
   have hcardInf : Nat.card ↥(S ⊓ L1) = 2 ^ 7 := by
     rw [hF.1.h1.sylow.card_eq]
-    exact CFSG.Quasithin.S1421QA17.twoPart_eq_of_card (n := 7) (m := 3) (by norm_num) hcardL1
+    exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 3) (by norm_num) hcardL1
   have hEq : S ⊓ L1 = S := by
     refine Subgroup.eq_of_le_of_card_ge inf_le_left ?_
     rw [J2LocalData.card_S hF h1 h2 hD, hcardInf]
@@ -126,10 +126,10 @@ theorem AutJ2LocalData.card_parabolic_right [Finite G] {L1 L2 S : Subgroup G}
   rw [sup_bigB_eq_sup_of_vs3 hF h1]
   have hSinf : Nat.card ↥(S ⊓ L2) = 2 ^ 7 := by
     rw [hF.1.h2.sylow.card_eq]
-    exact CFSG.Quasithin.S1421QA17.twoPart_eq_of_card (n := 7) (m := 15) (by norm_num)
+    exact H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 15) (by norm_num)
       (by rw [AutJ2LocalData.card_right h2 hD]; norm_num)
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := S) (K := L2) hF.1.h2.normalizes
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := S) (B := L2) hF.1.h2.normalizes
   rw [sup_comm, hSinf, hD.card_S, AutJ2LocalData.card_right h2 hD] at hprod
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2 ^ 7) (by
     rw [hprod]; norm_num)
@@ -156,7 +156,7 @@ theorem AutJ2LocalData.pCoreOf_parabolic_right [Finite G] {L1 L2 S : Subgroup G}
   have hnorm : L2 ⊔ S ≤ Subgroup.normalizer (L2 : Set G) :=
     sup_le Subgroup.le_normalizer hF.1.h2.normalizes
   have hle : pCoreOf 2 L2 ≤ pCoreOf 2 (L2 ⊔ S) :=
-    CFSG.GH74.QTGen4.DSGen4.FaithfulA5.pCoreOf_le_of_normalizes le_sup_left hnorm
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left hnorm
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcoreP, hD.q8d8_right.1])).symm
 
 end CFSG.Quasithin.F112R.St84

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G9
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5g
 public import CFSG.Quasithin.Vol2.Ch10SecD211A
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -33,14 +36,9 @@ theorem eq_one_of_odd_of_centralizer
     (hyp : Hyp10 G T L I) {l : G} (hl : l ∈ L)
     (hlC : l ∈ Subgroup.centralizer (fsuUL T L I : Set G)) {n : ℕ} (hn : l ^ n = 1)
     (hodd : Odd n) : l = 1 := by
-  obtain ⟨m, hm⟩ := exists_two_pow_of_mem_pCoreOf
+  obtain ⟨m, hm⟩ := A6.L32HatC3.two_pow_of_mem_pCoreOf
     (mem_pCoreOf_of_centralizer h37 h38 h1011 hyp hl hlC)
   exact eq_one_of_two_pow hm hn hodd
-
-omit [Finite G] in
-theorem conjAct_eq_one_iff' (V : Subgroup G) (g : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
 
 theorem exists_three_comm_of_case3 (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h1011 : Stmt10_1_1) (hyp : Hyp10 G T L I)
@@ -83,14 +81,14 @@ theorem exists_three_comm_of_case3 (h37 : Vol2Native.A37ForSQTKCat)
       have e1 : (⟨l ^ 3, hN3⟩ : ↥(Subgroup.normalizer (fsuUL T L I : Set G))) = ⟨l, hlN⟩ ^ 3 :=
         Subtype.ext (by simp)
       rw [e1, map_pow, hlσ, ← map_pow, ← pow_mul, mul_comm, pow_mul, hγ3, one_pow, map_one]
-    exact (conjAct_eq_one_iff' _ _).mp h1
+    exact (U3.GC137.conjAct_eq_one_iff_gc _ _).mp h1
   have hl3 : l ^ 3 = 1 := eq_one_of_odd_of_centralizer h37 h38 h1011 hyp (L.pow_mem hlL 3) hl3C
     (n := 3 ^ e) (by rw [← pow_mul, mul_comm, pow_mul, hl3e, one_pow]) (Odd.pow (by decide))
   have hl1 : l ≠ 1 := by
     intro h
     apply hγm1
     apply D.rho_injective
-    rw [← hlσ, map_one, conjAct_eq_one_iff']
+    rw [← hlσ, map_one, U3.GC137.conjAct_eq_one_iff_gc]
     show l ∈ Subgroup.centralizer (fsuUL T L I : Set G)
     rw [h]
     exact Subgroup.one_mem _
@@ -101,7 +99,7 @@ theorem exists_three_comm_of_case3 (h37 : Vol2Native.A37ForSQTKCat)
     have h1 := D.β_rho (γ ^ m) (⟨v, hv⟩ : ↥(fsuUL T L I)) trivial trivial
     have e1 : D.rho (γ ^ m) ⟨v, hv⟩ = ⟨l * v * l⁻¹, hlv⟩ := by
       rw [← hlσ]
-      exact Subtype.ext (coe_conjAct_apply _ _ _)
+      exact Subtype.ext (M22F.conjAct_apply_m22f _ _ _)
     rw [show Multiplicative.toAdd (D.β ⟨⟨v, hv⟩, trivial⟩) = a from rfl, hγpow m, e1] at h1
     rw [h1, ha, ofAdd_toAdd]
   have hcV : (⟨⟨l * v * l⁻¹, hlv⟩, trivial⟩ * u⁻¹ : ↥(⊤ : Subgroup ↥(fsuUL T L I))) =

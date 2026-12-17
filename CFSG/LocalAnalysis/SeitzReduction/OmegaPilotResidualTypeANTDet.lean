@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.P3OrthoOm4
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinates
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataSemilinear
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,8 +15,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   (plusIndexEquiv coordinateQuadPlus coordinateQuadPlus_apply)
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 open CFSG.RankThree.Classical2 (orthDerived)
-open CFSG.Quasithin.G11.P3Ortho.Om4 (toMat det_toMat rho' commutator_eq_range rho'_injective
-  isPerfect_prod)
+open CFSG.Quasithin.G11.P3Ortho.Om4 (toMat det_toMat rho' commutator_eq_range rho'_injective)
 
 variable (K : Type) [Field K]
 
@@ -108,7 +108,7 @@ theorem isPerfect_orthDerived_two (h4 : 4 ≤ Nat.card K) :
     Group.IsPerfect (orthDerived (coordinateQuadPlus 2 K)) := by
   have hSL := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K ×
-      Matrix.SpecialLinearGroup (Fin 2) K) := isPerfect_prod hSL hSL
+      Matrix.SpecialLinearGroup (Fin 2) K) := s16c167_frame_isPerfect_prod hSL hSL
   exact Group.IsPerfect.ofSurjective (f := (orthTwoEquiv K h4).symm.toMonoidHom)
     (orthTwoEquiv K h4).symm.surjective
 

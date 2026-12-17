@@ -10,6 +10,9 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporNoComp
 public import CFSG.Milestones.CAT_native_realization
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -27,7 +30,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 theorem QTypeOK.of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
     (h : QTypeOK p T) : QTypeOK p T' := fun q hq hq2 hqp hc hA =>
-  h q hq hq2 hqp (CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv e.symm hc)
+  h q hq hq2 hqp (I141F.isChevSimple_congr' e.symm hc)
     (i1416_elemAb_transfer e.symm hA)
 
 abbrev QTypeThree (T : Type) [Group T] : Prop := QTypeOK 3 T
@@ -43,7 +46,7 @@ theorem QCompOK.of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [Gr
     (σ : Q ≃* Q') {k : Q} (h : QCompOK p k) : QCompOK p (σ k) := by
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   exact (h _ hI').of_mulEquiv (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)).symm
@@ -127,7 +130,7 @@ theorem qrow_of_model {s : TauCeti.SporadicName} {p : ℕ} {Q : Type} [Group Q] 
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hK
+  rw [u42_fix_conj] at hK
   have hk : orderOf (φ x) = p := by rw [MulEquiv.orderOf_eq, hxo]
   have := QCompOK.of_mulEquiv hp φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
@@ -244,7 +247,7 @@ theorem not_isChevSimple_of_card
       simp only [ambiguousChev] at hi
       have hc : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rw [hT] at hc
       rcases hi with ⟨rfl, h2 | rfl⟩ | ⟨rfl, h2 | rfl⟩ | ⟨rfl, h2⟩
       · exact hq2 h2
@@ -316,7 +319,7 @@ theorem qtypeOK_A6 (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge
     [Group T] (e : T ≃* ↥(alternatingGroup (Fin 6))) : QTypeOK 3 T := by
   have : Finite T := Finite.of_equiv _ e.symm.toEquiv
   refine qtypeOK_three_of_card_360 hb ?_
-  rw [Nat.card_congr e.toEquiv, CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 6
+  rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6
     (by norm_num)]
   decide
 
@@ -368,10 +371,59 @@ theorem qrow_of_not_sq_dvd
       CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy,
       CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]
   exact @qrow_of_model_not_sq_dvd s p _ _ hfin hsimp hOut b
-    (@CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple _ _ hfin hsimp
+    (@RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card _ _ hfin hsimp
       (by rw [hc]; exact hnp)) hp (by rw [hc]; exact hd)
 
 
 end NotSq
 
 end CFSG.LocalAnalysis.GLTheoremA.I1416QRows
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1S
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Sporadic.Co1Block
+set_option linter.unusedSectionVars false
+
+public theorem co1_model (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
+    Finite ↥GA ∧ IsSimpleGroup ↥GA ∧ (∃ a c : ↥GA, a * c ≠ c * a) ∧
+      Nonempty (↥GA ≃* (TauCeti.CFSGIndex.sporadic .Co1).Group) := by
+  have hfin : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
+  have e : CFSG.Blueprint.NativeSporadic.Co1 ≃* ↥GA := co1MatEquiv
+  have hs : IsSimpleGroup ↥GA :=
+    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co1.isSimpleGroup_Co1 e.symm
+  have hpr : ¬ (Nat.card ↥GA).Prime := by rw [Sporadic.Co1Schreier.card_GA]; norm_num
+  exact ⟨hfin, hs,
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥GA _ hfin hs hpr,
+    ⟨e.symm.trans (hbr .Co1).some⟩⟩
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1S
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1420
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge sporOrd)
+
+public theorem not_chev_odd_of_card (hb : LieOrderBridge) {T : Type} [Group T] [Finite T]
+    {N : ℕ} (hT : Nat.card T = N) (hN0 : 0 < N)
+    (hN : ∀ q ∈ N.primeFactorsList, q ≠ 2 → q ^ (3 * N.primeFactorsList.count q) ≤ N)
+    (h3 : N ≠ 360 ∧ N ≠ 504 ∧ N ≠ 25920) (h5 : N ≠ 60) {q : ℕ} (hq : q.Prime)
+    (hq2 : q ≠ 2) : ¬ IsChevSimple q T := by
+  set a := N.factorization q
+  have hm : q ^ a * (N / q ^ a) = N := Nat.ordProj_mul_ordCompl_eq_self N q
+  refine I1416QRows.not_isChevSimple_of_card hb hq hq2 (hT.trans hm.symm)
+    (Nat.not_dvd_ordCompl hq hN0.ne') ?_ (fun _ => by rw [hm]; exact h3)
+    (fun _ => by rw [hm]; exact h5)
+  by_cases hqN : q ∣ N
+  · have hk := hN q ((Nat.mem_primeFactorsList hN0.ne').2 ⟨hq, hqN⟩) hq2
+    rw [Nat.primeFactorsList_count_eq] at hk
+    have : q ^ a * q ^ (2 * a) ≤ q ^ a * (N / q ^ a) := by
+      rw [hm, ← pow_add]
+      calc q ^ (a + 2 * a) = q ^ (3 * a) := by ring_nf
+        _ ≤ N := hk
+    exact Nat.le_of_mul_le_mul_left this (pow_pos hq.pos a)
+  · have ha : a = 0 := Nat.factorization_eq_zero_of_not_dvd hqN
+    simp only [ha, mul_zero, pow_zero, Nat.div_one]
+    exact hN0
+
+end CFSG.LocalAnalysis.GLTheoremA.H1420

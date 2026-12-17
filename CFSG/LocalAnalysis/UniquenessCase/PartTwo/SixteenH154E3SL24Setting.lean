@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -16,20 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem s16h_sl4_exists_conj_of_mem_mbar {D : Data G} {V₀ V L : Subgroup G}
-    (_h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {φ : MulAut (Vtil V₀ V hV)}
-    (hφ : φ ∈ Mbar D.M V₀ V hV) :
-    ∃ m : G, m ∈ D.M ∧ barSub V₀ V hV (conjSubgroup L m) =
-      (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom := by
-  obtain ⟨g, hgM, hgφ⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
-  have hgm : (g : G)⁻¹ ∈ stabTil V₀ V := (stabTil _ _).inv_mem g.2
-  have hgt : actTil V₀ V hV ⟨(g : G)⁻¹, hgm⟩ = (actTil V₀ V hV g)⁻¹ := by
-    rw [show (⟨(g : G)⁻¹, hgm⟩ : stabTil V₀ V) = ⟨g, g.2⟩⁻¹ from rfl, map_inv]
-  refine ⟨(g : G)⁻¹, D.M.inv_mem hgM, ?_⟩
-  rw [← hgφ, s15_Infra_barSub_conjSubgroup V₀ V hV hgm L]
-  congr 1
-  rw [hgt, inv_inv]
 
 theorem s16h_sl4_exists_x (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
     (hs2 : s15 D.M ⊥ V h.hyp151.isElemAbelian L = 2) :
@@ -43,7 +30,7 @@ theorem s16h_sl4_exists_x (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V
   obtain ⟨L', hne, F⟩ := s16h_sl4_two_frame_of_setting D h hs2
   obtain ⟨t, htT, htL⟩ := F.swap
   obtain ⟨m, hmM, hm⟩ :=
-    s16h_sl4_exists_conj_of_mem_mbar h.hyp151 h.hyp151.isElemAbelian (L := L)
+    s16n9b_exists_conj_eq h.hyp151 h.hyp151.isElemAbelian (L := L)
       (F.t_le htT)
   have hmL : lBar ⊥ V h.hyp151.isElemAbelian (conjSubgroup L m) = L' := by
     change barSub ⊥ V h.hyp151.isElemAbelian (conjSubgroup L m) = L'
@@ -69,7 +56,7 @@ theorem s16h_sl4_wTil_inf_conj_of_hZ0 (D : Data G) {V L : Subgroup G} (h : Setti
   have h1 : preTil ⊥ V hV (commSub ⊤ (lBar ⊥ V hV L) ⊓
         commSub ⊤ (lBar ⊥ V hV (conjSubgroup L x))) =
       preTil ⊥ V hV (commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) := by
-    rw [s16c167_twenty_two_preTil_inf, ← s16h_wSub_inf_centralizer_eq_preTil D h, ← hZ0,
+    rw [s16c167_preTil_inf, ← s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h, ← hZ0,
       ← s15_Infra_wSub_conjSubgroup ⊥ V L hV (hMs hxM)]
     rfl
   have h2 := congrArg (imgTil ⊥ V hV) h1
@@ -101,7 +88,7 @@ theorem s16h_sl4_lift_fixed (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥
     have h2 := Subgroup.mem_bot.1 (h1 e he)
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h2
     exact h2
-  · rw [s16h_wSub_inf_centralizer_eq_preTil D h, mem_preTil_iff_of_mem ⊥ V hV _ hvV, hmk]
+  · rw [s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h, mem_preTil_iff_of_mem ⊥ V hV _ hvV, hmk]
     exact hwZ
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

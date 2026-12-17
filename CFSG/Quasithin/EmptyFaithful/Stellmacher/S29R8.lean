@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S29Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S27Tools
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,16 +20,6 @@ namespace S29Step5
 section Pure
 
 variable {G : Type} [Group G]
-
-theorem mul_inv_mem_of_relIndex_two {A B : Subgroup G} (h : A.relIndex B = 2) {x y : G}
-    (hx : x ∈ B) (hy : y ∈ B) (hxA : x ∉ A) (hyA : y ∉ A) : x * y⁻¹ ∈ A := by
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.mp h
-  have key : ∀ z : G, (hz : z ∈ B) → z ∉ A → z * (a : G) ∈ A := fun z hz hzA => by
-    rcases ha ⟨z, hz⟩ with ⟨h1, _⟩ | ⟨h1, h2⟩
-    · exact h1
-    · exact absurd h1 (by simpa [Subgroup.mem_subgroupOf] using hzA)
-  have := A.mul_mem (key x hx hxA) (A.inv_mem (key y hy hyA))
-  simpa [mul_assoc] using this
 
 theorem comm_mul_right {n v q : G} (h2 : n * (q * v⁻¹ * q⁻¹) = (q * v⁻¹ * q⁻¹) * n) :
     v * (n * q) * v⁻¹ * (n * q)⁻¹ = v * q * v⁻¹ * q⁻¹ := by
@@ -61,13 +52,6 @@ theorem comm_Zv (hA : F53Amalgam H M S) (δ : Geo H M) {x y : G} (hx : x ∈ Zv 
   have := (isElemAbelian_Zv hA δ).1
   exact setLike_mul_comm hx hy
 
-omit [Finite G] in
-theorem Qv_le_stab_self (δ : Geo H M) : Qv δ ≤ stab δ := pCoreOf_le 2 _
-
-omit [Finite G] in
-theorem Qv_le_normalizer (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Qv δ : Set G) :=
-  le_normalizer_pCoreOf 2 (stab δ)
-
 theorem Z₂_le_Qβ (hs : Sit29 H M S α a₂ a₃ β) : Zv a₂ ≤ Qv β := hs.swap₁₂.Zv_le_Qv_right
 
 theorem Z₃_le_Qβ (hs : Sit29 H M S α a₂ a₃ β) : Zv a₃ ≤ Qv β :=
@@ -81,8 +65,8 @@ theorem Qβ_le_stab_α (hs : Sit29 H M S α a₂ a₃ β) : Qv β ≤ stab α :=
 
 theorem relIndex_N (hs : Sit29 H M S α a₂ a₃ β) : (Qv α ⊓ Qv β).relIndex (Qv α) = 2 := by
   have hn : Qv α ≤ Subgroup.normalizer (Qv β : Set G) :=
-    (Qα_le_stab_β hs).trans (Qv_le_normalizer β)
-  rw [relIndex_inf_eq_relIndex_sup hn, hs.sup_Qv]
+    (Qα_le_stab_β hs).trans (S34.stab_le_normQv β)
+  rw [relIndex_inf_eq_of_le_normalizer hn, hs.sup_Qv]
   exact hs.relIndex_Qv_right
 
 theorem relIndex_R (hs : Sit29 H M S α a₂ a₃ β) (h8 : Nat.card ↥(Zv α ⊓ Zv a₂) = 8) :
@@ -255,7 +239,7 @@ theorem step5 (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) :
   intro h8
   have hA := hs.amalg
   obtain ⟨q, hq, hqβ⟩ := hs.exists_q
-  obtain ⟨y₀, hy₂, hy₁⟩ := IsConcreteLE.not_le_iff_exists.mp hs.swap₁₂.not_Zv_le
+  obtain ⟨y₀, hy₂, hy₁⟩ := not_le_iff_exists_mem_notMem.mp hs.swap₁₂.not_Zv_le
   obtain ⟨t, ht⟩ : ∃ t : G, t = y₀ * q * y₀⁻¹ * q⁻¹ := ⟨_, rfl⟩
   have hw : q * y₀ * q⁻¹ ∈ Zv a₃ := conj_Z₂ hs hq hqβ hy₂
   have het : t = y₀ * (q * y₀ * q⁻¹)⁻¹ := by rw [ht]; group
@@ -279,7 +263,7 @@ theorem step5 (hs : Sit29 H M S α a₂ a₃ β) (hb : 2 < bMin H M) :
     have hsβ : s ∈ stab β := hs'.1
     have hsα : s ∈ stab α := hs'.2
     have hx : s * q * s⁻¹ ∈ Qv α :=
-      (Subgroup.mem_normalizer_iff.mp (Qv_le_normalizer α hsα) q).mp hq
+      (Subgroup.mem_normalizer_iff.mp (S34.stab_le_normQv α hsα) q).mp hq
     have hv : s * y₀ * s⁻¹ ∈ Zv a₂ ∨ s * y₀ * s⁻¹ ∈ Zv a₃ := conj_Z₂₃ hs hsα hsβ hy₂
     have hconj : s * t * s⁻¹ =
         (s * y₀ * s⁻¹) * (s * q * s⁻¹) * (s * y₀ * s⁻¹)⁻¹ * (s * q * s⁻¹)⁻¹ := by

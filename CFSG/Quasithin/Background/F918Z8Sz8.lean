@@ -21,19 +21,6 @@ theorem xk_eq_of_single {A X K : Subgroup (MulAut Y)} (hXK : X = ⨆ a ∈ A, co
   exact le_iSup₂_of_le 1 A.one_mem (h 1 A.one_mem).ge
 
 omit [Finite Y] in
-theorem quarter_stable {W : Subgroup Y} {P Ξ : Subgroup (MulAut Y)}
-    (hΞ : ∀ ξ ∈ Ξ, ∀ x ∈ P, ξ * x = x * ξ) (hΞW : Ξ ≤ stabSub W) :
-    Ξ ≤ stabSub (W ⊓ fixV P) :=
-  CFSG.Quasithin.chief_quarter_stable hΞ hΞW
-
-theorem trivial_of_trivial_quarter {W : Subgroup Y} {P : Subgroup (MulAut Y)}
-    (hfix : ∀ U : Subgroup Y, (∀ l ∈ Λ, ∀ u ∈ U, l u ∈ U) →
-      Nat.card ↥U = Nat.card ↥(U ⊓ fixV P) ^ 4)
-    (hWΛ : ∀ l ∈ Λ, ∀ w ∈ W, l w ∈ W) {a : MulAut Y} (haΛ : ∀ l ∈ Λ, a * l = l * a)
-    (haM : ∀ u ∈ W ⊓ fixV P, a u = u) : ∀ w ∈ W, a w = w :=
-  CFSG.Quasithin.chief_trivial_of_quarter hfix hWΛ haΛ haM
-
-omit [Finite Y] in
 theorem X_trivial_of_A_trivial {A X : Subgroup (MulAut Y)} {I J : Subgroup Y}
     (hXA : ⁅X, A⁆ = X) (hXI : X ≤ stabSub I) (hXJ : X ≤ stabSub J) (hAc : A ≤ centSec I J) :
     X ≤ centSec I J := by
@@ -82,7 +69,7 @@ theorem suz_sec_exists
     exact (Subgroup.mem_centralizer_iff.1 (sup_le hX hA' hξ) x hx).symm
   have hΞW : X ⊔ A ≤ stabSub W := sup_le d.hWX d.hWA
   have hΞM : X ⊔ A ≤ stabSub (W ⊓ fixV P) :=
-    quarter_stable (fun ξ hξ x hx => hcomm ξ hξ x (hPΛ hx)) hΞW
+    chief_quarter_stable (fun ξ hξ x hx => hcomm ξ hξ x (hPΛ hx)) hΞW
   have hAM : A ≤ stabSub (W ⊓ fixV P) := le_sup_right.trans hΞM
   have hW4 : Nat.card ↥W = Nat.card ↥(W ⊓ fixV P) ^ 4 := (hfix W d.hWΛ).1
   have hC : Nat.card ↥(W ⊓ fixV A) = Nat.card ↥((W ⊓ fixV P) ⊓ fixV A) ^ 4 := by
@@ -98,9 +85,9 @@ theorem suz_sec_exists
     rwa [inf_right_comm] at this
   have hker : A ⊓ centSub (W ⊓ fixV P) = A ⊓ centSub W := by
     refine le_antisymm (fun a ha => ⟨ha.1, ?_⟩) (fun a ha => ⟨ha.1, fun u hu => ha.2 u hu.1⟩)
-    exact trivial_of_trivial_quarter (fun U hU => (hfix U hU).1) d.hWΛ
+    exact chief_trivial_of_quarter (fun U hU => (hfix U hU).1) d.hWΛ
       (fun l hl => d.hAc a ha.1 l hl) (fun u hu => ha.2 u hu)
-  have h4 := rAV_quarter d.hWA hAM hW4 hC hker
+  have h4 := rAV_quarter_proved d.hWA hAM hW4 hC hker
   have hrat : rAV (autSub A (W ⊓ fixV P)) ≤ ((1 / 2 : ℚ)) := by
     have := d.hrAU
     linarith
@@ -120,10 +107,10 @@ theorem suz_sec_exists
   have hXt : ∀ x ∈ X, t * x = x * t := fun x hx => (d.hXc x hx t htΛ).symm
   exact
     { hJI := hJI.le, hXI := hXI, hXJ := hXJ, hAI := hAI, hAJ := hAJ
-      hyp := suz_b4hyp hA21 d.loc.std.hyp.qsqtk d.loc.std.hyp.exp d.hXΓ hAΓ hXq hAel d.hAX
+      hyp := suz_b4hyp_proved hA21 d.loc.std.hyp.qsqtk d.loc.std.hyp.exp d.hXΓ hAΓ hXq hAel d.hAX
         hJI.le hXI hXJ hAI hAJ hirr hnt
-      hq := suz_off_sec hAel hJI.le hIM hAM hAI hAJ hA3 hrat hfaith hnotA
-      field := fun m hnat => suz_field hΛcard hn3 htord (fun k hk => (hfix W d.hWΛ).2 k hk) hJI
+      hq := suz_off_sec_proved hAel hJI.le hIM hAM hAI hAJ hA3 hrat hfaith hnotA
+      field := fun m hnat => suz_field_proved hΛcard hn3 htord (fun k hk => (hfix W d.hWΛ).2 k hk) hJI
         hIM htI htJ hXI hXJ hXt hnat }
 
 end Assembly

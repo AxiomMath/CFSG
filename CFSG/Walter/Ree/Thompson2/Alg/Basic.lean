@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Ree.ThompsonN
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -65,30 +67,25 @@ end Exponent
 
 variable [CharP k 3]
 
-theorem three_eq_zero : (3 : k) = 0 := ThompsonN.three_eq_zero
-
-theorem char3_two_ne_zero : (2 : k) ≠ 0 := fun h =>
-  one_ne_zero (by linear_combination (three_eq_zero (k := k)) - h)
-
-theorem neg_one_sub_one : (-1 - 1 : k) = 1 := by linear_combination -three_eq_zero (k := k)
+theorem neg_one_sub_one : (-1 - 1 : k) = 1 := by linear_combination -Hopkins.three_eq_zero (k := k)
 
 theorem ι₂_add_one {x : k} (hx1 : x - 1 ≠ 0) : ι₂ x + 1 = -x / (x - 1) := by
   rw [ι₂, eq_div_iff hx1, add_mul, div_mul_cancel₀ _ hx1]
-  linear_combination x * three_eq_zero (k := k)
+  linear_combination x * Hopkins.three_eq_zero (k := k)
 
 theorem one_sub_ι₂ {x : k} (hx1 : x - 1 ≠ 0) : 1 - ι₂ x = 1 / (x - 1) := by
   rw [ι₂, eq_div_iff hx1, sub_mul, div_mul_cancel₀ _ hx1]
-  linear_combination -three_eq_zero (k := k)
+  linear_combination -Hopkins.three_eq_zero (k := k)
 
 theorem ι₁_add_one {x : k} (hx2 : x + 1 ≠ 0) : ι₁ x + 1 = -1 / (1 + x) := by
   have hx2' : 1 + x ≠ 0 := by rwa [add_comm]
   rw [ι₁, eq_div_iff hx2', add_mul, div_mul_cancel₀ _ hx2']
-  linear_combination three_eq_zero (k := k)
+  linear_combination Hopkins.three_eq_zero (k := k)
 
 theorem ι₁_sub_one {x : k} (hx2 : x + 1 ≠ 0) : ι₁ x - 1 = x / (1 + x) := by
   have hx2' : 1 + x ≠ 0 := by rwa [add_comm]
   rw [ι₁, eq_div_iff hx2', sub_mul, div_mul_cancel₀ _ hx2']
-  linear_combination -x * three_eq_zero (k := k)
+  linear_combination -x * Hopkins.three_eq_zero (k := k)
 
 theorem ι₁_ι₂ {x : k} (hx : x ≠ 0) (hx1 : x - 1 ≠ 0) : ι₁ (ι₂ x) = -x⁻¹ := by
   rw [ι₁, one_sub_ι₂ hx1, add_comm, ι₂_add_one hx1]
@@ -126,8 +123,8 @@ theorem quad_ne_zero (hneg : ∀ w : k, w ^ 2 ≠ -1) (x : k) :
     -((x ^ 2 - x - 1) * (x ^ 2 + x - 1)) ≠ 0 := by
   rw [neg_ne_zero]
   refine mul_ne_zero (fun h1 => ?_) (fun h1 => ?_)
-  · exact hneg (x + 1) (by linear_combination h1 + (x + 1) * three_eq_zero (k := k))
-  · exact hneg (x - 1) (by linear_combination h1 + (1 - x) * three_eq_zero (k := k))
+  · exact hneg (x + 1) (by linear_combination h1 + (x + 1) * Hopkins.three_eq_zero (k := k))
+  · exact hneg (x - 1) (by linear_combination h1 + (1 - x) * Hopkins.three_eq_zero (k := k))
 
 theorem den_ne_zero (hneg : ∀ w : k, w ^ 2 ≠ -1) {e : ℕ} (he : Even e) (he0 : e ≠ 0)
     (h : ∀ t : k, t ^ e = 1 → t ^ 2 = 1) (x : k) : x ^ e - (x ^ 2 - 1) ^ e ≠ 0 := by
@@ -151,7 +148,7 @@ theorem sq_ne_neg_one (ha : Even a) (haσ : ∀ x : k, (σ x * x) ^ a = x ^ 2) (
   obtain ⟨b, rfl⟩ := ha
   have h2 := haσ w
   rw [hw, ← two_mul, pow_mul, h1, one_pow] at h2
-  exact char3_two_ne_zero (by linear_combination h2)
+  exact CFSG.two_ne_zero_of_charThree (by linear_combination h2)
 
 theorem D1_ne_zero (ha : Even a) (haσ : ∀ x : k, (σ x * x) ^ a = x ^ 2) (x : k) :
     x ^ a - (x ^ 2 - 1) ^ a ≠ 0 :=

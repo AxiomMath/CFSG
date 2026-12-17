@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,14 +26,6 @@ theorem eq_zpowers_of_card_three {X : Type*} [Group X] [Finite X] {Z : Subgroup 
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
   · exact absurd h h1
   · omega
-
-theorem exists_ne_one_of_card_three {X : Type*} [Group X] {Z : Subgroup X}
-    (hZ3 : Nat.card Z = 3) : ∃ w ∈ Z, w ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : Z = ⊥ := (Subgroup.eq_bot_iff_forall Z).mpr h
-  rw [this, Subgroup.card_bot] at hZ3
-  omega
 
 theorem hasCommOfZ_of_sylow {X : Type*} [Group X] [Finite X]
     (hP : ∀ P : Sylow 3 X, commutator ↥(P : Subgroup X) = Subgroup.center ↥(P : Subgroup X) ∧
@@ -137,10 +130,6 @@ theorem hasCommOfZ_of_sylow {X : Type*} [Group X] [Finite X]
     · exact hxQ
     · exact hyQ
 
-theorem card_subgroupOf_eq {X : Type*} [Group X] {H Z : Subgroup X} (hZH : Z ≤ H) :
-    Nat.card (Z.subgroupOf H) = Nat.card Z :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZH).toEquiv
-
 theorem hasCommOfZ_of_subgroupOf {X : Type*} [Group X] {H Z : Subgroup X} (hZH : Z ≤ H)
     (h : HasCommOfZ (Z.subgroupOf H)) : HasCommOfZ Z := by
   obtain ⟨x, y, hx3, hy3, hxc, hyc, hxyZ, hxy1, hp⟩ := h
@@ -210,50 +199,5 @@ theorem weaklyClosed_subgroupOf {X : Type*} [Group X] {H Z : Subgroup X} (hZH : 
   have heq := hwc h hle'
   apply Subgroup.map_injective H.subtype_injective
   rw [hmap, heq, Subgroup.map_subgroupOf_eq_of_le hZH]
-
-theorem exists_isPGroup_map_eq {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
-    (N : Subgroup K) [N.Normal] {F : Subgroup (K ⧸ N)} (hF : IsPGroup p F) :
-    ∃ E : Subgroup K, IsPGroup p E ∧ E.map (QuotientGroup.mk' N) = F := by
-  set W := F.comap (QuotientGroup.mk' N) with hW
-  set f : ↥W →* ↥F := ((QuotientGroup.mk' N).comp W.subtype).codRestrict F (fun w => w.2)
-    with hf
-  have hfs : Function.Surjective f := by
-    rintro ⟨r, hr⟩
-    obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective N r
-    exact ⟨⟨k, hr⟩, rfl⟩
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p ↥W))
-  set P' : Sylow p ↥F := P.mapSurjective hfs with hP'
-  have htop : (P' : Subgroup ↥F) = ⊤ :=
-    P'.maximal_isPGroup.eq_of_le (hF.of_equiv Subgroup.topEquiv.symm) le_top
-  refine ⟨(P : Subgroup ↥W).map W.subtype, P.isPGroup.map _, ?_⟩
-  apply le_antisymm
-  · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact w.2
-  · intro r hr
-    have hmem : (⟨r, hr⟩ : ↥F) ∈ (P' : Subgroup ↥F) := htop ▸ Subgroup.mem_top _
-    rw [hP', Sylow.coe_mapSurjective] at hmem
-    obtain ⟨w, hw, hwr⟩ := hmem
-    exact ⟨w, ⟨w, hw, rfl⟩, congrArg Subtype.val hwr⟩
-
-theorem mulAut_eq_one_of_central {Q : Type*} [Group Q] (hQ : Group.IsPerfect Q) (α : MulAut Q)
-    (h : ∀ q, q⁻¹ * α q ∈ Subgroup.center Q) : α = 1 := by
-  let δ : Q →* Subgroup.center Q :=
-    { toFun := fun q => ⟨q⁻¹ * α q, h q⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        show (x * y)⁻¹ * α (x * y) = x⁻¹ * α x * (y⁻¹ * α y)
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by simp [mul_assoc]
-          _ = x⁻¹ * α x * y⁻¹ * α y := by rw [hc]
-          _ = x⁻¹ * α x * (y⁻¹ * α y) := by simp [mul_assoc] }
-  have hker : commutator Q ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hQ.commutator_eq_top] at hker
-  ext q
-  have hq : δ q = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top q))
-  have := congrArg Subtype.val hq
-  simp only [OneMemClass.coe_one] at this
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.1 this).symm
 
 end CFSG.RankThree.PartTwo.Sec17.Proof176Steps

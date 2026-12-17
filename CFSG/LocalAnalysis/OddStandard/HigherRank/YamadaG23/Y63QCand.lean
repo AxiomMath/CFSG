@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y63QCen
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,16 +12,6 @@ open Y63Chk Subgroup CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped commutatorElement
 
 variable {D : Data} {k : ℕ} {G : Type} [Group G] {P Q : Subgroup G} {Θ : ℕ → G}
-
-private theorem card_mem_list {l : List ℕ} (hnd : l.Nodup) :
-    Nat.card {a : ℕ // a ∈ l} = l.length := by
-  classical
-  rw [Nat.card_congr (Equiv.subtypeEquivRight (fun a => (List.mem_toFinset (l := l)).symm)),
-    Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hnd]
-
-private theorem comm_eq_of_mul {g₁ g₂ c : G} (h : g₁ * g₂ = c * (g₂ * g₁)) : ⁅g₁, g₂⁆ = c := by
-  rw [commutatorElement_def, h]
-  group
 
 theorem y63_cand (hΘ : Y63Model D k P Q Θ) (hC : D.CenSpec k) (hCand : D.CandSpec k)
     {U : Subgroup G} (hUd : ∀ g : G, g ∈ U ↔ ∃ a ∈ D.u0 k, Θ a = g) :
@@ -90,7 +82,7 @@ theorem y63_cand (hΘ : Y63Model D k P Q Θ) (hC : D.CenSpec k) (hCand : D.CandS
     have h : Θ w.a * Θ w.b = Θ i * (Θ w.b * Θ w.a) := by
       rw [← hΘ.mul _ ha _ hb, hab, hΘ.mul _ hi _ hcb, hΘ.mul _ hb _ ha]
     have hmemc := Subgroup.commutator_mem_commutator hΘa hΘb
-    rwa [comm_eq_of_mul h] at hmemc
+    rwa [q8d8_comm_of_swap h] at hmemc
   · have hz : D.z < 1024 := hC.1
     have h : Θ w.a * Θ w.b = Θ D.z * (Θ w.b * Θ w.a) := by
       rw [← hΘ.mul _ ha _ hb, hab, hΘ.mul _ hz _ hcb, hΘ.mul _ hb _ ha]
@@ -98,6 +90,6 @@ theorem y63_cand (hΘ : Y63Model D k P Q Θ) (hC : D.CenSpec k) (hCand : D.CandS
     rcases (y63_mem_cen hΘ hC g).mp hg with rfl | rfl
     · exact one_mem _
     · have hmemc := Subgroup.commutator_mem_commutator hΘa hΘb
-      rwa [comm_eq_of_mul h] at hmemc
+      rwa [q8d8_comm_of_swap h] at hmemc
 
 end CFSG.OddStandard.HigherRank.YamadaG23

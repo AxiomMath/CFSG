@@ -66,11 +66,11 @@ theorem end_mul_single_apply
   classical
   rw [mul_apply_eq_comp]
   conv_lhs => rw [← Finsupp.univ_sum_single (B (Finsupp.single b 1))]
-  rw [map_sum, Finsupp.finsetSum_apply]
+  rw [map_sum, sum_apply]
   refine Finset.sum_congr rfl fun d _ => ?_
   rw [show Finsupp.single d (B (Finsupp.single b 1) d) =
       (B (Finsupp.single b 1) d) • Finsupp.single d (1 : L) by simp, map_smul,
-    Finsupp.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
 
 theorem commute_of_polynomial_entries
     {L : Type} [Field L] {ι' : Type*} [Fintype ι']
@@ -204,7 +204,7 @@ theorem exceptional_Lang_finite_root_centralizer_faithfulness
         omega
       have h3K : ((3 : ℕ) : K) = 0 := by
         rw [← hK3]
-        exact FiniteField.cast_card_eq_zero K
+        exact Nat.cast_card_eq_zero K
       have h3L : ((3 : ℕ) : L) = 0 := by
         rw [← map_natCast ι, h3K, map_zero]
       have : CharP L 3 := (CharP.charP_iff_prime_eq_zero Nat.prime_three).2 h3L

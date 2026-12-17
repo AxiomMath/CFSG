@@ -27,7 +27,7 @@ theorem e6Four_A5_fine {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.E
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) .PSL 6 2 2 := by
   obtain ⟨K, _, _, g, hK, hg, hker⟩ := e6Four_A5_cover S hq hT hap h1 i hr hn hs hin
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin 6) K) = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K)
+    (ClassicalModels.specialLinear_isPerfect_of_three_le (K := K)
       (by norm_num)).commutator_eq_top
   obtain ⟨-, ⟨e⟩⟩ := e6Four_cover_quot g hg hker hperf
   obtain ⟨e2⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sl (E := K) 6

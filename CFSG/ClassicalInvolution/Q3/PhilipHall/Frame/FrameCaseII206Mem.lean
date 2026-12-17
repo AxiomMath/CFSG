@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII206Q8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII2010Out
 public import CFSG.ClassicalInvolution.Q3.TL4LinkB2b4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,15 +42,6 @@ theorem not_mem_oddCoreOf_of_invol {L : Subgroup G} {y : G} (h1 : y ≠ 1) (h2 :
   have h3 := TwinExact.odd_orderOf_of_mem_oddCoreOf h
   rw [orderOf_eq_prime (by rw [pow_two]; exact h2) h1] at h3
   exact absurd h3 (by decide)
-
-theorem isPGroup_zpowers_of_mul_self {y : G} (h : y * y = 1) : IsPGroup 2 (Subgroup.zpowers y) := by
-  by_cases h1 : y = 1
-  · subst h1
-    rw [Subgroup.zpowers_one_eq_bot]
-    exact IsPGroup.of_bot
-  · exact IsPGroup.of_card (n := 1) (by
-      rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact h) h1]
-      norm_num)
 
 theorem eq_of_mk_eq_mk {L P : Subgroup G} (hP2 : IsPGroup 2 P) (hPL : P ≤ L) {a x : G}
     (ha : a ∈ P) (hx : x ∈ P)
@@ -248,14 +241,14 @@ theorem not_innerOn_of_not_innerOn {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω
     rintro ⟨-, z', hz'B, hz'A⟩
     exact hab ((ha.eq hz'A).trans (hz'B.eq hb))
   have haC : a ∈ Subgroup.centralizer ({b} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr hc
-  obtain ⟨V₀, hV₀, haV₀⟩ := IsSylow2In.exists_ge (isPGroup_zpowers_of_mul_self ha.sq)
+  obtain ⟨V₀, hV₀, haV₀⟩ := IsSylow2In.exists_ge (isPGroup_two_zpowers_of_sq ha.sq)
     (Subgroup.zpowers_le.mpr (show a ∈ A ⊓ Subgroup.centralizer ({b} : Set G) from ⟨ha.mem, haC⟩))
   have hnotB : B ∉ omegaStarNbr Ω A := not_mem_omegaStarNbr_of_outer hΩ hb eA hbout
   rcases Sec6Gen.l6_2Gen G Ω hΩ B hB b hb A hA hnt a ha V₀ hV₀ (haV₀ (Subgroup.mem_zpowers a)) with
     ⟨-, hne⟩ | ⟨hV1, -, R, hR, hRB, hVR, hsd⟩ | ⟨hVU, hVN, -⟩ | ⟨hVR, hcomm⟩
   · exact hne (mem_normalizer_iff_conjSub_eq.mp haN)
-  · have hRs : IsSylow2In R B := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hB hR hRB
-    obtain ⟨eR⟩ := nonempty_equiv_q8' (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR) (h8 R hR)
+  · have hRs : IsSylow2In R B := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hB hR hRB
+    obtain ⟨eR⟩ := Sec13.perpB_q8_iso (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR) (h8 R hR)
     have haR : a ∈ Subgroup.normalizer (R : Set G) :=
       hVR (by rw [hV1]; exact Subgroup.mem_zpowers a)
     have hout : TL4.LinkDisc.B2b.Outer R a :=
@@ -265,7 +258,7 @@ theorem not_innerOn_of_not_innerOn {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω
   · exact hnotB (Q3T6.Mu.omegaStarNbr_symm hΩ hB hA
       ⟨hA, hAB, V₀, hVU, hV₀.1.trans inf_le_left, hVN⟩)
   · have hVN : V₀ ≤ Subgroup.normalizer (B : Set G) :=
-      Asc77.T3.le_normalizer_of_commutator_le' (hcomm.trans (oddCoreOf_le_self B))
+      late_le_normalizer_of_comm_le (hcomm.trans (oddCoreOf_le_self B))
     exact hnotB (Q3T6.Mu.omegaStarNbr_symm hΩ hB hA
       (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ B ⟨hA, hAB, V₀, hVR, hV₀.1.trans inf_le_left, hVN⟩))
 

@@ -106,7 +106,7 @@ theorem exists_frob_conj_monomial (p : ℕ) [Fact p.Prime] [CharP L p] (e : ℕ)
   have hΦ : entrywiseFrobGL τ L p e (t₁ * canonicalRep (coxeterSystem τ) L ω₁) =
       entrywiseFrobGL τ L p e t₁ * canonicalRep (coxeterSystem τ) L ω₁ := by
     rw [map_mul]
-    exact congrArg _ (W2.E8Lift.units_map_entrywiseHom_canonicalRep _ ω₁)
+    exact congrArg _ (RankThree.PartOne.KE.frobenius_canonicalRep _ ω₁)
   obtain ⟨t₂, ht₂, h⟩ := exists_conj_torus_mul_canonicalRep
     (units_map_entrywiseHom_mem_torusGroup (iterateFrobenius L p e) ht₁) x₁ ω₁
   refine ⟨t₂, ht₂, ?_, by rw [hΦ]; exact h⟩

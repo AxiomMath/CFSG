@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S16AP
 public import CFSG.Goldschmidt.Steps.Balance
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem oddCoreSub_conj {K : Subgroup Γ} {g o : Γ} (hg : g ∈ normalizer (K :
     (ho : o ∈ oddCoreSub K) : g * o * g⁻¹ ∈ oddCoreSub K := by
   obtain ⟨o₀, ho₀, rfl⟩ := ho
   have h1 : standardComponentOddCore ↥K = CFSG.pPrimeCore 2 ↥K :=
-    CFSG.Goldschmidt.goldschmidtOddCore_eq_pPrimeCore ↥K
+    EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local ↥K
   have hmap := CFSG.pPrimeCore_map_iso 2 (conjEquiv hg)
   rw [← h1] at hmap
   have : conjEquiv hg o₀ ∈ standardComponentOddCore ↥K := by
@@ -54,15 +56,6 @@ end OddCore
 section KLevel
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem mem_zpowers_cases {a b : Γ} (ha : a * a = 1) (hb : b ∈ zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, ha, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, ha, one_zpow, one_mul]
 
 structure KHyp (K V S : Subgroup Γ) (t : Γ) : Prop where
   V_elem : IsElemAbelian 2 V
@@ -138,7 +131,7 @@ theorem KHyp.mem_P (h : KHyp K V S t) {x : Γ} :
   rw [hcoe]
   constructor
   · rintro ⟨s, hs, z, hz, rfl⟩
-    rcases mem_zpowers_cases h.t_sq hz with rfl | rfl
+    rcases mem_zpowers_involution h.t_sq hz with rfl | rfl
     · left
       simpa using hs
     · right
@@ -151,7 +144,7 @@ omit [Finite Γ] in
 theorem KHyp.isPGroup_P (h : KHyp K V S t) : IsPGroup 2 ↥(S ⊔ zpowers t) := by
   have hz : IsPGroup 2 (zpowers t) := fun g => ⟨1, by
     apply Subtype.ext
-    rcases mem_zpowers_cases h.t_sq g.2 with h1 | h1
+    rcases mem_zpowers_involution h.t_sq g.2 with h1 | h1
     · simp [h1]
     · rw [pow_one, Subgroup.coe_pow, sq, h1]
       simpa using h.t_sq⟩
@@ -172,9 +165,9 @@ theorem card_subgroupOf_inf_centralizer {P A : Subgroup Γ} (hAP : A ≤ P) {t :
 
 theorem KHyp.pHyp (h : KHyp K V S t) :
     PHyp (S.subgroupOf (S ⊔ zpowers t)) (V.subgroupOf (S ⊔ zpowers t))
-      (⟨t, mem_sup_right (mem_zpowers t)⟩ : ↥(S ⊔ zpowers t)) := by
+      (⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩ : ↥(S ⊔ zpowers t)) := by
   have := h.V_elem.1
-  have htP : t ∈ S ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htP : t ∈ S ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hSP : S ≤ S ⊔ zpowers t := le_sup_left
   have hVP : V ≤ S ⊔ zpowers t := h.V_le_S.trans hSP
   refine

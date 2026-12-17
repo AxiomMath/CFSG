@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Item153PushProofTools
 public import CFSG.RankThree.PartTwo.KFacts.K71Borel
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModGrp
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -75,32 +78,6 @@ private theorem sbl2dich_ti_of_equiv {n : ℕ} (hn : 1 ≤ n) {Y : Type} [Group 
   have := Subgroup.subgroupOf_inj.mp key
   rwa [inf_eq_left.mpr hUN, inf_eq_left.mpr hVN] at this
 
-private theorem sbl2dich_mem_normalizer_inf {Y : Type} [Group Y] {P Q : Subgroup Y} {x : Y}
-    (hP : x ∈ Subgroup.normalizer (P : Set Y)) (hQ : x ∈ Subgroup.normalizer (Q : Set Y)) :
-    x ∈ Subgroup.normalizer ((P ⊓ Q : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hP hQ ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hP y, hQ y]
-
-private theorem sbl2dich_mem_normalizer_sup {Y : Type} [Group Y] {P Q : Subgroup Y} {x : Y}
-    (hP : x ∈ Subgroup.normalizer (P : Set Y)) (hQ : x ∈ Subgroup.normalizer (Q : Set Y)) :
-    x ∈ Subgroup.normalizer ((P ⊔ Q : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hP hQ ⊢
-  rw [Subgroup.map_sup, hP, hQ]
-
-private theorem sbl2dich_exists_sylow {Y : Type} [Group Y] [Finite Y] {N R : Subgroup Y}
-    (hR : IsPGroup 2 R) (hRN : R ≤ N) :
-    ∃ U, CFSG.QuasithinUnique.IsSylowTwoOf U N ∧ R ≤ U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := (hR.comap_subtype (K := N)).exists_le_sylow
-  refine ⟨(P : Subgroup N).map N.subtype, ⟨Subgroup.map_subtype_le _, P.isPGroup.map _, ?_⟩, ?_⟩
-  · have h : ((P : Subgroup N).map N.subtype).subgroupOf N = P :=
-      Subgroup.comap_map_eq_self_of_injective Subtype.coe_injective _
-    rw [h]
-    exact P.not_dvd_index
-  · intro r hr
-    exact ⟨⟨r, hRN hr⟩, hP (show (⟨r, hRN hr⟩ : N) ∈ R.comap N.subtype from hr), rfl⟩
-
 private theorem sbl2dich_isSylowTwoOf_conj {Y : Type} [Group Y] {N U : Subgroup Y} [N.Normal]
     (x : Y) (hU : CFSG.QuasithinUnique.IsSylowTwoOf U N) :
     CFSG.QuasithinUnique.IsSylowTwoOf (U.map (MulAut.conj x).toMonoidHom) N := by
@@ -155,18 +132,18 @@ private theorem sbl2dich_main {X Y : Type} [Group X] [Group Y] [Finite X] [Finit
     obtain ⟨U, hU, hRU, hnorm⟩ :=
       sbl2dich_normalizer_sylow hTI (hSb2.to_inf_left) inf_le_right hR
     have hSbN : ∀ s ∈ S.map π, s ∈ Subgroup.normalizer (U : Set Y) := fun s hs =>
-      hnorm s (sbl2dich_mem_normalizer_inf (Subgroup.le_normalizer hs) (hNN s))
+      hnorm s (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hNN s))
     have hAbS : ∀ a ∈ A, π a ∈ Subgroup.normalizer ((S.map π : Subgroup Y) : Set Y) :=
       fun a ha => Subgroup.le_normalizer_map π ⟨a, hSA ha, rfl⟩
     have hAbU : ∀ a ∈ A, π a ∈ Subgroup.normalizer (U : Set Y) := fun a ha =>
-      hnorm _ (sbl2dich_mem_normalizer_inf (hAbS a ha) (hNN _))
+      hnorm _ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAbS a ha) (hNN _))
     have hS1 : (S.map π ⊔ U).comap π ∈ invariantPiSubgroups ⊤ A (piOf 2) := by
       refine ⟨le_top, ?_, fun a ha => ?_⟩
       · rw [isPiSubgroup_piOf_iff Nat.prime_two]
         exact (hSb2.to_sup_of_normal_right' hU.2.1 fun s hs => hSbN s hs).comap_of_ker_isPGroup
           π hker
       · exact Subgroup.le_normalizer_comap π
-          (sbl2dich_mem_normalizer_sup (hAbS a ha) (hAbU a ha))
+          (mem_normalizer_sup_of_mem (hAbS a ha) (hAbU a ha))
     have hS1le : S ≤ (S.map π ⊔ U).comap π := fun s hs =>
       Subgroup.mem_comap.mpr (Subgroup.mem_sup_left (Subgroup.mem_map_of_mem π hs))
     have hS1S : (S.map π ⊔ U).comap π ≤ S := hS.2 hS1 hS1le

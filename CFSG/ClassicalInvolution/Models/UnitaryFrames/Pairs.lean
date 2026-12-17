@@ -37,7 +37,7 @@ theorem not_commutes_LcU_overlap (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) 
     {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     ¬ Commutes (LcU K p f (⟨{i, j}, Finset.card_pair hij⟩ : Pair n))
       (LcU K p f (⟨{j, k}, Finset.card_pair hjk⟩ : Pair n)) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   intro hc
   let T : Pair n := ⟨{i, j}, Finset.card_pair hij⟩
   let T' : Pair n := ⟨{j, k}, Finset.card_pair hjk⟩
@@ -78,7 +78,7 @@ theorem isPairFamily_LcU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 3 
         have e2 : T' = ⟨{j, k}, Finset.card_pair hjk⟩ := Subtype.ext h1'
         rw [e1, e2] at hc
         exact not_commutes_LcU_overlap hK hp hn hij hjk hik hc
-    · exact commutes_LcU_of_disjoint (two_ne_zero_of_charP_ne_two hp)
+    · exact commutes_LcU_of_disjoint (RankThree.PartOne.Census3.two_ne_zero_of_charP hp)
 
 end CommutingU
 
@@ -174,7 +174,7 @@ theorem unitaryA2Pair_LcU_overlap (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     UnitaryA2Pair K p f (signGroupU K p f n) (LcU K p f (⟨{i, j}, Finset.card_pair hij⟩ : Pair n))
       (LcU K p f (⟨{j, k}, Finset.card_pair hjk⟩ : Pair n)) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨τ, h0, h1, h2'⟩ := exists_perm_triple hn hij hjk hik
   let g : Su K p f n := monoSU K p f (by omega) τ
   have hg : IsMonomialFor (suMat g) τ := isMonomialFor_monoMat τ
@@ -195,7 +195,7 @@ section FramePropertiesU
 
 theorem a2Dichotomy_coordSetU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h5 : 5 ≤ p ^ f)
     (hn : 4 ≤ n) : A2Dichotomy (signGroupU K p f n) (coordSetU K p f n) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   refine a2Dichotomy_of_unitary (toralFrameU hK hp h5 hn) hK ?_
   rintro _ ⟨T, rfl⟩ _ ⟨T', rfl⟩ hne
   have hTT' : T ≠ T' := fun h => hne (by rw [h])
@@ -213,7 +213,7 @@ theorem nonCommConnected_coordSetU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2
 
 theorem fibreLE2_coordSetU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 2 ≤ n) :
     FibreLE2 (coordSetU K p f n) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   rintro z _ ⟨T, rfl⟩ _ ⟨T', rfl⟩ M _ hz hz' -
   left
   have e : zEltU K p f T = zEltU K p f T' :=

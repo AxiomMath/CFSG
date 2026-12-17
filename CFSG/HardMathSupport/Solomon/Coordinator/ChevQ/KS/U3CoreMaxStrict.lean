@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U3CoreClaimR
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -303,11 +306,6 @@ section Dichotomy
 
 variable {F : Type} [Field F]
 
-theorem conj_apply_aut {G : Type*} [Group G] (γ : MulAut G) (x : G) :
-    MulAut.conj (γ x) = γ * MulAut.conj x * γ⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
 theorem conj_matrix_pow {N N' M : Matrix (Fin 3) (Fin 3) F} (hN : N' * N = 1) (hN2 : N * N' = 1)
     (n : ℕ) : (N * M * N') ^ n = N * M ^ n * N' := by
   induction n with
@@ -403,22 +401,16 @@ theorem exists_normalization
     rw [hYm, toMat_smul, toMat_mul, toMat_mul, toMat_gstar h hq ι]
     rfl
 
-theorem apply_mem_center {G : Type*} [Group G] (x : MulAut G) {w : G}
-    (hw : w ∈ Subgroup.center G) : x w ∈ Subgroup.center G := by
-  have := Subgroup.map_center_eq x
-  rw [← this]
-  exact Subgroup.mem_map_of_mem _ hw
-
 @[expose] def fixModCenter {G : Type*} [Group G] (e : G) : Subgroup (MulAut G) where
   carrier := {x | ∃ z ∈ Subgroup.center G, x e = e * z}
   one_mem' := ⟨1, Subgroup.one_mem _, by simp⟩
   mul_mem' := by
     rintro x y ⟨z, hz, hx⟩ ⟨w, hw, hy⟩
-    refine ⟨z * x w, Subgroup.mul_mem _ hz (apply_mem_center x hw), ?_⟩
+    refine ⟨z * x w, Subgroup.mul_mem _ hz (mulAut_mem_center x hw), ?_⟩
     rw [MulAut.mul_apply, hy, map_mul, hx, mul_assoc]
   inv_mem' := by
     rintro x ⟨z, hz, hx⟩
-    refine ⟨(x⁻¹ z)⁻¹, Subgroup.inv_mem _ (apply_mem_center x⁻¹ hz), ?_⟩
+    refine ⟨(x⁻¹ z)⁻¹, Subgroup.inv_mem _ (mulAut_mem_center x⁻¹ hz), ?_⟩
     have h1 : x⁻¹ (x e) = x⁻¹ (e * z) := by rw [hx]
     rw [MulAut.inv_apply, MulEquiv.symm_apply_apply] at h1
     have h2 : x⁻¹ (e * z) = x⁻¹ e * x⁻¹ z := map_mul _ _ _
@@ -571,7 +563,7 @@ theorem exists_fixed_of_cyclic {σ : F ≃+* F}
     intro x
     simp [MulAut.mul_apply, MulAut.inv_apply]
   have ha₁S : a₁ ∈ fixModCenter (γ e) := by
-    refine ⟨γ z, apply_mem_center γ hz, ?_⟩
+    refine ⟨γ z, mulAut_mem_center γ hz, ?_⟩
     rw [ha₁eq, hcRγ, hcRe, map_mul]
   have hAS : A ≤ fixModCenter (γ e) := le_of_inn_le_zpowers h hσ hA hf hfS ha₁S hcyc
   refine ⟨γ e, by rw [← map_pow, he3, map_one], fun α hα => hAS hα, ?_, ?_⟩
@@ -581,7 +573,7 @@ theorem exists_fixed_of_cyclic {σ : F ≃+* F}
         rw [CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof.conj_eq_suConj (h := h)]
         exact ⟨_, rfl⟩⟩
     have hz' := hcyc _ hinn
-    rw [conj_apply_aut] at hz'
+    rw [conj_apply_eq] at hz'
     apply hnotz
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hz'
     refine Subgroup.mem_zpowers_iff.2 ⟨m, ?_⟩
@@ -711,7 +703,7 @@ theorem maxStrict_map_conj {G : Type*} [Group G] (c : MulAut G) (A : Subgroup (M
     calc α (c⁻¹ e) = c⁻¹ (c (α (c⁻¹ e))) := by simp
       _ = c⁻¹ e := by rw [h1]
   refine ⟨MulAut.conj (c⁻¹ e), hMax _ he' hfix', ?_⟩
-  have h4 := conj_apply_aut c (c⁻¹ e)
+  have h4 := conj_apply_eq c (c⁻¹ e)
   rw [MulAut.apply_inv_self] at h4
   rw [h4]
   simp [MulAut.conj_apply]

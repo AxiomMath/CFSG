@@ -15,24 +15,6 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torusElt_mem_rootSpan {S : Set (Fin τ.rank → ℤ)} {k : Fin τ.rank}
-    (h1 : (Pi.single k 1 : Fin τ.rank → ℤ) ∈ S) (h2 : (-Pi.single k 1 : Fin τ.rank → ℤ) ∈ S)
-    (t : Kˣ) : torusElt τ K k t ∈ rootSpan τ K S := by
-  have hx : ∀ c, xUnit τ K k c ∈ rootSpan τ K S := fun c => by
-    rw [← pinnedX_single]
-    exact pinnedX_mem_rootSpan h1 c
-  have hy : ∀ c, yUnit τ K k c ∈ rootSpan τ K S := fun c => by
-    rw [← pinnedX_neg_single]
-    exact pinnedX_mem_rootSpan h2 c
-  have hw : ∀ s : Kˣ, weylElt τ K k s ∈ rootSpan τ K S := fun s => by
-    rw [weylElt_eq_xUnit_mul]
-    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-  exact mul_mem (hw t) (hw (-1))
-
-theorem rootChar_cartan_zpow (t : Kˣ) (k : Fin τ.rank) (α : Fin τ.rank → ℤ) :
-    rootChar (fun j => t ^ τ.cartan k j) α = t ^ (∑ j, τ.cartan k j * α j) := by
-  simp only [rootChar, ← zpow_mul, Finset.prod_zpow_eq_zpow_sum]
-
 theorem eq_of_pinnedX_eq_pinnedX {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (hγ : IsRoot τ γ ∧ 0 < height γ) {d e : K} (hd : d ≠ 0)
     (h : pinnedX τ K β d = pinnedX τ K γ e) : β = γ := by

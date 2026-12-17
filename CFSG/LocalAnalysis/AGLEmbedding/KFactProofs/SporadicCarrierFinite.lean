@@ -29,7 +29,4 @@ instance finite_carrier_He : Finite (NativeSporadic.Carrier .He) :=
 instance finite_carrier_Ru : Finite (NativeSporadic.Carrier .Ru) :=
   inferInstanceAs (Finite NativeSporadic.Ru)
 
-instance finite_carrier_HS : Finite (NativeSporadic.Carrier .HS) :=
-  inferInstanceAs (Finite NativeSporadic.HS)
-
 end CFSG.AGLEmbedding

@@ -49,8 +49,8 @@ theorem le_sup_lOf₁₂ (hPG : SecS.FactParabGen) (hF11 : Facts11) (hN : NatFac
   have hSL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer h.normal)
-  have hOL : pCoreOf 2 L ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSL).trans inf_le_left
-  have hQs := isSolvable_pCoreOf_two L
+  have hOL : pCoreOf 2 L ≤ T := (F53Push.pCoreOf_le_of_sylow hSL).trans inf_le_left
+  have hQs := SecS.isSolvable_pCoreOf_two L
   have hp₁ : ⁅LOf L V₁, LOf L V₁⁆ = LOf L V₁ := perfectCore_perfect _
   have hp₂ : ⁅LOf L V₂, LOf L V₂⁆ = LOf L V₂ := perfectCore_perfect _
   have hT₁ := T_le_normalizer_lOf h.normal (IsVi.le_normalizer hV₁)

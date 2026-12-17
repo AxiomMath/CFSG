@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Normal
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.PermutationAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -109,7 +110,7 @@ theorem isChiefFactor : IsChiefFactorOf (A ⊔ cenIn G B) (cenIn (kOf G) B) ⊥ 
         Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hd).2 b (hB.le hb)
       have hdJ : J.map (MulAut.conj d).toMonoidHom ∈ lcal G :=
         perm_lcal (Subgroup.le_normalizer (Subgroup.mem_inf.mp hd).1) hJ
-      rw [← Thm210.map_conj_map_conj, smear_map_conj_of_mem H hB hdJ ha,
+      rw [← Subgroup.map_conj_map_conj, smear_map_conj_of_mem H hB hdJ ha,
         ← smear_map_conj_of_commute J B hdB]
       have hdN : d ∈ Subgroup.normalizer (N : Set Γ) :=
         hN.2 (Subgroup.mem_sup_right (cenIn_le_cenIn hB hd))
@@ -202,22 +203,22 @@ theorem sol_cenIn_eq_bot : sol (cenIn G B) = ⊥ := by
       · rintro g' hg' _ ⟨a, ha, rfl⟩
         obtain ⟨a', ha', h⟩ := claim1 g' hg' _ (H.A_perm_lcal ha hJ)
         refine ⟨a' * a, mul_mem ha' ha, ?_⟩
-        rw [h, Thm210.map_conj_map_conj]
+        rw [h, Subgroup.map_conj_map_conj]
       · rintro g' hg' _ ⟨a, ha, rfl⟩
-        exact ⟨g' * a, mul_mem hg' ha, Thm210.map_conj_map_conj J a g'⟩
+        exact ⟨g' * a, mul_mem hg' ha, Subgroup.map_conj_map_conj J a g'⟩
     have htrans : ∀ J₁ ∈ {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom},
         ∀ J₂ ∈ {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom},
           ∃ a ∈ A, J₂ = J₁.map (MulAut.conj a).toMonoidHom := by
       rintro _ ⟨a₁, ha₁, rfl⟩ _ ⟨a₂, ha₂, rfl⟩
       refine ⟨a₂ * a₁⁻¹, mul_mem ha₂ (inv_mem ha₁), ?_⟩
-      rw [Thm210.map_conj_map_conj, mul_assoc, inv_mul_cancel, mul_one]
+      rw [Subgroup.map_conj_map_conj, mul_assoc, inv_mul_cancel, mul_one]
     exact normalizes_of_isPGroup_transitive_conj H.near.prime H.isPGroup hRcop hAR hΩ htrans r hr J
-      ⟨1, one_mem A, (Thm210.map_conj_one J).symm⟩
+      ⟨1, one_mem A, (map_conj_one' J).symm⟩
   have claim3 : ∀ r ∈ R, ∀ J ∈ lcal G, ∀ j ∈ J, j * r = r * j := by
     intro r hr J hJ j hj
     obtain ⟨xk, -, hxkj, h5⟩ := key r hr J hJ j hj
     have hJr : J.map (MulAut.conj r).toMonoidHom = J :=
-      (mem_normalizer_iff_map_conj J r).mp (claim2 J hJ hr)
+      (mem_normalizer_iff_map_eq J r).mp (claim2 J hJ hr)
     have h6 := hK.coord_val_congr (hperm r hr J hJ) hJ hJr xk
     rw [h6, hxkj] at h5
     calc j * r = r * j * r⁻¹ * r := by rw [← h5]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E8Data
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -58,12 +59,12 @@ theorem rootCharStabilizer_pairDiag_le_partnerE8 (hk : (-1 : kˣ) ≠ 1)
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaE8 (w • Pi.single j 1) = iform (w⁻¹ • thetaE8) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaE8 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaE8 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaE8 = thetaE8 := sub_eq_zero.1 hX0
@@ -75,12 +76,12 @@ theorem rootCharStabilizer_pairDiag_le_partnerE8 (hk : (-1 : kˣ) ≠ 1)
     have hev : ∀ j, Even (iform (ρ - δ) (Pi.single j 1)) := by
       intro j
       have h2 : iform δ (w • Pi.single j 1) = iform ρ (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
       rw [iform_sub_left, ← h2]
       exact (hbasis j).2
     obtain ⟨Y, hY⟩ := exists_eq_two_smul_of_even_iform_single_E8 _ hev
-    have hρρ := iform_self_isRoot_E8 hρroot
-    have hδδ := iform_self_isRoot_E8 hδ
+    have hρρ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hρroot
+    have hδδ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hδ
     have ht := abs_iform_le_two_E8 hρroot hδ
     rw [abs_le] at ht
     have hnorm : iform (ρ - δ) (ρ - δ) = 4 - 2 * iform ρ δ := by
@@ -117,7 +118,7 @@ theorem rootCharStabilizer_pairDiag_le_partnerE8 (hk : (-1 : kˣ) ≠ 1)
     · exfalso
       have h1 : iform thetaE8 (w • δ) = iform thetaE8 δ := by
         conv_lhs => rw [← hwθ]
-        exact iform_smul_smul w thetaE8 δ
+        exact CFSG.LieType.Chevalley.iform_smul w thetaE8 δ
       rw [h, show (-δ : Fin (Tag.rank .E8) → ℤ) = (-1 : ℤ) • δ by simp, iform_smul_right] at h1
       omega
   exact mem_kernelReflectionGroup_of_fixes hwδ hwθ

@@ -13,12 +13,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem sp62Close_coprime_pCore_two (M : Subgroup G) :
-    Nat.Coprime 3 (Nat.card (CFSG.pCore 2 ↥M)) := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥M))
-  rw [hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
-
 theorem normalizer_le_of_isElemAbelian_three_cube {P M J : Subgroup G}
     (hM : GLBWeakCore 3 P ≤ M) (hJP : J ≤ P) (hJ : IsElemAbelian 3 J)
     (hJcard : Nat.card J = 3 ^ 3) :
@@ -43,9 +37,9 @@ theorem sp62Close_barJ {P : Sylow 3 G} {M H R L : Subgroup G}
   refine ⟨?_, ?_, ?_⟩
   · exact (Subgroup.map_mono (Subgroup.comap_mono hJR)).trans c.shape.1.2.2.2.1
   · exact CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3
-      (isElemAbelian_subgroupOf hJ M) _
+      (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJ M) _
   · have h1 : Nat.card (barM M J) = Nat.card (J.subgroupOf M) :=
-      card_map_mk_of_isPGroup Nat.prime_three _ (sp62Close_coprime_pCore_two M)
+      card_map_mk_of_isPGroup Nat.prime_three _ (AGLEmbedding.coprime_three_card_pCore_two M)
         hJ3.comap_subtype
     rw [h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJM).toEquiv]
     exact hJcard
@@ -64,7 +58,7 @@ theorem sp62Close_normBound (hK2 : KFactOmega8Frame) {P : Sylow 3 G}
   obtain ⟨hle, hel, hcard⟩ := sp62Close_barJ c hJP hJ hJcard
   obtain ⟨d', hd', e⟩ := c.shape.2
   have h4 := relIndex_centralizer_eq_of_quotient Nat.prime_three (CFSG.pCore 2 ↥M)
-    (sp62Close_coprime_pCore_two M) hJM hJ3
+    (AGLEmbedding.coprime_three_card_pCore_two M) hJM hJ3
   rw [inf_eq_left.mpr hN] at h4
   rw [h4]
   exact (hK2 _ (barM M L) d' hd' c.shape.1.2.2.1 e (barM M J) hle hel hcard).1
@@ -89,7 +83,7 @@ theorem sp62Close_section (hK2 : KFactOmega8Frame) {P : Sylow 3 G}
   have hbJ : b ∈ J := hF.le_J (Subgroup.mem_zpowers b)
   have hbM : b ∈ M := hJM hbJ
   have hbord : orderOf b = 3 := by rw [← Nat.card_zpowers, hF.card_B]
-  have hOcop := sp62Close_coprime_pCore_two M
+  have hOcop := AGLEmbedding.coprime_three_card_pCore_two M
   set ρ := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hρ
   obtain ⟨hle, hel, hcard⟩ := sp62Close_barJ c hJP hF.elem hF.card_J
   obtain ⟨d', hd', e⟩ := c.shape.2

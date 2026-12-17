@@ -2,6 +2,9 @@ module
 
 public import Mathlib
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98C
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,12 +24,6 @@ set_option hygiene false in
 local notation "𝕐𝕐" => (pairNormalizers K J z j)
 set_option hygiene false in
 local notation "ℤℤ" => (Subgroup.closure ({z, j} : Set G) : Subgroup G)
-
-theorem mem_normalizer_sup_of {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [conjSub_sup_eq, hA, hB]
 
 namespace Tor98
 
@@ -125,7 +122,7 @@ theorem UV_isPGroup [Finite G] : IsPGroup 2 𝕌𝕍 :=
 
 theorem exists_mul_of_mem_UV {x : G} (hx : x ∈ 𝕌𝕍) :
     ∃ a ∈ Subgroup.zpowers u, ∃ b ∈ Subgroup.zpowers v, x = a * b :=
-  Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer t.v_le_N_u hx
+  Quasithin.SBd8.mem_sup_of_le_normalizer t.v_le_N_u hx
 
 theorem z_mem_U [Finite G] : z ∈ Subgroup.zpowers u :=
   t.hz.mem_of_le t.hUK t.U_data.1 (by have := t.U_data.2; omega)
@@ -173,24 +170,14 @@ theorem mem_C_Z_of_comm {g : G} (hgz : g * z = z * g) (hgj : g * j = j * g) :
   intro h hh
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
 
-omit t in
-theorem comm_of_conj_eq {g x : G} (h : g * x * g⁻¹ = x) : g * x = x * g := by
-  calc g * x = g * x * g⁻¹ * g := by group
-    _ = x * g := by rw [h]
-
-omit t in
-theorem comm_of_conj_eq_inv {g x : G} (h : x * g = g * x) : g * x * g⁻¹ = x := by
-  calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [h]
-    _ = x := by group
-
 theorem X_le_C_Z : 𝕏𝕏 ≤ Subgroup.centralizer (ℤℤ : Set G) := by
   refine sup_le ?_ ?_
   · intro g hg
-    exact t.mem_C_Z_of_comm (comm_of_conj_eq (t.hz.conj_eq
-      (mem_normalizer_iff_conjSub_eq.mp hg.2))) (AscL62.uniqueInvolution_comm t.hj hg.1)
+    exact t.mem_C_Z_of_comm (comm_of_conj' (t.hz.conj_eq
+      (mem_normalizer_iff_conjSub_eq.mp hg.2))) (Q3.Sec13.comm_uniqueInvolution t.hj hg.1)
   · intro g hg
-    exact t.mem_C_Z_of_comm (AscL62.uniqueInvolution_comm t.hz hg.1)
-      (comm_of_conj_eq (t.hj.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg.2)))
+    exact t.mem_C_Z_of_comm (Q3.Sec13.comm_uniqueInvolution t.hz hg.1)
+      (comm_of_conj' (t.hj.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg.2)))
 
 theorem card_sylow_eq [Finite G] {M U Q : Subgroup G} (hM : M ∈ Ω) (hU : U ∈ USet Ω) (hUM : U ≤ M)
     (hQ : IsSylow2In Q M) : Nat.card Q = 2 * Nat.card U := by
@@ -235,7 +222,7 @@ theorem X_triv [Finite G] {y : G} (hy : y ∈ 𝕏𝕏) (hyN : y ∈ Subgroup.no
   have hON : 𝕌𝕍 ≤ Subgroup.normalizer ((oddCoreOf 𝕏𝕏 : Subgroup G) : Set G) := fun w hw =>
     mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (t.UV_le_X hw))
   have hy' : y ∈ oddCoreOf 𝕏𝕏 ⊔ 𝕌𝕍 := t.hXeq ▸ hy
-  obtain ⟨o, ho, w', hw', rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hON hy'
+  obtain ⟨o, ho, w', hw', rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hON hy'
   have hw'N : w' ∈ Subgroup.normalizer (𝕌𝕍 : Set G) := Subgroup.le_normalizer hw'
   have hoN : o ∈ Subgroup.normalizer (𝕌𝕍 : Set G) := by
     have : o = (o * w') * w'⁻¹ := by group
@@ -269,7 +256,7 @@ theorem sign [Finite G] {c : G} (hcY : c ∈ 𝕐𝕐) (hcZ : c ∈ Subgroup.cen
     exact ⟨hcY, hcZ⟩
   have hzN : Subgroup.zpowers (r * r') ≤ Subgroup.normalizer (𝕏𝕏 : Set G) :=
     Subgroup.zpowers_le.mpr (t.hYX hrrY)
-  obtain ⟨y, hy, w₁, hw₁, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hzN hc
+  obtain ⟨y, hy, w₁, hw₁, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hzN hc
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw₁
   have hkN : (r * r') ^ k ∈ Subgroup.normalizer (𝕌𝕍 : Set G) := Subgroup.zpow_mem _ hrrN k
   have hyN : y ∈ Subgroup.normalizer (𝕌𝕍 : Set G) := by

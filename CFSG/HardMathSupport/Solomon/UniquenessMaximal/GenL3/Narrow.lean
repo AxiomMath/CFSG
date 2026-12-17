@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Rank2
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Up
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -17,14 +20,14 @@ theorem card_elemAbelian_le_27 {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.I
     {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card K - 1)
     (ε : (Y ⧸ Subgroup.center Y) ≃* projectiveSL 3 K) (A : Subgroup (MulAut Y))
     (hA : IsElemAbelian 3 A) : Nat.card A ≤ 27 := by
-  have : IsCyclic (K ≃+* K) := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   have : Finite (K ≃+* K) := inferInstance
   set F := l3FrameLinear h3 with hF
   set Φ : MulAut Y →* MulAut (projectiveSL 3 K) :=
     (MulAut.congr ε).toMonoidHom.comp (centerDescend Y) with hΦ
   have hinj : Function.Injective Φ := phi_injective hY ε
   set Ae : Subgroup (MulAut (projectiveSL 3 K)) := A.map Φ with hAe
-  have hAeA : IsElemAbelian 3 Ae := isElemAbelian_map Φ hA
+  have hAeA : IsElemAbelian 3 Ae := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map Φ hA
   have hcard : Nat.card Ae = Nat.card A := Subgroup.card_map_of_injective hinj
   have hle : Ae ≤ F.E := by
     intro x hx
@@ -43,7 +46,7 @@ theorem card_elemAbelian_le_27 {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.I
     have : (x : ↥Ae) ^ 3 = 1 := Subtype.ext (hAeA.2 x x.2)
     rw [this, map_one]
   have hrcard : Nat.card ρ.range ≤ 3 :=
-    card_le_three_of_pow (fun c => Subtype.ext (by simpa using hcube c c.2))
+    Quasithin.card_le_three_OrbI151c (fun c => Subtype.ext (by simpa using hcube c c.2))
   have hmul := Subgroup.card_ker_mul_card_range ρ
   set E0 : Subgroup (MulAut (projectiveSL 3 K)) := Ae ⊓ linearAutGroup 3 K with hE0
   have hE0A : IsElemAbelian 3 E0 := by
@@ -70,7 +73,7 @@ theorem exists_model_of_catalogL364_aux {Q : Type} [Group Q] (r : ℕ) (q : TauC
       Nonempty (Q ≃* StatedProj (StatedSL 3 K)) := by
   have hd' : r = 2 ∧ q.p = 2 ∧ q.exponent = 6 := hd
   obtain ⟨rfl, hp, hexp⟩ := hd'
-  have hm := CFSG.RankThree.PartTwo.Sec4.Census.lieModel_typeA 2 q hv
+  have hm := Timmesfeld.Tables.Multiplier.lieModel_typeA 2 q hv
   have hcl : StatedClassicalModel (TauCeti.CFSGIndex.lie ⟨.A 2 q, hv⟩).Group .PSL (2 + 1) q.p
       q.exponent := by
     rcases hm.2 with h | h

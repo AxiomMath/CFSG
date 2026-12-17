@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.O8MatSound
 public import CFSG.Certificates.Kernel.LocalCompAglSound
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSData
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,7 +15,6 @@ namespace CertificateChecks.KernelO8.SM3870
 
 open CFSG.KC.Enum CFSG.KC.O8 CFSG.KC.O8.Mat CFSG.KS CFSG.EvenSmallLie.OmegaEight
   CFSG.EvenSmallLie.OmegaEight.SpBranch
-open CFSG.KLC.E8 (strictB_eq')
 
 theorem matMulM_assoc (A B C : ℕ) : matMulM (matMulM A B) C = matMulM A (matMulM B C) :=
   eq_of_cols (matMulM_lt _ _) (matMulM_lt _ _) fun c hc => by
@@ -30,20 +30,16 @@ theorem matMulM_id_right {A : ℕ} (hA : A < 2 ^ 64) : matMulM A idCode = A :=
   eq_of_cols (matMulM_lt _ _) hA fun c hc => by
     rw [matMulM_col _ _ hc, idCode_col c hc, matApp_pow A hc]
 
-theorem fld_eq (r o w : Nat) : Nat.land (Nat.shiftRight r o) (2 ^ w - 1) = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& (2 ^ w - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 theorem actK_eq (i e : ℕ) : actK i e = sActRow i / 2 ^ (7 * e) % 2 ^ 7 :=
-  fld_eq _ _ 7
+  CFSG.fld_eq_mod _ _ 7
 
-theorem mtK_eq (i j : ℕ) : mtK i j = sMtRow i / 2 ^ (9 * j) % 2 ^ 9 := fld_eq _ _ 9
+theorem mtK_eq (i j : ℕ) : mtK i j = sMtRow i / 2 ^ (9 * j) % 2 ^ 9 := CFSG.fld_eq_mod _ _ 9
 
-theorem ginvK_eq (i : ℕ) : ginvK i = sGinvLit / 2 ^ (9 * i) % 2 ^ 9 := fld_eq _ _ 9
+theorem ginvK_eq (i : ℕ) : ginvK i = sGinvLit / 2 ^ (9 * i) % 2 ^ 9 := CFSG.fld_eq_mod _ _ 9
 
-theorem dK_eq (i : ℕ) : dK i = dLit / 2 ^ (64 * i) % 2 ^ 64 := fld_eq _ _ 64
+theorem dK_eq (i : ℕ) : dK i = dLit / 2 ^ (64 * i) % 2 ^ 64 := CFSG.fld_eq_mod _ _ 64
 
-theorem ix9_eq (T i : ℕ) : ix9 T i = T / 2 ^ (9 * i) % 2 ^ 9 := fld_eq _ _ 9
+theorem ix9_eq (T i : ℕ) : ix9 T i = T / 2 ^ (9 * i) % 2 ^ 9 := CFSG.fld_eq_mod _ _ 9
 
 theorem kI' : Nat.beq (dK 0) CFSG.KC.O8.idK = true ∧ allN 512 dInvAt = true := (bAnd_iff _ _).1 kI
 
@@ -110,7 +106,7 @@ theorem hM {i j : ℕ} (hi : i < 512) (hj : j < 512) : matMulM (dK i) (dK j) = d
     exacts [kM0, kM1, kM2, kM3, kM4, kM5, kM6, kM7, kM8, kM9, kM10, kM11, kM12, kM13, kM14, kM15]
   have h := forall_of_blocks hb (512 * i + j) (by omega)
   unfold dMulAt at h
-  simp only [strictB_eq'] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   have e1 : Nat.shiftRight (512 * i + j) 9 = i := by
     change (512 * i + j) >>> 9 = i
     rw [Nat.shiftRight_eq_div_pow]

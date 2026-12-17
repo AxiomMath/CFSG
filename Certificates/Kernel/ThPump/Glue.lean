@@ -4,6 +4,7 @@ public import Certificates.Kernel.ThCent.LGlue
 public import Certificates.Kernel.ThPump.Chk
 public import CFSG.Certificates.Kernel.ThPump.Sound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThFive
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -61,13 +62,13 @@ theorem card_inf_centralizer_le_of_orbit {G : Type*} [Group G] [Finite G] {C : S
   have hQC : Subgroup.zpowers t₀ ≤ C := (Subgroup.zpowers_le).2 ht₀C
   have h3000 : (3000 : ℕ) = 3 ^ 1 * 1000 := by norm_num
   have hfac : (Nat.card C).factorization 3 = 1 := by
-    rw [hC, h3000, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hC, h3000, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hQ : Nat.card (Subgroup.zpowers t₀) = 3 ^ (Nat.card C).factorization 3 := by
     rw [Nat.card_zpowers, ht₀, hfac, pow_one]
   obtain ⟨g, hgC, hgt⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQC hQ htC ht
+    CFSG.RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQC hQ htC ht
   have ht' : orderOf (g⁻¹ * t * g) = 3 := by
     have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective t
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at this
@@ -217,7 +218,7 @@ theorem thPump_kernel {t : J} (ht3 : orderOf t = 3) (htc : t * c5 = c5 * t) :
   have ht₀ : orderOf (R5 19) = 3 := orderOf_eq_prime hcube hne
   have hrows := rowsOK_sound _ _ _ _ P.U P.D (by
     have h := rows_ok
-    simp only [strictF_eq] at h
+    simp only [ThCent.L.strictF_eq7] at h
     exact h)
   have hnd : (P.U.map (conjRow ThS.rm (selL (V5 19) (V5 99) (V5 114) (V5 115))
       (selL (invL 19 2) (invL 99 19) (invL 114 2) (invL 115 19)) (V5 19))).Nodup := by

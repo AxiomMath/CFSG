@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_conj_centerQuotAction_linearOdd (hset : SeitzSetting G L) {n f : 
   obtain ⟨⟨-, hZ, hty⟩, -⟩ := hglob
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSL (2 * n + 1) 2 f := hty
   have hadm : StatedLieAdmissible .PSL (2 * n + 1) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   have hw2 : orderOf (g⁻¹ * t * g) = 2 := by
@@ -43,12 +44,12 @@ theorem exists_conj_centerQuotAction_linearOdd (hset : SeitzSetting G L) {n f : 
     rw [← map_mul, hθw, centerQuotAction_mul_self hw2 hg, map_one]
   have hdt : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) ht htN).trans
       (card_fixedSubgroup_dvd_of_mem hset hn hKc e ht hKt htN)
   have hdw : Nat.card (fixedSubgroup (MulAut.congr ε θw)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) hw2 hg).trans
       (card_fixedSubgroup_conj_dvd hset hn hKc e ht hKt hg)
   obtain ⟨H₁, C₁, hc₁, he₁⟩ := exists_graph_normal_form_of_card_dvd (K := K) hn
@@ -80,7 +81,7 @@ theorem exists_conj_centerQuotAction_unitaryOdd (hset : SeitzSetting G L) {n f :
   obtain ⟨⟨-, hZ, hty⟩, -⟩ := hglob
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSU (2 * n + 1) 2 f := hty
   have hadm : StatedLieAdmissible .PSU (2 * n + 1) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have hq : ¬(2 * n + 1 = 3 ∧ 2 ^ f = 2) := by omega
@@ -107,12 +108,12 @@ theorem exists_conj_centerQuotAction_unitaryOdd (hset : SeitzSetting G L) {n f :
     rw [← map_mul, hθw, centerQuotAction_mul_self hw2 hg, map_one]
   have hlet : (Nat.card (fixedSubgroup (MulAut.congr ψ θt))).factorization 2 ≤
       f * n ^ 2 + 1 + f.factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) ht htN).trans
       (factorization_card_fixedSubgroup_le_of_mem hset hn hKc e ht hKt htN)
   have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ θw))).factorization 2 ≤
       f * n ^ 2 + 1 + f.factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
       (factorization_card_fixedSubgroup_conj_le hset hn hKc e ht hKt hg)
   obtain ⟨C₁, hC₁, hc₁, θ₁, he₁⟩ :=
@@ -138,7 +139,7 @@ theorem mem_normalizer_of_conj_linearOdd (hset : SeitzSetting G L) {n f : ℕ} (
     (hglob : SpOmegaRowGlobalQuot e t f .linearOdd) (g : G)
     (hg : g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G)) :
     g ∈ normalizer (spGlobal e : Set G) := by
-  have htN := mem_normalizer_spGlobal e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  have htN := mem_normalizer_spGlobal e (mem_centralizer_of_inf_eq_zpowers hKt)
   obtain ⟨γ, hγ⟩ := exists_conj_centerQuotAction_linearOdd hset hn hKc hf e ht hKt hglob htN hg
   exact mem_normalizer_of_conj_centerQuotAction hset hn hKc hf e ht hKt hglob.1.1.1
     hglob.1.2.1 htN hg γ hγ
@@ -149,7 +150,7 @@ theorem mem_normalizer_of_conj_unitaryOdd (hset : SeitzSetting G L) {n f : ℕ} 
     (hglob : SpOmegaRowGlobalQuot e t f .unitaryOdd) (g : G)
     (hg : g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G)) :
     g ∈ normalizer (spGlobal e : Set G) := by
-  have htN := mem_normalizer_spGlobal e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  have htN := mem_normalizer_spGlobal e (mem_centralizer_of_inf_eq_zpowers hKt)
   obtain ⟨γ, hγ⟩ := exists_conj_centerQuotAction_unitaryOdd hset hn hKc hf e ht hKt hglob htN hg
   exact mem_normalizer_of_conj_centerQuotAction hset hn hKc hf e ht hKt hglob.1.1.1
     hglob.1.2.1 htN hg γ hγ

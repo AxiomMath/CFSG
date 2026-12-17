@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C35InspA8B
 public import CFSG.Quasithin.Background.F918F2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -86,7 +87,7 @@ theorem a8Conj_det : (∀ i j : Fin 6, (a8Conj i j).det = 1) ∧ ∀ i : Fin 6, 
 theorem closure_l42SL :
     Subgroup.closure (Set.range fun k : CarmichaelIndex 8 => l42SL (carmichaelIndexToFin6 k)) =
       ⊤ := by
-  obtain ⟨φ, hφ⟩ := CFSG.Quasithin.exists_iso_alt8_carm
+  obtain ⟨φ, hφ⟩ := CGT.T75I.exists_iso_alt8_carm
   have hr1 : Set.range (⇑φ.toMonoidHom ∘ carmichaelCycle (n := 8)) = Set.range l42Gen := by
     ext x
     constructor
@@ -116,10 +117,6 @@ theorem closure_l42SL :
   rw [← Subgroup.comap_map_eq_self_of_injective Matrix.SpecialLinearGroup.toGL_injective
     (Subgroup.closure _), hmap, Subgroup.comap_top]
 
-theorem card_alternatingGroup_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 section Cover
 
 variable {K : Type} [Group K] {θ : K →* SpecialLinearGroup (Fin 4) (ZMod 2)} {z : K}
@@ -130,7 +127,7 @@ theorem not_sqOne_a8G0 (hθ : Function.Surjective θ) (hz : z ∈ Subgroup.cente
   obtain ⟨k, l, hkl, h⟩ := exists_not_sqOne_carmichael (n := 8) (by norm_num) hθ hz hθz hker hzz
     hperf (fun k => l42SL (carmichaelIndexToFin6 k)) (fun k => Subtype.ext (by
       show l42Mat (carmichaelIndexToFin6 k) ^ 3 = 1
-      exact l42Mat_pow_three _)) closure_l42SL (by rw [card_alternatingGroup_eight]; exact hcard)
+      exact l42Mat_pow_three _)) closure_l42SL (by rw [card_alt8]; exact hcard)
   intro h0
   apply h
   have hij : carmichaelIndexToFin6 k ≠ carmichaelIndexToFin6 l :=

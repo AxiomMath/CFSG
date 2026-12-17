@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.SymBlocksLinDefs
 public import CFSG.GH74.Generic.S1.BlkOps
 public import CFSG.GH74.L5U5.ModelsPairs
+import CFSG.Init.Core
 
 public section
 
@@ -18,9 +19,6 @@ theorem exists_two_more : ∀ a b : Fin 4, a ≠ b →
 
 theorem exists_one_more : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c →
     ∃ d : Fin 4, a ≠ d ∧ b ≠ d ∧ c ≠ d := by decide
-
-theorem fin4_cases : ∀ a b c d : Fin 4, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
-    ∀ i : Fin 4, i = a ∨ i = b ∨ i = c ∨ i = d := by decide
 
 theorem exists_perm_four (a b c d : Fin 4) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
     (hbd : b ≠ d) (hcd : c ≠ d) :
@@ -88,9 +86,9 @@ theorem blkLin_standardPair (a b c : Fin 4) (hab : a ≠ b) (hac : a ≠ c) (hbc
       LinearBlockStandardPair F W (blkLin (F := F) a b) (blkLin b c) := by
   obtain ⟨σ, h0, h1, h2⟩ := exists_perm_three a b c hab hac hbc
   have hstd := (weakCTSystem_standard (K := F) 3).pair 0 1 rfl
-  have hm1 := linearBlockStandardPair_map' hstd (specialLinearGroupEquivStatedSL 4 F).toMonoidHom
+  have hm1 := ClassicalInvolution.Models.linearBlockStandardPair_map hstd (specialLinearGroupEquivStatedSL 4 F).toMonoidHom
     (specialLinearGroupEquivStatedSL 4 F).injective
-  have hm2 := linearBlockStandardPair_map' hm1 (permS σ).toMonoidHom (permS σ).injective
+  have hm2 := ClassicalInvolution.Models.linearBlockStandardPair_map hm1 (permS σ).toMonoidHom (permS σ).injective
   have hU0 : (((blockSL2 F 3 0).range).map (specialLinearGroupEquivStatedSL 4 F).toMonoidHom).map
       (permS σ).toMonoidHom = blkLin (F := F) a b := by
     rw [← blkLin_zero_one_eq, map_permS_blkLin, h0, h1]
@@ -171,7 +169,7 @@ theorem perfect_le_blkLin (h2 : (2 : F) ≠ 0) (a b c d : Fin 4) (hab : a ≠ b)
     (hP : ∀ g ∈ P, (g : GL (Fin 4) F) * reflDiag F c = reflDiag F c * (g : GL (Fin 4) F) ∧
       (g : GL (Fin 4) F) * reflDiag F d = reflDiag F d * (g : GL (Fin 4) F))
     (hperf : ⁅P, P⁆ = P) : P ≤ blkLin a b := by
-  have hall := fin4_cases a b c d hab hac had hbc hbd hcd
+  have hall := fin_four_cover a b c d hab hac had hbc hbd hcd
   have hdiag : ∀ g ∈ P, IsDiagAt c d ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
     intro g hg
     obtain ⟨h1, h3⟩ := hP g hg
@@ -277,7 +275,7 @@ theorem blkLin_comm_refl (a b c : Fin 4) (hca : c ≠ a) (hcb : c ≠ b) :
   commute := fun a b c d _ _ hac had hbc hbd => blkLin_commute a b c d hac had hbc hbd
   comm_refl := fun a b c _ hca hcb => blkLin_comm_refl a b c hca hcb
   perfect_le := fun a b c d hab hac had hbc hbd hcd P hP hperf =>
-    perfect_le_blkLin (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))) a b c d hab hac had hbc
+    perfect_le_blkLin (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))) a b c d hab hac had hbc
       hbd hcd P hP hperf
 
 theorem linBlockOps_blk {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3)
@@ -333,7 +331,7 @@ theorem lin_blk_center {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3)
     (h4 : 3 < Nat.card F) :
     ∃ z ∈ (linBlockOps hF h4).blk 0 1, orderOf z = 2 ∧
       ∀ g ∈ (linBlockOps hF h4).blk 0 1, g * z = z * g := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   let zS : ↥(StatedSL 4 F) :=
     ⟨⟨zDiag F, zDiag F, zDiag_mul_self, zDiag_mul_self⟩, by
       rw [statedSL_eq_detOne, mem_detOne]

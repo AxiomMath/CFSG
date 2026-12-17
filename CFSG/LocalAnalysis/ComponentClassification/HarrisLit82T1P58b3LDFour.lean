@@ -113,7 +113,7 @@ theorem isPlusType_coordSub_of_not_isQuasisimple [Finite K] (hK : ringChar K ≠
     (hIc : Iᶜ.Nonempty) (hq : ¬ IsQuasisimple (blockP K hw I)) :
     IsPlusType ((oQ (diagGL hw)).comp (coordSub K I).subtype) := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd' : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd' : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   obtain ⟨eP⟩ := nonempty_projBlock_equiv hw h2 hIc (le_refl (omegaI hw I))
   rw [← blockP_eq_projBlock] at eP
   have hq' : ¬ IsQuasisimple (Burgoyne.C.omegaR (diagGL (wRes_ne_zero hw I))) := fun h =>
@@ -186,18 +186,18 @@ theorem exists_sign_frame_plus [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin d
   let eL : (Fin d → K) ≃ₗ[K] (Fin d → K) := LinearEquiv.ofLinearMap
     (Matrix.toLin' (S : Matrix (Fin d) (Fin d) K))
     (Matrix.toLin' ((S⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K))
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      Matrix.mulVecLin_one])
   let eS : (oQ R).IsometryEquiv (oQ (diagGL hw)) :=
     { eL with
       map_app' := fun v => by
         change oQ (diagGL hw) (Matrix.toLin' (S : Matrix (Fin d) (Fin d) K) v) = oQ R v
-        rw [Matrix.toLin'_apply, hS, Units.val_one, one_mul] }
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hS, Units.val_one, one_mul] }
   refine ⟨_, hw, famJ hab, hJ, oTransport S 1 hS, hker.transport S 1 hS, ?_, ?_, ?_, hθt,
     fun h => GroupTheory.WeirSylow.IsPlusType.of_isometryEquiv eS.symm h⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]
@@ -209,7 +209,7 @@ theorem exists_sign_frame_plus [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin d
       ext i j
       simp [signMat, Matrix.diagonal_apply, Matrix.one_apply]
     rw [e, map_one]
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]
@@ -257,7 +257,7 @@ theorem false_of_typeD_three' {X : Type} [Group X] [Finite X] (hO : pPrimeCore 2
     rwa [ht2, pow_two] at h
   have hxx : π₀ t * π₀ t = 1 := by rw [← map_mul, htt, map_one]
   have hx1 : π₀ t ≠ 1 := fun h => htZ (hπ₀k ▸ MonoidHom.mem_ker.mpr h)
-  obtain ⟨T, hT, hxT, hT2 | hT2⟩ := P51e.Orth.exists_lift_sq h2 (by omega) hR hxx
+  obtain ⟨T, hT, hxT, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hxx
   ·
     obtain ⟨w, hw, J, hJ, θ', hker', hJne, hJc, hNF, hθ'T, hplus⟩ :=
       exists_sign_frame_plus hK hR hker hT hT2 (by rw [← hxT]; exact hx1)
@@ -305,7 +305,7 @@ theorem false_of_typeD_three' {X : Type} [Group X] [Finite X] (hO : pPrimeCore 2
     exact false_of_sign_of_quasisimple hw hK3 hker' hJ hJne hJc hNF hI h3I hqI hIcev hR₁x hR₁s
       hR₁solv hR₁odd hr hr3 hr1 hnc
   ·
-    obtain ⟨R₁, A, θ₂, hR₁m, hAm, hθ₂T⟩ := exists_pc_model hK hR hT hT2
+    obtain ⟨R₁, A, θ₂, hR₁m, hAm, hθ₂T⟩ := P51Q.exists_pc_model hK hR hT hT2
     set π : X →* StatedProj (matrixDerived (oQ R₁)) := θ₂.toMonoidHom.comp π₀ with hπ
     have hπs : Function.Surjective π := θ₂.surjective.comp hπ₀s
     have hπk : π.ker = center X := by
@@ -323,3 +323,17 @@ theorem false_of_typeD_three' {X : Type} [Group X] [Finite X] (hO : pPrimeCore 2
 end P58b3L
 
 end CFSG.ComponentClassification.HarrisLit.T1
+
+end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+open CFSG.GroupTheory.WeirSylow
+open CFSG.LieType.Universal.Spin
+
+public theorem isPlusType_quadMinus_five_iff :
+    IsPlusType (quadMinus 5 (ZMod 2) 1 1) ↔ Even 5 :=
+  ⟨fun h => absurd h (not_isPlusType_quadMinus (by norm_num)
+      (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)),
+    fun h => absurd h (by decide : ¬ Even 5)⟩
+
+end CFSG.StandardType.FrameRoute.FS81

@@ -323,23 +323,6 @@ section Classification
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X7a
 
-theorem exists_conj_map_eq_of_isSylowTwoOf {X : Type*} [Group X] [Finite X] {U T : Subgroup X}
-    (hU : IsSylowTwoOf U ⊤) (hT : IsSylowTwoOf T ⊤) :
-    ∃ g : X, U.map (MulAut.conj g).toMonoidHom = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hUi : ¬ 2 ∣ U.index := by
-    have h1 : (U.subgroupOf (⊤ : Subgroup X)).index = U.index := Subgroup.relIndex_top_right U
-    rw [← h1]
-    exact hU.2.2
-  have hTi : ¬ 2 ∣ T.index := by
-    have h1 : (T.subgroupOf (⊤ : Subgroup X)).index = T.index := Subgroup.relIndex_top_right T
-    rw [← h1]
-    exact hT.2.2
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (hU.2.1.toSylow hUi) (hT.2.1.toSylow hTi)
-  refine ⟨g, ?_⟩
-  have := congrArg (fun P : Sylow 2 X => (P : Subgroup X)) hg
-  simpa [LinearFlag.coe_sylow_smul] using this
-
 theorem upperTriangular_le_Q3_two (j : Fin 2) : upperTriangular 3 (ZMod 2) ≤ Q3 (ZMod 2) j := by
   rw [Q3_eq]
   exact upperTriangular_le_flagStabilizer _
@@ -349,8 +332,8 @@ theorem isMaxParabolic2_eq_map_Q3 {P : Subgroup SL3F2} (hP : IsMaxParabolic2 (�
   obtain ⟨hpar, hne, hmax⟩ := hP
   obtain ⟨-, S₁, hS₁, hN⟩ := hpar
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := 3) (by norm_num)
-  have hU : IsSylowTwoOf (unitriangular 3 (ZMod 2)) ⊤ := hP₀ ▸ isSylowTwoOf_top_of_sylow P₀
-  obtain ⟨g, hg⟩ := exists_conj_map_eq_of_isSylowTwoOf hU hS₁
+  have hU : IsSylowTwoOf (unitriangular 3 (ZMod 2)) ⊤ := hP₀ ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
+  obtain ⟨g, hg⟩ := H13.F431.U42.exists_conj_isSylowTwoOf_top hU hS₁
   have hNS : Subgroup.normalizer (S₁ : Set SL3F2) =
       (upperTriangular 3 (ZMod 2)).map (MulAut.conj g).toMonoidHom := by
     have key := LinearFlag.normalizer_map_conj g (unitriangular 3 (ZMod 2))

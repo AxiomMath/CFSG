@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Common
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -89,13 +90,6 @@ theorem not_psl2_g2 {n : ℕ} (hn : 1 ≤ n) {q : ℕ} (hq : Odd q) (hq1 : 1 < q
       nlinarith [mul_pos hQ2z hQ2z, mul_pos (mul_pos hQ2z hQ2z) hQ2z]
     nlinarith [mul_pos hpos (sub_pos.2 this)]
   linarith
-
-theorem ordA_two (Q : ℕ) : ordA 2 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) / Nat.gcd 3 (Q - 1) := by
-  unfold ordA
-  have : ∏ i ∈ Finset.Icc 2 3, (Q ^ i - 1) = (Q ^ 2 - 1) * (Q ^ 3 - 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} by decide]
-    simp
-  simp [this]
 
 theorem not_psl2_l3 {n : ℕ} (hn : 2 ≤ n) {q d : ℕ} (hq : Odd q) (hq1 : 1 < q) (hd : Odd d)
     (hd1 : 1 ≤ d)
@@ -189,7 +183,7 @@ theorem not_psl2_ordA {n : ℕ} (hn : 2 ≤ n) {q : ℕ} (hq : Odd q) (hq1 : 1 <
     refine Dvd.dvd.mul_left (Dvd.dvd.mul_right ?_ _) _
     exact (Nat.gcd_dvd_right 3 (Q - 1)).trans (Nat.sub_one_dvd_pow_sub_one Q 2)
   have hA : d * ordA 2 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) := by
-    rw [ordA_two]
+    rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
     exact Nat.mul_div_cancel' hdvd
   refine not_psl2_l3 hn hq hq1 hdodd hdpos ?_
   rw [mul_comm (q * (q ^ 2 - 1)) d, h, ← hA]
@@ -202,7 +196,7 @@ theorem notExc_of_card_family {X : Type} [Group X] {N : ℕ} (hN : Nat.card X = 
   constructor
   · rintro ⟨e⟩
     have h := Nat.card_congr e.toEquiv
-    rw [hN, card_alternatingGroup_seven] at h
+    rw [hN, card_alt7] at h
     omega
   · rintro ⟨p, f, hp, hp2, hm⟩
     have h := two_mul_card_of_lieModel_psl_two hp hp2 hm
@@ -238,7 +232,7 @@ theorem ordA_gt (n : ℕ) (hn : 2 ≤ n) : 2520 < ordA 2 (2 ^ n) := by
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  rw [ordA_two]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   have hd3 : Nat.gcd 3 (2 ^ n - 1) ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
   have hdpos : 0 < Nat.gcd 3 (2 ^ n - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hnum : 60480 ≤ (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by

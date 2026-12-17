@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Transvection.Basic
 public import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -15,13 +16,6 @@ variable {k V : Type} [Field k] [AddCommGroup V] [Module k V] [Module.Finite k V
 open scoped Classical in
 @[expose] noncomputable def transvecSL (w : V) (f : Module.Dual k V) : SpecialLinearGroup k V :=
   if h : f w = 0 then ⟨LinearEquiv.transvection h, LinearEquiv.transvection.det_eq_one h⟩ else 1
-
-omit [Module.Finite k V] in
-private lemma add_self_eq_zero_module [CharP k 2] (y : V) : y + y = 0 := by
-  have h2 : ((2 : ℕ) : k) = 0 := CharP.cast_eq_zero k 2
-  calc y + y = (2 : k) • y := (two_smul k y).symm
-    _ = ((2 : ℕ) : k) • y := by rw [← Nat.cast_ofNat (R := k)]
-    _ = 0 := by rw [h2, zero_smul]
 
 omit [Module.Finite k V] in
 theorem transvecSL_apply {w : V} {f : Module.Dual k V} (h : f w = 0) (x : V) :
@@ -37,7 +31,7 @@ private lemma transvecSL_mul_self [CharP k 2] {w : V} {f : Module.Dual k V} (h :
   change transvecSL w f (transvecSL w f x) = x
   rw [transvecSL_apply h, transvecSL_apply h]
   rw [map_add, map_smul, smul_eq_mul, h, mul_zero, add_zero]
-  rw [add_assoc, add_self_eq_zero_module (k := k) (f x • w), add_zero]
+  rw [add_assoc, levi_add_self (K := k) (f x • w), add_zero]
 
 omit [Module.Finite k V] in
 theorem transvecSL_conj (g : SpecialLinearGroup k V) {w : V} {f : Module.Dual k V}
@@ -80,8 +74,8 @@ theorem commutator_transvecSL [CharP k 2] {w v : V} {f f' : Module.Dual k V} (hw
   rw [e3, e2, e1, add_smul]
   have hrearr : (x + f x • v) + (f' x • w + f x • w) + f x • v + f' x • w =
       x + (f x • v + f x • v) + (f' x • w + f' x • w) + f x • w := by abel
-  rw [hrearr, add_self_eq_zero_module (k := k) (f x • v),
-    add_self_eq_zero_module (k := k) (f' x • w)]
+  rw [hrearr, levi_add_self (K := k) (f x • v),
+    levi_add_self (K := k) (f' x • w)]
   simp
 
 omit [Module.Finite k V] in

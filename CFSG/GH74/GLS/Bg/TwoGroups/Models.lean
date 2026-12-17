@@ -133,3 +133,31 @@ noncomputable abbrev SylSU3_4 : Type := ↥sylSU3
     ∃ n : ℕ, 1 ≤ n ∧ Nonempty (T ≃* Multiplicative (ZMod (2 ^ n) × ZMod (2 ^ n)))
 
 end CFSG.GH74.GLS.Bg.TwoGroups
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk5An
+open Equiv
+open Equiv.Perm
+open Nat
+
+public theorem _root_.CFSG.GH74.GLS.IVK.Proofs2.Ivk5An.cycleType_replicate_of_sq {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
+    (h : σ ^ 2 = 1) (k : ℕ) (hs : σ.supportFinset.card = 2 * k) :
+    σ.cycleType = Multiset.replicate k 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h1 := Perm.cycleType_of_pow_prime_eq_one h
+  have h2 := Perm.sum_cycleType σ
+  rw [h1, Multiset.sum_replicate, smul_eq_mul, hs] at h2
+  rw [h1]
+  congr 1
+  omega
+
+end CFSG.GH74.GLS.IVK.Proofs2.Ivk5An
+
+namespace CFSG.GH74.GLS.Bg.TwoGroups.L26
+
+public theorem comm_UT3 {R : Type} [CommRing R] (g h : UT3 R) :
+    g * h * g⁻¹ * h⁻¹ = ⟨0, 0, g.a * h.b - h.a * g.b⟩ := by
+  ext <;> simp only [UT3.mul_def, UT3.inv_def] <;> ring
+
+end CFSG.GH74.GLS.Bg.TwoGroups.L26

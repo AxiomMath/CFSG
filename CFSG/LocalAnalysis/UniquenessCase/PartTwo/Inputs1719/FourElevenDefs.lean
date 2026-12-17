@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 import CFSG.LocalAnalysis.WeakClosure81.InFGroupLargeMembers
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASIn
 
 public section
 

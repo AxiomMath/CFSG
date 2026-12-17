@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSymplectic
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUSpLabels
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -206,26 +207,6 @@ private def cSpC_F (K : Type) [Field K] (m : ℕ) :
 
 private abbrev cSpC_G (K : Type) [Field K] (m : ℕ) : Subgroup (GL (Fin m ⊕ Fin m) K) :=
   LargeEvenSpGroup K m
-
-private theorem cSpC_conj_injective {R : Type} [Group R] (hsimp : IsSimpleGroup R)
-    (hnab : ∃ a b : R, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  obtain ⟨a, b, hab⟩ := hnab
-  have hZ : Subgroup.center R = ⊥ := by
-    rcases hsimp.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-    · exact h
-    · exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a) hab
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hcentral : x ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hconj := congrArg (fun f : MulAut R => f y) hx
-    change x * y * x⁻¹ = y at hconj
-    calc y * x = (x * y * x⁻¹) * x := by rw [hconj]
-      _ = x * y := by group
-  rwa [hZ, Subgroup.mem_bot] at hcentral
 
 private theorem cSpC_sigmaGL_coe {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
     (S : ClSetting K ι) (g : GL ι K) :
@@ -443,7 +424,7 @@ private theorem cSpC_field_case {K : Type} [Field K] [Fintype K] [CharP K 2] {m 
   let κ : ↥Γ →* MulAut R := MulAut.conj.comp π
   have hinjπ : Function.Injective π := (sp_proj_bijective (K := K) m).1
   have hinjconj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    cSpC_conj_injective hsimp hnab
+    conj_injective_of_isSimpleGroup hsimp hnab
   have hinjκ : Function.Injective κ := hinjconj.comp hinjπ
   obtain ⟨σ₀, hσ₀, hfact⟩ := sp_fieldAut_orderOf (K := K) (m := m) (p := p) hm hfF hfo
   have hrange : κ.range = (MulAut.conj : R →* MulAut R).range := by

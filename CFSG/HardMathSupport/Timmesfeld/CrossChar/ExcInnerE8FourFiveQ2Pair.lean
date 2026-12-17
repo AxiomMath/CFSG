@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyStep
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -54,15 +56,13 @@ section PMat
 
 variable {L : Type} [Field L] [CharP L 2]
 
-theorem two_eq_zero_L : (2 : L) = 0 := CharTwo.two_eq_zero
-
 theorem det_Pmat_ne_zero {ζ : Lˣ} (h5 : ζ ^ 5 = 1) (h1 : ζ ≠ 1) :
     (!![1, (ζ : L) ^ 4; 1, (ζ : L)] : Matrix (Fin 2) (Fin 2) L).det ≠ 0 := by
   rw [Matrix.det_fin_two_of]
   intro h
   have h5' : (ζ : L) ^ 5 = 1 := by simpa using congrArg Units.val h5
   have hne : (ζ : L) ≠ 0 := ζ.ne_zero
-  have h2 : (2 : L) = 0 := two_eq_zero_L
+  have h2 : (2 : L) = 0 := RankThree.GF2n.Smith81.seg_two
   have h3 : (ζ : L) ^ 3 = 1 := by
     have : (ζ : L) * ((ζ : L) ^ 3 - 1) = 0 := by linear_combination (-1 : L) * h
     rcases mul_eq_zero.1 this with h0 | h0
@@ -109,7 +109,7 @@ variable {L : Type} [Field L] [CharP L 2]
 @[expose] noncomputable def Cmat (ζ : Lˣ) : SL2 L :=
   ⟨!![(ζ : L) + (ζ : L) ^ 4, 1; 1, 0], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (-1 : L) * (two_eq_zero_L (L := L))⟩
+    linear_combination (-1 : L) * (RankThree.GF2n.Smith81.seg_two (K := L))⟩
 
 theorem coe_Cmat (ζ : Lˣ) :
     ((Cmat ζ : SL2 L) : Matrix (Fin 2) (Fin 2) L) = !![(ζ : L) + (ζ : L) ^ 4, 1; 1, 0] := rfl
@@ -123,7 +123,7 @@ theorem conjSL_Pmat_Cmat {ζ : Lˣ} (h5 : ζ ^ 5 = 1) (h1 : ζ ≠ 1) :
       refine (inv_eq_of_mul_eq_one_right ?_).symm
       rw [← pow_succ, h5]
     rw [this]; simp
-  have h2 : (2 : L) = 0 := two_eq_zero_L
+  have h2 : (2 : L) = 0 := RankThree.GF2n.Smith81.seg_two
   apply conjSL_eq_of
   rw [coe_Pmat, coe_Cmat, coe_HSL, hinv]
   ext i j
@@ -135,7 +135,7 @@ theorem conjSL_Pmat_Cmat {ζ : Lˣ} (h5 : ζ ^ 5 = 1) (h1 : ζ ≠ 1) :
 
 theorem Cmat_pow_four (ζ : Lˣ) (h5 : (ζ : L) ^ 5 = 1) :
     ((ζ : L) + (ζ : L) ^ 4) ^ 4 = (ζ : L) + (ζ : L) ^ 4 := by
-  have h2 : (2 : L) = 0 := two_eq_zero_L
+  have h2 : (2 : L) = 0 := RankThree.GF2n.Smith81.seg_two
   linear_combination ((ζ : L) * ((ζ : L) ^ 10 + (ζ : L) ^ 5 + 1)) * h5 +
     (2 * (ζ : L) ^ 7 + 3 * (ζ : L) ^ 10 + 2 * (ζ : L) ^ 13) * h2
 
@@ -153,7 +153,7 @@ theorem HSL_mem_conj_range
   have h5' : (ζ : L) ^ 5 = 1 := by simpa using congrArg Units.val h5
   obtain ⟨t, ht⟩ := (hK _).2 (Cmat_pow_four ζ h5')
   have h2K : (2 : K₂) = 0 := by
-    have h2L : (2 : L) = 0 := two_eq_zero_L
+    have h2L : (2 : L) = 0 := RankThree.GF2n.Smith81.seg_two
     refine (algebraMap K₂ L).injective ?_
     rw [map_zero, map_ofNat]
     exact h2L

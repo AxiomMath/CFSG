@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeCenter
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoFiveBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupSz32Loc
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -17,13 +20,6 @@ open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.AGLEmbedding.KFactProofs.Sz32Local (Sz32Data)
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor (IsSz32Type sz32_data sz32_outer)
-
-private theorem isSz32Type_of_mulEquiv {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .suzuki 2)
-    {A : Type} [Group A] (e : A ≃* (TauCeti.CFSGIndex.lie d).Group) : IsSz32Type 5 A := by
-  obtain ⟨d, hv⟩ := d
-  have hd' : d = .suzuki 2 := hd
-  subst hd'
-  exact ⟨rfl, hv, ⟨e⟩⟩
 
 theorem sz32_finite_simple_outer
     {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .suzuki 2)
@@ -39,7 +35,7 @@ theorem sz32_finite_simple_outer
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨T⟩ : Nonempty (Sylow 5 A) := inferInstance
   have h25 : 5 ^ 2 ∣ Nat.card A := by rw [(sz32_data A hA T).card_group]; norm_num
-  refine ⟨inferInstance, hs, CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_five h25,
+  refine ⟨inferInstance, hs, nonabelian_of_simple_of_sq_dvd Nat.prime_five h25,
     ?_⟩
   have hO : Nat.card (Outer A) = 5 := sz32_outer A hA
   have : Finite (Outer A) := Nat.finite_of_card_ne_zero (by rw [hO]; norm_num)
@@ -58,7 +54,7 @@ private theorem sz32_normalizer_le {Y : Type} [Group Y] [Finite Y] {K Y₀ E : S
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   set T : Subgroup Y := (R : Subgroup Y) ⊓ K with hTdef
   set C : Subgroup Y := centralizer (K : Set Y) with hCdef
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_self_eq_bot_of_center D.center_eq_bot
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center D.center_eq_bot
   have hTR : T ≤ R := inf_le_left
   have hTK : T ≤ K := inf_le_right
   have hTcard : Nat.card T = 25 := by
@@ -131,7 +127,7 @@ private theorem sz32_normalizer_le {Y : Type} [Group Y] [Finite Y] {K Y₀ E : S
       rw [IsCyclic.exponent_eq_card, D.card_eq] at h1
       norm_num at h1
     obtain ⟨c, hcRC, hc5, hcR⟩ := exists_orderOf_eq_mem_center_of_le_sylow R.isPGroup
-      inf_le_left (self_le_normalizer_inf_normal (N := C)) hRC
+      inf_le_left (self_le_normalizer_inf_normal (L := C)) hRC
     have hcC : c ∈ C := (Subgroup.mem_inf.mp hcRC).2
     have hcR' : c ∈ (R : Subgroup Y) := (Subgroup.mem_inf.mp hcRC).1
     have hzc : ∀ a ∈ zpowers z, ∀ b ∈ zpowers c, a * b = b * a := fun a ha b hb =>
@@ -145,8 +141,8 @@ private theorem sz32_normalizer_le {Y : Type} [Group Y] [Finite Y] {K Y₀ E : S
       sup_le (zpowers_le.mpr (hTR hzT)) (zpowers_le.mpr hcR')
     have h2X : 1 + 1 ≤ CFSG.Open.pRank 5 (zpowers z ⊔ zpowers c) :=
       le_openPRank_sup_of_commute (by norm_num)
-        (CFSG.Open.isElemAbelian_zpowers (hz5 ▸ pow_orderOf_eq_one z))
-        (CFSG.Open.isElemAbelian_zpowers (hc5 ▸ pow_orderOf_eq_one c)) hzc hzcbot
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hz5 ▸ pow_orderOf_eq_one z))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hc5 ▸ pow_orderOf_eq_one c)) hzc hzcbot
         (by rw [Nat.card_zpowers, hz5, pow_one]) (by rw [Nat.card_zpowers, hc5, pow_one]) le_rfl
     have hRX : (R : Subgroup Y) ≤ centralizer ((zpowers z ⊔ zpowers c : Subgroup Y) : Set Y) := by
       rw [← Subgroup.le_centralizer_iff]
@@ -182,7 +178,7 @@ theorem threeFourTwoNoneAt_sz32
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨e⟩ := hKX
   have hK : IsSz32Type 5 K := isSz32Type_of_mulEquiv hd e
-  obtain ⟨T', hT'⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T', hT'⟩ := exists_sylow_inf_normal R K
   have D : Sz32Data K (T' : Subgroup K) := sz32_data K hK T'
   have hN := sz32_normalizer_le R T' hT' D (sz32_outer K hK) hER hE hEc hcore
   left

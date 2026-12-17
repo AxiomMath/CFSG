@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -14,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem isSylowOf_sup_of_odd_of_le_normalizer {P O : Subgroup G} (hP : IsPGroup 2 P)
     (hO : Odd (Nat.card O)) (hPO : P ≤ normalizer (O : Set G)) : IsSylowOf 2 P (P ⊔ O) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinf : O ⊓ P = ⊥ := eq_bot_of_isPGroup_of_odd (hP.to_le inf_le_right)
+  have hinf : O ⊓ P = ⊥ := eq_bot_of_two_group_odd (hP.to_le inf_le_right)
     (hO.of_dvd_nat (card_dvd_of_le inf_le_left))
   rw [isSylowOf_iff]
   refine ⟨le_sup_left, hP, ?_⟩
@@ -47,10 +49,10 @@ theorem exists_mem_normalizer_conj_eq (hΩ : Assumption41 Ω) {S : Subgroup G}
         _ = (h⁻¹ * y * h) * (h⁻¹ * a * h) := h1
         _ = h⁻¹ * (y * a) * h := by group
     exact mul_left_cancel (mul_right_cancel h2)
-  obtain ⟨P, hP, hWP⟩ := exists_isSylowOf_le hW2 hWC
-  obtain ⟨P', hP', hW'P'⟩ := exists_isSylowOf_le (hW2.map _ : IsPGroup 2 W') hW'C
-  obtain ⟨c, hcC, hc⟩ := L26.IsSylowOf.exists_conj_mem hP hP'
-  obtain ⟨S'', hS'', hPS''⟩ := exists_isSylowOf_le hP.isPGroup (le_top : P ≤ ⊤)
+  obtain ⟨P, hP, hWP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hW2 hWC
+  obtain ⟨P', hP', hW'P'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (hW2.map _ : IsPGroup 2 W') hW'C
+  obtain ⟨c, hcC, hc⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hP hP'
+  obtain ⟨S'', hS'', hPS''⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP.isPGroup (le_top : P ≤ ⊤)
   have hconj : AschbacherTightEmbedding.rightConjugate W (h⁻¹ * c) ≤ S'' := by
     intro x hx
     rw [mem_rightConjugate_iff] at hx
@@ -81,7 +83,7 @@ theorem le_sup_oddCoreIn_of_imgOf_le {X V W : Subgroup G} (hVX : V ≤ X)
   have hmem : w⁻¹ * v ∈ oddCoreIn X := ⟨_, hwv, by simp⟩
   have e : v = w * (w⁻¹ * v) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (Subgroup.mem_subgroupOf.mp hw)) (mem_sup_right hmem)
+  exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hw)) (Subgroup.mem_sup_right hmem)
 
 theorem MinCounter.rot_le_sup_oddCoreIn {S : Subgroup G} (hM : MinCounter Ω S) {X : Subgroup G}
     (hX : X ≠ ⊤) (hgen : sSup {L | L ∈ Ω ∧ L ≤ X} = X)
@@ -90,7 +92,7 @@ theorem MinCounter.rot_le_sup_oddCoreIn {S : Subgroup G} (hM : MinCounter Ω S) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hΩ := hM.assumption
   have hWX := sec4W_le_of_omegaD_le hΩ hM.sylow hD
-  obtain ⟨P₀, hP₀, hWP₀⟩ := exists_isSylowOf_le (hM.sylow.isPGroup.to_le (sec4W_le S)) hWX
+  obtain ⟨P₀, hP₀, hWP₀⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (hM.sylow.isPGroup.to_le (sec4W_le S)) hWX
   have hS₀ : IsSylowOf 2 (imgOf X P₀) ⊤ := by
     have := isSylowOf_imgOf hP₀ le_rfl
     rwa [imgOf_self] at this
@@ -121,7 +123,7 @@ theorem MinCounter.mem_normalizer_sup_oddCoreIn {S : Subgroup G} (hM : MinCounte
     obtain ⟨R, hR, hUR, hRW⟩ :=
       exists_isSylowOf_le_normalizer_of_isRot hΩ hS hK hR₀ hU₀ (le_sec4W hUS hU)
     have hKg := hg K ⟨hK, R, hR, hRW⟩
-    exact hM.rot_le_sup_oddCoreIn hX hgen hD hKg.1 (hD _ hKg) (isSylowOf_rightConjugate hR g)
+    exact hM.rot_le_sup_oddCoreIn hX hgen hD hKg.1 (hD _ hKg) (FourEight.isSylowOf_rightConjugate' hR g)
       (hUR.rightConjugate g)
   have hle : AschbacherTightEmbedding.rightConjugate B g ≤ B := by
     have e : AschbacherTightEmbedding.rightConjugate B g =
@@ -142,7 +144,7 @@ theorem exists_conj_mem_normalizer_of_mem_normalizer_sup {X W : Subgroup G} (hW2
   have hWB : IsSylowOf 2 W (W ⊔ oddCoreIn X) :=
     isSylowOf_sup_of_odd_of_le_normalizer hW2 (odd_card_oddCoreIn X) hWO
   obtain ⟨P, hP, hsP⟩ := exists_isSylowOf_normalized hs2 ((zpowers_le).mpr hsB)
-  obtain ⟨b, hbB, hb⟩ := L26.IsSylowOf.exists_conj_mem hWB hP
+  obtain ⟨b, hbB, hb⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hWB hP
   have hb' : b ∈ ((oddCoreIn X ⊔ W : Subgroup G) : Set G) := by
     rw [sup_comm]
     exact hbB

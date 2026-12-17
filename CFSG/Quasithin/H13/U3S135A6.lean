@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.U3S135Gen
 public import CFSG.Quasithin.H13.A6S4V1
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.U3L15Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,11 +28,6 @@ theorem core_trans : ∀ x : P6, ∑ i, Multiplicative.toAdd x i = 0 → x ≠ 1
 theorem inW1_e0123 : InW1 e0123 := by decide
 
 theorem inW1_e45 : InW1 e45 := by decide
-
-theorem swap_mul_swap_mem {a b c d : Fin 6} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin 6) := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  decide
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -78,11 +76,11 @@ theorem setting134_exists_v1 (h12213 : Stmt12_2_13) {T L V : Subgroup G}
     have hX2 : IsPGroup 2 ↥(V ⊓ centralizer (L : Set G)) :=
       IsPGroup.of_card (n := 1) (by rw [hc2, pow_one])
     have hLT : L ⊔ T ≤ normalizer ((V ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
-      sup_le (fun l hl => mem_normalizer_inf (S.frame.L_le hl)
-          (mem_normalizer_centralizer (le_normalizer hl)))
-        (fun t ht => mem_normalizer_inf (S.frame.T_le ht)
-          (mem_normalizer_centralizer (S.T_le_NL ht)))
-    refine (centralizer_le_normalizer_zpowers v).trans ?_
+      sup_le (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.frame.L_le hl)
+          (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer hl)))
+        (fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.frame.T_le ht)
+          (mem_normalizer_centralizer_of_mem_normalizer (S.T_le_NL ht)))
+    refine (ggCentralizer_le_normalizer_zpowers v).trans ?_
     rw [hXv]
     exact normalizer_le_of_uniq S.zv hX2 hLT huniq
   have hx0 : ∑ i, Multiplicative.toAdd (S.frame.ψ ⟨v, hv⟩ : P6) i = 0 :=
@@ -99,7 +97,7 @@ theorem setting134_exists_v1 (h12213 : Stmt12_2_13) {T L V : Subgroup G}
     rw [mem_centralizer_iff]
     intro l hl
     have hc : l * v * l⁻¹ = v := (S.conj_eq_iff ⟨l, S.frame.L_le hl⟩ ⟨v, hv⟩).2
-      (Subtype.ext (by rw [G6.coreAct_coe, h, A6.permAct_allOnes]))
+      (Subtype.ext (by rw [G6.coreAct_coe, h, GC137.permAct_allOnes_eq]))
     calc l * v = l * v * l⁻¹ * l := by group
       _ = v * l := by rw [hc]
   obtain ⟨a, b, c, d, hab, hcd, he⟩ := core_trans _ hx0 hx1 hxΩ
@@ -115,7 +113,7 @@ theorem setting134_exists_v1 (h12213 : Stmt12_2_13) {T L V : Subgroup G}
     · exact inW1_e0123
     · exact inW1_e45
   · have h1 := (mem_normalizer_iff.mp
-      (mem_normalizer_centralizer (le_normalizer (inv_mem hgL))) _).1 hw
+      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer (inv_mem hgL))) _).1 hw
     rwa [show (g : G)⁻¹ * ((g : G) * v * (g : G)⁻¹) * (g : G)⁻¹⁻¹ = v by group] at h1
 
 end CFSG.Quasithin.H13.U3

@@ -19,12 +19,6 @@ theorem card_sq_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) 
     change x * x = a ↔ e x * e x = e a
     rw [← map_mul, e.injective.eq_iff])
 
-theorem card_subtype_le_of_imp {A : Type*} [Finite A] {p q : A → Prop} (h : ∀ a, p a → q a) :
-    Nat.card {a // p a} ≤ Nat.card {a // q a} :=
-  Nat.card_le_card_of_injective (fun a => ⟨a.1, h a.1 a.2⟩) fun a b hab => by
-    simp only [Subtype.mk.injEq] at hab
-    exact Subtype.ext hab
-
 variable [Finite M] (hπ : Function.Surjective π) (hz : ∀ k, π k = 1 ↔ k = 1 ∨ k = z)
 include hπ hz
 

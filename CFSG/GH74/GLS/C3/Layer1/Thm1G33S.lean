@@ -13,13 +13,6 @@ section S
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T V W : Subgroup G} {f z : G}
 
-omit [Finite G] in
-theorem normalizer_conj_mem {V : Subgroup G} {g : G} (hg : g ∈ normalizer (V : Set G)) :
-    (∀ v ∈ V, g * v * g⁻¹ ∈ V) ∧ (∀ v ∈ V, g⁻¹ * v * g ∈ V) := by
-  refine ⟨fun v hv => (Subgroup.mem_normalizer_iff.1 hg v).1 hv, fun v hv => ?_⟩
-  have := (Subgroup.mem_normalizer_iff.1 ((normalizer (V : Set G)).inv_mem hg) v).1 hv
-  simpa using this
-
 theorem Env33.hPker (E : Env33 x y K T V W f z) :
     ∀ p ∈ T ⊓ K, ∀ hp : p ∈ centralizer ({x} : Set G), Back.actHom E.hKN ⟨p, hp⟩ = 1 → p = 1 := by
   intro p hpP hpC hφ
@@ -30,7 +23,7 @@ theorem Env33.hPker (E : Env33 x y K T V W f z) :
     exact hφ
   have h3 := E.hcen h2
   have h4 : (⟨p, hpK⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-  have h5 : p ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
+  have h5 : p ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
   have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K E.hPK.isPGroup
   have h7 : p ∈ (T ⊓ K) ⊓ pPrimeCoreOf 2 K := ⟨hpP, h5⟩
   rw [h6, Subgroup.mem_bot] at h7

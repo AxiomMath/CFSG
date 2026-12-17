@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONan76Loc
 public import CFSG.LocalAnalysis.OddStandard.ONan76Ext
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,34 +16,6 @@ open Subgroup CFSG.ABGLocalTools
 section Conj
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem conj_inv_mem_of_conj_mem {A : Subgroup G} {g : G} (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) :
-    ∀ a ∈ A, g⁻¹ * a * g ∈ A := by
-  have hN := mem_normalizer_of_conj_mem h
-  intro a ha
-  have := (mem_normalizer_iff.1 (inv_mem hN) a).1 ha
-  rwa [inv_inv] at this
-
-omit [Finite G] in
-theorem map_conj_centralizer (x a : G) :
-    (centralizer ({a} : Set G)).map (MulAut.conj x).toMonoidHom =
-      centralizer ({x * a * x⁻¹} : Set G) := by
-  ext y
-  rw [mem_map_conj, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc y * (x * a * x⁻¹) = x * (x⁻¹ * y * x * a) * x⁻¹ := by group
-      _ = x * (a * (x⁻¹ * y * x)) * x⁻¹ := by rw [h]
-      _ = x * a * x⁻¹ * y := by group
-  · intro h
-    calc x⁻¹ * y * x * a = x⁻¹ * (y * (x * a * x⁻¹)) * x := by group
-      _ = x⁻¹ * (x * a * x⁻¹ * y) * x := by rw [h]
-      _ = a * (x⁻¹ * y * x) := by group
-
-theorem isSylowOf_top (P : Sylow 2 G) : IsSylowOf 2 (P : Subgroup G) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine isSylowOf_of_card le_top ?_
-  rw [Sylow.card_eq_multiplicity, card_top]
 
 end Conj
 
@@ -84,9 +59,9 @@ theorem exists_normalizer_conj (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {a g 
     rw [show g * v * g⁻¹ * (g * a * g⁻¹) = g * (v * a) * g⁻¹ by group, hF.V_comm hn1 hv ha]
     group
   have hV2 := hF.V_isPGroup hPs
-  obtain ⟨Q, hQ, hVQ⟩ := exists_isSylowOf_ge hVC hV2
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le hQ hgVC (hV2.map _)
-  obtain ⟨y, -, hy⟩ := exists_conj_le hPs le_top hQ.isPGroup
+  obtain ⟨Q, hQ, hVQ⟩ := EvenSporTransfer.exists_isSylowOf_ge hVC hV2
+  obtain ⟨c, hcC, hc⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hQ hgVC (hV2.map _)
+  obtain ⟨y, -, hy⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hPs le_top hQ.isPGroup
   have hyV : ∀ v ∈ hF.V, y * v * y⁻¹ ∈ hF.V := hF.weakly_closed hn fun v hv => hy v (hVQ hv)
   have hycg : ∀ v ∈ hF.V, y * c * g * v * (y * c * g)⁻¹ ∈ hF.V :=
     hF.weakly_closed hn fun v hv => by
@@ -95,7 +70,7 @@ theorem exists_normalizer_conj (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {a g 
         y * c * g * v * (y * c * g)⁻¹ by
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group] at this
   refine ⟨c * g, fun v hv => ?_, ?_⟩
-  · have h1 := conj_inv_mem_of_conj_mem hyV _ (hycg v hv)
+  · have h1 := conj_mem_inv hyV _ (hycg v hv)
     rwa [show y⁻¹ * (y * c * g * v * (y * c * g)⁻¹) * y = c * g * v * (c * g)⁻¹ by group] at h1
   · have hcw : c * a' = a' * c := mem_centralizer_singleton_iff.1 hcC
     calc c * g * a * (c * g)⁻¹ = c * a' * c⁻¹ := by rw [ha']; group
@@ -110,20 +85,20 @@ theorem exists_extremal (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {a : G} (ha 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn1 : 1 ≤ n := by omega
   set C := centralizer ({a} : Set G) with hC
-  obtain ⟨Q, hQ, hle⟩ := exists_isSylowOf_ge (inf_le_right : hF.P ⊓ C ≤ C)
+  obtain ⟨Q, hQ, hle⟩ := EvenSporTransfer.exists_isSylowOf_ge (inf_le_right : hF.P ⊓ C ≤ C)
     (hPs.isPGroup.to_le inf_le_left)
-  obtain ⟨x, -, hx⟩ := exists_conj_le hPs le_top hQ.isPGroup
+  obtain ⟨x, -, hx⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hPs le_top hQ.isPGroup
   have hVPC : hF.V ≤ hF.P ⊓ C := fun v hv =>
     mem_inf.2 ⟨hF.V_le_P hv, mem_centralizer_singleton_iff.2 (hF.V_comm hn1 hv ha)⟩
   have hxV : ∀ v ∈ hF.V, x * v * x⁻¹ ∈ hF.V :=
     hF.weakly_closed hn fun v hv => hx v (hle (hVPC hv))
   have hQ' := isSylowOf_map_conj hQ x
-  rw [map_conj_centralizer] at hQ'
+  rw [map_conj_cen] at hQ'
   have hle' : Q.map (MulAut.conj x).toMonoidHom ≤
       hF.P ⊓ centralizer ({x * a * x⁻¹} : Set G) := by
     rintro _ ⟨q, hq, rfl⟩
     refine mem_inf.2 ⟨hx q hq, ?_⟩
-    rw [← map_conj_centralizer]
+    rw [← map_conj_cen]
     exact ⟨q, hQ.le hq, rfl⟩
   have heq := hQ'.eq_of_le hle' inf_le_right (hPs.isPGroup.to_le inf_le_left)
   refine ⟨x, hxV, ?_, fun c hc => ?_⟩
@@ -149,9 +124,9 @@ theorem exists_conj_P (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {j g : G}
     rw [show g * u * g⁻¹ * (g * j * g⁻¹) = g * (u * j) * g⁻¹ by group, huj]
     group
   have hV2 := hF.V_isPGroup hPs
-  obtain ⟨Q, hQ, hVQ⟩ := exists_isSylowOf_ge hVC hV2
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le hQ hUC ((hV2.to_le inf_le_left).map _)
-  obtain ⟨d, -, hd⟩ := exists_conj_le hPs le_top hQ.isPGroup
+  obtain ⟨Q, hQ, hVQ⟩ := EvenSporTransfer.exists_isSylowOf_ge hVC hV2
+  obtain ⟨c, hcC, hc⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hQ hUC ((hV2.to_le inf_le_left).map _)
+  obtain ⟨d, -, hd⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hPs le_top hQ.isPGroup
   have hdV : ∀ v ∈ hF.V, d * v * d⁻¹ ∈ hF.V := hF.weakly_closed hn fun v hv => hd v (hVQ hv)
   have hcw : c * w = w * c := mem_centralizer_singleton_iff.1 hcC
   refine ⟨d * c * g, ?_, fun u hu huj => ?_⟩

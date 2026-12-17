@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec10.Item102
 public import CFSG.RankThree.PartTwo.Sec11.Item112
 public import CFSG.RankThree.PartTwo.Sec11.Item116Points
 public import CFSG.RankThree.PartTwo.KFacts.K73L27
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.RankThree.PartTwo.Sec9.Notation
 
 public section
 
@@ -15,30 +21,6 @@ open scoped commutatorElement
 section Lemmas
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_sup_left_eq {Z T X : Subgroup G} (hZT : Z ≤ Subgroup.centralizer (T : Set G))
-    (hZX : Z ≤ Subgroup.centralizer (X : Set G)) :
-    ⁅Z ⊔ T, X⁆ = ⁅T, X⁆ := by
-  apply le_antisymm
-  · rw [Subgroup.commutator_le]
-    intro y hy x hx
-    have hZN : Z ≤ Subgroup.normalizer (T : Set G) :=
-      hZT.trans (Subgroup.centralizer_le_normalizer _)
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right Z T hZN] at hy
-    obtain ⟨z, hz, t, ht, rfl⟩ := hy
-    have hzx : z * x = x * z := (Subgroup.mem_centralizer_iff.mp (hZX hz) x hx).symm
-    have hzt : z * t = t * z := (Subgroup.mem_centralizer_iff.mp (hZT hz) t ht).symm
-    have e : ⁅z * t, x⁆ = ⁅t, x⁆ := by
-      have hc : Commute z (t * x * t⁻¹) :=
-        ((Commute.mul_right (hzt : Commute z t) (hzx : Commute z x)).mul_right
-          (Commute.inv_right (hzt : Commute z t)))
-      rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-      calc z * t * x * (t⁻¹ * z⁻¹) * x⁻¹ = z * (t * x * t⁻¹) * z⁻¹ * x⁻¹ := by group
-        _ = t * x * t⁻¹ * x⁻¹ := by rw [hc.eq, mul_inv_cancel_right]
-    rw [e]
-    exact Subgroup.commutator_mem_commutator ht hx
-  · exact Subgroup.commutator_mono le_sup_right le_rfl
 
 
 omit [Finite G] in
@@ -86,7 +68,7 @@ theorem commutator_commutator_omega_eq {A : Subgroup G} {c : G} {L : Subgroup G}
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have hcA := h.mem_A
   have haA := h.a_mem
-  have hAR := le_of_hyp91 h.toHyp91
+  have hAR := Sec11.Item1133Proof.le_R h.toHyp91
   have hdAL : d ∈ A ⊓ L := by
     rw [hdL]
     exact Subgroup.mem_zpowers d
@@ -141,7 +123,7 @@ theorem commutator_commutator_omega_eq {A : Subgroup G} {c : G} {L : Subgroup G}
     obtain ⟨haN, hout⟩ := h.toHyp81.inducesOuterTheta
     apply hout
     rw [show (⟨a, haN⟩ : Subgroup.normalizer (L : Set G)) = ⟨a, Subgroup.le_normalizer haL⟩ from
-      rfl, Sec11.thetaQuotMulAut_compAction_of_mem L haL]
+      rfl, AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L haL]
     exact ⟨_, rfl⟩
   have haN : a ∈ Subgroup.normalizer (L : Set G) := h.toHyp81.a_mem_normalizer
   have hEL : KFacts.eBase e a ≤ L := by
@@ -353,7 +335,7 @@ theorem zpowers_eq_of_conj_eq {c d g' : G} {R : Subgroup G}
       rw [Subgroup.card_map_of_injective (MulEquiv.injective _), hR.card_eq, hcardHd])
   obtain ⟨n, hnHd, hn⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hRd' hR'syl
   have hzN : g'⁻¹ * n ∈ Subgroup.normalizer (R : Set G) := by
-    apply Sec11.mem_normalizer_of_forall_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro r hr
     have h1 : g' * r * g'⁻¹ ∈ R.map (MulAut.conj g').toMonoidHom := ⟨r, hr, rfl⟩
     have h2 := (hn _).mp h1
@@ -375,31 +357,6 @@ end Lemmas
 section NotMem
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_mem_of_sec10Std {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G}
-    (h : Sec10Std G A c L a R) : c ∉ L := by
-  intro hcL
-  have hc3 : c ^ 3 = 1 := h.mem_partTwoF.1.2 c h.mem_A
-  have hLc : L ≤ Subgroup.centralizer ({c} : Set G) := by
-    obtain ⟨L', -, rfl⟩ := h.mem_thetaComponentsAt
-    exact Subgroup.map_subtype_le _
-  obtain ⟨eL⟩ := h.iso
-  have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot (eL.trans (Sec4.projSLEquivPSL _))
-      (CFSG.GorensteinWalter.psl2_center_eq_bot _)
-  have hcen : ((⟨c, hcL⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) ∈
-      Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) := by
-    rw [Subgroup.mem_center_iff]
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H y =>
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-      congr 1
-      apply Subtype.ext
-      exact Subgroup.mem_centralizer_singleton_iff.mp (hLc y.2)
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
-  have hθ : c ∈ inSubgroup (aschbacherSolvableCore 3) L := ⟨_, hcen, rfl⟩
-  exact h.ne_one (Sec11.eq_one_of_mem_inSubgroup_theta hθ hc3)
 
 end NotMem
 
@@ -443,7 +400,7 @@ theorem item103_of (h97 : Sec9.Item97) (h102 : Item102) : Item103 := by
     change ℓ * g * c * (ℓ * g)⁻¹ = ℓ * (g * c * g⁻¹) * ℓ⁻¹
     group
   have heq := zpowers_eq_of_conj_eq h.isSylowOf hRd hNR hg'
-  apply not_mem_of_sec10Std h
+  apply Sec10Std.c_not_mem_L h
   exact Subgroup.zpowers_le.mpr hdLL (heq ▸ Subgroup.mem_zpowers c)
 
 end CFSG.RankThree.PartTwo.Sec10

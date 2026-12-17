@@ -1,31 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 open Subgroup
 
 namespace CFSG.OddStandard.SmallF3.Omega
-
-private lemma inf_eq_bot_of_isPGroup_two_of_odd {X : Type} [Group X] {V Ob : Subgroup X}
-    (hV : IsPGroup 2 V) (hodd : Odd (Nat.card Ob)) : V ⊓ Ob = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  obtain ⟨hxV, hxO⟩ := Subgroup.mem_inf.1 hx
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf (p := 2) (G := ↥V)).1 hV ⟨x, hxV⟩
-  have hkx : orderOf x = 2 ^ k := by
-    rw [Subgroup.orderOf_coe (⟨x, hxV⟩ : V), hk]
-  have hdvd : 2 ^ k ∣ Nat.card Ob := by
-    rw [← hkx]
-    exact Subgroup.orderOf_dvd_natCard Ob hxO
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.2 hodd)
-      (even_iff_two_dvd.2 (dvd_trans (dvd_pow_self 2 hk0) hdvd))
-  rw [hk0, pow_zero] at hkx
-  exact orderOf_eq_one_iff.1 hkx
 
 private lemma card_sup_eq_mul_of_inf_eq_bot {X : Type} [Group X] {V Ob : Subgroup X}
     [Ob.Normal] (hdisj : V ⊓ Ob = ⊥) :
@@ -41,14 +24,6 @@ private lemma card_sup_eq_mul_of_inf_eq_bot {X : Type} [Group X] {V Ob : Subgrou
 private lemma map_conj_eq_self_of_mem {X : Type} [Group X] {V : Subgroup X} {v : X}
     (hv : v ∈ V) : V.map (MulAut.conj v).toMonoidHom = V :=
   (Subgroup.mem_normalizer_iff_map_conj_eq).1 (Subgroup.le_normalizer hv)
-
-private lemma map_conj_mul {X : Type} [Group X] (V : Subgroup X) (a b : X) :
-    V.map (MulAut.conj (a * b)).toMonoidHom =
-      (V.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 private lemma coe_smul_sylow {X : Type} [Group X] {K : Subgroup X} (c : ↥K)
     (Q : Sylow 2 ↥K) :
@@ -70,7 +45,7 @@ theorem exists_mul_mem_normalizer {X : Type} [Group X] [Finite X] {V Ob : Subgro
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nonempty V := ⟨1⟩
-  have hdisj : V ⊓ Ob = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hV hodd
+  have hdisj : V ⊓ Ob = ⊥ := inf_eq_bot_of_isPGroup_two hV hodd
   have hcardK : Nat.card (V ⊔ Ob : Subgroup X) = Nat.card V * Nat.card Ob :=
     card_sup_eq_mul_of_inf_eq_bot hdisj
   have hVrel : V.relIndex (V ⊔ Ob) = Nat.card Ob := by
@@ -129,10 +104,10 @@ theorem exists_mul_mem_normalizer {X : Type} [Group X] [Finite X] {V Ob : Subgro
     (Subgroup.mem_sup_of_normal_left (s := Ob) (t := V)).1 hc_mem
   have hconj_o : V.map (MulAut.conj o).toMonoidHom = V.map (MulAut.conj y).toMonoidHom := by
     rw [← hov] at hconjX
-    rwa [map_conj_mul V o v, map_conj_eq_self_of_mem hv] at hconjX
+    rwa [conj_map_mul V o v, map_conj_eq_self_of_mem hv] at hconjX
   refine ⟨o, ho, (Subgroup.mem_normalizer_iff_map_conj_eq).2 ?_⟩
   show V.map (MulAut.conj (o⁻¹ * y)).toMonoidHom = V
-  rw [map_conj_mul V o⁻¹ y, ← hconj_o, ← map_conj_mul V o⁻¹ o, inv_mul_cancel]
+  rw [conj_map_mul V o⁻¹ y, ← hconj_o, ← conj_map_mul V o⁻¹ o, inv_mul_cancel]
   exact map_conj_eq_self_of_mem (V := V) (v := 1) V.one_mem
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -27,7 +27,7 @@ theorem exists_rootDiagUnit_mul_of_mem_levi_sup_diag {F : Type} [Field F] (σ : 
   have hDnorm : D ≤ Subgroup.normalizer (SA : Set (ModGL TwistTag.E6.tag F)) := by
     rw [Subgroup.le_normalizer_iff]
     rintro _ ⟨b, rfl⟩ g hg
-    exact RootTorus.conj_rootDiagUnit_mem_subsystemGroup (TwistTag.E6.orbitUnion J) b hg
+    exact K155X.rootDiagUnit_conj_mem_subsystemGroup (TwistTag.E6.orbitUnion J) b hg
   have hlev : graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J ≤ D ⊔ SA := by
     refine (inf_le_left : graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom J ≤
       parabolicLevi TwistTag.E6.tag F (TwistTag.E6.orbitUnion J)).trans ?_

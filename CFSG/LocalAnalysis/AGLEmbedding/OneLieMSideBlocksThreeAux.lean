@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.ConjPowInjective
 import CFSG.LocalAnalysis.AGLEmbedding.TwoLocalPairBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -76,12 +77,6 @@ end Core
 section Conjugates
 
 omit [Finite G] in
-theorem injective_map_conj_pow {L : Subgroup G} {t : G} {m : ℕ}
-    (hmove : ∀ a : ℕ, 0 < a → a < m → t ^ a ∉ Subgroup.normalizer (L : Set G)) :
-    Function.Injective fun i : Fin m => L.map (MulAut.conj (t ^ (i : ℕ))).toMonoidHom :=
-  injective_map_conj_pow_of_forall_lt hmove
-
-omit [Finite G] in
 theorem conj_mem_blockCentralizer_map {M L : Subgroup G} {g x : G} (hg : g ∈ M)
     (hx : x ∈ blockCentralizer M L) :
     g * x * g⁻¹ ∈ blockCentralizer M (L.map (MulAut.conj g).toMonoidHom) := by
@@ -111,7 +106,7 @@ theorem map_conj_inf_blockCentralizer {M L Z : Subgroup G} {g : G} (hg : g ∈ M
     exact ⟨(Subgroup.mem_normalizer_iff.mp hgZ x).mp hxZ, conj_mem_blockCentralizer_map hg hxC⟩
   · rintro x ⟨hxZ, hxC⟩
     have hL : (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = L := by
-      rw [← map_conj_mul_eq, inv_mul_cancel]
+      rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, inv_mul_cancel]
       ext y
       simp
     have h1 := conj_mem_blockCentralizer_map (M.inv_mem hg) hxC

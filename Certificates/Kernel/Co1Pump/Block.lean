@@ -99,16 +99,13 @@ universe u
   S < 2 ^ 2 ^ 24 ∧ ∀ q < 2 ^ 24, S.testBit q = true →
     Back (vecMulN 24 cY.toArray) (vecMulN 24 cT.toArray) 2 q
 
-theorem ch36909strict {α : Sort u} (y : Nat) (k : Nat → α) : strict y k = k y := by
-  cases y <;> rfl
-
 theorem ch36909mapRevK {α : Sort u} (f : Nat → Nat) :
     ∀ (xs acc : List Nat) (k : List Nat → α), mapRevK f xs acc k = k (mapRevK f xs acc id)
   | [], _, _ => rfl
   | x :: xs, acc, k => by
     change strict (f x) (fun y => mapRevK f xs (y :: acc) k) =
       k (strict (f x) fun y => mapRevK f xs (y :: acc) id)
-    rw [ch36909strict, ch36909strict]
+    rw [CFSG.KS.F2Set24.strict_eq, CFSG.KS.F2Set24.strict_eq]
     exact ch36909mapRevK f xs _ k
 
 theorem ch36909prepK {α : Sort u} (pms : List Nat) :
@@ -120,7 +117,7 @@ theorem ch36909prepK {α : Sort u} (pms : List Nat) :
         prepK pms ops ((s, m) :: acc) k) =
       k (strict (opMask pms o) fun m => strict (Nat.shiftLeft 1 o.1) fun s =>
         prepK pms ops ((s, m) :: acc) id)
-    rw [ch36909strict, ch36909strict, ch36909strict, ch36909strict]
+    rw [CFSG.KS.F2Set24.strict_eq, CFSG.KS.F2Set24.strict_eq, CFSG.KS.F2Set24.strict_eq, CFSG.KS.F2Set24.strict_eq]
     exact ch36909prepK pms ops _ k
 
 theorem ch36909ctx1 {α : Sort u} (ops : List (Nat × Nat)) (F : List (Nat × Nat) → α) :
@@ -172,7 +169,7 @@ theorem ch36909go_inv {bs : List Bool} (hY : ∀ S, ch36909I S → ch36909I (Nat
   | cons b bs ih =>
     intro S hS
     change ch36909I (strict (Nat.lor S (img (ch36909sel b) S)) (ch36909go bs))
-    rw [ch36909strict]
+    rw [CFSG.KS.F2Set24.strict_eq]
     cases b
     · exact ih _ (hT S hS)
     · exact ih _ (hY S hS)

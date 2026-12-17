@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.Quasithin.C24Eight.A5Sylow
 open Equiv Perm
 
 abbrev A5 : Type := alternatingGroup (Fin 5)
-
-theorem pow_four_imp_pow_two :
-    ∀ σ : Perm (Fin 5), sign σ = 1 → σ ^ 4 = 1 → σ ^ 2 = 1 := by
-  decide +kernel
 
 theorem card_square_one_le :
     ∀ ω : Fin 5, (Finset.univ.filter (fun σ : Perm (Fin 5) =>

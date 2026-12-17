@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB3L32
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +92,7 @@ theorem card_eq_nine (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) : Nat.car
 
 theorem injOn (c : Ctx3 T L I H B t Ψ α ψ) {b : G} (hb : b ∈ B) (hb0 : b ∈ fsuL0 T L)
     (h : Ψ ⟨b, hb0⟩ = 1) : b = 1 :=
-  eq_one_of_mem_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ((c.hC.ker _).mp h)
+  F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ((c.hC.ker _).mp h)
     (c.odd_of_mem hb)
 
 theorem card_img (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) : Nat.card (imgIn Ψ B) = 9 := by

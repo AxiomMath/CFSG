@@ -50,10 +50,6 @@ theorem Umat_isDyM (c : ShortIdx) : IsDyM (Umat c) := fun i j =>
 
 theorem two_mem_dyadic' : (2 : ℚ) ∈ dyadic := natCast_mem dyadic 2
 
-theorem inv_two_mem_dyadic' : (2 : ℚ)⁻¹ ∈ dyadic := by
-  have h := inv_two_pow_mem_dyadic 1
-  rwa [pow_one] at h
-
 theorem gmulA_isDyM {u v : SpaceB} (hu : IsDyadicVec u) (hv : IsDyadicVec v) :
     IsDyM (gmulA u v) := by
   have hAu : IsDyM (Am u) := hu.1
@@ -65,7 +61,7 @@ theorem gmulA_isDyM {u v : SpaceB} (hu : IsDyadicVec u) (hv : IsDyadicVec v) :
     (IsDyM.smul (isDyM_sum _ fun c _ => (Umat_isDyM c).smul
       (mul_mem (hu.2.1 c) (hv.2.1 c))) inv_eight_mem_dyadic)).add
     (isDyM_one.smul (div_eight_mem_dyadic (hNu.transpose.mul hNv).trace_mem))).add
-    (IsDyM.smul ((hNu.transpose.mul hNv).add (hNv.transpose.mul hNu)) inv_two_mem_dyadic')
+    (IsDyM.smul ((hNu.transpose.mul hNv).add (hNv.transpose.mul hNu)) CFSG.Monster.Griess.two_mem_dyadic_inv)
 
 theorem gmulX_mem_dyadic {u v : SpaceB} (hu : IsDyadicVec u) (hv : IsDyadicVec v) (c : ShortIdx) :
     gmulX u v c ∈ dyadic := by
@@ -105,15 +101,6 @@ theorem gmul_mem_BR {u v : SpaceB} (hu : u ∈ BR) (hv : v ∈ BR) : gmul u v �
     rw [transpose_smul, transpose_one]⟩
 
 @[expose] noncomputable def oneB : SpaceB := inA quarterI
-
-theorem uQ_dotProduct_self (c : ShortIdx) : uQ c ⬝ᵥ uQ c = 32 := by
-  have h : normSq (uvec c) = 32 := (mem_minVecs_iff.1 (uvec_mem c)).2
-  unfold uQ dotProduct
-  have h' : ((∑ i, uvec c i * uvec c i : ℤ) : ℚ) = 32 := by
-    rw [show (∑ i, uvec c i * uvec c i) = normSq (uvec c) from rfl, h]
-    norm_num
-  push_cast at h'
-  exact h'
 
 theorem qf_quarterI (c : ShortIdx) : qf c (quarterI : Matrix (Fin 24) (Fin 24) ℚ) = 8 := by
   change qf c ((4 : ℚ)⁻¹ • (1 : Matrix (Fin 24) (Fin 24) ℚ)) = 8

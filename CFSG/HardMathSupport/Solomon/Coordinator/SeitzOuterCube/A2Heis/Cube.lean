@@ -144,12 +144,6 @@ section Orbits
 
 variable {σ : F ≃+* F} {lam ω : Fˣ}
 
-theorem pow_smul_eq_self {G α : Type*} [Group G] [MulAction G α] {g : G} {x : α}
-    (h : g • x = x) (n : ℕ) : g ^ n • x = x := by
-  induction n with
-  | zero => rw [pow_zero, one_smul]
-  | succ n ih => rw [pow_succ, mul_smul, h, ih]
-
 theorem ncard_orbit_le_three {G α : Type*} [Group G] [MulAction G α] (B : Subgroup G) (x : α)
     (c : G) (hc : c ^ 3 = 1) (h : ∀ b ∈ B, ∃ m : ℕ, b • x = c ^ m • x) :
     (MulAction.orbit B x).ncard ≤ 3 := by

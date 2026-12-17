@@ -22,7 +22,7 @@ theorem lem12221_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) : Lem12221 := by
   have hIH : I ≤ H := by
     rw [hI]
     refine sup_le (hVT.trans hTH) fun y hy => ?_
-    rw [Lem21Post.mem_conjugate_iff] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have hy' : h⁻¹ * (h * y * h⁻¹) * h ∈ H :=
       H.mul_mem (H.mul_mem (H.inv_mem hhH) ((hVT.trans hTH) hy)) hhH
     simpa [mul_assoc] using hy'

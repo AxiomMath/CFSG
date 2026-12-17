@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BEmb
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BTr
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BRows
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BGL
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree_2
 
 public section
 
@@ -33,31 +37,6 @@ theorem card_blockU_of_isLin2Type {K : Subgroup G} {n : ℕ} (h : IsLin2Type K n
     rw [show Nat.card (Multiplicative (Fin 2 → F)) = Nat.card (Fin 2 → F) from rfl, Nat.card_fun,
       Nat.card_fin, Nat.card_eq_fintype_card, hF, ← pow_mul, mul_comm]
   rw [h1, h3, h2]
-
-omit [Finite G] in
-theorem le_normalizer_blockZ' (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (blockZ K : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp
-    (le_normalizer_commutator_of (le_normalizer_pCoreOf 2 K) Subgroup.le_normalizer hk) x
-  have h2 : x ∈ Subgroup.centralizer (K : Set G) ↔
-      k * x * k⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-    simp only [Subgroup.mem_centralizer_iff]
-    constructor
-    · intro hc y hy
-      have h3 := hc (k⁻¹ * y * k) (mul_mem (mul_mem (inv_mem hk) hy) hk)
-      calc y * (k * x * k⁻¹) = k * ((k⁻¹ * y * k) * x) * k⁻¹ := by group
-        _ = k * (x * (k⁻¹ * y * k)) * k⁻¹ := by rw [h3]
-        _ = k * x * k⁻¹ * y := by group
-    · intro hc y hy
-      have h3 := hc (k * y * k⁻¹) (mul_mem (mul_mem hk hy) (inv_mem hk))
-      calc y * x = k⁻¹ * ((k * y * k⁻¹) * (k * x * k⁻¹)) * k := by group
-        _ = k⁻¹ * ((k * x * k⁻¹) * (k * y * k⁻¹)) * k := by rw [h3]
-        _ = x * y := by group
-  simp only [blockZ, Subgroup.mem_inf]
-  exact ⟨fun h => ⟨h1.mp h.1, h2.mp h.2⟩, fun h => ⟨h1.mpr h.1, h2.mpr h.2⟩⟩
 
 omit [Finite G] in
 theorem pCore_eq_subgroupOf {B Q : Subgroup G} (hQ : pCoreOf 2 B = Q) :
@@ -133,25 +112,6 @@ theorem card_pCore_modO2Image_eq_one {H B : Subgroup G} (hBH : B ≤ H)
     have := Nat.eq_of_mul_eq_mul_right hpos (h1.trans (by ring))
     exact this
   exact Nat.eq_of_mul_eq_mul_left hposq (this.trans (mul_one _).symm)
-
-omit [Finite G] in
-theorem eq_top_of_isPGroup_quotient [Finite G] {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
-    (N : Subgroup ↥L) [N.Normal] (hN : IsPGroup 2 (↥L ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have hnt : Nontrivial (↥L ⧸ N) := by
-    rw [← not_subsingleton_iff_nontrivial]
-    intro hs
-    apply hne
-    rw [eq_top_iff]
-    intro x _
-    rw [← QuotientGroup.eq_one_iff]
-    exact Subsingleton.elim _ _
-  have hLp : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hperf
-  have hQp : Group.IsPerfect (↥L ⧸ N) := inferInstance
-  have := Fintype.ofFinite (↥L ⧸ N)
-  have : Group.IsNilpotent (↥L ⧸ N) := hN.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent (↥L ⧸ N) inferInstance
 
 end Helpers
 
@@ -297,14 +257,14 @@ theorem stmt5_2_8_blocks_of
   · exact (false_of_a312C2_of_simple hExc hD hO2B hC2).elim
   have hdvd6 : Nat.card ↥(modO2Image H' Kh) ∣ 20158709760 := by
     rcases hQcard with hQ | hQ
-    · exact (hLdvd 4 hQ).trans (by rw [card_GL4_two]; decide)
-    · exact (hLdvd 6 hQ).trans (by rw [card_GL6_two])
+    · exact (hLdvd 4 hQ).trans (by rw [card_GL_four_two]; decide)
+    · exact (hLdvd 6 hQ).trans (by rw [card_GL_six])
   rcases hL7 with hA | hHt | hX
   rotate_left
   ·
     exfalso
     rcases hQcard with hQ | hQ
-    · exact false_of_hat7_dvd_gl4 ((hLdvd 4 hQ).trans (by rw [card_GL4_two])) hHt
+    · exact false_of_hat7_dvd_gl4 ((hLdvd 4 hQ).trans (by rw [card_GL_four_two])) hHt
     · exact hHat φ.range (IsHat.of_mulEquiv eLφ hHt) ↥(Q.subgroupOf Kh) hN2
         (by rw [hNcard, hQ]) φ.range.subtype φ.range.subtype_injective
   · exact (false_of_dvd_gl6 hdvd6 hX).elim
@@ -371,7 +331,7 @@ theorem stmt5_2_8_blocks_of
       rw [hQ4] at this
       norm_num at this
   have hpKh : CFSG.pCore 2 ↥Kh = Q.subgroupOf Kh := pCore_eq_subgroupOf hQKh
-  refine ⟨⟨fun N _ hN => eq_top_of_isPGroup_quotient hKh.1.2.1.2.1 N hN, hCh, ?_, ?_, ?_⟩,
+  refine ⟨⟨fun N _ hN => noTwoQuotient_of_perfect hKh.1.2.1.2.1 N hN, hCh, ?_, ?_, ?_⟩,
     ⟨αKh, hαKhs, hαKhk.trans hpKh.symm⟩, ?_⟩
   · rw [hUKh, show blockQ Kh = Q from hQKh]
     refine ⟨le_inf le_rfl fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>

@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item162Res7ProofNormSolv
 import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
 import CFSG.GroupTheory.PGroupFixedPointCongruence
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Gen
+import CFSG.Shared.Certificates.Kernel.Misc.Perm.J2Fam
 
 public section
 
@@ -60,13 +61,6 @@ private theorem card_modEq_card_inf_centralizer {G : Type*} [Group G] [Finite G]
   rw [← e]
   exact hH.card_modEq_card_fixedPoints R
 
-private theorem ne_of_eqA_eq_false {t u : Array ℕ} {g h : GJ} (ht : Rep 315 t g.1)
-    (hu : Rep 315 u h.1) (he : CFSG.Monster.B.Co2.Native.eqA 315 t u = false) : g ≠ h :=
-  fun hgh => by
-    have := (eqA_iff ht hu).2 (congrArg Subtype.val hgh)
-    rw [he] at this
-    exact Bool.false_ne_true this
-
 private theorem card_kleinSub_eq_four {G : Type*} [Group G] {a b : G} {ha : a * a = 1}
     {hb : b * b = 1} {hab : a * b = b * a} (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
     Nat.card (kleinSub ha hb hab) = 4 := by
@@ -89,14 +83,14 @@ private theorem card_kleinSub_eq_four {G : Type*} [Group G] {a b : G} {ha : a * 
 private theorem card_W
     (i : Fin 3) : Nat.card (WJ i) = 4 := by
   have hne : wJ i 0 ≠ wJ i 1 :=
-    ne_of_eqA_eq_false (rep_w i 0) (rep_w i 1) (by simpa using (chkW_parts i).2.2.2.1)
+    AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false (rep_w i 0) (rep_w i 1) (by simpa using (chkW_parts i).2.2.2.1)
   exact card_kleinSub_eq_four (w_ne_one i 0) (w_ne_one i 1) hne
 
 private theorem card_V :
     Nat.card VJ = 4 := by
   obtain ⟨-, -, -, -, -, -, -, h7, h8, -⟩ := local45
-  have hv2 : v2J ≠ 1 := ne_of_eqA_eq_false rep_v2 rep_one (by simpa using h7)
-  have hne : v1J ≠ v2J := ne_of_eqA_eq_false rep_v1 rep_v2 (by simpa using h8)
+  have hv2 : v2J ≠ 1 := AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rep_v2 rep_one (by simpa using h7)
+  have hne : v1J ≠ v2J := AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rep_v1 rep_v2 (by simpa using h8)
   exact card_kleinSub_eq_four v1_ne_one hv2 hne
 
 private theorem card_Vk
@@ -208,7 +202,7 @@ private theorem isSolvable_normalizer_of_card
 
 private theorem card_centralizer_v1 :
     Nat.card (centralizer ({v1J} : Set GJ)) = 240 := by
-  rw [centralizer_v1, card_subOf (by decide) enum45.2.2.2.2.1 gensCv_spec, enum45.2.2.2.2.2.1]
+  rw [centralizer_v1, card_subOf (by decide) enum45.2.2.2.2.1 CertificateChecks.KernelMisc.J2Cent.gensCv_spec, enum45.2.2.2.2.2.1]
 
 private theorem card_centralizer_of_mem_V
     {v : GJ} (hv : v ∈ VJ) (hv1 : v ≠ 1) :
@@ -479,23 +473,6 @@ private theorem four_of_GJ
     have : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot K).2 hK1
     exact Group.IsPerfect.not_isSolvable K hsol
 
-private theorem exists_mulEquiv_E0
-    {Γ : Type} [Group Γ]
-    (hΓ : Nonempty (Γ ≃* CFSG.Blueprint.NativeSporadic.J2)) {E : Subgroup Γ}
-    (hE9 : Nat.card E = 9) : ∃ ε : Γ ≃* GJ, E.map ε.toMonoidHom = E0 := by
-  obtain ⟨e⟩ := hΓ
-  let ε₀ : Γ ≃* GJ := e.trans CFSG.ComponentClassification.J2Cover.nativeEquivP
-  have hcard : Nat.card (E.map ε₀.toMonoidHom) = 9 := by
-    rw [Subgroup.card_map_of_injective ε₀.injective, hE9]
-  have hE0 : Nat.card E0 = 9 := by rw [card_E0]; norm_num
-  obtain ⟨g, hg⟩ := KFacts.KS14.Native.j2_exists_conjugate_of_card_nine
-    ⟨CFSG.ComponentClassification.J2Cover.nativeEquivP.symm⟩ hcard hE0
-  refine ⟨ε₀.trans (MulAut.conj g⁻¹), ?_⟩
-  have e1 : (ε₀.trans (MulAut.conj g⁻¹)).toMonoidHom =
-      (MulAut.conj g⁻¹).toMonoidHom.comp ε₀.toMonoidHom := rfl
-  rw [e1, ← Subgroup.map_map]
-  exact hg.symm
-
 end Model
 
 open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 in
@@ -522,7 +499,7 @@ theorem ks154J2Four :
     rw [hE₉def, Subgroup.card_map_of_injective E.subtype_injective, hE₉']
     norm_num
   have hE₉E : E₉ ≤ E := Subgroup.map_subtype_le _
-  obtain ⟨ε, hε⟩ := exists_mulEquiv_E0 hΓ hE₉9
+  obtain ⟨ε, hε⟩ := KFacts.KS166.exists_mulEquiv_E0 hΓ hE₉9
   have hN : (normalizer (R : Set Γ)).map ε.toMonoidHom =
       normalizer ((R.map ε.toMonoidHom : Subgroup GJ) : Set GJ) :=
     Subgroup.map_equiv_normalizer_eq R ε

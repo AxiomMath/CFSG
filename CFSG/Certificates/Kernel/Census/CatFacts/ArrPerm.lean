@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallArrChecks
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallNoNilpCheck
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Gen
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 

@@ -215,7 +215,7 @@ public theorem section14_typeIASet_ncard_eq_kernel_sub_one_of_typeI
         ext g
         simp [Section7.puncturedSubgroupSet, section16NonidentityElements]
   rw [← Nat.card_coe_set_eq, hA]
-  exact Section13.section13_natCard_puncturedSubgroupSet K
+  exact Section13.hypothesis_13_1_natCard_puncturedSubgroupSet K
 
 public theorem section14_normalizedSupportEnergy_principal
     {G : Type u} [Group G] [Finite G]
@@ -548,7 +548,7 @@ public theorem section14_theorem_14_11_4_projectionData_source_bridge
       (insert (Section1.inducedCF (K.subgroupOf M)
         (Section1.principalCharacter (K.subgroupOf M))) Mfam)
     exact
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -620,7 +620,7 @@ public theorem section14_theorem_14_11_4_lower_bound_source_bridge
       Section7.inducedFamilyNotation (K.subgroupOf M) MfullFam := by
     dsimp [MfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -1012,7 +1012,7 @@ public theorem section14_theorem_14_11_4_Ppunctured_cardinality_source_bridge
       (Nat.card (conjugatesOfPuncturedSubgroup P) : ℝ) / (Nat.card G : ℝ) =
         ((Nat.card P - 1 : ℕ) : ℝ) /
           ((Nat.card P : ℝ) * (u : ℝ) * (q : ℝ)) := by
-    rw [hratio, Section13.section13_natCard_puncturedSubgroupSet P, hS_card]
+    rw [hratio, Section13.hypothesis_13_1_natCard_puncturedSubgroupSet P, hS_card]
     simp [Nat.cast_mul, mul_assoc]
   -- for the S-side core `P`.
   exact le_of_eq hfinal
@@ -1055,7 +1055,7 @@ public theorem section14_theorem_14_11_4_Qpunctured_cardinality_source_bridge
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d := hctx.1
   have hsrcT : Section13.hypothesis_13_1_sourceData
       Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS q p v u d c :=
-    section14_hypothesis_13_1_sourceData_swap hsrc
+    Section13.section13_hypothesis_13_1_sourceData_swap hsrc
   have hDbot : D = ⊥ :=
     section14_C_eq_bot_of_pf13_12_source hsrcT
   have hTTypeP : Section8.typePDefinitionData Tmax Q V W2 W1 := by
@@ -1120,7 +1120,7 @@ public theorem section14_theorem_14_11_4_Qpunctured_cardinality_source_bridge
       (Nat.card (conjugatesOfPuncturedSubgroup Q) : ℝ) / (Nat.card G : ℝ) =
         ((Nat.card Q - 1 : ℕ) : ℝ) /
           ((Nat.card Q : ℝ) * (v : ℝ) * (p : ℝ)) := by
-    rw [hratio, Section13.section13_natCard_puncturedSubgroupSet Q, hT_card]
+    rw [hratio, Section13.hypothesis_13_1_natCard_puncturedSubgroupSet Q, hT_card]
     simp [Nat.cast_mul, mul_assoc]
   exact le_of_eq hfinal
 
@@ -1432,7 +1432,7 @@ public theorem section14_kernel_card_ne_one_of_frobeniusJoin
   let S : Subgroup G := K ⊔ R
   let Ksub : Subgroup S := K.subgroupOf S
   have hcardKsub : Nat.card Ksub = Nat.card K :=
-    natCard_subgroupOf_eq K S le_sup_left
+    rankThree_card_subgroupOf_eq K S le_sup_left
   have hKsub_ne_bot : Ksub ≠ ⊥ :=
     IsFrobeniusGroupWithKernelComplement.kernel_ne_bot hfrob
   intro hcard
@@ -1501,7 +1501,7 @@ public theorem section14_theorem_14_11_4_u_odd_source_bridge
       Smax Tmax W W1 W2 P Q U V C D L H Sfam Tfam τS τT
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL p q u v c d hctx h143
   rcases hcase97 with ⟨_hC, hpPrime, hqPrime, _hcop, hdivGeom⟩
-  have h2q : 2 < q := section14_two_lt_q_of_sourceData hctx
+  have h2q : 2 < q := section14_theorem_14_7_two_lt_q_of_sourceData hctx
   have hqOdd : Odd q := hqPrime.odd_of_ne_two (ne_of_gt h2q)
   have hpOdd : Odd p := hpPrime.odd_of_ne_two (ne_of_gt (lt_trans h2q hctx.2))
   have hgeomOdd : Odd ((p ^ q - 1) / (p - 1)) :=
@@ -1567,7 +1567,7 @@ public theorem section14_theorem_14_11_4_v_le_pq_source_inputs_bridge
     intro hu1
     exact (section14_kernel_card_ne_one_of_frobeniusJoin U W1 hUfrob)
       (hUcard_eq.trans hu1)
-  have h2q : 2 < q := section14_two_lt_q_of_sourceData hctx
+  have h2q : 2 < q := section14_theorem_14_7_two_lt_q_of_sourceData hctx
   rcases section14_context_primes_of_sourceData hctx with ⟨_hpPrime, hqPrime⟩
   have hqOdd : Odd q := hqPrime.odd_of_ne_two (ne_of_gt h2q)
   exact section14_two_mul_lt_of_odd_and_dvd_sub_one hdiv huOdd hU_ne_one hqOdd
@@ -1615,7 +1615,7 @@ public theorem section14_theorem_14_11_4_v_le_pq_source_bridge
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL
       M K V Mfam τM τM₁ ψ βM p q u v c d hctx h143 h1410 hKV with
     hu_gt
-  have h2q : 2 < q := section14_two_lt_q_of_sourceData hctx
+  have h2q : 2 < q := section14_theorem_14_7_two_lt_q_of_sourceData hctx
   rcases h111 with ⟨hKgt, _hratio_gt, _hratio_le⟩
   have hv_pq : v > p * q :=
     section14_v_gt_pq_of_case_b_formula hctx.2 hcaseT hv
@@ -1831,7 +1831,7 @@ public theorem section14_theorem_14_11_index_small_complement_contradiction_sour
     ⟨hMmax, _hModd, _hNormVleM, hKMF, hTypeI, _hDadeM, _hPunctM, _h52M,
       _hCoherM, _hψmem, _hψirr, _hψdeg, _hβM⟩
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans (section12_ambientDerivedSubgroup_le (G := G) (E := Tmax))
+    hVleDer.trans (section15_ambientDerived_le (G := G) (M := Tmax))
   have hW2leT : W2 ≤ Tmax := hTcomp.2.1
   have hMleT : M ≤ Tmax := by
     rw [hcompW2.2.2.1]
@@ -1865,7 +1865,7 @@ public theorem section14_theorem_14_11_index_small_complement_contradiction_sour
     · exact False.elim (hIV.1 hTypeI)
     · exact False.elim (hV.1 hTypeI)
   exact hnotII
-    (Section8.theorem_8_8_typeII_to_source_public hMmax hKMF htypeII_MK)
+    (Section8.theorem_8_8_typeII_to_source_of_canonical hMmax hKMF htypeII_MK)
 
 public theorem section14_theorem_14_11_index_of_eq_source_bridge
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -1912,13 +1912,13 @@ public theorem section14_theorem_14_11_index_of_eq_source_bridge
       ⟨_hprod, _hcyc, _hW1ne, _hW2ne, _hnorm, _hSmax, hTmax, _hSMF,
         hTMF, _hSeq, _hTeq, _hSdisj, _hTdisj, _hST, _hTypeII, _hSType,
         _hTType, _hCover⟩
-    exact Section8.theorem_8_8_typeII_to_source_public hTmax hTMF htypeT16
+    exact Section8.theorem_8_8_typeII_to_source_of_canonical hTmax hTMF htypeT16
   rcases h1410 with
     ⟨hMmax, _hModd, hNormVleM, hKMF, _hTypeI, _hDadeM, _hPunctM, _h52M, _hCoherM,
       _hψmem, _hψirr, _hψdeg, _hβM⟩
   rcases Section13.theorem_13_17 Tmax Smax W W2 W1 Q P V U D C M K
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hsrc)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hsrc)
       htypeT hMmax hNormVleM hKMF with
     ⟨hfrobMK, _hVK, hcomp⟩
   have hp_card : p = Nat.card W2 := by
@@ -1946,7 +1946,7 @@ public theorem section14_theorem_14_11_index_of_eq_source_bridge
       subgroupCentralizerIn (⊤ : Subgroup G) W2 = P ⊔ W1 := by
     exact (Section13.theorem_13_16 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hsrc)).2
+      (Section13.section13_hypothesis_13_1_sourceData_swap hsrc)).2
   rcases hcomp with hcompW2 | hcompSup
   · exact False.elim
       (section14_theorem_14_11_index_small_complement_contradiction_source_bridge
@@ -1970,7 +1970,7 @@ public theorem section14_theorem_14_11_index_of_eq_source_bridge
         Nat.card (W2 ⊔ W1.conjBy y : Subgroup G) =
             Nat.card W2 * Nat.card W1 :=
           section14_card_sup_conjBy_eq_mul_of_directProduct_of_mem_centralizer
-            (section14_section12InternalDirectProduct_swap hprod) hycent
+            (Section8.section12InternalDirectProduct_swap hprod) hycent
         _ = p * q := by rw [← hp_card, ← hq_card]
     have hrel :
         K.relIndex M = Nat.card (W2 ⊔ W1.conjBy y : Subgroup G) :=

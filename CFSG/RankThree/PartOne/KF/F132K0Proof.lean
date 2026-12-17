@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KF.F132KtExc
 public import CFSG.RankThree.PartOne.KF.K0Unique
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,21 +13,12 @@ namespace CFSG.RankThree.PartOne.KF132
 open CFSG CFSG.RankThree.PartOne CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Unitary
   CFSG.LieType.BorelTits CFSG.RankThree.PartOne.KFK0 CFSG.RankThree.PartOne.KFU
 
-theorem exists_finset_card_four {F : Type} [Field F] [Finite F] (h : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have := Fintype.ofFinite F
-  have hle : 4 ≤ (Finset.univ : Finset F).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact h
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq hle
-  exact ⟨s, hs⟩
-
 theorem exists_SL2_equiv {G : Type} [Group G] {K : Subgroup G} {f : ℕ}
     (h : StatedClassicalModel ↥K .PSL 2 2 f) :
     ∃ (F₁ : Type) (_ : Field F₁) (_ : Finite F₁) (_ : CharP F₁ 2), Nat.card F₁ = 2 ^ f ∧
       Nonempty (Matrix.SpecialLinearGroup (Fin 2) F₁ ≃* ↥K) := by
   obtain ⟨-, F₁, hF₁, hfin, hcard, ⟨e⟩⟩ := h
-  have : CharP F₁ 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have : CharP F₁ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   obtain ⟨e'⟩ := nonempty_SL2_mulEquiv_statedProj (F := F₁)
   exact ⟨F₁, hF₁, hfin, inferInstance, hcard, ⟨e'.trans e.symm⟩⟩
 
@@ -38,7 +32,7 @@ theorem eq_one_of_central_of_SL2 {M₀ : Type} [Group M₀] {B : Subgroup M₀} 
     apply ψ.injective
     rw [map_mul, map_mul, hy, MulEquiv.apply_symm_apply]
     exact Subtype.ext ((Subgroup.mem_center_iff.1 hxc) (ψ g : M₀))
-  rw [center_SL2_eq_bot] at hyc
+  rw [center_SL2_eq_bot'] at hyc
   have : y = 1 := hyc
   have h1 : (⟨x, hx⟩ : ↥B) = 1 := by
     rw [← ψ.apply_symm_apply ⟨x, hx⟩, ← hy, this, map_one]
@@ -59,7 +53,7 @@ theorem kfK0 : KFK0 := by
     have := hE
     exact elemPow_eq_one_of_isElementaryAbelian u₀ hu₀E
   obtain ⟨hadm, F, hFf, hFfin, hFcard, ⟨e⟩⟩ := hmod
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := f * 2) (by rw [hFcard, pow_mul])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K₀ := kZero p E t with hK₀
@@ -127,12 +121,12 @@ theorem kfK0 : KFK0 := by
   have hperf : ⁅B, B⁆ = B := by
     have : Group.IsPerfect ↥B :=
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ
-        (CFSG.RankThree.Classical.isQuasisimple_SL2 (exists_finset_card_four (h4 hF₁card)))).1
+        (CFSG.RankThree.Classical.isQuasisimple_SL2 (exists_finset_card_four' (h4 hF₁card)))).1
     exact Subgroup.commutator_eq_self
   have hperf' : ⁅B', B'⁆ = B' := by
     have : Group.IsPerfect ↥B' :=
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ'
-        (CFSG.RankThree.Classical.isQuasisimple_SL2 (exists_finset_card_four (h4 hF₂card)))).1
+        (CFSG.RankThree.Classical.isQuasisimple_SL2 (exists_finset_card_four' (h4 hF₂card)))).1
     exact Subgroup.commutator_eq_self
   have hBB : B = B' := eq_of_perfect_of_map_center_eq hperf hperf' hmap
   have := Subgroup.subgroupOf_inj.1 hBB

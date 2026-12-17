@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSTypeL12h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -158,13 +161,6 @@ theorem card_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z) (hsnotK :
     h.card_centralizer_invol hsmemH hsnotK hss] at h1
   omega
 
-theorem le_normalizer_of_conj_mem {X Y : Subgroup G} (hX : ∀ x ∈ X, ∀ b ∈ Y, x * b * x⁻¹ ∈ Y) :
-    X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro x hx
-  refine Subgroup.mem_normalizer_iff.mpr fun b => ⟨hX x hx b, fun hb => ?_⟩
-  have := hX x⁻¹ (X.inv_mem hx) _ hb
-  simpa [mul_assoc] using this
-
 theorem Q_le_normalizer_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
     (hsnotK : s ∉ hsK z) (hss : s * s = 1) :
     hsQ z ≤ Subgroup.normalizer (hsB z s : Set G) := by
@@ -181,7 +177,7 @@ theorem Q_le_normalizer_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z
     rcases h.comm_eq_one_or_z hq hc.1 with h1 | h1 <;> rw [h1]
     · exact Subgroup.one_mem _
     · exact hzC
-  refine le_normalizer_of_conj_mem fun q hq b hb => ?_
+  refine le_normalizer_of_forall_conj fun q hq b hb => ?_
   rcases (mem_hsB_iff hss).mp hb with hb | hb
   · exact centralizer_le_hsB (hqc q hq b hb)
   ·
@@ -199,7 +195,7 @@ theorem Q_le_normalizer_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z
 
 theorem centralizer_le_normalizer_hsB [Finite G] (hss : s * s = 1) :
     hsH z ⊓ Subgroup.centralizer ({s} : Set G) ≤ Subgroup.normalizer (hsB z s : Set G) := by
-  refine le_normalizer_of_conj_mem fun x hx b hb => ?_
+  refine le_normalizer_of_forall_conj fun x hx b hb => ?_
   have hxs : x * s = s * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
   have hxC : ∀ c ∈ hsQ z ⊓ Subgroup.centralizer ({s} : Set G),
       x * c * x⁻¹ ∈ hsQ z ⊓ Subgroup.centralizer ({s} : Set G) := by
@@ -247,7 +243,7 @@ theorem conj_eq_conj_Q_of_invol [Finite G] (h : HSSetting z V) (hsmemH : s ∈ h
   obtain ⟨w, hwZ, hw1, hwz', -⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   obtain ⟨hnc, -⟩ := h.not_conj_mul_of_conj_z hsmemH hsnotK hss hwZ hwz hg₀

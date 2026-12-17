@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphScaled
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInputs
 import CFSG.LocalAnalysis.StandardType.GGQTwoTBWNormModelA
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,21 +15,15 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
 
-private theorem ggQ2g_D5_two_ne : ((4 : ℤ) : ZMod 3) ≠ 0 := by decide
-
-private theorem ggQ2g_D5_two_ne' : (2 : ZMod 3) ≠ 0 := by decide
-
-private theorem ggQ2g_D5_scalar (s : ZMod 3) (h : s ≠ 0) : s = 1 ∨ s = 2 := by
-  revert s
-  decide
-
 private theorem ggQ2g_D5_shift (i j : Fin 4) :
-    CartanMatrix.D 5 i.succ j.succ = CartanMatrix.D 4 i j := by
+    (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i.succ j.succ =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j := by
   fin_cases i <;> fin_cases j <;> decide
 
 private theorem ggQ2g_D5_swap (i j : Fin 5) :
-    CartanMatrix.D 5 (Equiv.swap (3 : Fin 5) 4 i) (Equiv.swap (3 : Fin 5) 4 j) =
-      CartanMatrix.D 5 i j := by
+    (CartanMatrix.D 5).submatrix Fin.rev Fin.rev (Equiv.swap (3 : Fin 5) 4 i)
+        (Equiv.swap (3 : Fin 5) 4 j) =
+      (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j := by
   fin_cases i <;> fin_cases j <;> decide
 
 private theorem ggQ2g_D5_perm : ∀ q : Equiv.Perm (Fin 4), q 1 = 1 → q 0 ≠ 0 → q 2 ≠ 2 →
@@ -42,7 +37,8 @@ private theorem ggQ2g_D5_core (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {y : G}
     {K : Subgroup G} (M : GGQTwoModel 3 Bs x y D L J K)
     (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.b = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) =
+        (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) (he0 : M.b = e 0)
     (hea : M.a = e 3)
     (hV : Submodule.span (ZMod 3)
       (insert M.yV (Set.range fun i : {k // k ≠ M.b} => M.coroot i)) = ⊤)
@@ -68,7 +64,8 @@ private theorem ggQ2g_D5_core (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
       have ht : t ≠ 0 := fun h => hi (by rw [he0, h])
       obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr ht
       exact ⟨j, rfl⟩
-  have hσc : ∀ i j, M.cartan (σ i : M.ι) (σ j : M.ι) = CartanMatrix.D 4 i j := by
+  have hσc : ∀ i j, M.cartan (σ i : M.ι) (σ j : M.ι) =
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j := by
     intro i j
     rw [hσ i, hσ j, hecart]
     exact ggQ2g_D5_shift i j
@@ -87,15 +84,18 @@ private theorem ggQ2g_D5_core (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     apply hπ1 (σ 0) (by rw [hσ 0]; rfl)
     rw [hπσ, h0, hσ 0]
     rfl
-  have hM : M.cartan = (CartanMatrix.D 5).submatrix e.symm e.symm := by
+  have hM :
+      M.cartan = ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).submatrix e.symm e.symm := by
     ext i j
-    simp only [Matrix.submatrix_apply]
-    rw [← hecart (e.symm i) (e.symm j)]
+    rw [Matrix.submatrix_apply, ← hecart (e.symm i) (e.symm j)]
     simp
   have hdet : ((M.toLin.cartan.det : ℤ) : ZMod 3) ≠ 0 := by
     show ((M.cartan.det : ℤ) : ZMod 3) ≠ 0
-    rw [hM, Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by norm_num)]
-    exact ggQ2g_D5_two_ne
+    rw [hM, Matrix.det_submatrix_equiv_self,
+      show (CartanMatrix.D 5).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D 5).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by norm_num)]
+    exact ggQ2ad_four_ne
   have hbas : M.toLin.Basis := ggQ2g_basis M.toLin M.b M.yV hdet hV
   have hnot := ggQ2g_y_not_mem M.toLin M.b M.yV hbas hV
   have hy0 : M.yV ≠ 0 := fun h => hnot (by rw [h]; exact Submodule.zero_mem _)
@@ -142,10 +142,10 @@ private theorem ggQ2g_D5_core (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     have h3 := M.toLin.root_coroot_self (σ 0 : M.ι)
     have h5 : M.toLin.root (σ 0 : M.ι) (M.toLin.coroot (σ 0 : M.ι)) =
         M.toLin.root (σ 0 : M.ι) 0 := congrArg (M.toLin.root (σ 0 : M.ι)) h2
-    exact ggQ2g_D5_two_ne' (h3.symm.trans (h5.trans (LinearMap.map_zero _)))
+    exact two_ne_zero_z3 (h3.symm.trans (h5.trans (LinearMap.map_zero _)))
   have hs0 : c * μ' 0 ≠ 0 := mul_ne_zero hc0 (hμ'0 _)
-  have hs : c * μ' 0 = 1 ∨ c * μ' 0 = 2 := ggQ2g_D5_scalar _ hs0
-  have ht : t = 1 ∨ t = 2 := ggQ2g_D5_scalar t ht0
+  have hs : c * μ' 0 = 1 ∨ c * μ' 0 = 2 := zmod3_eq_one_or_two _ hs0
+  have ht : t = 1 ∨ t = 2 := zmod3_eq_one_or_two t ht0
   have hΨσ : ∀ i : Fin 4, (w⁻¹ * Φ) (M.coroot (σ i : M.ι)) =
       (c * μ' 0) • M.coroot (σ (π' i) : M.ι) := by
     intro i
@@ -180,7 +180,8 @@ theorem ggQ2_gammaNbrGraphD5_false (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
     {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J)
     (hp : p = 3) [Fact p.Prime] {y : G} {K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
     (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.b = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) =
+        (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) (he0 : M.b = e 0)
     (hea : M.a = e 3 ∨ M.a = e 4)
     (hV : Submodule.span (ZMod p)
       (insert M.yV (Set.range fun i : {k // k ≠ M.b} => M.coroot i)) = ⊤)

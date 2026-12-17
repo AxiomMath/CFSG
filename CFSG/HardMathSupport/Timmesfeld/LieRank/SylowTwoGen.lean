@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.SylowCore
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.UpperBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.AGLEmbedding CFSG.AGLEmbedding.R3 CFSG.HardMathSupport.Timmesfeld.Spor
 section
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_of_pow_three {S : Subgroup X} {g : X} (hg : g ^ 3 = 1)
-    (h : ∀ u ∈ S, g * u * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  refine fun u => ⟨h u, fun hu => ?_⟩
-  have h3 : g * g * g = 1 := by simpa [pow_succ, mul_assoc] using hg
-  have e : u = g * (g * (g * u * g⁻¹) * g⁻¹) * g⁻¹ := by
-    calc u = (g * g * g) * u * (g * g * g)⁻¹ := by rw [h3]; simp
-      _ = g * (g * (g * u * g⁻¹) * g⁻¹) * g⁻¹ := by group
-  rw [e]
-  exact h _ (h _ hu)
 
 end
 
@@ -48,8 +38,8 @@ theorem exists_sylow_of_two_gens (D : ModuleSpec X 3) {xa xb : X}
     obtain ⟨c, rfl⟩ := D.exists_elt hu
     rw [conj_elt D hg]
     exact D.elt_mem _
-  have hxaN : xa ∈ N := mem_normalizer_of_pow_three hxa (hconj hMa)
-  have hxbN : xb ∈ N := mem_normalizer_of_pow_three hxb (hconj hMb)
+  have hxaN : xa ∈ N := normalizer_of_conj_mem hxa (hconj hMa)
+  have hxbN : xb ∈ N := normalizer_of_conj_mem hxb (hconj hMb)
   have hspanN : D.span ≤ N := Subgroup.le_normalizer_iff.mpr fun h hh k hk =>
     mul_mem (mul_mem hh hk) (inv_mem hh)
   have hcN : ∀ {g : X}, g ∈ N → ∀ {u : X}, u ∈ D.span → g * u * g⁻¹ ∈ D.span := fun hg u hu =>

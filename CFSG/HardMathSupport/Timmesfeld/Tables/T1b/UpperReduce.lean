@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OutStep
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6Rank
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TwSetup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -38,11 +39,6 @@ theorem untwistedModel_of_lieModel_E6 {X : Type} [Group X] {n r f : ℕ}
   · exact ⟨hrp, hf1, hc⟩
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)
-
-theorem twistedModel_of_lieModel_E6 {X : Type} [Group X] {n r f : ℕ}
-    (hm : CFSG.Blueprint.LieModel X .twistedE6 n r f) :
-    r.Prime ∧ 1 ≤ f ∧ TwistedChevalleyModel X .E6 (r ^ f) :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.T1b.twistedChevalleyModel_of_lieModel hm
 
 section Untwisted
 
@@ -113,16 +109,6 @@ theorem e6RankUpper_untw_of_J (hJ : E6JBoundUntw) {S : Type} [Group S] [Finite S
 
 end Untwisted
 
-theorem three_dvd_sq_sub_one {x : ℕ} (hx : 3 ∣ x + 1) : 3 ∣ x ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos x with rfl | hpos
-  · simp
-  obtain ⟨y, rfl⟩ : ∃ y, x = y + 1 := ⟨x - 1, by omega⟩
-  have : (y + 1) ^ 2 - 1 = y * (y + 2) := by
-    apply Nat.sub_eq_of_eq_add
-    ring
-  rw [this]
-  exact Dvd.dvd.mul_left (by simpa using hx) _
-
 section Twisted
 
 
@@ -130,18 +116,18 @@ theorem e6RankUpper_tw_of_J (hJ : E6JBoundUntw) (hT : E6JBoundTw) {S : Type} [Gr
     {n r f : ℕ} (hm : CFSG.Blueprint.LieModel S .twistedE6 n r f) (h3 : 3 ∣ r ^ f + 1) :
     CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 6 ∧
       CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut S)) ≤ 7 := by
-  obtain ⟨hrp, hf1, hTm⟩ := twistedModel_of_lieModel_E6 hm
+  obtain ⟨hrp, hf1, hTm⟩ := twistedChevalleyModel_of_lieModel hm
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hTm
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 hrp hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, -, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hrp hf1 K hcard σ' hσ'
   have : Finite K := Nat.finite_of_card_ne_zero (by
     rw [hcard]
     exact pow_ne_zero _ (pow_ne_zero _ hrp.ne_zero))
-  have hK3 : 3 ∣ Nat.card K - 1 := by rw [hcard]; exact three_dvd_sq_sub_one h3
+  have hK3 : 3 ∣ Nat.card K - 1 := by rw [hcard]; exact dvd_sq_sub_one_of_add h3
   have : Finite (ModGL Tag.E6 K) := finite_modGL
   have hJK : CFSG.Open.pRank 3 (diagJ K) ≤ 6 := hJ K hK3
   have hSK : CFSG.Open.pRank 3 (⊤ : Subgroup (adjointGroup Tag.E6 K)) ≤ 6 :=

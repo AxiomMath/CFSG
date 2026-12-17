@@ -12,6 +12,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,8 +54,6 @@ abbrev PlanePoint : Type := ℙ F4 (Fin 3 → F4)
     have h : ∀ a : F4, a ≠ 0 → a ^ (3 - 1) = a⁻¹ := by decide
     rw [h _ c.ne_zero, Units.val_inv_eq_inv_val]
 
-theorem cube_eq_one : ∀ a : F4, a ≠ 0 → a ^ 3 = 1 := by decide
-
 theorem scalarSL_eq_center :
     scalarSL = Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F4) := by
   ext A
@@ -71,8 +70,6 @@ theorem scalarSL_eq_center :
     rw [← hA]
     ext i j
     simp [Matrix.scalar_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.diagonal_apply]
-
-theorem sq_add_F4 : ∀ a b : F4, (a + b) ^ 2 = a ^ 2 + b ^ 2 := by decide
 
 theorem sq_mul_F4 : ∀ a b : F4, (a * b) ^ 2 = a ^ 2 * b ^ 2 := by decide
 
@@ -130,8 +127,6 @@ theorem frobPSL_mul_self : frobPSL * frobPSL = 1 := by
 
 @[expose] noncomputable def frobPow (ε : ZMod 2) : MulAut PSL(3, F4) :=
   if ε = 0 then 1 else frobPSL
-
-theorem zmod2_cases : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
 
 theorem frobPow_zero : frobPow 0 = 1 := ite_eq_left rfl
 

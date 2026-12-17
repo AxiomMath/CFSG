@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofSeitzFour
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenLinI
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -13,14 +15,6 @@ open Matrix CFSG CFSG.LieType.SeitzGeneration CFSG.LocalAnalysis.RankThreeTheore
 section Planes
 
 variable {G : Type*} [Group G]
-
-theorem zpow_apply_eq_self' {Y : Type*} [Group Y] {ψ : MulAut Y} {y : Y} (h : ψ y = y) (n : ℤ) :
-    (ψ ^ n) y = y := by
-  have hmem : ψ ∈ MulAction.stabilizer (MulAut Y) y := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have := (MulAction.stabilizer (MulAut Y) y).zpow_mem hmem n
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
 
 theorem le_of_card_nine {E R : Subgroup G} (hE : Nat.card E = 9) {a b : G} (haE : a ∈ E)
     (hbE : b ∈ E) (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) (hb : b ∉ Subgroup.zpowers a) (haR : a ∈ R)
@@ -225,7 +219,7 @@ theorem closure_fixSet_sl_of_conj_outer [Finite k] (h4 : 4 ≤ Nat.card k)
       rintro ⟨n, hn⟩
       apply hes
       rw [← hn]
-      exact zpow_apply_eq_self' (by rw [MulAut.conj_apply]; group) n
+      exact zpow_apply_eq_self (by rw [MulAut.conj_apply]; group) n
     have hs3' : MulAut.conj s ^ 3 = 1 := hEab.2 _ hsE
     exact le_of_card_nine hEcard hsE heE hs3' hs1 hsnot ⟨s, rfl⟩ ⟨g', heg.symm⟩
   set K : Subgroup (SpecialLinearGroup (Fin 3) k) := Subgroup.closure (fixSet E) with hKdef
@@ -291,7 +285,7 @@ theorem closure_fixSet_sl_of_conj_outer [Finite k] (h4 : 4 ≤ Nat.card k)
     have : Fintype k := Fintype.ofFinite k
     have hk4' : Fintype.card k = 4 := by rw [← Nat.card_eq_fintype_card]; exact hk4
     have h2 : (2 : k) = 0 := by
-      have h4' : ((Fintype.card k : ℕ) : k) = 0 := FiniteField.cast_card_eq_zero k
+      have h4' : ((Fintype.card k : ℕ) : k) = 0 := Nat.cast_card_eq_zero k
       rw [hk4'] at h4'
       have : (2 : k) ^ 2 = 0 := by rw [← h4']; norm_num
       exact pow_eq_zero_iff (by norm_num) |>.1 this

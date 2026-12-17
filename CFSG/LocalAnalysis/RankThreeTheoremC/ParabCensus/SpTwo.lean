@@ -41,17 +41,6 @@ theorem spTwoLev_normal (_hX : ∀ i, IsSpTwoFactor (X i)) (i : Fin k) :
   · rw [spTwoLev_eq_top h]
     exact Subgroup.normal_top
 
-theorem isQuasisimple_alternatingGroup_six :
-    CFSG.IsQuasisimple ↥(alternatingGroup (Fin 6)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have hcen : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by simp)
-  refine (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mpr ⟨?_, ?_⟩
-  · exact commutator_alternatingGroup_eq_top (by simp)
-  · exact ((QuotientGroup.quotientMulEquivOfEq hcen).trans
-      (QuotientGroup.quotientBot (G := alternatingGroup (Fin 6)))).isSimpleGroup
-
 omit [∀ (i : Fin k), Finite (X i)] in
 theorem isQuasisimple_spTwoLev_of_mulEquiv {i : Fin k}
     (h : Nonempty (X i ≃* Equiv.Perm (Fin 6))) :

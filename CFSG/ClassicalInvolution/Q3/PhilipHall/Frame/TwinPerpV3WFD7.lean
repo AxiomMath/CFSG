@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFD6
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFD5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -193,7 +194,7 @@ theorem WFFrame.conj_s_mem_E (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u₂
     rwa [show g * t * g⁻¹ = t from mul_inv_eq_iff_eq_mul.mpr hg] at this
   have hsF : g * s * g⁻¹ ∈ FrameInv (CoreAssembly.conjClass (tightCore R)) K (conjSub g W) := by
     refine ⟨fun i => conjSub g (M i), fun i => g * a i * g⁻¹, ?_, ?_, ?_, ?_⟩
-    · intro i j hij; exact hfr.inj (conjSub_injective g hij)
+    · intro i j hij; exact hfr.inj (BSC.BSD.conjSub_inj g hij)
     · intro i; exact h.conj_mem_twinSet hg (hfr.mem i)
     · intro i
       refine ⟨Subgroup.mem_inf.mpr ⟨conj_mem_conjSub (hfr.haM i), conj_mem_conjSub (hfr.haW i)⟩, ?_⟩

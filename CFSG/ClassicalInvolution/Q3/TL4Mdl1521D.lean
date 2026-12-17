@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl1521Sig
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ODefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -98,23 +100,9 @@ theorem iota3_injective : Function.Injective (iota3 F) := by
   rw [h]
   simp [Matrix.one_apply, Fin.castSucc_inj]
 
-theorem scalars_three_eq_bot [Finite F] (hF : Nat.card F = 3) : scalars 3 F = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc3, hcA⟩ := mem_scalars.mp hA
-  have hc2 : (c : F) * c = 1 := card3_mul_self hF c.ne_zero
-  have hc1 : (c : F) = 1 := by
-    have h3 : (c : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc3, Units.val_one]
-    calc (c : F) = c * (c * c) := by rw [hc2, mul_one]
-      _ = c ^ 3 := by ring
-      _ = 1 := h3
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [hcA, hc1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 noncomputable def projectiveSL3Equiv [Finite F] (hF : Nat.card F = 3) :
     projectiveSL 3 F ≃* SL(3, F) :=
-  (QuotientGroup.quotientMulEquivOfEq (scalars_three_eq_bot hF)).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq (Quasithin.F420.scalars_three_eq_bot hF)).trans QuotientGroup.quotientBot
 
 noncomputable def blockLEquiv [Finite F] (hF : Nat.card F = 3) : ↥(blockL F) ≃* projectiveSL 3 F :=
   (MonoidHom.ofInjective iota3_injective).symm.trans (projectiveSL3Equiv hF).symm
@@ -142,7 +130,7 @@ theorem d_mul_blk3 (A : Matrix (Fin 3) (Fin 3) F) :
 theorem conjAut_d_iota3 (A : SL(3, F)) : conjAut 4 F (dGL F) (iota3 F A) = iota3 F A := by
   show conjAut 4 F (dGL F) (proj 4 F (blockSL F 4 3 0 zero_add_three_le_four A)) =
     proj 4 F (blockSL F 4 3 0 zero_add_three_le_four A)
-  refine conjAut_proj_eq_of_comm _ _ ?_
+  refine HardMathSupport.Lang.UnitaryAutomorphisms.fixed_conjAut_of_commute _ _ ?_
   rw [coe_dGL, coe_blockSL_four_three]
   exact d_mul_blk3 _
 
@@ -175,7 +163,7 @@ theorem det_anti (u0 u1 u2 v0 v1 v2 : F) :
 
 theorem mem_blockL_of_fix [Finite F] (hF : Nat.card F = 3) {x : projectiveSL 4 F}
     (hx : conjAut 4 F (dGL F) x = x) : x ∈ blockL F := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   obtain ⟨g, rfl⟩ := proj_surjective 4 F x
   rw [conjAut_proj] at hx
   obtain ⟨c, -, hcm⟩ := proj_eq_exists hx
@@ -267,7 +255,7 @@ theorem blockQ0_le_blockL : blockQ0 F ≤ blockL F := by
     proj 4 F (blockSL F 4 2 0 (by norm_num) c)
   congr 1
   apply Subtype.ext
-  rw [coe_blockSL_four_three, coe_blockSL_three_zero, WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [coe_blockSL_four_three, coe_blockSL_three_zero, WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -336,7 +324,7 @@ theorem lieModel_sigmaFixGen_psl4 {F : Type} [Field F] [Finite F] (hF : Nat.card
     (hα : α = conjAut 4 F B * conjAut 4 F (dGL F) * (conjAut 4 F B)⁻¹) :
     LieModel ↥(sigmaFixGen (blockQ0 F) α) .PSL 3 3 1 := by
   rw [hα, D.sigmaFixGen_conj _ _ _ hB, D.sigmaFixGen_d_eq hF]
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     (Subgroup.equivMapOfInjective _ (conjAut 4 F B).toMonoidHom (conjAut 4 F B).injective)
     (D.lieModel_blockL hF)
 

@@ -19,7 +19,7 @@ theorem mem_map_enc {x : Wr 6} {L : List (Wr 6)} : enc x ∈ L.map enc ↔ x ∈
   constructor
   · intro h
     obtain ⟨y, hy, he⟩ := List.mem_map.1 h
-    exact enc_inj h6 he ▸ hy
+    exact CFSG.KC.WrTwin.enc_injective h6 he ▸ hy
   · exact List.mem_map_of_mem
 
 theorem any_beq (y : Nat) (B : List Nat) : B.any (Nat.beq y) = decide (y ∈ B) := by

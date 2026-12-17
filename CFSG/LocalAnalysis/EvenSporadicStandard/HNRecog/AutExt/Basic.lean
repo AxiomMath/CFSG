@@ -94,3 +94,15 @@ theorem F5Std.mem_Gx_of_orb2BB {G : Type} [Group G] {a z : G} (h : F5Std a z) {x
   mem_Gx.2 (h.mul_comm (Or.inl hx) (Or.inr hw.1) (Or.inr hw.2))
 
 end CFSG.EvenSporadicStandard.HNRecog.Section4
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section4
+variable {G : Type} [Group G] {a : G} {z : G}
+
+public theorem _root_.CFSG.EvenSporadicStandard.HNRecog.Section4.cp_mul_self_eq_one (h : F5Std a z) {x : G}
+    (hx : IsConj a x ∨ IsConj z x) : x * x = 1 := by
+  have h2 : x ^ 2 = 1 := by simpa [h.orderOf_eq_two hx] using pow_orderOf_eq_one x
+  rwa [← pow_two]
+
+end CFSG.EvenSporadicStandard.HNRecog.Section4

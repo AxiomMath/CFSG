@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Blueprint.Catalog
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public noncomputable section
 
@@ -70,30 +71,9 @@ theorem isSylowOf_miyamotoPG (η : L ≃* gramSU h (miyamotoJ4 K)) :
 
 end Model
 
-theorem commutatorElement_mul_mul_eq_of_commute {G : Type*} [Group G] {a b c d : G}
-    (hcb : c * b = b * c) (hcd : c * d = d * c) (hda : d * a = a * d) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hda' : d * a⁻¹ = a⁻¹ * d := (Commute.inv_right (hda : Commute d a)).eq
-  calc ⁅a * c, b * d⁆ = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (c * d) * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hcb]; group
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by rw [hcd]; group
-    _ = ⁅a, b⁆ := by rw [hda', commutatorElement_def]; group
-
 abbrev miyamotoZG {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {G : Type} [Group G]
     (L : Subgroup G) (η : L ≃* gramSU h (miyamotoJ4 K)) : Subgroup G :=
   miyamotoPull h L η (miyamotoZ h)
-
-instance normal_zpowers_subgroupOf_centralizer_self {G : Type*} [Group G] (t : G) :
-    ((zpowers t).subgroupOf (centralizer ({t} : Set G))).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [mem_subgroupOf] at hn ⊢
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hn
-  have hgt : (g : G) * t = t * g := mem_centralizer_singleton_iff.1 g.2
-  have e : (g : G) * n * (g : G)⁻¹ = n := by
-    rw [← hk, (Commute.zpow_right hgt k).eq, mul_inv_cancel_right]
-  rw [coe_mul, coe_mul, coe_inv, e]
-  exact hn
 
 structure Setting {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (L : Subgroup G) (η : L ≃* gramSU h (miyamotoJ4 K)) (t : G)
@@ -363,7 +343,7 @@ theorem ker_fieldFactor (hS : Setting h L η t Q T) :
   constructor
   · rintro ⟨l, hl, c, hc, hx⟩
     rw [hx]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc)
   · intro hx
     have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute L
       (centralizer (L : Set G) ⊓ centralizer ({t} : Set G))
@@ -398,7 +378,7 @@ theorem perfect_le (hS : Setting h L η t Q T) {P : Subgroup G} (hP : ⁅P, P⁆
   intro a ha b hb
   obtain ⟨l, hl, c, hc, rfl⟩ := hdec a ha
   obtain ⟨l', hl', c', hc', rfl⟩ := hdec b hb
-  rw [commutatorElement_mul_mul_eq_of_commute (mem_centralizer_iff.1 hc.1 l' hl').symm
+  rw [commutatorElement_mul_mul_eq (mem_centralizer_iff.1 hc.1 l' hl').symm
     (hS.kernel_comm hc hc') (mem_centralizer_iff.1 hc'.1 l hl).symm]
   have hll := commutator_mem_commutator hl hl'
   rwa [hS.commutator_L] at hll
@@ -453,7 +433,7 @@ theorem exists_setting {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hQsyl : IsSylowOf 2 Q (L ⊔ centralizer (L : Set G)) := by
     refine isSylowOf_of_card hQLC ?_
     rw [hcardQ, hPsyl.card_eq, hSGsyl.card_eq, hcardLC,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
   have hLt : L ≤ centralizer ({t} : Set G) := fun l hl =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 tc.2 l hl)
   have hQt : Q ≤ centralizer ({t} : Set G) := sup_le (hPL.trans hLt) hSGt
@@ -495,7 +475,7 @@ theorem exists_setting {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
       exact (Nat.not_even_iff_odd.2 (Nat.coprime_two_left.1 h1)) hevenG
   refine ⟨K, _, h, η, t, Q, T, ‹IsSimpleGroup G›, hnonab, hcore, ?_⟩
   exact ⟨hf, hL, hLn, hpp, ⟨S, hSc⟩, tc.2, ht2', hQLC, hQsyl.exists_sylow_eq_subgroupOf,
-    mem_sup_right htSG, le_sup_left, hTt,
+    Subgroup.mem_sup_right htSG, le_sup_left, hTt,
     ⟨T₀, (comap_map_eq_self_of_injective (subtype_injective _) _).symm⟩, hQT⟩
 
 end CFSG.LocalAnalysis.EvenBN.U4

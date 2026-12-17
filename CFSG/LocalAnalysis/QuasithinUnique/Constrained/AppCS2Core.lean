@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Split
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2AU
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs25
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,9 +18,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 
 omit [Finite G] in
-theorem J_le_baum (S : Subgroup G) : thompsonJ S ≤ baum S := C5.thompsonJ_le_baum' S
-
-omit [Finite G] in
 theorem Z0_comm_J {S : Subgroup G} {z : G} (hz : z ∈ omegaOneCenterOf (thompsonJ S)) {j : G}
     (hj : j ∈ thompsonJ S) : j * z = z * j :=
   Subgroup.mem_centralizer_iff.1
@@ -26,7 +26,7 @@ theorem Z0_comm_J {S : Subgroup G} {z : G} (hz : z ∈ omegaOneCenterOf (thompso
 
 omit [Finite G] in
 theorem s2SI_le_N_X : s2SI S L ≤ normalizer ((L ⊔ baum S : Subgroup G) : Set G) := fun _ hg =>
-  C1.mem_normalizer_sup hg.2 (normalizer_le_normalizer_baum S (Subgroup.le_normalizer hg.1))
+  mem_normalizer_sup' hg.2 (normalizer_le_normalizer_baum S (Subgroup.le_normalizer hg.1))
 
 namespace Dbl
 
@@ -53,7 +53,7 @@ theorem hXN : L ⊔ baum S ≤ normalizer (L : Set G) := sup_le Subgroup.le_norm
 theorem Q1_inf_centralizer :
     (L ⊔ baum S) ⊓ centralizer (blockU L : Set G) = pCoreOf 2 (L ⊔ baum S) :=
   C1.inf_centralizer_blockU_eq D.hL le_sup_left D.hXN
-    (fun _ hg => C1.exists_pow_mem_of_mem_sup D.isPGroup_baum D.hBN hg)
+    (fun _ hg => exists_pow_mem D.isPGroup_baum D.hBN hg)
 
 theorem U_le_Q1 : blockU L ≤ pCoreOf 2 (L ⊔ baum S) := by
   rw [← D.Q1_inf_centralizer]
@@ -128,8 +128,8 @@ theorem Q1_le_s2SI : pCoreOf 2 (L ⊔ baum S) ≤ s2SI S L := by
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans (sup_le_sup_left D.hBS₁ L)
   have hP : IsPGroup 2 ↥(Q₁ ⊔ s2SI S L) := by
     intro g
-    obtain ⟨k, hk⟩ := C1.exists_pow_mem_of_mem_sup D.isPGroup_s2SI hS₁N g.2
-    obtain ⟨m, hm⟩ := C1.exists_pow_eq_one_of_isPGroup hQ₁2 hk
+    obtain ⟨k, hk⟩ := exists_pow_mem D.isPGroup_s2SI hS₁N g.2
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hQ₁2 hk
     refine ⟨k + m, Subtype.ext ?_⟩
     have : (g : G) ^ 2 ^ (k + m) = 1 := by
       rw [pow_add, pow_mul]; exact hm
@@ -191,7 +191,7 @@ theorem Q1_eq_inf :
     exact ⟨D.Q1_le_baum hq, h1.2⟩
   · intro q hq
     rw [← D.Q1_inf_centralizer]
-    exact ⟨mem_sup_right hq.1, hq.2⟩
+    exact ⟨Subgroup.mem_sup_right hq.1, hq.2⟩
 
 theorem Q1_eq_sup :
     pCoreOf 2 (L ⊔ baum S) = blockU L ⊔ s2I S L := by
@@ -212,7 +212,7 @@ theorem Q1_eq_sup :
     have hdD : u * q ∈ s2I S L := ⟨hdB, Subgroup.mem_centralizer_iff.2 fun γ hγ => hcent γ hγ⟩
     have e : q = u⁻¹ * (u * q) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (inv_mem hu)) (mem_sup_right hdD)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hu)) (Subgroup.mem_sup_right hdD)
   · refine sup_le D.U_le_Q1 ?_
     intro d hd
     rw [D.Q1_eq_inf]
@@ -278,11 +278,11 @@ theorem core_B (P : A5Pi L) :
       rw [← hbc]; group)
     rw [hwu] at h
     exact h.symm
-  have hBeq : P.im (baum S) = P.im (thompsonJ S) := le_antisymm hBJ (P.im_mono (J_le_baum S))
+  have hBeq : P.im (baum S) = P.im (thompsonJ S) := le_antisymm hBJ (P.im_mono (C1GN.thompsonJ_le_baum S))
   refine ⟨τ₁, τ₂, hτ₁, hτ₂, hdisj, hJeq, hBeq.trans hJeq, ?_⟩
   refine eq_top_iff.2 ?_
   rw [← htop]
-  exact P.im_mono (sup_le_sup_left (J_le_baum S) L)
+  exact P.im_mono (sup_le_sup_left (C1GN.thompsonJ_le_baum S) L)
 
 end Dbl
 
@@ -317,6 +317,6 @@ theorem lemmaC54_3_s2 : A5.LemmaC54_3_s2 := by
   · intro l hl
     exact P.hπα l hl
   · rw [D.map_subgroupOf_eq_im P.toPiData le_sup_right, hBeq]
-  · rw [D.map_subgroupOf_eq_im P.toPiData ((J_le_baum S).trans le_sup_right), hJeq]
+  · rw [D.map_subgroupOf_eq_im P.toPiData ((C1GN.thompsonJ_le_baum S).trans le_sup_right), hJeq]
 
 end CFSG.QuasithinUnique.AppCS2

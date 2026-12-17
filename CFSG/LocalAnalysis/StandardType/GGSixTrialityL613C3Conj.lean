@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613C3Frame
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,10 +18,6 @@ namespace L613C3
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] [CharP K 2] in
-theorem castSucc_ne_three (i : Fin 3) : Fin.castSucc i ≠ (3 : Fin 4) := by
-  fin_cases i <;> decide
-
-omit [Finite K] [CharP K 2] in
 theorem last_eq_three : (Fin.last 3 : Fin 4) = 3 := rfl
 
 theorem act_zStd_pvec_true (ω : Kˣ) (k : Fin 4) :
@@ -33,15 +31,6 @@ theorem act_zStd_pvec_false (ω : Kˣ) (k : Fin 4) :
   rw [AutOm.pvec_false, zStd, act_dg_single, twHom_jf]
 
 omit [Finite K] [CharP K 2] in
-theorem omega_sq_add_of_orderOf {ω : Kˣ} (hω : orderOf ω = 3) : (ω : K) ^ 2 + ω + 1 = 0 := by
-  obtain ⟨hω1, -, -⟩ := units_facts hω
-  have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
-  have h3 : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
-  have hne : (ω : K) - 1 ≠ 0 := sub_ne_zero.mpr fun h => hω1 (Units.ext h)
-  have h0 : ((ω : K) - 1) * ((ω : K) ^ 2 + ω + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.mp h0).resolve_left hne
-
-omit [Finite K] [CharP K 2] in
 theorem isHypTriple_std :
     IsHypTriple (fun i : Fin 3 => (AutOm.pvec (Fin.castSucc i) true : Fin (2 * 4) → K))
       (fun i : Fin 3 => AutOm.pvec (Fin.castSucc i) false) := by
@@ -50,7 +39,7 @@ theorem isHypTriple_std :
 
 theorem exists_conj_zStd {ω : Kˣ} (hω : orderOf ω = 3) {z : Om8 K} (hz3 : z ^ 3 = 1)
     (hd : omFixDim z = 2) : ∃ h : Om8 K, z = h * zStd ω * h⁻¹ := by
-  have hw := omega_sq_add_of_orderOf hω
+  have hw := omega_sq_add hω
   have hinv : ((ω⁻¹ : Kˣ) : K) = (ω : K) ^ 2 := by
     rw [Units.val_inv_eq_inv_val, omega_inv hw]
   have hnd := (regular_coordinateQuadPlus 4 K (by norm_num)).1
@@ -98,7 +87,7 @@ theorem exists_conj_zStd {ω : Kˣ} (hω : orderOf ω = 3) {z : Om8 K} (hz3 : z 
         (g : (Fin (2 * 4) → K) →ₗ[K] (Fin (2 * 4) → K)).comp (omRep (zStd ω))) = ⊤ :=
       AutOm.eq_top_of_pvec_mem fun k r => by
         rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-          sub_eq_zero, LinearEquiv.coe_coe, omRep_apply, omRep_apply]
+          sub_eq_zero, LinearEquiv.coe_toLinearMap, omRep_apply, omRep_apply]
         exact hbasis k r
     intro y
     have hy : y ∈ LinearMap.ker ((omRep z).comp (g : (Fin (2 * 4) → K) →ₗ[K] (Fin (2 * 4) → K)) -
@@ -106,7 +95,7 @@ theorem exists_conj_zStd {ω : Kˣ} (hω : orderOf ω = 3) {z : Om8 K} (hz3 : z 
       rw [hW]
       exact Submodule.mem_top
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      sub_eq_zero, LinearEquiv.coe_coe, omRep_apply, omRep_apply] at hy
+      sub_eq_zero, LinearEquiv.coe_toLinearMap, omRep_apply, omRep_apply] at hy
     exact hy
   set G := matrixLinearIso.symm g with hG
   have hGI := symm_mem_isometries hgO

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassTransport
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassCount
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,7 +53,7 @@ theorem coset_subset_class_of_centralizing
     rw [orderOf_one] at hu
     exact absurd hu (by norm_num)
   have huD : u ∉ involutionPointClass z := not_mem_pointClass_of_two_fixed hdatum hbeta huB
-  have hzu : ¬ IsConj z u := fun hc => huD (mem_pointClass_iff_isConj.mpr hc)
+  have hzu : ¬ IsConj z u := fun hc => huD (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hc)
   have huQ : u ∉ Q := fun huQ => huD (point_subgroup_class hdatum hQclass ⟨huQ, hu1⟩)
   have hsqQ : ∀ a ∈ Q, a * a = 1 := fun a ha => by rw [← sq]; exact hQ.2 a ha
   have hinvQ : ∀ a ∈ Q, a⁻¹ = a := fun a ha => inv_eq_of_mul_eq_one_right (hsqQ a ha)
@@ -58,14 +61,14 @@ theorem coset_subset_class_of_centralizing
     congrArg Subtype.val (hQ.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hQH : Q ≤ H := point_subgroup_le hdatum.distinguished_mem hQclass
   have hQnorm := point_subgroup_normalized hQclass
-  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two hu
   have hcommu : ∀ f ∈ Q, u * f = f * u := fun f hf =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hQu hf)).symm
   have heven' : ∀ r s : G, IsConj z r → IsConj z s → Even (orderOf (r * s)) → Commute r s :=
-    fun r s hr hs => heven r s (mem_pointClass_iff_isConj.mpr hr) (mem_pointClass_iff_isConj.mpr hs)
+    fun r s hr hs => heven r s (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hs)
   have hprod' : ∀ r s : G, IsConj z r → IsConj z s → r ≠ s → Commute r s → IsConj z (r * s) :=
-    fun r s hr hs hne hrs => mem_pointClass_iff_isConj.mp
-      (hprod r s (mem_pointClass_iff_isConj.mpr hr) (mem_pointClass_iff_isConj.mpr hs) hne hrs)
+    fun r s hr hs hne hrs => ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp
+      (hprod r s (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hs) hne hrs)
   have horder : ∀ f ∈ (Q : Set G) \ {1}, orderOf (u * f) = 2 := by
     intro f hf
     apply orderOf_eq_prime
@@ -94,7 +97,7 @@ theorem coset_subset_class_of_centralizing
       calc c⁻¹ * (u * f) * c = (c⁻¹ * u * c) * (c⁻¹ * f * c) := by group
         _ = u * e := by rw [hcu, hcf]
     rw [← hconj]
-    exact conj_mem_pointClass (mem_pointClass_iff_isConj.mpr hfU) c
+    exact ComponentClassification.AschbacherStrongEmbedding.class_conj_mem (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hfU) c
   have hV2 : ∀ f ∈ (Q : Set G) \ {1}, ∀ γ : rightCosetSpace H,
       rightCosetTranslate H γ (u * f) = γ → γ = rightCosetMk H 1 := by
     intro f hf γ hγ
@@ -165,7 +168,7 @@ theorem coset_subset_class_of_centralizing
         exact Subgroup.mem_centralizer_singleton_iff.mpr h3.eq
     have hmul := Subgroup.card_mul_index
       ((Subgroup.centralizer ({e} : Set G)).subgroupOf (H ⊓ Subgroup.centralizer ({u} : Set G)))
-    rw [← conjugacyWithin_card_eq_centralizer_index, horbE, card_diff_one, card_subgroupOf_eq,
+    rw [← conjugacyWithin_card_eq_centralizer_index, horbE, card_diff_one, Monster.B.TwoA.Fischer.natCard_subgroupOf,
       hstab] at hmul
     rw [← hmul, mul_comm]
   have hzH : Nat.card (Subgroup.centralizer ({z} : Set G)) * (Nat.card Q - 1) = Nat.card H := by
@@ -179,11 +182,11 @@ theorem coset_subset_class_of_centralizing
   have hcent : ∀ v : G, IsConj u v → ∀ g : G,
       rightCosetTranslate H (rightCosetMk H g) v = rightCosetMk H g →
         ∀ q ∈ Q, Commute v (g⁻¹ * q * g) := fun v hv g hfix q hq =>
-    commute_conj_point_subgroup hQclass hQu horbit (mem_pointClass_iff_isConj.mpr hv) hfix hq
+    commute_conj_point_subgroup hQclass hQu horbit (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hv) hfix hq
   have hmixedV : ∀ v r : G, IsConj u v → IsConj z r → Commute v r → IsConj w (v * r) := by
     intro v r hv hr hvr
     have hW : ∀ x ∈ involutionPointClass w, ∀ g : G, g⁻¹ * x * g ∈ involutionPointClass w :=
-      fun x hx g => conj_mem_pointClass hx g
+      fun x hx g => ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hx g
     have hcoset : ∀ f ∈ ((Q ⊓ Subgroup.centralizer ({u} : Set G) : Subgroup G) : Set G) \ {1},
         u * f ∈ involutionPointClass w := by
       intro f hf
@@ -194,8 +197,8 @@ theorem coset_subset_class_of_centralizing
       change c⁻¹ * w * c = u * f
       calc c⁻¹ * w * c = (c⁻¹ * u * c) * (c⁻¹ * e * c) := by rw [hwdef]; group
         _ = u * f := by rw [hcu, hcf]
-    exact mem_pointClass_iff_isConj.mp (mul_mem_of_coset_mem hdatum hQclass horbit hW hcoset
-      (mem_pointClass_iff_isConj.mpr hv) (mem_pointClass_iff_isConj.mpr hr) hvr)
+    exact ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp (mul_mem_of_coset_mem hdatum hQclass horbit hW hcoset
+      (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hv) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr) hvr)
   have hsupp : ∀ a : G, orderOf a = 2 → ¬ IsConj w a →
       InvolutionCounting.thompsonPairCount u z a = 0 := fun a ha hwa =>
     thompsonPairCount_eq_zero_of_not_isConj hdatum hQclass heven' hprod' hu hzu hcent hmixedV

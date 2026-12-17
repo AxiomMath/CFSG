@@ -143,7 +143,7 @@ theorem centralizer_rootTorusSp_of_mul_self_ne_one {κ : Kˣ} (hκ : κ * κ ≠
     (complSp_le_centralizer_rootTorusSp k)), disjoint_rootTorusSp_complSp k⟩
   obtain ⟨u, y, hy, rfl⟩ := exists_eq_mul_of_mem_centralizer hκ
     (rootTorusHom_mem_rootTorusSp k κ) hx
-  exact mul_mem (mem_sup_left ⟨u, rfl⟩) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left ⟨u, rfl⟩) (Subgroup.mem_sup_right hy)
 
 theorem centralizer_rootTorusSp (hK : 4 ≤ Nat.card K) (k : Fin n) :
     centralizer (rootTorusSp K k : Set (StatedSp n K)) = rootTorusSp K k ⊔ complSp K k ∧
@@ -187,15 +187,6 @@ theorem commutator_mem_complSp_of_mem_centralizer {k : Fin n} {κ : Kˣ} (hκ : 
   · obtain ⟨u, y, hy, rfl⟩ := exists_eq_mul_of_mem_centralizer hκ hX hg'
     exact ⟨_, ⟨u, rfl⟩, y, hy, rfl⟩
 
-theorem center_statedSp_eq_bot [CharP K 2] (m : ℕ) : Subgroup.center (StatedSp m K) = ⊥ := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · refine eq_bot_iff.2 fun x _ => (Subgroup.mem_bot).2 (Subtype.ext (Units.ext ?_))
-    ext a
-    exact a.elim (fun i => i.elim0) (fun i => i.elim0)
-  · have : NeZero m := ⟨by omega⟩
-    rw [CFSG.LieType.Universal.Symplectic.center_eq]
-    exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.spScalars_eq_bot_of_charTwo
-
 theorem eq_one_of_mem_complSp_of_mem_centralizer [CharP K 2] {k : Fin (m + 1)}
     {y : StatedSp (m + 1) K} (hy : y ∈ complSp K k)
     (hyc : y ∈ centralizer (complSp K k : Set (StatedSp (m + 1) K))) : y = 1 := by
@@ -206,7 +197,7 @@ theorem eq_one_of_mem_complSp_of_mem_centralizer [CharP K 2] {k : Fin (m + 1)}
     apply (complSpEquiv (K := K) k).injective
     rw [map_mul, map_mul, hz, MulEquiv.apply_symm_apply]
     exact Subtype.ext (mem_centralizer_iff.1 hyc _ (complSpEquiv k g).2)
-  rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hzc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hzc
   have := congrArg (fun w => ((complSpEquiv (K := K) k w : complSp K k) : StatedSp (m + 1) K)) hzc
   simpa [hz] using this
 
@@ -353,8 +344,8 @@ theorem siegelLeviGL_le_centralizer_siegelTorus :
   rintro _ ⟨A, rfl⟩
   rw [mem_centralizer_iff]
   rintro _ ⟨s, rfl⟩
-  change leviEmbedGL K n (TauCeti.diagGL fun _ : Fin n => s) * leviEmbedGL K n A =
-    leviEmbedGL K n A * leviEmbedGL K n (TauCeti.diagGL fun _ : Fin n => s)
+  change leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal fun _ : Fin n => s) * leviEmbedGL K n A =
+    leviEmbedGL K n A * leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal fun _ : Fin n => s)
   rw [← map_mul, ← map_mul, TauCeti.diagGL_const,
     Subgroup.mem_center_iff.1 (TauCeti.scalar_mem_center s) A]
 

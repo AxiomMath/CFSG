@@ -53,36 +53,12 @@ theorem card_invol : Nat.card {y | y ∈ QP.originalSubgroup ∧ orderOf y = 2} 
   rw [K5123.kInv] at h
   exact h
 
-theorem conj_mem_P (σ : Equiv.Perm (Fin 42)) (hσ : σ ∈ QA.originalSubgroup)
-    (y : Equiv.Perm (Fin 42)) (hy : y ∈ QP.originalSubgroup) : σ * y * σ⁻¹ ∈ QP.originalSubgroup := by
-  have hnorm : QA.originalSubgroup ≤
-      Subgroup.normalizer (QP.originalSubgroup : Set (Equiv.Perm (Fin 42))) := by
-    have e : QA.originalSubgroup = Subgroup.closure {g | g ∈ QA.original.toList} := rfl
-    rw [e, Subgroup.closure_le]
-    intro τ hτ
-    have h1 := List.all_eq_true.1 norm_ok τ hτ
-    simp only [Bool.and_eq_true] at h1
-    have ha : τ * PA * τ⁻¹ ∈ QP.originalSubgroup := (mem_iff_sift QP QP_ok _).2 h1.1
-    have hb : τ * PB * τ⁻¹ ∈ QP.originalSubgroup := (mem_iff_sift QP QP_ok _).2 h1.2
-    have hle : Subgroup.closure ({PA, PB} : Set (Equiv.Perm (Fin 42))) ≤
-        QP.originalSubgroup.comap (MulAut.conj τ).toMonoidHom := by
-      rw [Subgroup.closure_le]
-      intro z hz
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-      rcases hz with rfl | rfl
-      · exact ha
-      · exact hb
-    refine mem_normalizer_of_conj_mem QP.originalSubgroup τ fun z hz => ?_
-    rw [QP_closure] at hz
-    exact hle hz
-  exact (Subgroup.mem_normalizer_iff.1 (hnorm hσ) y).1 hy
-
 theorem cls_A : cls QA.originalSubgroup x0 = cls QP.originalSubgroup x0 := by
   ext y
   constructor
   · rintro ⟨m, hm, rfl⟩
     rw [cls_P]
-    refine ⟨conj_mem_P m hm x0 x0_mem', ?_⟩
+    refine ⟨GH74.Uniqueness.SU.K.R4.L34M.QA_conj_QP m hm x0 x0_mem', ?_⟩
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact x0_order
   · rintro ⟨m, hm, rfl⟩

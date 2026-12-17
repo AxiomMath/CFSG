@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.J1.Complement
 public import CFSG.Walter.J1.Signalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,13 +26,13 @@ namespace IsFour
 
 variable {a b : G}
 
-theorem mul_self_a (hT : IsFour a b) : a * a = 1 := (orderOf_eq_two_iff.mp hT.1).1
+theorem mul_self_a (hT : IsFour a b) : a * a = 1 := (orderOf_two_iff.mp hT.1).1
 
-theorem mul_self_b (hT : IsFour a b) : b * b = 1 := (orderOf_eq_two_iff.mp hT.2.1).1
+theorem mul_self_b (hT : IsFour a b) : b * b = 1 := (orderOf_two_iff.mp hT.2.1).1
 
-theorem a_ne_one (hT : IsFour a b) : a ≠ 1 := (orderOf_eq_two_iff.mp hT.1).2
+theorem a_ne_one (hT : IsFour a b) : a ≠ 1 := (orderOf_two_iff.mp hT.1).2
 
-theorem b_ne_one (hT : IsFour a b) : b ≠ 1 := (orderOf_eq_two_iff.mp hT.2.1).2
+theorem b_ne_one (hT : IsFour a b) : b ≠ 1 := (orderOf_two_iff.mp hT.2.1).2
 
 theorem mul_ne_one (hT : IsFour a b) : a * b ≠ 1 := by
   intro h1
@@ -45,7 +49,7 @@ theorem mul_self_mul (hT : IsFour a b) : a * b * (a * b) = 1 := by
     _ = 1 := by rw [← mul_assoc, hT.mul_self_a, one_mul, hT.mul_self_b]
 
 theorem orderOf_mul (hT : IsFour a b) : orderOf (a * b) = 2 :=
-  orderOf_eq_two_iff.mpr ⟨hT.mul_self_mul, hT.mul_ne_one⟩
+  orderOf_two_iff.mpr ⟨hT.mul_self_mul, hT.mul_ne_one⟩
 
 theorem swap (hT : IsFour a b) : IsFour b a := ⟨hT.2.1, hT.1, hT.2.2.1.symm, hT.2.2.2.symm⟩
 
@@ -101,7 +105,7 @@ theorem exists_isMaxInv [Finite G] {a b : G} {M₀ : Subgroup G} (hM₀ : IsInv 
 theorem mem_normalizer_inf_centralizer [Finite G] {M : Subgroup G} {x y : G}
     (hyM : y ∈ Subgroup.normalizer (M : Set G)) (hxy : x * y = y * x) :
     y ∈ Subgroup.normalizer ((M ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+  refine mem_normalizer_of_forall fun z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp hyM z).mp hz.1
   · rw [Subgroup.mem_centralizer_singleton_iff]
     have hzx : z * x = x * z := Subgroup.mem_centralizer_singleton_iff.mp hz.2
@@ -147,7 +151,7 @@ theorem maxInv_of_complement [Finite G] {a b : G} (hT : IsFour a b) {M : Subgrou
   have hOinv : IsInv a b O := by
     have hnorm : ∀ s ∈ K, s ∈ Subgroup.normalizer (O : Set G) := by
       intro s hs
-      refine mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       have := hON.conj_mem ⟨x, hOK hx⟩ (by simpa [Subgroup.mem_subgroupOf] using hx) ⟨s, hs⟩
       simpa [Subgroup.mem_subgroupOf] using this
     refine ⟨Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hO2), hnorm a hX.2.1, hnorm b hX.2.2⟩

@@ -69,9 +69,6 @@ theorem eq_of_someB : ∀ {o : Option (List (Nat × Nat))} {m : List (Nat × Nat
     change eqPB l _ = true at h
     rw [eq_of_eqPB h]
 
-theorem letB_eq (y : Nat) (k : Nat → Bool) : letB y k = k y := by
-  cases y <;> rfl
-
 theorem checkK_of {n : Nat} {ta tb : List Nat} {order : Nat} {clS : List Char}
     {hGensW : List (List Nat)} {hS : List Char} {pGensW : List (List Nat)} {pS : List Char}
     {eaGens ebGens : List (List Nat)} {gaW gbW : List Nat} {cp hp pp : List (Nat × Nat)}
@@ -97,7 +94,7 @@ theorem checkK_of {n : Nat} {ta tb : List Nat} {order : Nat} {clS : List Char}
   unfold checkK
   rw [h1, h2, h3]
   dsimp only
-  rw [hA, letB_eq, hB, letB_eq]
+  rw [hA, KC.Misc.E6Std.letB_eq', hB, KC.Misc.E6Std.letB_eq']
   rw [hcl, hHl, hPl, hEa, hEb]
   exact h
 

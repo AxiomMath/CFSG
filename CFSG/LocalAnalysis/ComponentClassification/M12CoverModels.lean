@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsBeta
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsGroups
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverSylowSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,10 +29,10 @@ theorem f_class_unique (f' : NormCocycle S) (hd : ∀ q : S, orderOf q = 2 → f
       have h1 := f'.cocycle s t u
       have h2 := f_cocycle s t u
       grind)
-    (fun q hq => by rw [hd q hq]; exact zmod2_add_self _)
+    (fun q hq => by rw [hd q hq]; exact two_add_self _)
   refine ⟨ν, fun s t => ?_⟩
   have := hν s t
-  have h := zmod2_add_self (f s t)
+  have h := two_add_self (f s t)
   grind
 
 theorem transport_beta {E : Type*} [Group E] [Group.IsPerfect E]

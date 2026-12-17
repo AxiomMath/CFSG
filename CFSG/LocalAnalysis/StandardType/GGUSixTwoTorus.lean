@@ -10,7 +10,6 @@ public import CFSG.Assembly.GL83StatedBridge
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LargeExtraspecial.BridgeSetting
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S14Defs
 public import CFSG.LargeExtraspecial.S14Inputs
 public import CFSG.LargeExtraspecial.S2Basic
@@ -20,6 +19,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.Sporadic.Co2Smith.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -51,28 +56,12 @@ theorem fieldDataFour_bar (hK : Nat.card K = 4) (x : K) :
   rw [UnitaryFieldData.bar_apply]
   norm_num
 
-theorem charP_two_of_card_four (hK : Nat.card K = 4) : CharP K 2 :=
-  (fieldDataFour hK).charP
-
 theorem four_eq_zero (hK : Nat.card K = 4) : (4 : K) = 0 := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   exact (CharP.cast_eq_zero_iff K 2 4).mpr (by norm_num)
 
-theorem two_eq_zero (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have := charP_two_of_card_four hK
-  exact (CharP.cast_eq_zero_iff K 2 2).mpr dvd_rfl
-
 theorem one_add_one_eq_zero (hK : Nat.card K = 4) : (1 : K) + 1 = 0 := by
-  linear_combination two_eq_zero hK
-
-theorem neg_one_eq_one (hK : Nat.card K = 4) : (-1 : K) = 1 :=
-  neg_eq_of_add_eq_zero_left (one_add_one_eq_zero hK)
-
-theorem cube_unit_eq_one [Finite K] (hK : Nat.card K = 4) (t : Kˣ) : t ^ 3 = 1 := by
-  have h3 : Nat.card Kˣ = 3 := by
-    rw [Nat.card_units, hK]
-  have := pow_card_eq_one' (G := Kˣ) (x := t)
-  rwa [h3] at this
+  linear_combination two_eq_zero_of_natCard hK
 
 theorem exists_unit_ne_one [Finite K] (hK : Nat.card K = 4) : ∃ t : Kˣ, t ≠ 1 := by
   by_contra h
@@ -81,20 +70,6 @@ theorem exists_unit_ne_one [Finite K] (hK : Nat.card K = 4) : ∃ t : Kˣ, t ≠
   have h1 : Nat.card Kˣ = 1 := Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
   rw [Nat.card_units, hK] at h1
   norm_num at h1
-
-theorem exists_root_omega [Finite K] (hK : Nat.card K = 4) :
-    ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
-  obtain ⟨t, ht⟩ := exists_unit_ne_one hK
-  have h3 : t ^ 3 = 1 := cube_unit_eq_one hK t
-  refine ⟨(t : K), ?_⟩
-  have hval : (t : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, h3]; rfl
-  have hfac : ((t : K) - 1) * ((t : K) ^ 2 + (t : K) + 1) = 0 := by
-    linear_combination hval
-  rcases mul_eq_zero.mp hfac with h | h
-  · exfalso
-    apply ht
-    exact Units.ext (sub_eq_zero.mp h)
-  · exact h
 
 section Omega
 
@@ -105,14 +80,10 @@ theorem omega_ne_zero (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
   intro h; rw [h] at hω; norm_num at hω
 
 omit [Finite K] in
-theorem omega_cube (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
-omit [Finite K] in
 theorem omega_ne_one (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
   intro h
   rw [h] at hω
-  have h2 := two_eq_zero hK
+  have h2 := two_eq_zero_of_natCard hK
   have hone : (1 : K) = 0 := by
     linear_combination hω - h2
   exact one_ne_zero hone
@@ -121,7 +92,7 @@ omit [Finite K] in
 theorem omega_sq_ne_omega (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0) :
     ω ^ 2 ≠ ω := by
   intro h
-  have h2 := two_eq_zero hK
+  have h2 := two_eq_zero_of_natCard hK
   have hone : (1 : K) = 0 := by
     linear_combination hω - h - ω * h2
   exact one_ne_zero hone
@@ -139,7 +110,7 @@ theorem omega_sq_ne_one (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0) :
 omit [Finite K] in
 theorem omega_add_sq (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0) :
     ω + ω ^ 2 = 1 := by
-  have hneg := neg_one_eq_one hK
+  have hneg := FrameRoute.SUSix.neg_one hK
   linear_combination hω + hneg
 
 theorem eq_zero_or_one_or_omega_or_sq (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0)
@@ -367,9 +338,9 @@ theorem diagonal_map_transpose_mul_eq_one (v : Fin 6 → K) (hv : ∀ i, v i ^ 3
   rfl
 
 theorem diagGL_map_transpose_mul_eq_one (hK : Nat.card K = 4) (t : Fin 6 → Kˣ) :
-    (((TauCeti.diagGL t : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).map (· ^ 2))ᵀ *
-      ((TauCeti.diagGL t : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 := by
-  rw [TauCeti.diagGL_coe]
+    (((Matrix.GeneralLinearGroup.diagonal t : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).map (· ^ 2))ᵀ *
+      ((Matrix.GeneralLinearGroup.diagonal t : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 := by
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   exact diagonal_map_transpose_mul_eq_one (fun i => (t i : K)) (fun i => by
     rw [← Units.val_pow_eq_pow_val, cube_unit_eq_one hK (t i)]
     rfl)
@@ -557,10 +528,6 @@ theorem trace_diagTwoGL (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0)
 section AutHelpers
 
 theorem one_le_six : (1 : ℕ) ≤ 6 := by norm_num
-
-theorem three_le_six : (3 : ℕ) ≤ 6 := by norm_num
-
-theorem six_not_exception : ¬ ((6 : ℕ) = 3 ∧ (2 : ℕ) ^ 1 = 2) := by norm_num
 
 omit [Finite K] in
 theorem trace_map_diagTwo (hK : Nat.card K = 4) (hω : ω ^ 2 + ω + 1 = 0)
@@ -907,8 +874,8 @@ theorem centralizer_torU [Finite K] (hK : Nat.card K = 4) :
     obtain ⟨B, hBtor, rfl⟩ := Subgroup.mem_map.mp hy
     obtain ⟨ta, hta⟩ := TauCeti.mem_diagonalTorus_iff_exists_diagGL.mp hAtor
     obtain ⟨tb, htb⟩ := TauCeti.mem_diagonalTorus_iff_exists_diagGL.mp hBtor
-    have hta' : (A : GL (Fin 6) K) = TauCeti.diagGL ta := hta.symm
-    have htb' : (B : GL (Fin 6) K) = TauCeti.diagGL tb := htb.symm
+    have hta' : (A : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal ta := hta.symm
+    have htb' : (B : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal tb := htb.symm
     have hcommSU : A * B = B * A := by
       apply Subtype.ext
       show (A : GL (Fin 6) K) * (B : GL (Fin 6) K) = (B : GL (Fin 6) K) * (A : GL (Fin 6) K)
@@ -924,8 +891,8 @@ theorem pow_three_eq_one_of_forall_fix_torU [Finite K] (hK : Nat.card K = 4)
   let α' : MulAut (CFSG.Open.StatedProj (CFSG.Open.StatedSU 6 (2 ^ 1) K)) := α
   have hα' : ∀ u ∈ torU K, α' u = u := hα
   let h := fieldDataFour hK
-  obtain ⟨A, φ, hAφ⟩ := exists_uConjAut_mul_uFieldAut h three_le_six six_not_exception α'
-  obtain ⟨ω, hω⟩ := exists_root_omega hK
+  obtain ⟨A, φ, hAφ⟩ := exists_uConjAut_mul_uFieldAut h three_le_six not_six_eq_three α'
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   have hfix_d : ∀ i j (hij : i ≠ j),
       ((uConjAut h one_le_six A) * (uFieldAut h one_le_six φ))
         (CFSG.ComponentClassification.Burgoyne.Proj.projH

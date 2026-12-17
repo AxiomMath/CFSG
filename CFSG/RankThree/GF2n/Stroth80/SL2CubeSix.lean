@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.SL2KDescent
 public import CFSG.RankThree.GF2n.Smith81.TiD2Alg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_frobTensor_single_eq [CharP F 2] (a : ℕ) {u u' : ((↥({a} : Fi
     simpa [col] using h1
   have hc : col u ≠ 0 := fun h => hu (hcol (h.trans (by funext s; rfl)))
   have hc' : col u' ≠ 0 := fun h => hu' (hcol (h.trans (by funext s; rfl)))
-  obtain ⟨g', hg'⟩ := D2.exists_sl_mulVec_eq hc hc'
+  obtain ⟨g', hg'⟩ := exists_SL_mulVec_eq hc hc'
   have : ExpChar F 2 := ExpChar.prime Nat.prime_two
   let σ : F ≃+* F := iterateFrobeniusEquiv F 2 a
   have hσ : ∀ x, σ x = x ^ 2 ^ a := fun x => iterateFrobeniusEquiv_def F 2 a x
@@ -92,7 +94,7 @@ theorem six_dim_vanish [CharP F 2] {k : ℕ} (hk : Fintype.card K = 2 ^ k) (hk1 
   have hθ₀zero : θ₀ 0 = 0 := by
     funext i
     show ν (b.repr 0 i) = 0
-    rw [map_zero, Finsupp.zero_apply]
+    rw [map_zero, zero_apply]
     exact ν.map_zero
   have htrans : ∀ x y : X, x ≠ 0 → y ≠ 0 → ∃ g : SL(2, F), ρ g x = y := by
     intro x y hx hy
@@ -105,7 +107,7 @@ theorem six_dim_vanish [CharP F 2] {k : ℕ} (hk : Fintype.card K = 2 ^ k) (hk1 
     apply Φ.toLinearEquiv.injective
     rw [hθ₀rep]
     exact (equiv_apply Φ g (θ₀ x)).trans hg
-  obtain ⟨c, hc0, hc1⟩ := D2.exists_ne_zero_sq_ne_one (K := K) hK4
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_sq_ne_one_charTwo (F := K) hK4
   intro x
   by_cases hx : x = 0
   · subst hx

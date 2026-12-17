@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.CentralCover.SteinbergBNVectorPairing
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,7 +32,7 @@ theorem eq_one_of_det_neg_one {M : Type*} [Group M] {r : ℕ} [NeZero r] (hr : O
       _ = γ ^ (b.val * c.val) := h2
       _ = γ ^ (b.val * c.val) * 1 := (mul_one _).symm
   have h4 : γ ^ 2 = 1 := mul_left_cancel h3
-  exact CFSG.RankThree.Classical2.eq_one_of_sq_eq_one_of_pow_eq_one hr h4 hγ
+  exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hr h4 hγ
 
 theorem four_dimensional_normalizer_actual_central_cover_local_rank {G : Type*} [Group G]
     [Finite G] (Y : Subgroup G) {H : Type*} [Group H] (φ : Y →* H) (hφ : Function.Surjective φ)

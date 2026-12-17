@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTBFixDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBFixNbrDefs
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumA
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -16,113 +20,7 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nRC_ggIntCartan_three {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 3) :
-    C a b = -1 ∧ C b a = -1 := by
-  rcases hC.2 a b hab with ⟨h2, -⟩ | ⟨-, h1, h2⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exfalso; omega
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
-
-private theorem l05nRC_ggIntCartan_two {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 2) :
-    C a b = 0 ∧ C b a = 0 := by
-  rcases hC.2 a b hab with ⟨-, h1, h2⟩ | ⟨h3, -, -⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
-  · exfalso; omega
-
-private theorem l05nRC_coxeterA_entry (m : ℕ) (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 :=
-  rfl
-
-private theorem l05nRC_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
-private theorem l05nRC_cartan_of_reindex {m : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (eA : Fin m ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = (CoxeterMatrix.A m).reindex eA) :
-    ∀ i j : Fin m, CL (eA i) (eA j) = CartanMatrix.A m i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1, l05nRC_cartanA_entry]
-    simp
-  · have hentryM : ML (eA i) (eA j) = (CoxeterMatrix.A m) i j := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-    have hne : eA i ≠ eA j := fun h => hij (eA.injective h)
-    by_cases h3 : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i
-    · have hM3 : ML (eA i) (eA j) = 3 := by
-        rw [hentryM, l05nRC_coxeterA_entry, ite_eq_right hij]
-        rw [ite_eq_left (h3.elim (fun h => Or.inr h) (fun h => Or.inl h))]
-      have hthree := l05nRC_ggIntCartan_three hCL hne hM3
-      rw [hthree.1, l05nRC_cartanA_entry, ite_eq_right hij, ite_eq_left h3]
-    · have hM2 : ML (eA i) (eA j) = 2 := by
-        rw [hentryM, l05nRC_coxeterA_entry, ite_eq_right hij]
-        rw [ite_eq_right (fun h => h3 (h.elim (fun h => Or.inr h) (fun h => Or.inl h)))]
-      have htwo := l05nRC_ggIntCartan_two hCL hne hM2
-      rw [htwo.1, l05nRC_cartanA_entry, ite_eq_right hij, ite_eq_right h3]
-
-private theorem l05nRC_two_mul_pred_sub {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hN : 2 ≤ N) :
-    (2 : ZMod p) * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) = 0 := by
-  have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-  have hcast : ((N : ℕ) : ZMod p) = 2 * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) := by
-    have h1 : ((N - 1 : ℕ) : ZMod p) = (N : ZMod p) - 1 := by
-      rw [Nat.cast_sub (show 1 ≤ N by omega)]; norm_num
-    have h2 : ((N - 2 : ℕ) : ZMod p) = (N : ZMod p) - 2 := by
-      rw [Nat.cast_sub (show 2 ≤ N by omega)]; norm_num
-    rw [h1, h2]; ring
-  rw [← hcast, hNcast]
-
-private theorem l05nRC_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
-    (j : Fin (N - 1)) :
-    ∑ k : Fin (N - 1), (CartanMatrix.A (N - 1) j k : ZMod p) *
-      (((k : ℕ) + 1 : ℕ) : ZMod p) = 0 := by
-  let d : Fin (N - 1) → ZMod p := fun k => (((k : ℕ) + 1 : ℕ) : ZMod p)
-  change ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0
-  rw [cartanA_row d j]
-  have hc' : ∀ m : ℕ, (fun m => if hm : m < N - 1 then d ⟨m, hm⟩ else 0) m =
-      (if m < N - 1 then (((m : ℕ) + 1 : ℕ) : ZMod p) else 0) := by
-    intro m
-    by_cases hm : m < N - 1
-    · simp [d, hm]
-    · simp [hm]
-  have hprev : (j : ℕ) - 1 < N - 1 := by omega
-  simp only [hc']
-  by_cases hlast : (j : ℕ) + 1 < N - 1
-  · rw [ite_eq_left j.isLt, ite_eq_left hlast]
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]; norm_num
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hsub : ((↑j - 1 : ℕ) : ZMod p) = (↑j : ZMod p) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ (j : ℕ))]
-        norm_num
-      simp only [Nat.cast_add, Nat.cast_one]
-      rw [hsub]; ring
-  · rw [ite_eq_left j.isLt, ite_eq_right hlast]
-    have hlast' : (j : ℕ) + 1 = N - 1 := by omega
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]
-      have hN : N = 2 := by omega
-      have h2 : (2 : ZMod p) = 0 := by
-        have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-        simpa [hN] using hNcast
-      norm_num
-      exact h2
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hjval : (j : ℕ) = N - 2 := by omega
-      have e1 : (N - 2 : ℕ) + 1 = N - 1 := by omega
-      have e2 : (N - 2 : ℕ) - 1 + 1 = N - 2 := by omega
-      rw [hjval, e1, e2]
-      convert l05nRC_two_mul_pred_sub (p := p) (N := N) hpN (by omega) using 1
-      ring
-
-private theorem l05nRC_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem l05nRC_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp p B Bs x L D J y K) {Λ : Type} {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ}
     (hCK : GGIntCartan MK CK) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -139,7 +37,7 @@ private theorem l05nRC_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
   obtain ⟨g, hgK, hgN, hgconj⟩ :=
     (mem_ggAutomizer_iff (H := K) (φ := φ i)).mp hφi
   have hBsN : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn (hH.2.2.1.2 y K hH.2.2.2.2.1)
+    ggInnerDiagOn_le_normalizer (hH.2.2.1.2 y K hH.2.2.2.2.1)
   have hαii : α i (h i) = 2 := by
     rw [hpair i i, hCK.1]
     norm_num
@@ -151,7 +49,7 @@ private theorem l05nRC_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
   have hαb : α i (ι (Additive.ofMul b)) = -1 := by
     rw [hbw]
     show α i ((-((2 : ZMod p)⁻¹)) • h i) = -1
-    rw [map_smul, smul_eq_mul, hαii, neg_mul, inv_mul_cancel₀ (zmod_two_ne_zero hp2)]
+    rw [map_smul, smul_eq_mul, hαii, neg_mul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2)]
   have h1 : ggLin (p := p) ι (φ i) (ι (Additive.ofMul b)) = ι (Additive.ofMul b) + h i := by
     have hh := hφ i (ι (Additive.ofMul b))
     rw [hαb] at hh
@@ -179,33 +77,6 @@ private theorem l05nRC_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
   rw [hEq]
   exact hmemK
 
-theorem ggRC_y_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : y ≠ 1 := by
-  intro hy1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hxp : x ^ p = 1 := hDea.2 x hxD
-  have hDle : D ≤ Subgroup.zpowers x := by
-    rw [hDgen, hy1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = x ∨ a = 1 := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.mem_zpowers x
-    · rw [h]; exact Subgroup.one_mem _
-  have hxle : Nat.card (Subgroup.zpowers x) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hxp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hxle
-  nlinarith [hcon, hp.two_le]
-
 theorem ggRC_automizer_fixes_y {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     {y : G} (hy : y ∈ Bs)
     (hKy : K ≤ Subgroup.centralizer ({y} : Set G)) :
@@ -228,7 +99,7 @@ theorem ggRC_automizer_fixes_y {G : Type} [Group G] [Finite G] {Bs K : Subgroup 
   intro ψ hψ
   simpa only [MulAction.mem_stabilizer_iff, MulAut.smul_def] using hle hψ
 
-private theorem l05nRC_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem l05nRC_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp p B Bs x L D J y K) (hy : y ∈ Bs)
     {Λ : Type} {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ} {V : Type}
@@ -258,7 +129,7 @@ private theorem l05nRC_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
     rw [hL j j, hCK.1 j]
     norm_num
   rw [map_smul, smul_eq_mul, hpair] at h3
-  exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero hp2)
+  exact (mul_eq_zero.mp h3).resolve_right (two_ne_zero_of_ne_two hp2)
 
 private theorem l05nRC_fix_K {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {Bs : Subgroup G} {y : G} {K : Subgroup G}
@@ -353,9 +224,9 @@ theorem ggXDatumA_dep_K {G : Type} [Group G] [Finite G] {p : ℕ}
         (((i : ℕ) + 1 : ℕ) : ZMod p) * (CartanMatrix.A (N - 1) j i : ZMod p) := by
       simp only [v, map_sum, map_smul, smul_eq_mul, hpair]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [l05nRC_cartan_of_reindex (m := N - 1) e hCK hMK j i]
+      rw [ggIndep_cartan_of_reindex (m := N - 1) e hCK hMK j i]
     rw [hsum]
-    have hAd := l05nRC_A_mul_d (p := p) (N := N) hpN j
+    have hAd := l05nDF2_A_mul_d (p := p) (N := N) hpN j
     calc ∑ i : Fin (N - 1),
           (((i : ℕ) + 1 : ℕ) : ZMod p) * (CartanMatrix.A (N - 1) j i : ZMod p)
         = ∑ i : Fin (N - 1),
@@ -431,7 +302,7 @@ theorem ggXDatumA_frame_K {G : Type} [Group G] [Finite G] {p : ℕ}
   classical
   refine ⟨?_, hpN, ?_, ?_, ?_, ?_⟩
   · intro i j
-    rw [hpair (e i) (e j), l05nRC_cartan_of_reindex e hCK hMK i j]
+    rw [hpair (e i) (e j), ggIndep_cartan_of_reindex e hCK hMK i j]
   · intro h0
     have hy1 : (⟨y, hy⟩ : Bs) ≠ 1 := by
       intro h1
@@ -489,7 +360,7 @@ theorem ggXDatumA_fix_K_of_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
         ring }
   have hAop_d : Aop d = 0 := by
     funext j
-    exact l05nRC_A_mul_d (p := p) (N := N) hpN j
+    exact l05nDF2_A_mul_d (p := p) (N := N) hpN j
   have hAker_le : Aop.ker ≤
       Submodule.span (ZMod p) ({d} : Set (Fin (N - 1) → ZMod p)) := by
     intro c hc
@@ -500,7 +371,7 @@ theorem ggXDatumA_fix_K_of_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
     · have hcA : ∀ j, ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * c k = 0 :=
         fun j => congrFun hc j
       have hdA : ∀ j, ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0 :=
-        fun j => l05nRC_A_mul_d (p := p) (N := N) hpN j
+        fun j => l05nDF2_A_mul_d (p := p) (N := N) hpN j
       obtain ⟨l, hl⟩ := ggCartanA_ker_le_one c d hcA hdA hc0
       have hl0 : l ≠ 0 := by
         intro h0
@@ -548,7 +419,7 @@ theorem ggXDatumA_fix_K_of_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
       (s₂ := (Finset.univ : Finset (Fin (N - 1)))) rfl fun i _ => ?_
     change c i * (α (e j)) (h (e i)) =
       (CartanMatrix.A (N - 1) j i : ZMod p) * c i
-    rw [hpair (e j) (e i), l05nRC_cartan_of_reindex e hCK hMK j i]
+    rw [hpair (e j) (e i), ggIndep_cartan_of_reindex e hCK hMK j i]
     ring
   have hle_range : Aop.range ≤ αMap.range := by
     rintro _ ⟨c, rfl⟩
@@ -623,7 +494,7 @@ theorem ggXDatumA_fix_K_of_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
         rw [hpair (e i) (e i), hCK.1 (e i)]
         norm_num
       rw [h0, map_zero] at h2
-      exact (zmod_two_ne_zero hp2) h2.symm
+      exact (two_ne_zero_of_ne_two hp2) h2.symm
     exact (smul_eq_zero.mp hzero).resolve_right hhi
   rw [hker_eq] at hbker
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hbker

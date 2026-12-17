@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoModel
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PField
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PGraph
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem isL34Field_of_sl2Seven
       Nat.card F * (Nat.card F ^ 2 - 1) ∣ 2 * Nat.card C := fun C hC => by
     have h := card_sl2_dvd hLK (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) e q
       hqker
-    rw [card_sl2] at h
+    rw [card_SL_two_D4] at h
     exact h.trans (mul_dvd_mul_left 2 (Subgroup.card_dvd_of_le hC))
   rcases hρ with rfl | rfl | rfl | rfl | rfl
   ·

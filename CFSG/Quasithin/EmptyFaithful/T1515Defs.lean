@@ -115,3 +115,23 @@ theorem Setting1516X.toExtra {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
   ⟨h.s_normal, h.prime_o2⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oTwoUpper_oPrimeResidualOf_three (X : Subgroup G) :
+    oTwoUpper (oPrimeResidualOf 3 X) = oPrimeResidualOf 3 X := by
+  refine le_antisymm (oTwoUpper_le _) ?_
+  refine (Subgroup.closure_le (oTwoUpper (oPrimeResidualOf 3 X))).mpr ?_
+  intro x hx
+  obtain ⟨hxX, k, hk⟩ := hx
+  apply Subgroup.subset_closure
+  refine ⟨Subgroup.subset_closure ⟨hxX, k, hk⟩, ?_⟩
+  rw [hk]
+  exact Odd.pow (by decide)
+
+end CFSG.Quasithin

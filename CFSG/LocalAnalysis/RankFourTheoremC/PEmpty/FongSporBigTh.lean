@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQGF2InvolutionCentralizer
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.Section5ConjugateZPowers
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Count
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,7 +48,7 @@ private lemma z_mem_centerIn_of_isSylowOf_normalizer (h : Tim79a.ParrottHyp z) {
     z ∈ centerIn S₀ := by
   have hzσ : z * σ₁ = σ₁ * z := (Subgroup.mem_centralizer_singleton_iff.mp hσ₁H).symm
   have hzN : z ∈ Subgroup.normalizer (Subgroup.zpowers σ₁ : Set G) :=
-    mem_normalizer_zpowers_iff.mpr (by
+    Quasithin.H13.KGG2.mem_normalizer_zpowers_iff.mpr (by
       rw [show z * σ₁ * z⁻¹ = σ₁ by rw [hzσ]; group]
       exact Subgroup.mem_zpowers σ₁)
   exact z_mem_centerIn_of_le_H h.1 inf_le_left
@@ -87,7 +88,7 @@ private lemma isSylowOf_inf_centralizer {σ₁ : G} {S₀ : Subgroup G}
   have hNK : Subgroup.centralizer ({σ₁} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers σ₁ : Set G) := by
     intro x hx
-    rw [mem_normalizer_zpowers_iff]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
     rw [show x * σ₁ * x⁻¹ = σ₁ by rw [Subgroup.mem_centralizer_singleton_iff.mp hx]; group]
     exact Subgroup.mem_zpowers σ₁
   have hKN : Subgroup.normalizer (Subgroup.zpowers σ₁ : Set G) ≤
@@ -260,8 +261,8 @@ theorem ncard_sqrt_eq_of_isConj (h : Tim79a.ParrottHyp z) {σ₁ σ σ₃ w₁ :
     intro g hg
     have h' : Subgroup.zpowers σ₁ = CFSG.conjugate (Subgroup.zpowers σ) g⁻¹ := by
       have h'' := congrArg (fun P => CFSG.conjugate P g⁻¹) hg
-      rwa [CFSG.LocalCores.conjugate_conjugate, mul_inv_cancel,
-        CFSG.GH74.GLS.C3.Layer1.Back.conjugate_one'] at h''
+      rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel,
+        OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h''
     exact hσσ₁ g⁻¹ h'.symm
   have hstar := star_of_orderThree_classes hcls hσ₁ hneσ hne₃
   have ht2 : orderOf t = 2 := by

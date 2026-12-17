@@ -8,10 +8,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
 
-theorem inCatalog_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.Assembly.InCatalog Y) : CFSG.Assembly.InCatalog X :=
-  CFSG.Assembly.inCatalog_isoInvariant e h
-
 theorem k_proper_local {G : Type} [Group G] [Finite G] (hG : CFSG.IsKProper G) :
     (∀ H : Subgroup G, H < ⊤ → CFSG.IsKGroup H) ∧
       (IsSimpleGroup G → (∃ a b : G, a * b ≠ b * a) →
@@ -38,10 +34,5 @@ theorem k_proper_local {G : Type} [Group G] [Finite G] (hG : CFSG.IsKProper G) :
     rcases hPn.eq_bot_or_eq_top with h | h
     · exact hP1 h
     · exact hP2 h
-
-theorem isKProper_of_kProper {G : Type} [Group G] [Finite G]
-    (h : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) : CFSG.IsKProper G :=
-  CFSG.KCore.KProperNonab.kProperAllSimple CFSG.Assembly.inCatalog_isoInvariant
-    CFSG.Assembly.inCatalog_containsAbelianSimple h
 
 end CFSG.LocalAnalysis.ComponentInitial

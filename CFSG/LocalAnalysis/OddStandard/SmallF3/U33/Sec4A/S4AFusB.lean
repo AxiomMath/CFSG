@@ -31,7 +31,7 @@ theorem exists_outer_involution_conj_t (hG : IsSimpleGroup G) (h4 : 4 ∣ Nat.ca
     rw [hu_def]
     calc (g₀⁻¹ * t * g₀) * (g₀⁻¹ * t * g₀)
         = g₀⁻¹ * (t * t) * g₀ := by group
-      _ = 1 := by rw [t_mul_self h.hyp]; group
+      _ = 1 := by rw [S4B.p12a_hyp_t_sq h.hyp]; group
   have hu_ne_one : u ≠ 1 := by
     intro hu1
     refine t_ne_one h.hyp ?_

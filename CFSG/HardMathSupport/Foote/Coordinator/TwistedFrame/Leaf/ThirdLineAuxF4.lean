@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ThirdLineAuxCore
 public import CFSG.RankThree.PartOne.KF4.F4ThreeData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -109,7 +110,7 @@ theorem twThirdLine_f4_aux (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact �
     obtain ⟨ψ, hψinj, -, -, hψK⟩ := f4_three_perx K hf hK δ hδ hq3 hp hp3 L n hnm hnW g0 hg0C
       hg0 hperf hT hx c hh
     obtain ⟨Pt, hPq, hcomm, -⟩ := hψK b hb hne
-    exact not_isSolvable_of_embedding ψ hψinj hPq (hcomm ▸ commutator_le_self' _)
+    exact not_isSolvable_of_embedding ψ hψinj hPq (hcomm ▸ Subgroup.commutator_le_self _)
   refine twThirdLine_of_kernel Φ n g0 hp hconj' 9 (by rw [card_rootFinset_F4]; norm_num) hbound
     hperx
 

@@ -35,7 +35,7 @@ theorem card_le_thirty_two
     (hfixed : Nat.card (Function.fixedPoints g.val) = 2)
     (hZ : Nat.card (Subgroup.center R) = 2)
     (K : Subgroup (Equiv.Perm X)) (hKR : K ≤ R)
-    (hmin : ∀ k : K, k ≠ 1 → 27 ≤ k.val.support.card) : Nat.card K ≤ 32 := by
+    (hmin : ∀ k : K, k ≠ 1 → 27 ≤ k.val.supportFinset.card) : Nat.card K ≤ 32 := by
   classical
   let Z := Subgroup.center R
   let O := orbitRel.Quotient Z X

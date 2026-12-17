@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NKG14332
 public import Certificates.Certificate7100
 public import Certificates.Certificate7101
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -144,22 +145,6 @@ theorem B_eq_bfE {B : LinearMap.BilinForm (ZMod 2) V} (hB : ∀ v, B v v = 0)
   simp only [bfE, g0, g1, g2, g3, g4, g5]
   ring
 
-theorem q_smul {B : LinearMap.BilinForm (ZMod 2) V} {q : V → ZMod 2}
-    (hpol : ∀ v w, q (v + w) = q v + q w + B v w) (c : ZMod 2) (v : V) : q (c • v) = c * q v := by
-  have h0 : q 0 = 0 := by
-    have h := hpol 0 0
-    simp only [add_zero, map_zero] at h
-    revert h
-    generalize q 0 = x
-    decide +revert
-  have hc : c = 0 ∨ c = 1 := by
-    fin_cases c
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  rcases hc with rfl | rfl
-  · simp [h0]
-  · simp
-
 theorem q_eq_qfE {B : LinearMap.BilinForm (ZMod 2) V} {q : V → ZMod 2}
     (hpol : ∀ v w, q (v + w) = q v + q w + B v w) (b : Module.Basis (Fin 4) (ZMod 2) V) (x : V) :
     q x = qfE (gramOf B b) (fun i => q (b i)) (b.equivFun x) := by
@@ -257,7 +242,7 @@ theorem kgSp4Quad : KGSp4Quad := by
   set t := enc6 (gramOf B b) with ht
   set q₀ := enc4 (fun i => q (b i)) with hq₀
   have hlen : ((spFramesN t).filter (qPresN t q₀)).length ≤ 120 := by
-    have h := Certificates.certificate7100
+    have h := CertificateChecks.Batch7100.check_0
     simp only [sp4QuadCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true,
       Bool.not_eq_true', decide_eq_true_eq] at h
     rcases h t (enc6_lt _) with h1 | h1
@@ -431,7 +416,7 @@ theorem kgSp4Line : KGSp4Line := by
   have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
   set b := Module.finBasisOfFinrankEq (ZMod 2) V h4 with hbdef
   set t := enc6 (gramOf B b) with ht
-  have hcheck := Certificates.certificate7101
+  have hcheck := CertificateChecks.Batch7101.check_0
   simp only [sp4LineCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
     Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.any_eq_true] at hcheck
   obtain ⟨hlen, hline⟩ : (spFramesN t).length ≤ 720 ∧ _ := by

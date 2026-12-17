@@ -38,25 +38,18 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -64,7 +57,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -73,22 +65,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -118,22 +101,24 @@ public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate3951
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Monster.B.TwoA.Amalgam.NativeChain
 
 public noncomputable section
 
@@ -149,12 +134,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem inf_centralizer_eq_map_center (X : Subgroup G) :
-    X ⊓ Subgroup.centralizer (X : Set G) = (Subgroup.center X).map X.subtype := by
-  ext z
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, mem_center_map_subtype_iff]
-  exact and_congr_right fun _ => ⟨fun h y hy => (h y hy).symm, fun h y hy => (h y hy).symm⟩
-
 theorem isConj_mul_left_of_mem_center {z x y : G} (hz : z ∈ Subgroup.center G)
     (h : IsConj x y) : IsConj (z * x) (z * y) := by
   obtain ⟨g, hg⟩ := isConj_iff.1 h
@@ -164,36 +143,6 @@ theorem isConj_mul_left_of_mem_center {z x y : G} (hz : z ∈ Subgroup.center G)
     _ = (z * g) * x * g⁻¹ := by rw [hgz]
     _ = z * (g * x * g⁻¹) := by group
     _ = z * y := by rw [hg]
-
-theorem closure_pair_eq_set {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (Subgroup.closure ({a, b} : Set G) : Set G) = {1, a, b, a * b} := by
-  ext f
-  constructor
-  · intro hf
-    rcases mem_closure_pair_cases ha hb hab hf with h | h | h | h <;> simp [h]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (Set.mem_insert _ _))
-        (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
-
-theorem natCard_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
-    Nat.card (Subgroup.closure ({a, b} : Set G)) = 4 := by
-  have hab1 : a * b ≠ 1 := fun h => hne (by
-    rw [mul_eq_one_iff_eq_inv] at h
-    rw [h, inv_eq_of_mul_eq_one_right hb])
-  have hab2 : a * b ≠ a := fun h => hb1 (by simpa using h)
-  have hab3 : a * b ≠ b := fun h => ha1 (by simpa using h)
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, closure_pair_eq_set ha hb hab,
-    Set.ncard_insert_of_notMem (by simp [ha1.symm, hb1.symm, hab1.symm]),
-    Set.ncard_insert_of_notMem (by simp [hne, hab2.symm]),
-    Set.ncard_insert_of_notMem (by simp [hab3.symm]), Set.ncard_singleton]
-
-theorem mul_mul_comm_of_comm {f c b : G} (h1 : f * c = c * f) (h2 : f * b = b * f) :
-    f * (c * b) = c * b * f := by
-  rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
 
 theorem inv_mul_mul_eq_of_comm {f v : G} (h : f * v = v * f) : v⁻¹ * (f * v) = f := by
   rw [h, inv_mul_cancel_left]
@@ -217,11 +166,11 @@ theorem hc5_ab_basic
   refine ⟨Subtype.ext ?_, Subtype.ext ?_, (mem_hc5ZP.1 ha).2 b (mem_hc5ZP.1 hb).1, fun h => ?_,
     fun h => ?_, fun h => ?_⟩
   · rw [Subgroup.coe_mul, hae, Subgroup.coe_one]
-    exact CTIB.mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hw)
-      (clabelS_mul_clabelS cv0) (clabelS_mul_clabelS w)
+    exact mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hw)
+      (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cv0) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w)
   · rw [Subgroup.coe_mul, hbe, Subgroup.coe_one]
-    exact CTIB.mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hw')
-      (clabelS_mul_clabelS u) (clabelS_mul_clabelS w')
+    exact mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hw')
+      (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w')
   · rw [h, hr1] at hra
     exact absurd hra (by norm_num)
   · rw [h, hr1] at hrb
@@ -238,7 +187,7 @@ theorem hc5ZP_eq_closure
     hc5ZP u X = Subgroup.closure {a, b} := by
   refine le_antisymm (fun f hf => ?_) ((Subgroup.closure_le _).2 ?_)
   · have h' : f ∈ (Subgroup.closure ({a, b} : Set (vStab cv0)) : Set (vStab cv0)) := by
-      rw [closure_pair_eq_set haa hbb hab]
+      rw [coe_closure_pair haa hbb hab]
       rcases hc5ZP_cases hvu hβ hXβ hX ha hb hra hrb hrca hrcb hbb hf with h | h | h | h <;>
         simp [h]
     exact h'
@@ -258,9 +207,9 @@ theorem hc5_commute_labels
   have hcomm : Commute (β * b) (cV0 * a) :=
     Commute.mul_left (Commute.mul_right (hc β).symm hβa) (Commute.mul_right (hc b).symm hab.symm)
   have e1 : ((β * b : vStab cv0) : Shat) = clabelS w' := by
-    rw [Subgroup.coe_mul, hβ, hbe, ← mul_assoc, clabelS_mul_clabelS, one_mul]
+    rw [Subgroup.coe_mul, hβ, hbe, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
   have e2 : ((cV0 * a : vStab cv0) : Shat) = clabelS w := by
-    rw [Subgroup.coe_mul, coe_cV0, hae, ← mul_assoc, clabelS_mul_clabelS, one_mul]
+    rw [Subgroup.coe_mul, coe_cV0, hae, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
   rw [← e1, ← e2]
   exact hcomm.map (vStab cv0).subtype
 
@@ -294,9 +243,9 @@ theorem hc5_isConj_beta_a
   have h := CTIB.exists_triple_cvMul hvu hw hcw hdw' hw hww
   obtain ⟨g, hg0, hgu, hgw⟩ := h
   have hgH : g ∈ vStab cv0 := mem_vStab.2 hg0
-  have e1 : g⁻¹ * clabelS u * g = clabelS w' := by rw [← clabelS_cvMul, hgu]
-  have e2 : g⁻¹ * clabelS cv0 * g = clabelS cv0 := by rw [← clabelS_cvMul, hg0]
-  have e3 : g⁻¹ * clabelS w * g = clabelS w := by rw [← clabelS_cvMul, hgw]
+  have e1 : g⁻¹ * clabelS u * g = clabelS w' := by rw [← Amalgam.clabelS_cvMul, hgu]
+  have e2 : g⁻¹ * clabelS cv0 * g = clabelS cv0 := by rw [← Amalgam.clabelS_cvMul, hg0]
+  have e3 : g⁻¹ * clabelS w * g = clabelS w := by rw [← Amalgam.clabelS_cvMul, hgw]
   refine isConj_iff.2 ⟨⟨g, hgH⟩⁻¹, Subtype.ext ?_⟩
   rw [hab]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
@@ -306,7 +255,7 @@ theorem hc5_isConj_beta_a
     _ = clabelS w' * (clabelS cv0 * clabelS w) := by rw [e1, e2, e3]
     _ = clabelS u * (clabelS u * clabelS w' * (clabelS cv0 * clabelS w)) := by
       rw [← mul_assoc (clabelS u) (clabelS u * clabelS w'), ← mul_assoc (clabelS u) (clabelS u),
-        clabelS_mul_clabelS, one_mul]
+        HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
 
 theorem hc5_coset
     (hvu : cgraph.dist cv0 u = 3) (hβ : (β : Shat) = clabelS u)
@@ -327,7 +276,7 @@ theorem hc5_coset
   have hmb : b ∈ Subgroup.closure ({a, b} : Set (vStab cv0)) :=
     Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   intro y hy
-  rcases mem_closure_pair_cases haa hbb hab hy with hy1 | hy1 | hy1 | hy1 <;> rw [hy1]
+  rcases closure_pair_subset haa hbb hab hy with hy1 | hy1 | hy1 | hy1 <;> rw [hy1]
   · exact ⟨b, hmb, hb1, h1⟩
   · exact ⟨a * b, Subgroup.mul_mem _ hma hmb, fun h => hb1 (by simpa using h), h2⟩
   · exact ⟨1, Subgroup.one_mem _, hb1.symm, h1.symm⟩
@@ -363,27 +312,27 @@ theorem hc5_U_eq
     (hXβ : X ≤ Subgroup.centralizer {β}) (hX : Nat.card X = 2 ^ 26) {a b : vStab cv0}
     (hZPeq : hc5ZP u X = Subgroup.closure {a, b}) :
     X ⊓ Subgroup.centralizer X ⊓ ⁅X, X⁆ = Subgroup.closure {a, b} := by
-  rw [inf_centralizer_eq_map_center, center_inf_commutator_eq hvu hβ hXβ hX, hZPeq]
+  rw [inf_centralizer_self_eq, center_inf_commutator_eq hvu hβ hXβ hX, hZPeq]
 
 theorem hc5_center_eq
     (hvu : cgraph.dist cv0 u = 3) (hβ : (β : Shat) = clabelS u)
     (hXβ : X ≤ Subgroup.centralizer {β}) (hX : Nat.card X = 2 ^ 26) {a b : vStab cv0}
     (hZPeq : hc5ZP u X = Subgroup.closure {a, b}) :
     X ⊓ Subgroup.centralizer X = Subgroup.closure {cV0, β} ⊔ Subgroup.closure {a, b} := by
-  rw [inf_centralizer_eq_map_center]
+  rw [inf_centralizer_self_eq]
   refine le_antisymm (fun z hz => ?_) (sup_le ?_ ?_)
-  · have h := (mem_center_X_iff hvu hβ hXβ hX).1 (mem_center_map_subtype_iff.1 hz)
+  · have h := (mem_center_X_iff hvu hβ hXβ hX).1 (s16c167_frame_mem_centerF.1 hz)
     obtain ⟨f, hf, v, hv, rfl⟩ := h
     rw [hZPeq] at hf
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hf) (Subgroup.mem_sup_left hv)
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · exact mem_center_map_subtype_iff.2 ⟨cV0_mem_X hvu hβ hXβ hX, fun y _ => (cV0_comm y).symm⟩
-    · exact mem_center_map_subtype_iff.2 ⟨beta_mem_X hvu hβ hXβ hX, fun y hy =>
+    · exact s16c167_frame_mem_centerF.2 ⟨cV0_mem_X hvu hβ hXβ hX, fun y _ => (cV0_comm y).symm⟩
+    · exact s16c167_frame_mem_centerF.2 ⟨beta_mem_X hvu hβ hXβ hX, fun y hy =>
         (Subgroup.mem_centralizer_singleton_iff.1 (hXβ hy)).symm⟩
   · rw [← hZPeq]
     intro f hf
-    exact mem_center_map_subtype_iff.2
+    exact s16c167_frame_mem_centerF.2
       ((mem_center_X_iff hvu hβ hXβ hX).2 ⟨f, hf, 1, Subgroup.one_mem _, (mul_one f).symm⟩)
 
 theorem hc5_closure_le_F {a b : vStab cv0} (hZPeq : hc5ZP u X = Subgroup.closure {a, b}) :
@@ -401,13 +350,13 @@ theorem hc5_inf_eq_bot
 theorem hc5_cV0_mul_a
     {w : CVert} (hw : cgraph.Adj cv0 w) {a : vStab cv0}
     (hae : (a : Shat) = clabelS cv0 * clabelS w) : cV0 * a ∈ RA :=
-  ⟨w, hw, by rw [Subgroup.coe_mul, coe_cV0, hae, ← mul_assoc, clabelS_mul_clabelS, one_mul]⟩
+  ⟨w, hw, by rw [Subgroup.coe_mul, coe_cV0, hae, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]⟩
 
 theorem hc5_beta_b
     {w' : CVert} (hβ : (β : Shat) = clabelS u) (hdw' : cgraph.dist cv0 w' = 3)
     {b : vStab cv0} (hbe : (b : Shat) = clabelS u * clabelS w') : β * b ∈ FA :=
   ⟨w', mem_sphereDistThree.2 hdw', by
-    rw [Subgroup.coe_mul, hβ, hbe, ← mul_assoc, clabelS_mul_clabelS, one_mul]⟩
+    rw [Subgroup.coe_mul, hβ, hbe, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]⟩
 
 theorem hc5_four_facts
     {a b : vStab cv0} (hZPeq : hc5ZP u X = Subgroup.closure {a, b})
@@ -424,17 +373,17 @@ theorem hc5_four_facts
   have hbc : b ∈ commutator (vStab cv0) := mem_commutator_of_mem_hc5F (hF hmb)
   have habc : a * b ∈ commutator (vStab cv0) :=
     mem_commutator_of_mem_hc5F (hF (Subgroup.mul_mem _ hma hmb))
-  have hab2 : a * b * (a * b) = 1 := CTIB.mul_self_mul_of_commute hab haa hbb
+  have hab2 : a * b * (a * b) = 1 := mul_self_mul_of_commute hab haa hbb
   have hcm := cV0_mem_commutator
   intro y hy
   rcases hy with hy1 | hy1 | hy1 | hy1 <;> rw [hy1]
   · exact hc5_elem_facts hbb hbc (by rw [hrb]; decide) (by rw [hrcb]; decide)
   · exact hc5_elem_facts hab2 habc (by rw [hrab]; decide) (by rw [hrcab]; decide)
-  · refine hc5_elem_facts (CTIB.mul_self_mul_of_commute (cV0_comm b).symm cV0_mul_self hbb)
+  · refine hc5_elem_facts (mul_self_mul_of_commute (cV0_comm b).symm cV0_mul_self hbb)
       (Subgroup.mul_mem _ hcm hbc) (by rw [hrcb]; decide) ?_
     rw [cV0_mul_cV0_mul, hrb]
     decide
-  · refine hc5_elem_facts (CTIB.mul_self_mul_of_commute (cV0_comm _).symm cV0_mul_self hab2)
+  · refine hc5_elem_facts (mul_self_mul_of_commute (cV0_comm _).symm cV0_mul_self hab2)
       (Subgroup.mul_mem _ hcm habc) (by rw [hrcab]; decide) ?_
     rw [cV0_mul_cV0_mul, hrab]
     decide
@@ -462,12 +411,12 @@ theorem hc5_mem_V_cases
     (hβ : (β : Shat) = clabelS u) {v : vStab cv0}
     (hv : v ∈ Subgroup.closure ({cV0, β} : Set (vStab cv0))) :
     v = 1 ∨ v = cV0 ∨ v = β ∨ v = cV0 * β :=
-  mem_closure_pair_cases cV0_mul_self (beta_mul_self hβ) (cV0_comm β).symm hv
+  closure_pair_subset cV0_mul_self (beta_mul_self hβ) (cV0_comm β).symm hv
 
 theorem hc5_mem_ab_cases {a b : vStab cv0} (haa : a * a = 1) (hbb : b * b = 1)
     (hab : a * b = b * a) {y : vStab cv0} (hy : y ∈ Subgroup.closure ({a, b} : Set (vStab cv0))) :
     y = 1 ∨ y = a ∨ y = b ∨ y = a * b :=
-  mem_closure_pair_cases haa hbb hab hy
+  closure_pair_subset haa hbb hab hy
 
 theorem hc5_center_cover
     (hvu : cgraph.dist cv0 u = 3) (hβ : (β : Shat) = clabelS u)
@@ -484,7 +433,7 @@ theorem hc5_center_cover
   have hfβ : f * β = β * f := Subgroup.mem_centralizer_singleton_iff.1
     (hXβ (mem_hc5ZP.1 hf).1.1)
   have hfc : f * cV0 = cV0 * f := cV0_comm f
-  have hfcβ : f * (cV0 * β) = cV0 * β * f := mul_mul_comm_of_comm hfc hfβ
+  have hfcβ : f * (cV0 * β) = cV0 * β * f := comm_mul_mul hfc hfβ
   have hcases := hc5_mem_V_cases hβ hv
   refine hcases.elim (fun hv1 => ?_) (fun h => h.elim (fun hv1 => ?_)
     (fun h => h.elim (fun hv1 => ?_) (fun hv1 => ?_)))
@@ -524,7 +473,7 @@ theorem hc5_not_mem_U
   have hβc : β ≠ cV0 := fun h => by
     have h' := congrArg Subtype.val h
     rw [hβ, coe_cV0] at h'
-    have h'' := clabelS_injective' h'
+    have h'' := Existence.clabelS_injective h'
     rw [h'', SimpleGraph.dist_self] at hvu
     exact absurd hvu (by norm_num)
   refine ⟨hnotF _ hmc hc1, hnotF _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hmβ) hmc) ?_⟩
@@ -601,7 +550,7 @@ theorem exists_sylow_centralizer_beta
   refine ⟨(S : Subgroup _).map (Subgroup.centralizer {β}).subtype, Subgroup.map_subtype_le _, ?_⟩
   rw [Subgroup.card_map_of_injective (Subgroup.centralizer {β}).subtype_injective,
     Sylow.card_eq_multiplicity, natCard_centralizer_beta (mem_sphereDistThree.1 hu) hβu,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB57ED
 public import CFSG.Quasithin.Background.SmithB57EE
 public import CFSG.Quasithin.Background.S1549DA6Dict
 public import CFSG.Quasithin.Background.F918D1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -149,7 +150,7 @@ theorem inf_X : L ⊓ pCoreOf 3 G = ⊥ := by
   obtain ⟨σ, rfl⟩ := D.f_surj ((le_sup_left : L ≤ L ⊔ A) hzL)
   have hσA : σ ∈ alternatingGroup (Fin 6) := (D.mem_L_iff σ).1 hzL
   have hσ : σ = 1 := by
-    refine center_alt6 σ fun τ hτ => D.f_injective ?_
+    refine centralizer_alt_six σ fun τ hτ => D.f_injective ?_
     rw [D.f_mul, D.f_mul]
     exact S.commute_X _ hzX _ ((D.mem_L_iff τ).2 hτ)
   rw [hσ, D.f_one]
@@ -269,8 +270,8 @@ theorem fix_C {g : MulAut V} (hg : g ∈ G) {c : V} (hc : c ∈ fixV L ⊓ commV
   by_cases hc1 : c = 1
   · rw [hc1, map_one]
   have hgc : g c ∈ fixV L ⊓ commV L := by
-    refine ⟨FFC.fixV_invariant (fun x hx => ?_) hc.1,
-      FFC.commV_invariant (S.conj_mem D.hP4 hg) hc.2⟩
+    refine ⟨Setup.X1.Tight.fixV_stable (fun x hx => ?_) hc.1,
+      CGT.PushingUpLit.CGT6.commV_invariant_norm (S.conj_mem D.hP4 hg) hc.2⟩
     have := S.conj_mem D.hP4 (G.inv_mem hg) x hx
     simpa using this
   by_contra hne

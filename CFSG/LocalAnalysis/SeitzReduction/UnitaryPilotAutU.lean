@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAutUBasic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

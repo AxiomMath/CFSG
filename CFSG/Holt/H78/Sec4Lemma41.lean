@@ -5,6 +5,7 @@ public import CFSG.Holt.H78.Sec4Defs
 public import CFSG.Holt.Bender
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +53,7 @@ theorem holtPrimitiveConclusion_of_noPolar (hG : IsStarGroup G Ω) [IsPreprimiti
     congrArg Subtype.val (hV2 ⟨w, hw⟩)
   have : N.Normal := hB.normal
   have hJN : jHull G Ω ≤ N := jHull_le_iff.mpr fun s hs =>
-    le_of_isPGroup_of_odd_index hB.odd_index (isPGroup_zpowers_of_orderOf_eq_two hs.1)
+    le_of_isPGroup_of_odd_index hB.odd_index (isPGroup_zpowers_of_orderOf_two hs.1)
       (Subgroup.mem_zpowers s)
   rw [hgen, top_le_iff] at hJN
   subst hJN

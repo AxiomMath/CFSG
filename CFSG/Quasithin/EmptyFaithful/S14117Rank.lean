@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.Quasithin.EmptyFaithful.S14117Star
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -229,7 +230,7 @@ theorem lemma_14_1_17_four (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 T Mc 
     exact Subtype.ext (orderOf_eq_one_iff.mp h4)
   have hφCr : ∀ x : ↥E, φ x ∈ Subgroup.centralizer ({r} : Set (OTwoQuot M)) := fun x =>
     hCr (mem_imageOTwoQuot_iff.mpr ⟨x, hEM x.2, hEC x.2, rfl⟩)
-  have hXp : IsPGroup p ↥φ.range := (isPGroup_of_isElemAbelian hE).of_equiv
+  have hXp : IsPGroup p ↥φ.range := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).of_equiv
     (MonoidHom.ofInjective hφinj)
   have hXCr : φ.range ≤ Subgroup.centralizer ({r} : Set (OTwoQuot M)) := by
     rintro _ ⟨x, rfl⟩

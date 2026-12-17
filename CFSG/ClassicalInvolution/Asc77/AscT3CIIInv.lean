@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIISl2
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,7 +50,7 @@ theorem exists_sq_eq_z_of_involution (e : K ≃* SL(2, F)) (hz : IsUniqueInvolut
     (hs : s ∈ K ⊔ K') (hs2 : s * s = 1) (hs1 : s ≠ 1) (hsz : s ≠ z) :
     ∃ k ∈ K, ∃ k' ∈ K', s = k * k' ∧ k * k = z ∧ k' * k' = z := by
   have hN : K' ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => (hcomm y hy x hx).symm
+    q_normalizes_of_comm fun x hx y hy => (hcomm y hy x hx).symm
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left K K' hN] at hs
   obtain ⟨k, hk, k', hk', hsk⟩ := hs
   have hsk' : s = k * k' := hsk.symm

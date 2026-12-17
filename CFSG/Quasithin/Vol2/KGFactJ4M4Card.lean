@@ -13,10 +13,6 @@ open CFSG.Monster.B.Co2.Native (eqA)
 open CFSG.Certificates.Native (rawChainOK rawOrbitSizes)
 open scoped Matrix
 
-theorem chk_parts : (chkT () = true) ∧ (chkMasks () = true) ∧
-    (chkWit () = true) ∧ (chkDistinct () = true) ∧ (chkPsi () = true) ∧ (chkKE () = true) :=
-  Certificates.certificate7256
-
 theorem kwSig_lt : ∀ l < 4, ∀ k < 31, (kwSig.getD l []).getD k 0 < 31 := by decide
 
 theorem kwSig_inv : ∀ s < 2, ∀ k < 31,
@@ -88,7 +84,7 @@ theorem letter_smul_kwRow {l : ℤ}
     (hl : l = 1 ∨ l = 2 ∨ l = -1 ∨ l = -2) {k : ℕ} (hk : k < 31) :
     wordProd m4gen [l] • kwRow k = kwRow (idxAct l k) := by
   have hM := j4Facts.mat
-  have hc := chkKW_true
+  have hc := CertificateChecks.KernelJ4M4F.chkKW_ok
   obtain ⟨-, h2⟩ := chkKW_parts hc
   rcases hl with rfl | rfl | rfl | rfl
   · simp only [wordProd, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
@@ -132,14 +128,14 @@ theorem wordProd_smul_kwRow
 
 theorem chkT_parts :
     (∀ x < 31, wordAct (tWords.getD x []) 0 = x) ∧ ∀ i < 62, wordAct (schWord i) 0 = 0 := by
-  have h := chk_parts.1
+  have h := Certificates.certificate7256.1
   simp only [chkT, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h
 
 theorem kwRow_inj {k k' : ℕ} (hk : k < 31) (hk' : k' < 31)
     (h : kwRow k = kwRow k') : k = k' := by
   by_contra hne
-  have hd := chk_parts.2.2.2.1
+  have hd := Certificates.certificate7256.2.2.2.1
   simp only [chkDistinct, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at hd
   rcases hd k hk k' hk' with h1 | h1
   · exact hne h1
@@ -383,7 +379,7 @@ theorem Kc_le_Hj :
   rintro _ ⟨y, hy, rfl⟩
   have hfix := ((mem_Ycl_iff y).mp hy).2
   apply CFSG.Sporadic.J4.QT2.mem_Hj_of_smul_root j4Facts
-  have h0 := kwRow_zero chkKW_true j4Facts.mat
+  have h0 := kwRow_zero CertificateChecks.KernelJ4M4F.chkKW_ok j4Facts.mat
   show (gJ * y * gJ⁻¹) • CFSG.Sporadic.J4.QT2.w₀ = CFSG.Sporadic.J4.QT2.w₀
   rw [mul_smul, mul_smul, ← h0, hfix, h0, smul_inv_smul]
 
@@ -476,7 +472,7 @@ theorem chkMasks_parts : ∀ i < 62, ∀ k < 11,
     eqRows (mulRows (mulRows (hRows i) (etaRows (uTab (locMats ()) (locInvs ())) 11 (2 ^ k)))
       (hInvRows i)) (etaRows (uTab (locMats ()) (locInvs ())) 11 ((maskTab.getD i []).getD k 0)) =
       true := by
-  have h := chk_parts.2.1
+  have h := Certificates.certificate7256.2.1
   simp only [chkMasks, chkMasksWith, List.all_eq_true, List.mem_range] at h
   exact h
 
@@ -539,9 +535,6 @@ theorem rep_psiK
 
 end Img
 
-theorem psiS_size : (psiS ()).size = 71 := by
-  simp [psiS, psiOrig]
-
 @[expose] def psiBaseFin : List (Fin 2048) := [1, 2, 4, 32]
 
 theorem psiBaseFin_nodup : psiBaseFin.Nodup := by decide
@@ -550,13 +543,13 @@ theorem psiBaseFin_val : (psiBaseFin.map Fin.val).toArray = psiBase.toArray := r
 
 @[expose] noncomputable def Qpsi : CFSG.Certificates.RawSchreierDatum 2048 :=
   CFSG.Certificates.RawSchreierDatum.ofArrays 2048 (by norm_num) (psiS ()) 62
-    (by rw [psiS_size]; norm_num) psiBaseFin psiBaseFin_nodup psiW
+    (by rw [CertificateChecks.KernelJ4M4Card.psiS_size]; norm_num) psiBaseFin psiBaseFin_nodup psiW
 
 theorem chkPsi_parts :
     rawChainOK 2048 ((psiS ()).extract 0 62) (psiS ()) psiBase.toArray psiW 1 = true ∧
       rawOrbitSizes 2048 (psiS ()) psiBase.toArray = [120, 84, 16, 2] ∧
       ∀ i < 62, eqA 2048 (psiS ())[i]! (psiArr i) = true := by
-  have h := chk_parts.2.2.2.2.1
+  have h := Certificates.certificate7256.2.2.2.2.1
   simp only [chkPsi, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -564,7 +557,7 @@ theorem card_Qpsi : Nat.card Qpsi.originalSubgroup = 322560 := by
   obtain ⟨h1, h2, -⟩ := chkPsi_parts
   rw [← psiBaseFin_val] at h1 h2
   have hA := CFSG.Certificates.chainArrays_ofArrays (n := 2048) (hn := by norm_num) (k := 62)
-    (hk := by rw [psiS_size]; norm_num) (hb := psiBaseFin_nodup) (W := psiW)
+    (hk := by rw [CertificateChecks.KernelJ4M4Card.psiS_size]; norm_num) (hb := psiBaseFin_nodup) (W := psiW)
     (CFSG.Certificates.chainCheckFacts h1).strong_inv
   rw [Qpsi, CFSG.Certificates.card_originalSubgroup_of_chainOK hA (by norm_num) h1, h2]
   norm_num
@@ -573,7 +566,7 @@ theorem perm_psiS_eq
     {i : ℕ} (hi : i < 62) :
     CFSG.Monster.B.Co2.permOfArr 2048 (psiS ())[i]! = psiK ⟨hJ i, hJ_mem_Kc hi⟩ := by
   obtain ⟨h1, -, h3⟩ := chkPsi_parts
-  have hinv := (CFSG.Certificates.chainCheckFacts h1).strong_inv i (by rw [psiS_size]; omega)
+  have hinv := (CFSG.Certificates.chainCheckFacts h1).strong_inv i (by rw [CertificateChecks.KernelJ4M4Card.psiS_size]; omega)
   exact CFSG.Monster.B.Co2.eq_of_eqA (CFSG.Monster.B.Co2.rep_permOfArr hinv).1 (rep_psiK hi)
     (h3 i hi)
 
@@ -619,14 +612,14 @@ theorem chkWit_parts : ∀ c < 1024,
     rowsDiffer (mulRows (mulRows (wRowsWith (uTab (locMats ()) (locInvs ())))
       ((fTab ())[witJ]?.getD idRows)) (wRowsWith (uTab (locMats ()) (locInvs ()))))
       (fRows (fTab ()) c) = true := by
-  have h := chk_parts.2.2.1
+  have h := Certificates.certificate7256.2.2.1
   simp only [chkWit, chkWitWith, List.all_eq_true, List.mem_range] at h
   exact h
 
 theorem chkKE_parts : ∀ j < 10,
     eqRows (wordRows (m4Mats ()) (m4Invs ()) (keWords.getD j []))
       (geRowsWith (uTab (locMats ()) (locInvs ())) (keMasks.getD j 0)) = true := by
-  have h := chk_parts.2.2.2.2.2
+  have h := Certificates.certificate7256.2.2.2.2.2
   simp only [chkKE, chkKEWith, List.all_eq_true, List.mem_range] at h
   exact h
 
@@ -724,7 +717,7 @@ theorem eta_keMask_mem_Kc
     rw [map_mul, map_mul, Mx_gJ_inv, Mx_eta hM 11 le_rfl, Mx_gJ, geRowsWith, rowsMatrix_mulRows,
       rowsMatrix_mulRows]
   have hfix : y • kwRow 0 = kwRow 0 := by
-    have h0 := kwRow_zero chkKW_true hM
+    have h0 := kwRow_zero CertificateChecks.KernelJ4M4F.chkKW_ok hM
     have hE : eta uJ 11 (keMasks.getD j 0) • CFSG.Sporadic.J4.QT2.w₀ =
         CFSG.Sporadic.J4.QT2.w₀ :=
       CFSG.Sporadic.J4.QT2.smul_root_of_mem_Hj hM (Eg_le_Hj (eta_mem_Eg 11 le_rfl _))

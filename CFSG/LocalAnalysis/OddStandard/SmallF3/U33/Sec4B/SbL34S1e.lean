@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S1r
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S1d
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,11 +25,6 @@ private theorem conj_conj_of_comm {q x m : G} (hmq : m * q = q * m) :
       = (q * m) * x * (m⁻¹ * q⁻¹) := by group
     _ = (m * q) * x * (q⁻¹ * m⁻¹) := by rw [h1, h2]
     _ = m * (q * x * q⁻¹) * m⁻¹ := by group
-
-omit [Finite G] in
-private theorem comm_of_conj_eq {a b : G} (h : a * b * a⁻¹ = b) : a * b = b * a := by
-  calc a * b = (a * b * a⁻¹) * a := by group
-    _ = b * a := by rw [h]
 
 end GroupHelpers
 
@@ -139,16 +135,16 @@ theorem exists_u_cent {n : G} (hnN : n ∈ normalizer ((ctxU t tau x₁ x₂ lam
       _ = b⁻¹ * q' * b := by rw [hq'_def]
       _ = (t * lam) * x := hbx
   rcases x_one_or_z hc hxX hinv hcl with hx1 | hxz
-  · refine ⟨b⁻¹, O_le_U (inv_mem hb), ?_⟩
+  · refine ⟨b⁻¹, L34Z.O_le_U (inv_mem hb), ?_⟩
     calc (b⁻¹ * n) * (t * lam) * (b⁻¹ * n)⁻¹
         = b⁻¹ * q' * b := by rw [hq'_def]; group
       _ = (t * lam) * x := hbx
       _ = t * lam := by rw [hx1, mul_one]
   · refine ⟨(x₁ ^ 2)⁻¹ * b⁻¹, ?_, ?_⟩
     · exact mul_mem
-        (inv_mem (O_le_U (hc.toCtx4Q.Q_le_O
+        (inv_mem (L34Z.O_le_U (hc.toCtx4Q.Q_le_O
           (hc.toCtx4Q.V_le_Q (subset_closure (by simp))))))
-        (inv_mem (O_le_U hb))
+        (inv_mem (L34Z.O_le_U hb))
     · have hgt : (b⁻¹ * n) * (t * lam) * (b⁻¹ * n)⁻¹ = (t * lam) * (x₁ * x₂) ^ 2 := by
         calc (b⁻¹ * n) * (t * lam) * (b⁻¹ * n)⁻¹
             = b⁻¹ * q' * b := by rw [hq'_def]; group
@@ -251,8 +247,8 @@ theorem exists_v_of_cent {W : Subgroup G} {g : G} (hUW : ctxU t tau x₁ x₂ la
   rcases hycase with hgy | hgyz
   · refine ⟨g, hgW, hgN, hgU, hg2, hgq, ?_⟩
     apply comm_fourGrp_of hc
-    · exact comm_of_conj_eq hgy
-    · exact comm_of_conj_eq hzg
+    · exact comm_of_conj' hgy
+    · exact comm_of_conj' hzg
   · have hvz : (g * (t * lam)) * (x₁ * x₂) ^ 2 * (g * (t * lam))⁻¹ = (x₁ * x₂) ^ 2 := by
       calc (g * (t * lam)) * (x₁ * x₂) ^ 2 * (g * (t * lam))⁻¹
           = g * ((t * lam) * (x₁ * x₂) ^ 2 * (t * lam)⁻¹) * g⁻¹ := by group
@@ -274,7 +270,7 @@ theorem exists_v_of_cent {W : Subgroup G} {g : G} (hUW : ctxU t tau x₁ x₂ la
         _ = (t * lam) * (g * (t * lam)) := by rw [← hgq]
     refine ⟨g * (t * lam), mul_mem hgW (hUW (q_mem_U hc)),
       mul_mem hgN (Subgroup.le_normalizer (q_mem_U hc)), ?_, ?_, hvq,
-      comm_fourGrp_of hc (comm_of_conj_eq hvy) (comm_of_conj_eq hvz)⟩
+      comm_fourGrp_of hc (comm_of_conj' hvy) (comm_of_conj' hvz)⟩
     · intro hvU
       apply hgU
       have hqinvU : (t * lam)⁻¹ ∈ ctxU t tau x₁ x₂ lam :=

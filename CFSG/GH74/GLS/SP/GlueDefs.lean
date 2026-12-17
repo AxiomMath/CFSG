@@ -332,3 +332,23 @@ theorem goodAct_of_mem_N {m : X} (hm : m ∈ R.N) : GoodAct n root m := by
 end RGD2
 
 end CFSG.GH74.GLS.SP
+
+end
+
+namespace CFSG.GH74.GLS.SP.RGD2
+open CFSG.GH74.BNPair
+open scoped Pointwise
+variable {X : Type*} [Group X] {n : ℕ} {H : Subgroup X} {r₁ : X} {r₂ : X} {U : Subgroup X} {root : ℤ → Subgroup X} (R : RGD2 n H r₁ r₂ U root)
+
+include R in
+public theorem conjBy_H {h : X} (hh : h ∈ H) {j : ℤ} (hj : IsRoot n j) : conjBy h (root j) = root j := by
+  ext x
+  rw [mem_conjBy_iff]
+  constructor
+  · intro hx
+    have := R.invariant j hj h⁻¹ (H.inv_mem hh) _ hx
+    simpa [mul_assoc] using this
+  · intro hx
+    exact R.invariant j hj h hh x hx
+
+end CFSG.GH74.GLS.SP.RGD2

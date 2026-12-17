@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Fi22Snd.Rows
 public import CFSG.Certificates.Kernel.Fi22Snd.AdjBfs
 public import Certificates.Data.CFSGNative.FischerOddCore.Checks
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -79,7 +81,7 @@ theorem initK_eq (n T : Nat) (pre : List Nat) :
 theorem stepK_eq (n : Nat) (S : Nat → Nat) (T C : Nat) :
     stepK n S T C = ∑ v ∈ Finset.range n, (newCol T C (accK n S C) v * 2 ^ (64 + 32 * v) + 1) := by
   unfold stepK
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
   have h := foldN_add (f := fun v a => Nat.add (Nat.add a (Nat.shiftLeft
     (newCol T C (accK n S C) v) (Nat.add (nat_lit 64) (Nat.mul (nat_lit 32) v)))) (nat_lit 1))
     (g := fun v => newCol T C (accK n S C) v * 2 ^ (64 + 32 * v) + 1) (fun v a => by
@@ -98,7 +100,7 @@ theorem accK_eq (n : Nat) (S : Nat → Nat) (C : Nat) :
 
 theorem hcK_eq (x : Nat) : hcK x = hcol x := by
   unfold hcK
-  simp only [CFSG.KC.Pack.strictN_eq]
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem hcol_lt (x : Nat) : hcol x < 2147483629 := Nat.mod_lt _ (by decide)
@@ -165,14 +167,6 @@ theorem newCol_eq (T C A v : Nat) :
   unfold newCol
   rw [← h]
   rfl
-
-private theorem list_sum_range (g : Nat → Nat) :
-    ∀ m, ((List.range m).map g).sum = ∑ i ∈ Finset.range m, g i
-  | 0 => rfl
-  | m + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, list_sum_range g m,
-      Finset.sum_range_succ]
-    simp
 
 section Rows
 
@@ -293,7 +287,7 @@ theorem cget_colourK {k T : Nat} {nbr : Array (List Nat)} {t : Array Nat} {pre :
     intro u
     have e1 : colourK n S T pre (k + 1) = stepK n S T (colourK n S T pre k) := by
       show strictN (colourK n S T pre k) (fun C => stepK n S T C) = _
-      rw [CFSG.KC.Pack.strictN_eq]
+      rw [QMdlK.strictN_q]
     have e2 : colourT n nbr t pre (k + 1) = stepT n nbr t (colourT n nbr t pre k) := rfl
     rw [e1, e2, stepK_eq, cget_packed (by omega) (fun v _ => newCol_lt _ _ _ v)]
     by_cases hu : u < n
@@ -335,7 +329,7 @@ theorem injK_facts {n k T P : Nat} {S : Nat → Nat} {pts : List Nat}
       cget (colourK n S T pts k) (rg P i) < cget (colourK n S T pts k) (rg P (i + 1)) := by
   unfold injK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   exact ⟨fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h1 i hi),
     fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h2 i hi)⟩
 
@@ -377,7 +371,7 @@ theorem colInj_of_order {n : Nat} {c : Array Nat} {π : Nat → Nat} (hlt : ∀ 
     List.Nodup.map_on (fun v hv w hw h => hinj v (List.mem_range.1 hv) w (List.mem_range.1 hw) h)
       List.nodup_range
   dsimp only [colInj]
-  apply strictIncr_of_pairwise
+  apply CertificateChecks.KernelSpor.SuzFamD.strictIncr_of
   exact List.sortedLT_iff_pairwise.1 (List.sortedLE_mergeSort.sortedLT_of_nodup
     ((List.mergeSort_perm _ _).nodup_iff.2 hnd))
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152N10
 public import CFSG.Quasithin.EmptyFaithful.S152NBasic
 public import CFSG.Quasithin.EmptyFaithful.S152O4Facts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -51,7 +52,7 @@ private theorem tau_claim (hs : Setting152 T Mc M) (h15201 : Lemma15201Concl T M
   have hTM : T ≤ M := hs.mf.1.1.2
   have hMN : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hsyl : IsSylowTwoOf (autOn T (V154 T Mc M)) (autOn M (V154 T Mc M)) :=
-    B2F.isSylowTwoOf_autI hV hMN (isSylowTwoOf_of_le151 hs.qtfe.sylow hTM)
+    B2F.isSylowTwoOf_autI hV hMN (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM)
   obtain ⟨hcomm, -⟩ := S152N.tbar_props hs h15201 hV
   have hθτ : θ * τ = τ * θ := hcomm θ hθT τ hτT
   have huniq : (∀ a ∈ autOn T (V154 T Mc M), ∀ b ∈ autOn T (V154 T Mc M), a ^ 2 = 1 → b ^ 2 = 1 →
@@ -181,7 +182,7 @@ theorem tau_lemma {T Mc M H : Subgroup G} (hs : Setting152 T Mc M) (hH : IsHStar
     ∃ b ∈ B, x * b ∈ Subgroup.centralizer (conjSubgroup (V154 T Mc M) h : Set G) := by
   have _ := hC4
   have hsyl := S152N.isSylowTwoOf_hStar hs hH
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hsyl
   have hx'N : h * x * h⁻¹ ∈ Subgroup.normalizer (V154 T Mc M : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro w

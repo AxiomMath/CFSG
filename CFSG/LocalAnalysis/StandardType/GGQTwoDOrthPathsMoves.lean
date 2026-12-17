@@ -229,3 +229,16 @@ end Std
 end CFSG.StandardType.QTwo
 
 end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+variable {r : ℕ}
+
+public theorem plh_exists_other {x : OmPlusIdx r} {b : Fin r} (hb : b ∈ omSupp x) :
+    ∃ a, a ≠ b ∧ omSupp x = {a, b} := by
+  simp only [omSupp, Finset.mem_insert, Finset.mem_singleton] at hb
+  rcases hb with rfl | rfl
+  · exact ⟨x.1.1.2, (ne_of_lt x.1.2).symm, by rw [Finset.pair_comm]; rfl⟩
+  · exact ⟨x.1.1.1, ne_of_lt x.1.2, rfl⟩
+
+end CFSG.StandardType.QTwo

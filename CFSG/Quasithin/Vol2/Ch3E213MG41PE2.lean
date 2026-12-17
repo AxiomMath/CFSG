@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PE1
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

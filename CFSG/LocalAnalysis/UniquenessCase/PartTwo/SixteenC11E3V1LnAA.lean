@@ -30,7 +30,7 @@ theorem s1611e3_v1_ln3_model {D : Data G} (h : S1611e3Std D) {V L : Subgroup G}
     (∀ E ∈ calABar 3 D.M ⊥ V hV, False) := by
   obtain ⟨Z, hN, hZ, hZne, hcomm, hJ⟩ :=
     s1611e3_v1_ln3_cover h hc hs hsig hK hdir hL₀ hL hsum hV1 hM
-  exact s1611e3_v1_ln3_coord (s15_Infra_vtil_sq_eq_one ⊥ V hV) hM hK hdir hL₀ hJ hN hZ hZne
+  exact s1611e3_v1_ln3_coord (s15_LP_vtil_sq_eq_one ⊥ V hV) hM hK hdir hL₀ hJ hN hZ hZne
     hcomm
 
 end Certified

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -41,8 +42,8 @@ theorem Gen3.exists_Y' (hU : Nat.card (conjClosure V B) = 8) {y : D} (hyA : y �
     calc y * (y * (y * a₁ * y⁻¹) * y⁻¹) * y⁻¹ = (y * y * y) * a₁ * (y * y * y)⁻¹ := by group
       _ = a₁ := by rw [hcube]; group
   have ha₁Q : a₁ ∈ pCoreOf 2 A := g.hyp.conjClosure_le_pCoreOf_left g.a₁_mem_U
-  have he₁Q : e₁ ∈ pCoreOf 2 A := by rw [he₁]; exact conj_mem_pCoreOf_left hyA ha₁Q
-  have he₂Q : e₂ ∈ pCoreOf 2 A := by rw [he₂]; exact conj_mem_pCoreOf_left hyA he₁Q
+  have he₁Q : e₁ ∈ pCoreOf 2 A := by rw [he₁]; exact LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two hyA ha₁Q
+  have he₂Q : e₂ ∈ pCoreOf 2 A := by rw [he₂]; exact LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two hyA he₁Q
   have h11 : a₁ * a₁ = 1 := g.a₁_sq
   have h22 : e₁ * e₁ = 1 := by
     rw [he₁]
@@ -158,7 +159,7 @@ theorem Gen3.exists_Y' (hU : Nat.card (conjClosure V B) = 8) {y : D} (hyA : y �
     sup_le (Subgroup.zpowers_le.mpr ((pCoreOf 2 A).mul_mem ha₁Q he₁Q))
       (Subgroup.zpowers_le.mpr ((pCoreOf 2 A).mul_mem he₁Q he₂Q))
   have hnorm : A ≤ Subgroup.normalizer (Y : Set D) := by
-    refine le_normalizer_of_conj_mem fun h hh w hw => ?_
+    refine le_normalizer_of_forall_conj fun h hh w hw => ?_
     have hle : Y ≤ Y.comap (MulAut.conj h).toMonoidHom := by
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
       · show (MulAut.conj h) (a₁ * e₁) ∈ Y

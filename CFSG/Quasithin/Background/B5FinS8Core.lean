@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5FinWedge
 public import CFSG.Quasithin.Background.B5FinTransport
 public import CFSG.Quasithin.Background.B5FinPerm
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -125,7 +126,7 @@ theorem ehat8_ker : ∀ m : ↥(G6.coreMod 8),
   rintro ⟨m, hm⟩
   have hm' : ∑ i, Multiplicative.toAdd m i = 0 := (G6.mem_coreMod).1 hm
   change qHom m ∈ (⊥ : Subgroup LamAmb) ↔ m ∈ Subgroup.zpowers (G6.allOnes 8) ⊓ G6.coreMod 8
-  rw [Subgroup.mem_bot, Subgroup.mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [Subgroup.mem_bot, Subgroup.mem_inf, H13.A6.L13825.mem_zpowers_allOnes]
   have h1 : qHom m = 1 ↔ qform (Multiplicative.toAdd m) = 0 := by
     constructor
     · intro h
@@ -206,3 +207,15 @@ theorem G8_modAct (σ : alternatingGroup (Fin 8)) (q : (FFModel.symDn 8).Mod) :
 end B5FinS8
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.T4213N
+
+public theorem alpha_injective : Function.Injective B5FinS8.alpha := by
+  intro σ τ h
+  apply B5FinS8.alphaHom_bijective.1
+  have h1 := congrArg B5FinS8.slEquiv h
+  simpa [B5FinS8.alpha] using h1
+
+end CFSG.Quasithin.H13.Ch4.T4213N

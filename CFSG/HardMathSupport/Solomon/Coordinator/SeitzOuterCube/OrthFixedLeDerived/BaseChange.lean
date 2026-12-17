@@ -40,7 +40,7 @@ theorem linIncl_mem_orthogonalGroup (hext : IsExtension k Q₀ Q)
 
 theorem linIncl_reflect (hext : IsExtension k Q₀ Q) {u : Fin d → k} (hu : Q₀ u ≠ 0) :
     linIncl k (reflect Q₀ u) = reflect Q (vecIncl k u) := by
-  apply linearEquiv_ext_vecIncl k
+  apply SignalizerFunctorTheorem.NonLocal.Orth.linearEquiv_ext_vecIncl' k
   intro w
   rw [linIncl_apply_vecIncl, reflect_vecIncl k hext hu]
 

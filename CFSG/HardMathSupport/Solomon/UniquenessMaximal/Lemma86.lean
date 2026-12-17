@@ -14,11 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ}
 
-omit [Finite G] in
-private theorem isElemAbelian_subgroupOf' {p : ℕ} {B N : Subgroup G}
-    (hB : IsElemAbelian p B) : IsElemAbelian p (B.subgroupOf N) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hB N
-
 theorem lemma86 (i11 : Input11_3) (i5 : Input28_5) (i14 : Input28_14)
     (it : InputMcLaughlinTypeFacts)
     (hS : GLStanding G m p) {B M₀ : Subgroup G} (hB : IsBOneMax p B)
@@ -75,7 +70,7 @@ theorem lemma86 (i11 : Input11_3) (i5 : Input28_5) (i14 : Input28_14)
       omega
     have hle : GLATwoLocalRank p ↥N ≤ m :=
       (glaTwoLocalRank_subgroup_le hp1 N).trans hS.rank_eq.le
-    refine ⟨isElemAbelian_subgroupOf' hBel, ?_, Q.subgroupOf N, hQt0, hQt2, ?_⟩
+    refine ⟨LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hBel, ?_, Q.subgroupOf N, hQt0, hQt2, ?_⟩
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBQ).toEquiv, hcardB,
         le_antisymm hle hge]
     · intro x _

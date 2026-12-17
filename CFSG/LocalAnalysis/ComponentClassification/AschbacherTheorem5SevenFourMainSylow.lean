@@ -16,36 +16,6 @@ open AschbacherToolkit CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_le {p : ℕ} [Fact p.Prime] {Q K : Subgroup G} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ P := by
-  have hQ' : IsPGroup p (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨S, hS⟩ := hQ'.exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, ?_⟩
-  intro x hx
-  exact ⟨⟨x, hQK hx⟩, hS (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-
-theorem IsSylowOf.exists_conj {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : IsSylowOf p P K) (h' : IsSylowOf p P' K) :
-    ∃ k ∈ K, P' = P.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨S, rfl⟩ := h
-  obtain ⟨S', rfl⟩ := h'
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨k, k.2, ?_⟩
-  rw [← hk]
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy
-    refine ⟨K.subtype ((MulAut.conj k)⁻¹ • y), ⟨_, hy, rfl⟩, ?_⟩
-    simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]
-  · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj k s, ?_, ?_⟩
-    · rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hs
-    · simp [MulAut.conj_apply]
-
 theorem exists_mul_fixed_of_lt {P : Subgroup G} (hP : IsPGroup 2 P) {t : G} (ht : t * t = 1)
     (htP : t ∈ Subgroup.normalizer (P : Set G))
     (hlt : P ⊓ Subgroup.centralizer ({t} : Set G) < P) :
@@ -64,7 +34,7 @@ theorem exists_mul_fixed_of_lt {P : Subgroup G} (hP : IsPGroup 2 P) {t : G} (ht 
     intro x hx
     have : (⟨x, hx⟩ : P) ∈ R.subgroupOf P := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨y, hyN, hyR⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyR⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hRP)
   have hyN' : (y : G) ∈ N := by
     refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩

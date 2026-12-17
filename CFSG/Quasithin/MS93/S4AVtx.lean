@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A39
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -26,12 +30,12 @@ theorem conjCl_le_of_le {H K : Subgroup G} (hKH : K ≤ H) : conjCl H K ≤ H :=
 
 theorem le_normalizer_conjCl (H K : Subgroup G) :
     H ≤ Subgroup.normalizer (conjCl H K : Set G) := by
-  refine le_normalizer_of_map_conj_le fun s hs => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun s hs => ?_
   rw [conjCl, Subgroup.map_iSup]
   refine iSup_le fun u => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun hu => ?_
-  rw [map_conj_map_conj]
+  rw [Subgroup.map_conj_map_conj]
   exact le_iSup₂_of_le (f := fun g (_ : g ∈ H) => K.map (MulAut.conj g).toMonoidHom) (s * u)
     (H.mul_mem hs hu) le_rfl
 
@@ -50,11 +54,11 @@ theorem commutator_conjCl_le {H K L N : Subgroup G}
   calc ⁅K.map (MulAut.conj (t : G)).toMonoidHom, L⁆
         = (⁅K, L.map (MulAut.conj (t : G)⁻¹).toMonoidHom⁆).map
             (MulAut.conj (t : G)).toMonoidHom := by
-          rw [Subgroup.map_commutator, map_conj_map_conj, mul_inv_cancel, map_conj_one]
+          rw [Subgroup.map_commutator, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one]
       _ = (⁅K, L⁆).map (MulAut.conj (t : G)).toMonoidHom := by
-          rw [map_conj_eq_of_mem_normalizer (hHL (H.inv_mem t.2))]
+          rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHL (H.inv_mem t.2))]
       _ ≤ N.map (MulAut.conj (t : G)).toMonoidHom := Subgroup.map_mono hKL
-      _ = N := map_conj_eq_of_mem_normalizer (hHN t.2)
+      _ = N := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHN t.2)
 
 end ConjCl
 
@@ -69,7 +73,7 @@ theorem le_of_le_sup_pCoreL {L K : Subgroup G} (hperf : ⁅L, L⁆ = L) (hKL : K
   have hPK : pCoreL L ≤ Subgroup.normalizer (K : Set G) := (pCoreL_le L).trans hLK
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (pCoreL L) K hPK
   have htop : K.subgroupOf L = ⊤ := by
-    refine eq_top_of_pow_mem_of_isPerfect (K.subgroupOf L) fun g => ?_
+    refine eq_top_of_perfect_of_pow_mem (K.subgroupOf L) fun g => ?_
     have hg : (g : G) ∈ ((pCoreL L ⊔ K : Subgroup G) : Set G) := by
       rw [sup_comm]
       exact h g.2
@@ -112,7 +116,7 @@ theorem puTrans_eq_map_vEmb {N : Subgroup G} (hN : (N.subgroupOf M).Normal)
 
 theorem stab_eq_map_vEmb (g : (puAmalgam hTM).Universal) :
     stab (puAmalgam hTM) (g • baseA _) = (M.subgroupOf M).map (vEmb hTM g) := by
-  rw [stab_smul, puAmalgam.stab_baseA, imM, Subgroup.map_map]
+  rw [PU.stab_smul, puAmalgam.stab_baseA, imM, Subgroup.map_map]
   rfl
 
 @[expose] noncomputable def vPull (g : (puAmalgam hTM).Universal)
@@ -126,7 +130,7 @@ theorem vPull_le (g : (puAmalgam hTM).Universal) (H : Subgroup (puAmalgam hTM).U
 theorem vPull_subgroupOf (g : (puAmalgam hTM).Universal)
     (H : Subgroup (puAmalgam hTM).Universal) :
     (vPull hTM g H).subgroupOf M = H.comap (vEmb hTM g) :=
-  PU.map_subtype_subgroupOf _
+  map_subtype_subgroupOf_eq _
 
 theorem map_vPull {g : (puAmalgam hTM).Universal} {H : Subgroup (puAmalgam hTM).Universal}
     (hH : H ≤ stab (puAmalgam hTM) (g • baseA _)) :
@@ -166,8 +170,8 @@ theorem vPull_commutator {g : (puAmalgam hTM).Universal}
     (hK : K ≤ stab (puAmalgam hTM) (g • baseA _)) :
     vPull hTM g ⁅H, K⁆ = ⁅vPull hTM g H, vPull hTM g K⁆ := by
   conv_lhs => rw [← map_vPull hTM hH, ← map_vPull hTM hK, ← Subgroup.map_commutator,
-    ← commutator_subgroupOf (vPull_le hTM g H) (vPull_le hTM g K)]
-  exact vPull_map hTM (commutator_le_of_le (vPull_le hTM g H) (vPull_le hTM g K))
+    ← commutator_subgroupOf_insp (vPull_le hTM g H) (vPull_le hTM g K)]
+  exact vPull_map hTM (commutator_le_M (vPull_le hTM g H) (vPull_le hTM g K))
 
 end Emb
 
@@ -200,7 +204,7 @@ theorem commutator_ltil_le_or {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
   have hLs := ltil_le_stab h (g • baseA _)
   have hKs := hKL.trans hLs
   have hvL : vPull h.le g (Ltil h.le L (g • baseA _)) = L :=
-    vPull_puTrans h.le h.L_le (S4A.L_normal h)
+    vPull_puTrans h.le h.L_le (S36.L_normal h)
   have hvO : vPull h.le g (pCoreLtil h (g • baseA _)) = pCoreL L :=
     vPull_puTrans h.le ((pCoreL_le L).trans h.L_le) (pCoreL_normal h)
   have hK' : vPull h.le g K ≤ L := (vPull_mono h.le g hKL).trans hvL.le
@@ -217,7 +221,7 @@ theorem commutator_ltil_le_or {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
     exact le_of_le_sup_pCoreL h.perfect hK' hLK' hne
   · left
     have := commutator_le_pCoreL_of_quasisimple h.quasisimple hK' hLK' hne
-    refine le_of_vPull_le h.le (commutator_le_of_le hKs hLs) ?_
+    refine le_of_vPull_le h.le (commutator_le_M hKs hLs) ?_
     rw [vPull_commutator h.le hKs hLs, hvL, hvO]
     exact this
 
@@ -257,14 +261,9 @@ theorem le_qv_of_commutator_le (hfull : IsSL3Full M T L) {δ β : Vtx (puAmalgam
   exact (le_conjCl _ _).trans (le_sup_left.trans
     (le_qv_of_normalizer _ h.hyp20 hδ hδβ (sup_le hCl hQδβ) hsW))
 
-theorem finite_stab {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ) : Finite ↥(stab _ δ) := by
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
-  rw [stab_eq_map_vEmb h.le g]
-  exact Finite.of_equiv _ (Subgroup.equivMapOfInjective _ _ (vEmb_injective h.le g)).toEquiv
-
 theorem qv_eq_of_le {α δ : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) (hδ : IsMVtx _ δ)
     (hle : Qv _ δ ≤ Qv _ α) : Qv _ δ = Qv _ α := by
-  have := finite_stab h hα
+  have := S310.finite_stab_of_isMVtx h hα
   have : Finite ↥(Qv (puAmalgam h.le) α) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (qv_le_stab _ α))
   obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ hα hδ
@@ -284,7 +283,7 @@ theorem le_dloc_of_commutator_le {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
   have h1 : ⁅⁅X, Ltil h.le L δ⁆, Ltil h.le L δ⁆ ≤ ⊥ := by
     rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact hXL.trans inf_le_right
-  have h3 := three_subgroups_le (N := ⊥) (H₁ := Ltil h.le L δ) (H₂ := Ltil h.le L δ) (H₃ := X)
+  have h3 := covtwoc_three_subgroups_le (N := ⊥) (H₁ := Ltil h.le L δ) (H₂ := Ltil h.le L δ) (H₃ := X)
     (hbot _) (hbot _) (hbot _) (by rw [Subgroup.commutator_comm (Ltil h.le L δ) X]; exact h1) h1
   rw [ltil_perfect h hδ, le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer] at h3
   exact Subgroup.le_centralizer_iff.mp h3

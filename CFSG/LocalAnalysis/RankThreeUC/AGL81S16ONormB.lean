@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONormA
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -150,13 +151,13 @@ theorem mem_of_forall_singular_mem (S : AddSubgroup (Fin (3 - 1) ⊕ Fin (3 - 1)
     intro k t
     rcases k with i | k
     · apply hS
-      rw [single_eq_smul_single, map_smul_eq_sq, quadMinus_single_inl, mul_zero]
+      rw [single_eq_smul_single, ClassicalGroups.Orthogonal.map_smul_eq_sq, quadMinus_single_inl, mul_zero]
     rcases k with i | j
     · apply hS
-      rw [single_eq_smul_single, map_smul_eq_sq, quadMinus_single_inr, mul_zero]
+      rw [single_eq_smul_single, ClassicalGroups.Orthogonal.map_smul_eq_sq, quadMinus_single_inr, mul_zero]
     · set z : Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → F := Pi.single (Sum.inr (Sum.inr j)) t with hz
       obtain ⟨t', ht'⟩ : ∃ t' : F, t' = Q z := ⟨_, rfl⟩
-      have hsf : Q (t' • f₀) = 0 := by rw [map_smul_eq_sq, hQf₀, mul_zero]
+      have hsf : Q (t' • f₀) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hQf₀, mul_zero]
       have hpe : polar Q e₀ (t' • f₀) = t' := by
         rw [polar_smul_right_eq, he₀, hf₀, polar_single_inl_quadMinus]
         simp

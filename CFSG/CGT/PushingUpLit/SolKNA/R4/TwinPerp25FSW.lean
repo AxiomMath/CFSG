@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FEC2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FPsiB
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FQa
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FQb
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -90,19 +91,6 @@ theorem swap_R_of_ff (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
     exact ff_not_commute c hm2 hxb hyb hxs hys hxbi hjb hsd hsd' hsb.symm
   · exact h
 
-theorem inf_odd_two_eq_bot {P O : Subgroup Y} (hP : IsPGroup 2 ↥P) (hO : Odd (Nat.card ↥O)) :
-    P ⊓ O = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨hgP, hgO⟩
-  rw [Subgroup.mem_bot, ← orderOf_eq_one_iff]
-  obtain ⟨k, hk⟩ := hP ⟨g, hgP⟩
-  have h5 : orderOf g ∣ 2 ^ k := by
-    have h := orderOf_dvd_of_pow_eq_one hk
-    rwa [Subgroup.orderOf_mk] at h
-  have h6 : Odd (orderOf g) :=
-    Odd.of_dvd_nat hO (Subgroup.orderOf_dvd_natCard O hgO)
-  exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k (Odd.coprime_two_right h6)) h5
-
 theorem odd_fixes_twins (hP : PerpHypR r n Y R S t)
     (hyp : T7F25.Asc77.Hyp25 (CoreAssembly.conjClass (tightCore R)) (tightCore R) K' W S₁ R₁ R₂ t
       t₁ u₁ u₂) {x : Y} (hxC : x ∈ Subgroup.centralizer ({t} : Set Y)) (hxo : Odd (orderOf x)) :
@@ -171,7 +159,7 @@ theorem adjust_to_S₁ (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
   have hbC : b ∈ C := hS₁C hbS
   have hOS : Balance.oddCoreIn C ⊓ (S₁ : Subgroup Y) = ⊥ := by
     rw [inf_comm]
-    exact inf_odd_two_eq_bot S₁.isPGroup (Balance.odd_card_oddCoreIn C)
+    exact inf_eq_bot_of_two S₁.isPGroup (Balance.odd_card_oddCoreIn C)
   have hbo : b * o₀ * b⁻¹ ∈ Balance.oddCoreIn C := Balance.conj_mem_oddCoreIn hbC ho₀
   have hbs₀ : b * s₀ * b⁻¹ ∈ (S₁ : Subgroup Y) :=
     (S₁ : Subgroup Y).mul_mem ((S₁ : Subgroup Y).mul_mem hbS hs₀) ((S₁ : Subgroup Y).inv_mem hbS)

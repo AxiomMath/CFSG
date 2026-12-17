@@ -29,7 +29,7 @@ theorem e114OneResNoA6_of_rest
   rcases hty with h32 | ⟨p, e, hp, hp3, he, hpe8, hP⟩ | ⟨s, p, hp, hp2, h4, h4', hP⟩
   · have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     exact E22L2.nParam_le_one_of_psl2_prime (p := 7) (Or.inr rfl) le_rfl
-      (Vol2Native.statedClassicalModel_psl_two_seven_of_three_two h32)
+      (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h32)
   · have : Fact p.Prime := ⟨hp⟩
     rcases he with rfl | rfl
     · rw [pow_one] at hpe8
@@ -46,7 +46,7 @@ theorem e114OneResNoA6_of_rest
       · obtain ⟨K, _, _, hK, ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩⟩ := hex
         · rw [E1.Eleven.nParam_top_mulEquiv e]
           exact E22L2.nParam_psl2_sq_le_one hp5 hK
-        · have := E22L2.e22pl2pgl_finite K
+        · have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
           rw [E1.Eleven.nParam_top_mulEquiv e]
           exact E22L2.nParam_pgl2_sq_le_one hp5 hK
       · exact h G T hSQ hFs hT hFT (Or.inl ⟨p, hp, hp3, hP, hex⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBGam
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen21Star
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

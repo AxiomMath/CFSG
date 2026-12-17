@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.CertU33AutCover
 public import CFSG.Quasithin.Recognition.CertU33DcPG
 public import CFSG.Quasithin.Recognition.CertU33Psu
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -53,7 +54,7 @@ theorem autRelY_permL {σa σb σs σy : Equiv.Perm (Fin 28)} :
 
 theorem u33_genTab_eq
     (k : ℕ) (hk : k < 5) : u33GenTab.getD k [] = permL (u33GenP k) :=
-  repL_unique (u33_genTab_rep k hk) (repL_permL _)
+  repL_unique (CertificateChecks.Batch19953.u33_genTab_rep_0 k hk) (repL_permL _)
 
 theorem u33_relsT_L :
     autRelT (u33GenTab.getD 0 []) (u33GenTab.getD 1 []) (u33GenTab.getD 2 []) = true := by
@@ -183,7 +184,7 @@ theorem map_overgroup_of_map_T
     (hT : Subgroup.map φ.toMonoidHom u33Data.T = u33Data.T) (X : Subgroup U33G)
     (hX1 : u33Data.T ≤ X) (hX2 : u33Data.T ≠ X) (hX3 : X ≠ ⊤) :
     Subgroup.map φ.toMonoidHom X = u33Data.A ∨ Subgroup.map φ.toMonoidHom X = u33Data.B := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have hle : u33Data.T ≤ Subgroup.map φ.toMonoidHom X := by
     rw [← hT]
     exact Subgroup.map_mono hX1
@@ -399,7 +400,7 @@ theorem card_stabilizer_u33SylowT_le :
 
 theorem card_sylow_u33
     : Nat.card (Sylow 2 U33G) = 189 := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have h1 : Nat.card (Sylow 2 U33G) =
       (Subgroup.normalizer ((u33SylowT : Subgroup U33G) : Set U33G)).index :=
     Sylow.card_eq_index_normalizer u33SylowT
@@ -412,7 +413,7 @@ theorem card_sylow_u33
 
 theorem card_mulAut_u33Pres_le
     : Nat.card (MulAut U33G) ≤ 12096 := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have h1 := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (MulAut U33G) u33SylowT)
   rw [Nat.card_prod] at h1
   have h2 : Nat.card (MulAction.orbit (MulAut U33G) u33SylowT) ≤ 189 := by
@@ -432,3 +433,22 @@ theorem card_mulAut_psu3_le
   exact card_mulAut_u33Pres_le
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.R3c14
+
+public theorem permL_gen (k : ℕ) (hk : k < 5) :
+    permL (u33PresHom (u33GenPG k)) = u33GenTab.getD k [] := by
+  rw [u33PresHom_genPG, u33_genTab_eq k hk]
+
+end CFSG.Quasithin.R3c14
+
+namespace CFSG.Quasithin.R3c14
+
+public theorem permL_comm_of_comm {g h : U33G} (hc : g * h = h * g) :
+    compL (permL (u33PresHom g)) (permL (u33PresHom h)) =
+      compL (permL (u33PresHom h)) (permL (u33PresHom g)) := by
+  rw [compL_permL, compL_permL, ← map_mul, ← map_mul, hc]
+
+end CFSG.Quasithin.R3c14

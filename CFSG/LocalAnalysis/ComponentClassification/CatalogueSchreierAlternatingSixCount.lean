@@ -75,10 +75,10 @@ private theorem doubleThree_secondImage_count :
 
 private theorem representative_cycleTypes :
     xPermutation.cycleType = {3} ∧ doubleThreePermutation.cycleType = {3, 3} := by
-  have hx : xPermutation.support.card = 3 := by decide +kernel
-  have hz : doubleThreePermutation.support.card = 6 ∧ doubleThreePermutation ^ 3 = 1 := by
+  have hx : xPermutation.supportFinset.card = 3 := by decide +kernel
+  have hz : doubleThreePermutation.supportFinset.card = 6 ∧ doubleThreePermutation ^ 3 = 1 := by
     decide +kernel
-  refine ⟨card_support_eq_three_iff.mp hx, ?_⟩
+  refine ⟨card_supportFinset_eq_three_iff.mp hx, ?_⟩
   have htype := Perm.cycleType_of_pow_prime_eq_one hz.2
   have hsum := Perm.sum_cycleType doubleThreePermutation
   rw [htype, Multiset.sum_replicate, smul_eq_mul, hz.1] at hsum

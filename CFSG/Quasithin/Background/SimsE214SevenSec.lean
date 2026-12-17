@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SimsE214Ten
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -167,10 +168,6 @@ theorem sq_quot (hS : Sec I P Z J) (a : ↥P ⧸ Z.subgroupOf P) : a * a = 1 := 
   exact hS.sq x x.2
 
 omit [Finite Γ] in
-theorem mk_eq_one_iff (y : P) : ((y : ↥P ⧸ Z.subgroupOf P) = 1) ↔ (y : Γ) ∈ Z := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
-omit [Finite Γ] in
 theorem irr_quot (hS : Sec I P Z J) (Y : Subgroup (↥P ⧸ Z.subgroupOf P))
     (hY : ∀ i : I, ∀ q ∈ Y, hS.act i q ∈ Y) : Y = ⊥ ∨ Y = ⊤ := by
   have key : ∀ i ∈ I, ∀ x ∈ Dih.liftSec Y, i * x * i⁻¹ ∈ Dih.liftSec Y := by
@@ -180,7 +177,7 @@ theorem irr_quot (hS : Sec I P Z J) (Y : Subgroup (↥P ⧸ Z.subgroupOf P))
     have := hY ⟨i, hi⟩ _ hxY
     rwa [act_mk] at this
   have hIY : I ≤ Subgroup.normalizer (Dih.liftSec Y : Set Γ) := fun i hi =>
-    B6.mem_normalizer_of_forall_mem (key i hi)
+    r5e_mem_normalizer_of_conj (key i hi)
       (fun x hx => by simpa using key i⁻¹ (I.inv_mem hi) x hx)
   rcases hS.irr _ (Dih.le_liftSec hS.ZP Y) (Dih.liftSec_le Y) hIY with h | h
   · left
@@ -190,7 +187,7 @@ theorem irr_quot (hS : Sec I P Z J) (Y : Subgroup (↥P ⧸ Z.subgroupOf P))
     have hx : x ∈ Dih.liftSec Y := Dih.mem_liftSec.2 ⟨hxP, hq⟩
     rw [h] at hx
     rw [Subgroup.mem_bot]
-    exact (mk_eq_one_iff ⟨x, hxP⟩).2 hx
+    exact (StandardType.FrameRoute.FS81.quot_eq_one_iff ⟨x, hxP⟩).2 hx
   · right
     rw [eq_top_iff]
     intro q _
@@ -209,7 +206,7 @@ theorem two_dvd_card (hS : Sec I P Z J) : 2 ∣ Nat.card (↥P ⧸ Z.subgroupOf 
     refine le_antisymm hS.ZP fun x hx => ?_
     have h1 : ((⟨x, hx⟩ : P) : ↥P ⧸ Z.subgroupOf P) = 1 :=
       (Nat.card_eq_one_iff_unique.mp hn).1.elim _ _
-    exact (mk_eq_one_iff ⟨x, hx⟩).1 h1
+    exact (StandardType.FrameRoute.FS81.quot_eq_one_iff ⟨x, hx⟩).1 h1
   · rw [hn]
     exact dvd_pow_self 2 hn0.ne'
 

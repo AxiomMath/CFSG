@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreeEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -124,7 +127,7 @@ theorem relIndex_normalizer_le_three (h : D1PhaseThree 3 P M H R)
   simp only at hij
   have hn : (g j)⁻¹ * g i ∈ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     have heq : Lb.map (MulAut.conj ((g j)⁻¹ * g i)).toMonoidHom = Lb := by
-      rw [map_conj_mul, hij, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+      rw [conj_map_mul, hij, ← conj_map_mul, inv_mul_cancel, conj_map_one]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
   have hmem : (Quotient.out (e j))⁻¹ * Quotient.out (e i) ∈ NA := by
     refine Subgroup.mem_subgroupOf.mpr ⟨W.mul_mem (W.inv_mem (Quotient.out (e j)).2)
@@ -187,7 +190,7 @@ theorem le_centralizer_threeComponents_of_pair (hKB : KFactBlockThreeCentCoprime
   · exfalso
     obtain ⟨w, hw, hwA⟩ := hnt
     exact hwA (h ⟨W.mul_mem ((Subgroup.mem_normalizer_iff.mp htW w).mp hw) (W.inv_mem hw),
-      conj_mul_inv_mem_centralizer htC (hWN hw)⟩)
+      commutatorElement_mem_centralizer_C8 htC (hWN hw)⟩)
   · exact h.trans inf_le_right
 
 end CFSG.AGLEmbedding

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.LocalQTCovHBase
 import CFSG.Certificates.Kernel.LocalQTCovParse
 import CFSG.Certificates.Kernel.Common.StrSplit
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 

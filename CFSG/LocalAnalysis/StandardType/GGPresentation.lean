@@ -76,21 +76,13 @@ theorem ggIsCTRootSystem (D : UniversalRootDatum U) :
       D.roots :=
   isCTRootSystem D.isFiniteType D.divisible
 
-theorem single_mem_roots (j : Fin D.rank) : (Pi.single j 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (ggIsCTRootSystem D).single_mem j
-
-theorem neg_single_mem_roots (j : Fin D.rank) : (-Pi.single j 1 : Fin D.rank → ℤ) ∈ D.roots := by
-  have h := (ggIsCTRootSystem D).smul_mem ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple j)
-    _ (single_mem_roots j)
-  rwa [(ggIsCTRootSystem D).simple_single] at h
-
 theorem single_mem_ggSupp {J : Finset (Fin D.rank)} {j : Fin D.rank} (hj : j ∈ J) :
     (Pi.single j 1 : Fin D.rank → ℤ) ∈ ggSupp D J :=
-  ⟨single_mem_roots j, fun i hi => Pi.single_eq_of_ne (by rintro rfl; exact hi hj) _⟩
+  ⟨AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j, fun i hi => Pi.single_eq_of_ne (by rintro rfl; exact hi hj) _⟩
 
 theorem neg_single_mem_ggSupp {J : Finset (Fin D.rank)} {j : Fin D.rank} (hj : j ∈ J) :
     (-Pi.single j 1 : Fin D.rank → ℤ) ∈ ggSupp D J :=
-  ⟨neg_single_mem_roots j, fun i hi => by
+  ⟨SeitzReduction.F4Pilot.neg_single_mem_roots j, fun i hi => by
     rw [Pi.neg_apply, Pi.single_eq_of_ne (by rintro rfl; exact hi hj), neg_zero]⟩
 
 theorem levi_le_of_rootGroup_le {J : Finset (Fin D.rank)} {M : Subgroup U}
@@ -183,10 +175,10 @@ theorem conj_levi_mem (hν : GGWeylLift D ν) {J : Finset (Fin D.rank)} {w : GGW
     refine levi_le_of_rootGroup_le fun j hj => ⟨fun x hx => ?_, fun x hx => ?_⟩
     · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact rootGroup_le_ggSub (hw _ (single_mem_ggSupp hj))
-        (hν.conj_mem w _ (single_mem_roots j) x hx)
+        (hν.conj_mem w _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j) x hx)
     · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact rootGroup_le_ggSub (hw _ (neg_single_mem_ggSupp hj))
-        (hν.conj_mem w _ (neg_single_mem_roots j) x hx)
+        (hν.conj_mem w _ (SeitzReduction.F4Pilot.neg_single_mem_roots j) x hx)
   have := hle hu
   simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
 
@@ -512,5 +504,33 @@ theorem ggPresentation {U : Type} [Group U] {D : UniversalRootDatum U} {t : Stat
   exact Subtype.ext hu
 
 end Main
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+variable {K : Type} {G : Type} [Group K] [Group G]
+
+public lemma rootGroup_map_conj_weylLift (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
+    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (γ : Fin D.rank → ℤ)
+    (hγ : γ ∈ D.roots) :
+    (D.rootGroup (weylAction D.isFiniteType u γ)).map ψ =
+      (D.rootGroup γ).map ((MulAut.conj (ψ (ν u))).toMonoidHom.comp ψ) := by
+  apply le_antisymm
+  · rintro x ⟨y, hy, rfl⟩
+    refine ⟨(ν u)⁻¹ * y * ν u, ?_, ?_⟩
+    · have h := hν.conj_mem (u⁻¹) (weylAction D.isFiniteType u γ)
+        (weylAction_mem_roots D.isFiniteType u hγ) y hy
+      rw [map_inv ν u, inv_inv, weylAction_inv_apply_apply] at h
+      exact h
+    · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
+        map_inv]
+      group
+  · rintro x ⟨z, hz, rfl⟩
+    refine ⟨ν u * z * (ν u)⁻¹, hν.conj_mem u γ hγ z hz, ?_⟩
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
 
 end CFSG.StandardType

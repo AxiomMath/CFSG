@@ -36,7 +36,7 @@ theorem exists_order_three_sup [Finite H] (Q : Subgroup H) [Q.Normal]
   have hdvd : Q.relIndex (Q ⊔ zpowers t) ∣ 3 := Dvd.intro _ hrel
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
   · exfalso
-    exact htQ (relIndex_eq_one.mp h1 (mem_sup_right (mem_zpowers t)))
+    exact htQ (relIndex_eq_one.mp h1 (Subgroup.mem_sup_right (mem_zpowers t)))
   · have h4 : (Q ⊔ zpowers t).index = 1 := by
       rw [h3] at hrel; omega
     exact index_eq_one.mp h4

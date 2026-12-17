@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems143
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsFSU
 public import CFSG.Quasithin.H13.L32ANotation
 public import CFSG.Quasithin.H13.L32NInputs
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 
 public section
 
@@ -45,7 +46,7 @@ theorem hyp1281One_F4 (h : Hyp147 G T L V) (h13322 : Stmt13_3_2_two_F4) (hV : St
     Hyp1281One G T L V 3 where
   hyp := h.hyp1223_F4 h13322
   n_mem := Or.inl rfl
-  quot := nonempty_equiv_SL32_of_lieModel h.hyp.linear
+  quot := LieModel.nonempty_mulEquiv_SL_three_two h.hyp.linear
   natural := (hV G T L V h.hyp h.fsu).2.2.2.2
   not_linear := fun hL => h.hyp.h13.not_excluded (Or.inr (Or.inl (Or.inl hL)))
   not_alt9 := fun hA => h.hyp.h13.not_excluded (Or.inr (Or.inr (Or.inl hA)))

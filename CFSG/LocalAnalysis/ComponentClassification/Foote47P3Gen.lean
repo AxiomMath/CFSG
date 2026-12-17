@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Lift
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -35,18 +38,18 @@ theorem exists_isKleinFour_not_mem {F : Subgroup G} (hF2 : ∀ x ∈ F, x ^ 2 = 
     rw [hW'.card_four, hF8] at h1
     omega
   have hb1 : b ≠ 1 := fun h => hb (h ▸ one_mem _)
-  have hba : b ≠ a := fun h => hb (by rw [h]; exact mem_sup_right (mem_zpowers a))
+  have hba : b ≠ a := fun h => hb (by rw [h]; exact Subgroup.mem_sup_right (mem_zpowers a))
   have hU := isKleinFour_sup_zpowers (hF2 a haF) (hF2 b hbF) ha1 hb1 hba (hcomm a haF b hbF)
   refine ⟨_, hU, sup_le (zpowers_le.mpr haF) (zpowers_le.mpr hbF), fun hvU => ?_⟩
-  rcases mem_of_isKleinFour hU (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers b))
+  rcases mem_of_isKleinFour hU (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers b))
     hvU ha1 hb1 hba.symm with h | h | h | h
   · exact hv1 h
   · exact hav h.symm
-  · exact hb (by rw [← h]; exact mem_sup_left (mem_zpowers v))
+  · exact hb (by rw [← h]; exact Subgroup.mem_sup_left (mem_zpowers v))
   · apply hb
     have h1 : b = a⁻¹ * v := by rw [h]; group
     rw [h1]
-    exact mul_mem (inv_mem (mem_sup_right (mem_zpowers a))) (mem_sup_left (mem_zpowers v))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers a))) (Subgroup.mem_sup_left (mem_zpowers v))
 
 theorem le_of_forall_isKleinFour_inf_centralizer_le {F₀ X H' : Subgroup G}
     (hF₀2 : ∀ x ∈ F₀, x ^ 2 = 1) (hF₀8 : Nat.card F₀ = 8)
@@ -60,8 +63,8 @@ theorem le_of_forall_isKleinFour_inf_centralizer_le {F₀ X H' : Subgroup G}
   have hvF := hVF hv
   obtain ⟨U, hU, hUF, hvU⟩ := exists_isKleinFour_not_mem hF₀2 hF₀8 hvF hv1
   have hUX : U ≤ normalizer ((X ⊓ centralizer ({v} : Set G) : Subgroup G) : Set G) :=
-    fun u hu => mem_normalizer_inf' (hF₀X (hUF hu))
-      (mem_normalizer_centralizer_singleton (hcomm u (hUF hu) v hvF))
+    fun u hu => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hF₀X (hUF hu))
+      (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer (hcomm u (hUF hu) v hvF))
   have hXv : Odd (Nat.card ↥(X ⊓ centralizer ({v} : Set G))) :=
     Odd.of_dvd_nat hX (Subgroup.card_dvd_of_le inf_le_left)
   refine le_of_isKleinFour_inf_centralizer_le hU hUX hXv fun u hu hu1 => ?_
@@ -174,7 +177,7 @@ theorem le_of_forall_fourgroup_le (h : FooteSec4 G L) (hFG : Foote47FourgroupGen
     have hWT' : W' ≤ T' := hW'F''.trans hF''T'
     have hW'2 : ∀ w ∈ W', w * w = 1 := fun w hw => by
       rw [← sq]
-      exact sq_eq_one_of_isKleinFour hW' hw
+      exact kleinFour_sq hW' hw
     have hW : IsKleinFour (pb W') :=
       isKleinFour_of_card_eq_four (by rw [hcard_pb W' hWT', hW'.card_four]) (hsq_pb W' hW'2)
     have hWF : pb W' ≤ pb F'' := map_mono (map_mono (comap_mono hW'F''))
@@ -222,7 +225,7 @@ theorem le_of_forall_fourgroup_le (h : FooteSec4 G L) (hFG : Foote47FourgroupGen
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkm
     have h3 : m = k * (k⁻¹ * m) := by group
     rw [h3]
-    refine mul_mem (mem_sup_left hkK) (mem_sup_right ⟨_, hkm, ?_⟩)
+    refine mul_mem (Subgroup.mem_sup_left hkK) (Subgroup.mem_sup_right ⟨_, hkm, ?_⟩)
     simp
   exact hMK.trans (sup_le hKH hO)
 

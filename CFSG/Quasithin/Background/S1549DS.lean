@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.S1549DBr
 public import CFSG.Quasithin.Background.S1549DSMod
 public import CFSG.Quasithin.Background.S1549DL3N
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,19 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.S1417
   CFSG.Quasithin.F7 CFSG.Quasithin.CosetGeom CFSG.Quasithin.S1549C
 open scoped commutatorElement Pointwise
 
-theorem isQuasisimple_of_simple_nonab {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : CFSG.IsQuasisimple Y :=
-  isQuasisimple_of_perfect_of_isSimpleGroup (by
-    have hc : (commutator Y).Normal := inferInstance
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h0 | h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have : ⁅a, b⁆ ∈ commutator Y :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h0, Subgroup.mem_bot, commutatorElement_def] at this
-      exact hab (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp this))
-    · exact ⟨h1⟩) hs
-
 theorem list_data
     {Y : Type} [Group Y] [Finite Y]
     (hY : IsHat Y ↥(alternatingGroup (Fin 6)) ∨ IsAlt 7 Y ∨ IsG2TwoDerived Y) :
@@ -34,20 +24,20 @@ theorem list_data
   rcases hY with hhat | h7 | ⟨F, _, _, hF, ⟨eG⟩⟩
   · refine ⟨hhat.1, Or.inl ?_⟩
     exact card_of_isHat1527d hhat (by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial])
   · obtain ⟨e7⟩ := h7
     have hs7 : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
       alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 7))
     have hsY : IsSimpleGroup Y := e7.isSimpleGroup
     have hc4 : 4 ≤ Nat.card (Fin 7) := by simp
-    obtain ⟨a, b, hab⟩ := FFC.exists_noncomm_of_center_eq_bot (alternatingGroup.center_eq_bot hc4)
+    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot hc4)
     have hnc : ∃ a b : Y, a * b ≠ b * a := by
       refine ⟨e7.symm a, e7.symm b, fun h => hab ?_⟩
       have := congrArg e7 h
       simpa using this
-    refine ⟨isQuasisimple_of_simple_nonab hsY hnc, Or.inr (Or.inl ?_)⟩
-    rw [Nat.card_congr e7.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+    refine ⟨OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hsY hnc, Or.inr (Or.inl ?_)⟩
+    rw [Nat.card_congr e7.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     norm_num [Nat.factorial]
   · obtain ⟨hsD, hncD, -⟩ := FFC.commutator_data_g2 (H := CFSG.Open.quasithinG2 F) hF
       (MulEquiv.refl ↥(CFSG.Open.quasithinG2 F))
@@ -57,7 +47,7 @@ theorem list_data
       refine ⟨eG.symm a, eG.symm b, fun h => hab ?_⟩
       have := congrArg eG h
       simpa using this
-    refine ⟨isQuasisimple_of_simple_nonab hsY hnc, Or.inr (Or.inr ?_)⟩
+    refine ⟨OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hsY hnc, Or.inr (Or.inr ?_)⟩
     rw [Nat.card_congr eG.toEquiv]
     exact card_commutator_quasithinG2_two hF
 

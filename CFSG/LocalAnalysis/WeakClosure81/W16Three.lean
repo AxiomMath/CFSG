@@ -20,7 +20,7 @@ private theorem le_preTil_fixV_actTil_mod {V₀ V C : Subgroup G} (hV : IsElemAb
     C ≤ preTil V₀ V hV (fixV (Subgroup.zpowers (actTil V₀ V hV ⟨t, hts⟩))) := by
   intro c hc
   rw [mem_preTil_iff_of_mem V₀ V hV _ (hCV hc)]
-  rw [mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val]
+  rw [ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mkTil_eq_iff, actStab_apply_val]
   exact hCt c hc
 
 theorem mem_cTilde_of_mQuot_lt_mod {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (_hV₀ : V₀ ≤ V)
@@ -106,7 +106,7 @@ theorem S_le_cTilde (h : Cex16 M V₀ V U S) : S ≤ F11.CTilde M V₀ V := by
 
 theorem comm_mem_V₀ (h : Cex16 M V₀ V U S) {s v : G} (hs : s ∈ S) (hv : v ∈ V) :
     s * v * s⁻¹ * v⁻¹ ∈ V₀ :=
-  (FourteenTwo.mem_cTilde_iff_comm.1 (h.S_le_cTilde hs)).2.2 v hv
+  (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (h.S_le_cTilde hs)).2.2 v hv
 
 end Cex16
 

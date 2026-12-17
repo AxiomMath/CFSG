@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.C3.Prop121.Coord
 public import CFSG.GH74.GLS.C3.Prop121.FnFacts
 public import CFSG.GH74.GLS.C3.Prop121.MooreBasic
 public import CFSG.GH74.GLS.C3.Prop121.TU
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

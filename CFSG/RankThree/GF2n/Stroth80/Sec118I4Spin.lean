@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec118I4Coords
 public import CFSG.LieType.D4Small.SpinSeven
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec118RT1Action
 public import CFSG.RankThree.GF2n.Stroth80.Sec118RT1Form
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,15 +24,6 @@ noncomputable abbrev spinSevenGL (K : Type) [Field K] [Finite K] [CharP K 2] :
 section MulVec
 
 variable {K : Type} [Field K]
-
-theorem eq_of_mulVec_eq_fin {n : ℕ} {A B : Matrix (Fin n) (Fin n) K}
-    (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by simpa using h v)
-
-theorem gl_eq_of_mulVec_eq_fin {n : ℕ} {A B : GL (Fin n) K}
-    (h : ∀ v, (A : Matrix (Fin n) (Fin n) K) *ᵥ v = (B : Matrix (Fin n) (Fin n) K) *ᵥ v) :
-    A = B :=
-  Units.ext (eq_of_mulVec_eq_fin h)
 
 end MulVec
 
@@ -94,7 +86,7 @@ theorem Ctx.cmCommGL_XbarH_mem_spinSevenGL (hc : Ctx M Q Z B) (hD : GlobalModelD
     (s : ↥(XbarH M Q Z B)) : cmCommGL hc hD φ hφπ e (s : ↥(H0 M Z)) ∈ spinSevenGL K := by
   obtain ⟨M', hM', hM'v⟩ := hef (Θ s)
   refine Subgroup.mem_map.mpr ⟨M', hM', ?_⟩
-  refine gl_eq_of_mulVec_eq_fin fun w => ?_
+  refine gl_eq_of_mulVec_eq fun w => ?_
   obtain ⟨v, rfl⟩ := e.surjective w
   show ((M' : GL (Fin (2 * 4)) K) : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ e v = _
   rw [hM'v, cmCommGL_mulVec, hψΘ s]
@@ -115,7 +107,7 @@ theorem Ctx.exists_XbarH_cmCommGL_eq (hc : Ctx M Q Z B) (hD : GlobalModelData M 
       cmCommGL hc hD φ hφπ e (s : ↥(H0 M Z)) = (M' : GL (Fin (2 * 4)) K) := by
   obtain ⟨g, hg⟩ := heb M' hM'
   obtain ⟨s, rfl⟩ := hΘ g
-  refine ⟨s, gl_eq_of_mulVec_eq_fin fun w => ?_⟩
+  refine ⟨s, gl_eq_of_mulVec_eq fun w => ?_⟩
   obtain ⟨v, rfl⟩ := e.surjective w
   rw [cmCommGL_mulVec, hg, hψΘ s]
   rfl
@@ -204,7 +196,7 @@ theorem cmCommGL_eq_one_of_phi_eq_one (hc : Ctx M Q Z B) (hD : GlobalModelData M
       M₀.π ((m : G) * x * (m : G)⁻¹) = φ m (M₀.π x))
     (e : ↥(cmComm M Q Z B K γ M₀ φ) ≃ₗ[K] (Fin (2 * 4) → K)) {t : ↥(H0 M Z)} (ht : φ t = 1) :
     cmCommGL hc hD φ hφπ e t = 1 := by
-  refine gl_eq_of_mulVec_eq_fin fun w => ?_
+  refine gl_eq_of_mulVec_eq fun w => ?_
   obtain ⟨v, rfl⟩ := e.surjective w
   rw [cmCommGL_mulVec, Units.val_one, Matrix.one_mulVec]
   congr 1

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318
 public import CFSG.RankThree.CentralCover.SteinbergBNChevalleySplitTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8Model
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -378,7 +380,7 @@ theorem core_generic {G S K : Type} [Group G] [Group S] [Group K] [Finite G] [Fi
       have h3 := hconjP x⁻¹ _ hh
       simpa [mul_assoc] using h3
   refine ⟨Eh.range, Ph.range, hEel, hEdisj, ?_, hPne, hPel, hEN⟩
-  exact le_of_eq (i271_pRank_eq Nat.prime_three hEel hEcard).symm
+  exact le_of_eq (LocalBalance.pRank_eq_of_card Nat.prime_three hEel hEcard).symm
 
 end Generic
 
@@ -482,7 +484,7 @@ theorem core_typeA {K : Type} [Group K] [Finite K] {M : ℕ} (hM : 3 ≤ M)
       have h3 := hconj x⁻¹ _ hh
       simpa [mul_assoc] using h3
   refine ⟨Ehom.range, Phom.range, hEel, hEdisj, ?_, hPne, hPel, hEN⟩
-  exact le_of_eq (i271_pRank_eq Nat.prime_three hEel hEcard).symm
+  exact le_of_eq (LocalBalance.pRank_eq_of_card Nat.prime_three hEel hEcard).symm
 
 end Core
 
@@ -530,31 +532,10 @@ section F4
 open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.Chevalley
 
 
-theorem charP_two_of_card_four (K' : Type) [Field K'] [Finite K'] (h : Nat.card K' = 4) :
-    CharP K' 2 := by
-  classical
-  have : Fintype K' := Fintype.ofFinite K'
-  obtain ⟨p, hchar, n, hp, hcard⟩ := FiniteField.card' K'
-  rw [Fintype.card_eq_nat_card, h] at hcard
-  have hdvd : p ∣ 4 := by
-    rw [hcard]
-    exact dvd_pow_self p (PNat.ne_zero n)
-  have hle : p ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  have hp2 : p = 2 := by
-    interval_cases p <;> first | rfl | exact absurd hdvd (by decide) | exact absurd hp (by decide)
-  rw [hp2] at hchar
-  exact hchar
-
 theorem xUnit_inj_gen (τ : Tag) {K' : Type} [Field K'] (i : Fin τ.rank) {c c' : K'}
     (h : xUnit τ K' i c = xUnit τ K' i c') : c = c' :=
   xOp_injective i (congrArg Units.val h)
 
-
-theorem pow3_pi {ι : Type} {K' : Type} [Field K'] (x : ι → rootsOfUnity 3 K') : x ^ 3 = 1 := by
-  funext j
-  apply Subtype.ext
-  have hj := (mem_rootsOfUnity 3 ((x j : rootsOfUnity 3 K') : K'ˣ)).1 (x j).2
-  simpa using hj
 
 theorem adjoint_torus_witness (τ : Tag) {K' : Type} [Field K'] [Finite K'] [CharP K' 2]
     (hK' : Nat.card K' = 2 ^ 2) (hpos : 0 < τ.rank)
@@ -661,7 +642,7 @@ theorem f4_four_witness {K : Type} [Group K] [Finite K] {K' : Type} [Field K'] [
     ∃ E P : Subgroup K, IsElemAbelian 3 E ∧ E ⊓ Subgroup.center K = ⊥ ∧
       Tag.F4.rank ≤ CFSG.Open.pRank 3 E ∧ P ≠ ⊥ ∧ IsPGroup 2 P ∧
       E ≤ Subgroup.normalizer (P : Set K) := by
-  have : CharP K' 2 := charP_two_of_card_four K' (by rw [hK']; norm_num)
+  have : CharP K' 2 := charTwo_of_card_four K' (by rw [hK']; norm_num)
   exact adjoint_torus_witness Tag.F4 hK' (by decide)
     (fun E _ _ p hp hc => CFSG.LieType.Steinberg.CentralExt.FieldFour.f4_four_exists_section hK' E p hp hc)
     (fun a => CFSG.RankThree.Chevalley.torusGroup_le_adjointGroup_F4
@@ -697,10 +678,10 @@ theorem e8_four_witness {K : Type} [Group K] [Finite K] {K' : Type} [Field K'] [
     ∃ E P : Subgroup K, IsElemAbelian 3 E ∧ E ⊓ Subgroup.center K = ⊥ ∧
       Tag.E8.rank ≤ CFSG.Open.pRank 3 E ∧ P ≠ ⊥ ∧ IsPGroup 2 P ∧
       E ≤ Subgroup.normalizer (P : Set K) := by
-  have : CharP K' 2 := charP_two_of_card_four K' (by rw [hK']; norm_num)
+  have : CharP K' 2 := charTwo_of_card_four K' (by rw [hK']; norm_num)
   exact adjoint_torus_witness Tag.E8 hK' (by decide)
     (fun E _ _ p hp hc => CFSG.LieType.Steinberg.CentralExt.FieldFour.e8_four_exists_section hK' E p hp hc)
-    (fun a => CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+    (fun a => LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_mem_torusGroup_E8 a)) ρ hρ hρk
 
 theorem typeE8_witness (K : Type) [Group K] [Finite K]

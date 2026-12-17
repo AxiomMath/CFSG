@@ -14,13 +14,13 @@ open CFSG.KLie.CT (andB orB notB)
 
 theorem anyK_iff {N : Nat} {f : Nat → Bool} : anyK N f = true ↔ ∃ i < N, f i = true := by
   unfold anyK
-  rw [CFSG.KC.L34KSnd.notB_iff]
+  rw [U45.notB45]
   constructor
   · intro h
     by_contra hne
     have hall : allN N (fun i => CFSG.KLie.CT.notB (f i)) = true :=
       CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => by
-        rw [CFSG.KC.L34KSnd.notB_iff]
+        rw [U45.notB45]
         cases e : f i
         · rfl
         · exact absurd ⟨i, hi, e⟩ hne
@@ -29,7 +29,7 @@ theorem anyK_iff {N : Nat} {f : Nat → Bool} : anyK N f = true ↔ ∃ i < N, f
   · rintro ⟨i, hi, e⟩
     cases h : allN N (fun j => CFSG.KLie.CT.notB (f j))
     · rfl
-    · have := CFSG.KC.L34KSnd.notB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h i hi)
+    · have := U45.notB45.1 (CFSG.KS.Raw.Orb.allN_iff.1 h i hi)
       rw [e] at this
       exact absurd this (by decide)
 
@@ -59,16 +59,16 @@ theorem e16K_sound {N NS : Nat} {E B K ST : Nat → Nat} (h : e16K N E B K NS ST
       (∃ a < N, pc42 (B x) (K i) = pc42 (K i) (E a)) →
       (∃ a < N, pc42 (B x) (K j) = pc42 (K j) (E a)) → False := by
   unfold e16K at h
-  obtain ⟨h0, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h1, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h2, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h3, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h4, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h5, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h6, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h7, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h8, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h9, h10⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
+  obtain ⟨h0, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h1, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h8, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h9, h10⟩ := SortTree.andB_true_iff.1 h
   refine ⟨Nat.eq_of_beq_eq_true h0, fun i hi => inK_iff.1 (allT h1 i hi),
     fun a ha => inK_iff.1 (allT h2 a ha),
     fun a ha b hb => Nat.eq_of_beq_eq_true (allT (allT h3 a ha) b hb),
@@ -88,13 +88,13 @@ theorem e16K_sound {N NS : Nat} {E B K ST : Nat → Nat} (h : e16K N E B K NS ST
     obtain ⟨y, hy, ey⟩ := anyK_iff.1 (allT (allT h9 k hk) b hb)
     exact ⟨y, hy, Nat.eq_of_beq_eq_true ey⟩
   · intro i hi j hj hij x hx hxne ⟨a, ha, ea⟩ ⟨a', ha', ea'⟩
-    rcases CFSG.KC.L34KSnd.orB_iff.1 (allT (allT h10 i hi) j hj) with h11 | h11
+    rcases Sporadic.Co1.Module.Odd.orB73.1 (allT (allT h10 i hi) j hj) with h11 | h11
     · exact hij (Nat.eq_of_beq_eq_true h11)
-    rcases CFSG.KC.L34KSnd.orB_iff.1 (allT h11 x hx) with h12 | h12
+    rcases Sporadic.Co1.Module.Odd.orB73.1 (allT h11 x hx) with h12 | h12
     · exact hxne (Nat.eq_of_beq_eq_true h12)
     have hi' : inConjK N E (B x) (K i) = true := anyK_iff.2 ⟨a, ha, by rw [ea, Nat.beq_refl]⟩
     have hj' : inConjK N E (B x) (K j) = true := anyK_iff.2 ⟨a', ha', by rw [ea', Nat.beq_refl]⟩
-    rw [CFSG.KC.L34KSnd.notB_iff, hi', hj'] at h12
+    rw [U45.notB45, hi', hj'] at h12
     exact absurd h12 (by decide)
 
 end CFSG.KC.L34K

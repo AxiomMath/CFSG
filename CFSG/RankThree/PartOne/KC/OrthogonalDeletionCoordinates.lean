@@ -309,26 +309,6 @@ private theorem map_subgroupOf_commutatorOrthogonalGroupCongr
         V₂ ≃ₗ[F] V₂) = ee z from hcoe]
     simpa only [MulEquiv.coe_toMonoidHom] using hzy
 
-private theorem map_subgroupOf_subgroupOfEquivOfLe_symm
-    {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) (L : Subgroup G) :
-    (L.subgroupOf H).map (Subgroup.subgroupOfEquivOfLe h).symm.toMonoidHom =
-      (L.subgroupOf K).subgroupOf (H.subgroupOf K) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    have hxL : (x : G) ∈ L := Subgroup.mem_subgroupOf.mp hx
-    simpa using hxL
-  · intro hy
-    have hyL : (y : G) ∈ L := by
-      exact Subgroup.mem_subgroupOf.mp (Subgroup.mem_subgroupOf.mp hy)
-    have hyH : (y : G) ∈ H := by
-      exact Subgroup.mem_subgroupOf.mp y.2
-    refine ⟨⟨(y : G), hyH⟩, Subgroup.mem_subgroupOf.mpr hyL, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simp
-
 private theorem map_subgroupOf_congrOfMapEq
     {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     {B : Subgroup G} {B' : Subgroup H} (hB : B.map (e : G →* H) = B')
@@ -567,7 +547,7 @@ theorem originalDeletionGroupEquiv_map_supportedDerived (m : ℕ)
       (Subgroup.subgroupOfEquivOfLe
         (supportedDerived_le_orthDerived_of_regular hDreg)).symm.toMonoidHom =
         (HU.subgroupOf Ωt).subgroupOf (HD.subgroupOf Ωt) :=
-    map_subgroupOf_subgroupOfEquivOfLe_symm
+    subgroupOfEquiv_map
       (supportedDerived_le_orthDerived_of_regular hDreg) HU
   have hdelEq : deletionGroupEquiv (QR := QR) (QE := QE) m hQR hQE =
       (commutatorOrthogonalGroupCongr edel).trans
@@ -626,17 +606,6 @@ open CFSG.GroupTheory.WeirSylow
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   [Module F V] [FiniteDimensional F V] {p r : ℕ} {A : Subgroup (V ≃ₗ[F] V)}
   {Q : QuadraticForm F V}
-
-omit [Finite F] [CharP F 2] in
-private theorem hypPlane_isPlusType :
-    IsPlusType (CFSG.Timmesfeld.ClassicalOrders.hypPlane F) := by
-  have h : CFSG.Timmesfeld.ClassicalOrders.hypPlane F =
-      CFSG.GroupTheory.WeirSylow.hypQuadForm (LinearMap.id : F →ₗ[F] F) := by
-    ext v
-    simp [CFSG.Timmesfeld.ClassicalOrders.hypPlane_apply,
-      CFSG.GroupTheory.WeirSylow.hypQuadForm_apply]
-  rw [h]
-  exact CFSG.GroupTheory.WeirSylow.isPlusType_hypQuadForm (lam := LinearMap.id)
 
 theorem exists_originalDeletion_chartSubgroup
     [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData Q p A r)
@@ -730,7 +699,7 @@ theorem exists_originalDeletion_chartSubgroup
       (by
         refine ⟨?_, ?_⟩
         · intro _
-          exact hypPlane_isPlusType
+          exact UnitaryOmega.isPlusType_hypPlane
         · intro _
           exact hEplus)
   let epsE : QE.IsometryEquiv (CFSG.Timmesfeld.ClassicalOrders.hypPlane F) :=

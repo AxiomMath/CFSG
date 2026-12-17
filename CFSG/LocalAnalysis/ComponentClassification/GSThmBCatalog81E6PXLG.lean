@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem compOrd_orthogonal_five {K W : Type} [Field K] [Finite K] [AddCommGroup 
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
   have hL : Blueprint.LieModel (M ⧸ center M) .PSp 2 p e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm (Or.inl ⟨by decide,
+    Blueprint.LieModel.of_mulEquiv eTot.symm (Or.inl ⟨by decide,
       LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)
   rw [GH74.card_of_lieModel_PSp (by norm_num) hp2 hL]
   exact hQ
@@ -147,12 +148,12 @@ theorem compOrd_graph_psl {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Pr
         (compOrd_orthogonal_five hp hp2 hf hK _
           (polarBilin_matrixQuadraticForm_nondegenerate hodd A⁻¹ hR)
           (by rw [Module.finrank_fin_fun]) hQ))
-  rw [card_centerQuotient_congr (L.equivMapOfInjective eF.toMonoidHom eF.injective),
-    Nat.card_congr eLM.toEquiv, card_centerQuotient_congr
+  rw [card_quotient_center_congr (L.equivMapOfInjective eF.toMonoidHom eF.injective),
+    Nat.card_congr eLM.toEquiv, card_quotient_center_congr
       ((M.equivMapOfInjective (fixedSubgroup ψ).subtype (subtype_injective _)).trans
         ((M.map (fixedSubgroup ψ).subtype).equivMapOfInjective SpecialLinearGroup.toGL
           SpecialLinearGroup.toGL_injective)),
-    ← card_centerQuotient_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
+    ← card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
   exact hO _ h3
 
 end P211X

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.LSTD.Model
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -90,7 +91,7 @@ theorem torusBar_inf_Jfun_le {a b : Fin 5} (hab : a ≠ b) :
   have hc5 : c ^ 5 = 1 := pow_five_eq_one_of_mem_scalarsU hU hc
   have hu : ((v * (fun _ : Fin 5 => c)) a) ^ 5 = 1 := by
     simp only [Pi.mul_apply, mul_pow, hv.1 a, hc5, one_mul]
-  obtain ⟨m, -, hm⟩ := exists_pow_eq_of_pow_five hζ hu
+  obtain ⟨m, -, hm⟩ := exists_pow_lt_five hζ hu
   refine Subgroup.mem_zpowers_iff.mpr ⟨(m : ℤ), ?_⟩
   rw [zpow_natCast]
   have hk' : k = lineElt hU h5 hζ hab ^ m := by

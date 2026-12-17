@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26r
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26m
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26p
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -117,7 +122,7 @@ theorem exists_nonsing_comm [Finite G] (h1222 : Stmt12_2_2) (F : Frame126 T L V)
     have hcC := mem_centralizer_of_actsAs_one' hinj hcV hact
     obtain ⟨n, hn⟩ := S126T2.isPGroup_CL h1222 hH ⟨c, hcL', hcC⟩
     have h2 : c ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    exact hc1 (S126L26.eq_one_of_two_three' h2 hc3)
+    exact hc1 (cube_two_pow_eq_one h2 hc3)
   have hb : ∀ i : Fin 8, (i.val < 4 ↔ (σ i).val < 4) := by
     rcases blocks_of_mem_V1 F hc1' hact with hb | hb
     · exact hb
@@ -369,7 +374,7 @@ theorem false_of_cent (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (h1226' : Stmt
       rw [hue]
       exact ⟨a, ha, rfl⟩
   have hXcard : Nat.card A * 2 = Nat.card X := by
-    have := S126L26.card_tildeOf_mul h.card_V₁ hV1X (hXH.trans h.H_normalizes_V₁)
+    have := S153E59.card_tilde_mul h.card_V₁ hV1X (hXH.trans h.H_normalizes_V₁)
     rw [hXt, Subgroup.card_map_of_injective W.subtype_injective] at this
     exact this
   have hXU : X ≤ conjClosure F.V5 H := by
@@ -454,7 +459,7 @@ theorem false_of_cent (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (h1226' : Stmt
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (Y : Set G) := by
     apply Subgroup.zpowers_le.mpr
     have key : ∀ y ∈ Y, c * y * c⁻¹ ∈ Y := fun y hy =>
-      ⟨hcX y hy.1, conj_mem_centralizer hcV hy.2⟩
+      ⟨hcX y hy.1, HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hcV hy.2⟩
     have hc2 : c⁻¹ = c * c := by
       rw [inv_eq_iff_mul_eq_one, ← hc3, pow_succ, sq, mul_assoc]
     have key' : ∀ y ∈ Y, c⁻¹ * y * c⁻¹⁻¹ ∈ Y := by

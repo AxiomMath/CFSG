@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3ExcToral
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -13,11 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Bl
   CFSG.ClassicalInvolution.Balance CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.LieType.Steinberg.Adjoint
 open scoped MatrixGroups
-
-theorem exc3_natCard_galoisField_three : Nat.card (GaloisField 3 1) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
 
 variable {τ : Tag}
 
@@ -35,8 +32,8 @@ theorem exc3_exists_conj_rootGroup_of_member
         componentRootSpan (GaloisField 3 1) (maskChar (signTupleBits b)) ⟦⟨γ, hγ⟩⟧ =
           rootSubgroup τ (GaloisField 3 1) γ ⊔ rootSubgroup τ (GaloisField 3 1) (-γ) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
-  have hK : ringChar (GaloisField 3 1) ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+  have hK3 := Q3Z.natCard_galoisField_three
+  have hK : ringChar (GaloisField 3 1) ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hK3]; decide
   have : Finite (ModGL τ (GaloisField 3 1)) := finite_modGL
   have hz2 : z * z = 1 := by
@@ -50,7 +47,7 @@ theorem exc3_exists_conj_rootGroup_of_member
   have hCz := centralizer_eq_subgroupOf_toralCentralizer b (g * z * g⁻¹) hgz
   have hXC := toralCentralizer_le_adjointGroup (K := GaloisField 3 1) (τ := τ) b
   have hL'C : conjSub g L ≤ Subgroup.centralizer
-      ({g * z * g⁻¹} : Set ↥(adjointGroup τ (GaloisField 3 1))) := isSubnormal_le hL'.subnormal
+      ({g * z * g⁻¹} : Set ↥(adjointGroup τ (GaloisField 3 1))) := IsSubnormal.le hL'.subnormal
   obtain ⟨e⟩ := hL'.nonempty_equiv_sl2 hO'
   let eL : SL(2, ZMod 3) ≃* ↥((conjSub g L).map (adjointGroup τ (GaloisField 3 1)).subtype) :=
     e.symm.trans ((conjSub g L).equivMapOfInjective (adjointGroup τ (GaloisField 3 1)).subtype
@@ -62,7 +59,7 @@ theorem exc3_exists_conj_rootGroup_of_member
     exact Subgroup.mem_subgroupOf.1 this
   have hsub : IsSubnormal ((conjSub g L).map (adjointGroup τ (GaloisField 3 1)).subtype)
       (toralCentralizer τ (GaloisField 3 1) b) := by
-    have h1 := CFSG.ComponentClassification.Components.chain_map
+    have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
       (adjointGroup τ (GaloisField 3 1)).subtype hL'.subnormal
     rwa [hCz, Subgroup.map_subgroupOf_eq_of_le hXC] at h1
   have hU' := fun i j (hi : ¬ 2 < (componentRoots (maskChar (signTupleBits b)) i).ncard)
@@ -86,7 +83,7 @@ theorem exc3_oddCore_centralizer_eq_bot (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E
     {z : ↥(adjointGroup τ (GaloisField 3 1))} (hz2 : z * z = 1) :
     oddCoreIn (Subgroup.centralizer ({z} : Set ↥(adjointGroup τ (GaloisField 3 1)))) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
+  have hK3 := Q3Z.natCard_galoisField_three
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hK3]; decide
   have : Finite (ModGL τ (GaloisField 3 1)) := finite_modGL
   obtain ⟨g, b, hb, hgz⟩ := exists_conj_eq_rootDiagUnit_of_involution hτ hodd z hz2

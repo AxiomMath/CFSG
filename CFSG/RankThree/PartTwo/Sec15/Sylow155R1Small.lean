@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1AutDefs
 public import CFSG.Open.PGLModelDefs
 import CFSG.CGT.PushingUpLit.CGT6.EmbModule.SL2Alt5
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1SmallLem
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -29,19 +31,10 @@ private theorem nonempty_sl_equiv_projSL {n : ℕ} {K : Type} [Field K]
     rw [← MonoidHom.ker_eq_bot_iff, Matrix.SpecialLinearGroup.toPGL_ker, h]
   exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr (projSL_eq_range n K).symm)⟩
 
-private theorem nonempty_sl_equiv_of_ringEquiv {K L : Type} [Field K] [Field L] (e : K ≃+* L)
-    (n : ℕ) : Nonempty (Matrix.SpecialLinearGroup (Fin n) K ≃*
-      Matrix.SpecialLinearGroup (Fin n) L) :=
-  ⟨{ toFun := Matrix.SpecialLinearGroup.map e.toRingHom
-     invFun := Matrix.SpecialLinearGroup.map e.symm.toRingHom
-     left_inv := fun g => by ext i j; simp
-     right_inv := fun g => by ext i j; simp
-     map_mul' := map_mul _ }⟩
-
 private theorem nonempty_projSL_two_four_equiv_alt5 :
     Nonempty (↥(CFSG.PGLModel.projSL 2 (GaloisField 2 2)) ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨e₁⟩ := nonempty_sl_equiv_projSL (n := 2) (K := GaloisField 2 2)
-    (CFSG.CGT.PushingUpLit.CGT6.sl2_center_eq_bot _)
+    (center_sl_eq_bot _)
   obtain ⟨e₂⟩ := CFSG.CGT.PushingUpLit.CGT6.sl2_four_equiv_alt5
   exact ⟨e₁.symm.trans e₂⟩
 

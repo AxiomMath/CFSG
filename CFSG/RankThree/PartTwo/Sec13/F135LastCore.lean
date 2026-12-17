@@ -23,6 +23,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -130,7 +132,7 @@ theorem last_step {M : Type*} [Group M] [Finite M]
         _ = s₀ * k₀ := by rw [h']
     have hP3 : IsPGroup 3 ↥(S ⊓ R) := hS3.to_le inf_le_left
     have hrank := hrank_of_hrank3 K (S ⊓ R) hKnormSR hP3 hrank3
-    have hKperf' := commutator_top_of_comm_eq_self K hKperf
+    have hKperf' := ka_commutator_top_of_perfect K hKperf
     obtain ⟨πK, hπK, hcop⟩ := exists_surjection_coprime R K J hKJ (2 * p) hR hZ
     have : πK.ker.Normal := MonoidHom.normal_ker πK
     have hNodd : Odd (Nat.card πK.ker) :=

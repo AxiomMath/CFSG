@@ -17,28 +17,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 
-private theorem rckConj_conj_mul {G : Type*} [Group G] (a b : G) :
-    (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-  ext x
-  show a * (b * x * b⁻¹) * a⁻¹ = (a * b) * x * (a * b)⁻¹
-  group
-
-private theorem rckConj_map_map {G H : Type*} [Group G] [Group H] (f : G →* H) (a : G)
-    (A : Subgroup G) :
-    (A.map (MulAut.conj a).toMonoidHom).map f =
-      (A.map f).map (MulAut.conj (f a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  show f (a * x * a⁻¹) = f a * f x * (f a)⁻¹
-  rw [map_mul, map_mul, map_inv]
-
-private theorem rckConj_map_conj {G : Type*} [Group G] (A : Subgroup G) (a b : G) :
-    (A.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      A.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map, rckConj_conj_mul]
-
 private theorem rckImage_eq_fixed
     {τ : Tag} {p₀ : ℕ} (S : LangSetup τ GGL p₀) {a : Fin τ.rank → GGLˣ}
     {i : KernelComponent (rootCharHom a)} {σ : GGL ≃+* GGL}
@@ -78,12 +56,12 @@ private theorem rckImage_eq_fixed
           (MulAut.conj (baseChangeGL (fixSubfield σ).subtype g)).toMonoidHom).map
             (MulAut.conj z).toMonoidHom) :=
         congrArg (fun V : Subgroup (ModGL τ GGL) => V.map (MulAut.conj z).toMonoidHom)
-          (rckConj_map_map (baseChangeGL (fixSubfield σ).subtype) g
+          (map_map_conj_comm (baseChangeGL (fixSubfield σ).subtype) g
             (rootSubgroup τ (fixSubfield σ) γ))
     _ = ((rootSubgroup τ (fixSubfield σ) γ).map
             (baseChangeGL (fixSubfield σ).subtype)).map
           (MulAut.conj (z * baseChangeGL (fixSubfield σ).subtype g)).toMonoidHom :=
-        rckConj_map_conj ((rootSubgroup τ (fixSubfield σ) γ).map
+        Subgroup.map_conj_map_conj ((rootSubgroup τ (fixSubfield σ) γ).map
           (baseChangeGL (fixSubfield σ).subtype))
           (baseChangeGL (fixSubfield σ).subtype g) z
     _ = (rootSubgroup τ GGL γ).map

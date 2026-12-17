@@ -12,10 +12,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H
 open scoped IsMulCommutative
 
-theorem rk_of_card {V : Type*} [Group V] {k : ℕ} (h : Nat.card V = 2 ^ k) : rk V = k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 theorem stmt7_2_1_m_Mathieu :
     Stmt7_2_1_m_Mathieu := by
   intro G _ _ T L I _ hV _ hNM _ hrow
@@ -30,7 +26,7 @@ theorem stmt7_2_1_m_Mathieu :
       rw [Nat.card_congr e.toEquiv]
       change Nat.card (Fin 10 → ZMod 2) = _
       rw [Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-    refine Mathieu.le_mParam_of (by rw [rk_of_card hcard]; norm_num) fun s hs hs2 => ?_
+    refine Mathieu.le_mParam_of (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hcard]; norm_num) fun s hs hs2 => ?_
     exact A5.factM12Row1321_holds _ _ _ hLM.1 hLM.2 hM s hs hs2
   ·
     have hM : Mhat22Twelve (V := IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) ⊤ ⊥ := h
@@ -39,7 +35,7 @@ theorem stmt7_2_1_m_Mathieu :
       obtain ⟨e, -⟩ := exists_mulEquiv_of_realizesVia Γ₀ hπ
       rw [Nat.card_congr e.toEquiv]
       exact A5.M22Hat.card_stdMod_six hK
-    refine Mathieu.le_mParam_of (by rw [rk_of_card hcard]; norm_num) fun s hs hs2 => ?_
+    refine Mathieu.le_mParam_of (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hcard]; norm_num) fun s hs hs2 => ?_
     exact A5.factM22HatRow1321_holds _ _ _ hLM.1 hLM.2 hM s hs hs2
   · exact h144.2 (Or.inr h)
   · exact h144.2 (Or.inl h)

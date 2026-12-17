@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Tor
 public import CFSG.RankThree.PartOne.KGD.D4A2Frame
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -108,8 +109,8 @@ theorem canonicalRep_conj_rootN (h2 : (2 : K) = 0) (w : WeylGroup TwistTag.D4.ta
             (canonicalRep (coxeterSystem TwistTag.D4.tag) K w)⁻¹) *
           (canonicalRep (coxeterSystem TwistTag.D4.tag) K w * c *
             (canonicalRep (coxeterSystem TwistTag.D4.tag) K w)⁻¹) := fun a b c => by group
-  rw [e, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.neg hγ), smul_neg]
+  rw [e, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.neg hγ), smul_neg]
 
 theorem d4RotElt_eq_pinnedX (h2 : (2 : K) = 0) :
     d4RotElt K = rootN (Pi.single 2 1) * rootN betaRoot := by
@@ -229,20 +230,6 @@ section Diag
 
 variable {L : Type} [Field L]
 
-theorem exists_sq_add_self_add_one [IsAlgClosed L] : ∃ ω : Lˣ, (ω : L) ^ 2 + ω + 1 = 0 := by
-  have hdeg : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L).degree ≠ 0 := by
-    have h : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L).degree = 2 := by
-      compute_degree!
-    rw [h]
-    decide
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_root _ hdeg
-  have hz' : z ^ 2 + z + 1 = 0 := by
-    simpa [Polynomial.IsRoot] using hz
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    simp at hz'
-  exact ⟨Units.mk0 z hz0, by simpa using hz'⟩
-
 theorem exists_sl3_conj_rotM_diag (h2 : (2 : L) = 0) (ω : Lˣ) (hω : (ω : L) ^ 2 + ω + 1 = 0) :
     ∃ Z D : SL(3, L), (∀ i j, i ≠ j → (D : Matrix (Fin 3) (Fin 3) L) i j = 0) ∧
       Z * rotM * Z⁻¹ = D := by
@@ -308,7 +295,7 @@ theorem vFrame_transvection (h2 : (2 : L) = 0) {i j : Fin 3} (hij : i ≠ j) (t 
       pinnedX TwistTag.D4.tag L (chainRoot d4ChainA2 i j) t :=
     d4rhoStd_transvection_of_two h2 hij t
   rw [vFrame_apply, e]
-  exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 weylV
+  exact StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 weylV
     (chainRootA2_mem_parabolicRoots hij).1 t
 
 theorem vFrame_mem (h2 : (2 : L) = 0) (S : Subgroup (ModGL TwistTag.D4.tag L))

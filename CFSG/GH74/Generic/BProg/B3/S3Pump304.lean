@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3PumpKey
 public import CFSG.GH74.Generic.S45.LDiagMain
 public import CFSG.GH74.Generic.BProg.B2.TwoA7Geo
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -46,11 +49,11 @@ theorem layer_C_eq {x : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x} 
       intro a ha
       rw [Subgroup.mem_centralizer_iff]
       intro k hk
-      exact S45.comm_of_ne_components hKc hJc (Ne.symm hne) k hk a ha
+      exact RankThree.GF2n.Stroth80.comm_of_ne_component hKc hJc (Ne.symm hne) k hk a ha
     have hperf : ⁅S3.imgBar x J, S3.imgBar x J⁆ = S3.imgBar x J :=
       Subgroup.isPerfect_iff.1 hJc.1.1
     have hbot := hkey _ hJC hperf
-    obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hJc.1
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJc.1
     have h1 : ∀ z ∈ S3.imgBar x J, z = 1 := fun z hz => by
       rw [hbot] at hz
       exact Subgroup.mem_bot.1 hz
@@ -67,8 +70,8 @@ theorem pLayer_U_eq {x y : G} {K : Subgroup G} (hy : orderOf y = 2)
   refine le_antisymm ?_ ?_
   ·
     have hU : zpowers y ≤ centralizer ({x} : Set G) := Subgroup.zpowers_le.2 hyC
-    have h1 := B2.SD.TwoA7Geo.pLayerOf_inf_centralizer_le_two hU
-      (B1.isPGroup_two_zpowers_of_orderOf hy)
+    have h1 := Stage2.Signalizer.L52Two.I1.pLayerOf_inf_centralizer_le hU
+      (isPGroup_zpowers_of_orderOf_two hy)
     have hcen : centralizer ({x} : Set G) ⊓ centralizer ((zpowers y : Subgroup G) : Set G) =
         centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G) := by
       ext g
@@ -91,7 +94,7 @@ theorem pLayer_U_eq {x y : G} {K : Subgroup G} (hy : orderOf y = 2)
     refine sSup_le fun J hJ => ?_
     have hJK : J ≤ K := le_trans (le_sSup hJ) h1
     have hJy : J ≤ centralizer ({y} : Set G) := hJ.1.trans inf_le_right
-    exact le_sSup (Lemma212Aux.isPCompIn_of_le hJ (le_inf hJK hJy) (inf_le_inf_right _ hK.1))
+    exact le_sSup (C3.Layer1.Iv251.isPCompIn_of_le hJ (le_inf hJK hJy) (inf_le_inf_right _ hK.1))
   ·
     have hsub := B1.isSubnormal_subgroupOf_inf (S := centralizer ({y} : Set G))
       (B1.isSubnormal_of_isPCompIn hK)

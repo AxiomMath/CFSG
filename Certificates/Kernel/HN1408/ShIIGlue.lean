@@ -6,6 +6,8 @@ public import Certificates.Kernel.HN1408.CayleyCodes
 public import Certificates.Kernel.HN1408.TableIGlue
 public import Certificates.Kernel.HN1408.TmuGlue
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -24,20 +26,20 @@ theorem shRec_of {m cnt : Nat} {ws : List (List Nat)} {G GI GJ T PL POS SRT SRI 
     enumW capS m ws = true ∧ subgroupList capS ws = (hRec 1408 11 cnt T PL).1 ∧
       (∀ i < cnt, Cn (T i)) ∧ (∀ j < ws.length, GI j = WK (ws.getD j [])) ∧ cnt = m := by
   unfold cyHd at hd
-  obtain ⟨hd1, hd2⟩ := cyBA hd
-  obtain ⟨hd3, hd4⟩ := cyBA hd2
+  obtain ⟨hd1, hd2⟩ := SporSch.Pf.band_t hd
+  obtain ⟨hd3, hd4⟩ := SporSch.Pf.band_t hd2
   have hm : cnt = m := Nat.eq_of_beq_eq_true hd3
   have hg : ∀ j < ws.length, GI j = WK (ws.getD j []) ∧ G j = idK ∧
       canonK 1408 11 (mask 11) (1408 * 11) (GJ j) = true ∧
       invEqK 1408 11 (mask 11) (1408 * 11) (GI j) (GJ j) = true := by
     intro j hj
-    obtain ⟨a, h8⟩ := cyBA (allN_spec hd1 j hj)
-    obtain ⟨b, h9⟩ := cyBA h8
-    obtain ⟨c, d⟩ := cyBA h9
+    obtain ⟨a, h8⟩ := SporSch.Pf.band_t (allN_spec hd1 j hj)
+    obtain ⟨b, h9⟩ := SporSch.Pf.band_t h8
+    obtain ⟨c, d⟩ := SporSch.Pf.band_t h9
     exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, c, d⟩
   unfold cyRec at hr
-  obtain ⟨hp, hr2⟩ := cyBA hr
-  obtain ⟨hs, hcl⟩ := cyBA hr2
+  obtain ⟨hp, hr2⟩ := SporSch.Pf.band_t hr
+  obtain ⟨hs, hcl⟩ := SporSch.Pf.band_t hr2
   have hp' : ∀ i < cnt, penumPtK 1408 11 (mask 11) (1408 * 11) true G GI ws.length cnt T PL POS SRT
       SRI i = true := fun i hi => penumSl_spec hp i (Nat.zero_le _) (by omega) hi
   obtain ⟨eW, eS⟩ := enumW_of hl (fun j hj => (hg j hj).2.1) (fun j hj => (hg j hj).1)
@@ -51,8 +53,8 @@ theorem shRec_of {m cnt : Nat} {ws : List (List Nat)} {G GI GJ T PL POS SRT SRI 
 theorem shOrd_spec {p x : Nat} (hx : Cn x) (h : shOrd p x = true) :
     primeOrderOK p (tabT (unpack 1408 11 x)) = true := by
   unfold shOrd at h
-  obtain ⟨h1, h2⟩ := cyBA h
-  rw [primeOrderOK_eq hx, h1, tmNot h2]
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  rw [primeOrderOK_eq hx, h1, MaxD2.bnot_e h2]
   rfl
 
 theorem shComm {ws : List (List Nat)} {k : Nat} {GI : Nat → Nat} {X : Nat} (hk : ws.length = k)
@@ -83,7 +85,7 @@ theorem shWordsIn {ws : List (List Nat)} {k cnt o : Nat} {GI T PL P : Nat → Na
     wordsInOK (hRec 1408 11 cnt T PL).1 ws = true := by
   unfold wordsInOK
   refine allW (f := memT 1408 (hRec 1408 11 cnt T PL).1) hk hg hl fun j hj => ?_
-  obtain ⟨a, b⟩ := cyBA (allN_spec h j hj)
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h j hj)
   exact tmMem hT (cnW hg hl hk j hj) a b
 
 theorem shTrivInter {vc ac : Nat} {VT VPL AT APL : Nat → Nat} (hV : ∀ i < vc, Cn (VT i))
@@ -133,12 +135,12 @@ theorem shNormK_spec {C CI : Nat} {NG NT : Nat → Nat} {nc : Nat} {P : Nat → 
       Nat.blt (r32 P (o + 2 * n + 1)) nc = true ∧
       Nat.beq (NT (r32 P (o + 2 * n + 1))) (pc (pc CI (NG n)) C) = true := by
   unfold shNormK at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h3⟩ := cyBA h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, fun n hn => ?_⟩
-  obtain ⟨a, h⟩ := cyBA (allN_spec h3 n hn)
-  obtain ⟨b, h⟩ := cyBA h
-  obtain ⟨c, d⟩ := cyBA h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t (allN_spec h3 n hn)
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨a, b, c, d⟩
 
 theorem shNormGens {cs ns : List (List Nat)} {kc nc : Nat} {NG NT NPL CW CI P : Nat → Nat}
@@ -191,14 +193,14 @@ theorem sh3K_spec {r : Nat} {YG YT NG NT VG VT AG AT PY PN : Nat → Nat} {yc nc
       allN vc (fun i => bIf(Nat.beq (VT i) idK, true, shNotIn (VT i) AT ac)) = true ∧
       allN vc (fun i => Nat.beq (pc (VT i) (VT i)) idK) = true := by
   unfold sh3K at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h⟩ := cyBA h
-  obtain ⟨h3, h⟩ := cyBA h
-  obtain ⟨h4, h⟩ := cyBA h
-  obtain ⟨h5, h⟩ := cyBA h
-  obtain ⟨h6, h⟩ := cyBA h
-  obtain ⟨h7, h⟩ := cyBA h
-  obtain ⟨h8, h9⟩ := cyBA h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h7, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h8, h9⟩ := SporSch.Pf.band_t h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
 
 theorem sh5AK_spec {r nc : Nat} {NG NT SG CW CI P : Nat → Nat}
@@ -208,11 +210,11 @@ theorem sh5AK_spec {r nc : Nat} {NG NT SG CW CI P : Nat → Nat}
       allN 4 (fun c => shNormK (CW c) (CI c) NG NT nc P (6 * c)) = true ∧
       commP (NG 0) (NG 2) = false := by
   unfold sh5AK at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h⟩ := cyBA h
-  obtain ⟨h3, h⟩ := cyBA h
-  obtain ⟨h4, h5⟩ := cyBA h
-  exact ⟨h1, h2, h3, h4, tmNot h5⟩
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, h2, h3, h4, MaxD2.bnot_e h5⟩
 
 theorem sh5CK_spec {r yc a u v UI VI B : Nat} {YG YT P : Nat → Nat}
     (h : sh5CK r YG YT yc P a u v UI VI B = true) :
@@ -225,39 +227,39 @@ theorem sh5CK_spec {r yc a u v UI VI B : Nat} {YG YT P : Nat → Nat}
       invEqK 1408 11 (mask 11) (1408 * 11) v VI = true ∧
       Nat.beq (pc (pc (pc u v) UI) VI) a = true := by
   unfold sh5CK at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h⟩ := cyBA h
-  obtain ⟨h3, h⟩ := cyBA h
-  obtain ⟨h4, h⟩ := cyBA h
-  obtain ⟨h5, h⟩ := cyBA h
-  obtain ⟨h6, h⟩ := cyBA h
-  obtain ⟨h7, h⟩ := cyBA h
-  obtain ⟨h8, h⟩ := cyBA h
-  obtain ⟨h9, h⟩ := cyBA h
-  obtain ⟨h10, h⟩ := cyBA h
-  obtain ⟨h11, h⟩ := cyBA h
-  obtain ⟨h12, h⟩ := cyBA h
-  obtain ⟨h13, h⟩ := cyBA h
-  obtain ⟨h14, h15⟩ := cyBA h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h7, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h8, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h9, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h10, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h11, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h12, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h13, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h14, h15⟩ := SporSch.Pf.band_t h
   exact ⟨h1, h2, h3, ⟨h4, h5⟩, ⟨h6, h7⟩, ⟨h8, h9⟩, h10, h11, h12, h13, h14, h15⟩
 
 theorem sh7K_spec {r w a : Nat} {CG : Nat → Nat} (h : sh7K r w a CG = true) :
     shOrd 7 r = true ∧ shOrd 2 w = true ∧ commP w r = true ∧
       allN 2 (fun j => commP (CG j) w) = true ∧ Nat.beq w a = false := by
   unfold sh7K at h
-  obtain ⟨h1, h⟩ := cyBA h
-  obtain ⟨h2, h⟩ := cyBA h
-  obtain ⟨h3, h⟩ := cyBA h
-  obtain ⟨h4, h5⟩ := cyBA h
-  exact ⟨h1, h2, h3, h4, tmNot h5⟩
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, h2, h3, h4, MaxD2.bnot_e h5⟩
 
 theorem shLab_of {k m cnt : Nat} {L : List Table} {G GI GJ T PL POS SRT SRI HS HSI CL : Nat → Nat}
     (h : bAnd(headL k L m G GI GJ T PL cnt, shLRec k G GI GJ T PL POS SRT SRI HS HSI CL cnt) = true) :
     headL k L m G GI GJ T PL cnt = true ∧ enumOK k 100000 m L = true := by
-  obtain ⟨hh, hr⟩ := cyBA h
+  obtain ⟨hh, hr⟩ := SporSch.Pf.band_t h
   unfold shLRec at hr
-  obtain ⟨hp, hr2⟩ := cyBA hr
-  obtain ⟨hs, hc⟩ := cyBA hr2
+  obtain ⟨hp, hr2⟩ := SporSch.Pf.band_t hr
+  obtain ⟨hs, hc⟩ := SporSch.Pf.band_t hr2
   exact ⟨hh, img_of hh (fun i hi => penumSl_spec hp i (Nat.zero_le _) (by omega) hi)
     (fun i hi => slK_spec hs i (Nat.zero_le _) (by omega) hi)
     (fun c hc' => slK_spec hc c (Nat.zero_le _) (by change c < 0 + cnt * 4; omega)
@@ -269,8 +271,8 @@ theorem shBlkData {d : BlkData} {B k m cnt : Nat} {G GI GJ T PL : Nat → Nat}
     (hB : shBlkK B k d.gens GI = true) : blkDataOK d = true := by
   obtain ⟨hl, hg, -⟩ := headL_spec h
   unfold shBlkK at hB
-  obtain ⟨h1, h2⟩ := cyBA hB
-  obtain ⟨h3, h4⟩ := cyBA h2
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t hB
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
   unfold blkDataOK
   rw [hb, hk, gensOK_true, blkLe_of h1, CFSG.KC.L34KSnd.size_unpack, blkSurjOK_of h3, hlen, hl]
   simp only [Bool.true_and, beq_self_eq_true, Bool.and_eq_true, List.all_eq_true]
@@ -421,11 +423,6 @@ theorem shape7OK_true : shape7OK = true := by
   unfold shape7OK
   simp only [gensOK_true, wordOK_of (w := fix7.rep) (by decide), wordOK_of (w := w7Word) (by decide),
     c0, c1, c2, c3, c4, c5, Bool.not_false, Bool.and_self]
-
-theorem shapesIIOK_true : shapesIIOK = true := by
-  unfold shapesIIOK
-  simp only [shape3OK_true, shape5AOK_true, shape5BOK_true, shape5COK_true, shape7OK_true,
-    Bool.and_self]
 
 end CFSG.KD.HN1408
 

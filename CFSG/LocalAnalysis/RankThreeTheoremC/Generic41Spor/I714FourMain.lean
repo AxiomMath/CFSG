@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I714FourCyc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I714FourLie
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.KFactI713OutMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32NonabFB0
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -140,9 +141,9 @@ theorem kFactI714Four_core :
     CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundCyc_holds
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
     CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     (CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)
 
 theorem kFactI714Four'_holds : KFactI714Four' := kFactI714Four_core
 

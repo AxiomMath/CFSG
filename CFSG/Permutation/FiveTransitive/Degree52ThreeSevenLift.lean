@@ -27,7 +27,7 @@ private theorem local_fixed_cases
   obtain ⟨u,hu⟩ := Equiv.Perm.cycleType_prime_order (σ := g) (by rw [ho]; decide)
   have hsum := g.sum_cycleType
   rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,ho] at hsum
-  have hle := Finset.card_le_univ g.support
+  have hle := Finset.card_le_univ g.supportFinset
   rw [hF] at hle
   left
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.sum_cycleType,hF]

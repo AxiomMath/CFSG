@@ -23,7 +23,7 @@ theorem det_eq_one_of_apply_eq_one_of_notMem {ℓ : ι → ℕ} {T : Finset (ι 
   have hdiag : M.toSquareBlock ℓ y = 1 := by
     ext i j
     have hnot : (i.1, j.1) ∉ T := fun h => (ne_of_lt (hT _ h)) (i.2.trans j.2.symm)
-    rw [Matrix.toSquareBlock_def, Matrix.of_apply, hM i.1 j.1 hnot, Matrix.one_apply,
+    rw [Matrix.toSquareBlock_def, Matrix.toBlock_apply, hM i.1 j.1 hnot, Matrix.one_apply,
       Matrix.one_apply]
     by_cases hij : i = j
     · rw [ite_eq_left hij, ite_eq_left (congrArg Subtype.val hij)]

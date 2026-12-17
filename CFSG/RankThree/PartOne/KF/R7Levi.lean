@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KF.LayerCover
 public import CFSG.RankThree.PartOne.KF.SpSylow
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 import CFSG.RankThree.PartOne.KFOUT3.L12Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,13 +15,6 @@ namespace CFSG.RankThree.PartOne.KFU
 open Matrix CFSG CFSG.LieType.Universal.Unitary CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K]
-
-theorem commute_diagU_apply {n : ℕ} {d : Fin n → Kˣ} {g : GL (Fin n) K}
-    (hg : g * diagU d = diagU d * g) (i j : Fin n) :
-    (g : Matrix (Fin n) (Fin n) K) i j * (d j : K) =
-      (d i : K) * (g : Matrix (Fin n) (Fin n) K) i j := by
-  have := congrArg (fun x : GL (Fin n) K => (x : Matrix (Fin n) (Fin n) K) i j) hg
-  simpa [Units.val_mul, diagU_val, Matrix.mul_diagonal, Matrix.diagonal_mul] using this
 
 theorem apply_eq_zero_of_commute_diagU {n : ℕ} {d : Fin n → Kˣ} {g : GL (Fin n) K}
     (hg : g * diagU d = diagU d * g) {i j : Fin n} (hij : d i ≠ d j) :
@@ -234,32 +230,13 @@ theorem isQuasisimple_perfectResidual_centralizer_b7 [Finite K] (hK : 4 ≤ Nat.
     IsQuasisimple ↥(inSubgroup perfectResidual
       (Subgroup.centralizer ({b7 ζ} : Set ↥(spRev K)))) := by
   rw [perfectResidual_centralizer_b7 hK h1 h2]
-  exact isQuasisimple_of_mulEquiv (MonoidHom.ofInjective spBlock_injective)
+  exact LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective spBlock_injective)
     (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le (k := K) (m := 2) le_rfl hK)
-
-theorem card_center_SL_two : Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) K)) = 1 := by
-  rw [Nat.card_eq_one_iff_unique]
-  refine ⟨⟨fun a b => ?_⟩, ⟨1⟩⟩
-  have hbot : ∀ z : ↥(Subgroup.center (SpecialLinearGroup (Fin 2) K)), z = 1 := by
-    intro z
-    obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 z.2
-    rw [Fintype.card_fin] at hr
-    have hr1 : r = 1 := by
-      have h2 : (r - 1) ^ 2 = 0 := by
-        have : (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-        rw [this, hr, CharTwo.two_eq_zero, zero_mul, sub_zero]
-        exact CharTwo.add_self_eq_zero 1
-      exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2)
-    apply Subtype.ext
-    apply Subtype.ext
-    rw [← hrz, hr1]
-    simp
-  exact (hbot a).trans (hbot b).symm
 
 theorem card_center_range_spBlock :
     Nat.card (Subgroup.center ↥((spBlock (K := K)).range)) = 1 := by
-  rw [← card_center_mulEquiv (MonoidHom.ofInjective (spBlock_injective (K := K)))]
-  exact card_center_SL_two
+  rw [← card_center_congr (MonoidHom.ofInjective (spBlock_injective (K := K)))]
+  exact LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two
 
 @[expose] noncomputable def torus7 (p : ℕ) (K : Type) [Field K] [CharP K 2] : Subgroup ↥(spRev K) :=
   (d8Tor p K 4).subgroupOf (spRev K)
@@ -416,7 +393,7 @@ theorem rho7_mem_torus7 {p : ℕ} {a : Kˣ} (ha : a ^ p = 1) : (rho7 a : ↥(spR
 
 theorem torus7_le_normalizer_rootU7 {p : ℕ} :
     torus7 p K ≤ Subgroup.normalizer (rootU7 K : Set ↥(spRev K)) := fun g hg =>
-  mem_normalizer_of_conj_mem (torus7_conj_rootU7 hg) (fun y hy => by
+  mem_normalizer_of_both (torus7_conj_rootU7 hg) (fun y hy => by
     have := torus7_conj_rootU7 ((torus7 p K).inv_mem hg) y hy
     simpa using this)
 

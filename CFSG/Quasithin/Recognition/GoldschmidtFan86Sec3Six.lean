@@ -88,7 +88,7 @@ theorem nbrR_le_of_left (h40 : Fan40 F) {a₁ a₂ a₃ a₄ : V} (h12 : Γ.Adj 
     intro y hy
     have : y ∈ nbrStab Γ G a₁ ⊓ nbrStab Γ G a₂ ⊓ nbrStab Γ G a₃ := by rw [h]; exact hy
     exact this.1.1
-  have := eq_of_relIndex_le_two hMN hND hle (relIndex_ne_zero_of_finite _ _) hne
+  have := eq_of_relIndex_le_two hMN hND hle (MS93.S512L.relIndex_ne_zero_of_finite _ _) hne
   exact fun y hy => (this hy).2
 
 theorem nbrL_le_of_right (h40 : Fan40 F) {a₂ a₃ a₄ a₅ : V} (h23 : Γ.Adj a₂ a₃) (h34 : Γ.Adj a₃ a₄)
@@ -117,7 +117,7 @@ theorem nbrL_le_of_right (h40 : Fan40 F) {a₂ a₃ a₄ a₅ : V} (h23 : Γ.Adj
     intro y hy
     have : y ∈ D ⊓ nbrStab Γ G a₅ := by rw [h]; exact hy
     exact this.2
-  have := eq_of_relIndex_le_two hMN hND hle (relIndex_ne_zero_of_finite _ _) hne
+  have := eq_of_relIndex_le_two hMN hND hle (MS93.S512L.relIndex_ne_zero_of_finite _ _) hne
   exact fun y hy => (this hy).1
 
 theorem false_of_iii (L : LocalFacts F) (h32 : Fan32 F) (h40 : Fan40 F) {a₁ a₂ a₃ a₄ a₅ : V}

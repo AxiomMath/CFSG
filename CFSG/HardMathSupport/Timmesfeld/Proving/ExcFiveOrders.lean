@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFive
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem ordProj_five_pow_sub_one_of_dvd_add_one {K : Type} [Field K] [Finite K]
   have hsq : Nat.card K ^ 2 - 1 = (Nat.card K + 1) * (Nat.card K - 1) := by
     zify [Nat.one_le_pow 2 (Nat.card K) (by omega), (by omega : 1 ≤ Nat.card K)]
     ring
-  rw [hsq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+  rw [hsq, Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_five_dvd_sub_one_of_dvd_add_one h5), add_zero]
 
 
@@ -74,12 +75,12 @@ theorem factorization_five_card_adjointGroup_E7_of_dvd_add_one (K : Type) [Field
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 12) (k := 6) rfl (by norm_num),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 14) (k := 7) rfl (by norm_num),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 18) (k := 9) rfl (by norm_num),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 1),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 3),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 4),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 7),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 9),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 1),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 3),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 4),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 7),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 9),
     Nat.Prime.factorization_self Nat.prime_five] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
@@ -93,15 +94,15 @@ theorem factorization_five_card_adjointGroup_E6_of_dvd_add_one (K : Type) [Field
     (by norm_num) (not_five_dvd_of_dvd_add_one h5)
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   rw [ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 2) (k := 1) rfl one_ne_zero,
-    ordProj_eq_one_of_not_dvd' (not_five_dvd_pow_sub_one_of_odd h5 (by decide : Odd 5)),
+    ordProj_eq_one (not_five_dvd_pow_sub_one_of_odd h5 (by decide : Odd 5)),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 6) (k := 3) rfl (by norm_num),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 8) (k := 4) rfl (by norm_num),
-    ordProj_eq_one_of_not_dvd' (not_five_dvd_pow_sub_one_of_odd h5 (by decide : Odd 9)),
+    ordProj_eq_one (not_five_dvd_pow_sub_one_of_odd h5 (by decide : Odd 9)),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 12) (k := 6) rfl (by norm_num),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 1),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 3),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 4),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6)] at h
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 1),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 3),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 4),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6)] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
   rw [h]
@@ -116,12 +117,12 @@ theorem factorization_five_card_adjointGroup_E8 (K : Type) [Field K] [Finite K]
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   have h20 : 5 ^ (20 : ℕ).factorization 5 = 5 := by
     rw [show (20 : ℕ) = 4 * 5 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_five,
+      add_apply, Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 4)]
     norm_num
   have h30 : 5 ^ (30 : ℕ).factorization 5 = 5 := by
     rw [show (30 : ℕ) = 6 * 5 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_five,
+      add_apply, Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 6)]
     norm_num
   rw [ordProj_five_pow_sub_one h5 (by norm_num : (2 : ℕ) ≠ 0),
@@ -132,12 +133,12 @@ theorem factorization_five_card_adjointGroup_E8 (K : Type) [Field K] [Finite K]
     ordProj_five_pow_sub_one h5 (by norm_num : (20 : ℕ) ≠ 0),
     ordProj_five_pow_sub_one h5 (by norm_num : (24 : ℕ) ≠ 0),
     ordProj_five_pow_sub_one h5 (by norm_num : (30 : ℕ) ≠ 0),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 2),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 8),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 12),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 14),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 18),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 24), h20, h30] at h
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 2),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 8),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 12),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 14),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 18),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 24), h20, h30] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
   rw [h]
@@ -152,12 +153,12 @@ theorem factorization_five_card_adjointGroup_E8_of_dvd_add_one (K : Type) [Field
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   have h10 : 5 ^ (10 : ℕ).factorization 5 = 5 := by
     rw [show (10 : ℕ) = 2 * 5 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_five,
+      add_apply, Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2)]
     norm_num
   have h15 : 5 ^ (15 : ℕ).factorization 5 = 5 := by
     rw [show (15 : ℕ) = 3 * 5 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_five,
+      add_apply, Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 3)]
     norm_num
   rw [ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 2) (k := 1) rfl one_ne_zero,
@@ -168,12 +169,12 @@ theorem factorization_five_card_adjointGroup_E8_of_dvd_add_one (K : Type) [Field
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 20) (k := 10) rfl (by norm_num),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 24) (k := 12) rfl (by norm_num),
     ordProj_five_pow_sub_one_of_dvd_add_one h5 (d := 30) (k := 15) rfl (by norm_num),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 1),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 4),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 7),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 9),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 12), h10, h15] at h
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 1),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 4),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 7),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 9),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 12), h10, h15] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
   rw [h]

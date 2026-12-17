@@ -33,14 +33,8 @@ theorem pairW26_eq_decW :
 
 @[expose] def uhatE : Ehat := ⟨uhat, uhat_mem_Ehat⟩
 
-theorem lamX_form_eq :
-    (fun k : Fin 24 => if P ((dC : C) : Fin 24 → ZMod 2) = 0 then
-      2 * bitLift (((dC : C) : Fin 24 → ZMod 2) k) else
-      2 * (1 - bitLift (((dC : C) : Fin 24 → ZMod 2) k))) = fun k : Fin 24 => twoD k :=
-  Certificates.certificate16028.2.2.2
-
 theorem lamX_dC : lamX dC = dec 122883 := by
-  rw [lamX_eq, cls_congr _ lamX_form_eq]
+  rw [lamX_eq, cls_congr _ CertificateChecks.Batch16028.lamX_form_eq_3]
   exact cls_eq_dec_of_rowCheck _ (by decide +kernel)
 
 theorem phi0_coordOf_XQ_dC :
@@ -50,7 +44,7 @@ theorem phi0_coordOf_XQ_dC :
 
 theorem dec_122883 :
     dec 122883 = dec 118787 + v0 := by
-  rw [← dec_v0, ← dec_xor]
+  rw [← Tri.Leech.dec_12288, ← dec_xor]
   rfl
 
 theorem psiW_uhat :

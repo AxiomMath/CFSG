@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321GP
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Ln2C
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321GT
 public import CFSG.Quasithin.Vol2.Ch3Sec3Case4CountRPf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -53,7 +54,7 @@ theorem false_of_char_F4 (h5 : Stmt3_3_5) (h14 : Stmt3_3_14_F4) (h : Hyp331 G T 
     (h31 : ∀ y ∈ Y₃, t₀⁻¹ * y * t₀ ∈ Y₁) {C : Subgroup G} (hCS : C ≤ S) (hC1 : C ≠ ⊥)
     (hchar : (C.subgroupOf S).Characteristic) (hCN : Y₁ ⊔ S ≤ Subgroup.normalizer (C : Set G)) :
     False := by
-  have hNS := normalizer_le_of_char hCS hchar
+  have hNS := normalizer_le_normalizer_of_characteristic hCS hchar
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := hTS.trans hNS
   have hY₁ : Y₁ ≤ Subgroup.normalizer (C : Set G) := le_sup_left.trans hCN
   have hY₃ : Y₃ ≤ Subgroup.normalizer (C : Set G) := by
@@ -70,7 +71,7 @@ theorem false_of_char_F4 (h5 : Stmt3_3_5) (h14 : Stmt3_3_14_F4) (h : Hyp331 G T 
   rw [hML] at hU
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) :=
     ⟨C, hC1, h.sylow.1.to_le (hCS.trans hST), rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := hU.2 M' ⟨hM', hN.trans hle⟩
   exact Hyp331.not_D_le h ((hDS.trans hNS).trans (hM'eq ▸ hle))
 

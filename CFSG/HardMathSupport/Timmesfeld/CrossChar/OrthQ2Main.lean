@@ -5,6 +5,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Six
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2SpFamily
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaRegular
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoOFix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,9 +31,9 @@ theorem exists_isometry_of_inducedBySemilinear (hK : Nat.card K = 2)
       ∀ y : orthDerived Q, ∃ hy : G * (y : V ≃ₗ[K] V) * G⁻¹ ∈ orthDerived Q,
         α (QuotientGroup.mk y) = QuotientGroup.mk ⟨_, hy⟩ := by
   obtain ⟨σ, F, hF, μ, hμ, hQF, hind⟩ := hα
-  have hσ : σ = RingEquiv.refl K := KCSpFull.ringEquiv_eq_refl_of_card_two hK σ
+  have hσ : σ = RingEquiv.refl K := ringEquiv_eq_refl_of_card_two hK σ
   subst hσ
-  have hμ1 : μ = 1 := (eq_zero_or_one_of_card hK μ).resolve_left hμ
+  have hμ1 : μ = 1 := (eq_zero_or_eq_one_of_card hK μ).resolve_left hμ
   subst hμ1
   let G : V ≃ₗ[K] V :=
     { toFun := F
@@ -54,7 +59,7 @@ theorem scalars_subgroupOf_eq_bot (hK : Nat.card K = 2) :
   apply Subtype.ext
   ext v
   change g v = v
-  rcases eq_zero_or_one_of_card hK c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
   · have h1 : g v = g 0 := by rw [hc, zero_smul, map_zero]
     have h2 : v = 0 := g.injective h1
     rw [h2, map_zero]
@@ -68,17 +73,6 @@ theorem mk_injective_of_card_two (hK : Nat.card K = 2) :
       (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q))) :=
     (MonoidHom.ker_eq_bot_iff _).1 (by rw [QuotientGroup.ker_mk']; exact h)
   exact hinj
-
-theorem conj_injective_of_center_bot' {G : Type*} [Group G] (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← h]
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have := congrArg (fun φ : MulAut G => φ y) (MonoidHom.mem_ker.mp hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc y * x = x * y * x⁻¹ * x := by rw [this]
-    _ = x * y := by group
 
 end Linear
 
@@ -95,7 +89,7 @@ theorem localDeltaIn_eq_bot_orth_two (hK : Nat.card K = 2)
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have : Finite V := Module.finite_of_finite K
   have hpl : (3 : ℕ) ≠ ringChar K := by rw [ringChar_eq_two_of_card hK]; norm_num
   obtain ⟨-, -, -, hsimple, hnonab, -, hodd, -, -⟩ :=
@@ -109,7 +103,7 @@ theorem localDeltaIn_eq_bot_orth_two (hK : Nat.card K = 2)
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective
       (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_bot' hcenter
+    conj_injective_of_center_bot hcenter
   have hmk := mk_injective_of_card_two (Q := Q) hK
   set ι : orthDerived Q →* MulAut (ProjOrthDerived Q) :=
     (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)).comp
@@ -217,7 +211,7 @@ theorem localDeltaIn_eq_bot_orth_two (hK : Nat.card K = 2)
     have hc := commute_of_mem_localDeltaIn hg ((hmemDh (xh z)).1 (hxhD z))
     have h1 : MulAut.conj (g (QuotientGroup.mk (xh z))) =
         MulAut.conj (QuotientGroup.mk (xh z) : ProjOrthDerived Q) := by
-      rw [← mul_conj_mul_inv, ← hιapp, hc, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, ← hιapp, hc, mul_assoc, mul_inv_cancel, mul_one]
     have h2 := hinj h1
     rw [hGg] at h2
     have h3 : G * (xh z : V ≃ₗ[K] V) * G⁻¹ = xh z := congrArg Subtype.val (hmk h2)

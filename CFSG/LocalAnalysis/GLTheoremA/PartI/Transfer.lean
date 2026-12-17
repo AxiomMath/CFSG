@@ -131,16 +131,6 @@ theorem map_subtype_glaPPrimeCoreOf_subgroupOf (p : ℕ) {H K : Subgroup G} (hKH
   rw [Subgroup.map_map, ← h, Subgroup.map_map]
   rfl
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {y : G} (h : y ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, h, one_zpow]
-  rfl
-
 theorem isPGroup_zpowers_mk {H : Subgroup G} {y : G} (hyH : y ∈ H)
     (hy : IsPGroup p (Subgroup.zpowers y)) :
     IsPGroup p (Subgroup.zpowers (⟨y, hyH⟩ : ↥H)) := by

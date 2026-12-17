@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.GH74.GLS.TwoThin.Equivariance
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -26,20 +27,6 @@ theorem isSLTwoOver_of_mulEquiv {q₀ : ℕ} {A B : Type} [Group A] [Group B] (e
     (h : HarrisLit.IsSLTwoOver q₀ (A ⧸ pPrimeCore 2 A)) :
     HarrisLit.IsSLTwoOver q₀ (B ⧸ pPrimeCore 2 B) :=
   isSLTwoOver_of_coreEquiv (Sol78.coreQuotCongr e) h
-
-theorem nonempty_coreQuotEquiv_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
-    [Finite B] (f : A →* B) (hf : Function.Surjective f) (hodd : Odd (Nat.card f.ker)) :
-    Nonempty (A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : (pPrimeCore 2 B).comap f = pPrimeCore 2 A :=
-    (prime_complement_kernel_core_preimage f hf fun h =>
-      (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)).1
-  let g : A →* B ⧸ pPrimeCore 2 B := (QuotientGroup.mk' _).comp f
-  have hg : Function.Surjective g := (QuotientGroup.mk'_surjective _).comp hf
-  have hker : g.ker = pPrimeCore 2 A := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', hc]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective g hg)⟩
 
 theorem nonempty_centerQuotEquiv_of_surjective {P Q : Type*} [Group P] [Group Q]
     (hP : IsQuasisimple P) (hQ : IsQuasisimple Q) (f : P →* Q) (hf : Function.Surjective f) :
@@ -67,7 +54,7 @@ theorem mem_centralizerSection_of_mem_fusionZStar {K : Subgroup X} {k : X}
     (hk : k ∈ (Open.fusionZStar ↥K).map K.subtype) :
     k ∈ centralizerSection K (pPrimeCoreOf 2 K) := by
   obtain ⟨k', hk', rfl⟩ := hk
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap, mem_center_iff] at hk'
+  rw [SetLike.mem_coe, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff] at hk'
   have hkN : (k' : X) ∈ normalizer (K : Set X) := le_normalizer k'.2
   refine ⟨hkN, TwoThin.mem_normalizer_pPrimeCoreOf hkN, fun a ha => ?_⟩
   have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥K) ⁅(⟨a, ha⟩ : ↥K), k'⁆ = 1 := by
@@ -80,7 +67,7 @@ theorem mem_fusionZStar_of_mem_centralizerSection {K : Subgroup X} {k : X} (hkK 
     (hk : k ∈ centralizerSection K (pPrimeCoreOf 2 K)) :
     k ∈ (Open.fusionZStar ↥K).map K.subtype := by
   refine ⟨⟨k, hkK⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap, mem_center_iff]
+  rw [SetLike.mem_coe, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff]
   intro g
   obtain ⟨⟨a, ha⟩, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥K) g
   obtain ⟨o, ho, hoe⟩ := hk.2.2 a ha
@@ -94,7 +81,7 @@ theorem mem_fusionZStar_of_mem_centralizerSection {K : Subgroup X} {k : X} (hkK 
 theorem mem_fusionZStar_of_commute {M : Subgroup X} {w : X} (hwM : w ∈ M)
     (hw : ∀ m ∈ M, w * m = m * w) : w ∈ (Open.fusionZStar ↥M).map M.subtype := by
   refine ⟨⟨w, hwM⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap, mem_center_iff]
+  rw [SetLike.mem_coe, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff]
   intro g
   obtain ⟨⟨a, ha⟩, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M) g
   rw [← map_mul, ← map_mul]

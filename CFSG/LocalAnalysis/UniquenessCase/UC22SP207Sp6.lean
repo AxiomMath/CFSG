@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Coxeter
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Datum
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Transfer
 import CFSG.Milestones.ASVolI.I2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,7 +23,7 @@ theorem uc22sp207_hasCentralLongest_Sp6 {X : Type} [Group X] {n : ℕ}
   obtain ⟨⟨hp, hf, -, -⟩, F, hFf, hFfin, hcard, ⟨e⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
   have : Fact (Nat.Prime 2) := ⟨hp⟩
-  have : CharP F 2 := burnsideI2BN_charP_of_card hp hf hcard
+  have : CharP F 2 := ASVolI.burnsideTA11_charP_of_card hp hf hcard
   have hct := Symplectic.isCTGroupDatum 3 F
   have hext := Symplectic.steinbergExtras 3 F
   have hN := cartan_normal_of_datum hct hext
@@ -48,7 +50,7 @@ theorem uc22sp207_hasCentralLongest_Sp6 {X : Type} [Group X] {n : ℕ}
           have ht : t ^ (Nat.card F - 1) = 1 := by
             funext i
             rw [Pi.pow_apply, Pi.one_apply]
-            exact burnsideI2BN_units_pow_card_sub_one (t i)
+            exact GroupTheory.WeirSylow.units_pow_card_sub_one (t i)
           rw [← map_pow, ← map_pow, ht, map_one, map_one]
         exact burnsideI2BN_not_dvd_card_of_pow_eq_one hT
           (burnsideI2BN_not_dvd_card_sub_one hp

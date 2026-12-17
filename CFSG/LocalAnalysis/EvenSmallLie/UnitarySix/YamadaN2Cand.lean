@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Span
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Good
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem layer2_eqA {X Y Δ T E : Mat18} (hX : X = Y + Δ) (hY : FixV1 Y) (hR : R
     add_mul, h1, h2, add_zero] at h
   rw [← h]
   have : ∀ A B C : Mat18, B + C = A + B + C + A := by
-    intro A B C; rw [show A + B + C + A = (A + A) + B + C by abel, matN_add_self, zero_add]
+    intro A B C; rw [show A + B + C + A = (A + A) + B + C by abel, mat_add_self, zero_add]
   exact this _ _ _
 
 theorem lamZ_lt (z j m : ℕ) : lamZ z j m < 16 := by
@@ -61,9 +62,9 @@ theorem dLin2_cand {z : ℕ} (hz : z < 4) (k : Fin 20) :
   have h1 := congrArg (toVec (20 * 64)) (dCheck2_cand hz)
   rw [toVec_dFb2, dTarget2_vec] at h1
   have h2 := congrArg (blocksOf 20) h1
-  simp only [dF2, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquiv_apply,
+  simp only [dF2, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquiv_apply,
     blocksEquiv_symm_apply, blocksOf_vecOf] at h2
-  rw [blocksOf_packBlks8] at h2
+  rw [CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_packBlks] at h2
   exact congrFun h2 k
 
 theorem cand_hν {z : ℕ} (hz : z < 4) {j m : ℕ} (hj : j < 4)
@@ -175,10 +176,10 @@ theorem R3bHyp.layer2 (h : R3bHyp π θ τW ι D W₀ V τ) (he : matOfN e τW =
     have key : ∀ A B C Dd : Mat18, A + B = C + Dd → B + Dd = C + A := by
       intro A B C Dd hABCD
       calc B + Dd = (A + B) + (A + Dd) := by
-            rw [show (A + B) + (A + Dd) = (A + A) + B + Dd by abel, matN_add_self, zero_add]
+            rw [show (A + B) + (A + Dd) = (A + A) + B + Dd by abel, mat_add_self, zero_add]
         _ = (C + Dd) + (A + Dd) := by rw [hABCD]
         _ = C + A := by
-            rw [show (C + Dd) + (A + Dd) = C + A + (Dd + Dd) by abel, matN_add_self, add_zero]
+            rw [show (C + Dd) + (A + Dd) = C + A + (Dd + Dd) by abel, mat_add_self, add_zero]
     exact key _ _ _ _ e1
   have hk : ∀ k < 20, s2OutM z (fun m => emb2M (dsOf δ m)) k = tgtM z k := by
     intro k hk20
@@ -269,7 +270,7 @@ theorem R3bHyp.layer1 (h : R3bHyp π θ τW ι D W₀ V τ) (he : matOfN e τW =
       _ = θ (gen3 (Fin.ofNat 12 n)) := by rw [h.D_sq _ hE, mul_one, hd₀τ n hn]
   have hβ₁ : ∀ n < 4, betaG e π (d₁ n) = candM z n := fun n hn => by
     rw [hd₁def, h.beta_mul hK (hd₀D n hn) (eProdG_mem h _), h.beta_eProdG hK, (hμ₁ n hn).2,
-      ← add_assoc, mat8_add_self', zero_add]
+      ← add_assoc, YamadaPar.mat8_add_self, zero_add]
   refine ⟨z, hz, d₁, hd₁D, hd₁τ, hβ₁, fun j hj m hm => ?_⟩
   obtain ⟨μ, hμ, hx, hβ⟩ := h.nu_rel he hK hd₁D hd₁τ hj hm
   rw [hβ₁ m hm, msum8_eq_of_lt (g := candM z) fun n hn => hβ₁ n hn] at hβ

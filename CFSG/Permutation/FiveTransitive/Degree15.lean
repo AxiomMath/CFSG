@@ -5,6 +5,8 @@ public import CFSG.Permutation.FiveTransitive.PermCentralizer
 public import CFSG.Permutation.FiveTransitive.OrbitBounds
 public import Mathlib.GroupTheory.Transfer
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Perm.List
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -93,7 +95,7 @@ private theorem alternatingGroup_le_of_sevenCycle_mem
           (p : Equiv.Perm (Fin 15))⁻¹ =
         FiniteChecks.comparisonCycle15 x y z
     rw [← Equiv.permCongr_eq_mul, FiniteChecks.sevenCycle15,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm]
     simp [FiniteChecks.comparisonCycle15, x, y, z,
       hp0, hp1, hp2, hp3]
   obtain ⟨w, hw, hwNe, hwsupport⟩ :=
@@ -143,8 +145,8 @@ private theorem alternatingGroup_le_of_tripleSwap_mem
         FiniteChecks.comparisonTripleSwap15 x y
     rw [← Equiv.permCongr_eq_mul, FiniteChecks.tripleSwap15,
       Equiv.permCongr_mul, Equiv.permCongr_mul,
-      Helpers.permCongr_formPerm, Helpers.permCongr_formPerm,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm, permCongr_formPerm,
+      permCongr_formPerm]
     simp [FiniteChecks.comparisonTripleSwap15, x, y,
       hp0, hp1, hp2, hp3]
   let w :=
@@ -192,7 +194,7 @@ private theorem alternatingGroup_le_of_doubleThreeCycle_mem
         FiniteChecks.comparisonDoubleThreeCycle15 x y
     rw [← Equiv.permCongr_eq_mul,
       FiniteChecks.doubleThreeCycle15, Equiv.permCongr_mul,
-      Helpers.permCongr_formPerm, Helpers.permCongr_formPerm]
+      permCongr_formPerm, permCongr_formPerm]
     simp [FiniteChecks.comparisonDoubleThreeCycle15, x, y,
       hp0, hp1, hp2, hp3]
   let w :=
@@ -286,17 +288,17 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven
       ∃ g : P, ∀ i, g • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {p : ℕ} (hp : p.Prime) (hgorder : orderOf g = p)
-    (hsupport : g.support.card ≤ 7) :
+    (hsupport : g.supportFinset.card ≤ 7) :
     alternatingGroup X ≤ P := by
   classical
   have hgNe : g ≠ 1 := by
     intro hgone
     rw [hgone, orderOf_one] at hgorder
     exact hp.ne_one hgorder.symm
-  by_cases hsmall : g.support.card ≤ 5
+  by_cases hsmall : g.supportFinset.card ≤ 5
   · exact Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
       X P h5 (by omega) hg hgNe hsmall
-  have hsupp : g.support.card = 6 ∨ g.support.card = 7 := by
+  have hsupp : g.supportFinset.card = 6 ∨ g.supportFinset.card = 7 := by
     omega
   let e₀ : X ≃ Fin 15 := Fintype.equivFinOfCardEq hcard
   let g₁ : Equiv.Perm (Fin 15) := e₀.permCongr g
@@ -308,9 +310,9 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven
     rw [hg₁order]
     exact hp
   have hsupportMap :
-      g₁.support = g.support.map e₀.toEmbedding := by
+      g₁.supportFinset = g.supportFinset.map e₀.toEmbedding := by
     ext y
-    simp [g₁, Equiv.Perm.mem_support, Equiv.permCongr_apply]
+    simp [g₁, Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
     constructor
     · intro h h'
       apply h
@@ -319,7 +321,7 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven
       apply h
       apply e₀.injective
       simpa using h'
-  have hg₁support : g₁.support.card = g.support.card := by
+  have hg₁support : g₁.supportFinset.card = g.supportFinset.card := by
     rw [hsupportMap, Finset.card_map]
   obtain ⟨m, hm⟩ :=
     Equiv.Perm.cycleType_prime_order hg₁prime
@@ -471,22 +473,22 @@ private theorem three_point_stabilizer_subsingleton_of_not_alternating
         congrArg (fun n => (n + 1) + 1)
           (Set.ncard_insert_of_notMem hwNotS)
       _ = 8 := by omega
-  have hsuppSubset : (g.support : Set X) ⊆ tᶜ := by
+  have hsuppSubset : (g.supportFinset : Set X) ⊆ tᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxt
     change
       x = (y : X) ∨ x = (z : X) ∨ x = (w : X) ∨ x ∈ s at hxt
     rcases hxt with rfl | rfl | rfl | hxs
-    · exact Equiv.Perm.mem_support.mp hx hyfix
-    · exact Equiv.Perm.mem_support.mp hx hzfix
-    · exact Equiv.Perm.mem_support.mp hx hwfix
-    · exact Equiv.Perm.mem_support.mp hx (hfix x hxs)
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx hyfix
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx hzfix
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx hwfix
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx (hfix x hxs)
   have htcomplement : tᶜ.ncard = 7 := by
     have htotal := Set.ncard_add_ncard_compl t
     rw [Nat.card_eq_fintype_card, hcard, htcard] at htotal
     omega
-  have hsuppCard : g.support.card ≤ 7 := by
+  have hsuppCard : g.supportFinset.card ≤ 7 := by
     rw [← Set.ncard_coe_finset]
     exact (Set.ncard_le_ncard hsuppSubset).trans_eq htcomplement
   exact hnotAlt
@@ -589,7 +591,7 @@ private theorem sylow_centralizer_card_eq_prime_of_not_alternating
     Equiv.Perm.isCycle_of_prime_order' hgprime (by
       rw [hcard, hgorder]
       rcases hpCases with rfl | rfl <;> norm_num)
-  have hgsupport : g.support.card = p := by
+  have hgsupport : g.supportFinset.card = p := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -651,9 +653,9 @@ private theorem sylow_centralizer_card_eq_prime_of_not_alternating
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 4 := by
+    have hsuppCard : w.supportFinset.card ≤ 4 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
         _ = 15 - p := by
           rw [Finset.card_compl, hgsupport, hcard]
@@ -667,7 +669,7 @@ private theorem sylow_centralizer_card_eq_prime_of_not_alternating
       (Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
         X P h5 (by omega) (v : P).prop hwNe (by
           have hvSupport :
-              ((v : P) : Equiv.Perm X).support.card ≤ 4 := by
+              ((v : P) : Equiv.Perm X).supportFinset.card ≤ 4 := by
             simpa only [w] using hsuppCard
           omega))
   have hnotTwo : ¬2 ∣ Nat.card C := by
@@ -786,7 +788,7 @@ private theorem sylow_eleven_normalizer_le_centralizer_of_factor_seventy_two
     rw [S.card_eq_multiplicity, hPcard]
     rw [show 360360 = 11 * 32760 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+      add_apply, (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -829,7 +831,7 @@ private theorem stabilizer_factor_seventy_two_impossible
     rw [S.card_eq_multiplicity, hPcard]
     rw [show 360360 = 11 * 32760 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+      add_apply, (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -855,15 +857,15 @@ private theorem stabilizer_factor_seventy_two_impossible
     Equiv.Perm.isCycle_of_prime_order' hgprime (by
       rw [hcard, hgorder]
       norm_num)
-  have hgsupport : g.support.card = 11 := by
+  have hgsupport : g.supportFinset.card = 11 := by
     rw [← hgcycle.orderOf, hgorder]
-  let s : Set X := (g.support : Set X)ᶜ
+  let s : Set X := (g.supportFinset : Set X)ᶜ
   have hs : s.ncard = 4 := by
     have htotal :=
-      Set.ncard_add_ncard_compl (g.support : Set X)
+      Set.ncard_add_ncard_compl (g.supportFinset : Set X)
     rw [Set.ncard_coe_finset, hgsupport,
       Nat.card_eq_fintype_card, hcard] at htotal
-    change ((g.support : Set X)ᶜ).ncard = 4
+    change ((g.supportFinset : Set X)ᶜ).ncard = 4
     omega
   let K : Subgroup P := fixingSubgroup P s
   let Y := SubMulAction.ofFixingSubgroup P s
@@ -895,7 +897,7 @@ private theorem stabilizer_factor_seventy_two_impossible
     rw [mem_fixingSubgroup_iff]
     intro y hy
     change g y = y
-    apply Equiv.Perm.notMem_support.mp
+    apply Equiv.Perm.notMem_supportFinset_iff.mp
     simpa only [s, Set.mem_compl_iff, Finset.mem_coe] using hy
   have hSK : (S : Subgroup P) ≤ K := by
     intro v hv
@@ -1009,7 +1011,7 @@ private theorem sylow_seven_normalizer_le_centralizer_of_factor_sixty_or_one_for
       rw [S.card_eq_multiplicity, hPcard]
       rw [show 360360 = 7 * 51480 by norm_num, Nat.mul_assoc,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, (show Nat.Prime 7 by norm_num).factorization,
+        add_apply, (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num
@@ -1032,16 +1034,16 @@ private theorem sylow_seven_normalizer_le_centralizer_of_factor_sixty_or_one_for
     have hsum := g.sum_cycleType
     rw [hm, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id,
       hgorder] at hsum
-    have hsupportLe : g.support.card ≤ 15 := by
+    have hsupportLe : g.supportFinset.card ≤ 15 := by
       calc
-        g.support.card ≤ Fintype.card X :=
-          Finset.card_le_univ g.support
+        g.supportFinset.card ≤ Fintype.card X :=
+          Finset.card_le_univ g.supportFinset
         _ = 15 := hcard
     have hmTwo : m + 1 = 2 := by
       have hmLe : m + 1 ≤ 2 := by
         nlinarith
       rcases (show m + 1 = 1 ∨ m + 1 = 2 by omega) with hmOne | hmTwo
-      · have hsupport : g.support.card ≤ 7 := by
+      · have hsupport : g.supportFinset.card ≤ 7 := by
           omega
         exact (hnotAlt
           (alternatingGroup_le_of_prime_order_support_le_seven
@@ -1189,7 +1191,7 @@ private theorem stabilizer_factor_sixty_or_one_forty_four_impossible
     rw [show 360360 = 7 * 51480 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) (Nat.ne_of_gt hkpos)),
-      Finsupp.add_apply, (show Nat.Prime 7 by norm_num).factorization,
+      add_apply, (show Nat.Prime 7 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hresidualNot7]
     norm_num
@@ -1439,10 +1441,10 @@ private theorem five_point_stabilizer_card_cases
     rw [show 360360 = 13 * 27720 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+      add_apply, (show Nat.Prime 13 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot13]
     norm_num
@@ -1465,10 +1467,10 @@ private theorem five_point_stabilizer_card_cases
     rw [show 360360 = 11 * 32760 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hkne),
-      Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+      add_apply, (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hkne,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hkNot11]
     norm_num

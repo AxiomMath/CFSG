@@ -1,6 +1,7 @@
 module
 
 public import CFSG.FeitThompson.Local.PLengthOneNormalSeries
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 

@@ -234,7 +234,7 @@ theorem gamma_reduction (hG : Group.IsPerfect G) (τ : G ≃* G) (n : ℕ)
     intro W _ _ ρ'
     ext v
     simp only [mem_repFixedSpace, Set.mem_singleton_iff, forall_eq, LinearMap.mem_ker,
-      LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, repLinEquiv_apply, sub_eq_zero]
+      LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, repLinEquiv_apply, sub_eq_zero]
   have key := rep_induction (k := F) (G := ↥Γ)
     (fun {W} _ _ _ ρ' => (∃ g, ρ' (ι g) ≠ 1) →
       n ≤ Module.finrank F W - Module.finrank F (repFixedSpace ρ' {t}))

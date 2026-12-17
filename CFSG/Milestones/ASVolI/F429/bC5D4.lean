@@ -16,6 +16,7 @@ public import CFSG.Milestones.ASVolI.F429.C8
 public import CFSG.Milestones.ASVolI.F429.bC4
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -28,7 +29,7 @@ section Galois
 theorem burnsideF429b_ringEquiv_eq_one {K : Type} [Field K] [Finite K] (F : Subfield K)
     (hF3 : Module.finrank F K = 3) {δ : K ≃+* K} (hδ : ∀ c ∈ F, δ c = c) {k : ℕ}
     (hk : δ ^ 2 ^ k = 1) : δ = 1 := by
-  let δ' : K ≃ₐ[F] K := AlgEquiv.ofRingEquiv (f := δ) (fun x => hδ x x.2)
+  let δ' : K ≃ₐ[F] K := AlgEquiv.ofCommutes (e := δ) (fun x => hδ x x.2)
   have hcard : Nat.card (K ≃ₐ[F] K) = 3 := by rw [IsGalois.card_aut_eq_finrank, hF3]
   have h3' : δ' ^ 3 = 1 := by
     rw [← hcard]
@@ -243,10 +244,10 @@ theorem burnsideF429b_key1_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   have := hyp.normal
   obtain ⟨K, fK, finK, cK, σ, hσ3, hf1, hK, hσq, Ψ, h1, h2⟩ :=
     burnsideF429b_D4_chart hyp.toHypF_4_4g
-  have hσ3' : σ ^ 3 = 1 := RingEquiv.ext fun c => (ringEquiv_pow_three_apply σ c).trans (hσ3 c)
+  have hσ3' : σ ^ 3 = 1 := RingEquiv.ext fun c => (iter_three σ c).trans (hσ3 c)
   refine burnsideF429b_keyL_of_borelAutData hyp.centralizer_trivial Ψ
     (CFSG.Quasithin.H13.Sec53F.TriD4.borelAutData_d4 σ hf1 hK hσq)
-    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF429b_D4_pCore_B σ hf1 hK hσq) h1
+    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF4gD4Inv_pCore_B σ hf1 hK hσq) h1
     (H₀ := Set.range fun a : Kˣ => (⟨trialityTorusHom σ (a, 1),
       trialityTorusHom_mem_graphFixedRootGroup hσ3' (a, 1)⟩ : Cm σ)) ?_ ?_
   · rintro _ ⟨a, rfl⟩
@@ -272,10 +273,10 @@ theorem burnsideF429b_key2_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   have := hyp.normal
   obtain ⟨K, fK, finK, cK, σ, hσ3, hf1, hK, hσq, Ψ, h1, h2⟩ :=
     burnsideF429b_D4_chart hyp.toHypF_4_4g
-  have hσ3' : σ ^ 3 = 1 := RingEquiv.ext fun c => (ringEquiv_pow_three_apply σ c).trans (hσ3 c)
+  have hσ3' : σ ^ 3 = 1 := RingEquiv.ext fun c => (iter_three σ c).trans (hσ3 c)
   refine burnsideF429b_keyL_of_borelAutData hyp.centralizer_trivial Ψ
     (CFSG.Quasithin.H13.Sec53F.TriD4.borelAutData_d4 σ hf1 hK hσq)
-    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF429b_D4_pCore_B σ hf1 hK hσq) h2
+    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF4gD4Inv_pCore_B σ hf1 hK hσq) h2
     (H₀ := Set.range fun b : (trialityFixedField K σ.toRingHom)ˣ =>
       (⟨trialityTorusHom σ (1, b), trialityTorusHom_mem_graphFixedRootGroup hσ3' (1, b)⟩ : Cm σ))
     ?_ ?_

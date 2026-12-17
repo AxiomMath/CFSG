@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,23 +11,6 @@ open scoped commutatorElement
 open CFSG.Open
 
 variable {Q₁ Q₂ S : Type} [Group Q₁] [Group Q₂] [Group S]
-
-theorem commutatorElement_mul_central {G : Type} [Group G] {c c' : G}
-    (hc : c ∈ Subgroup.center G) (hc' : c' ∈ Subgroup.center G) (d d' : G) :
-    ⁅c * d, c' * d'⁆ = ⁅d, d'⁆ := by
-  have h1 := Subgroup.mem_center_iff.1 hc
-  have h2 := Subgroup.mem_center_iff.1 hc'
-  have hz := Subgroup.mem_center_iff.1 (mul_mem hc hc')
-  have e1 : c * d * (c' * d') = (c * c') * (d * d') := by
-    rw [mul_assoc, ← mul_assoc d, h2 d]
-    simp only [mul_assoc]
-  have e2 : c' * d' * (c * d) = (c * c') * (d' * d) := by
-    rw [mul_assoc, ← mul_assoc d', h1 d', ← h1 c']
-    simp only [mul_assoc]
-  have key : ∀ a b : G, ⁅a, b⁆ = a * b * (b * a)⁻¹ := fun a b => by
-    rw [commutatorElement_def, mul_inv_rev, mul_assoc (a * b)]
-  rw [key, key, e1, e2, mul_inv_rev, ← mul_assoc, mul_assoc (c * c') (d * d'),
-    ← hz ((d * d') * (d' * d)⁻¹), mul_inv_cancel_right]
 
 def fibreProduct (π₁ : Q₁ →* S) (π₂ : Q₂ →* S) : Subgroup (Q₁ × Q₂) :=
   MonoidHom.eqLocus (π₁.comp (MonoidHom.fst Q₁ Q₂)) (π₂.comp (MonoidHom.snd Q₁ Q₂))
@@ -92,7 +76,7 @@ theorem fibreCore_perfect (h₂ : Function.Surjective π₂)
   refine Subgroup.commutator_le.2 fun g hg h hh => ?_
   obtain ⟨c, hc, d, hd, rfl⟩ := exists_central_mul_fibreCore h₂ hc₂ hp₁ hg
   obtain ⟨c', hc', d', hd', rfl⟩ := exists_central_mul_fibreCore h₂ hc₂ hp₁ hh
-  rw [commutatorElement_mul_central hc hc']
+  rw [commutator_central_mul hc hc']
   exact Subgroup.commutator_mem_commutator hd hd'
 
 theorem mem_center_of_fibre (hc₁ : π₁.ker ≤ Subgroup.center Q₁)

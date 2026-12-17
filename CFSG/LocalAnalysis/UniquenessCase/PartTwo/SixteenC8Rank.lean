@@ -6,24 +6,23 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -40,18 +39,11 @@ theorem c8_rk_vStar_eq (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   have h1 := mSub_eq_s15_mul_gamma15_add D h1217 h hV hL
   have h2 := s15_Infra_mSub_eq_rk_imgTil_add (v1Sub D.M V₀ V hV L) V V hV le_rfl
   rw [s15_Infra_imgTil_top (v1Sub D.M V₀ V hV L) V hV,
-    inf_eq_right.mpr (s15_Infra_v1Sub_le h.hyp125 hV)] at h2
+    inf_eq_right.mpr (s15_LP_v1Sub_le h.hyp125 hV)] at h2
   have h3 : rk ↥(⊤ : Subgroup (vStar D.M V₀ V hV L)) + mSub (v1Sub D.M V₀ V hV L) =
       s15 D.M V₀ V hV L * gamma15 D.M V₀ V hV L + mSub (v1Sub D.M V₀ V hV L) :=
     h2.symm.trans h1
   omega
-
-omit [Finite G] in
-private lemma c8_imgTil_mono {V₀ V A B : Subgroup G} (hV : IsElemAbelian 2 V) (h : A ≤ B) :
-    imgTil V₀ V hV A ≤ imgTil V₀ V hV B := by
-  intro q hq
-  obtain ⟨x, hx, rfl⟩ := (mem_imgTil V₀ V hV A q).1 hq
-  exact (mem_imgTil V₀ V hV B _).2 ⟨x, h hx, rfl⟩
 
 theorem c8_rk_wTil_eq (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
     (hV : IsElemAbelian 2 V) (L : Subgroup G) :
@@ -110,7 +102,7 @@ theorem c8_mQuot_wTil_le_gamma15 (D : Data G) {V₀ V L : Subgroup G} (h : Hyp15
       gamma15 D.M V₀ V hV L := by
   have hW : IsPGroup 2 ↥(wTil V₀ V hV L) :=
     isPGroup_two_of_sq_eq_one fun w =>
-      Subtype.ext (s15_Infra_vtil_sq_eq_one V₀ V hV (w : Vtil V₀ V hV))
+      Subtype.ext (s15_LP_vtil_sq_eq_one V₀ V hV (w : Vtil V₀ V hV))
   have hcard := E3.card_eq_two_pow_mul (G := Vtil V₀ V hV) hW
     (inf_le_left : wTil V₀ V hV L ⊓ imgTil V₀ V hV (v1Sub D.M V₀ V hV L) ≤
       wTil V₀ V hV L)

@@ -89,7 +89,7 @@ theorem false_of [IsSimpleGroup G] : False := by
   have htop : (⨆ J ∈ Ω, J) ≤ Subgroup.centralizer ({H.a} : Set G) := iSup₂_le hall
   rw [hst.gen] at htop
   apply H.ha1
-  refine T7B.eq_one_of_central (T7C.exists_not_commute_of_stand hst) fun g => ?_
+  refine T7A.eq_one_of_central (T7C.exists_not_commute_of_stand hst) fun g => ?_
   exact Subgroup.mem_centralizer_singleton_iff.mp (htop (Subgroup.mem_top g))
 
 end HCtx

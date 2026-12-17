@@ -77,7 +77,7 @@ theorem fg_closureFix_five (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
     rcases mem_piGroup_iff.mp hAAmem with h | h
     · exact h
     · exfalso
-      have hEven := ((exists_mul_self_eq_piOrth_iff hQ).mp ⟨A, h⟩).1
+      have hEven := ((aux_exists_mul_self_eq_piOrth_iff hQ).mp ⟨A, h⟩).1
       rw [hdim] at hEven
       exact (by norm_num : ¬ Even (5 : ℕ)) hEven
   have hA1 : A ≠ 1 := by

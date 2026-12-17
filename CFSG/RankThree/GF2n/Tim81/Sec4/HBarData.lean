@@ -55,15 +55,6 @@ private theorem map_sq_eq_one {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {S
 
 namespace RootHyp
 
-private theorem weaklyClosed_imgK_self (h : RootHyp M V) (hPH : Pc M V ≤ H) :
-    ∀ g : HBar V H, conjSubgroup g (imgK V H (Pc M V)) ≤
-        Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) →
-      conjSubgroup g (imgK V H (Pc M V)) = imgK V H (Pc M V) := by
-  intro g hg
-  obtain ⟨z, rfl⟩ := piK_surjective V H g
-  rw [← imgK_conjSubgroup z.2 hPH] at hg ⊢
-  exact weaklyClosed_imgK h hPH z.2 hg
-
 omit [Finite G] in
 private theorem exists_frobeniusComplement_pullback {X : Type} [Group X]
     (e : HBar V H ≃* X) (D : Subgroup X)
@@ -127,9 +118,9 @@ theorem exists_frobeniusComplement_imgK
   have hE := isElemAbelian_imgK h hPH hVH
   have hsq : ∀ x ∈ imgK V H (Pc M V), x * x = 1 := fun x hx => by
     simpa [pow_two] using hE.2 x hx
-  have hTp : IsPGroup 2 (imgK V H (Pc M V)) := isPGroup_two_of_isElemAbelian hE
+  have hTp : IsPGroup 2 (imgK V H (Pc M V)) := Quasithin.G92.isPGroup_two_of_elem hE
   have hne : imgK V H (Pc M V) ≠ ⊥ := (imgK_ne_bot_and_ne_of_sup h hPH hH hnM).1
-  have hwc := weaklyClosed_imgK_self h hPH
+  have hwc := imgK_weaklyClosed h hPH
   rcases hL with ⟨F, hField, hFintype, hCharP, -, ⟨e⟩⟩ |
     ⟨a, F, hField, hFintype, hCharP, -, hcard, ⟨e⟩⟩
   · let := hField
@@ -175,8 +166,8 @@ private theorem exists_swap_imgK_sl2
       conjSubgroup t (imgK V H (conjSubgroup y (Pc M V))) = imgK V H (Pc M V) := by
   classical
   have hTp : IsPGroup 2 (imgK V H (Pc M V)) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_imgK h hPH hVH)
-  have hwc := weaklyClosed_imgK_self h hPH
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_imgK h hPH hVH)
+  have hwc := imgK_weaklyClosed h hPH
   set g : HBar V H := piK V H ⟨y, hyH⟩ with hg
   have hT'eq : imgK V H (conjSubgroup y (Pc M V)) = conjSubgroup g (imgK V H (Pc M V)) := by
     rw [hg]
@@ -197,7 +188,7 @@ private theorem exists_swap_imgK_sl2
   have hT'nee : conjSubgroup (e g) T ≠ ⊥ := by
     rw [← hT'eqe, hT'eq]
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).not.mpr
-      ((conjSubgroup_eq_bot_iff (g := g)).not.mpr hTne)
+      ((LargeExtraspecial.S8.conjSubgroup_eq_bot_iff (g := g)).not.mpr hTne)
   have hT'wee := CentralTI.weaklyClosed_map_mulEquiv (MulAut.conj (e g)) hTwe
   have hne'' : T ≠ conjSubgroup (e g) T := by
     intro hEq
@@ -234,10 +225,10 @@ private theorem exists_swap_imgK_sz
       conjSubgroup t (imgK V H (conjSubgroup y (Pc M V))) = imgK V H (Pc M V) := by
   classical
   have hTp : IsPGroup 2 (imgK V H (Pc M V)) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_imgK h hPH hVH)
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_imgK h hPH hVH)
   have hsq : ∀ x ∈ imgK V H (Pc M V), x * x = 1 := fun x hx => by
     simpa [pow_two] using (isElemAbelian_imgK h hPH hVH).2 x hx
-  have hwc := weaklyClosed_imgK_self h hPH
+  have hwc := imgK_weaklyClosed h hPH
   set g : HBar V H := piK V H ⟨y, hyH⟩ with hg
   have hT'eq : imgK V H (conjSubgroup y (Pc M V)) = conjSubgroup g (imgK V H (Pc M V)) := by
     rw [hg]
@@ -265,7 +256,7 @@ private theorem exists_swap_imgK_sz
   have hT'nee : conjSubgroup (e g) T ≠ ⊥ := by
     rw [← hT'eqe, hT'eq]
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).not.mpr
-      ((conjSubgroup_eq_bot_iff (g := g)).not.mpr hTne)
+      ((LargeExtraspecial.S8.conjSubgroup_eq_bot_iff (g := g)).not.mpr hTne)
   have hT'wee := CentralTI.weaklyClosed_map_mulEquiv (MulAut.conj (e g)) hTwe
   have hne'' : T ≠ conjSubgroup (e g) T := by
     intro hEq
@@ -337,10 +328,10 @@ private theorem exists_swap_of_isL2OrSz_aux
     (imgK_eq_iff_sup_kOf_eq (conjSubgroup_le_of_le_of_mem hPH htH)
       (conjSubgroup_le_of_le_of_mem hPH hyH)).mp himg
   have hKconj : conjSubgroup y⁻¹ (kOf V H) = kOf V H :=
-    conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hyH))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hyH))
   have hmap_sup : ∀ (z : G) (A B : Subgroup G),
       conjSubgroup z (A ⊔ B) = conjSubgroup z A ⊔ conjSubgroup z B :=
-    fun z A B => CFSG.CGT.Timmesfeld75.conjSubgroup_sup z A B
+    fun z A B => CGT.Timmesfeld75.conjSubgroup_sup_eq_sup z A B
   have hsup' : conjSubgroup (y⁻¹ * t) (Pc M V) ⊔ kOf V H = Pc M V ⊔ kOf V H := by
     have h1 : conjSubgroup y⁻¹ (conjSubgroup t (Pc M V) ⊔ kOf V H) =
         conjSubgroup (y⁻¹ * t) (Pc M V) ⊔ kOf V H := by
@@ -372,7 +363,7 @@ theorem exists_swap_of_isL2OrSz (h : RootHyp M V) (hPH : Pc M V ≤ H)
   obtain ⟨t, htH, htK, hsqK, ht_eq⟩ :=
     exists_swap_of_isL2OrSz_aux h hPH hVH hH hnM hL
   have hPP : conjSubgroup (t * t) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc (kOf_le_M h hsqK))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc (kOf_le_M h hsqK))
   refine ⟨t, htH, htK, hsqK, ht_eq, ?_⟩
   calc conjSubgroup t (conjSubgroup h₀ (Pc M V))
       = conjSubgroup t (conjSubgroup t (Pc M V)) := by rw [ht_eq]
@@ -394,9 +385,9 @@ theorem imgK_map_sl2 (h : RootHyp M V) (hPH : Pc M V ≤ H)
   have hE := isElemAbelian_imgK h hPH hVH
   have hsq : ∀ x ∈ imgK V H (Pc M V), x * x = 1 := fun x hx => by
     simpa [pow_two] using hE.2 x hx
-  have hTp : IsPGroup 2 (imgK V H (Pc M V)) := isPGroup_two_of_isElemAbelian hE
+  have hTp : IsPGroup 2 (imgK V H (Pc M V)) := Quasithin.G92.isPGroup_two_of_elem hE
   have hne := imgK_ne_bot_and_ne_of_sup h hPH hH hnM
-  have hwc := weaklyClosed_imgK_self h hPH
+  have hwc := imgK_weaklyClosed h hPH
   obtain ⟨y, hyH, hPy, -, -⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   set T : Subgroup SL(2, F) := (imgK V H (Pc M V)).map ψ.toMonoidHom with hTdef
   have hTp' : IsPGroup 2 T := hTp.map ψ.toMonoidHom
@@ -433,9 +424,9 @@ theorem imgK_map_sz (h : RootHyp M V) (hPH : Pc M V ≤ H)
   have hE := isElemAbelian_imgK h hPH hVH
   have hsq : ∀ x ∈ imgK V H (Pc M V), x * x = 1 := fun x hx => by
     simpa [pow_two] using hE.2 x hx
-  have hTp : IsPGroup 2 (imgK V H (Pc M V)) := isPGroup_two_of_isElemAbelian hE
+  have hTp : IsPGroup 2 (imgK V H (Pc M V)) := Quasithin.G92.isPGroup_two_of_elem hE
   have hne := imgK_ne_bot_and_ne_of_sup h hPH hH hnM
-  have hwc := weaklyClosed_imgK_self h hPH
+  have hwc := imgK_weaklyClosed h hPH
   obtain ⟨y, hyH, hPy, -, -⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   have hK : Nat.card F = 2 ^ (2 * a + 1) := by rw [Nat.card_eq_fintype_card]; exact hF
   set T : Subgroup ↥(CFSG.Blueprint.suzukiGroup a F) :=

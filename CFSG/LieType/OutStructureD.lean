@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.OutStructureA1
 public import CFSG.Adapters.CatalogueFieldBridges.Exceptional
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_fieldPart_graphFixedRootGroup_trialityD4
   classical
   intro K _ _ hK σ hσ
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   let C := graphFixedRootGroup TwistTag.D4 K σ.toRingHom
   have key : ∀ (hNF : ∀ α : MulAut C, ∃! gδ : C × (K ≃+* K),
         α = MulAut.conj gδ.1 * fieldActor σ gδ.2)

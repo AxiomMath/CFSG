@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Core
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.GH74.Generic.Shapes
@@ -37,6 +36,8 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.GLS.Classes_2
 
 public section
 
@@ -56,29 +57,6 @@ theorem not_isSimpleGroup_of_center_ne_bot {X : Type*} [Group X] (hq : IsQuasisi
   · obtain ⟨-, -, a, b, hab⟩ := hq
     have hsub : Subsingleton (X ⧸ center X) := QuotientGroup.subsingleton_iff.mpr h
     exact hab (Subsingleton.elim _ _)
-
-theorem center_ne_bot_of_hasSL2Model_odd {K : Type} [Group K] (h : HasSL2Model K Odd) :
-    center K ≠ ⊥ := by
-  obtain ⟨F, _, _, hodd, ⟨e⟩⟩ := h
-  have h2F : (2 : F) ≠ 0 := CFSG.ABGLocalTools.two_ne_zero_of_odd_card hodd
-  let e' : SL(2, F) ≃* K := (specialLinearGroupEquivStatedSL 2 F).trans e.symm
-  have hne : (-1 : SL(2, F)) ≠ 1 := by
-    intro h
-    have h00 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.neg_apply, Matrix.one_apply_eq] at h00
-    exact h2F (by linear_combination (-1 : F) * h00)
-  intro hbot
-  have hmem : e' (-1) ∈ center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨x, rfl⟩ := e'.surjective g
-    rw [← map_mul, ← map_mul]
-    congr 1
-    ext i j
-    simp
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact hne (e'.injective (by simpa using hmem))
 
 
 theorem hasSL2Model_odd {K : Type} [Group K] {q : ℕ} (hq : Odd q)
@@ -139,7 +117,7 @@ theorem allComponentsNonsimple_of_stage2 {G : Type} [Group G] [Finite G] {z : G}
         exact Group.IsPerfect.not_isSolvable ↥K hsolvK
       · have hKeq : K = L := comp_eq_of_le_quasisimple hqs hK hKL
         subst hKeq
-        exact center_ne_bot_of_hasSL2Model_odd (hasSL2Model_odd hr hsl)
+        exact Generic.BProg.B3.S3Sec29D.center_ne_bot_of_sl2 (hasSL2Model_odd hr hsl)
     rcases comp_le_or_le_of_commute hprod.2.1 hK hsup with h1 | h2
     · exact key hr₁ hsl₁ h1
     · exact key hr₂ hsl₂ h2
@@ -161,20 +139,20 @@ theorem allComponentsNonsimple_of_stage2 {G : Type} [Group G] [Finite G] {z : G}
       rw [← hP.pair.comps]; exact hK
     rcases hKm with h1 | h2
     · subst h1
-      exact center_ne_bot_of_hasSL2Model_odd (hasSL2Model_odd hP.pair.odd hP.pair.sl₁)
+      exact Generic.BProg.B3.S3Sec29D.center_ne_bot_of_sl2 (hasSL2Model_odd hP.pair.odd hP.pair.sl₁)
     · have h2' : K = L₂ := h2
       subst h2'
-      exact center_ne_bot_of_hasSL2Model_odd (hasSL2Model_odd hP.pair.odd hP.pair.sl₂)
+      exact Generic.BProg.B3.S3Sec29D.center_ne_bot_of_sl2 (hasSL2Model_odd hP.pair.odd hP.pair.sl₂)
   | l4 ε h =>
     obtain ⟨q, L₁, L₂, hL⟩ := h
     have hKm : K ∈ ({L₁, L₂} : Set (Subgroup (CentralizerBar z))) := by
       rw [← hL.pair.comps]; exact hK
     rcases hKm with h1 | h2
     · subst h1
-      exact center_ne_bot_of_hasSL2Model_odd (hasSL2Model_odd hL.pair.odd hL.pair.sl₁)
+      exact Generic.BProg.B3.S3Sec29D.center_ne_bot_of_sl2 (hasSL2Model_odd hL.pair.odd hL.pair.sl₁)
     · have h2' : K = L₂ := h2
       subst h2'
-      exact center_ne_bot_of_hasSL2Model_odd (hasSL2Model_odd hL.pair.odd hL.pair.sl₂)
+      exact Generic.BProg.B3.S3Sec29D.center_ne_bot_of_sl2 (hasSL2Model_odd hL.pair.odd hL.pair.sl₂)
   | mcl h =>
     obtain ⟨n, -, hS⟩ := h
     exact center_ne_bot_of_doubleCover hS.cover hK

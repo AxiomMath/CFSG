@@ -20,6 +20,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.GLTheoremB.UniqInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -141,7 +144,7 @@ theorem le_normalizer_of_mem_centralizer_involution_of_largeEvenPComponent
   have hnormC := hquot (Subgroup.mem_map_of_mem (QuotientGroup.mk' (CFSG.pPrimeCore p X)) hcommX)
   have hnormK : (⟨g, hgX⟩ : X) ∈ Subgroup.normalizer (K : Set X) :=
     CFSG.ComponentClassification.UnbalancedLayer.mem_normalizer_of_map hK hnormC
-  exact CFSG.RankThree.GroupTheory.mem_normalizer_of_mem_normalizer_subgroupOf hA.1 hnormK
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hA.1 hnormK
 
 end Ambient
 
@@ -588,7 +591,7 @@ theorem commutator_eq_bot_of_largeEvenPComponent_rootAction
       exact commutatorElement_eq_one_iff_mul_comm.mpr hcommute
     exact ggPComponentRootTheta_eq_one_mem_kernel hA hNnormA n hcommA hθone
   have hinf : U ⊓ ggPComponentRootKernel p A = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hUtwo hKambOdd
+    RankThree.OddKernel.inf_eq_bot_of_odd hUtwo hKambOdd
   have hXle : ⁅R, U⁆ ≤ U ⊓ ggPComponentRootKernel p A := le_inf hcomm_le_U hcomm_le_K
   rw [hinf] at hXle
   exact le_bot_iff.mp hXle
@@ -596,11 +599,6 @@ theorem commutator_eq_bot_of_largeEvenPComponent_rootAction
 end RootAction
 
 section RootActionTransport
-
-private lemma mulAut_congr_apply_apply {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (f : MulAut S) (x : S) :
-    (MulAut.congr e f) (e x) = e (f x) := by
-  simp [MulAut.congr_apply]
 
 private lemma innerAut_map_congr {S S' : Type} [Group S] [Group S'] (e : S ≃* S') :
     (CFSG.Fischer.innerAut S).map (MulAut.congr e).toMonoidHom =
@@ -626,13 +624,13 @@ private lemma fixAut_map_congr {S S' : Type} [Group S] [Group S']
   · rintro ⟨b, hb, rfl⟩
     have hbr : b r = r := hb
     change (MulAut.congr e b) (e r) = e r
-    rw [mulAut_congr_apply_apply, hbr]
+    rw [congr_apply_mk, hbr]
   · intro ha
     have har : a (e r) = e r := ha
     refine ⟨(MulAut.congr e).symm a, ?_, ?_⟩
     · change ((MulAut.congr e).symm a) r = r
       apply e.injective
-      rw [← mulAut_congr_apply_apply e ((MulAut.congr e).symm a) r]
+      rw [← congr_apply_mk e ((MulAut.congr e).symm a) r]
       rw [MulEquiv.apply_symm_apply]
       exact har
     · exact MulEquiv.apply_symm_apply (MulAut.congr e) a
@@ -687,7 +685,7 @@ theorem pCore_transport_of_mulEquiv
     rw [MulEquiv.subgroupCongr_apply]
     exact Subgroup.coe_equivMapOfInjective_apply K c.toMonoidHom c.injective f
   have hcongr : (eK f : MulAut S') (e x) = e ((f : MulAut S) x) := by
-    rw [hcoe, mulAut_congr_apply_apply]
+    rw [hcoe, congr_apply_mk]
   exact e.injective (by rw [← hcongr, hact])
 
 lemma ggPComponentRootInvolutionImage_mem

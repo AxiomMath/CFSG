@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Rank1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem D_le_Q : D ≤ Q := h.hQ ▸ le_sup_right
 
 theorem mem_UD {q : G} (hq : q ∈ Q) : ∃ u ∈ U, ∃ d ∈ D, q = u * d := by
   rw [h.hQ] at hq
-  exact mem_sup_of_commute h.hDU hq
+  exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.hDU hq
 
 theorem eq_one_of_mem_U_of_mem_sqSub {v : G} (hvU : v ∈ U) (hvF : v ∈ sqSub D) : v = 1 := by
   have : v ∈ U ⊓ D := ⟨hvU, sqSub_le_self hvF⟩
@@ -69,7 +72,7 @@ theorem comm_B_D [Finite G] {b d : G} (hb : b ∈ B) (hd : d ∈ D) :
   have hUxN : conjSubgroup U x ≤ normalizer (Q : Set G) :=
     h.conj_le_B.trans h.rank1.B_le_normQ
   rw [← h.sup_eq_B] at hb
-  obtain ⟨u', hu', q, hq, rfl⟩ := mem_sup_of_le_normalizer hUxN hb
+  obtain ⟨u', hu', q, hq, rfl⟩ := mem_sup_of_normalizer hUxN hb
   obtain ⟨u, hu, d', hd', rfl⟩ := h.mem_UD hq
   have hc1 : d' * d * d'⁻¹ ∈ D := mul_mem (mul_mem hd' hd) (inv_mem hd')
   have e1 : u * (d' * d * d'⁻¹) = (d' * d * d'⁻¹) * u := h.hDU u hu _ hc1
@@ -162,7 +165,7 @@ theorem inf_le [Finite G] {A : Subgroup G} (hA : ModElem B (sqSub D) A) {a : G} 
     calc u * a = a * u * a⁻¹ * a := by rw [this]
       _ = a * u := by group
   have huW : u ∈ W := (h.rank1.cent_y a haB haQ u hu).mpr h2
-  exact mul_mem (mem_sup_left huW) (mem_sup_right hd)
+  exact mul_mem (Subgroup.mem_sup_left huW) (Subgroup.mem_sup_right hd)
 
 theorem mem_sup_conj [Finite G] {A : Subgroup G} (hA : ModElem B (sqSub D) A) {a : G}
     (haA : a ∈ A) (haQ : a ∉ Q) : a ∈ conjSubgroup U x ⊔ D := by
@@ -171,7 +174,7 @@ theorem mem_sup_conj [Finite G] {A : Subgroup G} (hA : ModElem B (sqSub D) A) {a
     h.conj_le_B.trans h.rank1.B_le_normQ
   have haB' := haB
   rw [← h.sup_eq_B] at haB'
-  obtain ⟨u', hu', q, hq, rfl⟩ := mem_sup_of_le_normalizer hUxN haB'
+  obtain ⟨u', hu', q, hq, rfl⟩ := mem_sup_of_normalizer hUxN haB'
   obtain ⟨u, hu, d, hd, rfl⟩ := h.mem_UD hq
   have hsq := hA.2.1 _ haA
   have hdu' : u' * d = d * u' := h.hDUx u' hu' d hd
@@ -208,10 +211,10 @@ theorem mem_sup_conj [Finite G] {A : Subgroup G} (hA : ModElem B (sqSub D) A) {a
   have huW : u ∈ W := (h.rank1.cent_y u' hu'B hu'Q u hu).mpr h2
   have huUx : u ∈ conjSubgroup U x := h.W_le_conj huW
   rw [← mul_assoc]
-  exact mul_mem (mem_sup_left (mul_mem hu' huUx)) (mem_sup_right hd)
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem hu' huUx)) (Subgroup.mem_sup_right hd)
 
 theorem card_Q [Finite G] : Nat.card Q = Nat.card U * Nat.card D := by
-  have hN : U ≤ normalizer (D : Set G) := le_normalizer_of_commute h.hDU
+  have hN : U ≤ normalizer (D : Set G) := shift_le_normalizer_of_comm h.hDU
   have := card_sup_mul_card_inf_of_le_normalizer hN
   rw [h.hUD, ← h.hQ] at this
   simpa using this
@@ -226,7 +229,7 @@ theorem conj_inf_D [Finite G] : conjSubgroup U x ⊓ D = ⊥ := by
   exact this
 
 theorem card_conj_sup [Finite G] : Nat.card ↥(conjSubgroup U x ⊔ D) = Nat.card Q := by
-  have hN : conjSubgroup U x ≤ normalizer (D : Set G) := le_normalizer_of_commute h.hDUx
+  have hN : conjSubgroup U x ≤ normalizer (D : Set G) := shift_le_normalizer_of_comm h.hDUx
   have := card_sup_mul_card_inf_of_le_normalizer hN
   rw [h.conj_inf_D, card_conjSubgroup] at this
   rw [h.card_Q]
@@ -237,7 +240,7 @@ theorem eq_of_modElem [Finite G] {A : Subgroup G} (hA : ModElem B (sqSub D) A)
   by_cases hAQ : A ≤ Q
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge hAQ hcard)
   · right
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have hle : A ≤ conjSubgroup U x ⊔ D := by
       intro b hb
       by_cases hbQ : b ∈ Q
@@ -287,7 +290,7 @@ theorem conj_Q [Finite G] {y : G} (hyB : y ∈ normalizer (B : Set G))
     have h3 : conjSubgroup (conjSubgroup Q y) y = conjSubgroup Q y := by
       rw [conjSubgroup_conjSubgroup, h2, h1]
     have h4 := congrArg (fun A => conjSubgroup A y⁻¹) h3
-    simp only [conjSubgroup_conjSubgroup_inv] at h4
+    simp only [E3.conjSubgroup_conj_inv] at h4
     exact h4
 
 theorem conj_le_of_odd [Finite G] {y : G} (hyB : y ∈ normalizer (B : Set G))
@@ -314,7 +317,7 @@ theorem mem_or_mem [Finite G] {m : G} (hmB : m ∈ normalizer (B : Set G))
   · exact Or.inl (conjSubgroup_eq_iff_mem_normalizer.mp h1)
   · right
     rw [← conjSubgroup_eq_iff_mem_normalizer, ← conjSubgroup_conjSubgroup, h1, ← hQx,
-      conjSubgroup_conjSubgroup_inv]
+      E3.conjSubgroup_conj_inv]
 
 theorem mem_Q_of_comm [Finite G] {z : G} (hzB : z ∈ B)
     (hz : ∀ b ∈ B, z * b * z⁻¹ * b⁻¹ ∈ sqSub D) : z ∈ Q := by
@@ -324,7 +327,7 @@ theorem mem_Q_of_comm [Finite G] {z : G} (hzB : z ∈ B)
     have := h.rank1.idx_W
     rw [Subgroup.relIndex_eq_one.mpr hle] at this
     exact absurd this (by norm_num)
-  obtain ⟨u, hu, huW⟩ := IsConcreteLE.not_le_iff_exists.mp hWU
+  obtain ⟨u, hu, huW⟩ := not_le_iff_exists_mem_notMem.mp hWU
   have hc := hz u (h.rank1.U_le_B hu)
   have hcU : z * u * z⁻¹ * u⁻¹ ∈ U := by
     have h1 : z * u * z⁻¹ ∈ U := (mem_normalizer_iff.mp (h.rank1.B_le_normU hzB) u).mp hu

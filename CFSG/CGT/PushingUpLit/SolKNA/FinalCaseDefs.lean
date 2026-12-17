@@ -38,25 +38,6 @@ structure FinalCase (G : Type) [Group G] [Finite G] (R : Subgroup G) (z : G) : P
   invol_mem : ∀ h : G, ∀ t ∈ conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G), t * t = 1 →
     t ∈ conjSubgroup h (zCenter R)
 
-theorem conjSubgroup_normalizer (g : G) (H : Subgroup G) :
-    conjSubgroup g (Subgroup.normalizer (H : Set G)) =
-      Subgroup.normalizer (conjSubgroup g H : Set G) := by
-  ext x
-  rw [mem_conjSubgroup, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  have key : ∀ w : G, (w ∈ conjSubgroup g H ↔ x * w * x⁻¹ ∈ conjSubgroup g H) ↔
-      (g⁻¹ * w * g ∈ H ↔ (g⁻¹ * x * g) * (g⁻¹ * w * g) * (g⁻¹ * x * g)⁻¹ ∈ H) := by
-    intro w
-    simp only [mem_conjSubgroup]
-    rw [show g⁻¹ * (x * w * x⁻¹) * g = (g⁻¹ * x * g) * (g⁻¹ * w * g) * (g⁻¹ * x * g)⁻¹ by group]
-  constructor
-  · intro hx w
-    rw [key w]
-    exact hx _
-  · intro hx y
-    have := hx (g * y * g⁻¹)
-    rw [key (g * y * g⁻¹), show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
-    exact this
-
 theorem conjSubgroup_centralizer (g : G) (H : Subgroup G) :
     conjSubgroup g (Subgroup.centralizer (H : Set G)) =
       Subgroup.centralizer (conjSubgroup g H : Set G) := by
@@ -84,7 +65,7 @@ theorem conjSubgroup_zCenter (g : G) (R : Subgroup G) :
 theorem normalizer_le_normalizer_zCenter (R : Subgroup G) :
     Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (zCenter R : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff, conjSubgroup_zCenter, conjSubgroup_eq_self_iff.mpr hm]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_zCenter, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hm]
 
 namespace FinalCase
 
@@ -126,13 +107,13 @@ theorem P_pair {a b : G} (hne : conjSubgroup b R ≠ conjSubgroup a R)
   have hT' : conjSubgroup (a⁻¹ * b) R ⊓ Subgroup.normalizer (R : Set G) ≠ ⊥ := by
     intro hbot
     apply hT
-    rw [hb, ← conjSubgroup_normalizer, ← conjSubgroup_inf, hbot]
+    rw [hb, ← Tim77.conjSubgroup_map_normalizer, ← conjSubgroup_inf, hbot]
     exact Subgroup.map_bot _
   obtain ⟨h1, h2⟩ := F.P (a⁻¹ * b) hne' hT'
   have hbZ : conjSubgroup b (zCenter R) = conjSubgroup a (conjSubgroup (a⁻¹ * b) (zCenter R)) := by
     rw [← conjSubgroup_mul, mul_inv_cancel_left]
   refine ⟨?_, fun x hx y hy => ?_⟩
-  · rw [hbZ, ← conjSubgroup_normalizer]
+  · rw [hbZ, ← Tim77.conjSubgroup_map_normalizer]
     exact Subgroup.map_mono h1
   · rw [mem_conjSubgroup] at hx
     rw [hbZ, mem_conjSubgroup] at hy

@@ -1,12 +1,10 @@
 module
 
 public import CFSG.RankThree.Native.LyFiveArrays
-public import CFSG.RankThree.Native.LySeedCheck
 public meta import Certificates.Data.CFSGNative.Ly.Certificate
 public meta import CFSG.Monster.B.Fischer.InducedData
 public meta import CFSG.RankThree.Native.LyFiveArrays
 public meta import CFSG.RankThree.Native.LyFiveData
-public meta import CFSG.RankThree.Native.LySeedCheck
 public meta import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.CosetTableShort
 public meta import CFSG.LinearAlgebra.SelfAdjointRankFactorization
@@ -24,10 +22,7 @@ public import CFSG.Sporadic.Bridge.TableSurj
 public meta import CFSG.Sporadic.Bridge.TableSurj
 public meta import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
-public meta import CFSG.Sporadic.Presentation.Ly
-public import Certificates.Certificate3085Base
-public meta import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

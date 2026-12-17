@@ -43,7 +43,7 @@ theorem semidihedral_card_le_four (hn : 4 ≤ n) (X : Subgroup (SemidihedralGrou
     have hx2 : x ^ 2 = 1 := Subtype.ext (by simpa using hX _ hx)
     rw [hx2, map_one]
   rw [← hWcard]
-  rcases CFSG.GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group
       (m := n - 2) (by omega) W with hcyc | ⟨k, hk, ⟨eW⟩⟩
   · obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := W)
     have hcard : Nat.card W = orderOf g :=

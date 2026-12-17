@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -33,18 +38,6 @@ theorem exists_coset_stab {N₀ O : Subgroup G} (hN : N₀ ≤ Subgroup.normaliz
     have e : b⁻¹ * (g⁻¹ * b * g⁻¹⁻¹) = (g⁻¹ * (b⁻¹ * (g * b * g⁻¹)) * g⁻¹⁻¹)⁻¹ := by group
     rw [e]
     exact O.inv_mem h1
-
-theorem inf_eq_bot_of_odd_of_isPGroup [Finite G] {O A : Subgroup G} (hO : Odd (Nat.card O))
-    (hA : IsPGroup 2 A) : O ⊓ A = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have h1 : orderOf x ∣ Nat.card O := by
-    rw [← Subgroup.orderOf_mk x hx.1]
-    exact orderOf_dvd_natCard _
-  obtain ⟨n, hn⟩ := hA ⟨x, hx.2⟩
-  have h2 : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  exact eq_one_of_odd_of_pow_two_pow (Odd.of_dvd_nat hO h1) h2
 
 theorem commutator_mem_oddCoreOf_of_fixed [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     {M U₀ A O : Subgroup G} {w g : G} (hM : M ∈ Ω) (hw : IsUniqueInvolution M w)
@@ -198,7 +191,7 @@ theorem CL_decomp [Finite G] {u v : G} {T : Subgroup G}
       Subgroup.normalizer ((oddCoreOf X6 : Subgroup G) : Set G) := fun w hw =>
     mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (t.UV_le_X hw))
   have hg' : g ∈ oddCoreOf X6 ⊔ (Subgroup.zpowers u ⊔ Subgroup.zpowers v) := t.hXeq ▸ hCX ⟨hgL, hgC⟩
-  obtain ⟨o, ho, w, hw, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hON hg'
+  obtain ⟨o, ho, w, hw, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hON hg'
   refine ⟨o, ?_, w, hw, rfl⟩
   have hwC : w ∈ C := ⟨c.UV_le_L t hw, Subgroup.mem_centralizer_iff.mpr fun y hy =>
     t.UV_comm y hy w hw⟩
@@ -209,7 +202,7 @@ theorem CL_decomp [Finite G] {u v : G} {T : Subgroup G}
   have hle : C ⊓ oddCoreOf X6 ≤ oddCoreOf C := by
     refine Sec6Gen.le_oddCoreOf_of_normal inf_le_left ?_ ?_
     · intro y hy
-      exact mem_normalizer_inf (Subgroup.le_normalizer hy)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy)
         (mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (hCX hy)))
     · have h1 := Subgroup.card_dvd_of_le (inf_le_right : C ⊓ oddCoreOf X6 ≤ oddCoreOf X6)
       exact Odd.of_dvd_nat (oddCoreOf_odd_natCard _) h1
@@ -270,19 +263,19 @@ theorem comm_mem_O [Finite G] {u v : G} {T : Subgroup G}
       _ = (a * g * a⁻¹ * g⁻¹) * (g * b₂ * g⁻¹ * b₂) * (b₂⁻¹ * (a * g * a⁻¹ * g⁻¹)⁻¹ * b₂) := by
           group
   have hb₂O : b₂ ∈ Subgroup.normalizer ((O₁ : Subgroup G) : Set G) :=
-    mem_normalizer_oddCoreOf_of_mem_normalizer (mem_normalizer_inf (L.le_normalizer hb₂L)
-      (normalizer_le_normalizer_centralizer UV hb₂N))
+    mem_normalizer_oddCoreOf_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (L.le_normalizer hb₂L)
+      (normalizer_le_normalizer_CE UV hb₂N))
   have haCUV : a ∈ Subgroup.centralizer (UV : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun w hw => by
       have := haC w hw
       calc w * a = a * w * a⁻¹ * a := by rw [this]
         _ = a * w := by group
   have haO : a ∈ Subgroup.normalizer ((O₁ : Subgroup G) : Set G) :=
-    mem_normalizer_oddCoreOf_of_mem_normalizer (mem_normalizer_inf haL
-      (normalizer_le_normalizer_centralizer UV
+    mem_normalizer_oddCoreOf_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haL
+      (normalizer_le_normalizer_CE UV
         (Subgroup.centralizer_le_normalizer (UV : Set G) haCUV)))
   have hO1UV : O₁ ⊓ UV = ⊥ :=
-    inf_eq_bot_of_odd_of_isPGroup (oddCoreOf_odd_natCard _) t.UV_isPGroup
+    LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd (oddCoreOf_odd_natCard _) t.UV_isPGroup
   have hOW : ∀ o ∈ O₁, ∀ w ∈ UV, o * w = w * o := fun o ho w hw =>
     (Subgroup.mem_centralizer_iff.mp (hO₁C ho) w hw).symm
   have hx1 : b₂⁻¹ * wd⁻¹ * b₂ ∈ UV := by

@@ -8,7 +8,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LieType.Chevalley.RootCommutator
@@ -24,7 +23,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -35,11 +33,9 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.Background.InternalSecIso
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -60,7 +56,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
-public import Certificates.Certificate8026Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -187,19 +185,6 @@ theorem a7_partition_normal_form {P : Finset (Finset (Fin 7))} {d : Fin 7}
   simp [a7StdP, Finset.image_insert, π, f]
   tauto
 
-theorem a7_stab_conj {σ : Equiv.Perm (Fin 7)} (π : Equiv.Perm (Fin 7)) {P : Finset (Finset (Fin 7))}
-    (h : StabilizesPartition σ P) :
-    StabilizesPartition (π * σ * π⁻¹) (P.image (Finset.image π)) := by
-  unfold StabilizesPartition at h ⊢
-  rw [Finset.image_image]
-  have hcomp : (Finset.image (π * σ * π⁻¹)) ∘ (Finset.image π) = (Finset.image π) ∘ (Finset.image σ) := by
-    funext B
-    simp only [Function.comp_apply, Finset.image_image]
-    congr 1
-    funext b
-    simp
-  rw [hcomp, ← Finset.image_image, h]
-
 theorem a7_conj_alt (π : Equiv.Perm (Fin 7)) {t : Equiv.Perm (Fin 7)}
     (ht : t ∈ alternatingGroup (Fin 7)) : π * t * π⁻¹ ∈ alternatingGroup (Fin 7) := by
   rw [Equiv.Perm.mem_alternatingGroup] at ht ⊢
@@ -220,7 +205,7 @@ theorem a7_fixed_of_partition {P : Finset (Finset (Fin 7))} {d : Fin 7}
       t ^ 3 = 1 → ∀ j, (fun i => (y : Fin 7 → ZMod 2) (π i)) (t⁻¹ j) =
         (fun i => (y : Fin 7 → ZMod 2) (π i)) j := by
     intro t ht hst ht3 j
-    have h1 := hy (π * t * π⁻¹) (a7_conj_alt π ht) (hPπ ▸ a7_stab_conj π hst) (a7_conj_cube π ht3)
+    have h1 := hy (π * t * π⁻¹) (a7_conj_alt π ht) (hPπ ▸ S151TB.stabilizes_conj π hst) (a7_conj_cube π ht3)
     have h2 := congrArg (fun z : ↥(evenWeight 7) => (z : Fin 7 → ZMod 2) (π j)) h1
     simp only [permWeight] at h2
     simpa [Equiv.Perm.mul_apply] using h2
@@ -268,7 +253,7 @@ theorem a7_exists_sigma0 {P : Finset (Finset (Fin 7))} {d : Fin 7}
     have hc : ∀ t : Equiv.Perm (Fin 7), t ∈ alternatingGroup (Fin 7) → StabilizesPartition t a7StdP →
         t ^ 3 = 1 → (π⁻¹ * σ * π) * t = t * (π⁻¹ * σ * π) := by
       intro t ht hst ht3
-      have h := hσ (π * t * π⁻¹) (a7_conj_alt π ht) (hPπ ▸ a7_stab_conj π hst) (a7_conj_cube π ht3)
+      have h := hσ (π * t * π⁻¹) (a7_conj_alt π ht) (hPπ ▸ S151TB.stabilizes_conj π hst) (a7_conj_cube π ht3)
       calc (π⁻¹ * σ * π) * t = π⁻¹ * (σ * (π * t * π⁻¹)) * π := by group
         _ = π⁻¹ * ((π * t * π⁻¹) * σ) * π := by rw [h]
         _ = t * (π⁻¹ * σ * π) := by group
@@ -319,7 +304,7 @@ theorem a7_schur_hom {U : Type*} [Group U] (γ Φ : U →* Multiplicative ↥(ev
 
 noncomputable def a7E : AltHeart 7 →+ ↥(evenWeight 7) :=
   QuotientAddGroup.lift (constWeight 7) (AddMonoidHom.id _) (by
-    rw [a7_constWeight_eq_bot]
+    rw [H13.Ch4.A7.constWeight_seven]
     exact bot_le)
 
 theorem a7E_mk (x : ↥(evenWeight 7)) : a7E (QuotientAddGroup.mk x : AltHeart 7) = x := by
@@ -386,13 +371,6 @@ theorem a7_permWeight_zero (σ : Equiv.Perm (Fin 7)) : permWeight 7 σ 0 = 0 :=
 theorem a7_permWeight_neg (σ : Equiv.Perm (Fin 7)) (x : ↥(evenWeight 7)) :
     permWeight 7 σ (-x) = -permWeight 7 σ x :=
   Subtype.ext (funext fun _ => rfl)
-
-theorem a7_permWeight_one (x : ↥(evenWeight 7)) : permWeight 7 1 x = x :=
-  Subtype.ext (funext fun _ => rfl)
-
-theorem a7_permWeight_mul (σ τ : Equiv.Perm (Fin 7)) (x : ↥(evenWeight 7)) :
-    permWeight 7 (σ * τ) x = permWeight 7 σ (permWeight 7 τ x) :=
-  Subtype.ext (funext fun i => by simp [permWeight, mul_inv_rev])
 
 theorem a7_fixed_zero' (v : ↥(evenWeight 7))
     (hv : ∀ a : alternatingGroup (Fin 7), permWeight 7 (a : Equiv.Perm (Fin 7)) v = v) : v = 0 := by

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G64Statement
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.G6Swap
 public import CFSG.Quasithin.Background.B4ModelsApi
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -71,20 +73,6 @@ theorem RealizesVia.exists_secEquiv {D : FFModel} (hker : D.ker = ⊥) {H : Subg
     rfl
   rw [this]
 
-theorem permAct_ofAdd_single {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
-    G6.permAct n σ (Multiplicative.ofAdd (Pi.single i 1)) =
-      Multiplicative.ofAdd (Pi.single (σ i) 1) := by
-  apply Multiplicative.toAdd.injective
-  funext l
-  rw [G6.permAct_apply]
-  simp only [toAdd_ofAdd]
-  by_cases hl : l = σ i
-  · subst hl
-    simp
-  · rw [Pi.single_eq_of_ne hl, Pi.single_eq_of_ne]
-    intro h
-    exact hl (by rw [← h]; simp)
-
 @[expose] def pairVec {n : ℕ} (i j : Fin n) : G6.PermMod n :=
   Multiplicative.ofAdd (Pi.single i 1 + Pi.single j 1)
 
@@ -96,7 +84,7 @@ theorem pairVec_mem_coreMod {n : ℕ} (i j : Fin n) : pairVec i j ∈ G6.coreMod
 
 theorem permAct_pairVec {n : ℕ} (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     G6.permAct n σ (pairVec i j) = pairVec (σ i) (σ j) := by
-  rw [pairVec, ofAdd_add, map_mul, permAct_ofAdd_single, permAct_ofAdd_single, pairVec, ofAdd_add]
+  rw [pairVec, ofAdd_add, map_mul, CGT.PushingUpLit.CGT6.nrec_permAct_single, CGT.PushingUpLit.CGT6.nrec_permAct_single, pairVec, ofAdd_add]
 
 theorem toAdd_pairVec_apply {n : ℕ} (i j l : Fin n) :
     Multiplicative.toAdd (pairVec i j) l =
@@ -213,21 +201,6 @@ theorem isSwap_of_realization {n : ℕ} (hn : 5 ≤ n) {Z : Subgroup (G6.PermMod
     exact (hZ this).1
   exact G6.isSwap_of_card_commV_eq_two hn θ β hequiv hker ha hcard
 
-theorem eq_zero_or_eq_one_of_card_two {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hcon
-  push Not at hcon
-  have hsub : ({0, 1, c} : Finset K).card ≤ Fintype.card K := Finset.card_le_univ _
-  rw [← Nat.card_eq_fintype_card, hK] at hsub
-  have h3 : ({0, 1, c} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hcon.2.symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨zero_ne_one, hcon.1.symm⟩
-  omega
-
 theorem BinaryNaturalSL.exists_equiv_vec {H : Subgroup (MulAut V)} {n : ℕ}
     (h : BinaryNaturalSL H ⊤ ⊥ n 1) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (π : ↥(StatedSL n K) →* ↥H)
@@ -256,7 +229,7 @@ theorem BinaryNaturalSL.eq_top {H : Subgroup (MulAut V)} {n : ℕ}
   let A : (Fin n → K) ≃+ (Fin n → K) := MulEquiv.toAdditive ((E.symm.trans ψ).trans E)
   have hA : ∀ (c : K) (x : Fin n → K), A (c • x) = c • A x := by
     intro c x
-    rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
     · simp
     · simp
   let L : (Fin n → K) ≃ₗ[K] (Fin n → K) := A.toLinearEquiv hA
@@ -269,7 +242,7 @@ theorem BinaryNaturalSL.eq_top {H : Subgroup (MulAut V)} {n : ℕ}
       MulEquiv.apply_symm_apply _ _] at this
     exact this.symm
   have hdet : (g : Matrix (Fin n) (Fin n) K).det = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hK (g : Matrix (Fin n) (Fin n) K).det with h0 | h1
+    rcases eq_zero_or_eq_one_of_natCard_two hK (g : Matrix (Fin n) (Fin n) K).det with h0 | h1
     · exact absurd h0 (g.isUnit.map Matrix.detMonoidHom).ne_zero
     · exact h1
   have hgmem : g ∈ StatedSL n K := Subgroup.subset_closure hdet
@@ -282,5 +255,48 @@ theorem BinaryNaturalSL.eq_top {H : Subgroup (MulAut V)} {n : ℕ}
     rw [MulEquiv.symm_apply_apply]
   rw [← key]
   exact (π ⟨g, hgmem⟩).2
+
+end CFSG.Quasithin.G64
+
+end
+
+namespace CFSG.Quasithin.G64
+open CFSG.Quasithin
+open Equiv
+open Equiv.Perm
+
+public theorem _root_.CFSG.Quasithin.H13.altDn_faithful_of_five_le {n : ℕ} (hn : 5 ≤ n) : (FFModel.altDn n).Faithful := by
+  intro (σ : ↥(alternatingGroup (Fin n))) hσ
+  have := symDn_faithful hn (σ : Perm (Fin n)) fun m hm => hσ m hm
+  exact Subtype.ext this
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.Quasithin.C124.YZ
+
+public theorem pairVec_comm {m : ℕ} (i j : Fin m) : G64.pairVec i j = G64.pairVec j i := by
+  simp [G64.pairVec, add_comm]
+
+end CFSG.Quasithin.C124.YZ
+
+namespace CFSG.Quasithin.G64
+
+public theorem modAct_injective {D : FFModel} (hD : D.IsActionModel) (hf : D.Faithful) :
+    Function.Injective hD.modAct := by
+  rw [injective_iff_map_eq_one]
+  intro γ hγ
+  apply hf
+  intro m hm
+  have h1 := congrArg (fun f : MulAut D.Mod => f (QuotientGroup.mk ⟨m, hm⟩)) hγ
+  simp only [MulAut.one_apply] at h1
+  rw [FFModel.IsActionModel.modAct_apply, FFModel.IsActionModel.modEnd_mk] at h1
+  have h2 := QuotientGroup.eq.mp h1
+  have h3 : (⟨D.act γ m, hD.sec_inv γ m hm⟩ : ↥D.sec)⁻¹ * ⟨m, hm⟩ ∈
+      D.ker.subgroupOf D.sec := h2
+  rw [Subgroup.mem_subgroupOf] at h3
+  have h4 := D.ker.inv_mem h3
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv] at h4
+  rw [mul_comm]
+  exact h4
 
 end CFSG.Quasithin.G64

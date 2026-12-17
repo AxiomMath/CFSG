@@ -1,7 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.LocalQT.SR.ON
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
+public import Certificates.Data.CFSGNative.SectionRank.ON
+public meta import Certificates.Data.CFSGNative.SectionRank.ON
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,18 +54,11 @@ theorem pow_three_mul_of_commutator_mem_center {G : Type*} [Group G] {u v : G}
   have huv : v * u = (u * v * u⁻¹ * v⁻¹)⁻¹ * (u * v) := by group
   rw [pow_three_mul_of_central hk huv, inv_pow, h3, inv_one, one_mul]
 
-theorem pow_three_eq_one_of_mem_of_card_eq_three {W : Type*} [Group W] {Z : Subgroup W}
-    (hZ : Nat.card Z = 3) {z : W} (hz : z ∈ Z) : z ^ 3 = 1 := by
-  have h := orderOf_dvd_natCard (⟨z, hz⟩ : Z)
-  rw [hZ] at h
-  have h3 : (⟨z, hz⟩ : Z) ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp h
-  simpa using congrArg Subtype.val h3
-
 theorem mem_zpowers_of_card_eq_three {W : Type*} [Group W] {Z : Subgroup W}
     (hZ : Nat.card Z = 3) {z : W} (hz : z ∈ Z) (hz1 : z ≠ 1) {w : W} (hw : w ∈ Z) :
     w ∈ Subgroup.zpowers z := by
   have hfin : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  have h3 : z ^ 3 = 1 := pow_three_eq_one_of_mem_of_card_eq_three hZ hz
+  have h3 : z ^ 3 = 1 := Quasithin.EmptyFaithfulMultiple.L1547.pow_three_of_card_three hZ hz
   have hord : orderOf z = 3 := by
     rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h3) with h | h
     · exact absurd (orderOf_eq_one_iff.mp h) hz1
@@ -70,26 +69,6 @@ theorem mem_zpowers_of_card_eq_three {W : Type*} [Group W] {Z : Subgroup W}
   have heq : Subgroup.zpowers z = Z := Subgroup.eq_of_le_of_card_ge hle hcard
   rw [heq]
   exact hw
-
-theorem zpow_eq_one_or_eq_or_eq_sq {G : Type*} [Group G] {z : G} (h3 : z ^ 3 = 1)
-    (hz1 : z ≠ 1) (m : ℤ) : z ^ m = 1 ∨ z ^ m = z ∨ z ^ m = z ^ 2 := by
-  have hord : orderOf z = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h3) with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hz1
-    · exact h
-  have hm : z ^ (m % 3) = z ^ m := by
-    have := zpow_mod_orderOf z m
-    rw [hord] at this
-    exact_mod_cast this
-  have hr : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases hr with h | h | h
-  · left
-    rw [← hm, h, zpow_zero]
-  · right; left
-    rw [← hm, h, zpow_one]
-  · right; right
-    rw [← hm, h]
-    simp
 
 theorem exists_noncentral_of_isTripleCover_ON {W : Type*} [Group W]
     (h : CFSG.RankThree.PartTwo.Sec4.IsTripleCover W CFSG.Blueprint.NativeSporadic.ON) :
@@ -103,8 +82,8 @@ theorem exists_noncentral_of_isTripleCover_ON {W : Type*} [Group W]
       obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
       exact ⟨w, rfl⟩
   have hcen : ∀ w ∈ Subgroup.center W, w ^ 3 = 1 := fun w hw =>
-    pow_three_eq_one_of_mem_of_card_eq_three hZ hw
-  obtain ⟨E, hE, hEcard⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+    Quasithin.EmptyFaithfulMultiple.L1547.pow_three_of_card_three hZ hw
+  obtain ⟨E, hE, hEcard⟩ := CertificateChecks.KernelLocalQT.on_elem
   obtain ⟨hEc, hEp⟩ := hE
   have hEfin : Finite E := Nat.finite_of_card_ne_zero (by rw [hEcard]; norm_num)
   have hEnt : Nontrivial E := by
@@ -154,7 +133,7 @@ theorem exists_noncentral_of_isTripleCover_ON {W : Type*} [Group W]
   have hbz : b ^ 3 ∈ Subgroup.zpowers (a ^ 3) :=
     mem_zpowers_of_card_eq_three hZ hzc hA hbc
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hbz
-  rcases zpow_eq_one_or_eq_or_eq_sq (hcen _ hzc) hA m with hm1 | hm2 | hm3
+  rcases zpow_cases_of_pow_three (hcen _ hzc) hA m with hm1 | hm2 | hm3
   · exact absurd (hm.symm.trans hm1) hB
   ·
     have hb3 : b ^ 3 = a ^ 3 := hm.symm.trans hm2

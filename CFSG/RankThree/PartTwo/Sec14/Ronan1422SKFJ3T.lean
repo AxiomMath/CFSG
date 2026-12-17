@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SKFJ3S6
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,22 +19,6 @@ theorem kf1422_mem_normalizer_of_map {S G : Type*} [Group S] [Group G] (ι : S �
   have e : ι t * ι n * (ι t)⁻¹ = ι (t * n * t⁻¹) := by simp only [map_mul, map_inv]
   rw [e] at h
   simpa only [SetLike.mem_coe, Subgroup.mem_map_iff_mem hι] using h
-
-theorem kf1422_map_le_centralizer {S G : Type*} [Group S] [Group G] (ι : S →* G)
-    {K : Subgroup S} {c : S} (hK : K ≤ Subgroup.centralizer ({c} : Set S)) :
-    K.map ι ≤ Subgroup.centralizer ({ι c} : Set G) := by
-  rintro _ ⟨k, hk, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro g hg
-  rw [Set.mem_singleton_iff] at hg
-  subst hg
-  have hkc : c * k = k * c := Subgroup.mem_centralizer_iff.mp (hK hk) c (Set.mem_singleton c)
-  rw [← map_mul, ← map_mul, hkc]
-
-theorem kf1422_normalizerMonoidHom_val {S : Type*} [Group S] (K : Subgroup S)
-    (n : Subgroup.normalizer (K : Set S)) (k : K) :
-    ((K.normalizerMonoidHom n k : K) : S) = (n : S) * (k : S) * (n : S)⁻¹ :=
-  rfl
 
 theorem kf1422_sq_mem_of_index_le_two {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
     (hne : H.index ≠ 0) (hle : H.index ≤ 2) (g : G) : g ^ 2 ∈ H := by
@@ -102,7 +87,7 @@ theorem kf1422_of_embedding {S : Type*} [Group S] (ι : S →* Equiv.Perm (Fin 6
   have hc'mem : ι c ∈ E.map ι := Subgroup.mem_map_of_mem ι hcE
   have hc'ne : ι c ≠ 1 := fun h1 => hc1 (hι (h1.trans (map_one ι).symm))
   have hK'cent : K.map ι ≤ Subgroup.centralizer ({ι c} : Set (Equiv.Perm (Fin 6156))) :=
-    kf1422_map_le_centralizer ι hKc
+    map_le_centralizer_gen ι hKc
   obtain ⟨ψ0⟩ := ψ
   have hK'A6 : Nonempty (↥(K.map ι) ≃* alternatingGroup (Fin 6)) :=
     ⟨(Subgroup.equivMapOfInjective K ι hι).symm.trans ψ0⟩
@@ -134,14 +119,14 @@ theorem kf1422_of_embedding {S : Type*} [Group S] (ι : S →* Equiv.Perm (Fin 6
     | succ n ih =>
       intro k
       rw [pow_succ (K.normalizerMonoidHom ⟨s, hK⟩) n, MulAut.mul_apply, ih,
-        kf1422_normalizerMonoidHom_val]
+        nmh_coe]
       dsimp only
       group
   have hαB : ∀ b ∈ (E ⊓ K).subgroupOf K,
       K.normalizerMonoidHom ⟨s, hK⟩ b ∈ (E ⊓ K).subgroupOf K := by
     intro b hb
     obtain ⟨hbE, hbK⟩ := Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hb)
-    rw [Subgroup.mem_subgroupOf, kf1422_normalizerMonoidHom_val, Subgroup.mem_inf]
+    rw [Subgroup.mem_subgroupOf, nmh_coe, Subgroup.mem_inf]
     exact ⟨(Subgroup.mem_normalizer_iff.mp hEN (b : S)).mp hbE,
       (Subgroup.mem_normalizer_iff.mp hK (b : S)).mp hbK⟩
   have h4 : ∀ b ∈ (E ⊓ K).subgroupOf K, (K.normalizerMonoidHom ⟨s, hK⟩ ^ 4) b = b⁻¹ := by

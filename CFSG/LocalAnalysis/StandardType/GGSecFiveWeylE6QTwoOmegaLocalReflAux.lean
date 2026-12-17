@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenTorus
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentRot
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenWeyl
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -27,7 +28,7 @@ private theorem tau_mulSingle_apply
     τ (Pi.mulSingle c a) = (e c) ^ (Multiplicative.toAdd a).val := by
   change τ (Pi.mulSingle c (Multiplicative.ofAdd (Multiplicative.toAdd a))) =
     (e c) ^ (Multiplicative.toAdd a).val
-  rw [SpCoord.mulSingle_ofAdd_eq_pow, map_pow, hτ c]
+  rw [mulSingle_ofAdd_eq_pow, map_pow, hτ c]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 private theorem pow_maps_to (hF : IsPlaneFrame Q 3 U e E) (c : Fin 4) (k : ℕ) :
@@ -164,7 +165,7 @@ public theorem fixedSpace_tau_eq_polarPerp (hF : IsPlaneFrame Q 3 U e E) (hp : N
           mem_polarPerp_iff.mpr fun y hy =>
             mem_polarPerp_iff.mp hv y (le_iSup₂ (f := fun c (_ : c ∈ S) => U c) c hcS hy)
         rw [tau_mulSingle_apply hτ c (f c), Subgroup.coe_pow]
-        exact pow_apply_eq_self (hF.apply_of_perp c v hvperp) _
+        exact LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 (hF.apply_of_perp c v hvperp) _
     have hprod : ∀ s : Finset (Fin 4), (∀ c ∈ s,
         ((τ (Pi.mulSingle c (f c)) : ↥(orthDerived Q)) : V ≃ₗ[K] V) v = v) →
         ((τ (s.prod fun c => Pi.mulSingle c (f c)) : ↥(orthDerived Q)) : V ≃ₗ[K] V) v = v := by

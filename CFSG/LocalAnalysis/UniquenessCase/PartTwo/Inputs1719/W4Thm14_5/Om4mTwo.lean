@@ -137,8 +137,8 @@ theorem kNatOm4mATwo_holds :
   intro A hA
   have hAN : A ∈ E3.aSet (k + 1) (normalizer (H : Set (MulAut W))) := E3.aSet_mono hXN hA
   obtain ⟨g, hgH, hg⟩ := exists_conj_le_stabSub hW h01 htop (ne_bot_of_natOmegaMinus (hnat 0))
-    (stableUnder_of_natOmegaMinus (hnat 0)) (eq_bot_or_eq_of_natOmegaMinus (hnat 0))
-    (ne_bot_of_natOmegaMinus (hnat 1)) (stableUnder_of_natOmegaMinus (hnat 1))
+    (s16c167_stable_natOmegaMinus (hnat 0)) (eq_bot_or_eq_of_natOmegaMinus (hnat 0))
+    (ne_bot_of_natOmegaMinus (hnat 1)) (s16c167_stable_natOmegaMinus (hnat 1))
     (eq_bot_or_eq_of_natOmegaMinus (hnat 1)) (by omega) hAN hAN.1
   have hgN : g ∈ normalizer (H : Set (MulAut W)) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -159,16 +159,16 @@ theorem kNatOm4mATwo_holds :
     rintro _ ⟨x, hx, rfl⟩
     exact (normalizer _).mul_mem ((normalizer _).mul_mem hgN hx) ((normalizer _).inv_mem hgN)
   rcases hg with hg | hg
-  · exact not_mem_aSet_of_le_stabSub hW h01 htop (stableUnder_of_natOmegaMinus (hnat 0))
+  · exact not_mem_aSet_of_le_stabSub hW h01 htop (s16c167_stable_natOmegaMinus (hnat 0))
       (eq_one_of_natOmegaMinus (hnat 0)) (exists_card_inf_fixV_le_of_natOmegaMinus (hnat 0))
       (aParam_autSub_normalizer_le_of_natOmegaMinus hΩ (hnat 0))
-      (ne_bot_of_natOmegaMinus (hnat 1)) (stableUnder_of_natOmegaMinus (hnat 1))
+      (ne_bot_of_natOmegaMinus (hnat 1)) (s16c167_stable_natOmegaMinus (hnat 1))
       (eq_bot_or_eq_of_natOmegaMinus (hnat 1)) hA' hg
   · exact not_mem_aSet_of_le_stabSub hW (by rw [inf_comm]; exact h01)
-      (by rw [sup_comm]; exact htop) (stableUnder_of_natOmegaMinus (hnat 1))
+      (by rw [sup_comm]; exact htop) (s16c167_stable_natOmegaMinus (hnat 1))
       (eq_one_of_natOmegaMinus (hnat 1)) (exists_card_inf_fixV_le_of_natOmegaMinus (hnat 1))
       (aParam_autSub_normalizer_le_of_natOmegaMinus hΩ (hnat 1))
-      (ne_bot_of_natOmegaMinus (hnat 0)) (stableUnder_of_natOmegaMinus (hnat 0))
+      (ne_bot_of_natOmegaMinus (hnat 0)) (s16c167_stable_natOmegaMinus (hnat 0))
       (eq_bot_or_eq_of_natOmegaMinus (hnat 0)) hA' hg
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5

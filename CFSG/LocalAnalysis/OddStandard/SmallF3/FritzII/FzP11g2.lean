@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY11b
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,55 +22,6 @@ private theorem mem_fzBar_of_mem {A : Subgroup G} {x : ↥(centralizer ({z} : Se
   show QuotientGroup.mk' (zpowers (zC z)) x ∈
     (A.subgroupOf (centralizer ({z} : Set G))).map (QuotientGroup.mk' (zpowers (zC z)))
   exact Subgroup.mem_map.mpr ⟨x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-
-private theorem fz_commutator_mul_mul {y₁ r₁ y₂ r₂ : G}
-    (h₁₁ : Commute y₁ r₁) (h₁₂ : Commute y₁ r₂)
-    (h₂₁ : Commute y₂ r₁) (h₂₂ : Commute y₂ r₂) :
-    ⁅y₁ * r₁, y₂ * r₂⁆ = ⁅y₁, y₂⁆ * ⁅r₁, r₂⁆ := by
-  set d := ⁅r₁, r₂⁆ with hd
-  have h3 : Commute y₁ d := by
-    rw [hd, commutatorElement_def]
-    exact ((h₁₁.mul_right h₁₂).mul_right h₁₁.inv_right).mul_right h₁₂.inv_right
-  have h4 : Commute y₂ d := by
-    rw [hd, commutatorElement_def]
-    exact ((h₂₁.mul_right h₂₂).mul_right h₂₁.inv_right).mul_right h₂₂.inv_right
-  have k1 : r₁ * y₂ * r₁⁻¹ = y₂ := by rw [h₂₁.eq.symm]; group
-  have k2 : r₁ * r₂ * r₁⁻¹ = d * r₂ := by rw [hd, commutatorElement_def]; group
-  have k3 : y₁ * d * y₁⁻¹ = d := by rw [h3.eq]; group
-  have k4 : y₁ * r₂ * y₁⁻¹ = r₂ := by rw [h₁₂.eq]; group
-  have k5 : d * y₂⁻¹ = y₂⁻¹ * d := (h4.symm.inv_right).eq
-  calc ⁅y₁ * r₁, y₂ * r₂⁆
-      = y₁ * ((r₁ * y₂ * r₁⁻¹) * (r₁ * r₂ * r₁⁻¹)) * y₁⁻¹ * r₂⁻¹ * y₂⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = (y₁ * y₂ * y₁⁻¹) * (y₁ * d * y₁⁻¹) * (y₁ * r₂ * y₁⁻¹)
-          * r₂⁻¹ * y₂⁻¹ := by rw [k1, k2]; group
-    _ = (y₁ * y₂ * y₁⁻¹) * (d * y₂⁻¹) := by rw [k3, k4]; group
-    _ = ⁅y₁, y₂⁆ * d := by rw [k5, commutatorElement_def]; group
-
-private theorem fz_mem_sup_of_commute {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    obtain ⟨a', ha', b', hb', rfl⟩ := hz
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have hba : b * a' = a' * b := (hc a' ha' b hb).eq.symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hba]
-      _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have hba : b * a = a * b := (hc a ha b hb).eq.symm
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hba]
 
 private theorem fz_commutator_le_sup (_hzR : z ∈ R) (hTYR : T = Y ⊔ R)
     (hYR : Y ≤ centralizer (R : Set G))

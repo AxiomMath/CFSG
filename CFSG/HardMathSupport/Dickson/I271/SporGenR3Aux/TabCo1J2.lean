@@ -37,10 +37,10 @@ theorem nonempty_mulEquiv_J2_of_relators {G : Type} [Group G]
       simpa [wordProd, J2.r₃L, J2.wL, himg0, himg1, mul_assoc] using h3
   let φ : Sporadic.j2Presentation.Group →* ↥L := presHom Sporadic.j2Presentation img hrel
   have hφ0 : φ (presGen Sporadic.j2Presentation 0) = ⟨u, hu'⟩ := by
-    rw [presHom_presGen Sporadic.j2Presentation img hrel (by rw [J2.generatorCount_eq]; norm_num),
+    rw [presHom_presGen Sporadic.j2Presentation img hrel (by rw [TauCeti.Sporadic.j2Presentation_generatorCount]; norm_num),
       himg0]
   have hφ1 : φ (presGen Sporadic.j2Presentation 1) = ⟨v, hv'⟩ := by
-    rw [presHom_presGen Sporadic.j2Presentation img hrel (by rw [J2.generatorCount_eq]; norm_num),
+    rw [presHom_presGen Sporadic.j2Presentation img hrel (by rw [TauCeti.Sporadic.j2Presentation_generatorCount]; norm_num),
       himg1]
   have hsurj : Function.Surjective φ := by
     refine MonoidHom.range_eq_top.1 ?_

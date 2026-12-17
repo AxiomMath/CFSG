@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreBasic
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Quaternion
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RTwin
+import CFSG.Shared.ClassicalInvolution.Asc77.ModOApi
 
 public section
 
@@ -19,27 +20,6 @@ theorem isQuatSub_of_isSylow2In {K V : Subgroup F} {z : F} (hK : IsClassical2A7 
   obtain ⟨r, hr, ⟨e⟩⟩ := exists_quaternion_sylow_of_witness hK.witness
     (AscL62.sylowOfIsSylow2In'' hV)
   exact ⟨r - 2, by omega, ⟨(Subgroup.subgroupOfEquivOfLe hV.1).symm.trans e⟩⟩
-
-omit [Finite F] in
-theorem forall_comm_of_oddQuotAut_eq_one {K : Subgroup F} {g : F}
-    (hg : g ∈ Subgroup.normalizer (K : Set F)) (h : oddQuotAut K (conjOn K g hg) = 1) :
-    ∀ k ∈ K, ⁅g, k⁆ ∈ oddCoreOf K := by
-  intro k hk
-  have h1 : oddQuotAut K (conjOn K g hg) ((⟨k, hk⟩ : ↥K) : OddQuot K) =
-      ((⟨k, hk⟩ : ↥K) : OddQuot K) := by
-    rw [h]
-    rfl
-  rw [oddQuotAut_mk] at h1
-  have h2 : conjOn K g hg ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹ ∈ classicalInvolutionOddCore ↥K := by
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1,
-      mul_inv_cancel]
-  have hmem : ⁅g, k⁆ ∈ K := by
-    rw [commutatorElement_def]
-    exact K.mul_mem ((Subgroup.mem_normalizer_iff.mp hg k).mp hk) (K.inv_mem hk)
-  refine mem_oddCoreOf_iff.mpr ⟨hmem, ?_⟩
-  convert h2 using 1
-  apply Subtype.ext
-  simp [conjOn_apply, commutatorElement_def]
 
 theorem forall_comm_of_centralizes {K V : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z)
     (hV : IsSylow2In V K) {g : F} (hg : g ∈ Subgroup.normalizer (K : Set F))

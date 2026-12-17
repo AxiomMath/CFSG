@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3LinAlg
 public import Mathlib.LinearAlgebra.Center
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -12,29 +13,6 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 theorem n3_comm_apply {X Y : Module.End F V} (hXY : X * Y = Y * X) (v : V) :
     X (Y v) = Y (X v) := by
   simpa only [mul_apply_eq_comp] using LinearMap.congr_fun hXY v
-
-theorem n3_exists_smul_of_not_li {x y : V} (hx : x ≠ 0) (hxy : ¬LinearIndependent F ![x, y]) :
-    ∃ c : F, y = c • x := by
-  have key : ∃ s t : F, s • x + t • y = 0 ∧ ¬(s = 0 ∧ t = 0) := by
-    by_contra hcon
-    apply hxy
-    rw [LinearIndependent.pair_iff]
-    intro s t hst
-    by_contra hne
-    exact hcon ⟨s, t, hst, hne⟩
-  obtain ⟨s, t, hst, hne⟩ := key
-  have ht : t ≠ 0 := by
-    intro ht0
-    subst ht0
-    rw [zero_smul, add_zero, smul_eq_zero] at hst
-    rcases hst with hs | hs
-    · exact hne ⟨hs, rfl⟩
-    · exact hx hs
-  have h1 : t • y = -(s • x) := eq_neg_iff_add_eq_zero.mpr ((add_comm _ _).trans hst)
-  refine ⟨-(s / t), ?_⟩
-  calc y = t⁻¹ • (t • y) := (inv_smul_smul₀ ht y).symm
-    _ = t⁻¹ • (-(s • x)) := by rw [h1]
-    _ = -(s / t) • x := by rw [smul_neg, smul_smul, neg_smul, div_eq_inv_mul]
 
 theorem n3_not_li_of_smul {x y : V} {c : F} (hc : y = c • x) :
     ¬LinearIndependent F ![x, y] := by
@@ -125,7 +103,7 @@ theorem eig_fixed [FiniteDimensional F V] (h2 : (2 : F) ≠ 0)
     {u : V} (hu0 : u ≠ 0) (hTu : T u = u) : ∃ c : F, g u = c • u := by
   by_cases hli : LinearIndependent F ![u, g u]
   · exact (h.false_of_li_fixed h2 hdim hZ hI hJ hR hT hu0 hTu hli).elim
-  · exact n3_exists_smul_of_not_li hu0 hli
+  · exact dep_pair hu0 hli
 
 theorem eig_eq_of_fixed [FiniteDimensional F V] (h2 : (2 : F) ≠ 0)
     (hdim : Module.finrank F V = 4) (hZ : Z = -1) {g : Module.End F V}
@@ -147,7 +125,7 @@ theorem eig_eq_of_fixed [FiniteDimensional F V] (h2 : (2 : F) ≠ 0)
       linear_combination (norm := module) hac
     have h1 := LinearIndependent.pair_iff.mp hli (a - c) (b - c) hlin
     exact (sub_eq_zero.mp h1.1).trans (sub_eq_zero.mp h1.2).symm
-  · obtain ⟨d, hd⟩ := n3_exists_smul_of_not_li hp0 hli
+  · obtain ⟨d, hd⟩ := dep_pair hp0 hli
     have hga' : g q = a • q := by
       rw [hd, map_smul, hgp]
       module

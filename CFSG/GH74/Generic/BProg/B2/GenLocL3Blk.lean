@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NFFrame
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -115,18 +116,11 @@ theorem pos_01 : pos 0 1 = 1 := rfl
 theorem pos_10 : pos 1 0 = 1 := rfl
 theorem pos_11 : pos 1 1 = 2 := rfl
 
-theorem diag_ne_zero {x : GL (Fin 3) K}
-    (hx : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag) (a : Fin 3) :
-    (x : Matrix (Fin 3) (Fin 3) K) a a ≠ 0 := by
-  have h := GeneralLinearGroup.det_ne_zero x
-  rw [← hx.diagonal_diag, Matrix.det_diagonal] at h
-  exact Finset.prod_ne_zero_iff.1 h a (Finset.mem_univ a)
-
 theorem conjAut_phi_mem {x : GL (Fin 3) K}
     (hx : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag) (i : Fin 2) (g : SL(2, K)) :
     LinearFlag.conjAut 3 K x (phi i g) ∈ (phi i).range := by
   set d : Fin 3 → K := fun a => (x : Matrix (Fin 3) (Fin 3) K) a a with hd
-  have hd0 : ∀ a, d a ≠ 0 := diag_ne_zero hx
+  have hd0 : ∀ a, d a ≠ 0 := apply_self_ne_zero_of_isDiag hx
   have hxd : (x : Matrix (Fin 3) (Fin 3) K) = Matrix.diagonal d := hx.diagonal_diag.symm
   set u : K := d (pos i 0) / d (pos i 1) with hu
   set v : K := d (pos i 1) / d (pos i 0) with hv

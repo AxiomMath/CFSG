@@ -112,7 +112,7 @@ theorem exists_outer_psi : ∃ s : G, (s = D.a * D.w ∨ s = D.a * D.w * D.v) �
         _ = (φ cM * φ (thetaM 1)) ^ 3 := by rw [← hφ_cM, hy]
         _ = (φ (cM * thetaM 1)) ^ 3 := by rw [map_mul]
         _ = φ ((cM * thetaM 1) ^ 3) := by rw [map_pow]
-        _ = φ 1 := by rw [cM_mul_thetaM_one_cubed]
+        _ = φ 1 := by rw [RootData.cM_mul_thetaM_one_cube]
         _ = 1 := by rw [map_one]
     rwa [D.toSwapData.ker_d, sl5_mem_center_iff] at hker
   have hy3 : y ≠ hM * cM := by

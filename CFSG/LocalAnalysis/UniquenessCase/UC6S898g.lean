@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S898f
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898e
 public import CFSG.LocalAnalysis.UniquenessCase.UCK898b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,12 +23,6 @@ variable {G : Type} [Group G] [Finite G]
     ∀ X : Subgroup G, X ≤ L → Nat.card X = 7 → ¬ IsStronglyPEmbedded 7 D.M →
       ∀ E : Subgroup G, E ≤ L → IsElemAbelian 3 E → Nat.card E = 3 ^ 2 → rankThreeGamma 1 3 E ≤ D.M
 
-theorem mulAut_pow_fix {X : Type*} [Group X] {α : MulAut X} {e : X} (h : α e = e) (k : ℕ) :
-    (α ^ k) e = e := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 omit [Finite G] in
 theorem rho_fix_of_generator {L B : Subgroup G} {b₀ : G} (hbN : b₀ ∈ normalizer (L : Set G))
     (hBN : B ≤ normalizer (L : Set G)) (hgen : ∀ b ∈ B, ∃ k : ℕ, b₀ ^ k = b) {Eb : Subgroup (Bar2 L)}
@@ -36,33 +33,7 @@ theorem rho_fix_of_generator {L B : Subgroup G} {b₀ : G} (hbN : b₀ ∈ norma
   have hm : (⟨b, hBN hb⟩ : ↥(normalizer (L : Set G))) = ⟨b₀, hbN⟩ ^ k :=
     Subtype.ext (by rw [Subgroup.coe_pow]; exact hk.symm)
   rw [hm, map_pow]
-  exact mulAut_pow_fix (hEb e he) k
-
-omit [Finite G] in
-theorem mem_map_conj_iff {H : Subgroup G} (g w : G) :
-    w ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ H := by
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro h
-    exact ⟨g⁻¹ * w * g, h, by group⟩
-
-omit [Finite G] in
-theorem normalizer_map_conj_le {A M : Subgroup G} (g : G) (h : normalizer (A : Set G) ≤ M) :
-    normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤
-      M.map (MulAut.conj g).toMonoidHom := by
-  intro n hn
-  rw [mem_map_conj_iff]
-  apply h
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro x
-  have h1 := hn (g * x * g⁻¹)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at h1
-  have e1 : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  have e2 : g⁻¹ * (n * (g * x * g⁻¹) * n⁻¹) * g = g⁻¹ * n * g * x * (g⁻¹ * n * g)⁻¹ := by group
-  rw [e1, e2] at h1
-  exact h1
+  exact Quasithin.F112Crit.autPow_apply_eq (hEb e he) k
 
 theorem res_of_inputs (D : Data G) (hSg : SigmaStd D) (h846 : UC22.F08.R846 D) (hCen : UCK.U3Center)
     (hFI : UCK.U3FixInner) (hFF : UCK.U3FixField) (hI3 : UCK.U3Fix3Inner) (hF3 : UCK.U3Fix3Field)
@@ -129,7 +100,7 @@ theorem res_of_inputs (D : Data G) (hSg : SigmaStd D) (h846 : UC22.F08.R846 D) (
         intro a ha x hx
         obtain ⟨a₀, ha₀, rfl⟩ := ha
         have hy₀ : g⁻¹ * x * g ∈ Y := by
-          refine (mem_map_conj_inv g _).2 ?_
+          refine (mem_conjMap_iff g _).2 ?_
           have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
           rw [this]
           exact hx

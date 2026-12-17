@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AltBlocksM
 public import Mathlib.GroupTheory.Sylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionN1Common
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -20,12 +22,6 @@ private theorem shiftB_inv_apply (p : ℕ) (j : Fin p) (x : ZMod p) :
     (shiftB p)⁻¹ (j, x) = ((finRotate p).symm j, x) :=
   rfl
 
-private theorem finRotate_pow_eq_one {p : ℕ} (hp : 2 ≤ p) : finRotate p ^ p = 1 := by
-  have h := (isCycle_finRotate_of_le hp).orderOf
-  rw [support_finRotate_of_le hp, Finset.card_univ, Fintype.card_fin] at h
-  have h' := pow_orderOf_eq_one (finRotate p)
-  rwa [h] at h'
-
 private theorem shiftB_pow_eq_one {p : ℕ} (hp : 2 ≤ p) : shiftB p ^ p = 1 := by
   have key : ∀ k : ℕ, ∀ (j : Fin p) (x : ZMod p),
       (shiftB p ^ k) (j, x) = ((finRotate p ^ k) j, x) := by
@@ -38,7 +34,7 @@ private theorem shiftB_pow_eq_one {p : ℕ} (hp : 2 ≤ p) : shiftB p ^ p = 1 :=
         pow_succ (finRotate p) k, Equiv.Perm.mul_apply]
   refine Equiv.ext ?_
   rintro ⟨j, x⟩
-  simp [key, finRotate_pow_eq_one hp]
+  simp [key, finRotate_pow_self hp]
 
 private theorem shiftB_conj_transl (p : ℕ) (f : Fin p → ZMod p) :
     shiftB p * transl f * (shiftB p)⁻¹ = transl (f ∘ (finRotate p).symm) := by
@@ -131,14 +127,6 @@ private theorem isPGroup_base {k p m : ℕ} :
   simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
   rw [← hf, baseHom_pow_eq_one]
 
-private theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {p : ℕ} {x : G}
-    (hx : x ^ p = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← hz, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 private abbrev cShift (p m : ℕ) [NeZero p] : Equiv.Perm (Ω p p m) :=
   blockPerm (transl (Pi.single (0 : Fin p) (1 : ZMod p) : Fin p → ZMod p))
 
@@ -205,7 +193,7 @@ private theorem exists_noncomm_pGroup_block {p m : ℕ} [NeZero p] (hp : p.Prime
     Subgroup.zpowers_le.2 bShift_mem_normalizer
   have hH : IsPGroup p (base (k := p) (p := p) (m := m) ⊔ Subgroup.zpowers (bShift p m) :
       Subgroup (Equiv.Perm (Ω p p m))) :=
-    IsPGroup.to_sup_of_normal_left' hN (isPGroup_zpowers_of_pow (bShift_pow_eq_one hp.two_le)) hbN
+    IsPGroup.to_sup_of_normal_left' hN (isPGroup_zpowers_four (bShift_pow_eq_one hp.two_le)) hbN
   refine ⟨⟨cShift p m, cShift_mem_alt hodd⟩, ⟨bShift p m, bShift_mem_alt hp hodd⟩,
     ((base (k := p) (p := p) (m := m) ⊔ Subgroup.zpowers (bShift p m) :
       Subgroup (Equiv.Perm (Ω p p m)))).comap (alternatingGroup (Ω p p m)).subtype,

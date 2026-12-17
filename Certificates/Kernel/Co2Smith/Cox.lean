@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co2Smith.Mark
 public import Certificates.Kernel.Co2Smith.CoxK
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -55,19 +56,11 @@ theorem path_eq {a b c d e : Nat} (ha : a < 15) (hb : b < 15) (hc : c < 15) (hd 
   rw [relTab_get ha hb, relTab_get hb hc, relTab_get hc hd, relTab_get hd he, comTab_get ha hc,
     comTab_get ha hd, comTab_get ha he, comTab_get hb hd, comTab_get hb he, comTab_get hc he]
 
-theorem all_congr_mem {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-
 theorem conjPath_eq (G : Nat) (p : List Nat) :
     glMkConjPath glMkT (unpackR 22 G) p = conjPathK TP G p := by
   unfold glMkConjPath conjPathK
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro i hi
   rw [List.mem_range] at hi
   by_cases hp : p[i]! < 15

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R56a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4ModelOut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R53
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -36,9 +37,9 @@ theorem s16c4_r56_core (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G}
     (hB : B ∈ E3.gammaSet V 1 D.M) {g : G} (hBg : B ≤ conjSubgroup V g)
     (hVg : ¬ V ≤ conjSubgroup D.M g) : False := by
   have hBel : IsElemAbelian 2 B :=
-    B2F.isElemAbelian_mono hBg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hBg (E3.isElemAbelian_conjSubgroup hV g)
   have hE2 : IsElemAbelian2 (barSub V₀ V hV B) := isElemAbelian2_barSub hV hBel
-  have hE2' : IsPGroup 2 (barSub V₀ V hV B) := E3.isPGroup_of_isElemAbelian2 hE2
+  have hE2' : IsPGroup 2 (barSub V₀ V hV B) := IsElemAbelian2.isPGroup hE2
   have hEN : barSub V₀ V hV B ≤
       normalizer (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))) :=
     (barSub_mono V₀ V hV hB.1).trans (F.Mbar_le_normalizer hS)

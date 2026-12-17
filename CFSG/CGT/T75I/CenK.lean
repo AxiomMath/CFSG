@@ -6,6 +6,7 @@ public import CFSG.CGT.T75I.CenBasic
 public import CFSG.CGT.T75I.CenCM
 public import CFSG.CGT.T75I.CenX1
 public import CFSG.CGT.T75I.DMax
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_fixed_in_X₁ [Finite G] [hN : ((cfgM T T₁).subgroupOf (T ⊔ T
     rw [this]
     exact hmM
   refine exists_fixed_of_odd_index (X := T ⊔ T₁) (A := cfgM T T₁)
-    (fun a ha => elemAbelian_mul_self hMab ha) (fun a ha b hb => elemAbelian_mul_comm hMab ha hb)
+    (fun a ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hMab ha) (fun a ha b hb => elemAbelian_mul_comm hMab ha hb)
     (fun x hx a ha => hS.cfg.conj_mem_cfgM hx ha) hu
     (S := ((T.subgroupOf (T ⊔ T₁)).map
       (QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)))).comap
@@ -223,7 +224,7 @@ theorem odd_index_stabilizer (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (hc : Se
       calc s * (h : G) * x₀ = ((s * (h : G)) * x₀ * (s * (h : G))⁻¹) * (s * (h : G)) := by group
         _ = x₀ * (s * (h : G)) := by rw [hgx₀]))
   have hk'C : (s * (h : G)) * k * (s * (h : G))⁻¹ ∈ Subgroup.centralizer (T : Set G) :=
-    conj_mem_centralizer hgNT hkT
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgNT hkT
   have hk'C₁ : (s * (h : G)) * k * (s * (h : G))⁻¹ ∈ Subgroup.centralizer (T₁ : Set G) := by
     refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
     have hy' : (s * (h : G))⁻¹ * y * (s * (h : G)) ∈ T₁ := by
@@ -285,7 +286,7 @@ theorem exists_fixed_point (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (hc : Sec6
     calc (s : G) * k * (s : G)⁻¹ = (k * (s : G)) * (s : G)⁻¹ := by rw [this]
       _ = k := by group
   obtain ⟨t, ht, hfix⟩ := exists_fixed_of_odd_index (X := hSub T (normIn T₁ T)) (A := T)
-    (fun a ha => elemAbelian_mul_self hTab ha) (fun a ha b hb => elemAbelian_mul_comm hTab ha hb)
+    (fun a ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ha) (fun a ha b hb => elemAbelian_mul_comm hTab ha hb)
     (fun x hx a ha => conj_mem_of_mem_normalizer (hSub_le_normalizer' hx) ha) hu hS
     (odd_index_stabilizer h1 h62 h63 hc hhat hkT hkT₁)
   exact ⟨t, ht, hfix⟩
@@ -386,7 +387,7 @@ theorem centralizer_eq_of_ctx (h1 : Sec4NoA) (h57 : Step57) (h62 : Sec62) (h63 :
         (fun y hy => Subgroup.mem_centralizer_singleton_iff.2
           (Subgroup.mem_centralizer_iff.1 hkT₁ y hy))
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hw)
-  have := center_eq_bot_of_simple_nonabelian G hc.hy.nonab
+  have := RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian G hc.hy.nonab
   rw [this, Subgroup.mem_bot] at hcent
   rw [hcent, one_mul]
   exact htT

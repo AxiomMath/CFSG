@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartner
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsXi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseS
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,8 +58,8 @@ theorem false_of_le_of_conj_xi_E6 {L M : Subgroup G} (hLM : L ≤ M) (hZL : cent
       diagramMap TwistTag.E6 K' * h * (diagramMap TwistTag.E6 K')⁻¹)
     (hx : pinnedX TwistTag.E6.tag K' e6HighestRoot 1 ∈ adjointGroup TwistTag.E6.tag K')
     (hφ : φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ = MulAut.conj ⟨_, hx⟩ * η) : False := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK'
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK'
   have hf : 1 ≤ f := one_le_of_natCard_eq_two_pow hK'
   have : Finite (ModGL TwistTag.E6.tag K') := finite_modGL
   set M' := GaloisField 2 (2 * f)
@@ -92,7 +95,7 @@ theorem false_of_le_of_conj_xi_twistedE6 {L M : Subgroup G} (hLM : L ≤ M) (hZL
       diagramMap TwistTag.E6 K₂ * h * (diagramMap TwistTag.E6 K₂)⁻¹)
     (hx : pinnedX TwistTag.E6.tag K₂ e6HighestRoot 1 ∈ graphFixedRootGroup TwistTag.E6 K₂ σ)
     (hφ : φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ = MulAut.conj ⟨_, hx⟩ * η) : False := by
-  have := finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have hf : 1 ≤ f := one_le_of_natCard_eq_two_pow hK
   have : Finite K₂ := Nat.finite_of_card_ne_zero (by rw [hK₂]; positivity)
   have : Finite (ModGL TwistTag.E6.tag K₂) := finite_modGL
@@ -146,7 +149,7 @@ theorem conj_eta_or_conj_xi_of_exhaustion {E : Type} [Field E]
     calc MulAut.conj a * η * (MulAut.conj a * η) = MulAut.conj a * (η * MulAut.conj a) * η := by
           group
       _ = MulAut.conj a * (MulAut.conj (η a) * η) * η := by
-          rw [← mulAut_conj_conj_eq η a, inv_mul_cancel_right]
+          rw [← Fischer.mul_conj_mul_inv η a, inv_mul_cancel_right]
       _ = MulAut.conj a * MulAut.conj (η a) * (η * η) := by group
       _ = MulAut.conj a * MulAut.conj (η a) := by rw [hηη, mul_one]
   have haa : ((a : ModGL TwistTag.E6.tag E) * (η a : ModGL TwistTag.E6.tag E)) = 1 := by
@@ -206,9 +209,9 @@ theorem inner_or_xi_of_mem {G : Type*} [Group G] {G₀ : Subgroup G} {E : Type} 
       MulAut.conj a * η := by
     rw [hAtw]
     calc ψ * (A * MulAut.conj wb) * ψ⁻¹ = (ψ * A * ψ⁻¹) * (ψ * MulAut.conj wb * ψ⁻¹) := by group
-      _ = η * MulAut.conj (ψ wb) := by rw [hψ, mulAut_conj_conj_eq]
+      _ = η * MulAut.conj (ψ wb) := by rw [hψ, Fischer.mul_conj_mul_inv]
       _ = MulAut.conj a * η := by
-          rw [hadef, ← mulAut_conj_conj_eq η (ψ wb)]
+          rw [hadef, ← Fischer.mul_conj_mul_inv η (ψ wb)]
           group
   have hB2 : (MulAut.conj a * η) ^ 2 = 1 := by
     rw [← hB, sq]
@@ -229,7 +232,7 @@ theorem inner_or_xi_of_mem {G : Type*} [Group G] {G₀ : Subgroup G} {E : Type} 
         ψ⁻¹ * (MulAut.conj g)⁻¹ * η * MulAut.conj g * ψ := by
       rw [← hg, ← hB]
       group
-    rw [h1, ← hψ, ← mulAut_conj_conj_eq ψ⁻¹ g⁻¹, map_inv]
+    rw [h1, ← hψ, ← Fischer.mul_conj_mul_inv ψ⁻¹ g⁻¹, map_inv]
     group
   · right
     exact ⟨MulAut.conj g * ψ, by rw [← hg, ← hB]; group⟩
@@ -244,7 +247,7 @@ theorem conj_mem_normalizer_of_mem_normalizer_conjugate_inv {G : Type*} [Group G
   rw [mem_normalizer_iff]
   intro x
   have h1 := mem_normalizer_iff.1 h (g * x * g⁻¹)
-  rw [mem_conjugate_iff_of_mul, mem_conjugate_iff_of_mul, inv_inv] at h1
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at h1
   have e1 : g⁻¹ * (g * x * g⁻¹) * g = x := by group
   have e2 : g⁻¹ * (s * (g * x * g⁻¹) * s⁻¹) * g = (g⁻¹ * s * g) * x * (g⁻¹ * s * g)⁻¹ := by group
   rw [e1, e2] at h1

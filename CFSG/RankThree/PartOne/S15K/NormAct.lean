@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,11 +22,6 @@ theorem actP_apply {I : Subgroup G} {P : Type*} [Group P] (φ : ↥I ≃* P)
 theorem coe_normalizerMonoidHom_apply {I : Subgroup G} (g : ↥(Subgroup.normalizer (I : Set G)))
     (x : ↥I) : ((I.normalizerMonoidHom g x : ↥I) : G) = (g : G) * x * (g : G)⁻¹ := rfl
 
-theorem mulAut_conj_apply' {C : Type*} [Group C] (β : MulAut C) (d : C) :
-    MulAut.conj (β d) = β * MulAut.conj d * β⁻¹ := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem compat_of_actP {I : Subgroup G} {P : Type*} [Group P] (φ : ↥I ≃* P)
     {g : ↥(Subgroup.normalizer (I : Set G))} {t : MulAut P} (ht : actP φ g = t) (x : ↥I) :
     ((MulAut.conj : P →* MulAut P).comp φ.toMonoidHom) (I.normalizerMonoidHom g x) =
@@ -32,6 +29,6 @@ theorem compat_of_actP {I : Subgroup G} {P : Type*} [Group P] (φ : ↥I ≃* P)
   have h1 : φ (I.normalizerMonoidHom g x) = t (φ x) := by rw [← ht, actP_apply]
   simp only [MonoidHom.coe_comp, Function.comp_apply]
   show MulAut.conj (φ (I.normalizerMonoidHom g x)) = t * MulAut.conj (φ x) * t⁻¹
-  rw [h1, mulAut_conj_apply']
+  rw [h1, conj_apply_eq]
 
 end CFSG.RankThree.PartOne.S15K

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42D4Gen
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -43,9 +44,9 @@ theorem conjC_lam (γ e f : K) : Xr d4C γ * lam K e f * (Xr d4C γ)⁻¹ = lam 
     calc Xr d4C γ * Xr d4P e * Xr d4C γ = Xr d4C γ * (Xr d4P e * Xr d4C γ) := by group
       _ = Xr d4C γ * (Xr d4C γ * Xr d4P e * Xr d4H (e * γ)) := by rw [h]
       _ = (Xr d4C γ * Xr d4C γ) * Xr d4P e * Xr d4H (e * γ) := by group
-      _ = _ := by rw [Xr_mul_self, one_mul]
+      _ = _ := by rw [QuasithinUnique.Lin2.D4Exam.d4_mul_self, one_mul]
   simp only [lam]
-  rw [conj_mul2, e1, hCH.eq, mul_inv_cancel_right, mul_assoc, ← pinnedX_add, add_comm (e * γ)]
+  rw [aux_conj_mul, e1, hCH.eq, mul_inv_cancel_right, mul_assoc, ← pinnedX_add, add_comm (e * γ)]
 
 theorem conjNC_lam (γ e f : K) :
     Xr (-d4C) γ * lam K e f * (Xr (-d4C) γ)⁻¹ = lam K (e + γ * f) f := by
@@ -53,7 +54,7 @@ theorem conjNC_lam (γ e f : K) :
   have e1 := conj_pinnedX_of_sum (K := K) (α := -d4C) (β := d4H) (γ := d4P) (by decide +kernel)
     γ f
   simp only [lam]
-  rw [conj_mul2, hNP.eq, mul_inv_cancel_right, e1, ← mul_assoc, ← pinnedX_add]
+  rw [aux_conj_mul, hNP.eq, mul_inv_cancel_right, e1, ← mul_assoc, ← pinnedX_add]
 
 theorem conj3_lam (γ γ' γ'' e f : K) :
     (Xr d4C γ * Xr (-d4C) γ' * Xr d4C γ'') * lam K e f *

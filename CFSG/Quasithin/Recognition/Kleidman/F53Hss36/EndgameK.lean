@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.EndgameE1
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,21 +18,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem Iv_smul (g : ↥(H ⊔ M)) (ν : Geo H M) : Iv (g • ν) = conjSub (g : G) (Iv ν) := by
-  unfold Iv
-  apply le_antisymm
-  · rw [le_conjSub_iff]
-    refine le_iInf₂ fun δ hδ => ?_
-    rw [← le_conjSub_iff, ← Vn_smul]
-    exact iInf₂_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs (g • ν)) => Vn δ) (g • δ)
-      ((smul_adj g).mpr hδ)
-  · refine le_iInf₂ fun δ hδ => ?_
-    obtain ⟨δ', rfl⟩ : ∃ δ', δ = g • δ' := ⟨g⁻¹ • δ, by simp⟩
-    have hδ' : δ' ∈ nbrs ν := (smul_adj g).mp hδ
-    rw [Vn_smul]
-    exact conjSub_mono _ (iInf₂_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs ν) => Vn δ) δ' hδ')
-
 namespace Ctx
 
 variable {α β α' : Geo H M} (C : Ctx H M S α β α')
@@ -40,7 +27,7 @@ include C
 theorem card_Iv_eq {ν ν' : Geo H M} (hν : vtype ν = true) (hν' : vtype ν' = true) :
     Nat.card (Iv ν') = Nat.card (Iv ν) := by
   obtain ⟨g, rfl⟩ := exists_smul_of_vtype_eq (δ := ν) (δ' := ν') (by rw [hν, hν'])
-  rw [Iv_smul, card_conjSub]
+  rw [Iv_smul, Loc442Q.card_conjSub_eq]
 
 theorem le_Vn_of_normal {ν μ δ : Geo H M} (hμ : μ ∈ nbrs ν) (hδ : δ ∈ nbrs ν)
     {T : Subgroup G} (hT : stab ν ≤ Subgroup.normalizer (T : Set G)) (hTV : T ≤ Vn μ) :
@@ -65,15 +52,15 @@ theorem stab_le_normalizer_RZ (h6 : Claim6Spec H M S) (P : CritPath α β α')
   set T := ⁅Vn β, Vn α'⁆ ⊔ Zv P.γ with hT
   have hET : stab α' ⊓ stab P.γ ≤ Subgroup.normalizer (T : Set G) := by
     intro g hg
-    have h1 := h6 C (mem_nbrs_comm hα') (C.Vn_beta_le_Qv_P_γ P) hg
+    have h1 := h6 C (S42B1.nbrs_symm hα') (C.Vn_beta_le_Qv_P_γ P) hg
     have h2 := stab_le_normalizer_Zv C.hA P.γ hg.2
-    have h3 := mem_normalizer_sup' h1 h2
+    have h3 := mem_normalizer_sup_of_mem h1 h2
     have e : ⁅Vn β, Vn α'⁆ ⊔ Zv α' ⊔ Zv P.γ = T := by
       rw [hT, sup_assoc, sup_eq_right.mpr hZα'γ]
     rwa [e] at h3
   have hWT : Wnn β ≤ Subgroup.normalizer (T : Set G) := by
     intro w hw
-    refine mem_normalizer_sup' ?_ (stab_le_normalizer_Zv C.hA P.γ (h7 hw))
+    refine mem_normalizer_sup_of_mem ?_ (stab_le_normalizer_Zv C.hA P.γ (h7 hw))
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
@@ -106,15 +93,15 @@ theorem lemmaK (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Claim6Spec 
   have hb := C.hb5
   have hvγ := C.vtype_P_γ P
   have hα' : α' ∈ nbrs P.γ := P.γ_adj (by omega)
-  have hδγ : P.δ ∈ nbrs P.γ := mem_nbrs_comm (P.δ_adj (by omega))
+  have hδγ : P.δ ∈ nbrs P.γ := S42B1.nbrs_symm (P.δ_adj (by omega))
   have hWα := (C.e1 h4 h5 P h7).1
   have hN := C.stab_le_normalizer_RZ h6 P h7 hWα
   have hTV : ⁅Vn β, Vn α'⁆ ⊔ Zv P.γ ≤ Vn α' :=
-    sup_le C.R_le_Vn_alpha' (Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hα'))
+    sup_le C.R_le_Vn_alpha' (Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hα'))
   have hRδ : ⁅Vn β, Vn α'⁆ ≤ Vn P.δ :=
     le_sup_left.trans (C.le_Vn_of_normal hα' hδγ hN hTV)
   have hZα'γ : Zv α' ≤ Zv P.γ := C.Zv_le_Zv_of_mem_nbrs hvγ hα'
-  have hZI : Zv P.γ ≤ Iv P.γ := le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hε)
+  have hZI : Zv P.γ ≤ Iv P.γ := le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hε)
   have hle : ⁅Vn β, Vn α'⁆ ⊔ Zv α' ≤ Iv P.γ := by
     refine sup_le ?_ (hZα'γ.trans hZI)
     rw [← C.Iv_P_γ_eq P]
@@ -136,7 +123,7 @@ theorem lemmaK (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Claim6Spec 
     refine fun z hz => Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
-    exact isElemAbelian_comm (isElemAbelian_Vn C.hA C.hb3 α') (C.R_le_Vn_alpha' hr)
+    exact StandardType.a8nr_comm_of_mem (isElemAbelian_Vn C.hA C.hb3 α') (C.R_le_Vn_alpha' hr)
       (Zv_le_Vn_self C.hA α' hz)
   have hcard : Nat.card (⁅Vn β, Vn α'⁆ ⊔ Zv α' : Subgroup G) =
       2 * Nat.card (⁅Vn β, Vn α'⁆ : Subgroup G) := by

@@ -148,7 +148,7 @@ theorem orthogonal_derived_lieModel {k W : Type} [Field k] [Finite k] [AddCommGr
   have : IsSimpleGroup (ProjOrthDerived Q₀) :=
     (LieType.Simplicity.fam_classical_converse _ ⟨τ', n', p, e, hstated⟩).2.2
   obtain ⟨eP⟩ := nonempty_centerQuotient_equiv_projOrthDerived Q₀ hq
-  exact ⟨hq, τ', n', hadm, LieType.CurtisTits.lieModel_of_mulEquiv eP.symm
+  exact ⟨hq, τ', n', hadm, Blueprint.LieModel.of_mulEquiv eP.symm
     (Or.inl ⟨htag, hstated⟩)⟩
 
 end CFSG.ComponentClassification.CatLeafProof

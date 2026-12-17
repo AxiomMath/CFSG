@@ -124,9 +124,9 @@ theorem nontrivial_autSec {L : Subgroup (MulAut V)} {W : Subgroup V}
   by_contra hnt
   rw [not_nontrivial_iff_subsingleton] at hnt
   obtain ⟨hinv, hcomm, hlt, -⟩ := mem_irrPlus_top_iff.1 hW
-  have hLW : L ≤ stabSub W := B1.le_stabSub_of_invariant hinv
+  have hLW : L ≤ stabSub W := le_stabSub_of_forall hinv
   have hLZ : L ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hinv (isInv_fixV L))
+    le_stabSub_of_forall (isInv_inf hinv (isInv_fixV L))
   have hgens : commSub W L ≤ W ⊓ fixV L := by
     rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, w, hw, rfl⟩
@@ -173,8 +173,8 @@ omit [Finite V] in
 theorem stab_of_irr {L : Subgroup (MulAut V)} {W : Subgroup V} (hW : W ∈ IrrPlus L (⊤ : Subgroup V)) :
     L ≤ stabSub W ∧ L ≤ stabSub (W ⊓ fixV L) := by
   obtain ⟨hinv, -, -, -⟩ := mem_irrPlus_top_iff.1 hW
-  exact ⟨B1.le_stabSub_of_invariant hinv,
-    B1.le_stabSub_of_invariant (isInv_inf hinv (isInv_fixV L))⟩
+  exact ⟨le_stabSub_of_forall hinv,
+    le_stabSub_of_forall (isInv_inf hinv (isInv_fixV L))⟩
 
 theorem binaryNaturalSL_of_case1 (hD3 : AsB69NoOddCoverSL2) {X L : Subgroup (MulAut V)}
     (hO2 : pCoreOf 2 X = ⊥) (hL : CFSG.Open.IsComponentOf L X) {W : Subgroup V}

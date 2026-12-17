@@ -10,14 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 namespace TwelveRanksNotLe
 
-theorem pRank_top_le_of_not_dvd_card {G : Type} [Group G] [Finite G] {p k : ℕ} (hp : p.Prime)
-    (h : ¬ p ^ (k + 1) ∣ Nat.card G) : Open.pRank p (⊤ : Subgroup G) ≤ k := by
-  by_contra hk
-  obtain ⟨E, -, -, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (⊤ : Subgroup G)
-  refine h ((pow_dvd_pow p (not_le.1 hk)).trans ?_)
-  rw [← hcard]
-  exact Subgroup.card_subgroup_dvd_card E
-
 theorem four_le_pRank_three_of_isLieOver_D {Y : Type} [Group Y] [Finite Y] {r : ℕ}
     (h : IsLieOver Y (.D r) 2 1) : 4 ≤ Open.pRank 3 (⊤ : Subgroup Y) := by
   obtain ⟨⟨d, hv⟩, ⟨q, hqp, -, hd⟩, ⟨e⟩⟩ := h

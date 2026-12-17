@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.SeitzGeneration.ExcSeitzGaps
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -195,7 +196,7 @@ theorem seitzExcHighThreeF4_of_native {ε : ℕ} (h : F4ThreeNative ε) :
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
   have hring : ringChar K = q.p := ringChar.eq K q.p
   refine planeGen_of_native_closure_of_not_normalizes (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => h K (by rw [hKq]; exact hmod) E₀ h1 h2
       (fun ⟨R, hR1, hRp, hRn⟩ => h3 ⟨R, hR1, hRp, fun g hg =>
         (map_conj_eq_iff_mem_normalizer R g).2 (hRn hg)⟩))
@@ -233,7 +234,7 @@ theorem seitzExcHighThree_of_allParabolic {τ : Tag} {c : PrimePower → LieType
       (Nat.prime_three.dvd_of_dvd_pow hd))
   exfalso
   have hinj : Function.Injective (MulAut.conj : Cat ⟨c q, hv⟩ →* MulAut (Cat ⟨c q, hv⟩)) :=
-    conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
+    conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
   set E₀C : Subgroup (Cat ⟨c q, hv⟩) := E.comap (MulAut.conj : _ →* MulAut (Cat ⟨c q, hv⟩))
     with hE₀C
   have hmap : E₀C.map (MulAut.conj : _ →* MulAut (Cat ⟨c q, hv⟩)) = E :=
@@ -281,7 +282,7 @@ theorem seitzExcHighThreeTwE6_of_native {ε : ℕ} (h : TwE6ThreeNative ε) :
     (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have hring : ringChar K = q.p := ringChar.eq K q.p
   refine planeGen_of_native_closure_of_not_normalizes (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot
+    (conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot
       (center_graphFixedRootGroup_eq_bot σ.surjective)))
     (fun E₀ h1 h2 h3 => h _ K σ hK hσ (by rw [← TauCeti.PrimePower.card_def]; exact hmod) E₀ h1 h2
       (fun ⟨R, hR1, hRp, hRn⟩ => h3 ⟨R, hR1, hRp, fun g hg =>
@@ -312,7 +313,7 @@ theorem seitzExcHighThreeE6_of_native {ε : ℕ} (h : E6ThreeNative ε) :
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 q hv
   have hring : ringChar K = q.p := ringChar.eq K q.p
   refine planeGen_of_native_closure_of_not_normalizes (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => h K (by rw [hKq]; exact hmod) E₀ h1 h2
       (fun ⟨R, hR1, hRp, hRn⟩ => h3 ⟨R, hR1, hRp, fun g hg =>
         (map_conj_eq_iff_mem_normalizer R g).2 (hRn hg)⟩))

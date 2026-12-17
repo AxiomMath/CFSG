@@ -43,7 +43,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Monster.B.Co2 in
-theorem certificate3026 : Native.dataCheck = true := CertificateChecks.Batch3026.dataCheck_eq_true
-
 end Certificates

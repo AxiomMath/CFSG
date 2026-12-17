@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S13820AutG2a
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
 public import CFSG.Quasithin.H13.A6S13820AutL3b
 public import CFSG.Quasithin.H13.A6S13820AutT
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -136,7 +137,7 @@ theorem cube_fix20 {K : Type} [Field K] {C : Subgroup ↥(adjointGroup Tag.G2 K)
       Units.map σ.toRingHom.toMonoidHom s₁ = s₁ ∧ Units.map σ.toRingHom.toMonoidHom s₂ = s₂)
     (a : Kˣ) : σ ((a : K) ^ 3) = (a : K) ^ 3 := by
   have hmem := mem_normalizer_U20 (c := torHom20 (a, 1)) (tor20_mem_torusGroup a 1)
-  have h3 := pow_three_mem20 hCn hidx hmem
+  have h3 := pow_three_mem hCn hidx hmem
   rw [← map_pow, Prod.pow_mk, one_pow] at h3
   have h4 := (hfix _ h3 (a ^ 3) 1 rfl).1
   have h5 := congrArg Units.val h4
@@ -146,16 +147,6 @@ end Torus
 
 section NormalForm
 
-
-theorem isSylowTwoOf_U20 {K : Type} [Field K] [Finite K] [CharP K 2] :
-    IsSylowTwoOf ((posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hp, hi⟩ := isPGroup_and_not_dvd_index 2
-    (posUnipotent_le_adjointGroup (τ := Tag.G2) (K := K)) card_posUnipotent
-  refine ⟨le_top, hp, ?_⟩
-  rwa [show (((posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)).subgroupOf ⊤).index =
-    ((posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)).relIndex ⊤ from rfl,
-    Subgroup.relIndex_top_right]
 
 theorem mem_borel_of20 {K : Type} [Field K] {α : MulAut ↥(adjointGroup Tag.G2 K)}
     {g : ↥(adjointGroup Tag.G2 K)} {σ : K ≃+* K}
@@ -244,7 +235,7 @@ theorem autBorelG2_20 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n)
     ∃ g, α = MulAut.conj g := by
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK
   have : Finite (ModGL Tag.G2 K) := finite_modGL
-  obtain ⟨x, hx⟩ := exists_map_conj_eq20 h.1 (isSylowTwoOf_U20 (K := K))
+  obtain ⟨x, hx⟩ := F431.U42.exists_conj_isSylowTwoOf_top h.1 (SBd8.g2Std_isSylowTwoOf (F := K))
   have h' := borelAut_mulEquiv20 (MulAut.conj x) h
   rw [hx] at h'
   exact (inner_congr_iff20 (MulAut.conj x) α).1 (autBorelG2U20 hn hK h')

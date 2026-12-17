@@ -8,6 +8,12 @@ import CFSG.Certificates.Kernel.BfsPinBaseSound
 import all CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.LocalCompPinSnd.Conj
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 namespace CFSG.KC.LocalComp.Pin
 
@@ -37,11 +43,11 @@ theorem PinF.step (P : PinF n w ng N G T gens) {j h : Nat} (hj : j < ng) (hh : h
     leftStep n gens j (unpack n w (T h)) = unpack n w (pcomp n w (mask w) (G j) (T h)) := by
   unfold leftStep
   rw [P.bind j hj]
-  exact comp_unpack (P.canG j hj) (P.canT h hh)
+  exact KD.LQT.HO.comp_unp (P.canG j hj) (P.canT h hh)
 
 theorem PinF.uinj (P : PinF n w ng N G T gens) {a b : Nat} (ha : a < N) (hb : b < N)
     (e : unpack n w (T a) = unpack n w (T b)) : a = b :=
-  P.inj a ha b hb (unpack_inj (P.canT a ha) (P.canT b hb) e)
+  P.inj a ha b hb (L34KSnd.unpack_inj' (P.canT a ha) (P.canT b hb) e)
 
 theorem pin_inner (P : PinF n w ng N G T gens) {h j c : Nat} (hh : h < c) (hj : j < ng)
     {s : St} (hI : PInv n w ng gens T c s)
@@ -325,23 +331,6 @@ theorem enumBFS_of_bfsK {n w ng N cap : Nat} {G T E S : Nat → Nat} {gens : Arr
       obtain ⟨a1, a2, a3⟩ := htr i hi h0
       exact ⟨⟨a1, a2⟩, a3⟩
 
-theorem orbitBFS_of_bfsCK {n w ng N cap X : Nat} {G GI T E S : Nat → Nat} {gens ginv : Array Tab}
-    {x : Tab} (hs : gens.size = ng) (hsi : ginv.size = ng)
-    (hg : ∀ k < ng, gens[k]! = unpack n w (G k)) (hgi : ∀ k < ng, ginv[k]! = unpack n w (GI k))
-    (hx : x = unpack n w X) (hk : bfsCK n w ng G GI X N T E S = true) (hf : N ≤ cap) :
-    treeOK (conjStep n gens ginv) gens.size x (orbitBFS n gens ginv x cap) = true ∧
-      (orbitBFS n gens ginv x cap).tabs = Array.ofFn (n := N) fun i => unpack n w (T i.val) :=
-  CFSG.KC.LocalComp.PinSnd.orbit_of_bfsCK hs hsi hg hgi hx hk hf
-
-theorem notin_notB_eq_false {b : Bool} (h : CFSG.KLie.CT.notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem notin_getElem_ofFn {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {k : Nat}
-    (hk : k < m) : (Array.ofFn f)[k]! = f ⟨k, hk⟩ := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
-
 theorem notInOK_of_K {n w N X : Nat} {T : Nat → Nat} {x : Tab} (hx : x = unpack n w X)
     (h : notInK n w N T X = true) :
     notInOK (Array.ofFn (n := N) fun i => unpack n w (T i.val)) x = true := by
@@ -356,16 +345,12 @@ theorem notInOK_of_K {n w N X : Nat} {T : Nat → Nat} {x : Tab} (hx : x = unpac
   intro k hk
   rw [List.mem_range] at hk
   have e : (Array.ofFn (n := N) fun i => unpack n w (T i.val))[k]! = unpack n w (T k) :=
-    notin_getElem_ofFn (fun i : Fin N => unpack n w (T i.val)) hk
+    GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun i : Fin N => unpack n w (T i.val)) hk
   obtain ⟨hTk, hnB⟩ := (CFSG.KS.bAnd_iff _ _).1 (hpt k hk)
-  have hbf : Nat.beq (T k) X = false := notin_notB_eq_false hnB
+  have hbf : Nat.beq (T k) X = false := CertificateChecks.KernelCo2W11.ob_notB hnB
   have hne : unpack n w (T k) ≠ unpack n w X := fun heq =>
-    Nat.ne_of_beq_eq_false hbf (CFSG.KS.PEnum.unpack_inj hTk hX heq)
+    Nat.ne_of_beq_eq_false hbf (L34KSnd.unpack_inj' hTk hX heq)
   simp only [e, beq_false_of_ne hne, Bool.not_false]
-
-theorem cover_getElem!_ofFn {α : Type*} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  simp [hi]
 
 theorem cover_size_of_K {n w L : Nat} {NL : Nat → Nat} {OT : Nat → Nat → Nat}
     {O : Array Enum}
@@ -381,7 +366,7 @@ theorem cover_found_of_K {n w L : Nat} {T NL : Nat → Nat} {OT : Nat → Nat �
       (unpack n w (T k)) = true := by
   rw [CFSG.KS.PEnum.found_indexOf_iff]
   refine ⟨p, by rw [cover_size_of_K hO hl]; exact hp, ?_⟩
-  rw [hO l hl, cover_getElem!_ofFn _ hp]
+  rw [hO l hl, getElem!_ofFn_lt _ hp]
   exact congrArg (unpack n w) e
 
 theorem coverAllOK_of_K {n w N L : Nat} {T : Nat → Nat} {NL : Nat → Nat} {OT : Nat → Nat → Nat}
@@ -394,16 +379,16 @@ theorem coverAllOK_of_K {n w N L : Nat} {T : Nat → Nat} {NL : Nat → Nat} {OT
     CFSG.Sporadic.SmallOddCore.coverAllOK (Array.ofFn (n := N) fun i => unpack n w (T i.val)) O =
       true := by
   simp only [CFSG.Sporadic.SmallOddCore.coverAllOK,
-    CFSG.ComponentClassification.PSL3Four.allBelow_eq_true,
-    CFSG.ComponentClassification.PSL3Four.anyBelow_eq_true, Array.size_ofFn]
+    BfsReplay.allBelow_iff,
+    MaxD2.anyBelow_iff, Array.size_ofFn]
   intro k hk
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 (CFSG.KS.allN_spec h k hk)
   obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
   simp only [Nat.blt_eq] at h1 h2
   have hlO : Nat.land (C k) (nat_lit 65535) < O.size := by rw [hL]; exact h1
   refine ⟨Nat.land (C k) (nat_lit 65535), hlO, ?_⟩
-  rw [CFSG.Sporadic.SmallOddCore.getElem!_map_eq (fun e => CFSG.PSL3Four.Native.indexOf e.tabs) O hlO,
-    cover_getElem!_ofFn _ hk]
+  rw [getElem!_map_of_lt (fun e => CFSG.PSL3Four.Native.indexOf e.tabs) O hlO,
+    getElem!_ofFn_lt _ hk]
   exact cover_found_of_K hO h1 h2 (Nat.eq_of_beq_eq_true h3)
 
 end CFSG.KC.LocalComp.Pin

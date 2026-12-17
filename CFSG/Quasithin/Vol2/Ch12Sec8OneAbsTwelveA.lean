@@ -28,7 +28,7 @@ theorem card_hat {A : Subgroup G} (hAU : A ≤ U) :
     { toFun := fun e => Multiplicative.ofAdd (D.π (e : G))
       map_one' := by
         show Multiplicative.ofAdd (D.π (1 : G)) = 1
-        rw [π_one D, ofAdd_zero]
+        rw [HatModelU.π_one D, ofAdd_zero]
       map_mul' := fun e e' => by
         show Multiplicative.ofAdd (D.π ((e : G) * (e' : G))) =
           Multiplicative.ofAdd (D.π (e : G)) * Multiplicative.ofAdd (D.π (e' : G))

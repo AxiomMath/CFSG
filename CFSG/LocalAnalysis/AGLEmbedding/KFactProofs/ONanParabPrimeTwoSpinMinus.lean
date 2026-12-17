@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSpinMinus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Assembly.LowTwoRank CFSG.AGLEmbedding.ParabHub CFSG.LieType.Universal
   CFSG.LieType.Steinberg CFSG.LieType.Steinberg.CentralExt CFSG.LieType.CurtisTits
   CFSG.LieType.RootSystem
 open scoped commutatorElement
-
-private theorem not_dvd_of_dvd_two_mul_three {m a b p : ℕ} (hm : m ∣ 2 ^ a * 3 ^ b)
-    (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ m := by
-  intro h
-  rcases (Nat.Prime.dvd_mul hp).1 (h.trans hm) with h2 | h3
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2)
-    omega
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h3)
-    omega
 
 section Rels
 
@@ -67,7 +60,7 @@ theorem rankOne_perfect_of_rankOneRels {D : UniversalRootDatum K} {i : Fin D.ran
       rw [SetLike.mem_coe, hya]
       exact Subgroup.commutator_mem_commutator hh
         (hL ▸ Subgroup.subset_closure (Or.inr ⟨_, rfl⟩))
-  exact le_antisymm (commutator_self_le _) (hL.le.trans key)
+  exact le_antisymm (Subgroup.commutator_le_self _) (hL.le.trans key)
 
 end Rels
 
@@ -83,7 +76,7 @@ theorem spinMinus_long_card (hF : Nat.card F = 2) {k : Fin (n - 1)} (hk : k.val 
   let e : ↥(rankOne (minusDatum n hirr).rootGroup k) ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (MulEquiv.subgroupCongr (rankOne_minusRootGroup_of_lt n hirr hk)).trans
       (MonoidHom.ofInjective (SpinFrame.longSL2_injective _ (succ_ne_of_lt n hk) true false)).symm
-  rw [Nat.card_congr e.toEquiv, card_sl2, hF]
+  rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hF]
   norm_num
 
 include hirr in
@@ -95,7 +88,7 @@ theorem spinMinus_short_perfect (hF : Nat.card F = 2) {k : Fin (n - 1)}
   have := fact_shortField hirr
   have := finite_shortField (b := b) (c := c)
   have hk4 : 4 ≤ Nat.card (ShortField b c) := by
-    rw [SpinMinusClosed.card_shortField, hF]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hF]
     norm_num
   exact rankOne_perfect_of_rankOneRels (shortRels n hirr k) (mem_minusRootGroup_single_iff hirr hk)
     (mem_minusRootGroup_neg_single_iff hirr hk) hk4

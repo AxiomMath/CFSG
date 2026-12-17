@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.HeldB.OuterClassCheckBase
 public import CFSG.Sporadic.HeldB.BaseTests
 public import CFSG.Sporadic.HeldB.OuterArith
 public import CFSG.Sporadic.HeldB.FixCount
@@ -26,6 +25,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public noncomputable section
 
@@ -90,6 +91,6 @@ theorem heOuterInvs_conj {x : Equiv.Perm (Fin 8330)} (hx : x ∈ heOuterInvs)
     (heAutGroup.inv_mem (heP_le_heAutGroup hh)), fun hm => hP ?_, ?_⟩
   · have := heP.mul_mem (heP.mul_mem (heP.inv_mem hh) hm) hh
     rwa [show h⁻¹ * (h * x * h⁻¹) * h = x by group] at this
-  · rw [orderOf_conj_eq, h2]
+  · rw [Monster.GMS.orderOf_conj_aux, h2]
 
 end CFSG.Sporadic.HeldB

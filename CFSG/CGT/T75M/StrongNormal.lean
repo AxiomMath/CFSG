@@ -6,6 +6,9 @@ public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.Walter.PSL2Facts.Even
 import CFSG.Models.BenderSuzuki
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
+import CFSG.Shared.Open.Catalog
+import CFSG.Shared.Open.FusionDefs_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -22,7 +25,7 @@ theorem card_le_two_of_comm_mem {H : Type*} [Group H] [Finite H] {A : Subgroup H
   have hmem : ∀ t ∈ A, t ≠ 1 → a * t ∈ N := by
     intro t ht ht1
     have hodd := odd_orderOf_mul_of_not_mem hA ha haA ht ht1
-    have htt : t * t = 1 := elemAbelian_mul_self hA.1 ht
+    have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA.1 ht
     have hsq : (a * t) ^ 2 = ⁅a, t⁆ := by
       rw [commutatorElement_def, elemAbelian_inv hA.1 ht, inv_eq_of_mul_eq_one_right haa, pow_two]
       simp only [mul_assoc]
@@ -81,7 +84,7 @@ theorem sq_card_le_of_bender {B : Type} [Group B] [Finite B]
       · refine lemma27_psl2 hn hn3 ?_ ρ' hρ' hV
         have hcard : Nat.card B = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
           rw [Nat.card_congr e.toEquiv]
-          exact CFSG.Walter.psl2_even_card (by omega)
+          exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
         exact hcard ▸ hBX
     calc Nat.card P ^ 2 ≤ ((2 ^ n) ^ 1) ^ 2 := by
           rw [hQc] at hPQc; exact Nat.pow_le_pow_left hPQc 2
@@ -172,7 +175,7 @@ theorem false_of_bender {H : Type} [Group H] [Finite H] {V : Type}
       exact congrArg Subtype.val this
     exact Subtype.ext h2
   have hP2 : IsPGroup 2 φ.range := by
-    have hA2 : IsPGroup 2 ↥A := isPGroup_two_of_isElemAbelian hA.1
+    have hA2 : IsPGroup 2 ↥A := Quasithin.G92.isPGroup_two_of_elem hA.1
     exact hA2.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   have hcard : Nat.card φ.range = Nat.card A :=
     (Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv).symm
@@ -231,7 +234,7 @@ theorem normal_of_strongly_closed (hAsc : AschbacherNoPolarInput)
         exact odd_card_fusionOddCore ↥R
       have := card_le_two_of_comm_mem hA haD haA (N := O) (fun x hx hxO => by
         by_contra hx1
-        have hxx : x * x = 1 := elemAbelian_mul_self hA.1 hx
+        have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA.1 hx
         have h2 : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hxx) hx1
         have hdvd : orderOf (⟨x, hxO⟩ : O) ∣ Nat.card O := orderOf_dvd_natCard _
         rw [Subgroup.orderOf_mk, h2] at hdvd
@@ -242,7 +245,7 @@ theorem normal_of_strongly_closed (hAsc : AschbacherNoPolarInput)
           rw [h]; exact Subgroup.mem_top _
         have hmem := mem_fusionZStar_iff.1 hx ⟨t, hAR ht⟩
         refine ⟨_, hmem, ?_⟩
-        have htt : t * t = 1 := elemAbelian_mul_self hA.1 ht
+        have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA.1 ht
         show (t * a)⁻¹ * (a * t) = ⁅a, t⁆
         rw [commutatorElement_def, mul_inv_rev, elemAbelian_inv hA.1 ht,
           inv_eq_of_mul_eq_one_right haa]

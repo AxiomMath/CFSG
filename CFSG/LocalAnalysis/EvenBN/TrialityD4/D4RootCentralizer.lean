@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalVPrelim
 import CFSG.LocalAnalysis.EvenBN.Common.SL2Module
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 import CFSG.CGT.Timmesfeld75.L2Real
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -241,7 +242,7 @@ theorem le_D_of_isPGroup_of_le_sup_leviShort {A : Subgroup X} (hA : IsPGroup 2 A
   obtain ⟨n, hn, s, hs, rfl⟩ := d.exists_mul_of_mem_D_sup_leviShort (hAC ha)
   have hs' : s ∈ (A ⊔ d.D) ⊓ d.leviShort := by
     refine ⟨?_, hs⟩
-    have := mul_mem (mem_sup_right (S := A) (inv_mem hn)) (mem_sup_left (T := d.D) ha)
+    have := mul_mem (Subgroup.mem_sup_right (S := A) (inv_mem hn)) (Subgroup.mem_sup_left (T := d.D) ha)
     rwa [inv_mul_cancel_left] at this
   rw [hT, mem_bot] at hs'
   rw [hs', mul_one]

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentTau
 import CFSG.RankThree.PartTwo.Sec15.Item155wProofCorr
 import CFSG.RankThree.PartTwo.Sec14.Item1411StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec14.Concrete
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,32 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem res1340_le_of_inf_normalizer_le {p : ℕ} [Fact p.Prime] {R Z : Subgroup G}
-    (hR : IsPGroup p R) (hZ : IsPGroup p Z) (hRZ : R ≤ Subgroup.normalizer (Z : Set G))
-    (h : Z ⊓ Subgroup.normalizer (R : Set G) ≤ R) : Z ≤ R := by
-  have hHp : IsPGroup p ↥(R ⊔ Z) := IsPGroup.to_sup_of_normal_right' hR hZ hRZ
-  have : Group.IsNilpotent ↥(R ⊔ Z) := hHp.isNilpotent
-  have hself : Subgroup.normalizer ((R.subgroupOf (R ⊔ Z) : Subgroup ↥(R ⊔ Z)) : Set ↥(R ⊔ Z)) =
-      R.subgroupOf (R ⊔ Z) := by
-    refine le_antisymm (fun x hx => ?_) Subgroup.le_normalizer
-    rw [← Subgroup.subgroupOf_normalizer_eq le_sup_left, Subgroup.mem_subgroupOf] at hx
-    have hx' : (x : G) ∈ ((R ⊔ Z : Subgroup G) : Set G) := x.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right R Z hRZ] at hx'
-    obtain ⟨r, hr, w, hw, hrw⟩ := hx'
-    have hwN : w ∈ Subgroup.normalizer (R : Set G) := by
-      have e : w = r⁻¹ * x := by rw [← hrw, inv_mul_cancel_left]
-      rw [e]
-      exact Subgroup.mul_mem _ (Subgroup.le_normalizer (R.inv_mem hr)) hx
-    rw [Subgroup.mem_subgroupOf, ← hrw]
-    exact R.mul_mem hr (h ⟨hw, hwN⟩)
-  have htop := normalizerCondition_iff_only_full_group_self_normalizing.mp
-    Group.normalizerCondition_of_isNilpotent _ hself
-  intro w hw
-  have hmem : (⟨w, Subgroup.mem_sup_right hw⟩ : ↥(R ⊔ Z)) ∈ R.subgroupOf (R ⊔ Z) := by
-    rw [htop]
-    exact Subgroup.mem_top _
-  exact hmem
 
 namespace Res1Tau
 
@@ -63,7 +38,7 @@ theorem le_pCoreOf_of_competing (τ : Res1Tau Q P A c L X K Y M T P' Yc z)
   set D := Z ⊓ Subgroup.normalizer (R : Set G) with hD
   have hND : ∀ H : Subgroup G, H ≤ Subgroup.normalizer (Z : Set G) →
       H ≤ Subgroup.normalizer (R : Set G) → H ≤ Subgroup.normalizer (D : Set G) :=
-    fun H h1 h2 => Late.le_normalizer_inf h1 (h2.trans Subgroup.le_normalizer)
+    fun H h1 h2 => LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h1 (h2.trans Subgroup.le_normalizer)
   have hD2 : IsPGroup 2 D := hZ2.to_le inf_le_left
   have hDQ : D ∈ scriptQ A (lB A) := mem_scriptQ_of_le hZQ inf_le_left (hND A hZQ.1.2.2 hAR)
   have hYD : Y ≤ Subgroup.normalizer (D : Set G) := hND Y hYZ hYR

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4FusionTwo
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32Orbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -148,10 +149,10 @@ theorem mem_sup_zpowers_iff {P : Subgroup G} {t : G} (ht2 : t * t = 1)
       sup_le (fun p hp => Or.inl hp) (zpowers_le.2 (Or.inr (by rw [ht2]; exact one_mem _)))
     exact hle hx
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have e : x = t * (t * x) := by rw [← mul_assoc, ht2, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h)
 
 omit [Finite G] in
 theorem sup_zpowers_elemAbelian {P : Subgroup G} {t : G} (ht2 : t * t = 1)
@@ -321,7 +322,7 @@ theorem Hyp.zL_vL_inter (hd : d.Hyp)
       rw [← d.lift_inj hx'D hxD he]
       exact ⟨x', ⟨hx', by rw [d.lift_inj hx'D hxD he]; exact hxC⟩, rfl⟩
     · rintro ⟨x, ⟨hx, hxC⟩, rfl⟩
-      exact ⟨⟨x, ⟨hXD hx, hxC⟩, rfl⟩, mem_sup_left (mem_liftSub.2 ⟨x, hx, hXD hx, rfl⟩)⟩
+      exact ⟨⟨x, ⟨hXD hx, hxC⟩, rfl⟩, Subgroup.mem_sup_left (mem_liftSub.2 ⟨x, hx, hXD hx, rfl⟩)⟩
   refine ⟨?_, ?_⟩
   · rw [zL_eq]
     have := key {x | Model.IsLong x}
@@ -396,7 +397,7 @@ theorem Hyp.exists_map_conj_eq_A_or_B
       ⟨⟨⟨fun a b => Subtype.ext (hYc a a.2 b b.2)⟩⟩, fun x hx => by rw [sq]; exact hY2 x hx⟩
     have heq : X = X ⊔ zpowers d.t := eq_of_le_of_card_ge le_sup_left (by rw [h64]; exact hY)
     rw [heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   set P := X ⊓ d.L with hP
   have hPL : P ≤ d.L := inf_le_right
   obtain ⟨hmem, -, -, hcard⟩ := hd.tSup_facts hPL
@@ -440,7 +441,7 @@ theorem Hyp.exists_map_conj_eq_A_or_B
     intro Y hYD hQY
     have h1 : P = (d.liftSub Y).map (MulAut.conj (d.lift δ)).toMonoidHom := by
       rw [hd.map_conj_liftSub hδL hYD, hρδ, ← hQY, hQ, liftSub_image hPL]
-    rw [hXP, Subgroup.map_sup, h1, Model.map_conj_map_conj, inv_mul_cancel, Model.map_conj_one,
+    rw [hXP, Subgroup.map_sup, h1, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one',
       MonoidHom.map_zpowers]
     congr 2
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]

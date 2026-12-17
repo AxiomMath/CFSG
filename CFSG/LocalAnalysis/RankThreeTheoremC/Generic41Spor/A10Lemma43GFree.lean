@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,10 +64,6 @@ theorem a10t1_gf_fiveRes_conj {G : Type} [Group G] (H : Subgroup G) {g : G} (hg 
     rw [e]
     exact Subgroup.inv_mem _ hy
 
-theorem a10t1_gf_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
 theorem a10t1_gf_fiveRes_eq_of_iso {K : Type} [Group K] [Finite K] {Λ : Subgroup K}
     (e : ↥Λ ≃* alternatingGroup (Fin 5)) : fiveRes Λ = Λ := by
   refine le_antisymm (a10t1_gf_fiveRes_le Λ) ?_
@@ -75,7 +73,7 @@ theorem a10t1_gf_fiveRes_eq_of_iso {K : Type} [Group K] [Finite K] {Λ : Subgrou
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact a10t1_gf_fiveRes_conj Λ g.2 hx⟩
   have hcard : Nat.card ↥Λ = 60 := by
-    rw [Nat.card_congr e.toEquiv]; exact a10t1_gf_card_alt5
+    rw [Nat.card_congr e.toEquiv]; exact card_alternatingGroup_fin_five
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥Λ) 5 (by rw [hcard]; norm_num)
   rcases hsimple.eq_bot_or_eq_top_of_normal ((fiveRes Λ).subgroupOf Λ) with h | h
@@ -125,34 +123,10 @@ theorem a10t1_gf_gamma_fiveRes {K : Type} [Group K] [Finite K] {S Λ₁ Λ₂ : 
   · exact sup_le (h1.symm.le.trans (a10t1_gf_fiveRes_mono h.le_gamma₁))
       (h2.symm.le.trans (a10t1_gf_fiveRes_mono h.le_gamma₂))
 
-theorem a10t1_gf_sup_decomp {K : Type} [Group K] {A B : Subgroup K}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {t : K} (ht : t ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, t = a * b := by
-  rw [Subgroup.sup_eq_closure] at ht
-  induction ht using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    obtain ⟨a', ha', b', hb', rfl⟩ := hz
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have e : b * a' = a' * b := (hcomm a' ha' b hb).symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [e]
-      _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    rw [mul_inv_rev]
-    exact (hcomm _ (A.inv_mem ha) _ (B.inv_mem hb)).symm
-
 theorem a10t1_gf_sup_norm_left {K : Type} [Group K] {A B : Subgroup K}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {n : K} (hn : n ∈ A ⊔ B) {x : K} (hx : x ∈ A) :
     n * x * n⁻¹ ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_gf_sup_decomp hcomm hn
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hn
   have h1 : b * x = x * b := (hcomm x hx b hb).symm
   have e : a * b * x * (a * b)⁻¹ = a * x * a⁻¹ := by
     calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
@@ -243,7 +217,7 @@ theorem a10t1_gf_normal_factor {K : Type} [Group K] {A B T : Subgroup K}
       rw [hTB, Subgroup.mem_bot] at h1
       calc t * b = t * b * t⁻¹ * b⁻¹ * (b * t) := by group
         _ = b * t := by rw [h1, one_mul]
-    obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_gf_sup_decomp hcomm (hTN ht₂)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hTN ht₂)
     calc t * (a * b) = (t * a) * b := by group
       _ = (a * t) * b := by rw [hcA a ha]
       _ = a * (t * b) := by group
@@ -253,7 +227,7 @@ theorem a10t1_gf_normal_factor {K : Type} [Group K] {A B T : Subgroup K}
     right
     apply le_antisymm
     · intro t ht
-      obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_gf_sup_decomp hcomm (hTN ht)
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hTN ht)
       have haT : a ∈ T := by
         have e : a = (a * b) * b⁻¹ := by group
         rw [e]
@@ -267,7 +241,7 @@ theorem a10t1_gf_normal_factor {K : Type} [Group K] {A B T : Subgroup K}
     left
     apply le_antisymm
     · intro t ht
-      obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_gf_sup_decomp hcomm (hTN ht)
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hTN ht)
       have hbT : b ∈ T := by
         have e : b = a⁻¹ * (a * b) := by group
         rw [e]

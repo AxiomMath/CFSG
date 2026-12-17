@@ -5,16 +5,13 @@ import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
 import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace S2MathAs3_1619Final
 
 open CFSG CFSG.Assembly CFSG.StandardType
-
-private theorem ltrcd_ggFixSub_eq_ggFix {X : Type*} [Group X] (a : MulAut X) :
-    ggFixSub a = ggFix a :=
-  Subgroup.ext fun _ => Iff.rfl
 
 theorem coverDescent_holds (R : Type) [Group R] (I : Set (MulAut R)) (h : RawActionAt R I) :
     NoSetupAt R I := by
@@ -29,7 +26,7 @@ theorem coverDescent_holds (R : Type) [Group R] (I : Set (MulAut R)) (h : RawAct
         rw [MulAut.one_apply, ← hφ l, h1, MulAut.one_apply]
     exact he1 heq1
   have hφ3 : φ ^ 3 = 1 :=
-    TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hφ 3) fun l => by
+    TypeA.induced_unique ψ hψ (CFSG.induced_pow ψ hφ 3) fun l => by
       simp only [MulAut.one_apply, he3]
   have hcomm : φ' * φ = φ * φ' :=
     TypeA.induced_unique (a := a * e) ψ hψ
@@ -41,11 +38,11 @@ theorem coverDescent_holds (R : Type) [Group R] (I : Set (MulAut R)) (h : RawAct
         simp only [MulAut.mul_apply, hφ', hφ (a l), hh])
   let C : Subgroup R := J.map ψ
   have hJfix : CFSG.Assembly.IsComponentOf J (ggFix e) := by
-    rw [ltrcd_ggFixSub_eq_ggFix e] at hJ
+    rw [TwE6TwA2K.ggFixSub_eq_ggFix e] at hJ
     exact hJ
   have hCcomp : CFSG.Assembly.IsComponentOf C (ggFixSub φ) := by
     change CFSG.Assembly.IsComponentOf (J.map ψ) (ggFixSub φ)
-    rw [ltrcd_ggFixSub_eq_ggFix φ]
+    rw [TwE6TwA2K.ggFixSub_eq_ggFix φ]
     exact CFSG.StandardType.USixTwo.isComponentOf_map_fix (π := ψ) (a := e) (ab := φ)
       hψ hker hφ hJfix
   let f : ↥J →* ↥C :=
@@ -83,7 +80,7 @@ theorem coverDescent_holds (R : Type) [Group R] (I : Set (MulAut R)) (h : RawAct
     intro j
     rfl
   have hClabel : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel) (↥C ⧸ Subgroup.center ↥C) :=
-    ggHasLabel_of_mulEquiv e hlabel
+    StandardType.ggTP_hasLabel_of_mulEquiv e hlabel
   have hpresC : ∀ c ∈ C, φ' c ∈ C := by
     intro c hc
     change c ∈ J.map ψ at hc

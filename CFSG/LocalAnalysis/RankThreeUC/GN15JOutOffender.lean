@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.GN15JOutBase
 public import CFSG.RankThree.FFModules.Offenders
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem commutator_mem_of_offender (hS : FFOffenderInvertsOdd) {G : Type} [Group
   have hy : ⁅w, a⁆ ∈ Subgroup.normalizer (L : Set G) := by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hw haN) (inv_mem hw)) (inv_mem haN)
-  have hinv : a * ⁅w, a⁆ * a⁻¹ = ⁅w, a⁆⁻¹ := JOut.inverted_commutator hsq w
+  have hinv : a * ⁅w, a⁆ * a⁻¹ = ⁅w, a⁆⁻¹ := inverted_commutator hsq w
   obtain ⟨m, hm, hym⟩ := JOut.exists_odd_pow_mem_of_commutator hodd hw haN
   obtain ⟨c, hco, hcK⟩ := JOut.exists_odd_order_pow_of_pow_mem hm hym
   refine hcK (JOut.mem_of_odd_primary_parts (P := fun z => ∃ d : ℕ, z = ⁅w, a⁆ ^ d)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,28 +17,10 @@ section Basic
 
 variable [CharP K 2]
 
-theorem uElt_zero_eq_one : uElt (0 : K) 0 0 0 = 1 :=
-  antiSp_ext uMat_zero
-
-theorem uElt_inj {a b c d A B C D : K} (h : uElt a b c d = uElt A B C D) :
-    a = A ∧ b = B ∧ c = C ∧ d = D :=
-  uMat_inj (congrArg (fun g : antiSp K => glMat (g : GL (Fin 4) K)) h)
-
-theorem uElt_mul_self (a b c d : K) :
-    uElt a b c d * uElt a b c d = uElt 0 (a * d) (a ^ 2 * d) 0 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [uElt_mul]
-  have e1 : a + a = 0 := CharTwo.add_self_eq_zero a
-  have e2 : b + b + a * d = a * d := by linear_combination b * h2
-  have e3 : c + c + a * b + a * a * d + b * a = a ^ 2 * d := by
-    linear_combination (c + a * b) * h2
-  have e4 : d + d = 0 := CharTwo.add_self_eq_zero d
-  rw [e1, e2, e3, e4]
-
 variable (K) in
 @[expose] def radA1 : Subgroup (antiSp K) where
   carrier := {g | ∃ b c d : K, g = uElt 0 b c d}
-  one_mem' := ⟨0, 0, 0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, 0, 0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨b, c, d, rfl⟩ ⟨B, C, D, rfl⟩
     refine ⟨b + B, c + C, d + D, ?_⟩
@@ -53,7 +36,7 @@ variable (K) in
 variable (K) in
 @[expose] def radA2 : Subgroup (antiSp K) where
   carrier := {g | ∃ a b c : K, g = uElt a b c 0}
-  one_mem' := ⟨0, 0, 0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, 0, 0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   mul_mem' := by
     rintro _ _ ⟨a, b, c, rfl⟩ ⟨A, B, C, rfl⟩
     refine ⟨a + A, b + B, c + C + a * B + b * A, ?_⟩
@@ -111,11 +94,11 @@ theorem antiUnipotent_eq_radA1_sup_radA2 : antiUnipotent K = radA1 K ⊔ radA2 K
 
 theorem mul_self_of_mem_radA1 {g : antiSp K} (hg : g ∈ radA1 K) : g * g = 1 := by
   obtain ⟨b, c, d, rfl⟩ := hg
-  rw [uElt_mul_self, show (0 : K) * d = 0 by ring, show (0 : K) ^ 2 * d = 0 by ring, uElt_zero_eq_one]
+  rw [uElt_mul_self, show (0 : K) * d = 0 by ring, show (0 : K) ^ 2 * d = 0 by ring, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
 
 theorem mul_self_of_mem_radA2 {g : antiSp K} (hg : g ∈ radA2 K) : g * g = 1 := by
   obtain ⟨a, b, c, rfl⟩ := hg
-  rw [uElt_mul_self, show a * (0 : K) = 0 by ring, show a ^ 2 * (0 : K) = 0 by ring, uElt_zero_eq_one]
+  rw [uElt_mul_self, show a * (0 : K) = 0 by ring, show a ^ 2 * (0 : K) = 0 by ring, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
 
 theorem radA1_comm {x y : antiSp K} (hx : x ∈ radA1 K) (hy : y ∈ radA1 K) : x * y = y * x := by
   obtain ⟨b, c, d, rfl⟩ := hx
@@ -132,7 +115,7 @@ theorem radA2_comm {x y : antiSp K} (hx : x ∈ radA2 K) (hy : y ∈ radA2 K) : 
 theorem mul_self_eq_one_iff {g : antiSp K} (hg : g ∈ antiUnipotent K) :
     g * g = 1 ↔ g ∈ radA1 K ∨ g ∈ radA2 K := by
   obtain ⟨a, b, c, d, rfl⟩ := hg
-  rw [uElt_mul_self, ← uElt_zero_eq_one]
+  rw [uElt_mul_self, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
   constructor
   · intro h
     have := (uElt_inj h).2.1
@@ -152,8 +135,8 @@ theorem subgroup_le_of_subset_union {G : Type*} [Group G] {E P Q : Subgroup G}
     (h : ∀ x ∈ E, x ∈ P ∨ x ∈ Q) : E ≤ P ∨ E ≤ Q := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨x, hxE, hxP⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨y, hyE, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨x, hxE, hxP⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨y, hyE, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   have hxQ : x ∈ Q := (h x hxE).resolve_left hxP
   have hyP : y ∈ P := (h y hyE).resolve_right hyQ
   rcases h (x * y) (mul_mem hxE hyE) with hP | hQ
@@ -295,7 +278,7 @@ theorem isSquare_iff (g : antiSp K) (hg1 : g ≠ 1) :
   · rintro ⟨_, ⟨a, b, c, d, rfl⟩, rfl⟩
     rw [uElt_mul_self] at hg1 ⊢
     have had : a * d ≠ 0 := fun h0 => hg1 (by rw [h0, show a ^ 2 * d = a * (a * d) by ring, h0,
-      mul_zero, uElt_zero_eq_one])
+      mul_zero, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one])
     have ha : a ≠ 0 := left_ne_zero_of_mul had
     have hd : d ≠ 0 := right_ne_zero_of_mul had
     exact ⟨a * d, a ^ 2 * d, had, mul_ne_zero (pow_ne_zero 2 ha) hd, rfl⟩
@@ -358,13 +341,6 @@ theorem closure_squares_eq (hK : 2 < Nat.card K) :
       rw [e]
       exact mul_mem (hsq b c₁ hb h1) (hZ _)
 
-theorem commutator_uElt (a d : K) :
-    ⁅uElt a 0 0 0, uElt 0 0 0 d⁆ = uElt 0 (a * d) (a ^ 2 * d) 0 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (3 : K) = 1 := by linear_combination h2
-  rw [commutatorElement_def, uElt_inv, uElt_inv, uElt_mul, uElt_mul, uElt_mul]
-  congr 1 <;> first | ring1 | (ring_nf; simp [h2, h3])
-
 theorem commutator_antiUnipotent_eq (hK : 2 < Nat.card K) :
     ⁅antiUnipotent K, antiUnipotent K⁆ = antiUnipotentCenter K := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -390,15 +366,9 @@ section Sylow
 
 variable [CharP K 2] [Finite K]
 
-theorem exists_card_eq_two_pow : ∃ n : ℕ, 1 ≤ n ∧ Nat.card K = 2 ^ n := by
-  classical
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem card_and_isSylowTwoOf_antiUnipotent :
     Nat.card (antiUnipotent K) = Nat.card K ^ 4 ∧ IsSylowTwoOf (antiUnipotent K) ⊤ := by
-  obtain ⟨n, hn, hq⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨n, hn, hq⟩ := exists_card_eq_two_pow_of_charTwo (K := K)
   have hU : Nat.card (antiUnipotent K) = Nat.card K ^ 4 := card_antiUnipotent rfl
   refine ⟨hU, le_top, IsPGroup.of_card (n := n * 4) (by rw [hU, hq, ← pow_mul]), ?_⟩
   rw [show ((antiUnipotent K).subgroupOf ⊤).index = (antiUnipotent K).index from
@@ -478,3 +448,19 @@ theorem even_symplectic_four_Sylow_involution_radicals {n : ℕ} (hK : Nat.card 
 end Sylow
 
 end CFSG.QuasithinUnique.Setup.X7b
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.C.SkPf
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (unitriangular upperTriangular normalizer_unitriangular exists_sylow_unitriangular mul_apply_self_of_isUpperTriangular coe_inv_apply_self_of_isUpperTriangular coe_inv_isUpperTriangular mem_upperTriangular_iff_isUpperTriangular)
+open Matrix
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem isSylowTwoOf_unitriangular_two : IsSylowTwoOf (unitriangular 2 K) ⊤ := by
+  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := 2) (by norm_num)
+  rw [← hP]
+  exact isSylowTwoOf_sylow P
+
+end CFSG.Quasithin.H13.L32A.C.SkPf

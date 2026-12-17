@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F7TwoInvSp4Inner
 public import CFSG.Quasithin.Background.F7TwoInvSp4Field
 public import CFSG.Quasithin.Background.F7TwoInvSp4Odd
 public import CFSG.Quasithin.Background.F7TwoInvSQTKFam
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,7 +41,7 @@ theorem invAutGen_of_statedPSp4_even (hodd : InvAutGenSp4OddEta) {f : ℕ} (hf :
       rw [fieldAut_eq_congr, invAutGen_congr_iff]
       exact invAutGen_sp4_fieldSp hf hK hσ hσσ
     · obtain ⟨m, rfl⟩ := hfo
-      exact invAutGen_of_odd_outer hodd (by omega) hK (center_eq_bot_of_isSimpleGroup hs hnonab)
+      exact invAutGen_of_odd_outer hodd (by omega) hK (sd_center_eq_bot_of_simple hs hnonab)
         (by rw [sq]; exact hβ2) hin
 
 theorem invAutGenFamSp4Even_of_odd (hodd : InvAutGenSp4OddEta) : InvAutGenFamSp4Even := by

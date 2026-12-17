@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Subgrou
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PrimaryCells
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.KernelTrivialBridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.SporadicPerfect
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -28,7 +29,7 @@ theorem kernelTrivialAt_of_injective {S T : Type} [Group S] [Group T] [Finite T]
     rw [hindex]
     exact hidx
   have hM : ¬ p ∣ Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier f.range) := by
-    rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr
       e.symm]
     exact (CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.kernelTrivialAt_iff_not_dvd_card_hopfMultiplier).1 h
   exact CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.kernelTrivialAt_of_subgroup

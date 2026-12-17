@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Aut
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Lin
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.StarBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,45 +14,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits.N
 section Aut
 
 variable {U : Type*} [Group U] [Finite U]
-
-theorem eq_one_of_fixed_orderOf_five (hU : Nat.card U = 16) {q : MulAut U} (hq : orderOf q = 5)
-    {u : U} (hu : q u = u) : u = 1 := by
-  classical
-  have hq5 : q ^ 5 = 1 := by
-    rw [← hq]
-    exact pow_orderOf_eq_one q
-  have hit : ∀ n : ℕ, ∀ a : U, (q ^ n) a = (fun b : U => q b)^[n] a := by
-    intro n
-    induction n with
-    | zero => intro a; rfl
-    | succ n ih =>
-      intro a
-      rw [pow_succ', MulAut.mul_apply, Function.iterate_succ_apply', ih]
-  have hf : ∀ a : U, (fun b : U => q b)^[5] a = a := fun a => by
-    rw [← hit, hq5]
-    rfl
-  have hmod := CFSG.LocalAnalysis.EvenBN.Tits.N.P4.card_modEq_five_fixed (fun b : U => q b) hf
-  have hcard : (Function.fixedPoints (fun b : U => q b)).ncard = Nat.card (fixSub q) := by
-    rw [← Nat.card_coe_set_eq]
-    rfl
-  rw [hcard, hU] at hmod
-  have hdvd : Nat.card (fixSub q) ∣ 16 := hU ▸ Subgroup.card_subgroup_dvd_card (fixSub q)
-  have hdvd' : Nat.card (fixSub q) ∣ 2 ^ 4 := by norm_num; exact hdvd
-  obtain ⟨i, hi, hci⟩ := (Nat.dvd_prime_pow Nat.prime_two (m := 4)).1 hdvd'
-  have hcases : Nat.card (fixSub q) = 1 ∨ Nat.card (fixSub q) = 16 := by
-    interval_cases i <;> simp_all [Nat.ModEq]
-  rcases hcases with h1 | h16
-  · have := Subgroup.card_eq_one.1 h1
-    have hmem : u ∈ fixSub q := hu
-    rw [this] at hmem
-    exact Subgroup.mem_bot.1 hmem
-  · exfalso
-    have htop : fixSub q = ⊤ := (Subgroup.card_eq_iff_eq_top (fixSub q)).1 (by rw [h16, hU])
-    have h1 : q = 1 := MulEquiv.ext fun a => by
-      have : a ∈ fixSub q := by rw [htop]; trivial
-      exact this
-    rw [h1, orderOf_one] at hq
-    exact absurd hq (by norm_num)
 
 theorem card_le_five_of_isPGroup (hU : Nat.card U = 16) (P : Subgroup (MulAut U)) (hP : IsPGroup 5 P) :
     Nat.card P ≤ 5 := by

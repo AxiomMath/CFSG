@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBOOddLift
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem mem_twin_sup_of_spin {L₀ : Type} [Field L₀] [Finite L₀] (hK : ring
     have : spinGroup.negOne Q₀ hQne = R₁ (-1) * R₂ (-1) :=
       Subtype.ext (by rw [hneg, spinGroup.coe_negOne])
     rw [this]
-    exact mul_mem (mem_sup_left ⟨-1, rfl⟩) (mem_sup_right ⟨-1, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨-1, rfl⟩) (Subgroup.mem_sup_right ⟨-1, rfl⟩)
   have hperf : Group.IsPerfect SL(2, L₀) := CatalogueBGeneralLinear.specialLinear_perfect 2 L₀
     le_rfl (Or.inr (by omega)) (Or.inr (by omega))
   have hβ₁ : ∀ g ∈ R₁.range, β g ∈ (slice (twinL hK hK5 hd5 hw hW)).comap (socleAction θ) := by
@@ -94,8 +95,8 @@ theorem mem_twin_sup_of_spin {L₀ : Type} [Field L₀] [Finite L₀] (hK : ring
     obtain ⟨x', hx'⟩ := hR₂ x
     rw [hx']
     exact ⟨_, ⟨x', rfl⟩, rfl⟩
-  have hcT := map_mem_sup_of_cover (liftHom K) α' hαβ (commutator_range_of_perfect hperf R₁)
-    (commutator_range_of_perfect hperf R₂) hβ₁ hβ₂ hnegmem
+  have hcT := map_mem_sup_of_cover (liftHom K) α' hαβ (commutator_range_eq_of_perfect hperf R₁)
+    (commutator_range_eq_of_perfect hperf R₂) hβ₁ hβ₂ hnegmem
   rwa [← hcα] at hcT
 
 theorem propB_of_twinSliceData {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}

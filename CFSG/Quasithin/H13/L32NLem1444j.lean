@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem1444h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -208,11 +209,11 @@ theorem exists_c0 (hK9 : Nat.card ↥(imageOTwoQuot (l32nH T V) (oTwoUpper (l32n
   have hσ₁ : ∀ w ∈ D.hat Q₁, ρσ w ∈ D.hat Q₂ := fun w hw => by
     obtain ⟨q, hq, hqU, rfl⟩ := (L128A.HatU.mem_hat D).mp hw
     rw [hρσ, D.ρ_π _ q hqU]
-    exact L128A.HatU.π_mem_hat D (h12 q hq) (L128A.HatU.conj_mem hσN hqU)
+    exact L128A.HatU.π_mem_hat D (h12 q hq) (conj_mem_of_mem_normalizer' hσN hqU)
   have hσ₂ : ∀ w ∈ D.hat Q₂, ρσ w ∈ D.hat Q₁ := fun w hw => by
     obtain ⟨q, hq, hqU, rfl⟩ := (L128A.HatU.mem_hat D).mp hw
     rw [hρσ, D.ρ_π _ q hqU]
-    exact L128A.HatU.π_mem_hat D (h21 q hq) (L128A.HatU.conj_mem hσN hqU)
+    exact L128A.HatU.π_mem_hat D (h21 q hq) (conj_mem_of_mem_normalizer' hσN hqU)
   have hk₁₁ : ∀ w ∈ D.hat Q₁, ρk w ∈ D.hat Q₁ := fun w hw =>
     rho_mem_hat hk₁N (fun a ha => (Subgroup.mem_normalizer_iff.mp (S.K_norm hk₁K).1 a).mp ha) hw
   have hfpf₁ : ∀ w ∈ D.hat Q₁, ρk w = w → w = 0 := by

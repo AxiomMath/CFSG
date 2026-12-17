@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3R920Cfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3R920Comm
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,12 +26,6 @@ private theorem r920y2_conj_mem_of_mem (H : Subgroup G) {h x : G} (hh : h ∈ H)
   rw [MulAut.conj_apply]
   exact H.mul_mem (H.mul_mem hh hx) (H.inv_mem hh)
 
-omit [Finite G] in
-private theorem r920y2_map_conj_one (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  rw [show MulAut.conj (1 : G) = 1 from map_one MulAut.conj]
-  exact Subgroup.map_id H
-
 theorem mem_calY2_9 (c : R920Cfg D L D₃ A) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.sig)
     (hex : ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ L ≤ N ∧ N ≠ D.M) : L ∈ calY2_9 D := by
   have hO : Opp 3 L = L := c.opp_eq
@@ -40,7 +35,7 @@ theorem mem_calY2_9 (c : R920Cfg D L D₃ A) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.si
     refine ⟨c.le_M, ?_, ?_⟩
     ·
       have hNtop : N ≠ ⊤ :=
-        CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab N hN.1
+        RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab N hN.1
       obtain ⟨N', hN'coat, hNN'⟩ := (IsCoatomic.eq_top_or_exists_le_coatom N).resolve_left hNtop
       have hN'mem : N' ∈ calNOf L := ⟨hN'coat, hLN.trans hNN'⟩
       intro hEq
@@ -82,7 +77,7 @@ theorem mem_calY2_9 (c : R920Cfg D L D₃ A) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.si
           have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
           have hLle : L ≤ ⨆ h : ↥N'', L.map (MulAut.conj (h : G)).toMonoidHom := by
             have h1 : L.map (MulAut.conj ((1 : ↥N'') : G)).toMonoidHom = L := by
-              simpa using r920y2_map_conj_one L
+              simpa using conj_map_one L
             exact (le_of_eq h1.symm).trans
               (le_iSup (fun h : ↥N'' => L.map (MulAut.conj (h : G)).toMonoidHom) 1)
           have hdvd : 3 ∣ Nat.card D₃ := by
@@ -94,7 +89,7 @@ theorem mem_calY2_9 (c : R920Cfg D L D₃ A) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.si
             rw [← hxG]
             exact pow_orderOf_eq_one _
           have hzx : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers ((x : ↥D₃) : G)) :=
-            CFSG.Open.isElemAbelian_zpowers hxG3
+            Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxG3
           have hzxcard : Nat.card (Subgroup.zpowers ((x : ↥D₃) : G)) = 3 ^ 1 := by
             rw [Nat.card_zpowers, hxG, pow_one]
           exact CFSG.SectionRank.le_pRank Nat.prime_three.one_lt

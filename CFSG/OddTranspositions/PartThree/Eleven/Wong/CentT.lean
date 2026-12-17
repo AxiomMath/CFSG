@@ -2,6 +2,9 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentZ
 import CFSG.GH74.GLS.SP.GenOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -10,21 +13,6 @@ namespace CFSG.OddTranspositions.PartThree.Wong.SplitData
 open Subgroup
 
 variable {G : Type} [Group G] (D : SplitData G)
-
-private theorem map_conj_centralizer (c x : G) :
-    (centralizer {x}).map (MulAut.conj c).toMonoidHom = centralizer {c * x * c⁻¹} := by
-  ext g
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    calc c * k * c⁻¹ * (c * x * c⁻¹) = c * (k * x) * c⁻¹ := by group
-      _ = c * (x * k) * c⁻¹ := by rw [hk]
-      _ = c * x * c⁻¹ * (c * k * c⁻¹) := by group
-  · intro hg
-    refine ⟨c⁻¹ * g * c, ?_, by group⟩
-    calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * g) * c := by rw [hg]
-      _ = x * (c⁻¹ * g * c) := by group
 
 private theorem centralizer_uv_inf_v :
     centralizer {D.u * D.v} ⊓ centralizer {D.v} = centralizer {D.u} ⊓ centralizer {D.v} := by
@@ -42,8 +30,8 @@ private theorem centralizer_uv_inf_v :
 theorem T_eq_map : D.T = (centralizer {D.t} ⊓ centralizer {D.v}).map
     (MulAut.conj D.z⁻¹).toMonoidHom := by
   rw [Subgroup.map_inf_eq _ _ (MulAut.conj D.z⁻¹).toMonoidHom (MulAut.conj D.z⁻¹).injective,
-    map_conj_centralizer,
-    map_conj_centralizer, inv_inv, D.z_t', D.z_v', D.centralizer_uv_inf_v]
+    map_centralizer_conj,
+    map_centralizer_conj, inv_inv, D.z_t', D.z_v', D.centralizer_uv_inf_v]
   rfl
 
 theorem card_T [Finite G] : Nat.card D.T = 32 := by
@@ -99,12 +87,6 @@ private theorem conj_z_mul (x y : G) :
 private theorem conj_z_conj (x y : G) :
     (D.z⁻¹ * y * D.z)⁻¹ * (D.z⁻¹ * x * D.z) * (D.z⁻¹ * y * D.z) = D.z⁻¹ * (y⁻¹ * x * y) * D.z := by
   group
-
-private theorem conj_mul_eq (a b x : G) : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by
-  group
-
-private theorem conj_eq_of_commute {a x : G} (h : Commute a x) : a⁻¹ * x * a = x := by
-  rw [mul_assoc, ← h.eq, inv_mul_cancel_left]
 
 theorem h1_sq : D.h1 ^ 2 = D.t := by
   rw [show D.h1 = D.i1 hM from rfl, ← map_pow, hM_sq, ← D.t_eq_i1]
@@ -163,25 +145,25 @@ private theorem conj_w_h1 : D.w⁻¹ * D.h1 * D.w = D.h1⁻¹ := by
   have h1 : (D.i1 cM)⁻¹ * D.i1 hM * D.i1 cM = (D.i1 hM)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul, cM_inv_mul_hM_mul_cM, map_inv]
   rw [show D.w = D.i1 cM * D.i2 cM from rfl, conj_mul_eq, show D.h1 = D.i1 hM from rfl, h1]
-  exact conj_eq_of_commute (D.commute hM cM).inv_left.symm
+  exact ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute (D.commute hM cM).inv_left.symm
 
 private theorem conj_w_h2 : D.w⁻¹ * D.h2 * D.w = D.h2⁻¹ := by
   have h2 : (D.i2 cM)⁻¹ * D.i2 hM * D.i2 cM = (D.i2 hM)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul, cM_inv_mul_hM_mul_cM, map_inv]
   rw [show D.w = D.i1 cM * D.i2 cM from rfl, conj_mul_eq, show D.h2 = D.i2 hM from rfl,
-    conj_eq_of_commute (D.commute cM hM), h2]
+    ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute (D.commute cM hM), h2]
 
 private theorem y_conj_h1 (k : ℕ) :
     (D.t * D.u * D.v ^ k * D.w)⁻¹ * D.h1 * (D.t * D.u * D.v ^ k * D.w) = D.h2⁻¹ := by
-  rw [conj_mul_eq, conj_mul_eq, conj_mul_eq, conj_eq_of_commute D.commute_t_h1,
+  rw [conj_mul_eq, conj_mul_eq, conj_mul_eq, ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute D.commute_t_h1,
     show D.u⁻¹ * D.h1 * D.u = D.h2 from D.swap hM,
-    conj_eq_of_commute (D.commute_v_h2.pow_left k), D.conj_w_h2]
+    ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute (D.commute_v_h2.pow_left k), D.conj_w_h2]
 
 private theorem y_conj_h2 (k : ℕ) :
     (D.t * D.u * D.v ^ k * D.w)⁻¹ * D.h2 * (D.t * D.u * D.v ^ k * D.w) = D.h1⁻¹ := by
-  rw [conj_mul_eq, conj_mul_eq, conj_mul_eq, conj_eq_of_commute D.commute_t_h2,
+  rw [conj_mul_eq, conj_mul_eq, conj_mul_eq, ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute D.commute_t_h2,
     show D.u⁻¹ * D.h2 * D.u = D.h1 from D.u_conj_i2 hM,
-    conj_eq_of_commute (D.commute_v_h1.pow_left k), D.conj_w_h1]
+    ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute (D.commute_v_h1.pow_left k), D.conj_w_h1]
 
 theorem conj_w_a_and_b [Finite G] :
     D.w⁻¹ * D.a * D.w = D.b⁻¹ ∧ D.w⁻¹ * D.b * D.w = D.a⁻¹ := by
@@ -196,10 +178,10 @@ theorem conj_w_a_and_b [Finite G] :
 theorem conj_r_a_and_b : D.r⁻¹ * D.a * D.r = D.b ∧ D.r⁻¹ * D.b * D.r = D.a := by
   constructor
   · rw [← D.z_conj_r, ← D.z_conj_h1, conj_z_conj, show D.r = D.t * D.u from rfl, conj_mul_eq,
-      conj_eq_of_commute D.commute_t_h1, show D.u⁻¹ * D.h1 * D.u = D.h2 from D.swap hM]
+      ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute D.commute_t_h1, show D.u⁻¹ * D.h1 * D.u = D.h2 from D.swap hM]
     rfl
   · rw [← D.z_conj_r, ← D.z_conj_h2, conj_z_conj, show D.r = D.t * D.u from rfl, conj_mul_eq,
-      conj_eq_of_commute D.commute_t_h2, show D.u⁻¹ * D.h2 * D.u = D.h1 from D.u_conj_i2 hM]
+      ClassicalInvolution.Q3.Sec13.dew2_inv_conj_of_commute D.commute_t_h2, show D.u⁻¹ * D.h2 * D.u = D.h1 from D.u_conj_i2 hM]
     rfl
 
 theorem a_mem_T [Finite G] : D.a ∈ D.T := by rw [D.T_eq_closure]; exact subset_closure (by simp)
@@ -256,7 +238,7 @@ theorem card_W : Nat.card D.W = 8 := by
   have hinf : closure {D.u, D.v} ⊓ zpowers D.w = ⊥ := by
     refine eq_bot_iff.mpr fun g hg => ?_
     obtain ⟨hg1, hg2⟩ := mem_inf.mp hg
-    rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hg2 with rfl | rfl
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hg2 with rfl | rfl
     · exact one_mem _
     · exfalso
       rcases mem_closure_pair D.orderOf_u D.orderOf_v D.commute_u_v hg1 with h | h | h | h
@@ -266,7 +248,7 @@ theorem card_W : Nat.card D.W = 8 := by
       · exact D.u_not_mem (h ▸ hwK)
       · exact D.w_ne_v h
       · exact D.u_mul_not_mem_K (D.d_mem_K hM) (h ▸ hwK)
-  rw [hW, CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hA hinf,
+  rw [hW, inv_card_sup hA hinf,
     card_closure_pair D.orderOf_u D.orderOf_v D.commute_u_v D.v_ne_u, Nat.card_zpowers,
     D.orderOf_w]
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4f
 public import CFSG.Quasithin.Background.G64Linear
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -23,7 +25,7 @@ theorem card_fixV_modEq {M : Type} [CommGroup M] [Finite M] (σ : MulAut M) (hσ
   have h := hp.card_modEq_card_fixedPoints M
   have hset : fixedPoints (Subgroup.zpowers σ) M = (fixV (Subgroup.zpowers σ) : Set M) := by
     ext x
-    rw [SetLike.mem_coe, G64.fixV_zpowers_iff]
+    rw [SetLike.mem_coe, mem_fixV_zpowers_iff_apply]
     constructor
     · intro hx
       exact hx ⟨σ, Subgroup.mem_zpowers σ⟩
@@ -51,48 +53,6 @@ theorem eq_of_modEq_five {c n : ℕ} (hn : n ∣ 16) (hc : c ∣ n) (h : n ≡ c
   interval_cases n <;> interval_cases c <;> simp_all
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_top_of_not_le_pCore {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
-    (hsimple : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L)) {K : Subgroup ↥L} [K.Normal]
-    (hnot : ¬ K ≤ CFSG.pCore 2 ↥L) : K = ⊤ := by
-  let Kbar : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L) := K.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
-  have : Kbar.Normal := Subgroup.Normal.map ‹_› _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Kbar with h | h
-  · exfalso
-    apply hnot
-    intro x hx
-    have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥L) x ∈ Kbar := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-    exact hmem
-  · have hall : ∀ x : ↥L, ∃ n ∈ K, ∃ p ∈ CFSG.pCore 2 ↥L, x = n * p := by
-      intro x
-      have hx : QuotientGroup.mk' (CFSG.pCore 2 ↥L) x ∈ Kbar := by rw [h]; trivial
-      obtain ⟨n, hn, hnx⟩ := hx
-      refine ⟨n, hn, n⁻¹ * x, ?_, by simp⟩
-      rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hnx
-      exact QuotientGroup.eq.1 hnx
-    have hpg : IsPGroup 2 (↥L ⧸ K) := by
-      intro y
-      induction y using QuotientGroup.induction_on with
-      | H x =>
-        obtain ⟨n, hn, p, hp, rfl⟩ := hall x
-        obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)) ⟨p, hp⟩
-        refine ⟨k, ?_⟩
-        have hp1 : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-        have hn1 : (QuotientGroup.mk n : ↥L ⧸ K) = 1 := (QuotientGroup.eq_one_iff n).2 hn
-        rw [QuotientGroup.mk_mul, hn1, one_mul, ← QuotientGroup.mk_pow, hp1]
-        rfl
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hperfL : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.2 hperf
-    have hperfQ : Group.IsPerfect (↥L ⧸ K) :=
-      Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    have hsub : Subsingleton (↥L ⧸ K) := by
-      by_contra hns
-      rw [not_subsingleton_iff_nontrivial] at hns
-      exact Group.IsPerfect.not_isNilpotent _ hpg.isNilpotent
-    rw [eq_top_iff]
-    intro x _
-    exact (QuotientGroup.eq_one_iff x).1 (Subsingleton.elim _ _)
 
 theorem irrG_of_card_sixteen {L V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hcard : Nat.card ↥V = 16) (hLN : L ≤ Subgroup.normalizer (V : Set G))
@@ -161,15 +121,15 @@ theorem irrG_of_card_sixteen {L V : Subgroup G} (hV : IsElemAbelian 2 V)
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
       have hv' : (⟨v, hv⟩ : ↥V) ∈ fixV (Subgroup.zpowers σ) := htop ▸ Subgroup.mem_top _
-      rw [G64.fixV_zpowers_iff, hσ] at hv'
+      rw [mem_fixV_zpowers_iff_apply, hσ] at hv'
       have := congrArg Subtype.val hv'
-      rw [InternalSec.coe_conjAct_apply] at this
+      rw [H13.Ch4.G2Ru.conjAct_apply_coe] at this
       calc v * (s : G) = (s : G) * v * (s : G)⁻¹ * s := by rw [this]
         _ = s * v := by group
     rcases eq_of_modEq_five (by norm_num) hdvd hmod with h | ⟨h, -⟩
     · exact absurd h hne
     · intro v hv
-      have hmem : v ∈ fixV (Subgroup.zpowers σ) := G64.fixV_zpowers_iff.2 hv
+      have hmem : v ∈ fixV (Subgroup.zpowers σ) := mem_fixV_zpowers_iff_apply.2 hv
       have := Subgroup.card_eq_one.1 h
       rw [this] at hmem
       exact (Subgroup.mem_bot).1 hmem
@@ -179,7 +139,7 @@ theorem irrG_of_card_sixteen {L V : Subgroup G} (hV : IsElemAbelian 2 V)
   · by_contra hne
     push Not at hne
     obtain ⟨hX1, hXV'⟩ := hne
-    have : IsMulCommutative ↥X := (isElemAbelian_of_le hXV hV).1
+    have : IsMulCommutative ↥X := (HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hXV hV).1
     set τ := conjAct X ⟨s, hLX s.2⟩ with hτ
     have hτ5 : τ ^ 5 = 1 := by
       rw [hτ, ← map_pow]
@@ -201,12 +161,12 @@ theorem irrG_of_card_sixteen {L V : Subgroup G} (hV : IsElemAbelian 2 V)
       have hx1 : (y : G) ≠ 1 := fun h => hy (Subtype.ext h)
       have htop : fixV (Subgroup.zpowers τ) = ⊤ := Subgroup.eq_top_of_card_eq _ h
       have hx' : (⟨(y : G), hxX⟩ : ↥X) ∈ fixV (Subgroup.zpowers τ) := htop ▸ Subgroup.mem_top _
-      rw [G64.fixV_zpowers_iff, hτ] at hx'
+      rw [mem_fixV_zpowers_iff_apply, hτ] at hx'
       have hxs := congrArg Subtype.val hx'
-      rw [InternalSec.coe_conjAct_apply] at hxs
+      rw [H13.Ch4.G2Ru.conjAct_apply_coe] at hxs
       have hv := hfixσ ⟨(y : G), hXV hxX⟩ (by
         apply Subtype.ext
-        rw [hσ, InternalSec.coe_conjAct_apply]
+        rw [hσ, H13.Ch4.G2Ru.conjAct_apply_coe]
         exact hxs)
       exact hx1 (congrArg Subtype.val hv)
     · exact hX16 h

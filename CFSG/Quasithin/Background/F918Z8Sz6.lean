@@ -15,47 +15,11 @@ section Count
 
 variable {Y : Type} [CommGroup Y] [Finite Y]
 
-theorem rAV_quarter {A : Subgroup (MulAut Y)} {W M : Subgroup Y} (hAW : A ≤ stabSub W)
-    (hAM : A ≤ stabSub M) (hW : Nat.card ↥W = Nat.card ↥M ^ 4)
-    (hC : Nat.card ↥(W ⊓ fixV A) = Nat.card ↥(M ⊓ fixV A) ^ 4)
-    (hker : A ⊓ centSub M = A ⊓ centSub W) :
-    rAV (autSub A M) * 4 = rAV (autSub A W) :=
-  rAV_quarter_proved hAW hAM hW hC hker
-
-theorem suz_off_sec {A X : Subgroup (MulAut Y)} (hAel : IsElemAbelian2 A) {M I J : Subgroup Y}
-    (hJI : J ≤ I) (hIM : I ≤ M) (hAM : A ≤ stabSub M) (hAI : A ≤ stabSub I)
-    (hAJ : A ≤ stabSub J) (hcubic : commSeries A 3 = ⊥)
-    (hrat : rAV (autSub A M) ≤ ((1 / 2 : ℚ))) (hfaith : A ⊓ centSec I J = A ⊓ centSub M)
-    (hnt : ¬ A ≤ centSec I J) :
-    qhatOf (autSec (X ⊔ A) I J) ≤ ((1 / 2 : ℚ) : WithTop ℚ) :=
-  suz_off_sec_proved hAel hJI hIM hAM hAI hAJ hcubic hrat hfaith hnt
-
-theorem suz_b4hyp {Γ : Subgroup (MulAut Y)} (hA21 : AsA21SQTKSection)
-    (hΓ : IsQuotientOfSQTKTC ↥Γ) (hexp : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)}
-    (hXΓ : X ≤ Γ) (hAΓ : A ≤ Γ) (hXq : CFSG.IsQuasisimple ↥X) (hAel : IsElemAbelian2 A)
-    (hAX : A ≤ Subgroup.normalizer (X : Set (MulAut Y))) {I J : Subgroup Y} (hJI : J ≤ I)
-    (hXI : X ≤ stabSub I) (hXJ : X ≤ stabSub J) (hAI : A ≤ stabSub I) (hAJ : A ≤ stabSub J)
-    (hirr : ∀ T : Subgroup Y, J ≤ T → T ≤ I → (∀ x ∈ X, ∀ t ∈ T, x t ∈ T) → T = J ∨ T = I)
-    (hnt : ∃ x ∈ X, ∃ w ∈ I, x w * w⁻¹ ∉ J) :
-    B4Hyp (autSec (X ⊔ A) I J) (autSec X I J) :=
-  suz_b4hyp_proved hA21 hΓ hexp hXΓ hAΓ hXq hAel hAX hJI hXI hXJ hAI hAJ hirr hnt
-
 end Count
 
 section Field
 
 variable {Y : Type} [CommGroup Y] [Finite Y] {Λ : Subgroup (MulAut Y)}
-
-theorem suz_field {W : Subgroup Y} {n m : ℕ}
-    (hΛ : Nat.card ↥Λ = (2 ^ n) ^ 2 * (2 ^ n - 1) * ((2 ^ n) ^ 2 + 1)) (hn3 : 3 ≤ n)
-    {P : Subgroup (MulAut Y)} {t : MulAut Y} (htord : orderOf t = 2 ^ n - 1)
-    (hfree : ∀ k : ℕ, ¬ (2 ^ n - 1 ∣ k) → W ⊓ fixV P ⊓ fixV (Subgroup.zpowers (t ^ k)) = ⊥)
-    {X : Subgroup (MulAut Y)} {I J : Subgroup Y} (hJI : J < I) (hIM : I ≤ W ⊓ fixV P)
-    (htI : ∀ w ∈ I, t w ∈ I) (htJ : ∀ w ∈ J, t w ∈ J) (hXI : X ≤ stabSub I)
-    (hXJ : X ≤ stabSub J) (hXt : ∀ x ∈ X, t * x = x * t)
-    (hnat : BinaryNaturalSL (autSec X I J) ⊤ ⊥ 3 m) :
-    1 ≤ m ∧ Nat.card ↥Λ ∣ ∏ i : Fin 4, ((2 ^ m) ^ 4 - (2 ^ m) ^ (i : ℕ)) :=
-  suz_field_proved hΛ hn3 htord hfree hJI hIM htI htJ hXI hXJ hXt hnat
 
 end Field
 

@@ -17,24 +17,6 @@ section Abstract
 
 variable {W : Type} [CommGroup W]
 
-theorem commSub_top_map_of_normalizer {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    ∀ u ∈ commSub ⊤ L, g u ∈ commSub ⊤ L := by
-  intro u hu
-  refine Subgroup.closure_induction (p := fun u _ => g u ∈ commSub ⊤ L) ?_ ?_ ?_ ?_ hu
-  · rintro _ ⟨b, hb, w, -, rfl⟩
-    have e : g (b w * w⁻¹) = (g * b * g⁻¹) (g w) * (g w)⁻¹ := by
-      simp [MulAut.mul_apply]
-    rw [e]
-    exact Subgroup.subset_closure ⟨_, (Subgroup.mem_normalizer_iff.mp hg b).mp hb, _, trivial, rfl⟩
-  · simp
-  · intro a b _ _ ha hb
-    rw [map_mul]
-    exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha
-    rw [map_inv]
-    exact Subgroup.inv_mem _ ha
-
 theorem stab_of_inner [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
     {t : MulAut W} (hD : D3Std M Mp T L V) (horb : orbSup T V = ⊤)
     (hMp : Mp = L ⊔ conjAutSub t L) (hVU : V ≤ commSub ⊤ L)
@@ -51,13 +33,9 @@ theorem stab_of_inner [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup 
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer haMp)) hnMp
   have hzU : ∀ u ∈ commSub ⊤ L, (a⁻¹ * n) u ∈ commSub ⊤ L := fun u hu => by
     rw [MulAut.mul_apply]
-    exact commSub_top_map_of_normalizer
-      (Subgroup.inv_mem _ (Subgroup.le_normalizer ha)) _ (commSub_top_map_of_normalizer hnL u hu)
+    exact F918Fine4Pf.commSub_top_invariant
+      (Subgroup.inv_mem _ (Subgroup.le_normalizer ha)) _ (F918Fine4Pf.commSub_top_invariant hnL u hu)
   exact map_eq_self_of_inner hD horb hMp hVU hUfix hn hz hzU hac ha (by group)
-
-theorem mem_stabSub_of_map_eq' {V : Subgroup W} {g : MulAut W} (h : V.map g.toMonoidHom = V) :
-    g ∈ stabSub V :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq h
 
 end Abstract
 
@@ -87,9 +65,9 @@ theorem fix_of_le_centralizer [IsMulCommutative ↥(conjClosure (conjClosure V�
   intro u hu g hg
   rw [hcomm, Subgroup.mem_subgroupOf] at hu
   rw [hconj] at hg
-  obtain ⟨y, hy, rfl⟩ := Setup.mem_autOn_iff.mp hg
+  obtain ⟨y, hy, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hg
   apply Subtype.ext
-  rw [Setup.coe_conjAct_apply, Subgroup.mem_centralizer_iff.mp (hU hu) _ hy]
+  rw [F95gens_conjAct_apply, Subgroup.mem_centralizer_iff.mp (hU hu) _ hy]
   group
 
 theorem mem_normalizer_of_conjAct (hA37 : Vol2Native.A37ForSQTKCat)
@@ -138,7 +116,7 @@ theorem isInnerOn_of_mem_sup [IsMulCommutative ↥(conjClosure (conjClosure V₀
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right L _ hLP] at hg'
   obtain ⟨l, hl, p, hp, rfl⟩ := hg'
   have hpVM := hHVM (hPH hp)
-  refine ⟨conjAct _ ⟨l, hLVM hl⟩, Setup.mem_autOn_iff.mpr ⟨⟨l, hLVM hl⟩, hl, rfl⟩,
+  refine ⟨conjAct _ ⟨l, hLVM hl⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨l, hLVM hl⟩, hl, rfl⟩,
     fun b hb => ?_⟩
   have e : (conjAct _ ⟨l, hLVM hl⟩)⁻¹ * conjAct _ ⟨l * p, hHVM hgH⟩ =
       conjAct (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)))
@@ -158,7 +136,7 @@ theorem mem_sup_of_isInnerOn (hA37 : Vol2Native.A37ForSQTKCat)
       (Subgroup.normalizer (conjClosure L T : Set G)))) (conjAct _ ⟨g, c.H_le_NVM hgH⟩)) :
     g ∈ L ⊔ pCoreOf 2 (L ⊔ (T ⊓ Subgroup.normalizer (L : Set G))) := by
   obtain ⟨a, ha, hac⟩ := hin
-  obtain ⟨l', hl', rfl⟩ := Setup.mem_autOn_iff.mp ha
+  obtain ⟨l', hl', rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha
   have hk : (l' : G)⁻¹ * g ∈ L ⊔ (T ⊓ Subgroup.normalizer (L : Set G)) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_sup_left hl')) hgH
   have e : conjAct _ ⟨(l' : G)⁻¹ * g, c.H_le_NVM hk⟩ =

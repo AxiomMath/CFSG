@@ -58,7 +58,7 @@ theorem cover_of_simple_quotient {r : ℕ} [Fact r.Prime] (K : Subgroup X)
     exact hV
   have hzN : (⟨z, hzK⟩ : ↥K) ∉ pPrimeCore 2 ↥K := by
     intro h
-    have := P34.odd_orderOf_of_mem_pPrimeCore (X := ↥K) h
+    have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' (X := ↥K) h
     rw [Subgroup.orderOf_mk, hz2] at this
     exact absurd this (by decide)
   have hzV' : ∀ v ∈ V.subgroupOf K, (⟨z, hzK⟩ : ↥K) * v = v * ⟨z, hzK⟩ := fun v hv =>

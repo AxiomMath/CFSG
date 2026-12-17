@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 public section
 

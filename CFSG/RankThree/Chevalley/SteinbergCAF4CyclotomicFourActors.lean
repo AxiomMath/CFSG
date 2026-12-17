@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourNonregular
 public import CFSG.RankThree.Chevalley.SteinbergBNF4OddDescendedRootCore
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourTorus
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -43,7 +45,7 @@ theorem eq_one_of_torusRootChar_single {z : ModGL Tag.F4 Ω} (hz : z ∈ torusGr
   obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hz
   have hc : c = 1 := funext fun i => by
     have h1 := h i
-    rw [torusRootChar_rootDiagUnit c (isRoot_single Tag.F4 i), rootChar_pi_single] at h1
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c (isRoot_single Tag.F4 i), rootChar_pi_single] at h1
     exact Units.val_eq_one.1 h1
   rw [hc, rootDiagUnit_one]
 
@@ -246,7 +248,7 @@ theorem F4_four_nonregular_actor {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
       centralizer ({x₀} : Set (adjointGroup Tag.F4 K))⁆ : Subgroup (adjointGroup Tag.F4 K)) ≃* R :=
     (Subgroup.equivMapOfInjective _ ι' hι'inj).trans ((MulEquiv.subgroupCongr hR₀').trans
       (Subgroup.equivMapOfInjective R _ (MulAut.conj (g * h⁻¹)).injective).symm)
-  have hRL := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple
+  have hRL := WholeGroup.layer_eq_top_of_isQuasisimple
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv eR.symm hRq)
   have hconj1 : ((Matrix.SpecialLinearGroup.map (algebraMap K M)).range.map
       (CFSG.RankThree.Classical.conjSL (1 : GL (Fin 2) M))) =

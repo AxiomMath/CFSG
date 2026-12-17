@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Dichotomy
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,9 +42,9 @@ theorem hasFourGroup_rightConjugate_iff {X : Subgroup G} {g : G} :
 theorem caseIPair_rightConjugate_iff {A B : Subgroup G} {g : G} :
     CaseIPair (rightConjugate B g) (rightConjugate A g) ↔ CaseIPair B A := by
   unfold CaseIPair
-  rw [← AschbacherTheorem3.rightConjugate_normalizer, ← AschbacherTheorem3.rightConjugate_inf,
+  rw [← AS81.rightConjugate_normalizer, ← AschbacherTheorem3.rightConjugate_inf,
     hasFourGroup_rightConjugate_iff, twoPrimeLayerIn_rightConjugate,
-    ← AschbacherTheorem3.rightConjugate_normalizer]
+    ← AS81.rightConjugate_normalizer]
   exact imp_congr_right fun _ =>
     map_le_map_iff_of_injective (MulAut.conj g⁻¹).injective
 
@@ -71,7 +73,7 @@ theorem caseIPair_self_rightConjugate (h3 : AschbacherTheorem3.Theorem3Statement
   · rw [(rightConjugate_eq_self_iff Q g).mpr hg]
     exact (twoPrimeLayerIn_le Q).trans le_normalizer
   obtain ⟨E, hEO, hE, hE4⟩ := h4
-  obtain ⟨T, hT, hET⟩ := AschbacherTheorem3.exists_isSylowOf_le (isPGroup_of_sq_eq_one hE) hEO
+  obtain ⟨T, hT, hET⟩ := AschbacherTheorem3.exists_isSylowOf_le (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE) hEO
   rcases le_normalizer_or_thm3Alt3 h3 htight hg hT hET hE hE4 with h | h
   · exact h
   · exact absurd h (hno g hg T hT)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.TitsInter
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -18,19 +19,6 @@ theorem titsModelConj_apply {X : Type*} [Group X] (θ : GeneralizedFitting.subgr
     (x : X) (y : GeneralizedFitting.subgroup X) :
     ((θ.symm (titsModelConj θ x (θ y)) : GeneralizedFitting.subgroup X) : X) = x * y * x⁻¹ := by
   simp [titsModelConj, MulAut.congr]
-
-theorem map_centralizer_of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (z : G) :
-    (Subgroup.centralizer {z}).map f = f.range ⊓ Subgroup.centralizer {f z} := by
-  ext w
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨⟨u, rfl⟩, hu.map f⟩
-  · rintro ⟨⟨u, rfl⟩, hu⟩
-    refine ⟨u, hf ?_, rfl⟩
-    rw [map_mul, map_mul, hu.eq]
 
 theorem CTUC_Tits_model_almost_simple_full_involution_centralizer_exclusion
     (X : Type) [Group X]
@@ -115,7 +103,7 @@ theorem CTUC_Tits_model_almost_simple_full_involution_centralizer_exclusion
       rwa [← hinj θ e]
     have e : Subgroup.centralizer {z} ≃* ↥(ρ.range ⊓ Subgroup.centralizer {ρ z}) :=
       ((Subgroup.centralizer {z}).equivMapOfInjective ρ (hinj θ)).trans
-        (MulEquiv.subgroupCongr (map_centralizer_of_injective ρ (hinj θ) z))
+        (MulEquiv.subgroupCongr (map_centralizer_single ρ (hinj θ) z))
     have hno : NoOddNormal (Subgroup.centralizer {z}) := NoOddNormal.of_equiv e hnoodd
     exact ⟨hzF, hno, hno.oddCore_eq_bot, hno.piCore_eq_bot⟩
   refine ⟨⟨θ⟩, fun θ' => ⟨titsModelConj_apply θ', hinj θ', himg θ'⟩, key, ?_⟩

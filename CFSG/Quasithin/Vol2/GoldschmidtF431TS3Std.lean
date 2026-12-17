@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TS3Assemble
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4ExtMap
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStdTwo
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,12 +39,12 @@ theorem orientD3_of_std3 {P P' : Subgroup C} {z t : C} (S : StdOrient3 C P P' z 
       exact perfectCore_map_of_injective ε.toMonoidHom ε.injective Q
     have hcenter : centerOf (perfectCore P) = (centerOf (perfectCore Q)).map ε.toMonoidHom := by
       rw [hperf]
-      exact centerOf_map_of_injective ε.toMonoidHom ε.injective _
+      exact ASVolI.burnsideB46_centerOf_map ε.toMonoidHom ε.injective _
     have h1 := S.Zperf
     rw [hcenter] at h1
     exact (mem_symm_iff_of_map_eq ε rfl).mpr h1
   F1 := by
-    have h := map_centralizer_singleton ε (ε.symm z)
+    have h := lmap_centralizer ε (ε.symm z)
     rw [MulEquiv.apply_symm_apply] at h
     have hc : Nat.card ↥(Subgroup.centralizer ({ε.symm z} : Set D)) =
         Nat.card ↥(Subgroup.centralizer ({z} : Set C)) := by
@@ -50,7 +52,7 @@ theorem orientD3_of_std3 {P P' : Subgroup C} {z t : C} (S : StdOrient3 C P P' z 
     rw [hc]
     exact S.F1
   F2 := by
-    have h := map_centralizer_singleton ε (ε.symm t)
+    have h := lmap_centralizer ε (ε.symm t)
     rw [MulEquiv.apply_symm_apply] at h
     have hc : Nat.card ↥⁅Subgroup.centralizer ({ε.symm t} : Set D),
         Subgroup.centralizer ({ε.symm t} : Set D)⁆ =
@@ -68,7 +70,7 @@ theorem commutator_aut_mem_range_of_equiv
   obtain ⟨c, hc⟩ := hF3 (MulAut.congr ε x) (MulAut.congr ε y)
   refine ⟨ε.symm c, ?_⟩
   apply (MulAut.congr ε).injective
-  rw [congr_conj ε, MulEquiv.apply_symm_apply, hc, map_commutatorElement]
+  rw [congr_conj' ε, MulEquiv.apply_symm_apply, hc, map_commutatorElement]
 
 end Orient
 

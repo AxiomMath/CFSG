@@ -59,7 +59,7 @@ theorem stmt5_2_2_ne_core_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR
   set X₀ := Dp ⊔ (L₂ ⊔ S) ⊔ T₀ ⊔ B with hX₀def
   have hT₀X₀ : T₀ ≤ X₀ := le_sup_right.trans le_sup_left
   have hT₀2 : IsPGroup 2 ↥T₀ := h.sylow.1.to_le inf_le_left
-  obtain ⟨T₁, hT₁, hT₀T₁⟩ := A4.exists_isSylowTwoOf_ge hT₀X₀ hT₀2
+  obtain ⟨T₁, hT₁, hT₀T₁⟩ := Loc442Q.exists_sylowTwo_ge hT₀X₀ hT₀2
   rcases eq_or_lt_of_le hT₀T₁ with heq | hlt
   · rw [← heq] at hT₁
     exact hD G T M L V H B D L₂ Dp n p hyp hO hOX hHX hT₀ hL₂K hDp hT₁

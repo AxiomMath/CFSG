@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.Extras
 import CFSG.LieType.Universal.Spin.Structure.Levels
 import CFSG.LieType.Universal.Spin.Structure.Spinor
 import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -219,14 +220,6 @@ private theorem isDiag_of_mem_iSup {x : spinGroup (quadPlus n K)}
   · rw [map_mul]
     exact isDiag_mul hy hz
 
-private theorem sum_longCoroot (k i j : Fin n) (t : Bool) :
-    ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val), longCoroot i j true t m true =
-      (if i.val ≤ k.val then 1 else 0) + (if j.val ≤ k.val then boolSign t else 0) := by
-  simp only [longCoroot, Finset.sum_add_distrib]
-  rw [Finset.sum_ite_eq', Finset.sum_ite_eq']
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  cases t <;> simp
-
 private theorem sum_corootD {k : Fin n} (hk : k.val + 2 < n) (j : Fin n) :
     ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val),
       longCoroot (rootIdxD n j) (rootIdxD' n j) true (rootSignD n j) m true =
@@ -253,7 +246,7 @@ private theorem prod_diag_torusD (k j : Fin n) (τ : Kˣ) :
       spinMat (quadPlus n K) (torusD K hn j τ) (idxP m true) (idxP m true) =
         ((τ ^ ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val),
           longCoroot (rootIdxD n j) (rootIdxD' n j) true (rootSignD n j) m true : Kˣ) : K) := by
-  rw [← prod_zpow_eq_zpow_sum, Units.coe_prod]
+  rw [← prod_zpow_eq, Units.coe_prod]
   refine Finset.prod_congr rfl fun m _ => ?_
   rw [spinMat_apply_of_eq_smul (spinAction_torusD_single hn j τ m true), ite_eq_left rfl]
 

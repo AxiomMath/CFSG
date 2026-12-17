@@ -34,7 +34,7 @@ theorem asc_false_of_commutator_hom_simple_gen
   obtain ⟨ρ', hρ', hker'⟩ := asc_exists_hom_of_mulEquiv
     (((commutator K).equivMapOfInjective _ K.subtype_injective).trans
       (MulEquiv.subgroupCongr hK1)) ρ hρ hker
-  exact asc_false_of_hom_simple_gen hub (fun y hy => hKt y (asc_commutator_le_self K hy))
+  exact asc_false_of_hom_simple_gen hub (fun y hy => hKt y (Subgroup.commutator_le_self K hy))
     (fun α hα y hy => asc_aut_mem_commutator α (hKP α hα) hy) hH ρ' hρ' hker'
 
 theorem asc_false_of_R3_gen

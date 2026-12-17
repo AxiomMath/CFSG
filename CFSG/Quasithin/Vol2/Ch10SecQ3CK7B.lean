@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZF
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Core
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Fix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem normalizes_of_mem (hyp : Hyp10 G T L I) {y : G} (hyL0 : y ∈ fsuL0 T L)
     (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) :
     y ∈ Subgroup.normalizer (fsuUL T L I : Set G) ∧
       y ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-  ⟨SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+  ⟨A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer hyp.fsu.maximal.1) hyL0,
     SecA.mem_normalizer_inf_of_mem (SecA.le_fsuL0 T L)
       (SecA.fsuL0_le_normalizer hyp.fsu.maximal.1) hyL0 hyN⟩
@@ -36,7 +37,7 @@ theorem pow_fix_V₁ (h37 : Vol2Native.A37ForSQTKCat)
   set d := conjAct (fsuUL T L I) ⟨y, hyU⟩ with hd
   have hdL : d ∈ autOn L (fsuUL T L I) :=
     SecA.conjAct_mem_autOn_of_mem_fsuL0 h37 h38 hyp hyL0 hyU
-  have hdN := SecA.conjAct_mem_normalizer_autOn hyU hyT
+  have hdN := CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn hyU hyT
   set γ := nc.eρ.symm ⟨d, hdL⟩ with hγ
   have hγd : ((nc.eρ γ : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I)) = d := by
     rw [hγ, MulEquiv.apply_symm_apply]
@@ -55,24 +56,16 @@ theorem pow_fix_V₁ (h37 : Vol2Native.A37ForSQTKCat)
     have h1 : orderOf γ = orderOf d := by
       rw [← MulEquiv.orderOf_eq nc.eρ γ, ← Subgroup.orderOf_coe, hγd]
     rw [h1]
-    exact SecA.odd_orderOf_conjAct hyU hyo
+    exact H23P4.odd_orderOf_conjAct hyU hyo
   have hp := pow_card_sub_one_eq_one hc hγo
   rw [hFc] at hp
   have hdp : d ^ (2 ^ n - 1) = 1 := by
     rw [← hγd, ← Subgroup.coe_pow, ← map_pow, hp, map_one, Subgroup.coe_one]
   intro v hv
   have h := congrArg (fun φ : MulAut ↥(fsuUL T L I) => ((φ ⟨v, hv⟩ : ↥(fsuUL T L I)) : G)) hdp
-  simp only [hd, ← map_pow, SecA.coe_conjAct_apply', MulAut.one_apply,
+  simp only [hd, ← map_pow, Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply,
     Subgroup.coe_pow] at h
   exact h
-
-omit [Finite G] in
-theorem conj_mem_of_mem {y t : G} (ht : t ∈ T) (hyL0 : y ∈ fsuL0 T L)
-    (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) :
-    t * y * t⁻¹ ∈ fsuL0 T L ∧ t * y * t⁻¹ ∈ Subgroup.normalizer (T0 T L : Set G) :=
-  ⟨(Subgroup.mem_normalizer_iff.mp (SecA.le_fsuM T L ht) y).mp hyL0,
-    Subgroup.mul_mem _ (Subgroup.mul_mem _ (SecA.le_normalizer_T0 T L ht) hyN)
-      (Subgroup.inv_mem _ (SecA.le_normalizer_T0 T L ht))⟩
 
 theorem pow_eq_one (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I) (h1 : Case10_1_1One T L I n)

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4Proof
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGProper
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -92,9 +96,6 @@ theorem mem_normalizer_comap_of_inv [Finite G] {g : G} (hg : g ∈ Subgroup.norm
   rw [e, map_inv]
   exact hW _ hk
 
-theorem isElemAbelian_of_le {E F : Subgroup G} (hF : IsElemAbelian 3 F) (hEF : E ≤ F) :
-    IsElemAbelian 3 E := CFSG.Open.IsElemAbelian.mono hF hEF
-
 theorem exists_lift_closure [Finite G] (hKp : commutator K = ⊤)
     (hZ3 : Nat.Coprime 3 (Nat.card (Subgroup.center K))) {E : Subgroup R}
     (hE : IsElemAbelian 3 E) {T₀ : Set G} (hT₀N : T₀ ⊆ Subgroup.normalizer (K : Set G))
@@ -116,13 +117,13 @@ theorem exists_lift_closure [Finite G] (hKp : commutator K = ⊤)
     rintro a ⟨ha, -, haE⟩ b ⟨hb, hb3, hbE⟩
     refine commute_of_ggLAut_commute (θ := θ) hKp hZ3 hb hb3 (Subgroup.le_normalizer ha) ?_
     have hc : Commute (ggQuotHom θ ⟨a, ha⟩) (ggQuotHom θ ⟨b, hb⟩) :=
-      mul_comm_of_isElemAbelian hE haE hbE
+      Open.IsElemAbelian.comm hE haE hbE
     rw [hρS a ha, hρS b hb]
     exact (hc.map MulAut.conj).eq
   have hcommST : ∀ t ∈ T₀, ∀ a ∈ S, Commute t a := by
     rintro t ht a ⟨ha, ha3, haE⟩
     refine commute_of_ggLAut_commute (θ := θ) hKp hZ3 ha ha3 (hT₀N ht) ?_
-    rw [hρS a ha, D4Rank.mulAut_mul_conj, hT₀E t ht _ haE]
+    rw [hρS a ha, aut_mul_conj, hT₀E t ht _ haE]
   have hcommT : ∀ a ∈ T, ∀ b ∈ T, Commute a b := by
     rintro a (ha | ha) b (hb | hb)
     · exact hcommS a ha b hb
@@ -137,7 +138,7 @@ theorem exists_lift_closure [Finite G] (hKp : commutator K = ⊤)
   have hAel : IsElemAbelian 3 A := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun a ha => pow_eq_one_of_mem_closure hcommT hpowT ha⟩
     show (a : G) * b = b * a
-    exact (commute_of_mem_closure hcommT a.2 b.2).eq
+    exact (commute_of_mem_closure_pairwise hcommT a.2 b.2).eq
   have hAN : A ≤ Subgroup.normalizer (K : Set G) := by
     rw [hA, Subgroup.closure_le]
     rintro a (ha | ha)
@@ -219,7 +220,7 @@ theorem le_twoLocalRank_of_fix [Finite G] (hKp : commutator K = ⊤)
         exact hxD b hb
       · rw [Set.mem_singleton_iff.mp hb]
         exact (hxD a ha).symm
-      · exact mul_comm_of_isElemAbelian hDc ha hb)
+      · exact Open.IsElemAbelian.comm hDc ha hb)
     (by
       rintro a (ha | ha)
       · rw [Set.mem_singleton_iff.mp ha]
@@ -262,7 +263,7 @@ theorem le_twoLocalRank_of_fix [Finite G] (hKp : commutator K = ⊤)
     rw [hcE, Subgroup.card_map_of_injective hinj, hEk]
   have hφcomm : ∀ c ∈ cE, c * φ = φ * c := by
     rintro _ ⟨e, he, rfl⟩
-    rw [D4Rank.mulAut_mul_conj, hEφ e he]
+    rw [aut_mul_conj, hEφ e he]
   have hnorm : Subgroup.zpowers φ ≤ Subgroup.normalizer (cE : Set (MulAut R)) :=
     Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun c hc => hφcomm c hc))
@@ -312,7 +313,7 @@ theorem le_twoLocalRank_of_local [Finite G] (hKp : commutator K = ⊤)
   have hT₀N : (Dc : Set G) ⊆ Subgroup.normalizer (K : Set G) :=
     fun t ht => Subgroup.centralizer_le_normalizer _ (hDcK ht)
   obtain ⟨A, hAel, hAN, hT₀A, hcEr, hAW⟩ := exists_lift_closure (θ := θ) hKp hZ3 hE hT₀N
-    (fun a ha b hb => mul_comm_of_isElemAbelian hDc ha hb) (fun a ha => hDc.2 a ha)
+    (fun a ha b hb => Open.IsElemAbelian.comm hDc ha hb) (fun a ha => hDc.2 a ha)
     (fun t ht e _ => by rw [hρD t ht, MulAut.one_apply]) hWE
     (fun t ht w hw => by rw [hρD t ht, inv_one, MulAut.one_apply]; exact hw)
   set β : A →* MulAut R := (ggLAut K θ).comp (Subgroup.inclusion hAN) with hβ

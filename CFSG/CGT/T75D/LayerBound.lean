@@ -7,6 +7,7 @@ public import CFSG.CGT.T75D.LayerBasic
 public import CFSG.CGT.Timmesfeld75.CentralQuotient
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,19 +16,6 @@ namespace CFSG.CGT.T75D
 open CFSG.Open CFSG.Goldschmidt CFSG.CGT.Timmesfeld75
 
 section Card
-
-theorem card_map_of_inf_ker_eq_bot {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    {P : Subgroup G} (h : P ⊓ f.ker = ⊥) : Nat.card (P.map f) = Nat.card P := by
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun x : P => (⟨f x, Subgroup.mem_map_of_mem f x.2⟩ : P.map f)) ⟨?_, ?_⟩)).symm
-  · intro x y hxy
-    have h1 : f x = f y := congrArg Subtype.val hxy
-    have h2 : (x : G)⁻¹ * y ∈ P ⊓ f.ker := ⟨P.mul_mem (P.inv_mem x.2) y.2, MonoidHom.mem_ker.2 (by
-      rw [map_mul, map_inv, h1]; group)⟩
-    rw [h, Subgroup.mem_bot] at h2
-    exact Subtype.ext (inv_mul_eq_one.1 h2)
-  · rintro ⟨_, y, hy, rfl⟩
-    exact ⟨⟨y, hy⟩, rfl⟩
 
 end Card
 
@@ -82,14 +70,14 @@ theorem case_bound
   obtain ⟨e⟩ := exists_mulEquiv_quotient_centralizer hsup
   have : IsSimpleGroup (↥X ⧸ Subgroup.center ↥X) := hXq.2
   have hS : IsSimpleGroup ((H ⧸ O) ⧸ C) := e.symm.isSimpleGroup
-  have hStype : goldschmidtSimpleType ((H ⧸ O) ⧸ C) := goldschmidtSimpleType_of_mulEquiv e htype
+  have hStype : goldschmidtSimpleType ((H ⧸ O) ⧸ C) := Goldschmidt.goldschmidtSimpleType_congr e htype
   set mk : (H ⧸ O) →* ((H ⧸ O) ⧸ C) := QuotientGroup.mk' C with hmk
   set V : Subgroup ((H ⧸ O) ⧸ C) := P'.map mk with hV
   have hVel : IsElemAbelian 2 V := isElemAbelian_map_of_hom (isElemAbelian_map_of_hom hP π) mk
   have hVcard : Nat.card V = Nat.card P := by
-    have h1 : Nat.card V = Nat.card P' := card_map_of_inf_ker_eq_bot mk (by
+    have h1 : Nat.card V = Nat.card P' := LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot mk (by
       rw [hmk, QuotientGroup.ker_mk']; exact hPC)
-    have h2 : Nat.card P' = Nat.card P := card_map_of_inf_ker_eq_bot π (by
+    have h2 : Nat.card P' = Nat.card P := LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π (by
       rw [eq_bot_iff]
       intro y ⟨hyP, hyO⟩
       have hy : (QuotientGroup.mk' O) y = (QuotientGroup.mk' O) 1 := by
@@ -129,7 +117,7 @@ theorem case_bound
       have hρh : ρ (h : H) = 1 := hh
       refine ⟨(h : H), hρ hρh, ?_⟩
       exact congrArg Subtype.val hhx
-    have hWc : W ≤ Subgroup.center ↥X := normal_le_center hXq W hWtop
+    have hWc : W ≤ Subgroup.center ↥X := ComponentClassification.Quasisimple.normal_le_center_of_ne_top hXq W hWtop
     intro h hh
     have hψh : ψ h ∈ Subgroup.center ↥X := hWc ⟨h, hh, rfl⟩
     have hcent : ((ψ h : ↥X) : H ⧸ O) ∈ C := (mem_centralizer_iff_mem_center _).2 hψh
@@ -138,10 +126,6 @@ theorem case_bound
   have := typeBound_of_ker_le hStype hVel hN ρ' θ hθ hker
   rw [hVcard] at this
   exact this
-
-omit [Finite H] in
-theorem isElemAbelian_of_le' {A P : Subgroup H} (hA : IsElemAbelian 2 A) (hP : P ≤ A) :
-    IsElemAbelian 2 P := CFSG.Open.IsElemAbelian.mono hA hP
 
 theorem layer_bound
     (hcentral : ∀ o ∈ goldschmidtOddCore H, ∀ h : H, h * o = o * h)
@@ -165,7 +149,7 @@ theorem layer_bound
   have hOM : goldschmidtOddCore (H ⧸ O) = ⊥ := goldschmidtOddCore_quotient_eq_bot H
   have hQM₁ : CFSG.Open.pCore 2 (H ⧸ O) ≤ H₁.map π := by
     exact (pCore_quotient_le_map O hcentral).trans (Subgroup.map_mono hH₁)
-  obtain ⟨α, hαA, hαH₁⟩ := IsConcreteLE.not_le_iff_exists.1 hA₁
+  obtain ⟨α, hαA, hαH₁⟩ := not_le_iff_exists_mem_notMem.1 hA₁
   have hαα : α * α = 1 := by simpa [pow_two] using hA.2 α hαA
   have hπα : π α ∉ H₁.map π := fun h => hαH₁ (mem_of_mk_mem_map O hcentral hodd hαα h)
   have ha' : CFSG.Open.pCore 2 (H ⧸ O) ⊔ goldschmidtLayer (H ⧸ O) = ⊤ := by
@@ -185,9 +169,9 @@ theorem layer_bound
     exact hxne ((Subgroup.mem_centralizer_iff.1 hmem x hxX).symm)
   rcases hnc with h | h
   · exact Or.inl (case_bound hcentral hXc.2.2 hsup (hc X hXc) hXM₁
-      (isElemAbelian_of_le' hA hP₁) h36₁ haP₁ h hN ρ hρ)
+      (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hP₁) h36₁ haP₁ h hN ρ hρ)
   · exact Or.inr (case_bound hcentral hXc.2.2 hsup (hc X hXc) hXM₁
-      (isElemAbelian_of_le' hA hP₂) h36₂ hbP₂ h hN ρ hρ)
+      (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hP₂) h36₂ hbP₂ h hN ρ hρ)
 
 end Case
 

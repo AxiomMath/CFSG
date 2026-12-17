@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvd
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylNoLine
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangWeylRestVac
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,19 +41,11 @@ section Perm
 
 variable {d : ℕ} {K : Type} [Field K] [CharP K 2]
 
-theorem permSL_one : (permSL (1 : Equiv.Perm (Fin d)) : SpecialLinearGroup (Fin d) K) = 1 :=
-  Subtype.ext (by rw [coe_permSL, Matrix.SpecialLinearGroup.coe_one, permMatrix_one])
-
-theorem permSL_mul (σ τ : Equiv.Perm (Fin d)) :
-    (permSL (σ * τ) : SpecialLinearGroup (Fin d) K) = permSL τ * permSL σ :=
-  Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_permSL, coe_permSL, coe_permSL, permMatrix_mul])
-
 @[expose] noncomputable def permConj {L' : Type} [Group L'] (φ' : SpecialLinearGroup (Fin d) K →* L') :
     Equiv.Perm (Fin d) →* MulAut L' where
   toFun σ := MulAut.conj (φ' (permSL σ⁻¹))
-  map_one' := by rw [inv_one, permSL_one, map_one, map_one]
-  map_mul' σ τ := by rw [_root_.mul_inv_rev, permSL_mul, map_mul, map_mul]
+  map_one' := by rw [inv_one, LinIrred.permSL_one, map_one, map_one]
+  map_mul' σ τ := by rw [_root_.mul_inv_rev, LinIrred.permSL_mul, map_mul, map_mul]
 
 theorem commutator_swap_apply {i j k : Fin d} (_hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     ((Equiv.swap i k * Equiv.swap i j)⁻¹ * (Equiv.swap i j * Equiv.swap i k)) i = j ∧
@@ -80,8 +74,8 @@ theorem exists_perm_not_mem_zpowers (hd : 5 ≤ d) (hφ's : Function.Surjective 
     intro i j
     by_cases hij : i = j
     · rw [hij]
-    obtain ⟨k, hki, hkj⟩ := exists_ne_of_two (by omega : 3 ≤ d) i j
-    obtain ⟨m, hmi, hmj, hmk, -⟩ := exists_ne_of_four hd i j k k
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne (by omega : 3 ≤ d) i j
+    obtain ⟨m, hmi, hmj, hmk, -⟩ := exists_ne_four hd i j k k
     obtain ⟨hρi, hρm⟩ := commutator_swap_apply (i := i) (j := j) (k := k) hij hki.symm hkj.symm
     set ρ := (Equiv.swap i k * Equiv.swap i j)⁻¹ * (Equiv.swap i j * Equiv.swap i k) with hρ
     have hfix : permConj φ' ρ * a₀ * (permConj φ' ρ)⁻¹ = a₀ := by
@@ -133,7 +127,7 @@ theorem weyl_mul_apply_inv_diag {A : Subgroup (MulAut L')}
     rw [haE, map_mul, map_inv]
   refine ⟨?_, fun a' ha' => ?_⟩
   · rw [e, ← map_pow,
-      pow_eq_one_of_diagonal hg (fun i => hat.ratio_pow hφker (hAp a ha) (σ i) i), map_one]
+      pow_eq_one_of_pow_diagonal hg (fun i => hat.ratio_pow hφker (hAp a ha) (σ i) i), map_one]
   · obtain ⟨t', hat'⟩ := hdiag a' ha'
     rw [e]
     exact hat'.apply_of_isDiag (by rw [hg]; exact isDiag_diagonal _)
@@ -190,7 +184,7 @@ theorem largeEvenLabelAll_torusLift_noLine_typeADvd {p : ℕ} {lab : LargeEvenLa
   have : CharP K 2 := charP_two_of_card hK
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
   refine ⟨K, inferInstance, inferInstance, hK, hQ', l + 1 - 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TypeA.ggTorusLift_sub_two hp hpK (by omega) (TypeA.slHasSections_of_five_le (by omega))),
     ggTorusNoLine_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (fun _ hφ => TypeA.congr_recipeEquiv_mem hφ) (ggTorusNoLine_PSL hp hpK (by omega))⟩

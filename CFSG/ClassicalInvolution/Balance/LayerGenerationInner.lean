@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapAuditFamily
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationLie
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -221,7 +223,7 @@ theorem LayerGenerationLieBig.of_involutoryModel (hp2 : p ≠ 2) (h0 : ModelClau
     have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
       intro g hg
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_sq_eq_one hA2 (hF₀A hg) ha
+      exact comm_of_sq hA2 (hF₀A hg) ha
     have hF2 : ∀ g ∈ F₀, g * g = 1 := fun g hg => hA2 g (hF₀A hg)
     exact OddCentralizerFree.of_le_layers (hmodel (OddQuot a) (D.Q i) hL hbig (modOdd a F₀)
       (by rw [card_modOdd_of_exponent_two hFC hF2, h4]) (modOdd_sq_eq_one hA2 hF₀A) hFn hfaith
@@ -266,10 +268,10 @@ theorem kg8_generation_involutory (hmodel : LayerGenerationInvolutoryModel) {Y Q
   set F' : Subgroup ↥Y := F.subgroupOf Y with hF'
   have : L.Normal := hQN
   have hqsL : CFSG.Open.IsQuasisimple ↥L :=
-    Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hQY) hqs
+    Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQY) hqs
   have hcomp : CFSG.IsComponent L := by
     rw [CFSG.isComponent_iff_open]
-    exact ⟨le_top, isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf, hqsL⟩
+    exact ⟨le_top, Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf, hqsL⟩
   have hnt : ∃ x : ↥Q, (Subgroup.subgroupOfEquivOfLe hQY).symm x ≠ 1 := by
     have : Nontrivial (↥Q ⧸ Subgroup.center ↥Q) := hqs.2.toNontrivial
     obtain ⟨y, hy⟩ := exists_ne (1 : ↥Q ⧸ Subgroup.center ↥Q)

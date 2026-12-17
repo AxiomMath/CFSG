@@ -16,12 +16,6 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22ine229_odd_orderOf {H : Type*} [Group H] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    {x : H} {k : ℕ} (hx : x ^ q ^ k = 1) : Odd (orderOf x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hq).1 (orderOf_dvd_of_pow_eq_one hx)
-  rw [hj]
-  exact (hq.odd_of_ne_two hq2).pow
-
 omit [Finite G] in
 theorem uc22ine229_exists_pow_eq_one {q : ℕ} {M P : Subgroup G} (hP : IsPGroup q P) {x : ↥M}
     (hx : (x : G) ∈ P) : ∃ k : ℕ, x ^ q ^ k = 1 := by
@@ -48,7 +42,7 @@ theorem uc22ine229_mk_mem_normalizer {M L : Subgroup G} {x : ↥M}
 theorem uc22ine229_barImage_map_sylow {M : Subgroup G} {r : ℕ} [Fact r.Prime]
     {D : Subgroup (Bar2 M)} (hD : IsPGroup r ↥D) (S : Sylow r ↥(barPreimage M D)) :
     barImage M ((S : Subgroup ↥(barPreimage M D)).map (barPreimage M D).subtype) = D := by
-  have hYM : barPreimage M D ≤ M := uc22p21c_barPreimage_le M D
+  have hYM : barPreimage M D ≤ M := PartTwo.s13_barPreimage_le M D
   apply le_antisymm
   · intro q hq
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hq
@@ -126,8 +120,8 @@ theorem uc22ine229_exists_elemAbelian_pair {M A₀ : Subgroup G} {W₁ W₂ : Su
     fun a ha => hcomm a (zpowers_le.2 hy₁W ha) y₂ hy₂W
   obtain ⟨Eb, hEb⟩ : ∃ Eb : Subgroup (Bar2 M), Eb = zpowers y₁ ⊔ zpowers y₂ := ⟨_, rfl⟩
   rw [← hEb] at hEbel hEbcard
-  have hy₁E : y₁ ∈ Eb := by rw [hEb]; exact mem_sup_left (mem_zpowers y₁)
-  have hy₂E : y₂ ∈ Eb := by rw [hEb]; exact mem_sup_right (mem_zpowers y₂)
+  have hy₁E : y₁ ∈ Eb := by rw [hEb]; exact Subgroup.mem_sup_left (mem_zpowers y₁)
+  have hy₂E : y₂ ∈ Eb := by rw [hEb]; exact Subgroup.mem_sup_right (mem_zpowers y₂)
   have hAbE : ∀ a ∈ barImage M A₀, a ∈ normalizer (Eb : Set (Bar2 M)) := fun a ha => by
     rw [mem_normalizer_iff_map_conj_eq, hEb, Subgroup.map_sup,
       mem_normalizer_iff_map_conj_eq.1 (hy₁N ha), mem_normalizer_iff_map_conj_eq.1 (hy₂N ha)]
@@ -135,7 +129,7 @@ theorem uc22ine229_exists_elemAbelian_pair {M A₀ : Subgroup G} {W₁ W₂ : Su
     uc22ine229_mem_normalizer_barPreimage (x := ⟨a, hA₀M ha⟩)
       (hAbE _ (uc22p21c_mem_barImage.2 ⟨⟨a, hA₀M ha⟩, ha, rfl⟩))
   have hYp : ¬ p ∣ Nat.card (barPreimage M Eb) := by
-    obtain ⟨a, ha⟩ := (uc22p21c_isPGroup_pCoreOf M).exists_card_eq
+    obtain ⟨a, ha⟩ := (Quasithin.H13.I1277.pcore_isPGroup M).exists_card_eq
     rw [uc22p22u_card_barPreimage, hEbcard, ha]
     intro h
     rcases (Nat.Prime.dvd_mul hp).1 h with h | h
@@ -149,7 +143,7 @@ theorem uc22ine229_exists_elemAbelian_pair {M A₀ : Subgroup G} {W₁ W₂ : Su
     exact uc22ine229_barImage_map_sylow hEbel.isPGroup S
   have hEM : E ≤ M := by
     rw [hE]
-    exact (map_subtype_le _).trans (uc22p21c_barPreimage_le M Eb)
+    exact (map_subtype_le _).trans (PartTwo.s13_barPreimage_le M Eb)
   have hEr : IsPGroup r E := by
     rw [hE]
     exact S.isPGroup.map _
@@ -157,9 +151,9 @@ theorem uc22ine229_exists_elemAbelian_pair {M A₀ : Subgroup G} {W₁ W₂ : Su
     rw [QuotientGroup.ker_mk']
     refine Subgroup.disjoint_def.2 fun {x} hxE hxO => Subtype.ext ?_
     exact UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hEr
-      (uc22p21c_isPGroup_pCoreOf M) (Subgroup.mem_subgroupOf.1 hxE) ⟨x, hxO, rfl⟩
+      (Quasithin.H13.I1277.pcore_isPGroup M) (Subgroup.mem_subgroupOf.1 hxE) ⟨x, hxO, rfl⟩
   have hcardE : Nat.card E = r ^ 2 := by
-    rw [← hEbcard, ← hbar, barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj]
+    rw [← hEbcard, ← hbar, barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv).symm
   have hEel : IsElemAbelian r E := by
     have h1 : IsElemAbelian r (barImage M E) := by rw [hbar]; exact hEbel
@@ -177,7 +171,7 @@ theorem uc22ine229_exists_elemAbelian_pair {M A₀ : Subgroup G} {W₁ W₂ : Su
   have hcR : uc22p21cPi M ⟨x, hxM⟩ ∈ barImage M R := uc22p21c_mem_barImage.2 ⟨_, hx, rfl⟩
   have hEbR : Eb ≤ barImage M R := by
     rw [← hbar]
-    exact uc22p22u_barImage_mono hER
+    exact barImage_mono hER
   have h₁ := uc22ine229_commute_of_pRank_le_one hW₁.1 hRb hy₁W (hEbR hy₁E) hy₁o hcR
     (mem_inf.1 hcN).1
   have h₂ := uc22ine229_commute_of_pRank_le_one hW₂.1 hRb hy₂W (hEbR hy₂E) hy₂o hcR
@@ -196,7 +190,7 @@ theorem uc22ine229_exists_elemAbelian_pair {M A₀ : Subgroup G} {W₁ W₂ : Su
   have hxeR : x * e * x⁻¹ * e⁻¹ ∈ R :=
     mul_mem (mul_mem (mul_mem hx (hER he)) (inv_mem hx)) (inv_mem (hER he))
   exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1
-    (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hRr (uc22p21c_isPGroup_pCoreOf M) hxeR
+    (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hRr (Quasithin.H13.I1277.pcore_isPGroup M) hxeR
       hxe))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

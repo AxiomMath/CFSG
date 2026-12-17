@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TwoSevenDescent
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -19,15 +20,11 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 def node : Fin Tag.E7.rank := ⟨6, by decide⟩
 
-theorem cartan_symm : ∀ i j : Fin Tag.E7.rank, Tag.cartan Tag.E7 i j = Tag.cartan Tag.E7 j i := by
-  intro i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem exp_sum (j : Fin Tag.E7.rank) :
     ∑ l, e7B l node * Tag.cartan Tag.E7 l j = if j = node then 2 else 0 := by
   calc ∑ l, e7B l node * Tag.cartan Tag.E7 l j
       = ∑ l, Tag.cartan Tag.E7 j l * e7B l node :=
-        Finset.sum_congr rfl fun l _ => by rw [cartan_symm l j, mul_comm]
+        Finset.sum_congr rfl fun l _ => by rw [StandardType.TableBExc.Three.cartan_symm_E7 l j, mul_comm]
     _ = if j = node then ((2 : ℕ) : ℤ) else 0 := e7B_spec j node
     _ = if j = node then 2 else 0 := by split_ifs <;> simp
 
@@ -37,17 +34,6 @@ theorem zpow_sum_prod {G : Type} [CommGroup G] {ι : Type} (g : G) (f : ι → �
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, zpow_add, ih]
-
-theorem two_pow_mod_seven (e : ℕ) : 2 ^ e % 7 = 1 ∨ 2 ^ e % 7 = 2 ∨ 2 ^ e % 7 = 4 := by
-  induction e with
-  | zero => norm_num
-  | succ n ih => rw [pow_succ]; omega
-
-theorem not_seven_dvd_two_pow_add_one (e : ℕ) : ¬ 7 ∣ 2 ^ e + 1 := by
-  have h := two_pow_mod_seven e
-  intro hd
-  generalize 2 ^ e = x at h hd
-  omega
 
 def params {L : Type} [Field L] (u : Fin Tag.E7.rank → Lˣ) : Fin Tag.E7.rank → Lˣ :=
   fun j => ∏ l, u l ^ Tag.cartan Tag.E7 l j
@@ -209,7 +195,7 @@ theorem not_mem_core {K L : Type} [Field K] [Finite K] [Field L] [Finite L]
   have hxL : ((e7Isogeny L (minBC e7Data_valid ι x) : adjointGroup Tag.E7 L) : ModGL Tag.E7 L) =
       rootDiagUnit Tag.E7
         (fun j => Units.map ι.toMonoidHom ((Pi.mulSingle node ζ : Fin Tag.E7.rank → Kˣ) j)) := by
-    rw [isogeny_minBC, hxK, baseChangeGL_rootDiagUnit]
+    rw [isogeny_minBC, hxK, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have hck : ((e7Isogeny L (minBC e7Data_valid ι x * (minTorus e7Data_valid L uL)⁻¹) :
       adjointGroup Tag.E7 L) : ModGL Tag.E7 L) = 1 := by
     rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hxL, hyL, mul_inv_cancel]

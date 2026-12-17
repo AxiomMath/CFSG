@@ -134,8 +134,8 @@ theorem SG.exists_sl2_of_primaryBlock {F : Type} [Field F] [Finite F] [CharP F 2
     (hB3 g hg)
   have hcT : ∀ y ∈ Bt, Commute (Matrix.toLin' (y : Matrix (Fin n) (Fin n) F)) T := fun y hy =>
     (commute_iff_eq _ _).2 (LinearMap.ext fun v => by
-      simp only [hT, mul_apply_eq_comp, ← Matrix.toLin'_mul_apply,
-        ← Matrix.SpecialLinearGroup.coe_mul, hBc y hy g hg])
+      simp only [hT, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, hBc y hy g hg])
   let φ : Bt →* Module.End (AdjoinRoot a) W :=
     { toFun := fun y => commutantRestrict a ⟨_, (mem_commutant T).2 (hcT y y.2)⟩
       map_one' := LinearMap.ext fun v => Subtype.ext (by simp)

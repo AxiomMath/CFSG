@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverPSL
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverPSU
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverRank
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverCenter
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -29,7 +30,7 @@ theorem k429CoverL3 : K429CoverL3 := by
       exact coverNormalForm_of_psu hZodd hZ hα3 h hq2 e' hk
   obtain ⟨φ, hφ, hφ3⟩ := exists_frob hK hf
   have hKeq : K = autFix α :=
-    autFix_eq_of_frobPow hK hq hf hφ hφ3 (eq_or_eq_sq_of_pow hφ hρ) hg e hα3 hform hKfix hKq
+    autFix_eq_of_frobPow hK hq hf hφ hφ3 (eq_or_eq_sq_of_pow' hφ hρ) hg e hα3 hform hKfix hKq
       hKsn
   have hZK : Subgroup.center L ≤ K := hKeq ▸ center_le_autFix_of_card_three hZcard hα3
   apply hZ

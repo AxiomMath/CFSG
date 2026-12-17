@@ -33,12 +33,6 @@ theorem isSmallUnitary_of_mulEquiv [Group A] [Group B] {p : ℕ} (e : A ≃* B)
   exact ⟨d, hd, ⟨e.trans f⟩⟩
 
 omit [Group A] [Group B] in
-theorem isLinThreeFour_of_mulEquiv [Group A] [Group B] (e : A ≃* B) (h : IsLinThreeFour B) :
-    IsLinThreeFour A := by
-  obtain ⟨d, hd, ⟨f⟩⟩ := h
-  exact ⟨d, hd, ⟨e.trans f⟩⟩
-
-omit [Group A] [Group B] in
 theorem isFi22_of_mulEquiv [Group A] [Group B] (e : A ≃* B) (h : IsFi22 B) : IsFi22 A := by
   obtain ⟨f⟩ := h
   exact ⟨e.trans f⟩
@@ -108,7 +102,7 @@ theorem d1SmallGEVCore_of_normal (hGst : StmtSmallGuest) (hN : D1SmallGEVNormal)
         rcases hK with h | h | h
         · exact Or.inl (isAltTwoP_of_mulEquiv eL h)
         · exact Or.inr (Or.inl (isSmallUnitary_of_mulEquiv eL h))
-        · exact Or.inr (Or.inr (isLinThreeFour_of_mulEquiv eL h))
+        · exact Or.inr (Or.inr (L34FF.isLinThreeFour_of_equiv eL h))
       exact hN3 G p P M Hs R Rbars Ls hds z hzs hIas hB0 hEv (hIsoT eL) hp3 hKs
         (D1OneSmallData.not_outerR_of_card hds hzs hRs) hcomm hnot hVHs hCHs hcore (fun _ => hA)
     · by_cases hF : p = 5 ∧ IsFi22 K
@@ -118,7 +112,7 @@ theorem d1SmallGEVCore_of_normal (hGst : StmtSmallGuest) (hN : D1SmallGEVNormal)
       · exact hN G p P M Hs R Rbars Ls hds z hzs hIas hB0 hEv (hIsoT eL)
           (fun h => h3s ⟨h.1, Or.inl (isAltTwoP_of_mulEquiv eL.symm h.2)⟩)
           (fun h => h3s ⟨h.1, Or.inr (Or.inl (isSmallUnitary_of_mulEquiv eL.symm h.2))⟩)
-          (fun h => h3s ⟨h.1, Or.inr (Or.inr (isLinThreeFour_of_mulEquiv eL.symm h.2))⟩)
+          (fun h => h3s ⟨h.1, Or.inr (Or.inr (L34FF.isLinThreeFour_of_equiv eL.symm h.2))⟩)
           (fun h => hF ⟨h.1, isFi22_of_mulEquiv eL.symm h.2⟩)
           (fun h => hgp ⟨isAltTwoP_of_mulEquiv eL.symm h.1, h.2⟩)
           hcomm hnot hVHs hCHs hcore (fun _ => hA)
@@ -145,13 +139,13 @@ theorem d1SmallGEVCore_of_normal (hGst : StmtSmallGuest) (hN : D1SmallGEVNormal)
       rcases hK with h | h | h
       · exact Or.inl (isAltTwoP_of_mulEquiv eL h)
       · exact Or.inr (Or.inl (isSmallUnitary_of_mulEquiv eL h))
-      · exact Or.inr (Or.inr (isLinThreeFour_of_mulEquiv eL h))
+      · exact Or.inr (Or.inr (L34FF.isLinThreeFour_of_equiv eL h))
     exact hIb3 G p P M Hs R Rbars Ls hds z hzs hnIa hB0 hEv (hIsoT eL) hp3 hKs
       (D1OneSmallData.not_outerR_of_card hds hzs hRs) hcomm hnot hHs hVHs hsmL hall
   · exact hIb G p P M Hs R Rbars Ls hds z hzs hnIa hB0 hEv (hIsoT eL)
       (fun h => h3s ⟨h.1, Or.inl (isAltTwoP_of_mulEquiv eL.symm h.2)⟩)
       (fun h => h3s ⟨h.1, Or.inr (Or.inl (isSmallUnitary_of_mulEquiv eL.symm h.2))⟩)
-      (fun h => h3s ⟨h.1, Or.inr (Or.inr (isLinThreeFour_of_mulEquiv eL.symm h.2))⟩)
+      (fun h => h3s ⟨h.1, Or.inr (Or.inr (L34FF.isLinThreeFour_of_equiv eL.symm h.2))⟩)
       (fun h => hgp ⟨isAltTwoP_of_mulEquiv eL.symm h.1, h.2⟩) hcomm hnot hHs hVHs hsmL hall
 
 end Core

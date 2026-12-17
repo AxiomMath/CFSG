@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.AscEightFourAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -41,7 +42,7 @@ theorem mem_blockPL_of_conj (h86 : Asc81bEightSix) (hK : Open.IsKGroup ↥M)
   have hSbLS : Sb ≤ LS := barM_mono le_sup_right
   have hLsub : IsSubnormal Lb ⊤ := hL.component.2.1
   have hZodd : Nat.Coprime 2 (Nat.card Z) :=
-    coprime_two_card_inf_centralizer (pCore_quotient_pCore_eq_bot' 2) hLsub
+    coprime_two_card_inf_centralizer (SteinbergBS.pCore_quotient_pCore_eq_bot 2) hLsub
   have hZ2 : ∀ z ∈ Z, ∀ k : ℕ, z ^ 2 ^ k = 1 → z = 1 := by
     intro z hz k hzk
     have h1 : orderOf z ∣ Nat.card Z := Z.orderOf_dvd_natCard hz
@@ -164,9 +165,9 @@ theorem citedBlockTransvectionInner_of (h86 : Asc81bEightSix) (hOdd : BlockTrans
   set Lb := barM M L
   set Cb := Subgroup.centralizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M))
   have huN : q u ∈ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM u.2 huL
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM u.2 huL
   have huSb : q u ∈ Subgroup.normalizer (barM M S : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM u.2 huS
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM u.2 huS
   have hk' : q u ^ p ^ k = 1 := by rw [← map_pow, hk, map_one]
   have hLC := hOdd G M S L p hK hA hL hX hS h3 hp hp2 hperf (q u) huN ⟨k, hk'⟩
   have hLCn : Lb ≤ Subgroup.normalizer (Cb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=

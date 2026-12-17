@@ -35,15 +35,6 @@ theorem modEq_neg_one_of_dvd {p q : ℕ} (h : p ∣ q + 1) : (q : ℤ) ≡ -1 [Z
   rw [e, dvd_neg]
   exact_mod_cast h
 
-theorem modEq_one_of_dvd {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q - 1) : (q : ℤ) ≡ 1 [ZMOD p] := by
-  rw [Int.modEq_iff_dvd]
-  have e : (1 - (q : ℤ)) = -((q - 1 : ℕ) : ℤ) := by
-    rw [Nat.cast_sub hq]
-    push_cast
-    ring
-  rw [e, dvd_neg]
-  exact_mod_cast h
-
 theorem ne_two_of_dvd_card_sub_one {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hpq : p ∣ Nat.card K - 1) : p ≠ 2 := by
   rintro rfl
@@ -154,7 +145,7 @@ theorem charSum_qMinusForm (m : ℕ) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s 
         · change polar Q a (e j) = 0
           rw [polar_comm]
           exact hF.pea j
-        · exact OrdPNsOm.polar_self_charTwo _)
+        · exact ChoiceTwoOm.polar_self_eq_zero _)
     have := TableBOrth.finrank_le_of_singular_qMinus hirr T hsing
     omega
   subst hτ

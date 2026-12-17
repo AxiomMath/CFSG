@@ -22,7 +22,7 @@ theorem E3.secMovedOddFree_of_exLie (hO : classicalInvolutionOddCore (SecQ R u) 
   have : IsSimpleGroup (SecQ R u ⧸ Subgroup.center (SecQ R u)) := Vtx.isSimpleGroup_of_exLie h
   have hk : IsPGroup 2 ↥(QuotientGroup.mk' (Subgroup.center (SecQ R u))).ker := by
     rw [QuotientGroup.ker_mk']
-    exact Vtx.isPGroup_center_of_oddFree hO
+    exact Generic.isPGroup_center_of_corefree hO
   intro L hL hN hmv
   exact (PhilipHall.Frame.TwinCentRes.atMostOne_oddFree_of_surj_simple
     (QuotientGroup.mk' (Subgroup.center (SecQ R u))) (QuotientGroup.mk'_surjective _) hk
@@ -121,7 +121,7 @@ theorem E3Frame.tightE4_secQ (hF : E3Frame n R S t J u)
     TightE4 (SecQ R u) := by
   obtain ⟨Sq, -, hc⟩ := hF.exists_secCls htu ht
   exact PhilipHall.QuaternionBridge.tightE4_of_exLie_quotient
-    (Vtx.isPGroup_center_of_oddFree hc.2.2) hZ hM
+    (Generic.isPGroup_center_of_corefree hc.2.2) hZ hM
 
 theorem tightC17_11R_of (hE4O : TightE3E4O n) : TightC17_11R n := by
   have hOC := tightE3E4OddCent_proved (n := n)

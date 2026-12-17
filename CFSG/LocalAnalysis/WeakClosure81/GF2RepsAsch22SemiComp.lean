@@ -5,32 +5,18 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch22SemiCenter
 import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
 import CFSG.LocalAnalysis.ComponentClassification.Sol78Semisimple
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNTwoAClassAux
+import CFSG.RankThree.OddKernel.SimpleQuotient
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Asch22
-
-theorem center_eq_bot_of_isComponent_of_layer_eq_top {G : Type*} [Group G] [Finite G]
-    (hE : CFSG.layer G = ⊤) (hZ : Subgroup.center G = ⊥) {K : Subgroup G}
-    (hK : IsComponent K) : Subgroup.center K = ⊥ := by
-  refine eq_bot_iff.mpr fun z hz => ?_
-  have hzC : (z : G) ∈ Subgroup.centralizer (CFSG.layer G : Set G) :=
-    CFSG.LocalCores.center_component_le_centralizer_layer hK
-      (Subgroup.mem_map_of_mem K.subtype hz)
-  have hzG : (z : G) ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subgroup.mem_centralizer_iff.mp (by simpa [hE] using hzC) g
-      (Subgroup.mem_top g)
-  rw [hZ, Subgroup.mem_bot] at hzG
-  exact Subtype.ext hzG
 
 theorem commutator_eq_self_of_normal_of_layer_eq_top {G : Type*} [Group G] [Finite G]
     (hE : CFSG.layer G = ⊤) (hZ : Subgroup.center G = ⊥) {N : Subgroup G}
     (hN : N.Normal) : ⁅N, N⁆ = N := by
   refine CFSG.AGLEmbedding.commutator_eq_self_of_le_layer ?_ hN ?_
   · intro K hK
-    exact center_eq_bot_of_isComponent_of_layer_eq_top hE hZ
+    exact RankThree.OddKernel.center_eq_bot_of_isComponent hE hZ
       ((CFSG.isComponent_iff_open K).mpr hK)
   · rw [hE]
     exact le_top

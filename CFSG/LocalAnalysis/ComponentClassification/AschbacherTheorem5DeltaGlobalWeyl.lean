@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -14,12 +16,6 @@ namespace CFSG.ComponentClassification.AschbacherTheorem5
 namespace DeltaGlobal
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem weyl_mul_self {u₁ v₁ : G} (hu : u₁ * u₁ = 1) (hv : v₁ * v₁ = 1) :
-    (u₁ * v₁ * u₁) * (u₁ * v₁ * u₁) = 1 := by
-  calc (u₁ * v₁ * u₁) * (u₁ * v₁ * u₁) = u₁ * v₁ * (u₁ * u₁) * v₁ * u₁ := by group
-    _ = 1 := by rw [hu, mul_one, mul_assoc u₁ v₁ v₁, hv, mul_one, hu]
 
 omit [Finite G] in
 theorem weyl_conj_aux {U V : Subgroup G} {u₁ v₁ : G} (hv : v₁ * v₁ = 1)
@@ -226,7 +222,7 @@ theorem exists_mul_mem_normalizer {R Y : Subgroup G} (hR : IsSylowOf 2 R Y) {j :
     (hj : j ∈ Subgroup.normalizer (Y : Set G)) :
     ∃ c ∈ Y, j * c ∈ Subgroup.normalizer (R : Set G) := by
   have hRj : IsSylowOf 2 (rightConjugate R j) Y := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hR j
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hR j
     rwa [(rightConjugate_eq_self_iff Y j).mpr hj] at h1
   obtain ⟨c, hcY, hc⟩ := AschbacherTheorem3.exists_rightConjugate_eq_of_isSylowOf hR hRj
   refine ⟨c, hcY, (rightConjugate_eq_self_iff R (j * c)).mp ?_⟩

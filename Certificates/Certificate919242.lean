@@ -21,16 +21,16 @@ theorem ks166 : CFSG.RankThree.PartTwo.KFacts.KS166.ks166InvCheck = true := by
   rw [allLt_iff, cz.1]
   intro k hk
   have hp := czp k hk
-  have hxt := permB_pcomp hw pX hp
+  have hxt := CFSG.KC.Wit3.permB_mul hw pX hp
   have h := ksCz_All k hk
   dsimp only
   unfold CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.isInvolA CFSG.ComponentClassification.J2Cover.commA
   rw [cz.2.1 k hk, J2C3.hx, hv1, hv2, ← hI, comp_unpack hw hp hp, comp_unpack hw pX hp,
     pow_unpack hw hxt, comp_unpack hw hp pV1, comp_unpack hw pV1 hp, comp_unpack hw hp pV2,
-    comp_unpack hw pV2 hp, eqA_unpack hw (permB_pcomp hw hp hp) pI, eqA_unpack hw hp pI,
-    eqA_unpack hw (permB_ppow hw hxt 5) pI, eqA_unpack hw (permB_pcomp hw hp pV1)
-      (permB_pcomp hw pV1 hp),
-    eqA_unpack hw (permB_pcomp hw hp pV2) (permB_pcomp hw pV2 hp)]
+    comp_unpack hw pV2 hp, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp hp) pI, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp pI,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_ppow hw hxt 5) pI, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp pV1)
+      (CFSG.KC.Wit3.permB_mul hw pV1 hp),
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp pV2) (CFSG.KC.Wit3.permB_mul hw pV2 hp)]
   exact h
 
 end CertificateChecks.KernelMisc.J2Fam
@@ -38,7 +38,5 @@ end CertificateChecks.KernelMisc.J2Fam
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate919242 : CFSG.RankThree.PartTwo.KFacts.KS166.ks166InvCheck = true := KernelMisc.J2Fam.ks166
 
 end Certificates

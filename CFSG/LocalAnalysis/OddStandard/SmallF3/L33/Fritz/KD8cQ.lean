@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cD
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cCube
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,33 +20,20 @@ open KD7 KD8ab Sec8
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
 
-theorem pi_d_aux₁ : ∀ b : Fin 8, interCard b 1 = 8 → b ≠ 0 → b ≠ 7 → b = 2 := by decide
-
-theorem pi_d_aux₂ : ∀ b : Fin 8, interCard b 2 = 8 → interCard b 7 = 8 → b ≠ 1 → b = 3 := by
-  decide
-
-theorem sig21_sig21 : ∀ i : Fin 8, sig21 (sig21 i) = i := by decide
-
 @[expose] def HasT (t : X) (H : Subgroup X) : Prop := ∃ e ∈ H, ConjTo t e
-
-omit [Finite X] in
-theorem exists_pow_eq_one {P : Subgroup X} (hP : IsPGroup 2 P) {g : X} (hg : g ∈ P) :
-    ∃ k : ℕ, g ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 namespace Conf
 
 variable (K : Conf S T₁)
 
 theorem pi_d_4 : K.pi K.normR1_d 4 = 2 := by
-  refine pi_d_aux₁ _ ?_ ?_ ?_
+  refine KD8c.pi_d_aux₁ _ ?_ ?_ ?_
   · rw [← K.pi_d_0, K.interCard_pi]; decide
   · rw [← K.pi_d_1]; exact fun h => absurd (K.pi_injective _ h) (by decide)
   · rw [← K.pi_d_6]; exact fun h => absurd (K.pi_injective _ h) (by decide)
 
 theorem pi_d_5 : K.pi K.normR1_d 5 = 3 := by
-  refine pi_d_aux₂ _ ?_ ?_ ?_
+  refine KD8c.pi_d_aux₂ _ ?_ ?_ ?_
   · rw [← K.pi_d_4, K.interCard_pi]; decide
   · rw [← K.pi_d_6, K.interCard_pi]; decide
   · rw [← K.pi_d_0]; exact fun h => absurd (K.pi_injective _ h) (by decide)
@@ -189,7 +178,7 @@ theorem pN_S1_3 {s : X} (hs : s ∈ K.D₁.S₁) (h : s ∈ K.NR) : K.pN h 3 = 3
 theorem mem_S1_of {P : Subgroup X} (hP : IsPGroup 2 P) (hS : K.D₁.S₁ ≤ P) (hPN : P ≤ K.NR)
     {g : X} (hg : g ∈ P) (h0 : K.pN (hPN hg) 0 = 0) : g ∈ K.D₁.S₁ := by
   have hgE : g ∈ normalizer (S.E S.y : Set X) := by
-    refine Sec7.mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [K.E₁_eq, K.pN_spec (hPN hg) 0, h0]
   have hmax := K.D₁.S₁_maximal (P ⊓ normalizer (S.E S.y : Set X)) (hP.to_le inf_le_left)
     (le_inf hS K.D₁.S₁_le) inf_le_right
@@ -256,7 +245,7 @@ theorem pN_cases {P : Subgroup X} (hP : IsPGroup 2 P) (hW : K.ι MC.w₂ ∈ P) 
         refine (K.pN_mul (mul_mem (hPN hg) hWN) (mul_mem (hPN hg) hWN) i).trans ?_
         rw [K.pN_mul (hPN hg) hWN, K.pN_mul (hPN hg) hWN]
         simp only [wd, hm, K.pN_w₂]
-    refine K.three_absurd (hPN hhP) (exists_pow_eq_one hP hhP) (a := a) ?_ ?_
+    refine K.three_absurd (hPN hhP) (Quasithin.St84.Setup.exists_pow_two_of_mem hP hhP) (a := a) ?_ ?_
     · rwa [hh]
     · rwa [hh, hh, hh]
 
@@ -318,14 +307,14 @@ theorem nonempty_T2 : Nonempty (T2 K) := by
     intro Q hQ hSQ hQN
     rw [← hPS] at hSQ ⊢
     exact hmax Q hQ hSQ hQN
-  obtain ⟨g, hg, hgS⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨g, hg, hgS⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hW : K.ι MC.w₂ ∈ P := hS K.w₂_mem_S1
   rcases K.pN_cases hP hW hPN hg with h0 | ha | hsa
   · exact absurd (K.mem_S1_of hP hS hPN hg h0) hgS
   · exact ⟨⟨P, hP, hS, hPN, hmax, g, hg, ha⟩⟩
   · refine ⟨⟨P, hP, hS, hPN, hmax, K.ι MC.w₂ * g, mul_mem hW hg, fun i => ?_⟩⟩
     refine (K.pN_mul (hPN hW) (hPN hg) i).trans ?_
-    rw [hsa, K.pN_w₂, sig21_sig21]
+    rw [hsa, K.pN_w₂, KD8c.sig21_sig21]
 
 end Conf
 

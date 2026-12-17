@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.ClassicalInvolution.SmallCases.NobqTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,22 +13,14 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 @[expose] def OutTwoCyclic (F : Type*) [Group F] : Prop :=
   ∀ P : Subgroup (Outer F), IsPGroup 2 P → IsCyclic P
 
-theorem isCyclic_of_injective_hom {G G' : Type*} [Group G] [Group G'] [IsCyclic G']
-    (f : G →* G') (hf : Function.Injective f) : IsCyclic G :=
-  isCyclic_of_surjective (MonoidHom.ofInjective hf).symm.toMonoidHom
-    (MonoidHom.ofInjective hf).symm.surjective
-
 theorem OutTwoCyclic.of_mulEquiv {F F' : Type*} [Group F] [Group F'] (e : F ≃* F')
     (h : OutTwoCyclic F') : OutTwoCyclic F := by
   intro P hP
   let ε : Outer F ≃* Outer F' := equivalence e
   have hP' : IsPGroup 2 (P.map ε.toMonoidHom) := hP.map _
   have := h _ hP'
-  exact isCyclic_of_injective_hom (Subgroup.equivMapOfInjective P ε.toMonoidHom
+  exact isCyclic_of_injective (Subgroup.equivMapOfInjective P ε.toMonoidHom
     ε.injective).toMonoidHom (Subgroup.equivMapOfInjective P ε.toMonoidHom ε.injective).injective
-
-theorem finite_mulAut_of_finite (F : Type*) [Group F] [Finite F] : Finite (MulAut F) :=
-  Finite.of_injective (fun f : MulAut F => (f : F → F)) DFunLike.coe_injective
 
 theorem OutTwoCyclic.of_card_le_two {F : Type*} [Group F] [Finite F]
     (h : Nat.card (Outer F) ≤ 2) : OutTwoCyclic F := by
@@ -40,32 +33,6 @@ theorem OutTwoCyclic.of_card_le_two {F : Type*} [Group F] [Finite F]
     infer_instance
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact isCyclic_of_prime_card hc
-
-theorem card_outer_le_two_of_card_mulAut_le {F : Type*} [Group F] [Finite F]
-    (hC : Subgroup.center F = ⊥) (h : Nat.card (MulAut F) ≤ 2 * Nat.card F) :
-    Nat.card (Outer F) ≤ 2 := by
-  have hinj : Function.Injective (MulAut.conj : F →* MulAut F) := by
-    intro a b hab
-    have h1 : b⁻¹ * a ∈ Subgroup.center F := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have h2 : a * g * a⁻¹ = b * g * b⁻¹ := by
-        have := congrArg (fun φ : MulAut F => φ g) hab
-        simpa [MulAut.conj_apply] using this
-      calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-        _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h2]
-        _ = (b⁻¹ * a) * g := by group
-    rw [hC, Subgroup.mem_bot, inv_mul_eq_one] at h1
-    exact h1.symm
-  have hInn : Nat.card (inner F) = Nat.card F :=
-    (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have hcard := (inner F).card_eq_card_quotient_mul_card_subgroup
-  rw [hInn] at hcard
-  have hpos : 0 < Nat.card F := Nat.card_pos
-  have hle : Nat.card (Outer F) * Nat.card F ≤ 2 * Nat.card F := by
-    rw [← hcard]
-    exact h
-  exact Nat.le_of_mul_le_mul_right hle hpos
 
 theorem isCyclic_of_outTwoCyclic {G : Type*} [Group G] (F : Subgroup G) [F.Normal]
     (hC : Subgroup.centralizer (F : Set G) = ⊥) (h : OutTwoCyclic F) :
@@ -107,7 +74,7 @@ theorem isCyclic_of_outTwoCyclic {G : Type*} [Group G] (F : Subgroup G) [F.Norma
     exact f.2
   have hP' : IsPGroup 2 (P.map ψ') := hP.map _
   have := h _ hP'
-  exact isCyclic_of_injective_hom (Subgroup.equivMapOfInjective P ψ' hinj).toMonoidHom
+  exact isCyclic_of_injective (Subgroup.equivMapOfInjective P ψ' hinj).toMonoidHom
     (Subgroup.equivMapOfInjective P ψ' hinj).injective
 
 @[expose] def NoDatum (F : Type) [Group F] : Prop :=

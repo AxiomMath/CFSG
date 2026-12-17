@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43BCP
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43BComp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -54,7 +55,7 @@ theorem W_centralizes (hJ₁ : IsComponentOf J₁ ⊤) (hJ₂ : IsComponentOf J�
     (Q₁ : A5Quot J₁) (Q₂ : A5Quot J₂) (ht₁ : t₁ ∈ J₁) (ht₂ : t₂ ∈ J₂) (ho₁ : orderOf t₁ = 5)
     (ho₂ : orderOf t₂ = 5) {W : Subgroup Y} (hW : IsPGroup 2 W)
     (hd : t₁ * t₂ ∈ normalizer (W : Set Y)) : ∀ y ∈ W, y * (t₁ * t₂) = (t₁ * t₂) * y := by
-  have hc := comp_commute hJ₁ hJ₂ hne
+  have hc := commute_of_isComponentOf_ne hJ₁ hJ₂ hne
   have hcomm12 : Commute t₁ t₂ := hc t₁ ht₁ t₂ ht₂
   have h51 : t₁ ^ 5 = 1 := by rw [← ho₁]; exact pow_orderOf_eq_one t₁
   have h52 : t₂ ^ 5 = 1 := by rw [← ho₂]; exact pow_orderOf_eq_one t₂
@@ -62,8 +63,8 @@ theorem W_centralizes (hJ₁ : IsComponentOf J₁ ⊤) (hJ₂ : IsComponentOf J�
   intro y hy
   have hdy : (t₁ * t₂) * y * (t₁ * t₂)⁻¹ ∈ W := (mem_normalizer_iff.1 hd y).1 hy
   have huW : (t₁ * t₂) * y * (t₁ * t₂)⁻¹ * y⁻¹ ∈ W := W.mul_mem hdy (W.inv_mem hy)
-  have hK₁ := comp_conj hJ₁ y
-  have hK₂ := comp_conj hJ₂ y
+  have hK₁ := RankThreeUC.S15.isComponentOf_conj_aux hJ₁ y
+  have hK₂ := RankThreeUC.S15.isComponentOf_conj_aux hJ₂ y
   have hy₁ : y * t₁ * y⁻¹ ∈ J₁.map (MulAut.conj y).toMonoidHom :=
     Subgroup.mem_map.2 ⟨t₁, ht₁, by simp [MulAut.conj_apply]⟩
   have hy₂ : y * t₂ * y⁻¹ ∈ J₂.map (MulAut.conj y).toMonoidHom :=
@@ -90,8 +91,8 @@ theorem W_centralizes (hJ₁ : IsComponentOf J₁ ⊤) (hJ₂ : IsComponentOf J�
     have e : (t₁ * t₂) * u * (t₁ * t₂)⁻¹ * u⁻¹ =
         (t₁ * t₂) * ((u * t₂⁻¹ * u⁻¹) * (u * t₁⁻¹ * u⁻¹)) := by group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left ht₁) (mem_sup_right ht₂))
-      (mul_mem (mem_sup_right m2) (mem_sup_left m1))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left ht₁) (Subgroup.mem_sup_right ht₂))
+      (mul_mem (Subgroup.mem_sup_right m2) (Subgroup.mem_sup_left m1))
   have hvW : (t₁ * t₂) * ((t₁ * t₂) * y * (t₁ * t₂)⁻¹ * y⁻¹) * (t₁ * t₂)⁻¹ *
       ((t₁ * t₂) * y * (t₁ * t₂)⁻¹ * y⁻¹)⁻¹ ∈ W :=
     W.mul_mem ((mem_normalizer_iff.1 hd _).1 huW) (W.inv_mem huW)
@@ -105,7 +106,7 @@ theorem tbaux_conj_mem_sup_aux {Ja Jb : Subgroup Y} (hJa : IsComponentOf Ja ⊤)
     {y : Y} (hy : y * (ta * tb) = (ta * tb) * y)
     (hnc : ∃ a ∈ Ja, a * (ta * tb) ≠ (ta * tb) * a) :
     y * ta * y⁻¹ ∈ Ja ⊔ Jb := by
-  have hKc : IsComponentOf (Ja.map (MulAut.conj y).toMonoidHom) ⊤ := comp_conj hJa y
+  have hKc : IsComponentOf (Ja.map (MulAut.conj y).toMonoidHom) ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hJa y
   have hmapmem : ∀ x ∈ Ja, y * x * y⁻¹ ∈ Ja.map (MulAut.conj y).toMonoidHom := by
     intro x hx
     refine Subgroup.mem_map.mpr ⟨x, hx, ?_⟩
@@ -123,9 +124,9 @@ theorem tbaux_conj_mem_sup_aux {Ja Jb : Subgroup Y} (hJa : IsComponentOf Ja ⊤)
   apply hne'
   have hyaK := hmapmem a ha
   have h3 : (y * a * y⁻¹) * ta = ta * (y * a * y⁻¹) :=
-    comp_commute hKc hJa h1 _ hyaK ta hta
+    commute_of_isComponentOf_ne hKc hJa h1 _ hyaK ta hta
   have h4 : (y * a * y⁻¹) * tb = tb * (y * a * y⁻¹) :=
-    comp_commute hKc hJb h2 _ hyaK tb htb
+    commute_of_isComponentOf_ne hKc hJb h2 _ hyaK tb htb
   have h5 : (y * a * y⁻¹) * (ta * tb) = (ta * tb) * (y * a * y⁻¹) := by
     rw [← mul_assoc, h3, mul_assoc, h4, ← mul_assoc]
   have hyd : y⁻¹ * (ta * tb) * y = ta * tb := by
@@ -141,7 +142,7 @@ theorem conj_mem_sup (hJ₁ : IsComponentOf J₁ ⊤) (hJ₂ : IsComponentOf J�
     (Q₁ : A5Quot J₁) (Q₂ : A5Quot J₂) (ht₁ : t₁ ∈ J₁) (ht₂ : t₂ ∈ J₂) (ho₁ : orderOf t₁ = 5)
     (ho₂ : orderOf t₂ = 5) {y : Y} (hy : y * (t₁ * t₂) = (t₁ * t₂) * y) :
     y * t₁ * y⁻¹ ∈ J₁ ⊔ J₂ ∧ y * t₂ * y⁻¹ ∈ J₁ ⊔ J₂ := by
-  have hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a := comp_commute hJ₁ hJ₂ hne
+  have hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a := commute_of_isComponentOf_ne hJ₁ hJ₂ hne
   refine ⟨?_, ?_⟩
   · exact tbaux_conj_mem_sup_aux hJ₁ hJ₂ hne ht₁ ht₂ hy (not_centralizes hc Q₁ ht₁ ht₂ ho₁)
   · have hc' : ∀ a ∈ J₂, ∀ b ∈ J₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
@@ -157,7 +158,7 @@ theorem conj_mem_P (hJ₁ : IsComponentOf J₁ ⊤) (hJ₂ : IsComponentOf J₂ 
     (ho₂ : orderOf t₂ = 5) {y : Y} (hy : y * (t₁ * t₂) = (t₁ * t₂) * y) :
     y * t₁ * y⁻¹ ∈ zpowers t₁ ⊔ zpowers t₂ ∧ y * t₂ * y⁻¹ ∈ zpowers t₁ ⊔ zpowers t₂ := by
   obtain ⟨hz1, hz2⟩ := conj_mem_sup hJ₁ hJ₂ hne Q₁ Q₂ ht₁ ht₂ ho₁ ho₂ hy
-  have hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a := comp_commute hJ₁ hJ₂ hne
+  have hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a := commute_of_isComponentOf_ne hJ₁ hJ₂ hne
   have hcomm : t₁ * t₂ = t₂ * t₁ := hc t₁ ht₁ t₂ ht₂
   have hd1 : t₁ * (t₁ * t₂) = (t₁ * t₂) * t₁ := by
     rw [mul_assoc, ← hcomm]
@@ -193,19 +194,5 @@ theorem conj_mem_P (hJ₁ : IsComponentOf J₁ ⊤) (hJ₂ : IsComponentOf J₂ 
     rw [conj_pow, ht5₂]; group
   exact ⟨five_elem_mem hc Q₁ Q₂ ht₁ ht₂ ho₁ ho₂ hz1 hz1d hz1_5,
     five_elem_mem hc Q₁ Q₂ ht₁ ht₂ ho₁ ho₂ hz2 hz2d hz2_5⟩
-
-omit [Finite Y] in
-theorem conj_mem_P_of_gens {y : Y} (h₁ : y * t₁ * y⁻¹ ∈ zpowers t₁ ⊔ zpowers t₂)
-    (h₂ : y * t₂ * y⁻¹ ∈ zpowers t₁ ⊔ zpowers t₂) :
-    ∀ k ∈ zpowers t₁ ⊔ zpowers t₂, y * k * y⁻¹ ∈ zpowers t₁ ⊔ zpowers t₂ := by
-  intro k hk
-  have hle : zpowers t₁ ⊔ zpowers t₂ ≤
-      (zpowers t₁ ⊔ zpowers t₂).comap (MulAut.conj y).toMonoidHom := by
-    refine sup_le ?_ ?_
-    · rw [Subgroup.zpowers_le, Subgroup.mem_comap]
-      exact h₁
-    · rw [Subgroup.zpowers_le, Subgroup.mem_comap]
-      exact h₂
-  exact Subgroup.mem_comap.mp (hle hk)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10B123

@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankOneClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.LocalAnalysis.LargeEvenClassification.FrattiniKernel
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -26,13 +28,6 @@ theorem automorphism_solvable_of_frattini_card_le_four
     (frattiniAutAction_isPGroup_ker Q Nat.prime_two htwo).isNilpotent
   exact Group.isSolvable_of_ker_le_range (frattiniAutAction Q).ker.subtype
     (frattiniAutAction Q) (by rw [Subgroup.subtype_range])
-
-theorem quaternion_power_two_isPGroup (exponent : ℕ) :
-    IsPGroup 2 (QuaternionGroup (2 ^ exponent)) := by
-  apply IsPGroup.of_card (n := exponent + 2)
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card, pow_add]
-  norm_num
-  omega
 
 theorem quaternion_frattini_quotient_card_le_four (exponent : ℕ) :
     Nat.card (QuaternionGroup (2 ^ exponent) ⧸
@@ -76,11 +71,6 @@ theorem quaternion_power_two_automorphism_solvable (exponent : ℕ) :
   automorphism_solvable_of_frattini_card_le_four _
     (quaternion_power_two_isPGroup exponent)
     (quaternion_frattini_quotient_card_le_four exponent)
-
-theorem cyclic_automorphism_solvable (Q : Type*) [Group Q] [IsCyclic Q] :
-    Group.IsSolvable (MulAut Q) := by
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (IsCyclic.mulAutMulEquiv Q).toMonoidHom) (IsCyclic.mulAutMulEquiv Q).injective
 
 theorem rank_one_two_group_automorphism_solvable
     (Q : Type*) [Group Q] [Finite Q]

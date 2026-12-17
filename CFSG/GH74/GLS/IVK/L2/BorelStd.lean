@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.L2.Borel
 public import CFSG.GH74.GLS.IVK.L2.BorelPGL
 public import CFSG.GH74.GLS.IVK.L2.BorelField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -67,16 +69,6 @@ omit [Finite F] in
 theorem IsStd.exists_wt (h : IsStd e W) {k : K} (hk : k ∈ W) : ∃ t : F, k = wt e t := by
   obtain ⟨t, ht⟩ := (mem_unipotent_iff_exists _).1 ((h k).1 hk)
   exact ⟨t, (toPSL e).injective (by rw [toPSL_wt]; exact ht)⟩
-
-omit [Finite F] in
-theorem psl2FieldAut_mk_unip (σ : F ≃+* F) (t : F) :
-    psl2FieldAut F σ (mk (unip t)) = mk (unip (σ t)) := by
-  have h : Matrix.SpecialLinearGroup.map σ.toRingHom (unip t) = unip (σ t) := by
-    apply SL_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
-  rw [psl2FieldAut_apply]
-  change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center _) (unip t)) =
-    QuotientGroup.mk' (Subgroup.center _) (unip (σ t))
-  rw [psl2RingEquiv_mk, h]
 
 omit [Finite F] in
 theorem fieldAutHom_wt (σ : F ≃+* F) (t : F) : fieldAutHom e σ (wt e t) = wt e (σ t) := by

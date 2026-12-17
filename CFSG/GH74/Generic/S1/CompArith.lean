@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -70,10 +71,6 @@ theorem psuCard_mul (q : ℕ) :
   unfold psuCard
   apply Nat.div_mul_cancel
   exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (gcd_dvd_sq_sub_one_right q) _) _
-
-theorem gcd_three_le (a : ℕ) : Nat.gcd 3 a ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left 3 a)
-
-theorem gcd_three_pos (a : ℕ) : 0 < Nat.gcd 3 a := Nat.gcd_pos_of_pos_left _ (by norm_num)
 
 theorem big_prod {q : ℕ} (hq : 5 ≤ q) : 125 * (24 * 124) ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
   have h3 : 125 ≤ q ^ 3 := by

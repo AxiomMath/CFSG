@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PlanFundPSL
 public import CFSG.ClassicalInvolution.Q3.M11Branch
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalPSU
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,15 +20,6 @@ open scoped MatrixGroups
 section Su
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p] {n : ℕ}
-
-theorem eq_one_of_pow_three_eq_one_of_natCard_nine (hF : Nat.card F = 9) {d : F}
-    (hd : d ^ 3 = 1) : d = 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h1 := FiniteField.pow_card d
-  rw [Fintype.card_eq_nat_card, hF] at h1
-  calc d = d ^ 9 := h1.symm
-    _ = (d ^ 3) ^ 3 := by ring
-    _ = 1 := by rw [hd]; norm_num
 
 theorem exists_mul_of_det_eq_one_su (h2 : (2 : F) ≠ 0) {z : Su F p f n} (hz : z * z = 1)
     {x : Su F p f n} (hxz : x * z = z * x)
@@ -94,14 +88,14 @@ theorem det_partOn_eq_one_of_pow_three (hF9 : Nat.card F = 9) (h2 : (2 : F) ≠ 
   rw [hM3, partOn_one hsum hef, h1] at h2'
   have hd := congrArg Matrix.det h2'
   rw [Matrix.det_one, Matrix.det_mul, Matrix.det_mul] at hd
-  exact eq_one_of_pow_three_eq_one_of_natCard_nine hF9 (by rw [pow_three]; exact hd.symm)
+  exact eq_one_of_pow_three_eq_one_nine hF9 (by rw [pow_three]; exact hd.symm)
 
 theorem open_isQuasisimple_su_of_three_le (hF : Nat.card F = (p ^ f) ^ 2) {k : ℕ} (hk : 3 ≤ k)
     (hnq : (k, p ^ f) ≠ (3, 2)) : CFSG.Open.IsQuasisimple (Su F p f k) := by
   have hq' := isQuasisimple_statedSU_of_card hF hk hnq
   let e : Su F p f k ≃* CFSG.Assembly.LowTwoRank.StatedSU k (p ^ f) F :=
     MulEquiv.subgroupCongr (SUid_eq_statedSU hF k)
-  exact open_isQuasisimple (isQuasisimple_of_mulEquiv e.symm hq'.1)
+  exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LocalCores.isQuasisimple_of_mulEquiv e.symm hq'.1)
 
 theorem centerExp_su (hF : Nat.card F = (p ^ f) ^ 2) {k : ℕ} (hk : 3 ≤ k)
     (hnq : (k, p ^ f) ≠ (3, 2)) {j : ℕ} (hj : Nat.card F = 2 ^ j + 1) :
@@ -139,7 +133,7 @@ theorem isLongRootSU2_of_isClassicalMember3 (hq : p ^ f = 3) (hF : Nat.card F = 
       (hq ▸ dvd_pow_self p hf)
     omega
   have hF9 : Nat.card F = 9 := by rw [hF, hq]; norm_num
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨eL⟩ := h.nonempty_equiv_sl2 hO
   let e : SL(2, ZMod 3) ≃* L := eL.symm
   have hzz : z * z = 1 := by
@@ -147,7 +141,7 @@ theorem isLongRootSU2_of_isClassicalMember3 (hq : p ^ f = 3) (hF : Nat.card F = 
     rwa [h.orderOf_eq_two, pow_two] at this
   have hz1 : z ≠ 1 := h.ne_one
   have hLz : ∀ x ∈ L, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
   obtain ⟨a, ha, g, hg, hAm, hAp⟩ := exists_longRootGroupSU_data hF h2 (by omega) hzz
   set Am : Subgroup (Su F p f n) := longRootGroupSU F p f (suMat z) with hAmdef
   set Ap : Subgroup (Su F p f n) := longRootGroupSU F p f (-suMat z) with hApdef
@@ -159,7 +153,7 @@ theorem isLongRootSU2_of_isClassicalMember3 (hq : p ^ f = 3) (hF : Nat.card F = 
   have hLsup : L ≤ Am ⊔ Ap := by
     intro x hx
     obtain ⟨g', hg'⟩ := e.surjective ⟨x, hx⟩
-    obtain ⟨a₁, b₁, c₁, ha₁, hb₁, hc₁, rfl⟩ := sl2Three_exists_cubes g'
+    obtain ⟨a₁, b₁, c₁, ha₁, hb₁, hc₁, rfl⟩ := sl3_three_factors g'
     have hcub : ∀ y : SL(2, ZMod 3), y ^ 3 = 1 → ((e y : L) : Su F p f n) ∈ Am ⊔ Ap :=
       fun y hy => hcube _ (e y).2 (by rw [← Subgroup.coe_pow, ← map_pow, hy, map_one]; rfl)
     have hx' : x = ((e a₁ : L) : Su F p f n) * (e b₁ : L) * (e c₁ : L) := by
@@ -182,7 +176,7 @@ theorem isLongRootSU2_of_isClassicalMember3 (hq : p ^ f = 3) (hF : Nat.card F = 
     rw [Matrix.mul_neg, Matrix.neg_mul] at this
     exact neg_injective this
   have hsub : IsSubnormal L (Am ⊔ Ap) := by
-    have := isSubnormal_inf h.subnormal (Am ⊔ Ap)
+    have := IsSubnormal.inf h.subnormal (Am ⊔ Ap)
     rwa [inf_eq_left.mpr hLsup, inf_eq_right.mpr (sup_le hAmC hApC)] at this
   obtain ⟨eAm0⟩ := nonempty_mulEquiv_map_blockEmb (F := F) (p := p) (f := f)
     (by omega : 0 + a ≤ n) g
@@ -213,13 +207,13 @@ theorem isLongRootSU2_of_isClassicalMember3 (hq : p ^ f = 3) (hF : Nat.card F = 
         exact ⟨e3.symm.trans (e2.trans eAp)⟩
     · right
       left
-      exact ⟨Components.quasisimple_of_equiv eAp.symm
+      exact ⟨Open.IsQuasisimple.of_mulEquiv eAp.symm
         (open_isQuasisimple_su_of_three_le hF hb3 (hnq b)),
         (CenterExp.of_mulEquiv eAp.symm
           (centerExp_su hF hb3 (hnq b) (j := 3) (by rw [hF9]; norm_num))).isPGroup⟩
   have hLA : L ≤ Am := le_of_isSubnormal_of_commute hcomm hinf e hLsup hsub hB h.mem hz1 hzAm
   have hLA' : IsSubnormal L Am := by
-    have := isSubnormal_inf h.subnormal Am
+    have := IsSubnormal.inf h.subnormal Am
     rwa [inf_eq_left.mpr hLA, inf_eq_right.mpr hAmC] at this
   have ha2 : a = 2 := by
     by_contra hne
@@ -228,7 +222,7 @@ theorem isLongRootSU2_of_isClassicalMember3 (hq : p ^ f = 3) (hF : Nat.card F = 
       have : Subsingleton Am := eAm.surjective.subsingleton
       exact hz1 (congrArg Subtype.val (Subsingleton.elim (⟨z, hzAm⟩ : Am) 1))
     · exact not_isQuasisimple_of_member3 e hLA hLA'
-        (Components.quasisimple_of_equiv eAm.symm
+        (Open.IsQuasisimple.of_mulEquiv eAm.symm
           (open_isQuasisimple_su_of_three_le hF (by omega) (hnq a)))
   subst ha2
   have hcard : Nat.card Am ≤ 24 := by

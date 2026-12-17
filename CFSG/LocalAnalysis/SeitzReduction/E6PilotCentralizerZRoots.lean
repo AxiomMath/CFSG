@@ -152,7 +152,7 @@ theorem iform_zOmega_single (j : Fin Tag.E6.rank) :
   decide +kernel
 
 theorem iform_zOmega (v : Fin Tag.E6.rank → ℤ) : iform zOmega v = v 3 := by
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_zOmega_single, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
 

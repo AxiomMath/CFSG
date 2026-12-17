@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QUPairE
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QUSplitThm
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QLin
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -14,15 +15,6 @@ open CFSG Subgroup Matrix Module CFSG.LocalAnalysis.ComponentInitial
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram idForm)
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ}
-
-theorem exists_toGL_eq_conj {m : ℕ} (g : GL (Fin m) K) (w : Matrix.SpecialLinearGroup (Fin m) K) :
-    ∃ w' : Matrix.SpecialLinearGroup (Fin m) K,
-      Matrix.SpecialLinearGroup.toGL w' = g * Matrix.SpecialLinearGroup.toGL w * g⁻¹ := by
-  have hN : (Matrix.SpecialLinearGroup.toGL :
-      Matrix.SpecialLinearGroup (Fin m) K →* GL (Fin m) K).range.Normal := by
-    rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det]
-    infer_instance
-  exact hN.conj_mem _ ⟨w, rfl⟩ g
 
 variable (h : UnitaryFieldData p f K)
 
@@ -37,7 +29,7 @@ theorem evenCent_unitary_paired_core (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f) {X : Typ
     (hcent : ∀ x ∈ centralizer ({a} : Set (gramSU h (idGram K n))),
       ∃ y : GL (Fin m) K × GL (Fin m) K, blockConj β y = x) :
     EvenCentComm X (π a) ∧ EvenCentInv X (π a) := by
-  have htwo := two_ne_zero_of_odd h hp2
+  have htwo := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have : Finite K := h.finite
   have hn0 : 0 < n := by
     have h1 := LinearEquiv.finrank_eq β
@@ -59,7 +51,7 @@ theorem evenCent_unitary_paired_core (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f) {X : Typ
     rintro M rfl x hx _ ⟨y₀, rfl⟩
     obtain ⟨y, hy⟩ := hcent x hx
     have hy2 := adjInv_of_isometry h β hF (hy.symm ▸ x.2)
-    obtain ⟨z, hz⟩ := exists_toGL_eq_conj y.1 y₀
+    obtain ⟨z, hz⟩ := toGL_conj_mem y.1 y₀
     refine ⟨z, Subtype.ext ?_⟩
     rw [coe_pairEmb, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_pairEmb, ← hy,
       ← map_inv, ← map_mul, ← map_mul, hz]
@@ -198,7 +190,7 @@ theorem evenCent_unitary_paired (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f) {X : Type} [G
     (a : gramSU h (idGram K n)) {l : K} (hl0 : l ≠ 0)
     (hAA : unitaryOp (suOp h a) * unitaryOp (suOp h a) = (l ^ 2) • 1) (hlN : h.norm l = -1)
     (hn : 3 ≤ n) : EvenCentComm X (π a) ∧ EvenCentInv X (π a) := by
-  have htwo := two_ne_zero_of_odd h hp2
+  have htwo := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨hc, eP, eM, hF⟩ := exists_paired_unitary_coord h hp2 a hl0 hAA hlN
   have hm : 2 ≤ finrank K (eigP l (unitaryOp (suOp h a))) := by
     have h1 := Submodule.finrank_add_eq_of_isCompl hc

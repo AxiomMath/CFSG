@@ -12,14 +12,6 @@ open CliffordAlgebra QuadraticMap CFSG.LieType.Universal.Spin
 variable {K : Type*} [Field K] {V₁ V₂ : Type*} [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂]
   [Module K V₂] {Q₁ : QuadraticForm K V₁} {Q₂ : QuadraticForm K V₂}
 
-theorem spinAction_spinGroupMap (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (v : V₁) :
-    spinAction Q₂ (f.spinGroupMap x) (f v) = f (spinAction Q₁ x v) := by
-  apply ι_injective' Q₂
-  have h2 := congrArg (CliffordAlgebra.map f) (ι_spinAction Q₁ x v)
-  rw [map_mul, map_mul, CliffordAlgebra.map_apply_ι, CliffordAlgebra.map_apply_ι] at h2
-  rw [ι_spinAction, h2, ← map_inv f.spinGroupMap x, QuadraticMap.Isometry.coe_spinGroupMap_apply,
-    QuadraticMap.Isometry.coe_spinGroupMap_apply]
-
 theorem ker_spinGroupMap_le_center (f : Q₁ →qᵢ Q₂) (hf : Function.Injective f) :
     f.spinGroupMap.ker ≤ Subgroup.center (spinGroup Q₁) := by
   intro x hx

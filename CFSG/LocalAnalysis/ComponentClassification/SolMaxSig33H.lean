@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32F
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem orbit_location_in [Finite X] {Y : Subgroup X} {x : X} (hxY : x ∈ Y) (h
   have hTYY : T ≤ Y := hTY.trans inf_le_left
   set T' := T.subgroupOf Y with hT'def
   have hcent : centralizer ({x'} : Set ↥Y) = (Y ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-    rw [centralizer_mk_eq hxY, inf_comm]
+    rw [FooteLit.centralizer_mk_eq hxY, inf_comm]
   have hT'C : T' ≤ centralizer ({x'} : Set ↥Y) := by
     rw [hcent]
     intro y hy
@@ -144,7 +145,7 @@ theorem exists_ne_one_of_pump [Finite X] {Y M T : Subgroup X} {x : X} (hMY : M �
       have hON : (pPrimeCore 2 ↥M).map M.subtype ≤
           normalizer (((pPrimeCore 2 ↥Mx).map Mx.subtype : Subgroup X) : Set X) :=
         fun z hz => le_normalizer_pPrimeCore (hMMx (map_subtype_le _ hz))
-      have h1 := Sol78.card_sup_mul_card_inf' hON
+      have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hON
       have hO1 : Odd (Nat.card ((pPrimeCore 2 ↥M).map M.subtype)) := by
         rw [card_map_of_injective M.subtype_injective]
         exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

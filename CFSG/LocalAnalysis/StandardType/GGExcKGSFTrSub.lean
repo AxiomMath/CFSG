@@ -191,3 +191,22 @@ end GGSFTr
 end Universal
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.GGSFTr
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+variable {t : StatedLieTag} {n : ℕ} {f : ℕ} {p : ℕ} {M : GGKGModel t n f p} {G : Type} [Group G] {ψ : (ggU t n f).K →* G} {Bs : Subgroup G} (T : GGSFTr t n f p M ψ Bs)
+
+public theorem fwd_inf_centralizer_singleton_eq (b : Bs) :
+    T.fwd (ψ.range ⊓ Subgroup.centralizer {(b : G)}) =
+      (ggPsiU t n f).range ⊓
+        Subgroup.centralizer {((T.toB b : M.Bfull) : GGAutU t n f)} := by
+  rw [T.fwd_inf_centralizer_singleton (⟨b, T.bs_le b.2⟩ : T.N), T.hom_eq_coe_toB b]
+
+end CFSG.StandardType.GGSFTr

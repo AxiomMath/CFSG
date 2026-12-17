@@ -295,7 +295,7 @@ private theorem s16h_e3_orbit_statedOmega_eq_singular (hirr : ∀ s : K, s ^ 2 +
       (s16h_e3_mem_orbit_natImage_iff
         (Γ := StatedOmega (StatedQuadMinus 2 K b c))).mp hw
     have hiso := apply_mulVec_of_mem_isometryCore (Q₀ := StatedQuadMinus 2 K b c)
-      (statedOmega_le_isometryCore _ hA) (Multiplicative.toAdd v)
+      (RankFourTheoremC.crossExcCl_statedOmega_le _ hA) (Multiplicative.toAdd v)
     rw [hAx] at hiso
     refine ⟨?_, ?_⟩
     · rw [hiso, hv]
@@ -423,7 +423,7 @@ theorem s16h_H5E3_stab_dvd_nonsingular (hK : Nat.card K = 2 ^ 3)
     change natImage (StatedOmega (StatedQuadMinus 2 K b c)) ≤
       natImage (CFSG.MatrixModel.isometryCore (StatedQuadMinus 2 K b c))
     rw [natImage_eq_map, natImage_eq_map]
-    exact Subgroup.map_mono (statedOmega_le_isometryCore _)
+    exact Subgroup.map_mono (RankFourTheoremC.crossExcCl_statedOmega_le _)
   have hcardO : Nat.card ↥(O ⊓ S) = 1008 := s16h_e3_stab_isometryCore_card hK hirr hv
   have hdvd : Nat.card ↥(Ω ⊓ S) ∣ 1008 := by
     rw [← hcardO]
@@ -441,7 +441,7 @@ theorem s16h_H5E3_stab_dvd_nonsingular (hK : Nat.card K = 2 ^ 3)
     obtain ⟨A, hA, hAx⟩ :=
       (s16h_e3_mem_orbit_natImage_iff (Γ := StatedOmega (StatedQuadMinus 2 K b c))).mp hw
     have hiso := apply_mulVec_of_mem_isometryCore (Q₀ := StatedQuadMinus 2 K b c)
-      (statedOmega_le_isometryCore _ hA) (Multiplicative.toAdd v)
+      (RankFourTheoremC.crossExcCl_statedOmega_le _ hA) (Multiplicative.toAdd v)
     rw [hAx] at hiso
     exact hiso
   have horble : Nat.card (MulAction.orbit (↥Ω) v) ≤ 520 := by

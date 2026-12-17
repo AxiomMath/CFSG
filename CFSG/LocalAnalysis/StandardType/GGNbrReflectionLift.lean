@@ -1,34 +1,12 @@
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma gnrlq_coprime_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    Nat.Coprime (2 ^ k) p := by
-  have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr (hp.odd_of_ne_two hp2)
-  induction k with
-  | zero => simp [Nat.Coprime]
-  | succ k ih =>
-      rw [pow_succ, Nat.coprime_mul_iff_left]
-      exact ⟨ih, hcop⟩
-
-private lemma gnrlq_eq_one_of_pow_two_pow {V : Type*} [Group V] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {x : V} {k : ℕ} (h2 : x ^ 2 ^ k = 1) (hxp : x ^ p = 1) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) p := gnrlq_coprime_two_pow hp hp2 k
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h2)
-      (orderOf_dvd_of_pow_eq_one hxp))
-
-private lemma gnrlq_eq_one_of_sq_eq_one {V : Type*} [Group V] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {x : V} (h2 : x ^ 2 = 1) (hxp : x ^ p = 1) : x = 1 := by
-  have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr (hp.odd_of_ne_two hp2)
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h2)
-      (orderOf_dvd_of_pow_eq_one hxp))
 
 theorem isReflection_of_quotient {V Q : Type*} [Group V] [Group Q] [Finite V] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hVc : ∀ a b : V, a * b = b * a) (hVp : ∀ v : V, v ^ p = 1)
@@ -88,7 +66,7 @@ theorem isReflection_of_quotient {V Q : Type*} [Group V] [Group Q] [Finite V] {p
         exact (mul_left_cancel (show v * 1 = v * δ v ^ 2 ^ a' by
           rw [mul_one]; exact hv)).symm
       have hδ1 : ∀ v, δ v = 1 := fun v =>
-        gnrlq_eq_one_of_pow_two_pow hp hp2 (hδ2 v) (hVp _)
+        ggRCST_eq_one_of_pow hp hp2 (hδ2 v) (hVp _)
       have hu1 : u = 1 := by
         ext v
         calc u v = v * δ v := hu_v v
@@ -125,7 +103,7 @@ theorem isReflection_of_quotient {V Q : Type*} [Group V] [Group Q] [Finite V] {p
       calc x ^ 2 = x * x := pow_two x
         _ = x * x⁻¹ := by rw [← hxinv]
         _ = 1 := mul_inv_cancel x
-    exact gnrlq_eq_one_of_sq_eq_one hp hp2 hx2 (hVp _)
+    exact eq_one_of_pow_two_of_pow_prime hp hp2 hx2 (hVp _)
   let φ : ε.range → εQ.range := fun e =>
     ⟨π e, by
       obtain ⟨v, hv⟩ := e.2

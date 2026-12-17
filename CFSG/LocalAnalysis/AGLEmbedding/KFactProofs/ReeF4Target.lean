@@ -74,7 +74,7 @@ theorem exists_elemAbelian_twentyfive_reeGamma
   have hψinj : Function.Injective ψ := fun a b h => hφinj (congrArg Subtype.val h)
   refine ⟨(Subgroup.closure {x, y}).map ψ,
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 5 ψ _
-      (CFSG.SectionRank.isElemAbelian_closure_pair hx hy hxy), ?_⟩
+      (CoreD2.isElemAbelian_closure_pair hx hy hxy), ?_⟩
   rw [Subgroup.card_map_of_injective hψinj, hcard]
 
 theorem stmtReeF4Target :

@@ -5,6 +5,10 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueLine
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Basic.Complex.BigOperators
 
 public section
 
@@ -36,26 +40,15 @@ theorem zpow_mul_zpow_eq_iff {a b : G} (hab : Commute a b)
   constructor
   · intro h
     calc a ^ (i - i') * b ^ (j - j') = a ^ i * b ^ j * (a ^ (-i') * b ^ (-j')) := by
-          rw [zpow_mul_zpow_mul_zpow_mul_zpow hab, sub_eq_add_neg, sub_eq_add_neg]
+          rw [nf_mul hab, sub_eq_add_neg, sub_eq_add_neg]
       _ = a ^ i' * b ^ j' * (a ^ (-i') * b ^ (-j')) := by rw [h]
       _ = 1 := by
-          rw [zpow_mul_zpow_mul_zpow_mul_zpow hab, add_neg_cancel, add_neg_cancel, zpow_zero,
+          rw [nf_mul hab, add_neg_cancel, add_neg_cancel, zpow_zero,
             zpow_zero, mul_one]
   · intro h
     calc a ^ i * b ^ j = a ^ (i - i') * b ^ (j - j') * (a ^ i' * b ^ j') := by
-          rw [zpow_mul_zpow_mul_zpow_mul_zpow hab, sub_add_cancel, sub_add_cancel]
+          rw [nf_mul hab, sub_add_cancel, sub_add_cancel]
       _ = a ^ i' * b ^ j' := by rw [h, one_mul]
-
-theorem exists_hom_units_apply_ne_one_of_comm {T : Type*} [Group T] [Finite T]
-    (hcomm : ∀ a b : T, a * b = b * a) {g : T} (hg : g ≠ 1) : ∃ θ : T →* ℂˣ, θ g ≠ 1 := by
-  let _ : CommGroup T := { (inferInstance : Group T) with mul_comm := hcomm }
-  obtain ⟨ψ, hψ⟩ := (AddChar.exists_apply_ne_zero (α := Additive T)
-    (a := Additive.ofMul g)).mpr (by simpa using hg)
-  refine ⟨(ψ.toMonoidHom).toHomUnits, ?_⟩
-  intro h
-  apply hψ
-  have h1 := congrArg Units.val h
-  exact h1
 
 theorem eq_one_of_pow_eq_one_of_pow_three {M : Type*} [Monoid M] {a : M} {m v : ℕ}
     (hm : a ^ m = 1) (hv : a ^ (3 ^ v) = 1) (hm3 : ¬ 3 ∣ m) : a = 1 := by
@@ -214,7 +207,7 @@ theorem false_of_invariant_line (hext : D.CharacterExtend) (htriv : D.CharacterT
     have h3 := Nat.le_of_dvd (by positivity) h2
     have h4 : 3 ^ (k - 1) < 3 ^ k := Nat.pow_lt_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨θ₁, hθ₁⟩ := exists_hom_units_apply_ne_one_of_comm (T := D.A)
+  obtain ⟨θ₁, hθ₁⟩ := exists_hom_units_apply_ne_one (T := D.A)
     (fun a b => Subtype.ext (D.A_comm a a.2 b b.2)) (g := ⟨u₁ ^ (3 ^ (k - 1)), hustarA⟩)
     (fun h => hustar1 (congrArg Subtype.val h))
   set θ₀ : D.A →* ℂˣ := (powMonoidHom (3 ^ (k - 1))).comp θ₁ with hθ₀def
@@ -250,7 +243,7 @@ theorem false_of_invariant_line (hext : D.CharacterExtend) (htriv : D.CharacterT
     rw [hθapp, hθ₂S c hc, one_pow]
   have hθu₁ : θ ⟨u₁, D.A_le_C hu₁A |> D.C_le_N⟩ ≠ 1 := by
     rw [hθapp, hθ₂A _ hu₁A]
-    have he : n' ^ 2 % 3 = 1 := sq_mod_three_of_not_dvd hn'3
+    have he : n' ^ 2 % 3 = 1 := sq_mod_three hn'3
     have h1 : θ₀ ⟨u₁, hu₁A⟩ ^ (n' ^ 2) = θ₀ ⟨u₁, hu₁A⟩ := by
       rw [← Nat.div_add_mod (n' ^ 2) 3, he, pow_add, pow_mul, hθ₀u₁3, one_pow, one_mul,
         pow_one]
@@ -341,7 +334,7 @@ theorem false_of_invariant_line (hext : D.CharacterExtend) (htriv : D.CharacterT
     | zero => intro u _; simp
     | succ i ih =>
       intro u hu
-      rw [pow_succ', conj_mul_eq, htC _ (D.conj_mem_C (pow_mem D.t_mem_normalizer_T i) hu),
+      rw [pow_succ', conj_frob_eq, htC _ (D.conj_mem_C (pow_mem D.t_mem_normalizer_T i) hu),
         ih u hu]
   have hyC : ∀ u ∈ D.C, f (D.y * u * D.y⁻¹) = f u := by
     intro u hu
@@ -355,14 +348,14 @@ theorem false_of_invariant_line (hext : D.CharacterExtend) (htriv : D.CharacterT
     | zero => intro u _; simp
     | succ j ih =>
       intro u hu
-      rw [pow_succ', conj_mul_eq, hyC _ (D.conj_mem_C (pow_mem D.y_mem_normalizer_T j) hu),
+      rw [pow_succ', conj_frob_eq, hyC _ (D.conj_mem_C (pow_mem D.y_mem_normalizer_T j) hu),
         ih u hu]
   have hinv : ∀ g ∈ Subgroup.normalizer (D.T : Set G), ∀ u ∈ D.C,
       f (g * u * g⁻¹) = f u := by
     intro g hg u hu
     obtain ⟨i, j, -, -, hc⟩ := D.normalizer_T_cases hg
     have hg' : g = D.t ^ i * (D.y ^ j * ((D.t ^ i * D.y ^ j)⁻¹ * g)) := by group
-    rw [hg', conj_mul_eq, conj_mul_eq, D.C_conj hc hu,
+    rw [hg', conj_frob_eq, conj_frob_eq, D.C_conj hc hu,
       htpow i _ (D.conj_mem_C (pow_mem D.y_mem_normalizer_T j) hu), hypow j u hu]
   apply hθu₁
   refine htriv θ hθS ?_ _
@@ -432,9 +425,9 @@ theorem three_adic (hext : D.CharacterExtend) (htriv : D.CharacterTrivial)
   have he : D.y * D.t * D.y⁻¹ * D.t = D.y * (D.t * (D.y⁻¹ * D.t)) := by group
   have hea := D.C_conj D.y_t_y_inv_t_mem_C hu₀C
   have heb := D.C_conj D.y_t_y_inv_t_mem_C hu₁C
-  rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, hTa, conj_zpow_mul_zpow hab hYia hYib,
+  rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, hTa, conj_zpow_mul_zpow hab hYia hYib,
     conj_zpow_mul_zpow hab hTa hTb, conj_zpow_mul_zpow hab hYa hYb] at hea
-  rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, hTb, conj_zpow_mul_zpow hab hYia hYib,
+  rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, hTb, conj_zpow_mul_zpow hab hYia hYib,
     conj_zpow_mul_zpow hab hTa hTb, conj_zpow_mul_zpow hab hYa hYb] at heb
   have hR2 : ∀ u ∈ D.C, (D.y * D.t * D.y⁻¹) * u * (D.y * D.t * D.y⁻¹)⁻¹ =
       D.t * (D.t * u * D.t⁻¹) * D.t⁻¹ := by
@@ -452,9 +445,9 @@ theorem three_adic (hext : D.CharacterExtend) (htriv : D.CharacterTrivial)
           simp only [mul_assoc, mul_inv_rev, inv_inv, mul_inv_cancel_left]
   have hra := hR2 u₀ hu₀C
   have hrb := hR2 u₁ hu₁C
-  rw [conj_mul_eq, conj_mul_eq, hYia, conj_zpow_mul_zpow hab hTa hTb,
+  rw [conj_frob_eq, conj_frob_eq, hYia, conj_zpow_mul_zpow hab hTa hTb,
     conj_zpow_mul_zpow hab hYa hYb, hTa, conj_zpow_mul_zpow hab hTa hTb] at hra
-  rw [conj_mul_eq, conj_mul_eq, hYib, conj_zpow_mul_zpow hab hTa hTb,
+  rw [conj_frob_eq, conj_frob_eq, hYib, conj_zpow_mul_zpow hab hTa hTb,
     conj_zpow_mul_zpow hab hYa hYb, hTb, conj_zpow_mul_zpow hab hTa hTb] at hrb
   have c1 := (hcoord _ _ _ _).mp (hea.trans hA1)
   have c2 := (hcoord _ _ _ _).mp (heb.trans hB1)
@@ -472,7 +465,7 @@ theorem three_adic (hext : D.CharacterExtend) (htriv : D.CharacterTrivial)
     have h1 : (D.t * u₁ * D.t⁻¹) ^ ((3 : ℤ) ^ k) = 1 := by
       rw [conj_zpow, show ((3 : ℤ) ^ k) = ((3 ^ k : ℕ) : ℤ) by push_cast; rfl, zpow_natCast,
         ← hu₁o, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
-    rw [hTb, zpow_mul_zpow_zpow hab] at h1
+    rw [hTb, yEF_pow hab] at h1
     have h2 := ((hcoord1 _ _).mp h1).1
     rw [show (3 : ℤ) ^ h = 3 ^ (h - k) * 3 ^ k by rw [← pow_add, Nat.sub_add_cancel hkh]]
       at h2
@@ -494,7 +487,7 @@ theorem three_adic (hext : D.CharacterExtend) (htriv : D.CharacterTrivial)
       have h4 : 3 ^ (k - 1) < 3 ^ k := Nat.pow_lt_pow_right (by norm_num) (by omega)
       omega
     have ht : D.t * u₁ ^ (3 ^ (k - 1)) * D.t⁻¹ = u₁ ^ ((δ : ℤ) * (3 ^ (k - 1) : ℕ)) := by
-      rw [← conj_pow, hTb, ← zpow_natCast, zpow_mul_zpow_zpow hab]
+      rw [← conj_pow, hTb, ← zpow_natCast, yEF_pow hab]
       have h1 : u₀ ^ (γ * ((3 ^ (k - 1) : ℕ) : ℤ)) = 1 := by
         rw [← orderOf_dvd_iff_zpow_eq_one, hu₀o, hγ₀, hγ₁]
         refine ⟨γ₁, ?_⟩
@@ -508,7 +501,7 @@ theorem three_adic (hext : D.CharacterExtend) (htriv : D.CharacterTrivial)
     apply D.t_not_mem_N
     apply D.A_confine _ hustarA hustar1
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact comm_of_conj_eq hfix
+    exact commute_of_conj_eq hfix
   have F2 : (3 : ℤ) ∣ δ - 1 → ¬ (3 : ℤ) ∣ β := fun hδ hβ =>
     D.false_of_invariant_line hext htriv hu₀ hu₁ hk1 hTa hTb hβ hδ
   rcases three_adic_cases hk1 hkh E1 E2 E5 F1 F2 with hcase | ⟨hk, hh3, s₀, hs₀, hα, hβγ⟩
@@ -535,7 +528,7 @@ theorem three_adic (hext : D.CharacterExtend) (htriv : D.CharacterTrivial)
     · rw [Nat.card_zpowers, Nat.card_zpowers, hu₁o, hu₁βo]
   refine ⟨u₀, u₁ ^ β, s₀, hu₀, hu₀o, hzp, hu₁βo, hs₀, ?_, ?_⟩
   · rw [hTa, hα]
-  · rw [← conj_zpow, hTb, zpow_mul_zpow_zpow hab]
+  · rw [← conj_zpow, hTb, yEF_pow hab]
     apply (hcoord _ _ _ _).mpr
     constructor
     · rw [hγ₀, hk]

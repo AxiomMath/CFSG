@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Tools
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalOuter
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Fus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -81,7 +82,7 @@ theorem m12_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* NativeS
     have hB' := hB0 hc
     have hcard : Nat.card ↥(M ⊓
         centralizer ({(elemA0 : Equiv.Perm (Fin 12))} : Set (Equiv.Perm (Fin 12)))) = 192 := by
-      rw [← card_inf_centralizer M elemA0]
+      rw [← card_centralizer_subgroup M elemA0]
       exact card_centralizer_elemA0
     have hdvd : Nat.card J ∣ 192 := by
       rw [← hcardB', ← hcard]
@@ -91,7 +92,7 @@ theorem m12_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* NativeS
     have hB' := hB0 hc
     have hcard : Nat.card ↥(M ⊓
         centralizer ({(elemA1 : Equiv.Perm (Fin 12))} : Set (Equiv.Perm (Fin 12)))) = 240 := by
-      rw [← card_inf_centralizer M elemA1]
+      rw [← card_centralizer_subgroup M elemA1]
       exact card_centralizer_elemA1
     have hdvd : Nat.card J ∣ 240 := by
       rw [← hcardB', ← hcard]

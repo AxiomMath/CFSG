@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Copies
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.StringWts
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 

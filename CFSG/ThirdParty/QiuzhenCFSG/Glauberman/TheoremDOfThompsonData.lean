@@ -56,60 +56,7 @@ universe u
 
 /-! ## Conversion between the two normal-`p`-complement predicates -/
 
-/-- Convert Glauberman's `O_{p',p}(G) = G` convention to the transfer-API
-existential convention. -/
-private theorem hasNormalPComplement_of_normalPComplement
-    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (h : NormalPComplement p G) : HasNormalPComplement p G := by
-  classical
-  let Q := G ⧸ pPrimeCore p G
-  let q : G →* Q := QuotientGroup.mk' (pPrimeCore p G)
-  have hOp : Op_p'p p G = ⊤ := normalPComplement_eq_top h
-  have hcomap : (pCore p Q).comap q = ⊤ := by
-    simpa [Op_p'p, Q, q] using hOp
-  have hpcore : pCore p Q = ⊤ := by
-    calc
-      pCore p Q = ((pCore p Q).comap q).map q := by
-        rw [Subgroup.map_comap_eq_self_of_surjective (f := q)
-          (QuotientGroup.mk'_surjective (pPrimeCore p G)) (pCore p Q)]
-      _ = (⊤ : Subgroup G).map q := by rw [hcomap]
-      _ = ⊤ := by
-        exact Subgroup.map_top_of_surjective q (QuotientGroup.mk'_surjective (pPrimeCore p G))
-  have hqtop : IsPGroup p (⊤ : Subgroup Q) := by
-    rw [← hpcore]
-    exact pCore_isPGroup (G := Q) (p := p)
-  have hQp : IsPGroup p Q := hqtop.of_equiv Subgroup.topEquiv
-  exact ⟨pPrimeCore p G, inferInstance, pPrimeCore_coprime_card (G := G) (p := p), hQp⟩
-
-/-- Convert the transfer-API existential convention back to Glauberman's
-`O_{p',p}(G) = G` convention. -/
-private theorem normalPComplement_of_hasNormalPComplement
-    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (h : HasNormalPComplement p G) : NormalPComplement p G := by
-  let Q := G ⧸ pPrimeCore p G
-  have hq : IsPGroup p Q :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) G h
-  have hqtop : IsPGroup p (⊤ : Subgroup Q) := hq.to_subgroup ⊤
-  have hpcore : pCore p Q = ⊤ := by
-    apply top_unique
-    exact le_sSup ⟨inferInstance, hqtop⟩
-  apply normalPComplement_of_eq_top
-  simp [Op_p'p, Q, hpcore]
-
 /-! ## The forward direction of Theorem D -/
-
-/-- A normal `p`-complement of `G` descends to the subgroup `H ≤ G`. -/
-private theorem normalPComplement_of_subgroup
-    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (h : NormalPComplement p G) :
-    NormalPComplement p (↥H) := by
-  have hG : HasNormalPComplement p G := hasNormalPComplement_of_normalPComplement h
-  have hTop : HasNormalPComplement p (↥(⊤ : Subgroup G)) :=
-    hasNormalPComplement_of_equiv (G := G) (G' := ↥(⊤ : Subgroup G)) p
-      (Subgroup.topEquiv (G := G)).symm hG
-  have hH : HasNormalPComplement p (↥H) :=
-    hasNormalPComplement_of_le (G := G) (p := p) (K := H) (L := ⊤) le_top hTop
-  exact normalPComplement_of_hasNormalPComplement hH
 
 /-! ## The Thompson bridge and the backward reduction -/
 

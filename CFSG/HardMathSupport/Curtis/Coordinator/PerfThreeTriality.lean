@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeTrialityCent
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeD.Reduction
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanO8pCent
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -121,21 +122,6 @@ theorem symm_mem_normalizer_of_map {G H : Type*} [Group G] [Group H] (e : G ≃*
   rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at h1
   simpa using h1
 
-theorem mem_normalizer_of_subgroupOf {Y : Type} [Group Y] {L T : Subgroup Y} (hTL : T ≤ L)
-    {x : ↥L} (hx : x ∈ Subgroup.normalizer ((T.subgroupOf L : Subgroup ↥L) : Set ↥L)) :
-    (x : Y) ∈ Subgroup.normalizer (T : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro t
-  constructor
-  · intro ht
-    exact (hx ⟨t, hTL ht⟩).1 ht
-  · intro ht
-    have htL : t ∈ L := by
-      have h1 : (x : Y)⁻¹ * ((x : Y) * t * (x : Y)⁻¹) * (x : Y) ∈ L :=
-        L.mul_mem (L.mul_mem (L.inv_mem x.2) (hTL ht)) x.2
-      simpa [mul_assoc] using h1
-    exact (hx ⟨t, htL⟩).2 ht
-
 theorem abelian_of_flag (hFlag : TrialityFlagInput) {Y : Type}
     [Group Y] [Finite Y] {L J : Subgroup Y} {u : Y} (hJL : J ≤ L) (hJne : J ≠ L)
     (hT : ∃ T : Subgroup Y, IsSylowTwoOf T L ∧ L ⊓ Subgroup.normalizer (T : Set Y) ≤ J)
@@ -160,7 +146,7 @@ theorem abelian_of_flag (hFlag : TrialityFlagInput) {Y : Type}
       Set omegaT) ≤ Jω := by
     intro n hn
     have hn' : n ∈ Subgroup.normalizer ((TL.map ψ.toMonoidHom : Subgroup omegaT) : Set omegaT) := hn
-    have hxN := mem_normalizer_of_subgroupOf hTL (symm_mem_normalizer_of_map ψ TL hn')
+    have hxN := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hTL (symm_mem_normalizer_of_map ψ TL hn')
     have hxJ : ((ψ.symm n : ↥L) : Y) ∈ J :=
       hTN ⟨(ψ.symm n).2, hxN⟩
     refine ⟨ψ.symm n, hxJ, ?_⟩

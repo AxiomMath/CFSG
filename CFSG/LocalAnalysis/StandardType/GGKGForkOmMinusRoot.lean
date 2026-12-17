@@ -19,130 +19,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open CFSG.SeitzReduction CFSG.SeitzReduction.SymplecticPilot
   CFSG.LocalAnalysis.ComponentInitial
 
-private theorem ggKGOmM_map_conj_centralizer {G : Type} [Group G] (C : Set G) (g : G) :
-    (Subgroup.centralizer C).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((MulAut.conj g) '' C) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : ∀ c ∈ C, c * y = y * c := Subgroup.mem_centralizer_iff.mp hy
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨c, hc, rfl⟩
-    calc (g * c * g⁻¹) * (g * y * g⁻¹) = g * (c * y) * g⁻¹ := by group
-      _ = g * (y * c) * g⁻¹ := by rw [hy' c hc]
-      _ = (g * y * g⁻¹) * (g * c * g⁻¹) := by group
-  · intro hx
-    have hx' : ∀ c ∈ C, (g * c * g⁻¹) * x = x * (g * c * g⁻¹) := by
-      intro c hc
-      exact Subgroup.mem_centralizer_iff.mp hx (g * c * g⁻¹) ⟨c, hc, rfl⟩
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · change g⁻¹ * x * g ∈ Subgroup.centralizer C
-      rw [Subgroup.mem_centralizer_iff]
-      intro c hc
-      have h := hx' c hc
-      have h2 := congrArg (fun w => g⁻¹ * w * g) h
-      simpa [mul_assoc] using h2
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-private theorem ggKGOmM_permAut_mul_sgnAut {p m : ℕ} {a b : Fin m} :
-    (SpCoord.permAut (p := p) (Equiv.swap a b) : MulAut (Fin m → Multiplicative (ZMod p))) *
-        SpCoord.sgnAut (p := p) b =
-      SpCoord.sgnAut (p := p) a * SpCoord.permAut (p := p) (Equiv.swap a b) := by
-  have h := SpCoord.IsSignedPerm.mul_sgnAut
-    (u := SpCoord.permAut (p := p) (Equiv.swap a b)) (π := Equiv.swap a b)
-    (ε := fun _ => (1 : ZMod p))
-    (fun f i => by simp [SpCoord.permAut_apply, Function.comp_apply]) b
-  rwa [Equiv.swap_apply_right] at h
-
-private theorem ggKGOmM_negswap_id {p m : ℕ} {a b : Fin m} :
-    (SpCoord.sgnAut (p := p) b * SpCoord.permAut (p := p) (Equiv.swap a b) *
-        SpCoord.sgnAut (p := p) b) =
-      (SpCoord.sgnAut (p := p) a * SpCoord.sgnAut (p := p) b *
-        SpCoord.permAut (p := p) (Equiv.swap a b) :
-          MulAut (Fin m → Multiplicative (ZMod p))) := by
-  let V := Fin m → Multiplicative (ZMod p)
-  let A : MulAut V := SpCoord.sgnAut a
-  let B : MulAut V := SpCoord.sgnAut b
-  let P : MulAut V := SpCoord.permAut (Equiv.swap a b)
-  have hPB : P * B = A * P := ggKGOmM_permAut_mul_sgnAut (p := p) (a := a) (b := b)
-  have hAB : A * B = B * A := SpCoord.sgnAut_mul_comm (p := p) a b
-  have hAA : A * A = 1 := by
-    have := SpCoord.sgnAut_sq (p := p) a
-    simpa [sq] using this
-  have hBB : B * B = 1 := by
-    have := SpCoord.sgnAut_sq (p := p) b
-    simpa [sq] using this
-  have hBPB : B * P * B = A * B * P := by
-    calc B * P * B = B * (P * B) := by group
-      _ = B * (A * P) := by rw [hPB]
-      _ = (B * A) * P := by group
-      _ = (A * B) * P := by rw [← hAB]
-      _ = A * B * P := by group
-  change B * P * B = A * B * P
-  exact hBPB
-
-private theorem ggKGOmM_fix_negswap {p m : ℕ} {a b : Fin m} :
-    (SpCoord.sgnAut (p := p) b : MulAut (Fin m → Multiplicative (ZMod p))) ''
-        {f | SpCoord.permAut (p := p) (Equiv.swap a b) f = f} =
-      {f | (SpCoord.sgnAut (p := p) a * SpCoord.sgnAut (p := p) b *
-        SpCoord.permAut (p := p) (Equiv.swap a b) :
-          MulAut (Fin m → Multiplicative (ZMod p))) f = f} := by
-  let V := Fin m → Multiplicative (ZMod p)
-  let A : MulAut V := SpCoord.sgnAut a
-  let B : MulAut V := SpCoord.sgnAut b
-  let P : MulAut V := SpCoord.permAut (Equiv.swap a b)
-  have hPB : P * B = A * P := ggKGOmM_permAut_mul_sgnAut (p := p) (a := a) (b := b)
-  have hAB : A * B = B * A := SpCoord.sgnAut_mul_comm (p := p) a b
-  have hAA : A * A = 1 := by
-    have := SpCoord.sgnAut_sq (p := p) a
-    simpa [sq] using this
-  have hBB : B * B = 1 := by
-    have := SpCoord.sgnAut_sq (p := p) b
-    simpa [sq] using this
-  have hBPB : B * P * B = A * B * P := by
-    calc B * P * B = B * (P * B) := by group
-      _ = B * (A * P) := by rw [hPB]
-      _ = (B * A) * P := by group
-      _ = (A * B) * P := by rw [← hAB]
-      _ = A * B * P := by group
-  have hAPB : A * B * P * B = B * P := by
-    calc A * B * P * B = A * (B * P * B) := by group
-      _ = A * (A * B * P) := by rw [hBPB]
-      _ = (A * A) * (B * P) := by group
-      _ = B * P := by rw [hAA, one_mul]
-  change B '' {f | P f = f} = {f | (A * B * P) f = f}
-  ext f
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    change (A * B * P * B) g = B g
-    rw [hAPB]
-    change B (P g) = B g
-    rw [hg]
-  · intro hf
-    refine ⟨B f, ?_, ?_⟩
-    · have h1 : B (P f) = A f := by
-        have h := congrArg (fun x => A x) hf
-        have h' : (A * A) (B (P f)) = A f := h
-        rw [hAA, MulAut.one_apply] at h'
-        exact h'
-      have h2 : P f = A (B f) := by
-        have h := congrArg (fun x => B x) h1
-        have h' : (B * B) (P f) = B (A f) := h
-        rw [hBB, MulAut.one_apply] at h'
-        calc P f = B (A f) := h'
-          _ = (B * A) f := rfl
-          _ = (A * B) f := by rw [← hAB]
-          _ = A (B f) := rfl
-      calc P (B f) = (P * B) f := rfl
-        _ = (A * P) f := by rw [hPB]
-        _ = A (P f) := rfl
-        _ = A (A (B f)) := by rw [h2]
-        _ = (A * A) (B f) := rfl
-        _ = B f := by rw [hAA, MulAut.one_apply]
-    · change (B * B) f = f
-      rw [hBB, MulAut.one_apply]
-
 private theorem ggKGOmM_negWeyl {K : Type} [Field K] [Finite K] [CharP K 2] {m p : ℕ} {β γ : K}
     {ζ : Kˣ} (hζ : ζ ^ p = 1) {i j : Fin m}
     {xb : StatedOmega (StatedQuadMinus (m + 1) K β γ)}
@@ -174,7 +50,7 @@ private theorem ggKGOmM_negWeyl {K : Type} [Field K] [Finite K] [CharP K 2] {m p
         = xb⁻¹ * (xb * omMinusTorus (m := m) (p := p) β γ hζ
             (SpCoord.sgnAut (p := p) j g) * xb⁻¹) * xb := by rw [← h]
       _ = omMinusTorus (m := m) (p := p) β γ hζ (SpCoord.sgnAut (p := p) j g) := by group
-  have hneg := ggKGOmM_negswap_id (p := p) (a := i) (b := j)
+  have hneg := ggKGSpR_negSgn_eq (p := p) (a := i) (b := j)
   calc (xb * wab * xb⁻¹) * omMinusTorus (m := m) (p := p) β γ hζ f * (xb * wab * xb⁻¹)⁻¹
       = xb * (wab * (xb⁻¹ * omMinusTorus (m := m) (p := p) β γ hζ f * xb) * wab⁻¹) * xb⁻¹ := by
         group

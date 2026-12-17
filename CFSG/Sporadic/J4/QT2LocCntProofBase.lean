@@ -2,9 +2,12 @@
 module
 
 public import CFSG.Sporadic.J4.QT2LocProofBase
-public import CFSG.Sporadic.J4.QT2LocCntCheck
 public import CFSG.Sporadic.J4.QT2LocCntGen
 public import CFSG.Sporadic.J4.QTOutNorm
+import Certificates.Kernel.J4Q.C4003
+import Certificates.Kernel.J4Q.Orb
+public import CFSG.Sporadic.J4.QT2LocCntNative
+public meta import CFSG.Sporadic.J4.QT2LocCntNative
 
 @[expose] public section
 
@@ -96,7 +99,7 @@ theorem conj_closed_of_letters (hM : MatFacts) (L : List ℕ)
 theorem chkZMasks_parts : (∀ c ∈ zMasks, c < 2048 ∧ ∀ ℓ ∈ letters, act ℓ c ∈ zMasks) ∧
     zMasks.length = 1771 ∧ zMasks.Nodup ∧ (3 : ℕ) ∈ zMasks ∧ (1131 : ℕ) ∈ zMasks ∧
     (orbits.getD 1 (3, [], [])).1 = 3 := by
-  have h := chkZMasks_true
+  have h := CertificateChecks.KernelJ4Q.zMasks_ok
   unfold chkZMasks at h
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq,
     List.contains_iff_mem] at h
@@ -275,7 +278,7 @@ theorem Dlt_eq_orbit_rep (ℓ : ℕ) : Dlt ℓ = MulAction.orbit Hj (rep ℓ) :=
 
 theorem Dlt_six_card (hF : J4Facts) : (Dlt 6).ncard ≤ 28336 := by
   have hM := hF.mat
-  refine Dlt_card_le_of_vorb hM (O := orb6) (r := rep6Vec) orb6_ok ?_
+  refine Dlt_card_le_of_vorb hM (O := orb6) (r := rep6Vec) CertificateChecks.KernelJ4Q.orb6_vorbOK ?_
   exact rep_toVec hM (by norm_num)
 
 noncomputable def ZE (ℓ : ℕ) : Finset J :=
@@ -374,7 +377,7 @@ def Omega (z : J) : Set Row := {v | RIn v z}
 theorem pathInv_get {ℓ : ℕ} (hℓ : ℓ < 7) :
     eqRows (mulRows (pathRows (repPaths.getD ℓ [])) (invRows (pathRows (repPaths.getD ℓ []))))
       idRows = true := by
-  have h := pathInv_ok
+  have h := CertificateChecks.KernelJ4Q.pathInv_ok
   rw [List.all_eq_true] at h
   exact h ℓ (List.mem_range.2 hℓ)
 
@@ -385,7 +388,7 @@ theorem cands_parts :
     (candZ (locMats ()) (locInvs ()) 4).length = 0 ∧
     (candZ (locMats ()) (locInvs ()) 5).length = 7 ∧
     (candZ (locMats ()) (locInvs ()) 6).length = 1 := by
-  have h := chkCntZ_true
+  have h := CertificateChecks.KernelJ4Q.cntZ_ok
   unfold chkCntZ at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -416,3 +419,18 @@ theorem final_arith (m : ℕ) (h1 : m ≤ 77) (h2 : 0 < m) (h7 : 7 ∣ m * 28311
   omega
 
 end CFSG.Sporadic.J4.QT2
+
+namespace CFSG.Quasithin.J4Seven
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.Native
+open CFSG.Sporadic.J4.QT2
+open scoped Classical Matrix
+
+public theorem vorb_wf {O : VOrb} {r : V2} {m : ℕ} (hok : vorbOK locTabs r O m = true) {q : ℕ}
+    (hq : q < m) : (O.pts[q]!).wf = true := by
+  have h := vorb_at hok hq
+  unfold vorbAt at h
+  simp only [Bool.and_eq_true] at h
+  exact h.1.1.1
+
+end CFSG.Quasithin.J4Seven

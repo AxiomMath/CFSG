@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataWeyl
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFiveNodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -54,9 +56,9 @@ theorem Q2FrameChart.q2LevelCore_pair_le_sup [CharP F 2] (C : Q2FrameChart τ k)
       (fun h => hne a' h.symm) (fun h => hne b'' h.symm)).trans (sup_le_sup ?_ ?_)
     · exact siegelBlockGL_le_map_statedOmega hF (hcard a')
     · exact siegelBlockGL_le_map_statedOmega hF (hcard b'')
-  have hA := commutator_subgroupOf_eq_of_le_perfect hUE (commutator_q2FrameCore τ _)
-  have hB := commutator_subgroupOf_eq_of_le_perfect (sup_le hPaE hPbE)
-    (commutator_sup_of_perfect (commutator_q2FrameCore τ _) (commutator_q2FrameCore τ _))
+  have hA := commutator_subgroupOf_self hUE (commutator_q2FrameCore τ _)
+  have hB := commutator_subgroupOf_self (sup_le hPaE hPbE)
+    (commutator_sup_eq_of_perfect (commutator_q2FrameCore τ _) (commutator_q2FrameCore τ _))
   have hle := le_of_map_le_of_perfect C.ker_toGL_le hA hB (by
     rw [C.map_toGL, C.map_toGL, Subgroup.subgroupOf_sup hPaE hPbE, Subgroup.map_sup,
       Subgroup.map_sup, hU]

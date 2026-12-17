@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.A3Structure314Excl
 public import CFSG.Quasithin.Vol2.Ch10SecKITu
 public import CFSG.Quasithin.H13.NQCatA314Gen
 public import CFSG.Quasithin.H13.NQCatA314ShortMap
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -57,15 +62,6 @@ theorem isSimpleGroup_Mgrp : IsSimpleGroup ↥Mgrp := by
   have := (CFSG.Sporadic.Mathieu.fam_m22_simplicity).2.2
   exact (MulEquiv.subgroupCongr mGens_closure).isSimpleGroup
 
-theorem isQuasisimple_Mgrp :
-    CFSG.IsQuasisimple ↥Mgrp := by
-  have := isSimpleGroup_Mgrp
-  have hck := cert_check
-  have hM : Nat.card Mgrp = 443520 :=
-    cert.card_m (rawIsEnc 22) (LatCert.closedOK_of_check hck) (LatCert.sizesOK_of_check hck)
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (nonabelian_of_simple_card (by rw [hM]; norm_num))).1
-
 theorem m22_eq_B0
     {B : Subgroup ↥Mgrp} (hB : B ∈ lFamily Ugrp) (hc : Nat.card B = 960) :
     ∃ _ : Subgroup.closure {g | g ∈ p5Gens} ≤ Mgrp,
@@ -106,12 +102,12 @@ theorem m22_eq_B0
     have hcomm : ⁅Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]},
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]}⁆ ≤
           Subgroup.closure {g | g ∈ p5Gens} :=
-      commutator_le_of_card_eq_two_mul hAL (by rw [hcardj, hAcard])
+      commutator_le_of_card_two_mul hAL (by rw [hcardj, hAcard])
     have hperf : ⁅Subgroup.closure {g | g ∈ p5Gens}, Subgroup.closure {g | g ∈ p5Gens}⁆ =
         Subgroup.closure {g | g ∈ p5Gens} := perfect_of_perfOK (rawIsEnc 22) perf5_ok
-    have := Seven.alt5_simple
+    have := isSimpleGroup_alt5
     exact ⟨hAL.trans hLM, eq_of_perfectCore_ext hB hAL hLM hcomm hperf hPL
-      Seven.alt5_nonabelian V hVc e⟩
+      RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian V hVc e⟩
   ·
     exfalso
     have h5760 : cert.sizes.getD 3 0 = 5760 := rfl
@@ -134,11 +130,11 @@ theorem m22_eq_B0
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[3]}⁆ ≤
           Subgroup.closure {g | g ∈ l6Gens} := by
       rw [← hLA]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     have hperf : ⁅Subgroup.closure {g | g ∈ l6Gens}, Subgroup.closure {g | g ∈ l6Gens}⁆ =
         Subgroup.closure {g | g ∈ l6Gens} := perfect_of_perfOK (rawIsEnc 22) perf6_ok
-    have := Seven.alt6_simple
-    have hBeq := eq_of_perfectCore_ext hB hAL hLM hcomm hperf hPL Seven.alt6_nonabelian V hVc e
+    have := isSimpleGroup_alt6
+    have hBeq := eq_of_perfectCore_ext hB hAL hLM hcomm hperf hPL LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian V hVc e
     have h1 : Nat.card B = 5760 := by
       rw [hBeq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hAL.trans hLM)).toEquiv, hAcard]
     omega
@@ -151,7 +147,7 @@ theorem m22_eq_B0
       rw [hPL]
       exact (congrArg (fun K => K.subgroupOf Mgrp) heq).trans (Subgroup.subgroupOf_self Mgrp)
     rw [htop] at hB'
-    have h1 := A321.cComp_eq_top_of_quasisimple isQuasisimple_Mgrp hB'
+    have h1 := A321.cComp_eq_top_of_quasisimple Vol2.Ch10.SecB.C10KH.M22Block.isQuasisimple_Mgrp hB'
     rw [h1, Subgroup.card_top, hM] at hc
     omega
   · exact absurd hdvd (by decide)
@@ -163,7 +159,7 @@ theorem m22_block_equiv
   have hU : IsSylowTwoOf Ugrp ⊤ :=
     cert.isSylowTwoOf_top (rawIsEnc 22) hck (k := 7) (m := 3465) (by decide) (by decide)
       (by omega)
-  obtain ⟨c, hcS⟩ := exists_conj_of_isSylowTwoOf hS hU
+  obtain ⟨c, hcS⟩ := L32A.C.SkPf.exists_map_conj_eq hS hU
   set α : MulAut ↥Mgrp := MulAut.conj c with hα
   have hB' : B.map α.toMonoidHom ∈ lFamily Ugrp := by
     have h1 := cComp_map_mulEquiv α (show B ∈ cComp (B ⊔ S) from hB)
@@ -185,7 +181,7 @@ theorem card_of_isExt_e16_a5 {X : Type} [Group X]
       Nat.card_fin]
     norm_num
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-  rw [A314.card_isAlt_five hA, hV] at h1
+  rw [L32A.C.card_of_isAlt_five hA, hV] at h1
   exact h1
 
 @[expose] noncomputable def m22EquivMgrp :
@@ -278,7 +274,7 @@ theorem mathieu_hatM22
         intro a
         obtain ⟨q, rfl⟩ := eA.surjective a
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hq q]
-      rw [Vol2.Ch10.SecB.C10KH.center_alt5, Subgroup.mem_bot, map_eq_one_iff _ eA.injective,
+      rw [center_alt_five, Subgroup.mem_bot, map_eq_one_iff _ eA.injective,
         QuotientGroup.eq_one_iff] at h1
       exact h1
     have h16 : orderOf y ∣ 16 := by

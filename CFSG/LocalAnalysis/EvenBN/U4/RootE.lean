@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootCenter
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -341,14 +347,6 @@ theorem odd_card_I2 (_hS : Setting h L η t Q T) : Odd (Nat.card (miyamotoI2G h 
   rw [card_miyamotoPull h L η ((miyamotoI2_le_I h).trans (miyamotoI_le_gramSU h))]
   exact odd_card_miyamotoI2 h
 
-omit [Finite G] in
-theorem coprime_of_odd_of_isPGroup [Finite G] {X Y : Subgroup G} (hX : Odd (Nat.card X))
-    (hY : IsPGroup 2 Y) : (Nat.card X).Coprime (Nat.card Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hY
-  rw [hk]
-  exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 hX)
-
 theorem B2_le_M (hS : Setting h L η t Q T) : miyamotoB2 h L η t ≤ miyamotoM0 Q := by
   obtain ⟨-, -, hMC, -, -⟩ := hS.two_core_M
   rw [← hMC]
@@ -372,7 +370,7 @@ theorem exists_mul_Y0 (hS : Setting h L η t Q T) {m : G} (hm : m ∈ miyamotoM0
     infer_instance
   refine exists_mem_inf_centralizer_mul_of_coprime hS.B2_le_M hS.M_le_normalizer_B2
     hS.S_le_normalizer_M (hS.S_le_H.trans hS.H_le_normalizer_B2) hsolv
-    (coprime_of_odd_of_isPGroup hS.odd_card_S hS.isPGroup_M) hm fun s hs => ?_
+    (coprime_card_of_odd hS.odd_card_S hS.isPGroup_M) hm fun s hs => ?_
   have hsK : s ∈ normalizer (CFSG.centerIn Q : Set G) ⊓ centralizer (miyamotoZG h L η : Set G) ⊓
       centralizer ({t} : Set G) := ⟨⟨hS.S_le_H hs, hS.S_le_centralizer_ZP hs⟩, hS.S_le_C hs⟩
   have h1 := hMK m hm s hsK
@@ -400,7 +398,7 @@ theorem Y0_inf_B2 (hS : Setting h L η t Q T) :
       rw [← hPS]
       exact ⟨miyamotoPull_mono h L η (miyamotoA2_le_P h) ha, haS⟩
     rw [hS.centerIn_Q']
-    exact mul_mem (mem_sup_right hu) (mem_sup_left haZ)
+    exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left haZ)
   · intro x hx
     have hxB : x ∈ miyamotoB2 h L η t := by
       rw [hS.centerIn_Q'] at hx
@@ -416,15 +414,15 @@ theorem B2_sup_Y0 (hS : Setting h L η t Q T) :
   refine le_antisymm (sup_le hS.B2_le_M inf_le_left) fun m hm => ?_
   obtain ⟨y, hy, b, hb, rfl⟩ := hS.exists_mul_Y0 hm
   rw [show y * b = y * b * y⁻¹ * y by group]
-  exact mul_mem (mul_mem (mul_mem (mem_sup_right hy) (mem_sup_left hb)) (inv_mem
-    (mem_sup_right hy))) (mem_sup_right hy)
+  exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left hb)) (inv_mem
+    (Subgroup.mem_sup_right hy))) (Subgroup.mem_sup_right hy)
 
 theorem card_Y0 (hS : Setting h L η t Q T) :
     Nat.card (miyamotoM0 Q ⊓ centralizer (miyamotoI2r1G h L η : Set G) : Subgroup G) =
       2 * (2 ^ f) ^ 2 := by
   have hle : miyamotoM0 Q ⊓ centralizer (miyamotoI2r1G h L η : Set G) ≤
       normalizer (miyamotoB2 h L η t : Set G) := inf_le_left.trans hS.M_le_normalizer_B2
-  have e := card_sup_mul_card_inf_eq hle
+  have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hle
   rw [hS.B2_sup_Y0, inf_comm, hS.Y0_inf_B2, hS.card_M, hS.card_B2, hS.centerIn_Q', sup_comm,
     hS.card_zpowers_sup hS.ZP_le_L, hS.card_ZP] at e
   have hq : 0 < 2 ^ f := by positivity
@@ -455,7 +453,7 @@ theorem M_le_normalizer_B1 (hS : Setting h L η t Q T) :
 
 theorem M_le_normalizer_Z2Q (hS : Setting h L η t Q T) :
     miyamotoM0 Q ≤ normalizer ((miyamotoB1 h L η t ⊓ miyamotoB2 h L η t : Subgroup G) : Set G) :=
-  fun _ hm => mem_normalizer_inf (hS.M_le_normalizer_B1 hm) (hS.M_le_normalizer_B2 hm)
+  fun _ hm => mem_normalizer_inf_of_mem (hS.M_le_normalizer_B1 hm) (hS.M_le_normalizer_B2 hm)
 
 theorem centerIn_Q_le_Z2Q (hS : Setting h L η t Q T) :
     CFSG.centerIn Q ≤ miyamotoB1 h L η t ⊓ miyamotoB2 h L η t := by
@@ -500,7 +498,7 @@ theorem exists_mul_of_mem_Z2Q (hS : Setting h L η t Q T) {x : G}
     rw [e]
     exact ha'
   obtain ⟨u', hu', a', ha', e⟩ :=
-    exists_mul_of_mem_sup_of_commute (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _)) hx1
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _)) hx1
   have ha1 := hab u' hu' a' ha' e
   have ha12 : a ∈ miyamotoPull h L η (miyamotoZ2 h) := by
     rw [← miyamotoA1G_inf_miyamotoA2G]
@@ -705,8 +703,8 @@ theorem R2G_mem_K0 (hS : Setting h L η t Q T) :
 theorem R2G_mem_normalizer_Y0 (hS : Setting h L η t Q T) :
     miyamotoR2G h L η ∈ normalizer ((miyamotoM0 Q ⊓
       centralizer (miyamotoI2r1G h L η : Set G) : Subgroup G) : Set G) :=
-  mem_normalizer_inf (hS.H_le_normalizer_M (hS.K0_le_H hS.R2G_mem_K0))
-    (mem_normalizer_centralizer hS.R2G_mem_normalizer_S)
+  mem_normalizer_inf_of_mem (hS.H_le_normalizer_M (hS.K0_le_H hS.R2G_mem_K0))
+    (mem_normalizer_centralizer_of_mem hS.R2G_mem_normalizer_S)
 
 theorem Y0_comm_rootA (hS : Setting h L η t Q T) {y : G}
     (hy : y ∈ miyamotoM0 Q ⊓ centralizer (miyamotoI2r1G h L η : Set G)) {u : G}
@@ -776,7 +774,7 @@ theorem P_le_normalizer_A2 (_hS : Setting h L η t Q T) :
       rw [miyamotoA2_mul_rootB h]
       exact hg
     obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hg'
-    exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_sup_right (miyamotoRootB_le_N2 h hb)))
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (Subgroup.mem_sup_right (miyamotoRootB_le_N2 h hb)))
   have := miyamotoPull_mono h L η hle
   rw [miyamotoPull_sup h L η (miyamotoUnipotent_le_SU h false true)
     (sup_le (miyamotoI2_le_SU h) (miyamotoN2_le_gramSU h)),
@@ -803,7 +801,7 @@ theorem B2_inf_centralizer_A2 (hS : Setting h L η t Q T) :
     rw [← hA2]
     exact ⟨ha, haC⟩
   rw [hS.centerIn_Q']
-  exact mul_mem (mem_sup_right hu) (mem_sup_left haZ)
+  exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left haZ)
 
 theorem Y0_comm_rootB (hS : Setting h L η t Q T) {y : G}
     (hy : y ∈ miyamotoM0 Q ⊓ centralizer (miyamotoI2r1G h L η : Set G)) {b : G}
@@ -866,7 +864,7 @@ theorem Y0_le_centralizer_P (hS : Setting h L η t Q T) :
 theorem card_Y_le (hS : Setting h L η t Q T) : Nat.card (miyamotoYG h L η Q) ≤ 2 * (2 ^ f) ^ 2 := by
   have hle : miyamotoYG h L η Q ≤ normalizer (miyamotoB2 h L η t : Set G) :=
     inf_le_left.trans hS.M_le_normalizer_B2
-  have e := card_sup_mul_card_inf_eq hle
+  have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hle
   have h1 : Nat.card (miyamotoB2 h L η t ⊔ miyamotoYG h L η Q : Subgroup G) ≤
       Nat.card (miyamotoM0 Q) :=
     Subgroup.card_le_of_le (sup_le hS.B2_le_M inf_le_left)
@@ -942,15 +940,15 @@ theorem H_le_normalizer_A2 (hS : Setting h L η t Q T) :
   refine mul_mem ?_ ?_
   · have hcL := hS.centralizer_le_normalizer hc.2
     have hcB := hS.H_le_normalizer_B2 hc.1
-    have := mem_normalizer_inf hcB hcL
+    have := mem_normalizer_inf_of_mem hcB hcL
     rwa [hS.B2_inf_L] at this
   · obtain ⟨y, hy, b, hb, rfl⟩ := hS.exists_mul_Y hd
     exact mul_mem (Subgroup.centralizer_le_normalizer _ hy.2) (hS.B2_le_normalizer_A2 hb)
 
 theorem H_le_normalizer_Y (hS : Setting h L η t Q T) :
     normalizer (CFSG.centerIn Q : Set G) ≤ normalizer (miyamotoYG h L η Q : Set G) :=
-  fun _ hg => mem_normalizer_inf (hS.H_le_normalizer_M hg)
-    (mem_normalizer_centralizer (hS.H_le_normalizer_A2 hg))
+  fun _ hg => mem_normalizer_inf_of_mem (hS.H_le_normalizer_M hg)
+    (mem_normalizer_centralizer_of_mem (hS.H_le_normalizer_A2 hg))
 
 theorem Y_le_M (_hS : Setting h L η t Q T) : miyamotoYG h L η Q ≤ miyamotoM0 Q := inf_le_left
 
@@ -1065,7 +1063,7 @@ theorem commutator_mem_E (_hS : Setting h L η t Q T) {i y : G} (hi : i ∈ miya
     (hy : y ∈ miyamotoYG h L η Q) : i * y * i⁻¹ * y⁻¹ ∈ miyamotoEG h L η Q := by
   have := commutator_mem_commutator hi hy
   rw [commutatorElement_def] at this
-  exact mem_sup_left this
+  exact Subgroup.mem_sup_left this
 
 theorem t_not_mem_E (hS : Setting h L η t Q T) : t ∉ miyamotoEG h L η Q := by
   intro htE
@@ -1073,7 +1071,7 @@ theorem t_not_mem_E (hS : Setting h L η t Q T) : t ∉ miyamotoEG h L η Q := b
     (fun y hy y' hy' => hS.commutator_mem_ZP_of_mem_Y hy hy')
     (fun i hi => hS.H_le_normalizer_Y (hS.I2_le_H hi))
     (fun i hi => hS.H_le_normalizer_ZP (hS.I2_le_H hi))
-    (coprime_of_odd_of_isPGroup hS.odd_card_I2 (hS.isPGroup_M.to_le hS.Y_le_M)) htE
+    (coprime_card_of_odd hS.odd_card_I2 (hS.isPGroup_M.to_le hS.Y_le_M)) htE
     fun i hi => ?_)
   have hit : i * t = t * i := (mem_centralizer_singleton_iff.1 (hS.I2_le_C hi))
   rw [hit, mul_inv_cancel_right, mul_inv_cancel]
@@ -1186,7 +1184,7 @@ theorem E_sup_centerIn_Q (hS : Setting h L η t Q T) :
       calc e⁻¹ * y * t = (e⁻¹ * y) * ((e⁻¹ * y)⁻¹ * t * (e⁻¹ * y)) := by rw [e2]
         _ = t * (e⁻¹ * y) := by group
     rw [show y = e * (e⁻¹ * y) by group]
-    exact mul_mem (mem_sup_left he) (mem_sup_right hw)
+    exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hw)
 
 theorem E_inf_centerIn_Q (hS : Setting h L η t Q T) :
     miyamotoEG h L η Q ⊓ CFSG.centerIn Q = miyamotoZG h L η := by
@@ -1202,7 +1200,7 @@ theorem E_inf_centerIn_Q (hS : Setting h L η t Q T) :
 theorem card_E (hS : Setting h L η t Q T) : Nat.card (miyamotoEG h L η Q) = (2 ^ f) ^ 2 := by
   have hle : miyamotoEG h L η Q ≤ normalizer (CFSG.centerIn Q : Set G) :=
     (hS.E_le_Y.trans hS.Y_le_M).trans hS.M_le_H
-  have e := card_sup_mul_card_inf_eq hle
+  have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hle
   rw [sup_comm, hS.E_sup_centerIn_Q, inf_comm, hS.E_inf_centerIn_Q, hS.card_Y, hS.card_ZP,
     hS.centerIn_Q', sup_comm, hS.card_zpowers_sup hS.ZP_le_L, hS.card_ZP] at e
   have e' : (2 * 2 ^ f) * Nat.card (miyamotoEG h L η Q) = (2 * 2 ^ f) * (2 ^ f) ^ 2 := by
@@ -1226,7 +1224,7 @@ theorem E_sup_B2 (hS : Setting h L η t Q T) :
   refine sup_le (sup_le le_sup_left ?_) le_sup_right
   intro x hx
   have : x ∈ miyamotoYG h L η Q ⊓ miyamotoB2 h L η t := by rw [hS.Y_inf_B2]; exact hx
-  exact mem_sup_right this.2
+  exact Subgroup.mem_sup_right this.2
 
 theorem E_le_centralizer_P (hS : Setting h L η t Q T) :
     miyamotoEG h L η Q ≤ centralizer (miyamotoPG h L η : Set G) :=

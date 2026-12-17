@@ -16,11 +16,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-omit [Finite G] in
-private theorem card_conjSub_eq' (g : G) (V : Subgroup G) : Nat.card (conjSub g V) = Nat.card V := by
-  unfold conjSub
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem false_of_five_centralizes (F : Frame L1 L2 S D X) {α β : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     (hαβ : β ∈ nbrs α) (hβ : vtype β = false) (hb5 : 5 ≤ bMin (P1 L1 L2 S) (P2 L1 L2 S))
     (hsec : ∀ c ∈ stab β, c ^ 5 = 1 → ∀ u ∈ Vball 3 β, c * u * c⁻¹ * u⁻¹ ∈ Vn β) : False := by
@@ -41,8 +36,8 @@ theorem false_of_five_centralizes (F : Frame L1 L2 S D X) {α β : Geo (P1 L1 L2
       rw [e]
       exact (Vball 2 l).mul_mem h1 hx
     have heq : conjSub c (Vball 2 l) = Vball 2 l :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub_eq'])
-    exact mem_normalizer_of_conjSub_eq heq
+      Subgroup.eq_of_le_of_card_ge hle (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub])
+    exact mem_normalizer_of_conjSub_eq152 heq
   have hβα : α ∈ nbrs β := mem_nbrs_symm hαβ
   have hall : ∀ l ∈ nbrs β, Vball 2 l = Vball 2 α := by
     intro l hl
@@ -51,7 +46,7 @@ theorem false_of_five_centralizes (F : Frame L1 L2 S D X) {α β : Geo (P1 L1 L2
     have hgn : (g : G) ∈ Subgroup.normalizer (Vball 2 α : Set G) := by
       rw [← hi]; exact Subgroup.zpow_mem _ (hnorm α hβα) i
     rw [← hgl, Vball_smul]
-    exact F7.conjSub_eq_of_mem_normalizer hgn
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgn
   have hnβ : stab β ≤ Subgroup.normalizer (Vball 2 α : Set G) := by
     intro g hg
     obtain ⟨hG0, hfix⟩ := mem_stab.mp hg
@@ -61,7 +56,7 @@ theorem false_of_five_centralizes (F : Frame L1 L2 S D X) {α β : Geo (P1 L1 L2
       rwa [hfix] at this
     have e := Vball_smul (⟨g, hG0⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) 2 α
     rw [hall _ hgα] at e
-    exact mem_normalizer_of_conjSub_eq e.symm
+    exact mem_normalizer_of_conjSub_eq152 e.symm
   have hQα : Vball 2 α ≤ Qv α := hA.Vball_le_Qv (by rw [CosetGeom.dist_self]; omega)
   have hU : Vball 2 α ≤ stab α ⊓ stab β :=
     le_inf (hQα.trans (pCoreOf_le 2 _)) (hQα.trans (hA.Qv_le_stab_of_mem_nbrs hαβ))

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexBl
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexTransport
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -148,11 +149,6 @@ theorem linLeviHom_slConjugation_diagGL (d : Fin n → Fˣ) (x : ↥(flagStabili
   simp only [coe_linLeviHom_apply, blkAt_apply, slConjugation_entry, diagBlk, diagGL_val,
     diagGL_inv_val, Matrix.mul_diagonal, Matrix.diagonal_mul]
 
-theorem slConjugation_toGL_apply (s x : SpecialLinearGroup (Fin n) F) :
-    slConjugation n F (SpecialLinearGroup.toGL s) x = s * x * s⁻¹ := by
-  apply SpecialLinearGroup.toGL_injective
-  rw [toGL_slConjugation, map_mul, map_mul, map_inv]
-
 theorem diagGL_inv (d : Fin n → Fˣ) : (diagGL d : GL (Fin n) F)⁻¹ = diagGL (d⁻¹) :=
   Units.ext rfl
 
@@ -160,42 +156,6 @@ theorem det_diagGL (d : Fin n → Fˣ) :
     GeneralLinearGroup.det (diagGL d : GL (Fin n) F) = ∏ i, d i := by
   apply Units.ext
   rw [GeneralLinearGroup.val_det_apply, diagGL_val, Matrix.det_diagonal, Units.coe_prod]
-
-theorem mem_of_normalizes_coverSub {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
-    (hCP : CompParab L P) {K : Type} [Group K] (ρ : K →* ↥L) (hρs : Function.Surjective ρ)
-    {Q : Subgroup K} (hQ : Q = (P.subgroupOf L).comap ρ) {s : K}
-    (hs : ∀ x ∈ Q, s * x * s⁻¹ ∈ Q) : s ∈ Q := by
-  have hmemQ : ∀ x : K, x ∈ Q ↔ ((ρ x : ↥L) : Y) ∈ P := fun x => by
-    rw [hQ]; rfl
-  have hN : ((ρ s : ↥L) : Y) ∈ Subgroup.normalizer (P : Set Y) := by
-    refine Subgroup.mem_normalizer_fintype fun p hp => ?_
-    obtain ⟨x, hx⟩ := hρs ⟨p, hCP.parab.1 hp⟩
-    have hxQ : x ∈ Q := (hmemQ x).2 (by rw [hx]; exact hp)
-    have h1 := (hmemQ _).1 (hs x hxQ)
-    simpa [map_mul, map_inv, hx] using h1
-  exact (hmemQ s).2 (CFSG.HardMathSupport.Curtis.UnitaryLevi.mem_of_mem_normalizer_of_isParabolicTwo
-    hCP.parab (ρ s).2 hN)
-
-theorem center_le_of_compParab {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
-    (hCP : CompParab L P) {z : ↥L} (hz : z ∈ Subgroup.center ↥L) : (z : Y) ∈ P := by
-  obtain ⟨-, T, ⟨hTL, -, -⟩, hN⟩ := hCP.parab
-  refine hN ⟨z.2, ?_⟩
-  show (z : Y) ∈ Subgroup.normalizer (T : Set Y)
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  have hc : ∀ t' ∈ L, (z : Y) * t' = t' * z := fun t' ht' =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨t', ht'⟩).symm
-  constructor
-  · intro ht
-    have := hc t (hTL ht)
-    rw [this, mul_inv_cancel_right]
-    exact ht
-  · intro ht
-    have htL : t ∈ L := by
-      have := L.mul_mem (L.mul_mem (L.inv_mem z.2) (hTL ht)) z.2
-      simpa [mul_assoc] using this
-    have := hc t htL
-    rwa [this, mul_inv_cancel_right] at ht
 
 end Diag
 
@@ -242,7 +202,7 @@ theorem actsInnerly_linear_of_compat {Y : Type} [Group Y] [Finite Y] {L P : Subg
   have hconjA : ∀ x, slConjugation n F A x =
       s * slConjugation n F (diagGL d) x * s⁻¹ := by
     intro x
-    rw [hAs, map_mul, MulAut.mul_apply, slConjugation_toGL_apply]
+    rw [hAs, map_mul, MulAut.mul_apply, ComponentClassification.RankTwoClassical.slConjugation_toGL_eq_mul_mul_inv]
   have hsQ : s ∈ flagStabilizer n F I := by
     refine mem_of_normalizes_coverSub hCP ρ hρs hcomap.symm fun x hx => ?_
     have h1 : slConjugation n F (diagGL (d⁻¹)) x ∈ flagStabilizer n F I :=
@@ -280,7 +240,7 @@ theorem actsInnerly_linear_of_compat {Y : Type} [Group Y] [Finite Y] {L P : Subg
     (fun j E _ _ _ x hρx hβx => ?_) φ g (fun _ => Subgroup.mem_top _) hφ (a := a)
     (fun x => ?_) hpow hrk
   · have hm := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := F) (linBlockLen n I a)).symm hq)
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := F) (linBlockLen n I a)).symm hq)
     exact blockOK_gl_sl (linBlockLen n I a) hm
   · refine eq_one_of_scalar_of_single_block (j := j) hI hIne x (hker hρx) fun a haj => ?_
     obtain ⟨y, hy, hyx⟩ := hβx

@@ -5,6 +5,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Subnormal
 public import CFSG.Blueprint.ChevalleyRootArtifact
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -14,16 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.PartOne.KE
   CFSG.LieType.AlgebraicGroups CFSG.LieType.Steinberg.Adjoint
 open scoped Matrix
-
-theorem rootChar_zpow {τ : Tag} {L : Type} [Field L] (ζ : Lˣ) (x v : Fin τ.rank → ℤ) :
-    rootChar (fun k => ζ ^ x k) v = ζ ^ (x ⬝ᵥ v) := by
-  simp only [rootChar, dotProduct, ← zpow_mul]
-  have key : ∀ s : Finset (Fin τ.rank), ∏ i ∈ s, ζ ^ (x i * v i) = ζ ^ (∑ i ∈ s, x i * v i) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-  exact key _
 
 theorem isRoot_smul_single_iff {τ : Tag} (k : Fin τ.rank) (m : ℤ)
     (h : IsRoot τ (m • (Pi.single k 1 : Fin τ.rank → ℤ))) : m = 1 ∨ m = -1 := by
@@ -98,7 +90,7 @@ theorem eq_of_pinnedX_mem_rootSubgroup [Infinite L] {γ δ : Fin τ.rank → ℤ
   have hεj : ∀ j, j ≠ k → ε j = 0 := by
     intro j hjk
     by_contra hne
-    obtain ⟨ζ, hζ⟩ := exists_units_zpow_ne_one (L := L) hne
+    obtain ⟨ζ, hζ⟩ := exists_units_zpow_ne_one (k := L) hne
     set b : Fin τ.rank → Lˣ := Function.update 1 j ζ with hb
     have hbk : rootChar b (Pi.single k 1) = 1 := by
       rw [CTTorus.rootChar_single, hb, Function.update_of_ne hjk.symm, Pi.one_apply]

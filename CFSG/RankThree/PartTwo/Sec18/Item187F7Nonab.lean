@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item187F6Hyper
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -115,12 +120,6 @@ private theorem commute_aeval_of {M : Type*} [Ring M] [Algebra (ZMod 2) M] {f T 
   have hp := hle hmem
   rw [Subalgebra.mem_centralizer_iff] at hp
   exact hp f (Set.mem_singleton f)
-
-private theorem add_self_zmod2 {A : Type} [AddCommGroup A] [Module (ZMod 2) A] (x : A) :
-    x + x = 0 := by
-  have h : (2 : ℕ) • x = 0 := by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 x, show ((2 : ℕ) : ZMod 2) = 0 from rfl, zero_smul]
-  rwa [two_nsmul] at h
 
 private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Finite A]
     {G : Type} [Group G] (σ : G →* Module.End (ZMod 2) A) {z : G}
@@ -302,14 +301,14 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
     have hN0 : N w = 0 := (hmemW w).mp hw
     rw [hNexp] at hN0
     simp only [LinearMap.add_apply, one_apply_eq_self, hTk, hfix'] at hN0
-    have h2 := add_self_zmod2 w
+    have h2 := add_self_V w
     calc w = (w + w + w + w + w) - (w + w) - (w + w) := by abel
       _ = 0 := by rw [hN0, h2]; simp
 
 variable {V : Type} [Group V] [Finite V]
 
 omit [Finite V] in
-private theorem mem_Fix_iff {F : Subgroup (MulAut V)} {v : V} :
+public theorem mem_Fix_iff {F : Subgroup (MulAut V)} {v : V} :
     v ∈ Fix F ↔ ∀ f ∈ F, f v = v :=
   ⟨fun h f hf => (FixedPoints.mem_subgroup _ _ _).mp h ⟨f, hf⟩,
     fun h => (FixedPoints.mem_subgroup _ _ _).mpr fun m => h m.1 m.2⟩
@@ -428,29 +427,6 @@ private theorem two_pow_twenty_core (hV : ∀ v : V, v * v = 1) {F : Subgroup (M
   have hcard : Nat.card W ≤ (Fix F).index := Nat.card_le_card_of_injective φ hinj
   exact le_trans hW2 hcard
 
-private theorem comm_closure_of_comm {G : Type} [Group G] {T : Set G}
-    (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure T, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-  have hC : Subgroup.closure T ≤ Subgroup.centralizer T := by
-    rw [Subgroup.closure_le]
-    intro t ht
-    refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-    exact hT h hh t ht
-  intro x hx y hy
-  have hx' : Subgroup.closure T ≤ Subgroup.centralizer ({x} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro t ht
-    refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-    rw [Set.mem_singleton_iff.mp hh]
-    exact (Subgroup.mem_centralizer_iff.mp (hC hx) t ht).symm
-  exact Subgroup.mem_centralizer_iff.mp (hx' hy) x (Set.mem_singleton x)
-
-private theorem isPGroup_of_le {G : Type} [Group G] {p : ℕ} {K F : Subgroup G}
-    (hK : IsPGroup p K) (hle : F ≤ K) : IsPGroup p F := by
-  intro g
-  obtain ⟨k, hk⟩ := hK ⟨g.1, hle g.2⟩
-  exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-
 omit [Finite V] in
 private theorem inv_on_of_abelian {K : Subgroup (MulAut V)} {T : Set (MulAut V)}
     (hT : Subgroup.closure T = K) (hab : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) {e : MulAut V}
@@ -508,7 +484,7 @@ private theorem two_pow_twenty_cube (hV : ∀ v : V, v * v = 1) {K : Subgroup (M
     by_contra hcon
     apply hnab
     rw [← hT]
-    refine comm_closure_of_comm (fun a ha b hb => ?_)
+    refine GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (fun a ha b hb => ?_)
     by_contra hab
     exact hcon ⟨a, ha, b, hb, hab⟩
   have hodd : ∀ t ∈ K, Odd (orderOf t) := by
@@ -523,7 +499,7 @@ private theorem two_pow_twenty_cube (hV : ∀ v : V, v * v = 1) {K : Subgroup (M
     · exact hsub _ ht₁
     · exact hsub _ ht₂
   have hF5 : IsPGroup 5 (Subgroup.closure ({t₁, t₂} : Set (MulAut V))) :=
-    isPGroup_of_le hK5 hFle
+    CFSG.isPGroup_of_le' hK5 hFle
   have hF1 : t₁ ∈ Subgroup.closure ({t₁, t₂} : Set (MulAut V)) :=
     Subgroup.subset_closure (Set.mem_insert t₁ {t₂})
   have hF2 : t₂ ∈ Subgroup.closure ({t₁, t₂} : Set (MulAut V)) :=

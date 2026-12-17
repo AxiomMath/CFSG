@@ -24,7 +24,7 @@ theorem sup_conjugate_le {E : Subgroup A} {x₁ : A} (hEK : E ≤ K₁ ⊔ K₂)
       ((E ⊔ K₂) ⊓ K₁ ⊔ conjugate ((E ⊔ K₂) ⊓ K₁) x₁) ⊔ (E ⊔ K₁) ⊓ K₂ := by
   refine sup_le ((le_sup_projections hc hEK).trans (sup_le_sup_right le_sup_left _)) ?_
   intro y hy
-  rw [mem_conjugate_iff] at hy
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
   obtain ⟨e₁, he₁, e₂, he₂, he⟩ := exists_proj_mul hc hEK hy
   have hy' : y = (x₁⁻¹ * e₁ * x₁) * e₂ := by
     have h1 : x₁⁻¹ * e₂ * x₁ = e₂ := by
@@ -33,8 +33,8 @@ theorem sup_conjugate_le {E : Subgroup A} {x₁ : A} (hEK : E ≤ K₁ ⊔ K₂)
       _ = x₁⁻¹ * e₁ * x₁ * (x₁⁻¹ * e₂ * x₁) := by rw [← he]; group
       _ = (x₁⁻¹ * e₁ * x₁) * e₂ := by rw [h1]
   rw [hy']
-  refine mul_mem_sup (mem_sup_right ?_) he₂
-  rw [mem_conjugate_iff]
+  refine mul_mem_sup (Subgroup.mem_sup_right ?_) he₂
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   rwa [show x₁ * (x₁⁻¹ * e₁ * x₁) * x₁⁻¹ = e₁ by group]
 
 theorem sup_conjugate_eq_of_perfect {E L₁ : Subgroup A} {x₁ : A} (hEK : E ≤ K₁ ⊔ K₂)
@@ -65,13 +65,13 @@ theorem sup_conjugate_eq_of_perfect {E L₁ : Subgroup A} {x₁ : A} (hEK : E �
     obtain ⟨e₂, he₂, he⟩ := exists_mul_mem_of_mem_proj hc hEK he₁
     exact ⟨he₁.2, e₂, he₂, le_sup_left (a := E) he⟩
   have hE₁xP : conjugate E₁ x₁ ≤ P := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
     obtain ⟨e₂, he₂, he⟩ := exists_mul_mem_of_mem_proj hc hEK hy
     have hyK : y ∈ K₁ := by
       have := K₁.mul_mem (K₁.mul_mem (K₁.inv_mem hx₁) hy.2) hx₁
       rwa [show x₁⁻¹ * (x₁ * y * x₁⁻¹) * x₁ = y by group] at this
     refine ⟨hyK, e₂, he₂, le_sup_right (a := E) ?_⟩
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     rwa [show x₁ * (y * e₂) * x₁⁻¹ = x₁ * y * x₁⁻¹ * (x₁ * e₂ * x₁⁻¹) by group,
       hc x₁ hx₁ e₂ he₂.2, mul_inv_cancel_right]
   have hL₁P : L₁ ≤ P := hL₁ ▸ sup_le hE₁P hE₁xP

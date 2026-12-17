@@ -15,22 +15,6 @@ open CFSG.BenderSuzuki.PFchapter1section1 CFSG.ProperTwoGeneratedCore.LocalCrite
 open CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
 open CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
 
-theorem not_isCyclic_sylow_two_of_commutator_eq_top {L : Type*} [Group L] [Finite L]
-    (hperf : commutator L = ⊤) (heven : 2 ∣ Nat.card L) (T : Sylow 2 L) :
-    ¬ IsCyclic (T : Subgroup L) := by
-  intro hT
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmin : (Nat.card L).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr heven
-  have hcomp := IsCyclic.isComplement' hmin hT
-  have hker : (MonoidHom.transferSylow T (hT.normalizer_le_centralizer hmin)).ker = ⊤ := by
-    refine eq_top_iff.mpr (hperf ▸ (commutator_def L) ▸ Subgroup.commutator_le.mpr ?_)
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-    have := IsCyclic.isMulCommutative (α := (T : Subgroup L))
-    exact mul_comm' _ _
-  rw [hker, Subgroup.isComplement'_top_left] at hcomp
-  exact T.ne_bot_of_dvd_card heven hcomp
-
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {x : G}
 
 namespace EscapingQuotientData

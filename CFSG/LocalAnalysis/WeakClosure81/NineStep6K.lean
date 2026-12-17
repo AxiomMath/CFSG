@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineStruct
 public import CFSG.LocalAnalysis.WeakClosure81.NineStep6
 public import CFSG.LocalAnalysis.WeakClosure81.NineStep6b
 public import CFSG.Quasithin.Background.E3Gen
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -54,7 +55,7 @@ theorem inf_pCoreOf_mem_gammaSet (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : TwoPTwo K
   obtain ⟨g, hg⟩ := hA
   have hA' : IsElemAbelian 2 A := by
     rw [hg]
-    exact isElemAbelian_conjSubgroup' hV.1 g
+    exact Quasithin.conjSubgroup_isElemAbelian hV.1 g
   have hTI' : IsTI A := by
     rw [hg]
     exact isTI_conj hV.2.2 g
@@ -82,7 +83,7 @@ theorem inf_pCoreOf_mem_gammaSet (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : TwoPTwo K
     · intro h0
       have hAR' : A ≤ R := by
         have hEq : A ⊓ R = A :=
-          (E3.mQuot_eq_zero_iff (isPGroup_two_of_isElemAbelian hA') inf_le_left).mp h0
+          (E3.mQuot_eq_zero_iff (G92.isPGroup_two_of_elem hA') inf_le_left).mp h0
         exact inf_eq_left.mp hEq
       exact hAR hAR'
   refine ⟨?_, ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.B.Fischer.HexadStabInputs
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
 
 public section
 
@@ -32,6 +34,6 @@ theorem certificate3030 : natCertOK actAB 2 (fun m => decide (m < 2 ^ 22)) 63 bl
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   simp only [natCertOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, h.1, h.2]
   exact ⟨⟨by norm_num, kPts⟩,
-    CFSG.KC.Bfs.pairwise_lt_mergeSort (nodupM_spec _ _ kDist).1⟩
+    CFSG.KS.SporSch.VOrb.TowerLib.mergeSort_lt (nodupM_spec _ _ kDist).1⟩
 
 end Certificates

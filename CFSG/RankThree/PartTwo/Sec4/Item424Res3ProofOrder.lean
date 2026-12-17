@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item119
 import CFSG.Assembly.OrderReductions.LinearOrders
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

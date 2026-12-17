@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapOmPlusData
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,13 +24,6 @@ open scoped commutatorElement
 section Two
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem omHirr (hK : Nat.card K = 2) : ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  intro s
-  rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK s with rfl | rfl
-  · simp
-  · rw [one_pow, one_mul, CharTwo.add_self_eq_zero, zero_add]
-    exact one_ne_zero
 
 theorem omXi_omMat : omMat K (omXi : Matrix (Fin 2) (Fin 2) (ZMod 2)) = omXi := by
   ext i j
@@ -57,14 +53,6 @@ theorem omMat_fromBlocks_one {ι₆ : Type} [Fintype ι₆] [DecidableEq ι₆]
     omMat K (fromBlocks (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) 0 0 D) =
       fromBlocks (1 : Matrix (Fin 2) (Fin 2) K) 0 0 (omMat K D) := by
   rw [omMat_fromBlocks, omMat_one, omMat_zero', omMat_zero']
-
-theorem centralizer_zpowers_om {G : Type*} [Group G] (y : G) :
-    centralizer ((zpowers y : Subgroup G) : Set G) = centralizer ({y} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem natCard_range_of_injective {A B : Type*} [Group A] [Group B] {φ : A →* B}
-    (hφ : Function.Injective φ) : Nat.card φ.range = Nat.card A :=
-  (Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv).symm
 
 end Two
 
@@ -216,7 +204,6 @@ theorem q2OmIota_eltS :
     rw [kOmegaVec_omCast, omMat_mulVec, omPUS_mulVec_vec]
   · change (omPUS.submatrix (kOmegaEmb 3) (kOmegaEmb 3)).map (omCast K) = _
     rw [omPUS_submatrix, mat_elt, one_smul]
-    change (1 + (single _ _ (1 : ZMod 2) + single _ _ 1)).map (omCast K) = _
     rw [Matrix.map_add _ (map_add (omCast K)), Matrix.map_add _ (map_add (omCast K)),
       Matrix.map_one _ (map_zero _) (map_one _), Matrix.map_single, Matrix.map_single, map_one]
     rfl
@@ -240,7 +227,7 @@ theorem twoOmegaPlusModelValues_of_six (h6 : OmSixMinusCentValues) :
   have hinj := omEps0_injective (Q₈ := StatedQuadPlus (3 + 1) K) (QP := omQP)
     (Q₆ := StatedQuadMinus 3 K 1 1) omPT_mul_TiK omPTi_mul_TK (omPT_quadK hK)
   refine ⟨?_, fun _ => ⟨?_, ?_⟩⟩
-  · rw [hcore, natCard_range_of_injective hinj, natCard_statedOmega_quadMinus_three (omHirr hK),
+  · rw [hcore, card_range_eq_of_injective hinj, natCard_statedOmega_quadMinus_three (omHirr hK),
       hK]
     decide
   · rw [centralizer_map_rootGroup_eq hK _ stdVec_positiveLong_one, hcore, q2OmIota_eltL hK,

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutClass
 import CFSG.ClassicalInvolution.Q3.TL4E3S3GenL3
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofGraphConj
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -172,7 +173,7 @@ theorem excl1411_L3_5 (β : MulAut (projectiveSL 3 (GaloisField 5 1))) (hβ : or
     have hβs : β = MulAut.conj g⁻¹ := by
       ext x
       rw [hg x, MulAut.conj_apply, inv_inv]
-    have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := GaloisField 5 1)
+    have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := GaloisField 5 1)
       (n := 3) le_rfl
     have hs : orderOf g⁻¹ = 2 := by
       refine orderOf_eq_prime ?_ fun h1 => ?_

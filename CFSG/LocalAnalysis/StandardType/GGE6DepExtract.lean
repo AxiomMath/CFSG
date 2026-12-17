@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6DepModelCoord
 public import CFSG.LocalAnalysis.StandardType.GGE6DepCorootDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelOrbit
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelActs
 
 public section
 
@@ -18,41 +19,6 @@ open CFSG CFSG.Assembly
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G]
-
-private theorem actsAs_eq_of {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs}
-    {g h : Mat6} (hg : ActsAs ι φ g) (hh : ActsAs ι φ h) : g = h := by
-  have key : ∀ v : Vec6, g.mulVec v = h.mulVec v := by
-    intro v
-    have hgv := hg (Additive.toMul (ι.symm v))
-    have hhv := hh (Additive.toMul (ι.symm v))
-    simp only [ofMul_toMul, AddEquiv.apply_symm_apply] at hgv hhv
-    rw [← hgv, ← hhv]
-  refine Matrix.ext fun i j => ?_
-  have := congrFun (key (Pi.single j (1 : ZMod 3))) i
-  simpa [Matrix.mulVec_single_one] using this
-
-private theorem actsAs_card_fixed {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6}
-    {φ : MulAut ↥Bs} {g : Mat6} (h : ActsAs ι φ g) :
-    Nat.card {b : ↥Bs // φ b = b} = Nat.card {v : Vec6 // g.mulVec v = v} := by
-  have hfix : ∀ b : ↥Bs, (φ b = b) ↔ g.mulVec (ι (Additive.ofMul b)) = ι (Additive.ofMul b) := by
-    intro b
-    rw [← h b]
-    exact ⟨fun hb => by rw [hb], fun hb => Additive.ofMul.injective (ι.injective hb)⟩
-  exact Nat.card_congr (Equiv.subtypeEquiv (Additive.ofMul.trans ι.toEquiv) hfix)
-
-private theorem gensL_mulVec_xx (i : Fin 6) :
-    (gensL i).mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  revert i
-  decide +kernel
-
-private theorem closureL_mulVec_xx {g : Mat6} (hg : g ∈ closureL) :
-    g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  induction hg using Submonoid.closure_induction with
-  | mem g hg =>
-      obtain ⟨i, rfl⟩ := hg
-      exact gensL_mulVec_xx i
-  | one => exact Matrix.one_mulVec _
-  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
 
 theorem ggE6Dep_extract {Bs L : Subgroup G} {x y : G} (hxBs : x ∈ Bs) (hyBs : y ∈ Bs)
     (hxy : y ∉ Subgroup.zpowers x) {ι : Additive ↥Bs ≃+ Vec6}
@@ -131,7 +97,7 @@ theorem ggE6Dep_extract {Bs L : Subgroup G} {x y : G} (hxBs : x ∈ Bs) (hyBs : 
     have hgw : (g l).mulVec w = w := by
       rw [hwdef, ← hgact l ⟨y, hyBs⟩, hρy l hl]
     have hgx : (g l).mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) :=
-      closureL_mulVec_xx (hgmem l)
+      closureL_fix_x (hgmem l)
     rw [hvdef]
     rw [Matrix.mulVec_sub, Matrix.mulVec_smul, hgw, hgx]
   have hTimg_sub : (Finset.univ.image g : Finset Mat6) ⊆ refl36 := by

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverModel
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelMaximal
 import CFSG.Timmesfeld.Orders.ClassicalOmega
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -66,7 +67,7 @@ theorem map_swapPair_flag_of_le {i : ℕ} (hi : i ≤ r - 1) (hr : 1 ≤ r) :
   rw [flag, Submodule.map_span]
   congr 1
   ext v
-  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_coe]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨j, hj, rfl⟩, rfl⟩
     refine ⟨j, hj, (swapPair_single_of_ne _ (fun h => ?_) Sum.inl_ne_inr).symm⟩
@@ -101,7 +102,7 @@ theorem conj_swapPair_mem_borel [Finite K] (hr : 3 ≤ r)
   rw [coe_swapIso, swapPair_inv] at hE
   refine mem_flagStab.2 ⟨hE, fun i hi hir => ?_⟩
   have hσ := map_swapPair_flag_of_le (K := K) hir (by omega)
-  rw [map_mul_linearEquiv, map_mul_linearEquiv, hσ, hbF i hi hir, hσ]
+  rw [map_coe_mul, map_coe_mul, hσ, hbF i hi hir, hσ]
 
 theorem swapPair_smul_flag_top [Finite K] (hr : 3 ≤ r) :
     swapPair K (⟨r - 1, by omega⟩ : Fin r) • flag r K r = Xstar r K (by omega) ∧

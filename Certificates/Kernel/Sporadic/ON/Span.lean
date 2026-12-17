@@ -7,6 +7,7 @@ public meta import CFSG.Sporadic.Schreier.ONActionData
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -43,9 +44,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.KS.ONLin
 
 theorem span_ok : spanK = true := by quickRfl
 
-theorem strictB_val (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem SKL_eq : SKL = SP.map (key ONV.K) := by
   unfold SKL
   induction SP with
@@ -72,7 +70,7 @@ theorem spans (hc : ∀ i < 245520, canon (key ONV.K i) = true) :
   have hlt' : ∀ t < 154, List.getD SP t 0 < 245520 := fun t ht => Nat.blt_eq.mp (allN_spec hlt t ht)
   refine ⟨hlt', fun k => ?_⟩
   have hk := allN_spec hcol k.val k.isLt
-  rw [strictB_val] at hk
+  rw [PackFld.strictB_eqP] at hk
   simp only [bAnd_iff, Nat.beq_eq] at hk
   obtain ⟨hcan, hmv⟩ := hk
   have hlen : SKL.length = 154 := by rw [SKL_eq, List.length_map, hl1]

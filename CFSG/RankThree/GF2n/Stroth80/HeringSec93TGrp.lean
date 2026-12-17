@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,37 +42,10 @@ namespace CFSG.RankThree.GF2n.Stroth80.HS9
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A F : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (F : Set G)) :
-    Nat.card ↥(A ⊔ F) * Nat.card ↥(A ⊓ F) = Nat.card ↥A * Nat.card ↥F := by
-  have : (F.subgroupOf (A ⊔ F)).Normal :=
-    Subgroup.normal_subgroupOf_sup_of_le_normalizer hA
-  have h3 : A.subgroupOf (A ⊔ F) ⊔ F.subgroupOf (A ⊔ F) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (le_sup_left : A ≤ A ⊔ F) (le_sup_right : F ≤ A ⊔ F)]
-    exact Subgroup.subgroupOf_self _
-  have key : F.relIndex (A ⊔ F) = F.relIndex A :=
-    calc F.relIndex (A ⊔ F) = (F.subgroupOf (A ⊔ F)).relIndex ⊤ :=
-          (Subgroup.relIndex_top_right _).symm
-      _ = (F.subgroupOf (A ⊔ F)).relIndex
-            (A.subgroupOf (A ⊔ F) ⊔ F.subgroupOf (A ⊔ F)) := by
-          rw [h3]
-      _ = (F.subgroupOf (A ⊔ F)).relIndex (A.subgroupOf (A ⊔ F)) :=
-          Subgroup.relIndex_sup_right _ _
-      _ = F.relIndex A := Subgroup.relIndex_subgroupOf (le_sup_left : A ≤ A ⊔ F)
-  have e1 : F.relIndex (A ⊔ F) * Nat.card ↥(F ⊓ (A ⊔ F)) = Nat.card ↥(A ⊔ F) :=
-    Subgroup.relIndex_mul_card F (A ⊔ F)
-  have e2 : F.relIndex A * Nat.card ↥(F ⊓ A) = Nat.card ↥A :=
-    Subgroup.relIndex_mul_card F A
-  rw [inf_eq_left.mpr (le_sup_right : F ≤ A ⊔ F), key] at e1
-  rw [inf_comm F A] at e2
-  rw [← e1, ← e2]
-  ring
-
 theorem relIndex_mul_card_eq_card_sup {A F : Subgroup G}
     (hA : A ≤ Subgroup.normalizer (F : Set G)) :
     F.relIndex A * Nat.card ↥F = Nat.card ↥(A ⊔ F) := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hA
+  have h1 := nfCard_sup_mul_card_inf hA
   have h2 : F.relIndex A * Nat.card ↥(F ⊓ A) = Nat.card ↥A := Subgroup.relIndex_mul_card F A
   rw [inf_comm] at h1
   have hpos : 0 < Nat.card ↥(F ⊓ A) := Nat.card_pos

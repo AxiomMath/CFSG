@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2025Perm
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubAbstract
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -41,21 +44,6 @@ theorem exists_lift [Finite Q] (F : Q →* A) (hker : IsPGroup 2 F.ker) {p : ℕ
           congr 1
           ring
       _ = 1 := by rw [hk', one_pow]
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {g : G} {p : ℕ} (h : g ^ p = 1) :
-    IsPGroup p (zpowers g) := by
-  intro x
-  obtain ⟨n, hn⟩ := x.2
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, h, one_zpow]
-
-theorem mem_normalizer_commutator' {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ normalizer (H : Set G)) (hK : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
 
 end Lift
 
@@ -201,29 +189,12 @@ end Main
 
 section Assemble
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem alt_five_not_comm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  by_contra hcon
-  have hc : ∀ a b : alternatingGroup (Fin 5), a * b = b * a := fun a b => by
-    by_contra h
-    exact hcon ⟨a, b, h⟩
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  let : CommGroup (alternatingGroup (Fin 5)) :=
-    { (inferInstance : Group (alternatingGroup (Fin 5))) with mul_comm := hc }
-  have hprime := IsSimpleGroup.prime_card (α := alternatingGroup (Fin 5))
-  rw [card_alt_five] at hprime
-  exact absurd hprime (by norm_num)
-
 theorem kxSection_of_alt {A : Type} [Group A] {X H : Subgroup A} {z : A} (hHX : H ≤ X)
     (hzH : z ∈ H) (φ : H →* alternatingGroup (Fin 5)) (hφ : Function.Surjective φ)
     (hz1 : φ ⟨z, hzH⟩ ≠ 1) : KxSection z X 3 := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
     alternatingGroup.isSimpleGroup (by simp)
-  have hsec := S622IsSimpleSection.of_surjective φ hφ alt_five_not_comm
+  have hsec := S622IsSimpleSection.of_surjective φ hφ RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   refine ⟨H, φ.ker.map H.subtype, hHX, hsec, hzH, ?_, ?_⟩
   · rintro ⟨k, hk, hkz⟩
     apply hz1
@@ -233,7 +204,7 @@ theorem kxSection_of_alt {A : Type} [Group A] {X H : Subgroup A} {z : A} (hHX : 
   · have hsub : (φ.ker.map H.subtype).subgroupOf H = φ.ker :=
       Subgroup.comap_map_eq_self_of_injective H.subtype_injective φ.ker
     show 3 ∣ ((φ.ker.map H.subtype).subgroupOf H).index
-    rw [hsub, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hφ, Subgroup.card_top, card_alt_five]
+    rw [hsub, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hφ, Subgroup.card_top, card_alternatingGroup_fin_five]
     norm_num
 
 end Assemble

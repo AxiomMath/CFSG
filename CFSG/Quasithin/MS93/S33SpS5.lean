@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S33SpShape
 public import CFSG.Quasithin.MS93.S5Stmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,22 +17,6 @@ open scoped commutatorElement
 section General
 
 variable {H : Type*} [Group H]
-
-theorem centralizer_singleton_conj (g x : H) :
-    Subgroup.centralizer ({(MulAut.conj g).toMonoidHom x} : Set H) =
-      (Subgroup.centralizer ({x} : Set H)).map (MulAut.conj g).toMonoidHom := by
-  have h1 : ({(MulAut.conj g).toMonoidHom x} : Set H) = (MulAut.conj g).toMonoidHom '' {x} :=
-    Set.image_singleton.symm
-  rw [← Subgroup.centralizer_closure, h1, ← MonoidHom.map_closure, PU.centralizer_map_mulEquiv,
-    Subgroup.centralizer_closure]
-
-theorem exists_mul_of_mem_sup_normalizer {A N : Subgroup H}
-    (hAN : A ≤ Subgroup.normalizer (N : Set H)) {x : H} (hx : x ∈ A ⊔ N) :
-    ∃ y ∈ A, ∃ n ∈ N, x = y * n := by
-  have hx' : x ∈ ((A ⊔ N : Subgroup H) : Set H) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A N hAN] at hx'
-  obtain ⟨y, hy, n, hn, hyn⟩ := hx'
-  exact ⟨y, hy, n, hn, hyn.symm⟩
 
 end General
 
@@ -153,8 +139,8 @@ theorem not_isHatTriple_of_relIndex_two (h : PUHyp M T L) {α' : Vtx (puAmalgam 
     exact (le_sup_left : Subgroup.closure _ ≤ _) (Subgroup.subset_closure ht)
   have ht₁ := hmem (Set.mem_insert _ _)
   have ht₂ := hmem (Set.mem_insert_of_mem _ rfl)
-  obtain ⟨z₁, hz₁, x₁, hx₁, rfl⟩ := exists_mul_of_mem_sup_normalizer hZQ ht₁
-  obtain ⟨z₂, hz₂, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_normalizer hZQ ht₂
+  obtain ⟨z₁, hz₁, x₁, hx₁, rfl⟩ := mem_sup_of_normalizer hZQ ht₁
+  obtain ⟨z₂, hz₂, x₂, hx₂, rfl⟩ := mem_sup_of_normalizer hZQ ht₂
   have hz₁Q : z₁ ∉ Qv _ α' := fun hz => hnQ h1 (mul_mem hz hx₁)
   have hz₂Q : z₂ ∉ Qv _ α' := fun hz => hnQ h2 (mul_mem hz hx₂)
   have hidx : ((Qv _ α').subgroupOf (ZM (puAmalgam h.le) (baseA _))).index = 2 := hrel

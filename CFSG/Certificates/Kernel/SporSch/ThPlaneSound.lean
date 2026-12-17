@@ -5,24 +5,13 @@ public import CFSG.Sporadic.ThSchreier.UASpaceBase
 import CFSG.Certificates.Kernel.SporSch.ThRowsProved
 public import CFSG.Certificates.Kernel.SporSch.ThRowsDefs
 public import Certificates.Data.Kernel.SporSch.ThRows
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KS.SporSch
 
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.ThSchreier CFSG.Sporadic.Th CFSG.KS.SporSch.Pf
-
-private theorem strictB_wc (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_wc {a b : Bool} :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-private theorem bIf_wc {c t e : Bool} :
-    Bool.rec (motive := fun _ => Bool) e t c = true ↔
-      (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
 
 private theorem icode_three {z : Int} (h : CFSG.KS.Mathieu.icode z = 3) : z = -1 := by
   cases z with
@@ -55,7 +44,7 @@ private theorem wcFrom_cons (LC : Nat → Nat) (z : Int) (t : List Int) (s : Nat
       (Bool.rec (motive := fun _ => Bool)
         (Bool.rec (motive := fun _ => Bool) false (Nat.beq (LC s) 1) (Nat.beq c 5))
         (Nat.beq (LC s) 0) (Nat.beq c 3))) = _
-  rw [strictB_wc]
+  rw [KC.Pack.strictB_eq]
 
 private theorem wcFrom_spec {LC : Nat → Nat} {w : List Int} :
     ∀ {s : Nat}, wcFrom LC w s = true → ∀ k (hk : k < w.length),
@@ -64,7 +53,7 @@ private theorem wcFrom_spec {LC : Nat → Nat} {w : List Int} :
   | nil => intro s _ k hk; exact absurd hk (Nat.not_lt_zero k)
   | cons z t ih =>
     intro s h k hk
-    rw [wcFrom_cons, bAnd_wc, bIf_wc, bAnd_wc] at h
+    rw [wcFrom_cons, band_true, CertificateChecks.MonsterExist.ShortKey.bRec_true, band_true] at h
     obtain ⟨hz, hrest⟩ := h
     cases k with
     | zero =>

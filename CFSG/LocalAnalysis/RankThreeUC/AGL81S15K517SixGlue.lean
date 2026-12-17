@@ -19,6 +19,8 @@ public import CFSG.GH74.Statements
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ParabThreeInv
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenFam
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -66,12 +68,6 @@ structure K6Ctx (T T₁ T₂ : Subgroup X) (Ls : Subgroup (X ⧸ gnC T)) : Prop 
 
 variable {T T₁ T₂ : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)}
 
-omit [Finite X] in
-theorem le_normalizer_of_pair_char {Ti : Subgroup X} (hle : Ti ≤ T)
-    (hc : (Ti.subgroupOf T).Characteristic) : T ≤ Subgroup.normalizer (Ti : Set X) := by
-  have := hc
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).1 inferInstance
-
 theorem K6Ctx.of_gn (hX : GNSetting X T) (hgood : GNGood T T₁ T₂)
     (hY : GNYComponent T T₁ T₂ Ls) (hchev : IsChevTwo (↥Ls ⧸ Subgroup.center ↥Ls))
     (hrk : 2 < CFSG.Open.pRank 3 Ls) (hm₁ : mS T T₁ 3 Ls = 1) (hm₂ : mS T T₂ 3 Ls = 1) :
@@ -108,16 +104,6 @@ theorem false_of_mRank_le (hT : LieOddRankTable) (ctx : K6Ctx T T₁ T₂ Ls)
   have := ctx.rank
   omega
 
-theorem odd_exponent_of_not_dvd {Q : TauCeti.PrimePower} (hQ : Q.p = 2) (h : ¬ 3 ∣ Q.card - 1) :
-    Odd Q.exponent := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even] at hne
-  obtain ⟨k, hk⟩ := hne
-  apply h
-  rw [TauCeti.PrimePower.card_def, hQ, hk, ← two_mul, pow_mul]
-  have := Nat.sub_one_dvd_pow_sub_one (2 ^ 2) k
-  simpa using this
-
 theorem not_dvd_indexQ (h4b : K517_4b) (hX : GNSetting X T) (hgood : GNGood T T₁ T₂)
     (hY : GNYComponent T T₁ T₂ Ls) (hinv : gnImg T T ≤ Subgroup.normalizer (Ls : Set (X ⧸ gnC T)))
     {d : TauCeti.ValidLieTypeIndex} (hd : IsRankTwoPlus d.1)
@@ -139,11 +125,6 @@ end Rank
 section Families
 
 variable {X : Type} [Group X] [Finite X] {T T₁ T₂ : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)}
-
-theorem charP_two_of_card {F : Type} [Field F] [Finite F] {k : ℕ} (h : Nat.card F = 2 ^ k) :
-    CharP F 2 := by
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := k) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem k6_A (hT : LieOddRankTable) (ctx : K6Ctx T T₁ T₂ Ls) {l : ℕ} {Q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A l Q).Valid) (hd : IsRankTwoPlus (.A l Q))
@@ -174,7 +155,7 @@ theorem k6_D (ctx : K6Ctx T T₁ T₂ Ls) {l : ℕ} {Q : TauCeti.PrimePower}
   have hmodel := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even l Q hv hQ e
   rw [hQ] at hmodel
   obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := hmodel
-  have := charP_two_of_card hcard
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   exact false_of_spinPlus ctx.sylow ctx.cov inf_le_right inf_le_right ctx.r₁ ctx.r₂ hd.2 e'
 
 theorem k6_B (hT : LieOddRankTable) (hK : KSMOdd) (ctx : K6Ctx T T₁ T₂ Ls) {l : ℕ}
@@ -190,7 +171,7 @@ theorem k6_B (hT : LieOddRankTable) (hK : KSMOdd) (ctx : K6Ctx T T₁ T₂ Ls) {
       (by norm_num) e
     rw [hQ] at hmodel
     obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := hmodel
-    have := charP_two_of_card hcard
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
     have hZ := center_eq_bot_of_ksmOdd hK ctx (d := ⟨.B 3 Q, hv⟩) hQ
       (fun _ h => TauCeti.LieTypeIndex.noConfusion h)
       (fun _ h => TauCeti.LieTypeIndex.noConfusion h)
@@ -204,7 +185,7 @@ theorem k6_B (hT : LieOddRankTable) (hK : KSMOdd) (ctx : K6Ctx T T₁ T₂ Ls) {
       (by omega) e
     rw [hQ] at hmodel
     obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := hmodel
-    have := charP_two_of_card hcard
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
     exact false_of_sp ctx.sylow ctx.cov inf_le_right inf_le_right ctx.r₁ ctx.r₂ hl4 e'
 
 end Families
@@ -226,7 +207,7 @@ theorem k6_TD (hT : LieOddRankTable) (hK : KSMOdd) (ctx : K6Ctx T T₁ T₂ Ls) 
   have hmodel := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even l Q hv hQ e
   rw [hQ] at hmodel
   obtain ⟨-, F, hF, hFfin, hcard, b, c, hirr, ⟨e'⟩⟩ := hmodel
-  have := charP_two_of_card hcard
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   rcases Nat.eq_or_lt_of_le hl4 with rfl | hl5
   · have hZ := center_eq_bot_of_ksmOdd hK ctx (d := ⟨.twistedD 4 Q, hv⟩) hQ
       (fun _ h => TauCeti.LieTypeIndex.noConfusion h)
@@ -260,7 +241,7 @@ theorem k6_TA (hKSMU4 : KSMU4) (ctx : K6Ctx T T₁ T₂ Ls) {l : ℕ} {Q : TauCe
     have hmodel := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA l Q hv e
     rw [hQ] at hmodel
     obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := hmodel
-    have : CharP F 2 := charP_two_of_card (k := Q.exponent * 2) (by rw [hcard, pow_mul])
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := Q.exponent * 2) (by rw [hcard, pow_mul])
     have h3 : 3 ∣ 2 ^ Q.exponent + 1 := by
       simpa using Odd.nat_add_dvd_pow_add_pow 2 1 hnodd
     exact false_of_su ctx.quasi ctx.sylow ctx.cov inf_le_right inf_le_right ctx.r₁ ctx.r₂ hcard h3

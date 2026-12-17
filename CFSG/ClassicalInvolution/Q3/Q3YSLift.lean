@@ -21,7 +21,7 @@ theorem fourGroup_mem_of_not_bootData3 [Finite G] {Ω : Set (Subgroup G)} (hex :
     (hc : ∀ f ∈ F, ∀ k ∈ locImg Ω z K, f * k = k * f) :
     ∃ hzY : z ∈ locLayer Ω z,
       QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω z)) ⟨z, hzY⟩ ∈ F := by
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hKΩ, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hKΩ, IsSubnormal.le hz.subnormal⟩
   have hKY : K ≤ locLayer Ω z := le_centralizingLayer hKz
   have hzY : z ∈ locLayer Ω z := hKY hz.mem
   have hNodd : Odd (Nat.card (classicalInvolutionOddCore ↥(locLayer Ω z))) :=

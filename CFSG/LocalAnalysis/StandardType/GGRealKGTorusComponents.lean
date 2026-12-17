@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRealQFour
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpJr
 public import CFSG.LocalAnalysis.StandardType.GGRealKGModelRoot
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem ggReflRealizedIn_of_torusComponents {G : Type} [Group G] [Finite G] {p r
   have hmap := map_ggHypCent_eq hp hp2 hBs hBsN hn hgX hg htr.1 (hnφ ▸ hover)
   have hJc : CFSG.Assembly.IsComponentOf (J'.map X.subtype)
       (X ⊓ centralizer (ggFixG Bs (ggConjAut Bs hg) : Set G)) :=
-    hmap ▸ isComponentOf_map_of_injective X.subtype X.subtype_injective hcomp
+    hmap ▸ E6ThreeModel.isComponentOf_map_of_injective X.subtype X.subtype_injective hcomp
   have hpJ : p ∣ Nat.card (J'.map X.subtype) := by
     rwa [Subgroup.card_map_of_injective X.subtype_injective]
   refine ⟨J'.map X.subtype, ⟨(n : G) ^ m, ⟨n ^ m, J'.pow_mem hnJ' m, by simp⟩, hg, fun b => rfl⟩,
@@ -102,7 +103,7 @@ theorem ggKGComponentDatumAt_of_componentCover {R : Type} [Group R] [Finite R]
   have hJcomp' : CFSG.Assembly.IsComponentOf ((J i).map c.toMonoidHom)
       (Subgroup.centralizer
         ((E ⊓ Subgroup.centralizer ({w} : Set R) : Subgroup R) : Set R)) := by
-    have h := isComponentOf_map_of_injective c.toMonoidHom c.injective (hJcomp i)
+    have h := E6ThreeModel.isComponentOf_map_of_injective c.toMonoidHom c.injective (hJcomp i)
     rwa [hcent_map] at h
   refine ⟨w, ?_, (J i).map c.toMonoidHom, ?_, hJcomp', ?_⟩
   · intro e he
@@ -319,7 +320,7 @@ theorem ggTorusComponents_of_componentDatum {p r : ℕ} {R : Type} [Group R] [Fi
       exact hc
   have hJmap : IsComponentOf (J.map Ψ.symm.toMonoidHom) (ggHypCent A n') := by
     rw [hHypCent, hcomap]
-    exact isComponentOf_map_of_injective Ψ.symm.toMonoidHom Ψ.symm.injective hJcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective Ψ.symm.toMonoidHom Ψ.symm.injective hJcomp
   have hpJmap : p ∣ Nat.card (J.map Ψ.symm.toMonoidHom) := by
     rwa [Subgroup.card_map_of_injective Ψ.symm.injective]
   have hWElt : GGTorusWeylElt p A n' := by

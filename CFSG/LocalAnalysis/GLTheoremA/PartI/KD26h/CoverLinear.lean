@@ -84,7 +84,7 @@ theorem exists_mulEquiv_sl_of_cover_three_four
       (ProjectiveSpecialLinearGroup (Fin 3) F)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hSLperf : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hcenter : Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) F)) = 3 := by
     rw [CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 3 (by norm_num), hF]
     norm_num

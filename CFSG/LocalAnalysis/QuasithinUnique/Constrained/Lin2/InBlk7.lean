@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk8
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -54,7 +55,7 @@ theorem Lin2Cfg.block_of_Zne1 (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
       rw [hZc]
       norm_num
     have hVel' : IsElemAbelian 2 (blockU L ⊓ Subgroup.centralizer ({f} : Set G)) :=
-      IsElemAbelian.mono inf_le_left hUel
+      Fan86.Sigma3.elem_mono inf_le_left hUel
     have hVn := blockV_conj (f := f) hLU
     have hαk' : ∀ c : ↥(L ⊓ Subgroup.centralizer ({f} : Set G)),
         α c = 1 ↔ (c : G) ∈ blockU L ⊓ Subgroup.centralizer ({f} : Set G) := fun c => by

@@ -8,18 +8,13 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.KC.GMS.S17
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ CFSG.GMS78RuS
-
-private theorem testBit_fget (X i w j : Nat) :
-    (fget X i w).testBit j = (decide (j < w) && X.testBit (i * w + j)) := by
-  have h1 : maskN w = 2 ^ w - 1 := by simp [maskN, pw2, Nat.shiftLeft_eq]
-  change ((X >>> (i * w)) &&& maskN w).testBit j = _
-  rw [h1, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
 
 private theorem testBit_lt9 {v b : Nat} (hv : v < 512) (hb : 9 ≤ b) : v.testBit b = false :=
   Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv
@@ -91,12 +86,12 @@ theorem sIdx_fget {C : List Nat} (hnd : C.Nodup) (hlen : C.length < 512) (y : Na
 theorem sClosed_mem {m : Nat → Nat → Nat} {C : List Nat} (hnd : C.Nodup) (hlen : C.length < 512)
     (h : sClosed m C = true) : ∀ p ∈ C, ∀ q ∈ C, m p q ∈ C := by
   unfold sClosed at h
-  rw [neStrictB_eq, neAllL_iff] at h
+  rw [CzJ.neStrictB_eq, CzJ.neAllL_iff] at h
   intro p hp q hq
   have h1 := h p hp
-  rw [neAllL_iff] at h1
+  rw [CzJ.neAllL_iff] at h1
   have h2 := h1 q hq
-  rw [P117.notB_iff, Bool.eq_false_iff] at h2
+  rw [U45.notB45, Bool.eq_false_iff] at h2
   by_contra hn
   apply h2
   rw [P117.beq_eq, sIdx_fget hnd hlen, ite_eq_right hn]

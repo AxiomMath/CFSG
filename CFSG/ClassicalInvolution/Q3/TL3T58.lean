@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL3T49
 public import CFSG.ClassicalInvolution.Q3.TL3T54
 public import CFSG.ClassicalInvolution.Q3.TL4AECover
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverF
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -69,7 +71,7 @@ theorem vec_trichotomy {δ : Finset (Fin n)} (hδ : δ.card = 4) {b : Bool} {x x
     rfl
   · right; left
     have hz : zQ = ofVec (fun _ => 1) := by rw [← zQ_vec]; rfl
-    rw [hxx, eq_embedVec_of_vanish ι hvan, h1, zOf, hz, TC.Thin.embed_ofVec]
+    rw [hxx, eq_embedVec_of_vanish ι hvan, h1, zOf, hz, TL4.embed_ofVec]
   · right; right
     refine ⟨ι i, hrange i, ι j, hrange j, fun e => hij (ι.injective e), ?_⟩
     rw [hxx, eq_embedVec_of_vanish ι hvan, hu, TC.Thin.embedVec_pairVec]
@@ -116,7 +118,7 @@ theorem vbar_pairVec_ne_zBar (hn : 7 ≤ n) (a c : Fin n) (δ : Finset (Fin n))
     have h3 := Finset.card_insert_le a ({c} : Finset (Fin n))
     rw [Finset.card_singleton] at h3
     omega
-  obtain ⟨e, he⟩ := AE.Block4.exists_not_mem (s := δ ∪ {a, c}) (by
+  obtain ⟨e, he⟩ := exists_not_mem (s := δ ∪ {a, c}) (by
     have h1 := Finset.card_union_le δ {a, c}
     have h3 := Finset.card_insert_le a ({c} : Finset (Fin n))
     rw [Finset.card_singleton] at h3
@@ -212,7 +214,7 @@ theorem AEIdent.exists_mul_eq_pairVec (I : AEIdent P n) {L L' : Subgroup G} (hL 
     fun e => absurd (ι.injective e) (by decide), mul_mem (le_pSpan hL hl) (le_pSpan hL' hl'), ?_⟩
   have e : (⟨l * l', mul_mem (le_pSpan hL hl) (le_pSpan hL' hl')⟩ : ↥(pSpan P)) =
       ⟨l, le_pSpan hL hl⟩ * ⟨l', le_pSpan hL' hl'⟩ := rfl
-  rw [e, map_mul, hle, hle', ← map_mul, ← map_mul, hkk, embed_ofVec, embedVec_pairVec]
+  rw [e, map_mul, hle, hle', ← map_mul, ← map_mul, hkk, TL4.embed_ofVec, embedVec_pairVec]
 
 theorem AEIdent.conj_mem_ker_permHom [Finite G] (I : AEIdent P n) (hn : 5 ≤ n)
     (hH : TL4.AECoverHyp I) {a : G}

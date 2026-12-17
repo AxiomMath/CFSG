@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSCompB
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -118,7 +119,7 @@ theorem eq_one_of_centralizes_component (hP : CFSG.Assembly.IsElemAbelian 3 P)
       obtain ⟨c', hc'F, hc'h⟩ := exists_fixed_lift hDp (conjAct hDW) (aschbacherSolvableCore 3 ↥W)
         (theta_not_dvd _) (h := h) (fun d => hh d)
       rw [← hc'h]
-      refine mem_normalizer_of_conj_le fun n hn => ?_
+      refine mem_normalizer_of_forall fun n hn => ?_
       obtain ⟨k, hk, rfl⟩ := hn
       refine ⟨c' * k * c'⁻¹, (Subgroup.mem_normalizer_iff.mp (hKn hc'F) k).mp hk, ?_⟩
       rw [map_mul, map_mul, map_inv]

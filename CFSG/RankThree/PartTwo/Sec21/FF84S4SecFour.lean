@@ -3,11 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S21
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13b
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnHolds
-public import CFSG.RankThree.PartTwo.Sec21.FF79GL33
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3B
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec4.Census.Transfer
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+public import Certificates.Certificate799501
 
 public section
 
@@ -36,7 +36,7 @@ theorem localRank_three_le_three_of_ff84Hyp
       rw [Subgroup.relIndex, hsub]
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 P.not_dvd_index
     have h27 := (FF79.ff79_1_3_of FF79.ff79KTypeLn_holds FF79.ff79KTypeLnNorm_holds
-        FF79.ff79KGL33_holds G 4 (Or.inl rfl) b L hF _ hBS).1.2
+        CFSG.KD.GL33T.ff79 G 4 (Or.inl rfl) b L hF _ hBS).1.2
     rw [Subgroup.card_map_of_injective (Cen b).subtype_injective] at h27
     calc Nat.card E ≤ Nat.card (P : Subgroup ↥(Cen b)) := Subgroup.card_le_of_le hP
       _ = 27 := by rw [h27]; norm_num

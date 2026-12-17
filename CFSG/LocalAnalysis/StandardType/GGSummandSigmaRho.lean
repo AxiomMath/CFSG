@@ -86,8 +86,8 @@ theorem ggSum_rho_eq_one_of_mem_pCore (hEV : E ≤ V) (hEK : E ≤ Subgroup.norm
   have hmap2 : IsPGroup 2 (((pCoreOf 2 (K ⊓ V)).subgroupOf (E ⊔ (K ⊓ V))).map
       (ggSumSigma V E K)) := by
     have hQ0p : IsPGroup 2 ((pCoreOf 2 (K ⊓ V)).subgroupOf (E ⊔ (K ⊓ V))) :=
-      (isPGroup_pCoreOf' 2 (K ⊓ V)).of_equiv
-        (Subgroup.subgroupOfEquivOfLe ((pCoreOf_le' 2 (K ⊓ V)).trans le_sup_right)).symm
+      (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (K ⊓ V)).of_equiv
+        (Subgroup.subgroupOfEquivOfLe ((LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (K ⊓ V)).trans le_sup_right)).symm
     exact hQ0p.map (ggSumSigma V E K)
   have hle_core : ((pCoreOf 2 (K ⊓ V)).subgroupOf (E ⊔ (K ⊓ V))).map
       (ggSumSigma V E K) ≤ CFSG.pCore 2 ↥(ggSumT V E K) := by

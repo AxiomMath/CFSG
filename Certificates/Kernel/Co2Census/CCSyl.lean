@@ -214,7 +214,7 @@ theorem cc_syl : ∀ k < 3, ∃ U : Subgroup Cz, U ≤ XC (k + 3) ∧
   intro k hk
   refine ⟨US' k, inf_le_left, by rw [natCard_US hk]; interval_cases k <;> rfl, ?_,
     fun y hy hcen hyy hy1 hyz => ?_⟩
-  · refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 (zCz_comm' _).symm, ?_⟩
+  · refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 (CFSG.Sporadic.Co2Smith.zCz_comm _).symm, ?_⟩
     show piC zCz ∈ TS
     rw [piC_zCz]
     exact TS.one_mem

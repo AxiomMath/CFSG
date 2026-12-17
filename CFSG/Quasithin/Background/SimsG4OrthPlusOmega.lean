@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SimsG4OrthPlusModel
 import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -88,7 +90,7 @@ theorem eq_one_of_commute_rhoW {g : W ≃ₗ[K] W} (hg : ∀ x, Q (g x) = Q x)
     have h := reflK_mul_rhoW_mul_reflK ψ hψ hψ1 z
     simpa using h
   have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-    CFSG.Timmesfeld.RankOne.center_SL2_eq_bot K
+    center_sl_eq_bot K
   rcases mem_range_rhoW_or_mul_reflK ψ hψ hr hg with ⟨a, rfl⟩ | ⟨a, ha⟩
   ·
     have hca : ∀ z, a * z = z * a := fun z => rhoW_injective ψ (by rw [map_mul, map_mul, hc z])

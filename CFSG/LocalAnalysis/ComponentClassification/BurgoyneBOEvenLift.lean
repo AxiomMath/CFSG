@@ -9,6 +9,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SpinMinus
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusCentrallyClosed
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
+import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOShape
 
 public noncomputable section
 
@@ -72,7 +73,7 @@ theorem burgoynePropB_POmegaPlus (hklein : BurgoynePropBSpinPlusKleinInput)
   obtain ⟨g, hg⟩ := hsurj (socleAction θ tX)
   by_cases hσ : g.val.right = 1
   swap
-  · exact (hcore_ne (field_odd_core_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
+  · exact (hcore_ne (C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
       (hsurj.surjX θ tX) htX2 hσ hg)).elim
   rcases inner_even_twin hK (by omega) hR hker hsimple hnab θ (hsurj.surjX θ tX) htX2 hσ hg with
     h | hT | hpc
@@ -146,7 +147,7 @@ theorem burgoynePropB_POmegaMinus (hexc : BurgoynePropBDrExcInput) {t : J} {Y : 
   obtain ⟨g, hg⟩ := hsurj (socleAction θ tX)
   by_cases hσ : g.val.right = 1
   swap
-  · exact (hcore_ne (field_odd_core_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
+  · exact (hcore_ne (C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
       (hsurj.surjX θ tX) htX2 hσ hg)).elim
   rcases inner_even_twin hK hn hR hker hsimple hnab θ (hsurj.surjX θ tX) htX2 hσ hg with
     h | hT | hpc

@@ -43,7 +43,7 @@ theorem ggF4H1_large_linear_two_lift {lab : LargeEvenLabel}
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (le_refl 1) hK
   refine ⟨K, inferInstance, inferInstance, hK, hQK, (l + 1) / 2, by omega, ?_⟩
-  exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+  exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
     (TwoThree.ggTorusLift_two hK2 (by omega))
 
 theorem ggF4H1_no_linear_seven_two

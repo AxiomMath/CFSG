@@ -11,7 +11,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open Subgroup CFSG.Open
 open CFSG.Quasithin.H13.A7Blk (ptPre ptCore ptCore_le_ptPre ptHom ptHom_surjective ker_ptHom
-  isPGroup_ker_ptHom isSimpleGroup_stabilizer stabEquiv le_pCore_of_normal)
+  isPGroup_ker_ptHom isSimpleGroup_stabilizer stabEquiv)
 
 variable {G : Type} [Group G]
 
@@ -158,7 +158,7 @@ theorem uc22s206l_ker_le {L M : Subgroup G} {α : ↥L →* alternatingGroup (Fi
     (hKM : ptCore α i ≤ M) :
     ((QuotientGroup.mk' (CFSG.pCore 2 ↥M)).comp (Subgroup.inclusion hKM)).ker ≤
       CFSG.pCore 2 ↥(ptCore α i) := by
-  refine le_pCore_of_normal (MonoidHom.normal_ker _) ?_
+  refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker _) ?_
   rintro ⟨k, hk⟩
   have hkM : Subgroup.inclusion hKM k ∈ CFSG.pCore 2 ↥M := by
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,

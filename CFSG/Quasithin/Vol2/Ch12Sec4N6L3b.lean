@@ -28,11 +28,6 @@ theorem card_stab : ∀ c : Vec, c ≠ 0 →
     (Finset.univ.filter fun γ : Γ => act γ c = c).card = 24 := by
   decide +kernel
 
-theorem a4_gen : ∀ c : Vec, c ≠ 0 → ∀ δ γ : Γ, act δ c = c → δ * δ * δ = 1 → δ ≠ 1 →
-    act γ c = c → γ * γ * γ ∈ AS {0, c} →
-      γ * γ = 1 ∨ (δ⁻¹ * γ) * (δ⁻¹ * γ) = 1 ∨ (δ⁻¹ * δ⁻¹ * γ) * (δ⁻¹ * δ⁻¹ * γ) = 1 :=
-  L3.CodeK.a4_gen_k
-
 @[expose] def StabSub (c : Vec) : Subgroup Γ where
   carrier := {γ | act γ c = c}
   mul_mem' := fun {a b} ha hb => by

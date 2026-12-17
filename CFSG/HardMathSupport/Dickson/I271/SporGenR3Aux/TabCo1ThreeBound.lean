@@ -149,26 +149,6 @@ end Main
 section Cent
 
 
-theorem card_cent_le_of_powBoundN {k : GL24} {kR : Native.Rows} (rk : MRep kR k) (n : ℕ)
-    {base : List ℕ} {conds : List (List Cond)} {cnts : List ℕ} {span : List (ℕ × ℕ)}
-    {comb : List ℕ}
-    (h : boundOK (colsOf (powList kR n)) n base conds cnts span comb = true) :
-    Nat.card ↥(Subgroup.centralizer ({k} : Set GL24) ⊓ GA) ≤ cnts.prod := by
-  have hr : List.Forall₂ MRep (powList kR n) ((List.range n).map fun a => k ^ a) := by
-    unfold powList
-    rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    refine List.forall₂_same.2 fun a _ => ?_
-    exact rk.pow a
-  have hlen : (powList kR n).length = n := by simp [powList]
-  have hcomm : ∀ g ∈ Subgroup.centralizer ({k} : Set GL24) ⊓ GA,
-      ∀ β ∈ (List.range n).map (fun a => k ^ a), g * β = β * g := by
-    intro g hg β hβ
-    obtain ⟨a, -, rfl⟩ := List.mem_map.1 hβ
-    have h0 := (Subgroup.mem_inf.1 hg).1
-    have h1 := Subgroup.mem_centralizer_singleton_iff.1 h0
-    exact comm_pow_aux h1 a
-  exact card_le_of_listBound hr inf_le_right hcomm hlen h
-
 end Cent
 
 end CFSG.HardMathSupport.Dickson.I271.TabCo1

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5SL
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4Fix
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Blk
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -66,7 +68,7 @@ theorem perfect_le_H₂ (M : Subgroup SL(4 + 1, ZMod 3)) (hM : M ≤ Subgroup.ce
     (hMp : ⁅M, M⁆ = M) : M ≤ H₂ := by
   have : Group.IsPerfect M := Subgroup.isPerfect_iff.mpr hMp
   have : Group.IsSolvable (ZMod 3)ˣ := Group.isSolvable_of_comm fun a b => mul_comm a b
-  have hβ := eq_one_of_isPerfect_of_isSolvable (detHom₂ M hM).toHomUnits
+  have hβ := hom_eq_one (detHom₂ M hM).toHomUnits
   intro g hg
   have hc := comm_of_mem_u₂ (hM hg)
   have hd : (p₂ (k := 4) (m := 1) (g : Mat (4 + 1))).det = 1 := by

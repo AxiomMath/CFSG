@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.C116Three.ModuleDefs
 import CFSG.Quasithin.EmptyFaithful.T1515gD
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.EmptyFaithful.R3c23PairAFac
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -51,7 +54,7 @@ theorem case1_false (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
       CFSG.Open.IsSubnormal.step hAL hA
         (CFSG.Open.IsSubnormal.step hLJ hLJn (CFSG.Open.IsSubnormal.refl J))
     have hc : CFSG.Open.IsComponentOf A J :=
-      ⟨hAL.trans hLJ, hsub, B1Red.isQuasisimple_to_open hAq⟩
+      ⟨hAL.trans hLJ, hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hAq⟩
     exact (le_sSup (show A ∈ {K | CFSG.Open.IsComponentOf K J} from hc)).trans le_sup_right
   have hL₁F : L₁ ≤ F := hcomp le_sup_left hL₁n P.q₁
   have hL₂F : L₂ ≤ F := hcomp le_sup_right hL₂n P.q₂
@@ -60,9 +63,9 @@ theorem case1_false (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
     ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact P.norm g (hJX (hFJ g.2)) n hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-    (B1Red.isQuasisimple_to_open hF) ((L₁ ⊔ L₂).subgroupOf F) with hcen | htop
-  · refine InternalSec.not_commute_of_isQuasisimple P.q₁ fun a ha b hb => ?_
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hF) ((L₁ ⊔ L₂).subgroupOf F) with hcen | htop
+  · refine not_commute_of_isQuasisimple1527d P.q₁ fun a ha b hb => ?_
     have h1 : (⟨a, hL₁F ha⟩ : ↥F) ∈ Subgroup.center ↥F :=
       hcen (show (⟨a, hL₁F ha⟩ : ↥F) ∈ (L₁ ⊔ L₂).subgroupOf F from Subgroup.mem_sup_left ha)
     have h2 := Subgroup.mem_center_iff.mp h1 ⟨b, hL₁F hb⟩
@@ -75,7 +78,7 @@ theorem case1_false (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
     have h2 : L₂ = F := twoG_eq_of_normal_of_isQuasisimple hL₂F
       (fun x hx k hk => hL₂n x (hFL hx) k hk) P.q₂ hF
     have h12 : L₁ = L₂ := h1.trans h2.symm
-    exact InternalSec.not_commute_of_isQuasisimple P.q₁ fun a ha b hb =>
+    exact not_commute_of_isQuasisimple1527d P.q₁ fun a ha b hb =>
       P.comm a ha b (h12 ▸ hb)
 
 theorem case2_false (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut V)} {τ : MulAut V}
@@ -87,7 +90,7 @@ theorem case4_false (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
     (P : JPair X L₁ L₂ τ) : ¬ B56Case4 (ffJ X) := by
   rintro ⟨G₁, G₂, t, hJt, -, hcomm, ⟨e₁⟩, hc₂, -, -, -, -, -, ht₁, ht₂, -, -⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have htN := InternalSec.mem_normalizer_sup ht₁ ht₂
+  have htN := mem_normalizer_sup_of_mem ht₁ ht₂
   have hsol : Group.IsSolvable ↥G₂ := by
     have := isCyclic_of_prime_card hc₂
     infer_instance
@@ -110,7 +113,7 @@ theorem case4_false (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ : Subgroup (MulAut
   have hL₂L₁ : L₂ ≤ L₁ := by
     rw [h1]
     exact hL₂G
-  exact InternalSec.not_commute_of_isQuasisimple P.q₂ fun a ha b hb =>
+  exact not_commute_of_isQuasisimple1527d P.q₂ fun a ha b hb =>
     P.comm a (hL₂L₁ ha) b hb
 
 end CFSG.Quasithin.C116Three

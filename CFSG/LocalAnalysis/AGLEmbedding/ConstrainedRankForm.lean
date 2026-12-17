@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.NormalRankTwo
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,21 +13,6 @@ open CFSG.Open CFSG.PreuniquenessRankFour.Helpers
 open scoped commutatorElement
 
 variable {S : Type*} [Group S]
-
-theorem prime_mul_card_le_of_lt [Finite S] {p : ℕ} [Fact p.Prime] {H K : Subgroup S}
-    (hK : IsPGroup p K) (hHK : H < K) : p * Nat.card H ≤ Nat.card K := by
-  have hp := (Fact.out : p.Prime)
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hK
-  have hdvd : Nat.card H ∣ p ^ m := hm ▸ Subgroup.card_dvd_of_le hHK.le
-  obtain ⟨j, hj, hjeq⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-  have hjm : j < m := by
-    refine lt_of_le_of_ne hj fun hjm => hHK.ne (Subgroup.eq_of_le_of_card_ge hHK.le ?_)
-    rw [hm, hjeq, hjm]
-  rw [hm, hjeq, ← pow_succ']
-  exact Nat.pow_le_pow_right hp.pos hjm
-
-theorem isElemAbelian_zpowers {p : ℕ} {a : S} (ha : a ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers ha
 
 theorem exists_commutator_monoidHom (hcomm : commutator S ≤ Subgroup.center S) (a : S) :
     ∃ γ : S →* S, ∀ x, γ x = ⁅a, x⁆ := by
@@ -148,7 +135,7 @@ theorem card_center_quotient_lt_pow_four [Finite S] {p : ℕ} [Fact p.Prime] (hp
   have hNcentral : ∀ x ∈ centralPrimeTorsion p S, ∀ y : S, y * x = x * y :=
     fun x hx y => Subgroup.mem_center_iff.mp ((hmemN x).mp hx).1 y
   have hDel : IsElemAbelian p (Subgroup.zpowers a ⊔ centralPrimeTorsion p S) :=
-    elementary_abelian_sup_of_commuting p (isElemAbelian_zpowers hap)
+    elementary_abelian_sup_of_commuting p (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap)
       (centralPrimeTorsion_elementary p)
       fun x _ => Subgroup.mem_centralizer_iff.mpr fun y hy => (hNcentral y hy x).symm
   have hcommb : Subgroup.zpowers a ⊔ centralPrimeTorsion p S ≤
@@ -161,7 +148,7 @@ theorem card_center_quotient_lt_pow_four [Finite S] {p : ℕ} [Fact p.Prime] (hp
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact ((hab.zpow_left k).zpow_right m).eq.symm
     · exact fun x hx => Subgroup.mem_centralizer_iff.mpr fun y _ => hNcentral x hx y
-  have hEel := elementary_abelian_sup_of_commuting p hDel (isElemAbelian_zpowers hbp) hcommb
+  have hEel := elementary_abelian_sup_of_commuting p hDel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hbp) hcommb
   have hND : centralPrimeTorsion p S < Subgroup.zpowers a ⊔ centralPrimeTorsion p S := by
     refine lt_of_le_of_ne le_sup_right fun h => haZ ((hmemN a).mp ?_).1
     rw [h]

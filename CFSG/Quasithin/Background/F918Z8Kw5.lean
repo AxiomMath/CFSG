@@ -19,14 +19,12 @@ omit [Finite W] in
 theorem a5w_perm_apply (θ : W ≃* ↥(G6.coreMod 5)) (s : Equiv.Perm (Fin 5)) (w : W) :
     a5w_perm θ s w = θ.symm (G6.coreAct 5 s (θ w)) := rfl
 
-theorem a5w_ker : (FFModel.altDn 5).ker = ⊥ := R3c23.Sym5.ker_symDn
-
 omit [Finite W] in
 theorem a5w_exists_equiv {L : Subgroup (MulAut W)} (hnat : AlternatingNatural L ⊤ ⊥ 5) :
     ∃ θ : W ≃* ↥(G6.coreMod 5), L = (alternatingGroup (Fin 5)).map (a5w_perm θ) := by
   obtain ⟨π, hπs, -, -, -, -, hsec, -, β, hβs, hβk, hβe⟩ := hnat
   have hK : (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec = ⊥ := by
-    rw [a5w_ker]
+    rw [H13.altDn5_ker_828]
     exact Subgroup.bot_subgroupOf _
   let ε : ↥(FFModel.altDn 5).sec ⧸ (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec →*
       ↥(FFModel.altDn 5).sec := QuotientGroup.lift _ (MonoidHom.id _) (by rw [hK]; exact bot_le)

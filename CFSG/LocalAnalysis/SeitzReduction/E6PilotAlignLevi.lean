@@ -47,8 +47,8 @@ theorem eq_of_dvd_iform_sub {m : ℕ} (hm : 3 ≤ m) {δ δ' : Fin (Tag.rank .E6
   · have h0 : ∀ i, iform δ' (Pi.single i 1) - iform δ (Pi.single i 1) = 0 := by
       intro i
       refine Int.eq_zero_of_abs_lt_dvd (h i) ?_
-      have h1 := abs_le.1 (abs_iform_le_two hδ' (isRoot_single _ i))
-      have h2 := abs_le.1 (abs_iform_le_two hδ (isRoot_single _ i))
+      have h1 := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E6 hδ' (isRoot_single _ i))
+      have h2 := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E6 hδ (isRoot_single _ i))
       have : (5 : ℤ) ≤ m := by exact_mod_cast hm5
       rw [abs_lt]
       constructor <;> omega
@@ -77,7 +77,7 @@ theorem coeff_eq_zero_of_mem_toralSetKernel_corootTupleSet {A : Subgroup Kˣ}
   rw [rootChar_corootTuple, ← orderOf_dvd_iff_zpow_eq_one, hc] at h1
   rw [iform_comm]
   refine Int.eq_zero_of_abs_lt_dvd h1 ?_
-  have := abs_le.1 (abs_iform_le_two hδ hγ.1)
+  have := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E6 hδ hγ.1)
   have h3 : (3 : ℤ) ≤ ((Nat.card A : ℕ) : ℤ) := by exact_mod_cast hA
   rw [abs_lt]
   constructor <;> omega
@@ -142,7 +142,7 @@ theorem rootSpan_amalgamRoots_le_inf_centralizer {J : Finset (Fin (Tag.rank .E6)
     {T : Subgroup (ModGL .E6 K)} (hT : T ≤ leviTorus K J) :
     rootSpan .E6 K (amalgamRoots J) ≤
       adjointGroup .E6 K ⊓ centralizer (T : Set (ModGL .E6 K)) :=
-  le_inf (rootSpan_le_adjointGroup_E6 _)
+  le_inf (RankThree.Lattice.e6RootSpan_le_adjointGroup _)
     ((rootSpan_amalgamRoots_le_centralizer_leviTorus J).trans
       (centralizer_le (SetLike.coe_subset_coe.2 hT)))
 

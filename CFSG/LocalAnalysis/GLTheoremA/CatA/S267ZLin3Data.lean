@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Trans
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellLinOuter
 import CFSG.LieType.SeitzGeneration.OuterLinearDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -121,31 +125,6 @@ theorem diag_of_blockDiag {B : Matrix (Fin 3) (Fin 3) K} (hB : B.det ≠ 0) (h01
     · exact h3
     · exact absurd (sub_eq_zero.1 h3) hy12
 
-theorem mul_conj_mul_inv {G : Type*} [Group G] (γ : MulAut G) (d : G) :
-    γ * MulAut.conj d * γ⁻¹ = MulAut.conj (γ d) := by
-  ext g
-  simp [MulAut.conj_apply]
-
-theorem apply_mul_inv_mem_center {G : Type*} [Group G] {γ : MulAut G} {d : G}
-    (h : γ * MulAut.conj d = MulAut.conj d * γ) : γ d * d⁻¹ ∈ Subgroup.center G := by
-  have h1 : MulAut.conj (γ d) = MulAut.conj d := by
-    rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
-  have hz : ∀ g, d⁻¹ * γ d * g = g * (d⁻¹ * γ d) := by
-    intro g
-    have h2 := congrArg (fun φ : MulAut G => φ g) h1
-    simp only [MulAut.conj_apply] at h2
-    calc d⁻¹ * γ d * g = d⁻¹ * (γ d * g * (γ d)⁻¹) * γ d := by group
-      _ = d⁻¹ * (d * g * d⁻¹) * γ d := by rw [h2]
-      _ = g * (d⁻¹ * γ d) := by group
-  have hzc : d⁻¹ * γ d ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun g => (hz g).symm
-  have h3 : γ d * d⁻¹ = d⁻¹ * γ d := by
-    have h4 := (Subgroup.mem_center_iff.1 hzc d).symm
-    calc γ d * d⁻¹ = d * (d⁻¹ * γ d) * d⁻¹ := by group
-      _ = d⁻¹ * γ d * d * d⁻¹ := by rw [h4]
-      _ = d⁻¹ * γ d := by group
-  rw [h3]
-  exact hzc
-
 variable [Finite K]
 
 omit [Finite K] in
@@ -154,7 +133,7 @@ theorem rel_of_commute {A : GL (Fin 3) K} {τ : K ≃+* K} {d : SpecialLinearGro
     ∃ c : K, c ^ 3 = 1 ∧
       (A : Matrix (Fin 3) (Fin 3) K) * (d : Matrix (Fin 3) (Fin 3) K).map τ =
         c • ((d : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K)) := by
-  have hz := apply_mul_inv_mem_center h
+  have hz := RankThree.PartTwo.Sec12.Item125Diag.mul_inv_mem_center_of_commute h
   rw [← scalars_eq_center] at hz
   obtain ⟨c, hc3, hc⟩ := mem_scalars.1 hz
   refine ⟨c, by simpa using congrArg Units.val hc3, ?_⟩
@@ -171,54 +150,6 @@ theorem rel_of_commute {A : GL (Fin 3) K} {τ : K ≃+* K} {d : SpecialLinearGro
     _ = (scalar (Fin 3) (c : K) * (d : Matrix (Fin 3) (Fin 3) K)) * A.val := by rw [hmat]
     _ = (c : K) • ((d : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K)) := by
         rw [scalar_apply, ← Matrix.smul_eq_diagonal_mul, Matrix.smul_mul]
-
-omit [Finite K] in
-theorem apply_eq_of_pow_three {τ : K ≃+* K} (hτ : τ ^ 3 = 1) {u : K} (hu : u ^ 3 = 1) : τ u = u := by
-  by_cases hu1 : u = 1
-  · rw [hu1, map_one]
-  have hprim : IsPrimitiveRoot u 3 := by
-    rw [IsPrimitiveRoot.iff_def]
-    refine ⟨hu, fun l hl => ?_⟩
-    have := orderOf_dvd_of_pow_eq_one hu
-    have h3 : orderOf u = 3 := by
-      rcases (Nat.dvd_prime Nat.prime_three).1 this with h | h
-      · exact absurd (orderOf_eq_one_iff.1 h) hu1
-      · exact h
-    rw [← h3]
-    exact orderOf_dvd_of_pow_eq_one hl
-  have hτu : (τ u) ^ 3 = 1 := by rw [← map_pow, hu, map_one]
-  obtain ⟨i, hi, hiu⟩ := hprim.eq_pow_of_pow_eq_one hτu
-  have hτ3 : (τ ^ 3) u = u := by rw [hτ]; rfl
-  interval_cases i
-  ·
-    exfalso
-    rw [pow_zero] at hiu
-    apply hu1
-    have := congrArg τ.symm hiu
-    simpa using this.symm
-  · simpa using hiu.symm
-  · exfalso
-    have h2 : ∀ k : ℕ, (τ ^ k) u = u ^ (2 ^ k) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        rw [pow_succ', RingAut.mul_apply, ih, map_pow, ← hiu, ← pow_mul, pow_succ, mul_comm]
-    have h8 := h2 3
-    rw [hτ3] at h8
-    have hu8 : u ^ 8 = u ^ 2 := by
-      calc u ^ 8 = (u ^ 3) ^ 2 * u ^ 2 := by ring
-        _ = u ^ 2 := by rw [hu, one_pow, one_mul]
-    norm_num at h8
-    rw [hu8] at h8
-    apply hu1
-    have hu0 : u ≠ 0 := by
-      rintro rfl
-      norm_num at hu
-    have : u * (u - 1) = 0 := by linear_combination -h8
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd h hu0
-    · exact sub_eq_zero.1 h
 
 omit [Finite K] in
 theorem eq_diag3_of_isDiag {g : SpecialLinearGroup (Fin 3) K}
@@ -258,14 +189,6 @@ theorem pow_apply_of_isDiag {g : SpecialLinearGroup (Fin 3) K}
   refine ⟨fun i j hij => by rw [diagonal_apply_ne _ hij], fun i => ?_⟩
   rw [diagonal_apply_eq, Pi.pow_apply]
   simp [coe_diag3]
-
-omit [Finite K] in
-theorem exists_scalar_of_mem_center {z : SpecialLinearGroup (Fin 3) K}
-    (hz : z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K)) :
-    ∃ c : K, c ^ 3 = 1 ∧ (z : Matrix (Fin 3) (Fin 3) K) = scalar (Fin 3) c := by
-  rw [← scalars_eq_center] at hz
-  obtain ⟨c, hc3, hc⟩ := mem_scalars.1 hz
-  exact ⟨c, by simpa using congrArg Units.val hc3, hc⟩
 
 section AM
 
@@ -604,7 +527,7 @@ theorem exists_diag_form {E : Subgroup (MulAut (SpecialLinearGroup (Fin 3) K))} 
     rw [Matrix.map_apply]
     by_cases hij : i = j
     · subst hij
-      exact apply_eq_of_pow_three hτ3 (hu3 i)
+      exact uni_fix_cube_root hτ3 (hu3 i)
     · rw [hy₀d i j hij, map_zero]
   rw [hyτ, hyeq, coe_diag3] at hc'
   have hy0 : (y₀ : Matrix (Fin 3) (Fin 3) K) 0 0 ≠ 0 := by
@@ -658,7 +581,7 @@ theorem glaPLayer_block_inf_fix_ne_bot {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
     rw [pow_succ, pow_succ, pow_one, MulAut.mul_apply, MulAut.mul_apply, haX, haX, haX, map_one,
       mul_one] at h1
     have h2 := congrArg (fun g : SpecialLinearGroup (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 1 2) h1
-    simp [x12, Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply] at h2
+    simp [x12] at h2
     rw [Finset.prod_range_succ, Finset.prod_range_succ, Finset.prod_range_one, pow_zero, pow_one,
       sq, RingAut.mul_apply, RingAut.one_apply]
     linear_combination h2
@@ -793,10 +716,10 @@ theorem glaPLayer_block_inf_fix_ne_bot {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   have hq0 : CFSG.Open.IsQuasisimple ↥(coordBlockSL K₀ blk) :=
     isQuasisimple_coordBlockSL (J := blk) (by decide) h4
   have hq : CFSG.Open.IsQuasisimple ↥(B₀.map (slC D).toMonoidHom) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv (e1.trans e2).symm hq0
+    Open.IsQuasisimple.of_mulEquiv (e1.trans e2).symm hq0
   have hdvd : 3 ∣ Nat.card (↥(B₀.map (slC D).toMonoidHom) ⧸
       Subgroup.center ↥(B₀.map (slC D).toMonoidHom)) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.natCard_quotient_center_congr (e1.trans e2)]
+    rw [← card_quotient_center_congr (e1.trans e2)]
     exact dvd_card_coordBlockSL_blk Nat.prime_three (by norm_num) hω₀
   rw [hL]
   refine CFSG.LocalAnalysis.GLTheoremA.Y10F.glaPLayer_ne_bot_of_normal_quasisimple Nat.prime_three
@@ -843,27 +766,6 @@ theorem conj_diag3 (d : Fin 3 → K) (hd : ∏ i, d i = 1) :
   apply Units.ext
   rw [coe_diagGL]
   simp [Matrix.SpecialLinearGroup.toGL, coe_diag3]
-
-theorem fixSubgroup_conj {G : Type*} [Group G] (d : G) :
-    fixSubgroup (MulAut.conj d) = Subgroup.centralizer ({d} : Set G) := by
-  ext g
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * d = d * g * d⁻¹ * d := by rw [h]
-      _ = d * g := by group
-  · intro h
-    rw [← h]
-    group
-
-theorem mem_center_of_conj_eq_one {G : Type*} [Group G] {d : G} (h : MulAut.conj d = 1) :
-    d ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := DFunLike.congr_fun h g
-  rw [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * d = d * g * d⁻¹ * d := by rw [h1]
-    _ = d * g := by group
 
 omit [Finite K] in
 theorem slC_diagGL_mul_slF_du (α : Fin 3 → Kˣ) (τ : K ≃+* K) :
@@ -981,11 +883,11 @@ theorem z3Data_of_diag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat
   have hF : 4 ≤ Nat.card K := by
     rw [hK]
     exact hℓ4.trans (Nat.le_self_pow (by omega) ℓ)
-  have hfix := fixSubgroup_conj (diag3 ![(s ^ 2)⁻¹, s, s] (prod_dr hs))
+  have hfix := StandardType.ggTBJ_fixSubgroup_conj (diag3 ![(s ^ 2)⁻¹, s, s] (prod_dr hs))
   have hJ : GLAPLayer 3 (fixSubgroup (MulAut.conj (diag3 ![(s ^ 2)⁻¹, s, s] (prod_dr hs)))) =
       coordBlockSL K blk := by
     rw [hfix]
-    exact CFSG.LocalAnalysis.GLTheoremA.H81.layer_eq_of_unique
+    exact HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
       (glaPComponent_cent_diag3 Nat.prime_three (by norm_num) hω hF (prod_dr hs) rfl h01)
       (fun _ hK' => eq_of_glaPComponent_cent_diag3 hF (prod_dr hs) rfl
         h01 hK')
@@ -1018,7 +920,7 @@ theorem z3Data_of_diag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat
       obtain ⟨m, hm⟩ := h3f
       omega
     exact hℓ4.trans (Nat.le_self_pow this ℓ)
-  have hωτ : τ (s ^ 3) = s ^ 3 := apply_eq_of_pow_three hτ3 hs9
+  have hωτ : τ (s ^ 3) = s ^ 3 := uni_fix_cube_root hτ3 hs9
   refine ⟨MulAut.conj (diag3 ![(s ^ 2)⁻¹, s, s] (prod_dr hs)), hβE, ?_, ?_, ?_,
     ⟨slC (diagGL b) * slF τ, haE, ?_, ?_⟩, ⟨Subgroup.zpowers u, ?_, ?_, ?_⟩, u, hu1, hu2, ?_, ?_⟩
   ·

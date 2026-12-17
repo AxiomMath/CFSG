@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.MonoN0Hyp
 public import CFSG.LocalAnalysis.StandardType.FS81.WtTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

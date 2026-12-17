@@ -197,14 +197,6 @@ theorem exists_smul_one_of_commute {h : Matrix (Fin 2) (Fin 2) F}
   · simp
     linear_combination a2
 
-theorem swap_La_incl (fr : Frame Q) (B : SL(2, F)) (Y : Matrix (Fin 2) (Fin 2) F) :
-    fr.swap.La B (fr.incl Y) =
-      fr.incl (Y * sigmaLin (B : Matrix (Fin 2) (Fin 2) F)) := by
-  rw [Frame.La_swap_apply, Frame.embLin_apply, Frame.coords_incl]
-  change fr.incl Y + fr.incl (Y * sigmaLin (B : Matrix (Fin 2) (Fin 2) F) - Y) = _
-  rw [map_sub]
-  abel
-
 theorem exists_scalar_of_commute_La_swap (fr : Frame Q) (G : V →ₗ[F] V)
     (hG : ∀ (A : SL(2, F)) x, G (fr.La A x) = fr.La A (G x))
     (hG' : ∀ (B : SL(2, F)) x, G (fr.swap.La B x) = fr.swap.La B (G x)) :
@@ -213,7 +205,7 @@ theorem exists_scalar_of_commute_La_swap (fr : Frame Q) (G : V →ₗ[F] V)
   have hcomm : ∀ B : SL(2, F), sigmaLin (B : Matrix (Fin 2) (Fin 2) F) * h =
       h * sigmaLin (B : Matrix (Fin 2) (Fin 2) F) := fun B => by
     have h1 := hG' B (fr.incl 1)
-    rw [swap_La_incl, hh, hh, swap_La_incl] at h1
+    rw [LieType.HighestRoot.swap_La_incl, hh, hh, LieType.HighestRoot.swap_La_incl] at h1
     simpa using fr.incl_injective h1
   have c1 := hcomm (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide) (-1))
   have c2 := hcomm (Matrix.SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) (-1))
@@ -316,11 +308,6 @@ theorem longCoroot_bounds {a b : Fin m} (hab : a ≠ b) (n : Fin m) (r : Bool) :
       simp [longCoroot, h1]
       split_ifs <;> omega
     · simp [longCoroot, h1, h2]
-
-theorem polar_vec_ne_zero (i : Fin m) (s : Bool) : Fr.vec i s ≠ 0 := fun h => by
-  have := Fr.polar_vec_not i s
-  rw [h, polar_zero_left] at this
-  exact zero_ne_one this
 
 theorem eta_eq_one (hspan : ∀ x : V, (∀ a r, polar Q x (Fr.vec a r) = 0) → x = 0)
     (h2 : (2 : F) ≠ 0) (g : V →ₗ[F] V) (hg : Function.Injective g) {u : Fˣ}
@@ -600,7 +587,7 @@ theorem exists_eigenframe (hm : 5 ≤ m)
   have hBσ : sigmaLin (B : Matrix (Fin 2) (Fin 2) F) = (S : Matrix (Fin 2) (Fin 2) F) :=
     sigmaLin_sigmaLin _
   have hρ : ∀ Y, fr.swap.La B (fr.incl Y) = fr.incl (Y * (S : Matrix (Fin 2) (Fin 2) F)) :=
-    fun Y => by rw [swap_La_incl, hBσ]
+    fun Y => by rw [LieType.HighestRoot.swap_La_incl, hBσ]
   have hρ' : ∀ Y, (fr.swap.La B).symm (fr.incl Y) =
       fr.incl (Y * ((S⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) := fun Y => by
     rw [LinearEquiv.symm_apply_eq, hρ, Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul,

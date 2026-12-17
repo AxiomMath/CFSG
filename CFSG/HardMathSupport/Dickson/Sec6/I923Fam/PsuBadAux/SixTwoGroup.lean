@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -126,7 +127,7 @@ theorem exists_eq_scalar_mul_phi6 (hq : ℓ ^ f = 2) {ν μ : K} (hνμ : ν ≠
       ((w : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = c • frameEmb h (cframe6 (K := K) i₀) Y0 :=
     ⟨_, _, hc, hWeq⟩
   rw [hWeq] at hWu hdet
-  have hc3 : c ^ 3 = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.pow_three_eq_one h hq hc0
+  have hc3 : c ^ 3 = 1 := LieType.SeitzGeneration.cube_eq_one_of_two h hq hc0
   have hunit : adj h Y0 * Y0 = 1 := by
     rw [adj_smul, frameEmb_adj (h := h), Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       ← frameEmb_mul hu] at hWu
@@ -146,7 +147,7 @@ theorem exists_eq_scalar_mul_phi6 (hq : ℓ ^ f = 2) {ν μ : K} (hνμ : ν ≠
   refine ⟨Units.mk0 c hc0, ⟨Ygl, hYmem⟩, ?_⟩
   apply Units.ext
   rw [Units.val_mul, coe_phi6, hWeq,
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.scalar_coe_eq_smul_one, Matrix.smul_mul,
+    val_scalar_gl, Matrix.smul_mul,
     Matrix.one_mul]
   rfl
 

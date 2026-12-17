@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBaseIso
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +75,7 @@ theorem innerDiagMarking_of_map {K : Subgroup G} {B' J' : Subgroup K}
         ∀ b ∈ B', ∃ φ ∈ I, GLAInduces θ (fun l l' : ↥J' => (l' : K) = b⁻¹ * l * b) φ) ?_ h
   intro lab R _ I F θ hθ
   obtain ⟨hN, hb⟩ := hθ
-  refine ⟨map_le_normalizer_map hN, ?_⟩
+  refine ⟨normalizer_map_subtype hN, ?_⟩
   intro b hb'
   obtain ⟨b'', hb'', rfl⟩ := Subgroup.mem_map.1 hb'
   obtain ⟨φ, hφ, hind⟩ := hb b'' hb''
@@ -118,7 +120,7 @@ theorem concl166_of_S {K : Subgroup G} {p q : ℕ} {B' : Subgroup K} {x' : K} {J
       rank_inf := ?_
       eight := ?_
       su_case := ?_ }
-  · rw [← map_centralizer_singleton_subtype, isComponentOf_map_iff hι, glaLayer_map hι]
+  · rw [← H81.map_subtype_centralizer, isComponentOf_map_iff hι, glaLayer_map hι]
     obtain ⟨h1, h2⟩ := h.comp
     exact ⟨h1, by rw [h2]⟩
   · intro lab hlab
@@ -146,7 +148,7 @@ theorem concl166_of_S {K : Subgroup G} {p q : ℕ} {B' : Subgroup K} {x' : K} {J
   · rw [← Subgroup.map_inf _ _ _ hι, pRank_map_subtype]; exact h.rank_inf
   · obtain ⟨S', hSJ, hS2, hBS, hBC⟩ := h.eight
     refine ⟨S'.map K.subtype, Subgroup.map_mono hSJ, (isPGroup_map_subtype_iff S').2 hS2,
-      map_le_normalizer_map hBS, ?_⟩
+      normalizer_map_subtype hBS, ?_⟩
     rw [inf_centralizer_map, hBC, MonoidHom.map_zpowers]
     rfl
   · intro h3 hlab

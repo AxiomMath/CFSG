@@ -33,7 +33,7 @@ private theorem isComponentOf_map_toLin_statedOmega_four (Φ : QuadraticForm K (
     rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap (Q := Φ) (Q₀ := ⇑Φ) rfl]
     exact Subgroup.map_comap_eq_self_of_surjective
       (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).surjective _
-  have := isComponentOf_map_of_injective f
+  have := E6ThreeModel.isComponentOf_map_of_injective f
     (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).injective hC
   rwa [hmap] at this
 

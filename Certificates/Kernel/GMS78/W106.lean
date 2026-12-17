@@ -13,7 +13,7 @@ theorem a0_ne : ∀ k < 7, CFSG.Sporadic.Bridge.wordProd
       (CFSG.Sporadic.Bridge.VecSurj.seedG CFSG.Sporadic.Ru.Native.ruData))
     (ruAsmNatWord (ruA0PowWord (k + 1))) ≠ 1 := by
   intro k hk
-  have hh := homM RA0_roots RA0_invs RV_bd RV_all RV_len
+  have hh := homM RA0_roots RA0_invs RV_bd CertificateChecks.KernelGMS78.W.RV_c0 RV_len
   have hmem : (ruA0PowWord (k + 1)).map finLetK ++ [(9 + k, false)] ∈ RV := by
     rw [relsEqK_eq RV_bind, mkNeK_eq]
     exact List.mem_map.2 ⟨k, List.mem_range.2 (by simpa using hk), by simp [hk]⟩

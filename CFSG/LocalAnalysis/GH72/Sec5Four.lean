@@ -126,8 +126,8 @@ theorem prop_5_4_of
     hDp.to_le (inf_le_left.trans inf_le_left)
   have hAD₀ : A ≤ normalizer ((D ⊓ O (C x) ⊓ O (C y) : Subgroup G) : Set G) := fun a ha =>
     inf_normalizer_le_normalizer_inf ⟨inf_normalizer_le_normalizer_inf
-      ⟨hAD ha, le_normalizer_O _ (E4b.le_C_of_mem hA hxX.1 ha)⟩,
-      le_normalizer_O _ (E4b.le_C_of_mem hA hyY.1 ha)⟩
+      ⟨hAD ha, G4c.le_normalizer_O _ (A_le_C hA hxX.1 ha)⟩,
+      G4c.le_normalizer_O _ (A_le_C hA hyY.1 ha)⟩
   have hD₀1 : D ⊓ O (C x) ⊓ O (C y) ≠ ⊥ := by
     intro hbot
     apply hD₀
@@ -149,14 +149,14 @@ theorem prop_5_4_of
   have hYD₀ : 𝔖.Y A ≤ centralizer ((D ⊓ O (C x) ⊓ O (C y) : Subgroup G) : Set G) := by
     by_contra hY
     exact hxa x hxX hx1 ((h51 (C x) (E4b.C_ne_top 𝔖 hAS hA hxX hx1)
-      (E4b.le_C_of_mem hA hxX.1)).1 (E4b.covers_C 𝔖 hxX) ⟨x, hxX, hx1, _,
+      (A_le_C hA hxX.1)).1 (E4b.covers_C 𝔖 hxX) ⟨x, hxX, hx1, _,
         inf_le_left.trans (inf_le_right.trans (map_subtype_le _)), hD₀p, hAD₀,
         inf_le_left.trans inf_le_right, hY⟩)
   have hXD₀ : ¬ 𝔖.X A ≤ centralizer ((D ⊓ O (C x) ⊓ O (C y) : Subgroup G) : Set G) := fun hX =>
     hD₀ ((G4b.X_sup_Y 𝔖 hAS hA).ge.trans (sup_le hX hYD₀))
   have hCy : PConstrainedWrt p A (C y) (𝔖.X A) :=
-    (h51 (C y) (C_ne_top_of_mem_Y 𝔖 hAS hA hyY hy1) (E4b.le_C_of_mem hA hyY.1)).2
-      (fun _ hn => mem_sup_left ⟨centralizer_le (Set.singleton_subset_iff.mpr hyY)
+    (h51 (C y) (C_ne_top_of_mem_Y 𝔖 hAS hA hyY hy1) (A_le_C hA hyY.1)).2
+      (fun _ hn => Subgroup.mem_sup_left ⟨centralizer_le (Set.singleton_subset_iff.mpr hyY)
         (N₀_le 𝔖 A hn), hn⟩)
       ⟨y, hyY, hy1, _, inf_le_right.trans (map_subtype_le _), hD₀p, hAD₀, inf_le_right, hXD₀⟩
   rcases 𝔖.decomp.dih₁.isKleinFour_or_isDihNonab with h4 | h₁

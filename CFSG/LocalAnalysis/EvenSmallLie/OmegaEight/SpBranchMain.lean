@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchT2Kill
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2EnumSpec
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchAct
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchLevel1
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import Certificates.Kernel.OmegaEight.SB3880BC
 
 public section
 
@@ -36,7 +38,7 @@ theorem l2eSurv_all
 
 theorem card_inv_S {S : Subgroup G}
     (e : S ≃* SModel) : Nat.card {s : S // (s : G) * s = 1 ∧ (s : G) ≠ 1} = 3839 := by
-  have hb := s2Basic_check
+  have hb := CertificateChecks.KernelO8.SB3880.basic
   unfold s2BasicCheck at hb
   simp only [Bool.and_eq_true, beq_iff_eq] at hb
   have h1 := SModel.codeIso.length_kInv_filter sMul_zero_zero (fun _ => true)
@@ -54,7 +56,7 @@ theorem card_inv_S {S : Subgroup G}
 theorem card_ord4_S {S : Subgroup G}
     (e : S ≃* SModel) :
     Nat.card {s : S // (s : G) * s ≠ 1 ∧ (s : G) * s * ((s : G) * s) = 1} = 41216 := by
-  have hb := s2Basic_check
+  have hb := CertificateChecks.KernelO8.SB3880.basic
   unfold s2BasicCheck at hb
   simp only [Bool.and_eq_true, beq_iff_eq] at hb
   have h1 := SModel.codeIso.length_kOrd4_filter sMul_zero_zero (fun _ => true)
@@ -70,7 +72,7 @@ theorem card_ord4_S {S : Subgroup G}
   simp
 
 theorem fpCount_eq : fpCount = 128 := by
-  have hb := s2Basic_check
+  have hb := CertificateChecks.KernelO8.SB3880.basic
   unfold s2BasicCheck at hb
   simp only [Bool.and_eq_true, beq_iff_eq] at hb
   exact hb.1.1
@@ -183,7 +185,7 @@ theorem false
   let Φ : CodeIso (S ⊔ zpowers x : Subgroup G) 131072 (t1Mul (s2F j) (s2Z j)) :=
     ((sIso e).extCodeIso hx hxS hx2 hF₁).copy (by norm_num) hmul
   have hST : S ≤ S ⊔ zpowers x := le_sup_left
-  have hxT : x ∈ S ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxT : x ∈ S ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hΦS : ∀ (g : (S ⊔ zpowers x : Subgroup G)) (hg : (g : G) ∈ S),
       Φ.f g = (e ⟨g, hg⟩).code := by
     intro g hg
@@ -197,7 +199,7 @@ theorem false
     rw [CodeIso.extF_of_not_mem _ _ hg hg']
     rfl
   have hT : ∀ g : (S ⊔ zpowers x : Subgroup G), (g : G) ∈ S ∨ (g : G) * x⁻¹ ∈ S :=
-    fun g => (mem_sup_zpowers_iff hx hx2).1 g.2
+    fun g => (mem_sup_zpowers_of_sq_mem hx hx2).1 g.2
   have hS : ∀ g : (S ⊔ zpowers x : Subgroup G), (g : G) ∈ S ↔ Φ.f g < 65536 := by
     intro g
     constructor
@@ -219,7 +221,7 @@ theorem false
   have hT₁p : IsPGroup 2 (S ⊔ zpowers x : Subgroup G) :=
     isPGroup_sup_zpowers hH.sylow.pgroup hx hx2
   have hTHT₁ : TH ≤ S ⊔ zpowers x := hH.sylow.TH_le.trans le_sup_left
-  have htT₁ : t ∈ S ⊔ zpowers x := mem_sup_left htS
+  have htT₁ : t ∈ S ⊔ zpowers x := Subgroup.mem_sup_left htS
   have hΦt : Φ.f ⟨t, htT₁⟩ = tCode ε := by
     rw [hΦS _ htS, ((he ⟨t, htS⟩).1).1 rfl, tM_code]
   have hTN : S ⊔ zpowers x ≤ normalizer (S : Set G) := sup_le le_normalizer (zpowers_le.2 hx)
@@ -240,7 +242,7 @@ theorem false
       sup_le hTN (zpowers_le.2 hyS)
     have := hmax _ hle (isPGroup_sup_zpowers hT₁p hyN hy2) le_sup_left
     rw [← this]
-    exact mem_sup_right (mem_zpowers y)
+    exact Subgroup.mem_sup_right (mem_zpowers y)
   obtain ⟨W, hW⟩ := l2eSurv_all hj
   unfold l2eSurvOK at hW
   simp only [Bool.and_eq_true] at hW

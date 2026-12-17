@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Defs
 import CFSG.RankThree.PartTwo.Sec19.KF1923L3Par
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,7 +18,7 @@ open CFSG.Assembly.RankThreeEven (projSL)
 theorem kfl3_map_pow3 {P : Type} [Group P] (θ : MulAut P) (H : Subgroup P) :
     H.map ((θ ^ 3 : MulAut P) : P →* P) =
       ((H.map (θ : P →* P)).map (θ : P →* P)).map (θ : P →* P) := by
-  rw [pow_succ, pow_two, Sec20.Res7.map_mulAut_mul, Sec20.Res7.map_mulAut_mul]
+  rw [pow_succ, pow_two, map_coe_mulAut_mul, map_coe_mulAut_mul]
 
 theorem kfl3Two_holds : KFL3Two := by
   intro X _ _ hL P hP α hk hg
@@ -30,7 +33,7 @@ theorem kfl3Two_holds : KFL3Two := by
   have hβP : (projStabilizer W).map
       (MulAut.congr e α : MulAut (projectiveSL 3 (GaloisField 2 n))).toMonoidHom =
         (projStabilizer W).map (MulAut.conj (e g)).toMonoidHom := by
-    rw [← hWP, kfl3_map_congr, hg, kfl3_map_conj_map]
+    rw [← hWP, map_map_congr, hg, kfl3_map_conj_map]
   obtain ⟨A, σ, ε, hε, hform⟩ :=
     (automorphism_generation (K := GaloisField 2 n) (n := 3) le_rfl).2 (MulAut.congr e α)
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hε with rfl | rfl
@@ -56,7 +59,7 @@ theorem kfl3Two_holds : KFL3Two := by
     have hV := kfl3_proper_map (Matrix.SpecialLinearGroup.toGL h₀) hW
     have hUV := kfl3_stab_inj hU hV (hUβ.symm.trans hβP)
     have hfin := kfl3_finrank_eq hUV
-    rw [hUd, kfl3_finrank_map] at hfin
+    rw [hUd, finrank_map_mulVecLin] at hfin
     obtain ⟨h1, h2⟩ := (Sec20.Res7.bot_lt_lt_top_iff W).mp hW
     omega
 
@@ -114,7 +117,7 @@ theorem kfl3Aut3_holds : KFL3Aut3 := by
       rw [h, map_one]
     refine ⟨e.symm y, MulAut.congr e.symm (fieldAut 3 (GaloisField 2 n) σ),
       orderOf_eq_prime hβX3 hβXne, ?_⟩
-    calc α = MulAut.congr e.symm (MulAut.congr e α) := (kfl3_congr_back e α).symm
+    calc α = MulAut.congr e.symm (MulAut.congr e α) := (mulAut_congr_symm_congr e α).symm
       _ = MulAut.congr e.symm (conjAut 3 (GaloisField 2 n) A *
             fieldAut 3 (GaloisField 2 n) σ) := by rw [hform]
       _ = MulAut.congr e.symm (MulAut.conj y * fieldAut 3 (GaloisField 2 n) σ) := by
@@ -147,7 +150,7 @@ theorem kfl3Aut3_holds : KFL3Aut3 := by
     rw [kfl3_stab_conj_proj] at h4
     have hUV := kfl3_stab_inj (kfl3_proper_map (Matrix.SpecialLinearGroup.toGL h₀) hW0) hU3 h4
     have hfin := kfl3_finrank_eq hUV
-    rw [kfl3_finrank_map] at hfin
+    rw [finrank_map_mulVecLin] at hfin
     omega
 
 end CFSG.RankThree.PartTwo.Late

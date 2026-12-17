@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.J3A6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.Alt6Count
-public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalBridge
 public import Certificates.Certificate12638
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.QuotientCentralizer
 
 public section
 
@@ -30,12 +32,12 @@ theorem card_centralizer_j3P (x₀ : ↥j3P) {c : Equiv.Perm (Fin 6156)} {e : �
     Nat.card (centralizer ({x₀} : Set ↥j3P)) =
       Nat.card (centralizer ({c} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P :
         Subgroup (Equiv.Perm (Fin 6156))) := by
-  have h := CFSG.Quasithin.Kleidman.map_centralizer_of_injective
+  have h := map_centralizer_singleton_eq_inf_range
     (f := j3P.subtype) j3P.subtype_injective x₀
   rw [Subgroup.range_subtype] at h
   rw [← Subgroup.card_map_of_injective j3P.subtype_injective, h]
   have : j3P.subtype x₀ = c ^ e := hx₀
-  rw [this, CFSG.Quasithin.Kleidman.centralizer_pow_eq hc3 he]
+  rw [this, centralizer_pow_eq_of_pow_three hc3 he]
 
 theorem card_centralizer_XA :
     Nat.card (centralizer ({j3tXA} : Set (Equiv.Perm (Fin 6156))) ⊓
@@ -51,7 +53,7 @@ theorem threeFiveData228_j3P :
     ThreeFiveData228 ↥j3P := by
   have h1080 : (1080 : ℕ).factorization 5 = 1 := by
     rw [show (1080 : ℕ) = 5 * 216 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization Nat.prime_five, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
   refine threeFiveData228_of_alt6' (a := 1080) h1080 ?_
@@ -66,7 +68,7 @@ theorem threeFiveData228_j3P :
     group
   have hC : centralizer ({x} : Set ↥j3P) =
       (centralizer ({x₀} : Set ↥j3P)).map (MulAut.conj k').toMonoidHom := by
-    have := CFSG.LargeExtraspecial.AS35W.centralizer_map (MulAut.conj k') x₀
+    have := centralizer_map (MulAut.conj k') x₀
     have hx : (MulAut.conj k') x₀ = x := by
       simp only [MulAut.conj_apply, hx₀def]
       group
@@ -92,7 +94,7 @@ theorem threeFiveData228_j3P :
       have hmem : ((eD.symm h : closure (Set.range j3tD)) : Equiv.Perm (Fin 6156)) ∈
           centralizer ({j3tXA} : Set (Equiv.Perm (Fin 6156))) :=
         closure_j3tD_le_centralizer (eD.symm h).2
-      rw [← CFSG.Quasithin.Kleidman.centralizer_pow_eq hc3 he] at hmem
+      rw [← centralizer_pow_eq_of_pow_three hc3 he] at hmem
       rw [Subgroup.mem_centralizer_singleton_iff] at hmem
       show ((eD.symm h : closure (Set.range j3tD)) : Equiv.Perm (Fin 6156)) *
         (x₀ : Equiv.Perm (Fin 6156)) = (x₀ : Equiv.Perm (Fin 6156)) *

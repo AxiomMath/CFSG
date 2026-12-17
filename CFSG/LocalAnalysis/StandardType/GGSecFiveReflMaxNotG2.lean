@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeANbrWeylA
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourGeometry
 public import TauCeti.GroupTheory.Coxeter.Length
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -13,23 +16,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 open CFSG.ProperTwoGeneratedCore CFSG.LargeEvenClassification.Helpers
-
-private lemma ct_rm8_zpowers_involution_eq_one_or {G : Type} [Group G] {a y : G}
-    (ha2 : a * a = 1) (hy : y ∈ Subgroup.zpowers a) : y = 1 ∨ y = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  by_cases ha1 : a = 1
-  · left; rw [ha1, one_zpow]
-  · have horda : orderOf a = 2 := orderOf_eq_prime (by rwa [pow_two]) ha1
-    have hmod : k % (2 : ℤ) = 0 ∨ k % (2 : ℤ) = 1 := by
-      have h1 : 0 ≤ k % (2 : ℤ) := Int.emod_nonneg k (by norm_num)
-      have h2 : k % (2 : ℤ) < 2 := Int.emod_lt_of_pos k (by norm_num)
-      omega
-    have hred : a ^ (k % (2 : ℤ)) = a ^ k := by
-      have := zpow_mod_orderOf a k
-      rwa [horda] at this
-    rcases hmod with h | h
-    · left; rw [← hred, h, zpow_zero]
-    · right; rw [← hred, h, zpow_one]
 
 private lemma ct_rm8_U4_mem {G : Type} [Group G] (sa sb : G)
     (hsa2 : sa * sa = 1) (hsb2 : sb * sb = 1) (hsab : sa * sb = sb * sa) :
@@ -40,8 +26,8 @@ private lemma ct_rm8_U4_mem {G : Type} [Group G] (sa sb : G)
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
       rcases hy with hy | hy
-      · rcases ct_rm8_zpowers_involution_eq_one_or hsa2 hy with rfl | rfl <;> simp
-      · rcases ct_rm8_zpowers_involution_eq_one_or hsb2 hy with rfl | rfl <;> simp
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsa2 hy with rfl | rfl <;> simp
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsb2 hy with rfl | rfl <;> simp
   | one => simp
   | mul y z hy hz ihy ihz =>
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ihy ihz ⊢
@@ -63,38 +49,6 @@ private lemma ct_rm8_commute_of_sq_mul_sq {G : Type} [Group G] {a b : G}
   have h1 : a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left h
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb] at h1
   exact h1
-
-private lemma ct_rm8_card_G2 : Nat.card (CoxeterMatrix.G₂).Group = 12 := by
-  let cs := (CoxeterMatrix.G₂).toCoxeterSystem
-  have hs : cs.simple 0 * cs.simple 0 = 1 := cs.simple_mul_simple_self 0
-  have ht : cs.simple 1 * cs.simple 1 = 1 := cs.simple_mul_simple_self 1
-  have hs1 : cs.simple 0 ≠ 1 := cs.simple_ne_one 0
-  have ht1 : cs.simple 1 ≠ 1 := cs.simple_ne_one 1
-  have hn : orderOf (cs.simple 0 * cs.simple 1) = 6 := by
-    rw [cs.orderOf_simple_mul_simple]; decide
-  have hgen : Subgroup.closure ({cs.simple 0, cs.simple 1} : Set (CoxeterMatrix.G₂).Group) = ⊤ := by
-    rw [← cs.subgroupClosure_range_simple]
-    congr 1
-    ext x
-    simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · rintro (hx | hx)
-      · exact ⟨0, hx.symm⟩
-      · exact ⟨1, hx.symm⟩
-    · rintro ⟨i, hi⟩
-      rw [← hi]
-      have hi' : i = 0 ∨ i = 1 := by
-        have h : i.val = 0 ∨ i.val = 1 := by omega
-        rcases h with h | h
-        · exact Or.inl (Fin.ext h)
-        · exact Or.inr (Fin.ext h)
-      rcases hi' with rfl | rfl <;> simp
-  have e : DihedralGroup 6 ≃* (CoxeterMatrix.G₂).Group :=
-    TauCeti.dihedralGroupMulEquiv (s := cs.simple 0) (t := cs.simple 1) (n := 6)
-      hs ht hs1 ht1 hn hgen
-  calc Nat.card (CoxeterMatrix.G₂).Group = Nat.card (DihedralGroup 6) :=
-        (Nat.card_congr e.toEquiv).symm
-    _ = 12 := by rw [DihedralGroup.nat_card]
 
 private lemma ct_rm8_eight_dvd_coxeter {ι : Type} (M : CoxeterMatrix ι) [Finite M.Group]
     {a b c : ι} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
@@ -130,7 +84,7 @@ private lemma ct_rm8_eight_dvd_coxeter {ι : Type} (M : CoxeterMatrix ι) [Finit
     exact ct_rm8_commute_of_sq_mul_sq h hsb2 hsc2
   have hb_not : sb ∉ Subgroup.zpowers sa := by
     intro h
-    rcases ct_rm8_zpowers_involution_eq_one_or hsa2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsa2 h with h1 | h1
     · exact hsb1 h1
     · exact hsab_ne h1.symm
   have hcent_ab : Subgroup.zpowers sa ≤ Subgroup.centralizer (Subgroup.zpowers sb : Set M.Group) := by
@@ -197,10 +151,10 @@ private lemma ct_rm8_eight_dvd_coxeter {ι : Type} (M : CoxeterMatrix ι) [Finit
   exact hdvd
 
 private lemma ct_rm8_cartanD_02 {n : ℕ} (hn : 4 ≤ n) :
-    CartanMatrix.D n ⟨0, by omega⟩ ⟨n - 2, by omega⟩ = 0 := by
-  rw [CartanMatrix.D, Matrix.of_apply]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨0, by omega⟩ ⟨n - 2, by omega⟩ = 0 := by
+  rw [D_apply']
   dsimp only [Fin.val_mk, Fin.val_zero]
-  rw [ite_eq_right (by intro h; exact absurd (congrArg Fin.val h) (by simp; omega))]
+  rw [ite_eq_right (by omega)]
   rw [ite_eq_right (by omega)]
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
@@ -208,10 +162,10 @@ private lemma ct_rm8_cartanD_02 {n : ℕ} (hn : 4 ≤ n) :
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
 
 private lemma ct_rm8_cartanD_01 {n : ℕ} (hn : 4 ≤ n) :
-    CartanMatrix.D n ⟨0, by omega⟩ ⟨n - 1, by omega⟩ = 0 := by
-  rw [CartanMatrix.D, Matrix.of_apply]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨0, by omega⟩ ⟨n - 1, by omega⟩ = 0 := by
+  rw [D_apply']
   dsimp only [Fin.val_mk, Fin.val_zero]
-  rw [ite_eq_right (by intro h; exact absurd (congrArg Fin.val h) (by simp; omega))]
+  rw [ite_eq_right (by omega)]
   rw [ite_eq_right (by omega)]
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
@@ -219,10 +173,10 @@ private lemma ct_rm8_cartanD_01 {n : ℕ} (hn : 4 ≤ n) :
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
 
 private lemma ct_rm8_cartanD_21 {n : ℕ} (hn : 4 ≤ n) :
-    CartanMatrix.D n ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ = 0 := by
-  rw [CartanMatrix.D, Matrix.of_apply]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ = 0 := by
+  rw [D_apply']
   dsimp only [Fin.val_mk, Fin.val_zero]
-  rw [ite_eq_right (by intro h; exact absurd (congrArg Fin.val h) (by simp; omega))]
+  rw [ite_eq_right (by omega)]
   rw [ite_eq_right (by omega)]
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
   rw [ite_eq_right (by rintro ⟨h1, h2⟩; omega)]
@@ -231,19 +185,19 @@ private lemma ct_rm8_cartanD_21 {n : ℕ} (hn : 4 ≤ n) :
 
 private lemma ct_rm8_D_M02 {n : ℕ} (hn : 4 ≤ n) :
     (ggCoxeterMatrixD n).M ⟨0, by omega⟩ ⟨n - 2, by omega⟩ = 2 := by
-  rw [ggCoxeterMatrixD_apply]
+  rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev]
   rw [ite_eq_right (by intro h; exact absurd (congrArg Fin.val h) (by simp; omega))]
   rw [ite_eq_left (ct_rm8_cartanD_02 hn)]
 
 private lemma ct_rm8_D_M01 {n : ℕ} (hn : 4 ≤ n) :
     (ggCoxeterMatrixD n).M ⟨0, by omega⟩ ⟨n - 1, by omega⟩ = 2 := by
-  rw [ggCoxeterMatrixD_apply]
+  rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev]
   rw [ite_eq_right (by intro h; exact absurd (congrArg Fin.val h) (by simp; omega))]
   rw [ite_eq_left (ct_rm8_cartanD_01 hn)]
 
 private lemma ct_rm8_D_M21 {n : ℕ} (hn : 4 ≤ n) :
     (ggCoxeterMatrixD n).M ⟨n - 2, by omega⟩ ⟨n - 1, by omega⟩ = 2 := by
-  rw [ggCoxeterMatrixD_apply]
+  rw [ggCoxeterMatrixD_apply, ← Matrix.submatrix_apply (CartanMatrix.D _) Fin.rev Fin.rev]
   rw [ite_eq_right (by intro h; exact absurd (congrArg Fin.val h) (by simp; omega))]
   rw [ite_eq_left (ct_rm8_cartanD_21 hn)]
 
@@ -274,7 +228,7 @@ theorem ggRM_not_G2_of_le {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgro
       _ = Nat.card (CoxeterMatrix.G₂).Group := by
             rw [hM]
             exact Nat.card_congr ((CoxeterMatrix.G₂).reindexGroupEquiv e2).toEquiv
-      _ = 12 := ct_rm8_card_G2
+      _ = 12 := l04fFRC_card_coxeterG2
   have hdvdA : Nat.card ↥A ∣ 12 := by
     have h := Subgroup.card_dvd_of_le hle
     rwa [hcardH] at h

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section164A
 public import CFSG.GH74.Uniqueness.Section164Dict
 public import CFSG.GH74.Uniqueness.Section12Center
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -94,7 +95,7 @@ theorem zHull_le_P (S : ZDSetup X Z M) (c : Conf16 Z M) {n : ℕ}
     exact mem_inf.mpr ⟨subset_closure ⟨hyZ, (mem_inf.mp hyBM).1⟩, (mem_inf.mp hyBM).2⟩
   have hnorm : K ≤ normalizer (zHull Z (c.B ⊓ M) : Set X) := by
     refine le_trans ?_ (le_normalizer_zHull S.invariant (c.B ⊓ M))
-    exact le_inf (inf_le_left.trans (B0_le_B c)) inf_le_right
+    exact le_inf (inf_le_left.trans (Cor166.B0_le_B c)) inf_le_right
   have hN : ((zHull Z (c.B ⊓ M)).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQK).mpr hnorm
   have hp : IsPGroup 2 ((zHull Z (c.B ⊓ M)).subgroupOf K) := by
@@ -127,7 +128,7 @@ theorem Q_eq_zHull
         have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx2) hx1
         have hxB0 := (mem_inf.mp (hPM hxP)).1
         exact subset_closure ⟨hB.invol x hxB0 hxo,
-          mem_inf.mpr ⟨B0_le_B c hxB0, (mem_inf.mp (hPM hxP)).2⟩⟩
+          mem_inf.mpr ⟨Cor166.B0_le_B c hxB0, (mem_inf.mp (hPM hxP)).2⟩⟩
     · refine (closure_le _).mpr ?_
       rintro x hx
       refine subset_closure ⟨hle (subset_closure hx), S.invariant.mul_self_eq_one hx.1⟩

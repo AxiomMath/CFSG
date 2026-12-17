@@ -118,7 +118,7 @@ theorem e7_three_perx (hLay : E7ThreeLayers) (F : E7ThreeFrame K L ℓ f p ε) (
   have hnC : F.n ∈ adjointGroup .E7 L := monomialSubgroup_le_adjointGroup' F.hnm
   have hS : ∀ α ∈ rootCharKernel b, IsRoot Tag.E7 α := fun α hα => hα.1
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   obtain ⟨hcS, hkerZ⟩ := e7_perx_hc_hkerZ (K := K) Fr F.g0 hbh hh (S := rootCharKernel b) rfl
   have hlayer : E7Layer F.n Fr (rootCharKernel b) K := by
     rcases e7T3_kernel_structure Fr hFr hp hp3 hε hΦ hb hap hb1 with h | ⟨cert, hcert, h, hgood⟩

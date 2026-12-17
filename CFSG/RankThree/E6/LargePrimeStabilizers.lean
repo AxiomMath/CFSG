@@ -157,16 +157,12 @@ theorem not_dvd_51840 {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) : ¬p ∣ 51840 := 
   · have := Nat.le_of_dvd (by norm_num) h
     omega
 
-theorem card_weylGroup_E6 : Nat.card (WeylGroup Tag.E6) = 51840 := by
-  have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
-  exact (CFSG.RankThree.Chevalley.E6_weyl_length_polynomial).2
-
 theorem card_subgroup_ne_zero {p : ℕ} [Fact p.Prime] (hp5 : 5 < p)
     (G : Subgroup (WeylGroup Tag.E6)) [Fintype G] : (Fintype.card G : ZMod p) ≠ 0 := by
   intro h
   rw [ZMod.natCast_eq_zero_iff] at h
   have hG : Fintype.card G ∣ 51840 := by
-    rw [← card_weylGroup_E6, ← Nat.card_eq_fintype_card]
+    rw [← HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6, ← Nat.card_eq_fintype_card]
     exact Subgroup.card_subgroup_dvd_card G
   exact not_dvd_51840 (Fact.out) hp5 (h.trans hG)
 
@@ -216,22 +212,12 @@ end Stabilizer
 
 section Graph
 
-theorem e6Rho_symm : e6Rho.symm = e6Rho := by
-  refine Equiv.ext fun i => ?_
-  revert i
-  decide
-
-theorem permLattice_e6Rho_e6Rho (x : Fin Tag.E6.rank → ℤ) :
-    permLattice e6Rho (permLattice e6Rho x) = x := by
-  have h := permLattice_symm_permLattice e6Rho x
-  rwa [e6Rho_symm] at h
-
 @[expose] def e6WeylTwist : WeylGroup Tag.E6 ≃* WeylGroup Tag.E6 := weylTwist TwistTag.E6
 
 theorem e6WeylTwist_smul (w : WeylGroup Tag.E6) (x : Fin Tag.E6.rank → ℤ) :
     e6WeylTwist w • x = permLattice e6Rho (w • permLattice e6Rho x) := by
   have h := weylTwist_smul TwistTag.E6 w x
-  have hs : TwistTag.E6.perm.symm = e6Rho := e6Rho_symm
+  have hs : TwistTag.E6.perm.symm = e6Rho := Classical2.e6Rho_symm
   rw [hs] at h
   exact h
 
@@ -479,11 +465,8 @@ theorem ncard_parabolicRoots_support134 : (parabolicRoots Tag.E6 support134).nca
 @[expose] def e6Form (x y : Fin Tag.E6.rank → ℤ) : ℤ :=
   ∑ i, x i * ∑ j, Tag.E6.cartan i j * y j
 
-theorem symmetrizedCartan_E6 : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
-  rw [Tag.symmetrizedCartan, Tag.symmetrizer, one_mul]
-
 theorem iform_eq_e6Form (x y : Fin Tag.E6.rank → ℤ) : iform x y = e6Form x y := by
-  simp only [iform, e6Form, symmetrizedCartan_E6, Finset.mul_sum]
+  simp only [iform, e6Form, ClassicalInvolution.Q3.e6_symmetrizedCartan, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
@@ -958,3 +941,27 @@ theorem E6_large_prime_character_stabilizers_and_A3_graph_action (hp5 : 5 < p)
 end Main
 
 end CFSG.RankThree.E6
+
+end
+
+namespace CFSG.RankThree.Lattice
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.RankThree.E6
+open Matrix
+
+public theorem iform_permLattice_e6Rho (x y : Fin Tag.E6.rank → ℤ) :
+    iform (permLattice e6Rho x) (permLattice e6Rho y) = iform x y := by
+  have hB : ∀ i j, Tag.E6.symmetrizedCartan (e6Rho i) (e6Rho j) =
+      Tag.E6.symmetrizedCartan i j := fun i j => by
+    rw [ClassicalInvolution.Q3.e6_symmetrizedCartan]
+    exact TwistTag.cartan_perm TwistTag.E6 i j
+  simp only [iform, permLattice, Function.comp_apply]
+  rw [← Equiv.sum_comp e6Rho (fun i => ∑ j, x (e6Rho.symm i) * Tag.E6.symmetrizedCartan i j *
+    y (e6Rho.symm j))]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Equiv.sum_comp e6Rho (fun j => x (e6Rho.symm (e6Rho i)) *
+    Tag.E6.symmetrizedCartan (e6Rho i) j * y (e6Rho.symm j))]
+  simp [hB]
+
+end CFSG.RankThree.Lattice

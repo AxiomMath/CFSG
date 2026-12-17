@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixE6TwoOrder3
 import CFSG.LocalAnalysis.StandardType.GGSixE6TwoComponent
 import CFSG.LocalAnalysis.StandardType.GGSixE6TwoConclMap
 import CFSG.LocalAnalysis.StandardType.GGSixE6TwoTransAux
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,27 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed
 
 section Transport
-
-private theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg e h
-    simp only [map_mul, MulEquiv.apply_symm_apply] at h'
-    first | exact h'
-  · intro h
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    first | exact h
-
-private theorem isComponentOf_map {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    {K C : Subgroup G} (h : CFSG.Assembly.IsComponentOf K C) :
-    CFSG.Assembly.IsComponentOf (K.map e.toMonoidHom) (C.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map e.toMonoidHom, isQuasisimple_map_mulEquiv e h.2.2⟩
 
 theorem ggSixE6A24RootDataRest_of_jUnique (hJ : E6TwoJUnique) (hM : GGSixE6A24ModelKnown) :
     GGSixE6A24RootDataRest := by
@@ -51,7 +31,7 @@ theorem ggSixE6A24RootDataRest_of_jUnique (hJ : E6TwoJUnique) (hM : GGSixE6A24Mo
     rw [MulEquiv.orderOf_eq]
     exact orderOf_eq_prime hx3 hx1
   have h31' : 31 ∣ Nat.card (Subgroup.centralizer ({θ₀ x₀} : Set EC)) := by
-    rw [← map_centralizer_singleton θ₀ x₀, Subgroup.card_map_of_injective θ₀.injective]
+    rw [← map_centralizer_singleton_eq θ₀ x₀, Subgroup.card_map_of_injective θ₀.injective]
     exact h31
   obtain ⟨g, hg⟩ := e6Two_order3Conj hM.1 (θ₀ x₀) hord h31'
   let θ₁ : E ≃* EC := θ₀.trans (MulAut.conj g)
@@ -61,8 +41,8 @@ theorem ggSixE6A24RootDataRest_of_jUnique (hJ : E6TwoJUnique) (hM : GGSixE6A24Mo
     exact hg
   have hcomp₁ : CFSG.Assembly.IsComponentOf (L'.map θ₁.toMonoidHom)
       (Subgroup.centralizer ({zE} : Set EC)) := by
-    have h := isComponentOf_map θ₁ hcomp
-    rw [map_centralizer_singleton] at h
+    have h := ClassicalPosition.bmstm_isComponentOf_map θ₁ hcomp
+    rw [map_centralizer_singleton_eq] at h
     rcases hθ₁x with h' | h'
     · rwa [h'] at h
     · rwa [h', centralizer_zE_inv] at h
@@ -96,7 +76,7 @@ theorem ggSixE6A24RootDataRest_of_jUnique (hJ : E6TwoJUnique) (hM : GGSixE6A24Mo
   rw [MulEquiv.symm_apply_apply] at h2
   have hJ' : jE.map θ.symm.toMonoidHom = J' := by
     rw [← hθJ]
-    exact GGRootNorm.map_symm_map θ J'
+    exact map_symm_map_mulEquiv θ J'
   rwa [hJ'] at h2
 
 end Transport

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.SylowTwoNormalizer.AltTransitive
 public import Mathlib.GroupTheory.GroupAction.Transitive
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_orbit_card_ge_two_of_le_alternatingGroup (h4 : 4 ≤ Nat.card Ω)
     have hn : 4 + (Nat.card Ω - 4) = Nat.card Ω := by omega
     rw [hn] at h
     have h24 : padicValNat 2 (Nat.factorial 4) = 3 := by
-      simpa using padicValNat_two_factorial_two_pow 2
+      simpa using padicValNat_factorial_two_pow 2
     omega
   have h4R : 4 ≤ Nat.card R := by
     have hpow : 2 ^ 3 ≤ 2 ^ padicValNat 2 (Nat.card Ω).factorial :=

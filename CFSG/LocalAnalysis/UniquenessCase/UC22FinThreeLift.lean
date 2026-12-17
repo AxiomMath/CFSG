@@ -59,7 +59,7 @@ theorem two_le_pRank_centralizer {M E : Subgroup G} (hEM : E ≤ M) {r : ℕ} (h
         (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) := by
     rw [hcen]
     exact sup_le (zpowers_le.2 hc₁) (zpowers_le.2 hc₂)
-  have h2 := UC6S846.le_pRank' Nat.prime_three hWle hW hWc
+  have h2 := GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hWle hW hWc
   rw [CFSG.AGLEmbedding.pRank_map_mk_eq_pRank_map_subtype Nat.prime_three _ h3N] at h2
   refine h2.trans (CFSG.SectionRank.pRank_mono (by norm_num) ?_)
   rintro _ ⟨c, hc, rfl⟩
@@ -78,8 +78,8 @@ theorem false_of_two_le_pRank (D : Data G) {Ch : Choice2011 G} (h76 : F07.R76 D)
       (by norm_num) (inf_le_inf_left _
         ((Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hX)).trans
           (Subgroup.centralizer_le_normalizer _)))))
-  have hb1 : 1 ≤ CFSG.Open.pRank r (zpowers b) := UC6S846.le_pRank' hr le_rfl
-    (CFSG.Open.isElemAbelian_zpowers (hb ▸ pow_orderOf_eq_one b))
+  have hb1 : 1 ≤ CFSG.Open.pRank r (zpowers b) := GLTheoremA.S11.y10xE_le_pRank hr le_rfl
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hb ▸ pow_orderOf_eq_one b))
     (by rw [Nat.card_zpowers, hb, pow_one])
   exact s21_2 D Ch h1930 { c with B := c.B0, hB := c.hB0, hle := le_rfl } _ (zpowers_le.2 hbB)
     ((CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 r E (zpowers b)

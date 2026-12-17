@@ -9,6 +9,8 @@ public import CFSG.LargeExtraspecial.S14Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.J2
 public import CFSG.Timmesfeld.Final.Orders
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -64,16 +66,6 @@ theorem not_two_dvd_index_M (S : Setting G) : ¬ 2 ∣ S.M.index := by
   intro h
   exact P.not_dvd_index ((relIndex_mul_index hP) ▸ dvd_mul_of_dvd_right h _)
 
-theorem factorization_two_pow_mul_odd {N r : ℕ} (hr : Odd r) : (2 ^ N * r).factorization 2 = N := by
-  have hr2 : ¬ 2 ∣ r := by rintro ⟨k, rfl⟩; exact (Nat.not_even_iff_odd.mpr hr) (even_two_mul k)
-  rw [Nat.factorization_mul (by positivity) hr.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hr2, add_zero]
-
-theorem eq_of_dvd_six {k : ℕ} (hk : k ∣ 6) : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 6 :=
-  (by decide : ∀ k, k ≤ 6 → k ∣ 6 → k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 6) k
-    (Nat.le_of_dvd (by norm_num) hk) hk
-
 theorem factorization_card_of_U6 (S : Setting G) (hw : S.width = 10)
     (hU : Nonempty (Mbar0 S ≃* timmesfeldPSU 6)) :
     (Nat.card G).factorization 2 = 36 ∨ (Nat.card G).factorization 2 = 37 := by
@@ -106,13 +98,10 @@ theorem not_seventeen_dvd_card_M (S : Setting G) (hw : S.width = 10)
   rw [hM]
   rcases eq_of_dvd_six hk with hk | hk | hk | hk <;> rw [hk] <;> norm_num
 
-theorem isPrimitivePrimeDivisor_eleven : Timmesfeld.IsPrimitivePrimeDivisor 11 10 :=
-  ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
-
 theorem profile_facts {m N : ℕ} {Z : ℕ → Prop} (hP : Timmesfeld.Orders.Profile m N Z)
     (h2 : m.factorization 2 = 36 ∨ m.factorization 2 = 37) (h11 : 11 ∣ m) :
     (N = 36 ∨ N = 37) ∧ Z 10 := by
-  refine ⟨?_, (hP.prim 11 10 isPrimitivePrimeDivisor_eleven (by norm_num)).mp h11⟩
+  refine ⟨?_, (hP.prim 11 10 CGT.Timmesfeld75.isPrimitivePrimeDivisor_eleven (by norm_num)).mp h11⟩
   obtain ⟨r, hr, rfl⟩ := hP.two
   rwa [factorization_two_pow_mul_odd hr] at h2
 
@@ -183,34 +172,34 @@ theorem outcome_PSp12_or_twistedE6
   ·
     exfalso
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hm : Nat.card H = ordA k (2 ^ f) := by
       simpa using (Timmesfeld.card_statedClassicalModel_two hc).1 rfl
     rw [hm] at h2 h11
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordA (by omega) hf) h2 h11
     exact not_profile_A (by omega) hf hN hZ
   ·
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at h2 h11
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordBC hf) h2 h11
     obtain ⟨rfl, rfl⟩ := eq_of_profile_BC hn hN hZ
     exact .inl h
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl] at h2 h11
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordD (by omega) hf) h2 h11
     exact not_profile_D hn hN (.inl hZ)
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl] at h2 h11
     obtain ⟨hN, hZ⟩ :=
       profile_facts (Timmesfeld.Orders.profile_ordTwistedD (by omega) hf) h2 h11
     exact not_profile_D hn hN (.inr hZ)
   ·
     exfalso
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     rw [Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_G2 hc.2] at h2 h11
     obtain ⟨hN, hZ⟩ := profile_facts (Timmesfeld.Orders.profile_ordG2 (by omega)) h2 h11
     obtain rfl : f = 6 := by omega
@@ -221,7 +210,7 @@ theorem outcome_PSp12_or_twistedE6
     have hct : t ∈ chevalleyExceptionalTags := by
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     · exfalso
@@ -265,7 +254,7 @@ theorem outcome_PSp12_or_twistedE6
   ·
     exfalso
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [Nat.card_congr e.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSU
       Nat.prime_three le_rfl hK (by norm_num)] at h11
     revert h11

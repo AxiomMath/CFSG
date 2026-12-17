@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.C31.J4NP.Is2AAffNative
 public import CFSG.Milestones.ASVolI.C31.J4NP.Aff
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,11 +57,6 @@ theorem burnsideJ4NP_sepOK_spec {a : Code} {z : ℕ} (h : burnsideJ4NP_sepOK a z
   rw [← h1, dotProduct_single, hp0, mul_one] at h2
   exact one_ne_zero h2
 
-theorem burnsideJ4NP_zmod2_ite (b : ZMod 2) :
-    (if decide (b = 1) = true then (1 : ZMod 2) else 0) = b := by
-  revert b
-  decide
-
 theorem burnsideJ4NP_bruteFix_iff {a : Code} (ha : burnsideJ4NP_CodeWF a) :
     burnsideJ4NP_bruteFix a = true ↔ burnsideJ4NP_HasFix (burnsideJ4NP_codeMat a) := by
   constructor
@@ -75,7 +71,7 @@ theorem burnsideJ4NP_bruteFix_iff {a : Code} (ha : burnsideJ4NP_CodeWF a) :
       funext j
       rw [toVecD_ofBits, hf]
       simp only [j.isLt, dite_eq_left]
-      exact burnsideJ4NP_zmod2_ite (p j)
+      exact ite_decide_one (p j)
     have hodd : ofBits 12 f % 2 = 1 := by
       have h0 := ofBits_testBit 12 f 0
       rw [Nat.testBit_zero] at h0
@@ -147,10 +143,10 @@ theorem burnsideJ4NP_exists_conj_mem_P0
   have hPcard : Nat.card ↥(P0.subgroupOf Hj) = 2 ^ 21 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe P0_le_Hj).toEquiv, card_P0 hM hF]
   have hfac : (Nat.card ↥Hj).factorization 2 = 21 := by
-    rw [card_Hj hF]
+    rw [J4Facts.cardHj hF]
     have h : (501397585920 : ℕ) = 2 ^ 21 * 239085 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
   let S : Sylow 2 ↥Hj := Sylow.ofCard (P0.subgroupOf Hj) (by rw [hPcard, hfac])

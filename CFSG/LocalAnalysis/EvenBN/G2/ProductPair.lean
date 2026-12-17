@@ -28,7 +28,7 @@ theorem range_diagonalHom_eq_inf_centralizer {A : Subgroup G} {t : G} (htt : t *
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   refine le_antisymm (le_inf ?_ (Common.range_diagonalHom_le hcomm htt)) ?_
   · rintro _ ⟨a, rfl⟩
-    exact mul_mem (mem_sup_left a.2) (mem_sup_right (Common.conj_mem_map_conj_inv t a.2))
+    exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (Common.conj_mem_map_conj_inv t a.2))
   · rintro g ⟨hg, hgt⟩
     have hnorm : A ≤ normalizer ((Aᵍ[t] : Subgroup G) : Set G) :=
       (commutator_eq_bot_iff_le_centralizer.1 hcomm).trans (centralizer_le_normalizer _)
@@ -41,7 +41,7 @@ theorem range_diagonalHom_eq_inf_centralizer {A : Subgroup G} {t : G} (htt : t *
       mem_centralizer_iff.1 ((commutator_eq_bot_iff_le_centralizer.1 hcomm) hx) z hz
     have hc : t⁻¹ * a * t ∈ Aᵍ[t] := Common.conj_mem_map_conj_inv t ha
     have hy : t⁻¹ * b * t ∈ A := by
-      have := Common.mem_map_conj_inv_iff.1 hb
+      have := mem_conjMap.1 hb
       rw [hti] at this ⊢
       exact this
     have hfix : t⁻¹ * (a * b) * t = a * b := by
@@ -138,15 +138,6 @@ variable
   [CharP K 2]
 
 
-omit [Finite G] in
-private theorem S_le_yamadaK₁ (d : G2Data L K) (hK4 : 4 ≤ Nat.card K) : d.S ≤ yamadaK₁ d := by
-  obtain ⟨-, -, -, -, -, hFD, -, -, -, -⟩ := d.inclusions
-  obtain ⟨-, -, -, -, -, hM, -, -, hS⟩ := d.yamada_defs
-  have hr : d.rootGroup g2r ≤ d.leviA := fun g hg =>
-    (d.yamada_3_11_G.2.2.1 g).2 (Or.inl ⟨g, hg, 1, one_mem _, (mul_one g).symm⟩)
-  rw [yamadaK₁_eq d hK4, ← hS, ← hM]
-  exact sup_le le_sup_left (sup_le (hr.trans le_sup_right) (hFD.trans le_sup_left))
-
 theorem yamada_N_inf_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) (hp : ProductHyp d t f) :
     yamadaN₁ d t ⊓ centralizer ({t} : Set G) = yamadaK₁ d ∧
@@ -187,7 +178,7 @@ theorem yamada_N_inf_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Setup G
     rintro x ⟨hxM, hxC⟩
     have : x ∈ d.M := hMC ▸ ⟨hxM, hxC⟩
     rw [yamadaK₂_eq d hK4]
-    exact mem_sup_left this
+    exact Subgroup.mem_sup_left this
 
 theorem exists_diagonalPair (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) (hp : ProductHyp d t f)

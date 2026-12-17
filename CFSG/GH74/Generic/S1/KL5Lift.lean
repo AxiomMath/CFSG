@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -20,38 +21,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 namespace CFSG.GH74.Generic.S1
-
-theorem kl5_commute_of_perfect_of_commutator_mem_center {G : Type*} [Group G] {P : Subgroup G}
-    (hP : ⁅P, P⁆ = P) {x : G} (hx : ∀ y ∈ P, ⁅x, y⁆ ∈ Subgroup.center G) :
-    ∀ y ∈ P, x * y = y * x := by
-  classical
-  set N := Subgroup.center G with hN
-  set X := Subgroup.zpowers x with hX
-  have hXP : ⁅X, P⁆ ≤ N := by
-    rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg₁
-    have h1 : ⁅QuotientGroup.mk' N x, QuotientGroup.mk' N g₂⁆ = 1 := by
-      rw [← map_commutatorElement]
-      exact (QuotientGroup.eq_one_iff _).2 (hx g₂ hg₂)
-    have h2 : Commute (QuotientGroup.mk' N x) (QuotientGroup.mk' N g₂) :=
-      commutatorElement_eq_one_iff_commute.1 h1
-    have h3 : ⁅QuotientGroup.mk' N (x ^ k), QuotientGroup.mk' N g₂⁆ = 1 := by
-      rw [map_zpow]
-      exact commutatorElement_eq_one_iff_commute.2 (h2.zpow_left k)
-    rw [← map_commutatorElement] at h3
-    exact (QuotientGroup.eq_one_iff _).1 h3
-  have h2 : ⁅⁅X, P⁆, P⁆ = ⊥ := by
-    rw [eq_bot_iff]
-    calc ⁅⁅X, P⁆, P⁆ ≤ ⁅N, P⁆ := Subgroup.commutator_mono hXP le_rfl
-      _ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 (Subgroup.center_le_centralizer _)
-      _ ≤ ⊥ := le_rfl
-  have h3 : ⁅⁅P, X⁆, P⁆ = ⊥ := by rw [Subgroup.commutator_comm P X]; exact h2
-  have h4 : ⁅⁅P, P⁆, X⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h3 h2
-  rw [hP] at h4
-  intro y hy
-  have h5 : y ∈ Subgroup.centralizer (X : Set G) := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h4 hy
-  exact Subgroup.mem_centralizer_iff.1 h5 x (Subgroup.mem_zpowers x)
 
 theorem kl5_exists_perfect_lift {H S : Type*} [Group H] [Finite H] [Group S] (π : H →* S)
     (hπ : Function.Surjective π) (A : Subgroup S) (hA : ⁅A, A⁆ = A) :
@@ -78,7 +47,7 @@ theorem kl5_odd_center_of_model_three (hGA : CFSG.ComponentClassification.TBLit.
     (hmod : StatedClassicalModel (K ⧸ center K) .PSL 3 p f ∨
       StatedClassicalModel (K ⧸ center K) .PSU 3 p f) : Odd (Nat.card (center K)) := by
   rcases hmod with hm | hm
-  · have h := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hK hm
+  · have h := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hm
     have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 p f = (1, 1) := by
       unfold CFSG.Blueprint.Multiplier.exceptionalOrders
       split <;> simp_all
@@ -86,7 +55,7 @@ theorem kl5_odd_center_of_model_three (hGA : CFSG.ComponentClassification.TBLit.
     rw [hexc, hgen] at h
     simp only [mul_one] at h
     exact Odd.of_dvd_nat (by decide : Odd 3) (h.trans (Nat.gcd_dvd_left 3 _))
-  · have h := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hK hm
+  · have h := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hm
     have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 p f = (1, 1) := by
       unfold CFSG.Blueprint.Multiplier.exceptionalOrders
       split <;> simp_all
@@ -167,15 +136,15 @@ theorem kl5_liftA (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAll
     intro g
     exact Subtype.ext (hcomm g g.2).symm
   have hÃq : CFSG.IsQuasisimple ↥Ã :=
-    CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_of_perfect_cover hÃperfT ρ hρ hQ.2.1 hQ.2.2 hkerρ
+    LocalAnalysis.GLTheoremA.YS04Lift.isQuasisimple_of_perfect_cover hÃperfT ρ hρ hQ.2.1 hQ.2.2 hkerρ
   have hFinÃ : Finite ↥Ã := inferInstance
   let e : ↥Ã ⧸ Subgroup.center ↥Ã ≃* Q ⧸ Subgroup.center Q :=
     CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hÃq hρ₀s hker₀
   have hmodelÃ : StatedClassicalModel (↥Ã ⧸ Subgroup.center ↥Ã) .PSL 3 p f ∨
       StatedClassicalModel (↥Ã ⧸ Subgroup.center ↥Ã) .PSU 3 p f := by
     rcases hmodel with h | h
-    · exact Or.inl (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm h)
-    · exact Or.inr (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm h)
+    · exact Or.inl (Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h)
+    · exact Or.inr (Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h)
   have hodd : Odd (Nat.card (Subgroup.center ↥Ã)) := kl5_odd_center_of_model_three hGA hÃq hp2 hmodelÃ
   have hfour : ∃ a b : ↥Ã ⧸ Subgroup.center ↥Ã, a * a = 1 ∧ b * b = 1 ∧ a * b = b * a ∧ a ≠ 1 ∧
       b ≠ 1 ∧ a ≠ b := by

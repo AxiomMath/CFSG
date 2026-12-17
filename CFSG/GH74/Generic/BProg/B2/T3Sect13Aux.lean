@@ -11,18 +11,6 @@ open scoped Pointwise
 
 namespace T3Sect13Aux
 
-theorem exists_conj_le_sylow {X : Type*} [Group X] [Finite X] {E : Subgroup X}
-    (hE : IsPGroup 2 E) (P : Sylow 2 X) :
-    ∃ g : X, E.map (MulAut.conj g).toMonoidHom ≤ P := by
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q P
-  refine ⟨g, ?_⟩
-  rintro _ ⟨y, hy, rfl⟩
-  have h1 : MulAut.conj g • y ∈ MulAut.conj g • (Q : Subgroup X) :=
-    Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (Q : Subgroup X) (hQ hy)
-  rw [← Sylow.coe_subgroup_smul, hg] at h1
-  exact h1
-
 theorem exists_conj_commute {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y) [N.Normal]
     (hN : Odd (Nat.card N)) {y : Y} (hy : IsPGroup 2 ↥(zpowers y)) {B : Subgroup Y}
     (hB : IsPGroup 2 ↥B)

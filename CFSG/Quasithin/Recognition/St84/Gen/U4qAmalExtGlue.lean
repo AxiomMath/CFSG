@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalExtPair
 import CFSG.Monster.B.Recog.GenericIndexTwo
 import CFSG.Quasithin.Background.F1AmalgamRestrict
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -15,22 +16,6 @@ section Join
 
 variable {G : Type} [Group G]
 
-theorem mem_or_mul_inv_mem_of_mem_sup_zpowers_u4Glue {H : Subgroup G} {τ : G}
-    (hτ : τ ∈ Subgroup.normalizer (H : Set G)) (hsq : τ ^ 2 ∈ H) {x : G}
-    (hx : x ∈ H ⊔ Subgroup.zpowers τ) : x ∈ H ∨ x * τ⁻¹ ∈ H := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H _
-    (Subgroup.zpowers_le.mpr hτ)] at hx
-  obtain ⟨a, ha, t, ht, rfl⟩ := hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  have hsq' : τ ^ (2 : ℤ) ∈ H := by rwa [zpow_two, ← pow_two]
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    exact H.mul_mem ha (H.zpow_mem hsq' j)
-  · right
-    rw [zpow_add, zpow_mul, zpow_one, mul_assoc, mul_inv_cancel_right]
-    exact H.mul_mem ha (H.zpow_mem hsq' j)
-
 theorem index_range_inclusion_sup_zpowers_u4Glue {H : Subgroup G} {τ : G}
     (hτ : τ ∈ Subgroup.normalizer (H : Set G)) (hτH : τ ∉ H) (hsq : τ ^ 2 ∈ H) :
     (Subgroup.inclusion (le_sup_left : H ≤ H ⊔ Subgroup.zpowers τ)).range.index = 2 := by
@@ -39,7 +24,7 @@ theorem index_range_inclusion_sup_zpowers_u4Glue {H : Subgroup G} {τ : G}
   · rintro ⟨a, ha⟩
     have e : (a : G) = τ := congrArg Subtype.val ha
     exact hτH (e ▸ a.2)
-  · rcases mem_or_mul_inv_mem_of_mem_sup_zpowers_u4Glue hτ hsq b.2 with hb | hb
+  · rcases mem_or_of_mem_sup_zpowers hτ hsq b.2 with hb | hb
     · exact Or.inr ⟨⟨b, hb⟩, rfl⟩
     · refine Or.inl ⟨⟨(b : G) * τ, ?_⟩, rfl⟩
       have hm := H.mul_mem hb hsq
@@ -229,7 +214,7 @@ theorem isU4ExtTwo_of_amalgamIso_of_conj {G : Type} [Group G] [Finite G] {m : �
     IsU4ExtTwo m
       (RankTwoAmalgam.ofSubgroups (P1 ⊔ Subgroup.zpowers τ) (P2 ⊔ Subgroup.zpowers τ)) := by
   have hb : b₀ ∈ parP h ⊓ parP2 h := by
-    rw [parP_inf_parP2_eq_u4 h]
+    rw [H13.Sec53F.Unit.parP_inf_parP2 h]
     exact hb₀
   have hsq1 := (Subgroup.mem_inf.mp hτsq).1
   have hsq2 := (Subgroup.mem_inf.mp hτsq).2
@@ -268,14 +253,14 @@ theorem isU4ExtTwo_of_amalgamIso_of_conj {G : Type} [Group G] [Finite G] {m : �
     have hx : x ∈ (P1 ⊓ P2) ⊔ Subgroup.zpowers τ := by
       rw [← hinf]
       exact Subgroup.mem_inf.mpr ⟨hx₁, hx₂⟩
-    rcases mem_or_mul_inv_mem_of_mem_sup_zpowers_u4Glue hτ12 hτsq hx with hb' | hb'
+    rcases mem_or_of_mem_sup_zpowers hτ12 hτsq hx with hb' | hb'
     · rw [hψ₁ x hx₁ (Subgroup.mem_inf.mp hb').1, hψ₂ x hx₂ (Subgroup.mem_inf.mp hb').2, h12 x hb']
     · rw [hψ₁' x hx₁ (Subgroup.mem_inf.mp hb').1, hψ₂' x hx₂ (Subgroup.mem_inf.mp hb').2,
         h12 _ hb']
   have hback : ∀ x : ↥(P1 ⊔ Subgroup.zpowers τ), (ψ₁ x : u4ExtGroup h) ∈ u4ExtParP2 h →
       (x : G) ∈ P2 ⊔ Subgroup.zpowers τ := by
     rintro ⟨x, hx⟩ hψ
-    rcases mem_or_mul_inv_mem_of_mem_sup_zpowers_u4Glue hτ1 hsq1 hx with h1 | h1
+    rcases mem_or_of_mem_sup_zpowers hτ1 hsq1 hx with h1 | h1
     · rw [hψ₁ x hx h1] at hψ
       exact Subgroup.mem_sup_left (h2 ⟨x, h1⟩ ((inl_mem_u4ExtLift h _).mp hψ))
     · rw [hψ₁' x hx h1] at hψ

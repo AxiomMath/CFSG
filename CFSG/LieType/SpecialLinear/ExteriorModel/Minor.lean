@@ -47,19 +47,19 @@ theorem repr_exteriorPower_map_eq_minor (g : Matrix (Fin m) (Fin m) R) {n : ℕ}
         rw [minor, ← Matrix.det_transpose]
         congr 1
         ext i j
-        simp [b, Matrix.toLin'_apply]
+        simp [b, Matrix.toLin'_apply']
 
 theorem minor_mul (g h : Matrix (Fin m) (Fin m) R) {n : ℕ} (s t : Set.powersetCard (Fin m) n) :
     minor (g * h) s t = ∑ u : Set.powersetCard (Fin m) n, minor g s u * minor h u t := by
   let b : Basis (Fin m) R (Fin m → R) := Pi.basisFun R (Fin m)
   let B : Basis (Set.powersetCard (Fin m) n) R (⋀[R]^n (Fin m → R)) := b.exteriorPower n
-  rw [← repr_exteriorPower_map_eq_minor (g * h) s t, Matrix.toLin'_mul,
-    exteriorPower.map_comp, LinearMap.comp_apply]
+  rw [← repr_exteriorPower_map_eq_minor (g * h) s t, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+    ← Matrix.toLin'_apply', ← Matrix.toLin'_apply', exteriorPower.map_comp, LinearMap.comp_apply]
   have hdecomp : exteriorPower.map n (Matrix.toLin' h) (B t) =
       ∑ u, B.repr (exteriorPower.map n (Matrix.toLin' h) (B t)) u • B u :=
     (B.sum_repr _).symm
   rw [hdecomp]
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     smul_eq_mul]
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [repr_exteriorPower_map_eq_minor g s u, repr_exteriorPower_map_eq_minor h u t, mul_comm]
@@ -67,11 +67,11 @@ theorem minor_mul (g h : Matrix (Fin m) (Fin m) R) {n : ℕ} (s t : Set.powerset
 theorem minor_one {n : ℕ} (s t : Set.powersetCard (Fin m) n) :
     minor (1 : Matrix (Fin m) (Fin m) R) s t = if s = t then 1 else 0 := by
   rw [← repr_exteriorPower_map_eq_minor (1 : Matrix (Fin m) (Fin m) R) s t,
-    Matrix.toLin'_one, exteriorPower.map_id, LinearMap.id_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_one, exteriorPower.map_id, LinearMap.id_apply]
   let b : Basis (Fin m) R (Fin m → R) := Pi.basisFun R (Fin m)
   let B : Basis (Set.powersetCard (Fin m) n) R (⋀[R]^n (Fin m → R)) := b.exteriorPower n
   rw [exteriorPower.basis_apply, exteriorPower.basis_repr]
-  simp [Finsupp.single_apply, eq_comm]
+  simp [Finsupp.single_apply]
 
 theorem minor_transpose (g : Matrix (Fin m) (Fin m) R) {n : ℕ}
     (s t : Set.powersetCard (Fin m) n) : minor gᵀ s t = minor g t s := by

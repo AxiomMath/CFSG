@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentSplit
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentExcl
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentOne
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentPair
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem modelExist_orthDerived_of_type (hQ : (QuadraticMap.polarBilin Q).Nondege
   have : Finite V := Module.finite_of_finite F
   have : Finite (V ≃ₗ[F] V) := Finite.of_injective (fun e : V ≃ₗ[F] V => (e : V → V))
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  obtain ⟨f, hf1, hf⟩ := Cent.exists_natCard_eq_two_pow F
+  obtain ⟨f, hf1, hf⟩ := spHomTriv_card F
   obtain ⟨U, e, hF⟩ := exists_planeFrame hQ hdim hp hp2 hpq htype hBb hcard
   have hQ₁' : ∀ j, catalogIs (PSimple p (⊤ : Subgroup
       ↥(orthDerived (Q.comp (polarPerp Q (U j)).subtype)))) Q₁ := fun j =>
@@ -72,7 +73,7 @@ theorem modelExist_orthDerived_minus (hQ : (QuadraticMap.polarBilin Q).Nondegene
     (hminus : ¬ IsPlusType Q) (hn : 4 ≤ n) (heven : Even n) (hb : CatDistinct.OrderBridge) :
     ModelExist p ↥(orthDerived Q) (n - 1) (isUnA (n - 1) (Nat.card F))
       (isOmPA (n - 1) (Nat.card F)) (isUnA (n - 2) (Nat.card F)) := by
-  obtain ⟨f, hf1, hf⟩ := Cent.exists_natCard_eq_two_pow F
+  obtain ⟨f, hf1, hf⟩ := spHomTriv_card F
   have htype : IsPlusType Q ↔ Odd n :=
     ⟨fun h => absurd h hminus, fun h => absurd heven (Nat.not_even_iff_odd.2 h)⟩
   refine modelExist_orthDerived_of_type hQ hdim hn (by obtain ⟨k, hk⟩ := heven; omega) hp hp2 hpq

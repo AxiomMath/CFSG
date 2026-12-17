@@ -112,7 +112,7 @@ theorem blockU_eq_map (I : Finset (Fin 3)) :
 theorem isQuasisimple_blockU (hK : Nat.card K = (ℓ ^ f) ^ 2) (hq : 5 ≤ ℓ ^ f)
     {I : Finset (Fin 3)} (hI : 2 ≤ I.card) : CFSG.Open.IsQuasisimple ↥(blockU h I) := by
   rw [blockU_eq_map]
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (Subgroup.equivMapOfInjective _ _ (suEquiv h).injective).symm
     (isQuasisimple_coordBlockSU hK hq hI)
 

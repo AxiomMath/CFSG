@@ -59,7 +59,7 @@ theorem oddCoreIn_top_eq_bot_of_isQuasisimple (hX : CFSG.Open.IsQuasisimple X)
   have hSodd : Odd (Nat.card S) := odd_card_oddCoreIn _
   have hSn : S.Normal :=
     Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (normalizer_oddCoreIn ⊤))
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX S with hc | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX S with hc | htop
   · rw [eq_bot_iff]
     intro g hg
     rw [Subgroup.mem_bot]

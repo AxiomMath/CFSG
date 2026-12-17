@@ -41,7 +41,7 @@ theorem l34g_w_exists [Finite G] (hP : L34GPocketComm G) {v x u : G} {D K : Subg
       ∀ l ∈ CFSG.conjugate J x,
         (x⁻¹ * f (QuaternionGroup.a 1) * x) * l = l * (x⁻¹ * f (QuaternionGroup.a 1) * x) := by
     intro J hJ l hl
-    have hl' : x * l * x⁻¹ ∈ fstarLayer u := hJ (sec63P_mem_conjugate_iff.mp hl)
+    have hl' : x * l * x⁻¹ ∈ fstarLayer u := hJ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hl)
     have hcomm : f (QuaternionGroup.a 1) * (x * l * x⁻¹) =
         (x * l * x⁻¹) * f (QuaternionGroup.a 1) := hKcomm _ hw0K _ hl'
     calc (x⁻¹ * f (QuaternionGroup.a 1) * x) * l

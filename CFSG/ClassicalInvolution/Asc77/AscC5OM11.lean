@@ -15,7 +15,7 @@ theorem exists_ringEquiv_eq_pow_half {p : ℕ} [Fact p.Prime] [CharP F p] (σ : 
   classical
   let : Algebra (ZMod p) F := ZMod.algebra F p
   let : Fintype F := Fintype.ofFinite F
-  let σAlg : F ≃ₐ[ZMod p] F := AlgEquiv.ofRingEquiv (f := σ) (by
+  let σAlg : F ≃ₐ[ZMod p] F := AlgEquiv.ofCommutes (e := σ) (by
     intro x
     have h : (σ.toRingHom.comp (algebraMap (ZMod p) F) : ZMod p →+* F) =
         algebraMap (ZMod p) F := RingHom.ext_zmod _ _

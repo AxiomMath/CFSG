@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearMat
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryMat
 public import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.Assembly.GL83StatedBridge
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -108,21 +109,6 @@ theorem exists_norm_one_ne_one [Finite k] (hg : 1 ≤ g) (hk : Nat.card k = (2 ^
     rw [hord] at hdvd
     have hle := Nat.le_of_dvd (by omega) hdvd
     omega
-
-theorem exists_ne_ne (hd : 3 ≤ d) (a b : Fin d) : ∃ c : Fin d, c ≠ a ∧ c ≠ b := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ {a, b} := fun x _ => by
-    by_cases hx : x = a
-    · rw [hx]
-      exact Finset.mem_insert_self _ _
-    · rw [h x hx]
-      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 := Finset.card_le_two (a := a) (b := b)
-  omega
 
 variable {K : Type} [Field K]
 

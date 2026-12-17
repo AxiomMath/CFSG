@@ -829,3 +829,31 @@ end Statements
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs.CrossedTypeI
+open Subgroup
+open CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem extendSub_eq_extendByZero (K : Subgroup G) (θ : ↥K → ℂ) :
+    CFSG.FeitThompson.extendSub K θ = extendByZero K θ := by
+  funext z
+  by_cases hz : z ∈ K
+  · rw [show z = ((⟨z, hz⟩ : ↥K) : G) from rfl, CFSG.FeitThompson.extendSub_apply_coe,
+      extendByZero_apply_coe]
+  · rw [CFSG.FeitThompson.extendSub_apply_of_notMem K θ hz, extendByZero_of_notMem K θ hz]
+
+end CFSG.FeitThompson.Proofs.CrossedTypeI
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem fittingIn_eq_mixedFitting [Finite G] (M : Subgroup G) :
+    CFSG.FeitThompson.fittingIn M = mixedFitting M := (mixedFitting_eq M).symm
+
+end CFSG.FeitThompson

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KFOUT3.KtyPairAct
 public import CFSG.RankThree.PartOne.KF.G2Dih
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -52,10 +52,6 @@ theorem admissible_PSp2 {f : ℕ} (hf : 2 ≤ f) :
   have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   omega
 
-theorem admissible_G2 {f : ℕ} (hf : 2 ≤ f) :
-    CFSG.Assembly.LowTwoRank.StatedLieAdmissible .G2 0 2 f :=
-  CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf
-
 theorem admissible_D4 {f : ℕ} (hf : 2 ≤ f) :
     CFSG.Assembly.LowTwoRank.StatedLieAdmissible .trialityD4 0 2 f :=
   ⟨Nat.prime_two, by omega, rfl⟩
@@ -101,7 +97,7 @@ theorem stmt5_2_3S_of_inputs (h515 : Stmt5_1_5) (h5114 : Stmt5_1_14) (h522 : Stm
           hLie G T M L V H B D L₂ _ _ _ _ h524 h1 ⟨hf, Or.inl ⟨rfl, rfl⟩⟩⟩
       · exact ⟨.PSp, 2, f, hf, Or.inr (Or.inl ⟨rfl, rfl⟩), admissible_PSp2 hf,
           hLie G T M L V H B D L₂ _ _ _ _ h524 h1 ⟨hf, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩⟩
-      · exact ⟨.G2, 0, f, hf, Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))), admissible_G2 hf,
+      · exact ⟨.G2, 0, f, hf, Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))), CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf,
           hLie G T M L V H B D L₂ _ _ _ _ h524 h1 ⟨hf, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩⟩
       · exact ⟨.trialityD4, 0, f, hf, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))),
           admissible_D4 hf, hLie G T M L V H B D L₂ _ _ _ _ h524 h1

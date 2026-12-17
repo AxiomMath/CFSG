@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchDValueDataLocal
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchDValueDataCharacters
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueSetup
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueInterim
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -40,8 +42,8 @@ theorem exists_dValueData
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpne : p ≠ 2 := fun h => (Nat.not_even_iff_odd.mpr hpodd) (h ▸ even_two)
   have hG2 : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
-  have : Group.IsPerfect G := StationaryLayerCover.isPerfect_of_nonabelian hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := isPerfect_of_simple hGnonab
   obtain ⟨hz, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   set s₀ : G := (fS (s n) : G) with hs₀
   set A : Subgroup G := (N t).map (C t).subtype with hAdef

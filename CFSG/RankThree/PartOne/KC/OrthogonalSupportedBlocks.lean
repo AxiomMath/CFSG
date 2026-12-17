@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalCentralizerBlocks
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimarySummands
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -47,11 +48,6 @@ theorem fixes_othersSpace_iff {x : V ≃ₗ[K] V} {h : K[X]} {g : V ≃ₗ[K] V}
     refine Submodule.iSup_induction _ (motive := fun v => g v = v) hv (fun hk v hv => ?_) (by simp)
       (fun a b ha hb => by rw [map_add, ha, hb])
     exact hg k hk.1 hk.2.1 hk.2.2 v hv
-
-theorem exists_add_of_isCompl {U R : Submodule K V} (hc : IsCompl U R) (v : V) :
-    ∃ u ∈ U, ∃ r ∈ R, u + r = v := by
-  obtain ⟨⟨u, r⟩, h⟩ := (Submodule.prodEquivOfIsCompl U R hc).surjective v
-  exact ⟨u, u.2, r, r.2, by simpa using h⟩
 
 end Supported
 

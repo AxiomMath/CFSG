@@ -43,13 +43,13 @@ theorem step22_of_top (hTop : TopStatement) : Step22 := by
   have hWS : Ws d ≤ img d S :=
     le_of_fusionIsSylowIn_of_normalizes hSIs hWab.isPGroup hWIs hSN
   have hCS : img d S ⊓ centralizer ((Ws d : Subgroup (MulAut ↥d.s56V)) : Set _) = Ws d := by
-    refine le_antisymm ?_ (le_inf hWS (le_centralizer_of_isElemAbelian hWab))
+    refine le_antisymm ?_ (le_inf hWS (Quasithin.B2F.le_centralizer_self hWab))
     have hC : img d S ⊓ centralizer ((Ws d : Subgroup (MulAut ↥d.s56V)) : Set _) ≤
         centralizer ((Ws d : Subgroup (MulAut ↥d.s56V)) : Set _) ⊓ Hs d :=
       le_inf inf_le_right ((inf_le_left.trans (hSIs.1.trans inf_le_right)))
     have hCp : IsPGroup 2 ↥(img d S ⊓ centralizer ((Ws d : Subgroup (MulAut ↥d.s56V)) : Set _)) :=
       hSIs.2.1.to_le inf_le_left
-    exact (hSylW.2.2 _ hC hCp (le_inf hWS (le_centralizer_of_isElemAbelian hWab))).symm ▸ le_rfl
+    exact (hSylW.2.2 _ hC hCp (le_inf hWS (Quasithin.B2F.le_centralizer_self hWab))).symm ▸ le_rfl
   obtain ⟨c1, c2, c3, c4, c5⟩ := six23 hWab hW256 hWS hSN hCS hP1 hP2 hE2S
   have hH : fusionIsSylowIn 2 S (Hg d) :=
     fusionIsSylowIn_normalizer_of_maxElemAbelian2 d.s56V hWab hS.1 c1

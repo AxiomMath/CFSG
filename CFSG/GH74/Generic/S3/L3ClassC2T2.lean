@@ -11,11 +11,6 @@ namespace CFSG.GH74.Generic.S3.L3Ord
 
 open CFSG.Open
 
-theorem ordA_two (q : ℕ) : ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold ordA
-  rw [show 2 * (2 + 1) / 2 = 3 by rfl, show Finset.Icc 2 (2 + 1) = {2, 3} by rfl,
-    Finset.prod_pair (by norm_num)]
-
 theorem ordTwistedA_two (q : ℕ) :
     ordTwistedA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
   unfold ordTwistedA
@@ -38,25 +33,9 @@ theorem ordTwistedA_two (q : ℕ) :
   rw [h2, h3]
 
 
-theorem ordA_one (q : ℕ) : ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  unfold ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton, pow_one]
-
-theorem two_mul_ordA_one {q : ℕ} (hq : Odd q) : 2 * ordA 1 q = q * (q ^ 2 - 1) := by
-  obtain ⟨m, rfl⟩ := hq
-  have hg : Nat.gcd 2 (2 * m + 1 - 1) = 2 := by
-    rw [show 2 * m + 1 - 1 = 2 * m by omega]
-    exact Nat.gcd_eq_left (Dvd.intro _ rfl)
-  rw [ordA_one, hg]
-  have hsq : (2 * m + 1) ^ 2 - 1 = 4 * (m * (m + 1)) := by
-    rw [show (2 * m + 1) ^ 2 = 4 * (m * (m + 1)) + 1 by ring]; simp
-  rw [hsq, show (2 * m + 1) * (4 * (m * (m + 1))) = 2 * ((2 * m + 1) * (2 * (m * (m + 1)))) by ring,
-    Nat.mul_div_cancel_left _ (by norm_num)]
-
 theorem ordA_two_mul (q : ℕ) (hq : 1 ≤ q) :
     ordA 2 q * Nat.gcd 3 (q - 1) = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  rw [ordA_two]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   apply Nat.div_mul_cancel
   have h1 : Nat.gcd 3 (q - 1) ∣ q - 1 := Nat.gcd_dvd_right _ _
   have h2 : q - 1 ∣ q ^ 2 - 1 := by
@@ -239,7 +218,7 @@ theorem ordA_one_ne {p f q' N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 5 ≤ 
     (hN : N ≤ (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1))) (hN0 : 0 < N)
     (hdvd : p ^ (3 * f) ∣ N) (hq' : Odd q') : ordA 1 q' ≠ N := by
   intro hEq
-  have h2N : 2 * N = q' * (q' ^ 2 - 1) := by rw [← hEq]; exact two_mul_ordA_one hq'
+  have h2N : 2 * N = q' * (q' ^ 2 - 1) := by rw [← hEq]; exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one hq'
   have hq1 : 1 ≤ q' := hq'.pos
   have hsq : q' ^ 2 - 1 = (q' - 1) * (q' + 1) := by
     obtain ⟨m, rfl⟩ : ∃ m, q' = m + 1 := ⟨q' - 1, by omega⟩
@@ -376,7 +355,7 @@ theorem l3_not_inC2
     · have hc := card_of_lieModel_twistedB2 hSz8
       have : Nat.card X = 29120 := by rw [hc]; decide
       omega
-    · have hc := card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
+    · have hc := EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
       omega
   · have := h2m.2.1
     omega

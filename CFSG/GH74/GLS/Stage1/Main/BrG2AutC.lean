@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.CharacterTheory.Semidihedral.MatrixCoverData
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
 public import CFSG.ClassicalInvolution.TwoGroupCase.Q8
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -87,13 +88,6 @@ theorem nonempty_equiv_m3 {Q : Type} [Group Q] {F : Type} [Field F] [Finite F] (
   exact ⟨(e.trans (specialLinearGroupEquivStatedSL 2 F).symm).trans
     (sl2EquivOfRingEquiv (FiniteField.ringEquivOfCardEq hF))⟩
 
-theorem factorization_24 : (24 : ℕ).factorization 2 = 3 := by
-  have : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
-  simp
-
 theorem sl2_three_sylow {Q : Type} [Group Q] [Finite Q] {F : Type} [Field F] [Finite F]
     (h3 : Nat.card F = 3) (e : Q ≃* StatedSL 2 F) {P : Subgroup Q}
     (hP : CFSG.ABGLocalTools.IsSylowOf 2 P ⊤) : P.Normal ∧ IVK.IsQuaternionTwoGroup ↥P 3 := by
@@ -104,7 +98,7 @@ theorem sl2_three_sylow {Q : Type} [Group Q] [Finite Q] {F : Type} [Field F] [Fi
   have hQcard : Nat.card Q = 24 := by rw [Nat.card_congr e₀.toEquiv, m3_card]
   have hPcard : Nat.card P = 8 := by
     have h1 := hP.card_eq
-    rw [Subgroup.card_top, hQcard, factorization_24] at h1
+    rw [Subgroup.card_top, hQcard, factorization_twentyFour] at h1
     rw [h1]; norm_num
   have hQ₀card : Nat.card Q₀ = 8 := by
     rw [hQ₀map, Subgroup.card_map_of_injective e₀.symm.injective, card_m3Q]

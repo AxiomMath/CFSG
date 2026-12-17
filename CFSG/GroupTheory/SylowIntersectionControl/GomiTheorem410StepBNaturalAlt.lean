@@ -28,7 +28,7 @@ private theorem altDn_ker_bnalt (n : ℕ) :
   have hbot : Subgroup.zpowers (G6.allOnes (2 * n + 1)) ⊓ G6.coreMod (2 * n + 1) = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hz, hc⟩
-    rcases CFSG.Quasithin.B5FinPerm.mem_zpowers_allOnes_iff.mp hz with h | h
+    rcases H13.A6.L13825.mem_zpowers_allOnes.mp hz with h | h
     · exact h
     · exfalso
       change x ∈ G6.coreMod (2 * n + 1) at hc

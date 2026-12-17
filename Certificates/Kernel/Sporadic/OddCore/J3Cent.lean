@@ -3,12 +3,12 @@ module
 public import Certificates.Kernel.Sporadic.RawGen
 public import Certificates.Kernel.Misc.Perm.HexCmd
 public import Certificates.Kernel.Misc.Perm.HexSplitCmd
-public import CFSG.Certificates.Kernel.Spor.JoinSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.SmallOddCore.J3DataInputs
 meta import CFSG.Sporadic.SmallOddCore.J3DataInputs
 import CFSG.Certificates.Kernel.Common.Harness
+public import CFSG.Certificates.Kernel.Spor.JoinCore
 
 public section
 
@@ -69,7 +69,7 @@ theorem j3_perm {k : Nat} (hk : k < 31) : j3Perm k = true := by
 
 theorem j3CentTbl_eq {k : Nat} (hk : k < 31) :
     natArr (j3CentTbl k) = unpack 6156 13 (J3CentP k) := by
-  have h := hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 31) J3CentT.all j3_join
+  have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 31) J3CentT.all j3_join
     (by norm_num) k hk
   rw [← J3CentT.eq] at h
   exact h
@@ -87,3 +87,14 @@ theorem j3_permOK_all : (List.range 31).all
 end CertificateChecks.KernelSpor.OddCore
 
 end
+
+namespace CertificateChecks.KernelC24608
+open CFSG.Sporadic.SmallOddCore
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSpor.OddCore
+set_option maxRecDepth 400000
+
+public theorem j3_permOK {k : ℕ} (hk : k < 31) : permOK 6156 (j3CentTbl k) = true :=
+  List.all_eq_true.1 j3_permOK_all k (List.mem_range.2 hk)
+
+end CertificateChecks.KernelC24608

@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LargeExtraspecial.SMod20UaBasic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Array.Set
 
 @[expose] public section
 
@@ -18,20 +20,6 @@ structure CollFacts : Prop where
   cover : ∀ k < 21, (collBase.toList ++ collSteps.map (·.1)).contains k = true
   frame : collFrame collS2 0 1 4 10 3 = true
   bound : collBoundOK collI (collFixTab collI) (collCommTab collI) = true
-
-theorem getElem!_set!' {a : Array ℕ} {i j v : ℕ} (hj : j < a.size) :
-    (a.set! i v)[j]! = if i = j then v else a[j]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by rw [Array.size_setIfInBounds]; exact hj),
-    Array.getElem_setIfInBounds hj, getElem!_pos a j hj]
-
-theorem size_set!' (a : Array ℕ) (i v : ℕ) : (a.set! i v).size = a.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
-theorem array_ext_getElem! {a b : Array ℕ} {n : ℕ} (ha : a.size = n) (hb : b.size = n)
-    (h : ∀ k < n, a[k]! = b[k]!) : a = b :=
-  Array.ext (ha.trans hb.symm) fun k hk hk' => by
-    have := h k (ha ▸ hk)
-    rwa [getElem!_pos a k hk, getElem!_pos b k hk'] at this
 
 theorem collId_get {k : ℕ} (hk : k < 21) : collId[k]! = k := by
   unfold collId
@@ -62,7 +50,7 @@ theorem collAdm_parts {s : Array ℕ} (h : collAdm s = true) :
     s.size = 21 ∧ (∀ k < 21, s[k]! < 21) ∧ (∀ k < 21, ∀ l < 21, s[k]! = s[l]! → k = l) ∧
       ∀ k < 21, collAmat s uaCo[k]! = uaCo[s[k]!]! := by
   unfold collAdm at h
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_eq_true, decide_eq_true_eq, Bool.or_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, decide_eq_true_eq, Bool.or_eq_true,
     bne_iff_ne] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, fun k hk => h2 k (Nat.zero_le _) hk, fun k hk l hl he => ?_,
@@ -158,7 +146,7 @@ theorem collValid_cons {K : List ℕ} {st : ℕ × ℕ × ℕ × ℕ × ℕ}
   simp only [Bool.and_eq_true, List.contains_iff_mem, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   refine ⟨⟨h1, h2, h3, h4⟩, h5, fun z hz => ?_, h7⟩
-  have := (allIn_eq_true.1 h6) z (Nat.zero_le _) hz
+  have := (KS.PK.mth_allIn_iff.1 h6) z (Nat.zero_le _) hz
   rw [beq_iff_eq] at this
   rw [this, beq_iff_eq]
 
@@ -183,10 +171,10 @@ theorem foldl_collStep {s : Array ℕ} (hs : collAdm s = true) (hinv : ∀ k < 2
       (by rw [hstep, size_set!', hsz]) (fun k hk => by
         rw [hstep]
         rcases List.mem_cons.1 hk with rfl | hk
-        · exact ⟨hx, by rw [getElem!_set!' (by rw [hsz]; exact hx)]; simp⟩
+        · exact ⟨hx, by rw [KC.LocalComp.TitsSound.get_set! (by rw [hsz]; exact hx)]; simp⟩
         · obtain ⟨hk1, hk2⟩ := hK k hk
           refine ⟨hk1, ?_⟩
-          rw [getElem!_set!' (by rw [hsz]; exact hk1)]
+          rw [KC.LocalComp.TitsSound.get_set! (by rw [hsz]; exact hk1)]
           split
           · next he => rw [he]
           · exact hk2)

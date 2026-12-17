@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx11
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx10
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -73,8 +80,8 @@ theorem card_V_sup_z (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
     rw [← hm]
     exact ((Commute.zpow_right (show Commute a z from h1) m)).eq
   have h1 := M.card_sup_mul_card_inf (A := conjugate (Vof S K₁ W₂) h) (B := zpowers z)
-    (M.le_normalizer_of_commute hcomm)
-  rw [conjugate_card, hk, M.card_zpowers_of_sq hs.z_sq hs.z_ne] at h1
+    (le_normalizer_of_elementwise_commute hcomm)
+  rw [conjugate_card, hk, card_zpowers_of_sq hs.z_sq hs.z_ne] at h1
   have hpos : 0 < Nat.card ↥(conjugate (Vof S K₁ W₂) h ⊓ zpowers z) := Nat.card_pos
   have h2 : Nat.card ↥(conjugate (Vof S K₁ W₂) h ⊔ zpowers z) ≤
       Nat.card ↥(conjugate (Vof S K₁ W₂) h ⊔ zpowers z) *
@@ -96,13 +103,13 @@ theorem card_cent_w_le (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_rec
     exact Subgroup.mul_mem_sup hv hc
   have h1 : Nat.card ↥(S1 S K₁ ⊓ (Wsub S U ⊓ centralizer ({w} : Set G))) ≤ 2 * 2 ^ k :=
     (Subgroup.card_le_of_le hsub).trans (hs.card_V_sup_z hII hq hrec hk)
-  have h2 := Basic.card_mul_relIndex_of_le (A := S1 S K₁ ⊓ (Wsub S U ⊓ centralizer ({w} : Set G)))
+  have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := S1 S K₁ ⊓ (Wsub S U ⊓ centralizer ({w} : Set G)))
     (B := Wsub S U ⊓ centralizer ({w} : Set G)) inf_le_right
   have h3 : (S1 S K₁ ⊓ (Wsub S U ⊓ centralizer ({w} : Set G))).relIndex
       (Wsub S U ⊓ centralizer ({w} : Set G)) =
         (S1 S K₁).relIndex (Wsub S U ⊓ centralizer ({w} : Set G)) := Subgroup.inf_relIndex_right _ _
   have h4 : (S1 S K₁).relIndex (Wsub S U ⊓ centralizer ({w} : Set G)) ≤ (S1 S K₁).relIndex S :=
-    Subgroup.relIndex_le_of_le_right hCS (Basic.relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_right hCS (relIndex_ne_zero_of_finite' _ _)
   have h5 : (S1 S K₁).relIndex S ≤ 2 := hs.fused.p66.2.1.1
   rw [h3] at h2
   calc Nat.card ↥(Wsub S U ⊓ centralizer ({w} : Set G))
@@ -118,7 +125,7 @@ theorem W₂V₂_le_C (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z 
   apply sup_le
   · intro a ha
     exact Subgroup.mem_inf.2 ⟨hs.W₂_le_W hII hq ha,
-      Subgroup.mem_centralizer_iff.2 (fun y hy => Basic.cyclic_comm hs.W₂_max.2.1 y hy a ha)⟩
+      Subgroup.mem_centralizer_iff.2 (fun y hy => commute_of_isCyclic hs.W₂_max.2.1 y hy a ha)⟩
   · intro b hb
     exact Subgroup.mem_inf.2 ⟨hs.V₂_le_W hII hq hb,
       Subgroup.mem_centralizer_iff.2 (fun y hy => hcomm y hy b hb)⟩
@@ -127,14 +134,14 @@ theorem card_W₂V₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W
     Nat.card ↥W₂ * Nat.card ↥(Vof S K₂ W₁) ≤ 2 * Nat.card ↥(W₂ ⊔ Vof S K₂ W₁) := by
   have hcomm : ∀ a ∈ W₂, ∀ b ∈ Vof S K₂ W₁, a * b = b * a :=
     fun a ha b hb => hs.Q_comm_P hII (Or.inr rfl) a (hs.W₂_le_Q₂ ha) b hb.2
-  have h1 := M.card_sup_mul_card_inf (A := W₂) (B := Vof S K₂ W₁) (M.le_normalizer_of_commute hcomm)
+  have h1 := M.card_sup_mul_card_inf (A := W₂) (B := Vof S K₂ W₁) (le_normalizer_of_elementwise_commute hcomm)
   have hle2 : W₂ ⊓ Vof S K₂ W₁ ≤ zpowers z := by
     intro x hx
     have : x ∈ Qof S K₁ ⊓ Qof S K₂ := ⟨hs.P₂_le_Q₁ hII hx.2.2, hs.W₂_le_Q₂ hx.1⟩
     rwa [hs.Q_inf_Q hII] at this
   have h2 : Nat.card ↥(W₂ ⊓ Vof S K₂ W₁) ≤ 2 := by
     have := Subgroup.card_le_of_le hle2
-    rwa [M.card_zpowers_of_sq hs.z_sq hs.z_ne] at this
+    rwa [card_zpowers_of_sq hs.z_sq hs.z_ne] at this
   calc Nat.card ↥W₂ * Nat.card ↥(Vof S K₂ W₁)
       = Nat.card ↥(W₂ ⊔ Vof S K₂ W₁) * Nat.card ↥(W₂ ⊓ Vof S K₂ W₁) := h1.symm
     _ ≤ Nat.card ↥(W₂ ⊔ Vof S K₂ W₁) * 2 := Nat.mul_le_mul_left _ h2
@@ -147,12 +154,12 @@ theorem card_cent_W₂_le (_hII : II4_4_4_center) (_hq : II4_4_quat)
   have hle : conjugate (Wsub S U ⊓ centralizer (W₂ : Set G)) h ≤
       Wsub S U ⊓ centralizer ({w} : Set G) := by
     intro x hx
-    have hx' : h * x * h⁻¹ ∈ Wsub S U ⊓ centralizer (W₂ : Set G) := mem_conjugate_iff.1 hx
+    have hx' : h * x * h⁻¹ ∈ Wsub S U ⊓ centralizer (W₂ : Set G) := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have hxW : x ∈ Wsub S U := ((Subgroup.mem_normalizer_iff.1 hs.h_W) x).2 hx'.1
     refine Subgroup.mem_inf.2 ⟨hxW, Subgroup.mem_centralizer_iff.2 (fun y hy => ?_)⟩
     have hy' : y = w := Set.mem_singleton_iff.1 hy
     rw [hy']
-    have hwW₂ : h * w * h⁻¹ ∈ W₂ := mem_conjugate_iff.1 hw
+    have hwW₂ : h * w * h⁻¹ ∈ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw
     have key := (Subgroup.mem_centralizer_iff.1 hx'.2) (h * w * h⁻¹) hwW₂
     have e1 : h * w * h⁻¹ * (h * x * h⁻¹) = h * (w * x) * h⁻¹ := by group
     have e2 : h * x * h⁻¹ * (h * w * h⁻¹) = h * (x * w) * h⁻¹ := by group
@@ -169,7 +176,7 @@ theorem k_eq_two_of_e2 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_rec
   have hWc : IsCyclic ↥(conjugate W₂ h) := by
     rw [conjugate_eq_comap]
     exact Basic.cyclic_comap_conj _ hs.W₂_max.2.1 h
-  obtain ⟨w, hwW, hgen⟩ := Basic.exists_generator_of_cyclic hWc
+  obtain ⟨w, hwW, hgen⟩ := exists_eq_zpowers_of_isCyclic hWc
   have hwn : w ∉ S1 S K₁ := by
     intro hw
     refine hs.false_of_W₂h_le_S1 hII hq hrec hq2 ?_
@@ -178,8 +185,8 @@ theorem k_eq_two_of_e2 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_rec
   have hwS : w ∈ S := (hs.W₂h_le_W hII hq hwW).1
   have hVw : conjugate (Vof S K₁ W₂) h ≤ zpowers w := by
     intro x hx
-    have hx' : h * x * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 hx
-    have : x ∈ conjugate W₂ h := mem_conjugate_iff.2 hx'.1
+    have hx' : h * x * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
+    have : x ∈ conjugate W₂ h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 hx'.1
     rwa [hgen] at this
   have hα := hs.card_W₂V₂ hII
   have hβ := hs.card_cent_W₂_le hII hq hwW

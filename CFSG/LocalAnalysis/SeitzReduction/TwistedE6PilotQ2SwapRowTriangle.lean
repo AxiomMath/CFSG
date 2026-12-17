@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapBasic
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapTriangle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -17,18 +21,10 @@ section Overlap
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_sup_eq_inf_coverTriangle (X Y : Subgroup G) :
-    centralizer ((X ⊔ Y : Subgroup G) : Set G) =
-      centralizer (X : Set G) ⊓ centralizer (Y : Set G) :=
-  le_antisymm
-    (le_inf (centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-      (centralizer_le (SetLike.coe_subset_coe.2 le_sup_right)))
-    F4Pilot.centralizer_inf_centralizer_le_centralizer_sup
-
 theorem perfectCore_centralizerPerfectCore_inf_coverTriangle [Finite G] (X Y : Subgroup G) :
     perfectCore (centralizerPerfectCore X ⊓ centralizer (Y : Set G)) =
       centralizerPerfectCore (X ⊔ Y) := by
-  rw [centralizerPerfectCore_def (X ⊔ Y), centralizer_sup_eq_inf_coverTriangle,
+  rw [centralizerPerfectCore_def (X ⊔ Y), centralizer_sup_eq_inf,
     centralizerPerfectCore_def X]
   refine le_antisymm (perfectCore_mono (inf_le_inf_right _ (perfectCore_le _)))
     (le_perfectCore_of_perfect (le_inf ?_ ((perfectCore_le _).trans inf_le_right))
@@ -47,7 +43,7 @@ theorem SwapCover.diag_mem_perfectCore_coverTriangle [Finite G] (h : SwapCover t
   set P : Subgroup G := ((h.piece Y).subgroupOf h.Kc).map (swapDiagHom h.le_centralizer) with hP
   have hPp : ⁅P, P⁆ = P := by
     rw [hP, ← map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self (h.piece_le Y) (h.commutator_piece Y)]
+      commutator_subgroupOf_self (h.piece_le Y) (h.commutator_piece Y)]
   have hPle : P ≤ D ⊓ centralizer (Y : Set G) := by
     rintro _ ⟨k, hk, rfl⟩
     exact h.diag_mem_inf hYt (mem_subgroupOf.1 hk)
@@ -92,7 +88,7 @@ theorem SwapCover.piece_eq_or_eq_conj_coverTriangle [Finite G] (h : SwapCover t 
   E6Pilot.swapEq_or_eq_conj ((map_mono (h.piece_le Y)).trans (h.map_le_centralizer_piece Y))
     ((map_mono (h'.piece_le Y')).trans (h'.map_le_centralizer_piece Y')) hsup
     (h.commutator_piece Y) (by rw [← map_commutator, h.commutator_piece])
-    (h'.commutator_piece Y') hne hqs (dichotomy_map_conj' t hqs)
+    (h'.commutator_piece Y') hne hqs (E6Pilot.dichotomy_map_conj t hqs)
 
 theorem SwapCover.map_le_centralizer_of_eq_piece_coverTriangle (h : SwapCover t T D E)
     {A B Fa Fb : Subgroup G} (ha : Fa = h.piece A) (hb : Fb = h.piece B) :
@@ -370,7 +366,7 @@ theorem exists_swapFactors_of_swapCover_triangle (hL : IsSimpleGroup L) (htt : t
     · exact h₁.exists_mem_piece_diag_eq_perfectCore_coverTriangle hN₁₃ hX₃t
     · exact h₂'.exists_mem_piece_diag_eq_perfectCore_coverTriangle hN₂₃ hX₃t
   have hgen' : ⨆ k, O k = L := by
-    rw [E8Pilot.iSup_fin_three_subgroup]
+    rw [iSup_fin_three_subgroup]
     exact hgen
   obtain ⟨hq'', h₁₂', hδL, hsurjL⟩ :=
     SeitzQ2.isQuasisimple_iSup_of_diag hL F O hcomm hperf hδ hsurjO hgen'
@@ -378,7 +374,7 @@ theorem exists_swapFactors_of_swapCover_triangle (hL : IsSimpleGroup L) (htt : t
   have hE₁₂ := h₁.centralizerPerfectCore_sup_eq_coverTriangle htt h₂₁ hX₂t hX₂o
   have hE₁₃ := h₁.centralizerPerfectCore_sup_eq_coverTriangle htt h₃₁ hX₃t hX₃o
   have hE₂₃ := h₂'.centralizerPerfectCore_sup_eq_coverTriangle htt h₃₂ hX₃t hX₃o
-  rw [E8Pilot.iSup_fin_three_subgroup, Subgroup.map_sup, Subgroup.map_sup, hE₁₂, hE₁₃, hE₂₃]
+  rw [iSup_fin_three_subgroup, Subgroup.map_sup, Subgroup.map_sup, hE₁₂, hE₁₃, hE₂₃]
   exact E8Pilot.sup_three_sup_three_subgroup _ _ _ _ _ _
 
 theorem exists_swapFactors_unique_of_swapCover_triangle {P : Type} [Group P] [Finite P]
@@ -417,7 +413,7 @@ theorem exists_swapFactors_unique_of_swapCover_triangle {P : Type} [Group P] [Fi
         g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have hL := SeitzQ2.isSimpleGroup_of_seitzSetting hset
-  have htL := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htL := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨G₁, hq'', h₁₂', hδ, hsurj, hspan⟩ := exists_swapFactors_of_swapCover_triangle hL htt
     htL h₁ h₂ h₃ hX₁L hX₂L hX₃L hX₁o hX₂o hX₃o h₂₁ h₃₁ h₁₂ h₃₂ h₁₃ h₂₃ hZ₁ hS₁₂ hS₁₃ hS₂₃ hq₁₂
     hq₁₃ hq₂₃ hq'₁₂ hq'₁₃ hq'₂₃ hqq' hgen
@@ -444,7 +440,7 @@ theorem exists_swapFactors_unique_of_swapCover_triangle {P : Type} [Group P] [Fi
     · exact hcen (((perfectCore_le _).trans inf_le_left).trans hD₂)
         ((perfectCore_le _).trans inf_le_right)
   · fin_cases k <;> exact perfectCore_perfect _
-  · rw [E8Pilot.iSup_fin_three_subgroup]
+  · rw [iSup_fin_three_subgroup]
     exact hgen
   · rw [hspan]
     fin_cases k

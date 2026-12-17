@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.W67.Section6.Core62D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -55,7 +59,7 @@ theorem le_sup_of_conj_mem {N K₀ : Subgroup G} {J : G} (hJ : orderOf J = 2) (h
   have hc1 : Nat.card (Subgroup.zpowers J) = 2 ^ (Nat.card K).factorization 2 := by
     rw [hK2, pow_one, Nat.card_zpowers, hJ]
   have hc2 : Nat.card (Subgroup.zpowers (n * J * n⁻¹)) = 2 ^ (Nat.card K).factorization 2 := by
-    rw [hK2, pow_one, Nat.card_zpowers, orderOf_conj_mul, hJ]
+    rw [hK2, pow_one, Nat.card_zpowers, Monster.GMS.orderOf_conj_aux, hJ]
   obtain ⟨ℓ, hℓK, hℓ⟩ := exists_conj_of_sylowIn (Subgroup.zpowers_le.mpr hnJ)
     (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_right (Subgroup.mem_zpowers J))) hc2 hc1
   have h1 : (ℓ * n) * J * (ℓ * n)⁻¹ = J := by
@@ -63,8 +67,8 @@ theorem le_sup_of_conj_mem {N K₀ : Subgroup G} {J : G} (hJ : orderOf J = 2) (h
       rw [hℓ]
       exact conj_mem_cj (Subgroup.mem_zpowers _)
     have ho : orderOf (ℓ * (n * J * n⁻¹) * ℓ⁻¹) = 2 := by
-      rw [orderOf_conj_mul, orderOf_conj_mul, hJ]
-    have := eq_of_mem_of_cyclic_of_orderOf_two (Subgroup.isCyclic_zpowers J) hmem
+      rw [Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux, hJ]
+    have := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic (Subgroup.isCyclic_zpowers J) hmem
       (Subgroup.mem_zpowers J) ho hJ
     calc (ℓ * n) * J * (ℓ * n)⁻¹ = ℓ * (n * J * n⁻¹) * ℓ⁻¹ := by group
       _ = J := this
@@ -99,7 +103,7 @@ theorem normalizer_le_normalizer_centralizer' (Q : Subgroup G) :
     Subgroup.normalizer (Q : Set G) ≤
       Subgroup.normalizer ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
   intro g hg
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro c hc
   rw [Subgroup.mem_centralizer_iff]
   intro q hq
@@ -110,16 +114,6 @@ theorem normalizer_le_normalizer_centralizer' (Q : Subgroup G) :
   calc q * (g * c * g⁻¹) = g * ((g⁻¹ * q * g) * c) * g⁻¹ := by group
     _ = g * (c * (g⁻¹ * q * g)) * g⁻¹ := by rw [this]
     _ = g * c * g⁻¹ * q := by group
-
-omit [Finite G] in
-theorem comm_of_inv {Q : Subgroup G} {J : G} (hJQ : ∀ q ∈ Q, J * q * J⁻¹ = q⁻¹) :
-    ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hJQ _ (Q.mul_mem ha hb)
-  have h2 : J * (a * b) * J⁻¹ = (J * a * J⁻¹) * (J * b * J⁻¹) := by group
-  rw [h2, hJQ a ha, hJQ b hb] at h1
-  have h3 : (b * a)⁻¹ = (a * b)⁻¹ := by rw [mul_inv_rev, h1]
-  exact (inv_injective h3).symm
 
 namespace Hyp62
 
@@ -142,7 +136,7 @@ theorem eq_one_of_inv {A : Subgroup G} (hA : IsPGroup r A) {t u : G} (ht2 : t * 
     have e : v * b * v⁻¹ = u * (t * b * t⁻¹) * u⁻¹ := by rw [hv]; group
     rw [e, htA b hb, hua _ (A.inv_mem hb)]
   have hvN : v ∈ Subgroup.normalizer (A : Set G) :=
-    JT.mem_normalizer_of_conj_mem fun b hb => by rw [hvA b hb]; exact A.inv_mem hb
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun b hb => by rw [hvA b hb]; exact A.inv_mem hb
   have hv2C : v ^ 2 ∈ Subgroup.centralizer (A : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
@@ -254,11 +248,11 @@ theorem false_of_inv (T : Sylow r G) {Q : Subgroup G} (hQr : IsPGroup r Q) (hQ1 
     (hJQ : ∀ q ∈ Q, J * q * J⁻¹ = q⁻¹) (hweak : WeaklyClosedIn (T : Subgroup G) Q)
     (hP₀Q : P₀ ≤ Subgroup.normalizer (Q : Set G))
     (hCQ : ∀ g ∈ Subgroup.centralizer (Q : Set G), orderOf g = r → g ∈ Q) : False := by
-  have hab := comm_of_inv hJQ
+  have hab := abelian_of_inverts hJQ
   have htop := hallPResidual_normalizer_eq_top h.perfect T hweak
     (Or.inl (engelSymbol_eq_one_of_comm h.three_le hab))
   have hJN : J ∈ Subgroup.normalizer (Q : Set G) :=
-    JT.mem_normalizer_of_conj_mem fun q hq => by rw [hJQ q hq]; exact Q.inv_mem hq
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun q hq => by rw [hJQ q hq]; exact Q.inv_mem hq
   set N := Subgroup.normalizer (Q : Set G) with hN
   set C := Subgroup.centralizer (Q : Set G) with hC
   have hCN : C ≤ N := Subgroup.centralizer_le_normalizer _

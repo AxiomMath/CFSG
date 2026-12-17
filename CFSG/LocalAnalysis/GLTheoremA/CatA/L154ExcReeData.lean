@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcReeInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -134,8 +135,8 @@ theorem l154_ree_setup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gro
       LargeEvenInduces θ (indRel p S x) (MulAut.conj s) ∧ LargeEvenInduces θ (indRel p S y) φ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hxN := l154_mem_normalizer_of_normal hSn x
-  have hyN := l154_mem_normalizer_of_normal hSn y
+  have hxN := CFSG.normalizer_of_normal hSn x
+  have hyN := CFSG.normalizer_of_normal hSn y
   obtain ⟨a, K, _, _, _, ha, hK, ⟨θ⟩⟩ := l154_ree_gammaModel hQ
   have hZ : Subgroup.center (ReeTag.F4.reeGamma K a) = ⊥ :=
     ReeTag.large_Ree_fixed_group_center_trivial a K hK
@@ -149,7 +150,7 @@ theorem l154_ree_setup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gro
   have hindx : LargeEvenInduces θ (indRel p S x) (MulAut.conj (θ t)) :=
     (MI.induces_indRel_iff hxN θ).2 hconj.symm
   have hβp : MulAut.conj (θ t) ^ p = 1 := by
-    rw [← hconj, ← map_pow, l154_indAut_pow_eq_one hxN hxp, map_one]
+    rw [← hconj, ← map_pow, FP.indAut_pow_eq_one hxN hxp, map_one]
   have hβ1 : MulAut.conj (θ t) ≠ 1 := by
     intro h1
     rw [h1] at hindx
@@ -162,7 +163,7 @@ theorem l154_ree_setup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gro
       φ = MulAut.congr θ (MI.indAut p S y hyN) := ⟨_, rfl⟩
   have hindy : LargeEvenInduces θ (indRel p S y) φ := (MI.induces_indRel_iff hyN θ).2 hφdef
   have hφp : φ ^ p = 1 := by
-    rw [hφdef, ← map_pow, l154_indAut_pow_eq_one hyN hyp, map_one]
+    rw [hφdef, ← map_pow, FP.indAut_pow_eq_one hyN hyp, map_one]
   have hφout : ∀ g, φ ≠ MulAut.conj g := by
     intro g hg
     have hin : MI.indAut p S y hyN ∈ OuterAutomorphisms.inner (PSimple p S) :=

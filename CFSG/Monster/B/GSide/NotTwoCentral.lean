@@ -42,18 +42,14 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -61,7 +57,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -70,10 +65,7 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
 public import Certificates.Certificate3124
 public import Certificates.Certificate3125
 public import Certificates.Certificate3126
@@ -90,50 +82,39 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3027
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -151,32 +132,10 @@ section Transport
 
 variable {M N : Type*} [Group M] [Group N] {f : M →* N}
 
-theorem map_center_map_subtype (hf : Function.Injective f) (X : Subgroup M) :
-    ((Subgroup.center X).map X.subtype).map f =
-      (Subgroup.center (X.map f)).map (X.map f).subtype := by
-  let e : X ≃* X.map f := X.equivMapOfInjective f hf
-  have hcomp : f.comp X.subtype = (X.map f).subtype.comp e.toMonoidHom := by
-    ext x
-    rfl
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, ← Subgroup.map_center_eq e]
-  rfl
-
 theorem map_centerInfCommutator (hf : Function.Injective f) (X : Subgroup M) :
     (centerInfCommutator X).map f = centerInfCommutator (X.map f) := by
   rw [centerInfCommutator, centerInfCommutator, Subgroup.map_inf_eq _ _ f hf,
     Subgroup.map_commutator, map_center_map_subtype hf]
-
-theorem map_centralizer_singleton (hf : Function.Injective f) (b : M) :
-    (Subgroup.centralizer {b}).map f = f.range ⊓ Subgroup.centralizer {f b} := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    exact (Subgroup.mem_centralizer_singleton_iff.1 hx).map f
-  · rintro ⟨⟨x, rfl⟩, hy⟩
-    refine ⟨x, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_), rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hy
 
 end Transport
 
@@ -203,7 +162,7 @@ theorem not_isConj_of_center_eq_four {G : Type*} [Group G] [Finite G] (P : Sylow
   rw [inv_inv, hg] at hn'
   have hm : n⁻¹ ∈ Subgroup.normalizer ((P : Subgroup G) : Set G) := Subgroup.inv_mem _ hn
   have hmd : n⁻¹ * d * n⁻¹⁻¹ = r := by rw [inv_inv, hn']
-  obtain ⟨hmrP, hmrc⟩ := NotTwoCentral.conj_mem_center_of_mem_normalizer hm (hmemZ r hr).1
+  obtain ⟨hmrP, hmrc⟩ := conj_mem_center_of_mem_normalizer hm (hmemZ r hr).1
     (hmemZ r hr).2
   have hmrZ : n⁻¹ * r * n⁻¹⁻¹ ∈ ({1, d, r, d * r} : Set G) := by
     rw [← hZ]
@@ -296,7 +255,7 @@ theorem mem_dH_iff_iotaPsi (y : vStab cv0) : y ∈ dH ψ ↔ IsConj d (iotaPsi �
 theorem inf_centralizer_iotaPsi (b : vStab cv0) :
     Subgroup.centralizer {d} ⊓ Subgroup.centralizer {iotaPsi ψ b} =
       (Subgroup.centralizer {b}).map (iotaPsi ψ) := by
-  rw [map_centralizer_singleton (iotaPsi_injective ψ), range_iotaPsi]
+  rw [LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective (iotaPsi_injective ψ), range_iotaPsi]
 
 theorem map_le_centralizer_iotaPsi (Y : Subgroup (vStab cv0)) :
     Y.map (iotaPsi ψ) ≤ Subgroup.centralizer {d} :=
@@ -401,12 +360,6 @@ theorem mul_self_of_isConj_gen {M N : Type*} [Group M] [Group N] {f : M →* N}
 theorem map_sq_eq_one_gen {M N : Type*} [Group M] [Group N] (f : M →* N) {b : M}
     (hb : b ^ 2 = 1) : f b ^ 2 = 1 := by
   rw [← map_pow, hb, map_one]
-
-theorem map_le_centralizer_gen {M N : Type*} [Group M] [Group N] (f : M →* N) {X : Subgroup M}
-    {b : M} (hX : X ≤ Subgroup.centralizer {b}) : X.map f ≤ Subgroup.centralizer {f b} := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact Subgroup.mem_centralizer_singleton_iff.2
-    ((Subgroup.mem_centralizer_singleton_iff.1 (hX hx)).map f)
 
 theorem map_mul_gen {M N : Type*} [Group M] [Group N] (f : M →* N) {c : M} {d : N}
     (hc : f c = d) (u : M) : f (c * u) = d * f u := by

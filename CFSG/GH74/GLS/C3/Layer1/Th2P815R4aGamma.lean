@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2ConnCentral
 public import CFSG.GH74.GLS.C3.Layer1.Th2ConnRows
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +54,7 @@ theorem r4a_centralW [Finite G] {x y : G} {K T S M B : Subgroup G}
     exact Subgroup.mem_centralizer_iff.1 (zpowers_le.2 hxCent hb) p hp
   have hPxinf : P ⊓ zpowers x = ⊥ := by
     refine eq_bot_iff.2 fun z hz => ?_
-    rcases mem_zpowers_two hx2 hz.2 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hx2 hz.2 with rfl | rfl
     · exact one_mem _
     · exact False.elim (hxP hz.1)
   have hWel : CFSG.IsElementaryAbelian 2 ↥(P ⊔ zpowers x) :=
@@ -69,7 +70,7 @@ theorem r4a_centralW [Finite G] {x y : G} {K T S M B : Subgroup G}
     intro p hp
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
-    obtain ⟨p', hp', q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hPQ.comm hr
+    obtain ⟨p', hp', q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hPQ.comm hr
     have h1 : p * p' = p' * p := (C3.Layer1.Back.forall_of_isElementaryAbelian hPel).1 p hp p' hp'
     have h2 : p * q = q * p := hPQ.comm p hp q hq
     calc (p' * q) * p = p' * (q * p) := by group
@@ -80,7 +81,7 @@ theorem r4a_centralW [Finite G] {x y : G} {K T S M B : Subgroup G}
   have hxCentR : x ∈ Subgroup.centralizer (R : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hPQ.comm hr
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hPQ.comm hr
     have hxp : x * p = p * x := (hPQ.comm p hp x hxQ).symm
     have hxq : x * q = q * x := (Subgroup.mem_centralizer_singleton_iff.1 hq.2.1).symm
     calc (p * q) * x = p * (q * x) := by group

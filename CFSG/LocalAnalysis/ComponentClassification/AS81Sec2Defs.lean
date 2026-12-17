@@ -366,3 +366,38 @@ structure Sec2Q (G : Type) [Group G] [Finite G] (A R : Subgroup G) (g : G)
     S.Mbar.map S.O.subtype = timmesfeldOmega S.q → IsSporadic G .Suz
 
 end CFSG.ComponentClassification.AS81
+
+end
+
+namespace CFSG.ComponentClassification.AS81.Sec2
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem normalizer_le_normalizer_sec2P (E : Subgroup G) :
+    normalizer (E : Set G) ≤ normalizer (sec2P E : Set G) := by
+  have := CFSG.pCore_normal (p := 2) (G := ↥(normalizer (E : Set G)))
+  exact le_normalizer_map_subtype' _ _
+
+end CFSG.ComponentClassification.AS81.Sec2
+
+namespace CFSG.ComponentClassification.AS81.Sec2
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem sec2P_le (E : Subgroup G) : sec2P E ≤ normalizer (E : Set G) :=
+  ABGTheoremB.pCoreIn_le 2 _
+
+end CFSG.ComponentClassification.AS81.Sec2
+
+namespace CFSG.ComponentClassification.AS81.Sec2
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem sec2K_le_normalizer (E : Subgroup G) :
+    sec2K E ≤ normalizer (sec2P E : Set G) :=
+  (closure_le _).mpr fun _ hx => hx.1
+
+end CFSG.ComponentClassification.AS81.Sec2

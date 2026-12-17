@@ -150,11 +150,6 @@ variable {M V Q P H : Subgroup G} {n f : ℕ}
   {ψ : (Fin n ⊕ Fin n → GaloisField 2 f) ≃+ Additive ↥(wOf V H)}
   {a : Fin n ⊕ Fin n → GaloisField 2 f} {T : Subgroup ↥(StatedSp n (GaloisField 2 f))}
 
-theorem bigRI_psi_injective {u v : Fin n ⊕ Fin n → GaloisField 2 f}
-    (h : ((Additive.toMul (ψ u) : ↥(wOf V H)) : G) = ((Additive.toMul (ψ v) : ↥(wOf V H)) : G)) :
-    u = v :=
-  ψ.injective (Additive.toMul.injective (Subtype.ext h))
-
 theorem bigRI_spFix_le_range [Finite G] (hH : BigEndHyp M V Q P H)
     (hNat : BigNatCfg V H hH.setup.mc.toMinCex.V_le_H Φ ψ) (ha : a ≠ 0)
     (hT : CaseM.IsTransGroup a T) (hTV : T.map Φ.toMonoidHom = Vy V H)

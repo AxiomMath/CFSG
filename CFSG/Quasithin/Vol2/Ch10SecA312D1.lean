@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312C2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,35 +25,7 @@ theorem exists_mul_ne {S : Type*} [Group S] [Nontrivial S]
     exact hne ⟨y, x, hxy⟩
   exact (top_ne_bot : (⊤ : Subgroup S) ≠ ⊥) (h.symm.trans h1)
 
-theorem center_eq_bot {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ⁅(⊤ : Subgroup S), ⊤⁆ = (⊤ : Subgroup S)) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h1 | h1
-  · exact h1
-  · obtain ⟨a, b, hab⟩ := exists_mul_ne h
-    have hb : b ∈ Subgroup.center S := by rw [h1]; exact Subgroup.mem_top b
-    exact absurd (Subgroup.mem_center_iff.mp hb a) hab
-
-theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e.symm z ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g => by
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hz (e g)
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot, ← e.apply_symm_apply z, hz', map_one]
-
 variable {X : Type} [Group X] {B₁ B₂ : Subgroup X}
-
-theorem le_normalizer_of_commutator_le (hc : ⁅B₁, B₂⁆ ≤ B₁) :
-    B₂ ≤ Subgroup.normalizer (B₁ : Set X) := by
-  have hcB : ∀ y ∈ B₂, ∀ b ∈ B₁, y * b * y⁻¹ ∈ B₁ := fun y hy b hb => by
-    have h1 : y * b * y⁻¹ * b⁻¹ ∈ B₁ :=
-      hc (Subgroup.commutator_comm B₂ B₁ ▸ Subgroup.commutator_mem_commutator hy hb)
-    simpa using B₁.mul_mem h1 hb
-  exact fun y hy => Subgroup.mem_normalizer_iff.mpr fun b => ⟨fun hb => hcB y hy b hb, fun hb => by
-    simpa [mul_assoc] using hcB y⁻¹ (B₂.inv_mem hy) _ hb⟩
 
 theorem inf_le_pCoreOf (hc : ⁅B₁, B₂⁆ ≤ pCoreOf 2 B₂) (hZ : Subgroup.center (ModO2 B₂) = ⊥) :
     B₁ ⊓ B₂ ≤ pCoreOf 2 B₂ := by
@@ -79,15 +54,15 @@ theorem card_mul_card_modO2_dvd [Finite X] (hc : ⁅B₁, B₂⁆ ≤ pCoreOf 2 
     (e : ModO2 B₁ ≃* ModO2 B₂) (hZ : Subgroup.center (ModO2 B₁) = ⊥) :
     Nat.card B₁ * Nat.card (ModO2 B₁) ∣ Nat.card X := by
   have hN : B₂ ≤ Subgroup.normalizer (B₁ : Set X) :=
-    le_normalizer_of_commutator_le (hc.trans (inf_le_left.trans (Subgroup.map_subtype_le _)))
+    le_normalizer_of_commutator_le_self (hc.trans (inf_le_left.trans (Subgroup.map_subtype_le _)))
   have hD : B₁ ⊓ B₂ ≤ pCoreOf 2 B₂ :=
-    inf_le_pCoreOf (hc.trans inf_le_right) (center_eq_bot_of_mulEquiv e hZ)
+    inf_le_pCoreOf (hc.trans inf_le_right) (center_eq_bot_congr e hZ)
   have h4 : Nat.card ↥(pCoreOf 2 B₂) = Nat.card (CFSG.pCore 2 ↥B₂) := by
     rw [pCoreOf, Subgroup.card_map_of_injective B₂.subtype_injective]
   obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hD
   have h5 : Nat.card ↥(B₂ ⊔ B₁) = Nat.card B₁ * Nat.card (ModO2 B₁) * m := by
     apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := ↥(B₁ ⊓ B₂)))
-    rw [A312C.card_sup_mul_card_inf hN,
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hN,
       (CFSG.pCore 2 ↥B₂).card_eq_card_quotient_mul_card_subgroup, ← Nat.card_congr e.toEquiv,
       ← h4, hm]
     ring
@@ -106,6 +81,6 @@ theorem card_mul_dvd_of_hom [Finite X] (hB₁ : ⁅B₁, B₁⁆ = B₁)
   let f := Vol2Native.A312L.modO2EquivOfHom (exists_mul_ne hperf) g hg hk
   have : IsSimpleGroup (ModO2 B₁) := f.isSimpleGroup
   rw [← Nat.card_congr f.toEquiv]
-  exact card_mul_card_modO2_dvd hc e (center_eq_bot (perfect_modO2 hB₁))
+  exact card_mul_card_modO2_dvd hc e (center_eq_bot_of_commutator_eq_top (perfect_modO2 hB₁))
 
 end CFSG.Quasithin.Vol2.Ch10.A312D

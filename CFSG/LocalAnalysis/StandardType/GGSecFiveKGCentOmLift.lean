@@ -89,17 +89,6 @@ theorem conj_longRoot_eq_of_forall_lift {n : ℕ} {K : Type} [Field K] (hn : 3 �
     exact congrArg ψ (hS σ ⟨d, hd, hσ⟩ (Multiplicative.toAdd c))
   exact eq_self_of_map_le hψ htJ hconj (hKC1 β hβ hcent) (by rw [hRG]; exact ⟨_, rfl⟩)
 
-private theorem kgcDiag_mul_eq_one_of_fix_longRoot {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n)
-    {σ : spinGroup (quadPlus n K)} (hσ : σ ∈ ggTorus (plusDatum n K hn)) {i j : Fin n}
-    (hij : i ≠ j) (s t : Bool)
-    (h : σ * (plusFrame n K hn).longRoot hij s t (.ofAdd 1) * σ⁻¹ =
-      (plusFrame n K hn).longRoot hij s t (.ofAdd 1)) :
-    kgcDiag σ (kgcIdx i s) * kgcDiag σ (kgcIdx j t) = 1 := by
-  rw [StdPosD.conj_longRoot_of_smul (plusFrame n K hn) hij s t
-    (spinAction_vec_eq_kgcDiag_smul hn hσ i s) (spinAction_vec_eq_kgcDiag_smul hn hσ j t),
-    mul_one] at h
-  exact Multiplicative.ofAdd.injective ((plusFrame n K hn).longRoot_injective hij s t h)
-
 theorem kgcFixedIdx_of_mem_centralizer {n : ℕ} {K : Type} [Field K] [CharP K 2] (hn : 3 ≤ n)
     {G : Type*} [Group G] {D : Subgroup G} {ψ : spinGroup (quadPlus n K) →* G}
     (hψ : Function.Injective ψ)
@@ -110,7 +99,7 @@ theorem kgcFixedIdx_of_mem_centralizer {n : ℕ} {K : Type} [Field K] [CharP K 2
   refine (kgcFixedIdx_iff hn hLT a true).mpr fun σ hσ => ?_
   have hfix : ∀ r : Bool, kgcDiag σ (kgcIdx a true) * kgcDiag σ (kgcIdx b r) = 1 := fun r => by
     obtain ⟨d, hd, hσd⟩ := id hσ
-    refine kgcDiag_mul_eq_one_of_fix_longRoot hn (hLT hσ) hab true r (hψ ?_)
+    refine kgcDiag_mul_eq_one_of_conj_longRoot hn (hLT hσ) hab true r (hψ ?_)
     rw [← hσd, mul_inv_eq_iff_eq_mul]
     exact Subgroup.mem_centralizer_iff.mp (h r) d hd
   have h1 : kgcDiag σ (.inl a) * kgcDiag σ (.inl b) = 1 := hfix true

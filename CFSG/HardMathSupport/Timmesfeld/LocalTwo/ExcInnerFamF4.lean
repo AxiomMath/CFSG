@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamE
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,23 +19,6 @@ theorem degCount_F4_ge_two {e : ℕ} (h : 2 ≤ degCount Tag.F4 e) :
   have h30 := le_thirty_of_degCount_pos (τ := Tag.F4) (e := e) (by simp) (by omega)
   have key : ∀ e ≤ 30, 2 ≤ degCount Tag.F4 e → e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by decide
   exact key e h30 h
-
-theorem degCount_F4_pos_of_dvd_ordF4 {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q) (hpq : ¬ p ∣ q)
-    (h : p ∣ ordF4 q) : 0 < degCount Tag.F4 (orderOf ((q : ℕ) : ZMod p)) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((q : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he]
-  have key : ∀ d ∈ degreesW Tag.F4, p ∣ q ^ d - 1 → 0 < degCount Tag.F4 e := by
-    intro d hd hdvd
-    have hed : e ∣ d := (dvd_pow_sub_one_iff_orderOf hq he).1 hdvd
-    exact List.length_pos_of_mem (List.mem_filter.2 ⟨hd, by simpa using hed⟩)
-  unfold ordF4 at h
-  simp only [hp.dvd_mul] at h
-  rcases h with ((((h | h) | h) | h) | h)
-  · exact absurd (hp.dvd_of_dvd_pow h) hpq
-  · exact key 12 (by decide) h
-  · exact key 8 (by decide) h
-  · exact key 6 (by decide) h
-  · exact key 2 (by decide) h
 
 
 

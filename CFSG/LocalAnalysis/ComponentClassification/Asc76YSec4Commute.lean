@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YLemma415
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma25
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Lemma29
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,32 +23,12 @@ theorem eq_of_isSylowOf_of_le {K P P' S : Subgroup G} (hS : IsPGroup 2 S)
   have h2 := hP'.eq_of_le (le_inf hP'S hP'.le) inf_le_right hM
   exact h1.symm.trans h2
 
-theorem frattini_ne_bot_of_mul_self {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (hxx : x * x ≠ 1) : frattini P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 P) := ⟨hP⟩
-  intro h
-  have h1 := CFSG.pth_power_mem_frattini_of_isPGroup (R := P) (p := 2) ⟨x, hx⟩
-  rw [h, mem_bot] at h1
-  apply hxx
-  have := congrArg Subtype.val h1
-  simpa [pow_two] using this
-
 theorem Assumption41.frattini_ne_bot (hΩ : Assumption41 Ω) {K R : Subgroup G} (hK : K ∈ Ω)
     (hR : IsSylowOf 2 R K) : frattini R ≠ ⊥ := by
   obtain ⟨U, hU⟩ := Assumption41.exists_rot hΩ hK hR
   obtain ⟨ρ, hρ, hρo⟩ := hU.exists_gen
-  exact frattini_ne_bot_of_mul_self hU.isPGroup (hU.le (hρ ▸ mem_zpowers ρ))
+  exact CGT.PushingUpLit.SolKNA.frattini_ne_bot_of_sq hU.isPGroup (hU.le (hρ ▸ mem_zpowers ρ))
     (hU.gen_mul_self_ne_one hρo)
-
-omit [Finite G] in
-theorem rightConjugate_le_of_mem {S P : Subgroup G} (hPS : P ≤ S) {s : G} (hs : s ∈ S) :
-    AschbacherTightEmbedding.rightConjugate P s ≤ S := by
-  intro x hx
-  rw [mem_rightConjugate_iff] at hx
-  have : x = s⁻¹ * (s * x * s⁻¹) * s := by group
-  rw [this]
-  exact mul_mem (mul_mem (inv_mem hs) (hPS hx)) hs
 
 theorem commute_of_sylow (hΩ : Assumption41 Ω) {S T₁ T₂ J₁ J₂ : Subgroup G} (hS : IsPGroup 2 S)
     (hJ₁ : J₁ ∈ Ω) (hJ₂ : J₂ ∈ Ω) (hT₁ : IsSylowOf 2 T₁ J₁) (hT₂ : IsSylowOf 2 T₂ J₂)
@@ -57,7 +38,7 @@ theorem commute_of_sylow (hΩ : Assumption41 Ω) {S T₁ T₂ J₁ J₂ : Subgro
   refine CFSG.ComponentClassification.Asc76X.lemma25 (Δ := Δ) hS (fun T hT => hT.1) ?_ ?_ ?_
     ?_ T₁ ⟨hT₁S, J₁, hJ₁, hT₁⟩ T₂ ⟨hT₂S, J₂, hJ₂, hT₂⟩ hne
   · rintro T ⟨hTS, J, hJ, hT⟩ s hs
-    exact ⟨rightConjugate_le_of_mem hTS hs, _, hΩ.conj_mem J hJ s, isSylowOf_rightConjugate hT s⟩
+    exact ⟨L26.rightConjugate_le_of_mem hTS hs, _, hΩ.conj_mem J hJ s, AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hT s⟩
   · rintro T ⟨-, J, hJ, hT⟩ T' ⟨-, J', hJ', hT'⟩
     exact Assumption41.card_sylow_eq hΩ hJ hJ' hT hT'
   · rintro T ⟨-, J, hJ, hT⟩
@@ -96,7 +77,7 @@ theorem eq_of_isRot_of_le (hΩ : Assumption41 Ω) {S K R R' V V' : Subgroup G} (
     (hK : K ∈ Ω) (hR : IsSylowOf 2 R K) (hV : IsDihedralRot V R) (hR' : IsSylowOf 2 R' K)
     (hV' : IsDihedralRot V' R') (hVS : V ≤ S) (hV'S : V' ≤ S) : V = V' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R'', hR'', hle⟩ := exists_isSylowOf_le (hS.to_le inf_le_left : IsPGroup 2 ↥(S ⊓ K))
+  obtain ⟨R'', hR'', hle⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (hS.to_le inf_le_left : IsPGroup 2 ↥(S ⊓ K))
     inf_le_right
   obtain ⟨U'', hU''⟩ := Assumption41.exists_rot hΩ hK hR''
   have h1 := eq_rot_of_le hΩ hK hR hV hR'' hU'' ((le_inf hVS (hV.le.trans hR.le)).trans hle)
@@ -118,8 +99,8 @@ theorem commute_of_rot (hΩ : Assumption41 Ω) {S U U' : Subgroup G} (hS : IsPGr
     exact (mem_centralizer_iff.mp (h hu) u' hu').symm
   · rintro V ⟨hVS, hV⟩ s hs
     obtain ⟨K, hK, R, hR, hrot⟩ := hV.exists_isDihedralRot hΩ
-    exact ⟨rightConjugate_le_of_mem hVS hs,
-      isRot_of (hΩ.conj_mem K hK s) (isSylowOf_rightConjugate hR s) (hrot.rightConjugate s)⟩
+    exact ⟨L26.rightConjugate_le_of_mem hVS hs,
+      isRot_of (hΩ.conj_mem K hK s) (AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hR s) (hrot.rightConjugate s)⟩
   · rintro V ⟨-, hV⟩ V' ⟨-, hV'⟩
     obtain ⟨K, hK, R, hR, hrot⟩ := hV.exists_isDihedralRot hΩ
     obtain ⟨K', hK', R', hR', hrot'⟩ := hV'.exists_isDihedralRot hΩ
@@ -130,7 +111,7 @@ theorem commute_of_rot (hΩ : Assumption41 Ω) {S U U' : Subgroup G} (hS : IsPGr
   · rintro V ⟨-, hV⟩
     obtain ⟨K, -, R, -, hrot⟩ := hV.exists_isDihedralRot hΩ
     obtain ⟨ρ, hρ, hρo⟩ := hrot.exists_gen
-    exact frattini_ne_bot_of_mul_self (hrot.isPGroup.to_le hrot.le) (hρ ▸ mem_zpowers ρ)
+    exact CGT.PushingUpLit.SolKNA.frattini_ne_bot_of_sq (hrot.isPGroup.to_le hrot.le) (hρ ▸ mem_zpowers ρ)
       (hrot.gen_mul_self_ne_one hρo)
   · rintro V ⟨hVS, hV⟩ V' ⟨hV'S, hV'⟩ hVV'
     obtain ⟨K, hK, R, hR, hrot⟩ := hV.exists_isDihedralRot hΩ
@@ -161,22 +142,6 @@ theorem isMulCommutative_sec4W (hΩ : Assumption41 Ω) {S : Subgroup G} (hS : Is
     exact commute_of_rot hΩ hS hU hU' hUS hU'S hu hu'
   exact ⟨⟨fun a b => Subtype.ext ((mem_centralizer_iff.mp (h a.2)) b b.2).symm⟩⟩
 
-omit [Finite G] in
-theorem rightConjugate_le_iff {A B : Subgroup G} {g : G} :
-    AschbacherTightEmbedding.rightConjugate A g ≤ B ↔
-      A ≤ AschbacherTightEmbedding.rightConjugate B g⁻¹ := by
-  constructor
-  · intro h a ha
-    rw [mem_rightConjugate_iff, inv_inv]
-    apply h
-    rw [mem_rightConjugate_iff]
-    simpa [mul_assoc] using ha
-  · intro h x hx
-    rw [mem_rightConjugate_iff] at hx
-    have := h hx
-    rw [mem_rightConjugate_iff, inv_inv] at this
-    simpa [mul_assoc] using this
-
 theorem rightConjugate_sec4W_le (hΩ : ∀ K ∈ Ω, ∀ g : G, rightConjugate K g ∈ Ω) (S : Subgroup G)
     (g : G) : AschbacherTightEmbedding.rightConjugate (sec4W Ω S) g ≤
       sec4W Ω (AschbacherTightEmbedding.rightConjugate S g) := by
@@ -184,10 +149,10 @@ theorem rightConjugate_sec4W_le (hΩ : ∀ K ∈ Ω, ∀ g : G, rightConjugate K
   refine iSup_le fun U => iSup_le fun hUS => iSup_le fun hU => ?_
   rw [← rightConjugate_le_iff]
   obtain ⟨K, hK, R, hR, hUR, hUc, hUi⟩ := hU
-  refine le_sec4W (rightConjugate_le_rightConjugate hUS g) ⟨rightConjugate K g, hΩ K hK g,
-    rightConjugate R g, ?_, rightConjugate_le_rightConjugate hUR g, ?_, ?_⟩
+  refine le_sec4W (AschbacherTheorem3.rightConjugate_le_rightConjugate hUS g) ⟨rightConjugate K g, hΩ K hK g,
+    rightConjugate R g, ?_, AschbacherTheorem3.rightConjugate_le_rightConjugate hUR g, ?_, ?_⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isSylowOf_rightConjugate hR g
+    exact AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hR g
   · obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U).mp hUc
     rw [← hρ, AschbacherTightEmbedding.rightConjugate, MonoidHom.map_zpowers]
     infer_instance
@@ -198,7 +163,7 @@ theorem rightConjugate_sec4W (hΩ : ∀ K ∈ Ω, ∀ g : G, rightConjugate K g 
       sec4W Ω (AschbacherTightEmbedding.rightConjugate S g) := by
   refine le_antisymm (rightConjugate_sec4W_le hΩ S g) ?_
   have h := rightConjugate_sec4W_le hΩ (AschbacherTightEmbedding.rightConjugate S g) g⁻¹
-  rw [rightConjugate_rightConjugate_inv, rightConjugate_le_iff, inv_inv] at h
+  rw [L26.rightConjugate_inv, rightConjugate_le_iff, inv_inv] at h
   exact h
 
 theorem le_normalizer_sec4W (hΩ : ∀ K ∈ Ω, ∀ g : G, rightConjugate K g ∈ Ω) (S : Subgroup G) :
@@ -214,15 +179,15 @@ theorem rot_le_sec4W (hΩ : Assumption41 Ω) {S J T V : Subgroup G} (hS : IsSylo
   set W := sec4W Ω S
   have hSN : IsSylowOf 2 S (normalizer (W : Set G)) :=
     hS.of_le (le_normalizer_sec4W hΩ.conj_mem S) le_top
-  obtain ⟨P, hP, hTP⟩ := exists_isSylowOf_le hT.isPGroup hTW
-  obtain ⟨k, hkN, hk⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem hSN hP
+  obtain ⟨P, hP, hTP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT.isPGroup hTW
+  obtain ⟨k, hkN, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hSN hP
   have hVk : AschbacherTightEmbedding.rightConjugate V k ≤ S := by
     intro x hx
     rw [mem_rightConjugate_iff] at hx
     have := (hk _).mp (hTP (hV.le hx))
     simpa [mul_assoc] using this
   have hVkW : AschbacherTightEmbedding.rightConjugate V k ≤ W :=
-    le_sec4W hVk (isRot_of (hΩ.conj_mem J hJ k) (isSylowOf_rightConjugate hT k)
+    le_sec4W hVk (isRot_of (hΩ.conj_mem J hJ k) (AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hT k)
       (hV.rightConjugate k))
   intro v hv
   have h1 : k⁻¹ * v * k ∈ W := hVkW (by rw [mem_rightConjugate_iff]; group; exact hv)
@@ -250,9 +215,9 @@ theorem normal_of_isSubnormal (hΩ : Assumption41 Ω) {K : Subgroup G} (hK : K �
     rw [← hΩ.perfect J hJ]
     refine (closure_le _).mpr ?_
     rintro x ⟨hxJ, k, hxk⟩
-    have hx2 : IsPGroup 2 (zpowers x) := isPGroup_zpowers_of_pow_eq_one hxk
-    obtain ⟨T, hT, hxT⟩ := exists_isSylowOf_le hx2 ((zpowers_le).mpr hxJ)
-    obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_le hT.isPGroup (le_top : T ≤ ⊤)
+    have hx2 : IsPGroup 2 (zpowers x) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxk
+    obtain ⟨T, hT, hxT⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hx2 ((zpowers_le).mpr hxJ)
+    obtain ⟨S, hS, hTS⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT.isPGroup (le_top : T ≤ ⊤)
     have hS' : IsSylowOf 2 (S ⊓ ⊤) ⊤ := by rwa [inf_top_eq]
     have hP := isSylowOf_inf_of_isSubnormal hKs hS'
     obtain ⟨U, hU⟩ := Assumption41.exists_rot hΩ hK hP

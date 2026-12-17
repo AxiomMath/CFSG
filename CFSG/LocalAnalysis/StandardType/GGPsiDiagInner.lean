@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
 public import CFSG.LieType.Steinberg.PartB
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.StandardType
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
 
 namespace PsiDiag
-
-theorem prod_zpow_eq_zpow_sum {M : Type*} [CommGroup M] {ι : Type*} (s : Finset ι) (a : M)
-    (f : ι → ℤ) : ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, zpow_add]
 
 theorem pow_two_pow_injective {k : Type*} [Field k] [CharP k 2] (a : ℕ) :
     Function.Injective fun t : kˣ => t ^ (2 ^ a) := by
@@ -56,7 +51,7 @@ theorem exists_prod_zpow_cartan_eq {k : Type*} [Field k] [Finite k] [CharP k 2] 
   rw [Finset.prod_congr rfl fun i _ => h1 i, Finset.prod_comm]
   have h2 : ∀ l, ∏ i, e l ^ (B l i * A i j) = e l ^ (A.det * (1 : Matrix I I ℤ) l j) := by
     intro l
-    rw [prod_zpow_eq_zpow_sum]
+    rw [prod_zpow_eq_zpow_finsetSum]
     congr 1
     have := congrFun (congrFun hBA l) j
     rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul] at this
@@ -74,12 +69,6 @@ variable {K : Type*} [Group K] {D : UniversalRootDatum K} {k : Type*} [Field k]
   {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
   {O : CommOrder (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible)}
 
-theorem reflection_mem_roots (i : Fin D.rank) {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) :
-    reflection D.cartan i γ ∈ D.roots := by
-  have h := weylAction_mem_roots D.isFiniteType
-    ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) hγ
-  rwa [weylAction_simple] at h
-
 theorem weyl_one (hE : ChevalleyExtras D k x C O) (i : Fin D.rank) {β : Fin D.rank → ℤ}
     (hβ : β ∈ D.roots) :
     ∃ ε : k, ε * ε = 1 ∧ ∀ u : k,
@@ -95,7 +84,7 @@ theorem torusElt_conj (hE : ChevalleyExtras D k x C O) (i : Fin D.rank) (s : kˣ
     {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (v : k) :
     torusElt x i s * x γ v * (torusElt x i s)⁻¹ =
       x γ (((s ^ coroot D.cartan i γ : kˣ) : k) * v) := by
-  have hii : D.cartan i i = 2 := D.isFiniteType.apply_self i
+  have hii : D.cartan i i = 2 := D.isFiniteType.isGeneralizedCartan.diag i
   set β := reflection D.cartan i γ with hβdef
   have hβ : β ∈ D.roots := reflection_mem_roots i hγ
   have hββ : reflection D.cartan i β = γ := by
@@ -154,27 +143,13 @@ theorem inv_conj_of_conj {t : K} {γ : Fin D.rank → ℤ} {ν : kˣ}
   rw [← h1]
   group
 
-theorem coe_sl2Upper (c : k) : ((sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) k) :
-    Matrix (Fin 2) (Fin 2) k) = !![1, c; 0, 1] := rfl
-
-theorem coe_sl2Lower (c : k) : ((sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) k) :
-    Matrix (Fin 2) (Fin 2) k) = !![1, 0; c, 1] := rfl
-
-theorem sl2_eq_one_of_mem_center [CharP k 2] {M : Matrix.SpecialLinearGroup (Fin 2) k}
-    (hM : M ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k)) : M = 1 := by
-  obtain ⟨r, hr, hrM⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hM
-  rw [Fintype.card_fin] at hr
-  have h1 : r = 1 := CharTwo.sq_injective (by simpa using hr)
-  apply Subtype.ext
-  rw [← hrM, h1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 theorem injective_comp_of_ker_le_center [CharP k 2] {G : Type*} [Group G]
     (φ : Matrix.SpecialLinearGroup (Fin 2) k →* K) (hφ : Function.Injective φ) (ψ : K →* G)
     (hker : ψ.ker ≤ Subgroup.center K) : Function.Injective (ψ.comp φ) := by
   rw [injective_iff_map_eq_one]
   intro M hM
   have hc : φ M ∈ Subgroup.center K := hker (by simpa [MonoidHom.mem_ker] using hM)
-  apply sl2_eq_one_of_mem_center
+  apply eq_one_of_mem_center_sl2'
   rw [Subgroup.mem_center_iff]
   intro N
   apply hφ
@@ -192,7 +167,7 @@ theorem eq_one_of_conj_sl2 {G : Type*} [Group G] (Φ : Matrix.SpecialLinearGroup
   have hw : sl2Upper (1 : k) * sl2Lower (-1) * sl2Upper 1 * sl2Upper 1 =
       sl2Lower (-1) * (sl2Upper 1 * sl2Lower (-1) * sl2Upper 1) := by
     ext i j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_fin_two]
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_fin_two]
     fin_cases i <;> fin_cases j <;> simp
   have h1 : Φ (sl2Upper 1 * sl2Lower (-e) * sl2Upper 1 * sl2Upper 1) =
       Φ (sl2Lower (-e) * (sl2Upper 1 * sl2Lower (-e) * sl2Upper 1)) := by
@@ -201,7 +176,7 @@ theorem eq_one_of_conj_sl2 {G : Type*} [Group G] (Φ : Matrix.SpecialLinearGroup
     simpa only [map_mul] using h
   have h2 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
     (M : Matrix (Fin 2) (Fin 2) k) 0 1) (hΦ h1)
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
     Matrix.mul_fin_two] at h2
   simp at h2
   linear_combination -h2
@@ -216,7 +191,7 @@ theorem eq_of_conj_sl2 {G : Type*} [Group G] (Φ : Matrix.SpecialLinearGroup (Fi
       sl2Lower (-c) * (sl2Upper 1 * sl2Lower (-1) * sl2Upper 1) := by
     intro c
     ext i j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_fin_two]
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_fin_two]
     fin_cases i <;> fin_cases j <;> simp
   have hU' : ∀ c, Φ' (sl2Upper c) = Φ (sl2Upper c) := fun c => (hΦ' _).trans (hu c)
   have hL' : ∀ c, Φ' (sl2Lower c) = Φ (sl2Lower (φ c)) := fun c => (hΦ' _).trans (hl c)
@@ -230,7 +205,7 @@ theorem eq_of_conj_sl2 {G : Type*} [Group G] (Φ : Matrix.SpecialLinearGroup (Fi
   have h1 : φ (-1) = -1 := by
     have h2 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
       (M : Matrix (Fin 2) (Fin 2) k) 0 1) (key 1)
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.mul_fin_two] at h2
     simp at h2
     linear_combination h2
@@ -238,7 +213,7 @@ theorem eq_of_conj_sl2 {G : Type*} [Group G] (Φ : Matrix.SpecialLinearGroup (Fi
     intro c
     have h3 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
       (M : Matrix (Fin 2) (Fin 2) k) 1 1) (key c)
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.mul_fin_two, h1] at h3
     simp at h3
     linear_combination -h3
@@ -321,7 +296,7 @@ theorem exists_mul_psi_mem_centralizer (hE : ChevalleyExtras D k x C O) [Finite 
   have hχ0 : ∀ i, χ i ≠ 0 := by
     intro i h0
     have h := hχ i 1
-    rw [h0, zero_mul, hx0 _ (single_mem_roots i), map_one] at h
+    rw [h0, zero_mul, hx0 _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i), map_one] at h
     have h' : ψ (x (Pi.single i 1) 1) = 1 := by
       calc ψ (x (Pi.single i 1) 1) = d * (d⁻¹ * ψ (x (Pi.single i 1) 1) * d) * d⁻¹ := by group
         _ = 1 := by rw [h]; group
@@ -335,7 +310,7 @@ theorem exists_mul_psi_mem_centralizer (hE : ChevalleyExtras D k x C O) [Finite 
   set T := torusProd x s with hTdef
   have hTpos : ∀ i v, T * x (Pi.single i 1) v * T⁻¹ = x (Pi.single i 1) (((e i : kˣ) : k) * v) := by
     intro i v
-    rw [hTdef, torusProd_conj hE s (single_mem_roots i) v]
+    rw [hTdef, torusProd_conj hE s (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) v]
     simp only [coroot_single]
     rw [hs i]
   set d' := d * ψ T with hd'
@@ -353,7 +328,7 @@ theorem exists_mul_psi_mem_centralizer (hE : ChevalleyExtras D k x C O) [Finite 
     intro i
     set ν : kˣ := ∏ j, s j ^ coroot D.cartan j (-Pi.single i 1) with hν
     have hTneg : ∀ v, T * x (-Pi.single i 1) v * T⁻¹ = x (-Pi.single i 1) ((ν : k) * v) :=
-      fun v => torusProd_conj hE s (neg_single_mem_roots i) v
+      fun v => torusProd_conj hE s (SeitzReduction.F4Pilot.neg_single_mem_roots i) v
     have hl : ∀ c, d'⁻¹ * ψ (x (-Pi.single i 1) c) * d' =
         ψ (x (-Pi.single i 1) (((ν⁻¹ : kˣ) : k) * χ' i c)) := by
       intro c
@@ -394,27 +369,67 @@ theorem exists_mem_centralizer_of_ggPsiInnerDiag (hE : ChevalleyExtras D k x C O
   have key : ∀ i, ∃ χ : k, ∀ c', (c * g)⁻¹ * ψ (x (Pi.single i 1) c') * (c * g) =
       ψ (x (Pi.single i 1) (χ * c')) := by
     intro i
-    obtain ⟨h, hh, hz⟩ := hγ _ (single_mem_roots i)
+    obtain ⟨h, hh, hz⟩ := hγ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
     obtain ⟨χ, hχ⟩ := hlin i h hh
     exact ⟨χ, fun c' => by
-      rw [hz _ (((hE.param _ (single_mem_roots i)).1 _).mpr ⟨c', rfl⟩), hχ]⟩
+      rw [hz _ (((hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c', rfl⟩), hχ]⟩
   have keyn : ∀ i, ∃ φ : k → k, ∀ c', (c * g)⁻¹ * ψ (x (-Pi.single i 1) c') * (c * g) =
       ψ (x (-Pi.single i 1) (φ c')) := by
     intro i
-    obtain ⟨h, hh, hz⟩ := hγ _ (neg_single_mem_roots i)
+    obtain ⟨h, hh, hz⟩ := hγ _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
     have hN : h ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) := by
       simp only [ggTorus, Subgroup.mem_iInf] at hh
-      exact hh _ (neg_single_mem_roots i)
+      exact hh _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
     have hmem : ∀ c', ∃ c'', x (-Pi.single i 1) c'' =
         h * x (-Pi.single i 1) c' * h⁻¹ := fun c' =>
-      ((hE.param _ (neg_single_mem_roots i)).1 _).mp ((Subgroup.mem_normalizer_iff.mp hN _).mp
-        (((hE.param _ (neg_single_mem_roots i)).1 _).mpr ⟨c', rfl⟩))
+      ((hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mp ((Subgroup.mem_normalizer_iff.mp hN _).mp
+        (((hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c', rfl⟩))
     choose φ hφ using hmem
     exact ⟨φ, fun c' => by
-      rw [hz _ (((hE.param _ (neg_single_mem_roots i)).1 _).mpr ⟨c', rfl⟩), hφ]⟩
+      rw [hz _ (((hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c', rfl⟩), hφ]⟩
   obtain ⟨u, hu⟩ := exists_mul_psi_mem_centralizer hE hdiv hgen hdet ψ hker key keyn
   exact ⟨g * ψ u, mul_mem hg ⟨u, rfl⟩, by rwa [← mul_assoc]⟩
 
 end PsiDiag
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.PsiDiag.SpinM
+
+public theorem exists_sq_eq {k : Type*} [Field k] [Finite k] [CharP k 2] (r : kˣ) :
+    ∃ ρ : kˣ, ρ ^ 2 = r := by
+  have hsurj : Function.Surjective fun t : kˣ => t ^ (2 ^ 1) :=
+    Finite.injective_iff_surjective.mp (pow_two_pow_injective (k := k) 1)
+  obtain ⟨ρ, hρ⟩ := hsurj r
+  exact ⟨ρ, by simpa using hρ⟩
+
+end CFSG.StandardType.PsiDiag.SpinM
+
+namespace CFSG.StandardType
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+
+public theorem torusElt_mem_ggTorus {K : Type*} [Group K] {D : UniversalRootDatum K}
+    {F : Type*} [Field F] {x : (Fin D.rank → ℤ) → F → K}
+    {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
+    {O : CommOrder (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible)}
+    (hE : ChevalleyExtras D F x C O) (j : Fin D.rank) (s : Fˣ) :
+    PsiDiag.torusElt x j s ∈ ggTorus D := by
+  refine Subgroup.mem_iInf.mpr fun δ => Subgroup.mem_iInf.mpr fun hδ => ?_
+  have hpar := (hE.param δ hδ).1
+  have hc := PsiDiag.torusElt_conj hE j s hδ
+  refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun hg => ?_, fun hg => ?_⟩
+  · obtain ⟨c, rfl⟩ := (hpar g).mp hg
+    rw [hc c]
+    exact (hpar _).mpr ⟨_, rfl⟩
+  · obtain ⟨c, hcg⟩ := (hpar _).mp hg
+    have e : g = (PsiDiag.torusElt x j s)⁻¹ * x δ c * PsiDiag.torusElt x j s := by
+      rw [hcg]
+      group
+    rw [e, PsiDiag.inv_conj_of_conj hc c]
+    exact (hpar _).mpr ⟨_, rfl⟩
 
 end CFSG.StandardType

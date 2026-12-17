@@ -166,7 +166,7 @@ theorem burnsideF437U_U4_ctr [Finite K] (z : hypSU h 2 0)
     have := hc (spIncl h B) (by rw [burnsideF437U_U4_fix_eq, ← range_spIncl]; exact ⟨B, rfl⟩)
     rw [← map_mul, ← map_mul] at this
     exact (spIncl_injective h this).symm
-  rw [CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two,
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot,
     Subgroup.mem_bot] at hA
   rw [hA, map_one]
 

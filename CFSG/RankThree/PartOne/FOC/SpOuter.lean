@@ -7,13 +7,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadra
 import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.RankThree.PartOne.FOC
 
 open Subgroup CFSG
-open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut mem_fixSub fixSubEquiv congr_self_eq)
+open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut mem_fixSub fixSubEquiv)
 open CFSG.RankThree.PartOne.KCSpComm
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.Assembly.LowTwoRank
@@ -86,7 +88,7 @@ theorem fieldInnerT_sp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : N
     (hs : IsSimpleGroup (StatedProj (StatedSp r K)))
     (hnab : ∃ a b : StatedProj (StatedSp r K), a * b ≠ b * a) :
     FieldInnerT p (StatedProj (StatedSp r K)) :=
-  fieldInnerT_of_comp (center_eq_bot_of_nonab hs hnab) (innerComp_sp hℓ hf hK hr hrq hp hp5 hpℓ)
+  fieldInnerT_of_comp (center_eq_bot_of_simple' hs hnab) (innerComp_sp hℓ hf hK hr hrq hp hp5 hpℓ)
     (outerComp_sp hℓ hf hK hr hp (by omega))
 
 end CFSG.RankThree.PartOne.FOC

@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductEndModel
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductEndBase
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 public import CFSG.Quasithin.Background.F7TwoInvSp4Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,29 +28,10 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_sup_decomp {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
-
 theorem sq_eq_one_of_mem_sup {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hA : ∀ a ∈ A, a * a = 1) (hB : ∀ b ∈ B, b * b = 1) {x : G} (hx : x ∈ A ⊔ B) :
     x * x = 1 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_decomp hAB hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hAB hx
   calc a * b * (a * b) = a * (b * a) * b := by group
     _ = a * (a * b) * b := by rw [← hAB a ha b hb]
     _ = (a * a) * (b * b) := by group
@@ -55,41 +42,11 @@ theorem sq_eq_one_of_mem_zpowers {e : G} (he : e * e = 1) {y : G} (hy : y ∈ zp
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
   rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, he, one_zpow]
 
-theorem le_normalizer_of_forall_commute [Finite G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set G) := fun b hb =>
-  mem_normalizer_fintype fun a ha => by
-    rw [← hAB a ha b hb, mul_inv_cancel_right]
-    exact ha
-
-theorem card_sup_of_commute_of_inf_eq_bot [Finite G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h := Common.card_sup_mul_card_inf_eq (le_normalizer_of_forall_commute hAB)
-  rwa [hinf, Subgroup.card_bot, mul_one] at h
-
 end Generic
 
 section Lift
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {x : G} (hx2 : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hx2])
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h2, pow_one])
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_isPGroup_of_odd {P Z : Subgroup G} (hP : IsPGroup 2 P)
-    (hZ : Odd (Nat.card Z)) {y : G} (hyP : y ∈ P) (hyZ : y ∈ Z) : y = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨y, hyP⟩
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by
-    simpa using congrArg Subtype.val hk)
-  have h2 : orderOf y ∣ Nat.card Z := Subgroup.orderOf_dvd_natCard Z hyZ
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card Z) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hZ)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left h1) h2)
 
 theorem exists_exp_two_le_centralizer_of_odd {H Z : Subgroup G} (hZodd : Odd (Nat.card Z)) {m : ℕ}
     (hcard : Nat.card H = Nat.card Z * 2 ^ m) (hsq : ∀ a ∈ H, a * a ∈ Z) {x : G}
@@ -100,7 +57,7 @@ theorem exists_exp_two_le_centralizer_of_odd {H Z : Subgroup G} (hZodd : Odd (Na
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K : Subgroup G := H ⊔ zpowers x with hK
   have hHK : H ≤ K := le_sup_left
-  have hxK : x ∈ K := mem_sup_right (mem_zpowers x)
+  have hxK : x ∈ K := Subgroup.mem_sup_right (mem_zpowers x)
   have hKN : K ≤ normalizer (H : Set G) := sup_le le_normalizer ((zpowers_le).2 hxH)
   obtain ⟨Q, hQ⟩ := ((isPGroup_zpowers_of_mul_self hx2).comap_subtype (K := K)).exists_le_sylow
   set R : Subgroup G := (Q : Subgroup K).map K.subtype with hR
@@ -110,11 +67,11 @@ theorem exists_exp_two_le_centralizer_of_odd {H Z : Subgroup G} (hZodd : Odd (Na
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf 2 P H := hRsyl.inf_of_le_normalizer hHK hKN
   have hPcard : Nat.card P = 2 ^ m := by
     rw [hPsyl.card_eq, hcard, Nat.factorization_mul (by have := hZodd.pos; omega)
-      (by positivity), Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      (by positivity), add_apply, Nat.factorization_eq_zero_of_not_dvd
       (fun h2 => (Nat.not_even_iff_odd.2 hZodd) (even_iff_two_dvd.2 h2)),
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same, zero_add]
   have hPZ : ∀ y ∈ P, y ∈ Z → y = 1 := fun y hyP hyZ =>
-    eq_one_of_mem_of_isPGroup_of_odd hPsyl.isPGroup hZodd hyP hyZ
+    eq_one_of_two_odd hPsyl.isPGroup hZodd hyP hyZ
   have hxP : ∀ p ∈ P, x * p * x⁻¹ ∈ P := fun p hp =>
     mem_inf.2 ⟨mul_mem (mul_mem hxR (mem_inf.1 hp).1) (inv_mem hxR),
       (mem_normalizer_iff.1 hxH p).1 (mem_inf.1 hp).2⟩
@@ -153,7 +110,7 @@ theorem mem_zc_of_commute {X : Subgroup G} {y : G} (hy : y ∈ X)
 
 theorem eq_one_of_sq_eq_one_of_mem_zc {X : Subgroup G} (hZ : Odd (Nat.card (center X))) {y : G}
     (hy2 : y * y = 1) (hy : y ∈ zc X) : y = 1 :=
-  eq_one_of_mem_of_isPGroup_of_odd (isPGroup_zpowers_of_mul_self hy2)
+  eq_one_of_two_odd (isPGroup_zpowers_of_mul_self hy2)
     (by rw [card_zc]; exact hZ) (mem_zpowers y) hy
 
 end Center
@@ -248,10 +205,6 @@ theorem quotientCenterConj_mk {X : Subgroup G} (x : normalizer (X : Set G)) (a :
   rfl
 
 omit [Finite G] in
-theorem normalizerMonoidHom_coe {X : Subgroup G} {x : G} (hxX : x ∈ normalizer (X : Set G))
-    (a : X) : ((X.normalizerMonoidHom ⟨x, hxX⟩ a : X) : G) = x * a * x⁻¹ := rfl
-
-omit [Finite G] in
 theorem quotientCenterConj_mul_self {X : Subgroup G} {x : G} (hxX : x ∈ normalizer (X : Set G))
     (hx2 : x * x = 1) :
     quotientCenterConj (⟨x, hxX⟩ : normalizer (X : Set G)) *
@@ -262,7 +215,7 @@ theorem quotientCenterConj_mul_self {X : Subgroup G} {x : G} (hxX : x ∈ normal
     rw [MulAut.mul_apply, quotientCenterConj_mk, quotientCenterConj_mk, MulAut.one_apply]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe, normalizerMonoidHom_coe]
+    rw [coe_normalizerMonoidHom_apply, coe_normalizerMonoidHom_apply]
     calc x * (x * a * x⁻¹) * x⁻¹ = (x * x) * a * (x * x)⁻¹ := by group
       _ = a := by rw [hx2, inv_one, one_mul, mul_one]
 
@@ -275,7 +228,7 @@ theorem exists_exp_two_le_centralizer_of_fixed {X : Subgroup G}
       Nat.card E = 2 ^ m := by
   set α := quotientCenterConj (⟨x, hxX⟩ : normalizer (X : Set G)) with hαdef
   have hconj : ∀ a : X, ((X.normalizerMonoidHom ⟨x, hxX⟩ a : X) : G) = x * a * x⁻¹ :=
-    normalizerMonoidHom_coe hxX
+    coe_normalizerMonoidHom_apply hxX
   set π : X →* X ⧸ center X := QuotientGroup.mk' (center X) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : ∀ a : X, π a = 1 ↔ a ∈ center X := fun a => QuotientGroup.eq_one_iff a
@@ -441,7 +394,7 @@ theorem inner_or_outer {n : ℕ} (hn : 2 ≤ n)
             ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
           congr 1
           apply Subtype.ext
-          rw [normalizerMonoidHom_coe]
+          rw [coe_normalizerMonoidHom_apply]
           have hcb : (b : G) * c = c * b := mem_centralizer_iff.1 hc b b.2
           calc x * (b : G) * x⁻¹ = a * (c * b * c⁻¹) * a⁻¹ := by rw [hxac]; group
             _ = a * b * a⁻¹ := by rw [← hcb]; group
@@ -463,7 +416,7 @@ theorem inner_or_outer {n : ℕ} (hn : 2 ≤ n)
         rw [mem_fixedSubgroup, hpapply, actAut_mk]
         congr 2
         apply Subtype.ext
-        rw [normalizerMonoidHom_coe]
+        rw [coe_normalizerMonoidHom_apply]
         exact hfx f
       have hpsurj : ∀ y ∈ fixedSubgroup (actAut ψ hxX), ∃ f : F, p f = y := by
         intro y hy
@@ -479,7 +432,7 @@ theorem inner_or_outer {n : ℕ} (hn : 2 ≤ n)
         have hz := QuotientGroup.eq.1 hfixa.symm
         have hz' : (a : G)⁻¹ * (x * (a : G) * x⁻¹) ∈ zc X := by
           have := mem_zc_of_mem_center hz
-          rw [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_coe] at this
+          rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom_apply] at this
           exact this
         obtain ⟨w, hw, hxw⟩ :=
           exists_mem_fixed_mul (Z := zc X) (by rw [card_zc]; exact hZ) hx2 hz'
@@ -566,7 +519,7 @@ theorem false_of_inner_inner (hS : Setup L K n φ (zpowers t) t)
     have hyz : y ∈ zc X₁ :=
       mem_zc_of_commute (hE₁X hy.1) fun a ha => hcomm a ha y (hE₂X hy.2)
     exact mem_bot.2 (eq_one_of_sq_eq_one_of_mem_zc hZ₁ (hE₁sq y hy.1) hyz)
-  have hcard := card_sup_of_commute_of_inf_eq_bot hc12 hinf
+  have hcard := card_sup_of_commute_of_inf hc12 hinf
   have hle := card_le_of_le_centralizer hS (sup_le hE₁t hE₂t)
     (fun y hy => sq_eq_one_of_mem_sup hc12 hE₁sq hE₂sq hy)
   rw [hcard, hE₁c, hE₂c] at hle
@@ -600,7 +553,7 @@ theorem false_of_inner_outer (hS : Setup L K n φ (zpowers t) t)
   have hE₁t : E ⊔ zpowers e ≤ centralizer ({t} : Set G) := sup_le hEt (zpowers_le.2 het)
   have htE₁ : t ∉ E ⊔ zpowers e := by
     intro ht
-    obtain ⟨y, hy, z, hz, htyz⟩ := mem_sup_decomp hecomm ht
+    obtain ⟨y, hy, z, hz, htyz⟩ := exists_mul_of_mem_sup_of_comm hecomm ht
     have hzX₂ : z ∈ X₂ := (zpowers_le.2 he) hz
     have hyc : y ∈ centralizer (X₂ : Set G) :=
       mem_centralizer_iff.2 fun b hb => (hcomm y (hEX hy) b hb).symm
@@ -635,7 +588,7 @@ theorem false_of_outer_outer (hS : Setup L K n φ (zpowers t) t)
   have hD₂L := perfect_le_of_le_centralizer hS hD₂t hD₂p
   have hc12 : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a := fun a ha b hb =>
     hcomm a (hD₁X ha) b (hD₂X hb)
-  have hprod := Common.card_sup_mul_card_inf_eq (le_normalizer_of_forall_commute hc12)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (le_normalizer_of_commute' hc12)
   have hinf : D₁ ⊓ D₂ ≤ D₁ ⊓ zc X₁ := fun y hy =>
     ⟨hy.1, mem_zc_of_commute (hD₁X hy.1) fun a ha => hcomm a ha y (hD₂X hy.2)⟩
   obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hinf

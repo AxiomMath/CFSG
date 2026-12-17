@@ -2,23 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.LieOrders
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Common
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
-
-theorem factorial_div_two_ne_of_between {n₀ N : ℕ} (h1 : n₀.factorial / 2 < N)
-    (h2 : N < (n₀ + 1).factorial / 2) (n : ℕ) : n.factorial / 2 ≠ N := by
-  intro h
-  rcases Nat.lt_or_ge n₀ n with hn | hn
-  · have : (n₀ + 1).factorial ≤ n.factorial := Nat.factorial_le hn
-    have : (n₀ + 1).factorial / 2 ≤ n.factorial / 2 := Nat.div_le_div_right this
-    omega
-  · have : n.factorial ≤ n₀.factorial := Nat.factorial_le hn
-    have : n.factorial / 2 ≤ n₀.factorial / 2 := Nat.div_le_div_right this
-    omega
 
 theorem thm24Hex_of_card (lo : LieModelOrders) {s : TauCeti.SporadicName} {N : ℕ}
     (hs : ∀ (Y : Type) [Group Y], IsSporadic Y s → Nat.card Y = N)
@@ -40,7 +31,7 @@ theorem thm24Hex_of_card (lo : LieModelOrders) {s : TauCeti.SporadicName} {N : �
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]
       omega
     have hZ : Nat.card (center X) = 1 := by
-      rw [card_center_of_mulEquiv' e, alternatingGroup.center_eq_bot h4, Subgroup.card_bot]
+      rw [card_center_congr e, alternatingGroup.center_eq_bot h4, Subgroup.card_bot]
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center X)
     rw [hcq, hZ, mul_one] at h1
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)

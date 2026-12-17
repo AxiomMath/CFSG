@@ -9,6 +9,8 @@ public import CFSG.Sporadic.HNOddCore.FusB
 public import CFSG.Sporadic.HNSchreier.FullAut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.Monster.Code.Weights
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

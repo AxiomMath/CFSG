@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestTypeA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -45,14 +47,6 @@ theorem diag_entry_ne_zero {D : SpecialLinearGroup (Fin d) K} {t : Fin d → K}
   have h := prod_eq_one_of_diagonal hD
   rw [Finset.prod_eq_zero (Finset.mem_univ i) h0] at h
   exact zero_ne_one h
-
-theorem pow_eq_one_of_pow_diagonal {D : SpecialLinearGroup (Fin d) K} {t : Fin d → K}
-    (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) (ht : ∀ i, t i ^ p = 1) :
-    D ^ p = 1 := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_pow, hD, diagonal_pow, Matrix.SpecialLinearGroup.coe_one]
-  have e : t ^ p = fun _ => (1 : K) := funext ht
-  rw [e, diagonal_one]
 
 theorem ggActsBy_conj_phi {L' : Type} [Group L'] (φ : SpecialLinearGroup (Fin d) K →* L')
     (D : SpecialLinearGroup (Fin d) K) : GGActsBy φ (MulAut.conj (φ D)) D := fun s => by

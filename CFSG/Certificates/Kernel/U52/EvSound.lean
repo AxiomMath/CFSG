@@ -11,6 +11,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Milestones.ASVolI.F48.Rest.PermCheck
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -27,14 +28,14 @@ theorem pcomp_unpack (hn : n < 2 ^ 32) {P Q : Nat} (hQ : ∀ i < n, pg w (mask w
 
 theorem pid_unpack (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
     CFSG.ONSchreier.Native.pid n = unpack n w (pidn n w) :=
-  (CFSG.KC.LQT.Cov.T.unpack_pidn hn hw).symm
+  (SporSch.unpack_pidn₀ hn hw).symm
 
 theorem pinvCand_unpack {P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = true) :
     CFSG.ONSchreier.Native.pinvCand n (unpack n w P) = unpack n w Q := by
   obtain ⟨h1, h2⟩ := CFSG.Monster.B.Co2.rep_permOfArr (Orb.isInvA_unpack h)
   have h3 := (CFSG.KS.BfsPar.prep_pinvCand (n := n) (t := unpack n w P) h1).1
   apply Array.ext
-  · rw [CFSG.KS.HNArr.pinvCand_size]
+  · rw [CertificateChecks.KernelSpor.ONOrd.pinvCand_size]
     simp [unpack]
   · intro i hi1 hi2
     have hi : i < n := by simpa [unpack] using hi2

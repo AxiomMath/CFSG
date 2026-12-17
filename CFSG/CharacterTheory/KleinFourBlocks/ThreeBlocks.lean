@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.KleinFourBlocks.FibreLocal
 public import CFSG.CharacterTheory.KleinFourBlocks.FibreSetup
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -39,7 +41,7 @@ theorem free_block_hyps {G : Type} [Group G] [Fintype G] {V : Subgroup G} (hV : 
   set RX : Subgroup (dV V) := R.subgroupOf (dV V) with hRX
   have hRXcard : Nat.card RX = Nat.card R :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRD).toEquiv
-  have hV2 : ∀ v ∈ VX, v * v = 1 := fun v hv => Subtype.ext (mul_self hV (show (v : G) ∈ V from hv))
+  have hV2 : ∀ v ∈ VX, v * v = 1 := fun v hv => Subtype.ext (mul_self_of_isKleinFour hV (show (v : G) ∈ V from hv))
   have hVab : ∀ a ∈ VX, ∀ b ∈ VX, a * b = b * a := fun a ha b hb =>
     Subtype.ext (comm hV _ (show (a : G) ∈ V from ha) _ (show (b : G) ∈ V from hb))
   have hcomm : ∀ v ∈ VX, ∀ r ∈ RX, v * r = r * v := fun v hv r hr =>
@@ -110,9 +112,9 @@ theorem three_blocks_formula {G : Type} [Group G] [Fintype G]
       Nat.card G * Nat.card (dV V) ^ 2 * (fd 0 * fd 1 * fd 2) =
         Nat.card (cT t) ^ 3 * w ^ 2 * h := by
   classical
-  have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [sq, mul_self hV htV]) ht1
+  have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [sq, mul_self_of_isKleinFour hV htV]) ht1
   have hs2G : orderOf (sC : G) = 2 :=
-    orderOf_eq_prime (by rw [sq, mul_self hV hsV]) hs1
+    orderOf_eq_prime (by rw [sq, mul_self_of_isKleinFour hV hsV]) hs1
   have hs2 : orderOf sC = 2 := by rw [← hs2G]; exact (Subgroup.orderOf_coe sC).symm
   have hVC : V ≤ cT t := le_cT hV htV
   have hst' : sC ≠ ⟨t, element_mem_centralizer_zpowers t⟩ := fun h => hst (congrArg Subtype.val h)
@@ -126,7 +128,7 @@ theorem three_blocks_formula {G : Type} [Group G] [Fintype G]
     isConj_of_mem_V hV hAut htV hu ht1 hu1
   have hsJ : (sC : G) ∉ Subgroup.zpowers t := by
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers_involution ht2 h with h' | h'
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 h with h' | h'
     · exact hs1 h'
     · exact hst h'
   obtain ⟨basisM⟩ := finiteIrreducibleCharacterBasis_exists (G := mV V)

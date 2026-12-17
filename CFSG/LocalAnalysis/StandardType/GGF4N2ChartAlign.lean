@@ -6,7 +6,6 @@ import CFSG.LieType.SpecialLinear.NormalizerLift.Lift
 import CFSG.ClassicalInvolution.WeakCT.AutExtend
 import CFSG.ClassicalInvolution.WeakCT.Center
 public import CFSG.ClassicalInvolution.Phan.Blocks
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LieType.CurtisTits.SpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -22,6 +21,7 @@ import CFSG.ClassicalInvolution.WeakCT.StandardPair
 import CFSG.ClassicalInvolution.WeakCT.TorusAgree
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
+public import CFSG.Foundations.Catalog
 
 public section
 

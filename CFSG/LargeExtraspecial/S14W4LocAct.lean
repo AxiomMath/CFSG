@@ -34,10 +34,8 @@ theorem mem_Q_of_π_eq_one (A : Act T R π) (hcard : Nat.card T.Qt = 2 ^ 8) (hL 
     (hQ : T.Q ≤ π.ker) : T.Mbar →* (V ≃ₗ[ZMod 2] V) :=
   (QuotientGroup.lift T.Q π hQ).comp T.quotientEquivMbar.symm.toMonoidHom
 
-theorem ρ_mem_Mbar (k : T.M) : T.ρ k ∈ T.Mbar := MonoidHom.mem_range.mpr ⟨k, rfl⟩
-
-theorem πbar_ρ (hQ : T.Q ≤ π.ker) (k : T.M) : πbar T π hQ ⟨T.ρ k, ρ_mem_Mbar k⟩ = π k := by
-  have e : T.quotientEquivMbar.symm ⟨T.ρ k, ρ_mem_Mbar k⟩ = (k : T.M ⧸ T.Q) :=
+theorem πbar_ρ (hQ : T.Q ≤ π.ker) (k : T.M) : πbar T π hQ ⟨T.ρ k, GLR.Config.ρ_mem_Mbar k⟩ = π k := by
+  have e : T.quotientEquivMbar.symm ⟨T.ρ k, GLR.Config.ρ_mem_Mbar k⟩ = (k : T.M ⧸ T.Q) :=
     (MulEquiv.symm_apply_eq _).mpr (Subtype.ext (T.quotientEquivMbar_mk k).symm)
   exact (congrArg (QuotientGroup.lift T.Q π hQ) e).trans (QuotientGroup.lift_mk _ hQ k)
 
@@ -46,7 +44,7 @@ theorem eq_one_of_πbar_eq_one (A : Act T R π) (hcard : Nat.card T.Qt = 2 ^ 8) 
   have hk : ∃ k : T.M, T.ρ k = x := MonoidHom.mem_range.mp x.2
   cases hk with
   | intro k hkx =>
-    have hxk : x = ⟨T.ρ k, ρ_mem_Mbar k⟩ := Subtype.ext hkx.symm
+    have hxk : x = ⟨T.ρ k, GLR.Config.ρ_mem_Mbar k⟩ := Subtype.ext hkx.symm
     subst hxk
     cases hx with
     | intro n hn =>
@@ -85,7 +83,7 @@ theorem map_πbar_le (hQ : T.Q ≤ π.ker) {B : Subgroup (V ≃ₗ[ZMod 2] V)} (
   have hk : ∃ k : T.M, T.ρ k = x := MonoidHom.mem_range.mp x.2
   obtain ⟨k, hk⟩ := hk
   have e1 : πbar T π hQ x = π k :=
-    (congrArg (πbar T π hQ) (Subtype.ext hk.symm : x = ⟨T.ρ k, ρ_mem_Mbar k⟩)).trans
+    (congrArg (πbar T π hQ) (Subtype.ext hk.symm : x = ⟨T.ρ k, GLR.Config.ρ_mem_Mbar k⟩)).trans
       (πbar_ρ hQ k)
   exact e1 ▸ hB k
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Subs5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS5
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,8 +35,6 @@ theorem zv_comm : ∃ w : evenWeight 5,
 theorem eSigma_ne : ∀ σ : Perm (Fin 5), σ 4 ≠ 4 → ∃ e ∈ Eset, (e * σ) ^ 4 ≠ 1 := by
   decide +kernel
 
-theorem pow8_pow4 : ∀ g : Perm (Fin 5), g ^ 8 = 1 → g ^ 4 = 1 := by decide +kernel
-
 theorem pow4_of_two_group {g : Perm (Fin 5)} (h : ∃ k : ℕ, g ^ 2 ^ k = 1) : g ^ 4 = 1 := by
   obtain ⟨k, hk⟩ := h
   have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
@@ -54,7 +53,7 @@ theorem pow4_of_two_group {g : Perm (Fin 5)} (h : ∃ k : ℕ, g ^ 2 ^ k = 1) : 
   have h8 : orderOf g ∣ 8 := by
     rw [hjo]
     exact (pow_dvd_pow 2 hj3 : 2 ^ j ∣ 2 ^ 3)
-  exact pow8_pow4 g (orderOf_dvd_iff_pow_eq_one.1 h8)
+  exact pow_four_of_pow_eight g (orderOf_dvd_iff_pow_eq_one.1 h8)
 
 theorem fix4_of_two_group {P : Subgroup (Perm (Fin 5))} (hP : ∀ σ ∈ P, ∃ k : ℕ, σ ^ 2 ^ k = 1)
     (hE : Estd ≤ P) : ∀ σ ∈ P, σ 4 = 4 := by
@@ -91,21 +90,6 @@ theorem swap01_mem : (swap (0 : Fin 5) 1) ∈ Estd := by
 theorem swap23_mem : (swap (2 : Fin 5) 3) ∈ Estd := by
   show swap (2 : Fin 5) 3 ∈ Eset
   decide +kernel
-
-theorem ew_add_self (w : evenWeight 5) : w + w = 0 := by
-  ext i
-  show w.1 i + w.1 i = 0
-  generalize w.1 i = a
-  revert a
-  decide
-
-theorem sylow_card_alt_five (P : Sylow 2 (alternatingGroup (Fin 5))) : Nat.card P = 4 := by
-  rw [Sylow.card_eq_multiplicity, a5_card]
-  have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h60, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h15]
 
 @[expose] def a234 : Perm (Fin 5) := swap 2 3 * swap 3 4
 

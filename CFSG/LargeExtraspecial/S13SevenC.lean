@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S13SevenB
 public import CFSG.LargeExtraspecial.S13SevenA
 public import CFSG.LargeExtraspecial.S13Three
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -25,7 +26,7 @@ theorem eq_of_mem_finrank_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have heq := Submodule.eq_of_le_of_finrank_le hle (by
     rw [hW, finrank_span_singleton hx0])
   rw [← heq] at hy
-  exact mem_span_cl_iff.mp hy
+  exact mem_span_singleton_iff.mp hy
 
 namespace Hyp13
 
@@ -57,7 +58,7 @@ theorem mem_clSub_of_not_mem_Dbar {x : S.Qt} (hx : x ∈ Fbar S ((c : G) * g) K)
   obtain ⟨hlE, hlD⟩ := Subgroup.mem_inf.mp hl
   have hlL := Ebar_le_Lbar hlE
   have hlea : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ep = ep + S.cl (g * S.z * g⁻¹) := by
-    rcases mem_span_cl_iff.mp (S.sub_mem_span_of_mem_clSub hlL heP) with h | h
+    rcases mem_span_singleton_iff.mp (S.sub_mem_span_of_mem_clSub hlL heP) with h | h
     · exact absurd (sub_eq_zero.mp h) hle
     · rw [← h]; abel
   obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (fun h0 => by

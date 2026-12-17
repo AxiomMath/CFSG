@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,27 +12,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Models
   CFSG.ClassicalInvolution.WeakCT
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (scalars_eq_center mem_scalars)
 open scoped MatrixGroups
-
-theorem center_eq_bot_char2 {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center SL(4, F) = ⊥ := by
-  ext x
-  rw [Subgroup.mem_bot, ← scalars_eq_center]
-  constructor
-  · intro hx
-    obtain ⟨c, hc, hcm⟩ := mem_scalars.mp hx
-    have hc' : (c : F) ^ 4 = 1 := by
-      rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-    have h1 : ((c : F) - 1) ^ 2 ^ 2 = 0 := by
-      rw [sub_pow_char_pow (p := 2) (n := 2), show ((2 : ℕ) ^ 2 : ℕ) = 4 by norm_num, hc']
-      simp
-    have h2 : (c : F) - 1 = 0 := pow_eq_zero_iff (by norm_num) |>.mp h1
-    have h3 : (c : F) = 1 := sub_eq_zero.mp h2
-    apply Subtype.ext
-    rw [hcm, h3, Matrix.SpecialLinearGroup.coe_one]
-    ext i j
-    simp [Matrix.scalar_apply, Matrix.one_apply]
-  · rintro rfl
-    exact Subgroup.one_mem _
 
 theorem not_uniqueInvolution_char2 {e : ℕ} {Y : Type} [Group Y]
     (ψ : SL(4, GaloisField 2 e) →* Y)
@@ -45,7 +25,7 @@ theorem not_uniqueInvolution_char2 {e : ℕ} {Y : Type} [Group Y]
     simpa using this
   have hker1 : ∀ x, ψ x = 1 → x = 1 := fun x hx => by
     have := hker hx
-    rw [center_eq_bot_char2] at this
+    rw [RankThree.PartOne.K159.Klein.center_sl4_eq_bot] at this
     exact Subgroup.mem_bot.mp this
   obtain ⟨g, rfl⟩ := (mem_longRootSet_iff (by norm_num : 2 ≤ 4)).mp hR
   let X₁ : SL(2, F) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩

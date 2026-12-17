@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S510Tv
 public import CFSG.Quasithin.MS93.S5B58Sp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,24 +15,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement Matrix
 
 namespace S512T
-
-theorem relIndex_sup_of_le_of_comm {Γ : Type*} [Group Γ] {A B H K : Subgroup Γ}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hH : H ≤ A) (hK : K ≤ A)
-    (hKB : K ≤ B) : B.relIndex (H ⊔ K) = B.relIndex H := by
-  have hn : (B.subgroupOf A).Normal := ⟨fun n hn g => by
-    have e : g * n * g⁻¹ = n := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [hcomm g g.2 n n.2, mul_inv_cancel_right]
-    rw [e]
-    exact hn⟩
-  rw [← Subgroup.relIndex_subgroupOf (sup_le hH hK), ← Subgroup.relIndex_subgroupOf hH,
-    Subgroup.subgroupOf_sup hH hK,
-    ← Subgroup.relIndex_sup_right (H := H.subgroupOf A ⊔ K.subgroupOf A) (K := B.subgroupOf A),
-    ← Subgroup.relIndex_sup_right (H := H.subgroupOf A) (K := B.subgroupOf A)]
-  congr 1
-  rw [sup_assoc, sup_eq_right.mpr (show K.subgroupOf A ≤ B.subgroupOf A from fun x hx =>
-    Subgroup.mem_subgroupOf.mpr (hKB (Subgroup.mem_subgroupOf.mp hx)))]
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
@@ -46,7 +30,7 @@ theorem relIndex_eq_pow_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) {E :
   have hFq : Nat.card F = 2 ^ k := by rw [Nat.card_eq_fintype_card, hd.2.1]
   have hrel := S5B.relIndex_centralizer_mul_card h hlift c hEM
   rw [MSP.card_V4, hFq, Module.natCard_eq_pow_finrank (K := F), hFq,
-    S5B.fixSp_eq_perp_commSp] at hrel
+    S37.fixSp_eq_perp_commSp] at hrel
   have hperp := MSP.finrank_perp (MSP.commSp ((E.subgroupOf M).map a))
   have hpos : 0 < (2 ^ k) ^ Module.finrank F ↥(MSP.perp (MSP.commSp ((E.subgroupOf M).map a))) :=
     by positivity
@@ -74,7 +58,7 @@ theorem relIndex_le_sq_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) {E : 
     (Subgroup.centralizer (E : Set G)).relIndex (Uq M T L) ≤ (2 ^ k) ^ 2 := by
   rw [relIndex_eq_pow_M h hd hEM]
   refine Nat.pow_le_pow_right (by positivity) (finrank_le_two_of_le_perp ?_)
-  rw [← S5B.fixSp_eq_perp_commSp]
+  rw [← S37.fixSp_eq_perp_commSp]
   exact commSp_le_fixSp_M h hd hEM hRE
 
 theorem relIndex_pCoreOf_le_card_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
@@ -115,16 +99,16 @@ theorem relIndex_le_sq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
       (2 ^ k) ^ 2 := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   rw [S5B.relIndex_centralizer_smul h g hE₀M]
   refine relIndex_le_sq_M h hd hE₀M ?_
   have hU : S5.uSub h.le L (g • baseA (puAmalgam h.le)) =
       (imM h.le (Uq M T L)).map (MulAut.conj g).toMonoidHom := by
     rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h]
-  rw [hU, ← Subgroup.map_commutator, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff,
+  rw [hU, ← Subgroup.map_commutator, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff,
     ← imM_commutator h.le (Uq_le h.L_le) hE₀M] at hRE
-  have hcomm : ⁅Uq M T L, E₀⁆ ≤ M := commutator_le_of_le (Uq_le h.L_le) hE₀M
+  have hcomm : ⁅Uq M T L, E₀⁆ ≤ M := commutator_le_M (Uq_le h.L_le) hE₀M
   have h1 : imM h.le ⁅Uq M T L, E₀⁆ ≤ imM h.le (⁅Uq M T L, E₀⁆ ⊓
       Subgroup.centralizer (E₀ : Set G)) := by
     rw [imM_inf_centralizer h.le _ hE₀M]
@@ -137,12 +121,12 @@ theorem relIndex_qv_le_of_relIndex_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L
     (hrel : (Subgroup.centralizer (E : Set (puAmalgam h.le).Universal)).relIndex
       (S5.uSub h.le L δ) ≤ 2 ^ k) :
     (Qv _ δ).relIndex E ≤ 2 ^ k := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨hE₀2, hE₀O⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
   rw [qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hE₀M]
+    S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₀M]
   exact relIndex_pCoreOf_le_M h hd hE₀M hE₀2 hE₀O hrel
 
 end Vertex

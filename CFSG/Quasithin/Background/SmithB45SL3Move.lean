@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aGLTwist
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aSelfDualRank
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -102,7 +103,7 @@ theorem card_le_rank_of_moved {n : ℕ} (ρ : Representation (ZMod 2) SL(3, F) U
       refine ⟨w, hw, ?_⟩
       show AF *ᵥ w = w
       exact hAw
-    rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hW).2 Z hZinv with h0 | htop
+    rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hW).2 Z hZinv with h0 | htop
     · rw [h0, Submodule.mem_bot] at hwZ
       exact hw0 (congrArg Subtype.val hwZ)
     ·
@@ -159,7 +160,7 @@ theorem card_le_rank_of_moved {n : ℕ} (ρ : Representation (ZMod 2) SL(3, F) U
     have h1 := LinearMap.finrank_range_of_inj hDinj
     have h2 : LinearMap.range D ≤ LinearMap.range (Matrix.mulVecLin (AF - 1)) :=
       LinearMap.range_comp_le_range _ _
-    rw [Matrix.rank, ← h1]
+    rw [← Matrix.finrank_range_mulVecLin, ← h1]
     exact Submodule.finrank_mono h2
   have hmap : AF - 1 = (A₀ - 1).map φ := by
     show A₀.map φ - 1 = (A₀ - 1).map φ

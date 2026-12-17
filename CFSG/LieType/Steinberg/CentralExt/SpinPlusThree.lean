@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.POmegaPlusMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.WeylLift
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,39 +17,6 @@ namespace CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem exists_ne_four (hn5 : 5 ≤ n) (a b c d : Fin n) :
-    ∃ m : Fin n, m ≠ a ∧ m ≠ b ∧ m ≠ c ∧ m ≠ d := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c, d} := fun m _ => by
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    by_contra hm
-    push Not at hm
-    exact hm.2.2.2 (h m hm.1 hm.2.1 hm.2.2.1)
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({a, b, c, d} : Finset (Fin n)).card ≤ 4 :=
-    (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans
-      (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))))
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
-theorem exists_ne_three (hn4 : 4 ≤ n) (a b c : Fin n) : ∃ m : Fin n, m ≠ a ∧ m ≠ b ∧ m ≠ c := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c} := fun m _ => by
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    by_contra hm
-    push Not at hm
-    exact hm.2.2 (h m hm.1 hm.2.1)
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({a, b, c} : Finset (Fin n)).card ≤ 3 :=
-    (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans
-      (by simp)))
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem not_isLong_add_disjoint {i j k l : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l)
     (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l) (s t u v : Bool) :
     ¬IsLong ((Pi.single i (boolSign s) + Pi.single j (boolSign t) : Fin n → ℤ) +
@@ -54,10 +24,6 @@ theorem not_isLong_add_disjoint {i j k l : Fin n} (hij : i ≠ j) (hik : i ≠ k
   refine not_isLong_of_apply_ne_zero hij hik hjk ?_ ?_ ?_ <;>
     simp [hij, hik, hil, hjk, hjl, hkl, hij.symm, hik.symm, hjk.symm,
       boolSign] <;> split_ifs <;> norm_num
-
-theorem single_add_single_apply_of_ne' {i j m : Fin n} (hmi : m ≠ i) (hmj : m ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) m = 0 := by
-  simp [hmi, hmj]
 
 theorem neg_one_zpow_boolSign (u : Bool) : ((-1 : Kˣ) ^ boolSign u : Kˣ) = -1 := by
   cases u <;> simp [boolSign]
@@ -322,12 +288,12 @@ theorem exists_sep_three (h2 : (2 : K) ≠ 0) {i j k l : Fin n} (hkl : k ≠ l)
   · apply chi_eq_one
     rw [he, TorIdx.vec, single_add_single_dotProduct]
     simp only
-    rw [single_add_single_apply_of_ne' hki.symm hmi.symm, single_add_single_apply_of_ne' hkj.symm
+    rw [single_add_single_apply_of_ne hki.symm hmi.symm, single_add_single_apply_of_ne hkj.symm
       hmj.symm]
     ring
   · rw [chi, he', TorIdx.vec, single_add_single_dotProduct]
     simp only
-    rw [single_add_single_apply_left hmk.symm, single_add_single_apply_of_ne' hkl.symm hml.symm,
+    rw [single_add_single_apply_left hmk.symm, single_add_single_apply_of_ne hkl.symm hml.symm,
       boolSign_true, mul_one, mul_zero, add_zero, neg_one_zpow_boolSign, Units.val_neg,
       Units.val_one]
     intro h
@@ -367,16 +333,16 @@ theorem spinPlus_three_exists_section_of_central [Finite K] (hK : Nat.card K = 3
     {E : Type*} [Group E] {π : E →* spinGroup (quadPlus n K)} (hπ : Function.Surjective π)
     (hcen : π.ker ≤ Subgroup.center E) :
     ∃ σ : spinGroup (quadPlus n K) →* E, ∀ g, π (σ g) = g := by
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hspec : ∀ γ ∈ roots (isFiniteType_cartanD n) ∅, IsRootLift hn π γ (X hn π γ) :=
     fun γ hγ => by
       obtain ⟨i, j, hij, s, t, he⟩ := isLong_of_mem hn hγ
-      obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+      obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
       refine X_isRootLift hn (exists_isRootLift hn hcen hπ hγ
         (p := ⟨i, m, hmi.symm, true, true, -1⟩) ?_)
       rw [chi, he, TorIdx.vec, single_add_single_dotProduct]
       simp only
-      rw [single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne' hij.symm hmj.symm,
+      rw [single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne hij.symm hmj.symm,
         boolSign_true, mul_one, mul_zero, add_zero, neg_one_zpow_boolSign, Units.val_neg,
         Units.val_one]
       intro h
@@ -446,7 +412,7 @@ theorem spinPlus_three_exists_section_of_central [Finite K] (hK : Nat.card K = 3
     · exact ⟨u, v, he'⟩
     · exact ⟨v, u, by rw [he', add_comm]⟩
     · exact absurd rfl hkl
-  obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+  obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
   have hcomm : ∀ a b, X hn π γ a * X hn π δ b = X hn π δ b * X hn π γ a := by
     have hcase : (u' = s ∧ v' = !t) ∨ (u' = !s ∧ v' = t) := by
       have hnot : ∀ b c : Bool, b ≠ c → b = !c := fun b c h => by

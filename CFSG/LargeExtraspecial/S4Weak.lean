@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,53 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.S4
 
 open Subgroup
-
-theorem exists_mem_normalizer_not_mem_of_lt {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {P S₀ : Subgroup X} (hP : IsPGroup p P) (hlt : S₀ < P) :
-    ∃ x ∈ P, x ∉ S₀ ∧ x ∈ normalizer (S₀ : Set X) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt' : S₀.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hlt.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ S₀.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
-  refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S₀ : Set X)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hlt.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
-
-theorem map_conj_eq_of_mem_normalizer {X : Type*} [Group X] {H : Subgroup X} {x : X}
-    (hx : x ∈ normalizer (H : Set X)) : H.map (MulAut.conj x).toMonoidHom = H := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact (mem_normalizer_iff.mp hx w).mp hw
-  · intro hy
-    refine ⟨x⁻¹ * y * x, ?_, by simp [mul_assoc]⟩
-    change x⁻¹ * y * x ∈ H
-    rw [mem_normalizer_iff.mp hx]
-    convert hy using 1
-    group
-
-theorem mem_normalizer_of_map_conj_eq {X : Type*} [Group X] {H : Subgroup X} {x : X}
-    (hx : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hx]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hx] at hy
-    obtain ⟨w, hw, hwy⟩ := hy
-    have : w = y := by
-      have := congrArg (fun v => x⁻¹ * v * x) hwy
-      simpa [mul_assoc] using this
-    rwa [← this]
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G}
 
@@ -100,11 +54,11 @@ theorem le_normalizer_of_weaklyClosed {g : G} (hw : WeaklyClosed S g) {T : Subgr
     rw [Lbar_mul S k]
     calc (S.Lbar g).map (MulAut.conj (S.ρ k)).toMonoidHom ≤
           N.map (MulAut.conj (S.ρ k)).toMonoidHom := map_mono hLN
-      _ = N := map_conj_eq_of_mem_normalizer hyNN
+      _ = N := CFSG.map_conj_eq_of_mem_normalizer' hyNN
       _ ≤ normalizer (S.Lbar g : Set S.O) := inf_le_right
   have heq := hw k k.2 hle
   rw [Lbar_mul S k] at heq
-  exact hyN ⟨hyT, mem_normalizer_of_map_conj_eq heq⟩
+  exact hyN ⟨hyT, mem_normalizer_of_map_conj_eq' heq⟩
 
 theorem le_normalizer_Lbar_mul {g : G} (hw : WeaklyClosed S g) (h : S.M) {T : Subgroup S.O}
     (hT : IsPGroup 2 T) (hTM : T ≤ S.Mbar) (hLT : S.Lbar ((h : G) * g) ≤ T) :

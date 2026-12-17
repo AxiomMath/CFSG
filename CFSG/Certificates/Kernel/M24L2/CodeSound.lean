@@ -1,29 +1,14 @@
 module
 
 public import Certificates.Data.Kernel.M24L2.Letters
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KC.M24L2
 
 open CFSG.KC.Loop CFSG.Sporadic.Th.Native CFSG.CGT.M24R
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem all_mem_congr {α : Type} : ∀ {l : List α} {f g : α → Bool}, (∀ a ∈ l, f a = g a) →
-    l.all f = l.all g
-  | [], _, _, _ => rfl
-  | a :: l, f, g, h => by
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      all_mem_congr fun b hb => h b (List.mem_cons_of_mem _ hb)]
-
-theorem any_mem_congr {α : Type} : ∀ {l : List α} {f g : α → Bool}, (∀ a ∈ l, f a = g a) →
-    l.any f = l.any g
-  | [], _, _, _ => rfl
-  | a :: l, f, g, h => by
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      any_mem_congr fun b hb => h b (List.mem_cons_of_mem _ hb)]
 
 theorem foldL_eq {α β : Type} (f : β → α → β) : ∀ (L : List α) (s : β), foldL f L s = L.foldl f s
   | [], _ => rfl
@@ -65,9 +50,6 @@ theorem bitM_eq (x j y : Nat) : bitM x j y = if x.testBit j then y else 0 := by
 theorem ite_lt16 {b : Bool} {n : Nat} (h : n < 16) : (if b then n else 0) < 16 := by
   cases b <;> simp [h]
 
-theorem xor_lt16 {a b : Nat} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 :=
-  Nat.xor_lt_two_pow (n := 4) ha hb
-
 theorem lap_eq (m x : Nat) : lap m x =
     ((if x.testBit 0 then nib m 0 else 0) ^^^ (if x.testBit 1 then nib m 1 else 0)) ^^^
       ((if x.testBit 2 then nib m 2 else 0) ^^^ (if x.testBit 3 then nib m 3 else 0)) := by
@@ -77,19 +59,11 @@ theorem lap_eq (m x : Nat) : lap m x =
 
 theorem lap_lt (m x : Nat) : lap m x < 16 := by
   rw [lap_eq]
-  exact xor_lt16 (xor_lt16 (ite_lt16 (nib_lt _ _)) (ite_lt16 (nib_lt _ _)))
-    (xor_lt16 (ite_lt16 (nib_lt _ _)) (ite_lt16 (nib_lt _ _)))
-
-theorem xor4 (a b c d : Nat) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc a b, ← Nat.xor_assoc b c d, Nat.xor_comm b c, Nat.xor_assoc c b d,
-    ← Nat.xor_assoc a c]
-
-theorem ite_xor (a b : Bool) (n : Nat) :
-    (if (a ^^ b) = true then n else 0) = (if a = true then n else 0) ^^^ (if b = true then n else 0) := by
-  cases a <;> cases b <;> simp
+  exact xor_lt_sixteen (xor_lt_sixteen (ite_lt16 (nib_lt _ _)) (ite_lt16 (nib_lt _ _)))
+    (xor_lt_sixteen (ite_lt16 (nib_lt _ _)) (ite_lt16 (nib_lt _ _)))
 
 theorem lap_xor (m x y : Nat) : lap m (x ^^^ y) = lap m x ^^^ lap m y := by
-  simp only [lap_eq, Nat.testBit_xor, ite_xor]
+  simp only [lap_eq, Nat.testBit_xor, ite_xor_bool]
   generalize (if x.testBit 0 = true then nib m 0 else 0) = a0
   generalize (if x.testBit 1 = true then nib m 1 else 0) = a1
   generalize (if x.testBit 2 = true then nib m 2 else 0) = a2
@@ -98,7 +72,7 @@ theorem lap_xor (m x y : Nat) : lap m (x ^^^ y) = lap m x ^^^ lap m y := by
   generalize (if y.testBit 1 = true then nib m 1 else 0) = b1
   generalize (if y.testBit 2 = true then nib m 2 else 0) = b2
   generalize (if y.testBit 3 = true then nib m 3 else 0) = b3
-  rw [xor4 a0 b0 a1 b1, xor4 a2 b2 a3 b3, xor4 (a0 ^^^ a1)]
+  rw [xor_xor_xor a0 b0 a1 b1, xor_xor_xor a2 b2 a3 b3, xor_xor_xor (a0 ^^^ a1)]
 
 theorem lap_zero (m : Nat) : lap m 0 = 0 := by
   simp [lap_eq]
@@ -120,7 +94,7 @@ theorem aff_eq (c x : Nat) : aff c x = c % 16 ^^^ lap (c / 16) x := by
 
 theorem aff_lt (c x : Nat) : aff c x < 16 := by
   rw [aff_eq]
-  exact xor_lt16 (Nat.mod_lt _ (by norm_num)) (lap_lt _ _)
+  exact xor_lt_sixteen (Nat.mod_lt _ (by norm_num)) (lap_lt _ _)
 
 theorem lor_shl4 {a b : Nat} (ha : a < 16) : Nat.lor a (Nat.shiftLeft b 4) = a + 16 * b := by
   change a ||| b <<< 4 = _
@@ -151,12 +125,10 @@ theorem fldT_packN : ∀ (l : List Nat), (∀ v ∈ l, v < 16) → ∀ y < l.len
         ← fldT_eq, fldT_packN l (fun v' hv' => hl v' (List.mem_cons_of_mem _ hv')) y
           (by simp at hy; omega), List.getElem!_cons_succ]
 
-theorem xor_eq' (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-
 theorem lapT_fld (m : Nat) : ∀ y < 16, fldT (lapT m) y = lap m y := by
   intro y hy
   unfold lapT
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   have h0 := nib_lt m 0
   have h1 := nib_lt m 1
   have h2 := nib_lt m 2
@@ -165,8 +137,8 @@ theorem lapT_fld (m : Nat) : ∀ y < 16, fldT (lapT m) y = lap m y := by
     intro v hv
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
     rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl <;> (try simp only [xor_eq']) <;>
-      repeat (first | apply xor_lt16 | assumption | norm_num)) y (by simp; omega)]
+      rfl | rfl | rfl <;>
+      repeat (first | apply xor_lt_sixteen | assumption | norm_num)) y (by simp; omega)]
   interval_cases y <;> simp [lap_eq, Nat.testBit_eq_decide_div_mod_eq]
 
 theorem mulC_eq (a b : Nat) : mulC a b = aff a (b % 16) + 16 * (lap (a / 16) (nib (b / 16) 0) +
@@ -177,7 +149,7 @@ theorem mulC_eq (a b : Nat) : mulC a b = aff a (b % 16) + 16 * (lap (a / 16) (ni
     change b &&& (2 ^ 4 - 1) < 16
     rw [Nat.and_two_pow_sub_one_eq_mod]
     exact Nat.mod_lt _ (by norm_num)
-  rw [strictN_eq, strictN_eq, lapT_fld _ _ (nib_lt _ 0), lapT_fld _ _ (nib_lt _ 1),
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, lapT_fld _ _ (nib_lt _ 0), lapT_fld _ _ (nib_lt _ 1),
     lapT_fld _ _ (nib_lt _ 2), lapT_fld _ _ (nib_lt _ 3), lapT_fld _ _ hb]
   rw [lor_shl4 (lap_lt _ _), lor_shl4 (lap_lt _ _), lor_shl4 (lap_lt _ _)]
   have hv : Nat.xor (Nat.land a 15) (lap (Nat.shiftRight a 4) (Nat.land b 15)) = aff a (b % 16) := by

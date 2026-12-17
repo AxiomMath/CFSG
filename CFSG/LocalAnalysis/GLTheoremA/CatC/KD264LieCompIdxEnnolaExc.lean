@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxEnnolaDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167ExcEnnolaOrbit
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxEnnolaTrans
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2Outer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -63,14 +65,14 @@ theorem compIdxEnnolaAt_adjointGroup
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := by
     intro hG2
     rcases hτ with h' | h' | h'
     exacts [absurd (hG2.symm.trans h') (fun hh => by cases hh),
       absurd (hG2.symm.trans h') (fun hh => by cases hh),
       absurd (hG2.symm.trans h') (fun hh => by cases hh)]
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   obtain ⟨j, hj, hcat⟩ := hres (AlgebraicClosure K) p₀ S
     ⟨Fr, fun c => by rw [hSq]; exact hFr1 c, hFr2⟩ p hp hp2 a hT hap h1 i hqs
@@ -200,7 +202,7 @@ theorem compIdxEnnolaAt_cat_twistedE6_of_rational
       q.prime_p q.exponent_pos hK σ hσ hp hpne hp₀ hp₀ℓ hq₀ hmon (twistedE6InndiagConj K σ h)
       (h : ModGL TwistTag.E6.tag K) h.2 (twistedE6InndiagConj_apply h)
       (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S hp
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp
     (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
       q.prime_p hp hK hpne) (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqi, hJR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
@@ -222,7 +224,7 @@ theorem compIdxEnnolaAt_cat_twistedE6_of_rational
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   obtain ⟨i', ⟨φ⟩, hidx⟩ := hcat.of_mulEquiv eJ.symm
   have hℓL : ringChar (AlgebraicClosure K) = q.p := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure]
+    rw [ringChar_algebraicClosure]
     exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
       (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega)
       (by rw [hK, ← pow_mul])

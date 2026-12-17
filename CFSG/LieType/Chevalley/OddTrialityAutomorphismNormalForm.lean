@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -197,7 +198,7 @@ theorem odd_triality_exact_automorphism_normal_form
       _ = MulAut.conj (gF α) * (E (δF α) * MulAut.conj (gF β)) * E (δF β) := by
           simp only [mul_assoc]
       _ = MulAut.conj (gF α) * (MulAut.conj (E (δF α) (gF β)) * E (δF α)) * E (δF β) := by
-          rw [mulAut_mul_conj]
+          rw [aut_mul_conj]
       _ = MulAut.conj (gF α * E (δF α) (gF β)) * (E (δF α) * E (δF β)) := by
           rw [map_mul]
           simp only [mul_assoc]
@@ -242,3 +243,25 @@ theorem odd_triality_exact_automorphism_normal_form
       · exact h3
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2023
+open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor fieldActor_one fieldActor_mul ringEquiv_cube_apply_eq)
+
+public theorem sfm4_cube_eq_one {p f : ℕ} {K : Type} [Field K] [Finite K]
+    (hK : Nat.card K = (p ^ f) ^ 3) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ (p ^ f)) : σ ^ 3 = 1 := by
+  refine RingEquiv.ext fun c => ?_
+  simpa [pow_succ] using ringEquiv_cube_apply_eq hK hσ c
+
+end CFSG.LocalAnalysis.GLTheoremA.I2023
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K148Inner
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.BThreeCensus.d4_sigma_pow_three {K : Type} [Field K] [Finite K] {f : ℕ} {σ : K ≃+* K}
+    (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f) : σ ^ 3 = 1 := by
+  refine RingEquiv.ext fun c => ?_
+  have := CFSG.LieType.Chevalley.ringEquiv_cube_apply_eq hK hσ c
+  simpa [pow_succ] using this
+
+end CFSG.LocalAnalysis.GLTheoremA.K148Inner

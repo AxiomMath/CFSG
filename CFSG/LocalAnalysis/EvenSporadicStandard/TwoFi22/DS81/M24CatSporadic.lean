@@ -28,7 +28,7 @@ theorem eq_M24_of_card_carrier
   case He => exact absurd (CFSG.Sporadic.He.fam_he_order.1.symm.trans h) (by norm_num)
   case Ru => exact absurd (CFSG.Sporadic.Ru.card_Ru.symm.trans h) (by norm_num)
   case Suz => exact absurd (CFSG.Sporadic.Suz.card_Suz.symm.trans h) (by norm_num)
-  case ONan => exact absurd (CFSG.Sporadic.ON.card_ON.symm.trans h) (by norm_num)
+  case ONan => exact absurd (CFSG.Sporadic.ON.card_ON_eq.symm.trans h) (by norm_num)
   case Co1 => exact absurd (CFSG.Sporadic.Co1.card_Co1.symm.trans h) (by norm_num)
   case Co2 => exact absurd (CFSG.Sporadic.Co2.card_Co2.symm.trans h) (by norm_num)
   case Co3 => exact absurd (CFSG.Sporadic.Co3.card_Co3.symm.trans h) (by norm_num)
@@ -37,7 +37,7 @@ theorem eq_M24_of_card_carrier
   case Fi24Prime =>
     exact absurd (CFSG.Sporadic.Fi24.card_Fi24prime.symm.trans h) (by norm_num)
   case HN => exact absurd (CFSG.Sporadic.HN.card_HN.symm.trans h) (by norm_num)
-  case Ly => exact absurd (CFSG.Sporadic.Ly.card_Ly.symm.trans h) (by norm_num)
+  case Ly => exact absurd (CFSG.Sporadic.Ly.card_Ly'.symm.trans h) (by norm_num)
   case Th =>
     have h19 := nineteen_dvd_card_Th
     rw [show Nat.card NativeSporadic.Th = 244823040 from h] at h19

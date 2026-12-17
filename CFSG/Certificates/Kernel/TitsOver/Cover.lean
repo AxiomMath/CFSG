@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.MaxD2.Max
 public import CFSG.LocalAnalysis.StandardType.TitsOvergroupCheck
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -65,9 +66,9 @@ section
 variable {K : Pk} {pts : List Nat} {nOrder gOrder : Nat}
 
 theorem rec_getC {i : Nat} (hi : i < K.cnt) :
-    (penumRec K.n K.w K.cnt K.NT K.NPL).tabs[i]! = unpack K.n K.w (K.NT i) := rec_get hi
+    (penumRec K.n K.w K.cnt K.NT K.NPL).tabs[i]! = unpack K.n K.w (K.NT i) := KD.LQT.TL.penumRec_get hi
 
-theorem rec_sizeC : (penumRec K.n K.w K.cnt K.NT K.NPL).tabs.size = K.cnt := rec_size _ _ _ _ _
+theorem rec_sizeC : (penumRec K.n K.w K.cnt K.NT K.NPL).tabs.size = K.cnt := KD.LQT.TL.penumRec_size _ _ _ _ _
 
 theorem fp_injC (H : HypsC K pts nOrder gOrder) :
     ∀ a < (penumRec K.n K.w K.cnt K.NT K.NPL).tabs.size,
@@ -117,8 +118,8 @@ theorem conjCount_eqC (H : HypsC K pts nOrder gOrder) {rep repi : Array Tab}
         unpack K.n K.w (K.NT k) := by
       rw [rec_getC hk]
       refine tab_ext (comp_size _ _) (size_u _) fun x hx => ?_
-      rw [comp_get hx, H.hR0, get_u hx, pidn_get hn hx, comp_get hx, get_u hx,
-        get_u (canon_lt (H.hNt k hk) hx), hqid _ (canon_lt (H.hNt k hk) hx)]
+      rw [KC.SuzI301Lin.comp_get hx, H.hR0, SporSch.unpack_getT hx, pidn_get hn hx, KC.SuzI301Lin.comp_get hx, SporSch.unpack_getT hx,
+        SporSch.unpack_getT (canon_lt (H.hNt k hk) hx), hqid _ (canon_lt (H.hNt k hk) hx)]
     rw [e, memN_iffC H (H.hNt k hk)]
     exact ⟨k, hk, rfl⟩
   · rw [ite_eq_right h0, ← H.hCnt i (Nat.pos_of_ne_zero h0) hi]
@@ -153,15 +154,15 @@ theorem dcDisjoint_ofC (H : HypsC K pts nOrder gOrder) {rep repi : Array Tab}
       (penumRec K.n K.w K.cnt K.NT K.NPL).tabs rep repi = true := by
   have hn := H.hn
   unfold dcDisjoint
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [hr.1] at hi hj
   rw [Bool.or_eq_true]
   by_cases hij : i < j
   · right
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro k hk
     rw [rec_sizeC] at hk
     have hri' := perm_canon (H.hRi i hi) hn
@@ -188,7 +189,7 @@ theorem invsOK_ofC (H : HypsC K pts nOrder gOrder) {rep repi : Array Tab}
     invsOK K.n rep repi = true := by
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [hri.1, hr.1], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by rw [hri.1, hr.1], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [hr.1] at hk
   rw [hri.2 k hk, hr.2 k hk, inv_comp (H.hRi k hk)]
   simp [size_u]
@@ -201,7 +202,7 @@ theorem fp3_eqC {n : Nat} {pts : List Nat} (hpts : ∀ x ∈ pts, x < n) {a b c 
   apply List.map_congr_left
   intro x hx
   have hx' : x < n := hpts x hx
-  rw [comp_get hx', comp_get (hc x hx')]
+  rw [KC.SuzI301Lin.comp_get hx', KC.SuzI301Lin.comp_get (hc x hx')]
 
 theorem memFp3_eqC {n : Nat} {pts : List Nat} (hpts : ∀ x ∈ pts, x < n) {fpIdx : Std.HashMap Tab Nat}
     {fpT T : Array Tab} {a b c : Tab} (hc : ∀ x < n, c[x]! < n) (hb : ∀ x < n, b[x]! < n) :
@@ -212,7 +213,7 @@ theorem memFp3_eqC {n : Nat} {pts : List Nat} (hpts : ∀ x ∈ pts, x < n) {fpI
 
 theorem unpack_lt {n w p : Nat} (hp : Cn n w p) : ∀ x < n, (unpack n w p)[x]! < n := by
   intro x hx
-  rw [get_u hx]
+  rw [SporSch.unpack_getT hx]
   exact canon_lt hp hx
 
 theorem checkCover_ofC (H : HypsC K pts nOrder gOrder) {rep repi : Array Tab}
@@ -258,17 +259,17 @@ theorem checkCover_ofC (H : HypsC K pts nOrder gOrder) {rep repi : Array Tab}
     unfold dcDisjoint at hD
     unfold CFSG.StandardType.TitsOvergroup.dcDisjoint3
     dsimp only at hD ⊢
-    rw [allBelow_iff'] at hD ⊢
+    rw [BfsReplay.allBelow_iff] at hD ⊢
     intro i hi
     have hDi := hD i hi
-    rw [allBelow_iff'] at hDi ⊢
+    rw [BfsReplay.allBelow_iff] at hDi ⊢
     intro j hj
     have hDij := hDi j hj
     rw [Bool.or_eq_true] at hDij ⊢
     rcases hDij with h | h
     · exact Or.inl h
     · right
-      rw [allBelow_iff'] at h ⊢
+      rw [BfsReplay.allBelow_iff] at h ⊢
       intro k hk
       have hj' : j < K.nr := by rw [← hr.1]; exact hj
       rw [memFp3_eqC hpts (hRlt j hj') (hNlt k hk)]

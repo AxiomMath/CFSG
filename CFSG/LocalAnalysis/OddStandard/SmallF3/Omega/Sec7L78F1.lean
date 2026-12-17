@@ -17,12 +17,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec7l78_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem sec7l78_isSimpleGroup_oddCore_of_isOmega5 [Finite G] {X : Subgroup G}
     (h : IsOmega5 X) : IsSimpleGroup (X ⧸ oddCore X) :=
   (CFSG.LieType.Simplicity.fam_classical_converse (X ⧸ oddCore X)
@@ -136,7 +130,7 @@ theorem sec7l78_odd_in_layer [Finite G] (hP : Asc82Tab6P) (hOm5 : Sec8T84FactOm5
   have hdvd : orderOf (⟨c, hcY⟩ : ↥Y) ∣ Nat.card (CFSG.oddCore ↥Y) :=
     (CFSG.oddCore ↥Y).orderOf_dvd_natCard hcO
   have hodd_c : Odd (orderOf c) := by
-    have h := (sec7l78_odd_card_oddCore ↥Y).of_dvd_nat hdvd
+    have h := (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥Y).of_dvd_nat hdvd
     rwa [Subgroup.orderOf_mk c hcY] at h
   have hc1 : c = 1 := by
     have hdvd2 : orderOf c ∣ 2 :=

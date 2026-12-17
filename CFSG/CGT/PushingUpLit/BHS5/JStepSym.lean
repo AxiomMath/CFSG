@@ -48,7 +48,7 @@ theorem jSplit_sym_three (hV : ∀ v : V, v ^ 2 = 1) {P E X B : Subgroup (MulAut
   obtain ⟨hAN, -, hcard, -, hidx⟩ := two_sixteen_three hV hXoff hXP
     (isSubnormal_altOf D.θ hsub) D.isAltNatSection_altOf hEX
   have hc := D.commV_altOf
-  have hXst' : X ≤ stabSub (commV (altOf D.θ)) := hAN.trans (normalizer_commV_le_stabSub _)
+  have hXst' : X ≤ stabSub (commV (altOf D.θ)) := hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV _)
   rw [hc] at hcard hidx hXst'
   have hb₀W : ∃ w ∈ commV E, b₀ w ≠ w := by
     by_contra hcon
@@ -91,13 +91,13 @@ theorem jSplit_sym_alt (hV : ∀ v : V, v ^ 2 = 1) {P E X B : Subgroup (MulAut V
   have hEX : ⁅altOf D.θ, X⁆ ≠ ⊥ := D.commutator_altOf_ne_bot hb₀X hb₀E hij hθ
   have hsub' := isSubnormal_altOf D.θ hsub
   have hq : CFSG.Open.IsQuasisimple ↥(altOf D.θ) :=
-    isQuasisimple_of_mulEquiv' (altEquiv D.θ).symm (isQuasisimple_alternatingGroup h5)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (altEquiv D.θ).symm (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5)
   have hAN : X ≤ Subgroup.normalizer (altOf D.θ : Set (MulAut V)) :=
     offender_le_normalizer_of_isComponentOf hV hXoff hXP ⟨(altOf_le D.θ).trans hEP, hsub', hq⟩
   obtain ⟨-, θX, hbij, hequiv, -, -, -⟩ := two_sixteen_alt_gen hV D.odd h5 (A := X)
     (E := altOf D.θ) (W := commV (altOf D.θ)) rfl (altEquiv D.θ) D.βalt D.βalt_surjective
     D.βalt_ker D.βalt_equiv hAN hXoff hEX
-  have hXst : X ≤ stabSub (commV (altOf D.θ)) := hAN.trans (normalizer_commV_le_stabSub _)
+  have hXst : X ≤ stabSub (commV (altOf D.θ)) := hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV _)
   have hXel : IsElemAbelian2 X := hXoff.2.2.1
   let W : Subgroup V := commV (altOf D.θ)
   let yx : ∀ x ∈ X, ↥(autSub (altOf D.θ) W ⊔ autSub X W) := fun x hx =>

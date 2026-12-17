@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
 public import CFSG.Sporadic.FischerOddCore.AlmostSimple
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.ONRigidInputs
 public import CFSG.LargeExtraspecial.S12Seven
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -382,24 +383,8 @@ section K4ord
 private theorem center_eq_bot_of_isSpor_onan
     {Y : Type} [Group Y] (hY : IsSpor Y .ONan) : Subgroup.center Y = ⊥ := by
   obtain ⟨eY⟩ := hY
-  exact CFSG.Sporadic.FischerOddCore.center_eq_bot_of_mulEquiv eY
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv eY
     (CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_ON_eq_bot)
-
-private theorem injective_conj_of_center_eq_bot {Y : Type*} [Group Y]
-    (hZY : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hyZ : y ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h2 : y * h * y⁻¹ = h := by
-      have hc := congrArg (fun φ : MulAut Y => φ h) hy
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using hc
-    calc h * y = (y * h * y⁻¹) * y := by rw [h2]
-      _ = y * h := by group
-  rw [hZY] at hyZ
-  exact Subgroup.mem_bot.1 hyZ
 
 private theorem outer_order_dvd_two_of_isSpor_onan
     {Y : Type} [Group Y] (hY : IsSpor Y .ONan) : Nat.card (Outer Y) ∣ 2 :=
@@ -551,7 +536,7 @@ theorem K4ord_holds :
   let inn : Y →* MulAut Y := MulAut.conj
   let Inn : Subgroup (MulAut Y) := inn.range
   have hZY : Subgroup.center Y = ⊥ := center_eq_bot_of_isSpor_onan hY
-  have hinj : Function.Injective inn := injective_conj_of_center_eq_bot hZY
+  have hinj : Function.Injective inn := conj_injective_of_center_bot hZY
   have hOut : Nat.card (Outer Y) ∣ 2 := outer_order_dvd_two_of_isSpor_onan hY
   have hq1 : QuotientGroup.mk' Inn σ = 1 :=
     mk'_inner_eq_one_of_orderOf_eq_three hσ3 hOut

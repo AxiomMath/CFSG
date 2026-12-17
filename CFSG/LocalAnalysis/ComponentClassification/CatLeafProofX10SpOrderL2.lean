@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpOrder
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -20,7 +22,7 @@ theorem false_of_card_psl4_l2 {p f f' N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 (by omega : 1 ≤ 2 * f)
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   rw [hg, Finset.Icc_self, Finset.prod_singleton, pow_two_mul_eq (m := 6) (e := f') (by omega)]
     at hM
   set k := p ^ f'
@@ -45,7 +47,7 @@ theorem false_of_card_psu4_l2 {p f f' N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 (by omega : 1 ≤ 2 * f)
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   rw [hg, Finset.Icc_self, Finset.prod_singleton, pow_two_mul_eq (m := 6) (e := f') (by omega)]
     at hM
   set k := p ^ f'
@@ -71,12 +73,12 @@ theorem false_of_card_psp_l2 {p f e m N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 (by omega : 1 ≤ 2 * f)
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, hg'] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : m ^ 2 * e = 2 * f := by simpa using hv
   rw [hg, Finset.Icc_self, Finset.prod_singleton, pow_two_mul_eq hv'] at hM
   set k := p ^ e
   have hM' : ∏ i ∈ Finset.Icc 1 m, (k ^ (2 * i) - 1) = (k ^ (m ^ 2)) ^ 2 - 1 := by omega
-  have hP := prod_Icc_pow_two_mul_sub_one_le k m
+  have hP := prod_two_mul_le k m
   rw [hM'] at hP
   have hE : m * (m + 1) + 2 ≤ m ^ 2 * 2 := by nlinarith
   have hbig : 9 * k ^ (m * (m + 1)) ≤ (k ^ (m ^ 2)) ^ 2 := by

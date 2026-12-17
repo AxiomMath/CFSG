@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecFA7
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,25 +15,7 @@ theorem alt5_involution_not_comm : ∀ g p : ↥(alternatingGroup (Fin 5)), g ^ 
     p ^ 2 = 1 → p ≠ 1 → p * g ≠ g * p := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-theorem alt5_pow_four : ∀ g : ↥(alternatingGroup (Fin 5)), g ^ 4 = 1 → g ^ 2 = 1 := by
-  decide +kernel
-
-set_option maxRecDepth 100000 in
-theorem alt5_center : ∀ g : ↥(alternatingGroup (Fin 5)),
-    (∀ h : ↥(alternatingGroup (Fin 5)), g * h = h * g) → g = 1 := by
-  decide +kernel
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_of_pow_three_of_isPGroup {Q : Type*} [Group Q] (hQ : IsPGroup 2 Q) {w : Q}
-    (hw : w ^ 3 = 1) : w = 1 := by
-  obtain ⟨n, hn⟩ := hQ w
-  have h1 : orderOf w ∣ 3 := orderOf_dvd_of_pow_eq_one hw
-  have h2 : orderOf w ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right n (by norm_num)
-  have h3 : orderOf w ∣ 1 := hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 omit [Finite G] in
 theorem orderOf_alt_eq_three {L : Subgroup G} {α : ↥L →* ↥(alternatingGroup (Fin 5))}

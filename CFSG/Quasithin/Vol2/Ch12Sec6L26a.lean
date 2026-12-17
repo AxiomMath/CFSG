@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KG26Data
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -235,8 +236,6 @@ theorem sel_sum : ∀ w : Fin 4 → ZMod 2,
       (if w 2 = 1 then Pi.single 2 1 else 0) + (if w 3 = 1 then Pi.single 3 1 else 0) :
         Fin 4 → ZMod 2) = w := by
   decide +kernel
-
-theorem ite_mul_eq : ∀ t y : ZMod 2, (if t = 1 then y else 0) = t * y := by decide
 
 theorem sum_formula (f : ↥A → ZMod 2) (hf : ∀ a a', f (a * a') = f a + f a')
     (hfZ : ∀ a : ↥A, (a : G) ∈ Z → f a = 0) (a : ↥A) : f a = ∑ j, c.vec a j * f (c.e j) := by

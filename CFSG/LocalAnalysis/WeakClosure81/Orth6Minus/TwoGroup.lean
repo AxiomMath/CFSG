@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.Orth6Minus.Defs
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -11,9 +12,9 @@ open CFSG.ClassicalGroups.Orthogonal
 private theorem permutationGL_mul_diagGL_mul_inv {ι K : Type*} [Fintype ι] [DecidableEq ι]
     [Semiring K]
     (σ : Equiv.Perm ι) (t : ι → Kˣ) :
-    TauCeti.permutationGL (k := K) σ * TauCeti.diagGL t *
+    TauCeti.permutationGL (k := K) σ * Matrix.GeneralLinearGroup.diagonal t *
         (TauCeti.permutationGL (k := K) σ)⁻¹ =
-      TauCeti.diagGL fun i => t (σ⁻¹ i) := by
+      Matrix.GeneralLinearGroup.diagonal fun i => t (σ⁻¹ i) := by
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix
     (g := TauCeti.permutationGL (k := K) σ) (π := σ⁻¹) (TauCeti.permutationGL_coe σ),
     mul_inv_cancel_right]
@@ -32,27 +33,17 @@ private lemma sign_mul_self {K : Type*} [Field K] {a : Kˣ} (ha : a = 1 ∨ a = 
   · simp
   · exact units_neg_one_mul_self K
 
-private lemma sign_mul {K : Type*} [Field K] {a b : Kˣ} (ha : a = 1 ∨ a = -1)
-    (hb : b = 1 ∨ b = -1) : a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
-
-private lemma sign_inv {K : Type*} [Field K] {a : Kˣ} (ha : a = 1 ∨ a = -1) :
-    a⁻¹ = 1 ∨ a⁻¹ = -1 := by
-  rcases ha with rfl | rfl
-  · simp
-  · exact Or.inr (units_neg_one_inv K)
-
 private abbrev diagSign (K : Type*) [Field K] : Subgroup (GL Six K) where
-  carrier := {g | ∃ ε : Six → Kˣ, (∀ i, ε i = 1 ∨ ε i = -1) ∧ g = TauCeti.diagGL ε}
-  one_mem' := ⟨1, fun _ => Or.inl rfl, (map_one (TauCeti.diagGL (k := K) (ι := Six))).symm⟩
+  carrier := {g | ∃ ε : Six → Kˣ, (∀ i, ε i = 1 ∨ ε i = -1) ∧ g = Matrix.GeneralLinearGroup.diagonal ε}
+  one_mem' := ⟨1, fun _ => Or.inl rfl, (map_one (Matrix.GeneralLinearGroup.diagonal (R := K) (n := Six))).symm⟩
   mul_mem' := by
     rintro g h ⟨ε, hε, rfl⟩ ⟨ε', hε', rfl⟩
-    exact ⟨ε * ε', fun i => sign_mul (hε i) (hε' i),
-      (map_mul (TauCeti.diagGL (k := K) (ι := Six)) ε ε').symm⟩
+    exact ⟨ε * ε', fun i => RankThree.PartOne.N1322.pm_mul (hε i) (hε' i),
+      (map_mul (Matrix.GeneralLinearGroup.diagonal (R := K) (n := Six)) ε ε').symm⟩
   inv_mem' := by
     rintro g ⟨ε, hε, rfl⟩
-    exact ⟨ε⁻¹, fun i => sign_inv (hε i),
-      (map_inv (TauCeti.diagGL (k := K) (ι := Six)) ε).symm⟩
+    exact ⟨ε⁻¹, fun i => pm_inv (hε i),
+      (map_inv (Matrix.GeneralLinearGroup.diagonal (R := K) (n := Six)) ε).symm⟩
 
 private theorem isPGroup_diagSign (K : Type*) [Field K] : IsPGroup 2 (diagSign K) := by
   intro g
@@ -64,7 +55,7 @@ private theorem isPGroup_diagSign (K : Type*) [Field K] : IsPGroup 2 (diagSign K
   have hε2 : ε * ε = 1 := by
     funext i
     exact sign_mul_self (hε i)
-  show TauCeti.diagGL (k := K) (ι := Six) ε ^ 2 = 1
+  show Matrix.GeneralLinearGroup.diagonal (R := K) (n := Six) ε ^ 2 = 1
   rw [pow_two, ← map_mul, hε2, map_one]
 
 private abbrev rot : Equiv.Perm Six := permA * permC
@@ -142,9 +133,9 @@ private theorem dihedralGL_le_normalizer (K : Type*) [Field K] :
           (TauCeti.permutationGL (k := K) σ * g *
             (TauCeti.permutationGL (k := K) σ)⁻¹) *
           TauCeti.permutationGL (k := K) σ := by group
-      _ = (TauCeti.permutationGL (k := K) σ)⁻¹ * TauCeti.diagGL ε *
+      _ = (TauCeti.permutationGL (k := K) σ)⁻¹ * Matrix.GeneralLinearGroup.diagonal ε *
           TauCeti.permutationGL (k := K) σ := by rw [hg]
-      _ = TauCeti.diagGL (fun i => ε (σ i)) := h2
+      _ = Matrix.GeneralLinearGroup.diagonal (fun i => ε (σ i)) := h2
 
 theorem isPGroup_closure_gens (K : Type*) [Field K] :
     IsPGroup 2 (Subgroup.closure (gens K)) := by

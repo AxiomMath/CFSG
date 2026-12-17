@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Refl
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 public import CFSG.RankThree.PartTwo.Sec21.Notation
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -122,16 +123,6 @@ theorem commute_of_commute_fixed_of_commute_commOf {A : Subgroup G}
     exact (h1.mul_left h2).pow_left 2
   rw [← eq_sq_of_exponent_three hA3 φ a'] at h3
   exact h3
-
-theorem isPerfect_sSup_of_forall_isPerfect {S : Set (Subgroup G)}
-    (h : ∀ M ∈ S, Group.IsPerfect M) : Group.IsPerfect (sSup S : Subgroup G) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_) (sSup_le fun M hM => ?_)
-  · rw [commutatorElement_def]
-    exact (sSup S).mul_mem ((sSup S).mul_mem ((sSup S).mul_mem ha hb) ((sSup S).inv_mem ha))
-      ((sSup S).inv_mem hb)
-  · calc M = ⁅M, M⁆ := (Subgroup.isPerfect_iff.mp (h M hM)).symm
-      _ ≤ ⁅sSup S, sSup S⁆ := Subgroup.commutator_mono (le_sSup hM) (le_sSup hM)
 
 theorem mem_of_pow_eq_one_of_mem_sup_centralizer {L' T : Subgroup G}
     (hT : T ≤ Subgroup.centralizer (L' : Set G)) (hcop : ∀ v ∈ T, Nat.Coprime (orderOf v) 3)

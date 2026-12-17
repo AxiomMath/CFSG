@@ -9,6 +9,8 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.Alt5OfOrth
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.Omega4MinusOfOrth
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBJZ2
 public import CFSG.Quasithin.EmptyFaithful.Gold14610CmpMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -34,14 +36,14 @@ private theorem dsZi_eq_pCoreOf_of_s3a5VertexId {L1 L2 S : Subgroup H}
     rw [hB.oTwo_right]
     exact F1.parabolic_charTwo hR.symm ⟨hzP, hzC⟩
   have hle : dsZi L2 S ≤ pCoreOf 2 L2 :=
-    DSBJZ2.dsConjClosure_le' fun y hy z hz =>
+    GH74.QTGen4.DSGen4.zs_dsConjClosure_le fun y hy z hz =>
       (Subgroup.mem_normalizer_iff.mp
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L2 hy) z).mp
-        (hZS (DSBJZ2.omega_centerOf_le S hz))
+        (hZS (GH74.QTGen4.DSGen4.oi_omega_le_centerOf S hz))
   have hN : f112saP2' L1 L2 S ≤ Subgroup.normalizer (dsZi L2 S : Set H) := by
-    refine hB.L2_eq.ge.trans (DSBJZ2.le_normalizer_of_conj fun g hg x hx => ?_)
+    refine hB.L2_eq.ge.trans (CFSG.le_normalizer_of_conj fun g hg x hx => ?_)
     have hcl : dsZi L2 S ≤ (dsZi L2 S).comap (MulAut.conj g).toMonoidHom :=
-      DSBJZ2.dsConjClosure_le' fun y hy z hz => by
+      GH74.QTGen4.DSGen4.zs_dsConjClosure_le fun y hy z hz => by
         rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
           show g * (y * z * y⁻¹) * g⁻¹ = (g * y) * z * (g * y)⁻¹ by group]
         exact DSBJZ2.conj_mem_dsConjClosure (L2.mul_mem hg hy) hz

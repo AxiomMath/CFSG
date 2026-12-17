@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrobPair
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.L32Mat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -116,21 +119,15 @@ section Transfer
 
 variable {X : Type} [Group X]
 
-theorem mul_self_eq_one_of_orderOf_two {t : X} (ht : orderOf t = 2) : t * t = 1 := by
-  rw [← pow_two, ← ht]; exact pow_orderOf_eq_one t
-
-theorem ne_one_of_orderOf_two {t : X} (ht : orderOf t = 2) : t ≠ 1 := by
-  intro h; rw [h, orderOf_one] at ht; norm_num at ht
-
 theorem card_centralizer_of_isLThreeTwo (hX : IsLThreeTwo X) {t : X} (ht : orderOf t = 2) :
     Nat.card (Subgroup.centralizer ({t} : Set X)) = 8 := by
   obtain ⟨e⟩ := nonempty_mulEquiv_GL_of_isLThreeTwo hX
   have hu2 : ((e t : GL (Fin 3) (ZMod 2)) : Mat3) * (e t : GL (Fin 3) (ZMod 2)) = 1 := by
-    have : e t * e t = 1 := by rw [← map_mul, mul_self_eq_one_of_orderOf_two ht, map_one]
+    have : e t * e t = 1 := by rw [← map_mul, mul_self_eq_one_of_orderOf_eq_two ht, map_one]
     exact congrArg Units.val this
   have hu1 : ((e t : GL (Fin 3) (ZMod 2)) : Mat3) ≠ 1 := by
     intro h
-    apply ne_one_of_orderOf_two ht
+    apply OddStandard.Solomon75.sca_ne_one ht
     apply e.injective
     rw [map_one]
     exact Units.ext h
@@ -157,11 +154,11 @@ theorem eq_one_or_eq_of_mem_center_centralizer (hX : IsLThreeTwo X) {t : X} (ht 
   obtain ⟨e⟩ := nonempty_mulEquiv_GL_of_isLThreeTwo hX
   set u : GL (Fin 3) (ZMod 2) := e t with hu
   have hu2 : (u : Mat3) * u = 1 := by
-    have : u * u = 1 := by rw [hu, ← map_mul, mul_self_eq_one_of_orderOf_two ht, map_one]
+    have : u * u = 1 := by rw [hu, ← map_mul, mul_self_eq_one_of_orderOf_eq_two ht, map_one]
     exact congrArg Units.val this
   have hu1 : (u : Mat3) ≠ 1 := by
     intro h
-    apply ne_one_of_orderOf_two ht
+    apply OddStandard.Solomon75.sca_ne_one ht
     apply e.injective
     rw [map_one]
     exact Units.ext h

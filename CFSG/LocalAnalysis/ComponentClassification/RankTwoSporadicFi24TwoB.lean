@@ -5,36 +5,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24Cens
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
-public import Certificates.Certificate2065
-public import Certificates.Certificate2066
-public import Certificates.Certificate2067
 public import Certificates.Certificate2068
-public import Certificates.Certificate2069
-public import Certificates.Certificate2070
-public import Certificates.Certificate2071
-public import Certificates.Certificate2073
 public import Certificates.Certificate2074
 public import Certificates.Certificate2075
 public import Certificates.Certificate2076
-public import Certificates.Certificate2077
 public import Certificates.Certificate2078
-public import Certificates.Certificate3037
-public import Certificates.Certificate3038
-public import Certificates.Certificate3039
-public import Certificates.Certificate3147
-public import Certificates.Certificate3148
-public import Certificates.Certificate3150
-public import Certificates.Certificate3151
-public import Certificates.Certificate3152
-public import Certificates.Certificate3153
-public import Certificates.Certificate3154
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoBK
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,22 +20,6 @@ namespace CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime
 
 open Subgroup
 open scoped commutatorElement
-
-theorem mul_comm_of_mul_self {G : Type*} [Group G] {H : Subgroup G} (h : ∀ x ∈ H, x * x = 1)
-    {x y : G} (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (h x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (h y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right (h _ (H.mul_mem hx hy))).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b k₁ k₂ : G}
-    (h₁ : ∀ g, k₁ * g = g * k₁) (h₂ : ∀ g, k₂ * g = g * k₂) : ⁅a * k₁, b * k₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  calc a * k₁ * (b * k₂) * (k₁⁻¹ * a⁻¹) * (k₂⁻¹ * b⁻¹)
-      = a * (k₁ * b) * (k₂ * (k₁⁻¹ * a⁻¹)) * k₂⁻¹ * b⁻¹ := by simp only [mul_assoc]
-    _ = a * (b * k₁) * (k₁⁻¹ * a⁻¹ * k₂) * k₂⁻¹ * b⁻¹ := by rw [h₁ b, h₂ (k₁⁻¹ * a⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 section Abstract
 
@@ -118,11 +80,11 @@ theorem commutator_eq_z (hm : TwoBModel z ρ K N) {q₁ q₂ : C} (h₁ : ρ q�
   obtain ⟨⟨p₁, hp₁, e₁⟩, ⟨p₂, hp₂, e₂⟩⟩ := hH
   obtain ⟨k₁, hk₁, rfl⟩ := exists_eq_mul e₁.symm
   obtain ⟨k₂, hk₂, rfl⟩ := exists_eq_mul e₂.symm
-  have hcomm := commutatorElement_mul_central (a := p₁) (b := p₂)
+  have hcomm := commutatorElement_mul_central_central (a := p₁) (b := p₂)
     (fun g => hm.central_of_ker hk₁ g) (fun g => hm.central_of_ker hk₂ g)
   have hker : ρ ⁅p₁ * k₁, p₂ * k₂⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm_of_mul_self hm.sq h₁ h₂
+    exact comm_of_sq hm.sq h₁ h₂
   rcases (hm.ker _).1 hker with h1 | hz
   · exact absurd (commutatorElement_eq_one_iff_mul_comm.1 h1) hne
   · rw [← hz, hcomm]
@@ -204,7 +166,7 @@ theorem orderFour (hm : TwoBModel z ρ K N) : ∃ y ∈ N.comap ρ, 4 ∣ orderO
   have hy : ∃ y ∈ N.comap ρ, y * y ≠ 1 := by
     by_contra hall
     push Not at hall
-    exact hne (mul_comm_of_mul_self hall h₁ h₂)
+    exact hne (comm_of_sq hall h₁ h₂)
   obtain ⟨y, hyQ, hy1⟩ := hy
   have hz : y * y = z := by
     have h1 : ρ (y * y) = 1 := by rw [map_mul]; exact hm.sq _ hyQ
@@ -303,10 +265,6 @@ theorem map_z_mem (hm : TwoBModel z ρ K N) : f z ∈ (commutator C).map f :=
 end TwoBModel
 
 end Abstract
-
-theorem mk_mul_mk_ne {G : Type*} [Group G] {H : Subgroup G} {a b : G} (ha : a ∈ H) (hb : b ∈ H)
-    (h : a * b ≠ b * a) : (⟨a, ha⟩ : H) * ⟨b, hb⟩ ≠ ⟨b, hb⟩ * ⟨a, ha⟩ :=
-  fun e => h (congrArg Subtype.val e)
 
 theorem wordG_mem {G : Type*} [Group G] {H : Subgroup G} {g : ℤ → G} (hg : ∀ z, g z ∈ H)
     (w : List ℤ) : CFSG.Sporadic.Th.wordG g w ∈ H := by
@@ -468,7 +426,7 @@ theorem fi24N_subgroupOf_eq_ker
     intro x hx
     rw [MonoidHom.mem_ker, fi24Phi_eq_one_iff]
     intro j
-    exact mul_comm_of_mul_self (fun y hy => fi24N_mul_self hN hy) (mem_subgroupOf.1 hx)
+    exact comm_of_sq (fun y hy => fi24N_mul_self hN hy) (mem_subgroupOf.1 hx)
       (fi24Sj_mem_fi24N hN j)
   refine eq_of_le_of_card_ge hle ?_
   rw [Nat.card_congr (subgroupOfEquivOfLe (fi24N_le_fi24K hK)).toEquiv, card_fi24N hN]
@@ -554,7 +512,7 @@ theorem fi24TwoBModel
     obtain ⟨hl0, hN0⟩ := fi24QWord_mem hK h0
     obtain ⟨hle, hNe⟩ := fi24QWord_mem hK (List.mem_of_mem_tail he)
     refine ⟨⟨fi24QElt fi24QWords[0]!, fi24QElt_mem _⟩, ⟨fi24QElt e, fi24QElt_mem _⟩, ?_, ?_,
-      mk_mul_mk_ne _ _ hne⟩
+      mk_mul_ne _ _ hne⟩
     · rw [fi24Rho_QElt _ hl0]
       exact hN0
     · rw [fi24Rho_QElt _ hle]

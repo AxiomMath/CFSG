@@ -20,7 +20,7 @@ theorem false_of_pOmegaMinus_four {T : Type} [Group T] [Finite T] {p n f₀ : �
   classical
   obtain ⟨hadm, K, hKf, hKfin, hcard, b, c, hirr, ⟨e⟩⟩ :=
     CFSG.RankThree.PartOne.statedClassicalModel_of_lieModel_classical (by decide) hM
-  have hch : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcard
+  have hch : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hn4 : n = 4 := le_antisymm hn hadm.2.2
   subst hn4
   have hp2 : p ≠ 2 := by omega

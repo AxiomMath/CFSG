@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaXRes
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphScaled
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInputs
 import CFSG.LocalAnalysis.StandardType.GGQTwoTBWNormModelA
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -96,10 +99,10 @@ theorem ggQ2_gammaXGraphE7_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
     have h3 := M.toLin.root_coroot_self (σ 0 : M.ι)
     have h5 : M.toLin.root (σ 0 : M.ι) (M.toLin.coroot (σ 0 : M.ι)) =
         M.toLin.root (σ 0 : M.ι) 0 := congrArg (M.toLin.root (σ 0 : M.ι)) h2
-    exact QTwoLin.two_ne_zero_of_charP_three (h3.symm.trans (h5.trans (LinearMap.map_zero _)))
+    exact two_ne_zero_of_charP_three (h3.symm.trans (h5.trans (LinearMap.map_zero _)))
   have hscalar : ∀ s : ZMod 3, s ≠ 0 → s = 1 ∨ s = 2 := by
     intro s hs
-    rcases CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one s hs with h | h
+    rcases omm_sign_eq s hs with h | h
     · exact Or.inl h
     · exact Or.inr (by rw [h]; exact hneg)
   have hs0 : c * μ' ⟨0, by norm_num⟩ ≠ 0 := mul_ne_zero hc0 (hμ'0 _)

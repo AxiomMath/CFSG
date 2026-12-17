@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRChev
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQTwE6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -60,7 +62,7 @@ theorem twCore (K : Type) [Field K] [Finite K] (σe σ' : K ≃+* K) {e : ℕ}
       · rintro ⟨hJ', hF', -⟩
         exact ⟨hF', hJ'⟩
     rw [h1, Subgroup.inf_relIndex_right]
-    obtain ⟨-, hdq⟩ := fixedFieldImage_index_dvd_card (τ := TwistTag.E6.tag) σ'
+    obtain ⟨-, hdq⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := TwistTag.E6.tag) σ'
     have hodd : Odd (Jc.relIndex Γ') := by
       refine Odd.of_dvd_nat ?_ hdq
       rw [he]
@@ -118,10 +120,6 @@ theorem twistedH_equiv (k : Type) [Field k] (σS : k ≃+* k) (n' : ℕ) (hσS' 
   exact ⟨e.trans (MulEquiv.subgroupCongr (largeEvenTwistedH_eq TwistTag.E6.tag.cartan k
     TwistTag.E6.perm n').symm)⟩
 
-theorem nonempty_equiv_centerQuot' {G : Type*} [Group G] (h : Subgroup.center G = ⊥) :
-    Nonempty (G ≃* G ⧸ Subgroup.center G) :=
-  ⟨(QuotientGroup.quotientBot).symm.trans (QuotientGroup.quotientMulEquivOfEq h.symm)⟩
-
 theorem subBody_twE6 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (_I : Set (MulAut (LargeEvenCenterQuot
@@ -135,7 +133,7 @@ theorem subBody_twE6 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
   obtain ⟨σe, hσ2, hσ1, hσe⟩ := exists_frobInvolution hn hK'
   have hσσ : ∀ c, σe (σe c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   obtain ⟨hperf, hcardF⟩ := twistedE6_perfect_card hn hK' σe hσ2 hσ1
   have hσe' : ∀ c, σe.toRingHom c = c ^ 2 ^ n := hσe
   have hcardH : Nat.card ↥(LargeEvenTwistedH TwistTag.E6.tag.cartan K TwistTag.E6.perm n) =
@@ -247,7 +245,7 @@ theorem subBody_twE6 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     show ((σS.toRingHom c : fixSubfield σ₀) : K) = σe.toRingHom (c : K)
     rw [h1, ← h2, hσe', ← SubmonoidClass.coe_pow, ← hnp]
   have hσσ' : ∀ c, σS (σS c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσS2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσS2
   obtain ⟨hperfk, -⟩ := twistedE6_perfect_card hj' hk' σS hσS2 hσS1
   obtain ⟨J, hJΓ, hJc, hJodd, ⟨eJ⟩⟩ := twSub K σe σ₀ hk' he1 σS hcomm hσe hperf
     (LargeEvenIsRoot TwistTag.E6.tag.cartan) (largeEvenIsRoot_eq_isRoot TwistTag.E6.tag)
@@ -326,7 +324,7 @@ theorem subBody_twE6 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
       refine Subgroup.eq_bot_of_card_eq _ ?_
       rw [card_center_twistedH, largeEvenIsRoot_eq_isRoot,
         twCenterS_eq _ (n / p) σS hσS hperfk hσσ']
-    obtain ⟨eZ⟩ := nonempty_equiv_centerQuot' hcenk
+    obtain ⟨eZ⟩ := nonempty_equiv_centerQuot hcenk
     obtain ⟨eT⟩ := twistedH_equiv ↥(fixSubfield σ₀) σS (n / p) hσS hperfk
     exact ⟨((J.subgroupOf H).equivMapOfInjective π hπinj).symm.trans
       ((Subgroup.subgroupOfEquivOfLe hJH).trans (eJ.trans (eT.trans eZ)))⟩

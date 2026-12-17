@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der65
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -40,9 +42,6 @@ theorem center_map_eq (Q : Subgroup G) : (Subgroup.center ↥Q).map Q.subtype = 
 theorem card_center_eq (Q : Subgroup G) : Nat.card ↥(Subgroup.center ↥Q) = Nat.card ↥(zOf Q) := by
   rw [← center_map_eq, Subgroup.card_map_of_injective Q.subtype_injective]
 
-theorem commutator_map_eq (Q : Subgroup G) : (_root_.commutator ↥Q).map Q.subtype = ⁅Q, Q⁆ := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem frattini_eq_commutator_of_exp {p : ℕ} (hp : p.Prime) {Q : Type} [Group Q] [Finite Q]
     (hQp : IsPGroup p Q) (hexp : ∀ x : Q, x ^ p = 1) : frattini Q = _root_.commutator Q := by
   have : Fact p.Prime := ⟨hp⟩
@@ -61,7 +60,7 @@ theorem isExtraspecial_of_extraG [Finite G] {p : ℕ} (hp : p.Prime) {Q : Subgro
     (hexp : ∀ x ∈ Q, x ^ p = 1) (h : ExtraG p Q) : IsExtraspecialPGroup p ↥Q := by
   have hc : _root_.commutator ↥Q = Subgroup.center ↥Q := by
     apply Subgroup.map_injective Q.subtype_injective
-    rw [commutator_map_eq, center_map_eq, h.comm_eq]
+    rw [map_commutator_subtype, center_map_eq, h.comm_eq]
   refine ⟨hQp, hc, ?_, ?_⟩
   · rw [frattini_eq_commutator_of_exp hp hQp (fun x => Subtype.ext (by simpa using hexp x x.2)), hc]
   · rw [card_center_eq]
@@ -73,7 +72,7 @@ theorem extraG_of_isExtraspecial {p : ℕ} {Q : Subgroup G} (h : IsExtraspecialP
   · rw [← card_center_eq]
     exact h.2.2.2
   · have h1 := congrArg (Subgroup.map Q.subtype) h.2.1
-    rwa [commutator_map_eq, center_map_eq] at h1
+    rwa [map_commutator_subtype, center_map_eq] at h1
 
 end ExtraG
 
@@ -85,7 +84,7 @@ theorem extraG_of_cyclic_center {p : ℕ} (hp : p.Prime) {Q : Subgroup G}
     (hexp : ∀ x ∈ Q, x ^ p = 1) (hcl : ⁅⁅Q, Q⁆, Q⁆ = ⊥)
     (hnc : ¬ IsMulCommutative ↥Q) (hcyc : IsCyclic ↥(zOf Q)) : ExtraG p Q := by
   have hQ'0 : ⁅Q, Q⁆ ≠ ⊥ := fun h => hnc (Subgroup.commutator_self_eq_bot_iff.mp h)
-  have hQ'Q : ⁅Q, Q⁆ ≤ Q := commutator_le_left_of_normalizes Subgroup.le_normalizer
+  have hQ'Q : ⁅Q, Q⁆ ≤ Q := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
   have hQ'Z : ⁅Q, Q⁆ ≤ zOf Q := le_inf hQ'Q (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcl)
   have hZ0 : zOf Q ≠ ⊥ := fun h => hQ'0 (le_bot_iff.mp (h ▸ hQ'Z))
   have hcardZ : Nat.card ↥(zOf Q) = p := by

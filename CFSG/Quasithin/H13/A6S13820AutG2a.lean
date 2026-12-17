@@ -31,38 +31,7 @@ theorem comm_mem_of_mul20 {G : Type*} [Group G] {H U : Subgroup G}
   rw [e, e2, mul_one]
   exact h2
 
-theorem exists_map_conj_eq20 {G : Type*} [Group G] [Finite G] {S S₀ : Subgroup G}
-    (hS : IsSylowTwoOf S ⊤) (hS₀ : IsSylowTwoOf S₀ ⊤) :
-    ∃ x : G, S.map (MulAut.conj x).toMonoidHom = S₀ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have i1 : ¬ 2 ∣ S.index := by
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.relIndex ⊤ from rfl, Subgroup.relIndex_top_right] at this
-  have i2 : ¬ 2 ∣ S₀.index := by
-    have := hS₀.2.2
-    rwa [show (S₀.subgroupOf ⊤).index = S₀.relIndex ⊤ from rfl,
-      Subgroup.relIndex_top_right] at this
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq G (hS.2.1.toSylow i1) (hS₀.2.1.toSylow i2)
-  refine ⟨x, ?_⟩
-  have h : MulAut.conj x • S = S₀ := by
-    have h1 := congrArg (fun P : Sylow 2 G => (P : Subgroup G)) hx
-    simp only [Sylow.coe_subgroup_smul] at h1
-    exact h1
-  rw [← h]
-  ext y
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_map]
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hs
-  · intro hy
-    refine ⟨_, hy, ?_⟩
-    simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]
-
-theorem pair_rC_i0 : ∑ j, Tag.G2.cartan i0 j * rC j = 1 := by decide
-
 theorem pair_rC_i1 : ∑ j, Tag.G2.cartan i1 j * rC j = 0 := by decide
-
-theorem pair_rV_i0 : ∑ j, Tag.G2.cartan i0 j * rV j = 0 := by decide
 
 theorem pair_rV_i1 : ∑ j, Tag.G2.cartan i1 j * rV j = 1 := by decide
 
@@ -87,7 +56,7 @@ theorem tor20_conj_rC (s₁ s₂ : Kˣ) (x : K) :
   have h1 := root_torus_conjugation (τ := Tag.G2) (R := K) i1 rC_isRoot s₂ x
   rw [pair_rC_i1, zpow_zero, Units.val_one, one_mul] at h1
   have h0 := root_torus_conjugation (τ := Tag.G2) (R := K) i0 rC_isRoot s₁ x
-  rw [pair_rC_i0, zpow_one] at h0
+  rw [F431.G2.Cent.cartan_c, zpow_one] at h0
   calc tor20 s₁ s₂ * gX rC x * (tor20 s₁ s₂)⁻¹
       = torusElt Tag.G2 K i0 s₁ * (torusElt Tag.G2 K i1 s₂ * gX rC x *
           (torusElt Tag.G2 K i1 s₂)⁻¹) * (torusElt Tag.G2 K i0 s₁)⁻¹ := by
@@ -99,7 +68,7 @@ theorem tor20_conj_rV (s₁ s₂ : Kˣ) (x : K) :
   have h1 := root_torus_conjugation (τ := Tag.G2) (R := K) i1 rV_isRoot s₂ x
   rw [pair_rV_i1, zpow_one] at h1
   have h0 := root_torus_conjugation (τ := Tag.G2) (R := K) i0 rV_isRoot s₁ ((s₂ : K) * x)
-  rw [pair_rV_i0, zpow_zero, Units.val_one, one_mul] at h0
+  rw [F431.G2.Cent.cartan_v, zpow_zero, Units.val_one, one_mul] at h0
   calc tor20 s₁ s₂ * gX rV x * (tor20 s₁ s₂)⁻¹
       = torusElt Tag.G2 K i0 s₁ * (torusElt Tag.G2 K i1 s₂ * gX rV x *
           (torusElt Tag.G2 K i1 s₂)⁻¹) * (torusElt Tag.G2 K i0 s₁)⁻¹ := by

@@ -49,3 +49,19 @@ theorem glaPLayer_eq_lambdaOf_sup_phiOf (p : ℕ) (B : Subgroup G) (b : G) :
     ∀ B : Subgroup G, IsBOneMax p B → IsSCp p ⊤ B
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_isSCp_top_above {p : ℕ} {Y : Subgroup G} (hY : IsElemAbelian p Y) :
+    ∃ H : Subgroup G, IsSCp p ⊤ H ∧ Y ≤ H := by
+  obtain ⟨H, hYH, hHmax⟩ :=
+    (Set.toFinite {X : Subgroup G | IsElemAbelian p X}).exists_le_maximal
+      (show Y ∈ {X : Subgroup G | IsElemAbelian p X} from hY)
+  refine ⟨H, ⟨le_top, hHmax.1, fun E _ hE hHE => le_antisymm (hHmax.2 hE hHE) hHE⟩, hYH⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zNFinDef
 public import CFSG.Quasithin.EmptyFaithful.S146yA6Mod
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 

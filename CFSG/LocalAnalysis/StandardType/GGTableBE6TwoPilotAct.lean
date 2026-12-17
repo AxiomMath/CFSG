@@ -125,7 +125,7 @@ theorem phiAct_injective : Function.Injective phiAct := by
   exact Prod.ext (Multiplicative.toAdd.injective h1) (Multiplicative.toAdd.injective h2)
 
 theorem card_semidirect : Nat.card (Multiplicative (Fin 4 → ZMod 3) ⋊[phiAct] G9) = 3 ^ 6 := by
-  rw [SemidirectProduct.card, RankThree.CentralCover.card_multiplicative_fin_zmod, Nat.card_prod]
+  rw [SemidirectProduct.card, SectionRank.OddCover.card_multiplicative_zmod, Nat.card_prod]
   change 3 ^ 4 * (Nat.card (ZMod 3) * Nat.card (ZMod 3)) = 3 ^ 6
   rw [Nat.card_zmod]
   norm_num

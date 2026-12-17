@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4A5Sum
 public import CFSG.Quasithin.H13.A7FiveFixed
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.Quasithin.Vol2.Ch5Modules
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,42 +23,6 @@ section Sum
 
 variable {W₁ W₂ : Subgroup G}
 
-theorem exists_mul_of_mem_sup (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) {x : G}
-    (hx : x ∈ W₁ ⊔ W₂) : ∃ a ∈ W₁, ∃ b ∈ W₂, a * b = x := by
-  have hW₂N : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := by
-    refine le_trans (fun b hb => ?_) (Subgroup.centralizer_le_normalizer _)
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact hcomm a ha b hb
-  have hx' : x ∈ ((W₁ ⊔ W₂ : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left W₁ W₂ hW₂N] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem eq_of_mul_eq (hdisj : W₁ ⊓ W₂ = ⊥) {a a' b b' : G} (ha : a ∈ W₁) (ha' : a' ∈ W₁)
-    (hb : b ∈ W₂) (hb' : b' ∈ W₂) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a ∈ W₁ ⊓ W₂ := by
-    refine Subgroup.mem_inf.mpr ⟨W₁.mul_mem (W₁.inv_mem ha') ha, ?_⟩
-    have e : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-        _ = b' * b⁻¹ := by group
-    rw [e]
-    exact W₂.mul_mem hb' (W₂.inv_mem hb)
-  rw [hdisj, Subgroup.mem_bot, inv_mul_eq_one] at h1
-  subst h1
-  exact ⟨rfl, mul_left_cancel h⟩
-
-theorem conj_eq_of_conj_mul_eq (hdisj : W₁ ⊓ W₂ = ⊥) {g : G}
-    (hg₁ : g ∈ Subgroup.normalizer (W₁ : Set G)) (hg₂ : g ∈ Subgroup.normalizer (W₂ : Set G))
-    {a b : G} (ha : a ∈ W₁) (hb : b ∈ W₂) (h : g * (a * b) * g⁻¹ = a * b) :
-    g * a * g⁻¹ = a ∧ g * b * g⁻¹ = b := by
-  have e : (g * a * g⁻¹) * (g * b * g⁻¹) = a * b := by
-    rw [← h]
-    group
-  exact eq_of_mul_eq hdisj ((Subgroup.mem_normalizer_iff.mp hg₁ a).mp ha) ha
-    ((Subgroup.mem_normalizer_iff.mp hg₂ b).mp hb) hb e
-
 theorem commutator_eq_of_sum {X W : Subgroup G} (hXW : X ≤ Subgroup.normalizer (W : Set G))
     (hsup : W₁ ⊔ W₂ = W) (h₁ : ⁅W₁, X⁆ = W₁) (h₂ : ⁅W₂, X⁆ = W₂) : ⁅W, X⁆ = W := by
   apply le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.mp hXW)
@@ -67,7 +35,7 @@ theorem commutator_eq_of_sum {X W : Subgroup G} (hXW : X ≤ Subgroup.normalizer
 
 theorem card_sup_eq_mul (hdisj : W₁ ⊓ W₂ = ⊥) (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) :
     Nat.card ↥(W₁ ⊔ W₂) = Nat.card W₁ * Nat.card W₂ := by
-  have h := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h := card_sup_mul_card_inf_of_comm hcomm
   rwa [hdisj, Subgroup.card_bot, mul_one] at h
 
 end Sum
@@ -79,7 +47,7 @@ variable {L : Subgroup G} {n : ℕ}
 theorem eq_of_le_of_inf_eq_bot {W₁ W₂ V : Subgroup G} (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a)
     (h₁ : W₁ ≤ V) (hV : V ≤ W₁ ⊔ W₂) (h₂ : V ⊓ W₂ = ⊥) : V = W₁ := by
   refine le_antisymm (fun x hx => ?_) h₁
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hV hx)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hV hx)
   have hbV : b ∈ V ⊓ W₂ := by
     refine Subgroup.mem_inf.mpr ⟨?_, hb⟩
     have := V.mul_mem (V.inv_mem (h₁ ha)) hx
@@ -108,9 +76,9 @@ theorem eq_or_isNatModCh5_of_le_sum [Finite G] {R V : Subgroup G}
   · rcases hW₂.irreducible (V ⊓ W₂) inf_le_right hN₂ with h₂ | h₂
     ·
       right
-      choose a ha b hb hab using fun v : ↥V => exists_mul_of_mem_sup hcomm (hVs v.2)
+      choose a ha b hb hab using fun v : ↥V => exists_mul_of_mem_sup' hcomm (hVs v.2)
       have huniq : ∀ (v : ↥V) {a' b' : G}, a' ∈ W₁ → b' ∈ W₂ → a' * b' = v → b v = b' :=
-        fun v a' b' ha' hb' h' => (eq_of_mul_eq hdisj (ha v) ha' (hb v) hb'
+        fun v a' b' ha' hb' h' => (CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj (ha v) ha' (hb v) hb'
           ((hab v).trans h'.symm)).2
       let F : ↥V →* ↥W₂ :=
         { toFun := fun v => ⟨b v, hb v⟩
@@ -141,7 +109,7 @@ theorem eq_or_isNatModCh5_of_le_sum [Finite G] {R V : Subgroup G}
         rw [hFv, hFv]
         refine huniq _ ((Subgroup.mem_normalizer_iff.mp (hL₁ hl) _).mp (ha v))
           ((Subgroup.mem_normalizer_iff.mp (hL₂ hl) _).mp (hb v)) ?_
-        rw [conjAct_apply_coe, ← hab v]
+        rw [Ch4.G2Ru.conjAct_apply_coe, ← hab v]
         group
       set Im : Subgroup G := F.range.map W₂.subtype with hIm
       have hImW : Im ≤ W₂ := by
@@ -184,9 +152,9 @@ theorem eq_or_isNatModCh5_of_le_sum [Finite G] {R V : Subgroup G}
       rw [MulEquiv.symm_apply_apply]
       have h1 : e (conjAct V ⟨l, hLV hl⟩ v) = conjAct W₂ ⟨l, hW₂.1 hl⟩ (e v) := by
         apply Subtype.ext
-        rw [conjAct_apply_coe]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         exact hFL l hl v
-      rw [← h1, MulEquiv.symm_apply_apply, conjAct_apply_coe]
+      rw [← h1, MulEquiv.symm_apply_apply, Ch4.G2Ru.conjAct_apply_coe]
     ·
       right
       have hle : W₂ ≤ V := h₂.ge.trans inf_le_left
@@ -209,9 +177,6 @@ section A5
 
 variable {L S : Subgroup G}
 
-theorem card_ev5 : A5Mod.ev5.card = 16 := by
-  decide
-
 theorem IsA5ModuleUnder.card_eq (h : IsA5ModuleUnder L S) : Nat.card S = 16 := by
   obtain ⟨d⟩ := A5Mod.exists_data h
   let f : ↥S → ↥A5Mod.ev5 := fun w => ⟨d.β w, d.β_mem w w.2⟩
@@ -220,7 +185,7 @@ theorem IsA5ModuleUnder.card_eq (h : IsA5ModuleUnder L S) : Nat.card S = 16 := b
       fun x => ?_⟩
     obtain ⟨w, hw, hwx⟩ := d.β_surj x x.2
     exact ⟨⟨w, hw⟩, Subtype.ext hwx⟩
-  rw [Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_finsetCard, card_ev5]
+  rw [Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_finsetCard, S126L23b.card_ev5]
 
 theorem IsA5ModuleUnder.eq_of_le (h : IsA5ModuleUnder L S) {U : Subgroup G} (hUS : U ≤ S)
     (hLU : L ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) : U = S := by
@@ -258,7 +223,7 @@ theorem commutator_eq_of_irreducible {L R V : Subgroup G}
     (hVR : V ≤ R) (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hV : ⁅V, L⁆ ≠ ⊥) :
     ⁅V, L⁆ = ⁅R, L⁆ :=
   hirr _ (Subgroup.commutator_mono hVR le_rfl)
-    (le_normalizer_commutator_of hLV Subgroup.le_normalizer) hV
+    (A5.le_normalizer_commutator hLV Subgroup.le_normalizer) hV
 
 theorem isBarS5_of_inf_centralizer_eq {L T V R : Subgroup G}
     (hV : L ⊔ T ≤ Subgroup.normalizer (V : Set G)) (hR : L ⊔ T ≤ Subgroup.normalizer (R : Set G))
@@ -302,7 +267,7 @@ theorem borel_le_centralizer_of_split {T L R : Subgroup G} (hS : IsSylowTwoOf (T
   intro x hx'
   have hx : x ∈ R ∧ x ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
     Subgroup.mem_inf.mp hx'
-  obtain ⟨y, hy, c, hc, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.ge hx.1)
+  obtain ⟨y, hy, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.ge hx.1)
   have hcL : ∀ l ∈ L ⊔ T, l * c = c * l :=
     fun l hl => Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 l hl
   have hyS : ∀ s ∈ T ⊓ L, s * y * s⁻¹ = y := by

@@ -46,7 +46,7 @@ theorem slAut_one : slAut (1 : MulAut ↥(StatedSL 4 F)) = 1 := map_one _
 theorem eq_of_descendAut_eq {n : ℕ} (hn : 3 ≤ n) {α₁ α₂ : MulAut (SpecialLinearGroup (Fin n) F)}
     (h : descendAut n F α₁ = descendAut n F α₂) : α₁ = α₂ := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin n) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn
+    ClassicalModels.specialLinear_isPerfect_of_three_le hn
   have key := CFSG.LieType.Steinberg.eq_of_comp_eq_of_isPerfect
     (π := LinearFlag.proj n F) (H := SpecialLinearGroup (Fin n) F)
     (by rw [ker_proj]; exact scalars_le_center n F)

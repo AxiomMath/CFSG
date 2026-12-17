@@ -38,7 +38,7 @@ theorem isSolvable_biSup {Γ : Type*} [Group Γ] (I : Finset (Subgroup Γ))
     have h2 := hs a (Finset.mem_insert_self a s)
     have hle : (⨆ A ∈ s, A) ≤ Subgroup.normalizer (a : Set Γ) :=
       iSup₂_le fun A hA => hn A (Finset.mem_insert_of_mem hA) a (Finset.mem_insert_self a s)
-    exact A3.isSolvable_sup_of_le_normalizer hle
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hle
 
 theorem isSolvable_sl2_of_card_two {F : Type} [Field F] [Fintype F]
     (h : Fintype.card F = 2) : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) F) := by

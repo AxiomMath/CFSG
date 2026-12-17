@@ -44,15 +44,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
 
-omit [Finite G] in
-private theorem thetaSubgroupOf_sup_eq_top {J X : Subgroup G} (hJX : J ≤ X)
-    (hX : X = J ⊔ inSubgroup (aschbacherSolvableCore 3) X) :
-    J.subgroupOf X ⊔ aschbacherSolvableCore 3 ↥X = ⊤ := by
-  apply Subgroup.map_injective (f := X.subtype) X.subtype_injective
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hJX]
-  change J ⊔ inSubgroup (aschbacherSolvableCore 3) X = (⊤ : Subgroup ↥X).map X.subtype
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype, ← hX]
-
 private noncomputable def thetaQuotHom {J X : Subgroup G} (hJX : J ≤ X) :
     ↥J →* (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
   (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)).comp (Subgroup.inclusion hJX)
@@ -64,7 +55,7 @@ private theorem thetaQuotHom_surjective {J X : Subgroup G} (hJX : J ≤ X)
   intro q
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥X) q
   have hx : x ∈ J.subgroupOf X ⊔ aschbacherSolvableCore 3 ↥X := by
-    rw [thetaSubgroupOf_sup_eq_top hJX hX]
+    rw [Sec17.n172g1_sup_eq_top hJX hX]
     exact Subgroup.mem_top x
   obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_right.mp hx
   refine ⟨⟨(y : G), Subgroup.mem_subgroupOf.mp hy⟩, ?_⟩
@@ -150,7 +141,7 @@ theorem isLBConfig_closure_cd_of_threeCentral (h : Sec17Std G A c L Y₀)
   have hc1 : c ≠ 1 := hD13.ne_one
   have hLtop : L ≠ ⊤ := by
     intro htop
-    exact Sec14.centralizer_singleton_ne_top hD13.isSimpleGroup hD13.nonabelian hc1
+    exact AGLEmbedding.centralizer_singleton_ne_top hD13.isSimpleGroup hD13.nonabelian hc1
       (top_le_iff.mp (htop ▸ hD13.le_centralizer))
   have hperfL : Group.IsPerfect ↥L := Sec6.isPerfect_of_mem_thetaComponentsAt hD13.mem_lA.1
   have hJ2L : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=

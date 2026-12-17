@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem sLTwoData_exists_transvection {X : Type} [Group X] (D : SLTwoData X π p
   have hvhL : g * cycThree * g⁻¹ ∈ slPi π 3 (p ^ f) K :=
     conj_mem_slPi hπ hgH (cycThree_mem_slPi hπ)
   have hvh3 : (g * cycThree * g⁻¹ : GL (Fin 3) K) ^ 3 = 1 := by
-    rw [conj_pow, cycThree_pow_three, mul_one, mul_inv_cancel]
+    rw [conj_pow, RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel]
   set vL : D.L₀ := D.e.symm ⟨g * cycThree * g⁻¹, hvhL⟩ with hvLdef
   have hvL : D.e vL = ⟨g * cycThree * g⁻¹, hvhL⟩ := by
     rw [hvLdef]

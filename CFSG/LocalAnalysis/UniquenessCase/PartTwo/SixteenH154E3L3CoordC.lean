@@ -202,7 +202,7 @@ theorem s16h_e3_l3_coord_of_iso {W : Type} [CommGroup W] [Finite W] {L : Subgrou
     (Nat.bijective_iff_surjective_and_card π).mpr ⟨hπ.1, by rw [hcardDom, hcardCod]⟩
   let eπ : ↥(StatedSL 3 (ZMod 2)) ≃* ↥L := MulEquiv.ofBijective π hbij
   have hTop : StatedSL 3 (ZMod 2) = ⊤ :=
-    le_antisymm le_top (fun x _ => FFC.mem_statedSL_zmod x)
+    le_antisymm le_top (fun x _ => StatedAPI.mem_statedSL_zmod_two x)
   let ιe : GL (Fin 3) (ZMod 2) ≃* ↥(StatedSL 3 (ZMod 2)) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hTop).symm
   have hιe : ∀ δ : GL (Fin 3) (ZMod 2),

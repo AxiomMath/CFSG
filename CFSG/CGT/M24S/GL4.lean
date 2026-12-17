@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -151,12 +153,6 @@ theorem zmod_two_eq_zero_or_one : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
 
 theorem zmod_two_eq_one_of_mul_self : ∀ x : ZMod 2, x * x = 1 → x = 1 := by decide
 
-theorem zmod_two_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
-
-theorem vec_add_self {n : ℕ} (w : Fin n → ZMod 2) : w + w = 0 := by
-  ext i
-  exact zmod_two_add_self (w i)
-
 theorem det_eq_one_of_mul_self {B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : B * B = 1) :
     B.det = 1 := by
   apply zmod_two_eq_one_of_mul_self
@@ -180,7 +176,7 @@ theorem eq_zero_or_eq_e0_of_tail_eq_zero {w : Fin 4 → ZMod 2} (hw : tail w = 0
 
 theorem mat_add_self {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 2)) : M + M = 0 := by
   ext i j
-  exact zmod_two_add_self (M i j)
+  exact zmod2_add_self (M i j)
 
 theorem one_add_vecMulVec_mulVec {n : ℕ} (k f w : Fin n → ZMod 2) :
     (1 + vecMulVec k f) *ᵥ w = w + (f ⬝ᵥ w) • k := by
@@ -208,7 +204,7 @@ theorem exists_transvection {a w : Fin 3 → ZMod 2} (ha : a ≠ 0) (hw : w ≠ 
     intro h
     apply hk
     have h1 := congrArg (· + w) h
-    simpa only [add_comm w k, add_assoc, vec_add_self, add_zero] using h1
+    simpa only [add_comm w k, add_assoc, inv_add_self_fin, add_zero] using h1
 
 theorem exists_mulVec_eq_e0_aux : ∀ v : Fin 4 → ZMod 2, v ≠ 0 →
     ∃ f : Fin 4 → ZMod 2, f ⬝ᵥ (v + e0) = 0 ∧ f ⬝ᵥ v = 1 := by
@@ -218,7 +214,7 @@ theorem exists_mulVec_eq_e0 {v : Fin 4 → ZMod 2} (hv : v ≠ 0) :
     ∃ A : Matrix (Fin 4) (Fin 4) (ZMod 2), A * A = 1 ∧ A *ᵥ v = e0 := by
   obtain ⟨f, hf, hfv⟩ := exists_mulVec_eq_e0_aux v hv
   refine ⟨1 + vecMulVec (v + e0) f, one_add_vecMulVec_mul_self hf, ?_⟩
-  rw [one_add_vecMulVec_mulVec, hfv, one_smul, ← add_assoc, vec_add_self, zero_add]
+  rw [one_add_vecMulVec_mulVec, hfv, one_smul, ← add_assoc, inv_add_self_fin, zero_add]
 
 end ZModTwo
 

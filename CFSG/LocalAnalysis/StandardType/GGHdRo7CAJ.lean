@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHdRo7CDefs
 
 import CFSG.Quasithin.EmptyFaithful.S146zMListCl
 import CFSG.Assembly.GL83StatedBridge
+import CFSG.Shared.Quasithin.EmptyFaithful.S146zMListCl
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.StandardType.HdRo7C
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem hdRo7CAJAux_weylMatrix_nonempty {ι : Type} {M : CoxeterMatrix ι}
-    (h : GGIsWeylMatrix M) : Nonempty ι := by
-  rcases h with ⟨n, e, hn, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
 
 private theorem hdRo7CAJAux_refl_ne_one {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
     {Bs : Subgroup G} {φ : MulAut ↥Bs} (hφ : GGIsReflection p φ) : φ ≠ 1 := by
@@ -65,28 +56,6 @@ private theorem hdRo7CAJAux_nonLevi_not_bc {p : ℕ} {J X : LargeEvenLabel}
   · rcases h.2 with hX | hX | hX | hX | hX <;> rw [hX] <;> simp
   · rw [h.2.2.2.1]; simp
 
-private theorem hdRo7CAJAux_three_dvd_quotient {X : Type} [Group X] [Finite X]
-    (tag : LargeEvenLieTag) (r n : ℕ)
-    (h : CFSG.Assembly.LargeEvenRawDatum ⟨tag, r, n⟩
-      (fun R _ _ _ => Nonempty (X ≃* R)))
-    (htag : tag = .B ∨ tag = .C) (_hn : n = 1) (hr : 1 ≤ r) :
-    3 ∣ Nat.card X := by
-  rcases htag with hB | hC
-  · subst hB
-    dsimp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeSymplectic] at h
-    obtain ⟨K, hf, hfin, hK, ⟨e⟩⟩ := h
-    have e' : X ≃* LargeEvenProj (LargeEvenSpGroup K r) := by simpa using e
-    rw [Nat.card_congr e'.toEquiv]
-    rw [largeEvenProj_eq_statedProj, largeEvenSpGroup_eq_statedSp]
-    exact CFSG.Quasithin.three_dvd_card_psp hr
-  · subst hC
-    dsimp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeSymplectic] at h
-    obtain ⟨K, hf, hfin, hK, ⟨e⟩⟩ := h
-    have e' : X ≃* LargeEvenProj (LargeEvenSpGroup K r) := by simpa using e
-    rw [Nat.card_congr e'.toEquiv]
-    rw [largeEvenProj_eq_statedProj, largeEvenSpGroup_eq_statedSp]
-    exact CFSG.Quasithin.three_dvd_card_psp hr
-
 theorem c2_aj_holds : C2AJLeaf := by
   intro hX hJ hRig hLB G _ _ p B Bs x L D J y K hH hfact hrow
   have : Fact p.Prime := hfact
@@ -123,7 +92,7 @@ theorem c2_aj_holds : C2AJLeaf := by
     rcases hJD with hSD | hLE3 | hNL
     · obtain ⟨Λ, _, _, b, M, _, MJ, V, _, _, ι, φ, h, α, _, _, hMJ, _, _, hrefl, _, _, _, _, hgenJ,
         _⟩ := hSD
-      have : Nonempty {j : Λ // j ≠ b} := hdRo7CAJAux_weylMatrix_nonempty hMJ
+      have : Nonempty {j : Λ // j ≠ b} := ZS.weylMatrix_nonempty hMJ
       let j0 : {j : Λ // j ≠ b} := Classical.choice (inferInstance : Nonempty _)
       have hmem : φ ↑j0 ∈ Subgroup.closure (Set.range fun j : {j : Λ // j ≠ b} => φ ↑j) :=
         Subgroup.subset_closure (Set.mem_range_self j0)
@@ -134,7 +103,7 @@ theorem c2_aj_holds : C2AJLeaf := by
       exact (hdRo7CAJAux_refl_ne_one (hrefl ↑j0)) (Subgroup.mem_bot.mp hbotmem)
     · obtain ⟨Λ, _, _, S, M, _, MJ, V, _, _, ι, φ, h, α, _, _, _, _, hMJ, _, _, hrefl, _, _, _, _,
         hgenJ, _⟩ := hLE3
-      have : Nonempty {j : Λ // j ∉ S} := hdRo7CAJAux_weylMatrix_nonempty hMJ
+      have : Nonempty {j : Λ // j ∉ S} := ZS.weylMatrix_nonempty hMJ
       let j0 : {j : Λ // j ∉ S} := Classical.choice (inferInstance : Nonempty _)
       have hmem : φ ↑j0 ∈ Subgroup.closure (Set.range fun j : {j : Λ // j ∉ S} => φ ↑j) :=
         Subgroup.subset_closure (Set.mem_range_self j0)

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.U4FF.Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyDisplacement
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Rank
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 

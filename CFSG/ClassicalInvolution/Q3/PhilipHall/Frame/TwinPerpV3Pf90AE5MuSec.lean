@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf90AE5MuMo
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Lab
 public import CFSG.ClassicalInvolution.Q3.Q3MTAbel
 public import CFSG.ClassicalInvolution.Q3.TL3T35
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.Ae5Model
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
-
-omit [Finite X] in
-theorem le_normalizer_of_commutes {K J : Subgroup X} (hc : ∀ x ∈ K, ∀ y ∈ J, x * y = y * x) :
-    J ≤ Subgroup.normalizer (K : Set X) := fun y hy =>
-  Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun h hh => hc h hh y hy)
 
 omit [Finite X] in
 theorem map_comm_of_comm (I : AEIdent Φ 5) {K J : Subgroup X}
@@ -119,7 +114,7 @@ theorem omegaStar_subset : ∀ K ∈ Φ, omegaStarNbr Φ K ⊆ omegaNbr Φ K := 
       (hlabJ.trans hlabK.symm))
   subst hcb
   obtain ⟨hne, hcomm⟩ := twin_comm hS I hK hJ hlabK hlabJ
-  exact (TC.mem_omegaNbr_iff hS.hyp h2).mpr ⟨hJ, hJK, le_normalizer_of_commutes hcomm⟩
+  exact (TC.mem_omegaNbr_iff hS.hyp h2).mpr ⟨hJ, hJK, LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm⟩
 
 theorem no_triangle : ∀ K ∈ Φ, ∀ J ∈ omegaNbr Φ K, ∀ L ∈ omegaNbr Φ K, L ∈ omegaNbr Φ J → False := by
   intro K hK J hJ L hL hLJ
@@ -160,7 +155,7 @@ theorem exists_edge : ∃ K ∈ Φ, (omegaNbr Φ K).Nonempty := by
   obtain ⟨J, hJ, hlabJ⟩ := I.label_surj (miss 0) (card_miss 0) false
   obtain ⟨hne, hc⟩ := twin_comm hS I hK hJ hlabK hlabJ
   exact ⟨K, hK, J, (TC.mem_omegaNbr_iff hS.hyp h2).mpr
-    ⟨hJ, hne.symm, le_normalizer_of_commutes hc⟩⟩
+    ⟨hJ, hne.symm, LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc⟩⟩
 
 theorem partIHypG : Q3CL.PartIHypG Φ :=
   ⟨hS.hyp, classicalClause_of_two hS.hyp (TwinDisc.AE5.members_twoN (le_refl 5) hS I),

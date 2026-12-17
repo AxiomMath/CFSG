@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmBlkFix
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_swap_space [Finite K] [FiniteDimensional K V] (hQ : Q.polarBilin.
       ext x
       simp only [LinearMap.BilinForm.mem_orthogonal_iff, Submodule.mem_comap,
         hβdef, wallForm_apply, polarBilin_apply_apply,
-        LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
+        LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
     have h2 := finrank_comap_le ((v : V →ₗ[K] V) - 1)
       (LinearMap.BilinForm.orthogonal (polarBilin Q) H)
     have h3 := LinearMap.BilinForm.finrank_orthogonal hQ H
@@ -170,7 +171,7 @@ theorem exists_swap_space [Finite K] [FiniteDimensional K V] (hQ : Q.polarBilin.
     rw [h1, polar_add_right, hβdef, wallForm_apply]
   have hγa : ∀ y : Y, γ y y = 0 := by
     intro y
-    rw [hγapp, hvy, polar_self_charTwo, zero_add]
+    rw [hγapp, hvy, ChoiceTwoOm.polar_self_eq_zero, zero_add]
     exact (hH y).mp (hYH y.2)
   obtain ⟨τ, hτ⟩ := exists_bilin_add_flip γ hγs hγa
   set S : Y →ₗ[K] Y := (LinearMap.BilinForm.toDual _ hβY).symm.toLinearMap ∘ₗ τ.flip with hSdef
@@ -179,7 +180,7 @@ theorem exists_swap_space [Finite K] [FiniteDimensional K V] (hQ : Q.polarBilin.
     have h1 : (LinearMap.BilinForm.toDual _ hβY (S y')) y =
         ((wallForm Q v).restrict Y) (S y') y := LinearMap.BilinForm.toDual_def hβY
     have h2 : LinearMap.BilinForm.toDual _ hβY (S y') = τ.flip y' := by
-      rw [hSdef, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      rw [hSdef, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rw [h2] at h1
     exact h1.symm
   set Φ : Y →ₗ[K] V := Y.subtype + ((v : V →ₗ[K] V) - 1) ∘ₗ Y.subtype ∘ₗ S with hΦdef
@@ -188,7 +189,7 @@ theorem exists_swap_space [Finite K] [FiniteDimensional K V] (hQ : Q.polarBilin.
     polar_commSpace_eq_zero hO hvv (sub_mem_commSpace v a) (sub_mem_commSpace v b)
   have hxN : ∀ x z : V, polar Q x (v z - z) = β x z := fun x z => (wallForm_apply Q v x z).symm
   have hNx : ∀ x z : V, polar Q (v z - z) x = β x z := fun x z => by rw [polar_comm]; exact hxN x z
-  have hvN : ∀ z : V, v (v z - z) = v z - z := WitOm.apply_sub_eq hvv
+  have hvN : ∀ z : V, v (v z - z) = v z - z := apply_sub_eq hvv
   have hP1 : ∀ y y' : Y, polar Q (Φ y) (Φ y') = β y y' := by
     intro y y'
     have e1 : β (y : V) (S y' : V) = τ y y' := by rw [hβs]; exact hSβ y y'

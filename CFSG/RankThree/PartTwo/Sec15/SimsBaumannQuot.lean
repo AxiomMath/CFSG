@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +30,7 @@ private theorem sbquot_pCore_subgroupOf (N : Subgroup X) [hN : N.Normal] :
     CFSG.LieType.BorelTits.le_pCore 2 hnorm (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N)
   intro x hx
   rw [Subgroup.mem_subgroupOf]
-  exact hle ((CFSG.mem_openPCoreOf_iff x).mpr hx)
+  exact hle ((Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx)
 
 theorem nonempty_oResidual_quot_equiv :
     Nonempty (↥(oResidual 2 X) ⧸ CFSG.pCore 2 ↥(oResidual 2 X) ≃*
@@ -57,15 +60,11 @@ theorem nontrivial_of_isQuasisimple
   have h3 : Nontrivial (X ⧸ CFSG.pCore 2 X) := Y.subtype_injective.nontrivial
   exact (QuotientGroup.mk_surjective (s := CFSG.pCore 2 X)).nontrivial
 
-private theorem sbquot_isSimpleGroup_alt {m : ℕ} (hm : 5 ≤ m) :
-    IsSimpleGroup (alternatingGroup (Fin m)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm)
-
 omit [Finite X] in
 theorem isQuasisimple_of_equiv_alt {m : ℕ} (hm : 5 ≤ m)
     (e : ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) ≃* alternatingGroup (Fin m)) :
     CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) := by
-  have hs := sbquot_isSimpleGroup_alt hm
+  have hs := QuasithinUnique.Bridge.alt_isSimple hm
   have hY : IsSimpleGroup ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) := e.isSimpleGroup
   have hnc' : ∃ a b : alternatingGroup (Fin m), a * b ≠ b * a := by
     by_contra hc
@@ -77,14 +76,6 @@ theorem isQuasisimple_of_equiv_alt {m : ℕ} (hm : 5 ≤ m)
   obtain ⟨a, b, hab⟩ := hnc'
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
     ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩).1
-
-private theorem sbquot_mem_center_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) {x : G} :
-    e x ∈ Subgroup.center H ↔ x ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  refine ⟨fun h y => ?_, fun h y => ?_⟩
-  · exact e.injective (by rw [map_mul, map_mul]; exact h (e y))
-  · obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h z]
 
 private theorem sbquot_mem_subgroupOf_oTwoZIn {G : Type*} [Group G] {L : Subgroup G} (x : ↥L) :
     x ∈ (CFSG.Quasithin.oTwoZIn L).subgroupOf L ↔
@@ -104,7 +95,7 @@ private theorem sbquot_isAltQuotient {G : Type*} [Group G] {L : Subgroup G} {Y :
   refine ⟨(f.comp ψ.toMonoidHom).comp (QuotientGroup.mk' (CFSG.pCore 2 ↥L)),
     (hf.comp ψ.surjective).comp (QuotientGroup.mk'_surjective _), ?_⟩
   ext x
-  rw [MonoidHom.mem_ker, sbquot_mem_subgroupOf_oTwoZIn, ← sbquot_mem_center_iff ψ,
+  rw [MonoidHom.mem_ker, sbquot_mem_subgroupOf_oTwoZIn, ← LU.Local.mem_center_equiv_iff ψ,
     ← hker, MonoidHom.mem_ker]
   rfl
 
@@ -118,7 +109,7 @@ theorem isAltQuotient_of_equiv_alt {m : ℕ} (hm : 5 ≤ m)
   refine sbquot_isAltQuotient ψ e.toMonoidHom e.surjective ?_
   have hZ : Subgroup.center ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) = ⊥ := by
     refine le_antisymm (fun x hx => ?_) bot_le
-    have h1 : e x ∈ Subgroup.center (alternatingGroup (Fin m)) := (sbquot_mem_center_iff e).mpr hx
+    have h1 : e x ∈ Subgroup.center (alternatingGroup (Fin m)) := (LU.Local.mem_center_equiv_iff e).mpr hx
     rw [hc, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr (e.injective (by rw [h1, map_one]))
   rw [hZ]

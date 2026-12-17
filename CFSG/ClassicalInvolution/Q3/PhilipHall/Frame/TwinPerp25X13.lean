@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X12
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Lab
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdAE5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -31,18 +32,6 @@ section Perm
 
 theorem aePerm_mkQ (n : ℕ) (x : Wr n) : aePerm n (mkQ n x) = x.perm := rfl
 
-theorem alt5_not_solvable : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  intro hs
-  have := alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
-  have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr hs
-  let a : alternatingGroup (Fin 5) := ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  let b : alternatingGroup (Fin 5) := ⟨Equiv.swap 0 3 * Equiv.swap 3 4, by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  have h := congrArg Subtype.val (hcomm a b)
-  revert h
-  decide
-
 theorem ae5_not_solvable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)} (I : AEIdent Φ 5) :
     ¬ Group.IsSolvable ↥(pSpan Φ) := by
   intro hs
@@ -59,7 +48,7 @@ theorem ae5_not_solvable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
     obtain ⟨y, hy⟩ := this
     exact ⟨y, by rw [hθ, MonoidHom.comp_apply, hy, aePerm_mkQ]⟩
   have : Group.IsSolvable θ.range := Group.isSolvable_of_surjective θ.rangeRestrict_surjective
-  exact alt5_not_solvable (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hA5)
+  exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hA5)
     (Subgroup.inclusion_injective hA5))
 
 end Perm

@@ -17,19 +17,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -39,14 +39,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 abbrev HasA8 {Λ : Type} [Group Λ] (B : Subgroup Λ) : Prop :=
   Nonempty (CFSG.Quasithin.ModO2 B ≃* alternatingGroup (Fin 8))
-
-theorem pCoreOf_map_injective {Λ Γ : Type*} [Group Λ] [Group Γ] (φ : Λ →* Γ)
-    (hφ : Function.Injective φ) (B : Subgroup Λ) :
-    pCoreOf 2 (B.map φ) = (pCoreOf 2 B).map φ := by
-  unfold pCoreOf
-  let ε : B ≃* B.map φ := Subgroup.equivMapOfInjective B φ hφ
-  rw [← map_pCore_mulEquiv 2 ε, Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem hasA8_map_iff {Λ Γ : Type} [Group Λ] [Group Γ] (φ : Λ →* Γ) (hφ : Function.Injective φ)
     (B : Subgroup Λ) : HasA8 (B.map φ) ↔ HasA8 B := by
@@ -99,7 +91,7 @@ theorem innerOnModO2_map_iff {Λ Γ : Type} [Group Λ] [Group Γ] (φ : Λ →* 
     (hφ : Function.Injective φ) (B : Subgroup Λ) (x : Λ) :
     A38c8.InnerOnModO2 (B.map φ) (φ x) ↔ A38c8.InnerOnModO2 B x := by
   unfold A38c8.InnerOnModO2
-  rw [pCoreOf_map_injective φ hφ B]
+  rw [ASVolI.burnsideB46_pCoreOf_map φ hφ B]
   constructor
   · rintro ⟨b', ⟨b, hb, rfl⟩, h⟩
     refine ⟨b, hb, fun y hy => ?_⟩

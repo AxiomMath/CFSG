@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviCentralizerBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR6X
+import CFSG.RankThree.Lattice.SteinbergBIE6QplusFold
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_smul_single_perm {w : WeylGroup .E6}
   have hρ0 : rhoE6 (⟨0, by decide⟩ : Fin Tag.E6.rank) ≠ ⟨0, by decide⟩ := by decide
   have hne : (Pi.single (rhoE6 (⟨0, by decide⟩ : Fin Tag.E6.rank)) 1 :
       Fin Tag.E6.rank → ℤ) ≠ Pi.single ⟨0, by decide⟩ 1 := fun e =>
-    hρ0 (E6Pilot.eq_of_single_eq_single_E6 e)
+    hρ0 (RankThree.Lattice.single_one_inj e)
   rcases hw0 with h0 | h0
   ·
     have hw1 : w = 1 := eq_one_of_forall_height_pos fun i => by
@@ -139,7 +140,7 @@ theorem conj_rootDiagUnit_canonicalRep_pinnedX (h2 : (2 : K) = 0) (l : Fin τ.ra
     (rootDiagUnit τ l * canonicalRep (coxeterSystem τ) K w) * pinnedX τ K α c *
         (rootDiagUnit τ l * canonicalRep (coxeterSystem τ) K w)⁻¹ =
       pinnedX τ K (w • α) ((rootChar l (w • α) : K) * c) := by
-  rw [← rootDiagUnit_conj_pinnedX l (IsRoot.smul hα w), ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα]
+  rw [← rootDiagUnit_conj_pinnedX l (IsRoot.smul hα w), ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα]
   group
 
 end Formulas
@@ -301,7 +302,7 @@ theorem rootDiagUnit_canonicalRep_mul_mem_highRootSL2 [CharP K 2] {w : WeylGroup
       have hc := Subgroup.mem_centralizer_iff.1 (hJD hnθJ) _ hx
       have e1 : t₀ * pinnedX .E6 K (Pi.single j 1) 1 * t₀⁻¹ =
           pinnedX .E6 K (Pi.single j 1) (l₀ j) := by
-        rw [hl₀, rootDiagUnit_conj_pinnedX l₀ (isRoot_single _ j), EPilot.rootChar_single_eq,
+        rw [hl₀, rootDiagUnit_conj_pinnedX l₀ (isRoot_single _ j), RankThree.PartOne.KE.CTTorus.rootChar_single,
           mul_one]
       have e2 : t₀ * pinnedX .E6 K (Pi.single j 1) 1 * t₀⁻¹ =
           pinnedX .E6 K (Pi.single j 1) (l j) := by
@@ -316,7 +317,7 @@ theorem rootDiagUnit_canonicalRep_mul_mem_highRootSL2 [CharP K 2] {w : WeylGroup
                 rw [ht₀]; group
             _ = _ := by rw [← hc]; group
         rw [e3, conj_rootDiagUnit_canonicalRep_pinnedX h2 l w (isRoot_single _ j), hw j hj,
-          EPilot.rootChar_single_eq, mul_one]
+          RankThree.PartOne.KE.CTTorus.rootChar_single, mul_one]
       exact Units.ext (pinnedX_injective .E6 K _ (e1.symm.trans e2))
     have e : rootDiagUnit .E6 l * canonicalRep (coxeterSystem Tag.E6) K w * rootDiagUnit .E6 a =
         rootDiagUnit .E6 (l₀ * a) *
@@ -353,7 +354,7 @@ theorem pair_cases [CharP K 2] (σ : K →+* K) {w : WeylGroup .E6} (l a : Fin T
   have hj := isRoot_single Tag.E6 j
   have hρj := isRoot_single Tag.E6 (rhoE6 j)
   rw [diagField_mul, diagField_pinnedX a δ hj, diagField_pinnedX a δ hρj,
-    EPilot.rootChar_single_eq, EPilot.rootChar_single_eq] at e
+    RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single] at e
   have e' : pinnedX .E6 K (w • Pi.single j 1)
         ((rootChar l (w • Pi.single j 1) : K) * ((a j : K) * δ c)) *
       pinnedX .E6 K (w • Pi.single (rhoE6 j) 1)
@@ -377,8 +378,8 @@ theorem pair_cases [CharP K 2] (σ : K →+* K) {w : WeylGroup .E6} (l a : Fin T
       pinnedX .E6 K (w • Pi.single (rhoE6 j) 1) t =
       pinnedX .E6 K (w • Pi.single (rhoE6 j) 1) t * pinnedX .E6 K (w • Pi.single j 1) s := by
     intro s t
-    rw [← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hj,
-      ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hρj]
+    rw [← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hj,
+      ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hρj]
     have h := hcomm0 s t
     calc _ = canonicalRep (coxeterSystem Tag.E6) K w *
           (pinnedX .E6 K (Pi.single j 1) s * pinnedX .E6 K (Pi.single (rhoE6 j) 1) t) *
@@ -388,7 +389,7 @@ theorem pair_cases [CharP K 2] (σ : K →+* K) {w : WeylGroup .E6} (l a : Fin T
             (canonicalRep (coxeterSystem Tag.E6) K w)⁻¹ := by rw [h]
       _ = _ := by group
   have hsne : (Pi.single j 1 : Fin Tag.E6.rank → ℤ) ≠ Pi.single (rhoE6 j) 1 := fun h =>
-    hjne (E6Pilot.eq_of_single_eq_single_E6 h).symm
+    hjne (RankThree.Lattice.single_one_inj h).symm
   have hne : w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) ≠ w • Pi.single (rhoE6 j) 1 := fun h =>
     hsne (MulAction.injective w h)
   have hp1 : (rootChar l (w • Pi.single j 1) : K) * ((a j : K) * δ c) ≠ 0 :=
@@ -400,12 +401,12 @@ theorem pair_cases [CharP K 2] (σ : K →+* K) {w : WeylGroup .E6} (l a : Fin T
       ⟨hj, by rw [height_single]; norm_num⟩ ⟨hρj, by rw [height_single]; norm_num⟩ hne hsne
       hcommβ hcomm0 hp1 hp2 hc e' with ⟨h1, h2', h3, h4⟩ | ⟨h1, h2', h3, h4⟩
   · left
-    rw [h1, EPilot.rootChar_single_eq] at h3
-    rw [h2', EPilot.rootChar_single_eq] at h4
+    rw [h1, RankThree.PartOne.KE.CTTorus.rootChar_single] at h3
+    rw [h2', RankThree.PartOne.KE.CTTorus.rootChar_single] at h4
     exact ⟨h1, h2', h3, h4⟩
   · right
-    rw [h1, EPilot.rootChar_single_eq] at h3
-    rw [h2', EPilot.rootChar_single_eq] at h4
+    rw [h1, RankThree.PartOne.KE.CTTorus.rootChar_single] at h3
+    rw [h2', RankThree.PartOne.KE.CTTorus.rootChar_single] at h4
     exact ⟨h1, h2', h3, h4⟩
 
 theorem core_X {f : ℕ} {k : Type} [Field k] [Algebra k K] (hf2 : 2 ≤ f)
@@ -557,7 +558,7 @@ theorem core_X {f : ℕ} {k : Type} [Field k] [Algebra k K] (hf2 : 2 ≤ f)
   have hw3 : w • (Pi.single 3 1 : Fin Tag.E6.rank → ℤ) = Pi.single 3 1 :=
     EPilot.eq_of_pinnedX_eq_pinnedX_of_pos (IsRoot.smul (isRoot_single _ 3) w)
       (isRoot_single _ 3) (by rw [height_single]; norm_num) one_ne_zero e3
-  rw [hw3, EPilot.rootChar_single_eq, EPilot.rootChar_single_eq, map_one, mul_one] at e3
+  rw [hw3, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single, map_one, mul_one] at e3
   have hla3 : (l 3 : K) * (a 3 : K) = 1 := pinnedX_injective .E6 K _ e3
   have hcase : ∀ j : Fin Tag.E6.rank, j ≠ 1 → rhoE6 j ≠ 1 → rhoE6 j ≠ j → ∀ c : K, c ≠ 0 →
       (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1 ∧
@@ -592,9 +593,9 @@ theorem core_X {f : ℕ} {k : Type} [Field k] [Algebra k K] (hf2 : 2 ≤ f)
   have e42 : rhoE6 4 = 2 := by decide
   have e50 : rhoE6 5 = 0 := by decide
   have hs05 : (Pi.single (rhoE6 0) 1 : Fin Tag.E6.rank → ℤ) ≠ Pi.single 0 1 := by
-    rw [e05]; exact fun h => absurd (E6Pilot.eq_of_single_eq_single_E6 h) (by decide)
+    rw [e05]; exact fun h => absurd (RankThree.Lattice.single_one_inj h) (by decide)
   have hs24 : (Pi.single (rhoE6 2) 1 : Fin Tag.E6.rank → ℤ) ≠ Pi.single 2 1 := by
-    rw [e24]; exact fun h => absurd (E6Pilot.eq_of_single_eq_single_E6 h) (by decide)
+    rw [e24]; exact fun h => absurd (RankThree.Lattice.single_one_inj h) (by decide)
   have c0 := hcase 0 (by decide) (by decide) (by decide)
   have c2 := hcase 2 (by decide) (by decide) (by decide)
   have hA : ∀ {j : Fin Tag.E6.rank}, (∀ c : K, c ≠ 0 →

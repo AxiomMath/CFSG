@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.OuterCoreProof
 public import CFSG.LieType.SeitzGeneration.OuterSmallCases
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GUSetup
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -182,7 +183,7 @@ theorem coverThreeNoInnerDiagUnitary_of_cores (hcoreI : UnitaryHeisCore)
     rintro x ⟨b, ⟨y, hy, rfl⟩, hb1, hbx⟩
     obtain ⟨k, hkx, F', hF'E, hF'rel, hF'N⟩ := key y hy hb1 x hbx
     exact ⟨k, Subgroup.subset_closure ⟨F', hF'E, hF'rel, hF'N⟩, hkx⟩
-  have htop : Subgroup.closure 𝒢 = ⊤ := eq_top_of_map_eq_top_of_perfect ρ hρker hmap
+  have htop : Subgroup.closure 𝒢 = ⊤ := eq_top_of_map_eq_top_central ρ hρker hmap
   have hgen : K ≤ Subgroup.closure {k : Y | ∃ F' : Subgroup Y, F' ≤ E ∧ F'.relIndex E = 3 ∧
       k ∈ Subgroup.normalizer (F' : Set Y)} := by
     intro k hk

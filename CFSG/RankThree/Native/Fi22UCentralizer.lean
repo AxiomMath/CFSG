@@ -3,7 +3,10 @@ module
 
 public import CFSG.RankThree.Native.Fi22UCentralizerBase
 
-public import CFSG.RankThree.Native.Fi22UCentralizerCheck
+import Certificates.Kernel.Fi22U.C8125
+import Certificates.Kernel.Fi22U.C8126
+import Certificates.Kernel.Sporadic.Fi22.C3150
+public import Certificates.Certificate8125
 
 public noncomputable section
 
@@ -13,41 +16,6 @@ open CFSG.Monster.B.Fischer CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Ce
   CFSG.Certificates.Native CFSG.Assembly.LowTwoRank CFSG.Fischer
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped Pointwise commutatorElement
-
-theorem fi22UM693_chainOK :
-    rawChainOK 693 ((fi22OuterStrong693 3).extract 0 fi22OuterM693GenCount)
-      (fi22OuterStrong693 3) #[0, 1, 3, 9, 45]
-      (fi22WordsArr fi22OuterM693GenCount 15 fi22OuterM693Derivations) 4 = true :=
-  fi22UCentralizer_check.1
-
-theorem fi22UM693_orbitSizes :
-    rawOrbitSizes 693 (fi22OuterStrong693 3) #[0, 1, 3, 9, 45] = [693, 512, 120, 36, 6] :=
-  fi22UCentralizer_check.2.1
-
-theorem fi22UM693_sift : ∀ k < 3, siftA 693 (rawLevels 693 (fi22OuterStrong693 2)
-    #[0, 1, 3, 9, 45]) #[0, 1, 3, 9, 45] 0 (fi22OuterArr693 (64 + k)) = true :=
-  fi22UCentralizer_check.2.2.1
-
-theorem fi22UMPoints_nodup : fi22OuterMPointsNat.Nodup := fi22UCentralizer_check.2.2.2.1
-
-theorem fi22URestrict_check : ∀ k < 3, ∀ j < 693,
-    fi22OuterMPointsNat.getD ((invCand 693 (fi22OuterArr693 0))[
-      (fi22OuterArr693 (64 + k))[(fi22OuterArr693 0)[j]!]!]!) 0 =
-    (fi22OuterArr3510 (3 + k))[fi22OuterMPointsNat.getD j 0]! :=
-  fi22UCentralizer_check.2.2.2.2.1
-
-theorem fi22UZ_fix : ∀ j < 693, (fi22OuterArr3510 1)[fi22OuterMPointsNat.getD j 0]! =
-    fi22OuterMPointsNat.getD j 0 :=
-  fi22UCentralizer_check.2.2.2.2.2.1
-
-theorem fi22UCentral_sift : ∀ i < 4, siftA 3510 (rawLevels 3510 (fi22OuterStrong3510 3)
-    #[0, 1, 2, 6, 4, 3]) #[0, 1, 2, 6, 4, 3] 0 (fi22OuterArr3510 (147 + i)) = true :=
-  fi22UCentralizer_check.2.2.2.2.2.2.1
-
-theorem fi22UCentral_word :
-    eqA 3510 (compA 3510 (commA 3510 (fi22OuterArr3510 147) (fi22OuterArr3510 148))
-      (commA 3510 (fi22OuterArr3510 149) (fi22OuterArr3510 150))) (fi22OuterArr3510 1) = true :=
-  fi22UCentralizer_check.2.2.2.2.2.2.2
 
 theorem fi22IPt_injective : Function.Injective fi22IPt := by
   intro i j h
@@ -59,7 +27,7 @@ theorem fi22IPt_injective : Function.Injective fi22IPt := by
     rw [fi22OuterMPointsNat_length]
     exact j.2
   rw [fi22IPt_val, fi22IPt_val, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at h'
-  exact Fin.ext ((List.Nodup.getElem_inj_iff fi22UMPoints_nodup).1 h')
+  exact Fin.ext ((List.Nodup.getElem_inj_iff CertificateChecks.KernelFi22U.C8125.nodup).1 h')
 
 @[expose] def fi22IEquiv : Fin 693 ≃ fi22ISet := Equiv.ofInjective fi22IPt fi22IPt_injective
 
@@ -72,7 +40,7 @@ theorem fi22MGen_apply_fi22IPt {k : ℕ} (hk : k < 3) (j : Fin 693) :
   rw [← rep_fi22OuterPerm3510 (L := 3 + k) (by omega) (fi22IPt j), fi22IPt_val, fi22IPt_val,
     ← rep_fi22OuterCu_inv, ← rep_fi22OuterPerm693 (L := 64 + k) (by omega),
     fi22OuterCu_eq, ← rep_fi22OuterPerm693 (L := 0) (by norm_num) j]
-  exact (fi22URestrict_check k hk j j.2).symm
+  exact (CertificateChecks.KernelFi22U.C8125.restrict k hk j j.2).symm
 
 theorem fi22OuterM_le_stabilizer :
     fi22OuterM ≤ MulAction.stabilizer (Equiv.Perm (Fin 3510)) fi22ISet := by
@@ -131,7 +99,7 @@ theorem fi22OuterChainM693_arrays : ChainArrays fi22OuterChainM693
     (hk := by rw [fi22OuterStrong693, Array.size_ofFn]; decide)
     (base := fi22FinList 693 (by decide) fi22OuterM693Base) (hb := by decide)
     (W := fi22WordsArr fi22OuterM693GenCount 15 fi22OuterM693Derivations)
-    (chainCheckFacts fi22UM693_chainOK).strong_inv
+    (chainCheckFacts CertificateChecks.KernelFi22U.C8125.chainM).strong_inv
   have hb : ((fi22FinList 693 (by decide) fi22OuterM693Base).map Fin.val).toArray =
       #[0, 1, 3, 9, 45] := rfl
   rw [hb] at h
@@ -139,7 +107,7 @@ theorem fi22OuterChainM693_arrays : ChainArrays fi22OuterChainM693
 
 theorem card_fi22OuterM693 : Nat.card fi22OuterChainM693.originalSubgroup = 9196830720 := by
   rw [card_originalSubgroup_of_chainOK fi22OuterChainM693_arrays (by norm_num)
-    fi22UM693_chainOK, fi22UM693_orbitSizes]
+    CertificateChecks.KernelFi22U.C8125.chainM, CertificateChecks.KernelFi22U.C8125.orbitsM]
   rfl
 
 theorem fi22OuterM693_le_X : fi22OuterChainM693.originalSubgroup ≤ fi22OuterX := by
@@ -149,8 +117,8 @@ theorem fi22OuterM693_le_X : fi22OuterChainM693.originalSubgroup ≤ fi22OuterX 
   obtain ⟨i, hi, rfl⟩ := hg
   have hi3 : i < 3 := hi
   rw [fi22OuterStrong693_three_get (by omega)]
-  exact (siftA_iff_mem_originalSubgroup fi22OuterChainUnitary_arrays (by norm_num) fi22U_chainOK
-    (rep_fi22OuterPerm693 (L := 64 + i) (by omega))).1 (fi22UM693_sift i hi3)
+  exact (siftA_iff_mem_originalSubgroup fi22OuterChainUnitary_arrays (by norm_num) CertificateChecks.KernelFi22U.C8126.chain
+    (rep_fi22OuterPerm693 (L := 64 + i) (by omega))).1 (CertificateChecks.KernelFi22U.C8125.sift3 i hi3)
 
 theorem range_fi22Kappa₀ : fi22Kappa₀.range = fi22OuterChainM693.originalSubgroup := by
   apply le_antisymm
@@ -203,7 +171,7 @@ theorem ker_fi22Kappa : fi22Kappa.ker = fi22Kappa₀.ker := by
 theorem fi22OuterZ_fi22IPt (j : Fin 693) : fi22OuterZ (fi22IPt j) = fi22IPt j := by
   apply Fin.ext
   rw [fi22OuterZ_eq_perm, ← rep_fi22OuterPerm3510 (L := 1) (by norm_num), fi22IPt_val]
-  exact fi22UZ_fix j j.2
+  exact CertificateChecks.KernelFi22U.C8125.zfix j j.2
 
 theorem fi22OuterZM_mem_ker : fi22OuterZM ∈ fi22Kappa.ker := by
   rw [ker_fi22Kappa, MonoidHom.mem_ker, fi22Kappa₀_apply]
@@ -239,8 +207,8 @@ theorem center_fi22OuterM : Subgroup.center fi22OuterM = Subgroup.zpowers fi22Ou
 
 theorem fi22OuterPerm3510_central_mem {i : ℕ} (hi : i < 4) :
     fi22OuterPerm3510 (147 + i) ∈ fi22OuterM :=
-  (siftA_iff_mem_originalSubgroup fi22OuterChainM_arrays (by norm_num) fi22Local_check.1
-    (rep_fi22OuterPerm3510 (L := 147 + i) (by omega))).1 (fi22UCentral_sift i hi)
+  (siftA_iff_mem_originalSubgroup fi22OuterChainM_arrays (by norm_num) CertificateChecks.KernelSpor.Fi22C3150.facts3150.1
+    (rep_fi22OuterPerm3510 (L := 147 + i) (by omega))).1 (CertificateChecks.KernelFi22U.C8125.sift4 i hi)
 
 theorem fi22OuterCentral_eq :
     (fi22OuterPerm3510 148 * fi22OuterPerm3510 147 * (fi22OuterPerm3510 148)⁻¹ *
@@ -249,7 +217,7 @@ theorem fi22OuterCentral_eq :
         (fi22OuterPerm3510 149)⁻¹) = fi22OuterZ :=
   eq_of_eqA (rep_compA (rep_commA (by norm_num) (by norm_num))
     (rep_commA (by norm_num) (by norm_num))) (rep_fi22OuterPerm3510 (L := 1) (by norm_num))
-    fi22UCentral_word
+    CertificateChecks.KernelFi22U.C8125.central
 
 theorem fi22OuterZM_mem_commutator : fi22OuterZM ∈ commutator fi22OuterM := by
   have m0 : fi22OuterPerm3510 147 ∈ fi22OuterM :=

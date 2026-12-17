@@ -46,17 +46,6 @@ end Twist
 
 section Odd
 
-theorem odd_card_of_forall_odd_orderOf {K : Type*} [Group K] [Finite K]
-    (h : ∀ x : K, Odd (orderOf x)) : Odd (Nat.card K) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card K := by
-    rwa [Nat.not_odd_iff_even, even_iff_two_dvd] at hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 h2
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
-
 variable {G : Type*} [Group G]
 
 theorem le_pPrimeCoreOf_of_normal_of_odd {H K : Subgroup G} (hKH : K ≤ H)

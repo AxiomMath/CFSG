@@ -114,7 +114,7 @@ theorem false_of_transitive_fusion {R T : Subgroup G} (hR2 : IsPGroup 2 R) (hTR 
     rw [pow_succ', pow_mul, sq]
     exact T.pow_mem (hsq r hr) _
   have hθ₀U : r₁ ^ (2 ^ (j + 1)) ∈ AschbacherTheorem3.omegaOne T := by
-    refine mem_omegaOne (hpowT r₁ hr₁R) ?_
+    refine AschbacherTheorem3.mem_omegaOne (hpowT r₁ hr₁R) ?_
     rw [← pow_mul, ← pow_succ]
     exact hr₁k
   have hθ₀1 := hne1 r₁ hr₁R hr₁T

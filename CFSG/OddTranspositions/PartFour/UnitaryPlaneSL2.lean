@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2KFactsH
 public import CFSG.RankThree.PartOne.SEITZ2.SUnPlane
 import CFSG.CGT.Timmesfeld75.L2Real
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -436,7 +437,7 @@ private theorem unitaryPlane_closure_range_u2_l2 :
       CFSG.LieType.Steinberg.sl2Lower (k := fixSub (unitaryInvolution F 2 f)) := by
     funext d; apply Subtype.ext; rw [l2_coe]; rfl
   rw [hu, hl]
-  exact CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top
+  exact HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top
 
 private theorem unitaryPlane_closure_le {d : ℕ} {a b : Fin d → F}
     (hF : Nat.card F = (2 ^ f) ^ 2) (ha : herm (unitaryInvolution F 2 f) a a = 0)

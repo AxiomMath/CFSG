@@ -56,12 +56,6 @@ theorem pow_left (g : coordinateSemilinearGroup d K) (m : ℕ) :
   | zero => rfl
   | succ m ih => rw [pow_succ', coordinateSemilinearGroup_mul_matrix, ih]; rfl
 
-theorem pow_right (g : coordinateSemilinearGroup d K) (m : ℕ) :
-    (g ^ m).right = g.right ^ m := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [pow_succ', coordinateSemilinearGroup_mul_field, ih, pow_succ']
-
 @[expose] def normSeq (σ : K ≃+* K) (c : Kˣ) : ℕ → Kˣ
   | 0 => 1
   | m + 1 => c * Units.map σ.toMonoidHom (normSeq σ c m)
@@ -107,7 +101,7 @@ theorem pow_scalarPair_mul_left (c : Kˣ) (g : coordinateSemilinearGroup d K) (m
 
 theorem pow_scalarPair_mul_right (c : Kˣ) (g : coordinateSemilinearGroup d K) (m : ℕ) :
     ((scalarPair c * g) ^ m).right = (g ^ m).right := by
-  rw [pow_right, pow_right, scalarPair_mul_right]
+  rw [StandardType.RecipeFieldOmega.right_pow, StandardType.RecipeFieldOmega.right_pow, scalarPair_mul_right]
 
 theorem apply_eq_of_pow_scalar (hd : 0 < d) (g : coordinateSemilinearGroup d K) {p : ℕ} {b : Kˣ}
     (hb : (g ^ p).left = sc b) (hr : (g ^ p).right = 1) : g.right b = b := by
@@ -125,7 +119,7 @@ theorem exists_pow_scalarPair_mul_eq_one [Finite K] (hd : 0 < d) (g : coordinate
     {p : ℕ} (hσ : orderOf g.right = p) {b : Kˣ} (hb : (g ^ p).left = sc b) :
     ∃ c₀ : Kˣ, (scalarPair c₀ * g) ^ p = 1 := by
   have hr : (g ^ p).right = 1 := by
-    rw [pow_right, ← hσ, pow_orderOf_eq_one]
+    rw [StandardType.RecipeFieldOmega.right_pow, ← hσ, pow_orderOf_eq_one]
   have hσb := apply_eq_of_pow_scalar hd g hb hr
   have hfix : g.right ((b⁻¹ : Kˣ) : K) = ((b⁻¹ : Kˣ) : K) := by
     rw [Units.val_inv_eq_inv_val, map_inv₀, hσb]

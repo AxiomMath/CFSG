@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree20SmallSupport
 public import CFSG.Permutation.FiveTransitive.FourFixedPrimeCycle
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -32,7 +33,7 @@ private theorem thirteen_cycle_centralizer_card_eq_thirteen
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -96,9 +97,9 @@ private theorem thirteen_cycle_centralizer_card_eq_thirteen
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 7 := by
+    have hsuppCard : w.supportFinset.card ≤ 7 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
         _ = 20 - 13 := by
           rw [Finset.card_compl, hgsupport, hcard]
@@ -161,7 +162,7 @@ private theorem card_fixedBy_five_of_mem_thirteen_conjugacy_orbit
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -173,14 +174,14 @@ private theorem card_fixedBy_five_of_mem_thirteen_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 13 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 13 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 13 := hgsupport
   have hfixedX :
       Fintype.card

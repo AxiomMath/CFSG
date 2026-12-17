@@ -10,7 +10,6 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -43,7 +42,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Defs
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.RonanE111Defs
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -60,6 +58,8 @@ import CFSG.RankThree.PartOne.S11d.OutUnitary
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -71,14 +71,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo
   (InFGroup IsOmegaColl genEi InCalEi ECaseI ECaseII normAIn)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (IsEP eGenP ETwoPrint)
 open scoped Pointwise
-
-private theorem isInvColl_top_of_isOmegaColl {G : Type} [Group G] {Ω : Set (Subgroup G)}
-    (h : IsOmegaColl Ω) : E1.IsInvColl (⊤ : Subgroup G) Ω where
-  le _ _ := le_top
-  isElemAbelian := h.elemAbelian
-  conj A hA t _ := by
-    have h1 := h.conj A hA t⁻¹
-    rwa [conjSubgroup_eq_conjSub, inv_inv] at h1
 
 private theorem eCaseI_of_eOne {G : Type} [Group G] [Finite G] {A K : Subgroup G}
     (hAK : A ≤ K) (h : E1.EOne ↥K (A.subgroupOf K)) : ECaseI A K := by
@@ -174,7 +166,7 @@ theorem inFGroup_of_inF_top (j : ℕ) {Q : Type} [Group Q] [Finite Q]
   intro T hT Ω hΩ
   have hprod : ((eGenP j (⊤ : Subgroup Q) T Ω : Subgroup Q) : Set Q) * (T : Set Q) =
       ((⊤ : Subgroup Q) : Set Q) :=
-    h T hT Ω (isInvColl_top_of_isOmegaColl hΩ) hΩ.nonempty hΩ.ne_bot
+    h T hT Ω (PartTwo.IsOmegaColl.isInvColl_top hΩ) hΩ.nonempty hΩ.ne_bot
   have hle := eGenP_le_genEi j T hΩ
   rw [Subgroup.coe_top] at hprod
   refine Set.eq_univ_of_univ_subset ?_

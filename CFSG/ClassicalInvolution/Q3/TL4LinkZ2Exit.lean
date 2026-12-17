@@ -67,7 +67,7 @@ theorem concl163_conjClass {R : Subgroup X} {S : Sylow 2 R} {z : X} (hd : TightD
   have hP' : IsSylow2In (conjSub g⁻¹ P) (tightCore R) := by
     have := hP.conj g⁻¹
     rwa [conjSub_inv_conjSub] at this
-  obtain ⟨k, hk, hkS⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hS₀ hP'
+  obtain ⟨k, hk, hkS⟩ := Thompson.exists_conj_of_isSylow2In hS₀ hP'
   have hPc : P = conjSub (g * k) ((S : Subgroup R).map R.subtype) := by
     rw [conjSub_mul, hkS, conjSub_conjSub_inv]
   have hkz : k * z * k⁻¹ = z := by

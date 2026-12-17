@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9TLat
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCen
 public import CFSG.Quasithin.Background.HSporLatMathieu
 import all CFSG.Quasithin.Background.HSporLatMathieu
+import Certificates.Kernel.LocalQT.Base.C4075
 
 public section
 
@@ -44,7 +45,7 @@ theorem m12F_centre (h : m12FactsK) :
     rw [m12_ta, m12_tb]
     exact m12_cert
   obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS (m12CtxF h) (by show 0 < 6; decide) m12a m12b
-    m12Prog m12_valid m12Qp 153 204 208 206 210 m12Enum.1 m12Enum.2.1 m12Enum.2.2 6 hc rfl
+    m12Prog KD.LQT.C4075.v12 m12Qp 153 204 208 206 210 m12Enum.1 m12Enum.2.1 m12Enum.2.2 6 hc rfl
   exact ⟨z₀, hz2, hZ, by rw [hzT, m12_ta, m12_tb]; rfl⟩
 
 theorem m12_idx3Model (h : m12FactsK) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim78S48PhaseSwap
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -211,7 +212,7 @@ theorem eq_of_normalized [CharP F 2] (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup
     have hcc : (c : F) * (c : F) = 1 := by
       calc (c : F) * (c : F) = (c : F) * ((c⁻¹ : Fˣ) : F) := by rw [← hceq]
         _ = 1 := Units.mul_inv c
-    exact hc1 (eq_one_of_sq_eq_one_char_two (by rw [sq]; exact hcc))
+    exact hc1 (eq_one_of_sq_eq_one (by rw [sq]; exact hcc))
 
 omit [Finite G] H in
 theorem induces_natural {f : ℕ} {D : L2Coords B T g (GaloisField 2 f)}

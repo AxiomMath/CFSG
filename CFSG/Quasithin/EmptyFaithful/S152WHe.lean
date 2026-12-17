@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152WBase
 public import CFSG.GH74.Generic.S45.LSporHe
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -33,9 +35,9 @@ theorem atlasClauses_He
   have hcard : Nat.card S = 4030387200 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.He.card_He
   have hZ : Subgroup.center S = ⊥ :=
-    center_eq_bot_of_simple_not_prime (by rw [hcard]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)
   have h2part : (Nat.card S).factorization 2 = 10 :=
-    factorization_two_of_eq (b := 3935925) (by rw [hcard]; norm_num) (by norm_num)
+    OddStandard.AltStdSmall4.factorization_two_of_eq (r := 3935925) (by rw [hcard]; norm_num) (by norm_num)
   have hout : Nat.card (Outer S) ≤ 2 := outer_card_le_of_equiv AT_He_Schreier.1 e
   refine atlasClauses_of_data hout [161280, 21504, 15120] ?_ ?_
   · intro t ht

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -196,7 +199,7 @@ theorem torusOm_injective : Function.Injective (torusOm : (Fin 3 → Kˣ) →* G
 theorem le_localRank_statedOmegaMinus_torus [Finite K] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hK : r ∣ Nat.card Kˣ) (b c : K) :
     3 ≤ localRank r (StatedProj (StatedOmega (StatedQuadMinus 4 K b c))) := by
-  have hμ := CFSG.RankThree.PartTwo.Census.card_rootsOfUnity_of_dvd hr hK
+  have hμ := Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set Ω : Subgroup (GL Om K) := StatedOmega (StatedQuadMinus 4 K b c) with hΩ
@@ -227,7 +230,7 @@ theorem le_localRank_statedOmegaMinus_torus [Finite K] {r : ℕ} (hr : r.Prime) 
     rw [Pi.pow_apply, ht₀]
     rcases eq_or_ne i 0 with rfl | hi
     · rw [Function.update_self, ← Subgroup.coe_pow,
-        CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one, OneMemClass.coe_one]
+        rootsOfUnity_pow_eq_one, OneMemClass.coe_one]
       rfl
     · rw [Function.update_of_ne hi, Pi.one_apply, one_pow]
   have hRΩ : ∀ x : Multiplicative K, (rootOm x : GL Om K) ∈ Ω := by
@@ -250,7 +253,7 @@ theorem le_localRank_statedOmegaMinus_torus [Finite K] {r : ℕ} (hr : r.Prime) 
   let τ : (Fin 3 → μ) →* Ω := (torusOm.comp (incl.compLeft (Fin 3))).codRestrict Ω fun s =>
     hTΩ _ (funext fun i => by
       rw [Pi.pow_apply, MonoidHom.compLeft_apply, Function.comp_apply, ← map_pow,
-        CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one, map_one, Pi.one_apply])
+        rootsOfUnity_pow_eq_one, map_one, Pi.one_apply])
   let ρ : Multiplicative K →* Ω := rootOm.codRestrict Ω hRΩ
   have hτ : Function.Injective τ := by
     intro s s' h
@@ -260,8 +263,8 @@ theorem le_localRank_statedOmegaMinus_torus [Finite K] {r : ℕ} (hr : r.Prime) 
     exact Subtype.ext (congrFun h2 i)
   refine CFSG.RankThree.PartTwo.Census.le_localRank_quotient_of_le_normalizer _ hr
     (E := τ.range) (P := ρ.range)
-    (CFSG.RankThree.PartTwo.Census.isElemAbelian_range
-      (fun s => funext fun j => CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one (s j)) τ)
+    (AGLEmbedding.P1Lie.isElemAbelian_range
+      (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) τ)
     ?_ ?_ ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hτ).toEquiv]
     exact CFSG.RankThree.PartTwo.Census.card_fun_rootsOfUnity hμ
@@ -297,7 +300,7 @@ theorem le_localRank_statedOmegaMinus_torus [Finite K] {r : ℕ} (hr : r.Prime) 
     have hz' : Matrix.GeneralLinearGroup.scalar Om z = rootOm (Multiplicative.ofAdd (1 : K)) := hz
     have h2 := congrArg (fun A : GL Om K => (A : Matrix Om Om K) (.inl 0) (.inl 1)) hz'
     simp [Matrix.GeneralLinearGroup.coe_scalar, coe_rootOm, rootN] at h2
-  · refine CFSG.RankThree.PartTwo.Census.le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨s, rfl⟩ _ ⟨x, rfl⟩
     refine ⟨Multiplicative.ofAdd (((incl.compLeft (Fin 3) s 0 : Kˣ) : K) *
       ((incl.compLeft (Fin 3) s 1)⁻¹ : Kˣ) * x.toAdd), Subtype.ext ?_⟩

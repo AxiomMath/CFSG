@@ -17,11 +17,6 @@ open Subgroup CFSG.LocalAnalysis.ComponentInitial
     CFSG.Assembly.IsQuasisimple L → blockGroup J ≤ L →
     ¬ L ≤ normalizer (blockGroup J : Set G) → ¬ Blueprint.Catalog (L ⧸ center L)
 
-theorem isStandardSubgroup_of_assembly_isStandardSubgroup {Y : Type*} [Group Y]
-    {L : Subgroup Y} (h : Assembly.ComponentType.IsStandardSubgroup L) :
-    IsStandardSubgroup L :=
-  StandardSubgroupAPI.isStandardSubgroup_iff_assembly.2 h
-
 theorem layer_le_map_layer_top {F : Type*} [Group F] :
     layer F ≤ (layer ↥(⊤ : Subgroup F)).map (⊤ : Subgroup F).subtype := by
   show sSup _ ≤ _
@@ -102,18 +97,18 @@ theorem layerGeneratedUniversalComponentStandard_of_escapingOvergroupNotCatalog
       have hW : (⨆ e ∈ layer F, conjugate L e) = L := by
         refine le_antisymm (iSup₂_le fun e he => ?_) ?_
         · intro y hy
-          rw [UnbalancedLayer.mem_conjugate_iff] at hy
+          rw [SolAltLit.mem_conjugate_iff_conj] at hy
           have h1 := (mem_normalizer_iff.mp (inv_mem (hNL he)) (e * y * e⁻¹)).mp hy
           rwa [show e⁻¹ * (e * y * e⁻¹) * e⁻¹⁻¹ = y by group] at h1
         · intro y hy
           refine le_iSup₂ (f := fun e (_ : e ∈ layer F) => conjugate L e) 1 (one_mem _) ?_
-          rw [UnbalancedLayer.mem_conjugate_iff]
+          rw [SolAltLit.mem_conjugate_iff_conj]
           simpa using hy
       have hLa : ⁅L, zpowers a⁆ = ⊥ :=
         commutator_eq_bot_iff_le_centralizer.mpr (le_centralizer_iff.mp (zpowers_le.mpr haC))
       rw [hW, hLa] at hWa
       exact hLne hWa.symm
-  exact isStandardSubgroup_of_assembly_isStandardSubgroup
+  exact Assembly.ComponentType.IsStandardSubgroup.isStandardSubgroup
     ((involution_component_standard_criterion hLqA hevenC hLg).mpr hJ)
 
 end CFSG.ComponentClassification.UnbalancedCorr

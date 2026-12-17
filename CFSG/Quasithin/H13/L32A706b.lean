@@ -107,7 +107,7 @@ theorem mk_commute_of_mem {H : Subgroup G} (a b : ↥H)
     QuotientGroup.mk' (CFSG.pCore 2 ↥H) a * QuotientGroup.mk' (CFSG.pCore 2 ↥H) b =
       QuotientGroup.mk' (CFSG.pCore 2 ↥H) b * QuotientGroup.mk' (CFSG.pCore 2 ↥H) a := by
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (a * b * a⁻¹ * b⁻¹) = 1 := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
     simpa using h
   rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
@@ -132,7 +132,7 @@ theorem mem_R1_of_involution (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
       (hinv t ht (by rw [ht2]; exact one_mem _) l hl)).symm
   rw [← R1_star_eq S h1222 h1332 h1334 hHL] at hc
   obtain ⟨r, hr, hre⟩ := mem_modO2Image'.mp hc
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at hre
   have hq : (r : G)⁻¹ * t ∈ pCoreOf 2 H := by simpa using hre
   rw [show t = r * ((r : G)⁻¹ * t) by group]
@@ -145,12 +145,12 @@ theorem mem_Q_of_involution (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have htop : autOn (L ⊔ T) V = ⊤ := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S14.h1281
     rw [eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   obtain ⟨ψ, hψs, hψk⟩ := L14413.quasithinO2QuotientIso_SL3_of (sup_le S14.LV S14.TV)
     (fun v hv => S14.sq_V hv) (by rw [S14.card_V]; norm_num) htop S14.isPGroup_cent_sup
   have hker : ∀ z : ↥(L ⊔ T), ψ z = 1 ↔ (z : G) ∈ pCoreOf 2 (L ⊔ T) := by
@@ -175,7 +175,7 @@ theorem mem_Q_of_involution (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
     rw [← map_mul]
     have : r' * r' = 1 := Subtype.ext hr2
     rw [this, map_one]
-  have hsyl := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTLT
+  have hsyl := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTLT
   have hP : IsPGroup 2 ↥(T.subgroupOf (L ⊔ T)) :=
     hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTLT).symm
   set PT : Sylow 2 ↥(L ⊔ T) := IsPGroup.toSylow hP hsyl.2.2 with hPT

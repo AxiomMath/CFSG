@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.Open.MatrixFixedVectors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -11,20 +16,6 @@ namespace CFSG.Quasithin.S153N
 open CFSG.Assembly.LowTwoRank
 
 section NatSL2
-
-private theorem card_eq_card_ker_mul_card_range {G Q : Type} [Group G] [Group Q] (f : G →* Q) :
-    Nat.card G = Nat.card ↥f.ker * Nat.card ↥f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_ker]
-
-private theorem odd_two_pow_sub_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k - 1) := by
-  have h : Even (2 ^ k) := (Nat.even_pow' hk.ne').mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h odd_one
-
-private theorem card_natAct_fixed_le {K : Type} [Field K] [Finite K] (g : ↥(StatedSL 2 K))
-    (hg : g ≠ 1) :
-    Nat.card {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x} ≤ Nat.card K :=
-  (Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)).le.trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le fun h => hg (Subtype.ext (Units.ext h)))
 
 private theorem card_elemAbelian_le_field {V : Type} [CommGroup V] [Finite V]
     {L : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m)
@@ -46,7 +37,7 @@ private theorem card_elemAbelian_le_field {V : Type} [CommGroup V] [Finite V]
     omega
   have hodd : Odd (Nat.card K ^ 2 - 1) := by
     rw [hK, ← pow_mul]
-    exact odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hcop : Nat.Coprime (2 ^ k) (Nat.card K ^ 2 - 1) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   rw [hk, hcard] at hdvd
@@ -65,7 +56,7 @@ theorem card_mul_le_of_natural_sl2 {V : Type} [CommGroup V] [Finite V] {L : Subg
   have hZU : Z ≤ U := hπ.2.1
   have hCU : fixV A ⊓ U ≤ U := inf_le_right
   have hUcard : Nat.card ↥U = Nat.card ↥Z * Nat.card K ^ 2 := by
-    have h1 := card_eq_card_ker_mul_card_range β
+    have h1 := elation_count_card β
     have h2 : β.range = ⊤ := MonoidHom.range_eq_top.mpr hβs
     have h3 : Nat.card ↥β.range = Nat.card K ^ 2 := by
       rw [h2, Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun]
@@ -115,13 +106,13 @@ theorem card_mul_le_of_natural_sl2 {V : Type} [CommGroup V] [Finite V] {L : Subg
     refine le_trans (Nat.card_le_card_of_injective
       (fun x : ↥φ.range => (⟨x.1, hmem x⟩ :
         {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x})) ?_)
-      (card_natAct_fixed_le g hg1)
+      (R3c23.card_fixed_le_field g hg1)
     intro x y h
     have h1 : x.1 = y.1 := congrArg (fun z : {x : Multiplicative (Fin 2 → K) //
       natAct (StatedSL 2 K) g x = x} => z.1) h
     exact Subtype.ext h1
   have hCcard : Nat.card ↥(fixV A ⊓ U) ≤ Nat.card ↥Z * Nat.card K := by
-    rw [card_eq_card_ker_mul_card_range φ]
+    rw [elation_count_card φ]
     exact Nat.mul_le_mul hφker hφrange
   have hAcard : Nat.card ↥A ≤ Nat.card K := card_elemAbelian_le_field hK hsurj hAL hA2
   calc Nat.card ↥A * Nat.card ↥(fixV A ⊓ U)

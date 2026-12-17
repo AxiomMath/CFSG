@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -20,18 +21,12 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-/-- The center is carried to itself by every group automorphism. -/
-private theorem map_center_eq_center_of_mulAut
-    {H : Type u} [Group H] (a : MulAut H) :
-    (Subgroup.center H).map a.toMonoidHom = Subgroup.center H := by
-  exact map_center_eq_center_of_mulEquiv a
-
 /-- The automorphism induced on the quotient by the center. -/
 public def quotientCenterAutomorphism
     (H : Type u) [Group H] :
     MulAut H →* MulAut (H ⧸ Subgroup.center H) where
   toFun a := QuotientGroup.congr (Subgroup.center H) (Subgroup.center H)
-    a (map_center_eq_center_of_mulAut a)
+    a (map_center_mulAut a)
   map_one' := by
     apply MulEquiv.ext
     intro x

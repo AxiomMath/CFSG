@@ -18,9 +18,7 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F9Sixteen
@@ -30,7 +28,6 @@ public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S153D44
@@ -41,9 +38,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -219,7 +215,7 @@ theorem e214_three
     rcases Nat.lt_or_ge k 2 with hk | hk
     ·
       have hk1 : k = 1 := by
-        have := SBd8.Psl2.one_le_of_card_two_pow hF
+        have := one_le_of_card_field hF
         omega
       have hF2 : Nat.card F = 2 := by rw [hF, hk1, pow_one]
       have : Nontrivial SL(2, F) :=
@@ -235,7 +231,7 @@ theorem e214_three
       have hVeq : E2.star (M ⊓ I) I V = E2.star (M ⊓ I) I (T ⊓ I) :=
         Subgroup.eq_of_le_of_card_ge hVT (by rw [hcardV, hcardT, hF2])
       have hidx : (kerIn (M ⊓ I) I ⊓ V).relIndex V = 2 := by
-        rw [← E2.card_star_of_le hp.V_le]
+        rw [← SimsE210.natCard_star_eq_relIndex hp.V_le]
         exact hcardV
       obtain ⟨hPO, hOJ, -⟩ := hp.e2_10_six hidx
       refine ⟨hPO.trans hOJ, hVeq, fun x hx => ?_⟩
@@ -280,7 +276,7 @@ theorem e214_three
   obtain ⟨-, -, -, -, hnc, -⟩ := Ch3n.exists_cubic_of_pair hp hcharI hIV
   have hPZ : ∃ x ∈ (kerIn (M ⊓ I) I ⊓ V) ⊔ B6.conjSub g⁻¹ (kerIn (M ⊓ I) I ⊓ V),
       x ∉ V ⊓ B6.conjSub g⁻¹ V := by
-    obtain ⟨a, ha, hac⟩ := IsConcreteLE.not_le_iff_exists.1 hnc
+    obtain ⟨a, ha, hac⟩ := not_le_iff_exists_mem_notMem.1 hnc
     refine ⟨a, le_sup_right (b := B6.conjSub g⁻¹ (kerIn (M ⊓ I) I ⊓ V)) ha, fun haZ => hac ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro v hv

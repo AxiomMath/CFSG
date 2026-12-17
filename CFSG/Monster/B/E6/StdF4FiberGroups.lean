@@ -17,7 +17,7 @@ theorem fibRoots_perm
     ∀ α ∈ fibRoots d, permLattice TwistTag.E6.perm α ∈ fibRoots d := by
   rintro α ⟨hα, hh, h1, h2⟩
   obtain ⟨e1, e2⟩ := fib_perm_check d α (mem_rootList hα)
-  exact ⟨hα.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hh,
+  exact ⟨hα.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hh,
     lt_of_lt_of_eq h1 e1.symm, le_of_le_of_eq h2 e2.symm⟩
 
 theorem fibForm_add_smul (d : Fin 5) (a b : ℕ) (α β : Fin TwistTag.E6.tag.rank → ℤ) :
@@ -25,18 +25,13 @@ theorem fibForm_add_smul (d : Fin 5) (a b : ℕ) (α β : Fin TwistTag.E6.tag.ra
   rw [fibForm, fibForm, fibForm, add_dotProduct, smul_dotProduct, smul_dotProduct, nsmul_eq_mul,
     nsmul_eq_mul]
 
-theorem height_add_smul {τ : Tag} (a b : ℕ) (α β : Fin τ.rank → ℤ) :
-    height (a • α + b • β) = a * height α + b * height β := by
-  simp only [height, Pi.add_apply, Pi.smul_apply]
-  simp only [nsmul_eq_mul, Finset.sum_add_distrib, Finset.mul_sum]
-
 theorem fibRoots_closed (d : Fin 5) : ∀ α ∈ fibRoots d, ∀ β ∈ fibRoots d, ∀ a b : ℕ,
     1 ≤ a → 1 ≤ b → IsRoot TwistTag.E6.tag (a • α + b • β) → a • α + b • β ∈ fibRoots d := by
   rintro α ⟨-, hα1, hα2, hα3⟩ β ⟨-, hβ1, hβ2, hβ3⟩ a b ha hb hr
   have ha' : (0 : ℤ) < a := by exact_mod_cast ha
   have hb' : (0 : ℤ) < b := by exact_mod_cast hb
   refine ⟨hr, ?_, ?_, ?_⟩
-  · rw [height_add_smul]
+  · rw [CFSG.LieType.Chevalley.height_nsmul_add_nsmul]
     positivity
   · change 0 < a • α (i6 1) + b • β (i6 1)
     simp only [nsmul_eq_mul]

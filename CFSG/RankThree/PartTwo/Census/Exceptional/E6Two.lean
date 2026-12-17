@@ -6,6 +6,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -58,7 +59,7 @@ theorem rootGroup_le_normalizer_iSup {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ
     exact hle ⟨u, hu, rfl⟩
   intro g hg
   obtain ⟨c, rfl⟩ := (hV.mem_rootGroup k).1 hg
-  refine mem_normalizer_of_conj_mem (hconj c) fun u hu => ?_
+  refine mem_normalizer_of_both (hconj c) fun u hu => ?_
   have := hconj (-c) u hu
   rwa [← hV.xm_neg, inv_inv] at this
 

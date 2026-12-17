@@ -9,6 +9,11 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.Quasithin.Background.A3Structure312Quotient
 public import CFSG.CharacterTheory.Burnside
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
 
 public section
 
@@ -133,15 +138,6 @@ section Types
 
 variable {Y : Type} [Group Y]
 
-theorem card_of_isAlt' {k : ℕ} (hk : 2 ≤ k) (h : IsAlt k Y) : Nat.card Y = Nat.factorial k / 2 := by
-  obtain ⟨e⟩ := h
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr hk
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-
-theorem card_of_isHat' {S : Type} [Group S] (h : IsHat Y S) : Nat.card Y = Nat.card S * 3 := by
-  obtain ⟨-, h3, ⟨e⟩⟩ := h
-  rw [(Subgroup.center Y).card_eq_card_quotient_mul_card_subgroup, h3, Nat.card_congr e.toEquiv]
-
 theorem card_of_isPSL' {n p e : ℕ} (hn : 1 ≤ n) (h : IsPSL n p e Y) :
     Nat.card Y = (p ^ e) ^ (n * (n - 1) / 2) * (∏ j ∈ Finset.Icc 2 n, ((p ^ e) ^ j - 1)) /
       Nat.gcd n (p ^ e - 1) :=
@@ -196,56 +192,6 @@ theorem card_of_isSL2' {p : ℕ} (hp : p.Prime) (h : IsSL2 p Y) : Nat.card Y = p
     CFSG.OrderReductions.LinearOrders.card_specialLinear (ZMod p) 2 (by norm_num), Nat.card_zmod]
   simp
 
-theorem card_of_isSporadic_M22' (h : IsSporadic .M22 Y) :
-    Nat.card Y = 443520 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Mathieu.card_M22
-
-theorem card_of_isSporadic_M24' (h : IsSporadic .M24 Y) :
-    Nat.card Y = 244823040 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Mathieu.card_M24
-
-theorem not_three_dvd_card_of_isSz' {f : ℕ} (h : IsSz f Y) :
-    ¬ 3 ∣ Nat.card Y := by
-  obtain ⟨-, a, -, K, _, _, hf, hK, ⟨e⟩⟩ := h
-  rw [hf] at hK
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK,
-    show (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) =
-      (2 ^ (2 * a + 1)) ^ 2 * ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1) - 1) by ring]
-  exact not_three_dvd_sz a
-
-theorem isPGroup_of_isE2 {n : ℕ} (h : IsE2 n Y) : IsPGroup 2 Y := by
-  obtain ⟨e⟩ := h
-  refine IsPGroup.of_card (n := n) ?_
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin n → ZMod 2) = 2 ^ n
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem isPGroup_of_isExtraspecial2 {m : ℕ} (h : IsExtraspecial2 m Y) : IsPGroup 2 Y :=
-  IsPGroup.of_card h.2
-
-theorem isPGroup_of_isZ4Cubed (h : IsZ4Cubed Y) : IsPGroup 2 Y := by
-  obtain ⟨e⟩ := h
-  refine IsPGroup.of_card (n := 6) ?_
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin 3 → ZMod 4) = 2 ^ 6
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
-theorem isPGroup_of_isZ4StarExtra2 (h : IsZ4StarExtra2 Y) : IsPGroup 2 Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Z, E, hZ, -, hE, hZc, hZE, -⟩ := h
-  have hZn : Z.Normal := ⟨fun z hz g => by
-    rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]; exact hz⟩
-  have hZp : IsPGroup 2 Z := IsPGroup.of_card (n := 2) (by rw [hZ]; norm_num)
-  have hEp : IsPGroup 2 E := IsPGroup.of_card hE.2
-  have h1 : IsPGroup 2 ↥(Z ⊔ E) := hZp.to_sup_of_normal_left hEp
-  rw [hZE] at h1
-  exact h1.of_equiv Subgroup.topEquiv
-
 end Types
 
 
@@ -276,7 +222,7 @@ theorem nontrivial_of_card_eq {X : Type} [Group X] [Finite X] {p A k : ℕ} (hp 
   push Not at hle
   have h1 : Nat.card X = 1 := le_antisymm hle Nat.card_pos
   rw [h1, one_mul] at h
-  exact prime_not_dvd_two_pow hp hp2 k (h ▸ hpA.mul_right _)
+  exact not_dvd_two_pow hp hp2 k (h ▸ hpA.mul_right _)
 
 theorem init3_of_card_p {p i : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (h : Nat.card B * 2 ^ i = p * (p ^ 2 - 1)) :
@@ -298,7 +244,7 @@ theorem init_of_odd_ext {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {V : Subgroup B
   · have : Nat.card ((B ⧸ CFSG.pCore 2 B) ⧸ N) = 1 := by
       rw [← Subgroup.index, htop, Subgroup.index_top]
     rw [this, one_mul, h] at hj
-    exact prime_not_dvd_two_pow hp (by omega) j (hj ▸ dvd_mul_right p _)
+    exact not_dvd_two_pow hp (by omega) j (hj ▸ dvd_mul_right p _)
   · rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hcard, ← h, ← hj]
     ring
 
@@ -316,32 +262,6 @@ theorem init3_of_isExt {PV PY : ∀ (V : Type) [Group V], Prop} {c : ℕ} (hc : 
   obtain ⟨V, hVn, hPV, hPY⟩ := h
   exact init3_of_ext hc (hV _ hPV) (hY _ hPY)
 
-theorem card_alt5 {Y : Type} [Group Y] (h : IsAlt 5 Y) : Nat.card Y = 60 := by
-  rw [card_of_isAlt' (by norm_num) h]
-  decide
-
-theorem card_alt6 {Y : Type} [Group Y] (h : IsAlt 6 Y) : Nat.card Y = 360 := by
-  rw [card_of_isAlt' (by norm_num) h]
-  decide
-
-theorem card_alt7 {Y : Type} [Group Y] (h : IsAlt 7 Y) : Nat.card Y = 2520 := by
-  rw [card_of_isAlt' (by norm_num) h]
-  decide
-
-theorem card_hat6 {Y : Type} [Group Y] (h : IsHat Y (alternatingGroup (Fin 6))) :
-    Nat.card Y = 1080 := by
-  rw [card_of_isHat' h, card_alt6 ⟨MulEquiv.refl _⟩]
-
-theorem card_hatM22 {Y : Type} [Group Y]
-    (h : IsHat Y (CFSG.Blueprint.NativeSporadic.Carrier .M22)) : Nat.card Y = 1330560 := by
-  rw [card_of_isHat' h, card_of_isSporadic_M22' ⟨MulEquiv.refl _⟩]
-
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  have : p = 4 := by omega
-  subst this
-  norm_num at hp
-
 theorem init3_of_a312Case
     {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q} (h : A312Case B L) :
     A312C3 B L ∨ InitNum3 (Nat.card (ModO2 B)) (NSof (ModO2 B)) := by
@@ -349,11 +269,11 @@ theorem init3_of_a312Case
     isPGroup_of_isE2 h
   have hX2 : ∀ k, ∀ (V : Type) [Group V], IsExtraspecial2 k V → IsPGroup 2 V := fun k V _ h =>
     isPGroup_of_isExtraspecial2 h
-  have hA5 : ∀ (Y : Type) [Group Y], IsAlt 5 Y → Nat.card Y = 60 := fun Y _ h => card_alt5 h
-  have hA6 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 360 := fun Y _ h => card_alt6 h
-  have hA7 : ∀ (Y : Type) [Group Y], IsAlt 7 Y → Nat.card Y = 2520 := fun Y _ h => card_alt7 h
+  have hA5 : ∀ (Y : Type) [Group Y], IsAlt 5 Y → Nat.card Y = 60 := fun Y _ h => H13.L32A.C.card_of_isAlt_five h
+  have hA6 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 360 := fun Y _ h => SBc11.card_of_isAlt_six h
+  have hA7 : ∀ (Y : Type) [Group Y], IsAlt 7 Y → Nat.card Y = 2520 := fun Y _ h => S146zX.card_isAlt_seven h
   have hH6 : ∀ (Y : Type) [Group Y], IsHat Y (alternatingGroup (Fin 6)) → Nat.card Y = 1080 :=
-    fun Y _ h => card_hat6 h
+    fun Y _ h => H13.card_hat_six h
   have hL32 : ∀ (Y : Type) [Group Y], IsPSL 3 2 1 Y → Nat.card Y = 168 := fun Y _ h =>
     card_of_isPSL_three_two h
   have hL42 : ∀ (Y : Type) [Group Y], IsPSL 4 2 1 Y → Nat.card Y = 20160 := fun Y _ h =>
@@ -423,7 +343,7 @@ theorem init3_of_a312Case
     · exact Or.inr (init3_of_isExt m1080 (hE2 4) hH6 h)
   ·
     rcases h.1 with h | h | h | h | h | h | h
-    · exact Or.inr (init3_of_card m443520 (card_of_isSporadic_M22' h))
+    · exact Or.inr (init3_of_card m443520 (Vol2.Ch10.A312C.card_m22 h))
     · exact Or.inr (init3_of_card m20160 (card_of_isPSL_three_four h))
     · exact Or.inr (init3_of_isExt m2520 (hE2 4) hA7 h)
     · exact Or.inr (init3_of_isExt m168 (hE2 4) hL32 h)
@@ -442,9 +362,9 @@ theorem init3_of_a312Case
     exact Or.inr (init3_of_isExt m60 (hX2 2) hA5 h.1)
   ·
     rcases h.2 with h | h | h | h | h | h
-    · exact Or.inr (init3_of_isExt m1330560 (hX2 6) (fun Y _ h => card_hatM22 h) h)
+    · exact Or.inr (init3_of_isExt m1330560 (hX2 6) (fun Y _ h => H13.card_hat_M22 h) h)
     · exact Or.inr (init3_of_isExt m244823040 (hE2 11)
-        (fun Y _ h => card_of_isSporadic_M24' h) h)
+        (fun Y _ h => Vol2.Ch10.A312C.card_m24 h) h)
     · exact Or.inr (init3_of_modO2 m60 (hA5 _ h))
     · exact Or.inr (init3_of_modO2 m1080 (hH6 _ h))
     · exact Or.inr (init3_of_modO2 m20160 (hL42 _ h))
@@ -452,7 +372,7 @@ theorem init3_of_a312Case
   ·
     rcases h.1 with h | h
     · exact Or.inr (init3_of_isExt m60 (fun V _ h => isPGroup_of_isZ4StarExtra2 h) hA5 h)
-    · exact Or.inr (init3_of_isExt m168 (fun V _ h => isPGroup_of_isZ4Cubed h) hL32 h)
+    · exact Or.inr (init3_of_isExt m168 (fun V _ h => C48Spor.isPGroup_of_isZ4Cubed h) hL32 h)
   ·
     rcases h.1 with h | h
     · exact Or.inr (init3_of_isExt m168 (hX2 3) hL32 h)
@@ -467,7 +387,7 @@ theorem init_of_a312Case
     (h : A312Case B L) : InitNum (Nat.card (ModO2 B)) (NSof (ModO2 B)) := by
   rcases init3_of_a312Case h with h | h
   · obtain ⟨f, hf, -, -⟩ := h
-    exact Or.inr (Or.inr (Or.inl (not_three_dvd_card_of_isSz' hf)))
+    exact Or.inr (Or.inr (Or.inl (H13.A6.SzCase.not_three_dvd_of_isSz hf)))
   · exact h.initNum
 
 end Cases
@@ -506,7 +426,7 @@ theorem init3_of_a312Nonquasi {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q}
     have h3 : Nat.card OL = Nat.card (CFSG.oddCore ↥L) :=
       Subgroup.card_map_of_injective L.subtype_injective
     rw [h1]
-    exact (h3 ▸ A312.odd_card_oddCore ↥L).of_dvd_nat h2
+    exact (h3 ▸ ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L).of_dvd_nat h2
   have : (OL.subgroupOf (B ⊔ OL)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBO
   have hφ : Nat.card (↥B ⧸ V) = (OL.subgroupOf (B ⊔ OL)).index :=
     Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B OL hBO).toEquiv

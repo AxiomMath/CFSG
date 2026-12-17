@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_comm_eq {s : G} (hsO : s ∈ ctxO t tau x₁ x₂) (hs1 : s * s =
   have hDle : ⁅ctxQ t tau x₁ x₂ rho, zpowers s⁆ ≤ D := by
     rw [Subgroup.commutator_le]
     intro b hb g hg
-    rcases mem_zpowers_eq_one_or_eq hs1 hg with rfl | rfl
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hs1 hg with rfl | rfl
     · refine ⟨1, one_mem _, ?_⟩
       rw [commutatorElement_def]
       group

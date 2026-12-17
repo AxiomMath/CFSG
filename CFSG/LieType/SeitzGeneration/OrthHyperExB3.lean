@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigiditySelfDual
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -33,7 +34,7 @@ theorem orthHyperExSmallB3 : OrthHyperExSmallB3 := by
     · cases h
   have hq' : p ≠ q.p := by simpa using hpd
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard := card_fixedField_eq_card ⟨.B 3 q, hv⟩ (q := q) (by simp)
   have hcard' : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩) = q.p ^ q.exponent := by
     rw [hcard, PrimePower.card_def]
@@ -47,8 +48,8 @@ theorem orthHyperExSmallB3 : OrthHyperExSmallB3 := by
     exact hqodd ((Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp this)
   have hpKd : ¬ p ∣ Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩) := by
     rw [hcard']
-    exact not_dvd_pow_of_ne hp q.prime_p hq'
-  have hpK := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpKd
+    exact pn_pow hp q.prime_p hq'
+  have hpK := ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpKd
   have hreg := regular_quadOdd (K := ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩)) h2 le_rfl
   have hEq := commutator_orthogonalGroup_quadOdd
     (K := ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩)) h2 le_rfl

@@ -105,7 +105,7 @@ theorem NbrData.lxy_proj_injective (hnd : NbrData G t p f x y Iw Iv) {v : G}
   have h5 := hnd.prime.2.2
   have hy1 : φ₀ ⟨y, hnd.y_Iv⟩ ≠ 1 := by
     intro h1
-    exact hnd.y_ne_one (S45.eq_one_of_proj_eq_one_of_sq (hIv hnd.y_Iv) h1 hnd.y_sq)
+    exact hnd.y_ne_one (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (hIv hnd.y_Iv) h1 hnd.y_sq)
   have hycen : (⟨y, hnd.y_Iv⟩ : ↥Iv) ∈ Subgroup.center ↥Iv := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -161,7 +161,7 @@ theorem NbrData.lxyY_sq (hnd : NbrData G t p f x y Iw Iv) : hnd.lxyY * hnd.lxyY 
   rw [this, map_one]
 
 theorem NbrData.lxyY_ne_one (hnd : NbrData G t p f x y Iw Iv) : hnd.lxyY ≠ 1 := fun h =>
-  hnd.y_ne_one (S45.eq_one_of_proj_eq_one_of_sq hnd.lxy_y_mem h hnd.y_sq)
+  hnd.y_ne_one (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hnd.lxy_y_mem h hnd.y_sq)
 
 theorem NbrData.lxyY_central (hnd : NbrData G t p f x y Iw Iv) :
     ∀ l ∈ S45.barSub (y * x) Iv, l * hnd.lxyY = hnd.lxyY * l := by

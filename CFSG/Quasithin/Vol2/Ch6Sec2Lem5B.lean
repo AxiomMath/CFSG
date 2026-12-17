@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5A
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem8A
+import CFSG.Shared.Quasithin.Background.F7Basic
+import CFSG.Shared.Quasithin.Vol2.Ch6Sec1Lem10
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem isSylowIn_conjSubgroup_ch625 {P H : Subgroup G} (hP : IsSylowIn 2 P H) (g : G) :
-    IsSylowIn 2 (conjSubgroup P g) (conjSubgroup H g) := by
-  refine ⟨conjSubgroup_mono_left g hP.le, hP.isPGroup.map _, ?_⟩
-  rw [relIndex_conjSubgroup]
-  exact hP.not_dvd_relIndex
 
 namespace Hyp6Sec2
 
@@ -52,7 +47,7 @@ theorem conj_vec625 (m : Subgroup.normalizer (V : Set G)) (w : Fin 2 → h.data.
   rw [hw] at h1
   rw [h1]
   simp only [vec625, ofAdd_toAdd, MulEquiv.symm_apply_apply]
-  rw [conjAct_apply_coe]
+  rw [Ch4.G2Ru.conjAct_apply_coe]
 
 theorem vec625_mem_conjSubgroup_iff (F : Subgroup G) (m : Subgroup.normalizer (V : Set G))
     (w : Fin 2 → h.data.K) :
@@ -160,7 +155,7 @@ theorem isCentralType_iff_ch625 {F : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card
     rw [conjSubgroup_one] at hP
     obtain ⟨x, hx, hPx⟩ := F7.isSylowTwoOf_exists_conj_le hTL hP.le hP.isPGroup
     have hcard : Nat.card (conjSub x (T ⊓ L)) ≤ Nat.card P := by
-      rw [CosetGeom.card_conjSub]
+      rw [Loc442Q.card_conjSub_eq]
       exact card_le_of_isSylowIn_ch62 hP inf_le_right (h.sylow.1.to_le inf_le_left)
     have hPeq := Subgroup.eq_of_le_of_card_ge hPx hcard
     have hxV : x ∈ Subgroup.normalizer (V : Set G) := h.toHyp611.L_le_normalizer hx
@@ -179,16 +174,16 @@ theorem isCentralType_iff_ch625 {F : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card
         _ = x⁻¹ * (f * (x * z * x⁻¹)) * x := by rw [h1]
         _ = x⁻¹ * f * x * z := by group
     have hZ4 : Nat.card (conjSub x (ch6ZS T L V)) = 4 := by
-      rw [CosetGeom.card_conjSub, h.card_ZS_four]
+      rw [Loc442Q.card_conjSub_eq, h.card_ZS_four]
     refine ⟨x⁻¹, L.inv_mem hx, ?_⟩
-    rw [← conjSub_eq_conjSubgroup_ch62]
+    rw [← Vol2.Ch11.SecG.conjSub_eq_conjSubgroup]
     exact Subgroup.eq_of_le_of_card_ge hle (by rw [hZ4, hF4])
   · rintro ⟨l, hl, rfl⟩
     refine ⟨by rw [conjSubgroup_one]; exact hFV, hF4, conjSubgroup (T ⊓ L) l, ?_, ?_⟩
     · rw [conjSubgroup_one]
       have hLl : conjSubgroup L l = L :=
         conjSubgroup_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hl)
-      have := isSylowIn_conjSubgroup_ch625 hTL l
+      have := LocalAnalysis.WeakClosure81.nine3_isSylowIn_conj hTL l
       rwa [hLl] at this
     · intro p hp
       rw [mem_conjSubgroup_iff] at hp

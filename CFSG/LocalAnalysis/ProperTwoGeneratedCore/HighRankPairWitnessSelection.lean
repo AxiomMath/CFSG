@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairWitnessPrime
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorPairRankWitnessMovingRoots
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -58,11 +61,6 @@ theorem not_commute_of_rightConjugateElem_ne {x v : G} (h : rightConjugateElem x
 
 variable [Finite G]
 
-theorem pow_two_sub_one_inj {a b : ℕ} (h : 2 ^ a - 1 = 2 ^ b - 1) : a = b := by
-  have ha : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-  have hb : 1 ≤ 2 ^ b := Nat.one_le_two_pow
-  exact Nat.pow_right_injective (le_refl 2) (show 2 ^ a = 2 ^ b by omega)
-
 theorem high_rank_pair_square_field_selection {H : Subgroup G} {z : G}
     (h : MinimalInvolutionPointLocalFailure H z) (hgen : PairGenerationTheorem G)
     (hNC : NoncentralPairActionTheorem G)
@@ -103,7 +101,7 @@ theorem high_rank_pair_square_field_selection {H : Subgroup G} {z : G}
     hNC₀ v u hvB hv hvz₀ hvt huB hu huv.symm (hmove v u hxv)
   rw [pointRoots_inter_centralizer] at hcardW hcardW₁
   rw [Set.inter_comm, hcardW] at hcardW₁
-  have ha₁ : a₁ = a := (pow_two_sub_one_inj hcardW₁).symm
+  have ha₁ : a₁ = a := (two_pow_sub_one_inj hcardW₁).symm
   subst ha₁
   rw [hhulls] at hFu hFv
   refine ⟨z₀, u, v, a₁, ha, hz₀, h₀, hpoint, ht₀, huB, hvB, hu, hv, hvu.symm, huv, huz₀, hvz₀,
@@ -119,7 +117,7 @@ theorem high_rank_pair_square_field_selection {H : Subgroup G} {z : G}
     hNC₀ (u * v) u ((pairPointStabilizer H beta).mul_mem huB hvB) huvord
       (huz₀.mul_left hvz₀) (hut.mul_left hvt) huB hu hcomm.symm ⟨y, hyuv, hnc⟩
   rw [pointRoots_inter_centralizer, pointRoots_mul_inter, hcardW] at hcardW₂
-  have ha₂ : a₂ = a₁ := (pow_two_sub_one_inj hcardW₂).symm
+  have ha₂ : a₂ = a₁ := (two_pow_sub_one_inj hcardW₂).symm
   subst ha₂
   rw [hhulls] at hFuv
   exact ⟨hcarduv, hFuv⟩
@@ -150,11 +148,11 @@ theorem high_rank_pair_class_identity {H : Subgroup G} {z₀ : G}
   have hWB : W ≤ pairPointStabilizer H beta :=
     sup_le (Subgroup.zpowers_le.mpr huB) (Subgroup.zpowers_le.mpr hvB)
   have hz₀W : z₀ ∈ Subgroup.centralizer (W : Set G) := by
-    rw [hWdef, centralizer_pair_join]
+    rw [hWdef, centralizer_zpowers_sup_zpowers]
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr huz.eq.symm,
       Subgroup.mem_centralizer_singleton_iff.mpr hvz.eq.symm⟩
   have htW : t ∈ Subgroup.centralizer (W : Set G) := by
-    rw [hWdef, centralizer_pair_join]
+    rw [hWdef, centralizer_zpowers_sup_zpowers]
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr hut.eq.symm,
       Subgroup.mem_centralizer_singleton_iff.mpr hvt.eq.symm⟩
   have hid := (original_fixed_root_cardinality_identity_full h₀.local_datum S hzS hzcenter hbeta ht
@@ -176,14 +174,14 @@ theorem high_rank_pair_class_identity {H : Subgroup G} {z₀ : G}
   have hroot : ∀ w : G, Nat.card {x : G // x ∈ conjugacyWithin H z₀ ∧
       x ∈ Subgroup.centralizer (Subgroup.zpowers w : Set G)} = Nat.card (pointRoots H z₀ w) := by
     intro w
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     rfl
   have hcommon : Nat.card {x : G // x ∈ conjugacyWithin H z₀ ∧
       x ∈ Subgroup.centralizer (W : Set G)} =
       Nat.card (pointRoots H z₀ u ∩ pointRoots H z₀ v : Set G) := by
     apply Nat.card_congr
     refine Equiv.subtypeEquivRight fun x => ?_
-    rw [hWdef, centralizer_pair_join]
+    rw [hWdef, centralizer_zpowers_sup_zpowers]
     simp only [pointRoots, Set.mem_inter_iff, Subgroup.mem_inf, SetLike.mem_coe]
     tauto
   rw [hcommon, hroot, hroot, hroot] at hid

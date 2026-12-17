@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Transport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -50,31 +53,6 @@ theorem exists_isComponent_fixed_onQuotient {X : Type*} [Group X] (Z : Subgroup 
   let e₂ := (M.map P).equivMapOfInjective (fixedImage Z ψ hinv).subtype
     (fixedImage Z ψ hinv).subtype_injective
   exact ⟨(e.trans (QuotientGroup.congr _ _ e₂ (Subgroup.map_center_eq e₂))).symm⟩
-
-theorem mulAut_eq_one_of_forall_inv_mul_mem_center {Y : Type*} [Group Y] (hY : Group.IsPerfect Y)
-    (α : MulAut Y) (h : ∀ x : Y, x⁻¹ * α x ∈ center Y) : α = 1 := by
-  let c : Y →* center Y :=
-    { toFun := fun x => ⟨x⁻¹ * α x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := by
-        intro x y
-        apply Subtype.ext
-        have hz := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by
-              rw [map_mul, mul_inv_rev]; group
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hz]
-          _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group }
-  have hker : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
-  rw [Group.isPerfect_def.1 hY] at hker
-  ext x
-  have hx : c x = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top x))
-  have h1 : x⁻¹ * α x = 1 := congrArg Subtype.val hx
-  have h2 : α x = x := by
-    calc α x = x * (x⁻¹ * α x) := by group
-      _ = x := by rw [h1, mul_one]
-  simpa using h2
 
 theorem isCompIn_fixedSubgroup_restrict_conj {H : Type} [Group H] {A B D : Subgroup H} (s : H)
     (hA : A.map (MulAut.conj s).toMonoidHom = A) (hAD : ∀ x ∈ A, x ∈ D ↔ s * x = x * s)
@@ -141,7 +119,7 @@ theorem TLinks.not_le_centralizer_of_inv (h : TLinks H a L T s) {i : ℕ} (hi : 
   have hA : IsCompIn (L i) (centralizer ((T i ⊔ zpowers (s i) : Subgroup H) : Set H)) :=
     isCompIn_of_le hLc hAC hCT
   have hcomm := IsCompIn.commute_of_ne hBc hA hne
-  exact not_forall_commute_of_isQuasisimple (h.comp (i - 1) (by omega)).2.isQuasisimple
+  exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple (h.comp (i - 1) (by omega)).2.isQuasisimple
     fun x hx y hy => hcomm x hx y (hle hy)
 
 theorem link_fixedComponent (h : TLinks H a L T s) {i : ℕ} (hi : 1 ≤ i) (hia : i ≤ a)
@@ -182,7 +160,7 @@ theorem link_fixedComponent (h : TLinks H a L T s) {i : ℕ} (hi : 1 ≤ i) (hia
       rw [hσmk] at h2
       exact QuotientGroup.eq.1 h2.symm
     have hψ1 : ψ = 1 :=
-      mulAut_eq_one_of_forall_inv_mul_mem_center (hLc.isQuasisimple.1) ψ hall
+      mulAut_eq_one_of_central (hLc.isQuasisimple.1) ψ hall
     refine h.not_le_centralizer_of_inv hi hia hinv hne fun x hx => ?_
     have h3 := congrArg (fun f : MulAut ↥(L i) => ((f ⟨x, hx⟩ : ↥(L i)) : H)) hψ1
     simp only [hψ] at h3
@@ -218,11 +196,6 @@ end Link
 section BaseArithmetic
 
 open CFSG.ComponentClassification.CatLeaf (lieSylowExponent)
-
-private theorem factorization_sixty_three : (60 : ℕ).factorization 3 = 1 := by
-  have h : (60 : ℕ) = 3 ^ 1 * 20 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp [Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd]
 
 private theorem lieSylowExponent_mul_ne_one {τ : StatedLieTag} {n f : ℕ}
     (hadm : StatedLieAdmissible τ n 3 f) : lieSylowExponent τ n * f ≠ 1 := by
@@ -265,7 +238,7 @@ theorem not_charThreeLie_of_card_sixty {Q : Type} [Group Q] (h : Nat.card Q = 60
   have hadm := hL.admissible
   obtain ⟨-, -, hfac⟩ :=
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput Q τ n 3 f hadm hL
-  rw [h, factorization_sixty_three] at hfac
+  rw [h, factorization_three_sixty] at hfac
   exact lieSylowExponent_mul_ne_one hadm hfac.symm
 
 theorem notF3Five_of_card_sixty {H : Type} [Group H] [Finite H] {X : Subgroup H}

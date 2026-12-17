@@ -8,20 +8,6 @@ namespace CFSG.RankThree.PartTwo.Sec21
 
 open CFSG.Open (IsElemAbelian)
 
-private theorem card_comap_mk {X : Type} [Group X] [Finite X] (Z : Subgroup X) [Z.Normal]
-    (K : Subgroup (X ⧸ Z)) :
-    Nat.card (K.comap (QuotientGroup.mk' Z)) = Nat.card K * Nat.card Z := by
-  have h1 : (K.comap (QuotientGroup.mk' Z)).index = K.index :=
-    Subgroup.index_comap_of_surjective K (QuotientGroup.mk'_surjective Z)
-  have h2 := Subgroup.card_mul_index (K.comap (QuotientGroup.mk' Z))
-  have h3 := Subgroup.card_mul_index K
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [h1] at h2
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h2, h4, ← h3]
-  ring
-
 private theorem isNilpotent_comap {X : Type} [Group X] (Z : Subgroup X) [Z.Normal]
     (hZc : Z ≤ Subgroup.center X) (V : Subgroup (X ⧸ Z)) [Group.IsNilpotent V] :
     Group.IsNilpotent (V.comap (QuotientGroup.mk' Z)) := by
@@ -80,9 +66,9 @@ theorem exists_e9_normalizing_two_of_quotient {X : Type} [Group X] [Finite X] (Z
   have memVv : ∀ x : X, x ∈ Vv ↔ QuotientGroup.mk' Z x ∈ V := fun x => by
     rw [hVv, Subgroup.mem_comap]
   have hcardEe : Nat.card Ee = 9 * Nat.card Z := by
-    rw [hEe, card_comap_mk Z E, hE9]
+    rw [hEe, card_comap_quot Z E, hE9]
   have hcardVv : Nat.card Vv = Nat.card V * Nat.card Z := by
-    rw [hVv, card_comap_mk Z V]
+    rw [hVv, card_comap_quot Z V]
   obtain ⟨Q, hQEe, hQcard⟩ : ∃ Q : Subgroup X, Q ≤ Ee ∧ Nat.card Q = 9 := by
     have hdvd : 3 ^ 2 ∣ Nat.card Ee := ⟨Nat.card Z, by rw [hcardEe]; norm_num⟩
     obtain ⟨P3, hP3⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd

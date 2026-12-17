@@ -2,9 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseLayerSetup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseLayerTransport
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterStructCatalog
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseLayerDich
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Inv4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -110,7 +110,7 @@ theorem swapSingle_of_orbit (hq : KGA8Q8) (h15 : FS79Lemma15Sec G)
   have hcat : Catalog (↥M ⧸ center ↥M) := by
     have hne : M ≠ ⊤ := by
       intro htop
-      apply centralizer_singleton_ne_top h.setting.1.simple h.setting.1.nonabelian h.v_ne_one
+      apply asm_centralizer_ne_top h.setting.1.simple h.setting.1.nonabelian h.v_ne_one
       rw [eq_top_iff]
       exact htop ▸ Subgroup.map_subtype_le K
     exact PartA.catalog_quot_center h.setting.1.kProper M hne hqM

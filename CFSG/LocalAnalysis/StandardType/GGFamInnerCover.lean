@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGFamTameLang
 public import CFSG.LocalAnalysis.StandardType.GGFamTameRangeSpan
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.InnerCover
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 
@@ -52,7 +51,7 @@ theorem fam_exists_inner_cover_le
   have : Fact r.Prime := ⟨hr⟩
   have : CharP L r := hchar
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)

@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.LocalAnalysis.GLTheoremB.GammaBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,17 +14,6 @@ namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem gLBConj_le_iff (g : G) (H T : Subgroup G) :
-    GLBConj g H ≤ T ↔ H ≤ GLBConj g⁻¹ T := by
-  constructor
-  · intro h
-    have := gLBConj_mono g⁻¹ h
-    rwa [gLBConj_inv_gLBConj] at this
-  · intro h
-    have := gLBConj_mono g h
-    rwa [gLBConj_gLBConj_inv] at this
 
 omit [Finite G] in
 theorem le_normalizer_normalClosure {B K0 L : Subgroup G}
@@ -49,44 +39,6 @@ theorem le_normalizer_normalClosure {B K0 L : Subgroup G}
   have h2 := (gLBConj_le_iff b⁻¹ _ _).1 (key b⁻¹ (B.inv_mem hb))
   rwa [inv_inv] at h2
 
-omit [Finite G] in
-private theorem centralizer_zpowers_eq (x : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext z
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, SetLike.mem_coe]
-  constructor
-  · intro h
-    exact h x (Subgroup.mem_zpowers x)
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact (Commute.zpow_left (show Commute x z from h) n).eq
-
-omit [Finite G] in
-private theorem exists_pow_of_mem_zpowers {x : G} (hx3 : x ^ 3 = 1) {e : G}
-    (he : e ∈ Subgroup.zpowers x) : e = 1 ∨ e = x ∨ e = x * x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-  have h1 : x ^ n = x ^ (n % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 3, zpow_add, zpow_mul]
-    have : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-    rw [this, one_zpow, mul_one]
-  have h2 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases h2 with h | h | h
-  · left; rw [h1, h]; simp
-  · right; left; rw [h1, h]; simp
-  · right; right; rw [h1, h]; simp [pow_two]
-
-omit [Finite G] in
-private theorem glaPComponent_ne_bot {p : ℕ} {X J : Subgroup G} (hJ : GLAPComponent p X J) :
-    J ≠ ⊥ := by
-  intro h
-  have hq := hJ.2.2.1.2.2
-  change CFSG.Open.IsQuasisimple ↥((J.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p X)))
-    at hq
-  rw [h, Subgroup.bot_subgroupOf, Subgroup.map_bot] at hq
-  exact (Subgroup.nontrivial_iff_ne_bot _).1
-    (CFSG.ComponentClassification.Quasisimple.nontrivial hq) rfl
-
 theorem dichotomy_of_input18_3_4 (i : Input18_3_4) {N : Subgroup G} (hN : CFSG.Open.IsKGroup ↥N)
     {x : G} (hxN : x ∈ N) (hx3 : x ^ 3 = 1) {J : Subgroup G}
     (hJ : GLAPComponent 3 (N ⊓ Subgroup.centralizer ({x} : Set G)) J) :
@@ -105,7 +57,7 @@ theorem dichotomy_of_input18_3_4 (i : Input18_3_4) {N : Subgroup G} (hN : CFSG.O
   have hEN : Subgroup.zpowers x ≤ N := (Subgroup.zpowers_le).2 hxN
   have hJ' : GLAPComponent 3
       (N ⊓ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G)) J := by
-    rwa [centralizer_zpowers_eq]
+    rwa [centralizer_zpowers']
   obtain ⟨C, hC1, hC2, hC3, hC4⟩ :=
     i G N hN 3 Nat.prime_three (Subgroup.zpowers x) hEN hE J hJ'
   have hJI : J ≤ ⨆ g ∈ GLAPLayer 3 N, GLBConj g J := by
@@ -119,12 +71,12 @@ theorem dichotomy_of_input18_3_4 (i : Input18_3_4) {N : Subgroup G} (hN : CFSG.O
       simp only [iSup_eq_bot]
       exact fun L hL => (hne L hL).elim
     rw [this] at hJI
-    exact glaPComponent_ne_bot hJ (le_bot_iff.1 hJI)
+    exact MovingAround.glaPComponent_ne_bot' hJ (le_bot_iff.1 hJI)
   obtain ⟨L₁, hL₁⟩ := hCne
   have hcl : ∀ L ∈ C, L = L₁ ∨ L = GLBConj x L₁ ∨ L = GLBConj x (GLBConj x L₁) := by
     intro L hL
     obtain ⟨e, he, rfl⟩ := hC4 L₁ hL₁ L hL
-    rcases exists_pow_of_mem_zpowers hx3 he with rfl | rfl | rfl
+    rcases LocalAnalysis.RankThreeUC.S15.exists_E9_of_order_three_aux_zpowers hx3 he with rfl | rfl | rfl
     · left; exact gLBConj_one _
     · right; left; rfl
     · right; right; rw [gLBConj_gLBConj]

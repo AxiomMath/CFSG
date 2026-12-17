@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.J2H2.Chain
 public import CFSG.Certificates.Kernel.J2H2.Bits
+import Certificates.Kernel.J2Cover.M22S
+import Certificates.Kernel.J2Cover.ModelsBind
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -12,11 +16,6 @@ open CFSG.ComponentClassification.J2Cover.Models CFSG.RankThree.PartTwo.J2Residu
 open CFSG.RankThree.PartTwo.J2Residue.C4725 CFSG.RankThree.PartTwo.J2Residue.H2S
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem nth_eq_getD {α : Type} (d : α) : ∀ (L : List α) (i : ℕ), nth d L i = L.getD i d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => by simp [nth, nth_eq_getD d L i]
 
 @[expose] noncomputable def lmL (LMP : ℕ) (lL : List (List ℕ)) (k0 : ℕ) : Bool :=
   List.rec (motive := fun _ => Nat → Bool) (fun k => Nat.beq k 3)
@@ -54,14 +53,14 @@ theorem data_spec {GP PP LMP : ℕ} (hd : dataK GP PP LMP genT parT lT = true) :
   refine ⟨fun x hx => ?_, fun x hx => ?_, fun k hk b hb => ?_⟩
   · have := (listK_spec h1).2 x (by rw [genT_length]; exact hx)
     rw [Nat.zero_add] at this
-    rw [this, gen, nth_eq_getD]
+    rw [this, gen, CertificateChecks.KernelJ2Cover.nth_getD]
   · have := (listK_spec h2).2 x (by rw [parT_length]; exact hx)
     rw [Nat.zero_add] at this
-    rw [this, par, nth_eq_getD]
+    rw [this, par, CertificateChecks.KernelJ2Cover.nth_getD]
   · have hl : lT.length = 3 := by decide
     have := lmL_spec h3 k (hl ▸ hk) b hb
     rw [Nat.zero_add] at this
-    rw [this, lmul, nth_eq_getD, nth_eq_getD]
+    rw [this, lmul, CertificateChecks.KernelJ2Cover.nth_getD, CertificateChecks.KernelJ2Cover.nth_getD]
 
 @[expose] noncomputable def bitZ (x b : ℕ) : ZMod 2 := if x.testBit b then 1 else 0
 
@@ -111,7 +110,7 @@ theorem testBit_repN (q : ℕ) : repN.testBit q = decide (q % 384 = 0 ∧ q / 38
       simp
     | succ n ih =>
       change (1 ||| _ <<< 384 : ℕ).testBit q = _
-      rw [Nat.testBit_or, testBit_one', Nat.testBit_shiftLeft, Bool.eq_iff_iff]
+      rw [Nat.testBit_or, J4Q.one_bit, Nat.testBit_shiftLeft, Bool.eq_iff_iff]
       by_cases hq : 384 ≤ q
       · rw [ih (q - 384)]
         simp only [Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true]
@@ -127,7 +126,7 @@ theorem repN_field (h : ℕ) : repN / 2 ^ (384 * h) % 2 ^ 384 = if h < 128 then 
   by_cases hr : r < 384
   · rw [testBit_field _ _ _ _ hr, testBit_repN]
     by_cases hh : h < 128
-    · rw [ite_eq_left hh, testBit_one', Bool.eq_iff_iff]
+    · rw [ite_eq_left hh, J4Q.one_bit, Bool.eq_iff_iff]
       simp only [decide_eq_true_eq]
       omega
     · rw [ite_eq_right hh, Nat.zero_testBit]
@@ -174,7 +173,7 @@ theorem testBit_spread (v q : ℕ) :
       simp
     | succ n ih =>
       change (_ ||| _ <<< (32 * n) : ℕ).testBit q = _
-      rw [Nat.testBit_or, ih, Nat.testBit_shiftLeft, fld1_eq, testBit_ite01]
+      rw [Nat.testBit_or, ih, Nat.testBit_shiftLeft, ExcExtK.land_one_bit, testBit_ite01]
       by_cases hq : q = 32 * n
       · subst hq
         simp
@@ -205,7 +204,7 @@ theorem spread_field (v r : ℕ) :
     have e1 : (32 * r + b) / 32 = r := by omega
     rw [e1]
     by_cases hc : r < 12 ∧ v.testBit r = true
-    · rw [ite_eq_left hc, testBit_one']
+    · rw [ite_eq_left hc, J4Q.one_bit]
       by_cases hb0 : b = 0
       · subst hb0
         simp [hc.1, hc.2]
@@ -311,9 +310,9 @@ theorem norm_num' {HP : ℕ} (h : normK HP = true) :
     at h
   simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, CFSG.KS.PK.allN_iff] at h
   obtain ⟨h0, h1⟩ := h
-  refine ⟨?_, hvR_zero_of_fieldAt (beq_true (h1 x hx)) hj⟩
+  refine ⟨?_, hvR_zero_of_fieldAt (Nat.eq_of_beq_eq_true (h1 x hx)) hj⟩
   change hvR (rowAt HP 0) j x = 0
-  rw [beq_true h0]
+  rw [Nat.eq_of_beq_eq_true h0]
   exact hvR_zero_left j x
 
 theorem tree_num {HP LMP GP PP : ℕ} (h : treeK HP GP PP = true)
@@ -321,7 +320,7 @@ theorem tree_num {HP LMP GP PP : ℕ} (h : treeK HP GP PP = true)
     ∀ j < 30, ∀ x, x ≠ 0 → x < 128 → hv HP j (gen x + 1) (par x) = 0 := by
   intro j hj x hx0 hx
   obtain ⟨hg, hp, -⟩ := data_spec hd
-  have e := beq_true (CFSG.KS.PK.allN_iff.1 h (x - 1) (by omega))
+  have e := Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 h (x - 1) (by omega))
   have hx1 : Nat.succ (x - 1) = x := by omega
   rw [hx1, hg x hx, hp x hx] at e
   exact hvR_zero_of_fieldAt e hj
@@ -338,7 +337,7 @@ theorem free_num {HP : ℕ} (h : freeK HP h2Free = true) :
   have e := h2 j hj
   have hb : bitF HP j (h2Free.getD i 0) = if (rowAt HP (h2Free.getD i 0 / 1536 + 1)).testBit
       (384 * (h2Free.getD i 0 / 12 % 128) + (32 * (h2Free.getD i 0 % 12) + j)) then 1 else 0 :=
-    fld1_eq _ _
+    ExcExtK.land_one_bit _ _
   rw [hb, Nat.zero_add] at e
   change (hvR _ j _).testBit _ = _
   rw [testBit_hvR, decide_eq_true (Nat.mod_lt _ (by decide)), Bool.true_and]
@@ -362,7 +361,7 @@ theorem mt_spec {MTP LMP GP PP : ℕ} (hmt : mtK MTP LMP GP PP = true)
   induction x using Nat.strong_induction_on with
   | _ x ih =>
     intro hx h hh
-    have e := beq_true (CFSG.KS.PK.allN_iff.1 (CFSG.KS.PK.allN_iff.1 hmt x hx) h hh)
+    have e := Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 (CFSG.KS.PK.allN_iff.1 hmt x hx) h hh)
     rw [CFSG.KS.PK.nIf_eq] at e
     change pg 7 127 MTP (128 * x + h) = _ at e
     by_cases hx0 : x = 0
@@ -372,13 +371,13 @@ theorem mt_spec {MTP LMP GP PP : ℕ} (hmt : mtK MTP LMP GP PP = true)
     · have hb : Nat.beq x 0 = false := by
         cases hb : Nat.beq x 0
         · rfl
-        · exact absurd (beq_true hb) hx0
+        · exact absurd (Nat.eq_of_beq_eq_true hb) hx0
       rw [e, hb]
       simp only [Bool.false_eq_true, ite_false]
       have hpx := par_lt hx0
       change pg 7 127 LMP (128 * pg 2 3 GP x + pg 7 127 MTP (128 * pg 7 127 PP x + h)) = _
       rw [hg x hx, hp x hx, ih _ hpx (hpx.trans hx) h hh, mulIdx_cons' hx0 hx,
-        hl _ (gen_lt x) _ (mulIdx_spec hh).1]
+        hl _ (CertificateChecks.KernelJ2Cover.gen_lt x) _ (mulIdx_spec hh).1]
 
 @[expose] noncomputable def Hc (HP j : ℕ) (s t : ↥S) : V12 := bv (hv HP j (idx s) (idx t))
 
@@ -393,7 +392,7 @@ theorem treeZero_Hc {HP LMP GP PP : ℕ} (h : treeK HP GP PP = true)
     (hd : dataK GP PP LMP genT parT lT = true) {j : ℕ} (hj : j < 30) : TreeZero (Hc HP j) := by
   intro x hx0 hx
   have hp : par x < 128 := (par_lt hx0).trans hx
-  rw [← elt_succ (gen_lt x), Hc_elt HP j (by have := gen_lt x; omega) hp,
+  rw [← elt_succ (CertificateChecks.KernelJ2Cover.gen_lt x), Hc_elt HP j (by have := CertificateChecks.KernelJ2Cover.gen_lt x; omega) hp,
     tree_num h hd j hj x hx0 hx, bv_zero]
 
 theorem coordF_Hc {HP : ℕ} (h : freeK HP h2Free = true) {i j : ℕ} (hi : i < 30) (hj : j < 30) :

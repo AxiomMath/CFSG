@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888D1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B514Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +38,7 @@ theorem sec5_conj_K34 (h37 : Asc82Lemma37) (h52a : Asc82Lemma52a) (h513 : Asc82L
         (CFSG.conjugate (CFSG.conjugate K₂ h) h) := by
     refine ⟨?_, ?_, ?_⟩
     · have he : y⁻¹ * (h⁻¹ * t * h) * y = (h * y)⁻¹ * t * (h * y) := by group
-      rw [he, orderOf_conjugate_eq, c.involution]
+      rw [he, GF2Type.CenterFour.orderOf_conj_eq', c.involution]
     · intro hd
       have he : y⁻¹ * (h⁻¹ * t * h) * y = (h * y)⁻¹ * t * (h * y) := by group
       have htz : (h * y)⁻¹ * t * (h * y) = z := by rw [← he]; exact hd
@@ -46,7 +47,7 @@ theorem sec5_conj_K34 (h37 : Asc82Lemma37) (h52a : Asc82Lemma52a) (h513 : Asc82L
             = (h * y) * z * (h * y)⁻¹ := by rw [inv_inv]
           _ = (h * y) * ((h * y)⁻¹ * t * (h * y)) * (h * y)⁻¹ := by rw [htz]
           _ = t := by group)
-    · rw [sec5b517_conjugate_conjugate, sec5b517_conjugate_conjugate, ← sec5b_conjugate_sup,
+    · rw [GF2Type.CenterFour.cj_conj_conj, GF2Type.CenterFour.cj_conj_conj, ← sec5b_conjugate_sup,
         sec5_conj_K12 h52a c c.h_sq (mul_mem c.h_z c.h_z)]
       exact sec5b_mem_of_conjugate_eq' (sec5_conj_K12 h52a c hyt hyz) c.h_t
   exact (h513 G (h⁻¹ * t * h) (CFSG.conjugate L h) (CFSG.conjugate S h) z (h⁻¹ * r * h)

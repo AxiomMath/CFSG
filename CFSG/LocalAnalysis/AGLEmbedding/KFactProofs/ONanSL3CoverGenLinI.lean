@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldSemi
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaSL3LiftGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -150,7 +151,7 @@ theorem closure_fixSet_eq_top_of_conj [Finite k] (h3 : 3 ∣ Nat.card k - 1)
   have hT := closure_fixed_eq_top P sG g₂ u v hu hv
     (fun a b => (hu3 a).trans (hu3 b).symm) (fun a b => (hv3 a).trans (hv3 b).symm)
   have he₂1 : e₂ ≠ 1 := fun h => he₂not (h ▸ one_mem _)
-  obtain ⟨hne1, hne2⟩ := mul_ne_one_of_not_mem_zpowers (a := e₁) he₂3 he₂not
+  obtain ⟨hne1, hne2⟩ := mul_ne_one_of_not_mem_zpowers (u₁ := e₁) he₂3 he₂not
   rw [eq_top_iff, ← hT]
   refine Subgroup.closure_mono ?_
   rintro x ⟨M, hM, hMx⟩

@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -16,25 +18,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped commutatorElement MatrixGroups
 
-theorem derivedSeries_perm_three_eq_bot {α : Type*} [Fintype α] [DecidableEq α]
-    (h : Nat.card α = 4) : Subgroup.derivedSeries (Equiv.Perm α) 3 = ⊥ := by
-  have h1 : Subgroup.derivedSeries (Equiv.Perm α) 1 ≤ alternatingGroup α :=
-    Group.Abelianization.commutator_le_ker (Equiv.Perm.sign : Equiv.Perm α →* ℤˣ)
-  have hA : ⁅alternatingGroup α, alternatingGroup α⁆ =
-      (alternatingGroup.kleinFour α).map (alternatingGroup α).subtype := by
-    rw [alternatingGroup.kleinFour_eq_commutator h, _root_.commutator_def,
-      Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h2 : Subgroup.derivedSeries (Equiv.Perm α) 2 ≤
-      (alternatingGroup.kleinFour α).map (alternatingGroup α).subtype := by
-    rw [Subgroup.derivedSeries_succ, ← hA]
-    exact Subgroup.commutator_mono h1 h1
-  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
-  refine (Subgroup.commutator_mono h2 h2).trans (Subgroup.commutator_le.2 ?_)
-  rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
-  rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm, ← map_mul, ← map_mul]
-  exact congrArg _ (congrArg Subtype.val (mul_comm_of_exponent_two
-    (alternatingGroup.exponent_kleinFour_of_card_eq_four h) ⟨v, hv⟩ ⟨w, hw⟩))
-
 theorem derivedSeries_perm_one_eq_bot {α : Type*} [Finite α] (h : Nat.card α ≤ 2) :
     Subgroup.derivedSeries (Equiv.Perm α) 1 = ⊥ := by
   have hc := Equiv.Perm.isMulCommutative_iff_card_le_two.2 h
@@ -42,15 +25,6 @@ theorem derivedSeries_perm_one_eq_bot {α : Type*} [Finite α] (h : Nat.card α 
   refine Subgroup.commutator_le.2 fun x _ y _ => ?_
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact hc.is_comm.comm x y
-
-theorem derivedSeries_add_le_map {G : Type*} [Group G] {N : Subgroup G} {d : ℕ}
-    (h : Subgroup.derivedSeries G d ≤ N) (n : ℕ) :
-    Subgroup.derivedSeries G (d + n) ≤ (Subgroup.derivedSeries N n).map N.subtype := by
-  induction n with
-  | zero => rwa [add_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  | succ n ih =>
-    rw [← add_assoc, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono ih ih
 
 section Restrict
 
@@ -290,7 +264,7 @@ theorem exceptional_fixed_root_group_Schreier
     intro d hd
     have h1 := Subgroup.map_derivedSeries_le_derivedSeries φ d
     rw [hd, le_bot_iff, Subgroup.map_eq_bot_iff] at h1
-    have h2 := derivedSeries_add_le_map h1 2
+    have h2 := derivedSeries_add_le h1 2
     rw [hker, Subgroup.map_bot, le_bot_iff] at h2
     rw [← Subgroup.map_derivedSeries_eq hsurj, h2, Subgroup.map_bot]
   refine ⟨?_, ?_⟩

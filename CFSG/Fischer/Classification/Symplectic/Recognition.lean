@@ -6,6 +6,9 @@ public import CFSG.Fischer.Classification.Symplectic.OrthoGen
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -141,13 +144,6 @@ theorem toGL_mulVec (e : V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (f : V ≃ₗ[ZMod
     MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
   rfl
 
-theorem gl_ext {g h : GL (Fin n) (ZMod 2)}
-    (H : ∀ x, (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x =
-      (h : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) :
-    g = h :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, H]))
-
 theorem fischerLinearModel_of_image {G : Type} [Group G] {D : Set G}
     (hcl : Subgroup.closure D = ⊤) (ρ : G →* GL (Fin n) (ZMod 2)) (hinj : Function.Injective ρ)
     {T : Set (GL (Fin n) (ZMod 2))} (hT : ρ '' D = T) :
@@ -182,7 +178,7 @@ theorem SympConfig.two_le_of_orth {V : Type} [AddCommGroup V] [Module (ZMod 2) V
     · rw [zero_smul, one_smul, add_zero] at hst
       exact absurd hst (C.ne_zero_of_mem hx)
     · rw [one_smul, one_smul] at hst
-      exact absurd (zmod_two_eq_of_add_eq_zero hst) hxy
+      exact absurd (eq_of_add_eq_zero_V hst) hxy
   have hW : Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {x, y}) = 2 := by
     rw [← Matrix.range_cons_cons_empty x y ![], finrank_span_eq_card hli, Fintype.card_fin]
   have hiso : Submodule.span (ZMod 2) {x, y} ≤
@@ -230,7 +226,7 @@ theorem image_eq_fischerTransvections (hP : Pair X E) (hsymp : IsSymplecticType 
   · rintro ⟨v, hv, hgv⟩
     obtain ⟨d, hd⟩ := (hPD v).1 hv
     have hdv : e (bar d) = v := by rw [hd, LinearEquiv.apply_symm_apply]
-    refine ⟨d, d.2, gl_ext fun x => ?_⟩
+    refine ⟨d, d.2, gl_ext' fun x => ?_⟩
     rw [hρ d x, hgv, hdv]
 
 theorem exists_finrank_eq (hP : Pair X E) :

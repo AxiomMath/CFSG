@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinParts
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofThirteenA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem lin_L₁_le_normalizer_Kc : d.L₁ ≤ normalizer (c.Kc : Set G) := by
   exact le_normalizer_normalClosureIn _ _
 
 theorem lin_map_conj_t_L₁ : d.L₁.map (MulAut.conj d.t).toMonoidHom = d.L₁ :=
-  map_conj_eq_of_mem_normalizer hl.hyp.t_mem_normalizer_L₁
+  map_conj_eq_of_mem_normalizer' hl.hyp.t_mem_normalizer_L₁
 
 theorem lin_map_conj_t_X : c.X.map (MulAut.conj d.t).toMonoidHom = c.Y :=
   s313a_map_conj_t_X hl.toCaseHyp k c.ψ c.card_k
@@ -93,10 +94,10 @@ theorem lin_L₁_le_normalizer_D : d.L₁ ≤ normalizer (d.D : Set G) := hl.hyp
 theorem lin_D_le_S : d.D ≤ c.S := s313a_D_le_S k c.S_syl c.P_le_S
 
 theorem lin_map_conj_t_F : d.F.map (MulAut.conj d.t).toMonoidHom = d.F :=
-  map_conj_eq_of_mem_normalizer hl.hyp.t_mem_normalizer_F
+  map_conj_eq_of_mem_normalizer' hl.hyp.t_mem_normalizer_F
 
 theorem lin_map_conj_t_D : d.D.map (MulAut.conj d.t).toMonoidHom = d.D :=
-  map_conj_eq_of_mem_normalizer hl.hyp.t_mem_normalizer_D
+  map_conj_eq_of_mem_normalizer' hl.hyp.t_mem_normalizer_D
 
 theorem lin_card_F : Nat.card d.F = (2 ^ f) ^ 8 := hl.hyp.card_F hl.gms
 

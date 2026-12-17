@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OddCen
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockRows
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem false_of_altSeven_aux (hCF : CitedFive) (hat : U33Atlas) (hJ : JordanPri
       Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) : Subgroup _))
     (hreq : 2 ≤ Open.pRank 3 L → 2 ≤ Open.pRank 3 L') (hA : PairTwoAltSeven M L) : False := by
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hpr := hctx.pair
   rcases hA with ⟨N, hN, ⟨e⟩⟩ | ⟨h5, ⟨e⟩⟩
   · obtain ⟨x, hxV, hx1, hrk⟩ :=

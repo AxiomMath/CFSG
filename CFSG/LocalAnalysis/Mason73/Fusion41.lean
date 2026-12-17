@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.Mason73.Fusion36
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_conj_zT_x1T_of_pow_four (hn : 3 ≤ n) {ι : L4Model n →* G}
   obtain ⟨e, he⟩ := hk _ (zT_mem_centralizer (by omega) l)
   obtain ⟨d, hd⟩ := hk c hc
   have hed : e = d ^ 4 :=
-    hι (by rw [map_pow, hd, he, ← hc4, map_pow, GHarris.conj_pow_inv])
+    hι (by rw [map_pow, hd, he, ← hc4, map_pow, conj_pow_inv])
   have heA : e ∈ A n := hed ▸ pow_four_mem_A d
   have hz2 : zT (n := n) (by omega) * zT (by omega) = 1 := by
     rw [← pow_two, ← orderOf_dvd_iff_pow_eq_one, orderOf_zT (by omega)]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Gold14610CmpL3
 public import CFSG.Quasithin.EmptyFaithful.A38cAutOn
+import CFSG.Shared.Quasithin.Background.B6Sections_2
 
 public section
 

@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Certificate442010
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10PkSound
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
 
 public section
@@ -41,20 +40,17 @@ abbrev Q1l : List P45 := Certificates.P43Twin.Q1 ()
 
 abbrev Q2l : List P45 := Certificates.P43Twin.Q2 ()
 
-theorem facts : Certificates.OmegaPk.Facts :=
-  Certificates.certificate442010
-
 theorem mem_Sl : ∀ A : SL23, A ∈ Sl := by decide +kernel
 
 theorem rho_props :
     (∀ A B : SL23, rhoF (A * B) = rhoF A * rhoF B) ∧ (∀ A : SL23, rhoF A = 1 → A = 1) ∧
       (∀ A : SL23, rhoF A ∈ P0) ∧ (∀ A : SL23, rhoF A * tA = tA * rhoF A) ∧
       ∃ A : SL23, rhoF A = tA :=
-  facts.rho
+  Certificates.certificate442010.rho
 
 theorem rho_hom :
     ∀ A B : SL23, rhoF (A * B) = rhoF A * rhoF B :=
-  facts.rho.1
+  Certificates.certificate442010.rho.1
 
 @[expose] def rho : SL23 →* P45 := MonoidHom.mk' rhoF rho_hom
 

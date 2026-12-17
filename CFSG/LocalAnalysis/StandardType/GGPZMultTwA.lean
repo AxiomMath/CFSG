@@ -87,7 +87,7 @@ theorem ggPZMult_twA
         · obtain rfl : l = 3 := by omega
           obtain rfl : n = 1 := hn1
           exact (CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_four_two_row
-            (CFSG.LieType.Steinberg.CentralExt.GriessNative.models_lieModel_of_classical
+            (Quasithin.B69K.OddCovers.lieModel_of_stated
               hmod')).2
         · obtain rfl : l = 5 := by omega
           obtain rfl : n = 1 := hn1

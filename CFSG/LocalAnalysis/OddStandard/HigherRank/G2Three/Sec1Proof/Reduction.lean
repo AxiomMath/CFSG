@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.G23Facts
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ModelDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.OddStandard.HigherRank.G2Three.Sec1Proof
 
 open CFSG.OddStandard.HigherRank.G2Three.Sec1 Subgroup
 open scoped Pointwise
-
-theorem conj_smul_eq_map {G : Type} [Group G] (g : G) (H : Subgroup G) :
-    MulAut.conj g • H = H.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
 
 theorem g23Facts_of_inputs
     (hM : ∀ (Q : Type) [Group Q] [Finite Q], HRG23 Q →
@@ -30,7 +25,7 @@ theorem g23Facts_of_inputs
   let P₀ : Sylow 2 (MulAut Q) := hp.toSylow hidx
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (MulAut Q) P₀ P
   refine ⟨frameOf (twist g m), ?_, ?_⟩
-  · rw [frameOf_twist, frameMap_Sσ, ← conj_smul_eq_map]
+  · rw [frameOf_twist, frameMap_Sσ, ← conj_smul_eq_map']
     have h1 : ((g • P₀ : Sylow 2 (MulAut Q)) : Subgroup (MulAut Q)) =
         MulAut.conj g • (frameOf m).Sσ := rfl
     rw [← h1, hg]

@@ -8,6 +8,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Classes
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionComponentTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -19,25 +21,6 @@ section E16
 
 variable {Gs : Type} [Group Gs]
 
-theorem eq_one_or_eq_of_mem_zpowers_sq {y g : Gs} (hy : y * y = 1) (hg : g ∈ zpowers y) :
-    g = 1 ∨ g = y := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have hy' : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-  have hk : y ^ k = y ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2]
-    rw [zpow_add, zpow_mul, hy', one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
-theorem zpowers_le_centralizer_zpowers {x y : Gs} (hxy : x * y = y * x) :
-    zpowers x ≤ centralizer (zpowers y : Set Gs) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact ((Commute.zpow_left (Commute.symm hxy) k)).eq
-
 theorem decomp_unique {z' : Gs} {E₁ E₂ : Subgroup Gs} (hinter : E₁ ⊓ E₂ = zpowers z')
     (hz'sq : z' * z' = 1) {u u₀ v v₀ : Gs} (hu : u ∈ E₁) (hu₀ : u₀ ∈ E₁) (hv : v ∈ E₂)
     (hv₀ : v₀ ∈ E₂) (h : u * v = u₀ * v₀) : u₀ = u ∨ u₀ = u * z' := by
@@ -48,7 +31,7 @@ theorem decomp_unique {z' : Gs} {E₁ E₂ : Subgroup Gs} (hinter : E₁ ⊓ E�
   have hmem : u⁻¹ * u₀ ∈ E₁ ⊓ E₂ :=
     ⟨E₁.mul_mem (E₁.inv_mem hu) hu₀, by rw [h1]; exact E₂.mul_mem hv (E₂.inv_mem hv₀)⟩
   rw [hinter] at hmem
-  rcases eq_one_or_eq_of_mem_zpowers_sq hz'sq hmem with h2 | h2
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz'sq hmem with h2 | h2
   · left
     calc u₀ = u * (u⁻¹ * u₀) := by group
       _ = u := by rw [h2, mul_one]
@@ -174,7 +157,7 @@ theorem exists_E16 {z' t' a b : Gs} {E₁ E₂ : Subgroup Gs}
       _ = (b * b') * t' := by rw [h1]
   have hnotz : ∀ g : Gs, g * g = z' → g ∉ zpowers z' := by
     intro g hg hmem
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz'sq hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz'sq hmem with h | h
     · rw [h, mul_one] at hg
       exact hz'1 hg.symm
     · rw [h, hz'sq] at hg
@@ -195,11 +178,11 @@ theorem exists_E16 {z' t' a b : Gs} {E₁ E₂ : Subgroup Gs}
     exact key _ hmem rfl
   have hcommA : ∀ p ∈ zpowers z', ∀ r ∈ zpowers (a * a'), p * r = r * p := by
     intro p hp r hr
-    exact (Subgroup.mem_centralizer_iff.1 (zpowers_le_centralizer_zpowers hz3 hp) r hr).symm
+    exact (Subgroup.mem_centralizer_iff.1 (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' hz3 hp) r hr).symm
   have hcb_a : ∀ c ∈ zpowers z', b ≠ c * a := by
     intro c hc hbca
     have hca : c * a = a * c := by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hz'sq hc with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz'sq hc with h | h
       · rw [h, one_mul, mul_one]
       · rw [h]
         exact hcaz.symm
@@ -215,9 +198,9 @@ theorem exists_E16 {z' t' a b : Gs} {E₁ E₂ : Subgroup Gs}
   have hx4n : (b * b') ∉ zpowers z' ⊔ zpowers (a * a') := by
     intro hmem
     obtain ⟨p, hp, r, hr, hpr⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcommA hmem
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommA hmem
     have hpE₁ : p ∈ E₁ := hzp_E₁ p hp
-    rcases eq_one_or_eq_of_mem_zpowers_sq hx3sq hr with hr1 | hr3
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx3sq hr with hr1 | hr3
     · rw [hr1, mul_one] at hpr
       rcases decomp_unique hinter hz'sq hb hpE₁ hb'E E₂.one_mem
           (by rw [mul_one]; exact hpr) with h | h
@@ -248,15 +231,15 @@ theorem exists_E16 {z' t' a b : Gs} {E₁ E₂ : Subgroup Gs}
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_elementary z' hz'o)
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_elementary (a * a') hx3o)
       (by rw [Nat.card_zpowers, hz'o, pow_one]) (by rw [Nat.card_zpowers, hx3o, pow_one])
-      (zpowers_le_centralizer_zpowers hz3)
+      (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' hz3)
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_disjoint (zpowers z') (a * a') hx3o hx3z)
   obtain ⟨C₂, -, -, hC₂e, hC₂card, hC₂le⟩ :=
     CFSG.LargeEvenClassification.Helpers.commuting_disjoint_elementary_product
       (firstRank := 1 + 1) (secondRank := 1) C₁ (zpowers (b * b')) hC₁e
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_elementary (b * b') hx4o) hC₁card
       (by rw [Nat.card_zpowers, hx4o, pow_one])
-      (hC₁le.trans (sup_le (zpowers_le_centralizer_zpowers hz4)
-        (zpowers_le_centralizer_zpowers hx34)))
+      (hC₁le.trans (sup_le (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' hz4)
+        (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' hx34)))
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_disjoint C₁ (b * b') hx4o
         (fun h => hx4n (hC₁le h)))
   have hC₂S : C₂ ≤ E₁ ⊔ E₂ := by
@@ -266,9 +249,9 @@ theorem exists_E16 {z' t' a b : Gs} {E₁ E₂ : Subgroup Gs}
     · exact Subgroup.zpowers_le.2 hx4S
   have hC₂t : C₂ ≤ centralizer (zpowers t' : Set Gs) := by
     refine hC₂le.trans (sup_le (hC₁le.trans (sup_le ?_ ?_)) ?_)
-    · exact zpowers_le_centralizer_zpowers htz.symm
-    · exact zpowers_le_centralizer_zpowers ht3.symm
-    · exact zpowers_le_centralizer_zpowers ht4.symm
+    · exact ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' htz.symm
+    · exact ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' ht3.symm
+    · exact ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' ht4.symm
   obtain ⟨C₃, -, -, hC₃e, hC₃card, -⟩ :=
     CFSG.LargeEvenClassification.Helpers.commuting_disjoint_elementary_product
       (firstRank := 1 + 1 + 1) (secondRank := 1) C₂ (zpowers t') hC₂e

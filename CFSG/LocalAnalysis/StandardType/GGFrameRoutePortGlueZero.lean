@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortGlueSwap
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoLabel
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortGlueUnitary
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP5UnitaryFrame
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.Assembly CFSG.Open
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem glueZeroAux_card_of_frame {Bs : Subgroup G} {n : ℕ}
+public theorem glueZeroAux_card_of_frame {Bs : Subgroup G} {n : ℕ}
     (M : GGFrameModelData Bs n) : Nat.card ↥Bs = 3 ^ n := by
   calc Nat.card ↥Bs = Nat.card (Additive ↥Bs) := (Nat.card_congr Additive.toMul).symm
     _ = Nat.card (FEVec n) := Nat.card_congr M.ψ.toEquiv
@@ -31,7 +32,7 @@ private theorem glueZeroAux_notMem_zpowers_of_plane {B : Subgroup G} {x z : G}
   have hx3 : x ^ 3 = 1 := hS.1.1.2 x hS.2.1
   have hx1 : x ≠ 1 := hS.2.2.1
   have hDeq : D = Subgroup.zpowers x := by
-    rw [hD, closure_pair_eq_sup, sup_eq_left.mpr (Subgroup.zpowers_le.mpr hz)]
+    rw [hD, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_eq_left.mpr (Subgroup.zpowers_le.mpr hz)]
   have hcard : Nat.card D = 3 ^ 2 := hDJ.1.2.2.1
   rw [hDeq, Nat.card_zpowers, orderOf_eq_prime hx3 hx1] at hcard
   norm_num at hcard
@@ -73,7 +74,7 @@ theorem glueZero_unitarySeven
   have hx1 : x ≠ 1 := hS.2.2.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hR.1.tableB_facts.2.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hker : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
     hcfg.bstar_inf_centralizer_L
   have hBne : B ≠ Bs := ne_bstar_of_unitarySeven hR hJ hm
@@ -175,7 +176,7 @@ theorem glueZero_unitaryNine
   have hx1 : x ≠ 1 := hS.2.2.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hR.1.tableB_facts.2.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hker : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
     hcfg.bstar_inf_centralizer_L
   obtain ⟨_, 𝔐, hrest⟩ := exists_frameModelData_E8 hTBF hWI hb1 hb1' hR hW hq hJ

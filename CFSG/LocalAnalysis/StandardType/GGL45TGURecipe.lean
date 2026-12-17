@@ -58,23 +58,13 @@ private theorem dvd_Q₀_sub_one {p n : ℕ} (hp : p.Prime) (hpn : p ∣ n)
   rw [mul_comm 2 m, pow_mul, h3]
   norm_num
 
-private theorem inducedAut_eq_of_induces' {K : Type} [Group K] {R : Type} [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) {ψ : MulAut K} {φ : MulAut R}
-    (h : LargeEvenInduces θ (fun k k' => k' = ψ k) φ) : φ = ggInducedAut θ ψ := by
-  ext r
-  obtain ⟨q, rfl⟩ := θ.surjective r
-  induction q using QuotientGroup.induction_on with
-  | H l =>
-    rw [ggInducedAut_apply]
-    exact h l (ψ l) rfl
-
 theorem ggL45H4Raw_unitary [Finite k] (hn : 1 ≤ n) (hk : Nat.card k = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     (hq : ¬(d = 3 ∧ 2 ^ n = 2)) {p : ℕ} (hp : p.Prime) (lab : LargeEvenLabel) :
     GGL45H4Raw p lab (LargeEvenProj (LargeEvenSUGroup (Fin d) k (2 ^ n)))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) k (2 ^ n)))
         (LargeEvenGUSet (Fin d) k (2 ^ n)))
       (LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) k (2 ^ n)))) := by
-  have hu : UnitaryFieldData 2 n k := unitaryFieldData_of_card hn hk
+  have hu : UnitaryFieldData 2 n k := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hk
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdq : (d, 2 ^ n) ≠ (3, 2) := fun h3 => hq ⟨congrArg Prod.fst h3, congrArg Prod.snd h3⟩
   exact ggL45H4Raw_of_aut hp
@@ -112,10 +102,10 @@ theorem ggL45TorusHRaw_unitary_case2
     have h1 := Finite.one_lt_card (α := k)
     rw [hk, show lab.n = 0 by omega] at h1
     norm_num at h1
-  have hu : UnitaryFieldData 2 lab.n k := unitaryFieldData_of_card hn1 hk
+  have hu : UnitaryFieldData 2 lab.n k := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hk
   have hk2 : Nat.card k = 2 ^ (2 * lab.n) := by rw [hk, ← pow_mul, mul_comm]
   obtain ⟨f, hf, u, hu', hford, hind⟩ := hyp.2.1
-  have hψbar : ggInducedAut θ ψ = u * f * u⁻¹ := (inducedAut_eq_of_induces' θ hind).symm
+  have hψbar : ggInducedAut θ ψ = u * f * u⁻¹ := (GGL45TA.inducedAut_eq_of_induces θ hind).symm
   have hpn : p ∣ lab.n := by
     obtain ⟨hcard, -⟩ := card_ringAut_and_isCyclic Nat.prime_two k hk2
     have h1 := orderOf_dvd_of_pow_eq_one (pow_card_eq_one_of_mem_field_su hu hf)

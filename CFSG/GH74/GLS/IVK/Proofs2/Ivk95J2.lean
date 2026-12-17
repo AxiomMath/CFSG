@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95Model
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4J2
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
 
 public section
 
@@ -24,7 +25,7 @@ theorem j2_inv_cases :
     have hCA : j2C j2Row2A = centralizerIn j2P (tp 315 j2Row2A.rep) := hrA.2.2.2.1
     have hperf : ⁅centralizerIn j2P (tp 315 j2Row2A.rep), centralizerIn j2P (tp 315 j2Row2A.rep)⁆ =
         centralizerIn j2P (tp 315 j2Row2A.rep) := by
-      have hw := perfWit_of_all perfWit_j2_2A j2Row2A j2Row2A_mem j2Row2A_centOrder
+      have hw := perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j2 j2Row2A j2Row2A_mem j2Row2A_centOrder
       rw [← hCA]
       exact (perfWitOK_spec (by norm_num) hw).1
     have hperf' := GHInv.commutator_centralizerIn_conj hg hperf

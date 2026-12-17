@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalStruct
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalZc
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalBad
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -147,7 +148,7 @@ theorem card_SC_eq_four (h : Lv2527 N t zK) (D : A6Datum N) : Nat.card N.SC = 4 
   have hconj : ∀ a ∈ N.SC, N.x⁻¹ * a * N.x ∈ N.S := by
     intro a ha
     have : N.x⁻¹ * a * N.x ∈ CFSG.conjugate N.SC N.x := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have e : N.x * (N.x⁻¹ * a * N.x) * N.x⁻¹ = a := by group
       rw [e]; exact ha
     exact h.concl255.2.1 this
@@ -167,7 +168,7 @@ theorem card_SC_eq_four (h : Lv2527 N t zK) (D : A6Datum N) : Nat.card N.SC = 4 
     have h1 := D.inv_mul_mem_SC hK0 hx1 hx2 hab
     have hmem2 : (N.x⁻¹ * (a : G) * N.x)⁻¹ * (N.x⁻¹ * (b : G) * N.x) ∈
         CFSG.conjugate N.SC N.x := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have e : N.x * ((N.x⁻¹ * (a : G) * N.x)⁻¹ * (N.x⁻¹ * (b : G) * N.x)) * N.x⁻¹ =
           (a : G)⁻¹ * b := by group
       rw [e]
@@ -184,7 +185,7 @@ theorem card_SC_eq_four (h : Lv2527 N t zK) (D : A6Datum N) : Nat.card N.SC = 4 
   have hZ : ∀ a : ↥N.SC, ∀ c, InE4 c → ι a * c = c * ι a := by
     intro a c hc
     obtain ⟨f, hf, hfΦ⟩ := C.exists_SKx_of_E4 (hE.hEK hE.heE) hE.hrefl hc
-    have hfb : N.x * f * N.x⁻¹ ∈ N.SK := BenderBranch.mem_conjugate_iff.mp hf
+    have hfb : N.x * f * N.x⁻¹ ∈ N.SK := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hf
     have hcomm : (a : G) * (N.x * f * N.x⁻¹) = (N.x * f * N.x⁻¹) * (a : G) := by
       have := Subgroup.mem_centralizer_iff.mp (N.SC_le_centralizer a.2) _ (hK0 ▸ hfb.2)
       exact this.symm
@@ -294,7 +295,7 @@ theorem FinalCtx.badCtx (h : Lv2527 N t zK) (C : FinalCtx N t zK D) {E : Subgrou
       hdisj := C.SK_inf_SKx
       hnonab := hnonab
       hcard8 := C.card_SK_eq h.concl2523
-      hNS := fun s hs hsN => mem_normalizer_of_conj_mem (C.normS_conj hE hs hsN)
+      hNS := fun s hs hsN => mem_normalizer_of_forall_conj_mem (C.normS_conj hE hs hsN)
       hS128 := by
         have h1 := D.card_S C.hK0
         have h2 := card_SC_eq_four h D
@@ -311,7 +312,7 @@ theorem bad_case_T_le (h : Lv2527 N t zK) (D : A6Datum N) (C : FinalCtx N t zK D
   have hS2 : IsPGroup 2 ↥N.S := N.tuple.sylow.isPGroup
   have hAS : E ⊔ CFSG.conjugate E N.x ≤ N.S := by
     refine sup_le (fun y hy => N.SK_le_S (hE.hEK hy)) (fun g hg => ?_)
-    have h1 : N.x * g * N.x⁻¹ ∈ E := BenderBranch.mem_conjugate_iff.mp hg
+    have h1 : N.x * g * N.x⁻¹ ∈ E := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hg
     have h2 := N.x_conj_S' (N.SK_le_S (hE.hEK h1))
     simpa [mul_assoc] using h2
   have hA2 : IsPGroup 2 ↥(E ⊔ CFSG.conjugate E N.x) := hS2.to_le hAS

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5A7Base
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFoote47Central
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,20 +14,15 @@ namespace CFSG.ComponentClassification.FooteLit.Aut5A7
 open CFSG Subgroup Equiv Equiv.Perm CFSG.ComponentClassification.Foote5
 open CFSG.ClassicalInvolution.Hat2A7 (A7)
 
-theorem mulAut_conj_conj5 {Y : Type*} [Group Y] (α : MulAut Y) (s : Y) :
-    α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-  ext g
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem innAut5_normal (Y : Type) [Group Y] : (innAut5 Y).Normal :=
-  ⟨fun _ ⟨s, hs⟩ g => ⟨g s, by rw [← hs, mulAut_conj_conj5]⟩⟩
+  ⟨fun _ ⟨s, hs⟩ g => ⟨g s, by rw [← hs, Fischer.mul_conj_mul_inv]⟩⟩
 
 theorem cycleType_of_even_involution {π : Perm (Fin 7)} (h2 : π * π = 1) (h1 : π ≠ 1)
     (heven : Perm.sign π = 1) : π.cycleType = {2, 2} := by
   have hpow : π ^ 2 = 1 := by rw [sq]; exact h2
   have htypes : ∀ n, n ∈ cycleType π → n = 2 := pow_prime_eq_one_iff.mp hpow
   rw [← Multiset.eq_replicate_card] at htypes
-  have hsupport := π.support.card_le_univ
+  have hsupport := π.supportFinset.card_le_univ
   rw [← sum_cycleType, htypes, Multiset.sum_replicate, smul_eq_mul] at hsupport
   norm_num at hsupport
   have hcard : Multiset.card π.cycleType ≤ 3 := by omega
@@ -51,7 +49,7 @@ theorem conj_involution_a7 (x y : A7) (hx : orderOf x = 2) (hy : orderOf y = 2) 
     exact cycleType_of_even_involution h2 h1 (mem_alternatingGroup.mp z.2)
   have hcPerm : IsConj (x : Perm (Fin 7)) (y : Perm (Fin 7)) :=
     isConj_iff_cycleType_eq.mpr ((hinv x hx).trans (hinv y hy).symm)
-  have hsupp : (x : Perm (Fin 7)).support.card + 2 ≤ Fintype.card (Fin 7) := by
+  have hsupp : (x : Perm (Fin 7)).supportFinset.card + 2 ≤ Fintype.card (Fin 7) := by
     rw [← sum_cycleType, hinv x hx]
     decide
   obtain ⟨c, hc⟩ := isConj_iff.mp (alternatingGroup.isConj_of hcPerm hsupp)
@@ -92,7 +90,7 @@ theorem card_center_le :
     exact Subtype.ext (by simpa using congrArg Subtype.val h1)
   calc Nat.card ↥((R : Subgroup A7) ⊓ centralizer ((R : Subgroup A7) : Set A7))
       ≤ Nat.card (center (DihedralGroup 4)) := Nat.card_le_card_of_injective f hf
-    _ = 2 := AutL2Facts.card_center_dihedral (by norm_num) (by decide)
+    _ = 2 := card_center_dihedral (by norm_num) (by decide)
 
 theorem autPerm_eq_of_normalizes {τ : Perm (Fin 7)}
     (hτ : Perm.sign τ = -1) (hτ2 : τ * τ = 1)

@@ -58,7 +58,7 @@ theorem Ctx17_42.u5_exceptional_of_prime {D : Data G} {V₀ V L X : Subgroup G} 
     CFSG.Blueprint.LieModel.of_mulEquiv e hU5
   have hsm : CFSG.Assembly.LowTwoRank.StatedClassicalModel
       (Bar2 L ⧸ Subgroup.center (Bar2 L)) .PSU 5 2 n :=
-    CFSG.ClassicalInvolution.Q3.TA3.Q5L5U5.statedClassicalModel_of_lieModel_psu hmodel
+    GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hmodel
   have hs2 : s ≠ 2 := by
     rintro rfl
     have hn0 : n ≠ 0 := by

@@ -17,11 +17,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.StandardType.GGFinModel CFSG.HardMathSupport.Timmesfeld.LangTorus
 
 
-private theorem iform_self_E6
-    {v : Fin Tag.E6.rank → ℤ} (hv : IsRoot Tag.E6 v) :
-    iform v v = 2 :=
-  CFSG.LieType.SeitzGeneration.ExcHighThree.kr_iform_self (Or.inr (Or.inl rfl)) hv
-
 private theorem det_gram_four
     {a₁ a₂ b₁ b₂ : Fin Tag.E6.rank → ℤ}
     (ha : iform a₁ a₂ = -1) (hb : iform b₁ b₂ = -1)
@@ -49,7 +44,7 @@ private theorem gram5_det (c₁ c₂ c₃ c₄ : ℤ) :
       18 - 6 * (c₁ ^ 2 + c₁ * c₂ + c₂ ^ 2 + c₃ ^ 2 + c₃ * c₄ + c₄ ^ 2) := by
   rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
     Fin.sum_univ_succ, Fin.sum_univ_one]
-  simp only [gram5, CFSG.LieType.Chevalley.C2E6Overlap.det_fin_four, Matrix.submatrix_apply,
+  simp only [gram5, det_fin_four, Matrix.submatrix_apply,
     Fin.succAbove, Fin.castSucc, Fin.succ]
   simp
   ring
@@ -82,7 +77,7 @@ private theorem compRank_union_two_eq_four
   let Ψ : Fin 2 → Set (Fin Tag.E6.rank → ℤ) := fun i => if i = 0 then A else B
   have horth : ∀ x ∈ A, ∀ y ∈ B, iform x y = 0 := by
     intro x hx y hy
-    exact iform_eq_zero_of_mem_componentRoots hne (by simpa [A] using hx)
+    exact LieType.Chevalley.iform_eq_zero_of_ne_class hne (by simpa [A] using hx)
       (by simpa [B] using hy)
   have horthΨ : ∀ i ∈ (Finset.univ : Finset (Fin 2)), ∀ j ∈ (Finset.univ : Finset (Fin 2)),
       i ≠ j → ∀ x ∈ Ψ i, ∀ y ∈ Ψ j, iform x y = 0 := by
@@ -447,9 +442,9 @@ theorem twE6_typeA5_of_two_A2
       rcases hy with rfl | rfl
       · exact hb₁
       · exact hb₂
-    exact iform_eq_zero_of_mem_componentRoots hne hxA hyB
+    exact LieType.Chevalley.iform_eq_zero_of_ne_class hne hxA hyB
   have horthAB : ∀ x ∈ componentRoots χ i₁, ∀ y ∈ componentRoots χ i₂, iform x y = 0 :=
-    fun x hx y hy => iform_eq_zero_of_mem_componentRoots hne hx hy
+    fun x hx y hy => LieType.Chevalley.iform_eq_zero_of_ne_class hne hx hy
   have hrankAB : compRank (componentRoots χ i₁ ∪ componentRoots χ i₂) = 4 :=
     compRank_union_two_eq_four hne h₁ h₂
   have hsubC : componentRoots χ i₁ ∪ componentRoots χ i₂ ⊆ componentRoots χ' i' :=
@@ -459,7 +454,7 @@ theorem twE6_typeA5_of_two_A2
     exact compRank_mono hsubC
   have h6C : compRank (componentRoots χ' i') ≤ 6 := by
     simpa [Tag.rank] using
-      CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := Tag.E6)
+      HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := Tag.E6)
         (componentRoots χ' i')
   have hcases : compRank (componentRoots χ' i') = 4 ∨ compRank (componentRoots χ' i') = 5 ∨
       compRank (componentRoots χ' i') = 6 := by omega
@@ -471,29 +466,8 @@ theorem twE6_typeA5_of_two_A2
       (Ψ := componentRoots χ' i') (Ψ' := componentRoots χ i₁ ∪ componentRoots χ i₂)
       (by rw [hrankAB, h5]; norm_num)
     exact ⟨h5, ncard_eq_thirty_of_rank_five hC h5 hs₁ hs₂ ha₁ ha₂ hb₁ hb₂ hδC hδout ha hb
-      horth hn₁ hn₂ hn₃ hn₄ (iform_self_E6 (hC.isRoot δ hδC))⟩
+      horth hn₁ hn₂ hn₃ hn₄ (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (hC.isRoot δ hδC))⟩
   · exact absurd (eq_setOf_isRoot_of_compRank_eq_six hC h6) hproper
-
-private theorem rootReflection_mem_componentWeylGroup_of_mem
-    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) {γ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ Ψ) : rootReflection γ ∈ componentWeylGroup Ψ := by
-  rcases mem_posRoots_or_mem_negRoots hΨ hγ with h | h
-  · obtain ⟨w, hw, β, hβ, e⟩ := exists_smul_simpleRoot_of_pos hΨ h
-    rw [e, rootReflection_smul_root w (simpleRoots_isRoot hβ)]
-    exact mul_mem (mul_mem hw (rootReflection_mem_componentWeylGroup hβ)) (inv_mem hw)
-  · obtain ⟨w, hw, β, hβ, e⟩ := exists_smul_simpleRoot_of_pos hΨ h
-    have hγ' : γ = w • (-β) := by rw [smul_neg, ← e, neg_neg]
-    rw [hγ', rootReflection_smul_root w (IsRoot.neg (simpleRoots_isRoot hβ)),
-      rootReflection_neg (simpleRoots_isRoot hβ)]
-    exact mul_mem (mul_mem hw (rootReflection_mem_componentWeylGroup hβ)) (inv_mem hw)
-
-private theorem closure_rootReflection_le_componentWeylGroup
-    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) :
-    Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ Ψ, s = rootReflection γ} ≤
-      componentWeylGroup Ψ :=
-  (Subgroup.closure_le _).2 <| by
-    rintro s ⟨γ, hγ, rfl⟩
-    exact rootReflection_mem_componentWeylGroup_of_mem hΨ hγ
 
 theorem twE6_not_twistInner_of_swap
     {M : Type*} [CommGroup M]

@@ -16,6 +16,7 @@ public import CFSG.LieType.SeitzGeneration.OuterLinearCat
 public import CFSG.LieType.SeitzGeneration.OuterNarrowThree
 public import CFSG.LieType.SeitzGeneration.OuterSUCat
 public import CFSG.LieType.SeitzGeneration.OuterSpCat
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -85,7 +86,7 @@ theorem seitzOuterClassical_of_leaves
   ·
     exact seitzOuter_symplectic hSp ⟨d, hv⟩ p hp hp2 hpd hex E hE hc ⟨hout, hsp⟩
   ·
-    rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
     · exact hO3 ⟨d, hv⟩ 3 hp hp2 hpd hex E hE hc ⟨hout, rfl, hor, fun h => hD4 ⟨rfl, h⟩⟩
     · exact seitzOuter_orthogonal_five hOm ⟨d, hv⟩ p hp hp2 hpd hex E hE hc ⟨hout, hp5, hor⟩
 

@@ -56,7 +56,7 @@ theorem s16f_mbar_faithful_mod (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
     simp only [Subgroup.mem_iInf]
     exact ⟨fun hc v hv => (hc v hv).2.2, fun hc v hv => ⟨hm, hX, hc v hv⟩⟩
   have hmem1 : (m : G) ∈ F11.CTilde D.M (v1Sub D.M V₀ V hV L) V :=
-    (key _ (s15_Infra_le_normalizer_v1Sub hset.hyp151.hyp125 hV hm)).2 hcent
+    (key _ (s15_LP_le_normalizer_v1Sub hset.hyp151.hyp125 hV hm)).2 hcent
   rw [fifteen_two_cent D h1217 hset.hyp151 hV] at hmem1
   have hcent0 : CentralizesMod V₀ V (m : G) :=
     (key V₀ (hset.hyp151.hyp125.pairFacts.le_normalizer₀ hm)).1 hmem1
@@ -68,7 +68,7 @@ theorem s16f_mbar_map_v1 (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelia
       imgTil V₀ V hV (v1Sub D.M V₀ V hV L) := by
   obtain ⟨m, hm, rfl⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
   have hnorm : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub hset.hyp151.hyp125 hV
+    s15_LP_le_normalizer_v1Sub hset.hyp151.hyp125 hV
   have hstep : ∀ (n : stabTil V₀ V), (n : G) ∈ D.M →
       ∀ q ∈ imgTil V₀ V hV (v1Sub D.M V₀ V hV L),
         actTil V₀ V hV n q ∈ imgTil V₀ V hV (v1Sub D.M V₀ V hV L) := by
@@ -147,7 +147,7 @@ theorem s16f_pRank_mBar_lt_three (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
       ((commSub ⊤ (lBar V₀ V hV L)).map g.toMonoidHom) ≤ 8 := by
     rw [← s16f_mbar_map_v1 D hV hset hg.mem, s16f_relIndex_map]
     exact h₁
-  have hcard := s16f_card_le_sq_of_faithful (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  have hcard := s16f_card_le_sq_of_faithful (s15_LP_vtil_sq_eq_one V₀ V hV)
     (A := Mbar D.M V₀ V hV) (fun φ hφ => s16f_mbar_map_v1 D hV hset hφ)
     (fun φ hφ hfix => s16f_mbar_faithful_mod D h1217 hV hset hφ hfix) hg.sup h₁ h₂ hq hq2 hEM
     (fun e he => (hst e he).1) (fun e he => (hst e he).2) hEcard

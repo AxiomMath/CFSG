@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.SuzRecog.B0GluingLift
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,9 +19,6 @@ section Identities
 variable {P : Type*} [Group P]
 
 
-private theorem conj_mul_conj_eq (a b x : P) : a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by
-  group
-
 private theorem conj_conj_eq_of_twist {τ z t x : P} (hτz : τ * z * τ⁻¹ = z * t)
     (hzt : z * t = t * z) (ht : t * t = 1) :
     z * (τ * x * τ⁻¹) * z⁻¹ = t * (τ * (z * x * z⁻¹) * τ⁻¹) * t⁻¹ := by
@@ -28,9 +27,6 @@ private theorem conj_conj_eq_of_twist {τ z t x : P} (hτz : τ * z * τ⁻¹ = 
   rw [e, hτz]
   calc z * (τ * x * τ⁻¹) * z⁻¹ = (t * (z * t)) * (τ * x * τ⁻¹) * (t * (z * t))⁻¹ := by rw [htzt]
     _ = t * (z * t * (τ * x * τ⁻¹) * (z * t)⁻¹) * t⁻¹ := by group
-
-private theorem mul_twist_of_sq {z t : P} (hz : z * z = 1) : z * (z * t) = t := by
-  rw [← mul_assoc, hz, one_mul]
 
 private theorem twist_mul_twist {τ z t : P} (hτz : τ * z * τ⁻¹ = z * t) (hτt : τ * t * τ⁻¹ = t)
     (hzt : z * t = t * z) (hz : z * z = 1) (ht : t * t = 1) :
@@ -44,7 +40,7 @@ theorem tau0_comm_t1 : τ₀ * suzInv 1 = suzInv 1 * τ₀ :=
   (C1Model.mem_invE_iff.1 C1Model.tau0_mem_invE).1
 
 theorem tau0_conj_conj (x : Equiv.Perm (Fin 1782)) : τ₀ * (τ₀ * x * τ₀⁻¹) * τ₀⁻¹ = x :=
-  conj_conj_of_mul_self C1Model.tau0_mul_self
+  gconj_cancel C1Model.tau0_mul_self
 
 theorem exists_tau_compat {G : Type*} [Group G]
     (α : ↥C1Model.J0 →* G) (hα : Function.Injective α) (τ' : G) (hτ2 : τ' * τ' = 1)
@@ -71,7 +67,7 @@ theorem exists_tau_compat {G : Type*} [Group G]
   let F : ↥C1Model.J0 → ↥C1Model.J0 := fun x => ⟨τ₀ * x * τ₀⁻¹, tau0_conj_mem_J0 x.2⟩
   have F_mul : ∀ x y, F (x * y) = F x * F y := fun x y => Subtype.ext (by
     show τ₀ * (x * y : Equiv.Perm (Fin 1782)) * τ₀⁻¹ = (τ₀ * x * τ₀⁻¹) * (τ₀ * y * τ₀⁻¹)
-    exact conj_mul_conj _ _ _)
+    exact aux_conj_mul _ _ _)
   have F_F : ∀ x, F (F x) = x := fun x => Subtype.ext (tau0_conj_conj x)
   let d : ↥C1Model.J0 → ↥C1Model.J0 := fun x => Classical.choose (hnorm (F x))
   have hd : ∀ x, α (d x) = τ' * α (F x) * τ'⁻¹ := fun x =>
@@ -145,7 +141,7 @@ theorem exists_tau_compat {G : Type*} [Group G]
       have := E1 (F x)
       rw [F_F] at this
       rw [← this, hτ'i, ← mul_assoc, ← mul_assoc, hτ2, one_mul, mul_assoc, hτ2, mul_one]
-    rw [e2, e1, F_mul, F_mul, F_F, hFi, conj_mul_conj_eq]
+    rw [e2, e1, F_mul, F_mul, F_F, hFi, conj_frob_eq]
   have hz2J : z₂ ∈ C1Model.J0 := C1Model.T0_le_J0 hz₂
   have ht1sq : suzInv 1 * suzInv 1 = 1 := suzInv_sq (by norm_num)
   have hz2t : z₂ * suzInv 1 = suzInv 1 * z₂ :=
@@ -167,7 +163,7 @@ theorem exists_tau_compat {G : Type*} [Group G]
       rw [this, one_mul, inv_one, mul_one]
     rw [e1] at h
     calc α ⟨_, hx'⟩ = α (F ⟨x, hx⟩) := rfl
-      _ = τ' * (τ' * α (F ⟨x, hx⟩) * τ'⁻¹) * τ'⁻¹ := (conj_conj_of_mul_self hτ2).symm
+      _ = τ' * (τ' * α (F ⟨x, hx⟩) * τ'⁻¹) * τ'⁻¹ := (gconj_cancel hτ2).symm
       _ = τ' * α ⟨x, hx⟩ * τ'⁻¹ := by rw [h]
   ·
     let zJ : ↥C1Model.J0 := ⟨z₂, hz2J⟩
@@ -192,7 +188,7 @@ theorem exists_tau_compat {G : Type*} [Group G]
   ·
     refine absurd hcentral (hnc _ ?_)
     show w * (τ₀ * w * τ₀⁻¹) = suzInv 1
-    rw [h1, hτz, mul_twist_of_sq hz₂2]
+    rw [h1, hτz, mul_mul_cancel_of_mul_self hz₂2]
   ·
     refine absurd hcentral (hnc _ ?_)
     show w * (τ₀ * w * τ₀⁻¹) = suzInv 1

@@ -4,8 +4,6 @@ public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWJAssemb
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWJOut
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.FrameSL23
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.HandbackPhi6
-public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWPlaneU
-public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWUnitaryFinal
 
 set_option linter.unusedSectionVars false
 

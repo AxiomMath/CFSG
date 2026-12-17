@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Holds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229KThin
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Conclusion76Three
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -30,7 +31,7 @@ theorem r8107_three
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
     RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
       PartOne.Section7.KIB3Small_holds)

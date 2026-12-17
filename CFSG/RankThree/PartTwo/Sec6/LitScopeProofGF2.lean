@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec6.LitScopeProof
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofTools
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofE81
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofE81V
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -25,8 +27,8 @@ theorem exists_normal_elemAbelian_of_e27 (h : GF2TypeE27) {G : Type} [Group G] [
   set C := Subgroup.centralizer ({t} : Set G) with hC
   set F := inSubgroup (CFSG.pCore 2) C with hF
   have hfit : CFSG.generalizedFitting C = CFSG.pCore 2 C :=
-    Sec18.Item183NMProof.generalizedFitting_eq_of_pCoreOf_le hst.charTwoType
-      (Res611Res5.isTwoLocal_centralizer hto) le_rfl (CFSG.LieType.BorelTits.pCoreOf_le 2 C)
+    Sec20.generalizedFitting_eq_of_pCoreOf_le hst.charTwoType
+      (LocalAnalysis.GLTheoremA.Timm.isTwoLocal_centralizer hto) le_rfl (CFSG.LieType.BorelTits.pCoreOf_le 2 C)
   have hFfit : inSubgroup CFSG.generalizedFitting C = F := by
     rw [hF, inSubgroup, inSubgroup, hfit]
   have hF2 : IsPGroup 2 F := CFSG.pCore_isPGroup.map _

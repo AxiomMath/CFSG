@@ -9,6 +9,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Basis
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 namespace CFSG
 end CFSG
@@ -310,30 +313,6 @@ private theorem exists_gl_semilinear_coboundary
     Matrix.mulVec, dotProduct, Fin.sum_univ_two,
     hCcol, semilinearMatrixApply] using hfix
 
-private theorem gl_mul_scalar_eq_scalar_mul
-    {K : Type u} [Field K]
-    (A : GL (Fin 2) K) (c : Kˣ) :
-    A * Matrix.GeneralLinearGroup.scalar (Fin 2) c =
-      Matrix.GeneralLinearGroup.scalar (Fin 2) c * A :=
-  (Matrix.GeneralLinearGroup.scalar_commute c A).symm
-
-private theorem two_ne_zero_of_isOddPrimePower_card
-    {K : Type u} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) : (2 : K) ≠ 0 := by
-  rcases hK with ⟨p, n, hp, hpOdd, _hn, hKcard⟩
-  let : Fintype K := Fintype.ofFinite K
-  let : Fact p.Prime := ⟨hp⟩
-  have hcardF : Fintype.card K = p ^ n := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hKcard
-  let : CharP K p := charP_of_card_eq_prime_pow hcardF
-  intro htwo
-  have hp2 : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp htwo
-  rcases (Nat.dvd_prime Nat.prime_two).mp hp2 with hp1 | hp2
-  · exact hp.ne_one hp1
-  · subst p
-    exact (Nat.not_even_iff_odd.mpr hpOdd) even_two
-
 private theorem isSquare_neg_one_of_involutive_ringEquiv
     {K : Type u} [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K))
@@ -352,7 +331,7 @@ private theorem isSquare_neg_one_of_involutive_ringEquiv
     have h := DFunLike.congr_fun hsigma x
     simpa [pow_two] using h
   let sigmaA : K ≃ₐ[ZMod p] K :=
-    AlgEquiv.ofRingEquiv (f := sigma) (by
+    AlgEquiv.ofCommutes (e := sigma) (by
       intro x
       have h :
           (sigma.toRingHom.comp (algebraMap (ZMod p) K) :
@@ -599,7 +578,7 @@ private theorem exists_exact_gl_lift_of_projective_cocycle
   let : CharP K p := charP_of_card_eq_prime_pow hcardF
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let sigmaA : K ≃ₐ[ZMod p] K :=
-    AlgEquiv.ofRingEquiv (f := sigma) (by
+    AlgEquiv.ofCommutes (e := sigma) (by
       intro x
       have h :
           (sigma.toRingHom.comp (algebraMap (ZMod p) K) :
@@ -636,13 +615,12 @@ private theorem exists_exact_gl_lift_of_projective_cocycle
   have hfinrank : Module.finrank F K = 2 := by
     change Module.finrank (IntermediateField.fixedField H) K = 2
     rw [IntermediateField.finrank_fixedField_eq_card, hHcard]
-  let sigmaF : K ≃ₐ[F] K := {
-    toRingEquiv := sigma
-    commutes' := fun x => by
+  let sigmaF : K ≃ₐ[F] K :=
+    AlgEquiv.ofCommutes sigma fun x => by
       change sigma (x : K) = x
       have hx : ∀ tau ∈ H, tau (x : K) = x :=
         (IntermediateField.mem_fixedField_iff (H := H) (x : K)).mp x.property
-      exact hx sigmaA (Subgroup.mem_zpowers sigmaA) }
+      exact hx sigmaA (Subgroup.mem_zpowers sigmaA)
   have hsigmaF_ne : sigmaF ≠ 1 := by
     intro h
     apply hsigma_ne

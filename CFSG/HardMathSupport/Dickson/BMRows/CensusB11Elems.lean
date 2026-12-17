@@ -7,6 +7,7 @@ public import CFSG.Monster.Existence.BabyW2Classes
 public import CFSG.Permutation.SymmetricCoxeter
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Certificates.Certificate17706
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -15,9 +16,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.HardMathSupport.Dickson.BMRows
 
 open Equiv CFSG.Monster.B CFSG.Blueprint CFSG.Permutation.SymmetricCoxeter
-
-theorem eq_one_of_commute_sym5 : ∀ σ : Perm (Fin 5), σ * swap 0 1 = swap 0 1 * σ →
-    σ * finRotate 5 = finRotate 5 * σ → σ = 1 := by decide +kernel
 
 theorem injective_of_map_ne_one {H : Type*} [Group H] (ψ : Perm (Fin 5) →* H)
     (h : ψ (swap 0 1 * swap 2 3) ≠ 1) : Function.Injective ψ := by
@@ -48,7 +46,7 @@ theorem injective_of_map_ne_one {H : Type*} [Group H] (ψ : Perm (Fin 5) →* H)
         group
     calc σ * τ = σ * τ * σ⁻¹ * τ⁻¹ * (τ * σ) := by group
       _ = τ * σ := by rw [hc, one_mul]
-  exact eq_one_of_commute_sym5 σ (hcomm _) (hcomm _)
+  exact center5 σ (hcomm _) (hcomm _)
 
 structure ElevenSymParts (y x₀ x₁ x₂ x₃ : NativeSporadic.B) : Prop where
   y_pow : y ^ 11 = 1

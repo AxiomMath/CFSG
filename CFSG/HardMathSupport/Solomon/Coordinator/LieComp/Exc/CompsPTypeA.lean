@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.G2LongFrame
 import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,31 +36,6 @@ theorem lieCompData_of_slCover {K : Type} [Field K] [Finite K] {ν : ℕ} (hν :
     rw [← Nat.card_eq_fintype_card]
     exact h4 h)
   exact hFD.lieCompData g hg hgk
-
-theorem ringChar_ne_of_pow_eq_one {p : ℕ} (hp : p.Prime) {τ : Tag} {L : Type} [Field L]
-    {a : Fin τ.rank → Lˣ} (hap : ∀ i, a i ^ p = 1) (h1 : rootDiagUnit τ a ≠ 1) :
-    ringChar L ≠ p := by
-  intro hc
-  have : CharP L p := ringChar.of_eq hc
-  have : Fact p.Prime := ⟨hp⟩
-  apply h1
-  have ha : a = 1 := by
-    funext j
-    have h : ((a j : L) - 1) ^ p = 0 := by
-      rw [sub_pow_char, one_pow, sub_eq_zero]
-      simpa using congrArg (fun u : Lˣ => (u : L)) (hap j)
-    have h' : (a j : L) - 1 = 0 := pow_eq_zero_iff hp.ne_zero |>.1 h
-    exact Units.ext (sub_eq_zero.1 h')
-  rw [ha]
-  exact rootDiagUnit_one
-
-theorem natCast_ne_zero_of_ringChar_ne {p : ℕ} (hp : p.Prime) {L : Type} [Field L]
-    (h : ringChar L ≠ p) : ((p : ℕ) : L) ≠ 0 := by
-  intro h'
-  have hd : ringChar L ∣ p := (ringChar.spec L p).1 (by exact_mod_cast h')
-  rcases (Nat.dvd_prime hp).1 hd with h'' | h''
-  · exact CharP.ringChar_ne_one h''
-  · exact h h''
 
 section TypeA
 
@@ -94,7 +70,7 @@ theorem lieCompData_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S
   have : Fact r.Prime := ⟨hr⟩
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
@@ -109,7 +85,7 @@ theorem lieCompData_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (CFSG.LieType.Chevalley.rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -117,7 +93,7 @@ theorem lieCompData_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
       ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
     (MonoidHom.ofInjective (CFSG.RankThree.Chevalley.rootSL2_injective_of_field
       (K := ↥(fixSubfield σ)) β)).trans (MulEquiv.subgroupCongr hC.symm)
-  have hker' := ker_comp_mulEquiv_le_center eSL f hker
+  have hker' := central_kernel_comp eSL f hker
   by_cases hQ4 : 4 ≤ r ^ (e * s)
   ·
     obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' (Nat.mul_pos he hs0) hQ4
@@ -155,7 +131,7 @@ theorem lieCompData_of_rankOne (hT : rootDiagUnit τ ta ∈ S.D.torus)
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact not_isSolvable_of_isQuasisimple hQS inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS inferInstance
 
 
 theorem lieCompData_of_split_frame (hT : rootDiagUnit τ ta ∈ S.D.torus)
@@ -172,11 +148,11 @@ theorem lieCompData_of_split_frame (hT : rootDiagUnit τ ta ∈ S.D.torus)
   have : Fact r.Prime := ⟨hr⟩
   have : CharP L r := hchar
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := split_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
-  obtain ⟨hfinK, -⟩ := finite_card_fixSubfield (L := L) (r := r)
+  obtain ⟨hfinK, -⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
     (n := e * componentOrbitLength S.ρ (componentRoots (rootCharHom ta) i))
     (Nat.mul_pos he hs0) σQ hσc
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
     le_antisymm (hf2 hperf) hf1
   let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
@@ -212,8 +188,8 @@ theorem lieCompData_of_typeA {p : ℕ} (hp : p.Prime) (hT : rootDiagUnit τ a �
   by_cases hr1 : compRank (componentRoots (rootCharHom a) i) = 1
   · exact lieCompData_of_rankOne S hT i hr1 (by rw [hA.2, hr1]) hQS
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
       g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i

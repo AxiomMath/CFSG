@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.OutSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -96,10 +100,6 @@ private theorem trace_testMat : Matrix.trace testMat = 1 := by
 private theorem trace_testMatInv : Matrix.trace testMatInv = 0 := by
   decide +kernel
 
-private theorem zmod_two_eq_one_of_mul_eq_one {a b : ZMod 2} (h : a * b = 1) : a = 1 := by
-  revert a b
-  decide
-
 private theorem zmod_two_eq_one_of_pow_six {r : ZMod 2} (h : r ^ 6 = 1) : r = 1 := by
   revert r
   decide
@@ -146,20 +146,8 @@ theorem center_sl_six_eq_bot : Subgroup.center (SL(6, ZMod 2)) = ⊥ :=
 noncomputable def pslSixEquivSL : PSL(6, ZMod 2) ≃* SL(6, ZMod 2) :=
   (QuotientGroup.quotientMulEquivOfEq center_sl_six_eq_bot).trans QuotientGroup.quotientBot
 
-private theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (f : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  apply f.injective
-  rw [map_one]
-  have hf : f g ∈ Subgroup.center H := by
-    rw [← center_map_equiv f]
-    exact Subgroup.mem_map_of_mem f.toMonoidHom hg
-  rw [h, Subgroup.mem_bot] at hf
-  exact hf
-
 theorem center_psl_six_eq_bot : Subgroup.center (PSL(6, ZMod 2)) = ⊥ :=
-  center_eq_bot_of_mulEquiv pslSixEquivSL center_sl_six_eq_bot
+  GorensteinWalter.center_eq_bot_of_mulEquiv pslSixEquivSL center_sl_six_eq_bot
 
 theorem exists_involutory_outer_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (h : ∃ γ : MulAut H, γ * γ = 1 ∧ γ ∉ inner H) :
@@ -169,44 +157,6 @@ theorem exists_involutory_outer_of_mulEquiv {G H : Type*} [Group G] [Group H] (e
   · rw [← map_mul, hγ, map_one]
   · rw [← inner_map_congr e.symm] at hmem
     exact (Subgroup.mem_map_iff_mem (MulAut.congr e.symm).injective).mp hmem
-
-private theorem eq_of_mem_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {a b : G}
-    (ha : orderOf a = 2) (hb : b ∈ zpowers a) (hb1 : b ≠ 1) : b = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← zpow_mod_orderOf, ha] at hb1 ⊢
-  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases hk with hk | hk
-  · rw [hk, zpow_zero] at hb1
-    exact absurd rfl hb1
-  · rw [hk, zpow_one]
-
-theorem exists_conj_eq_of_orderOf_eq_two {G : Type*} [Group G] [Finite G]
-    (h4 : ¬ 4 ∣ Nat.card G) {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) :
-    ∃ c : G, c * a * c⁻¹ = b := by
-  have hN0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  have h2 : 2 ∣ Nat.card G := ha ▸ orderOf_dvd_natCard a
-  have hfact : (Nat.card G).factorization 2 = 1 := by
-    have h1le : 1 ≤ (Nat.card G).factorization 2 :=
-      (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hN0).mp (by simpa using h2)
-    have hlt : ¬ 2 ≤ (Nat.card G).factorization 2 := fun h =>
-      h4 (by simpa using (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hN0).mpr h)
-    omega
-  obtain ⟨P, hP⟩ : ∃ P : Sylow 2 G, (P : Subgroup G) = zpowers a :=
-    ⟨Sylow.ofCard (zpowers a) (by rw [Nat.card_zpowers, ha, hfact, pow_one]),
-      Sylow.coe_ofCard _ _⟩
-  obtain ⟨Q, hQ⟩ : ∃ Q : Sylow 2 G, (Q : Subgroup G) = zpowers b :=
-    ⟨Sylow.ofCard (zpowers b) (by rw [Nat.card_zpowers, hb, hfact, pow_one]),
-      Sylow.coe_ofCard _ _⟩
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G P Q
-  refine ⟨c, eq_of_mem_zpowers_of_orderOf_eq_two hb ?_ ?_⟩
-  · have h1 : MulAut.conj c • a ∈ MulAut.conj c • (P : Subgroup G) :=
-      Subgroup.smul_mem_pointwise_smul a (MulAut.conj c) _ (by rw [hP]; exact mem_zpowers a)
-    rw [← Sylow.coe_subgroup_smul, hc, hQ] at h1
-    simpa [MulAut.smul_def, MulAut.conj_apply] using h1
-  · intro h
-    have ha1 : a = 1 := by simpa using h
-    rw [ha1, orderOf_one] at ha
-    omega
 
 theorem exists_sigma_of_conjOuter_eq {X : Type*} [Group X] (X₀ : Subgroup X) [X₀.Normal]
     (hC : centralizer (X₀ : Set X) ≤ X₀) (hZ : Subgroup.center X₀ = ⊥) (hidx : X₀.index = 2)
@@ -252,7 +202,7 @@ theorem exists_sigma_of_outer_involution {X Y : Type*} [Group X] [Group Y]
   rcases (Nat.dvd_prime Nat.prime_two).mp hidx with h1 | h2
   · refine ⟨1, mul_one 1, ?_⟩
     rw [Subgroup.index_eq_one.mp h1, top_sup_eq]
-  have hZ' : Subgroup.center X₀ = ⊥ := center_eq_bot_of_mulEquiv e hZ
+  have hZ' : Subgroup.center X₀ = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   obtain ⟨τ', hτ', hτi'⟩ := exists_involutory_outer_of_mulEquiv e ⟨τ, hτ, hτi⟩
   rw [← Nat.card_congr (equivalence e).toEquiv] at hOut
   have hfin : Finite (Outer X₀) :=
@@ -281,7 +231,7 @@ theorem exists_sigma_of_outer_involution {X Y : Type*} [Group X] [Group Y]
   have hqsq : (QuotientGroup.mk τ' : Outer X₀) * QuotientGroup.mk τ' = 1 := by
     rw [← QuotientGroup.mk_mul, hτ']
     rfl
-  obtain ⟨c, hc⟩ := exists_conj_eq_of_orderOf_eq_two hOut
+  obtain ⟨c, hc⟩ := exists_conj_of_not_four_dvd hOut
     (orderOf_eq_prime (by rwa [pow_two]) hq1) (orderOf_eq_prime (by rwa [pow_two]) hx1)
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective c
   refine exists_sigma_of_conjOuter_eq X₀ hC hZ' h2 hx (γ := a * τ' * a⁻¹) ?_ ?_

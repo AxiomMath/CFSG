@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SRank
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -63,9 +65,9 @@ theorem isSimple_of_host (S : Type) [Group S] [Finite S] (h : catalogIs S IsU42H
       CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU (GaloisField 2 2) 2 1
         (by rw [GaloisField.card 2 2 (by norm_num)]; norm_num) 5 (by norm_num) (by decide)
     exact (e1.trans (CFSG.GF2Type.timmesfeldPSUEquivStatedProj 5)).isSimpleGroup
-  · obtain ⟨q, hv, hq2, ⟨e0⟩⟩ := U62RankSound.lieIndex_isU6two (⟨i, hU6, ⟨e⟩⟩ : catalogIs S S9.isU6two)
-    have hm := CFSG.LocalAnalysis.GLTheoremA.lieModel_twistedA' 5 q hv e0
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two (s := 1)
+  · obtain ⟨q, hv, hq2, ⟨e0⟩⟩ := lieIndex_u6two (⟨i, hU6, ⟨e⟩⟩ : catalogIs S S9.isU6two)
+    have hm := lieModel_twistedA_pp 5 q hv e0
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1)
       (by norm_num) (hq2.trans (by norm_num))
     rw [h1, h2] at hm
     obtain ⟨K, hKF, hKfin, hK4, ⟨f⟩⟩ := U42Cat.classical_u6 hm
@@ -94,27 +96,11 @@ theorem center_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S] (E : Subg
     · rw [← h1] at hp
       norm_num at hp
 
-theorem conj_injective_of_center {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hcx : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h : MulAut.conj x g = g := by
-      have := congrArg (fun φ : MulAut S => φ g) hx
-      simpa using this
-    rw [MulAut.conj_apply] at h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  rw [hZ] at hcx
-  exact Subgroup.mem_bot.1 hcx
-
 theorem u42E81At_of_residuals (hC : U42E81CentAt) (hI6 : U42E81InnU6At) : U42E81At := by
   intro S _ _ hS E hE hE81 U hU hnorm
   have := isSimple_of_host S hS
   have hZ := center_eq_bot_of_simple E hE81
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   let T : Subgroup S := U.comap (MulAut.conj : S →* MulAut S)
   have hT2 : IsPGroup 2 T := by
     intro x

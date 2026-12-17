@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.LU.Local.FiveL83d
 public import CFSG.GH74.GLS.LU.Local.FiveCbarE
 public import CFSG.GH74.GLS.LU.Local.FiveCbarF
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma92b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,12 +24,6 @@ theorem pPrimeCoreOf_top_eq_bot {H : Type} [Group H] [Finite H] (h : pPrimeCore 
     (Subgroup.map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective).1 h1
   unfold pPrimeCoreOf
   rw [h2, Subgroup.map_bot]
-
-theorem eq_one_of_sq_of_odd_pow {H : Type} [Group H] {s : H} (hs : s * s = 1) {m : ℕ} (hm : Odd m)
-    (h : s ^ m = 1) : s = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  have : s ^ (2 * k + 1) = s := by rw [pow_succ, pow_mul, pow_two, hs, one_pow, one_mul]
-  rw [← this]; exact h
 
 theorem eq_one_of_pow_five_of_not_dvd {H : Type} [Group H] [Finite H] (h : ¬ 5 ∣ Nat.card H) {y : H}
     (hy : y ^ 5 = 1) : y = 1 := by
@@ -71,7 +67,7 @@ theorem c0Quot_abstract
     intro s hs hπ
     have hsW : s ∈ W := (QuotientGroup.eq_one_iff s).1 hπ
     have hs2 : s * s = 1 := Subtype.ext (hT2 s.1 hs)
-    have hsW5 : s ^ Nat.card ↥W = 1 := pow_card_eq_one_of_mem (K := W) hsW
+    have hsW5 : s ^ Nat.card ↥W = 1 := uc22pwr1_pow_card (K := W) hsW
     exact eq_one_of_sq_of_odd_pow hs2 hWodd hsW5
   set S : Subgroup (↥C ⧸ W) := T'.map π with hS
   have hScard : Nat.card ↥S = 4 := by
@@ -229,9 +225,9 @@ theorem c0Quot_abstract
       set A : Subgroup G := J ⊓ centralizer ({y} : Set G) with hA
       have hAC : A ≤ C := inf_le_left.trans hJC
       set X : Subgroup G := pPrimeCoreOf 2 C with hX
-      have hXodd : Odd (Nat.card ↥X) := odd_card_pPrimeCoreOf C
+      have hXodd : Odd (Nat.card ↥X) := Stage2.Signalizer.L52Two.odd_card_O C
       have hCcj : cjL u C = C := cjL_eq_of_mem_normalizer
-        (CFSG.Walter.J1.mem_normalizer_of_conj_mem hnorm)
+        (mem_normalizer_of_forall hnorm)
       have hXcj : cjL u X = X := by
         have := pPrimeCoreOf_cjL u C
         rw [hCcj] at this
@@ -240,7 +236,7 @@ theorem c0Quot_abstract
         have := mem_cjL_self (g := u) hx
         rwa [hXcj] at this
       have hτX : ∀ x ∈ X, (τ : G) * x * (τ : G)⁻¹ ∈ X := fun x hx =>
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf τ.2) x).mp hx
+        (Subgroup.mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem τ.2) x).mp hx
       have hzX : ∀ x ∈ X, y * x * y⁻¹ ∈ X := by
         intro x hx
         have h1 := hτX _ (hux x hx)
@@ -257,7 +253,7 @@ theorem c0Quot_abstract
           have h2 : ((⟨y * (c : G) * y⁻¹, hyC c⟩ : ↥C)⁻¹ * c) ∈ W := (QuotientGroup.eq_one_iff _).1 h1
           exact Subgroup.mem_map.mpr ⟨_, h2, rfl⟩
         obtain ⟨x, hxX, hfix⟩ := exists_fixed_in_coset hy2 hzX hXodd hr
-        have hxC : x ∈ C := pPrimeCoreOf_le' C hxX
+        have hxC : x ∈ C := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le C hxX
         obtain ⟨w, hwW, hwx⟩ := Subgroup.mem_map.mp hxX
         have hwx' : w = ⟨x, hxC⟩ := Subtype.ext hwx
         have hπw : π w = 1 := (QuotientGroup.eq_one_iff w).2 hwW
@@ -317,7 +313,7 @@ theorem c0Quot_abstract
       · rw [hcard]
         have : (60 : ℕ).factorization 5 = 1 := by
           have h60 : (60 : ℕ) = 5 ^ 1 * 12 := by norm_num
-          rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+          rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
             Nat.Prime.factorization_pow Nat.prime_five,
             Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 12)]
           simp

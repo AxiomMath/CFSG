@@ -20,6 +20,8 @@ public import CFSG.Sporadic.Schreier.PairJ2CertBase
 public import CFSG.Sporadic.Schreier.RuDefs
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M24
 import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -40,7 +42,7 @@ theorem k328det_sporOrders :
   intro S _ _
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
   · rw [k328dso_card_of_isSpor h]
-    exact CFSG.ClassicalInvolution.Q3.card_m11_kernel
+    exact CFSG.Sporadic.Mathieu.card_M11
   · rw [k328dso_card_of_isSpor h]
     exact CFSG.Sporadic.Mathieu.card_M12
   · rw [k328dso_card_of_isSpor h]
@@ -52,19 +54,12 @@ theorem k328det_sporOrders :
   · rw [k328dso_card_of_isSpor h]
     exact CFSG.Sporadic.J3.card_J3
 
-private theorem k328dsc_card_cent {S T : Type} [Group S] [Group T] (e : S ≃* T) (x : S) :
-    Nat.card ↥(Subgroup.centralizer ({x} : Set S)) =
-      Nat.card ↥(Subgroup.centralizer ({e x} : Set T)) :=
-  (Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective).symm.trans
-    (congrArg (fun H : Subgroup T => Nat.card ↥H)
-      (CFSG.Quasithin.H13.Ch4.J4Blk.map_centralizer_singleton e x))
-
 private theorem k328dsc_perm {S : Type} [Group S] {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))}
     (e : S ≃* ↥P) {x : S} (hx : orderOf x = 3)
     (h : ∀ t ∈ P, orderOf t = 3 →
       ¬ 64 ∣ Nat.card ↥(P ⊓ Subgroup.centralizer ({t} : Set (Equiv.Perm (Fin n))))) :
     ¬ 64 ∣ Nat.card ↥(Subgroup.centralizer ({x} : Set S)) := by
-  rw [CFSG.RankThree.Native.card_centralizer_eq_inf_of_mulEquiv e x, inf_comm]
+  rw [card_centralizer_of_mulEquiv e x, inf_comm]
   exact h _ (e x).2 (by rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]; exact hx)
 
 private theorem k328dsc_conj {G : Type} [Group G] {P : Subgroup G} {g r : G} (hg : g ∈ P)
@@ -73,14 +68,6 @@ private theorem k328dsc_conj {G : Type} [Group G] {P : Subgroup G} {g r : G} (hg
   rw [CFSG.Sporadic.SmallOddCore.inf_centralizer_conj P hg r,
     Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective]
   exact h
-
-private theorem k328dsc_cent_zpowers {G : Type} [Group G] {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have key : ∀ g : G, Subgroup.centralizer ({g} : Set G) =
-      Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) := fun g => by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [key a, key b, h]
 
 private theorem k328dsc_m24
     {S : Type} [Group S] (h : IsSpor S .M24) {x : S} (hx : orderOf x = 3) :
@@ -142,9 +129,9 @@ private theorem k328dsc_ru
   let e' : S ≃* ↥CFSG.Sporadic.RuSchreier.ruP := e.trans CFSG.Sporadic.RuSchreier.ruEquivP
   obtain ⟨c, hc⟩ := CFSG.EvenSporadicStandard.RuStd.S2.exists_conj_ruThree (e' x)
     (by rw [MulEquiv.orderOf_eq]; exact hx)
-  have h1 := k328dsc_card_cent (MulAut.conj c) CFSG.EvenSporadicStandard.RuStd.S2.ruThreeX0
+  have h1 := card_centralizer_mulEquiv_ex (MulAut.conj c) CFSG.EvenSporadicStandard.RuStd.S2.ruThreeX0
   rw [MulAut.conj_apply, CFSG.EvenSporadicStandard.RuStd.S2.card_centralizer_ruThreeX0] at h1
-  rw [k328dsc_card_cent e' x, ← k328dsc_cent_zpowers hc, ← h1]
+  rw [card_centralizer_mulEquiv_ex e' x, ← centralizer_singleton_eq_of_zpowers_eq hc, ← h1]
   omega
 
 private theorem k328dsc_on
@@ -157,7 +144,7 @@ private theorem k328dsc_on
     (show orderOf (e' x) = 3 by rw [MulEquiv.orderOf_eq]; exact hx)
   have h1 := CFSG.RankThree.Native.card_centralizer_conj_eq CFSG.RankThree.Native.onThreeElt k⁻¹
   rw [inv_inv, hk, CFSG.RankThree.Native.card_centralizer_onThreeElt] at h1
-  rw [@k328dsc_card_cent S CFSG.Blueprint.NativeSporadic.ON _ Units.instGroup e' x, h1]
+  rw [@card_centralizer_mulEquiv_ex S CFSG.Blueprint.NativeSporadic.ON _ Units.instGroup e' x, h1]
   omega
 
 theorem k328det_sporCentData :
@@ -172,22 +159,13 @@ theorem k328det_sporCentData :
   · exact k328dsc_ru hS hx
   · exact k328dsc_on hS hx
 
-private theorem k328dj4c_open_of_quasisimple {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-private theorem k328dj4c_centEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (x : S) :
-    Nonempty (↥(Subgroup.centralizer ({x} : Set S)) ≃* ↥(Subgroup.centralizer ({e x} : Set T))) :=
-  ⟨((Subgroup.centralizer ({x} : Set S)).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (CFSG.Quasithin.H13.Ch4.J4Blk.map_centralizer_singleton e x))⟩
-
 private theorem k328dj4c_transport {S T : Type} [Group S] [Group T] (e : S ≃* T) {x : S}
     (hq : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({e x} : Set T)))
     (hc : Nat.card ↥(Subgroup.center ↥(Subgroup.centralizer ({e x} : Set T))) = 6) :
     CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({x} : Set S)) ∧
       Nat.card ↥(Subgroup.center ↥(Subgroup.centralizer ({x} : Set S))) = 6 := by
-  obtain ⟨eC⟩ := k328dj4c_centEquiv e x
-  refine ⟨isQuasisimple_of_mulEquiv' eC.symm hq, ?_⟩
+  obtain ⟨eC⟩ := tabMThree_mulEquiv_cent e x
+  refine ⟨GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eC.symm hq, ?_⟩
   rw [← hc]
   exact Nat.card_congr (Subgroup.centerCongr eC).toEquiv
 
@@ -202,16 +180,7 @@ theorem k328det_j4CentData :
   have hφx : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
   obtain ⟨hq, hc, -⟩ := CFSG.Quasithin.H13.Ch4.J4Blk.centralizer_of_orderOf_three hφx
   exact @k328dj4c_transport S ↥CFSG.Sporadic.J4.J _ (Subgroup.toGroup _) φ x
-    (k328dj4c_open_of_quasisimple hq) hc
-
-private theorem k328dj4x_isQuasisimple_of_open {Q : Type} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have : Group.IsPerfect Q := ⟨h.1⟩
-  have := h.2.toNontrivial
-  exact Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q) ⟨⟨hcon⟩⟩
+    (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq) hc
 
 private theorem k328dj4x_exists_gen {S : Type} [Group S] [Finite S] {Z : Subgroup S}
     (hZ : Nat.card Z = 3) :
@@ -251,8 +220,8 @@ theorem k328det_j4Excluded :
   obtain ⟨z, hzo, hC⟩ := k328dj4x_exists_gen hZ
   obtain ⟨hCq, hC6⟩ := hcent S hS z hzo
   rw [hC] at hXC hsub
-  rcases CFSG.CGT.PushingUpLit.CGT6.isSubnormal_le_center_or_eq_top_of_quasisimple
-      (k328dj4x_isQuasisimple_of_open hCq) hsub with hle | htop
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple'
+      (Quasithin.E2.isQuasisimple_of_open hCq) hsub with hle | htop
   · exact k328dj4x_false_of_central hXC hle hq.1 hcen
   · have hXeq : X = Subgroup.centralizer ({z} : Set S) :=
       le_antisymm hXC (Subgroup.subgroupOf_eq_top.1 htop)

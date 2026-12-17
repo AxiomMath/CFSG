@@ -11,12 +11,6 @@ open Certificates.DepED4Low Certificates.TwoDepSmall Certificates.DepASmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nEE_dot_add {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v + w) = ggDepAdot a v + ggDepAdot a w := by
-  rw [← l05nL6_form_apply a (v + w), map_add, l05nL6_form_apply a v, l05nL6_form_apply a w]
-
-private lemma l05nEE_two_cast : (2 : ZMod 3) = (-1 : ZMod 3) := by decide
-
 private lemma l05nEE_tgt_cast {c c0 : Fin 6} :
     (if c = c0 then (-1 : ZMod 3) else 0) =
       ((if c.val = c0.val then 2 else 0 : ℕ) : ZMod 3) := by
@@ -26,30 +20,6 @@ private lemma l05nEE_tgt_cast {c c0 : Fin 6} :
   · have hne : ¬ c.val = c0.val := fun hh => h (Fin.ext hh)
     rw [ite_eq_right h, ite_eq_right hne]
     simp
-
-private lemma l05nEE_det_of_kernel {p : ℕ} [Fact p.Prime]
-    (a1x a1z a2x a2z lam mu : ZMod p) (hlm : lam ≠ 0 ∨ mu ≠ 0)
-    (h1 : lam * a1x + mu * a1z = 0) (h2 : lam * a2x + mu * a2z = 0) :
-    a1x * a2z = a1z * a2x := by
-  have hD1 : lam * (a1x * a2z - a1z * a2x) = 0 := by
-    have h : a2z * (lam * a1x + mu * a1z) - a1z * (lam * a2x + mu * a2z) = 0 := by
-      rw [h1, h2, mul_zero, mul_zero, sub_zero]
-    have heq : lam * (a1x * a2z - a1z * a2x) =
-        a2z * (lam * a1x + mu * a1z) - a1z * (lam * a2x + mu * a2z) := by
-      ring
-    rw [heq, h]
-  have hD2 : mu * (a1x * a2z - a1z * a2x) = 0 := by
-    have h : a1x * (lam * a2x + mu * a2z) - a2x * (lam * a1x + mu * a1z) = 0 := by
-      rw [h2, h1, mul_zero, mul_zero, sub_zero]
-    have heq : mu * (a1x * a2z - a1z * a2x) =
-        a1x * (lam * a2x + mu * a2z) - a2x * (lam * a1x + mu * a1z) := by
-      ring
-    rw [heq, h]
-  have hD : a1x * a2z - a1z * a2x = 0 := by
-    rcases hlm with hl | hm
-    · exact (mul_eq_zero.mp hD1).resolve_left hl
-    · exact (mul_eq_zero.mp hD2).resolve_left hm
-  exact sub_eq_zero.mp hD
 
 theorem ggDepELEnc1 (c0 : Fin 6) (_hc0 : GGDepED4Leaf c0) (ha αa : GGDepAE 3 6)
     (hpair : GGDepELPairs1 c0 ha αa) (hdot : ggDepAdot αa ha = 2)
@@ -208,11 +178,11 @@ theorem ggDepELEnc2 (c c' : Fin 6) (_hc : GGDepED4Leaf c) (_hc' : GGDepED4Leaf c
       ggDepELNZ_toZ]
   have h1' : lam * ggDepAdot αa1 ggDepELx + mu * ggDepAdot αa1 ggDepELz = 0 := by
     have h := h1
-    rw [l05nEE_dot_add, l05nL6_dot_smul, l05nL6_dot_smul] at h
+    rw [l05nNA_dot_add, l05nNB_dot_smul, l05nNB_dot_smul] at h
     exact h
   have h2' : lam * ggDepAdot αa2 ggDepELx + mu * ggDepAdot αa2 ggDepELz = 0 := by
     have h := h2
-    rw [l05nEE_dot_add, l05nL6_dot_smul, l05nL6_dot_smul] at h
+    rw [l05nNA_dot_add, l05nNB_dot_smul, l05nNB_dot_smul] at h
     exact h
   have hdet_zmod : ggDepAdot αa1 ggDepELx * ggDepAdot αa2 ggDepELz =
       ggDepAdot αa1 ggDepELz * ggDepAdot αa2 ggDepELx :=

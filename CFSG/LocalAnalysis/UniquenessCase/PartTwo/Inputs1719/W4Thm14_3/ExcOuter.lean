@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.SmithB42L2L32
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2Fac
 public import CFSG.Quasithin.Background.SmithB45L2Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -149,14 +152,14 @@ private theorem exists_not_commute_of_mem_normalizer {F : Type} [Field F] [Finty
       (Subgroup.zpowers_le.mpr huNorm) (fun h => huNotL (h (Subgroup.mem_zpowers u)))
   have hs3 : s = 3 := by omega
   have ha'2 : a' * a' = 1 := by
-    rcases CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac.eq_one_or_eq_of_mem_zpowers
+    rcases mem_zpowers_involution
       hu2 ha'A with h | h
     · exfalso
       exact ha'L (h ▸ Subgroup.one_mem _)
     · rw [h]
       exact hu2
   have ha'u : a' = u := by
-    rcases CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac.eq_one_or_eq_of_mem_zpowers
+    rcases mem_zpowers_involution
       hu2 ha'A with h | h
     · exfalso
       exact ha'L (h ▸ Subgroup.one_mem _)

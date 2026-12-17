@@ -96,7 +96,7 @@ theorem native_linear_half_dim_eq_of_card_bstar {n : ℕ}
         3 ^ (n - 1) := by
       rw [Subgroup.card_map_of_injective (MulAut.congr ξ).injective, hAr]
     rw [map_range_ggGamma_of_split_model ξ hN hker hsplit,
-      Subgroup.card_map_of_injective (CFSG.mulAut_conj_injective hcenter)] at hc
+      Subgroup.card_map_of_injective (conj_injective_of_center_bot hcenter)] at hc
     exact hc
   have hsc := selfCentralizing_torus_of_split_model ξ hker hsplit hBstar
   obtain ⟨f, Φ, hf, -, hdim, -⟩ :=

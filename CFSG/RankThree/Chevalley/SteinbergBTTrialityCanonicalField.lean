@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.EvenTrialityCanonicalFieldCentralizer
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -20,9 +22,9 @@ theorem triality_canonical_field_facts {ℓ d m : ℕ} (hℓ : ℓ.Prime) (hd : 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       hpos hK
   have hσfr : σ = fr ^ (d * m) := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr]
   have hδfr : δ = fr ^ (3 * d) := RingEquiv.ext fun c => by
-    rw [hδ, ringAut_pow_apply_of_frobenius hfr]
+    rw [hδ, pow_apply_eq_pow_of_frobenius hfr]
   have hσ3 : σ ^ 3 = 1 := by
     rw [hσfr, ← pow_mul, show d * m * 3 = 3 * d * m by ring, ← hord, pow_orderOf_eq_one]
   have hσord : orderOf σ = 3 := by
@@ -142,7 +144,7 @@ theorem triality_canonical_field_full_centralizer_and_pointwise_kernel {ℓ d m 
       rw [coe_fieldActor, ← hg']
       have hcomp : δ.toRingHom.comp (fixSubfield δ).subtype = (fixSubfield δ).subtype :=
         RingHom.ext fun x => x.2
-      rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
     · intro h
       rw [← htw, mem_twistedFixedGroup_iff_twistHom]
       refine ⟨hCadj g.2, ?_⟩
@@ -217,14 +219,14 @@ theorem triality_canonical_field_full_centralizer_and_pointwise_kernel {ℓ d m 
         MulAut.conj g * (fieldActor σ δ * fieldActor σ φ) := by
       calc MulAut.conj (fieldActor σ δ g) * (fieldActor σ δ * fieldActor σ φ) =
           fieldActor σ δ * (MulAut.conj g * fieldActor σ φ) := by
-            rw [← mul_assoc, ← mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * fieldActor σ φ * fieldActor σ δ := hβδ
         _ = MulAut.conj g * (fieldActor σ δ * fieldActor σ φ) := by rw [mul_assoc, hcommδ]
     exact (hmemJ g).2 (hinj (mul_right_cancel e1))
   have hNδ : trialityFieldInner σ δ ≤ Subgroup.centralizer {fieldActor σ δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   refine ⟨hδ₀ord, fun c => by rw [mem_fixSubfield, hδ], hk, coe_fixSubfieldRestrict σ δ, hord,
     hJC, ?_, hsimpleJ, hncJ,
@@ -254,7 +256,7 @@ theorem triality_canonical_field_full_centralizer_and_pointwise_kernel {ℓ d m 
         _ = (g : MulAut C) (fieldActor σ δ j) := rfl
         _ = (g : MulAut C) j := by rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     obtain ⟨hβδ, hβN⟩ := Subgroup.mem_inf.1 hβ
     obtain ⟨⟨g, φ⟩, hgφ, -⟩ := hNF β
@@ -266,7 +268,7 @@ theorem triality_canonical_field_full_centralizer_and_pointwise_kernel {ℓ d m 
       have h1 : MulAut.conj j * β = β * MulAut.conj j :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β j) = MulAut.conj j := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       exact hinj h2
     obtain ⟨g', hg', hgg'⟩ := hgJ
     have hid : MulAut.conj (⟨g', hg'⟩ : graphFixedRootGroup TwistTag.D4 (fixSubfield δ)

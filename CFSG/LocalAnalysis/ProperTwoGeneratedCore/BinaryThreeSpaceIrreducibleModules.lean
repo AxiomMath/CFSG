@@ -193,7 +193,7 @@ variable {k G W : Type*} [Field k] [Monoid G] [AddCommGroup W] [Module k W]
 theorem quotient_isIrreducible {A B : Subrepresentation ρ} (hAB : A < B)
     (hcov : ∀ C : Subrepresentation ρ, A < C → ¬C < B) :
     (inSubrep A B).quotient.IsIrreducible := by
-  obtain ⟨x, hxB, hxA⟩ := IsConcreteLE.exists_of_lt hAB
+  obtain ⟨x, hxB, hxA⟩ := exists_mem_notMem_of_lt hAB
   refine { exists_pair_ne := ⟨⊥, ⊤, bot_ne_top_of_ne_zero _
     (m := Submodule.Quotient.mk (⟨x, hxB⟩ : B.toSubmodule)) ?_⟩, eq_bot_or_eq_top := fun R => ?_ }
   · rw [Ne, Submodule.Quotient.mk_eq_zero]

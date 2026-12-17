@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanH46ZQ
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H.L3Nine CFSG.Quasithin.H.SU
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [CharP K 2] in
-private theorem tdPowFour (hK : Nat.card K = (2 ^ 1) ^ 2) (x : K) : x ^ 4 = x := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    norm_num
-  have h := FiniteField.pow_card x
-  rwa [hc] at h
 
 omit [CharP K 2] in
 private theorem tdOmega (hK : Nat.card K = (2 ^ 1) ^ 2) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
@@ -44,22 +35,6 @@ private theorem tdOmega (hK : Nat.card K = (2 ^ 1) ^ 2) : ∃ ω : K, ω ^ 2 + �
   · exact absurd (sub_eq_zero.mp h) hω1
   · exact ⟨ω, h⟩
 
-private theorem tdMem4 (hK : Nat.card K = (2 ^ 1) ^ 2) {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) (x : K) : x = 0 ∨ x = 1 ∨ x = ω ∨ x = ω + 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h4 := tdPowFour hK x
-  have hprod : x * (x + 1) * (x ^ 2 + x + 1) = 0 := by
-    linear_combination h4 + (x + x ^ 3 + x ^ 2) * h2
-  rcases mul_eq_zero.mp hprod with h | h
-  · rcases mul_eq_zero.mp h with h' | h'
-    · exact Or.inl h'
-    · exact Or.inr (Or.inl (by linear_combination h' - h2))
-  · have hfac : (x - ω) * (x - (ω + 1)) = 0 := by
-      linear_combination h - (ω * x + x + 1) * h2 + hω
-    rcases mul_eq_zero.mp hfac with h' | h'
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.mp h')))
-    · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.mp h')))
-
 theorem trace_dual (hK : Nat.card K = (2 ^ 1) ^ 2) (e : K → K)
     (hadd : ∀ a b, e (a + b) = e a + e b) (hF2 : ∀ a, e a = 0 ∨ e a = 1) :
     ∃ s : K, ∀ c : K, e c = s * bar 1 c + bar 1 s * c := by
@@ -75,7 +50,7 @@ theorem trace_dual (hK : Nat.card K = (2 ^ 1) ^ 2) (e : K → K)
   have hadd' : e (ω + 1) = e ω + e 1 := hadd ω 1
   simp only [hbar]
   rcases hF2 ω with ha | ha <;> rcases hF2 1 with hb | hb <;>
-    rcases tdMem4 hK hω c with rfl | rfl | rfl | rfl <;>
+    rcases irrH_mem_four hK hω c with rfl | rfl | rfl | rfl <;>
     simp only [e0, hadd', ha, hb] <;>
     grind
 

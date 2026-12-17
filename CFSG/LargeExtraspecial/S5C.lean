@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S4FiveW
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,9 +68,9 @@ theorem eq_one_or_eq_of_forall (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     have hla : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) :=
       (mem_fixSub S).mp (by rw [H.fixSub_eq]; exact Submodule.mem_span_singleton_self _) l hl
     have hlt : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (T y') = T ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) y') := by
-      rw [hT, ← coe_mul_apply, ← coe_mul_apply, Lbar_comm S haQ hl ht]
+      rw [hT, ← coe_mul_apply, ← coe_mul_apply, Setting.Lbar_comm S haQ hl ht]
     have hlτ : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (U y') = U ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) y') := by
-      rw [hU, ← coe_mul_apply, ← coe_mul_apply, Lbar_comm S haQ hl hτL]
+      rw [hU, ← coe_mul_apply, ← coe_mul_apply, Setting.Lbar_comm S haQ hl hτL]
     have hd : T ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) y' - y') = (l : S.Qt ≃ₗ[ZMod 2] S.Qt) y' - y' := by
       rw [map_sub, ← hlt, show T y' = y' + S.cl (g * S.z * g⁻¹) by rw [← hy']; abel, map_add,
         hla]
@@ -132,7 +133,7 @@ theorem eq_one_or_eq_of_forall (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
       exact this
     have := K.add_mem hk (hKW _ hxk)
     rwa [add_sub_cancel] at this
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left
     refine Subtype.ext (LinearEquiv.ext fun x => ?_)
     have := hKtop x

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedB
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieOpMbar
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataAt
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -58,7 +59,7 @@ theorem D1CaseTwoDataAt.isCyclic_d1MapPCore (hd : D1CaseTwoDataAt p P M H R Rbar
     IsCyclic (d1MapPCore p M H) := by
   have hp := hd.cfg.red.prime
   by_contra hnc
-  have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp hd.cfg.red.ne_two
+  have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hd.cfg.red.ne_two
     (Rbar.isPGroup.to_le (hVC.trans inf_le_left)) hnc
   have h1 := hd.cfg.red.pRank_inf_centralizer_le_one_of_not_le hL hLX₀
   have h3 := PreuniquenessRankFour.Helpers.pRank_mono p hp hVC

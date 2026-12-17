@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Fischer.HexadStab
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -331,8 +332,6 @@ theorem rhoQ_qv
 theorem linQ_lt : ∀ i < 3, ∀ m < 32, linQ i m < 32 := by decide +kernel
 
 theorem linQ_two_pow : ∀ i < 3, ∀ t < 5, linQ i (2 ^ t) = matQ i t := by decide +kernel
-
-theorem two_pow_lt_32 : ∀ t : Fin 5, 2 ^ (t : ℕ) < 32 := by decide
 
 theorem rhoQ_bQ
     (i : Fin 3) (t : Fin 5) :

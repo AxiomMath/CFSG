@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Shape
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Lift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -102,17 +103,6 @@ theorem isThreeCycle_altLift {m n : ℕ} (ι : Fin m ↪ Fin n) {σ : alternatin
   rw [coe_altLift, viaEmbedding]
   convert hσ using 1
   convert cycleType_extendDomain (Equiv.ofInjective ι.1 ι.2) (g := (σ : Perm (Fin m)))
-
-theorem exists_isThreeCycle {m : ℕ} (hm : 3 ≤ m) :
-    ∃ σ : alternatingGroup (Fin m), (σ : Perm (Fin m)).IsThreeCycle := by
-  set a : Fin m := ⟨0, by omega⟩
-  set b : Fin m := ⟨1, by omega⟩
-  set c : Fin m := ⟨2, by omega⟩
-  have hab : a ≠ b := by simp [a, b, Fin.ext_iff]
-  have hac : a ≠ c := by simp [a, c, Fin.ext_iff]
-  have hbc : b ≠ c := by simp [b, c, Fin.ext_iff]
-  have h3 := isThreeCycle_swap_mul_swap_same hab hac hbc
-  exact ⟨⟨_, h3.mem_alternatingGroup⟩, h3⟩
 
 section Dichotomy
 

@@ -12,14 +12,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] [Finite G] {a z : G}
 
-omit [Finite G] in
-private lemma gamma_inf_Gxy_Gxyz_le_Gxyz (a b y t : G) :
-    Gxy a y ⊓ Gxyz b y t ≤ Gxyz a y t := by
-  intro g hg
-  rw [Subgroup.mem_inf] at hg
-  rw [mem_Gxyz] at hg ⊢
-  exact ⟨(mem_Gxy.mp hg.1).1, hg.2.2⟩
-
 theorem gamma_inv_fourB (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4B a a)
     (ht : t ∈ orb2A a y) : ∃ s : G, orderOf s = 2 ∧ s ∈ Gxyz a y t := by
   obtain ⟨-, hbm⟩ := H.sq_mem_orb2A (IsConj.refl a) hy
@@ -28,7 +20,7 @@ theorem gamma_inv_fourB (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4B a a)
   have hyb : y ∈ orb2A a b := H.orb2A_symm hy.1 hbm.2
   have hab : a * b = b * a := H.comm_of_orb2A (IsConj.refl a) hbm.1
   have hyb_comm : y * b = b * y := H.comm_of_orb2A hy.1 hbm.2
-  have hyb' : y ∈ orb2A b b := (gamma_orb2A_eq hbA b).symm ▸ hyb
+  have hyb' : y ∈ orb2A b b := (AutGamma.orb2A_rep hbA b).symm ▸ hyb
   have hXZ : Gxy a y ≤ Gxy b y := by
     intro g hg
     rw [mem_Gxy] at hg ⊢
@@ -55,7 +47,7 @@ theorem gamma_inv_fourB (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4B a a)
       ⟨mem_Gx.mpr hab, mem_Gx.mpr hyb_comm, mem_Gx.mpr hcomm⟩⟩
   · obtain ⟨s, hs, hso⟩ :=
       gamma_seg27_S6_S6 (L := Gxy a y) (L' := Gxyz b y t) H hbA hyb hXZ hS6a hY hS6'
-    exact ⟨s, hso, gamma_inf_Gxy_Gxyz_le_Gxyz a b y t hs⟩
+    exact ⟨s, hso, invFourACount_inf_leq a b y t hs⟩
   · have hlt : Nat.card ↥(Gxy b y) <
         Nat.card ↥(Gxy a y) * Nat.card ↥(Gxyz b y t) := by
       rw [hcard_b, hcard_a, hcard64]
@@ -66,9 +58,9 @@ theorem gamma_inv_fourB (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4B a a)
     obtain ⟨s, hs, hso⟩ :=
       gamma_exists_inv_of_card_lt (X := Gxy a y) (Y := Gxyz b y t) (Z := Gxy b y)
         hXZ hY hlt (k := 5) hk
-    exact ⟨s, hso, gamma_inf_Gxy_Gxyz_le_Gxyz a b y t hs⟩
+    exact ⟨s, hso, invFourACount_inf_leq a b y t hs⟩
   · obtain ⟨s, hs, hso⟩ :=
       gamma_seg27_S5b_S6 (L := Gxy a y) H hbA hyb hc hc3 hXZ hS6a
-    exact ⟨s, hso, gamma_inf_Gxy_Gxyz_le_Gxyz a b y t ⟨hs.2, hle hs.1⟩⟩
+    exact ⟨s, hso, invFourACount_inf_leq a b y t ⟨hs.2, hle hs.1⟩⟩
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

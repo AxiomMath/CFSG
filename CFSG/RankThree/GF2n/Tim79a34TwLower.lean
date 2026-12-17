@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34TwDefs
 public import CFSG.RankThree.GF2n.Tim79a34SpFacts
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.Tr
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem twl_gf2 (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  have key : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases key (GaloisField.equivZmodP 2 c) with h | h
-  · left
-    apply (GaloisField.equivZmodP 2).injective
-    rw [h, map_zero]
-  · right
-    apply (GaloisField.equivZmodP 2).injective
-    rw [h, map_one]
 
 theorem twl_unit_ne_zero {n : ℕ} (i : Fin n ⊕ Fin n) :
     (Pi.single i (1 : GaloisField 2 1) : Fin n ⊕ Fin n → GaloisField 2 1) ≠ 0 := by
@@ -54,7 +46,7 @@ theorem twl_trans_cases {n : ℕ} {v : Fin n ⊕ Fin n → GaloisField 2 1}
     {t : StatedSp n (GaloisField 2 1)} (ht : t ∈ T) :
     t = 1 ∨ SpExtras.mat n (GaloisField 2 1) t = CaseM.spTrans v 1 := by
   obtain ⟨c, hc⟩ := (hT.1 t).1 ht
-  rcases twl_gf2 c with rfl | rfl
+  rcases gf2_eq_zero_or_one c with rfl | rfl
   · left
     apply SpExtras.mat_injective
     rw [hc, ModelRank.spTrans_zero, map_one]
@@ -82,9 +74,6 @@ theorem twl_spForm_one {n : ℕ} (i : Fin n ⊕ Fin n) :
     simp
   · rw [Sum.swap_inr, twl_spForm_inl]
     simp [CharTwo.neg_eq]
-
-theorem twl_swap_ne {n : ℕ} (i : Fin n ⊕ Fin n) : Sum.swap i ≠ i := by
-  rcases i with j | j <;> simp
 
 theorem twl_imgZ_conj_gen {V H : Subgroup G} (hVH : V ≤ H) (S : Subgroup G) (y : G)
     (hyX : y ∈ xOf V H) :
@@ -133,7 +122,7 @@ theorem twl_member {V H : Subgroup G} (hVH : V ≤ H) {n : ℕ}
     exact hTa.conjSub g
   obtain ⟨h, hh⟩ := xToZ_surjective hVH (Φ g)
   refine ⟨h, _, hTx, ?_⟩
-  rw [imgZ_conj hVH h, hh, ← ModelRank.conjSub_map Φ T g, hT]
+  rw [imgZ_conj hVH h, hh, ← CaseH.conjSub_map Φ T g, hT]
   rfl
 
 theorem twl_commute {M Q P V H : Subgroup G} [Finite G] (hc : MinCex M V Q P H) {n : ℕ}
@@ -282,10 +271,10 @@ theorem twistedWLower_holds : TwistedWLowerStatement := by
     fun i => twl_member hVH Φ hd.trans hd.map_eq hd.ne_zero (twl_unit_ne_zero i)
   choose hh TT hTT hEq using hmem
   obtain ⟨v₀, hv₀V, hv₀W⟩ : ∃ v ∈ V, v ∉ wOf V H :=
-    IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+    not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hXH : ∀ i, (hh i : G) ∈ H := fun i => xOf_le_H hVH (hh i).2
   have hUW : ∀ i, conjSubgroup (hh i : G) (wOf V H) = wOf V H := fun i =>
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr (H_le_normalizer_wOf V H (hXH i))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H_le_normalizer_wOf V H (hXH i))
   have hyH : ∀ i, (hh i : G) * v₀ * (hh i : G)⁻¹ ∈ H := fun i =>
     H.mul_mem (H.mul_mem (hXH i) (hVH hv₀V)) (H.inv_mem (hXH i))
   have hyU : ∀ i, (hh i : G) * v₀ * (hh i : G)⁻¹ ∈ conjSubgroup (hh i : G) V := fun i => by
@@ -314,7 +303,7 @@ theorem twistedWLower_holds : TwistedWLowerStatement := by
     rw [twl_D_eq_one_iff] at hD
     by_contra hx1
     have hx1' : (x : G) ≠ 1 := fun h => hx1 (Subtype.ext h)
-    exact twl_noCommute hc hs.data Φ hΦ (twl_swap_ne i) (twl_spForm_one i) (hTT i)
+    exact twl_noCommute hc hs.data Φ hΦ (swap_ne_self i) (twl_spForm_one i) (hTT i)
       (hTT (Sum.swap i)) (hEq i) (hEq (Sum.swap i)) (hyU i) (hyW i) hx.1 hx1' hD
   have hA : ∀ i : Fin n ⊕ Fin n,
       Nat.card ↥((conjSubgroup (hh i : G) V ⊓ wOf V H).subgroupOf (wOf V H)) =
@@ -322,7 +311,7 @@ theorem twistedWLower_holds : TwistedWLowerStatement := by
     intro i
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (inf_le_right : conjSubgroup (hh i : G) V ⊓ wOf V H ≤ wOf V H)).toEquiv,
-      ← CFSG.RankThree.GF2n.card_conjSubgroup (hh i : G) (V ⊓ wOf V H),
+      ← Stroth80.natCard_conjSubgroup (hh i : G) (V ⊓ wOf V H),
       CFSG.RankThree.GF2n.conjSubgroup_inf, hUW i]
   have key : ∏ i : Fin n ⊕ Fin n,
       Nat.card ↥((conjSubgroup (hh i : G) V ⊓ wOf V H).subgroupOf (wOf V H)) ≤

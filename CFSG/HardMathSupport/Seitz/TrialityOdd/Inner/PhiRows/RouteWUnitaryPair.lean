@@ -19,54 +19,9 @@ section Inj
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem conjSLn_injective (M : GL (Fin n) K) : Function.Injective (conjSLn M) := by
-  intro A B h
-  have := congrArg (conjSLn M⁻¹) h
-  refine Subtype.ext ?_
-  have e := congrArg (fun X : SL(n, K) => (X : Matrix (Fin n) (Fin n) K)) this
-  simp only [coe_conjSLn] at e
-  have h1 : (↑M⁻¹ : Matrix (Fin n) (Fin n) K) * (M : Matrix (Fin n) (Fin n) K) = 1 := M.inv_mul
-  have key : ∀ X : Matrix (Fin n) (Fin n) K,
-      (↑M⁻¹ : Matrix (Fin n) (Fin n) K) * ((M : Matrix (Fin n) (Fin n) K) * X *
-        (↑M⁻¹ : Matrix (Fin n) (Fin n) K)) * (↑(M⁻¹)⁻¹ : Matrix (Fin n) (Fin n) K) = X := by
-    intro X
-    have : ((M⁻¹)⁻¹ : GL (Fin n) K) = M := inv_inv M
-    rw [this]
-    calc (↑M⁻¹ : Matrix (Fin n) (Fin n) K) * ((M : Matrix (Fin n) (Fin n) K) * X *
-          (↑M⁻¹ : Matrix (Fin n) (Fin n) K)) * (M : Matrix (Fin n) (Fin n) K)
-        = ((↑M⁻¹ : Matrix (Fin n) (Fin n) K) * M) * X * ((↑M⁻¹ : Matrix (Fin n) (Fin n) K) * M) := by
-          simp only [Matrix.mul_assoc]
-      _ = X := by rw [h1, Matrix.one_mul, Matrix.mul_one]
-  rw [key, key] at e
-  exact e
-
 end Inj
 
 section Card
-
-theorem card_SL2_field (F : Type) [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, Fin.prod_univ_two]
-  have hq : 2 ≤ Nat.card F := by
-    have := Nat.card_pos (α := F)
-    have h2 : 2 ≤ Nat.card F := by
-      have : Nontrivial F := inferInstance
-      exact Nat.succ_le_of_lt (Finite.one_lt_card)
-    exact h2
-  obtain ⟨m, hm⟩ : ∃ m, Nat.card F = m + 1 := ⟨Nat.card F - 1, by omega⟩
-  rw [hm]
-  have hsq : (m + 1) ^ 2 = m * (m + 2) + 1 := by ring
-  have h1 : (m + 1) ^ 2 - 1 = m * (m + 2) := by omega
-  have h2 : (m + 1) ^ 2 - (m + 1) = m * (m + 1) := by
-    have : (m + 1) ^ 2 = m * (m + 1) + (m + 1) := by ring
-    omega
-  have hm0 : 0 < m := by omega
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, Nat.add_sub_cancel]
-  rw [h1, h2, show m * (m + 2) * (m * (m + 1)) = (m * (m + 2) * (m + 1)) * m by ring,
-    Nat.mul_div_cancel _ hm0]
-  ring
 
 end Card
 

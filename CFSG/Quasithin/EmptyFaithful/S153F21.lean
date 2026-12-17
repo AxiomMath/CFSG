@@ -75,7 +75,7 @@ theorem input15321Rest_of_named_inputs (hcover : AsA36NoOddCover) (h37 : A37ForS
   have hLI : L ∈ cComp I := mem_cComp_of_mem_cComp_thompsonJ hLc
   have hLle : L ≤ I := le_of_mem_cComp hLI
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
   have hYI : Yp ≤ I := le_sup_left.trans hI.1.1
   have hYM : Yp ≤ M ⊓ I := hF.norm_eq ▸ le_inf hYI Subgroup.le_normalizer
   have hS3 := h36 G T Mc M V₁ V₂ Yp t hh c.ctx.rank I hI

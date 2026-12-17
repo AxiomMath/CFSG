@@ -18,7 +18,7 @@ theorem false_of_lieOrd_char_three {S : Type} [Group S] [Finite S] {t : StatedLi
     {n f : ℕ} (hadm : StatedLieAdmissible t n 3 f) (hcard : Nat.card S = lieOrd t n (3 ^ f))
     (h3 : (Nat.card S).factorization 3 ≤ 4) (hdvd : 44352000 ∣ Nat.card S) : False := by
   have hpos : 0 < Nat.card S := Nat.card_pos
-  have hlt := lieOrd_lt_hs_of_char_three hadm (lieMin_le_of_admissible hadm)
+  have hlt := lieOrd_lt_hs_of_char_three hadm (StandardType.FF81.CatQ1.lieMin_le_of_admissible hadm)
     (hcard ▸ h3) (hcard ▸ hpos.ne')
   have hle := Nat.le_of_dvd hpos hdvd
   rw [← hcard] at hlt

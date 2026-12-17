@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.OrthCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -240,13 +241,6 @@ section Models
 
 variable {K : Type} [Field K] [Finite K] [CharP K 5]
 
-omit [Finite K] in
-theorem two_ne_zero_of_char_five : (2 : K) ≠ 0 := by
-  intro h
-  have h5 : (5 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 5
-  have h1 : (1 : K) = 0 := by linear_combination h5 - 2 * h
-  exact one_ne_zero h1
-
 theorem pomegaPlus_involution {n : ℕ} (hn : 4 ≤ n)
     (z : StatedProj (StatedOmega (StatedQuadPlus n K))) (hz1 : z ≠ 1) (hz2 : z * z = 1) :
     (∃ Φ : C55 →* StatedProj (StatedOmega (StatedQuadPlus n K)), Function.Injective Φ ∧
@@ -254,7 +248,7 @@ theorem pomegaPlus_involution {n : ℕ} (hn : 4 ≤ n)
     (∃ X Y : StatedProj (StatedOmega (StatedQuadPlus n K)), X ^ 5 = 1 ∧ Y ^ 5 = 1 ∧
       Commute ⁅Y, X⁆ X ∧ Commute ⁅Y, X⁆ Y ∧ ⁅Y, X⁆ ≠ 1 ∧ z * X * z⁻¹ = X⁻¹) :=
   orth_involution (Splus n K) (Splus_symm n K) (Splus_nd n K)
-    (Splus_quad n K two_ne_zero_of_char_five)
+    (Splus_quad n K two_ne_zero_F)
     (by simp only [Fintype.card_sum, Fintype.card_fin]; omega) z hz1 hz2
 
 theorem pomegaOdd_involution {n : ℕ} (hn : 3 ≤ n)
@@ -263,8 +257,8 @@ theorem pomegaOdd_involution {n : ℕ} (hn : 3 ≤ n)
       ∀ u : C55, z * Φ u * z⁻¹ = (Φ u)⁻¹) ∨
     (∃ X Y : StatedProj (StatedOmega (StatedQuadOdd n K)), X ^ 5 = 1 ∧ Y ^ 5 = 1 ∧
       Commute ⁅Y, X⁆ X ∧ Commute ⁅Y, X⁆ Y ∧ ⁅Y, X⁆ ≠ 1 ∧ z * X * z⁻¹ = X⁻¹) :=
-  orth_involution (Sodd n K) (Sodd_symm n K) (Sodd_nd n K two_ne_zero_of_char_five)
-    (Sodd_quad n K two_ne_zero_of_char_five)
+  orth_involution (Sodd n K) (Sodd_symm n K) (Sodd_nd n K two_ne_zero_F)
+    (Sodd_quad n K two_ne_zero_F)
     (by simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]; omega) z hz1 hz2
 
 theorem pomegaMinus_involution {n : ℕ} (hn : 4 ≤ n) {b c : K} (hbc : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
@@ -274,8 +268,8 @@ theorem pomegaMinus_involution {n : ℕ} (hn : 4 ≤ n) {b c : K} (hbc : ∀ s :
     (∃ X Y : StatedProj (StatedOmega (StatedQuadMinus n K b c)), X ^ 5 = 1 ∧ Y ^ 5 = 1 ∧
       Commute ⁅Y, X⁆ X ∧ Commute ⁅Y, X⁆ Y ∧ ⁅Y, X⁆ ≠ 1 ∧ z * X * z⁻¹ = X⁻¹) :=
   orth_involution (Sminus n K b c) (Sminus_symm n K b c)
-    (Sminus_nd n K b c two_ne_zero_of_char_five hbc)
-    (Sminus_quad n K b c two_ne_zero_of_char_five)
+    (Sminus_nd n K b c two_ne_zero_F hbc)
+    (Sminus_quad n K b c two_ne_zero_F)
     (by simp only [Fintype.card_sum, Fintype.card_fin]; omega) z hz1 hz2
 
 end Models

@@ -23,7 +23,7 @@ private theorem exists_sylow_quotient_bot_not_normal {S : Type} [Group S] [Finit
   classical
   let tj : Subgroup ↥J := (T : Subgroup S).subgroupOf J
   have htjP : IsPGroup 2 ↥tj :=
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow T).2.1.of_equiv
+    (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow T).2.1.of_equiv
       (Subgroup.subgroupOfEquivOfLe hTJ).symm
   have htjidx : ¬ 2 ∣ tj.index := by
     rw [show tj.index = T.relIndex J from rfl]
@@ -118,7 +118,7 @@ theorem hasLeviDataX_of_overgroupOrder96 {S : Type} [Group S] [Finite S]
   have hTJ : (T : Subgroup S) ≤ J :=
     (Subgroup.le_normalizer (H := (T : Subgroup S))).trans hTN.le
   have h96J : Nat.card ↥J ∣ 96 :=
-    h96 T J (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow T) hTJ hJne
+    h96 T J (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow T) hTJ hJne
   obtain ⟨T₀, hT₀⟩ := exists_sylow_quotient_bot_not_normal T hTJ hTN
   have h96q : Nat.card (↥J ⧸ (⊥ : Subgroup ↥J)) ∣ 96 := by
     rwa [Nat.card_congr QuotientGroup.quotientBot.toEquiv]

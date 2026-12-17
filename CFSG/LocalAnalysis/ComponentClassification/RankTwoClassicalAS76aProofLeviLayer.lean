@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.LayerGen
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviProj
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LangRank
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 

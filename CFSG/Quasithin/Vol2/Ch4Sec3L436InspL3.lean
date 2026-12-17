@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Par
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,13 +79,6 @@ theorem aut_proj_one (A : GL (Fin 3) F) (σ : F ≃+* F) (g : SpecialLinearGroup
   rw [pow_one, MulAut.mul_apply, MulAut.mul_apply, LinearFlag.dualAut_proj,
     LinearFlag.fieldAut_proj, LinearFlag.conjAut_proj]
 
-theorem three_ne_zero [CharP F 2] : (3 : F) ≠ 0 := by
-  have h : (3 : F) = 1 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    linear_combination h2
-  rw [h]
-  exact one_ne_zero
-
 theorem conj_eq_of_proj [CharP F 2] (A : GL (Fin 3) F) {a b c d : Fin 3} (hab : a ≠ b)
     (hcd : c ≠ d) (s t : F) {x : SpecialLinearGroup (Fin 3) F}
     (hx : (x : Matrix (Fin 3) (Fin 3) F) =
@@ -99,7 +94,7 @@ theorem conj_eq_of_proj [CharP F 2] (A : GL (Fin 3) F) {a b c d : Fin 3} (hab : 
   have h0 : Matrix.trace ((tv hab t : SpecialLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) ≠ 0 := by
     rw [coe_tv, trace_transvection hab]
-    exact three_ne_zero
+    exact three_ne_zero_char_two
   have he := eq_of_proj_eq hp htr h0
   rw [hx, coe_tv] at he
   rw [← he, Matrix.mul_assoc, Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one,
@@ -309,26 +304,6 @@ theorem eq_of_autCenter_eq_one {X : Type*} [Group X] (hX : commutator X = ⊤) (
   have h2 : x⁻¹ * α x = 1 := congrArg Subtype.val h1
   exact (inv_mul_eq_one.mp h2).symm
 
-theorem isSylowTwoOf_map_top {X Y : Type*} [Group X] [Group Y] {T : Subgroup X}
-    (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) {f : X →* Y} (hf : Function.Surjective f) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (T.map f) ⊤ := by
-  refine ⟨le_top, hT.2.1.map f, fun hd => hT.2.2 ?_⟩
-  have h1 : ((T.map f).subgroupOf ⊤).index = (T.map f).index := Subgroup.relIndex_top_right _
-  have h2 : (T.subgroupOf ⊤).index = T.index := Subgroup.relIndex_top_right _
-  rw [h1] at hd
-  rw [h2]
-  exact hd.trans (Subgroup.index_map_dvd T hf)
-
-theorem exists_card_four {F : Type} [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
-    ∃ s : Finset F, s.card = 4 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h4 : 4 ≤ (Finset.univ : Finset F).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq h4
-  exact ⟨s, hs⟩
-
 end Transport
 
 end CFSG.Quasithin.H13.Ch4.L3M
@@ -366,7 +341,7 @@ theorem insp436L3_holds :
     exact covBy_map_of_ker_le hqs hker hPcov
   have hSP : S₁.map q ≤ P₀.map q := Subgroup.map_mono (Subgroup.le_normalizer.trans hNS₁)
   obtain ⟨j, hj⟩ := (hres.2.2.1 _ hSP).mp hcov
-  have hK4 := exists_card_four hn hcard
+  have hK4 := NQCat.exists_finset_card_four_of_card hn hcard
   intro r hr
   set ψ : MulAut ↥K := conjOn K (hR₀N hr) with hψ
   have hfix : ∀ x ∈ perfectCore P₀, ψ x = x := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndG
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndG
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +22,7 @@ theorem exists_surj_GL {B T : Subgroup G} (hB8 : IsEightGroup B)
       n⁻¹ * (b : G) * n = (σ b : G)) :
     ∃ φ : ↥(normalizer (T : Set G)) →* GL (Fin 3) (ZMod 2), Function.Surjective φ ∧
       φ.ker = (centralizer (B : Set G)).subgroupOf (normalizer (T : Set G)) := by
-  obtain ⟨eB⟩ := nonempty_mulAut_equiv_GL (E := ↥B) (fun u v => Subtype.ext (hB8.1.1 _ u.2 _ v.2))
+  obtain ⟨eB⟩ := Quasithin.J4Rad.exists_mulEquiv_GL_of_eight (W := ↥B) (fun u v => Subtype.ext (hB8.1.1 _ u.2 _ v.2))
     (fun u => Subtype.ext (hB8.1.2 _ u.2)) hB8.2
   let ι : ↥(normalizer (T : Set G)) →* ↥(normalizer (B : Set G)) := inclusion hNB
   let φ : ↥(normalizer (T : Set G)) →* GL (Fin 3) (ZMod 2) :=
@@ -78,7 +81,7 @@ theorem l34EndGraphStep_of_inputs (hInv : L34GraphInvertStep)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have hZne : S ⊓ zStarIn J ≠ ⊥ := by
     intro hbot
     rw [hbot, card_bot] at hZ4
@@ -98,7 +101,7 @@ theorem l34EndGraphStep_of_inputs (hInv : L34GraphInvertStep)
   have haB : a ∈ B := (le_of_eq hBZ.symm).trans inf_le_left (mem_zpowers a)
   have hSO : ∀ y ∈ S, y ∈ oddIn J → y = 1 := by
     intro y hyS hyO
-    have hbot := eq_bot_of_le_two_group_of_le_odd hS2 (GrSLit.odd_card_map_pPrimeCore J)
+    have hbot := eq_bot_of_le_two_group_of_le_odd hS2 (UnbalancedGS.odd_card_map_pPrimeCore_two J)
       (inf_le_left : S ⊓ oddIn J ≤ S) inf_le_right
     have hy : y ∈ S ⊓ oddIn J := mem_inf.mpr ⟨hyS, hyO⟩
     rw [hbot] at hy
@@ -152,7 +155,7 @@ theorem l34EndGraphStep_of_inputs (hInv : L34GraphInvertStep)
     mem_centralizer_iff.mpr fun d hd => hB8.1.1 d hd b hb⟩
   have hNB : normalizer ((S ⊓ centralizer (B : Set G) : Subgroup G) : Set G) ≤
       normalizer (B : Set G) := fun n hn =>
-    GrS4.mem_normalizer_of_map_le_self (by
+    mem_normalizer_of_map_le (by
       rintro _ ⟨b, hb, rfl⟩
       have h1 : n * b * n⁻¹ ∈ S₀ := (mem_normalizer_iff.mp (hNS₀ hn) b).mp (hBS₀ hb)
       refine hΩ _ h1 ?_

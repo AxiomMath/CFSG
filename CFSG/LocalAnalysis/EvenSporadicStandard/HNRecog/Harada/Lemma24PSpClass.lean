@@ -42,7 +42,7 @@ private lemma eq_five_of_dvd {q : ℕ} (hq : 1 < q)
 theorem card_centralizer_u1_ne {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)) :
     Nat.card (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))) ≠ 480 := by
   intro hC
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set φ : Multiplicative K × Multiplicative K →* StatedProj (StatedSp 2 K) :=
     (proj 2 K).comp ((blkSL K).comp ((unipotentHom (F := K)).prodMap (unipotentHom (F := K))))
     with hφdef
@@ -100,7 +100,7 @@ theorem card_K_eq_five_of_u2 {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.ca
     (hC : Nat.card (centralizer ({u2 K} : Set (StatedProj (StatedSp 2 K)))) = 480)
     {M : Subgroup (StatedProj (StatedSp 2 K))} (hMC : M ≤ centralizer ({u2 K} : Set _))
     (hMp : ⁅M, M⁆ = M) (hM : Nat.card M = 60) : Nat.card K = 5 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hML : M ≤ Lsub K := perfect_le_L h2 hMC hMp
   have h60 : 60 ∣ Nat.card K * (Nat.card K ^ 2 - 1) / 2 := by
     have hdvd := Subgroup.card_dvd_of_le hML

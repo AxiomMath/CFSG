@@ -37,9 +37,9 @@ theorem ggOuterInvAt_of_fieldOuter
     h2 G p B Bs x L D J n f ψ hctx s1 b hb hb1
   have hR := ggR_inf_ggG0_eq_bot_of_diagInner hd hctx s1 hO2
   have hrM : r ∈ ggM p B x L D J :=
-    (pCoreOf_le' 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).1
+    (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).1
   have hrb : r ∈ Subgroup.centralizer {b} :=
-    (pCoreOf_le' 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).2
+    (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) hr).2
   have hrnotG0 : r ∉ ggG0 p B x L D J := by
     intro hrG0
     have hmem : r ∈ pCoreOf 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) ⊓

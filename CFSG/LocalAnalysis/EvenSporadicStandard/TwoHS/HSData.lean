@@ -3,6 +3,10 @@ module
 public import CFSG.Sporadic.Recognition.HSMultiplierCert
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.HSMult.Bounds
+import Certificates.Kernel.HSMult.Tab
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -11,22 +15,13 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open CFSG.Sporadic.Recognition.HSMultiplier CFSG.Sporadic.Recognition.CoverRecipe
 
-theorem card_mulAut_of_isSporadic_hs
-    {Y : Type} [Group Y] (h : IsSporadic Y .HS) :
-    Nat.card (MulAut Y) = 88704000 := by
-  obtain ⟨e₀⟩ := h
-  have e : Y ≃* NativeSporadic.HS := e₀
-  obtain ⟨-, -, -, -, hcard⟩ := CFSG.Sporadic.SmallOddCore.hs_full_automorphism_model
-  have eP : Y ≃* CFSG.Sporadic.Schreier.hsP := e.trans CFSG.Sporadic.Schreier.hsPermEquiv
-  rw [Nat.card_congr (MulAut.congr eP).toEquiv, hcard]
-
 theorem center_eq_bot_of_isSporadic_hs {Y : Type} [Group Y]
     (h : IsSporadic Y .HS) : center Y = ⊥ := by
   obtain ⟨e₀⟩ := h
   have e : Y ≃* NativeSporadic.HS := e₀
   obtain ⟨hfin, -, hsimple⟩ := CFSG.Sporadic.HS.fam_hs_simplicity
   have hc : center NativeSporadic.HS = ⊥ :=
-    HypOne.center_eq_bot_of_isSimpleGroup fun hp => by
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime fun hp => by
       have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.HS.card_HS]; norm_num)
       rw [CFSG.Sporadic.HS.card_HS] at h2
       omega
@@ -49,8 +44,8 @@ theorem index_dvd_two_of_isSporadic_hs
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.HS.card_HS
   have hfin : Finite Y := Nat.finite_of_card_ne_zero (by rw [hcardY]; norm_num)
-  exact HypOne.index_dvd_two_of_card_le (HypOne.conj_injective_of_center_eq_bot hZ)
-    (by rw [card_mulAut_of_isSporadic_hs h, hcardY])
+  exact HypOne.index_dvd_two_of_card_le (conj_injective_of_center_bot hZ)
+    (by rw [HSStd.card_mulAut_of_isSporadic_hs h, hcardY])
 
 theorem nonempty_mulEquiv_presentedCover {X : Type} [Group X] {ι : Type} {g : ι → X}
     {R : Set (FreeGroup ι)} {w : ι → FreeGroup ι} (hP : CFSG.LieType.Multipliers.IsPresentation g R)
@@ -70,7 +65,7 @@ theorem nonempty_mulEquiv_cover_of_doubleCover_hs
     Nonempty (HSCover ≃* E) := by
   obtain ⟨e₀⟩ := hq
   have e : E ⧸ center E ≃* NativeSporadic.HS := e₀
-  obtain ⟨hfin, hle⟩ := cover_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelHSMult.card_cover
   have := hE
   have hcard : Nat.card E = 88704000 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center E)
@@ -79,7 +74,7 @@ theorem nonempty_mulEquiv_cover_of_doubleCover_hs
   have := hfin
   exact nonempty_mulEquiv_presentedCover
     isPresentation_hsGen_of_certificate
-    hsCommW_mem_commutator (lift_hsCommW hsTabCheck_eq_true) hE
+    hsCommW_mem_commutator (lift_hsCommW CertificateChecks.KernelHSMult.tab) hE
     (e.trans CFSG.Sporadic.Bridge.HS.nativeEquiv) (by rw [hcard]; exact hle)
 
 theorem nonempty_mulEquiv_of_doubleCover_hs

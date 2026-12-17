@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Types7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57R3
 import all CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Gen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -83,19 +85,19 @@ theorem Type7A_conj (σ : Perm (Fin 7)) {T B : Set (Perm (Fin 7))} {c : ℕ}
   · refine Or.inl ⟨hc, σ a, σ b, σ c', σ d, ?_, ?_, ?_, ?_⟩
     · simpa using hnd [a, b, c', d] hnd4
     · have := hTB _ h1
-      rwa [conj_swap_mul_swap] at this
+      rwa [conj_mul_swap] at this
     · have := hTB _ h2
-      rwa [conj_swap_mul_swap] at this
+      rwa [conj_mul_swap] at this
     · have := hTB _ h3
-      rwa [conj_swap_mul_swap] at this
+      rwa [conj_mul_swap] at this
   · refine Or.inr ⟨hc, σ a, σ b, σ c', σ d, σ e, σ f, ?_, ?_, ?_, ?_⟩
     · simpa using hnd [a, b, c', d, e, f] hnd6
     · have := hTB _ h1
-      rwa [conj_swap_mul_swap] at this
+      rwa [conj_mul_swap] at this
     · have := hTB _ h2
-      rwa [conj_swap_mul_swap] at this
+      rwa [conj_mul_swap] at this
     · have := hTB _ h3
-      rwa [conj_swap_mul_swap] at this
+      rwa [conj_mul_swap] at this
 
 theorem hsel7A : ∀ T : Finset (Perm (Fin 7)), (∀ x ∈ T, tab x ∈ e7t) → 1 ∈ T →
     (∀ x ∈ T, ∀ y ∈ T, x * y ∈ T ∧ x * y = y * x) → (∃ k, T.card = 2 ^ k) → T.card ≠ 1 →
@@ -202,7 +204,7 @@ theorem exists_T {B : Subgroup (Perm (Fin 7))} (hB1 : B ≠ ⊥)
       (∀ x ∈ T, tab x ∈ l7t) ∧ 1 ∈ T ∧ (∀ x ∈ T, ∀ y ∈ T, x * y ∈ T ∧ x * y = y * x) ∧
       (∃ k, T.card = 2 ^ k) ∧ T.card ≠ 1 ∧ Nat.card B = T.card := by
   classical
-  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq B h2
+  have hB2 : IsPGroup 2 B := isPGroup_two_of_forall_sq B h2
   obtain ⟨σ, hσ⟩ := exists_conj_mem P7 card_P7 hB2
   set T : Finset (Perm (Fin 7)) := Finset.univ.filter (fun x => σ * x * σ⁻¹ ∈ B) with hT
   have hmemT : ∀ x, x ∈ T ↔ σ * x * σ⁻¹ ∈ B := fun x => by simp [hT]

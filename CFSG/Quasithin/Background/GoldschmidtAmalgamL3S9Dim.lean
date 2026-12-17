@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3SNbr
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WInt
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,22 +19,12 @@ namespace GoldAmL3
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 
 omit [Finite D] in
-theorem card_mul_relIndex_of_le {H L : Subgroup D} (h : H ≤ L) :
-    Nat.card H * H.relIndex L = Nat.card L := by
-  have h1 : (H.subgroupOf L).index * Nat.card (H.subgroupOf L) = Nat.card L :=
-    Subgroup.index_mul_card _
-  have h2 : Nat.card (H.subgroupOf L) = Nat.card H :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [Subgroup.relIndex, ← h2, mul_comm]
-  exact h1
-
-omit [Finite D] in
 theorem four_le_card_inf_of_card_sixteen {X Y L : Subgroup D} (hX : X ≤ L) (hY : Y ≤ L)
     (hL : Nat.card L = 16) (hXc : 8 ≤ Nat.card X) (hYc : 8 ≤ Nat.card Y) :
     4 ≤ Nat.card ↥(X ⊓ Y) := by
-  have hXI := card_mul_relIndex_of_le hX
-  have hYI := card_mul_relIndex_of_le hY
-  have hZI := card_mul_relIndex_of_le (inf_le_left.trans hX : X ⊓ Y ≤ L)
+  have hXI := ComponentClassification.AutL2Facts.card_mul_relIndex hX
+  have hYI := ComponentClassification.AutL2Facts.card_mul_relIndex hY
+  have hZI := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_left.trans hX : X ⊓ Y ≤ L)
   have hle : (X ⊓ Y).relIndex L ≤ X.relIndex L * Y.relIndex L := Subgroup.relIndex_inf_le
   have h1 : X.relIndex L ≤ 2 := by
     by_contra hcon
@@ -68,7 +60,7 @@ theorem card_inf_Vv_le_four {β a a' t t' : CosetGeom (A ⊔ B) A B}
   have ha : vtype a = false := vtype_eq_false_of_adj hβa hβ
   have ha' : vtype a' = false := vtype_eq_false_of_adj hβa' hβ
   have ht : vtype t = true := vtype_eq_true_of_adj hat ha
-  obtain ⟨ρ, hρ, hρn⟩ := IsConcreteLE.not_le_iff_exists.1 hF
+  obtain ⟨ρ, hρ, hρn⟩ := not_le_iff_exists_mem_notMem.1 hF
   have hρβ : ρ ∈ ballStab 1 β := hρ.2
   have hρβs : ρ ∈ stab β := ballStab_le_stab 1 β hρβ
   have hρG : ρ ∈ A ⊔ B := stab_le β hρβs
@@ -105,7 +97,7 @@ theorem card_inf_Vv_le_four {β a a' t t' : CosetGeom (A ⊔ B) A B}
     generalize Nat.card ↥(Vv V t ⊓ Vv V t') = n at hdvd hbig hle16 ⊢
     interval_cases n <;> omega
   have h8' : 8 ≤ Nat.card ↥(Vv V t ⊓ Vv V (g • t')) := by
-    rw [hX', card_conjSub]
+    rw [hX', Loc442Q.card_conjSub_eq]
     exact h8
   have h4 := four_le_card_inf_of_card_sixteen hXle hX'le hU16 h8 h8'
   have h2 : Nat.card ↥((Vv V t ⊓ Vv V t') ⊓ (Vv V t ⊓ Vv V (g • t'))) ≤ 2 := by

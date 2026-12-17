@@ -35,7 +35,7 @@ theorem ggTwE6SCFourOutLine_of (hS : E6LeviThreeToralBar) : GGTwE6SCFourOutLine 
   have hraw : GGRawInnFieldInput := ggRawInnFieldInput_holds
   have hiso : GGRawInndiagIsoInput :=
     ggRawInndiagIsoInput_of_rest (ggRawInndiagIsoRestInput_of_round5 ggRawInndiagIsoRound5_holds)
-  have hJp : ⁅J, J⁆ = J := commutator_eq_self_of_isComponentOf (isComponentOf_iff_open.2 hJ)
+  have hJp : ⁅J, J⁆ = J := ggComponent_perfect (isComponentOf_iff_open.2 hJ)
   have hnorm : ∀ e ∈ E, ∀ l ∈ J, e l ∈ J := fun e he l hl => by
     rw [← hEJ e he]
     exact Subgroup.mem_map_of_mem _ hl

@@ -20,12 +20,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup
   {J : Subgroup G} {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
   {Shape : ∀ {X : Type} [Group X], Subgroup X → Subgroup X → Subgroup X → Prop}
 
-theorem typeII_normal_core (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G)
-    (hK : TypeIIKFacts) (hX : ExtraFacts Typ p Shape) (hc : PointConfig Typ G p P M x J)
-    (hfus : (P : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G) ∧ U3LineWC x (P : Subgroup G)) :
-    M ≤ Subgroup.normalizer ((u3T P x J ⊔ rankThreePrimeCore p M : Subgroup G) : Set G) := by
-  exact typeII_normal_core_proof hS hD1 hU0 hK hX hc hfus
-
 theorem j4_lemma43 {P : Sylow 11 G} {M : Subgroup G} {x : G} {J : Subgroup G} (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLocal G)
     (hX : ExtraFacts IsJ4Type 11 J4Shape) (hc : PointConfig IsJ4Type G 11 P M x J)
     (hnorm : M ≤ Subgroup.normalizer ((u3T P x J ⊔ rankThreePrimeCore 11 M : Subgroup G) : Set G)) :

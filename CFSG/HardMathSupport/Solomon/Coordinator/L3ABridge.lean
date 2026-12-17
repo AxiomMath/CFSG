@@ -130,3 +130,44 @@ theorem fieldAutPSU3_data {Y : Type*} [Group Y] {α : MulAut Y} (h : IsFieldAutP
 end Unitary
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.AutL3
+open Matrix
+open CFSG.RankThree.PartTwo.KFacts
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.Assembly.LowTwoRank
+variable {Y : Type*} [Group Y]
+
+public theorem isFieldAutPSL3_of_model {α : MulAut Y} {F : Type} [Field F] [Finite F]
+    (e : (Y ⧸ Subgroup.center Y) ≃* projectiveSL 3 F) (σ : F ≃+* F)
+    (γ : MulAut (projectiveSL 3 F))
+    (h : MulAut.congr e (centerDescend Y α) = γ * fieldAut 3 F σ * γ⁻¹) : IsFieldAutPSL3 α := by
+  refine ⟨F, inferInstance, inferInstance, e.trans (psiO F).symm, σ,
+    MulAut.congr (psiO F).symm (fieldAut 3 F σ), MulAut.congr (psiO F).symm γ, ?_, ?_⟩
+  · intro A A' hA
+    obtain ⟨s, rfl⟩ := (specialLinearGroupEquivStatedSL 3 F).surjective A
+    have h1 : (QuotientGroup.mk (specialLinearGroupEquivStatedSL 3 F s) :
+        CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F)) = mkO F s := rfl
+    have h3 : A' = specialLinearGroupEquivStatedSL 3 F
+        (Matrix.SpecialLinearGroup.map σ.toRingHom s) := by
+      apply Subtype.ext
+      apply Units.ext
+      simpa [specialLinearGroupEquivStatedSL_coe] using hA
+    simp only [MulAut.congr_apply, MulEquiv.symm_symm, MulEquiv.trans_apply]
+    rw [h1, psiO_mkO, fieldAut_proj, h3]
+    apply (psiO F).injective
+    rw [MulEquiv.apply_symm_apply]
+    exact (psiO_mkO F _).symm
+  · intro y
+    have h1 := descend_apply_mk e α y
+    rw [h] at h1
+    simp only [MulEquiv.trans_apply, MulAut.mul_apply, MulAut.inv_apply, MulAut.congr_apply,
+      MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
+    rw [← h1]
+    simp [MulAut.mul_apply]
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.AutL3

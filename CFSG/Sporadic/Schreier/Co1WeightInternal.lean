@@ -19,7 +19,7 @@ theorem isInternal_wtSpace : DirectSum.IsInternal fun f => wtSpace (w := w) R f 
         (DirectSum.linearEquivFunOnFintype K _ fun f => wtSpace (w := w) R f).toLinearMap := by
     refine DirectSum.linearMap_ext K fun f => LinearMap.ext fun x => ?_
     rw [LinearMap.comp_apply, LinearMap.comp_apply, DirectSum.coeLinearMap_lof,
-      LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
       DirectSum.linearEquivFunOnFintype_lof]
     change (x : Fin n → K) = ∑ g, ((Pi.single f x : ∀ g, wtSpace (w := w) R g) g : Fin n → K)
     rw [Finset.sum_eq_single f (fun g _ hg => by rw [Pi.single_eq_of_ne hg, Submodule.coe_zero])

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6Transv
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
 import CFSG.Quasithin.AppendixH.H14.H141Octad
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Certificates.Kernel.Misc.Sp6OverSound
 
 public section
 
@@ -421,12 +422,12 @@ theorem kf_sp6Overgroup : KF_Sp6Overgroup := by
         hPinv2, Matrix.mul_one]
     have hxv := validN_of_case hxc
     rw [e1, card_fix_conj _ P _ hPinv2 hPinv1, hbb,
-      coe_wordH σ validN_nGc.1 validN_nHc.1 hxv.1 hσg hσh hcx,
+      coe_wordH σ KC.Sp6Over.validN_nGc.1 KC.Sp6Over.validN_nHc.1 hxv.1 hσg hσh hcx,
       card_fix_decN (validN_evalW _ (fun g hg => ?_) _)]
     · exact (case_parts hxc).2.1
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
       rcases hg with rfl | rfl | rfl
-      exacts [validN_nGc, validN_nHc, hxv]
+      exacts [KC.Sp6Over.validN_nGc, KC.Sp6Over.validN_nHc, hxv]
   rcases hover with hYS | h32
   ·
     ext g

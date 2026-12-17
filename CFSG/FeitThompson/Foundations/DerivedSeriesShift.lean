@@ -14,17 +14,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_closure (H₁ H₂ : Subgroup G) :
-    ⁅H₁, H₂⁆ = closure {g | ∃ a ∈ H₁, ∃ b ∈ H₂, a⁻¹ * b⁻¹ * a * b = g} := by
-  rw [Subgroup.commutator_def]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, by group⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, by group⟩
-
 variable (G)
 
 theorem map_subtype_derivedSeries_derivedSeries (i j : ℕ) :

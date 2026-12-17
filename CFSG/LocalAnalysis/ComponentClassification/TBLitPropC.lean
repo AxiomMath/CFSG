@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitHatC
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitQuotSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 

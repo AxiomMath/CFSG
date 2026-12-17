@@ -145,7 +145,7 @@ theorem le_PK_of_pGroup {T : Subgroup SL(4, F4)} (hT : IsPGroup 2 T)
     obtain ⟨k, hk⟩ := hT ⟨x, hx⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   by_contra hTP
-  obtain ⟨τ, hτT, hτP⟩ := IsConcreteLE.not_le_iff_exists.1 hTP
+  obtain ⟨τ, hτT, hτP⟩ := not_le_iff_exists_mem_notMem.1 hTP
   obtain ⟨kτ, hkτ⟩ := hpow τ hτT
   have hlam : τ 0 0 = 1 := lam_eq_one hsh hτT hkτ
   have hbb : mid τ * mid τ = 1 := mid_sq_eq_one hsh hτT hkτ

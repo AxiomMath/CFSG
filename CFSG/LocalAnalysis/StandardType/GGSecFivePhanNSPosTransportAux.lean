@@ -72,7 +72,7 @@ lemma ggNSPosPD_unitary_inv {K : Type} [Field K] [Finite K] {f n : ℕ} [CharP K
       ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     rw [← hAinv]
-    exact conjTr_conjTr (unitaryInvolution_involutive hK)
+    exact LieType.SeitzGeneration.SUPair.conjTr_conjTr (unitaryInvolution_involutive hK)
       ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
   show conjTr (unitaryInvolution K 2 f) ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1

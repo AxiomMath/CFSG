@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3NMLie
 public import CFSG.ClassicalInvolution.Q3.Q3NMBlocks
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSU
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -103,7 +105,7 @@ theorem oddCoreIn_fixed_dgn_eq_bot (hE : Nat.card E = 9) {μ : E} (hμ : μ ^ 4 
     (hτ : ∀ x, x ∈ fixedSubgroup τ ↔ umat x * dgn μ a b = dgn μ a b * umat x) :
     oddCoreIn (fixedSubgroup (autToCentralQuotient (SUG (unitaryInvolution E 3 1)
       (1 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E)) τ)) = ⊥ := by
-  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charP_three
+  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charThree
   have h2μ : (2 : E) * μ ≠ 0 := two_mul_ne_zero_of_pow_four h2 (Or.inl hμ)
   set π := QuotientGroup.mk' (Subgroup.center (SUG (unitaryInvolution E 3 1)
     (1 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E))) with hπ

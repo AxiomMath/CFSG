@@ -350,7 +350,7 @@ theorem IsCycle.phiE_pow_three {w : G} (hw : D.IsCycle w) :
   have hcomm' : ∀ m : D.X, ∀ v, (θ : D.N →ₗ[ZMod 2] D.N) (D.ρN m v) =
       D.ρN m ((θ : D.N →ₗ[ZMod 2] D.N) v) := fun m v => by
     have := congrArg (fun f : D.N ≃ₗ[ZMod 2] D.N => f v) (hcomm m)
-    simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using this
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using this
   rcases D.eq_zero_or_id θ hcomm' with h | h
   · exfalso
     have := D.nontrivial_N
@@ -358,7 +358,7 @@ theorem IsCycle.phiE_pow_three {w : G} (hw : D.IsCycle w) :
     apply hv
     apply θ.injective
     have h1 := LinearMap.congr_fun h v
-    rw [LinearEquiv.coe_coe] at h1
+    rw [LinearEquiv.coe_toLinearMap] at h1
     rw [h1, map_zero]
     rfl
   · have h1 : θ = 1 := LinearEquiv.ext fun v => LinearMap.congr_fun h v

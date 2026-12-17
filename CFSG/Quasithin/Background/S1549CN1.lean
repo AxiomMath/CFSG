@@ -15,10 +15,6 @@ open scoped commutatorElement Pointwise
 
 namespace S1549C
 
-theorem claimN_rAV_conjAut {W : Type*} [CommGroup W] (g : MulAut W) (A : Subgroup (MulAut W)) :
-    rAV (B1.conjAut g A) = rAV A :=
-  CFSG.Quasithin.RAV.rAV_conjAut g A
-
 theorem claimN_eq_of_rank_chain {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {X A B : Subgroup (MulAut W)} (hA : IsA2 X A) (hB : IsA2 X B) (hAB : A ≤ B)
     (hno : ∀ C, C ≤ B → ¬ IsStrongFFStarOffender X C) {a : ℕ}
@@ -109,7 +105,7 @@ theorem claimN_no_strong_le_Vstar (h11 : StageLemma14111) (h113 : StageLemma1411
   refine hno ⟨@B1.conjAut _ (modInst hF91) (starHom hF91 ⟨c, hcH⟩) C, ⟨?_, ?_⟩, ?_⟩
   · exact @B1.isFFStarOffender_conjAut _ (modInst hF91) _ _ hCs.1 _
       (claimN_starHom_mem_autOn hF91 hcH)
-  · exact lt_of_eq_of_lt (@claimN_rAV_conjAut _ (modInst hF91) (starHom hF91 ⟨c, hcH⟩) C) hCs.2
+  · exact lt_of_eq_of_lt (@RAV.rAV_conjAut _ (modInst hF91) (starHom hF91 ⟨c, hcH⟩) C) hCs.2
   · exact claimN_conjAut_le hF91 (hb.hF98.Vγ_le_H s) hcH hcW hC
 
 theorem claim_n1 (h11 : StageLemma14111) (h113 : StageLemma14113) (cx : Ctx49 G T Mc M V₁ V₂ t)

@@ -32,7 +32,7 @@ theorem twinSqAlpha_psp2 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   refine twinSqAlphaOn_of_autSq (t := .PSp) (modelUniv .PSp 2 p e Fact.out)
     (proj 2 (GaloisField p e)) proj_surjective ?_ ?_ ?_
   · exact ker_proj.trans (CFSG.LieType.Universal.Symplectic.center_eq 2 _).symm
-  · exact fund_noncentral_modelUniv trivial hadm (by simp)
+  · exact S28.fund_noncentral_center trivial hadm (by simp)
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc β hβ hβ' _
     exact OuterSp4.psp4_autVac h2 h4
       ((exists_isLongRootSp2_iff h2 R).mpr ((mem_fundamentalSubgroups_PSp_iff hadm R).mp hR))

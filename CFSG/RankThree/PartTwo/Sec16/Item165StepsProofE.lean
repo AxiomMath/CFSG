@@ -44,29 +44,6 @@ namespace Steps165
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_commutator_le {Y S O : Subgroup G} (hYS : ⁅Y, S⁆ ≤ O) (hOS : O ≤ S) :
-    Y ≤ Subgroup.normalizer (S : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    have h1 : y * s * y⁻¹ * s⁻¹ ∈ S := hOS (hYS (Subgroup.commutator_mem_commutator hy hs))
-    have h2 : y * s * y⁻¹ = (y * s * y⁻¹ * s⁻¹) * s := by group
-    rw [h2]
-    exact S.mul_mem h1 hs
-  · intro hs
-    have hs' : y⁻¹ * (y * s * y⁻¹) * y⁻¹⁻¹ ∈ S := by
-      have h1 : y⁻¹ * (y * s * y⁻¹) * y⁻¹⁻¹ * (y * s * y⁻¹)⁻¹ ∈ S :=
-        hOS (hYS (Subgroup.commutator_mem_commutator (Y.inv_mem hy) hs))
-      have h2 : y⁻¹ * (y * s * y⁻¹) * y⁻¹⁻¹ =
-          (y⁻¹ * (y * s * y⁻¹) * y⁻¹⁻¹ * (y * s * y⁻¹)⁻¹) * (y * s * y⁻¹) := by group
-      rw [h2]
-      exact S.mul_mem h1 hs
-    have : y⁻¹ * (y * s * y⁻¹) * y⁻¹⁻¹ = s := by group
-    rwa [this] at hs'
-
 theorem exists_sylow_sup_eq {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P O : Subgroup G}
     (hOP : O ≤ P) (hPO : P ≤ Subgroup.normalizer (O : Set G)) (hO2 : IsPGroup 2 O)
     (hcard : Nat.card P = p ^ k * Nat.card O) :
@@ -101,7 +78,7 @@ theorem exists_sylow_sup_eq {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P O : Su
   have hEk : Nat.card E = p ^ k := by rw [hEQ, hj, hjk]
   have hdisj : Disjoint E O := IsPGroup.disjoint_of_ne p 2 hp2 E O hEp hO2
   refine ⟨E, hEP, hEp, hEk, hdisj, ?_⟩
-  have hprod := Sec6.card_sup_mul_card_inf (hEP.trans hPO)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hEP.trans hPO)
   rw [hdisj.eq_bot, Subgroup.card_bot, mul_one, hEk, ← hcard] at hprod
   exact Subgroup.eq_of_le_of_card_ge (sup_le hEP hOP) hprod.ge
 
@@ -190,7 +167,7 @@ theorem step165E_of (hQ0 : Q0R165) (h153 : Item153MainR) (hU : CentU165) (hL : T
     have hF : generalizedFitting ↥Y₀ = CFSG.pCore 2 ↥Y₀ :=
       (h153 G A c L h.toSec15R Y₀ h.mem_y0Star).2.2
     exact ⟨p, hp, hp3, Steps165.exists_e165_of_tor hp hp3 hF hS2 hOS hPY hOP hSP hk hcard hgen⟩
-  · exact absurd (Steps165.le_normalizer_of_commutator_le
+  · exact absurd (OddStandard.HigherRank.YamadaG23.le_normalizer_of_commutator_le
       (hU G A c L Y₀ h ⟨n, hn, hq, hφ⟩ S hS) hOS) hYS
 
 end CFSG.RankThree.PartTwo.Sec16

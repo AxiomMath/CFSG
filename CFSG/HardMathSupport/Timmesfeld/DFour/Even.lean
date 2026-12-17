@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.DFour.Triality
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClass
 public import CFSG.RankThree.PartOne.AUTSL.OmegaModel
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Orthogonal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -55,20 +57,6 @@ theorem card_le_nine_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2]
   rw [← hcard]
   exact h9
 
-theorem center_eq_bot_of_mulEquiv {T H : Type} [Group T] [Group H] (φ : T ≃* H)
-    (hcen : Subgroup.center T = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : φ.symm z ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hz (φ y)
-  rw [hcen, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  simpa using congrArg φ hz'
-
 theorem pRank_mulAut_le_of_charTwo {T : Type} [Group T] [Finite T] {f : ℕ}
     (hm : StatedClassicalModel T .POmegaPlus 4 2 f) (hcen : Subgroup.center T = ⊥) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut T)) ≤ CFSG.Open.pRank 3 (⊤ : Subgroup T) + 1 := by
@@ -77,7 +65,7 @@ theorem pRank_mulAut_le_of_charTwo {T : Type} [Group T] [Finite T] {f : ℕ}
   obtain ⟨hQ, hab, hidx⟩ := coordinate_facts_four hm K hK e
   have : CharP K 2 := ringChar.of_eq (coordinate_model_witness_plus hm K hK e).1
   set φ := coordinatePlusWitnessEquiv K e with hφ
-  have hcen' := center_eq_bot_of_mulEquiv φ hcen
+  have hcen' := kdSporC_center_eq_bot_of_equiv φ hcen
   have h3 : 3 ≤ CFSG.Open.pRank 3
       (⊤ : Subgroup (matrixProjectiveDerived (coordinateQuadPlus 4 K))) := by
     have h := CFSG.SectionRank.ClassicalEven.omegaPlus_three_le_pRank_three (K := K)
@@ -85,7 +73,7 @@ theorem pRank_mulAut_le_of_charTwo {T : Type} [Group T] [Finite T] {f : ℕ}
     rwa [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e,
       CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) φ] at h
   have hQv :=
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value
+    exists_nonzero_value
       _ hQ
   have key := pRank_mulAut_le_of_trialityBound _ hQ hab hidx hcen'
     (fun t ht3 htE A hA hfix => card_le_nine_of_charTwo hQv t ht3 htE A hA hfix) h3

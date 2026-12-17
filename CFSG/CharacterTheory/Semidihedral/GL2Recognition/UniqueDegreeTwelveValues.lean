@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.RationalBound.DegreeTwelve
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.TwelveClassesThreeCentralizer
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.SevenCharacterSylowSupport
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.GaloisBlockStability
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -139,9 +143,9 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
     (∀ g, orderOf g = 4 ∨ orderOf g = 8 → χ g = 0) ∧ (∀ g, orderOf g = 6 → χ g = 1) ∧
     (∀ g, orderOf g = 13 → χ g = -1) := by
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨a, ha⟩ := exists_label_of_mem_blocksIrr basis hχ
+  obtain ⟨a, ha⟩ := Walter.WardLocal.mem_range_basis basis hχ
   have hdeg : Module.finrank ℂ (basis.representation a).vector = 12 := by
-    have h := label_character_one basis a
+    have h := GH74.GLS.Stage4.Q3n.character_one_eq_finrank' basis a
     rw [ha, hχ1] at h
     exact_mod_cast h.symm
   have huniqb : ∀ b, Module.finrank ℂ (basis.representation b).vector =
@@ -151,7 +155,7 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
     show (basis.representation b).character = (basis.representation a).character
     rw [ha]
     refine huniq _ (label_mem_blocksIrr basis b) ?_
-    rw [label_character_one, hb, hdeg]
+    rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hb, hdeg]
     norm_num
   have hrat : ∀ g, ∃ q : ℚ, χ g = q := fun g => by
     rw [← ha]
@@ -182,7 +186,7 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
     intro g hg
     apply hinj
     rw [map_one]
-    refine CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank _ (orderOf_pos g).ne'
+    refine BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank _ (orderOf_pos g).ne'
       (hpowone g) ?_
     rw [hdeg, Nat.cast_ofNat, ← hg, ← ha]
     rfl
@@ -300,7 +304,7 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
     norm_num at this
   obtain ⟨horth, -, -, -⟩ := CFSG.irreducible_character_basis G
   have hnormC := horth χ hχ χ hχ
-  have horthC := horth χ hχ 1 (principal_mem_blocksIrr G)
+  have horthC := horth χ hχ 1 (DirectProduct.one_mem_blocksIrr G)
   rw [ite_eq_left rfl] at hnormC
   rw [ite_eq_right hχ1'] at horthC
   have hGc : (Nat.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
@@ -348,7 +352,7 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
       constructor
       · exact fun h => h.2
       · intro h
-        exact ⟨by rw [orderOf_eq_of_isConj h, hx], h⟩
+        exact ⟨by rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, hx], h⟩
     have hB : (Finset.univ.filter fun g : G => orderOf g = 3).filter (fun g => ¬ IsConj g x) =
         Finset.univ.filter fun g => IsConj g y := by
       ext g
@@ -357,7 +361,7 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
       · rintro ⟨h3g, hnx⟩
         exact (h3 g h3g).resolve_left hnx
       · intro h
-        refine ⟨by rw [orderOf_eq_of_isConj h, hy], fun hgx => hxy ?_⟩
+        refine ⟨by rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h, hy], fun hgx => hxy ?_⟩
         exact (hgx.symm.trans h)
     rw [hA, hB, sum_filter_const (c := F x) fun g hg => hFconj _ _ (Finset.mem_filter.mp hg).2,
       sum_filter_const (c := F y) fun g hg => hFconj _ _ (Finset.mem_filter.mp hg).2,
@@ -372,7 +376,7 @@ theorem unique_degree_twelve_values_core {G : Type} [Group G] [Fintype G] [IsSim
     have hsub : (Finset.univ.filter fun g => IsConj g g0) ⊆
         Finset.univ.filter fun g : G => orderOf g = 8 := fun g hg => by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
-      rw [orderOf_eq_of_isConj hg, hg0]
+      rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hg, hg0]
     have h := Finset.sum_le_sum_of_subset_of_nonneg hsub (f := fun g => q g ^ 2)
       (fun g _ _ => sq_nonneg _)
     rw [sum_filter_const (c := q g0 ^ 2) fun g hg => by

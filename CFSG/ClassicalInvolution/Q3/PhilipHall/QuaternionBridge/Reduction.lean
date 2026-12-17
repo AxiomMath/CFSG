@@ -17,16 +17,13 @@ theorem tightBelow_mono {m n : ℕ} (h : m ≤ n) (hn : TightBelow n) : TightBel
   fun Y _ _ hY R S t hd hc => hn Y (lt_of_lt_of_le hY h) R S t hd hc
 
 
-theorem cit3Below_mono {m n : ℕ} (h : m ≤ n) (hn : CIT3Below n) : CIT3Below m :=
-  fun Y _ _ hY Λ hΛ => hn Y (lt_of_lt_of_le hY h) Λ hΛ
-
 theorem tightCentTwinLift_of_q8TwinGood (h : Q8TwinGood) (n : ℕ) : TightCentTwinLift n := by
   intro hA hb Y _ _ hn R S t hd hc hE2 hQ _ c hcZ hc1 hy _
   obtain ⟨y, hy⟩ := hy
   have B := q8Bridge_of_centTwin hd hc hE2 hQ hcZ hc1 hy
   have hle : Nat.card (Y ⧸ TA3.fstarCenter Y) ≤ n := by rw [← hn]; exact B.quot.card_lt.le
   exact good_of_twin hd B.central B.two B.not_mem
-    (h _ B.simple B.nonab (cit3Below_mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
+    (h _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
       B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty B.quot.twin)
 
 theorem tightTwistAllTwin_of_q8TwinGood (h : Q8TwinGood) (n : ℕ) : TightTwistAllTwin n := by
@@ -34,7 +31,7 @@ theorem tightTwistAllTwin_of_q8TwinGood (h : Q8TwinGood) (n : ℕ) : TightTwistA
   have B := q8Bridge_of_twisted hd hc hE2 htw hall
   have hle : Nat.card (Y ⧸ genFittingFitting Y) ≤ n := by rw [← hn]; exact B.quot.card_lt.le
   exact good_of_twin hd B.central B.two B.not_mem
-    (h _ B.simple B.nonab (cit3Below_mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
+    (h _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
       B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty B.quot.twin)
 
 theorem tightCentTwinLift_of_q8TwinLift (h : Q8TwinLift) (n : ℕ) : TightCentTwinLift n := by
@@ -43,7 +40,7 @@ theorem tightCentTwinLift_of_q8TwinLift (h : Q8TwinLift) (n : ℕ) : TightCentTw
   have B := q8Bridge_of_centTwin hd hc hE2 hQ hcZ hc1 hy
   have hle : Nat.card (Y ⧸ TA3.fstarCenter Y) ≤ n := by rw [← hn]; exact B.quot.card_lt.le
   exact good_of_hasLift_twin hd B.central B.two B.not_mem
-    (h _ B.simple B.nonab (cit3Below_mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
+    (h _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
       B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty B.quot.twin)
 
 theorem tightTwistAllTwin_of_q8TwinLift (h : Q8TwinLift) (n : ℕ) : TightTwistAllTwin n := by
@@ -51,7 +48,7 @@ theorem tightTwistAllTwin_of_q8TwinLift (h : Q8TwinLift) (n : ℕ) : TightTwistA
   have B := q8Bridge_of_twisted hd hc hE2 htw hall
   have hle : Nat.card (Y ⧸ genFittingFitting Y) ≤ n := by rw [← hn]; exact B.quot.card_lt.le
   exact good_of_hasLift_twin hd B.central B.two B.not_mem
-    (h _ B.simple B.nonab (cit3Below_mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
+    (h _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA) (tightBelow_mono hle hb) _ _ _ B.quot.datum
       B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty B.quot.twin)
 
 theorem tightCentTwinLift_of_q8 (h7 : Q8Thm7) (hg : Q8SimpleGood) (n : ℕ) :

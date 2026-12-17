@@ -60,13 +60,6 @@ theorem zGroup_le_of_transitive (h : EndHyp Ω) (s : TwinSit Ω K K' z) {A Λ : 
   rintro u ⟨L, hL, hu⟩
   exact (key L (h.star K s.mem L hL)).2 u hu
 
-theorem exists_transitive_pair (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z)
-    (h13 : zGroup Ω ≠ eGroup Ω K) (hE : eGroup Ω K ≤ K ⊔ K') :
-    ∃ A : Subgroup G, A ≤ zGroup Ω ∧ eGroup Ω K ≤ A ∧ Nat.card A = 16 ∧
-      ∃ Λ : Subgroup G, Λ ≤ Subgroup.normalizer (A : Set G) ∧
-        ∀ a ∈ A, a ≠ 1 → ∃ l ∈ Λ, a = l * z * l⁻¹ :=
-  h.exists_transitive_pair_of_local h9 s h13 hE
-
 theorem natCard_zGroup_eq_sixteen (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z)
     (h13 : zGroup Ω ≠ eGroup Ω K) (hE : eGroup Ω K ≤ K ⊔ K') :
     Nat.card (zGroup Ω) = 16 ∧ ∀ a ∈ zGroup Ω, a ≠ 1 → ∃ g : G, a = g * z * g⁻¹ := by

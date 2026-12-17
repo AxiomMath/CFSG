@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicGenCore
 public import CFSG.Quasithin.Background.SmithC27RLieA6
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicGenSmallK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -152,7 +154,7 @@ theorem card_eq_24_of_alt6 {P : Subgroup A6} (hSP : alt6Syl ≤ P) (hne : P ≠ 
   · exact absurd (Subgroup.eq_of_le_of_card_ge hSP (by rw [h, card_alt6Syl])).symm hne
   · exact h
   · exact absurd (Subgroup.eq_top_of_card_eq P
-      (by rw [h, CFSG.QuasithinUnique.Setup.X3.card_alt6])) hP
+      (by rw [h, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])) hP
 
 @[expose] def alt6P1 : Subgroup A6 := normalizer (alt6V1 : Set A6)
 
@@ -160,7 +162,7 @@ theorem card_eq_24_of_alt6 {P : Subgroup A6} (hSP : alt6Syl ≤ P) (hne : P ≠ 
 
 theorem hasParGen_alt6 : HasParGen A6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨W, hW⟩ := exists_sylow_two_coe_eq isSylowTwoOf_alt6Syl
+  obtain ⟨W, hW⟩ := Quasithin.QA24.exists_sylow_two_of_top isSylowTwoOf_alt6Syl
   have hNW : normalizer ((W : Subgroup A6) : Set A6) = alt6Syl := by
     rw [hW]
     exact normalizer_alt6Syl
@@ -215,7 +217,7 @@ theorem hasParGen_alt6 : HasParGen A6 := by
         (Subgroup.eq_of_le_of_card_ge (le_sup_right : alt6P2 ≤ alt6P1 ⊔ alt6P2)
           (by rw [h, h24₂])).symm
       exact absurd (h1.symm.trans h2) hP₁₂
-    · exact Subgroup.eq_top_of_card_eq _ (by rw [h, CFSG.QuasithinUnique.Setup.X3.card_alt6])
+    · exact Subgroup.eq_top_of_card_eq _ (by rw [h, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
   refine ⟨W, ?_⟩
   rw [eq_top_iff, ← hgen]
   exact sup_le (le_parabGen (by rw [hNW]; exact hSP₁) hcore₁)

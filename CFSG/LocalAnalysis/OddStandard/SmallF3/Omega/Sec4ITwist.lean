@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

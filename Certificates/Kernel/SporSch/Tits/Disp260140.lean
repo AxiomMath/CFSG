@@ -78,8 +78,6 @@ theorem order : titsOrderCheck = true := by
     TitsInv.isInvW kLZ2, TitsInv.isInvW kLZ3, t1, t2, z1, z2]
   rfl
 
-theorem ndS : (baseArr 1755 titsSBase).toList.Nodup := by decide
-
 theorem repS {A : Nat} (hA : A ∈ CertificateChecks.KernelEvenBN.E32.SI.L) :
     siftA 1755 (rawLevels 1755 titsSArrs (baseArr 1755 titsSBase)) (baseArr 1755 titsSBase) 0
       (unpack 1755 11 A) = true ∧ ∃ σ, Rep 1755 (unpack 1755 11 A) σ := by
@@ -95,7 +93,7 @@ theorem commS_eq {A B : Nat} (hA : A ∈ CertificateChecks.KernelEvenBN.E32.SI.L
     (hB : B ∈ CertificateChecks.KernelEvenBN.E32.SI.L) :
     commS A B = commA (unpack 1755 11 A) (unpack 1755 11 B) := by
   obtain ⟨G, hmem, hsep⟩ := chain_group bindsS TitsS.head TitsS.hl (NS := 220) (CH := 8)
-    (by norm_num) TitsS.hs ndS
+    (by norm_num) TitsS.hs TitsCentral.ndSc
   have hbl := CFSG.KS.Raw.Orb.base_lt_of_levels bindsS TitsS.hl
   obtain ⟨hA, σ, rA⟩ := repS hA
   obtain ⟨hB, τ, rB⟩ := repS hB
@@ -126,7 +124,7 @@ theorem colour : titsColourCheck = true := by
   have e : (allLt 143 fun i => allLt 143 fun j => i == j || titsInvColour[i]! != titsInvColour[j]! ||
       !commA titsInvConj[i]! titsInvConj[j]!) = colK titsInvColour := by
     unfold colK
-    exact allLt_eq_allN fun i hi => allLt_eq_allN fun j hj => by rw [commU hi hj]
+    exact KernelU6.Sec3.allLt_congrN fun i hi => KernelU6.Sec3.allLt_congrN fun j hj => by rw [commU hi hj]
   unfold titsColourCheck
   rw [e, kCol]
   decide
@@ -136,7 +134,7 @@ theorem zOutU {i j : Nat} (hi : i < 143) (hj : j < 143) :
       !eqA 1755 (compA 1755 titsInvConj[i]! titsInvConj[j]!) titsInvConj[k]!) =
       zOut (pc TitsIC[i]! TitsIC[j]!) := by
   unfold zOut
-  refine allLt_eq_allN fun k hk => ?_
+  refine KernelU6.Sec3.allLt_congrN fun k hk => ?_
   rw [getU hi, getU hj, getU hk, cu (cX hi) (cX hj), eqA_unpack (cc (cX hi) (cX hj)) (cX hk)]
 
 theorem colourA : titsColourACheck = true := by
@@ -147,7 +145,7 @@ theorem colourA : titsColourACheck = true := by
         !eqA 1755 (compA 1755 titsInvConj[i]! titsInvConj[j]!) titsInvConj[k]!) =
       colAK titsInvColourA := by
     unfold colAK
-    exact allLt_eq_allN fun i hi => allLt_eq_allN fun j hj => by rw [commU hi hj, zOutU hi hj]
+    exact KernelU6.Sec3.allLt_congrN fun i hi => KernelU6.Sec3.allLt_congrN fun j hj => by rw [commU hi hj, zOutU hi hj]
   unfold titsColourACheck
   rw [e, kColA]
   decide

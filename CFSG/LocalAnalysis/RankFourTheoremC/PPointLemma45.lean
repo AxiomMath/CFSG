@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointStructure
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointInvTwo
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalHallConfinement
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_rankTwoMaximal_not_le_of_reduced {p : ℕ} (hp : p.Prime) (hp2 : 
   obtain ⟨W, -, hW⟩ := exists_invariantTwoMaximalWithin_containing U Ĉg ⊥ bot_le
     (IsPGroup.of_card (n := 0) (by simp)) hUbot
   have hWs : CFSG.ABGLocalTools.IsSylowOf 2 W Ĉg :=
-    isSylowOf_two_of_invariantTwoMaximalWithin hp hU hUĈ hcop hW
+    RankThreeTheoremC.isSylowOf_of_maximalInvariantTwoIn hp hU hUĈ hcop hW
   have hĈC : Ĉg ≤ C := Subgroup.map_subtype_le _
   have hWC : W ≤ C := hW.1.trans hĈC
   set W' : Subgroup C := W.subgroupOf C with hW'

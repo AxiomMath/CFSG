@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C2Seven
 public import CFSG.Quasithin.EmptyFaithful.S14113Stage
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Basic
 public import CFSG.Quasithin.Vol2.Ch6OrthNotNat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,63 +14,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin
 open scoped IsMulCommutative commutatorElement Matrix
-
-theorem mul_self_eq_one_of_fix_ch6 {F : Type*} [Field F] (h2 : (2 : F) = 0)
-    (g : Matrix.SpecialLinearGroup (Fin 2) F) {v : Fin 2 → F} (hv : v ≠ 0)
-    (hg : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) : g * g = 1 := by
-  have hdet : (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]
-    exact g.2
-  have h0 := congrFun hg 0
-  have h1 := congrFun hg 1
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
-  set a := (g : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (g : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (g : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (g : Matrix (Fin 2) (Fin 2) F) 1 1
-  have e0 : (a + d) * v 0 = 0 := by
-    linear_combination (1 - d) * h0 + b * h1 + v 0 * hdet + v 0 * h2
-  have e1 : (a + d) * v 1 = 0 := by
-    linear_combination c * h0 + (1 - a) * h1 + v 1 * hdet + v 1 * h2
-  have hs : a + d = 0 := by
-    by_contra hs
-    apply hv
-    funext i
-    fin_cases i
-    · exact (mul_eq_zero.mp e0).resolve_left hs
-    · exact (mul_eq_zero.mp e1).resolve_left hs
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero, not_false_eq_true]
-  · linear_combination a * hs - hdet - h2
-  · linear_combination b * hs
-  · linear_combination c * hs
-  · linear_combination d * hs - hdet - h2
-
-theorem sq_eq_one_of_pow_four_ch6 {F : Type*} [Field F] [CharP F 2]
-    (g : Matrix.SpecialLinearGroup (Fin 2) F) (hg : g ^ 4 = 1) : g ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hm4 : (g : Matrix (Fin 2) (Fin 2) F) ^ 4 = 1 := by
-    have := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (x : Matrix (Fin 2) (Fin 2) F)) hg
-    simpa using this
-  have hN : ((g : Matrix (Fin 2) (Fin 2) F) - 1) ^ 2 ^ 2 = 0 := by
-    rw [sub_pow_char_pow_of_commute 2 2 (Commute.one_right _), one_pow,
-      show (2 : ℕ) ^ 2 = 4 by norm_num, hm4, sub_self]
-  have hdet : ((g : Matrix (Fin 2) (Fin 2) F) - 1).det = 0 := by
-    have := congrArg Matrix.det hN
-    rw [Matrix.det_pow, Matrix.det_zero] at this
-    exact pow_eq_zero_iff (by norm_num) |>.mp this
-  obtain ⟨v, hv, hmv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-  have hfix : (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v := by
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at hmv
-    exact hmv
-  rw [pow_two]
-  exact mul_self_eq_one_of_fix_ch6 h2 g hv hfix
 
 theorem card_alternatingGroup_ne_4080_ch6 (m : ℕ) :
     Nat.card (alternatingGroup (Fin m)) ≠ 4080 := by
@@ -197,7 +142,7 @@ theorem le_blockU_of_orth_ch6 (h : Hyp611 G T M L V n) (horth : IsOrthCh5 L V n)
   obtain ⟨hVL, -⟩ := h.commutator_eq_and_inf_of_orth_ch6 horth hn
   have hVQ : V ≤ blockQ L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (h.le_L_of_orth_ch6 horth hn)
-      h.L_le_normalizer (B2F.isPGroup_of_isElemAbelian h.isElemAbelian)
+      h.L_le_normalizer (G92.isPGroup_two_of_elem h.isElemAbelian)
   calc V = ⁅V, L⁆ := hVL.symm
     _ ≤ ⁅blockQ L, L⁆ := Subgroup.commutator_mono hVQ le_rfl
     _ = blockU L := rfl
@@ -215,7 +160,7 @@ theorem not_isLin2Type_of_orth_ch6 (h : Hyp611 G T M L V n) (horth : IsOrthCh5 L
   have hVU := h.le_blockU_of_orth_ch6 horth hn
   have hVZ := h.inf_blockZ_of_orth_ch6 horth hn
   have hU : L ≤ Subgroup.normalizer (blockU L : Set G) :=
-    le_normalizer_commutator_of (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
+    A5.le_normalizer_commutator (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
       Subgroup.le_normalizer
   have hinj : ∀ (x y : G) (hx : x ∈ V) (hy : y ∈ V),
       Multiplicative.toAdd (β ⟨x, hVU hx⟩) = Multiplicative.toAdd (β ⟨y, hVU hy⟩) → x = y := by
@@ -296,7 +241,7 @@ theorem center_quot_eq_bot_ch6 (h : Hyp611 G T M L V 4) :
 theorem card_autOn_four_ch6 (h : Hyp611 G T M L V 4) : Nat.card ↥(autOn L V) = 4080 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLV := h.L_le_normalizer
-  rw [card_autOn_eq_relIndex hLV]
+  rw [AutOn.card_autOn_eq_relIndex hLV]
   have heq : (L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L = CFSG.pCore 2 ↥L := by
     apply le_antisymm
     · intro x hx
@@ -332,7 +277,7 @@ theorem sq_eq_one_of_mem_autOn_ch6 (horth : IsOrthCh5 L V 4) {a : MulAut ↥V}
     apply eρ.injective
     rw [map_pow, ← ha', map_one]
     exact Subtype.ext h4
-  have h2 := sq_eq_one_of_pow_four_ch6 γ hγ4
+  have h2 := sl2_sq_eq_one_of_pow_four γ hγ4
   have : (⟨a, ha⟩ : ↥(autOn L V)) ^ 2 = 1 := by rw [ha', ← map_pow, h2, map_one]
   exact congrArg Subtype.val this
 
@@ -358,14 +303,14 @@ theorem pow_510_of_mem_autOn_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V
 theorem pow_510_of_mem_autOn_of_le_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4)
     {W : Subgroup G} (hOW : pCoreOf 2 L ≤ Subgroup.centralizer (W : Set G)) {y : MulAut ↥W}
     (hy : y ∈ autOn L W) : y ^ 510 = 1 := by
-  obtain ⟨ℓ, hℓL, rfl⟩ := mem_autOn_iff.mp hy
+  obtain ⟨ℓ, hℓL, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hy
   have hℓV : (ℓ : G) ∈ Subgroup.normalizer (V : Set G) := h.L_le_normalizer hℓL
-  have ha := h.pow_510_of_mem_autOn_ch6 horth (mem_autOn_iff.mpr ⟨⟨ℓ, hℓV⟩, hℓL, rfl⟩)
-  rw [← map_pow, conjAct_eq_one_iff_ch6] at ha
+  have ha := h.pow_510_of_mem_autOn_ch6 horth (Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨ℓ, hℓV⟩, hℓL, rfl⟩)
+  rw [← map_pow, a6br_conjAct_eq_one_iff] at ha
   have hcL : ((ℓ : G) ^ 510) ∈ L ⊓ Subgroup.centralizer (V : Set G) :=
     ⟨L.pow_mem hℓL _, by simpa using ha⟩
   have hO := h.toHyp5_0_1.inf_centralizer_le h.L_le_normalizer h.module.2.2 hcL
-  rw [← map_pow, conjAct_eq_one_iff_ch6]
+  rw [← map_pow, a6br_conjAct_eq_one_iff]
   simpa using hOW hO
 
 theorem false_of_pow_four_ch6 (h : Hyp611 G T M L V 4) (horth : IsOrthCh5 L V 4)
@@ -391,7 +336,7 @@ theorem mem_cComp_ch6 (h : Hyp611 G T M L V n) : L ∈ cComp M := by
   have h2 : IsSubnormal L (L ⊔ T) := A3.subnormal_of_normal le_sup_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       h.toHyp5_0_1.sup_le_normalizer)
-  exact A3.subnormal_trans h1 h2
+  exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' h1 h2
 
 theorem not_oTwoFstarIn_le_of_orth_ch6
     (hC27 : ∀ (G' : Type) [Group G'] [Finite G'], ASC27Statement G') (h432 : Stmt4_3_2)
@@ -402,14 +347,14 @@ theorem not_oTwoFstarIn_le_of_orth_ch6
   intro hF
   set Q₁ := pCoreOf 2 M₁ with hQ₁def
   have hOX : Q₁ ≤ oTwoFstarIn M₁ := pCoreOf_le_oTwoFstarIn M₁
-  have hXHK : oTwoFstarIn M₁ ≤ M₁ ⊓ M := le_inf (oTwoFstarIn_le M₁) hF
+  have hXHK : oTwoFstarIn M₁ ≤ M₁ ⊓ M := le_inf (C2ThirteenStep.oTwoFstarIn_le M₁) hF
   have hA := a44Hyp_oTwoFstarIn M₁
   have h1 : pCoreOf 2 (M₁ ⊓ M) = Q₁ := a4_4_1 hOX hXHK hA
   have h2 : CKQ M (pCoreOf 2 (M₁ ⊓ M)) ≤ M₁ ⊓ M := a4_4_2 hOX hXHK hA hM₁
   rw [h1] at h2
   have hQ₁M : Q₁ ≤ M := hOX.trans hF
-  have hNQ : Subgroup.normalizer (Q₁ : Set G) = M₁ := eq_normalizer_pCoreOf_of_isMaxTwoLocal hM₁
-  have hQ₁ne : Q₁ ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hM₁.1
+  have hNQ : Subgroup.normalizer (Q₁ : Set G) = M₁ := Ch4.normalizer_pCoreOf_eq_of_isMaxTwoLocal hM₁
+  have hQ₁ne : Q₁ ≠ ⊥ := NQCore.pCoreOf_ne_bot_of_isTwoLocal hM₁.1
   have hcc : conjClosure Q₁ (M ⊓ M₁) = Q₁ := by
     apply le_antisymm
     · exact conjClosure_le fun g hg z hz =>
@@ -418,7 +363,7 @@ theorem not_oTwoFstarIn_le_of_orth_ch6
     · exact le_conjClosure _ _
   have hyp : HypC23 M Q₁ (M ⊓ M₁) :=
     { sqtk := sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian
-        (pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1)
+        (NQCore.pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1)
       radical := ⟨hQ₁M, hQ₁ne, by rw [hNQ, inf_comm, h1]⟩
       le := inf_le_left
       cgs := by rw [inf_comm]; exact h2
@@ -443,7 +388,7 @@ theorem not_oTwoFstarIn_le_of_orth_ch6
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact ((Subgroup.mem_centralizer_iff.mp (A4.omegaOneCenterOf_le_centerOf _ hw).2 x
+    exact ((Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw).2 x
       (hOO hx))).symm
   rcases h3 with ⟨hchi, -⟩ | ⟨⟨k, α, -, -, -, hwith, -⟩, -⟩ | ⟨⟨-, hhat, -⟩, -⟩ |
       ⟨⟨-, ⟨α, hαs, hαk⟩, -⟩, -⟩ | ⟨⟨-, α, hwith6⟩ | ⟨-, F, _, _, hF4, α, hαs, hαk, -⟩, -⟩ |

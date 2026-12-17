@@ -120,20 +120,6 @@ theorem seed_mem_labelSet (hF : CoverFactsM m total T rows seeds sizes) {r : ℕ
   simp only [labelSet, Finset.mem_filter, Finset.mem_range]
   exact ⟨h1, h2⟩
 
-theorem labelSet_subset_foundSet (o : ℕ) (ho : o ≠ 0) : labelSet T o ⊆ foundSet T := by
-  intro v hv
-  simp only [labelSet, foundSet, Finset.mem_filter] at hv ⊢
-  exact ⟨hv.1, by rw [hv.2]; exact ho⟩
-
-theorem mem_labelSet_of_mem_foundSet {v : ℕ} (hv : v ∈ foundSet T) :
-    v ∈ labelSet T (rd8 T.lab v) := by
-  simp only [labelSet, foundSet, Finset.mem_filter, Finset.mem_range] at hv ⊢
-  exact ⟨hv.1, trivial⟩
-
-theorem injOn_dec (hdec : ∀ a b, a < 2 ^ 24 → b < 2 ^ 24 → dec a = dec b → a = b)
-    (s : Finset ℕ) (hs : s ⊆ Finset.range (2 ^ 24)) : Set.InjOn dec (s : Set ℕ) :=
-  fun a ha b hb hab => hdec a b (Finset.mem_range.1 (hs ha)) (Finset.mem_range.1 (hs hb)) hab
-
 theorem orbit_eq (hF : CoverFactsM m total T rows seeds sizes)
     (hk : ∀ g < m, ∀ p, dec (cvImg rows g p) = gens g • dec p) {r : ℕ} (hr : r < seeds.size) :
     MulAction.orbit (Subgroup.closure (gens '' Set.Iio m)) (dec seeds[r]!) =
@@ -158,7 +144,7 @@ theorem ncard_orbit (hF : CoverFactsM m total T rows seeds sizes)
     (MulAction.orbit (Subgroup.closure (gens '' Set.Iio m)) (dec seeds[r]!)).ncard =
       sizes[r]! := by
   rw [hF.orbit_eq hk hr,
-    (injOn_dec hdec (labelSet T (r + 1)) (Finset.filter_subset _ _)).ncard_image,
+    (CFSG.Monster.VisCert.FrameFacts.injOn_dec hdec (labelSet T (r + 1)) (Finset.filter_subset _ _)).ncard_image,
     Set.ncard_coe_finset, hF.card_label r hr]
 
 theorem image_foundSet_eq_iUnion (hF : CoverFactsM m total T rows seeds sizes)
@@ -170,7 +156,7 @@ theorem image_foundSet_eq_iUnion (hF : CoverFactsM m total T rows seeds sizes)
   constructor
   · rintro ⟨v, hv, rfl⟩
     have hv' : v ∈ foundSet T := hv
-    have hm := mem_labelSet_of_mem_foundSet hv'
+    have hm := CFSG.Monster.AxisCount.Native.Cover.CoverFacts.mem_labelSet_of_mem_foundSet hv'
     simp only [foundSet, Finset.mem_filter, Finset.mem_range] at hv'
     obtain ⟨hv24, hl⟩ := hv'
     have hle := hF.lab_le hv24 hl
@@ -180,7 +166,7 @@ theorem image_foundSet_eq_iUnion (hF : CoverFactsM m total T rows seeds sizes)
   · rintro ⟨r, hr, hx⟩
     rw [hF.orbit_eq hk hr] at hx
     obtain ⟨v, hv, rfl⟩ := hx
-    exact ⟨v, labelSet_subset_foundSet _ (Nat.succ_ne_zero r) hv, rfl⟩
+    exact ⟨v, CFSG.Monster.AxisCount.Native.Cover.CoverFacts.labelSet_subset_foundSet _ (Nat.succ_ne_zero r) hv, rfl⟩
 
 theorem disjoint_orbit (hF : CoverFactsM m total T rows seeds sizes)
     (hk : ∀ g < m, ∀ p, dec (cvImg rows g p) = gens g • dec p)
@@ -200,7 +186,7 @@ theorem disjoint_orbit (hF : CoverFactsM m total T rows seeds sizes)
 theorem ncard_image_foundSet (hF : CoverFactsM m total T rows seeds sizes)
     (hdec : ∀ a b, a < 2 ^ 24 → b < 2 ^ 24 → dec a = dec b → a = b) :
     (dec '' (foundSet T : Set ℕ)).ncard = total := by
-  rw [(injOn_dec hdec (foundSet T) (Finset.filter_subset _ _)).ncard_image, Set.ncard_coe_finset,
+  rw [(CFSG.Monster.VisCert.FrameFacts.injOn_dec hdec (foundSet T) (Finset.filter_subset _ _)).ncard_image, Set.ncard_coe_finset,
     hF.card_found]
 
 end CoverFactsM

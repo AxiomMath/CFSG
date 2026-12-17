@@ -169,7 +169,7 @@ theorem pow_toLinU_eq_smul {u : primeFormUnitary h (idGram K n)} {c : Kˣ}
     Matrix (Fin n) (Fin n) K) = _
   rw [hc, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   ext v i
-  simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+  simp [Matrix.toLin'_apply', Matrix.mulVec_diagonal]
 
 theorem squarefree_minpoly_of_pow_scalar {u : primeFormUnitary h (idGram K n)} {c : Kˣ}
     (hc : ((u ^ 5 : primeFormUnitary h (idGram K n)) : GL (Fin n) K) =

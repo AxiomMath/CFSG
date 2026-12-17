@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralityProof
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsWeyl
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -81,7 +83,7 @@ theorem exists_minTorus_of_mem_center_E6 {k : Type} [Field k] {z : e6Data_valid.
       ∏ j, u j ^ (∑ i, e6CartanAdj l i * Tag.E6.cartan i j) := by
     rw [Finset.prod_comm]
     refine Finset.prod_congr rfl fun j _ => ?_
-    exact prod_zpow_eq_zpow_sum (u j) Finset.univ _
+    exact prodZpowSum (u j) Finset.univ _
   have e3 : ∏ j, u j ^ (∑ i, e6CartanAdj l i * Tag.E6.cartan i j) = u l ^ (3 : ℤ) := by
     simp_rw [e6CartanAdj_mul]
     rw [Finset.prod_eq_single l (fun j _ hj => by rw [ite_eq_right (Ne.symm hj), zpow_zero])
@@ -225,7 +227,7 @@ theorem commute_minTorus_of_mem_toralRootGroup [CharP k 2] (u : Fin Tag.E6.rank 
       · change ((e6Isogeny k (e6Data_valid.hm k i t) : adjointGroup Tag.E6 k) :
           ModGL Tag.E6 k) = torusElt Tag.E6 k i t
         rw [torusElt_eq_rootDiagUnit]
-        exact e6Isogeny_hm_eq i t
+        exact StandardType.InnerDiagTwE6.e6Isogeny_hm i t
       · rw [← minTorus_mulSingle, ← map_mul, ← map_mul, mul_comm]
     · obtain ⟨g', hg'⟩ := e6Isogeny_surjective k ⟨pinnedX Tag.E6 k γ c,
         pinnedX_mem_adjointGroup γ c⟩

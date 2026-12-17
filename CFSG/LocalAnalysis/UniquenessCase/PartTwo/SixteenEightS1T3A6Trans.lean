@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A6TransA
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A6TransB
 public import CFSG.Quasithin.Background.C124BlkQuot
 public import CFSG.Quasithin.Background.C41PfT
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -54,7 +55,7 @@ private theorem s16t3_alt6_transitive (y z : AltHeart 6) (hy : y ≠ 0) (hz : z 
     ∃ σ : ↥(alternatingGroup (Fin 6)), hAct 6 (σ : Perm (Fin 6)) y = z := by
   obtain ⟨i, j, hij, rfl⟩ := s16t3_alt6_mk_pair y hy
   obtain ⟨k, l, hkl, rfl⟩ := s16t3_alt6_mk_pair z hz
-  obtain ⟨τ, hτ, hτi, hτj⟩ := alt_two_transitive (m := 6) (by norm_num) hij hkl
+  obtain ⟨τ, hτ, hτi, hτj⟩ := exists_alt_pair (m := 6) (by norm_num) hij hkl
   exact ⟨⟨τ, hτ⟩, by rw [hAct_mk, permWeight_pairVec, hτi, hτj]⟩
 
 private theorem s16t3_altHeart_six_card : Nat.card (Multiplicative (AltHeart 6)) = 16 := by

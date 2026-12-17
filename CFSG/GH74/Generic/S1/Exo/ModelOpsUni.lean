@@ -15,7 +15,7 @@ section Uni
 variable {q : ℕ} {F : Type} [Field F] [Finite F]
 
 theorem uniModelOps_two_ne_zero (hF : Nat.card F = q ^ 2) (hq : q % 4 = 1) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_odd_card (by
+  ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : q % 2 = 1)).pow)
 

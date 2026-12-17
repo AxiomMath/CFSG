@@ -62,7 +62,7 @@ theorem cubeData_of_nontoral {K : Type} [Field K] [Finite K] (D : LangE8Ten K) {
   have hgadj := g_mem_adjoint D
   have hΦadj : ∀ t : adjointGroup Tag.E8 K, Φ t ∈ adjointGroup Tag.E8 D.L := fun t => by
     rw [hΦ, cubeHom_apply]
-    exact mul_mem (mul_mem (inv_mem hgadj) (baseChangeGL_mem_adjointGroup' _ t.2)) hgadj
+    exact mul_mem (mul_mem (inv_mem hgadj) (Quasithin.R3c18.baseChangeGL_mem_adj _ t.2)) hgadj
   have hΦz : ∀ t ∈ E, Φ t * griessZ hζ = griessZ hζ * Φ t := fun t ht => by
     rw [← hz', ← map_mul, ← map_mul, hEc t ht z' hz'E]
   have hΦmul : ∀ t ∈ E, Φ t ∈ mulSub D.L := fun t ht =>
@@ -225,7 +225,7 @@ theorem exists_pure_of_nontoral {K : Type} [Field K] [Finite K] {L : Type} [Fiel
   have hinj : Function.Injective Φ := cubeHom_injective L G
   have hΦadj : ∀ t : adjointGroup Tag.E8 K, Φ t ∈ adjointGroup Tag.E8 L := fun t => by
     rw [hΦ, cubeHom_apply]
-    exact mul_mem (mul_mem (inv_mem hG) (baseChangeGL_mem_adjointGroup' _ t.2)) hG
+    exact mul_mem (mul_mem (inv_mem hG) (Quasithin.R3c18.baseChangeGL_mem_adj _ t.2)) hG
   have hΦmul : ∀ t ∈ E, Φ t ∈ mulSub L := fun t ht =>
     centralizer_le_mulSub hζ (hΦadj t) (hcomm t ht)
   obtain ⟨x₀, hx₀, x₁, hx₁, x₂, hx₂, hgen, -⟩ := exists_basis_of_cube (E := E) hEc hE5 hcard

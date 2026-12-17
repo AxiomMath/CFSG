@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C118BridgeOne
 public import CFSG.Quasithin.Background.C118NoOuterAlg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,37 +16,13 @@ section Fstar
 
 variable {Ω : Type} [Group Ω]
 
-theorem conjAct_apply_coe (V : Subgroup Ω) (g : ↥(Subgroup.normalizer (V : Set Ω))) (v : ↥V) :
-    ((conjAct V g v : ↥V) : Ω) = (g : Ω) * v * (g : Ω)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V _ v
-
-theorem conjAct_eq_one_iff (V : Subgroup Ω) (g : ↥(Subgroup.normalizer (V : Set Ω))) :
-    conjAct V g = 1 ↔ (g : Ω) ∈ Subgroup.centralizer (V : Set Ω) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have := conjAct_apply_coe V g ⟨v, hv⟩
-    rw [h] at this
-    have h2 : v = (g : Ω) * v * (g : Ω)⁻¹ := this
-    calc v * (g : Ω) = ((g : Ω) * v * (g : Ω)⁻¹) * (g : Ω) := by rw [← h2]
-      _ = (g : Ω) * v := by group
-  · intro h
-    ext v
-    rw [conjAct_apply_coe]
-    have := Subgroup.mem_centralizer_iff.mp h (v : Ω) v.2
-    show (g : Ω) * v * (g : Ω)⁻¹ = v
-    calc (g : Ω) * v * (g : Ω)⁻¹ = ((g : Ω) * v) * (g : Ω)⁻¹ := rfl
-      _ = ((v : Ω) * (g : Ω)) * (g : Ω)⁻¹ := by rw [← this]
-      _ = v := by group
-
 theorem inf_centralizer_le_fstarPre (H V : Subgroup Ω)
     (hV : H ≤ Subgroup.normalizer (V : Set Ω)) :
     H ⊓ Subgroup.centralizer (V : Set Ω) ≤ fstarPre H V := by
   rintro g ⟨hgH, hgC⟩
   refine ⟨hgH, ⟨g, hV hgH⟩, ?_, rfl⟩
   show conjAct V ⟨g, hV hgH⟩ ∈ fstarAut H V
-  have : conjAct V ⟨g, hV hgH⟩ = 1 := (conjAct_eq_one_iff V ⟨g, hV hgH⟩).mpr hgC
+  have : conjAct V ⟨g, hV hgH⟩ = 1 := (H13.U3.GC137.conjAct_eq_one_iff_gc V ⟨g, hV hgH⟩).mpr hgC
   rw [this]
   exact one_mem _
 
@@ -71,7 +48,7 @@ theorem mem_fstarPre_of_commutes [Finite Ω] (H V : Subgroup Ω)
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hgN n.2) (Subgroup.inv_mem _ hgN))
         (Subgroup.inv_mem _ n.2)
     have h1 : conjAct V ⟨g * (n : Ω) * g⁻¹ * (n : Ω)⁻¹, hcN⟩ = 1 :=
-      (conjAct_eq_one_iff V _).mpr hc
+      (H13.U3.GC137.conjAct_eq_one_iff_gc V _).mpr hc
     have h2 : conjAct V ⟨g, hgN⟩ * conjAct V n = conjAct V n * conjAct V ⟨g, hgN⟩ := by
       have h3 : (⟨g * (n : Ω) * g⁻¹ * (n : Ω)⁻¹, hcN⟩ : ↥(Subgroup.normalizer (V : Set Ω))) =
           ⟨g, hgN⟩ * n * ⟨g, hgN⟩⁻¹ * n⁻¹ := rfl

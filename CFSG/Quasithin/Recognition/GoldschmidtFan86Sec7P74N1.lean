@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74VN
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Arc
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,14 +15,6 @@ open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 variable {F : FanTree Γ G} {L : ZLab Γ G}
-
-theorem eq_one_or_self_of_mem_zpowers {g y : G} (hg : g * g = 1) (hy : y ∈ Subgroup.zpowers g) :
-    y = 1 ∨ y = g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two, hg]
-  rcases Int.even_or_odd' n with ⟨k, hk | hk⟩
-  · left; rw [hk, zpow_mul, h2, one_zpow]
-  · right; rw [hk, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 theorem zGroup_le_stabilizer (h71c : Fan71c F L) {α : V} :
     L.zGroup 2 α ≤ MulAction.stabilizer G α := by
@@ -66,7 +60,7 @@ theorem commute_of_ballStab_three (h71c : Fan71c F L) {α : V} (hα : valence Γ
     Subgroup.mem_inf.2 ⟨(sup_le hVQ hCQ (hB hnB)).2,
       mul_mem (ballStab_conj_stab F hxα hn) (inv_mem hn)⟩
   rw [hVN] at hcomm
-  rcases eq_one_or_self_of_mem_zpowers (L.z_mul_self hα) hcomm with h | h
+  rcases mem_zpowers_involution (L.z_mul_self hα) hcomm with h | h
   · calc x * n = x * n * x⁻¹ * n⁻¹ * n * x := by group
       _ = n * x := by rw [h]; group
   · exfalso

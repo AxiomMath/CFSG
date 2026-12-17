@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndFlag
 public import CFSG.Quasithin.Background.SmithB45MatRep
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 

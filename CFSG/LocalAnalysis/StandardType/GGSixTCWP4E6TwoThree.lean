@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Upper
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Inputs2
 public import CFSG.LocalAnalysis.StandardType.GGTPNDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,12 +33,6 @@ open CFSG.StandardType (GGLabelIso GGHasLabel GGInnerDiagOn)
 
 section Glue
 
-theorem tc_two_pow_cast_three {f : ℕ} (hf : f % 2 = 1) : (((2 ^ f : ℕ)) : ZMod 3) = 2 := by
-  have h := tc_two_pow_mod_three f
-  rw [ite_eq_right (by omega)] at h
-  rw [← ZMod.natCast_mod, h]
-  rfl
-
 theorem tc_odd_of_orderOf {f : ℕ} (hc : orderOf ((2 : ZMod 3) ^ f) = 2) : f % 2 = 1 := by
   by_contra h
   obtain ⟨k, hk⟩ : ∃ k, f = 2 * k := ⟨f / 2, by omega⟩
@@ -45,26 +40,6 @@ theorem tc_odd_of_orderOf {f : ℕ} (hc : orderOf ((2 : ZMod 3) ^ f) = 2) : f % 
   have h4 : (2 : ZMod 3) ^ 2 = 1 := by decide
   rw [pow_mul, h4, one_pow, orderOf_one] at hc
   omega
-
-theorem tc_range_rootDiagUnit_eq {τ : Tag} {Lf : Type} [Field Lf] {Dg : Subgroup (ModGL τ Lf)}
-    (a : ↥Dg → Fin τ.rank → Lfˣ) (ha : ∀ u : ↥Dg, (u : ModGL τ Lf) = rootDiagUnit τ (a u)) :
-    (Set.range fun u : ↥Dg => rootDiagUnit τ (a u)) = (Dg : Set (ModGL τ Lf)) := by
-  have : (fun u : ↥Dg => rootDiagUnit τ (a u)) = Subtype.val := funext fun u => (ha u).symm
-  rw [this]
-  exact Subtype.range_coe
-
-theorem tc_componentRoots_nonempty {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    ∃ γ, γ ∈ componentRoots χ i := by
-  obtain ⟨x, rfl⟩ := Quotient.exists_rep i
-  exact ⟨x, x.2, rfl⟩
-
-theorem tc_finite_of_le_gamma
-    {τ : Tag} {Lf : Type} [Field Lf] [IsAlgClosed Lf] {p₀ : ℕ} (S : LangSetup τ Lf p₀)
-    {Y : Subgroup (ModGL τ Lf)} (hY : Y ≤ S.Γ) : Finite ↥Y := by
-  have := S.finite
-  have hΓ : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
-  exact Finite.of_injective (Subgroup.inclusion (hY.trans hΓ)) (Subgroup.inclusion_injective _)
 
 end Glue
 
@@ -111,7 +86,7 @@ theorem false_E6_two_three_of_inputs
       ∑ k, (((S₁.ρ (Pi.single j 1)) k : ℤ) : ZMod 3) * v k = 2 * v j := by
     intro v hv j
     have h1 := tcFrob_plane hζ S₁ a hap hT P hPmem v hv j
-    rw [hq, tc_two_pow_cast_three hfodd] at h1
+    rw [hq, w5T_two_pow_cast_three hfodd] at h1
     exact h1
   have hxB : x ∈ B := h.d_le h.x_mem
   have hxD : fr₁.toLang ⟨x, hxB⟩ ∈ fr₁.DLang D := fr₁.toLang_mem_DLang h.d_le h.x_mem
@@ -134,7 +109,7 @@ theorem false_E6_two_three_of_inputs
   have hLq : CFSG.Open.IsQuasisimple ↥L := (Assembly.isComponentOf_iff_open.1 h.l_comp).2.2
   have hLc0 := fr₁.isComponentOf_JLang (D := Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxB)
     hLG (by
-      rw [centralizer_zpowers_eq_single]
+      rw [centralizer_zpowers_om]
       exact Assembly.isComponentOf_iff_open.1 h.l_comp)
   rw [fr₁.centralizer_DLang_zpowers hxB, ← hax] at hLc0
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := fun h0 =>
@@ -197,7 +172,7 @@ theorem false_E6_two_three_of_inputs
       (componentRoots (tcChiLn Tag.E6 3 (tcExpVec hζ (a xg) (hap xg))) ix)) ∧
       LargeEvenSplit 3 lab' := by
     obtain ⟨e⟩ := fr₁.nonempty_equiv_JLang hLG hLq
-    have hlabL2 := ggHasLabel_of_mulEquiv e.symm hlabL.2.2.1
+    have hlabL2 := ggTP_hasLabel_of_mulEquiv e.symm hlabL.2.2.1
     obtain ⟨lab', hiso, hs⟩ := exists_labelIso_of_marking ggLabelRigidInput_holds h.l_split
       hlabL.1 hlabL2
     exact ⟨lab', ggLabelIso_symm hiso, hs⟩
@@ -246,7 +221,7 @@ theorem false_E6_two_three_of_inputs
       a hT hap ud h1d i hJc (hJc.1.trans inf_le_left) hspan
     obtain ⟨ik', hik'⟩ := exists_componentRoots_eq
       (kernelRoots_rootCharHom_eq_line hζ (a ud) (hap ud)).symm ik
-    obtain ⟨γ, hγ⟩ := tc_componentRoots_nonempty iJ
+    obtain ⟨γ, hγ⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots iJ
     have hγ1 : γ ∈ componentRoots (famCharHom a) i := by
       rw [hiJ]
       exact hγ
@@ -312,7 +287,7 @@ theorem false_E6_two_three_of_inputs
         hJcard hinner
       rw [← hKdL] at hlabRC
       obtain ⟨e⟩ := fr₁.nonempty_equiv_JLang hKdG hKdq
-      have hhas := ggHasLabel_of_mulEquiv e.symm hlabRC.2.2.1
+      have hhas := ggTP_hasLabel_of_mulEquiv e.symm hlabRC.2.2.1
       obtain ⟨lab', hiso, hs⟩ := exists_labelIso_of_marking ggLabelRigidInput_holds hnbr hlabRC.1
         hhas
       exact ⟨_, lab', ggLabelIso_symm hiso, hs⟩
@@ -334,15 +309,15 @@ theorem false_E6_two_three_of_inputs
     have hmod : LieModel (↥(fr₁.JLang J) ⧸ Subgroup.center ↥(fr₁.JLang J)) .PSL 2 2 2 :=
       tc_lieModel_of_labAt hrJ (by omega) hkJ heJ hlabJ
     exact tcFalse_of_L2Four (Group.isPerfect_def.mpr hJperf) h.b_elem h.b_card h.j_norm h.j_cent
-      h.d_card (lieModel_of_mulEquiv' eJ.symm hmod)
+      h.d_card (LieModel.of_mulEquiv eJ.symm hmod)
   ·
     have hmodJ : LieModel (↥(fr₁.JLang J) ⧸ Subgroup.center ↥(fr₁.JLang J)) .PSL 3 2 2 :=
       tc_lieModel_of_labAt hrJ (by omega) hkJ heJ hlabJ
     have hmodL : LieModel (↥(fr₁.JLang L) ⧸ Subgroup.center ↥(fr₁.JLang L)) .PSL 6 2 1 :=
       tc_lieModel_of_labAt hrx (by omega) hkx hex hlabL
     obtain ⟨eL⟩ := fr₁.exists_tcCenterQuotEquiv hLG hLq.1
-    exact hE6 ⟨rfl, rfl, rfl, lieModel_of_mulEquiv' eL.symm hmodL,
-      lieModel_of_mulEquiv' eJ.symm hmodJ⟩
+    exact hE6 ⟨rfl, rfl, rfl, LieModel.of_mulEquiv eL.symm hmodL,
+      LieModel.of_mulEquiv eJ.symm hmodJ⟩
 
 end Leaf
 

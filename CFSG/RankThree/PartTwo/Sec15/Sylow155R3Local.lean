@@ -39,7 +39,7 @@ theorem localRank_lt_of_layer_eq_top_pPrimeCoreQuot
       (CFSG.pPrimeCore 3 Γ).subgroupOf (X.comap (QuotientGroup.mk' (CFSG.pPrimeCore 3 Γ)))) =
         ⊤ := by
     rw [← Subgroup.comap_map_eq_self_of_injective (f := e.toMonoidHom) e.injective
-        (CFSG.layer _), CFSG.WholeGroup.layer_map_mulEquiv e, hX, Subgroup.comap_top]
+        (CFSG.layer _), Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, hX, Subgroup.comap_top]
   have h := h41 Γ hΓ (X.comap (QuotientGroup.mk' (CFSG.pPrimeCore 3 Γ)))
     ((CFSG.pPrimeCore 3 Γ).subgroupOf (X.comap (QuotientGroup.mk' (CFSG.pPrimeCore 3 Γ)))) hlay p
     hp hp3

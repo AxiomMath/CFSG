@@ -1,10 +1,12 @@
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckL
 public import CFSG.Sporadic.Schreier.RuWitness
 public import CFSG.Sporadic.Schreier.RuChainSpec
 public import CFSG.Sporadic.Schreier.RuLocalFactsBase
 public import CFSG.Sporadic.Schreier.RuWitReps
+import Certificates.Kernel.SporSch.Ru.LWit
+import Certificates.Kernel.SporSch.Ru.Wit
+public import CFSG.Sporadic.Schreier.RuCheckLInputs
 
 public noncomputable section
 
@@ -19,8 +21,8 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 
 theorem ruChainL_original :
     ruChainL.original.toList = ruLGens := by
-  have h := ruL_check.1
-  have hg := ruL_check.2.2.1
+  have h := CertificateChecks.KernelSporSch.RuLW.facts.1
+  have hg := CertificateChecks.KernelSporSch.RuLW.facts.2.2.1
   rw [show ruChainL.original.toList = (List.range 3).map fun i => permOfArr 4060
     (ruField4060 5)[i]! from ofArrays_original_toList, show List.range 3 = [0, 1, 2] from rfl,
     List.map_cons, List.map_cons, List.map_cons, List.map_nil,
@@ -38,8 +40,8 @@ theorem ruChainL_sub :
 
 theorem card_ruL :
     Nat.card ruL = 116480 := by
-  have h : Nat.card ruChainL.originalSubgroup = _ := ruChain_card ruL_check.1
-  rw [ruL_check.2.1, ruChainL_sub] at h
+  have h : Nat.card ruChainL.originalSubgroup = _ := ruChain_card CertificateChecks.KernelSporSch.RuLW.facts.1
+  rw [CertificateChecks.KernelSporSch.RuLW.facts.2.1, ruChainL_sub] at h
   exact h
 
 theorem ruLGens_comm :
@@ -49,7 +51,7 @@ theorem ruLGens_comm :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   have key : ∀ i < 3, ruLGen (i + 1) * ruA0 = ruA0 * ruLGen (i + 1) := fun i hi =>
     eq_of_eqA (rep_compA (rep_ruLGen hi) rep_ruA0) (rep_compA rep_ruA0 (rep_ruLGen hi))
-      (ruL_check.2.2.2.1 i hi)
+      (CertificateChecks.KernelSporSch.RuLW.facts.2.2.2.1 i hi)
   rcases hg with rfl | rfl | rfl
   · exact key 0 (by decide)
   · exact key 1 (by decide)
@@ -62,12 +64,12 @@ theorem ruL_le_centralizer :
 
 theorem ruYp_pow
     {p : ℕ} (hp : p ∈ [5, 7, 13]) : ruYp p ^ p = 1 :=
-  eq_of_eqA (rep_powA (rep_ruYp hp) p) rep_idA (ruL_check.2.2.2.2.1 p hp).1
+  eq_of_eqA (rep_powA (rep_ruYp hp) p) rep_idA (CertificateChecks.KernelSporSch.RuLW.facts.2.2.2.2.1 p hp).1
 
 theorem ruYp_ne_one
     {p : ℕ} (hp : p ∈ [5, 7, 13]) : ruYp p ≠ 1 := fun h => by
   have := (eqA_iff (rep_ruYp hp) rep_idA).2 h
-  rw [(ruL_check.2.2.2.2.1 p hp).2] at this
+  rw [(CertificateChecks.KernelSporSch.RuLW.facts.2.2.2.2.1 p hp).2] at this
   exact Bool.false_ne_true this
 
 theorem prime_of_mem {p : ℕ} (hp : p ∈ [5, 7, 13]) : p.Prime := by
@@ -86,16 +88,16 @@ theorem rep_ruVp
     {p : ℕ} (hp : p ∈ [5, 7, 13]) : Rep 4060 (ruVpA p) (ruVp p) :=
   rep_powA (rep_compA (rep_ruYp hp) (rep_compA (rep_compA (rep_ruLGen (i := 2) (by decide))
     (rep_ruYp hp)) (rep_ruInv (rep_ruLGen (i := 2) (by decide))
-      (ruWit_check.2.2.2.2.2.1 2 (by decide))))) 455
+      (CertificateChecks.KernelSporSch.RuW.facts.2.2.2.2.2.1 2 (by decide))))) 455
 
 theorem ruVp_ne_one
     {p : ℕ} (hp : p ∈ [5, 7, 13]) : ruVp p ≠ 1 := fun h => by
   have := (eqA_iff (rep_ruVp hp) rep_idA).2 h
-  rw [(ruL_check.2.2.2.2.2 p hp).1] at this
+  rw [(CertificateChecks.KernelSporSch.RuLW.facts.2.2.2.2.2 p hp).1] at this
   exact Bool.false_ne_true this
 
 theorem ruVp_pow
     {p : ℕ} (hp : p ∈ [5, 7, 13]) : ruVp p ^ 256 = 1 :=
-  eq_of_eqA (rep_powA (rep_ruVp hp) 256) rep_idA (ruL_check.2.2.2.2.2 p hp).2
+  eq_of_eqA (rep_powA (rep_ruVp hp) 256) rep_idA (CertificateChecks.KernelSporSch.RuLW.facts.2.2.2.2.2 p hp).2
 
 end CFSG.Sporadic.RuSchreier

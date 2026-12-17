@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylNoLine
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLift
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestDefs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,42 +15,7 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 
-private theorem eq_one_of_mem_centralizer_of_center_eq_bot {G : Type} [Group G] {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  rw [hX, Subgroup.mem_bot] at hz
-  simpa using congrArg Subtype.val hz
-
-private theorem eq_of_conj_eq_of_center_eq_bot {G : Type} [Group G] {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {u v : G} (huX : u ∈ X) (hvX : v ∈ X)
-    (h : ∀ y ∈ X, u * y * u⁻¹ = v * y * v⁻¹) : u = v := by
-  have huvX : u⁻¹ * v ∈ X := X.mul_mem (X.inv_mem huX) hvX
-  have huvC : u⁻¹ * v ∈ Subgroup.centralizer (X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    calc y * (u⁻¹ * v) = u⁻¹ * (u * y * u⁻¹) * v := by group
-      _ = u⁻¹ * (v * y * v⁻¹) * v := by rw [h y hy]
-      _ = (u⁻¹ * v) * y := by group
-  have h1 : u⁻¹ * v = 1 := eq_one_of_mem_centralizer_of_center_eq_bot hX huvX huvC
-  calc u = u * 1 := by group
-    _ = u * (u⁻¹ * v) := by rw [h1]
-    _ = v := by group
-
-private theorem mem_centralizer_of_conj_action {G : Type} [Group G] {X : Subgroup G} {b x : G}
-    (h : ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹) :
-    x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  calc y * (x⁻¹ * b) = x⁻¹ * (x * y * x⁻¹) * b := by group
-    _ = x⁻¹ * (b * y * b⁻¹) * b := by rw [← h y hy]
-    _ = (x⁻¹ * b) * y := by group
-
-private theorem mem_bstar_of_conj_eq {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G}
+public theorem mem_bstar_of_conj_eq {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G}
     (hBs : IsElemAbelian p Bs)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
     (hZX : Subgroup.center X = ⊥) (hN : Bs ≤ Subgroup.normalizer (X : Set G))
@@ -75,11 +41,11 @@ private theorem mem_bstar_of_conj_eq {G : Type} [Group G] {p : ℕ} {Bs X : Subg
               group
         _ = x * y * x⁻¹ := hact y hy
     have hu_eq : b' * x * b'⁻¹ = x :=
-      eq_of_conj_eq_of_center_eq_bot hZX hb'xX hxX hact'
+      eq_of_act_eq hZX hb'xX hxX hact'
     calc b' * x = (b' * x * b'⁻¹) * b' := by group
       _ = x * b' := by rw [hu_eq]
   have hcC : x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-    mem_centralizer_of_conj_action hact
+    mem_centralizer_inv_mul_of_conj_eq hact
   have hxc : Commute x (x⁻¹ * b) :=
     Subgroup.mem_centralizer_iff.mp hcC x hxX
   have hbp : b ^ p = 1 := hBs.2 b hb
@@ -93,22 +59,8 @@ private theorem mem_bstar_of_conj_eq {G : Type} [Group G] {p : ℕ} {Bs X : Subg
     exact (Subgroup.centralizer (X : Set G)).inv_mem
       ((Subgroup.centralizer (X : Set G)).pow_mem hcC p)
   have hxbp1 : x ^ p = 1 :=
-    eq_one_of_mem_centralizer_of_center_eq_bot hZX (X.pow_mem hxX p) hxbpC
+    thc_eq_one hZX (X.pow_mem hxX p) hxbpC
   exact hSC x hcomm hxbp1
-
-private theorem ggEnn_conj_injective {R : Type} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun f : MulAut R => f x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * g = (g * x * g⁻¹) * g := by rw [hx]
-      _ = g * x := by group
-  rw [hZ] at hc
-  exact hc
 
 theorem ggEnnAdjointModel {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} (hBs : IsElemAbelian p Bs)
@@ -129,7 +81,7 @@ theorem ggEnnAdjointModel {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
       Subgroup.map_center_eq e
     rw [← h1, hZX, Subgroup.map_bot]
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    ggEnn_conj_injective hZR
+    conj_inj_of_center_bot hZR
   let E : Subgroup (R) := (Bs.subgroupOf X).map e.toMonoidHom
   have hcongr_conj : ∀ x : ↥X,
       MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
@@ -198,7 +150,7 @@ theorem ggEnnAdjointModel {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
         simpa using h'
       have hzx' : (z : G) * x = x * (z : G) := congrArg Subtype.val hzx
       have hcb : x⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-        mem_centralizer_of_conj_action hxact
+        mem_centralizer_inv_mul_of_conj_eq hxact
       have hzc : (z : G) * (x⁻¹ * b) = (x⁻¹ * b) * (z : G) :=
         Subgroup.mem_centralizer_iff.mp hcb (z : G) z.2
       have hzxc : (z : G) * (x * (x⁻¹ * b)) = (x * (x⁻¹ * b)) * (z : G) := by
@@ -344,9 +296,9 @@ theorem ggEnnBstar {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : Subgrou
       ∀ (g : ↥X) (b : ↥Bs) (hb : (g : G) * b * (g : G)⁻¹ ∈ Bs),
         ε ⟨_, hb⟩ = e g * ε b * (e g)⁻¹ := by
   classical
-  have hZX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hZR
+  have hZX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZR
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    ggEnn_conj_injective hZR
+    conj_inj_of_center_bot hZR
   have hex : ∀ b : ↥Bs, ∃ c : R, c ∈ E ∧
       MulAut.congr e (ggGamma X hN b) = MulAut.conj c := by
     intro b
@@ -418,7 +370,7 @@ theorem ggEnnBstar {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : Subgrou
   have hinner : ∀ (b : ↥Bs) (hb : (b : G) ∈ X), eps b = e ⟨b, hb⟩ := by
     intro b hb
     have hxb_eq : ((e.symm (eps b) : ↥X) : G) = (b : G) :=
-      (eq_of_conj_eq_of_center_eq_bot hZX hb ((e.symm (eps b)).2) (hact b)).symm
+      (eq_of_act_eq hZX hb ((e.symm (eps b)).2) (hact b)).symm
     have hsub : e.symm (eps b) = (⟨b, hb⟩ : ↥X) := Subtype.ext hxb_eq
     calc eps b = e (e.symm (eps b)) := (e.apply_symm_apply (eps b)).symm
       _ = e ⟨b, hb⟩ := by rw [hsub]
@@ -454,7 +406,7 @@ theorem ggEnnBstar {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : Subgrou
             hact b y hy
     have hu_eq : (b' : G) * ((e.symm (eps b) : ↥X) : G) * (b' : G)⁻¹ =
         ((e.symm (eps b) : ↥X) : G) :=
-      eq_of_conj_eq_of_center_eq_bot hZX huX hbX hact'
+      eq_of_act_eq hZX huX hbX hact'
     calc (b' : G) * ((e.symm (eps b) : ↥X) : G)
         = ((b' : G) * ((e.symm (eps b) : ↥X) : G) * (b' : G)⁻¹) * (b' : G) := by group
       _ = ((e.symm (eps b) : ↥X) : G) * (b' : G) := by rw [hu_eq]
@@ -463,7 +415,7 @@ theorem ggEnnBstar {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : Subgrou
     have hbX : ((e.symm (eps b) : ↥X) : G) ∈ X := (e.symm (eps b)).2
     have hcC : ((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G) ∈
         Subgroup.centralizer (X : Set G) :=
-      mem_centralizer_of_conj_action (hact b)
+      mem_centralizer_inv_mul_of_conj_eq (hact b)
     have hxc : Commute ((e.symm (eps b) : ↥X) : G)
         (((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G)) :=
       Subgroup.mem_centralizer_iff.mp hcC ((e.symm (eps b) : ↥X) : G) hbX
@@ -482,7 +434,7 @@ theorem ggEnnBstar {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : Subgrou
       exact (Subgroup.centralizer (X : Set G)).inv_mem
         ((Subgroup.centralizer (X : Set G)).pow_mem hcC p)
     have hxbp1 : ((e.symm (eps b) : ↥X) : G) ^ p = 1 :=
-      eq_one_of_mem_centralizer_of_center_eq_bot hZX (X.pow_mem hbX p) hxbpC
+      thc_eq_one hZX (X.pow_mem hbX p) hxbpC
     exact hSC _ (hcentral b) hxbp1
   have hequiv : ∀ (g : ↥X) (b : ↥Bs) (hb : (g : G) * (b : G) * (g : G)⁻¹ ∈ Bs),
       eps ⟨_, hb⟩ = e g * eps b * (e g)⁻¹ := by
@@ -532,7 +484,7 @@ theorem ggEnnBstar {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : Subgrou
       heE ⟨_, hhxbX⟩ hhxbE
     have hcC : ((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G) ∈
         Subgroup.centralizer (X : Set G) :=
-      mem_centralizer_of_conj_action (hact b)
+      mem_centralizer_inv_mul_of_conj_eq (hact b)
     have hcBs : ((e.symm (eps b) : ↥X) : G)⁻¹ * (b : G) ∈ Bs :=
       Bs.mul_mem (Bs.inv_mem (hmem b)) b.2
     have hfinal : (h : G) * (b : G) * (h : G)⁻¹ =

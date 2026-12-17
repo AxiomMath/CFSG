@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.SporSch.HNXSubSound
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public import CFSG.Sporadic.Th.TableSpec
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -266,32 +268,6 @@ theorem tree_size {j : ℕ} (hj : j < 12) :
   rw [← H.ix_pt a (Finset.mem_range.1 (Finset.mem_coe.1 ha)),
     ← H.ix_pt b (Finset.mem_range.1 (Finset.mem_coe.1 hb)), e]
 
-theorem forIn_yield_inv {α β : Type} (l0 : List α) (R : List α → β → Prop) (g : α → β → β)
-    (hg : ∀ pre a b, a ∈ l0 → R pre b → R (pre ++ [a]) (g a b)) :
-    ∀ (l pre : List α) (b : β), (∀ a ∈ l, a ∈ l0) → R pre b →
-      R (pre ++ l) (forIn (m := Id) l b fun a b => pure (ForInStep.yield (g a b)))
-  | [], pre, b, _, h => by
-    rw [List.append_nil, List.forIn_nil]
-    exact h
-  | a :: l, pre, b, hl, h => by
-    rw [List.forIn_cons]
-    have := forIn_yield_inv l0 R g hg l (pre ++ [a]) (g a b) (fun x hx => hl x (by simp [hx]))
-      (hg pre a b (hl a (by simp)) h)
-    rw [List.append_assoc, List.singleton_append] at this
-    exact this
-
-theorem forIn_range_yield {β : Type} (N : Nat) (R : List Nat → β → Prop) (g : Nat → β → β)
-    (init : β) (h0 : R [] init) (hg : ∀ pre j b, j < N → R pre b → R (pre ++ [j]) (g j b)) :
-    R (List.range' 0 N) (forIn (m := Id) [0:N] init fun j b => pure (ForInStep.yield (g j b))) := by
-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
-  have hs : ([0:N] : Std.Legacy.Range).size = N := by simp [Std.Legacy.Range.size]
-  rw [hs]
-  have := forIn_yield_inv (List.range' 0 N) R g
-    (fun pre a b ha hR => hg pre a b (by have := List.mem_range'_1.1 ha; omega) hR)
-    (List.range' 0 N) [] init (fun a ha => ha) h0
-  rw [List.nil_append] at this
-  exact this
-
 theorem subLabels_eq (n : Nat) (S : Array Tree) :
     subLabels n S = (forIn (m := Id) [0:S.size] (Array.replicate n S.size) fun j labs =>
       pure (ForInStep.yield (Id.run (forIn (m := Id) [0:S[j]!.pts.size] labs fun k labs' =>
@@ -304,13 +280,13 @@ theorem subLabels_spec {n : Nat} {S : Array Tree} {lbl : Nat → Nat}
     ∀ p < n, (subLabels n S)[p]! = lbl p := by
   let C : List Nat → Nat → Prop := fun pre p =>
     ∃ j ∈ pre, j < S.size ∧ ∃ t < S[j]!.pts.size, ap S[j]!.pts t = p
-  have key := forIn_range_yield S.size
+  have key := CFSG.KC.VecK.forIn_range_yield S.size
     (fun pre (labs : Array Nat) => labs.size = n ∧ ∀ p < n, C pre p → labs[p]! = lbl p)
     (fun j labs => Id.run (forIn (m := Id) [0:S[j]!.pts.size] labs fun k labs' =>
       pure (ForInStep.yield (labs'.set! (ap S[j]!.pts k) j))))
     (Array.replicate n S.size) ⟨by simp, fun p _ ⟨j, hj, _⟩ => by simp at hj⟩
     (fun pre j labs hj ⟨hs, hold⟩ => by
-      have inner := forIn_range_yield S[j]!.pts.size
+      have inner := CFSG.KC.VecK.forIn_range_yield S[j]!.pts.size
         (fun pre' (labs' : Array Nat) => labs'.size = n ∧ ∀ p < n,
           (C pre p ∨ ∃ t ∈ pre', ap S[j]!.pts t = p) → labs'[p]! = lbl p)
         (fun k labs' => labs'.set! (ap S[j]!.pts k) j) labs
@@ -395,7 +371,7 @@ theorem divOK_ok : divOK nPts Data.subgroupOrbitSizes = true := by
   have key : ∀ m < 2048, (!(1140000 % mSum Data.subgroupOrbitSizes (2 * m + 1) 12 == 0) ||
       2 * m + 1 == 1 || 2 * m + 1 == 2 ^ 12 - 1) = true := by decide +kernel
   unfold divOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro m _ hm
   have e : maskSum Data.subgroupOrbitSizes (2 * m + 1) = mSum Data.subgroupOrbitSizes (2 * m + 1) 12 :=
     fold_mSum _ _ 12
@@ -421,20 +397,20 @@ theorem subChecksH_ok :
     have hj : j < 12 := by simpa [Data.subgroupOrbitReps] using h1
     rw [List.getElem_map, Array.getElem_toList, ← getElem!_pos TS j (by rw [TS_size]; exact hj),
       TS_get hj, tree_size hj, getElem!_pos _ j h2]
-  · rw [allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro j _ hj
     rw [Bool.and_eq_true, decide_eq_true_eq, ← reps_eq j hj, TS_get hj]
     exact ⟨rep_lt j hj, (tree_spec' hj).ok⟩
-  · rw [allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro p _ hp
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     rw [hlab p hp]
     have hl := (facts hp).2.2.1
     obtain ⟨a, b⟩ := pos_of_mem hl ((TS_mem hl p).2 ⟨hp, rfl⟩)
     exact ⟨⟨hl, a⟩, b⟩
-  · rw [allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro j _ hj
-    rw [allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro k _ hk
     simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', Bool.and_eq_false_iff,
       decide_eq_false_iff_not, beq_eq_false_iff_ne]
@@ -448,9 +424,9 @@ theorem subChecksH_ok :
         rw [← reps_eq k hk, TS_mem hj] at hm
         exact hm.2.symm.trans (lab_rep k hk)
       · exact Or.inl h1
-  · rw [allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro j _ hj
-    rw [allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro t _ ht
     simp only [decide_eq_true_eq]
     obtain ⟨hq, hlq⟩ := (TS_mem hj _).1 ⟨t, ht, rfl⟩
@@ -467,7 +443,7 @@ theorem primChecks_ok : primChecks (hnsData.orbit ()) = true := by
     regs_get (k := 2) (by omega)]
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨trivial, ?_⟩, subChecksH_ok⟩
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   rw [arrJ_get _ hi, arrJ_get _ hi]

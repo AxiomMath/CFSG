@@ -51,12 +51,12 @@ theorem lin_sec39d (hl : d.LinCtx) (k8 : d.Know8) (S : Subgroup G) (hS : IsSylow
   have hVS : ∀ v ∈ d.V, ∀ s ∈ S, v * s = s * v := fun v hv s hs => hVL' v hv s (hSL₂ hs)
   have hEn : ∀ s ∈ S, ∀ e ∈ d.E, s * e * s⁻¹ ∈ d.E := fun s hs e he =>
     (mem_normalizer_iff.1 (d.L₂_le_normalizer_E (hSL₂ hs)) e).1 he
-  have htB : d.t ∈ d.B₂ := mem_sup_left (mem_zpowers d.t)
+  have htB : d.t ∈ d.B₂ := Subgroup.mem_sup_left (mem_zpowers d.t)
   have htE : d.t ∈ normalizer (d.E : Set G) :=
     hN3 (le_normalizer ((le_sup_right : d.B₂ ≤ d.V ⊔ d.B₂) htB))
   have htS : d.t ∈ normalizer (S : Set G) := by
     rw [ha.S_eq]
-    exact Common.mem_normalizer_sup htE hd.t_mem_normalizer_D
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes htE hd.t_mem_normalizer_D
   have htE' : ∀ e ∈ d.E, d.t * e * d.t⁻¹ ∈ d.E := fun e he => (mem_normalizer_iff.1 htE e).1 he
   have htV : ∀ v ∈ d.V, d.t * v * d.t⁻¹ ∈ d.V := by
     intro v hv
@@ -88,7 +88,7 @@ theorem lin_sec39d (hl : d.LinCtx) (k8 : d.Know8) (S : Subgroup G) (hS : IsSylow
   have htR : (S ⊓ centralizer (d.I₂ : Set G)).map (MulAut.conj d.t).toMonoidHom =
       S ⊓ centralizer (d.I₂ : Set G) := LinCase.lin39d_map_conj_eq hd.t_mul_t hRt
   have hdec : ∀ s ∈ S, ∃ e ∈ d.E, ∃ y ∈ S ⊓ centralizer (d.I₂ : Set G), s = e * y := fun s hs =>
-    exists_mul_of_mem_sup_of_le_normalizer (A := d.E) (B := S ⊓ centralizer (d.I₂ : Set G))
+    ABGTheoremB.exists_mul_of_mem_sup (A := d.E) (B := S ⊓ centralizer (d.I₂ : Set G))
       hRn (by rw [← ha.S_eq₂]; exact hs)
   have hER : ∀ x ∈ d.E, x ∈ S ⊓ centralizer (d.I₂ : Set G) → x = 1 := fun x hx hxR => by
     have : x ∈ d.E ⊓ (S ⊓ centralizer (d.I₂ : Set G)) := mem_inf.2 ⟨hx, hxR⟩

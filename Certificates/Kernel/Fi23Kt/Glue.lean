@@ -169,10 +169,6 @@ theorem facts_T : ∀ x < (GS.map CFSG.EvenSporadicStandard.Solomon78.conjW).toA
     List.getD_eq_getElem _ _ hx]
   exact facts_conj _ (gs_word (List.getElem_mem hx))
 
-theorem g1_lt : ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.fi23G1, x < 2 := by decide
-
-theorem g2_lt : ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.fi23G2, x < 2 := by decide
-
 theorem facts_word {w : List Nat} (h : w.all (fun x => decide (x < 9)) = true) :
     Facts (prodW 253 (GS.map CFSG.EvenSporadicStandard.Solomon78.conjW).toArray w)
       (w.map uT).flatten := by
@@ -184,8 +180,8 @@ theorem kCheckOf_true : CFSG.EvenSporadicStandard.HypOne.Fi23.kCheckOf
     CFSG.EvenSporadicStandard.Solomon78.fi23G1 CFSG.EvenSporadicStandard.Solomon78.fi23G2 GS PR VS
       DS ES = true := by
   have fD := facts_D
-  have fD1 := facts_conj _ g1_lt
-  have fC := facts_conj _ g2_lt
+  have fD1 := facts_conj _ KernelFi23Pf.g1_lt
+  have fC := facts_conj _ KernelFi23Pf.g2_lt
   have fTi : ∀ i < 9, Facts (GS.map CFSG.EvenSporadicStandard.Solomon78.conjW).toArray[i]! (uT i) :=
     fun i hi => facts_T i (by simpa [gs_len] using hi)
   unfold CFSG.EvenSporadicStandard.HypOne.Fi23.kCheckOf

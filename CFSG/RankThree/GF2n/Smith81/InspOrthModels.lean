@@ -9,6 +9,7 @@ public import CFSG.Timmesfeld.Final.Simple
 import CFSG.RankThree.GF2n.Stroth80.GriessOrthSmall
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreeModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -133,7 +134,7 @@ theorem sl2_model_facts {A : Type} [Group A] {f : ℕ} (hf : 2 ≤ f)
     omega
   have h : StatedClassicalModel A .PSL 2 2 f :=
     ⟨⟨Nat.prime_two, by omega, le_refl 2, hq, hq3⟩, K, inferInstance, inferInstance, hK, ⟨e'⟩⟩
-  refine ⟨Timmesfeld.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩), ?_, ?_⟩
+  refine ⟨Evidence.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩), ?_, ?_⟩
   · rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_two, hK]
   · have h2 := (LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound A 2 2 f h).2.2.2.1
       rfl
@@ -170,7 +171,7 @@ theorem omegaPlus_model_facts {B : Type} [Group B] {m f : ℕ} (hm : 4 ≤ m) (h
       (LieType.Universal.Spin.coe_quadPlus m K) hv)).trans QuotientGroup.quotientBot
   have h : StatedClassicalModel B .POmegaPlus m 2 f :=
     ⟨⟨Nat.prime_two, hf, hm⟩, K, inferInstance, inferInstance, hK, ⟨e.trans eP.symm⟩⟩
-  refine ⟨Timmesfeld.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩),
+  refine ⟨Evidence.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩),
     (Timmesfeld.card_statedClassicalModel_two h).2.2.2.1 rfl, ?_⟩
   exact (LocalAnalysis.ComponentInitial.orthogonal_model_outer_two_part_bound B .POmegaPlus
     (Or.inr (Or.inl rfl)) m 2 f h).2.2.1 rfl
@@ -194,7 +195,7 @@ theorem omegaMinus_model_facts {B : Type} [Group B] {m f : ℕ} (hm : 4 ≤ m) (
       (LieType.Universal.Spin.coe_quadMinus m K b c) hv)).trans QuotientGroup.quotientBot
   have h : StatedClassicalModel B .POmegaMinus m 2 f :=
     ⟨⟨Nat.prime_two, hf, hm⟩, K, inferInstance, inferInstance, hK, b, c, hirr, ⟨e.trans eP.symm⟩⟩
-  refine ⟨Timmesfeld.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩),
+  refine ⟨Evidence.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩),
     (Timmesfeld.card_statedClassicalModel_two h).2.2.2.2 rfl, ?_⟩
   exact (LocalAnalysis.ComponentInitial.orthogonal_model_outer_two_part_bound B .POmegaMinus
     (Or.inr (Or.inr rfl)) m 2 f h).2.2.1 rfl
@@ -245,7 +246,7 @@ theorem omegaPlus_three_model_facts {B : Type} [Group B] {f : ℕ} (hf : 2 ≤ f
   have : Finite B := Finite.of_equiv _ e'.toEquiv.symm
   have : Finite (MulAut B) :=
     Finite.of_injective (fun α : MulAut B => (α : B → B)) DFunLike.coe_injective
-  refine ⟨Timmesfeld.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩), ?_, ?_⟩
+  refine ⟨Evidence.isSimpleGroup_of_lieModel (Or.inl ⟨by decide, h⟩), ?_, ?_⟩
   · rw [(Timmesfeld.card_statedClassicalModel_two h).1 rfl, ordA_three_eq_ordD_three (by omega)]
   · have h2 := (LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound B 4 2 f h).2.2.2.2
       (by norm_num)

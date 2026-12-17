@@ -114,7 +114,7 @@ theorem card_autOn_Lt
   rw [Nat.card_congr e]
   have e2 : {B : B6 // B ∈ stab1} ≃ ↥stab1.toFinset := Equiv.subtypeEquivRight fun B => by simp
   rw [Nat.card_congr e2, Nat.card_eq_finsetCard, List.toFinset_card_of_nodup stab1_nodup,
-    cert4_card_stab1]
+    CFSG.KP.C7214.c4]
 
 theorem Lt_quot_equiv
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥V}
@@ -127,7 +127,7 @@ theorem Lt_quot_equiv
   set Lt := oTwoUpper (L ⊓ Subgroup.centralizer ({t} : Set G)) with hLtd
   set H := autOn Lt V with hHd
   have hLtL : Lt ≤ L := (oTwoUpper_le' _).trans inf_le_left
-  have hLtN : Lt ≤ Subgroup.normalizer (V : Set G) := hLtL.trans (L_le_normalizer h)
+  have hLtN : Lt ≤ Subgroup.normalizer (V : Set G) := hLtL.trans (L5.le_normalizer_V h)
   have hHM : H ≤ h.hyp.MVbar := (A4.autOn_mono hLtL).trans (A4.autOn_mono (L_le_MV h))
   have hH1 : ∀ a ∈ H, (C.cB a).app 1 = 1 := fun a ha => by
     have := (mem_autOn_Lt_iff h hC ht h1 a).1 ha

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLTD4NC
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResTD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLRed
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofD4Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.ChevTwoMarking
 
 public section
 
@@ -121,7 +123,7 @@ theorem td4n_core_adjointG2 (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f) :
     have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (K := k)
       (by omega)
     obtain ⟨hs, a, b, hab⟩ :=
-      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.isSimple_of_isQuasisimple_center_bot hq
+      RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq
         CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
     refine ⟨⊤, (Subgroup.topEquiv).isSimpleGroup_congr.2 hs, ⟨⟨a, trivial⟩, ⟨b, trivial⟩,
       fun hh => hab (congrArg Subtype.val hh)⟩, fun T _ => le_top, hle _ ?_⟩
@@ -159,7 +161,7 @@ theorem td4n_core {S : Type} [Group S] [Finite S] (hchev : IsChevSimple 2 S) (hT
   obtain ⟨q, hv, ⟨eS⟩⟩ := FR.Res.td4_index' hTD4
   have hq2 : q.p = 2 := by
     by_contra hne
-    exact FR.Res.td4_odd_false' hv hne eS hchev
+    exact tri_odd_false hv hne eS hchev
   obtain ⟨K, _, _, σ, hK, hσ, -, ⟨eC⟩⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hv
   have hf : 1 ≤ q.exponent := q.exponent_pos
@@ -183,7 +185,7 @@ theorem td4n_core {S : Type} [Group S] [Finite S] (hchev : IsChevSimple 2 S) (hT
   let e' : S ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom := eS.trans eC
   have hφ3 : MulAut.congr e' β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   have hφout : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut (MulAut.congr e' β) :=
-    fun h => hβout ((FQ.congr_mem_range_conj e' _).1 h)
+    fun h => hβout ((congr_mem_range_conj_iff e' _).1 h)
   have eFix : ↥(FP.fixSub β) ≃* ↥(Sec4.autFix (MulAut.congr e' β)) :=
     (FR.fixSubEquivCongr e' β).trans (MulEquiv.subgroupCongr (FR.Res.fixSub_eq_autFix _))
   suffices key : ∃ (Y : Type) (_ : Group Y), Nonempty (↥(FP.fixSub β) ≃* Y) ∧
@@ -209,7 +211,7 @@ theorem td4n_core {S : Type} [Group S] [Finite S] (hchev : IsChevSimple 2 S) (hT
   ·
     have eA : ↥(Sec4.autFix φ) ≃* ↥(Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ)) := by
       rw [hβ', ← CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.mulAut_congr_eq]
-      exact (Sec4.autFixCongrEquiv β' _).trans (MulEquiv.subgroupCongr (FR.Res.autFix_inv'' _))
+      exact (Sec4.autFixCongrEquiv β' _).trans (MulEquiv.subgroupCongr (autFix_inv' _))
     obtain ⟨eG⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_fixSubgroup_fieldActor_equiv_G2
       (ℓ := 2) (by norm_num) hf (Or.inl rfl) hK' σ hσ'
     have hkc : Nat.card (CFSG.LieType.Chevalley.fixSubfield σ) = 2 ^ q.exponent :=
@@ -230,7 +232,7 @@ theorem td4n_core {S : Type} [Group S] [Finite S] (hchev : IsChevSimple 2 S) (hT
       have hq4 : 2 < 2 ^ q.exponent :=
         lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2)
       exact ⟨_, inferInstance, ⟨eFix.trans (e2.trans e3)⟩,
-        td4n_core_projImage hPi (FR.Res.modThree_two_pow (π := true) hfe) hq4 (by simpa using hf2) _⟩
+        td4n_core_projImage hPi (T158G.t158g_modThree (π := true) hfe) hq4 (by simpa using hf2) _⟩
     · obtain ⟨F, _, _, hF, ⟨e3⟩⟩ :=
         CFSG.RankThree.PartTwo.Sec8.kF82D4SecondCentY0_holds q.exponent hfo K σ hK' hσ'
       have hPi : PiField false 2 q.exponent F := ⟨Nat.prime_two, hf, hF⟩
@@ -249,7 +251,7 @@ theorem td4n_core {S : Type} [Group S] [Finite S] (hchev : IsChevSimple 2 S) (hT
         have hq4 : 2 < 2 ^ q.exponent :=
           lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf3)
         exact ⟨_, inferInstance, ⟨eFix.trans (e2.trans e3)⟩,
-          td4n_core_projImage hPi (FR.Res.modThree_two_pow (π := false) hfo) hq4
+          td4n_core_projImage hPi (T158G.t158g_modThree (π := false) hfo) hq4
             (by simpa using hf3) _⟩
 
 end TD4

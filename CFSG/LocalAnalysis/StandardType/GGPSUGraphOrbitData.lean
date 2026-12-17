@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.StandardType.GGPSUGraphOrbitInv
 public import CFSG.LocalAnalysis.StandardType.GGPSLGraphPure
 public import CFSG.LocalAnalysis.StandardType.GGBlockEmbed
 public import CFSG.LocalAnalysis.StandardType.GGLocalFamilyCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.Ideal.Span
+import CFSG.Shared.Mathlib.RingTheory.Ideal.Span
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -337,9 +343,8 @@ private lemma psuC3b_rank_add_idem {ι F : Type} [Fintype ι] [Field F]
   have hfin := Submodule.finrank_sup_add_finrank_inf_eq
     (LinearMap.range e.mulVecLin) (LinearMap.range f.mulVecLin)
   rw [h_inf, finrank_bot, add_zero] at hfin
-  change Module.finrank F (LinearMap.range ((e + f).mulVecLin)) =
-    Module.finrank F (LinearMap.range e.mulVecLin) +
-      Module.finrank F (LinearMap.range f.mulVecLin)
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+    ← Matrix.finrank_range_mulVecLin]
   rw [hsup]
   exact hfin
 
@@ -410,34 +415,6 @@ private lemma psuC3b_orbit_subset_P {f n : ℕ} {K : Type} [Field K]
   · exact (hstar e he).2
   · exact (hstar (psuPsi h X e) (hstar e he).2).1
 
-private lemma psuC3b_alg_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  intro a ha b hb
-  have hcommP : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro x ⟨s, hs, rfl⟩ y ⟨t, ht, rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs ht
-    subst hs
-    subst ht
-    exact Commute.refl _
-  have : IsMulCommutative (psuAlg B) := Algebra.isMulCommutative_adjoin K hcommP
-  let : CommRing (psuAlg B) := IsMulCommutative.instCommRing
-  exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : psuAlg B) (⟨b, hb⟩ : psuAlg B))
-
-private lemma psuC3b_star_mem_of_primFamily {f n : ℕ} {K : Type} [Field K] [Finite K]
-    [CharP K 2] {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K}
-    (S : PSUGraphSetting h n X B) (P : Finset (Matrix (Fin n) (Fin n) K))
-    (hP : PrimFamily (psuAlg B) P) :
-    ∀ e ∈ P, psuDag h e ∈ P ∧ psuPsi h X e ∈ P := by
-  intro e he
-  refine ⟨?_, ?_⟩
-  · exact primFamily_map_mem hP (psuDag h) (psuDag_add h) (psuDag_mul h)
-      (fun a ha => (psuGraph_star_mem S a ha).1) (fun a _ => psuDag_dag h a)
-      (psuC3b_alg_comm B) e he
-  · exact primFamily_map_mem hP (psuPsi h X) (psuPsi_add h X) (psuPsi_mul h X)
-      (fun a ha => (psuGraph_star_mem S a ha).2)
-      (fun a _ => psuPsi_psi h X S.X_mem S.X_sq a) (psuC3b_alg_comm B) e he
-
 private lemma psuC3b_orbit_card_eq_orbSize {f n : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K 2] {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K}
     (S : PSUGraphSetting h n X B)
@@ -466,7 +443,7 @@ private lemma psuC3b_sum_over_orbits {f n : ℕ} {K : Type} [Field K] [Finite K]
     ∑ e ∈ P, w e = ∑ r ∈ R, psuOrbSize (psuKind h X B r) * w r := by
   classical
   have hstar : ∀ e ∈ P, psuDag h e ∈ P ∧ psuPsi h X e ∈ P :=
-    psuC3b_star_mem_of_primFamily S P hP
+    psuCKU_star_mem_of_primFamily S P hP
   have horb_sub : ∀ r ∈ R, psuC3b_orbit h X r ⊆ P := fun r hr =>
     psuC3b_orbit_subset_P P hstar (hR hr)
   have hUnion : P = R.biUnion (fun r => psuC3b_orbit h X r) := by
@@ -526,7 +503,7 @@ private theorem psuC3b_dim_count {f n : ℕ} {K : Type} [Field K] [Finite K] [Ch
       (r = e ∨ r = psuDag h e ∨ r = psuPsi h X e ∨ r = psuDag h (psuPsi h X e))) :
     n = ∑ r ∈ R, psuOrbSize (psuKind h X B r) * Matrix.rank r := by
   classical
-  have hstar := psuC3b_star_mem_of_primFamily S P hP
+  have hstar := psuCKU_star_mem_of_primFamily S P hP
   nth_rewrite 1 [psuC3b_sum_rank P hP]
   refine psuC3b_sum_over_orbits S P hP R hR hrep (fun e => Matrix.rank e) ?_
   intro r hr e he
@@ -709,7 +686,7 @@ private theorem psuC3b_degree_one_orbit_sum {f n : ℕ} {K : Type} [Field K] [Fi
     · simp [hb]
   · intro r hr e he
     have heP : r ∈ P := hR hr
-    have hstar := psuC3b_star_mem_of_primFamily S P hP
+    have hstar := psuCKU_star_mem_of_primFamily S P hP
     have hinv := psuGraph_orbit_invariant S P hP r heP
     simp only [psuC3b_orbit, Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl
@@ -828,9 +805,9 @@ private theorem psuC3b_degree_data {f n : ℕ} {K : Type} [Field K] [Finite K] [
           (((algebraMap K A) c : A) : Matrix (Fin n) (Fin n) K)
         rw [Algebra.algebraMap_eq_smul_one]
         simp [psuPsi_smul, psuPsi_one] }
-  have hker_psi : RingHom.ker π ≤ RingHom.ker (π.comp ψA) := by
+  have hker_psi : RingHom.ker π.toRingHom ≤ RingHom.ker (π.comp ψA).toRingHom := by
     intro a ha
-    rw [RingHom.mem_ker] at ha ⊢
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at ha ⊢
     rw [AlgHom.comp_apply]
     rw [hker (ψA a), hker a] at *
     have hrA : r ∈ A := he.1
@@ -935,7 +912,7 @@ private def psuC3b_UO (q d k : ℕ) : ℕ :=
   else if k = 4 then q ^ d - 1
   else q ^ (2 * d) - 1
 
-private lemma psuC3b_kind_le {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuC3b_kind_le {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) : psuKind h X B e ≤ 5 := by
   unfold psuKind
   split_ifs <;> omega
@@ -978,10 +955,6 @@ private lemma psuC3bg4_psiA_mul {f n : ℕ} {K : Type} [Field K] [Finite K] [Cha
 
 private lemma psuC3bg4_pow_two_mul (q d : ℕ) : q ^ (2 * d) = (q ^ d) ^ 2 := by
   rw [Nat.mul_comm 2 d, pow_mul]
-
-private lemma psuC3bg4_sq_sub_one (a : ℕ) : a ^ 2 - 1 = (a + 1) * (a - 1) := by
-  have h := Nat.sq_sub_sq a 1
-  simpa using h
 
 private lemma psuC3b_normImage_eq_Nrange {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (X B : GL (Fin n) K) :
@@ -1127,65 +1100,13 @@ private lemma psuC3b_first_iso {f n : ℕ} {K : Type} [Field K] [Finite K] [Char
   rw [hker, hrange] at hcard
   simpa [Nat.mul_comm] using hcard
 
-private lemma psuC3bg1_mem_span_one_sub {R : Type*} [CommRing R] {ε : R}
-    (hε : IsIdempotentElem ε) (a : R) :
-    a * ε = 0 ↔ a ∈ Ideal.span ({1 - ε} : Set R) := by
-  constructor
-  · intro h
-    have ha : a = a * (1 - ε) := by rw [mul_sub, mul_one, h, sub_zero]
-    rw [ha]
-    exact Ideal.mul_mem_left _ a (Ideal.subset_span (Set.mem_singleton _))
-  · intro ha
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp ha
-    rw [hc, mul_assoc, mul_comm c, ← mul_assoc, IsIdempotentElem.one_sub_mul_self hε,
-      zero_mul]
-
-private lemma psuC3bg1_quot_equiv {R F : Type*} [CommRing R] [Field F]
-    (ε : R) (hε : IsIdempotentElem ε) (π : R →+* F) (hsurj : Function.Surjective π)
-    (hker : ∀ a, π a = 0 ↔ a * ε = 0) :
-    ∃ q : R ⧸ Ideal.span ({1 - ε} : Set R) ≃+* F,
-      ∀ a, q (Ideal.Quotient.mk _ a) = π a := by
-  classical
-  let I : Ideal R := Ideal.span ({1 - ε} : Set R)
-  have hzero : ∀ a ∈ I, π a = 0 := by
-    intro a ha
-    rw [hker a]
-    exact (psuC3bg1_mem_span_one_sub hε a).mpr ha
-  let f : R ⧸ I →+* F := Ideal.Quotient.lift I π hzero
-  have hf : Function.Bijective f := by
-    refine ⟨?_, ?_⟩
-    · intro x y hxy
-      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-      obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
-      rw [Ideal.Quotient.lift_mk, Ideal.Quotient.lift_mk] at hxy
-      rw [Ideal.Quotient.eq]
-      have h1 : π (a - b) = 0 := by rw [map_sub, hxy, sub_self]
-      rw [hker] at h1
-      exact (psuC3bg1_mem_span_one_sub hε (a - b)).mp h1
-    · intro y
-      obtain ⟨a, ha⟩ := hsurj y
-      exact ⟨Ideal.Quotient.mk I a, by rw [Ideal.Quotient.lift_mk, ha]⟩
-  refine ⟨RingEquiv.ofBijective f hf, ?_⟩
-  intro a
-  show f (Ideal.Quotient.mk I a) = π a
-  rw [Ideal.Quotient.lift_mk]
-
-private lemma psuC3bg1_pairwise_commute {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    (Units.val '' ({B} : Set (GL (Fin n) K)) : Set (Matrix (Fin n) (Fin n) K)).Pairwise
-      Commute := by
-  rintro x ⟨s, hs, rfl⟩ y ⟨t, ht, rfl⟩ _
-  rw [Set.mem_singleton_iff] at hs ht
-  subst hs
-  subst ht
-  exact Commute.refl _
-
 open scoped IsMulCommutative in
 @[instance_reducible]
 
 private noncomputable def psuC3bg1_commRing {n : ℕ} {K : Type} [Field K]
     (B : GL (Fin n) K) : CommRing (psuAlg B) :=
   haveI : IsMulCommutative (psuAlg B) :=
-    Algebra.isMulCommutative_adjoin K (psuC3bg1_pairwise_commute B)
+    Algebra.isMulCommutative_adjoin K (pslB3bg2_pairwise_commute B)
   inferInstance
 
 private def psuC3bg1_idemFam {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K)
@@ -1216,12 +1137,12 @@ private lemma psuC3bg1_dag_mul_eq_zero {f n : ℕ} {K : Type} [Field K] [Finite 
   · intro hz
     have h1 : psuDag h (psuDag h a * e) = 0 := by rw [hz, hzero]
     rw [psuDag_mul, psuDag_dag] at h1
-    rw [psuC3b_alg_comm B (psuDag h e) (psuGraph_star_mem S e he).1 a ha] at h1
+    rw [psuCPF_comm B (psuDag h e) (psuGraph_star_mem S e he).1 a ha] at h1
     exact h1
   · intro hz
     have h1 : psuDag h (a * psuDag h e) = 0 := by rw [hz, hzero]
     rw [psuDag_mul, psuDag_dag] at h1
-    rw [psuC3b_alg_comm B e he (psuDag h a) (psuGraph_star_mem S a ha).1] at h1
+    rw [psuCPF_comm B e he (psuDag h a) (psuGraph_star_mem S a ha).1] at h1
     exact h1
 
 private lemma psuC3bg1_psi_mul_eq_zero {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -1232,12 +1153,12 @@ private lemma psuC3bg1_psi_mul_eq_zero {f n : ℕ} {K : Type} [Field K] [Finite 
   · intro hz
     have h1 : psuPsi h X (psuPsi h X a * e) = 0 := by rw [hz, psuC3b_psi_zero h X]
     rw [psuPsi_mul, psuPsi_psi h X S.X_mem S.X_sq] at h1
-    rw [psuC3b_alg_comm B (psuPsi h X e) (psuGraph_star_mem S e he).2 a ha] at h1
+    rw [psuCPF_comm B (psuPsi h X e) (psuGraph_star_mem S e he).2 a ha] at h1
     exact h1
   · intro hz
     have h1 : psuPsi h X (a * psuPsi h X e) = 0 := by rw [hz, psuC3b_psi_zero h X]
     rw [psuPsi_mul, psuPsi_psi h X S.X_mem S.X_sq] at h1
-    rw [psuC3b_alg_comm B e he (psuPsi h X a) (psuGraph_star_mem S a ha).2] at h1
+    rw [psuCPF_comm B e he (psuPsi h X a) (psuGraph_star_mem S a ha).2] at h1
     exact h1
 
 private noncomputable def psuC3bg1_dagHom {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -1249,7 +1170,7 @@ private noncomputable def psuC3bg1_dagHom {f n : ℕ} {K : Type} [Field K] [Fini
     apply Subtype.ext
     show psuDag h (a.1 * b.1) = psuDag h a.1 * psuDag h b.1
     rw [psuDag_mul]
-    exact psuC3b_alg_comm B (psuDag h b.1) (psuGraph_star_mem S b.1 b.2).1
+    exact psuCPF_comm B (psuDag h b.1) (psuGraph_star_mem S b.1 b.2).1
       (psuDag h a.1) (psuGraph_star_mem S a.1 a.2).1
   map_zero' := by
     apply Subtype.ext
@@ -1270,7 +1191,7 @@ private noncomputable def psuC3bg1_psiHom {f n : ℕ} {K : Type} [Field K] [Fini
     apply Subtype.ext
     show psuPsi h X (a.1 * b.1) = psuPsi h X a.1 * psuPsi h X b.1
     rw [psuPsi_mul]
-    exact psuC3b_alg_comm B (psuPsi h X b.1) (psuGraph_star_mem S b.1 b.2).2
+    exact psuCPF_comm B (psuPsi h X b.1) (psuGraph_star_mem S b.1 b.2).2
       (psuPsi h X a.1) (psuGraph_star_mem S a.1 a.2).2
   map_zero' := Subtype.ext (psuC3b_psi_zero h X)
   map_add' := by
@@ -1348,11 +1269,11 @@ private lemma psuC3b_block_prod {f n : ℕ} {K : Type} [Field K] [Finite K] [Cha
       exact by simpa [psuC3bg1_idemFam] using congrArg Subtype.val h
   let q : ∀ e : {e // e ∈ P},
       psuAlg B ⧸ Ideal.span ({1 - psuC3bg1_idemFam B P hP e} : Set (psuAlg B)) ≃+* F e :=
-    fun e => Classical.choose (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e)
+    fun e => Classical.choose (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e)
       (horth.1 e) (π e).toRingHom (hπ e) (hker' e))
   have hq : ∀ e (a : psuAlg B),
       q e (Ideal.Quotient.mk _ a) = π e a :=
-    fun e => Classical.choose_spec (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e)
+    fun e => Classical.choose_spec (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e)
       (horth.1 e) (π e).toRingHom (hπ e) (hker' e))
   have hbij : Function.Bijective (fun (a : psuAlg B) (e : {e // e ∈ P}) => π e a) := by
     have hcomp : (fun (a : psuAlg B) (e : {e // e ∈ P}) => π e a) =
@@ -1405,10 +1326,10 @@ private lemma psuC3b_star_transport {f n : ℕ} {K : Type} [Field K] [Finite K] 
       exact by simpa [psuC3bg1_idemFam] using congrArg Subtype.val h
   let q : ∀ e' : {e // e ∈ P},
       psuAlg B ⧸ Ideal.span ({1 - psuC3bg1_idemFam B P hP e'} : Set (psuAlg B)) ≃+* F e' :=
-    fun e' => Classical.choose (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e')
+    fun e' => Classical.choose (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e')
       (hidem e') (π e').toRingHom (hπ e') (hker' e'))
   have hq : ∀ e' (a : psuAlg B), q e' (Ideal.Quotient.mk _ a) = π e' a :=
-    fun e' => Classical.choose_spec (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e')
+    fun e' => Classical.choose_spec (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e')
       (hidem e') (π e').toRingHom (hπ e') (hker' e'))
   let σdag : (e : {e // e ∈ P}) → (psuAlg B →+* F e) :=
     fun e => (π e).toRingHom.comp (psuC3bg1_dagHom S)
@@ -1466,19 +1387,19 @@ private lemma psuC3b_star_transport {f n : ℕ} {K : Type} [Field K] [Finite K] 
       exact by simpa [psuC3bg1_idemFam] using congrArg Subtype.val h
   let qdag : ∀ (e e' : {e // e ∈ P}) (he : e'.1 = psuDag h e.1),
       psuAlg B ⧸ Ideal.span ({1 - psuC3bg1_idemFam B P hP e'} : Set (psuAlg B)) ≃+* F e :=
-    fun e e' he => Classical.choose (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e')
+    fun e e' he => Classical.choose (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e')
       (hidem e') (σdag e) (hsurjdag e e' he) (hkerdag e e' he))
   have hqdag : ∀ (e e' : {e // e ∈ P}) (he : e'.1 = psuDag h e.1) (a : psuAlg B),
       qdag e e' he (Ideal.Quotient.mk _ a) = σdag e a :=
-    fun e e' he => Classical.choose_spec (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e')
+    fun e e' he => Classical.choose_spec (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e')
       (hidem e') (σdag e) (hsurjdag e e' he) (hkerdag e e' he))
   let qpsi : ∀ (e e' : {e // e ∈ P}) (he : e'.1 = psuPsi h X e.1),
       psuAlg B ⧸ Ideal.span ({1 - psuC3bg1_idemFam B P hP e'} : Set (psuAlg B)) ≃+* F e :=
-    fun e e' he => Classical.choose (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e')
+    fun e e' he => Classical.choose (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e')
       (hidem e') (σpsi e) (hsurjpsi e e' he) (hkerpsi e e' he))
   have hqpsi : ∀ (e e' : {e // e ∈ P}) (he : e'.1 = psuPsi h X e.1) (a : psuAlg B),
       qpsi e e' he (Ideal.Quotient.mk _ a) = σpsi e a :=
-    fun e e' he => Classical.choose_spec (psuC3bg1_quot_equiv (psuC3bg1_idemFam B P hP e')
+    fun e e' he => Classical.choose_spec (pslB3bg2_quot_equiv (psuC3bg1_idemFam B P hP e')
       (hidem e') (σpsi e) (hsurjpsi e e' he) (hkerpsi e e' he))
   let ι0 : ∀ e e' : {e // e ∈ P}, e'.1 = psuDag h e.1 → (F e' ≃+* F e) :=
     fun e e' he => (q e').symm.trans (qdag e e' he)
@@ -1582,10 +1503,6 @@ private theorem psuC3b_field_unitary_card {E : Type} [Field E] [Finite E]
       (fun u => (MonoidHom.mem_ker).symm))
   rw [hset, hker, hQ, Nat.sqrt_eq]
 
-private theorem psuC3b_field_units_card {E : Type} [Field E] :
-    Nat.card Eˣ = Nat.card E - 1 :=
-  Nat.card_units E
-
 private theorem psuC3b_field_fix_units_card {E : Type} [Field E] [Finite E]
     (Y : E ≃+* E) (hY2 : ∀ t, Y (Y t) = t) (hY1 : ∃ t, Y t ≠ t) :
     Nat.card {t : Eˣ // Y (t : E) = (t : E)} = Nat.sqrt (Nat.card E) - 1 := by
@@ -1653,7 +1570,7 @@ private noncomputable def psuC3bg2_D {f n : ℕ} {K : Type} [Field K] [Finite K]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P) :
     {e // e ∈ P} → {e // e ∈ P} :=
-  fun e => ⟨psuDag h e.1, (psuC3b_star_mem_of_primFamily S P hP e.1 e.2).1⟩
+  fun e => ⟨psuDag h e.1, (psuCKU_star_mem_of_primFamily S P hP e.1 e.2).1⟩
 
 private noncomputable def psuC3bg2_ιA {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -1857,7 +1774,7 @@ private noncomputable def psuC3bg2_Dfib {f n : ℕ} {K : Type} [Field K] [Finite
     psuC3bg2_fiber h X P R r → psuC3bg2_fiber h X P R r :=
   fun e => ⟨psuC3bg2_D S P hP e.1, psuC3bg2_D_mem_orbit S e.2⟩
 
-private lemma psuC3bg2_iota_inv {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
+public lemma psuC3bg2_iota_inv {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K))
     {F : {e // e ∈ P} → Type} [fieldF : ∀ e, Field (F e)]
@@ -1957,7 +1874,7 @@ private lemma psuC3bg2_LocalF_pair {f n : ℕ} {K : Type} [Field K]
     Nat.card (psuC3bg2_LocalF P ι A key) = Nat.card (F (key a)) - 1 :=
   card_localFamilies_pair (fun x y : {e // e ∈ P} => y.1 = psuDag h x.1) ι A key a b hne hcover hab hba hinv hfix
 
-private lemma psuC3g2g2_kind_zero {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuC3g2g2_kind_zero {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 0) :
     psuDag h e = e ∧ psuPsi h X e = e := by
   unfold psuKind at hk
@@ -1977,7 +1894,7 @@ private lemma psuC3g2g2_kind_zero {f n : ℕ} {K : Type} [Field K] (h : UnitaryF
       · rw [ite_eq_left h4] at hk; omega
       · rw [ite_eq_right h4] at hk; omega
 
-private lemma psuC3g2g2_kind_one {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuC3g2g2_kind_one {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 1) :
     psuDag h e = e ∧ psuPsi h X e ≠ e := by
   unfold psuKind at hk
@@ -1997,7 +1914,7 @@ private lemma psuC3g2g2_kind_one {f n : ℕ} {K : Type} [Field K] (h : UnitaryFi
       · rw [ite_eq_left h4] at hk; omega
       · rw [ite_eq_right h4] at hk; omega
 
-private lemma psuC3g2g2_kind_ge_two_dag_ne {f n : ℕ} {K : Type} [Field K]
+public lemma psuC3g2g2_kind_ge_two_dag_ne {f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K)
     (hk : 2 ≤ psuKind h X B e) : psuDag h e ≠ e := by
   intro hcon
@@ -2021,7 +1938,7 @@ private lemma psuC3g2g2_kind_le_four_psi {f n : ℕ} {K : Type} [Field K]
       · exact Or.inr h4
       · rw [ite_eq_right h4] at hk4; omega
 
-private lemma psuC3g2g2_kind_five {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+public lemma psuC3g2g2_kind_five {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 5) :
     psuDag h e ≠ e ∧ psuPsi h X e ≠ e ∧ psuPsi h X e ≠ psuDag h e := by
   unfold psuKind at hk
@@ -2213,7 +2130,7 @@ private lemma psuC3bg2_local_kind1 {f n : ℕ} {K : Type} [Field K] [Finite K] [
   let A := psuC3bg2_fiber h X P R r
   let e0 : {e // e ∈ P} := ⟨r.1, hR r.2⟩
   let e1 : {e // e ∈ P} := ⟨psuPsi h X r.1,
-    (psuC3b_star_mem_of_primFamily S P hP r.1 (hR r.2)).2⟩
+    (psuCKU_star_mem_of_primFamily S P hP r.1 (hR r.2)).2⟩
   have he0 : e0.1 = psuDag h e0.1 := hdag.symm
   have he1 : e1.1 = psuDag h e1.1 := hdpsi.symm
   let p : A → Prop := fun x => x.1.1 = r.1
@@ -2295,7 +2212,7 @@ private lemma psuC3bg2_local_kind234 {f n : ℕ} {K : Type} [Field K] [Finite K]
     psuC3g2g2_kind_le_four_psi h X B r.1 hk2 hk4
   let A := psuC3bg2_fiber h X P R r
   let a : A := ⟨⟨r.1, hR r.2⟩, psuC3b_orbit_self h X r.1⟩
-  let b : A := ⟨⟨psuDag h r.1, (psuC3b_star_mem_of_primFamily S P hP r.1 (hR r.2)).1⟩,
+  let b : A := ⟨⟨psuDag h r.1, (psuCKU_star_mem_of_primFamily S P hP r.1 (hR r.2)).1⟩,
     psuC3b_orbit_dag_mem (psuC3b_orbit_self h X r.1)⟩
   have hne : a ≠ b := by
     intro hab
@@ -2376,13 +2293,13 @@ private lemma psuC3bg2_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     exact hd h3.symm
   let A := psuC3bg2_fiber h X P R r
   let a : A := ⟨⟨r.1, hR r.2⟩, psuC3b_orbit_self h X r.1⟩
-  let b : A := ⟨⟨psuDag h r.1, (psuC3b_star_mem_of_primFamily S P hP r.1 (hR r.2)).1⟩,
+  let b : A := ⟨⟨psuDag h r.1, (psuCKU_star_mem_of_primFamily S P hP r.1 (hR r.2)).1⟩,
     psuC3b_orbit_dag_mem (psuC3b_orbit_self h X r.1)⟩
-  let c : A := ⟨⟨psuPsi h X r.1, (psuC3b_star_mem_of_primFamily S P hP r.1 (hR r.2)).2⟩,
+  let c : A := ⟨⟨psuPsi h X r.1, (psuCKU_star_mem_of_primFamily S P hP r.1 (hR r.2)).2⟩,
     psuC3b_orbit_psi_mem S (psuC3b_orbit_self h X r.1)⟩
   let d : A := ⟨⟨psuDag h (psuPsi h X r.1),
-    (psuC3b_star_mem_of_primFamily S P hP (psuPsi h X r.1)
-      ((psuC3b_star_mem_of_primFamily S P hP r.1 (hR r.2)).2)).1⟩,
+    (psuCKU_star_mem_of_primFamily S P hP (psuPsi h X r.1)
+      ((psuCKU_star_mem_of_primFamily S P hP r.1 (hR r.2)).2)).1⟩,
     psuC3b_orbit_dag_mem (psuC3b_orbit_psi_mem S (psuC3b_orbit_self h X r.1))⟩
   let p : A → Prop := fun x => x.1.1 = r.1 ∨ x.1.1 = psuDag h r.1
   have notp_c : ¬ p c := by
@@ -2601,13 +2518,13 @@ private noncomputable def psuC3bg3_dag {f n : ℕ} {K : Type} [Field K] [Finite 
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P) :
     {e : Matrix (Fin n) (Fin n) K // e ∈ P} → {e : Matrix (Fin n) (Fin n) K // e ∈ P} :=
-  fun e => ⟨psuDag h e.1, (psuC3b_star_mem_of_primFamily S P hP e.1 e.2).1⟩
+  fun e => ⟨psuDag h e.1, (CFSG.StandardType.psuCKU_star_mem_of_primFamily S P hP e.1 e.2).1⟩
 
 private noncomputable def psuC3bg3_psi {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P) :
     {e : Matrix (Fin n) (Fin n) K // e ∈ P} → {e : Matrix (Fin n) (Fin n) K // e ∈ P} :=
-  fun e => ⟨psuPsi h X e.1, (psuC3b_star_mem_of_primFamily S P hP e.1 e.2).2⟩
+  fun e => ⟨psuPsi h X e.1, (psuCKU_star_mem_of_primFamily S P hP e.1 e.2).2⟩
 
 private noncomputable def psuC3bg3_dagA {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -3107,84 +3024,6 @@ private lemma psuC3bg3_z_cast' {f n : ℕ} {K : Type} [Field K]
   subst hab
   rfl
 
-private lemma psuC3bg3_sq_eq_one {E : Type} [Field E] [CharP E 2] {x : E}
-    (hx : x * x = 1) : x = 1 := by
-  have h0 : (x - 1) * (x + 1) = 0 := by
-    rw [show (x - 1) * (x + 1) = x * x - 1 by ring, hx, sub_self]
-  have hneg : (-1 : E) = 1 := by
-    rw [neg_eq_iff_add_eq_zero]
-    have h2 : (2 : E) = 0 := CharP.cast_eq_zero E 2
-    rwa [show (2 : E) = 1 + 1 from by ring] at h2
-  have hsub : x - 1 = x + 1 := by rw [sub_eq_add_neg, hneg]
-  have h0' : (x - 1) * (x - 1) = 0 := by
-    rw [← hsub] at h0
-    exact h0
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h0')
-
-private lemma psuC3bg3_iota_inv {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
-    (P : Finset (Matrix (Fin n) (Fin n) K))
-    {F : {e : Matrix (Fin n) (Fin n) K // e ∈ P} → Type} [fieldF : ∀ e, Field (F e)]
-    [algF : ∀ e, Algebra K (F e)]
-    (π : ∀ e : {e : Matrix (Fin n) (Fin n) K // e ∈ P}, psuAlg B →ₐ[K] F e)
-    (hπ : ∀ e, Function.Surjective (π e))
-    (ι : ∀ e e' : {e : Matrix (Fin n) (Fin n) K // e ∈ P},
-      e'.1 = psuDag h e.1 → (F e' ≃+* F e))
-    (hι : ∀ (a : psuAlg B) (e e' : {e : Matrix (Fin n) (Fin n) K // e ∈ P})
-      (he : e'.1 = psuDag h e.1),
-      π e ⟨psuDag h (a : Matrix (Fin n) (Fin n) K), (psuGraph_star_mem S a.1 a.2).1⟩ =
-        ι e e' he (π e' a))
-    {e e' : {e : Matrix (Fin n) (Fin n) K // e ∈ P}} (he : e'.1 = psuDag h e.1)
-    (he' : e.1 = psuDag h e'.1) :
-    ι e' e he' = (ι e e' he).symm := by
-  let f : F e' ≃+* F e := ι e e' he
-  let g : F e ≃+* F e' := ι e' e he'
-  have hfg : ∀ y : F e, f (g y) = y := by
-    intro y
-    obtain ⟨a, rfl⟩ := hπ e y
-    let a' : psuAlg B := ⟨psuDag h (a : Matrix (Fin n) (Fin n) K),
-      (psuGraph_star_mem S a.1 a.2).1⟩
-    have h1 : g (π e a) = π e' a' := (hι a e' e he').symm
-    have h2 : f (π e' a') = π e ⟨psuDag h (a' : Matrix (Fin n) (Fin n) K),
-      (psuGraph_star_mem S a'.1 a'.2).1⟩ := (hι a' e e' he).symm
-    have h3 : (⟨psuDag h (a' : Matrix (Fin n) (Fin n) K),
-        (psuGraph_star_mem S a'.1 a'.2).1⟩ : psuAlg B) = a := by
-      apply Subtype.ext
-      exact psuDag_dag h (a : Matrix (Fin n) (Fin n) K)
-    rw [h1, h2, h3]
-  apply RingEquiv.ext
-  intro x
-  calc g x = f.symm (f (g x)) := (f.symm_apply_apply (g x)).symm
-    _ = f.symm x := by rw [hfg x]
-
-private lemma psuC3bg3_kind_one {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 1) :
-    psuDag h e = e ∧ psuPsi h X e ≠ e := by
-  unfold psuKind at hk
-  by_cases hd : psuDag h e = e
-  · rw [ite_eq_left hd] at hk
-    by_cases hp : psuPsi h X e = e
-    · rw [ite_eq_left hp] at hk; omega
-    · rw [ite_eq_right hp] at hk; exact ⟨hd, hp⟩
-  · rw [ite_eq_right hd] at hk
-    by_cases hp : psuPsi h X e = e
-    · rw [ite_eq_left hp] at hk; split_ifs at hk <;> omega
-    · rw [ite_eq_right hp] at hk; split_ifs at hk <;> omega
-
-private lemma psuC3bg3_kind_zero {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 0) :
-    psuDag h e = e ∧ psuPsi h X e = e := by
-  unfold psuKind at hk
-  by_cases hd : psuDag h e = e
-  · rw [ite_eq_left hd] at hk
-    by_cases hp : psuPsi h X e = e
-    · rw [ite_eq_left hp] at hk; exact ⟨hd, hp⟩
-    · rw [ite_eq_right hp] at hk; omega
-  · rw [ite_eq_right hd] at hk
-    by_cases hp : psuPsi h X e = e
-    · rw [ite_eq_left hp] at hk; split_ifs at hk
-    · rw [ite_eq_right hp] at hk; split_ifs at hk
-
 private lemma psuC3bg3_sqrt_sq (n : ℕ) : Nat.sqrt (n ^ 2) = n := by
   rw [pow_two]
   exact Nat.sqrt_eq n
@@ -3272,7 +3111,7 @@ private lemma psuC3bg3_unitary_fix_eq_one {E : Type} [Field E] [Finite E] [CharP
       have h2 : (u : E) * (u : E) = 1 := by
         have := congrArg (fun v : Eˣ => (v : E)) hpow
         simpa only [pow_two, Units.val_mul, Units.val_one] using this
-      have hu : u = 1 := Units.ext (psuC3bg3_sq_eq_one h2)
+      have hu : u = 1 := Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h2)
       have h1 : (u : E) = 1 := Units.val_eq_one.mpr hu
       exact hne (by rwa [show (u : E) = a.1 from rfl] at h1)
   rw [Nat.card_eq_one_iff_unique]
@@ -3312,7 +3151,7 @@ private lemma psuC3bg3_local_kind0 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     (r : {r : Matrix (Fin n) (Fin n) K // r ∈ R}) (hk : psuKind h X B r.1 = 0) :
     Nat.card (psuC3bg3_Local S P R hP F ι Ψ r) =
       psuC3b_UO (2 ^ f) (blockDegree (psuAlg B) r.1) 0 := by
-  obtain ⟨hp_dag, hp_psi⟩ := psuC3bg3_kind_zero h X B r.1 hk
+  obtain ⟨hp_dag, hp_psi⟩ := psuC3g2g2_kind_zero h X B r.1 hk
   have hPr : r.1 ∈ P := hR r.2
   let rI : {e : Matrix (Fin n) (Fin n) K // e ∈ P} := ⟨r.1, hPr⟩
   let rf : psuC3bg3_fiber h X P R r := ⟨rI, psuC3b_orbit_self h X r.1⟩
@@ -3530,7 +3369,7 @@ private lemma psuC3bg3_Local_card_eq {f n : ℕ} {K : Type} [Field K] [Finite K]
     · intro a
       exact hz.2 a ⟨psuC3bg3_psi S P hP a.1, psuC3b_orbit_psi_mem S a.2⟩ rfl
 
-private lemma psuC3bg3_Psi_inv
+public lemma psuC3bg3_Psi_inv
     {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K))
@@ -3793,7 +3632,7 @@ private lemma psuC3bg3_local_kind1 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     Nat.card (psuC3bg3_Local S P R hP F ι Ψ r) =
       psuC3b_UO (2 ^ f) (blockDegree (psuAlg B) r.1) 1 := by
   classical
-  obtain ⟨hp_dag, hp_psi_ne⟩ := psuC3bg3_kind_one h X B r.1 hk
+  obtain ⟨hp_dag, hp_psi_ne⟩ := psuC3g2g2_kind_one h X B r.1 hk
   have hPr : r.1 ∈ P := hR r.2
   let rI : {e : Matrix (Fin n) (Fin n) K // e ∈ P} := ⟨r.1, hPr⟩
   let sI : {e : Matrix (Fin n) (Fin n) K // e ∈ P} := psuC3bg3_psi S P hP rI
@@ -3947,7 +3786,7 @@ private lemma psuC3bg3_local_kind2 {f n : ℕ} {K : Type} [Field K] [Finite K] [
         rwa [Subsingleton.elim (congrArg Subtype.val hfarm) hpsi] at hzz
       exact (eq_of_heq hh).trans ((hPsi_id _).trans hcast)
     rw [hψeq] at hC2
-    exact psuC3bg3_sq_eq_one hC2
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hC2
   have hsf : ∀ z : psuC3bg3_Local S P R hP F ι Ψ r, z.1 sf = 1 := by
     intro z
     have hC1 := z.2.1 rf
@@ -4068,7 +3907,7 @@ private lemma psuC3bg3_local_kind3 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     have hrA : r.1 ∈ psuAlg B := ((hP.1 r.1).mp hPr).1
     have hψmul : psuPsi h X (a * r.1) = psuPsi h X a * r.1 := by
       rw [psuPsi_mul, hp_psi]
-      exact psuC3b_alg_comm B r.1 hrA (psuPsi h X a) (psuGraph_star_mem S a ha).2
+      exact psuCPF_comm B r.1 hrA (psuPsi h X a) (psuGraph_star_mem S a ha).2
     have h1 : (psuPsi h X a - a) * r.1 = 0 := by
       have hh := (hker rI (⟨psuPsi h X a, (psuGraph_star_mem S a ha).2⟩ - aA)).mp ?_
       · simpa using hh
@@ -4085,7 +3924,7 @@ private lemma psuC3bg3_local_kind3 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     (fun hh => hne ((Subtype.ext (Subtype.ext (hh.trans hp_psi))).symm))
     (fun hh => hne (Subtype.ext (Subtype.ext (hh.trans (congrArg Subtype.val hpsi_sI)))))]
   rw [show (ι sI rI hhe_sr) = (ι rI sI rfl).symm from
-    psuC3bg3_iota_inv S P π hπ ι hι rfl hhe_sr]
+    psuC3bg2_iota_inv S P π hπ ι hι rfl hhe_sr]
   rw [psuC3bg3_two_point_count (ι rI sI rfl) Ψ0 (Ψ sI sI hhe_ss)
     (psuC3bg3_comm_dagSwap S P π hπ ι hι Ψ hΨ rfl hp_psi.symm hhe_ss)]
   rw [psuC3b_field_unitary_card (E := F rI) Ψ0 hΨ2 hΨ1]
@@ -4214,70 +4053,6 @@ private def psuC3bg3b_piFourEquiv {β : Type} [DecidableEq β]
   right_inv p := by
     simp [hne_ab.symm, hne_ac.symm, hne_ad.symm, hne_bc.symm, hne_bd.symm, hne_cd.symm]
 
-private lemma psuC3bg3b_iota_inv {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
-    (P : Finset (Matrix (Fin n) (Fin n) K))
-    {F : {e // e ∈ P} → Type} [fieldF : ∀ e, Field (F e)]
-    [algF : ∀ e, Algebra K (F e)]
-    (π : ∀ e, psuAlg B →ₐ[K] F e) (hπ : ∀ e, Function.Surjective (π e))
-    (ι : ∀ e e' : {e // e ∈ P}, e'.1 = psuDag h e.1 → (F e' ≃+* F e))
-    (hι : ∀ (a : psuAlg B) (e e' : {e // e ∈ P}) (he : e'.1 = psuDag h e.1),
-      π e ⟨psuDag h (a : Matrix (Fin n) (Fin n) K), (psuGraph_star_mem S a.1 a.2).1⟩ =
-        ι e e' he (π e' a))
-    {e e' : {e // e ∈ P}} (he : e'.1 = psuDag h e.1) (he' : e.1 = psuDag h e'.1) :
-    ι e' e he' = (ι e e' he).symm := by
-  let f : F e' ≃+* F e := ι e e' he
-  let g : F e ≃+* F e' := ι e' e he'
-  have hfg : ∀ y : F e, f (g y) = y := by
-    intro y
-    obtain ⟨a, rfl⟩ := hπ e y
-    let a' : psuAlg B := ⟨psuDag h (a : Matrix (Fin n) (Fin n) K),
-      (psuGraph_star_mem S a.1 a.2).1⟩
-    have h1 : g (π e a) = π e' a' := (hι a e' e he').symm
-    have h2 : f (π e' a') = π e ⟨psuDag h (a' : Matrix (Fin n) (Fin n) K),
-      (psuGraph_star_mem S a'.1 a'.2).1⟩ := (hι a' e e' he).symm
-    have h3 : (⟨psuDag h (a' : Matrix (Fin n) (Fin n) K),
-        (psuGraph_star_mem S a'.1 a'.2).1⟩ : psuAlg B) = a := by
-      apply Subtype.ext
-      exact psuDag_dag h (a : Matrix (Fin n) (Fin n) K)
-    rw [h1, h2, h3]
-  apply RingEquiv.ext
-  intro x
-  calc g x = f.symm (f (g x)) := (f.symm_apply_apply (g x)).symm
-    _ = f.symm x := by rw [hfg x]
-
-private lemma psuC3bg3b_Ψ_inv {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-    {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
-    (P : Finset (Matrix (Fin n) (Fin n) K))
-    {F : {e // e ∈ P} → Type} [fieldF : ∀ e, Field (F e)]
-    [algF : ∀ e, Algebra K (F e)]
-    (π : ∀ e, psuAlg B →ₐ[K] F e) (hπ : ∀ e, Function.Surjective (π e))
-    (Ψ : ∀ e e' : {e // e ∈ P}, e'.1 = psuPsi h X e.1 → (F e' ≃+* F e))
-    (hΨ : ∀ (a : psuAlg B) (e e' : {e // e ∈ P}) (he : e'.1 = psuPsi h X e.1),
-      π e ⟨psuPsi h X (a : Matrix (Fin n) (Fin n) K), (psuGraph_star_mem S a.1 a.2).2⟩ =
-        Ψ e e' he (π e' a))
-    {e e' : {e // e ∈ P}} (he : e'.1 = psuPsi h X e.1) (he' : e.1 = psuPsi h X e'.1) :
-    Ψ e' e he' = (Ψ e e' he).symm := by
-  let f : F e' ≃+* F e := Ψ e e' he
-  let g : F e ≃+* F e' := Ψ e' e he'
-  have hfg : ∀ y : F e, f (g y) = y := by
-    intro y
-    obtain ⟨a, rfl⟩ := hπ e y
-    let a' : psuAlg B := ⟨psuPsi h X (a : Matrix (Fin n) (Fin n) K),
-      (psuGraph_star_mem S a.1 a.2).2⟩
-    have h1 : g (π e a) = π e' a' := (hΨ a e' e he').symm
-    have h2 : f (π e' a') = π e ⟨psuPsi h X (a' : Matrix (Fin n) (Fin n) K),
-      (psuGraph_star_mem S a'.1 a'.2).2⟩ := (hΨ a' e e' he).symm
-    have h3 : (⟨psuPsi h X (a' : Matrix (Fin n) (Fin n) K),
-        (psuGraph_star_mem S a'.1 a'.2).2⟩ : psuAlg B) = a := by
-      apply Subtype.ext
-      exact psuPsi_psi h X S.X_mem S.X_sq (a : Matrix (Fin n) (Fin n) K)
-    rw [h1, h2, h3]
-  apply RingEquiv.ext
-  intro x
-  calc g x = f.symm (f (g x)) := (f.symm_apply_apply (g x)).symm
-    _ = f.symm x := by rw [hfg x]
-
 private lemma psuC3bg3b_ι_apply_idx_eq {f n : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData 2 f K}
     (P : Finset (Matrix (Fin n) (Fin n) K))
@@ -4289,34 +4064,6 @@ private lemma psuC3bg3b_ι_apply_idx_eq {f n : ℕ} {K : Type} [Field K]
     ι e e₂ he₂ (cast (congrArg F hidx) x) = ι e e₁ he₁ x := by
   subst hidx
   simp only [cast_eq]
-
-private lemma psuC3bg3b_pair_lhs_inv {E E' : Type} [Field E] [Field E'] (ι0 : E ≃+* E')
-    {x : E'} {y : E} (h1 : ι0 y * x = 1) : ι0.symm x * y = 1 := by
-  have hx : x ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at h1
-    exact zero_ne_one h1
-  have h : ι0 y = x⁻¹ := eq_inv_of_mul_eq_one_left h1
-  have hy : y = ι0.symm (x⁻¹) := by
-    rw [← h, RingEquiv.symm_apply_apply]
-  have hx' : ι0.symm x ≠ 0 := fun h0 =>
-    hx (by rw [← RingEquiv.apply_symm_apply ι0 x, h0, map_zero])
-  rw [hy, map_inv₀]
-  exact mul_inv_cancel₀ hx'
-
-private lemma psuC3bg3b_pair_rhs_inv {E E' : Type} [Field E] [Field E']
-    (Ψ0 : E ≃+* E') {x : E'} {y : E} (h2 : Ψ0 y * x = 1) :
-    Ψ0.symm x * y = 1 := by
-  have hx : x ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at h2
-    exact zero_ne_one h2
-  have h2' : Ψ0 y = x⁻¹ := eq_inv_of_mul_eq_one_left h2
-  have hyΨ : y = Ψ0.symm (x⁻¹) := by rw [← h2', RingEquiv.symm_apply_apply]
-  have hx' : Ψ0.symm x ≠ 0 := fun h0 =>
-    hx (by rw [← RingEquiv.apply_symm_apply Ψ0 x, h0, map_zero])
-  rw [hyΨ, map_inv₀]
-  exact mul_inv_cancel₀ hx'
 
 private lemma psuC3bg3b_kind_four {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 4) :
@@ -4332,21 +4079,6 @@ private lemma psuC3bg3b_kind_four {f n : ℕ} {K : Type} [Field K] (h : UnitaryF
       · rw [ite_eq_left h4] at hk
         exact ⟨hdd, h4, hpp⟩
       · rw [ite_eq_right h4] at hk; omega
-
-private lemma psuC3bg3b_kind_five {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (X B : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) (hk : psuKind h X B e = 5) :
-    psuDag h e ≠ e ∧ psuPsi h X e ≠ e ∧ psuPsi h X e ≠ psuDag h e := by
-  unfold psuKind at hk
-  by_cases hdd : psuDag h e = e
-  · rw [ite_eq_left hdd] at hk; split_ifs at hk; omega
-  · rw [ite_eq_right hdd] at hk
-    by_cases hpp : psuPsi h X e = e
-    · rw [ite_eq_left hpp] at hk; split_ifs at hk <;> omega
-    · rw [ite_eq_right hpp] at hk
-      by_cases h4 : psuPsi h X e = psuDag h e
-      · rw [ite_eq_left h4] at hk; omega
-      · rw [ite_eq_right h4] at hk
-        exact ⟨hdd, hpp, h4⟩
 
 private lemma psuC3bg3_local_kind4 {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -4498,7 +4230,7 @@ private lemma psuC3bg3_local_kind4 {f n : ℕ} {K : Type} [Field K] [Finite K] [
           have hh := psuC3bg3b_ι_apply_idx_eq P ι hdag rfl (psuDag_dag h rI.1).symm
             (z ⟨psuC3bg3_dag S P hP dI, psuC3b_orbit_dag_mem sf.2⟩)
           rw [hcast] at hh
-          have hinv := psuC3bg3b_iota_inv S P π hπ ι hι (e := rI) (e' := dI)
+          have hinv := psuC3bg2_iota_inv S P π hπ ι hι (e := rI) (e' := dI)
             rfl (psuDag_dag h rI.1).symm
           have hgoal : ι dI (psuC3bg3_dag S P hP dI) rfl
               (z ⟨psuC3bg3_dag S P hP dI, psuC3b_orbit_dag_mem sf.2⟩) * z sf = 1 := by
@@ -4531,11 +4263,11 @@ private lemma psuC3bg3_local_kind4 {f n : ℕ} {K : Type} [Field K] [Finite K] [
           have hh := psuC3bg3b_Ψ_apply_idx_eq (X := X) P Ψ hpsi_eq rfl he₂
             (z ⟨psuC3bg3_psi S P hP dI, psuC3b_orbit_psi_mem S sf.2⟩)
           rw [hcast] at hh
-          have hinv := psuC3bg3b_Ψ_inv S P π hπ Ψ hΨ (e := rI) (e' := dI) hp4.symm he₂
+          have hinv := psuC3bg3_Psi_inv S P π hπ Ψ hΨ (e := rI) (e' := dI) hp4.symm he₂
           have hgoal : Ψ dI (psuC3bg3_psi S P hP dI) rfl
               (z ⟨psuC3bg3_psi S P hP dI, psuC3b_orbit_psi_mem S sf.2⟩) * z sf = 1 := by
             rw [← hh, hinv]
-            exact psuC3bg3b_pair_rhs_inv Ψ0 hp2'
+            exact psuC3bg3b_pair_lhs_inv Ψ0 hp2'
           simpa using hgoal
   let eFix : {p : F rI × F dI // ι0 p.2 * p.1 = 1 ∧ Ψ0 p.2 * p.1 = 1} ≃
       {u : (F rI)ˣ // Θ (u : F rI) = (u : F rI)} :=
@@ -4602,7 +4334,7 @@ private lemma psuC3bg3_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     Nat.card (psuC3bg3_Local S P R hP F ι Ψ r) =
       psuC3b_UO (2 ^ f) (blockDegree (psuAlg B) r.1) 5 := by
   classical
-  obtain ⟨hd, hp, h4⟩ := psuC3bg3b_kind_five h X B r.1 hk
+  obtain ⟨hd, hp, h4⟩ := psuC3g2g2_kind_five h X B r.1 hk
   have hPr : r.1 ∈ P := hR r.2
   let rI : {e : Matrix (Fin n) (Fin n) K // e ∈ P} := ⟨r.1, hPr⟩
   let dI : {e : Matrix (Fin n) (Fin n) K // e ∈ P} := psuC3bg3_dag S P hP rI
@@ -4763,7 +4495,7 @@ private lemma psuC3bg3_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
           have hh := psuC3bg3b_ι_apply_idx_eq P ι hdag rfl (psuDag_dag h rI.1).symm
             (z ⟨psuC3bg3_dag S P hP dI, psuC3b_orbit_dag_mem sf.2⟩)
           rw [hcast] at hh
-          have hinv := psuC3bg3b_iota_inv S P π hπ ι hι (e := rI) (e' := dI)
+          have hinv := psuC3bg2_iota_inv S P π hπ ι hι (e := rI) (e' := dI)
             rfl (psuDag_dag h rI.1).symm
           have hgoal : ι dI (psuC3bg3_dag S P hP dI) rfl
               (z ⟨psuC3bg3_dag S P hP dI, psuC3b_orbit_dag_mem sf.2⟩) * z sf = 1 := by
@@ -4781,7 +4513,7 @@ private lemma psuC3bg3_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
           have hh := psuC3bg3b_ι_apply_idx_eq P ι hdag rfl (psuDag_dag h cI.1).symm
             (z ⟨psuC3bg3_dag S P hP eI, psuC3b_orbit_dag_mem df.2⟩)
           rw [hcast] at hh
-          have hinv := psuC3bg3b_iota_inv S P π hπ ι hι (e := cI) (e' := eI)
+          have hinv := psuC3bg2_iota_inv S P π hπ ι hι (e := cI) (e' := eI)
             rfl (psuDag_dag h cI.1).symm
           have hgoal : ι eI (psuC3bg3_dag S P hP eI) rfl
               (z ⟨psuC3bg3_dag S P hP eI, psuC3b_orbit_dag_mem df.2⟩) * z df = 1 := by
@@ -4821,7 +4553,7 @@ private lemma psuC3bg3_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
           have hh := psuC3bg3b_Ψ_apply_idx_eq (X := X) P Ψ hpsir rfl he₂
             (z ⟨psuC3bg3_psi S P hP cI, psuC3b_orbit_psi_mem S cf.2⟩)
           rw [hcast] at hh
-          have hinv := psuC3bg3b_Ψ_inv S P π hπ Ψ hΨ (e := rI) (e' := cI) rfl he₂
+          have hinv := psuC3bg3_Psi_inv S P π hπ Ψ hΨ (e := rI) (e' := cI) rfl he₂
           have hgoal : Ψ cI (psuC3bg3_psi S P hP cI) rfl
               (z ⟨psuC3bg3_psi S P hP cI, psuC3b_orbit_psi_mem S cf.2⟩) * z cf = 1 := by
             rw [← hh, hinv]
@@ -4843,7 +4575,7 @@ private lemma psuC3bg3_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
           have hh := psuC3bg3b_Ψ_apply_idx_eq (X := X) P Ψ hpsidf rfl he₂
             (z ⟨psuC3bg3_psi S P hP eI, psuC3b_orbit_psi_mem S df.2⟩)
           rw [hcast] at hh
-          have hinv := psuC3bg3b_Ψ_inv S P π hπ Ψ hΨ (e := dI) (e' := eI)
+          have hinv := psuC3bg3_Psi_inv S P π hπ Ψ hΨ (e := dI) (e' := eI)
             (psuC3b_dag_psi S r.1) he₂
           have hgoal : Ψ eI (psuC3bg3_psi S P hP eI) rfl
               (z ⟨psuC3bg3_psi S P hP eI, psuC3b_orbit_psi_mem S df.2⟩) * z df = 1 := by
@@ -4910,7 +4642,7 @@ private lemma psuC3bg3_local_kind5 {f n : ℕ} {K : Type} [Field K] [Finite K] [
     rw [psuC3bg3b_card_F S P hP F π hπ hker rI, h.card, ← pow_mul, ← pow_mul]
     congr 1
     ring
-  rw [hcard, psuC3b_field_units_card (E := F rI), hcardF,
+  rw [hcard, LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.card_units_K (K := F rI), hcardF,
     show psuC3b_UO (2 ^ f) (blockDegree (psuAlg B) r.1) 5 =
         (2 ^ f) ^ (2 * blockDegree (psuAlg B) r.1) - 1 from by simp [psuC3b_UO]]
 
@@ -5036,7 +4768,7 @@ private lemma psuC3b_rho_arith (q d k : ℕ) (hq : 2 ≤ q) (hd : 1 ≤ d) (hk :
       (q ^ (2 * d) - 1) / (q ^ d + 1) = q ^ d - 1 ∧ 0 < q ^ d + 1
     have hpow : q ^ (2 * d) = (q ^ d) ^ 2 := psuC3bg4_pow_two_mul q d
     have hsq : (q ^ d) ^ 2 - 1 = (q ^ d + 1) * (q ^ d - 1) :=
-      psuC3bg4_sq_sub_one (q ^ d)
+      lv_sq_sub_one (q ^ d)
     rw [hpow, hsq]
     refine ⟨?_, ?_, by positivity⟩
     · exact dvd_mul_right _ _
@@ -5045,7 +4777,7 @@ private lemma psuC3b_rho_arith (q d k : ℕ) (hq : 2 ≤ q) (hd : 1 ≤ d) (hk :
       (q ^ (2 * d) - 1) / (q ^ d - 1) = q ^ d + 1 ∧ 0 < q ^ d - 1
     have hpow : q ^ (2 * d) = (q ^ d) ^ 2 := psuC3bg4_pow_two_mul q d
     have hsq : (q ^ d) ^ 2 - 1 = (q ^ d + 1) * (q ^ d - 1) :=
-      psuC3bg4_sq_sub_one (q ^ d)
+      lv_sq_sub_one (q ^ d)
     have h1 : q ≤ q ^ d := by
       have h := Nat.pow_le_pow_right (by omega : 1 ≤ q) hd
       simpa using h

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSetup
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthALRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -40,28 +41,6 @@ private lemma ct_nb4_not_g2_A (n : ℕ) :
   · exact ct_nb4_not_g2_of_card_ne_two (by rw [Fintype.card_fin]; omega)
   · exact ct_nb4_A2_not_g2
   · exact ct_nb4_not_g2_of_card_ne_two (by rw [Fintype.card_fin]; omega)
-
-private lemma ct_nb4_le_three_A (n : ℕ) (i j : Fin n) (_hij : i ≠ j) :
-    (CoxeterMatrix.A n).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  split_ifs <;> omega
-
-private lemma ct_nb4_le_three_D (n : ℕ) (i j : Fin n) (_hij : i ≠ j) :
-    ggCoxeterMatrixD n i j ≤ 3 := by
-  rw [ggCoxeterMatrixD_apply]
-  split_ifs <;> omega
-
-private lemma ct_nb4_le_three_E6 (i j : Fin 6) (hij : i ≠ j) :
-    (CoxeterMatrix.E₆).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₆]
-
-private lemma ct_nb4_le_three_E7 (i j : Fin 7) (hij : i ≠ j) :
-    (CoxeterMatrix.E₇).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₇]
-
-private lemma ct_nb4_le_three_E8 (i j : Fin 8) (hij : i ≠ j) :
-    (CoxeterMatrix.E₈).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈]
 
 private theorem ct_nb4_join_contra
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -160,31 +139,31 @@ theorem ggOrthNbr_join
   · obtain ⟨n, hn, hT⟩ := hA
     exact False.elim (ct_nb4_join_contra hWleInd hWleAInf hEA hnoT S.orth hc₁ ha₀W hsW
       ha₀refl hsr ha₀ hsc (Or.inl ⟨n, Equiv.refl _, hn, Or.inl (by
-        ext i j; simp [CoxeterMatrix.reindex_apply])⟩) (ct_nb4_not_g2_A n)
-      (ct_nb4_le_three_A n) hT)
+        ext i j; simp)⟩) (ct_nb4_not_g2_A n)
+      (ggCoxeterMatrixA_M_le_three n) hT)
   · obtain ⟨n, hn, hT⟩ := hB
     exact Or.inl ⟨n, hn, hT⟩
   · obtain ⟨n, hn, hT⟩ := hD
     exact False.elim (ct_nb4_join_contra hWleInd hWleAInf hEA hnoT S.orth hc₁ ha₀W hsW
       ha₀refl hsr ha₀ hsc (Or.inl ⟨n, Equiv.refl _, by omega, Or.inr (Or.inr ⟨hn, by
-        ext i j; simp [CoxeterMatrix.reindex_apply]⟩)⟩) 
+        ext i j; simp⟩)⟩) 
       (ct_nb4_not_g2_of_card_ne_two (by rw [Fintype.card_fin]; omega))
-      (ct_nb4_le_three_D n) hT)
+      (le_three_D n) hT)
   · exact False.elim (ct_nb4_join_contra hWleInd hWleAInf hEA hnoT S.orth hc₁ ha₀W hsW
       ha₀refl hsr ha₀ hsc (Or.inr (Or.inl ⟨Equiv.refl _, by
-        ext i j; simp [CoxeterMatrix.reindex_apply]⟩))
+        ext i j; simp⟩))
       (ct_nb4_not_g2_of_card_ne_two (by rw [Fintype.card_fin]; decide))
-      ct_nb4_le_three_E6 hE6)
+      le_three_E6 hE6)
   · exact False.elim (ct_nb4_join_contra hWleInd hWleAInf hEA hnoT S.orth hc₁ ha₀W hsW
       ha₀refl hsr ha₀ hsc (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, by
-        ext i j; simp [CoxeterMatrix.reindex_apply]⟩)))
+        ext i j; simp⟩)))
       (ct_nb4_not_g2_of_card_ne_two (by rw [Fintype.card_fin]; decide))
-      ct_nb4_le_three_E7 hE7)
+      le_three_E7 hE7)
   · exact False.elim (ct_nb4_join_contra hWleInd hWleAInf hEA hnoT S.orth hc₁ ha₀W hsW
       ha₀refl hsr ha₀ hsc (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, by
-        ext i j; simp [CoxeterMatrix.reindex_apply]⟩))))
+        ext i j; simp⟩))))
       (ct_nb4_not_g2_of_card_ne_two (by rw [Fintype.card_fin]; decide))
-      ct_nb4_le_three_E8 hE8)
+      le_three_E8 hE8)
   · exact Or.inr (Or.inl hF4)
   · exact Or.inr (Or.inr hG2)
 

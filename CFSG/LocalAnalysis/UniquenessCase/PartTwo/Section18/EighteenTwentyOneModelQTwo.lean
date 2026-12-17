@@ -4,6 +4,7 @@ public import CFSG.Open.StatedDefs
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Norm
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S16QAux
 import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResS26FieldAut
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -72,9 +73,9 @@ private theorem index_le_two_T3J1 {H : Type} [Group H] (H₀ : Subgroup H) (e : 
   classical
   have hcoin : ∀ h k : H, e h ≠ 1 → e k ≠ 1 → e h = e k := by
     intro h k hh hk
-    obtain ⟨q, hq, hpow⟩ := CFSG.CGT.PushingUpLit.SolKNA.R4.RonanRes.fieldAut_invol_eq_pow
+    obtain ⟨q, hq, hpow⟩ := fieldAut_invol_eq_pow
       (hinv2 h) hh
-    obtain ⟨q', hq', hpow'⟩ := CFSG.CGT.PushingUpLit.SolKNA.R4.RonanRes.fieldAut_invol_eq_pow
+    obtain ⟨q', hq', hpow'⟩ := fieldAut_invol_eq_pow
       (hinv2 k) hk
     have hqq : q = q' := Nat.mul_self_inj.1 (hq.trans hq'.symm)
     subst hqq
@@ -171,7 +172,7 @@ private theorem mem_statedSU_T3J1 (hF : Nat.card F = (2 ^ n) ^ 2)
       map_smul' := fun c x => hlin h c x }
   have hAx : ∀ x, (LinearMap.toMatrix' f) *ᵥ x = ρ h x := by
     intro x
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rfl
   have hρ2 : ∀ x, ρ h (ρ h x) = x := fun x => by
     rw [← Equiv.Perm.mul_apply, ← map_mul, hH2 h, map_one, Equiv.Perm.one_apply]

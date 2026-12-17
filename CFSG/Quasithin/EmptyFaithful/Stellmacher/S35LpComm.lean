@@ -64,7 +64,7 @@ theorem Zv_le_comm (hS : Sit H M S) (hneg : ¬ ClaimLP H M) {β α' m γ' m' γ'
     have : v * u * v⁻¹ * u⁻¹ = v * (u * v⁻¹ * u⁻¹) := by group
     rw [this]
     exact mul_mem hv (Ch.conj_mem_Vn hus (inv_mem hv))
-  have hVstab : ∀ y ∈ Vn β, y ∈ stab β := fun y hy => Ch.Qv_le_stab' β (Std.Vn_le_Qv_self hS β hy)
+  have hVstab : ∀ y ∈ Vn β, y ∈ stab β := fun y hy => S29.S29Step5.Qv_le_stab_self β (Std.Vn_le_Qv_self hS β hy)
   set K2 : Subgroup G := Subgroup.zpowers (v * u * v⁻¹ * u⁻¹) ⊔ Zv β with hK2
   have hvx : ∀ x ∈ Vn α', v * x * v⁻¹ * x⁻¹ ∈ K2 := by
     intro x hx

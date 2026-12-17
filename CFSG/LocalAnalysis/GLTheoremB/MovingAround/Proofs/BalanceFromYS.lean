@@ -14,6 +14,13 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveCo3
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveJ2
 public import CFSG.LargeExtraspecial.S97RQuasi
 public import CFSG.RankThree.Native.SuzFiveCentralizers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.B3S3.M24Facts
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +41,7 @@ theorem localDeltaTwoIn_le_localDeltaIn {M : Type} [Group M] [Finite M] {p : ℕ
     (hp2 : p ≠ 2) (H D : Subgroup M) : localDeltaTwoIn H D ≤ localDeltaIn p H D := by
   unfold localDeltaTwoIn localDeltaIn
   exact iInf_mono fun _ => iInf_mono fun _ => iInf_mono fun _ =>
-    Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _
+    p131_pCore_le_glaPPrime hp hp2 _
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
 
@@ -99,7 +106,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_card_le_two (hp : p.Prime)
     have h2 := congrArg (fun z => a⁻¹ * z * a) h1
     simpa [mul_assoc] using h2)
   have heq : (⟨a * t * a⁻¹, hat⟩ : ↥(localDeltaTwoIn H D)) = ⟨t, ht⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.eq_of_ne_one_of_card_le_two hcard
+    eq_of_ne_one_of_card_le_two hcard
       (fun e => hat1 (congrArg Subtype.val e)) (fun e => ht1 (congrArg Subtype.val e))
   have heq' : a * t * a⁻¹ = t := congrArg Subtype.val heq
   calc t * a * t⁻¹ * a⁻¹ = t * (a * t * a⁻¹)⁻¹ := by group
@@ -178,7 +185,7 @@ theorem inf_innerAut_le_map (hp : p.Prime) (hψ : Function.Injective (MulAut.con
       GLAPPrimeCoreOf p B := by
     have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective p
       (MulAut.conj : K →* MulAut K) hψ (Subgroup.centralizer ({s} : Set K))
-    have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
+    have hc := map_inf_centralizer_singleton
       (MulAut.conj : K →* MulAut K) hψ ⊤ s
     rw [top_inf_eq] at hc
     have hrange : (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) = innerAut K :=
@@ -199,7 +206,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_oPrime (hp : p.Prime) (hp2 : p ≠ 2)
     (hcen : Subgroup.center K = ⊥) (hout : Nat.card (Outer K) ≤ 2) (h1 : OPrimeCoreTrivialAt p K) :
     IsWeaklyLocallyOTwoBalancedWrtP p 1 K := by
   refine isWeaklyLocallyOTwoBalancedWrtP_of_card_le_two hp fun x hx H hH _ => ?_
-  have hψ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+  have hψ := conj_injective_of_center_bot hcen
   obtain ⟨s, rfl⟩ := mem_innerAut_of_pow_prime hp hp2 hout (by rw [← hx]; exact pow_orderOf_eq_one x)
   have hs : orderOf s = p := by rw [← hx, orderOf_injective _ hψ s]
   set N := GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K))) with hNdef
@@ -216,13 +223,13 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_oPrime (hp : p.Prime) (hp2 : p ≠ 2)
       rw [hN, Subgroup.mem_bot] at hmem
       exact Subtype.ext (inv_mul_eq_one.1 hmem)
     exact (Nat.card_le_card_of_injective _ hinj).trans hout
-  exact (Subgroup.card_le_of_le (Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _)).trans hcardN
+  exact (Subgroup.card_le_of_le (p131_pCore_le_glaPPrime hp hp2 _)).trans hcardN
 
 theorem isWeaklyLocallyOTwoBalancedWrtP_of_leTwo (hp : p.Prime) (hp2 : p ≠ 2)
     (hcen : Subgroup.center K = ⊥) (hinn : innerAut K = ⊤) (h2 : OPrimeCoreLeTwoAt p K) :
     IsWeaklyLocallyOTwoBalancedWrtP p 1 K := by
   refine isWeaklyLocallyOTwoBalancedWrtP_of_card_le_two hp fun x hx H hH _ => ?_
-  have hψ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+  have hψ := conj_injective_of_center_bot hcen
   have hxI : x ∈ innerAut K := hinn ▸ Subgroup.mem_top x
   obtain ⟨s, rfl⟩ := hxI
   have hs : orderOf s = p := by rw [← hx, orderOf_injective _ hψ s]
@@ -234,7 +241,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_leTwo (hp : p.Prime) (hp2 : p ≠ 2)
     exact h2 s hs
   have hcardN : Nat.card (GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K)))) ≤ 2 :=
     (Subgroup.card_le_of_le hle).trans hmap
-  exact (Subgroup.card_le_of_le (Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _)).trans hcardN
+  exact (Subgroup.card_le_of_le (p131_pCore_le_glaPPrime hp hp2 _)).trans hcardN
 
 theorem commute_of_card_lt {G : Type*} [Group G] {T : Subgroup G} [Finite T] {p : ℕ} (hp : p.Prime)
     (hT : Nat.card T < p) {a : G} (ha : a ^ p = 1) (haN : a ∈ Subgroup.normalizer (T : Set G)) {t : G}
@@ -330,7 +337,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_leTwo_out (hp : p.Prime) (hp5 : 5 ≤
     IsWeaklyLocallyOTwoBalancedWrtP p 1 K := by
   have hp2 : p ≠ 2 := by omega
   refine isWeaklyLocallyOTwoBalancedWrtP_of_card_lt hp fun x hx H hH _ => ?_
-  have hψ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+  have hψ := conj_injective_of_center_bot hcen
   obtain ⟨s, rfl⟩ := mem_innerAut_of_pow_prime hp hp2 hout (by rw [← hx]; exact pow_orderOf_eq_one x)
   have hs : orderOf s = p := by rw [← hx, orderOf_injective _ hψ s]
   set N := GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K))) with hNdef
@@ -341,7 +348,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_leTwo_out (hp : p.Prime) (hp5 : 5 ≤
   have hinf : Nat.card (N ⊓ innerAut K : Subgroup (MulAut K)) ≤ 2 :=
     (Subgroup.card_le_of_le (inf_innerAut_le_map hp hψ s hH)).trans hmap
   have hN : Nat.card N ≤ 4 := (card_le_card_inf_innerAut_mul_two hout N).trans (by omega)
-  have h2N := (Subgroup.card_le_of_le (Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf hp hp2
+  have h2N := (Subgroup.card_le_of_le (p131_pCore_le_glaPPrime hp hp2
     (H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K))))).trans hN
   omega
 
@@ -376,31 +383,6 @@ theorem restPair_cases {name : TauCeti.SporadicName} {p : ℕ} (h : B3SporRestPa
     (try rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;>
     decide
 
-theorem centralizer_eq_of_zpowers_eq {G : Type*} [Group G] {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have e : ∀ c : G, Subgroup.centralizer ({c} : Set G) =
-      Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) := fun c => by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [e a, e b, h]
-
-theorem map_conj_centralizer {G : Type*} [Group G] (c x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({c * x * c⁻¹} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    calc c * z * c⁻¹ * (c * x * c⁻¹) = c * (z * x) * c⁻¹ := by group
-      _ = c * (x * z) * c⁻¹ := by rw [hz]
-      _ = c * x * c⁻¹ * (c * z * c⁻¹) := by group
-  · intro hy
-    refine ⟨c⁻¹ * y * c, ?_, by group⟩
-    calc c⁻¹ * y * c * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * y) * c := by rw [hy]
-      _ = x * (c⁻¹ * y * c) := by group
-
 theorem sporadicOPrimeHolds_HS_three :
     SporadicOPrimeHolds .HS 3 :=
   fun _ _ _ _ ⟨e⟩ => CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OPrimeCoreTrivialAt.of_mulEquiv
@@ -421,7 +403,7 @@ theorem oPrimeCoreTrivialAt_M24_three :
     (CFSG.HardMathSupport.Solomon.Coordinator.B3S3.i19s_check_sound
       CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m24S3Data
       CFSG.HardMathSupport.Solomon.Coordinator.rep_m24A CFSG.HardMathSupport.Solomon.Coordinator.rep_m24B
-      (by decide) Certificates.certificate13512)
+      (by decide) CertificateChecks.KernelB3S3.M24.m24_ok)
 
 theorem sporadicOPrimeHolds_M24_three : SporadicOPrimeHolds .M24 3 :=
   fun _ _ _ _ ⟨e⟩ => CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OPrimeCoreTrivialAt.of_mulEquiv e
@@ -431,7 +413,7 @@ theorem oPrimeCoreTrivialAt_ruP_three :
     OPrimeCoreTrivialAt 3 ↥CFSG.Sporadic.RuSchreier.ruP := by
   intro r hr
   obtain ⟨c, hc⟩ := CFSG.EvenSporadicStandard.RuStd.S2.exists_conj_ruThree r hr
-  rw [centralizer_eq_of_zpowers_eq hc.symm, ← map_conj_centralizer,
+  rw [centralizer_eq_of_zpowers_eq hc.symm, ← map_conj_cen,
     ← CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective 3 _
       (MulAut.conj c).injective,
     CFSG.HardMathSupport.Solomon.Coordinator.ruThree_oPrime.2, Subgroup.map_bot]
@@ -446,7 +428,7 @@ theorem oPrimeCoreTrivialAt_co3P_five :
   obtain ⟨⟨hQP, hQsyl, -, -⟩, ⟨hlines, -⟩, htrans, hrec0, hrec25, -⟩ :=
     CFSG.RankThree.Native.R3E_Co3_full_five_centralizer_structures
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ys03_oPrimeCoreTrivialAt_of_sub _
+  refine HardMathSupport.Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf _
     (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ys03_oPrime_of_lines Nat.prime_five hQP
       (CFSG.HardMathSupport.Solomon.Coordinator.card_eq_of_sylow_subgroupOf hQP hQsyl)
       CFSG.RankThree.Native.co3FiveLine (CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlines)
@@ -473,7 +455,7 @@ theorem oPrimeCoreTrivialAt_j2P_five :
     CFSG.RankThree.PartOne.R3E_J2_full_five_centralizer_structure
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hM := CFSG.Sporadic.SmallOddCore.j2_autModel
-  exact CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ys03_oPrimeCoreTrivialAt_of_sub _
+  exact HardMathSupport.Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf _
     (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ys03_oPrime_of_lines Nat.prime_five hQP
       (CFSG.HardMathSupport.Solomon.Coordinator.card_eq_of_sylow_subgroupOf hQP hQsyl)
       CFSG.RankThree.PartOne.j2FiveLine (CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlines)
@@ -491,7 +473,7 @@ theorem oPrimeCoreTrivialAt_heP_five :
     CFSG.RankThree.PartOne.R3E_He_full_five_centralizer_structures
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hM := CFSG.RankThree.PartOne.heAutModel
-  refine CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ys03_oPrimeCoreTrivialAt_of_sub _
+  refine HardMathSupport.Solomon.Coordinator.oPrimeCoreTrivialAt_subgroup_of_inf _
     (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ys03_oPrime_of_lines Nat.prime_five hQP
       (CFSG.HardMathSupport.Solomon.Coordinator.card_eq_of_sylow_subgroupOf hQP hQsyl)
       CFSG.RankThree.PartOne.heFiveLine (CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlines)
@@ -546,7 +528,7 @@ theorem oPrimeCoreLeTwoAt_J_three :
       (Subgroup.centralizer ({CFSG.Quasithin.J4M2.cE} : Set ↥CFSG.Sporadic.J4.J)).map
         (MulAut.conj g⁻¹).toMonoidHom := by
     have hs' : g⁻¹ * CFSG.Quasithin.J4M2.cE * g⁻¹⁻¹ = s := by rw [← hg]; group
-    rw [map_conj_centralizer, hs']
+    rw [map_conj_cen, hs']
   have hcE : orderOf CFSG.Quasithin.J4M2.cE = 3 := by
     rw [← hg, ← hs]
     exact (MulAut.conj g).orderOf_eq s
@@ -582,7 +564,7 @@ theorem card_core_le_of_lines {G : Type*} [Group G] [Finite G] {p c : ℕ} (hp :
   have : Fact p.Prime := ⟨hp⟩
   intro y hyP hyo
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQ hyP hyo
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hyo
   set t := g⁻¹ * y * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq y
@@ -754,7 +736,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_one_spor (F : SporadicFacts) {p : ℕ}
     IsWeaklyLocallyOTwoBalancedWrtP p 1 S := by
   have := hS
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := F.outer S hS hnab name hs
   by_cases hsq : p ^ 2 ∣ Nat.card S
   · have hsq' : p ^ 2 ∣ Nat.card (TauCeti.CFSGIndex.sporadic name).Group := by
@@ -897,12 +879,6 @@ theorem card_dvd_card_mulAut_of_quot {Y : Type} [Group Y] [Finite Y] (hY : commu
   have : Finite (MulAut T) := Finite.of_equiv _ (MulAut.congr e).toEquiv
   exact Subgroup.card_subgroup_dvd_card _
 
-theorem card_mulAut_alt5 : Nat.card (MulAut ↥(alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num) (by norm_num))),
-    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem not_sq_dvd_alt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     ¬ p ^ 2 ∣ 120 ∧ (p ≠ 3 → ¬ p ^ 2 ∣ 1440) := by
   constructor
@@ -923,7 +899,7 @@ theorem false_of_alt_quot {Y : Type} [Group Y] [Finite Y] (hY : commutator Y = �
   rcases h with h | ⟨hp3, h⟩
   · obtain ⟨e⟩ := h
     have h1 := card_dvd_card_mulAut_of_quot hY e B
-    rw [hB, card_mulAut_alt5] at h1
+    rw [hB, StandardType.LieKnownR2.ExcPos.exph_fin_card_mulAut_alt_five] at h1
     exact (not_sq_dvd_alt hp hp2).1 (hsq _ h1)
   · obtain ⟨e⟩ := h
     have h1 := card_dvd_card_mulAut_of_quot hY e B
@@ -1039,12 +1015,6 @@ theorem chevSimple_two_cases {S : Type} [Group S] (h : IsChevSimple 2 S) :
     | cyclic _ _ => exact absurd hi (by simp [ambiguousChev])
     | sporadic _ => exact absurd hi (by simp [ambiguousChev])
 
-theorem card_mulAut_alt8 : Nat.card (MulAut ↥(alternatingGroup (Fin 8))) = 40320 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 8 (by norm_num) (by norm_num))),
-    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem eq_three_of_pow_dvd_alt8 {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 2 ≤ k) (h : p ^ k ∣ 40320) :
     p = 3 ∧ k = 2 := by
   have h2 : p ^ 2 ∣ 40320 := (pow_dvd_pow p hk).trans h
@@ -1136,7 +1106,7 @@ theorem input19_8_A8_holds : IsLocallyOTwoBalancedWrtP 3 2 ↥(alternatingGroup 
       exact ⟨Φ.symm x, ⟨x, hx, rfl⟩, by simp⟩
   have hmap : (H' ⊓ Subgroup.centralizer ({σ} : Set (Equiv.Perm (Fin 8)))).map Φ.toMonoidHom =
       H ⊓ Subgroup.centralizer ({d} : Set (MulAut ↥(alternatingGroup (Fin 8)))) := by
-    rw [Inputs123a.map_inf_centralizer Φ.toMonoidHom Φ.injective, hHH]
+    rw [map_inf_centralizer_singleton Φ.toMonoidHom Φ.injective, hHH]
     simp [hσ]
   have hle : localDeltaTwoIn H D ≤
       pCoreOf 2 (H ⊓ Subgroup.centralizer ({d} : Set (MulAut ↥(alternatingGroup (Fin 8))))) :=
@@ -1218,18 +1188,6 @@ section ChevThree
 theorem input19_18b_of_input19_18S (h : Inputs123a.Input19_18S) : Input19_18b :=
   fun S _ _ hL => h 13 (by norm_num) (by norm_num) S (Or.inr ⟨rfl, hL⟩)
 
-theorem conj_pow_eq {G : Type*} [Group G] {a t c : G} (hc : a * t * a⁻¹ = c * t) (hac : a * c = c * a)
-    (n : ℕ) : a ^ n * t * (a ^ n)⁻¹ = c ^ n * t := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcn : a * c ^ n = c ^ n * a := (Commute.pow_right (hac : Commute a c) n).eq
-    calc a ^ (n + 1) * t * (a ^ (n + 1))⁻¹ = a * (a ^ n * t * (a ^ n)⁻¹) * a⁻¹ := by group
-      _ = a * (c ^ n * t) * a⁻¹ := by rw [ih]
-      _ = (a * c ^ n) * t * a⁻¹ := by group
-      _ = c ^ n * (a * t * a⁻¹) := by rw [hcn]; group
-      _ = c ^ (n + 1) * t := by rw [hc]; group
-
 theorem isWeaklyLocallyOTwoBalancedWrtP_of_inner {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hinn : ∀ x : MulAut K, x ^ p = 1 → x ∈ innerAut K)
     (hcomm : ∀ x y : MulAut K, x ∈ innerAut K → y ∈ innerAut K → orderOf x = p → y ^ p = 1 → x * y = y * x →
@@ -1252,7 +1210,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_inner {K : Type} [Group K] [Finite K]
   have hT : localDeltaTwoIn H D = pCoreOf 2 (H ⊓ Subgroup.centralizer ({d} : Set (MulAut K))) := by
     rw [hDeq, Inputs123a.localDeltaTwoIn_zpowers hp hdo]
   have hdI : d ∈ innerAut K := hinn d (hDel.2 d hdD)
-  have hInnN : (innerAut K).Normal := Lemma123.innerAut_normal K
+  have hInnN : (innerAut K).Normal := Inputs27.innerAut_normal_local K
   have hAN : ∀ a ∈ A, a ∈ Subgroup.normalizer ((localDeltaTwoIn H D : Subgroup (MulAut K)) :
       Set (MulAut K)) := fun a ha =>
     Lemma123.mem_normalizer_localDeltaTwoIn (hAH ha) fun e he =>
@@ -1265,7 +1223,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_inner {K : Type} [Group K] [Finite K]
     · intro g hg
       have hgH : g ∈ H ⊓ Subgroup.centralizer ({d} : Set (MulAut K)) :=
         Subgroup.mem_inf.2 ⟨hH (Subgroup.mem_inf.1 hg).1, (Subgroup.mem_inf.1 hg).2⟩
-      exact Lemma123.mem_normalizer_inf'
+      exact mem_normalizer_inf_of_mem
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (Subgroup.le_normalizer hgH))
         (Subgroup.le_normalizer (Subgroup.mem_inf.1 hg).1)
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left
@@ -1289,7 +1247,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_inner {K : Type} [Group K] [Finite K]
     simpa [mul_assoc] using h2
   have hac : a * c = c * a := hcomm d a hdI haI hdo hap had c (hT0 ⟨hcT, hcI⟩)
   have hconj : a * t * a⁻¹ = c * t := by rw [hcdef]; group
-  have hpow := conj_pow_eq hconj hac p
+  have hpow := pow_conj_eq_of_conj_eq hconj hac p
   rw [hap, one_mul, inv_one, mul_one] at hpow
   have hcp : c ^ p = 1 := by
     have h1 := congrArg (· * t⁻¹) hpow

@@ -13,7 +13,7 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {σ : Perm Ω}
 theorem mem_closure_blockSwaps_of_fix (hσ1 : ∀ x, σ x ≠ x) (hσ2 : ∀ x, σ (σ x) = x) (a : Ω)
     {h : Perm Ω} (hh : h ∈ pairPres σ hσ1 hσ2) (ha : h a = a) :
     h ∈ Subgroup.closure {t : Perm Ω | ∃ y, y ≠ a ∧ y ≠ σ a ∧ t = swap y (σ y)} := by
-  suffices H : ∀ n : ℕ, ∀ h : Perm Ω, h.support.card = n → h ∈ pairPres σ hσ1 hσ2 → h a = a →
+  suffices H : ∀ n : ℕ, ∀ h : Perm Ω, h.supportFinset.card = n → h ∈ pairPres σ hσ1 hσ2 → h a = a →
       h ∈ Subgroup.closure {t : Perm Ω | ∃ y, y ≠ a ∧ y ≠ σ a ∧ t = swap y (σ y)} from
     H _ h rfl hh ha
   intro n
@@ -45,12 +45,12 @@ theorem mem_closure_blockSwaps_of_fix (hσ1 : ∀ x, σ x ≠ x) (hσ2 : ∀ x, 
     have hay : a ≠ σ y := fun e => hyσa (by rw [e, hσ2])
     have hfix : (swap y (σ y) * h) a = a := by
       rw [Perm.mul_apply, ha, swap_apply_of_ne_of_ne hya.symm hay]
-    have hlt : (swap y (σ y) * h).support.card < n := by
+    have hlt : (swap y (σ y) * h).supportFinset.card < n := by
       rw [← hn]
       apply Finset.card_lt_card
       refine ⟨?_, ?_⟩
       · intro z hz
-        rw [Equiv.Perm.mem_support] at hz ⊢
+        rw [Equiv.Perm.mem_supportFinset_iff] at hz ⊢
         intro hzz
         apply hz
         rw [Perm.mul_apply, hzz]
@@ -62,8 +62,8 @@ theorem mem_closure_blockSwaps_of_fix (hσ1 : ∀ x, σ x ≠ x) (hσ2 : ∀ x, 
           exact hσ1 y hzz.symm
         exact swap_apply_of_ne_of_ne hzy hzσy
       · intro hsub
-        have := hsub (Equiv.Perm.mem_support.2 hy)
-        rw [Equiv.Perm.mem_support, Perm.mul_apply, hhy', swap_apply_right] at this
+        have := hsub (Equiv.Perm.mem_supportFinset_iff.2 hy)
+        rw [Equiv.Perm.mem_supportFinset_iff, Perm.mul_apply, hhy', swap_apply_right] at this
         exact this rfl
     have := ih _ hlt (swap y (σ y) * h) rfl hmem hfix
     have hheq : h = swap y (σ y) * (swap y (σ y) * h) := by

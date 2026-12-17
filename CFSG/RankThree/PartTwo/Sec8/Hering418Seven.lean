@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartOne.S12K.Rigidity
 public import CFSG.Models.PGLOrders
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -52,22 +56,11 @@ theorem kF418ModelOn_of_not_dvd {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   exfalso
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hT := type418Arith_of hn hKq htype
   exact h _ hl (c.sixtyThree_dvd_card hT)
 
 end Criterion
-
-theorem two_pow_mod_seven (m : ℕ) : 2 ^ m % 7 = 2 ^ (m % 3) % 7 := by
-  conv_lhs => rw [← Nat.div_add_mod m 3, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_seven_of_not_dvd {m : ℕ} (hm : ¬ 3 ∣ m) :
-    2 ^ m % 7 = 2 ∨ 2 ^ m % 7 = 4 := by
-  rw [two_pow_mod_seven]
-  have : m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases this with h | h <;> rw [h] <;> norm_num
 
 theorem not_seven_dvd_three_pow (e : ℕ) (he : ¬ 3 ∣ e) :
     ¬ 7 ∣ 3 ^ e * ((3 ^ e) ^ 2 - 1) := by
@@ -82,7 +75,7 @@ theorem not_seven_dvd_three_pow (e : ℕ) (he : ¬ 3 ∣ e) :
     rw [h9] at hmod
     have h2 : 9 ^ e % 7 = 2 ^ e % 7 := by rw [Nat.pow_mod]
     rw [h2] at hmod
-    rcases two_pow_mod_seven_of_not_dvd he with h | h <;> omega
+    rcases rest_two_pow_mod_seven he with h | h <;> omega
 
 theorem prod_sl_two_div {q : ℕ} (hq : 2 ≤ q) :
     (∏ i : Fin 2, (q ^ 2 - q ^ (i : ℕ))) / (q - 1) = q * (q ^ 2 - 1) := by
@@ -223,7 +216,7 @@ theorem kF418ModelOn_twistedF4 : KF418ModelOn (fun X _ => IsTwistedF4NotDvd X) :
   have hq2 : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-  exact not_seven_dvd_ordTwistedF4 (two_pow_mod_seven_of_not_dvd hf) hq2
+  exact not_seven_dvd_ordTwistedF4 (rest_two_pow_mod_seven hf) hq2
     ((by norm_num : 7 ∣ 63).trans h63)
 
 @[expose] def IsSpFourNotDvd (X : Type) [Group X] : Prop :=
@@ -241,7 +234,7 @@ theorem kF418ModelOn_spFour : KF418ModelOn (fun X _ => IsSpFourNotDvd X) := by
       (2 ^ k) ^ 4 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 4 - 1)) := by
     norm_num
   rw [e] at h7
-  exact not_seven_dvd_sp_four (two_pow_mod_seven_of_not_dvd h3) h7
+  exact not_seven_dvd_sp_four (rest_two_pow_mod_seven h3) h7
 
 @[expose] def IsUThreeNotDvd (X : Type) [Group X] : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ ¬ 3 ∣ k ∧ Nonempty (X ≃* projSU 3 2 k)
@@ -255,7 +248,7 @@ theorem kF418ModelOn_uThree : KF418ModelOn (fun X _ => IsUThreeNotDvd X) := by
   have hc := KFacts.KS14.card_projSU_three_mul_gcd 2 k hk
   have h7' : 7 ∣ (2 ^ k) ^ 3 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1)) :=
     hc ▸ Dvd.dvd.mul_right h7 _
-  exact not_seven_dvd_su_three (two_pow_mod_seven_of_not_dvd h3) h7'
+  exact not_seven_dvd_su_three (rest_two_pow_mod_seven h3) h7'
 
 @[expose] def IsSUThreeNotDvd (X : Type) [Group X] : Prop :=
   ∃ n : ℕ, 1 ≤ n ∧ ¬ 3 ∣ n ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K),
@@ -274,7 +267,7 @@ theorem kF418ModelOn_suThree : KF418ModelOn (fun X _ => IsSUThreeNotDvd X) := by
     rw [show CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ n) K =
       CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 n K 3 from rfl, hc, mul_assoc]
   rw [hc'] at h7
-  exact not_seven_dvd_su_three (two_pow_mod_seven_of_not_dvd h3) h7
+  exact not_seven_dvd_su_three (rest_two_pow_mod_seven h3) h7
 
 
 @[expose] def IsLTwoTwoOne (X : Type) [Group X] : Prop :=
@@ -306,7 +299,7 @@ theorem not_seven_dvd_projSU_four {k : ℕ} (hk : 1 ≤ k) (h3 : ¬ 3 ∣ k) :
     Finset.prod_pair (by decide)] at h1'
   have hz7 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 7).mpr h1'
   have hq : ((2 ^ k : ℕ) : ZMod 7) = 2 ∨ ((2 ^ k : ℕ) : ZMod 7) = 4 := by
-    have h24 := two_pow_mod_seven_of_not_dvd h3
+    have h24 := rest_two_pow_mod_seven h3
     have hc : ((2 ^ k : ℕ) : ZMod 7) = ((2 ^ k % 7 : ℕ) : ZMod 7) := (ZMod.natCast_mod _ 7).symm
     rcases h24 with h | h <;> rw [hc, h] <;> simp
   push_cast at hz7

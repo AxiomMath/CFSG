@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzBranch
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzHe
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822R1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -26,7 +29,7 @@ theorem kzConjK_val_kz2 {K : Subgroup G} {t : G} {ht : t ∈ Subgroup.normalizer
   QuotientGroup.map (CFSG.pCore 2 ↥K) (CFSG.pCore 2 ↥K) (kzConjK_kz2 K t ht) (by
     intro n hn
     rw [Subgroup.mem_comap]
-    rw [mem_pCore_iff_kz2] at hn ⊢
+    rw [szN4_mem_pCore_iff] at hn ⊢
     rw [kzConjK_val_kz2]
     have hN : t ∈ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 K ht
@@ -84,7 +87,7 @@ theorem center_bot_of_he_kz2 {Q : Type} [Group Q] [Finite Q]
   have hcard : Nat.card Q = 4030387200 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.He.card_He
-  exact res822_center_bot_of_simple (res822_nonabelian_of_not_prime (by rw [hcard]; norm_num))
+  exact center_eq_bot_of_simple_noncomm (res822_nonabelian_of_not_prime (by rw [hcard]; norm_num))
 
 
 @[expose] def HeAutInner_kz2 : Prop :=
@@ -358,7 +361,7 @@ theorem pCore_le_inf_kz2 [Finite G] {Gz T K : Subgroup G} (hT : IsSylowTwoOf T G
     CFSG.pCore 2 ↥K ≤ (T ⊓ K).subgroupOf K := by
   intro n hn
   rw [Subgroup.mem_subgroupOf]
-  exact ⟨pCoreOf_le_of_sylow_kz2 hT hKG hTK ((mem_pCore_iff_kz2 n).mp hn), n.2⟩
+  exact ⟨pCoreOf_le_of_sylow_kz2 hT hKG hTK ((szN4_mem_pCore_iff n).mp hn), n.2⟩
 
 theorem two_part_eq_kz2 (c m r a b e : ℕ) (hc : ¬ 2 ∣ c) (hm : ¬ 2 ∣ m) (h1 : c * 2 ^ a = 2 ^ e * m * 2 ^ b)
     (h2 : r * 2 ^ b = 2 ^ a) : r = 2 ^ e := by
@@ -378,21 +381,6 @@ theorem two_part_eq_kz2 (c m r a b e : ℕ) (hc : ¬ 2 ∣ c) (hm : ¬ 2 ∣ m) 
   apply Nat.eq_of_mul_eq_mul_right hpos
   rw [h2, pow_add]
   ring
-
-theorem eq_of_conj_eq_kz2 {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) {k k' : Q}
-    (h : ∀ x : Q, k * x * k⁻¹ = k' * x * k'⁻¹) : k = k' := by
-  have hc : k'⁻¹ * k ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := h g
-    calc g * (k'⁻¹ * k) = k'⁻¹ * (k * g * k⁻¹) * k' * (k'⁻¹ * k) := by
-          rw [hg]; group
-      _ = k'⁻¹ * k * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  have : k = k' := by
-    have hk : k = k' * (k'⁻¹ * k) := by group
-    rw [hk, hc, mul_one]
-  exact this
 
 
 

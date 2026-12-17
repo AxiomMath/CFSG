@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5HAct
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -129,11 +130,6 @@ theorem exists_r_action {e f : X} (he : e ∈ Olist (S := S) (F := F))
     exact ⟨fun h => h.imp (congrArg C.ι) (congrArg C.ι), fun h => h.imp (fun h' => C.inj h')
       (fun h' => C.inj h')⟩
 
-omit [Finite X] in
-theorem comm_of_conj {c a : X} (h : c * a * c⁻¹ = a) : a * c = c * a := by
-  calc a * c = (c * a * c⁻¹) * c := by rw [h]
-    _ = c * a := by group
-
 theorem mem_centralizer_E {c : X} {yi : X} (hz : c * S.z * c⁻¹ = S.z)
     (hy : c * yi * c⁻¹ = yi) (ht : c * S.t * c⁻¹ = S.t) (hk : c * S.k * c⁻¹ = S.k) :
     c ∈ centralizer (S.E yi : Set X) := by
@@ -143,18 +139,13 @@ theorem mem_centralizer_E {c : X} {yi : X} (hz : c * S.z * c⁻¹ = S.z)
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
     rcases hg with rfl | rfl | rfl | rfl
-    · exact comm_of_conj hz
-    · exact comm_of_conj hy
-    · exact comm_of_conj ht
-    · exact comm_of_conj hk
+    · exact mul_comm_of_conj_eq hz
+    · exact mul_comm_of_conj_eq hy
+    · exact mul_comm_of_conj_eq ht
+    · exact mul_comm_of_conj_eq hk
   rw [mem_centralizer_iff]
   intro h hh
   exact mem_centralizer_singleton_iff.mp (hle hh)
-
-omit [Finite X] in
-theorem eq_one_of_conj_eq_one {n a : X} (h : n * a * n⁻¹ = 1) : a = 1 := by
-  calc a = n⁻¹ * (n * a * n⁻¹) * n := by group
-    _ = 1 := by rw [h]; group
 
 include C in
 theorem exists_r {n : X} (hnE : n ∈ normalizer (F.E₁ : Set X))
@@ -177,11 +168,11 @@ theorem exists_r {n : X} (hnE : n ∈ normalizer (F.E₁ : Set X))
     obtain ⟨-, hez⟩ := C.O_facts heO
     rcases C.T₂_conj_O hτ heO with h | h
     · rw [h, inv_mul_cancel] at h1
-      exact absurd (eq_one_of_conj_eq_one h1) S.z_ne_one
+      exact absurd (Quasithin.Kleidman.VBEven.eq_one_of_conj_eq_one h1) S.z_ne_one
     · rw [h1, h, ← hez, inv_mul_cancel_left]
   have hny : n * F.yF * n⁻¹ = F.yF ∨ n * F.yF * n⁻¹ = S.z * F.yF := by
     rcases C.mem_closure_zy (D.zy_normal n hnE).2 with h | h | h | h
-    · exact absurd (eq_one_of_conj_eq_one h) C.y_ne_one
+    · exact absurd (Quasithin.Kleidman.VBEven.eq_one_of_conj_eq_one h) C.y_ne_one
     · exfalso
       apply C.y_ne_z
       have h' : n * F.yF * n⁻¹ = n * S.z * n⁻¹ := by rw [h, hnz]

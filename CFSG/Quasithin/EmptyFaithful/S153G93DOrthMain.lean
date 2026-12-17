@@ -21,7 +21,7 @@ theorem false_of_card_fixed_sq {a : MulAut W} (hW : ∀ w : W, w ^ 2 = 1)
     (hrk : Nat.card ↥(commV (Subgroup.zpowers a)) = 2 ^ 2) (hbig : 2 ^ 6 ≤ Nat.card W)
     (hsq : Nat.card {w : W // a w = w} ^ 2 = Nat.card W) : False := by
   have hfix : Nat.card {w : W // a w = w} = Nat.card ↥(fixV (Subgroup.zpowers a)) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun w => mem_fixV_zpowers_iff.symm)
+    Nat.card_congr (Equiv.subtypeEquivRight fun w => mem_fixV_zpowers_iff_apply.symm)
   have hidx : (fixV (Subgroup.zpowers a)).index = 4 := by
     rw [B1.index_eq_two_pow hW, rkIdx_fixV_eq_two hrk]
     norm_num

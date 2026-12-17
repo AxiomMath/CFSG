@@ -246,11 +246,11 @@ theorem mul8_inv_map {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
       (mul8Bil L).compl₁₂ (Matrix.toLin' (A.map f)) (Matrix.toLin' (A.map f)) := by
     refine LinearMap.ext_basis (Pi.basisFun L (Fin 8)) (Pi.basisFun L (Fin 8)) fun i j => ?_
     simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, mul8Bil_apply,
-      Pi.basisFun_apply, Matrix.toLin'_apply]
+      Pi.basisFun_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hs i, hs j, mul8_map, hmv, hmv, hmv, hA, mul8_map]
   have := LinearMap.congr_fun₂ hB a b
   simpa only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, mul8Bil_apply,
-    Matrix.toLin'_apply] using this
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 theorem card_le_nine_zorn_of_isAlgClosed {L : Type*} [Field L] [IsAlgClosed L]
     (h3 : (3 : L) ≠ 0) (E : Subgroup (GL (Fin 8) L)) [Finite E]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section CS5Star
 
 variable {G : Type} [Group G]
-
-theorem star_sup_cs5 {M H A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    E2.star M H (A ⊔ B) = E2.star M H A ⊔ E2.star M H B := by
-  unfold E2.star
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
 
 theorem mem_star_cs5 {M H A : Subgroup G} {y : E2.StarQuot M H} :
     y ∈ E2.star M H A ↔ ∃ a : ↥H, (a : G) ∈ A ∧ (QuotientGroup.mk a : E2.StarQuot M H) = y := by
@@ -53,24 +49,6 @@ theorem star_conjSub_cs5 {M H A : Subgroup G} {h : G} (hh : h ∈ H) (hA : A ≤
       rw [hy]
       group
 
-private theorem le_normalizer_map_normal_cs5 {H : Subgroup G} {D : Subgroup ↥H} (hD : D.Normal) :
-    H ≤ Subgroup.normalizer ((D.map H.subtype : Subgroup G) : Set G) := by
-  have key : ∀ g : ↥H, ∀ x ∈ D.map H.subtype,
-      (g : G) * x * (g : G)⁻¹ ∈ D.map H.subtype := by
-    rintro g x ⟨d, hd, rfl⟩
-    exact ⟨g * d * g⁻¹, hD.conj_mem d hd g, rfl⟩
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key ⟨h, hh⟩ x hx
-  · intro hx
-    have h2 := key ⟨h⁻¹, H.inv_mem hh⟩ _ hx
-    have h3 : h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ ∈ D.map H.subtype := h2
-    have e : h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x := by group
-    rwa [e] at h3
-
 private theorem le_kerIn_subgroupOf_of_normal_cs5 {H M : Subgroup G} {D : Subgroup ↥H}
     (hD : D.Normal) (hDL : D ≤ (H ⊓ M).subgroupOf H) :
     D ≤ (kerIn (H ⊓ M) H).subgroupOf H := by
@@ -80,7 +58,7 @@ private theorem le_kerIn_subgroupOf_of_normal_cs5 {H M : Subgroup G} {D : Subgro
     exact Subgroup.mem_subgroupOf.mp (hDL hd')
   have hdG : (d : G) ∈ D.map H.subtype := ⟨d, hd, rfl⟩
   exact Subgroup.mem_subgroupOf.mpr
-    (le_kerIn_of_le_normalizer hA (le_normalizer_map_normal_cs5 hD) hdG)
+    (le_kerIn_of_le_normalizer hA (le_normalizer_map_subtype_of_normal hD) hdG)
 
 theorem normal_twoGroup_starQuot_eq_bot_cs5 [Finite G] {H T M : Subgroup G}
     (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (N : Subgroup (E2.StarQuot (H ⊓ M) H)) [N.Normal]

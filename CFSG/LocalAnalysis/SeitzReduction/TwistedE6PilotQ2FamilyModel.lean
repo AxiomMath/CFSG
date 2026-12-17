@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyRigid
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +31,7 @@ theorem le_subsystemGroup_of_perfect_of_le_centralizer [Finite k] [Finite K] [Ch
     (hQ : ⁅Q, Q⁆ = Q) (hQC : Q ≤ adjointGroup TwistTag.E6.tag K)
     (hQa : Q ≤ centralizer ({a} : Set (ModGL TwistTag.E6.tag K))) :
     Q ≤ subsystemGroup TwistTag.E6.tag K setA := by
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
   have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [thetaRankOneGroup_eq_range h2K] at ha
   obtain ⟨B, rfl⟩ := ha
@@ -123,9 +126,9 @@ theorem perfect_le_ovlLevi [Finite K] (h2 : (2 : K) = 0) (p : Fin 3) {k : Type} 
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
     · exact absurd rfl hxy
-    · exact mem_sup_left (subset_closure ⟨1, by simp only [map_one]⟩)
+    · exact Subgroup.mem_sup_left (subset_closure ⟨1, by simp only [map_one]⟩)
     · rw [matRoot_swap_ovl (ovlPt p) (Fin.rev (ovlPt p))]
-      exact mem_sup_right (subset_closure ⟨1, by simp only [map_one]⟩)
+      exact Subgroup.mem_sup_right (subset_closure ⟨1, by simp only [map_one]⟩)
     · exact absurd rfl hxy
   have hcomm : ∀ A ∈ Q, ∀ i ∈ ({ovlPt p, Fin.rev (ovlPt p)} : Finset (Fin 6)),
       ∀ j ∈ ({ovlPt p, Fin.rev (ovlPt p)} : Finset (Fin 6)), ∀ hij : i ≠ j,
@@ -169,14 +172,14 @@ theorem le_centralizer_rootRankOneGroup_of_perfect' [Finite k] [Finite K] [CharP
       (twistedE6RelWeyl_mem _ (ovlWord p))
   have hJ := rootRankOneGroup_eq_map_ovlWord (K := K) ι p
   rw [hJ] at hYJ ⊢
-  obtain ⟨Y', hY'J, rfl⟩ := exists_le_map_eq_of_le_map_ovl α hYJ
+  obtain ⟨Y', hY'J, rfl⟩ := exists_le_map_eq_of_le_map α hYJ
   have hY'card : Nat.card Y' = 3 := by
     rwa [Subgroup.card_map_of_injective α.injective] at hY
   obtain ⟨a, haY, ha3⟩ := exists_orderOf_eq_three_of_card hY'card
   have hPmap : P ≤ (⊤ : Subgroup (ModGL TwistTag.E6.tag K)).map α.toMonoidHom := by
     rw [Subgroup.map_top_of_surjective _ α.surjective]
     exact le_top
-  obtain ⟨P', -, rfl⟩ := exists_le_map_eq_of_le_map_ovl α hPmap
+  obtain ⟨P', -, rfl⟩ := exists_le_map_eq_of_le_map α hPmap
   have hP'perf : ⁅P', P'⁆ = P' := by
     apply Subgroup.map_injective (f := α.toMonoidHom) α.injective
     rw [Subgroup.map_commutator, hP]
@@ -187,7 +190,7 @@ theorem le_centralizer_rootRankOneGroup_of_perfect' [Finite k] [Finite K] [CharP
     rw [h2]
     exact mul_mem (mul_mem (inv_mem hnC) h1) hnC
   have hP'Y : P' ≤ centralizer (Y' : Set (ModGL TwistTag.E6.tag K)) := by
-    rw [centralizer_map_mulAut_ovl] at hPY
+    rw [centralizer_map_mulAut] at hPY
     exact (Subgroup.map_le_map_iff_of_injective α.injective).1 hPY
   have hP'a : P' ≤ centralizer ({a} : Set (ModGL TwistTag.E6.tag K)) :=
     hP'Y.trans (centralizer_le (Set.singleton_subset_iff.2 haY))
@@ -196,7 +199,7 @@ theorem le_centralizer_rootRankOneGroup_of_perfect' [Finite k] [Finite K] [CharP
   have hAJ : P' ≤ centralizer (thetaRankOneGroup ι : Set (ModGL TwistTag.E6.tag K)) :=
     hP'A.trans ((subsystemGroup_le_centralizer_thetaSL2 h2K).trans
       (centralizer_le (thetaRankOneGroup_le_range h2K ι)))
-  rw [centralizer_map_mulAut_ovl]
+  rw [centralizer_map_mulAut]
   exact Subgroup.map_mono hAJ
 
 theorem le_ovlLevi_of_perfect [Finite k] [Finite K] [CharP K 2] (hk : Nat.card k = 2)

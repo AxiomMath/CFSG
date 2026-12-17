@@ -4,6 +4,10 @@ public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
 public import CFSG.RankThree.Lattice.SteinbergBIQuotient
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.RankThree.SteinbergR3EOrdinaryECrossPrimeParts
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -27,8 +31,8 @@ theorem prod_map_ordProj_eq_two {p q m : ℕ} (hq : 1 ≤ q) (hord : orderOf (q 
     obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hy
     have hDe : (D.erase d₁).Nodup := hD.erase d₁
     rw [hDe.mem_erase_iff, hD.mem_erase_iff] at hd
-    exact ordProj_eq_one_of_not_dvd (fun h => hrest d hd.2.2 hd.2.1 hd.1
-      ((dvd_pow_sub_one_iff hq hord).1 h))
+    exact ordProj_eq_one (fun h => hrest d hd.2.2 hd.2.1 hd.1
+      ((LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf hq hord).1 h))
   rw [h1, mul_one]
 
 end CTE6
@@ -63,9 +67,9 @@ theorem e8Five_zmod_facts {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (d y : ZMod p) 
     (hΦ : (d * y) ^ 4 + (d * y) ^ 3 + (d * y) ^ 2 + (d * y) + 1 = 0) :
     y - d ≠ 0 ∧ y ^ 5 + d ≠ 0 ∧ y ^ 10 + 1 ≠ 0 ∧ y ^ 20 + y ^ 10 + 1 ≠ 0 := by
   have : Fact p.Prime := ⟨hp⟩
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h5 : ((5 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) hp5
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h5 : ((5 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) hp5
   have hd5 : d ^ 5 = d := by
     calc d ^ 5 = (d * d) * (d * d) * d := by ring
       _ = d := by rw [hd]; ring

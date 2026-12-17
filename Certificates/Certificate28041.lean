@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.EvenBN.Ops2Sound
 public import Certificates.Kernel.EvenBN.K28041
 public import Certificates.Kernel.EvenBN.Th8Bind
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 public section
 
@@ -53,8 +54,5 @@ end CertificateChecks.Batch28041
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P CFSG.SectionRank.Native in
-theorem certificate28041 : ord8OK (ops2 248) thOrd8Data 11 0 = true := CertificateChecks.Batch28041.ord8
 
 end Certificates

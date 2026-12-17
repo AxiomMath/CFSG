@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Finite4
 public import CFSG.Quasithin.H13.A5F91
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem coreIn_le_pCoreOf_F4 (h1323 : Input1323Two_F4) {H : Subgroup G} (hH : H 
       calc y * c * y⁻¹ = c * y * y⁻¹ := by rw [this]
         _ = c := by group
     have := conj_eq_of_odd_of_comm (U := S.V3) (V₁ := S.V1)
-      (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) S.V1_le_V3 hm hym hyz hyC.2.2 hu
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) S.V1_le_V3 hm hym hyz hyC.2.2 hu
     calc u * y = y * u * y⁻¹ * y := by rw [this]
       _ = y * u := by group
   have hgenV : ∀ y ∈ K, (∃ m : ℕ, Odd m ∧ y ^ m = 1) → y ∈ Subgroup.centralizer (V : Set G) := by
@@ -70,7 +71,7 @@ theorem coreIn_le_pCoreOf_F4 (h1323 : Input1323Two_F4) {H : Subgroup G} (hH : H 
         exact L.mul_mem hl this
       · have hlN : l ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le hl
         have h1 : l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-          conj_mem_centralizer_of_mem_normalizer hlN hyCV
+          EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hlN hyCV
         exact (Subgroup.centralizer (V : Set G)).mul_mem h1
           ((Subgroup.centralizer (V : Set G)).inv_mem hyCV)
     have hmem : l * y * l⁻¹ ∈ oTwoRes K ⊔ pCoreOf 2 (L ⊔ T) := by
@@ -104,7 +105,7 @@ theorem coreIn_le_pCoreOf_F4 (h1323 : Input1323Two_F4) {H : Subgroup G} (hH : H 
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (oTwoRes K) : Set G)) :=
       ⟨_, hO2, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
     have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (oTwoRes K)
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hLTM' : L ⊔ T ≤ M' := sup_le (hLY.trans (hN.trans hle))
       ((hTH.trans hYH).trans (hN.trans hle))
     have := S.uniqueM.2 M' ⟨hM', hLTM'⟩

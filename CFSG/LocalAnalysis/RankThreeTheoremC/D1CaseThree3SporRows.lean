@@ -16,20 +16,22 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeSuz
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeTh
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
-open CFSG.AGLEmbedding (SporadicCaseThreeData SporadicCaseThreeDataJ3
-  exists_surjective_ker_eq_center j3CoverWeakGenThree primeDataToKFact
-  sporadicCaseThreeDataJ3_of_coverWeakGen sporadicCaseThreeData_Co1 sporadicCaseThreeData_Co2
-  sporadicCaseThreeData_Co3 sporadicCaseThreeData_He sporadicCaseThreeData_HS
-  sporadicCaseThreeData_J1 sporadicCaseThreeData_J2 sporadicCaseThreeData_J4
-  sporadicCaseThreeData_M11 sporadicCaseThreeData_M12 sporadicCaseThreeData_M22
-  sporadicCaseThreeData_M23 sporadicCaseThreeData_M24 sporadicCaseThreeData_McL
-  sporadicCaseThreeData_ON sporadicCaseThreeData_Ru sporadicCaseThreeData_Suz
-  sporadicCaseThreeData_Th sporadicCaseThreeData_HN sporadicCaseThreeData_Ly)
+open CFSG.AGLEmbedding (SporadicCaseThreeData SporadicCaseThreeDataJ3 j3CoverWeakGenThree
+  primeDataToKFact sporadicCaseThreeDataJ3_of_coverWeakGen sporadicCaseThreeData_Co1
+  sporadicCaseThreeData_Co2 sporadicCaseThreeData_Co3 sporadicCaseThreeData_He
+  sporadicCaseThreeData_HS sporadicCaseThreeData_J1 sporadicCaseThreeData_J2
+  sporadicCaseThreeData_J4 sporadicCaseThreeData_M11 sporadicCaseThreeData_M12
+  sporadicCaseThreeData_M22 sporadicCaseThreeData_M23 sporadicCaseThreeData_M24
+  sporadicCaseThreeData_McL sporadicCaseThreeData_ON sporadicCaseThreeData_Ru
+  sporadicCaseThreeData_Suz sporadicCaseThreeData_Th sporadicCaseThreeData_HN
+  sporadicCaseThreeData_Ly)
 open CFSG.Blueprint.NativeSporadic (Carrier)
 
 theorem sporCaseThreeKFactsRank3E3_of_data
@@ -95,7 +97,7 @@ section Rows
 
 
 theorem sporCaseThreeKFactsRank3E3_of_rows : SporCaseThreeKFactsRank3E3 :=
-  sporCaseThreeKFactsRank3E3_of_data CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  sporCaseThreeKFactsRank3E3_of_data RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     sporadicCaseThreeData_of_rows3
     (sporadicCaseThreeDataJ3_of_coverWeakGen j3CoverWeakGenThree)
 

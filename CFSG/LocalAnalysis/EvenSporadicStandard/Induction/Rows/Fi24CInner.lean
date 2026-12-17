@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InFinal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -57,7 +60,7 @@ theorem fi24_card_perfect_le_centralizer {Y : Type} [Group Y] [Finite Y]
     rw [fi24inK_card] at h1 h2
     omega
   · exfalso
-    have hC := CFSG.Sporadic.FischerOddCore.card_centralizer_of_isConj h
+    have hC := fi_card_centralizer_of_isConj h
     have hle : P.map e1.toMonoidHom ≤ centralizer ({e1 uY} : Set ↥J) := by
       rintro _ ⟨k, hk, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]

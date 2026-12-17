@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +69,7 @@ theorem altIb_reduce_to_bar (hSch : KFactCatalogSchreier) {Y : Type} [Group Y] [
         hm₂ ▸ Subgroup.mem_map_of_mem ψ hb
       exact Subgroup.mem_centralizer_iff.1 (hc hb') _ ha'
     have hX₁perf : ⁅X₁.subgroupOf L, X₁.subgroupOf L⁆ = X₁.subgroupOf L :=
-      commutator_subgroupOf_eq h₁L (commutator_eq_self_of_open_isQuasisimple hq₁')
+      commutator_subgroupOf_eq_of_commutator_eq h₁L (commutator_eq_self_of_open_isQuasisimple hq₁')
     have hcX : X₂ ≤ Subgroup.centralizer (X₁ : Set Y) := by
       intro y₂ hy₂
       rw [Subgroup.mem_centralizer_iff]
@@ -100,7 +102,7 @@ theorem altIb_reduce_to_bar (hSch : KFactCatalogSchreier) {Y : Type} [Group Y] [
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hVC (Subgroup.mem_subgroupOf.1 hv)) x
       (Set.mem_singleton x))
   ·
-    rw [← Subgroup.map_commutator, commutator_subgroupOf_eq hVL hV]
+    rw [← Subgroup.map_commutator, commutator_subgroupOf_eq_of_commutator_eq hVL hV]
   · exact Subgroup.map_mono fun e he => Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))
   ·
     have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
@@ -177,7 +179,7 @@ theorem exists_perfect_lift_centralizer {π : S →* G} (hπ : Function.Surjecti
     intro h hh
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    have h1 := commutator_commutator_eq_one_of_central (hcentral a ha) (hcentral b hb)
+    have h1 := comm_comm_eq_one_of_mem_center (hcentral a ha) (hcentral b hb)
     rw [commutatorElement_eq_one_iff_commute] at h1
     exact h1.symm
   exact ⟨W, hW, hWC, hWmap⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,13 +31,6 @@ private lemma ksindActionOnInvariant_apply {J : Type} [Group J]
     {W : Subgroup (MulAut J)} {K : Subgroup J}
     (hK : ∀ w ∈ W, K.map (w : J →* J) ≤ K) (w : W) (x : K) :
     ((ksindActionOnInvariant W K hK w x : K) : J) = (w : MulAut J) x := rfl
-
-private lemma ksind_commutator_le_of_le {J : Type} [Group J] {F K : Subgroup J}
-    (h : F ≤ K) : ⁅F, F⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem (h ha) (h hb)) (K.inv_mem (h ha))) (K.inv_mem (h hb))
 
 private lemma ksind_map_fixedBy_zpowers_le {J : Type} [Group J]
     {W : Subgroup (MulAut J)} {v : MulAut J} (_hvW : v ∈ W)
@@ -165,7 +159,7 @@ theorem sevenFree_of_prime_step (Good : ∀ (J : Type) [Group J], Prop)
       have hW' : IsPGroup 7 W' :=
         hW.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
       have hJ1le_fixed : J1 ≤ fixedBy W1 :=
-        ksind_commutator_le_of_le (le_refl F)
+        y10xD_commutator_le_of_le (le_refl F)
       have hv_fix_J1 : ∀ x ∈ J1, v x = x := by
         intro x hx
         exact (mem_fixedBy.mp (hJ1le_fixed hx)) v (Subgroup.mem_zpowers v)

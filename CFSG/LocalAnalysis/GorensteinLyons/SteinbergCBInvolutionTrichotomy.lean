@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -31,12 +34,6 @@ theorem mem_preim [Module (ZMod 2) (Additive (Group.Abelianization Q))]
     y ∈ preim S ↔ Additive.ofMul (Group.Abelianization.of y) ∈ S :=
   AddSubgroup.mem_toSubgroup' _ _
 
-theorem abelianization_of_surjective :
-    Function.Surjective (Group.Abelianization.of : Q →* Group.Abelianization Q) :=
-  fun a => by
-    obtain ⟨y, hy⟩ := exists_ofMul_of (Additive.ofMul a)
-    exact ⟨y, Additive.ofMul.injective hy⟩
-
 variable (hQ : CFSG.IsExtraspecialPGroup 2 Q)
 include hQ
 
@@ -44,7 +41,7 @@ theorem card_preim [Finite Q] [Module (ZMod 2) (Additive (Group.Abelianization Q
     (S : Submodule (ZMod 2) (Additive (Group.Abelianization Q))) :
     Nat.card (preim S) = 2 ^ finrank (ZMod 2) S * 2 := by
   have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
-  rw [preim, CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.card_comap_of_surjective
+  rw [preim, FeitThompson.natCard_comap_of_surjective
     abelianization_of_surjective, Group.Abelianization.ker_of, hQ.2.1, hQ.2.2.2]
   congr 1
   rw [show (2 : ℕ) ^ finrank (ZMod 2) S = Nat.card S by

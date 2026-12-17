@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatVec
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatSwap
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabEleven
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 open scoped commutatorElement Pointwise
-
-theorem mem_normalizer_of_conj_mem_of_finite {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    {x : G} (hx : ∀ k ∈ K, x * k * x⁻¹ ∈ K) : x ∈ Subgroup.normalizer (K : Set G) := by
-  classical
-  let φ : K → K := fun k => ⟨x * k * x⁻¹, hx k k.2⟩
-  have hφ : Function.Injective φ := fun a b hab => by
-    have h1 : x * (a : G) * x⁻¹ = x * b * x⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hφs := Finite.surjective_of_injective hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => hx y hy, fun hy => ?_⟩
-  obtain ⟨k, hk⟩ := hφs ⟨x * y * x⁻¹, hy⟩
-  have h1 : x * (k : G) * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hk
-  have h2 : (k : G) = y := mul_left_cancel (mul_right_cancel h1)
-  rw [← h2]
-  exact k.2
 
 namespace Hyp1281Two
 
@@ -84,7 +68,7 @@ theorem not_rconj_wOfU_le_wOfU (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutativ
           (x * a * x⁻¹) * (x * a * x⁻¹) = 1 := by
     intro x hx hxN
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hHN x hx) a).mp haU, fun hbV => hxN ?_, ?_⟩
-    · apply mem_normalizer_of_conj_mem_of_finite
+    · apply mem_normalizer_of_forall_conj_mem
       intro k hk
       rcases hcases k hk with h1 | h1 | h1 | h1
       · rw [h1]
@@ -170,7 +154,7 @@ theorem not_rconj_wOfU_le_wOfU (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutativ
         _ = a * (x₁⁻¹ * v * x₁) := by group
         _ = a * v := by rw [hvx]
     have hvV' : v ∈ VZ T M := hvV
-    apply mem_normalizer_of_conj_mem_of_finite
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     rcases hcases w hw with h1 | h1 | h1 | h1
     · rw [h1]
@@ -187,7 +171,7 @@ theorem not_rconj_wOfU_le_wOfU (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutativ
   have hHle : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
       Subgroup.normalizer (VZ T M : Set G) := by
     by_contra hnot
-    obtain ⟨x₁, hx₁, hx₁N⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨x₁, hx₁, hx₁N⟩ := not_le_iff_exists_mem_notMem.mp hnot
     set Hc := Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) with hHc
     set N : Subgroup G := Hc ⊓ Subgroup.normalizer (VZ T M : Set G) with hNdef
     have hNH : N ≤ Hc := inf_le_left
@@ -271,7 +255,7 @@ theorem lemma_12_8_11_six (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutative ↥
   by_cases hZE : rconj (centerOf (uOfL22 T M)) g ≤ wOfU T M ⊓ rconj (wOfU T M) g
   swap
   ·
-    obtain ⟨x, hxZ, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hZE
+    obtain ⟨x, hxZ, hxE⟩ := not_le_iff_exists_mem_notMem.mp hZE
     have hxX : x ∈ rconj (wOfU T M) g := rconj_centerOf_le_rconj_wOfU T M g hxZ
     refine key x hxX (hrho_ne x hxX hxE) (fun w hw => ?_)
     have hcomm : ⁅w, x⁆ ∈ centerOf (uOfL22 T M) ⊔ VZ T M :=
@@ -282,7 +266,7 @@ theorem lemma_12_8_11_six (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutative ↥
     rw [hinv]
     exact (centerOf (uOfL22 T M) ⊔ VZ T M).inv_mem hcomm
   ·
-    obtain ⟨v₀, hv₀F, hv₀V⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hF).2
+    obtain ⟨v₀, hv₀F, hv₀V⟩ := (lt_iff_le_and_exists_mem_notMem.mp hF).2
     obtain ⟨f, hfU, hπf⟩ := D.π_surj v₀
     have hXnW := h.not_rconj_wOfU_le_wOfU hU hg
     have hfix : ∀ (x : G) (hxX : x ∈ rconj (wOfU T M) g),

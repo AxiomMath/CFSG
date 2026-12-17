@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
 public import Certificates.Certificate28041
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -16,12 +17,6 @@ variable {M V : Type} [Inhabited M] {O : Ops M V} {p d : ℕ} (Sp : OpsSpec O p 
   (S : Submonoid (Matrix (Fin d) (Fin d) (ZMod p)))
 
 @[expose] def RegsOK' (R : Array M) : Prop := ∀ r < R.size, Sp.WF R[r]! ∧ Sp.toMat R[r]! ∈ S
-
-omit Sp in
-theorem getElem!_setIfInBounds_of_lt' {R : Array M} {k r : ℕ} (hr : r < R.size) (x : M) :
-    (R.setIfInBounds k x)[r]! = if k = r then x else R[r]! := by
-  rw [getElem!_pos _ r (by simpa using hr), Array.getElem_setIfInBounds,
-    getElem!_pos R r hr]
 
 theorem step_ok' {R : Array M} (hR : RegsOK' Sp S R) {op : Op} (hop : op.lt R.size = true) :
     (O.step R op).size = R.size ∧ RegsOK' Sp S (O.step R op) := by
@@ -121,6 +116,6 @@ theorem exists_unit_order_eight_of_ord8OK {M V : Type} [Inhabited M] {O : Ops M 
 theorem exists_order_eight_Th :
     ∃ x : CFSG.Blueprint.NativeSporadic.Th, x ^ 8 = 1 ∧ x ^ 4 ≠ 1 :=
   exists_unit_order_eight_of_ord8OK (spec2 248) thOrd8Data 11 0
-    Certificates.certificate28041
+    CertificateChecks.Batch28041.ord8
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P

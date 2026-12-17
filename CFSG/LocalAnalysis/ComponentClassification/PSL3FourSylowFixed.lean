@@ -202,16 +202,16 @@ private theorem graph_single_eq {A : GL3} {g h : SL3} {i j k l : Fin 3} {a b : F
   exact mul_single_eq_single_mul hmat
 
 private theorem t01_mem : t01 ∈ LinearFlag.unitriangular 3 F4 :=
-  LinearFlag.transvection_mem_unitriangular (by decide : (0 : Fin 3) < 1) 1
+  QuasithinUnique.K1.transvection_mem_unitriangular (by decide : (0 : Fin 3) < 1) 1
 
 private theorem t12_mem : t12 ∈ LinearFlag.unitriangular 3 F4 :=
-  LinearFlag.transvection_mem_unitriangular (by decide : (1 : Fin 3) < 2) 1
+  QuasithinUnique.K1.transvection_mem_unitriangular (by decide : (1 : Fin 3) < 2) 1
 
 private theorem t02_mem : t02 ∈ LinearFlag.unitriangular 3 F4 :=
-  LinearFlag.transvection_mem_unitriangular (by decide : (0 : Fin 3) < 2) 1
+  QuasithinUnique.K1.transvection_mem_unitriangular (by decide : (0 : Fin 3) < 2) 1
 
 private theorem t01ω_mem : t01ω ∈ LinearFlag.unitriangular 3 F4 :=
-  LinearFlag.transvection_mem_unitriangular (by decide : (0 : Fin 3) < 1) F4.ω
+  QuasithinUnique.K1.transvection_mem_unitriangular (by decide : (0 : Fin 3) < 1) F4.ω
 
 private theorem mul_single_entry_zero {A : GL3} {i j k l : Fin 3} {a b : F4}
     (h : (A : Matrix (Fin 3) (Fin 3) F4) * Matrix.single i j a =
@@ -280,10 +280,6 @@ private theorem coe_map_frob_t01ω :
 
 private theorem frob_omega_add_omega : frob F4.ω + F4.ω = 1 := by
   rw [frob_apply, pow_two]
-  apply F4.codeEquiv.injective
-  decide
-
-private theorem omega_add_self : F4.ω + F4.ω = 0 := by
   apply F4.codeEquiv.injective
   decide
 

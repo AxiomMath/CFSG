@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotUniqueFieldInner
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotUniqueFieldTorus
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,11 +108,11 @@ theorem inf_centralizer_eq_of_mem_normalizer_twistedE6_cover (hset : StandardSet
         diagramConjAut TwistTag.E6 K₂ * entrywiseAdjointAut TwistTag.E6.tag σ₂) ∧
     M ⊓ centralizer ({t} : Set G) = L := by
   have hf := one_le_of_card_sq_twistedE6 hK
-  have hK₂' := card_eq_two_pow_two_mul_twistedE6 hK₂
+  have hK₂' := CFSG.LieType.Chevalley.E6SecondGraphFull.card_eq_two_pow_two_mul hK₂
   have := finite_of_card hK
   have := charP_two_of_card hf hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂'
+  have := finite_of_card_eq_two_pow hK₂'
+  have := charTwo_of_natCard_eq_two_pow hK₂'
   have : Finite (adjointGroup .E6 K₂) := by
     have : Finite (ModGL Tag.E6 K₂) := finite_modGL
     infer_instance

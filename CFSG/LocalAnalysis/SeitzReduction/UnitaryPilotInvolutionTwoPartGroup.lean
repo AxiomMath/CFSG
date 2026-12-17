@@ -97,8 +97,8 @@ theorem mem_centralizer_of_mem_pairRadical {W L : Submodule K (Fin n → K)}
   set S := ((s : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hS
   set G := ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hG
   have key : G * S = S * G := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec]
     have e1 : G *ᵥ (S *ᵥ v) = G *ᵥ v + (S *ᵥ v - v) := by
       rw [show S *ᵥ v = v + (S *ᵥ v - v) by abel, mulVec_add, h1 _ (hsW v)]
       abel
@@ -153,10 +153,6 @@ theorem radCond_add_skewHerm {β : Fin ε → Fin r → K} {X : Matrix (Fin r) (
   have h2 := (CFSG.RankThree.Classical.mem_skewHermMatrices_iff h).mp hH i j
   simp only [Matrix.add_apply, map_add]
   linear_combination h1 + h2
-
-theorem exists_add_bar_eq_one : ∃ θ : K, θ + h.bar θ = 1 := by
-  obtain ⟨θ, hθ⟩ := h.traceLin_surjective 1
-  exact ⟨θ, by simpa [UnitaryFieldData.trace] using congrArg Subtype.val hθ⟩
 
 theorem card_radParams :
     Nat.card ((Fin ε → Fin r → K) × CFSG.RankThree.Classical.skewHermMatrices h r) =
@@ -235,7 +231,7 @@ theorem card_pairRadical_ge [CharP K 2] :
       Nat.card (pairRadical 2 f (aSpanTop K ⇑w) (aSpanTop K ⇑w ⊔ zSpan K ⇑w)) := by
   have := h.finite
   have : Finite (unitarySU 2 f K n) := inferInstance
-  obtain ⟨θ, hθ⟩ := exists_add_bar_eq_one h
+  obtain ⟨θ, hθ⟩ := StandardType.LayerCores.exists_add_bar_eq_one h
   have hRCp : ∀ p : (Fin ε → Fin r → K) × CFSG.RankThree.Classical.skewHermMatrices h r,
       RadCond h p.1 (radX₀ h θ p.1 + p.2) := fun p =>
     radCond_add_skewHerm h (radCond_radX₀ h hθ p.1) p.2.2

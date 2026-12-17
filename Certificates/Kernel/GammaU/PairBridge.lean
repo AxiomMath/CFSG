@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.GammaU.BaseBridge
 public import Certificates.Kernel.GammaU.Norm
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -55,7 +57,7 @@ theorem resGrp_map {i : Nat} {RC RCI : List Nat} (hrc : RC = (ResPair.resConj i)
   have hisP : ∀ k (hk : k < (ResPair.resConj i).length) (A : GL),
       (∀ v, A v = linOfRows (ResPair.resConj i)[k] v) → IsP A (nthD 0 RC k) := by
     intro k hk A hA
-    rw [hrc, nthD_map _ _ _ #[] hk, getD_of_lt _ hk]
+    rw [hrc, nthD_map _ _ _ #[] hk, KC.Mtx.getD_of_lt _ hk]
     exact (isP_packR (List.all_eq_true.1 hrows _ (List.getElem_mem hk)) A).2 hA
   obtain ⟨c, hc, h1, h2, rfl⟩ := hN
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hc
@@ -65,7 +67,7 @@ theorem resGrp_map {i : Nat} {RC RCI : List Nat} (hrc : RC = (ResPair.resConj i)
   have hex : ∃ A : GL, ∀ v, A v = linOfRows (ResPair.resConj i)[j'] v := by
     obtain ⟨A, hA⟩ := IsP.exists_of_mul (hinv j' hj')
     refine ⟨A, ?_⟩
-    rw [hrc, nthD_map _ _ _ #[] hj'', getD_of_lt _ hj''] at hA
+    rw [hrc, nthD_map _ _ _ #[] hj'', KC.Mtx.getD_of_lt _ hj''] at hA
     exact (isP_packR (List.all_eq_true.1 hrows _ hm') A).1 hA
   obtain ⟨h1', h2'⟩ := inv_ok (List.all_eq_true.1 hrows _ hm') hex
   refine ⟨_, hm', h1', h2', ?_⟩
@@ -76,7 +78,7 @@ theorem resGrp_of {i : Nat} (hrows : ((ResPair.resConj i).all fun r => rowsOK r.
     {j : Nat} (hj : j < (ResPair.resConj i).length) {V : GL}
     (hV : ∀ v, V v = linOfRows ((ResPair.resConj i).getD j #[]) v) {N : Subgroup GL}
     (hN : N = (ResPair.n2 i).map (MulAut.conj V).toMonoidHom) : ResGrp i N := by
-  rw [getD_of_lt _ hj] at hV
+  rw [KC.Mtx.getD_of_lt _ hj] at hV
   have hm := List.getElem_mem hj
   obtain ⟨h1, h2⟩ := inv_ok (List.all_eq_true.1 hrows _ hm) ⟨V, hV⟩
   refine ⟨_, hm, h1, h2, ?_⟩

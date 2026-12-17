@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co1.Module.LeechOddLit
 public import CFSG.Sporadic.Co1.Module.LeechOddLitInputs
 public import CFSG.Sporadic.Co1.Module.OddNative
 public import CFSG.Sporadic.Co1.Module.OddBuildBase1
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 public section
 
@@ -52,7 +53,7 @@ theorem disj_facts_lit
       Subgroup.centralizer ({sRep 1} : Set NativeSporadic.Co1)) = 1344) :
     ∀ y ∈ Hst, y ∈ Subgroup.centralizer ({rho3} : Set NativeSporadic.Co1) →
       y ∈ Subgroup.centralizer ({sRep 1} : Set NativeSporadic.Co1) → ¬ IsConj rho3 y := by
-  have := finite_co1
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   obtain ⟨hG, hT, hd, hc, hW⟩ := h
   have hGl : Z1G.length = (zIdx[1]!).length := by
     have := congrArg List.length hG
@@ -76,7 +77,7 @@ theorem outer_facts_lit
       Subgroup.centralizer ({sRep 2} : Set NativeSporadic.Co1), IsConj rho3 y →
       ∃ u v : Vec24, rho3 • v = v ∧ sRep 2 • v = v ∧ v ∈ MulAction.orbit Jmat v₄ ∧
         y • u + u = v := by
-  have := finite_co1
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   obtain ⟨hG, hT, hd, hc⟩ := h
   have hGl : Z2G.length = (zIdx[2]!).length := by
     have := congrArg List.length hG
@@ -102,7 +103,7 @@ theorem outer_facts_lit
   set u := (Z2W.getD i []).getD 0 0
   set Y := unpackR 24 (Z2P.getD i 0)
   have hlt : vecMulN 24 (transposeRows 24 Y) u < 2 ^ 24 :=
-    vecMulN_lt _ (transposeRows_lt _) u
+    KC.Co1Orb.vecMulN_lt24 _ (transposeRows_lt _) u
   have hv24 : vecMulN 24 (transposeRows 24 Y) u ^^^ u < 2 ^ 24 := Nat.xor_lt_two_pow hlt hu24
   unfold outerTest at htest
   simp only [Bool.and_eq_true] at htest
@@ -144,7 +145,7 @@ theorem orbitY_facts_lit
   have hGl : Z2G.length = (zIdx[2]!).length := by
     have := congrArg List.length hG
     simpa using this.symm
-  obtain ⟨hPn, -, -⟩ := treeOK71_facts hT
+  obtain ⟨hPn, -, -⟩ := CFSG.Sporadic.Co1.Module.Odd.treeOK71_facts73 hT
   have hel := tree71_elems hT (fun l => reg ((zIdx[2]!).getD l 0)) (zgens_mat hG)
     (Hst ⊓ Subgroup.centralizer ({rho3} : Set NativeSporadic.Co1) ⊓
       Subgroup.centralizer ({sRep 2} : Set NativeSporadic.Co1)) (fun l hl => by
@@ -171,7 +172,7 @@ theorem orbitY_facts_lit
   refine ⟨toVecD 24 u₀, hu1, hu2, (hT2 u₀ hu24).1 ht2, ?_, fun u h1 h2 h3 h4 => ?_⟩
   · rw [hxor]
     exact (hT2 _ (Nat.xor_lt_two_pow hu24 hc4)).1 ht3
-  obtain ⟨x, hx, rfl⟩ := exists_toVecD u
+  obtain ⟨x, hx, rfl⟩ := KC.Co1Orb.toVecD_surj24 u
   have hxy : x ∈ yList := by
     rw [hyl]
     refine ⟨(mem_vecsTwo_lit x).2 ⟨hx, h1, h2⟩, (hT2 x hx).2 h3, ?_⟩

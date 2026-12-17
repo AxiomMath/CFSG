@@ -33,12 +33,12 @@ theorem kCos0 : cos0K = true := by
   have hpp : ∀ L ∈ trPL 24 5 M24C2.LR M24C2.TR 4, ∀ t ∈ L, PP 24 5 t := by
     have h := kTR
     simp only [Bool.and_eq_true] at h
-    exact fun L hL t ht => PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 h.1.1.1 L hL) t ht)
+    exact fun L hL t ht => PP_of_permOK CertificateChecks.KernelSporSch.M24OC.szOK' (List.all_eq_true.1 (List.all_eq_true.1 h.1.1.1 L hL) t ht)
   have hT := kCos0T
   have hall : ∀ c ∈ cb0P, pnormAll 24 5 r2P c (pinv 24 5 c) = true :=
-    pnormAll_pfilter hsz (ppL r2W) hok _
+    pnormAll_pfilter CertificateChecks.KernelSporSch.M24OC.szOK' (ppL r2W) hok _
       (fun L hL t ht => ⟨hpp L hL t ht, List.all_eq_true.1 (List.all_eq_true.1 hT L hL) t ht⟩)
-      _ [] (PP.id hsz) (pnormAll_pidn hsz (ppL r2W) hok) (fun _ h => absurd h List.not_mem_nil)
+      _ [] (PP.id CertificateChecks.KernelSporSch.M24OC.szOK') (pnormAll_pidn CertificateChecks.KernelSporSch.M24OC.szOK' (ppL r2W) hok) (fun _ h => absurd h List.not_mem_nil)
   have hlen : cb0P.length = 21504 := by
     unfold cb0P
     rw [pfilter_length, Nat.eq_of_beq_eq_true kCos0L]

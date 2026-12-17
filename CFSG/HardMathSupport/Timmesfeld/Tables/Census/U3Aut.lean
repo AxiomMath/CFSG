@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.T9
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,7 +23,7 @@ theorem card_le_nine_of_mulAut_unitaryPSU [Finite K] (h3 : (3 : K) ≠ 0) (hq : 
   have hAut : Nat.card (RingAut K) = 2 * f := (card_ringAut_and_isCyclic h.prime K h.card).1
   have hCN : C ≤ Subgroup.normalizer (N : Set (MulAut (unitaryPSU h 3))) := by
     rintro _ ⟨σ, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨A, rfl⟩ := hx
     exact ⟨_, (psuField_mul_psuConj_mul_inv σ A).symm⟩
   have hBNC : ∀ b ∈ B, ∃ n ∈ N, ∃ c ∈ C, b = n * c := by
@@ -109,7 +110,7 @@ theorem u3AutRankLeTwo_holds : U3AutRankLeTwo := by
   refine csSup_le' ?_
   rintro r ⟨E, -, hE, hcardE⟩
   have hB := card_le_nine_of_mulAut_unitaryPSU h3 hq h3n
-    (E.map (MulAut.congr e').toMonoidHom) (isElemAbelian_map _ hE)
+    (E.map (MulAut.congr e').toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE)
   rw [Subgroup.card_map_of_injective (MulAut.congr e').injective, hcardE,
     show (9 : ℕ) = 3 ^ 2 by norm_num] at hB
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hB

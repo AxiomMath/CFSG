@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2ProofTwist
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4ThreeLocalProofRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -126,7 +128,7 @@ theorem rootChar_smul_eq_of_simple {a b : Fin ReeTag.F4.tag.rank → Lˣ}
   rw [hw, rootChar_sum]
   conv_rhs => rw [hv, rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h i]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h i]
 
 theorem exists_transport_expTuple (hζ : orderOf ζ = 3) (a : ℕ) {i j : ℕ} (hi : i < 3)
     (hj : j < 3) (hij : ¬ (i = 0 ∧ j = 0)) :
@@ -140,7 +142,7 @@ theorem exists_transport_expTuple (hζ : orderOf ζ = 3) (a : ℕ) {i j : ℕ} (
   rw [rootChar_expTuple (ζ ^ i) (ζ ^ j) (uPhi2 a)
       (v • (Pi.single k 1 : Fin ReeTag.F4.tag.rank → ℤ)), hb, ← zpow_natCast,
     ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add]
-  rw [zpow_eq_zpow_of_modEq (m := 3) (by rw [← hζ]; exact pow_orderOf_eq_one ζ)]
+  rw [zpow_eq_zpow_of_modEq (n := 3) (by rw [← hζ]; exact pow_orderOf_eq_one ζ)]
   refine Int.ModEq.symm (Int.modEq_iff_dvd.2 ?_)
   have hk : (Pi.single k 1 : Fin ReeTag.F4.tag.rank → ℤ) 1 = if k = 1 then 1 else 0 := by
     by_cases h : k = 1

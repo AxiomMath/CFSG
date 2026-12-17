@@ -9,6 +9,11 @@ public meta import CFSG.Fischer.F4
 import CFSG.Fischer.F4
 public meta import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,10 +29,6 @@ theorem Omega_iff_pt : ∀ (i : Fin 6) (v : Fin 3 → F4),
     v ∈ Omega i ↔ ∃ j : Fin 6, t7Pt i j = v := by
   decide +kernel
 
-theorem mem_Omega_iff (i : Fin 6) (v : Fin 3 → F4) :
-    v ∈ Omega i ↔ ∃ j : Fin 6, t7Pt i j = v :=
-  Omega_iff_pt i v
-
 theorem t7Pt_unique : ∀ (i a b : Fin 6) (c d : F4), c ≠ 0 → d ≠ 0 →
     c • t7Pt i a = d • t7Pt i b → a = b := by
   decide +kernel
@@ -37,9 +38,6 @@ theorem t7Scal_iff : ∀ c : F4, c ≠ 0 ↔ c ∈ t7Scal := by
 
 theorem t7Vinv_mul_V_all : ∀ j : Fin 6, t7Vinv j * t7V j = 1 := by
   decide +kernel
-
-theorem t7Vinv_mul_V (i : Fin 6) : t7Vinv i * t7V i = 1 :=
-  t7Vinv_mul_V_all i
 
 theorem t7Pt_has_one : ∀ (i a : Fin 6), ∃ r : Fin 3, t7Pt i a r = 1 := by
   decide +kernel
@@ -65,15 +63,15 @@ theorem t7Stab_iff (i : Fin 6) (M : Matrix (Fin 3) (Fin 3) F4) :
     t7Stab i M ↔ stabilizes i M := by
   constructor
   · intro h v hv
-    obtain ⟨k, rfl⟩ := (mem_Omega_iff i v).mp hv
+    obtain ⟨k, rfl⟩ := (CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i v).mp hv
     obtain ⟨j, c, hc, h'⟩ := h k
-    refine ⟨t7Pt i j, (mem_Omega_iff i _).mpr ⟨j, rfl⟩, c, (t7Scal_iff c).mpr hc, ?_⟩
+    refine ⟨t7Pt i j, (CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i _).mpr ⟨j, rfl⟩, c, (t7Scal_iff c).mpr hc, ?_⟩
     rw [← t7Mv_eq]
     funext r
     simpa using congrFun h' r
   · intro h k
-    obtain ⟨u, hu, c, hc, h'⟩ := h (t7Pt i k) ((mem_Omega_iff i _).mpr ⟨k, rfl⟩)
-    obtain ⟨j, rfl⟩ := (mem_Omega_iff i u).mp hu
+    obtain ⟨u, hu, c, hc, h'⟩ := h (t7Pt i k) ((CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i _).mpr ⟨k, rfl⟩)
+    obtain ⟨j, rfl⟩ := (CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i u).mp hu
     refine ⟨j, c, (t7Scal_iff c).mp hc, ?_⟩
     rw [t7Mv_eq]
     exact h'
@@ -81,8 +79,8 @@ theorem t7Stab_iff (i : Fin 6) (M : Matrix (Fin 3) (Fin 3) F4) :
 theorem t7Idx_spec {i : Fin 6} {M : Matrix (Fin 3) (Fin 3) F4} (hM : stabilizes i M) (k : Fin 6) :
     ∃ c : F4, c ≠ 0 ∧ Matrix.mulVec M (t7Pt i k) = c • t7Pt i (t7Idx i M k) := by
   have hk : ∃ j : Fin 6, ∃ c : F4, c ≠ 0 ∧ Matrix.mulVec M (t7Pt i k) = c • t7Pt i j := by
-    obtain ⟨u, hu, c, hc, h⟩ := hM (t7Pt i k) ((mem_Omega_iff i _).mpr ⟨k, rfl⟩)
-    obtain ⟨j, rfl⟩ := (mem_Omega_iff i u).mp hu
+    obtain ⟨u, hu, c, hc, h⟩ := hM (t7Pt i k) ((CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i _).mpr ⟨k, rfl⟩)
+    obtain ⟨j, rfl⟩ := (CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i u).mp hu
     exact ⟨j, c, hc, h⟩
   obtain ⟨j, c, hc, hj⟩ := hk
   have hex : ∃ x ∈ List.finRange 6, decide (∃ c : F4, c ≠ 0 ∧
@@ -170,8 +168,8 @@ theorem t7M_surj {i : Fin 6} {M : Matrix (Fin 3) (Fin 3) F4} (hdet : M.det = 1)
       Matrix.mulVec M (t7Base i k) = c • t7Pt i j := by
     intro k
     obtain ⟨u, hu, c, hc, h⟩ :=
-      hM (t7Base i k) ((mem_Omega_iff i _).mpr ⟨Fin.castLE (by decide) k, rfl⟩)
-    obtain ⟨j, rfl⟩ := (mem_Omega_iff i u).mp hu
+      hM (t7Base i k) ((CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i _).mpr ⟨Fin.castLE (by decide) k, rfl⟩)
+    obtain ⟨j, rfl⟩ := (CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Omega_iff_pt i u).mp hu
     exact ⟨j, c, hc, h⟩
   choose J C hC using hk
   have hMV : M * t7V i = cols (fun k => C k • t7Pt i (J k)) :=
@@ -196,7 +194,7 @@ theorem t7_det_V_ne_zero (i : Fin 6) : (t7V i).det ≠ 0 := by
 
 theorem t7M_mul_V (i : Fin 6) (q : (Fin 3 → Fin 6) × (Fin 3 → F4)) :
     t7M i q * t7V i = cols (fun k => q.2 k • t7Pt i (q.1 k)) := by
-  rw [t7M_eq, Matrix.mul_assoc, t7Vinv_mul_V, Matrix.mul_one]
+  rw [t7M_eq, Matrix.mul_assoc, t7Vinv_mul_V_all, Matrix.mul_one]
 
 theorem t7M_base (i : Fin 6) (q : (Fin 3 → Fin 6) × (Fin 3 → F4)) (k : Fin 3) :
     Matrix.mulVec (t7M i q) (t7Base i k) = q.2 k • t7Pt i (q.1 k) := by
@@ -501,10 +499,6 @@ theorem t7Hom_ker_scalar (hcheck : t7Check () = true) (i : Fin 6) (x : (t7Hom i)
   obtain ⟨q, rfl⟩ := t7KerElt_surjective hcheck i x
   exact (t7Check_sound hcheck).2.2.2 i q.1 q.2
 
-theorem card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem card_range (hcheck : t7Check () = true) (i : Fin 6) :
     Nat.card (t7Hom i).range = 360 := by
   have h1 := Subgroup.card_mul_index (H := (t7Hom i).ker)
@@ -514,7 +508,7 @@ theorem card_range (hcheck : t7Check () = true) (i : Fin 6) :
 theorem t7Hom_range (hcheck : t7Check () = true) (i : Fin 6) :
     (t7Hom i).range = alternatingGroup (Fin 6) :=
   Subgroup.eq_of_le_of_card_ge (t7Hom_range_le hcheck i)
-    (card_A6.trans (card_range hcheck i).symm).le
+    (ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six.trans (card_range hcheck i).symm).le
 
 theorem center_le_ker (hcheck : t7Check () = true) (i : Fin 6) :
     Subgroup.center (P i) ≤ (t7Hom i).ker := by
@@ -563,14 +557,6 @@ theorem card_center (hcheck : t7Check () = true) (i : Fin 6) :
     Nat.card (Subgroup.center (P i)) = 3 := by
   rw [center_eq_ker hcheck i, card_ker hcheck i]
 
-theorem det_Xd : (Xd : Matrix (Fin 3) (Fin 3) F4).det = 1 := by
-  rw [← t7Det_eq]
-  decide +kernel
-
-theorem det_Wm1 : (Wm 1 : Matrix (Fin 3) (Fin 3) F4).det = 1 := by
-  rw [← t7Det_eq]
-  decide +kernel
-
 theorem det_om2 : (om2 • (1 : Matrix (Fin 3) (Fin 3) F4)).det = 1 := by
   rw [← t7Det_eq]
   decide +kernel
@@ -605,16 +591,16 @@ theorem comm_eq_of {G : Type*} [Group G] {x y z : G} (h : x * y = z * y * x) :
   group
 
 theorem w_comm (i : Fin 6) :
-    mkP i Xd det_Xd (stab_Xd i) * mkP i (Wm 1) det_Wm1 (stab_Wm1 i) =
-      wP i * mkP i (Wm 1) det_Wm1 (stab_Wm1 i) * mkP i Xd det_Xd (stab_Xd i) :=
+    mkP i Xd Elem.det_Xd (stab_Xd i) * mkP i (Wm 1) Elem.det_Wm1 (stab_Wm1 i) =
+      wP i * mkP i (Wm 1) Elem.det_Wm1 (stab_Wm1 i) * mkP i Xd Elem.det_Xd (stab_Xd i) :=
   P_ext XW_eq'
 
 theorem w_mem (i : Fin 6) : wP i ∈ commutator ↥(P i) := by
-  have h : mkP i Xd det_Xd (stab_Xd i) * mkP i (Wm 1) det_Wm1 (stab_Wm1 i) *
-      (mkP i Xd det_Xd (stab_Xd i))⁻¹ * (mkP i (Wm 1) det_Wm1 (stab_Wm1 i))⁻¹ ∈
+  have h : mkP i Xd Elem.det_Xd (stab_Xd i) * mkP i (Wm 1) Elem.det_Wm1 (stab_Wm1 i) *
+      (mkP i Xd Elem.det_Xd (stab_Xd i))⁻¹ * (mkP i (Wm 1) Elem.det_Wm1 (stab_Wm1 i))⁻¹ ∈
         ⁅(⊤ : Subgroup ↥(P i)), ⊤⁆ :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_top (mkP i Xd det_Xd (stab_Xd i)))
-      (Subgroup.mem_top (mkP i (Wm 1) det_Wm1 (stab_Wm1 i)))
+    Subgroup.commutator_mem_commutator (Subgroup.mem_top (mkP i Xd Elem.det_Xd (stab_Xd i)))
+      (Subgroup.mem_top (mkP i (Wm 1) Elem.det_Wm1 (stab_Wm1 i)))
   rw [comm_eq_of (w_comm i)] at h
   exact h
 
@@ -698,29 +684,15 @@ theorem center_eq_comap {X P : Type*} [Group X] [Group P] (e : X ≃* P) :
     rw [map_mul, map_mul]
     exact h (e g)
 
-theorem card_center_transport {X P : Type*} [Group X] [Group P] (e : X ≃* P) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center P) := by
-  rw [center_eq_comap e]
-  calc Nat.card ↥((Subgroup.center P).comap e.toMonoidHom)
-      = Nat.card ↥(Subgroup.map e.toMonoidHom ((Subgroup.center P).comap e.toMonoidHom)) :=
-        Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv
-    _ = Nat.card ↥(Subgroup.center P) := by
-        rw [Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective]
-
-theorem map_center_eq {X P : Type*} [Group X] [Group P] (e : X ≃* P) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center P := by
-  rw [center_eq_comap e]
-  exact Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective _
-
 theorem isTripleCover_P (hcheck : t7Check () = true) (i : Fin 6) {X : Type*} [Group X]
     (e : X ≃* ↥(P i)) :
     CFSG.RankThree.PartTwo.Sec4.IsTripleCover X (alternatingGroup (Fin 6)) := by
   unfold CFSG.RankThree.PartTwo.Sec4.IsTripleCover
   obtain ⟨φ⟩ := quotient_center_iso hcheck i
   refine ⟨?_, ?_⟩
-  · rw [card_center_transport e, card_center hcheck i]
+  · rw [card_center_congr e, card_center hcheck i]
   · exact ⟨(QuotientGroup.congr (Subgroup.center X) (Subgroup.center ↥(P i)) e
-      (map_center_eq e)).trans φ⟩
+      (center_map_mulEquiv e)).trans φ⟩
 
 end CFSG.RankThree.PartTwo.Sec10.KS1012GL34
 

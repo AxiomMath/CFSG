@@ -17,6 +17,7 @@ public import CFSG.RankThree.GF2n.Parrott.Cardinality
 public import CFSG.RankThree.GF2n.Parrott.Parrott77Lemma6
 public import CFSG.RankThree.GF2n.Parrott.Section1Fusion
 public import CFSG.RankThree.GF2n.Parrott.Section2Cases
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,20 +55,11 @@ private theorem eq_mul_of_fpf {V : Type*} [CommGroup V] (a b : MulAut V) (S T : 
         ac_rfl
     _ = w := by rw [hsq w, hsq (a (b w)), hsq (a (a (b w))), ha2, one_mul, mul_one, mul_one]
 
-private theorem pow_three_of_orderOf {M : Type*} [Monoid M] {s : M} (hs : orderOf s = 3) :
-    s ^ 3 = 1 := by
-  rw [← hs]
-  exact pow_orderOf_eq_one s
-
 private theorem mul_pow_three_of_commute {M : Type*} [Monoid M] {a b : M} (hab : Commute a b)
     (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) : (a * b) ^ 3 = 1 := by
   rw [hab.mul_pow, ha, hb, one_mul]
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-private theorem mul_self_V (h : Tim79a.ParrottHyp z) (v : QuotientV.V z) : v * v = 1 := by
-  rw [← pow_two, QuotientV.pow_two_eq_one_V h v]
 
 omit [Finite G] in
 private theorem conjV_apply_apply_apply (h : Tim79a.ParrottHyp z) {s : ↥(H z)} (hs : s ^ 3 = 1)
@@ -93,7 +85,7 @@ theorem conjV_tH_commute_sigma1Nine (h : Tim79a.ParrottHyp z) :
   have h1 := conjV_eq_of_qH_eq h D (a := tH D * sigma1Nine (z := z) D)
     (b := sigma1Nine (z := z) D * tH D) (by
       rw [map_mul, map_mul, qH_tH, qH_sigma1Nine]
-      exact Subtype.ext t_commute_sigma1)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1)
   rwa [map_mul, map_mul] at h1
 
 omit [Finite G] in
@@ -102,7 +94,7 @@ theorem conjV_tH_commute_sigma2 (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     conjV h (tH D) * conjV h σ₂ = conjV h σ₂ * conjV h (tH D) := by
   have h1 := conjV_eq_of_qH_eq h D (a := tH D * σ₂) (b := σ₂ * tH D) (by
       rw [map_mul, map_mul, qH_tH, hq₂]
-      exact Subtype.ext t_commute_sigma2)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2)
   rwa [map_mul, map_mul] at h1
 
 theorem conjV_uH_conj_sigma1Nine (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
@@ -110,16 +102,16 @@ theorem conjV_uH_conj_sigma1Nine (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     conjV h (uH D) * conjV h (sigma1Nine (z := z) D) * (conjV h (uH D))⁻¹ = conjV h σ₂ := by
   have h1 := conjV_eq_of_qH_eq h D (a := uH D * sigma1Nine (z := z) D * (uH D)⁻¹) (b := σ₂) (by
       rw [map_mul, map_mul, map_inv, qH_uH, qH_sigma1Nine, hq₂]
-      exact Subtype.ext sigma1_conj_u)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_conj_u)
   rwa [map_mul, map_mul, map_inv] at h1
 
 theorem conjV_uH_conj_sigma2 (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
     conjV h (uH D) * conjV h σ₂ * (conjV h (uH D))⁻¹ = conjV h (sigma1Nine (z := z) D) := by
   have hus2 : u * sigma2 * u⁻¹ = sigma1 := by
-    rw [← sigma1_conj_u]
+    rw [← CertificateChecks.Parrott946.Alg.sigma1_conj_u]
     calc u * (u * sigma1 * u⁻¹) * u⁻¹ = (u * u) * sigma1 * (u * u)⁻¹ := by group
-      _ = sigma1 := by rw [u_sq]; group
+      _ = sigma1 := by rw [CertificateChecks.Parrott946.Alg.u_sq]; group
   have h1 := conjV_eq_of_qH_eq h D (a := uH D * σ₂ * (uH D)⁻¹) (b := sigma1Nine (z := z) D) (by
       rw [map_mul, map_mul, map_inv, qH_uH, qH_sigma1Nine, hq₂]
       exact Subtype.ext hus2)
@@ -130,7 +122,7 @@ theorem conjV_tH_mul_self (h : Tim79a.ParrottHyp z) :
     conjV h (tH D) * conjV h (tH D) = 1 := by
   have h1 := conjV_eq_of_qH_eq h D (a := tH D * tH D) (b := 1) (by
       rw [map_mul, qH_tH, map_one]
-      exact Subtype.ext t_sq)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.t_sq)
   rwa [map_mul, map_one] at h1
 
 omit [Finite G] in
@@ -138,7 +130,7 @@ theorem conjV_uH_mul_self (h : Tim79a.ParrottHyp z) :
     conjV h (uH D) * conjV h (uH D) = 1 := by
   have h1 := conjV_eq_of_qH_eq h D (a := uH D * uH D) (b := 1) (by
       rw [map_mul, qH_uH, map_one]
-      exact Subtype.ext u_sq)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.u_sq)
   rwa [map_mul, map_one] at h1
 
 omit [Finite G] in
@@ -146,14 +138,14 @@ theorem conjV_tH_commute_uH (h : Tim79a.ParrottHyp z) :
     conjV h (tH D) * conjV h (uH D) = conjV h (uH D) * conjV h (tH D) := by
   have h1 := conjV_eq_of_qH_eq h D (a := tH D * uH D) (b := uH D * tH D) (by
       rw [map_mul, map_mul, qH_tH, qH_uH]
-      exact Subtype.ext t_commute_u)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u)
   rwa [map_mul, map_mul] at h1
 
 omit [Finite G] in
 theorem conjV_betaH_conj_uH (h : Tim79a.ParrottHyp z) :
     conjV h (betaH D) * conjV h (uH D) * (conjV h (betaH D))⁻¹ = conjV h (tH D) := by
   have hbu : beta * u * beta⁻¹ = t := by
-    rw [beta_mul_u, mul_inv_cancel_right]
+    rw [CertificateChecks.Parrott946.Alg.beta_mul_u, mul_inv_cancel_right]
   have h1 := conjV_eq_of_qH_eq h D (a := betaH D * uH D * (betaH D)⁻¹) (b := tH D) (by
       rw [map_mul, map_mul, map_inv, qH_betaH, qH_uH, qH_tH]
       exact Subtype.ext hbu)
@@ -167,15 +159,15 @@ theorem conjV_eq_tH_mul_uH (h : Tim79a.ParrottHyp z) {x : G} (hxH : x ∈ H z)
   have e : (⟨x, hxH⟩ : ↥(H z)) = (tH D * uH D) * ⟨j, J_le_H hj⟩ := Subtype.ext hxj
   rw [e, conjV_mul_mem_J h (j := ⟨j, J_le_H hj⟩) hj, map_mul]
 
-private theorem sigma_pow_three {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
+public theorem sigma_pow_three {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
     (hcomm : Commute (sigma1Nine (z := z) D) σ₂) : (sigma1Nine (z := z) D * σ₂⁻¹) ^ 3 = 1 :=
-  mul_pow_three_of_commute hcomm.inv_right (pow_three_of_orderOf (sigma1Nine_order D))
-    (by rw [inv_pow, pow_three_of_orderOf hσ₂, inv_one])
+  mul_pow_three_of_commute hcomm.inv_right (PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf (sigma1Nine_order D))
+    (by rw [inv_pow, PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf hσ₂, inv_one])
 
 private theorem tau_pow_three {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
     (hcomm : Commute (sigma1Nine (z := z) D) σ₂) : (sigma1Nine (z := z) D * σ₂) ^ 3 = 1 :=
-  mul_pow_three_of_commute hcomm (pow_three_of_orderOf (sigma1Nine_order D))
-    (pow_three_of_orderOf hσ₂)
+  mul_pow_three_of_commute hcomm (PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf (sigma1Nine_order D))
+    (PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf hσ₂)
 
 private theorem conjV_sigma_conjV_tau (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hcomm : Commute (sigma1Nine (z := z) D) σ₂) (v : QuotientV.V z) :
@@ -208,19 +200,6 @@ theorem sigma1Commutator_inf_centerIn (h : Tim79a.ParrottHyp z) :
     exact ⟨hwW.2, Subgroup.zpowers_le_of_mem hzZ hw⟩
 
 
-theorem conjV_mem_Wsub (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup))
-    (hcomm : Commute (sigma1Nine (z := z) D) σ₂)
-    (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂)
-    (g : ↥(H z)) {v : QuotientV.V z} (hv : v ∈ Wsub h (sigma1Nine (z := z) D)) :
-    conjV h g v ∈ Wsub h (sigma1Nine (z := z) D) := by
-  obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hv
-  rw [conjV_mk]
-  refine Subgroup.mem_map.mpr ⟨conjJ' z g w, ?_, rfl⟩
-  rw [Subgroup.mem_subgroupOf, conjJ'_apply_coe]
-  exact commutator_sigma1Nine_conj_mem D h hEq hσ₂ hq₂ hcomm.eq.symm g _
-    (Subgroup.mem_subgroupOf.mp hw)
-
 private theorem mem_QbarW_iff' (h : Tim79a.ParrottHyp z) (σ₂ : ↥(H z)) (v : QuotientV.V z) :
     v ∈ QbarW D h σ₂ ↔ v ∈ Wsub h (sigma1Nine (z := z) D) ∧
       conjV h (sigma1Nine (z := z) D * σ₂⁻¹) v = v := by
@@ -239,7 +218,7 @@ theorem QbarW_inf_RbarW (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
   rw [Subgroup.mem_inf, mem_QbarW_iff', mem_RbarW_iff'] at hv
   obtain ⟨⟨hvW, hvS⟩, -, hvT⟩ := hv
   rw [Subgroup.mem_bot]
-  have hs3 := pow_three_of_orderOf (sigma1Nine_order (z := z) D)
+  have hs3 := PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf (sigma1Nine_order (z := z) D)
   have e : sigma1Nine (z := z) D * σ₂⁻¹ * (sigma1Nine (z := z) D * σ₂) =
       sigma1Nine (z := z) D * sigma1Nine (z := z) D := by
     have hc : σ₂⁻¹ * sigma1Nine (z := z) D = sigma1Nine (z := z) D * σ₂⁻¹ :=
@@ -281,7 +260,7 @@ theorem mul_conjV_sigma1Nine_mul_eq_one (h : Tim79a.ParrottHyp z) {v : QuotientV
   let : CommGroup (QuotientV.V z) := commGroupV h
   refine mul_apply_mul_apply_eq_one (conjV h (sigma1Nine (z := z) D))
     (fun w hw => conjV_mem_Wsub_of_mem_K D h (sigma1Nine_mem_K D) hw)
-    (conjV_apply_apply_apply h (pow_three_of_orderOf (sigma1Nine_order D))) ?_ hv
+    (conjV_apply_apply_apply h (PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf (sigma1Nine_order D))) ?_ hv
   intro w hw hfix
   have hmem : w ∈ Wsub h (sigma1Nine (z := z) D) ⊓
       autFixedSubgroup (conjV h (sigma1Nine (z := z) D)) :=
@@ -301,7 +280,7 @@ theorem mul_conjV_sigma2_mul_eq_one (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     rw [K, Subgroup.mem_centralizer_singleton_iff]
     exact hcomm.eq.symm
   refine mul_apply_mul_apply_eq_one (conjV h σ₂) (fun w hw => conjV_mem_Wsub_of_mem_K D h hK hw)
-    (conjV_apply_apply_apply h (pow_three_of_orderOf hσ₂)) ?_ hv
+    (conjV_apply_apply_apply h (PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf hσ₂)) ?_ hv
   intro w hw hfix
   have hbot := fixW_eq_bot_of_centralizerJ_eq D h σ₂ hσ₂ hEq
   have hmem : Additive.ofMul w ∈ fixW D h σ₂ := by
@@ -391,7 +370,7 @@ theorem exists_mul_of_mem_Wsub (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
   let : CommGroup (QuotientV.V z) := commGroupV h
   have hinv : σ₂⁻¹ = σ₂ * σ₂ := inv_eq_of_mul_eq_one_right (by
     rw [← pow_three]
-    exact pow_three_of_orderOf hσ₂)
+    exact PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf hσ₂)
   have hab : ∀ y, conjV h (sigma1Nine (z := z) D) (conjV h σ₂ y) =
       conjV h σ₂ (conjV h (sigma1Nine (z := z) D) y) := fun y => by
     have e : conjV h (sigma1Nine (z := z) D) * conjV h σ₂ =
@@ -404,7 +383,7 @@ theorem exists_mul_of_mem_Wsub (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (conjV h (sigma1Nine (z := z) D * σ₂⁻¹)) (conjV h (sigma1Nine (z := z) D * σ₂))
     (fun y => by rw [hinv, map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply])
     (fun y => by rw [map_mul, MulAut.mul_apply])
-    (mul_self_V h) hab (conjV_apply_apply_apply h (pow_three_of_orderOf hσ₂))
+    (mul_self_V h) hab (conjV_apply_apply_apply h (PartTwo.Sec11.KS11Lie5Proof.pow_three_of_orderOf hσ₂))
     (mul_conjV_sigma1Nine_mul_eq_one D h hw) (mul_conjV_sigma2_mul_eq_one D h hσ₂ hcomm hEq hw)
 
 theorem mem_QbarW_iff (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec3Basic
 public import CFSG.RankThree.GF2n.Tim77Prop24Inv
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Goldschmidt.Steps.G55
 
 public section
 
@@ -12,72 +15,12 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgro
 
 variable {G : Type} [Group G]
 
-theorem sec41g_conj_cancel (g : G) (T : Subgroup G) :
-    conjSubgroup g⁻¹ (conjSubgroup g T) = T := by
-  rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
-
-theorem sec41g_conj_cancel' (g : G) (T : Subgroup G) :
-    conjSubgroup g (conjSubgroup g⁻¹ T) = T := by
-  rw [← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
-
-theorem sec41g_conj_inj {g : G} {T U : Subgroup G}
-    (h : conjSubgroup g T = conjSubgroup g U) : T = U :=
-  calc T = conjSubgroup g⁻¹ (conjSubgroup g T) := (sec41g_conj_cancel g T).symm
-    _ = conjSubgroup g⁻¹ (conjSubgroup g U) := by rw [h]
-    _ = U := sec41g_conj_cancel g U
-
-theorem sec41g_conj_ne_bot {g : G} {T : Subgroup G} (hT : T ≠ ⊥) :
-    conjSubgroup g T ≠ ⊥ := by
-  intro h
-  apply hT
-  exact (sec41g_conj_cancel g T).symm.trans
-    ((congrArg (conjSubgroup g⁻¹) h).trans (Subgroup.map_bot _))
-
-theorem sec41g_conj_normalizer (g : G) (S : Subgroup G) :
-    conjSubgroup g (Subgroup.normalizer (S : Set G)) =
-      Subgroup.normalizer ((conjSubgroup g S : Subgroup G) : Set G) :=
-  Subgroup.map_equiv_normalizer_eq S (MulAut.conj g)
-
-theorem sec41g_conj_inf_normalizer (g : G) (T S : Subgroup G) :
-    conjSubgroup g (T ⊓ Subgroup.normalizer (S : Set G)) =
-      conjSubgroup g T ⊓ Subgroup.normalizer ((conjSubgroup g S : Subgroup G) : Set G) := by
-  rw [conjSubgroup_inf, sec41g_conj_normalizer]
-
-theorem sec41g_mem_conj {T : Subgroup G} {g a : G} (ha : a ∈ T) :
-    g * a * g⁻¹ ∈ conjSubgroup g T := by
-  rw [mem_conjSubgroup, show g⁻¹ * (g * a * g⁻¹) * g = a by group]
-  exact ha
-
 theorem sec41g_not_mem_conj {T : Subgroup G} {g a : G} (ha : a ∉ T) :
     g * a * g⁻¹ ∉ conjSubgroup g T := by
   intro hmem
   apply ha
   have h1 := mem_conjSubgroup.mp hmem
   rwa [show g⁻¹ * (g * a * g⁻¹) * g = a by group] at h1
-
-theorem sec41g_invol {A : Subgroup G} (hA : IsElemAbelian 2 A) {a : G} (ha : a ∈ A) :
-    a * a = 1 := by
-  rw [← sq]
-  exact hA.2 a ha
-
-theorem sec41g_conj_sq {g a : G} (ha : a * a = 1) : g * a * g⁻¹ * (g * a * g⁻¹) = 1 := by
-  calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
-    _ = 1 := by rw [ha, mul_one, mul_inv_cancel]
-
-theorem sec41g_order_of_comm {d e : G} (hd : d * d = 1) (he : e * e = 1)
-    (hc : d * e = e * d) : orderOf (d * e) = 2 ∨ Odd (orderOf (d * e)) := by
-  have hpow : (d * e) ^ 2 = 1 := by
-    rw [sq]
-    calc d * e * (d * e) = d * (e * d) * e := by group
-      _ = d * (d * e) * e := by rw [hc]
-      _ = (d * d) * (e * e) := by group
-      _ = 1 := by rw [hd, he, mul_one]
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hpow) with h1 | h1
-  · right
-    rw [h1]
-    exact odd_one
-  · left
-    exact h1
 
 @[expose] def sec41g_D (W A A₀ : Subgroup G) : Set G :=
   {t | ∃ y ∈ W, ∃ a ∈ A, a ∉ A₀ ∧ t = y * a * y⁻¹}
@@ -107,7 +50,7 @@ theorem sec41g_key [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S
   have hAy0 : conjSubgroup y (Section3.A0 A Abar) ≤ N₀ := hAN y hy
   have hAz0 : conjSubgroup z (Section3.A0 A Abar) ≤ N₀ := hAN z hz
   obtain ⟨⟨x₁, hx₁⟩, hx₁1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (sec41g_conj_ne_bot (g := z) hA₀ne)
+    Subgroup.ne_bot_iff_exists_ne_one.mp (sec41_conj_ne_bot (g := z) hA₀ne)
   have hx₁1' : x₁ ≠ 1 := fun h' => hx₁1 (Subtype.ext h')
   have hx₁A : x₁ ∈ conjSubgroup z A := by
     rw [mem_conjSubgroup]
@@ -152,21 +95,21 @@ theorem sec41g_key [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S
     rw [← conjSubgroup_mul]
   have hL₀ : conjSubgroup y⁻¹ (conjSubgroup y A ⊓ Subgroup.normalizer (conjSubgroup z A : Set G))
       = A ⊓ Subgroup.normalizer (conjSubgroup (y⁻¹ * z) A : Set G) := by
-    rw [sec41g_conj_inf_normalizer, hAy, hAz]
+    rw [sec41_conj_inf_normalizer, hAy, hAz]
   have hL₁ne : conjSubgroup y A ⊓ Subgroup.normalizer (conjSubgroup z A : Set G) ≠ ⊥ := by
     intro h'
     have h'' := hA₀le
     rw [h'] at h''
-    exact sec41g_conj_ne_bot hA₀ne (le_bot_iff.mp h'')
+    exact sec41_conj_ne_bot hA₀ne (le_bot_iff.mp h'')
   have hL₀ne : A ⊓ Subgroup.normalizer (conjSubgroup (y⁻¹ * z) A : Set G) ≠ ⊥ := by
     rw [← hL₀]
-    exact sec41g_conj_ne_bot hL₁ne
+    exact sec41_conj_ne_bot hL₁ne
   have hL₀A : A ⊓ Subgroup.normalizer (conjSubgroup (y⁻¹ * z) A : Set G) ≠ A := by
     intro h'
     apply hne_Ay
     calc conjSubgroup y A ⊓ Subgroup.normalizer (conjSubgroup z A : Set G)
         = conjSubgroup y (conjSubgroup y⁻¹ (conjSubgroup y A ⊓
-            Subgroup.normalizer (conjSubgroup z A : Set G))) := (sec41g_conj_cancel' y _).symm
+            Subgroup.normalizer (conjSubgroup z A : Set G))) := (sec414_conj_inv_conj y _).symm
       _ = conjSubgroup y (A ⊓ Subgroup.normalizer (conjSubgroup (y⁻¹ * z) A : Set G)) := by
           rw [hL₀]
       _ = conjSubgroup y A := by rw [h']
@@ -185,7 +128,7 @@ theorem sec41g_key [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S
       ne := hL₀A }
   have hcardL : Nat.card ↥(conjSubgroup y A ⊓ Subgroup.normalizer (conjSubgroup z A : Set G))
       = Nat.card ↥(A ⊓ Subgroup.normalizer (conjSubgroup (y⁻¹ * z) A : Set G)) := by
-    rw [← hL₀, card_conjSubgroup]
+    rw [← hL₀, Stroth80.natCard_conjSubgroup]
   have hmax := h.nota.choice.2.2 (y⁻¹ * z)
     (by unfold normalizerIn; exact ⟨S'.Lb_ne_bot, S'.Lb_ne⟩)
   have hcard : Nat.card ↥(conjSubgroup y A ⊓ Subgroup.normalizer (conjSubgroup z A : Set G))
@@ -195,7 +138,7 @@ theorem sec41g_key [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S
   have heq : conjSubgroup y (Section3.A0 A Abar) =
       conjSubgroup y A ⊓ Subgroup.normalizer (conjSubgroup z A : Set G) := by
     apply Subgroup.eq_of_le_of_card_ge hA₀le
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     exact hcard
   exact heq.symm
 
@@ -216,11 +159,11 @@ theorem sec41g_prop24 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Aba
       hL := (sec41g_key h hAN hNc hy hz hnc).symm
       hLb := (sec41g_key h hAN hNc hz hy hnc').symm
       hM := rfl
-      ne_bot := sec41g_conj_ne_bot h.a0_ne_bot
+      ne_bot := sec41_conj_ne_bot h.a0_ne_bot
       ne := ?_ }
   · rw [← conjSubgroup_mul, inv_mul_cancel_right]
   · intro heq
-    exact h.a0_ne (sec41g_conj_inj heq)
+    exact h.a0_ne (sec41_conj_inj heq)
 
 theorem sec41g_centralizer [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
     {W N₀ : Subgroup G} (hAN : ∀ y ∈ W, conjSubgroup y (Section3.A0 A Abar) ≤ N₀)
@@ -263,7 +206,7 @@ theorem sec41g_comm_pair [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A 
     rw [← hxeq]
     unfold normalizerIn
     rw [← S12.hL]
-    exact sec41g_conj_ne_bot h.a0_ne_bot
+    exact sec41_conj_ne_bot h.a0_ne_bot
   exact hef (hcomm x hxC hne e he f hf')
 
 theorem sec41g_comm_a [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
@@ -275,11 +218,11 @@ theorem sec41g_comm_a [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Aba
   have ha1 : a ≠ 1 := fun h1 => haA₀ (by rw [h1]; exact Subgroup.one_mem _)
   obtain ⟨z, hz, b, hb, hbA₀, rfl⟩ := sec41g_mem_D.mp he
   obtain ⟨w, hw, c, hc, hcA₀, rfl⟩ := sec41g_mem_D.mp hf
-  have hC1 := sec41g_centralizer h hAN hNc hz ha ha1 (sec41g_mem_conj hb)
+  have hC1 := sec41g_centralizer h hAN hNc hz ha ha1 (Stroth80.endgE_conj_mem hb)
     (sec41g_not_mem_conj hbA₀) hea
-  have hC2 := sec41g_centralizer h hAN hNc hw ha ha1 (sec41g_mem_conj hc)
+  have hC2 := sec41g_centralizer h hAN hNc hw ha ha1 (Stroth80.endgE_conj_mem hc)
     (sec41g_not_mem_conj hcA₀) hfa
-  exact sec41g_comm_pair h hAN hNc hz hw (sec41g_mem_conj hb) (sec41g_mem_conj hc) hC1 hC2
+  exact sec41g_comm_pair h hAN hNc hz hw (Stroth80.endgE_conj_mem hb) (Stroth80.endgE_conj_mem hc) hC1 hC2
 
 theorem sec41g_comm_gen [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
     {W N₀ : Subgroup G} (hAN : ∀ y ∈ W, conjSubgroup y (Section3.A0 A Abar) ≤ N₀)
@@ -315,13 +258,13 @@ theorem sec41g_order [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar
   obtain ⟨y, hy, a, ha, haA₀, rfl⟩ := sec41g_mem_D.mp hd
   obtain ⟨z, hz, b, hb, hbA₀, rfl⟩ := sec41g_mem_D.mp he
   by_cases hc : (y * a * y⁻¹) * (z * b * z⁻¹) = (z * b * z⁻¹) * (y * a * y⁻¹)
-  · exact sec41g_order_of_comm (sec41g_conj_sq (sec41g_invol h.hyp.elemAbelian ha))
-      (sec41g_conj_sq (sec41g_invol h.hyp.elemAbelian hb)) hc
+  · exact sec41_order_of_comm (sec41_conj_sq (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq h.hyp.elemAbelian ha))
+      (sec41_conj_sq (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq h.hyp.elemAbelian hb)) hc
   · right
     have hnc : ¬ ∀ x ∈ conjSubgroup y A, ∀ w ∈ conjSubgroup z A, x * w = w * x :=
-      fun hall => hc (hall _ (sec41g_mem_conj ha) _ (sec41g_mem_conj hb))
-    exact (sec41g_prop24 h hAN hNc hy hz hnc).odd_orderOf_mul (sec41g_mem_conj ha)
-      (sec41g_not_mem_conj haA₀) (sec41g_mem_conj hb) (sec41g_not_mem_conj hbA₀)
+      fun hall => hc (hall _ (Stroth80.endgE_conj_mem ha) _ (Stroth80.endgE_conj_mem hb))
+    exact (sec41g_prop24 h hAN hNc hy hz hnc).odd_orderOf_mul (Stroth80.endgE_conj_mem ha)
+      (sec41g_not_mem_conj haA₀) (Stroth80.endgE_conj_mem hb) (sec41g_not_mem_conj hbA₀)
 
 theorem sec41g_ne_four [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
     {W N₀ : Subgroup G} (hAN : ∀ y ∈ W, conjSubgroup y (Section3.A0 A Abar) ≤ N₀)

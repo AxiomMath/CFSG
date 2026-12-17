@@ -76,21 +76,6 @@ section Conj
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem exists_conj_isSylowTwoOf {S₁ S₂ : Subgroup X} (h₁ : IsSylowTwoOf S₁ ⊤)
-    (h₂ : IsSylowTwoOf S₂ ⊤) : ∃ g : X, S₂ = S₁.map (MulAut.conj g).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h.symm
-
 end Conj
 
 end CFSG.Quasithin.QP

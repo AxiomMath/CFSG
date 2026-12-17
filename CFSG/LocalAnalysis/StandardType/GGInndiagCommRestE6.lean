@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInndiagCommRestCore
 public import CFSG.LocalAnalysis.StandardType.GGRawAutRestTwE6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,13 +16,6 @@ open scoped commutatorElement
 namespace InndiagCommRest
 
 section Generic
-
-theorem mem_commutator_top_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (E : X ≃* Y) {x : X}
-    (h : E x ∈ commutator Y) : x ∈ commutator X := by
-  rw [commutator_def, ← Subgroup.map_top_of_surjective E.toMonoidHom E.surjective,
-    ← Subgroup.map_commutator] at h
-  obtain ⟨y, hy, hxy⟩ := h
-  rwa [E.injective hxy] at hy
 
 theorem frob_conj_eq_sq {G : Type*} [Group G] {C : Subgroup G} (F : G →* G) (β : MulAut C)
     (hβ : ∀ c : C, (β c : G) = F c) {d : G} (hd : F d = d * d) (ψ : MulAut C)
@@ -126,7 +120,7 @@ theorem e6DiagCommOn_isRoot (K : Type) [Field K] [Finite K] [CharP K 2] :
   subst hH
   intro a ψ hψ
   have hZ : Subgroup.center (adjointGroup TwistTag.E6.tag K) = ⊥ := center_adjointGroup_eq_bot
-  refine mem_commutator_top_of_mulEquiv (MulAut.congr (centerQuotEquivOfBot hZ))
+  refine mem_commutator_of_mulEquiv (MulAut.congr (centerQuotEquivOfBot hZ))
     (mem_commutator_of_frob (Units.map (entrywiseHom (frobeniusEquiv K 2).toRingHom))
       (entrywiseAdjointAut TwistTag.E6.tag (frobeniusEquiv K 2))
       (fun c => coe_entrywiseAdjointAut TwistTag.E6.tag (frobeniusEquiv K 2) c)
@@ -155,7 +149,7 @@ theorem twE6DiagCommOn_isRoot {n : ℕ} (hn : 1 ≤ n) (K : Type) [Field K] [Fin
   intro H hH
   subst hH
   intro a ψ hψ
-  refine mem_commutator_top_of_mulEquiv (MulAut.congr (centerQuotEquivOfBot hZ))
+  refine mem_commutator_of_mulEquiv (MulAut.congr (centerQuotEquivOfBot hZ))
     (mem_commutator_of_frob (Units.map (entrywiseHom (frobeniusEquiv K 2).toRingHom))
       (fieldActor σ (frobeniusEquiv K 2)) (fun c => coe_fieldActor σ (frobeniusEquiv K 2) c)
       (units_map_frob_rootDiagUnit K TwistTag.E6.tag a) _ fun h => ?_)

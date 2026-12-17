@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -11,30 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped Pointwise
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem le_normalizer_of_normal_sylow {N P : Subgroup Γ} (hP : IsSylowTwoOf P N)
-    (hPN : N ≤ Subgroup.normalizer (P : Set Γ)) {x : Γ}
-    (hx : x ∈ Subgroup.normalizer (N : Set Γ)) : x ∈ Subgroup.normalizer (P : Set Γ) := by
-  have hle : P.map (MulAut.conj x).toMonoidHom ≤ N := by
-    rintro _ ⟨y, hy, rfl⟩
-    have := (Subgroup.mem_normalizer_iff.1 hx y).1 (hP.1 hy)
-    simpa [MulAut.conj_apply] using this
-  have hP' : IsSylowTwoOf (P.map (MulAut.conj x).toMonoidHom) N := by
-    refine isSylowTwoOf_of_card_eq hle ?_ ?_
-    · exact hP.isPGroup.map _
-    · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-      exact hP.card_eq
-  obtain ⟨h, hh, hPh⟩ := hP.exists_conj hP'
-  have hhP : P.map (MulAut.conj h).toMonoidHom = P :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hPN hh)
-  rw [hhP] at hPh
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 hPh
-
-omit [Finite Γ] in
-theorem mem_map_conj_iff {X : Subgroup Γ} {g x : Γ} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
 
 theorem exists_mul_normalizer_of_sylow {N S : Subgroup Γ} (hS : IsSylowTwoOf S N) {x : Γ}
     (hx : x ∈ Subgroup.normalizer (N : Set Γ)) :
@@ -55,7 +35,7 @@ theorem exists_mul_normalizer_of_sylow {N S : Subgroup Γ} (hS : IsSylowTwoOf S 
   have key : ∀ z, x⁻¹ * z * x ∈ S ↔ h⁻¹ * z * h ∈ S := fun z => by
     have := (show z ∈ S.map (MulAut.conj x).toMonoidHom ↔ z ∈ S.map (MulAut.conj h).toMonoidHom
       from by rw [hSh])
-    rwa [mem_map_conj_iff, mem_map_conj_iff] at this
+    rwa [mem_conj_map, mem_conj_map] at this
   have h1 := key (x * y * x⁻¹)
   have e1 : x⁻¹ * (x * y * x⁻¹) * x = y := by group
   have e2 : h⁻¹ * (x * y * x⁻¹) * h = (h⁻¹ * x) * y * (h⁻¹ * x)⁻¹ := by group
@@ -66,42 +46,11 @@ section TwoFactors
 
 variable {L₁ L₂ : Subgroup Γ}
 
-omit [Finite Γ] in
-theorem le_normalizer_of_commuting (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) :
-    L₂ ≤ Subgroup.normalizer (L₁ : Set Γ) := fun b hb => by
-  have hfix : ∀ z ∈ L₁, b * z * b⁻¹ = z := fun z hz => by
-    rw [← hcomm z hz b hb]
-    group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rwa [hfix y hy]
-  · intro hy
-    have h := hfix _ hy
-    have hyy : y = b * y * b⁻¹ :=
-      calc y = b⁻¹ * (b * y * b⁻¹) * b := by group
-        _ = b⁻¹ * (b * (b * y * b⁻¹) * b⁻¹) * b := by rw [h]
-        _ = b * y * b⁻¹ := by group
-    rw [hyy]
-    exact hy
-
-omit [Finite Γ] in
-theorem card_sup_of_commuting (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
-    (hdisj : L₁ ⊓ L₂ = ⊥) : Nat.card ↥(L₁ ⊔ L₂) = Nat.card L₁ * Nat.card L₂ :=
-  CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer L₁ L₂
-    (le_normalizer_of_commuting hcomm) (disjoint_iff.2 hdisj)
-
 theorem twoPart_sup_of_commuting (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
     (hdisj : L₁ ⊓ L₂ = ⊥) : twoPart (L₁ ⊔ L₂) = twoPart L₁ * twoPart L₂ := by
   unfold twoPart
-  rw [card_sup_of_commuting hcomm hdisj, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply, pow_add]
-
-omit [Finite Γ] in
-theorem le_normalizer_sup_of_commuting (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) :
-    L₁ ⊔ L₂ ≤ Subgroup.normalizer (L₁ : Set Γ) :=
-  sup_le Subgroup.le_normalizer (le_normalizer_of_commuting hcomm)
+  rw [card_sup_eq_mul hcomm hdisj, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
+    add_apply, pow_add]
 
 theorem isSylowTwoOf_inf_left (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) {S : Subgroup Γ}
     (hS : IsSylowTwoOf S (L₁ ⊔ L₂)) : IsSylowTwoOf (S ⊓ L₁) L₁ :=
@@ -129,7 +78,7 @@ theorem eq_sup_inf_of_commuting (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b =
     rw [hdisj] at this
     exact this
   have hcard : Nat.card ↥S ≤ Nat.card ↥((S ⊓ L₁) ⊔ (S ⊓ L₂)) := by
-    rw [card_sup_of_commuting hcomm'' hdisj', hS1.card_eq, hS2.card_eq, hS.card_eq,
+    rw [card_sup_eq_mul hcomm'' hdisj', hS1.card_eq, hS2.card_eq, hS.card_eq,
       twoPart_sup_of_commuting hcomm hdisj]
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
@@ -164,7 +113,7 @@ theorem le_normalizer_of_two_factors (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a 
   intro x hx
   have h1 := le_normalizer_inf_of_factor hYN₁ (isSylowTwoOf_inf_left hcomm hS) hX hSX hD₁ h₁ hx
   have h2 := le_normalizer_inf_of_factor hYN₂ (isSylowTwoOf_inf_right hcomm hS) hX hSX hD₂ h₂ hx
-  have h3 := C1.mem_normalizer_sup h1 h2
+  have h3 := mem_normalizer_sup' h1 h2
   rwa [← e] at h3
 
 end TwoFactors

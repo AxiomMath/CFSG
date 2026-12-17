@@ -13,6 +13,8 @@ import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
 import CFSG.FeitThompson.Representations.FixedPointFreeComplementOrderBounds
 import CFSG.FeitThompson.OddOrder.GeometricSumCongruences
 import CFSG.FeitThompson.OddOrder.NormQuotientDegreeComparison
+import CFSG.Shared.FeitThompson.Local.PCoreLinearAlternativePConfiguration
+import CFSG.Shared.FeitThompson.Statements.FittingOverlapKappaStatements
 
 namespace CFSG.FeitThompson
 
@@ -32,10 +34,6 @@ open CFSG.FeitThompson.PairedFullSupportFieldAction
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem hallCoreIn_eq_hallCoreOf (M : Subgroup G) :
-    CFSG.FeitThompson.hallCoreIn M = hallCoreOf M := by
-  rw [CFSG.FeitThompson.hallCoreIn_eq, hallCoreOf_eq]
 
 theorem dvd_geomSum_sub_one (r : ℕ) {n : ℕ} (hn : 1 ≤ n) :
     r ∣ (∑ i ∈ Finset.range n, r ^ i) - 1 := by
@@ -68,27 +66,9 @@ theorem cast_geomSumDiv {K : Type*} [Field K] [CharZero K] {r : ℕ} (hr : 2 ≤
   have hne : (r : K) - 1 ≠ 0 := by
     have h : (r : K) ≠ 1 := by exact_mod_cast (show r ≠ 1 by omega)
     exact sub_ne_zero_of_ne h
-  rw [← sum_range_pow_eq_div hr]
+  rw [← Nat.geomSum_eq hr]
   push_cast
   rw [← geom_sum_mul (r : K) n, mul_div_assoc, div_self hne, mul_one]
-
-theorem natCard_dvd_natCard_sub_one_of_free [Finite G] {A B : Subgroup G}
-    (hnorm : B ≤ normalizer (A : Set G)) (hfree : IsFixedPointFreeOn A B) :
-    Nat.card ↥B ∣ Nat.card ↥A - 1 := by
-  refine card_dvd_card_sub_one_of_fixedPointFree (φ := conjOnNormalized A hnorm) ?_
-  intro w hw x hx
-  have hwx : (w : G) * (x : G) * (w : G)⁻¹ = (x : G) := by
-    have h := congrArg (Subtype.val (p := fun y : G => y ∈ A)) hx
-    rwa [conjOnNormalized_apply_coe] at h
-  have hcomm : Commute (x : G) (w : G) := (mul_inv_eq_iff_eq_mul.1 hwx).symm
-  have hbot := hfree (w : G) w.2 (fun h => hw (Subtype.ext h))
-  have hmem : (x : G) ∈ centralizerIn A (zpowers (w : G)) := by
-    refine Subgroup.mem_inf.2 ⟨x.2, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro g hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    exact (hcomm.zpow_right n).symm
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact Subtype.ext hmem
 
 theorem isIrreducibleLinear_map_of_minimal {M U H : Subgroup G} {p : ℕ} {Vm : Type u}
     [AddCommGroup Vm] [Module (ZMod p) Vm] {e : ↥H ≃* Multiplicative Vm}
@@ -247,8 +227,8 @@ theorem FBG_ordered_field_pair_order_estimates
   have hminS : ∀ K : Subgroup G, K ≤ hallCoreOf S → U ≤ normalizer (K : Set G) →
       K = ⊥ ∨ K = hallCoreOf S := by
     intro K hK hnorm
-    have h := hsetup.irreducible.2 K (by rwa [hallCoreIn_eq_hallCoreOf]) hnorm
-    rwa [hallCoreIn_eq_hallCoreOf] at h
+    have h := hsetup.irreducible.2 K (by rwa [PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf]) hnorm
+    rwa [PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf] at h
   have hvnat : Nat.card ↥V = (q ^ p - 1) / (q - 1) := by
     have h := natCard_reciprocal h₁ h₂ hG5 hsetup.isCoatom_T hsetup.pconfig_T hqp
     rwa [hp, hq] at h
@@ -256,28 +236,28 @@ theorem FBG_ordered_field_pair_order_estimates
     have h := natCard_le_norm h₁ h₂ hG5 hsetup.isCoatom_S hsetup.pconfig_S hminS
     rwa [hp, hq] at h
   have hqU : q ∣ Nat.card ↥U - 1 := by
-    have h := natCard_dvd_natCard_sub_one_of_free hsdU.right_le_normalizer hfreeU
+    have h := PairedSupportingInnerNorm.natCard_dvd_natCard_sub_one_of_free hsdU.right_le_normalizer hfreeU
     rwa [hq] at h
   have hpV : p ∣ Nat.card ↥V - 1 := by
-    have h := natCard_dvd_natCard_sub_one_of_free hsdV.right_le_normalizer hfreeV
+    have h := PairedSupportingInnerNorm.natCard_dvd_natCard_sub_one_of_free hsdV.right_le_normalizer hfreeV
     rwa [hp] at h
   have hUodd : Odd (Nat.card ↥U) := Odd.of_dvd_nat hG.odd_natCard U.card_subgroup_dvd_card
   have hVodd : Odd (Nat.card ↥V) := Odd.of_dvd_nat hG.odd_natCard V.card_subgroup_dvd_card
   have hU1 : 1 < Nat.card ↥U := (Subgroup.one_lt_card_iff_ne_bot U).2 hUne
   have hV1 : 1 < Nat.card ↥V := (Subgroup.one_lt_card_iff_ne_bot V).2 hVne
   have hqV : q ∣ Nat.card ↥V - 1 := by
-    rw [hvnat, ← sum_range_pow_eq_div hqq.two_le]
+    rw [hvnat, ← Nat.geomSum_eq hqq.two_le]
     exact dvd_geomSum_sub_one q hpp.pos
   have hpqV : p * q ∣ Nat.card ↥V - 1 :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd ((Nat.coprime_primes hpp hqq).2 (by omega)) hpV hqV
   refine ⟨⟨⟨p, hpp.pos, ?_⟩, ?_⟩, hU1, ?_, ?_, ?_, ?_, hpqV, ?_, ?_⟩
   ·
     have h := nonempty_mulEquiv_hallCoreOf h₂ hG5 hsetup.isCoatom_T hsetup.pconfig_T
-    rw [hallCoreIn_eq_hallCoreOf, hp, hq] at *
+    rw [PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf, hp, hq] at *
     exact h
   ·
     intro K hK hnorm
-    rw [hallCoreIn_eq_hallCoreOf] at hK ⊢
+    rw [PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf] at hK ⊢
     exact eq_bot_or_eq_hallCoreOf_of_le_normalizer h₁ h₂ hG5 hsetup.isCoatom_T
       hsetup.pconfig_T hqp hK hnorm
   ·

@@ -196,7 +196,7 @@ theorem step148HJA5Inner2_of_type
     refine Subgroup.eq_of_le_of_card_ge (heq ▸ img148_mono hYBYd) ?_
     obtain ⟨ψ⟩ := hYB5
     have h1 := card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       (three_dvd_card_of_ydType148 (d := b) (Or.inl ⟨ψ⟩))
     rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1] at h1
     rw [h60]
@@ -275,7 +275,7 @@ theorem step148HJA5Inner2_of_type
   ·
     set Zα := img148 A Y (deltaZero A (lB A) (centPre148 A Y J)) with hZα
     set Xα := img148 A Y (deltaZero A (lB A) Y) with hXα
-    have h3Z : 3 ∣ Nat.card Zα := by rw [HJRes2.card_of_isTripleCover_six hZ6]; norm_num
+    have h3Z : 3 ∣ Nat.card Zα := by rw [Res7DescFix.card_eq_of_isTripleCover_a6 hZ6]; norm_num
     have hfix : ∀ e ∈ img148 A Y A,
         e ∉ Subgroup.centralizer ((Zα : Subgroup _) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) →
         ∀ x ∈ Zα, x * e = e * x → Nat.Coprime (orderOf x) 3 → x = 1 := fun e he heZ x hx hxe hx3 =>

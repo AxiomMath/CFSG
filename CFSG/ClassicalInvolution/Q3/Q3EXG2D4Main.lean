@@ -204,7 +204,7 @@ theorem false_of_g2d4_exotic [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y 
       rw [← pow_two, Commute.mul_pow (h13.mul_left h23), h12.mul_pow, pow_two, pow_two, pow_two,
         hs₁, hs₂, hs₃]
       simp
-    have := eq_one_of_mem_oddCore_of_sq3 hO (Subtype.ext hsq)
+    have := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hO (Subtype.ext hsq)
     exact congrArg Subtype.val this
   have hB₁ := typeB hnab S F hKΩ hKz hM₀ hN₁ hx₀ hx₁ n01 c01
   have hB₂ := typeB hnab S F hKΩ hKz hM₀ hN₂ hx₀ hx₂ n02 c02

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import TauCeti.RingTheory.LocalRing.Basic
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.A2ActualPart1
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 @[expose] public section
 
@@ -109,7 +110,7 @@ theorem f4_subsystem_bruhat_no117_actual
   rw [Set.mem_singleton_iff] at hm
   subst hm
   refine ⟨w, hw, b, hb, u, ⟨hu, ?_⟩, heq⟩
-  have hbS : b ∈ subsystemGroup Tag.F4 K J := subsystemBorel_le_subsystemGroup hb
+  have hbS : b ∈ subsystemGroup Tag.F4 K J := Chevalley.subsystemBorel_le_subsystemGroup hb
   have hnS : canonicalRep (coxeterSystem Tag.F4) K w ∈ subsystemGroup Tag.F4 K J :=
     canonicalRep_mem_subsystemGroup hw
   have h1 : u = (b * canonicalRep (coxeterSystem Tag.F4) K w)⁻¹ * g := by
@@ -132,12 +133,6 @@ theorem f4_bijOn_prod_pinnedX_parabolicPosRoots
   f4_bijOn_prod_pinnedX K (S := parabolicPosRoots Tag.F4 J) (fun _ h => h.2)
     (fun _ hβ _ hγ _ _ ha hb hr => add_mem_parabolicPosRoots hβ hγ ha hb hr) α hα hrange
 
-theorem f4_pinnedX_mem_f4Long
-    {α : Fin Tag.F4.rank → ℤ}
-    (hα : α ∈ parabolicRoots Tag.F4 f4LongSupport) (t : K) :
-    pinnedX Tag.F4 K α t ∈ subsystemGroup Tag.F4 K f4LongSupport :=
-  rootSubgroup_le_subsystemGroup hα (mem_rootSubgroup.2 ⟨t, rfl⟩)
-
 theorem f4LongRootFamily_02_actual :
     F4LongRootFamily K 0 2 := by
   obtain ⟨ε, hεε, h⟩ := weylElt_mul_pinnedX_mul_inv K (f4Index 0)
@@ -155,7 +150,7 @@ theorem f4LongRootFamily_02_actual :
       weylElt Tag.F4 K (f4Index 0) 1 * pinnedX Tag.F4 K (Pi.single (f4Index 1) 1) (ε * t) *
         (weylElt Tag.F4 K (f4Index 0) 1)⁻¹ := by
     rw [h, ← mul_assoc, hεε, one_mul]
-  have hX := f4_pinnedX_mem_f4Long hα (ε * t)
+  have hX := RankThree.PartOne.KF4.pinnedX_mem_f4Long hα (ε * t)
   rw [e, f4Long_data.Mat_mul (mul_mem hn hX) (inv_mem hn), f4Long_data.Mat_mul hn hX,
     f4Long_Mat_n1, f4Long_Mat_n1_inv, pinnedX_single, f4Long_Mat_x2]
   exact f4LongN_conj_12 _
@@ -177,85 +172,10 @@ theorem f4LongRootFamily_20_actual :
       weylElt Tag.F4 K (f4Index 0) 1 * pinnedX Tag.F4 K (-Pi.single (f4Index 1) 1) (ε * t) *
         (weylElt Tag.F4 K (f4Index 0) 1)⁻¹ := by
     rw [h, ← mul_assoc, hεε, one_mul]
-  have hX := f4_pinnedX_mem_f4Long hα (ε * t)
+  have hX := RankThree.PartOne.KF4.pinnedX_mem_f4Long hα (ε * t)
   rw [e, f4Long_data.Mat_mul (mul_mem hn hX) (inv_mem hn), f4Long_data.Mat_mul hn hX,
     f4Long_Mat_n1, f4Long_Mat_n1_inv, pinnedX_neg_single, f4Long_Mat_y2]
   exact f4LongN_conj_21 _
-
-theorem f4LongRootFamily_all_actual :
-    ∀ i j : Fin 3, i ≠ j → F4LongRootFamily K i j := by
-  obtain ⟨c01, c12, c10, c21⟩ := f4chainLong_values
-  have f01 : F4LongRootFamily K 0 1 := f4LongRootFamily_of_eq
-    (fun t => by rw [c01, pinnedX_single]) f4Long_Mat_x1
-  have f12 : F4LongRootFamily K 1 2 := f4LongRootFamily_of_eq
-    (fun t => by rw [c12, pinnedX_single]) f4Long_Mat_x2
-  have f10 : F4LongRootFamily K 1 0 := f4LongRootFamily_of_eq
-    (fun t => by rw [c10, pinnedX_neg_single]) f4Long_Mat_y1
-  have f21 : F4LongRootFamily K 2 1 := f4LongRootFamily_of_eq
-    (fun t => by rw [c21, pinnedX_neg_single]) f4Long_Mat_y2
-  intro i j hij
-  match i, j, hij with
-  | 0, 0, h => exact absurd rfl h
-  | 0, 1, _ => exact f01
-  | 0, 2, _ => exact f4LongRootFamily_02_actual
-  | 1, 0, _ => exact f10
-  | 1, 1, h => exact absurd rfl h
-  | 1, 2, _ => exact f12
-  | 2, 0, _ => exact f4LongRootFamily_20_actual
-  | 2, 1, _ => exact f21
-  | 2, 2, h => exact absurd rfl h
-
-theorem f4Long_eq_one_of_Mat_mul_eq_one_actual
-    {t u : ModGL Tag.F4 K}
-    (ht : t ∈ subsystemTorus Tag.F4 K f4LongSupport)
-    (hu : u ∈ parabolicLeviUnipotent Tag.F4 K f4LongSupport) (h : f4Long_data.Mat (t * u) = 1) :
-    t = 1 ∧ u = 1 := by
-  obtain ⟨a, b, rfl⟩ := mem_subsystemTorus_f4Long.1 ht
-  obtain ⟨x, -, rfl⟩ := (f4_bijOn_prod_pinnedX_parabolicPosRoots f4LongPosRoot
-    f4LongPosRoot_injective range_f4LongPosRoot).surjOn hu
-  choose ε hε using f4LongRootFamily_all_actual (K := K)
-  have hrc : ∀ m, a2PosRow m ≠ a2PosCol m := fun m => (a2PosRow_lt_col m).ne
-  set y : Fin 3 → K := fun m => ((ε (a2PosRow m) (a2PosCol m) (hrc m) : Kˣ) : K) * x m
-    with hy
-  have hlist : ∀ g ∈ List.ofFn fun m => pinnedX Tag.F4 K (f4LongPosRoot m) (x m),
-      g ∈ subsystemGroup Tag.F4 K f4LongSupport := by
-    intro g hg
-    obtain ⟨m, rfl⟩ := List.mem_ofFn.1 hg
-    exact f4_pinnedX_mem_f4Long (f4LongPosRoot_mem m) _
-  have hu' : f4Long_data.Mat (List.ofFn fun m => pinnedX Tag.F4 K (f4LongPosRoot m) (x m)).prod =
-      1 + (single 1 2 (y 0) + (single 0 1 (y 1) + single 0 2 (y 2))) := by
-    rw [f4Long_data.Mat_list_prod _ hlist, List.map_ofFn, ← prod_a2Pos y]
-    refine congrArg List.prod (congrArg List.ofFn (funext fun m => ?_))
-    rw [Function.comp_apply, f4LongPosRoot_eq, hε]
-  rw [f4Long_data.Mat_mul (torus2Elt_mem_f4Long a b) (Subgroup.list_prod_mem _ hlist),
-    f4Long_Mat_torus, hu'] at h
-  have e : ∀ p q, (Matrix.diagonal ![(a : K), ((a⁻¹ * b : Kˣ) : K), ((b⁻¹ : Kˣ) : K)] *
-      (1 + (single 1 2 (y 0) + (single 0 1 (y 1) + single 0 2 (y 2)))) :
-        Matrix (Fin 3) (Fin 3) K) p q = (1 : Matrix (Fin 3) (Fin 3) K) p q := fun p q => by
-    rw [h]
-  have d0 := e 0 0
-  have d1 := e 1 1
-  simp [Matrix.diagonal_mul, Matrix.add_apply] at d0 d1
-  have ha : a = 1 := Units.ext (by simpa using d0)
-  subst ha
-  have hb : b = 1 := Units.ext (by simpa using d1)
-  subst hb
-  have o0 := e 1 2
-  have o1 := e 0 1
-  have o2 := e 0 2
-  simp [Matrix.diagonal_mul, Matrix.add_apply] at o0 o1 o2
-  have hy0 : ∀ m, y m = 0 := by
-    intro m
-    fin_cases m
-    exacts [o0, o1, o2]
-  have hx0 : x = 0 := by
-    funext m
-    have h0 := hy0 m
-    rw [hy] at h0
-    exact (mul_eq_zero.1 h0).resolve_left (Units.ne_zero _)
-  subst hx0
-  refine ⟨torus2Elt_one _ _, ?_⟩
-  simp only [Pi.zero_apply, pinnedX_zero, List.ofFn_const, List.prod_replicate, one_pow]
 
 end CFSG.StandardType.F4ExplicitPos.A2Actual
 end

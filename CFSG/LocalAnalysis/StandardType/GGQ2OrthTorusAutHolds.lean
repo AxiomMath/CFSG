@@ -139,7 +139,7 @@ theorem not_smallFixedException_planeQForm {K : Type} [Field K] [Finite K] [Char
       · simp
       · rw [one_pow, one_mul, IsF2.one_add_one, zero_add]
         exact one_ne_zero
-    obtain ⟨e⟩ := nonempty_isometryEquiv_planeQForm_quadMinus (K := K) s δ hod
+    obtain ⟨e⟩ := isometry_odd (K := K) s δ hod
     exact CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (n := s + δ.val) (by omega) hirr
       ((CFSG.GroupTheory.WeirSylow.isPlusType_congr e).mp ⟨T, by omega, hTs⟩)
 

@@ -3,6 +3,13 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Core
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Input19DeltaReduction
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -35,25 +42,11 @@ theorem gLAPPrimeCoreOf_map_mulEquiv (p : ℕ) (φ : M ≃* M') (S : Subgroup M)
     _ = (GLAPPrimeCore p ↥S).map (φ.toMonoidHom.comp S.subtype) := by rw [hf]
     _ = (GLAPPrimeCoreOf p S).map φ.toMonoidHom := (Subgroup.map_map _ _ _).symm
 
-theorem map_centralizer_singleton_mulEquiv (φ : M ≃* M') (d : M) :
-    (Subgroup.centralizer ({d} : Set M)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ d} : Set M') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
-  constructor
-  · intro h
-    have := congrArg φ h
-    simpa using this
-  · intro h
-    have h2 := congrArg φ.symm h
-    simpa using h2
-
 theorem gLAPPrimeCoreOf_map_inf_centralizer (p : ℕ) (φ : M ≃* M') (H : Subgroup M) (d : M) :
     GLAPPrimeCoreOf p (H.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ d} : Set M')) =
       (GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({d} : Set M))).map φ.toMonoidHom := by
   rw [← gLAPPrimeCoreOf_map_mulEquiv, Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective,
-    map_centralizer_singleton_mulEquiv]
+    map_centralizer_singleton_eq]
 
 theorem localDeltaIn_map_mulEquiv (p : ℕ) (φ : M ≃* M') (H D : Subgroup M) :
     localDeltaIn p (H.map φ.toMonoidHom) (D.map φ.toMonoidHom) =
@@ -72,17 +65,6 @@ theorem localDeltaIn_map_mulEquiv (p : ℕ) (φ : M ≃* M') (H D : Subgroup M) 
     change y ∈ GLAPPrimeCoreOf p (H.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ d} : Set M'))
     rw [e, Subgroup.mem_map_equiv]
     exact h1
-
-theorem map_map_symm_mulEquiv (φ : M ≃* M') (S : Subgroup M) :
-    (S.map φ.toMonoidHom).map φ.symm.toMonoidHom = S := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  simp
-
-theorem map_symm_map_mulEquiv (φ : M ≃* M') (S : Subgroup M') :
-    (S.map φ.symm.toMonoidHom).map φ.toMonoidHom = S := by
-  have := map_map_symm_mulEquiv φ.symm S
-  simpa using this
 
 theorem isEkIn_map_mulEquiv (p k : ℕ) (φ : M ≃* M') {A D : Subgroup M}
     (h : IsEkIn p k A D) : IsEkIn p k (A.map φ.toMonoidHom) (D.map φ.toMonoidHom) := by
@@ -108,11 +90,6 @@ section TransportBalanced
 
 variable {K K' : Type*} [Group K] [Group K']
 
-theorem congr_conj_apply (θ : K ≃* K') (k : K) :
-    MulAut.congr θ (MulAut.conj k) = MulAut.conj (θ k) := by
-  ext z
-  simp [MulAut.congr_apply]
-
 theorem isLocallyBalanced_map_congr (p k : ℕ) (θ : K ≃* K') {A : Subgroup (MulAut K)}
     (h : IsLocallyBalanced p k A) :
     IsLocallyBalanced p k (A.map (MulAut.congr θ).toMonoidHom) := by
@@ -120,12 +97,12 @@ theorem isLocallyBalanced_map_congr (p k : ℕ) (θ : K ≃* K') {A : Subgroup (
   set φ := MulAut.congr θ with hφ
   have hD : IsEkIn p k A (D'.map φ.symm.toMonoidHom) := by
     have := isEkIn_map_mulEquiv p k φ.symm hD'
-    rwa [map_map_symm_mulEquiv] at this
+    rwa [map_symm_map_mulEquiv] at this
   have hH : innerAut K ≤ H'.map φ.symm.toMonoidHom := by
     rintro _ ⟨k, rfl⟩
     rw [Subgroup.mem_map_equiv]
     have h1 := hH' ⟨θ k, rfl⟩
-    have e : φ (MulAut.conj k) = MulAut.conj (θ k) := congr_conj_apply θ k
+    have e : φ (MulAut.conj k) = MulAut.conj (θ k) := congr_conj_eq θ k
     show φ (MulAut.conj k) ∈ H'
     rw [e]
     exact h1
@@ -135,7 +112,7 @@ theorem isLocallyBalanced_map_congr (p k : ℕ) (θ : K ≃* K') {A : Subgroup (
     exact mem_normalizer_map_symm φ (hDH' hd')
   have key := h _ hD _ hH hDH
   have := localDeltaIn_map_mulEquiv p φ (H'.map φ.symm.toMonoidHom) (D'.map φ.symm.toMonoidHom)
-  rw [key, map_symm_map_mulEquiv, map_symm_map_mulEquiv, Subgroup.map_bot] at this
+  rw [key, map_symm_map', map_symm_map', Subgroup.map_bot] at this
   exact this
 
 theorem isLocallyBalanced_mono (p k : ℕ) {A A' : Subgroup (MulAut K)} (hA : A' ≤ A)
@@ -232,17 +209,6 @@ theorem mem_barX_iff (p : ℕ) (X K : Subgroup G) (z : ↥X ⧸ GLAPPrimeCore p 
     exact ⟨x, (Subgroup.mem_subgroupOf).2 hx, rfl⟩
 
 omit [Finite G] in
-theorem gLBConj_eq_of_mem {e : G} {H : Subgroup G} (he : e ∈ H) : GLBConj e H = H := by
-  ext y
-  rw [mem_gLBConj]
-  constructor
-  · intro h
-    have := H.mul_mem (H.mul_mem (H.inv_mem he) h) he
-    simpa [mul_assoc] using this
-  · intro h
-    exact H.mul_mem (H.mul_mem he h) (H.inv_mem he)
-
-omit [Finite G] in
 theorem barX_gLBConj_eq_of_mem_normalizer {H J : Subgroup G} {e : G} (heH : e ∈ H)
     (hy : (QuotientGroup.mk (⟨e, heH⟩ : ↥H) : ↥H ⧸ GLAPPrimeCore p ↥H) ∈
       Subgroup.normalizer ((barX p H J : Subgroup (↥H ⧸ GLAPPrimeCore p ↥H)) :
@@ -333,21 +299,6 @@ section QuotientImage
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ}
 
-omit [Finite G] in
-theorem elemAbelian_subgroupOf {H E : Subgroup G} (hEH : E ≤ H) (hel : IsElemAbelian p E) :
-    IsElemAbelian p (E.subgroupOf H) := by
-  refine ⟨?_, fun x hx => Subtype.ext (by simpa using hel.2 (x : G) hx)⟩
-  have e := Subgroup.subgroupOfEquivOfLe hEH
-  have hc := hel.1
-  exact ⟨⟨fun a b => e.injective (by
-    have := hc.is_comm.comm (e a) (e b)
-    simpa using this)⟩⟩
-
-omit [Finite G] in
-theorem card_subgroupOf_eq {H E : Subgroup G} (hEH : E ≤ H) :
-    Nat.card (E.subgroupOf H) = Nat.card E :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv
-
 theorem domRestrict_mk_injective (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
     (hel : IsElemAbelian p E) :
     Function.Injective ((QuotientGroup.mk' (GLAPPrimeCore p ↥H)).domRestrict (E.subgroupOf H)) := by
@@ -358,7 +309,7 @@ theorem domRestrict_mk_injective (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ 
   have h3 : (a : ↥H)⁻¹ * (b : ↥H) ∈ E.subgroupOf H := Subgroup.mul_mem _ (Subgroup.inv_mem _ a.2) b.2
   have h4 := eq_one_of_mem_of_coprime (N := GLAPPrimeCore p ↥H) (E' := E.subgroupOf H)
     (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp _)
-    (elemAbelian_subgroupOf hEH hel).2 h3 h2
+    (LocalAnalysis.UniquenessCase.UC6.isElemAbelian_subgroupOf_uc6 hEH hel).2 h3 h2
   exact Subtype.ext (inv_mul_eq_one.1 h4)
 
 theorem mk_ne_one (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H) (hel : IsElemAbelian p E)
@@ -376,7 +327,7 @@ omit [Finite G] in
 theorem elemAbelian_image (_hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
     (hel : IsElemAbelian p E) :
     IsElemAbelian p ((E.subgroupOf H).map (QuotientGroup.mk' (GLAPPrimeCore p ↥H))) := by
-  have h := elemAbelian_subgroupOf hEH hel
+  have h := LocalAnalysis.UniquenessCase.UC6.isElemAbelian_subgroupOf_uc6 hEH hel
   refine ⟨?_, ?_⟩
   · have := h.1
     infer_instance
@@ -386,7 +337,7 @@ theorem elemAbelian_image (_hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
 theorem card_image (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
     (hel : IsElemAbelian p E) :
     Nat.card ((E.subgroupOf H).map (QuotientGroup.mk' (GLAPPrimeCore p ↥H))) = Nat.card E := by
-  rw [← card_subgroupOf_eq hEH, ← MonoidHom.domRestrict_range]
+  rw [← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hEH, ← MonoidHom.domRestrict_range]
   exact (Nat.card_congr (MonoidHom.ofInjective (domRestrict_mk_injective hp hEH hel)).toEquiv).symm
 
 end QuotientImage

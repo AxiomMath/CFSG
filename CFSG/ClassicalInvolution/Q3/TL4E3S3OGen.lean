@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -30,7 +32,7 @@ theorem le_sup_oddCoreOf {r : ℕ} {Ω : Set (Subgroup G)} (hΩ : TypeRFam r Ω)
     mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hx)
   have haN : a ∈ Subgroup.normalizer (N : Set G) := mem_normalizer_oddCore_of_mem_normalizer haX
   have hNX : N ≤ X := oddCoreOf_le_self X
-  have ha2' : IsPGroup 2 (Subgroup.zpowers a) := Balance.isPGroup_zpowers_of_mul_self_eq_one ha2
+  have ha2' : IsPGroup 2 (Subgroup.zpowers a) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha2
   have key : ∀ M ∈ Pm, ∀ Q₁, IsSylow2In Q₁ M → Q₁ ≤ D ⊔ N := by
     intro M hM Q₁ hQ₁
     have hMX : M ≤ X := hX ▸ le_iSup₂ (f := fun M (_ : M ∈ Pm) => M) M hM
@@ -55,12 +57,12 @@ theorem le_sup_oddCoreOf {r : ℕ} {Ω : Set (Subgroup G)} (hΩ : TypeRFam r Ω)
       have h1 := hQ₁H.conj a
       rwa [haH] at h1
     obtain ⟨c, hcH, hcQ⟩ := S1916.IsSylow2In.exists_conj hQ₁H hQ₁aH
-    obtain ⟨o, ho, q, hq, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hQ₁N hcH
+    obtain ⟨o, ho, q, hq, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hQ₁N hcH
     have hoQ : conjSub o Q₁ = conjSub a Q₁ := by
       rw [← hcQ, conjSub_mul, conjSub_eq_self_of_mem hq]
     have hperm : ∀ v ∈ Subgroup.zpowers a, ∃ n ∈ N, conjSub v Q₁ = conjSub n Q₁ := by
       intro v hv
-      rcases Balance.Bootstrap.mem_zpowers_involution ha2 hv with rfl | rfl
+      rcases OddStandard.SmallF3.Omega.mem_zpowers_two ha2 hv with rfl | rfl
       · exact ⟨1, N.one_mem, rfl⟩
       · exact ⟨o, ho, hoQ.symm⟩
     obtain ⟨n, hn, hnN⟩ :=

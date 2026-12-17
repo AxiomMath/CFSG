@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -56,7 +57,7 @@ theorem false_of_not_mem_normalizer (he : CFSG.Assembly.evenRank G = 3) {d x : G
   set Θ := aschbacherSolvableCore 3 H with hΘ
   set π := QuotientGroup.mk' Θ with hπ
   set Kx := K.map (MulAut.conj x).toMonoidHom with hKx
-  have hKxd : Kx ∈ thetaComponentsAt 3 d := map_conj_mem_thetaComponentsAt hx hK
+  have hKxd : Kx ∈ thetaComponentsAt 3 d := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hx hK
   have hne : K ≠ Kx := ne_map_conj_of_not_mem_normalizer hxK
   have hKH : K ≤ H := le_centralizer_of_mem_thetaComponentsAt hK
   have hBH : B ≤ H := hBK.trans hKH
@@ -204,7 +205,7 @@ theorem false_of_not_mem_normalizer (he : CFSG.Assembly.evenRank G = 3) {d x : G
     Subgroup.zpowers_le.mpr (le_normalizer_theta H hx)
   have hN3 : ¬ 3 ∣ Nat.card N :=
     not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hT2 hxθ
-      (theta_solvable_and_not_dvd H).2
+      (Item422Proof.inSubgroup_theta_solvable_coprime H).2
   have hPx : ∀ p ∈ P, p * x * p⁻¹ * x⁻¹ ∈ θG := by
     rintro _ ⟨p', hp', rfl⟩
     refine ⟨p' * xH * p'⁻¹ * xH⁻¹, ?_, rfl⟩
@@ -218,7 +219,7 @@ theorem false_of_not_mem_normalizer (he : CFSG.Assembly.evenRank G = 3) {d x : G
     exact h1
   have hPH : P ≤ H := Subgroup.map_subtype_le _
   have hPN : P ≤ Subgroup.normalizer (N : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       have h1 : a * x * a⁻¹ ∈ N := by
@@ -230,7 +231,7 @@ theorem false_of_not_mem_normalizer (he : CFSG.Assembly.evenRank G = 3) {d x : G
     · intro a ha y hy
       exact Subgroup.mem_sup_right
         ((Subgroup.mem_normalizer_iff.mp (le_normalizer_theta H (hPH ha)) y).mp hy)
-  have hP3 : IsPGroup 3 P := Sec5.isPGroup_of_isElemAbelian hPe
+  have hP3 : IsPGroup 3 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe
   obtain ⟨R, hPR⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
       3 Nat.prime_three P N hP3 hN3 hPN 2 Nat.prime_two
@@ -271,10 +272,10 @@ theorem inf_thetaQuotCentralizer_eq_bot_of_center {K B : Subgroup G} (hBK : B �
   replace hbC : b ∈ thetaQuotCentralizer K := hbC
   rw [Sec12.mem_thetaQuotCentralizer_iff_thetaBarAct (Subgroup.le_normalizer hbK),
     Sec12.thetaBarAct_of_mem hbK] at hbC
-  have hbZ := Sec12.mem_center_of_conj_eq_one hbC
+  have hbZ := mem_center_of_conj_eq_one hbC
   rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hbZ
   exact Subgroup.mem_bot.mpr
-    (Sec13.eq_one_of_mem_inSubgroup_theta_of_pow_three ⟨_, hbZ, rfl⟩ (hB.2 b hbB))
+    (Sec11.eq_one_of_mem_inSubgroup_theta ⟨_, hbZ, rfl⟩ (hB.2 b hbB))
 
 end Res611Res7
 

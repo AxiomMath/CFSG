@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCatL3Asm
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

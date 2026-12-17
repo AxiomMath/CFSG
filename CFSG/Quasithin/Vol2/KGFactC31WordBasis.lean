@@ -3,6 +3,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31BadScan
 public import CFSG.Quasithin.Vol2.KGFactC31Gen
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem ebasis_of_ebasisW (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {
   simp only [ebasisW, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨hsq, hcomm⟩, hne⟩ := h
   have hrep : ∀ i : Fin k, ∃ b ∈ B, Rep n b (v i) := fun i =>
-    exists_left_of_forall₂ hB (List.mem_ofFn.mpr ⟨i, rfl⟩)
+    exists_mem_of_forall₂ hB (List.mem_ofFn.mpr ⟨i, rfl⟩)
   refine ⟨fun i => ?_, fun i j => ?_, fun c hc => ?_⟩
   · obtain ⟨b, hb, hbi⟩ := hrep i
     have := (fixB_iff_eq_one hH hbs (RepW.single hbi) (hvH i) 2).1 (hsq b hb)
@@ -152,7 +153,7 @@ theorem mem_eNorm_of_normsW (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n)
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
     exact H.mul_mem (H.mul_mem hgH (hvH i)) (H.inv_mem hgH)
   have hmem := mem_of_inSpanW hH hbs hclH hsp hconj hconjH h
-  rw [mem_eNorm_iff hv]
+  rw [M22.mem_eNorm_iff hv]
   intro i
   have := hcl (hmem _ (List.mem_map.mpr ⟨v i, List.mem_ofFn.mpr ⟨i, rfl⟩, rfl⟩))
   obtain ⟨c, hc⟩ := (mem_eSub_iff hv _).mp this

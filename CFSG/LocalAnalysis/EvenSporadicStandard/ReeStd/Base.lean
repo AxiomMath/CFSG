@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Base
 import CFSG.Walter.J1Props.Elt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Local
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 

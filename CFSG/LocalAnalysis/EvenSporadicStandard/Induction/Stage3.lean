@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Open
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 
 public section
 
@@ -42,7 +46,7 @@ theorem stage3Pair {S : List TauCeti.SporadicName} {Q : TauCeti.SporadicName →
   have hT₀p : IsPGroup 2 ↥(zpowers u₀ ⊔ zpowers t₀) := by
     have hts : t₀ ∈ normalizer ((zpowers u₀ : Subgroup H) : Set H) := by
       refine Subgroup.centralizer_le_normalizer ((zpowers u₀ : Subgroup H) : Set H) ?_
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact mem_centralizer_singleton_iff.2 hu₀t₀.symm
     have ht₀sq : t₀ ^ 2 ∈ zpowers u₀ := by
       have h1 : t₀ ^ 2 = 1 := by
@@ -50,12 +54,12 @@ theorem stage3Pair {S : List TauCeti.SporadicName} {Q : TauCeti.SporadicName →
         rwa [ht₀2] at this
       rw [h1]
       exact one_mem _
-    exact isPGroup_sup_zpowers (isPGroup_zpowers_of_orderOf_two hu₀2) hts ht₀sq
+    exact isPGroup_sup_zpowers (isPGroup_zpowers_of_two hu₀2) hts ht₀sq
   have hT₀ne : zpowers u₀ ⊔ zpowers t₀ ≠ ⊥ := fun hb => hu₀1 (Subgroup.mem_bot.1
-    (hb ▸ mem_sup_left (mem_zpowers u₀)))
+    (hb ▸ Subgroup.mem_sup_left (mem_zpowers u₀)))
   obtain ⟨n₀, L₀, T₀, s₀, hch₀, hL₀⟩ :=
     lit.cor23 H hH hkp N hN (perfect_subgroups_le_of_index_le_two hN.normal hidx)
-      (zpowers u₀ ⊔ zpowers t₀) K₀ hT₀p (by rw [centralizer_sup_zpowers_eq]; exact hK₀comp)
+      (zpowers u₀ ⊔ zpowers t₀) K₀ hT₀p (by rw [centralizer_zpowers_sup]; exact hK₀comp)
     (hyp.K_not_exc _ hK₀).1 (hyp.K_not_exc _ hK₀).2
   have hKch₀ : IsKChain row.IsK N n₀ := ⟨L₀, T₀, s₀, hch₀, by rw [hL₀]; exact hK₀⟩
   have hn₀ : 1 ≤ n₀ := by
@@ -63,7 +67,7 @@ theorem stage3Pair {S : List TauCeti.SporadicName} {Q : TauCeti.SporadicName →
     have hn0' : n₀ = 0 := by omega
     have hKN : K₀ = N := by rw [← hL₀, ← hch₀.last, hn0']
     have hcomp : IsCompIn N (centralizer ((zpowers u₀ ⊔ zpowers t₀ : Subgroup H) : Set H)) := by
-      rw [← hKN, centralizer_sup_zpowers_eq]
+      rw [← hKN, centralizer_zpowers_sup]
       exact hK₀comp
     exact hT₀ne (hN.eq_bot_of_isCompIn hcomp)
   obtain ⟨n, hmax⟩ := exists_isMaxKChain hKch₀
@@ -86,7 +90,7 @@ theorem stage3Pair {S : List TauCeti.SporadicName} {Q : TauCeti.SporadicName →
   have hinLL : InL (L₁ (n - 1)) := hch.inL hN (by omega)
   obtain ⟨u, hQ⟩ := row.rowFit s' hs' H (L₁ (n - 1)) (L₁ (n - 2)) hcov' hle hinLK.isQuasisimple
     hK hstdK hA
-  have hSol' : SolStd (L₁ (n - 1)) := solStd_of_inL_stdBare hinLL hstdL
+  have hSol' : SolStd (L₁ (n - 1)) := InL.solStd hinLL hstdL
   obtain ⟨t, ht2, htc⟩ := hSol'.exists_involution
   have htL : t ∈ centralizer (L₁ (n - 1) : Set H) := mem_centralizer_iff.2 fun l hl =>
     mem_centralizer_singleton_iff.1 (htc.1 hl)
@@ -104,7 +108,7 @@ theorem stage3Pair {S : List TauCeti.SporadicName} {Q : TauCeti.SporadicName →
       L₁ (n - 2) ≤ M ⊔ CFSG.conjugate M t → M ≠ L₁ (n - 2) → ∃ s'' ∈ S, OddCover s'' M := by
     intro M hM hKM hMK
     have hinLM : InL M := ⟨zpowers u, fun hb => hu1 (Subgroup.mem_bot.1 (hb ▸ mem_zpowers u)),
-      isPGroup_zpowers_of_orderOf_two hu2, by rw [centralizer_zpowers_eq]; exact hM⟩
+      isPGroup_zpowers_of_two hu2, by rw [centralizer_zpowers']; exact hM⟩
     exact h33 lit hH hkp N n L₁ T₁ s₁ hyp hfourA hch hL1 hn2 hmax.2 M hinLM
       (lt_of_le_sup_conj hu2 ht2 hut hKcomp hM hKM) hMK
   have hC2 : u ∉ L₁ (n - 2) → ∀ M : Subgroup H, IsCompIn M (centralizer ({u} : Set H)) →
@@ -114,16 +118,16 @@ theorem stage3Pair {S : List TauCeti.SporadicName} {Q : TauCeti.SporadicName →
     · exact absurd (hall s' hs' H (L₁ (n - 1)) (L₁ (n - 2)) u hcov' hQ) huK
     · obtain ⟨s'', hs'', hcM⟩ := hMcov
       have hinLM : InL M := ⟨zpowers u, fun hb => hu1 (Subgroup.mem_bot.1 (hb ▸ mem_zpowers u)),
-        isPGroup_zpowers_of_orderOf_two hu2, by rw [centralizer_zpowers_eq]; exact hM⟩
+        isPGroup_zpowers_of_two hu2, by rw [centralizer_zpowers']; exact hM⟩
       have hMN : M ≠ N := by
         intro hMN
         have hcomp : IsCompIn N (centralizer ((zpowers u : Subgroup H) : Set H)) := by
-          rw [← hMN, centralizer_zpowers_eq]
+          rw [← hMN, centralizer_zpowers']
           exact hM
         exact hu1 (Subgroup.mem_bot.1 (hN.eq_bot_of_isCompIn hcomp ▸ mem_zpowers u))
       have hLM : IsLS S ↥M := ⟨s'', hs'', hcM⟩
       have hSolM : SolStd M :=
-        solStd_of_inL_stdBare hinLM (stdBare_of_inL hyp (lit.thm22 H hH) hkp hinLM hMN hLM)
+        InL.solStd hinLM (stdBare_of_inL hyp (lit.thm22 H hH) hkp hinLM hMN hLM)
       exact htwo s'' hs'' H N M hN hidx hkp hcM hSolM (hyp.type_max M hinLM hLM).2 P
   have hCL2 : u ∉ L₁ (n - 2) →
       ∀ P : Sylow 2 (centralizer (L₁ (n - 1) : Set H)), Nat.card P = 2 := by

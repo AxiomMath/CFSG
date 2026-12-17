@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012P5VecAux
 public import CFSG.Quasithin.Vol2.Ch10SecACoprime
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5B0
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Core
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_vectors
     rw [Subgroup.mem_centralizer_iff]
     intro s hs
     have hs' : t * s * t⁻¹ ∈ T ⊓ L :=
-      ⟨T.mul_mem (T.mul_mem ht hs.1) (T.inv_mem ht), mem_conjugate_iff.mp hs.2⟩
+      ⟨T.mul_mem (T.mul_mem ht hs.1) (T.inv_mem ht), ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hs.2⟩
     have h1 := Subgroup.mem_centralizer_iff.mp hvS _ hs'
     calc s * (t⁻¹ * v * t) = t⁻¹ * (t * s * t⁻¹ * v) * t := by group
       _ = t⁻¹ * (v * (t * s * t⁻¹)) * t := by rw [h1]
@@ -80,7 +81,7 @@ theorem exists_vectors
     Subgroup.le_normalizer_iff_commutator_le_left.mp (B0_le_normalizer_W T L I)
   have hKT : K ≤ T := hKW.trans (inf_le_left.trans (fsuVM_le_T hyp))
   have hTK : T ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_commutator (le_normalizer_W T L I) (le_normalizer_B0 T L)
+    A5.le_normalizer_commutator (le_normalizer_W T L I) (le_normalizer_B0 T L)
   have hT2 : IsPGroup 2 ↥T := hyp.fsu.sylow.1
   have : Group.IsNilpotent ↥T := hT2.isNilpotent
   have : (K.subgroupOf T).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKT).mpr hTK
@@ -112,7 +113,7 @@ theorem exists_vectors
       Subgroup.mem_centralizer_iff.mpr fun d hd =>
         Subgroup.mem_centralizer_iff.mp hC.2 d (hDL0 hd)
     have hWab : IsMulCommutative ↥W :=
-      ⟨⟨fun a b => Subtype.ext (comm_of_mem_fsuVM hyp a.2.1 b.2.1)⟩⟩
+      ⟨⟨fun a b => Subtype.ext (SecC.fsuVM_comm hyp a.2.1 b.2.1)⟩⟩
     have h1 := commutator_inf_centralizer_eq_bot (W := W) (D := D)
       (fun u hu => (isElemAbelian_fsuVM hyp).2 u hu.1) hD.2.1 hDW
     have h2 : w ∈ ⁅W, D⁆ ⊓ Subgroup.centralizer (D : Set G) := ⟨hKD hwK, hwD⟩
@@ -146,7 +147,7 @@ theorem exists_vectors
         fsuCVM T L I).comap (MulAut.conj t).toMonoidHom := by
       refine sup_le (fun u hu => ?_) (fun c hc => ?_)
       · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_left (by simpa using mem_conjugate_iff.mp hu)
+        exact Subgroup.mem_sup_left (by simpa using ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu)
       · rw [Subgroup.mem_comap]
         refine Subgroup.mem_sup_right ?_
         have := (Subgroup.mem_normalizer_iff.mp (hCN htM) c).mp hc
@@ -192,10 +193,10 @@ theorem exists_vectors
   have hxw : x * w = w * x := (Subgroup.mem_centralizer_iff.mp hx.2 w hwZ).symm
   have hxL0 := hDL0 hx.1
   have hL0U : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
+    A5.le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
   have hL0Ut : fsuL0 T L ≤ Subgroup.normalizer (CFSG.conjugate (fsuUL T L I) t : Set G) := by
     rw [conjugate_commutator_fsuVM htM]
-    exact le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I)
+    exact A5.le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I)
       (fsuL0_le_normalizer_conjugate hloc htM)
   have haU : x * w₁ * x⁻¹ ∈ fsuUL T L I := (Subgroup.mem_normalizer_iff.mp (hL0U hxL0) _).mp hw₁U
   have hbU : x * w₂ * x⁻¹ ∈ CFSG.conjugate (fsuUL T L I) t :=
@@ -206,7 +207,7 @@ theorem exists_vectors
   have hc : x * w₁ * x⁻¹ * w₁⁻¹ = w₂ * (x * w₂ * x⁻¹)⁻¹ := by
     have e : x * w₁ * x⁻¹ = w₁ * (w₂ * (x * w₂ * x⁻¹)⁻¹) := by
       rw [← mul_assoc, ← hab, mul_inv_cancel_right]
-    have hcomm := comm_of_mem_fsuVM hyp (fsuUL_le_fsuVM T L I hw₁U)
+    have hcomm := SecC.fsuVM_comm hyp (fsuUL_le_fsuVM T L I hw₁U)
       ((fsuVM T L I).mul_mem (conjugate_fsuUL_le (I := I) htM hw₂U)
         ((fsuVM T L I).inv_mem (conjugate_fsuUL_le (I := I) htM hbU)))
     rw [e, hcomm, mul_inv_cancel_right]

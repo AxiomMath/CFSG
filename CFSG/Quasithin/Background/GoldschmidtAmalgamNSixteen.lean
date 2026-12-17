@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
 public import CFSG.Quasithin.Background.F6GoldschmidtList
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,7 +33,7 @@ theorem exists_central_involution (h : IsGoldschmidtAmalgam G₁ G₂) {x : D} (
   have hchar := charTwo_left_of_four_le h hx (by omega)
   have hexp : ∀ q ∈ pCoreOf 2 G₁, q ^ 2 = 1 := fun q hq => sq_eq_one_of_mem_pCoreOf_left h hx hq
   have habel : ∀ a ∈ pCoreOf 2 G₁, ∀ b ∈ pCoreOf 2 G₁, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (hexp a ha) (hexp b hb) (hexp _ ((pCoreOf 2 G₁).mul_mem ha hb))
+    mul_comm_of_sq (hexp a ha) (hexp b hb) (hexp _ ((pCoreOf 2 G₁).mul_mem ha hb))
   obtain ⟨x₁, hx₁G, hx₁3⟩ := exists_orderOf_eq_three_left hT'
   have hx₁norm : ∀ q ∈ pCoreOf 2 G₁, x₁ * q * x₁⁻¹ ∈ pCoreOf 2 G₁ := fun q hq =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₁ hx₁G) q).mp hq
@@ -83,7 +89,7 @@ theorem exists_central_involution (h : IsGoldschmidtAmalgam G₁ G₂) {x : D} (
       apply hε1
       have := congrArg (fun z => g⁻¹ * z * g) h1
       simpa [mul_assoc] using this
-    rcases eq_one_or_eq_of_card_two hF hεF hε1 hvF with h1 | h1
+    rcases eq_one_or_eq_of_mem_of_card_eq_two hF hεF hε1 hvF with h1 | h1
     · exact absurd h1 hv1
     · exact h1
   have hεQ₂ : ε ∉ pCoreOf 2 G₂ := by
@@ -153,7 +159,7 @@ theorem exists_normal_complement_perm_four (h : IsGoldschmidtAmalgam G₁ G₂) 
     omega
   refine nonempty_mulEquiv_perm_four K (pCoreOf 2 G₁ ⊓ K) inf_le_right ?_ hV4
     (fun v hv => sq_eq_one_of_mem_pCoreOf_left h hx hv.1) ?_ hK24
-  · exact fun g hg => mem_normalizer_inf (le_normalizer_pCoreOf 2 G₁ (hKG hg))
+  · exact fun g hg => mem_normalizer_inf_of_mem (le_normalizer_pCoreOf 2 G₁ (hKG hg))
       (Subgroup.le_normalizer hg)
   · intro g hg hcomm
     have hgG : g ∈ G₁ := hKG hg
@@ -172,10 +178,6 @@ theorem exists_normal_complement_perm_four (h : IsGoldschmidtAmalgam G₁ G₂) 
           _ = q * g := by group
     exact ⟨hchar ⟨hgG, Subgroup.mem_centralizer_iff.mpr (fun q hq => (hcommQ q hq).symm)⟩, hg⟩
 
-theorem perm3_center_trivial : ∀ a : Equiv.Perm (Fin 3), (∀ c : Equiv.Perm (Fin 3), a * c = c * a) →
-    a = 1 := by
-  decide +kernel
-
 theorem isGoldCaseV_of_card_sixteen (h : IsGoldschmidtAmalgam G₁ G₂) {x : D}
     (hx : CentThree G₂ x) (hT : Nat.card ↥(G₁ ⊓ G₂) = 16) : IsGoldCaseV G₁ G₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -192,7 +194,7 @@ theorem isGoldCaseV_of_card_sixteen (h : IsGoldschmidtAmalgam G₁ G₂) {x : D}
     calc g * ε = g * ε * g⁻¹ * g := by group
       _ = ε * g := by rw [this]
   have hzε : ∀ z ∈ Subgroup.zpowers ε, z = 1 ∨ z = ε := fun z hz =>
-    eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hε2 hz
+    mem_zpowers_of_sq hε2 hz
   have hεord : orderOf ε = 2 := orderOf_eq_prime hε2 hε1
   have hZcard : Nat.card ↥(Subgroup.zpowers ε) = 2 := by rw [Nat.card_zpowers, hεord]
   have eZ : ↥(Subgroup.zpowers ε) ≃* Multiplicative (ZMod 2) :=
@@ -288,7 +290,7 @@ theorem isGoldCaseV_of_card_sixteen (h : IsGoldschmidtAmalgam G₁ G₂) {x : D}
     have hcen : ∀ b : ↥(Subgroup.zpowers ε ⊔ Subgroup.zpowers x), w' * b = b * w' :=
       fun b => Subtype.ext ((hA₂comm b b.2 w hwQ).symm)
     have h1 : eA w' = 1 := by
-      refine perm3_center_trivial _ (fun c => ?_)
+      refine perm_three_center _ (fun c => ?_)
       obtain ⟨b, rfl⟩ := eA.surjective c
       rw [← map_mul, ← map_mul, hcen b]
     have : w' = 1 := eA.injective (by rw [h1, map_one])

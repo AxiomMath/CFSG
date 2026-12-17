@@ -7,6 +7,16 @@ public import CFSG.LocalAnalysis.GH72.DDLocal
 public import CFSG.LocalAnalysis.GH72.GWTwoExtension
 public import CFSG.LocalAnalysis.GH72.RelativeZJAmbient
 public import CFSG.LocalAnalysis.GH72.Sec4Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -14,9 +24,7 @@ namespace CFSG.GH72
 
 open Subgroup CFSG.ABGLocalTools
 open CFSG.GorensteinWalter (twoResidualOf)
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm
-  card_sup_of_le_normalizer)
-open CFSG.CGT.Foote81L6.TStruct (IsFourIn comm_of_mul_self)
+open CFSG.CGT.Foote81L6.TStruct (IsFourIn)
 
 section Factor
 
@@ -55,7 +63,7 @@ theorem oddCore_eq_bot_of_isAStarFactor {L : Subgroup Y} (h : IsAStarFactor L) :
       rw [show (2 : ℕ) ^ 2 = Nat.card L by rw [IsKleinFour.card_four]; norm_num]
       exact Subgroup.card_subgroup_dvd_card _
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-    have hodd : Odd (Nat.card (CFSG.oddCore L)) := odd_card_oddCore
+    have hodd : Odd (Nat.card (CFSG.oddCore L)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
     rcases j with _ | j
     · simpa using hj
     · rw [hj] at hodd
@@ -67,16 +75,6 @@ theorem le_of_isKleinFour_of_isSylowOf {T F : Subgroup Y} (hV : IsKleinFour F)
   have := hV
   have hp : IsPGroup 2 F := IsPGroup.of_card (n := 2) (by rw [IsKleinFour.card_four]; norm_num)
   exact (h.eq_of_le inf_le_right le_rfl hp).le.trans inf_le_left
-
-omit [Finite Y] in
-theorem mem_of_pow_mem_of_pow_mem {H : Subgroup Y} {x : Y} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ H) (hb : x ^ b ∈ H) : x ∈ H := by
-  have h1 : ((Nat.gcd a b : ℕ) : ℤ) = a * Nat.gcdA a b + b * Nat.gcdB a b := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h1
-  have e : x = (x ^ a) ^ Nat.gcdA a b * (x ^ b) ^ Nat.gcdB a b := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h1, zpow_one]
-  rw [e]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
 
 omit [Finite Y] in
 theorem le_centralizer_of_le_normalizer_of_inf_eq_bot {K F₁ F₂ : Subgroup Y} (h₁ : F₁ ≤ K)
@@ -112,18 +110,11 @@ theorem le_normalizer_sup_of_forall {K B T₁ : Subgroup Y} (hT₁B : T₁ ≤ n
     K ≤ normalizer ((B ⊔ T₁ : Subgroup Y) : Set Y) := by
   rw [le_normalizer_iff]
   intro k hk l hl
-  obtain ⟨b, hb, s, hsT, rfl⟩ := (mem_sup_iff_of_le_normalizer hT₁B).1 hl
+  obtain ⟨b, hb, s, hsT, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hT₁B).1 hl
   obtain ⟨a, ha, a', ha', ha2, ha'2, rfl⟩ := hD₁.exists_mul_eq_of_mem hsT
   have e : k * (b * (a * a')) * k⁻¹ = k * b * k⁻¹ * (k * a * k⁻¹) * (k * a' * k⁻¹) := by group
   rw [e]
   exact mul_mem (mul_mem (hB k hk b hb) (hs k hk a ha ha2)) (hs k hk a' ha' ha'2)
-
-omit [Finite Y] in
-theorem isPGroup_zpowers_of_mul_self {x : Y} (hx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  rcases (Nat.dvd_prime Nat.prime_two).1
-      (orderOf_dvd_of_pow_eq_one (show x ^ 2 = 1 by rw [pow_two]; exact hx)) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem eq_one_of_conj_eq_mul {T₁ T₂ L : Subgroup Y} (hT₁₂ : T₁ ⊓ T₂ = ⊥)
     (hfus : ∀ x ∈ T₁ ⊔ T₂, ∀ y ∈ T₁ ⊔ T₂, orderOf x = 2 → IsConj x y →
@@ -154,7 +145,7 @@ theorem eq_one_of_conj_eq_mul {T₁ T₂ L : Subgroup Y} (hT₁₂ : T₁ ⊓ T�
     · rw [← hy, hs1, mul_one, mul_inv_cancel]
       exact one_mem _
     · have hs2' : orderOf s = 2 := orderOf_eq_prime (by rw [pow_two]; exact hs2) hs1
-      exact ((hfus s (mem_sup_left hs) _ (mul_mem (mem_sup_left hgx) (mem_sup_right hc)) hs2'
+      exact ((hfus s (Subgroup.mem_sup_left hs) _ (mul_mem (Subgroup.mem_sup_left hgx) (Subgroup.mem_sup_right hc)) hs2'
         (isConj_iff.2 ⟨g * k, hy⟩)).1).1 hs
   have hcT₁ : c ∈ T₁ := by
     have h1 := mul_mem (inv_mem hgx) hyT₁
@@ -196,10 +187,10 @@ theorem inf_twoResidualOf_le {J T₁ T₂ F₁ F₂ : Subgroup Y}
     hT.inf_of_le_normalizer hKJ le_normalizer_of_normal
   have hFK : F₁ ⊔ F₂ ≤ twoResidualOf ⊤ := sup_le hFK₁ hFK₂
   have hTKF : (T₁ ⊔ T₂) ⊓ twoResidualOf ⊤ ≤ F₁ ⊔ F₂ :=
-    le_of_isPGroup_of_odd_relIndex hFK (le_normalizer_sup hFN₁ hFN₂) hFodd inf_le_right
+    le_of_isPGroup_of_odd_relIndex hFK (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hFN₁ hFN₂) hFodd inf_le_right
       hTK.isPGroup
   have hWc : T₂ ⊓ F₂ ≤ normalizer ((T₁ ⊓ F₁ : Subgroup Y) : Set Y) :=
-    le_normalizer_of_comm fun x hx y hy =>
+    le_normalizer_of_elementwise_commute fun x hx y hy =>
       mem_centralizer_iff.1 (hTc (mem_inf.1 hy).1) x (mem_inf.1 hx).1
   have hWi : (T₁ ⊓ F₁) ⊓ (T₂ ⊓ F₂) = ⊥ := by
     rw [eq_bot_iff]
@@ -209,17 +200,17 @@ theorem inf_twoResidualOf_le {J T₁ T₂ F₁ F₂ : Subgroup Y}
     rwa [hT₁₂] at h
   have hWsyl : IsSylowOf 2 ((T₁ ⊓ F₁) ⊔ (T₂ ⊓ F₂)) (F₁ ⊔ F₂) := by
     refine isSylowOf_of_card (sup_le_sup inf_le_right inf_le_right) ?_
-    rw [card_sup_of_le_normalizer hWc hWi, hW₁.card_eq, hW₂.card_eq,
-      card_sup_of_le_normalizer (hFK₂.trans hFN₁) hF₁₂, ← pow_add,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+    rw [inv_card_sup hWc hWi, hW₁.card_eq, hW₂.card_eq,
+      inv_card_sup (hFK₂.trans hFN₁) hF₁₂, ← pow_add,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
   have hW : (T₁ ⊔ T₂) ⊓ twoResidualOf ⊤ = (T₁ ⊓ F₁) ⊔ (T₂ ⊓ F₂) :=
     hWsyl.eq_of_le (le_inf (sup_le_sup inf_le_left inf_le_left)
       (sup_le (inf_le_right.trans hFK₁) (inf_le_right.trans hFK₂))) hTKF hTK.isPGroup
   intro x hx
   have hxW : x ∈ (T₁ ⊓ F₁) ⊔ (T₂ ⊓ F₂) := by
     rw [← hW]
-    exact mem_inf.2 ⟨mem_sup_left (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hWc).1 hxW
+    exact mem_inf.2 ⟨Subgroup.mem_sup_left (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩
+  obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hWc).1 hxW
   have hb1 : b = 1 := by
     have hbT₁ : b ∈ T₁ := by
       have h := mul_mem (inv_mem (mem_inf.1 ha).1) (mem_inf.1 hx).1
@@ -238,7 +229,7 @@ theorem le_normalizer_of_isAStarFactor {T₁ T₂ F₁ : Subgroup Y}
   have hKn : (twoResidualOf (⊤ : Subgroup Y)).Normal := twoResidualOf_top_normal
   have hTT₁ : T₁ ⊔ T₂ ≤ normalizer (T₁ : Set Y) :=
     sup_le le_normalizer
-      (le_normalizer_of_comm fun x hx y hy => mem_centralizer_iff.1 (hTc hy) x hx)
+      (le_normalizer_of_elementwise_commute fun x hx y hy => mem_centralizer_iff.1 (hTc hy) x hx)
   have hconj : ∀ t ∈ T₁ ⊔ T₂, ∀ w ∈ T₁ ⊓ F₁, t * w * t⁻¹ ∈ F₁ := fun t ht w hw =>
     hTK₁ (mem_inf.2 ⟨(mem_normalizer_iff.1 (hTT₁ ht) w).1 (mem_inf.1 hw).1,
       hKn.conj_mem w (hFK₁ (mem_inf.1 hw).2) t⟩)
@@ -300,9 +291,9 @@ theorem le_centralizer_of_fusion {J T₁ T₂ F₁ : Subgroup Y} (hT : IsSylowOf
     hW₁.eq_of_le (inf_le_inf_right _ le_sup_left) inf_le_right (hTp.to_le inf_le_left)
   apply hD₂.le_of_forall_involution
   intro t htT ht2
-  have htT' : t ∈ T₁ ⊔ T₂ := mem_sup_right htT
+  have htT' : t ∈ T₁ ⊔ T₂ := Subgroup.mem_sup_right htT
   have hzN : zpowers t ≤ normalizer ((T₁ ⊓ F₁ : Subgroup Y) : Set Y) :=
-    le_normalizer_of_comm fun x hx y hy => by
+    le_normalizer_of_elementwise_commute fun x hx y hy => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hy
       exact Commute.zpow_right (mem_centralizer_iff.1 (hTc htT) x (mem_inf.1 hx).1) n
   have hRT : (T₁ ⊓ F₁) ⊔ zpowers t ≤ T₁ ⊔ T₂ :=
@@ -313,11 +304,11 @@ theorem le_centralizer_of_fusion {J T₁ T₂ F₁ : Subgroup Y} (hT : IsSylowOf
     isSylowOf_sup_of_le_normalizer (hRT.trans hTN) (hTp.to_le hRT) (by rw [hRF]; exact hW₁)
   rw [← sup_assoc, sup_eq_left.2 (inf_le_right : T₁ ⊓ F₁ ≤ F₁)] at hRsyl
   have hiso : IsIsolatedIn (F₁ ⊔ zpowers t) t := by
-    refine isIsolatedIn_of_forall_conj_mem hRsyl (mem_sup_right (mem_zpowers t)) ht2 ?_
+    refine isIsolatedIn_of_forall_conj_mem hRsyl (Subgroup.mem_sup_right (mem_zpowers t)) ht2 ?_
     intro k _ hkR
     have hyT₂ : k * t * k⁻¹ ∈ T₂ :=
       ((hfus t htT' _ (hRT hkR) ht2 (isConj_iff.2 ⟨k, rfl⟩)).2).1 htT
-    obtain ⟨w, hw, z, hz, hwz⟩ := (mem_sup_iff_of_le_normalizer hzN).1 hkR
+    obtain ⟨w, hw, z, hz, hwz⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzN).1 hkR
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hz
     have hw1 : w = 1 := by
       have hwT₂ : w ∈ T₂ := by
@@ -331,7 +322,7 @@ theorem le_centralizer_of_fusion {J T₁ T₂ F₁ : Subgroup Y} (hT : IsSylowOf
     rcases Int.emod_two_eq_zero_or_one n with h0 | h1
     · exfalso
       rw [key, h0, zpow_zero] at hwz
-      have h := orderOf_conj_eq k t
+      have h := Monster.GMS.orderOf_conj_aux k t
       rw [hwz, orderOf_one, ht2] at h
       norm_num at h
     · rw [hwz, key, h1, zpow_one]
@@ -355,12 +346,12 @@ theorem isPGroup_inf_centralizer (hO : CFSG.oddCore Y = ⊥) {J T F₁ F₂ : Su
     inf_le_left.trans (inf_le_left.trans hKJ)
   have hJZ : J ≤ normalizer ((twoResidualOf ⊤ ⊓ centralizer (F₁ : Set Y) ⊓
       centralizer (F₂ : Set Y) : Subgroup Y) : Set Y) := fun g hg =>
-    mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem ((le_normalizer_of_normal : J ≤ _) hg)
-      (mem_normalizer_centralizer_of_mem (hJN₁ hg))) (mem_normalizer_centralizer_of_mem (hJN₂ hg))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ((le_normalizer_of_normal : J ≤ _) hg)
+      (mem_normalizer_centralizer_of_mem_normalizer (hJN₁ hg))) (mem_normalizer_centralizer_of_mem_normalizer (hJN₂ hg))
   have hP := hT.inf_of_le_normalizer hZJ hJZ
   have hPF : T ⊓ (twoResidualOf ⊤ ⊓ centralizer (F₁ : Set Y) ⊓ centralizer (F₂ : Set Y)) ≤
       F₁ ⊔ F₂ :=
-    le_of_isPGroup_of_odd_relIndex (sup_le hFK₁ hFK₂) (le_normalizer_sup hFN₁ hFN₂) hFodd
+    le_of_isPGroup_of_odd_relIndex (sup_le hFK₁ hFK₂) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hFN₁ hFN₂) hFodd
       (inf_le_right.trans (inf_le_left.trans inf_le_left)) hP.isPGroup
   exact isPGroup_of_isSylowOf_le_centralizer hO hKJ hJZ hP (hPF.trans (sup_le
     (le_centralizer_iff.1 (inf_le_left.trans inf_le_right)) (le_centralizer_iff.1 inf_le_right)))
@@ -376,10 +367,10 @@ theorem exists_mul_of_mem_inf_centralizer {F₁ F₂ : Subgroup Y}
     {z : Y} (hz : z ∈ twoResidualOf ⊤ ⊓ centralizer (F₁ : Set Y) ⊓ centralizer (F₂ : Set Y)) :
     ∃ f ∈ F₁, ∃ c ∈ F₂ ⊓ centralizer (F₂ : Set Y), z = f * c := by
   have hzF : z ∈ F₁ ⊔ F₂ :=
-    le_of_isPGroup_of_odd_relIndex (sup_le hFK₁ hFK₂) (le_normalizer_sup hFN₁ hFN₂) hFodd
+    le_of_isPGroup_of_odd_relIndex (sup_le hFK₁ hFK₂) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hFN₁ hFN₂) hFodd
       ((zpowers_le.2 hz).trans (inf_le_left.trans inf_le_left)) (hZ.to_le (zpowers_le.2 hz))
       (mem_zpowers z)
-  obtain ⟨f, hf, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer (hFK₂.trans hFN₁)).1 hzF
+  obtain ⟨f, hf, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hFK₂.trans hFN₁)).1 hzF
   refine ⟨f, hf, c, mem_inf.2 ⟨hc, ?_⟩, rfl⟩
   have h := mul_mem (inv_mem (hF₁₂c hf)) (mem_inf.1 hz).2
   rwa [inv_mul_cancel_left] at h
@@ -418,21 +409,21 @@ theorem exists_factor_of_isL2OrA7
   have hLc : F₁ ⊔ T₁ ≤ centralizer (F₂ : Set Y) := sup_le hF₁₂c hT₁C
   have hJL : J ≤ normalizer ((F₁ ⊔ T₁ : Subgroup Y) : Set Y) := by
     refine (le_sup_twoResidualOf_of_isSylowOf hT).trans (sup_le ?_ ?_)
-    · exact le_normalizer_sup (hT.le.trans hJN₁) (sup_le le_normalizer
-        (le_normalizer_of_comm fun x hx y hy => mem_centralizer_iff.1 (hTc hy) x hx))
+    · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hT.le.trans hJN₁) (sup_le le_normalizer
+        (le_normalizer_of_elementwise_commute fun x hx y hy => mem_centralizer_iff.1 (hTc hy) x hx))
     · refine le_normalizer_sup_of_forall hT₁N hD₁
-        (fun k hk b hb => mem_sup_left ((mem_normalizer_iff.1 (hJN₁ (hKJ hk)) b).1 hb)) ?_
+        (fun k hk b hb => Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hJN₁ (hKJ hk)) b).1 hb)) ?_
       intro k hk s hs hs2
       have hcomm := commutator_le_sup_inf_centralizer_of_isL2OrA7 (hFK₁.trans hKJ) hJN₁ hL₁
           (commutator_mem_commutator (hKJ hk) (hT₁J hs))
       rw [commutatorElement_def] at hcomm
       obtain ⟨f, hf, c', hc', hfc⟩ :=
-        (mem_sup_iff_of_le_normalizer (inf_le_left.trans hJN₁)).1 hcomm
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (inf_le_left.trans hJN₁)).1 hcomm
       have hcK : k * s * k⁻¹ * s⁻¹ ∈ twoResidualOf (⊤ : Subgroup Y) := by
         have h := mul_mem hk (hKn.conj_mem k⁻¹ (inv_mem hk) s)
         rwa [show k * (s * k⁻¹ * s⁻¹) = k * s * k⁻¹ * s⁻¹ by group] at h
       have hcC₂ : k * s * k⁻¹ * s⁻¹ ∈ centralizer (F₂ : Set Y) :=
-        mul_mem ((mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem (hJN₂ (hKJ hk))) s).1
+        mul_mem ((mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hJN₂ (hKJ hk))) s).1
           (hT₁C hs)) (inv_mem (hT₁C hs))
       have e : c' = f⁻¹ * (k * s * k⁻¹ * s⁻¹) := by rw [hfc]; group
       have hc'Z : c' ∈ twoResidualOf ⊤ ⊓ centralizer (F₁ : Set Y) ⊓ centralizer (F₂ : Set Y) :=
@@ -440,7 +431,7 @@ theorem exists_factor_of_isL2OrA7
           (mem_inf.1 hc').2⟩, by rw [e]; exact mul_mem (inv_mem (hF₁₂c hf)) hcC₂⟩
       obtain ⟨f₁, hf₁, c, hc, rfl⟩ := hZdec c' hc'Z
       exact conj_mem_of_commutator_mem hT₁₂ hfus hLsyl hLc hZj hs hs2
-        (mem_sup_left (mul_mem hf hf₁)) hc (by rw [hfc, mul_assoc])
+        (Subgroup.mem_sup_left (mul_mem hf hf₁)) hc (by rw [hfc, mul_assoc])
   have hLN : F₁ ⊔ T₁ ≤ normalizer (F₁ : Set Y) := sup_le le_normalizer hT₁N
   have : (F₁.subgroupOf (F₁ ⊔ T₁)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_left).2 hLN
@@ -449,9 +440,9 @@ theorem exists_factor_of_isL2OrA7
   have h2 : IsPGroup 2 (↥(F₁ ⊔ T₁) ⧸ F₁.subgroupOf (F₁ ⊔ T₁)) := by
     intro q
     obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨f, hf, s, hs, rfl⟩ := (mem_sup_iff_of_le_normalizer hT₁N).1 hl
+    obtain ⟨f, hf, s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hT₁N).1 hl
     have e : (QuotientGroup.mk ⟨f * s, hl⟩ : ↥(F₁ ⊔ T₁) ⧸ F₁.subgroupOf (F₁ ⊔ T₁)) =
-        QuotientGroup.mk ⟨s, mem_sup_right hs⟩ := by
+        QuotientGroup.mk ⟨s, Subgroup.mem_sup_right hs⟩ := by
       rw [QuotientGroup.eq, mem_subgroupOf]
       show (f * s)⁻¹ * s ∈ F₁
       have h := (mem_normalizer_iff.1 (inv_mem (hT₁N hs)) f⁻¹).1 (inv_mem hf)
@@ -460,7 +451,7 @@ theorem exists_factor_of_isL2OrA7
     obtain ⟨n, hn⟩ := hT₁p ⟨s, hs⟩
     refine ⟨n, ?_⟩
     rw [← QuotientGroup.mk_pow]
-    have h1 : (⟨s, mem_sup_right hs⟩ : ↥(F₁ ⊔ T₁)) ^ 2 ^ n = 1 :=
+    have h1 : (⟨s, Subgroup.mem_sup_right hs⟩ : ↥(F₁ ⊔ T₁)) ^ 2 ^ n = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hn)
     rw [h1, QuotientGroup.mk_one]
   exact ⟨F₁ ⊔ T₁, le_sup_right, sup_le (hFK₁.trans hKJ) hT₁J, hJL, hLsyl,
@@ -496,7 +487,7 @@ theorem exists_factor_of_four
   have hF₁2 : ∀ x ∈ F₁, x * x = 1 := fun x hx =>
     congrArg Subtype.val (IsKleinFour.mul_self (⟨x, hx⟩ : F₁))
   have hF₁c : F₁ ≤ centralizer (F₁ : Set Y) := fun x hx =>
-    mem_centralizer_iff.2 fun y hy => comm_of_mul_self hF₁2 hy hx
+    mem_centralizer_iff.2 fun y hy => comm_of_sq hF₁2 hy hx
   have hfour : IsFourIn T₁ F₁ := ⟨hF₁T₁, hF₁2, IsKleinFour.card_four (G := ↥F₁)⟩
   have hCT : T₁ ⊓ centralizer (F₁ : Set Y) = F₁ := hD₁.inf_centralizer_four hfour
   have hF₂₁c : F₂ ≤ centralizer (F₁ : Set Y) := le_centralizer_iff.1 hF₁₂c
@@ -505,7 +496,7 @@ theorem exists_factor_of_four
     mem_inf.2 ⟨by
         have h := mul_mem hk (hKn.conj_mem k⁻¹ (inv_mem hk) s)
         rwa [show k * (s * k⁻¹ * s⁻¹) = k * s * k⁻¹ * s⁻¹ by group] at h,
-      mul_mem ((mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem (hJN₂ (hKJ hk))) s).1
+      mul_mem ((mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hJN₂ (hKJ hk))) s).1
         (hT₁C hs)) (inv_mem (hT₁C hs))⟩
   obtain ⟨u, huK, hu1⟩ : ∃ u ∈ twoResidualOf (⊤ : Subgroup Y), u ∉ centralizer (F₁ : Set Y) := by
     by_contra h
@@ -517,7 +508,7 @@ theorem exists_factor_of_four
       rw [hb, card_bot] at h4
       omega
     · exact hf1 (hNI f (mem_inf.2 ⟨hFK₁ hf, hFC hf⟩) (hF₁2 f hf))
-  obtain ⟨τ, hτT, hτK⟩ := IsConcreteLE.not_le_iff_exists.1 hTK
+  obtain ⟨τ, hτT, hτK⟩ := not_le_iff_exists_mem_notMem.1 hTK
   have hτ1 : τ ∉ centralizer (F₁ : Set Y) := fun h => hτK (hFK₁ (by
     rw [← hCT]
     exact mem_inf.2 ⟨hτT, h⟩))
@@ -528,14 +519,14 @@ theorem exists_factor_of_four
   have hw1 : u * τ * u⁻¹ * τ⁻¹ ∉ centralizer (F₁ : Set Y) :=
     commutator_not_mem_centralizer (hKN huK) hτN (pow_three_mem_centralizer hKN huK) hu1 hτ2 hτ1
   have hwKC := hcomm u huK τ hτT
-  obtain ⟨m, hm⟩ := exists_odd_orderOf_pow (u * τ * u⁻¹ * τ⁻¹)
+  obtain ⟨m, hm⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd (u * τ * u⁻¹ * τ⁻¹)
   set v := (u * τ * u⁻¹ * τ⁻¹) ^ 2 ^ m with hv
   have hvKC : v ∈ twoResidualOf ⊤ ⊓ centralizer (F₂ : Set Y) := pow_mem hwKC _
   have hvK : v ∈ twoResidualOf (⊤ : Subgroup Y) := (mem_inf.1 hvKC).1
   have hvC₂ : v ∈ centralizer (F₂ : Set Y) := (mem_inf.1 hvKC).2
   have hvN : v ∈ normalizer (F₁ : Set Y) := hKN hvK
   have hv3 : v ^ 3 ∈ centralizer (F₁ : Set Y) := pow_three_mem_centralizer hKN hvK
-  have hv1 : v ∉ centralizer (F₁ : Set Y) := fun h => hw1 (mem_of_pow_mem_of_pow_mem
+  have hv1 : v ∉ centralizer (F₁ : Set Y) := fun h => hw1 (mem_of_pow_mem_of_coprime_GB1
     (Nat.Coprime.pow_right m (by norm_num : Nat.Coprime 3 2))
     (pow_three_mem_centralizer hKN (mem_inf.1 hwKC).1) h)
   have hV0 : ∀ y ∈ zpowers v, y ∈ centralizer (F₁ : Set Y) → y = 1 := by
@@ -562,9 +553,9 @@ theorem exists_factor_of_four
   have hBC₂ : F₁ ⊔ zpowers v ≤ centralizer (F₂ : Set Y) := sup_le hF₁₂c (zpowers_le.2 hvC₂)
   have hB2 : ∀ y ∈ F₁ ⊔ zpowers v, ∀ k : ℕ, y ^ 2 ^ k = 1 → y ∈ F₁ := by
     intro y hy k hyk
-    obtain ⟨f, hf, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer hzN).1 hy
+    obtain ⟨f, hf, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzN).1 hy
     have hyC : f * z ∈ centralizer (F₁ : Set Y) :=
-      mem_of_pow_mem_of_pow_mem (by norm_num : Nat.Coprime 2 3)
+      mem_of_pow_mem_of_coprime_GB1 (by norm_num : Nat.Coprime 2 3)
         (sq_mem_centralizer_of_pow_eq_one (hKN (hBK hy)) hyk)
         (pow_three_mem_centralizer hKN (hBK hy))
     have hzC : z ∈ centralizer (F₁ : Set Y) := by
@@ -574,7 +565,7 @@ theorem exists_factor_of_four
     exact hf
   have hBF₂ : ∀ y ∈ F₁ ⊔ zpowers v, y ∈ F₂ → y = 1 := by
     intro y hy hyF
-    obtain ⟨f, hf, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer hzN).1 hy
+    obtain ⟨f, hf, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzN).1 hy
     have hzC : z ∈ centralizer (F₁ : Set Y) := by
       have h := mul_mem (inv_mem (hF₁c hf)) (hF₂₁c hyF)
       rwa [inv_mul_cancel_left] at h
@@ -593,7 +584,7 @@ theorem exists_factor_of_four
       show f * v ^ e * c = c * (f * v ^ e)
       rw [mul_assoc, ← hcv, ← mul_assoc, hcf, mul_assoc]
     have hb : f * v ^ e ∈ F₁ ⊔ zpowers v :=
-      mul_mem (mem_sup_left hf) (mem_sup_right (pow_mem (mem_zpowers v) e))
+      mul_mem (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_right (pow_mem (mem_zpowers v) e))
     have hxN : (f * v ^ e * c) ^ orderOf (f * c * v ^ e) = 1 := by
       rw [← hx']
       exact pow_orderOf_eq_one _
@@ -609,25 +600,25 @@ theorem exists_factor_of_four
   have hJB : J ≤ normalizer ((F₁ ⊔ zpowers v : Subgroup Y) : Set Y) := by
     rw [le_normalizer_iff]
     intro g hg y hy
-    obtain ⟨f, hf, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer hzN).1 hy
+    obtain ⟨f, hf, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzN).1 hy
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hz
     have hgv : g * v * g⁻¹ ∈ F₁ ⊔ zpowers v := by
       refine hodd _ (mem_inf.2 ⟨hKn.conj_mem v hvK g, (mem_normalizer_iff.1
-        (mem_normalizer_centralizer_of_mem (hJN₂ hg)) v).1 hvC₂⟩) ?_
-      rw [orderOf_conj_eq]
+        (mem_normalizer_centralizer_of_mem_normalizer (hJN₂ hg)) v).1 hvC₂⟩) ?_
+      rw [Monster.GMS.orderOf_conj_aux]
       exact hm
     have e : g * (f * v ^ i) * g⁻¹ = g * f * g⁻¹ * (g * v * g⁻¹) ^ i := by
       rw [conj_zpow]
       group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 (hJN₁ hg) f).1 hf)) (zpow_mem hgv i)
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hJN₁ hg) f).1 hf)) (zpow_mem hgv i)
   have hT₁B : T₁ ≤ normalizer ((F₁ ⊔ zpowers v : Subgroup Y) : Set Y) := hT₁J.trans hJB
   have hF₁z : F₁ ⊓ zpowers v = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
     exact (mem_bot).2 (hV0 y (mem_inf.1 hy).2 (hF₁c (mem_inf.1 hy).1))
   have hBcard : Nat.card (F₁ ⊔ zpowers v : Subgroup Y) = 12 := by
-    rw [card_sup_of_le_normalizer hzN hF₁z, IsKleinFour.card_four (G := ↥F₁), Nat.card_zpowers, hvo]
+    rw [inv_card_sup hzN hF₁z, IsKleinFour.card_four (G := ↥F₁), Nat.card_zpowers, hvo]
   have hT₁B' : T₁ ⊓ (F₁ ⊔ zpowers v) = F₁ := le_antisymm (fun y hy => by
       obtain ⟨k, hk⟩ := hT₁p ⟨y, (mem_inf.1 hy).1⟩
       exact hB2 y (mem_inf.1 hy).2 k (by simpa using congrArg Subtype.val hk))
@@ -663,16 +654,16 @@ theorem exists_factor_of_four
   have hLC₂ : (F₁ ⊔ zpowers v) ⊔ T₁ ≤ centralizer (F₂ : Set Y) := sup_le hBC₂ hT₁C
   have hJL : J ≤ normalizer (((F₁ ⊔ zpowers v) ⊔ T₁ : Subgroup Y) : Set Y) := by
     refine (le_sup_twoResidualOf_of_isSylowOf hT).trans (sup_le ?_ ?_)
-    · exact le_normalizer_sup (hT.le.trans hJB) (sup_le le_normalizer
-        (le_normalizer_of_comm fun x hx y hy => mem_centralizer_iff.1 (hTc hy) x hx))
+    · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hT.le.trans hJB) (sup_le le_normalizer
+        (le_normalizer_of_elementwise_commute fun x hx y hy => mem_centralizer_iff.1 (hTc hy) x hx))
     · refine le_normalizer_sup_of_forall hT₁B hD₁
-        (fun k hk b hb => mem_sup_left ((mem_normalizer_iff.1 (hJB (hKJ hk)) b).1 hb)) ?_
+        (fun k hk b hb => Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hJB (hKJ hk)) b).1 hb)) ?_
       intro k hk s hs hs2
       obtain ⟨e, f, hf, c, hc, hfc⟩ := hdec _ (hcomm k hk s hs)
       have hcv : c * v ^ e = v ^ e * c :=
         mem_centralizer_iff.1 (pow_mem hvC₂ e) c (mem_inf.1 hc).1
       exact conj_mem_of_commutator_mem hT₁₂ hfus hLsyl hLC₂ hZj hs hs2
-        (mem_sup_left (mul_mem (mem_sup_left hf) (mem_sup_right (pow_mem (mem_zpowers v) e)))) hc
+        (Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_right (pow_mem (mem_zpowers v) e)))) hc
         (by rw [hfc, mul_assoc f c, hcv, ← mul_assoc])
   have hOL : CFSG.oddCore ((F₁ ⊔ zpowers v) ⊔ T₁ : Subgroup Y) = ⊥ := by
     have hO' : O ((F₁ ⊔ zpowers v) ⊔ T₁) = ⊥ :=

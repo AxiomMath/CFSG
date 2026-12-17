@@ -21,13 +21,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal CFSG.LieType
 open CFSG.Open CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem asmComp_not_isSolvable_of_isQuasisimple {C : Type*} [Group C]
-    (hQ : CFSG.IsQuasisimple C) : ¬ Group.IsSolvable C := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : IsSimpleGroup (C ⧸ Subgroup.center C) := hsimple
-  have : Nontrivial C := (QuotientGroup.mk_surjective (s := Subgroup.center C)).nontrivial
-  exact Group.IsPerfect.not_isSolvable C
-
 private theorem asmComp_a_eq_corootPair
     {L : Type} [Field L] [IsAlgClosed L] {t : StatedLieTag} {n f p : ℕ}
     {Bs : Subgroup (GGAutU t n f)}
@@ -149,7 +142,7 @@ theorem ggClauseComp_of_langData
           ↥(rationalComponent B.setup.ρ B.setup.Γ (rootCharHom (B.a b)) i) :=
         LangRat.isSolvable_rationalComponent_of_latSolv B.setup B.q_eq hp hpL
           (ggLangPerm B.rank_eq π) B.ε B.ε_cases hpε hρ (B.a_torus b) (hap b) i hs
-      exact asmComp_not_isSolvable_of_isQuasisimple hq hsolv
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq hsolv
     · intro b'
       exact ggLang_mem_centralizer_rationalComponent_iff B hp hp2 hZ i hq b'
     · intro x hx

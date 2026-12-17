@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Chev
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LUSa
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -24,7 +28,7 @@ theorem noA5ONAt_of_lie {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (idx : ValidLieTypeIndex) (h2 : lieIndexChar idx.1 ≠ 2)
     (h5 : lieIndexChar idx.1 ≠ 5) (he : Nonempty (S ≃* (TauCeti.CFSGIndex.lie idx).Group))
     (β : MulAut S) (hβ : β ^ 3 = 1) : NoA5ONAt β :=
-  noA5ONAt_of_data (fun J hJ => (lieComp_holds S hs hna idx he β hβ J hJ).1)
+  noA5ONAt_of_data (fun J hJ => (LocalAnalysis.GLTheoremA.lieComp_holds S hs hna idx he β hβ J hJ).1)
     (not_isChevSimple_alt5 lieOrderBridge_holds h2 h5) (not_isChevSimple_ON lieOrderBridge_holds)
     three_dvd_card_ON
 
@@ -80,15 +84,6 @@ theorem kH1_nine_SU4 : RowOf427 (projSU 4 3 1) := by
   exact rowOf427_of_lie ⟨_, hv⟩ (by simp [lieIndexChar]) (by simp [lieIndexChar])
     ⟨(Census.typeTwistedAGroupEquivProjSU 3 ⟨3, 1, Fact.out, Nat.one_pos⟩ hv).symm⟩
 
-theorem seven_le_of_ne_five {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp5 : p ≠ 5) : 7 ≤ p := by
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    exact absurd hp (by decide)
-  have h6 : p ≠ 6 := by
-    rintro rfl
-    exact absurd hp (by decide)
-  omega
-
 theorem kH1_one_of (p e : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 ≤ e) (hp5 : p ≠ 5)
     (h9 : ¬ (p = 3 ∧ e ≤ 2)) : RowOf427 (projSL 2 (GaloisField p e)) := by
   have hq : 7 ≤ p ^ e := by
@@ -101,7 +96,7 @@ theorem kH1_one_of (p e : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 ≤ e) (hp
       have he3 : 3 ≤ e := by omega
       calc 7 ≤ 3 ^ 3 := by norm_num
         _ ≤ 3 ^ e := Nat.pow_le_pow_right (by norm_num) he3
-    · exact (seven_le_of_ne_five hp (by omega) hp5).trans (Nat.le_self_pow (by omega) p)
+    · exact (seven_le_of_prime hp (by omega) hp5).trans (Nat.le_self_pow (by omega) p)
   have h9' : p ^ e ≠ 9 := by
     intro h
     have hp := (Fact.out : p.Prime)

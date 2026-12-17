@@ -59,12 +59,8 @@ theorem isSubnormal_orbGrp (hcl : ConjInvariant Φ) {K : Subgroup Q} (hK : K ∈
 
 theorem isSubnormal_orbGrp' (hcl : ConjInvariant Φ) {K : Subgroup Q} (hK : K ∈ Φ) :
     (orbGrp Φ K).IsSubnormal :=
-  CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+  IsSubnormal.mathlib
     (isSubnormal_orbGrp hcl hK) Subgroup.IsSubnormal.top
-
-theorem conjSub_eq_of_forall_commute {d : Q} {A : Subgroup Q} (h : ∀ a ∈ A, d * a = a * d) :
-    conjSub d A = A :=
-  Lemma52Proof.conjSub_eq_of_centralizes h
 
 theorem exists_orbGrp_conj (hcl : ConjInvariant Φ) {K : Subgroup Q} (hK : K ∈ Φ)
     (hcomm : ∀ J ∈ Φ, (¬ ∃ g ∈ omegaGen Φ, conjSub g K = J) →
@@ -79,7 +75,7 @@ theorem exists_orbGrp_conj (hcl : ConjInvariant Φ) {K : Subgroup Q} (hK : K ∈
     · obtain ⟨g', hg', rfl⟩ := hc
       have hxX : x ∈ orbGrp Φ K := conjSub_le_orbGrp K ⟨g', hg'⟩ hx
       exact ⟨x * h, (orbGrp Φ K).mul_mem hxX hh, (conjSub_mul x h K).symm⟩
-    · refine ⟨h, hh, conjSub_eq_of_forall_commute fun b hb => ?_⟩
+    · refine ⟨h, hh, AscL62.conjSub_eq_of_centralizes fun b hb => ?_⟩
       exact hcomm J hJ hc h (hXQ hh) x hx b hb
   have hP : P g := by
     have hg' : g ∈ ⨆ L : {L : Subgroup Q // L ∈ Φ}, (L : Subgroup Q) := by
@@ -154,17 +150,6 @@ theorem le_orbGrp_of_moves (hcl : ConjInvariant Φ) {K : Subgroup Q} (hK : K ∈
     rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
     exact hne hc.symm
 
-omit [Finite Q] in
-theorem exists_ne_of_isComponent {L : Subgroup Q} (hL : IsComponent L) :
-    ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hL.1.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, a.2, b, b.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext h
-
 theorem commute_conj_of_not_conj (h4 : Thm4RBelow r n) (h : TypeRFam r Φ)
     (hO : classicalInvolutionOddCore Q = ⊥) (hn : Nat.card Q < n) {K : Subgroup Q}
     (hK : K ∈ Φ) : ∀ J ∈ Φ, (¬ ∃ g ∈ omegaGen Φ, conjSub g K = J) →
@@ -199,7 +184,7 @@ theorem exists_conj_of_moves (h4 : Thm4RBelow r n) (h : TypeRFam r Φ)
       refine hc ⟨(g' : Q)⁻¹ * (k * g), (omegaGen Φ).mul_mem ((omegaGen Φ).inv_mem g'.2)
         ((omegaGen Φ).mul_mem hk g.2), ?_⟩
       rw [conjSub_mul, conjSub_mul, e, conjSub_inv_conjSub]
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_ne_of_isComponent hL
+    obtain ⟨a, ha, b, hb, hab⟩ := OddStandard.AltStdSec.exists_not_comm_of_isComponent hL
     have hLK := le_orbGrp_of_moves hcl hK hL hKm
     have hLJ := le_orbGrp_of_moves hcl hJ hL hJm
     exact hab (Subgroup.mem_centralizer_iff.mp (hXX (hLK ha)) b (hLJ hb)).symm

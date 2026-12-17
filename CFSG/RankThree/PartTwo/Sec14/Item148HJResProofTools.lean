@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.RankThree.PartOne.MultRes.ON
 import CFSG.Sporadic.ON.Simple
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -56,15 +57,6 @@ theorem pCore_two_eq_theta {K : Type*} [Group K] [Finite K]
       (Nat.prime_three.dvd_of_dvd_pow h3)
     omega
 
-theorem not_sq_dvd_sixty {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 60 := by
-  intro hd
-  have hle : p ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) hd
-  have hp8 : p < 8 := by
-    by_contra h
-    have : 8 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left (not_lt.mp h) 2
-    omega
-  interval_cases p <;> revert hp hp2 hd <;> norm_num
-
 theorem a5Type_of_central {K : Type*} [Group K] [Finite K] [Group.IsPerfect K]
     (hθc : aschbacherSolvableCore 3 K ≤ Subgroup.center K)
     (hA5 : Nonempty (K ⧸ aschbacherSolvableCore 3 K ≃* alternatingGroup (Fin 5))) :
@@ -93,34 +85,6 @@ theorem a5Type_of_central {K : Type*} [Group K] [Finite K] [Group.IsPerfect K]
   have hq : IsQuasisimple (K ⧸ θ) := CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm hA5q
   exact (CFSG.LocalCores.isQuasisimple_iff_of_surjective inferInstance (QuotientGroup.mk' θ)
     (QuotientGroup.mk'_surjective θ) (by rwa [QuotientGroup.ker_mk'])).mpr hq
-
-theorem not_sq_dvd_card_ON {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp7 : p ≠ 7) :
-    ¬ p ^ 2 ∣ 460815505920 := by
-  intro hd
-  have hpN : p ∣ 460815505920 := (dvd_pow_self p two_ne_zero).trans hd
-  by_cases h5 : p = 5
-  · subst h5; norm_num at hd
-  by_cases h11 : p = 11
-  · subst h11; norm_num at hd
-  by_cases h19 : p = 19
-  · subst h19; norm_num at hd
-  by_cases h31 : p = 31
-  · subst h31; norm_num at hd
-  have hc : ∀ q : ℕ, q.Prime → q ≠ p → Nat.Coprime p q := fun q hq hqp =>
-    (Nat.coprime_primes hp hq).mpr (Ne.symm hqp)
-  have hcop : Nat.Coprime p (2 ^ 9 * 3 ^ 4 * 5 * 7 ^ 3 * 11 * 19 * 31) := by
-    refine Nat.Coprime.mul_right (Nat.Coprime.mul_right (Nat.Coprime.mul_right
-      (Nat.Coprime.mul_right (Nat.Coprime.mul_right (Nat.Coprime.mul_right ?_ ?_) ?_) ?_) ?_) ?_)
-      ?_
-    · exact Nat.Coprime.pow_right _ (hc 2 Nat.prime_two (by omega))
-    · exact Nat.Coprime.pow_right _ (hc 3 Nat.prime_three (by omega))
-    · exact hc 5 (by norm_num) (Ne.symm h5)
-    · exact Nat.Coprime.pow_right _ (hc 7 (by norm_num) (Ne.symm hp7))
-    · exact hc 11 (by norm_num) (Ne.symm h11)
-    · exact hc 19 (by norm_num) (Ne.symm h19)
-    · exact hc 31 (by norm_num) (Ne.symm h31)
-  have h1 := Nat.Coprime.eq_one_of_dvd hcop (by norm_num at hpN ⊢; exact hpN)
-  exact hp.one_lt.ne' h1
 
 theorem not_dvd_card_center_of_ON
     {K : Type} [Group K] [Finite K] [Group.IsPerfect K]

@@ -342,7 +342,7 @@ theorem e8LineP_le_langModel (hK : Nat.card K = 2)
     (Fr := iterateFrobenius (e8LangField K) 2 1)
     (fun c => by rw [iterateFrobenius_def, hK, pow_one]) (e8LangG0_mem hω)
     (frob_e8LangG0 hK hω) ?_
-  exact fun x hx => ⟨rootSpan_le_adjointGroup' _ hx.1, hx.2⟩
+  exact fun x hx => ⟨HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hx.1, hx.2⟩
 
 theorem finite_isQuasisimple_e8LineComp (hK : Nat.card K = 2)
     {ω : (FiniteField.Extension K 2 2)ˣ} (hω : orderOf ω = 3) :
@@ -358,8 +358,8 @@ theorem finite_isQuasisimple_e8LineComp (hK : Nat.card K = 2)
   have hqs : CFSG.IsQuasisimple ↥(e8LineP K) :=
     (finite_isQuasisimple_e8LineP (K := K)).2
   refine ⟨Finite.of_equiv _ (e1.symm.trans e2).toEquiv, ?_⟩
-  exact isQuasisimple_of_mulEquiv_open (e1.symm.trans e2)
-    (isQuasisimple_open_of_foundations hqs)
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (e1.symm.trans e2)
+    (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hqs)
 
 theorem isComponentOf_e8LineComp (hK : Nat.card K = 2)
     {ω : (FiniteField.Extension K 2 2)ˣ} (hω : orderOf ω = 3) :

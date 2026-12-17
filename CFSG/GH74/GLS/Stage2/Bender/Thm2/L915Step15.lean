@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Basic
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der615
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -56,7 +62,7 @@ theorem step9_15_of (h94 : Prop9_4) (h916 : Lemma9_16) (h612 : Step9_12) (h613 :
       exact Subgroup.mul_mem_sup huQ hmem
     · exact sup_le hQP inf_le_left
   have hzP₀ : z ∈ normalizer ((Op p M ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hzP (mem_normalizer_centralizer hzQ)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hzP (mem_normalizer_centralizer_of hzQ)
   have hP₀X : Op p M ⊓ centralizer (Q : Set G) ≤ normalizer (X : Set G) :=
     inf_le_right.trans ((Subgroup.centralizer_le (fun x hx => hXQ hx)).trans
       (Subgroup.centralizer_le_normalizer _))
@@ -76,7 +82,7 @@ theorem step9_15_of (h94 : Prop9_4) (h916 : Lemma9_16) (h612 : Step9_12) (h613 :
     have hY0 : ⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆ ≠ ⊥ := fun h =>
       hnot (commutator_zpowers_eq_bot_iff.mp h)
     have hYle : ⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆ ≤ Op p M ⊓ centralizer (Q : Set G) :=
-      commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzP₀)
+      commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzP₀)
     have hYz : z ∈ normalizer
         ((⁅Op p M ⊓ centralizer (Q : Set G), zpowers z⁆ : Subgroup G) : Set G) :=
       le_normalizer_commutator_zpowers hzP₀ (mem_Cen_self z)
@@ -96,7 +102,7 @@ theorem step9_15_of (h94 : Prop9_4) (h916 : Lemma9_16) (h612 : Step9_12) (h613 :
     have hzZ : M ≤ normalizer ((zOf Q : Subgroup G) : Set G) := le_normalizer_zOf hQn
     have hzZ' : z ∈ normalizer ((zOf Q : Subgroup G) : Set G) := hzZ hC.z_mem
     have hQ₁le : ⁅zOf Q, zpowers z⁆ ≤ zOf Q :=
-      commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzZ')
+      commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzZ')
     have hQ₁0 : ⁅zOf Q, zpowers z⁆ ≠ ⊥ := fun h => hne (commutator_zpowers_eq_bot_iff.mp h)
     have hQ₁C : Cen z ≤ normalizer ((⁅zOf Q, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
       le_normalizer_commutator_zpowers (hzZ (hC.cen_le hc)) hc
@@ -128,7 +134,7 @@ theorem step9_15_of (h94 : Prop9_4) (h916 : Lemma9_16) (h612 : Step9_12) (h613 :
       (le_inf hQP hQX) hQ0 hR hQN
   have hX₁0 : ⁅X, zpowers z⁆ ≠ ⊥ := fun h => hXnc (commutator_zpowers_eq_bot_iff.mp h)
   have hX₁le : ⁅X, zpowers z⁆ ≤ X :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hmin.X_inv)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hmin.X_inv)
   have hX₁z : z ∈ normalizer ((⁅X, zpowers z⁆ : Subgroup G) : Set G) :=
     le_normalizer_commutator_zpowers hmin.X_inv (mem_Cen_self z)
   have hX₁c : ⁅⁅X, zpowers z⁆, zpowers z⁆ = ⁅X, zpowers z⁆ :=
@@ -156,7 +162,7 @@ theorem step9_15_of (h94 : Prop9_4) (h916 : Lemma9_16) (h612 : Step9_12) (h613 :
       have hvz : z * v = v * z :=
         (Subgroup.mem_centralizer_singleton_iff.mp (hB (hVP₀ hvV))).symm
       exact hA (zpowers v) (Subgroup.zpowers_le.mpr (hVP₀ hvV)) hv0
-        (mem_normalizer_zpowers_of_comm hvz)
+        (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hvz)
     exact h916 G z k S M p hC X ⁅X, zpowers z⁆ (hXQ.trans hQP) hmin.X_ne hmin.X_inv hmin.X_not
       (le_inf (hX₁Q.trans hQP) (hX₁le.trans Subgroup.le_normalizer)) hX₁0 hX₁c hX₁N
   have hZP : zOf (Op p M) = Op p M ⊓ centralizer (Q : Set G) := by
@@ -173,7 +179,7 @@ theorem step9_15_of (h94 : Prop9_4) (h916 : Lemma9_16) (h612 : Step9_12) (h613 :
         refine sup_le (fun q hq => ?_) (fun a ha => ?_)
         · exact Subgroup.mem_centralizer_singleton_iff.mpr
             (Subgroup.mem_centralizer_iff.mp hu.2 q hq)
-        · exact Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_isCyclic hcyc ha hu)
+        · exact Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isCyclic hcyc ha hu)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh')
   rw [hZP]
   exact ⟨hPQP, hcyc, hB⟩

@@ -15,9 +15,6 @@ section Transport
 
 variable {X : Type*} [Group X]
 
-theorem map_subtype_top (H : Subgroup X) : (⊤ : Subgroup ↥H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem map_fixedPointSubgroup_conj {A H : Subgroup X} [MulDistribMulAction ↥A ↥H]
     (hsmul : ∀ (a : ↥A) (y : ↥H), ((a • y : ↥H) : X) = a * y * (a : X)⁻¹) (b : ↥A) :
     (CFSG.fixedPointSubgroup (zpowers b) ↥H).map H.subtype =
@@ -77,7 +74,7 @@ theorem exists_mixed_not_le {S T : Subgroup X} {x y : X} {p : ℕ} (hp : p.Prime
     CFSG.IsElementaryAbelian.sup_of_le_centralizer hyc
   have hxN : zpowers x ≤ normalizer (zpowers y : Set X) := hxc.trans (centralizer_le_normalizer _)
   have hcard : Nat.card ↥(zpowers x ⊔ zpowers y) = p ^ 2 := by
-    have h := card_sup_mul_card_inf' (A := zpowers y) (C := zpowers x) hxN
+    have h := Walter.W67.Sec52.card_sup_mul_card_inf (A := zpowers y) (C := zpowers x) hxN
     rw [inf_comm, hint, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hx,
       hy] at h
     rw [h, sq]
@@ -90,7 +87,7 @@ theorem exists_mixed_not_le {S T : Subgroup X} {x y : X} {p : ℕ} (hp : p.Prime
   have hgen := CFSG.SolvableHall.coprime_centralizer_generation (p := p)
     (A := ↥(zpowers x ⊔ zpowers y)) (H := ↥S) (by rw [hcard]) hpS
   have hmap := congrArg (Subgroup.map S.subtype) hgen
-  simp only [Subgroup.map_iSup, map_fixedPointSubgroup_conj hsmul, map_subtype_top] at hmap
+  simp only [Subgroup.map_iSup, map_fixedPointSubgroup_conj hsmul, map_top_subtype_eq] at hmap
   by_contra hcon
   push Not at hcon
   apply hST

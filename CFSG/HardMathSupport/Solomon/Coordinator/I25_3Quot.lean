@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Local
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Main
 public import CFSG.CGT.PushingUpLit.CGT6.EmbK
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
-
-theorem i253_isQuasisimple_of_open {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
 
 theorem i253_cube_eq_one {G : Type*} [Group G] {O : Subgroup G} (hcop : Nat.Coprime 3 (Nat.card O))
     {o : G} (ho : o ∈ O) (h : o ^ 3 = 1) : o = 1 := by
@@ -87,14 +84,14 @@ theorem i253_b3_step (hB : B3Quasi) {G : Type} [Group G] [Finite G]
   have hOα : O.map α.toMonoidHom = O := CFSG.pPrimeCore_map_iso 3 α
   let β : MulAut (G ⧸ O) := QuotientGroup.congr O O α hOα
   have hαβ : ∀ k, π (α k) = β (π k) := fun k => rfl
-  have hQb : CFSG.Open.IsQuasisimple (G ⧸ O) := i253_isQuasisimple_of_surj hq π hπ hker
+  have hQb : CFSG.Open.IsQuasisimple (G ⧸ O) := ComponentClassification.CentralTwoKernel.quasisimple_of_surjective hq π hπ hker
   have hOb : GLAPPrimeCore 3 (G ⧸ O) = ⊥ := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     show CFSG.pPrimeCore 3 (G ⧸ O) = ⊥
     rw [pPrimeCore_eq_map_of_central 3 π hπ hker]
     exact QuotientGroup.map_mk'_self O
   have hKb : CFSG.IsKGroup (G ⧸ O) :=
-    CFSG.CGT.PushingUpLit.CGT6.isKGroup_of_surjective (isKGroup_of_openIsKGroup hK) π hπ
+    IsKGroup.of_surjective (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hK) π hπ
   have hopen : CFSG.Open.IsKGroup (G ⧸ O) := fun K L _ _ hs _ => hKb K (L.subgroupOf K) hs
   have hcat := (I1420.catalog_of_quasisimple hQb hopen).2
   have hβ3 : β ^ 3 = 1 := by
@@ -107,7 +104,7 @@ theorem i253_b3_step (hB : B3Quasi) {G : Type} [Group G] [Finite G]
     show β (β (β (π k))) = π k
     rw [h2, h1]
   have hB3 : ⁅GLAPLayer 3 (fixSubgroup β), GLAPPrimeCoreOf 3 (fixSubgroup β)⁆ = ⊥ :=
-    hB (G ⧸ O) (i253_isQuasisimple_of_open hQb) hOb hcat β hβ3
+    hB (G ⧸ O) (ClassicalInvolution.ModelFacts.native_isQuasisimple hQb) hOb hcat β hβ3
   have hxπ : π x ∈ GLAPLayer 3 (fixSubgroup β) := by
     rw [← map_glaPLayer_fixSubgroup_eq π hker α β hαβ hπ Nat.prime_three]
     exact Subgroup.mem_map_of_mem _ hx

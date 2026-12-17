@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.ThThreeCov.Sim
 public import CFSG.Certificates.Kernel.Th.ExprSound
 public import CFSG.Certificates.Kernel.ThThreeCov.Cover
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSlp
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -14,19 +15,10 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.KC.Th CFSG.KC.Th.Spec CFSG.KC.T
   CFSG.SectionRank.Native CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSlp
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 
-theorem andB_t {a b : Bool} (h : CFSG.KC.Th.andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem orB_t {a b : Bool} (h : CFSG.KC.Th.orB a b = true) : a = true ∨ b = true := by
   cases a
   · exact Or.inr h
   · exact Or.inl rfl
-
-theorem beq_t {m n : Nat} (h : Nat.beq m n = true) : m = n := Nat.eq_of_beq_eq_true h
-
-theorem blt_t {m n : Nat} (h : Nat.blt m n = true) : m < n := Nat.le_of_ble_eq_true h
 
 theorem lenR_eq {α : Type} (l : List α) : lenR l = l.length := by
   induction l with
@@ -38,7 +30,7 @@ theorem listAll_t {α : Type} {F : α → Bool} : ∀ {l : List α},
       ∀ e ∈ l, F e = true
   | [], _, _, h => nomatch h
   | e :: l, h, e', he => by
-    obtain ⟨h1, h2⟩ := andB_t h
+    obtain ⟨h1, h2⟩ := Spec.andB_split h
     rcases List.mem_cons.1 he with rfl | he
     · exact h1
     · exact listAll_t h2 e' he
@@ -53,22 +45,12 @@ theorem listAny_t {α : Type} {F : α → Bool} : ∀ {l : List α},
     · obtain ⟨e', he', h'⟩ := listAny_t h
       exact ⟨e', List.mem_cons.2 (Or.inr he'), h'⟩
 
-theorem natRec_t {F : Nat → Bool} : ∀ m : Nat,
-    Nat.rec (motive := fun _ => Bool) true (fun j acc => CFSG.KC.Th.andB acc (F j)) m = true →
-      ∀ j < m, F j = true
-  | 0, _, j, hj => absurd hj (Nat.not_lt_zero j)
-  | m + 1, h, j, hj => by
-    obtain ⟨h1, h2⟩ := andB_t h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-    · exact natRec_t m h1 j hj
-    · exact h2
-
 theorem allLt_t {n : Nat} {l : List Nat} (h : allLt n l = true) : ∀ r ∈ l, r < n :=
-  fun r hr => blt_t (listAll_t (F := fun r => Nat.blt r n) h r hr)
+  fun r hr => lt_of_blt (listAll_t (F := fun r => Nat.blt r n) h r hr)
 
 theorem memB_t {x : Nat} {l : List Nat} (h : memB x l = true) : x ∈ l := by
   obtain ⟨r, hr, e⟩ := listAny_t (F := fun r => Nat.beq r x) h
-  exact beq_t e ▸ hr
+  exact Nat.eq_of_beq_eq_true e ▸ hr
 
 theorem memE_t {x : Nat} {E : List (Nat × Nat × List Nat)} (h : memE x E = true) :
     ∃ e ∈ E, x ∈ e.2.2 := by
@@ -81,7 +63,7 @@ theorem defs_all {k : K} {R : Nat → Nat} {D : List (List Nat)} (hl : lenR D �
   intro i hi
   have hc : Bool.rec true (defOK k R (16 * (i / 16) + i % 16) (D.getD (16 * (i / 16) + i % 16) []))
       (Nat.blt (16 * (i / 16) + i % 16) (lenR D)) = true :=
-    natRec_t (F := fun j => Bool.rec true (defOK k R (16 * (i / 16) + j)
+    FwdExt.recAnd_of (P := fun j => Bool.rec true (defOK k R (16 * (i / 16) + j)
       (D.getD (16 * (i / 16) + j) [])) (Nat.blt (16 * (i / 16) + j) (lenR D))) 16
       (h (i / 16) (by omega)) (i % 16) (Nat.mod_lt _ (by norm_num))
   rw [Nat.div_add_mod i 16] at hc
@@ -93,11 +75,11 @@ theorem freshLt_t {n : Nat} : ∀ {l : List Nat} {m : Nat}, freshLt n l m = true
     (∀ o ∈ l, o < n ∧ m.testBit o = false) ∧ l.Nodup
   | [], _, _ => ⟨fun _ h => (nomatch h), List.nodup_nil⟩
   | o :: l, m, h => by
-    obtain ⟨h1, h⟩ := andB_t h
-    obtain ⟨h2, h3⟩ := andB_t h
+    obtain ⟨h1, h⟩ := Spec.andB_split h
+    obtain ⟨h2, h3⟩ := Spec.andB_split h
     obtain ⟨ih1, ih2⟩ := freshLt_t h3
     have hbit : m.testBit o = false := by
-      have e : (m >>> o) &&& 1 = 0 := beq_t h2
+      have e : (m >>> o) &&& 1 = 0 := Nat.eq_of_beq_eq_true h2
       rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow] at e
       rw [Nat.testBit_eq_decide_div_mod_eq, e]
       rfl
@@ -108,7 +90,7 @@ theorem freshLt_t {n : Nat} : ∀ {l : List Nat} {m : Nat}, freshLt n l m = true
       exact ⟨fun h => e.2 h.symm, e.1⟩
     refine ⟨fun o' ho' => ?_, List.nodup_cons.2 ⟨fun ho => (hnew o ho).1 rfl, ih2⟩⟩
     rcases List.mem_cons.1 ho' with rfl | ho'
-    · exact ⟨blt_t h1, hbit⟩
+    · exact ⟨lt_of_blt h1, hbit⟩
     · exact ⟨(ih1 o' ho').1, (hnew o' ho').2⟩
 
 theorem ord_surj {ord : List Nat} (hlen : ord.length = 81) (h : freshLt 81 ord 0 = true) :
@@ -157,10 +139,10 @@ theorem regs_sound (hk : Ctx k) {R : Nat → Nat}
     (hd : ∀ i < lenR D, defOK k R i (D.getD i []) = true) :
     ∃ g : Nat → J, (∀ r < 5 + lenR D, IsPk (R r) (g r)) ∧ g 0 = a ∧ g 1 = b ∧ g 2 = x ∧
       g 3 = y ∧ ∀ i < lenR D, g (5 + i) = ((D.getD i []).map g).prod := by
-  obtain ⟨e0, hs⟩ := andB_t hs
-  obtain ⟨e1, hs⟩ := andB_t hs
-  obtain ⟨e2, hs⟩ := andB_t hs
-  obtain ⟨e3, e4⟩ := andB_t hs
+  obtain ⟨e0, hs⟩ := Spec.andB_split hs
+  obtain ⟨e1, hs⟩ := Spec.andB_split hs
+  obtain ⟨e2, hs⟩ := Spec.andB_split hs
+  obtain ⟨e3, e4⟩ := Spec.andB_split hs
   have key : ∀ m ≤ lenR D, ∃ g : Nat → J, (∀ r < 5 + m, IsPk (R r) (g r)) ∧ g 0 = a ∧
       g 1 = b ∧ g 2 = x ∧ g 3 = y ∧ ∀ i < m, g (5 + i) = ((D.getD i []).map g).prod := by
     intro m
@@ -171,32 +153,32 @@ theorem regs_sound (hk : Ctx k) {R : Nat → Nat}
         else if r = 3 then y else y ^ 5, fun r hr => ?_, rfl, rfl, rfl, rfl,
         fun i hi => absurd hi (Nat.not_lt_zero i)⟩
       interval_cases r
-      · rw [beq_t e0]
+      · rw [Nat.eq_of_beq_eq_true e0]
         exact isPk_te hk isRows_a
-      · rw [beq_t e1]
+      · rw [Nat.eq_of_beq_eq_true e1]
         exact isPk_te hk isRows_b
-      · rw [beq_t e2]
+      · rw [Nat.eq_of_beq_eq_true e2]
         exact isPk_te hk isRows_x
-      · rw [beq_t e3]
+      · rw [Nat.eq_of_beq_eq_true e3]
         exact isPk_te hk isRows_y
-      · rw [beq_t e4]
+      · rw [Nat.eq_of_beq_eq_true e4]
         exact isPk_te hk (isRows_y.pow 5)
     | succ m ih =>
       intro hm
       obtain ⟨g, hR, ga, gb, gx, gy, hg⟩ := ih (by omega)
-      have hdm := andB_t (hd m (by omega))
+      have hdm := Spec.andB_split (hd m (by omega))
       have hpk := isPk_prodR hk (D.getD m []) fun r hr => hR r (allLt_t hdm.1 r hr)
       let g' : Nat → J := fun r => if r = 5 + m then ((D.getD m []).map g).prod else g r
       have hgg : ∀ r < 5 + m, g' r = g r := fun r hr => ite_eq_right (by omega)
       have hmap : ∀ i ≤ m, (D.getD i []).map g' = (D.getD i []).map g := fun i hi =>
         List.map_congr_left fun r hr => hgg r (by
-          have := allLt_t (andB_t (hd i (by omega))).1 r hr
+          have := allLt_t (Spec.andB_split (hd i (by omega))).1 r hr
           omega)
       have hnew : g' (5 + m) = ((D.getD m []).map g).prod := ite_eq_left rfl
       refine ⟨g', fun r hr => ?_, (hgg 0 (by omega)).trans ga, (hgg 1 (by omega)).trans gb,
         (hgg 2 (by omega)).trans gx, (hgg 3 (by omega)).trans gy, fun i hi => ?_⟩
       · by_cases hrm : r = 5 + m
-        · rw [hrm, hnew, beq_t hdm.2]
+        · rw [hrm, hnew, Nat.eq_of_beq_eq_true hdm.2]
           exact hpk
         · rw [hgg r (by omega)]
           exact hR r (by omega)
@@ -213,53 +195,53 @@ theorem tab_sound (hk : Ctx k) {R : Nat → Nat} {g : Nat → J} {n tb g1 g2 kv 
     (hG : tabGlobal k R n tb g1 g2 ord = true)
     (hT : ∀ j < 81, tabRow k R tb g1 g2 kv tpar tgen cl ord j = true) :
     TabFacts (fun j => g (tb + j)) (fun i => g (genR g1 g2 i)) := by
-  obtain ⟨hn, hG⟩ := andB_t hG
-  obtain ⟨hg1, hG⟩ := andB_t hG
-  obtain ⟨hg2, hG⟩ := andB_t hG
-  obtain ⟨h0, hG⟩ := andB_t hG
-  obtain ⟨hlen, hfresh⟩ := andB_t hG
+  obtain ⟨hn, hG⟩ := Spec.andB_split hG
+  obtain ⟨hg1, hG⟩ := Spec.andB_split hG
+  obtain ⟨hg2, hG⟩ := Spec.andB_split hG
+  obtain ⟨h0, hG⟩ := Spec.andB_split hG
+  obtain ⟨hlen, hfresh⟩ := Spec.andB_split hG
   have hn : tb + 81 ≤ n := Nat.le_of_ble_eq_true hn
-  have hg1 := blt_t hg1
-  have hg2 := blt_t hg2
-  have hlen : ord.length = 81 := (lenR_eq ord).symm.trans (beq_t hlen)
-  have hrow := fun j (hj : j < 81) => andB_t (hT j hj)
-  refine ⟨(hR tb (by omega)).elt_eq (IsPk.one' hk) (beq_t h0), fun j hj0 hj => ?_,
+  have hg1 := lt_of_blt hg1
+  have hg2 := lt_of_blt hg2
+  have hlen : ord.length = 81 := (lenR_eq ord).symm.trans (Nat.eq_of_beq_eq_true hlen)
+  have hrow := fun j (hj : j < 81) => Spec.andB_split (hT j hj)
+  refine ⟨(hR tb (by omega)).elt_eq (IsPk.one' hk) (Nat.eq_of_beq_eq_true h0), fun j hj0 hj => ?_,
     fun j hj i hi => ?_, fun j hj l hl e => ?_⟩
   · obtain ⟨h1, -⟩ := hrow j hj
     cases hb : Nat.beq j 0
     · rw [hb] at h1
-      obtain ⟨hp, h1⟩ := andB_t h1
-      obtain ⟨hgn, h1⟩ := andB_t h1
-      have hp := blt_t hp
-      have hgn := blt_t hgn
+      obtain ⟨hp, h1⟩ := Spec.andB_split h1
+      obtain ⟨hgn, h1⟩ := Spec.andB_split h1
+      have hp := lt_of_blt hp
+      have hgn := lt_of_blt hgn
       have hgr : genR g1 g2 (tgen.getD j 0) < n := by
         unfold genR
         cases Nat.beq (tgen.getD j 0) 0
         · exact hg2
         · exact hg1
       exact ⟨tpar.getD j 0, hp, tgen.getD j 0, hgn,
-        (hR _ (by omega)).elt_eq ((hR _ (by omega)).mul' hk (hR _ hgr)) (beq_t h1)⟩
-    · exact absurd (beq_t hb) (by omega)
+        (hR _ (by omega)).elt_eq ((hR _ (by omega)).mul' hk (hR _ hgr)) (Nat.eq_of_beq_eq_true h1)⟩
+    · exact absurd (Nat.eq_of_beq_eq_true hb) (by omega)
   · obtain ⟨-, h2⟩ := hrow j hj
-    obtain ⟨hc0, h2⟩ := andB_t h2
-    obtain ⟨hc1, -⟩ := andB_t h2
+    obtain ⟨hc0, h2⟩ := Spec.andB_split h2
+    obtain ⟨hc1, -⟩ := Spec.andB_split h2
     interval_cases i
-    · obtain ⟨hl, he⟩ := andB_t hc0
-      have hl := blt_t hl
+    · obtain ⟨hl, he⟩ := Spec.andB_split hc0
+      have hl := lt_of_blt hl
       exact ⟨cl.getD (2 * j) 0, hl,
-        ((hR _ (by omega)).mul' hk (hR _ hg1)).elt_eq (hR _ (by omega)) (beq_t he)⟩
-    · obtain ⟨hl, he⟩ := andB_t hc1
-      have hl := blt_t hl
+        ((hR _ (by omega)).mul' hk (hR _ hg1)).elt_eq (hR _ (by omega)) (Nat.eq_of_beq_eq_true he)⟩
+    · obtain ⟨hl, he⟩ := Spec.andB_split hc1
+      have hl := lt_of_blt hl
       exact ⟨cl.getD (2 * j + 1) 0, hl,
-        ((hR _ (by omega)).mul' hk (hR _ hg2)).elt_eq (hR _ (by omega)) (beq_t he)⟩
+        ((hR _ (by omega)).mul' hk (hR _ hg2)).elt_eq (hR _ (by omega)) (Nat.eq_of_beq_eq_true he)⟩
   · have hkey : ∀ p < 80, vecB k.rm kv (R (tb + ord.getD p 0)) <
         vecB k.rm kv (R (tb + ord.getD (p + 1) 0)) := fun p hp => by
       obtain ⟨-, h2⟩ := hrow p (by omega)
-      obtain ⟨-, h2⟩ := andB_t h2
-      obtain ⟨-, h2⟩ := andB_t h2
+      obtain ⟨-, h2⟩ := Spec.andB_split h2
+      obtain ⟨-, h2⟩ := Spec.andB_split h2
       have hb : Nat.blt p 80 = true := Nat.ble_eq_true_of_le hp
       rw [hb] at h2
-      exact blt_t h2
+      exact lt_of_blt h2
     have hmono : ∀ p q, p < q → q < 81 → vecB k.rm kv (R (tb + ord.getD p 0)) <
         vecB k.rm kv (R (tb + ord.getD q 0)) := by
       intro p q hpq hq
@@ -286,41 +268,41 @@ theorem invs_sound (hk : Ctx k) {R : Nat → Nat} {g : Nat → J} {n : Nat}
     (hR : ∀ r < n, IsPk (R r) (g r)) {I : List (Nat × Nat)} (h : invsOK k R n I = true) :
     ∀ p ∈ I, p.1 < n ∧ p.2 < n ∧ g p.1 * g p.2 = 1 := by
   intro p hp
-  obtain ⟨a1, h1⟩ := andB_t (listAll_t (F := fun p : Nat × Nat => CFSG.KC.Th.andB
+  obtain ⟨a1, h1⟩ := Spec.andB_split (listAll_t (F := fun p : Nat × Nat => CFSG.KC.Th.andB
     (Nat.blt p.1 n) (CFSG.KC.Th.andB (Nat.blt p.2 n) (Nat.beq (k.mul (R p.1) (R p.2)) k.ONE)))
     h p hp)
-  obtain ⟨a2, h1⟩ := andB_t h1
-  exact ⟨blt_t a1, blt_t a2,
-    ((hR _ (blt_t a1)).mul' hk (hR _ (blt_t a2))).elt_eq (IsPk.one' hk) (beq_t h1)⟩
+  obtain ⟨a2, h1⟩ := Spec.andB_split h1
+  exact ⟨lt_of_blt a1, lt_of_blt a2,
+    ((hR _ (lt_of_blt a1)).mul' hk (hR _ (lt_of_blt a2))).elt_eq (IsPk.one' hk) (Nat.eq_of_beq_eq_true h1)⟩
 
 theorem cls_sound (hk : Ctx k) {R : Nat → Nat} {g : Nat → J} {n tb : Nat}
     {I : List (Nat × Nat)} {cl : Nat × List (Nat × Nat × List Nat) × List Nat × List Nat}
     (hR : ∀ r < n, IsPk (R r) (g r)) (h2 : g 2 = x) (h3 : g 3 = y) (hn : tb + 81 ≤ n)
     (hn3 : 3 < n) (hI : invsOK k R n I = true) (h : clsOK k R n tb I cl = true) :
     ClassGen (fun j => g (tb + j)) (g cl.1) := by
-  obtain ⟨hrep, h⟩ := andB_t h
-  obtain ⟨hents, h⟩ := andB_t h
-  obtain ⟨hw, hp⟩ := andB_t h
-  obtain ⟨hwx, hwy⟩ := andB_t hw
-  obtain ⟨hpx, hpy⟩ := andB_t hp
-  have hrep := blt_t hrep
+  obtain ⟨hrep, h⟩ := Spec.andB_split h
+  obtain ⟨hents, h⟩ := Spec.andB_split h
+  obtain ⟨hw, hp⟩ := Spec.andB_split h
+  obtain ⟨hwx, hwy⟩ := Spec.andB_split hw
+  obtain ⟨hpx, hpy⟩ := Spec.andB_split hp
+  have hrep := lt_of_blt hrep
   have hinv := invs_sound hk hR hI
   have hentF : ∀ e ∈ cl.2.1, e.1 < 81 ∧ IsConj (g cl.1) (g (tb + e.1)) ∧
       ∀ z ∈ e.2.2, z < n ∧ g z * g (tb + e.1) = g (tb + e.1) * g z := by
     intro e he
-    obtain ⟨h1, h⟩ := andB_t (listAll_t (F := entOK k R n tb cl.1) hents e he)
-    obtain ⟨h2, h⟩ := andB_t h
-    obtain ⟨h3, h4⟩ := andB_t h
-    have h1 := blt_t h1
-    have h2 := blt_t h2
+    obtain ⟨h1, h⟩ := Spec.andB_split (listAll_t (F := entOK k R n tb cl.1) hents e he)
+    obtain ⟨h2, h⟩ := Spec.andB_split h
+    obtain ⟨h3, h4⟩ := Spec.andB_split h
+    have h1 := lt_of_blt h1
+    have h2 := lt_of_blt h2
     have hT := hR (tb + e.1) (by omega)
     refine ⟨h1, isConj_iff.2 ⟨(g e.2.1)⁻¹, ?_⟩, fun z hz => ?_⟩
-    · have e' := ((hR _ hrep).mul' hk (hR _ h2)).elt_eq ((hR _ h2).mul' hk hT) (beq_t h3)
+    · have e' := ((hR _ hrep).mul' hk (hR _ h2)).elt_eq ((hR _ h2).mul' hk hT) (Nat.eq_of_beq_eq_true h3)
       rw [inv_inv, mul_assoc, e', ← mul_assoc, inv_mul_cancel, one_mul]
-    · obtain ⟨hz1, hz2⟩ := andB_t (listAll_t (F := fun z => CFSG.KC.Th.andB (Nat.blt z n)
+    · obtain ⟨hz1, hz2⟩ := Spec.andB_split (listAll_t (F := fun z => CFSG.KC.Th.andB (Nat.blt z n)
         (Nat.beq (k.mul (R z) (R (tb + e.1))) (k.mul (R (tb + e.1)) (R z)))) h4 z hz)
-      have hz1 := blt_t hz1
-      exact ⟨hz1, ((hR _ hz1).mul' hk hT).elt_eq (hT.mul' hk (hR _ hz1)) (beq_t hz2)⟩
+      have hz1 := lt_of_blt hz1
+      exact ⟨hz1, ((hR _ hz1).mul' hk hT).elt_eq (hT.mul' hk (hR _ hz1)) (Nat.eq_of_beq_eq_true hz2)⟩
   let Z : Set J := {u | ∃ e ∈ cl.2.1, ∃ z ∈ e.2.2, u = g z}
   have hlet : ∀ w, wordIn I cl.2.1 w = true → ∀ l ∈ w, l < n ∧ g l ∈ Subgroup.closure Z := by
     intro w hw l hl
@@ -329,10 +311,10 @@ theorem cls_sound (hk : Ctx k) {R : Nat → Nat} {g : Nat → J} {n tb : Nat}
       exact ⟨((hentF e he).2.2 l hle).1, Subgroup.subset_closure ⟨e, he, l, hle, rfl⟩⟩
     · obtain ⟨p, hp, hz⟩ := listAny_t
         (F := fun p : Nat × Nat => CFSG.KC.Th.andB (Nat.beq p.2 l) (memE p.1 cl.2.1)) hz
-      obtain ⟨hpl, hz⟩ := andB_t hz
+      obtain ⟨hpl, hz⟩ := Spec.andB_split hz
       obtain ⟨e, he, hpe⟩ := memE_t hz
       obtain ⟨-, hp2, hpp⟩ := hinv p hp
-      rw [← beq_t hpl]
+      rw [← Nat.eq_of_beq_eq_true hpl]
       refine ⟨hp2, ?_⟩
       have hm := (Subgroup.closure Z).inv_mem (Subgroup.subset_closure ⟨e, he, p.1, hpe, rfl⟩)
       have hinv' : g p.2 = (g p.1)⁻¹ := eq_inv_of_mul_eq_one_right hpp
@@ -341,7 +323,7 @@ theorem cls_sound (hk : Ctx k) {R : Nat → Nat} {g : Nat → J} {n tb : Nat}
   have hword : ∀ w, wordIn I cl.2.1 w = true → ∀ {v : J} {r : Nat}, r < n → g r = v →
       Nat.beq (prodR k R w) (R r) = true → v ∈ Subgroup.closure Z := by
     intro w hw v r hr hv he
-    have e' := (isPk_prodR hk w fun l hl => hR l (hlet w hw l hl).1).elt_eq (hR r hr) (beq_t he)
+    have e' := (isPk_prodR hk w fun l hl => hR l (hlet w hw l hl).1).elt_eq (hR r hr) (Nat.eq_of_beq_eq_true he)
     rw [← hv, ← e']
     refine Subgroup.list_prod_mem _ fun u hu => ?_
     obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hu

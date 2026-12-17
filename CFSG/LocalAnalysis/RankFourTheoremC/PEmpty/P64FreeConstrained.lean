@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -38,7 +39,7 @@ theorem le_of_normal_le_map (hp : p.Prime) (hp2 : p ≠ 2) {X Y Q : Subgroup A} 
       rw [← QuotientGroup.eq]
       exact hqx
     have hO : ((q⁻¹ * x : X) : A) ∈ rankThreePrimeCore p X := by
-      rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore]
+      rw [RankThreeTheoremC.stepA_primeCore_eq_map]
       exact ⟨_, hker, rfl⟩
     have e : (x : A) = (q : A) * ((q⁻¹ * x : X) : A) := by simp
     show (x : A) ∈ Y
@@ -67,7 +68,7 @@ theorem le_of_normal_le_map (hp : p.Prime) (hp2 : p ≠ 2) {X Y Q : Subgroup A} 
         (π.subgroupMap_surjective (D.subgroupOf X))
     exact hnc (hDmap ▸ hc'')
   have hD2 : 2 ≤ Open.pRank p D :=
-    CFSG.AGLEmbedding.two_le_pRank_of_isPGroup_not_isCyclic hp hp2 (hQ.to_le inf_le_left) hDnc
+    Fact2314.two_le_pRank_of_not_isCyclic hp hp2 (hQ.to_le inf_le_left) hDnc
   have h := le_sup_of_normal_of_gammaTwo hp hNX hXN hQX hQ hQsyl hD2 hΓ2
   exact h.trans (sup_le hNY le_rfl)
 

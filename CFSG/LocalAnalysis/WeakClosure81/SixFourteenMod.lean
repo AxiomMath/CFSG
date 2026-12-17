@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenDefs
 public import CFSG.Quasithin.Background.D2Involutions
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -11,15 +12,6 @@ open CFSG.Quasithin CFSG.Open
 open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem pow_apply_mem {x : MulAut W} {Y : Subgroup W}
-    (hY : ∀ y ∈ Y, x y ∈ Y) (n : ℕ) {y : W} (hy : y ∈ Y) : (x ^ n) y ∈ Y := by
-  induction n generalizing y with
-  | zero => simpa using hy
-  | succ n ih =>
-      have h := hY _ (ih hy)
-      simpa [pow_succ', MulAut.mul_apply] using h
 
 theorem fixV_zpowers_eq_commSub_and_card (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (_hp : p.Prime)
     (_hp2 : p ≠ 2) {x b : MulAut W} (_hx : orderOf x = p) (hb : orderOf b = 2)
@@ -156,7 +148,7 @@ theorem apply_mem_orbitClosure_of_inverts {p : ℕ} {x b : MulAut W} (hx : order
     intro a ha
     rw [Subgroup.mem_comap]
     change b a ∈ OC
-    have hba : b a = a := mem_fixV_zpowers_iff.mp (hA ha)
+    have hba : b a = a := Quasithin.mem_fixV_zpowers_iff_apply.mp (hA ha)
     rw [hba]
     exact le_orbitClosure x A ha
   exact orbitClosure_le hAY hxY hz
@@ -184,8 +176,8 @@ theorem index_orbitClosure_le (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prim
     intro y hy
     obtain ⟨t, htA, hyt⟩ := Subgroup.mem_map.mp hy.2
     have hyT : y ∈ T := hA hy.1
-    have hby : b y = y := mem_fixV_zpowers_iff.mp hyT
-    have hbt : b t = t := mem_fixV_zpowers_iff.mp (hA htA)
+    have hby : b y = y := Quasithin.mem_fixV_zpowers_iff_apply.mp hyT
+    have hbt : b t = t := Quasithin.mem_fixV_zpowers_iff_apply.mp (hA htA)
     have hbx : b * x = x⁻¹ * b := by
       have := congrArg (· * b) hxb
       simpa [mul_assoc] using this
@@ -206,7 +198,7 @@ theorem index_orbitClosure_le (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prim
     have hxt_fix : x t = t := by
       rw [hxeq]
       exact hpow _
-    have htfix : t ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff.mpr hxt_fix
+    have htfix : t ∈ fixV (Subgroup.zpowers x) := Quasithin.mem_fixV_zpowers_iff_apply.mpr hxt_fix
     rw [hfix] at htfix
     have ht1 : t = 1 := by simpa using htfix
     rw [Subgroup.mem_bot]
@@ -279,7 +271,7 @@ theorem even_rk_of_invariant (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (_hp : p.Prim
     intro u
     constructor
     · intro hu
-      have h := pow_apply_mem hxZ (p - 1) hu
+      have h := sxidiv_pow_mem hxZ (p - 1) hu
       rwa [show (x ^ (p - 1)) (x u) = u by
         rw [← hinv]
         exact MulAut.inv_apply_self W x u] at h
@@ -314,10 +306,10 @@ theorem even_rk_of_invariant (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (_hp : p.Prim
   have hfixZ : fixV (Subgroup.zpowers xZ) = ⊥ := by
     refine le_antisymm ?_ bot_le
     intro u hu
-    have hxu : xZ u = u := mem_fixV_zpowers_iff.mp hu
+    have hxu : xZ u = u := Quasithin.mem_fixV_zpowers_iff_apply.mp hu
     have h1 : ((xZ u : ↥Z) : W) = x (u : W) := resHom_apply Z ⟨x, hxst⟩ u
     have h2 : x (u : W) = (u : W) := by rw [← h1, hxu]
-    have hu' : (u : W) ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff.mpr h2
+    have hu' : (u : W) ∈ fixV (Subgroup.zpowers x) := Quasithin.mem_fixV_zpowers_iff_apply.mpr h2
     rw [hfix] at hu'
     have h1' : (u : W) = 1 := by simpa using hu'
     exact Subgroup.mem_bot.mpr (Subtype.ext h1')
@@ -336,7 +328,7 @@ theorem card_modEq_card_inf_fixV {p : ℕ} (hp : p.Prime) {x : MulAut W} (hx : o
   have : Fintype ↥Y := Fintype.ofFinite ↥Y
   let σ : Function.End ↥Y := fun y => ⟨x y, hY y y.2⟩
   have hσpow : ∀ (n : ℕ) (y : ↥Y),
-      (σ ^ n) y = ⟨(x ^ n) (y : W), pow_apply_mem hY n y.2⟩ := by
+      (σ ^ n) y = ⟨(x ^ n) (y : W), sxidiv_pow_mem hY n y.2⟩ := by
     intro n
     induction n with
     | zero =>
@@ -365,11 +357,11 @@ theorem card_modEq_card_inf_fixV {p : ℕ} (hp : p.Prime) {x : MulAut W} (hx : o
   let e : ↥(Function.fixedPoints (σ : ↥Y → ↥Y)) ≃ ↥(Y ⊓ fixV (Subgroup.zpowers x)) :=
     { toFun := fun y => ⟨(y : ↥Y).1, ⟨(y : ↥Y).2, by
         change ((y : ↥Y) : W) ∈ fixV (Subgroup.zpowers x)
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         simpa [σ] using congrArg Subtype.val y.2⟩⟩
       invFun := fun z => ⟨⟨(z : W), z.2.1⟩, by
         apply Subtype.ext
-        exact mem_fixV_zpowers_iff.mp z.2.2⟩
+        exact Quasithin.mem_fixV_zpowers_iff_apply.mp z.2.2⟩
       left_inv := fun y => by ext; rfl
       right_inv := fun z => by ext; rfl }
   have hmod := Equiv.Perm.card_fixedPoints_modEq (f := σ) (p := p) (n := 1) hσ

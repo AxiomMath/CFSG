@@ -7,6 +7,9 @@ import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -16,16 +19,6 @@ namespace CFSG.KC.McL.Mat
   Matrix.of fun i j => ((A.testBit (25 * (i : ℕ) + j)).toNat : ZMod 2)
 
 @[expose] def toVec (x : ℕ) : Fin 25 → ZMod 2 := fun j => ((x.testBit j).toNat : ZMod 2)
-
-theorem cast_xor (a b : Bool) : (((a ^^ b).toNat : ℕ) : ZMod 2) = a.toNat + b.toNat := by
-  cases a <;> cases b <;> decide
-
-theorem cast_and (a b : Bool) : (((a && b).toNat : ℕ) : ZMod 2) = a.toNat * b.toNat := by
-  cases a <;> cases b <;> decide
-
-theorem eq_of_cast_eq {a b : Bool} (h : ((a.toNat : ℕ) : ZMod 2) = b.toNat) : a = b := by
-  revert h
-  cases a <;> cases b <;> decide
 
 theorem cast_recXor (f : ℕ → Bool) : ∀ n : ℕ,
     (((Nat.rec (motive := fun _ => Bool) false (fun k b => f k ^^ b) n : Bool).toNat : ℕ) :
@@ -91,18 +84,6 @@ theorem toMat_mul25 (A B : ℕ) : toMat (mul25 A B) = toMat A * toMat B := by
   exact Finset.sum_congr rfl fun k _ => cast_and _ _
 
 @[expose] noncomputable def chain (y : ℕ) : ℕ := sp0 (sp1 (sp2 (sp3 (sp4 y))))
-
-theorem spG_or (a b s x y : ℕ) :
-    Nat.lor (Nat.land (x ||| y) a) (Nat.shiftLeft (Nat.land (x ||| y) b) s) =
-      Nat.lor (Nat.land x a) (Nat.shiftLeft (Nat.land x b) s) |||
-        Nat.lor (Nat.land y a) (Nat.shiftLeft (Nat.land y b) s) := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  change ((x ||| y) &&& a ||| ((x ||| y) &&& b) <<< s).testBit p =
-    ((x &&& a ||| (x &&& b) <<< s) ||| (y &&& a ||| (y &&& b) <<< s)).testBit p
-  simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft]
-  cases x.testBit p <;> cases y.testBit p <;> cases a.testBit p <;> cases decide (p ≥ s) <;>
-    cases x.testBit (p - s) <;> cases y.testBit (p - s) <;> cases b.testBit (p - s) <;> rfl
 
 theorem chain_or (x y : ℕ) : chain (x ||| y) = chain x ||| chain y := by
   simp only [chain, sp4, sp3, sp2, sp1, sp0, spG_or]

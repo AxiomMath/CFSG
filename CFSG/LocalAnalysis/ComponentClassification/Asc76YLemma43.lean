@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Local
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,36 +25,6 @@ theorem odd_geom_sum_iff {a : ℤ} (ha : Odd a) (m : ℕ) :
     have hodd : ¬ Even (a ^ m) := Int.not_even_iff_odd.mpr ha.pow
     rw [Finset.sum_range_succ, Int.odd_add, Nat.odd_add_one, ← ih]
     simp [hodd]
-
-theorem modEq_one_of_pow_modEq_one {a m k : ℕ} (hm : Odd m) (h : a ^ m ≡ 1 [MOD 2 ^ k]) :
-    a ≡ 1 [MOD 2 ^ k] := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [pow_zero]; exact Nat.modEq_one
-  have h2 : a ^ m ≡ 1 [MOD 2] := h.of_dvd (dvd_pow_self 2 hk.ne')
-  have ha : Odd a := by
-    have h3 : Odd (a ^ m) := by
-      rw [Nat.odd_iff]
-      exact h2
-    exact (Nat.odd_pow_iff (by rintro rfl; exact absurd hm (by decide))).mp h3
-  have haZ : Odd (a : ℤ) := by exact_mod_cast ha
-  obtain ⟨c, hc⟩ := (odd_geom_sum_iff haZ m).mpr hm
-  have hcop : IsCoprime ((2 : ℤ) ^ k) (∑ i ∈ Finset.range m, (a : ℤ) ^ i) := by
-    have : IsCoprime (2 : ℤ) (∑ i ∈ Finset.range m, (a : ℤ) ^ i) := ⟨-c, 1, by rw [hc]; ring⟩
-    exact this.pow_left
-  have hdvd : ((2 ^ k : ℕ) : ℤ) ∣ (1 : ℤ) - (a : ℤ) ^ m := by
-    have := (Nat.modEq_iff_dvd.mp h)
-    push_cast at this ⊢
-    exact this
-  have hgeom := geom_sum_mul (a : ℤ) m
-  rw [Nat.modEq_iff_dvd]
-  push_cast at hdvd ⊢
-  have h4 : (2 : ℤ) ^ k ∣ ((a : ℤ) - 1) * ∑ i ∈ Finset.range m, (a : ℤ) ^ i := by
-    rw [mul_comm, hgeom]
-    have := hdvd.neg_right
-    rwa [neg_sub] at this
-  have h5 := hcop.dvd_of_dvd_mul_right h4
-  have := h5.neg_right
-  rwa [neg_sub] at this
 
 theorem conj_eq_of_odd_of_cyclic {X : Type*} [Group X] [Finite X] {g y : X}
     (hg : IsPGroup 2 (zpowers g)) (hy : Odd (orderOf y))
@@ -71,20 +46,10 @@ theorem conj_eq_of_odd_of_cyclic {X : Type*} [Group X] [Finite X] {g y : X}
   rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one] at h1
   have h2 : g ^ (a ^ orderOf y) = g ^ 1 := by rw [← h1, pow_one]
   rw [pow_eq_pow_iff_modEq, hk] at h2
-  have h3 := modEq_one_of_pow_modEq_one hy h2
+  have h3 := modEq_one_of_pow_odd hy h2
   rw [← ha]
   calc g ^ a = g ^ 1 := (pow_eq_pow_iff_modEq.mpr (hk ▸ h3))
     _ = g := pow_one g
-
-theorem eq_one_of_pow_odd {X : Type*} [Group X] [Finite X] {P : Subgroup X} (hP : IsPGroup 2 P)
-    {c : X} (hc : c ∈ P) {m : ℕ} (hm : Odd m) (hcm : c ^ m = 1) : c = 1 := by
-  obtain ⟨e, he⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨c, hc⟩
-  rw [Subgroup.orderOf_mk] at he
-  have h1 : orderOf c ∣ m := orderOf_dvd_of_pow_eq_one hcm
-  rw [he] at h1
-  have h2 : Nat.Coprime (2 ^ e) m := Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hm)
-  have h3 : 2 ^ e = 1 := Nat.Coprime.eq_one_of_dvd h2 h1
-  rw [← orderOf_eq_one_iff, he, h3]
 
 theorem IsDihedralRot.conj_eq_of_odd {X : Type} [Group X] [Finite X] {U R : Subgroup X}
     (h : IsDihedralRot U R) {y : X} (hy : Odd (orderOf y))
@@ -126,7 +91,7 @@ theorem IsDihedralRot.conj_eq_of_odd {X : Type} [Group X] [Finite X] {U R : Subg
   have hcm : c ^ orderOf y = 1 := by
     have := congrArg (x⁻¹ * ·) h1
     simpa using this.symm
-  have hc1 := eq_one_of_pow_odd hU2 hcU' hy hcm
+  have hc1 := AGLEmbedding.L34Squeeze.eq_one_of_pow_odd hU2 hcU' hy hcm
   calc y * x * y⁻¹ = x * c := by rw [hc]; group
     _ = x := by rw [hc1, mul_one]
 
@@ -166,24 +131,11 @@ theorem IsDihedralRot.inf {X : Type} [Group X] [Finite X] {U R A : Subgroup X}
       _ = orderOf (⟨a, mem_inf.mpr ⟨haA, haU⟩⟩ : ↥(A ⊓ U)) := (Subgroup.orderOf_mk _ _).symm
       _ ≤ Nat.card ↥(A ⊓ U) := orderOf_le_card
 
-theorem card_map_of_injOn {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {H : Subgroup X}
-    (hf : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card (H.map f) = Nat.card H := by
-  symm
-  refine Nat.card_eq_of_bijective (fun h => ⟨f h, mem_map_of_mem f h.2⟩) ⟨fun a b hab => ?_, ?_⟩
-  · have h1 : f ((a : X)⁻¹ * b) = 1 := by
-      have := congrArg Subtype.val hab
-      simp only at this
-      rw [map_mul, map_inv, this, inv_mul_cancel]
-    have h2 := hf _ (H.mul_mem (H.inv_mem a.2) b.2) h1
-    exact Subtype.ext (by simpa [inv_mul_eq_one] using h2)
-  · rintro ⟨y, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-
 theorem IsDihedralRot.map {X Y : Type} [Group X] [Group Y] {U R : Subgroup X}
     (h : IsDihedralRot U R) (f : X →* Y) (hf : ∀ x ∈ R, f x = 1 → x = 1) :
     IsDihedralRot (U.map f) (R.map f) := by
-  have hcU : Nat.card (U.map f) = Nat.card U := card_map_of_injOn f fun x hx => hf x (h.le hx)
-  have hcR : Nat.card (R.map f) = Nat.card R := card_map_of_injOn f hf
+  have hcU : Nat.card (U.map f) = Nat.card U := card_map_of_ker f fun x hx => hf x (h.le hx)
+  have hcR : Nat.card (R.map f) = Nat.card R := card_map_of_ker f hf
   have hle : U.map f ≤ R.map f := map_mono h.le
   have hinv : ∀ x ∈ R, ∀ y ∈ R, f x = f y → x = y := fun x hx y hy hxy => by
     have := hf _ (R.mul_mem (R.inv_mem hx) hy) (by rw [map_mul, map_inv, hxy, inv_mul_cancel])
@@ -226,23 +178,6 @@ theorem IsDihedralRot.subgroupOf {X : Type} [Group X] {U R K : Subgroup X}
   · exact Subtype.ext (h.mul_self x hx hxU)
   · exact Subtype.ext (by simpa using h.conj_eq x hx hxU u hu)
 
-theorem isPGroup_two_of_odd {X : Type*} [Group X] [Finite X]
-    (h : ∀ y : X, Odd (orderOf y) → y = 1) : IsPGroup 2 X := by
-  refine IsPGroup.iff_orderOf.mpr fun x => ?_
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, ?_⟩
-  have hy : orderOf (x ^ (2 ^ k)) = m := by
-    rw [orderOf_pow' x (by positivity), hkm, Nat.gcd_mul_right_left]
-    exact Nat.mul_div_cancel_left m (by positivity)
-  have h1 := h _ (hy ▸ hm)
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  rw [hkm] at h2 ⊢
-  have hm1 : m = 1 := by
-    have := Nat.le_of_dvd (by positivity) h2
-    have hm0 : 0 < m := hm.pos
-    nlinarith [Nat.one_le_two_pow (n := k)]
-  rw [hm1, mul_one]
-
 theorem isPGroup_or_of_charTwo {X : Type} [Group X] [Finite X]
     (hC : centralizer (CFSG.pCore 2 X : Set X) ≤ CFSG.pCore 2 X) {U R : Subgroup X}
     (hU : IsDihedralRot U R) (hPR : CFSG.pCore 2 X ≤ R) :
@@ -254,7 +189,7 @@ theorem isPGroup_or_of_charTwo {X : Type} [Group X] [Finite X]
   have key : (∀ y : X, Odd (orderOf y) → y ∈ centralizer (P : Set X)) → IsPGroup 2 X := by
     intro hy
     refine isPGroup_two_of_odd fun y hyo => ?_
-    exact eq_one_of_pow_odd hP2 (hC (hy y hyo)) hyo (pow_orderOf_eq_one y)
+    exact AGLEmbedding.L34Squeeze.eq_one_of_pow_odd hP2 (hC (hy y hyo)) hyo (pow_orderOf_eq_one y)
   have hyN : ∀ y : X, y ∈ normalizer (P : Set X) := fun y => by
     rw [normalizer_eq_top_iff.mpr hPn]; exact mem_top y
   by_cases hPU : P ≤ U
@@ -389,7 +324,7 @@ theorem lemma43 {K R U : Subgroup G} (hlayer : twoPrimeLayerIn K = oddCoreIn K)
     have hQN : normalizer (K : Set G) ⊓ normalizer (R : Set G) ≤ normalizer (Q : Set G) := by
       intro g hg
       obtain ⟨hgK, hgR⟩ := mem_inf.mp hg
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rintro _ ⟨x, ⟨⟨k, hkP, rfl⟩, hkR⟩, rfl⟩
       have hxg : g * (k : G) * g⁻¹ ∈ K := (mem_normalizer_iff.mp hgK _).mp k.2
       refine mem_inf.mpr ⟨⟨⟨_, hxg⟩, mk_conj_mem_pCore hgK k.2 hxg hkP, rfl⟩, ?_⟩

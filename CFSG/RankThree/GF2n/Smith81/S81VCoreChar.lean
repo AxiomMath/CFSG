@@ -16,24 +16,12 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F} {b : Fin 3
   {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
 
 omit [Finite F] [CharP F 2] in
-private theorem conj_mem_PtStab_co3 {g u : SUid σ 6} (hg : g ∈ Pstab σ (W₀ F))
-    (hu : u ∈ PtStab σ (W₀ F)) : g⁻¹ * u * g ∈ PtStab σ (W₀ F) := by
-  have hg' : (W₀ F).map (gLin g) = W₀ F := hg
-  rw [mem_ptStab]
-  intro w hw
-  have hgw : g • w ∈ W₀ F := by
-    have h1 : gLin g w ∈ (W₀ F).map (gLin g) := Submodule.mem_map_of_mem hw
-    rw [hg'] at h1
-    exact h1
-  rw [mul_smul, mul_smul, hu (g • w) hgw, inv_smul_smul]
-
-omit [Finite F] [CharP F 2] in
 private theorem fixU_map_le_co3 {A : SUid σ 6 →* (V ≃ₗ[K] V)} {g : SUid σ 6} (hg : g ∈ Pstab σ (W₀ F)) :
     (fixU σ A).map (A g : V →ₗ[K] V) ≤ fixU σ A := by
   rintro _ ⟨v, hv, rfl⟩
   rw [mem_fixU]
   intro u hu
-  have hc : g⁻¹ * u * g ∈ PtStab σ (W₀ F) := conj_mem_PtStab_co3 hg hu
+  have hc : g⁻¹ * u * g ∈ PtStab σ (W₀ F) := conj_mem_PtStab_aux hg hu
   have hfix : A (g⁻¹ * u * g) v = v := mem_fixU.1 hv _ hc
   have key : A u * A g = A g * A (g⁻¹ * u * g) := by
     rw [← map_mul, ← map_mul]

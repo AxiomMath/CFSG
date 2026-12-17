@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Recognition.Fi24PrimeMultiplier
 public import CFSG.Sporadic.Recognition.Fi24PrimeMultiplierPG
 public import CFSG.Sporadic.Bridge.Fi24Surj
 public import Certificates.Certificate24052
+import Certificates.Kernel.YModel.C24053
 
 public section
 
@@ -21,7 +22,7 @@ theorem noPerfectDoubleCover_PG :
       show Nat.card (PresentedGroup TauCeti.SporadicName.Fi24Prime.presentation.relatorSet) = _
       rw [CFSG.Sporadic.Presentation.relatorSet_eq]
     omega
-  exact noPerfectDoubleCover_PG_of_enumeration m0_eq r0_odd card_PG10_le.1 card_PG10_le.2
+  exact noPerfectDoubleCover_PG_of_enumeration m0_eq CertificateChecks.KernelYModel.c24053_r0 card_PG10_le.1 card_PG10_le.2
     isPerfect_PG10 noPerfectDoubleCover_PG10
     Certificates.certificate24052 hG
 

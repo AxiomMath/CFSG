@@ -9,6 +9,8 @@ public import CFSG.LieType.SteinbergBRTwoRankBound
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abOPrime
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -35,24 +37,6 @@ end TwoElements
 
 section Tools
 
-theorem pCore_two_le_centralizer_layer {G : Type*} [Group G] [Finite G] :
-    pCore 2 G ≤ centralizer (layer G : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.WholeGroup.pCore_le_centralizer_layer 2
-
-theorem map_center_layer_le_pCore_two {G : Type*} [Group G] [Finite G] (hO : pPrimeCore 2 G = ⊥) :
-    (center ↥(layer G)).map (layer G).subtype ≤ pCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.WholeGroup.center_layer_le_pCore_of_pPrimeCore_eq_bot 2 hO
-
-theorem isSimpleGroup_of_isQuasisimple_center {K : Type*} [Group K] (hK : IsQuasisimple K)
-    (hZ : center K = ⊥) : IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, hs, a, b, hab⟩ := hK
-  let e : K ⧸ center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h]
-
 theorem exists_four_group_of_simple {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
     (hnab : ∃ a b : K, a * b ≠ b * a) :
     ∃ V : Subgroup K, (∀ x ∈ V, ∀ y ∈ V, x * y = y * x) ∧ (∀ x ∈ V, x ^ 2 = 1) ∧
@@ -70,46 +54,6 @@ theorem exists_four_group_of_simple {K : Type} [Group K] [Finite K] [IsSimpleGro
     exact congrArg Subtype.val this
   · intro x hx
     exact hE.2 x (hE'E hx)
-
-theorem exists_elementary_sixteen' {S : Type*} [Group S] {V₁ V₂ : Subgroup S}
-    (h₁c : ∀ x ∈ V₁, ∀ y ∈ V₁, x * y = y * x) (h₂c : ∀ x ∈ V₂, ∀ y ∈ V₂, x * y = y * x)
-    (h₁2 : ∀ x ∈ V₁, x ^ 2 = 1) (h₂2 : ∀ x ∈ V₂, x ^ 2 = 1) (h₁4 : Nat.card V₁ = 4)
-    (h₂4 : Nat.card V₂ = 4) (h12 : ∀ x ∈ V₁, ∀ y ∈ V₂, x * y = y * x) (hinf : V₁ ⊓ V₂ = ⊥) :
-    ∃ V : Subgroup S, (∀ x ∈ V, ∀ y ∈ V, x * y = y * x) ∧ (∀ x ∈ V, x ^ 2 = 1) ∧
-      Nat.card V = 16 := by
-  have hcomm : ∀ (a : V₁) (b : V₂), Commute (V₁.subtype a) (V₂.subtype b) :=
-    fun a b => h12 a a.2 b b.2
-  set f : V₁ × V₂ →* S := V₁.subtype.noncommCoprod V₂.subtype hcomm with hf
-  have hfapp : ∀ x : V₁ × V₂, f x = (x.1 : S) * (x.2 : S) := fun x => rfl
-  have hinj : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨a, b⟩ hx
-    rw [MonoidHom.mem_ker, hfapp] at hx
-    have ha : (a : S) = (b : S)⁻¹ := eq_inv_of_mul_eq_one_left hx
-    have hab : (a : S) ∈ V₁ ⊓ V₂ := ⟨a.2, ha ▸ V₂.inv_mem b.2⟩
-    rw [hinf, mem_bot] at hab
-    have hb : (b : S) = 1 := by rw [hab] at ha; exact inv_eq_one.mp ha.symm
-    exact mem_bot.mpr (Prod.ext (Subtype.ext hab) (Subtype.ext hb))
-  have hfc : ∀ x y : V₁ × V₂, f x * f y = f y * f x := by
-    intro x y
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Prod.ext (Subtype.ext (h₁c _ x.1.2 _ y.1.2)) (Subtype.ext (h₂c _ x.2.2 _ y.2.2))
-  refine ⟨f.range, ?_, ?_, ?_⟩
-  · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    exact hfc x y
-  · rintro _ ⟨x, rfl⟩
-    rw [← map_pow]
-    have : x ^ 2 = 1 := Prod.ext (Subtype.ext (h₁2 _ x.1.2)) (Subtype.ext (h₂2 _ x.2.2))
-    rw [this, map_one]
-  · rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod, h₁4, h₂4]
-
-theorem le_centralizer_of_components' {Y : Type*} [Group Y] [Finite Y] {K K' : Subgroup Y}
-    (hK : IsComponent K) (hK' : IsComponent K') (hne : K ≠ K') :
-    K ≤ centralizer (K' : Set Y) := by
-  rcases LocalCores.distinct_components_commute hK hK' with h | h
-  · exact absurd h hne
-  · exact commutator_eq_bot_iff_le_centralizer.1 h
 
 end Tools
 
@@ -132,7 +76,7 @@ theorem pCore_two_eq_bot_of_shape {z u : H} {F₁ F₂ : Type} [Field F₁] [Fie
     have hqY : q ∈ oPrimeResidualOf 2 (centralizer ({z} : Set H)) :=
       mem_oPrimeResidualOf_of_pow hqC (k := k) (by simpa using congrArg Subtype.val hk)
     have hcl : q ∈ centralizer ((layer H : Subgroup H) : Set H) :=
-      pCore_two_le_centralizer_layer hq
+      ComponentClassification.HarrisLit.pCore_le_centralizer_layer hq
     have h₁ : ∀ x ∈ S.J₁, q * x = x * q := fun x hx =>
       (Subgroup.mem_centralizer_iff.1 hcl x (hJ₁ hx)).symm
     have h₂ : ∀ x ∈ S.J₂, q * x = x * q := fun x hx =>
@@ -162,7 +106,7 @@ variable {H : Type} [Group H] [Finite H]
 
 theorem center_layer_eq_bot (hO : pPrimeCore 2 H = ⊥) (hO₂ : pCore 2 H = ⊥) :
     center ↥(layer H) = ⊥ := by
-  have h := map_center_layer_le_pCore_two hO
+  have h := ComponentClassification.HarrisLit.map_center_layer_le_pCore hO
   rw [hO₂, le_bot_iff] at h
   exact (Subgroup.map_eq_bot_iff_of_injective _ (layer H).subtype_injective).1 h
 
@@ -183,18 +127,6 @@ theorem center_component_eq_bot (hcen : center ↥(layer H) = ⊥) {C : Subgroup
   have h3 : (x : H) = 1 := congrArg Subtype.val hmem
   exact Subtype.ext h3
 
-omit [Finite H] in
-theorem exists_isComponent_of_layer_ne_bot (hne : layer H ≠ ⊥) : ∃ C : Subgroup H, IsComponent C := by
-  by_contra hcon
-  push Not at hcon
-  apply hne
-  have : {K : Subgroup H | IsComponent K} = ∅ := by
-    ext K
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    exact hcon K
-  simp only [CFSG.layer.eq_sSup]
-  rw [this, sSup_empty]
-
 theorem le_pRank_two_of_comm_sq {V : Subgroup H} (hc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x)
     (h2 : ∀ x ∈ V, x ^ 2 = 1) {k : ℕ} (hk : Nat.card V = 2 ^ k) : k ≤ CFSG.pRank 2 H := by
   have : IsMulCommutative ↥V := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
@@ -202,15 +134,15 @@ theorem le_pRank_two_of_comm_sq {V : Subgroup H} (hc : ∀ x ∈ V, ∀ y ∈ V,
     { toIsMulCommutative := inferInstance
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (by simpa using h2 x x.2) }
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) V hE hk
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) V hE hk
 
 theorem false_of_two_components (hcen : center ↥(layer H) = ⊥)
     (hr : CFSG.pRank 2 H ≤ 3) {C₁ C₂ : Subgroup H} (h₁ : IsComponent C₁) (h₂ : IsComponent C₂)
     (hne : C₁ ≠ C₂) : False := by
   have hZ₁ := center_component_eq_bot hcen h₁
   have hZ₂ := center_component_eq_bot hcen h₂
-  obtain ⟨hs₁, hnab₁⟩ := isSimpleGroup_of_isQuasisimple_center h₁.1 hZ₁
-  obtain ⟨hs₂, hnab₂⟩ := isSimpleGroup_of_isQuasisimple_center h₂.1 hZ₂
+  obtain ⟨hs₁, hnab₁⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre h₁.1 hZ₁
+  obtain ⟨hs₂, hnab₂⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre h₂.1 hZ₂
   obtain ⟨V₁, hV₁c, hV₁2, hV₁4⟩ := exists_four_group_of_simple (K := ↥C₁) hnab₁
   obtain ⟨V₂, hV₂c, hV₂2, hV₂4⟩ := exists_four_group_of_simple (K := ↥C₂) hnab₂
   have h12 : C₁ ≤ centralizer (C₂ : Set H) := le_centralizer_of_components' h₁ h₂ hne
@@ -230,7 +162,7 @@ theorem false_of_two_components (hcen : center ↥(layer H) = ⊥)
     rw [hZ₁, mem_bot] at hxZ
     rw [mem_bot, hxZ]
     rfl
-  obtain ⟨V, hVc, hV2, hV16⟩ := exists_elementary_sixteen'
+  obtain ⟨V, hVc, hV2, hV16⟩ := exists_elementary_sixteen
     (V₁ := V₁.map C₁.subtype) (V₂ := V₂.map C₂.subtype)
     (by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact congrArg Subtype.val (hV₁c a ha b hb))
     (by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact congrArg Subtype.val (hV₂c a ha b hb))
@@ -246,7 +178,7 @@ theorem isSimpleGroup_layer (hO : pPrimeCore 2 H = ⊥)
     (hO₂ : pCore 2 H = ⊥) (hne : layer H ≠ ⊥) (hr : CFSG.pRank 2 H ≤ 3) :
     IsSimpleGroup ↥(layer H) ∧ ∃ a b : ↥(layer H), a * b ≠ b * a := by
   have hcen := center_layer_eq_bot hO hO₂
-  obtain ⟨C, hC⟩ := exists_isComponent_of_layer_ne_bot hne
+  obtain ⟨C, hC⟩ := Stage2.Signalizer.Ivk8.P2S2.exists_isComponent_of_layer_ne_bot hne
   have hset : {K : Subgroup H | IsComponent K} = {C} := by
     ext K
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -261,7 +193,7 @@ theorem isSimpleGroup_layer (hO : pPrimeCore 2 H = ⊥)
     rw [hset, sSup_singleton]
   have hZ := center_component_eq_bot hcen hC
   have e : ↥(layer H) ≃* ↥C := MulEquiv.subgroupCongr hL
-  obtain ⟨hs, hnab⟩ := isSimpleGroup_of_isQuasisimple_center hC.1 hZ
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hC.1 hZ
   refine ⟨e.isSimpleGroup, ?_⟩
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩

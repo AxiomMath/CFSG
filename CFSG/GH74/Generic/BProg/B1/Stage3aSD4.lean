@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.BProg.B1.Stage3aSD1
 import CFSG.GH74.Generic.BProg.B1.JPrime
 import CFSG.GH74.Generic.S3.PumpLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +36,7 @@ theorem bar_facts_of_involution {x y : G} (hx : orderOf x = 2) (hyC : y ∈ cent
       Subtype.ext (by rw [← hy2]; exact pow_orderOf_eq_one y)
     rw [this, map_one]
   refine ⟨hne, hb2, fun hmem => ?_⟩
-  rcases mem_zpowers_of_two (L5U5.orderOf_xbar hx) hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) hmem with h | h
   · exact hne h
   · have hyy : y * y = 1 := by
       have := pow_orderOf_eq_one y
@@ -118,12 +122,12 @@ theorem isAdmPair_of_centralizing {F : Type} [Field F] [Finite F] {x y : G} {K A
   have hYq : IsQuasisimple ↥(imgBar x K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eK (TwoThin.isQuasisimple_hat hK)
   have hYY : IsPCompIn 2 (imgBar x K) (imgBar x K) := by
-    refine isPCompIn_of_subnormal_block le_rfl ?_ hYq
+    refine S45.diag_isPCompIn le_rfl ?_ hYq
     rw [Subgroup.subgroupOf_self]
     exact Subgroup.IsSubnormal.top
   have hYne : imgBar x K ≠ ⊥ := by
     intro hbot
-    obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hYq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hYq
     apply hab
     have ha : a = 1 := Subtype.ext (by simpa [hbot] using a.2)
     rw [ha]; simp
@@ -191,14 +195,14 @@ theorem isAdmPair_of_centralizing {F : Type} [Field F] [Finite F] {x y : G} {K A
       ((Subgroup.mem_centralizer_iff.1 hg.1 _ hbE).symm)
   have hLsubC : (L.subgroupOf (centralizer ({bar x e} : Set (CentralizerBar x)) ⊓ imgBar x K)).IsSubnormal :=
     hL.normal.isSubnormal
-  have hLsubH : (L.subgroupOf H).IsSubnormal := TwoThin.isSubnormal_inf_subgroupOf hLsubC hHC
+  have hLsubH : (L.subgroupOf H).IsSubnormal := isSubnormal_inf_subgroupOf hLsubC hHC
   have hLq : IsQuasisimple ↥L := hL.quasisimple
-  have hpcLH : IsPCompIn 2 H L := isPCompIn_of_subnormal_block hLH hLsubH hLq
+  have hpcLH : IsPCompIn 2 H L := S45.diag_isPCompIn hLH hLsubH hLq
   have hLlay : L ≤ pLayerOf 2 H := le_sSup hpcLH
   have hlayH : pLayerOf 2 H ≤ H := sSup_le fun L' hL' => hL'.1
   have hLsubLay : (L.subgroupOf (pLayerOf 2 H)).IsSubnormal :=
-    TwoThin.isSubnormal_inf_subgroupOf hLsubH hlayH
-  have hcompI : IsPCompIn 2 (pLayerOf 2 H) L := isPCompIn_of_subnormal_block hLlay hLsubLay hLq
+    isSubnormal_inf_subgroupOf hLsubH hlayH
+  have hcompI : IsPCompIn 2 (pLayerOf 2 H) L := S45.diag_isPCompIn hLlay hLsubLay hLq
   have hyleaves : y ∈ normalizer (K : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.mem_centralizer_iff]

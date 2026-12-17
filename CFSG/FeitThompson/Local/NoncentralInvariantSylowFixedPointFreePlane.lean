@@ -26,6 +26,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -46,16 +48,6 @@ theorem maximal_isElementaryAbelianSubgroup_of_maximal_isElementaryAbelian {X : 
     Maximal (IsElementaryAbelianSubgroup q) A :=
   ⟨isElementaryAbelian_iff_isElementaryAbelianSubgroup.1 h.prop, fun _B hB hle =>
     h.le_of_ge (isElementaryAbelian_iff_isElementaryAbelianSubgroup.2 hB) hle⟩
-
-theorem prime_dvd_natCard_of_isPGroup_of_ne_bot {H : Subgroup G} (hq : q.Prime)
-    (hH : IsPGroup q H) (hne : H ≠ ⊥) : q ∣ Nat.card ↥H := by
-  have := Fact.mk hq
-  obtain ⟨n, hn⟩ := hH.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.1 (by simpa using hn))
-  rw [hn]
-  exact dvd_pow_self q hn0
 
 theorem commutator_eq_bot_of_isCyclic_of_inf_centralizer_ne_bot (hp : p.Prime) (hq : q.Prime)
     (hpq : p ≠ q) {A Q : Subgroup G} (hA : IsPGroup p A) (hQ : IsPGroup q Q) (hcyc : IsCyclic ↥Q)
@@ -99,7 +91,7 @@ theorem exists_le_isElementaryAbelian_natCard_eq_sq_of_not_isCyclic (hq : q.Prim
   refine ⟨E.map Q.subtype, Subgroup.map_subtype_le _,
     (isElementaryAbelian_of_nonempty_mulEquiv_pi ⟨f⟩).map_subtype, ?_⟩
   rw [Nat.card_congr (E.equivMapOfInjective Q.subtype Q.subtype_injective).symm.toEquiv,
-    Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+    Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem FTS_exceptional_noncentral_sylow_fixed_free
     (h₁ : Statements.FPL_global_sylow_normalizer_derived.{u})

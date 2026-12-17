@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -21,7 +24,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction CFSG.SeitzReduction.EPilot
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.Chevalley (rootSL2_injective_of_field range_rootSL2_of_isRoot)
+open CFSG.RankThree.Chevalley (rootSL2_injective_of_field)
 
 @[expose] def frameTwoRoot (τ : Tag) : Fin τ.rank → ℤ :=
   if h : 1 < frameSize τ then frameRoot τ ⟨1, h⟩ else 0
@@ -71,21 +74,6 @@ theorem prod_zpow_eq_zpow_sum_fin {G : Type*} [CommGroup G] {n : ℕ} (a : G) (f
   induction (Finset.univ : Finset (Fin n)) using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
-
-theorem neg_one_zpow_eq_one_iff_emod (hK2 : ringChar K ≠ 2) (n : ℤ) :
-    (-1 : Kˣ) ^ n = 1 ↔ n % 2 = 0 := by
-  have hne : (-1 : Kˣ) ≠ 1 := fun h =>
-    hK2 ((neg_one_eq_one_iff (R := K)).1 (by simpa using congrArg Units.val h))
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · refine ⟨fun _ => h, fun _ => ?_⟩
-    obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k := ⟨n / 2, by omega⟩
-    rw [zpow_mul]
-    norm_num
-  · refine ⟨fun h1 => absurd ?_ hne, fun h0 => by omega⟩
-    obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 := ⟨n / 2, by omega⟩
-    rw [zpow_add, zpow_mul, zpow_one] at h1
-    norm_num at h1
-    exact h1
 
 end Signs
 
@@ -145,7 +133,7 @@ theorem rootCharKernel_frameTwo_eq (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
   ext β
   constructor
   · rintro ⟨⟨hβ, h1⟩, ⟨-, h2⟩⟩
-    rw [rootChar_mulSingle, neg_one_zpow_eq_one_iff_emod hK2] at h1
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, neg_one_zpow_eq_one_iff_emod hK2] at h1
     rw [rootChar_frameTwoChar, neg_one_zpow_eq_one_iff_emod hK2] at h2
     rcases (frameTwoCheck_sound hc hβ).1.1 ⟨h1, h2⟩ with h | h | h | h | h
     · exact Or.inl ⟨hβ, h⟩
@@ -169,7 +157,7 @@ theorem rootCharKernel_frameTwo_eq (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
       · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
         tauto)
     refine ⟨⟨hroot, ?_⟩, ⟨hroot, ?_⟩⟩
-    · rw [rootChar_mulSingle, neg_one_zpow_eq_one_iff_emod hK2]
+    · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, neg_one_zpow_eq_one_iff_emod hK2]
       exact hev.1
     · rw [rootChar_frameTwoChar, neg_one_zpow_eq_one_iff_emod hK2]
       exact hev.2
@@ -239,7 +227,7 @@ theorem centralizer_rootSL2_frameTwo_le (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E
       calc n * ρ B' * n⁻¹ * (n * ρ (HSL (-1)) * n⁻¹)
           = n * (ρ B' * ρ (HSL (-1))) * n⁻¹ := by group
         _ = n * (ρ (HSL (-1)) * ρ B') * n⁻¹ := by
-            rw [← map_mul, ← map_mul, ← HSL_neg_one_mul_comm]
+            rw [← map_mul, ← map_mul, ← ClassicalInvolution.ModelFacts.E7Model.HSL_neg_one_mul]
         _ = n * ρ (HSL (-1)) * n⁻¹ * (n * ρ B' * n⁻¹) := by group
     obtain ⟨r, hr2, hrs⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hsc
     have hr2' : r ^ 2 = 1 := by simpa using hr2
@@ -280,7 +268,7 @@ theorem centralizer_rootSL2_frameTwo_le (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E
     change ρ (A' ^ p) = ρ 1
     rw [map_pow, map_one]
     have : ρ A' = n⁻¹ * ρ₁ A * n := by rw [← hA']; group
-    rw [this, inv_mul_mul_pow_eq, ← map_pow, hAp, map_one, mul_one, inv_mul_cancel]
+    rw [this, Wreathed.BrauerWong.inv_conj_pow, ← map_pow, hAp, map_one, mul_one, inv_mul_cancel]
   have hA'1 : A' ≠ 1 := by
     rintro rfl
     rw [map_one, mul_one, mul_inv_cancel] at hA'

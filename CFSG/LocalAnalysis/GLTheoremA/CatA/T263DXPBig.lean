@@ -32,21 +32,6 @@ private theorem sl2_entries_of_commute_uSL {C : SL2 K} (h : C * uSL 1 = uSL 1 * 
   simp at h00 h01
   exact ⟨h00, by linear_combination h01⟩
 
-private theorem uSL_mul_uSL' (s t : K) : (uSL s : SL2 K) * uSL t = uSL (s + t) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-private theorem uSL_pow_nat (t : K) (n : ℕ) : (uSL t : SL2 K) ^ n = uSL ((n : K) * t) := by
-  induction n with
-  | zero =>
-    refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
-  | succ n ih =>
-    rw [pow_succ, ih, uSL_mul_uSL']
-    congr 1
-    push_cast
-    ring
-
 private theorem sl2_mul_self_of_entries {C : SL2 K}
     (h10 : (C : Matrix (Fin 2) (Fin 2) K) 1 0 = 0)
     (h11 : (C : Matrix (Fin 2) (Fin 2) K) 0 0 = (C : Matrix (Fin 2) (Fin 2) K) 1 1) :

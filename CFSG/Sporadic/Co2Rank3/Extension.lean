@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Rank3.AutBound
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem ncard_co2P01_8 :
 
 theorem card_co2P0 :
     Nat.card co2P0 = 18393661440 := by
-  rw [← card_co2P_stabilizer, card_inf_stabilizer_eq]
+  rw [← card_co2P_stabilizer, card_stab]
   rfl
 
 section Extension
@@ -118,7 +119,7 @@ theorem card_of_stabilizer :
   rw [index_stabilizer] at h1
   have horb : orbit H (0 : Fin 2300) = Set.univ :=
     Set.eq_univ_of_forall fun x => mem_orbit_subgroup_iff.2 (htr x)
-  rw [horb, Set.ncard_univ, Nat.card_fin, card_inf_stabilizer_eq, hstab, card_co2P0] at h1
+  rw [horb, Set.ncard_univ, Nat.card_fin, card_stab, hstab, card_co2P0] at h1
   rw [← h1]
 
 theorem eq_co2P_of_stabilizer :

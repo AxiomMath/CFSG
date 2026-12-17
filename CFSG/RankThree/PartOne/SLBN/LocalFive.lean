@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SLBN.LocalBasic
 public import CFSG.RankThree.PartOne.SRC.RankOneAux
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,23 +21,10 @@ theorem eq_one_of_perfect_of_range_isPGroup {W A : Type*} [Group W] [Finite W]
     have hβ : Function.Injective β := fun x y h =>
       QuotientGroup.kerLift_injective α (congrArg Subtype.val h)
     have hpg : IsPGroup p (W ⧸ α.ker) := hP.of_injective β hβ
-    exact CFSG.RankThree.PartOne.SRC.eq_top_of_perfect_pgroup_quotient α.ker hpg
+    exact eq_top_of_perfect_pgroup_quotient α.ker hpg
   ext w
   have : w ∈ α.ker := hker ▸ Subgroup.mem_top w
   simpa using this
-
-theorem normal_centralizer_of_normal {G : Type*} [Group G] (R : Subgroup G) [R.Normal] :
-    (Subgroup.centralizer (R : Set G)).Normal := by
-  refine ⟨fun x hx w => ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : w⁻¹ * y * w ∈ R := by
-    have := (inferInstance : R.Normal).conj_mem y hy w⁻¹
-    simpa using this
-  have hx' := Subgroup.mem_centralizer_iff.mp hx _ hy'
-  calc y * (w * x * w⁻¹) = w * ((w⁻¹ * y * w) * x) * w⁻¹ := by group
-    _ = w * (x * (w⁻¹ * y * w)) * w⁻¹ := by rw [hx']
-    _ = w * x * w⁻¹ * y := by group
 
 theorem eq_one_of_mem_zpowers_of_map_eq_one {G S : Type*} [Group G] [Group S] [Finite G]
     (φ : G →* S) {p : ℕ} [Fact p.Prime] {e : G} (he : e ^ p = 1) (hφ : φ e ≠ 1) {x : G}

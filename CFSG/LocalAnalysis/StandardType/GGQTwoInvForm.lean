@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -56,12 +58,6 @@ private lemma ggQ2x_Bn_four {n : ℕ} {i j : Fin n} (h : CoxeterMatrix.B n i j =
   · omega
   · omega
 
-private lemma ggQ2x_Bn_ne_six (n : ℕ) (i j : Fin n) : CoxeterMatrix.B n i j ≠ 6 := by
-  intro h
-  rw [CoxeterMatrix.B] at h
-  simp only [Matrix.of_apply] at h
-  split_ifs at h <;> omega
-
 private def ggQ2x_sgn4 (i : Fin 4) : ZMod 3 := if (i : ℕ) < 2 then 1 else -1
 
 private lemma ggQ2x_sgn4_ne_zero (i : Fin 4) : ggQ2x_sgn4 i ≠ 0 := by
@@ -74,9 +70,6 @@ private lemma ggQ2x_F4_three {i j : Fin 4} (h : CoxeterMatrix.F₄ i j = 3) :
 private lemma ggQ2x_F4_four {i j : Fin 4} (h : CoxeterMatrix.F₄ i j = 4) :
     ggQ2x_sgn4 i = -ggQ2x_sgn4 j := by
   fin_cases i <;> fin_cases j <;> first | rfl | exact absurd h (by decide)
-
-private lemma ggQ2x_F4_ne_six (i j : Fin 4) : CoxeterMatrix.F₄ i j ≠ 6 := by
-  fin_cases i <;> fin_cases j <;> decide
 
 private theorem ggQ2x_symmetrizer {ι : Type} [Fintype ι] (M : CoxeterMatrix ι) (C : Matrix ι ι ℤ)
     (hC : GGIntCartan M C) (s : ι → ZMod 3)
@@ -138,10 +131,6 @@ private lemma ggQ2x_E6_values (i j : Fin 6) :
     CoxeterMatrix.E₆ i j ≠ 4 ∧ CoxeterMatrix.E₆ i j ≠ 6 := by
   fin_cases i <;> fin_cases j <;> decide
 
-private lemma ggQ2x_E7_values (i j : Fin 7) :
-    CoxeterMatrix.E₇ i j ≠ 4 ∧ CoxeterMatrix.E₇ i j ≠ 6 := by
-  fin_cases i <;> fin_cases j <;> decide
-
 private lemma ggQ2x_E8_values (i j : Fin 8) :
     CoxeterMatrix.E₈ i j ≠ 4 ∧ CoxeterMatrix.E₈ i j ≠ 6 := by
   fin_cases i <;> fin_cases j <;> decide
@@ -196,7 +185,7 @@ private theorem ggQ2x_symmetrizer_weyl {ι : Type} [Fintype ι] (M : CoxeterMatr
     have hval : ∀ i j, M i j ≠ 4 ∧ M i j ≠ 6 := by
       intro i j
       rw [hE7, CoxeterMatrix.reindex_apply]
-      exact ggQ2x_E7_values (e.symm i) (e.symm j)
+      exact pk1_E7_ne (e.symm i) (e.symm j)
     intro i j
     rw [ggQ2x_cartan_symm_of_simple M C hC hval i j]
   · refine ⟨fun _ => 1, fun _ => one_ne_zero, ?_⟩
@@ -222,13 +211,11 @@ private theorem ggQ2x_symmetrizer_weyl {ι : Type} [Fintype ι] (M : CoxeterMatr
     · intro i j hij h
       have h' : CoxeterMatrix.F₄ (e.symm i) (e.symm j) = 6 := by
         rw [hF4, CoxeterMatrix.reindex_apply] at h; exact h
-      exact ggQ2x_F4_ne_six _ _ h'
+      exact pks_F4_no6 _ _ h'
   · exfalso
     have h2 : Fintype.card ι = 2 := by
       rw [← Fintype.card_congr e, Fintype.card_fin]
     omega
-
-private lemma ggQ2x_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
 
 private lemma ggQ2x_bilin_expand {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (β : LinearMap.BilinForm (ZMod 3) V) (u v h : V) (a b : ZMod 3) :
@@ -310,7 +297,7 @@ theorem ggQ2_exists_invariantForm {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ
       ring
     have hdγ : β γ.1.2 γ.1.2 / 2 = d₀ k := by
       rw [h2]
-      exact mul_div_cancel_left₀ (d₀ k) ggQ2x_two_ne_zero
+      exact mul_div_cancel_left₀ (d₀ k) two_ne_zero_z3
     rw [hdγ]
     exact hd₀ne k
   · intro γ v
@@ -323,7 +310,7 @@ theorem ggQ2_exists_invariantForm {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ
       ring
     have hdγ : β γ.1.2 γ.1.2 / 2 = d₀ k := by
       rw [h2]
-      exact mul_div_cancel_left₀ (d₀ k) ggQ2x_two_ne_zero
+      exact mul_div_cancel_left₀ (d₀ k) two_ne_zero_z3
     have h1 : β γ.1.2 v = β (D.coroot k) (w.symm v) := by
       rw [hcor]
       conv_lhs => rw [← w.apply_symm_apply v]

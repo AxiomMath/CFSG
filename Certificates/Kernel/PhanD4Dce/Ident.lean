@@ -516,7 +516,7 @@ section Cert
 
 theorem ker_le_of {X : Type*} [Group X] (φ : PhanA3Group →* X) (h1 : φ u1 = 1) (h2 : φ u2 = 1) :
     phanP.ker ≤ φ.ker := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   let f : Fin 3 × Fin 3 → phanP.ker := fun ij =>
     ⟨u1 ^ (ij.1.val : ℤ) * u2 ^ (ij.2.val : ℤ), by
       rw [MonoidHom.mem_ker, map_mul, map_zpow, map_zpow, u1, u2, phanP_mk_u1, phanP_mk_u2,
@@ -553,7 +553,7 @@ theorem ker_le_of {X : Type*} [Group X] (φ : PhanA3Group →* X) (h1 : φ u1 = 
   rw [MonoidHom.mem_ker, he', map_mul, map_zpow, map_zpow, h1, h2, one_zpow, one_zpow, mul_one]
 
 instance finite_QB : Finite QB := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   exact Finite.of_surjective _ QuotientGroup.mk_surjective
 
 theorem card_QB : Nat.card QB = 13063680 := by
@@ -670,7 +670,7 @@ theorem chain_ok : chainBP 12 F 2160 (getLL CW 0) (getLL CB 0) (getLL CS 0) (get
     (gRegs INVM RW (CFSG.KC.LaneChain.getL CG 0)) 13063680 = true := by
   have h := CFSG.Certificates.TwDce3.ChainP.stabRangeP_sound stab0 0 (by norm_num)
   rw [Nat.add_zero, cn0] at h
-  exact (CFSG.Certificates.TwDce2.Words.kandB_iff.1 h).2
+  exact (KC.KDenseP.rpAnd.1 h).2
 
 theorem pt_eq_one {q : QB} (hq : ∀ i < NB, pt2 q (CFSG.KC.TwDce.fld BS (16 * i) 65535) =
     CFSG.KC.TwDce.fld BS (16 * i) 65535) : q = 1 := by

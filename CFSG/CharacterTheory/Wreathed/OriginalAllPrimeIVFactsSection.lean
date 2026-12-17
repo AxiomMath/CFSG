@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsCenter
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,17 +48,6 @@ theorem card_sup_eq_mul_of_le_normalizer [Finite G] {A B : Subgroup G}
       exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
   rw [← Nat.card_prod]
   exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
-theorem card_map_of_inf_ker_eq_bot {G' : Type*} [Group G'] (f : G →* G') {A : Subgroup G}
-    (h : ∀ a ∈ A, f a = 1 → a = 1) : Nat.card (A.map f) = Nat.card A := by
-  have hinj : Function.Injective (f.comp A.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro a ha
-    exact Subtype.ext (h a a.2 ha)
-  have hmap : A.map f = (f.comp A.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hmap]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 namespace IsWModel
 
@@ -107,7 +97,7 @@ theorem centralizer_SL2_section [Finite G] (hW : IsWModel σ φ) :
     have h := hSylW.card_eq
     rw [hinf, Subgroup.card_bot] at h
     have h' := congrArg (fun n => n.factorization r) h
-    simp only [Nat.factorization_one, Finsupp.coe_zero, Pi.zero_apply,
+    simp only [Nat.factorization_one, FunLike.coe_zero, Pi.zero_apply,
       Nat.Prime.factorization_pow hr, Finsupp.single_eq_same] at h'
     exact h'.symm
   have hPON : ¬ P ≤ σ.ON := fun h => hZ ((inf_le_left.trans h).trans hW.model.ON_le)
@@ -125,7 +115,7 @@ theorem centralizer_SL2_section [Finite G] (hW : IsWModel σ φ) :
     SP.map SemidirectProduct.inr with hA
   have hAcard : Nat.card A = Nat.card Pb := by
     rw [hA, Subgroup.card_map_of_injective SemidirectProduct.inr_injective, hSP,
-      card_map_of_inf_ker_eq_bot ρ hρinj]
+      card_map_eq_of_ker ρ hρinj]
   have hPbform : ∀ x ∈ Pb, ∃ w ∈ W, x = ι w * SemidirectProduct.inr (ρ x) := by
     rintro _ ⟨g, hg, rfl⟩
     have hgP : (g : G) ∈ P := Subgroup.mem_subgroupOf.mp hg
@@ -155,7 +145,7 @@ theorem centralizer_SL2_section [Finite G] (hW : IsWModel σ φ) :
   obtain ⟨a, ha⟩ := hPbp.exists_card_eq
   have hKfact : (Nat.card K).factorization r = a := by
     rw [hKcard, ha, Nat.factorization_mul (pow_ne_zero _ hr.ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.Prime.factorization_pow hr, Finsupp.single_eq_same, hrW, add_zero]
+      add_apply, Nat.Prime.factorization_pow hr, Finsupp.single_eq_same, hrW, add_zero]
   have hSylPb : IsSylowOf r Pb K := isSylowOf_of_card le_sup_left (by rw [ha, hKfact])
   have hSylA : IsSylowOf r A K := isSylowOf_of_card hAK (by rw [hAcard, ha, hKfact])
   obtain ⟨k, hkK, hk⟩ := hSylA.exists_mem_conj hSylPb

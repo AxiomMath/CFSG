@@ -12,10 +12,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 
 variable {k : Type} [Field k]
 
-theorem isUpper_one : IsUpper (1 : antiSp k) := fun i j hij => by
-  change (1 : Matrix (Fin 4) (Fin 4) k) i j = 0
-  exact Matrix.one_apply_ne (ne_of_gt hij)
-
 theorem map_conj_one (X : Subgroup (antiSp k)) :
     X.map (MulAut.conj (1 : antiSp k)).toMonoidHom = X := by
   rw [map_one]

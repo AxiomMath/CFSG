@@ -155,19 +155,19 @@ theorem exists_conj_eq_of_descents {α α₁ : MulAut (sixQ h)} {H H₁ : GL (Fi
     ∃ A : sixU h, primeFormConjHom h _ A * α * (primeFormConjHom h _ A)⁻¹ = α₁ := by
   have hMU : H * H₁⁻¹ ∈ sixU h := by
     rw [mem_primeFormUnitary, Units.val_mul, barTranspose_mul_mul, hH]
-    exact inv_gram_eq h hH₁
+    exact RankThree.PartOne.KCUnitaryDefining.gram_inv_of_gram h hH₁
   set M : sixU h := ⟨H * H₁⁻¹, hMU⟩ with hM
   have hγ : ∀ x, θ (θ₁.symm x) = primeFormConjHom h _ M x := by
     intro x
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
     set g₀ : gramSU h ((1 : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) :=
-      ⟨H₁⁻¹ * g * H₁⁻¹⁻¹, conj_mem_gramSU_of_gram h (inv_gram_eq h hH₁) g.2⟩ with hg₀
+      ⟨H₁⁻¹ * g * H₁⁻¹⁻¹, RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h (RankThree.PartOne.KCUnitaryDefining.gram_inv_of_gram h hH₁) g.2⟩ with hg₀
     have h1 : θ₁.symm (g : sixQ h) = (g₀ : primeFormP h _) := by
       rw [MulEquiv.symm_apply_eq]
       refine (hθ₁ g₀ g ?_).symm
       rw [hg₀]
       group
-    rw [h1, hθ g₀ ⟨_, conj_mem_gramSU_of_gram h hH g₀.2⟩ rfl, primeFormConjHom_mk]
+    rw [h1, hθ g₀ ⟨_, RankThree.PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h hH g₀.2⟩ rfl, primeFormConjHom_mk]
     congr 1
     refine Subtype.ext ?_
     rw [hg₀, hM]
@@ -204,7 +204,7 @@ theorem exists_fixed_norm_one_of_psi_eq (ω : F) (hω : ω ^ 2 + ω + 1 = 0) (A 
     rw [h1, Units.val_mul, GeneralLinearGroup.coe_scalar]
     rfl
   set v : Fin 6 → F := ![ω, 0, 0, 1, 0, 0] with hv
-  have hc3 := pow_three_eq_one h c.ne_zero
+  have hc3 := GLTheoremA.HDescUniRes.u6cPow3 h c.ne_zero
   have h2 := two_eq_zero h
   have hω' : ω ^ 2 + 1 = ω := by linear_combination hω - ω * h2
   refine ⟨((c : F) ^ 2) • v, ?_, ?_⟩
@@ -212,11 +212,11 @@ theorem exists_fixed_norm_one_of_psi_eq (ω : F) (hω : ω ^ 2 + ω + 1 = 0) (A 
     funext i
     fin_cases i <;>
       simp [hv, mulVec, dotProduct, Fin.sum_univ_six, scalar_apply, diagonal_apply,
-        single_apply, bar_eq_sq h]
+        single_apply, UnitaryFourCover.bar_apply_two h]
     · linear_combination ((c : F) ^ 2 * (ω ^ 2 + 1)) * hc3 + (c : F) ^ 2 * hω'
     · linear_combination (c : F) ^ 2 * hc3
   · rw [gramForm_sixJ]
-    simp [hv, bar_eq_sq h]
+    simp [hv, UnitaryFourCover.bar_apply_two h]
     linear_combination (c : F) ^ 6 * hω - ((c : F) ^ 3 + 1) * hc3 - h2
 
 theorem exists_conj_eq_of_fieldFactor_bar (ω : F) (hω : ω ^ 2 + ω + 1 = 0)

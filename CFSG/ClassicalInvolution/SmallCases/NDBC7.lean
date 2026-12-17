@@ -138,7 +138,7 @@ theorem A1_member_twin (C : Asc77.XCtx p f Ω z)
   obtain ⟨n, hn⟩ := C.hΩ.classical N hN.1
   have hnz : n = z := eq_z_of_le_A1 C hnoF hQ hN hn hi (le_of_eq hNR)
   rw [hnz] at hn
-  have hNe : exactCore z N = N := exactCore_eq_self hn.perfect (isSubnormal_le hn.subnormal)
+  have hNe : exactCore z N = N := exactCore_eq_self hn.perfect (IsSubnormal.le hn.subnormal)
   refine ⟨N, hN.1, fun h => ?_, hn, by rw [← hNe, hNR]⟩
   have hz₀ : oddQuotMk z ⟨z, Asc77.XCtx.hzC z⟩ ∈ (C.psi i₀).range := by
     rw [← hK₀, C.exactCore_K]

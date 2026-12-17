@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SideA6
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerUnbalancingTriple
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,30 +13,6 @@ namespace CFSG.ComponentClassification.GSThmB.A10Side
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem mem_normalizer_of_conj_mem {K : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ K, g * x * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h1 x hx
-  have heq : K.map (MulAut.conj g).toMonoidHom = K :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by
-    have h2 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    simpa using h2
-  exact this ▸ hy
-
-omit [Finite G] in
-theorem congr_conj {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q') (q : Q) :
-    MulAut.congr e (MulAut.conj q) = MulAut.conj (e q) := by
-  ext y
-  change e (q * e.symm y * q⁻¹) = e q * y * (e q)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 section Action
 
@@ -69,48 +47,6 @@ private theorem barAct_of_mem (J : Subgroup G) (l : ↥J) :
   rfl
 
 end Action
-
-private theorem exists_fixed_lift {X : Type} [Group X] [Finite X] (β : MulAut X)
-    (hβ : ∀ y, β (β y) = y) {N : Subgroup X} (hN : ∀ n ∈ N, β n ∈ N) (hodd : Odd (Nat.card N))
-    (x : X) (hx : x⁻¹ * β x ∈ N) : ∃ y : X, β y = y ∧ x⁻¹ * y ∈ N := by
-  classical
-  have : Fintype X := Fintype.ofFinite X
-  have hmapS : ∀ y : X, x⁻¹ * y ∈ N → x⁻¹ * β y ∈ N := by
-    intro y hy
-    have h1 : β (x⁻¹ * y) ∈ N := hN _ hy
-    rw [map_mul, map_inv] at h1
-    have h2 : x⁻¹ * β y = (x⁻¹ * β x) * ((β x)⁻¹ * β y) := by group
-    rw [h2]
-    exact N.mul_mem hx h1
-  let σ : Equiv.Perm {y : X // x⁻¹ * y ∈ N} :=
-    { toFun := fun y => ⟨β y.1, hmapS y.1 y.2⟩
-      invFun := fun y => ⟨β y.1, hmapS y.1 y.2⟩
-      left_inv := fun y => Subtype.ext (hβ y.1)
-      right_inv := fun y => Subtype.ext (hβ y.1) }
-  have hσ2 : σ ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    ext y
-    exact hβ y.1
-  have hS : Fintype.card {y : X // x⁻¹ * y ∈ N} = Nat.card N := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.card_congr
-      { toFun := fun y => ⟨x⁻¹ * y.1, y.2⟩
-        invFun := fun n => ⟨x * n.1, by simp [n.2]⟩
-        left_inv := fun y => Subtype.ext (by simp)
-        right_inv := fun n => Subtype.ext (by simp) }
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) hσ2
-  rw [hS] at hmod
-  obtain ⟨y, hy⟩ : σ.supportᶜ.Nonempty := by
-    rw [← Finset.card_pos]
-    by_contra h0
-    have h0' : σ.supportᶜ.card = 0 := by omega
-    rw [h0'] at hmod
-    obtain ⟨k, hk⟩ := hodd
-    unfold Nat.ModEq at hmod
-    omega
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hy
-  exact ⟨y.1, congrArg Subtype.val hy, y.2⟩
 
 private theorem exists_commute_lift {J : Subgroup G} {w : G} (hw : w ∈ normalizer (J : Set G))
     (hw2 : w * w = 1) {q : ↥J ⧸ pPrimeCore 2 ↥J}
@@ -201,7 +137,7 @@ theorem not_isSymSixType_of_odd {J : Subgroup G}
       obtain ⟨y, hyw, hyc⟩ := exists_commute_lift hw hw2 hfix
       have hψy : ψ ⟨(y : G), le_normalizer y.2⟩ = MulAut.conj c := by
         change MulAut.congr e (barAct J ⟨(y : G), le_normalizer y.2⟩) = _
-        rw [barAct_of_mem J y, congr_conj, hyc, MulEquiv.apply_symm_apply]
+        rw [barAct_of_mem J y, congr_conj_eq, hyc, MulEquiv.apply_symm_apply]
       have hmem := hψmem _ (hDJ y y.2 hyw d hd)
       rw [← hψy]
       convert hmem using 1
@@ -231,7 +167,7 @@ theorem mem_normalizer_of_unbalancing {a w : G} {J : Subgroup G}
   have hwinv : w⁻¹ = w := by
     have h1 : w ^ 2 = 1 := hw2 ▸ pow_orderOf_eq_one w
     exact inv_eq_of_mul_eq_one_right (by rw [← sq, h1])
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro j hj
   have h1 : j⁻¹ * w⁻¹ * j * w ∈ J := by
     rw [← hJw]
@@ -264,7 +200,7 @@ theorem not_isSymSixType_of_unbalancing {a w : G}
   have hDN : D ≤ normalizer (J : Set G) := by
     intro d hd
     have h1 : d⁻¹ ∈ normalizer (J : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro j hj
       rw [inv_inv]
       have h2 : d⁻¹ * j * d = j * (j⁻¹ * d⁻¹ * j * d) := by group

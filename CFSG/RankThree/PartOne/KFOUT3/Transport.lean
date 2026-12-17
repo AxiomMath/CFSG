@@ -11,14 +11,6 @@ open CFSG.RankThree.PartOne.KFU CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K]
 
-theorem card_Tor_le [Finite K] {p : ℕ} (hp : 0 < p) : Nat.card (Tor p K) ≤ p ^ 2 := by
-  have h1 : Function.Injective (fun t : Tor p K =>
-      (⟨Matrix.SpecialLinearGroup.toGL (t : SL3 K), t.2⟩ : torusSU p 3 K)) := by
-    intro s t hst
-    apply Subtype.ext
-    exact Matrix.SpecialLinearGroup.toGL_injective (congrArg Subtype.val hst)
-  exact (Nat.card_le_card_of_injective _ h1).trans (card_torusSU_le hp 2)
-
 theorem isCentralPQuot_mk [Finite K] {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     IsCentralPQuot p (QuotientGroup.mk' (Subgroup.center (SL3 K))) := by
   refine ⟨QuotientGroup.mk'_surjective _, by rw [QuotientGroup.ker_mk'], ?_⟩

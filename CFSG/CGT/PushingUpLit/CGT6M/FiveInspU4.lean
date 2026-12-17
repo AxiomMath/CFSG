@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.CGT6M.FiveUniAlg
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveInvLA
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveInspCover
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -172,11 +175,6 @@ variable {K : Type} [Field K] [CharP K 5]
 
 theorem psu4_five_zero : (5 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 5
 
-theorem psu4_two_ne_zero : (2 : K) ≠ 0 := by
-  intro h2
-  have : (1 : K) = 0 := by linear_combination 3 * h2 - psu4_five_zero (K := K)
-  exact one_ne_zero this
-
 theorem psu4_three_ne_zero : (3 : K) ≠ 0 := by
   intro h3
   have : (1 : K) = 0 := by linear_combination 2 * h3 - psu4_five_zero (K := K)
@@ -197,7 +195,7 @@ theorem psu4_neg (hK : Nat.card K = 25) (hfb : ∀ x, fb (fb x) = x) (hfb5 : ∀
       ∀ u : C55, (QuotientGroup.mk h : StatedProj (StatedSU 4 5 K)) * Φ u *
         (QuotientGroup.mk h : StatedProj (StatedSU 4 5 K))⁻¹ = (Φ u)⁻¹ := by
   have h5 : (5 : K) = 0 := psu4_five_zero
-  have h2 : (2 : K) ≠ 0 := psu4_two_ne_zero
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_F
   have h3 : (3 : K) ≠ 0 := psu4_three_ne_zero
   obtain ⟨hU, hdet⟩ := su_unitary_of_mem_statedSU fb hfb5 h.2
   have hMM : ((h : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
@@ -227,7 +225,7 @@ theorem psu4_pos (hK : Nat.card K = 25) (hfb : ∀ x, fb (fb x) = x) (hfb5 : ∀
     ∃ Φ : C55 →* StatedProj (StatedSU 4 5 K), Function.Injective Φ ∧
       ∀ u : C55, (QuotientGroup.mk h : StatedProj (StatedSU 4 5 K)) * Φ u *
         (QuotientGroup.mk h : StatedProj (StatedSU 4 5 K))⁻¹ = (Φ u)⁻¹ := by
-  have h2 : (2 : K) ≠ 0 := psu4_two_ne_zero
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_F
   obtain ⟨hU, hdet⟩ := su_unitary_of_mem_statedSU fb hfb5 h.2
   have hMM1 : ((h : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       ((h : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = ((1 : K) * 1) • 1 := by
@@ -324,7 +322,7 @@ theorem five_not_dvd_center_psu4 (hGA : CFSG.Open.GriessAllModelsStatement) {L :
   intro h5
   have hmod' : CFSG.Assembly.LowTwoRank.StatedClassicalModel (L ⧸ Subgroup.center L) .PSU 4 5 1 :=
     hmod
-  have hd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hq hmod'
+  have hd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq hmod'
   rcases CFSG.RankThree.PartOne.prime_dvd_table Nat.prime_five (by norm_num) (h5.trans hd) with
     ⟨ht, -, -⟩ | ⟨-, h, -⟩
   · exact absurd ht (by decide)
@@ -343,6 +341,6 @@ theorem coverInv_psu4 (hGA : CFSG.Open.GriessAllModelsStatement) (Q : Type) [Gro
     simpa using this
   · have hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSU 4 5 1 :=
       ⟨hadm, K, hKf, hKfin, hKc, ⟨e'.trans e⟩⟩
-    exact five_not_dvd_center_psu4 hGA (isQuasisimple_of_open hq) hmod
+    exact five_not_dvd_center_psu4 hGA (Quasithin.E2.isQuasisimple_of_open hq) hmod
 
 end CFSG.CGT.PushingUpLit.CGT6M

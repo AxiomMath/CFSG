@@ -52,7 +52,7 @@ theorem f4_three_adjoint_full_centralizer_solvable
           exact CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup _ a.2)
         (hA.map ι) (Subgroup.card_map_of_injective hι)
     obtain ⟨k, hk⟩ :=
-      CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_card_eq_of_isElemAbelian
+      HardMathSupport.Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow
         Nat.prime_three hA
     have hk3 : k = 3 := by
       have hlo : 3 ≤ k := (Nat.pow_le_pow_iff_right (by decide)).1 (hk ▸ hcard)
@@ -117,12 +117,12 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_F4Three
     obtain ⟨g, hg⟩ := hinner ha
     refine ⟨eR g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj eR g).symm
+    exact (congr_conj_eq eR g).symm
   let A : Subgroup (adjointGroup .F4 K) := E'.comap (MulAut.conj :
     adjointGroup .F4 K →* MulAut (adjointGroup .F4 K))
   have hconj : Function.Injective (MulAut.conj : adjointGroup .F4 K →*
       MulAut (adjointGroup .F4 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    conj_injective_of_center_bot center_adjointGroup_eq_bot
   have hAmap : A.map (MulAut.conj : adjointGroup .F4 K →*
       MulAut (adjointGroup .F4 K)) = E' := Subgroup.map_comap_eq_self hE'range
   have hA : IsElemAbelian 3 A := (hE.map (MulAut.congr eR).toMonoidHom).comap hconj

@@ -54,7 +54,7 @@ theorem local_involution_point_full_pair_sylow_three_point_transport
               (R : Subgroup (rightConjugate F t)).map (rightConjugate F t).subtype ≤
                 triplePointStabilizer H z delta := by
   dsimp only
-  obtain ⟨t₀, ht₀⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t₀, ht₀⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
   refine ⟨triple_odd_core_eq_pair_intersection h S hzS hzcenter beta hbeta,
     triple_odd_core_eq_opposite_pair_intersection h S hzS hzcenter beta hbeta,
     pair_stabilizer_eq_odd_core_mul_triple h S hzS hzcenter hbeta ht₀,

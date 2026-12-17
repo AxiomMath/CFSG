@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -29,16 +31,6 @@ private theorem sl2Lo_mulVec (x : E) (v : Fin 2 → E) :
   ext i
   fin_cases i <;> simp [sl2Lo, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-private theorem vec_decomp (u : Fin 2 → E) : u = u 0 • ![1, 0] + u 1 • ![0, 1] := by
-  ext i
-  fin_cases i <;> simp
-
-private theorem exists_ne_of_ne_one (σ : E ≃+* E) (hσ : σ ≠ 1) : ∃ x : E, σ x ≠ x := by
-  by_contra h
-  refine hσ (RingEquiv.ext fun x => ?_)
-  by_contra hx
-  exact h ⟨x, hx⟩
-
 theorem sl2_invariant_bilinear_skew (h2 : (2 : E) ≠ 0)
     (F : (Fin 2 → E) →ₗ[E] (Fin 2 → E) →ₗ[E] E)
     (hF : ∀ g : SpecialLinearGroup (Fin 2) E, ∀ u v : Fin 2 → E,
@@ -49,7 +41,7 @@ theorem sl2_invariant_bilinear_skew (h2 : (2 : E) ≠ 0)
       F u v = u 0 * v 0 * a + u 0 * v 1 * b + u 1 * v 0 * c + u 1 * v 1 * d := by
     refine ⟨F ![1, 0] ![1, 0], F ![1, 0] ![0, 1], F ![0, 1] ![1, 0], F ![0, 1] ![0, 1],
       fun u v => ?_⟩
-    conv_lhs => rw [vec_decomp u, vec_decomp v]
+    conv_lhs => rw [eq_basis_ch625 u, eq_basis_ch625 v]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
     ring
   have ha : a = 0 := by
@@ -77,7 +69,7 @@ theorem sl2_semilinear_commutant_zero (σ : E ≃+* E) (hσ : σ ≠ 1)
   obtain ⟨p, q, r, s, hexp⟩ : ∃ p q r s : E, ∀ v : Fin 2 → E,
       T v = ![σ (v 0) * p + σ (v 1) * r, σ (v 0) * q + σ (v 1) * s] := by
     refine ⟨T ![1, 0] 0, T ![1, 0] 1, T ![0, 1] 0, T ![0, 1] 1, fun v => ?_⟩
-    conv_lhs => rw [vec_decomp v]
+    conv_lhs => rw [eq_basis_ch625 v]
     rw [map_add, hT, hT]
     ext i
     fin_cases i <;> simp
@@ -118,7 +110,7 @@ theorem sl2_sesquilinear_invariant_zero (σ : E ≃+* E) (hσ : σ ≠ 1)
       γ u v = σ (u 0) * v 0 * a + σ (u 0) * v 1 * b + σ (u 1) * v 0 * c + σ (u 1) * v 1 * d := by
     refine ⟨γ ![1, 0] ![1, 0], γ ![1, 0] ![0, 1], γ ![0, 1] ![1, 0], γ ![0, 1] ![0, 1],
       fun u v => ?_⟩
-    conv_lhs => rw [vec_decomp u, vec_decomp v]
+    conv_lhs => rw [eq_basis_ch625 u, eq_basis_ch625 v]
     simp only [hadd₁, hadd₂, hs₁, hs₂]
     ring
   have ha : a = 0 := by

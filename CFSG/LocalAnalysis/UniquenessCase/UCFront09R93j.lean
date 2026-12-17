@@ -9,6 +9,9 @@ public import CFSG.GroupTheory.NonabelianSimpleOrderSixty
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -90,7 +93,7 @@ theorem exists_lieModel_of_quot_cases {Γ : Type} [Group Γ] [Finite Γ]
         intro y
         obtain ⟨y', rfl⟩ := hφ₁ y
         rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) y']
-      rwa [CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot hnab, Subgroup.mem_bot] at hc
+      rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hc
     have h4 : 4 ≤ Nat.card F := by
       by_contra h4
       have hle := Nat.card_le_card_of_surjective φ₁ hφ₁

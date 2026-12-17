@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Pairs
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Independence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,48 +68,6 @@ section Group
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem dec_mem_normalizer_commutator {S T : Subgroup G} {g : G}
-    (hS : g ∈ Subgroup.normalizer (S : Set G)) (hT : g ∈ Subgroup.normalizer (T : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅S, T⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), g ∈ Subgroup.normalizer (T : Set G) →
-      ∀ x ∈ ⁅S, T⁆, g * x * g⁻¹ ∈ ⁅S, T⁆ := by
-    intro g hgS hgT
-    have hle : ⁅S, T⁆ ≤ (⁅S, T⁆).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro s hs t ht
-      rw [Subgroup.mem_comap]
-      have e : (MulAut.conj g).toMonoidHom ⁅s, t⁆ = ⁅g * s * g⁻¹, g * t * g⁻¹⁆ := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hgS s).mp hs)
-        ((Subgroup.mem_normalizer_iff.mp hgT t).mp ht)
-    intro x hx
-    exact hle hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hS hT x, fun hx => ?_⟩
-  have := key g⁻¹ ((Subgroup.normalizer _).inv_mem hS) ((Subgroup.normalizer _).inv_mem hT) _ hx
-  simpa [mul_assoc] using this
-
-theorem dec_le_normalizer_of_commute {S T : Subgroup G}
-    (h : ∀ t ∈ T, ∀ s ∈ S, t * s = s * t) : T ≤ Subgroup.normalizer (S : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : t * x * t⁻¹ = x := by rw [h t ht x hx]; group
-    rwa [this]
-  · intro hx
-    have h1 := h t⁻¹ (T.inv_mem ht) _ hx
-    have h3 : x * t⁻¹ = t * x * t⁻¹ * t⁻¹ := by
-      have e : t⁻¹ * (t * x * t⁻¹) = x * t⁻¹ := by group
-      rw [← e]
-      exact h1
-    rw [mul_right_cancel h3]
-    exact hx
 
 end Group
 
@@ -226,7 +187,7 @@ theorem dec_comm_le_Qp (hAH : A ≤ H) : ⁅Qp p H, A⁆ ≤ Qp p H := by
 
 theorem dec_A_le_normalizer_comm (hAH : A ≤ H) :
     A ≤ Subgroup.normalizer ((⁅Qp p H, A⁆ : Subgroup (LGL p V)) : Set (LGL p V)) :=
-  fun _ ha => dec_mem_normalizer_commutator (le_normalizer_Qp hAH ha) (Subgroup.le_normalizer ha)
+  fun _ ha => mem_normalizer_commutator' (le_normalizer_Qp hAH ha) (Subgroup.le_normalizer ha)
 
 omit [Fact p.Prime] [Finite V] in
 theorem dec_Qp_le_normalizer_comm :
@@ -286,7 +247,7 @@ theorem dec_plane_eq (hH : Hyp H) (hA : IsAVMin H A) {x y : LGL p V} (hxQ : x �
         U = ⊥ ∨ U = commSub ((A ⊔ cj z A) ⊓ Qp p H) := by
     intro z hzQ hz U hU hinv
     rw [pair_commSub_Qx hH hA hzQ hz] at hU ⊢
-    exact pair_irred hH hA hzQ hz U hU hinv
+    exact pairQ_irred_core hH hA hzQ hz U hU hinv
   obtain ⟨_, hinf⟩ := indep_pair (dec_rp_prime) (dec_rp_ne hp) hQ (hirr hxQ hx) (hirr hyQ hy)
     h3 h3' (by rw [pair_Qx_card hH hA hxQ hx]; exact dec_two_lt hp)
     (by rw [pair_Qx_card hH hA hyQ hy]; exact dec_two_lt hp)
@@ -322,7 +283,7 @@ theorem dec_irr (hH : Hyp H) (hA : IsAVMin H A) {U : Submodule (ZMod p) V}
     U = ⊥ ∨ U = commSub ⁅Qp p H, A⁆ := by
   obtain ⟨x, hxQ, hx⟩ := dec_exists_x hH hA
   rw [dec_commSub_K hH hA hxQ hx] at hU ⊢
-  exact pair_irred hH hA hxQ hx U hU fun g hg u hu => hinv g (pair_Qx_le hA hxQ hg) u hu
+  exact pairQ_irred_core hH hA hxQ hx U hU fun g hg u hu => hinv g (pair_Qx_le hA hxQ hg) u hu
 
 theorem dec_isCompl_K (hH : Hyp H) (hA : IsAVMin H A) :
     IsCompl (commSub ⁅Qp p H, A⁆) (fixSub ⁅Qp p H, A⁆) :=
@@ -594,7 +555,7 @@ theorem dec_normalizes (hH : Hyp H)
   refine le_trans (le_of_eq hGen.symm) (iSup₂_le fun B hB => ?_)
   rcases dec_cases hH hA hB with h | ⟨_, hcomm⟩
   · exact h.trans Subgroup.le_normalizer
-  · exact dec_le_normalizer_of_commute hcomm
+  · exact le_normalizer_of_forall_comm hcomm
 
 end Main
 

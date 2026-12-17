@@ -68,9 +68,6 @@ theorem exists_offDiag_permGL {σ : Perm (Fin 6)} (hσ : σ ≠ 1) :
   rw [coe_permGL]
   simp [PEquiv.toMatrix_apply]
 
-theorem units_pow_three (c : F4ˣ) : c ^ 3 = 1 :=
-  Units.ext (by rw [Units.val_pow_eq_pow_val, pow_three_F4 c.ne_zero, Units.val_one])
-
 theorem diagGL6_mem (d : Fin 6 → F4ˣ) (hd : ∏ i, d i = 1) : diagGL6 d ∈ gramSU uData M6 := by
   refine ⟨?_, ?_⟩
   · rw [coe_diagGL6, Matrix.diagonal_map (map_zero _), diagonal_transpose, M6_eq_one,

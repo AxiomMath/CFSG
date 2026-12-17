@@ -14,6 +14,11 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43Lift
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43Rank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43W
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -42,18 +47,6 @@ theorem e9r_zpow_eq_of_mul_eq {ℓ u : H} (hlu : zpowers ℓ ⊓ zpowers u = ⊥
   have h1 : (ℓ ^ i')⁻¹ * ℓ ^ i = 1 := mem_bot.mp hmem
   calc ℓ ^ i = ℓ ^ i' * ((ℓ ^ i')⁻¹ * ℓ ^ i) := by group
     _ = ℓ ^ i' := by rw [h1, mul_one]
-
-theorem e9r_zpow_eq_one_of_dvd {ℓ : H} (hℓ3 : ℓ ^ 3 = 1) {n : ℤ} (h : (3 : ℤ) ∣ n) :
-    ℓ ^ n = 1 := by
-  obtain ⟨c, rfl⟩ := h
-  rw [zpow_mul, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hℓ3, one_zpow]
-
-theorem e9r_dvd_of_zpow_eq_one {ℓ : H} (hℓ3 : ℓ ^ 3 = 1) (hℓ1 : ℓ ≠ 1) {n : ℤ}
-    (h : ℓ ^ n = 1) : (3 : ℤ) ∣ n := by
-  have hp : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hℓo : orderOf ℓ = 3 := orderOf_eq_prime hℓ3 hℓ1
-  have := orderOf_dvd_iff_zpow_eq_one.mpr h
-  rwa [hℓo] at this
 
 theorem e9r_conj_mul_zpow {ℓ u r : H} (hℓu : ℓ * u = u * ℓ) {a b c d : ℤ}
     (hrℓ : r * ℓ * r⁻¹ = ℓ ^ a * u ^ b) (hru : r * u * r⁻¹ = ℓ ^ c * u ^ d) (i j : ℤ) :
@@ -86,11 +79,11 @@ theorem e9r_exists_conj_mem_zpowers {ℓ u r t : H} (hℓ3 : ℓ ^ 3 = 1)
   have hdiv : (3 : ℤ) ∣ a * a + c * b + 1 := by
     have h1 := e9r_zpow_eq_of_mul_eq hlu hr2'
     have h2 : ℓ ^ (a * a + c * b - (-1)) = 1 := by rw [zpow_sub, h1, mul_inv_cancel]
-    have := e9r_dvd_of_zpow_eq_one hℓ3 hℓ1 h2
+    have := three_dvd_of_zpow_eq_one hℓ3 hℓ1 h2
     simpa using this
   by_cases ha : (3 : ℤ) ∣ a
   · left
-    rw [hrℓ, e9r_zpow_eq_one_of_dvd hℓ3 ha, one_mul]
+    rw [hrℓ, zpow_eq_one_of_three_dvd hℓ3 ha, one_mul]
     exact zpow_mem_zpowers u b
   · right
     have ha2 : (3 : ℤ) ∣ a * a - 1 := by
@@ -114,7 +107,7 @@ theorem e9r_exists_conj_mem_zpowers {ℓ u r t : H} (hℓ3 : ℓ ^ 3 = 1)
     have e : (r * t * r * t⁻¹) * ℓ * (r * t * r * t⁻¹)⁻¹ =
         r * (t * (r * (t⁻¹ * ℓ * t) * r⁻¹) * t⁻¹) * r⁻¹ := by group
     rw [e, htℓ', hrℓ, ht1, e9r_conj_mul_zpow hℓu hrℓ hru a (-b),
-      show a * a + c * -b = a * a - c * b by ring, e9r_zpow_eq_one_of_dvd hℓ3 hdiv2, one_mul]
+      show a * a + c * -b = a * a - c * b by ring, zpow_eq_one_of_three_dvd hℓ3 hdiv2, one_mul]
     exact zpow_mem_zpowers u _
 
 end D8
@@ -151,8 +144,8 @@ theorem e9r_exists_conj_zpowers_eq {U O : Subgroup G} (hUO : U ≤ normalizer (O
     exact orderOf_dvd_iff_pow_eq_one.mp h
   have hUsyl : IsSylowOf 3 U (U ⊔ O) := by
     refine isSylowOf_iff.mpr ⟨le_sup_left, hUp, ?_⟩
-    have hc := e9_card_sup_mul_card_inf hUO
-    rw [e9_inf_eq_bot hU3' hO3, Subgroup.card_bot, hU3, mul_one] at hc
+    have hc := nfCard_sup_mul_card_inf hUO
+    rw [inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hU3' hO3, Subgroup.card_bot, hU3, mul_one] at hc
     have hrel := Subgroup.relIndex_mul_card (H := U) (K := U ⊔ O)
     rw [inf_of_le_left le_sup_left, hU3, hc] at hrel
     have : U.relIndex (U ⊔ O) = Nat.card O := by omega
@@ -266,7 +259,7 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
         rw [e]
         exact Y.mul_mem hy ((mem_normalizer_iff.mp hℓY y⁻¹).mp (Y.inv_mem hy))
       have h2 : y * ℓ * y⁻¹ * ℓ⁻¹ ∈ K₀ ⊔ O := by
-        have hℓB : ℓ ∈ K₀ ⊔ O := mem_sup_left hℓ
+        have hℓB : ℓ ∈ K₀ ⊔ O := Subgroup.mem_sup_left hℓ
         have hyℓ : y * ℓ * y⁻¹ ∈ K₀ ⊔ O := (mem_normalizer_iff.mp (hYB hy) ℓ).mp hℓB
         exact Subgroup.mul_mem _ hyℓ (Subgroup.inv_mem _ hℓB)
       exact hYB_O ⟨h1, h2⟩
@@ -284,14 +277,14 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
     have hT₂M : T₂ ≤ M := hT₂B.trans hB₂M
     have hT₂N : T₂ ≤ normalizer (O : Set G) := hT₂B.trans hB₂O
     have hT₂S : T₂ ≤ normalizer ((Y ⊓ O : Subgroup G) : Set G) := by
-      have := e9_le_normalizer_inf (A := T₂) (C := O) Subgroup.le_normalizer hT₂N
+      have := le_normalizer_inf' (A := T₂) (B := O) Subgroup.le_normalizer hT₂N
       rwa [hT₂O] at this
     have hYS : Y ≤ normalizer ((Y ⊓ O : Subgroup G) : Set G) :=
-      e9_le_normalizer_inf Subgroup.le_normalizer hYO'
-    have hU₂O' : U₂ ⊓ O = ⊥ := e9_inf_eq_bot hU₂3 h.O_cop
-    have hcard1 := e9_card_sup_mul_card_inf hU₂O
+      le_normalizer_inf' Subgroup.le_normalizer hYO'
+    have hU₂O' : U₂ ⊓ O = ⊥ := inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hU₂3 h.O_cop
+    have hcard1 := nfCard_sup_mul_card_inf hU₂O
     rw [hU₂O', Subgroup.card_bot, hU₂card, mul_one] at hcard1
-    have hcard2 := e9_card_sup_mul_card_inf hT₂N
+    have hcard2 := nfCard_sup_mul_card_inf hT₂N
     rw [hT₂sup, hT₂O, hcard1] at hcard2
     have hOpos : 0 < Nat.card O := Nat.card_pos
     have hT₃ : Nat.card T₂ = 3 * Nat.card (Y ⊓ O : Subgroup G) := by
@@ -318,7 +311,7 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
     obtain ⟨hWsyl, hWcard, hWq⟩ := l43_wStructure hY2 inf_le_left hST₂ hT₂S hYS hYT₂ hT₃ hnt₂
     have hWM : T₂ ⊔ Y ≤ M := sup_le hT₂M hYM
     have hO₂W : pCoreOf 2 M ≤ T₂ ⊔ Y := hO₂Y.trans (inf_le_left.trans le_sup_right)
-    have hF : CharTwo (T₂ ⊔ Y) := charTwo_of_core_le h.charTwo hO₂W hWM
+    have hF : CharTwo (T₂ ⊔ Y) := CGT.PushingUpLit.BHS.two_two_core h.charTwo hO₂W hWM
     have hO₂ : pCoreOf 2 M ≤ pCoreOf 2 (T₂ ⊔ Y) :=
       CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (pCoreOf 2 M) (T₂ ⊔ Y) hO₂W
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hO₂W).mpr
@@ -332,17 +325,17 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
       have hzU : zpowers ℓ ≤ normalizer (U₂ : Set G) := by
         refine (zpowers_le.mpr hℓ).trans (hcomm.trans ((Subgroup.centralizer_le hU₂K).trans ?_))
         exact Subgroup.centralizer_le_normalizer (U₂ : Set G)
-      have hc := e9_card_sup_mul_card_inf hzU
+      have hc := nfCard_sup_mul_card_inf hzU
       rw [hU₂ℓ, Subgroup.card_bot, Nat.card_zpowers, hℓo, hU₂card, mul_one] at hc
       exact Subgroup.eq_of_le_of_card_ge (sup_le (zpowers_le.mpr hℓ) hU₂K)
         (by rw [hc, h.K₀_card])
     have hnc : NoCharNormal Y (T₂ ⊔ Y) := by
       intro C hCY hC1 hCch hWC
       refine hrank C hCY hC1 hCch (sup_le ?_ ?_)
-      · exact (zpowers_le.mpr (mem_inf.mpr ⟨l43_normalizer_le_of_characteristic hCY hCch hxY,
+      · exact (zpowers_le.mpr (mem_inf.mpr ⟨normalizer_le_normalizer_of_characteristic hCY hCch hxY,
           h.x_mem⟩)).trans le_sup_left
       · have hℓH : zpowers ℓ ≤ normalizer (C : Set G) ⊓ M :=
-          zpowers_le.mpr (mem_inf.mpr ⟨l43_normalizer_le_of_characteristic hCY hCch hℓY,
+          zpowers_le.mpr (mem_inf.mpr ⟨normalizer_le_normalizer_of_characteristic hCY hCch hℓY,
             h.K₀_le hℓ⟩)
         have hT₂H : T₂ ≤ normalizer (C : Set G) ⊓ M := le_inf (le_sup_left.trans hWC) hT₂M
         have hU₂H : U₂ ≤ (normalizer (C : Set G) ⊓ M) ⊔ O := by
@@ -358,7 +351,7 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
       intro h1
       rw [h1, orderOf_one] at huG
       omega
-    have huW : (u : G) ∈ T₂ ⊔ Y := mem_sup_left u.2
+    have huW : (u : G) ∈ T₂ ⊔ Y := Subgroup.mem_sup_left u.2
     have h4 := GL83.baumann_niles_s3 hWsyl hF hWq hnc huW hu3 hu1
     have hX := l43_card_commutator_omegaOneCenter hWM huW hu3 hu1 h.charTwo hO₂ h4
     have hO'n : (O.subgroupOf M).Normal :=
@@ -397,7 +390,7 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
       intro a ha b hb ha' hb' hab
       have h1 : (⟨a, ha'⟩ : M)⁻¹ * ⟨b, hb'⟩ ∈ O.subgroupOf M := QuotientGroup.eq.mp hab
       have h2 : a⁻¹ * b ∈ K₀ ⊓ O := ⟨K₀.mul_mem (K₀.inv_mem ha) hb, mem_subgroupOf.mp h1⟩
-      rw [e9_inf_eq_bot hK3 h.O_cop, mem_bot, inv_mul_eq_one] at h2
+      rw [inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hK3 h.O_cop, mem_bot, inv_mul_eq_one] at h2
       exact h2
     have hπK₀ : ∀ k ∈ K₀, ∀ hk : k ∈ M, ∀ i : ℤ, π ⟨k, hk⟩ ^ i = π ⟨k ^ i, M.zpow_mem hk i⟩ :=
       fun k _ hk i => by rw [← map_zpow]; rfl
@@ -480,7 +473,7 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
       exact zpow_mem_zpowers _ j
     have htu : tb * ub * tb⁻¹ = ub⁻¹ := by
       have hyu : y₁ * u₀ * y₁⁻¹ ∈ U₂ ⊔ O := (mem_normalizer_iff.mp (hYU₂ hy₁) u₀).mp
-        (mem_sup_left hu₀U)
+        (Subgroup.mem_sup_left hu₀U)
       have hmem := hπU₂ _ (M.mul_mem (M.mul_mem hy₁M hu₀M) (M.inv_mem hy₁M)) hyu
       have hconj : π ⟨y₁ * u₀ * y₁⁻¹, M.mul_mem (M.mul_mem hy₁M hu₀M) (M.inv_mem hy₁M)⟩ =
           tb * ub * tb⁻¹ := by
@@ -501,7 +494,7 @@ theorem E9Case1DataR.card_eq_four_of_small {M O K₀ : Subgroup G} {x : G}
             _ = 1 := by rw [h1]; group
         have h3 : (u₀ : G) ∈ O := (hπ1 ⟨u₀, hu₀M⟩).mp h2
         have h4 : u₀ ∈ K₀ ⊓ O := ⟨hu₀K, h3⟩
-        rw [e9_inf_eq_bot hK3 h.O_cop, mem_bot] at h4
+        rw [inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hK3 h.O_cop, mem_bot] at h4
         exact hu₀1 h4
       · exfalso
         rw [he3, h1, zpow_one] at he
@@ -596,7 +589,7 @@ theorem E9Case1DataR.exists_normalizer_le {M O K₀ : Subgroup G} {x : G}
         3 ≤ CFSG.Open.pRank 3 (normalizer (Y₀ : Set G) ⊓ M)
     · exfalso
       obtain ⟨Y₀, hle, hne, hch, hr⟩ := hbig
-      exact hnot ((l43_normalizer_le_of_characteristic hle hch).trans
+      exact hnot ((normalizer_le_normalizer_of_characteristic hle hch).trans
         (h.D1 Y₀ hne (hY2.to_le hle) hr))
     · push Not at hbig
       exact h.card_eq_four_of_small hℓ hℓ1 hY2 hYM hYO hxY hℓY hbig

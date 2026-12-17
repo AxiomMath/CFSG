@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSwapB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigExact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -17,7 +23,7 @@ theorem fusionZStar_le_coreActionKernel (M : Subgroup X) :
   refine ⟨le_normalizer u'.2, fun j hj => ?_⟩
   have hzc : QuotientGroup.mk' (pPrimeCore 2 ↥M) u' ∈ center (↥M ⧸ pPrimeCore 2 ↥M) := by
     have hu'Z' : u' ∈ Open.fusionZStar ↥M := hu'Z
-    rw [Sol78.fusionZStar_eq_comap, mem_comap] at hu'Z'
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hu'Z'
     exact hu'Z'
   have hc := mem_center_iff.mp hzc (QuotientGroup.mk' (pPrimeCore 2 ↥M) ⟨j, hj⟩)
   have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥M) ((⟨j, hj⟩ : ↥M)⁻¹ * u'⁻¹ * ⟨j, hj⟩ * u') = 1 := by
@@ -34,7 +40,7 @@ theorem two_dvd_card_fusionZStar [Finite X] {M : Subgroup X}
     push Not at h
     exact hne (le_antisymm h (Sol78.pPrimeCore_le_fusionZStar _))
   have hzc : QuotientGroup.mk' (pPrimeCore 2 ↥M) z ∈ center (↥M ⧸ pPrimeCore 2 ↥M) := by
-    rw [Sol78.fusionZStar_eq_comap, mem_comap] at hz
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz
     exact hz
   have hZ2 : IsPGroup 2 (center (↥M ⧸ pPrimeCore 2 ↥M)) :=
     Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
@@ -54,19 +60,14 @@ theorem two_dvd_card_fusionZStar [Finite X] {M : Subgroup X}
   rw [Subgroup.orderOf_mk] at h4
   exact h2.trans (h3.trans h4)
 
-theorem sup_mem_normalizer {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem sup_le_normalizer_core_sup {M M' : Subgroup X} (hMM' : M ≤ normalizer (M' : Set X))
     (hM'M : M' ≤ normalizer (M : Set X)) :
     M ⊔ M' ≤ normalizer (((pPrimeCore 2 ↥M).map M.subtype ⊔
       (pPrimeCore 2 ↥M').map M'.subtype : Subgroup X) : Set X) := by
   refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-  · exact sup_mem_normalizer (le_normalizer_pPrimeCore (le_normalizer hx))
+  · exact mem_normalizer_sup_of_mem (le_normalizer_pPrimeCore (le_normalizer hx))
       (le_normalizer_pPrimeCore (hMM' hx))
-  · exact sup_mem_normalizer (le_normalizer_pPrimeCore (hM'M hx))
+  · exact mem_normalizer_sup_of_mem (le_normalizer_pPrimeCore (hM'M hx))
       (le_normalizer_pPrimeCore (le_normalizer hx))
 
 theorem commutator_mem_sup_core {M M' : Subgroup X} (hMM' : M ≤ normalizer (M' : Set X))
@@ -97,8 +98,8 @@ theorem commutator_mem_sup_core {M M' : Subgroup X} (hMM' : M ≤ normalizer (M'
         rw [h2]
         exact h1 }
   have hle : M ⊔ M' ≤ S' := by
-    refine sup_le (fun x hx => ⟨mem_sup_left hx, mem_sup_left (hzM.2 x hx)⟩)
-      (fun x hx => ⟨mem_sup_right hx, mem_sup_right (hzM'.2 x hx)⟩)
+    refine sup_le (fun x hx => ⟨Subgroup.mem_sup_left hx, Subgroup.mem_sup_left (hzM.2 x hx)⟩)
+      (fun x hx => ⟨Subgroup.mem_sup_right hx, Subgroup.mem_sup_right (hzM'.2 x hx)⟩)
   exact (hle hg).2
 
 namespace Sig36
@@ -152,7 +153,7 @@ theorem false_of_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLem
   have hK₀H : K₀ ≤ H := sup_le ((map_subtype_le _).trans hMH) (hAtMt.trans hMtH)
   have htK₀ : t ∈ normalizer (K₀ : Set X) := by
     have h1 : At.map (MulAut.conj t).toMonoidHom = A := by
-      rw [hAtdef, ← map_conj_mul, htt]
+      rw [hAtdef, ← LieType.Chevalley.map_conj_mul, htt]
       ext y
       simp
     rw [mem_normalizer_iff_map_conj_eq]
@@ -186,7 +187,7 @@ theorem false_of_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLem
       have hON : (pPrimeCore 2 ↥M).map M.subtype ≤
           normalizer (((pPrimeCore 2 ↥Mt).map Mt.subtype : Subgroup X) : Set X) :=
         fun x hx => le_normalizer_pPrimeCore (hMMt (map_subtype_le _ hx))
-      have h1 := Sol78.card_sup_mul_card_inf' hON
+      have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hON
       have hO1 : Odd (Nat.card ((pPrimeCore 2 ↥M).map M.subtype)) := by
         rw [card_map_of_injective M.subtype_injective]
         exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
@@ -197,7 +198,7 @@ theorem false_of_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLem
     have hle : J ⊓ Q ≤ (pPrimeCore 2 ↥J).map J.subtype := by
       refine le_pPrimeCore_map inf_le_left ?_ ?_
       · intro g hg
-        exact inf_mem_normalizer' (le_normalizer hg)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
           (sup_le_normalizer_core_sup hMMt hMtM (hJM hg))
       · exact Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_right)
           (Nat.coprime_two_left.mpr hQodd)
@@ -217,7 +218,7 @@ theorem false_of_cover_swap (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLem
   rw [inf_of_le_right hCzH] at hMzpc
   have hMzC : Mz ≤ centralizer ((zpowers z : Subgroup X) : Set X) :=
     (GSLit.fixedLayer_le_inf M (zpowers z)).trans inf_le_right
-  obtain ⟨eMz⟩ := fixedLayer_coreQuot_equiv hMq hEM hz2
+  obtain ⟨eMz⟩ := GSThmB.QPUJ.nonempty_fixedLayer_quot_equiv hMq hEM hz2
   have hZz : Open.fusionZStar ↥Mz ≠ pPrimeCore 2 ↥Mz := by
     intro h
     apply hZ

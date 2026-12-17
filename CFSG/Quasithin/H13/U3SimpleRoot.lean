@@ -54,7 +54,7 @@ theorem simple_transitive_root_proper_overgroups {G Ω : Type*} [Group G] [IsSim
   have hN : MulAction.stabilizer G α ≤ normalizer (U : Set G) :=
     (normal_subgroupOf_iff_le_normalizer hUα).1 hUn
   by_contra hMα
-  obtain ⟨m, hmM, hmα⟩ := IsConcreteLE.not_le_iff_exists.1 hMα
+  obtain ⟨m, hmM, hmα⟩ := not_le_iff_exists_mem_notMem.1 hMα
   rw [MulAction.mem_stabilizer_iff] at hmα
   have htrans : ∀ β : Ω, ∃ x ∈ M, x • α = β := by
     intro β

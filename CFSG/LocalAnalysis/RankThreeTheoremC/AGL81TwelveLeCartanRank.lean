@@ -27,10 +27,10 @@ theorem four_le_pRank_of_isLieOver_twistedA {A : Type} [Group A] [Finite A] {Y :
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (f := 2 * q.exponent)
     (by rw [← Nat.card_eq_fintype_card, hcard, ← pow_mul, mul_comm])
-  have hcomp : IsComponentOf (⊤ : Subgroup ↥Y) ⊤ := isComponentOf_top_top_of_isQuasisimple hY
+  have hcomp : IsComponentOf (⊤ : Subgroup ↥Y) ⊤ := KFactProofs.heis_isComponentOf_top hY
   have hodd : Odd (Nat.card (center ↥(⊤ : Subgroup ↥Y))) := by
     rw [card_center_top]
-    exact odd_card_center_of_pCoreOf_eq_bot hO
+    exact UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO
   obtain ⟨eT⟩ := nonempty_quotient_center_top (Q := ↥Y)
   obtain ⟨ρ, -, hker, -⟩ := kFactCoverUnitary ↥Y ⊤ hcomp hodd (r + 1) (2 ^ q.exponent) K hcard
     hn3 hnq (eT.trans e')

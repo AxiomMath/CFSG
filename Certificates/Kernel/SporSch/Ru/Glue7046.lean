@@ -7,6 +7,8 @@ public import Certificates.Kernel.SporSch.Ru.F7046K
 public import Certificates.Kernel.SporSch.Ru.Glue7045
 public import Certificates.Kernel.SporSch.Ru.Q7305
 import Certificates.Kernel.SporSch.Ru.JFacts
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -47,14 +49,14 @@ theorem hgR : ∀ k < 4, ∀ x < 4060, (ruR0Arrs[k]!)[x]! = Q7307.gR k x := fun 
   unfold ruR0Arrs
   rw [getElem!_ofFn_of_lt _ hk]
   change (ruR0Arr k)[x]! = _
-  rw [Iso7047.r_eq hk, CFSG.KC.BfsPin.unpack_get' hx]
+  rw [Iso7047.r_eq hk, SporSch.unpack_getT hx]
   rfl
 
 theorem hgE : ∀ k < 2, ∀ x < 4060, (ruEGArrs[k]!)[x]! = Q7305.gE k x := fun k hk x hx => by
   unfold ruEGArrs
   rw [getElem!_ofFn_of_lt _ hk]
   change (ruEGArr k)[x]! = _
-  rw [Q7305.eg_eq hk, CFSG.KC.BfsPin.unpack_get' hx]
+  rw [Q7305.eg_eq hk, SporSch.unpack_getT hx]
   rfl
 
 theorem fg_eq {i : Nat} (hi : i < 2) : ruFGArr i = unpack 4060 12 (Q7046F.F i) := by
@@ -65,7 +67,7 @@ theorem hgF : ∀ k < 2, ∀ x < 4060, (ruFGArrs[k]!)[x]! = F7046.gF k x := fun 
   unfold ruFGArrs
   rw [getElem!_ofFn_of_lt _ hk]
   change (ruFGArr k)[x]! = _
-  rw [fg_eq hk, CFSG.KC.BfsPin.unpack_get' hx]
+  rw [fg_eq hk, SporSch.unpack_getT hx]
   rfl
 
 theorem flab_get {y : Nat} (hy : y < 4060) : ruFLab[y]! = F7046.Lf y := by
@@ -97,7 +99,7 @@ theorem labCount_eq (c : Nat) : ∀ n, n ≤ 4060 → labCount n ruQLab c = R704
       simp [labCount, List.range_succ, List.countP_append]
     change _ = Bool.rec (motive := fun _ => Nat) (R7046.cntL n c) (Nat.succ (R7046.cntL n c))
       (Nat.beq (Q7307.Lf n) c)
-    rw [e1, labCount_eq c n (by omega), Q7307.qlab_get (by omega), Q7307.nat_beq]
+    rw [e1, labCount_eq c n (by omega), Q7307.qlab_get (by omega), CFSG.KC.NatBuckets.beqN]
     cases h : Nat.beq (Q7307.Lf n) c <;> simp
 
 theorem hg0 : ruG0 = 2808 := rfl
@@ -125,19 +127,19 @@ theorem q_ok : orbCheck 4060 ruR0Arrs = true ∧
     CFSG.Monster.B.Co2.allLt_iff.2 fun j hj => ?_, ?_, ?_, CFSG.Monster.B.Co2.allLt_iff.2 fun x hx => ?_,
     ?_, ?_, Glue7045.isInv_tree (x := 1) (by norm_num), Glue7045.isInv_tree (x := 2808) (by norm_num)⟩
   · have h := allN_spec R7046.kQ0 x hx
-    simp only [orB_eq, notB_eq, ← Q7307.nat_beq] at h
+    simp only [orB_eq, notB_eq, ← CFSG.KC.NatBuckets.beqN] at h
     rw [Q7307.qlab_get hx, q0]
     exact h
   · obtain ⟨dj, djl, -⟩ := Iso7047.d_get hj
     have h := allN_spec R7046.kQD j hj
-    rw [dj, Q7307.qlab_get djl, q1, Q7307.nat_beq]
+    rw [dj, Q7307.qlab_get djl, q1, CFSG.KC.NatBuckets.beqN]
     exact h
   · rw [q1, labCount_eq _ 4060 le_rfl]
     exact Nat.eq_of_beq_eq_true c1
   · rw [hg0, qg, labCount_eq _ 4060 le_rfl]
     exact Nat.eq_of_beq_eq_true c2
   · have h := allN_spec R7046.kQ3 x hx
-    simp only [orB_eq, ← Q7307.nat_beq, ← Bool.or_assoc] at h
+    simp only [orB_eq, ← CFSG.KC.NatBuckets.beqN, ← Bool.or_assoc] at h
     rw [Q7307.qlab_get hx, q0, q1, hg0, qg]
     exact h
   · rw [q1, hg0, qg]
@@ -154,10 +156,10 @@ theorem stab_of {a : Array Nat} {G b : Nat} (hb : b < 4060) (hR : a = unpack 406
   obtain ⟨hperm, hhi, hrange, hsift, h0, hb'⟩ := h
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨(inv_of hR hperm).2, ?_⟩, ?_⟩, ?_⟩
-  · exact siftK_soundR RuJ.bindsJ RuJ.permJ RuJS.hl hR (Nat.eq_of_beq_eq_true hhi) hrange hsift
-  · rw [hR, CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+  · exact siftK_soundR RuJ.bindsJ RuEnd.permJ RuJS.hl hR (Nat.eq_of_beq_eq_true hhi) hrange hsift
+  · rw [hR, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true h0
-  · rw [hR, CFSG.KC.BfsPin.unpack_get' hb]
+  · rw [hR, SporSch.unpack_getT hb]
     exact Nat.eq_of_beq_eq_true hb'
 
 theorem stabs_ok : (allLt 2 fun i => isInvA 4060 (ruFGArr i) (invCand 4060 (ruFGArr i)) &&
@@ -187,7 +189,7 @@ theorem stabs_ok : (allLt 2 fun i => isInvA 4060 (ruFGArr i) (invCand 4060 (ruFG
 
 theorem a0_ok : ruA0A[0]! = 1 ∧ ruA0A[1]! = 0 := by
   obtain ⟨h0, h1⟩ := andB_iff'.1 R7046.kA0
-  rw [a0_eq, CFSG.KC.BfsPin.unpack_get' (by norm_num), CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+  rw [a0_eq, SporSch.unpack_getT (by norm_num), SporSch.unpack_getT (by norm_num)]
   exact ⟨Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1⟩
 
 theorem sel_eq {L : Nat → Nat} {m : Nat} (hL : ∀ x < 4060, L x < m) {p : Nat → Bool} :
@@ -225,8 +227,8 @@ theorem of9 {b : Fin 9 → Bool} {M : Nat} (h0 : bAt b 0 = CFSG.KLC.Fi22.bt M 0)
 theorem row1_eq {x : Nat} (hx : x < 4060) (ht : pg 12 (mask 12) Q7307.TI x < 4060) :
     ruRowA ruTI1 x = Nat.beq (Q7307.Lf (Q7307.fl Q7307.TI x)) (Q7307.Lf 1) := by
   unfold ruRowA
-  rw [Q7307.ti_eq, CFSG.KC.BfsPin.unpack_get' hx, Q7307.qlab_get ht,
-    Q7307.qlab_get (by norm_num), Q7307.nat_beq]
+  rw [Q7307.ti_eq, SporSch.unpack_getT hx, Q7307.qlab_get ht,
+    Q7307.qlab_get (by norm_num), CFSG.KC.NatBuckets.beqN]
   rfl
 
 theorem f_sel : ∀ b : Fin 8 → Bool, selCount 4060 ruFLab b = 1755 → bAt b ruFLab[0]! = true →
@@ -271,7 +273,7 @@ theorem f_sel : ∀ b : Fin 8 → Bool, selCount 4060 ruFLab b = 1755 → bAt b 
       (k4.trans rfl) (k5.trans rfl) (k6.trans rfl) (k7.trans rfl)
     refine Or.inl (CFSG.Monster.B.Co2.allLt_iff.2 fun x hx => ?_)
     have h := F7046.kRow
-    rw [Q7307.strictB_eq] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨ht, he⟩ := (bAnd_iff _ _).1 (allN_spec h x hx)
     rw [eqB_eq] at he
     rw [flab_get hx, hm _ (flab_lt hx), row1_eq hx (Nat.blt_eq.mp ht)]
@@ -317,7 +319,7 @@ theorem e_sel : ∀ b : Fin 9 → Bool, selCount 4060 ruELab b = 1755 → bAt b 
       (k4.trans rfl) (k5.trans rfl) (k6.trans rfl) (k7.trans rfl) (hb8.trans rfl)
     refine Or.inl (CFSG.Monster.B.Co2.allLt_iff.2 fun x hx => ?_)
     have h := E7046.kN
-    rw [Q7307.strictB_eq] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨ht, he⟩ := (bAnd_iff _ _).1 (allN_spec h x hx)
     rw [eqB_eq] at he
     have ht' : Q7307.fl Q7305.TG x < 4060 := Nat.blt_eq.mp ht
@@ -329,7 +331,7 @@ theorem e_sel : ∀ b : Fin 9 → Bool, selCount 4060 ruELab b = 1755 → bAt b 
     have h := allN_spec E7046.kD x hx
     rw [eqB_eq] at h
     rw [Q7305.elab_get hx, hm _ (Q7305.elab_lt hx), Q7307.qlab_get hx,
-      Q7307.qlab_get (by norm_num), Q7307.nat_beq]
+      Q7307.qlab_get (by norm_num), CFSG.KC.NatBuckets.beqN]
     exact h
 
 open Certificates in

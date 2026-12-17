@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import Mathlib.GroupTheory.QuotientGroup.Simple
 
 public section
 
@@ -44,29 +48,13 @@ theorem eq_of_sup_commutator_eq {p : ℕ} [Fact p.Prime] {U K : Subgroup G} [Fin
   rw [Subgroup.subgroupOf_eq_top] at h2
   exact le_antisymm hKU h2
 
-theorem mem_normalizer_sup {y : G} {A B : Subgroup G}
-    (hA : y ∈ Subgroup.normalizer (A : Set G)) (hB : y ∈ Subgroup.normalizer (B : Set G)) :
-    y ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ z : G, z ∈ Subgroup.normalizer (A : Set G) → z ∈ Subgroup.normalizer (B : Set G) →
-      ∀ x ∈ A ⊔ B, z * x * z⁻¹ ∈ A ⊔ B := by
-    intro z hzA hzB
-    have h : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj z).toMonoidHom :=
-      sup_le (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hzA a).1 ha))
-        (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hzB b).1 hb))
-    exact fun x hx => h hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key y hA hB x, fun hx => ?_⟩
-  have := key y⁻¹ (inv_mem hA) (inv_mem hB) _ hx
-  simpa [mul_assoc] using this
-
 @[expose] def IrrAct (y : G) (U Z : Subgroup G) : Prop :=
   Z ≤ U ∧ ∀ W : Subgroup G, Z ≤ W → W ≤ U → y ∈ Subgroup.normalizer (W : Set G) → W = Z ∨ W = U
 
 theorem IrrAct.le_or_sup_eq {y : G} {U Z : Subgroup G} (h : IrrAct y U Z) {K : Subgroup G}
     (hKU : K ≤ U) (hyK : y ∈ Subgroup.normalizer (K : Set G))
     (hyZ : y ∈ Subgroup.normalizer (Z : Set G)) : K ≤ Z ∨ K ⊔ Z = U := by
-  rcases h.2 (K ⊔ Z) le_sup_right (sup_le hKU h.1) (mem_normalizer_sup hyK hyZ) with h1 | h1
+  rcases h.2 (K ⊔ Z) le_sup_right (sup_le hKU h.1) (i183_mem_normalizer_sup hyK hyZ) with h1 | h1
   · exact Or.inl (le_sup_left.trans h1.le)
   · exact Or.inr h1
 
@@ -98,38 +86,10 @@ theorem mem_normalizer_of_powerMap [Finite G] {y : G} {U Z W : Subgroup G} (hZW 
     simpa [mul_assoc] using this
   rwa [this] at hw
 
-theorem map_conj_eq_of_mem_normalizer {y : G} {A : Subgroup G}
-    (h : y ∈ Subgroup.normalizer (A : Set G)) : A.map (MulAut.conj y).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 h w).1 hw
-  · intro hx
-    refine ⟨y⁻¹ * x * y, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.1 h (y⁻¹ * x * y)).2 (by simpa [mul_assoc] using hx)
-    exact this
-
-theorem mem_normalizer_of_map_conj_eq {y : G} {A : Subgroup G}
-    (h : A.map (MulAut.conj y).toMonoidHom = A) : y ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => ?_, fun hx => ?_⟩
-  · have : y * x * y⁻¹ ∈ A.map (MulAut.conj y).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at this
-  · have hx' : y * x * y⁻¹ ∈ A.map (MulAut.conj y).toMonoidHom := by
-      rw [h]
-      exact hx
-    obtain ⟨w, hw, hwx⟩ := hx'
-    have h2 : y * w * y⁻¹ = y * x * y⁻¹ := hwx
-    have : w = x := by
-      have := congrArg (fun t => y⁻¹ * t * y) h2
-      simpa [mul_assoc] using this
-    rwa [this] at hw
-
 theorem mem_normalizer_commutator {y : G} {A B : Subgroup G}
     (hA : y ∈ Subgroup.normalizer (A : Set G)) (hB : y ∈ Subgroup.normalizer (B : Set G)) :
     y ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
+  apply linodd_mem_normalizer_of_map_eq
   rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
 
 theorem exists_zpowers_eq_of_isCyclic (K : Subgroup G) [IsCyclic K] :

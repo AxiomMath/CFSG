@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A774b
 public import CFSG.Quasithin.H13.L32A774c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -89,9 +91,9 @@ theorem exists_mul_of_mem_T {t : G} (ht : t ∈ T) :
       _ = l⁻¹ * t * v := by group
   have hXn : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem' fun g hg x hx => Subgroup.mem_inf.mpr
+    le_normalizer_of_conj fun g hg x hx => Subgroup.mem_inf.mpr
       ⟨mul_mem (mul_mem hg (Subgroup.mem_inf.mp hx).1) (inv_mem hg),
-        conj_mem_centralizer_of_mem_normalizer (hLTV hg) (Subgroup.mem_inf.mp hx).2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLTV hg) (Subgroup.mem_inf.mp hx).2⟩
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left hXn S14.isPGroup_cent_sup hc
 
 theorem comm_Q_eq_one_of_mem_Y {c : G} (hc : c ∈ pCoreOf 2 L)

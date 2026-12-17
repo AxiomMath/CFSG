@@ -12,22 +12,6 @@ open CFSG.F3.Native Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm CF
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem card_filter_fin_eq_countP (p : ℕ → Bool) :
-    (Finset.univ.filter fun v : Fin 3510 => p v.val = true).card =
-      (List.range 3510).countP p := by
-  have h : (Finset.univ.filter fun v : Fin 3510 => p v.val = true).map Fin.valEmbedding =
-      (Finset.range 3510).filter fun i => p i = true := by
-    ext i
-    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Fin.valEmbedding_apply,
-      Finset.mem_range]
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      exact ⟨v.2, hv⟩
-    · rintro ⟨hi, hp⟩
-      exact ⟨⟨i, hi⟩, hp, rfl⟩
-  rw [← Finset.card_map Fin.valEmbedding, h, List.countP_eq_length_filter]
-  simp [Finset.card, Finset.filter, Finset.range, Multiset.range]
-
 theorem card_fixed_eq_countP (g : J) :
     (Finset.univ.filter fun i : Fin 3510 => g • i = i).card =
       (List.range 3510).countP fun i => idx 3510 g i == i := by
@@ -48,7 +32,7 @@ theorem fixLeaf_spec
     (h : fixLeaf A B = true) (hg2 : g ^ 2 = 1) (hg1 : g ≠ 1) :
     (Finset.univ.filter fun i : Fin 3510 => g • i = i).card ∈ ({54, 182, 694} : Set ℕ) := by
   have hinv : allIn 0 3510 (fun i => ap A (ap B (ap A (ap B i))) == i) = true := by
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hAB i hi, hAB _ (idx_lt g hi), ← idx_mul, ← pow_two, hg2, idx_one]
   have hid : allIn 0 3510 (fun i => ap A (ap B i) == i) = false := by
@@ -57,7 +41,7 @@ theorem fixLeaf_spec
     apply hg1
     apply eq_one_of_idx
     intro i hi
-    have := allIn_eq_true.1 hall i (Nat.zero_le _) hi
+    have := KS.PK.mth_allIn_iff.1 hall i (Nat.zero_le _) hi
     rwa [beq_iff_eq, hAB i hi] at this
   have hc : (List.range 3510).countP (fun i => ap A (ap B i) == i) =
       (Finset.univ.filter fun i : Fin 3510 => g • i = i).card := by

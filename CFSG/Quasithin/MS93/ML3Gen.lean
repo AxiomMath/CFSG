@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.ML3Basic
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,11 +13,6 @@ open Matrix CFSG.Quasithin
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-private theorem commutatorElement_mem_of_mem {G : Type*} [Group G] {H : Subgroup G} {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem exists_generator_pow_succ [Finite F] :
     ∃ c : F, c ≠ 0 ∧ ∀ a : F, a ≠ 0 → ∃ k : ℕ, c ^ (k + 1) = a := by
@@ -43,7 +40,7 @@ theorem closure_rootElt_three_eq_top {c : F} (hc0 : c ≠ 0)
       rootElt i j a ∈ H → rootElt j l b ∈ H → rootElt i l (a * b) ∈ H :=
     fun hij hjl hil a b ha hb => by
       rw [← rootElt_commutator hij hjl hil]
-      exact commutatorElement_mem_of_mem ha hb
+      exact commutatorElement_mem ha hb
   have h20 : rootElt 2 0 (1 : F) ∈ H := by
     simpa using comm (by decide) (by decide) (by decide) 1 1 h21 h10
   have hk : ∀ k : ℕ, rootElt 2 1 (c ^ k) ∈ H ∧ rootElt 0 1 (c ^ (k + 1)) ∈ H := by
@@ -155,21 +152,11 @@ open scoped Pointwise
 
 variable {V : Type*} [CommGroup V]
 
-theorem commV_mono {X Y : Subgroup (MulAut V)} (h : X ≤ Y) : commV X ≤ commV Y := by
-  unfold commV
-  refine Subgroup.closure_mono ?_
-  rintro w ⟨x, hx, v, rfl⟩
-  exact ⟨x, h hx, v, rfl⟩
-
-theorem mem_commV_of_mem {X : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ X) (v : V) :
-    x v * v⁻¹ ∈ commV X :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
 theorem commV_closure_eq_iSup (S : Set (MulAut V)) :
     commV (Subgroup.closure S) = ⨆ s ∈ S, commV (Subgroup.zpowers s) := by
   set D := ⨆ s ∈ S, commV (Subgroup.zpowers s) with hD
   refine le_antisymm ?_ (iSup₂_le fun s hs =>
-    commV_mono ((Subgroup.zpowers_le).mpr (Subgroup.subset_closure hs)))
+    H13.Mat.commV_mono_mat ((Subgroup.zpowers_le).mpr (Subgroup.subset_closure hs)))
   let T : Subgroup (MulAut V) :=
     { carrier := {y | ∀ v : V, y v * v⁻¹ ∈ D}
       mul_mem' := fun {y z} hy hz v => by
@@ -185,7 +172,7 @@ theorem commV_closure_eq_iSup (S : Set (MulAut V)) :
     rw [Subgroup.closure_le]
     intro s hs v
     exact (le_iSup₂ (f := fun s (_ : s ∈ S) => commV (Subgroup.zpowers s)) s hs)
-      (mem_commV_of_mem (Subgroup.mem_zpowers s) v)
+      (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers s) v)
   unfold commV
   rw [Subgroup.closure_le]
   rintro w ⟨y, hy, v, rfl⟩
@@ -216,18 +203,10 @@ theorem card_commV_zpowers_conj [Finite V] (g x : MulAut V) :
         rw [show g * x * g⁻¹ = MulAut.conj g x from rfl, ← map_zpow]
         rfl
       rw [SetLike.mem_coe, Subgroup.mem_comap]
-      have := mem_commV_of_mem (Subgroup.zpow_mem_zpowers (g * x * g⁻¹) k) (g v)
+      have := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.zpow_mem_zpowers (g * x * g⁻¹) k) (g v)
       rw [hconj] at this
       simpa [MulAut.mul_apply] using this
   rw [hmap, Subgroup.card_map_of_injective (f := g.toMonoidHom) g.injective]
-
-theorem card_sup_le_mul [Finite V] (A B : Subgroup V) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have h : ((A ⊔ B : Subgroup V) : Set V) = (A : Set V) * (B : Set V) := Subgroup.mul_normal A B
-  calc Nat.card ↥(A ⊔ B) = Nat.card ((A : Set V) * (B : Set V)) := by
-        rw [← h]; rfl
-    _ ≤ Nat.card (A : Set V) * Nat.card (B : Set V) := Set.natCard_mul_le
-    _ = Nat.card A * Nat.card B := rfl
 
 end Module
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSTypeA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSEightB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -16,8 +18,6 @@ def signZ2 : Perm (Fin 3) →* Multiplicative (ZMod 2) :=
 theorem signZ2_involution : ∀ s : Perm (Fin 3), s * s = 1 → s ≠ 1 →
     signZ2 s = Multiplicative.ofAdd 1 := by
   decide +kernel
-
-theorem zmod_two_sq : ∀ y : Multiplicative (ZMod 2), y * y = 1 := by decide
 
 section VertexData
 
@@ -173,7 +173,7 @@ theorem vtxB_of_vertex (h : IsGoldschmidtTriple A₁ A₂) (c : CharTwo A₁)
     · exact Or.inr ⟨cc * q, h1, rfl⟩
   · intro V n hn'
     obtain ⟨n', hn'', rfl⟩ := hn'
-    exact hE.normKer_kill zmod_two_sq V hn''
+    exact hE.normKer_kill z2_mul_self V hn''
   · rintro _ ⟨q, hq, rfl⟩ g hg
     exact ⟨q * (⟨g, hg⟩ * q * ⟨g, hg⟩⁻¹)⁻¹, hE.comm_mem_normKer hcc hq ⟨g, hg⟩, rfl⟩
   · refine ⟨signZ2.comp π, ?_, ?_⟩

@@ -5,6 +5,7 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatCovers
 import CFSG.LocalAnalysis.SeitzReduction.Inheritance
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -60,7 +61,7 @@ theorem neighbour_overgroup_of_pPrimeCore_eq_bot (hcat : Sp6CatalogueClauses) {Y
     have hD'c : IsComponent D' :=
       isComponent_subgroupOf_subgroupOf (map_fixedSubgroup_normalizerMonoidHom Kc hsN) hDcomp
     have hD'6 : LieModel D' .PSp 3 2 f :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (subgroupOfSubgroupOfEquiv hDK hDfix).symm hD6
+      LieModel.of_mulEquiv (subgroupOfSubgroupOfEquiv hDK hDfix).symm hD6
     have hcatK := hsec Kc hKc
     have hsK : s ∉ Kc := fun hsK =>
       sp6_not_inner_of_clauses hcat hKc.1 hcatK _ hτ2 D' hD'c hD'6
@@ -73,7 +74,7 @@ theorem neighbour_overgroup_of_pPrimeCore_eq_bot (hcat : Sp6CatalogueClauses) {Y
   · right
     obtain ⟨hcomm, -, -, ⟨φ⟩⟩ := hswap hKt
     have hZ : center D = ⊥ :=
-      center_eq_bot_of_isQuasisimple hDq (isSimpleGroup_of_lieModel_PSp hD6)
+      GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hDq (ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hD6)
     exact ⟨hKt, hcomm,
       ⟨φ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩⟩
 
@@ -81,10 +82,10 @@ theorem lieModel_map_oddCore {G : Type} [Group G] {H D : Subgroup G} (hDH : D �
     (hD6 : LieModel D .PSp 3 2 f)
     (hne : (D.subgroupOf H).map (QuotientGroup.mk' (oddCore H)) ≠ ⊥) :
     LieModel ((D.subgroupOf H).map (QuotientGroup.mk' (oddCore H))) .PSp 3 2 f := by
-  have : IsSimpleGroup D := isSimpleGroup_of_lieModel_PSp hD6
+  have : IsSimpleGroup D := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hD6
   have hsimple : IsSimpleGroup (D.subgroupOf H) := (subgroupOfEquivOfLe hDH).isSimpleGroup
   obtain ⟨φ⟩ := nonempty_mulEquiv_map_of_isSimpleGroup (QuotientGroup.mk' (oddCore H)) hsimple hne
-  exact LieType.CurtisTits.lieModel_of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hD6
+  exact LieModel.of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hD6
 
 theorem neighbour_overgroup (hcat : Sp6CatalogueClauses) {G : Type} [Group G] [Finite G]
     (hKP : CFSG.Assembly.KProper Catalog G) {X : Subgroup G}

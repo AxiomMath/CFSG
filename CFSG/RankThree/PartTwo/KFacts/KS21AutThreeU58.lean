@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowMain
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -237,16 +239,16 @@ theorem A₀_le_P₀ : A₀ ≤ P₀ := by
   ![t 0, t 1, t 2, b, (t 0 * t 1 * t 2 * b)⁻¹]
 
 theorem det_diagGL3 (t : Fin 3 → Kˣ) :
-    GeneralLinearGroup.det (TauCeti.diagGL t) = t 0 * t 1 * t 2 := by
+    GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal t) = t 0 * t 1 * t 2 := by
   apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, TauCeti.diagGL_coe, det_diagonal, Fin.prod_univ_three]
+  rw [GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal, Fin.prod_univ_three]
   simp
 
 theorem emb5_diagGL (t : Fin 3 → Kˣ) (b : Kˣ) :
-    emb5 (TauCeti.diagGL t, b) = TauCeti.diagGL (e5 t b) := by
+    emb5 (Matrix.GeneralLinearGroup.diagonal t, b) = Matrix.GeneralLinearGroup.diagonal (e5 t b) := by
   apply Units.ext
-  rw [coe_emb5, TauCeti.diagGL_coe, blk5]
-  simp only [det_diagGL3, TauCeti.diagGL_coe]
+  rw [coe_emb5, Matrix.GeneralLinearGroup.coe_diagonal_apply, blk5]
+  simp only [det_diagGL3, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   rw [fromBlocks_diagonal, reindex_apply, submatrix_diagonal_equiv]
   congr 1
   funext i
@@ -254,7 +256,7 @@ theorem emb5_diagGL (t : Fin 3 → Kˣ) (b : Kˣ) :
 
 theorem coe_τS (u : Fin 3 → ZMod 9) (d : ZMod 9) :
     ((τS (.ofAdd (u, d)) : SUI) : GL (Fin 5) K) =
-      TauCeti.diagGL (e5 (fun i => ζ9 ^ (u i).val) (ζ9 ^ d.val)) := by
+      Matrix.GeneralLinearGroup.diagonal (e5 (fun i => ζ9 ^ (u i).val) (ζ9 ^ d.val)) := by
   change emb5 (tau9 ζ9_pow_nine (.ofAdd (u, d))) = _
   rw [tau9_apply, emb5_diagGL]
 
@@ -281,9 +283,9 @@ theorem exists_pow_eq_of_pow_nine {t : Kˣ} (ht : t ^ 9 = 1) : ∃ i < 9, ζ9 ^ 
   exact ⟨i, hi, Units.ext (by rw [Units.val_pow_eq_pow_val, hζ])⟩
 
 theorem exists_τS_of_diag (x : SUI) {t : Fin 5 → Kˣ}
-    (hx : (x : GL (Fin 5) K) = TauCeti.diagGL t) : ∃ v, τS v = x := by
+    (hx : (x : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal t) : ∃ v, τS v = x := by
   have hmem := (mem_unitarySU_iff hK).mp x.2
-  rw [hx, TauCeti.diagGL_coe] at hmem
+  rw [hx, Matrix.GeneralLinearGroup.coe_diagonal_apply] at hmem
   obtain ⟨hdet, hunit⟩ := hmem
   rw [det_diagonal, Fin.prod_univ_five] at hdet
   have h9 : ∀ i, t i ^ 9 = 1 := by
@@ -314,9 +316,9 @@ theorem exists_τS_of_diag (x : SUI) {t : Fin 5 → Kˣ}
     simpa [mul_assoc] using hdet
 
 theorem glAut_diagGL (φ : K ≃+* K) (t : Fin 5 → Kˣ) :
-    glAut φ (TauCeti.diagGL t) = TauCeti.diagGL (fun i => Units.map (φ : K →* K) (t i)) := by
+    glAut φ (Matrix.GeneralLinearGroup.diagonal t) = Matrix.GeneralLinearGroup.diagonal (fun i => Units.map (φ : K →* K) (t i)) := by
   apply Units.ext
-  rw [coe_glAut, TauCeti.diagGL_coe, TauCeti.diagGL_coe, diagonal_map (map_zero φ)]
+  rw [coe_glAut, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (map_zero φ)]
   rfl
 
 theorem glAut_permutationGL (φ : K ≃+* K) (σ : Equiv.Perm (Fin 5)) :
@@ -352,10 +354,10 @@ theorem fieldSUI_A₀ {φ : K ≃+* K} (h3 : φ ^ 3 = 1) {a : SUI} (ha : a ∈ A
   funext i
   have hcube : (τS (.ofAdd (u, d))) ^ 3 = 1 := by
     rw [← map_pow, ← ofAdd_nsmul, hv3, ofAdd_zero, map_one]
-  have hcube' : TauCeti.diagGL (e5 (fun i => ζ9 ^ (u i).val) (ζ9 ^ d.val)) ^ 3 = 1 := by
+  have hcube' : Matrix.GeneralLinearGroup.diagonal (e5 (fun i => ζ9 ^ (u i).val) (ζ9 ^ d.val)) ^ 3 = 1 := by
     rw [← coe_τS, ← Subgroup.coe_pow, hcube, Subgroup.coe_one]
   rw [← map_pow] at hcube'
-  have hi := congrFun (TauCeti.diagGL_injective (hcube'.trans (map_one _).symm)) i
+  have hi := congrFun (Matrix.GeneralLinearGroup.diagonal_injective (hcube'.trans (map_one _).symm)) i
   apply Units.ext
   rw [Units.coe_map]
   exact ringAut_fix_cube_root h3 (by
@@ -373,11 +375,11 @@ abbrev ND : Subgroup (GL (Fin 5) K) :=
     Set (GL (Fin 5) K))
 
 theorem diagGL_mul_perm_mem_ND (t : Fin 5 → Kˣ) (σ : Equiv.Perm (Fin 5)) :
-    TauCeti.diagGL t * TauCeti.permutationGL (k := K) σ ∈ ND :=
+    Matrix.GeneralLinearGroup.diagonal t * TauCeti.permutationGL (k := K) σ ∈ ND :=
   TauCeti.mem_normalizer_diagonalTorus_iff_exists.mpr ⟨t, σ, rfl⟩
 
 theorem permOf_eq {x : ND} {t : Fin 5 → Kˣ} {σ : Equiv.Perm (Fin 5)}
-    (h : (x : GL (Fin 5) K) = TauCeti.diagGL t * TauCeti.permutationGL (k := K) σ) :
+    (h : (x : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal t * TauCeti.permutationGL (k := K) σ) :
     TauCeti.diagonalNormalizerPerm (k := K) (n := 5) x = σ :=
   TauCeti.diagonalNormalizerPerm_eq_of_eq_diagGL_mul_permutationGL x t σ h
 
@@ -385,7 +387,7 @@ theorem permOf_eq {x : ND} {t : Fin 5 → Kˣ} {σ : Equiv.Perm (Fin 5)}
   e5 (fun i => ζ9 ^ (v.1 i).val) (ζ9 ^ v.2.val)
 
 theorem coe_τS' (v : (Fin 3 → ZMod 9) × ZMod 9) :
-    ((τS (.ofAdd v) : SUI) : GL (Fin 5) K) = TauCeti.diagGL (ev v) := by
+    ((τS (.ofAdd v) : SUI) : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal (ev v) := by
   obtain ⟨u, d⟩ := v
   exact coe_τS u d
 
@@ -434,13 +436,13 @@ theorem exists_sep (i j : Fin 5) (hij : i ≠ j) :
 
 theorem exists_monomial {g : SUI} (hg : ∀ a ∈ A₀, g * a * g⁻¹ ∈ A₀) :
     ∃ (d : Fin 5 → Kˣ) (σ : Equiv.Perm (Fin 5)),
-      (g : GL (Fin 5) K) = TauCeti.diagGL d * TauCeti.permutationGL (k := K) σ := by
+      (g : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL (k := K) σ := by
   refine TauCeti.exists_eq_diagGL_mul_permutationGL_of_forall_ne fun i j hij => ?_
   obtain ⟨v, hv3, hvij⟩ := exists_sep i j hij
   refine ⟨ev v, ?_, hvij⟩
   obtain ⟨b, -, hb⟩ := hg (τS (.ofAdd v)) ⟨v, hv3, rfl⟩
-  have : (g : GL (Fin 5) K) * TauCeti.diagGL (ev v) * (g : GL (Fin 5) K)⁻¹ =
-      TauCeti.diagGL (ev b) := by
+  have : (g : GL (Fin 5) K) * Matrix.GeneralLinearGroup.diagonal (ev v) * (g : GL (Fin 5) K)⁻¹ =
+      Matrix.GeneralLinearGroup.diagonal (ev b) := by
     rw [← coe_τS', ← coe_τS', hb]
     rfl
   rw [this]
@@ -464,7 +466,7 @@ theorem conj_mul_pow (g : SUI) (F : MulAut SUI) (n : ℕ) :
   | zero => simp [nprod]
   | succ n ih =>
     have hF : F * MulAut.conj (nprod g F n) = MulAut.conj (F (nprod g F n)) * F := by
-      rw [← mulAut_mul_conj_mul_inv F (nprod g F n), inv_mul_cancel_right]
+      rw [← mul_conj_mul_inv F (nprod g F n), inv_mul_cancel_right]
     calc (MulAut.conj g * F) ^ (n + 1)
           = MulAut.conj g * F * (MulAut.conj (nprod g F n) * F ^ n) := by rw [pow_succ', ih]
       _ = MulAut.conj g * (F * MulAut.conj (nprod g F n)) * F ^ n := by simp only [mul_assoc]
@@ -474,33 +476,33 @@ theorem conj_mul_pow (g : SUI) (F : MulAut SUI) (n : ℕ) :
           rw [nprod, map_mul, ← pow_succ']
 
 theorem nprod_coe (g : SUI) (φ : K ≃+* K) {d : Fin 5 → Kˣ} {σ : Equiv.Perm (Fin 5)}
-    (hg : (g : GL (Fin 5) K) = TauCeti.diagGL d * TauCeti.permutationGL (k := K) σ) (n : ℕ) :
+    (hg : (g : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL (k := K) σ) (n : ℕ) :
     ∃ e : Fin 5 → Kˣ, ((nprod g (fieldSUI φ) n : SUI) : GL (Fin 5) K) =
-      TauCeti.diagGL e * TauCeti.permutationGL (k := K) (σ ^ n) := by
+      Matrix.GeneralLinearGroup.diagonal e * TauCeti.permutationGL (k := K) (σ ^ n) := by
   induction n with
   | zero => exact ⟨1, by rw [map_one, pow_zero, map_one, one_mul]; rfl⟩
   | succ n ih =>
     obtain ⟨e, he⟩ := ih
     refine ⟨d * fun i => Units.map (φ : K →* K) (e (σ⁻¹ i)), ?_⟩
     have hperm : TauCeti.permutationGL (k := K) σ *
-        TauCeti.diagGL (fun i => Units.map (φ : K →* K) (e i)) =
-          TauCeti.diagGL (fun i => Units.map (φ : K →* K) (e (σ⁻¹ i))) *
+        Matrix.GeneralLinearGroup.diagonal (fun i => Units.map (φ : K →* K) (e i)) =
+          Matrix.GeneralLinearGroup.diagonal (fun i => Units.map (φ : K →* K) (e (σ⁻¹ i))) *
             TauCeti.permutationGL (k := K) σ := by
       have h := TauCeti.permutationGL_mul_diagGL_mul_inv (k := K) σ
         (fun i => Units.map (φ : K →* K) (e i))
       rw [← h, inv_mul_cancel_right]
     change (g : GL (Fin 5) K) * glAut φ ((nprod g (fieldSUI φ) n : SUI) : GL (Fin 5) K) = _
     rw [hg, he, map_mul, glAut_diagGL, glAut_permutationGL, pow_succ', map_mul, map_mul]
-    calc TauCeti.diagGL d * TauCeti.permutationGL σ *
-          (TauCeti.diagGL (fun i => Units.map (φ : K →* K) (e i)) *
+    calc Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => Units.map (φ : K →* K) (e i)) *
             TauCeti.permutationGL (σ ^ n))
-        = TauCeti.diagGL d * (TauCeti.permutationGL σ *
-            TauCeti.diagGL (fun i => Units.map (φ : K →* K) (e i))) *
+        = Matrix.GeneralLinearGroup.diagonal d * (TauCeti.permutationGL σ *
+            Matrix.GeneralLinearGroup.diagonal (fun i => Units.map (φ : K →* K) (e i))) *
               TauCeti.permutationGL (σ ^ n) := by simp only [mul_assoc]
       _ = _ := by rw [hperm]; simp only [mul_assoc]
 
 theorem center_SUI : Subgroup.center SUI = ⊥ :=
-  center_eq_bot_of_mulEquiv equivSUI center_projSU
+  kdSporC_center_eq_bot_of_equiv equivSUI center_projSU
 
 theorem mem_P₀_of_conj_field {g : SUI} {φ : K ≃+* K} (hφ3 : φ ^ 3 = 1) {k : ℕ}
     (hk : (MulAut.conj g * fieldSUI φ) ^ 3 ^ (k + 1) = 1)
@@ -596,7 +598,7 @@ theorem mem_P₀_of_conj_field {g : SUI} {φ : K ≃+* K} (hφ3 : φ ^ 3 = 1) {k
     · exact ⟨0, by rw [h, pow_zero]⟩
     · exact ⟨1, by rw [h, pow_one]⟩
     · exact ⟨2, h⟩
-  have hdiag : ((g * (wS ^ m)⁻¹ : SUI) : GL (Fin 5) K) = TauCeti.diagGL d := by
+  have hdiag : ((g * (wS ^ m)⁻¹ : SUI) : GL (Fin 5) K) = Matrix.GeneralLinearGroup.diagonal d := by
     rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, coe_wS, hgdσ, hm, ← map_pow,
       mul_assoc, mul_inv_cancel, mul_one]
   obtain ⟨v', hv'⟩ := exists_τS_of_diag _ hdiag

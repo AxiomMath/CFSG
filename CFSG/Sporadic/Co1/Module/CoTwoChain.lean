@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Co1.Module.Pairs
 public import CFSG.Sporadic.Co1.Module.CoTwoDataInputs
 public import CFSG.Sporadic.Co1.Module.OddProg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_step [Finite G] (hmul : ∀ g h x, act (g * h) x = act g (act h x))
     { smul := act
       one_smul := hone
       mul_smul := hmul }
-  have h1 := Pairs.ncard_orbit_mul_card_inf_stabilizer H x
+  have h1 := ncard_orbit_mul_card_inf H x
   have h2 : MulAction.orbit H x = orbitSet act H x := by
     ext y
     constructor
@@ -120,18 +122,10 @@ end
 
 attribute [local irreducible] regsGA regsGS regsRowsA regsRowsS
 
-theorem getD_mem_of_forall_mem {M : Type*} [Group M] {H : Subgroup M} {l : List M}
-    (h : ∀ x ∈ l, x ∈ H) (i : ℕ) : l.getD i 1 ∈ H := by
-  by_cases hi : i < l.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact h _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact H.one_mem
-
 theorem runEval_mem {M : Type*} [Group M] (H : Subgroup M) (prog : List (List (ℕ × ℕ))) :
     ∀ init : List M, (∀ x ∈ init, x ∈ H) → ∀ i, (Odd.runEval init prog).getD i 1 ∈ H := by
   induction prog with
-  | nil => intro init h i; exact getD_mem_of_forall_mem h i
+  | nil => intro init h i; exact getD_mem_of_mem h i
   | cons fac prog ih =>
     intro init h i
     refine ih (init ++ [Odd.lineEval init fac]) (fun x hx => ?_) i
@@ -141,7 +135,7 @@ theorem runEval_mem {M : Type*} [Group M] (H : Subgroup M) (prog : List (List (�
       unfold Odd.lineEval
       exact Subgroup.list_prod_mem _ fun y hy => by
         obtain ⟨p, -, rfl⟩ := List.mem_map.1 hy
-        exact H.pow_mem (getD_mem_of_forall_mem h p.1) _
+        exact H.pow_mem (getD_mem_of_mem h p.1) _
 
 theorem regS_mem_closure (i : ℕ) :
     regS i ∈ Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1) := by

@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisSecondAxis
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -38,28 +45,11 @@ theorem maximal_iff_eq_or_eq {α : Type*} [PartialOrder α] {P : α → Prop} {X
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem elemAb_of_comm_of_mul_self {H : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
-    (hs : ∀ x ∈ H, x * x = 1) : IsElementaryAbelian 2 H :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
-
-theorem elemAb_comm {H : Subgroup G} (hH : IsElementaryAbelian 2 H) {x y : G} (hx : x ∈ H)
-    (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (hH.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem elemAb_mul_self {H : Subgroup G} (hH : IsElementaryAbelian 2 H) {x : G} (hx : x ∈ H) :
-    x * x = 1 := by
-  have := hH
-  have h := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := H) x hx
-  rwa [pow_two] at h
-
-theorem elemAb_map {H : Subgroup G} (hH : IsElementaryAbelian 2 H) (f : G →* G') :
-    IsElementaryAbelian 2 (H.map f) := CFSG.IsElementaryAbelian.subgroup_map hH _
-
 theorem elemAb_subgroupOf {H X : Subgroup G} (hX : IsElementaryAbelian 2 X) :
     IsElementaryAbelian 2 (X.subgroupOf H) :=
-  elemAb_of_comm_of_mul_self
-    (fun _ ha _ hb => Subtype.ext (elemAb_comm hX (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb)))
-    fun _ ha => Subtype.ext (elemAb_mul_self hX (mem_subgroupOf.mp ha))
+  IsElementaryAbelian.two_of_forall_mul_self
+    (fun _ ha _ hb => Subtype.ext (Sporadic.LySchreier.ea_comm hX (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb)))
+    fun _ ha => Subtype.ext (Sporadic.LySchreier.ea_sq hX (mem_subgroupOf.mp ha))
 
 theorem characteristic_of_unique_elemAb {H X : Subgroup G} (hXH : X ≤ H)
     (hX : IsElementaryAbelian 2 X)
@@ -163,12 +153,12 @@ local notation "𝐕" => (M ⊔ pull φ (rootA K Axis.one) ⊔
   (M ⊔ M.map (MulAut.conj ((φ.symm (sElt swapSL) : L) : G)⁻¹).toMonoidHom) : Subgroup G)
 
 theorem elemAb_M (ax : AxisHyp L K n φ TG t M) : IsElementaryAbelian 2 M :=
-  elemAb_of_comm_of_mul_self ax.comm ax.mul_self
+  IsElementaryAbelian.two_of_forall_mul_self ax.comm ax.mul_self
 
 theorem elemAb_A₂ (ax : AxisHyp L K n φ TG t M) : IsElementaryAbelian 2 𝐀₂ :=
-  elemAb_of_comm_of_mul_self
-    (fun _ hx _ hy => B_comm φ ax.heis.sec.two (mem_sup_right hx) (mem_sup_right hy))
-    fun _ hx => ax.heis.hyp.mul_self_of_mem_B Axis.two (mem_sup_right hx)
+  IsElementaryAbelian.two_of_forall_mul_self
+    (fun _ hx _ hy => B_comm φ ax.heis.sec.two (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_right hy))
+    fun _ hx => ax.heis.hyp.mul_self_of_mem_B Axis.two (Subgroup.mem_sup_right hx)
 
 theorem M₀_le_M₂ (ax : AxisHyp L K n φ TG t M) : 𝐌₀ ≤ 𝐌₂ := sup_le le_sup_left ax.A₂_le_M₂
 
@@ -258,8 +248,8 @@ theorem mem_M₁_or_M₀ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) {e
     rw [e1]
     exact mul_mem (inv_mem (ax.comm_M_P hm p hp)) hsq
   rcases mem_A₁_or_A₂_of_mul_self hp hpp with h | h
-  · exact Or.inl (mul_mem (mem_sup_left hm) (mem_sup_right h))
-  · exact Or.inr (mul_mem (mem_sup_left hm) (mem_sup_right h))
+  · exact Or.inl (mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right h))
+  · exact Or.inr (mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right h))
 
 theorem mem_M₁_or_M₂ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) {v : G} (hv : v ∈ 𝐕)
     (hsq : v * v ∈ 𝐔₂) : v ∈ 𝐌₁ ∨ v ∈ 𝐌₂ := by
@@ -299,7 +289,7 @@ theorem mem_M_or_A₂ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) {x : 
   have hyY : y * Y = 0 := by linear_combination h4 - Z * h2
   rcases mul_eq_zero.mp hyY with hy | hY
   · subst hy
-    exact Or.inr (mul_mem (pull_mono φ (center_le_rootA Axis.two) (ax.mem_ZP_of_hAct hm hmy)) ha)
+    exact Or.inr (mul_mem (pull_mono φ (FullCenter.center_le_rootA Axis.two) (ax.mem_ZP_of_hAct hm hmy)) ha)
   · subst hY
     exact Or.inl (mul_mem hm (ax.ZP_le (coord_zero_mem_center_iff.mpr rfl)))
 
@@ -311,7 +301,7 @@ theorem mem_M₁_or_A₂ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) {x
   rcases mem_M₁_or_M₀ ax hx hsq' with h | h
   · exact Or.inl h
   · rcases mem_M_or_A₂ ax h hsq with h' | h'
-    · exact Or.inl (mem_sup_left h')
+    · exact Or.inl (Subgroup.mem_sup_left h')
     · exact Or.inr h'
 
 theorem maximal_quot_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
@@ -329,7 +319,7 @@ theorem maximal_quot_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
       (∀ x ∈ H, x * x ∈ 𝐔₂) →
         IsElementaryAbelian 2 ((H.subgroupOf 𝐕).map (QuotientGroup.mk' (𝐔₂.subgroupOf 𝐕))) := by
     intro H hc hs
-    refine elemAb_of_comm_of_mul_self ?_ ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
         QuotientGroup.eq, mem_subgroupOf]
@@ -343,10 +333,10 @@ theorem maximal_quot_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
       exact hs _ (mem_subgroupOf.mp hx)
   have h₁ := himg 𝐌₁
     (fun x hx y hy => by
-      rw [elemAb_comm hM₁ hx hy, mul_inv_cancel_right, mul_inv_cancel]
+      rw [Sporadic.LySchreier.ea_comm hM₁ hx hy, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _)
     fun x hx => by
-      rw [elemAb_mul_self hM₁ hx]
+      rw [Sporadic.LySchreier.ea_sq hM₁ hx]
       exact one_mem _
   have h₂ := himg 𝐌₂ ax.M₂_comm fun x hx => ax.M₂_sq hx
   have hle : ∀ F : Subgroup (↥𝐕 ⧸ 𝐔₂.subgroupOf 𝐕), IsElementaryAbelian 2 F →
@@ -356,7 +346,7 @@ theorem maximal_quot_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     refine subgroup_le_of_subset_union fun g hg => ?_
     obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective g
     have hv : (v : G) * v ∈ 𝐔₂ := by
-      have h := elemAb_mul_self hF hg
+      have h := Sporadic.LySchreier.ea_sq hF hg
       rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, mem_subgroupOf] at h
       exact h
     rcases mem_M₁_or_M₂ ax v.2 hv with h | h
@@ -366,12 +356,12 @@ theorem maximal_quot_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
   have hU₂ : 𝐔₂ ≤ 𝐌₂ := ax.U₂_le.trans le_sup_left
   have h₁₂ : ¬ (𝐌₁.subgroupOf 𝐕).map (QuotientGroup.mk' (𝐔₂.subgroupOf 𝐕)) ≤
       (𝐌₂.subgroupOf 𝐕).map (QuotientGroup.mk' (𝐔₂.subgroupOf 𝐕)) := fun h =>
-    not_M₁_le_M₂ ax fun x hx => (mem_map_mk_iff hU₂ ⟨x, mem_sup_left hx⟩).mp
-      (h ⟨⟨x, mem_sup_left hx⟩, mem_subgroupOf.mpr hx, rfl⟩)
+    not_M₁_le_M₂ ax fun x hx => (mem_map_mk_iff hU₂ ⟨x, Subgroup.mem_sup_left hx⟩).mp
+      (h ⟨⟨x, Subgroup.mem_sup_left hx⟩, mem_subgroupOf.mpr hx, rfl⟩)
   have h₂₁ : ¬ (𝐌₂.subgroupOf 𝐕).map (QuotientGroup.mk' (𝐔₂.subgroupOf 𝐕)) ≤
       (𝐌₁.subgroupOf 𝐕).map (QuotientGroup.mk' (𝐔₂.subgroupOf 𝐕)) := fun h =>
-    not_M₂_le_M₁ ax fun x hx => (mem_map_mk_iff hU₁ ⟨x, mem_sup_right hx⟩).mp
-      (h ⟨⟨x, mem_sup_right hx⟩, mem_subgroupOf.mpr hx, rfl⟩)
+    not_M₂_le_M₁ ax fun x hx => (mem_map_mk_iff hU₁ ⟨x, Subgroup.mem_sup_right hx⟩).mp
+      (h ⟨⟨x, Subgroup.mem_sup_right hx⟩, mem_subgroupOf.mpr hx, rfl⟩)
   exact fun F => maximal_iff_eq_or_eq
     (P := fun F' : Subgroup (↥𝐕 ⧸ 𝐔₂.subgroupOf 𝐕) => IsElementaryAbelian 2 F') h₁ h₂ hle h₁₂ h₂₁ F
 
@@ -379,7 +369,7 @@ theorem maximal_M₀ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) (F : S
     Maximal (fun F' : Subgroup G => F' ≤ 𝐌₀ ∧ IsElementaryAbelian 2 F') F ↔ F = M ∨ F = 𝐀₂ :=
   maximal_iff_eq_or_eq ⟨le_sup_left, elemAb_M ax⟩ ⟨le_sup_right, elemAb_A₂ ax⟩
     (fun _ ⟨hF, hFe⟩ => subgroup_le_of_subset_union fun _ hx =>
-      mem_M_or_A₂ ax (hF hx) (elemAb_mul_self hFe hx))
+      mem_M_or_A₂ ax (hF hx) (Sporadic.LySchreier.ea_sq hFe hx))
     (not_M_le_A₂ ax) (not_A₂_le_M ax) F
 
 theorem maximal_E [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
@@ -388,17 +378,17 @@ theorem maximal_E [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
       F = 𝐌₁ ∨ F = 𝐀₂ :=
   maximal_iff_eq_or_eq ⟨M₁_le_E, hM₁⟩ ⟨A₂_le_E, elemAb_A₂ ax⟩
     (fun _ ⟨hF, hFe⟩ => subgroup_le_of_subset_union fun _ hx =>
-      mem_M₁_or_A₂ ax (hF hx) (elemAb_mul_self hFe hx))
+      mem_M₁_or_A₂ ax (hF hx) (Sporadic.LySchreier.ea_sq hFe hx))
     (not_M₁_le_A₂ ax) (not_A₂_le_M₁ ax) F
 
 theorem M_le_centralizer_U₁ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) :
     M ≤ centralizer (𝐔₁ : Set G) := fun _ hm => mem_centralizer_iff.mpr fun _ hu =>
-  (comm_ZP_of_mem_R ax.heis (mem_sup_right (ax.le_D₁ hm))
+  (comm_ZP_of_mem_R ax.heis (Subgroup.mem_sup_right (ax.le_D₁ hm))
     (pull_mono φ (rootU_le_center Axis.one) hu)).symm
 
 theorem A₂_le_centralizer_U₁ (ax : AxisHyp L K n φ TG t M) :
     𝐀₂ ≤ centralizer (𝐔₁ : Set G) := fun _ ha => mem_centralizer_iff.mpr fun _ hu =>
-  B_comm φ ax.heis.sec.two (mem_sup_right (U₁_le_A₂ hu)) (mem_sup_right ha)
+  B_comm φ ax.heis.sec.two (Subgroup.mem_sup_right (U₁_le_A₂ hu)) (Subgroup.mem_sup_right ha)
 
 theorem M₂_inf_centralizer [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) :
     𝐌₂ ⊓ centralizer (𝐔₁ : Set G) = 𝐌₀ := by
@@ -417,8 +407,8 @@ theorem M₂_inf_centralizer [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M
     simpa using (congrArg (fun e : QGSpace K => e.2.2.2) e2 : a * 1 = 0)
   subst ha0
   have hm'A : m' ∈ 𝐀₂ :=
-    mem_A₂_of_conj_mem_ZP (ax.mem_ZP_of_hAct (mem_map_conj_inv_iff.mp hm') (hAct_w_conj hS ha))
-  exact mul_mem (mem_sup_left hm) (mem_sup_right hm'A)
+    mem_A₂_of_conj_mem_ZP (ax.mem_ZP_of_hAct (mem_conjMap.mp hm') (hAct_w_conj hS ha))
+  exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hm'A)
 
 theorem not_comm_M₀ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) :
     ¬ ∀ x ∈ 𝐌₀, ∀ y ∈ 𝐌₀, x * y = y * x := by
@@ -429,9 +419,9 @@ theorem not_comm_M₀ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) :
   have hy0 : y ≠ 0 := by
     rintro rfl
     exact hmZ (ax.mem_ZP_of_hAct hm hy)
-  have ha : coord φ t ((0, 0, 1, 0) : QGSpace K) ∈ 𝐌₀ := mem_sup_right (coord_zero_mem_A _ _ _)
+  have ha : coord φ t ((0, 0, 1, 0) : QGSpace K) ∈ 𝐌₀ := Subgroup.mem_sup_right (coord_zero_mem_A _ _ _)
   have hc := conj_coord_zero hS hy 0 1 0
-  rw [h m (mem_sup_left hm) _ ha, mul_inv_cancel_right] at hc
+  rw [h m (Subgroup.mem_sup_left hm) _ ha, mul_inv_cancel_right] at hc
   have e := coord_injective φ hS.t_mul_t (fun _ hx => hS.comm hx) hS.t_not_mem hc
   have e4 : (0 : K) = 0 + 0 * 0 + (y + 0 * 0) * 1 + 0 * 1 ^ 2 :=
     congrArg (fun e : QGSpace K => e.2.2.2) e
@@ -440,14 +430,14 @@ theorem not_comm_M₀ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) :
 theorem eq_M₁ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) {X : Subgroup G}
     (hXV : X ≤ 𝐕) (hX : IsElementaryAbelian 2 X) (hcard : Nat.card X = (2 ^ n) ^ 4) :
     X = 𝐌₁ := by
-  have hXs : ∀ x ∈ X, x * x = 1 := fun x hx => elemAb_mul_self hX hx
+  have hXs : ∀ x ∈ X, x * x = 1 := fun x hx => Sporadic.LySchreier.ea_sq hX hx
   rcases subgroup_le_of_subset_union (E := X) fun x hx => mem_M₁_or_M₂ ax (hXV hx)
       (by rw [hXs x hx]; exact one_mem _) with h | h
   · exact eq_of_le_of_card_ge h (by rw [hcard, ax.card₁])
   exfalso
   have hN : X ≤ normalizer (𝐌₀ : Set G) :=
     h.trans (ax.M₂_le_D₂.trans (D₂_le_normalizer ax.heis le_sup_right (M₀_le_D₂ ax)))
-  have hprod := card_sup_mul_card_inf hN
+  have hprod := card_sup_mul_card_inf_of_normalizes hN
   have hle := card_le_of_le (sup_le h (M₀_le_M₂ ax))
   rw [ax.card_M₂] at hle
   rw [hcard, ax.card_M₀] at hprod
@@ -467,11 +457,11 @@ theorem eq_M₁ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M) {X : Subgro
   have hXM₀ : X ≤ 𝐌₀ := by
     rw [← M₂_inf_centralizer ax]
     exact fun x hx => mem_inf.mpr ⟨h hx, mem_centralizer_iff.mpr fun u hu =>
-      elemAb_comm hX (hU hu).1 hx⟩
+      Sporadic.LySchreier.ea_comm hX (hU hu).1 hx⟩
   have hXeq : X = 𝐌₀ := eq_of_le_of_card_ge hXM₀ (by rw [hcard, ax.card_M₀])
   exact not_comm_M₀ ax fun x hx y hy => by
     rw [← hXeq] at hx hy
-    exact elemAb_comm hX hx hy
+    exact Sporadic.LySchreier.ea_comm hX hx hy
 
 theorem characteristic_M₁ [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     (hM₁ : IsElementaryAbelian 2 𝐌₁) : (𝐌₁.subgroupOf 𝐕).Characteristic :=
@@ -489,9 +479,9 @@ theorem comm_M_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     ∀ v ∈ 𝐕, m * v * m⁻¹ * v⁻¹ ∈ 𝐔₂ :=
   comm_mod_sup (U₂_central ax.heis) (ax.le_S hm) ax.M₁_le_S ax.M₂_le_S
     (fun a ha => by
-      rw [elemAb_comm hM₁ (mem_sup_left hm) ha, mul_inv_cancel_right, mul_inv_cancel]
+      rw [Sporadic.LySchreier.ea_comm hM₁ (Subgroup.mem_sup_left hm) ha, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _)
-    (ax.M₂_comm m (mem_sup_left hm))
+    (ax.M₂_comm m (Subgroup.mem_sup_left hm))
 
 theorem mem_M_of_comm [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     (hM₁ : IsElementaryAbelian 2 𝐌₁) {z : G} (hz : z ∈ 𝐕)
@@ -504,8 +494,8 @@ theorem mem_M_of_comm [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     have e : z * z = (z * m₁ * z⁻¹ * m₁⁻¹) * (m₁ * m₁) * (m₂ * m₂) := by
       rw [← hzm]
       group
-    rw [e, elemAb_mul_self hM₁ hm₁, mul_one]
-    exact mul_mem (hc m₁ (mem_sup_left hm₁)) (ax.M₂_sq hm₂)
+    rw [e, Sporadic.LySchreier.ea_sq hM₁ hm₁, mul_one]
+    exact mul_mem (hc m₁ (Subgroup.mem_sup_left hm₁)) (ax.M₂_sq hm₂)
   have hmul : ∀ x ∈ 𝐕, x * x ∈ 𝐔₂ → x * z * (x * z) ∈ 𝐔₂ := by
     intro x hx hxx
     have hcx := hc x hx
@@ -519,16 +509,16 @@ theorem mem_M_of_comm [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     have hzM₂ : z ∈ 𝐌₂ := (mem_M₁_or_M₂ ax hz hzsq).resolve_left hz₁
     apply not_M₁_le_M₂ ax
     intro x hx
-    have hxV : x ∈ 𝐕 := mem_sup_left hx
+    have hxV : x ∈ 𝐕 := Subgroup.mem_sup_left hx
     rcases mem_M₁_or_M₂ ax (mul_mem hxV hz)
-        (hmul x hxV (by rw [elemAb_mul_self hM₁ hx]; exact one_mem _)) with h | h
+        (hmul x hxV (by rw [Sporadic.LySchreier.ea_sq hM₁ hx]; exact one_mem _)) with h | h
     · exact absurd (by simpa using mul_mem (inv_mem hx) h) hz₁
     · simpa using mul_mem h (inv_mem hzM₂)
   have hz₂ : z ∈ 𝐌₂ := by
     by_contra hz₂
     apply not_M₂_le_M₁ ax
     intro x hx
-    have hxV : x ∈ 𝐕 := mem_sup_right hx
+    have hxV : x ∈ 𝐕 := Subgroup.mem_sup_right hx
     rcases mem_M₁_or_M₂ ax (mul_mem hxV hz) (hmul x hxV (ax.M₂_sq hx)) with h | h
     · simpa using mul_mem h (inv_mem hz₁)
     · exact absurd (by simpa using mul_mem (inv_mem hx) h) hz₂
@@ -539,21 +529,21 @@ theorem center_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     (hM₁ : IsElementaryAbelian 2 𝐌₁) : (center 𝐕).map 𝐕.subtype = 𝐔₂ := by
   apply le_antisymm
   · intro z hz
-    obtain ⟨hzV, hzc⟩ := mem_center_map_iff.mp hz
+    obtain ⟨hzV, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
     have hzM : z ∈ M := mem_M_of_comm ax hM₁ hzV fun v hv => by
       rw [← hzc v hv, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _
     rw [← ax.center_M₂]
-    exact mem_center_map_iff.mpr ⟨mem_sup_left hzM, fun y hy => hzc y (mem_sup_right hy)⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨Subgroup.mem_sup_left hzM, fun y hy => hzc y (Subgroup.mem_sup_right hy)⟩
   · intro u hu
-    exact mem_center_map_iff.mpr ⟨U₂_le_V ax hu, fun v hv => comm_U₂ ax.heis (ax.V_le_S hv) hu⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨U₂_le_V ax hu, fun v hv => comm_U₂ ax.heis (ax.V_le_S hv) hu⟩
 
 theorem comm_V_mem_M [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
     (hM₁ : IsElementaryAbelian 2 𝐌₁) {x y : G} (hx : x ∈ 𝐕) (hy : y ∈ 𝐕) :
     x * y * x⁻¹ * y⁻¹ ∈ M := by
   refine comm_mod_of_sup_of_conj (H := 𝐒) (fun s hs z hz => ax.conj_mem hs hz) ax.M₁_le_S
     ax.M₂_le_S (fun a ha a' ha' => ?_) (fun a ha b hb => ?_) (fun b hb b' hb' => ?_) x hx y hy
-  · rw [elemAb_comm hM₁ ha ha', mul_inv_cancel_right, mul_inv_cancel]
+  · rw [Sporadic.LySchreier.ea_comm hM₁ ha ha', mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   · rw [← ax.M₁_inf_M₂]
     refine mem_inf.mpr ⟨?_, mul_mem (ax.conj_mem_M₂ (ax.M₁_le_S ha) hb) (inv_mem hb)⟩
@@ -583,8 +573,8 @@ theorem conj_mem_U₂_of_normalizer_V [Finite G] [Finite K] (ax : AxisHyp L K n 
     (hM₁ : IsElementaryAbelian 2 𝐌₁) {g : G} (hg : g ∈ normalizer (𝐕 : Set G)) {u : G}
     (hu : u ∈ 𝐔₂) : g * u * g⁻¹ ∈ 𝐔₂ := by
   rw [← center_V ax hM₁] at hu ⊢
-  obtain ⟨huV, huc⟩ := mem_center_map_iff.mp hu
-  refine mem_center_map_iff.mpr ⟨(mem_normalizer_iff.mp hg u).mp huV, fun v hv => ?_⟩
+  obtain ⟨huV, huc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hu
+  refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨(mem_normalizer_iff.mp hg u).mp huV, fun v hv => ?_⟩
   have h := huc _ ((mem_normalizer_iff''.mp hg v).mp hv)
   calc v * (g * u * g⁻¹) = g * ((g⁻¹ * v * g) * u) * g⁻¹ := by group
     _ = g * (u * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
@@ -596,18 +586,18 @@ theorem normalizer_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
   refine le_antisymm (fun g hg => ⟨?_, ?_⟩) (le_normalizer_sup inf_le_left inf_le_right)
   · have hX := eq_M₁ ax (X := 𝐌₁.map (MulAut.conj g).toMonoidHom) ?_ (elemAb_map hM₁ _)
       (by rw [card_map_of_injective (MulAut.conj g).injective, ax.card₁])
-    · refine mem_normalizer_of_conj_le fun x hx => ?_
+    · refine mem_normalizer_of_forall fun x hx => ?_
       rw [← hX]
       exact ⟨x, hx, rfl⟩
     · rintro _ ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.mp hg x).mp (mem_sup_left hx)
+      exact (mem_normalizer_iff.mp hg x).mp (Subgroup.mem_sup_left hx)
   · have hcard : Nat.card (𝐌₂.map (MulAut.conj g).toMonoidHom) = (2 ^ n) ^ 5 := by
       rw [card_map_of_injective (MulAut.conj g).injective, ax.card_M₂]
     rcases subgroup_le_of_subset_union (E := 𝐌₂.map (MulAut.conj g).toMonoidHom) (P := 𝐌₁)
         (Q := 𝐌₂) (by
           rintro _ ⟨x, hx, rfl⟩
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-          refine mem_M₁_or_M₂ ax ((mem_normalizer_iff.mp hg x).mp (mem_sup_right hx)) ?_
+          refine mem_M₁_or_M₂ ax ((mem_normalizer_iff.mp hg x).mp (Subgroup.mem_sup_right hx)) ?_
           have e : g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
           rw [e]
           exact conj_mem_U₂_of_normalizer_V ax hM₁ hg (ax.M₂_sq hx)) with h | h
@@ -618,7 +608,7 @@ theorem normalizer_V [Finite G] [Finite K] (ax : AxisHyp L K n φ TG t M)
       have : (2 ^ n) ^ 4 < (2 ^ n) ^ 5 := Nat.pow_lt_pow_right (by omega) (by norm_num)
       omega
     · have hX := eq_of_le_of_card_ge h (by rw [hcard, ax.card_M₂])
-      refine mem_normalizer_of_conj_le fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       rw [← hX]
       exact ⟨x, hx, rfl⟩
 
@@ -683,8 +673,8 @@ theorem main [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) (Q ZP PG : Subgr
     { heis := hh
       le_D₁ := hMD.trans inf_le_left
       le_D₂ := hMD.trans inf_le_right
-      comm := fun _ hx _ hy => elemAb_comm hMab hx hy
-      mul_self := fun _ hx => elemAb_mul_self hMab hx
+      comm := fun _ hx _ hy => Sporadic.LySchreier.ea_comm hMab hx hy
+      mul_self := fun _ hx => Sporadic.LySchreier.ea_sq hMab hx
       card := hMcard
       ZP_le := hZM
       card₁ := hM₁card

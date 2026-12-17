@@ -68,28 +68,6 @@ namespace SwapP2
           ∀ m : ℕ, Odd m → IsEmpty (↥N₁ ⧸ pPrimeCore 2 ↥N₁ ≃* alternatingGroup (Fin m))) →
       FooteLit.IsSolomonMember M
 
-theorem isSolomonMember_of_pumpData_le [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X}
-    {n : ℕ} {e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)} {E : Subgroup X}
-    {D : Finset (Fin n)} {M : Subgroup X} {e₀ : X} {F : Subgroup X} {DF : Finset (Fin n)}
-    {r : X} {N₁ : Subgroup X} (hs : Setting t J n e E D M) (hd : Data t J n e E D M e₀ F DF r)
-    (he₀H : centralizer ({e₀} : Set X) ≤ Hn E) (hP : PumpData M e₀ r N₁)
-    (hfix : conjBy N₁ e₀ = N₁) (hN₁H : N₁ ≤ Hn E) : FooteLit.IsSolomonMember M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hMr := fixedLayerComponent_holds X t J n e E D M hs e₀ F DF r hd he₀H N₁ hP hfix hN₁H
-  have htH : t ∈ Hn E := hs.cent (mem_centralizer_singleton_iff.mpr rfl)
-  obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hs.le hs.pc htH
-  have hMtK : conjBy M t ≤ UnbalancedLayer.coreActionKernel M :=
-    GSThmB.B5a.le_coreActionKernel_of_ne hs.le hMtH hs.pc hMtpc (Ne.symm hs.swap)
-  have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
-  have hR2 : IsPGroup 2 (zpowers r) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2, pow_one])
-  obtain ⟨-, -, hMq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc
-  have hperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hs.le hs.pc
-  refine memberOfFixedLayer_holds X M (zpowers r) hperf hMq
-    (fun h => hd.r1 (zpowers_eq_bot.mp h)) hR2 (zpowers_le.mpr (hMtK hd.rM)) ?_
-  rwa [centralizer_zpowers_eq' r]
-
 theorem degree_le_of_pumpData [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
     {e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)} {E : Subgroup X} {D : Finset (Fin n)}
     {M : Subgroup X} {e₀ : X} {F : Subgroup X} {DF : Finset (Fin n)} {r : X}
@@ -118,7 +96,7 @@ theorem nonempty_fusionZStar_of_diagonal [Finite X] [IsSimpleGroup X] {t : X} {J
   obtain ⟨φ⟩ := swap_type_in (M := N₁) he₀r he₀o hP.le hP.pc hdiag hP.cover
     (hArle.trans inf_le_right) hP.layer
   have hZ : Open.fusionZStar ↥(fixA M e₀ r) = pPrimeCore 2 ↥(fixA M e₀ r) :=
-    fusionZStar_eq_of_alt (by omega) χr
+    EvenPump.fusionZStar_eq_of_alt (by omega) χr
   exact ⟨φ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans χr)⟩
 
 @[expose] def SwapMemberResidueNineExoticT2 : Prop :=
@@ -216,7 +194,7 @@ theorem isSolomonMember_nine (hPS : PumpSideNine) (hPD : PumpDiagNine)
     have hside := hPS X t J n e E D M hs hn e₀ F DF r hd he₀H N₁ hN₁ hfix m hmo ⟨θN⟩
     obtain ⟨hm5, -⟩ := degree_le_of_pumpData hs hd hN₁ hmo θN
     have hN₁H := le_of_exact' hs hd hOr hFH hN₁ hfix hside hmo (by omega) θN
-    exact isSolomonMember_of_pumpData_le hs hd he₀H hN₁ hfix hN₁H
+    exact isSolomonMember_of_pump hs hd he₀H hN₁ hfix hN₁H
   · push Not at hA
     exact hEx X t J n e E D S hn hs.cent M hs.le hs.pc hs.swap hs.diag hs.alt hs.small
       hs.narrow hCA ⟨e₀, F, DF, r, N₁, hd, hN₁, hfix, fun m hm => hA m hm⟩

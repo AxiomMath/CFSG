@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4A5Data
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -15,12 +16,6 @@ variable {G : Type} [Group G] {K W : Subgroup G}
 namespace Data
 
 variable (d : Data K W)
-
-theorem β_one : d.β 1 = 0 := by
-  have h := d.β_mul 1 W.one_mem 1 W.one_mem
-  rw [mul_one] at h
-  have h2 : d.β 1 + d.β 1 = d.β 1 + 0 := by rw [← h, add_zero]
-  exact add_left_cancel h2
 
 theorem eq_one_of_β_eq_zero {w : G} (hw : w ∈ W) (h : d.β w = 0) : w = 1 :=
   d.β_inj w hw 1 W.one_mem (by rw [h, d.β_one])
@@ -230,22 +225,6 @@ theorem card_le_of_subset_finset {S : Subgroup (Perm (Fin 5))} {T : Finset (Perm
   calc (S : Set (Perm (Fin 5))).ncard ≤ (T : Set (Perm (Fin 5))).ncard :=
         Set.ncard_le_ncard h (Finset.finite_toSet T)
     _ = T.card := Set.ncard_coe_finset T
-
-theorem mem_centralizer_sup_zpowers {D : Subgroup G} {z w : G}
-    (hD : D ≤ Subgroup.centralizer ({w} : Set G)) (hz : z * w * z⁻¹ = w) :
-    w ∈ Subgroup.centralizer ((D ⊔ Subgroup.zpowers z : Subgroup G) : Set G) := by
-  have hzw : z ∈ Subgroup.centralizer ({w} : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx]
-    calc w * z = (z * w * z⁻¹) * z := by rw [hz]
-      _ = z * w := by group
-  have hle : D ⊔ Subgroup.zpowers z ≤ Subgroup.centralizer ({w} : Set G) :=
-    sup_le hD ((Subgroup.zpowers_le).2 hzw)
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact (Subgroup.mem_centralizer_iff.1 (hle hb) w rfl).symm
 
 theorem false_of_a5Module [Finite G] {H K VH W A : Subgroup G}
     (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K : Set G))

@@ -60,15 +60,6 @@ theorem orderOf_eq_five_of_lRep {l : List ℕ} {x : Equiv.Perm (Fin 315)} (hl : 
   rw [show x ^ 5 = x * (x * (x * (x * x))) by simp only [pow_succ, pow_zero, one_mul, mul_assoc]]
   exact (LRep.unique hp LRep.one)
 
-theorem strong_mem_P {j : ℕ} (hj : j < 7) :
-    perm autStrong[j]! ∈ P := by
-  have h := CFSG.Certificates.RawSchreierDatum.strong_get_mem_originalSubgroup autChain
-    autChain_valid ⟨j, hj⟩
-  have h2 : autChain.strong.get ⟨j, hj⟩ = permOfArr 315 autStrong[j]! :=
-    CFSG.Certificates.RawSchreierDatum.ofArrays_strong_get _
-  rw [autChain_originalSubgroup, h2] at h
-  exact h
-
 theorem inv_eq_of_lRep {l : List ℕ} {s : Equiv.Perm (Fin 315)} (hl : LRep l s)
     (h2 : compL l l = List.range 315) : s⁻¹ = s := by
   have hp := hl.comp hl
@@ -98,8 +89,8 @@ theorem exists_conj_orderOf_five {t : Equiv.Perm (Fin 315)}
   obtain ⟨w, hw, h5⟩ : ∃ w ∈ P, orderOf (r * (w * r * w⁻¹)) = 5 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl
-    · exact ⟨_, strong_mem_P (by norm_num), orderOf_witness_a⟩
-    · exact ⟨_, strong_mem_P (by norm_num), orderOf_witness_twoA⟩
+    · exact ⟨_, CFSG.ComponentClassification.J2Cover.strong_mem (by norm_num), orderOf_witness_a⟩
+    · exact ⟨_, CFSG.ComponentClassification.J2Cover.strong_mem (by norm_num), orderOf_witness_twoA⟩
   refine ⟨c * w * c⁻¹, P.mul_mem (P.mul_mem hc hw) (P.inv_mem hc), ?_⟩
   have e : c * r * c⁻¹ * (c * w * c⁻¹ * (c * r * c⁻¹) * (c * w * c⁻¹)⁻¹) =
       MulAut.conj c (r * (w * r * w⁻¹)) := by

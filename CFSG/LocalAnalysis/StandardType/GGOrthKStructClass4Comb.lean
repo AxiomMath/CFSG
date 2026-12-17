@@ -107,7 +107,7 @@ theorem ggOrthKStruct_class4_comb {k : ℕ} (hk : k = 4) (h : ↥(spSignedGroup 
     rw [hthis, coordPerm_apply]
   have hππ : π * π = 1 := by
     apply okCl_coordPerm_injective 4
-    rw [okCl_coordPerm_mul, okCl_coordPerm_one, ← hcoord]
+    rw [SpJoin.coordPerm_mul, SpJoin.coordPerm_one, ← hcoord]
     exact hh'
   have hfixπnat : Nat.card {v : okCl_V // coordPerm 4 3 π v = v} = 27 := by
     rw [← hfix']

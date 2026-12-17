@@ -8,6 +8,7 @@ public import CFSG.LargeExtraspecial.S3Asch
 public import CFSG.Monster.GMS.F1Basic
 public import CFSG.Monster.GMS.NotConj
 public import CFSG.Sporadic.Co2Smith.Defs
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -23,7 +24,7 @@ theorem bilM_bitVec : ∀ v < 64, ∀ w < 64,
     bilM (bitVec v) (bitVec w) = ((gammaBit v w + gammaBit w v) % 2 : ℕ) := by
   intro v hv w hw
   rw [bilM, QuadraticMap.polar, qMinusForm_apply, qMinusForm_apply, qMinusForm_apply,
-    ← bitVec_xor, qMinus_bitVec _ (xor_lt hv hw), qMinus_bitVec v hv, qMinus_bitVec w hw]
+    ← bitVec_xor, qMinus_bitVec _ (Certificates.Kernel.RouteCK.xor_lt64 hv hw), qMinus_bitVec v hv, qMinus_bitVec w hw]
   revert v
   revert w
   decide

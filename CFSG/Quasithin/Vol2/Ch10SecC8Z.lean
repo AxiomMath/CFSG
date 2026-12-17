@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -102,7 +105,7 @@ omit [Finite G] in
 theorem le_normalizer_omegaOne_Q (T L I : Subgroup G) :
     T ≤ Subgroup.normalizer
       (omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) : Set G) :=
-  (le_normalizer_inf' Subgroup.le_normalizer
+  (le_normalizer_inf_of_le Subgroup.le_normalizer
     (SecA.le_normalizer_centralizer (SecA.le_normalizer_fsuVM T L I))).trans
     (A4.normalizer_le_normalizer_omegaOneCenterOf _)
 

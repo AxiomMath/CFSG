@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2SCoord
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -49,9 +53,6 @@ theorem perm3_ne : ∀ σ : Perm (Fin 3), σ ^ 3 = 1 → σ ^ 2 = 1 → σ = 1 :
 theorem perm3_sq_of_sign : ∀ σ : Perm (Fin 3), Perm.sign σ ≠ 1 → σ ^ 2 = 1 ∧ σ ≠ 1 := by
   decide
 
-theorem perm3_sign_of_cube : ∀ σ : Perm (Fin 3), σ ^ 3 = 1 → Perm.sign σ = 1 := by
-  decide
-
 @[expose] def NoSix (a c : Perm (Fin 5)) : Prop :=
   a ∈ alternatingGroup (Fin 5) → c ∈ alternatingGroup (Fin 5) → a ^ 2 = 1 → c ^ 3 = 1 → c ≠ 1 →
     a * c = c * a → a = 1
@@ -74,10 +75,6 @@ local instance (a : Perm (Fin 5)) : Decidable (CentTriv a) := by
 theorem centTriv : ∀ a : Perm (Fin 5), CentTriv a := by
   decide +kernel
 
-theorem mem_alt_c1 : (swap (0 : Fin 5) 1 * swap 1 2) ∈ alternatingGroup (Fin 5) := by decide
-
-theorem mem_alt_c2 : (swap (2 : Fin 5) 3 * swap 3 4) ∈ alternatingGroup (Fin 5) := by decide
-
 theorem alt5_eq_one_of_comm {a : alternatingGroup (Fin 5)} (h : ∀ b, a * b = b * a) : a = 1 := by
   apply Subtype.ext
   apply centTriv a
@@ -89,19 +86,6 @@ theorem alt5_eq_one_of_comm_three {a c : alternatingGroup (Fin 5)} (ha : a ^ 2 =
   apply Subtype.ext
   exact noSix a c a.2 c.2 (congrArg Subtype.val ha) (congrArg Subtype.val hc)
     (fun h => hc1 (Subtype.ext h)) (congrArg Subtype.val hac)
-
-theorem card_le_four_of_isPGroup {D : Subgroup (alternatingGroup (Fin 5))} (hD : IsPGroup 2 D) :
-    Nat.card D ≤ 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hD.exists_card_eq
-  have hdvd : 2 ^ k ∣ 60 := hk ▸ card_alternatingGroup_five ▸ Subgroup.card_subgroup_dvd_card D
-  rw [hk]
-  have : k ≤ 2 := by
-    by_contra h
-    have h8 : 2 ^ 3 ∣ 60 := (pow_dvd_pow 2 (by omega)).trans hdvd
-    norm_num at h8
-  calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
-    _ = 4 := by norm_num
 
 end Small
 
@@ -142,7 +126,7 @@ theorem θ_fst_H {h : G} (hh : h ∈ H) : (θ ⟨h, H_le_K hh⟩).1 = 1 := by
     rw [Subgroup.map_eq_bot_iff] at h0
     have h1 := Subgroup.index_dvd_of_le h0
     rw [Subgroup.index_ker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr C.surj,
-      Subgroup.card_top, card_alternatingGroup_five] at h1
+      Subgroup.card_top, card_alternatingGroup_fin_five] at h1
     have h2 : Nat.card ρ.range ≤ 6 := by
       refine (Subgroup.card_le_card_group _).trans ?_
       rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -170,14 +154,14 @@ theorem exists_θ_eq (a : alternatingGroup (Fin 5)) :
     exact mem_ker_iff hker
   have hcard : Nat.card ρ.range = 60 := by
     rw [← Subgroup.index_ker, hkerρ, Subgroup.index_ker, MonoidHom.range_eq_top.mpr C.surj,
-      Subgroup.card_top, card_alternatingGroup_five]
+      Subgroup.card_top, card_alternatingGroup_fin_five]
   have hle : ρ.range ≤ (⊥ : Subgroup (Equiv.Perm (Fin 3))).prod ⊤ := by
     rintro _ ⟨k, rfl⟩
     exact ⟨θ_fst_H C hker k.2, mem_top _⟩
   have hcard' : Nat.card ((⊥ : Subgroup (Equiv.Perm (Fin 3))).prod
       (⊤ : Subgroup (alternatingGroup (Fin 5)))) = 60 := by
     rw [Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod, Subgroup.card_bot,
-      Subgroup.card_top, card_alternatingGroup_five, one_mul]
+      Subgroup.card_top, card_alternatingGroup_fin_five, one_mul]
   have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hcard'])
   have hmem : ((1, a) : Equiv.Perm (Fin 3) × alternatingGroup (Fin 5)) ∈ ρ.range := by
     rw [heq]
@@ -259,7 +243,7 @@ theorem exists_t₀ (hS2 : IsPGroup 2 S) (hT2 : IsPGroup 2 T) (hx3 : orderOf x =
       · rw [zpowers_le]
         refine ⟨⟨x, x_mem_K⟩, ?_, rfl⟩
         show Equiv.Perm.sign (θ ⟨x, x_mem_K⟩).1 = 1
-        exact perm3_sign_of_cube _ (θ_x C hker hS2 hx3 hxH).2.1
+        exact sign_eq_one_of_pow_three _ (θ_x C hker hS2 hx3 hxH).2.1
       · intro t ht
         exact ⟨⟨t, T_le_K ht⟩, hall t ht, rfl⟩
     obtain ⟨k, hk⟩ := hθ (Equiv.swap 0 1, 1)
@@ -303,7 +287,7 @@ theorem exists_t₀ (hS2 : IsPGroup 2 S) (hT2 : IsPGroup 2 T) (hx3 : orderOf x =
     (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe T_le_K).symm).map π
   have heq : (P.subgroupOf (H ⊔ zpowers x ⊔ T)).map π =
       (T.subgroupOf (H ⊔ zpowers x ⊔ T)).map π :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hP]; exact card_le_four_of_isPGroup hT2')
+    Subgroup.eq_of_le_of_card_ge hle (by rw [hP]; exact LargeExtraspecial.S11.card_le_four_of_isPGroup_alternating hT2')
   obtain ⟨p, hp, hpa⟩ : (π ⟨τ', T_le_K hτ'⟩) ∈ (P.subgroupOf (H ⊔ zpowers x ⊔ T)).map π := by
     rw [heq]
     exact ⟨⟨τ', T_le_K hτ'⟩, hτ', rfl⟩
@@ -854,10 +838,6 @@ theorem comm_t_Z (hS : Special S Z) (ht : TData S H x t)
     have h3 : (c * t * c⁻¹ * t⁻¹)⁻¹ = t * c * t⁻¹ * c⁻¹ := by group
     rw [h1, h2, mul_one, h3, htinv]
   rw [e1, hS.inv_eq hd]
-
-theorem comm_mul_t (a b t : G) :
-    a * b * t * (a * b)⁻¹ * t⁻¹ = (a * (b * t * b⁻¹ * t⁻¹) * a⁻¹) * (a * t * a⁻¹ * t⁻¹) := by
-  group
 
 theorem Coord.comm_t_mem [Finite G] (C : Coord S Z H) (hS : Special S Z)
     (hHS : H ≤ normalizer (S : Set G)) (hx : XData S Z x) (ht : TData S H x t) (hzZ : z ∈ Z)

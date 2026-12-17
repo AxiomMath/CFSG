@@ -312,10 +312,6 @@ theorem conjF_mul (hK : Nat.card K = (2 ^ 2) ^ 2) (hω : ω ^ 4 + ω ^ 3 + ω ^ 
 
 section Letters
 
-theorem sigma_apply (c : K) : σ₄ c = c ^ 4 := by
-  rw [unitaryInvolution_apply]
-  norm_num
-
 omit [CharP K 2] in
 theorem exists_omega (hK : Nat.card K = (2 ^ 2) ^ 2) :
     ∃ ω : K, ω ^ 4 + ω ^ 3 + ω ^ 2 + ω + 1 = 0 := by
@@ -545,7 +541,7 @@ theorem eq_top_of_four (hK : Nat.card K = (2 ^ 2) ^ 2) (M : Subgroup (SUid σ₄
       (mat_tvEl2 hK hω)
   have hu : (![0, 0, 0, 1, 1] : Fin 5 → K) ∈ Cset hσ M := by
     refine ⟨ha₀, fun c hc => ?_⟩
-    have hc4 : c + c ^ 4 = 0 := by rwa [sigma_apply] at hc
+    have hc4 : c + c ^ 4 = 0 := by rwa [sigma_omega] at hc
     rcases four_roots h2 hs hp hc4 with rfl | rfl | rfl | rfl
     · rw [tv_zero hσ ha₀ hc]
       exact M.one_mem

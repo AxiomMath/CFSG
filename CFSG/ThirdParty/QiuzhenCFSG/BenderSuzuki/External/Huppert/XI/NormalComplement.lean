@@ -1,12 +1,16 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.FrattiniQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.theorem_1_8
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.theorem_1_11
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.OmegaFrattini
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4.part_a
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -82,7 +86,7 @@ public theorem huppert_IV_5_10_generatorRank_le_two_of_unique_order_two
       intro htop
       have : A.index = 1 := by simp [htop]
       omega
-    obtain ⟨b, _, hb⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hAne)
+    obtain ⟨b, _, hb⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hAne)
     exact huppert_IV_5_10_generatorRank_le_two_of_cyclic_index_two
       A a b haA hAindex hb
 
@@ -178,38 +182,6 @@ private theorem hkt_generatorRank_le_of_surjective_local
   rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
   exact Group.rank_le_of_surjective f hf
 
-private theorem hkt_generatorRank_eq_of_mulEquiv
-    {G : Type u} {H : Type v} [Group G] [Finite G] [Group H] [Finite H]
-    (e : G ≃* H) :
-    generatorRank G = generatorRank H := by
-  exact le_antisymm
-    (hkt_generatorRank_le_of_surjective_local
-      e.symm.toMonoidHom e.symm.surjective)
-    (hkt_generatorRank_le_of_surjective_local
-      e.toMonoidHom e.surjective)
-
-/-- A generalized quaternion group with parameter at least two is noncommutative. -/
-public theorem quaternionGroup_not_commutative_of_two_le
-    (k : ℕ) (hk : 2 ≤ k) :
-    ¬ IsMulCommutative (QuaternionGroup k) := by
-  intro h
-  let : IsMulCommutative (QuaternionGroup k) := h
-  have hcomm := (IsMulCommutative.is_comm (M := QuaternionGroup k)).comm
-      (QuaternionGroup.a 1 : QuaternionGroup k)
-      (QuaternionGroup.xa 0 : QuaternionGroup k)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hcomm
-  have hbad : (-(1 : ZMod (2 * k))) = 1 := by
-    simpa using QuaternionGroup.xa.inj hcomm
-  have hzeroTwo : (2 : ZMod (2 * k)) = 0 := by
-    calc
-      (2 : ZMod (2 * k)) = 1 + 1 := by norm_num
-      _ = -1 + 1 := congrArg (fun z : ZMod (2 * k) => z + 1) hbad.symm
-      _ = 0 := neg_add_cancel 1
-  have hdvd : 2 * k ∣ 2 :=
-    (ZMod.natCast_eq_zero_iff 2 (2 * k)).mp hzeroTwo
-  have hle : 2 * k ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
 /-- The Frattini quotient of a finite generalized quaternion `2`-group has
 order four. -/
 public theorem quaternionGroup_frattiniQuotient_card_eq_four
@@ -291,61 +263,6 @@ private theorem hkt_coprime_factorial_of_card_le_four
   exact Nat.Coprime.of_dvd_right
     (Nat.factorial_dvd_factorial hX) h24
 
-private theorem hkt_normal_of_complement_centralizes_local
-    {K : Type u} [Group K]
-    {H R : Subgroup K} [H.Normal]
-    (hcomp : H.IsComplement' R)
-    (hcent : R ≤ Subgroup.centralizer (H : Set K)) :
-    R.Normal := by
-  classical
-  have hH_le_normR : H ≤ Subgroup.normalizer (R : Set K) := by
-    intro h hh
-    rw [Subgroup.mem_normalizer_iff]
-    intro r
-    constructor
-    · intro hr
-      have hr_cent : r ∈ Subgroup.centralizer (H : Set K) := hcent hr
-      have hcomm : h * r = r * h :=
-        (Subgroup.mem_centralizer_iff.mp hr_cent) h hh
-      have hconj : h * r * h⁻¹ = r := by
-        calc
-          h * r * h⁻¹ = (r * h) * h⁻¹ := by rw [hcomm]
-          _ = r := by simp [mul_assoc]
-      simpa [hconj] using hr
-    · intro hconj_mem
-      let s : K := h * r * h⁻¹
-      have hs_cent : s ∈ Subgroup.centralizer (H : Set K) := hcent hconj_mem
-      have hs_comm_h : h * s = s * h :=
-        (Subgroup.mem_centralizer_iff.mp hs_cent) h hh
-      have hback : h⁻¹ * s * h = s := by
-        calc
-          h⁻¹ * s * h = h⁻¹ * (s * h) := by rw [mul_assoc]
-          _ = h⁻¹ * (h * s) := by rw [← hs_comm_h]
-          _ = s := by simp
-      have hr_eq : r = s := by
-        calc
-          r = h⁻¹ * (h * r * h⁻¹) * h := by simp [mul_assoc]
-          _ = h⁻¹ * s * h := by rfl
-          _ = s := hback
-      rw [hr_eq]
-      exact hconj_mem
-  have htop_le_norm : (⊤ : Subgroup K) ≤ Subgroup.normalizer (R : Set K) := by
-    rw [← hcomp.sup_eq_top]
-    exact sup_le hH_le_normR Subgroup.le_normalizer
-  exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp htop_le_norm)
-
-private theorem hkt_hasNormalPComplement_of_normal_complement_local
-    {K : Type u} [Group K] [Finite K]
-    {q : ℕ} [Fact q.Prime]
-    {H R : Subgroup K} [R.Normal]
-    (hcomp : H.IsComplement' R)
-    (hRcop : Nat.Coprime q (Nat.card R))
-    (hHp : IsPGroup q H) :
-    HasNormalPComplement q K := by
-  classical
-  refine ⟨R, inferInstance, hRcop, ?_⟩
-  exact hHp.of_equiv hcomp.QuotientMulEquiv.symm
-
 /-- Huppert IV.5.11 in the rank-two form used for generalized quaternion
 Sylow 2-subgroups. -/
 public theorem huppert_IV_5_11_hasNormalPComplement_of_rankTwo_twoSubgroups
@@ -388,7 +305,7 @@ public theorem huppert_IV_5_11_hasNormalPComplement_of_rankTwo_twoSubgroups
           exact ih (Nat.card H) hHlt
             (G := H) hHthree hHrank rfl
         have hPnormal : (P : Subgroup G).Normal :=
-          huppert_IV_5_4_a hproper hnot P htwo
+          hkt_frobenius_normal_sylow_of_minimal_non_pnilpotent hproper hnot P htwo
         let : (P : Subgroup G).Normal := hPnormal
         obtain ⟨H, hcomp⟩ :=
           Subgroup.exists_right_complement'_of_coprime
@@ -444,11 +361,11 @@ public theorem huppert_IV_5_11_hasNormalPComplement_of_rankTwo_twoSubgroups
             p * h = (h * p * h⁻¹) * h := by rw [hconj]
             _ = h * p := by group
         let : H.Normal :=
-          hkt_normal_of_complement_centralizes_local hcomp hHcent
+          normal_of_complement_centralizes hcomp hHcent
         have hHcop2 : Nat.Coprime 2 (Nat.card H) :=
           Nat.prime_two.coprime_iff_not_dvd.mpr hHnot2
         exact hnot
-          (hkt_hasNormalPComplement_of_normal_complement_local
+          (hkt_hasNormalPComplement_of_normal_complement
             hcomp hHcop2 P.isPGroup)
       · exact hkt_hasNormalPComplement_of_not_dvd_card
           (Q := G) (p := 2) htwo
@@ -525,37 +442,6 @@ public theorem hkt_eq_bot_of_isPGroup_two_and_three
   rw [ha, ha0]
   simp
 
-/-- Under a normal `p`-complement, a Sylow `p`-subgroup maps onto the
-canonical `p`-core quotient. -/
-public theorem sylow_map_quotient_pPrimeCore_eq_top_of_hasNormalPComplement
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hcomp : HasNormalPComplement p G) (S : Sylow p G) :
-    (S : Subgroup G).map (QuotientGroup.mk' (pPrimeCore p G)) = ⊤ := by
-  classical
-  let N : Subgroup G := pPrimeCore p G
-  let q : G →* G ⧸ N := QuotientGroup.mk' N
-  let Q := G ⧸ N
-  have hQp : IsPGroup p Q :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
-      (p := p) (H := G) hcomp
-  let Tmap : Sylow p Q :=
-    S.mapSurjective (f := q) (QuotientGroup.mk'_surjective N)
-  have htop_p : IsPGroup p (⊤ : Subgroup Q) := by
-    simpa using hQp.to_subgroup (⊤ : Subgroup Q)
-  let Ttop : Sylow p Q :=
-    IsPGroup.toSylow (G := Q) (p := p) htop_p (by
-      simpa using (Fact.out : Nat.Prime p).not_dvd_one)
-  have hTtop_normal : (Ttop : Subgroup Q).Normal := by
-    have hTtop_eq : (Ttop : Subgroup Q) = ⊤ := by
-      dsimp [Ttop]
-    rw [hTtop_eq]
-    infer_instance
-  have : Unique (Sylow p Q) := Sylow.unique_of_normal Ttop hTtop_normal
-  have hSylow_eq : Tmap = Ttop := Subsingleton.elim _ _
-  change (Tmap : Subgroup Q) = ⊤
-  simpa [Tmap, Ttop, IsPGroup.toSylow_coe, q, N, Q] using
-    congrArg (fun P : Sylow p Q => (P : Subgroup Q)) hSylow_eq
-
 /-- The canonical `p`-core quotient is equivalent to any Sylow `p`-subgroup
 when a normal `p`-complement exists. -/
 public noncomputable def quotientPPrimeCoreEquivSylowOfHasNormalPComplement
@@ -599,34 +485,6 @@ public noncomputable def quotientPPrimeCoreEquivSylowOfHasNormalPComplement
   let eTop : (S : Subgroup G).map q ≃* G ⧸ N :=
     (MulEquiv.subgroupCongr hSmap_top).trans Subgroup.topEquiv
   exact eTop.symm.trans (eImage.symm.trans eKer)
-
-/-- The kernel of conjugation on a normal subgroup is its ambient
-centralizer. -/
-public theorem conjNormal_ker_eq_centralizer
-    {G : Type*} [Group G] {H : Subgroup G} [H.Normal] :
-    (MulAut.conjNormal (H := H)).ker = Subgroup.centralizer (H : Set G) := by
-  let phi : G →* MulAut H := MulAut.conjNormal (H := H)
-  ext x
-  rw [Subgroup.mem_centralizer_iff, MonoidHom.mem_ker]
-  constructor
-  · intro hx h hh
-    have hx_apply : phi x ⟨h, hh⟩ = ⟨h, hh⟩ := by
-      change (MulAut.conjNormal (H := H) x) ⟨h, hh⟩ = ⟨h, hh⟩
-      rw [hx]
-      rfl
-    have hconj : x * h * x⁻¹ = h := by
-      simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using
-        congrArg Subtype.val hx_apply
-    have heq := congrArg (fun y : G => y * x) hconj
-    simpa [mul_assoc] using heq.symm
-  · intro hx
-    ext h
-    have hcomm : (h : G) * x = x * h := hx h h.2
-    have hconj : x * (h : G) * x⁻¹ = h := by
-      calc
-        x * (h : G) * x⁻¹ = ((h : G) * x) * x⁻¹ := by rw [hcomm]
-        _ = h := by simp [mul_assoc]
-    simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using hconj
 
 /-- A normal `3`-complement contains every Sylow `2`-subgroup; this is stated
 for the canonical `3'`-core so that it is stable under automorphisms. -/
@@ -815,7 +673,7 @@ public theorem huppert_XI_2_5_hasNormalPComplement_three_of_top_twoResidual
         (A := φ.range) (G := Q) (omega₁ (G := Q) (p := 3)) :=
     PGroup.actsTriviallyOnSubgroup_omega₁_of_fix_order_p hfixOrderThree
   have hRangeTrivial : ActsTrivially (A := φ.range) (G := Q) :=
-    theorem_1_11 (G := Q) (A := φ.range) (p := 3)
+    theorem_1_11_direct (G := Q) (A := φ.range) (p := 3)
       (by norm_num) hRangeCoprimeQ hOmegaTrivial
   have hQcenter : (Q : Subgroup G) ≤ centerIn (G := G) N := by
     intro y hy

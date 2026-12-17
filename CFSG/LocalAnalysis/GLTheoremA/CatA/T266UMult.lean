@@ -58,28 +58,6 @@ theorem core_le_ker {J S : Type} [Group J] [Finite J] [Group S] (ψ : J →* S) 
 
 end Abstract
 
-theorem lieIndex_isU6n {S : Type} [Group S] {n : ℕ} (h : catalogIs S (S10.isU6n n)) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedA 5 q).Valid), q.p = 2 ∧ q.exponent = n ∧
-      Nonempty (S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic _ _ => exact hi.elim
-  | alternating _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie j =>
-    obtain ⟨d, hv⟩ := j
-    cases d with
-    | twistedA r q =>
-      by_cases hr : r = 5
-      · subst hr
-        exact ⟨q, hv, hi.1, hi.2, ⟨e⟩⟩
-      · exfalso
-        simp only [S10.isU6n, onLie] at hi
-        split at hi
-        · next _ q' heq => exact hr (by injection heq)
-        · exact hi
-    | _ => exact hi.elim
-
 open CFSG.LocalAnalysis.GLTheoremA.CatB.MultA1 CFSG.Blueprint.Multiplier in
 theorem card_center_dvd_U6 (hGA : CFSG.Open.GriessAllModelsStatement) {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.Open.IsQuasisimple Q) {n : ℕ} {q : TauCeti.PrimePower}
@@ -165,15 +143,6 @@ section Layer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem coprime_orderOf_of_core' {H : Type} [Group H] [Finite H] {r : H} (hr : r ∈ GLAPPrimeCore 3 H) :
-    Nat.Coprime 3 (orderOf r) := by
-  have hcop : Nat.Coprime 3 (Nat.card (GLAPPrimeCore 3 H)) :=
-    CFSG.pPrimeCore_coprime_card (p := 3) (G := H)
-  have hd : orderOf (⟨r, hr⟩ : GLAPPrimeCore 3 H) ∣ Nat.card (GLAPPrimeCore 3 H) :=
-    orderOf_dvd_natCard _
-  rw [← Subgroup.orderOf_mk r hr]
-  exact Nat.Coprime.coprime_dvd_right hd hcop
-
 theorem layer_core_eq_bot_u6 (hGA : CFSG.Open.GriessAllModelsStatement) {X L I C : Subgroup G} {n : ℕ}
     (hn1 : 1 < n) (hL : GLAPComponent 3 X L) (hLq : CFSG.Open.IsQuasisimple ↥L) (hCL : C ≤ L)
     (hI : GLAPComponent 3 C I) (hcat : catalogIs (PSimple 3 I) (S10.isU6n n))
@@ -213,7 +182,7 @@ theorem layer_core_eq_bot_u6 (hGA : CFSG.Open.GriessAllModelsStatement) {X L I C
     have hk' : (QuotientGroup.mk (ι k) : PQuot 3 L) ∈ Subgroup.center (PQuot 3 L) := by
       have h1 : (QuotientGroup.mk' (Subgroup.center (PQuot 3 L))) (QuotientGroup.mk (ι k) : PQuot 3 L) = 1 := hk
       exact (QuotientGroup.eq_one_iff _).1 h1
-    obtain ⟨a, ha⟩ := I2611.isPGroup_center_pQuot' Nat.prime_three L ⟨_, hk'⟩
+    obtain ⟨a, ha⟩ := l227_isPGroup_center_pQuot Nat.prime_three L ⟨_, hk'⟩
     refine ⟨a, ?_⟩
     have h2 : (QuotientGroup.mk (ι k) : PQuot 3 L) ^ (3 ^ a) = 1 := by
       have := congrArg Subtype.val ha
@@ -262,7 +231,7 @@ theorem layer_core_eq_bot_u6 (hGA : CFSG.Open.GriessAllModelsStatement) {X L I C
     obtain ⟨a, ha⟩ := hkey r hψr
     have hcop : Nat.Coprime (3 ^ a) (orderOf (ι r)) := by
       rw [orderOf_injective ι (Subgroup.inclusion_injective hIL) r]
-      exact Nat.Coprime.pow_left a (coprime_orderOf_of_core' hr)
+      exact Nat.Coprime.pow_left a (CatB.MultA3.coprime_orderOf_of_core hr)
     have hιr : ι r ∈ O := mem_of_pow_mem hcop ha
     have hz : ι r ∈ Subgroup.center ↥L := hOc hιr
     rw [Subgroup.mem_center_iff]
@@ -274,7 +243,7 @@ theorem layer_core_eq_bot_u6 (hGA : CFSG.Open.GriessAllModelsStatement) {X L I C
   let eJ : ↥I ⧸ Subgroup.center ↥I ≃* PSimple 3 I :=
     centralIso (chevQuotHom 3 I) (chevQuotHom_surjective 3 I) hker
   have hJq : CFSG.Open.IsQuasisimple ↥I := ⟨hcomm, (eJ.isSimpleGroup_congr).2 hPQ.2⟩
-  obtain ⟨q, hv, hq2, hqn, ⟨eU⟩⟩ := lieIndex_isU6n hcat
+  obtain ⟨q, hv, hq2, hqn, ⟨eU⟩⟩ := CatB.I1015.lieIndex_isU6n hcat
   have hdvd : Nat.card (Subgroup.center ↥I) ∣ 3 := card_center_dvd_U6 hGA hJq hq2 hqn hn1 (eJ.trans eU)
   have hRcard : Nat.card R ∣ 3 := (Subgroup.card_dvd_of_le hRZ).trans hdvd
   have hR3 : Nat.Coprime 3 (Nat.card R) := CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥I)

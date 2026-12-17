@@ -4,20 +4,13 @@ public import Mathlib.GroupTheory.Sylow
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 open scoped Pointwise
 
 namespace CFSG.QuasithinUnique.AppD
-
-theorem factorization_144 : (144 : ℕ).factorization 3 = 2 := by
-  have h3 : Nat.Prime 3 := by norm_num
-  have : Fact (Nat.Prime 3) := ⟨h3⟩
-  rw [Nat.factorization_def _ h3]
-  have e : (144 : ℕ) = 3 ^ 2 * 16 := by norm_num
-  rw [e, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_of_trivial_on_quotient {X : Type*} [Group X] [Finite X] (N : Subgroup X)
     [N.Normal] (hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (hN : Nat.card N = 16)

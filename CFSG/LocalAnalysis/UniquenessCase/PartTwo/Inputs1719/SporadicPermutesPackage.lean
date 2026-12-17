@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CoverThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicModelGlue
 public import CFSG.RankThree.Asc83Table.E9
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -377,7 +378,7 @@ theorem indexNinePackage_of_quotient {Γ Δ : Type*} [Group Γ] [Finite Γ] [Gro
       rw [h1, h2]
     dsimp only [P]
     rw [Subgroup.card_map_of_injective C.subtype_injective,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card π hπ Pbar', hPbar'card, hUcard]
+      Semidihedral.FixedFieldCentralizer.preimage_card π hπ Pbar', hPbar'card, hUcard]
     ring
   have hPinv : ∀ α : MulAut Γ, U.map α.toMonoidHom = U → P.map α.toMonoidHom = P := by
     intro α hα
@@ -546,7 +547,7 @@ theorem exists_permutes_of_invariant_cover {Y : Type} [Group Y] [Finite Y] {K S 
   let H' : Subgroup ↥K := Subgroup.comap f' P
   have hH'card : Nat.card H' = 9 * Nat.card U := by
     dsimp only [H']
-    rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card f' hf', hker', hZ, hP]
+    rw [Semidihedral.FixedFieldCentralizer.preimage_card f' hf', hker', hZ, hP]
     ring
   let H₀ : Subgroup Y := H'.map K.subtype
   have hH₀card : Nat.card H₀ = 9 * Nat.card U := by
@@ -951,7 +952,7 @@ private lemma pspr_indexNineP {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group Δ] 
     rw [Subgroup.mem_comap]
     exact hUπP (Subgroup.mem_map.mpr ⟨⟨u, hUC hu⟩, hu, rfl⟩)
   · rw [Subgroup.card_map_of_injective C.subtype_injective,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card π hπ Pbar, hPbar, hUcard]
+      Semidihedral.FixedFieldCentralizer.preimage_card π hπ Pbar, hPbar, hUcard]
     ring
 
 private lemma pspr_indexNineInvariance {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group Δ] [Finite Δ]
@@ -1066,7 +1067,7 @@ private lemma pspr_indexThreeP {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group Δ]
     rw [Subgroup.mem_comap]
     exact hUπP (Subgroup.mem_map.mpr ⟨⟨u, hUC hu⟩, hu, rfl⟩)
   · rw [Subgroup.card_map_of_injective C.subtype_injective,
-      CFSG.GroupTheory.card_comap_eq_card_ker_mul_card π hπ Pbar, hPbar, hUcard]
+      Semidihedral.FixedFieldCentralizer.preimage_card π hπ Pbar, hPbar, hUcard]
     ring
 
 theorem indexNinePackage_of_char_quotient {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group Δ]
@@ -1135,7 +1136,7 @@ private lemma pspr_indexThreeElements {Γ Δ : Type*} [Group Γ] [Finite Γ]
   let K₀ : Subgroup ↥C := Subgroup.comap π (Subgroup.zpowers abar)
   have hK₀card : Nat.card K₀ = 3 * Nat.card π.ker := by
     dsimp only [K₀]
-    rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card π hπ (Subgroup.zpowers abar),
+    rw [Semidihedral.FixedFieldCentralizer.preimage_card π hπ (Subgroup.zpowers abar),
       hzp_card]
     ring
   obtain ⟨A⟩ := (inferInstance : Nonempty (Sylow 3 ↥K₀))
@@ -1153,7 +1154,7 @@ private lemma pspr_indexThreeElements {Γ Δ : Type*} [Group Γ] [Finite Γ]
       norm_num at h32
     have hfact : (3 * 2 ^ n).factorization 3 = 1 := by
       rw [Nat.factorization_mul (by norm_num) (pow_ne_zero n (by norm_num)),
-        Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three, h2, add_zero]
+        add_apply, Nat.Prime.factorization_self Nat.prime_three, h2, add_zero]
     rw [hfact] at h
     simpa using h
   have hdisj : A_sub ⊓ π.ker = ⊥ := by

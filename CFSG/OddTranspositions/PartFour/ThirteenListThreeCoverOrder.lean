@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLowCenter
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeDerived
 import CFSG.OddTranspositions.PartFour.ThirteenThreeRefl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmega
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem natCard_R3_six_minus_ge {f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMo
   classical
   let Q : QuadraticForm (ZMod 3) (Fin 6 → ZMod 3) := LinearMap.BilinMap.toQuadraticMap f
   have hpolar : Q.polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hf.nondeg v
+    nondegenerate_polarBilin fun v hv => hf.nondeg v
       fun w => by
         have := hv w
         rw [LinearMap.BilinMap.polar_toQuadraticMap, hf.symm w v, ← two_mul] at this

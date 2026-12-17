@@ -532,7 +532,7 @@ theorem exists_mem_centralizer_mul_self_eq_z_of_qH_eq_t_uv (h : Tim79a.ParrottHy
     apply Subtype.ext
     rw [qJ_coe, pow_two, h1]
     rfl
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hsq_mem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 hsq_mem with h1 | h1
   · exact absurd h1 hsq_ne
   · exact h1
 

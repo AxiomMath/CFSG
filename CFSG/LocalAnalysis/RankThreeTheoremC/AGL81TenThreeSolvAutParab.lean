@@ -54,7 +54,6 @@ import CFSG.Quasithin.Background.GoldschmidtListedSolv
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroLift
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.Certificates.CosetTableShort
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
@@ -66,11 +65,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-public import Certificates.Certificate4058Base
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.WordSubgroupRel
-import CFSG.ClassicalGroups
 import CFSG.GH74.Statements
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -80,7 +77,6 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LieType.Simplicity.Classical
 import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocks
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
@@ -102,9 +98,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ReeF4CompPerfect
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorCommutator
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTransfer
-import CFSG.LocalAnalysis.AGLEmbedding.TorusDataAux
 import CFSG.LocalAnalysis.AGLEmbedding.TorusIrreducible
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelModel
@@ -116,7 +110,6 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -125,7 +118,6 @@ import CFSG.Monster.B.Classical.PlaneAut
 import CFSG.Monster.B.TwoA.Amalgam.Data
 import CFSG.Monster.B.TwoA.Sp8.Par1
 import CFSG.Monster.B.TwoA.Unitary.LinThree
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.F9FiveStruct
@@ -155,23 +147,11 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate3006
 import Certificates.Certificate3007
 import Certificates.Certificate3008
@@ -183,6 +163,20 @@ import Certificates.Certificate3951
 import Certificates.Certificate9130
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Foundations.Catalog
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -209,38 +203,6 @@ private theorem eq_bot_of_perfect_solvable {G : Type*} [Group G] {U : Subgroup G
   have : (⟨x, hx⟩ : U) ∈ (⊤ : Subgroup U) := Subgroup.mem_top _
   rw [hn, Subgroup.mem_bot] at this
   exact (Subgroup.mem_bot).mpr (congrArg Subtype.val this)
-
-private theorem isSolvable_sup_of_le_normalizer' {G : Type*} [Group G] {N T : Subgroup G}
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : Group.IsSolvable N)
-    (hT : Group.IsSolvable T) : Group.IsSolvable (N ⊔ T : Subgroup G) := by
-  set V := N ⊔ T
-  have hNV : N ≤ V := le_sup_left
-  have hTV : T ≤ V := le_sup_right
-  have hVN : V ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hTN
-  have : (N.subgroupOf V).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
-  set π := QuotientGroup.mk' (N.subgroupOf V)
-  set f : T →* V ⧸ N.subgroupOf V := π.comp (Subgroup.inclusion hTV)
-  have hf : Function.Surjective f := by
-    intro q
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hv : (v : G) ∈ ((T ⊔ N : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact v.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right T N hTN] at hv
-    obtain ⟨t, ht, n, hn, htn⟩ := hv
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change π (Subgroup.inclusion hTV ⟨t, ht⟩) = π v
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h : ((Subgroup.inclusion hTV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
-    rw [h, ← htn, inv_mul_cancel_left]
-    exact hn
-  have hNVsol : Group.IsSolvable (N.subgroupOf V) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hNV).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hNV).injective
-  have hQsol : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hf
-  refine Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π ?_
-  rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
 
 section Certified
 
@@ -300,14 +262,14 @@ private theorem four_le_pRank_of_top (hGA : CFSG.Open.GriessAllModelsStatement)
       (MonoidHom.subgroupMap_surjective _ _)
   have hDP : D ≤ P := Subgroup.map_subtype_le _
   have hPD : P ≤ Subgroup.normalizer (D : Set Y) := by
-    have hsub : D.subgroupOf P = D₀ := CZeroLift.subgroupOf_map_subtype' D₀
+    have hsub : D.subgroupOf P = D₀ := map_subtype_subgroupOf_eq D₀
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hDP).mp (by rw [hsub]; exact hD₀n)
   set N := Subgroup.normalizer (T : Set Y) with hN
   have hNs : Group.IsSolvable N := by
     have := CFSG.HardMathSupport.Curtis.UnitaryLevi.isSolvable_borel hT
     rwa [top_inf_eq] at this
   set J := D ⊔ N with hJ
-  have hJs : Group.IsSolvable J := isSolvable_sup_of_le_normalizer' (hNP.trans hPD) hDs hNs
+  have hJs : Group.IsSolvable J := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (hNP.trans hPD) hDs hNs
   have hperf : ∀ U : Subgroup Y, U ≤ J → ⁅U, U⁆ = U → Nat.Coprime 3 (Nat.card U) := by
     intro U hUJ hUp
     have hUs : Group.IsSolvable U :=
@@ -315,7 +277,7 @@ private theorem four_le_pRank_of_top (hGA : CFSG.Open.GriessAllModelsStatement)
         (Subgroup.inclusion_injective hUJ)
     rw [eq_bot_of_perfect_solvable hUs hUp, Subgroup.card_bot]
     exact Nat.coprime_one_right 3
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, hS⟩ := Quasithin.wj_sylow_of_top hT
   have hTP : T ≤ P := Subgroup.le_normalizer.trans hNP
   have hJN : J ≠ N := by
     intro hJN
@@ -359,7 +321,7 @@ private theorem four_le_pRank_of_top (hGA : CFSG.Open.GriessAllModelsStatement)
         exact hdN
       exact Subgroup.le_normalizer_map q (Subgroup.mem_map_of_mem q hdT)
     have hO2 : CFSG.pCore 2 ↥C = ⊥ :=
-      CZeroLift.pCore_eq_bot_of_isSubnormal hC (pCore_quotient_pCore_eq_bot' 2)
+      CZeroLift.pCore_eq_bot_of_isSubnormal hC (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     have hT'2 : IsPGroup 2 ((T'.map q).subgroupOf C) := by
       have h1 : IsPGroup 2 T' := hT.2.1.comap_of_injective P.subtype P.subtype_injective
       exact (h1.map q).comap_of_injective C.subtype C.subtype_injective

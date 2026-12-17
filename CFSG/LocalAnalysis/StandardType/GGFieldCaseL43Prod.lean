@@ -54,7 +54,7 @@ theorem ggL43ProdInput_of_hard (hTBM : GGTableBModuleInput) (hhard : GGL43HardIn
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hcfg.1.2.2.2.2.2.2.1.2.2.2.1.1
   obtain ⟨B₂, hM⟩ := hTBM G p B Bs x L D J hcfg
   set B₁ : Subgroup G := Bs ⊓ Subgroup.centralizer (X : Set G) with hB₁def
-  have hBsp := isPGroup_of_isElemAbelian hBs
+  have hBsp := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hpBs : p ∣ Nat.card Bs := by
     have h := orderOf_dvd_natCard (⟨x, hxBs⟩ : Bs)
     rwa [orderOf_eq_prime (Subtype.ext (by simpa using hBs.2 x hxBs))
@@ -96,7 +96,7 @@ theorem ggL43ProdInput_of_hard (hTBM : GGTableBModuleInput) (hhard : GGL43HardIn
     exact hxB₁ (Subgroup.zpowers_le.mp h')
   have hB₂S : B₂ ≤ B₁ ⊔ Subgroup.zpowers x :=
     le_of_ggTableBModule hBsp hM le_sup_right hSV
-      (fun n hn => conj_mem_sup_of_conj_mem (hB₁inv n hn) (hZinv n hn)) hSne
+      (fun n hn => RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup (hB₁inv n hn) (hZinv n hn)) hSne
   by_contra hne
   have hSB₂ : B₁ ⊔ Subgroup.zpowers x = B₂ := by
     by_contra hne'

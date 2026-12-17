@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,17 +14,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 open CFSG.ComponentClassification CFSG.RankThree.LinearPointwise CFSG.RankThree.RegularUnipotent
 
 variable {n : ℕ} {k : Type*} [Field k]
-
-theorem entries_of_comm_single {A : Matrix (Fin n) (Fin n) k} {i j : Fin n}
-    (h : A * single i j (1 : k) = single i j 1 * A) :
-    (∀ a, a ≠ i → A a i = 0) ∧ (∀ b, b ≠ j → A j b = 0) ∧ A i i = A j j := by
-  refine ⟨fun a ha => ?_, fun b hb => ?_, ?_⟩
-  · have := congrFun (congrFun h a) j
-    rwa [mul_single_apply_same, single_mul_apply_of_ne _ _ _ _ _ ha, mul_one] at this
-  · have := congrFun (congrFun h i) b
-    rwa [mul_single_apply_of_ne _ _ _ _ _ hb, single_mul_apply_same, one_mul, eq_comm] at this
-  · have := congrFun (congrFun h i) j
-    rwa [mul_single_apply_same, single_mul_apply_same, mul_one, one_mul] at this
 
 theorem comm_single_of_comm_transvection {A : Matrix (Fin n) (Fin n) k} {i j : Fin n}
     (hij : i ≠ j)
@@ -249,7 +241,7 @@ theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.P
     intro s hs
     apply hinj
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hs).2
-    rw [conj_apply_mulAut, h1, mul_inv_cancel_right]
+    rw [conj_apply_eq, h1, mul_inv_cancel_right]
   have hyC : ∀ y : MulAut (projectiveSL n k), y (proj n k u₀) = proj n k u₀ →
       ∀ z ∈ C, y z ∈ C := by
     intro y hy z hz
@@ -283,7 +275,7 @@ theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.P
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxC]
   have hWnorm : ∀ y ∈ L, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     rintro y hy _ ⟨x, hx, rfl⟩
-    exact ⟨y x, hyP0 y hy x hx, by rw [conj_apply_mulAut]⟩
+    exact ⟨y x, hyP0 y hy x hx, by rw [conj_apply_eq]⟩
   have hSnorm : ∀ y ∈ L, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
     intro y hy s hs
     have := hSn.conj_mem ⟨s, hSC hs⟩ (Subgroup.mem_subgroupOf.2 hs) ⟨y, hy⟩
@@ -306,7 +298,7 @@ theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.P
   have hfix : ∀ s ∈ S, ∀ g ∈ U₀, s (proj n k g) = proj n k g := by
     intro s hs g hg
     apply hinj
-    rw [conj_apply_mulAut, hcomm s hs _ ⟨_, hW0P0 ⟨g, hg, rfl⟩, rfl⟩, mul_inv_cancel_right]
+    rw [conj_apply_eq, hcomm s hs _ ⟨_, hW0P0 ⟨g, hg, rfl⟩, rfl⟩, mul_inv_cancel_right]
   have hroot' : ∀ c : k, Matrix.SpecialLinearGroup.transvection hij c ∈ U₀ ∧
       Matrix.SpecialLinearGroup.transvection hir c ∈ U₀ := fun c => by
     refine ⟨?_, ?_⟩

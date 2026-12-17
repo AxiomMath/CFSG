@@ -142,7 +142,7 @@ theorem odd_index_posUnipOm8 : Odd (posUnipOm8 K).index := by
   have hev : Even (Nat.card K) := by
     have := Fintype.ofFinite K
     rw [Nat.card_eq_fintype_card, even_iff_two_dvd]
-    exact (CharP.cast_eq_zero_iff K 2 _).1 (FiniteField.cast_card_eq_zero K)
+    exact (CharP.cast_eq_zero_iff K 2 _).1 (Nat.cast_card_eq_zero K)
   have hq2 : 2 ≤ Nat.card K := by obtain ⟨k, hk⟩ := hev; omega
   rw [hidx]
   have h1 : Odd (Nat.card K - 1) := Nat.Even.sub_odd (by omega) hev odd_one

@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item14J2
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,35 +59,7 @@ theorem mem_of_mem_sup_of_isPGroup {p : ℕ} [hp : Fact p.Prime] {A L : Subgroup
   have hxL : x ^ p ^ k ∈ L := by simpa [Subgroup.mem_subgroupOf] using hk
   have hcop : (p ^ k).Coprime (orderOf x) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hxp)
-  exact mem_of_pow_mem_of_coprime hcop hxL
-
-theorem isPGroup_two_of_forall_odd {P : Subgroup G}
-    (h : ∀ z ∈ P, Odd (orderOf z) → z = 1) : IsPGroup 2 P := by
-  intro y
-  obtain ⟨k, m, hm, hy⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  have hyo : orderOf (y : G) = 2 ^ k * m := by rw [Subgroup.orderOf_coe]; exact hy
-  have hzo : orderOf ((y : G) ^ 2 ^ k) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero k two_ne_zero) ⟨m, hyo⟩, hyo]
-    exact Nat.mul_div_cancel_left m (pow_pos two_pos k)
-  have hz : (y : G) ^ 2 ^ k = 1 := h _ (P.pow_mem y.2 _) (by rw [hzo]; exact hm)
-  exact ⟨k, Subtype.ext (by simpa using hz)⟩
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_isPGroup_two {T : Subgroup G} (hT : IsPGroup 2 T) {z : G}
-    (hz : z ∈ T) (hodd : Odd (orderOf z)) : z = 1 := by
-  obtain ⟨j, hj⟩ := hT ⟨z, hz⟩
-  have hzj : z ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have h1 : orderOf z ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hzj
-  have hcop : Nat.Coprime (2 ^ j) (orderOf z) :=
-    Nat.Coprime.pow_left j (Nat.coprime_two_left.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 dvd_rfl)
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G)) (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
+  exact mem_of_pow_mem_of_coprime_orderOf hcop hxL
 
 theorem mem_thetaComponents_of_mem_oTwoComponents {K : Subgroup G}
     (hK : K ∈ oTwoComponents G) : K ∈ thetaComponents 3 G := by
@@ -93,7 +69,7 @@ theorem mem_thetaComponents_of_mem_oTwoComponents {K : Subgroup G}
   · rw [QuotientGroup.ker_mk']
     exact isSolvable_of_isPGroup CFSG.pCore_isPGroup
   · rw [QuotientGroup.ker_mk']
-    exact not_three_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup
+    exact not_three_dvd_of_isPGroup_two CFSG.pCore_isPGroup
 
 omit [Finite G] in
 theorem mem_oTwoComponents_of_mem_oTwoComponentsIn_top {K : Subgroup G}
@@ -110,8 +86,8 @@ theorem inSubgroup_perfectResidual_top_normal :
   have : (perfectResidual (⊤ : Subgroup G)).Characteristic :=
     (perfect_residual_characterization (G := (⊤ : Subgroup G))).2.1
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := (⊤ : Subgroup G)) (perfectResidual (⊤ : Subgroup G))
+  have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+    (M := (⊤ : Subgroup G)) (perfectResidual (⊤ : Subgroup G))
   rw [Subgroup.normalizer_eq_top (⊤ : Subgroup G)] at h
   exact h
 
@@ -167,7 +143,7 @@ theorem exists_mem_conj_eq_of_isZ3L34OrHeisSL34 (hW : IsZ3L34OrHeisSL34 W) {N : 
       _ = n * x * n⁻¹ := by rw [hcen, mul_inv_cancel_right]
   ·
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have : Group.IsPerfect V :=
       Group.IsPerfect.ofSurjective (f := eV.symm.toMonoidHom) eV.symm.surjective
     have hVN : V ≤ N := le_of_isPerfect_of_isSolvable_quotient hs
@@ -270,7 +246,7 @@ theorem not_mem_map_starQuot_of_inducesOuterTheta {A L : Subgroup G} (hA : IsPGr
       ← QuotientGroup.mk_mul, QuotientGroup.eq]
     set y : L := ((⟨l₀, hl₀⟩ : L) * l * (⟨l₀, hl₀⟩ : L)⁻¹)⁻¹ * compAction L ⟨s, hsN⟩ l with hy
     have hc : ((compAction L ⟨s, hsN⟩ l : L) : G) = s * l * s⁻¹ :=
-      normalizerMonoidHom_apply_coe hsN l
+      StandardType.GGRootNorm.coe_normalizerMonoidHom hsN l
     have hyG : (y : G) = (l₀ * l * l₀⁻¹)⁻¹ * (s * l * s⁻¹) := by
       rw [hy, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_mul, Subgroup.coe_mul,
         Subgroup.coe_inv, hc]
@@ -298,7 +274,7 @@ theorem isPGroup_two_pPrimeCore_of_sup_eq_top {A R L : Subgroup G} (htop : A ⊔
     obtain ⟨k, hk⟩ := hodd
     omega
   have hzL : z ∈ L := mem_of_mem_sup_of_isPGroup hR hRL hzRL hz2
-  exact eq_one_of_mem_of_isPGroup_two hLP ⟨hzL, hz⟩ hodd
+  exact eq_one_of_odd_of_mem hLP ⟨hzL, hz⟩ hodd
 
 theorem mem_aschbacherSolvableCore_iff_of_eq_top {H : Subgroup G} (hH : H = ⊤)
     (hP2 : IsPGroup 2 (CFSG.pPrimeCore 3 G)) (x : H) :
@@ -312,7 +288,7 @@ theorem mem_aschbacherSolvableCore_iff_of_eq_top {H : Subgroup G} (hH : H = ⊤)
     have hΘn : Θ.Normal := by
       rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hH]
       exact Subgroup.le_normalizer.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
     have hΘ3 : ¬ 3 ∣ Nat.card Θ := by
       rw [hΘ, Subgroup.card_map_of_injective H.subtype_injective]
       exact hθ3
@@ -321,7 +297,7 @@ theorem mem_aschbacherSolvableCore_iff_of_eq_top {H : Subgroup G} (hH : H = ⊤)
     have hn : ((CFSG.pPrimeCore 3 G).subgroupOf H).Normal := Subgroup.normal_subgroupOf
     have h2 : IsPGroup 2 ((CFSG.pPrimeCore 3 G).subgroupOf H) :=
       hP2.comap_of_injective H.subtype H.subtype_injective
-    exact hθmax _ hn (isSolvable_of_isPGroup h2) (not_three_dvd_card_of_isPGroup_two h2)
+    exact hθmax _ hn (isSolvable_of_isPGroup h2) (not_three_dvd_of_isPGroup_two h2)
       (Subgroup.mem_subgroupOf.mpr hx)
 
 theorem concl434_consequences
@@ -417,7 +393,7 @@ theorem not_map_pCoreOf_le_centralizer {A M : Subgroup G} (h : Ctx444 G A M)
         (Subgroup.le_normalizer_map _)
     · exact (Subgroup.le_centralizer_iff.mp hle).trans (Subgroup.centralizer_le_normalizer _)
   have hR3 : ¬ 3 ∣ Nat.card ((CFSG.Open.pCoreOf 2 M).map (starQuot G)) :=
-    not_three_dvd_card_of_isPGroup_two ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).map _)
+    not_three_dvd_of_isPGroup_two ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).map _)
   have hRP : CFSG.Open.pCoreOf 2 M ≤ CFSG.pPrimeCore 3 G := by
     have h1 := le_pPrimeCore_of_normal hRn hR3
     rw [CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3, le_bot_iff, Subgroup.map_eq_bot_iff,
@@ -436,7 +412,7 @@ theorem not_map_pCoreOf_le_centralizer {A M : Subgroup G} (h : Ctx444 G A M)
         have := (Subgroup.mem_normalizer_iff.mp (hn (Subgroup.mem_top g)) x).mp hx
         simpa using this⟩
     have hleP : CFSG.Open.pCoreOf 2 (⊤ : Subgroup G) ≤ CFSG.pPrimeCore 3 G :=
-      le_pPrimeCore_of_normal hnormal (not_three_dvd_card_of_isPGroup_two h2)
+      le_pPrimeCore_of_normal hnormal (not_three_dvd_of_isPGroup_two h2)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hleP.trans h.pPrimeCore_le)
       (le_top.trans hn) h2
   ·
@@ -523,10 +499,10 @@ theorem rank3II_4_44_2_of_inputs
       (by rw [Subgroup.normalizer_eq_top]; exact le_top) hP2
   have hPeq : CFSG.pCore 2 G = CFSG.pPrimeCore 3 G := le_antisymm
     (le_pPrimeCore_of_normal CFSG.pCore_normal
-      (not_three_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup))
+      (not_three_dvd_of_isPGroup_two CFSG.pCore_isPGroup))
     (le_sSup ⟨inferInstance, hP2⟩)
   have hact := not_map_pCoreOf_le_centralizer h hG htop hP2
-  have hR3 : ¬ 3 ∣ Nat.card (CFSG.Open.pCoreOf 2 M) := not_three_dvd_card_of_isPGroup_two hR2
+  have hR3 : ¬ 3 ∣ Nat.card (CFSG.Open.pCoreOf 2 M) := not_three_dvd_of_isPGroup_two hR2
   have hs : Group.IsSolvable (A ⊔ CFSG.Open.pCoreOf 2 M : Subgroup G) :=
     isSolvable_sup_of_le_normalizer (isSolvable_of_isPGroup hA3) (isSolvable_of_isPGroup hR2) hAR
   obtain ⟨hex, hpair, hgf⟩ := concl434_consequences h434 h hL hLM hAL hRL hAR hR3 hs hact
@@ -597,7 +573,7 @@ theorem rank3II_4_44_2_of_inputs
     · exact (Subgroup.map_mono le_sup_left).trans Subgroup.le_normalizer
     · rintro _ ⟨t, ht, rfl⟩
       rw [Subgroup.map_sup]
-      refine mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ (hcen t ht)) ?_
+      refine mem_normalizer_sup' (Subgroup.centralizer_le_normalizer _ (hcen t ht)) ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hLsn]
       exact Subgroup.mem_top _
     · exact (Subgroup.map_mono le_sup_right).trans Subgroup.le_normalizer

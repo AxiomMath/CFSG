@@ -37,7 +37,7 @@ omit [Finite G] in
 theorem rho_coe (h : HypF91 T V L V₁ Vp X) (x : ↥X) (w : ↥(tildeOf V₁ (conjClosure Vp X))) :
     ((rho h x w : ↥(tildeOf V₁ (conjClosure Vp X))) :
       SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁) = sig h x * w * (sig h x)⁻¹ :=
-  conjAct_apply_coe' _ ⟨sig h x, sig_mem_normalizer h x⟩ w
+  AutOn.coe_conjAct_apply _ ⟨sig h x, sig_mem_normalizer h x⟩ w
 
 omit [Finite G] in
 theorem conj_secMk_eq_iff {g u : G} (hg : g ∈ Subgroup.normalizer (V₁ : Set G))
@@ -79,7 +79,7 @@ theorem mem_autOn_tilde_iff (h : HypF91 T V L V₁ Vp X) {Y : Subgroup G} (hY : 
     {a : MulAut ↥(tildeOf V₁ (conjClosure Vp X))} :
     a ∈ autOn (tildeOf V₁ Y) (tildeOf V₁ (conjClosure Vp X)) ↔
       ∃ y : ↥X, (y : G) ∈ Y ∧ rho h y = a := by
-  rw [mem_autOn_iff]
+  rw [AutOn.mem_autOn_iff]
   constructor
   · rintro ⟨s, hsY, rfl⟩
     obtain ⟨x, hxY, hxs⟩ := mem_secImg.mp hsY

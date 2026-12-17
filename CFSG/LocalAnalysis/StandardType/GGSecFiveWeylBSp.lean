@@ -5,6 +5,8 @@ public import CFSG.LieType.Universal.SymplecticExtras
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
 public import CFSG.LieType.Universal.SymplecticRoots.Weyl
 import all CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -18,16 +20,10 @@ section CharTwo
 
 variable {F : Type} [Field F]
 
-theorem sp_neg_eq_self_of_two (h2 : (2 : F) = 0) (c : F) : -c = c := by
-  linear_combination (-c) * h2
-
-theorem sp_units_neg_one_eq_one_of_two (h2 : (2 : F) = 0) : (-1 : Fˣ) = 1 :=
-  Units.ext (by simpa using sp_neg_eq_self_of_two h2 (1 : F))
-
 theorem sp_ite_neg_one_of_two (h2 : (2 : F) = 0) {ι : Type*} (x k : ι) [Decidable (x = k)] :
     (if x = k then (-1 : F) else 1) = 1 := by
   split_ifs
-  · exact sp_neg_eq_self_of_two h2 1
+  · exact sixTorus_neg_eq h2 1
   · rfl
 
 end CharTwo
@@ -37,7 +33,7 @@ section Involution
 variable (m : ℕ) {F : Type} [Field F]
 
 theorem spWeylRep_mul_self (h2 : (2 : F) = 0) (k : Fin m) : weylRep m F k * weylRep m F k = 1 := by
-  have hu := sp_units_neg_one_eq_one_of_two h2
+  have hu := neg_one_units_of_two h2
   rw [weylRep_eq, ← map_mul, ← pow_two]
   by_cases h : k.val + 1 < m
   · rw [weylElt_of_lt m F h, shortWeyl_sq]
@@ -75,7 +71,7 @@ private theorem spWeylElt_conj_two (h2 : (2 : F) = 0) (k : Fin m) (r : RootSubgr
         r'.hom (Multiplicative.ofAdd c) ∧ stdVec r' = stdRefl m k (stdVec r) := by
   have hs : ∀ x : Fin m, (if x = k then (-1 : F) else 1) = 1 :=
     fun x => sp_ite_neg_one_of_two h2 x k
-  have hn : -c = c := sp_neg_eq_self_of_two h2 c
+  have hn : -c = c := sixTorus_neg_eq h2 c
   by_cases h : k.val + 1 < m
   · rw [weylElt_of_lt m F h, stdRefl_of_lt m h]
     have hk := ne_succ m h
@@ -86,20 +82,20 @@ private theorem spWeylElt_conj_two (h2 : (2 : F) = 0) (k : Fin m) (r : RootSubgr
           toAdd_ofAdd]
         exact shortWeyl_conj_positiveLong hk a _
       · simp only [stdVec]
-        rw [Pi.smul_comp, single_comp_swap]
+        rw [Pi.smul_comp, Symplectic.single_comp_swap]
     | negativeLong a =>
       refine ⟨.negativeLong (Equiv.swap k ⟨k.val + 1, h⟩ a), ?_, ?_⟩
       · simp only [RootSubgroupIndex.hom_negativeLong, negativeLongRootTransvectionHom_apply,
           toAdd_ofAdd]
         exact shortWeyl_conj_negativeLong hk a _
       · simp only [stdVec]
-        rw [Pi.neg_comp, Pi.smul_comp, single_comp_swap]
+        rw [Pi.neg_comp, Pi.smul_comp, Symplectic.single_comp_swap]
     | difference a b hab =>
       refine ⟨.difference _ _ ((Equiv.swap k ⟨k.val + 1, h⟩).injective.ne hab), ?_, ?_⟩
       · simp only [RootSubgroupIndex.hom_difference, differenceShortRootHom_apply, toAdd_ofAdd]
         rw [shortWeyl_conj_difference hk hab, hs a, hs b, one_mul, one_mul]
       · simp only [stdVec]
-        rw [Pi.sub_comp, single_comp_swap, single_comp_swap]
+        rw [Pi.sub_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
     | positiveSum a b hab =>
       refine ⟨.short .positiveSum _ _ ((Equiv.swap k ⟨k.val + 1, h⟩).injective.ne hab.ne), ?_, ?_⟩
       · simp only [RootSubgroupIndex.hom_short, ShortRootFamily.hom_positiveSum,
@@ -107,7 +103,7 @@ private theorem spWeylElt_conj_two (h2 : (2 : F) = 0) (k : Fin m) (r : RootSubgr
         rw [shortWeyl_conj_positiveSum hk hab.ne, hs a, hs b, one_mul, one_mul]
       · rw [stdVec_short_positiveSum]
         simp only [stdVec]
-        rw [Pi.add_comp, single_comp_swap, single_comp_swap]
+        rw [Pi.add_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
     | negativeSum a b hab =>
       refine ⟨.short .negativeSum _ _ ((Equiv.swap k ⟨k.val + 1, h⟩).injective.ne hab.ne), ?_, ?_⟩
       · simp only [RootSubgroupIndex.hom_short, ShortRootFamily.hom_negativeSum,
@@ -115,7 +111,7 @@ private theorem spWeylElt_conj_two (h2 : (2 : F) = 0) (k : Fin m) (r : RootSubgr
         rw [shortWeyl_conj_negativeSum hk hab.ne, hs a, hs b, one_mul, one_mul]
       · rw [stdVec_short_negativeSum]
         simp only [stdVec]
-        rw [Pi.neg_comp, Pi.add_comp, single_comp_swap, single_comp_swap]
+        rw [Pi.neg_comp, Pi.add_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
   · rw [weylElt_of_not_lt m F h, stdRefl_of_not_lt m h]
     have hmax : ∀ a : Fin m, a ≠ k → a.val < k.val := fun a ha => by
       have := Fin.val_ne_of_ne ha

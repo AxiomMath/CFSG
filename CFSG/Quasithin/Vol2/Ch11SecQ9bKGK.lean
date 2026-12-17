@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.Quasithin.Vol2.KGNatSL3PointFacts
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -42,18 +44,6 @@ theorem card_eq_sixty_of_le {Q : Type} [Group Q] {S : Subgroup Q} {K : Type} [Fi
   rw [← hcard]
   exact h.1
 
-theorem not_isSolvable_of_commutator_eq_top {G : Type*} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ¬ Group.IsSolvable G := by
-  intro hs
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def G).mp hs
-  have htop : ∀ m, Subgroup.derivedSeries G m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, h]
-  rw [htop n] at hn
-  exact top_ne_bot hn
-
 theorem facts_of_SL2_four {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 4) (eB : X ⧸ CFSG.pCore 2 X ≃* Matrix.SpecialLinearGroup (Fin 2) F) :
     ¬ Group.IsSolvable X ∧ ∃ k : ℕ, Nat.card X = 60 * 2 ^ k := by
@@ -64,7 +54,7 @@ theorem facts_of_SL2_four {X : Type} [Group X] [Finite X] {F : Type} [Field F] [
   have hSL := CFSG.Quasithin.Vol2.KGNat.commutator_SL2_eq_top (K := F) (by rw [hF])
   have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) F) :=
     Finite.one_lt_card_iff_nontrivial.mp (by rw [h60]; norm_num)
-  refine ⟨fun hs => not_isSolvable_of_commutator_eq_top hSL ?_, ?_⟩
+  refine ⟨fun hs => not_isSolvable_of_perfect hSL ?_, ?_⟩
   · have : Group.IsSolvable (X ⧸ CFSG.pCore 2 X) :=
       Group.isSolvable_of_surjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     exact Group.isSolvable_of_surjective (f := eB.toMonoidHom) eB.surjective
@@ -109,15 +99,6 @@ theorem pCore_eq_bot_of_card {X : Type} [Group X] [Finite X] {F : Type} [Field F
       exact Subgroup.mem_top _
     exact (Subgroup.mem_center_iff.mp h1 a₂).symm
 
-theorem ringEquiv_eq_one_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hK : Nat.card K = p) (σ : K ≃+* K) : σ = 1 := by
-  have := Fintype.ofFinite K
-  let e₀ : ZMod p ≃+* K := ZMod.ringEquivOfPrime K hp (by rw [← Nat.card_eq_fintype_card, hK])
-  have h := RingHom.ext_zmod (σ.toRingHom.comp e₀.toRingHom) e₀.toRingHom
-  refine RingEquiv.ext fun c => ?_
-  obtain ⟨z, rfl⟩ := e₀.surjective c
-  exact congrArg (fun φ : ZMod p →+* K => φ z) h
-
 theorem exists_inner_of_order_three {Q : Type} [Group Q] {S : Subgroup Q} [S.Normal]
     {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hK : Nat.card K = p)
     (e : ↥S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) {x : Q} (hx : x ^ 3 = 1) :
@@ -134,7 +115,7 @@ theorem exists_inner_of_order_three {Q : Type} [Group Q] {S : Subgroup Q} [S.Nor
     rw [← hy]
     conv_rhs => rw [← SemidirectProduct.inl_left_mul_inr_right y]
     rw [map_mul, CFSG.GorensteinWalter.pGammaL2ToMulAutPSL2_inl,
-      CFSG.GorensteinWalter.pGammaL2ToMulAutPSL2_inr, ringEquiv_eq_one_of_card_prime hp hK y.right,
+      CFSG.GorensteinWalter.pGammaL2ToMulAutPSL2_inr, H13.S126C.ringAut_eq_one hp hK y.right,
       map_one, mul_one]
   have hα3 : α ^ 3 = 1 := by
     show (MulAut.congr e (MulAut.conjNormal x)) ^ 3 = 1

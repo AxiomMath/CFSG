@@ -66,7 +66,7 @@ theorem ggO2Row_recipe_dbFrame
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusDBFrameW p r R I := by
   obtain ⟨K, _, _, hK, b, c, hbc, hQ'⟩ := hQ
   have := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   obtain ⟨hZ, hcp⟩ := OrthExc.center_data_omegaMinus (K := K) hp hp2 (by omega : 3 ≤ m) hbc
   exact ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_minus (by omega) b c hbc),
@@ -95,7 +95,7 @@ theorem ggO2Row_labelAllGuard_dbFrame
     (h : GGTBRowR5O2 p lab) :
     LargeEvenLabelAll lab (LargeEvenSimpleGuard fun R _ I _ =>
       ∃ r, GGTorusLift p r R ∧ GGTorusDBFrameW p r R I) :=
-  nbrC_labelAll_guard (ggO2Row_labelAll_dbFrame hp hlab h)
+  tm_labelAll_guard (ggO2Row_labelAll_dbFrame hp hlab h)
 
 theorem ggO2Row_frame
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
@@ -132,11 +132,15 @@ theorem ggExcReflTBWeylDatumQFourOn_rowR5O2 :
       (Or.inl ⟨k, Equiv.refl _, by omega, Or.inr (Or.inr ⟨hk4,
         (CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)).symm⟩)⟩)
       (ggIntCartan_D k) hno6 (ggDForkPar k) ⟨0, by omega⟩ hpar hdepth
-      (ggCartanD_det_ne_zero hp2 (by omega)) hF
+      (by
+        rw [show (CartanMatrix.D k).submatrix Fin.rev Fin.rev =
+            (CartanMatrix.D k).submatrix Fin.revPerm Fin.revPerm from rfl,
+          Matrix.det_submatrix_equiv_self]
+        exact ggCartanD_det_ne_zero hp2 (by omega)) hF
   · obtain ⟨hno6, hpar, hdepth⟩ := ggCartanC_pathTree (k := k) ⟨0, by omega⟩ rfl
     have hdet : (((CartanMatrix.C k).det : ℤ) : ZMod p) ≠ 0 := by
       rw [CartanMatrix.C_det (by omega : 0 < k)]
-      exact_mod_cast zmod_two_ne_zero hp2
+      exact_mod_cast two_ne_zero_of_ne_two hp2
     exact ggO2Row_datum_of_frame hHyp hNL (by omega) hcard
       (Or.inl ⟨k, Equiv.refl _, by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩)
       (ggIntCartan_C k) hno6 (ggPathPar k) ⟨0, by omega⟩ hpar hdepth hdet hF

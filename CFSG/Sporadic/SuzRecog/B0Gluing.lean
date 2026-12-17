@@ -12,7 +12,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreU
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Thompson
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -82,7 +87,7 @@ theorem suzB0Gluing : SuzB0Gluing := by
     show σ (σ.symm ⟨tau0, tau0_mem_invE⟩) = _
     rw [MulEquiv.apply_symm_apply]
   have hτR : τ' ∈ normalizer (R : Set G) := by
-    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     have hxM : x ∈ S.M := L.comp.R_le_M hx
     have hcM : τ' * x * τ'⁻¹ ∈ S.M := mul_mem (mul_mem hτM hxM) (inv_mem hτM)
     refine (hR0 _ hcM).mp ?_

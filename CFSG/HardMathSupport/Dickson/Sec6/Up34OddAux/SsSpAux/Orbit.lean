@@ -20,13 +20,8 @@ private def dsub (H : Subgroup G) : ℕ → Subgroup G
   | 0 => H
   | n + 1 => ⁅dsub H n, dsub H n⁆
 
-private theorem commutator_le_self' (K : Subgroup G) : ⁅K, K⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
 private theorem dsub_anti (H : Subgroup G) : Antitone (dsub H) :=
-  antitone_nat_of_succ_le fun n => commutator_le_self' (dsub H n)
+  antitone_nat_of_succ_le fun n => Subgroup.commutator_le_self (dsub H n)
 
 private theorem dsub_le_self (H : Subgroup G) (n : ℕ) : dsub H n ≤ H := dsub_anti H (Nat.zero_le n)
 
@@ -90,7 +85,7 @@ theorem noL34Layer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjecti
     NoL34Layer (MulAut.conj (π x)) := by
   classical
   have hfix : ⨆ i, A i = fixSubgroup (MulAut.conj x) := by
-    rw [hjoin, fixSubgroup_conj_eq_centralizer]
+    rw [hjoin, StandardType.ggTBJ_fixSubgroup_conj]
   have hnormA : ∀ i, ∀ c ∈ ⨆ j, A j, ∀ g ∈ A i, c * g * c⁻¹ ∈ A i := by
     intro i c hc'
     refine Subgroup.iSup_induction A (C := fun c => ∀ g ∈ A i, c * g * c⁻¹ ∈ A i) hc' ?_ ?_ ?_
@@ -118,7 +113,7 @@ theorem noL34Layer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjecti
   let F : {i : ι // CFSG.IsQuasisimple ↥⁅A i, A i⁆} → Subgroup X := fun i => ⁅A i.1, A i.1⁆
   have hFn : ∀ i, ∀ c ∈ fixSubgroup (MulAut.conj x), ∀ g ∈ F i, c * g * c⁻¹ ∈ F i :=
     fun i c hc' g hg => hnormD i.1 c (hfix ▸ hc') g hg
-  have hNn := up34_conj_mem_iSup (A := fixSubgroup (MulAut.conj x)) F hFn
+  have hNn := conj_mem_iSup_c2 (A := fixSubgroup (MulAut.conj x)) F hFn
   have : ((⨆ i, F i).subgroupOf (fixSubgroup (MulAut.conj x))).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -130,7 +125,7 @@ theorem noL34Layer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjecti
     exact le_iSup F ⟨i, hi⟩
   refine noL34Layer_of_centralQuotient π hπ hker (MulAut.conj x) (MulAut.conj (π x))
     (fun g => by simp [MulAut.conj_apply]) F
-    (fun i => (commutator_le_self' _).trans ((le_iSup A i.1).trans hfix.le)) hFn (fun i => i.2)
+    (fun i => (Subgroup.commutator_le_self _).trans ((le_iSup A i.1).trans hfix.le)) hFn (fun i => i.2)
     (QuotientGroup.mk' ((⨆ i, F i).subgroupOf (fixSubgroup (MulAut.conj x)))) (fun g hg => ?_)
     (fun i => hno i.1 i.2)
   rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hg

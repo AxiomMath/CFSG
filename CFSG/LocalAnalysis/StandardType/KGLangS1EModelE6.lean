@@ -31,6 +31,7 @@ import CFSG.LocalAnalysis.StandardType.GGL45E67Center
 import CFSG.LocalAnalysis.StandardType.KGLangTorusDatumOfModels
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.LocalAnalysis.StandardType.MarkingChevalley
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -38,11 +39,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.C14Exc
-
-private theorem kgLangS1EModelE6Aux_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
 
 theorem kgLangS1E_J0_model_E6
     {n : ℕ} (hn : 1 ≤ n) {K₁ : Type} [Field K₁] [Finite K₁] (hK₁ : Nat.card K₁ = 2 ^ n)
@@ -103,7 +99,7 @@ theorem kgLangS1E_J0_model_E6
     have : IsSimpleGroup (CFSG.Blueprint.AdjointQuotient .E6 K₁) := hq₁.2.1
     exact eQ.isSimpleGroup
   have hRnab : ∃ a b : R, a * b ≠ b * a :=
-    kgLangS1EModelE6Aux_nonabelian eQ.symm hq₁.2.2
+    exists_noncomm_of_mulEquiv' eQ.symm hq₁.2.2
   have hmod : 2 ^ n % 3 = 2 := by
     obtain ⟨k, rfl⟩ := hodd
     rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
@@ -247,7 +243,7 @@ theorem kgLangS1E_J0_model_E6
         Subgroup.center ↥(adjointGroup .E6 k)) := hq_k.2.1
     exact (eC.trans ebot.symm).isSimpleGroup
   have hCna : ∃ a b : ↥C, a * b ≠ b * a :=
-    kgLangS1EModelE6Aux_nonabelian (eC.trans ebot.symm).symm hq_k.2.2
+    exists_noncomm_of_mulEquiv' (eC.trans ebot.symm).symm hq_k.2.2
   obtain ⟨hcov1, hcov2, hcov3, hcov4⟩ :=
     kgLangS1E_component_cover (p := 3) (by norm_num) θ hZ hξp3 hCs hCna hJ₀
   let fbase : ↥J₀ →* ↥C :=

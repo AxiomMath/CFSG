@@ -4,6 +4,7 @@ import CFSG.Goldschmidt.Steps.Completion
 import CFSG.Goldschmidt.Steps.G36Setup
 public import CFSG.Goldschmidt.Steps.G37CoreTypeII
 public import CFSG.Goldschmidt.Steps.G37Quot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -102,9 +103,9 @@ theorem exists_isComponentOf_of_le_barOf {Lb : Subgroup (H ⧸ goldschmidtOddCor
       ((commutator D).equivMapOfInjective D.subtype D.subtype_injective) hDq
     rw [Subgroup.map_subtype_commutator] at h1
     exact ⟨CFSG.LocalCores.isQuasisimple_nontrivial h1, Group.isPerfect_def.mp h1.1, h1.2.1⟩
-  have hL'D : L' ≤ D := commutator_self_le D
+  have hL'D : L' ≤ D := sd_commutator_self_le D
   have hDsn : D.IsSubnormal :=
-    ((CFSG.Walter.isSubnormal_of_isComponentOf hLb).comap π).inf
+    ((GorensteinWalter.isSubnormal_of_isComponentOf_top_local hLb).comap π).inf
       (Subgroup.normal_centralizer (H := goldschmidtOddCore H)).isSubnormal
   have hL'sn : L'.IsSubnormal := Subgroup.IsSubnormal.trans hL'D
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hL'D).mpr
@@ -113,7 +114,7 @@ theorem exists_isComponentOf_of_le_barOf {Lb : Subgroup (H ⧸ goldschmidtOddCor
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
   have hLbp : ⁅Lb, Lb⁆ = Lb := Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hLb.2.2.2.1)
   refine ⟨L'.map H.subtype, ⟨Subgroup.map_subtype_le _, hL'sub.symm ▸ hL'sn,
-    CFSG.Walter.isQuasisimple_of_mulEquiv' (L'.equivMapOfInjective H.subtype
+    Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (L'.equivMapOfInjective H.subtype
       H.subtype_injective) hL'q⟩, ?_, ?_⟩
   · rw [barOf, hL'sub, hL', Subgroup.map_commutator, hDmap, hLbp]
   · intro K hKH hKO hKp hKLb
@@ -121,7 +122,7 @@ theorem exists_isComponentOf_of_le_barOf {Lb : Subgroup (H ⧸ goldschmidtOddCor
       Subgroup.mem_inf.mpr ⟨hKLb ⟨x, hx, rfl⟩, (mem_centralizer_goldschmidtOddCore_iff x).mpr
         (hKO hx)⟩
     have hKp' : ⁅K.subgroupOf H, K.subgroupOf H⁆ = K.subgroupOf H := by
-      rw [← subgroupOf_commutator hKH hKH, Subgroup.isPerfect_iff.mp hKp]
+      rw [← commutator_subgroupOf_insp hKH hKH, Subgroup.isPerfect_iff.mp hKp]
     have h1 : K.subgroupOf H ≤ L' := hKp' ▸ Subgroup.commutator_mono hKD hKD
     have h2 := Subgroup.map_mono (f := H.subtype) h1
     rwa [Subgroup.map_subgroupOf_eq_of_le hKH] at h2
@@ -172,12 +173,5 @@ theorem barOf_inf_le {A L : Subgroup G} (hA : IsPGroup 2 A) (hLH : L ≤ H)
     (Completion.odd_card_oddCoreOf H)
     (fun l hl o ho => (Subgroup.mem_centralizer_iff.mp (hLO hl) o ho).symm) hxLO hk'
   exact ⟨x, ⟨hx, hxL'⟩, rfl⟩
-
-theorem le_centralizer_oddCoreOf_of_isComponentOf {L : Subgroup G} (hL : IsComponentOf L H) :
-    L ≤ Subgroup.centralizer (oddCoreOf H : Set G) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.Walter.isComponentOf_commutator_eq_bot_of_isSolvable hL
-      (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Completion.odd_card_oddCoreOf H)) (Subgroup.map_subtype_le _)
-      (Completion.le_normalizer_oddCoreOf H))
 
 end CFSG.Goldschmidt.G37

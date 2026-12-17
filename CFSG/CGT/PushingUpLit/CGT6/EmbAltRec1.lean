@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltModFix
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,21 +49,6 @@ private theorem nr1_commV_zpowers (x : MulAut V) :
   · rintro _ ⟨v, rfl⟩
     exact Subgroup.subset_closure ⟨x, Subgroup.mem_zpowers x, v, rfl⟩
 
-private theorem nr1_eq_one_of_fix (hV : ∀ v : V, v ^ 2 = 1) {x : MulAut V} (hx3 : x ^ 3 = 1)
-    {f : V} (hf : f ∈ commV (Subgroup.zpowers x)) (hfx : x f = f) : f = 1 := by
-  rw [nr1_commV_zpowers] at hf
-  obtain ⟨v, rfl⟩ := hf
-  have hinv : ∀ u : V, u⁻¹ = u := fun u =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV u)
-  have h3 : x (x (x v)) = v := by
-    have := congrArg (fun g : MulAut V => g v) hx3
-    simpa [pow_succ, MulAut.mul_apply] using this
-  rw [nr1Comm_apply, map_mul, map_inv] at hfx
-  simp only [hinv] at hfx
-  have h1 : x (x v) = v := mul_right_cancel (hfx.trans (mul_comm _ _))
-  have h2 : x v = v := (congrArg x h1).symm.trans h3
-  rw [nr1Comm_apply, h2, mul_inv_cancel]
-
 private def nr1Act (F : Subgroup V) (N : Subgroup (MulAut V))
     (hF : ∀ y ∈ N, ∀ f ∈ F, y f ∈ F) : N →* Equiv.Perm ↥F where
   toFun y := MulAut.toPerm ↥F
@@ -105,30 +91,6 @@ private theorem nr1_stab {K : Subgroup (MulAut V)} (θ : K ≃* alternatingGroup
     Nat.factorial_le hm
   have h120 : Nat.factorial 5 = 120 := rfl
   omega
-
-private theorem nr1_card_sup {W : Type*} [CommGroup W] {A B : Subgroup W} (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let ψ : A × B →* W := A.subtype.coprod B.subtype
-  have hinj : Function.Injective ψ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨a, b⟩ hab
-    have h1 : (a : W) * b = 1 := hab
-    have hab' : (a : W) = (b : W)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    have h2 : (a : W) ∈ A ⊓ B :=
-      Subgroup.mem_inf.mpr ⟨a.2, by rw [hab']; exact inv_mem b.2⟩
-    rw [hAB, Subgroup.mem_bot] at h2
-    have h3 : (b : W) = 1 := by rw [h2, one_mul] at h1; exact h1
-    exact Prod.ext (Subtype.ext h2) (Subtype.ext h3)
-  have hrange : ψ.range = A ⊔ B := by
-    ext w
-    constructor
-    · rintro ⟨⟨a, b⟩, rfl⟩
-      exact Subgroup.mul_mem_sup a.2 b.2
-    · intro hw
-      obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 private theorem nr1_apply_comm {N : Subgroup (MulAut V)} {x : MulAut V}
     (hxN : ∀ y ∈ N, x * y = y * x) : ∀ y ∈ N, ∀ v : V, x (y v) = y (x v) := by
@@ -180,7 +142,7 @@ theorem three_inf_commV_eq_bot_of_triv (hV : ∀ v : V, v ^ 2 = 1) (hk : Odd k) 
     have h1 : x w ∈ commV N := nr1_comm_inv hcomm hwN
     have h2 : x w ∈ fixV N := mem_fixV.mpr fun y hy => by
       rw [← hcomm y hy w, mem_fixV.mp hwfix y hy]
-    rcases hw (x w) (commV_mono hNK h1) h2 with h3 | h3
+    rcases hw (x w) (GroupTheory.commV_mono_g7m hNK h1) h2 with h3 | h3
     · exact absurd ((map_eq_one_iff x x.injective).mp h3) hw1
     · exact h3
   refine eq_bot_iff.mpr fun u hu => ?_
@@ -189,7 +151,7 @@ theorem three_inf_commV_eq_bot_of_triv (hV : ∀ v : V, v ^ 2 = 1) (hk : Odd k) 
   rcases hw u huE huN with h3 | h3
   · exact Subgroup.mem_bot.mpr h3
   · rw [h3] at huF
-    exact absurd (nr1_eq_one_of_fix hV hx3 huF hxw) hw1
+    exact absurd (CGT6E.eq_one_of_mem_commV_of_fixed hV hx3 huF hxw) hw1
 
 theorem exists_fixed_of_split_of_triv [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hk : Odd k)
     (hk5 : 5 ≤ k) {K : Subgroup (MulAut V)} (θ : K ≃* alternatingGroup (Fin k))
@@ -206,10 +168,10 @@ theorem exists_fixed_of_split_of_triv [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hk
   have hsplit := commV_sup_fixV_of_natural hk hk5 θ h
   have h1 : Nat.card V = Nat.card (commV K) * Nat.card (commV (Subgroup.zpowers x)) := by
     rw [← Subgroup.card_top (G := V), ← hgen]
-    exact nr1_card_sup (by rw [inf_comm]; exact hEF)
+    exact card_sup_of_inf (by rw [inf_comm]; exact hEF)
   have h2 : Nat.card V = Nat.card (commV K) * Nat.card (fixV K) := by
     rw [← Subgroup.card_top (G := V), ← hsplit]
-    exact nr1_card_sup hEC
+    exact card_sup_of_inf hEC
   have hC : Nat.card (fixV K) = 4 := by
     have hpos : 0 < Nat.card (commV K) := by rw [hE]; positivity
     have h3 := h1.symm.trans h2
@@ -256,7 +218,7 @@ theorem exists_fixed_of_split_of_triv [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hk
       rw [← hcomm y hy c', mem_fixV.mp hc' y (hNK hy)]
   have hxC : Nat.card ↥((fixV K).map x.toMonoidHom) = 4 := by
     rw [Subgroup.card_map_of_injective x.injective, hC]
-  have h16 := nr1_card_sup hinf
+  have h16 := card_sup_of_inf hinf
   rw [hC, hxC] at h16
   have h17 := Subgroup.card_le_of_le (sup_le hCD hxCD)
   omega

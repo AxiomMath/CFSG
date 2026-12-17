@@ -72,10 +72,46 @@ theorem exists_elemAbelian_sq_of_isSU3 (hSyl : UCK.U3Syl) {L : Subgroup G} {n : 
   refine ⟨Q.map L.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
   · exact (isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hEbel)).map _
   · rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← card_map_of_disjoint_ker π Q hQdisj, hQmap, hEbcard]
-
-theorem le_pRank' {p : ℕ} (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H) (hel : IsElemAbelian p E)
-    {k : ℕ} (hcard : Nat.card E = p ^ k) : k ≤ Open.pRank p H :=
-  le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove p hp H) ⟨E, hEH, hel, hcard⟩
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hEbcard]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6S846
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem k891xshape_factorization_three_bar2 {G : Type} [Group G] [Finite G] {L : Subgroup G} :
+    (Nat.card ↥L).factorization 3 = (Nat.card (Bar2 L)).factorization 3 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let O : Subgroup ↥L := CFSG.pCore 2 ↥L
+  have hcardmul : Nat.card O * Nat.card (Bar2 L) = Nat.card ↥L := by
+    have hh := Subgroup.card_ker_mul_card_of_surjective (f := QuotientGroup.mk' O)
+      (QuotientGroup.mk'_surjective O)
+    simpa [O, Bar2, QuotientGroup.ker_mk'] using hh
+  obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
+  have h3O : ¬ 3 ∣ Nat.card O := by
+    rw [hn]
+    intro h3
+    have h32 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
+    norm_num at h32
+  have hfacO : (Nat.card O).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd h3O
+  have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
+  have hB0 : Nat.card (Bar2 L) ≠ 0 := Nat.card_pos.ne'
+  rw [← hcardmul, Nat.factorization_mul hO0 hB0, add_apply, hfacO, zero_add]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16c13beta_main_k_eq_one (D : Data G) (hSg : UC6S846.SigmaStd D)
+    (h1219 : D.sig = D.sig1) (h3 : 3 ∈ D.sig) : D.k = 1 := by
+  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
+  rw [ite_eq_left (hSg.sig1_sp 3 (h1219 ▸ h3))]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

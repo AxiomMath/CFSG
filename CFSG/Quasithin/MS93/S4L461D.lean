@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4L461B
 public import CFSG.Quasithin.MS93.S4L461C
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_offender_centerOf_flat (h14 : MS14AS) (hSQ : SQTKQuot)
   obtain ⟨n, F, _, _, φ, hF, hφs, hφ⟩ := S34F.exists_natural_flat h hU
   have hsq : SQTKGroup (SL3 F) := S43F.sqtkGroup_SL3_of_flat h hSQ hφs
   obtain ⟨ψ, hψs, hψ⟩ := S34F.exists_natural_flat_at h hφs hφ hx
-  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := finite_stab h hx
+  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := S310.finite_stab_of_isMVtx h hx
   have hXs : S34F.flat h x ≤ stab (puAmalgam h.le) x := S43F.flat_le_stab h x
   have hfinX : Finite ↥(S34F.flat h x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hXs)
@@ -48,8 +49,8 @@ theorem false_of_offender_centerOf_flat (h14 : MS14AS) (hSQ : SQTKQuot)
   have hK's : K' ≤ stab (puAmalgam h.le) x := hK'V.trans hVs
   have hVn := stab_le_normalizer_vv h x
   have hK'n : stab (puAmalgam h.le) x ≤ Subgroup.normalizer (K' : Set _) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
-    rw [hK'def, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hVn hg)]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+    rw [hK'def, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)]
   have hfinKQ : Finite ↥(K' ⊔ Qv (puAmalgam h.le) x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (sup_le hK's (qv_le_stab _ x)))
   have hLK : ⁅K', Ltil h.le L x⁆ ≤ ⊥ := by

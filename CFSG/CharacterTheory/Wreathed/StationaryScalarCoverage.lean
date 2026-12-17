@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.StationaryScalarCoverageLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem scalar_abelian_coverage_of_stationary_factorizations
       (CFSG.layer (centralizerOddCoreQuotient n S e)).comap (centralizerOddCoreMap n S e)).map
         (centralizerOddCoreMap n S e) = CFSG.layer (centralizerOddCoreQuotient n S e) := by
   have : Fact ell.Prime := ⟨hell⟩
-  have hRodd : Odd (Nat.card (centralizerOddCore n S e)) := weakClosure_oddCore_card _
+  have hRodd : Odd (Nat.card (centralizerOddCore n S e)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hellodd : Odd ell := hRodd.of_dvd_nat hdiv
   obtain ⟨P₀, hst₀⟩ := hst
   obtain ⟨r, hr⟩ := MulAction.exists_smul_eq (centralizerOddCore n S e) P₀ P

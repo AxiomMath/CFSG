@@ -13,13 +13,11 @@ public meta import Certificates.Data.CFSGNative.MonsterB.CosetEnum
 public meta import Certificates.Data.CFSGNative.MonsterB.Short
 public meta import Certificates.Data.CFSGNative.MonsterVis.Frame
 public import CFSG.Monster.Existence.ELevelNativeInputs
-public import Certificates.Certificate6025
 public import Certificates.Certificate1020
 public import Certificates.Certificate1022
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
@@ -35,10 +33,8 @@ public import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public meta import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public meta import CFSG.Open.MonsterY443Defs
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
-public meta import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.Plane
-public import Certificates.Certificate1020Base
+import Certificates.Kernel.MonsterExist.ELevel.Check
 
 public section
 
@@ -46,12 +42,9 @@ namespace CFSG.Monster.Existence
 
 open CFSG.Monster.B.TwoA.Census
 
-theorem allOK_eq_true : allOK = true :=
-  Certificates.certificate6025
-
 theorem fullOK_of_mem {i : ℕ} (hi : i ∈ ({1, 2, 6} : Finset ℕ)) :
     rankOK i = true ∧ checkX shortPacked (tT i) (tD i) (packP (wP i)) = true := by
-  have h := allOK_eq_true
+  have h := CertificateChecks.MonsterExist.ELevel.allOK_true
   simp only [allOK, fullOK, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi

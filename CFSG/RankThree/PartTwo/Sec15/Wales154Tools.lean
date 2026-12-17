@@ -27,9 +27,9 @@ theorem card_quot_mul_dvd {X Y : Subgroup G} (hXY : X ≤ Y) :
   have hD2 : IsPGroup 2 D := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y
   have hXDP : X ⊓ D ≤ P :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hXY.trans hYD)) (hD2.to_le inf_le_right)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hXY.trans hYD)) (hD2.to_le inf_le_right)
   have hXD_eq : X ⊓ D = P ⊓ D := le_antisymm (le_inf hXDP inf_le_right) (inf_le_inf_right D hPX)
-  have h1 := Sec6.card_sup_mul_card_inf (hXY.trans hYD)
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hXY.trans hYD)
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥X)
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥Y)
   have hcD : Nat.card (CFSG.pCore 2 ↥Y) = Nat.card D := by
@@ -111,7 +111,7 @@ theorem actQ_eq_one_iff {Y : Subgroup G} (m : Subgroup.normalizer (Y : Set G)) :
       change (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) (Y.normalizerMonoidHom m y)) =
         QuotientGroup.mk' (CFSG.pCore 2 ↥Y) y
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-        ← CFSG.mem_openPCoreOf_iff]
+        ← Sec17.PropU.pu_mem_pCoreOf_iff]
       have h1 := hc (y : G)⁻¹ (inv_mem y.2)
       have e : (((Y.normalizerMonoidHom m y)⁻¹ * y : ↥Y) : G) = (⁅(y : G)⁻¹, (m : G)⁆)⁻¹ := by
         change ((m : G) * y * (m : G)⁻¹)⁻¹ * y = _
@@ -141,21 +141,6 @@ theorem mem_normalizer_comap_conj {Q : Type*} [Group Q] {B : Subgroup (MulAut Q)
   exact he _
 
 omit [Finite G] in
-theorem conj_injective_of_center_eq_bot {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  intro x y hxy
-  have hc : x⁻¹ * y ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun σ : MulAut Q => σ z) hxy
-    simp only [MulAut.conj_apply] at h1
-    calc z * (x⁻¹ * y) = x⁻¹ * (x * z * x⁻¹) * y := by group
-      _ = x⁻¹ * (y * z * y⁻¹) * y := by rw [h1]
-      _ = x⁻¹ * y * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact inv_mul_eq_one.mp hc
-
-omit [Finite G] in
 theorem pCoreOf_le_and_nonempty_quot_equiv {X Y : Subgroup G} (hXY : X ≤ Y) {S : Type*}
     [Group S] [IsSimpleGroup S] (hS : ¬ IsPGroup 2 S)
     (e : ((X.subgroupOf Y).map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))) ≃* S) :
@@ -168,7 +153,7 @@ theorem pCoreOf_le_and_nonempty_quot_equiv {X Y : Subgroup G} (hXY : X ≤ Y) {S
   have hrange : φ.range = (X.subgroupOf Y).map κ := by
     rw [hφ, MonoidHom.range_comp, Subgroup.inclusion_range]
   have hker1 : φ.ker ≤ CFSG.pCore 2 ↥X := by
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup φ.normal_ker ?_
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup φ.normal_ker ?_
     rintro ⟨x, hx⟩
     have hx' : (Subgroup.inclusion hXY x) ∈ CFSG.pCore 2 ↥Y := by
       rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, hκ, QuotientGroup.mk'_apply,
@@ -314,13 +299,6 @@ theorem mem_centralizer_of_fix {R : Subgroup Γ} (hR4 : Nat.card R = 4)
     calc r = r * t * t := by rw [mul_assoc, htt, mul_one]
       _ = t * t := by rw [← hfin']
       _ = 1 := htt
-
-omit [Group Γ] in
-theorem eq_one_of_isPerfect {H A : Type*} [Group H] [Group A] [IsMulCommutative A]
-    [hH : Group.IsPerfect H] (f : H →* A) (x : H) : f x = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f
-  rw [hH.commutator_eq_top] at h
-  exact h (Subgroup.mem_top x)
 
 end Four
 

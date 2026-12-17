@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33f
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -40,18 +43,6 @@ theorem card_inf_eq_64 {Q : Type*} [Group Q] [Finite Q] {P N : Subgroup Q} [N.No
   rw [hk]
   interval_cases k <;> omega
 
-theorem eq_bot_of_perfect {Q : Type*} [Group Q] [Group.IsSolvable Q] {X : Subgroup Q}
-    (h : ⁅X, X⁆ = X) : X = ⊥ := by
-  have key : ∀ n, X ≤ Subgroup.derivedSeries Q n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ← h]
-      exact Subgroup.commutator_mono ih ih
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
-  exact le_bot_iff.1 (hn ▸ key n)
-
 theorem oTwoRes_top_eq {Q : Type} [Group Q] [Finite Q] {N : Subgroup Q} (hperf : ⁅N, N⁆ = N)
     (hsq : ∀ x : Q, x ^ 2 ∈ N) : oTwoRes (⊤ : Subgroup Q) = N := by
   apply le_antisymm
@@ -75,7 +66,7 @@ theorem oTwoRes_top_eq {Q : Type} [Group Q] [Finite Q] {N : Subgroup Q} (hperf :
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := hp.isNilpotent
     have hbot : N.map (QuotientGroup.mk' O) = ⊥ := by
-      apply eq_bot_of_perfect
+      apply eq_bot_of_commutator_eq
       rw [← Subgroup.map_commutator, hperf]
     intro x hx
     have : QuotientGroup.mk' O x ∈ N.map (QuotientGroup.mk' O) := Subgroup.mem_map_of_mem _ hx
@@ -221,7 +212,7 @@ theorem fix5_of_normalizes (F : Frame126 T L V) (h : HypF91 T V L F.V1 F.V5 H)
   have key : ∀ a ∈ V, a * v⁻¹ ∈ F.V1 → a⁻¹ * v ∈ F.V1 := fun a haV ha => by
     have e : a⁻¹ * v = (a * v⁻¹)⁻¹ := by
       rw [mul_inv_rev, inv_inv]
-      exact S126L1b.comm_of_mem (V.inv_mem haV) hvV
+      exact comm_of_mem_M₁ (V.inv_mem haV) hvV
     rw [e]
     exact F.V1.inv_mem ha
   exact key _ (conj_mem (hTV hxT') ⟨v, hvV⟩) (hc.2.2 v hv)

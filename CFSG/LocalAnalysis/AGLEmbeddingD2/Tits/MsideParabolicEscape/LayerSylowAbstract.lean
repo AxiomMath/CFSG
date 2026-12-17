@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -47,7 +48,7 @@ open scoped Pointwise
 
 theorem relIndex_sup_eq_relIndex_inf {X : Type*} [Group X] [Finite X] (V N : Subgroup X) [N.Normal] :
     V.relIndex (V ⊔ N) = (V ⊓ N).relIndex N := by
-  have hcs := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal V N
+  have hcs := card_sup_mul_card_inf_of_normal' V N
   have hr := Subgroup.relIndex_mul_card (H := V) (K := V ⊔ N)
   rw [inf_of_le_left (le_sup_left : V ≤ V ⊔ N)] at hr
   have hVpos : 0 < Nat.card V := Nat.card_pos

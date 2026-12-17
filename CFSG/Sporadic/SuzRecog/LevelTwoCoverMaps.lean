@@ -26,7 +26,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensu
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Monster.Code.Weights
 public import CFSG.RankThree.PartOne.S11d.OutLinear

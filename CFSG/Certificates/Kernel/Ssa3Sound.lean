@@ -40,6 +40,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -119,11 +121,6 @@ theorem ssa3S_lt_len {l : List Nat} {t : Nat} (h : l.getD t 1 ≠ 1) : t < l.len
   by_contra hc
   exact h (List.getD_eq_default _ _ (by omega))
 
-theorem ssa3S_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases h' : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true h') h
-
 theorem ssa3S_pid {A B : Matrix (Fin d) (Fin d) (ZMod 3)} {D : SData} (hs : structS D = true)
     {y e x : Nat} (h : pidS D y e x = true) : val A B D x = val A B D y ^ e := by
   unfold pidS at h
@@ -135,7 +132,7 @@ theorem ssa3S_pid {A B : Matrix (Fin d) (Fin d) (ZMod 3)} {D : SData} (hs : stru
     · subst he1
       have hx : x = y := Nat.eq_of_beq_eq_true h
       rw [hx, pow_one]
-    · rw [ssa3S_beq_false he0, ssa3S_beq_false he1] at h
+    · rw [nbeqF he0, nbeqF he1] at h
       simp only [Bool.cond_false, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
       obtain ⟨⟨h3, hk⟩, ha⟩ := h
       have ht : x - 3 < D.nk.length := ssa3S_lt_len (by omega)
@@ -232,7 +229,7 @@ theorem ssa3S_powR_succ (mul : Nat → Nat → Nat) (one X e i acc : Nat) (st : 
       else bif Nat.beq (e / 2 ^ i % 2) 1 then ssa3S_powR mul one X e i X true
         else ssa3S_powR mul one X e i acc false := by
   have hb : Nat.land (Nat.shiftRight e i) 1 = e / 2 ^ i % 2 := by
-    rw [land_eq3, shr_eq3, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
+    rw [raw_land, Nat.shiftRight_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
   have e0 : ssa3S_powR mul one X e (i + 1) acc st =
       bif st then
         strictN (mul acc acc) fun s =>
@@ -242,7 +239,7 @@ theorem ssa3S_powR_succ (mul : Nat → Nat → Nat) (one X e i acc : Nat) (st : 
       else bif Nat.beq (Nat.land (Nat.shiftRight e i) 1) 1 then ssa3S_powR mul one X e i X true
         else ssa3S_powR mul one X e i acc false := rfl
   rw [e0]
-  simp only [hb, strictN_eq3]
+  simp only [hb, KS.Ord.strictN_eqO]
 
 theorem ssa3S_powR_rep {R : Ar}
     (hmulR : ∀ X Y M N, ssa3S_Rep R X M → ssa3S_Rep R Y N → ssa3S_Rep R (R.mul X Y) (M * N))
@@ -390,7 +387,7 @@ theorem ssa3S_recRep {R : Ar} {D : SData} {lo x : Nat} (hA : Canon3 R.n R.sa)
   · have hn' : D.ns.getD y 0 ≠ 0 := fun e => by rw [e] at hn; exact absurd hn (by decide)
     have e : recV R D (y + 3) = R.mt (D.ns.getD y 0 - 1) := by
       unfold recV
-      rw [ssa3S_beq_false h0, ssa3S_beq_false h1, ssa3S_beq_false h2]
+      rw [nbeqF h0, nbeqF h1, nbeqF h2]
       simp only [Bool.cond_false, Nat.add_sub_cancel, Nat.sub_eq]
     rw [e]
     exact hpre y (by omega) hn'
@@ -437,7 +434,7 @@ theorem ssa3S_runC_succ (R : Ar) (D : SData) (lo : Nat) (fin : List Nat → Nat)
             runC R D lo fin m (j + 1) (L ++ [v])
           else 0
       else 0 := rfl
-  rw [e0, strictN_eq3]
+  rw [e0, KS.Ord.strictN_eqO]
 
 theorem ssa3S_runC {R : Ar} {D : SData} (hA : Canon3 R.n R.sa) (hB : Canon3 R.n R.sb)
     (hmulR : ∀ X Y M N, ssa3S_Rep R X M → ssa3S_Rep R Y N → ssa3S_Rep R (R.mul X Y) (M * N))
@@ -473,7 +470,7 @@ theorem ssa3S_runC {R : Ar} {D : SData} (hA : Canon3 R.n R.sa) (hB : Canon3 R.n 
           rw [hk'] at hcb
           simp only [Bool.not_true, Bool.false_or] at hcb
           exact hmulR _ _ _ _ ha (ssa3S_getRep hA hB hone hpre hLl hLv hcb (fun _ => by omega))
-        · rw [ssa3S_beq_false hk, Bool.cond_false, ite_eq_right hk]
+        · rw [nbeqF hk, Bool.cond_false, ite_eq_right hk]
           exact ssa3S_powT_rep hmulR hone ha (ssa3S_kind hs hjn)
       have hL' : ssa3S_LOK R D lo (L ++ [ssa3S_nodeV R D lo L j]) := by
         intro t ht
@@ -494,7 +491,7 @@ theorem ssa3S_runC {R : Ar} {D : SData} (hA : Canon3 R.n R.sa) (hB : Canon3 R.n 
       refine ⟨fun t ht1 ht2 hn => ?_, h2⟩
       by_cases htj : t = j
       · subst htj
-        have hf : Nat.beq (D.ns.getD t 0) 0 = false := ssa3S_beq_false hn
+        have hf : Nat.beq (D.ns.getD t 0) 0 = false := nbeqF hn
         rw [hf, Bool.false_or] at hd
         have hv : R.mt (D.ns.getD t 0 - 1) = ssa3S_nodeV R D lo L t :=
           (Nat.eq_of_beq_eq_true hd).symm
@@ -520,7 +517,7 @@ theorem ssa3S_rowDiff {R : Ar} {X Y t : Nat} (hrm : R.rm = 2 ^ R.d - 1)
     exact bv_inj _ _ _ _ (ssa3S_dj hX _) (ssa3S_dj hY _) this
   have e1 : Nat.land (Nat.shiftRight X (R.d * t)) R.rm =
       Nat.land (Nat.shiftRight Y (R.d * t)) R.rm := by
-    rw [hrm, land_eq3, land_eq3, shr_eq3, shr_eq3]
+    rw [hrm, raw_land, raw_land, Nat.shiftRight_eq, Nat.shiftRight_eq]
     apply Nat.eq_of_testBit_eq
     intro k
     rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_shiftRight,
@@ -530,7 +527,7 @@ theorem ssa3S_rowDiff {R : Ar} {X Y t : Nat} (hrm : R.rm = 2 ^ R.d - 1)
     · simp [hk]
   have e2 : Nat.land (Nat.shiftRight X (R.n + R.d * t)) R.rm =
       Nat.land (Nat.shiftRight Y (R.n + R.d * t)) R.rm := by
-    rw [hrm, land_eq3, land_eq3, shr_eq3, shr_eq3]
+    rw [hrm, raw_land, raw_land, Nat.shiftRight_eq, Nat.shiftRight_eq]
     apply Nat.eq_of_testBit_eq
     intro k
     rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_shiftRight,
@@ -574,7 +571,7 @@ theorem ssa3S_cmp {R : Ar} {D : SData} {lo hi q : Nat} {L : List Nat} (hA : Cano
     rw [hk', _root_.Bool.cond_true] at h
     rw [← hrx.2, ← hry.2, Nat.eq_of_beq_eq_true h]
   · rw [ite_eq_right hk]
-    rw [ssa3S_beq_false hk, Bool.cond_false, Bool.and_eq_true] at h
+    rw [nbeqF hk, Bool.cond_false, Bool.and_eq_true] at h
     obtain ⟨ht, hd⟩ := h
     have ht' : D.qt.getD q 0 < R.d := Nat.le_of_ble_eq_true ht
     refine ⟨ht', fun he => ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieVC
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem un5_V_eq (hf : 2 ≤ f) {K₁ : Subgroup (MulAut (hypPSU hK 2 1))} (hP :
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVN
       (fun α hα => un5v_normalizes_Vh hK hf hα.2) (un5v_isPGroup_Vh hK)
   have hRS : pCoreOf 2 N' ≤ Sh hK := by
-    refine core_Sh (u5_center_eq_bot hK) (un5v_four_le hf)
+    refine core_Sh (u5_center_eq_bot hK) (four_le_two_pow hf)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_
     intro ρ hρP hρS
     obtain ⟨g, rfl⟩ := hρP
@@ -70,7 +71,7 @@ theorem un5_V_eq (hf : 2 ≤ f) {K₁ : Subgroup (MulAut (hypPSU hK 2 1))} (hP :
       ⟨lev A hA, un5v_lev_mem_u5LnStab hK A hA, rfl⟩)) with h | h
   · rw [h]
     ext x
-    rw [mem_centerOf_iff]
+    rw [A1c.mem_centerOf_iff]
     exact ⟨fun hx => ⟨hx, fun s hs => Vh_comm hs hx⟩, fun hx => hx.1⟩
   · rw [h, un5v_centerOf_eq_zOf, zOf_Sh (u5_center_eq_bot hK)]
 

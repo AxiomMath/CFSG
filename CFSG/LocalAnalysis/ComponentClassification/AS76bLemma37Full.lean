@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma37
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullClosure
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Final
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,10 +34,6 @@ theorem isElemAbelian_conj {p : ℕ} {V : Subgroup G} (hV : IsElemAbelian p V) (
     exact congrArg _ (congrArg Subtype.val (hV.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
   · obtain ⟨a, ha, rfl⟩ := mem_map.mp hx
     rw [← map_pow, hV.2 a ha, map_one]
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {V X : Subgroup G} (hV : IsElemAbelian p V) :
-    IsElemAbelian p (V.subgroupOf X) := CFSG.Open.IsElemAbelian.subgroupOf hV X
 
 theorem exists_fourGroup_le {R : Subgroup G} (hR : IsElemAbelian 2 R) {n : ℕ} (hn : 2 ≤ n)
     (hcard : 2 ^ n = Nat.card R) :
@@ -61,12 +63,12 @@ theorem closureSetting_subgroupOf {X K R L : Subgroup G} {c : G} (hc : c ∈ X) 
     rw [← subgroupOf_normalizer_eq hKX, mem_subgroupOf] at hx
     rw [← subgroupOf_normalizer_eq hLX, mem_subgroupOf]
     exact hNL ⟨hx, x.2⟩
-  · rw [centralizer_subgroupOf hLX, ← inf_subgroupOf_left (centralizer (L : Set G)) X]
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLX, ← inf_subgroupOf_left (centralizer (L : Set G)) X]
     exact (isSylowOf_subgroupOf_iff hRX inf_le_left).mpr hRL
-  · rw [conj_subgroupOf, centralizer_subgroupOf hLX]
+  · rw [conj_subgroupOf, StandardSubgroupAPI.centralizer_subgroupOf hLX]
     intro y hy
     exact hc1 hy
-  · rw [conj_subgroupOf, centralizer_subgroupOf hLX, ← subgroupOf_normalizer_eq hcX]
+  · rw [conj_subgroupOf, StandardSubgroupAPI.centralizer_subgroupOf hLX, ← subgroupOf_normalizer_eq hcX]
     intro y hy
     exact hc2 ⟨y.2, hy⟩
   · rw [conj_subgroupOf]
@@ -93,10 +95,10 @@ theorem lemma37_of_theorem5_of_le
   · exact Or.inl h
   right
   set X := centralizer (W : Set G) with hX
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hK'te := tightlyEmbedded_oddCoreIn_sup h4 h32 h34 hA hR
   have hK'K : oddCoreIn (centralizer (A : Set G)) ⊔ R ≤ centralizer (A : Set G) :=
-    sup_le (oddCoreIn_le _) hR.le
+    sup_le (Asc76X.oddCoreIn_le _) hR.le
   have hKW : centralizer (A : Set G) ≤ X := centralizer_le fun x hx => hWA hx
   have hLW : L ≤ X := hLA.trans inf_le_right
   have hNK' : normalizer ((oddCoreIn (centralizer (A : Set G)) ⊔ R : Subgroup G) : Set G) ⊓ X ≤
@@ -105,7 +107,7 @@ theorem lemma37_of_theorem5_of_le
     obtain ⟨hxN, hxW⟩ := mem_inf.mp hx
     have hxA : x ∈ normalizer (A : Set G) := by
       rw [← normalizer_centralizer_eq hA.standard]
-      exact normalizer_le_of_le_of_even hKte hK'K hK'te.1 hxN
+      exact StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hKte hK'K hK'te.1 hxN
     exact hNL ⟨hxA, hxW⟩
   have hRCL := isSylowOf_of_isSylowOf_inf_normalizer hRL
   have hSet := closureSetting_subgroupOf hc (hK'K.trans hKW) hLW hK'te (hR.of_le le_sup_right hK'K)
@@ -117,7 +119,7 @@ theorem lemma37_of_theorem5_of_le
       _ = L := by rw [conj_conj, inv_mul_cancel, conj_one]
   have hV : ∃ V : Subgroup X, V ≤ L.subgroupOf X ∧ IsElemAbelian 2 V ∧ Nat.card V = 4 := by
     refine ⟨(conj V₀ c⁻¹).subgroupOf X, fun x hx => hVL hx,
-      isElemAbelian_subgroupOf (isElemAbelian_conj hV₀e c⁻¹), ?_⟩
+      LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf (isElemAbelian_conj hV₀e c⁻¹), ?_⟩
     rw [Nat.card_congr (subgroupOfEquivOfLe (hVL.trans hLW)).toEquiv, card_conj, hV₀4]
   have hclos := hSet.normalClosure_eq_sup h5 hV
   have hcX : conj L c ≤ X := conj_le_of_mem hLW hc
@@ -125,7 +127,7 @@ theorem lemma37_of_theorem5_of_le
   ·
     have hZ : center ↥L = ⊥ := by
       have h1 := card_center_congr e
-      rw [center_sl_two_eq_bot, card_bot] at h1
+      rw [center_sl_eq_bot, card_bot] at h1
       exact card_eq_one.mp h1
     rw [eq_bot_iff]
     intro x hx

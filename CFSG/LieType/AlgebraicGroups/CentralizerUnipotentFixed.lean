@@ -52,7 +52,7 @@ variable {W : Type u} [AddCommGroup W] [Module k W] [TauCeti.Comodule k M W]
 
 abbrev wt (χ : Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) : Submodule k W :=
   TauCeti.DiagonalizableGroup.weightSpace W
-    (π : M →ₗc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))) χ
+    π.toCoalgHom χ
 
 theorem exists_finsupp_mem_wt (v : W) :
     ∃ f : Multiplicative (ULift.{u} (Fin n) →₀ ℤ) →₀ W, (∀ χ, f χ ∈ wt π (W := W) χ) ∧
@@ -60,7 +60,7 @@ theorem exists_finsupp_mem_wt (v : W) :
   have htop : ⨆ χ, wt π (W := W) χ = ⊤ :=
     DirectSum.IsInternal.submodule_iSup_eq_top (dec_ι := Classical.decEq _)
       (TauCeti.DiagonalizableGroup.isInternal_weightSpace W
-        (π : M →ₗc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))))
+        π.toCoalgHom)
   refine (Submodule.mem_iSup_iff_exists_finsupp _ v).mp ?_
   rw [htop]
   exact Submodule.mem_top
@@ -283,7 +283,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
       (CommAlgCat.of k k) ↔ ∃ σ, BialgHom.mapDomain (A := k) π σ = s :=
     mem_quotientPointsSubgroup_iff_exists_mapDomain M I π hπ hker
   have hSfin := TauCeti.DiagonalizableGroup.finite_setOf_weightSpace_ne_bot (V := W)
-    (π := (π : M →ₗc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))))
+    (π := π.toCoalgHom)
   let S := hSfin.toFinset
   have hS : ∀ χ, wt π (W := W) χ ≠ ⊥ → χ ∈ S := fun χ h => hSfin.mem_toFinset.mpr h
   obtain ⟨ψ, t₀, hψ, hc⟩ := exists_separating (k := k) S

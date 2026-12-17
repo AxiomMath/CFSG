@@ -13,7 +13,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Lemma42
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Lemma43
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Lemma44
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Lemma45
-public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2Core
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2G
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32NormalCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Fcases
@@ -23,6 +22,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointSz32
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame41MaxPair
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupTits
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10
+import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32ZData
 
 public section
 
@@ -42,9 +42,9 @@ theorem sz32_false (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G) 
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨a, c, y, hA⟩ := sz32_Q_decomp hS hD1 hU0 hSz hdata hc
   have hL33 := lemma33_of_lemma32 hS hc (sz32_lemma32 hS hD1 hU0 hK.sig hSz hdata hc hA)
-  have hL := sz32_lines_fusion hS hD1 hU0 hSz hSz' hdata hc hA hL33
+  have hL := sz32_lines_fusion_core hS hD1 hU0 hSz hSz' hdata hc hA hL33
   have hP := sz32_struct_of hA hL
-  have hZ := sz32_Z_facts hS hD1 hU0 hSz hSz' hc hP hL
+  have hZ := sz32_Z_facts' hS hD1 hU0 hSz hSz' hc hP hL
   obtain ⟨U, hU⟩ := sz32_plane hP hL
   have hL42 := sz32_lemma42 hS hD1 hU0 hClass hTits hA10 hMcL hJ4 hSz hc hP hL hZ hU
   have hnorm := sz32_normal_core hS hD1 hU0 hSz hSz' hI6103 hI122 hI713 hc hP hL hZ

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.E2TwoProofSwap
 public import CFSG.Quasithin.Background.E2TwoProofAS
 public import CFSG.Quasithin.Background.E2TwoNoNStmt
 public import CFSG.Quasithin.Background.E2TwoProofAutT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,21 +15,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native B6
 
 namespace E2P
-
-theorem map_map_conj {G G' : Type*} [Group G] [Group G'] (f : G →* G') (A : Subgroup G) (g : G) :
-    (A.map (MulAut.conj g).toMonoidHom).map f = (A.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
-
-theorem a38Types_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : A38Types X) :
-    A38Types Y := by
-  rcases h with ⟨n, hn⟩ | ⟨n, hn⟩ | hJ | ⟨p, hp, hp3, hPSL⟩
-  · exact Or.inl ⟨n, IsPSL.of_mulEquiv e hn⟩
-  · exact Or.inr (Or.inl ⟨n, IsSz.of_mulEquiv e hn⟩)
-  · exact Or.inr (Or.inr (Or.inl (IsSporadic.of_mulEquiv e hJ)))
-  · exact Or.inr (Or.inr (Or.inr ⟨p, hp, hp3, IsPSL.of_mulEquiv e hPSL⟩))
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {H T M : Subgroup Γ}
 
@@ -43,7 +31,7 @@ theorem map_psi_tbar (S : Setting H T M L K) :
 theorem map_psi_conj (S : Setting H T M L K) (g : ↥H ⧸ CFSG.pCore 2 ↥H) :
     ((kbar H K).map (MulAut.conj g).toMonoidHom).map S.psi =
       conjSub (S.psi g) L := by
-  rw [map_map_conj, S.map_psi_kbar]
+  rw [Timmesfeld.RankOne.map_map_conj, S.map_psi_kbar]
   rfl
 
 namespace SwapData
@@ -98,7 +86,7 @@ theorem types_L (D : SwapData H T K tb) (S : Setting H T M L K) :
   have hinj := psi_injective D S
   have e : ↥(kbar H K) ≃* ↥L :=
     ((kbar H K).equivMapOfInjective S.psi hinj).trans (MulEquiv.subgroupCongr S.map_psi_kbar)
-  exact a38Types_of_mulEquiv e D.types
+  exact A38Types.of_mulEquiv e D.types
 
 end SwapData
 
@@ -106,7 +94,7 @@ omit [Finite Γ] in
 theorem map_subtype_conj (A : Subgroup ↥H) (t₀ : ↥H) :
     (A.map (MulAut.conj t₀).toMonoidHom).map H.subtype =
       CFSG.Quasithin.cjSub (t₀ : Γ) (A.map H.subtype) := by
-  rw [map_map_conj]
+  rw [Timmesfeld.RankOne.map_map_conj]
   rfl
 
 theorem cases_of_not_normal (hF : E22Families)
@@ -136,7 +124,7 @@ theorem cases_of_not_normal (hF : E22Families)
     have h3 := Subgroup.map_injective H.subtype_injective h1
     have h4 : ((K.subgroupOf H).map (MulAut.conj t₀).toMonoidHom).map (barMap H) =
         (kbar H K).map (MulAut.conj tb).toMonoidHom := by
-      rw [map_map_conj, ← htb]
+      rw [Timmesfeld.RankOne.map_map_conj, ← htb]
       rfl
     rw [h3] at h4
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h4.symm
@@ -147,7 +135,7 @@ theorem cases_of_not_normal (hF : E22Families)
     have hA : E2.star M H (M ⊓ K) = ((M ⊓ K).subgroupOf H).map (starMap M H) := rfl
     have hC : conjSub (starMap M H t₀) (E2.star M H (M ⊓ K)) =
         (((M ⊓ K).subgroupOf H).map (MulAut.conj t₀).toMonoidHom).map (starMap M H) := by
-      rw [map_map_conj]
+      rw [Timmesfeld.RankOne.map_map_conj]
       rfl
     have hT' : E2.star M H T = (T.subgroupOf H).map (starMap M H) := rfl
     rw [hC, hA, hT', ← Subgroup.map_sup, ← Subgroup.map_sup] at hY
@@ -161,8 +149,8 @@ theorem cases_of_not_normal (hF : E22Families)
       have hJ := D.kerIn_eq S
       have hP : (kerIn M H).subgroupOf H ≤ T.subgroupOf H := by
         rw [hJ]
-        have h5 := pCoreOf_two_le_of_isSylowTwoOf S.minPar.subgroupOf.isSylow
-        rw [pCoreOf_top] at h5
+        have h5 := pCoreOf_le_of_isSylowTwoOf S.minPar.subgroupOf.isSylow
+        rw [F6.GoldAmL.pCoreOf_top_eq] at h5
         have h6 : (pCoreOf 2 H).subgroupOf H = CFSG.Open.pCore 2 ↥H :=
           Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
         rw [h6]
@@ -208,7 +196,7 @@ theorem cases_of_not_normal (hF : E22Families)
     exact h2.isBorelIn_of_aut hfac hB
   ·
     exact (false_of_asc86b hAS (hF.sporTen .J1 (by unfold SporTen; tauto))
-      (IsSporadic.of_mulEquiv e hJ)).elim
+      (isSporadic_congr e hJ)).elim
   ·
     by_cases hp5 : p = 5
     · subst hp5

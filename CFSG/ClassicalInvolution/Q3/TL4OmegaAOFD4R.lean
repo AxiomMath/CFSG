@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFRed
 public import CFSG.ClassicalInvolution.Q3.Q3MFODPlus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -42,7 +46,7 @@ theorem autOddFreeOn_of_fixed_centralizing (P : MulAut X → Prop) (hZ : Subgrou
       (∀ x ∈ fixedSubgroup f, β x = x) → β ∈ innSubgroup X) :
     AutOddFreeOn X P := by
   intro 𝒳 hinn f hP hf
-  have hf2 := mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   have hf2' : (f : MulAut X) * f = 1 := congrArg Subtype.val hf2
   refine oddCoreIn_eq_bot_of_comm_mem (I := (innSubgroup X).subgroupOf 𝒳) f
     (oddCoreIn_centralizer_inner_eq_bot hZ 𝒳 hinn f hf2 (hfix _ hP hf2')) ?_
@@ -71,7 +75,7 @@ theorem autOddFreeOn_of_fixed_centralizing (P : MulAut X → Prop) (hZ : Subgrou
   have h3 : MulAut.conj ((g : MulAut X) x) = MulAut.conj x := by
     rw [← mul_conj_mul_inv, h2]
     group
-  exact conj_injective_of_center_eq_bot hZ h3
+  exact conj_inj_of_center_bot hZ h3
 
 end Crit
 
@@ -165,7 +169,7 @@ theorem fixedOddFree_spinPlus4 (hC : D4CplxR)
   intro ρ hρ2
   have hn3 : 3 ≤ 4 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hF3 : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hF3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have : Group.IsPerfect (spinGroup Q₄) := isPerfect_spinGroup_quadPlus hn3
   have hQ := nondegenerate_polarBilin_quadPlus 4 𝔽₃
   have hrange := range_spinAction_quadPlus (K := 𝔽₃) hn3
@@ -188,7 +192,7 @@ theorem fixedOddFree_spinPlus4 (hC : D4CplxR)
     (Q3MFOD.spin_plus4_sim_of_family (σ * α * σ⁻¹) (Q3MFOD.descAut (σ * α * σ⁻¹))
       (Q3MFOD.descAut_apply (σ * α * σ⁻¹)) hpres)
   have h' := oddCoreIn_fixed_of_sim_spin hF3 hQ hdim hrange hEq
-    (ModelFacts.open_isQuasisimple (isQuasisimple_spinGroup_quadPlus hn3)) hZ2
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_spinGroup_quadPlus hn3)) hZ2
     (fun a hg ha => ha.elim
       (fun ha => oddCoreIn_fixed_conjES_of_sim_involution_n hF3 (by norm_num) hSL hSLZ hQ hEq ha hg)
       (fun ha => hC hEq a hg ha))
@@ -203,7 +207,7 @@ theorem outerFixedOddFree_d4 (hC : D4CplxR) : OuterFixedOddFree .POmegaPlus 4 :=
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .POmegaPlus 4 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .POmegaPlus 4 3 1 Nat.prime_three hFT hadm).1).1⟩
   have hfz := modelFiniteCenterTwoGroup3 .POmegaPlus 4 Nat.prime_three hFT hadm
@@ -231,7 +235,7 @@ theorem autOddFree_d4_of (hD4 : D4OuterAutOddFreeR) {S : Type} [Group S] [Finite
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have hout : AutOddFreeOn S (fun f => f ∉ innSubgroup S) :=
     autOddFreeOn_of_fixed_centralizing _ hZ
       (fun σ hσ hσ2 => outerFixedOddFree_d4 hD4.1 S inferInstance hS σ hσ2 hσ)

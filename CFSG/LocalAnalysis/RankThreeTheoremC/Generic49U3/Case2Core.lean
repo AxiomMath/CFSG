@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2False
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Layer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Cent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Normal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,27 +16,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
 namespace Case2Data
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P T D F : Subgroup Y} {x : Y}
-
-omit [Finite Y] in
-private theorem cc_mem_zOf {z : Y} : z ∈ zOf T ↔ z ∈ T ∧ ∀ g ∈ T, g * z = z * g := by
-  unfold zOf
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  rfl
-
-omit [Finite Y] in
-private theorem cc_conj_mem_centralizer {L : Subgroup Y} {g c : Y}
-    (hg : g ∈ normalizer (L : Set Y)) (hc : c ∈ centralizer (L : Set Y)) :
-    g * c * g⁻¹ ∈ centralizer (L : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hm : g⁻¹ * l * g ∈ (L : Set Y) := by
-    refine (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * l * g)).mpr ?_
-    rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]
-    exact hl
-  have key := hc (g⁻¹ * l * g) hm
-  calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * l := by group
 
 private theorem cc_aux (h : Case2Data p P T D F x) {C : Subgroup Y} (hCle : C ≤ P)
     (hCP : ∀ q ∈ P, ∀ c ∈ C, q * c * q⁻¹ ∈ C) (hCF : ∀ f ∈ F, ∀ c ∈ C, f * c * f⁻¹ ∈ C)
@@ -70,7 +50,7 @@ private theorem cc_aux (h : Case2Data p P T D F x) {C : Subgroup Y} (hCle : C �
         obtain ⟨hzA, hzc⟩ := Subgroup.mem_inf.mp hz
         have hzY : (z : Y) ∈ (C ⊓ T) ⊓ zOf T := by
           refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mp hzA,
-            cc_mem_zOf.mpr ⟨z.2, fun g hg => ?_⟩⟩
+            GL83P3U3RemarkAux.Case2Data3.cc_mem_zOf.mpr ⟨z.2, fun g hg => ?_⟩⟩
           exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hzc ⟨g, hg⟩)
         rw [hK0, Subgroup.mem_bot] at hzY
         rw [Subgroup.mem_bot]
@@ -126,7 +106,7 @@ private theorem cc_aux (h : Case2Data p P T D F x) {C : Subgroup Y} (hCle : C �
     intro f hf
     have hw' := hw f hf
     have hcomm : t * (t⁻¹ * (f * t * f⁻¹)) = (t⁻¹ * (f * t * f⁻¹)) * t :=
-      (cc_mem_zOf.mp hw').2 t ht
+      (GL83P3U3RemarkAux.Case2Data3.cc_mem_zOf.mp hw').2 t ht
     have hfix : f * t * f⁻¹ * t⁻¹ = t⁻¹ * (f * t * f⁻¹) := by
       calc f * t * f⁻¹ * t⁻¹ = t * (t⁻¹ * (f * t * f⁻¹)) * t⁻¹ := by group
         _ = (t⁻¹ * (f * t * f⁻¹)) * t * t⁻¹ := by rw [hcomm]
@@ -181,10 +161,10 @@ theorem centralizer_cases (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : IsC
   refine cc_aux (C := P ⊓ centralizer (L : Set Y)) h inf_le_left ?_ ?_ ?_ ?_
   · intro q hq c hc
     exact Subgroup.mem_inf.mpr ⟨P.mul_mem (P.mul_mem hq (Subgroup.mem_inf.mp hc).1) (P.inv_mem hq),
-      cc_conj_mem_centralizer (hPN hq) (Subgroup.mem_inf.mp hc).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hPN hq) (Subgroup.mem_inf.mp hc).2⟩
   · intro f hf c hc
     exact Subgroup.mem_inf.mpr ⟨h.F_mem_normalizer_P f hf c (Subgroup.mem_inf.mp hc).1,
-      cc_conj_mem_centralizer (h.F_mem_normalizer hL hf) (Subgroup.mem_inf.mp hc).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (h.F_mem_normalizer hL hf) (Subgroup.mem_inf.mp hc).2⟩
   · intro hx
     apply h.not_le_centralizer_x hL
     intro l hl

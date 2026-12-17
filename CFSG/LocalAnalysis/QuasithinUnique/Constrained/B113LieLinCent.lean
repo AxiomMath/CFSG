@@ -118,18 +118,12 @@ theorem radical_conj_mem {d : ℕ} {q : SpecialLinearGroup (Fin n) K}
         flagSpace n K d := stabilizer_mulVec_mem hq' hv
     rw [hr2 _ h1, hqq]
 
-theorem matrix_eq_of_mulVec {M N : Matrix (Fin n) (Fin n) K}
-    (h : ∀ v, M *ᵥ v = N *ᵥ v) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
 theorem radical_sq [CharP K 2] {d : ℕ} {g : SpecialLinearGroup (Fin n) K}
     (hg : g ∈ radical n K d) : g * g = 1 := by
   obtain ⟨hg1, hg2⟩ := hg
   apply Subtype.ext
   change (g : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K) = 1
-  apply matrix_eq_of_mulVec
+  apply matrix_eq_of_forall_mulVec
   intro v
   rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec]
   have h2 := hg2 _ (hg1 v)

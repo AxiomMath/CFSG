@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32A72c
 public import CFSG.Quasithin.H13.L32A774d
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -92,7 +95,7 @@ theorem relIndex_pCoreOf : (pCoreOf 2 L).relIndex L = 168 := by
   obtain ⟨hcard, hsq, -⟩ := h1281.card_sq
   have : IsMulCommutative ↥V := (C.hMod G T L V C.hyp.hyp C.hyp.fsu).1.1
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hs := repV_surjective hLV e (autOn_eq_top_of_hyp1281One h1281)
   have hk : (repV hLV e).ker = (pCoreOf 2 L).subgroupOf L := by
@@ -113,10 +116,10 @@ theorem exists_x3_transv : ∃ x y : G, x ∈ L₁Of L (fsuV1 T V) ∧ x ^ 3 = 1
   have S14 := C.hyp.set14 C.h1222 C.h1332 C.h1334 hV2
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe (v_le_fsuU ha) (v_le_fsuU hb)
+    StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U ha) (L1447.V_le_U hb)
   have hV2' : ∀ a ∈ V, a * a = 1 := fun a ha => by
     rw [← pow_two]
-    exact F7.isElemAbelian_pow_eq_one hUe (v_le_fsuU ha)
+    exact F7.isElemAbelian_pow_eq_one hUe (L1447.V_le_U ha)
   obtain ⟨z, a, b, hz0, hz1, ha, haV, hb, hbV⟩ := S14.exists_basis
   have hzV₂ : z ∈ V₂ := hV2.1 hz0
   have hzV : z ∈ V := (Subgroup.mem_inf.mp hz0).1
@@ -261,14 +264,14 @@ theorem mem_fsuV1_of_conj_mem {w : G} (hw : ∀ k ∈ kz T V, k * w * k⁻¹ ∈
     rw [(Subgroup.mem_centralizer_iff.mp (hKH hk) x hx).symm, mul_inv_cancel_right]
     exact (Subgroup.mem_inf.mp hx).1
   have hDK : kz T V ≤ Subgroup.normalizer (D : Set G) :=
-    le_normalizer_of_conj_mem' fun k₀ hk₀ x hx k hk => by
+    le_normalizer_of_conj fun k₀ hk₀ x hx k hk => by
       rw [show k * (k₀ * x * k₀⁻¹) * k⁻¹ = (k * k₀) * x * (k * k₀)⁻¹ by group]
       exact hx _ (mul_mem hk hk₀)
   by_contra hwV1
   have hne : D ≠ fsuV1 T V := fun h => hwV1 (by
     rw [← h]
     exact hw)
-  have hDU := C.eq_fsuU_of hV1D (hDV.trans fun x hx => v_le_fsuU hx) hDK hne
+  have hDU := C.eq_fsuU_of hV1D (hDV.trans fun x hx => L1447.V_le_U hx) hDK hne
   obtain ⟨u, hu, huV⟩ := C.exists_mem_fsuU C.u0_eq
   exact huV (hDV (by rw [hDU]; exact hu))
 
@@ -287,7 +290,7 @@ theorem kz_comm_of {w : G} (hw : ∀ k ∈ kz T V, k * w * k⁻¹ * w⁻¹ ∈ f
     have hgv : g * v = v * g := (Subgroup.mem_centralizer_iff.mp hgH v hvV1).symm
     have hv2 : v * v = 1 := by
       rw [← pow_two]
-      exact F7.isElemAbelian_pow_eq_one hUe (v_le_fsuU (Subgroup.mem_inf.mp hvV1).1)
+      exact F7.isElemAbelian_pow_eq_one hUe (L1447.V_le_U (Subgroup.mem_inf.mp hvV1).1)
     have e1 : g * w = v * w * g := by rw [hv]; group
     have hg2 : (g * g) * w = w * (g * g) := by
       calc (g * g) * w = g * (g * w) := by group

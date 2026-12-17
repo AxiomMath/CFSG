@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FourExactOuterHN
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
 public import CFSG.RankThree.PartOne.KP.Co3Aut
 public import CFSG.RankThree.PartOne.SPOR.Outer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -23,7 +26,7 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.Open (ordTwistedA)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv exists_conj_or_not_mem_range)
+  exists_conj_or_not_mem_range)
 open CFSG.SeitzReduction.F4Pilot (FixedCentralizerTwoFree)
 open CFSG.SeitzReduction.LinearPilot (FixedCentralizerTwoSmall)
 
@@ -148,7 +151,7 @@ theorem sumSporadicResidual_of_dvd {m f : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide) (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide) (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide) (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide) (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide) (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide) (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide) (by decide)
@@ -156,8 +159,8 @@ theorem sumSporadicResidual_of_dvd {m f : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide) (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide) (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide) (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide) (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide) (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide) (by decide)
   case B => exact gen _ Monster.Existence.card_nativeB (by decide) (by decide)
   case M => exact absurd rfl hs
 
@@ -175,7 +178,7 @@ theorem co1_fixed_card_quotient {S : Type} [Group S] [Finite S] (hS : IsSimpleGr
   obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
   rw [← hcard]
   exact (ComponentClassification.RestrictedStd.Spor.co1LocalComponentsInput_holds S e u
-    (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB).1
+    (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB).1
 
 end Co1
 
@@ -190,7 +193,7 @@ theorem co3_fixed_card_quotient {S : Type} [Group S] [Finite S] (hS : IsSimpleGr
   obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
   rw [← hcard]
   rcases SporadicRefine.co3_involution_component_card ⟨e⟩
-      (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) hB with ⟨-, h⟩ | ⟨-, h⟩
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) hB with ⟨-, h⟩ | ⟨-, h⟩
   · exact .inl h
   · exact .inr h
 
@@ -207,7 +210,7 @@ theorem hn_fixed_card_quotient {S : Type} [Group S] [Finite S] (hS : IsSimpleGro
   · obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     rw [← hcard]
     exact .inl (ComponentClassification.RestrictedStd.Spor.hnLocalComponentsInput_holds S e u
-      (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB)
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB)
   · obtain ⟨φ⟩ := ComponentClassification.RestrictedStd.Spor.hnOuterFixInput S e σ hσ hout
     have hfix : Nat.card (fixedSubgroup σ) = 3628800 := by
       have hfs : fixedSubgroup σ = Sporadic.Schreier.fixSub σ := by
@@ -225,15 +228,6 @@ end HN
 section Co2
 
 
-theorem co2_false_of_fixed_component {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.Carrier .Co2) {σ : MulAut S}
-    (hσ : orderOf σ = 2) {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D) : False := by
-  obtain ⟨u, rfl⟩ :=
-    ComponentClassification.BMCase.inner_of_equiv e RankThree.PartOne.SPOR.allInner_Co2 σ
-  obtain ⟨B, hB, -⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
-  exact Sporadic.Co2Schreier.CTI_Co2_involution_centralizers_have_no_components e u
-    (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
-
 end Co2
 
 section Suz
@@ -248,7 +242,7 @@ theorem suz_fixed_card_quotient {S : Type} [Group S] [Finite S] (hS : IsSimpleGr
   · obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     rw [← hcard]
     exact .inl (Sporadic.SuzOddCore.CTI_Suz_involution_local_components_simple_quotient_order e u
-      (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB)
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB)
   · have hdvd : Nat.card (D ⧸ center D) ∣ Nat.card (fixedSubgroup σ) :=
       (card_quotient_dvd_card _).trans (card_subgroup_dvd_card D)
     rcases SporadicRefine.suz_outer_card_fixedSubgroup e hσ hout with h | h <;> rw [h] at hdvd
@@ -269,12 +263,12 @@ theorem fi22_fixed_card_quotient {S : Type} [Group S] [Finite S] (hS : IsSimpleG
         Nat.card (D ⧸ center D) = 174182400 ∨ Nat.card (D ⧸ center D) = 1451520) := by
   refine ⟨fun hin => ?_, fun hout => ?_⟩
   · obtain ⟨u, rfl⟩ := hin
-    have hu := OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
-    let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)
-    have hB := isComponent_map_mulEquiv φ hD
+    have hu := SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
+    let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)
+    have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
     have eD := D.equivMapOfInjective φ.toMonoidHom φ.injective
     refine ⟨?_, ?_⟩
-    · rw [TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv eD]
+    · rw [card_quotient_center_congr eD]
       exact Sporadic.FischerOddCore.CTI_Fi22_involution_local_components_unitary_quotient_order
         e u hu _ hB
     · rw [Nat.card_congr (Subgroup.centerCongr eD).toEquiv]
@@ -297,7 +291,7 @@ theorem fi23_fixed_card_quotient {S : Type} [Group S] [Finite S] (hS : IsSimpleG
     ComponentClassification.BMCase.inner_of_equiv e Sporadic.FischerOddCore.fi23_mulAut_eq_conj σ
   obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
   rw [← hcard]
-  exact fi23_involution_component_card_quotient e u (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ)
+  exact fi23_involution_component_card_quotient e u (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ)
     B hB
 
 theorem fi23_fixed_not_twoSmall {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
@@ -306,17 +300,17 @@ theorem fi23_fixed_not_twoSmall {S : Type} [Group S] [Finite S] (hS : IsSimpleGr
     (hcard : Nat.card (D ⧸ center D) = 9196830720) : ¬ FixedCentralizerTwoSmall σ D := by
   obtain ⟨u, rfl⟩ :=
     ComponentClassification.BMCase.inner_of_equiv e Sporadic.FischerOddCore.fi23_mulAut_eq_conj σ
-  have hu := OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)
-  have hB := isComponent_map_mulEquiv φ hD
+  have hu := SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
   have hcB : Nat.card (D.map φ.toMonoidHom ⧸ center (D.map φ.toMonoidHom)) = 9196830720 := by
-    rw [← TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv
+    rw [← card_quotient_center_congr
       (D.equivMapOfInjective φ.toMonoidHom φ.injective)]
     exact hcard
   obtain ⟨x, y, hx, hy, hx1, hy1, hxy, hc, hxyu, hBc⟩ :=
     fi23_involution_component_exists_pair e u hu _ hB hcB
   have hmem : ∀ z : S, z * u = u * z → z ∈ fixedSubgroup (MulAut.conj u) := fun z hz => by
-    rw [F4Pilot.fixedSubgroup_conj, mem_centralizer_singleton_iff]
+    rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer, mem_centralizer_singleton_iff]
     exact hz
   refine not_fixedCentralizerTwoSmall_of_pair hx hy hx1 hy1 hxy hc (hmem x ?_) (hmem y ?_)
     (fun d hd => (hBc (φ d) ⟨d, hd, rfl⟩).1) (fun d hd => (hBc (φ d) ⟨d, hd, rfl⟩).2)
@@ -374,7 +368,7 @@ theorem false_of_sporadic_PSU (hMinn : MonsterInnerInput)
     · have h := co1_fixed_card_quotient hS hna e hσ hD
       rw [hc] at h
       norm_num at h
-    · exact co2_false_of_fixed_component hS hna e hσ hD
+    · exact SporadicRefine.false_of_co2_component hS hna e hσ hD
     · rcases co3_fixed_card_quotient hS hna e hσ hD with h | h <;> rw [hc] at h <;> norm_num at h
     · by_cases hσin : σ ∈ (MulAut.conj : S →* MulAut S).range
       · have h := ((fi22_fixed_card_quotient hS hna e hσ hD).1 hσin).1
@@ -396,7 +390,7 @@ theorem false_of_sporadic_PSU (hMinn : MonsterInnerInput)
     · have h := co1_fixed_card_quotient hS hna e hσ hD
       rw [hc] at h
       norm_num at h
-    · exact co2_false_of_fixed_component hS hna e hσ hD
+    · exact SporadicRefine.false_of_co2_component hS hna e hσ hD
     ·
       by_cases hσin : σ ∈ (MulAut.conj : S →* MulAut S).range
       · have h := ((fi22_fixed_card_quotient hS hna e hσ hD).1 hσin).2
@@ -416,7 +410,7 @@ theorem false_of_sporadic_PSU (hMinn : MonsterInnerInput)
       · obtain ⟨u, rfl⟩ := hσin
         obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
         have h := (CTI_Fi24prime_involution_local_components_simple_quotient_divisible_by_eleven
-          e u (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB).1
+          e u (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB).1
         rw [hcard, hc] at h
         norm_num at h
       · exact SporadicRefine.fi24_outer_not_twoFree_of_unitary e hσ hσin hD hc (hout hσin)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.NotationAPI
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedS
 theorem center_K_trivial (N : Notation25 hs) (hsimple : IsSimpleGroup ↥N.K) :
     ∀ x ∈ N.K, (∀ y ∈ N.K, y * x = x * y) → x = 1 := by
   intro x hx hxc
-  obtain ⟨a, b, hab⟩ := exists_noncomm_K N
+  obtain ⟨a, b, hab⟩ := Unc25K1.exists_noncomm_K N
   have hcen : (⟨x, hx⟩ : ↥N.K) ∈ Subgroup.center ↥N.K := by
     rw [Subgroup.mem_center_iff]
     intro y
@@ -43,8 +45,8 @@ theorem K0_inf_SC_eq_bot (N : Notation25 hs)
     exact hZ x hxK0 hxc
   · rw [hK0] at hxK0 hxc
     have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
-    obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hxK0
+      commute_of_commutator_eq_bot hcomm ha hb
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hxK0
     have haK : ∀ w ∈ N.K, w * a = a * w := by
       intro w hw
       have h1 := hxc w (Subgroup.mem_sup_left hw)
@@ -63,11 +65,11 @@ theorem K0_inf_SC_eq_bot (N : Notation25 hs)
       intro w hw
       have h1 := hxc w (Subgroup.mem_sup_right hw)
       simpa using h1
-    have hcK : s * b * s⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hb
+    have hcK : s * b * s⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
     have hcc : ∀ w ∈ N.K, w * (s * b * s⁻¹) = (s * b * s⁻¹) * w := by
       intro w hw
       have hw' : s⁻¹ * w * s ∈ CFSG.conjugate N.K s := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         simpa [mul_assoc] using hw
       have := hbK' _ hw'
       calc w * (s * b * s⁻¹) = s * ((s⁻¹ * w * s) * b) * s⁻¹ := by group
@@ -82,9 +84,9 @@ theorem mem_conj_of_centralizes (N : Notation25 hs)
     (hK0 : N.K0 = N.K ⊔ CFSG.conjugate N.K s₀) (hcomm : ⁅N.K, CFSG.conjugate N.K s₀⁆ = ⊥)
     {y : G} (hy : y ∈ N.K0) (hyc : ∀ w ∈ N.K, w * y = y * w) : y ∈ CFSG.conjugate N.K s₀ := by
   have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+    commute_of_commutator_eq_bot hcomm ha hb
   rw [hK0] at hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hy
   have haK : ∀ w ∈ N.K, w * a = a * w := by
     intro w hw
     have h1 := hyc w hw
@@ -104,7 +106,7 @@ theorem inf_conj_eq_one (N : Notation25 hs)
     (hZ : ∀ x ∈ N.K, (∀ y ∈ N.K, y * x = x * y) → x = 1) {s₀ : G}
     (hcomm : ⁅N.K, CFSG.conjugate N.K s₀⁆ = ⊥) {x : G} (hxK : x ∈ N.K)
     (hxK' : x ∈ CFSG.conjugate N.K s₀) : x = 1 :=
-  hZ x hxK fun _ hw => BenderBranch.commute_of_commutator_eq_bot hcomm hw hxK'
+  hZ x hxK fun _ hw => commute_of_commutator_eq_bot hcomm hw hxK'
 
 theorem conj_eq_or_eq (N : Notation25 hs)
     (hZ : ∀ x ∈ N.K, (∀ y ∈ N.K, y * x = x * y) → x = 1) {s₀ : G}
@@ -122,9 +124,9 @@ theorem conj_eq_or_eq (N : Notation25 hs)
         ⟨t⁻¹, N.S.inv_mem ht⟩
     have hle : CFSG.conjugate N.K t ≤ CFSG.conjugate N.K s₀ := fun y hy =>
       mem_conj_of_centralizes N hZ hK0 hcomm (hle0 hy) fun w hw =>
-        BenderBranch.commute_of_commutator_eq_bot h hw hy
+        commute_of_commutator_eq_bot h hw hy
     exact Subgroup.eq_of_le_of_card_ge hle
-      ((BenderBranch.card_conjugate N.K s₀).le.trans (BenderBranch.card_conjugate N.K t).ge)
+      ((LocalAnalysis.GorensteinLyons.card_conjugate_wc N.K s₀).le.trans (LocalAnalysis.GorensteinLyons.card_conjugate_wc N.K t).ge)
 
 theorem mem_normalizer_of_mem_centerOf (N : Notation25 hs)
     (hZ : ∀ x ∈ N.K, (∀ y ∈ N.K, y * x = x * y) → x = 1) (hy : ∃ y ∈ N.SK, y ≠ 1) :
@@ -139,7 +141,7 @@ theorem mem_normalizer_of_mem_centerOf (N : Notation25 hs)
   · rw [Subgroup.mem_normalizer_iff]
     intro x
     have key : s * x * s⁻¹ ∈ N.K ↔ s * x * s⁻¹ ∈ CFSG.conjugate N.K s⁻¹ := by rw [← h]
-    rw [key, BenderBranch.mem_conjugate_iff]
+    rw [key, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x := by group
     rw [this]
   · exfalso
@@ -149,14 +151,14 @@ theorem mem_normalizer_of_mem_centerOf (N : Notation25 hs)
     have hyK : y ∈ N.K := hySK.2
     have hys : y * s = s * y := hcent y hyS
     have hyL : y ∈ CFSG.conjugate N.K s⁻¹ := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : s⁻¹ * y * s⁻¹⁻¹ = y := by
         calc s⁻¹ * y * s⁻¹⁻¹ = s⁻¹ * (y * s) := by group
           _ = s⁻¹ * (s * y) := by rw [hys]
           _ = y := by group
       rw [this]
       exact hyK
-    exact hZ y hyK fun w hw => BenderBranch.commute_of_commutator_eq_bot h hw hyL
+    exact hZ y hyK fun w hw => commute_of_commutator_eq_bot h hw hyL
 
 theorem exists_inner_e (N : Notation25 hs)
     (hshape : N.K0 = N.K ∨ ∃ s ∈ N.S, CFSG.conjugate N.K s ≠ N.K ∧
@@ -169,13 +171,13 @@ theorem exists_inner_e (N : Notation25 hs)
     rw [h]
     exact huSK.2
   · have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     have hs₀s : s₀ * s = s * s₀ := Subgroup.mem_centralizer_iff.mp hsZ.2 s₀ hs₀S
     have huS : u ∈ N.S := huSK.1
     have huK : u ∈ N.K := huSK.2
     set u' : G := s₀⁻¹ * u * s₀ with hu'
     have hu'K' : u' ∈ CFSG.conjugate N.K s₀ := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : s₀ * u' * s₀⁻¹ = u := by rw [hu']; group
       rw [this]
       exact huK
@@ -186,10 +188,10 @@ theorem exists_inner_e (N : Notation25 hs)
       rw [hK0]
       exact Subgroup.mem_sup_right hu'K'
     · rw [hK0] at hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hx
       have hA : s * a * s⁻¹ = u * a * u⁻¹ := hu a ha
       have hB : s * b * s⁻¹ = u' * b * u'⁻¹ := by
-        have hk : s₀ * b * s₀⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hb
+        have hk : s₀ * b * s₀⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
         have h1 := hu _ hk
         have hcs : s₀⁻¹ * s * s₀ = s := by
           calc s₀⁻¹ * s * s₀ = s₀⁻¹ * (s * s₀) := by group

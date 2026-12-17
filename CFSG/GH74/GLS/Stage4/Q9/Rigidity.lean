@@ -3,6 +3,9 @@ module
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.GroupTheory.GroupAction.CardCommute
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -29,15 +32,6 @@ theorem card_specialLinearGroup_two_nine (hF : Nat.card F = 9) : Nat.card SL(2, 
   rw [Matrix.card_SL_field 2, hq]
   simp [Fin.prod_univ_two]
 
-private theorem card_center_specialLinearGroup_two_le :
-    Nat.card (Subgroup.center SL(2, F)) ≤ 2 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have h := Nat.card_congr
-    (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (R := F) (0 : Fin 2)).toEquiv
-  rw [h]
-  simpa using card_rootsOfUnity F (Fintype.card (Fin 2))
-
 private theorem sl2_nine_hom_trivial_aux (hF : Nat.card F = 9) {H : Type*} [Group H] [Finite H]
     (φ : SL(2, F) →* H) (hH : ¬ 360 ∣ Nat.card H) : φ = 1 := by
   classical
@@ -51,7 +45,7 @@ private theorem sl2_nine_hom_trivial_aux (hF : Nat.card F = 9) {H : Type*} [Grou
     exfalso
     have h1 : Nat.card φ.ker ≤ 2 :=
       (Nat.card_le_card_of_injective (Subgroup.inclusion hNZ)
-        (Subgroup.inclusion_injective hNZ)).trans card_center_specialLinearGroup_two_le
+        (Subgroup.inclusion_injective hNZ)).trans card_center_sl2_le
     have h2 : Nat.card φ.ker * Nat.card φ.range = 720 := by
       rw [← hcardS, ← Subgroup.index_ker, Subgroup.card_mul_index]
     have h0 : 0 < Nat.card φ.ker := Nat.card_pos
@@ -117,19 +111,6 @@ theorem sl2_nine_hom_trivial {K : Type*} [Group K] {F : Type*} [Field F] [Finite
 section Aut
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ}
-
-private theorem card_dvd_of_free {P Y : Type*} [Group P] [MulAction P Y] [Finite P] [Finite Y]
-    (hfree : ∀ (g : P) (y : Y), g • y = y → g = 1) : Nat.card P ∣ Nat.card Y := by
-  classical
-  have := Fintype.ofFinite P
-  have := Fintype.ofFinite Y
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    MulAction.card_eq_sum_card_group_div_card_stabilizer P Y]
-  refine Finset.dvd_sum fun ω _ => ?_
-  have hstab : Fintype.card (MulAction.stabilizer P ω.out) = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    exact ⟨1, fun g => Subtype.ext (hfree g.1 _ g.2)⟩
-  rw [hstab, Nat.div_one]
 
 omit [Finite X] in
 private theorem card_eq_sq_of_not_isCyclic (hp : p.Prime) (hX : Nat.card X ∣ p ^ 2)

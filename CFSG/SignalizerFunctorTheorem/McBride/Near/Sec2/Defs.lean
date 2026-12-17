@@ -64,3 +64,16 @@ structure SemisimpleAction (p : ℕ) (A G : Subgroup Γ) : Prop extends NearAsol
   s0 G S ⊓ sectionCentralizer (s1 G S) (s0 G S)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near
+open CFSG.Open
+open scoped commutatorElement IsMulCommutative
+variable {Γ : Type*} [Group Γ] {p : ℕ} {A : Subgroup Γ} {G : Subgroup Γ}
+
+public theorem SemisimpleAction.coprime_card_of_le (h : SemisimpleAction p A G) {X : Subgroup Γ}
+    (hXG : X ≤ G) : Nat.Coprime p (Nat.card X) :=
+  Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXG) h.nearPSolvable.1
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near

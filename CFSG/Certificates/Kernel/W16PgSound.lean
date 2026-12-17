@@ -11,10 +11,6 @@ namespace CFSG.KC.W16Pg
 open CFSG.EvenSporadicStandard.Fin76b CFSG.EvenSporadicStandard.Fin76b.W16 CFSG.KC.Enum CFSG.KS
   CFSG.KS.Raw
 
-theorem unpack_getElem! {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  unfold unpack
-  rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
-
 theorem pg5_lt (P i : Nat) : pg 5 (mask 5) P i < 32 := by
   have h : mask 5 = 31 := rfl
   unfold pg
@@ -26,7 +22,7 @@ theorem pg5_lt (P i : Nat) : pg 5 (mask 5) P i < 32 := by
 theorem mulE0_eq {ET : Nat → Nat} (hb : BindE ET) {a b : Nat} (ha : a < 32) (hb' : b < 32) :
     mulE0 a b = mulEK ET a b := by
   unfold mulE0 mulEK
-  rw [hb a ha, unpack_getElem! hb']
+  rw [hb a ha, SporSch.unpack_getT hb']
 
 theorem mulC_eq {ET : Nat → Nat} (hb : BindE ET) : mulC = mulCK ET := by
   funext a b
@@ -72,12 +68,12 @@ theorem autCheck_of {ET S : Nat → Nat} (hb : BindE ET) (hS : sgsArr.size = 36)
   simp only [List.all_eq_true, List.any_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq]
   refine ⟨⟨⟨by simp [unpack], fun a ha => ?_⟩, fun a ha b hb' => ?_⟩, fun a ha => ?_⟩
-  · rw [unpack_getElem! ha]
+  · rw [SporSch.unpack_getT ha]
     exact h1 a ha
-  · rw [unpack_getElem! (hlt a ha b hb'), unpack_getElem! ha, unpack_getElem! hb', mulC_eq hb]
+  · rw [SporSch.unpack_getT (hlt a ha b hb'), SporSch.unpack_getT ha, SporSch.unpack_getT hb', mulC_eq hb]
     exact h2 a ha b hb'
   · obtain ⟨b, hb', e⟩ := h3 a ha
-    exact ⟨b, hb', by rw [unpack_getElem! hb']; exact e⟩
+    exact ⟨b, hb', by rw [SporSch.unpack_getT hb']; exact e⟩
 
 end CFSG.KC.W16Pg
 

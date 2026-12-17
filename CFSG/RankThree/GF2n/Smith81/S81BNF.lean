@@ -40,10 +40,4 @@ theorem le_QB_of_sum_mem_E3L [Finite G]
     (stroth_3_5 h34 hX hw (by norm_num) hTac.1 hTac.2).2.2.2
   exact d.le_QB_of_sum_mem hg a5MinuscGeom a5MinuscLine hX hY hD hcard hx hy hx1 hy1 hxy hxy1 hne
 
-private theorem exists_sit_of_isConj {M Q Z : Subgroup G} (H : StrothHyp M Q Z) {z x : G}
-    (hz : z ∈ Z) (hz1 : z ≠ 1) (hzx : IsConj z x) (hM : x ∈ M) (hQ : x ∉ Q) :
-    ∃ X : Subgroup G, Sit M Q Z X x := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hzx
-  exact ⟨_, Sit.of_conj H hz hz1 hM hQ⟩
-
 end CFSG.RankThree.GF2n.Smith81

@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.Sporadic.J2
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
 public import CFSG.RankThree.PartTwo.Sec15.Item15Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -84,7 +86,7 @@ theorem exists_hj_of_sl25'
   have hXtop : X ≠ ⊤ := fun h' => hctx.mem_y2.1.1 (top_le_iff.mp (h' ▸ hXM))
   have hXY : X ∈ scriptY A := ⟨hXtop, hctx.norm_x⟩
   have hXp : Group.IsPerfect ↥X := isPerfect_of_mem_thetaComponentsIn hX
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hX
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hX
   have hθ : Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) = 60 ∧
       CFSG.pPrimeCore 3 ↥X = aschbacherSolvableCore 3 ↥X := by
     rcases hctx.sl25 with he | he
@@ -162,7 +164,7 @@ theorem exists_data156_of_small'
     rcases htype with he | h6
     · obtain ⟨e⟩ := he
       left
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     · right
       rw [card_of_isTripleCover h6, card_alternatingGroup_six]
   have hZ3 : IsPGroup 3 (Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)) := by
@@ -177,7 +179,7 @@ theorem exists_data156_of_small'
         obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
         refine ⟨a, b, fun h => hab ?_⟩
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-      rw [center_eq_bot_of_isSimpleGroup hs hnab]
+      rw [sd_center_eq_bot_of_simple hs hnab]
       exact IsPGroup.of_bot
     · exact IsPGroup.of_card (n := 1) (by rw [h6.1, pow_one])
   have h3 : 3 ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by

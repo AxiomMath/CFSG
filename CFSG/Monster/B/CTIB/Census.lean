@@ -1,31 +1,23 @@
 module
 
 public import CFSG.Monster.B.CTIB.Cosets
-public import CFSG.Monster.B.CTIB.CensusCert
 public import CFSG.Monster.B.CTIB.OrbitList
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3027
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import Certificates.Kernel.BabyMonster.Census
+import Certificates.Kernel.BabyMonster.QMul
 
 public section
 
@@ -139,7 +131,7 @@ theorem vecW_censusAct
 
 theorem Jbar_closure_gs :
     Jbar = Subgroup.closure {(gs 0).unop, (gs 1).unop} := by
-  have h := (pinned_B_max2_full_native_centralizer_and_two_part betaS_explicit iotaS iotaS_beta).1
+  have h := (pinned_B_max2_full_native_centralizer_and_two_part CFSG.Monster.B.betaS_explicit iotaS iotaS_beta).1
   rw [← h, LB, KB, MonoidHom.map_closure, Set.image_pair, Subgroup.unop_closure]
   congr 1
   ext y
@@ -276,7 +268,7 @@ theorem census_hact :
 theorem censusOK_parts :
     (∀ r ∈ censusRecs, OrbitList censusAct 2 censusValid r.1 r.2) ∧
     (censusRecs.map (·.2)).sum = 2 ^ 22 - 1 ∧ chainLt (censusRecs.map (·.1)) = true :=
-  ⟨census_orbitLists, by simp [censusRecs], by simp [censusRecs, chainLt]⟩
+  ⟨CertificateChecks.KernelBM.census_orbitLists, by simp [censusRecs], by simp [censusRecs, chainLt]⟩
 
 theorem census_facts
     {r : ℕ × ℕ} (hr : r ∈ censusRecs) :
@@ -375,7 +367,7 @@ theorem ne_zero_of_mem_census
 theorem squaresOK_parts :
     qmul gArr 1 1 = 0 ∧ qmul gArr 3 3 = 0 ∧ qmul gArr 7 7 = 0 ∧ qmul gArr 17 17 = 2 ^ 22 ∧
       qmul gArr 19 19 = 2 ^ 22 := by
-  have h := squaresOK_eq_true
+  have h := CertificateChecks.KernelBM.squaresOK_true
   simp only [squaresOK, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -388,12 +380,6 @@ theorem psiS_conj_Qs {e y : Sbp} (he : e ∈ Qs) (hy : y ∈ Qs) : psiS (e⁻¹ 
   rw [psiS_mul (Qs.mul_mem (Qs.inv_mem he) hy) he, psiS_mul (Qs.inv_mem he) hy, psiS_inv he,
     add_comm (psiS e), add_assoc, ZModModule.add_self, add_zero]
 
-theorem sq_mem {z : Sbp} (hz : z ∈ Qs) : z * z = 1 ∨ z * z = xs := by
-  rcases eq_of_psiS_eq (Qs.mul_mem hz hz) Qs.one_mem
-      (by rw [psiS_mul hz hz, psiS_one, ZModModule.add_self]) with h | h
-  · exact .inl h
-  · exact .inr (by rw [h, mul_one])
-
 theorem xs_mul_sq {u : Sbp} (hu : u ∈ Qs) : xs * u * (xs * u) = u * u := by
   calc xs * u * (xs * u) = xs * (u * xs) * u := by group
     _ = xs * (xs * u) * u := by rw [xs_comm hu]
@@ -404,7 +390,7 @@ theorem sq_eq_of_mem_jOrbit
     y * y = z * z := by
   obtain ⟨g, hg, hyg⟩ := h
   have hc : g⁻¹ * (z * z) * g = z * z := by
-    rcases sq_mem hz with h1 | h1 <;> rw [h1]
+    rcases mul_self_mem hz with h1 | h1 <;> rw [h1]
     · group
     · exact conj_xs hg
   have hu := conj_mem_Qs hg hz

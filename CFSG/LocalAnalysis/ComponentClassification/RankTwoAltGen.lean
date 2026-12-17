@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenY
 public import CFSG.Timmesfeld.Bridge.StrongEmbedding
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -64,19 +65,6 @@ section Thm33
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem commute_of_sq_eq_one' {E : Subgroup X} (hE2 : ∀ x ∈ E, x ^ 2 = 1) {a b : X} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have hab := hE2 _ (mul_mem ha hb)
-  have ha2 := hE2 a ha
-  have hb2 := hE2 b hb
-  rw [sq] at hab ha2 hb2
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha2
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb2
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_left hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hai, hbi]
-
 open CFSG.ComponentClassification.AschbacherStrongEmbedding CFSG.ShultStronglyClosedTI in
 theorem fusionStronglyEmbedded_of_four
     (hs : IsSimpleGroup X) {E : Subgroup X} (hE2 : ∀ x ∈ E, x ^ 2 = 1) (hE4 : Nat.card E = 4)
@@ -123,7 +111,7 @@ theorem fusionStronglyEmbedded_of_four
     have hEK : E ≤ K := hhull ▸ le_top
     have hel : IsElemAbelian 2 (E.subgroupOf K) := by
       refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => Subtype.ext ?_⟩
-      · exact commute_of_sq_eq_one' hE2 a.2 b.2
+      · exact Sol76.Sig.comm_of_sq_eq_one_aux hE2 a.2 b.2
       · rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
         exact hE2 _ ha
     have hcard : Nat.card (E.subgroupOf K) = 2 ^ 2 := by
@@ -157,7 +145,7 @@ theorem conj_rootLast_mem_iff_of
     x * Φ (rootLast n) * x⁻¹ ∈ Φ.range ⊔ centralizer (Φ.range : Set G) ↔
       x ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := by
   have hzY : Φ (rootLast n) ∈ Φ.range ⊔ centralizer (Φ.range : Set G) :=
-    mem_sup_left ⟨rootLast n, rfl⟩
+    Subgroup.mem_sup_left ⟨rootLast n, rfl⟩
   constructor
   · intro hw
     have hw2 : x * Φ (rootLast n) * x⁻¹ * (x * Φ (rootLast n) * x⁻¹) = 1 := by
@@ -188,7 +176,7 @@ theorem conj_rootLast_mem_iff_of
           (Φ β)⁻¹ * (Φ β * Φ (rootLast n) * (Φ β)⁻¹) * x := by group
         _ = (Φ β)⁻¹ * (x * Φ (rootLast n) * x⁻¹) * x := by rw [h1]
         _ = (Φ β)⁻¹ * x * Φ (rootLast n) := by group
-    have h2 := mul_mem (mem_sup_left ⟨β, rfl⟩ : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G))
+    have h2 := mul_mem (Subgroup.mem_sup_left ⟨β, rfl⟩ : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G))
       (s.centralizer_rootLast_le_of hN hc)
     rwa [mul_inv_cancel_left] at h2
   · intro hx
@@ -200,7 +188,7 @@ theorem conj_typeTwo_mem_iff_of (hF2 : TypeTwoFusionAt Φ) (hF3 : TypeTwoCentral
     x * Φ π * x⁻¹ ∈ Φ.range ⊔ centralizer (Φ.range : Set G) ↔
       x ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := by
   obtain ⟨hπ2, hπ1⟩ := mul_self_of_cycleType_two_four hπ
-  have heY : Φ π ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := mem_sup_left ⟨π, rfl⟩
+  have heY : Φ π ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := Subgroup.mem_sup_left ⟨π, rfl⟩
   constructor
   · intro hw
     have hw2 : x * Φ π * x⁻¹ * (x * Φ π * x⁻¹) = 1 := by
@@ -218,7 +206,7 @@ theorem conj_typeTwo_mem_iff_of (hF2 : TypeTwoFusionAt Φ) (hF3 : TypeTwoCentral
       calc Φ π * ((Φ β)⁻¹ * x) = (Φ β)⁻¹ * (Φ β * Φ π * (Φ β)⁻¹) * x := by group
         _ = (Φ β)⁻¹ * (x * Φ π * x⁻¹) * x := by rw [h1]
         _ = (Φ β)⁻¹ * x * Φ π := by group
-    have h2 := mul_mem (mem_sup_left ⟨β, rfl⟩ : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G))
+    have h2 := mul_mem (Subgroup.mem_sup_left ⟨β, rfl⟩ : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G))
       (hF3 π hπ hc)
     rwa [mul_inv_cancel_left] at h2
   · intro hx
@@ -321,7 +309,7 @@ theorem rankTwoX_eq_of
         rootLast_ne_one
       rw [← hβ, map_mul, map_mul, map_inv]
       have h1 := s.conj_rootLast_mem_iff_of hN hF ((h : G)⁻¹ * Φ β)
-      have hβY : Φ β ∈ Yp := mem_sup_left ⟨β, rfl⟩
+      have hβY : Φ β ∈ Yp := Subgroup.mem_sup_left ⟨β, rfl⟩
       have h2 : (h : G)⁻¹ * (Φ β * Φ (rootLast n) * (Φ β)⁻¹) * h =
           (h : G)⁻¹ * Φ β * Φ (rootLast n) * ((h : G)⁻¹ * Φ β)⁻¹ := by group
       rw [h2, h1]

@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.AtT
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.Iso
 public import CFSG.GF2Type.Smith1979.W4AsSel
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -82,7 +83,7 @@ theorem Rbar_ne_Lbar (T : TriData S g) (H : Hyp4 S g) (i : Fin 3) :
       _ = eb T.σ j * s := by group
   have hodd : Odd (Nat.card (S7.Obar S)) := by
     rw [S7.card_Obar]
-    exact S5.odd_card_timmesfeldOddCore S.Mbar
+    exact W4O83.odd_card_timmesfeldOddCore S.Mbar
   exact T.e_ne_one j (S5.eq_one_of_mem_of_commute H hodd (T.basis.eb_mem j) hcent)
 
 theorem four_le_finrank_Vt (T : TriData S g) (H : Hyp4 S g) (i : Fin 3) :

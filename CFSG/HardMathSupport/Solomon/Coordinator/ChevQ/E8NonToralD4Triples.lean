@@ -13,13 +13,6 @@ section Transport
 
 variable {τ : Tag}
 
-theorem rootReflection_smul_conj (t : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    rootReflection (t • v) = t * rootReflection v * t⁻¹ := by
-  by_cases hv : IsRoot τ v
-  · exact rootReflection_smul_root t hv
-  · have htv : ¬ IsRoot τ (t • v) := fun h => hv (by simpa using IsRoot.smul h t⁻¹)
-    simp only [rootReflection, dite_eq_right hv, dite_eq_right htv, mul_one, mul_inv_cancel]
-
 private theorem conj_pow_smul (t w' : WeylGroup τ) (n : ℕ) (x : Fin τ.rank → ℤ) :
     (t * w' * t⁻¹) ^ n • (t • x) = t • (w' ^ n • x) := by
   rw [conj_pow, mul_smul, mul_smul, inv_smul_smul]
@@ -36,8 +29,8 @@ theorem tripleRefl_conj (t w' : WeylGroup τ) (x : Fin τ.rank → ℤ) :
   have h1 := conj_pow_smul t w' 1 x
   rw [pow_one, pow_one] at h1
   unfold tripleRefl
-  rw [h1, conj_pow_smul, rootReflection_smul_conj t x, rootReflection_smul_conj t (w' • x),
-    rootReflection_smul_conj t (w' ^ 2 • x)]
+  rw [h1, conj_pow_smul, StandardType.TableCRes.rootReflection_smul_all t x, StandardType.TableCRes.rootReflection_smul_all t (w' • x),
+    StandardType.TableCRes.rootReflection_smul_all t (w' ^ 2 • x)]
   group
 
 private theorem prod_map_conj {G α : Type*} [Group G] (t : G) (f : α → G) (l : List α) :

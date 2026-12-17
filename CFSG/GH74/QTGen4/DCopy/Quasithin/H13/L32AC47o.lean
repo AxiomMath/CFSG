@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC47o
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC47m
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -89,7 +92,7 @@ theorem false_of_d310Two_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h13
   have hMp : autIH (fsuV1 T V) I H (conjClosure K T) = autIH (fsuV1 T V) I H K := by rw [hK₀]
 
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
-  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := slThree_isSimple
+  have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hS' : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := ((cStarEquiv K).symm.trans φ).isSimpleGroup
   have hne : autIH (fsuV1 T V) I H K ≠ ⊥ := by
     rw [autIH_eq_map hF hKH]
@@ -97,7 +100,7 @@ theorem false_of_d310Two_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h13
   obtain ⟨e3⟩ := nonempty_mulEquiv_quotient_autI hF hIU hS' hne
   have hcard : Nat.card ↥(autIH (fsuV1 T V) I H K) = 168 := by
     rw [← Nat.card_congr e3.toEquiv, Nat.card_congr ((cStarEquiv K).symm.trans φ).toEquiv,
-      card_sl32]
+      E9P2.FinL3.card_sl3]
   have h8 := relIndex_eq_eight_of_d310Two h3 hcard
   obtain ⟨y, hy3, hcube, hyL⟩ := exists_cube_of_comm_F4 h1222 h1332 h1334 S hF hHeq hcomm hIU
 

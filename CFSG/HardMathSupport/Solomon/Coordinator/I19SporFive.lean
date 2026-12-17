@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10Red
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -26,10 +27,10 @@ set_option linter.unusedSectionVars false
 
 theorem sporadicTwoBalanceFive_of_vacuous {name : TauCeti.SporadicName}
     (hname : name ∈ vacuousNames5) : SporadicTwoBalanceFive name := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro S _ _ hS hnab he
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnab
   refine i19s_vacuous Nat.prime_five (by norm_num) hcen (hOut S hS hnab name he) fun h => ?_
   have hq : 5 ^ 2 ∣ Nat.card (NativeSporadic.Carrier name) := by
     rw [← Nat.card_congr (he.some.trans (hbr name).some.symm).toEquiv]
@@ -47,7 +48,7 @@ theorem sporadicTwoBalanceFive_of_vacuous {name : TauCeti.SporadicName}
 
 theorem localTwoBalanceSporadicFive_of_open_names (hOne : SporadicOneParts)
     (hopen : ∀ name ∈ openNames5, SporadicTwoBalanceFive name) : LocalTwoBalanceSporadicFive := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro name hne
   have hcls : SporadicOnePair name 5 ∨ name = .Co2 ∨ name ∈ vacuousNames5 ∨

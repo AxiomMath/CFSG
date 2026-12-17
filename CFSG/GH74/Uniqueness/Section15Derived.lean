@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.Section15Defs
 public import CFSG.GH74.Uniqueness.Section128Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,18 +41,6 @@ theorem Mo_isPGroup (F : Facts15 M n L D K J Mo V) : IsPGroup 2 Mo :=
 theorem Mo_le_V (F : Facts15 M n L D K J Mo V) : Mo ≤ V :=
   F.V_max Mo F.Mo_le_M F.Mo_normal F.Mo_isPGroup
 
-theorem eq_one_of_mem_odd {H : Subgroup X} (hH : Odd (Nat.card H)) {x : X} (hx : x ∈ H)
-    (hx2 : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [pow_two])
-  have h2 : orderOf x ∣ Nat.card H := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : ↥H)
-    rwa [Subgroup.orderOf_mk] at this
-  have h3 : orderOf x ∣ Nat.gcd 2 (Nat.card H) := Nat.dvd_gcd h1 h2
-  have h4 : Nat.gcd 2 (Nat.card H) = 1 :=
-    (Nat.coprime_two_left.mpr hH)
-  rw [h4, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
-
 theorem J_comm (F : Facts15 M n L D K J Mo V) {j : X} (hj : j ∈ J) {l : X} (hl : l ∈ L) :
     j * l = l * j := by
   rw [F.J_eq] at hj
@@ -69,7 +60,7 @@ theorem eq_one_of_mem_Mo_D (F : Facts15 M n L D K J Mo V) {x : X} (hxMo : x ∈ 
   have hxK : x ∈ K := by
     rw [F.K_eq]
     exact mem_inf.mpr ⟨hxD, F.Mo_le_L hxMo⟩
-  exact eq_one_of_mem_odd F.odd_card_K hxK (F.Mo_sq x hxMo)
+  exact eq_one_of_mul_self_of_odd F.odd_card_K hxK (F.Mo_sq x hxMo)
 
 theorem D_conj_L (F : Facts15 M n L D K J Mo V) {d : X} (hd : d ∈ D) {l : X} (hl : l ∈ L) :
     d * l * d⁻¹ ∈ L := (mem_normalizer_iff.mp (F.D_le_N hd) l).mp hl
@@ -151,7 +142,7 @@ theorem card_C0_dvd [Finite X] (F : Facts15 M n L D K J Mo V) :
       have := F.C0_conj (inv_mem (F.D_le hd)) hx
       have e : d⁻¹ * (d * x * d⁻¹) * d⁻¹⁻¹ = x := by group
       rwa [e] at this
-  have h1 := Sec128.card_sup_mul_card_inf_of_le_normalizer hDN
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hDN
   rw [F.C0_inf_D] at h1
   have hsupM : centralizer (Mo : Set X) ⊔ D ≤ M := sup_le F.cent_Mo_le F.D_le
   have h2 : Nat.card ↥(centralizer (Mo : Set X) ⊔ D) ∣ Nat.card M :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NLem14325e
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Quasithin.H13.L32NLem14325d
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Assembly.Subnormal_2
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Open CFSG.Blueprint
 namespace L14325
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-theorem exists_eq_two_pow_mul_three_pow {n i j : ℕ} (h : n ∣ 2 ^ i * 3 ^ j) :
-    ∃ a b : ℕ, n = 2 ^ a * 3 ^ b := by
-  obtain ⟨y, z, hy, hz, rfl⟩ := Nat.dvd_mul.mp h
-  obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hy
-  obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hz
-  exact ⟨a, b, rfl⟩
 
 theorem prime_dvd_of_perfect {X : Subgroup Γ} (hX1 : X ≠ ⊥) (hXp : ⁅X, X⁆ = X) {i j p : ℕ}
     (hp : p.Prime) (hdvd : Nat.card X ∣ 2 ^ i * 3 ^ j * p) :
@@ -39,11 +34,11 @@ omit [Finite Γ] in
 theorem mem_of_subnormal_of_dvd {X Y : Subgroup Γ} (hXY : IsSubnormal X Y) {p : ℕ}
     (hp : p.Prime) (hpX : p ∣ Nat.card X) (hpY : ¬ p ^ 2 ∣ Nat.card Y) {y : Γ} (hy : y ∈ Y)
     (hyp : y ^ p = 1) : y ∈ X := by
-  refine mem_of_subnormal_of_pow_eq_one hXY hp ?_ hy (k := 1) (by rwa [pow_one])
+  refine ClassicalInvolution.Q3.isSubnormal_mem_of_pow_eq_one hXY hp ?_ hy (k := 1) (by rwa [pow_one])
   intro hd
   apply hpY
   have hmul := Subgroup.relIndex_mul_card (H := X) (K := Y)
-  rw [inf_eq_left.mpr (le_of_isSubnormal hXY)] at hmul
+  rw [inf_eq_left.mpr (IsSubnormal.le hXY)] at hmul
   rw [← hmul, pow_two]
   exact Nat.mul_dvd_mul hd hpX
 
@@ -141,7 +136,7 @@ theorem not_case_iii (h1332 : Stmt13_3_2) (h1352 : A6.Stmt13_5_2) (h1381 : Stmt1
   obtain ⟨X, hXsub, hX1, hXp, hX60⟩ := C.exists_comp_img h1332 h1352 h1381 h36 h39 hPH hP1 hPp
     (fun X hXsub hX1 hXp hmaps => by
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 5
-        (hfive X (le_of_isSubnormal hXsub) hX1 hXp)
+        (hfive X (IsSubnormal.le hXsub) hX1 hXp)
       have hy5 : (y : D.V ≃ₗ[ZMod 2] D.V) ^ (5 ^ 1) = 1 := by
         have := pow_orderOf_eq_one (y : D.V ≃ₗ[ZMod 2] D.V)
         rwa [Subgroup.orderOf_coe, hy, ← pow_one 5] at this
@@ -149,9 +144,9 @@ theorem not_case_iii (h1332 : Stmt13_3_2) (h1352 : A6.Stmt13_5_2) (h1381 : Stmt1
         rw [← Subgroup.orderOf_coe, h, orderOf_one] at hy
         omega
       exact C.not_maps_of_five hd hy5 hy1 fun w hw => hmaps _ y.2 w hw)
-  have h5X := hfive X (le_of_isSubnormal hXsub) hX1 hXp
+  have h5X := hfive X (IsSubnormal.le hXsub) hX1 hXp
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 5 h5X
-  have hyH : (y : D.V ≃ₗ[ZMod 2] D.V) ∈ Hd := le_of_isSubnormal hXsub y.2
+  have hyH : (y : D.V ≃ₗ[ZMod 2] D.V) ∈ Hd := IsSubnormal.le hXsub y.2
   set N := Subgroup.normalClosure ({⟨y, hyH⟩} : Set ↥Hd) with hN
   have hNX : N.map Hd.subtype ≤ X := by
     rw [Subgroup.map_le_iff_le_comap, hN, Subgroup.normalClosure, Subgroup.closure_le]

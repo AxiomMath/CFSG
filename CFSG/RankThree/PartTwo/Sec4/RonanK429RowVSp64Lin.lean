@@ -59,13 +59,13 @@ theorem exists_common_eigenvector [IsAlgClosed L] {ι : Type*} [Fintype ι] [Dec
   set E := LinearMap.ker (Matrix.toLin' (B - μ • 1)) with hE
   have hinv : ∀ y ∈ E, Matrix.toLin' A y ∈ E := by
     intro y hy
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
     have hc : (B - μ • 1) * A = A * (B - μ • 1) := by
       rw [sub_mul, mul_sub, ← hAB, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
         Matrix.mul_one]
-    rw [Matrix.toLin'_apply, mulVec_mulVec, hc, ← mulVec_mulVec, hy, mulVec_zero]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hc, ← mulVec_mulVec, hy, mulVec_zero]
   have hvE : v ∈ E := by
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, sub_mulVec, hBv, smul_mulVec, one_mulVec,
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, hBv, smul_mulVec, one_mulVec,
       sub_self]
   have hne : E ≠ ⊥ := fun h => hv (by rw [h] at hvE; exact (Submodule.mem_bot L).mp hvE)
   have : Nontrivial E := Submodule.nontrivial_iff_ne_bot.mpr hne
@@ -74,11 +74,11 @@ theorem exists_common_eigenvector [IsAlgClosed L] {ι : Type*} [Fintype ι] [Dec
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
   have hAy : A *ᵥ (y : ι → L) = c • (y : ι → L) := by
     have := congrArg Subtype.val hy.1
-    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hy0 : (y : ι → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
   have hBy : B *ᵥ (y : ι → L) = μ • (y : ι → L) := by
     have h := y.2
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, sub_mulVec, smul_mulVec, one_mulVec,
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, smul_mulVec, one_mulVec,
       sub_eq_zero] at h
     exact h
   exact ⟨c, y, hy0, hBy, hAy⟩
@@ -122,10 +122,10 @@ theorem exists_eigenvalue_ne_one_of_pow_seven [IsAlgClosed L] (h7ne : (7 : L) �
   set W := LinearMap.ker (Matrix.toLin' Q) with hW
   have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
     intro y hy
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
   have hmem : (B - 1) *ᵥ u ∈ W := by
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, h7, sub_self, zero_mulVec]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, h7, sub_self, zero_mulVec]
   have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
   have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -133,7 +133,7 @@ theorem exists_eigenvalue_ne_one_of_pow_seven [IsAlgClosed L] (h7ne : (7 : L) �
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
   have hBy : B *ᵥ (y : ι → L) = μ • (y : ι → L) := by
     have := congrArg Subtype.val hy.1
-    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hy0 : (y : ι → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
   refine ⟨μ, y, hy0, hBy, ?_⟩
   rintro rfl
@@ -149,7 +149,7 @@ theorem exists_eigenvalue_ne_one_of_pow_seven [IsAlgClosed L] (h7ne : (7 : L) �
       hpow, hpow, hpow, h1, one_mulVec, show (7 : L) = 1 + 1 + 1 + 1 + 1 + 1 + 1 by norm_num,
       add_smul, add_smul, add_smul, add_smul, add_smul, add_smul, one_smul]
   have hy' := y.2
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
   exact hy0 ((smul_eq_zero.mp hy').resolve_left h7ne)
 
 theorem sp_trivial_or_regular_of_commute_pow_seven [IsAlgClosed L] [CharP L 2]
@@ -303,7 +303,7 @@ theorem sp_trivial_or_regular_of_commute_pow_seven [IsAlgClosed L] [CharP L 2]
     · simpa [hvec] using hw'₂
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlaminj vec fun i => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨hvecB i, hvec0 i⟩
   set I := Finset.univ.filter (fun k => y k = c) with hI
   set I' := Finset.univ.filter (fun k => y k = c') with hI'

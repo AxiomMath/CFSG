@@ -4,6 +4,8 @@ public import CFSG.Monster.B.TwoA.Fischer.CertSeedInputs
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 set_option maxRecDepth 400000
 
@@ -40,9 +42,9 @@ theorem four_eq : ((List.range 4).all fun k => (List.range 78).all fun i =>
       (fourColArr[k]!)[i]! == labelCoord ((indCandidate (fourGen k))[basisPt i]!)) =
     ((List.range 4).all fun k => (List.range 78).all fun i =>
       (fourColArr[k]!)[i]! == labelCoord (candF (fourGen k) (basisPt i))) := by
-  apply all_range_congr
+  apply CFSG.all_range_congr
   intro k hk
-  apply all_range_congr
+  apply CFSG.all_range_congr
   intro i hi
   rw [cand_get (fourGen_lt k hk) (basisPt_lt i hi)]
 

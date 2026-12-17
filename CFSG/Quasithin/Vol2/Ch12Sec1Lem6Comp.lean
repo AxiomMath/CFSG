@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Lv
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -27,27 +33,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1
 namespace Sec1216Lv
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {X Y : Subgroup G} (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : G}
-    (hg : g ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  have hN : X ≤ Subgroup.normalizer (Y : Set G) := fun x hx => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [hXY x hx y hy, mul_inv_cancel_right]
-      exact hy
-    · intro hy
-      have h2 : x * y * x⁻¹ = y := mul_left_cancel (a := x) (by rw [hXY x hx _ hy]; group)
-      exact h2 ▸ hy
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right X Y hN] at hg
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg
-  exact ⟨x, hx, y, hy, rfl⟩
-
-theorem cComp_of_isComponentIn [Finite G] {K H : Subgroup G} (hK : IsComponentIn K H) :
-    K ∈ cComp H := by
-  have h2 := map_subtype_mem_cComp (mem_cComp_top_of_isComponent hK.2)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hK.1] at h2
 
 namespace Setting
 
@@ -110,7 +95,7 @@ theorem pairing_eq_zero {c : G} (hc : c ∈ V₂)
     hKV.trans (S.ctx.V₁_le.trans S.ctx.V_le_T₁)
   have hTK : T ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (K : Set G) := by
     intro t ht
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have haV : a ∈ V₁ := hKV ha
     have htaV : t * a * t⁻¹ ∈ V₁ := (Subgroup.mem_normalizer_iff.mp ht.2 a).mp haV
     refine (hK _ htaV).mpr ?_
@@ -119,7 +104,7 @@ theorem pairing_eq_zero {c : G} (hc : c ∈ V₂)
     show KGH91.pairing S.C₁ S.C₂ (t * a * t⁻¹) c = 0
     rw [h1]
     exact (hK a haV).mp ha
-  obtain ⟨a, haK, ha1, haC⟩ := Sec1215.exists_ne_one_mem_centralizer hT₁2 hKT hTK hK1
+  obtain ⟨a, haK, ha1, haC⟩ := exists_ne_one_mem_centralizer hT₁2 hKT hTK hK1
   have hav : a ∈ Subgroup.zpowers v := by
     rw [← S.ctx.hv]
     exact ⟨hKV haK, haC⟩
@@ -134,28 +119,28 @@ theorem mem_sup_U₂ {z : G} (hz : z ∈ V)
   have hz' : z ∈ V₁ ⊔ V₂ := by
     rw [S.ctx.hyp.sup]
     exact hz
-  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha c hc => S.comm_V₁_V ha (S.ctx.V₂_le hc)) hz'
   have hcT : ∀ t ∈ T ⊓ Subgroup.normalizer (V₁ : Set G), t * c * t⁻¹ = c := by
     intro t ht
     have h1 : (t * a * t⁻¹) * (t * c * t⁻¹) = a * c := by
       rw [← hzT t ht]
       group
-    exact (Sec1212.decomp_unique S.ctx.hyp.inf
+    exact (tcpr_unique S.ctx.hyp.inf
       ((Subgroup.mem_normalizer_iff.mp ht.2 a).mp ha)
       (S.ctx.conj_V₂ (S.ctx.T₁_le_NL ht) ht.2 hc) ha hc h1).2
   exact Subgroup.mul_mem_sup ha ⟨hc, S.pairing_eq_zero hc hcT⟩
 
 theorem mem_zpowers_of_mem_sup {x : G} (hx : x ∈ V₁ ⊔ S.ctx.U₂)
     (hxl : ∀ l ∈ Sec1216Lv.lv L v, l * x * l⁻¹ = x) : x ∈ Subgroup.zpowers v := by
-  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha c hc => S.comm_V₁_V ha (S.ctx.U₂_le_V hc)) hx
   have hfix : ∀ l ∈ Sec1216Lv.lv L v, l * a * l⁻¹ = a ∧ l * c * l⁻¹ = c := by
     intro l hl
     have h1 : (l * a * l⁻¹) * (l * c * l⁻¹) = a * c := by
       rw [← hxl l hl]
       group
-    exact Sec1212.decomp_unique S.ctx.hyp.inf
+    exact tcpr_unique S.ctx.hyp.inf
       ((Subgroup.mem_normalizer_iff.mp (S.ctx.hyp.norm₁ (lv_le_L L v hl)) a).mp ha)
       (S.lv_conj_mem_U₂ hl hc).1 ha hc.1 h1
   have hc1 : c = 1 := S.eq_one_of_fixed hc fun l hl => (hfix l hl).2
@@ -189,12 +174,12 @@ theorem lem1216Comp_of (hlist : Lemma115_3_List) (h37 : Vol2Native.A37ForSQTKCat
     exact hTL.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hyp.le).mp hn)
   have hV1 : V ≠ ⊥ := fun h => S.ctx.v_ne_one (Subgroup.mem_bot.mp (h ▸ S.ctx.v_mem_V))
   obtain ⟨z, hzV, hz1, hzc⟩ :=
-    Sec1215.exists_ne_one_mem_centralizer hyp.sylow.1 S.ctx.V_le_T hTV hV1
+    exists_ne_one_mem_centralizer hyp.sylow.1 S.ctx.V_le_T hTV hV1
   have hz2 : z ^ 2 = 1 := S.ctx.hVe.2 z hzV
   have hzo : orderOf z = 2 := orderOf_eq_prime hz2 hz1
   have hzU : z ∈ V₁ ⊔ S.ctx.U₂ := S.mem_sup_U₂ hzV fun t ht => by
     rw [Subgroup.mem_centralizer_iff.mp hzc t ht.1, mul_inv_cancel_right]
-  obtain ⟨M', hM', hCM'⟩ := exists_maxTwoLocal_ge (I4.isTwoLocal_centralizer hzo)
+  obtain ⟨M', hM', hCM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (I4.isTwoLocal_centralizer hzo)
   have hB : IsPGroup 2 (Subgroup.zpowers v) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, S.ctx.orderOf_v, pow_one])
   have hB1 : Subgroup.zpowers v ≠ ⊥ := by
@@ -230,7 +215,7 @@ theorem lem1216Comp_of (hlist : Lemma115_3_List) (h37 : Vol2Native.A37ForSQTKCat
       calc K = ⁅K, Subgroup.zpowers z⁆ := hKz.symm
         _ ≤ ⁅K, Kv⁆ := Subgroup.commutator_mono le_rfl hzKv
         _ ≤ pCoreOf 2 K := h1.trans inf_le_left
-    exact ne_bot_of_mem_cComp hK' (Sec1216Lv.eq_bot_of_perfect_two (perfect_of_mem_cComp hK')
+    exact ne_bot_of_mem_cComp hK' (eq_bot_of_perfect_two (perfect_of_mem_cComp hK')
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le h2))
   subst hKKv
   have hq : CFSG.IsQuasisimple ↥K := BenderBranch.isQuasisimple_of_isComponentIn hK
@@ -243,12 +228,12 @@ theorem lem1216Comp_of (hlist : Lemma115_3_List) (h37 : Vol2Native.A37ForSQTKCat
   have hUT : V₁ ⊔ S.ctx.U₂ ≤ T₁ := sup_le (S.ctx.V₁_le.trans S.ctx.V_le_T₁)
     (S.ctx.U₂_le_V.trans S.ctx.V_le_T₁)
   refine hinsp G K z hq hcases v y V₁ S.ctx.U₂ (T₁ ⊓ K) hvK S.ctx.v_ne_one S.ctx.v_mem_V₁
-    (Sec1216Gen.isElemAbelian_of_le S.ctx.hVe (sup_le S.ctx.V₁_le S.ctx.U₂_le_V))
+    (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le S.ctx.hVe (sup_le S.ctx.V₁_le S.ctx.U₂_le_V))
     (le_bot_iff.mp ((inf_le_inf_left V₁ S.ctx.U₂_le).trans S.ctx.hyp.inf.le)) S.sixteen_le_card_V₁
     S.eight_le_card_U₂ (fun x hx hxK => S.mem_zpowers_of_mem_sup hx fun l hl => ?_)
-    (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK') hSyl)
+    (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK') hSyl)
     (le_inf hUT (hUlv.trans hlvKv)) (inf_le_left.trans inf_le_right)
-    (fun t ht => Sec121Swap.mem_normalizer_of_conj_mem fun c hc => S.T₁_conj_mem_U₂ ht.1 hc)
+    (fun t ht => mem_normalizer_of_forall_conj_mem fun c hc => S.T₁_conj_mem_U₂ ht.1 hc)
     (hlvKv hylv) hy7 (S.ctx.hyp.norm₁ (lv_le_L L v hylv))
   rw [Subgroup.mem_centralizer_iff.mp hxK l (hlvKv hl), mul_inv_cancel_right]
 

@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -49,41 +51,17 @@ open CFSG.PSL3Four.Native
 open CFSG.KC.HeAutK (cntR)
 open CFSG.KLie.CT (andB orB notB anyN)
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem bv_le (b : Bool) : bv b ≤ 1 := by cases b <;> decide
 
 theorem bv_eq_one {b : Bool} : bv b = 1 ↔ b = true := by cases b <;> decide
 
-theorem anyN_iff {N : Nat} {f : Nat → Bool} : anyN N f = true ↔ ∃ i < N, f i = true := by
-  induction N with
-  | zero => exact ⟨fun h => absurd h Bool.false_ne_true, fun ⟨_, hi, _⟩ => absurd hi (by omega)⟩
-  | succ N ih =>
-    change CFSG.KLie.CT.orB (f N) (anyN N f) = true ↔ _
-    rw [CFSG.KC.L34KSnd.orB_iff, ih]
-    constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨N, by omega, h⟩
-      · exact ⟨i, by omega, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact Or.inr ⟨i, hi, h⟩
-      · exact Or.inl h
-
 theorem cntR_zero (f : Nat → Bool) (lo : Nat) : cntR f lo 0 = 0 := rfl
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem cntR_succ (f : Nat → Bool) (lo k : Nat) :
     cntR f lo (k + 1) = cntR f lo k + bv (f (lo + k)) := by
   have e : cntR f lo (k + 1) = strictN (cntR f lo k) fun a =>
       Nat.add a (Bool.rec (motive := fun _ => Nat) 0 1 (f (Nat.add lo k))) := rfl
-  rw [e, strictN_eq]
+  rw [e, CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem cntR_shift (f : Nat → Bool) (lo : Nat) :
@@ -124,13 +102,13 @@ theorem curRun_succ (len lo c e : Nat) :
 
 theorem curRun_of_zero {len lo c e : Nat} (h0 : f lo = 0) :
     curRun f J (len + 1) lo c e = curRun f J len (lo + 1) c e := by
-  rw [curRun_succ, strictB_eq, h0]
+  rw [curRun_succ, CFSG.KS.PF.strictB_eqP, h0]
   rfl
 
 theorem curRun_of_ne {len lo c e : Nat} (h0 : f lo ≠ 0) :
     curRun f J (len + 1) lo c e = CFSG.KLie.CT.andB (CFSG.KLie.CT.andB (Nat.blt (f lo) 32) (Nat.beq (J c) (32 * lo + f lo)))
       (curRun f J len (lo + 1) (c + 1) e) := by
-  rw [curRun_succ, strictB_eq]
+  rw [curRun_succ, CFSG.KS.PF.strictB_eqP]
   generalize f lo = v at h0 ⊢
   cases v with
   | zero => exact absurd rfl h0
@@ -156,8 +134,8 @@ theorem curRun_listed : ∀ len lo c e, curRun f J len lo c e = true → Listed 
       · rw [cntR_shift, ih.cnt P hP, h0, hP]
         exact Nat.zero_add _
     · rw [curRun_of_ne h0] at h
-      obtain ⟨h1, h2⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-      obtain ⟨hv, hJ⟩ := CFSG.KC.L34KSnd.andB_iff.1 h1
+      obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 h
+      obtain ⟨hv, hJ⟩ := SortTree.andB_true_iff.1 h1
       have hv : f lo < 32 := Nat.blt_eq.mp hv
       have hJ : J c = 32 * lo + f lo := Nat.eq_of_beq_eq_true hJ
       have ih := curRun_listed len (lo + 1) (c + 1) e h2
@@ -211,7 +189,7 @@ theorem conjPt_iff {x a e : Nat} (hx : canonK n w (mask w) (n * w) x = true)
     (ha : canonK n w (mask w) (n * w) a = true) (he : canonK n w (mask w) (n * w) e = true) :
     conjPt n w x a e = true ↔
       comp n (unpack n w x) (unpack n w a) = comp n (unpack n w e) (unpack n w x) := by
-  rw [CFSG.KC.L34KSnd.comp_unpack' hx ha, CFSG.KC.L34KSnd.comp_unpack' he hx]
+  rw [KD.LQT.HO.comp_unp hx ha, KD.LQT.HO.comp_unp he hx]
   unfold conjPt
   rw [CFSG.KS.Raw.Orb.allN_iff]
   constructor
@@ -224,7 +202,7 @@ theorem conjPt_iff {x a e : Nat} (hx : canonK n w (mask w) (n * w) x = true)
   · intro h i hi
     have h' : (unpack n w (pcomp n w (mask w) x a))[i]! =
         (unpack n w (pcomp n w (mask w) e x))[i]! := congrArg (fun t : Tab => t[i]!) h
-    rw [unpack_get' hi, unpack_get' hi, CFSG.KC.L34KSnd.pg_pcomp' hx hi,
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi, CFSG.KC.L34KSnd.pg_pcomp' hx hi,
       CFSG.KC.L34KSnd.pg_pcomp' he hi] at h'
     exact Nat.beq_eq.mpr h'
 
@@ -234,7 +212,7 @@ theorem inPts_iff {N : Nat} {P : Nat → Nat} {x a : Nat} (hx : canonK n w (mask
     inPts n w N P x a = true ↔
       ∃ j < N, comp n (unpack n w x) (unpack n w a) = comp n (unpack n w (P j)) (unpack n w x) := by
   unfold inPts
-  rw [anyN_iff]
+  rw [O8.PA.ctAnyN_iff]
   exact exists_congr fun j => ⟨fun ⟨hj, h⟩ => ⟨hj, (conjPt_iff hx ha (hP j hj)).1 h⟩,
     fun ⟨hj, h⟩ => ⟨hj, (conjPt_iff hx ha (hP j hj)).2 h⟩⟩
 
@@ -242,8 +220,8 @@ theorem pairPt_iff {u v x : Nat} (hu : u < n) (hv : v < n) :
     pairPt w u v x = true ↔ ((unpack n w x)[u]! = u ∨ (unpack n w x)[u]! = v) ∧
       ((unpack n w x)[v]! = u ∨ (unpack n w x)[v]! = v) := by
   unfold pairPt
-  rw [unpack_get' hu, unpack_get' hv, CFSG.KC.L34KSnd.andB_iff, CFSG.KC.L34KSnd.orB_iff,
-    CFSG.KC.L34KSnd.orB_iff, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq]
+  rw [SporSch.unpack_getT hu, SporSch.unpack_getT hv, SortTree.andB_true_iff, Sporadic.Co1.Module.Odd.orB73,
+    Sporadic.Co1.Module.Odd.orB73, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq]
 
 theorem o3Pt_iff {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
     o3Pt n w (pidn n w) x = true ↔ unpack n w x ≠ idTab n ∧
@@ -251,11 +229,11 @@ theorem o3Pt_iff {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
   have hsz := CFSG.KC.L34KSnd.canon_sz hx
   have hxx := canonK_pcomp hx hx
   have hb : Nat.beq x (pidn n w) = false ↔ x ≠ pidn n w :=
-    ⟨fun h e => by rw [e, Nat.beq_refl] at h; exact Bool.noConfusion h, beq_false⟩
+    ⟨fun h e => by rw [e, Nat.beq_refl] at h; exact Bool.noConfusion h, nbeqF⟩
   unfold o3Pt
-  rw [CFSG.KC.L34KSnd.andB_iff, CFSG.KC.L34KSnd.notB_iff, hb,
-    CFSG.KC.L34KSnd.comp_unpack' hx hx, CFSG.KC.L34KSnd.comp_unpack' hx hxx,
-    CFSG.KC.L34KSnd.idTab_unpack' hsz, CFSG.KS.Raw.Orb.allN_iff]
+  rw [SortTree.andB_true_iff, U45.notB45, hb,
+    KD.LQT.HO.comp_unp hx hx, KD.LQT.HO.comp_unp hx hxx,
+    PEnum.idTab_unpack hsz, CFSG.KS.Raw.Orb.allN_iff]
   refine and_congr ⟨fun h e => h (CFSG.KC.L34KSnd.unpack_inj' hx
     (CFSG.KC.L34KSnd.canon_pidn hsz) e), fun h e => h (by rw [e])⟩ ⟨fun h => ?_, fun h i hi => ?_⟩
   · have e : pcomp n w (mask w) x (pcomp n w (mask w) x x) = pidn n w :=
@@ -266,7 +244,7 @@ theorem o3Pt_iff {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
           exact Nat.beq_eq.mp (h i hi)
     rw [e]
   · have h' := congrArg (fun t : Tab => t[i]!) h
-    rw [unpack_get' hi, unpack_get' hi, CFSG.KC.L34KSnd.pg_pcomp' hx hi,
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi, CFSG.KC.L34KSnd.pg_pcomp' hx hi,
       CFSG.KC.L34KSnd.pg_pcomp' hx hi, CFSG.KC.L34KSnd.pg_pidn' hsz hi] at h'
     exact Nat.beq_eq.mpr h'
 
@@ -274,7 +252,7 @@ theorem nfixK_eq (x : Nat) :
     nfixK n w x = cntR (fun p => (unpack n w x)[p]! == p) 0 n := by
   unfold nfixK
   refine cntR_congr 0 n fun i hi => ?_
-  rw [Nat.zero_add, unpack_get' hi]
+  rw [Nat.zero_add, SporSch.unpack_getT hi]
   cases h : Nat.beq (pg w (mask w) x i) i
   · exact (beq_eq_false_iff_ne.2 (Nat.ne_of_beq_eq_false h)).symm
   · exact (beq_iff_eq.2 (Nat.eq_of_beq_eq_true h)).symm
@@ -284,7 +262,7 @@ theorem o3Cat_le (n w e x : Nat) : o3Cat n w e x ≤ 4 := by
   cases o3Pt n w e x
   · exact Nat.zero_le _
   · dsimp only
-    rw [strictN_eq]
+    rw [CFSG.KS.PF.strictN_eqP]
     generalize nfixK n w x = f
     cases Nat.beq f 0 <;> cases Nat.beq f 6 <;> cases Nat.beq f 12 <;> decide
 
@@ -298,14 +276,14 @@ theorem o3Cat_spec (n w e x : Nat) :
   · dsimp only
     simp
   · dsimp only
-    rw [strictN_eq]
+    rw [CFSG.KS.PF.strictN_eqP]
     generalize nfixK n w x = f
     rcases (by omega : f = 0 ∨ f = 6 ∨ f = 12 ∨ (f ≠ 0 ∧ f ≠ 6 ∧ f ≠ 12)) with
       rfl | rfl | rfl | ⟨h0, h6, h12⟩
     · decide
     · decide
     · decide
-    · rw [beq_false h0, beq_false h6, beq_false h12]
+    · rw [nbeqF h0, nbeqF h6, nbeqF h12]
       simp [h0, h6, h12]
 
 theorem normCode_bits (n w AN : Nat) (AP : Nat → Nat) (a b z u v e x : Nat) :

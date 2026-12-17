@@ -3,6 +3,7 @@ module
 import Certificates.Kernel.Direct.C9301
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -24,7 +25,7 @@ theorem certificate9301 : (∀ (d : Perm (Fin 4)), (∀ i, (d * d) i ≠ i) → 
       ∃ v : Perm (Fin 6), (r * (v * r * v⁻¹)) * (r * (v * r * v⁻¹)) = 1 ∧ r * (v * r * v⁻¹) ≠ 1)
     ∧ (∀ (r : Perm (Fin 7)), r * r = 1 → r ≠ 1 →
       ∃ v : Perm (Fin 7), (r * (v * r * v⁻¹)) * (r * (v * r * v⁻¹)) = 1 ∧ r * (v * r * v⁻¹) ≠ 1) :=
-  ⟨exists_commuting_odd_check, exists_conj_involution_four, exists_conj_involution_five,
+  ⟨CFSG.exists_commuting_odd, exists_conj_involution_four, exists_conj_involution_five,
     exists_conj_involution_six, exists_conj_involution_seven⟩
 
 end Certificates

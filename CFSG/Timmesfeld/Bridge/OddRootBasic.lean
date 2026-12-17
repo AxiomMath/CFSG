@@ -4,6 +4,8 @@ import CFSG.Timmesfeld.Bridge.Asc72RootSet
 import CFSG.Timmesfeld.Bridge.OddLocalQd
 public import CFSG.Timmesfeld.Bridge.OddLocalDefs
 public import CFSG.Timmesfeld.Bridge.OddTranspBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,12 +92,12 @@ theorem commute_conj_of_two_pow (hD : IsOddTransp D) {w y : G} (hw : w * w = 1) 
       _ = w * y * w * y := by rw [hw, mul_one]
       _ = (w * y) * (w * y) := by group
   have hord : orderOf (w * c) = orderOf (y * (w * y * w⁻¹)) := by
-    rw [hw_c, hyy', ← hconj, orderOf_conj_eq]
+    rw [hw_c, hyy', ← hconj, Monster.GMS.orderOf_conj_aux]
   have hsq : (w * c) * (w * c) = 1 := by
     rw [← pow_two]
     exact (orderOf_dvd_iff_pow_eq_one).mp (by rwa [← hord] at hdvd2)
   have hcomm : Commute w c :=
-    (commute_iff_mul_sq_eq_one hw hc2).mpr (by rw [pow_two]; exact hsq)
+    (commute_iff_sq_eq_one hw hc2).mpr (by rw [pow_two]; exact hsq)
   simpa [hc] using hcomm
 
 theorem map_rootGen_conj (hN : IsNormalSet D) (g d x : G) :

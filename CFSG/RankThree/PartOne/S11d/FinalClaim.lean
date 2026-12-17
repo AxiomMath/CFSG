@@ -53,6 +53,8 @@ public import Certificates.Certificate78
 public import Certificates.Certificate79
 public import Certificates.Certificate80
 public import Certificates.Certificate81
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,7 +71,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem isTransv_of_data {A : Subgroup G} {d g : G} (hdA : d ∈ A) (hgd : g * d * g⁻¹ = d)
     (hge : ∀ e ∈ A, g * e * g⁻¹ * e⁻¹ ∈ zpowers d) : Transv.IsTransv A d g where
   norm := by
-    refine mem_normalizer_of_conj_subset fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     have := hge e he
     have h2 : g * e * g⁻¹ = (g * e * g⁻¹ * e⁻¹) * e := by group
     rw [h2]
@@ -129,7 +131,7 @@ theorem exists_type_element (h112 : InSec11Two) (hKF : KF128Rank1)
   have sitj : Sit p A c L f d := h.sit.replace_a hij hi
   obtain ⟨R, hR⟩ := h115 G p A c L f d sitj h.rank
   obtain ⟨K', hK'mem, hE', hALK', -, hcK'⟩ :=
-    h114 G p A c L f d sitj f (mem_sup_left (mem_zpowers f)) hf1 R hR
+    h114 G p A c L f d sitj f (Subgroup.mem_sup_left (mem_zpowers f)) hf1 R hR
   obtain ⟨hAK', sit''⟩ := h.sit.swap h112 hij hi hK'mem hALK' hcK'
   have hK'F : K' ∈ thetaComponentFamily p A :=
     mem_thetaComponentFamily_iff.mpr ⟨f, hfA, hf1, hK'mem.2⟩
@@ -197,9 +199,9 @@ theorem exists_type_element (h112 : InSec11Two) (hKF : KF128Rank1)
   have hvp' : (Nat.card ↥K').factorization p = n := by
     obtain ⟨SL, hSL, -, -, hASL, hyL, -, -⟩ := h.sylow_L
     have hEa' : inSubgroup perfectResidual (L ⊓ centralizer ({a} : Set G)) ≤
-        centralizer ({a} : Set G) := (inSubgroup_perfectResidual_le _).trans inf_le_right
+        centralizer ({a} : Set G) := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
     have hEL' : inSubgroup perfectResidual (L ⊓ centralizer ({a} : Set G)) ≤ L :=
-      (inSubgroup_perfectResidual_le _).trans inf_le_left
+      (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hSL' : CFSG.ABGLocalTools.IsSylowOf p (zpowers y) L := by
       rw [hyL]
       exact hSL
@@ -231,7 +233,7 @@ theorem exists_type_element (h112 : InSec11Two) (hKF : KF128Rank1)
   set H : Subgroup G := inSubgroup perfectResidual (L ⊓ centralizer ({a} : Set G)) ⊓
     centralizer ({d} : Set G) with hH
   have hEL : inSubgroup perfectResidual (L ⊓ centralizer ({a} : Set G)) ≤ L :=
-    (inSubgroup_perfectResidual_le _).trans inf_le_left
+    (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hHcyc : ∀ P : Subgroup G, P ≤ H → IsPGroup p P → IsCyclic P := fun P hPH hPp =>
     isCyclic_of_pRank_le_one hp h.p_ne_two (hPH.trans (inf_le_left.trans hEL)) hPp h.rank.le
   have hyH : y ^ p ∈ H := ⟨hyE, mem_centralizer_singleton_iff.mpr (h.zeta_comm hdA).symm⟩
@@ -241,7 +243,7 @@ theorem exists_type_element (h112 : InSec11Two) (hKF : KF128Rank1)
   obtain ⟨g, hgH, hgz⟩ := exists_conj_zpowers_eq hp hHcyc hyH hxH ⟨_, h.orderOf_zeta⟩
     (pElement_pow hp hx'p p) (by rw [h.orderOf_zeta, hordx])
   have hgL : g ∈ L := hEL hgH.1
-  have hga : g * a = a * g := mem_centralizer_singleton_iff.mp ((inSubgroup_perfectResidual_le _
+  have hga : g * a = a * g := mem_centralizer_singleton_iff.mp ((FieldFix.inSubgroup_perfectResidual_le_self _
     hgH.1).2)
   have hgd : g * d = d * g := mem_centralizer_singleton_iff.mp hgH.2
   have hgc : g * c = c * g := h.sit.comm_c_L hgL
@@ -264,7 +266,7 @@ theorem exists_type_element (h112 : InSec11Two) (hKF : KF128Rank1)
     rw [← hs]
     exact (((Commute.refl g₀).pow_right p).zpow_right s).eq
   have horder : orderOf g₀ = p ^ n := by
-    have := CFSG.RankThree.PGroups.orderOf_inv_mul_mul g⁻¹ x'
+    have := orderOf_conj_inv g⁻¹ x'
     simpa [hord'] using this
   have hx'f : x' * f = f * x' := mem_centralizer_singleton_iff.mp (hK'C hx'K)
   refine ⟨g₀, hg₀T, hcommζ, horder, by rw [← hzg]; exact mem_zpowers _, ?_, ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Vol2.Ch10SecC9Comp
 public import CFSG.Quasithin.Vol2.Ch10SecC9U
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,7 +53,7 @@ theorem centralizer_le_of_mem (hyp : Hyp10 G T L I) (h1026 : Stmt10_2_6) {X : Su
     (hzc : fsuL0 T L ⊔ T1 T L ≤ Subgroup.centralizer ({z} : Set G)) :
     Subgroup.centralizer (X : Set G) ≤ fsuM T L :=
   (Subgroup.centralizer_le (by simpa using hzX)).trans
-    (le_fsuM_of_le hyp h1026 hzc (pCoreOf_centralizer_ne_bot hz1 hz2))
+    (le_fsuM_of_le hyp h1026 hzc (H13.kzPCoreCentralizerNeBot_kz3 hz1 hz2))
 
 theorem conjClosure_eq_of_lt {X J : Subgroup G} (hJ : J ∈ cComp X) (hLJ : L ≤ J)
     (hLs : ¬ Group.IsSolvable ↥L) : conjClosure L J = J := by

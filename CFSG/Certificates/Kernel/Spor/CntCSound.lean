@@ -22,7 +22,7 @@ private theorem cntC3_eq (n w : Nat) (LR TR : Nat → Nat) (DP : List Nat) (k0 :
       if commK n w DP [trK n (Nat.mul n w) LR TR 2 k2, trK n (Nat.mul n w) LR TR 1 k1,
         trK n (Nat.mul n w) LR TR 0 k0] = true then 1 else 0 := by
   unfold cntC3
-  simp only [strictN_val]
+  simp only [QMdlK.strictN_q]
   refine (Tab.foldUp_add _ (fun k1 _ s => ?_) 0).trans (Nat.zero_add _)
   exact Tab.foldUp_add (fun k2 => if commK n w DP [trK n (Nat.mul n w) LR TR 2 k2,
     trK n (Nat.mul n w) LR TR 1 k1, trK n (Nat.mul n w) LR TR 0 k0] = true then 1 else 0)
@@ -36,7 +36,7 @@ private theorem commK_eq {n w : Nat} {Ws : List Nat} (hW : Cnt3P.RangeL n w Ws) 
   | g :: DP, hD => by
     change bAnd(allN n (fun i => Nat.beq (evRK w Ws (pg w (mask w) g i))
       (pg w (mask w) g (evRK w Ws i))), commK n w DP Ws) = _
-    rw [Cnt3P.bAnd_and, commK_eq hW (fun V hV => hD V (List.mem_cons_of_mem _ hV))]
+    rw [KC.C690.gcBA, commK_eq hW (fun V hV => hD V (List.mem_cons_of_mem _ hV))]
     simp only [CFSG.Sporadic.SmallOddCore.commW, List.map_cons, List.all_cons]
     congr 1
     apply Bool.eq_iff_iff.2
@@ -45,7 +45,7 @@ private theorem commK_eq {n w : Nat} {Ws : List Nat} (hW : Cnt3P.RangeL n w Ws) 
     have hg := hD g List.mem_cons_self i hi
     have e1 := Cnt3P.evRK_eq hW _ hg
     have e2 := Cnt3P.evRK_eq hW i hi
-    rw [Raw.Orb.unpack_get hi, ← e1.1, ← e2.1, Raw.Orb.unpack_get e2.2]
+    rw [unpack_getT hi, ← e1.1, ← e2.1, unpack_getT e2.2]
     simp only [beq_iff_eq]
     exact ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl _⟩
 
@@ -73,7 +73,7 @@ theorem cntC3_sound {n w kS BP : Nat} {PS PSI LR TR TRI CS : Nat → Nat}
   have hgs : ∀ g ∈ DP.map (Raw.unpack n w), ∀ i < n, g[i]! < n := by
     intro g hg i hi
     obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hg
-    rw [Raw.Orb.unpack_get hi]
+    rw [unpack_getT hi]
     exact hD' d hd i hi
   have hs := fun i (hi : i < 3) => (Cnt3P.lev_agree hb hp hl hi).1
   rw [Cnt3P.countW_blocks, hs 0 (by norm_num), hs 1 (by norm_num), hs 2 (by norm_num), sumN_eq,

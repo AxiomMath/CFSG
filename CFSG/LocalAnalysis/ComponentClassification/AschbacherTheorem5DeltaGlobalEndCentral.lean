@@ -3,6 +3,7 @@ module
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEnd
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalTwelve
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ}
 
 omit [Finite G] in
 theorem isElemAbelian_bot {X : Type*} [Group X] : IsElemAbelian 2 (⊥ : Subgroup X) := by
-  exact CFSG.Open.isElemAbelian_bot _
+  exact LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux _
 
 theorem conj_le_sup_zStar_of_wclZ (hC : Counterexample G D r Abar) {a : Fin r}
     (d : DeltaDatum D Abar a)
@@ -116,7 +117,7 @@ theorem barA_inf_centralizer_le_of_comm (hC : Counterexample G D r Abar) {a : Fi
   have hu2 : orderOf u = 2 := orderOf_eq_prime ((isElemAbelian_omegaOne hT).2 u hu) hu1
   rw [← BarTools.bar_inf_centralizer (core_le_preimage D _) (EndHyp.U_le_H hC hu) hu2]
   refine bar_mono D (inf_le_inf_left _ ?_)
-  exact centralizer_le_conj hC a d.g (twoElt_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu)
+  exact centralizer_le_conj hC a d.g (Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu)
     hu1 (EndHyp.U_le_L hu)
 
 theorem end_of_6_4_central (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalResults)

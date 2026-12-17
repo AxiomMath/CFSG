@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.BorelExponent.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -30,20 +32,6 @@ theorem ofFn_pow_prod_mul_ofFn_pow_prod : ∀ {n : ℕ} (c : Fin n → G),
     rw [← ih, pow_add, mul_assoc, ← mul_assoc _ (c 0 ^ f 0), hP.eq]
     simp only [mul_assoc]
 
-theorem ofFn_prod_eq_apply_of_eq_one : ∀ {n : ℕ} (f : Fin n → G) (i : Fin n),
-    (∀ j, j ≠ i → f j = 1) → (List.ofFn f).prod = f i
-  | 0, _, i, _ => i.elim0
-  | n + 1, f, i, hf => by
-    rw [List.ofFn_succ, List.prod_cons]
-    rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩
-    · rw [List.prod_eq_one, mul_one]
-      intro x hx
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hx
-      exact hf _ (Fin.succ_ne_zero j)
-    · rw [hf 0 (Fin.succ_ne_zero i).symm, one_mul]
-      exact ofFn_prod_eq_apply_of_eq_one (fun j => f j.succ) i fun j hj =>
-        hf _ fun h => hj (Fin.succ_injective _ h)
-
 end Products
 
 section Closure
@@ -61,7 +49,7 @@ theorem exists_ofFn_pow_eq_of_mem_closure_range {n : ℕ} {c : Fin n → G}
     | mem x hx =>
       obtain ⟨i, rfl⟩ := hx
       refine ⟨fun j => if j = i then 1 else 0, ?_⟩
-      rw [ofFn_prod_eq_apply_of_eq_one _ i]
+      rw [list_prod_ofFn_eq_of_ne_one _ i]
       · simp
       · intro j hj
         simp [hj]
@@ -109,10 +97,6 @@ end Closure
 section Lifts
 
 variable {E J : Type*} [Group E] [Group J]
-
-private theorem commutatorElement_mul_left_of_central {x y w : E}
-    (h : ⁅y, w⁆ ∈ Subgroup.center E) : ⁅x * y, w⁆ = ⁅y, w⁆ * ⁅x, w⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, Subgroup.mem_center_iff.1 h x, mul_inv_cancel_right]
 
 private theorem commutatorElement_mul_center_left {x z w : E} (hz : z ∈ Subgroup.center E) :
     ⁅x * z, w⁆ = ⁅x, w⁆ := by

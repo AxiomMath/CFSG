@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryIsometry
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -86,14 +87,6 @@ theorem l212in_suConj_coe (hK : Nat.card K = (r ^ f) ^ 2) (B : Uid (unitaryInvol
     (g : StatedSU n (r ^ f) K) :
     ((l212in_suConj hK B g : StatedSU n (r ^ f) K) : GL (Fin n) K) =
       (B : GL (Fin n) K) * g * (B : GL (Fin n) K)⁻¹ := rfl
-
-omit [Finite K] in
-theorem l212in_conj_scalar (B : GL (Fin n) K) (c : Kˣ) :
-    B * GeneralLinearGroup.scalar (Fin n) c * B⁻¹ = GeneralLinearGroup.scalar (Fin n) c := by
-  have h : GeneralLinearGroup.scalar (Fin n) c ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c, rfl⟩
-  rw [Subgroup.mem_center_iff.1 h B, mul_inv_cancel_right]
 
 theorem l212in_suConj_map (hK : Nat.card K = (r ^ f) ^ 2) (B : Uid (unitaryInvolution K r f) n) :
     ((StatedScalars (Fin n) K).subgroupOf (StatedSU n (r ^ f) K)).map

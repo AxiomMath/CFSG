@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Existence.TwoPoint.GraphAssembly
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +37,7 @@ theorem three_iv_of
     rw [hα2, orderOf_one] at h4
     exact absurd h4 (by norm_num)
   have hnc : ¬ IsConj a (α * β) := fun h => by
-    rw [← orderOf_eq_of_isConj h, ha] at h4
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h, ha] at h4
     exact absurd h4 (by norm_num)
   set b := (α * β) ^ 2 with hb
   have hβi : β⁻¹ = β := inv_eq_self_of_isConj ha hβ
@@ -119,7 +120,7 @@ theorem ncard_short_triangles (hG : GMSF1Type d₀ a z₀) {α β : G} (hα : Is
   have hc := commute_of_isConj_mul ha hα hβ hαβ
   have hne1 : ∀ {y : G}, IsConj a y → y ≠ 1 := fun {y} hy h => by
     rw [h] at hy
-    have := orderOf_eq_of_isConj hy
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hy
     rw [ha, orderOf_one] at this
     exact absurd this (by norm_num)
   have hne : α ≠ β := fun h => hne1 hαβ (by rw [h, hβ2])
@@ -158,7 +159,7 @@ theorem ncard_long_triangles
   have hβ2 : β * β = 1 := mul_self_of_isConj ha hβ
   have hne1 : ∀ {y : G}, IsConj a y → y ≠ 1 := fun {y} hy h => by
     rw [h] at hy
-    have := orderOf_eq_of_isConj hy
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hy
     rw [ha, orderOf_one] at this
     exact absurd this (by norm_num)
   have hne : α ≠ β := fun h => hne1 hαβ (by rw [h, hβ2])
@@ -278,7 +279,7 @@ theorem isShortTriangle_mul (ha : orderOf a = 2) {α β : G} (hα : IsConj a α)
   have hβ2 : β * β = 1 := mul_self_of_isConj ha hβ
   have hne1 : ∀ {y : G}, IsConj a y → y ≠ 1 := fun {y} hy h => by
     rw [h] at hy
-    have := orderOf_eq_of_isConj hy
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hy
     rw [ha, orderOf_one] at this
     exact absurd this (by norm_num)
   have hne : α ≠ β := fun h => hne1 hαβ (by rw [h, hβ2])
@@ -306,7 +307,7 @@ theorem isLongTriangle_of_mem_orbit (ha : orderOf a = 2) {α β γ : G} (hα : I
   have hβ2 : β * β = 1 := mul_self_of_isConj ha hβ
   have hne1 : ∀ {y : G}, IsConj a y → y ≠ 1 := fun {y} hy h => by
     rw [h] at hy
-    have := orderOf_eq_of_isConj hy
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hy
     rw [ha, orderOf_one] at this
     exact absurd this (by norm_num)
   have hne : α ≠ β := fun h => hne1 hαβ (by rw [h, hβ2])
@@ -373,7 +374,7 @@ theorem two_triangle_orbits
   have hy' : y ∈ conjSet g s := ⟨β, hβs, hgβ⟩
   have hya : a ≠ y := fun h => by
     rw [← h] at hay
-    have := orderOf_eq_of_isConj hay
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hay
     rw [ha, orderOf_eq_one_iff.2 (mul_self_of_isConj ha (IsConj.refl a))] at this
     exact absurd this (by norm_num)
   obtain ⟨γ', hγ's, hγ'a, hγ'y, he⟩ := eq_insert_of_isTriangle hs' ha' hy' hya
@@ -386,7 +387,7 @@ theorem two_triangle_orbits
     rcases hab with h | h | h
     · exact absurd (mul_left_cancel (h.trans (mul_one a).symm)) (fun e => by
         rw [e] at hyA
-        have := orderOf_eq_of_isConj hyA
+        have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hyA
         rw [ha, orderOf_one] at this
         exact absurd this (by norm_num))
     · exact absurd (mul_right_cancel (h.trans (one_mul y).symm)) (fun e => by
@@ -444,7 +445,7 @@ theorem isTwoAGraphData_of_tables
       ncard_long_triangles I hG hα hβ hαβ⟩) h4c h4d
   intro α β hα hβ h
   have h4B := (nineClass_even 3).1 (hb (classIndex 6))
-  exact three_iv_of I hG hα hβ ((orderOf_eq_of_isConj h).trans h4B.2.1)
+  exact three_iv_of I hG hα hβ ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h).trans h4B.2.1)
     (h4B.2.2.trans (isConj_pow_of_isConj h 2).symm)
 
 end CFSG.Monster.Existence

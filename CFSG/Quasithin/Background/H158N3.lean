@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Basic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 

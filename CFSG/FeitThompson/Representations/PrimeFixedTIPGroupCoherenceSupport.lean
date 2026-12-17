@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Representations.PrimeFixedTICentralSectionSetup
 public import CFSG.FeitThompson.Representations.PrimeTILocalTransporterTISet
 public import CFSG.FeitThompson.Representations.CentralPrimeOrientedProjection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,21 +19,9 @@ open Subgroup Pointwise
 
 variable {G : Type*} [Group G] {L : Subgroup G}
 
-theorem subgroupOf_map_subtype_self (X : Subgroup ↥L) : (X.map L.subtype).subgroupOf L = X := by
-  ext x; simp [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-
 theorem map_subtype_inf (X Y : Subgroup ↥L) :
     (X ⊓ Y).map L.subtype = X.map L.subtype ⊓ Y.map L.subtype :=
   Subgroup.map_inf X Y L.subtype (Subgroup.subtype_injective L)
-
-theorem map_subtype_eq_bot_iff {X : Subgroup ↥L} : X.map L.subtype = ⊥ ↔ X = ⊥ :=
-  Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective L)
-
-theorem isCyclic_map_subtype {X : Subgroup ↥L} (hX : IsCyclic ↥X) :
-    IsCyclic ↥(X.map L.subtype) :=
-  isCyclic_of_surjective
-    (X.equivMapOfInjective L.subtype (Subgroup.subtype_injective L)).toMonoidHom
-    (X.equivMapOfInjective L.subtype (Subgroup.subtype_injective L)).surjective
 
 theorem not_isMulCommutative_map_subtype {X : Subgroup ↥L} (hX : ¬ IsMulCommutative ↥X) :
     ¬ IsMulCommutative ↥(X.map L.subtype) := by
@@ -108,20 +98,6 @@ theorem map_subtype_inf_centralizer_singleton (X : Subgroup ↥L) (x : ↥L) :
     refine ⟨z, ⟨hzX, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_)⟩, rfl⟩
     exact Subgroup.mem_centralizer_singleton_iff.1 hzc
 
-theorem subgroupOf_le_of_le_map {X : Subgroup ↥L} {Z : Subgroup G} (hZ : Z ≤ X.map L.subtype) :
-    Z.subgroupOf L ≤ X := by
-  intro z hz
-  obtain ⟨y, hy, hyz⟩ := hZ (Subgroup.mem_subgroupOf.1 hz)
-  exact (Subtype.ext hyz : y = z) ▸ hy
-
-theorem subgroupOf_ne_bot_of_ne_bot {Z : Subgroup G} (hZL : Z ≤ L) (hZ : Z ≠ ⊥) :
-    Z.subgroupOf L ≠ ⊥ := by
-  intro hc
-  refine hZ (le_bot_iff.1 fun z hz => ?_)
-  have hmem : (⟨z, hZL hz⟩ : ↥L) ∈ Z.subgroupOf L := Subgroup.mem_subgroupOf.2 hz
-  rw [hc, Subgroup.mem_bot] at hmem
-  exact Subgroup.mem_bot.2 (congrArg (fun w : ↥L => (w : G)) hmem)
-
 theorem subgroupOf_le_centralizer {X : Subgroup ↥L} {Z : Subgroup G}
     (hZ : Z ≤ Subgroup.centralizer ((X.map L.subtype : Subgroup G) : Set G)) :
     Z.subgroupOf L ≤ Subgroup.centralizer (X : Set ↥L) := by
@@ -189,14 +165,14 @@ theorem isPrimeFixedTISetup_map_subtype
     coe_mul_coe := coe_mul_coe_map_subtype hcyc.mul_eq_univ
     inf_eq_bot := ?_
     coprime := by rw [Subgroup.card_subtype, Subgroup.card_subtype]; exact hcyc.coprime_natCard
-    ne_bot := fun h0 => hcyc.left_ne_bot (map_subtype_eq_bot_iff.1 h0)
+    ne_bot := fun h0 => hcyc.left_ne_bot (Proofs.map_subtype_eq_bot_iff.1 h0)
     isCyclic := isCyclic_map_subtype hcyc.isCyclic_left
     le_commutator := ?_
     natCard_eq_prime := by rw [Subgroup.card_subtype]; exact hW₂card
     inf_centralizer_eq := ?_
     normalizer_eq := hnormeq
     inf_conj_eq_bot := ?_ }
-  · rw [subgroupOf_map_subtype_self]; exact hKn
+  · rw [map_subtype_subgroupOf_eq]; exact hKn
   · rw [← map_subtype_inf, hcyc.inf_eq_bot, Subgroup.map_bot]
   · rw [← Subgroup.map_commutator]
     exact Subgroup.map_mono hW₂comm
@@ -250,7 +226,7 @@ theorem isFreeCentralSection_centralSection
   E_le := hs.le_of_right
   sup_eq := sup_map_subtype_eq hmul
   inf_eq_bot := by rw [← map_subtype_inf, hinf, Subgroup.map_bot]
-  E_ne_bot := fun h0 => hW₁bot (map_subtype_eq_bot_iff.1 h0)
+  E_ne_bot := fun h0 => hW₁bot (Proofs.map_subtype_eq_bot_iff.1 h0)
   Z_ne_bot := hs.centralSection_ne_bot
   le_normalizer_Z := (Subgroup.normal_subgroupOf_iff_le_normalizer
     hs.centralSection_le_middle).1 hs.centralSection_normal_subgroupOf
@@ -284,7 +260,7 @@ theorem isCentralPrimeInduction_centralSection [Fintype G]
   E_le := hs.le_of_right
   sup_eq := sup_map_subtype_eq hmul
   inf_eq_bot := by rw [← map_subtype_inf, hinf, Subgroup.map_bot]
-  E_ne_bot := fun h0 => hW₁bot (map_subtype_eq_bot_iff.1 h0)
+  E_ne_bot := fun h0 => hW₁bot (Proofs.map_subtype_eq_bot_iff.1 h0)
   isCyclic_E := hs.isCyclic
   coprime_natCard := hs.coprime
   not_isMulCommutative_P := hs.not_isMulCommutative

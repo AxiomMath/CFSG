@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,26 +9,13 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private lemma V5_add_self (v : Fin 5 → ZMod 2) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
 private lemma V5_eq_of_add_eq_zero {a b : Fin 5 → ZMod 2} (h : a + b = 0) : b = a := by
-  have h2 : a + b = a + a := by rw [h, V5_add_self]
+  have h2 : a + b = a + a := by rw [h, pact_add_self]
   exact add_left_cancel h2
-
-private lemma isEvenVec_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
 
 private instance instDecidableIsEvenVec (v : Fin 5 → ZMod 2) : Decidable (IsEvenVec v) := by
   unfold IsEvenVec
   infer_instance
-
-private lemma IsEvenVec_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at hv hw ⊢
-  change ∑ i, (v i + w i) = 0
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
 
 private def p (a b : Fin 5) : Fin 5 → ZMod 2 := Pi.single a 1 + Pi.single b 1
 
@@ -36,7 +24,7 @@ private lemma p_even (a b : Fin 5) : IsEvenVec (p a b) := by
 
 private lemma p_self (a : Fin 5) : p a a = 0 := by
   unfold p
-  exact V5_add_self (Pi.single a 1)
+  exact pact_add_self (Pi.single a 1)
 
 private lemma p_comm (a b : Fin 5) : p a b = p b a := by
   unfold p
@@ -44,9 +32,6 @@ private lemma p_comm (a b : Fin 5) : p a b = p b a := by
 
 private lemma p_add (a b c : Fin 5) : p a b + p a c = p b c := by
   fin_cases a <;> fin_cases b <;> fin_cases c <;> decide +kernel
-
-private lemma permVec_add (σ : Equiv.Perm (Fin 5)) (v w : Fin 5 → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := rfl
 
 private lemma permVec_single (σ : Equiv.Perm (Fin 5)) (a : Fin 5) :
     permVec σ (Pi.single a 1) = Pi.single (σ a) 1 := by
@@ -62,7 +47,7 @@ private lemma permVec_single (σ : Equiv.Perm (Fin 5)) (a : Fin 5) :
 private lemma permVec_p (σ : Equiv.Perm (Fin 5)) (a b : Fin 5) :
     permVec σ (p a b) = p (σ a) (σ b) := by
   unfold p
-  rw [permVec_add, permVec_single, permVec_single]
+  rw [s8d_permVec_add, permVec_single, permVec_single]
 
 private lemma permVec_smul (σ : Equiv.Perm (Fin 5)) (c : ZMod 2) (v : Fin 5 → ZMod 2) :
     permVec σ (c • v) = c • permVec σ v := rfl
@@ -76,7 +61,7 @@ private lemma k_zero_right
       k v (w + w') = k v w + k v w') :
     ∀ v, IsEvenVec v → k v 0 = 0 := by
   intro v hv
-  have h := hadd₂ v 0 0 hv isEvenVec_zero isEvenVec_zero
+  have h := hadd₂ v 0 0 hv kl_even_zero kl_even_zero
   have h' : k v 0 = k v 0 + k v 0 := by simpa using h
   have h2 : k v 0 + k v 0 = k v 0 + 0 := by rw [h'.symm, add_zero]
   exact add_left_cancel h2
@@ -87,7 +72,7 @@ private lemma k_zero_left
       k (v + v') w = k v w + k v' w) :
     ∀ w, IsEvenVec w → k 0 w = 0 := by
   intro w hw
-  have h := hadd₁ 0 0 w isEvenVec_zero isEvenVec_zero hw
+  have h := hadd₁ 0 0 w kl_even_zero kl_even_zero hw
   have h' : k 0 w = k 0 w + k 0 w := by simpa using h
   have h2 : k 0 w + k 0 w = k 0 w + 0 := by rw [h'.symm, add_zero]
   exact add_left_cancel h2
@@ -101,7 +86,7 @@ private lemma k_comm
     (halt : ∀ v, IsEvenVec v → k v v = 0) :
     ∀ v w, IsEvenVec v → IsEvenVec w → k v w = k w v := by
   intro v w hv hw
-  have hvw : IsEvenVec (v + w) := IsEvenVec_add hv hw
+  have hvw : IsEvenVec (v + w) := kl_even_add hv hw
   have h1 := hadd₁ v w (v + w) hv hw hvw
   have h2 := hadd₂ v v w hv hv hw
   have h3 := hadd₂ w v w hw hv hw
@@ -357,7 +342,7 @@ theorem prince_bilinear_zero
   have h1 : k (p a b + p c d) (p e f + p g h) =
       k (p a b) (p e f + p g h) + k (p c d) (p e f + p g h) :=
     hadd₁ (p a b) (p c d) (p e f + p g h) (p_even a b) (p_even c d)
-      (IsEvenVec_add (p_even e f) (p_even g h))
+      (kl_even_add (p_even e f) (p_even g h))
   have h2 : k (p a b) (p e f + p g h) = k (p a b) (p e f) + k (p a b) (p g h) :=
     hadd₂ (p a b) (p e f) (p g h) (p_even a b) (p_even e f) (p_even g h)
   have h3 : k (p c d) (p e f + p g h) = k (p c d) (p e f) + k (p c d) (p g h) :=

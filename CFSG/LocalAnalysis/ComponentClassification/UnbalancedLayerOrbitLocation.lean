@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinJoins
 public import CFSG.LocalAnalysis.ComponentClassification.PComponentNormalizerEnlargement
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,34 +17,9 @@ open scoped commutatorElement Pointwise
 
 variable {H : Type*} [Group H]
 
-theorem mem_conjugate_iff {K : Subgroup H} {g x : H} :
-    x ∈ conjugate K g ↔ g * x * g⁻¹ ∈ K := by
-  unfold conjugate
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-theorem conj_mem_conjugate {K : Subgroup H} {k : H} (hk : k ∈ K) (g : H) :
-    g⁻¹ * k * g ∈ conjugate K g := by
-  rw [mem_conjugate_iff, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
-  exact hk
-
-theorem conjugate_conjugate (K : Subgroup H) (a b : H) :
-    conjugate (conjugate K a) b = conjugate K (a * b) := by
-  ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff,
-    show a * (b * x * b⁻¹) * a⁻¹ = a * b * x * (a * b)⁻¹ by group]
-
-theorem conjugate_one (K : Subgroup H) : conjugate K 1 = K := by
-  ext x
-  rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
-
 theorem conjugate_conjugate_inv (K : Subgroup H) (g : H) :
     conjugate (conjugate K g) g⁻¹ = K := by
-  rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
-
-theorem isComponent_conjugate {K : Subgroup H} (hK : IsComponent K) (g : H) :
-    IsComponent (conjugate K g) := by
-  unfold conjugate
-  exact isComponent_map_mulEquiv _ hK
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
 
 theorem isComponent_conjugate_iff (K : Subgroup H) (g : H) :
     IsComponent (conjugate K g) ↔ IsComponent K := by
@@ -63,30 +41,12 @@ theorem sSup_le_layer {S : Set (Subgroup H)} (hS : ∀ N ∈ S, IsComponent N) :
     sSup S ≤ layer H :=
   sSup_le fun N hN => component_le_layer (hS N hN)
 
-theorem mem_normalizer_sSup {S : Set (Subgroup H)} {g : H}
-    (hg : ∀ N ∈ S, g ∈ normalizer (N : Set H)) :
-    g ∈ normalizer ((sSup S : Subgroup H) : Set H) := by
-  have key : ∀ g : H, (∀ N ∈ S, g ∈ normalizer (N : Set H)) →
-      ∀ h ∈ sSup S, g * h * g⁻¹ ∈ sSup S := by
-    intro g hg h hh
-    have hle : sSup S ≤ (sSup S).comap (MulAut.conj g).toMonoidHom := by
-      refine sSup_le fun N hN x hx => ?_
-      rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact le_sSup hN ((mem_normalizer_iff.mp (hg N hN) x).mp hx)
-    have h1 := mem_comap.mp (hle hh)
-    rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun hh => ?_⟩
-  have h1 := key g⁻¹ (fun N hN => inv_mem (hg N hN)) _ hh
-  rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at h1
-
 theorem conj_mem_sSup {S : Set (Subgroup H)} {t : H} (hS : ∀ N ∈ S, conjugate N t ∈ S)
     {a : H} (ha : a ∈ sSup S) : t⁻¹ * a * t ∈ sSup S := by
   have hle : sSup S ≤ (sSup S).comap (MulAut.conj t⁻¹).toMonoidHom := by
     refine sSup_le fun N hN x hx => ?_
     rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    exact le_sSup (hS N hN) (conj_mem_conjugate hx t)
+    exact le_sSup (hS N hN) (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hx t)
   have h1 := mem_comap.mp (hle ha)
   rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at h1
 
@@ -99,7 +59,7 @@ theorem sSup_isSubnormal {S : Set (Subgroup H)} (hS : ∀ N ∈ S, IsComponent N
   refine IsSubnormal.step _ (layer H) (sSup_le_layer hS) hE.isSubnormal ?_
   rw [normal_subgroupOf_iff_le_normalizer (sSup_le_layer hS)]
   intro g hg
-  exact mem_normalizer_sSup fun N hN => layer_le_normalizer (hS N hN) hg
+  exact mem_normalizer_sSup_of_forall fun N hN => layer_le_normalizer (hS N hN) hg
 
 theorem sSup_le_centralizer_sSup {S S' : Set (Subgroup H)} (hS : ∀ N ∈ S, IsComponent N)
     (hS' : ∀ N ∈ S', IsComponent N) (hdisj : ∀ N ∈ S, N ∉ S') :
@@ -112,35 +72,6 @@ theorem sSup_le_centralizer_sSup {S S' : Set (Subgroup H)} (hS : ∀ N ∈ S, Is
   · exact commutator_eq_bot_iff_le_centralizer.mp h
 
 omit [Finite H]
-
-theorem commutatorElement_mul_mul_of_commute {g h c d : H} (hch : Commute c h)
-    (hdg : Commute d g) (hcd : Commute c d) : ⁅g * c, h * d⁆ = ⁅g, h⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * c * (h * d) * (g * c)⁻¹ * (h * d)⁻¹
-      = g * (c * h) * d * c⁻¹ * g⁻¹ * d⁻¹ * h⁻¹ := by group
-    _ = g * (h * c) * d * c⁻¹ * g⁻¹ * d⁻¹ * h⁻¹ := by rw [hch.eq]
-    _ = g * h * (c * d) * c⁻¹ * g⁻¹ * d⁻¹ * h⁻¹ := by group
-    _ = g * h * (d * c) * c⁻¹ * g⁻¹ * d⁻¹ * h⁻¹ := by rw [hcd.eq]
-    _ = g * h * (d * g⁻¹) * d⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * d) * d⁻¹ * h⁻¹ := by rw [hdg.inv_right.eq]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem commutatorElement_mul_mul_eq_mul {a a' b b' : H} (h1 : Commute a b)
-    (h2 : Commute a b') (h3 : Commute a' b) (h4 : Commute a' b') :
-    ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ * ⁅b, b'⁆ := by
-  have hP : Commute (b * b' * b⁻¹) a⁻¹ :=
-    ((h1.symm.mul_left h2.symm).mul_left h1.symm.inv_left).inv_right
-  have hY : Commute (b * b' * b⁻¹ * b'⁻¹) a'⁻¹ :=
-    (((h3.symm.mul_left h4.symm).mul_left h3.symm.inv_left).mul_left h4.symm.inv_left).inv_right
-  rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-  calc a * b * (a' * b') * (a * b)⁻¹ * (a' * b')⁻¹
-      = a * (b * a') * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by group
-    _ = a * (a' * b) * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by rw [← h3.eq]
-    _ = a * a' * (b * b' * b⁻¹ * a⁻¹) * b'⁻¹ * a'⁻¹ := by group
-    _ = a * a' * (a⁻¹ * (b * b' * b⁻¹)) * b'⁻¹ * a'⁻¹ := by rw [hP.eq]
-    _ = a * a' * a⁻¹ * (b * b' * b⁻¹ * b'⁻¹ * a'⁻¹) := by group
-    _ = a * a' * a⁻¹ * (a'⁻¹ * (b * b' * b⁻¹ * b'⁻¹)) := by rw [hY.eq]
-    _ = a * a' * a⁻¹ * a'⁻¹ * (b * b' * b⁻¹ * b'⁻¹) := by group
 
 theorem conj_commutatorElement (t a b : H) :
     t⁻¹ * ⁅a, b⁆ * t = ⁅t⁻¹ * a * t, t⁻¹ * b * t⁆ := by
@@ -202,14 +133,14 @@ theorem commutator_centralizer_sup_le {A B : Subgroup H} {t : H}
   · rw [mem_centralizer_singleton_iff_conj, conj_commutatorElement,
       show t⁻¹ * a * t = a * (a⁻¹ * (t⁻¹ * a * t)) by group,
       show t⁻¹ * a' * t = a' * (a'⁻¹ * (t⁻¹ * a' * t)) by group]
-    exact commutatorElement_mul_mul_of_commute (hcomm a' ha' _ hz.2).symm
+    exact commutatorElement_mul_eq (hcomm a' ha' _ hz.2).symm
       (hcomm a ha _ hz'.2).symm (hcomm _ hz.1 _ hz'.2)
   · simp only [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hb hb') (inv_mem hb)) (inv_mem hb')
   · rw [mem_centralizer_singleton_iff_conj, conj_commutatorElement,
       show t⁻¹ * b * t = b * (b⁻¹ * (t⁻¹ * b * t)) by group,
       show t⁻¹ * b' * t = b' * (b'⁻¹ * (t⁻¹ * b' * t)) by group]
-    exact commutatorElement_mul_mul_of_commute (hcomm _ hw.1 b' hb')
+    exact commutatorElement_mul_eq (hcomm _ hw.1 b' hb')
       (hcomm _ hw'.1 b hb) (hcomm _ hw.1 _ hw'.2)
 
 variable [Finite H]
@@ -227,11 +158,11 @@ theorem conjugate_mem_orbit_iff (M N : Subgroup H) (t : H) :
       rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ,
         Nat.sub_add_cancel (orderOf_pos t), pow_orderOf_eq_one]
     have hN : N = conjugate M (t ^ ((i : ℕ) + (orderOf t - 1))) := by
-      rw [← conjugate_conjugate_inv N t, ← hi, conjugate_conjugate, hinv, pow_add]
+      rw [← conjugate_conjugate_inv N t, ← hi, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hinv, pow_add]
     rw [hN]
     exact conjugate_pow_mem_orbit M t _
   · rintro ⟨i, rfl⟩
-    rw [conjugate_conjugate, ← pow_succ]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← pow_succ]
     exact conjugate_pow_mem_orbit M t _
 
 omit [Finite H] in
@@ -241,9 +172,9 @@ theorem orbit_subset {M : Subgroup H} {t : H} {S : Set (Subgroup H)} (hM : M ∈
   have h : ∀ n : ℕ, conjugate M (t ^ n) ∈ S := by
     intro n
     induction n with
-    | zero => rwa [pow_zero, conjugate_one]
+    | zero => rwa [pow_zero, LiteratureLocal.conjugate_one']
     | succ n ih =>
-      rw [pow_succ, ← conjugate_conjugate]
+      rw [pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact hS _ ih
   rintro _ ⟨i, rfl⟩
   exact h i
@@ -288,7 +219,7 @@ theorem le_orbit_join_of_le_sSup {p : ℕ} [Fact p.Prime] {t : H} {T : Subgroup 
   set O := Set.range fun i : Fin (orderOf t) => conjugate M (t ^ (i : ℕ)) with hOdef
   have hOS : O ⊆ S := orbit_subset hM fun N hN => (hSt N).mpr hN
   have hMO : M ∈ O := by
-    simpa only [pow_zero, conjugate_one] using conjugate_pow_mem_orbit M t 0
+    simpa only [pow_zero, LiteratureLocal.conjugate_one'] using conjugate_pow_mem_orbit M t 0
   set S' := S \ O with hS'def
   have hS'S : S' ⊆ S := Set.sdiff_subset
   have hS'comp : ∀ N ∈ S', IsComponent N := fun N hN => hS N (hS'S hN)
@@ -335,16 +266,35 @@ theorem ordinary_layer_local_prime_component_orbit_location {p : ℕ} (hp : p.Pr
   · refine iSup_le fun i => ?_
     have hi : (i : ℕ) = 0 ∨ (i : ℕ) = 1 := by have := i.2; omega
     rcases hi with hi | hi
-    · rw [hi, pow_zero, conjugate_one]
+    · rw [hi, pow_zero, LiteratureLocal.conjugate_one']
       exact le_sup_left
     · rw [hi, pow_one]
       exact le_sup_right
   · refine sup_le ?_ ?_
     · have h := le_iSup (fun i : Fin (orderOf t) => conjugate M (t ^ (i : ℕ)))
         ⟨0, orderOf_pos t⟩
-      simpa only [pow_zero, conjugate_one] using h
+      simpa only [pow_zero, LiteratureLocal.conjugate_one'] using h
     · have h := le_iSup (fun i : Fin (orderOf t) => conjugate M (t ^ (i : ℕ)))
         ⟨1, by omega⟩
       simpa only [pow_one] using h
 
 end CFSG.ComponentClassification.UnbalancedLayer
+
+end
+
+namespace CFSG.ComponentClassification.UnbalancedLayer
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+end CFSG.ComponentClassification.UnbalancedLayer
+
+namespace CFSG.ComponentClassification.GrSLit.HeDiag
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.ComponentClassification.GrSLit.HeDiag

@@ -114,7 +114,7 @@ theorem lt_of_mem18 {m : ℕ} (hm : m ∈ [0, 1, 512, 513]) : m < 2 ^ 18 := by
 theorem mem_fixV_P18 {m : ℕ} (hm : m ∈ [0, 1, 512, 513]) : coords18.vm m ∈ fixV P18 := by
   obtain ⟨e₁, e₂, e₃, e₄⟩ := fix18_masks m hm
   have hlt := lt_of_mem18 hm
-  apply mem_fixV_closure
+  apply CGT.PushingUpLit.BHS.ModId.mem_fixV_closure_of_forall
   rintro _ (rfl | rfl | rfl | rfl) <;> rw [slRep_uSL]
   · exact (actsBy_c18 _ m hlt).trans (congrArg _ e₁)
   · exact (actsBy_c18 _ m hlt).trans (congrArg _ e₂)

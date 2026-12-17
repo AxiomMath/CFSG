@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreTrivial
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreTwin
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR12
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_dual_twin {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) 
   have hKz : IsUniqueInvolution K z := isUniqueInvolution hK
   have hz2 : z * z = 1 := hKz.sq
   have ht2 : t * t = 1 := hJ.mul_self
-  have haord : orderOf a = 4 := AscFusion.orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha2
+  have haord : orderOf a = 4 := orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha2
   have hnt' : ¬ ∀ j ∈ J, ⁅a * a, j⁆ ∈ oddCoreOf J := by rwa [ha2]
   obtain ⟨κ, hκJ, hκ2, hκn, hκc⟩ :=
     exists_kappa hJ haord hta.symm haJ (by rw [ha2]; exact hzJ) hnt'
@@ -81,8 +82,8 @@ theorem exists_inner_order_four {K : Subgroup F} {z : F} (hK : IsClassical2A7 �
   have hKK' : K ≠ K' := hvK''.symm
   obtain ⟨ha₀R, ha₀K⟩ := ha₀
   have ha₀pg : IsPGroup 2 (Subgroup.zpowers a₀) := AscFusion.isPGroup_zpowers_of_sq_eq hz2 ha₀2
-  have ha₀ord : orderOf a₀ = 4 := AscFusion.orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha₀2
-  have hzv : v⁻¹ * z * v = z := conj_eq_of_comm hvz
+  have ha₀ord : orderOf a₀ = 4 := orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha₀2
+  have hzv : v⁻¹ * z * v = z := conj_eq_of_commute hvz
   set a₀' : F := v⁻¹ * a₀ * v with ha₀'
   obtain ⟨ha₀'R, ha₀'K'⟩ := hRinv a₀ ⟨ha₀R, ha₀K⟩
   have ha₀cm : a₀ * a₀' = a₀' * a₀ := hRcomm a₀ ⟨ha₀R, ha₀K⟩ a₀' ⟨ha₀'R, ha₀'K'⟩

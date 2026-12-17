@@ -10,6 +10,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.example_1_3
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Data.Fintype.CardEmbedding
 
 namespace CFSG
 end CFSG
@@ -35,31 +40,6 @@ universe u
 private abbrev ConjugateOrbit {G : Type u} [Group G] (Q : Subgroup G) :=
   @MulAction.orbit G (Subgroup G)
     (MulAction.compHom _ MulAut.conj).toSMul Q
-
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr
-        (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 private theorem BrauerSuzukiWallConclusion.three_le_q
     {G : Type u} [Group G] [Finite G]
@@ -92,14 +72,6 @@ private theorem BrauerSuzukiWallConclusion.Q_isMulCommutative
     exact y.property
   exact Subgroup.mem_centralizer_iff.mp hycent (x : G) (by simp)
 
-private theorem card_conjBy
-    {G : Type u} [Group G] (A : Subgroup G) (g : G) :
-    Nat.card (A.conjBy g) = Nat.card A := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.card_map_of_injective
-      (K := A) (f := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).injective)
-
 private theorem BrauerSuzukiWallConclusion.orbit_card_and_commutative
     {G : Type u} [Group G] [Finite G]
     (h : BrauerSuzukiWallConclusion G)
@@ -112,7 +84,7 @@ private theorem BrauerSuzukiWallConclusion.orbit_card_and_commutative
     simpa [Subgroup.conjBy] using hg.symm
   rw [hA]
   constructor
-  · rw [card_conjBy, h.Q_card]
+  · rw [section11_card_conjBy, h.Q_card]
   · let : IsMulCommutative h.Q := h.Q_isMulCommutative
     exact Subgroup.map_isMulCommutative h.Q (MulAut.conj g).toMonoidHom
 
@@ -251,7 +223,7 @@ private theorem BrauerSuzukiWallConclusion.normalizer_Q_card
     Nat.card (Subgroup.normalizer (h.Q : Set G)) =
         Nat.card (h.Q ⊔ h.D : Subgroup G) := by rw [h.normalizer_Q_eq]
     _ = Nat.card h.Q * Nat.card h.D :=
-      card_sup_eq_mul_of_disjoint_of_le_normalizer
+      lemma101_natCard_sup_eq_mul
         h.Q h.D hDnorm h.Q_disjoint_D
     _ = h.q * ((h.q - 1) / 2) := by rw [h.Q_card, h.D_card]
 
@@ -798,31 +770,6 @@ private theorem BrauerSuzukiWallConclusion.D_ne_bot_of_q_ne_three
   have hqge := h.three_le_q
   omega
 
-private theorem eq_one_or_eq_of_mem_zpowers_involution_zassenhaus
-    {G : Type u} [Group G] [Finite G]
-    {a x : G} (ha : IsInvolution a)
-    (hx : x ∈ Subgroup.zpowers a) :
-    x = 1 ∨ x = a := by
-  let Z : Subgroup G := Subgroup.zpowers a
-  have haOrder : orderOf a = 2 := orderOf_eq_prime ha.2 ha.1
-  have hZcard : Nat.card Z = 2 := by
-    simp [Z, Nat.card_zpowers, haOrder]
-  have haZ : a ∈ Z := Subgroup.mem_zpowers a
-  have haZne : (⟨a, haZ⟩ : Z) ≠ 1 := by
-    intro heq
-    exact ha.1 (congrArg Subtype.val heq)
-  have hZeq : ∀ z : Z, z = 1 ∨ z = ⟨a, haZ⟩ := by
-    intro z
-    by_cases hz : z = 1
-    · exact Or.inl hz
-    · rcases (Nat.card_eq_two_iff' (1 : Z)).mp hZcard with
-        ⟨z0, _hz0ne, hz0uniq⟩
-      exact Or.inr
-        ((hz0uniq z hz).trans (hz0uniq ⟨a, haZ⟩ haZne).symm)
-  rcases hZeq ⟨x, hx⟩ with hx1 | hxa
-  · exact Or.inl (congrArg Subtype.val hx1)
-  · exact Or.inr (congrArg Subtype.val hxa)
-
 private theorem BrauerSuzukiWallConclusion.normalizer_Q_inf_normalizer_D_eq_D
     {G : Type u} [Group G] [Finite G]
     (h : BrauerSuzukiWallConclusion G) (hq : h.q ≠ 3) :
@@ -856,7 +803,7 @@ private theorem BrauerSuzukiWallConclusion.normalizer_Q_inf_normalizer_D_eq_D
         change Nat.card (Subgroup.normalizer (h.D : Set G)) = _
         rw [hND]
       _ = Nat.card h.D * Nat.card Z :=
-        card_sup_eq_mul_of_disjoint_of_le_normalizer
+        lemma101_natCard_sup_eq_mul
           h.D Z hZleND hDZ
       _ = 2 * ((h.q - 1) / 2) := by
         rw [h.D_card, hZcard]
@@ -1012,7 +959,7 @@ private theorem BrauerSuzukiWallConclusion.exists_reflection_two_point_stabilize
         exact congrArg Subtype.val hx
     have hTcard : Nat.card T = (h.q - 1) / 2 := by
       rw [← hScard, ← hTsubEq]
-      exact (natCard_subgroupOf_eq T H hTleH).symm
+      exact (rankThree_card_subgroupOf_eq T H hTleH).symm
     exact (Subgroup.eq_of_le_of_card_ge hDleT (by
       rw [hTcard, h.D_card])).symm
 
@@ -1137,7 +1084,7 @@ private theorem BrauerSuzukiWallConclusion.at_most_two_fixed_points
     intro hXqbot
     apply hXne
     apply (Subgroup.eq_bot_iff_card X).2
-    rw [← card_conjBy X (q : G)⁻¹, ← show Xq = X.conjBy (q : G)⁻¹ from rfl,
+    rw [← section11_card_conjBy X (q : G)⁻¹, ← show Xq = X.conjBy (q : G)⁻¹ from rfl,
       hXqbot]
     simp
   have hXqleD : Xq ≤ h.D := by
@@ -1346,23 +1293,6 @@ private theorem BrauerSuzukiWallConclusion.regularNormal_two_structure
   · exact ⟨0, by simp [hr]⟩
   · exact ⟨1, by simpa using hRorderTwo r hr⟩
 
-private theorem eq_one_of_mem_odd_subgroup_of_sq_eq_one_zassenhaus
-    {G : Type u} [Group G] [Finite G]
-    {D : Subgroup G} (hDodd : Odd (Nat.card D))
-    {x : G} (hxD : x ∈ D) (hx2 : x ^ 2 = 1) :
-    x = 1 := by
-  let xD : D := ⟨x, hxD⟩
-  have hxD2 : xD ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa [xD] using hx2
-  have horderTwo : orderOf xD ∣ 2 := orderOf_dvd_of_pow_eq_one hxD2
-  have horderCard : orderOf xD ∣ Nat.card D := orderOf_dvd_natCard xD
-  have horderOne : orderOf xD = 1 :=
-    Nat.eq_one_of_dvd_coprimes
-      hDodd.coprime_two_right horderCard horderTwo
-  have hxDone : xD = 1 := orderOf_eq_one_iff.mp horderOne
-  simpa [xD] using congrArg Subtype.val hxDone
-
 private theorem BrauerSuzukiWallConclusion.no_regular_normal
     {G : Type u} [Group G] [Finite G]
     (h : BrauerSuzukiWallConclusion G) (hq : h.q ≠ 3) :
@@ -1490,7 +1420,7 @@ private theorem BrauerSuzukiWallConclusion.no_regular_normal
     exact hzTwo
   have hDconjReq : h.D.conjBy (r : G) = h.D := by
     apply Subgroup.eq_of_le_of_card_ge hDconjRle
-    rw [card_conjBy]
+    rw [section11_card_conjBy]
   have hrND : (r : G) ∈ Subgroup.normalizer (h.D : Set G) :=
     (conjBy_eq_iff_mem_normalizer h.D (r : G)).mp hDconjReq
   have hrNotD : (r : G) ∉ h.D := by
@@ -1570,7 +1500,7 @@ private theorem BrauerSuzukiWallConclusion.no_regular_normal
         e ^ 2 = e * e := pow_two e
         _ = e * e⁻¹ := congrArg (fun x : G => e * x) heInv
         _ = 1 := mul_inv_cancel e
-    exact eq_one_of_mem_odd_subgroup_of_sq_eq_one_zassenhaus
+    exact eq_one_of_mem_odd_subgroup_of_sq_eq_one
       hDodd heD heSq
   exact h.D_ne_bot_of_q_ne_three hq hDbot
 

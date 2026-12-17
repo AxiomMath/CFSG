@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -34,7 +37,7 @@ theorem exists_mulEquiv_Wm_of_card_four {A : Type*} [CommGroup A] (hA : Nat.card
 theorem natAct_surjective_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 2) :
     Function.Surjective (natAct : SL(2, F) →* MulAut (Wm F)) := by
   intro ρ
-  have h01 := eq_zero_or_one_of_card_two hF
+  have h01 := eq_zero_or_eq_one_of_natCard_two hF
   set e0' : Wm F := Multiplicative.ofAdd (Pi.single 0 1) with he0'
   have hxform : ∀ x : Wm F, x = Multiplicative.ofAdd ![Multiplicative.toAdd x 0,
       Multiplicative.toAdd x 1] := fun x => by
@@ -106,18 +109,9 @@ theorem natAct_surjective_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat
   group
 
 
-theorem card_galoisField_two_one : Nat.card (GaloisField 2 1) = 2 := by
-  have := GaloisField.card 2 1 one_ne_zero
-  simpa using this
-
 
 
 variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G}
-
-omit [Finite G] in
-theorem conjAct_eq_one_iff_mem_centralizer {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)} :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
 
 
 namespace Hyp1281Two
@@ -129,7 +123,7 @@ theorem isNaturalSL2Module (h : Hyp1281Two G T M L) :
   set Z := quasithinOmegaOneCenter T with hZdef
   set F := GaloisField 2 1 with hFdef
   have hF : Nat.card F = 2 := card_galoisField_two_one
-  have h01 : ∀ x : F, x = 0 ∨ x = 1 := eq_zero_or_one_of_card_two hF
+  have h01 : ∀ x : F, x = 0 ∨ x = 1 := eq_zero_or_eq_one_of_natCard_two hF
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := h.le.trans hVred.2.1
   have hVelem : IsElemAbelian 2 V := hVred.2.2.1
   let _ : CommGroup ↥V := commGroupOfElemAbelian hVelem
@@ -162,7 +156,7 @@ theorem isNaturalSL2Module (h : Hyp1281Two G T M L) :
       rw [hαa, h1, MulAut.one_apply, MulAut.one_apply]
   have hθ1 : ∀ a : ↥L, θ a = 1 ↔ (a : G) ∈ Subgroup.centralizer (V : Set G) := fun a => by
     have hc : conjAct V ⟨a, hLN a.2⟩ = 1 ↔ (a : G) ∈ Subgroup.centralizer (V : Set G) :=
-      conjAct_eq_one_iff_mem_centralizer (V := V) (g := ⟨a, hLN a.2⟩)
+      s14118_conjAct_eq_one_iff (V := V) (g := ⟨a, hLN a.2⟩)
     rw [← hc, ← hα1]
     constructor
     · intro h1

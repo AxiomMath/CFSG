@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.S63K.ConjTree
 public import CFSG.Certificates.Kernel.S63K.EnumSound
 public import CFSG.LargeExtraspecial.S63CD4Kit
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,14 +14,6 @@ namespace CFSG.KC.S63K
 
 open CFSG.KC.Co1F2 CFSG.LargeExtraspecial.S63 CFSG.Sporadic.SmallF2.Native CFSG.KS.SporSch.M24
 open CFSG.KC.Enum CFSG.KS
-
-theorem rec_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem shiftLeft_576 : Nat.shiftLeft 1 576 = 2 ^ 576 := Nat.one_shiftLeft 576
 
 theorem idM_eq : idM = idP := by decide +kernel
 
@@ -46,9 +40,9 @@ variable {P Q S : ℕ → ℕ} {F : ℕ → ℕ → ℕ} {ng N : ℕ}
 theorem treeAtK_spec {i : ℕ} (h : treeAtK F P Q ng i = true) (hi : 0 < i) :
     Q i / ng < i ∧ P i = F (P (Q i / ng)) (Q i % ng) := by
   unfold treeAtK at h
-  rcases rec_true h with ⟨h0, -⟩ | ⟨-, h1⟩
+  rcases bIf_cases h with ⟨h0, -⟩ | ⟨-, h1⟩
   · exact absurd (Nat.eq_of_beq_eq_true h0) (Nat.pos_iff_ne_zero.1 hi)
-  · simp only [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true] at h1
+  · simp only [C690.gcSB, C690.gcBA, Bool.and_eq_true] at h1
     exact ⟨Nat.le_of_ble_eq_true h1.1, Nat.eq_of_beq_eq_true h1.2⟩
 
 variable {H : Type*} [Group H] {E : H →* Matrix (Fin 24) (Fin 24) (ZMod 2)}
@@ -123,17 +117,17 @@ theorem tagAtK_spec {I : ℕ} {A B : ℕ → ℕ} {NA NB x t : ℕ} (h : tagAtK 
     (∃ j < NA, A j = x) ∨ ∃ j < NB, B j = x := by
   unfold tagAtK at h
   have hb : Nat.beq (Nat.mod (CFSG.KC.F2W.mulW 24 x x) (Nat.shiftLeft 1 576)) I = true := by
-    rw [shiftLeft_576, Nat.beq_eq]
+    rw [lkg_sh, Nat.beq_eq]
     exact hsq
-  rcases rec_true h with ⟨-, h1⟩ | ⟨h0, h1⟩
-  · rcases rec_true h1 with ⟨-, h2⟩ | ⟨h2, -⟩
+  rcases bIf_cases h with ⟨-, h1⟩ | ⟨h0, h1⟩
+  · rcases bIf_cases h1 with ⟨-, h2⟩ | ⟨h2, -⟩
     · exact absurd (Nat.eq_of_beq_eq_true h2) hne
     · exact absurd (h2.symm.trans hb) Bool.false_ne_true
   · have ht : t ≠ 0 := Nat.ne_of_beq_eq_false h0
-    rcases rec_true h1 with ⟨h2, h3⟩ | ⟨-, h3⟩
+    rcases bIf_cases h1 with ⟨h2, h3⟩ | ⟨-, h3⟩
     · have := Nat.le_of_ble_eq_true h2
       exact Or.inl ⟨t - 1, by omega, Nat.eq_of_beq_eq_true h3⟩
-    · rw [MatL.bAnd_eq, Bool.and_eq_true] at h3
+    · rw [C690.gcBA, Bool.and_eq_true] at h3
       exact Or.inr ⟨t - 1 - NA, Nat.le_of_ble_eq_true h3.1, Nat.eq_of_beq_eq_true h3.2⟩
 
 variable {G PAR LAB W : ℕ → ℕ}
@@ -203,7 +197,7 @@ theorem closOK_of_bfsK {R : ℕ} (h : bfsK (stepK G) P PAR LAB W S ng (N + 1) N 
   unfold closOK
   refine MatL.allN_iff.2 fun h hh => MatL.allN_iff.2 fun l hl => ?_
   obtain ⟨h1, h2⟩ := hc h (Nat.zero_le _) hh l hl
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
   exact ⟨h1, h2⟩
 
 end CFSG.KC.S63K

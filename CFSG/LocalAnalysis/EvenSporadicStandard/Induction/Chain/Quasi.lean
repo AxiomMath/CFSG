@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Standard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem mem_normalizer_of_fixes {M K' R : Subgroup H}
       have := Subgroup.mem_centralizer_iff.1 hnK k hk
       calc n * k * n⁻¹ = (k * n) * n⁻¹ := by rw [← this]
         _ = k := by group
-    refine not_forall_commute_of_isQuasisimple hK'q fun a ha b hb => ?_
+    refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hK'q fun a ha b hb => ?_
     exact hMn.commute_of_ne hM heq a (hKn ha) b (hK'M hb)
 
 theorem even_card_of_three_le_pRank {X : Type*} [Group X] (h : 3 ≤ CFSG.pRank 2 X) :

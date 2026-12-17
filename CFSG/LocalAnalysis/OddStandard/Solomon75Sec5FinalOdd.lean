@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FinalCtx
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Base
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FinalPerm
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -121,13 +122,6 @@ theorem sq_mem_or_sq_mem (h : Sec5Ctx X n z N A M) {t₁ a₀ : X} (ht₁N : t�
     rw [this]
     exact mul_mem ho (mul_mem hoO₂ hu'N)
 
-omit [Finite X] in
-theorem pow_odd_eq_self_of_mul_self_eq_one {G : Type} [Group G] {σ : G} (h : σ * σ = 1) {m : ℕ}
-    (hm : Odd m) : σ ^ m = σ := by
-  obtain ⟨j, rfl⟩ := hm
-  have h2 : σ ^ 2 = 1 := by rw [sq]; exact h
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-
 theorem exists_involution_of_sq_mem (h : Sec5Ctx X n z N A M) {t : X} (htN : t ∈ N)
     (hsq : t * t ∈ oddCoreOf N) {σ : Perm (Fin n)} (hσ : h.psi ⟨t, htN⟩ = σ) (hσ2 : σ * σ = 1) :
     ∃ (y : X) (hyN : y ∈ N), y * y = 1 ∧ h.psi ⟨y, hyN⟩ = σ := by
@@ -136,7 +130,7 @@ theorem exists_involution_of_sq_mem (h : Sec5Ctx X n z N A M) {t : X} (htN : t �
   have : (⟨t ^ Nat.card (oddCoreOf N), pow_mem htN _⟩ : ↥N) = (⟨t, htN⟩ : ↥N) ^ Nat.card
       (oddCoreOf N) := rfl
   rw [this, map_pow, hσ]
-  exact pow_odd_eq_self_of_mul_self_eq_one hσ2 hodd
+  exact pow_odd_of_mul_self hσ2 hodd
 
 theorem exists_psi_eq_of_odd (h : Sec5Ctx X n z N A M) {t : X} (htN : t ∈ N)
     (hodd : sign (h.psi ⟨t, htN⟩) = -1) (σ : Perm (Fin n)) :

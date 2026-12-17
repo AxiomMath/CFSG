@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14328a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -39,7 +41,7 @@ theorem isSimple_autOn_F4 : IsSimpleGroup ↥(autOn L V) := by
       exact h1.2
   obtain ⟨e⟩ := S.h1281_F4.quot
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    Vol2Native.A312L.Seven.slThree_isSimple
+    ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact ((QuotientGroup.quotientKerEquivOfSurjective _ hsurj).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hker).trans e)).isSimpleGroup
 
@@ -74,7 +76,7 @@ theorem eq_of_autOn_eq_F4 {X : Subgroup G} (hXL : X ≤ L)
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨_, hyq⟩
     have hk' : (y⁻¹ * l) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     refine ⟨k, ?_⟩
-    have := pow_mul_inv_mem hyX (hXn hyq) (2 ^ k)
+    have := mul_pow_mul_inv_mem hyX (hXn hyq) (2 ^ k)
     rwa [hk', inv_one, mul_one, mul_inv_cancel_left] at this
 
 theorem autOn_eq_of_normal_F4 {X : Subgroup G} (hXL : X ≤ L)

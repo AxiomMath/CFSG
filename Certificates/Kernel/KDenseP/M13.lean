@@ -4,7 +4,6 @@ public import Certificates.Kernel.KDenseP.AgreeB
 public import Certificates.Kernel.KDenseP.ReplayN
 public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
-public import CFSG.Certificates.Kernel.KDenseP.M13.MonoAll
 public import CFSG.Certificates.Kernel.KDenseP.M13.C16958
 public import CFSG.Certificates.Kernel.KDenseP.M13.C16959
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.D13Core
@@ -37,6 +36,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.Defs
+public import CFSG.Certificates.Kernel.KDenseP.M13.MonoEChk2
 
 public section
 
@@ -136,9 +136,6 @@ theorem gw_ne_one_of_tauSep {w : List Native.Gen}
   apply gw_ne_of_moveCheckAux h.1 h.2.1 h.2.2
   have e : Native.Gen.tau :: w = [Native.Gen.tau] ++ w := rfl
   rw [e, gw_append, h1, one_mul]
-
-theorem gw_powL_m13 (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (by simpa using wordLin_powL k w)
 
 @[expose] def actX1 : Aff := (mul (0, 0, 11) (mul (0, 10, 0) (6, 0, 0)),
   mul (0, 0, 3) (mul (0, 7, 0) (1, 0, 0)), (0, 0, 6))
@@ -243,7 +240,7 @@ theorem acts_xword (xw : List Bool) : Acts (gw genD13W0) (gw genD13W2) (gw genD1
 theorem acts_corr (e : CensusLine) : Acts (gw genD13W0) (gw genD13W2) (gw genD13W1)
     (gw (powL e.j (if e.corrG then genD13W0 else genD13W2)))
     (apow (if e.corrG then actG else actC2) e.j) := by
-  rw [gw_powL_m13]
+  rw [CFSG.AGLEmbedding.Norton.MON11_13.gw_powL]
   rcases e with ⟨a, b, xw, corrG, j, toC, lam⟩
   cases corrG
   · exact acts_c2.pow heis13 j
@@ -269,19 +266,19 @@ theorem ev_ne_one {u : T} (h : mul (0, 1, 0) u = mul (mul u (0, 0, 4)) (0, 1, 0)
   exact hz1 (by rw [eq_pow_four_pow hz13, hz4, one_pow])
 
 theorem gw_bW13_ev : gw bW13 = ev (gw genD13W0) (gw genD13W2) (gw genD13W1) (1, 9, 2) := by
-  rw [bW13, gw_append, gw_append, gw_powL_m13, gw_powL_m13]
+  rw [bW13, gw_append, gw_append, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL]
   m13_nf
 
 theorem gw_bpW13_ev : gw bpW13 = ev (gw genD13W0) (gw genD13W2) (gw genD13W1) (1, 5, 4) := by
-  rw [bpW13, gw_append, gw_append, gw_powL_m13, gw_powL_m13]
+  rw [bpW13, gw_append, gw_append, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL]
   m13_nf
 
 theorem gw_b3W13_ev : gw b3W13 = ev (gw genD13W0) (gw genD13W2) (gw genD13W1) (3, 1, 10) := by
-  rw [b3W13, gw_append, gw_append, gw_powL_m13, gw_powL_m13]
+  rw [b3W13, gw_append, gw_append, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL]
   m13_nf
 
 theorem gw_bp3W13_ev : gw bp3W13 = ev (gw genD13W0) (gw genD13W2) (gw genD13W1) (3, 2, 7) := by
-  rw [bp3W13, gw_append, gw_append, gw_powL_m13, gw_powL_m13, gw_powL_m13]
+  rw [bp3W13, gw_append, gw_append, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL]
   m13_nf
 
 theorem gw_b_eq : gw bW13 = gw b3W13 ^ 9 := by
@@ -313,7 +310,7 @@ theorem facts16958 :
       gw wvW13 * gw wvW13 ≠ 1 ∧ gw wtW13 * gw wtW13 ≠ 1 ∧ gw wvtW13 * gw wvtW13 ≠ 1 := by
   obtain ⟨hx13, -, hz13, -, -, hyx, hz1, -⟩ := d13_gw_facts
   have hp := agreeAll_sound c16958
-  simp only [e16958, List.forall_mem_cons, gw_append, gw_nil, gw_powL_m13] at hp
+  simp only [e16958, List.forall_mem_cons, gw_append, gw_nil, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL] at hp
   obtain ⟨p0, p1, p2, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, -⟩ := hp
   have p3 : gw b3W13 * gw tW13 = gw tW13 * gw b3W13 := by
     rw [← p8, ← mul_assoc, p9, mul_assoc, p9, ← mul_assoc]
@@ -387,7 +384,7 @@ theorem g_s0 (h8 : gw gX1W13 * gw genD13W0 = gw thirteenX * (gw thirteenX * gw g
       gw thirteenX := by
   obtain ⟨hxE, -⟩ := thirteen_gw_facts
   have hC : gw gX1W13 = gw censusGW * gw genD13W3 ^ 3 := by
-    rw [gX1W13, gw_append, gw_powL_m13]
+    rw [gX1W13, gw_append, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL]
   have h2 : gw censusGW * (gw genD13W3 ^ 3 * gw genD13W0 * (gw genD13W3 ^ 3)⁻¹) *
       (gw censusGW)⁻¹ = gw thirteenX ^ 2 := by
     have h : gw gX1W13 * gw genD13W0 * (gw gX1W13)⁻¹ = gw thirteenX ^ 2 :=
@@ -421,7 +418,7 @@ theorem census_lines
   have hc := hCX.conj_ev heis13 ((e.a : ZMod 13), (e.b : ZMod 13), 0)
   have hs : gw (lineRepW e) =
       ev (gw genD13W0) (gw genD13W2) (gw genD13W1) ((e.a : ZMod 13), (e.b : ZMod 13), 0) := by
-    rw [lineRepW, gw_append, gw_powL_m13, gw_powL_m13, heis13.ev_xy]
+    rw [lineRepW, gw_append, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, CFSG.AGLEmbedding.Norton.MON11_13.gw_powL, heis13.ev_xy]
   rw [lineConjW, gw_append, gw_append, hs, lineTargetW]
   unfold lineOK at hok
   cases hC : e.toC

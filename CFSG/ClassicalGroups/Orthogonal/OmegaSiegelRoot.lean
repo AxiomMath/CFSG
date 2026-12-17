@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 public section
 
@@ -15,22 +19,11 @@ variable {K : Type*} [Field K] [CharP K 2] {N : Type*} [AddCommGroup N] [Module 
 private theorem two_smul_eq_zero_vec (v : N) : (2 : K) • v = 0 := by
   rw [CharTwo.two_eq_zero, zero_smul]
 
-include K in
-private theorem neg_eq_vec (v : N) : -v = v := by
-  have h : v + v = 0 := by
-    rw [← two_smul K v, two_smul_eq_zero_vec]
-  exact (eq_neg_of_add_eq_zero_left h).symm
-
-theorem eichler_apply_of_singular {a b : N} (ha : Q a = 0) (hb : Q b = 0)
-    (hab : polar Q a b = 0) (x : N) :
-    eichler Q a b x = x + polar Q x a • b + polar Q x b • a := by
-  rw [eichler_apply ha hab, hb, zero_mul, add_zero, sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
-
 theorem eichler_comm_of_singular {a b : N} (ha : Q a = 0) (hb : Q b = 0)
     (hab : polar Q a b = 0) : eichler Q a b = eichler Q b a := by
   have hba : polar Q b a = 0 := by rw [polar_comm, hab]
   refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply_of_singular ha hb hab, eichler_apply_of_singular hb ha hba]
+  rw [RankThree.GF2n.Smith81.eichler_apply_charTwo ha hb hab, RankThree.GF2n.Smith81.eichler_apply_charTwo hb ha hba]
   exact add_right_comm _ _ _
 
 theorem commutatorElement_eichler {a b c d : N} (ha : Q a = 0) (hb : Q b = 0) (hc : Q c = 0)
@@ -45,11 +38,11 @@ theorem commutatorElement_eichler {a b c d : N} (ha : Q a = 0) (hb : Q b = 0) (h
   have hdb : polar Q d b = 0 := by rw [polar_comm, hbd]
   have hdc : polar Q d c = 0 := by rw [polar_comm, hcd]
   have hcb : polar Q c b = polar Q b c := polar_comm Q c b
-  rw [commutatorElement_def, eichler_inv hab, eichler_inv hcd, neg_eq_vec (K := K) b,
-    neg_eq_vec (K := K) d]
+  rw [commutatorElement_def, eichler_inv hab, eichler_inv hcd, neg_eq_self_charTwo (k := K) b,
+    neg_eq_self_charTwo (k := K) d]
   refine LinearEquiv.ext fun x => ?_
-  simp only [mul_apply_eq_comp, eichler_apply_of_singular ha hb hab,
-    eichler_apply_of_singular hc hd hcd, eichler_apply_of_singular ha hQβ hβ]
+  simp only [mul_apply_eq_comp, RankThree.GF2n.Smith81.eichler_apply_charTwo ha hb hab,
+    RankThree.GF2n.Smith81.eichler_apply_charTwo hc hd hcd, RankThree.GF2n.Smith81.eichler_apply_charTwo ha hQβ hβ]
   simp only [polar_add_left, polar_smul_left, polar_smul_right, smul_eq_mul,
     polar_self_eq_zero ha, polar_self_eq_zero hb, polar_self_eq_zero hc, polar_self_eq_zero hd,
     hab, hcd, hac, had, hbd, hba, hca, hda, hdb, hdc, hcb, mul_zero, add_zero]

@@ -3,6 +3,7 @@ module
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Quasithin.Recognition.F4Fifteen
 public import CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -307,14 +308,6 @@ section Parabolics
 
 open CFSG.ASVolI.ChF
 
-theorem burnsideF4k_parabolics (hcompat : NativeChartCompatibilityGoal) {κ : GLKind} {p f : ℕ}
-    {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} (hyp : HypF_4_4 κ p f Gp M₁ M₂) :
-    IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂) := by
-  obtain ⟨h1, h2, h3⟩ := hyp.toHypF_4_4g.chart_matches
-  have hlp := (hcompat κ p f E Gp hyp.toHypF_4_4g.chart).1
-  rw [← h1, ← h2, ← h3] at hlp
-  exact hlp
-
 end Parabolics
 
 section ConjIso
@@ -593,79 +586,18 @@ section QGroups
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
   CFSG.Quasithin.F7 CFSG.ASVolI.ChF
 
-theorem burnsideF4k_le_normalizer_pCoreOf {E : Type} [Group E] (p : ℕ) {Gp : Subgroup E}
-    (hN : Gp.Normal) (M : Subgroup E) : M ≤ Subgroup.normalizer (pCoreOf p (Gp ⊓ M) : Set E) := by
-  have hchar : (CFSG.pCore p ↥(Gp ⊓ M)).Characteristic :=
-    CFSG.LieType.BorelTits.pCore_characteristic p
-  have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := Gp ⊓ M) (CFSG.pCore p ↥(Gp ⊓ M))
-  have h2 : M ≤ Subgroup.normalizer ((Gp ⊓ M : Subgroup E) : Set E) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨hx1, hx2⟩
-      exact ⟨hN.conj_mem x hx1 a, M.mul_mem (M.mul_mem ha hx2) (M.inv_mem ha)⟩
-    · rintro ⟨hx1, hx2⟩
-      refine ⟨?_, ?_⟩
-      · have := hN.conj_mem _ hx1 a⁻¹
-        simpa [mul_assoc] using this
-      · have := M.mul_mem (M.mul_mem (M.inv_mem ha) hx2) ha
-        simpa [mul_assoc] using this
-  exact fun a ha => h1 (h2 ha)
-
-theorem burnsideF4k_Qbar_normal {E : Type} [Group E] (p : ℕ) {Gp : Subgroup E}
-    (hN : Gp.Normal) (M : Subgroup E) : ((pCoreOf p (Gp ⊓ M)).subgroupOf M).Normal := by
-  have hle : pCoreOf p (Gp ⊓ M) ≤ M :=
-    (CFSG.LieType.BorelTits.pCoreOf_le p (Gp ⊓ M)).trans inf_le_right
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
-    (burnsideF4k_le_normalizer_pCoreOf p hN M)
-
-theorem burnsideF4k_pCoreOf_le_sylow {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    {H P S : Subgroup E} (hS : IsSylowOf p S H) (hSP : S ≤ P) (hPH : P ≤ H) :
-    pCoreOf p P ≤ S := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hSH, hSp, hSidx⟩ := hS
-  have h1 : IsPGroup p (S.subgroupOf P) := hSp.comap_subtype
-  have hdvd : S.relIndex P ∣ S.relIndex H :=
-    ⟨P.relIndex H, (Subgroup.relIndex_mul_relIndex S P H hSP hPH).symm⟩
-  have h2 : ¬ p ∣ (S.subgroupOf P).index := fun h => hSidx (h.trans hdvd)
-  let T : Sylow p ↥P := h1.toSylow h2
-  have hcore : CFSG.pCore p ↥P ≤ (T : Subgroup ↥P) := by
-    have : (CFSG.pCore p ↥P).Normal := CFSG.LieType.BorelTits.pCore_normal p
-    exact (CFSG.LieType.BorelTits.pCore_isPGroup p).le_sylow_of_normal T
-  have h3 : (T : Subgroup ↥P) = S.subgroupOf P := rfl
-  rw [h3] at hcore
-  have := Subgroup.map_mono (f := P.subtype) hcore
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSP] at this
-
-theorem burnsideF4k_pCoreOf_le {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    {Gp M₁ M₂ : Subgroup E}
-    (hP : IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂)) :
-    pCoreOf p (Gp ⊓ M₁) ≤ M₂ ∧ pCoreOf p (Gp ⊓ M₂) ≤ M₁ := by
-  obtain ⟨S, hS, hB⟩ := hP.1
-  have hSB : S ≤ Gp ⊓ (M₁ ⊓ M₂) := by
-    rw [hB]; exact le_inf hS.1 Subgroup.le_normalizer
-  refine ⟨?_, ?_⟩
-  · have hSP : S ≤ Gp ⊓ M₁ := hSB.trans (inf_le_inf_left _ inf_le_left)
-    exact (burnsideF4k_pCoreOf_le_sylow hp hS hSP inf_le_left).trans
-      (hSB.trans (inf_le_right.trans inf_le_right))
-  · have hSP : S ≤ Gp ⊓ M₂ := hSB.trans (inf_le_inf_left _ inf_le_right)
-    exact (burnsideF4k_pCoreOf_le_sylow hp hS hSP inf_le_left).trans
-      (hSB.trans (inf_le_right.trans inf_le_left))
-
 theorem burnsideF4k_Q_le_S {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
     {Gp M₁ M₂ : Subgroup E} (hN : Gp.Normal)
     (hP : IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂)) :
     pCoreOf p (Gp ⊓ M₁) ≤ pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) := by
   have : Fact p.Prime := ⟨hp⟩
-  have h2 := (burnsideF4k_pCoreOf_le hp hP).1
+  have h2 := (burnsideF4b_pCoreOf_le hp hP).1
   have h1 : pCoreOf p (Gp ⊓ M₁) ≤ Gp ⊓ M₁ := CFSG.LieType.BorelTits.pCoreOf_le p _
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p ?_ ?_
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup p _)
   · exact le_inf (h1.trans inf_le_left) (le_inf (h1.trans inf_le_right) h2)
   · intro a ha
-    exact burnsideF4k_le_normalizer_pCoreOf p hN M₁
+    exact burnsideF4b_le_normalizer_pCoreOf p hN M₁
       (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp ha).2).1
 
 end QGroups
@@ -676,27 +608,6 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
   CFSG.Quasithin.F7 CFSG.ASVolI.ChF
 
 variable {E : Type} [Group E] {M₁ M₂ : Subgroup E} {Y : Type} [Group Y]
-
-theorem burnsideF4k_conjSub_f1 {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {Q : Subgroup α.G1}
-    (hQ : Q.Normal) (a : α.G1) :
-    conjSub (f1 (c := c) a) (Q.map (f1 (c := c))) = Q.map (f1 (c := c)) := by
-  rw [LieSetting.conjSub_map, LieSetting.conjSub_normal hQ]
-
-theorem burnsideF4k_conjSub_f2 {α : RankTwoAmalgam.{0}} (c : α.Completion Y) {Q : Subgroup α.G2}
-    (hQ : Q.Normal) (a : α.G2) :
-    conjSub (f2 (c := c) a) (Q.map (f2 (c := c))) = Q.map (f2 (c := c)) := by
-  rw [LieSetting.conjSub_map, LieSetting.conjSub_normal hQ]
-
-theorem burnsideF4k_QNormalized (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (c : Cpl M₁ M₂ Y) :
-    QNormalized (Qx p Gp c) (Ql p Gp c) := by
-  intro b h hh
-  cases b
-  · have hh' : h ∈ stv c c.xv := MulAction.mem_stabilizer_iff.mpr hh
-    obtain ⟨a0, rfl⟩ := stv_xv_le_range_f1 c hh'
-    exact burnsideF4k_conjSub_f1 c (burnsideF4k_Qbar_normal p hN M₁) a0
-  · have hh' : h ∈ stv c c.lv := MulAction.mem_stabilizer_iff.mpr hh
-    obtain ⟨a0, rfl⟩ := stv_lv_le_range_f2 c hh'
-    exact burnsideF4k_conjSub_f2 c (burnsideF4k_Qbar_normal p hN M₂) a0
 
 theorem burnsideF4k_Qu_xv (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (c : Cpl M₁ M₂ Y) :
     Qu p Gp c c.xv = Qx p Gp c :=
@@ -782,12 +693,12 @@ theorem burnsideF4k_mem_Sp {p : ℕ} {Gp : Subgroup E} (β : Cpl M₁ M₂ Y) {x
 
 theorem burnsideF4k_Qb1_normal (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (M₁ M₂ : Subgroup E) :
     (((pCoreOf p (Gp ⊓ M₁)).subgroupOf M₁ : Subgroup (RankTwoAmalgam.ofSubgroups M₁ M₂).G1)).Normal :=
-  burnsideF4k_Qbar_normal p hN M₁
+  burnsideF4b_Qbar_normal p hN M₁
 
 theorem burnsideF4k_Sb_normal (p : ℕ) {Gp : Subgroup E} (hN : Gp.Normal) (M₁ M₂ : Subgroup E) :
     (((pCoreOf p (Gp ⊓ (M₁ ⊓ M₂))).subgroupOf (M₁ ⊓ M₂) :
       Subgroup (RankTwoAmalgam.ofSubgroups M₁ M₂).G12)).Normal :=
-  burnsideF4k_Qbar_normal p hN (M₁ ⊓ M₂)
+  burnsideF4b_Qbar_normal p hN (M₁ ⊓ M₂)
 
 theorem burnsideF4k_Sp_le (p : ℕ) {Gp : Subgroup E} (β : Cpl M₁ M₂ Y) (hβ : β.IsFaithful) :
     Sp p Gp β ≤ stv β β.xv ⊓ stv β β.lv := by
@@ -940,14 +851,14 @@ theorem burnsideF4k_F416 (hF : F_4_6) (hcompat : NativeChartCompatibilityGoal)
   have hp := burnsideF4a_prime_of_isGenLie hyp.model
   have : Fact p.Prime := ⟨hp⟩
   have hN : Gp.Normal := hyp.normal
-  have hP := burnsideF4k_parabolics hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hF46 := burnsideF4a_facts46_of_compat hF hcompat hyp β hβ
   obtain ⟨hκ1, hκ2⟩ := burnsideF4k_lie_ne hF hcompat hyp hext β hβ
   have h6 := hF κ p f E Gp M₁ M₂ hyp Y β hβ (incl M₁ M₂) rfl
   have h58 := h6.2.2.2.2
   obtain ⟨hregA, hregB⟩ := hreg κ p f E Gp M₁ M₂ hyp
   have hm : 2 ≤ κ.m := hF46.hm
-  have hQM2 := (burnsideF4k_pCoreOf_le hp hP).1
+  have hQM2 := (burnsideF4b_pCoreOf_le hp hP).1
   have hQS := burnsideF4k_Q_le_S hp hN hP
   have hΓ := connected_graph β
   have hSg := burnsideF4k_Sp_le p (Gp := Gp) β hβ
@@ -1175,17 +1086,6 @@ theorem burnsideF4k_pElt_mem_pCoreOf {E : Type} [Group E] [Finite E] {p : ℕ} (
     exact hyT
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p hSB hBN hSp hxS
 
-theorem burnsideF4k_oPPrime_le {E : Type} [Group E] (p : ℕ) (H : Subgroup E) : oPPrime p H ≤ H :=
-  (Subgroup.closure_le H).mpr fun _ hx => hx.1
-
-theorem burnsideF4k_pCoreOf_subgroupOf {E : Type} [Group E] (p : ℕ) {Gp X : Subgroup E}
-    (hX : X ≤ Gp) : (pCoreOf p (X.subgroupOf Gp)).map Gp.subtype = pCoreOf p X := by
-  let e : ↥(X.subgroupOf Gp) ≃* ↥X := Subgroup.subgroupOfEquivOfLe hX
-  have h1 := CFSG.pCore_map_iso p e
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← h1, Subgroup.map_map]
-  congr 1
-
 end RegGroupTheory
 
 section RegSix
@@ -1337,52 +1237,11 @@ section RestrictHyp
 
 open CFSG.ASVolI.ChF CFSG.Blueprint CFSG.Blueprint.Chevalley
 
-theorem burnsideF4k_isGenLie_congr {H H' : Type} [Group H] [Group H'] (e : H ≃* H') {κ : GLKind}
-    {p f : ℕ} (h : IsGenLie H κ p f) : IsGenLie H' κ p f := by
-  cases κ
-  · obtain ⟨h1, h2, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc ⟨e.symm.trans e'⟩)))))
-  · obtain ⟨h1, h2, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc ⟨e.symm.trans e'⟩)))))
-  · obtain ⟨h1, h2, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc ⟨e.symm.trans e'⟩)))))
-  · obtain ⟨h1, h2, K, fK, finK, hc, σ, hσ, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc (Exists.intro σ (And.intro hσ ⟨e.symm.trans e'⟩)))))))
-  · obtain ⟨h1, h2, h3 | h3⟩ := h
-    · obtain ⟨h4, K, fK, finK, hc, ⟨e'⟩⟩ := h3
-      exact And.intro h1 (And.intro h2 (Or.inl (And.intro h4 (Exists.intro K (Exists.intro fK
-        (Exists.intro finK (And.intro hc ⟨e.symm.trans e'⟩)))))))
-    · obtain ⟨h4, h5, a, ha, K, fK, finK, hc, ⟨e'⟩⟩ := h3
-      exact And.intro h1 (And.intro h2 (Or.inr (And.intro h4 (And.intro h5 (Exists.intro a
-        (And.intro ha (Exists.intro K (Exists.intro fK (Exists.intro finK
-          (And.intro hc ⟨e.symm.trans e'⟩))))))))))
-  · obtain ⟨h1, h2, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc ⟨e.symm.trans e'⟩)))))
-  · obtain ⟨h1, h2, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc ⟨e.symm.trans e'⟩)))))
-  · obtain ⟨h1, h2, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (Exists.intro K (Exists.intro fK (Exists.intro finK
-      (And.intro hc ⟨e.symm.trans e'⟩)))))
-  · obtain ⟨h1, h2, h3, a, ha, K, fK, finK, hc, ⟨e'⟩⟩ := h
-    exact And.intro h1 (And.intro h2 (And.intro h3 (Exists.intro a (And.intro ha
-      (Exists.intro K (Exists.intro fK (Exists.intro finK (And.intro hc ⟨e.symm.trans e'⟩))))))))
-
 end RestrictHyp
 
 section RestrictChart
 
 open CFSG.ASVolI.ChF
-
-theorem burnsideF4k_map_trans {A B C : Type} [Group A] [Group B] [Group C] (f : A ≃* B) (e : B ≃* C)
-    (X : Subgroup A) : X.map (f.trans e).toMonoidHom = (X.map f.toMonoidHom).map e.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 @[expose] def burnsideF4k_markingMap {kind : ClassicalRoots.Kind} {p exponent : ℕ} {H H' : Type}
     [Group H] [Group H'] (m : ClassicalRoots.Marking kind p exponent H) (e : H ≃* H') :
@@ -1414,25 +1273,14 @@ theorem burnsideF4k_markingMap_root {kind : ClassicalRoots.Kind} {p exponent : �
 theorem burnsideF4k_fullImage_trans {K : Type} [Field K] [Finite K] {H H' : Type} [Group H] [Group H']
     (m : G2Native.FullModel K ≃* H) (e : H ≃* H') (X : Subgroup (G2Native.Parent K)) :
     G2Native.fullImage K (m.trans e) X = (G2Native.fullImage K m X).map e.toMonoidHom :=
-  burnsideF4k_map_trans _ _ _
+  burnsideF4j_map_trans _ _ _
 
 theorem burnsideF4k_smallImage_trans {K : Type} [Field K] [Finite K] {H H' : Type} [Group H]
     [Group H'] (m : G2Native.SmallModel K ≃* H) (e : H ≃* H') (X : Subgroup (G2Native.Parent K)) :
     G2Native.smallImage K (m.trans e) X = (G2Native.smallImage K m X).map e.toMonoidHom :=
-  burnsideF4k_map_trans _ _ _
+  burnsideF4j_map_trans _ _ _
 
 variable {E : Type} [Group E] {Gp : Subgroup E}
-
-theorem burnsideF4k_restrict_eq (Y : Subgroup ↥Gp) (Z : Subgroup E) (hZ : Z = Y.map Gp.subtype) :
-    Z.subgroupOf Gp =
-      (Y.map (Subgroup.topEquiv (G := ↥Gp)).symm.toMonoidHom).map (⊤ : Subgroup ↥Gp).subtype := by
-  rw [hZ, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective,
-    Subgroup.map_map]
-  have : ((⊤ : Subgroup ↥Gp).subtype.comp (Subgroup.topEquiv (G := ↥Gp)).symm.toMonoidHom) =
-      MonoidHom.id ↥Gp := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
 
 end RestrictChart
 
@@ -1471,55 +1319,55 @@ theorem burnsideF4k_chart_restrict {κ : GLKind} {p f : ℕ} {M₁ M₂ : Subgro
   · refine ⟨⟨chart.borel.subgroupOf Gp, chart.points.subgroupOf Gp, chart.lines.subgroupOf Gp,
       chart.longRoot.subgroupOf Gp, chart.shortRoot.subgroupOf Gp,
       Or.inl ⟨c, hk, burnsideF4k_markingMap marking e, ?_, ?_, ?_, ?_, ?_⟩⟩, hmatch⟩
-    · rw [burnsideF4k_markingMap_borel]; exact burnsideF4k_restrict_eq _ _ h1
-    · rw [burnsideF4k_markingMap_parabolic]; exact burnsideF4k_restrict_eq _ _ h2
-    · rw [burnsideF4k_markingMap_parabolic]; exact burnsideF4k_restrict_eq _ _ h3
-    · rw [burnsideF4k_markingMap_root]; exact burnsideF4k_restrict_eq _ _ h4
-    · rw [burnsideF4k_markingMap_root]; exact burnsideF4k_restrict_eq _ _ h5
+    · rw [burnsideF4k_markingMap_borel]; exact burnsideF4j_restrict_eq _ _ h1
+    · rw [burnsideF4k_markingMap_parabolic]; exact burnsideF4j_restrict_eq _ _ h2
+    · rw [burnsideF4k_markingMap_parabolic]; exact burnsideF4j_restrict_eq _ _ h3
+    · rw [burnsideF4k_markingMap_root]; exact burnsideF4j_restrict_eq _ _ h4
+    · rw [burnsideF4k_markingMap_root]; exact burnsideF4j_restrict_eq _ _ h5
   · refine ⟨⟨chart.borel.subgroupOf Gp, chart.points.subgroupOf Gp, chart.lines.subgroupOf Gp,
       chart.longRoot.subgroupOf Gp, chart.shortRoot.subgroupOf Gp,
       Or.inr (Or.inl ⟨hk, hp, hd, K, fK, finK, card, marking.trans e, ?_, ?_, ?_, ?_, ?_⟩)⟩, hmatch⟩
-    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4k_restrict_eq _ _ h1
-    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4k_restrict_eq _ _ h2
-    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4k_restrict_eq _ _ h3
-    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4k_restrict_eq _ _ h4
-    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4k_restrict_eq _ _ h5
+    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4j_restrict_eq _ _ h1
+    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4j_restrict_eq _ _ h2
+    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4j_restrict_eq _ _ h3
+    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4j_restrict_eq _ _ h4
+    · rw [burnsideF4k_fullImage_trans]; exact burnsideF4j_restrict_eq _ _ h5
   · refine ⟨⟨chart.borel.subgroupOf Gp, chart.points.subgroupOf Gp, chart.lines.subgroupOf Gp,
       chart.longRoot.subgroupOf Gp, chart.shortRoot.subgroupOf Gp,
       Or.inr (Or.inr (Or.inl ⟨hk, hp, hd, K, fK, finK, card, marking.trans e, ?_, ?_, ?_, ?_, ?_⟩))⟩,
       hmatch⟩
-    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4k_restrict_eq _ _ h1
-    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4k_restrict_eq _ _ h2
-    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4k_restrict_eq _ _ h3
-    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4k_restrict_eq _ _ h4
-    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4k_restrict_eq _ _ h5
+    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4j_restrict_eq _ _ h1
+    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4j_restrict_eq _ _ h2
+    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4j_restrict_eq _ _ h3
+    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4j_restrict_eq _ _ h4
+    · rw [burnsideF4k_smallImage_trans]; exact burnsideF4j_restrict_eq _ _ h5
   · refine ⟨⟨chart.borel.subgroupOf Gp, chart.points.subgroupOf Gp, chart.lines.subgroupOf Gp,
       chart.longRoot.subgroupOf Gp, chart.shortRoot.subgroupOf Gp,
       Or.inr (Or.inr (Or.inr (Or.inl ⟨hk, hp, hd, K, fK, finK, sigma, scope, marking.trans e,
         ?_, ?_, ?_, ?_, ?_⟩)))⟩, hmatch⟩
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h1
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h2
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h3
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h4
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h5
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h1
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h2
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h3
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h4
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h5
   · refine ⟨⟨chart.borel.subgroupOf Gp, chart.points.subgroupOf Gp, chart.lines.subgroupOf Gp,
       chart.longRoot.subgroupOf Gp, chart.shortRoot.subgroupOf Gp,
       Or.inr (Or.inr (Or.inr (Or.inr ⟨hp, exponent, K, fK, finK, charK, scope,
         Or.inl ⟨hk, hd, marking.trans e, ?_, ?_, ?_, ?_, ?_⟩⟩)))⟩, hmatch⟩
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h1
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h2
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h3
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h4
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h5
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h1
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h2
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h3
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h4
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h5
   · refine ⟨⟨chart.borel.subgroupOf Gp, chart.points.subgroupOf Gp, chart.lines.subgroupOf Gp,
       chart.longRoot.subgroupOf Gp, chart.shortRoot.subgroupOf Gp,
       Or.inr (Or.inr (Or.inr (Or.inr ⟨hp, exponent, K, fK, finK, charK, scope,
         Or.inr ⟨hk, hd, he, marking.trans e, ?_, ?_, ?_, ?_, ?_⟩⟩)))⟩, hmatch⟩
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h1
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h2
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h3
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h4
-    · rw [burnsideF4k_map_trans]; exact burnsideF4k_restrict_eq _ _ h5
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h1
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h2
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h3
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h4
+    · rw [burnsideF4j_map_trans]; exact burnsideF4j_restrict_eq _ _ h5
 
 end RestrictChart2
 
@@ -1527,48 +1375,11 @@ section RestrictHyp2
 
 open CFSG.ASVolI.ChF
 
-theorem burnsideF4k_parabolics_gen {E : Type} [Group E] {p : ℕ} {H B P₁ P₂ : Subgroup E}
-    (hP : IsLieParabolics p H B P₁ P₂) : P₁ ⊔ P₂ = H := by
-  obtain ⟨-, hne, -, hmax⟩ := hP
-  obtain ⟨-, hP1H, -, hP1max⟩ := (hmax P₁).mpr (Or.inl rfl)
-  obtain ⟨-, hP2H, -, hP2max⟩ := (hmax P₂).mpr (Or.inr rfl)
-  by_contra hR
-  have hRle : P₁ ⊔ P₂ ≤ H := sup_le hP1H hP2H
-  have h1 : P₁ ⊔ P₂ = P₁ := by
-    by_contra h
-    exact hR (hP1max _ (lt_of_le_of_ne le_sup_left (Ne.symm h)) hRle)
-  have h2 : P₁ ⊔ P₂ = P₂ := by
-    by_contra h
-    exact hR (hP2max _ (lt_of_le_of_ne le_sup_right (Ne.symm h)) hRle)
-  exact hne (h1.symm.trans h2)
-
-theorem burnsideF4k_mem_normalizer_subgroupOf {E : Type} [Group E] {Gp X : Subgroup E} (hX : X ≤ Gp)
-    (g : ↥Gp) : g ∈ Subgroup.normalizer ((X.subgroupOf Gp : Subgroup ↥Gp) : Set ↥Gp) ↔
-      (g : E) ∈ Subgroup.normalizer (X : Set E) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hx : x ∈ Gp
-    · have := h ⟨x, hx⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · constructor
-      · intro hxX
-        exact absurd (hX hxX) hx
-      · intro hgx
-        exfalso
-        apply hx
-        have h1 : (g : E)⁻¹ * ((g : E) * x * (g : E)⁻¹) * (g : E) ∈ Gp :=
-          Gp.mul_mem (Gp.mul_mem (Gp.inv_mem g.2) (hX hgx)) g.2
-        simpa [mul_assoc] using h1
-  · intro h x
-    have := h (x : E)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 theorem burnsideF4k_restrict (hcompat : NativeChartCompatibilityGoal) {κ : GLKind} {p f : ℕ}
     {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} (hyp : HypF_4_4 κ p f Gp M₁ M₂) :
     HypF_4_4 κ p f (⊤ : Subgroup ↥Gp) ((Gp ⊓ M₁).subgroupOf Gp) ((Gp ⊓ M₂).subgroupOf Gp) := by
   have := hyp.finite
-  have hP := burnsideF4k_parabolics hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   obtain ⟨chart, hchart⟩ := hyp.lie_amalgam
   obtain ⟨chart', hchart'⟩ := burnsideF4k_chart_restrict chart hchart
   have hBB : (⊤ : Subgroup ↥Gp) ⊓ ((Gp ⊓ M₁).subgroupOf Gp ⊓ (Gp ⊓ M₂).subgroupOf Gp) =
@@ -1577,7 +1388,7 @@ theorem burnsideF4k_restrict (hcompat : NativeChartCompatibilityGoal) {κ : GLKi
     have hx := x.2
     simp only [Subgroup.mem_inf, Subgroup.mem_top, Subgroup.mem_subgroupOf, true_and]
     tauto
-  refine ⟨⟨inferInstance, burnsideF4k_isGenLie_congr (Subgroup.topEquiv (G := ↥Gp)).symm hyp.model,
+  refine ⟨⟨inferInstance, burnsideF4j_isGenLie_congr (Subgroup.topEquiv (G := ↥Gp)).symm hyp.model,
     inferInstance, ?_, ?_, ⟨chart', hchart'⟩, fun e => ⟨e, Subgroup.mem_top _, 1,
       Subgroup.one_mem _, (mul_one e).symm⟩, ?_⟩, fun _ => rfl⟩
   ·
@@ -1593,12 +1404,12 @@ theorem burnsideF4k_restrict (hcompat : NativeChartCompatibilityGoal) {κ : GLKi
   ·
     apply Subgroup.map_injective Gp.subtype_injective
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le inf_le_left,
-      Subgroup.map_subgroupOf_eq_of_le inf_le_left, burnsideF4k_parabolics_gen hP, Subgroup.map_top,
+      Subgroup.map_subgroupOf_eq_of_le inf_le_left, burnsideF4j_parabolics_gen hP, Subgroup.map_top,
       Subgroup.range_subtype]
   ·
     intro g hg
-    rw [hBB, burnsideF4k_mem_normalizer_subgroupOf inf_le_left] at hg
-    rw [top_inf_eq, burnsideF4k_mem_normalizer_subgroupOf inf_le_left]
+    rw [hBB, kg7One_mem_normalizer_iff inf_le_left] at hg
+    rw [top_inf_eq, kg7One_mem_normalizer_iff inf_le_left]
     exact hyp.dynkin g hg
 
 end RestrictHyp2
@@ -1622,7 +1433,7 @@ theorem burnsideF4k_Reg_of_F45 (h5 : F_4_5) (hcompat : NativeChartCompatibilityG
   have := hyp.finite
   have hp := burnsideF4a_prime_of_isGenLie hyp.model
   have hyp' := burnsideF4k_restrict hcompat hyp
-  have hP' := burnsideF4k_parabolics hcompat hyp'
+  have hP' := burnsideF4j_parabolics hcompat hyp'
   have h6 := ((h5 κ p f ↥Gp ⊤ _ _ hyp' (incl _ _) rfl).2.2.2.2.2.1 rfl) (incl _ _).xv
     (incl _ _).lv CosetGeom.adj_γ₀_γ₁
   obtain ⟨hreg1, hreg2⟩ := burnsideF4k_reg_of_six hp hP' (incl _ _) (incl_faithful _ _)

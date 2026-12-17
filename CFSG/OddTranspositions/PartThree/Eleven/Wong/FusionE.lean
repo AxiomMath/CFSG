@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.FusionData
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentFusion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,16 +24,6 @@ theorem vecE_mem_E (a : Fin 4 → ZMod 2) : D.vecE a ∈ D.E := by
 
 theorem vecE_zero : D.vecE 0 = 1 := by
   simp [vecE]
-
-private theorem pow_add_zmod2 {x : G} (hx : x ^ 2 = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have hord : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have hmod : a.val + b.val ≡ (a + b).val [MOD 2] := by
-    rw [ZMod.val_add]
-    exact (Nat.mod_modEq (a.val + b.val) 2).symm
-  have hmod' : a.val + b.val ≡ (a + b).val [MOD orderOf x] :=
-    Nat.ModEq.of_dvd hord hmod
-  rw [← pow_add, pow_eq_pow_iff_modEq.mpr hmod']
 
 theorem vecE_add (a b : Fin 4 → ZMod 2) : D.vecE (a + b) = D.vecE a * D.vecE b := by
   change D.eb 0 ^ ((a + b) 0).val * D.eb 1 ^ ((a + b) 1).val *

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,23 +23,6 @@ theorem pRank_le_localRank_of_le_normalizer {q : ℕ} (hq : q.Prime) {T D : Subg
   refine (pRank_le_of_le hq hD).trans ?_
   rw [← assembly_pRank_eq hq]
   exact CFSG.RankThree.Classical.pRank_le_localRank hq.one_lt ⟨T, hT0, hT2, rfl⟩
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype (H : Subgroup G) (N : Subgroup ↥H) [N.Normal] :
-    H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨h, hh⟩ * n * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem n hn ⟨h, hh⟩, rfl⟩
-  · rintro ⟨n, hn, hne⟩
-    refine ⟨⟨h, hh⟩⁻¹ * n * ⟨h, hh⟩, by
-      simpa using Subgroup.Normal.conj_mem n hn ⟨h, hh⟩⁻¹, ?_⟩
-    have hne' : (n : G) = h * g * h⁻¹ := hne
-    change h⁻¹ * (n : G) * h = g
-    rw [hne']
-    group
 
 end Local
 
@@ -89,7 +75,7 @@ theorem false_of_le_extraspecial {q : ℕ} (hq : q.Prime) {D X : Subgroup G}
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDX).toEquiv, hDcard]
   have hcen : Nat.card (Subgroup.center ↥X) = q := by
     rw [← Subgroup.card_map_of_injective X.subtype_injective,
-      CFSG.SectionRank.Ccomm.map_center_subtype, hz, hcomm]
+      center_map_subtype_eq_inf_centralizer, hz, hcomm]
   obtain ⟨x, hx⟩ : ∃ x : ↥X, x ∉ D' := by
     by_contra hall
     push Not at hall
@@ -184,7 +170,7 @@ theorem smallOddCoreActionLiftingInsideLocalGroup_of (hI2 : TwoLocalRankTwoOddCo
     have hJ'0 : J.map H.subtype ≠ ⊥ := fun h =>
       hJne ((Subgroup.map_eq_bot_iff_of_injective J H.subtype_injective).1 h)
     have hJ'2 : IsPGroup 2 (J.map H.subtype) := (pCore_isPGroup (p := 2) (G := ↥H)).map _
-    have hHN := le_normalizer_map_subtype H J
+    have hHN := le_normalizer_map_subtype' H J
     have := pRank_le_localRank_of_le_normalizer hq hJ'0 hJ'2 (hDH.trans hHN)
     omega
   have hπinj : Function.Injective π := by

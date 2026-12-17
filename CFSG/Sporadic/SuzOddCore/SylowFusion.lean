@@ -1,8 +1,12 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.SylowCheck
 public import CFSG.Sporadic.SuzOddCore.FourCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Sporadic.OddCore.S2307
+public import CFSG.Sporadic.SuzOddCore.SylowCheckInputs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,10 +15,6 @@ namespace CFSG.Sporadic.SuzOddCore
 open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.PSL3Four.Native
   CFSG.ComponentClassification.PSL3Four
 open scoped Pointwise
-
-theorem orderOf_conj' {G : Type*} [Group G] (c x : G) : orderOf (c * x * c⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply]
-  exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
 
 theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {T S : Subgroup G}
     (P : Sylow 2 T) (hP : (P : Subgroup T) = S.subgroupOf T) {g : G} (hg : g ∈ T)
@@ -33,20 +33,6 @@ theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {T S : Subgroup G
     MulAut.conj_apply] at h1
   simpa [g'] using h1
 
-theorem conj_fixed_card (c t : Equiv.Perm (Fin 1782)) :
-    (Finset.univ.filter fun x : Fin 1782 => (c * t * c⁻¹) x = x).card =
-      (Finset.univ.filter fun x : Fin 1782 => t x = x).card := by
-  refine Finset.card_bij (fun x _ => c⁻¹ x) (fun x hx => ?_)
-    (fun x _ y _ h => (c⁻¹).injective h) (fun y hy => ⟨c y, ?_, perm_inv_apply_self c y⟩)
-  · rw [Finset.mem_filter] at hx ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
-    have h := congrArg (⇑c⁻¹) hx.2
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply_self] at h
-    exact h
-  · rw [Finset.mem_filter] at hy ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply_self, hy.2]
-
 theorem fusionEnums_get {r : ℕ} (hr : r < 21) : fusionEnums[r]! = fusionEnum r := by
   rw [fusionEnums, getElem!_pos _ r (by simpa using hr), Array.getElem_ofFn]
 
@@ -59,8 +45,8 @@ theorem sylowAll_facts :
     coverOK 1782 sylowEnum.tabs (fusionEnums.map Enum.tabs) = true ∧
     (∀ i < 4, (caseTabs fusionEnums i).Nodup ∧
       (caseTabs fusionEnums i).length = caseCounts.getD i 0) := by
-  have h := sylowAll_check
-  simp only [sylowChecks, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, decide_eq_true_eq,
+  have h := CertificateChecks.KernelSpor.S2307.facts2307
+  simp only [sylowChecks, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, decide_eq_true_eq,
     and_assoc] at h
   obtain ⟨h1, h2, h3, h4, -, h6, h7, h8, h9⟩ := h
   refine ⟨h1, h2, h3, h4, fun r hr => ?_, fun r hr r' hr' hne => ?_, h8, h9⟩
@@ -149,7 +135,7 @@ theorem invSylow_le_suzT :
 theorem suzT_card_factorization :
     (Nat.card suzT).factorization 2 = 14 := by
   rw [suzT_card, show (896690995200 : ℕ) = 2 ^ 14 * 54729675 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -319,7 +305,7 @@ theorem ncard_case
     obtain ⟨r, hr, hcase, ht⟩ := mem_caseTabs.1 ht
     obtain ⟨c, hc, hrep⟩ := (fusion_orbit hr).1 t ht
     refine ⟨_, ⟨invSylow.mul_mem (invSylow.mul_mem hc (fusionRep_mem hr)) (invSylow.inv_mem hc),
-      by rw [orderOf_conj']; exact orderOf_fusionRep hr, c * invFusionConj r,
+      by rw [Monster.GMS.orderOf_conj_aux]; exact orderOf_fusionRep hr, c * invFusionConj r,
       suzT.mul_mem (invSylow_le_suzT hc) (fusionConj_mem hr), ?_⟩, hrep⟩
     rw [← hcase, ← fusionConj_conj hr]
     group
@@ -333,7 +319,7 @@ theorem suzT_involution_class
     {g : Equiv.Perm (Fin 1782)} (hg : g ∈ suzT) (h2 : orderOf g = 2) :
     ∃! i, i < 4 ∧ ∃ c ∈ suzT, c * suzInv i * c⁻¹ = g := by
   obtain ⟨c, hcT, hcS⟩ := exists_conj_mem_sylow suzSylowTwo suzSylowTwo_coe hg h2
-  obtain ⟨r, hr, d, hd, hdr⟩ := exists_fusion_of_inv hcS (by rw [orderOf_conj']; exact h2)
+  obtain ⟨r, hr, d, hd, hdr⟩ := exists_fusion_of_inv hcS (by rw [Monster.GMS.orderOf_conj_aux]; exact h2)
   refine ⟨fusionCase r, ⟨fusionCase_lt hr, c⁻¹ * d * invFusionConj r,
     suzT.mul_mem (suzT.mul_mem (suzT.inv_mem hcT) (invSylow_le_suzT hd)) (fusionConj_mem hr),
     ?_⟩, ?_⟩

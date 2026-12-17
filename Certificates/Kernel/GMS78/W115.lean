@@ -44,11 +44,11 @@ theorem pi7bRels_hold : ∀ r ∈ pi7bRels, wordProd (img pi7RuSpec (seedG Dt))
   simp only [List.mem_append, List.mem_singleton] at hc
   rcases hc with ((((hc | hc) | hc) | hc) | hc) | rfl
   · exact codes_rel RC_bd RC_all RC_len RC_bind c hc
-  · exact codes_rel RA_bd RA_all RA_len RA_bind c hc
-  · exact codes_rel RNB_bd RNB_all RNB_len RNB_bind c hc
-  · exact codes_rel RN13_bd RN13_all RN13_len RN13_bind c hc
-  · exact codes_rel RN23_bd RN23_all RN23_len RN23_bind c hc
-  · exact codes_rel RNW_bd RNW_all RNW_len RNW_bind _ (List.mem_singleton.2 rfl)
+  · exact codes_rel RA_bd CertificateChecks.KernelGMS78.W.RA_c0 RA_len RA_bind c hc
+  · exact codes_rel RNB_bd CertificateChecks.KernelGMS78.W.RNB_c0 RNB_len RNB_bind c hc
+  · exact codes_rel RN13_bd CertificateChecks.KernelGMS78.W.RN13_c0 RN13_len RN13_bind c hc
+  · exact codes_rel RN23_bd CertificateChecks.KernelGMS78.W.RN23_c0 RN23_len RN23_bind c hc
+  · exact codes_rel RNW_bd CertificateChecks.KernelGMS78.W.RNW_c0 RNW_len RNW_bind _ (List.mem_singleton.2 rfl)
 
 theorem neBasisEqs_hold : ∀ p ∈ neBasisEqs,
     wordProd (img pi7RuSpec (seedG Dt)) (ruAsmNatWord p.1) =

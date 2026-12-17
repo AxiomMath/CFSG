@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627WreathR
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankCase
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -49,42 +53,6 @@ private theorem smul_mk_self_zero {c : ZMod 3} (hc : c ≠ 0) :
 private theorem centralizer_singleton_le_pow (y : G) (k : ℕ) :
     centralizer ({y} : Set G) ≤ centralizer ({y ^ k} : Set G) := fun _ hg =>
   mem_centralizer_singleton_iff.mpr (Commute.pow_right (mem_centralizer_singleton_iff.mp hg) k).eq
-
-private theorem mem_normalizer_inf {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  mem_normalizer_iff.mpr fun h =>
-    mem_inf.trans ((and_congr (mem_normalizer_iff.mp hH h) (mem_normalizer_iff.mp hK h)).trans
-      mem_inf.symm)
-
-private theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext h
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  have := mem_normalizer_iff.mp (inv_mem hg) h
-  rw [inv_inv] at this
-  exact this.symm
-
-private theorem le_normalizer_iSup_map_conj (Γ U : Subgroup G) :
-    Γ ≤ normalizer ((⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  have key : ∀ r ∈ Γ, (⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom).map
-      (MulAut.conj r).toMonoidHom ≤ ⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom := by
-    intro r hr
-    simp only [Subgroup.map_iSup, map_map]
-    refine iSup₂_le fun g hg => le_iSup₂_of_le (r * g) (mul_mem hr hg) ?_
-    have : (MulAut.conj r).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-        (MulAut.conj (r * g)).toMonoidHom := by
-      ext w
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [this]
-  intro r hr
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact key r hr ⟨h, hh, rfl⟩
-  · intro hh
-    have := key r⁻¹ (inv_mem hr) ⟨_, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 private structure IsFourGroupAt (M B : Subgroup G) (y : G) (V : Subgroup G) : Prop where
   eq_of_normalized : ∀ S : Subgroup G, S ≤ V → S ≠ ⊥ → B ≤ normalizer (S : Set G) → S = V
@@ -144,8 +112,8 @@ theorem false_of_smallRankFourGroup (hS : Setting G) (hU0 : FullCoreLocal G)
   set B : Subgroup G := zpowers x ⊔ zpowers z with hBdef
   set N : Subgroup G := normalizer (U : Set G) with hNdef
   set W : Subgroup G := pCoreOf 2 N with hWdef
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
-  have hzB : z ∈ B := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
   have hBcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hpl.isElemAbelian.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hxZ : x ∉ zpowers z := by
@@ -173,10 +141,10 @@ theorem false_of_smallRankFourGroup (hS : Setting G) (hU0 : FullCoreLocal G)
       ⟨S, le_inf (hSW.trans hWN) hSM, hW2.to_le hSW, hS1, hBS⟩)
   have hBnorm : ∀ y ∈ B,
       B ≤ normalizer ((W ⊓ centralizer ({y} : Set G) : Subgroup G) : Set G) :=
-    fun y hy b hb => mem_normalizer_inf (hNW (hBN hb))
+    fun y hy b hb => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNW (hBN hb))
       (le_normalizer (mem_centralizer_singleton_iff.mpr (hBcomm b hb y hy)))
   have hCz : W ⊓ centralizer ({z} : Set G) = ⊥ :=
-    hnone _ inf_le_left (inf_le_right.trans ((centralizer_singleton_le_normalizer_zpowers z).trans
+    hnone _ inf_le_left (inf_le_right.trans ((ggCentralizer_le_normalizer_zpowers z).trans
       (normalizer_zpowers_le_of_largeObstruction_empty hS hp hM hsit.largeObstruction_empty
         hz.mem hz.centralizes hz.ne_one hz.pow_eq_one))) (hBnorm z hzB)
   have hA : ∀ y ∈ B, ∀ V : Subgroup G, IsFourGroupAt M B y V →
@@ -190,8 +158,8 @@ theorem false_of_smallRankFourGroup (hS : Setting G) (hU0 : FullCoreLocal G)
   have hφB : ∀ v, φ v ∈ B := fun v => by
     show φ (Multiplicative.ofAdd ((Multiplicative.toAdd v).1, (Multiplicative.toAdd v).2)) ∈ B
     rw [hφ]
-    exact mul_mem (mem_sup_left (pow_mem (mem_zpowers x) _))
-      (mem_sup_right (pow_mem (mem_zpowers z) _))
+    exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers x) _))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers z) _))
   have hval1 : (1 : ZMod 3).val = 1 := rfl
   have hφx : φ (Multiplicative.ofAdd (1, 0)) = x := by rw [hφ, hval1]; simp
   have hφz : φ (Multiplicative.ofAdd (0, 1)) = z := by rw [hφ, hval1]; simp
@@ -299,8 +267,8 @@ theorem false_of_smallRankFourGroup (hS : Setting G) (hU0 : FullCoreLocal G)
       normalizer_plane_le_normalizer_zpowers hS hsit hx hz hgB
     have hgx : MulAut.conj g x ∈ B := (mem_normalizer_iff.mp hgB x).mp hxB
     refine hA _ hgx _ (hFour.map (MulAut.conj g)
-      (map_conj_eq_of_mem_normalizer (le_normalizer (hPM hg.1)))
-      (map_conj_eq_of_mem_normalizer hgB)) (hall _ hgx fun h => hxZ ?_)
+      (map_conj_eq_self (le_normalizer (hPM hg.1)))
+      (map_conj_eq_self hgB)) (hall _ hgx fun h => hxZ ?_)
     exact (mem_normalizer_iff.mp hgZ x).mpr h
   set W₀ : Subgroup G := ⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom with hW₀def
   have hW₀W : W₀ ≤ W := iSup₂_le hUg

@@ -29,11 +29,6 @@ theorem fiPU_get {i : ℕ} (hi : i < 10) : fiPU[i]! = HS.pw fiWU[i]! := by
   rw [getElem!_pos (fiWU.map HS.pw) i (by rw [Array.size_map]; exact h), Array.getElem_map,
     getElem!_pos fiWU i h]
 
-theorem fi_pw_flatten (L : List (List Native.Gen)) :
-    HS.pw L.flatten = (L.map HS.pw).flatten := by
-  unfold HS.pw Native.prepWordG
-  exact List.map_flatten ..
-
 theorem fiRelP_eq {R : List (ℕ × Bool)} (hR : ∀ l ∈ R, l.1 < 10) :
     fiRelP R = HS.pw (fiRelW R) := by
   unfold fiRelP fiRelW

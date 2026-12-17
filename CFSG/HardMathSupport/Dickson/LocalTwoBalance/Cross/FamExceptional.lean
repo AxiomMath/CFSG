@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6Holds
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoCriterion
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoFusion
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -324,7 +325,7 @@ theorem localTwoCrossFamCat_three_twistedE6 (hX3 : TwistedE6HeisenbergDiagThreeB
   have : Finite K := Nat.finite_of_card_ne_zero (by
     rw [hK]
     exact pow_ne_zero 2 (pow_ne_zero _ q.prime_p.ne_zero))
-  have hinj := CFSG.HardMathSupport.Timmesfeld.LocalTwo.conj_injective_of_mulEquiv e
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv e
     (conj_injective_cat_twistedE6 q hv)
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_three_twistedE6 hX3 q.prime_p (fun h => hpq h.symm)
@@ -335,7 +336,6 @@ end ThreeE6
 
 section TriD4
 
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 theorem localTwoCrossFamCat_three_trialityD4 (hin : TriD4InnerThreeBalance)
     (hout : TriD4OuterThreeBalance) : LocalTwoCrossFamCat 3 .trialityD4 := by
@@ -415,7 +415,7 @@ theorem localTwoCrossFamCat_five_trialityD4 : LocalTwoCrossFamCat 5 .trialityD4 
     rw [TauCeti.PrimePower.card_def]
     exact Nat.one_le_pow _ _ q.prime_p.pos
   have hinjCat := conj_injective_cat_trialityD4 q hv
-  have hinj := CFSG.HardMathSupport.Timmesfeld.LocalTwo.conj_injective_of_mulEquiv e hinjCat
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv e hinjCat
   have hin : InnerPlaneBalance 5 (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
     by_cases h2 : 5 ∣ q.card ^ 6 - 1
     · exact (innerPlaneBalance_trialityD4_five q hv hq5
@@ -430,7 +430,6 @@ end TriD4
 
 section TwE6Five
 
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 theorem outerFields_twistedE6_ge_five {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (q : TauCeti.PrimePower) (hpq : p ≠ q.p) (K : Type) [Field K] [Finite K] (σ : K ≃+* K)
@@ -506,7 +505,7 @@ theorem localTwoCrossFamCat_five_twistedE6 (h2 : TwistedE6InnerFiveTwo)
   have hq1 : 1 ≤ q.card := by
     rw [TauCeti.PrimePower.card_def]
     exact Nat.one_le_pow _ _ q.prime_p.pos
-  have hinj := CFSG.HardMathSupport.Timmesfeld.LocalTwo.conj_injective_of_mulEquiv e
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv e
     (conj_injective_cat_twistedE6 q hv)
   have hin : InnerPlaneBalance 5 (CatT ⟨.twistedE6 q, hv⟩) := by
     rcases five_dvd_cases hq1 hpc with h | h | h

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCentG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +29,7 @@ theorem isPGroup_centralizer_inf_centralizer
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rintro ⟨x, hxe, hxa⟩
   rw [hCe e he he1] at hxe
-  obtain ⟨t, ht, l, hl, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer
+  obtain ⟨t, ht, l, hl, rfl⟩ := gmh_exists_mul_of_mem_sup
     (inf_le_right.trans hS.sec3.centralizer_le_normalizer) hxe
   have htl : t * l = l * t := (mem_centralizer_iff.mp ht.2 l hl).symm
   have hta : t * a = a * t := (mem_centralizer_iff.mp ht.2 a haL).symm
@@ -44,16 +48,6 @@ theorem isPGroup_centralizer_inf_centralizer
   simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
   rw [(Commute.mul_pow htl), pow_add, pow_mul, hj', one_pow, one_mul, mul_comm (2 ^ j),
     pow_mul, hk', one_pow]
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_pow_two {x : G} (hx : Odd (orderOf x)) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · rw [hj, pow_succ] at hx
-    exact absurd hx (Nat.not_odd_iff_even.mpr (even_two.mul_left _))
 
 theorem eq_bot_of_odd_of_le_centralizer
     (hS : SzR G L T R 1 y d)
@@ -92,9 +86,9 @@ theorem eq_bot_of_odd_of_le_centralizer
       by_contra hev
       rw [Nat.not_odd_iff_even] at hev
       exact hDodd ((even_iff_two_dvd.mp hev).trans h1)
-    exact eq_one_of_odd_of_pow_two hodd hk'
+    exact Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hodd hk'
   have hT₀el := hS.sec3.isElemAbelian_T₀ hS.foundation
-  obtain ⟨u, hu, w, hw, hu1, hw1, huw⟩ := exists_two_ne_one_of_four_le_card h4.ge
+  obtain ⟨u, hu, w, hw, hu1, hw1, huw⟩ := exists_ne_one_ne_of_four_le h4.ge
   have huw' : u * w ∈ T ⊓ centralizer (L : Set G) := mul_mem hu hw
   have huw1 : u * w ≠ 1 := by
     intro h
@@ -118,28 +112,6 @@ theorem eq_bot_of_odd_of_le_centralizer
   rw [hD'bot, mem_bot] at this
   rw [mem_bot]
   exact congrArg Subtype.val this
-
-theorem mem_normalizer_map_of_characteristic {K : Subgroup G} {D : Subgroup K}
-    [D.Characteristic] {t : G} (ht : t ∈ normalizer (K : Set G)) :
-    t ∈ normalizer ((D.map K.subtype : Subgroup G) : Set G) := by
-  have hconj : ∀ k : K, t * (k : G) * t⁻¹ ∈ K := fun k => (mem_normalizer_iff.mp ht k).mp k.2
-  have hconj' : ∀ k : K, t⁻¹ * (k : G) * t ∈ K := fun k => by
-    have := (mem_normalizer_iff.mp (inv_mem ht) k).mp k.2
-    simpa using this
-  set φ : K ≃* K :=
-    { toFun := fun k => ⟨t * k * t⁻¹, hconj k⟩
-      invFun := fun k => ⟨t⁻¹ * k * t, hconj' k⟩
-      left_inv := fun k => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun k => Subtype.ext (by simp [mul_assoc])
-      map_mul' := fun a b => Subtype.ext (by simp [mul_assoc]) } with hφ
-  have hfix := characteristic_iff_comap_eq.mp (inferInstance : D.Characteristic) φ.symm
-  refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
-  obtain ⟨k, hk, rfl⟩ := hx
-  refine ⟨φ k, ?_, rfl⟩
-  have : φ k ∈ D.comap φ.symm.toMonoidHom := by
-    rw [Subgroup.mem_comap]
-    simpa using hk
-  rwa [hfix] at this
 
 theorem eq_of_odd_index
     (hS : SzR G L T R 1 y d)
@@ -173,7 +145,7 @@ theorem eq_of_odd_index
   have hD'bot : D.map K.subtype = ⊥ :=
     hS.eq_bot_of_odd_of_le_centralizer h4 hCe hCL hF₁A hF₁1
       ((map_subtype_le D).trans hKC) hD'odd
-      (fun t ht => mem_normalizer_map_of_characteristic (hKn ht))
+      (fun t ht => LocalAnalysis.UniquenessCase.UC6.N588.mem_normalizer_map_of_characteristic (hKn ht))
   have hDbot : D = ⊥ := (map_eq_bot_iff_of_injective D K.subtype_injective).mp hD'bot
   have hPtop : (PS : Subgroup K) = ⊤ := by rw [← hDP, hDbot, bot_sup_eq]
   refine le_antisymm (fun x hx => ?_) hF₁K
@@ -202,7 +174,7 @@ theorem oddCore_centralizer_quotient_eq_bot
   have hOodd : ¬ 2 ∣ Nat.card O := by
     intro h2
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := O) 2 h2
-    have := CFSG.Adapters.odd_orderOf_of_mem_oddCore x.2
+    have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore x.2
     rw [Subgroup.orderOf_coe, hx] at this
     exact absurd this (by decide)
   have hπF : ∀ x (hx : x ∈ F₁), π ⟨x, hF₁C hx⟩ = 1 := fun x hx =>
@@ -215,7 +187,7 @@ theorem oddCore_centralizer_quotient_eq_bot
     intro t ht
     have htC : t ∈ C := mem_centralizer_iff.mpr fun b hb =>
       mem_centralizer_iff.mp ht.2 b (hF₁A hb).1.2
-    refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨c, hc, rfl⟩ := hx
     refine ⟨⟨t, htC⟩ * c * ⟨t, htC⟩⁻¹, ?_, by simp⟩
     show π (⟨t, htC⟩ * c * ⟨t, htC⟩⁻¹) ∈ O

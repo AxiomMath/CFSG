@@ -98,6 +98,6 @@ theorem suzONanNotProperFixedCatalog_of_inputs
     exact key (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial])
       (fun X _ _ _ _ _ hadm hm => lieModel_card_ne_onan hO hadm hm)
       (fun hsp => not_card_onan_of_properFixedComponent_sporadic hMinn hMcomp hna hsp h)
-      ((Nat.card_congr f.toEquiv).trans Sporadic.ON.card_ON)
+      ((Nat.card_congr f.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq)
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

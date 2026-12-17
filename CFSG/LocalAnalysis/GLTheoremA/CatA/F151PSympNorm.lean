@@ -49,12 +49,6 @@ private theorem mem_normalizer_spSupported {r : ℕ} {K : Type} [Field K] {x y :
     have hg' := conj_mem_spSupported hxy.inv_right hg
     simpa [mul_assoc] using hg'
 
-private theorem mem_normalizer_commutator {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer (⁅H, H⁆ : Subgroup G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
-
 theorem sympNorm_holds : SympNorm := by
   intro n m K _ _ hn _hneq hK p hp hp2 x y hx1 hxp _hyp hcomm J hJ
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
@@ -121,7 +115,7 @@ theorem sympNorm_holds : SympNorm := by
       hJcompFix
   rw [Subgroup.map_id] at hJeq
   rw [hJeq]
-  exact mem_normalizer_commutator (mem_normalizer_spSupported (O := (O : Set K[X])) hcomm)
+  exact mem_normalizer_commutator_self (mem_normalizer_spSupported (O := (O : Set K[X])) hcomm)
 
 end CFSG.LocalAnalysis.GLTheoremA.F151
 

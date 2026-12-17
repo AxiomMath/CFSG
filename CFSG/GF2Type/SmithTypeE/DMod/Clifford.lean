@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.Siegel
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,18 +16,10 @@ open Module
 
 abbrev W64 := Fin 64 → ZMod 2
 
-theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
-theorem two_pow_lt_64 (i : Fin 6) : 2 ^ i.val < 64 := by
-  have := Nat.pow_lt_pow_right (a := 2) (by norm_num) i.isLt
-  simpa using this
-
 @[expose] def flipS (i : Fin 6) (T : Fin 64) : Fin 64 :=
   ⟨T.val ^^^ 2 ^ i.val, by
     have h1 : T.val < 2 ^ 6 := by simp
-    have h2 : 2 ^ i.val < 2 ^ 6 := by simpa using two_pow_lt_64 i
+    have h2 : 2 ^ i.val < 2 ^ 6 := by simpa using two_pow_lt i
     simpa using Nat.xor_lt_two_pow h1 h2⟩
 
 theorem flipS_val (i : Fin 6) (T : Fin 64) : (flipS i T).val = T.val ^^^ 2 ^ i.val := rfl
@@ -101,7 +95,7 @@ theorem wedgeL_anticomm (i j : Fin 6) : wedgeL i * wedgeL j + wedgeL j * wedgeL 
   simp only [LinearMap.add_apply, mul_apply_eq_comp, wedgeL_apply, testBit_flipS_ne hij,
     testBit_flipS_ne (Ne.symm hij), LinearMap.zero_apply, Pi.add_apply, Pi.zero_apply,
     flipS_comm i j]
-  cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [zmod2_add_self]
+  cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [two_add_self]
 
 theorem contrL_anticomm (i j : Fin 6) : contrL i * contrL j + contrL j * contrL i = 0 := by
   by_cases hij : i = j
@@ -111,7 +105,7 @@ theorem contrL_anticomm (i j : Fin 6) : contrL i * contrL j + contrL j * contrL 
   simp only [LinearMap.add_apply, mul_apply_eq_comp, contrL_apply, testBit_flipS_ne hij,
     testBit_flipS_ne (Ne.symm hij), LinearMap.zero_apply, Pi.add_apply, Pi.zero_apply,
     flipS_comm i j]
-  cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [zmod2_add_self]
+  cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [two_add_self]
 
 theorem wedgeL_contrL_anticomm (i j : Fin 6) :
     wedgeL i * contrL j + contrL j * wedgeL i = if i = j then 1 else 0 := by
@@ -127,7 +121,7 @@ theorem wedgeL_contrL_anticomm (i j : Fin 6) :
     simp only [LinearMap.add_apply, mul_apply_eq_comp, wedgeL_apply, contrL_apply,
       testBit_flipS_ne hij, testBit_flipS_ne (Ne.symm hij), LinearMap.zero_apply, Pi.add_apply,
       Pi.zero_apply, flipS_comm i j]
-    cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [zmod2_add_self]
+    cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [two_add_self]
 
 theorem alg_add_self (a : Module.End (ZMod 2) W64) : a + a = 0 := by
   have h2 : (2 : ZMod 2) = 0 := rfl
@@ -207,7 +201,7 @@ theorem eq_sum_singles (x : V12) :
           (q12 x • 1 + q12 y • 1 + B12 x y • (1 : Module.End (ZMod 2) W64))
         = rhoL x * rhoL x + q12 x • 1 + (rhoL y * rhoL y + q12 y • 1) +
             ((rhoL x * rhoL y + rhoL y * rhoL x) + B12 x y • 1) := by abel
-      _ = _ := by rw [h, ← add_smul, zmod2_add_self, zero_smul, add_zero]
+      _ = _ := by rw [h, ← add_smul, two_add_self, zero_smul, add_zero]
 
 theorem sqDefect_smul (c : ZMod 2) (x : V12) (h : sqDefect x = 0) : sqDefect (c • x) = 0 := by
   rcases (by decide : ∀ d : ZMod 2, d = 0 ∨ d = 1) c with rfl | rfl
@@ -404,7 +398,7 @@ theorem betaL_tlift {u w : V12} (h : TsPair u w) (v v' : W64) :
   rw [hX, hX, hXX, map_zero, add_zero]
   calc betaL v v' + betaL v (rhoL u (rhoL w v')) + (betaL v (rhoL u (rhoL w v')))
       = betaL v v' + (betaL v (rhoL u (rhoL w v')) + betaL v (rhoL u (rhoL w v'))) := by abel
-    _ = betaL v v' := by rw [zmod2_add_self, add_zero]
+    _ = betaL v v' := by rw [two_add_self, add_zero]
 
 @[expose] noncomputable def rhoAt (s : W64) : V12 →ₗ[ZMod 2] W64 where
   toFun x := rhoL x s

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25YMH02
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.ClassicalInvolution.Q3.Q3T6 CFSG.ClassicalInvolution.Q3.Q3T7P25
 section ZMod3
 
 @[expose] def genJ : SL(2, ZMod 3) := ⟨!![1, 1; 1, -1], by decide⟩
-
-theorem q8_closed : ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
-
-theorem pow8_imp_pow4 : ∀ b : SL(2, ZMod 3), b ^ 8 = 1 → b ^ 4 = 1 := by
-  decide +kernel
 
 theorem card_q8 : Fintype.card {b : SL(2, ZMod 3) // b ^ 4 = 1} = 8 := by
   decide +kernel
@@ -53,7 +48,7 @@ end ZMod3
 
 @[expose] def QZ : Subgroup SL(2, ZMod 3) where
   carrier := {b | b ^ 4 = 1}
-  mul_mem' := fun {a b} ha hb => q8_closed a b ha hb
+  mul_mem' := fun {a b} ha hb => CFSG.kl_q8_mul a b ha hb
   one_mem' := one_pow 4
   inv_mem' := fun {a} ha => by
     have ha' : a ^ 4 = 1 := ha
@@ -93,31 +88,11 @@ theorem natCard_Qsub (r : ZMod 3 ≃+* F) : Nat.card (Qsub r) = 8 := by
   have : Nat.card QZ = Nat.card {b : SL(2, ZMod 3) // b ^ 4 = 1} := rfl
   rw [this, Nat.card_eq_fintype_card, card_q8]
 
-theorem pow4_of_pow_two_pow_Z {b : SL(2, ZMod 3)} {n : ℕ} (h : b ^ (2 ^ n) = 1) : b ^ 4 = 1 := by
-  have hd1 : orderOf b ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h
-  have hd2 : orderOf b ∣ 24 := by
-    rw [← Aut.sl2Three_natCard]
-    exact orderOf_dvd_natCard b
-  obtain ⟨k, hk, hko⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd1
-  have hk3 : k ≤ 3 := by
-    by_contra hcon
-    push Not at hcon
-    have : 2 ^ 4 ∣ 24 := by
-      rw [hko] at hd2
-      exact (pow_dvd_pow 2 hcon).trans hd2
-    norm_num at this
-  have h8 : b ^ 8 = 1 := by
-    apply orderOf_dvd_iff_pow_eq_one.mp
-    rw [hko]
-    calc 2 ^ k ∣ 2 ^ 3 := pow_dvd_pow 2 hk3
-      _ = 8 := by norm_num
-  exact pow8_imp_pow4 b h8
-
 theorem pow4_of_pow_two_pow (r : ZMod 3 ≃+* F) {b : SL(2, F)} {n : ℕ} (h : b ^ (2 ^ n) = 1) :
     b ^ 4 = 1 := by
   have h1 : ((slMapEquivF r).symm b) ^ (2 ^ n) = 1 := by
     rw [← map_pow, h, map_one]
-  have h2 := pow4_of_pow_two_pow_Z h1
+  have h2 := Q3.sl23_pow_four_of_two_power h1
   have : (slMapEquivF r) (((slMapEquivF r).symm b) ^ 4) = 1 := by rw [h2, map_one]
   rwa [map_pow, MulEquiv.apply_symm_apply] at this
 

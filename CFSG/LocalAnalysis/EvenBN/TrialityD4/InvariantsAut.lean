@@ -45,7 +45,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -58,6 +57,10 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -117,17 +120,6 @@ theorem card_fixed_pow_two_pow {F : Type*} [Field F] [Finite F] [CharP F 2] {k :
     rw [← sq, ← hF, hcard]
     exact Nat.mul_le_mul_left _ hsub
   exact le_antisymm hle (by nlinarith)
-
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem mulAutConj_range_normal {G : Type*} [Group G] :
-    (MulAut.conj : G →* MulAut G).range.Normal :=
-  ⟨by
-    rintro _ ⟨g, rfl⟩ α
-    exact ⟨α g, (mulAut_mul_conj_mul_inv α g).symm⟩⟩
 
 theorem pow_mem_coordSet {A : Type*} [MonoidWithZero A] {r : ℕ} (hr : 1 ≤ r) {b : Bool} {x : A}
     (hx : x ∈ coordSet A b) : x ^ r ∈ coordSet A b := by
@@ -491,11 +483,11 @@ theorem map_mulAutConj_inf_centralizer (H : Subgroup X) (α : MulAut X) :
     refine ⟨g, ⟨hg, ?_⟩, rfl⟩
     apply d.mulAutConj_injective
     change MulAut.conj (α g) = MulAut.conj g
-    rw [← mulAut_mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
   · rintro ⟨g, ⟨hg, hfix⟩, rfl⟩
     refine ⟨⟨g, hg, rfl⟩, ?_⟩
     change α g = g at hfix
-    have h := mulAut_mul_conj_mul_inv α g
+    have h := Fischer.mul_conj_mul_inv α g
     rw [hfix] at h
     calc MulAut.conj g * α = α * MulAut.conj g * α⁻¹ * α := by rw [h]
       _ = α * MulAut.conj g := by group
@@ -534,7 +526,7 @@ theorem yamada_3_13_1 {f : ℕ} (hf : Even f) (hq : q = 2 ^ f) :
   have haV : ∀ i, a ∈ normalizer (V i : Set (MulAut X)) := fun i =>
     mem_normalizer_fintype fun _ ⟨g, hg, hn⟩ => by
       rw [← hn]
-      exact ⟨a g, d.φ_pow_mem_rootChain _ i hg, (mulAut_mul_conj_mul_inv a g).symm⟩
+      exact ⟨a g, d.φ_pow_mem_rootChain _ i hg, (Fischer.mul_conj_mul_inv a g).symm⟩
   have : ∀ i : Fin 6, ((V i.castSucc).subgroupOf (V i.succ)).Normal := fun i =>
     normal_subgroupOf_of_commutator_mem (hVle i) fun x hx y hy =>
       (sq_comm_mem_map MulAut.conj (d.rootChain_sq_comm i) x hx y hy).2
@@ -615,7 +607,7 @@ theorem lieModel_fixedSubgroup_outer_involution
   have hL := RankThree.PartOne.Sec66T.lieModel_graphFixedRootGroup_trialityD4 he1 hk'
     (fixSubfieldRestrict σ δ) (Or.inr hσ₀)
   rw [show f / 2 = e by omega]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((((ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv ψ β).trans
       (MulEquiv.subgroupCongr hFc)).trans (Subgroup.subgroupOfEquivOfLe hJC)).trans
       e₁.symm).symm hL

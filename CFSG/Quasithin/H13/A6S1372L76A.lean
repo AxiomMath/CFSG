@@ -38,19 +38,6 @@ theorem rad_eq_bot_of_surjective {Γ Q : Type*} [Group Γ] [Group Q] [IsSimpleGr
       (f := (Subgroup.topEquiv (G := Γ)).symm.toMonoidHom)
       (Subgroup.topEquiv (G := Γ)).symm.injective)
 
-theorem not_isSolvable_alt {n : ℕ} (hn : 5 ≤ n) :
-    ¬ Group.IsSolvable ↥(alternatingGroup (Fin n)) := by
-  intro h
-  have : IsMulCommutative (Equiv.Perm (Fin n) ⧸ alternatingGroup (Fin n)) :=
-    Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr alternatingGroup.commutator_perm_le
-  have := Group.isSolvable_of_subgroup_quotient (alternatingGroup (Fin n))
-  refine Equiv.Perm.not_isSolvable (Fin n) ?_ this
-  rw [Cardinal.mk_fin]
-  exact_mod_cast hn
-
-theorem isSimpleGroup_alt {n : ℕ} (hn : 5 ≤ n) : IsSimpleGroup ↥(alternatingGroup (Fin n)) :=
-  alternatingGroup.isSimpleGroup (by simpa using hn)
-
 theorem center_sl_eq_bot {n : ℕ} {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F) = ⊥ := by
   have := Fintype.ofFinite F

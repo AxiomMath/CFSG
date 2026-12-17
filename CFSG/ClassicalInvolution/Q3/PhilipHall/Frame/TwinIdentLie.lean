@@ -62,11 +62,6 @@ theorem le_range_of_transitive (D : LieSystemData3 ι X Φ)
   have h2 := (Subgroup.mem_normalizer_iff.mp (mem_normalizer_range D i g) _).mp h1
   simpa [mul_assoc] using h2
 
-theorem exists_le_range (D : LieSystemData3 ι X Φ) {K : Subgroup X} (hK : K ∈ Φ) :
-    ∃ i, K ≤ (D.hom i).range := by
-  obtain ⟨i, R, -, rfl⟩ := D.fundamental K hK
-  exact ⟨i, Subgroup.map_le_range _ _⟩
-
 theorem _root_.CFSG.ClassicalInvolution.Q3.LieSystemData3.subsingleton_of_transitive
     (D : LieSystemData3 ι X Φ) (htrans : ∀ K ∈ Φ, ∀ L ∈ Φ, ∃ g : X, conjSub g K = L)
     (hnc : ∀ L ∈ Φ, ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) (hne : Φ.Nonempty) :

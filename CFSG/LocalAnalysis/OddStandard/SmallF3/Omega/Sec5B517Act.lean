@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Ctx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Layer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Pair
+import CFSG.Init.Core
 
 public section
 
@@ -16,16 +17,12 @@ open Subgroup CFSG.Blueprint
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
-private lemma sec5b517_exists_pair_idx : ∀ k l : Fin 4, k ≠ l →
-    ∃ i j : Fin 4, i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l := by
-  decide
-
 theorem sec5b517_exists_pair (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K₁ K₂ h)
     {k l : Fin 4} (hkl : k ≠ l) :
     ∃ d ∈ Delta5 z (Gamma5 K₁ K₂ h),
       IsKOf (Gamma5 K₁ K₂ h) d (Kfam5 K₁ K₂ h k ⊔ Kfam5 K₁ K₂ h l) := by
   have hq := sec5b517_quad h514 c
-  obtain ⟨i, j, hij, hik, hil, hjk, hjl⟩ := sec5b517_exists_pair_idx k l hkl
+  obtain ⟨i, j, hij, hik, hil, hjk, hjl⟩ := sec5_exists_compl k l hkl
   obtain ⟨d, hdij, hd2, hd1, hdz, -⟩ := hq.exists_pair_invol hij
   have hdord : orderOf d = 2 := orderOf_eq_prime (by simpa [pow_two] using hd2) hd1
   refine ⟨d, ⟨hdord, hdz, ?_⟩, ?_⟩

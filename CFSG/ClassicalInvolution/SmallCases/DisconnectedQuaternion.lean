@@ -8,11 +8,10 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecogni
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalInvolutions
 public import CFSG.ClassicalInvolution.Generic.Induction
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLift
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -61,16 +60,6 @@ theorem exists_signHom_of_cyclic_sylow_two {G : Type*} [Group G] [Finite G]
   rw [h]
   decide
 
-theorem eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] [Group.IsPerfect G]
-    (ψ : G →* A) (x : G) : ψ x = 1 := by
-  have hle : commutator G ≤ ψ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_inv, map_inv]
-    simp
-  have : x ∈ ψ.ker := hle (by rw [Group.IsPerfect.commutator_eq_top]; exact Subgroup.mem_top x)
-  exact this
-
 theorem eq_one_of_oddCore_of_perfect {K H : Type*} [Group K] [Group H] [Group.IsPerfect H]
     (O : Subgroup K) [O.Normal] (hO : Odd (Nat.card O)) (e : K ⧸ O ≃* H) (φ : K →* ℤˣ)
     (x : K) : φ x = 1 := by
@@ -105,17 +94,6 @@ theorem noCommutingDistinctInvolutions_of_sl2 {F : Type} [Field F] [Finite F]
   refine CFSG.ClassicalInvolution.ModelFacts.false_of_two_commuting_involutions_sl2 hodd e ha hb
     hab' fun h => hne (Subtype.ext (Subtype.ext h))
 
-theorem even_card_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    2 ∣ Nat.card SL(2, F) := by
-  have h2 : (2 : F) ≠ 0 := CFSG.ABGLocalTools.two_ne_zero_of_odd_card hodd
-  have hsq : (-1 : SL(2, F)) ^ 2 = 1 := by
-    apply Subtype.ext
-    simp
-  have hord : orderOf (-1 : SL(2, F)) = 2 :=
-    orderOf_eq_prime hsq (CFSG.ABGLocalTools.sl2_neg_one_ne_one h2)
-  have := orderOf_dvd_natCard (-1 : SL(2, F))
-  rwa [hord] at this
-
 theorem exists_quaternion_of_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (h5 : 5 ≤ Nat.card F) {K : Type} [Group K] [Finite K]
     (e : K ⧸ classicalInvolutionOddCore K ≃* SL(2, F)) (T : Sylow 2 K) :
@@ -135,7 +113,7 @@ theorem exists_quaternion_of_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Na
         Nat.card_congr e.toEquiv
       have h3 := (classicalInvolutionOddCore K).card_eq_card_quotient_mul_card_subgroup
       rw [h3, h1]
-      exact Dvd.dvd.mul_right (even_card_sl2 hodd) _
+      exact Dvd.dvd.mul_right (GH74.GLS.Stage2.Signalizer.L53.even_card_sl2 hodd) _
     obtain ⟨ψ, g, hg⟩ := exists_signHom_of_cyclic_sylow_two h2 T hcyc
     exact hg (eq_one_of_oddCore_of_perfect (classicalInvolutionOddCore K)
       (CFSG.ComponentClassification.OddCore.odd_card K) e ψ g)

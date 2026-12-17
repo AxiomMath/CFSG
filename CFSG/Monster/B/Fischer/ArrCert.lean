@@ -349,3 +349,21 @@ theorem card_closure_of_arrCertOK (h : arrCertOK act ngen valid key root c = tru
 end Order
 
 end CFSG.Monster.B.Fischer
+
+end
+
+namespace CFSG.KC.Pk442010
+
+public theorem hn45' : (45 : Nat) < 2 ^ 32 := by norm_num
+
+end CFSG.KC.Pk442010
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus
+open CFSG.Monster.B.Fischer
+open scoped Pointwise
+
+public theorem zasPts_mem {c : ArrCert} {i : ℕ} (hi : i < c.pts.size) : c.pts[i]! ∈ c.pts.toList := by
+  rw [getElem!_pos _ i hi]
+  exact Array.mem_toList_iff.2 (Array.getElem_mem hi)
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus

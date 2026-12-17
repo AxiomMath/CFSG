@@ -17,14 +17,6 @@ open CFSG.ComponentClassification.AS81 CFSG.ComponentClassification.AS81.Sec2Ome
 
 variable {G : Type} [Group G] {S : Subgroup G}
 
-theorem mem_nor_of_forward {H : Subgroup G} {n : G} (h1 : ∀ y ∈ H, n * y * n⁻¹ ∈ H)
-    (h2 : ∀ y ∈ H, n⁻¹ * y * n ∈ H) : n ∈ Nor H := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  have := h2 _ hy
-  simpa [mul_assoc] using this
-
 theorem psi0_eq_one_of_cen (e : ↥S ≃* Multiplicative F6) (n : ↥(Nor S))
     (hn : ∀ z : ↥S, (n : G) * (z : G) = (z : G) * (n : G)) : psi0 e n = 1 := by
   refine LinearEquiv.ext fun v => ?_

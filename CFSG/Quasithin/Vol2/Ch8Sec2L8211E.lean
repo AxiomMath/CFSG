@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L8211B
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8211C
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8211D
 public import CFSG.Quasithin.Vol2.Ch8Sec2HZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -17,20 +20,12 @@ theorem sq_eq_one_of_equiv {n : ℕ} {V : Type} [CommGroup V] (e : V ≃* Wn n) 
   apply e.injective
   rw [map_pow, ← hm, map_one, pow_two, ← toW_xor, Nat.xor_self, toW_zero]
 
-theorem mem_normalizer_inf {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp hA x) (Subgroup.mem_normalizer_iff.mp hB x)
-
 theorem mem_normalizer_parz82 {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {z : V}
     {q : MulAut V} (hqN : q ∈ Subgroup.normalizer (H : Set (MulAut V)))
     (hqz : q ∈ centSub (Subgroup.zpowers z)) :
     q ∈ Subgroup.normalizer (parz82 H z : Set (MulAut V)) :=
   normalizer_le_normalizer_perfectCore _
-    (mem_normalizer_inf hqN (mem_normalizer_centSub (centSub_le_stabSub _ hqz)))
+    (mem_normalizer_inf_of_mem hqN (mem_normalizer_centSub (centSub_le_stabSub _ hqz)))
 
 theorem hyp_of_model
     {V : Type} [CommGroup V] [Finite V]
@@ -46,7 +41,7 @@ theorem pCoreOf_parz82_sup
     (hSN : S ≤ Subgroup.normalizer (H : Set (MulAut V)))
     (hSz : S ≤ centSub (Subgroup.zpowers z)) :
     pCoreOf 2 (parz82 H z ⊔ S) = radz82 H z := by
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := instFiniteMulAut_cFSG
   obtain ⟨S₀, hS₀H, hS₀c, hzS₀⟩ := hSyl
   have hSyl' : IsSylowVec82 H z := ⟨S₀, hS₀H, hS₀c, hzS₀⟩
   have hPN : parz82 H z ≤ Subgroup.normalizer (H : Set (MulAut V)) := fun p hp =>
@@ -100,7 +95,7 @@ theorem pCoreOf_parz82_sup
       exact Subgroup.mul_mem _ h4 (Subgroup.inv_mem _ hp)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ ?_ ⟨h1, h3⟩
     · intro p' hp'
-      exact mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
+      exact mem_normalizer_inf_of_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
         (Subgroup.mem_sup_left hp')) (Subgroup.le_normalizer hp')
     · exact hQ2.to_le inf_le_left
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2

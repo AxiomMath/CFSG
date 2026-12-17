@@ -48,7 +48,7 @@ theorem mulTreeOK_spec (hn : n < 2 ^ 32) (H : Subgroup (Equiv.Perm (Fin n))) {ge
     {gg : ℕ → Equiv.Perm (Fin n)} (hg : ∀ l < gens.size, Rep n gens[l]! (gg l) ∧ gg l ∈ H)
     {elts : Array Table} {par lab : Array ℕ} (h : mulTreeOK n gens elts par lab = true) :
     ∀ k < elts.size, ∃ c ∈ H, Rep n elts[k]! c := by
-  simp only [mulTreeOK, Bool.and_eq_true, decide_eq_true_eq, allIn_eq_true] at h
+  simp only [mulTreeOK, Bool.and_eq_true, decide_eq_true_eq, KS.PK.mth_allIn_iff] at h
   obtain ⟨⟨_, h0⟩, hk⟩ := h
   intro k
   induction k using Nat.strong_induction_on with
@@ -69,7 +69,7 @@ theorem memT_spec {L : Array Table} {e : ℕ → Equiv.Perm (Fin n)}
   refine ⟨k, hk, ?_⟩
   have hk' := hL k hk
   rw [getElem!_pos L k hk] at hk'
-  exact (rep_unique (rep_of_tblEq hk' hxk) hx).symm
+  exact (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_of_tblEq hk' hxk) hx).symm
 
 theorem closedOK_spec {gens : Array Table}
     {gg : ℕ → Equiv.Perm (Fin n)} (hg : ∀ l < gens.size, Rep n gens[l]! (gg l))
@@ -127,3 +127,48 @@ theorem rep_permOfArr_natArr {T : Table} {r : Array ℕ}
   co2Rep_natArr_iff.1 (CFSG.Monster.B.Co2.rep_permOfArr h).1
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.EvenSmallLie.Child3.SelK3
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : ℕ}
+
+public theorem rep_ofNatArr (hn : n < 2 ^ 32) {a : Array ℕ} {g : Equiv.Perm (Fin n)}
+    (h : CFSG.Monster.B.Co2.Rep n a g) : Rep n (a.map UInt32.ofNat) g := by
+  intro i hi
+  have h1 := h ⟨i, hi⟩
+  rw [idx_of_lt _ hi]
+  unfold ap
+  by_cases hs : i < a.size
+  · rw [getElem!_pos (a.map UInt32.ofNat) i (by simpa using hs), Array.getElem_map,
+      UInt32.toNat_ofNat', ← getElem!_pos a i hs, h1, Nat.mod_eq_of_lt ((g _).isLt.trans hn)]
+    rfl
+  · rw [getElem!_neg (a.map UInt32.ofNat) i (by simpa using hs)]
+    rw [getElem!_neg a i hs] at h1
+    rw [show (g • (⟨i, hi⟩ : Fin n) : Fin n) = g ⟨i, hi⟩ from rfl, ← h1]
+    rfl
+
+end CFSG.EvenSmallLie.Child3.SelK3
+
+namespace CertificateChecks.KernelSpor.J3BetaA5
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.SmallOddCore.Native
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem hkey_inj_of {n : ℕ} {L : Array Table} (hk : hkeysDistinct n L.toList = true) :
+    ∀ a < L.size, ∀ b < L.size, hkey n L[a]! = hkey n L[b]! → a = b := by
+  have hsorted := (CFSG.Sporadic.Schreier.pairwise_of_strictlyIncreasing hk).imp
+    (fun hab => Nat.ne_of_lt hab)
+  have hkeys : (L.toList.map fun T => (hkey n T).toNat).Nodup :=
+    (List.mergeSort_perm _ _).nodup_iff.1 hsorted
+  intro a ha b hb e
+  have e' : (L.toList.map fun T => (hkey n T).toNat)[a]'(by simpa using ha) =
+      (L.toList.map fun T => (hkey n T).toNat)[b]'(by simpa using hb) := by
+    simp only [List.getElem_map, Array.getElem_toList]
+    rw [← getElem!_pos L a ha, ← getElem!_pos L b hb, e]
+  exact (List.Nodup.getElem_inj_iff hkeys).1 e'
+
+end CertificateChecks.KernelSpor.J3BetaA5

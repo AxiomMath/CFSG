@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -59,7 +60,7 @@ theorem equiv_image_eq_E1UT_or_E2UT {G : Type*} [Group G] {Y E : Subgroup G} (e 
     rw [h2, h1, map_one]
   have h1 := card_E1
   have h2 := card_E2
-  rcases subgroup_le_or_of_le_union (fun t ht => invol_E (hsq t ht)) with h | h
+  rcases le_or_le_of_forall_mem_or (fun t ht => invol_E (hsq t ht)) with h | h
   · left
     have : Finite ↥E1UT := Nat.finite_of_card_ne_zero (by omega)
     exact Subgroup.eq_of_le_of_card_ge h (by omega)

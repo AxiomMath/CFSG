@@ -3,9 +3,12 @@ module
 public import CFSG.RankThree.PartOne.S11c.SporadicFiveFixed
 public import CFSG.RankThree.PartOne.SPOR.SylowCentre
 public import CFSG.RankThree.PartOne.SPOR.Co1SylowSound
-public import CFSG.RankThree.PartOne.SPOR.Co1SylowCheck
 public import CFSG.RankThree.PartOne.SPOR.Co1Planes
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import Certificates.Kernel.Co1Syl5.Glue14962
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -23,7 +26,7 @@ theorem co1_sylow_centre :
         ∀ z ∈ P, (∀ y ∈ P, z * y = y * z) → z ∈ Subgroup.zpowers x := by
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co1) :=
     CFSG.Sporadic.Co1.fam_co1_simplicity.1
-  exact co1Sylow_sound co1Iota co1Iota_injective co1_base_rep co1_base_mem co1_sylow_check
+  exact co1Sylow_sound co1Iota co1Iota_injective co1_base_rep co1_base_mem CertificateChecks.KernelCo1Syl5.check14962
 
 theorem exists_conj_of_allInner {A T : Type} [Group A] [Group T] (e : T ≃* A)
     (hin : ∀ α : MulAut A, ∃ g : A, α = MulAut.conj g) (β : MulAut T) :
@@ -47,7 +50,7 @@ theorem co1FiveFixed :
   obtain ⟨hord, ⟨hKle, -⟩, hmodel⟩ := hfix
   obtain ⟨b, hb⟩ := exists_conj_of_allInner eT (fun α => allInner_Co1 α) β
   have hinj : Function.Injective (MulAut.conj : T →* MulAut T) :=
-    conj_injective_of_trivial_center (trivial_center_of_simple hnab)
+    conj_injective_of (trivial_center_of_simple hnab)
   have hbord : orderOf b = 5 := by
     have h1 := orderOf_injective (MulAut.conj : T →* MulAut T) hinj b
     rw [hb] at h1
@@ -62,7 +65,7 @@ theorem co1FiveFixed :
   have hKs : IsSimpleGroup K := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity K 3 5 1 hmodel).2
   have hKcen : ∀ k ∈ K, (∀ l ∈ K, k * l = l * k) → k = 1 := by
     have hnabK : ∃ a b : K, a * b ≠ b * a :=
-      not_commutative_of_simple_of_not_prime (by rw [hKcard]; norm_num)
+      PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hKcard]; norm_num)
     intro k hk hkc
     have := trivial_center_of_simple hnabK ⟨k, hk⟩ (fun l => Subtype.ext (hkc l l.2))
     exact congrArg Subtype.val this

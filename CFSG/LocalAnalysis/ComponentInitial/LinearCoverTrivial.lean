@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverRoots
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -98,7 +99,7 @@ theorem ker_eq_bot_of_two_weights [Finite E] [Group.IsPerfect E] (R : Heisenberg
   have hd_add : ∀ a a' b, d (a + a') b = d a b * d a' b := fun a a' b => by
     change ⁅lx (a + a'), ly b⁆ = ⁅lx a, ly b⁆ * ⁅lx a', ly b⁆
     rw [comm_eq (x' := lx a * lx a') (by rw [hlx, map_mul, hlx, hlx, R.x_add]) rfl,
-      commutatorElement_mul_left_eq,
+      commutatorElement_mul_left_eq_conj_mul,
       hXW _ ⟨_, hd a' b⟩ (lx a) (hsub _ (Or.inl (Or.inl (Or.inr ⟨a, rfl⟩)))),
       mul_inv_cancel_right]
     exact hWcomm _ _ ⟨_, hd a' b⟩ ⟨_, hd a b⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1349A
 public import CFSG.Quasithin.H13.U3S1344AK
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem pCoreOf_P1_inf {X : Subgroup (Perm (Fin 6))} (hX : alternatingGroup (Fin
       obtain ⟨m, hm⟩ := LieType.BorelTits.pCoreOf_isPGroup 2 (P1sub ⊓ X)
         ⟨σ * (g * σ * g⁻¹), mul_mem hσ hc⟩
       exact hg (pow_sixteen_of_two_pow (by simpa using congrArg Subtype.val hm))
-  · refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+  · refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       (inf_le_inf_right X fun κ hκ => K4x_P1 κ hκ) ?_ ?_
     · refine (normal_subgroupOf_iff_le_normalizer (inf_le_inf_right X fun κ hκ =>
         K4x_P1 κ hκ)).2 fun σ hσ => ?_
@@ -169,7 +170,7 @@ theorem mem_pCoreOf_map_of_ker {N Q₁ Q₂ : Type*} [Group N] [Group Q₁] [Gro
     exact (mem_normalizer_iff.1 (LieType.BorelTits.le_normalizer_pCoreOf 2 (X.map φ)
       (mem_map_of_mem φ hn)) _).1 (mem_inf.1 hp).2
   have hle : P.map ψ ≤ pCoreOf 2 (X.map ψ) := by
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hPX ?_ ?_
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hPX ?_ ?_
     · refine (normal_subgroupOf_iff_le_normalizer hPX).2 ?_
       rintro _ ⟨n, hn, rfl⟩
       rw [mem_normalizer_iff]
@@ -209,14 +210,9 @@ noncomputable def mapMulEquivOfKer {N Q₁ Q₂ : Type*} [Group N] [Group Q₁] 
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem s134_conjAct_eq_one_iff (V : Subgroup G) (g : ↥(normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ (g : G) ∈ centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
 theorem s134_conjAct_eq_one_iff_rho (S : A6.Setting134 G T L V) (g : ↥(normalizer (V : Set G))) :
     conjAct V g = 1 ↔ S.frame.ρ g = 1 := by
-  rw [s134_conjAct_eq_one_iff, s134_rho_eq_one_iff]
+  rw [GC137.conjAct_eq_one_iff_gc, s134_rho_eq_one_iff]
 
 theorem s134_conjAct_eq_iff_rho (S : A6.Setting134 G T L V) (g g' : ↥(normalizer (V : Set G))) :
     conjAct V g = conjAct V g' ↔ S.frame.ρ g = S.frame.ρ g' := by
@@ -315,7 +311,7 @@ theorem s134_pCoreOf_L1T_le_r1Of (S : A6.Setting134 G T L V) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set L₁ := L₁Of L (fsuV1 T V) with hL₁
   have hsyl : IsSylowTwoOf T (L₁ ⊔ T) := A5.isSylowTwoOf_of_le S.h13.sylow le_sup_right
-  have hOT : pCoreOf 2 (L₁ ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOT : pCoreOf 2 (L₁ ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   intro x hx
   have hxT := hOT hx
   refine (s134_mem_r1Of_iff S).2 ⟨hxT, fun hxN => ?_⟩
@@ -387,7 +383,7 @@ theorem s134_rho_L1 (S : A6.Setting134 G T L V) {l : G} (hl : l ∈ normalizer (
       obtain ⟨hyLN, m, hm, hym⟩ := hy
       have hyN : y ∈ normalizer (V : Set G) := S.frame.L_le (mem_inf.1 hyLN).1
       refine ⟨hyN, inA4_of_pres45 _ (s134_pres45 S ⟨y, hyN⟩ (mem_inf.1 hyLN).2)
-        (pow_45_of_odd' hm ?_)⟩
+        (pow_45_of_odd hm ?_)⟩
       rw [← map_pow]
       have : (⟨y, hyN⟩ : ↥(normalizer (V : Set G))) ^ m = 1 := Subtype.ext (by simpa using hym)
       rw [this, map_one]
@@ -411,15 +407,6 @@ theorem s134_rho_L1 (S : A6.Setting134 G T L V) {l : G} (hl : l ∈ normalizer (
   obtain ⟨_, h⟩ := key l hlL1
   exact h
 
-theorem isPGroup_of_oTwoRes_eq_bot {X : Subgroup G} (h : oTwoRes X = ⊥) : IsPGroup 2 ↥X := by
-  rintro ⟨x, hx⟩
-  obtain ⟨a, m, hm, hxm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  have h1 : x ^ 2 ^ a ∈ oTwoRes X := by
-    refine subset_closure ⟨pow_mem hx _, m, hm, ?_⟩
-    rw [← pow_mul, ← hxm, pow_orderOf_eq_one]
-  rw [h, mem_bot] at h1
-  exact ⟨a, Subtype.ext (by simpa using h1)⟩
-
 theorem s134_centralizer_VH_le (S : A6.Setting134 G T L V) {z : G} {H VH : Subgroup G}
     (hHz : H ≤ centralizer ({z} : Set G))
     (hX : quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ (VH ⊔ zpowers z) ≠ ⊥) :
@@ -428,7 +415,7 @@ theorem s134_centralizer_VH_le (S : A6.Setting134 G T L V) {z : G} {H VH : Subgr
   set X := quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ (VH ⊔ zpowers z) with hXdef
   have hXZ : X ≤ quasithinOmegaOneCenter T := inf_le_left.trans inf_le_left
   have hX2 : IsPGroup 2 ↥X :=
-    S.h13.sylow.1.to_le (hXZ.trans ((s134_Z_le_center T).trans inf_le_left))
+    S.h13.sylow.1.to_le (hXZ.trans ((SzF53B2.B2Base.zb_le_S T).trans inf_le_left))
   have hLT : L ⊔ T ≤ normalizer (X : Set G) := by
     refine sup_le (fun l hl => centralizer_le_normalizer _ ?_) (fun t ht =>
       centralizer_le_normalizer _ ?_)
@@ -438,7 +425,7 @@ theorem s134_centralizer_VH_le (S : A6.Setting134 G T L V) {z : G} {H VH : Subgr
     · rw [mem_centralizer_iff]
       intro x hx
       exact (mem_centralizer_iff.1 (mem_quasithinOmegaOneCenter_iff.1 (hXZ hx)).2.1 t ht).symm
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge (⟨X, hX, hX2, rfl⟩ :
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨X, hX, hX2, rfl⟩ :
     IsTwoLocal (normalizer (X : Set G)))
   have hM'eq := S.uniqueM.2 M' ⟨hM', hLT.trans hM'le⟩
   intro c hc

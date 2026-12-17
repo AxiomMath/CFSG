@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtBadRefl
 public import CFSG.LocalAnalysis.StandardType.ZS.Monomial
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -133,7 +135,7 @@ private theorem apply_eq_of_coord_recurrence
   have hx_f : x (f m : U) = ((diagMap p f d * permMap p f σ) (f m) : U) := hxd (f m)
   have hmono : ((diagMap p f d * permMap p f σ) (f m) : U) =
       (d (σ m) : ZMod p) • (f (σ m) : U) := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
     simp
   rw [hb_def m]
   calc x (c m • (f m : U)) = c m • x (f m : U) := by rw [map_smul]
@@ -189,14 +191,14 @@ private theorem polar_sub_apply_eq_zero
   fin_cases m
   · simp only [Fin.zero_eta]
     rw [QuadraticMap.polar_sub_left,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       hβ_const 1 0 (by decide)]
     change 2 * Q (b 0) - QuadraticMap.polar Q (b 0) (b 1) = 0
     rw [← h2A, sub_self]
   · simp only [Fin.mk_one]
     rw [QuadraticMap.polar_sub_left,
       hβ_const 0 1 (by decide),
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       hQ_const 1]
     change QuadraticMap.polar Q (b 0) (b 1) - 2 * Q (b 0) = 0
     rw [h2A, sub_self]
@@ -405,19 +407,19 @@ private theorem exists_mem_and_apply_eq_of_mem_zpowers
       (fun _ hh _ hv => apply_mem_commutatorSpace hh hv) t v, ht]
   have htbar_f0 : tbar (f 0) = μ • f 1 := by
     change (diagMap p f (pairUnit p 1 0 μ) * permMap p f (Equiv.swap 0 1)) (f 0) = μ • f 1
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
     simp only [Equiv.swap_apply_left]
     rw [show pairUnit p 1 0 μ 1 = μ from rfl]
     rfl
   have htbar_f1 : tbar (f 1) = μ⁻¹ • f 0 := by
     change (diagMap p f (pairUnit p 1 0 μ) * permMap p f (Equiv.swap 0 1)) (f 1) = μ⁻¹ • f 0
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
     simp only [Equiv.swap_apply_right]
     rw [show pairUnit p 1 0 μ 0 = μ⁻¹ from rfl]
     rfl
   have htbar_f2 : tbar (f 2) = f 2 := by
     change (diagMap p f (pairUnit p 1 0 μ) * permMap p f (Equiv.swap 0 1)) (f 2) = f 2
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
     change ↑(pairUnit p 1 0 μ 2) • f 2 = f 2
     rw [show pairUnit p 1 0 μ 2 = 1 from rfl]
     rw [one_smul]
@@ -503,7 +505,7 @@ private theorem mem_commutatorSpace_of_eq_sum [Module.Finite (ZMod p) U]
       simp only [QuadraticMap.polar_add_left,
         QuadraticMap.polar_add_right, QuadraticMap.polar_sub_right,
         QuadraticMap.polar_smul_right,
-        CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       rw [hQ_const 1, hQ_const 2,
         hβ_const 0 1 (by decide), hβ_const 0 2 (by decide),
         hβ_const 1 0 (by decide), hβ_const 1 2 (by decide),
@@ -525,7 +527,7 @@ private theorem polar_eq_mul_one_sub_sq
   simp only [QuadraticMap.polar_add_left, QuadraticMap.polar_sub_left,
     QuadraticMap.polar_sub_right,
     QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_left,
-    CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   rw [hQ_const 1,
     hβ_const 0 1 (by decide),
     hβ_const 1 0 (by decide),

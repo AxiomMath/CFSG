@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L76L
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,14 +14,6 @@ open scoped Pointwise IsMulCommutative
 namespace A6L76M
 
 variable {F : Type} [Field F] {n : ℕ}
-
-theorem add_self_eq (h2 : (2 : F) = 0) (a : F) : a + a = 0 := by
-  rw [← two_mul, h2, zero_mul]
-
-theorem mat_ext {M N : Matrix (Fin n) (Fin n) F} (h : ∀ v, M.mulVec v = N.mulVec v) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-    exact h v)
 
 theorem transvection_mulVec (i j : Fin n) (c : F) (v : Fin n → F) :
     (Matrix.transvection i j c).mulVec v = Function.update v i (v i + c * v j) := by
@@ -127,7 +120,7 @@ theorem val_mul (a b : ↥(CFSG.Assembly.LowTwoRank.StatedSL n F)) :
 theorem ext_val {a b : ↥(CFSG.Assembly.LowTwoRank.StatedSL n F)}
     (h : ∀ v, ((a : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).mulVec v =
       ((b : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).mulVec v) : a = b :=
-  Subtype.ext (Units.ext (mat_ext h))
+  Subtype.ext (Units.ext (CFSG.matrix_eq_of_mulVec_eq h))
 
 theorem e9_rot (h2 : (2 : F) = 0) {p q r s : Fin n} (hpq : p ≠ q) (hrs : r ≠ s) (hpr : p ≠ r)
     (hps : p ≠ s) (hqr : q ≠ r) (hqs : q ≠ s) :
@@ -190,7 +183,7 @@ theorem eq_one_of_ne_zero (hF : Nat.card F = 2) [Finite F] {a : F} (ha : a ≠ 0
 
 theorem two_eq_zero (hF : Nat.card F = 2) [Finite F] : (2 : F) = 0 := by
   have := Fintype.ofFinite F
-  have h := FiniteField.cast_card_eq_zero F
+  have h := Nat.cast_card_eq_zero F
   rwa [Fintype.card_eq_nat_card, hF, Nat.cast_ofNat] at h
 
 theorem exists_e9_fix [Finite F] (hF : Nat.card F = 2) (hn : 5 ≤ n) (x : Fin n → F)
@@ -264,7 +257,7 @@ theorem exists_ctx (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   obtain ⟨π, β, hR⟩ := (CFSG.Quasithin.H.Mathieu.realizes_iff _ _ _ _).1 hR
   have hKH : K ≤ H := le_of_mem_cComp hK
   have := S.nontrivial_tilde_of_L1_le hH hKH hL1K
-  have hπ := A6L76L.injective_of_simple π hR.1
+  have hπ := SQTK.injective_of_isSimpleGroup_of_surjective π hR.1
   have hrad := A6L76A.rad_eq_bot_of_surjective hD π hR.1
   have hHK := S.le_normalizer_of_L1_le hH h37 h38 hK hL1K hrad
   have hUK := S.commutator_UH_eq_of_L1_le hKH hHK hL1K

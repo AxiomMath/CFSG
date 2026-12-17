@@ -13,7 +13,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Fix
 public meta import CFSG.Sporadic.Mathieu.M24
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3M24Inputs
 public import Certificates.Certificate4119
-public import Certificates.Certificate3017
 public import Certificates.Certificate17029
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
@@ -21,7 +20,6 @@ public meta import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquar
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5Fin
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs
-public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cover
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2_4_27
@@ -32,10 +30,8 @@ public meta import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public meta import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public meta import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public meta import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.TitsCover
-public meta import CFSG.Quasithin.Background.A3Components
 public meta import CFSG.Quasithin.Background.A3ComponentsAmbient
 public meta import CFSG.Quasithin.Background.A3StructureBasic
 public meta import CFSG.Quasithin.Background.B1Basic
@@ -43,7 +39,6 @@ public meta import CFSG.Quasithin.Background.C1GNInputs
 public meta import CFSG.Quasithin.Background.C1GNNotation
 public meta import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public meta import CFSG.Sporadic.J4.Simple
-public meta import CFSG.Sporadic.J4Base
 public meta import CFSG.Sporadic.Mathieu.M12
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
@@ -51,6 +46,8 @@ public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredie
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public meta import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public meta import Certificates.Certificate17030
 
 public section
 
@@ -62,23 +59,6 @@ open CFSG.Blueprint CFSG.Sporadic.Mathieu CFSG.QuasithinUnique.Vol2Native.A312L.
 
 theorem isEnc : IsEnc enc :=
   ⟨RN.enc_inj.comp Subtype.val_injective, fun _ _ => RN.enc_mul _ _, RN.enc_one⟩
-
-theorem card_m24 : Nat.card ↥NativeSporadic.M24 = 244823040 := card_M24
-
-theorem hexE_core : hexE.coreCheckT gR 244823040 = true :=
-  Certificates.certificate4119.1
-
-theorem octE1_core : octE1.coreCheckT gR 244823040 = true :=
-  Certificates.certificate4119.2.1
-
-theorem octE2_core : octE2.coreCheckT gR 244823040 = true :=
-  Certificates.certificate4119.2.2.1
-
-theorem octE3_core : octE3.coreCheckT gR 244823040 = true :=
-  Certificates.certificate4119.2.2.2.1
-
-theorem octE4_core : octE4.coreCheckT gR 244823040 = true :=
-  Certificates.certificate4119.2.2.2.2.1
 
 theorem hexE_V : hexE.hypVCheck gR omW = true :=
   Certificates.certificate4119.2.2.2.2.2.1
@@ -136,20 +116,20 @@ theorem mem_invSeeds {x : RN 24} (hx : x ∈ Ps) (h1 : x * x = 1) (h2 : x ≠ 1)
   exact ⟨Std.HashSet.mem_toList.2 hx, by simp [h1, h2]⟩
 
 theorem locClass2_m24 : LocClass2 ↥NativeSporadic.M24 := by
-  obtain ⟨E₀, N₀, hs₀⟩ := hexE.exists_soundT isEnc m24a m24b 244823040 card_m24 hexE_core
-  obtain ⟨E₁, N₁, hs₁⟩ := octE1.exists_soundT isEnc m24a m24b 244823040 card_m24 octE1_core
-  obtain ⟨E₂, N₂, hs₂⟩ := octE2.exists_soundT isEnc m24a m24b 244823040 card_m24 octE2_core
-  obtain ⟨E₃, N₃, hs₃⟩ := octE3.exists_soundT isEnc m24a m24b 244823040 card_m24 octE3_core
-  obtain ⟨E₄, N₄, hs₄⟩ := octE4.exists_soundT isEnc m24a m24b 244823040 card_m24 octE4_core
+  obtain ⟨E₀, N₀, hs₀⟩ := hexE.exists_soundT isEnc m24a m24b 244823040 CFSG.Sporadic.Mathieu.card_M24 Certificates.kH
+  obtain ⟨E₁, N₁, hs₁⟩ := octE1.exists_soundT isEnc m24a m24b 244823040 CFSG.Sporadic.Mathieu.card_M24 Certificates.kO1
+  obtain ⟨E₂, N₂, hs₂⟩ := octE2.exists_soundT isEnc m24a m24b 244823040 CFSG.Sporadic.Mathieu.card_M24 Certificates.kO2
+  obtain ⟨E₃, N₃, hs₃⟩ := octE3.exists_soundT isEnc m24a m24b 244823040 CFSG.Sporadic.Mathieu.card_M24 Certificates.kO3
+  obtain ⟨E₄, N₄, hs₄⟩ := octE4.exists_soundT isEnc m24a m24b 244823040 CFSG.Sporadic.Mathieu.card_M24 Certificates.kO4
   obtain ⟨P, hPcard, hPmem⟩ := subgroup_sound isEnc m24a m24b pW pDepth 1024 P_check
   have hP : IsPGroup 2 P := IsPGroup.of_card (n := 10) (by rw [hPcard]; norm_num)
   have hPi : ¬ 2 ∣ P.index := by
     have h1 := Subgroup.card_mul_index P
-    rw [hPcard, card_m24] at h1
+    rw [hPcard, CFSG.Sporadic.Mathieu.card_M24] at h1
     intro ⟨m, hm⟩
     omega
   have hab : Subgroup.closure ({m24a, m24b} : Set ↥NativeSporadic.M24) = ⊤ :=
-    closure_pair_eq_top m24_eq _ _
+    closure_pair_top m24_eq _ _
   have hI : ∀ t : ↥NativeSporadic.M24, t * t = 1 → t ≠ 1 → enc t ∈ Iset := by
     intro t ht ht1
     refine involution_mem isEnc hab I_closed P hP hPi Ps hPmem ?_ t ht ht1
@@ -172,7 +152,7 @@ theorem locClass2_m24 : LocClass2 ↥NativeSporadic.M24 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hx₀ : orderOf x₀ = 5 := orderOf_eq_prime hx5 hx1
   have h25 : ¬ 25 ∣ Nat.card ↥NativeSporadic.M24 := by
-    rw [card_m24]
+    rw [CFSG.Sporadic.Mathieu.card_M24]
     norm_num
   refine locClass2_of_x0 x₀ hx₀ h25 {t | enc t ∈ Iset} (fun t ht ht1 => hI t ht ht1)
     [E₀, E₁, E₂, E₃, E₄] ?_ ?_ ?_ ?_

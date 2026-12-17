@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -8,14 +12,9 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 variable {F : Type*} [Field F]
 
-theorem bgll_sigma_cube {σ : F ≃+* F} (hσ : orderOf σ = 3) (x : F) : σ (σ (σ x)) = x := by
-  have h : σ ^ 3 = 1 := hσ ▸ pow_orderOf_eq_one σ
-  have := congrArg (fun f : F ≃+* F => f x) h
-  simpa [pow_succ, RingAut.mul_apply] using this
-
 theorem bgll_hilbert90 {σ : F ≃+* F} (hσ : orderOf σ = 3) {l : F}
     (hl : l * σ l * σ (σ l) = 1) : ∃ y : F, y ≠ 0 ∧ l * σ y = y := by
-  have hli := CFSG.GH74.GLS.IVK.H90.sigma_pow_linearIndependent σ 3 hσ
+  have hli := sigma_pow_linearIndependent σ 3 hσ
   have hl0 : l ≠ 0 := by
     rintro rfl
     simp at hl
@@ -25,7 +24,7 @@ theorem bgll_hilbert90 {σ : F ≃+* F} (hσ : orderOf σ = 3) {l : F}
     intro θ
     by_contra hθ
     apply hno (θ + l * σ θ + l * σ l * σ (σ θ)) hθ
-    have h3 := bgll_sigma_cube hσ θ
+    have h3 := sigma_cube hσ θ
     simp only [map_add, map_mul, h3]
     linear_combination (θ) * hl
   have := Fintype.linearIndependent_iff.mp hli ![1, l, l * σ l] (by
@@ -53,7 +52,7 @@ theorem bgllS_coe (σ : F ≃+* F) (u : Fˣ) : ((bgllS σ u : Fˣ) : F) = σ (u 
 omit [Finite F] in
 theorem bgllS_cube {σ : F ≃+* F} (hσ : orderOf σ = 3) (u : Fˣ) :
     bgllS σ (bgllS σ (bgllS σ u)) = u :=
-  Units.ext (bgll_sigma_cube hσ _)
+  Units.ext (sigma_cube hσ _)
 
 @[expose] noncomputable def bgllN (σ : F ≃+* F) : Fˣ →* Fˣ :=
   MonoidHom.mk' (fun u => u * bgllS σ u * bgllS σ (bgllS σ u)) (by
@@ -66,11 +65,6 @@ theorem bgllS_cube {σ : F ≃+* F} (hσ : orderOf σ = 3) (u : Fˣ) :
     intro a b
     simp only [map_mul, mul_inv]
     ac_rfl)
-
-theorem bgll_card_range_mul_card_ker {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H) :
-    Nat.card f.range * Nat.card f.ker = Nat.card G := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
 
 theorem bgllD_range_eq {σ : F ≃+* F} (hσ : orderOf σ = 3) :
     (bgllD σ).range = (bgllN σ).ker := by
@@ -114,8 +108,8 @@ theorem bgll_norm_surj {σ : F ≃+* F} (hσ : orderOf σ = 3) {t : F} (ht : σ 
     rw [MonoidHom.mem_ker]
     change bgllS σ u * u⁻¹ = 1 ↔ _
     rw [mul_inv_eq_one]
-  have h1 := bgll_card_range_mul_card_ker (bgllD σ)
-  have h2 := bgll_card_range_mul_card_ker (bgllN σ)
+  have h1 := StandardType.TableB.card_range_mul_card_ker (bgllD σ)
+  have h2 := StandardType.TableB.card_range_mul_card_ker (bgllN σ)
   rw [bgllD_range_eq hσ] at h1
   have hpos : 0 < Nat.card (bgllN σ).ker := Nat.card_pos
   have hcard : Nat.card (bgllN σ).range = Nat.card (bgllD σ).ker := by

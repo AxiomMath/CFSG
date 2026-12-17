@@ -1,6 +1,6 @@
 module
 
-public meta import Batteries.Tactic.Lint
+public meta import Batteries.Linter
 
 namespace CFSG
 end CFSG
@@ -64,7 +64,7 @@ def findExposePublicSectionLine? (lines : Array String) : Option Nat := Id.run d
 
 /-- Pick a public declaration in `mod` to anchor a lint message for a command at `line`. -/
 def anchorDeclForLine? (mod : Name) (line : Nat) : MetaM (Option Name) := do
-  let pkgDecls ← getDeclsInPackage mod.getRoot
+  let pkgDecls ← Batteries.Linter.getDeclsInPackage mod.getRoot
   let mut bestAfter : Option (Nat × Name) := none
   let mut bestAny : Option (Nat × Name) := none
   for declName in pkgDecls do
@@ -99,11 +99,11 @@ def getModuleLines (mod : Name) : MetaM (Array String) := do
   pure <| (contents.splitOn "\n").toArray
 
 /-- Batteries `lake lint` rule banning explicit `private ...` commands. -/
-@[env_linter] public meta def banPrivateCommand : Batteries.Tactic.Lint.Linter where
+@[env_linter] public meta def banPrivateCommand : Batteries.Linter where
   noErrorsFound := "No uses of `private ...` commands found."
   errorsFound := "BANNED `private ...` COMMANDS:"
   test declName := do
-    if ← isAutoDecl declName then
+    if ← Batteries.Linter.isAutoDecl declName then
       return none
     let mod ← match (← findModuleOf? declName) with
       | some mod => pure mod
@@ -118,11 +118,11 @@ def getModuleLines (mod : Name) : MetaM (Array String) := do
     return none
 
 /-- Batteries `lake lint` rule banning `@[expose] public section`. -/
-@[env_linter] public meta def banExposePublicSection : Batteries.Tactic.Lint.Linter where
+@[env_linter] public meta def banExposePublicSection : Batteries.Linter where
   noErrorsFound := "No uses of `@[expose] public section` found."
   errorsFound := "BANNED `@[expose] public section` COMMANDS:"
   test declName := do
-    if ← isAutoDecl declName then
+    if ← Batteries.Linter.isAutoDecl declName then
       return none
     let mod ← match (← findModuleOf? declName) with
       | some mod => pure mod

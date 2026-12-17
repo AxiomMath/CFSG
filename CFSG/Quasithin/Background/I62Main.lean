@@ -7,6 +7,7 @@ public import CFSG.CGT.Timmesfeld75.AschbacherNoPolarDischarge
 public import CFSG.CGT.T75N.BenderCenter
 public import CFSG.CGT.T75N.UnitaryTwoGen
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -59,33 +60,11 @@ theorem tconj_subgroupOf (K : Subgroup G) (g : ↥X) :
     mem_conjSubgroup_iff, inv_inv]
   simp
 
-theorem mem_normalizer_subgroupOf_iff {K : Subgroup G} (hK : K ≤ X) (x : ↥X) :
-    x ∈ Subgroup.normalizer ((K.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (x : G) ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    by_cases hy : y ∈ X
-    · have := h ⟨y, hy⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · constructor
-      · intro hyK
-        exact absurd (hK hyK) hy
-      · intro hyK
-        exfalso
-        apply hy
-        have h1 : (x : G) * y * (x : G)⁻¹ ∈ X := hK hyK
-        rw [show y = (x : G)⁻¹ * ((x : G) * y * (x : G)⁻¹) * x by group]
-        exact X.mul_mem (X.mul_mem (X.inv_mem x.2) h1) x.2
-  · intro h y
-    have := h (y : G)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 theorem normIn_subgroupOf (K : Subgroup G) {L : Subgroup G} (hL : L ≤ X) :
     CFSG.CGT.Timmesfeld75.normIn (K.subgroupOf X) (L.subgroupOf X) =
       (K ⊓ Subgroup.normalizer (L : Set G)).subgroupOf X := by
   ext x
-  rw [CFSG.CGT.Timmesfeld75.normIn, Subgroup.mem_inf, mem_normalizer_subgroupOf_iff hL,
+  rw [CFSG.CGT.Timmesfeld75.normIn, Subgroup.mem_inf, kg7One_mem_normalizer_iff hL,
     Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
 
 end Transport

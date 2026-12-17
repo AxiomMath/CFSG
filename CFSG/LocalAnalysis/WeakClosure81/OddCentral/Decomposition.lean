@@ -1,5 +1,6 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.RCentralizes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup

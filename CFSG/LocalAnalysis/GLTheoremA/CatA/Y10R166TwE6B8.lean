@@ -159,10 +159,10 @@ theorem toralRootGroup_le_normalizer_subsystemGroup56 {ω : Ωˣ} (hω : orderOf
         rcases (mem_support56 j).1 hj with rfl | rfl
         · refine pinnedX_commute_of_iform_eq_zero Ω hα.1 (IsRoot.neg (IsRoot.basis _)) ?_
             (fun h => hn4' (mem_rootFinset.2 h)) c d
-          rw [iform_neg_right, hif4, neg_zero]
+          rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hif4, neg_zero]
         · refine pinnedX_commute_of_iform_eq_zero Ω hα.1 (IsRoot.neg (IsRoot.basis _)) ?_
             (fun h => hn5' (mem_rootFinset.2 h)) c d
-          rw [iform_neg_right, hif5, neg_zero]
+          rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hif5, neg_zero]
     have hcent : rootSubgroup Tag.E6 Ω α ≤
         Subgroup.centralizer (subsystemGroup Tag.E6 Ω support56 : Set (ModGL Tag.E6 Ω)) := by
       have hAB := closure_commute hcommGen

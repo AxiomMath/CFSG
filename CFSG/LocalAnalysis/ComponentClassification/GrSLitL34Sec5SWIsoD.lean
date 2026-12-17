@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoE
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIso
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoCount
+import Certificates.Kernel.L34W.TypesGlue
 
 public section
 
@@ -41,15 +42,15 @@ theorem exists_not_mem_of_alt (D : WStd J S hSN) (hJ : ⁅J, J⁆ = J) (hS2 : Is
   obtain ⟨hFK, -, -⟩ := sup_zpowers_inf_withKernel hE₁ hE₁K hf2 hfK hfc
   have hmemE₁ : ∀ p ∈ J, p ∈ E₁ ⊔ zpowers f → p ∈ E₁ := fun p hp hpF => by
     rw [← hFK]
-    exact mem_inf.mpr ⟨hpF, mem_sup_left hp⟩
+    exact mem_inf.mpr ⟨hpF, Subgroup.mem_sup_left hp⟩
   rcases halt with ⟨x, hx, hxk, hx0, hxk'⟩ | h4'
   · obtain ⟨p, hpS, hpJ, hp2, -, hpc, hψp, -⟩ :=
       D.exists_of_model hJ hS2 hE₁S hk hψE₁ hf ht hi hβ hx hxk
-    refine ⟨p, mem_inf.mpr ⟨hpS, mem_sup_left hpJ⟩, hp2, hpc, fun hpF => ?_⟩
+    refine ⟨p, mem_inf.mpr ⟨hpS, Subgroup.mem_sup_left hpJ⟩, hp2, hpc, fun hpF => ?_⟩
     have hpE₁ := hmemE₁ p hpJ hpF
     have hx64 : x.1 < 64 := lt_of_mem_allM (mem_fixInvs.mp hx).1
     rcases hψE₁ p hpE₁ with h1 | h1
-    · rw [hψp, ← wordPerm_tg_zero'] at h1
+    · rw [hψp, ← CFSG.ComponentClassification.GrSLit.L34Facts.wordPerm_tg_zero] at h1
       exact hx0 (tg_injective hx64 (by norm_num) h1)
     · rw [hψp] at h1
       exact hxk' (tg_injective hx64 hk h1)
@@ -86,7 +87,7 @@ theorem exists_not_mem_of_alt (D : WStd J S hSN) (hJ : ⁅J, J⁆ = J) (hS2 : Is
     push Not at hall
     have hin : ∀ p (hpS : p ∈ S) (hpJ : p ∈ J), p * p = 1 →
         (∀ g ∈ E₁ ⊔ zpowers f, p * g = g * p) → p ∈ E₁ := fun p hpS hpJ hp2 hpc =>
-      hmemE₁ p hpJ (hall p (mem_inf.mpr ⟨hpS, mem_sup_left hpJ⟩) hp2 hpc)
+      hmemE₁ p hpJ (hall p (mem_inf.mpr ⟨hpS, Subgroup.mem_sup_left hpJ⟩) hp2 hpc)
     have h5 := length_le_card (H := E₁) (l := [1, pa, pb, pc, pd])
       (by simp [Ne.symm hpa1, Ne.symm hpb1, Ne.symm hpc1, Ne.symm hpd1, hab, hac, hbc, had, hbd,
         hcd])
@@ -119,7 +120,7 @@ theorem l34WCriterionDFact_of_certs : L34WCriterionDFact := by
       omega
     exact (Subgroup.bot_or_exists_ne_one _).resolve_left hne
   have hcE₁ : c ∈ E ⊓ withKernel J :=
-    mem_inf.mpr ⟨(mem_inf.mp hcEC).1, mem_sup_right (mem_inf.mp hcEC).2⟩
+    mem_inf.mpr ⟨(mem_inf.mp hcEC).1, Subgroup.mem_sup_right (mem_inf.mp hcEC).2⟩
   obtain ⟨k, hk, hψE₁, hk0⟩ :=
     D.exists_k hJ hS2 hE₁S hE₁K h4 hcE₁ (mem_inf.mp hcEC).2 hc1
   have hcase : ∀ f (hf : f ∈ S), f * f = 1 → f ∉ withKernel J →
@@ -212,7 +213,7 @@ theorem l34WCriterionDFact_of_certs : L34WCriterionDFact := by
         D.exists_of_model hJ hS2 hE₁S hk hψE₁ (hES he₀E) ht₀ hi₀ hβ₀ hxF hxk
       rw [hEeq] at hpc
       exact ⟨lt_of_mem_allM (mem_fixInvs.mp hxF).1, p, hpJ,
-        hiso p (mem_inf.mpr ⟨hpS, mem_sup_left hpJ⟩) hp2 hpc, hp1, hpe⟩
+        hiso p (mem_inf.mpr ⟨hpS, Subgroup.mem_sup_left hpJ⟩) hp2 hpc, hp1, hpe⟩
     obtain ⟨ha64, pa, hpaJ, hpaE, hpa1, hpae⟩ := hmk a ha
     obtain ⟨hb64, pb, hpbJ, hpbE, hpb1, hpbe⟩ := hmk b hb
     obtain ⟨hc64, pc, hpcJ, hpcE, hpc1, hpce⟩ := hmk c' hc'
@@ -276,7 +277,7 @@ theorem l34WCriterionDFact_of_certs : L34WCriterionDFact := by
       congr 1
       exact Subtype.ext he₀s.symm
     obtain ⟨-, -, hS₀, h2₀⟩ := outer_of_mem ho₀
-    refine typeOf_ne ht₀ hi₀ ht hi hS₀ hS h2₀ h2 ?_ ?_ (hlab₀.trans hc.2.1.symm)
+    refine CertificateChecks.KernelL34W.pairs_spec ht₀ hi₀ ht hi hS₀ hS h2₀ h2 ?_ ?_ (hlab₀.trans hc.2.1.symm)
     · rw [← hy₀, ← hy, ← mul_inv_rev, ← mul_inv_rev, hcomm]
     · rw [← hy₀, ← hy, ← mul_inv_rev, ← map_mul]
       intro hS'

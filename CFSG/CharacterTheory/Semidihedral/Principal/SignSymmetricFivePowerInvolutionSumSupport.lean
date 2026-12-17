@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicFivePowerDefectColumnSupport
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,10 +30,6 @@ theorem sum_s5Fix :
 theorem s5Fix_swap : ∀ x y : Fin 5, x ≠ y → s5Fix (swap x y) = 0 := by
   decide +kernel
 
-theorem exists_swap_of_sq_eq_one_of_sign : ∀ π : Perm (Fin 5), π ^ 2 = 1 → Perm.sign π = -1 →
-    ∃ x y : Fin 5, x ≠ y ∧ π = swap x y := by
-  decide +kernel
-
 theorem card_swap : (Finset.univ.filter fun π : Perm (Fin 5) =>
     ∃ x y : Fin 5, x ≠ y ∧ π = swap x y).card = 10 := by
   decide +kernel
@@ -39,10 +39,6 @@ theorem s5Fix_coe : ∀ π : alternatingGroup (Fin 5), s5Fix π = FiveKernel.syl
 
 theorem card_alternating_involution : (Finset.univ.filter fun π : alternatingGroup (Fin 5) =>
     π ^ 2 = 1 ∧ π ≠ 1).card = 15 := by
-  decide +kernel
-
-theorem alternating_involution_conj : ∀ π π' : alternatingGroup (Fin 5), π ^ 2 = 1 → π ≠ 1 →
-    π' ^ 2 = 1 → π' ≠ 1 → ∃ g : alternatingGroup (Fin 5), g * π * g⁻¹ = π' := by
   decide +kernel
 
 section S5Action
@@ -394,10 +390,6 @@ theorem commute_jSub {w j : H} (hw : w ∈ W) (hj : j ∈ jSub σ) : Commute w j
   change w * e = e * w
   exact ((mul_inv_eq_iff_eq_mul).mp h).symm
 
-omit [W.Normal] in
-theorem comm_of_mem [IsCyclic W] {a b : H} (ha : a ∈ W) (hb : b ∈ W) : a * b = b * a :=
-  Subgroup.mem_centralizer_iff.mp (CyclicInversion.le_centralizer_of_isCyclic W hb) a ha
-
 include hact in
 theorem conj_mem_W [IsCyclic W] (c : H) {w : H} (hw : w ∈ W) :
     c * w * c⁻¹ = w ^ ((Perm.sign (rho hWE hdisj σ c) : ℤˣ) : ℤ) := by
@@ -412,7 +404,7 @@ theorem conj_mem_W [IsCyclic W] (c : H) {w : H} (hw : w ∈ W) :
     _ = c * (projE hWE hdisj c : H)⁻¹ * w ^ ((Perm.sign (σ (projE hWE hdisj c)) : ℤˣ) : ℤ) *
         (c * (projE hWE hdisj c : H)⁻¹)⁻¹ := by rw [hact _ w hw]
     _ = w ^ ((Perm.sign (σ (projE hWE hdisj c)) : ℤˣ) : ℤ) := by
-        rw [comm_of_mem hw' hpow, mul_assoc, mul_inv_cancel, mul_one]
+        rw [RankThree.PartTwo.Sec13.mul_comm_of_isCyclic hw' hpow, mul_assoc, mul_inv_cancel, mul_one]
 
 include hWE hdisj hact in
 theorem conj_mem_jSub (c : H) {j : H} (hj : j ∈ jSub σ) : c * j * c⁻¹ ∈ jSub σ := by
@@ -497,7 +489,7 @@ theorem orderOf_eq_two_iff [IsCyclic W] (u : H) :
       have hsq : rho hWE hdisj σ u ^ 2 = 1 := by
         rw [← map_pow, (orderOf_eq_prime_iff.mp hu).1, map_one]
       have hsign : Perm.sign (rho hWE hdisj σ u) = -1 := (Int.units_eq_one_or _).resolve_left hs
-      exact exists_swap_of_sq_eq_one_of_sign _ hsq hsign
+      exact inv_odd_isSwap _ hsq hsign
   · rintro (⟨-, hu⟩ | ⟨x, y, hxy, hu⟩)
     · exact hu
     · have hp : σ (projE hWE hdisj u) = swap x y := hu
@@ -524,24 +516,20 @@ theorem orderOf_eq_two_iff [IsCyclic W] (u : H) :
         exact hxy h
       exact orderOf_eq_prime hsq hne
 
-omit [W.Normal] in
-theorem orderOf_conj (c x : H) : orderOf (c * x * c⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 include hWE hdisj hact in
 theorem isConj_iff_of_mem_jSub {t : H} (ht : t ∈ jSub σ) (ht2 : orderOf t = 2) (u : H) :
     IsConj t u ↔ u ∈ jSub σ ∧ orderOf u = 2 := by
   constructor
   · intro h
     obtain ⟨c, rfl⟩ := isConj_iff.mp h
-    exact ⟨conj_mem_jSub hWE hdisj σ hact c ht, by rw [orderOf_conj, ht2]⟩
+    exact ⟨conj_mem_jSub hWE hdisj σ hact c ht, by rw [Monster.GMS.orderOf_conj_aux, ht2]⟩
   · rintro ⟨hu, hu2⟩
     have hinv : ∀ (z : H) (hz : z ∈ jSub σ), orderOf z = 2 →
         eJ σ ⟨z, hz⟩ ^ 2 = 1 ∧ eJ σ ⟨z, hz⟩ ≠ 1 := by
       intro z hz hz2
       apply orderOf_eq_prime_iff.mp
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hz2]
-    obtain ⟨g, hg⟩ := alternating_involution_conj _ _ (hinv t ht ht2).1 (hinv t ht ht2).2
+    obtain ⟨g, hg⟩ := A5_invol_conj _ _ (hinv t ht ht2).1 (hinv t ht ht2).2
       (hinv u hu hu2).1 (hinv u hu hu2).2
     refine isConj_iff.mpr ⟨((eJ σ).symm g : H), ?_⟩
     have h : (eJ σ).symm g * ⟨t, ht⟩ * ((eJ σ).symm g)⁻¹ = ⟨u, hu⟩ :=
@@ -716,23 +704,6 @@ theorem sum_involutions [IsCyclic W] (f : H → ℂ) (hf : ∀ x c : H, f (c * x
 
 end Counting
 
-theorem exists_twist_label {G : Type u} [Group G] [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) (ν : G →* ℂˣ) (χ : basis.index) :
-    ∃ χ' : basis.index, ∀ g, (basis.representation χ').character g =
-      (ν g : ℂ) * (basis.representation χ).character g := by
-  let data : FiniteComplexRepresentation G :=
-    { vector := (basis.representation χ).vector
-      representation := CFSG.Section1.representationTwistByCharacter ν
-        (basis.representation χ).representation }
-  have hirr : data.IsIrreducible :=
-    CFSG.Section1.irreducible_twistByCharacter ν _ (basis.irreducible χ)
-  obtain ⟨χ', hχ'⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis data hirr
-  refine ⟨χ', fun g => ?_⟩
-  rw [hχ']
-  change (CFSG.Section1.representationTwistByCharacter ν
-    (basis.representation χ).representation).character g = _
-  rw [CFSG.Section1.representationTwistByCharacter_character, Pi.mul_apply]
-
 theorem s5Fix_one : s5Fix 1 = 6 := by decide +kernel
 
 section Characters
@@ -871,7 +842,7 @@ theorem induced_apply_mul [IsCyclic W] (a : ℕ) (hWcard : Nat.card W = 5 ^ a) (
         FiveKernel.sylowAugmentation (jSub σ) j := by
     intro c hc
     apply FivePowerColumn.sylowAugmentation_eq_of_orderOf_eq (eJ σ) (eJ σ)
-    have h := orderOf_conj c⁻¹ (j : H)
+    have h := Monster.GMS.orderOf_conj_aux c⁻¹ (j : H)
     rw [inv_inv] at h
     rw [Subgroup.orderOf_mk, h, Subgroup.orderOf_coe]
   have hvalue : ∀ c : H,

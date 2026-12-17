@@ -17,13 +17,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.Timmesfeld
 
-theorem rckIo_cartan_diag_E6 (i : Fin Tag.E6.rank) : Tag.E6.cartan i i = 2 := by
-  fin_cases i <;> decide
-
-theorem rckIo_cartan_offDiag_E6 (i j : Fin Tag.E6.rank) (h : i ≠ j) :
-    Tag.E6.cartan i j ≤ 0 := by
-  fin_cases i <;> fin_cases j <;> (first | exact absurd rfl h | decide)
-
 theorem rckIo_cartan_edge_E6 (c d : Fin Tag.E6.rank) (h : edgeE 6 c d) :
     Tag.E6.cartan c d = -1 := by
   fin_cases c <;> fin_cases d <;> (first | decide | simp_all [edgeE])
@@ -32,68 +25,11 @@ theorem rckIo_cartan_nonedge_E6 (c d : Fin Tag.E6.rank) (hcd : c ≠ d)
     (h : ¬ edgeE 6 c d) (h' : ¬ edgeE 6 d c) : Tag.E6.cartan c d = 0 := by
   fin_cases c <;> fin_cases d <;> (first | decide | simp_all [edgeE])
 
-theorem rckIo_cartan_comm_E6 (c d : Fin Tag.E6.rank) : Tag.E6.cartan c d = Tag.E6.cartan d c := by
-  fin_cases c <;> fin_cases d <;> rfl
-
-theorem rckIo_symmetrizer_diag_E6 (i : Fin Tag.E6.rank) : Tag.E6.symmetrizer i i = 1 := by
-  simp [Tag.symmetrizer]
-
-theorem rckIo_symmetrizedCartan_eq_E6 (i j : Fin Tag.E6.rank) :
-    Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j := by
-  simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
-theorem rckIo_iform_single_left_eq_E6
-    (i : Fin Tag.E6.rank) (u : Fin Tag.E6.rank → ℤ) :
-    iform (Pi.single i 1 : Fin Tag.E6.rank → ℤ) u = ∑ j, Tag.E6.cartan i j * u j := by
-  rw [iform_single_left, rckIo_symmetrizer_diag_E6, one_mul]
-
-theorem rckIo_iform_single_single_eq_E6
-    (i : Fin Tag.E6.rank) :
-    iform (Pi.single i 1 : Fin Tag.E6.rank → ℤ) (Pi.single i 1) = 2 := by
-  rw [iform_single_single, rckIo_symmetrizer_diag_E6]
-  ring
-
 theorem rckIo_iform_self_eq_sum_E6
     (u : Fin Tag.E6.rank → ℤ) :
     iform u u = ∑ i, u i * ∑ j, Tag.E6.cartan i j * u j := by
-  simp only [iform, rckIo_symmetrizedCartan_eq_E6, Finset.mul_sum]
+  simp only [iform, KC.TcRes.e6_sym, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
-theorem rckIo_iform_self_nonneg
-    {τ : Tag} (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [iform]
-  · exact (iform_self_pos hx).le
-
-theorem rckIo_even_iform_self_E6
-    (v : Fin Tag.E6.rank → ℤ) : Even (iform v v) := by
-  classical
-  have key : ∀ S : Finset (Fin Tag.E6.rank),
-      Even (iform (∑ i ∈ S, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))
-        (∑ i ∈ S, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))) := by
-    intro S
-    induction S using Finset.induction_on with
-    | empty => simp [iform]
-    | insert a S ha ih =>
-      rw [Finset.sum_insert ha]
-      set x : Fin Tag.E6.rank → ℤ := ∑ i ∈ S, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)
-        with hx
-      set y : Fin Tag.E6.rank → ℤ := v a • (Pi.single a 1 : Fin Tag.E6.rank → ℤ) with hy
-      have h1 : iform (y + x) (y + x) = iform y y + 2 * iform y x + iform x x := by
-        rw [iform_add_left, iform_add_right, iform_add_right, iform_comm x y]
-        ring
-      have h2 : iform y y = 2 * (v a * v a) := by
-        rw [hy, iform_smul_left, iform_smul_right, rckIo_iform_single_single_eq_E6]
-        ring
-      rw [h1, h2]
-      exact ((even_two_mul _).add (even_two_mul _)).add ih
-  have hv : ∑ i ∈ (Finset.univ : Finset (Fin Tag.E6.rank)),
-      v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = v := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  have := key Finset.univ
-  rwa [hv] at this
 
 theorem rckIo_isRoot_of_nonneg_iform_eq_two_E6 :
     ∀ (n : ℕ) (u : Fin Tag.E6.rank → ℤ), (∀ i, 0 ≤ u i) → iform u u = 2 →
@@ -123,7 +59,7 @@ theorem rckIo_isRoot_of_nonneg_iform_eq_two_E6 :
       omega
     set k : ℤ := ∑ j, Tag.E6.cartan i j * u j with hkdef
     have hpair : iform (Pi.single i 1 : Fin Tag.E6.rank → ℤ) u = k :=
-      rckIo_iform_single_left_eq_E6 i u
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t_iform_single i u
     have hrefl : reflect Tag.E6 i u = u - k • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := rfl
     by_cases hcase : k ≤ u i
     · have hv0 : ∀ j, 0 ≤ reflect Tag.E6 i u j := by
@@ -151,7 +87,7 @@ theorem rckIo_isRoot_of_nonneg_iform_eq_two_E6 :
         rw [hw, iform_sub_left, iform_sub_right, iform_sub_right,
           iform_comm u (Pi.single i 1), hpair, hu2, rckIo_iform_single_single_eq_E6]
         ring
-      have hnn := rckIo_iform_self_nonneg w
+      have hnn := CFSG.SeitzReduction.EPilot.iform_self_nonneg w
       have hk2' : k = 2 := by omega
       have hw0 : w = 0 := by
         by_contra hne
@@ -183,14 +119,14 @@ theorem rckIo_isRoot_E6_of_iform_self_eq_two
   have hcross : iform up um ≤ 0 := by
     unfold iform
     refine Finset.sum_nonpos fun i _ => Finset.sum_nonpos fun j _ => ?_
-    rw [rckIo_symmetrizedCartan_eq_E6]
+    rw [KC.TcRes.e6_sym]
     by_cases hij : i = j
     · subst hij
       rw [rckIo_cartan_diag_E6]
       have := hdisj i
       nlinarith
     · have h1 : 0 ≤ up i * um j := mul_nonneg (hup0 i) (hum0 j)
-      have h2 := rckIo_cartan_offDiag_E6 i j hij
+      have h2 := RankThree.Lattice.cartan_nonpos_E6 i j hij
       nlinarith
   have hexp : iform (up - um) (up - um) = iform up up + iform um um - 2 * iform up um := by
     rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm um up]
@@ -201,8 +137,8 @@ theorem rckIo_isRoot_E6_of_iform_self_eq_two
     push Not at h
     have h1 := iform_self_pos h.1
     have h2 := iform_self_pos h.2
-    obtain ⟨a, ha⟩ := rckIo_even_iform_self_E6 up
-    obtain ⟨b, hb⟩ := rckIo_even_iform_self_E6 um
+    obtain ⟨a, ha⟩ := ClassicalInvolution.ModelFacts.LeviE6.even_iform_self_E6 up
+    obtain ⟨b, hb⟩ := ClassicalInvolution.ModelFacts.LeviE6.even_iform_self_E6 um
     omega
   rcases hor with h | h
   · subst h
@@ -224,13 +160,6 @@ theorem rckIo_isRoot_E6_of_iform_self_eq_two
     have := rckIo_isRoot_of_nonneg_iform_eq_two_E6 (∑ i, up i).toNat up hup0 hn
       (Int.toNat_of_nonneg (Finset.sum_nonneg fun i _ => hup0 i)).symm
     simpa using this
-
-theorem rckIo_iform_self_eq_two_sl
-    {τ : Tag} (hτ : CFSG.HardMathSupport.Timmesfeld.LangTorus.SimplyLacedTag τ)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  rw [hj, CFSG.HardMathSupport.Timmesfeld.LangTorus.symmetrizer_eq_one_of_simplyLaced hτ]
-  norm_num
 
 @[expose] def rckIo_L {τ : Tag} (β : Fin Tag.E6.rank → Fin τ.rank → ℤ) (v : Fin Tag.E6.rank → ℤ) :
     Fin τ.rank → ℤ :=
@@ -270,7 +199,7 @@ theorem rckIo_iform_E6_eq
     (u v : Fin Tag.E6.rank → ℤ) :
     (CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6) u v) =
       ∑ i, ∑ j, u i * Tag.E6.cartan i j * v j := by
-  simp only [iform, rckIo_symmetrizedCartan_eq_E6]
+  simp only [iform, KC.TcRes.e6_sym]
 
 theorem rckIo_L_iform {τ : Tag}
     {β : Fin Tag.E6.rank → Fin τ.rank → ℤ}
@@ -310,16 +239,6 @@ theorem rckIo_L_inj {τ : Tag}
     exact absurd h0 (ne_of_gt (iform_self_pos hne))
   exact sub_eq_zero.1 huv
 
-theorem rckIo_coord_rootDiagUnit
-    {τ : Tag} {L : Type} [Field L]
-    (a : Fin τ.rank → Lˣ) : rckTorusCoord (rootDiagUnit τ a) = a := by
-  refine CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective ?_
-  exact Function.invFun_eq (f := rootDiagUnitHom τ L) ⟨a, rfl⟩
-
-theorem rckIo_rootChar_smul {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ) (n : ℤ)
-    (v : Fin τ.rank → ℤ) : rootChar a (n • v) = rootChar a v ^ n := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul, mul_comm]
-
 theorem rckIo_rootChar_sum {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
     {ι : Type} (s : Finset ι) (n : ι → ℤ) (v : ι → Fin τ.rank → ℤ) :
     rootChar a (∑ k ∈ s, n k • v k) = ∏ k ∈ s, (rootChar a (v k)) ^ (n k) := by
@@ -327,21 +246,7 @@ theorem rckIo_rootChar_sum {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → 
   induction s using Finset.induction_on with
   | empty => simp [rootChar_zero]
   | insert k s hk ih =>
-    rw [Finset.sum_insert hk, Finset.prod_insert hk, rootChar_add, rckIo_rootChar_smul, ih]
-
-theorem rckIo_rootChar_single {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
-    (k : Fin τ.rank) : rootChar a (Pi.single k 1) = a k := by
-  simpa using rootChar_nsmul_single a k 1
-
-theorem rckIo_sum_single {κ : Type} [Fintype κ] [DecidableEq κ] (n : κ → ℤ) :
-    (∑ k, n k • (Pi.single k 1 : κ → ℤ)) = n := by
-  ext i
-  rw [Finset.sum_apply, Finset.sum_eq_single i]
-  · simp
-  · intro j _ hj
-    simp [hj]
-  · intro h
-    exact absurd (Finset.mem_univ i) h
+    rw [Finset.sum_insert hk, Finset.prod_insert hk, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ih]
 
 end CFSG.StandardType.RCKRP
 

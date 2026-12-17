@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofKP1Short
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -72,7 +74,7 @@ theorem invariant_subspace_parK {Y : Submodule F (Fin 3 → F)}
     rw [this]
     exact Y.add_mem (Y.add_mem (Y.smul_mem _ he0) (Y.smul_mem _ he1)) (Y.smul_mem _ he2)
   · push Not at h
-    have hYW : Y ≤ flagSpace 3 F 2 := fun y hy => mem_flagSpace_two.mpr (h y hy)
+    have hYW : Y ≤ flagSpace 3 F 2 := fun y hy => ASVolI.burnsideF411_mem_flag2.mpr (h y hy)
     by_cases hbot : Y = ⊥
     · exact Or.inl hbot
     right; left
@@ -88,7 +90,7 @@ theorem invariant_subspace_parK {Y : Submodule F (Fin 3 → F)}
       · exact congrFun h0 1
       · exact hy2
     intro w hw
-    have hw2 := mem_flagSpace_two.mp hw
+    have hw2 := ASVolI.burnsideF411_mem_flag2.mp hw
     by_cases hw0 : (![w 0, w 1] : Fin 2 → F) = 0
     · have : w = 0 := by
         ext i
@@ -112,10 +114,6 @@ theorem invariant_subspace_parK {Y : Submodule F (Fin 3 → F)}
   zero_mem' x _ := by rw [mulVec_zero]
   smul_mem' c v hv x hx := by rw [mulVec_smul, hv x hx]
 
-theorem smul_vec_eq' {n : ℕ} (x : SpecialLinearGroup (Fin n) F) (v : Fin n → F) :
-    x • v = (x : Matrix (Fin n) (Fin n) F) *ᵥ v :=
-  Matrix.smul_eq_mulVec _ _
-
 theorem exists_ne_zero_mem_fixVec [Finite F] [CharP F 2] {n : ℕ} (hn : n ≠ 0)
     {X : Subgroup (SpecialLinearGroup (Fin n) F)} (hX : IsPGroup 2 X) :
     ∃ v ∈ fixVec X, v ≠ 0 := by
@@ -129,7 +127,7 @@ theorem exists_ne_zero_mem_fixVec [Finite F] [CharP F 2] {n : ℕ} (hn : n ≠ 0
     (α := Fin n → F) hdvd (a := 0) (fun x => smul_zero (x : SpecialLinearGroup (Fin n) F))
   refine ⟨b, fun x hx => ?_, fun h => hne h.symm⟩
   have := hb ⟨x, hx⟩
-  rwa [Subgroup.mk_smul, smul_vec_eq'] at this
+  rwa [Subgroup.mk_smul, smul_vec_eq] at this
 
 theorem mulVec_mem_fixVec {n : ℕ} {X : Subgroup (SpecialLinearGroup (Fin n) F)}
     {g : SpecialLinearGroup (Fin n) F} (hg : ∀ x ∈ X, g⁻¹ * x * g ∈ X) {v : Fin n → F}
@@ -144,9 +142,9 @@ theorem mulVec_mem_fixVec {n : ℕ} {X : Subgroup (SpecialLinearGroup (Fin n) F)
 theorem mem_radU_of_fix {g : SpecialLinearGroup (Fin 3) F}
     (hg : ∀ w ∈ flagSpace 3 F 2, g.val *ᵥ w = w) : g ∈ radU F (flagSpace 3 F 2) := by
   have he0 : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 2 := by
-    rw [mem_flagSpace_two]; simp
+    rw [ASVolI.burnsideF411_mem_flag2]; simp
   have he1 : (Pi.single 1 1 : Fin 3 → F) ∈ flagSpace 3 F 2 := by
-    rw [mem_flagSpace_two]; simp
+    rw [ASVolI.burnsideF411_mem_flag2]; simp
   have h0 := hg _ he0
   have h1 := hg _ he1
   have c00 := congrFun h0 0
@@ -160,12 +158,6 @@ theorem mem_radU_of_fix {g : SpecialLinearGroup (Fin 3) F}
   rw [Matrix.det_fin_three, c00, c10, c20, c01, c11, c21] at hdet
   have c22 : g.val 2 2 = 1 := by linear_combination hdet
   exact mem_radU_two_iff.mpr ⟨c00, c01, c10, c11, c20, c21, c22⟩
-
-theorem eq_one_of_forall_mulVec' {n : ℕ} {M : Matrix (Fin n) (Fin n) F} (h : ∀ v, M *ᵥ v = v) :
-    M = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 theorem three_dvd_one_add_two_pow (k : ℕ) : 3 ∣ 1 + 2 ^ (2 * k + 1) := by
   have h : 2 ^ (2 * k + 1) % 3 = 2 := by
@@ -281,7 +273,7 @@ theorem le_radV_of_isPGroup [Finite F] [CharP F 2] {R : Subgroup (projectiveSL 3
       intro s hs
       rw [Subgroup.mem_bot]
       apply Subtype.ext
-      exact eq_one_of_forall_mulVec' fun w =>
+      exact eq_one_of_forall_mulVec fun w =>
         (show w ∈ fixVec S' by rw [hCtop]; exact Submodule.mem_top) s hs
     rw [← hS'R]
     exact (Subgroup.map_mono hS'1).trans (by rw [Subgroup.map_bot]; exact bot_le)
@@ -395,7 +387,7 @@ theorem eq_top_of_parK_le [CharP F 2] {Z : Subgroup (SpecialLinearGroup (Fin 3) 
     set T := SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 0 by decide) c with hT
     have hu : g⁻¹ * T * g ∈ radU F (flagSpace 3 F 2) := by
       refine mem_radU_of_fix fun w hw => ?_
-      have hw2 := mem_flagSpace_two.mp hw
+      have hw2 := ASVolI.burnsideF411_mem_flag2.mp hw
       have hgw : (g.val *ᵥ w) 0 = 0 := by
         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hg0, hg1, hw2]
       have h1 : (g⁻¹ * T * g).val = (g⁻¹).val * T.val * g.val := rfl
@@ -455,7 +447,7 @@ theorem perfectResidual_eq_of_le [Finite F] [CharP F 2] (hF4 : 4 ≤ Nat.card F)
   apply le_antisymm
   · exact (Sec18.inSubgroup_perfectResidual_mono (le_stabilizer_of_le hKY hY)).trans
       (perfectResidual_stabilizer_eq hF4).le
-  · exact CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+  · exact PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect
       hKY (isPerfect_parB hF4)
 
 end ProofKS1624KP1

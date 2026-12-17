@@ -31,12 +31,6 @@ private theorem p9Frame_commute {E : Subgroup (V ≃ₗ[K] V)} (hEΩ : E ≤ ort
     (hF.isElemAbelian.1.is_comm.comm ⟨⟨a, hEΩ ha⟩, Subgroup.mem_subgroupOf.mpr ha⟩
       ⟨⟨b, hEΩ hb⟩, Subgroup.mem_subgroupOf.mpr hb⟩)
 
-private theorem p9Frame_pow_eq_one (hF : IsPlaneFrame Q p U e Bb) (j : Fin k) :
-    (e j : V ≃ₗ[K] V) ^ p = 1 := by
-  have h := pow_orderOf_eq_one (e j)
-  rw [hF.orderOf_eq j] at h
-  simpa using congrArg Subtype.val h
-
 private theorem p9Frame_pairwise (e : Fin k → ↥(orthDerived Q))
     (hc : ∀ i j, Commute (e i : V ≃ₗ[K] V) (e j : V ≃ₗ[K] V)) (s : Fin k → ZMod p) :
     ((Finset.univ : Finset (Fin k)) : Set (Fin k)).Pairwise
@@ -56,7 +50,7 @@ private theorem p9Frame_prod_add (hp : p.Prime) (hF : IsPlaneFrame Q p U e Bb)
   rw [← Finset.noncommProd_mul_distrib]
   · refine Finset.noncommProd_congr rfl (fun j _ => ?_) _
     simp only [Pi.add_apply, Pi.mul_apply]
-    rw [ZMod.val_add, ← pow_eq_pow_mod _ (p9Frame_pow_eq_one hF j), pow_add]
+    rw [ZMod.val_add, ← pow_eq_pow_mod _ (IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 hF j), pow_add]
   · exact fun i _ j _ _ => (hc i j).pow_pow _ _
 
 private theorem p9Frame_pow_apply_of_perp (hF : IsPlaneFrame Q p U e Bb) (i : Fin k) (n : ℕ)
@@ -127,12 +121,6 @@ private theorem p9Frame_iota_single (hp : p.Prime) (hF : IsPlaneFrame Q p U e Bb
   refine (congrArg (· * _) ((Finset.noncommProd_eq_pow_card _ _ _ 1 h1).trans
     (one_pow _))).trans ?_
   simp [ZMod.val_one]
-
-private theorem p9Frame_ne_bot (hF : IsPlaneFrame Q p U e Bb) (j : Fin k) : U j ≠ ⊥ := by
-  intro h
-  have h2 := hF.finrank_eq j
-  rw [h, finrank_bot] at h2
-  exact absurd h2 (by norm_num)
 
 private theorem p9Frame_range (hp : p.Prime) {E : Subgroup (V ≃ₗ[K] V)}
     (hEΩ : E ≤ orthDerived Q) (hF : IsPlaneFrame Q p U e (E.subgroupOf (orthDerived Q)))
@@ -221,7 +209,7 @@ private theorem p9Frame_injective (hp : p.Prime) (hF : IsPlaneFrame Q p U e Bb)
   refine (injective_iff_map_eq_one _).2 fun s hs => ?_
   have h0 : ∀ j, toAdd s j = 0 := fun j => by
     by_contra hne
-    obtain ⟨x, hxU, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p9Frame_ne_bot hF j)
+    obtain ⟨x, hxU, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (IsPlaneFrame.exists_le_primaryComponent_aux6 hF j)
     exact hx0 (p9Frame_prod_eq_zero hp hF hc _ j hne hxU
       (congrArg (fun g : V ≃ₗ[K] V => g x) hs))
   have h0' : toAdd s = 0 := funext h0
@@ -239,7 +227,7 @@ theorem exists_frame_of_isPlaneFrame {Q : QuadraticForm K V} {p : ℕ} (hp : p.P
             U := U
             inj := p9Frame_injective hp hF hc
             range := p9Frame_range hp hEΩ hF hc
-            ne_bot := p9Frame_ne_bot hF
+            ne_bot := IsPlaneFrame.exists_le_primaryComponent_aux6 hF
             nondeg := fun i u hu h => (Submodule.disjoint_def.1
               (isCompl_polarPerp (hF.nondeg i)).disjoint) u hu (mem_polarPerp_iff.2 h)
             orth := hF.perp

@@ -9,7 +9,6 @@ import CFSG.ClassicalInvolution.Q3.Q3CPSat
 import CFSG.ClassicalInvolution.Q3.Q3CLBasic
 import CFSG.ClassicalInvolution.Asc77.AscSixBasic
 import CFSG.ClassicalInvolution.Asc77.AscSixInv
-import CFSG.ClassicalInvolution.AschTight.Sec7L714D
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
 import CFSG.ClassicalInvolution.Q3.Sec13L94Tight
@@ -18,6 +17,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Y
 public import CFSG.ClassicalInvolution.Q3.TL3T37
 public import CFSG.ClassicalInvolution.Solomon73
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,8 +42,8 @@ theorem inf_OCW_le {E W : Subgroup G}
     (hE : E ≤ oddCoreOf E ⊔ (E ⊓ Subgroup.normalizer (W : Set G))) :
     E ⊓ OCW W ≤ oddCoreOf E := by
   refine F7L.le_oddCoreOf_of_cover inf_le_left hE ?_ ?_
-    (Odd.of_dvd_nat (odd_natCard_oddCoreOf _) (Subgroup.card_dvd_of_le inf_le_right))
-  · exact le_inf inf_le_left (inf_le_right.trans (Asc77.Thompson.OCW_le_normalizer W))
+    (Odd.of_dvd_nat (Asc77.oddCoreOf_odd_natCard _) (Subgroup.card_dvd_of_le inf_le_right))
+  · exact le_inf inf_le_left (inf_le_right.trans (Sec7.OCW_le_normalizer W))
   · intro x hx
     have h1 : x ∈ Subgroup.normalizer ((E : Subgroup G) : Set G) := Subgroup.le_normalizer hx.1
     have h2 : x ∈ Subgroup.normalizer ((OCW W : Subgroup G) : Set G) :=
@@ -101,7 +103,7 @@ theorem exists_D_conj {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {W : Subgro
   have hJo : conjSub o⁻¹ J ∈ Ω := hΩ.conjInvariant o⁻¹ J hJ
   have hQJo : IsSylow2In Q (conjSub o⁻¹ J) := hR'.conj o⁻¹
   have hzo : IsUniqueInvolution (conjSub o⁻¹ J) (o⁻¹ * z * o⁻¹⁻¹) :=
-    TwinPerpV3.A6jB.isUniqueInvolution_conjSub hz o⁻¹
+    IsUniqueInvolution.conj hz o⁻¹
   have hzoW : o⁻¹ * z * o⁻¹⁻¹ ∈ W := inv_mem_W hΩ hW hQD hJo hQJo hzo
   have hzR' : z ∈ R' := Q3CP.mem_of_isSylow2In_of_isUniqueInvolution hz hR'
   have hzE : z ∈ E := hR'E hzR'
@@ -113,8 +115,8 @@ theorem exists_D_conj {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {W : Subgro
     have e : z⁻¹ * (o⁻¹ * z * o⁻¹⁻¹) = (z⁻¹ * o⁻¹ * z⁻¹⁻¹) * o := by group
     rw [e]
     exact (oddCoreOf E).mul_mem h1 ho
-  have hd := Sec13.L94T.eq_one_of_isPGroup_of_odd (Asc77.Thompson.isPGroup_of_mem_WSet hW)
-    (odd_natCard_oddCoreOf E) hd1 hd2
+  have hd := eq_one_of_two_odd (Asc77.Thompson.isPGroup_of_mem_WSet hW)
+    (Asc77.oddCoreOf_odd_natCard E) hd1 hd2
   have hoz : o⁻¹ * z = z * o⁻¹ := by
     have h := congrArg (z * ·) hd
     simp only [mul_one, mul_inv_cancel_left] at h
@@ -122,7 +124,7 @@ theorem exists_D_conj {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {W : Subgro
       _ = z * o⁻¹ := by rw [h]
   have hodd : Odd (orderOf o⁻¹) := by
     rw [orderOf_inv]
-    exact Odd.of_dvd_nat (odd_natCard_oddCoreOf E) (Subgroup.orderOf_dvd_natCard _ ho)
+    exact Odd.of_dvd_nat (Asc77.oddCoreOf_odd_natCard E) (Subgroup.orderOf_dvd_natCard _ ho)
   have hfixJ := hfix o⁻¹ hoz hodd
   refine ⟨Q, hQD, hfixJ ▸ hQJo, fun x hx => ?_⟩
   have e : x = o⁻¹ * (o * x * o⁻¹) * o := by group
@@ -151,27 +153,6 @@ section Facts
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
 
-theorem P23Cfg.conjSub_eq_of_odd (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
-    (hcC : c ∈ Subgroup.centralizer ({t} : Set Y)) (hodd : Odd (orderOf c)) :
-    conjSub c (tightCore R) = tightCore R ∧ conjSub c K' = K' := by
-  rcases p23_conj_twins hc hcC with h | ⟨h1, h2⟩
-  · exact h
-  · exfalso
-    have hcc : c * c ∈ Subgroup.normalizer ((tightCore R : Subgroup Y) : Set Y) := by
-      rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, h1, h2]
-    obtain ⟨m, hm⟩ := hodd
-    have e1 : (c * c) ^ (m + 1) = c := by
-      have h3 : (c * c) ^ (m + 1) = c ^ (orderOf c) * c := by
-        rw [hm, ← sq, ← pow_mul, ← pow_succ]
-        congr 1
-      rw [h3, pow_orderOf_eq_one, one_mul]
-    have hcN : c ∈ Subgroup.normalizer ((tightCore R : Subgroup Y) : Set Y) := by
-      rw [← e1]
-      exact Subgroup.pow_mem _ hcc _
-    have h4 := mem_normalizer_iff_conjSub_eq.mp hcN
-    rw [h1] at h4
-    exact hc.std.hne h4
-
 theorem P23Cfg.conjSub_eq_of_odd_ue (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
     (hcue : c * (u * e) = (u * e) * c) (hodd : Odd (orderOf c)) :
     conjSub c (conjSub g (tightCore R)) = conjSub g (tightCore R) := by
@@ -183,7 +164,7 @@ theorem P23Cfg.conjSub_eq_of_odd_ue (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
       _ = g⁻¹ * ((g * t * g⁻¹) * c) * g := by rw [h1]
       _ = t * (g⁻¹ * c * g) := by group
   have hodd' : Odd (orderOf (g⁻¹ * c * g)) := by
-    have := Sec7.orderOf_conj_eq g⁻¹ c
+    have := Asc77.orderOf_conj_mul_inv_eq g⁻¹ c
     rw [inv_inv] at this
     rw [this]
     exact hodd
@@ -208,7 +189,7 @@ theorem p23EGen_of_genD (hgen : P23EGenD n) : P23EGen n := by
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
   have hzg : IsUniqueInvolution (conjSub g (tightCore R)) (u * e) := by
-    have := TwinPerpV3.A6jB.isUniqueInvolution_conjSub hz g
+    have := IsUniqueInvolution.conj hz g
     rwa [hd.hgt] at this
   have heW : e ∈ W := (T7K.e_mem_inf hd).1
   have hueW : u * e ∈ W := W.mul_mem hd.huW heW

@@ -240,7 +240,7 @@ private lemma check3_noconst :
     ∀ S : Finset (Fin 7), 5 ≤ S.card → ∃ a ∈ S, ∃ b ∈ S, c3 a ≠ c3 b := by
   decide +kernel
 
-private lemma dot_zero_or_center_of_fixesLine {n : ℕ} {v c a : Vn n}
+public lemma dot_zero_or_center_of_fixesLine {n : ℕ} {v c a : Vn n}
     (hv : v ≠ 0) (hac : a ⬝ᵥ c = 2)
     (hfix : FixesLine v (refl c a hac)) :
     a ⬝ᵥ v = 0 ∨ ∃ μ : ZMod 3, c = μ • v := by

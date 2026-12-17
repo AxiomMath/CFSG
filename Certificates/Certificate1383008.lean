@@ -2,6 +2,8 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Minus.DerivedCheck
 import Certificates.Kernel.MinusDerived.Class
+import CFSG.Shared.Certificates.Kernel.MinusDerived.Facts
+import CFSG.Shared.Certificates.Kernel.MinusDerived.Facts2
 
 public section
 

@@ -33,7 +33,7 @@ theorem inspInput_Gw (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
   have hker : ∀ k : ↥(Gw d x), (k : G) ∈ Subgroup.centralizer (L : Set G) ↔
       k ∈ CFSG.pCore 2 ↥(Gw d x) := by
     intro k
-    rw [mem_pCore_iff, ← inf_centralizer_eq_pCoreOf h hf hL hLN]
+    rw [szN4_mem_pCore_iff, ← inf_centralizer_eq_pCoreOf h hf hL hLN]
     exact ⟨fun hk => ⟨k.2, hk⟩, fun hk => hk.2⟩
   obtain ⟨ρ, hρinj, hρφ⟩ := exists_embedding_of_ker hLN hker
   have hρφ' : ∀ k : ↥(Gw d x), ρ (gwMk d x k) = Insp7.actOn hLN k := hρφ
@@ -47,7 +47,7 @@ theorem inspInput_Gw (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
   have hKker : (K0 T d x).subgroupOf (Gw d x) ⊓ (gwMk d x).ker = ⊥ := by
     rw [eq_bot_iff]
     rintro k ⟨hk, hkk⟩
-    have hkP : (k : G) ∈ pCoreOf 2 (Gw d x) := (mem_pCore_iff k).mp (by
+    have hkP : (k : G) ∈ pCoreOf 2 (Gw d x) := (szN4_mem_pCore_iff k).mp (by
       rwa [QuotientGroup.ker_mk'] at hkk)
     have : (k : G) ∈ pCoreOf 2 (Gw d x) ⊓ K0 T d x := ⟨hkP, Subgroup.mem_subgroupOf.mp hk⟩
     rw [hf.wp1.P_inf_K0, Subgroup.mem_bot] at this

@@ -23,7 +23,7 @@ theorem s15_Glue2_comm_eq_one (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
   by_contra hne1
   have h151 := h.hyp151
   have h125 := h151.hyp125
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h125 hV
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
     sup_le (preTil_le V₀ V hV _) hV1V
   have hBV0 : B ⊓ V = ⊥ := hB ▸ s15_Glue_inf_V_eq_bot D h hV hVg
@@ -40,7 +40,7 @@ theorem s15_Glue2_comm_eq_one (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
     exact Subgroup.inv_mem _ haA
   have hV1m : conjSubgroup (v1Sub D.M V₀ V hV L) (g * y * g⁻¹)⁻¹ = v1Sub D.M V₀ V hV L :=
     conjSubgroup_eq_iff_mem_normalizer.mpr
-      (Subgroup.inv_mem _ (s15_Infra_le_normalizer_v1Sub h125 hV hym))
+      (Subgroup.inv_mem _ (s15_LP_le_normalizer_v1Sub h125 hV hym))
   have hsup : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (g * y * g⁻¹)⁻¹ =
       conjSubgroup (wSub V₀ V hV L) (g * y * g⁻¹)⁻¹ ⊔ v1Sub D.M V₀ V hV L := by
     have h1 : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (g * y * g⁻¹)⁻¹ =

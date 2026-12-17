@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerCore
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylNoLine
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

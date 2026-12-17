@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.L5U5.Models
 public import CFSG.GH74.Generic.S1.RInvClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,14 +18,6 @@ variable {F : Type} [Field F]
 theorem nbfus_xyGL_eq : xyGL F = xGL F * yGL F := by
   rw [xGL, yGL, xyGL, diagGL_mul]
   congr 1 <;> simp
-
-theorem nbfus_det_conj (P W : GL (Fin 4) F) :
-    ((P * W * P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det =
-      (W : Matrix (Fin 4) (Fin 4) F).det := by
-  rw [← Matrix.GeneralLinearGroup.val_det_apply, ← Matrix.GeneralLinearGroup.val_det_apply,
-    map_mul, map_mul, map_inv]
-  congr 1
-  exact mul_inv_cancel_comm _ _
 
 theorem nbfus_core (M : ModelData F) {T P : GL (Fin 4) F} (hP : P ∈ M.U4)
     (hTP : T * P = P * yGL F) :
@@ -52,7 +46,7 @@ theorem nbfus_of_model (M : ModelData F) {K : Type*} [Group K] (e : K ≃* ↥M.
     {w t : K} (hw : w ∈ Subgroup.center K) (hw1 : w ≠ 1) (ht : t * t = 1) (h1 : t ≠ 1)
     (htw : t ≠ w) : ∃ g : K, g * t * g⁻¹ = w * t := by
   have hwc : ((e w : ↥M.K4) : GL (Fin 4) F) = 1 ∨ ((e w : ↥M.K4) : GL (Fin 4) F) = xGL F :=
-    (hcenter _).1 ((mem_center_iff_of_mulEquiv e w).2 hw)
+    (hcenter _).1 ((mem_center_iff_equiv e w).2 hw)
   have hwx : ((e w : ↥M.K4) : GL (Fin 4) F) = xGL F := by
     rcases hwc with h | h
     · exact absurd (e.injective (Subtype.ext (by rw [map_one]; exact h))) hw1
@@ -174,14 +168,14 @@ theorem nb_fusion_sl4 {K : Type} [Group K] [Finite K] (hK : IsSL4Model K) {w t :
   have _ := hw2
   rcases hK with ⟨F, _, _, hF, ⟨e⟩⟩ | ⟨q, F, _, _, hF, hq, ⟨e⟩⟩
   · have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-    have h2 := two_ne_zero_of_odd_card (F := F) hodd
+    have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := F) hodd
     exact nbfus_of_model (ModelData.lin F) e (mem_center_lin_iff hF) (nbfus_lin h2) hw hw1 ht h1
       htw
   · obtain ⟨p, f, hp, hchar, rfl⟩ := exists_prime_pow_of_card_eq_sq hF
     have hodd : Odd (Nat.card F) := by
       rw [hF]
       exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-    have h2 := two_ne_zero_of_odd_card (F := F) hodd
+    have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := F) hodd
     exact nbfus_of_model (ModelData.uni hF) e (mem_center_uni_iff hF hq) (nbfus_uni hF h2) hw hw1
       ht h1 htw
 

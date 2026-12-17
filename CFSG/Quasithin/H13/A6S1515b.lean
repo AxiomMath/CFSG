@@ -69,7 +69,7 @@ theorem rho_Q
     {q : G} (hq : q ∈ pCoreOf 2 H) (hqN : q ∈ Subgroup.normalizer (V : Set G)) :
     S.frame.ρ ⟨q, hqN⟩ ∈ K4L ∨ S.frame.ρ ⟨q, hqN⟩ * swap 4 5 ∈ K4L := by
   have hF := S.hypF91 hNS h13315 h1356two hH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hF.sylow_H
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hF.sylow_H
   have hcH : (S.cL1 hhat : G) ∈ H := hH.1.1 ((le_sup_left : S.L1 ≤ S.L1 ⊔ T) (S.cL1_mem hhat))
   have hQn : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H
   have hD : ∀ x (hx : x ∈ Subgroup.normalizer (V : Set G)), x ∈ pCoreOf 2 H →
@@ -130,7 +130,7 @@ theorem pCoreOf_H_eq_six
   set A := S.toA5Sit hNS h13315 h1356two hH hna
   refine le_antisymm (fun q hq => ?_) A.U_le_Q
   have hF := S.hypF91 hNS h13315 h1356two hH
-  have hqT : q ∈ T := pCoreOf_two_le_of_isSylowTwoOf hF.sylow_H hq
+  have hqT : q ∈ T := F53Push.pCoreOf_le_of_sylow hF.sylow_H hq
   have hqN := S.frame.T_le hqT
   have hsign : Perm.sign (S.frame.ρ ⟨q, hqN⟩) = 1 :=
     Perm.mem_alternatingGroup.1 ((S.frame.image_L _).1 ⟨⟨q, hqN⟩, hTL hqT, rfl⟩)

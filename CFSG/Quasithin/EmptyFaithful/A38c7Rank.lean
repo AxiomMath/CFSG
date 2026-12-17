@@ -8,16 +8,9 @@ namespace CFSG.Quasithin.A38c7
 
 open CFSG.Assembly.LowTwoRank
 
-theorem card_statedSL_three {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) = Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
-
-theorem card_statedSL_five : Nat.card ↥(StatedSL 5 (ZMod 2)) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_zmod_two
-
 theorem dvd_27_card_statedSL_three {F : Type} [Field F] [Finite F] {n : ℕ} (hn : Even n)
     (hcard : Nat.card F = 2 ^ n) : 27 ∣ Nat.card ↥(StatedSL 3 F) := by
-  rw [card_statedSL_three, hcard]
+  rw [card_statedSL_three1527d, hcard]
   obtain ⟨m, hm⟩ := hn
   have h1 : 2 ^ n % 3 = 1 := by
     rw [hm, ← two_mul, pow_mul]
@@ -42,7 +35,7 @@ theorem card_eq_of_quot5 (hq : IsLnTwoQuot L 5) : ∃ k : ℕ, Nat.card ↥L = 2
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hN
   refine ⟨k, ?_⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L),
-    Nat.card_congr e.toEquiv, card_statedSL_five, hk]
+    Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_five_zmod_two, hk]
   ring
 
 theorem not_dvd_27_card_of_quot5 (hq : IsLnTwoQuot L 5) : ¬ 27 ∣ Nat.card ↥L := by
@@ -61,7 +54,7 @@ theorem two_le_pRank_of_quot5 (hq : IsLnTwoQuot L 5) : 2 ≤ CFSG.Open.pRank 3 L
     (QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥L 2).symm).trans e
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e'] at h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.pRank_quotient_two_group (CFSG.Open.pCore 2 ↥L)
+  rw [H13.Ch4.CentK.pRank_quotient_two_top (CFSG.Open.pCore 2 ↥L)
     (CFSG.LieType.BorelTits.pCore_isPGroup 2) Nat.prime_three (by norm_num)] at h1
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
   exact h1

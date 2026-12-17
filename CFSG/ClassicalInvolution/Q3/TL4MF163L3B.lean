@@ -60,7 +60,7 @@ theorem eq_one_of_sq_trace {ω : Kˣ} (h3 : ω ^ 3 = 1) (h : (-1 : K) = (ω : K)
   have h2 : ω ^ 2 = 1 := Units.ext (by
     rw [Units.val_pow_eq_pow_val, Units.val_one]
     linear_combination h)
-  exact Q5GL2.eq_one_of_sq_of_cube h2 h3
+  exact RankThree.PartTwo.Sec14.Ronan1411L37.eq_one_of_sq_cube h2 h3
 
 theorem not_fix_dual (h2 : (2 : K) ≠ 0) {l : Kˣ} (hl : (l : K) * l = -1) (g : GL (Fin 3) K) :
     (conjAut 3 K g * dualAut 3 K) (proj 3 K (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l))) ≠
@@ -128,7 +128,7 @@ theorem det_eq_of_comm [Finite K] (μ : Kˣ) {g : GL (Fin 3) K}
   have h3 : conjAut 3 K ((sigMat μ * GeneralLinearGroup.inverseTranspose g)⁻¹ *
       (g * sigMat μ)) = 1 := by
     rw [map_mul, map_inv, h1, inv_mul_cancel]
-  obtain ⟨κ, hκ⟩ := (conjAut_eq_one_iff (le_refl 3) _).1 h3
+  obtain ⟨κ, hκ⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl 3) _).1 h3
   have hgM : g * sigMat μ = sigMat μ * GeneralLinearGroup.inverseTranspose g *
       GeneralLinearGroup.scalar (Fin 3) κ := by
     rw [← hκ, mul_inv_cancel_left]

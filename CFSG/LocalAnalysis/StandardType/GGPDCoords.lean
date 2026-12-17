@@ -53,7 +53,7 @@ theorem ggPD_coords {Q : Type} [Group Q] {A : Subgroup Q} (hcard : Nat.card A = 
   refine ⟨κ, fun i a => ?_⟩
   have hsingle : b.equivFun (h (e i)) = Pi.single i (1 : ZMod 3) := by
     rw [← hbj i, Module.Basis.equivFun_apply, Module.Basis.repr_self,
-      Finsupp.single_eq_pi_single]
+      Finsupp.coe_single]
   have halpha : α (e i) (ι (Additive.ofMul a))
       = ((Matrix.of fun j k => (C (e j) (e k) : ZMod 3)).mulVec
           (b.equivFun (ι (Additive.ofMul a)))) i := by

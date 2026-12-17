@@ -23,8 +23,8 @@ theorem e7Word2_1_four : applyWordIdx e7Certificate e7Word2_1 4 = 4 := by
 theorem thetaMap_e7Word2_1_four :
     thetaMap (ToralSign.wordElt .E7 e7Word2_1) 1 (Pi.single (e7Node 4) 1) =
       Pi.single (e7Node 4) 1 := by
-  obtain ⟨hl4, hr4⟩ := root_fin e7Certificate_check (e7Node 4)
-  obtain ⟨-, he⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 hl4
+  obtain ⟨hl4, hr4⟩ := root_fin CertificateChecks.Batch113.e7Certificate_check (e7Node 4)
+  obtain ⟨-, he⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 hl4
   change ToralSign.wordElt .E7 e7Word2_1 • (Pi.single (e7Node 4) 1 : Fin (Tag.rank .E7) → ℤ) = _
   rw [← hr4, ← he]
   change e7Certificate.root (applyWordIdx e7Certificate e7Word2_1 4) = _
@@ -128,13 +128,5 @@ theorem three_le_q (D : OrthogonalSemilinearFixedRootDatum .E7 p k) : 3 ≤ D.q 
   calc 3 ≤ p := h3
     _ = p ^ 1 := (pow_one p).symm
     _ ≤ p ^ D.e := Nat.pow_le_pow_right hp.pos D.one_le_e
-
-theorem eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] {g : G} (hg : g ^ 2 = 1)
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 end CFSG.ComponentClassification.Burgoyne.E2.TwE7

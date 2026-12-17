@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11c.CentralWitness
 public import CFSG.RankThree.PartOne.S11c.OrthogonalCore
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -38,10 +40,10 @@ theorem orthogonal_central_cover_four_le_localRank {G : Type*} [Group G] [Finite
     intro i j
     split_ifs with hij
     · subst hij
-      rw [polar_self_eq_two_mul, show Q (v i) = 1 from hw1 i, mul_one]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, show Q (v i) = 1 from hw1 i, mul_one]
     · exact hwo i j hij
   have hQv : ∀ i, Q (v i) = 1 := hw1
-  obtain ⟨x, y, hxy⟩ := CFSG.SectionRank.OddCover.exists_sq_add_sq hKodd' (-1 : K)
+  obtain ⟨x, y, hxy⟩ := exists_sq_add_sq' hKodd' (-1 : K)
   set c : K := 2⁻¹ with hcdef
   have hc : 2 * c = 1 := mul_inv_cancel₀ h2
   set e : V := x • v 0 + y • v 1 + v 2 with hedef
@@ -186,13 +188,13 @@ theorem orthogonal_central_cover_four_le_localRank {G : Type*} [Group G] [Finite
       obtain ⟨w', rfl⟩ : ∃ w' : W, (w' : V) = w := ⟨⟨w, hw⟩, rfl⟩
       rw [← wb.sum_repr w', Submodule.coe_sum]
       refine Submodule.sum_mem _ fun i _ => ?_
-      rw [Submodule.coe_smul, LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe,
+      rw [Submodule.coe_smul, LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_toLinearMap,
         map_smul, LinearMap.id_apply, ← smul_add]
       change _ • (z₀ (v i) + v i) = 0
       rw [hzv, neg_add_cancel, smul_zero]
     intro w hw
     have := hle hw
-    rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at this
+    rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at this
     exact eq_neg_of_add_eq_zero_left this
   have hzR : ∀ r ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) W, z₀ r = r := by
     intro r hr
@@ -209,14 +211,14 @@ theorem orthogonal_central_cover_four_le_localRank {G : Type*} [Group G] [Finite
     have hle : W ⊔ LinearMap.BilinForm.orthogonal (polarBilin Q) W ≤
         LinearMap.ker (((z₀ ^ 2 : V ≃ₗ[K] V) : V →ₗ[K] V) - LinearMap.id) := by
       refine sup_le (fun w hw => ?_) (fun r hr => ?_)
-      · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
           pow_two, mul_apply_eq_comp, hzW w hw, map_neg, hzW w hw, neg_neg, sub_self]
-      · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
           pow_two, mul_apply_eq_comp, hzR r hr, hzR r hr, sub_self]
     rw [hcompl.sup_eq_top] at hle
     refine LinearEquiv.ext fun x => ?_
     have := hle (Submodule.mem_top (x := x))
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero] at this
     exact this
   set ρ := QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)) with hρdef

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614DeltaDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614DOLModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,12 +66,12 @@ theorem xD_mem_normalizer (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
   constructor
   · rintro ⟨p, hp, rfl⟩
     exact ⟨xD u p, xD_mem_eZero hk hu hp,
-      (CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv _ _).symm⟩
+      (Fischer.mul_conj_mul_inv _ _).symm⟩
   · rintro ⟨p, hp, hpe⟩
     refine ⟨(xD u)⁻¹ p, ?_, ?_⟩
     · rw [xD_inv]
       exact xD_mem_eZero hk (inv_ne_one.mpr hu) hp
-    · rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, inv_inv]
+    · rw [← Fischer.mul_conj_mul_inv, inv_inv]
       rw [hpe]
       group
 
@@ -104,7 +105,7 @@ theorem exists_of_model (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) {X : Type
     exact zpow_mem (mem_zpowers _) n
   · apply hinj
     rw [map_mul, map_mul, hψt, hd]
-    have h := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv (xD u) (tP : projectiveSL 3 k)
+    have h := Fischer.mul_conj_mul_inv (xD u) (tP : projectiveSL 3 k)
     rw [xD_tP] at h
     exact (mul_inv_eq_iff_eq_mul.mp h).symm
   · apply hinj
@@ -115,7 +116,7 @@ theorem exists_of_model (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) {X : Type
     set K : Subgroup (projectiveSL 3 k) := H.comap (N.subtype.comp e.symm.toMonoidHom) with hK
     have hb : bP ∈ K := by
       change ((e.symm bP : N) : X) ∈ H
-      refine mem_sup_left ⟨(e.symm bP).2, le_normalizer ⟨?_, (e.symm bP).2⟩⟩
+      refine Subgroup.mem_sup_left ⟨(e.symm bP).2, le_normalizer ⟨?_, (e.symm bP).2⟩⟩
       obtain ⟨q, hq, hqb⟩ := hEQ bP bP_mem_eZero
       have hqe : q = ((e.symm bP : N) : X) := hinj (by
         rw [hqb, actHom_coe, MulEquiv.apply_symm_apply])
@@ -124,10 +125,10 @@ theorem exists_of_model (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) {X : Type
     have hfix : ∀ p, xD u p = p → p ∈ K := by
       intro p hp
       change ((e.symm p : N) : X) ∈ H
-      refine mem_sup_right ⟨(e.symm p).2, mem_centralizer_singleton_iff.mpr ?_⟩
+      refine Subgroup.mem_sup_right ⟨(e.symm p).2, mem_centralizer_singleton_iff.mpr ?_⟩
       apply hinj
       rw [map_mul, map_mul, hd, actHom_coe, MulEquiv.apply_symm_apply]
-      have h := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv (xD u) p
+      have h := Fischer.mul_conj_mul_inv (xD u) p
       rw [hp] at h
       exact (mul_inv_eq_iff_eq_mul.mp h).symm
     have hKtop := eq_top_of_bP_mem hb hfix
@@ -179,9 +180,9 @@ theorem kFactL34DiagGen_holds : KFactL34DiagGen := by
   refine exists_of_model hk hu (Q : Subgroup X) (e₁.trans g) (actHom_injective _ hC) ?_ ?_
     (by rw [← hz3]; exact pow_orderOf_eq_one z) hzc
   · rw [hmap]
-    exact hR (mem_sup_left (mem_zpowers _))
+    exact hR (Subgroup.mem_sup_left (mem_zpowers _))
   · intro p hp
     rw [hmap]
-    exact hR (mem_sup_right ⟨p, hp, rfl⟩)
+    exact hR (Subgroup.mem_sup_right ⟨p, hp, rfl⟩)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614

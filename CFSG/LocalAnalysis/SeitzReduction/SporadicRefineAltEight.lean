@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineLFourRankCases
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -25,17 +30,17 @@ theorem sporadic_alt_eight_component {S : Type} [Group S] [Finite S] (hS : IsSim
     (h2 : (τ ∈ (MulAut.conj : S →* MulAut S).range ∧ FixedCentralizerTwoSmall τ D) ∨
       FixedCentralizerTwoFree τ D) :
     τ ∉ (MulAut.conj : S →* MulAut S).range ∧ Nonempty (S ≃* NativeSporadic.HS) := by
-  have hZ : center D = ⊥ := CFSG.OddStandard.AltStdSec.center_eq_bot_of_alt (by norm_num) eD
+  have hZ : center D = ⊥ := center_eq_bot_of_mulEquiv_alt (by norm_num) eD
   have eQ : (D ⧸ center D) ≃* alternatingGroup (Fin 8) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eD
   have hDm : LieModel (D ⧸ center D) .PSL 4 2 1 :=
     (ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff _).2 ⟨eQ⟩
   have hcard' : Nat.card (D ⧸ center D) = 20160 := by
     rw [Nat.card_congr eQ.toEquiv]
-    exact card_alternatingGroup_eight
+    exact card_alt8
   have hDcard : Nat.card D = 20160 := by
     rw [Nat.card_congr eD.toEquiv]
-    exact card_alternatingGroup_eight
+    exact card_alt8
   have hdvdS : 20160 ∣ Nat.card S := by
     rw [← hDcard]
     exact (card_subgroup_dvd_card D).trans (card_subgroup_dvd_card (fixedSubgroup τ))
@@ -66,7 +71,7 @@ theorem sporadic_alt_eight_component {S : Type} [Group S] [Finite S] (hS : IsSim
     have h := UnitaryPilot.co1_fixed_card_quotient hS hna e hτ hD
     rw [hcard'] at h
     norm_num at h
-  case Co2 => exact (UnitaryPilot.co2_false_of_fixed_component hS hna e hτ hD).elim
+  case Co2 => exact (false_of_co2_component hS hna e hτ hD).elim
   case Co3 =>
     rcases UnitaryPilot.co3_fixed_card_quotient hS hna e hτ hD with h | h <;>
       rw [hcard'] at h <;> norm_num at h
@@ -113,7 +118,7 @@ theorem sporadic_alt_eight_component {S : Type} [Group S] [Finite S] (hS : IsSim
       have hu := orderOf_eq_two_of_conj_of_simple hS hna hτ
       have h1 : Nat.card D ∣ Nat.card (fixedSubgroup (MulAut.conj u)) :=
         card_subgroup_dvd_card D
-      rw [Nat.card_congr (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf u)).toEquiv,
+      rw [Nat.card_congr (MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)).toEquiv,
         hDcard] at h1
       rcases hs_inner_card_centralizer e hu with h' | h' <;> rw [h'] at h1 <;> norm_num at h1
     · exact ⟨hin, ⟨e⟩⟩
@@ -130,9 +135,9 @@ theorem sporadic_alt_eight_component {S : Type} [Group S] [Finite S] (hS : IsSim
         rw [Nat.card_zpowers, hc, Subgroup.orderOf_mk, hu]
       have hC : Nat.card (centralizer ({u} : Set S)) = 40320 := by
         rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (zpowers c), Nat.card_congr φ.toEquiv,
-          card_alternatingGroup_eight, hz]
+          card_alt8, hz]
       have hF : Nat.card (fixedSubgroup (MulAut.conj u)) = 40320 := by
-        rw [Nat.card_congr (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf u)).toEquiv,
+        rw [Nat.card_congr (MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)).toEquiv,
           hC]
       have hidx : D.index = 2 := by
         have h1 := card_mul_index D
@@ -148,7 +153,7 @@ theorem sporadic_alt_eight_component {S : Type} [Group S] [Finite S] (hS : IsSim
         ComponentClassification.RestrictedStd.Spor.mcl_outer_comps e τ hσ2 hin _
           (LocalCores.isComponent_map_mulEquiv φ hD)
       have h' : Nat.card ((D.map φ.toMonoidHom) ⧸ center (D.map φ.toMonoidHom)) = 20160 := by
-        obtain ⟨ψ⟩ := nonempty_quotient_center_map_equiv φ D
+        obtain ⟨ψ⟩ := quotientCenter_map_equiv φ D
         rw [← Nat.card_congr ψ.toEquiv, hcard']
       rw [h] at h'
       norm_num at h'

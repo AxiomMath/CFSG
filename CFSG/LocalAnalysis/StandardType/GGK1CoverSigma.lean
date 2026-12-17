@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK1LiftComp
 public import CFSG.LocalAnalysis.StandardType.GGKacK0V2
 public import CFSG.LocalAnalysis.StandardType.GGTCJDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,16 +82,6 @@ private theorem ggK1Cs_Abar_subset_I {L' R : Type} [Group L'] [Group R]
     obtain ⟨l, rfl⟩ := hψ r
     rw [hga l, hφind l]
   rwa [hgφ]
-
-private theorem ggK1Cs_ker_pow_eq_one {p : ℕ} {R L' : Type} [Group R] [Group L']
-    (ψ : L' →* R) (hcop : (Nat.card ψ.ker).Coprime p)
-    {x : L'} (hx : x ∈ ψ.ker) (hp : x ^ p = 1) : x = 1 := by
-  have h1 : orderOf x ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hp
-  have h2 : orderOf x ∣ Nat.card ψ.ker := Subgroup.orderOf_dvd_natCard ψ.ker hx
-  have h3 : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h2 h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 private theorem ggK1Cs_ker_coprime {p : ℕ} {R L' : Type} [Group R] [Group L']
     (ψ : L' →* R) (hker : ψ.ker ≤ Subgroup.center L')

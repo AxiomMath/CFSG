@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Std
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -29,12 +30,8 @@ theorem vP_zero : vP (0 : F) 0 = 1 := by
 variable [Finite F] [CharP F 2]
 
 omit [Finite F] in
-theorem proj_injective : Function.Injective (proj 2 F) := fun _ _ h =>
-  (projEquiv F).injective h
-
-omit [Finite F] in
 theorem vP_injective {b c b' c' : F} (h : vP b c = vP b' c') : b = b' ∧ c = c' := by
-  have := tauS_injective (proj_injective h)
+  have := QuasithinUnique.K1.tauS_injective (proj_injective h)
   exact ⟨this.1, this.2.1⟩
 
 omit [Finite F] [CharP F 2] in
@@ -115,7 +112,7 @@ theorem exists_vAct {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card F = 2 ^ n)
   obtain ⟨rfl, h1, h2, rfl⟩ := eq_of_vAct_eq_id hid
   have hs0 : s 0 = 1 := Units.ext (by
     by_contra h
-    exact sq_ne_one_of_charTwo h h1)
+    exact sq_ne_one_of_ne_one h h1)
   have hs1 : s 1 = 1 := Units.ext (by
     have h3 := h2
     rw [hs0] at h3

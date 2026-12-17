@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.RankTwoUniq.K1CoreAlmost
 public import CFSG.RankThree.PartTwo.KFacts.K71L28Cent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,10 +17,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2
 open CFSG.RankThreeCoreUniqueness.Helpers (rank_two_has_coordinate_embedding
   embedded_rank_two_signalizer_le_of_line_centralizers coordinatePairLineHom)
 open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearTwo
-
-theorem k1Core_not_three_dvd {n : ℕ} (hn : Nat.Coprime n 6) : ¬ 3 ∣ n :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-    (Nat.Coprime.coprime_dvd_right (by norm_num) hn).symm
 
 theorem k1Core_psl28_field_eq_bot {σ : GaloisField 2 3 ≃+* GaloisField 2 3} (hσ : orderOf σ = 3)
     {N : Subgroup (MulAut PSL(2, GaloisField 2 3))}
@@ -28,11 +29,11 @@ theorem k1Core_psl28_field_eq_bot {σ : GaloisField 2 3 ≃+* GaloisField 2 3} (
   intro ν hν
   rw [Subgroup.mem_bot]
   obtain ⟨y, rfl⟩ := CFSG.RankThree.PartTwo.KFacts.exists_conj_of_pow_eq_one_psl28 hN3
-    (CFSG.RankThree.PartTwo.KFacts.pow_card_eq_one_of_mem hν)
+    (pow_card_eq_one_of_mem hν)
   have hyσ : psl2FieldAut _ σ y = y := by
     have h1 := hNc _ hν
     have h2 : MulAut.conj y = MulAut.conj (psl2FieldAut _ σ y) := by
-      rw [← CFSG.RankThree.PartTwo.KFacts.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     have h3 : MulAut.conj (psl2FieldAut _ σ y * y⁻¹) = 1 := by
       rw [map_mul, map_inv, ← h2, mul_inv_cancel]
     exact mul_inv_eq_one.mp (CFSG.RankThree.PartTwo.KFacts.eq_one_of_conj_eq_one_psl28 h3)
@@ -50,7 +51,7 @@ theorem k1Core_psl28_field_eq_bot {σ : GaloisField 2 3 ≃+* GaloisField 2 3} (
     rw [← map_pow] at h1
     exact (map_eq_one_iff φ φ.injective).1 h1
   have hyn : y ^ Nat.card N = 1 := by
-    have h1 := CFSG.RankThree.PartTwo.KFacts.pow_card_eq_one_of_mem hν
+    have h1 := pow_card_eq_one_of_mem hν
     rw [← map_pow] at h1
     exact CFSG.RankThree.PartTwo.KFacts.eq_one_of_conj_eq_one_psl28 h1
   have h1 : y ^ Nat.gcd (Nat.card N) 6 = 1 := pow_gcd_eq_one.mpr ⟨hyn, hy6⟩

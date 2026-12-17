@@ -10,6 +10,7 @@ public import CFSG.GH74.GLS.Stage4.T6Mod
 public import CFSG.GH74.GLS.Stage4.T6X.T6Rle
 public import CFSG.GH74.GLS.Stage4.T6X.T6Sec
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -182,7 +183,7 @@ theorem ch6Mix_primeEq :
     exact Nat.pow_le_pow_left hcle 2
   have hRR : R ≤ R₂ N p := R_le_R₂ hctx hTS.R_p hTS.R_cent hTS.R_inv
   have hRΩ : R ≤ Ω := fun r hr => (hΩ r).2 ⟨hRR hr, hTS.R_exp r hr⟩
-  obtain ⟨Eadd, hE1, hE2, hEcard⟩ := mx_sec_image π hπ0 hπadd hTS.X_le hRΩ
+  obtain ⟨Eadd, hE1, hE2, hEcard⟩ := ng_sec_image π hπ0 hπadd hTS.X_le hRΩ
   let E : Submodule (ZMod p) V := AddSubgroup.toZModSubmodule p Eadd
   have hEmem : ∀ v, v ∈ E ↔ v ∈ Eadd := fun v => Iff.rfl
   have hEdim : Module.finrank (ZMod p) E = 2 * n := by

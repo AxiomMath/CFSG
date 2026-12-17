@@ -27,18 +27,6 @@ theorem Row17Conc.of_row14 {X : Type} [Group X] {B : Subgroup X} {ω : X}
   rw [commutator_pCore_map_eq, hC]
   exact hq'
 
-theorem exists_pow_three_lift_of_surj {Γ Λ : Type} [Group Γ] [Group Λ] (f : Γ →* Λ)
-    (hf : Function.Surjective f) (hk : IsPGroup 2 f.ker) {x : Λ} (hx : x ^ 3 = 1) :
-    ∃ g : Γ, g ^ 3 = 1 ∧ f g = x := by
-  obtain ⟨h, rfl⟩ := hf x
-  have hmem : h ^ 3 ^ 1 ∈ f.ker := by
-    rw [MonoidHom.mem_ker, pow_one, map_pow, hx]
-  obtain ⟨g₂, hg₂, g₃, -, hsplit, hg₃⟩ := exists_two_three_split (m := 1) hk hmem
-  refine ⟨g₃, by simpa using hg₃, ?_⟩
-  have h2 : f g₂ = 1 := hg₂
-  calc f g₃ = f g₂ * f g₃ := by rw [h2, one_mul]
-    _ = f h := by rw [← map_mul, ← hsplit]
-
 theorem not_five_dvd (a : ℕ) : ¬ (5 : ℕ) ∣ 2 ^ a * 168 := by
   intro h
   rcases (Nat.Prime.dvd_mul (by norm_num)).mp h with h | h
@@ -96,11 +84,6 @@ theorem nonempty_modO2_equiv_map {Λ Γ : Type} [Group Λ] [Group Γ] (φ : Λ �
   have hε : (CFSG.pCore 2 ↥B).map ε.toMonoidHom = CFSG.pCore 2 ↥(B.map φ) :=
     CFSG.pCore_map_iso 2 ε
   exact ⟨QuotientGroup.congr _ _ ε hε⟩
-
-theorem nonempty_modO2_equiv_of_eq {Γ : Type} [Group Γ] {A B : Subgroup Γ} (h : A = B) :
-    Nonempty (ModO2 A ≃* ModO2 B) := by
-  subst h
-  exact ⟨MulEquiv.refl _⟩
 
 theorem isPSL_modO2_map {Λ Γ : Type} [Group Λ] [Group Γ] (φ : Λ →* Γ)
     (hφ : Function.Injective φ) (B : Subgroup Λ) (h : IsPSL 3 2 1 (ModO2 B)) :

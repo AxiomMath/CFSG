@@ -16,12 +16,12 @@ theorem chK2_eq_gen :
   · refine grp_le fun w hw => ?_
     simp only [chK2, List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_sup_left (wP_mem_grp (by simp [chX1]))))
-    · exact mem_sup_left (mem_sup_left (mem_sup_left (wP_mem_grp (by simp [chX1]))))
-    · exact mem_sup_left (mem_sup_left (mem_sup_right (wP_mem_grp (by simp [chX2]))))
-    · exact mem_sup_left (mem_sup_left (mem_sup_right (wP_mem_grp (by simp [chX2]))))
-    · exact mem_sup_left (mem_sup_right (wP_mem_zpowers _))
-    · exact mem_sup_right (wP_mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (wP_mem_grp (by simp [chX1]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (wP_mem_grp (by simp [chX1]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_grp (by simp [chX2]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_grp (by simp [chX2]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_zpowers _))
+    · exact Subgroup.mem_sup_right (wP_mem_zpowers _)
   · refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
     · refine grp_le fun w hw => wP_mem_grp ?_
       simp only [chX1, List.mem_cons, List.not_mem_nil, or_false] at hw
@@ -38,11 +38,11 @@ theorem chK1_eq_gen :
   · refine grp_le fun w hw => ?_
     simp only [chK1, List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_sup_left (wP_mem_grp (by simp [chX2]))))
-    · exact mem_sup_left (mem_sup_left (mem_sup_left (wP_mem_grp (by simp [chX2]))))
-    · exact mem_sup_left (mem_sup_left (mem_sup_right (wP_mem_grp (by simp [chX3]))))
-    · exact mem_sup_left (mem_sup_right (wP_mem_zpowers _))
-    · exact mem_sup_right (wP_mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (wP_mem_grp (by simp [chX2]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (wP_mem_grp (by simp [chX2]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_grp (by simp [chX3]))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_zpowers _))
+    · exact Subgroup.mem_sup_right (wP_mem_zpowers _)
   · refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
     · refine grp_le fun w hw => wP_mem_grp ?_
       simp only [chX2, List.mem_cons, List.not_mem_nil, or_false] at hw
@@ -59,19 +59,19 @@ theorem chL_le_gen : chL.grp ≤ chX1.grp ⊔ chX2.grp ⊔ chX3.grp ⊔ zpowers 
   refine grp_le fun w hw => ?_
   simp only [chL, List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left
       (wP_mem_grp (by simp [chX1]))))))
-  · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left
       (wP_mem_grp (by simp [chX1]))))))
-  · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right
       (wP_mem_grp (by simp [chX2]))))))
-  · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right
       (wP_mem_grp (by simp [chX2]))))))
-  · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right
       (wP_mem_grp (by simp [chX3])))))
-  · exact mem_sup_left (mem_sup_left (mem_sup_right (wP_mem_zpowers _)))
-  · exact mem_sup_left (mem_sup_right (wP_mem_zpowers _))
-  · exact mem_sup_right (wP_mem_zpowers _)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_zpowers _)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (wP_mem_zpowers _))
+  · exact Subgroup.mem_sup_right (wP_mem_zpowers _)
 
 variable {G : Type} [Group G] {L : Subgroup G}
   {e : L ≃* T46}

@@ -47,7 +47,7 @@ theorem false_of_case_ii
   obtain ⟨n, -, hn, ⟨eM⟩⟩ := c.propMCfg.component_alt hcore hHN hHNfix hz hz2 hzZ hMC hMpc hLM
   have hCz : conjugate (centralizer ({d.z'} : Set X)) d.g⁻¹ =
       centralizer ({c.Z.z} : Set X) := by
-    rw [conjugate_centralizer_singleton]
+    rw [ASVolI.burnsideJ410_conj_centralizer]
     congr 2
     simp only [PropBData.z', inv_inv]
     group
@@ -66,10 +66,10 @@ theorem false_of_case_ii
       Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     exact sixtyfour_dvd hn
   obtain ⟨Js, hJsC, hJspc, hJ0, hYJs, hx, -⟩ := c.exists_Jstar
-    (le_layerIn_of_isPComponent hYC hYpc) (isPerfect_of_isPComponent hYC hYpc) hYq h64
+    (CatLeafProof.X10C.le_layerIn_of_pComponent hYC hYpc) (isPerfect_of_isPComponent hYC hYpc) hYq h64
   obtain rfl : Js = conjugate M d.g⁻¹ :=
     eq_of_le_of_le_of_not_isSolvable hJsC hYC hJspc hYpc hYJs le_rfl
-      (not_isSolvable_of_isQuasisimple hYq)
+      (GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple hYq)
   exact Ctx.JstarData.false ⟨_, hJsC, hJspc, hJ0, hx, n, by omega, ⟨eYq⟩⟩
 
 end Ctx.PropBData

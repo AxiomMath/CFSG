@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge4
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -42,7 +43,7 @@ theorem uc22p2213c_bar2_equiv (D : Data G) {Ch : Choice2011 G} (hV : S22_V D Ch)
     intro x hx
     rw [hφ, uc22br4_ker_phi D.M c.V K c.hVM hKM, Subgroup.mem_subgroupOf]
     exact uc22p22f_pCoreOf_le_cent hV h1930 c
-      (uc22p22r_pCoreOf_le_of_isSubnormal hK.1 ⟨x, hx, rfl⟩)
+      (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK.1 ⟨x, hx, rfl⟩)
   set ψ₀ : Bar2 K →* MBar D.M c.V := QuotientGroup.lift (CFSG.pCore 2 ↥K) φ hle with hψ₀
   have hmem : ∀ z, ψ₀ z ∈ mbarImage D.M c.V K := by
     intro z

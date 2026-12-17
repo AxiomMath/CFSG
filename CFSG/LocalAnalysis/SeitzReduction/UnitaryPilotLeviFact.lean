@@ -45,11 +45,6 @@ theorem unitaryTorusSL_apply_const {I : Finset (Fin n)} {x : SpecialLinearGroup 
   obtain ⟨c, hc, rfl⟩ := (mem_unitaryTorusSL h).1 hx
   rw [coe_toSL_torusDiagSU, diagonal_apply_eq, diagonal_apply_eq, hc.2.2 i hi j hj]
 
-theorem toSL_torusDiagSU_eq (c : unitaryTorusParam h (∅ : Finset (Fin n))) :
-    toSL h n (torusDiagSU h c) =
-      LinearPilot.torusDiagSL ⟨c.1, unitaryTorusParam_le_blockTorusParam h ∅ c.2⟩ :=
-  rfl
-
 theorem exists_eq_mul_of_unitaryProj_torusDiagSU_eq
     {c d : unitaryTorusParam h (∅ : Finset (Fin n))}
     (hcd : unitaryProj h n (torusDiagSU h c) = unitaryProj h n (torusDiagSU h d)) :
@@ -143,12 +138,6 @@ theorem perfectCore_fixAll_conjTorus [Finite K] {N I : Finset (Fin n)} (hIN : I 
   refine ⟨j, ?_⟩
   rw [coe_toSL_torusDiagSU, diagonal_apply_eq, diagonal_apply_eq]
   exact fun h' => hj (Units.ext h')
-
-include h in
-theorem four_le_card_of_unitaryFieldData : 4 ≤ Nat.card K := by
-  rw [h.card_eq_sq]
-  calc 4 = 2 ^ 2 := rfl
-    _ ≤ (p ^ f) ^ 2 := Nat.pow_le_pow_left h.one_lt_pow 2
 
 include h in
 theorem commutator_blockSpecialLinear_eq_of_unitaryFieldData {I : Finset (Fin n)}

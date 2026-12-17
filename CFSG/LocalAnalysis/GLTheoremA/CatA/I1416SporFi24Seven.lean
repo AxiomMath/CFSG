@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporSevenType
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7Base
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -34,17 +35,17 @@ theorem not_simple_of_card_dvd_294 {T : Type} [Group T] [Finite T] [IsSimpleGrou
     rcases hcases with h | h | h <;> rw [h]
     · rw [show (98 : ℕ) = 7 ^ 2 * 2 by norm_num,
         Nat.factorization_mul_apply_of_coprime (by norm_num), Nat.factorization_pow,
-        Finsupp.smul_apply, Nat.Prime.factorization_self (by norm_num),
+        smul_apply, Nat.Prime.factorization_self (by norm_num),
         Nat.factorization_eq_zero_of_not_dvd (show ¬ 7 ∣ 2 by norm_num)]
       norm_num
     · rw [show (147 : ℕ) = 7 ^ 2 * 3 by norm_num,
         Nat.factorization_mul_apply_of_coprime (by norm_num), Nat.factorization_pow,
-        Finsupp.smul_apply, Nat.Prime.factorization_self (by norm_num),
+        smul_apply, Nat.Prime.factorization_self (by norm_num),
         Nat.factorization_eq_zero_of_not_dvd (show ¬ 7 ∣ 3 by norm_num)]
       norm_num
     · rw [show (294 : ℕ) = 7 ^ 2 * 6 by norm_num,
         Nat.factorization_mul_apply_of_coprime (by norm_num), Nat.factorization_pow,
-        Finsupp.smul_apply, Nat.Prime.factorization_self (by norm_num),
+        smul_apply, Nat.Prime.factorization_self (by norm_num),
         Nat.factorization_eq_zero_of_not_dvd (show ¬ 7 ∣ 6 by norm_num)]
       norm_num
   have hn1 : Nat.card (Sylow 7 T) ≡ 1 [MOD 7] := card_sylow_modEq_one 7 T
@@ -87,7 +88,7 @@ theorem card_pSimple_dvd_2520 (s : J) (hs : orderOf s = 7) {I : Subgroup J}
     (hI : GLAPComponent 7 (Subgroup.centralizer ({s} : Set J)) I) :
     Nat.card (PSimple 7 I) ∣ 2520 := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab (by norm_num) hI
+  obtain ⟨hsI, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian (by norm_num) hI
   have := hsI
   have hd := prime_mul_card_pSimple_dvd_cent (by norm_num) hs hI.1
   obtain ⟨g, hg⟩ := fi7_conj_class s hs
@@ -101,22 +102,13 @@ theorem card_pSimple_dvd_2520 (s : J) (hs : orderOf s = 7) {I : Subgroup J}
     exact (not_simple_of_card_dvd_294 hnab
       (Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 7) (hd.trans (by norm_num)))).elim
 
-theorem fi24_model (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
-    Finite J ∧ IsSimpleGroup J ∧ (∃ a c : J, a * c ≠ c * a) ∧
-      Nonempty (J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group) := by
-  have hfin : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
-  have hs : IsSimpleGroup J := CFSG.Sporadic.Fi24.isSimpleGroup_J
-  have hpr : ¬ (Nat.card J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
-  exact ⟨hfin, hs, @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple J _ hfin hs hpr,
-    ⟨CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some⟩⟩
-
 theorem row_Fi24_seven (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     I1416SporRow .Fi24Prime 7 := by
   obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi24_model hbr
   refine @row_of_model .Fi24Prime 7 J _ hfin hs hOut b hnc fun x hx I hI => ?_
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab (by norm_num) hI
+  obtain ⟨hsI, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian (by norm_num) hI
   have := hsI
   exact typeOK_seven_of_card_dvd_2520 hb hnab (card_pSimple_dvd_2520 x hx hI)
 
@@ -127,7 +119,7 @@ theorem qrow_Fi24_seven (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Spor
   obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi24_model hbr
   refine @CFSG.LocalAnalysis.GLTheoremA.I1416QRows.qrow_of_model .Fi24Prime 7 J _ hfin hs hOut b
     hnc fun x hx I hI => ?_
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab (by norm_num) hI
+  obtain ⟨hsI, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian (by norm_num) hI
   have := hsI
   exact qtypeOK_seven_of_card_dvd_2520 hb hnab (card_pSimple_dvd_2520 x hx hI)
 

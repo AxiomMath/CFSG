@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,12 +63,6 @@ theorem swap_not_sq (a b : Fin 5) (hab : a ≠ b) : ¬ ∃ τ : Perm (Fin 5), τ
   rw [Perm.sign_mul, sign_swap hab] at h1
   rcases Int.units_eq_one_or (sign τ) with h | h <;> rw [h] at h1 <;> exact absurd h1 (by decide)
 
-theorem swap_ne_one' {a b : Fin 5} (hab : a ≠ b) : (swap a b : Perm (Fin 5)) ≠ 1 := by
-  intro h
-  have := congrArg (fun f : Perm (Fin 5) => f a) h
-  simp [swap_apply_left] at this
-  exact hab this.symm
-
 theorem isSwap_of_mulEquiv (e : Perm (Fin 5) ≃* Perm (Fin 5)) {σ : Perm (Fin 5)} (h : σ.IsSwap) :
     (e σ).IsSwap := by
   obtain ⟨a, b, hab, rfl⟩ := h
@@ -76,7 +71,7 @@ theorem isSwap_of_mulEquiv (e : Perm (Fin 5) ≃* Perm (Fin 5)) {σ : Perm (Fin 
   have h2 : e (swap a b) ≠ 1 := by
     intro h2
     have := e.injective (h2.trans (map_one e).symm)
-    exact swap_ne_one' hab this
+    exact swap_ne_one hab this
   rcases involution_ne_one_isSwap_or_sq _ h1 h2 with h3 | ⟨τ, hτ⟩
   · obtain ⟨c, d, hcd, hd⟩ := h3
     exact ⟨c, d, hcd, hd⟩

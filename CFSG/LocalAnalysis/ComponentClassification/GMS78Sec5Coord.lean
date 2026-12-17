@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5CoordSz
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5CoordField
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Six
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Basic
+import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsField
 
 public section
 
@@ -115,7 +116,7 @@ include hS hc hs₀
 
 omit hc in
 theorem comm_mem_gmsA_of_T₀ {x : G} (hx : x ∈ R) : x * s₀ * x⁻¹ * s₀⁻¹ ∈ gmsA L T :=
-  conj_mul_inv_mem (hS.isR.le_gmsTrans hx) (mem_sup_right hs₀)
+  conj_mul_inv_mem (hS.isR.le_gmsTrans hx) (Subgroup.mem_sup_right hs₀)
 
 theorem rho_mul {x x' : G} (hx : x ∈ R) (hx' : x' ∈ R) :
     v (x * x' * s₀ * (x * x')⁻¹ * s₀⁻¹) = v (x * s₀ * x⁻¹ * s₀⁻¹) + v (x' * s₀ * x'⁻¹ * s₀⁻¹) := by
@@ -132,7 +133,7 @@ theorem rho_conj {x : G} (hx : x ∈ R) :
 theorem rho_eq_zero_of_mem_T {x : G} (hx : x ∈ T) : v (x * s₀ * x⁻¹ * s₀⁻¹) = 0 := by
   obtain ⟨-, -, -, hVC, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
   have hcomm : x * s₀ = s₀ * x :=
-    mem_centralizer_iff.mp (hVC (mem_sup_right hs₀)) x (by rw [hS.eq_gmsW] at hx; exact hx)
+    mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right hs₀)) x (by rw [hS.eq_gmsW] at hx; exact hx)
   have e : x * s₀ * x⁻¹ * s₀⁻¹ = 1 := by rw [hcomm]; group
   rw [e, hc.v_one]
 
@@ -196,13 +197,13 @@ theorem exists_lam : ∃ lam : G → BinaryGaloisField (2 * a + 1),
     have h := hS.commutator_conj_pow hs 1 (ρ w)
     simp only [pow_one] at h
     rw [h, hS.v_conj_gmsA hc (conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R (hρ w)))
-      (mem_sup_right hs))]
+      (Subgroup.mem_sup_right hs))]
   have h0 : v (ρ 0 * s * (ρ 0)⁻¹ * s⁻¹) = 0 := by
     rw [hS.commutator_T₀_eq_of_rho_eq hR₂ hc hs₀ hs₀1 hs (one_mem _) (hρ 0)
       (by rw [hρw, hS.rho_eq_zero_of_mem_T hc hs₀ (one_mem _)])]
     have e : (1 : G) * s * 1⁻¹ * s⁻¹ = 1 := by group
     rw [e, hc.v_one]
-  have hlin := VLike.linear_of_equivariant (f := fun w => v (ρ w * s * (ρ w)⁻¹ * s⁻¹)) hf h0 hμ
+  have hlin := SeitzReduction.RankOne.SzCoords.linear_of_equivariant (f := fun w => v (ρ w * s * (ρ w)⁻¹ * s⁻¹)) hf h0 hμ
     (v (r * s₀ * r⁻¹ * s₀⁻¹))
   rw [← hS.commutator_T₀_eq_of_rho_eq hR₂ hc hs₀ hs₀1 hs (hρ _) hr (hρw _)] at hlin
   exact hlin
@@ -231,7 +232,7 @@ theorem exists_e : ∃ e : BinaryGaloisField (2 * a + 1), ∀ r ∈ R₂,
   have h0 : v (ρ 0 ^ 2) = 0 := by
     have hA : ρ 0 ∈ gmsA L T := (hS.rho_eq_zero_iff hc hs₀ hR₂ hs₀1 (hρ 0)).mp (hρw 0)
     rw [hA₁sq _ hA, hc.v_one]
-  have hlin := VLike.linear_of_equivariant (f := fun w => v (ρ w ^ 2)) hf h0 hμ
+  have hlin := SeitzReduction.RankOne.SzCoords.linear_of_equivariant (f := fun w => v (ρ w ^ 2)) hf h0 hμ
     (v (r * s₀ * r⁻¹ * s₀⁻¹))
   rw [← hS.sq_eq_of_rho_eq hR₂ hc hs₀ hs₀1 (hρ _) hr (hρw _)] at hlin
   exact hlin
@@ -300,7 +301,7 @@ theorem exists_c : ∃ c : BinaryGaloisField (2 * a + 1), ∀ t ∈ T ⊓ L, ∀
     rw [hβ, hβ, hS.commutator_eq_of_coord_eq h34 hR₂ hc hs₀ hs₀1 hdt (hτ _) hdr (hρ _)
       (by rw [hc.conj_u _ (hτ α), hτu', hτu']) (by rw [hS.rho_conj hc hs₀ (hρR w), hρw, hρw]), e,
       hS.v_conj_gmsA hc (hcomm _ (hτR α) _ (hρR w))]
-  obtain ⟨c, hc'⟩ := VLike.bilinear_of_equivariant' hS.one_le hK β h1 h2' hκ heq
+  obtain ⟨c, hc'⟩ := SeitzReduction.RankOne.SzCoords.bilinear_of_equivariant' hS.one_le hK β h1 h2' hκ heq
   exact ⟨c, fun t ht r hr => by rw [hwd t ht r hr, hc']⟩
 
 end Constants

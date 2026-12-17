@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL2Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,15 +17,15 @@ theorem mem_sup_zpowers {X : Type*} [Group X] {a b y : X} (ha : a * a = 1) (hb :
     (hab : a * b = b * a) (hy : y ∈ zpowers b ⊔ zpowers a) :
     y = 1 ∨ y = a ∨ y = b ∨ y = b * a := by
   have hle : zpowers b ≤ normalizer (zpowers a : Set X) :=
-    zpowers_le.2 (mem_normalizer_of_commute fun z hz =>
-      (commute_zpowers_zpowers hab.symm b (mem_zpowers b) z hz))
+    zpowers_le.2 (modelB_mem_normalizer_of_comm fun z hz =>
+      (zpowers_cross_comm hab.symm b (mem_zpowers b) z hz))
   have h1 := coe_mul_of_left_le_normalizer_right _ _ hle
   have hy' : y ∈ ((zpowers b : Set X) * (zpowers a : Set X)) := by
     rw [← h1]
     exact hy
   obtain ⟨b', hb', a', ha', rfl⟩ := Set.mem_mul.mp hy'
-  rcases eq_one_or_eq_of_mem_zpowers hb hb' with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers ha ha' with rfl | rfl <;> simp
+  rcases mem_zpowers_involution hb hb' with rfl | rfl <;>
+    rcases mem_zpowers_involution ha ha' with rfl | rfl <;> simp
 
 variable {G : Type} [Group G]
 
@@ -228,7 +231,7 @@ theorem four_l34
       rw [← hρz, hcongr _ (hN (mul_mem hu hxF)) h, hmul (hN hu) (hN hxF),
         hcongr (hN hxF) hx.1 rfl, hρx])
     have hzuu : (v * u) ^ 2 ^ j ≠ u := fun h => hzu' (by rw [← hρz]; exact hcongr _ _ h)
-    have hb' : u ∉ zpowers x := fun hm => (eq_one_or_eq_of_mem_zpowers hx2 hm).elim hu1 hux
+    have hb' : u ∉ zpowers x := fun hm => (mem_zpowers_involution hx2 hm).elim hu1 hux
     have hc' : (v * u) ^ 2 ^ j ∉ zpowers u ⊔ zpowers x := fun hm => by
       rcases mem_sup_zpowers hx2 hu2 (hC hu).symm hm with h | h | h | h
       · exact hz1' h

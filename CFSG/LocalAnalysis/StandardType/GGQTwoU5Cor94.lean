@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeProp1010
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeStepTwo
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -193,7 +194,7 @@ theorem exists_two_subgroup_of_even_center {G₁ E : Subgroup G} (hE : E ≤ nor
       exact congrArg Subtype.val this
     exact fun g => ⟨1, Subtype.ext (by simpa using hsq g g.2)⟩
   · intro b hb
-    apply CFSG.GGQ2Prime.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro u hu
     induction hu using closure_induction with
     | mem s hs =>

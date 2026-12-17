@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSP
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,7 +31,7 @@ theorem l515S_mixed2 (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h514 : Asc82Lemm
   obtain ⟨hij, hij', hi'j, hi'j', hii', hjj'⟩ := l515S_idx hi hj
   obtain ⟨α, hα, β, hβ, hdab, hα2, hβ2⟩ := sec5b513_decomp (Classical.choice (hq.iso i))
     (Classical.choice (hq.iso j)) (hq.comm i j hij) (hq.z_mem i) (hq.z_mem j) hq.z_sq hq.z_ne
-    hd (l515S_sq_of_orderOf_two hd2) (l515S_ne_one_of_orderOf_two hd2) hdz
+    hd (mul_self_eq_one_of_orderOf_eq_two hd2) (Solomon75.sca_ne_one hd2) hdz
   subst hdab
   obtain ⟨g, hgt, hgs, hgz, hgK, hβt, hαs⟩ := l515S_adapt h37 h514 c hi hj hα hβ hα2 hβ2
   obtain ⟨c₁, hcj1, hcj2⟩ := l515S_ctx_fix c hgz hgK

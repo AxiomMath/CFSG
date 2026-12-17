@@ -214,7 +214,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M M₁ : Subgroup G}
 theorem Ctr5.frattini_bar (c : Ctr5 T Mc M M₁) {g : MulAut (V154 T Mc M)}
     (hg : g ∈ autOn M (V154 T Mc M)) :
     ∃ a ∈ autOn (M ⊓ Mc) (V154 T Mc M), ∃ b ∈ oTwoUpper (mBar0 T Mc M), g = a * b := by
-  obtain ⟨x, hxN, hxM, rfl⟩ := mem_autOn_iff_exists.mp hg
+  obtain ⟨x, hxN, hxM, rfl⟩ := FLc.mem_autOn_iff.mp hg
   have hx : x ∈ ((M ⊓ Mc : Subgroup G) : Set G) * (oTwoUpper (m0Of T Mc M) : Set G) := by
     rw [← c.std.c1523.frattini]
     exact hxM
@@ -222,9 +222,9 @@ theorem Ctr5.frattini_bar (c : Ctr5 T Mc M M₁) {g : MulAut (V154 T Mc M)}
   have haN : a ∈ Subgroup.normalizer (V154 T Mc M : Set G) := c.std.data.hMV ha.1
   have hbM : b ∈ M := ((oTwoUpper_le _).trans (S152Y.m0Of_le T Mc M)) hb
   have hbN : b ∈ Subgroup.normalizer (V154 T Mc M : Set G) := c.std.data.hMV hbM
-  refine ⟨conjAct _ ⟨a, haN⟩, mem_autOn_iff_exists.mpr ⟨a, haN, ha, rfl⟩, conjAct _ ⟨b, hbN⟩, ?_, ?_⟩
+  refine ⟨conjAct _ ⟨a, haN⟩, FLc.mem_autOn_iff.mpr ⟨a, haN, ha, rfl⟩, conjAct _ ⟨b, hbN⟩, ?_, ?_⟩
   · have h1 : conjAct _ ⟨b, hbN⟩ ∈ autOn (oTwoUpper (m0Of T Mc M)) (V154 T Mc M) :=
-      mem_autOn_iff_exists.mpr ⟨b, hbN, hb, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨b, hbN, hb, rfl⟩
     rwa [show autOn (oTwoUpper (m0Of T Mc M)) (V154 T Mc M) = oTwoUpper (mBar0 T Mc M) from
       c.std.data.autOn_y0Of] at h1
   · rw [← map_mul]

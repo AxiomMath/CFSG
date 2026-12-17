@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeDepAssembly
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepED4PackDefs
 public import CFSG.LocalAnalysis.StandardType.GGRCWeylCard
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -16,14 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nEP_reflTransGen_of_closed {α : Type*} {r : α → α → Prop} {P : α → Prop}
-    {a : α} (hcl : ∀ x y, P x → r x y → P y) (ha : P a) :
-    ∀ b, Relation.ReflTransGen r a b → P b := by
-  intro b hb
-  induction hb with
-  | refl => exact ha
-  | tail hprev hr ih => exact hcl _ _ ih hr
 
 private def l05nEP_goodPair (i j : Fin 6) : Prop :=
   (i = 0 ∧ j = 5) ∨ (i = 5 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨
@@ -118,7 +111,7 @@ private lemma l05nEP_not_conn_ML {Λ : Type} [Fintype Λ] [DecidableEq Λ] {ML :
     intro h2
     exact hM2 (by rw [hML, CoxeterMatrix.reindex_apply]; exact h2)
   have hmain : e.symm v'.1 ∈ S :=
-    l05nEP_reflTransGen_of_closed hcl' (by simpa [a'] using haS) v' (hconn a' v')
+    lr7ef_reflTransGen_of_closed hcl' (by simpa [a'] using haS) v' (hconn a' v')
   exact hvS (by simpa [v'] using hmain)
 
 private lemma l05nEP_classify_ML {Λ : Type} [Fintype Λ] [DecidableEq Λ] {ML : CoxeterMatrix Λ}

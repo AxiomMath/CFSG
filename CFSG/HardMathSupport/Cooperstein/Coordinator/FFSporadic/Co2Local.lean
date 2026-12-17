@@ -110,12 +110,6 @@ theorem hirr_of_qmod (M : Subgroup (Equiv.Perm (Fin 2300))) (hZM : locZsub ≤ M
     have := M.mul_mem hc' hx'
     simpa using this
 
-theorem locQ_conj (c : Equiv.Perm (Fin 2300)) (hc : c ∈ locC) (q : Equiv.Perm (Fin 2300))
-    (hq : q ∈ locQ) : c * q * c⁻¹ ∈ locQ := by
-  have h := ((inferInstance : (locQ.subgroupOf locC).Normal).conj_mem (toQc q hq)
-    (Subgroup.mem_subgroupOf.2 hq) ⟨c, hc⟩)
-  exact Subgroup.mem_subgroupOf.1 h
-
 theorem simple_quot_sub (K : Subgroup (Equiv.Perm (Fin 2300))) (hQK : locQ ≤ K) (hKC : K ≤ locC)
     (hKn : ∀ c ∈ locC, ∀ k ∈ K, c * k * c⁻¹ ∈ K) : K = locQ ∨ K = locC := by
   have hs := isSimpleGroup_quotCQ
@@ -205,9 +199,6 @@ theorem locC_normal_le_or_eq {N : Subgroup (Equiv.Perm (Fin 2300))} (hNC : N ≤
   normal_le_or_eq locQ_le_C locQ_conj simple_quot_sub locZsub_le_Q locZ_central_Q locZ_normal_C
     locZsub_ne_bot locQ_comm_mem locZ_mem_closure_comm hirr_of_qmod hNC hNn
 
-theorem card_locQ : Nat.card locQ = 512 := by
-  rw [← card_qc, Nat.card_congr (Subgroup.subgroupOfEquivOfLe locQ_le_C).toEquiv]
-
 theorem locQ_center_mem {w : Equiv.Perm (Fin 2300)} (hw : w ∈ locQ)
     (h : ∀ q ∈ locQ, q * w = w * q) : w = 1 ∨ w = locZ := by
   refine eq_one_or_locZ (mem_locZsub_of_mem_center (x := toQc w hw) ?_)
@@ -219,7 +210,7 @@ theorem locQ_center_mem {w : Equiv.Perm (Fin 2300)} (hw : w ∈ locQ)
 
 theorem locQ_abelian_le {A : Subgroup (Equiv.Perm (Fin 2300))} (hAQ : A ≤ locQ)
     (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) : Nat.card A ≤ 32 :=
-  CFSG.Quasithin.D4Hex.card_abelian_le_32 (z := locZ) card_locQ
+  CFSG.Quasithin.D4Hex.card_abelian_le_32 (z := locZ) CFSG.Sporadic.Co2Schreier.card_locQ
     (fun x hx y hy => eq_one_or_locZ (locQ_comm_mem x hx y hy)) (fun _ hw h => locQ_center_mem hw h)
     hAQ hA
 

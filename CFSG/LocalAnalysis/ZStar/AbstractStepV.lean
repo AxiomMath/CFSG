@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ZStar.DihedralOddCore
 public import CFSG.LocalAnalysis.ZStar.ProductConjugacy
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,7 +67,7 @@ theorem abstract_stepV
     have hnotodd : ¬ Odd (orderOf (t * h)) := by
       intro hodd
       exact hth_not_conj
-        (isConj_of_involutions_odd_product ht2 hh2 hodd)
+        (isConj_of_odd_orderOf_mul ht2 hh2 hodd)
     have heven : Even (orderOf (t * h)) :=
       Nat.not_odd_iff_even.mp hnotodd
     let w : X := (t * h) ^ (orderOf (t * h) / 2)

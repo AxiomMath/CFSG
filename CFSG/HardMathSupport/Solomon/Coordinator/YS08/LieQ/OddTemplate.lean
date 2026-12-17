@@ -103,7 +103,7 @@ theorem exists_flagKernel_eq (Z : Subgroup H) [Z.Normal] (hZc : Z ≤ Subgroup.c
     have := key g⁻¹ (inv_mem hg) _ hn
     simpa [mul_assoc] using this
   have hKFeq : flagKernel ρ (𝔉 Qt) = Qt :=
-    (eq_of_inf_normalizer_le' (Fact.out : q.Prime) hKF2 hQtKF hbase).symm
+    (GH74.GLS.Stage2.Bender.Thm2.eq_of_inf_normalizer_le (Fact.out : q.Prime) hKF2 hQtKF hbase).symm
   have hQt0 : Qt ≠ ⊥ := by
     rintro rfl
     apply hR.1

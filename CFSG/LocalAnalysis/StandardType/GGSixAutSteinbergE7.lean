@@ -23,10 +23,6 @@ theorem exists_orth_E7 : ∀ j : Fin (Tag.rank .E7), ∃ k, k ≠ j ∧ Tag.cart
   intro j
   fin_cases j <;> decide
 
-theorem exists_nbr_E7 : ∀ k : Fin (Tag.rank .E7), ∃ l, Tag.cartan .E7 k l = -1 := by
-  intro k
-  fin_cases k <;> decide
-
 
 variable {K : Type} [Field K]
 

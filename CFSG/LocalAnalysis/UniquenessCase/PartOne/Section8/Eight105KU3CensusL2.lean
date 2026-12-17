@@ -6,6 +6,8 @@ import CFSG.CGT.PushingUpLit.CGT6.SixFourLTwo
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFldExcRed
 import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearData
 import CFSG.RankThree.GF2n.Stroth80.Sec7TailRadicalSection
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -41,17 +43,6 @@ private theorem ne_bot_of_isL2_bar2 {X : Type} [Group X] [Finite X] {K : Subgrou
   rw [hbot] at hle hgt
   rw [Subgroup.card_bot] at hle
   omega
-
-private theorem normalizer_ne_top_of_ne_bot_ne_top {X : Type} [Group X]
-    (hsimple : IsSimpleGroup X) {K : Subgroup X} (hbot : K ≠ ⊥) (htop : K ≠ ⊤) :
-    Subgroup.normalizer (K : Set X) ≠ ⊤ := by
-  intro hN
-  have := hsimple
-  have hnormal : K.Normal := Subgroup.normalizer_eq_top_iff.mp hN
-  have := hnormal
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with h | h
-  · exact hbot h
-  · exact htop h
 
 private theorem not_isSolvable_normalizer {X : Type} [Group X] {K : Subgroup X}
     (hperf : ⁅K, K⁆ = K) (hbot : K ≠ ⊥) :
@@ -195,7 +186,7 @@ theorem kU3CensusL2_holds : KU3CensusL2 := by
   intro X _ _ f hX K D₀ n p h
   obtain ⟨hperf, hL2, hn, -, hp, hpdvd, -, hD0card, hcen, hKtop⟩ := h
   obtain ⟨eX⟩ := CFSG.SeitzReduction.RankOne.nonempty_mulEquiv_psl2_of_lieModel hX
-  have hf : 2 ≤ f := CFSG.SeitzReduction.RankOne.two_le_of_lieModel_PSL_two_two hX
+  have hf : 2 ≤ f := InS3.two_le_of_lieModel_psl2 hX
   have : IsSimpleGroup X := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hX
   have hKne : K ≠ ⊥ := ne_bot_of_isL2_bar2 hL2 hn
   have hNne : Subgroup.normalizer (K : Set X) ≠ ⊤ :=

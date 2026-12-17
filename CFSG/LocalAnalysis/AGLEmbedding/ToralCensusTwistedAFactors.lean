@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryPairing
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -23,12 +25,6 @@ theorem dualPoly_X_sub_C_twistedA (σ : K →+* K) {ν : K} (hν : ν ≠ 0) :
     mul_sub, mul_one, ← mul_assoc, ← C_mul, neg_mul, inv_mul_cancel₀ hs]
   simp only [map_neg, map_one]
   ring
-
-theorem exists_isPrimitiveRoot_twistedA [Finite K] {m : ℕ} (hm : m.Prime)
-    (hdvd : m ∣ Nat.card K - 1) : ∃ η : K, IsPrimitiveRoot η m := by
-  have : Fact m.Prime := ⟨hm⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) m (by rwa [Nat.card_units])
-  exact ⟨u, IsPrimitiveRoot.coe_units_iff.mpr (hu ▸ IsPrimitiveRoot.orderOf u)⟩
 
 theorem exists_eq_X_sub_C_of_mem_primaryFactors {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {x : Module.End K V} {m : ℕ} (hm : 0 < m) {η : K}
@@ -71,7 +67,7 @@ theorem dualPoly_eq_of_dvd_add_one [Nontrivial V] {B : V →ₛₗ[hK.bar] V →
     exact zero_ne_one hζ
   by_cases hroot : ∃ α : K, α ^ m = ζ
   · obtain ⟨α, hα⟩ := hroot
-    obtain ⟨η, hη⟩ := exists_isPrimitiveRoot_twistedA hm (dvd_card_sub_one_of_dvd hK (Or.inl hmq))
+    obtain ⟨η, hη⟩ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hm (dvd_card_sub_one_of_dvd hK (Or.inl hmq))
     intro a ha
     obtain ⟨ν, rfl, hν⟩ := exists_eq_X_sub_C_of_mem_primaryFactors hm.pos hη hα hx ha
     have hν0 : ν ≠ 0 := by
@@ -117,7 +113,7 @@ theorem exists_dualPoly_eq_of_dvd_sub_one {x : Module.End K V} {m : ℕ} (hm : m
     (ha : a ∈ primaryFactors x) :
     ∃ ν : K, a = X - C ν ∧ ν ^ m = 1 ∧ dualPoly hK.bar a = X - C ν⁻¹ := by
   have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ hK.prime.pos
-  obtain ⟨η, hη⟩ := exists_isPrimitiveRoot_twistedA hm (dvd_card_sub_one_of_dvd hK (Or.inr hmq))
+  obtain ⟨η, hη⟩ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hm (dvd_card_sub_one_of_dvd hK (Or.inr hmq))
   obtain ⟨ν, rfl, hν⟩ := exists_eq_X_sub_C_of_mem_primaryFactors hm.pos hη (one_pow m) hx ha
   have hν0 : ν ≠ 0 := by
     rintro rfl

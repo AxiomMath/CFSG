@@ -4,28 +4,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdStep2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Claim1Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.QuasithinUnique.DoubleA3
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Subgroup
-
-theorem center_eq_bot_of_equiv_alt6 {K : Type*} [Group K] (e₀ : K ≃* alternatingGroup (Fin 6)) :
-    Subgroup.center K = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hcenter : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by simp)
-  have hmem : e₀ z ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h1 := Subgroup.mem_center_iff.mp hz (e₀.symm y)
-    have h2 := congrArg e₀ h1
-    simpa using h2
-  rw [hcenter, Subgroup.mem_bot] at hmem
-  rw [Subgroup.mem_bot]
-  exact e₀.injective (hmem.trans (map_one e₀).symm)
 
 variable {G : Type} [Group G] [Finite G] {T M H S L K : Subgroup G} {s x z₁ z₂ : G}
 
@@ -50,14 +36,14 @@ theorem A3A3K.balance
   have hX : IsComponentIn K
       (Subgroup.centralizer ({r} : Set G) ⊓ Subgroup.centralizer ({z₂} : Set G)) :=
     BenderBranch.isComponentIn_of_le hK.K_comp (le_inf hKC hKz) inf_le_right
-  have hKcard : Nat.card ↥K = 360 := (Nat.card_congr e₀.toEquiv).trans card_alt6'
+  have hKcard : Nat.card ↥K = 360 := (Nat.card_congr e₀.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hXe : 2 ∣ Nat.card K := by rw [hKcard]; norm_num
   have hX4 : ∃ E : Subgroup G, E ≤ K ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 :=
     ⟨blockU L, hK.isA4.le.trans hK.L_le_K, hK.isA4.isElemAbelian_U, hK.isA4.card_U⟩
   obtain ⟨hXY, hcases⟩ := Id2519.step2 hI.i32 hI.p121_3 hI.p121_5 hsimple hnonab hq hr1 hr2' hz₂1
     hz₂2' hrz hX hXe hX4
   have hpc : pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) ≠ ⊥ :=
-    Id2519.pCoreOf_centralizer_ne_bot hr1 hr2
+    H13.L32A.pCoreOf_centralizer_ne_bot hr1 hr2
   have hz₂C : z₂ ∈ centralizerElem r := Subgroup.mem_centralizer_singleton_iff.mpr hrz.symm
   rcases hcases with ⟨J, hJ, hYJ, hz₂N⟩ | ⟨J, hJ, hJne, hYJ, -, hiso⟩
   ·
@@ -91,11 +77,11 @@ theorem A3A3K.balance
     have hJc : J ∈ cComp (Subgroup.centralizer ({r} : Set G)) :=
       Id2519.mem_cComp_of_isComponentIn hJ
     rcases hI.p121_3 G hsimple hnonab hq _ hpc J hJc with hnorm | ⟨-, hlist⟩
-    · exact hJne ((BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hnorm hz₂C)).symm)
+    · exact hJne ((OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hnorm hz₂C)).symm)
     · obtain ⟨iso⟩ := hiso
       obtain ⟨E, hEK, hE, hEc⟩ := exists_isElemAbelian_nine_le e₀
       have hEK' : Id2519.HasElemAb 3 9 ↥K := Id2519.HasElemAb.of_subgroup hEK hE hEc
-      have hcen : Subgroup.center ↥K = ⊥ := center_eq_bot_of_equiv_alt6 e₀
+      have hcen : Subgroup.center ↥K = ⊥ := center_eq_bot_six e₀
       let eKq : (↥K ⧸ Subgroup.center ↥K) ≃* ↥K :=
         (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
       have hE9 : Id2519.HasElemAb 3 9 (↥J ⧸ Subgroup.center ↥J) :=

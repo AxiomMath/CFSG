@@ -31,7 +31,7 @@ theorem mem_thetaComponentsIn_of_le [Finite G] {H J : Subgroup G}
   have hsnX₀ : ((X.map (J ⊓ H).subtype).subgroupOf X₀).IsSubnormal :=
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hX₀C hsnC
   have hsnH : ((X.map (J ⊓ H).subtype).subgroupOf H).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hle hX₀H hsnX₀ hX₀θ.2.1
+    fj_isSubnormal_subgroupOf_trans hle hX₀H hsnX₀ hX₀θ.2.1
   have e : X ≃* (X.map (J ⊓ H).subtype).subgroupOf H :=
     (X.equivMapOfInjective (J ⊓ H).subtype (J ⊓ H).subtype_injective).trans
       (Subgroup.subgroupOfEquivOfLe hX'H).symm

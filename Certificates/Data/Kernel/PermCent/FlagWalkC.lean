@@ -33,9 +33,6 @@ variable [Small n]
     (S.all fun s => Nat.beq (img n s.1 f₁) f₁ && Nat.beq (img n s.1 f₂) f₂) &&
     allN n fun x => !(G.all fun s => Nat.beq (img n s.1 x) x) || Nat.beq x f₁ || Nat.beq x f₂
 
-theorem strictB_eqW (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem walkC_nil (body : CV n → Bool) (p : CV n) (a b : Nat) : walkC body [] p a b = body p := rfl
 
 theorem walkC_cons (body : CV n → Bool) (T : List (CV n)) (M : Nat) (tl : List (List (CV n) × Nat))
@@ -87,11 +84,6 @@ theorem pre_in {M : Nat} {f₁ f₂ : Fin n} (h₁ : inM M f₁ = true) (h₂ : 
   apply prod_closed M Ls hc r hr
   rcases hy with h | h <;> rw [h] <;> assumption
 
-theorem inv_step (p t : CV n) (y : Fin n) :
-    img n (t⁻¹).1 ((ev p)⁻¹ y) = ((ev (p * t))⁻¹ y : Nat) := by
-  rw [ev_mul, mul_inv_rev, Equiv.Perm.mul_apply, ← ev_inv]
-  rfl
-
 theorem walkC_sound (body : CV n → Bool) (f₁ f₂ : Fin n) :
     ∀ (L : List (List (CV n) × Nat)) (p : CV n) (a b : Nat), masksC f₁ f₂ L = true →
       walkC body L p a b = true → a = ((ev p)⁻¹ f₁ : Nat) → b = ((ev p)⁻¹ f₂ : Nat) →
@@ -115,7 +107,7 @@ theorem walkC_sound (body : CV n → Bool) (f₁ f₂ : Fin n) :
     rw [← mul_assoc] at hg₁ hg₂ ⊢
     rw [walkC_cons, List.all_eq_true] at hw
     have hw' := hw t ht
-    simp only [strictB_eqW] at hw'
+    simp only [CFSG.KS.PF.strictB_eqP] at hw'
     have ea : img n (t⁻¹).1 a = ((ev (p * t))⁻¹ f₁ : Nat) := by rw [ha]; exact inv_step p t f₁
     have eb : img n (t⁻¹).1 b = ((ev (p * t))⁻¹ f₂ : Nat) := by rw [hb]; exact inv_step p t f₂
     have ia : inM M (img n (t⁻¹).1 a) = true := by

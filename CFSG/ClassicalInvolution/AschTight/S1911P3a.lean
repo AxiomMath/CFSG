@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S1911F0c
 public import CFSG.ClassicalInvolution.AschTight.S1911FusG
 public import CFSG.ClassicalInvolution.AschTight.S1911SecA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem false_of_le_inf_centralizer (hd : Sec19Data p f K z S W) {J₁ J₂ : Su
   have htb := hd.tight.toTightBranch
   have hΩ := hypOmegaMod_of_tightD hd.tight
   obtain ⟨V, hV, hRV⟩ := IsSylow2In.exists_ge hR2 (le_inf hRJ₂ hRz)
-  have hu₂V : u₂ ∈ V := hRV (mem_of_le_member hI₂ hRJ₂ hR2 (by omega))
+  have hu₂V : u₂ ∈ V := hRV (AscL62.mem_of_uniqueInvolution_of_pGroup hI₂ hRJ₂ hR2 (by omega))
   have htwin : J₂ ∉ twinSet (CoreAssembly.conjClass K) J₁ := by
     rintro ⟨-, u, hu₁, hu₂⟩
     exact hJne (eq_of_isUniqueInvolution_member htb hJ₁ hJ₂ hu₁ hu₂)
@@ -38,7 +39,7 @@ theorem false_of_le_inf_centralizer (hd : Sec19Data p f K z S W) {J₁ J₂ : Su
     omega
   · obtain ⟨-, -, -, hcyc, -⟩ := hV3
     obtain ⟨x, hx, y, hy, hxy⟩ := hRnc
-    exact hxy (commute_of_isCyclic hcyc (hRV hx) (hRV hy))
+    exact hxy (mul_comm_of_isCyclic hcyc (hRV hx) (hRV hy))
   · exact not_le_normalizer_of_mem_rSet hd.tight.edgeless hJ₂ hJ₁ hJne.symm hV4
       (hV.1.trans inf_le_left)
       ((hV.1.trans inf_le_right).trans (centralizer_le_normalizer_member htb hJ₁ hI₁))

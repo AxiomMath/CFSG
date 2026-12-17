@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGWPlusDefs
 public import Mathlib.GroupTheory.Nilpotent
 public import TauCeti.Algebra.Group.Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -26,12 +28,6 @@ private lemma mem_sup_decomp {G : Type*} [Group G] {H D A N0 : Subgroup G} [H.No
     rw [hc]
     exact A.mul_mem (A.inv_mem hxA) ha
   exact ⟨x, ⟨hxH, hxN0⟩, c, ⟨hcA, hcD⟩, hxc.symm⟩
-
-private lemma mem_of_coprime_pow_pow {G : Type*} [Group G] {M : Subgroup G} {e : G} {u v : ℕ}
-    (hu : e ^ u ∈ M) (hv : e ^ v ∈ M) (hcop : Nat.Coprime u v) : e ∈ M := by
-  obtain ⟨i, j, hij⟩ := TauCeti.exists_zpow_mul_zpow_eq_of_coprime (G := G) hcop
-  rw [← hij e]
-  exact M.mul_mem (M.zpow_mem hu i) (M.zpow_mem hv j)
 
 theorem wplus_of_automizer {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (Inn Eb : Subgroup G) [Inn.Normal]
@@ -83,7 +79,7 @@ theorem wplus_of_automizer {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
   by_contra hnot
   have hXnot : ¬ X ⊓ E₁ ≤ M₁ := fun hle => hnot (step2 hle)
   have hXnot' : ∃ x0, x0 ∈ X ⊓ E₁ ∧ x0 ∉ M₁ := by
-    rw [_root_.IsConcreteLE.le_iff] at hXnot
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hXnot
     push Not at hXnot
     exact hXnot
   obtain ⟨x0, hx0XE1, hx0M1⟩ := hXnot'

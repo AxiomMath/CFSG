@@ -121,7 +121,7 @@ theorem linearTwoSwapRowAtInput_six_of_final7 (hGLS : GLS3OddLieAutComponentsInp
 
 theorem omegaPlusFourInput_of_final7 (hGLS : GLS3OddLieAutComponentsInput)
     (hcomm4 : OmegaPilot.PlusFourSwapCommInput) : OmegaPilot.OmegaPlusFourInput :=
-  OmegaPilot.omegaPlusFourInput_of_catalogue_four OmegaPilot.omegaPlusFourResidualInput
+  CFSG.SeitzReduction.OmegaPilot.omegaPlusFourInput_of_orthCat OmegaPilot.omegaPlusFourResidualInput
     (slmCatalogueClausesAt_four_of_gls3 hGLS) OmegaPilot.omegaPlusFourUniqueInput_holds
     OmegaPilot.omegaPlusFourEndInput_holds (OmegaPilot.omegaPlusFourSwapInput_of_swapComm hcomm4)
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteNaming
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseVanishing
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -175,7 +178,7 @@ theorem add_half_ne_natCast (hm : m = 2 * M) {r r' : ℕ} (hr : r ∈ Finset.Ico
   rw [Finset.mem_Ico] at hr hr'
   rw [← Nat.cast_add]
   intro h
-  have := natCast_inj_of_lt (by omega) (by omega) h
+  have := twNat_eq (by omega) (by omega) h
   omega
 
 theorem diagRep_eq_iff (hm : m = 2 * M) (er : ℕ → Fin 2) {r r' : ℕ}
@@ -188,7 +191,7 @@ theorem diagRep_eq_iff (hm : m = 2 * M) (er : ℕ → Fin 2) {r r' : ℕ}
   · rw [ite_eq_left he', ite_eq_left he]
     constructor
     · intro h
-      have hrr := natCast_inj_of_lt (by omega) (by omega) h
+      have hrr := twNat_eq (by omega) (by omega) h
       subst hrr
       exact ⟨rfl, he'.trans he.symm⟩
     · rintro ⟨rfl, -⟩
@@ -209,7 +212,7 @@ theorem diagRep_eq_iff (hm : m = 2 * M) (er : ℕ → Fin 2) {r r' : ℕ}
     constructor
     · intro h
       have h' : (r' : ZMod m) = r := add_right_cancel h
-      have hrr := natCast_inj_of_lt (by omega) (by omega) h'
+      have hrr := twNat_eq (by omega) (by omega) h'
       subst hrr
       exact ⟨rfl, (eq_one_sub_of_ne he').trans (eq_one_sub_of_ne he).symm⟩
     · rintro ⟨rfl, -⟩
@@ -230,12 +233,12 @@ theorem diagRep_ne_half (hm : m = 2 * M) (er : ℕ → Fin 2) {r : ℕ} (hr : r 
   by_cases he : e = er r
   · rw [ite_eq_left he]
     intro h
-    have := natCast_inj_of_lt (by omega) (by omega) h
+    have := twNat_eq (by omega) (by omega) h
     omega
   · rw [ite_eq_right he]
     intro h
     rw [← Nat.cast_add] at h
-    have := natCast_inj_of_lt (by omega) (by omega) h
+    have := twNat_eq (by omega) (by omega) h
     omega
 
 theorem pair_row_single (hm : m = 2 * M) {V : Finset (ZMod m × ZMod m)}

@@ -105,7 +105,7 @@ theorem s168e3_seven_omega_eq {M K T Y : Subgroup G} {p : ℕ} (hp : p.Prime) (h
         ⟨(Y ⊔ T).mul_mem ((Y ⊔ T).mul_mem hx hy_sup) ((Y ⊔ T).inv_mem hx),
           hK x hxM y hyK⟩
       rwa [hsup] at hmem
-    exact uc22p21c_le_pCoreOf hTKin h2 hnorm
+    exact UC22.uc22main1_le_pCoreOf hTKin h2 hnorm
   have hΩ : Ω ≤ T := by
     apply (Subgroup.closure_le _).mpr
     intro x hx
@@ -153,7 +153,7 @@ theorem s168e3_seven_omega_eq {M K T Y : Subgroup G} {p : ℕ} (hp : p.Prime) (h
       intro h
       exact hN (le_antisymm inf_le_left h)
     have hlt : N < Ω := lt_of_le_of_ne inf_le_left hN
-    obtain ⟨a, haΩ, haN⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨a, haΩ, haN⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine ⟨a, haΩ, ?_⟩
     have hQ_le : Subgroup.zpowers a ⊔ N ≤ Ω :=
       sup_le (Subgroup.zpowers_le_of_mem haΩ) inf_le_left

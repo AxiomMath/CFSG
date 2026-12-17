@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulSection
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -13,34 +14,6 @@ open Subgroup Matrix
 open scoped commutatorElement
 
 variable {k : Type*} [Field k] [Finite k]
-
-omit [Field k] in
-theorem exists_finset_card_four (h4 : 4 ≤ Nat.card k) : ∃ s : Finset k, s.card = 4 := by
-  have : Fintype k := Fintype.ofFinite k
-  obtain ⟨s, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset k)) (n := 4)
-    (by rw [Finset.card_univ, Fintype.card_eq_nat_card]; omega)
-  exact ⟨s, hs.2⟩
-
-omit [Finite k] in
-theorem sl2_isSimpleGroup_of_charTwo [CharP k 2] (h4 : 4 ≤ Nat.card k) :
-    IsSimpleGroup (SpecialLinearGroup (Fin 2) k) := by
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have hc : Subgroup.center (SpecialLinearGroup (Fin 2) k) = ⊥ := by
-    refine eq_bot_iff.mpr fun A hA => ?_
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    rw [Fintype.card_fin] at hr
-    have h5 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-    have hr1 : r = 1 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h5)
-    subst hr1
-    rw [Subgroup.mem_bot]
-    ext i j
-    have := congrFun (congrFun hrA i) j
-    simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) k) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  have e : SpecialLinearGroup (Fin 2) k ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) k :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
-  exact e.isSimpleGroup
 
 theorem eq_one_of_card_lt [CharP k 2] {X V : Type*} [Group X] [Group V] [Finite X] [Finite V]
     {m d : ℕ} (e : X ≃* SpecialLinearGroup (Fin 2) k) (hk : Nat.card k = 2 ^ m) (hm : 2 ≤ m)
@@ -192,7 +165,7 @@ theorem eq_bot_or_eq_of_card_le [CharP k 2] {X A V₀ : Subgroup G} {m a : ℕ}
     exact hXA'
   have hcomm := commutator_commutator_eq_bot_of_rotate hXA'' hXA'
   have hperf : ⁅X, X⁆ = X := by
-    have := LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four h4)
+    have := LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_of_le h4)
     have : Group.IsPerfect X := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
       e.symm.surjective
     exact Subgroup.isPerfect_iff.1 this

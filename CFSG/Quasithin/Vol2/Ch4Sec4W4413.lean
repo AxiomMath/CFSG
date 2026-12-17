@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4W4414
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,37 +48,6 @@ theorem sup_eq {H S MH X : Subgroup G} (hU : IsUniqueMaxOver H S MH) (hXH : X �
   rw [e]
   exact le_sup_right
 
-omit [Finite G] in
-theorem card_mul_eq {B S : Subgroup G} (hBS : B ⊓ S = ⊥) :
-    Nat.card ↥((B : Set G) * (S : Set G)) = Nat.card B * Nat.card S := by
-  classical
-  have hinj : Function.Injective (fun p : ↥B × ↥S => (p.1 : G) * p.2) := by
-    rintro ⟨b₁, s₁⟩ ⟨b₂, s₂⟩ h
-    simp only at h
-    have h1 : (b₂ : G)⁻¹ * b₁ = s₂ * (s₁ : G)⁻¹ := by
-      calc (b₂ : G)⁻¹ * b₁ = (b₂ : G)⁻¹ * (b₁ * s₁) * (s₁ : G)⁻¹ := by group
-        _ = (b₂ : G)⁻¹ * (b₂ * s₂) * (s₁ : G)⁻¹ := by rw [h]
-        _ = s₂ * (s₁ : G)⁻¹ := by group
-    have hmem : (b₂ : G)⁻¹ * b₁ ∈ B ⊓ S :=
-      ⟨B.mul_mem (B.inv_mem b₂.2) b₁.2, h1 ▸ S.mul_mem s₂.2 (S.inv_mem s₁.2)⟩
-    rw [hBS, Subgroup.mem_bot] at hmem
-    have hb : b₁ = b₂ := Subtype.ext (by
-      have := congrArg (fun x => (b₂ : G) * x) hmem
-      simpa using this)
-    have hs : s₁ = s₂ := Subtype.ext (by
-      rw [hb] at h
-      exact mul_left_cancel h)
-    rw [hb, hs]
-  have hrange : Set.range (fun p : ↥B × ↥S => (p.1 : G) * p.2) =
-      (B : Set G) * (S : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨⟨b, s⟩, rfl⟩
-      exact ⟨b, b.2, s, s.2, rfl⟩
-    · rintro ⟨b, hb, s, hs, rfl⟩
-      exact ⟨(⟨b, hb⟩, ⟨s, hs⟩), rfl⟩
-  rw [← hrange, Nat.card_range_of_injective hinj, Nat.card_prod]
-
 theorem mul_eq {B S X : Subgroup G} (hBX : B ≤ X) (hBodd : Odd (Nat.card B))
     (hBi : ∃ k : ℕ, B.relIndex X = 2 ^ k) (hS : IsSylowTwoOf S X) :
     (B : Set G) * (S : Set G) = X ∧ (S : Set G) * (B : Set G) = X := by
@@ -119,9 +90,9 @@ theorem mul_eq {B S X : Subgroup G} (hBX : B ≤ X) (hBodd : Odd (Nat.card B))
     rintro _ ⟨s, hs, b, hb, rfl⟩
     exact X.mul_mem (hS.1 hs) (hBX hb)
   have hc1 : Nat.card ↥((B : Set G) * (S : Set G)) = Nat.card X := by
-    rw [card_mul_eq hBS, hcardS, hcardX]
+    rw [card_coe_mul_eq hBS, hcardS, hcardX]
   have hc2 : Nat.card ↥((S : Set G) * (B : Set G)) = Nat.card X := by
-    rw [card_mul_eq (inf_comm B S ▸ hBS), hcardS, hcardX, mul_comm]
+    rw [card_coe_mul_eq (inf_comm B S ▸ hBS), hcardS, hcardX, mul_comm]
   have hfin : (X : Set G).Finite := Set.toFinite _
   refine ⟨Set.eq_of_subset_of_ncard_le hle1 ?_ hfin, Set.eq_of_subset_of_ncard_le hle2 ?_ hfin⟩
   · rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, hc1]
@@ -171,9 +142,9 @@ theorem stmt4_4_13_of (hE : E22BorelFacts) (hNA : Lemma4413NA) : Stmt4_4_13 := b
     have h444 := eq_commutator_sup_of_wielandt wielandtCoprimeProduct_holds hS2 hBo hBS
     have hBN : B ≤ Subgroup.normalizer ((pCoreOf 2 (S ⊔ B) : Subgroup G) : Set G) :=
       le_sup_right.trans (le_normalizer_pCoreOf 2 (S ⊔ B))
-    refine coe_mul_comm_of_eq_sup h444 (fun d hd => mem_normalizer_commutator
+    refine coe_mul_comm_of_eq_sup h444 (fun d hd => mem_normalizer_commutator'
         (hBN hd.1) (Subgroup.le_normalizer hd.1)) (fun x hx => ?_)
-      (fun x hx => mem_normalizer_commutator
+      (fun x hx => mem_normalizer_commutator'
         (le_sup_left.trans (le_normalizer_pCoreOf 2 (S ⊔ B)) hx.1) hx.2)
     exact mem_normalizer_inf hx.2
       (le_normalizer_centralizerSection' hMN (hSM hx.1))

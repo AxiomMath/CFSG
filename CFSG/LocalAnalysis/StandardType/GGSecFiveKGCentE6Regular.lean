@@ -27,7 +27,7 @@ private theorem exists_rootDiagUnit_mem_rootSpan_pair_E6
   have hτ : Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8 := Or.inl rfl
   have hχ : ∀ γ, rootChar (fun j => ζ ^ iform β (Pi.single j 1)) γ = ζ ^ iform β γ := by
     intro γ
-    rw [SeitzReduction.F4Pilot.iform_eq_sum_mul_iform_single β γ, rootChar,
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right β γ, rootChar,
       ← Finset.prod_zpow_eq_zpow_sum]
     exact Finset.prod_congr rfl fun j _ => by rw [← zpow_mul, mul_comm]
   obtain ⟨v, i, hv⟩ := isRoot_iff_exists_smul_single.1 hβ
@@ -102,7 +102,7 @@ theorem exists_family_famKernel_eq_empty_E6
     · exact hαF a ha
     · obtain ⟨hmem, -, -⟩ := hA β hβ.1
       set d : adjointGroup .E6 K :=
-        ⟨rootDiagUnit .E6 (A β), SeitzReduction.EPilot.rootSpan_le_adjointGroup' _ hmem⟩
+        ⟨rootDiagUnit .E6 (A β), HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hmem⟩
       have hαd : α d = d := hfix2 β hβ d hmem
       have hδ : ∀ y, rootDiagAutHom .E6 K (A β) y = d * y * d⁻¹ := fun y => Subtype.ext rfl
       refine MulEquiv.ext fun x => ?_

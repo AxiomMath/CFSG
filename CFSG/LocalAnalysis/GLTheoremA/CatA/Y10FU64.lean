@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FU64b
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSeitzB2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -85,3 +86,30 @@ theorem hasLabel_image_bar {p r : ℕ} (hp : p.Prime) (hr : r.Prime) {X K J : Su
   exact hasLabel_of_equiv_centerQuot hperf2 e hl'
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I141F
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.Y10F
+
+public theorem centerQuot_equiv_pSimple {S : Type} [Group S] [Finite S] {p : ℕ}
+    (hp : p.Prime) {X J : Subgroup S} (hJ : GLAPComponent p X J)
+    (hq : CFSG.Open.IsQuasisimple ↥J) :
+    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple p J) := by
+  have hQ := isQuasisimple_pQuot_of_glaPComponent hp hJ
+  have hne : GLAPPrimeCore p ↥J ≠ ⊤ := by
+    intro htop
+    have : Nontrivial (PQuot p J) := ComponentClassification.Quasisimple.nontrivial hQ
+    have : Subsingleton (↥J ⧸ GLAPPrimeCore p ↥J) := by
+      rw [htop]
+      exact QuotientGroup.subsingleton_quotient_top
+    exact not_subsingleton (PQuot p J) ‹_›
+  have hle : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J :=
+    le_center_of_normal_of_isQuasisimple hq inferInstance hne
+  exact quotEquiv_of_perfect_central (QuotientGroup.mk' (GLAPPrimeCore p ↥J))
+    (QuotientGroup.mk'_surjective _) ⟨hq.1⟩ (by rw [QuotientGroup.ker_mk']; exact hle)
+
+end CFSG.LocalAnalysis.GLTheoremA.I141F

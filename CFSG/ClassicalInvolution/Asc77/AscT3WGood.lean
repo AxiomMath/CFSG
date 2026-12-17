@@ -103,11 +103,11 @@ theorem Std20.w_good (d : Std20 p f K K' J S R R' W V z t) {a₀ : G}
   have hFKb : InducesFAut K R b := by
     have h := hFK.conj n
     rw [hnK] at h
-    exact h.congr_card (late_natCard_conjSub n R)
+    exact h.congr_card (NDB.NDBG.card_conjSub n R)
   have hFKb' : InducesFAut K' R' b := by
     have h := hFK'.conj n
     rw [hnK'] at h
-    exact h.congr_card (late_natCard_conjSub n R')
+    exact h.congr_card (NDB.NDBG.card_conjSub n R')
   refine ⟨b, hbS, hb2, hbX, hFKb, hFKb', conjSub n P, ?_, ?_, ?_, ?_⟩
   · rw [d.late_R_eq]
     refine le_inf ?_ ?_
@@ -119,7 +119,7 @@ theorem Std20.w_good (d : Std20 p f K K' J S R R' W V z t) {a₀ : G}
   · obtain ⟨k, hk, ⟨e⟩⟩ := hq
     exact ⟨k, hk, ⟨(Subgroup.equivMapOfInjective P (MulAut.conj n).toMonoidHom
       (MulAut.conj n).injective).symm.trans e⟩⟩
-  · rw [late_natCard_conjSub]
+  · rw [NDB.NDBG.card_conjSub]
     exact hc
 
 end Std

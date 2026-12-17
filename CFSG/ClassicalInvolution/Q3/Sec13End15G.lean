@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13End15C
 public import CFSG.ClassicalInvolution.Q3.Sec13End15F
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem e15g_zmod2_eq {x y : ZMod 2} (h : x = 0 ↔ y = 0) : x = y := by
-  revert x y
-  decide
 
 namespace EndHyp
 
@@ -220,7 +217,7 @@ theorem inf_normalizer_eq_eGroup_local (h : EndHyp Ω) (h9 : Perp9 Ω) (s : Twin
     (h13 : zGroup Ω ≠ eGroup Ω K) (hE : eGroup Ω K ≤ K ⊔ K') {M : Subgroup G} (hM : M ∈ Ω) :
     zGroup Ω ⊓ Subgroup.normalizer (M : Set G) = eGroup Ω M := by
   obtain ⟨g, rfl⟩ := h.thmD.trans K s.mem M hM
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hfwd : ∀ y : G, y ∈ zGroup Ω → g⁻¹ * y * g ∈ zGroup Ω := by
     intro y hy
     have := hD.conj_mem y hy g⁻¹
@@ -262,7 +259,7 @@ theorem eGroup_eq_iff_local (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K'
     have hfa : (⟨b, hbD⟩ : zGroup Ω) = ⟨b', hb'D⟩ := by
       apply hbf.eq_of_forall_eq
       intro c
-      apply e15g_zmod2_eq
+      apply zmod_two_eq_of_iff
       rw [hbf.spec M hM ⟨b, hbD⟩ hb c, hbf.spec M' hM' ⟨b', hb'D⟩ hb' c]
       exact hN c.1 c.2
     exact congrArg Subtype.val hfa
@@ -276,19 +273,6 @@ theorem eGroup_ne_of_local (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' 
   obtain ⟨b, hb⟩ := Sec6Gen.exists_uniqueInvolution h.thmD.hyp hJ.1
   have hbz : b = z := (h.eGroup_eq_iff_local h9 s h13 hE hJ.1 s.mem hb s.isInv).mp hEq
   exact hJt ⟨hJ.1, z, s.isInv, by rw [← hbz]; exact hb⟩
-
-theorem exists_transitive_pair_of_local (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z)
-    (h13 : zGroup Ω ≠ eGroup Ω K) (hE : eGroup Ω K ≤ K ⊔ K') :
-    ∃ A : Subgroup G, A ≤ zGroup Ω ∧ eGroup Ω K ≤ A ∧ Nat.card A = 16 ∧
-      ∃ Λ : Subgroup G, Λ ≤ Subgroup.normalizer (A : Set G) ∧
-        ∀ a ∈ A, a ≠ 1 → ∃ l ∈ Λ, a = l * z * l⁻¹ := by
-  obtain ⟨h16, hpts, -⟩ := h.natCard_zGroup_eq_sixteen_local h9 s h13 hE
-  have : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
-  refine ⟨zGroup Ω, le_rfl, CFSG.ClassicalInvolution.Q3.Sec13.EndHyp.eGroup_le_zGroup s.mem, h16, ⊤, ?_, ?_⟩
-  · exact le_of_eq (Subgroup.normalizer_eq_top (zGroup Ω : Subgroup G)).symm
-  · intro a ha ha1
-    obtain ⟨g, hg⟩ := hpts a ha ha1
-    exact ⟨g, Subgroup.mem_top g, hg⟩
 
 end EndHyp
 

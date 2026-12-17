@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.StrongClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.CGT.T75P
 open CFSG.CGT.Timmesfeld75
 
 variable {G : Type*} [Group G] {x y : G}
-
-theorem dih_odd (hx : x * x = 1) (hy : y * y = 1) (hodd : Odd (orderOf (x * y))) :
-    ∃ k : ℕ, ((x * y) ^ k)⁻¹ * x * (x * y) ^ k = y := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hx hy) (k + 1)
-  have hpow : (x * y) ^ (2 * (k + 1)) = x * y := by
-    rw [show 2 * (k + 1) = orderOf (x * y) + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
-  rw [hpow] at h1
-  exact ⟨k + 1, h1.trans (invol_eq_inv_mul_mul hy).symm⟩
 
 theorem dih_two_mod_four (hx : x * x = 1) (hy : y * y = 1) {m : ℕ} (hm : Odd m)
     (hN : orderOf (x * y) = 2 * m) :
@@ -29,7 +21,7 @@ theorem dih_two_mod_four (hx : x * x = 1) (hy : y * y = 1) {m : ℕ} (hm : Odd m
   have hzinv : ((x * y) ^ m)⁻¹ = (x * y) ^ m := inv_eq_of_mul_eq_one_right hzz
   have hxz : x * (x * y) ^ m = (x * y) ^ m * x := by
     have h1 : x * (x * y) ^ m * x⁻¹ = (x * y) ^ m := by
-      rw [← conj_pow, left_invol_inverts hx hy, inv_pow, hzinv]
+      rw [← conj_pow, dihedral_conj hx hy, inv_pow, hzinv]
     exact mul_inv_eq_iff_eq_mul.1 h1
   have hxw : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
   have hyz : y * (x * y) ^ m = (x * y) ^ m * y := by
@@ -43,7 +35,7 @@ theorem dih_two_mod_four (hx : x * x = 1) (hy : y * y = 1) {m : ℕ} (hm : Odd m
   refine ⟨(x * y) ^ m, hzz, hxz, hyz, ?_⟩
   obtain ⟨k, hk⟩ := hm
   refine ⟨k + 1, ?_⟩
-  have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hx hy) (k + 1)
+  have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hx hy) (k + 1)
   calc ((x * y) ^ (k + 1))⁻¹ * x * (x * y) ^ (k + 1) = ((x * y) ^ (2 * (k + 1)))⁻¹ * x := h1
     _ = ((x * y) ^ m * (x * y))⁻¹ * x := by
         rw [show 2 * (k + 1) = m + 1 by omega, pow_succ]
@@ -62,7 +54,7 @@ theorem dih_four_dvd (hx : x * x = 1) (hy : y * y = 1) (hpos : 0 < orderOf (x * 
       orderOf (e * x) = 4 ∧ (e * x) ^ 2 = z ∧ z * z = 1 ∧ x * z = z * x ∧ y * z = z * y := by
   obtain ⟨q, hq⟩ := h4
   have hq0 : 0 < q := by omega
-  have hxr := left_invol_inverts hx hy
+  have hxr := dihedral_conj hx hy
   have hyr := right_invol_inverts hx hy
   have hr4 : (x * y) ^ (4 * q) = 1 := by rw [← hq]; exact pow_orderOf_eq_one _
   have hzz : (x * y) ^ (2 * q) * (x * y) ^ (2 * q) = 1 := by

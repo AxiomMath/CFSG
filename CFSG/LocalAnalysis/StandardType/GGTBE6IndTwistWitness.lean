@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTDModelDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBE6Witness
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -171,7 +173,7 @@ theorem scalar_holdsOne {f m : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 
     have he := scalarRoot_apply θ δ e hδi i (fun j₁ => e.symm s ^ Tag.E6.cartan j j₁)
     rw [he, map_zpow, e.apply_symm_apply]
     congr 1
-    calc Tag.E6.cartan j i = Tag.E6.cartan i j := cartan_E6_symm j i
+    calc Tag.E6.cartan j i = Tag.E6.cartan i j := LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm j i
       _ = (CartanMatrix.E 6) i j := congrFun (congrFun (cartanE_eq 6) i) j
 
 theorem scalar_holdsTwo {f m : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2)
@@ -232,14 +234,14 @@ theorem scalar_inner_centralizer {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (
   have hZF : Nat.card (Subgroup.center (fixedGroup K θ.toRingHom)) ∣ 3 := by
     rw [(CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.card_center_fixedGroup hK hθq).1]
     exact Nat.gcd_dvd_left _ _
-  have hcomap := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel φ hφs hφc
+  have hcomap := comap_center_eq_center φ hφs hφc
   have hZmap : Subgroup.center L = (Subgroup.center (fixedGroup K θ.toRingHom)).map φ := by
     rw [← hcomap, Subgroup.map_comap_eq_self_of_surjective hφs]
   have hZL : Nat.card (Subgroup.center L) ∣ 3 := by
     rw [hZmap]
     exact (Subgroup.card_map_dvd _ _).trans hZF
   have hc : Nat.Coprime p (Nat.card (MulAut.conj : L →* MulAut L).ker) := by
-    rw [CFSG.GroupTheory.ker_conj_eq_center]
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     exact ((Nat.coprime_primes hp Nat.prime_three).mpr hp3).of_dvd_right hZL
   have hx' : x ∈ Subgroup.centralizer ((φ.comp (langPFrame K θ hθ l hl ζ hζ)).range : Set L) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -250,9 +252,9 @@ theorem scalar_inner_centralizer {f p : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (
       rw [map_mul, map_mul, map_inv, he, mul_inv_cancel_right]
     have hyp : y ^ p = 1 := by
       obtain ⟨a, rfl⟩ := hy
-      rw [← map_pow, pow_eq_one_of_zmod, map_one]
+      rw [← map_pow, pow_eq_one_zmod, map_one]
     have hxy : x * y * x⁻¹ = y :=
-      CFSG.StandardType.OrthRest.eq_of_lift_of_coprime (by rw [CFSG.GroupTheory.ker_conj_eq_center]) hc hmap
+      CFSG.StandardType.OrthRest.eq_of_lift_of_coprime (by rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]) hc hmap
         (by rw [conj_pow, hyp, mul_one, mul_inv_cancel]) hyp
     exact (mul_inv_eq_iff_eq_mul.mp hxy).symm
   exact cover_centralizer_langPFrame_le K θ hθ l hl hf hK hθq hp hp2 hp3 ζ hζ hζo φ hφs hφc hx'
@@ -282,7 +284,7 @@ theorem scalar_holdsThree_of_cent {f m : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2)
     apply hcent z
     intro a ha
     have he : MulAut.conj z = 1 := by
-      rw [← MonoidHom.mem_ker, CFSG.GroupTheory.ker_conj_eq_center]
+      rw [← MonoidHom.mem_ker, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
       exact hz
     rw [he, one_mul, mul_one]
   · rintro τ ⟨b, rfl⟩ x ⟨u, rfl⟩
@@ -319,7 +321,7 @@ theorem scalar_frame_torsion {f p : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2)
   constructor
   · rintro ⟨a, rfl⟩
     refine ⟨?_, ?_⟩
-    · rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    · rw [← map_pow, pow_eq_one_zmod, map_one]
     · refine ⟨fun i => zmodPowHom ζ hζ (Multiplicative.ofAdd (Multiplicative.toAdd a i)), ?_⟩
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, langPFrame_apply]
   · rintro ⟨hxp, hx⟩

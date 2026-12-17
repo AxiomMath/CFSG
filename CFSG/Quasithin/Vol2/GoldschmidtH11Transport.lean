@@ -11,8 +11,6 @@ variable {V V' : Type*} [CommGroup V] [CommGroup V'] (e : V ≃* V')
 @[expose] def mapAut (A : Subgroup (MulAut V)) : Subgroup (MulAut V') :=
   A.map (MulAut.congr e).toMonoidHom
 
-theorem congr_apply' (f : MulAut V) (v' : V') : (MulAut.congr e f) v' = e (f (e.symm v')) := rfl
-
 theorem congr_symm_apply' (x : MulAut V') (v : V) :
     ((MulAut.congr e).symm x) v = e.symm (x (e v)) := rfl
 
@@ -36,7 +34,7 @@ theorem fixV_mapAut (A : Subgroup (MulAut V)) :
     intro x hx
     have h1 := hv ((MulAut.congr e) x) ((mem_mapAut e).mpr (by
       rw [MulEquiv.symm_apply_apply]; exact hx))
-    rw [congr_apply'] at h1
+    rw [ASVolI.H16.mulAut_congr_apply] at h1
     apply e.injective
     simpa using h1
   · rintro ⟨v, hv, rfl⟩ x hx

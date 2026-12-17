@@ -10,6 +10,7 @@ public import Certificates.Data.CFSGNative.F4.T46Simple
 public import CFSG.Fischer.UnitaryAction
 public import Certificates.Data.CFSGNative.Fi22.Local
 public import Certificates.Data.Kernel.Fi22.Orb
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,7 +36,7 @@ theorem perpPerp_zero
         a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ perp a b ∧ c ∈ lineThru a b := by
   have h0 := polarLinesFacts.perpPerp
   unfold perpPerpOK at h0
-  have h := (allIn_eq_true.1 h0) q.val (Nat.zero_le _) q.2
+  have h := (KS.PK.mth_allIn_iff.1 h0) q.val (Nat.zero_le _) q.2
   have hq' : (PT[0]!)[q.val]! = false := by
     rw [Bool.eq_false_iff]
     exact fun h' => hq ((perpTab_spec 0 q).1 h')
@@ -69,7 +70,7 @@ theorem perpPerp_zero
       perpTab_spec ⟨w, hwlt⟩ b] at hne
     exact hne hiff
   · intro q' hq0 hN
-    have h3 := (allIn_eq_true.1 hdet) q'.val (Nat.zero_le _) q'.2
+    have h3 := (KS.PK.mth_allIn_iff.1 hdet) q'.val (Nat.zero_le _) q'.2
     have hq0' : (PT[0]!)[q'.val]! = false := by
       rw [Bool.eq_false_iff]
       exact fun h' => hq0 ((perpTab_spec 0 q').1 h')
@@ -150,7 +151,7 @@ theorem twinFree_perp_perp
     intro a ⟨h1, h2⟩
     refine ⟨?_, (hi.map_perp a q).2 h2⟩
     have := (hi.map_perp a (g 0)).2 h1
-    rwa [perm_inv_apply_self] at this
+    rwa [pinv_apply_self] at this
   obtain ⟨w, ⟨hw0, hwq⟩, hne⟩ := (perpPerp_zero hq).2.1 (g⁻¹ x) (g⁻¹ y) (tr x hx) (tr y hy)
     (g⁻¹.injective.ne hxy) ((hi.map_perp x y).2 hp)
   refine ⟨g w, ⟨?_, ?_⟩, fun hiff => hne ?_⟩

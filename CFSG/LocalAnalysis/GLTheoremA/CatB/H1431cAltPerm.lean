@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,39 +22,10 @@ theorem altS_pow_eq_one_of_mem_closure {G : Type*} [Group G] {S : Set G} {p : �
     rw [hxy.mul_pow, ihx, ihy, one_mul]
   | inv x hx ih => rw [inv_pow, ih, inv_one]
 
-theorem altS_isElemAbelian_closure {G : Type*} [Group G] {S : Set G} {p : ℕ}
-    (hcomm : S.Pairwise Commute) (hS : ∀ s ∈ S, s ^ p = 1) :
-    IsElemAbelian p (Subgroup.closure S) :=
-  ⟨Subgroup.isMulCommutative_closure hcomm, fun _ hx =>
-    altS_pow_eq_one_of_mem_closure hcomm hS hx⟩
-
 theorem altS_isPGroup_closure {G : Type*} [Group G] {S : Set G} {p : ℕ}
     (hcomm : S.Pairwise Commute) (hS : ∀ s ∈ S, s ^ p = 1) : IsPGroup p (Subgroup.closure S) :=
   fun x => ⟨1, Subtype.ext (by
     simpa using altS_pow_eq_one_of_mem_closure hcomm hS x.2)⟩
-
-theorem altS_mem_normalizer_closure {G : Type*} [Group G] [Finite G] {S : Set G} {x : G}
-    (h : ∀ s ∈ S, x * s * x⁻¹ ∈ Subgroup.closure S) :
-    x ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  have hn' : n ∈ Subgroup.closure S := hn
-  clear hn
-  induction hn' using Subgroup.closure_induction with
-  | mem s hs => exact h s hs
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ iha ihb
-  | inv a ha ih =>
-    have e : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ ih
-
-theorem altS_closure_le_normalizer_closure {G : Type*} [Group G] [Finite G] {S T : Set G}
-    (h : ∀ t ∈ T, ∀ s ∈ S, t * s * t⁻¹ ∈ Subgroup.closure S) :
-    Subgroup.closure T ≤ Subgroup.normalizer (Subgroup.closure S : Set G) :=
-  (Subgroup.closure_le _).2 fun t ht => altS_mem_normalizer_closure (h t ht)
 
 private def kleinA : Perm (Fin 13) := swap 0 1 * swap 2 3
 

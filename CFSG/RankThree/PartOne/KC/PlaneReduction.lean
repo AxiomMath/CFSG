@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergBMFaithfulComponentAlmostSimpleImage
 public import CFSG.RankThree.GroupTheory.SteinbergBYAutCentralizerTheta
 public import CFSG.RankThree.Coprime.PlaneCoreCentralizesComponent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,26 +35,13 @@ open scoped Pointwise
       IsElementaryAbelian p A → Nat.card A = p ^ 2 → P A →
       ∀ t ∈ A, t ≠ 1 → autPlaneProduct p B A t = ⊥
 
-theorem map_centralizer_singleton_mulEquiv {M M' : Type*} [Group M] [Group M'] (φ : M ≃* M')
-    (t : M) : (centralizer ({t} : Set M)).map φ.toMonoidHom = centralizer ({φ t} : Set M') := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  simp only [mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    have := congrArg φ h
-    simpa using this
-  · intro h
-    apply φ.injective
-    simpa using h
-
 theorem map_inSubgroup_theta_centralizer_mulEquiv {M M' : Type*} [Group M] [Group M']
     [Finite M] {p : ℕ} (hp : p.Prime) (φ : M ≃* M') (B : Subgroup M) (a : M) :
     (inSubgroup (aschbacherSolvableCore p) (B ⊓ centralizer ({a} : Set M))).map φ.toMonoidHom =
       inSubgroup (aschbacherSolvableCore p)
         (B.map φ.toMonoidHom ⊓ centralizer ({φ a} : Set M')) := by
   rw [SteinbergBY.map_inSubgroup_aschbacherSolvableCore_mulEquiv hp φ,
-    Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_mulEquiv]
+    Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_eq]
 
 theorem map_autThetaT_mulEquiv {M M' : Type*} [Group M] [Group M'] [Finite M] {p : ℕ}
     (hp : p.Prime) (φ : M ≃* M') (B A : Subgroup M) :
@@ -81,11 +70,6 @@ theorem map_autPlaneProduct_mulEquiv {M M' : Type*} [Group M] [Group M'] [Finite
   rw [autPlaneProduct, autPlaneProduct, Subgroup.map_sup, Subgroup.map_commutator,
     map_inSubgroup_theta_centralizer_mulEquiv hp φ B t, map_autThetaT_mulEquiv hp φ]
 
-theorem mulAutCongr_conj {T T' : Type*} [Group T] [Group T'] (e : T ≃* T') (x : T) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem map_conj_range_mulAutCongr {T T' : Type*} [Group T] [Group T'] (e : T ≃* T') :
     (((MulAut.conj : T →* MulAut T).range).map (MulAut.congr e).toMonoidHom) =
       (MulAut.conj : T' →* MulAut T').range := by
@@ -93,10 +77,10 @@ theorem map_conj_range_mulAutCongr {T T' : Type*} [Group T] [Group T'] (e : T �
   constructor
   · intro hz
     obtain ⟨y, ⟨x, rfl⟩, rfl⟩ := Subgroup.mem_map.mp hz
-    exact ⟨e x, (mulAutCongr_conj e x).symm⟩
+    exact ⟨e x, (congr_conj_eq e x).symm⟩
   · rintro ⟨x, rfl⟩
     refine Subgroup.mem_map.mpr ⟨MulAut.conj (e.symm x), ⟨e.symm x, rfl⟩, ?_⟩
-    have := mulAutCongr_conj e (e.symm x)
+    have := congr_conj_eq e (e.symm x)
     simpa using this
 
 theorem PlaneLocalCoreOdd.of_mulEquiv {T T' : Type*} [Group T] [Group T'] [Finite T] {p : ℕ}
@@ -201,7 +185,7 @@ theorem twoPrimeResidual_le_centralizer_of_odd_relIndex {G : Type*} [Group G] {W
     intro x
     have hwN := hWN hw
     have hCN := Subgroup.le_normalizer_iff.mp
-      (CFSG.RankThreeEvenClassification.Helpers.normalizes_centralizer_of_normalizes _ L le_rfl)
+      (normalizer_normalizes_centralizer _ L le_rfl)
     constructor
     · rintro ⟨hxW, hxC⟩
       exact ⟨W.mul_mem (W.mul_mem hw hxW) (W.inv_mem hw), hCN w hwN x hxC⟩
@@ -244,7 +228,7 @@ theorem plane_reduction_odd {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     with hπ
   set B := π.range with hB
   set Ebar : Subgroup B := (E.subgroupOf J).map π.rangeRestrict with hEbar_def
-  set tbar : B := π.rangeRestrict ⟨t, mem_sup_right ht⟩ with htbar_def
+  set tbar : B := π.rangeRestrict ⟨t, Subgroup.mem_sup_right ht⟩ with htbar_def
   set W := ⁅S, E⁆ ⊔ thetaT p E with hW
   have hWN : W ≤ normalizer (L : Set G) := hWJ.trans hJN
   refine ⟨hWN, ?_⟩
@@ -256,7 +240,7 @@ theorem plane_reduction_odd {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     rw [Subgroup.card_map_of_injective B.subtype_injective]; exact hEbarcard
   have htA' : (tbar : MulAut (L ⧸ center L)) ∈ Ebar.map B.subtype := by
     refine Subgroup.mem_map.mpr ⟨tbar, ?_, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨⟨t, mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
+    exact Subgroup.mem_map.mpr ⟨⟨t, Subgroup.mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   have ht'1 : (tbar : MulAut (L ⧸ center L)) ≠ 1 := fun h => htbar (Subtype.ext h)
   have hodd := hplane B hInn (Ebar.map B.subtype) (Subgroup.map_subtype_le _) hA' hA'card _
     htA' ht'1
@@ -305,7 +289,7 @@ theorem plane_reduction_inner {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
     with hπ
   set B := π.range with hB
   set Ebar : Subgroup B := (E.subgroupOf J).map π.rangeRestrict with hEbar_def
-  set tbar : B := π.rangeRestrict ⟨t, mem_sup_right ht⟩ with htbar_def
+  set tbar : B := π.rangeRestrict ⟨t, Subgroup.mem_sup_right ht⟩ with htbar_def
   set W := ⁅S, E⁆ ⊔ thetaT p E with hW
   have hEJ : E ≤ J := le_sup_right
   have hplaneEq : Ebar.map B.subtype = actualPlane L E := by
@@ -324,7 +308,7 @@ theorem plane_reduction_inner {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p
     rw [Subgroup.card_map_of_injective B.subtype_injective]; exact hEbarcard
   have htA' : (tbar : MulAut (L ⧸ center L)) ∈ Ebar.map B.subtype := by
     refine Subgroup.mem_map.mpr ⟨tbar, ?_, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨⟨t, mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
+    exact Subgroup.mem_map.mpr ⟨⟨t, Subgroup.mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   have ht'1 : (tbar : MulAut (L ⧸ center L)) ≠ 1 := fun h => htbar (Subtype.ext h)
   have hbot := hplane B hInn (Ebar.map B.subtype) (hplaneEq ▸ hinner) hA' hA'card
     (hplaneEq ▸ hP) _ htA' ht'1

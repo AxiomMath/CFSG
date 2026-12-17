@@ -4,6 +4,7 @@ module
 public import CFSG.Certificates.Kernel.Th.Spec.TsLeaves
 public import CFSG.Certificates.Kernel.Th.Spec.MirrorBase
 public import CFSG.Certificates.Kernel.Th.Spec.Vec
+import CFSG.Init.Data.Nat.Basic
 
 @[expose] public section
 
@@ -16,12 +17,6 @@ theorem getD_map_range {f : ℕ → ℕ} {n i : ℕ} (hi : i < n) :
     ((List.range n).map f).getD i 0 = f i := by
   simp [List.getD_eq_getElem?_getD, hi]
 
-theorem getElem!_toArray_map_range {f : ℕ → ℕ} {n i : ℕ} (hi : i < n) :
-    (((List.range n).map f).toArray)[i]! = f i := by
-  simp [hi]
-
-theorem blt_true {a b : ℕ} (h : Nat.blt a b = true) : a < b := Nat.blt_eq.mp h
-
 theorem permOK_spec {ROWS PX PY : ℕ → ℕ} {rm LX LY2 n i : ℕ}
     (h : TsS.permOK ROWS PX PY rm LX LY2 n i = true) :
     PX i < n ∧ PY i < n ∧ vecB rm (ROWS i) LX = ROWS (PX i) ∧
@@ -31,19 +26,19 @@ theorem permOK_spec {ROWS PX PY : ℕ → ℕ} {rm LX LY2 n i : ℕ}
   have h2 := andB_left (andB_right h)
   have h3 := andB_left (andB_right (andB_right h))
   have h4 := andB_right (andB_right (andB_right h))
-  exact ⟨blt_true h1, blt_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
+  exact ⟨lt_of_blt h1, lt_of_blt h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem invOK_spec {TP INV : ℕ → ℕ} {n i : ℕ} (h : TsS.invOK TP INV n i = true) :
     INV i < n ∧ TP (INV i) = i := by
   unfold TsS.invOK at h
-  exact ⟨blt_true (andB_left h), Nat.eq_of_beq_eq_true (andB_right h)⟩
+  exact ⟨lt_of_blt (andB_left h), Nat.eq_of_beq_eq_true (andB_right h)⟩
 
 theorem treeOK_spec {TP TPar TLab PX PY : ℕ → ℕ} {n k : ℕ}
     (h : TsS.treeOK TP TPar TLab PX PY n k = true) :
     TP k < n ∧ (k = 0 ∨ (TPar k < k ∧ ((TLab k = 1 ∧ PX (TP (TPar k)) = TP k) ∨
       (TLab k = 2 ∧ PY (TP (TPar k)) = TP k)))) := by
   unfold TsS.treeOK at h
-  refine ⟨blt_true (andB_left h), ?_⟩
+  refine ⟨lt_of_blt (andB_left h), ?_⟩
   have h2 := andB_right h
   by_cases hk : k = 0
   · exact Or.inl hk
@@ -52,7 +47,7 @@ theorem treeOK_spec {TP TPar TLab PX PY : ℕ → ℕ} {n k : ℕ}
     rw [e] at h2
     have h3 := andB_left h2
     have h4 := andB_right h2
-    refine ⟨blt_true h3, ?_⟩
+    refine ⟨lt_of_blt h3, ?_⟩
     unfold orB at h4
     cases hx : andB (Nat.beq (TLab k) 1) (Nat.beq (PX (TP (TPar k))) (TP k))
     · rw [hx] at h4

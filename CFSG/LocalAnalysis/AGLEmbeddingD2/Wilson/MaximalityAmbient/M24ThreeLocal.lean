@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24KFact
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.McL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -20,7 +22,7 @@ theorem mulAut_eq_inner_of_m24 {X : Type} [Group X] [Finite X] (e : X ≃* Nativ
     (τ : MulAut X) : τ ∈ (MulAut.conj : X →* MulAut X).range := by
   have hZ : Subgroup.center X = ⊥ := by
     have h := Subgroup.map_center_eq e
-    rw [m24_center_eq_bot'] at h
+    rw [Item21Early2Proof.center_nativeM24_eq_bot] at h
     exact Subgroup.map_injective (f := (e : X →* NativeSporadic.M24)) e.injective
       (by rw [h, Subgroup.map_bot])
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
@@ -94,14 +96,14 @@ theorem m24_card_centralizer_three {X : Type} [Group X] [Finite X] (e : X ≃* N
         = Nat.card ↥((centralizer ({c} : Set X)).map e.toMonoidHom) :=
           (Subgroup.card_map_of_injective e.injective).symm
       _ = Nat.card ↥(centralizer ({e c} : Set NativeSporadic.M24)) := by
-          rw [Proving.centralizer_map_mulEquiv_wilson e c]
+          rw [map_centralizer_singleton_eq e c]
       _ = Nat.card ↥((centralizer ({e c} : Set NativeSporadic.M24)).map
             NativeSporadic.M24.subtype) :=
           (Subgroup.card_map_of_injective NativeSporadic.M24.subtype_injective).symm
       _ = Nat.card ↥(NativeSporadic.M24 ⊓
             centralizer ({((e c : NativeSporadic.M24) : Equiv.Perm (Fin 24))} :
               Set (Equiv.Perm (Fin 24)))) := by
-          rw [CFSG.Sporadic.SmallOddCore.map_subtype_centralizer]
+          rw [map_subtype_centralizer]
       _ = Nat.card ↥(centralizer ({((e c : NativeSporadic.M24) : Equiv.Perm (Fin 24))} :
             Set (Equiv.Perm (Fin 24))) ⊓ NativeSporadic.M24) := by rw [inf_comm]
       _ = Nat.card ↥(centralizer ({tp 24 m24Row3B.rep} : Set (Equiv.Perm (Fin 24))) ⊓

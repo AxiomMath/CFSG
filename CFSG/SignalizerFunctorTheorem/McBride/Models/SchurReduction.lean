@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem commutator_derivedPreimage {π : Y →* Q} (hπ : Function.Surjective π
   refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
   obtain ⟨k, hk, z, hz, rfl⟩ := exists_mul_of_mem_comap hπ hJ hx
   obtain ⟨k', hk', z', hz', rfl⟩ := exists_mul_of_mem_comap hπ hJ hy
-  rw [CFSG.SectionRank.commutatorElement_mul_mem_center k k' (hker hz) (hker hz')]
+  rw [comm_mul_central k k' (hker hz) (hker hz')]
   exact Subgroup.commutator_mem_commutator hk hk'
 
 @[expose] def derivedPreimageHom (π : Y →* Q) (J : Subgroup Q) :

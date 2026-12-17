@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bRank
 public import Certificates.Certificate260383
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyL3Top
 public import CFSG.Quasithin.Background.SmithB45ExcL2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -16,26 +19,6 @@ open Module Matrix CFSG.LocalAnalysis.ComponentInitial
 
 
 namespace L33
-
-theorem l33_check :
-    (∀ (K : Type) [Field K] [CharP K 3], (∀ k : K, ∃ n : ℕ, n < 3 ∧ (n : K) = k) →
-      ∀ A : Matrix (Fin 3) (Fin 3) K, Aᵀ = A → A.det ≠ 0 →
-        ∃ Y : Matrix (Fin 3) (Fin 3) K, Y.det = 1 ∧ Y * A = A * Yᵀ ∧ Y ^ 13 = 1 ∧ Y ≠ 1) ∧
-    (∀ (K : Type) [Field K] [CharP K 3], (∀ k : K, ∃ n : ℕ, n < 3 ∧ (n : K) = k) →
-      ∀ T U : Matrix (Fin 3) (Fin 3) K, T.det = 1 → U.det = 1 → T * T = 1 → T ≠ 1 →
-        U * U = 1 → U ≠ 1 → T ≠ U → T * U = U * T →
-        ∃ G Gi : Matrix (Fin 3) (Fin 3) K, G.det = 1 ∧ G * T = T * G ∧ G * Gi = 1 ∧
-          (U * (G * U * Gi)) ^ 4 = 1 ∧ (U * (G * U * Gi)) ^ 2 ≠ 1) ∧
-    (∀ (K : Type) [Field K] [CharP K 3], (∀ k : K, ∃ n : ℕ, n < 3 ∧ (n : K) = k) →
-      ∀ A T U : Matrix (Fin 3) (Fin 3) K, Aᵀ = A → A.det ≠ 0 → T.det = 1 → U.det = 1 →
-        T * T = 1 → T ≠ 1 → U * U = 1 → U ≠ 1 → T ≠ U → T * U = U * T → T * A * Tᵀ = A →
-        U * A * Uᵀ = A →
-        ∃ X₁ Y₁ X₂ Y₂ X₃ Y₃ : Matrix (Fin 3) (Fin 3) K, X₁.det = 1 ∧ X₂.det = 1 ∧ X₃.det = 1 ∧
-          X₁ * Y₁ = 1 ∧ X₂ * Y₂ = 1 ∧ X₃ * Y₃ = 1 ∧ X₁ * A * X₁ᵀ = A ∧
-          X₂ * (T * A) * X₂ᵀ = T * A ∧ X₃ * (U * A) * X₃ᵀ = U * A ∧
-          ((X₁ * T * Y₁) * (X₂ * T * Y₂) * (X₃ * T * Y₃)) ^ 13 = 1 ∧
-          (X₁ * T * Y₁) * (X₂ * T * Y₂) * (X₃ * T * Y₃) ≠ 1) :=
-  Certificates.certificate260383
 
 theorem index_fixV_eq_two_pow_rank {W : Type} [CommGroup W] [Finite W]
     [Fact (∀ w : W, w * w = 1)] (g : MulAut W) :
@@ -63,7 +46,7 @@ theorem outer_index_ge (hW : ∀ w : W, w * w = 1) (hrep : ∀ k : K, ∃ n : �
     2 ^ 6 ≤ (fixV (Subgroup.zpowers b)).index := by
   have hAdet : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 :=
     ((Matrix.isUnit_iff_isUnit_det _).1 (Units.isUnit A)).ne_zero
-  obtain ⟨Y, hYdet, hYA, hY13, hY1⟩ := l33_check.1 K hrep _ hA hAdet
+  obtain ⟨Y, hYdet, hYA, hY13, hY1⟩ := Certificates.certificate260383.1 K hrep _ hA hAdet
   set y₀ : SpecialLinearGroup (Fin 3) K := ⟨Y, hYdet⟩ with hy₀
   have hσ : sigA A y₀ = y₀⁻¹ := sigA_eq_inv hYA
   have hrel := D.conj_eq hperf hb (sigA A) (hβ.trans (descendAut_sigA A).symm)
@@ -100,9 +83,9 @@ theorem outer_index_ge (hW : ∀ w : W, w * w = 1) (hrep : ∀ k : K, ∃ n : �
       _ = 1 := hy13
   have : Fact (Nat.Prime 13) := fact_prime_thirteen
   have h12 := X5.two_pow_orderOf_le_index_fixV hW (ℓ := 13) (by norm_num) hc13 hc1
-  rw [orderOf_two_zmod_13] at h12
+  rw [orderOf_two_zmod_thirteen] at h12
   have h2 := X5.index_fixV_mul_le b (y⁻¹ * b * y⁻¹⁻¹)
-  rw [X5.index_fixV_conj] at h2
+  rw [FixVLat.index_fixV_zpowers_conj] at h2
   have h3 : 2 ^ 12 ≤ (fixV (Subgroup.zpowers b)).index * (fixV (Subgroup.zpowers b)).index :=
     h12.trans h2
   by_contra hlt
@@ -161,7 +144,7 @@ theorem inner_four_false (hW : ∀ w : W, w * w = 1)
     eq_of_coe_phi_eq D hφ (by rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul, et, eu, hc])
   obtain ⟨hT2, hT1⟩ := coe_inv_facts ht₀2 ht₀1
   obtain ⟨hU2, hU1⟩ := coe_inv_facts hu₀2 hu₀1
-  obtain ⟨G, Gi, hG, hGT, hGGi, hw4, hw2⟩ := l33_check.2.1 K hrep _ _ t₀.2 u₀.2 hT2 hT1
+  obtain ⟨G, Gi, hG, hGT, hGGi, hw4, hw2⟩ := Certificates.certificate260383.2.1 K hrep _ _ t₀.2 u₀.2 hT2 hT1
     hU2 hU1 (coe_ne_of_ne htu₀) (coe_comm hc₀)
   set g₀ : SpecialLinearGroup (Fin 3) K := ⟨G, hG⟩ with hg₀
   have hg₀i : ((g₀⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = Gi :=
@@ -230,7 +213,7 @@ theorem outer_eight_false (hW : ∀ w : W, w * w = 1)
   obtain ⟨hT2, hT1⟩ := coe_inv_facts ht₀2 ht₀1
   obtain ⟨hU2, hU1⟩ := coe_inv_facts hu₀2 hu₀1
   obtain ⟨X₁, Y₁, X₂, Y₂, X₃, Y₃, d1, d2, d3, i1, i2, i3, s1, s2, s3, hZ13, hZ1⟩ :=
-    l33_check.2.2 K hrep _ _ _ hA hAdet t₀.2 u₀.2 hT2 hT1 hU2 hU1 (coe_ne_of_ne htu₀)
+    Certificates.certificate260383.2.2 K hrep _ _ _ hA hAdet t₀.2 u₀.2 hT2 hT1 hU2 hU1 (coe_ne_of_ne htu₀)
       (coe_comm hc₀) (form_of_sigA_eq_self hσt) (form_of_sigA_eq_self hσu)
   set x₁ : SpecialLinearGroup (Fin 3) K := ⟨X₁, d1⟩ with hx₁
   set x₂ : SpecialLinearGroup (Fin 3) K := ⟨X₂, d2⟩ with hx₂
@@ -297,7 +280,7 @@ theorem outer_eight_false (hW : ∀ w : W, w * w = 1)
     exact h))
   have : Fact (Nat.Prime 13) := fact_prime_thirteen
   have h12 := X5.two_pow_orderOf_le_index_fixV hW (ℓ := 13) (by norm_num) hz13 hz1
-  rw [orderOf_two_zmod_13, hz] at h12
+  rw [orderOf_two_zmod_thirteen, hz] at h12
   have h3 := Subgroup.index_antitone hF
   have : (2 : ℕ) ^ 6 < 2 ^ 12 := by norm_num
   omega
@@ -329,7 +312,7 @@ theorem l33Exclusion2F (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * 
   have hoddK : Odd (Fintype.card K) := by rw [hKcard]; decide
   have h2 : (2 : K) ≠ 0 := by
     intro h
-    have h3 := three_eq_zero (K := K)
+    have h3 := Walter.Ree.Hopkins.three_eq_zero (k := K)
     have h1 : (1 : K) = 0 := by linear_combination h3 - h
     exact one_ne_zero h1
   have hKprime : ∀ k : K, ∃ n : ℕ, (n : K) = k := exists_natCast_of_card_prime hKp
@@ -341,7 +324,7 @@ theorem l33Exclusion2F (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * 
     obtain ⟨n, rfl⟩ := hKprime k
     simp
   have hperfSL : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨D⟩ := exists_coverData3 hp (by norm_num) hperf hodd hKp e
   have hφ : Function.Injective D.φ := (injective_iff_map_eq_one D.φ).2 fun g hg =>
     eq_one_of_mem_center (D.ker_central g (MonoidHom.mem_ker.2 hg))
@@ -414,7 +397,7 @@ theorem l33Exclusion2F (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * 
       have hfix : fixV B = fixV (Subgroup.zpowers t') :=
         fixV_eq_of_index_le ht'B (hB16.trans (hin t' (hBL t' ht'B) ht'1 (hB2' t' ht'B)))
       exact inner_four_false D hW hrep hφ hin (hBL t' ht'B) (hBL u huB) ht'1 hu1 htu
-        (hB2' t' ht'B) (hB2' u huB) (hB2.1 t' ht'B u huB) (hfix ▸ fixV_le_fixV_zpowers huB)
+        (hB2' t' ht'B) (hB2' u huB) (hB2.1 t' ht'B u huB) (hfix ▸ HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le huB)
         (hfix ▸ hB16)
   · push Not at hBL
     obtain ⟨b, hbB, hbL⟩ := hBL
@@ -464,6 +447,6 @@ theorem l33Exclusion2F (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * 
       · exact outer_eight_false D hW hrep hφ hperfSL (hbN b hbB) A hA hβ ht'L huL ht'1 hu1 htu
           (hB2' t' ht'B) (hB2' u huB) (hB2.1 t' ht'B u huB) (hB2.1 b hbB t' ht'B)
           (hB2.1 b hbB u huB) (hfbt.symm.trans hfb) (hfbu.symm.trans hfb)
-          (hfb ▸ fixV_le_fixV_zpowers ht'B) (hfb ▸ hB64)
+          (hfb ▸ HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le ht'B) (hfb ▸ hB64)
 
 end CFSG.Quasithin.B45Exc

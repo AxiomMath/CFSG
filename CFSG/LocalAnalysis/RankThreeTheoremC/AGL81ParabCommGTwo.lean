@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeEscape
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrG2
 import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,23 +17,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Li
   CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Universal
   CFSG.LieType.CurtisTits CFSG.AGLEmbedding.ParabHub CFSG.AGLEmbedding.ParabPrime
 open scoped commutatorElement
-
-theorem isQuasisimple_of_simple_nonab {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : Open.IsQuasisimple L := by
-  have hZ : Subgroup.center L = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exact h
-    · obtain ⟨a, b, hab⟩ := hL
-      exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-  refine ⟨?_,
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-  · obtain ⟨a, b, hab⟩ := hL
-    have : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact absurd (commutatorElement_eq_one_iff_mul_comm.mp this) hab
-  · exact h
 
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -48,7 +32,7 @@ theorem posUnipotentExcept_le_pCoreOf :
   have hB := borelQuotient_g2 (CFSG.AGLEmbedding.ParabAutIrr.adjointQuotientEquiv K).symm
   have hAU := CFSG.AGLEmbedding.LeviBlock.le_normalizer_posUnipotentExcept_of_negIndices_eq hB
     hBA hI
-  exact le_pCoreOf (CFSG.AGLEmbedding.LeviBlock.posUnipotentExcept_le_of_borel_le hBA i)
+  exact ASVolI.burnsideI22P7_le_pCoreOf (CFSG.AGLEmbedding.LeviBlock.posUnipotentExcept_le_of_borel_le hBA i)
     (fun a ha n hn => (Subgroup.mem_normalizer_iff.1 (hAU ha) n).1 hn)
     (CFSG.AGLEmbedding.LeviBlock.isPGroup_posUnipotentExcept hB i)
 
@@ -60,7 +44,7 @@ theorem le_normalizer_rankOne_sup :
   have hB := borelQuotient_g2 (CFSG.AGLEmbedding.ParabAutIrr.adjointQuotientEquiv K).symm
   refine (CFSG.AGLEmbedding.LeviBlock.le_torus_sup_of_negIndices_eq hB hBA hI).trans
     (sup_le (fun t ht => ?_) Subgroup.le_normalizer)
-  exact CFSG.AGLEmbedding.ParabAutIrr.mem_normalizer_sup
+  exact i183_mem_normalizer_sup
     (iSup_torus_le_normalizer_rankOne hB.ct i ht)
     (CFSG.AGLEmbedding.ToralCensus.iSup_torus_le_normalizer_posUnipotentExcept hB.ct i ht)
 
@@ -149,7 +133,7 @@ theorem toHat_rankOne_mem_wSup (hPY : P ≤ Y)
     rw [Subgroup.coe_mul_of_left_le_normalizer_right M U hMU] at hc
     obtain ⟨m', hm', u, hu, hmu⟩ := hc
     refine ⟨⟨m', hm'⟩, ?_⟩
-    have huA : u ∈ A := pCoreOf_le A (hUO hu)
+    have huA : u ∈ A := StandardType.RCKC1.rckGL1_pCoreOf_le A (hUO hu)
     have hk : toP hπ hPY ⟨u, huA⟩ ∈ CFSG.pCore 2 ↥P := toP_mem_pCore hπ hPY (hUO hu)
     have he : a * Subgroup.inclusion hMA m * a⁻¹ = Subgroup.inclusion hMA ⟨m', hm'⟩ * ⟨u, huA⟩ :=
       Subtype.ext (by simpa using hmu.symm)
@@ -159,7 +143,7 @@ theorem toHat_rankOne_mem_wSup (hPY : P ≤ Y)
       exact hk
     rw [← map_mul, ← map_mul, ← map_inv, ← map_mul, ← map_inv, ← map_mul, he, map_mul, map_mul,
       hk', mul_one]
-  have hle := Lin.range_le_wSup_of_isQuasisimple ρ hnormal (isQuasisimple_of_simple_nonab hnc)
+  have hle := Lin.range_le_wSup_of_isQuasisimple ρ hnormal (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc)
   exact hle ⟨⟨s, hs⟩, rfl⟩
 
 end Transfer
@@ -169,7 +153,7 @@ theorem parabCommOn_idxG2_of (hGA : CFSG.Open.GriessAllModelsStatement) :
   intro G _ _ Y P p hp hp2 hY h2 hF hpar hne hna
   left
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd := Lin.odd_card_center_of_pCore_eq_bot (pCore_eq_bot_of_pCoreOf h2)
+  have hodd := GroupTheory.odd_card_center_of_pCore (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2)
   obtain ⟨f, hf, ⟨e⟩⟩ := exists_mulEquiv_g2_of_isLieOf hGA hY hodd hF
   have hK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   have h4 : 4 ≤ Nat.card (GaloisField 2 f) := by

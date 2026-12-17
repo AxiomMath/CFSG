@@ -17,15 +17,6 @@ open CFSG.ComponentClassification.CatLeaf
 
 namespace OLThreeAdic
 
-theorem lieOrderNumerator_PSU_three (q : ℕ) :
-    lieOrderNumerator .PSU 3 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  have h : Finset.Icc 2 3 = {2, 3} := by decide
-  simp only [lieOrderNumerator, h]
-  rw [Finset.prod_pair (by norm_num)]
-  have h2 : Even 2 := by decide
-  have h3 : ¬ Even 3 := by decide
-  simp only [h2, h3, ite_true, ite_false]
-
 end OLThreeAdic
 
 theorem overgroupLocalWhen_PSU_three

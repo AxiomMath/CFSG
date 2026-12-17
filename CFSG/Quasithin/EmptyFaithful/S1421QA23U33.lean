@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421QA23Small
 public import CFSG.Quasithin.EmptyFaithful.S1421QA19Bend
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -107,10 +108,6 @@ theorem bender_dvd_6048 {n i : ℕ} (hn : 2 ≤ n) (hi : i = 1 ∨ i = 2 ∨ i =
     omega
   interval_cases n <;> rcases hi with rfl | rfl | rfl <;> simp_all [QA19.benderOrder]
 
-theorem card_of_isPSU_three_three {X : Type} [Group X] (h : IsPSU 3 3 1 X) :
-    Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
 theorem false_of_card_6048 {p m : ℕ} (h504 : 504 ∣ p) (h32 : 32 ∣ p) (hpm : 6048 = p * m)
     (hm : m ≠ 1) (hf : 6048 ∣ m.factorial) : False := by
   have h2016 : 2016 ∣ p := by omega
@@ -135,7 +132,7 @@ theorem false_of_isPSU_three_three {X : Type} [Group X] [Finite X]
   obtain ⟨P, hKP, hUP, hP⟩ := exists_overgroup_bar hXq hKU
   obtain ⟨h60, hcard, hm, hfac, hUd⟩ :=
     overgroup_numbers hP hKP hUP (sixty_le_card_map_center hKp hKne)
-  have hN : Nat.card (X ⧸ Subgroup.center X) = 6048 := card_of_isPSU_three_three hl
+  have hN : Nat.card (X ⧸ Subgroup.center X) = 6048 := Vol2.Ch11.SecA.card_of_isPSU_three hl
   have hUc : Nat.card (U.map (QuotientGroup.mk' (Subgroup.center X))) = 32 := by
     have := card_eq_of_isSylowTwoOf_top
       (isSylowTwoOf_top_map_of_surjective hU _ (QuotientGroup.mk'_surjective _))

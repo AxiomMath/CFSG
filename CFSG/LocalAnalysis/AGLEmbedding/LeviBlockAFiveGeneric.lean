@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.GLTheoremA.PComp
 import CFSG.Fischer.Classification.Recognition.Basic
 import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -18,24 +20,6 @@ namespace LeviFive
 /-- `alternatingGroup (Fin 5)` is simple. -/
 private instance instIsSimpleGroupAltFive : IsSimpleGroup (alternatingGroup (Fin 5)) :=
   alternatingGroup.isSimpleGroup (by simp)
-
-private theorem commutator_alt5 : commutator (alternatingGroup (Fin 5)) = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with
-    h | h
-  · exfalso
-    have hc : IsMulCommutative (alternatingGroup (Fin 5)) := ⟨⟨fun a b => by
-      have := Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [← commutator_def, h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this⟩⟩
-    have := (alternatingGroup.isMulCommutative_iff_card_le_three (α := Fin 5)).mp hc
-    simp at this
-  · exact h
-
-private theorem not_isSolvable_alt5 : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  intro hs
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) := ⟨commutator_alt5⟩
-  have : Nontrivial (alternatingGroup (Fin 5)) := IsSimpleGroup.toNontrivial
-  exact Group.IsPerfect.not_isSolvable _ hs
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {G : ι → Type} [∀ j, Group (G j)]
 
@@ -99,7 +83,7 @@ theorem exists_block_of_subnormal (S : ∀ j, Subgroup (G j)) {X B : Subgroup (�
         have := hnorm s
         rw [eq_top_iff]
         calc (⊤ : Subgroup (alternatingGroup (Fin 5))) = commutator (alternatingGroup (Fin 5)) :=
-              commutator_alt5.symm
+              commutator_alt_five.symm
           _ = ⁅(p a).ker.map g, (⨅ j ∈ s, (p j).ker).map g⁆ := by
               rw [htop a, ih, _root_.commutator_def]
           _ = ((⁅(p a).ker, ⨅ j ∈ s, (p j).ker⁆).map g) := (Subgroup.map_commutator _ _ _).symm
@@ -134,7 +118,7 @@ theorem exists_block_of_subnormal (S : ∀ j, Subgroup (G j)) {X B : Subgroup (�
     exact ⟨(p j).rangeRestrict y, MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ _⟩
   have hcomm' : (commutator ↥R).map g' = ⊤ := by
     rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      MonoidHom.range_eq_top.mpr hg's, ← _root_.commutator_def, commutator_alt5]
+      MonoidHom.range_eq_top.mpr hg's, ← _root_.commutator_def, commutator_alt_five]
   set D := (commutator ↥R).map R.subtype with hD
   have hRX : R ≤ X.map (Pi.evalMonoidHom G j) := by
     rw [hRB]
@@ -184,7 +168,7 @@ theorem exists_block_of_subnormal (S : ∀ j, Subgroup (G j)) {X B : Subgroup (�
     have h3 : Group.IsSolvable ↥((commutator ↥R).map g') :=
       Group.isSolvable_of_surjective (g'.subgroupMap_surjective _)
     rw [hcomm'] at h3
-    exact not_isSolvable_alt5 (Group.isSolvable_of_surjective (f := (⊤ : Subgroup _).subtype)
+    exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective (f := (⊤ : Subgroup _).subtype)
       (fun a => ⟨⟨a, Subgroup.mem_top a⟩, rfl⟩))
   refine ⟨j, hq, ?_⟩
   rcases CFSG.Fischer.Classification.Recognition.IsSubnormal.eq_or_le_center hDSs hq with
@@ -216,7 +200,7 @@ theorem exists_block_of_subnormal (S : ∀ j, Subgroup (G j)) {X B : Subgroup (�
       intro a _ b _
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
       exact hA a b
-    rw [commutator_alt5] at h1
+    rw [commutator_alt_five] at h1
     have : Nontrivial (alternatingGroup (Fin 5)) := IsSimpleGroup.toNontrivial
     exact top_ne_bot h1
   refine ⟨?_, ?_⟩
@@ -333,7 +317,7 @@ theorem leviBlocksOfFiveComponents_holds : LeviBlocksOfFiveComponents := by
     intro hjj
     subst hjj
     have hcomm12 : ⁅C₁, C₂⁆ = ⊥ :=
-      CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h₁.1 h₂.1 hne
+      LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne h₁.1 h₂.1 hne
     have hle : ⁅C₁.comap φ, C₂.comap φ⁆ ≤ φ.ker := by
       rw [← Subgroup.map_eq_bot_iff, Subgroup.map_commutator,
         Subgroup.map_comap_eq_self_of_surjective hφs, Subgroup.map_comap_eq_self_of_surjective hφs]

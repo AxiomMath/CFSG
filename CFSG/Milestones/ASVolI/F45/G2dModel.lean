@@ -126,7 +126,7 @@ theorem burnsideF45_hexModel_transport (e : W ≃ V) (he : ∀ a b, ΓW.Adj a b 
     rw [hsm, Equiv.symm_apply_eq]
   let iso : ΓW ≃g ΓV := ⟨e, fun {a b} => (he a b).symm⟩
   have hdist : ∀ a b : W, ΓW.dist a b = ΓV.dist (e a) (e b) := fun a b =>
-    (CFSG.Quasithin.H13.F431.F45.iso_dist iso a b).symm
+    (SimpleGraph.Iso.dist_eq iso a b).symm
   have hstab : ∀ v : V, MulAction.stabilizer X (e.symm v) = MulAction.stabilizer X v := by
     intro v
     ext x
@@ -328,7 +328,7 @@ theorem burnsideF45_g2d_hexModel (hK : Nat.card K = 2) :
   · have hBR : ¬ D.B ≤ (burnsideF4h_g2_incl K hK).range := by
       rw [hD, ← burnsideF4h_g2_fullLocal_borel]
       exact burnsideF4h_g2_borel_not_le_range hK
-    obtain ⟨y, hyB, hyR⟩ := IsConcreteLE.not_le_iff_exists.1 hBR
+    obtain ⟨y, hyB, hyR⟩ := not_le_iff_exists_mem_notMem.1 hBR
     exact ⟨y, smul_v_of_mem_B D true hyB, smul_v_of_mem_B D false hyB, hyR⟩
 
 end G2

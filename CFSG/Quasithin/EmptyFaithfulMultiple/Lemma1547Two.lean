@@ -2,6 +2,14 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Wreath
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,31 +20,6 @@ namespace L1547
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type*} [Group G]
-
-theorem card_mul_le_card_sup [Finite G] {A B : Subgroup G} (hAB : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
-  let f : A × B → ↥(A ⊔ B) := fun p =>
-    ⟨p.1 * p.2, (A ⊔ B).mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h' : (a : G) * b = a' * b' := congrArg Subtype.val h
-    have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h']
-        _ = b' * (b : G)⁻¹ := by group
-    have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [hAB, Subgroup.mem_bot] at h2
-    have ha : (a : G) = a' := by
-      calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-        _ = a' := by rw [h2, mul_one]
-    have hb : (b : G) = b' := by
-      rw [ha] at h'
-      exact mul_left_cancel h'
-    rw [Prod.mk.injEq]
-    exact ⟨Subtype.ext ha, Subtype.ext hb⟩
-  have := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_prod] at this
 
 theorem cjSub_le_centralizer {X U : Subgroup G} (h : X ≤ Subgroup.centralizer (U : Set G))
     (g : G) : cjSub g X ≤ Subgroup.centralizer (cjSub g U : Set G) := by
@@ -49,18 +32,6 @@ theorem cjSub_le_centralizer {X U : Subgroup G} (h : X ≤ Subgroup.centralizer 
   calc u * x = g * ((g⁻¹ * u * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
     _ = g * ((g⁻¹ * x * g) * (g⁻¹ * u * g)) * g⁻¹ := by rw [this]
     _ = x * u := by group
-
-theorem mem_centralizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.centralizer (A : Set G))
-    (hB : x ∈ Subgroup.centralizer (B : Set G)) :
-    x ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_iff.mp hA a ha))
-      (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_iff.mp hB b hb))
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
 
 variable [Finite G]
 
@@ -88,7 +59,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
   have hVM : V ≤ M := hred.1
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hVab : IsElemAbelian 2 V := hred.2.2.1
-  have hVC : V ≤ Subgroup.centralizer (V : Set G) := le_centralizer_of_isElemAbelian hVab
+  have hVC : V ≤ Subgroup.centralizer (V : Set G) := B2F.le_centralizer_self hVab
   have hV₁C : V ≤ Subgroup.centralizer (V₁ : Set G) := hVC.trans (Subgroup.centralizer_le hV₁V)
   have hV₂C : V ≤ Subgroup.centralizer (V₂ : Set G) := hVC.trans (Subgroup.centralizer_le hV₂V)
   have hV2 : ∀ v ∈ V₂, v ^ 2 = 1 := fun v hv => hVab.2 v (hV₂V hv)
@@ -105,7 +76,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
       rwa [hP.2] at this
     rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h | h <;> rw [h] <;> decide
   have hVS : V ≤ (S : Subgroup G) :=
-    (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
   have hV2grp : IsPGroup 2 V := S.isPGroup.to_le hVS
   have hVX : V ≤ Subgroup.normalizer (X : Set G) :=
     le_normalizer_of_isSubnormal hX hXM hXs hVM hMV hV2grp
@@ -119,7 +90,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
     rw [hV12]
   have hXV₂ : X ≤ Subgroup.centralizer (V₂ : Set G) := by
     have hle : ⁅V₂, X⁆ ≤ X ⊓ V₂ := by
-      refine le_inf ?_ (commutator_le_left (hXN.trans inf_le_right))
+      refine le_inf ?_ (comm_le_of_le_normalizer (hXN.trans inf_le_right))
       rw [Subgroup.commutator_le]
       intro v hv x hx
       rw [commutatorElement_def]
@@ -150,7 +121,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
     exact hw1 (hX.fpf y hy.1 hord w (hQ ▸ hwV₁)
       (Subgroup.mem_centralizer_iff.mp (hX'V₁ hy.2) w hwV₁).symm)
   have h144 : 144 ≤ Nat.card ↥(X ⊔ X') := by
-    have := card_mul_le_card_sup hXX'
+    have := card_mul_card_le_card_sup hXX'
     rwa [hX.card, hX'.card] at this
   obtain ⟨R, hVR, hRM, hMR, hR3, hRC, hRsub⟩ := exists_rhat hVM hMV hVC hF
   have hXR : X ≤ R := hRsub X hXM hXs fun x hx => ⟨1, by
@@ -163,7 +134,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
   have hV16 : Nat.card V = 16 := by
     have hc : ∀ a ∈ V₁, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp (hVC (hV₂V hb)) a (hV₁V ha)
-    have := B2F.card_sup_mul_card_inf_of_commute hc
+    have := card_sup_mul_card_inf_of_comm hc
     rw [hV12', hV12, Subgroup.card_bot, mul_one, hV₁4, hV₂4] at this
     exact this
   have hK₂ : Nat.card ↥(R ⊓ Subgroup.centralizer (V₂ : Set G)) ≤ 48 := by
@@ -177,7 +148,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
       intro x hx
       refine hRC ⟨hx.1.1, ?_⟩
       rw [← hV12']
-      exact mem_centralizer_sup hx.2 hx.1.2
+      exact FeitThompson.mem_centralizer_sup hx.2 hx.1.2
     have h16 : Nat.card ↥((R ⊓ Subgroup.centralizer (V₂ : Set G)) ⊓
         Subgroup.centralizer (V₁ : Set G)) ≤ 16 := hV16 ▸ Subgroup.card_le_of_le hle
     have hmul := Subgroup.relIndex_mul_card ((R ⊓ Subgroup.centralizer (V₂ : Set G)) ⊓
@@ -217,7 +188,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
     have hXV₂K : X ⊔ V₂ ≤ R ⊓ Subgroup.centralizer (V₂ : Set G) :=
       sup_le (le_inf hXR hXV₂) (le_inf (hV₂V.trans hVR) (hV₂V.trans hV₂C))
     have h48 : 48 ≤ Nat.card ↥(X ⊔ V₂) := by
-      have := card_mul_le_card_sup hXV₂b
+      have := card_mul_card_le_card_sup hXV₂b
       rwa [hX.card, hV₂4] at this
     have hK₂eq : X ⊔ V₂ = R ⊓ Subgroup.centralizer (V₂ : Set G) :=
       Subgroup.eq_of_le_of_card_ge hXV₂K (hK₂.trans h48)
@@ -252,7 +223,7 @@ theorem two_core (S : Sylow 2 G) {M : Subgroup G} (hSM : (S : Subgroup G) ≤ M)
 theorem le_normalizer_map_ker {M : Subgroup G} {H : Type*} [Group H] (f : M →* H) :
     M ≤ Subgroup.normalizer ((f.ker.map M.subtype : Subgroup G) : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem ?_
+  refine mem_normalizer_of_forall ?_
   rintro _ ⟨k, hk, rfl⟩
   refine ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, f.normal_ker.conj_mem k hk _, rfl⟩
 
@@ -305,15 +276,6 @@ theorem permCongr_mem_wreath {Ω : Type*} (p : Ω → Prop) (e : Ω ≃ Fin 8)
   rw [hi, hj, hπ, hπ]
   tauto
 
-theorem card_sup_mul_card_inf {H K : Subgroup G} (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 := relIndex_sup_eq_relIndex hHK
-  have e1 := Subgroup.relIndex_mul_card H (H ⊔ K)
-  have e2 := Subgroup.relIndex_mul_card H K
-  rw [inf_eq_left.mpr (le_sup_left : H ≤ H ⊔ K), h1] at e1
-  rw [← e1, ← e2]
-  ring
-
 theorem false_of_wreath_aux (h1391 : Input1391) {G : Type} [Group G] [Finite G]
     [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     (hqtke : CFSG.QuasithinUnique.quasithinIsQTKECat G)
@@ -338,9 +300,9 @@ theorem false_of_wreath_aux (h1391 : Input1391) {G : Type} [Group G] [Finite G]
   have hred : IsTwoReducedIn M V := isTwoReducedIn_conjClosure M S hSM hF le_rfl
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hVab : IsElemAbelian 2 V := hred.2.2.1
-  have hVC : V ≤ Subgroup.centralizer (V : Set G) := le_centralizer_of_isElemAbelian hVab
+  have hVC : V ≤ Subgroup.centralizer (V : Set G) := B2F.le_centralizer_self hVab
   have hVS : V ≤ (S : Subgroup G) :=
-    (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
   obtain ⟨t₀, ht₀S, ht₁, ht₂⟩ := hswap
   have ht₀M : t₀ ∈ M := hSM ht₀S
   obtain ⟨hXV₂, hX'V₁, hXX', hMR, hcardR, huniq⟩ := two_core S hSM hF hV₁V hV₂V hV₁4 hV₂4 hV12
@@ -460,7 +422,7 @@ theorem false_of_wreath_aux (h1391 : Input1391) {G : Type} [Group G] [Finite G]
     have hmK : (m : G) ∈ ((conjPerm M (Ω₁ ∪ Ω₂) hΩ).ker.map M.subtype : Subgroup G) :=
       ⟨m, hm, rfl⟩
     have hmC : (m : G) ∈ M ⊓ Subgroup.centralizer (R : Set G) := by
-      refine ⟨m.2, mem_centralizer_sup ?_ ?_⟩
+      refine ⟨m.2, FeitThompson.mem_centralizer_sup ?_ ?_⟩
       · exact Subgroup.mem_centralizer_iff.mpr fun x hx => (hc₁ m hmK x hx).symm
       · exact Subgroup.mem_centralizer_iff.mpr fun x hx => (hc₂ m hmK x hx).symm
     rw [hCM, Subgroup.mem_bot] at hmC
@@ -522,7 +484,7 @@ theorem false_of_wreath_aux (h1391 : Input1391) {G : Type} [Group G] [Finite G]
     have hV16 : Nat.card V = 16 := by
       have hc : ∀ a ∈ V₁, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
         Subgroup.mem_centralizer_iff.mp (hVC (hV₂V hb)) a (hV₁V ha)
-      have := B2F.card_sup_mul_card_inf_of_commute hc
+      have := card_sup_mul_card_inf_of_comm hc
       rw [hV12', hV12, Subgroup.card_bot, mul_one, hV₁4, hV₂4] at this
       exact this
     have h16 : 16 ≤ Nat.card ↥((S : Subgroup G) ⊓ Subgroup.centralizer (V : Set G)) :=
@@ -541,7 +503,7 @@ theorem false_of_wreath_aux (h1391 : Input1391) {G : Type} [Group G] [Finite G]
     exact Nat.le_of_dvd (by norm_num) h16
   have hM1152 : 1152 ≤ Nat.card M := by
     have hSR : (S : Subgroup G) ≤ Subgroup.normalizer (R : Set G) := hSM.trans hMR
-    have hprod := card_sup_mul_card_inf hSR
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hSR
     rw [inf_comm, hcardR] at hprod
     have hle : Nat.card ↥((S : Subgroup G) ⊔ R) ≤ Nat.card M :=
       Subgroup.card_le_of_le (sup_le hSM (sup_le hXM (cjSub_le (Subgroup.le_normalizer ht₀M) hXM)))
@@ -593,7 +555,7 @@ theorem false_of_wreath (h1391 : Input1391) {G : Type} [Group G] [Finite G]
   have hVM : V ≤ M := hred.1
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hVS : V ≤ (S : Subgroup G) :=
-    (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
   have hcomm := commutator_eq_of_isSubnormal hX rfl hXM hXs hVM hMV (S.isPGroup.to_le hVS) hXV
   have hXN : X ≤ Subgroup.normalizer (V₁ : Set G) ⊓ Subgroup.normalizer (V₂ : Set G) := by
     refine hX.le_of_forall_syl3_le fun P hP y hy => ?_
@@ -612,7 +574,7 @@ theorem false_of_wreath (h1391 : Input1391) {G : Type} [Group G] [Finite G]
       X ≤ Subgroup.centralizer (U : Set G) := by
     intro U hUV hXU hQU
     have hle : ⁅U, X⁆ ≤ Q ⊓ U :=
-      le_inf (hcomm ▸ Subgroup.commutator_mono hUV le_rfl) (commutator_le_left hXU)
+      le_inf (hcomm ▸ Subgroup.commutator_mono hUV le_rfl) (comm_le_of_le_normalizer hXU)
     rw [hQU, le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer] at hle
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
@@ -624,7 +586,7 @@ theorem false_of_wreath (h1391 : Input1391) {G : Type} [Group G] [Finite G]
     · apply hXV
       intro x hx
       rw [← hV12']
-      exact mem_centralizer_sup (hcent hV₁V (hXN.trans inf_le_left) h1 hx)
+      exact FeitThompson.mem_centralizer_sup (hcent hV₁V (hXN.trans inf_le_left) h1 hx)
         (hcent hV₂V (hXN.trans inf_le_right) h2 hx)
     · have hQ : Q = V₂ := Subgroup.eq_of_le_of_card_ge (h2 ▸ inf_le_right)
         (by rw [hV₂4, hX.card_Q])

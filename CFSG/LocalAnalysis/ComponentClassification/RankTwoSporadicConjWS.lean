@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjW
 public import CFSG.Certificates.Kernel.RankThree.F2Perm
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

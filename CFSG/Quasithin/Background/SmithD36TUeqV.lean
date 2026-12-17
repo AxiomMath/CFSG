@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithD36TFaith
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,20 +14,12 @@ variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V
 
 section Irr
 
-omit [Finite W] in
-theorem le_stabSub_of_inv_d36t {L : Subgroup (MulAut W)} {J : Subgroup W}
-    (h : ∀ l ∈ L, ∀ w ∈ J, l w ∈ J) : L ≤ stabSub J := by
-  intro l hl u
-  refine ⟨fun hu => ?_, fun hu => h l hl u hu⟩
-  have := h l⁻¹ (L.inv_mem hl) _ hu
-  simpa using this
-
 theorem d36t_fixV_Mp (n : D36Norm M Mp T L V t) : V ⊓ fixV Mp = V ⊓ fixV L := by
   apply le_antisymm
-  · exact fun v hv => ⟨hv.1, fun l hl => hv.2 l (d36t_L_le_Mp n hl)⟩
+  · exact fun v hv => ⟨hv.1, fun l hl => hv.2 l (d36_L_le_Mp n hl)⟩
   · intro v hv
     refine ⟨hv.1, ?_⟩
-    rw [n.Mp_eq, fixV_sup_eq_inf_fixV]
+    rw [n.Mp_eq, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact ⟨hv.2, fun g hg => n.triv v hv.1 g hg⟩
 
 theorem d36t_irr_V (n : D36Norm M Mp T L V t) :
@@ -36,7 +29,7 @@ theorem d36t_irr_V (n : D36Norm M Mp T L V t) :
   obtain ⟨-, -, -, hirr⟩ := mem_irrPlus_top_iff.mp n.std.hyp.irr
   have hMpJ : Mp ≤ stabSub J := by
     rw [n.Mp_eq]
-    refine sup_le (le_stabSub_of_inv_d36t hJ) (le_stabSub_of_inv_d36t fun g hg w hw => ?_)
+    refine sup_le (RonanD34.leStab_of_inv hJ) (RonanD34.leStab_of_inv fun g hg w hw => ?_)
     rw [n.triv w (hhi hw) g hg]
     exact hw
   have := hirr J (fun g hg w hw => ((hMpJ hg) w).mpr hw) (by rw [d36t_fixV_Mp n]; exact hlo) hhi
@@ -163,12 +156,6 @@ end Irr
 
 section Main
 
-omit [Finite W] in
-theorem comm_mul_d36t (x : MulAut W) (u v : W) :
-    x (u * v) * (u * v)⁻¹ = (x u * u⁻¹) * (x v * v⁻¹) := by
-  rw [map_mul, mul_inv_rev, mul_comm v⁻¹ u⁻¹]
-  exact mul_mul_mul_comm _ _ _ _
-
 theorem d36t_stab_J (hL38 : D3L38) (n : D36Norm M Mp T L V t) {x : MulAut W}
     (hxU : x ∈ stabSub (commSub (orbSup T V) L))
     (hxN : x ∈ Subgroup.normalizer (L : Set (MulAut W)))
@@ -236,11 +223,11 @@ theorem d36t_stab_J (hL38 : D3L38) (n : D36Norm M Mp T L V t) {x : MulAut W}
     have heq : J.map x.toMonoidHom = J := by
       refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
       rw [Subgroup.card_map_of_injective x.injective]
-    exact mem_stabSub_iff_map_eq.mpr heq
+    exact StabLat.mem_stabSub_iff_map.mpr heq
 
 theorem d36t_commSub_V (hL38 : D3L38) (n : D36Norm M Mp T L V t) : commSub V L = V := by
   obtain ⟨hinv, hcomm, -, -⟩ := mem_irrPlus_top_iff.mp n.std.hyp.irr
-  refine le_antisymm (commSub_le_of_invariant fun l hl w hw => hinv l (d36t_L_le_Mp n hl) w hw) ?_
+  refine le_antisymm (commSub_le_of_invariant fun l hl w hw => hinv l (d36_L_le_Mp n hl) w hw) ?_
   conv_lhs => rw [← hcomm]
   rw [commSub, Subgroup.closure_le]
   rintro _ ⟨m, hm, v, hv, rfl⟩
@@ -294,7 +281,7 @@ theorem d36t_Vs_le (hL38 : D3L38) (n : D36Norm M Mp T L V t) {x : MulAut W}
     obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw
     rw [map_mul, hb.2 l hl]
     exact Subgroup.mul_mem_sup (hY l hl a ha) hb
-  have hinvV : ∀ l ∈ L, ∀ w ∈ V, l w ∈ V := fun l hl w hw => d36t_inv_V n (d36t_L_le_Mp n hl) hw
+  have hinvV : ∀ l ∈ L, ∀ w ∈ V, l w ∈ V := fun l hl w hw => d36_inv_V n (d36_L_le_Mp n hl) hw
   have hinvVs := d36t_L_inv_Vs n hsN
   by_contra hcon
   have hcap : (V.map s.toMonoidHom ⊔ Z₀) ⊓ (V ⊔ Z₀) = Z₀ := by
@@ -330,12 +317,12 @@ theorem d36t_Vs_le (hL38 : D3L38) (n : D36Norm M Mp T L V t) {x : MulAut W}
   rcases hF5 v (hVU hv) w (hVsU hw) with h | h | h
   · exact hvx h
   · exact hwx h
-  · rw [comm_mul_d36t] at h
+  · rw [comm_mul] at h
     have hvwU : x (v * w) * (v * w)⁻¹ ∈ commSub (orbSup T V) L := by
       have hu := (commSub (orbSup T V) L).mul_mem (hVU hv) (hVsU hw)
       exact (commSub (orbSup T V) L).mul_mem ((hxU _).mpr hu)
         ((commSub (orbSup T V) L).inv_mem hu)
-    rw [comm_mul_d36t] at hvwU
+    rw [comm_mul] at hvwU
     have hZ : (x v * v⁻¹) * (x w * w⁻¹) ∈ Z₀ := ⟨hvwU, h⟩
     have hδv' : x v * v⁻¹ ∈ V.map s.toMonoidHom ⊔ Z₀ := by
       have e : x v * v⁻¹ = ((x v * v⁻¹) * (x w * w⁻¹)) * (x w * w⁻¹)⁻¹ := by group
@@ -366,7 +353,7 @@ theorem d36t_U_eq_V (hL38 : D3L38) (n : D36Norm M Mp T L V t) {x : MulAut W}
     rw [map_mul, hb.2 l hl]
     group
   rw [e]
-  exact V.mul_mem (d36t_inv_V n (d36t_L_le_Mp n hl) ha) (V.inv_mem ha)
+  exact V.mul_mem (d36_inv_V n (d36_L_le_Mp n hl) ha) (V.inv_mem ha)
 
 end Main
 

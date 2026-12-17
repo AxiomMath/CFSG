@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSPhi
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,8 +17,7 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148B.PS
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.GH74.GLS
   CFSG.RankThree.PartTwo.Sec14
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig (thL
-  exists_fixed_coset not_dvd_card_of_no_order_three eq_one_of_pow_three_of_not_dvd
-  le_normalizer_of_conj_mem subgroupOf_commutator_of_le)
+  exists_fixed_coset not_dvd_card_of_no_order_three)
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
@@ -115,13 +119,13 @@ theorem mem_kerLR {L R : Subgroup Γ} {g : Γ} :
 theorem le_normalizer_kerLR {L R A : Subgroup Γ} (hAL : A ≤ Subgroup.normalizer (L : Set Γ))
     (hAR : A ≤ Subgroup.normalizer (R : Set Γ)) :
     A ≤ Subgroup.normalizer (kerLR L R : Set Γ) := by
-  refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+  refine W_le_normalizer_of fun a ha g hg => ?_
   obtain ⟨⟨hgN, h1⟩, hgLR⟩ := mem_kerLR.mp hg
   have haN := hAL ha
   have hconjN : a * g * a⁻¹ ∈ Subgroup.normalizer (L : Set Γ) :=
     mul_mem (mul_mem haN hgN) (inv_mem haN)
   have hLRn : A ≤ Subgroup.normalizer ((L ⊔ R : Subgroup Γ) : Set Γ) :=
-    Sec14.le_normalizer_sup hAL hAR
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAL hAR
   refine mem_kerLR.mpr ⟨⟨hconjN, ?_⟩, (Subgroup.mem_normalizer_iff.mp (hLRn ha) g).mp hgLR⟩
   have e : (⟨a * g * a⁻¹, hconjN⟩ : ↥(Subgroup.normalizer (L : Set Γ))) =
       ⟨a, haN⟩ * ⟨g, hgN⟩ * ⟨a, haN⟩⁻¹ := rfl
@@ -147,7 +151,7 @@ theorem exists_centralizer_lift {W H : Subgroup Γ} (hW : W ≤ L ⊔ R) (hH : I
       ∃ hc : c ∈ Subgroup.normalizer (L : Set Γ), phi L ⟨c, hc⟩ = x := by
   obtain ⟨w, hwN, hwW, rfl⟩ := mem_bar.mp hx
   have hLRn : H ≤ Subgroup.normalizer ((L ⊔ R : Subgroup Γ) : Set Γ) :=
-    Sec14.le_normalizer_sup hHL hHR
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hHL hHR
   obtain ⟨c, hc, hfix⟩ := exists_fixed_coset (H := H) (N := W ⊓ kerLR L R) hH
     (d.not_dvd_card_of_le_kerLR inf_le_right)
     (fun h hh => Subgroup.inf_normalizer_le_normalizer_inf
@@ -226,7 +230,7 @@ theorem not_bar_le_core {W Q : Subgroup Γ} (hW : W ≤ L ⊔ R) (hQW : Q ≤ W)
       rw [this, map_one]
     exact d.eq_one_of_phi_one (hW hgW) hgN (eq_one_of_pow_three_of_not_dvd hO3 hgO this) h3
   have hWM : W ≤ Subgroup.normalizer (M : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun w hw g hg => ?_
+    refine W_le_normalizer_of fun w hw g hg => ?_
     obtain ⟨hgW, hgN, hgO⟩ := (hmem g).mp hg
     have hwN : w ∈ Subgroup.normalizer (L : Set Γ) := d.sup_le_normalizer (hW hw)
     have hconjN : w * g * w⁻¹ ∈ Subgroup.normalizer (L : Set Γ) :=
@@ -270,7 +274,7 @@ theorem exists_lift_signalizer {A W H : Subgroup Γ} (hAp : IsPGroup 3 A)
       exact ⟨hgW, ⟨⟨g, hg⟩, h, rfl⟩⟩
   have hVtW : Vt ≤ W := inf_le_left
   have hAVt : A ≤ Subgroup.normalizer (Vt : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+    refine W_le_normalizer_of fun a ha g hg => ?_
     obtain ⟨hgW, hgN, hgV⟩ := (hmemVt g).mp hg
     have haN := hAL ha
     have hconjN : a * g * a⁻¹ ∈ Subgroup.normalizer (L : Set Γ) :=
@@ -297,7 +301,7 @@ theorem exists_lift_signalizer {A W H : Subgroup Γ} (hAp : IsPGroup 3 A)
       (hHA.trans hAL) (hHA.trans hAR) (hHA.trans hAW) (hV'W hv) (hV'C hv)
     exact mem_bar.mpr ⟨c, hc, ⟨(hmemVt c).mpr ⟨hcW, hc, hcv ▸ hv⟩, hcC⟩, hcv⟩
   have hAC : A ≤ Subgroup.normalizer (C : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+    refine W_le_normalizer_of fun a ha g hg => ?_
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hAVt ha) g).mp hg.1, ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
     have h1 : h * a = a * h := hAc h (hHA hh) a ha
@@ -314,7 +318,7 @@ theorem exists_lift_signalizer {A W H : Subgroup Γ} (hAp : IsPGroup 3 A)
       _ = a * g * a⁻¹ * h := by group
   have hC3 : ¬ 3 ∣ Nat.card C := fun h => hVt3 (h.trans (Subgroup.card_dvd_of_le hCVt))
   have hle : ⁅C, A⁆ ≤ C :=
-    CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized C A hAC
+    commutator_le_of_normalized C A hAC
   refine ⟨⁅C, A⁆, ?_, ⟨le_top, ?_, ?_⟩, ?_, ?_⟩
   · exact le_inf ((hle.trans hCVt).trans hVtW) (hle.trans inf_le_right)
   · intro q hq

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11Y
 public import Certificates.Data.OmegaInvFacts
 public import Certificates.Data.OmegaQ2mFacts
 public import CFSG.Quasithin.H13.J4Core
+import Certificates.Kernel.QP45W.Glue
 
 set_option maxRecDepth 400000
 
@@ -23,17 +24,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb CFSG.KC.OrbFind CFSG.KC.A45Cls CFSG.KC
 
 local notation "P45" => Equiv.Perm (Fin 45)
 
-theorem x45_mem_P : x45 ∈ QP45.originalSubgroup := by
-  rw [QP45_closure]
-  exact subset_closure (Set.mem_insert _ _)
-
-theorem y45_mem_P : y45 ∈ QP45.originalSubgroup := by
-  rw [QP45_closure]
-  exact subset_closure (Set.mem_insert_of_mem _ rfl)
-
-theorem card_P : Nat.card QP45.originalSubgroup = 25920 := by
-  rw [card_group QP45 QP45_ok, QP45_valid.2]
-
 theorem f45_not_P : f45 ∉ QP45.originalSubgroup := by
   intro hf
   have hle : A ≤ QP45.originalSubgroup := by
@@ -41,16 +31,16 @@ theorem f45_not_P : f45 ∉ QP45.originalSubgroup := by
     rintro _ ⟨k, hk, rfl⟩
     have hk' : k < 3 := hk
     interval_cases k
-    · exact x45_mem_P
+    · exact Certificates.Kernel.QP45W.x45_mem
     · exact y45_mem_P
     · exact hf
   have := Subgroup.card_le_of_le hle
-  rw [card_A, card_P] at this
+  rw [card_A, CFSG.OddStandard.SmallF3.Omega.card_QP45] at this
   norm_num at this
 
 theorem index_P : (QP45.originalSubgroup.subgroupOf A).index = 2 := by
   have h := Subgroup.relIndex_mul_card (H := QP45.originalSubgroup) (K := A)
-  rw [inf_eq_left.2 QP45_le_QA45, card_P, card_A] at h
+  rw [inf_eq_left.2 QP45_le_QA45, CFSG.OddStandard.SmallF3.Omega.card_QP45, card_A] at h
   change QP45.originalSubgroup.relIndex A = 2
   generalize QP45.originalSubgroup.relIndex A = r at h ⊢
   omega
@@ -70,7 +60,7 @@ theorem prep_xy {l : List ℕ} (hl : lettersK 2 l = true) :
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hz
   have hj2 := lettersK_spec hl j hj
   interval_cases j
-  · exact x45_mem_P
+  · exact Certificates.Kernel.QP45W.x45_mem
   · exact y45_mem_P
 
 theorem prep_xyf {l : List ℕ} (hl : lettersK 2 l = true) :
@@ -134,7 +124,7 @@ theorem i7_rep {k : ℕ} (hk : k < 4) :
 
 theorem inv_of_isInvK {P : ℕ} {g : P45} (hP : PRep 45 6 P g) (h : isInvK 45 6 P = true) :
     g * g = 1 ∧ g ≠ 1 := by
-  rw [isInvK_iff hn45 hP, orderOf_eq_prime_iff, sq] at h
+  rw [isInvK_iff CFSG.KC.Pk442010.hn45' hP, orderOf_eq_prime_iff, sq] at h
   exact h
 
 theorem i7_inv {k : ℕ} (hk : k < 4) : i7r k * i7r k = 1 ∧ i7r k ≠ 1 :=
@@ -289,7 +279,7 @@ theorem i7g_D (j : ℕ) (hj : j < 4) :
   have h := allN_spec i7core.2.1 j hj
   rw [Bool.and_eq_true] at h
   have hc := eq22_sound h.1 hg.1 prep_r4 prep_r4 hg.1
-  have hid := (isIdK_iff (prep_pcomp hn45 hg.1 hgi.1)).1 h.2
+  have hid := (isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hg.1 hgi.1)).1 h.2
   have e : wvA (i7giW.getD j []) = (wvA (i7gW.getD j []))⁻¹ := eq_inv_of_mul_eq_one_right hid
   refine ⟨mem_inf.2 ⟨hg.2, mem_centralizer_singleton_iff.2 hc⟩, hg.1, ?_⟩
   rw [← e]
@@ -319,7 +309,7 @@ theorem i7_s6 :
   · obtain ⟨j, hj, hj'⟩ := exN_spec h
     obtain ⟨hgD, hgP, hgiP⟩ := i7g_D j hj
     obtain ⟨i', hi', e⟩ := hall _ (hdK _ hgD)
-    have hp := prep_pcomp hn45 hgP (prep_pcomp hn45 (hc i hi).1 hgiP)
+    have hp := prep_pcomp CFSG.KC.Pk442010.hn45' hgP (prep_pcomp CFSG.KC.Pk442010.hn45' (hc i hi).1 hgiP)
     rw [← mul_assoc, ← e] at hp
     have := inPts_of hi' (hc i' hi').1 hp
     have h3 : (!inPts 45 6 120 K0Z.T (pcomp 45 6 (mask 6) (i7gP j)
@@ -392,7 +382,7 @@ theorem facts442019 : Certificates.OmegaQ2m.Facts := by
     have h := allN_spec hq i hi
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
     have hinv : isInvK 45 6 (QZ.T i) = true := by
-      rw [isInvK_iff hn45 (hc i hi).1, orderOf_eq_prime_iff, sq]
+      rw [isInvK_iff CFSG.KC.Pk442010.hn45' (hc i hi).1, orderOf_eq_prime_iff, sq]
       exact ⟨h2, h1⟩
     rcases h with (h | h) | h
     · rw [hinv] at h

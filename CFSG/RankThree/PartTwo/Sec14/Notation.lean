@@ -17,7 +17,7 @@ theorem pPrimeCoreOf_le (p : ℕ) (X : Subgroup G) : pPrimeCoreOf p X ≤ X :=
 
 theorem normalizer_le_normalizer_pPrimeCoreOf (p : ℕ) (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (pPrimeCoreOf p X : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pPrimeCore p X)
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (pPrimeCore p X)
 
 theorem le_normalizer_pPrimeCoreOf (p : ℕ) (X : Subgroup G) :
     X ≤ Subgroup.normalizer (pPrimeCoreOf p X : Set G) :=
@@ -47,24 +47,6 @@ theorem map_pPrimeCoreOf {G' : Type*} [Group G'] (p : ℕ) (φ : G ≃* G') (X :
   let ψ : X ≃* X.map φ.toMonoidHom := φ.subgroupMap X
   rw [← pPrimeCore_map_iso p ψ, Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-theorem map_conj_centralizer (S : Subgroup G) (w : G) :
-    (Subgroup.centralizer (S : Set G)).map (MulAut.conj w).toMonoidHom =
-      Subgroup.centralizer ((S.map (MulAut.conj w).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, SetLike.mem_coe, forall_exists_index, and_imp,
-    forall_apply_eq_imp_iff₂]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ s hs
-    rw [show w * s * w⁻¹ * (w * y * w⁻¹) = w * (s * y) * w⁻¹ by group, hy s hs]
-    group
-  · intro h
-    refine ⟨w⁻¹ * x * w, fun s hs => ?_, by group⟩
-    have := h s hs
-    calc s * (w⁻¹ * x * w) = w⁻¹ * ((w * s * w⁻¹) * x) * w := by group
-      _ = w⁻¹ * (x * (w * s * w⁻¹)) * w := by rw [this]
-      _ = w⁻¹ * x * w * s := by group
 
 @[expose] def IsHyperplane (A B : Subgroup G) : Prop :=
   B ≤ A ∧ Nat.card A = 3 * Nat.card B
@@ -159,5 +141,85 @@ theorem deltaZero_le (Y : Subgroup G) : deltaZero A LB Y ≤ Y :=
   (deltaZero_le_delta Y).trans (delta_le Y)
 
 end Delta
+
+end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Item148HJ
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem sup_zpowers_eq_of_isHyperplane {A B : Subgroup G} (hB : IsHyperplane A B) {u : G}
+    (huA : u ∈ A) (huB : u ∉ B) : B ⊔ Subgroup.zpowers u = A := by
+  have hle : B ⊔ Subgroup.zpowers u ≤ A := sup_le hB.1 (Subgroup.zpowers_le.mpr huA)
+  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le (le_sup_left : B ≤ B ⊔ Subgroup.zpowers u)
+  have h2 := Subgroup.card_dvd_of_le hle
+  rw [hk, hB.2, mul_comm 3] at h2
+  have hpos : 0 < Nat.card B := Nat.card_pos
+  have hk3 : k ∣ 3 := Nat.dvd_of_mul_dvd_mul_left hpos h2
+  rcases (Nat.dvd_prime Nat.prime_three).mp hk3 with rfl | rfl
+  · exfalso
+    rw [mul_one] at hk
+    have heq := Subgroup.eq_of_le_of_card_ge (le_sup_left : B ≤ B ⊔ Subgroup.zpowers u) hk.le
+    have hu : u ∈ B ⊔ Subgroup.zpowers u := Subgroup.mem_sup_right (Subgroup.mem_zpowers u)
+    rw [← heq] at hu
+    exact huB hu
+  · refine Subgroup.eq_of_le_of_card_ge hle ?_
+    rw [hk, hB.2, mul_comm]
+
+end CFSG.RankThree.PartTwo.Sec14.Item148HJ
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem res1_le_sup_zpowers {A B : Subgroup G} (hB : IsHyperplane A B) {d : G}
+    (hdA : d ∈ A) (hdB : d ∉ B) : A ≤ B ⊔ Subgroup.zpowers d := by
+  set H := B ⊔ Subgroup.zpowers d
+  have hHA : H ≤ A := sup_le hB.1 (Subgroup.zpowers_le.mpr hdA)
+  have hBH : B ≤ H := le_sup_left
+  have hdH : d ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers d)
+  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hBH
+  obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hHA
+  have hBpos : 0 < Nat.card B := Nat.card_pos
+  have hkj : k * j = 3 := by
+    have h1 : Nat.card B * (k * j) = Nat.card B * 3 := by
+      rw [← mul_assoc, ← hk, ← hj, hB.2, mul_comm]
+    exact Nat.eq_of_mul_eq_mul_left hBpos h1
+  have hk1 : k ≠ 1 := by
+    rintro rfl
+    have hBeq : B = H := Subgroup.eq_of_le_of_card_ge hBH (by rw [hk, mul_one])
+    exact hdB (hBeq ▸ hdH)
+  have hj1 : j = 1 := by
+    rcases (Nat.dvd_prime Nat.prime_three).mp ⟨j, hkj.symm⟩ with h1 | h3
+    · exact absurd h1 hk1
+    · subst h3
+      omega
+  exact (Subgroup.eq_of_le_of_card_ge hHA (by rw [hj, hj1, mul_one])).ge
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+
+namespace CFSG.RankThree.PartTwo.Sec14
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Ronan148B.PS.inSubgroup_theta_le (X : Subgroup G) :
+    inSubgroup (aschbacherSolvableCore 3) X ≤ pPrimeCoreOf 3 X := by
+  obtain ⟨-, -, h3, -⟩ :=
+    solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
+  exact Subgroup.map_mono (le_sSup ⟨inferInstance,
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3⟩)
 
 end CFSG.RankThree.PartTwo.Sec14

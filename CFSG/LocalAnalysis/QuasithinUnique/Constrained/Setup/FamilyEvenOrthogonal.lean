@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyEvenOrt
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -446,18 +448,13 @@ theorem statedOmega_eq (Q : (ι₀ → K) → K) : StatedOmega Q = ⁅isoGL Q, i
     rfl
   rw [this, Subgroup.closure_eq]
 
-theorem commutator_le_self {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem omega_inf_scalars_eq_bot [CharP K 2] (Q : (ι₀ → K) → K)
     (hQ : ∀ (c : K) (v : ι₀ → K), Q (c • v) = c ^ 2 * Q v) (hne : ∃ v, Q v ≠ 0) :
     StatedOmega Q ⊓ StatedScalars ι₀ K = ⊥ := by
   rw [eq_bot_iff]
   rintro g ⟨hgΩ, c, rfl⟩
   rw [statedOmega_eq] at hgΩ
-  have hg := commutator_le_self _ hgΩ
+  have hg := Subgroup.commutator_le_self _ hgΩ
   obtain ⟨v, hv⟩ := hne
   have h1 : Q (((Matrix.GeneralLinearGroup.scalar ι₀ c : GL ι₀ K) : Matrix ι₀ ι₀ K) *ᵥ v) =
       Q v := hg v
@@ -528,32 +525,11 @@ variable {K : Type} [Field K]
 
 open CFSG.Assembly.LowTwoRank
 
-theorem quadPlus_smul (n : ℕ) (c : K) (v : Fin n ⊕ Fin n → K) :
-    StatedQuadPlus n K (c • v) = c ^ 2 * StatedQuadPlus n K v := by
-  unfold StatedQuadPlus
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem quadPlus_ne (n : ℕ) (hn : 1 ≤ n) : ∃ v : Fin n ⊕ Fin n → K, StatedQuadPlus n K v ≠ 0 := by
   refine ⟨Sum.elim (fun i => if i = ⟨0, hn⟩ then 1 else 0)
     (fun i => if i = ⟨0, hn⟩ then 1 else 0), ?_⟩
   unfold StatedQuadPlus
   simp
-
-theorem quadMinus_smul (n : ℕ) (b c t : K) (v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) :
-    StatedQuadMinus n K b c (t • v) = t ^ 2 * StatedQuadMinus n K b c v := by
-  unfold StatedQuadMinus
-  have h : ∑ i, (t • v) (Sum.inl i) * (t • v) (Sum.inr (Sum.inl i)) =
-      t ^ 2 * ∑ i, v (Sum.inl i) * v (Sum.inr (Sum.inl i)) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [Pi.smul_apply, smul_eq_mul]
-    ring
-  rw [h]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  ring
 
 theorem quadMinus_ne (n : ℕ) (b c : K) :
     ∃ v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K, StatedQuadMinus n K b c v ≠ 0 := by
@@ -582,10 +558,6 @@ theorem exists_elementary_abelian_proj {ι₀ : Type} [Fintype ι₀] [Decidable
   · rw [← card_pi_cyclic ι r]
     exact (Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv).symm
 
-theorem charP_two_of_card [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
 end MainLemmas
 
 section Main
@@ -599,10 +571,10 @@ theorem even_orthogonal_plus {f : ℕ} (hK : Nat.card K = 2 ^ f) {r : ℕ} (hr :
     StatedOmega (StatedQuadPlus n K) ⊓ StatedScalars (Fin n ⊕ Fin n) K = ⊥ ∧
       ∃ E : Subgroup (StatedProj (StatedOmega (StatedQuadPlus n K))),
         CFSG.IsElementaryAbelian r ↥E ∧ Nat.card ↥E = r ^ (2 * (n / 2)) := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero r := ⟨hr.ne_zero⟩
   have hC : StatedOmega (StatedQuadPlus n K) ⊓ StatedScalars (Fin n ⊕ Fin n) K = ⊥ :=
-    omega_inf_scalars_eq_bot _ (quadPlus_smul n) (quadPlus_ne n hn)
+    omega_inf_scalars_eq_bot _ (RankThree.GF2n.Smith81.Smith23E1.statedQuadPlus_hom n) (quadPlus_ne n hn)
   refine ⟨hC, ?_⟩
   obtain ⟨E, hE, hcard⟩ := exists_elementary_abelian_proj (EARank.quadPlus hr hrq n) hC
   exact ⟨E, hE, by rw [hcard, Fintype.card_fin]⟩
@@ -613,11 +585,11 @@ theorem even_orthogonal_minus {f : ℕ} (hK : Nat.card K = 2 ^ f) {r : ℕ} (hr 
         StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K = ⊥ ∧
       ∃ E : Subgroup (StatedProj (StatedOmega (StatedQuadMinus n K b c))),
         CFSG.IsElementaryAbelian r ↥E ∧ Nat.card ↥E = r ^ (1 + 2 * ((n - 1) / 2)) := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero r := ⟨hr.ne_zero⟩
   have hC : StatedOmega (StatedQuadMinus n K b c) ⊓
       StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K = ⊥ :=
-    omega_inf_scalars_eq_bot _ (quadMinus_smul n b c) (quadMinus_ne n b c)
+    omega_inf_scalars_eq_bot _ (LocalAnalysis.RankFourTheoremC.quadMinus_smul n b c) (quadMinus_ne n b c)
   refine ⟨hC, ?_⟩
   obtain ⟨E, hE, hcard⟩ := exists_elementary_abelian_proj (EARank.quadMinus hr hrq n b c h) hC
   refine ⟨E, hE, ?_⟩
@@ -638,7 +610,7 @@ theorem not_sqt_of_elementary_abelian {G : Type} [Group G] [Finite G] {r k : ℕ
 
 theorem exists_prime_dvd_card_succ {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     ∃ r : ℕ, r.Prime ∧ r ∣ Nat.card K + 1 ∧ r ≠ 2 := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h1 : Nat.card K + 1 ≠ 1 := by
     have := Finite.one_lt_card (α := K)
     omega

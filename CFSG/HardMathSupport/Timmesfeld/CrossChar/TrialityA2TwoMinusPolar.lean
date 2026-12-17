@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityA2TwoMinusCount
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityA2Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,11 +29,11 @@ theorem eq_one_of_central_of_cells (B U : Subgroup G) (hUB : U ≤ B)
     rw [hcore, Subgroup.mem_bot] at h
     exact h
   exfalso
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.1 hZB
+  obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.1 hZB
   have hBn : B.Normal := by
     refine ⟨fun b hb g => ?_⟩
     obtain ⟨x, hx, y, hy, rfl⟩ :=
-      exists_mul_eq_of_cells_of_not_mem B U hUB c₀ hcell (Subgroup.center G) haA haB g
+      exists_mul_eq_of_two_cells B U hUB c₀ hcell (Subgroup.center G) haA haB g
     have hxc := Subgroup.mem_center_iff.1 hx
     have e : x * y * b * (x * y)⁻¹ = y * b * y⁻¹ := by
       have e1 : x * y * b * (x * y)⁻¹ = x * (y * b * y⁻¹) * x⁻¹ := by group
@@ -118,7 +120,7 @@ variable {k : Type*} [Field k]
 theorem sl2_weyl_eq {β : k} (hβ : β ≠ 0) :
     sl2Upper β * sl2Lower (-β⁻¹) * sl2Upper β = sl2Lower (-β⁻¹) * sl2Upper β * sl2Lower (-β⁻¹) := by
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Upper, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hβ]
 
@@ -129,7 +131,7 @@ theorem sl2_conj_weyl_eq {β t : k} (hβ : β ≠ 0) (hD : 1 + β ^ 2 * t ^ 2 �
           sl2Upper (β * (β * t + 1) / (1 + β ^ 2 * t ^ 2)) := by
   have hD' : 1 + t ^ 2 * β ^ 2 ≠ 0 := by rwa [mul_comm]
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Upper, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> field_simp <;> ring
 
@@ -177,7 +179,7 @@ theorem theta_fixed_mem_dc (D : RankTwoSystem X 3) (ρ : Matrix.SpecialLinearGro
         ρ (sl2Upper (β * (1 - β * t) / (1 + (β : k) ^ 2 * (t : k) ^ 2))) *
           ρ (sl2Lower (-((1 + (β : k) ^ 2 * (t : k) ^ 2) / β))) *
             ρ (sl2Upper (β * (β * t + 1) / (1 + (β : k) ^ 2 * (t : k) ^ 2))) := by
-      rw [← map_inv, un_sl2Lower_inv, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
+      rw [← map_inv, Dickson.Sec6.I923.TriD4A2.sl2Lower_inv', ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
         ← map_mul, sl2_conj_weyl_eq hβ0 hD]
     rw [e]
     have hB2 : ∀ a, ρ (sl2Upper a) ∈ D.B := fun a =>

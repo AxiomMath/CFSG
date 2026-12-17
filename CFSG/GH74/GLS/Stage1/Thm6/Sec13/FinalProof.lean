@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Fin5
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Fin3
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

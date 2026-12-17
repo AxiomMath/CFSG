@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.HFL3Beta
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -57,14 +59,14 @@ theorem exists_eigen_of_fixSub (B : Matrix (Fin 3) (Fin 3) F) {C : Matrix (Fin 3
       conv_lhs => rw [mulVec_eq_of_mem_fixSub Y.2 w]
       rw [h2, Matrix.mulVec_smul]
     refine ⟨?_, fun hw0 => ?_⟩
-    · rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    · rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
         Matrix.smul_mulVec, hΨ, evalAt_apply]
       exact sub_eq_zero.2 h3
     · have hw0' : (Y : Matrix (Fin 3) (Fin 3) F) *ᵥ w = 0 := hw0
       apply Subtype.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine b.ext fun i => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Submodule.coe_zero, Matrix.zero_mulVec, hb]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Submodule.coe_zero, Matrix.zero_mulVec, hb]
       fin_cases i
       · exact hw0'
       · exact h0
@@ -182,12 +184,6 @@ theorem eq_rhoT_of_fix_line (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {z : 
   rwa [zero_smul, add_zero, fldAut_one, mul_one] at this
 
 omit [Finite K] in
-theorem natCast_odd_eq_one {N : ℕ} (hN : Odd N) : (N : K) = 1 := by
-  obtain ⟨k, rfl⟩ := hN
-  push_cast
-  rw [CharTwo.two_eq_zero, zero_mul, zero_add]
-
-omit [Finite K] in
 theorem exists_eigen_basis {B : Matrix (Fin 3) (Fin 3) K} (hBns : ∀ c : K, B ≠ c • 1) {N : ℕ}
     (hN : Odd N) {d : K} (hBN : B ^ N = d • 1) {γ : K}
     (hE : 2 ≤ Module.finrank K (LinearMap.ker (Matrix.toLin' (1 - γ • B)))) :
@@ -196,7 +192,7 @@ theorem exists_eigen_basis {B : Matrix (Fin 3) (Fin 3) K} (hBns : ∀ c : K, B �
   classical
   have hγ : γ ≠ 0 := by
     intro h0
-    rw [h0, zero_smul, sub_zero, Matrix.toLin'_one, LinearMap.ker_id, finrank_bot] at hE
+    rw [h0, zero_smul, sub_zero, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.ker_id, finrank_bot] at hE
     omega
   obtain ⟨P, hP⟩ : ∃ P : Submodule K (Fin 3 → K),
       P = LinearMap.ker (Matrix.toLin' (1 - γ • B)) := ⟨_, rfl⟩
@@ -205,21 +201,20 @@ theorem exists_eigen_basis {B : Matrix (Fin 3) (Fin 3) K} (hBns : ∀ c : K, B �
   have hl0 : l ≠ 0 := inv_ne_zero hγ
   have hPl : ∀ v ∈ P, B *ᵥ v = l • v := by
     intro v hv
-    rw [hP, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    rw [hP, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
       Matrix.smul_mulVec, sub_eq_zero] at hv
     calc B *ᵥ v = γ⁻¹ • (γ • (B *ᵥ v)) := by rw [smul_smul, inv_mul_cancel₀ hγ, one_smul]
       _ = l • v := by rw [← hv]
   have hlP : ∀ v, B *ᵥ v = l • v → v ∈ P := by
     intro v hv
-    rw [hP, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    rw [hP, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
       Matrix.smul_mulVec, hv, smul_smul, hl, mul_inv_cancel₀ hγ, one_smul, sub_self]
   have hPtop : P ≠ ⊤ := by
     intro h
     apply hBns l
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, LinearEquiv.map_smul, Matrix.toLin'_one, LinearMap.smul_apply,
-      LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact hPl v (h ▸ Submodule.mem_top)
   have hP2 : Module.finrank K P = 2 := by
     have h := Submodule.finrank_lt hPtop
@@ -294,7 +289,7 @@ theorem exists_eigen_basis {B : Matrix (Fin 3) (Fin 3) K} (hBns : ∀ c : K, B �
       exact (sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hp₁0)).symm
     have h3 := hpow N
     rw [hBN, Matrix.smul_mulVec, Matrix.one_mulVec, ← hd, smul_smul, ← pow_succ',
-      natCast_odd_eq_one hN, one_mul] at h3
+      cast_odd_eq_one hN, one_mul] at h3
     have h4 : l ^ N • p = 0 := by
       have := congrArg (fun u => u - l ^ (N + 1) • v) h3
       simpa using this.symm
@@ -334,7 +329,7 @@ theorem card_fixV_sq_le_fixSub (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) (A
   set S := fixSub (A : Matrix (Fin 3) (Fin 3) K) (conjM n (A : Matrix (Fin 3) (Fin 3) K))ᵀ
   have hfix : ∀ X : HMod n K, X ∈ C →
       tw n (A : Matrix (Fin 3) (Fin 3) K) (mat X) = mat X := fun X hX => by
-    rw [← mat_rhoT hK, mem_fixV_zpowers_iff.mp hX]
+    rw [← mat_rhoT hK, mem_fixV_zpowers_iff_apply.mp hX]
   let G : ↥C × ↥C → ↥S := fun p =>
     ⟨mat (p.1 : HMod n K) + z • mat (p.2 : HMod n K), by
       rw [mem_fixSub, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
@@ -370,7 +365,7 @@ theorem card_centSub_fixV_le (hK : Nat.card K = (2 ^ 1) ^ 2) {y : MulAut (HMod 1
     intro h
     rw [h] at hfix
     have : fixV (Subgroup.zpowers (1 : MulAut (HMod 1 K))) = ⊤ := by
-      refine eq_top_iff.2 fun v _ => mem_fixV_zpowers_iff.mpr rfl
+      refine eq_top_iff.2 fun v _ => mem_fixV_zpowers_iff_apply.mpr rfl
     rw [this, Subgroup.card_top, hV] at hfix
     norm_num at hfix
   have hyL : y ∈ linImg hK := by
@@ -391,13 +386,13 @@ theorem card_centSub_fixV_le (hK : Nat.card K = (2 ^ 1) ^ 2) {y : MulAut (HMod 1
         Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul, mul_comm]
     by_cases hcc : c * bar 1 c = 1
     · have htop : fixV (Subgroup.zpowers (rhoT hK A)) = ⊤ := by
-        refine eq_top_iff.2 fun X _ => mem_fixV_zpowers_iff.mpr (mat_injective ?_)
+        refine eq_top_iff.2 fun X _ => mem_fixV_zpowers_iff_apply.mpr (mat_injective ?_)
         rw [mat_rhoT, ← hB, htw, hcc, one_smul]
       rw [htop, Subgroup.card_top, hV] at hfix
       norm_num at hfix
     · have hbot : fixV (Subgroup.zpowers (rhoT hK A)) = ⊥ := by
         refine (Subgroup.eq_bot_iff_forall _).2 fun X hX => mat_injective ?_
-        have h2 := congrArg mat (mem_fixV_zpowers_iff.mp hX)
+        have h2 := congrArg mat (mem_fixV_zpowers_iff_apply.mp hX)
         rw [mat_rhoT, ← hB, htw] at h2
         rw [mat_one]
         have h3 : (c * bar 1 c - 1) • mat X = 0 := by rw [sub_smul, h2, one_smul, sub_self]
@@ -442,7 +437,7 @@ theorem card_centSub_fixV_le (hK : Nat.card K = (2 ^ 1) ^ 2) {y : MulAut (HMod 1
   have hmem : ∀ v : Fin 3 → K, ∀ e : K, e * bar 1 e = 1 → B *ᵥ v = e • v →
       pt hK v ∈ fixV (Subgroup.zpowers (rhoT hK A)) := by
     intro v e he hv
-    refine mem_fixV_zpowers_iff.mpr ?_
+    refine mem_fixV_zpowers_iff_apply.mpr ?_
     rw [rhoT_pt, ← hB, hv, pt_smul_of_norm hK he]
   have hline : ∀ c : K, B *ᵥ (p₁ + c • p₂) = l • (p₁ + c • p₂) := by
     intro c
@@ -494,10 +489,10 @@ theorem card_centSub_fixV_le (hK : Nat.card K = (2 ^ 1) ^ 2) {y : MulAut (HMod 1
       exact zero_ne_one this
     set s := αf z' hz' / αf z hz with hs
     have hDD : (D' : Matrix (Fin 3) (Fin 3) K) = s • (D : Matrix (Fin 3) (Fin 3) K) := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       let bs := basisOfLinearIndependentOfCardEqFinrank hli (by simp)
       refine bs.ext fun i => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, coe_basisOfLinearIndependentOfCardEqFinrank,
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, coe_basisOfLinearIndependentOfCardEqFinrank,
         Matrix.smul_mulVec]
       fin_cases i
       · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]

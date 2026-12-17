@@ -13,6 +13,7 @@ public import Certificates.Kernel.SporSch.Co2M.Span
 public import CFSG.Certificates.Kernel.Spor.RawAgree
 public import CFSG.Certificates.Kernel.SporSch.MatInj
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem tr_get {i a : ℕ} (hi : i < 2) (ha : a < rcnt (Co2LF.LR i)) {x : ℕ} (
     (Orb.base_lt_of_levels Co2LF.binds Co2LF.hl) hi (Co2LF.hl i hi)
   have hr := (A.tr a (by rw [← A.cnt]; exact ha)).1 ⟨x, hx⟩
   have hp := (P a ha).1 ⟨x, hx⟩
-  rw [CFSG.KS.Raw.Orb.unpack_get hx]
+  rw [SporSch.unpack_getT hx]
   exact ⟨hr.trans hp.symm, by rw [hp]; exact Fin.is_lt _⟩
 
 theorem pts_size {i : ℕ} (hi : i < 2) : fratLevels[i]!.pts.size = rcnt (Co2LF.LR i) := by
@@ -109,14 +110,14 @@ theorem zRepF : MatRep.Rep 22 co2PackedVecs zArr (FYZ.getD 32 0) zP.2 := by
 
 theorem mw_eq (A B : ℕ) : mw A B = mmK A B := by
   unfold mw
-  rw [Co2P.strictN_eq, Co2P.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem pow484 : (2 : ℕ) ^ (22 * 22) = Nat.pow 2 484 := rfl
 
 theorem eqA_matM {y u : Array ℕ} {Y Y' U U' : ℕ} (hy : MatRep.Rep 22 co2PackedVecs y Y Y')
     (hu : MatRep.Rep 22 co2PackedVecs u U U') :
     eqA 2300 y u = Nat.beq (Nat.mod Y (Nat.pow 2 484)) (Nat.mod U (Nat.pow 2 484)) := by
-  rw [hy.1, hu.1, ← V_size, eqA_permOfMat_mod spans hy.2.1 hu.2.1, pow484]
+  rw [hy.1, hu.1, ← CertificateChecks.KernelSpor.Co2Faith.size_ok, eqA_permOfMat_mod spans hy.2.1 hu.2.1, pow484]
   rfl
 
 theorem I22_check : Nat.beq (Nat.mod I22 (Nat.pow 2 484)) I22 = true := by quickRfl
@@ -159,21 +160,16 @@ theorem key_eq {w a b : ℕ} (hw : w < 32) (ha : a < 128) (hb : b < 64) :
   rw [h1, h2, keyM_eq, mw_eq, mw_eq]
   omega
 
-theorem map_getD_range (L : List ℕ) : (List.range L.length).map (fun i => L.getD i 0) = L := by
-  apply List.ext_getElem (by simp)
-  intro i h1 h2
-  simp [List.getElem?_eq_getElem h2]
-
 theorem keys_eq {w : ℕ} (hw : w < 32) :
     keys2 fratLevels (fun t => profKey zArr (compA 2300 (yArr w) t)) =
       FT0.flatMap fun A => FT1.map (Co2P.keyM (FYZ.getD w 0) Zm A) := by
   obtain ⟨c0, c1, -, -, l0, l1⟩ := lv_facts
   unfold keys2
   rw [pts_size (by norm_num), pts_size (by norm_num), c0, c1]
-  conv_rhs => rw [← map_getD_range FT0, l0, List.flatMap_map]
+  conv_rhs => rw [← CFSG.map_getD_range FT0, l0, List.flatMap_map]
   refine List.flatMap_congr fun a ha => ?_
   rw [List.mem_range] at ha
-  conv_rhs => rw [← map_getD_range FT1, l1, List.map_map]
+  conv_rhs => rw [← CFSG.map_getD_range FT1, l1, List.map_map]
   refine List.map_congr_left fun b hb => ?_
   rw [List.mem_range] at hb
   exact key_eq hw ha hb
@@ -190,9 +186,9 @@ theorem prows_of {lo : ℕ} (h : profAll (FYZ.getD 32 0) (fun w => FYZ.getD w 0)
       (profTable.getD (Nat.add lo i) []) = true := by
   intro i hi
   unfold profAll at h
-  rw [Co2P.strictB_eq] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   have := allN_spec h i hi
-  simp only [Co2P.strictB_eq] at this
+  simp only [CFSG.KS.Raw.strictB_eq] at this
   exact this
 
 theorem prows_ok {w : ℕ} (hw : w < 32) :

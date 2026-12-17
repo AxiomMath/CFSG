@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2L625c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -37,7 +40,7 @@ theorem card_le_four_of_sq_aut_odd (hF : L2Field F) (e : K ≃* L2 F)
       (fun x hx y hy => hcomm x (hXA hx) y (hXA hy)) (fun x hx => hsq x (hXA hx))
     omega
   have hrange : Nat.card φ.range ≤ 1 := by
-    have hcyc := ringAut_isCyclic F
+    have hcyc := isCyclic_ringEquiv F
     have hcyc' : IsCyclic φ.range := Subgroup.isCyclic _
     have h1 : Monoid.exponent φ.range ∣ 2 := by
       rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
@@ -133,7 +136,7 @@ theorem two_le_pRank_CxK_of_not_normal {x : G} {K : Subgroup G}
     exact h ⟨c, hc, k, hk, hkc⟩
   have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (K.map (MulAut.conj c).toMonoidHom) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [Thm1.map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : K.map (MulAut.conj c).toMonoidHom ≠ K := by
     intro h
     apply hkc
@@ -203,7 +206,7 @@ theorem two_le_pRank_CxK_of_normal {x : G} {K : Subgroup G}
     rw [hker] at h2
     exact (Subgroup.mem_subgroupOf).mp h2
   have hel : IsElementaryAbelian 2 ↥(ψE.ker.map ι) := by
-    refine Back.isElementaryAbelian_of_forall ?_ ?_
+    refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · rintro _ ⟨a, -, rfl⟩ _ ⟨b, -, rfl⟩
       exact hEcomm _ (hEmem a) _ (hEmem b)
     · rintro _ ⟨a, -, rfl⟩

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCrit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Census
 public import Certificates.Certificate36911
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,7 +33,7 @@ private theorem cls_conj {G : Type*} [Group G] (c t : G) (h : Cls t) : Cls (c⁻
     rw [MulAut.conj_apply, inv_inv]
   have hcard : ∀ y, Nat.card (Subgroup.centralizer ({φ y} : Set G)) =
       Nat.card (Subgroup.centralizer ({y} : Set G)) :=
-    CFSG.Sporadic.FischerOddCore.card_centralizer_mulEquiv φ
+    card_centralizer_equiv φ
   have hmem : ∀ {y z : G}, y ∈ Subgroup.centralizer ({z} : Set G) →
       φ y ∈ Subgroup.centralizer ({φ z} : Set G) := by
     intro y z h
@@ -94,7 +95,7 @@ private theorem noComp_generic {S H : Type*} [Group S] [Finite S] [Group H] (φ 
     (hS : ¬ 5 ^ 13 ∣ Nat.card S) {s : S} (hs : orderOf s = 3) {K : Subgroup S}
     (hK : IsComponentOf K (Subgroup.centralizer ({s} : Set S))) (h : IsHatSix ↥K) : False := by
   have hs' : orderOf (φ s) = 3 := by rw [MulEquiv.orderOf_eq]; exact hs
-  have hcard := CFSG.Sporadic.FischerOddCore.card_centralizer_mulEquiv φ s
+  have hcard := card_centralizer_equiv φ s
   rcases hcls (φ s) hs' with ⟨v, hvC, hv13, hv5⟩ | h5 | ⟨h25', T, hTC, hT5, hbig⟩
   · have hvC' : φ.symm v ∈ Subgroup.centralizer ({s} : Set S) := by
       have hv' : v * φ s = φ s * v := (Subgroup.mem_centralizer_singleton_iff (g := φ s) (k := v)).1 hvC
@@ -103,7 +104,7 @@ private theorem noComp_generic {S H : Type*} [Group S] [Finite S] [Group H] (φ 
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
       exact hv'
     have hv5' : ¬ 5 ∣ Nat.card (Subgroup.centralizer ({φ.symm v} : Set S)) := by
-      have := CFSG.Sporadic.FischerOddCore.card_centralizer_mulEquiv φ (φ.symm v)
+      have := card_centralizer_equiv φ (φ.symm v)
       rw [MulEquiv.apply_symm_apply] at this
       rw [← this]; exact hv5
     refine false_of_component_of_prime_elem hK (Or.inl h) hvC' (p := 13) (by norm_num)

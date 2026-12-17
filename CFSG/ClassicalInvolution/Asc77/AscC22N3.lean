@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC22N1
 public import CFSG.ClassicalInvolution.Asc77.AscC22P6
 public import CFSG.ClassicalInvolution.Asc77.AscS22E
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -78,9 +79,9 @@ theorem layer2_neg (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃)
     C22P.le_centralizer_mul hbK₃ hb'K₄ cK'K₃.symm cK'K₄.symm
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) := exactLayer_le_centralizer Ω u hF.hy
   have hJc : conjSub y K₃ ≤ Subgroup.centralizer ({u} : Set G) :=
-    C22P.conjSub_le_centralizer_of_mem hyc hK₃c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₃c
   have hJ'c : conjSub y K₄ ≤ Subgroup.centralizer ({u} : Set G) :=
-    C22P.conjSub_le_centralizer_of_mem hyc hK₄c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₄c
   have hJΩ : conjSub y K₃ ∈ Ω := hΩ.conjInvariant y K₃ hK₃Ω
   have hJ'Ω : conjSub y K₄ ∈ Ω := hΩ.conjInvariant y K₄ hK₄Ω
   have htJ : IsUniqueInvolution (conjSub y K₃) (b * b' * u) := hF.hyz ▸ hzK₃.conj y
@@ -113,12 +114,12 @@ theorem layer2_neg (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃)
   have hle : ∀ {M : Subgroup G}, M ∈ exactFamily Ω (b * b') →
       M ≤ omegaGen (exactFamily Ω (b * b')) := fun hM => le_omegaGen hM
   obtain ⟨R₁, R₂, R₃, hR₁, hR₂, -, hu₁R, hu₂R, -, c12, c13, c23⟩ := T7J.exists_sylow_triple hs
-  have hu₁Ω : u₁ * u₁ = z := sq_eq_involution_of_orderOf_four hz hs.hu₁.1 hs.hu₁.2
-  have hu₂Ω : u₂ * u₂ = z := sq_eq_involution_of_orderOf_four hzK' hs.hu₂.1 hs.hu₂.2
+  have hu₁Ω : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hs.hu₁.1 hs.hu₁.2
+  have hu₂Ω : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hs.hu₂.1 hs.hu₂.2
   have hBelow : CITBelowU p f (Nat.card G) := hs.stand.below f hq
   have hMz : IsClassicalMember p f K₃ z := isClassicalMember_of_twin hΩ hK₃Ω hzK₃
   have hnc : ¬ ({b * b'} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hbb1
+    not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hbb1
   have hKt : K ∈ tqMembers Ω (b * b') := ⟨hKΩ, mem_trivialOnQuot_of_le_centralizer hKc'⟩
   have hK't : K' ∈ tqMembers Ω (b * b') := ⟨hK'Ω, mem_trivialOnQuot_of_le_centralizer hK'c'⟩
   have hJt : conjSub y K₃ ∈ tqMembers Ω (b * b') :=

@@ -52,7 +52,7 @@ theorem rationalLieType_of_chevSimple_center_bot {G : Type} [Group G] {ℓ : ℕ
     (h2 : IsEmpty (↥R ≃* alternatingGroup (Fin 6))) : RationalLieType ℓ R := by
   let e : (↥R ⧸ Subgroup.center ↥R) ≃* ↥R :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact ⟨isChevSimple_congr e.symm h1, ⟨fun f => h2.false (e.symm.trans f)⟩⟩
+  exact ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e.symm h1, ⟨fun f => h2.false (e.symm.trans f)⟩⟩
 
 section Std
 

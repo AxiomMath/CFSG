@@ -12,7 +12,6 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -43,7 +42,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -55,6 +53,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -63,14 +62,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem c23_card_v0_le_four (D : Data G) {V₀ V : Subgroup G} (h : Hyp16 D V₀ V) :
-    Nat.card V₀ ≤ 4 := by
-  have hcard : Nat.card V₀ = 2 ^ mSub V₀ :=
-    card_eq_two_pow_mSub h.hyp125.pairFacts.elemAbelian₀.isPGroup
-  rw [hcard]
-  calc 2 ^ mSub V₀ ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h.small
-    _ = 4 := by norm_num
 
 theorem c23_exists_noncyclic_in_preBarSub (D : Data G) (hSg : UC6S846.SigmaStd D)
     (h1217 : R1217 D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -88,7 +79,7 @@ theorem c23_exists_noncyclic_in_preBarSub (D : Data G) (hSg : UC6S846.SigmaStd D
     · exact hc.2.2.1
   obtain ⟨E, hEM, hEea, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := p) (M := D.M) (k := 3) hp (by
-      rw [UC6.groupPRank_eq_pRank]
+      rw [UniqueFourCatalog.groupPRank_eq_pRank]
       exact hSg.three_le p hpσ)
   obtain ⟨x, hxM, hxn⟩ := c23_exists_mem_not_nBar D h151 hV hs
   have hMs : D.M ≤ stabTil V₀ V :=

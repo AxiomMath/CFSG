@@ -51,7 +51,7 @@ theorem qInt_le_two_of_dualFF_of_perfectCore {M₀ V : Subgroup G}
   have hO2J : pCoreOf 2 Jd = ⊥ :=
     le_bot_iff.mp (hO2X ▸ pCoreOf_le_pCoreOf_of_normal hJle hXN)
   have hJJ : @ffJ (↥V →* Multiplicative (ZMod 2)) MonoidHom.instCommGroup Jd = Jd :=
-    ffJ_ffJ Xd
+    EmptyFaithfulMultiple.ffJ_ffJ Xd
   set X : Subgroup (MulAut ↥V) := A ⊓ Jd.comap (dualAct ↥V) with hX
   have hXmap : X.map (dualAct ↥V) = Jd := by
     apply le_antisymm
@@ -71,7 +71,7 @@ theorem qInt_le_two_of_dualFF_of_perfectCore {M₀ V : Subgroup G}
   have hne : Jd ≠ ⊥ := by
     obtain ⟨A₀, hA₀⟩ := ((B1_4_5 hW'2 Xd).out 1 2).mp hdual
     intro hbot
-    exact hA₀.2.1 (le_bot_iff.mp (hbot ▸ B6.le_ffJ hA₀))
+    exact hA₀.2.1 (le_bot_iff.mp (hbot ▸ B19.le_ffJ hA₀))
   have hXne : X ≠ ⊥ := by
     intro hbot
     apply hne
@@ -84,7 +84,7 @@ theorem qInt_le_two_of_dualFF_of_perfectCore {M₀ V : Subgroup G}
   have hsolvX : Group.IsSolvable ↥X :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hXA)
   have hq := qOf_le_two_of_isSolvable ↥V hV2 X hsolvX hXne (hXmap ▸ hO2J) hfix
-  exact (kq_anti_group hXA 2).trans hq
+  exact (EmptyFaithfulMultiple.kq_le_kq_of_le hXA 2).trans hq
 
 end Dual
 
@@ -206,7 +206,7 @@ theorem lemma_15_1_1_two_perf (h316 : Theorem316StatementPerf) (h1416 : StageLem
       Set G) with hM₀
   have hyp : Hyp315 (S : Subgroup G) M M₀ H (VZ (S : Subgroup G) M) :=
     { toHyp315Base := hbase, «case» := Or.inr hII }
-  have hred : IsTwoReducedIn M (VZ (S : Subgroup G) M) := (isTwoReducedIn_VZ h hMT).1
+  have hred : IsTwoReducedIn M (VZ (S : Subgroup G) M) := (s14118_isTwoReducedIn h hMT).1
   have hperf : perfectCore M₀ ≤ Subgroup.centralizer (VZ (S : Subgroup G) M : Set G) :=
     (perfectCore_mono inf_le_left).trans ((h1416 G (S : Subgroup G) Mc h).1 M _ hMT hred)
   have hq := h316 G S h.simple h.nonabelian h.qtke h.sylow M M₀ H _ hMT hyp hperf
@@ -222,7 +222,7 @@ theorem lemma_15_1_1_two_perf (h316 : Theorem316StatementPerf) (h1416 : StageLem
   · exfalso
     have hR₀p : IsPGroup 2 R₀ := (pCoreOf_isPGroup 2 M₀).to_le hR₀le
     obtain ⟨K, hK, hNK⟩ :=
-      exists_maxTwoLocal_ge (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
+      H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
     have hKM : K = M := huniq.2 K ⟨hK, (le_sup_left.trans hR₀N).trans hNK⟩
     exact hH.2.1 ((le_sup_right.trans hR₀N).trans (hNK.trans hKM.le))
   · have hTI' : IsTISetIn (VZ (S : Subgroup G) M) M :=

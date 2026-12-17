@@ -9,6 +9,8 @@ public import CFSG.Quasithin.H13.GoldschmidtC137L32Blk
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Lie
 public import CFSG.Quasithin.H13.GoldschmidtC137SQFinal
 public import CFSG.Quasithin.H13.GoldschmidtC137Tail
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -79,7 +81,7 @@ theorem baumCtx (hL2 : CharTwo L) : BaumCtx X T U L P where
   hred := h.hred
   hVL := h.hVL
   hB := by
-    rw [h.hLC, ← pCoreOf_subgroupOf_eq h.hLX]
+    rw [h.hLC, ← RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 h.hLX]
     exact pCoreOf_le_oTwoPhi _
 
 omit [Finite G] in
@@ -99,7 +101,7 @@ theorem hC (hRL : autI h.hU (pCoreOf 2 P) ≤ autI h.hU L) :
     exact hoff.2.2.1.2 b hb
   have hc : Nat.card (IntMod U h.hU) ≤ Nat.card B * Nat.card (fixV B) := by
     have := hoff.2.2.2 ⊥ bot_le
-    rw [Subgroup.card_bot, one_mul, B5.fixV_bot_eq_top, Subgroup.card_top] at this
+    rw [Subgroup.card_bot, one_mul, CGT.PushingUpLit.CGT6.fixV_bot, Subgroup.card_top] at this
     exact this
   obtain ⟨-, -, -, h4, h16⟩ := burnsideC137_offender h.hs h.hU hBL hoff.2.1 hsq hc
   have hrk : rk B = 2 := by
@@ -226,7 +228,7 @@ theorem hUL' : U ≤ L := by
 
 theorem hUO : U ≤ pCoreOf 2 L :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 h.hUL' (h.hLX.trans h.hXN)
-    (B2F.isPGroup_of_isElemAbelian h.hU)
+    (G92.isPGroup_two_of_elem h.hU)
 
 theorem pCoreOf_le_sup {S : Subgroup G} (hSX : S ≤ X) : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ S) := by
   have hSnOL : S ≤ normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
@@ -244,7 +246,7 @@ theorem pCoreOf_sup_le_centralizer {S : Subgroup G} (hSX : S ≤ X) :
   have hNX : N ≤ X := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hLSX
   have hNL : N ⊓ L ≤ pCoreOf 2 L := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun l hl => H13.U3.GC137.mem_normalizer_inf_gc
+      (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ S) ((le_sup_left : L ≤ L ⊔ S) hl))
         (Subgroup.le_normalizer hl))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ S)).to_le inf_le_left)
@@ -262,7 +264,7 @@ theorem pCoreOf_sup_le_centralizer {S : Subgroup G} (hSX : S ≤ X) :
 
 theorem zFacts {S : Subgroup G} (hSX : S ≤ X) : ZFacts L (pCoreOf 2 (L ⊔ S)) U 1 1 :=
   ⟨le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ S)),
-    isPerfect_of_commutator_eq_gc (perfect_of_mem_cComp h.hL), one_mem _,
+    isPerfect_of_comm_eq_self (perfect_of_mem_cComp h.hL), one_mem _,
     fun n _ => by group, h.hUO.trans (h.pCoreOf_le_sup hSX), fun n hn w hw =>
       (Subgroup.mem_centralizer_iff.1 (h.pCoreOf_sup_le_centralizer hSX hn) w hw).symm,
     h.hUL, one_mem _⟩
@@ -364,7 +366,7 @@ theorem core (hSQ : SQTKGroup ↥X) (hL2 : CharTwo L)
   have hRA : autI h.hU R = autI h.hU A₀ := le_antisymm hRle (autI_mono h.hU hA₀.1)
   have hRS : autI h.hU R ≤ autI h.hU (baum R) := by
     rw [hRA, ← hJeq]
-    exact autI_mono h.hU (B2F.thompsonJ_le_baum R)
+    exact autI_mono h.hU (C5.thompsonJ_le_baum' R)
   have hC := h.hC (hRA ▸ hBL)
   have hDE := h.hDE hL2 hA₀ hS hAS h16 hRA
   obtain ⟨hMS, hLcomp, hset, -, -, -⟩ := (h.baumCtx hL2).ms_tail hSQ hn1 hRS hC hDE

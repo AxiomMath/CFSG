@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallOrth.Layer
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
 public import CFSG.ClassicalGroups.Orthogonal.Perfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,23 +15,10 @@ open scoped commutatorElement
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem eq_zero_or_eq_one_or_eq_neg_one_of_card_eq_three [Finite K] (hK : Nat.card K = 3)
-    (x : K) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : x ^ 3 = x := by
-    have h := FiniteField.pow_card x
-    rwa [← Nat.card_eq_fintype_card, hK] at h
-  have h0 : x * ((x - 1) * (x + 1)) = 0 := by linear_combination h3
-  rcases mul_eq_zero.mp h0 with h | h
-  · exact Or.inl h
-  rcases mul_eq_zero.mp h with h | h
-  · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h))
-
 theorem eq_or_eq_neg_of_card_eq_three [Finite K] (hK : Nat.card K = 3) {x y : K} (hx : x ≠ 0)
     (hy : y ≠ 0) : x = y ∨ x = -y := by
-  rcases eq_zero_or_eq_one_or_eq_neg_one_of_card_eq_three hK x with h | h | h <;>
-  rcases eq_zero_or_eq_one_or_eq_neg_one_of_card_eq_three hK y with h' | h' | h' <;>
+  rcases eq_zero_or_one_or_neg_one hK x with h | h | h <;>
+  rcases eq_zero_or_one_or_neg_one hK y with h' | h' | h' <;>
   simp_all
 
 theorem exists_mem_elementaryGroup_fix_e_neg (P : HypPair Q) {v w : V} (hv : v ∈ P.perp)
@@ -46,8 +35,8 @@ theorem exists_mem_elementaryGroup_fix_e_neg (P : HypPair Q) {v w : V} (hv : v �
   have hvf : polar Q v P.f = 0 := by rw [polar_comm, hfv]
   have hwe : polar Q w P.e = 0 := by rw [polar_comm, hew]
   have hwf : polar Q w P.f = 0 := by rw [polar_comm, hfw]
-  have hvv : polar Q v v = 2 * a := polar_self_eq_two_mul Q v
-  have hww : polar Q w w = 2 * a := by rw [polar_self_eq_two_mul, hQw]
+  have hvv : polar Q v v = 2 * a := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q v
+  have hww : polar Q w w = 2 * a := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQw]
   have hvh : polar Q v h = 0 := by
     rw [hh, polar_sub_right, polar_smul_right_eq, hve, hvf]; ring
   have hwh : polar Q w h = 0 := by
@@ -59,7 +48,7 @@ theorem exists_mem_elementaryGroup_fix_e_neg (P : HypPair Q) {v w : V} (hv : v �
   have hQh : Q h = -a := by
     rw [hh, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, map_smul_eq_sq, P.Q_e,
       P.Q_f, polar_neg_right, polar_smul_right_eq, P.polar_ef]; ring
-  have hhh : polar Q h h = -(2 * a) := by rw [polar_self_eq_two_mul, hQh]; ring
+  have hhh : polar Q h h = -(2 * a) := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQh]; ring
   have hu₁ : Q (v + h) = 0 := by rw [QuadraticMap.map_add Q, hQh, hvh]; ring
   have hu₂ : Q (w + h) = 0 := by rw [QuadraticMap.map_add Q, hQh, hwh, hQw]; ring
   have hx₁ : polar Q (v + h) (-a⁻¹ • w) = 0 := by
@@ -147,7 +136,7 @@ theorem exists_partner_of_three_le_finrank_perp [Finite K] [FiniteDimensional K 
   have hdim : Module.finrank K P.perp ≤ 1 + Module.finrank K W :=
     finrank_le_one_add_finrank_inf_ker P.perp (polarBilin Q v)
   have hvv : polar Q v v ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 ha
   have hnd : PolarNondegOn Q W := by
     intro x hx hxW
@@ -185,7 +174,7 @@ theorem exists_partner_of_card_eq_three [Finite K] [FiniteDimensional K V] (hK :
       CatalogueBOddQuadratic.two_ne_zero_of_odd_card (by rw [hK]; decide)
     have hvw0 : v + w = 0 := haniso _ (P.perp.add_mem hv hwP) (by
       rw [QuadraticMap.map_add Q, h, hvw]; ring)
-    rw [eq_neg_of_add_eq_zero_right hvw0, polar_neg_right, polar_self_eq_two_mul,
+    rw [eq_neg_of_add_eq_zero_right hvw0, polar_neg_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       neg_eq_zero] at hvw
     exact mul_ne_zero h2' ha hvw
 

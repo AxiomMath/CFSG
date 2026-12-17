@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res5ProofDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,28 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item224KFactsProof
 open CFSG.RankThree.PartTwo.Sec21.Item224Res5Proof
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem mul_conj_mul_inv (α : MulAut X) (y : X) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
-theorem congr_conj (e : X ≃* Y) (y : X) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext m
-  simp [MulAut.congr_apply, map_mul, map_inv]
-
-theorem fixed_map_congr_iff (e : X ≃* Y) (T : Subgroup (MulAut X)) (x : X) :
-    (∀ t ∈ T.map (MulAut.congr e).toMonoidHom, t (e x) = e x) ↔ ∀ t ∈ T, t x = x := by
-  constructor
-  · intro h t ht
-    have h1 := h _ ⟨t, ht, rfl⟩
-    change e (t (e.symm (e x))) = e x at h1
-    rw [MulEquiv.symm_apply_apply] at h1
-    exact e.injective h1
-  · rintro h _ ⟨t, ht, rfl⟩
-    change e (t (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, h t ht]
 
 theorem oddFixed_map_congr (e : X ≃* Y) (T : Subgroup (MulAut X)) :
     oddFixed Y (T.map (MulAut.congr e).toMonoidHom) = (oddFixed X T).map e.toMonoidHom := by
@@ -67,7 +47,7 @@ theorem autElliptic_map_congr (e : X ≃* Y) {T : Subgroup (MulAut X)} (h : AutE
     intro p
     have hconj : Φ (MulAut.conj x * p * (MulAut.conj x)⁻¹) =
         MulAut.conj (e x) * Φ p * (MulAut.conj (e x))⁻¹ := by
-      rw [map_mul, map_mul, map_inv, congr_conj]
+      rw [map_mul, map_mul, map_inv, congr_conj_eq]
     change Φ p ∈ P ↔ Φ (MulAut.conj x * p * (MulAut.conj x)⁻¹) ∈ P
     rw [hconj]
     exact hN (Φ p)
@@ -95,29 +75,9 @@ theorem autElliptic_map_congr (e : X ≃* Y) {T : Subgroup (MulAut X)} (h : AutE
         exact MulEquiv.apply_symm_apply Φ q
     exact isCyclic_of_surjective _ hsurj
 
-theorem map_congr_symm_map_congr (e : X ≃* Y) (T : Subgroup (MulAut X)) :
-    (T.map (MulAut.congr e).toMonoidHom).map (MulAut.congr e.symm).toMonoidHom = T := by
-  rw [Subgroup.map_map]
-  have hid : ((MulAut.congr e.symm).toMonoidHom.comp (MulAut.congr e).toMonoidHom) =
-      MonoidHom.id (MulAut X) := by
-    ext α x
-    simp [MulAut.congr_apply]
-  rw [hid, Subgroup.map_id]
-
 theorem autElliptic_of_map_congr (e : X ≃* Y) {T : Subgroup (MulAut X)}
     (h : AutElliptic Y (T.map (MulAut.congr e).toMonoidHom)) : AutElliptic X T := by
   have h' := autElliptic_map_congr e.symm h
   rwa [map_congr_symm_map_congr] at h'
-
-theorem mem_center_iff_of_mulEquiv (e : X ≃* Y) (x : X) :
-    e x ∈ Subgroup.center Y ↔ x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply e.injective
-    rw [map_mul, map_mul, h (e g)]
-  · intro h g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, h g]
 
 end CFSG.RankThree.PartTwo.Sec21.Item224KFactsProof

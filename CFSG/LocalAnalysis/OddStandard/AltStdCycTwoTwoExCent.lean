@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoTwoExNear
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarCent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,12 +58,12 @@ theorem card_centralizer_le_of_double (htri : ExactShapeTrichotomy)
       group
     rw [hwA]
     exact oddCore_centralizer_conj_eq_bot hbal hw hct _
-  rw [hw0, nat_card_centralizer_conj]
+  rw [hw0, natCard_centralizer_conj]
   have hw1 : wA O h4 ≠ 1 := wA_ne_one O h4
   have hw2 : orderOf (wA O h4) = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact wA_mul_self O h4) hw1
-  obtain ⟨hKE, hKy⟩ := isKGroupCat_secP O h4 (isKGroupCat_of_kProper T.std.kProper)
-    (fun x hx => centralizer_singleton_ne_top_of_simple T.std.simple T.std.nonab hx)
+  obtain ⟨hKE, hKy⟩ := isKGroupCat_secP O h4 (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper T.std.kProper)
+    (fun x hx => asm_centralizer_ne_top T.std.simple T.std.nonab hx)
   have hNE := l0Normal_of_not_hn O (secR_klein (by omega)) htri hKE (by omega) (fun h => by omega)
   have hNy := l0Normal_of_not_hn O (secR_cyc (by omega)) htri hKy (by omega) (fun h => by omega)
   have := card_centralizer_wA_le O h4 hR2 hNE hNy (isKGroupCat_twoSec_of_std T.std hw1)
@@ -96,7 +100,7 @@ theorem isSwap_permOf_of_partner (htri : ExactShapeTrichotomy)
       simp [Fin.ext_iff] at this
     have hc0 : swap (⟨0, by omega⟩ : Fin (m + 1)) ⟨1, by omega⟩ * swap ⟨2, by omega⟩ ⟨3, by omega⟩
         = swap ⟨2, by omega⟩ ⟨3, by omega⟩ * swap ⟨0, by omega⟩ ⟨1, by omega⟩ :=
-      swap_mul_swap_comm_of_ne (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+      Permutation.SymmetricCoxeter.swap_mul_swap_comm (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
         (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
     have hct0 : σ₀.cycleType = {2, 2} := cycleType_mul_swap hs1 hs2 hne0 hc0
     have heven : σ₀ ∈ alternatingGroup (Fin (m + 1)) := by
@@ -119,7 +123,7 @@ theorem isSwap_permOf_of_partner (htri : ExactShapeTrichotomy)
       rfl
     have hcard : Nat.card (centralizer ({(eM (e₁ * e₂) : G)} : Set G)) ≤
         8 * (m + 1 - 2).factorial := by
-      rw [hw, nat_card_centralizer_conj]
+      rw [hw, natCard_centralizer_conj]
       exact hcard0
     set K : Subgroup G := (centralizer ({e₁ * e₂} : Set (Perm (Fin (m + 3))))).map
       (M.subtype.comp eM.toMonoidHom) with hK

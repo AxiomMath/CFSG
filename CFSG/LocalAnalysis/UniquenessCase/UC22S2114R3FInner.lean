@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.CentralizingRank
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -63,7 +64,7 @@ theorem uc22s2114r3f_false_of_inner (hGA : GriessAllModelsStatement) {D : Data G
     have : (⟨b, hbL⟩ : ↥(normalizer (L : Set G))) ^ r = 1 := Subtype.ext (by simpa using hbr')
     rw [this, map_one]
   have hZ := center_barInf_eq_bot hL.2.2
-  obtain ⟨U, hU, hαU⟩ := uc22s2114_exists_map_eq (uc22p2214_isSylowOf_inf D.sylowM hL.1) hbL hbT
+  obtain ⟨U, hU, hαU⟩ := uc22s2114_exists_map_eq (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) hbL hbT
   obtain ⟨y₀, hy₀, hy₀1, hy₀r⟩ := uc22s2114_exists_of_inner hZ hαU hin hb1 hθr
   have h2f : r ∣ 2 ^ (2 * f) - 1 := by_contra fun hrn' => hy₀1
     (uc22s2114_eq_one_of_pow_mem hU.2.1 hr hr2 hrn' (uc22s2114r3u_pow_mem (by omega) hX hU hy₀)
@@ -178,8 +179,8 @@ theorem uc22s2114r3f_false_of_inner (hGA : GriessAllModelsStatement) {D : Data G
     (by rw [Nat.card_zpowers, hbr]) hy'r hy'b hcommE
   have hEp : IsPGroup r ↥(zpowers b ⊔ zpowers (y' : G)) := IsPGroup.of_card hEcard
   have hEr : 2 ≤ CFSG.Open.pRank r (zpowers b ⊔ zpowers (y' : G)) :=
-    CFSG.GroupTheory.two_le_pRank_of_commute (mem_sup_left (mem_zpowers b))
-      (mem_sup_right (mem_zpowers _)) hbr hy'r (hcommE b (mem_zpowers b)) hy'b
+    CFSG.GroupTheory.two_le_pRank_of_commute (Subgroup.mem_sup_left (mem_zpowers b))
+      (Subgroup.mem_sup_right (mem_zpowers _)) hbr hy'r (hcommE b (mem_zpowers b)) hy'b
   have hEM : zpowers b ⊔ zpowers (y' : G) ≤ D.M :=
     sup_le (zpowers_le.2 (c.hBM hbB)) (zpowers_le.2 (hL.1.le hy'L))
   have hEN : zpowers b ⊔ zpowers (y' : G) ≤ normalizer (L : Set G) :=

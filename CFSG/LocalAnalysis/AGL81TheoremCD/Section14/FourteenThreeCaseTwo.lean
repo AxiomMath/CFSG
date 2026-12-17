@@ -171,7 +171,7 @@ theorem S14Choice.normalizer_le_caseTwo {M H E Q : Subgroup G}
     Subgroup.normalizer (C : Set G) ≤ H := by
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) := ⟨C, hC1, hC2, rfl⟩
   obtain ⟨N, hN, hNle⟩ :=
-    CFSG.Quasithin.exists_maxTwoLocal_ge hloc
+    Quasithin.H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hKN : kSub 3 M H ≤ N := hKC.trans hNle
   have hNH : N = H := h.eq_of_isMaxTwoLocal_caseTwo hA h2 hpre hK hL hN hKN
   exact hNle.trans hNH.le

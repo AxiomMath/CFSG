@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.Sp4Root
 public import CFSG.Timmesfeld.Transvection.TriangleApex
 public import CFSG.Timmesfeld.Transvection.CoprimeSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -76,7 +77,7 @@ theorem odd_orderOf_of_mat_eq_diagElt [Finite G] (hk0 : k ≠ 0) {h : G} (hX : h
     rwa [← Nat.card_eq_fintype_card, hcard] at this
   have h1 : h ^ (2 ^ k - 1) = 1 := by
     refine φ.mat_inj (Subgroup.pow_mem _ hX _) ?_
-    rw [φ.mat_pow hX, hh, diagElt_pow, hμq, diagElt_one]
+    rw [φ.mat_pow hX, hh, RankThree.GF2n.Stroth80.LBFrame.pow_diagElt, hμq, diagElt_one]
   have hodd : Odd (2 ^ k - 1) := by
     have : 1 ≤ 2 ^ k := Nat.one_le_two_pow
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
@@ -204,7 +205,7 @@ theorem centralizer_corrN_spec [Finite G] (S : TriangleSetting Δ A E B t) (htY 
     exact hiff m m.2
   have hcardX : Nat.card (commSub C h) = Nat.card A := by
     have h1 := card_range_commMap_mul hCab hCh
-    rw [hker, card_subgroupOf_of_le hZC, hcardZ, hcardC] at h1
+    rw [hker, natCard_subgroupOf_eq_natCard_of_le hZC, hcardZ, hcardC] at h1
     rw [card_commSub hCab hCh]
     exact Nat.eq_of_mul_eq_mul_right (by omega) h1
   have hXC := commSub_le hCab hCh
@@ -385,7 +386,7 @@ theorem commute_lineGroup_iff {u : G} (hu : u ∈ lineGroup Δ A D) : Commute u 
       _ = Nat.card D * Nat.card (commMap hUab hUh).range := by rw [card_commSub hUab hUh]
   have hpos : 0 < Nat.card (commMap hUab hUh).range := Nat.card_pos
   have h3 : Nat.card (commMap hUab hUh).ker ≤ Nat.card (D.subgroupOf (lineGroup Δ A D)) := by
-    rw [card_subgroupOf_of_le hDU]
+    rw [natCard_subgroupOf_eq_natCard_of_le hDU]
     refine Nat.le_of_mul_le_mul_right ?_ hpos
     rw [mul_comm, h1]
     exact h2

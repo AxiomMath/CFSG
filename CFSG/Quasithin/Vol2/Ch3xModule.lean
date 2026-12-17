@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1417System
 public import CFSG.Quasithin.Background.E2SolvBaumann
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -41,41 +47,6 @@ section Blocks
 
 variable {W : Type*} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-theorem card_eq_six_of_actsAsNaturalL2 {L : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ActsAsNaturalL2 L U) : Nat.card L = 6 := by
-  obtain ⟨e, -, -⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  decide
-
-theorem exists_mul_of_mem_sup_of_commute {Z : Type*} [Group Z] {a B : Subgroup Z}
-    (hcomm : ∀ l ∈ a, ∀ z ∈ B, l * z = z * l) {y : Z} (hy : y ∈ a ⊔ B) :
-    ∃ l ∈ a, ∃ z ∈ B, y = l * z := by
-  rw [Subgroup.sup_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, a.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, a.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨l, hl, z, hz, rfl⟩ := hx
-    obtain ⟨l', hl', z', hz', rfl⟩ := hy
-    refine ⟨l * l', a.mul_mem hl hl', z * z', B.mul_mem hz hz', ?_⟩
-    have h := hcomm l' hl' z hz
-    calc l * z * (l' * z') = l * (z * l') * z' := by group
-      _ = l * (l' * z) * z' := by rw [h]
-      _ = l * l' * (z * z') := by group
-  | inv x _ hx =>
-    obtain ⟨l, hl, z, hz, rfl⟩ := hx
-    refine ⟨l⁻¹, a.inv_mem hl, z⁻¹, B.inv_mem hz, ?_⟩
-    have h := hcomm l hl z hz
-    have h' : z⁻¹ * l⁻¹ = l⁻¹ * z⁻¹ := by
-      calc z⁻¹ * l⁻¹ = (l * z)⁻¹ := by group
-        _ = (z * l)⁻¹ := by rw [h]
-        _ = l⁻¹ * z⁻¹ := by group
-    rw [mul_inv_rev, h']
-
 theorem exists_odd_sq_mem_of_blockSystem {Xg Y : Subgroup (MulAut W)}
     {I : Finset (Subgroup (MulAut W))} (hS : S1417.BlockSystem Xg Y I) :
     ∃ Y₃ : Subgroup (MulAut W), Y₃ ≤ Y ∧ Odd (Nat.card Y₃) ∧ ∀ y ∈ Y, y ^ 2 ∈ Y₃ := by
@@ -113,13 +84,13 @@ theorem exists_odd_sq_mem_of_blockSystem {Xg Y : Subgroup (MulAut W)}
         exact sup_le_sup hAaL hA₀
       · have hc : ∀ x ∈ Aa, ∀ z ∈ A₀, x * z = z * x := fun x hx z hz =>
           hcomm x (hAaL hx) z (hA₀ hz)
-        have h1 := B2F.card_sup_mul_card_inf_of_commute (A := Aa) (B := A₀) hc
+        have h1 := card_sup_mul_card_inf_of_comm (A := Aa) (B := A₀) hc
         have h2 : Odd (Nat.card ↥(Aa ⊔ A₀) * Nat.card ↥(Aa ⊓ A₀)) := by
           rw [h1, hAa3]; exact Nat.odd_mul.mpr ⟨by decide, hA₀odd⟩
         exact (Nat.odd_mul.mp h2).1
       · intro y hy
         rw [Finset.iSup_insert (t := fun L : Subgroup (MulAut W) => L)] at hy
-        obtain ⟨l, hl, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
+        obtain ⟨l, hl, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
         have h := hcomm l hl z hz
         have e : (l * z) ^ 2 = l ^ 2 * z ^ 2 := by
           calc (l * z) ^ 2 = l * z * (l * z) := pow_two _
@@ -283,14 +254,14 @@ theorem exists_internal_twoReduced {P K V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hWV : W ≤ V := by
     rintro _ ⟨w, -, rfl⟩
     exact w.val_mem
-  have hWel : IsElemAbelian 2 W := B2F.isElemAbelian_mono hWV hV
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono hWV hV
   have hWmem : ∀ p ∈ P, ∀ x ∈ W, p * x * p⁻¹ ∈ W := by
     intro p hp x hx
     obtain ⟨w, hw, rfl⟩ := hx
     have hpv : convI hV ⟨p, hPN hp⟩ ∈ autI hV P := (mem_autI hV).2 ⟨⟨p, hPN hp⟩, hp, rfl⟩
     exact ⟨_, hW₀P _ hpv w hw, convI_apply_val hV ⟨p, hPN hp⟩ w⟩
   have hPW : P ≤ Subgroup.normalizer (W : Set G) := fun p hp =>
-    B6.mem_normalizer_of_forall_mem (fun x hx => hWmem p hp x hx) (fun x hx => by
+    r5e_mem_normalizer_of_conj (fun x hx => hWmem p hp x hx) (fun x hx => by
       simpa using hWmem p⁻¹ (P.inv_mem hp) x hx)
   have hred : IsTwoReducedIn P W := by
     refine ⟨hWV.trans hVP, hPW, hWel, ?_⟩
@@ -362,25 +333,6 @@ theorem mem_of_pow_two_pow_mem_of_odd {N : Subgroup G} {x : G} {k : ℕ} (hx : O
   have h1 : x ∈ Subgroup.zpowers (x ^ 2 ^ k) := mem_zpowers_pow_iff.mpr hcop
   exact (Subgroup.zpowers_le.2 h) h1
 
-omit [Finite G] in
-theorem mem_of_sq_mem_of_odd {N : Subgroup G} {y : G} (ho : Odd (orderOf y)) (h : y ^ 2 ∈ N) :
-    y ∈ N := by
-  obtain ⟨m, hm⟩ := ho
-  have h1 : y ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one y
-  have : y = (y ^ 2) ^ (m + 1) := by
-    rw [← pow_mul]
-    calc y = y ^ (2 * m + 1) * y := by rw [h1, one_mul]
-      _ = y ^ (2 * (m + 1)) := by rw [← pow_succ]; exact congrArg _ (by omega)
-  rw [this]
-  exact N.pow_mem h _
-
-theorem odd_mem_of_mem_sup_normalizer {J T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTJ : T ≤ Subgroup.normalizer (J : Set G)) {x : G} (hx : x ∈ J ⊔ T)
-    (ho : Odd (orderOf x)) : x ∈ J := by
-  have hDN : T ⊔ J ≤ Subgroup.normalizer (J : Set G) := sup_le hTJ Subgroup.le_normalizer
-  obtain ⟨k, hk⟩ := B6.isTwoQuotient_of_sup_eq hT hDN rfl x (by rwa [sup_comm] at hx)
-  exact mem_of_pow_two_pow_mem_of_odd ho hk
-
 theorem odd_card_autI_oTwoUpper {M₁ T P V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hT : IsPGroup 2 T) (hTM : T ≤ M₁) (hPN : P ≤ Subgroup.normalizer (V : Set G))
     (hPJ : P ≤ thompsonJ M₁ ⊔ T) {I : Finset (Subgroup (MulAut (IntMod V hV)))}
@@ -404,7 +356,7 @@ theorem odd_card_autI_oTwoUpper {M₁ T P V : Subgroup G} (hV : IsElemAbelian 2 
         (orderOf_submonoid (H := (Subgroup.normalizer (V : Set G)).toSubmonoid)
           (⟨x, hxN⟩ : Subgroup.normalizer (V : Set G))).symm
       exact Odd.of_dvd_nat (h2 ▸ ho) h1
-    exact mem_of_sq_mem_of_odd hodd (hY₃sq _ hy)
+    exact mem_of_sq_mem_of_odd_orderOf hodd (hY₃sq _ hy)
   have hle : autI hV (oTwoUpper P) ≤ Y₃ := by
     intro φ hφ
     obtain ⟨g, hg, rfl⟩ := (mem_autI hV).1 hφ

@@ -59,7 +59,7 @@ theorem step1411WGammaR_of (h : Claim1411LocalR) : Step1411WGammaR := by
     have h3 := (zpowers_mem_omegaA_iff.mp ha.1).2.1
     rw [h1, Subgroup.zpowers_one_eq_bot, Subgroup.card_bot] at h3
     norm_num at h3
-  refine (h G A c L hR).1 _ ⟨centralizer_singleton_ne_top hS.isSimpleGroup hS.nonabelian ha1, ?_⟩
+  refine (h G A c L hR).1 _ ⟨AGLEmbedding.centralizer_singleton_ne_top hS.isSimpleGroup hS.nonabelian ha1, ?_⟩
   refine le_trans (fun x hx => ?_) Subgroup.le_normalizer
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact hS.toSec13Data.commute hx haA

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +91,7 @@ theorem rootSubgroup_le_eGenSpan_two (hK : Nat.card K = 2) {α : Fin τ.rank →
     (hα : IsRoot τ α) (hg : eGenRoot τ α = true) : rootSubgroup τ K α ≤ eGenSpan τ K := by
   refine (closure_le _).2 ?_
   rintro _ ⟨c, rfl⟩
-  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+  rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
   · rw [SetLike.mem_coe, pinnedX_zero]
     exact one_mem _
   · exact pinnedX_one_mem_eGenSpan hα hg
@@ -122,7 +125,7 @@ theorem commutator_centralizer_pinnedElt_highRoot_two [CharP K 2]
     exact congrArg (fun H => H.subgroupOf (adjointGroup τ K))
       (centralizer_pinnedX_highRoot_inf_eq_eGenSpan hτ hK)
   rw [h]
-  exact CFSG.SeitzReduction.commutator_subgroupOf_eq_self eGenSpan_le_adjointGroup
+  exact commutator_subgroupOf_self eGenSpan_le_adjointGroup
     (commutator_eGenSpan_eq_self hτ)
 
 end Generic
@@ -138,8 +141,8 @@ theorem commutator_centralizer_pinnedElt_highRoot_E8_of_one_le {f : ℕ} (hf : 1
         centralizer ({EPilot.pinnedElt .E8 (highRoot .E8) (1 : K)} :
           Set (adjointGroup .E8 K))⁆ =
       centralizer ({EPilot.pinnedElt .E8 (highRoot .E8) (1 : K)} : Set (adjointGroup .E8 K)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     exact commutator_centralizer_pinnedElt_highRoot_two (Or.inr (Or.inr rfl)) (by simpa using hK)
@@ -153,15 +156,15 @@ theorem commutator_centralizer_repXE8_two [CharP K 2] (hK : Nat.card K = 2) :
         centralizer ({repXE8 K} : Set (adjointGroup .E8 K))⁆ =
       centralizer ({repXE8 K} : Set (adjointGroup .E8 K)) := by
   obtain ⟨n, hn⟩ := exists_conj_pinnedElt_highRoot_eq_repXE8 (K := K)
-  rw [← hn, ← map_conj_centralizer_singleton, ← map_commutator,
+  rw [← hn, ← map_conj_cen, ← map_commutator,
     commutator_centralizer_pinnedElt_highRoot_two (Or.inr (Or.inr rfl)) hK]
 
 theorem commutator_centralizer_repXE8_of_one_le {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
     ⁅centralizer ({repXE8 K} : Set (adjointGroup .E8 K)),
         centralizer ({repXE8 K} : Set (adjointGroup .E8 K))⁆ =
       centralizer ({repXE8 K} : Set (adjointGroup .E8 K)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     exact commutator_centralizer_repXE8_two (by simpa using hK)
@@ -173,8 +176,8 @@ theorem commutator_centralizer_repXE8_of_one_le {f : ℕ} (hf : 1 ≤ f) (hK : N
 theorem forall_normal_isPGroup_eq_bot_xLeviE8_of_one_le {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) (N : Subgroup (xLeviE8 K)) (hN : N.Normal) (hN2 : IsPGroup 2 N) :
     N = ⊥ := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hQ, hQM, -, hMN⟩ := isTwoRadicalDecomp_repXE8 (K := K)
   exact EPilot.forall_normal_isPGroup_eq_bot_of_isSimpleGroup_of_perfect hQ hMN

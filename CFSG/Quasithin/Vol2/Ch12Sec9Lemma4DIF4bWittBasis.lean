@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

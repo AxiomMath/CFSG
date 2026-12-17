@@ -94,3 +94,19 @@ variable {G : Type} [Group G] (D : SplitData G)
 end SplitData
 
 end CFSG.OddTranspositions.PartThree.Wong
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.Wong.RootData
+
+public lemma cM_mul_thetaM_one_cube : (cM * thetaM 1) ^ 3 = 1 := by decide
+
+end CFSG.OddTranspositions.PartThree.Wong.RootData
+
+namespace CFSG.OddTranspositions.PartThree.Wong.RootData
+
+public theorem _root_.CFSG.OddTranspositions.PartThree.Wong.RootData.hM_mul_thetaM_mul_inv (a : ZMod 5) : hM * thetaM a * hM⁻¹ = thetaM (-a) := by
+  revert a
+  decide +kernel
+
+end CFSG.OddTranspositions.PartThree.Wong.RootData

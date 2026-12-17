@@ -76,8 +76,6 @@ variable {τ : Tag} [hτ : E6Sub τ]
 theorem e6Idx_injective : Function.Injective (e6Idx (τ := τ)) :=
   Fin.castLE_injective hτ.rank_ge
 
-theorem e6Idx_val (k : Fin Tag.E6.rank) : (e6Idx (τ := τ) k).val = k.val := rfl
-
 theorem e6Lat_apply_e6Idx (β : Fin Tag.E6.rank → ℤ) (k : Fin Tag.E6.rank) :
     e6Lat τ β (e6Idx k) = β k := by
   simp [e6Lat, e6Idx]
@@ -211,7 +209,7 @@ theorem e6Emb_hVec (k : Fin Tag.E6.rank) :
 theorem e6Emb_rootVec (β : Fin Tag.E6.rank → ℤ) :
     e6Emb τ K (rootVec Tag.E6 K β) = rootVec τ K (e6Lat τ β) := by
   by_cases hβ : IsRoot Tag.E6 β
-  · rw [rootVec_eq_single_of_isRoot hβ, rootVec_eq_single_of_isRoot (isRoot_e6Lat_iff.2 hβ),
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_e6Lat_iff.2 hβ),
       e6Emb_single]
     rfl
   · rw [rootVec, dite_eq_right hβ, rootVec, dite_eq_right (mt isRoot_e6Lat_iff.1 hβ), map_zero]

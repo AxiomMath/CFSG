@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Fam
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeAlpha
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BAct
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -55,7 +56,7 @@ theorem QSNL.exists_alphaD {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup 
   have hdN : d₀ ∈ Subgroup.normalizer (S : Set Ω) := by
     rw [Subgroup.normalizer_eq_top_iff.2 hc.normal]
     exact Subgroup.mem_top d₀
-  have hdp := isPGroup_zpowers_of_pow_eq_one hd3
+  have hdp := ggIsPGroup_zpowers hd3
   have hqS := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hc.comp
   obtain ⟨lab, hLabQ, hinDiag⟩ := I141F.innDiagKind_chevAut hdN hqS
     (innDiagOn_mono hc.inn (Subgroup.zpowers_le.2 (hpre.1 hdD)))

@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructN0Cycle
 public import CFSG.Timmesfeld.Bridge.RootSetsSyl
 public import CFSG.Timmesfeld.Bridge.RootStructN0Torus
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -84,12 +85,6 @@ end SL2
 
 variable {G : Type} [Group G] {D : Set G}
 
-theorem conj_ne_one_of_ne_one {g z : G} (hz : z ≠ 1) : g * z * g⁻¹ ≠ 1 := by
-  intro h'
-  apply hz
-  have := congrArg (fun w => g⁻¹ * w * g) h'
-  simpa [mul_assoc] using this
-
 theorem exists_weyl_of_oneOpposite (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
     (hl : ∃ d ∈ D, ∃ e ∈ rootSet D d, e ≠ d) {b x : G} (hb : b ∈ D) (hx : x ∈ D)
     (hbx : ¬ Commute b x) (hoddbx : Odd (orderOf (b * x))) (h1 : OneOpposite D b x) :
@@ -155,10 +150,10 @@ theorem exists_weyl_of_oneOpposite (h : Hyp G D) (hc : RootClosure D) (hs : Spec
   refine ⟨(φ.symm hT : G), (φ.symm hT).2, horder ▸ hp, horder ▸ hp2, ?_, ?_, ?_, ?_⟩
   · exact mem_rootSet_of_mem_rootGroup_of_ne_one hD hc hb
       (hnorm hφb hbY hlow b (rootSet_subset_rootGroup D b (mem_rootSet_self hb)))
-      (conj_ne_one_of_ne_one (hD.ne_one hb))
+      (ksm_sig_ne_one (hD.ne_one hb))
   · exact mem_rootSet_of_mem_rootGroup_of_ne_one hD hc hx
       (hnorm hφx hxY hup x (rootSet_subset_rootGroup D x (mem_rootSet_self hx)))
-      (conj_ne_one_of_ne_one (hD.ne_one hx))
+      (ksm_sig_ne_one (hD.ne_one hx))
   ·
     intro t htY htb htx hto
     set t' : ↥Y := ⟨t, htY⟩ with ht'
@@ -179,10 +174,10 @@ theorem exists_weyl_of_oneOpposite (h : Hyp G D) (hc : RootClosure D) (hs : Spec
         ((RankOne.mem_lowerUnipotent_iff _).2 ⟨1, rfl⟩))
     have hoa : orderOf a = orderOf a₀ := by
       have e1 : orderOf a = orderOf t := by
-        rw [← orderOf_injective _ splitTorusSLHom_injective a, ← ha, MulEquiv.orderOf_eq,
+        rw [← orderOf_injective _ SeitzReduction.RankOne.gmb_splitTorus_injective a, ← ha, MulEquiv.orderOf_eq,
           ← Subgroup.orderOf_coe]
       have e2 : orderOf a₀ = orderOf ((φ.symm hT : ↥Y) : G) := by
-        rw [← orderOf_injective _ splitTorusSLHom_injective a₀, ← ha₀, Subgroup.orderOf_coe,
+        rw [← orderOf_injective _ SeitzReduction.RankOne.gmb_splitTorus_injective a₀, ← ha₀, Subgroup.orderOf_coe,
           MulEquiv.orderOf_eq]
       rw [e1, e2, hto]
     have hz : Subgroup.zpowers a = Subgroup.zpowers a₀ := by
@@ -227,7 +222,7 @@ theorem exists_weyl_of_oneOpposite (h : Hyp G D) (hc : RootClosure D) (hs : Spec
       have h3 := (hmemK hφx _).2 h2
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h3
       exact mem_rootSet_of_mem_rootGroup_of_ne_one hD hc hx h3
-        (conj_ne_one_of_ne_one (hD.ne_one hb))
+        (ksm_sig_ne_one (hD.ne_one hb))
     · obtain ⟨s, hs'⟩ := (RankOne.mem_upperUnipotent_iff _).1
         ((hmemK hφx ⟨x, hxY'⟩).1 (rootSet_subset_rootGroup D x (mem_rootSet_self hx)))
       have h2 : φ (φ.symm w₀ * ⟨x, hxY'⟩ * (φ.symm w₀)⁻¹) ∈
@@ -238,6 +233,6 @@ theorem exists_weyl_of_oneOpposite (h : Hyp G D) (hc : RootClosure D) (hs : Spec
       have h3 := (hmemK hφb _).2 h2
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h3
       exact mem_rootSet_of_mem_rootGroup_of_ne_one hD hc hb h3
-        (conj_ne_one_of_ne_one (hD.ne_one hx))
+        (ksm_sig_ne_one (hD.ne_one hx))
 
 end CFSG.Timmesfeld.Bridge

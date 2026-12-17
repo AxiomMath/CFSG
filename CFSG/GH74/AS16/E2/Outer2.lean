@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.AS16.E2.Outer1
 public import CFSG.GH74.AS16.E2.Delta3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,9 +11,8 @@ namespace CFSG.GH74.AS16.E2
 open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
   CFSG.ComponentClassification.LiteratureLocal.TightCommuting CFSG.ABGLocalTools
 open CFSG.GH74.E2 hiding Hyp
-open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four
-  lemma1652_one delta_nonempty inDelta_rightConjugate conjugate_centralizer
-  conjugate_centralizer_singleton isCompIn_conj conjugate_eq_self_iff zpow_eq_one_or_self)
+open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four lemma1652_one
+  delta_nonempty inDelta_rightConjugate conjugate_centralizer_singleton isCompIn_conj)
 open CFSG.GH74.Uniqueness (S_CorZD)
 
 section Interface
@@ -80,7 +80,7 @@ theorem Cfg.R_le_of_outer (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 2 z L)
     have hx' := hRK' hx
     rw [hg] at hx'
     exact mem_conj_centralizer hx'
-  have hZ' := center_trivial hZ
+  have hZ' := eq_one_of_mem_centralizer_of_center_eq_bot hZ
   have hr2' : r ^ 2 = 1 := hr2 ▸ pow_orderOf_eq_one r
   have hrN : r ∈ normalizer (L : Set G) := h.le_normalizer (hRT hrR)
   intro ρ hρ
@@ -110,7 +110,7 @@ theorem Cfg.exists_inner_in_delta (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 
     ∃ K'' : Subgroup G, InDelta (centralizer (L : Set G)) K'' ∧
       ∃ x ∈ K'' ⊓ normalizer (centralizer (L : Set G) : Set G), orderOf x = 2 ∧ InnerAt L x := by
   have hstd := h.isStandard' hterm hZ hR3
-  have hZ' := center_trivial hZ
+  have hZ' := eq_one_of_mem_centralizer_of_center_eq_bot hZ
   obtain ⟨⟨g, hg⟩, -, -⟩ := hK'
   have hRK' : R ≤ K' := hR.le.trans inf_le_left
   have hyD : g⁻¹ * r * g ∈ centralizer (L : Set G) := by
@@ -152,7 +152,7 @@ theorem Cfg.exists_inner_in_delta (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 
       _ = orderOf y := (MulAut.conj m).orderOf_eq y
       _ = 2 := hy2
   have hxN : y * w₁ ∈ normalizer (L : Set G) :=
-    (normalizer (L : Set G)).mul_mem (CFSG.GH74.AS16.centralizer_le_normalizer' L hyD)
+    (normalizer (L : Set G)).mul_mem (centralizer_le_normalizer_self L hyD)
       (Subgroup.le_normalizer hw₁L)
   have hxK : y * w₁ ∈ (centralizer (L : Set G)).map (MulAut.conj m).toMonoidHom :=
     ⟨y, hyD, by rw [hx]; rfl⟩

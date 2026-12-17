@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47Consumer
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Stmt10
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Stmt9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -30,14 +35,14 @@ theorem prop_10_1 (h914 : Prop9_14c) (h927 : Prop9_27) (h47 : Prop4_7cS) : Prop1
   have hzN : z ∈ N := hTN ctx.z_mem_T
   have hzQ : z ∈ normalizer (Q : Set G) := ctx.M_le_normalizer_Q ctx.ctx9.z_mem
   have hzNn : z ∈ normalizer (N : Set G) := Subgroup.le_normalizer hzN
-  have hzA : z ∈ normalizer ((Q ⊓ N : Subgroup G) : Set G) := mem_normalizer_inf hzQ hzNn
+  have hzA : z ∈ normalizer ((Q ⊓ N : Subgroup G) : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hzQ hzNn
   have hzz : z ∈ normalizer ((zpowers z : Subgroup G) : Set G) := Subgroup.le_normalizer (mem_zpowers z)
   set A : Subgroup G := Q ⊓ N with hA
   set X : Subgroup G := ⁅A, zpowers z⁆ with hX
-  have hXA : X ≤ A := commutator_le_of_normalizes (Subgroup.zpowers_le.mpr hzA)
+  have hXA : X ≤ A := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzA)
   have hXQ : X ≤ Q := hXA.trans inf_le_left
   have hXN : X ≤ N := hXA.trans inf_le_right
-  have hzX : z ∈ normalizer (X : Set G) := mem_normalizer_commutator hzA hzz
+  have hzX : z ∈ normalizer (X : Set G) := mem_normalizer_commutator_of_mem hzA hzz
   have hXne : X ≠ ⊥ := by
     intro hXb
     apply hnQ
@@ -54,9 +59,9 @@ theorem prop_10_1 (h914 : Prop9_14c) (h927 : Prop9_27) (h47 : Prop4_7cS) : Prop1
     intro c hcN hcz
     have hcM : c ∈ M := ctx.ctx9.cen_le hcz
     have hcA : c ∈ normalizer (A : Set G) :=
-      mem_normalizer_inf (ctx.M_le_normalizer_Q hcM) (Subgroup.le_normalizer hcN)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (ctx.M_le_normalizer_Q hcM) (Subgroup.le_normalizer hcN)
     have hcz' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcz
-    exact mem_normalizer_commutator hcA (mem_normalizer_zpowers_of_comm hcz')
+    exact mem_normalizer_commutator_of_mem hcA (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hcz')
   have hsig : Sig4Sub G z N p X :=
     ⟨hN.1, ⟨ctx.ctx9.prime, ctx.ctx9.odd, hzN, hXN, hpg, hXne, hinv,
       comm_comm_eq_of_odd hz2 hzA hodd⟩⟩
@@ -93,7 +98,7 @@ theorem lemma_10_2 (hC2 : Lemma10_2b_C2) : Lemma10_2 := by
           rw [eq_bot_iff]
           exact (le_inf hRR' Subgroup.le_normalizer).trans hb.le
         · intro x hx
-          exact mem_normalizer_inf (hR'.2.2.2.1 hx) (Subgroup.le_normalizer (hR.2.2.2.1 hx))
+          exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hR'.2.2.2.1 hx) (Subgroup.le_normalizer (hR.2.2.2.1 hx))
       have hRR'' : R ≤ R' ⊓ normalizer (R : Set G) := le_inf hRR' Subgroup.le_normalizer
       have heq := hmax.2 _ hR'' hRR''
       exact (eq_of_inf_normalizer_le ctx.ctx9.prime hR'.2.1 hRR' heq.le).symm

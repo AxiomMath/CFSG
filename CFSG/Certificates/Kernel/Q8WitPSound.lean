@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Q8WitP
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,9 +22,6 @@ theorem beq_false_of_pg {a b i : ℕ} (h : Nat.beq (pg w (mask w) a i) (pg w (ma
   · rfl
   · rw [Nat.eq_of_beq_eq_true e, Nat.beq_refl] at h
     exact absurd h (by decide)
-
-theorem not_beq {a b : ℕ} (h : (!Nat.beq a b) = true) : Nat.beq a b = false := by
-  simpa using h
 
 theorem q8EltK_canon {x y s : ℕ} (hsz : szOK n w = true) (hx : Cn n w x) (hy : Cn n w y)
     (hs : Cn n w s) (j : ℕ) : Cn n w (q8EltK n w x y s j) := by

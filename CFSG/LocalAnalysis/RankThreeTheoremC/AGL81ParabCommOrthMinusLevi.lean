@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthMinusHat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -57,7 +60,7 @@ theorem toHat_orthLeviSL_mem_wSup (hr : 3 ≤ r) (l : Fin s)
       ↥(orthParab r (minusTailForm K b c) d) := orthLeviSL hd (minusTailForm K b c) hr l with hψ
     have hnorm : (C.toHat.comp ψ).range.Normal := by
       refine C.toHat_range_normal hd hPY ψ (fun q x => ?_)
-      obtain ⟨x', hx'⟩ := Sp.conj_mem_range_toGL (orthLeviHom b c hd q (.inl l))
+      obtain ⟨x', hx'⟩ := conj_mem_range_toGL (orthLeviHom b c hd q (.inl l))
         (⟨x, rfl⟩ : SpecialLinearGroup.toGL x ∈
           (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →*
             GL (Fin (d l.succ - d l.castSucc)) K).range)
@@ -67,12 +70,12 @@ theorem toHat_orthLeviSL_mem_wSup (hr : 3 ≤ r) (l : Fin s)
         pi_mulSingle_conj]
       congr 1
       rw [← hx']
-    have h := range_le_wSup (CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2)
+    have h := range_le_wSup (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2)
       (MonoidHom.id (SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K))
       Function.surjective_id (C.toHat.comp ψ) (by rw [MonoidHom.ker_id]; exact bot_le) hnorm
       (isQuasisimple_or_perm_three hk (MulEquiv.refl _))
     exact h ⟨B, rfl⟩
-  · have := LeviBlock.subsingleton_specialLinear_of_lt_two (K := K)
+  · have := subsingleton_specialLinear_of_lt_two (K := K)
       (m := d l.succ - d l.castSucc) (by omega)
     rw [Subsingleton.elim B 1, map_one, map_one]
     exact one_mem _
@@ -141,7 +144,7 @@ theorem toHat_resLevi_mem_wSup (hr : 3 ≤ r) (hirr : ∀ t : K, t ^ 2 + b * t +
       rw [this]
       exact Subgroup.mul_mem _ hc x.2
     exact ⟨⟨_, hmem⟩, orthLeviHom_conj_resLevi hd hr hirr q x hmem⟩
-  have h := range_le_wSup (CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2)
+  have h := range_le_wSup (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2)
     (MonoidHom.id ↥(orthResDer K b c (r - d (Fin.last s)))) Function.surjective_id
     (C.toHat.comp (resLevi hd hr hirr)) (by rw [MonoidHom.ker_id]; exact bot_le) hnorm
     (Or.inl hq)

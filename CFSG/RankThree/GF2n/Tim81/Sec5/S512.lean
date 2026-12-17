@@ -84,15 +84,15 @@ private theorem exists_torus_card {M V : Subgroup G} (hroot : RootHyp M V)
     simpa [CGT.Timmesfeld75.conjSubgroup_one] using hs_eq
   have hl1 : 1 ≤ l := hw.one_le
   refine ⟨conjSubgroup s (torus F), ?_, ?_, ?_, ?_⟩
-  · rw [hA, CFSG.RankThree.GF2n.Tim78.normalizer_conjSubgroup]
+  · rw [hA, Stroth80.normalizer_conj_aux]
     exact conjSubgroup_mono (by rw [normalizer_utri]; exact torus_le_borel)
-  · rw [card_conjSubgroup, card_torus, Nat.card_eq_fintype_card]
-  · rw [card_conjSubgroup, card_torus, Nat.card_eq_fintype_card, hl]
+  · rw [Stroth80.natCard_conjSubgroup, card_torus, Nat.card_eq_fintype_card]
+  · rw [Stroth80.natCard_conjSubgroup, card_torus, Nat.card_eq_fintype_card, hl]
     exact Nat.Even.sub_odd Nat.one_le_two_pow
       (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one
   · intro hbot
     have hcard1 : Nat.card (conjSubgroup s (torus F)) = 1 := by rw [hbot]; simp
-    rw [card_conjSubgroup, card_torus, Nat.card_eq_fintype_card, hl] at hcard1
+    rw [Stroth80.natCard_conjSubgroup, card_torus, Nat.card_eq_fintype_card, hl] at hcard1
     have h4 : 4 ≤ 2 ^ (2 * l) := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ (2 * l) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -559,7 +559,7 @@ private theorem exists_conj_data (hS : Sec5Hyp M V) {g h : G}
   have hUmem := isHMember_conj_mem_sigmaSet hroot hS hU hkM
   have hN : conjSubgroup (k * g) M =
       Subgroup.normalizer (conjSubgroup (k * g) V : Set G) := by
-    rw [CFSG.RankThree.GF2n.Tim78.normalizer_conjSubgroup, hroot.toHyp.normalizer_eq]
+    rw [Stroth80.normalizer_conj_aux, hroot.toHyp.normalizer_eq]
   have hx'N := le_normalizer_conjSubgroup_of_centralizer hroot hx₂ hx₂U hx₂1 hN
   have hSh : Sec45Shape M V (hOf M V h) h := hS.shape hU'
   obtain ⟨y, hyH, -, hVy, -⟩ := hroot.exists_mem_conj_eq_of_eq_sup hSh.Pc_le hSh.hH
@@ -579,7 +579,7 @@ private theorem exists_conj_data (hS : Sec5Hyp M V) {g h : G}
     have hk₁cent : k₁ ∈ Subgroup.centralizer (conjSubgroup x' V : Set G) :=
       RootHyp.kOf_le_centralizer_conjSubgroup_of_mem (V := V) (H := hOf M V h) (hH₁ hx'H₁) hk₁K
     have hfix : conjSubgroup k₁ (conjSubgroup x' V) = conjSubgroup x' V :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hk₁cent)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hk₁cent)
     calc conjSubgroup x' V = conjSubgroup k₁ (conjSubgroup x' V) := hfix.symm
       _ = conjSubgroup (k₁ * x') V := CGT.Timmesfeld75.conjSubgroup_conjSubgroup k₁ x' V
       _ = conjSubgroup h V := hVy.symm
@@ -588,13 +588,13 @@ private theorem exists_conj_data (hS : Sec5Hyp M V) {g h : G}
   have hx'U : x' ∈ conjSubgroup (k * g) M := by
     have hN : conjSubgroup (k * g) M =
         Subgroup.normalizer (conjSubgroup (k * g) V : Set G) := by
-      rw [CFSG.RankThree.GF2n.Tim78.normalizer_conjSubgroup, hroot.toHyp.normalizer_eq]
+      rw [Stroth80.normalizer_conj_aux, hroot.toHyp.normalizer_eq]
     rw [hN]
     exact hx'N hx'H₁
   have hx'PU : x' ∈ Subgroup.normalizer (conjSubgroup (k * g) (Pc M V) : Set G) := by
     have hMP : conjSubgroup (k * g) M ≤
         Subgroup.normalizer (conjSubgroup (k * g) (Pc M V) : Set G) := by
-      rw [CFSG.RankThree.GF2n.Tim78.normalizer_conjSubgroup]
+      rw [Stroth80.normalizer_conj_aux]
       exact Subgroup.map_mono (f := (MulAut.conj (k * g)).toMonoidHom)
         hroot.toHyp.le_normalizer_Pc
     exact hMP hx'U
@@ -612,7 +612,7 @@ private theorem isHMember_of_conj_stepA {M V : Subgroup G} (hroot : RootHyp M V)
       rw [← CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
       have hkinv : k⁻¹ ∈ Subgroup.centralizer (conjSubgroup h V : Set G) :=
         (Subgroup.centralizer (conjSubgroup h V : Set G)).inv_mem hKc
-      exact conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hkinv)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hkinv)
     calc conjSubgroup k⁻¹ (conjSubgroup h (Pc M V)) =
         conjSubgroup (k⁻¹ * h) (Pc M V) := CGT.Timmesfeld75.conjSubgroup_conjSubgroup k⁻¹ h (Pc M V)
       _ = conjSubgroup h (Pc M V) :=
@@ -622,7 +622,7 @@ private theorem isHMember_of_conj_stepA {M V : Subgroup G} (hroot : RootHyp M V)
     have h1 := (isHMember_conjSubgroup_iff (a := k⁻¹)
       (M := conjSubgroup (k * g) M) (V := conjSubgroup (k * g) V)
       (L := conjSubgroup h (Pc M V) ⊔ conjSubgroup (k * g) (Pc M V))).mpr hstepA
-    rw [conjSubgroup_sup, hPk,
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hPk,
       show conjSubgroup k⁻¹ (conjSubgroup (k * g) (Pc M V)) = conjSubgroup g (Pc M V) from by
         rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup, show k⁻¹ * (k * g) = g by group],
       show conjSubgroup k⁻¹ (conjSubgroup (k * g) M) = conjSubgroup g M from by
@@ -649,13 +649,13 @@ private theorem isHMember_of_split_data (hS : Sec5Hyp M V) {g h : G}
   have h1 := (isHMember_conjSubgroup_iff (a := x')
     (M := conjSubgroup (k * g) M) (V := conjSubgroup (k * g) V)
     (L := Pc M V ⊔ conjSubgroup (k * g) (Pc M V))).mpr hUmem
-  rw [conjSubgroup_sup, hPx',
+  rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hPx',
     show conjSubgroup x' (conjSubgroup (k * g) (Pc M V)) =
-      conjSubgroup (k * g) (Pc M V) from conjSubgroup_eq_self_iff.mpr hx'PU,
+      conjSubgroup (k * g) (Pc M V) from LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hx'PU,
     show conjSubgroup x' (conjSubgroup (k * g) M) = conjSubgroup (k * g) M from
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hx'U),
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hx'U),
     show conjSubgroup x' (conjSubgroup (k * g) V) = conjSubgroup (k * g) V from
-      conjSubgroup_eq_self_iff.mpr (hx'N hx'H₁)] at h1
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hx'N hx'H₁)] at h1
   exact h1
 
 private theorem isHMember_case_sup (hS : Sec5Hyp M V) {g h : G}

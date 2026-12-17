@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
 public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -27,10 +29,6 @@ theorem SixCtx.mem_img (c : SixCtx T L) {A : Subgroup X} (hA : A ≤ nL T L) {σ
     exact ⟨a, ha, rfl⟩
   · rintro ⟨a, ha, rfl⟩
     exact ⟨⟨a, hA ha⟩, ha, rfl⟩
-
-theorem isElemAbelian_sup_of_commute {A B : Subgroup X} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB h
 
 namespace SixCtx
 
@@ -97,7 +95,7 @@ theorem offIdx_le (hX : GNSetting X T) (hTL : T ≤ nL T L) {A : Subgroup X}
   have hineq : Nat.card N * Nat.card A' ≤ Nat.card A * Nat.card (N ⊓ A : Subgroup X) := by
     have hcomm : ∀ x ∈ N, ∀ y ∈ A', x * y = y * x := fun x hx y hy =>
       Subgroup.mem_centralizer_iff.1 hy.2 x hx
-    have hsup := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm
+    have hsup := card_sup_mul_card_inf_of_forall_commute hcomm
     have hinf : N ⊓ A' = N ⊓ A := by
       refine le_antisymm (inf_le_inf_left _ inf_le_left) fun x hx => ⟨hx.1, hx.2, ?_⟩
       refine Subgroup.mem_centralizer_iff.2 fun u hu => ?_
@@ -107,7 +105,7 @@ theorem offIdx_le (hX : GNSetting X T) (hTL : T ≤ nL T L) {A : Subgroup X}
       have h2 := congrArg Subtype.val (hA.2.1.1.1.comm ⟨x, x.2.1⟩ ⟨y, y.2.1⟩)
       apply Subtype.ext
       simpa using h2
-    have hBe : IsElemAbelian 2 (N ⊔ A') := isElemAbelian_sup_of_commute hNe hA'e hcomm
+    have hBe : IsElemAbelian 2 (N ⊔ A') := CGT.PushingUpLit.LIT.Foote.L54.isElemAbelian_sup hNe hA'e hcomm
     have hBT : N ⊔ A' ≤ T := sup_le hNT (inf_le_left.trans hA.1)
     have hle := hA.2.2 _ hBT hBe
     rw [hinf] at hsup

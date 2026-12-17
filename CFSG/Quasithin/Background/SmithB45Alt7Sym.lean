@@ -261,9 +261,9 @@ theorem qhatOf_le_one_of_not_le (hV : ∀ v : V, v ^ 2 = 1) (C : Bridge.Alt57.Ct
         left_inv := fun v => Subtype.ext (by simp)
         right_inv := fun y => Subtype.ext (by simp) }
     · rw [← hTact]
-      have hv : T v = v := mem_fixV_zpowers_iff.1 v.2
+      have hv : T v = v := mem_fixV_zpowers_iff_apply.1 v.2
       rw [hv]
-    · rw [hA, mem_fixV_zpowers_iff]
+    · rw [hA, mem_fixV_zpowers_iff_apply]
       apply β.injective
       apply Subtype.ext
       rw [hTact, MulEquiv.apply_symm_apply]

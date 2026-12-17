@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QTSCountW
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +59,7 @@ theorem natCard_G (hS : S.SixHyp) : Nat.card G = 13685760 := by
 
 include T in
 theorem ncard_D (hS : S.SixHyp) : {x | IsConj S.z x}.ncard = 165 := by
-  have h := ncard_conj_mul_card_centralizer S.z
+  have h := ncard_isConj_mul_card_centralizer S.z
   change _ * Nat.card S.M = _ at h
   rw [T.natCard_M, T.natCard_G hS] at h
   omega
@@ -169,7 +172,7 @@ theorem orderOf_mem (hS : S.SixHyp) (g₁ g₂ : G) :
     rw [he]
     simp only [g]
     group
-  rw [hconj, Setting.orderOf_conj_eq]
+  rw [hconj, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   have hez : IsConj S.z e := isConj_iff.mpr ⟨g, rfl⟩
   have hee := S.mul_self_of_isConj hez
   have h23 : (S.z * e) ^ 2 = 1 ∨ (S.z * e) ^ 3 = 1 := by

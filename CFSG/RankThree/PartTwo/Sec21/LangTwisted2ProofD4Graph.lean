@@ -30,65 +30,65 @@ abbrev rl (β : Fin TwistTag.D4.tag.rank → ℤ) (h : IsRoot TwistTag.D4.tag β
 theorem coord_e01 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (rl (dv 1 0 0 0) (by d4root)) = Z 0 1 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp [dv_eq_dv_iff]
 
 theorem coord_e10 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (rl (dv (-1) 0 0 0) (by d4root)) = Z 1 0 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp [dv_eq_dv_iff]
 
 theorem coord_e12 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (rl (dv 1 0 1 0) (by d4root)) = Z 1 2 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp [dv_eq_dv_iff]
 
 theorem coord_e21 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (rl (dv (-1) 0 (-1) 0) (by d4root)) = Z 2 1 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp [dv_eq_dv_iff]
 
 theorem coord_e02 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (rl (dv 0 1 1 1) (by d4root)) = Z 0 2 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp [dv_eq_dv_iff]
 
 theorem coord_e20 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (rl (dv 0 (-1) (-1) (-1)) (by d4root)) = Z 2 0 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp [dv_eq_dv_iff]
 
 theorem coord_h2 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (Sum.inl 2) = Z 0 0 + Z 1 1 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp +decide [dv_eq_dv_iff]
 
 theorem coord_h0 (μ : L) (Z : Matrix (Fin 3) (Fin 3) L) :
     secThL μ 0 Z (Sum.inl 0) = Z 0 0 + Z 2 2 := by
   simp only [secThL_apply, secTh, Matrix.cons_val_zero, secTh0, Fin.sum_univ_three,
-    Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  simp (disch := d4root) only [rootVec_eq_single_of_isRoot, hVec, Finsupp.single_apply]
+  simp (disch := d4root) only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot, hVec, Finsupp.single_apply]
   simp +decide [dv_eq_dv_iff]
 
 theorem eq_smul_one_of_secThL_eq_zero [CharP L 2] (μ : L) {Z : Matrix (Fin 3) (Fin 3) L}
@@ -102,7 +102,7 @@ theorem eq_smul_one_of_secThL_eq_zero [CharP L 2] (μ : L) {Z : Matrix (Fin 3) (
   have c20 := coord_e20 μ Z
   have ch2 := coord_h2 μ Z
   have ch0 := coord_h0 μ Z
-  rw [hZ, Finsupp.coe_zero, Pi.zero_apply] at c01 c10 c12 c21 c02 c20 ch2 ch0
+  rw [hZ, FunLike.coe_zero, Pi.zero_apply] at c01 c10 c12 c21 c02 c20 ch2 ch0
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.one_apply] <;>

@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item1810Act
 import CFSG.RankThree.PartTwo.Sec20.OneBasics
 import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,32 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec18.Item1810Proof
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Late
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_eq_self {K : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  ext y
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg k).mp hk
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp [mul_assoc]⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mpr (by simpa [mul_assoc] using hy)
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq_self {K : Subgroup G} {g : G}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : g * y * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom := ⟨y, hy, by simp⟩
-    rwa [h] at h1
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨y', hy', hyy⟩ := hy
-    have e : y' = y := by simpa using hyy
-    exact e ▸ hy'
 
 variable {A M H : Subgroup G} {c : G}
 
@@ -84,7 +59,7 @@ theorem map_conj_eq_of_mem_normalizer_zpowers (h1812 : Item181_2) (h184 : Item18
     exact Subgroup.map_mono inf_le_right
   have hB'W : B.map φ ≤ Subgroup.normalizer (A : Set G) := (Subgroup.map_mono inf_le_left).trans hxA
   have hB'N : B.map φ ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_inf hB'W (hB'W.trans (hWc.trans hNL))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hB'W (hB'W.trans (hWc.trans hNL))
   have hBp : IsPGroup 3 B := IsPGroup.of_card (n := 2) (by rw [hB9]; norm_num)
   have hQp : IsPGroup 3 (B.map φ ⊔ B : Subgroup G) :=
     (hBp.map φ).to_sup_of_normal_right' hBp hB'N
@@ -107,7 +82,7 @@ theorem map_conj_eq_of_le_normalizer (h1812 : Item181_2) (h184 : Item184_1)
   have hA := isE27_of_mem_partTwoE hH.mem_partTwoE
   have hc3 := orderOf_eq_three_of_sec18H h184 hH
   have hAp : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hA.2]; norm_num)
-  have hA'C := Sec11.le_centralizer_of_le_normalizer_zpowers hc3 (hAp.map _) (hg.trans hWc)
+  have hA'C := Sec12.le_centralizer_of_isPGroup hc3 (hAp.map _) (hg.trans hWc)
   have hy3 : (g⁻¹ * c * g) ^ 3 = 1 := by
     have e : g⁻¹ * c * g = MulAut.conj g⁻¹ c := by simp
     rw [e, ← map_pow, pow_three_eq_one_of_sec18H hH, map_one]

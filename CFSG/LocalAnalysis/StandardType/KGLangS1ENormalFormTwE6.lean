@@ -10,6 +10,7 @@ import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 import CFSG.LieType.Chevalley.TwistedE6NormalForm
 import CFSG.RankThree.Classical2.TwistedE6RationalOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -17,23 +18,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.C14Exc CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-private theorem kgLangS1ENormalFormTwE6Aux_not_three_dvd_two_pow_add_one {e : ℕ}
-    (heven : Even e) : ¬ 3 ∣ 2 ^ e + 1 := by
-  obtain ⟨m, rfl⟩ := heven
-  have hpow : (2 : ℕ) ^ (m + m) = 4 ^ m := by
-    rw [pow_add, ← mul_pow]
-    norm_num
-  have h4 : ∀ k : ℕ, 4 ^ k % 3 = 1 := by
-    intro k
-    induction k with
-    | zero => norm_num
-    | succ k ih => simp [pow_succ, Nat.mul_mod, ih]
-  intro hdvd
-  have hmod : (2 ^ (m + m) + 1) % 3 = 2 := by
-    simp [hpow, Nat.add_mod, h4]
-  rw [Nat.mod_eq_zero_of_dvd hdvd] at hmod
-  exact absurd hmod (by norm_num)
 
 private theorem kgLangS1ENormalFormTwE6Aux_twInndiag_eq_graphFixed
     {K : Type} [Field K] [Finite K] {q : ℕ} (hq : 2 ≤ q)
@@ -51,24 +35,6 @@ private theorem kgLangS1ENormalFormTwE6Aux_twInndiag_eq_graphFixed
     refine TableB.TwE6.rootDiagUnit_cartanChar_mem (t := TwistTag.E6) (K := K)
       (σ := σ.toRingHom) ?_
     exact (TableB.TwE6.mem_compat (σ := σ.toRingHom)).1 hs
-
-private theorem kgLangS1ENormalFormTwE6Aux_sigma_pow
-    {K : Type} [Field K] [Finite K] {e : ℕ} (he : 1 ≤ e)
-    (hK : Nat.card K = (2 ^ e) ^ 2) (σ : K ≃+* K) (hσ : orderOf σ = 2) :
-    ∀ c, σ c = c ^ 2 ^ e := by
-  have hK2 : Nat.card K = 2 ^ (2 * e) := by
-    rw [hK, ← pow_mul]
-    congr 1
-    ring
-  have hσ2 : σ ^ 2 = 1 := by rw [← pow_orderOf_eq_one σ, hσ]
-  have hσ1 : σ ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hσ
-    exact absurd hσ (by decide)
-  obtain ⟨-, hpow, -⟩ :=
-    ringEquiv_sq_eq_one_facts Nat.prime_two (f := 2 * e) (by omega) hK2 hσ2 hσ1
-  intro c
-  rw [hpow c, show 2 * e / 2 = e by omega]
 
 private theorem kgLangS1ENormalFormTwE6Aux_eq_of_conj_eq
     {K₀ k : Type} [Field K₀] [Field k]
@@ -303,7 +269,7 @@ private theorem kgLangS1ENormalFormTwE6Aux_normalForm
     rw [CFSG.LieType.Chevalley.normalActor, MulAut.mul_apply,
       CFSG.LieType.Chevalley.coe_compatDiagAutHom,
       CFSG.LieType.Chevalley.coe_fieldActor, hcoeφ z,
-      CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL]
   rw [hval, hcoef]
   rw [show g' = (g : ModGL TwistTag.E6.tag k) * dU from rfl]
@@ -332,7 +298,7 @@ theorem kgLangS1E_ratPts_frob_twE6
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
   have h3 : ¬ 3 ∣ 2 ^ e + 1 :=
-    kgLangS1ENormalFormTwE6Aux_not_three_dvd_two_pow_add_one heven
+    not_three_dvd_two_pow_add_one_of_even heven
   have hEq := kgLangS1ENormalFormTwE6Aux_twInndiag_eq_graphFixed (q := 2 ^ e) hq hcard σ hσ h3
   have hrat : ratPts TwistTag.E6.tag L
       (frobTwistGL TwistTag.E6.tag L 2 e (diagramMap TwistTag.E6 L)) =
@@ -367,7 +333,7 @@ theorem kgLangS1E_normalForm_toral_twE6
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
   have h3 : ¬ 3 ∣ 2 ^ e + 1 :=
-    kgLangS1ENormalFormTwE6Aux_not_three_dvd_two_pow_add_one heven
+    not_three_dvd_two_pow_add_one_of_even heven
   have hEqK₀ := kgLangS1ENormalFormTwE6Aux_twInndiag_eq_graphFixed
     (q := 2 ^ e) hq hK₀ σ₀ hσ₀' h3
   have hEqk := kgLangS1ENormalFormTwE6Aux_twInndiag_eq_graphFixed

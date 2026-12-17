@@ -216,7 +216,7 @@ theorem card_K0_gt : 48 < Nat.card (preM D e KA5) := by
 
 theorem isSylowTwoOf_K0 : IsSylowTwoOf (T ⊓ preM D e KA5) (preM D e KA5) :=
   A4.isSylowTwoOf_inf_normal
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.base.hyp.fsu.sylow le_sup_right) le_sup_left
+    (isSylowTwoOf_of_isSylowTwo C.base.hyp.fsu.sylow le_sup_right) le_sup_left
     (sup_le Subgroup.le_normalizer C.T_le_normalizer_K0)
 
 theorem borelOf_K0_le : borelOf (preM D e KA5) T ≤ Subgroup.normalizer (V₂ : Set G) := by

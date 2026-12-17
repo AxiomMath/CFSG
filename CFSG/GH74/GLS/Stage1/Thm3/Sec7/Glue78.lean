@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue76
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +19,7 @@ namespace Cfg7
 
 theorem z_mem_Pz (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) : z ∈ Pz S z := by
   rw [h.Pz_eq_sup hII]
-  exact mem_sup_left (h.z_mem_P hII (Or.inl rfl))
+  exact Subgroup.mem_sup_left (h.z_mem_P hII (Or.inl rfl))
 
 theorem Pz_le_S1 (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) : Pz S z ≤ S1 S K₁ := by
   rw [h.Pz_eq_sup hII]
@@ -61,39 +63,39 @@ theorem concl72_of_props (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted)
     apply le_antisymm
     · intro s hs
       by_cases hsS₁ : s ∈ S1 S K₁
-      · have hp := A.relIndex_two_pigeon hidx hwS₁ hsS₁
+      · have hp := relIndex_two_pigeon hidx hwS₁ hsS₁
         rcases hp with h1 | h1 | h1
         · exact absurd h1 hwP
-        · exact mem_sup_left h1
+        · exact Subgroup.mem_sup_left h1
         · have e : s = w * (w⁻¹ * s) := by group
           rw [e]
-          exact mul_mem (mem_sup_right (mem_sup_right (mem_zpowers w))) (mem_sup_left h1)
-      · have hp := A.relIndex_two_pigeon h.S1_relIndex h.ch.t_mem hs
+          exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers w))) (Subgroup.mem_sup_left h1)
+      · have hp := relIndex_two_pigeon h.S1_relIndex h.ch.t_mem hs
         rcases hp with h1 | h1 | h1
         · exact absurd h1 h.t_nS1
         · exact absurd h1 hsS₁
         · have hq : t⁻¹ * s ∈ Pz S z ⊔ Ysub t w := by
-            have hq1 := A.relIndex_two_pigeon hidx hwS₁ h1
+            have hq1 := relIndex_two_pigeon hidx hwS₁ h1
             rcases hq1 with k1 | k1 | k1
             · exact absurd k1 hwP
-            · exact mem_sup_left k1
+            · exact Subgroup.mem_sup_left k1
             · have e : t⁻¹ * s = w * (w⁻¹ * (t⁻¹ * s)) := by group
               rw [e]
-              exact mul_mem (mem_sup_right (mem_sup_right (mem_zpowers w))) (mem_sup_left k1)
+              exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers w))) (Subgroup.mem_sup_left k1)
           have e : s = t * (t⁻¹ * s) := by group
           rw [e]
-          exact mul_mem (mem_sup_right (mem_sup_left (mem_zpowers t))) hq
+          exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers t))) hq
     · exact sup_le hPS hYle
   ·
     apply le_antisymm
     · intro s hs
-      have hp := A.relIndex_two_pigeon hidx hwS₁ hs
+      have hp := relIndex_two_pigeon hidx hwS₁ hs
       rcases hp with h1 | h1 | h1
       · exact absurd h1 hwP
-      · exact mem_sup_left h1
+      · exact Subgroup.mem_sup_left h1
       · have e : s = w * (w⁻¹ * s) := by group
         rw [e]
-        exact mul_mem (mem_sup_right (mem_zpowers w)) (mem_sup_left h1)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers w)) (Subgroup.mem_sup_left h1)
     · exact sup_le hPS₁ (zpowers_le.2 hwS₁)
   ·
     intro _ K hK
@@ -114,9 +116,9 @@ theorem concl72_of_props (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted)
       have hwX : w ∈ XK z K := by
         have e : w = (w * k⁻¹) * k := by group
         rw [e]
-        exact mul_mem (mem_sup_right (Subgroup.mem_inf.2 ⟨hk,
+        exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨hk,
           (centralizer ({z} : Set G)).mul_mem (h.S_le_C hII hwS)
-            ((centralizer ({z} : Set G)).inv_mem (hKC hkK))⟩)) (mem_sup_left hkK)
+            ((centralizer ({z} : Set G)).inv_mem (hKC hkK))⟩)) (Subgroup.mem_sup_left hkK)
       have := h.inf_XK_le hII hK' w hwS hwX
       rwa [hPQ] at this
     have hnotf : ¬ InducesFAut w K := by
@@ -127,7 +129,7 @@ theorem concl72_of_props (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted)
         · exact h.std.a₂
       have hcs : w ∈ cSec K := hcond w hwS hf
       apply hwP
-      have : w ∈ Pof S K ⊔ Qof S K := mem_sup_right ⟨hwS, hcs⟩
+      have : w ∈ Pof S K ⊔ Qof S K := Subgroup.mem_sup_right ⟨hwS, hcs⟩
       rwa [hPQ] at this
     exact h12d G z S K₁ K₂ q h.std.std h.ch.q_odd K hK hSL2 w hwS hwo hnorm hnotinner hnotf
 
@@ -141,8 +143,8 @@ theorem lemma_7_8 (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted) : Lemma7_8 := 
   have hyS : y ∈ S := hyS₁.1
   have hyz : y * z = z * y := Subgroup.mem_centralizer_singleton_iff.1 (h.S_le_C hII hyS)
   have hzP : z ∈ Pz S z := h.z_mem_Pz hII
-  have hy2 : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hyo
-  have hy1 : y ≠ 1 := ne_one_of_orderOf_eq_two hyo
+  have hy2 : y * y = 1 := mul_self_of_orderOf_eq_two hyo
+  have hy1 : y ≠ 1 := fendel_ne_one hyo
   have htz : t * z = z * t := h.t_mul_z hII
   rcases hw with rfl | hw
   · exact h.concl72_of_props hII h12d hc73 hidx hyS₁ hyP hy2 hy1 hyt.symm

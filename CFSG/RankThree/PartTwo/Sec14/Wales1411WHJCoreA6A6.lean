@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJFactor
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res9ProofPair
 import CFSG.LargeExtraspecial.S8DimB
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,49 +19,6 @@ namespace Wales1411W.HJA6A6
 open Res9Pair Item148PtRes
 
 variable {M : Type} [Group M] [Finite M] {Ybar Abar Xbar Rbar : Subgroup M} {abar : M}
-
-theorem fixed_of_card_three {Γ : Type*} [Group Γ] {Z : Subgroup Γ} (hZ : Nat.card Z = 3)
-    {σ : MulAut Γ} (hσ3 : σ ^ 3 = 1) (hσZ : ∀ z ∈ Z, σ z ∈ Z) {z : Γ} (hz : z ∈ Z) :
-    σ z = z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  by_cases hz1 : z = 1
-  · rw [hz1, map_one]
-  have hzo : orderOf z = 3 := by
-    have h := Subgroup.orderOf_dvd_natCard Z hz
-    rw [hZ] at h
-    rcases (Nat.dvd_prime Nat.prime_three).mp h with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hz1
-    · exact h
-  have hZz : Z = Subgroup.zpowers z :=
-    (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz)
-      (by rw [hZ, Nat.card_zpowers, hzo])).symm
-  have hσz : σ z ∈ Subgroup.zpowers z := hZz ▸ hσZ z hz
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hσz
-  have hz3 : z ^ 3 = 1 := by rw [← hzo]; exact pow_orderOf_eq_one z
-  have hkmod : z ^ k = z ^ (k % 3) := by
-    rw [← zpow_mod_orderOf z k, hzo, Nat.cast_ofNat]
-  have hk3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  have hσ3z : σ (σ (σ z)) = z := by
-    have h := congrArg (fun τ : MulAut Γ => τ z) hσ3
-    simpa [pow_succ, MulAut.mul_apply] using h
-  rcases hk3 with h | h | h
-  · rw [hkmod, h, zpow_zero] at hk
-    exact absurd ((map_eq_one_iff σ σ.injective).mp hk.symm) hz1
-  · rw [hkmod, h, zpow_one] at hk
-    exact hk.symm
-  · rw [hkmod, h] at hk
-    exfalso
-    have h2 : σ z = z * z := by rw [← hk, zpow_two]
-    have h4 : σ (σ z) = z := by
-      rw [h2, map_mul, h2]
-      calc z * z * (z * z) = z ^ 3 * z := by rw [pow_three]; simp only [mul_assoc]
-        _ = z := by rw [hz3, one_mul]
-    rw [h4, h2] at hσ3z
-    apply hz1
-    calc z = z * z * z⁻¹ := by group
-      _ = z * z⁻¹ := by rw [hσ3z]
-      _ = 1 := by group
 
 theorem a6_noncomm : ∃ σ τ : alternatingGroup (Fin 6), σ ^ 3 = 1 ∧ σ * τ ≠ τ * σ := by
   have h1 : (swap (0 : Fin 6) 1 * swap 0 2) ∈ alternatingGroup (Fin 6) := by
@@ -108,7 +66,7 @@ theorem exists_plane (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) :
         have heq : Subgroup.zpowers g ⊓ Subgroup.zpowers h = Subgroup.zpowers h :=
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hh3])
         exact hgh (heq ▸ Subgroup.mem_inf.mp (heq.symm ▸ Subgroup.mem_zpowers h) |>.1)
-    have hc := CFSG.LargeExtraspecial.S8.card_sup_mul_card_inf_of_le_normalizer' hN
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, mul_one, hg3, hh3] at hc
     exact hc
   have ha3 := hord abar hset.mem_A hset.ne_one
@@ -116,7 +74,7 @@ theorem exists_plane (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) :
     have := Subgroup.card_le_of_le hle
     rw [hset.card_A, ha3] at this
     norm_num at this
-  obtain ⟨e₁, he₁A, he₁⟩ := IsConcreteLE.not_le_iff_exists.mp hnle1
+  obtain ⟨e₁, he₁A, he₁⟩ := not_le_iff_exists_mem_notMem.mp hnle1
   have he₁1 : e₁ ≠ 1 := fun h => he₁ (h ▸ one_mem _)
   have he₁3 := hord e₁ he₁A he₁1
   set B₁ := Subgroup.zpowers abar ⊔ Subgroup.zpowers e₁ with hB₁
@@ -127,7 +85,7 @@ theorem exists_plane (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) :
     have := Subgroup.card_le_of_le hle
     rw [hset.card_A, hB₁9] at this
     norm_num at this
-  obtain ⟨e₂, he₂A, he₂⟩ := IsConcreteLE.not_le_iff_exists.mp hnle2
+  obtain ⟨e₂, he₂A, he₂⟩ := not_le_iff_exists_mem_notMem.mp hnle2
   have he₂1 : e₂ ≠ 1 := fun h => he₂ (h ▸ one_mem _)
   have he₂3 := hord e₂ he₂A he₂1
   have he₂₁ : e₂ ∉ Subgroup.zpowers e₁ := fun h => he₂ (Subgroup.mem_sup_right h)
@@ -174,7 +132,7 @@ theorem false_of_trivOn (hset : HJCoreSetting Ybar Abar Xbar Rbar abar) [hXn : X
     · rw [← hσV]
       exact ⟨z, hzV, rfl⟩
   have hfixZ : ∀ z ∈ U ⊓ V, σ z = z := fun z hz =>
-    fixed_of_card_three hP.card_inf hσ3 hσZ hz
+    KFacts.KF430ONProof.cube_aut_fixed hP.card_inf hσ3 hσZ hz
   have hfixV : ∀ v ∈ V, σ v = v := by
     intro v hv
     have htop := top_eq_commutator_sup hP.sup_eq hP.comm_eq
@@ -299,7 +257,7 @@ theorem le_centralizer_of_diag (hset : HJCoreSetting Ybar Abar Xbar Rbar abar)
       (Nat.prime_three.dvd_of_dvd_pow h)
     norm_num at this
   have hEW : E ≤ Subgroup.normalizer (W : Set M) :=
-    Late.le_normalizer_inf (hEA.trans hAS)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hEA.trans hAS)
       (by rw [Subgroup.normalizer_eq_top (H := Xbar)]; exact le_top)
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane
     3 Nat.prime_three E W (fun g => Subtype.ext (by simpa using hA3 g (hEA g.2))) hE9 hW3 hEW
@@ -396,7 +354,7 @@ theorem ks1411HJCoreA6A6 : KS1411HJCoreA6A6 := by
       rw [hset.card_A, Nat.card_zpowers,
         orderOf_eq_prime (hset.isElemAbelian.2 abar hset.mem_A) hset.ne_one] at hc
       norm_num at hc
-    obtain ⟨e, heA, hea⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨e, heA, hea⟩ := not_le_iff_exists_mem_notMem.mp hnle
     apply hea
     apply hset.mem_zpowers e heA
     intro y hy

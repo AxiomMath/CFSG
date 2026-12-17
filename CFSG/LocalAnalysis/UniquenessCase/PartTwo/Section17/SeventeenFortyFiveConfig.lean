@@ -11,6 +11,9 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2FinInv
 import CFSG.Quasithin.H13.NQRigidB2
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixAlt3
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Sz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -139,7 +142,7 @@ theorem pCoreOf_le_centOverO2 (D : Data G) {X : Subgroup G} (hXM : X ≤ D.M) :
     CFSG.Open.pCoreOf 2 X ≤ F08.CentOverO2 D.M X := by
   intro q hq
   have hqX : q ∈ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X hq
-  rw [mem_centOverO2_iff]
+  rw [Inputs1719.UC410.mem_centOverO2_iff_uc410]
   refine ⟨hXM hqX, fun l hl => ?_⟩
   have hq' : q⁻¹ ∈ CFSG.Open.pCoreOf 2 X := (CFSG.Open.pCoreOf 2 X).inv_mem hq
   have hlql : l * q⁻¹ * l⁻¹ ∈ CFSG.Open.pCoreOf 2 X :=
@@ -153,17 +156,17 @@ theorem ker_conjModPCore_eq_centOverO2 (D : Data G) {X N : Subgroup G}
     (hXM : X ≤ D.M) (hN : N = X ⊔ F08.CentOverO2 D.M X)
     (hNX : N ≤ Subgroup.normalizer (X : Set G)) :
     (conjModPCore 2 X N hNX).ker.map N.subtype = F08.CentOverO2 D.M X := by
-  have hCM : F08.CentOverO2 D.M X ≤ D.M := fun x hx => (mem_centOverO2_iff.mp hx).1
+  have hCM : F08.CentOverO2 D.M X ≤ D.M := fun x hx => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hND : N ≤ D.M := hN ▸ sup_le hXM hCM
   ext n
-  rw [CFSG.GroupTheory.mem_map_ker_conjModPCore_iff, mem_centOverO2_iff]
+  rw [CFSG.GroupTheory.mem_map_ker_conjModPCore_iff, Inputs1719.UC410.mem_centOverO2_iff_uc410]
   constructor
   · rintro ⟨hnN, hcomm⟩
     exact ⟨hND hnN, hcomm⟩
   · rintro ⟨hnM, hcomm⟩
     refine ⟨?_, hcomm⟩
     rw [hN]
-    exact Subgroup.mem_sup_right (mem_centOverO2_iff.mpr ⟨hnM, hcomm⟩)
+    exact Subgroup.mem_sup_right (Inputs1719.UC410.mem_centOverO2_iff_uc410.mpr ⟨hnM, hcomm⟩)
 
 theorem range_conjModPCore_eq_inner (D : Data G) {X N : Subgroup G}
     (_hXM : X ≤ D.M) (hN : N = X ⊔ F08.CentOverO2 D.M X)
@@ -196,7 +199,7 @@ theorem range_conjModPCore_eq_inner (D : Data G) {X N : Subgroup G}
     have hcC : (c : G) ∈ F08.CentOverO2 D.M X := Subgroup.mem_subgroupOf.mp hc
     have hker : (c : G) ∈ (conjModPCore 2 X N hNX).ker.map N.subtype := by
       rw [CFSG.GroupTheory.mem_map_ker_conjModPCore_iff]
-      exact ⟨c.2, (mem_centOverO2_iff.mp hcC).2⟩
+      exact ⟨c.2, (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hcC).2⟩
     obtain ⟨d, hd, hdc⟩ := Subgroup.mem_map.mp hker
     have hd1 : conjModPCore 2 X N hNX d = 1 := MonoidHom.mem_ker.mp hd
     have hdeq : d = c := Subtype.ext hdc
@@ -215,7 +218,7 @@ theorem pRank_sup_centOverO2_le_add (D : Data G) {X : Subgroup G} {p : ℕ}
       2 + CFSG.Open.pRank p (F08.CentOverO2 D.M X) := by
   let N : Subgroup G := X ⊔ F08.CentOverO2 D.M X
   let hNX : N ≤ Subgroup.normalizer (X : Set G) :=
-    sup_le Subgroup.le_normalizer (fun x hx => hMX (mem_centOverO2_iff.mp hx).1)
+    sup_le Subgroup.le_normalizer (fun x hx => hMX (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1)
   have h1 := CFSG.GroupTheory.pRank_le_pRank_map_ker_add_pRank_range 2 p hp X N hNX
   have hker : (conjModPCore 2 X N hNX).ker.map N.subtype = F08.CentOverO2 D.M X :=
     ker_conjModPCore_eq_centOverO2 D hXM rfl hNX
@@ -467,7 +470,7 @@ theorem gap17_45_pRanCtxAt_of (D : Data G)
     subst p
     have hn3 : n = 3 := by
       rcases hshape0 with hN | hN
-      · exact isL2_field_unique hN hL2
+      · exact Inputs1719.Thm14_5.isL2_param_unique hN hL2
       · exact (P2214S.false_of_isSz_of_isL2 hN hL2).elim
     have hr7 : r = 7 := by
       have hdvd7 : r ∣ 7 := by simpa [hn3] using hrdvd
@@ -635,7 +638,7 @@ theorem card_normalizer_sylow_isL2_three (A : Type) [Group A] [Finite A] (hA : I
   have hPSL : CFSG.Quasithin.IsPSL 2 2 3 A :=
     (CFSG.LocalAnalysis.WeakClosure81.isL2_iff_isPSL).mp hA
   have hPSLtop : CFSG.Quasithin.IsPSL 2 2 3 ↥(⊤ : Subgroup A) :=
-    CFSG.Quasithin.RonanG72.statedClassicalModel_of_mulEquiv
+    SectionRank.statedClassicalModel_of_mulEquiv
       (Subgroup.topEquiv (G := A)) hPSL
   obtain ⟨-, hU, hB, -⟩ :=
     CFSG.Quasithin.H13.P31X.l2BorelFacts_holds 3 (by norm_num) A ⊤ S hPSLtop hS
@@ -700,7 +703,7 @@ theorem sylow_inf_T (D : Data G) {X : Subgroup G}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXM).mpr hMX
   have hSyl : CFSG.QuasithinUnique.IsSylowTwoOf (D.T ⊓ X) X :=
     CFSG.Quasithin.B6.isSylowTwoOf_inf_normal hT hXM hMX
-  exact ⟨hSyl, CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hSyl⟩
+  exact ⟨hSyl, Quasithin.pCoreOf_le_of_isSylowTwoOf hSyl⟩
 
 theorem factor_borel_data_isL2_three (A : Type) [Group A] [Finite A] (hA : IsL2 A 3)
     (S : Subgroup A) (hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤) :
@@ -761,7 +764,7 @@ theorem product_borel_data_isL2_square {A B : Type} [Group A] [Group B] [Finite 
       (Subgroup.normalizer (S.map (MonoidHom.fst A B))).prod
         (Subgroup.normalizer (S.map (MonoidHom.snd A B))) := by
     conv_lhs => rw [hSprod]
-    exact UC22.normalizer_prod_eq'
+    exact uc22s2122np_normalizer_prod_eq_of_isJ1
   have hNcard : Nat.card ↥(Subgroup.normalizer (S : Set (A × B))) = 56 * 56 := by
     rw [hNprod, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod, hNA, hNB]
   have hScard : Nat.card ↥S = 8 * 8 := by
@@ -798,7 +801,7 @@ theorem product_borel_data_isSz_square
       (Subgroup.normalizer (S.map (MonoidHom.fst A B))).prod
         (Subgroup.normalizer (S.map (MonoidHom.snd A B))) := by
     conv_lhs => rw [hSprod]
-    exact UC22.normalizer_prod_eq'
+    exact uc22s2122np_normalizer_prod_eq_of_isJ1
   have hNcard : Nat.card ↥(Subgroup.normalizer (S : Set (A × B))) = 31744 * 31744 := by
     rw [hNprod, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod, hNA, hNB]
   have hScard : Nat.card ↥S = 1024 * 1024 := by

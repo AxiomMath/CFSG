@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSYard02CoverLow
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02CoverM12
 import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCatSuzuki
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -31,7 +33,7 @@ theorem centralSquareFour_of_involution_centralizer {Q : Type} [Group Q] [Finite
     refine ⟨A, hA, fun a ha => ?_⟩
     rw [mem_centralizer_singleton_iff]
     exact FooteLit.commute_of_sq_eq_one
-      (fun y hy => FooteLit.sq_eq_one_of_isKleinFour hA hy) ha hxA
+      (fun y hy => kleinFour_sq hA hy) ha hxA
 
 @[expose] def F1Concl (Q : Type) [Group Q] [Finite Q] : Prop :=
   (∃ S : Sylow 2 Q, ∀ A : Subgroup Q, (S : Subgroup Q) ≤ normalizer (A : Set Q) →
@@ -64,7 +66,7 @@ private def ARf : Subgroup M12Cover.InternalSylow.R where
     exact Lset_mul _ ha _ hb
   one_mem' := by
     show M12Cover.InternalSylow.encR.symm 1 ∈ Lset
-    rw [← encR_zero, Equiv.symm_apply_apply]
+    rw [← M12Cover.InternalSylow.encR_zero, Equiv.symm_apply_apply]
     exact zero_mem_Lset
   inv_mem' := by
     intro a ha
@@ -141,7 +143,7 @@ theorem exists_normal_elemAbelian_of_m12_cover
     rw [Nat.card_congr ι.toEquiv, M12Cover.InternalSylow.card_R]
   have hindexS : M12Cover.InternalSylow.S.index = 1485 := by
     have h1 := Subgroup.card_mul_index M12Cover.InternalSylow.S
-    rw [M12Cover.InternalSylow.card_S, CFSG.Sporadic.Schreier.m12_card] at h1
+    rw [M12Cover.InternalSylow.card_S, CFSG.Sporadic.Mathieu.card_M12] at h1
     omega
   have hindex : (M12Cover.InternalSylow.S.comap π).index = 1485 := by
     rw [Subgroup.index_comap_of_surjective _ hπs, hindexS]
@@ -201,7 +203,7 @@ theorem quasisimpleCentralSquareFour_of_leaves
     (hA : CoverLeafAltFor F1Concl) (hM : CoverLeafM12For F1Concl) :
     QuasisimpleCentralSquareFour := by
   intro Q _ _ hQ hO hcat hr hZ hnI
-  have h2 : IsPGroup 2 (center Q) := center_isPGroup_two_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 (center Q) := OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   by_cases hz : center Q = ⊥
   · intro x hx
     rw [hz, Subgroup.mem_bot] at hx

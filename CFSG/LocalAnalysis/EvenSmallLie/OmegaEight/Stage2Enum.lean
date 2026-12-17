@@ -251,3 +251,23 @@ end Enum
     keys.map fun k => (info k).2.2⟩
 
 end CFSG.EvenSmallLie.OmegaEight.Stage2
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.N3Split.Minus
+open CFSG.EvenSmallLie.OmegaEight.Stage2
+
+public theorem genG_append_left {xs ys : Array (ℕ × ℕ)} {j : ℕ} (hj : j < xs.size) :
+    genG (xs ++ ys) j = genG xs j := by
+  simp only [genG, genK, Array.getD_eq_getD_getElem?, Array.getElem?_append_left hj]
+
+end CFSG.EvenSmallLie.OmegaEight.N3Split.Minus
+
+namespace CFSG.EvenSmallLie.OmegaEight.N3Split.Minus
+open CFSG.EvenSmallLie.OmegaEight.Stage2
+
+public theorem genG_append_right {xs ys : Array (ℕ × ℕ)} {j : ℕ} (hj : xs.size ≤ j) :
+    genG (xs ++ ys) j = genG ys (j - xs.size) := by
+  simp only [genG, genK, Array.getD_eq_getD_getElem?, Array.getElem?_append_right hj]
+
+end CFSG.EvenSmallLie.OmegaEight.N3Split.Minus

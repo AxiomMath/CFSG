@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4C3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFCell
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFL
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT
 open Subgroup CFSG CFSG.Blueprint CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem FL4.of_mulEquiv' {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FL4 Y) :
-    FL4 Y' := by
-  obtain ⟨p, f, hp, hf, hp2, hq8, hlie⟩ := h
-  exact ⟨p, f, hp, hf, hp2, hq8, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hlie⟩
 
 theorem vFam_fl4 : VFam FL4 where
   iso e h := FL4.of_mulEquiv' e h

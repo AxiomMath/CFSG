@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmhLocal
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmeLang
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmhConj
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -59,7 +60,7 @@ theorem u3C1GmhNArgInput_of_trans (hT : U3C1GmhTransInput) :
   have heT₁ : e ∈ normalizer (szT₁ L T : Set G) := hS.cartan.le_normalizer heD
   have heA : e ∈ normalizer (A : Set G) := hW.gmh_mem_normalizer_A heU₁ hev
   have heF : e ∈ normalizer (F : Set G) :=
-    gmh_mem_normalizer_of_conj_mem fun a ha => hW.gmh_conj_mem_F heU₁ hev ha
+    mem_normalizer_of_forall fun a ha => hW.gmh_conj_mem_F heU₁ hev ha
   have hefix : ∀ a ∈ A₁, e * a * e⁻¹ = a → a = 1 := by
     intro a ha hea
     refine h.gmh_eq_one_of_conj_eq hS2 hetr ha ?_
@@ -68,7 +69,7 @@ theorem u3C1GmhNArgInput_of_trans (hT : U3C1GmhTransInput) :
   obtain ⟨y, hyU, hyF, hyN, hy⟩ := hW.gmh_exists_comm_sq_ne heT₁ hev hefix
   set Pn : Subgroup G := (U₁ ⊓ centralizer (F : Set G)) ⊓ normalizer (A : Set G) with hPn
   have hFP : F ≤ Pn := fun a ha => mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp ha).1,
-    mem_centralizer_iff.mpr fun b hb => hW.F_comm hb ha⟩, Subgroup.le_normalizer (mem_sup_left ha)⟩
+    mem_centralizer_iff.mpr fun b hb => hW.F_comm hb ha⟩, Subgroup.le_normalizer (Subgroup.mem_sup_left ha)⟩
   have hPsq : ∀ x ∈ Pn, x ^ 2 ∈ A₁ := by
     obtain ⟨K, _, _, _, v, μ, hK, hcK, hμ⟩ := hS.exists_coords
     intro x hx
@@ -78,20 +79,20 @@ theorem u3C1GmhNArgInput_of_trans (hT : U3C1GmhTransInput) :
     obtain ⟨u, hu, huF, hua⟩ := hT G L f t T R₂ D d V U U₁ w s P hW a ha
     have huC : u ∈ centralizer (F : Set G) := mem_centralizer_iff.mpr huF
     refine ⟨u, mem_inf.mpr ⟨mem_inf.mpr ⟨hu, huC⟩, ?_⟩, hua⟩
-    apply gmh_mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨b, hb, h1 | h1⟩ := hAmem x hx <;> rw [h1]
     · rw [← huF b hb, mul_inv_cancel_right]
-      exact mem_sup_left hb
+      exact Subgroup.mem_sup_left hb
     · rw [show u * (b * (t * w)) * u⁻¹ = (u * b * u⁻¹) * (u * (t * w) * u⁻¹) by group, hua,
         ← huF b hb, mul_inv_cancel_right]
-      exact mul_mem (mem_sup_left hb) (mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left hb) (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers _)))
   set R := (swapS₂ P U T ⊓ centralizer ({t * w} : Set G)) ⊓ centralizer (A : Set G) with hR
   have hRsyl : IsSylowOf 2 R (centralizer (A : Set G)) := hW.gmh_isSylowOf_centralizer he
   have hRcard : Nat.card R ≤ 2 * Nat.card A :=
     (Subgroup.card_le_of_le (inf_le_inf_right _ inf_le_left)).trans hW.gmh_card_centralizer_le
   have heP : e ∈ normalizer (Pn : Set G) := by
-    apply gmh_mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hx1, hxA⟩ := mem_inf.mp hx
     obtain ⟨hxU, hxF⟩ := mem_inf.mp hx1

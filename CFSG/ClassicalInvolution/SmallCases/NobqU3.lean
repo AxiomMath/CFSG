@@ -225,7 +225,7 @@ theorem isCyclic_outer_unitaryPSU_of_gcd_eq_one {ℓ f : ℕ} {K : Type} [Field 
     rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff]
     exact hDI hxD
   have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic h.prime K h.card).2
-  have hcycT : IsCyclic (Outer T) := isCyclic_of_injective_hom ψ hψ
+  have hcycT : IsCyclic (Outer T) := isCyclic_of_injective ψ hψ
   exact isCyclic_of_surjective (equivalence eT).toMonoidHom (equivalence eT).surjective
 
 end Outer

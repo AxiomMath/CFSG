@@ -25,11 +25,6 @@ theorem mem_rootGroup {S : Sylow 2 P} {z : P} :
   · rintro ⟨hz, hc⟩
     exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (hc g.1 g.2), rfl⟩
 
-theorem mem_smul_sylow {g : P} {S : Sylow 2 P} {z : P} :
-    z ∈ ((g • S : Sylow 2 P) : Subgroup P) ↔ g⁻¹ * z * g ∈ (S : Subgroup P) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 theorem rootGroup_smul (g : P) (S : Sylow 2 P) :
     rootGroup (g • S) = conjSubgroup g (rootGroup S) := by
   ext z

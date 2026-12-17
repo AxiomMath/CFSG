@@ -39,19 +39,6 @@ public section
 
 namespace CFSG.TwoRankLowerBound.Helpers
 
-theorem mem_zpowers_of_injective_iff {source target : Type*} [Group source] [Group target]
-    (homomorphism : source →* target) (hinjective : Function.Injective homomorphism)
-    (element root : source) :
-    homomorphism element ∈ Subgroup.zpowers (homomorphism root) ↔
-      element ∈ Subgroup.zpowers root := by
-  simp only [Subgroup.mem_zpowers_iff]
-  constructor
-  · intro hroot
-    obtain ⟨exponent, hexponent⟩ := Subgroup.mem_zpowers_iff.mp hroot
-    exact ⟨exponent, hinjective (by simpa only [map_zpow] using hexponent)⟩
-  · rintro ⟨exponent, rfl⟩
-    exact ⟨exponent, (map_zpow homomorphism root exponent).symm⟩
-
 theorem odd_kernel_root_projection_iff {G : Type*} [Group G] [Finite G]
     (complement : Subgroup G) (htwo : IsPGroup 2 complement)
     (projection : G →* complement)

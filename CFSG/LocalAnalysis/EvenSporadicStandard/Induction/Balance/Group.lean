@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Balance
 
 open Subgroup
-
-theorem eq_of_card_two {P : Type*} [Group P] (hP : Nat.card P = 2) {a b : P} (ha : a ≠ 1)
-    (hb : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : P)).1 hP
-  exact (hy a ha).trans (hy b hb).symm
 
 theorem normalizer_le_centralizer_of_card_two {G : Type*} [Group G] (P : Sylow 2 G)
     (hP : Nat.card (P : Subgroup G) = 2) :
@@ -31,7 +27,7 @@ theorem normalizer_le_centralizer_of_card_two {G : Type*} [Group G] (P : Sylow 2
   have h2 : (⟨x, hx⟩ : (P : Subgroup G)) ≠ 1 := by
     intro h
     exact hx1 (congrArg Subtype.val h)
-  have := congrArg Subtype.val (eq_of_card_two hP h1 h2)
+  have := congrArg Subtype.val (eq_of_ne_one_of_card_two hP h1 h2)
   simp only at this
   calc x * g = (g * x * g⁻¹) * g := by rw [this]
     _ = g * x := by group
@@ -82,13 +78,13 @@ theorem eq_zpowers_of_oddCore_eq_bot {G : Type} [Group G] [Finite G] (hO : CFSG.
   have hodd : Odd (Nat.card K) :=
     Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 (MonoidHom.not_dvd_card_ker_transferSylow P hN))
   have hKle : K ≤ CFSG.pPrimeCore 2 D := by
-    rw [← EvenSporadicStandard.Solomon78.oddCore_eq_pPrimeCore_two']
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact le_sSup ⟨inferInstance, hodd⟩
   have hKbot : K = ⊥ := by
     have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal
       (Subgroup.Normal.isSubnormal ‹D.Normal›)
     have h2' : K.map D.subtype ≤ CFSG.pPrimeCore 2 G := (Subgroup.map_mono hKle).trans h1
-    rw [← EvenSporadicStandard.Solomon78.oddCore_eq_pPrimeCore_two', hO, le_bot_iff] at h2'
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, hO, le_bot_iff] at h2'
     exact (Subgroup.map_eq_bot_iff_of_injective _ D.subtype_injective).1 h2'
   rw [hKbot] at hcompl
   have hPtop : (P : Subgroup D) = ⊤ := isComplement'_bot_left.1 hcompl

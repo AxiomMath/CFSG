@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -125,8 +128,8 @@ theorem not_inner_quot_E6_row (hset : StandardSetting G L) {f : ℕ} (hf : 2 ≤
     (htM : t ∈ normalizer (M : Set G)) :
     normalizerQuotMulAut eM ⟨t, htM⟩ ∉
       (MulAut.conj : adjointGroup .E6 K₂ →* MulAut (adjointGroup .E6 K₂)).range := by
-  have := finite_of_natCard_eq_two_pow hK₂
-  have := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   rintro ⟨c, hc⟩
   set β := M.normalizerMonoidHom ⟨t, htM⟩ with hβdef
   have hβ : ∀ m : M, ((β m : M) : G) = t * m * t⁻¹ := fun m =>
@@ -174,7 +177,7 @@ theorem not_inner_quot_E6_row (hset : StandardSetting G L) {f : ℕ} (hf : 2 ≤
       obtain ⟨w₀, hw₀2, hw₀m⟩ := E6Pilot.exists_sq_eq_one_mul_inv_mem_center hZ hm₀2
       refine ⟨w₀, hw₀2, fun hw₀Z => ?_, fun x _ => hcentral x⟩
       have h1 : (QuotientGroup.mk w₀ : M ⧸ center M) = 1 := (QuotientGroup.eq_one_iff _).2 hw₀Z
-      rw [E6Pilot.mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
+      rw [mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
       have hu1 : u = 1 := by rw [← eM.apply_symm_apply u, h1, map_one]
       rw [hu1, orderOf_one] at hu
       exact absurd hu (by norm_num)
@@ -206,7 +209,7 @@ theorem not_inner_quot_E6_row (hset : StandardSetting G L) {f : ℕ} (hf : 2 ≤
     obtain ⟨m', hm'w, hm'm⟩ := E6Pilot.exists_commute_of_mk_commute hZ hw'2 hcom
     refine ⟨m', mem_centralizer_singleton_iff.2 hm'w.symm, ?_⟩
     simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, MulEquiv.coe_toMonoidHom]
-    rw [E6Pilot.mk_eq_of_mul_inv_mem_center hm'm, hq₁]
+    rw [mk_eq_of_mul_inv_mem_center hm'm, hq₁]
   have hleG : (centralizer ({w'} : Set M)).map M.subtype ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     have hxw := mem_centralizer_singleton_iff.1 hx
@@ -231,9 +234,9 @@ theorem false_of_field_or_graphField_E6_quot (hset : StandardSetting G L) {f : �
     {ε : ℕ} (hε : ε < 2) {φ : MulAut (adjointGroup TwistTag.E6.tag K₂)}
     (hφ : φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ =
       diagramConjAut TwistTag.E6 K₂ ^ ε * entrywiseAdjointAut TwistTag.E6.tag σ) : False := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₂
-  have := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have hf := one_le_of_natCard_eq_two_pow hK₂
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   obtain ⟨-, -, -, -, -, hfield⟩ :=
@@ -336,9 +339,9 @@ theorem inf_centralizer_eq_or_xi_E6_quot (hset : StandardSetting G L) {f : ℕ} 
         ∃ (hx : pinnedX TwistTag.E6.tag K₂ e6HighestRoot 1 ∈ adjointGroup TwistTag.E6.tag K₂)
           (φ : MulAut (adjointGroup TwistTag.E6.tag K₂)),
           φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ = MulAut.conj ⟨_, hx⟩ * η := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₂
-  have := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   have hα2 : normalizerQuotMulAut eM ⟨t, htM⟩ ^ 2 = 1 :=
     E6Pilot.normalizerQuotMulAut_sq_eq_one eM ht htM
@@ -396,11 +399,11 @@ theorem inf_centralizer_eq_or_xi_twistedE6_quot (hset : StandardSetting G L) {f 
         (∀ h : graphFixedRootGroup TwistTag.E6 K₂ σ, (η h : ModGL TwistTag.E6.tag K₂) =
           diagramMap TwistTag.E6 K₂ * h * (diagramMap TwistTag.E6 K₂)⁻¹) ∧
         φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ = MulAut.conj ⟨_, hx⟩ * η := by
-  have := finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have hf : 1 ≤ f := one_le_of_natCard_eq_two_pow hK
   have hK₂' : Nat.card K₂ = 2 ^ (2 * f) := by rw [hK₂, ← pow_mul, mul_comm]
-  have := charP_two_of_natCard_eq_two_pow hK₂'
-  have : Finite K₂ := finite_of_natCard_eq_two_pow hK₂'
+  have := charTwo_of_natCard_eq_two_pow hK₂'
+  have : Finite K₂ := finite_of_card_eq_two_pow hK₂'
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   have hσσ := TwistedE6Pilot.apply_apply_eq hK₂ hσ
   rcases (TwistedE6Pilot.conj_etaAut_or_xiAut_of_outer hf hK₂ σ hσ).1 _

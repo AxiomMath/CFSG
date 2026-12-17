@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.TInvThree
 public import CFSG.Walter.ReeOrder.JT.Section7E
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -11,24 +12,6 @@ open scoped MatrixGroups
 open CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.LieType.Steinberg
 
 namespace CFSG.GH74.Generic.S1
-
-theorem isQuasisimple_range_of_ker {Q X : Type*} [Group Q] [Group X] (hQ : IsQuasisimple Q)
-    (θ : Q →* X) (hker : θ.ker ≤ Subgroup.center Q) : IsQuasisimple θ.range := by
-  refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hQ
-    (θ.rangeRestrict_surjective) ?_
-  by_contra hcon
-  push Not at hcon
-  have hall : ∀ k : Q, k ∈ Subgroup.center Q := fun k => hker (by
-    rw [MonoidHom.mem_ker]
-    have := hcon k
-    exact congrArg Subtype.val this)
-  obtain ⟨a, b, hab⟩ := hQ.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact (Subgroup.mem_center_iff.1 (hall a') b').symm
 
 theorem quasisimple_range_center_odd {Q X : Type} [Group Q] [Finite Q] [Group X] (hQ : IsQuasisimple Q)
     (hodd : Odd (Nat.card (Subgroup.center Q))) (θ : Q →* X) (hker : θ.ker ≤ Subgroup.center Q) :
@@ -117,7 +100,7 @@ theorem lin_pair_UV_solvable (h3 : Nat.card F = 3) {X : Type} [Group X] {W U V :
     rw [CFSG.OrderReductions.LinearOrders.card_specialLinear F 2 (by norm_num), h3]
     decide
   have hSL2 : Group.IsSolvable SL(2, F) :=
-    CFSG.Walter.JT.isSolvable_of_card_eq_two_pow_mul_three_pow hcard
+    QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three hcard
   have hq : ∀ {i : ℕ} (hi : i + 2 ≤ 3) (T : Subgroup X),
       ((blockSL F 3 2 i hi).range.map (MulAut.conj c⁻¹).toMonoidHom).map θ = T →
         Group.IsSolvable T := by

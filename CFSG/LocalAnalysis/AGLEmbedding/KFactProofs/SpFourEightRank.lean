@@ -8,6 +8,12 @@ import CFSG.LieType.Classical.SteinbergBLSymplectic
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -25,7 +31,7 @@ theorem card_le_three_of_elemAbelian_sl2 {K : Type} [Field K] [Finite K] [CharP 
   let π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
   have hπ : Function.Injective π := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk',
-      center_specialLinearGroup_fin_two_eq_bot]
+      ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   set E' : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := E.map π with hE'
   have hcard : Nat.card E' = Nat.card E := Subgroup.card_map_of_injective hπ
   have hE'p : ∀ c ∈ E', c ^ 3 = 1 := by
@@ -55,21 +61,6 @@ theorem card_le_three_of_elemAbelian_sl2 {K : Type} [Field K] [Finite K] [CharP 
 
 
 section Sylow
-
-theorem exists_conj_map_le_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p G) {E : Subgroup G} (hE : IsPGroup p E) :
-    ∃ c : G, E.map (MulAut.conj c).toMonoidHom ≤ (P : Subgroup G) := by
-  obtain ⟨Q, hEQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  refine ⟨g⁻¹, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have hxQ : x ∈ ((g • P : Sylow p G) : Subgroup G) := by rw [hg]; exact hEQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  rw [MulAut.smul_def, MulAut.conj_apply] at hsx
-  have : (MulAut.conj g⁻¹).toMonoidHom x = s := by
-    rw [← hsx]; simp; group
-  rw [this]; exact hs
 
 end Sylow
 
@@ -132,13 +123,6 @@ theorem sl2Pair_injective : Function.Injective (sl2Pair K) := by
   rfl
 
 
-theorem isElemAbelian_of_forall {G : Type*} [Group G] {p : ℕ} (E : Subgroup G)
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hp : ∀ a ∈ E, a ^ p = 1) : IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem elemAbelian_comm {G : Type*} [Group G] {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
 theorem mk_statedSp_injective [CharP K 2] :
     Function.Injective (QuotientGroup.mk'
       ((StatedScalars (Fin 2 ⊕ Fin 2) K).subgroupOf (StatedSp 2 K))) := by
@@ -188,7 +172,7 @@ theorem card_le_nine_of_elemAbelian_statedProj_sp {K : Type} [Field K] [Finite K
   have hEp : IsPGroup 3 E := fun g => ⟨1, by
     apply Subtype.ext
     simpa using hE.2 g g.2⟩
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow Q hEp
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow Q hEp
   set E₂ := E.map (MulAut.conj c).toMonoidHom with hE₂
   have hE₂card : Nat.card E₂ = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj c).injective
@@ -196,7 +180,7 @@ theorem card_le_nine_of_elemAbelian_statedProj_sp {K : Type} [Field K] [Finite K
   have hE₂comm : ∀ x ∈ E₂, ∀ y ∈ E₂, x * y = y * x := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, elemAbelian_comm hE ha hb]
+    rw [← map_mul, ← map_mul, IsElemAbelian.comm hE ha hb]
   have hE₂exp : ∀ x ∈ E₂, x ^ 3 = 1 := by
     rintro _ ⟨a, ha, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, ← map_pow, hE.2 a ha, map_one]
@@ -262,7 +246,7 @@ theorem card_le_nine_of_elemAbelian_spFourEight {L : Type} [Group L] [Finite L]
     refine isElemAbelian_of_forall _ ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, elemAbelian_comm hE ha hb]
+      rw [← map_mul, ← map_mul, IsElemAbelian.comm hE ha hb]
     · rintro _ ⟨a, ha, rfl⟩
       rw [MulEquiv.coe_toMonoidHom, ← map_pow, hE.2 a ha, map_one]
   have := card_le_nine_of_elemAbelian_statedProj_sp hK8 hcard hE'
@@ -277,7 +261,7 @@ theorem jStarResidualSp48Three : JStarResidualSp48Three := by
   have h4 : 3 ^ 4 ∣ Nat.card L := by rw [hcard]; decide
   have hnc : ∃ a b : L, a * b ≠ b * a :=
     nonabelian_of_simple_of_sq_dvd Nat.prime_three ((pow_dvd_pow 3 (by norm_num : 2 ≤ 4)).trans h4)
-  exact not_jStarElimData_three_three_of_rank (center_bot_of_simple_nonab hnc) h4
+  exact not_jStarElimData_three_three_of_rank (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc) h4
     fun E hE => card_le_nine_of_elemAbelian_spFourEight ⟨q, hq2, hq3, hdq⟩ e hE
 
 end CFSG.AGLEmbedding

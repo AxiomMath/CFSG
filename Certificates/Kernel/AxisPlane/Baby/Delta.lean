@@ -4,6 +4,7 @@ public import Certificates.Kernel.AxisPlane.Baby.DeltaData
 public import CFSG.Monster.AxisCount.BabyShort
 import CFSG.Monster.AxisCount.CoverLetters
 import CFSG.Monster.B.Short.ShortStab
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
 
 public section
 
@@ -70,16 +71,11 @@ theorem dec_12288 : dec 12288 = ellCls 12 + ellCls 13 := by
   have e : (12288 : ℕ) = 2 ^ ((12 : Fin 24) : ℕ) ^^^ 2 ^ ((13 : Fin 24) : ℕ) := rfl
   rw [e, dec_xor, dec_two_pow, dec_two_pow]
 
-theorem two_add_self (x : L2) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
 theorem condD_of_mem {x : L2} (hx : x ∈ babyDelta) {u : ℕ} (hu : u < 2 ^ 24)
     (hux : dec u = x + uStarCls) : condD u = true := by
   obtain ⟨⟨hx0, hq, hns⟩, hs⟩ := hx
   have hxe : x = dec u + dec 12288 := by
-    rw [hux, add_assoc, uStarCls, two_add_self, add_zero]
+    rw [hux, add_assoc, uStarCls, SpinLattice.add_self', add_zero]
   have hus : dec u ∈ shortSet := by rw [hux]; exact hs
   have hq1 : qL (dec u) = 0 := shortSet_subset_singular hus
   have hq2 : qL (dec 12288) = 0 := shortSet_subset_singular uStarCls_mem_shortSet
@@ -90,7 +86,7 @@ theorem condD_of_mem {x : L2} (hx : x ∈ babyDelta) {u : ℕ} (hu : u < 2 ^ 24)
     · rfl
     · rw [Nat.beq_eq] at h
       subst h
-      exact (hx0 (by rw [hxe, two_add_self])).elim
+      exact (hx0 (by rw [hxe, SpinLattice.add_self'])).elim
   · rw [Nat.beq_eq]
     apply parity_of
     have hpol := CFSG.Monster.B.Short.qL_add (dec u) (dec 12288)
@@ -106,13 +102,6 @@ theorem condD_of_mem {x : L2} (hx : x ∈ babyDelta) {u : ℕ} (hu : u < 2 ^ 24)
         rw [hxe]
         exact dec_xor u 12288
       exact (hns (by rw [← e]; exact h1)).elim
-
-theorem sumN_eq_sum (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n + sumN n f = _
-    rw [ih, Finset.sum_range_succ, Nat.add_comm]
 
 theorem sumN_add (f : ℕ → ℕ) (a : ℕ) : ∀ b, sumN (a + b) f = sumN a f + sumN b (fun j => f (a + j))
   | 0 => rfl
@@ -144,11 +133,11 @@ theorem card_pass : ((Finset.range 98280).filter fun i =>
     rw [e, sumN_chunks indD 1890 52]
     have e2 : sumN 52 (fun c => sumN 1890 (fun j => indD (Nat.add (Nat.mul c 1890) j))) =
         sumN 52 (fun c => fget PC c 12) := by
-      rw [sumN_eq_sum, sumN_eq_sum]
+      rw [CFSG.KC.GmsPath.sumN_eq, CFSG.KC.GmsPath.sumN_eq]
       exact Finset.sum_congr rfl fun c hc => cntC_eq (Finset.mem_range.1 hc)
     rw [e2]
     exact Nat.eq_of_beq_eq_true total
-  rw [sumN_eq_sum] at h1
+  rw [CFSG.KC.GmsPath.sumN_eq] at h1
   rw [Finset.card_filter, ← h1]
   refine Finset.sum_congr rfl fun i _ => ?_
   unfold indD
@@ -170,7 +159,7 @@ theorem babyDelta_ncard_le : babyDelta.ncard ≤ 46575 := by
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq]
       exact ⟨hi, by rw [hiu]; exact condD_of_mem hx hu hux⟩
     · change dec u + uStarCls = x
-      rw [hux, add_assoc, two_add_self, add_zero]
+      rw [hux, add_assoc, SpinLattice.add_self', add_zero]
   have hfin : ((fun y => y + uStarCls) '' (dec '' (S : Set ℕ))).Finite :=
     ((S.finite_toSet.image _).image _)
   calc babyDelta.ncard ≤ ((fun y => y + uStarCls) '' (dec '' (S : Set ℕ))).ncard :=

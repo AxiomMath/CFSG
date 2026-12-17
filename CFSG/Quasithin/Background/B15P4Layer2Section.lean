@@ -216,7 +216,7 @@ theorem false_of_irreducible_diag [CharP k 2] [Finite V]
         weight (MonoidHom.id (↥(⊤ : Submodule k V) ≃ₗ[k] ↥(⊤ : Submodule k V))) BI := by
       show weight ((MonoidHom.id (↥(⊤ : Submodule k V) ≃ₗ[k] ↥(⊤ : Submodule k V))).comp
         BI.subtype) ⊤ = _
-      rw [weight_comp_subtype, map_subtype_top]
+      rw [weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     have hZ' : ∀ x : ↥BI, ∀ z ∈ fixIn H ⊤, ρ' x z ∈ fixIn H ⊤ := by
       rintro ⟨_, a, rfl⟩ z hz
       exact fixIn_invariant hBH hinvB a z hz

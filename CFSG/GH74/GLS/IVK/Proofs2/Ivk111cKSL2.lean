@@ -11,13 +11,6 @@ open Mix11cN Mix11cK CFSG.Assembly.LowTwoRank CFSG.GH74.GLS CFSG.GH74.GLS.IVK
 
 namespace Mix11cK
 
-theorem two_ne_zero_of_charP {F : Type} [Field F] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP F p] :
-    (2 : F) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
-
 theorem negOne_ne_one {F : Type} [Field F] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP F p] :
     T2.negOne F ≠ 1 := by
   intro h

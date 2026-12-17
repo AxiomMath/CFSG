@@ -134,3 +134,26 @@ theorem suzuki_perfect
   exact ⟨h, ⟨h⟩⟩
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecE3
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+variable {a : ℕ} {K : Type} [Field K] [Finite K]
+
+public theorem suzuki_nonabelian (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    ∃ x y : suzukiGroup a K, x * y ≠ y * x := by
+  by_contra hc
+  push Not at hc
+  have hcomm := (suzuki_perfect ha hK).1
+  have hbot : commutator (suzukiGroup a K) = ⊥ := by
+    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
+    exact fun x _ => Subgroup.mem_centralizer_iff.mpr fun y _ => hc y x
+  have h1 : (suzukiSElt a K 0 1 : suzukiGroup a K) = 1 := by
+    have hmem : suzukiSElt a K 0 1 ∈ commutator (suzukiGroup a K) := hcomm ▸ Subgroup.mem_top _
+    rwa [hbot, Subgroup.mem_bot] at hmem
+  rw [← suzukiSElt_zero_zero hK, suzukiSElt_inj] at h1
+  exact one_ne_zero h1.2
+
+end CFSG.Quasithin.Vol2.Ch11.SecE3

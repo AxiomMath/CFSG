@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU5J2Sub
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -115,18 +116,6 @@ theorem card_range_permRep : Nat.card permRep.range = 64 := by
 theorem range_permRep_le : permRep.range ≤ alternatingGroup (Fin 8) := by
   rintro _ ⟨s, rfl⟩
   exact Equiv.Perm.mem_alternatingGroup.2 (sign_permRep s)
-
-theorem card_A8_factorization :
-    (Nat.card (alternatingGroup (Fin 8))).factorization 2 = 6 := by
-  have h1 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [h1, Nat.factorization_def _ Nat.prime_two]
-  have h2 : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h2, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
-  have h3 : multiplicity 2 315 = 0 :=
-    multiplicity_eq_zero_of_not_dvd (by norm_num)
-  omega
 
 @[expose] def imgA8 : Subgroup (alternatingGroup (Fin 8)) :=
   permRep.range.subgroupOf (alternatingGroup (Fin 8))

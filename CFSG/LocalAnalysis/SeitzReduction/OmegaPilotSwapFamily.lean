@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUniquePair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,29 +18,13 @@ section Twist
 
 variable {G : Type*} [Group G] {t : G} {D : Subgroup G}
 
-theorem injective_flip_Ψ (P : SwapParam t D) (h : Function.Injective P.Ψ) :
-    Function.Injective P.flip.Ψ := by
-  rintro ⟨x, y⟩ ⟨x', y'⟩ hxy
-  rw [P.flip_Ψ, P.flip_Ψ] at hxy
-  have h1 := h hxy
-  simp only [Prod.mk.injEq] at h1
-  rw [h1.1, h1.2]
-
-theorem range_flip_Ψ (P : SwapParam t D) : P.flip.Ψ.range = P.Ψ.range := by
-  ext z
-  constructor
-  · rintro ⟨⟨x, y⟩, rfl⟩
-    exact ⟨(y, x), (P.flip_Ψ x y).symm⟩
-  · rintro ⟨⟨x, y⟩, rfl⟩
-    exact ⟨(y, x), P.flip_Ψ y x⟩
-
 theorem injective_twist_Ψ (s : ℤˣ) (P : SwapParam t D) (h : Function.Injective P.Ψ) :
     Function.Injective (P.twist s).Ψ := by
   classical
   unfold SwapParam.twist
   split_ifs
   · exact h
-  · exact injective_flip_Ψ P h
+  · exact E8Pilot.swapParam_flip_injective P h
 
 theorem range_twist_Ψ (s : ℤˣ) (P : SwapParam t D) :
     (P.twist s).Ψ.range = P.Ψ.range := by
@@ -47,7 +32,7 @@ theorem range_twist_Ψ (s : ℤˣ) (P : SwapParam t D) :
   unfold SwapParam.twist
   split_ifs
   · rfl
-  · exact range_flip_Ψ P
+  · exact E8Pilot.swapParam_flip_range P
 
 end Twist
 
@@ -105,11 +90,6 @@ theorem fst_mono_of_le {D : Subgroup G} (P : SwapParam t D) {A B : Subgroup G}
     (h : A ≤ B) : P.fst A ≤ P.fst B :=
   Subgroup.map_mono (Subgroup.comap_mono h)
 
-theorem le_centralizer_sup_of_le {H A B : Subgroup G} (hA : H ≤ centralizer (A : Set G))
-    (hB : H ≤ centralizer (B : Set G)) : H ≤ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← le_centralizer_iff] at hA hB ⊢
-  exact sup_le hA hB
-
 theorem map_conj_sup_le_centralizer {A B F : Subgroup G}
     (hA : A.map (MulAut.conj t).toMonoidHom ≤ centralizer (F : Set G))
     (hB : B.map (MulAut.conj t).toMonoidHom ≤ centralizer (F : Set G)) :
@@ -150,14 +130,14 @@ theorem swapFactors_of_coherent {ι : Type*} {D : ι → Subgroup G} (P : ∀ a,
     refine le_trans (map_mono hFb) (map_conj_sup_le_centralizer ?_ ?_)
     ·
       refine le_trans ?_ (centralizer_le hFa)
-      refine le_centralizer_sup_of_le ?_ ?_
+      refine Subgroup.le_centralizer_sup_of_le_centralizers ?_ ?_
       · rw [hba, hfst a b hab]
         exact (P a).map_conj_fst_le_centralizer (O a b) (O a b)
       · rw [hba, hfst a b hab]
         exact (P a).map_conj_fst_le_centralizer (O a c) (O a b)
     ·
       refine le_trans ?_ (centralizer_le hFa)
-      refine le_centralizer_sup_of_le ?_ ?_
+      refine Subgroup.le_centralizer_sup_of_le_centralizers ?_ ?_
       · rw [← hfst a b hab]
         exact (P b).map_conj_fst_le_centralizer (O a b) (O b c)
       · rw [← hfst b c (Ne.symm hcb), ← hfst a c (Ne.symm hca)]
@@ -200,7 +180,7 @@ theorem false_of_swapParam_family (hset : SeitzSetting G L) (hOut : Group.IsSolv
       x ∈ perfectCore (D o ⊓ centralizer (X l : Set G)) ∧
       x ∈ perfectCore (D k ⊓ centralizer (X l : Set G))) : False := by
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hL := SeitzQ2.isSimpleGroup_of_seitzSetting hset
   set O : ι → ι → Subgroup G := fun a b => perfectCore (D a ⊓ centralizer (X b : Set G)) with hOdef
   have hOD : ∀ a b, O a b ≤ D a := fun a b => (perfectCore_le _).trans inf_le_left
@@ -321,7 +301,7 @@ theorem false_of_swapParam_pieces (hset : SeitzSetting G L) (hOut : Group.IsSolv
       apply le_antisymm
       · refine CFSG.Quasithin.perfectCore_mono (le_inf (inf_le_left.trans (hDL a)) ?_)
         rw [← hXY]
-        exact le_centralizer_sup_of_le (inf_le_left.trans (hDX a)) inf_le_right
+        exact Subgroup.le_centralizer_sup_of_le_centralizers (inf_le_left.trans (hDX a)) inf_le_right
       · refine CFSG.Quasithin.le_perfectCore_of_perfect (le_inf (hOSD j a (hν j)) ?_) (hOSperf j)
         exact (hOSle j).trans (inf_le_right.trans (centralizer_le hYX))
     rw [← hXY, (Ψ' a).centralizerPerfectCore_sup_eq (hinj' a) (hrange' a) hY, hcore]

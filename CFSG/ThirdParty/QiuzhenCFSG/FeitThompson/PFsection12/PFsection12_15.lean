@@ -20,6 +20,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 namespace CFSG
 end CFSG
@@ -245,18 +246,6 @@ private theorem theorem_12_15_supporting_typeI_not_conjugate
   simpa [Section8.a1Set, hwz] using
     (show z ∈ section16NonidentityElements (NF : Set G) from ⟨by simpa [hwz] using hwNF, _hzne⟩)
 
-private theorem theorem_12_15_subgroupRestriction_isVirtualCharacter
-    {G : Type u} [Group G] [Finite G]
-    (J : Subgroup G) {phi : Section1.ClassFunction G}
-    (hphi : Theory.Character.IsVirtualCharacter phi) :
-    Theory.Character.IsVirtualCharacter (Section1.subgroupRestriction J phi) := by
-  classical
-  rcases hphi with ⟨r, m, n, rho, rfl⟩
-  refine ⟨r, m, n, fun i => (rho i).comp J.subtype, ?_⟩
-  ext j
-  simp [Theory.Character.virtualCharacterOfRepresentations,
-    Section1.subgroupRestriction, Representation.character]
-
 private theorem theorem_12_15_virtualCharacter_value_isIntegral
     {G : Type u} [Group G] [Finite G]
     {phi : Section1.ClassFunction G}
@@ -284,11 +273,11 @@ private theorem theorem_12_15_value_isRational_of_constant_on_subgroup_complemen
   classical
   let : Fintype K := Fintype.ofFinite K
   let : Fintype K' := Fintype.ofFinite K'
-  have hresK := theorem_12_15_subgroupRestriction_isVirtualCharacter K hpsi
-  have hresK' := theorem_12_15_subgroupRestriction_isVirtualCharacter K' hpsi
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hresK
+  have hresK := Section4.isVirtualCharacter_subgroupRestriction_pf43 K hpsi
+  have hresK' := Section4.isVirtualCharacter_subgroupRestriction_pf43 K' hpsi
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hresK
       (Section3.isVirtualCharacter_principalCharacter (G := K)) with ⟨m, hm⟩
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hresK'
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hresK'
       (Section3.isVirtualCharacter_principalCharacter (G := K')) with ⟨n, hn⟩
   have hmraw :
       (Nat.card K : ℂ)⁻¹ * ∑ z : K, psi (z : G) = (m : ℂ) := by
@@ -588,13 +577,13 @@ public theorem theorem_12_15_result_source_leaf
     exact _hExt.2.1 χ (Section5.integerSpan_of_mem S _hchiS)
   have hK'K : K' ≤ K := by
     rw [_hK']
-    exact section12_ambientDerivedSubgroup_le
+    exact section15_ambientDerived_le
   refine ⟨hpart1, hpart2, ?_⟩
   intro g hgK hgK'
   have hrat := theorem_12_15_value_isRational_of_constant_on_subgroup_complement
     K K' ψ hpsiVirt hK'K hpart2 g hgK hgK'
   have hint := theorem_12_15_virtualCharacter_value_isIntegral hpsiVirt g
-  rcases Theory.Character.isaacs_lemma_3_2_core hint hrat with ⟨n, hn⟩
+  rcases isaacs_lemma_3_2_core hint hrat with ⟨n, hn⟩
   exact ⟨n, hn.symm⟩
 
 /-- Peterfalvi `(12.15)`.

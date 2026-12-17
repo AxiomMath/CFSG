@@ -76,7 +76,7 @@ theorem fixedSpBlockAt_of_native_PSp_two_of_jRow_III
     exact hε.2.2.2.1
   have hZ : Subgroup.center (ggU .PSp n 1).K = ⊥ := by
     change Subgroup.center (StatedSp n (GaloisField 2 1)) = ⊥
-    exact CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n
+    exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n
   have hφinj : Function.Injective φ :=
     (MonoidHom.ker_eq_bot_iff φ).mp (le_antisymm (hφk.trans hZ.le) bot_le)
   let φK : (ggU .PSp n 1).K →* K := φ.codRestrict K fun x => by

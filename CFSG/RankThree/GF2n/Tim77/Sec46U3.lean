@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec41
 public import CFSG.Timmesfeld.Bridge.OddLocalCommonBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
+import CFSG.Goldschmidt.Steps.G55
 
 public section
 
@@ -20,7 +21,7 @@ theorem mem_invComm {L : Type} [Group L] {x y : L} (hy : orderOf y = 2) (hc : Co
 theorem invComm_sq {L : Type} [Group L] [Finite L] (hB : IsBenderGroup L) {x : L}
     (hx : orderOf x = 2) : ∀ y ∈ invComm x, y * y = 1 := by
   have hel : CFSG.Open.IsElemAbelian 2 (invComm x) := by
-    apply sec41_isElemAbelian_closure
+    apply PartTwo.Sec21.Hering214.isElemAbelian_closure_of_comm_sq
     · rintro y ⟨hy2, hyx⟩ y' ⟨hy2', hy'x⟩
       exact (CFSG.Timmesfeld.Bridge.OddLocal.IsBenderGroup.commute_trans hB hy2 hx hy2' hyx
         hy'x.symm).eq
@@ -28,7 +29,7 @@ theorem invComm_sq {L : Type} [Group L] [Finite L] (hB : IsBenderGroup L) {x : L
       rw [← sq, ← hy2]
       exact pow_orderOf_eq_one y
   intro y hy
-  exact sec41_invol hel hy
+  exact ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hel hy
 
 theorem invComm_conj {L : Type} [Group L] (g x : L) :
     invComm (g * x * g⁻¹) = (invComm x).map (MulAut.conj g).toMonoidHom := by

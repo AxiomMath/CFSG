@@ -33,7 +33,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -42,10 +41,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -68,7 +64,7 @@ private theorem ggPA2_cast_card_eq_zero (K : Type) [Field K] [Finite K] :
     ((Nat.card K : ℕ) : AlgebraicClosure K) = 0 := by
   have : Fintype K := Fintype.ofFinite K
   rw [← map_natCast (algebraMap K (AlgebraicClosure K)), Nat.card_eq_fintype_card,
-    FiniteField.cast_card_eq_zero K, map_zero]
+    Nat.cast_card_eq_zero K, map_zero]
 
 private theorem ggPA2_not_dvd_card (K : Type) [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card K := by

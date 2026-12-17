@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapFactors
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapGen
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 

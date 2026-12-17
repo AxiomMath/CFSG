@@ -90,7 +90,7 @@ theorem nsBarInput_holds {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop}
       exact Subgroup.map_mono
         (ggAutomizer_mono Bs (le_of_ggNbr hL hconf.1 hconf.2.2 hpJ q.2))
   have hJr : ∃ r ∈ AJ, GGLinRefl r :=
-    nsBar_hJr (p := p) (Bs := Bs) (J := J) ι hp2
+    bar_hJr (p := p) (Bs := Bs) (J := J) ι hp2
       (hJA2 G p B Bs x L D J 𝒦 hcfg0)
   have hfix : ggLinFix (Ag : Set (V ≃ₗ[ZMod p] V)) = ⊥ := by
     change ggLinFix ((nsBar_A p B Bs x L D J ι : Subgroup (V ≃ₗ[ZMod p] V)) :

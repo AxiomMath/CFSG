@@ -23,12 +23,12 @@ theorem orbitClosure_subgroupOf_of_le {H Q T : Subgroup G} (hTH : T ≤ H)
     rw [CFSG.subgroupOf_iSup (fun (_ : t ∈ T) =>
       Q.map (MulAut.conj t).toMonoidHom) (fun ht => hQt t ht)]
     refine iSup_le fun ht => ?_
-    rw [← CFSG.CGT.PushingUpLit.BHS.Glauberman.subgroupOf_map_conj (⟨t, hTH ht⟩ : ↥H)]
+    rw [← LieType.HighestRoot.map_conj_subgroupOf (⟨t, hTH ht⟩ : ↥H)]
     exact le_iSup₂_of_le (⟨t, hTH ht⟩ : ↥H)
       (Subgroup.mem_subgroupOf.mpr ht) le_rfl
   · refine orbitClosure_le (X := Q.subgroupOf H) (A := T.subgroupOf H)
       (L := (orbitClosure Q T).subgroupOf H) fun u hu => ?_
-    rw [CFSG.CGT.PushingUpLit.BHS.Glauberman.subgroupOf_map_conj u]
+    rw [LieType.HighestRoot.map_conj_subgroupOf u]
     exact Subgroup.subgroupOf_mono _
       (le_iSup₂_of_le (u : G) (Subgroup.mem_subgroupOf.mp hu) le_rfl)
 

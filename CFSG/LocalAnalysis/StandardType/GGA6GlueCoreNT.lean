@@ -8,22 +8,16 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3DictPhi
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 import CFSG.LocalAnalysis.StandardType.GGLangAlgebraic
 import CFSG.LocalAnalysis.StandardType.GGA6GlueTransport
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeChar
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE7
 
 public section
 
@@ -115,10 +109,10 @@ private theorem a6core_nontoral_of_steinbergEnd
       S.Γ ⊓ Subgroup.centralizer (A.map c : Set (ModGL Tag.E6 GGL)) := by
     rw [Subgroup.map_inf (⁅ratPoints Φ, ratPoints Φ⁆)
       (Subgroup.centralizer (A : Set (ModGL Tag.E6 GGL))) c (MulAut.conj g⁻¹).injective,
-      hΓmap, a6glue_map_centralizer (MulAut.conj g⁻¹) A, hSDΓ]
+      hΓmap, map_centralizer_mulAut (MulAut.conj g⁻¹) A, hSDΓ]
   have hK' : CFSG.Open.IsComponentOf (K.map c)
       (S.Γ ⊓ Subgroup.centralizer (A.map c : Set (ModGL Tag.E6 GGL))) := by
-    have h := a6glue_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hK
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hK
     rw [hXmap] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).1 h
   have hres := hRC0 GGL 5 S hSAlg (A.map c) hAmap hAel' hAcard' hAnt' (K.map c) hK'
@@ -128,7 +122,7 @@ private theorem a6core_nontoral_of_steinbergEnd
   · left
     have hfield' := hfield
     rw [hSq] at hfield'
-    exact a6glue_ggCompFieldAt_congr hfield' hiso.symm
+    exact NTPlane.rcf_ggCompFieldAt_congr hfield' hiso.symm
   · right
     refine ⟨?_, ?_, ?_⟩
     · have hpow : 2 ^ f = 2 ^ 1 := by

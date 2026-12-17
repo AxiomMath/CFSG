@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSchur
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitAssembly46e
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -51,7 +56,7 @@ theorem nonempty_D_equiv (hs : Setting46e t L 3 4 S w z V i₀ j₀) :
 theorem card_Dstar (hs : Setting46e t L 3 4 S w z V i₀ j₀) (hFC : AutPSL2FieldCentralizerInput)
     (hKC : AutPSL2CentralizerInput) (i j : ℕ) :
     Nat.card ↥(S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) = 8 := by
-  have h1 := relIndex_mul_card
+  have h1 := FeitThompson.relIndex_mul_natCard
     (inf_le_left : S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) ≤ S ⊓ L)
   rw [hs.setup.relIndex_Dstar hFC hKC i j, hs.card_D] at h1
   omega
@@ -89,7 +94,7 @@ theorem exists_x (hs : Setting46e t L 3 4 S w z V i₀ j₀) (hFC : AutPSL2Field
     have h1 : c ∈ (S ⊓ L) ⊓ centralizer ((S ⊓ L : Subgroup X) : Set X) :=
       mem_inf.mpr ⟨hc', Subgroup.mem_centralizer_iff.mpr fun d hd => (hcc d hd).symm⟩
     rw [hσ.center_D] at h1
-    rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order h1 with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hσ.z_order h1 with rfl | rfl
     · exact one_mem _
     · exact hσ.z_mem_Dstar hFC hKC i j
   obtain ⟨x, hxD, hxDs, hx2, -⟩ := L415.exists_involution_not_mem (m := 3) e hDsD hcard hnab hZ

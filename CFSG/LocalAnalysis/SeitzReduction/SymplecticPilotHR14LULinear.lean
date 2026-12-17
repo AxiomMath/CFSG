@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LUBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphField
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaNormal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -21,8 +25,8 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem half_sq_add_two_le {k m : ℕ} (hn : 3 ≤ 2 * k + m) (hn4 : 2 * k + m ≠ 4) :
     ((2 * k + m) / 2) ^ 2 + 2 ≤ k * (k - 1) / 2 + m * (m - 1) / 2 + (k * k + m * k + k * m) := by
-  have ha := LinearPilot.two_mul_choose_two_eq k
-  have hb := LinearPilot.two_mul_choose_two_eq m
+  have ha := two_mul_choose k
+  have hb := two_mul_choose m
   have hk : k * (k - 1) + k = k * k := by
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · rfl
@@ -82,8 +86,8 @@ theorem le_factorization_card_centralizer_GL_two_pow [CharP F 2] {n e : ℕ} (he
   have hGk := LinearPilot.factorization_card_GL_two_pow he hF k
   have hGm := LinearPilot.factorization_card_GL_two_pow he hF m
   rw [Nat.factorization_mul (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
-      (pow_ne_zero _ (by rw [hF]; positivity)), Finsupp.add_apply,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hGk, hGm,
+      (pow_ne_zero _ (by rw [hF]; positivity)), add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hGk, hGm,
     hF, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have harith := half_sq_add_two_le (k := k) (m := m) (by omega) (by omega)
   rw [show 2 * k + m = n by omega] at harith
@@ -109,12 +113,12 @@ theorem le_factorization_card_centralizer_projectiveSL_two_pow [CharP F 2] {n e 
     have h1 := Subgroup.card_dvd_of_le hle
     rw [card_map_of_injective C.subtype_injective] at h1
     exact h1.trans (card_scalars_dvd (by omega))
-  have hodd := LinearPilot.odd_card_sub_one_of_two_pow he hF
+  have hodd := odd_card_sub_one_of_two_pow he hF
   have hker2 : (Nat.card φ.ker).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd fun h2 =>
       (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2.trans hkerdvd))
   have hv : (Nat.card (C.map (proj n F))).factorization 2 = (Nat.card C).factorization 2 := by
-    rw [← hfac, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hfac, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       hker2, zero_add]
   rw [hv, ← LinearPilot.factorization_card_centralizer_toGL he hF (by omega) A]
   exact le_factorization_card_centralizer_GL_two_pow he hF hn hn4 (by rw [← map_mul, hAA, map_one])
@@ -129,12 +133,9 @@ theorem factorization_two_mul_card_statedSp_mul {n f : ℕ} (hn : 1 ≤ n) (hf :
     (hKc : Nat.card K = 2 ^ f) :
     (2 * (Nat.card (StatedSp n K) * f)).factorization 2 = 1 + f * n ^ 2 + f.factorization 2 := by
   rw [Nat.factorization_mul two_ne_zero (mul_ne_zero Nat.card_pos.ne' (by omega)),
-    Finsupp.add_apply, Nat.factorization_mul Nat.card_pos.ne' (by omega), Finsupp.add_apply,
+    add_apply, Nat.factorization_mul Nat.card_pos.ne' (by omega), add_apply,
     Nat.Prime.factorization_self Nat.prime_two, factorization_card_statedSp hn hKc hf]
   ring
-
-theorem dvd_of_dvd_two_pow_mul_of_odd {j a i : ℕ} (hj : Odd j) (h : j ∣ 2 ^ a * i) : j ∣ i :=
-  (Nat.Coprime.pow_right a (Nat.coprime_two_right.2 hj)).dvd_of_dvd_mul_left h
 
 theorem exists_odd_index {n m : ℕ} (hn : 3 ≤ n) (hm : m = 2 * n ∨ m = 2 * n + 1) :
     ∃ j, Odd j ∧ 5 ≤ j ∧ j ≤ m ∧ n < j := by
@@ -146,7 +147,7 @@ theorem not_dvd_two_mul_mul_of_odd {n f a j c : ℕ} (ha : 0 < a) (hj : Odd j) (
     (hfa : 2 * f = 2 ^ c * a) : ∀ i, 1 ≤ i → i ≤ n → ¬ a * j ∣ 2 * f * i := by
   intro i hi hin hdvd
   rw [hfa, show 2 ^ c * a * i = a * (2 ^ c * i) by ring] at hdvd
-  have h1 := dvd_of_dvd_two_pow_mul_of_odd hj (Nat.dvd_of_mul_dvd_mul_left ha hdvd)
+  have h1 := LocalAnalysis.WeakClosure81.Asch6.odd_dvd_of_dvd_two_pow_mul hj (Nat.dvd_of_mul_dvd_mul_left ha hdvd)
   have := Nat.le_of_dvd (by omega) h1
   omega
 
@@ -164,7 +165,7 @@ theorem not_card_centralizer_dvd_of_linear [CharP F 2] {n f m : ℕ} (hn : 3 ≤
   intro hdvd
   have h1 := le_factorization_card_centralizer_projectiveSL_two_pow hf hF (by omega) (by omega) hyy
   rw [show m / 2 = n by omega] at h1
-  have h2 := LinearPilot.factorization_two_le_of_dvd hdvd
+  have h2 := factorization_two_le_of_dvd hdvd
     (mul_ne_zero two_ne_zero (mul_ne_zero Nat.card_pos.ne' (by omega)))
   rw [factorization_two_mul_card_statedSp_mul (by omega) hf hKc] at h2
   have hv : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
@@ -255,14 +256,14 @@ theorem exists_graph_normal_form_of_card_dvd [CharP F 2] {n f m : ℕ} (hn : 3 �
       rw [map_one, mul_one] at hαα hdvd
       by_cases h1 : conjAut m F A = 1
       · rw [h1] at hdvd
-        have htop := LinearPilot.fixedSubgroup_mulAut_conj_eq (1 : projectiveSL m F)
+        have htop := ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer (1 : projectiveSL m F)
         rw [map_one] at htop
         rw [htop] at hdvd
         exact not_card_centralizer_dvd_of_linear hn hf hF hKc hm (one_mul 1) hdvd
       · obtain ⟨y, hy, hyA⟩ :=
           CFSG.ComponentClassification.OutcomeLocal.exists_involution_eq_conjAut
             (by omega) A (by rw [sq, hαα]) h1
-        rw [hyA, LinearPilot.fixedSubgroup_mulAut_conj_eq] at hdvd
+        rw [hyA, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hdvd
         have hyy : y * y = 1 := by rw [← sq, ← hy, pow_orderOf_eq_one]
         exact not_card_centralizer_dvd_of_linear hn hf hF hKc hm hyy hdvd
     · exact not_card_fixedSubgroup_field_dvd_of_linear hn hf hF hKc hm A hρ hαα hdvd
@@ -295,7 +296,7 @@ theorem not_lieModel_PSp_fixedSubgroup_dualAut_one {m f : ℕ} (hf : 1 ≤ f)
     (k := F) hev hm
   rw [← hC] at hch
   have hch' := isCharacteristicP_of_mulEquiv E.symm hch
-  exact CFSG.ComponentClassification.CatLeafProof.not_isPComponent_of_isCharacteristicP hch' ⊤
+  exact ComponentClassification.Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch' ⊤
     (isPComponent_top_of_lieModel_PSp hfix)
 
 end Classes

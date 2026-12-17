@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem outPNice_twistedE6 {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {X : Type} [
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 Nat.prime_two hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, hcube, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two hf1 K hcard σ' hσ'

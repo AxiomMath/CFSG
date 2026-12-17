@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.G18Prop
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.G18Split
 public import CFSG.RankThree.PartOne.KFCL.L4Block
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,11 +72,6 @@ variable {n : ℕ}
 theorem ofAdd_mul_inv_ofAdd {G : Type*} [AddGroup G] (a b : G) :
     Multiplicative.ofAdd a * (Multiplicative.ofAdd b)⁻¹ = Multiplicative.ofAdd (a - b) := by
   rw [← ofAdd_neg, ← ofAdd_add, sub_eq_add_neg]
-
-theorem aut_mul_mul_inv {V : Type*} [CommGroup V] (g : MulAut V) (a b : V) :
-    g (a * b) * (a * b)⁻¹ = (g a * a⁻¹) * (g b * b⁻¹) := by
-  rw [map_mul, mul_inv]
-  exact mul_mul_mul_comm _ _ _ _
 
 variable (n) in
 @[expose] def uSub : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (Fq (2 * n))) where

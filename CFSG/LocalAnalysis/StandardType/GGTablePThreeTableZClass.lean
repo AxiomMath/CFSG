@@ -19,10 +19,10 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidCriterion
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -74,10 +74,10 @@ theorem tableZ_classA2
         ((S.ρ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))^[3]) := by
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
   have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -136,7 +136,7 @@ theorem tableZ_classA2
         rw [hlabeq] at htagD
         exact tzClass_twA_ne_D (by simp at htagD)
       · obtain ⟨lab, -, hc1, hc2, hc3, hRL⟩ :=
-          rationalLabel_outerD S Nat.prime_three hT hap h1 i hD hinner hQS
+          rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hD hinner hQS
         obtain ⟨hlabΛ, hlabHas⟩ := hRL
         have hiso : GGLabelIso lab ⟨.twA, 2, 3 * n⟩ :=
           ggLabelRigidInput_holds lab ⟨.twA, 2, 3 * n⟩ _ hlabΛ hΛ hlabHas hlab
@@ -167,20 +167,6 @@ private theorem tzClass_triD4_ne_D : LargeEvenLieTag.triD4 ≠ LargeEvenLieTag.D
 private theorem tzClass_triD4_ne_twA : LargeEvenLieTag.triD4 ≠ LargeEvenLieTag.twA := by decide
 private theorem tzClass_triD4_ne_twD : LargeEvenLieTag.triD4 ≠ LargeEvenLieTag.twD := by decide
 
-private theorem tzClass_eq_triD4_of_iso {lab : LargeEvenLabel} {m : ℕ}
-    (h : GGLabelIso lab ⟨.triD4, 0, m⟩) : lab = ⟨.triD4, 0, m⟩ := by
-  rcases h with h | h | h | h | h | h | h | h
-  · exact h
-  · rcases h.2.1 with hB | hB
-    · exact absurd (by simp at hB) tzClass_triD4_ne_B
-    · exact absurd (by simp at hB) tzClass_triD4_ne_C
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) tzClass_triD4_ne_A
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) tzClass_triD4_ne_D
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) tzClass_triD4_ne_twA
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) tzClass_triD4_ne_twD
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) tzClass_triD4_ne_A
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) tzClass_triD4_ne_twD
-
 private theorem tzClass_one_eq_of_two_pow {n : ℕ} (hn : 1 ≤ n) {s : ℕ}
     (h : 2 ^ n = 2 ^ (n * s)) : s = 1 := by
   have h1 : n = n * s := Nat.pow_right_injective (le_refl 2) h
@@ -201,10 +187,10 @@ theorem tableZ_classTriD4
         (S.ρ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ)) := by
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
   have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hΛ : LargeEvenInLambda2 ⟨.triD4, 0, n⟩ := by
     show 1 ≤ n ∧ (0 : ℕ) = 0
     exact ⟨hn, rfl⟩
@@ -216,7 +202,7 @@ theorem tableZ_classTriD4
     obtain ⟨hlabΛ, hlabHas⟩ := hRL
     have hiso : GGLabelIso lab ⟨.triD4, 0, n⟩ :=
       ggLabelRigidInput_holds lab ⟨.triD4, 0, n⟩ _ hlabΛ hΛ hlabHas hlab
-    have hlabeq : lab = ⟨.triD4, 0, n⟩ := tzClass_eq_triD4_of_iso hiso
+    have hlabeq : lab = ⟨.triD4, 0, n⟩ := ltqE6c_iso_triD4 hiso
     have hrank0 : lab.rank = 0 := by rw [hlabeq]
     exact absurd hA.1 (by omega)
   · obtain ⟨v, μ, x, c, -, hc, -, hlen, -, hrank, hncard⟩ :=
@@ -241,15 +227,15 @@ theorem tableZ_classTriD4
         obtain ⟨hlabΛ, hlabHas⟩ := hRL
         have hiso : GGLabelIso lab ⟨.triD4, 0, n⟩ :=
           ggLabelRigidInput_holds lab ⟨.triD4, 0, n⟩ _ hlabΛ hΛ hlabHas hlab
-        have hlabeq : lab = ⟨.triD4, 0, n⟩ := tzClass_eq_triD4_of_iso hiso
+        have hlabeq : lab = ⟨.triD4, 0, n⟩ := ltqE6c_iso_triD4 hiso
         rw [hlabeq] at htagD
         exact absurd (by simp at htagD) tzClass_triD4_ne_D
       · obtain ⟨lab, hdeg, hc1, -, -, hRL⟩ :=
-          rationalLabel_outerD S Nat.prime_three hT hap h1 i hD hinner hQS
+          rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hD hinner hQS
         obtain ⟨hlabΛ, hlabHas⟩ := hRL
         have hiso : GGLabelIso lab ⟨.triD4, 0, n⟩ :=
           ggLabelRigidInput_holds lab ⟨.triD4, 0, n⟩ _ hlabΛ hΛ hlabHas hlab
-        have hlabeq : lab = ⟨.triD4, 0, n⟩ := tzClass_eq_triD4_of_iso hiso
+        have hlabeq : lab = ⟨.triD4, 0, n⟩ := ltqE6c_iso_triD4 hiso
         have hlabn : lab.n = n := by rw [hlabeq]
         have hs1 : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 1 := by
           apply tzClass_one_eq_of_two_pow hn

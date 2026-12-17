@@ -10,7 +10,20 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaHPara
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.E81
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5PairDerive
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -131,7 +144,7 @@ theorem odd_centralizes_of_hVD {Q : Subgroup Y} (hQL : Q ≤ L)
       (MulEquiv.surjective _)
   have hWQ : W ≤ Q := pElementSubgroup_le Q
   have hWÑ : W ≤ Subgroup.normalizer (Ñ : Set Y) := by
-    refine le_normalizer_of_conj_mem W Ñ ?_
+    refine le_normalizer_of_forward W Ñ ?_
     intro g hg r hr
     obtain ⟨x, hx, rfl⟩ := hr
     have hgL : g ∈ L := hQL (hWQ hg)
@@ -147,7 +160,7 @@ theorem odd_centralizes_of_hVD {Q : Subgroup Y} (hQL : Q ≤ L)
   obtain ⟨𝒮, h𝒮Ñ, h𝒮, hW𝒮, h𝒮u⟩ := exists_normalized_sylow_two hNil hWÑ
   have hu𝒮 : (u : Y) ∈ 𝒮 := h𝒮u _ huÑ ⟨s, by rw [Subgroup.orderOf_coe]; exact hs⟩
   have key := odd_action_trivial (W := W) (D := twoResidual W) (twoResidual_le W)
-    (le_normalizer_twoResidual W) (fun x hx ho => mem_twoResidual_of_odd hx ho) h𝒮 hW𝒮 hVD
+    (le_normalizer_twoResidual W) (fun x hx ho => GN.mem_O2_of_odd hx ho) h𝒮 hW𝒮 hVD
     hw₁W hodd1 hu𝒮 huW
   have hkey : (w₀ ^ e : ↥L) * u * (w₀ ^ e : ↥L)⁻¹ = u := Subtype.ext key
   have h3 := congrArg (QuotientGroup.mk' (Subgroup.center ↥L)) hkey
@@ -203,7 +216,7 @@ theorem clause_four_core (hπ : BorelQuotient D n H π M)
       map_pElementSubgroup_le_pElementSubgroup_map π _ ⟨g, hg1, rfl⟩
     obtain ⟨a, ha, haq⟩ := pElementSubgroup_le_map_pElementSubgroup_comap (L := L) _ hg2
     have h3 : (a : Y) ∈ pElementSubgroup 2 (liftSub L π (parJ D H {j})) :=
-      map_pElementSubgroup_le _ ⟨a, ha, rfl⟩
+      LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map _ ⟨a, ha, rfl⟩
     exact ⟨a, Subgroup.mem_subgroupOf.2 (pElementSubgroup_mono' (hPjQ j hj) h3), haq⟩
   ·
     have hlift : ∀ c ∈ Nb, ∃ u : ↥L, (QuotientGroup.mk' (Subgroup.center ↥L)) u = c ∧
@@ -226,33 +239,6 @@ theorem clause_four_core (hπ : BorelQuotient D n H π M)
     have hU2 : IsPGroup 2 (posUnipotent D) := isPGroup_iSup_pos hπ.extras hπ.pGroup
     have hNb2 : IsPGroup 2 ↥Nb := (hU2.to_le (radJ_le_posUnipotent J)).map π
     exact odd_centralizes_of_hVD hQL hNb2 hWnorm hlift hVD
-
-theorem center_quotient_eq_bot {G : Type*} [Group G] (hG : Open.IsQuasisimple G) :
-    Subgroup.center (G ⧸ Subgroup.center G) = ⊥ := by
-  have := hG.2
-  have : (Subgroup.center (G ⧸ Subgroup.center G)).Normal := inferInstance
-  rcases hG.2.eq_bot_or_eq_top_of_normal (Subgroup.center (G ⧸ Subgroup.center G)) with h | h
-  · exact h
-  · exfalso
-    have hker : commutator G ≤ (QuotientGroup.mk' (Subgroup.center G)).ker := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      rw [MonoidHom.mem_ker, map_commutatorElement]
-      have hc : QuotientGroup.mk' (Subgroup.center G) y ∈ Subgroup.center (G ⧸ Subgroup.center G) := by
-        rw [h]; exact Subgroup.mem_top _
-      rw [commutatorElement_def, mul_inv_eq_one]
-      exact mul_inv_eq_iff_eq_mul.2 (Subgroup.mem_center_iff.1 hc _)
-    have htop : (QuotientGroup.mk' (Subgroup.center G)).ker = ⊤ := by
-      rw [eq_top_iff, ← hG.1]; exact hker
-    have := hG.2.toNontrivial
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (G ⧸ Subgroup.center G)
-    obtain ⟨a₀, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b₀, rfl⟩ := QuotientGroup.mk_surjective b
-    have ha : (QuotientGroup.mk' (Subgroup.center G)) a₀ = 1 :=
-      MonoidHom.mem_ker.1 (htop ▸ Subgroup.mem_top _)
-    have hb : (QuotientGroup.mk' (Subgroup.center G)) b₀ = 1 :=
-      MonoidHom.mem_ker.1 (htop ▸ Subgroup.mem_top _)
-    exact hab (ha.trans hb.symm)
 
 omit [Finite Y] [Finite K] in
 theorem iSup_liftSub_eq (hπ : BorelQuotient D n H π M) [Nonempty (Fin D.rank)] :
@@ -294,7 +280,7 @@ theorem clause_four_of_borelQuotient {R P : Subgroup Y} (hL : Open.IsQuasisimple
       ⁅pCoreOf 2 (twoResidual (pElementSubgroup 2 (conjClosure P R))),
         twoResidual (pElementSubgroup 2 (conjClosure P R))⁆ ≠ ⊥ := by
   intro hQL
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS hπ
+  obtain ⟨π', hπ', hT⟩ := McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS hπ
   let D0 := minParData_of_borelQuotient' hπ' hT.symm
   let DW := minParData_of_center D0 hS
   have hex : ∃ J : Set (Fin D.rank), J.Nonempty ∧
@@ -312,7 +298,7 @@ theorem clause_four_of_borelQuotient {R P : Subgroup Y} (hL : Open.IsQuasisimple
           liftSub L π' (parJ D H {j})) j (hall j) le_rfl)
     rw [hQ', hall']
     exact iSup_liftSub_eq hπ'
-  exact clause_four_core hπ' hL.2 (center_quotient_eq_bot hL) hJne hJc hQ'
+  exact clause_four_core hπ' hL.2 (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hL) hJne hJc hQ'
 
 theorem kFact_of_hasBQ {R P : Subgroup Y} (hL : Open.IsQuasisimple ↥L)
     (hR : R ≤ Subgroup.normalizer (L : Set Y)) (hR2 : IsPGroup 2 R)

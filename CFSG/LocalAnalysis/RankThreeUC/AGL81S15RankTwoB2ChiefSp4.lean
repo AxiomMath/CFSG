@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2Rep
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2Natural
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerSeries
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -152,7 +153,7 @@ private theorem factor_data_sp4
     rw [← factorSp_apply ψ hcov k x, h2]
   have hπinj : Function.Injective π :=
     injective_of_isQuasisimple_of_center_eq_bot hq
-      (CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by norm_num)) π hntπ
+      (Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)) π hntπ
   have hcardAi : Nat.card Ai = Nat.card B := by
     rw [hAi]
     exact Subgroup.card_map_of_injective hπinj
@@ -250,7 +251,7 @@ private theorem factor_data_sp4
     congr 1
     ring
   have hfinW : finrank (ZMod 2) W = 4 * n := by
-    have h := card_eq_two_pow_finrank' (W := W)
+    have h := QuasithinUnique.ONan.natCard_space (V := W)
     rw [hcardW] at h
     exact (Nat.pow_right_injective (by norm_num : 2 ≤ 2) h).symm
   have hc4 : c ≤ 4 * n := by
@@ -258,7 +259,7 @@ private theorem factor_data_sp4
     exact Submodule.finrank_le _
   have hfixKpow : Nat.card ↥(fixK Γ) = 2 ^ c := by
     rw [hfixKcard, ← hfixcard, hc]
-    exact card_eq_two_pow_finrank _
+    exact Quasithin.H13.L14323.card_submodule _
   have hleft : (2 ^ b) ^ 2 * (2 ^ c) ^ 3 = 2 ^ (2 * b + 3 * c) := by
     rw [← pow_mul, ← pow_mul, ← pow_add]
     congr 1

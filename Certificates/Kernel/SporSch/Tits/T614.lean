@@ -21,6 +21,7 @@ public import CFSG.Sporadic.Schreier.TitsPair
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public meta import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TInputs
+import Certificates.Kernel.SporSch.Tits.Central2263
 
 public section
 
@@ -50,14 +51,11 @@ open CertificateChecks.KernelSpor.Tits2268 CertificateChecks.KernelMisc
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.TitsCommon
 open CertificateChecks.KernelSporSch.TitsHelp CertificateChecks.KernelSporSch.TitsAbel
 
-theorem strictB_eq7195 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem cjp_check_k : all5 1755 titsSLevels (fun a => !(inJ a) ||
     !(eqA 1755 (compA 1755 a pArr) (compA 1755 pArr a)) || eqA 1755 a (idA 1755) ||
     eqA 1755 a titsZArr) = true := by
   refine all5K_sound bindsS permS TitsS.hl (fun t0 t1 t2 t3 t4 c0 c1 c2 c3 c4 _ h => ?_) T614CJ.all
-  rw [p_eq, ← commPts_sound c0 c1 c2 c3 c4 cP, id_eq, ← eqPts_sound c0 c1 c2 c3 c4 canId, z_eq,
+  rw [p_eq, ← commPts_sound c0 c1 c2 c3 c4 cP, TitsCentral.id_eq, ← eqPts_sound c0 c1 c2 c3 c4 canId, z_eq,
     ← eqPts_sound c0 c1 c2 c3 c4 canonZ]
   change bIf(commPts 1755 11 (mask 11) T614P t0 t1 t2 t3 t4,
     bIf(eqPts 1755 11 (mask 11) (pidn 1755 11) t0 t1 t2 t3 t4, true,
@@ -76,15 +74,12 @@ theorem cPIK : C T614PI := by
   rw [Nat.eq_of_beq_eq_true piK]
   exact cPI
 
-theorem canJ614 : allN 4 (fun j => canonK 1755 11 (mask 11) (1755 * 11) (TitsJ.S j)) = true := by
-  quickRfl
-
 theorem inS_eq614 {X : Nat} (hX : C X) : inS (unpack 1755 11 X) = sS X :=
   siftK_eq bindsS permS TitsS.hl rfl (hi_of hX) (range_of_canonK hX)
 
 theorem sPow_eq614 : ∀ k, (compA 1755 titsSArrs[0]!)^[k] (idA 1755) =
     unpack 1755 11 (pw (TitsS.S 0) k) ∧ C (pw (TitsS.S 0) k)
-  | 0 => ⟨id_eq, canId⟩
+  | 0 => ⟨TitsCentral.id_eq, canId⟩
   | k + 1 => by
     obtain ⟨e, c⟩ := sPow_eq614 k
     refine ⟨?_, cc (cS (by omega)) c⟩
@@ -128,8 +123,6 @@ theorem g1K : Nat.beq T614G1 (TitsText.F 1) = true := by quickRfl
 theorem gen1_eq : titsGenArrs[1]! = unpack 1755 11 T614G1 := by
   rw [Nat.eq_of_beq_eq_true g1K]
   exact gen_eq (by norm_num)
-theorem canKK : allN 7 (fun j => canonK 1755 11 (mask 11) (1755 * 11) (TitsK.S j)) = true := by
-  quickRfl
 theorem canNK : allN 10 (fun j => bAnd(canonK 1755 11 (mask 11) (1755 * 11) (TitsN.S j),
     canonK 1755 11 (mask 11) (1755 * 11) (TitsN.SI j))) = true := by quickRfl
 
@@ -162,7 +155,7 @@ theorem ouRep_eqF {k : Nat} (hk : k < 64) :
       rw [s_get hi, cu ha (cS hi)]
       exact ih (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _ (cc ha (cS hi))
   unfold ouRepArr ouRepK
-  rw [id_eq]
+  rw [TitsCentral.id_eq]
   exact key _ (ouRepWord_lt9 k hk) _ canId
 
 theorem orK : allN 64 (fun k => Nat.beq (T614OR.getD k 0) (ouRepK k)) = true := by quickRfl
@@ -227,7 +220,7 @@ theorem outer_check_k :
   · have c := cEG hi
     rw [gen1_eq, eG1I, eg_eq hi, cu cG1I c, cu (cc cG1I c) cG1, inE_eq (cc (cc cG1I c) cG1)]
     have h := allN_spec kOA i hi
-    simp only [strictB_eq7195] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     exact h
   · have c := cEG hi
     have cH := ((bAnd_iff _ _).1 (allN_spec canHK j hj)).1
@@ -236,7 +229,7 @@ theorem outer_check_k :
     rw [bindsH.2.2.2.2.1 j (by omega), eHI, eg_eq hi, cu cHI c, cu (cc cHI c) cH,
       inE_eq (cc (cc cHI c) cH)]
     have h := allN_spec (allN_spec kOB j hj) i hi
-    simp only [strictB_eq7195] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     exact h
   · have c := cEG hi
     have cN : C (TitsN.S j) := ((bAnd_iff _ _).1 (allN_spec canNK j (by omega))).1
@@ -245,7 +238,7 @@ theorem outer_check_k :
     rw [bindsN.2.2.2.2.1 j (by omega), eNI, eg_eq hi, cu cNI c, cu (cc cNI c) cN,
       inK_eq (cc (cc cNI c) cN)]
     have h := allN_spec (allN_spec kON j hj) i hi
-    simp only [strictB_eq7195] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     exact h
   · have h := allN_spec (allN_spec kOC g hg) k hk
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
@@ -258,7 +251,7 @@ theorem outer_check_k :
       eqA_unpack (cc cg c1) (cc c2 (cEp hv))]
     exact hb
   · have h := allN_spec kOR k hk
-    simp only [strictB_eq7195] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨e1, c1⟩ := ouRep_eqK hk
     have cU : C (pc (T614OR.getD k 0) T614G1) := cc c1 cG1
     have hu : outerArr (ouRepArr k) = unpack 1755 11 (pc (T614OR.getD k 0) T614G1) := by
@@ -274,8 +267,8 @@ theorem outer_check_k :
     have eA : (allLt 3 fun i => inE (commArr 1755 (unpack 1755 11 U) titsHArrs[i]!)) =
         allN 3 (fun i => strictB (pc (pc (pc V (TitsH.SI i)) U) (TitsH.S i))
           (fun X => T614EL.any (Nat.beq X))) :=
-      allLt_eq_allN fun i hi => by
-        simp only [strictB_eq7195]
+      KernelU6.Sec3.allLt_congrN fun i hi => by
+        simp only [CFSG.KS.PF.strictB_eqP]
         have cH := ((bAnd_iff _ _).1 (allN_spec canHK i hi)).1
         have cHI := ((bAnd_iff _ _).1 (allN_spec canHK i hi)).2
         have eHI := (invEqK_sound (allN_spec permH i (by omega))).1
@@ -284,14 +277,14 @@ theorem outer_check_k :
           cu (cc (cc kc cHI) cU) cH, inE_eq (cc (cc (cc kc cHI) cU) cH)]
     have eK : (allLt 2 fun j => inK (conjArr (unpack 1755 11 U) titsKArrs[j]!)) =
         allN 2 (fun j => sfK (pc (pc U (TitsK.S j)) V)) :=
-      allLt_eq_allN fun j hj => by
-        have cK : C (TitsK.S j) := allN_spec canKK j (by omega)
+      KernelU6.Sec3.allLt_congrN fun j hj => by
+        have cK : C (TitsK.S j) := allN_spec TitsCentral.canK j (by omega)
         unfold conjArr
         rw [bindsK.2.2.2.2.1 j (by omega), eUI, cu cU cK, cu (cc cU cK) kc,
           inK_eq (cc (cc cU cK) kc)]
     have eN : (allLt 4 fun j => inK (commArr 1755 (unpack 1755 11 U) titsNArrs[j]!)) =
         allN 4 (fun j => sfK (pc (pc (pc V (TitsN.SI j)) U) (TitsN.S j))) :=
-      allLt_eq_allN fun j hj => by
+      KernelU6.Sec3.allLt_congrN fun j hj => by
         have cN : C (TitsN.S j) := ((bAnd_iff _ _).1 (allN_spec canNK j (by omega))).1
         have cNI : C (TitsN.SI j) := ((bAnd_iff _ _).1 (allN_spec canNK j (by omega))).2
         have eNI := (invEqK_sound (allN_spec permN j (by omega))).1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndM23Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -22,8 +23,8 @@ theorem hasArr_m24g (z : Bool) : HasArr (m24g z : Equiv.Perm (Fin 24)) (m24Gen z
   · exact fun i => (bridgePB_image i).trans (hB i).symm
 
 theorem closure_m24g : Subgroup.closure (Set.range m24g) = ⊤ := by
-  rw [range_bool]
-  exact CFSG.Sporadic.Mathieu.closure_pair_eq_top AutPerm_eq_closure bridgePA_mem bridgePB_mem
+  rw [Bool.range_eq]
+  exact closure_pair_top AutPerm_eq_closure bridgePA_mem bridgePB_mem
 
 @[expose] def m24W (k : ℕ) : List Bool := (m24CosC.map decW).getD k []
 
@@ -59,7 +60,7 @@ theorem hasArr_m24t {k : ℕ} (hk : k < 24) :
 
 theorem m24_cosetFacts (z : Bool) :
     CosetFacts m24Ts 24 0 (m24Gen z) := by
-  have h := cosetFacts_of_cosetOK m24_ind_checks.1
+  have h := cosetFacts_of_cosetOK Certificates.certificate260432.1
   cases z
   · exact h.1
   · exact h.2
@@ -121,7 +122,7 @@ theorem irredPair_m24Std {t : ℕ} (ht : t < 6) :
     have h1 := irredPair_of_nortonFastOK hn
     convert h1 using 2 with z
     cases z <;> rfl
-  obtain ⟨h1, h2, h3, h4, h5⟩ := m24_norton_checks
+  obtain ⟨h1, h2, h3, h4, h5⟩ := Certificates.certificate260433
   interval_cases t
   · exact irredPair_one _
   · exact h 1 (by norm_num) (by norm_num) h1

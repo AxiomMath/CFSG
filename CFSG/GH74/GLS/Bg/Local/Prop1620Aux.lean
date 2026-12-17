@@ -11,28 +11,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_of_conj_mem [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ normalizer (A : Set G) := by
-  have hinj : Function.Injective (fun a : A => (⟨g * a * g⁻¹, h a a.2⟩ : A)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  obtain ⟨⟨y, hy⟩, hyx⟩ := hsurj ⟨g * x * g⁻¹, hx⟩
-  have := congrArg Subtype.val hyx
-  simp only [mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact hy
-
-theorem exists_pow_two_pow_eq_one {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P) :
-    ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 @[expose] def stabSub (D B : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ normalizer (D : Set G) ∧ (∀ d ∈ D, x * d * x⁻¹ * d⁻¹ ∈ B) ∧
     ∀ b ∈ B, x * b = b * x}
@@ -130,28 +108,5 @@ theorem exists_pow_two_pow_comm [Finite G] {D B : Subgroup G} (hBD : B ≤ D)
   refine ⟨k, comm_of_odd_pow_eq_one hBD hD ((stabSub D B).pow_mem ht _) hm ?_⟩
   rw [← pow_mul, ← hkm]
   exact pow_orderOf_eq_one t
-
-theorem exists_mul_pow_eq {R : Subgroup G} {t : G} (ht : t ∈ normalizer (R : Set G)) {r : G}
-    (hr : r ∈ R) : ∀ n : ℕ, ∃ r' ∈ R, (t * r) ^ n = t ^ n * r' := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨r', hr', h⟩ := ih
-    have hc : t⁻¹ * r' * t ∈ R := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem ht) r').mp hr'
-      simpa using this
-    refine ⟨(t⁻¹ * r' * t) * r, mul_mem hc hr, ?_⟩
-    calc (t * r) ^ (n + 1) = (t * r) ^ n * (t * r) := pow_succ _ _
-      _ = t ^ n * r' * (t * r) := by rw [h]
-      _ = t ^ (n + 1) * ((t⁻¹ * r' * t) * r) := by group
-
-open scoped Pointwise in
-theorem mem_sup_iff_mul {T R : Subgroup G} (hTR : T ≤ normalizer (R : Set G)) {x : G}
-    (hx : x ∈ T ⊔ R) : ∃ t ∈ T, ∃ r ∈ R, x = t * r := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right T R hTR
-  have hx' : x ∈ ((T : Set G) * (R : Set G)) := by rw [← h]; exact hx
-  obtain ⟨t, ht, r, hr, rfl⟩ := hx'
-  exact ⟨t, ht, r, hr, rfl⟩
 
 end CFSG.GH74.GLS.Bg.Glauberman

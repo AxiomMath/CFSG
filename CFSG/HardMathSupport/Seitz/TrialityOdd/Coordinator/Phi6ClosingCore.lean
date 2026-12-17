@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.Phi6TorusFull
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.InvolConjTransport
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4OddCore
 public import CFSG.Dihedral.Glauberman.DicksonMaxTrace
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -39,7 +43,7 @@ theorem glConjSL_eq_self_of_scalar {D : GL (Fin 2) K} {c : K}
   rw [glConjSL_coe]
   have hcomm : (D : Matrix (Fin 2) (Fin 2) K) * C = C * D := by
     rw [hc, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
-  rw [hcomm, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
+  rw [hcomm, Matrix.mul_assoc, mul_glInv, Matrix.mul_one]
 
 theorem scalar_of_glConjSL_eq_self {D : GL (Fin 2) K} (h : ∀ C : SL(2, K), glConjSL D C = C) :
     ∃ c : K, (D : Matrix (Fin 2) (Fin 2) K) = c • 1 := by
@@ -101,14 +105,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem mem_conj_map_iff {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem mem_centralizer_conj_iff {g c y : G} :
     y ∈ Subgroup.centralizer ({g * c * g⁻¹} : Set G) ↔
       g⁻¹ * y * g ∈ Subgroup.centralizer ({c} : Set G) := by
@@ -128,7 +124,7 @@ theorem rclosure_map_conj {r : ℕ} {H : Subgroup G}
     ∀ c ∈ H.map (MulAut.conj g).toMonoidHom, c ^ r = 1 → c ≠ 1 →
       Subgroup.centralizer ({c} : Set G) ≤ H.map (MulAut.conj g).toMonoidHom := by
   intro c hc hcr hc1 y hy
-  rw [mem_conj_map_iff] at hc ⊢
+  rw [mem_map_conj_iff'] at hc ⊢
   have hc0r : (g⁻¹ * c * g) ^ r = 1 := by
     rw [show g⁻¹ * c * g = g⁻¹ * c * g⁻¹⁻¹ by rw [inv_inv], conj_pow, hcr]; group
   have hc01 : g⁻¹ * c * g ≠ 1 := fun h => hc1 (by
@@ -138,17 +134,6 @@ theorem rclosure_map_conj {r : ℕ} {H : Subgroup G}
   have hy' : y ∈ Subgroup.centralizer ({g * (g⁻¹ * c * g) * g⁻¹} : Set G) := by
     rwa [show g * (g⁻¹ * c * g) * g⁻¹ = c by group]
   exact mem_centralizer_conj_iff.1 hy'
-
-theorem eq_one_of_pow_two_of_pow_prime {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {x : G}
-    (h2 : x ^ 2 = 1) (hr' : x ^ r = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have h2' : orderOf x ∣ r := orderOf_dvd_of_pow_eq_one hr'
-  have hcop : Nat.Coprime 2 r :=
-    (Nat.coprime_primes Nat.prime_two hr).2 (Ne.symm hr2)
-  have : orderOf x ∣ 1 := by
-    have := Nat.dvd_gcd h1 h2'
-    rwa [hcop] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
 
 theorem eq_one_of_pow_prime_of_not_dvd [Finite G] {r : ℕ} (hr : r.Prime) {x : G}
     (hx : x ^ r = 1) (hrG : ¬ r ∣ Nat.card G) : x = 1 := by
@@ -164,7 +149,7 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem SL2_eq_one_or_neg_one_of_mul_self (h2 : (2 : F) ≠ 0) {A : SL(2, F)} (hA : A * A = 1) :
     A = 1 ∨ A = -1 :=
-  CFSG.Glauberman.Dickson.MaxTrace.eq_one_or_neg_of_mul_self h2 hA
+  eq_one_or_neg_of_mul_self h2 hA
 
 end SL2
 
@@ -216,9 +201,9 @@ theorem centralizer_le_of_core (hK2 : ringChar K ≠ 2) (hKm : (-1 : Kˣ) ≠ 1)
   set H' := H.map (MulAut.conj g).toMonoidHom with hH'
   have hM' : invCentGroup σ hσ ≤ H' := by
     intro m hm
-    rw [hH', mem_conj_map_iff]
+    rw [hH', mem_map_conj_iff']
     apply hM
-    rw [mem_conj_map_iff, inv_inv]
+    rw [mem_map_conj_iff', inv_inv]
     simpa [mul_assoc] using hm
   have hCτ := centralizer_tauL_le hσ hK2 hKm hC₀ hgF hr hr2 hrp hrK2 hM'
     (rclosure_map_conj hR g)
@@ -227,7 +212,7 @@ theorem centralizer_le_of_core (hK2 : ringChar K ≠ 2) (hKm : (-1 : Kˣ) ≠ 1)
     rw [← hg, mem_centralizer_conj_iff]
     simpa [mul_assoc] using hy
   have := hCτ hy'
-  rw [hH', mem_conj_map_iff] at this
+  rw [hH', mem_map_conj_iff'] at this
   simpa [mul_assoc] using this
 
 include hσ in
@@ -281,11 +266,11 @@ theorem eq_top_of_core {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     have := congrArg (fixedField σ).subtype h
     rwa [map_ofNat, map_zero] at this
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : slLong σ hσ (-1) ≠ 1 := by
     intro h
     have h' : (-1 : SL(2, fixedField σ)) = 1 := slLong_injective hσ (by rw [h, map_one])
-    exact neg_one_ne_one_SL2_of_two_ne_zero h2F h'
+    exact neg_one_ne_one_sl2 h2F h'
   have hconj : ∀ v : twistedGroup σ, v * v = 1 → v ≠ 1 →
       ∃ g : twistedGroup σ, g * v * g⁻¹ = slLong σ hσ (-1) := fun v hv hv1 =>
     exists_conj_eq_of_involutions_td4 hp hp2 hf K hK σ hσq hv hτ2 hv1 hτ1
@@ -408,12 +393,12 @@ theorem eq_top_of_core {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     rw [hA, hA1, map_one]
   have hgen := hDT E D hEan hD2 hDs hDE
   have hx₂H : x₂ ∈ H₂ := by
-    rw [hH₂, mem_conj_map_iff]
+    rw [hH₂, mem_map_conj_iff']
     simpa [hx₂, mul_assoc] using hx₁H
   have hCx₂ := hR₂ x₂ hx₂H hx₂r hx₂1
   have hCw₂ : Subgroup.centralizer ({w₂} : Set (twistedGroup σ)) ≤ H₂ := by
     intro y hy
-    rw [hH₂, mem_conj_map_iff]
+    rw [hH₂, mem_map_conj_iff']
     exact hCw (mem_centralizer_conj_iff.1 hy)
   have hcl : Subgroup.closure
       ({B : SL(2, K) | (E : Matrix (Fin 2) (Fin 2) K) * B = B * E} ∪
@@ -426,7 +411,7 @@ theorem eq_top_of_core {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
       have hfix : glConjSL E B = B := by
         apply Subtype.ext
         rw [glConjSL_coe, show (E : Matrix (Fin 2) (Fin 2) K) * B = B * E from hB,
-          Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
+          Matrix.mul_assoc, mul_glInv, Matrix.mul_one]
       have h := hE B
       rw [hfix] at h
       calc slB σ hσ B * x₂ = x₂ * slB σ hσ B * x₂⁻¹ * x₂ := by rw [h]
@@ -437,7 +422,7 @@ theorem eq_top_of_core {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
       have hfix : glConjSL D B = B := by
         apply Subtype.ext
         rw [glConjSL_coe, show (D : Matrix (Fin 2) (Fin 2) K) * B = B * D from hB,
-          Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
+          Matrix.mul_assoc, mul_glInv, Matrix.mul_one]
       have h := hD B
       rw [hfix] at h
       calc slB σ hσ B * w₂ = w₂ * slB σ hσ B * w₂⁻¹ * w₂ := by rw [h]
@@ -470,7 +455,7 @@ theorem eq_top_of_core {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
       rw [← hg₂, mem_centralizer_conj_iff]
       simpa [mul_assoc] using hy
     have := hCτ hy'
-    rw [hH₂, mem_conj_map_iff] at this
+    rw [hH₂, mem_map_conj_iff'] at this
     simpa [mul_assoc] using this
   have hsup := sup_centralizer_eq_top_td4 hσ hKm h7 hC₀ hgF hconj hu2 hw2 hu1 hw1 huw' huw
   rw [eq_top_iff, ← hsup]

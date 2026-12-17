@@ -41,7 +41,7 @@ theorem chev2SmallModules_psl_l42
   have hirrρ := w135c2_psl_rep_irreducible hirr φ hφs
   have hne := w135c2_psl_rep_ne_one hQ φ hφs
   have hEnd := w135c2_psl_lend_card φ hφs
-  have hcard2 : Nat.card W = 2 ^ (k * d) := by rw [w135_card_eq_two_pow_rk hW, hrk]
+  have hcard2 : Nat.card W = 2 ^ (k * d) := by rw [SmithD37.natCard_eq_two_pow_rk hW, hrk]
   have hcardA : Nat.card W = Nat.card (Additive W) := (Nat.card_congr Additive.toMul).symm
   obtain ⟨s, ε, hs1, hEs, h0, hact, hper, -, ⟨k', _, _, hcardW⟩, hdesc, hrot, hmin⟩ :=
     w135c2_psl_label_ext (m := 3) (f := 1) (by omega) hKcard (pslRep φ) hirrρ hne

@@ -18,9 +18,6 @@ section Criterion
 
 variable {E : Type} [Field E] (θ : E →+* E) (hθ : ∀ c, θ (θ c) = c)
 
-theorem unitaryJInv_mul : (unitaryJInv : Matrix (Fin 4) (Fin 4) E) * unitaryJ = 1 :=
-  mul_eq_one_comm.mp unitaryJ_mul
-
 theorem mem_unitaryGroup_of_mat (g : SL(4, E))
     (h : ((g : Matrix (Fin 4) (Fin 4) E).map θ)ᵀ * unitaryJInv * (g : Matrix (Fin 4) (Fin 4) E) =
       unitaryJInv) : g ∈ unitaryGroup θ hθ := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ComponentCoverConfinementSetup
 public import CFSG.CharacterTheory.Wreathed.StationaryInvertedSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,8 +47,8 @@ theorem inverted_prime_order_confined
   have hx2 : orderOf x = 2 := CompatibleFamilies.orderOf_x S e hn
   have hy2 : orderOf y = 2 := CompatibleFamilies.orderOf_x2 S e hn
   have hxy : x ≠ y := BrauerWong.modelHom_x_ne_x2 S e (by omega)
-  have hx1 : x ≠ 1 := CompatibleFamilies.ne_one_of_orderOf hx2
-  have hy1 : y ≠ 1 := CompatibleFamilies.ne_one_of_orderOf hy2
+  have hx1 : x ≠ 1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hx2
+  have hy1 : y ≠ 1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hy2
   have huR : u ∈ (centralizerOddCore n S e).map (involutionCentralizer n S e).subtype := hBR huB
   have huN : u ∈ involutionCentralizer n S e := Subgroup.map_subtype_le _ huR
   have hxu : x * u = u * x := (Subgroup.mem_centralizer_singleton_iff.mp huN).symm
@@ -78,7 +79,7 @@ theorem inverted_prime_order_confined
   set H0 := Subgroup.normalizer (Subgroup.zpowers u : Set G) with hH0
   have hJ0 : J.map (involutionCentralizer n S e).subtype ≤ H0 := by
     rintro _ ⟨j, hj, rfl⟩
-    apply ConfinedOddCore.centralizer_singleton_le_normalizer_zpowers
+    apply ggCentralizer_le_normalizer_zpowers
     rw [Subgroup.mem_centralizer_singleton_iff]
     obtain ⟨r', hr', hr'eq⟩ := huR
     rw [← hr'eq]
@@ -110,7 +111,7 @@ theorem inverted_prime_order_confined
   have hWodd : Odd (Nat.card WG) := by
     have hO : Odd (Nat.card ((CFSG.oddCore H0).map H0.subtype)) := by
       rw [Subgroup.card_map_of_injective H0.subtype_injective]
-      exact weakClosure_oddCore_card H0
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0
     exact hO.of_dvd_nat (Subgroup.card_dvd_of_le (Subgroup.map_mono (Subgroup.map_subtype_le _)))
   have hWH0 : WG ≤ H0 := Subgroup.map_subtype_le _
   have hWu : ∀ w ∈ WG, w * u = u * w := fun w hw =>
@@ -183,7 +184,7 @@ theorem inverted_prime_order_confined
     (le_inf hTW ((LocalizedFixedPoints.kleinFour_le_centralizer T hyT).trans
       Subgroup.le_normalizer)).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hTK : T ≤ Subgroup.normalizer (K : Set G) :=
-    hTE.trans (BrauerWong.normalizer_le_normalizer_centralizer E)
+    hTE.trans (normalizer_le_centralizer_normalizer E)
   have : (CFSG.oddCore K).Characteristic := BaseFourCentralizerStructure.oddCore_characteristic
   have hTD : T ≤ Subgroup.normalizer (D : Set G) :=
     characteristic_subgroup_map_normalized T K hTK (CFSG.oddCore K)
@@ -193,7 +194,7 @@ theorem inverted_prime_order_confined
     infer_instance
   have hDodd : Odd (Nat.card D) := by
     rw [hDdef, Subgroup.card_map_of_injective K.subtype_injective]
-    exact weakClosure_oddCore_card K
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K
   have huyodd : Odd (Nat.card (Subgroup.zpowers uy)) := by
     rw [Nat.card_zpowers, huyord]
     exact huodd
@@ -214,7 +215,7 @@ theorem inverted_prime_order_confined
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, pow_one])
   have hvN : Subgroup.zpowers v ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
     apply Subgroup.zpowers_le.mpr
-    apply ConfinedOddCore.centralizer_singleton_le_normalizer_zpowers
+    apply ggCentralizer_le_normalizer_zpowers
     exact Subgroup.mem_centralizer_singleton_iff.mpr hvu
   have hxN : x ∈ Subgroup.normalizer (Subgroup.zpowers v : Set G) :=
     mem_normalizer_zpowers_of_conj (Or.inr hxv)
@@ -269,7 +270,7 @@ theorem inverted_factor_ambient (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 
     exact (hmem b hb).2
   · rintro E hEN hEodd hEinv _ ⟨b, hb, rfl⟩ z hz
     have hodd : Odd (Nat.card (E.subgroupOf (involutionCentralizer n S e))) := by
-      rw [CFSG.natCard_subgroupOf_eq _ _ hEN]
+      rw [rankThree_card_subgroupOf_eq _ _ hEN]
       exact hEodd
     have hC := (hBE _ hodd fun w hw => hEinv w hw).2 hb
     have h := Subgroup.mem_centralizer_iff.mp hC ⟨z, hEN hz⟩ hz

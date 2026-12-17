@@ -4,6 +4,7 @@ public import CFSG.Blueprint.Catalog
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35K1Lift
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35K1M4
 import CFSG.CGT.Stroth77.L4Sylow.SylowSU
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,39 +14,6 @@ open Subgroup CFSG.Open
 open CFSG.Blueprint (LieModel)
 open CFSG.CGT.Stroth77.L4Sylow CFSG.LocalAnalysis.Mason73 CFSG.GH74.GLS.Stage1.Thm3.Sec8
 open Equiv
-
-private theorem uc22s2112r34q35_prime_not_dvd_480 {s : ℕ} (hs : s.Prime) (hs7 : 7 ≤ s) :
-    ¬ s ∣ 480 := by
-  intro hd
-  have hfac : 480 = 2 ^ 5 * 3 * 5 := by norm_num
-  rw [hfac] at hd
-  rcases (Nat.Prime.dvd_mul hs).mp hd with h | h5
-  · rcases (Nat.Prime.dvd_mul hs).mp h with h2 | h3
-    · have : s = 2 :=
-        (Nat.prime_dvd_prime_iff_eq hs Nat.prime_two).mp (hs.dvd_of_dvd_pow h2)
-      omega
-    · have : s = 3 := (Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).mp h3
-      omega
-  · have : s = 5 :=
-      (Nat.prime_dvd_prime_iff_eq hs (by norm_num : Nat.Prime 5)).mp h5
-    omega
-
-private theorem uc22s2112r34q35_prime_not_dvd_5760 {s : ℕ} (hs : s.Prime) (hs7 : 7 ≤ s) :
-    ¬ s ∣ 5760 := by
-  intro hd
-  have hfac : 5760 = 2 ^ 7 * 3 ^ 2 * 5 := by norm_num
-  rw [hfac] at hd
-  rcases (Nat.Prime.dvd_mul hs).mp hd with h | h5
-  · rcases (Nat.Prime.dvd_mul hs).mp h with h2 | h3
-    · have : s = 2 :=
-        (Nat.prime_dvd_prime_iff_eq hs Nat.prime_two).mp (hs.dvd_of_dvd_pow h2)
-      omega
-    · have : s = 3 :=
-        (Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).mp (hs.dvd_of_dvd_pow h3)
-      omega
-  · have : s = 5 :=
-      (Nat.prime_dvd_prime_iff_eq hs (by norm_num : Nat.Prime 5)).mp h5
-    omega
 
 theorem uc22s2112r34q35_alpha_psl4_five {X : Type} [Group X] [Finite X]
     (hX : LieModel X .PSL 4 5 1) (P : Sylow 2 X) {x : X}
@@ -85,7 +53,7 @@ theorem uc22s2112r34q35_alpha_psl4_five {X : Type} [Group X] [Finite X]
   have hφinj : Function.Injective φ := D.toSL_injective (by norm_num)
   have h4 : (4 : ℕ).factorization 2 = 2 := by
     rw [show (4 : ℕ) = 2 ^ 2 * 1 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 1), add_zero]
   have hHcard : (Nat.card H).factorization 2 = 9 := by
@@ -217,7 +185,7 @@ theorem uc22s2112r34q35_alpha_psu4_three {X : Type} [Group X] [Finite X]
   have hφinj : Function.Injective φ := D.toSU_injective (by norm_num) (by norm_num)
   have h4 : (4 : ℕ).factorization 2 = 2 := by
     rw [show (4 : ℕ) = 2 ^ 2 * 1 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 1), add_zero]
   have hHcard : (Nat.card H).factorization 2 = 9 := by

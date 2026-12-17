@@ -139,7 +139,7 @@ theorem wreathedSetting_not_qd_of_cover
   have hML := LocalQD.modelLayer_le_of_isQGroup hp hpodd hf hcard hq hm2 hd hb hA hD
   have hNSL := LocalQD.hasNormalSL2_of_modelLayer_le
     (LocalQD.isOddPrimePower_card hp hpodd hf hcard) _
-    (LocalQD.le_oddCore_of_normal inferInstance hodd) hML
+    (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance hodd) hML
   rw [hcard] at hNSL
   have hKq : HasQCharPower (Subgroup.centralizer
       ({⟨(wreathedSetting n S e p f).x, hxH⟩} : Set H)) (p ^ f) := ⟨hK, hpodd.pow, hNSL⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Torus
 public import Mathlib.Data.Set.Card.Arithmetic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public noncomputable section
 
@@ -13,39 +15,6 @@ open scoped Pointwise
 section Products
 
 variable {G : Type*} [Group G]
-
-theorem ncard_mul_mul_card_inf (A B : Subgroup G) :
-    ((A : Set G) * (B : Set G)).ncard * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient B (A : Set G)
-  have himg : Nat.card ↥((A : Set G).image ((↑) : G → G ⧸ B)) = B.relIndex A := by
-    have horb : MulAction.orbit ↥A ((1 : G) : G ⧸ B) = (A : Set G).image ((↑) : G → G ⧸ B) := by
-      ext y
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨(a : G), a.2, by simp [Subgroup.smul_def]⟩
-      · rintro ⟨a, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, by simp [Subgroup.smul_def]⟩
-    have hstab : MulAction.stabilizer ↥A ((1 : G) : G ⧸ B) = B.subgroupOf A := by
-      ext a
-      rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
-      have : (a • ((1 : G) : G ⧸ B)) = ((a : G) : G ⧸ B) := by
-        simp [Subgroup.smul_def]
-      rw [this, QuotientGroup.eq]
-      constructor
-      · intro h
-        simpa using B.inv_mem h
-      · intro h
-        simpa using B.inv_mem h
-    have := MulAction.index_stabilizer ↥A ((1 : G) : G ⧸ B)
-    rw [hstab] at this
-    rw [← horb, Nat.card_coe_set_eq, ← this]
-    rfl
-  have h2 := Subgroup.relIndex_mul_card B A
-  rw [inf_comm B A] at h2
-  rw [← Nat.card_coe_set_eq, h1, himg]
-  calc Nat.card ↥B * B.relIndex A * Nat.card ↥(A ⊓ B)
-      = Nat.card ↥B * (B.relIndex A * Nat.card ↥(A ⊓ B)) := by ring
-    _ = Nat.card ↥A * Nat.card ↥B := by rw [h2]; ring
 
 end Products
 
@@ -328,11 +297,6 @@ theorem smul_rootGroup_weylWord (k : Fin 12) (i : Fin 6) :
     MulAut.conj (d.weylWord k) • d.rootGroup i =
       d.signedRootGroup (wordAct (weylList k) (false, i)) :=
   d.smul_signedRootGroup_word _ (false, i)
-
-theorem mem_conj_inv_smul {w g : X} {H : Subgroup X} :
-    g ∈ MulAut.conj w⁻¹ • H ↔ w * g * w⁻¹ ∈ H := by
-  rw [mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, inv_inv, MulAut.smul_def,
-    MulAut.conj_apply]
 
 theorem le_conjS_iff {w : X} {U : Subgroup X} : U ≤ d.conjS w ↔ MulAut.conj w • U ≤ d.S := by
   rw [conjS, subset_pointwise_smul_iff, ← map_inv, inv_inv]
@@ -815,3 +779,21 @@ theorem bruhat_normal_form_unique {x x' h h' w w' y y' : X} (hx : x ∈ d.S) (hh
 end TrialityD4Data
 
 end CFSG.LocalAnalysis.EvenBN.TrialityD4
+
+end
+
+namespace CFSG.Quasithin.F7Two
+open CFSG.LocalAnalysis.EvenBN.TrialityD4
+variable {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q)
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.TrialityD4.TrialityD4Data.v_mul_w₀ : d.v * d.w₀ = d.w₀ * d.v := d.gen_mul_w₀ true
+
+end CFSG.Quasithin.F7Two
+
+namespace CFSG.Quasithin.F7Two
+open CFSG.LocalAnalysis.EvenBN.TrialityD4
+variable {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q)
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.TrialityD4.TrialityD4Data.u_mul_w₀ : d.u * d.w₀ = d.w₀ * d.u := d.gen_mul_w₀ false
+
+end CFSG.Quasithin.F7Two

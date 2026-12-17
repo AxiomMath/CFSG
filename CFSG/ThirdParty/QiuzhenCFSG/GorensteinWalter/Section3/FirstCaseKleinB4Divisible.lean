@@ -35,22 +35,6 @@ on the `b₄`-cosets.  The stabilizer of a coset is `(VU) ∩ D = 1`, hence
 `|VU| = 12` divides `b₄`.
 -/
 
-public theorem conj_involution
-    {G : Type u} [Group G] {b x : G} (hx : IsInvolution x) :
-    IsInvolution (b * x * b⁻¹) := by
-  refine ⟨?_, ?_⟩
-  · intro h
-    apply hx.1
-    calc
-      x = b⁻¹ * (b * x * b⁻¹) * b := by group
-      _ = 1 := by simp [h]
-  · calc
-      (b * x * b⁻¹) ^ 2 = (b * x * b⁻¹) * (b * x * b⁻¹) := by rw [pow_two]
-      _ = b * (x * x) * b⁻¹ := by group
-      _ = b * 1 * b⁻¹ := by
-        rw [show x * x = 1 from (by simpa [pow_two] using hx.2)]
-      _ = 1 := by group
-
 @[expose] public def conjFiberEquiv
     {G : Type u} [Group G] (H : Subgroup G) {b : G} (hb : b ∈ H)
     (ω : G ⧸ H) :
@@ -58,7 +42,7 @@ public theorem conj_involution
       cosetInvolution_fiber H ω :=
   { toFun := fun x => ⟨b⁻¹ * x.1 * b, by
       refine ⟨?_, ?_⟩
-      · have hxI := conj_involution (b := b⁻¹) x.2.1
+      · have hxI := isInvolution_conj (s := b⁻¹) x.2.1
         simpa [inv_inv] using hxI
       · unfold cosetInvolution_proj
         have hgoal : QuotientGroup.mk (s := H) ((b⁻¹ * x.1 * b)⁻¹) =
@@ -77,7 +61,7 @@ public theorem conj_involution
 ⟩
     invFun := fun x => ⟨b * x.1 * b⁻¹, by
       refine ⟨?_, ?_⟩
-      · exact conj_involution x.2.1
+      · exact isInvolution_conj x.2.1
       · unfold cosetInvolution_proj
         apply (QuotientGroup.eq (s := H)).mpr
         have hxmem : x.1 * ω.out ∈ H := by
@@ -338,7 +322,7 @@ public theorem firstCase_klein_twelve_dvd_b4
       rw [hNbot] at hbN
       exact Subgroup.mem_bot.mp hbN
     have hVUinf : V ⊓ U = ⊥ := by
-      have hV4 : Nat.card V = 4 := (firstCase_klein_V_klein c hklein).card_four
+      have hV4 : Nat.card V = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
       have hVUcop : Nat.Coprime (Nat.card V) (Nat.card U) := by
         rw [hV4, hUcard]
         norm_num
@@ -381,7 +365,7 @@ public theorem firstCase_klein_twelve_dvd_b4
     natCard_dvd_of_free_action (G := V × U) (X := Ω) hfree
   have hVUcard : Nat.card (V × U) = 12 := by
     rw [Nat.card_prod]
-    have hV4 : Nat.card V = 4 := (firstCase_klein_V_klein c hklein).card_four
+    have hV4 : Nat.card V = 4 := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     rw [hV4, hUcard]
   have hΩ : Nat.card Ω = b4 := by
     have hb' : cosetInvolution_b c.Hhat 4 = b4 := by

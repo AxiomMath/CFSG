@@ -112,7 +112,7 @@ private theorem not_le_of_ne (hA : Inverted R A) (hB : Inverted R B) (hAB : A �
 
 private theorem exists_mul_of_not_le (hA : Inverted R A) (hB : Inverted R B) (hBA : ¬ B ≤ A) :
     ∀ r ∈ R, ∃ a ∈ A, ∃ b ∈ B, r = a * b := by
-  obtain ⟨x, hxB, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨x, hxB, hxA⟩ := not_le_iff_exists_mem_notMem.mp hBA
   intro r hr
   by_cases hrA : r ∈ A
   · exact ⟨r, hrA, 1, B.one_mem, (mul_one r).symm⟩
@@ -121,7 +121,7 @@ private theorem exists_mul_of_not_le (hA : Inverted R A) (hB : Inverted R B) (hB
 
 private theorem mul_self_eq_one_of_mem_inf (hA : Inverted R A) (hB : Inverted R B)
     (hBA : ¬ B ≤ A) {z : G} (hzA : z ∈ A) (hzB : z ∈ B) : z * z = 1 := by
-  obtain ⟨x, hxB, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨x, hxB, hxA⟩ := not_le_iff_exists_mem_notMem.mp hBA
   have h1 := hA.inv x (hB.le hxB) hxA z hzA
   rw [hB.comm x hxB z hzB, mul_inv_cancel_right] at h1
   exact mul_eq_one_iff_eq_inv.mpr h1
@@ -160,7 +160,7 @@ private theorem two_inverted [Finite G] (hA : Inverted R A) (hB : Inverted R B)
   have hBA : ¬ B ≤ A := not_le_of_ne hA hB hAB
   obtain ⟨n₀, hn₀A, hn₀sq⟩ := hA.exists_sq_ne
   have hn₀B : n₀ ∉ B := fun h => hn₀sq (mul_self_eq_one_of_mem_inf hA hB hBA hn₀A h)
-  obtain ⟨b₀, hb₀B, hb₀A⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨b₀, hb₀B, hb₀A⟩ := not_le_iff_exists_mem_notMem.mp hBA
   have hn₀R : n₀ ∈ R := hA.le hn₀A
   have hb₀R : b₀ ∈ R := hB.le hb₀B
   have hcA : n₀ * n₀ ∈ A := A.mul_mem hn₀A hn₀A

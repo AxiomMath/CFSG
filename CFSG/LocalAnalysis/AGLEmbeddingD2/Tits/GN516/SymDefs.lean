@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.Reduction
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.EngineOver
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -29,7 +30,7 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 theorem agl81I516Sym_of_over (h : AGL81I516SymOver) : AGL81I516Sym := by
   intro X _ _ T hX C₁ C₂ hP L hL hch P hPb H₁ M₁ hTH hmap hmin hF hJ hV hsym
   exact h X T hX C₁ C₂ hP L hL hch P hPb T (C1GN.baum_le T) le_rfl
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow) inf_le_left H₁ M₁ hTH hmap hmin hF hJ hV hsym
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow) inf_le_left H₁ M₁ hTH hmap hmin hF hJ hV hsym
 
 theorem concl1Gen_over_weak_or_sym {G : Type} [Group G] [Finite G] (hE : E23NonsolvGen)
     {C₁ C₂ K S T M : Subgroup G}

@@ -100,7 +100,7 @@ theorem FS79Hyp.isSylowOf_B_top (h : FS79Hyp b t b₁ b₂ J) :
   have hbB : b ∈ B := FS79Hyp.zpowers_le_B b b₁ b₂ (Subgroup.mem_zpowers b)
   have hPC : (P : Subgroup H) ≤ Cen b := h.pgroup_le_cen hPp (hBP hbB)
   have hPN : (P : Subgroup H) ≤ Nor (Subgroup.zpowers b) := hPC.trans h.cen_le_nor
-  obtain ⟨k, -, hk⟩ := L14.exists_conj_le_sylowOf (G := H) h.isSylow_B_N hPN hPp
+  obtain ⟨k, -, hk⟩ := FF79.exists_conj_le_sylowOf (G := H) h.isSylow_B_N hPN hPp
   have hcard : Nat.card (P : Subgroup H) ≤ Nat.card B := by
     have h1 : Nat.card ((P : Subgroup H).map (MulAut.conj k).toMonoidHom) =
         Nat.card (P : Subgroup H) := Subgroup.card_map_of_injective (MulAut.conj k).injective

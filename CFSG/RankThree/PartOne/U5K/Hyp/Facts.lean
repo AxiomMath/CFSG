@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,18 +35,6 @@ theorem mem_normalizer_comap_equiv (θ : A ≃* A') (R : Subgroup A') (x : A) :
     have := h (θ z)
     simpa [Subgroup.mem_comap, map_mul, map_inv] using this
 
-theorem mem_normalizer_map_equiv (θ : A ≃* A') (S : Subgroup A) (x : A) :
-    θ x ∈ normalizer ((S.map θ.toMonoidHom : Subgroup A') : Set A') ↔
-      x ∈ normalizer (S : Set A) := by
-  have := mem_normalizer_comap_equiv θ (S.map θ.toMonoidHom) x
-  rw [Subgroup.comap_map_eq_self_of_injective θ.injective] at this
-  exact this.symm
-
-theorem map_map_symm (θ : A ≃* A') (X : Subgroup A) :
-    (X.map θ.toMonoidHom).map θ.symm.toMonoidHom = X := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 namespace ModelFacts
 
 variable {p : ℕ} {Inn Dg S V : Subgroup A}
@@ -64,7 +54,7 @@ theorem map (hp : p.Prime) (h : ModelFacts p Inn Dg S V) (θ : A ≃* A') :
       intro x hx
       rw [hR, mem_normalizer_comap_equiv]
       exact hN ⟨Subgroup.mem_map_of_mem θ.toMonoidHom hx.1,
-        (mem_normalizer_map_equiv θ S x).2 hx.2⟩
+        (mem_normalizer_map_iff θ S x).2 hx.2⟩
     have hR'eq : R' = R.map θ.toMonoidHom :=
       (Subgroup.map_comap_eq_self_of_surjective θ.surjective R').symm
     rcases h.irreducible R hRS hNR with h1 | h1 | h1
@@ -81,7 +71,7 @@ theorem map (hp : p.Prime) (h : ModelFacts p Inn Dg S V) (θ : A ≃* A') :
       intro x hx
       rw [hR, mem_normalizer_comap_equiv]
       exact hN ⟨Subgroup.mem_map_of_mem θ.toMonoidHom hx.1,
-        (mem_normalizer_map_equiv θ S x).2 hx.2⟩
+        (mem_normalizer_map_iff θ S x).2 hx.2⟩
     have hRS := h.core R hRp hNR
     intro y hy
     have hy' : θ.symm y ∈ R := by
@@ -96,7 +86,7 @@ theorem map (hp : p.Prime) (h : ModelFacts p Inn Dg S V) (θ : A ≃* A') :
     have hBN : B ≤ normalizer (S : Set A) ⊓ Dg := by
       intro x hx
       have hx' := hB'N hx
-      exact ⟨(mem_normalizer_map_equiv θ S x).1 hx'.1,
+      exact ⟨(mem_normalizer_map_iff θ S x).1 hx'.1,
         (Subgroup.mem_map_iff_mem θ.injective).1 hx'.2⟩
     have hBel : IsElementaryAbelian p B := by
       rw [hBeq]
@@ -137,7 +127,7 @@ theorem of_map (hp : p.Prime) (θ : A ≃* A')
     (h : ModelFacts p (Inn.map θ.toMonoidHom) (Dg.map θ.toMonoidHom) (S.map θ.toMonoidHom)
       (V.map θ.toMonoidHom)) : ModelFacts p Inn Dg S V := by
   have := h.map hp θ.symm
-  rwa [map_map_symm, map_map_symm, map_map_symm, map_map_symm] at this
+  rwa [map_symm_map_mulEquiv, map_symm_map_mulEquiv, map_symm_map_mulEquiv, map_symm_map_mulEquiv] at this
 
 end ModelFacts
 

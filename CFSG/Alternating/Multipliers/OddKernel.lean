@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -99,11 +101,6 @@ section Swaps
 
 variable {α : Type*} [DecidableEq α]
 
-theorem conj_swap_mul_swap' (σ : Perm α) (u v w z : α) :
-    σ * (swap u v * swap w z) * σ⁻¹ = swap (σ u) (σ v) * swap (σ w) (σ z) := by
-  rw [swap_apply_apply, swap_apply_apply]
-  group
-
 theorem swap_mul_swap_mem_alternatingGroup [Fintype α] {a b c d : α} (hab : a ≠ b)
     (hcd : c ≠ d) : swap a b * swap c d ∈ alternatingGroup α := by
   rw [mem_alternatingGroup, Perm.sign_mul, sign_swap hab, sign_swap hcd]
@@ -122,18 +119,6 @@ theorem swap_mul_swap_mul_swap_mul_swap_cancel {o a l b u v : α} (hlu : l ≠ u
     swap o a * swap l b * (swap u v * swap l b) = swap o a * swap u v := by
   rw [mul_assoc, ← mul_assoc (swap l b), swap_mul_swap_comm_of_ne hlu hlv (Ne.symm hbu) hbv,
     mul_assoc, swap_mul_self, mul_one]
-
-theorem exists_pair_notMem {N : ℕ} (s : Finset (Fin N)) (hs : s.card + 2 ≤ N) :
-    ∃ b d, b ∉ s ∧ d ∉ s ∧ b ≠ d := by
-  classical
-  obtain ⟨b, -, hb⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; omega)
-  obtain ⟨d, -, hd⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := insert b s)
-    (t := Finset.univ) (by
-      rw [Finset.card_univ, Fintype.card_fin]
-      exact (Finset.card_insert_le _ _).trans_lt (by omega))
-  exact ⟨b, d, hb, fun h => hd (Finset.mem_insert_of_mem h),
-    fun h => hd (h ▸ Finset.mem_insert_self _ _)⟩
 
 end Swaps
 
@@ -218,7 +203,7 @@ theorem lift3_eq (hm : 6 ≤ m) {a b d e f : Fin (m + 2)} (h : [0, 1, a, b, d].N
   have key : ∀ c : Fin (m + 2), (e = b ∨ e = d ∨ e = c) → (f = b ∨ f = d ∨ f = c) →
       lift3 ρ a b d = lift3 ρ a e f := by
     intro c hec hfc
-    obtain ⟨g, g', hg, hg', hgg⟩ := exists_pair_notMem {0, 1, a, b, d, c}
+    obtain ⟨g, g', hg, hg', hgg⟩ := exists_two_not_mem {0, 1, a, b, d, c}
       (by
         have h6 : ({0, 1, a, b, d, c} : Finset (Fin (m + 2))).card ≤ 6 := Finset.card_le_six
         omega)
@@ -307,7 +292,7 @@ theorem lift3_mul_sq {a a' b d : Fin (m + 2)} (h : [0, 1, a, a', b, d].Nodup) :
     have vd : (swap 0 1 * swap b d : Perm (Fin (m + 2))) d = b := by
       rw [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne (Ne.symm h0b) (Ne.symm h1b)]
     rw [sqLift_conj hK hodd T (hρ _ (swap_mul_swap_mem_alternatingGroup h0a' hbd))
-      (swap_mul_swap_sq_of_ne h0b h0d (Ne.symm ha'b) ha'd), hT.1, conj_swap_mul_swap', v0, va,
+      (swap_mul_swap_sq_of_ne h0b h0d (Ne.symm ha'b) ha'd), hT.1, conj_swap_mul_swap, v0, va,
       vb, vd, swap_comm d b]
   have e2 : A * sqLift ρ (swap 1 a' * swap b d) = sqLift ρ (swap 0 a * swap 1 a') := by
     rw [sqLift_mul hK hodd (hρ _ (swap_mul_swap_mem_alternatingGroup h0a hbd))
@@ -346,13 +331,13 @@ theorem card_ker_eq_one_of_odd [Finite P] [Group.IsPerfect P] {m : ℕ} (hm : 6 
     obtain ⟨y, hy⟩ := hη ⟨σ, hσ⟩
     exact ⟨y, by simp [ρ, hy]⟩
   have hpair : ∀ i : Fin m, ∃ b d : Fin (m + 2), [0, 1, i.addNat 2, b, d].Nodup := fun i => by
-    obtain ⟨b, d, hb, hd, hbd⟩ := exists_pair_notMem {0, 1, i.addNat 2} (by
+    obtain ⟨b, d, hb, hd, hbd⟩ := exists_two_not_mem {0, 1, i.addNat 2} (by
       have h3 : ({0, 1, i.addNat 2} : Finset (Fin (m + 2))).card ≤ 3 := Finset.card_le_three
       omega)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb hd
     have := addNat_two_ne_zero i
     have := addNat_two_ne_one i
-    have := zero_ne_one_fin (n := m)
+    have := Fin.zero_ne_one (n := m)
     refine ⟨b, d, ?_⟩
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
       List.nodup_nil, not_false_eq_true, and_true]
@@ -364,7 +349,7 @@ theorem card_ker_eq_one_of_odd [Finite P] [Group.IsPerfect P] {m : ℕ} (hm : 6 
   have hx3 : ∀ i, x i ^ 3 = 1 := fun i => lift3_pow_three hK' hodd' hρ (hbd i)
   have hxx : ∀ i j, i ≠ j → (x i * x j) ^ 2 = 1 := by
     intro i j hij
-    obtain ⟨b', d', hb', hd', hbd'⟩ := exists_pair_notMem {0, 1, i.addNat 2, j.addNat 2} (by
+    obtain ⟨b', d', hb', hd', hbd'⟩ := exists_two_not_mem {0, 1, i.addNat 2, j.addNat 2} (by
       have h4 : ({0, 1, i.addNat 2, j.addNat 2} : Finset (Fin (m + 2))).card ≤ 4 :=
         Finset.card_le_four
       omega)
@@ -374,7 +359,7 @@ theorem card_ker_eq_one_of_odd [Finite P] [Group.IsPerfect P] {m : ℕ} (hm : 6 
     have := addNat_two_ne_zero j
     have := addNat_two_ne_one j
     have := addNat_two_ne hij
-    have := zero_ne_one_fin (n := m)
+    have := Fin.zero_ne_one (n := m)
     have h' : [0, 1, i.addNat 2, j.addNat 2, b', d'].Nodup := by
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
         List.nodup_nil, not_false_eq_true, and_true]

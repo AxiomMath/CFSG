@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Exceptional.DeepWorldCBasic
 public import CFSG.Timmesfeld.Exceptional.DeepAllNear
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalStruct
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.Timmesfeld.Moufang.Deep
 open CFSG.Timmesfeld CFSG.Timmesfeld.Moufang
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem commute_of_commute_mul_left {w a b : G} (hwb : Commute w b)
-    (h : Commute (w * a) b) : Commute a b := by
-  have := hwb.inv_left.mul_left h
-  rwa [inv_mul_cancel_left] at this
 
 namespace FiveLineSetting
 

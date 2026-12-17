@@ -99,11 +99,6 @@ theorem exists_su2_diag (hK : Nat.card K = (p ^ f) ^ 2) (h2 : (2 : K) ≠ 0) {a 
   fin_cases x <;> fin_cases y <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
   all_goals first | ring1 | linear_combination (-(b * w)) * hi | linear_combination (b * c) * hi
 
-theorem actsAsM_conj_inv (g : Su K p f 4) :
-    ActsAsM (MulAut.conj (QuotientGroup.mk g : PU K p f))⁻¹ (suMat g⁻¹) (suMat g) := by
-  have h := actsAsM_conj g⁻¹
-  rwa [inv_inv, QuotientGroup.mk_inv, map_inv] at h
-
 theorem ActsAsM.actsAsD_of_smul {φ : MulAut (PU K p f)} {M Mi : Matrix (Fin 4) (Fin 4) K} {b : K}
     {j : Fin 4} (hφ : ActsAsM φ M Mi) (hb : b ≠ 0) (hM : M = b • dMat j) :
     ActsAsD K p f φ j := by
@@ -146,7 +141,7 @@ theorem exists_Gamma_U (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 �
         MulAut.conj (QuotientGroup.mk Γ : PU K p f)) 3 ∧
       (QuotientGroup.mk x : PU K p f) =
         MulAut.conj (QuotientGroup.mk Γ : PU K p f) (QuotientGroup.mk (zA K p f)) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨g, hRg, hR'g, hxg, hkg⟩ :=
     twin_std_ku hK hp hq hR hR' hne hxR hx2 hx1 hx'R' hx'2 hx'1 hc hkR hkk
   set c : MulAut (PU K p f) := MulAut.conj (QuotientGroup.mk g) with hcdef

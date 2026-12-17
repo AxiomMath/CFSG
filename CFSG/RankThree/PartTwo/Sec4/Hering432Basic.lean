@@ -58,7 +58,7 @@ theorem exists_sylow_ge_le_normalizer_aux {Z : Subgroup L} (hZ3 : Nat.card Z = 3
   have hH'top : R.subgroupOf (P : Subgroup L) < ⊤ := by
     refine lt_of_le_of_ne le_top (fun h => ?_)
     exact lt_irrefl R (lt_of_lt_of_le hRP (Subgroup.subgroupOf_eq_top.mp h))
-  obtain ⟨g', hg'N, hg'H⟩ := _root_.IsConcreteLE.exists_of_lt (hnc' _ hH'top)
+  obtain ⟨g', hg'N, hg'H⟩ := _root_.exists_mem_notMem_of_lt (hnc' _ hH'top)
   have hgR : ∀ z ∈ Z, (g' : L) * z * (g' : L)⁻¹ ∈ R := by
     intro z hz
     have hzP : z ∈ (P : Subgroup L) := hZP hz

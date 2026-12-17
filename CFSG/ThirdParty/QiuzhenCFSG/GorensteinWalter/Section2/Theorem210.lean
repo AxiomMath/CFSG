@@ -20,6 +20,11 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.OddPCoresCentralize
 import Mathlib.GroupTheory.FixedPointFree
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ExistsReflection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -33,45 +38,6 @@ noncomputable section
 
 open scoped Pointwise
 
-/-- Conjugating by `g` maps the centralizer of `x` onto the centralizer of
-`g * x * g⁻¹`. -/
-private theorem map_centralizer_singleton_conj
-    {G : Type u} [Group G] (g x : G) :
-    Subgroup.map (MulAut.conj g).toMonoidHom
-      (Subgroup.centralizer ({x} : Set G)) =
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-  let e : G ≃* G := MulAut.conj g
-  apply le_antisymm
-  · intro y hy
-    rcases Subgroup.mem_map.mp hy with ⟨z, hz, hyz⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff.mp hw]
-    have hzx : z * x = x * z :=
-      (Subgroup.mem_centralizer_iff.mp hz x (by simp)).symm
-    have hmap' : e z * e x = e x * e z := by
-      simpa [map_mul] using congrArg e.toMonoidHom hzx
-    change e z = y at hyz
-    rw [hyz] at hmap'
-    simpa [e, MulAut.conj_apply] using hmap'.symm
-  · intro y hy
-    let z : G := e.symm y
-    have he_x : e x = g * x * g⁻¹ := by simp [e]
-    have hzC : z ∈ Subgroup.centralizer ({x} : Set G) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro w hw
-      rw [Set.mem_singleton_iff.mp hw]
-      have heq : y * e x = e x * y :=
-        (Subgroup.mem_centralizer_iff.mp hy (e x) (by simpa using he_x)).symm
-      have hmap' : e.symm y * e.symm (e x) = e.symm (e x) * e.symm y := by
-        simpa [map_mul] using congrArg e.symm.toMonoidHom heq
-      simp [e, he_x] at hmap'
-      group at hmap'
-      simpa [z, e, he_x, mul_assoc] using hmap'.symm
-    refine Subgroup.mem_map.mpr ⟨z, hzC, ?_⟩
-    change e (e.symm y) = y
-    exact e.apply_symm_apply y
-
 /-- The odd core of a conjugate centralizer is the conjugate odd core:
 `O(C_G(s)) = U^g` when `s = g t g⁻¹`. -/
 private theorem oddCoreOf_centralizer_conj
@@ -84,7 +50,7 @@ private theorem oddCoreOf_centralizer_conj
       Subgroup.map (MulAut.conj g).toMonoidHom
         (Subgroup.centralizer ({c.t} : Set G)) := by
     rw [← hgs]
-    exact (map_centralizer_singleton_conj g c.t).symm
+    exact (LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g c.t).symm
   have hH : c.H = Subgroup.centralizer ({c.t} : Set G) := c.H_eq_centralizer
   have hmap : oddCoreOf (Subgroup.map (MulAut.conj g).toMonoidHom c.H) =
       Subgroup.map (MulAut.conj g).toMonoidHom (oddCoreOf c.H) := by
@@ -282,7 +248,7 @@ private theorem invariant_sylow_not_le_H
     have : ((qCoreOf c.U p).subgroupOf c.U).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer (H := c.U)
         (N := qCoreOf c.U p)
-        (le_normalizer_of_isNormalIn (qCoreOf_normal_in c.U p))
+        (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in c.U p))
     have hcore_sub : (qCoreOf c.U p).subgroupOf c.U ≤
         (UQ : Subgroup c.U) := by
       exact IsPGroup.le_sylow_of_normal hcoreP UQ
@@ -441,7 +407,7 @@ private theorem centralizes_iff_commutator_eq_bot
 
 /-- The two-core of `Ĥ` is a Klein four whenever the p-core quotient branch
 of Theorem 2.6 holds. -/
-private theorem twoCoreOf_isKleinFour_of_centralizerStructure
+public theorem twoCoreOf_isKleinFour_of_centralizerStructure
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) (hK4 : IsKleinFour (pCore 2 c.Hhat)) :
     IsKleinFour (twoCoreOf c.Hhat) := by
@@ -466,10 +432,10 @@ private theorem sup_inter_le_of_le_and_disjoint
   let U' : Subgroup (↥H) := U.subgroupOf H
   have hW'norm : W'.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := H) (N := W)
-      (le_normalizer_of_isNormalIn hWnorm)
+      (le_normalizer_of_isNormalIn_local hWnorm)
   have hU'norm : U'.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := H) (N := U)
-      (le_normalizer_of_isNormalIn hUnorm)
+      (le_normalizer_of_isNormalIn_local hUnorm)
   have htop : W' ⊔ U' = ⊤ := by
     dsimp [W', U', H]
     rw [← Subgroup.subgroupOf_sup (le_sup_left : W ≤ W ⊔ U)
@@ -619,10 +585,10 @@ private theorem odd_order_subgroup_le_of_le_sup_of_twoPGroup
   let U' : Subgroup (↥H) := U.subgroupOf H
   have hW'norm : W'.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := H) (N := W)
-      (le_normalizer_of_isNormalIn hWnorm)
+      (le_normalizer_of_isNormalIn_local hWnorm)
   have hU'norm : U'.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := H) (N := U)
-      (le_normalizer_of_isNormalIn hUnorm)
+      (le_normalizer_of_isNormalIn_local hUnorm)
   have htop : W' ⊔ U' = ⊤ := by
     dsimp [W', U', H]
     rw [← Subgroup.subgroupOf_sup (le_sup_left : W ≤ W ⊔ U)
@@ -878,7 +844,7 @@ private theorem normalizer_fixed_core_not_le_Hhat
       have hKnorm : W ⊔ K ≤ Subgroup.normalizer (K : Set G) :=
         sup_le hWleNK Subgroup.le_normalizer
       have hWnormJoin : W ⊔ K ≤ Subgroup.normalizer (W : Set G) :=
-        (sup_le hWleHhat hKleHhat).trans (le_normalizer_of_isNormalIn hWnormHhat)
+        (sup_le hWleHhat hKleHhat).trans (le_normalizer_of_isNormalIn_local hWnormHhat)
       have hdisj : Disjoint W K := by
         have hWKcop : Nat.Coprime (Nat.card W) (Nat.card K) := by
           have hWcard : Nat.card W = 4 := hWK4.card_four
@@ -1064,9 +1030,9 @@ private theorem normalizer_fixed_core_not_le_Hhat
         exact Subgroup.disjoint_of_coprime_natCard hcop
       have hWUcomm : ∀ w : G, w ∈ W → ∀ u : G, u ∈ c.U → w * u = u * w := by
         have hWnormJoin' : W ⊔ c.U ≤ Subgroup.normalizer (W : Set G) :=
-          hWUleHhat.trans (le_normalizer_of_isNormalIn hWnormHhat)
+          hWUleHhat.trans (le_normalizer_of_isNormalIn_local hWnormHhat)
         have hUnormJoin' : W ⊔ c.U ≤ Subgroup.normalizer (c.U : Set G) :=
-          hWUleHhat.trans (le_normalizer_of_isNormalIn hUnormHhat)
+          hWUleHhat.trans (le_normalizer_of_isNormalIn_local hUnormHhat)
         have hcommWU : ⁅W, c.U⁆ = ⊥ :=
           commutator_eq_bot_of_normal_subgroupOf_disjoint W c.U
             hWnormJoin' hUnormJoin' hdisjWU
@@ -1207,21 +1173,6 @@ private theorem t_centralizes_S
   rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff] at hxH
   exact hxH.symm
 
-/-- `U = O(H)` is normal in `H`. -/
-private theorem oddCoreOf_isNormalIn
-    {G : Type u} [Group G] (H : Subgroup G) :
-    IsNormalIn (oddCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem
-      y hy (⟨h, hh⟩ : ↥H)
-
 /-- Elements of `S` normalize the `p`-core of `U`. -/
 private theorem conj_mem_qCoreOf_of_mem_S
     {G : Type u} [Group G] [Finite G]
@@ -1233,12 +1184,12 @@ private theorem conj_mem_qCoreOf_of_mem_S
   have huH : u ∈ c.H := centralizerSetup_S_le_H c huS
   have hUnormH : IsNormalIn c.U c.H := by
     change IsNormalIn (oddCoreOf c.H) c.H
-    exact oddCoreOf_isNormalIn c.H
+    exact oddCore_normal_in_local c.H
   rcases (Subgroup.mem_map).1 hy with ⟨z, hz, rfl⟩
   let U' : Subgroup (↥c.H) := c.U.subgroupOf c.H
   have hU'norm : U'.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := c.H) (N := c.U)
-      (le_normalizer_of_isNormalIn hUnormH)
+      (le_normalizer_of_isNormalIn_local hUnormH)
   let eU : U' ≃* c.U := Subgroup.subgroupOfEquivOfLe hUnormH.1
   let φ : MulAut U' := MulAut.conjNormal (⟨u, huH⟩ : ↥c.H)
   let ψ : MulAut (↥c.U) := (eU.symm).trans (φ.trans eU)
@@ -2125,77 +2076,6 @@ private theorem inverted_U_le_FU
     odd_order_theorem (↥c.U) (card_U_odd c)
   exact fact_1_2_centralizer_fitting_le_fitting c.U hUsolv ⟨hu.1, hcent⟩
 
-/-- `O_q(F(A)) ≤ O_q(A)`. -/
-private theorem qCoreOf_fittingSubgroupOf_le_qCoreOf
-    {G : Type u} [Group G] [Finite G]
-    (A : Subgroup G) (q : ℕ) (_hq : q.Prime) :
-    qCoreOf (fittingSubgroupOf A) q ≤ qCoreOf A q := by
-  let F : Subgroup G := fittingSubgroupOf A
-  have hQF : qCoreOf F q ≤ F := qCoreOf_le F q
-  have hQFnormA : IsNormalIn (qCoreOf F q) A := by
-    have h := map_characteristic_isNormalIn_of_isNormalIn (H := F) (N := A)
-      (pCore q (↥F)) (pCore_characteristic (p := q))
-      (fittingSubgroupOf_isNormalIn A)
-    simpa [qCoreOf] using h
-  exact le_qCoreOf_of_normal_isPGroup A (qCoreOf F q) q hQFnormA.1 (by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQFnormA.1]
-    exact le_normalizer_of_isNormalIn hQFnormA) (qCoreOf_isPGroup F q)
-
-/-- Two subgroups whose prime divisors lie in complementary sets have
-coprime orders. -/
-private theorem natCard_coprime_of_primeDivisors_compl
-    {G : Type u} [Group G] [Finite G] (K L : Subgroup G) (π : Set ℕ)
-    (hKπ : ∀ q : ℕ, q ∈ (Nat.card (↥K)).primeFactors → q ∈ π)
-    (hLπ : ∀ q : ℕ, q ∈ (Nat.card (↥L)).primeFactors → q ∈ πᶜ) :
-    Nat.Coprime (Nat.card (↥K)) (Nat.card (↥L)) := by
-  classical
-  rw [Nat.coprime_iff_gcd_eq_one]
-  apply le_antisymm
-  · by_contra hnot
-    have hgt : 1 < (Nat.card (↥K)).gcd (Nat.card (↥L)) := by
-      have hpos : 0 < (Nat.card (↥K)).gcd (Nat.card (↥L)) :=
-        Nat.gcd_pos_of_pos_left _ (Nat.card_pos (α := K))
-      omega
-    rcases Nat.exists_prime_and_dvd (by omega :
-        (Nat.card (↥K)).gcd (Nat.card (↥L)) ≠ 1) with
-      ⟨p, hp, hpdvd⟩
-    have hpK : p ∣ Nat.card (↥K) := hpdvd.trans (Nat.gcd_dvd_left _ _)
-    have hpL : p ∣ Nat.card (↥L) := hpdvd.trans (Nat.gcd_dvd_right _ _)
-    have hpK' : p ∈ (Nat.card (↥K)).primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨hp, hpK, Nat.card_pos.ne'⟩
-    have hpL' : p ∈ (Nat.card (↥L)).primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨hp, hpL, Nat.card_pos.ne'⟩
-    exact hLπ p hpL' (hKπ p hpK')
-  · have hpos : 0 < (Nat.card (↥K)).gcd (Nat.card (↥L)) :=
-      Nat.gcd_pos_of_pos_left _ (Nat.card_pos (α := K))
-    omega
-
-/-- The join of two subgroups with trivial intersection, one normalizing
-the other, has product cardinality. -/
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
 /-- If every prime divisor of `O_π(H)` lies in `σ`, then
 `O_π(H) ≤ O_σ(H)`. -/
 private theorem piCoreOf_le_piCoreOf_of_primeDivisors
@@ -2282,7 +2162,7 @@ private theorem reflection_inverted_hall
     exact inverted_U_le_FU hmin c hs hnotSecond (hI0_le_inv hx)
   let A : Subgroup G := piCoreOf c.FU π
   let B : Subgroup G := piCoreOf c.FU πᶜ
-  have hFnil : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent c.U
+  have hFnil : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent_local c.U
   have hsup_decomp : ∀ (τ : Set ℕ),
       piCoreOf c.FU τ ≤ ⨆ p : {p // p ∈ τ}, qCoreOf c.FU p.1 := by
     intro τ
@@ -2298,7 +2178,7 @@ private theorem reflection_inverted_hall
     have hpodd : Odd p.1 := p.2.2.1
     have hbot : centralizerIn (qCoreOf c.U p.1) s = ⊥ := p.2.2.2
     have hxQU : x ∈ qCoreOf c.U p.1 :=
-      qCoreOf_fittingSubgroupOf_le_qCoreOf c.U p.1 hpprime hx
+      qCoreOf_fitting_le_qCoreOf c.U p.1 hpprime hx
     have hxInvQ : x ∈ invertedElements (qCoreOf c.U p.1) s := by
       rw [inverted_qCore_eq_qCore_of_centralizer_bot c hs hpprime hpodd hbot]
       exact hxQU
@@ -2332,7 +2212,7 @@ private theorem reflection_inverted_hall
     have hpprime : p.1.Prime := p.2.1
     have hnotπ : p.1 ∉ π := (Set.mem_compl_iff (s := π) p.1).1 p.2.2
     have hxQU : x ∈ qCoreOf c.U p.1 :=
-      qCoreOf_fittingSubgroupOf_le_qCoreOf c.U p.1 hpprime hx
+      qCoreOf_fitting_le_qCoreOf c.U p.1 hpprime hx
     by_cases hbotU : qCoreOf c.U p.1 = ⊥
     · have hx1 : x = 1 := by
         have hxbot : x ∈ (⊥ : Subgroup G) := by
@@ -2437,7 +2317,7 @@ private theorem reflection_inverted_hall
   have hdisj : Disjoint A B := disjoint_iff_inf_le.mpr (by
     rw [hA_inf_B])
   have hcardF : Nat.card (↥c.FU) = Nat.card A * Nat.card B := by
-    have h := card_sup_eq_mul_of_disjoint_of_le_normalizer A B hBleNA hdisj
+    have h := lemma101_natCard_sup_eq_mul A B hBleNA hdisj
     rwa [← hF_eq] at h
   have hcardA' : Nat.card (↥(A.subgroupOf c.FU)) = Nat.card A := by
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA_le_F).toEquiv
@@ -2463,38 +2343,6 @@ private theorem reflection_inverted_hall
     rw [hI0_eq_A]
     exact hHallA
   exact ⟨I0, hI0eq, hHall⟩
-
-/-- An element normalizing a subgroup also normalizes the ambient image of
-each characteristic subgroup. -/
-private theorem mem_normalizer_characteristic_map_subtype
-    {G : Type*} [Group G]
-    (T : Subgroup G) (Y : Subgroup T) (hY : Y.Characteristic)
-    {u : G} (huT : u ∈ Subgroup.normalizer (T : Set G)) :
-    u ∈ Subgroup.normalizer (Y.map T.subtype : Set G) := by
-  have hforward : ∀ {g : G},
-      g ∈ Subgroup.normalizer (T : Set G) →
-      ∀ {x : G}, x ∈ Y.map T.subtype →
-        g * x * g⁻¹ ∈ Y.map T.subtype := by
-    intro g hg x hx
-    rcases Subgroup.mem_map.mp hx with ⟨xT, hxY, rfl⟩
-    let gN : Subgroup.normalizer (T : Set G) := ⟨g, hg⟩
-    let alpha : MulAut T := T.normalizerMonoidHom gN
-    have hfix : Y.map alpha.toMonoidHom = Y :=
-      Subgroup.characteristic_iff_map_eq.mp hY alpha
-    have halpha : alpha xT ∈ Y := by
-      rw [← hfix]
-      exact Subgroup.mem_map_of_mem alpha.toMonoidHom hxY
-    refine Subgroup.mem_map.mpr ⟨alpha xT, halpha, ?_⟩
-    rfl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hforward huT
-  · intro hx
-    have huInvT : u⁻¹ ∈ Subgroup.normalizer (T : Set G) :=
-      (Subgroup.normalizer (T : Set G)).inv_mem huT
-    have hback := hforward huInvT hx
-    simpa [mul_assoc] using hback
 
 /-- A Sylow `p`-subgroup of a nilpotent group is nontrivial when `p` divides
 the order, so the ambient `p`-core is nontrivial. -/
@@ -2532,7 +2380,7 @@ private theorem firstCase_normalizer_of_not_second
   intro X hXne hXleFU
   by_contra hNnot
   obtain ⟨g, hgNX, hgnotHhat⟩ := Set.not_subset.mp hNnot
-  have hFnil : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent c.U
+  have hFnil : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent_local c.U
   have hFUleU : c.FU ≤ c.U := (fittingSubgroupOf_isNormalIn c.U).1
   have hcardX_ne1 : Nat.card (↥X) ≠ 1 := by
     intro hc
@@ -2682,5 +2530,20 @@ public theorem theorem_2_10
     · exact firstCase_normalizer_of_not_second hmin c hsecond
 
 end
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem firstCase_klein_V_sq_one
+    {G : Type u} [Group G] [Finite G]
+    (c : CentralizerSetup G)
+    (hklein : IsKleinFour (pCore 2 c.Hhat))
+    {v : G} (hv : v ∈ twoCoreOf c.Hhat) :
+    v * v = 1 := by
+  have hV := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
+  simpa [pow_two] using
+    congrArg Subtype.val (hV.mul_self (⟨v, hv⟩ : twoCoreOf c.Hhat))
 
 end CFSG.GorensteinWalter

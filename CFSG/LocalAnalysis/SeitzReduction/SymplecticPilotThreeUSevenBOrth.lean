@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSixCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeShortRows
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallJ
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -216,7 +220,7 @@ theorem pieceCore_two_le_centralizer_simpleRootSL2_zero_uodd (hset : SeitzSettin
     change g⁻¹ * z * g⁻¹⁻¹ = z
     rw [((show Commute g z from hgz).inv_left).eq, mul_inv_cancel_right]
   set j : SL(2, K) →* G := φ'.comp (longBlock K 3 (2 : Fin 3)) with hjdef
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := K) hK
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hK
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK
   have hj : ∀ A, j A = g⁻¹ * ((e.symm (longBlock K 3 2 A) : L) : G) * g := by
     intro A
@@ -267,7 +271,7 @@ theorem pieceCore_two_le_centralizer_simpleRootSL2_zero_uodd (hset : SeitzSettin
     have hzJ : z ∈ J := symm_mem_modelToG e (siegDiag_mem_longRootSp2 2 1)
     exact (mem_centralizer_iff.1 (hJ0J hx) z hzJ).symm
   have hcore := le_centralizer_of_conj_eq_mul_three_two hset.standardSetting hOut hK e htC ht hg
-    hφ' hφ'r hφ'z (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+    hφ' hφ'r hφ'z (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS hBperf hBL hBz hJ0Y
   set H₀ : Subgroup (SU (unitaryInvolution F 2 f) (2 * 2 + 1)) :=
     (centralizer (J0 : Set G)).comap Φ with hH₀
@@ -402,29 +406,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (elt mat_elt E)
 variable {N ε : ℕ} {K F : Type} [Field K] [Field F] [CharP K 2] {hε : ε ≤ 1} {σ : F ≃+* F}
   {ι : K →+* F} {hι : ∀ c, σ (ι c) = ι c}
 
-theorem usb_coe_ctuEmbed_elt_difference {p p' : Fin N} (hpp : p ≠ p') (c : K) :
-    (((ctuEmbed ε hε σ ι hι (elt (.difference p p' hpp) c) : SU σ (2 * N + ε)) :
-      GL (Fin (2 * N + ε)) F) : Matrix (Fin (2 * N + ε)) (Fin (2 * N + ε)) F) =
-        1 + single (ctuCoord N ε (Sum.inl (Sum.inl p))) (ctuCoord N ε (Sum.inl (Sum.inl p')))
-          (ι c) - single (ctuCoord N ε (Sum.inl (Sum.inr p'))) (ctuCoord N ε (Sum.inl (Sum.inr p)))
-            (ι c) := by
-  ext a b
-  obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a
-  obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b
-  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.sub_apply, Matrix.add_apply, single_apply,
-    single_apply, Matrix.one_apply]
-  simp only [(ctuCoord N ε).injective.eq_iff]
-  rcases w with u | i <;> rcases w' with v | j
-  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
-    simp only [E, Matrix.sub_apply, single_apply, Sum.inl.injEq, smul_eq_mul]
-    split_ifs <;> simp_all [sub_eq_add_neg]
-  · rw [fromBlocks_apply₁₂, Matrix.zero_apply]
-    simp
-  · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
-    simp
-  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
-    simp
-
 theorem usb_ctuEmbed_elt_difference_eq_rootHom (hσ : ∀ c, σ (σ c) = c) {p p' : Fin N}
     (hpp : p ≠ p') {i j : Fin (2 * N + ε)} (hi : ctuCoord N ε (Sum.inl (Sum.inl p)) = i)
     (hj : ctuCoord N ε (Sum.inl (Sum.inl p')) = j) (hij : i ≠ j) (hii : i ≠ Fin.rev i)
@@ -434,7 +415,7 @@ theorem usb_ctuEmbed_elt_difference_eq_rootHom (hσ : ∀ c, σ (σ c) = c) {p p
   subst hi hj
   apply Subtype.ext
   apply Units.ext
-  rw [usb_coe_ctuEmbed_elt_difference, coe_rootHom, toAdd_ofAdd, rootMatrix, hι, ctuCoord_rev hε,
+  rw [coe_ctuEmbed_elt_difference, coe_rootHom, toAdd_ofAdd, rootMatrix, hι, ctuCoord_rev hε,
     ctuCoord_rev hε, ctuPar_inl, ctuPar_inl, par_inl, par_inl]
 
 end Diff
@@ -607,7 +588,7 @@ end Pair
 theorem spThreeUnitaryOddOrthInput_holds :
     SpThreeUnitaryOddOrthInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hstd
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hK : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨F₀, _, _, _, hF₀, ι₀, hι₀, Φ₀, hr₀, hk₀, hN1₀, hN3₀⟩ :=
     spThreeUOddNormalized_of_standard hset hKc hf e htC ht 0 (hroot 0) hstd

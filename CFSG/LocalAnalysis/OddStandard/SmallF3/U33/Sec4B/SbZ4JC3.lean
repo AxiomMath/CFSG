@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JC0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JC2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,26 +42,6 @@ private theorem conj_zjVec (y z v₁ v₂ g : H) (n : ℕ) :
   unfold zjVec
   rw [← conj_mul, ← conj_mul, ← conj_mul]
   rw [← conj_pow, ← conj_pow, ← conj_pow, ← conj_pow]
-
-private theorem range_card_index {N α : Type*} [Group N] (K : Subgroup N) (f : N → α)
-    (hf : ∀ n m : N, f n = f m ↔ n⁻¹ * m ∈ K) : Nat.card (Set.range f) = K.index := by
-  let g : N ⧸ K → α := Quotient.lift f fun a b hab =>
-    (hf a b).mpr (QuotientGroup.leftRel_apply.mp hab)
-  have hg : Function.Injective g := by
-    intro a b hab
-    induction a using QuotientGroup.induction_on
-    induction b using QuotientGroup.induction_on
-    exact QuotientGroup.eq.mpr ((hf _ _).mp hab)
-  have hrange : Set.range f = Set.range g := by
-    ext x
-    constructor
-    · rintro ⟨n, rfl⟩
-      exact ⟨(n : N ⧸ K), rfl⟩
-    · rintro ⟨q, rfl⟩
-      induction q using QuotientGroup.induction_on with
-      | H n => exact ⟨n, rfl⟩
-  rw [hrange, Nat.card_range_of_injective hg]
-  rfl
 
 private theorem isP_of (x : ℕ) (hx : x < 65536) (h0 : 1 ≤ ZJFin.col x 0)
     (h0' : ZJFin.col x 0 ≤ 3) (h1 : 1 ≤ ZJFin.col x 1) (h1' : ZJFin.col x 1 ≤ 3)
@@ -343,7 +324,7 @@ omit [Finite H] in
 theorem card_range_mat :
     Nat.card (Set.range (zjMat y z v₁ v₂)) * Nat.card (centralizer (Y : Set H)) =
       Nat.card H := by
-  have hK := range_card_index (centralizer (Y : Set H)) (zjMat y z v₁ v₂)
+  have hK := natCard_range_eq_index (centralizer (Y : Set H)) (zjMat y z v₁ v₂)
     (fun a b => h.mat_eq_iff a b)
   rw [hK]
   exact Subgroup.index_mul_card _

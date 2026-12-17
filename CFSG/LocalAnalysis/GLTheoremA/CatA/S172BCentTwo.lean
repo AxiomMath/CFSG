@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentLayer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentPlane
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentUni
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -53,13 +55,6 @@ theorem isSolvable_orthDerived_of_finrank_two (hW : finrank (ZMod 2) W = 2) :
   have := isSolvable_linearEquiv_of_finrank_two hW
   exact Group.isSolvable_of_isSolvable_injective (f := (orthDerived R).subtype)
     (orthDerived R).subtype_injective
-
-theorem not_isSolvable_of_isQuasisimple_aux {X : Type*} [Group X] (hX : CFSG.IsQuasisimple X) :
-    ¬ Group.IsSolvable X := by
-  intro hs
-  have : Nontrivial X := CFSG.LocalCores.isQuasisimple_nontrivial hX
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := X)).ne
-    (@Group.IsPerfect.commutator_eq_top _ _ hX.1)
 
 theorem layerIs_of_glaLayer_eq {G : Type} [Group G] {X D : Subgroup G} (hD : GLALayer X = D)
     (hc : IsComponentOf D X) {p : ℕ} {Qq : TauCeti.CFSGIndex → Prop}
@@ -155,7 +150,7 @@ private theorem eq_specialBlock_of_isComponentOf_centralizer (hR : (QuadraticMap
     have : Group.IsSolvable ↥F :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hFle)
         (Subgroup.inclusion_injective hFle)
-    exact not_isSolvable_of_isQuasisimple_aux hFq inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hFq inferInstance
 
 theorem layerIs_centralizer_of_finrank_fixed_two (hR : (QuadraticMap.polarBilin R).Nondegenerate)
     {m : ℕ} (hm : 5 ≤ m) (hdim : finrank (ZMod 2) W = 2 * m) {x : ↥(orthDerived R)}
@@ -185,7 +180,7 @@ theorem layerIs_centralizer_of_finrank_fixed_two (hR : (QuadraticMap.polarBilin 
     exact Subgroup.mem_subgroupOf.2 (conj_mem_specialBlock
       (mem_isometryCentralizer_of_mem_centralizer hn) (Subgroup.mem_subgroupOf.1 hg))
   have hcompS' : IsComponentOf S' C :=
-    ⟨hS'C, IsSubnormal.step hS'C hnorm (IsSubnormal.refl C), open_isQuasisimple_of hS'q⟩
+    ⟨hS'C, IsSubnormal.step hS'C hnorm (IsSubnormal.refl C), T263.DX.open_of_native hS'q⟩
   have hcomp : ∀ L : Subgroup ↥(orthDerived R), IsComponentOf L C → L = S' := fun L hL =>
     eq_specialBlock_of_isComponentOf_centralizer hR hx3 hfix hL
   have hlayer : GLALayer C = S' := by

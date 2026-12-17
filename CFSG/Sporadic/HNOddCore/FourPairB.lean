@@ -5,7 +5,6 @@ public import CFSG.Sporadic.HNOddCore.FourPairBBase
 
 public import CFSG.Sporadic.HNOddCore.FourPairA
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
@@ -13,23 +12,22 @@ public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.QCheckInputs
 public import CFSG.Sporadic.HNOddCore.SCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -166,7 +164,7 @@ theorem qb_zero :
 
 theorem Qbar_subset :
     (Qbar : Set (Perm (Fin 800))) ⊆ Set.range fun m : Fin 256 => qb m := by
-  refine closure_subset_of_mul_mem (T := Set.range fun m : Fin 256 => qb m) ⟨0, qb_zero⟩ ?_
+  refine closure_subset_of_left (T := Set.range fun m : Fin 256 => qb m) ⟨0, qb_zero⟩ ?_
   rintro _ ⟨i, rfl⟩ _ ⟨m, rfl⟩
   obtain ⟨hlt, hp⟩ := q_parts.2.2.2.2.2.2.2.2.1 i i.2 m m.2
   refine ⟨⟨_, hlt⟩, ?_⟩
@@ -218,7 +216,7 @@ theorem range_le_normalizer :
   rw [range_eq_closure_rhoGen, Subgroup.closure_le]
   rintro _ ⟨s, rfl⟩
   have h : (rhoGen s)⁻¹ ∈ Subgroup.normalizer (Qbar : Set (Perm (Fin 800))) :=
-    mem_normalizer_of_conj fun y hy => conj_gen_mem s.2 hy
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => conj_gen_mem s.2 hy
   simpa using (Subgroup.normalizer (Qbar : Set (Perm (Fin 800)))).inv_mem h
 
 theorem Qbar_normal :

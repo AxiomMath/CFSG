@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.LocalAnalysis.ComponentInitial.BenderDoubleCover
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -12,28 +15,6 @@ namespace CFSG.ComponentClassification.Asc76X
 open Subgroup CFSG.Open CFSG.ShultStronglyClosedTI CFSG.BenderSuzuki.PFAppendixIII
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.AschbacherStrongEmbedding
-
-theorem involutionPointHull_eq_normalClosure {G : Type*} [Group G] (z : G) :
-    involutionPointHull z = normalClosure ({z} : Set G) := by
-  unfold involutionPointHull normalClosure
-  congr 1
-  ext t
-  simp only [involutionPointClass, Set.mem_range, Group.mem_conjugatesOfSet_iff,
-    Set.mem_singleton_iff, exists_eq_left, isConj_iff, rightConjugateElem]
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g⁻¹, by group⟩
-  · rintro ⟨c, rfl⟩
-    exact ⟨c⁻¹, by group⟩
-
-theorem mem_involutionPointClass_iff {G : Type*} [Group G] {z t : G} :
-    t ∈ involutionPointClass z ↔ IsConj z t := by
-  rw [isConj_iff]
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g⁻¹, by simp [rightConjugateElem]⟩
-  · rintro ⟨c, rfl⟩
-    exact ⟨c⁻¹, by simp [rightConjugateElem]⟩
 
 theorem asc76Lemma21 :
     ∀ (G : Type) [Group G] [Finite G] (H : Subgroup G) (z : G), standardComponentOddCore G = ⊥ →
@@ -45,7 +26,7 @@ theorem asc76Lemma21 :
         zpowers u ⊔ ⁅L, L⁆ = L ∧ fusionStronglyEmbedded (H.subgroupOf ⁅L, L⁆) ∧
         ∀ t : G, IsConj z t → u⁻¹ * t ∈ ⁅L, L⁆ := by
   intro G _ _ H z hO hH hzH hz hfix hprod L
-  have hL : involutionPointHull z = L := involutionPointHull_eq_normalClosure z
+  have hL : involutionPointHull z = L := ShultStronglyClosedTI.minimalLocalFailure_hull_eq_normalClosure z
   rw [← hL]
   have hO' : CFSG.oddCore G = ⊥ := hO
   have hbase : z • (QuotientGroup.mk 1 : G ⧸ H) = QuotientGroup.mk 1 :=
@@ -56,7 +37,7 @@ theorem asc76Lemma21 :
     · intro hg
       obtain ⟨ω₀, -, hω₀⟩ := hfix
       have h1 : z • (QuotientGroup.mk g⁻¹ : G ⧸ H) = QuotientGroup.mk g⁻¹ := by
-        rw [smul_mk_eq_mk_iff, inv_inv]
+        rw [smul_mk_eq_iff, inv_inv]
         rwa [mem_rightConjugate_iff] at hg
       have h2 := (hω₀ _ h1).trans (hω₀ _ hbase).symm
       rw [mk_eq_base_iff] at h2
@@ -66,14 +47,14 @@ theorem asc76Lemma21 :
       exact H.mul_mem (H.mul_mem hg hzH) (H.inv_mem hg)
   have hPUC : ProductUniqueContainment H z := by
     intro t ht hzt htz g
-    obtain ⟨ω₀, hω₀, huω⟩ := hprod z t (IsConj.refl z) (mem_involutionPointClass_iff.mp ht)
+    obtain ⟨ω₀, hω₀, huω⟩ := hprod z t (IsConj.refl z) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp ht)
       (Ne.symm htz) hzt
     have hzω : z • ω₀ = ω₀ := by
       apply huω
       rw [smul_smul, show z * t * z = z * (z * t) by rw [mul_assoc, ← hzt.eq], ← smul_smul,
         hω₀]
     have hω₀b : ω₀ = QuotientGroup.mk 1 := (smul_eq_iff_eq_base huniq ω₀).mp hzω
-    rw [← smul_mk_eq_mk_iff]
+    rw [← smul_mk_eq_iff]
     constructor
     · intro h
       have := huω _ h
@@ -110,7 +91,7 @@ theorem asc76Lemma21 :
       have hcard := commutingPairSubgroup_card (hs := hss) (ht := hss') (hst := hst) hs1 ht1
         hss'ne
       have hE : IsElemAbelian 2 (commutingPairSubgroup s s' hss hss' hst) :=
-        ⟨CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one fun x =>
+        ⟨isMulCommutative_of_forall_sq_one fun x =>
           Subtype.ext (commutingPairSubgroup_sq x.2), fun x hx => commutingPairSubgroup_sq hx⟩
       have := CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_elementary _ _ hE 2 hcard
       omega
@@ -122,7 +103,7 @@ theorem asc76Lemma21 :
     exact hzH
   ·
     have : (involutionPointHull z).Normal := by
-      rw [involutionPointHull_eq_normalClosure]
+      rw [ShultStronglyClosedTI.minimalLocalFailure_hull_eq_normalClosure]
       exact normalClosure_normal
     have hOL : CFSG.oddCore (involutionPointHull z) = ⊥ := oddCore_eq_bot_of_normal hO' _
     set q := QuotientGroup.mk' (CFSG.oddCore (involutionPointHull z)) with hqdef
@@ -135,7 +116,7 @@ theorem asc76Lemma21 :
       rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hqs, ← _root_.commutator_def]
     have hsubcomm := map_subtype_commutator (involutionPointHull z)
     refine ⟨u, u.2, by simpa using congrArg Subtype.val hu2, ?_, ?_, ?_, hse, fun t ht =>
-      hclass t (mem_involutionPointClass_iff.mpr ht)⟩
+      hclass t (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr ht)⟩
     · rw [mem_centralizer_iff]
       intro h hh
       have hc := mem_center_iff.mp hucen (q ⟨h, hh⟩)

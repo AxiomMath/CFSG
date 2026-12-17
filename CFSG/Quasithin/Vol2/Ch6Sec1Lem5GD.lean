@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5GA
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5GB
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5GC
 public import CFSG.Quasithin.EmptyFaithful.LRed6ModLemma
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,27 +46,27 @@ theorem hatMod_of_b56Case1_ch615 {W : Type} [CommGroup W] [Finite W] (hsq : ∀ 
       rcases LRed6.card_of_surj_sl_two (by omega) π hreal.1 with h | h
       · exact absurd (h.symm.trans h1080) (by norm_num)
       · rcases hm with rfl | rfl
-        · rw [card_statedSL_four_zmod1527d] at h
+        · rw [StatedAPI.card_statedSL_four_zmod_two] at h
           exact absurd (h.symm.trans h1080) (by norm_num)
-        · rw [card_statedSL_five_zmod1527d] at h
+        · rw [StatedAPI.card_statedSL_five_zmod_two] at h
           exact absurd (h.symm.trans h1080) (by norm_num)
     · exfalso
       obtain ⟨-, m, hm, k, hk1, -, I, π, -, -, -, hreal⟩ := hiv
       rcases LRed6.card_of_surj_sl_two (by omega) π (hreal ⟨0, by omega⟩).1 with h | h
       · exact absurd (h.symm.trans h1080) (by norm_num)
       · rcases hm with rfl | rfl
-        · rw [card_statedSL_four_zmod1527d] at h
+        · rw [StatedAPI.card_statedSL_four_zmod_two] at h
           exact absurd (h.symm.trans h1080) (by norm_num)
-        · rw [card_statedSL_five_zmod1527d] at h
+        · rw [StatedAPI.card_statedSL_five_zmod_two] at h
           exact absurd (h.symm.trans h1080) (by norm_num)
   rw [htop, hfix, bot_inf_eq] at hB42
   have h6 : TripleA6Six F ⊤ ⊥ := by
     rcases LRed6.modelShape_of_card hS hB42 with h | h | h | h | h
     · exfalso
       obtain ⟨π, hπ⟩ := h
-      have hc := LRed6.card_eq_of_faithful (FFC.altDn_faithful (by norm_num)) hπ
+      have hc := card_eq_of_realizesVia_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
       change Nat.card ↥F = Nat.card ↥(alternatingGroup (Fin 6)) at hc
-      rw [card_alt_six_ch615] at hc
+      rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
       omega
     · exfalso
       have := Vol2.Ch10.SecB.C11AmS.K8.card_of_alt7 h
@@ -217,7 +224,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
     refine (c.autI_thompsonJ_le_ch615 hU).trans ((Subgroup.closure_le _).mpr ?_)
     rintro y ⟨A, -, hoff, hyA⟩
     have h0 := hoff.2.2.2 ⊥ bot_le
-    rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at h0
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
     have hle := (hHat.offender_basic (hoff.1.trans hTN) hoff.2.2.1 hoff.2.1 h0).1
     exact ⟨hoff.1 hyA, hle hyA⟩
   have hKS : autI hU (oTwoUpper H) ≤ ⁅autI hU (oTwoUpper H), S⁆ :=
@@ -226,7 +233,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
   obtain ⟨P, hSP, hPF, hP24, hPfix, hPZ⟩ := exists_stab_ch615 hHat hS.le hS8
   obtain ⟨φ, hφs, hker⟩ := exists_quot_hat_ch615 hh
   have hS₀ : IsSylowTwoOf ((S.subgroupOf F).map φ) ⊤ := by
-    have := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS φ
+    have := A38c7.isSylowTwoOf_map_hom_range hS φ
     rwa [MonoidHom.range_eq_top.mpr hφs] at this
   obtain ⟨h₀, -, hh₀⟩ := CFSG.QuasithinUnique.L246C127.Even6.isSylow_D.exists_conj hS₀
   set ψ : ↥F →* Equiv.Perm (Fin 6) :=
@@ -302,7 +309,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
     have hSs : Group.IsSolvable ↥S := by
       have := hS.isPGroup.isNilpotent
       infer_instance
-    exact A3.isSolvable_sup_of_le_normalizer
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer
       (inf_le_left.trans (c.autI_le_normalizer_oTwoUpper_ch615 hU))
   have hPDs : Group.IsSolvable ↥PD := by
     have := c.isSolvable_autI_ch615 hU
@@ -312,7 +319,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
     intro R hRF hR h
     have := hsolv R hRF hR
     rw [h] at this
-    exact not_isSolvable_alt_six_ch615 this
+    exact not_isSolvable_alt_six this
   have hgen : alternatingGroup (Fin 6) ≤ img PK ⊔ img PD := by
     set R := PK ⊔ PD with hR
     have hRF : R ≤ F := sup_le hPKF inf_le_right
@@ -324,12 +331,12 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
       refine (c.autI_le_sup_ch615 hU hD).trans (sup_le (sup_le ?_ ?_) ?_)
       · exact fun δ hδ => Subgroup.le_normalizer (Subgroup.mem_sup_right (hDPD hδ))
       · intro t ht
-        refine mem_normalizer_sup_ch615 (mem_normalizer_sup_ch615
+        refine conj_sup_mem (conj_sup_mem
           (c.autI_le_normalizer_oTwoUpper_ch615 hU ht) ?_) ?_
-        · refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ⟨?_, ?_⟩
+        · refine mem_normalizer_of_forall fun y hy => ⟨?_, ?_⟩
           · exact (autI hU T).mul_mem ((autI hU T).mul_mem ht hy.1) ((autI hU T).inv_mem ht)
           · exact (Subgroup.mem_normalizer_iff.mp (hTN ht) y).mp hy.2
-        · refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ⟨?_, ?_⟩
+        · refine mem_normalizer_of_forall fun y hy => ⟨?_, ?_⟩
           · have htY : t ∈ autI hU (borelL T L ⊔ T) := autI_mono hU le_sup_right ht
             exact (autI hU _).mul_mem ((autI hU _).mul_mem htY hy.1) ((autI hU _).inv_mem htY)
           · exact (Subgroup.mem_normalizer_iff.mp (hTN ht) y).mp hy.2
@@ -350,7 +357,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
       have := hin R (g' * x * g'⁻¹) hconj
       rw [map_mul, map_mul, map_inv, hg', hxa] at this
       simpa using this
-    have := isSimpleGroup_alt_six_ch615
+    have := isSimpleGroup_alt6
     rcases hn.eq_bot_or_eq_top with hb | ht
     · exfalso
       have hD8 := card_D6_ch615
@@ -399,7 +406,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
       norm_num at himgP
     · exact Or.inl h
     · exact Or.inr h
-    · rw [h, CFSG.QuasithinUnique.L246C127.Even6.card_alt] at himgP
+    · rw [h, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at himgP
       norm_num at himgP
   have h1' : img PK = CFSG.QuasithinUnique.L246C127.Even6.D ∨
       img PK = Subgroup.closure {g | g ∈ CFSG.QuasithinUnique.L246C127.Even6.L1} ∨
@@ -527,7 +534,7 @@ theorem false_of_case1_hat_nofix_ch615 (c : Cx615C G T M L V H n)
       have hδ₀z : Commute δ₀ z₁ := (hz₁c δ₀ (hDF hδ₀) : Commute z₁ δ₀).symm
       have hz₁3 : z₁ ^ 3 = 1 := hcen3 z₁ (mem_map_center_iff_ch615.mp hz₁).1 hz₁c
       have hs₀1 : s₀ = 1 := by
-        refine eq_one_of_odd_of_mem_l32_ch615 hS.isPGroup hs₀ ?_
+        refine eq_one_of_odd_of_mem hS.isPGroup hs₀ ?_
         have e : s₀ = δ₀ * z₁⁻¹ := by rw [hδ₀e']; group
         have hzo : Odd (orderOf z₁⁻¹) := by
           rw [orderOf_inv]

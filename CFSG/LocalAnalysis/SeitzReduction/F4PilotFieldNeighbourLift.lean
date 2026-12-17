@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,8 +53,8 @@ theorem nonempty_statedSp_mulEquiv_neighbourCore_X {t : G} {f : ℕ} (hw : F4Wor
     (hf : 2 ≤ f) (e : L ≃* adjointGroup .F4 K) (hX : HR8Kind e t f .X .field) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ (2 * f) ∧
       Nonempty (StatedSp 3 F ≃* neighbourCore e .X) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -88,7 +90,7 @@ theorem nonempty_statedSp_mulEquiv_neighbourCore_X {t : G} {f : ℕ} (hw : F4Wor
   obtain ⟨-, hsyl, -⟩ := neighbour_standard_torusLineR hw.standard.standard htC hw.orderOf_eq
     hw.inf_eq hf hw.card_eq e (X := X) rfl htX (D := D) rfl
   obtain ⟨F, _, _, hF, ⟨eF⟩⟩ := exists_mulEquiv_statedProj_of_lieModel_PSp (by norm_num) hty
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hKbP : Group.IsPerfect Kb := hKb.1.1
   obtain ⟨eK⟩ := nonempty_mulEquiv_statedSp_of_centerQuotient hKbP hov.2.1 eF
   have hOut : Group.IsSolvable (Outer Kb) :=
@@ -137,8 +139,8 @@ theorem nonempty_statedSp_mulEquiv_neighbourCore_Y {t : G} {f : ℕ} (hw : F4Wor
     (hf : 2 ≤ f) (e : L ≃* adjointGroup .F4 K) (hY : HR8Kind e t f .Y .field) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ (2 * f) ∧
       Nonempty (StatedSp 3 F ≃* neighbourCore e .Y) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
   rw [neighbourCore_Y_eq_X]
   exact nonempty_statedSp_mulEquiv_neighbourCore_X hw hf _ ((hr8Kind_Y_iff_X e).1 hY)
 

@@ -27,7 +27,6 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightSwap
@@ -40,6 +39,8 @@ import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
 import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthSymmetry
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -54,31 +55,11 @@ section RootTriple
 variable {X : Type} [Group X] {K : Type} [Field K] [CharP K 2] {m : ℕ}
   {Q : QuadraticForm K (Fin m → K)}
 
-private theorem polar_self_eq_zero' {V : Type*} [AddCommGroup V] [Module K V]
-    (R : QuadraticForm K V) (x : V) : polar R x x = 0 := by
-  rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
-omit [CharP K 2] in
-private theorem ne_zero_of_map_eq_one' {V : Type*} [AddCommGroup V] [Module K V]
-    {R : QuadraticForm K V} {x : V} (hx : R x = 1) : x ≠ 0 := fun h => by
-  rw [h, QuadraticMap.map_zero] at hx
-  exact zero_ne_one hx
-
-private theorem commute_symmetryGL_iff (hQ : Q.polarBilin.Nondegenerate) {x y : Fin m → K}
-    (hx : Q x = 1) (hy : Q y = 1) :
-    Commute (symmetryGL Q x) (symmetryGL Q y) ↔ polar Q x y = 0 := by
-  have h1 : Commute (symmetryGL Q x) (symmetryGL Q y) ↔
-      symmetryGL Q x ∈ Subgroup.centralizer {symmetryGL Q y} :=
-    Subgroup.mem_centralizer_singleton_iff.symm
-  rw [h1, mem_centralizer_symmetryGL_iff hQ hy (symmetryGL_mem Q x),
-    symmetryGL_mulVec_of_charTwo hx, add_eq_left, smul_eq_zero]
-  simp [ne_zero_of_map_eq_one' hx]
-
 private theorem commute_iff_of_symmetryGL (hQ : Q.polarBilin.Nondegenerate)
     {ψ : X →* GL (Fin m) K} (hψ : Function.Injective ψ) {t t' : X} {x y : Fin m → K}
     (hx : Q x = 1) (hy : Q y = 1) (ht : ψ t = symmetryGL Q x) (ht' : ψ t' = symmetryGL Q y) :
     Commute t t' ↔ polar Q x y = 0 := by
-  rw [← commute_symmetryGL_iff hQ hx hy, ← ht, ← ht']
+  rw [← PartFour.commute_symmetryGL_iff hQ hx hy, ← ht, ← ht']
   exact ⟨fun h => h.map ψ, fun h => hψ (by rw [map_mul, map_mul]; exact h.eq)⟩
 
 private theorem exists_singular_perp [Finite K] (hQ : Q.polarBilin.Nondegenerate) (hm : 4 ≤ m)
@@ -107,20 +88,6 @@ private theorem exists_singular_perp [Finite K] (hQ : Q.polarBilin.Nondegenerate
   · rw [QuadraticMap.map_add Q v c, hv, hc, hvc, ← two_mul,
       show (2 : K) = 0 from CharTwo.two_eq_zero, zero_mul, add_zero]
   · rw [polar_add_right, hvv, hvc, add_zero]
-
-omit [CharP K 2] in
-private theorem exists_ne_zero_ne_one' [Finite K] {f : ℕ} (hf : 2 ≤ f)
-    (hcard : Nat.card K = 2 ^ f) : ∃ l : K, l ≠ 0 ∧ l ≠ 1 := by
-  by_contra! h
-  have hsurj : Function.Surjective (![0, 1] : Fin 2 → K) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨0, by simp [hx]⟩
-    · exact ⟨1, by simp [h x hx]⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  rw [hcard, Nat.card_eq_fintype_card, Fintype.card_fin] at h1
-  have h2 : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
 
 omit [CharP K 2] in
 private theorem map_add_smul_eq_one {v w : Fin m → K} (hv : Q v = 1) (hw : Q w = 0)
@@ -189,7 +156,7 @@ theorem isRootTriple_of_isOrthReflection {X : Type} [Group X] {E : Set X}
     intro x
     exact ⟨fun hx => (isConj_comm.mp hs).trans hx, fun hx => (show IsConj d₀ s from hs).trans hx⟩
   obtain ⟨w, hw0, hw, hvw⟩ := exists_singular_perp hQ hm4 hv
-  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one' (K := K) hf
+  obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one (K := K) hf
     (by rw [Nat.card_eq_fintype_card]; exact hcard)
   have hl1' : l + 1 ≠ 0 := by
     intro h
@@ -255,10 +222,6 @@ theorem notMem_commutator_of_isOrthReflection {X : Type} [Group X]
 section Multiplier
 
 variable {X : Type} [Group X] {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-
-private theorem commutator_subgroup_eq_self {G : Type*} [Group G] {Ω : Subgroup G}
-    (h : commutator ↥Ω = ⊤) : ⁅Ω, Ω⁆ = Ω := by
-  rw [← Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 private theorem exists_embedding {O : Subgroup (GL ι F)} (hZ : Subgroup.center X = ⊥)
     (e : X ⧸ Subgroup.center X ≃* ↥O) :
@@ -385,7 +348,7 @@ private theorem exists_matrix_model {X : Type} [Group X] {s : X} {m f : ℕ} (hm
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
     exact ⟨Fin k ⊕ Fin k, inferInstance, inferInstance, F, hF, hFin,
       CFSG.PGLModel.orthogonalPlus k F, StatedOmega (StatedQuadPlus k F), ⟨e⟩, rfl,
-      commutator_subgroup_eq_self (Group.isPerfect_def.mp
+      commutator_self_eq_of_commutator_eq_top (Group.isPerfect_def.mp
         (CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := F) hk3)),
       fun hG Γ _ _ π hr hp hc => ker_eq_bot_plus hG h4 hk3 Γ π hr hp hc⟩
   · let _ : Fintype F := Fintype.ofFinite F
@@ -396,7 +359,7 @@ private theorem exists_matrix_model {X : Type} [Group X] {s : X} {m f : ℕ} (hm
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
     exact ⟨Fin k ⊕ Fin k ⊕ Fin 2, inferInstance, inferInstance, F, hF, hFin,
       CFSG.PGLModel.orthogonalMinus k F b c, StatedOmega (StatedQuadMinus (k + 1) F b c), ⟨e⟩,
-      rfl, commutator_subgroup_eq_self
+      rfl, commutator_self_eq_of_commutator_eq_top
         (ORigid.commutator_statedOmega_quadMinus_eq_top (m := k + 1) (by omega) hbc),
       fun hG Γ _ _ π hr hp hc => ker_eq_bot_minus hG h4 (by omega) hbc Γ π hr hp hc⟩
 

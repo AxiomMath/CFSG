@@ -308,3 +308,12 @@ theorem bitmask_basis (e : Fin 8) : bitmask (basis e) = 1 <<< (e : Nat) := by
     simp at he
 
 end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott.SpinFaithful
+
+public theorem bitmask_lt : ∀ x : V, bitmask x < 256 := by
+  decide +kernel
+
+end CFSG.RankThree.GF2n.Parrott.SpinFaithful

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOField
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUGraphFix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,9 +18,9 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.O
 open CFSG.ComponentClassification.Burgoyne.U (barEq barEq_apply map_bar_fmap exists_fmap_of_bar
   fmap_injective eq_one_of_odd_of_fix fix_fixedField_of_fix_circle)
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData OrthNF
-  signMat reflGL reflGL_mem rotGL rotGL_mem rotMat_neg_one_zero rotMat_apply_left
-  commutatorElement_reflGL_rotGL mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData OrthNF signMat
+  reflGL reflGL_mem rotGL rotGL_mem rotMat_neg_one_zero rotMat_apply_left
+  commutatorElement_reflGL_rotGL)
 open scoped commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {d : ℕ}
@@ -84,7 +87,7 @@ theorem ClO.field_fix_of_components (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {wF : F
       Subgroup.commutator_le_self _ (by rw [← hHeq]; exact g'.2)
     rw [mem_subgroupOf] at hY ⊢
     exact conj_mem_omegaF h hwF hgI hc' hY
-  obtain ⟨hperf, m, L, hsup, hL⟩ := orthComponentData (two_ne_zero_fixedField h hp2) hd3
+  obtain ⟨hperf, m, L, hsup, hL⟩ := orthComponentData (GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2) hd3
     (diagGL hwF) (diagGL_transpose hwF) hexc
   set L' := fun i => (L i).map (iotaF h) with hL'
   have hL'le : ∀ i, L' i ≤ matrixDerived (oQ (diagGL (wK_ne_zero h hwF))) := fun i =>
@@ -160,7 +163,7 @@ theorem ClO.field_eq_one (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hd : 5 ≤ d)
   obtain ⟨g, rfl⟩ := hsurj y hy
   set D := g.val.left with hD
   set τ := g.val.right with hτ
-  have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hτm : τ ^ orderOf (oκ _ g) = 1 := hker.right_pow_eq_one (pow_orderOf_eq_one _)
   have hfix := fun (X : GL (Fin d) h.fixedField) hX =>
     ClO.field_fix_of_components h hp2 h2 hw0 (by omega) hexc hinj hRodd hRi hRc hy (X := X) hX
@@ -239,6 +242,6 @@ theorem ClO.field_eq_one (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hd : 5 ≤ d)
       rw [e3, ha0, neg_zero]
   have hτF := fix_fixedField_of_fix_circle h hp2 hcirc
   have hτ1 : τ = 1 := eq_one_of_odd_of_fix h hodd hτm fun c hc => hτF ⟨c, hc⟩
-  exact eq_one_of_odd_of_sq hodd (kappa_sq_eq_one_of_diag h2 (wK_ne_zero h hw0) hτ1 hdiag)
+  exact OddStandard.AltStdSec.eq_one_of_odd_of_sq hodd (kappa_sq_eq_one_of_diag h2 (wK_ne_zero h hw0) hτ1 hdiag)
 
 end CFSG.ComponentClassification.Foote5.OddLieCore

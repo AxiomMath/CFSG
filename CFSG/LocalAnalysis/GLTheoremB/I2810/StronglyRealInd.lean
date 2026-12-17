@@ -18,15 +18,10 @@ namespace SRInd
 section Ind
 variable {X : Type} [Group X] {W K : Subgroup X} [W.Normal]
 
-theorem mk_mem_normalizer_bar {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
-    (QuotientGroup.mk b : X ⧸ W) ∈
-      Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W)) :=
-  K.le_normalizer_map (QuotientGroup.mk' W) (Subgroup.mem_map_of_mem _ hb)
-
 @[expose] noncomputable def mkN (W K : Subgroup X) [W.Normal] :
     ↥(Subgroup.normalizer (K : Set X)) →*
       ↥(Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W))) where
-  toFun b := ⟨QuotientGroup.mk (b : X), mk_mem_normalizer_bar b.2⟩
+  toFun b := ⟨QuotientGroup.mk (b : X), Hyp3Aux.mk_mem_normalizer_bar' b.2⟩
   map_one' := Subtype.ext rfl
   map_mul' _ _ := Subtype.ext rfl
 

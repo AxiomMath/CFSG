@@ -23,7 +23,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 theorem ringEquiv_pow_eq_one (hf : f ≠ 0)
     (σ : GaloisField p f ≃+* GaloisField p f) : σ ^ f = 1 := by
   let σ' : GaloisField p f ≃ₐ[ZMod p] GaloisField p f :=
-    AlgEquiv.ofRingEquiv (f := σ) fun x => by
+    AlgEquiv.ofCommutes (e := σ) fun x => by
       simp only [Algebra.algebraMap_eq_smul_one]
       rw [← ZMod.natCast_zmod_val x, Nat.cast_smul_eq_nsmul, map_nsmul, map_one]
   have hcard : Nat.card (GaloisField p f ≃ₐ[ZMod p] GaloisField p f) = f := by

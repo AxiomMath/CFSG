@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148ProofLift
 import CFSG.RankThree.PartTwo.Sec14.Item148Res6ProofPGLFacts
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofSeven
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem pow_three_mem_projImage_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K
   rw [Subgroup.coe_pow, ← map_pow]
   refine Sec14.Item148Res6.mk_mem_projImage_slPi_of_detPow hK hq (pow_mem hg 3) ?_
   have hd := (mem_rootsOfUnity _ _).mp (det_mem_rootsOfUnity hK hg)
-  rw [map_pow, ← pow_mul, Nat.mul_div_cancel' (Sec14.Item148Res6.three_dvd_qSubPi hq), hd]
+  rw [map_pow, ← pow_mul, Nat.mul_div_cancel' (CFSG.RankThree.PartTwo.Sec4.three_dvd_qSubPi hq), hd]
 
 theorem cubeComm_of_isZ3PGLThreeAt {P : Type} [Group P] {p f : ℕ}
     (h : Sec14.IsZ3PGLThreeAt P p f) (hq2 : 2 < p ^ f) :
@@ -60,7 +61,7 @@ theorem pow_three_mem_commutator_of_isZ3PGLThreeAt {Γ : Type} [Group Γ] {X J B
       (Sec14.commutator_sup_le_of_le_normalizer hB hBX)
   have eC : ↥(commutator ↥(J ⊔ B)) ≃* ↥⁅J ⊔ B, J ⊔ B⁆ :=
     ((commutator ↥(J ⊔ B)).equivMapOfInjective (J ⊔ B).subtype (J ⊔ B).subtype_injective).trans
-      (MulEquiv.subgroupCongr (map_subtype_commutator (J ⊔ B)))
+      (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator (J ⊔ B)))
   have hCp : Group.IsPerfect ↥⁅J ⊔ B, J ⊔ B⁆ :=
     Group.IsPerfect.ofSurjective (f := eC.toMonoidHom) eC.surjective
   have hCC : ⁅⁅J ⊔ B, J ⊔ B⁆, ⁅J ⊔ B, J ⊔ B⁆⁆ = ⁅J ⊔ B, J ⊔ B⁆ := Subgroup.isPerfect_iff.mp hCp
@@ -77,7 +78,7 @@ theorem cube_mem_of_case7 {Γ : Type} [Group Γ] {X J₁ J₂ B : Subgroup Γ} (
   have hJX₁ : J₁ ≤ X := hsup ▸ le_sup_left
   have hJX₂ : J₂ ≤ X := hsup ▸ le_sup_right
   obtain ⟨j₁, hj₁, j₂, hj₂, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hx)
-  rw [(commute_of_commutator_eq_bot hcomm hj₁ hj₂).mul_pow]
+  rw [(commute_of_comm hcomm hj₁ hj₂).mul_pow]
   exact mul_mem
     (pow_three_mem_commutator_of_isZ3PGLThreeAt hJX₁ hB hBX hZ₁ hq₁ (Subgroup.mem_sup_left hj₁))
     (pow_three_mem_commutator_of_isZ3PGLThreeAt hJX₂ hB hBX hZ₂ hq₂ (Subgroup.mem_sup_left hj₂))

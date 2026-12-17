@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec7.LinePairFrame
 public import CFSG.Timmesfeld.Transvection.ModelSUBlock
 import CFSG.Timmesfeld.Transvection.ModelSUGen
 import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryPerpCount
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -81,7 +82,7 @@ private theorem mem_perpRoots_comp_iotaHom_iff [CharP F 2] (hσ : ∀ c, σ (σ 
         (conjSub (Unitary.rootGroup σ hσ m (unitaryLongRoot m hm)) x) := by
       rw [hz]
       exact hroot.conjSub x
-    have hz0 : z ≠ 0 := suMat_mulVec_ne_zero σ x (single_one_ne_zero _)
+    have hz0 : z ≠ 0 := suMat_mulVec_ne_zero σ x (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _)
     have hzz : uForm σ z z = 0 := by
       rw [hz, uForm_mulVec, uForm_single_self (lowIdx_ne_rev _ _)]
     have hmid : IsUTransGroup σ (midExt z)

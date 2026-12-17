@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.TabClass8Split
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSFusion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,10 +33,6 @@ theorem card_centralizer_of_invol
       isConj_iff.2 ⟨⟨c, hc⟩, Subtype.ext hce.symm⟩
     rw [← card_centralizer_of_isConj hconj]
     exact card_centralizer_c
-
-theorem card_alt_six_c8 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem arith_class8 {z h a b i : ℕ} (hz : 0 < z) (hX : 2 ^ b * i = z * 44352000)
     (hi : ¬ 2 ∣ i) (hh : 2 ^ a ∣ h) (hhz : h ∣ z * 2880) : a + 3 ≤ b := by
@@ -159,7 +157,7 @@ theorem tabClass8HS
   have hKl : ∀ k ∈ K, k * l = l * k := fun k hk =>
     (hcommL k (hKX hk)).1 (Subgroup.mem_centralizer_singleton_iff.mp (hKle hk).2)
   obtain ⟨e6⟩ := hA6
-  have hKcard : Nat.card K = 360 := (Nat.card_congr e6.toEquiv).trans card_alt_six_c8
+  have hKcard : Nat.card K = 360 := (Nat.card_congr e6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hKc1 : ∀ k : ↥K, (∀ k' : ↥K, k' * k = k * k') → k = 1 := by
     intro k hk
     have hmem : e6 k ∈ Subgroup.center (alternatingGroup (Fin 6)) := by

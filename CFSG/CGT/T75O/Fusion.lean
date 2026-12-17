@@ -92,7 +92,7 @@ theorem fusion_pairing {x h : G} (hx : IsUIdx T T₁ x) (hh : IsUIdx T T₁ h) {
     have h5 := hnb _ h4 h3
     exact Subtype.ext (inv_mul_eq_one.1 h5).symm
   have hcard : Nat.card ↥(secA T T₁) ≤ Nat.card ↥(conjSubgroup h (secA T T₁)) :=
-    (card_conjSubgroup h (secA T T₁)).ge
+    (RankThree.GF2n.Stroth80.natCard_conjSubgroup h (secA T T₁)).ge
   have hbij := hinj.bijective_of_nat_card_le hcard
   intro a ha
   obtain ⟨y, hy⟩ := hbij.2 ⟨a, ha⟩

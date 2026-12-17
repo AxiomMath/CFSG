@@ -701,3 +701,28 @@ end M1
 end HS9
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.HS9.MP
+open scoped Matrix MatrixGroups
+open CFSG.RankThree.GF2n.Stroth80.HS9.M1
+variable {K : Type} [Field K]
+
+public theorem s95f_ulu (g : SL(2, K)) (hg : (g : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0) :
+    g = uSL (((g : Matrix (Fin 2) (Fin 2) K) 0 0 - 1) / (g : Matrix (Fin 2) (Fin 2) K) 1 0) *
+      lSL ((g : Matrix (Fin 2) (Fin 2) K) 1 0) *
+      uSL (((g : Matrix (Fin 2) (Fin 2) K) 1 1 - 1) / (g : Matrix (Fin 2) (Fin 2) K) 1 0) := by
+  have hdet := g.det_coe
+  rw [Matrix.det_fin_two] at hdet
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, coe_uSL, coe_lSL, uMat, lMat]
+  · field_simp
+    ring
+  · field_simp
+    linear_combination -hdet
+  · field_simp
+    ring
+
+end CFSG.RankThree.GF2n.Stroth80.HS9.MP

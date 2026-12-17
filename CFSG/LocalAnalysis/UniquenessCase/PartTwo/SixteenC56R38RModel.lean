@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Model
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -17,10 +18,6 @@ variable {W : Type} [CommGroup W] (S : OmegaModel W)
 private theorem finite_W (S : OmegaModel W) : Finite W :=
   Finite.of_injective (S.e : W → Multiplicative (OmI → S.K)) S.e.injective
 
-private theorem finite_mulAut (S : OmegaModel W) : Finite (MulAut W) := by
-  have := finite_W S
-  exact Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
-
 theorem card_omega0_eq :
     Nat.card S.omega0 = (Nat.card S.K * (Nat.card S.K ^ 2 - 1)) ^ 2 := by
   have hSL : Nat.card (SL(2, S.K)) = Nat.card S.K * (Nat.card S.K ^ 2 - 1) :=
@@ -32,7 +29,7 @@ theorem card_omega0_eq :
 theorem omega_eq_omega0_of_card
     (h : Nat.card S.omega = (Nat.card S.K * (Nat.card S.K ^ 2 - 1)) ^ 2) :
     S.omega = S.omega0 := by
-  have := finite_mulAut S
+  have := finite_mulAut_theta S
   have hcard : Nat.card S.omega ≤ Nat.card S.omega0 := by
     rw [h, card_omega0_eq S]
   exact (Subgroup.eq_of_le_of_card_ge (H := S.omega0) (K := S.omega) (omega0_le_omega S)
@@ -89,17 +86,6 @@ theorem card_factor (j : Fin 2) :
   rw [Nat.card_congr e.toEquiv,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two S.K]
 
-private theorem center_specialLinearGroup_two_eq_bot (K : Type*) [Field K] [CharP K 2] :
-    Subgroup.center (SL(2, K)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcA, hc1]
-  simp [Matrix.one_apply]
-
 private theorem isSimpleGroup_specialLinearGroup_two_of_charTwo
     (K : Type*) [Field K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
     IsSimpleGroup (SL(2, K)) := by
@@ -107,7 +93,7 @@ private theorem isSimpleGroup_specialLinearGroup_two_of_charTwo
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hK
   have e : SL(2, K) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
     QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (center_specialLinearGroup_two_eq_bot K).symm)
+      (QuotientGroup.quotientMulEquivOfEq (center_sl_eq_bot K).symm)
   exact e.isSimpleGroup
 
 theorem isSimpleGroup_factor (j : Fin 2) : IsSimpleGroup ↥(S.factor j) := by
@@ -127,7 +113,7 @@ theorem center_factor (j : Fin 2) : Subgroup.center ↥(S.factor j) = ⊥ := by
     obtain ⟨y, rfl⟩ := e.surjective w
     rw [← map_mul, ← map_mul]
     rw [Subgroup.mem_center_iff.mp hz y]
-  rw [center_specialLinearGroup_two_eq_bot, Subgroup.mem_bot] at hze
+  rw [center_sl_eq_bot, Subgroup.mem_bot] at hze
   exact e.injective (by simpa using hze)
 
 theorem factor_inf_factor : S.factor 0 ⊓ S.factor 1 = ⊥ := by

@@ -132,8 +132,9 @@ theorem injective : Function.Injective π := by
     rw [← hf.act γ u hu, ← hf.act γ' u hu, h]
   apply Subtype.ext
   apply Units.ext
-  exact Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  exact Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+
     exact hlin x)
 
 end IsSecCoord

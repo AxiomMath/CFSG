@@ -60,7 +60,7 @@ theorem natCond_xbar (h : IsNatBlock X 2) (hXL : X ≤ L)
   obtain ⟨e⟩ := xbar_equiv_of_inf_eq_bot hXL hA
   have hmap := CFSG.pCore_map_iso 2 e.symm
   refine ⟨?_, isAlt5_modO2_xbar h hXL, ?_⟩
-  · refine Vol2Native.A312L.PermLat.isElemAbelianOfRank_of_card (abO2_xbar h le_rfl hXL).1
+  · refine LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card (abO2_xbar h le_rfl hXL).1
       (fun v => ?_) (by rw [(xbar_card_A h hXL hA).2])
     have hv : e.symm v ∈ CFSG.pCore 2 ↥X := hmap ▸ ⟨v, v.2, rfl⟩
     have hw : ((e.symm v : ↥X) : G) ∈ blockU X := (h.mem_blockU_iff _).mpr hv

@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -14,46 +20,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 namespace S153M
-
-private theorem isNilpotentTwo_of_central_two_quot {Ω : Type*} [Group Ω] [Finite Ω]
-    {N A : Subgroup Ω} (hc : ∀ a ∈ A, ∀ n ∈ N, a * n = n * a)
-    (h2 : ∀ n ∈ N, ∃ e : ℕ, n ^ 2 ^ e ∈ A) : Group.IsNilpotent ↥N := by
-  have hAn : (A.subgroupOf N).Normal := by
-    refine ⟨fun a ha g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    have h1 := hc a ha g g.2
-    have e : (g : Ω) * a * (g : Ω)⁻¹ = a := by
-      rw [← h1, mul_assoc, mul_inv_cancel, mul_one]
-    show (g : Ω) * a * (g : Ω)⁻¹ ∈ A
-    rw [e]
-    exact ha
-  have hcen : (QuotientGroup.mk' (A.subgroupOf N)).ker ≤ Subgroup.center ↥N := by
-    rw [QuotientGroup.ker_mk']
-    intro a ha
-    rw [Subgroup.mem_center_iff]
-    intro g
-    rw [Subgroup.mem_subgroupOf] at ha
-    exact Subtype.ext (hc a ha g g.2).symm
-  have hP : IsPGroup 2 (↥N ⧸ A.subgroupOf N) := by
-    intro q
-    obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨e, he⟩ := h2 n n.2
-    refine ⟨e, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    simpa using he
-  have : Group.IsNilpotent (↥N ⧸ A.subgroupOf N) := hP.isNilpotent
-  exact Subgroup.isNilpotent_of_ker_le_center (QuotientGroup.mk' (A.subgroupOf N)) hcen
-
-private theorem perfectTwo_double_commutator {Ω : Type*} [Group Ω] {P X : Subgroup Ω}
-    (hP : ⁅P, P⁆ = P) (h : ⁅⁅P, X⁆, P⁆ = ⊥) : ⁅P, X⁆ = ⊥ := by
-  have h' : ⁅⁅X, P⁆, P⁆ = ⊥ := by rw [Subgroup.commutator_comm X P]; exact h
-  have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h h'
-  rwa [hP] at h3
-
-private theorem le_normalizer_of_commuteTwo {Ω : Type*} [Group Ω] {K K' : Subgroup Ω}
-    (hc : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a) : K' ≤ Subgroup.normalizer (K : Set Ω) :=
-  fun b hb => Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.2 fun a ha => hc a ha b hb)
 
 private theorem commuteTwo_of_normal_not_le {Ω : Type*} [Group Ω] {K K' M : Subgroup Ω}
     (hq : CFSG.Open.IsQuasisimple ↥K) (hc : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a)
@@ -67,11 +33,11 @@ private theorem commuteTwo_of_normal_not_le {Ω : Type*} [Group Ω] {K K' M : Su
       (fun h => hKM (fun k hk => (h hk).1))
   have hbc : M ⊓ K ≤ Subgroup.centralizer (K : Set Ω) := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun l hl => (hb x hx l hl).symm
-  have hKn' : K' ≤ Subgroup.normalizer (K : Set Ω) := le_normalizer_of_commuteTwo hc
+  have hKn' : K' ≤ Subgroup.normalizer (K : Set Ω) := le_normalizer_of_elementwise_commute hc
   have hcomm1 : ⁅K, M ⊓ (K ⊔ K')⁆ ≤ M ⊓ K := by
     rw [Subgroup.commutator_le]
     rintro g₁ hg₁ g₂ ⟨hg₂M, hg₂N⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hKn').1 hg₂N
+    obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKn').1 hg₂N
     refine ⟨M.mul_mem (hM.conj_mem (x * y) hg₂M g₁) (M.inv_mem hg₂M), ?_⟩
     have hy' : y * g₁⁻¹ = g₁⁻¹ * y := (hc g₁⁻¹ (K.inv_mem hg₁) y hy).symm
     have e : g₁ * (x * y) * g₁⁻¹ * (x * y)⁻¹ = g₁ * x * g₁⁻¹ * x⁻¹ := by
@@ -82,7 +48,7 @@ private theorem commuteTwo_of_normal_not_le {Ω : Type*} [Group Ω] {K K' M : Su
     rw [e]
     exact K.mul_mem (K.mul_mem (K.mul_mem hg₁ hx) (K.inv_mem hg₁)) (K.inv_mem hx)
   have hcomm2 : ⁅K, M ⊓ (K ⊔ K')⁆ = ⊥ := by
-    refine perfectTwo_double_commutator hperf ?_
+    refine LocalAnalysis.ComponentInitial.perfect_double_commutator hperf ?_
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact hcomm1.trans hbc
   have hcomm3 : ⁅K, M⁆ ≤ M ⊓ (K ⊔ K') := by
@@ -96,7 +62,7 @@ private theorem commuteTwo_of_normal_not_le {Ω : Type*} [Group Ω] {K K' M : Su
     rw [e]
     exact (K ⊔ K').mul_mem (Subgroup.mem_sup_left hk) h1
   have hcomm4 : ⁅K, M⁆ = ⊥ := by
-    refine perfectTwo_double_commutator hperf ?_
+    refine LocalAnalysis.ComponentInitial.perfect_double_commutator hperf ?_
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x hx
     have hx' := hcomm3 hx
@@ -159,14 +125,14 @@ private theorem ar_coreTwo {H : Type} [Group H] [Finite H] {V : Type} [CommGroup
   have hc₁ := commuteTwo_of_normal_not_le hq₁ hc hN hMn (hKM K₁ hL₁)
   have hc₂ := commuteTwo_of_normal_not_le hq₂ (fun a ha b hb => (hc b hb a ha).symm)
     (by rwa [sup_comm]) hMn (hKM K₂ hL₂)
-  have hK₂n : K₂ ≤ Subgroup.normalizer (K₁ : Set H) := le_normalizer_of_commuteTwo hc
+  have hK₂n : K₂ ≤ Subgroup.normalizer (K₁ : Set H) := le_normalizer_of_elementwise_commute hc
   set N : Subgroup H := K₁ ⊔ K₂ with hNdef
   set C : Subgroup H := Subgroup.centralizer (N : Set H) with hC
   have hMC : M ≤ C := by
     intro m hm
     rw [Subgroup.mem_centralizer_iff]
     intro n hn
-    obtain ⟨x, hx, y, hy, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hK₂n).1 hn
+    obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hK₂n).1 hn
     calc x * y * m = x * (y * m) := mul_assoc _ _ _
       _ = x * (m * y) := by rw [hc₂ m hm y hy]
       _ = x * m * y := (mul_assoc _ _ _).symm
@@ -181,7 +147,7 @@ private theorem ar_coreTwo {H : Type} [Group H] [Finite H] {V : Type} [CommGroup
       _ = y * (x * (y⁻¹ * n * y⁻¹⁻¹)) * y⁻¹ := by rw [h2']
       _ = y * x * y⁻¹ * n := by group
   have hCnil : Group.IsNilpotent ↥C :=
-    isNilpotentTwo_of_central_two_quot (A := N ⊓ C)
+    isNilpotent_of_central_two_quot (A := N ⊓ C)
       (fun a ha n hn => Subgroup.mem_centralizer_iff.1 hn a ha.1)
       (fun n hn => by
         obtain ⟨e, he⟩ := h2 n
@@ -209,43 +175,10 @@ private theorem ar_coreTwo {H : Type} [Group H] [Finite H] {V : Type} [CommGroup
     Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hoddr)
   exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop hdvd2))
 
-private theorem pCoreTwo_map_le_pCore {Hg : Type} [Group Hg] (Kg : Subgroup Hg) [Kg.Normal] :
-    (CFSG.pCore 2 ↥Kg).map Kg.subtype ≤ CFSG.pCore 2 Hg := by
-  refine le_sSup ⟨?_, (CFSG.pCore_isPGroup (p := 2) (G := ↥Kg)).map Kg.subtype⟩
-  refine ⟨fun n hn g => ?_⟩
-  have hg : g ∈ Subgroup.normalizer (Kg : Set Hg) := by
-    rw [Subgroup.normalizer_eq_top_iff.2 inferInstance]
-    trivial
-  exact (Subgroup.mem_normalizer_iff.mp
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Kg) (CFSG.pCore 2 ↥Kg) hg) n).mp hn
-
 private theorem pCoreTwo_subgroupOf_le {Hg : Type} [Group Hg] (Kg : Subgroup Hg) :
     (CFSG.pCore 2 Hg).subgroupOf Kg ≤ CFSG.pCore 2 ↥Kg :=
   le_sSup ⟨(inferInstance : (CFSG.pCore 2 Hg).Normal).subgroupOf Kg,
     (CFSG.pCore_isPGroup (p := 2) (G := Hg)).comap_subtype⟩
-
-private theorem pCoreTwo_quotient_pCore_eq_bot {Hg : Type} [Group Hg] :
-    CFSG.pCore 2 (Hg ⧸ CFSG.pCore 2 Hg) = ⊥ := by
-  set Q := CFSG.pCore 2 Hg with hQ
-  set O := CFSG.pCore 2 (Hg ⧸ Q) with hO
-  set π := QuotientGroup.mk' Q with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
-  have hK : IsPGroup 2 ↥(O.comap π) := by
-    refine (CFSG.pCore_isPGroup (p := 2) (G := Hg ⧸ Q)).comap_of_ker_isPGroup π ?_
-    rw [hπ, QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup (p := 2) (G := Hg)
-  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
-  have hKQ : O.comap π ≤ Q := le_sSup ⟨hKn, hK⟩
-  rw [eq_bot_iff]
-  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
-    _ ≤ Q.map π := Subgroup.map_mono hKQ
-    _ = ⊥ := QuotientGroup.map_mk'_self Q
-
-private theorem pCoreTwo_pCoreOf_eq {G : Type*} [Group G] (X : Subgroup G) :
-    pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype := by
-  unfold pCoreOf
-  with_reducible rfl
 
 private theorem pCoreOf_le_pCoreTwo_of_perm {Hg : Type} [Group Hg] [Finite Hg] (K₁ : Subgroup Hg)
     (t : Hg) (hperm : ∀ x : Hg, x ∈ Subgroup.normalizer (K₁ : Set Hg) ∨
@@ -278,7 +211,7 @@ private theorem pCoreOf_le_pCoreTwo_of_perm {Hg : Type} [Group Hg] [Finite Hg] (
   have := hDn
   calc pCoreOf 2 K₁ ≤ pCoreOf 2 D := h1
     _ = (CFSG.pCore 2 ↥D).map D.subtype := pCoreTwo_pCoreOf_eq D
-    _ ≤ CFSG.pCore 2 Hg := pCoreTwo_map_le_pCore D
+    _ ≤ CFSG.pCore 2 Hg := OddStandard.ThmC.O2.Gor.gn_pCore_normal_le D
 
 theorem ar_facts_two_of_pCore_le {Hg : Type} [Group Hg] [Finite Hg] {V : Type} [CommGroup V]
     [Finite V]
@@ -330,15 +263,15 @@ theorem ar_facts_two_of_pCore_le {Hg : Type} [Group Hg] [Finite Hg] {V : Type} [
     · rintro ⟨k, hk, rfl⟩
       exact ⟨QuotientGroup.mk ⟨k, hk⟩, rfl⟩
   have hKq₁ : CFSG.Open.IsQuasisimple ↥K₁' := by
-    refine CFSG.ComponentClassification.Components.quasisimple_of_equiv ?_
-      (B1Red.isQuasisimple_to_open hqK)
+    refine Open.IsQuasisimple.of_mulEquiv ?_
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqK)
     exact ((MulEquiv.subgroupCongr hθrange.symm).trans (MonoidHom.ofInjective hθinj).symm)
   have hK₂'eq : K₂' = K₁'.map (MulAut.conj (π t)).toMonoidHom := by
     rw [hK₂', hK₂, hK₁', Subgroup.map_map, Subgroup.map_map]
     rfl
   have hKq₂ : CFSG.Open.IsQuasisimple ↥K₂' := by
     rw [hK₂'eq]
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (MulEquiv.subgroupMap (MulAut.conj (π t)) K₁').symm hKq₁
   have hc' : ∀ a ∈ K₁', ∀ b ∈ K₂', a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -351,7 +284,7 @@ theorem ar_facts_two_of_pCore_le {Hg : Type} [Group Hg] [Finite Hg] {V : Type} [
   have hN' : (K₁' ⊔ K₂').Normal := by
     rw [hsup]
     exact Subgroup.Normal.map hKn π hπs
-  have hO2 : CFSG.pCore 2 (Hg ⧸ Q) = ⊥ := pCoreTwo_quotient_pCore_eq_bot
+  have hO2 : CFSG.pCore 2 (Hg ⧸ Q) = ⊥ := LocalAnalysis.RankThreeUC.Section5.OddActorSylowFactorization.pCore_quot_bot
   have h2' : ∀ y : Hg ⧸ Q, ∃ e : ℕ, y ^ 2 ^ e ∈ K₁' ⊔ K₂' := by
     intro y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y

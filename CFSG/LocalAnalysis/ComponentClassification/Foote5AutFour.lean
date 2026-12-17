@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldInv
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -88,7 +89,7 @@ theorem fourgroup_inf_pslRange_ne_bot {F : Type} [Field F] [Finite F] {p f : ℕ
           rw [map_mul, map_inv, h3, mul_inv_cancel]
         rw [mul_inv_eq_one.mp h4]
         exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-    have h5 := SmallLocal.card_le_of_forall_mem_finset _ hsub
+    have h5 := card_le_of_forall_mem_finset _ hsub
     have h6 : ({1, a₀} : Finset (PGammaL2 F)).card ≤ 2 := Finset.card_le_two
     omega
 
@@ -142,7 +143,7 @@ theorem fourgroup_inf_innAut_ne_bot_alt7 {𝕊 : Type} [Group 𝕊]
         decide)
       rw [mul_inv_eq_one.mp h3]
       exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  have h5 := SmallLocal.card_le_of_forall_mem_finset _ hsub
+  have h5 := card_le_of_forall_mem_finset _ hsub
   have h6 : ({1, σ₀} : Finset (Equiv.Perm (Fin 7))).card ≤ 2 := Finset.card_le_two
   omega
 

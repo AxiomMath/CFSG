@@ -13,38 +13,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
 omit [Finite G] in
-private theorem nine3_pair_sum_list_prod_mem {W : Subgroup G} (l : List G) (f : G → G)
-    (h : ∀ x ∈ l, f x ∈ W) : (l.map f).prod ∈ W := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-      rw [List.map_cons, List.prod_cons]
-      exact W.mul_mem (h x (by simp)) (ih fun y hy => h y (by simp [hy]))
-
-omit [Finite G] in
-private theorem nine3_pair_sum_comm_list {W : Subgroup G}
-    (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) {i : G} (l : List G)
-    (hl : ∀ x ∈ l, x ∈ W) (hlc : ∀ x ∈ l, ⁅i, x⁆ ∈ W) :
-    ⁅i, l.prod⁆ = (l.map fun x => ⁅i, x⁆).prod := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-      have hxW : x ∈ W := hl x (by simp)
-      have hrestW : (l.map fun x => ⁅i, x⁆).prod ∈ W :=
-        nine3_pair_sum_list_prod_mem l (fun x => ⁅i, x⁆) (fun y hy => hlc y (by simp [hy]))
-      have hih : ⁅i, l.prod⁆ = (l.map fun x => ⁅i, x⁆).prod :=
-        ih (fun y hy => hl y (by simp [hy])) (fun y hy => hlc y (by simp [hy]))
-      have hconj : x * (l.map fun x => ⁅i, x⁆).prod * x⁻¹ = (l.map fun x => ⁅i, x⁆).prod := by
-        rw [hW x hxW _ hrestW]
-        group
-      rw [List.prod_cons, commutatorElement_mul_right_eq_mul_conj, hih]
-      calc ⁅i, x⁆ * x * (l.map fun x => ⁅i, x⁆).prod * x⁻¹
-          = ⁅i, x⁆ * (x * (l.map fun x => ⁅i, x⁆).prod * x⁻¹) := by group
-        _ = ⁅i, x⁆ * (l.map fun x => ⁅i, x⁆).prod := by rw [hconj]
-        _ = (List.map (fun x => ⁅i, x⁆) (x :: l)).prod := by
-              rw [List.map_cons, List.prod_cons]
-
-omit [Finite G] in
 private theorem nine3_pair_sum_prod_inv {W : Subgroup G}
     (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (l : List ↥W) :
     (l.map fun x => x⁻¹).prod = (l.prod)⁻¹ := by
@@ -98,7 +66,7 @@ theorem nine3_pair_five_sum (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFac
       intro x hx
       obtain ⟨k, -, rfl⟩ := List.mem_map.mp hx
       exact nine3_pair_P_le_W hc he.mem k (nine3_pair_phi_mem hI he hi k)
-    have hcomm := nine3_pair_sum_comm_list (W := nineW V S)
+    have hcomm := nine3_pair_comm_list (W := nineW V S)
       (fun a ha b hb => hc.core.nineW_mul_comm ha hb) ((List.finRange 5).map bb) hbbW hφW
     have hmap : (List.finRange 5).map (fun k => ⁅i, bb k⁆)
         = ((List.finRange 5).map bb).map (fun x => ⁅i, x⁆) := by

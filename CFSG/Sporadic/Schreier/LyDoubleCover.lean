@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.LyCover
 public import CFSG.Sporadic.Schreier.LyCoverPresM
 public import CFSG.Sporadic.Ly.Primitive
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -146,7 +148,7 @@ theorem exists_quotient_equiv_of_carPresOK (hP : carPresOK csArr = true) :
     (fun i j hij => by
       rcases lt_or_gt_of_ne hij with h | h
       · exact hlt i j h
-      · exact CFSG.LocalAnalysis.ComponentInitial.sq_mul_comm_eq_one (hlt j i h))
+      · exact sq_swap_eq_one (hlt j i h))
     (fun _ => rfl) huc cC_zero_not_mem
   exact ⟨e, fun k => by rw [he k, coe_lift_carU]⟩
 
@@ -219,7 +221,7 @@ theorem centralizer_double_cover :
   ·
     have hZ : Nat.card zGroup = 2 := by rw [zGroup, Nat.card_zpowers, orderOf_zC]
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup zGroup, hZ,
-      Nat.card_congr lyCoverEquiv.toEquiv, card_alternating_eleven]
+      Nat.card_congr lyCoverEquiv.toEquiv, card_alternatingGroup_eleven]
   ·
     apply le_antisymm _ zGroup_le_center
     intro x hx
@@ -237,5 +239,20 @@ theorem centralizer_double_cover :
     rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at he'
     rw [← QuotientGroup.eq_one_iff]
     exact lyCoverEquiv.injective (he'.trans (map_one lyCoverEquiv).symm)
+
+end CFSG.Sporadic.LySchreier
+
+end
+
+namespace CFSG.Sporadic.LySchreier
+open CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
+open scoped commutatorElement
+
+public theorem lyz_ne_one : lyz lySeed ≠ 1 := by
+  obtain ⟨-, -, -, hord, -⟩ := centralizer_double_cover
+  intro h
+  rw [h, orderOf_one] at hord
+  exact absurd hord (by norm_num)
 
 end CFSG.Sporadic.LySchreier

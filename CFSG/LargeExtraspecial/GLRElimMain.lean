@@ -17,25 +17,6 @@ open Subgroup Module QuadraticMap CFSG.GH74.GLS.Bg.Thompson
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_centralizer_conj (x g : G) :
-    Nat.card (centralizer {x⁻¹ * g * x}) = Nat.card (centralizer {g}) := by
-  have h : (centralizer {g}).map (MulAut.conj x⁻¹).toMonoidHom = centralizer {x⁻¹ * g * x} := by
-    ext c
-    simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
-      mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨d, hd, rfl⟩
-      calc x⁻¹ * d * x * (x⁻¹ * g * x) = x⁻¹ * (d * g) * x := by group
-        _ = x⁻¹ * (g * d) * x := by rw [hd]
-        _ = _ := by group
-    · intro hc
-      refine ⟨x * c * x⁻¹, ?_, by group⟩
-      calc x * c * x⁻¹ * g = x * (c * (x⁻¹ * g * x)) * x⁻¹ := by group
-        _ = x * ((x⁻¹ * g * x) * c) * x⁻¹ := by rw [hc]
-        _ = _ := by group
-  rw [← h, card_map_of_injective (MulAut.conj x⁻¹).injective]
-
 theorem card_eq_of_sylowIn {T H : Subgroup G} (hT : IsSylowIn 2 T H) :
     Nat.card T = 2 ^ (Nat.card H).factorization 2 := by
   obtain ⟨k, hk⟩ := (SylowIn.isPGroup hT).exists_card_eq
@@ -99,7 +80,7 @@ theorem false_of_involution [IsSimpleGroup G] (h5 : 5 ≤ S.width) {τ : G} (hτ
     calc (x⁻¹ * τ * x) * (x⁻¹ * τ * x) = x⁻¹ * (τ * τ) * x := by group
       _ = 1 := by rw [hττ, mul_one, inv_mul_cancel]
   have h34 := C.lt_factorization_card_centralizer h5 (C.X_le_normalizer hyX) hyy
-  rw [card_centralizer_conj] at h34
+  rw [ComponentClassification.CatFactsSp4.card_centralizer_conj'] at h34
   omega
 
 theorem false_of_sq_eq_z [IsSimpleGroup G] {σ : G} (hσM : σ ∈ S.M) (hσX : σ ∉ C.X)
@@ -173,7 +154,7 @@ theorem false_of_sq_eq_z [IsSimpleGroup G] {σ : G} (hσM : σ ∈ S.M) (hσX : 
     exact hgS s hs
   have hK'card : Nat.card (T ⊓ centralizer {y} : Subgroup G) ≤ Nat.card K' := by
     rw [card_map_of_injective (MulAut.conj g⁻¹).injective, card_eq_of_sylowIn hext,
-      card_eq_of_sylowIn hS₁, hy, card_centralizer_conj]
+      card_eq_of_sylowIn hS₁, hy, ComponentClassification.CatFactsSp4.card_centralizer_conj']
   have hK'eq := Subgroup.eq_of_le_of_card_ge hK'le hK'card
   have hzT : S.z ∈ T ⊓ centralizer {y} :=
     ⟨Config.QG_le_of_sylowIn hT S.z_mem_QG,

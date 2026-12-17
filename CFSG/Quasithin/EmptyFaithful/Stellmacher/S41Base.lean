@@ -16,28 +16,6 @@ open CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem Zv_central_of_comm_eq_bot (hA : F53Amalgam H M S) {α β α' : Geo H M}
-    (hc : IsCritData α β α') (hz : ⁅Zv α, Zv α'⁆ = ⊥) : Zv β ≤ centerOf (stab β) := by
-  have hle : Zv α ≤ stab α' :=
-    Zv_le_stab_of_dist_le hA (by rw [hc.dist_eq, hc.bAt_eq])
-  have hZ : Zv α' = quasithinOmegaOneCenter (stab α') := by
-    rcases centralizer_Zv_dichotomy hA α' with hQ | hZ
-    · exfalso
-      apply hc.not_le
-      rw [← hQ]
-      exact le_inf hle (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hz)
-    · exact hZ
-  have hβ : Zv β = quasithinOmegaOneCenter (stab β) := by
-    rcases (bMin_pos hA).lt_or_eq with hb | hb
-    · exact Zv_central_of_conj hA (hss114_ab hA hc hz hb).2.2 hZ
-    · have h0 : CosetGeom.dist β α' = 0 := by
-        have := hc.dist_eq'
-        omega
-      rw [(CosetGeom.dist_eq_zero_iff hA.amalgam.gen).mp h0]
-      exact hZ
-  rw [hβ]
-  exact omegaOneCenter_le_centerOf_self _
-
 theorem Zv_central_of_vtype_eq (hA : F53Amalgam H M S) {δ δ' : Geo H M}
     (hv : vtype δ = vtype δ') (h : Zv δ ≤ centerOf (stab δ)) : Zv δ' ≤ centerOf (stab δ') := by
   rw [Zv_central_of_conj hA hv (Zv_eq_omegaOneCenter_of_central hA h)]

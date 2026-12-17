@@ -48,6 +48,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -63,7 +64,7 @@ section SporadicLeaves
 theorem sporL3Down_all_of_BM (hB : SporL3Down TauCeti.SporadicName.B)
     (hM : SporL3Down TauCeti.SporadicName.M) : ∀ s : TauCeti.SporadicName, SporL3Down s := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro s
@@ -121,7 +122,7 @@ theorem i2018At_of_facts {G : Type} [Group G] [Finite G]
     exact (i2018_spor_absurd hK hxN hx3 hJ hJU hCover (hSpor s) eS).elim
   | lie dl =>
     exact i2018_lie hOdd hChar hBT hCore hK hxN hx3 hJ hJU hS₀K hS₀2 hJS₀ hS₀n dl.1.characteristic
-      (up7a8_char_prime dl.1) (Or.inl ⟨TauCeti.CFSGIndex.lie dl, rfl, ⟨eS⟩⟩)
+      (TauCeti.LieTypeIndex.characteristic_prime dl.1) (Or.inl ⟨TauCeti.CFSGIndex.lie dl, rfl, ⟨eS⟩⟩)
 
 end SporadicLeaves
 

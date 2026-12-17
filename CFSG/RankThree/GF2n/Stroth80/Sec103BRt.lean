@@ -222,6 +222,6 @@ theorem Good101.comm_Rt_mem_Vt_of_not_caseA (h34 : Stroth34Statement)
   have e : ⁅r, a⁆ = ⁅q, a⁆ * ⁅j, a⁆ := by
     rw [← hqj, commutatorElement_mul_left_eq_conj_mul, hjZ]
   rw [e]
-  exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hqZ) hjaV
+  exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hqZ) hjaV
 
 end CFSG.RankThree.GF2n.Stroth80

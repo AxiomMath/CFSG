@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item233TablesUnitary
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowU58
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -15,7 +19,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.TablesU58
 
 open Matrix CFSG.RankThree.PartTwo.KFacts.KS21 CFSG.RankThree.PartTwo.KFacts.KS21.U58
 open CFSG.RankThree.PartTwo.Sec21.Tables
-open CFSG.RankThree.PartTwo.Sec21.TablesL44 (zpowers_sq map_top_mulEquiv)
 open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups
@@ -244,7 +247,7 @@ theorem exists_map_conj_eq_A0 {A' : Subgroup SUI} (hA' : IsElemAbelian 3 A')
   have hzT : A'.map (MulAut.conj z).toMonoidHom = T :=
     Subgroup.eq_of_le_of_card_ge hz (by rw [hc, hcard]; exact hT81)
   refine ⟨y⁻¹ * z, ?_⟩
-  rw [← map_conj_map_conj, hzT, ← hyT, map_conj_map_conj, inv_mul_cancel]
+  rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hzT, ← hyT, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
   ext g
   simp
 
@@ -373,7 +376,7 @@ theorem orderThreeAt_of_std (h : ∀ i : Fin 4,
     rw [show v = Multiplicative.ofAdd (Multiplicative.toAdd v) from rfl, reindexSU_δ]
     rcases hσ with hσ | hσ
     · rw [hσ, res3_ext3]
-    · rw [hσ, res3_ext3, δ_two_smul, zpowers_sq (δ_pow_three _)]
+    · rw [hσ, res3_ext3, δ_two_smul, zpowers_sq_eq (δ_pow_three _)]
   have hA : A0.map φ.symm.toMonoidHom = A0 := by
     have h1 := congrArg (Subgroup.map φ.symm.toMonoidHom) (map_reindexSU_A0 σ)
     rwa [Subgroup.map_map, show φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id SUI from by
@@ -468,7 +471,7 @@ theorem isQuasisimple_SL2_F8 : CFSG.IsQuasisimple
     exact ⟨s, hs⟩
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl (Or.inr h4)
-  refine isQuasisimple_of_isSimpleGroup
+  refine Quasithin.H13.S126T2.isQuasisimple_of_simple_nc
     (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := F)).symm.isSimpleGroup ?_
   refine ⟨⟨!![1, 1; 0, 1], by simp [det_fin_two]⟩, ⟨!![1, 0; 1, 1], by simp [det_fin_two]⟩, ?_⟩
   intro h
@@ -729,7 +732,7 @@ theorem terminalOrderThreeU58 : TerminalOrderThreeU58 := by
   apply OrderThreeAt.of_subgroupOf hAI hBA
   set e' : I ≃* SUI := e.trans equivSUI
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 4 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA]

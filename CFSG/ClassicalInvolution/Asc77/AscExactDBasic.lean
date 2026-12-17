@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,18 +48,6 @@ open scoped Pointwise
 namespace CFSG.ClassicalInvolution.Asc77.ExactD
 
 variable {G : Type} [Group G]
-
-theorem mem_of_sq_mem_of_odd {K : Subgroup G} {n : G} (hn : Odd (orderOf n))
-    (h : n * n ∈ K) : n ∈ K := by
-  obtain ⟨k, hk⟩ := hn
-  have h1 : n ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one n
-  have h2 : n = (n * n) ^ (k + 1) := by
-    calc n = n ^ (2 * k + 1) * n := by rw [h1, one_mul]
-      _ = (n * n) ^ (k + 1) := by
-        rw [← pow_succ, ← sq, ← pow_mul]
-        congr 1
-  rw [h2]
-  exact pow_mem h (k + 1)
 
 theorem mem_of_involution_mem_sup_odd [Finite G] {K N : Subgroup G}
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hNK : N ≤ Subgroup.normalizer (K : Set G))
@@ -92,16 +81,6 @@ theorem conj_mem_inf_centralizer {M N : Subgroup G}
   calc n * (m * c * m⁻¹) = m * ((m⁻¹ * n * m) * c) * m⁻¹ := by group
     _ = m * (c * (m⁻¹ * n * m)) * m⁻¹ := by rw [h1]
     _ = (m * c * m⁻¹) * n := by group
-
-theorem le_normalizer_inf_centralizer {M N : Subgroup G}
-    (hMN : M ≤ Subgroup.normalizer (N : Set G)) :
-    M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (N : Set G) : Subgroup G) : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => conj_mem_inf_centralizer hMN hm hc, fun hc => ?_⟩
-  have := conj_mem_inf_centralizer hMN (M.inv_mem hm) hc
-  simpa [mul_assoc] using this
 
 theorem le_centralizer_of_perfect_of_cover [Finite G] {M N : Subgroup G} (hperf : ⁅M, M⁆ = M)
     (hNM : N ≤ M) (hMN : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N))

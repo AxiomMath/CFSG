@@ -47,7 +47,6 @@ public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
 public import CFSG.Quasithin.Background.E2TwoProofDefs
@@ -56,7 +55,6 @@ public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -73,12 +71,12 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.AllFixed
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -125,7 +123,7 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
   by_contra hmq2
   have hV0ne : V₀ ≠ ⊥ := ne_bot_of_one_lt_mSub h.hyp.big
   have hV0elem : IsElemAbelian 2 V₀ := h.hyp.hyp125.pairFacts.elemAbelian₀
-  have hV0p : IsPGroup 2 V₀ := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV0elem
+  have hV0p : IsPGroup 2 V₀ := G92.isPGroup_two_of_elem hV0elem
   have hTI : CFSG.CGT.Timmesfeld75.IsTI V₀ := S17.hyp125_isTI h.hyp.hyp125 hV0ne
   have hInCalV : InCalV D.M V₀ := S17.hyp125_inCalV h.hyp.hyp125 hV0ne
   have hN : normalizer (V₀ : Set G) = D.M := normalizer_eq_of_inCalV D hInCalV
@@ -218,7 +216,7 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
         have hle : V₀ ⊓ conjSubgroup V₀ g ≤ conjSubgroup V₀ g := inf_le_right
         rwa [htop] at hle
       have hAeq : V₀ = conjSubgroup V₀ g :=
-        Subgroup.eq_of_le_of_card_ge hAle (by rw [E3.card_conjSubgroup])
+        Subgroup.eq_of_le_of_card_ge hAle (by rw [S153E.card_conjSubgroup153])
       exact hgN (conjSubgroup_eq_iff_mem_normalizer.mp hAeq.symm)
   have hABbot : V₀ ⊓ B = ⊥ := by
     rw [eq_bot_iff]
@@ -262,7 +260,7 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
   have hBlt : B < conjSubgroup V₀ g := lt_of_le_of_ne hUBle hBne
   have hBltcard : Nat.card ↥B < Nat.card ↥V₀ := by
     have h' := Subgroup.card_lt_of_lt hBlt
-    rwa [E3.card_conjSubgroup] at h'
+    rwa [S153E.card_conjSubgroup153] at h'
   let fA : ↥V₀ →* ↥(alternatingGroup (Fin 5)) := q.comp (Subgroup.inclusion hV0X)
   have hfAker : fA.ker = U.subgroupOf V₀ := by
     ext a
@@ -308,7 +306,7 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
     exact h'
   have hcardV2 : Nat.card ↥V₀ = Nat.card ↥U * Nat.card ↥P := by
     have h' := CFSG.ABGLocalTools.card_eq_card_ker_mul_of_surjective
-      (f := fA.rangeRestrict) fA.rangeRestrict_surjective
+      (ρ := fA.rangeRestrict) fA.rangeRestrict_surjective
     rw [MonoidHom.ker_rangeRestrict, hcardker, hcardrange] at h'
     exact h'
   have hPcard : Nat.card ↥P = 4 := by
@@ -368,8 +366,8 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
     simpa only [SetLike.coe_sort_coe] using
       Nat.card_mono (Set.toFinite ((V₀ ⊔ pCoreOf 2 X : Subgroup G) : Set G)) hprod_sub
   have hprod_formula :=
-    CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf V₀ (conjSubgroup V₀ y)
-  have hAyeq : Nat.card (conjSubgroup V₀ y) = Nat.card V₀ := E3.card_conjSubgroup V₀ y
+    card_setMul_mul_card_inf V₀ (conjSubgroup V₀ y)
+  have hAyeq : Nat.card (conjSubgroup V₀ y) = Nat.card V₀ := S153E.card_conjSubgroup153 V₀ y
   rw [hAyeq] at hprod_formula
   have hAle : Nat.card V₀ ≤ Nat.card B * Nat.card ↥(V₀ ⊓ conjSubgroup V₀ y) := by
     have h1 : Nat.card V₀ * Nat.card V₀ ≤
@@ -405,7 +403,7 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
     · have hAle' : V₀ ≤ conjSubgroup V₀ y := by
         have hle : V₀ ⊓ conjSubgroup V₀ y ≤ conjSubgroup V₀ y := inf_le_right
         rwa [htop] at hle
-      exact (Subgroup.eq_of_le_of_card_ge hAle' (by rw [E3.card_conjSubgroup])).symm
+      exact (Subgroup.eq_of_le_of_card_ge hAle' (by rw [S153E.card_conjSubgroup153])).symm
   have hyN : (y : G) ∈ Subgroup.normalizer (V₀ : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp hAyeqA
   have hyM : (y : G) ∈ D.M := by
@@ -437,7 +435,7 @@ theorem mQuot_ne_two_19 (h71 : W3Lem71 G) (D : Data G)
   have hy'C : (y' : G) ∈ centralizer (V₀ : Set G) :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3') hy'LK
   have hnotle : ¬ V₀ ≤ U := fun hle => hUneA (le_antisymm hUA hle)
-  obtain ⟨v, hvV₀, hvU⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨v, hvV₀, hvU⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hvX : v ∈ X := hV0X hvV₀
   let vX : ↥X := ⟨v, hvX⟩
   have hvq_ne : q vX ≠ 1 := by
@@ -507,7 +505,7 @@ theorem inCalO_one_of_inCalO_two_19 (h71 : W3Lem71 G)
   obtain ⟨hV, hmqD2, -⟩ := hD2
   have hV0ne : V₀ ≠ ⊥ := ne_bot_of_one_lt_mSub h.hyp.big
   have hV0elem : IsElemAbelian 2 V₀ := h.hyp.hyp125.pairFacts.elemAbelian₀
-  have hV0p : IsPGroup 2 V₀ := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV0elem
+  have hV0p : IsPGroup 2 V₀ := G92.isPGroup_two_of_elem hV0elem
   have hInCalV : InCalV D.M V₀ := S17.hyp125_inCalV h.hyp.hyp125 hV0ne
   have hN : normalizer (V₀ : Set G) = D.M := normalizer_eq_of_inCalV D hInCalV
   have hgM : g ∉ D.M := by

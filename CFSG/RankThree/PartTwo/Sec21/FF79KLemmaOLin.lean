@@ -11,7 +11,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Movin
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
-open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110h (sl_a5 a5Center_map)
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110h (sl_a5)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
   (linearFieldAut_components linear_inner_components nonempty_mulEquiv_specialFactor)
 
@@ -46,7 +46,7 @@ theorem inner_case_card_le {n : ℕ} {k : Type} [Field k] [Finite k] (hpk : ((3 
   have : Fact (Irreducible h.1.1) := ⟨irreducible_of_mem_primaryFactors h.1.2⟩
   have : Finite (AdjoinRoot h.1.1) := Module.finite_of_finite k
   obtain ⟨e⟩ := nonempty_mulEquiv_specialFactor hsq h.1.2
-  obtain ⟨f, hf, hker⟩ := InputsL33.exists_surjective_ker_le_center_map_proj e
+  obtain ⟨f, hf, hker⟩ := Inputs256d.exists_surjective_map_proj e
   have hm : 2 ≤ primaryMultiplicity (glA A : Module.End k (Fin n → k)) h.1.1 := by
     rcases h.2 with h3 | ⟨h2, -⟩
     · omega

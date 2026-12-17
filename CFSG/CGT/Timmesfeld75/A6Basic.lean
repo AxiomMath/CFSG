@@ -1,16 +1,14 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.CGT.Timmesfeld75
 
 open CFSG.Open
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem perm_six_no_order_ten : ∀ σ : Equiv.Perm (Fin 6), σ ^ 10 = 1 → σ ^ 2 = 1 ∨ σ ^ 5 = 1 := by
   decide +kernel
@@ -33,10 +31,10 @@ theorem A6_no_order_ten {K : Type} [Group K] (e : K ≃* alternatingGroup (Fin 6
 theorem card_le_eight_of_elemAbelian {K : Type} [Group K] (e : K ≃* alternatingGroup (Fin 6))
     {V : Subgroup K} (hV : IsElemAbelian 2 V) : Nat.card V ≤ 8 := by
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_two_of_isElemAbelian hV)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (Quasithin.G92.isPGroup_two_of_elem hV)
   have hdvd : Nat.card V ∣ 360 := by
     have h1 := Subgroup.card_subgroup_dvd_card V
-    rwa [Nat.card_congr e.toEquiv, card_alternatingGroup_six] at h1
+    rwa [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   rw [hn] at hdvd ⊢
   by_contra h
   have h4 : 4 ≤ n := by

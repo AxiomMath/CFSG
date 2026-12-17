@@ -15,16 +15,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 open CFSG.LieType.Steinberg.CentralExt
 
-private theorem card_of_row {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : Nonempty (CFSG.Open.griessHopfMultiplier X ≃* generic t n p f × exceptional t n p f)) :
-    Nat.card (CFSG.Open.griessHopfMultiplier X) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod]
-  unfold generic exceptional
-  simp only [Nat.card_prod, Nat.card_congr (Multiplicative.toAdd : _ ≃ _), Nat.card_zmod]
-
 private theorem genericOrders_psp_two_two_three : genericOrders .PSp 2 2 3 = (1, 1) := by
   change (Nat.gcd 2 (2 ^ 3 - 1), 1) = (1, 1)
   norm_num

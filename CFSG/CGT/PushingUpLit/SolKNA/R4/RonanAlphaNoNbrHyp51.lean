@@ -120,7 +120,7 @@ theorem hyp51At_mul_of_edge_four_le (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : Thm4RBe
     exact mul_left_cancel e'
   have ctu : t * u = u * t := Q3CL.T8.mul_comm_of_mem_omegaNbr h.hyp ht hJ hu
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := id hJ
-  have hTs : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hJΩ hT hTJ
+  have hTs : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hJΩ hT hTJ
   have hTc : T ≤ Subgroup.centralizer ({t * u} : Set Y) := by
     intro x hx
     have hxt : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp
@@ -154,7 +154,7 @@ theorem hyp51At_of_commonNbr_four_le (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : Thm4RB
   refine ⟨?_, ?_, hyp51At_mul_of_edge_four_le hr hNo h4 hL hJ hu hB htB huB⟩
   ·
     obtain ⟨hK'Ω, -, T, hT, hTK', hTN⟩ := id hK'J
-    have hTs : IsSylow2In T K' := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hK'Ω hT hTK'
+    have hTs : IsSylow2In T K' := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hK'Ω hT hTK'
     have hTc : T ≤ Subgroup.centralizer ({t} : Set Y) := by
       intro x hx
       have hx1 : x * (t * u) = (t * u) * x := Subgroup.mem_centralizer_singleton_iff.mp
@@ -177,7 +177,7 @@ theorem hyp51At_of_commonNbr_four_le (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : Thm4RB
       _ = t := by rw [← mul_assoc, hu.sq, one_mul]
   ·
     obtain ⟨hK'Ω, -, T, hT, hTK', hTN⟩ := id hK'₀
-    have hTs : IsSylow2In T K' := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hK'Ω hT hTK'
+    have hTs : IsSylow2In T K' := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hK'Ω hT hTK'
     have hTc : T ≤ Subgroup.centralizer ({u} : Set Y) := by
       intro x hx
       have hx1 : x * (t * u) = (t * u) * x := Subgroup.mem_centralizer_singleton_iff.mp

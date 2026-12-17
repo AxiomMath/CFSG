@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Weights
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -21,18 +23,12 @@ theorem exists_pow_mul_eq {Y : Type*} [Group Y] {R : Subgroup Y} [hR : R.Normal]
     · rw [pow_succ, h, pow_succ]
       group
 
-theorem natCast_ne_zero_of_prime_ne {p r : ℕ} [Fact p.Prime] (hr : r.Prime) (hrp : r ≠ p) :
-    ((r : ℕ) : ZMod p) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  intro h
-  exact hrp ((Nat.prime_dvd_prime_iff_eq Fact.out hr).mp h).symm
-
 theorem exists_pow_commute_of_normal {p r : ℕ} [Fact p.Prime] [hr : Fact r.Prime] (hr5 : 5 ≤ r)
     (hrp : r ≠ p) {X Y : Type*} [Group X] [Finite X] [Group Y]
     (ρ : X →* GL (Fin 4) (ZMod p)) (π : X →* Y) (hπ : Function.Surjective π)
     (hker : ρ.ker ≤ π.ker) {R : Subgroup Y} [hRn : R.Normal] (hR : IsPGroup r R) (g : Y) :
     ∃ k, 1 ≤ k ∧ k ≤ 4 ∧ ∀ x ∈ R, g ^ k * x = x * g ^ k := by
-  have hrF := natCast_ne_zero_of_prime_ne (p := p) hr.out hrp
+  have hrF := natCast_ne_zero_of_prime_ne (q := p) hr.out hrp
   set M := R.comap π with hM
   have : M.Normal := hRn.comap π
   obtain ⟨P⟩ : Nonempty (Sylow r M) := inferInstance
@@ -104,7 +100,7 @@ theorem exists_pow_modEq_one {p r : ℕ} [Fact p.Prime] [Fact r.Prime] (hr5 : 5 
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
   have hconj : g * y * g⁻¹ = y ^ a := by rw [hgy, mul_inv_cancel_right]
   have hg : g ∈ normalizer (zpowers y) := by
-    apply mem_normalizer_of_forall_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro x hx
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
     rw [← conj_zpow, hconj]

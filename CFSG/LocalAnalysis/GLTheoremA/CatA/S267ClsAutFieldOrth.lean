@@ -18,7 +18,7 @@ open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.RankThree.PartOne.OutStructure (Inn OutPChain OutPNice.toChain OutPChain.of_mulEquiv
-  orthD linearConjugationHom_range_eq_orthD)
+  orthD)
 
 section Model
 
@@ -152,7 +152,7 @@ theorem exists_clsData_orth_of [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     have hγp : γ ^ p = 1 := by rw [← hγo]; exact pow_orderOf_eq_one γ
     have hγD : γ ∉ (linearConjugationHom Q).range := by
       intro hD
-      rw [linearConjugationHom_range_eq_orthD] at hD
+      rw [HardMathSupport.Timmesfeld.Tables.T1b.linearConjugationHom_range_eq_orthD] at hD
       have hnd := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.orthD_relIndex_inner_not_dvd' Q hQ0
         hab hp hp2
       exact hbN ((transAut_mem_inner_iff e₃ b).1 (mem_of_pow_mem_of_coprime _ hD

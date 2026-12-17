@@ -243,19 +243,6 @@ theorem seg27_hasSixOrbit_iff {H : Type} [Group H] {θ : H →* Equiv.Perm (Fin 
   · rintro ⟨o, ho⟩
     exact ⟨o, by rw [hset o]; exact ho⟩
 
-theorem seg27_derivedOf_le_commutator {H : Type} [Group H] (K : Subgroup H) :
-    derivedOf K ≤ _root_.commutator H := by
-  rw [derivedOf, _root_.commutator_def, Subgroup.map_commutator]
-  have htop : (⊤ : Subgroup ↥K).map K.subtype = K := by
-    ext x
-    constructor
-    · rintro ⟨y, -, rfl⟩
-      exact y.2
-    · intro hx
-      exact ⟨⟨x, hx⟩, trivial, rfl⟩
-  rw [htop, _root_.commutator_def]
-  exact Subgroup.commutator_mono le_top le_top
-
 theorem seg27_isShapeA6_derivedOf {H : Type} [Group H] {K : Subgroup H}
     (hK : IsShapeZ2TimesSym 6 ↥K) : Nonempty (↥(derivedOf K) ≃* alternatingGroup (Fin 6)) := by
   classical

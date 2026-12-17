@@ -31,14 +31,11 @@ theorem pv_eq {vs : List (Nat × Nat)} (hl : vs.length = 5) (i : Nat) :
   rw [getElem!_pos _ _ (by simpa using hi), List.getElem_toArray, List.getElem_map,
     List.getD_eq_getElem _ _ hi]
 
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.blt_eq]
-
 theorem size_lt (k : Nat) : decide (k < orbE.c.pts.size) = Nat.blt k 12600 := by
-  rw [orbE_size', blt_dec]
+  rw [orbE_size', CFSG.KS.Raw.Orb.blt_dec]
 
 theorem blt_false {k : Nat} (hk : ¬ k < 12600) : Nat.blt k 12600 = false := by
-  rw [blt_dec, decide_eq_false hk]
+  rw [CFSG.KS.Raw.Orb.blt_dec, decide_eq_false hk]
 
 theorem list5 (a b c d e : Nat × Nat) :
     #[UP a, UP b, UP c, UP d, UP e] = ([a, b, c, d, e].map UP).toArray := rfl
@@ -46,21 +43,27 @@ theorem list5 (a b c d e : Nat × Nat) :
 theorem pc_eq : ∀ (P : PC) (vs : List (Nat × Nat)), vs.length = 5 →
     pcOK orbE (ptSet orbE) (vs.map UP).toArray P = pcK vs P
   | .chord r, vs, hl => by
-    rw [pcOK, pcK, pv_eq hl, pv_eq hl, vtx_eq, vtx_eq, beq_unpack, adj_eq, orB_eq]
+    rw [pcOK, pcK, pv_eq hl, pv_eq hl]
+    dsimp only
+    rw [vtx_eq, vtx_eq, beq_unpack, adj_eq, CFSG.KC.HeAutK.oB_eq]
   | .centre r k, vs, hl => by
     rw [pcOK, pcK, size_lt]
     by_cases hk : k < 12600
-    · rw [pv_eq hl, pv_eq hl, pv_eq hl, nb_eq _ hk, vtx_eq, vtx_eq, adj_eq, adj_eq]
-      simp only [andB_eq, Bool.and_assoc]
+    · rw [pv_eq hl, pv_eq hl, pv_eq hl, nb_eq _ hk]
+      dsimp only
+      rw [vtx_eq, vtx_eq, adj_eq, adj_eq]
+      simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_assoc]
     · rw [blt_false hk]
-      simp [andB_eq]
+      simp [CertificateChecks.KernelCo1B.andB_eq_and]
   | .split r k P, vs, hl => by
     rw [pcOK, pcK, size_lt]
     by_cases hk : k < 12600
-    · rw [pv_eq hl, pv_eq hl, pv_eq hl, pv_eq hl, nb_eq _ hk, vtx_eq, adj_eq, list5, pc_eq P _ rfl]
-      simp only [andB_eq, Bool.and_assoc]
+    · rw [pv_eq hl, pv_eq hl, pv_eq hl, pv_eq hl, nb_eq _ hk]
+      dsimp only
+      rw [vtx_eq, adj_eq, list5, pc_eq P _ rfl]
+      simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_assoc]
     · rw [blt_false hk]
-      simp [andB_eq]
+      simp [CertificateChecks.KernelCo1B.andB_eq_and]
 
 theorem one_pair : ((one, one) : Rows × Rows) = UP (oneK, oneK) := by
   rw [UP, ← CFSG.KC.Co1B.one_eq]
@@ -73,25 +76,29 @@ theorem qc_eq : ∀ (C : QC) (b g : Nat × Nat), qcOK orbE (ptSet orbE) (UP b) (
     rw [qcOK, qcK, size_lt, size_lt]
     by_cases hc : c < 12600
     · by_cases hc' : c' < 12600
-      · rw [xe_pair hc, xe_pair hc', one_pair, vtx_eq, vtx_eq, adj_eq, adj_eq, list5, pc_eq P _ rfl]
-        simp only [andB_eq, Bool.and_assoc]
+      · rw [xe_pair hc, xe_pair hc', one_pair]
+        dsimp only
+        rw [vtx_eq, vtx_eq, adj_eq, adj_eq, list5, pc_eq P _ rfl]
+        simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_assoc]
       · rw [blt_false hc']
-        simp [andB_eq]
+        simp [CertificateChecks.KernelCo1B.andB_eq_and]
     · rw [blt_false hc]
-      simp [andB_eq]
+      simp [CertificateChecks.KernelCo1B.andB_eq_and]
   | .prop k C₁ C₂, b, g => by
     rw [qcOK, qcK, size_lt]
     by_cases hk : k < 12600
-    · rw [nb_eq _ hk, vtx_eq, adj_eq, qc_eq C₁, qc_eq C₂]
-      simp only [andB_eq, Bool.and_assoc]
+    · rw [nb_eq _ hk]
+      dsimp only
+      rw [vtx_eq, adj_eq, qc_eq C₁, qc_eq C₂]
+      simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_assoc]
     · rw [blt_false hk]
-      simp [andB_eq]
+      simp [CertificateChecks.KernelCo1B.andB_eq_and]
 
 theorem strictL_eq : ∀ (L : List Nat) (k : List Nat → Bool), strictL L k = k L
   | [], _ => rfl
   | x :: L, k => by
     change strictB x (fun y => strictL L fun ys => k (y :: ys)) = _
-    rw [strictB_eq', strictL_eq L]
+    rw [KernelCo1B.strictB_eq, strictL_eq L]
 
 theorem q2TreeK_eq (GK GiK : List Nat) (R : Nat) (rs : List (Nat × Nat)) (W : List Nat) :
     q2TreeK GK GiK R rs W = andB (andB (andB (treePts (hsAct GK) 12 oneK rs).2
@@ -120,7 +127,7 @@ theorem gensKb_len {t : Nat} (ht : t < 7) : (gensKb.getD t []).length = 12 := by
 
 theorem getL_map0 (f : Nat → Nat) {L : List Nat} {l : Nat} (hl : l < L.length) :
     getL 0 (L.map f) l = f (L.getD l 0) := by
-  rw [getL_eq', List.getElem?_map, List.getElem?_eq_getElem hl, List.getD_eq_getElem _ _ hl]
+  rw [CFSG.KC.Co1B.getL_eq, List.getElem?_map, List.getElem?_eq_getElem hl, List.getD_eq_getElem _ _ hl]
   rfl
 
 theorem gensArr_B {t l : Nat} (ht : t < 7) (hl : l < 12) :
@@ -205,14 +212,14 @@ theorem q2Check_of {t : Nat} (ht : t < 7) (hS : q2SmallK t = true)
     obtain ⟨a1, a2⟩ := CFSG.KC.TreeK.andB_true h1
     rw [List.getD_eq_getElem (q2Roots.getD t []) 0 hi,
       List.getD_eq_getElem (q2Certs.getD t []) default (by rw [← hlc']; exact hi)]
-    exact ⟨lt_of_blt' a1, a2⟩
+    exact ⟨CFSG.KS.Co2LE.blt_lt' a1, a2⟩
   have hG := fun l (hl : l < 12) => gensArr_B ht hl
   have hGi := fun l (hl : l < 12) => gensInvArr_B ht hl
   have hchunk : ∀ c < 197, chunkK 12600 (q2AtK t (MQt t)) c = true := by
     intro c hc
     have h := hL c hc
     unfold q2Chunk at h
-    rw [strictB_eq'] at h
+    rw [KernelCo1B.strictB_eq] at h
     exact h
   have hat := chunks_all (f := q2AtK t (MQt t)) (N := 12600) (nc := 197) (by decide) hchunk
   unfold q2Check
@@ -234,7 +241,7 @@ theorem q2Check_of {t : Nat} (ht : t < 7) (hS : q2SmallK t = true)
     have hq := hat m hm
     unfold q2AtK at hq
     rw [root_eq t hm, dcls_eq]
-    rcases orB_true hq with e | e
+    rcases CFSG.KC.Co1M.orB_true hq with e | e
     · rw [← hbits', bit_bitsOf, List.contains_iff_mem] at e
       obtain ⟨f, hf, hmf⟩ := mem_MWall e
       have hfm : f < (q2Forest orbE t).length := by rw [forest_len hlm']; exact hf
@@ -248,7 +255,7 @@ theorem q2Check_of {t : Nat} (ht : t < 7) (hS : q2SmallK t = true)
           mkOrbT_toList hG hGi (orbChk_walks hc.1).1 (orbChk_walks hc.1).2, hc.2, List.map_map]
         exact List.mem_map_of_mem hmf
       rw [hmem, Bool.or_true]
-    · rcases orB_true e with e' | e'
+    · rcases CFSG.KC.Co1M.orB_true e with e' | e'
       · rw [Nat.eq_of_beq_eq_true e']
         rfl
       · rw [Nat.eq_of_beq_eq_true e']

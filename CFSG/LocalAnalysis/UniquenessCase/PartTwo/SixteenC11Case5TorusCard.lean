@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusC
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -27,20 +28,12 @@ private theorem s16c11_case5_scalar_transpose (c : Kˣ) :
   simp [Matrix.transpose_apply, Matrix.diagonal_apply, eq_comm]
 
 omit [Finite K] in
-private theorem s16c11_case5_matrix_scalar_central (u : Kˣ) (X : Matrix (Fin 2) (Fin 2) K) :
-    X * (Matrix.GeneralLinearGroup.scalar (Fin 2) u : Matrix (Fin 2) (Fin 2) K) =
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) u : Matrix (Fin 2) (Fin 2) K) * X := by
-  ext i j
-  simp [Matrix.GeneralLinearGroup.scalar, Matrix.scalar, Matrix.mul_apply, Matrix.diagonal_apply]
-  fin_cases i <;> fin_cases j <;> simp <;> ring
-
-omit [Finite K] in
 private theorem s16c11_case5_lr_scalar_inv (c : Kˣ) :
     lr (Matrix.GeneralLinearGroup.scalar (Fin 2) c)
        (Matrix.GeneralLinearGroup.scalar (Fin 2) c⁻¹) = 1 := by
   refine MulEquiv.ext fun X => Multiplicative.toAdd.injective ?_
   rw [toAdd_lr, MulAut.one_apply, s16c11_case5_scalar_transpose c⁻¹,
-    ← s16c11_case5_matrix_scalar_central c (Multiplicative.toAdd X)]
+    ← s16c11_case5_matrix_scalar_comm c (Multiplicative.toAdd X)]
   rw [Matrix.mul_assoc, ← Units.val_mul,
     ← MonoidHom.map_mul (Matrix.GeneralLinearGroup.scalar (Fin 2)) c c⁻¹,
     mul_inv_cancel, map_one, Units.val_one, Matrix.mul_one]

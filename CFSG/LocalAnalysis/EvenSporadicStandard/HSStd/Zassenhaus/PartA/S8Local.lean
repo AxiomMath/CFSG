@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Layer
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -38,27 +41,16 @@ theorem PA5.Abar_comm_u (a : PA5 L t E z) {x : G} (hx : x ∈ a.Abar) : x * a.u 
 theorem PA5.Abar_comm_t (hb : PAB G L t E W z) (a : PA5 L t E z) {x : G} (hx : x ∈ a.Abar) :
     x * t = t * x := PA5.L_comm_t hb (PA5.Abar_mem_L a hx)
 
-theorem PA5.Abar_comm_ub (hb : PAB G L t E W z) (a : PA5 L t E z) {x : G} (hx : x ∈ a.Abar) :
-    x * a.ub = a.ub * x := by
-  rcases a.ub_cases with h | h
-  · rw [h]; exact PA5.Abar_comm_u a hx
-  · rw [h]
-    have h1 := PA5.Abar_comm_t hb a hx
-    have h2 := PA5.Abar_comm_u a hx
-    calc x * (t * a.u) = t * (x * a.u) := by rw [← mul_assoc, h1, mul_assoc]
-      _ = t * (a.u * x) := by rw [h2]
-      _ = (t * a.u) * x := by rw [mul_assoc]
-
 theorem PA5.t_ub (a : PA5 L t E z) (hb : PAB G L t E W z) : t * a.ub = a.ub * t :=
   (PA5.comm_t_ub hb a).symm
 
 theorem PA5.u_mem_V (hb : PAB G L t E W z) (a : PA5 L t E z) : a.u ∈ Vsub t a.ub := by
   rcases a.ub_cases with h | h
-  · rw [h]; exact mem_sup_right (mem_zpowers _)
+  · rw [h]; exact Subgroup.mem_sup_right (mem_zpowers _)
   · have : a.u = t * a.ub := by
       rw [h, ← mul_assoc, hb.t_mul_t, one_mul]
     rw [this]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem PA5.cent_decomp (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (h1 : g * t = t * g)
     (h2 : g * a.ub = a.ub * g) : ∃ v ∈ Vsub t a.ub, ∃ x ∈ a.Abar, g = v * x := by
@@ -68,7 +60,7 @@ theorem PA5.cent_decomp (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (h1 : g
     intro n hn m hm
     obtain ⟨k, rfl⟩ := hm
     exact (Commute.zpow_right (show Commute n t from PA5.L_comm_t hb hn) k).eq
-  obtain ⟨l, hl, m, hm, rfl⟩ := exists_mul_of_mem_sup hcomm hgC
+  obtain ⟨l, hl, m, hm, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hgC
   obtain ⟨k, rfl⟩ := hm
   have hubt : ∀ k : ℤ, t ^ k * a.ub = a.ub * t ^ k := fun k =>
     (Commute.zpow_left (show Commute t a.ub from PA5.t_ub a hb) k).eq
@@ -99,9 +91,9 @@ theorem PA5.cent_decomp (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (h1 : g
     intro n hn m hm
     obtain ⟨i, rfl⟩ := hn
     exact ((Commute.zpow_right (show Commute m a.u from PA5.Abar_comm_u a hm) i).eq).symm
-  obtain ⟨n, hn, x, hx, rfl⟩ := exists_mul_of_mem_sup hcomm2 hlI
+  obtain ⟨n, hn, x, hx, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm2 hlI
   obtain ⟨i, rfl⟩ := hn
-  refine ⟨a.u ^ i * t ^ k, mul_mem ?_ (mem_sup_left (mem_zpowers_iff.2 ⟨k, rfl⟩)), x, hx, ?_⟩
+  refine ⟨a.u ^ i * t ^ k, mul_mem ?_ (Subgroup.mem_sup_left (mem_zpowers_iff.2 ⟨k, rfl⟩)), x, hx, ?_⟩
   · exact (zpowers_le.2 (PA5.u_mem_V hb a)) (mem_zpowers_iff.2 ⟨i, rfl⟩)
   · have hx1 : x * t ^ k = t ^ k * x :=
       (Commute.zpow_right (show Commute x t from PA5.Abar_comm_t hb a hx) k).eq
@@ -123,8 +115,8 @@ theorem PA5.perfect_le_J (hb : PAB G L t E W z) (a : PA5 L t E z) (Q : Subgroup 
   obtain ⟨v, hv, x, hx, rfl⟩ := PA5.cent_decomp hb a (hQt q hq) (hQu q hq)
   obtain ⟨v', hv', x', hx', rfl⟩ := PA5.cent_decomp hb a (hQt q' hq') (hQu q' hq')
   have hcx : ∀ y ∈ Vsub t a.ub, ∀ x ∈ a.Abar, y * x = x * y := fun y hy x hx =>
-    (commute_Vsub (PA5.Abar_comm_t hb a hx) (PA5.Abar_comm_ub hb a hx) y hy).symm
-  rw [comm_mul_mul (hcx v hv x hx) (hcx v hv x' hx') (hcx v' hv' x hx) (hcx v' hv' x' hx')]
+    (commute_Vsub (PA5.Abar_comm_t hb a hx) (s6_Abar_comm_ub hb a hx) y hy).symm
+  rw [commutatorElement_mul_mul_eq_mul (hcx v hv x hx) (hcx v hv x' hx') (hcx v' hv' x hx) (hcx v' hv' x' hx')]
   have h1 : ⁅v, v'⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact Vsub_comm (PA5.t_ub a hb) hv hv'
@@ -139,7 +131,7 @@ theorem PA5.cent_t_J (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (h1 : g * 
     intro n hn m hm
     obtain ⟨k, rfl⟩ := hm
     exact (Commute.zpow_right (show Commute n t from PA5.L_comm_t hb hn) k).eq
-  obtain ⟨l, hl, m, hm, rfl⟩ := exists_mul_of_mem_sup hcomm hgC
+  obtain ⟨l, hl, m, hm, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hgC
   obtain ⟨k, rfl⟩ := hm
   have htJ : ∀ j ∈ derivedIn a.Abar, t ^ k * j = j * t ^ k := fun j hj =>
     (Commute.zpow_left (show Commute t j from (PA5.L_comm_t hb
@@ -162,7 +154,7 @@ theorem PA5.cent_t_J (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (h1 : g * 
   obtain ⟨i, hi⟩ := hlI
   have hi' : a.u ^ i = l := hi
   rw [← hi']
-  refine mul_mem ?_ (mem_sup_left (mem_zpowers_iff.2 ⟨k, rfl⟩))
+  refine mul_mem ?_ (Subgroup.mem_sup_left (mem_zpowers_iff.2 ⟨k, rfl⟩))
   exact (zpowers_le.2 (PA5.u_mem_V hb a)) (mem_zpowers_iff.2 ⟨i, rfl⟩)
 
 end Local

@@ -117,7 +117,7 @@ theorem bstar_inf_centralizer_le_of_pair (h : UnitaryFieldData 2 f K) (hf : 2 �
   have hδD : ∀ e ∈ (D : Set G), (e, diagHom (m + 1) (δ e)) ∈ SUTorus.suPairs φ :=
     fun e he => hδp e (hBBs (hDB' he))
   have hLc : IsComponentOf L (φ.range ⊓ Subgroup.centralizer ({x} : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hS.2.2.2.1
+    IsComponentOf.of_le_of_le hS.2.2.2.1
       (le_inf hLφ hS.2.2.2.1.1) inf_le_right
   obtain ⟨i₀, hLI⟩ := SUTorus.exists_le_map_blockSU h hp hpq hker hδx hLc
   set IL := LinTorus.diagClass ({x} : Set G) δ i₀ with hIL
@@ -133,7 +133,7 @@ theorem bstar_inf_centralizer_le_of_pair (h : UnitaryFieldData 2 f K) (hf : 2 �
   have hsubIL := SUTorus.isSubnormal_map_blockSU hker hδx i₀
   have hcIL : IsComponentOf ((TableBUE.blockSU (K := K) (n := f) IL).map φ)
       (φ.range ⊓ Subgroup.centralizer ({x} : Set G)) :=
-    ⟨isSubnormal_le_of_assembly hsubIL, hsubIL,
+    ⟨IsSubnormal.le hsubIL, hsubIL,
       isQuasisimple_map_blockSU_of_two_le h hf hker hIL2⟩
   have hILL : (TableBUE.blockSU (K := K) (n := f) IL).map φ ≤ L := by
     rcases isComponentOf_le_or_commutator_eq_bot hcIL hLc.2.1 with h1 | h1
@@ -244,10 +244,10 @@ theorem bstar_inf_centralizer_le_of_pair (h : UnitaryFieldData 2 f K) (hf : 2 �
   have hsubE := SUTorus.isSubnormal_map_blockSU hker hδD s
   have hcE : IsComponentOf ((TableBUE.blockSU (K := K) (n := f) E).map φ)
       (φ.range ⊓ Subgroup.centralizer (D : Set G)) :=
-    ⟨isSubnormal_le_of_assembly hsubE, hsubE, isQuasisimple_map_blockSU_of_two_le h hf hker hE2⟩
+    ⟨IsSubnormal.le hsubE, hsubE, isQuasisimple_map_blockSU_of_two_le h hf hker hE2⟩
   have hcE' : IsComponentOf ((TableBUE.blockSU (K := K) (n := f) E).map φ)
       (L ⊓ Subgroup.centralizer (D : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcE (le_inf hBEL hBEC)
+    IsComponentOf.of_le_of_le hcE (le_inf hBEL hBEC)
       (inf_le_inf_right _ hLφ)
   have hBEJ : (TableBUE.blockSU (K := K) (n := f) E).map φ ≤ J := by
     rw [hcfg.2.2.1.2.2.2.2.1]

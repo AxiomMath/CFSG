@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.RD
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -98,25 +100,6 @@ theorem wMat_mul_tMat_mul_wMat (F : Type) [Field F] [CharP F 2] {c : F} (hc : c 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h1, h2]
 
-theorem exists_fixed_of_three {α : Type*} [Finite α] (σ : α → α) (hσ : ∀ x, σ (σ (σ x)) = x)
-    (hα : ¬ 3 ∣ Nat.card α) : ∃ x, σ x = x := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  let f : Function.End α := σ
-  have hf : f ^ 3 ^ 1 = 1 := by
-    funext x
-    show σ (σ (σ x)) = x
-    exact hσ x
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) hf
-  by_contra hne
-  push Not at hne
-  have h0 : Fintype.card f.fixedPoints = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun ⟨x, hx⟩ => hne x hx⟩
-  rw [h0] at hmod
-  exact hα (by rw [Nat.card_eq_fintype_card]; exact (Nat.modEq_zero_iff_dvd.1 hmod))
-
 theorem exists_fixed_in_coset {G : Type} [Group G] [Finite G] {X : Subgroup G} (hX : IsPGroup 2 X)
     (x₀ : G) (σ : G → G) (hσ : ∀ x, σ (σ (σ x)) = x)
     (hmaps : ∀ x, x₀⁻¹ * x ∈ X → x₀⁻¹ * σ x ∈ X) : ∃ x, x₀⁻¹ * x ∈ X ∧ σ x = x := by
@@ -138,27 +121,6 @@ theorem exists_fixed_in_coset {G : Type} [Group G] [Finite G] {X : Subgroup G} (
     omega
   obtain ⟨x, hx⟩ := exists_fixed_of_three τ hτ hα
   exact ⟨x, x.2, congrArg Subtype.val hx⟩
-
-theorem exists_ne_zero_one {F : Type} [Field F] [Finite F] (hcard : Nat.card F = 4) :
-    ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype F := Fintype.ofFinite F
-  have h2 : Fintype.card F ≤ Fintype.card Bool := by
-    refine Fintype.card_le_of_injective (fun x : F => decide (x = 0)) ?_
-    intro x y hxy
-    have hx := hcon x
-    have hy := hcon y
-    by_cases hx0 : x = 0
-    · by_cases hy0 : y = 0
-      · rw [hx0, hy0]
-      · simp [hx0, hy0] at hxy
-    · by_cases hy0 : y = 0
-      · simp [hx0, hy0] at hxy
-      · rw [hx hx0, hy hy0]
-  rw [← Nat.card_eq_fintype_card, hcard] at h2
-  simp at h2
 
 
 end Aux
@@ -201,7 +163,7 @@ theorem cover_ker_eq_of_ne_one [Finite E] [Group.IsPerfect E] (hcard : Nat.card 
     exact h1
   have κsymm : ∀ s t, κ t s = κ s t := fun s t =>
     mul_left_cancel (a := κ s t) ((κcomm s t).trans (κsq s t).symm)
-  obtain ⟨ω, hω0, hω1⟩ := Aux.exists_ne_zero_one hcard
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hcard
   set c : E := κ 1 ω with hc
   have hcc : c * c = 1 := κsq 1 ω
   have hω1' : κ ω 1 = c := κsymm 1 ω
@@ -288,7 +250,7 @@ theorem inv_mul_mem_blockU_of_two (h : NatBlock L 2) {a b : G} (ha : a ∈ oTwoI
   have hp : IsPGroup 2 η.ker := by
     intro g
     obtain ⟨l, hlO, hl⟩ := hker g.1 g.2
-    obtain ⟨k, hk⟩ := isPGroup_oTwoIn L ⟨(l : G), hlO⟩
+    obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn L ⟨(l : G), hlO⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hk' : ((l : G)) ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have hk'' : l ^ 2 ^ k = 1 := Subtype.ext hk'
@@ -298,9 +260,9 @@ theorem inv_mul_mem_blockU_of_two (h : NatBlock L 2) {a b : G} (ha : a ∈ oTwoI
   have hq : Nat.card (GaloisField 2 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]
     norm_num
-  have hma : (QuotientGroup.mk (⟨a, oTwoIn_le L ha⟩ : ↥L) : ↥L ⧸ N) ∈ η.ker :=
+  have hma : (QuotientGroup.mk (⟨a, SixThree.oTwoIn_le L ha⟩ : ↥L) : ↥L ⧸ N) ∈ η.ker :=
     (D.φ_ker _).2 ha
-  have hmb : (QuotientGroup.mk (⟨b, oTwoIn_le L hb⟩ : ↥L) : ↥L ⧸ N) ∈ η.ker :=
+  have hmb : (QuotientGroup.mk (⟨b, SixThree.oTwoIn_le L hb⟩ : ↥L) : ↥L ⧸ N) ∈ η.ker :=
     (D.φ_ker _).2 hb
   have hne : ∀ x : ↥L, (x : G) ∉ blockU L → (QuotientGroup.mk x : ↥L ⧸ N) ≠ 1 := fun x hx h1 =>
     hx (Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq_one_iff x).1 h1))
@@ -364,8 +326,8 @@ theorem wleVE_iff_of_sylow (h : NatBlock L n) (hLM : L ≤ M)
       exact hne (le_antisymm hcon (blockU_le_oTwoIn L))
     have hVn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
       (NatBlock.blockU_le_sylow hLM hMN hT).trans (le_normalizer_Ec hMN hT.le)
-    obtain ⟨v, hv, e, he, rfl⟩ := (Aux.mem_sup_iff_mul hVn).1 (hWVE hw)
-    have heV : e ∈ blockU L := hZ ⟨oTwoIn_le L (by
+    obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hVn).1 (hWVE hw)
+    have heV : e ∈ blockU L := hZ ⟨SixThree.oTwoIn_le L (by
       have := (oTwoIn L).mul_mem ((oTwoIn L).inv_mem (blockU_le_oTwoIn L hv)) hw
       simpa using this), he.2⟩
     exact hwV (mul_mem hv heV)
@@ -393,7 +355,7 @@ theorem exists_inverting_pair (h : NatBlock L 2) :
   have hcard : Nat.card (Fq 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]
     norm_num
-  obtain ⟨c, hc0, hc1⟩ := Aux.exists_ne_zero_one hcard
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one_of_card_four hcard
   have hc3 : c ^ 3 = 1 := by
     have : Fintype (Fq 2) := Fintype.ofFinite _
     have hc : Fintype.card (Fq 2) = 4 := by rw [← Nat.card_eq_fintype_card]; exact hcard
@@ -412,7 +374,7 @@ theorem exists_inverting_pair (h : NatBlock L 2) :
     refine (D.φ_ker ⟨(t₀ : G) ^ 3, L.pow_mem t₀.2 3⟩).1 ?_
     have e : (⟨(t₀ : G) ^ 3, L.pow_mem t₀.2 3⟩ : ↥L) = t₀ ^ 3 := rfl
     rw [e, map_pow, ht₀, hdg3]
-  obtain ⟨k, hk⟩ := isPGroup_oTwoIn L ⟨(t₀ : G) ^ 3, ht3⟩
+  obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn L ⟨(t₀ : G) ^ 3, ht3⟩
   have hk' : ((t₀ : G) ^ 3) ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hrL : (t₀ : G) ^ 4 ^ k ∈ L := L.pow_mem t₀.2 _
   have hr3 : ((t₀ : G) ^ 4 ^ k) ^ 3 = 1 := by
@@ -461,7 +423,7 @@ theorem exists_inverting_pair (h : NatBlock L 2) :
     rw [e]
     simp only [map_mul, map_inv, hf₁, hφr, hwinv]
     rw [hw, inv_mul_cancel]
-  obtain ⟨f, hfW, hfix⟩ := Aux.exists_fixed_in_coset (X := oTwoIn L) (isPGroup_oTwoIn L)
+  obtain ⟨f, hfW, hfix⟩ := Aux.exists_fixed_in_coset (X := oTwoIn L) (SixThree.isPGroup_oTwoIn L)
     (f₁ : G) (fun x => r * x * r)
     (fun x => by
       calc r * (r * (r * x * r) * r) * r = (r * r * r) * x * (r * r * r) := by group
@@ -474,10 +436,10 @@ theorem exists_inverting_pair (h : NatBlock L 2) :
       rw [inv_inv] at this
       exact mul_mem hu this)
   have hfL : f ∈ L := by
-    have := L.mul_mem f₁.2 (oTwoIn_le L hfW)
+    have := L.mul_mem f₁.2 (SixThree.oTwoIn_le L hfW)
     simpa using this
   have hφf : D.φ ⟨f, hfL⟩ = Aux.wMat (Fq 2) := by
-    have e : (⟨f, hfL⟩ : ↥L) = f₁ * ⟨(f₁ : G)⁻¹ * f, oTwoIn_le L hfW⟩ := by
+    have e : (⟨f, hfL⟩ : ↥L) = f₁ * ⟨(f₁ : G)⁻¹ * f, SixThree.oTwoIn_le L hfW⟩ := by
       apply Subtype.ext
       simp
     rw [e, map_mul, hf₁, (D.φ_ker _).2 hfW, mul_one]
@@ -530,7 +492,7 @@ theorem Qc_centralizes_oTwoIn (h : NatBlock L n) (hLM : L ≤ M)
   have hf2V : f ^ 2 ∉ blockU L := fun h2 =>
     hWV (le_of_eq (h.oTwoIn_eq_blockU_of_sq_mem hfL hfW h2))
   have hrrr : r * r * r = 1 := by rw [← pow_three']; exact hr3
-  obtain ⟨u₁, hu₁W, hu₁r⟩ := Aux.exists_fixed_in_coset (X := oTwoIn L) (isPGroup_oTwoIn L) u
+  obtain ⟨u₁, hu₁W, hu₁r⟩ := Aux.exists_fixed_in_coset (X := oTwoIn L) (SixThree.isPGroup_oTwoIn L) u
     (fun x => r * x * r⁻¹)
     (fun x => by
       calc r * (r * (r * x * r⁻¹) * r⁻¹) * r⁻¹ = (r * r * r) * x * (r * r * r)⁻¹ := by group
@@ -556,7 +518,7 @@ theorem Qc_centralizes_oTwoIn (h : NatBlock L n) (hLM : L ≤ M)
     have e : u₁ = u * (u⁻¹ * u₁) := by group
     refine ⟨?_, Subgroup.mem_centralizer_iff.2 hw'V⟩
     rw [e]
-    exact M.mul_mem hu.1 (hLM (oTwoIn_le L hu₁W))
+    exact M.mul_mem hu.1 (hLM (SixThree.oTwoIn_le L hu₁W))
   have hur : u₁ * r = r * u₁ := by
     have h1 : r * u₁ * r⁻¹ = u₁ := hu₁r
     calc u₁ * r = (r * u₁ * r⁻¹) * r := by rw [h1]

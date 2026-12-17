@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M11Std.Sign
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -12,7 +13,7 @@ open scoped Classical
 variable {G : Type} [Group G] [Finite G]
 
 theorem two_dvd_card_support_of_mul_self {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    (h2 : σ * σ = 1) : 2 ∣ σ.support.card := by
+    (h2 : σ * σ = 1) : 2 ∣ σ.supportFinset.card := by
   by_cases h1 : σ = 1
   · simp [h1]
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -27,10 +28,10 @@ noncomputable abbrev cosetPerm (K : Subgroup G) (z : G) : Perm (G ⧸ K) :=
 
 omit [Finite G] in
 theorem card_support_cosetPerm (K : Subgroup G) [Fintype (G ⧸ K)] (z : G) :
-    (cosetPerm K z).support.card = Nat.card {q : G ⧸ K // z • q ≠ q} := by
+    (cosetPerm K z).supportFinset.card = Nat.card {q : G ⧸ K // z • q ≠ q} := by
   rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr
-    (Equiv.subtypeEquivRight fun q => by simp [Equiv.Perm.mem_support])
+    (Equiv.subtypeEquivRight fun q => by simp [Equiv.Perm.mem_supportFinset_iff])
 
 theorem even_card_moved (K : Subgroup G) {z : G} (hz : z * z = 1) :
     2 ∣ Nat.card {q : G ⧸ K // z • q ≠ q} := by
@@ -57,13 +58,6 @@ theorem four_dvd_card_moved [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b
   have h2 : cosetPerm K z * cosetPerm K z = 1 := by rw [← map_mul, hz, map_one]
   rw [← card_support_cosetPerm K z]
   exact CFSG.EvenSporadicStandard.M11Std.four_dvd_card_support_of_sign_eq_one h2 hsign
-
-omit [Finite G] in
-theorem smul_mk_eq_iff (K : Subgroup G) (z t : G) :
-    z • (QuotientGroup.mk t : G ⧸ K) = QuotientGroup.mk t ↔ t⁻¹ * z * t ∈ K := by
-  rw [← K.inv_mem_iff, show z • (QuotientGroup.mk t : G ⧸ K) = QuotientGroup.mk (z * t) from rfl,
-    QuotientGroup.eq]
-  simp [mul_assoc]
 
 omit [Finite G] in
 theorem card_conjTo_eq (K : Subgroup G) (z : G) :

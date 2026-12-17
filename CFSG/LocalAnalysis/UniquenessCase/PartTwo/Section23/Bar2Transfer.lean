@@ -7,16 +7,6 @@ public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
-theorem IsOmegaPlus.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsOmegaPlus X n a) : IsOmegaPlus Y n a := by
-  obtain ⟨hn, K, hK, hKf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
-
-theorem IsOmegaMinus.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsOmegaMinus X n a) : IsOmegaMinus Y n a := by
-  obtain ⟨hn, K, hK, hKf, b, c, hcard, hq, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, b, c, hcard, hq, ⟨e.symm.trans e'⟩⟩
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22

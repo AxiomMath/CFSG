@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedOrbitCollection
 public import CFSG.LieType.Chevalley.MinimalBorelOvergroups
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -9,19 +10,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley.RootWalk
 open scoped Pointwise
-
-theorem eq_one_of_mul_self_eq_one_of_two_eq_zero {K : Type*} [Field K] (h2 : (2 : K) = 0)
-    {ε : K} (hε : ε * ε = 1) : ε = 1 := by
-  have h : (ε - 1) ^ 2 = 0 := by linear_combination hε + (1 - ε) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
-
-theorem canonicalRep_mul_pinnedX_mul_inv_of_two
-    {τ : Tag} {K : Type} [Field K]
-    (h2 : (2 : K) = 0) (w : WeylGroup τ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : K) :
-    canonicalRep (coxeterSystem τ) K w * pinnedX τ K α c *
-      (canonicalRep (coxeterSystem τ) K w)⁻¹ = pinnedX τ K (w • α) c := by
-  obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hα
-  rw [h, eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε, one_mul]
 
 variable {t : TwistTag} {K : Type} [Field K]
 
@@ -31,9 +19,9 @@ theorem twistHom_id_pinnedX
     twistHom t K (RingHom.id K) (pinnedX t.tag K α c) =
       pinnedX t.tag K (permLattice t.perm α) c := by
   obtain ⟨w, i, rfl⟩ := isRoot_iff_exists_smul_single.1 hα
-  rw [← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ i), map_mul, map_mul,
+  rw [← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ i), map_mul, map_mul,
     map_inv, twistHom_canonicalRep, pinnedX_single, twistHom_xUnit, RingHom.id_apply,
-    ← pinnedX_single, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single _ _),
+    ← pinnedX_single, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single _ _),
     ← permLattice_single, weylTwist_smul_permLattice]
 
 @[expose] def e6HighestRoot : Fin TwistTag.E6.tag.rank → ℤ :=
@@ -262,7 +250,7 @@ theorem exists_orbitEnum_decomposition
     (mem_iff_exists_mem_orbitEnum hSρ hD hS) hu
   have hb : ∀ i, ∃ c, pinnedX t.tag K (D.get i) c = v (Fin.natAdd _ i) := fun i => by
     have h := hv (Fin.natAdd _ i)
-    rw [orbitEnum_natAdd, Finset.coe_singleton, rootSpan_singleton] at h
+    rw [orbitEnum_natAdd, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton] at h
     exact mem_rootSubgroup.1 h
   choose c hc using hb
   refine ⟨fun j => v (Fin.castAdd _ j), c, fun j => ?_, ?_⟩
@@ -294,7 +282,7 @@ theorem eq_of_orbitEnum_decomposition
       rw [Fin.append_left, orbitEnum_castAdd]
       exact ha j
     | right i =>
-      rw [Fin.append_right, orbitEnum_natAdd, Finset.coe_singleton, rootSpan_singleton]
+      rw [Fin.append_right, orbitEnum_natAdd, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
       exact mem_rootSubgroup.2 ⟨c i, rfl⟩
   have e := eq_of_prod_rootSpan_eq (O := orbitEnum t S D)
     (fun i j hij => orbitEnum_disjoint hDn i j hij)
@@ -414,28 +402,16 @@ theorem permLattice_mem_inversionSet
     {α : Fin t.tag.rank → ℤ} (hα : α ∈ inversionSet w) :
     permLattice t.perm α ∈ inversionSet w := by
   obtain ⟨hα, hpos, -, hneg⟩ := hα
-  refine ⟨hα.permLattice t.cartan_perm, by rwa [height_permLattice],
+  refine ⟨hα.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice],
     IsRoot.smul (hα.permLattice t.cartan_perm) w, ?_⟩
-  rw [← hw, weylTwist_smul_permLattice, height_permLattice]
+  rw [← hw, weylTwist_smul_permLattice, ToralSign.height_permLattice]
   exact hneg
-
-theorem posRoots_closed {τ : Tag} :
-    ∀ α ∈ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α},
-      ∀ β ∈ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α}, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
-        IsRoot τ (a • α + b • β) →
-          a • α + b • β ∈ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α} := by
-  intro α hα β hβ a b ha hb hr
-  refine ⟨hr, ?_⟩
-  rw [height_nsmul_add_nsmul]
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  nlinarith [hα.2, hβ.2]
 
 theorem permLattice_mem_posRoots
     {α : Fin t.tag.rank → ℤ}
     (hα : α ∈ {α : Fin t.tag.rank → ℤ | IsRoot t.tag α ∧ 0 < height α}) :
     permLattice t.perm α ∈ {α : Fin t.tag.rank → ℤ | IsRoot t.tag α ∧ 0 < height α} :=
-  ⟨hα.1.permLattice t.cartan_perm, by rw [height_permLattice]; exact hα.2⟩
+  ⟨hα.1.permLattice t.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2⟩
 
 theorem torusGroup_le_normalizer_rootSubgroup
     {τ : Tag} {R : Type*} [CommRing R]
@@ -518,7 +494,7 @@ theorem twistHom_eq_of_conj_twistHom_eq
     have hs : IsRoot TwistTag.E6.tag (w • e6HighestRoot) := IsRoot.smul hr w
     have hsρ : permLattice TwistTag.E6.perm (w • e6HighestRoot) = w • e6HighestRoot := by
       rw [← weylTwist_smul_permLattice, hδ, permLattice_e6HighestRoot]
-    have hnt := canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr c
+    have hnt := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr c
     have hvU : v ∈ posUnipotent TwistTag.E6.tag K :=
       rootSpan_le_posUnipotent (fun α hα => inversionSet_pos hα) hv
     have hvt := (commute_e6HighestRoot_of_mem_posUnipotent K hvU c).eq
@@ -591,14 +567,14 @@ theorem twistHom_eq_of_conj_twistHom_eq
     by_cases hsr : w • e6HighestRoot = e6HighestRoot
     · rw [hsr, mul_assoc, ← pinnedX_add] at hγu'
       have hca := eq_zero_of_twistHom_eq_mul h2 (fun α hα => hα)
-        (fun α hα => permLattice_mem_posRoots hα) posRoots_closed ⟨hr, hrpos⟩
+        (fun α hα => permLattice_mem_posRoots hα) Ree.posRoots_nsmul_add_nsmul_mem ⟨hr, hrpos⟩
         permLattice_e6HighestRoot hu hγu'
       have hγu'' : twistHom TwistTag.E6 K (RingHom.id K) u = u := by
         rw [hγu', hca, pinnedX_zero, mul_one]
       rw [hγg, map_mul, hxx, hγu'', hv', ← hbv]
     · exfalso
       exact hc (eq_zero_of_twistHom_eq_mul_mul h2 (fun α hα => hα)
-        (fun α hα => permLattice_mem_posRoots hα) posRoots_closed ⟨hr, hrpos⟩
+        (fun α hα => permLattice_mem_posRoots hα) Ree.posRoots_nsmul_add_nsmul_mem ⟨hr, hrpos⟩
         permLattice_e6HighestRoot ⟨hs, hpos⟩ hsρ (Ne.symm hsr)
         (fun x y => (commute_pinnedX_e6HighestRoot K hs hpos y x).symm) hu hγu')
   ·

@@ -3,6 +3,7 @@ module
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -121,19 +122,13 @@ private theorem k328r1s_shape {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
   · rw [k328r1s_emb2_cc]
     rfl
 
-private theorem k328r1s_mem_C_comm {F : Type} [Field F] {z₀ g : GL (Fin 4) F}
-    (hg : g ∈ StatedSL 4 F ⊓ Subgroup.centralizer {z₀}) :
-    (z₀ : Matrix (Fin 4) (Fin 4) F) * g = g * z₀ := by
-  have h : g * z₀ = z₀ * g := Subgroup.mem_centralizer_singleton_iff.mp hg.2
-  exact (congrArg (fun x : GL (Fin 4) F => (x : Matrix (Fin 4) (Fin 4) F)) h).symm
-
 private theorem k328r1s_exists_emb2 {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
     {z₀ g : GL (Fin 4) F}
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1])
     (hg : g ∈ StatedSL 4 F ⊓ Subgroup.centralizer {z₀}) :
     ∃ (A : Matrix (Fin 3) (Fin 3) F) (d : F),
       (g : Matrix (Fin 4) (Fin 4) F) = k328r1s_emb2 A d := by
-  have h := k328r1s_mem_C_comm hg
+  have h := k328r1p_mem_C_comm hg
   rw [hz] at h
   exact ⟨_, _, k328r1s_shape hω1 h⟩
 
@@ -226,7 +221,7 @@ theorem row1_size (F : Type) [Field F] [Fintype F] [DecidableEq F]
   have hω1 := k328r1s_omega_ne_one hF hω
   have hXH : X ≤ StatedSL 4 F := hXs.trans (stdComp_le _ _)
   have hcardX : Nat.card (X.subgroupOf (StatedSL 4 F)) = Nat.card X :=
-    card_subgroupOf_of_le hXH
+    PartTwo.s16c4v1_shp_card_subgroupOf hXH
   have hX := k328r1s_card_of_lie hcen hlie
   have hle : Nat.card X ≤ Nat.card (stdComp (StatedSL 4 F) z₀) := Subgroup.card_le_of_le hXs
   have hup := k328r1s_card_stdComp_le hF hω1 hz

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd8Mod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

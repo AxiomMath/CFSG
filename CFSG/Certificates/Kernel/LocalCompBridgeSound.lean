@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.SiftEq
 public import CFSG.Certificates.Kernel.LocalCompE8Sound
 public import CFSG.Certificates.Kernel.Spor.RawSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_16
 
 public section
 
@@ -75,10 +76,6 @@ theorem siftK_eq {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
     siftA n (rawLevels n S base) base 0 g = siftK n w (mask w) (n * w) (pidn n w) LR TRI BP nb 0 G :=
   CFSG.KS.Raw.siftK_eq hb hp hl hg hG (range_of_canonK hc)
 
-private theorem e8_eq (P i : Nat) : e8 P i = pg 8 (mask 8) P i := rfl
-
-private theorem notB'_eq' (b : Bool) : notB' b = !b := by cases b <;> rfl
-
 private theorem bindList_go {n P : Nat} : ∀ (l : List Nat) (j : Nat),
     List.rec (motive := fun _ => Nat → Bool) (fun j => Nat.beq j n)
       (fun p _ ih j => bAnd(Nat.blt p (nat_lit 240),
@@ -117,25 +114,6 @@ private theorem bindArr {A : Array ℕ} {n P : Nat} (h : bindList A.toList n P =
   rw [getElem!_pos A i hs, ← this.2]
   exact ⟨rfl, this.1⟩
 
-private theorem arr_ext {A B : Array ℕ} {n : ℕ} (hA : A.size = n) (hB : B.size = n)
-    (h : ∀ i < n, A[i]! = B[i]!) : A = B := by
-  apply Array.ext (by omega)
-  intro i h1 h2
-  have := h i (by omega)
-  rwa [getElem!_pos A i h1, getElem!_pos B i h2] at this
-
-private theorem unpack_size (n w P : ℕ) : (unpack n w P).size = n := by
-  simp [unpack]
-
-private theorem rt_lt {RK RT : Nat → Nat} (hr : ∀ r < 240, reflRowOK RK r (RT r) = true) {r : Nat}
-    (hr' : r < 240) {i : Nat} (hi : i < 240) : pg 8 (mask 8) (RT r) i < 240 := by
-  have h := hr r hr'
-  unfold reflRowOK at h
-  rw [Orb.strictB_eq, Orb.allN_iff] at h
-  have h1 := h i hi
-  rw [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h1
-  exact h1.1
-
 private theorem neg_lt {RK : Nat → Nat} {NEG : Nat} (hn : negTabOK RK NEG = true) {i : Nat}
     (hi : i < 240) : e8 NEG i < 240 := by
   unfold negTabOK at hn
@@ -144,23 +122,11 @@ private theorem neg_lt {RK : Nat → Nat} {NEG : Nat} (hn : negTabOK RK NEG = tr
   rw [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h1
   exact h1.1
 
-private theorem unpack_pcomp {P Q : Nat} (hQ : ∀ i < 240, pg 8 (mask 8) Q i < 240) :
-    unpack 240 8 (pcomp 240 8 (mask 8) P Q) = compA 240 (unpack 240 8 P) (unpack 240 8 Q) := by
-  apply arr_ext (unpack_size _ _ _) (by simp [compA])
-  intro i hi
-  rw [Orb.unpack_get hi, PF.pg_pcomp (by norm_num) hi, compA_get hi, Orb.unpack_get hi,
-    Orb.unpack_get (hQ i hi)]
-
 private theorem pcomp_lt {P Q : Nat} (hP : ∀ i < 240, pg 8 (mask 8) P i < 240)
     (hQ : ∀ i < 240, pg 8 (mask 8) Q i < 240) :
     ∀ i < 240, pg 8 (mask 8) (pcomp 240 8 (mask 8) P Q) i < 240 := fun i hi => by
   rw [PF.pg_pcomp (by norm_num) hi]
   exact hP _ (hQ i hi)
-
-private theorem unpack_pidn : unpack 240 8 (pidn 240 8) = idA 240 := by
-  apply arr_ext (unpack_size _ _ _) (by simp [idA])
-  intro i hi
-  rw [Orb.unpack_get hi, PF.pg_pidn (by norm_num) (by norm_num) hi, idA, getElem!_ofFn_nat _ hi]
 
 private theorem pg_low {X i : Nat} (hi : i < 240) :
     pg 8 (mask 8) (low X) i = pg 8 (mask 8) X i := by
@@ -169,7 +135,7 @@ private theorem pg_low {X i : Nat} (hi : i < 240) :
   rw [PF.testBit_pgM, PF.testBit_pgM]
   by_cases hk : k < 8
   · have e : low X = X &&& (2 ^ 1920 - 1) := by
-      rw [← PF.mask_eq]
+      rw [← Orb.mask_eq']
       rfl
     have h1 : 8 * i + k < 1920 := by omega
     rw [e, Nat.testBit_and, Nat.testBit_two_pow_sub_one]
@@ -177,8 +143,8 @@ private theorem pg_low {X i : Nat} (hi : i < 240) :
   · simp [hk]
 
 private theorem unpack_low (X : Nat) : unpack 240 8 (low X) = unpack 240 8 X :=
-  arr_ext (unpack_size _ _ _) (unpack_size _ _ _) fun i hi => by
-    rw [Orb.unpack_get hi, Orb.unpack_get hi, pg_low hi]
+  arr_ext8 (SporSch.RuOrbKS.unpack_sizeR _ _ _) (SporSch.RuOrbKS.unpack_sizeR _ _ _) fun i hi => by
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi, pg_low hi]
 
 private noncomputable def wpart (RT : Nat → Nat) (W n k : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) (pidn (nat_lit 240) (nat_lit 8))
@@ -190,7 +156,7 @@ private theorem wpart_succ (RT : Nat → Nat) (W n k : Nat) :
   have e : wpart RT W n (k + 1) = strictN (wpart RT W n k) fun A =>
       pcomp (nat_lit 240) (nat_lit 8) (nat_lit 255) (RT (e8 W (Nat.sub (Nat.sub n k) (nat_lit 1)))) A :=
     rfl
-  rw [e, Orb.strictN_eq]
+  rw [e, QMdlK.strictN_q]
   rfl
 
 private theorem word_eq {L : List (List ℤ)} {RK RT : Nat → Nat}
@@ -209,7 +175,7 @@ private theorem word_eq {L : List (List ℤ)} {RK RT : Nat → Nat}
       have e : F.drop (n - 0) = [] := List.drop_of_length_le (by omega)
       refine ⟨?_, fun i hi => ?_⟩
       · rw [e]
-        exact unpack_pidn.symm
+        exact unpack_pidn'.symm
       · have : wpart RT W n 0 = pidn 240 8 := rfl
         rw [this, PF.pg_pidn (by norm_num) (by norm_num) hi]
         exact hi
@@ -226,27 +192,13 @@ private theorem word_eq {L : List (List ℤ)} {RK RT : Nat → Nat}
         rw [heq]
         congr 1
       rw [wpart_succ, he]
-      refine ⟨?_, pcomp_lt (fun i hi => rt_lt hr hlt hi) ih2⟩
+      refine ⟨?_, pcomp_lt (fun i hi => rt_lt8 hr hlt hi) ih2⟩
       rw [hd]
       simp only [wordArrL]
-      rw [ih1, hrefl _ hlt, unpack_pcomp ih2]
+      rw [ih1, hrefl _ hlt, unpack_pcomp' ih2]
   have := key n le_rfl
   rw [Nat.sub_self, List.drop_zero] at this
   exact this
-
-private theorem fld_pmk {n w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w) :
-    PF.Fld w (pmk n w f) (fun i => if i < n then f i else 0) := by
-  have hc := PF.clog_spec hn
-  have h := PF.fld_pmkT n w f hf (clog n) 0
-  have e : pmk n w f = pmkT n w f (clog n) 0 := by
-    unfold pmk
-    rw [PF.strictN_eqP]
-  rw [e]
-  refine PF.fld_congr h fun i => ?_
-  by_cases hi : i < n
-  · have h2 : i < 2 ^ clog n := by omega
-    simp [hi, h2]
-  · simp [hi]
 
 private theorem pArr_get {PA PR : Array ℕ} {PAP PRP X : Nat}
     (hPA : bindList PA.toList 240 PAP = true) (hPR : bindList PR.toList 120 PRP = true)
@@ -255,7 +207,7 @@ private theorem pArr_get {PA PR : Array ℕ} {PAP PRP X : Nat}
   obtain ⟨hr1, hr2⟩ := bindArr hPR hj
   rw [pArrL, getElem!_ofFn_nat _ hj]
   simp only
-  rw [hr1, Orb.unpack_get hr2, (bindArr hPA (hX _ hr2)).1]
+  rw [hr1, SporSch.unpack_getT hr2, (bindArr hPA (hX _ hr2)).1]
   rfl
 
 theorem pair_sound {L : List (List ℤ)} {PA PR : Array ℕ} {RK RT : Nat → Nat} {SO NEG PAP PRP : Nat}
@@ -265,7 +217,7 @@ theorem pair_sound {L : List (List ℤ)} {PA PR : Array ℕ} {RK RT : Nat → Na
     (k : pairK NEG PAP PRP = true) :
     pairCheckL L PA PR = true := by
   have hneg : ∀ x < 240, (negArrL L)[x]! = e8 NEG x := fun x hx => by
-    rw [(tables_sound hb hs hr hn).2, Orb.unpack_get hx]
+    rw [(tables_sound hb hs hr hn).2, SporSch.unpack_getT hx]
     rfl
   unfold pairK at k
   simp only [Orb.bAnd_eq, Bool.and_eq_true, Orb.allN_iff, Orb.strictB_eq] at k
@@ -327,7 +279,7 @@ theorem om_sound {L : List (List ℤ)} {PA PR : Array ℕ} {OW : List (List ℕ)
   unfold eqA
   rw [allLt_iff]
   intro j hj
-  rw [beq_iff_eq, pArr_get hPA hPR hwl hj, Orb.unpack_get hj]
+  rw [beq_iff_eq, pArr_get hPA hPR hwl hj, SporSch.unpack_getT hj]
   exact Nat.eq_of_beq_eq_true (ki j hj)
 
 theorem triality_sound {L : List (List ℤ)} {OW : List (List ℕ)} {RK RT : Nat → Nat}
@@ -345,7 +297,7 @@ theorem triality_sound {L : List (List ℤ)} {OW : List (List ℕ)} {RK RT : Nat
   unfold triK at k
   simp only [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at k
   obtain ⟨ku, ky, ky2⟩ := k
-  rw [notB'_eq', Bool.not_eq_true'] at ky
+  rw [notB'_eq, Bool.not_eq_true'] at ky
   generalize wordK RT (owK OWP 0) 4 = W0 at h0 l0 ku ky ky2
   generalize wordK RT (owK OWP 4) 4 = W4 at h4 l4 ku ky ky2
   generalize wordK RT (owK OWP 6) 4 = W6 at h6 l6 ku ky ky2
@@ -370,12 +322,12 @@ theorem triality_sound {L : List (List ℤ)} {OW : List (List ℕ)} {RK RT : Nat
       unfold eqA at e
       rw [allLt_iff] at e
       have := e i hi
-      rw [beq_iff_eq, Orb.unpack_get hi, idA, getElem!_ofFn_nat _ hi] at this
+      rw [beq_iff_eq, SporSch.unpack_getT hi, idA, getElem!_ofFn_nat _ hi] at this
       rw [this, PF.pg_pidn (by norm_num) (by norm_num) hi]
   unfold trialityCheckL
   simp only []
-  rw [h0, h4, h6, ← unpack_pcomp l6, ← unpack_pcomp l0, ← unpack_pcomp lU, ← unpack_pcomp lY,
-    hYn, ku', unpack_pidn, ky2', unpack_low, hneg, CFSG.KS.Raw.eqA_self, CFSG.KS.Raw.eqA_self]
+  rw [h0, h4, h6, ← unpack_pcomp' l6, ← unpack_pcomp' l0, ← unpack_pcomp' lU, ← unpack_pcomp' lY,
+    hYn, ku', unpack_pidn', ky2', unpack_low, hneg, CFSG.KS.Raw.eqA_self, CFSG.KS.Raw.eqA_self]
   rfl
 
 theorem sZero_sound {L : List (List ℤ)} {PA PR : Array ℕ} {S : Array (Array ℕ)}
@@ -394,14 +346,14 @@ theorem sZero_sound {L : List (List ℤ)} {PA PR : Array ℕ} {S : Array (Array 
   unfold pairK at kp
   simp only [Orb.bAnd_eq, Bool.and_eq_true, Orb.allN_iff, Orb.strictB_eq] at kp
   obtain ⟨k1, -, -⟩ := kp
-  have hX : ∀ i < 240, pg 8 (mask 8) (RT 1) i < 240 := fun i hi => rt_lt hr (by norm_num) hi
+  have hX : ∀ i < 240, pg 8 (mask 8) (RT 1) i < 240 := fun i hi => rt_lt8 hr (by norm_num) hi
   have hf : ∀ j < 120, e8 PAP (e8 (RT 1) (e8 PRP j)) < 120 := fun j hj => by
     have := k1 _ (hX _ (bindArr hPR hj).2)
     simp only [Nat.blt_eq] at this
     exact this.1
   have hP : pairImg RT PAP PRP 1 = pmk 120 9 (fun j => e8 PAP (e8 (RT 1) (e8 PRP j))) := by
     unfold pairImg
-    rw [Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
   have hfld := fld_pmk (n := 120) (w := 9) (f := fun j => e8 PAP (e8 (RT 1) (e8 PRP j)))
     (by norm_num) (fun x hx => by have := hf x hx; omega)
   have hpg : ∀ j < 120, pg 9 (mask 9) (pairImg RT PAP PRP 1) j = e8 PAP (e8 (RT 1) (e8 PRP j)) :=
@@ -410,9 +362,9 @@ theorem sZero_sound {L : List (List ℤ)} {PA PR : Array ℕ} {S : Array (Array 
       simp [hj]
   have hg : pArrL PA PR (reflArrL L 1) = unpack 120 9 (pairImg RT PAP PRP 1) := by
     rw [hrefl 1 (by norm_num)]
-    apply arr_ext (by simp [pArrL]) (unpack_size _ _ _)
+    apply arr_ext8 (by simp [pArrL]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     intro j hj
-    rw [pArr_get hPA hPR hX hj, Orb.unpack_get hj, hpg j hj]
+    rw [pArr_get hPA hPR hX hj, SporSch.unpack_getT hj, hpg j hj]
   have hG : Nat.shiftRight (pairImg RT PAP PRP 1) (120 * 9) = 0 := by
     rw [hP]
     exact PF.shr_zero_of_fld (by norm_num) hfld (fun i hi => ite_eq_right_iff.2 (fun h => absurd h (by omega)))
@@ -422,7 +374,7 @@ theorem sZero_sound {L : List (List ℤ)} {PA PR : Array ℕ} {S : Array (Array 
       exact hf i hi
   unfold sZeroCheckL
   rw [CFSG.KS.Raw.siftK_eq hcb hcp hcl hg hG hrng]
-  rw [notB'_eq'] at k
+  rw [notB'_eq] at k
   exact k
 
 end CFSG.KLC.E8

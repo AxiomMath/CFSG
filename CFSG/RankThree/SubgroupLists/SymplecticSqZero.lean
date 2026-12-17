@@ -18,7 +18,7 @@ theorem two_le_finrank_unipAxis {x : GL V₄ K} (hx : IsSqZero x) :
   have hax : unipAxis x = LinearMap.ker f := rfl
   have hle : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, hf, ← LinearMap.comp_apply, ← Matrix.toLin'_mul]
+    rw [LinearMap.mem_ker, hf, ← LinearMap.comp_apply, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul]
     rw [show ((x : Matrix V₄ V₄ K) - 1) * ((x : Matrix V₄ V₄ K) - 1) = 0 from hx]
     simp
   have h1 := Submodule.finrank_mono hle
@@ -34,11 +34,11 @@ theorem eq_one_of_finrank_unipAxis_eq_four {x : GL V₄ K}
     rw [h4]
     simp
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
   have hv : v ∈ unipAxis x := by rw [htop]; exact Submodule.mem_top
   rw [mem_unipAxis] at hv
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hv, Units.val_one, Matrix.one_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hv, Units.val_one, Matrix.one_mulVec]
 
 theorem exists_eq_spTrans_of_finrank_unipAxis {x : GL V₄ K} (hxS : x ∈ StatedSp 2 K)
     (hx : IsSqZero x) (h3 : finrank K (unipAxis x) = 3) :
@@ -46,7 +46,7 @@ theorem exists_eq_spTrans_of_finrank_unipAxis {x : GL V₄ K} (hxS : x ∈ State
   classical
   set f := Matrix.toLin' ((x : Matrix V₄ V₄ K) - 1) with hf
   have hfv : ∀ v, f v = (x : Matrix V₄ V₄ K) *ᵥ v - v := fun v => by
-    rw [hf, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+    rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hrank : finrank K (LinearMap.range f) = 1 := by
     have h2 := LinearMap.finrank_range_add_finrank_ker f
     have h4 : finrank K (V₄ → K) = 4 := by simp
@@ -64,7 +64,7 @@ theorem exists_eq_spTrans_of_finrank_unipAxis {x : GL V₄ K} (hxS : x ∈ State
   choose φ hφ using hmul
   have haker : f a = 0 := by
     obtain ⟨w, hw⟩ := a.2
-    rw [← hw, ← LinearMap.comp_apply, hf, ← Matrix.toLin'_mul,
+    rw [← hw, ← LinearMap.comp_apply, hf, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
       show ((x : Matrix V₄ V₄ K) - 1) * ((x : Matrix V₄ V₄ K) - 1) = 0 from hx]
     simp
   have hB : ∀ v w, φ w * spForm 2 K v a + φ v * spForm 2 K a w = 0 := by
@@ -81,7 +81,7 @@ theorem exists_eq_spTrans_of_finrank_unipAxis {x : GL V₄ K} (hxS : x ∈ State
   obtain ⟨w₀, hw₀⟩ : ∃ w₀, spForm 2 K w₀ (a : V₄ → K) ≠ 0 := by
     by_contra h
     push Not at h
-    exact ha0 (eq_zero_of_forall_spForm h)
+    exact ha0 (GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm h)
   set c := φ w₀ / spForm 2 K w₀ (a : V₄ → K) with hc
   have hφv : ∀ v, φ v = c * spForm 2 K v (a : V₄ → K) := by
     intro v

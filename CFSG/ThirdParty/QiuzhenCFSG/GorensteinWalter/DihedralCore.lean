@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -42,32 +43,8 @@ namespace CFSG.GorensteinWalter
 universe u v
 
 -- (1) element case split
-public lemma dihedralGroup_cases {n : ℕ} (x : DihedralGroup n) :
-    (∃ i : ZMod n, x = DihedralGroup.r i) ∨ ∃ i : ZMod n, x = DihedralGroup.sr i := by
-  cases hx : DihedralGroup.equivSum x with
-  | inl i =>
-      left
-      refine ⟨i, ?_⟩
-      have h1 : x = (DihedralGroup.equivSum.symm) (DihedralGroup.equivSum x) :=
-        (DihedralGroup.equivSum.symm_apply_apply x).symm
-      rw [hx] at h1
-      simpa [DihedralGroup.equivSum] using h1
-  | inr i =>
-      right
-      refine ⟨i, ?_⟩
-      have h1 : x = (DihedralGroup.equivSum.symm) (DihedralGroup.equivSum x) :=
-        (DihedralGroup.equivSum.symm_apply_apply x).symm
-      rw [hx] at h1
-      simpa [DihedralGroup.equivSum] using h1
 
 -- (2) rotations lie in the rotation subgroup
-public lemma r_mem_zpowers_r_one {n : ℕ} [NeZero n] (i : ZMod n) :
-    DihedralGroup.r i ∈ Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup n) := by
-  refine ⟨i.val, ?_⟩
-  change (DihedralGroup.r 1 : DihedralGroup n) ^ i.val = DihedralGroup.r i
-  rw [DihedralGroup.r_one_pow]
-  congr 1
-  exact ZMod.natCast_zmod_val i
 
 -- (3) reflections are not rotations
 public lemma sr_not_mem_zpowers_r_one {n : ℕ} (i : ZMod n) :
@@ -119,48 +96,8 @@ public lemma mem_decomp {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m)))
       exact Subgroup.mul_mem H hsi hy.1
 
 -- (5) generator of H ⊓ R
-public lemma generator_of_inf {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m))) :
-    ∃ a : DihedralGroup (2 ^ m), a ∈ H ∧
-      Subgroup.zpowers a = H ⊓ Subgroup.zpowers (DihedralGroup.r 1) := by
-  let R : Subgroup (DihedralGroup (2 ^ m)) := Subgroup.zpowers (DihedralGroup.r 1)
-  have hcyc : IsCyclic (↥(H ⊓ R)) := Subgroup.isCyclic_of_le inf_le_right
-  rcases hcyc.exists_generator with ⟨g, hg⟩
-  have hgtop : Subgroup.zpowers g = ⊤ := by
-    ext x
-    exact ⟨fun _ => trivial, fun _ => hg x⟩
-  let a : DihedralGroup (2 ^ m) := (g : DihedralGroup (2 ^ m))
-  refine ⟨a, ?_, ?_⟩
-  · change (g : DihedralGroup (2 ^ m)) ∈ H
-    exact g.2.1
-  · have hmap : (Subgroup.zpowers g).map (H ⊓ R).subtype = Subgroup.zpowers a := by
-      simp [a]
-    have htop : (⊤ : Subgroup (↥(H ⊓ R))).map (H ⊓ R).subtype = H ⊓ R := by
-      ext x
-      constructor
-      · intro hx
-        rcases (Subgroup.mem_map).mp hx with ⟨y, hy, hyx⟩
-        exact hyx ▸ y.2
-      · intro hx
-        exact (Subgroup.mem_map).mpr ⟨⟨x, hx⟩, trivial, rfl⟩
-    calc
-      Subgroup.zpowers a = (Subgroup.zpowers g).map (H ⊓ R).subtype := hmap.symm
-      _ = (⊤ : Subgroup (↥(H ⊓ R))).map (H ⊓ R).subtype := by rw [hgtop]
-      _ = H ⊓ R := htop
 
 -- (6) elements of a size-1 intersection are trivial
-public lemma mem_eq_one_of_card_one {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m)))
-    (hcard1 : Nat.card (↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) = 1)
-    {z : DihedralGroup (2 ^ m)} (hz : z ∈ H ⊓ Subgroup.zpowers (DihedralGroup.r 1)) : z = 1 := by
-  let : NeZero (2 ^ m) := ⟨pow_ne_zero m (by norm_num : 2 ≠ 0)⟩
-  let : Fintype (↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) := Fintype.ofFinite _
-  have hc1 : Fintype.card (↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) = 1 := by
-    rwa [Nat.card_eq_fintype_card] at hcard1
-  rcases (Fintype.card_eq_one_iff).mp hc1 with ⟨z₀, hz₀⟩
-  have hz' : (⟨z, hz⟩ : ↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) = z₀ := hz₀ ⟨z, hz⟩
-  have h1' : (⟨1, Subgroup.one_mem _⟩ : ↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) = z₀ := hz₀ ⟨1, Subgroup.one_mem _⟩
-  have heq : (⟨z, hz⟩ : ↥(H ⊓ Subgroup.zpowers (DihedralGroup.r 1))) = ⟨1, Subgroup.one_mem _⟩ := by
-    rw [hz', h1']
-  exact congrArg Subtype.val heq
 
 /-- The rotation subgroup `⟨r (2 ^ k)⟩` of `DihedralGroup (2 ^ m)`. -/
 public def dihedralRotationSubgroup (m k : ℕ) : Subgroup (DihedralGroup (2 ^ m)) :=
@@ -883,7 +820,7 @@ public theorem centralizer_kleinFour_le_dihedral
     intro hle
     apply hVnc
     exact Subgroup.isCyclic_of_le hle
-  obtain ⟨t, htV, htR⟩ := IsConcreteLE.not_le_iff_exists.mp hVnotR
+  obtain ⟨t, htV, htR⟩ := not_le_iff_exists_mem_notMem.mp hVnotR
   obtain ⟨j, hjV⟩ : ∃ j : ZMod (2 ^ m), DihedralGroup.sr j ∈ V := by
     rcases dihedralGroup_cases t with ⟨i, hi⟩ | ⟨i, hi⟩
     · exfalso
@@ -1157,5 +1094,32 @@ public theorem centralizer_le_of_normal_dihedral_of_mulEquiv
     apply hle'
     simpa [D', Subgroup.coe_map] using hxmap
   simpa using (Subgroup.mem_map_equiv.mp hx')
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+
+public theorem probe_dihedral_three_no_order_six
+    (z : DihedralGroup 3) : orderOf z ≠ 6 := by
+  rcases dihedralGroup_cases z with ⟨i, rfl⟩ | ⟨i, rfl⟩
+  · have hpow : (DihedralGroup.r i : DihedralGroup 3)^3 = 1 := by
+      rw [DihedralGroup.r_pow]
+      have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
+      change DihedralGroup.r (i * (3 : ZMod 3)) = 1
+      rw [h3, mul_zero, DihedralGroup.r_zero]
+    have hdvd : orderOf (DihedralGroup.r i : DihedralGroup 3) ∣ 3 :=
+      orderOf_dvd_of_pow_eq_one hpow
+    intro h
+    rw [h] at hdvd
+    norm_num at hdvd
+  · have hsq : (DihedralGroup.sr i : DihedralGroup 3)^2 = 1 := by
+      simp [pow_two]
+    have hdvd : orderOf (DihedralGroup.sr i : DihedralGroup 3) ∣ 2 :=
+      orderOf_dvd_of_pow_eq_one hsq
+    intro h
+    rw [h] at hdvd
+    norm_num at hdvd
 
 end CFSG.GorensteinWalter

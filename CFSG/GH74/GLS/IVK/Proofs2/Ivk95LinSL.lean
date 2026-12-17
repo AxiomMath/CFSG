@@ -104,16 +104,6 @@ theorem ivk95l_hom_one_of_perfect {G A : Type*} [Group G] [Group A] [IsMulCommut
   ext g
   exact hle (Subgroup.mem_top g)
 
-theorem ivk95l_scalar_eq_one {b : ℕ} (hb : 1 ≤ b) {c : kˣ}
-    (h : Matrix.GeneralLinearGroup.scalar (Fin b) c = 1) : c = 1 := by
-  have h1 : ((Matrix.GeneralLinearGroup.scalar (Fin b) c : GL (Fin b) k) : Matrix (Fin b) (Fin b) k)
-      ⟨0, hb⟩ ⟨0, hb⟩ = c := by
-    simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  have h2 : ((1 : GL (Fin b) k) : Matrix (Fin b) (Fin b) k) ⟨0, hb⟩ ⟨0, hb⟩ = 1 := by simp
-  apply Units.ext
-  rw [← h1, h, h2]
-  rfl
-
 theorem ivk95l_center_scalar (hm : 0 < m) {A : SL(m, k)} (h : A ∈ Subgroup.center SL(m, k)) :
     ∃ c : kˣ, Matrix.SpecialLinearGroup.toGL A = Matrix.GeneralLinearGroup.scalar (Fin m) c := by
   obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 h
@@ -138,14 +128,6 @@ theorem ivk95l_mem_center_of_scalar {A : SL(m, k)} {c : kˣ}
   have hdet := A.2
   rw [← hA, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ] at hdet
   exact hdet
-
-theorem ivk95l_neg_one_ne_one (h2 : (2 : k) ≠ 0) : (-1 : SL(2, k)) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL(2, k) => (A : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.neg_apply,
-    Matrix.one_apply_eq] at this
-  apply h2
-  linear_combination -this
 
 theorem ivk95l_toGL_neg_one : Matrix.SpecialLinearGroup.toGL (-1 : SL(2, k)) =
     Matrix.GeneralLinearGroup.scalar (Fin 2) (-1 : kˣ) := by

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Delta
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalKnown
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveFactor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,7 +66,7 @@ theorem quasisimple_of_rank_one (hyp : Hyp61 G D r Abar) (i : Fin r)
     have hSS' : ∀ x ∈ S, ∀ y ∈ S', x * y = y * x := fun x hx y hy =>
       hcomm l l' hll' x (hS.le hx) y (hS'.le hy)
     have hR2 : IsPGroup 2 (S ⊔ S' : Subgroup (Bar D)) :=
-      isPGroup_sup_of_commute hS.isPGroup hS'.isPGroup hSS'
+      isPGroup_sup_of_commutes hS.isPGroup hS'.isPGroup hSS'
     have hRle : S ⊔ S' ≤ bar D (aschbacherThm5Preimage D (Abar i)) :=
       sup_le (hS.le.trans (hK l).2) (hS'.le.trans (hK l').2)
     have hRr : CFSG.Open.pRank 2 (S ⊔ S' : Subgroup (Bar D)) ≤ 1 :=
@@ -74,12 +78,12 @@ theorem quasisimple_of_rank_one (hyp : Hyp61 G D r Abar) (i : Fin r)
       · exact Or.inl h
       · exact Or.inr (Or.inr h)
     have hSc := sylow_not_cyclic_of_perfect (component_perfect (hK l).1)
-      (component_ne_bot (hK l).1) hS
+      (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK l).1) hS
     have hS'c := sylow_not_cyclic_of_perfect (component_perfect (hK l').1)
-      (component_ne_bot (hK l').1) hS'
+      (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK l').1) hS'
     have heq := commuting_noncyclic_eq hRtype le_sup_left le_sup_right hSc hS'c hSS'
     apply sylow_not_le_centralizer_of_perfect (component_perfect (hK l).1)
-      (component_ne_bot (hK l).1) hS
+      (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK l).1) hS
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -171,22 +175,8 @@ theorem isFourGroup_bar {V : Subgroup G} (hVH : V ≤ Subgroup.normalizer (D : S
     AschbacherKnownGroup.IsFourGroup (bar D V) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV4]; norm_num)
-  refine ⟨CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hVel _) (toBar D), ?_⟩
+  refine ⟨CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hVel _) (toBar D), ?_⟩
   rw [card_bar_of_isPGroup hV2 hVH, hV4]
-
-omit [Finite G] in
-theorem conj_mem_centralizer {B : Type} [Group B] {L : Subgroup B} {v c : B}
-    (hv : v ∈ Subgroup.normalizer (L : Set B)) (hc : c ∈ Subgroup.centralizer (L : Set B)) :
-    v * c * v⁻¹ ∈ Subgroup.centralizer (L : Set B) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : v⁻¹ * l * v ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (L : Set B)).inv_mem hv) l).mp hl
-    simpa using this
-  have h1 := hc _ hl'
-  calc l * (v * c * v⁻¹) = v * ((v⁻¹ * l * v) * c) * v⁻¹ := by group
-    _ = v * (c * (v⁻¹ * l * v)) * v⁻¹ := by rw [h1]
-    _ = v * c * v⁻¹ * l := by group
 
 theorem exists_q8Pair_of_rank_one (hC : Counterexample G D r Abar) (hin : SectionSixInputs)
     {g : G}
@@ -220,11 +210,11 @@ theorem exists_q8Pair_of_rank_one (hC : Counterexample G D r Abar) (hin : Sectio
     (centralizes_iff_mem_centralizer D A (preimage_le D _) ⟨z, hzH⟩).mp hzc
   have hzb2 : zb ^ 2 = 1 := by
     rw [hzbdef, ← map_pow, show (⟨z, hzH⟩ : H) ^ 2 = 1 from
-      Subtype.ext (TwoGroups.sq_eq_one_of_orderOf hz), map_one]
+      Subtype.ext (sq_eq_one_of_orderOf hz), map_one]
   have hzb1 : zb ≠ 1 := by
     intro h
-    exact TwoGroups.ne_one_of_orderOf hz (Strong.eq_one_of_mem_core_of_sq
-      ((toBar_eq_one_iff D _).mp h) (TwoGroups.sq_eq_one_of_orderOf hz))
+    exact fendel_ne_one hz (Strong.eq_one_of_mem_core_of_sq
+      ((toBar_eq_one_iff D _).mp h) (sq_eq_one_of_orderOf hz))
   have hzbo : orderOf zb = 2 := orderOf_eq_prime hzb2 hzb1
   have huniq : ∀ t ∈ L, t ^ 2 = 1 → t = 1 ∨ t = zb := by
     intro t htL ht2
@@ -253,7 +243,7 @@ theorem exists_q8Pair_of_rank_one (hC : Counterexample G D r Abar) (hin : Sectio
   set CL := Subgroup.centralizer (L : Set (Bar D)) with hCLdef
   have hCLN : CL ≤ Subgroup.normalizer (L : Set (Bar D)) := Subgroup.centralizer_le_normalizer _
   have hVCN : bar D V ≤ Subgroup.normalizer (CL : Set (Bar D)) := fun v hv =>
-    AschbacherToolkit.mem_normalizer_of_conj_le fun c hc => conj_mem_centralizer (hVbL hv) hc
+    mem_normalizer_of_forall fun c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hVbL hv) hc
   have hLCprod : ((L ⊔ CL : Subgroup (Bar D)) : Set (Bar D)) =
       (L : Set (Bar D)) * (CL : Set (Bar D)) :=
     Subgroup.coe_mul_of_right_le_normalizer_left L CL hCLN

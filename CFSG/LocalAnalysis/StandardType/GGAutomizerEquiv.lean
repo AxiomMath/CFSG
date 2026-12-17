@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
 import CFSG.GH74.E2.Cl2Rank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -104,7 +108,7 @@ theorem map_range_ggGamma_of_split_model {G R : Type} [Group G] [Group R]
   constructor
   · rintro ⟨β, ⟨b, rfl⟩, rfl⟩
     have hb : (b : G) ∈ Z ⊔ E := by rw [← hsplit]; exact b.property
-    obtain ⟨x, hx, y, hy, hxy⟩ := (CFSG.GH74.E2.mem_sup_iff_of_commute hcomm).mp hb
+    obtain ⟨x, hx, y, hy, hxy⟩ := (mem_sup_iff_of_comm hcomm).mp hb
     have hyBs : y ∈ Bs := hEBs hy
     have hyK : y ∈ K := hEK hy
     have hbxy : b = (⟨x, hZBs hx⟩ : Bs) * ⟨y, hyBs⟩ := Subtype.ext hxy.symm
@@ -144,7 +148,7 @@ theorem inner_subgroup_eq_bstar_subgroupOf {G : Type} [Group G] {p : ℕ}
     have hfix : ∀ b : Bs, ggGamma K hN b t = t := by
       intro b
       apply hZ
-      rw [← CFSG.mulAut_conj_mul_inv,
+      rw [← Fischer.mul_conj_mul_inv,
         hcomm _ ⟨b, rfl⟩ _ htA, mul_inv_cancel_right]
     have htC : (t : G) ∈ Subgroup.centralizer (Bs : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -218,7 +222,7 @@ theorem bstar_split_of_inner_subgroup {G : Type} [Group G] {p : ℕ}
     have hprod := (Subgroup.zpowers z ⊔ T.map K.subtype).mul_mem hxSup htSup
     simpa only [x, mul_assoc, inv_mul_cancel, mul_one] using hprod
   have hcenter : Subgroup.center K = ⊥ := by
-    rw [← CFSG.mulAut_conj_ker]
+    rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     exact (MonoidHom.ker_eq_bot_iff (MulAut.conj : K →* MulAut K)).mpr hZ
   have hdisj : Subgroup.zpowers z ⊓ T.map K.subtype = ⊥ := by
     refine le_antisymm (fun x hx => ?_) bot_le

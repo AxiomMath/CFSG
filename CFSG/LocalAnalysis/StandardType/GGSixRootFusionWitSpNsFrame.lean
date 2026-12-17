@@ -202,24 +202,11 @@ open CFSG.RankThree.Classical (spEnd spLin spLin_injective spLin_mem spForm_isAl
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem spEnd_mul (X X' : StatedSp n K) : spEnd (X * X') = spEnd X * spEnd X' := by
-  show Units.val (spLin n K (X * X')) = Units.val (spLin n K X) * Units.val (spLin n K X')
-  rw [map_mul, Units.val_mul]
-
-theorem spEnd_pow (X : StatedSp n K) (m : ℕ) : spEnd (X ^ m) = spEnd X ^ m := by
-  show Units.val (spLin n K (X ^ m)) = Units.val (spLin n K X) ^ m
-  rw [map_pow, Units.val_pow_eq_pow_val]
-
 theorem spEnd_injective : Function.Injective (spEnd (r := n) (K := K)) := fun _ _ h =>
   spLin_injective (Units.ext h)
 
 theorem spEnd_eq_mulVec (X : StatedSp n K) (v : Fin n ⊕ Fin n → K) :
     spEnd X v = mat n K X *ᵥ v := rfl
-
-theorem spForm_eq_form (u v : Fin n ⊕ Fin n → K) :
-    CFSG.RankThree.Classical.spForm n K u v = form u v := by
-  rw [CFSG.RankThree.Classical.spForm_apply]
-  rfl
 
 theorem mul_single_eq {L : Type} [Field L] {s : ℕ} (c : Fin s → L) (j : Fin s) (x : L) :
     (fun i => c i * (Pi.single j x : Fin s → L) i) = Pi.single j (c j * x) := by

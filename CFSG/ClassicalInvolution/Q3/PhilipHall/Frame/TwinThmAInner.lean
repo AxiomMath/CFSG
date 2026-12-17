@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.Q8Twin
 public import CFSG.ClassicalInvolution.Q3.TL3DichThmA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,13 +17,6 @@ open scoped commutatorElement
 namespace Inner
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
-
-theorem eq_of_orderOf_eq_two (hd : Q8TwinDatum R S t) {u : Y} (hu : u ∈ R)
-    (hu2 : orderOf u = 2) : u = t := by
-  obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
-  have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ (by norm_num)⟩
-  exact CFSG.ClassicalInvolution.Nobq.eq_of_orderOf_eq_two_of_datum S e hd.mem hd.order hd.cent hu
-    hu2
 
 theorem mem_of_ne_bot (hd : Q8TwinDatum R S t) {P : Subgroup Y} (hPR : P ≤ R)
     (hP2 : IsPGroup 2 ↥P) (hP : P ≠ ⊥) : t ∈ P := by
@@ -70,11 +65,11 @@ theorem q8_center (hd : Q8TwinDatum R S t) (e : ↥(S : Subgroup R) ≃* Quatern
     (((e.symm (QuaternionGroup.a 2) : ↥(S : Subgroup R)) : ↥R) : Y) = t := by
   set u : ↥(S : Subgroup R) := e.symm (QuaternionGroup.a 2) with hu
   have hu2 : u * u = 1 := by
-    rw [hu, ← map_mul, q8_central_sq, map_one]
+    rw [hu, ← map_mul, q8_a2_sq, map_one]
   have hu1 : u ≠ 1 := by
     rw [hu]
     intro h
-    exact q8_a2_ne (by simpa using congrArg e h)
+    exact q8_ne (by simpa using congrArg e h)
   have hord : orderOf (((u : ↥R) : Y)) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [pow_two]
@@ -188,7 +183,7 @@ theorem exists_inner (hd : Q8TwinDatum R S t)
       rwa [commutatorElement_def] at this
     · intro a ha
       have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-      have hc := comm_of_ne hAr hA hrA hu ha
+      have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu ha
       calc x * r * x⁻¹ * r⁻¹ * a * (x * r * x⁻¹ * r⁻¹)⁻¹
           = x * ((r * x⁻¹ * r⁻¹) * a) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by group
         _ = x * a * x⁻¹ := by rw [hc]; group
@@ -202,7 +197,7 @@ theorem exists_inner (hd : Q8TwinDatum R S t)
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (comm_of_ne (AscThmA.isComponent_conjSub hA _) hA g.2 hy hx).symm
+    exact (LocalAnalysis.GLTheoremA.commute_of_comp_ne (AscThmA.isComponent_conjSub hA _) hA g.2 hy hx).symm
   have hE₀le : E₀ ≤ A ⊔ E' := by
     refine iSup_le fun g => ?_
     by_cases h : conjSub (g : Y) A = A
@@ -283,7 +278,7 @@ theorem no_twin (hd : Q8TwinDatum R S t)
   have hwtA : t * w⁻¹ * t⁻¹ ∈ A := by
     rw [hta _ (A.inv_mem hw)]
     exact A.mul_mem (A.mul_mem haA (A.inv_mem hw)) (A.inv_mem haA)
-  have hcomm := comm_of_ne hB hA hrA hwB hwtA
+  have hcomm := LocalAnalysis.GLTheoremA.commute_of_comp_ne hB hA hrA hwB hwtA
   set v : Y := w * (r * w * r⁻¹) with hvdef
   have hvr : v * r * v⁻¹ = c * r := by
     have e1 : v * r * v⁻¹ * r⁻¹ =
@@ -504,7 +499,7 @@ theorem mem_normalizer_core_of_comm (hd : Q8TwinDatum R S t)
   have hhA : h ∈ A := by
     rw [hh, hta _ (A.inv_mem hg₁)]
     exact A.mul_mem (A.mul_mem haA (A.inv_mem hg₁)) (A.inv_mem haA)
-  have hcomm : g₂ * h = h * g₂ := comm_of_ne hB hA hrA hg₂B hhA
+  have hcomm : g₂ * h = h * g₂ := LocalAnalysis.GLTheoremA.commute_of_comp_ne hB hA hrA hg₂B hhA
   set G : Y := g₁ * g₂ with hG
   have hconj : G * r * G⁻¹ = x * r := by
     have e1 : G * r * G⁻¹ = g₁ * (g₂ * h * g₂⁻¹) * r := by
@@ -560,14 +555,14 @@ theorem central_of_conj_eq_one {A : Subgroup Y} {c : ↥A} (h : MulAut.conj c = 
     ∀ y ∈ A, (c : Y) * y = y * (c : Y) := by
   intro y hy
   have hc : c ∈ (MulAut.conj : ↥A →* MulAut ↥A).ker := h
-  rw [TightA.ker_conj, Subgroup.mem_center_iff] at hc
+  rw [hdRo7CLCoordAux_ker_conj_eq_center, Subgroup.mem_center_iff] at hc
   exact (congrArg Subtype.val (hc ⟨y, hy⟩)).symm
 
 omit [Finite Y] in
 theorem conj_eq_one_of_central {A : Subgroup Y} {c : ↥A}
     (h : ∀ y ∈ A, (c : Y) * y = y * (c : Y)) : MulAut.conj c = 1 := by
   have : c ∈ (MulAut.conj : ↥A →* MulAut ↥A).ker := by
-    rw [TightA.ker_conj, Subgroup.mem_center_iff]
+    rw [hdRo7CLCoordAux_ker_conj_eq_center, Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (h g g.2).symm
   exact this
@@ -638,7 +633,7 @@ theorem false_of_inner (hd : Q8TwinDatum R S t)
   have hacts : ∀ y ∈ A, ξ * y * ξ⁻¹ = x * y * x⁻¹ := by
     intro y hy
     have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hxA)
-    have hc := comm_of_ne hB hA hrA hu hy
+    have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hB hA hrA hu hy
     calc ξ * y * ξ⁻¹
         = x * ((r * x⁻¹ * r⁻¹) * y) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by rw [hξ]; group
       _ = x * y * x⁻¹ := by rw [hc]; group
@@ -646,7 +641,7 @@ theorem false_of_inner (hd : Q8TwinDatum R S t)
     commute_center_component hd hΩ hO hE2 hA hrS (A.mul_mem hxA hxA)
       fun y hy => (central_of_conj_eq_one h2 y hy).symm
   have hy'x : (r * x⁻¹ * r⁻¹) * x = x * (r * x⁻¹ * r⁻¹) :=
-    comm_of_ne hB hA hrA (conj_mem_conjSub (A.inv_mem hxA)) hxA
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hB hA hrA (conj_mem_conjSub (A.inv_mem hxA)) hxA
   have hξξ : ξ * ξ = 1 := by
     have e1 : ξ * ξ = x * ((r * x⁻¹ * r⁻¹) * x) * (r * x⁻¹ * r⁻¹) := by rw [hξ]; group
     have e2 : r * (x * x)⁻¹ * r⁻¹ = (x * x)⁻¹ := by

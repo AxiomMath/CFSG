@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,36 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 namespace Lem1227Eq
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_inf_normalizer {T K W : Subgroup G}
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hTW : T ≤ Subgroup.normalizer (W : Set G)) :
-    T ≤ Subgroup.normalizer ((K ⊓ Subgroup.normalizer (W : Set G) : Subgroup G) : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hN : t ∈ Subgroup.normalizer (Subgroup.normalizer (W : Set G) : Set G) :=
-    Subgroup.le_normalizer (hTW ht)
-  constructor
-  · rintro ⟨hx1, hx2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.1 (hTK ht) x).1 hx1,
-      (Subgroup.mem_normalizer_iff.1 hN x).1 hx2⟩
-  · rintro ⟨hx1, hx2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.1 (hTK ht) x).2 hx1,
-      (Subgroup.mem_normalizer_iff.1 hN x).2 hx2⟩
-
-theorem le_normalizer_inf_self {T K : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    T ≤ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hx1, hx2⟩
-    exact ⟨T.mul_mem (T.mul_mem ht hx1) (T.inv_mem ht),
-      (Subgroup.mem_normalizer_iff.1 (hTK ht) x).1 hx2⟩
-  · rintro ⟨hx1, hx2⟩
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.1 (hTK ht) x).2 hx2⟩
-    have := T.mul_mem (T.mul_mem (T.inv_mem ht) hx1) ht
-    simpa [mul_assoc] using this
 
 variable [Finite G] {T K H M₀ W : Subgroup G}
 
@@ -60,10 +31,10 @@ theorem not_isDiagramNontrivial_of_stable_subgroup (hKH : K ≤ H)
   set TKs := E2.star M₀ H (T ⊓ K) with hTKs
   set Pt : Subgroup G := K ⊓ Subgroup.normalizer (W : Set G) with hPt
   set P := E2.star M₀ H Pt with hP
-  have hPK : P ≤ Ks := star_mono inf_le_left
-  have hTP : TKs ≤ P := star_mono fun x hx => ⟨hx.2, hTW hx.1⟩
+  have hPK : P ≤ Ks := E2.star_mono inf_le_left
+  have hTP : TKs ≤ P := E2.star_mono fun x hx => ⟨hx.2, hTW hx.1⟩
   have hTsN : E2.star M₀ H T ≤ Subgroup.normalizer (P : Set (E2.StarQuot M₀ H)) :=
-    star_le_normalizer_star (le_normalizer_inf_normalizer hTK hTW)
+    star_le_normalizer_star (le_normalizer_borel hTK hTW)
   have hPne : P ≠ Ks := by
     intro hPK'
     apply hKW
@@ -82,7 +53,7 @@ theorem not_isDiagramNontrivial_of_stable_subgroup (hKH : K ≤ H)
       Subgroup.mul_mem _ hh.2 hjN
     simpa using hkN
   have hS' : IsSylowTwoOf (TKs.subgroupOf Ks) ⊤ := by
-    rw [isSylowTwoOf_top_iff']
+    rw [X1512.sylow_top_iff]
     exact ⟨hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSyl.1).symm, hSyl.2.2⟩
   have hA6 := A6Syl.of_sylow e hS'
   have hKcard : Nat.card ↥Ks = 360 := by

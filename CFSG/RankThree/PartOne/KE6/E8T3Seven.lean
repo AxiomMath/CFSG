@@ -17,21 +17,6 @@ open CFSG.RankThree.PartOne.KE (rootKernel dualWeylStabilizer mem_dualWeylStabil
   charVal_smul_eq_sum)
 open scoped Matrix
 
-theorem e8Seven_count : E8SevenCount :=
-  Certificates.certificate14972
-
-theorem e8_image_rootKernel {K : Type*} [CommRing K] {z z' : Fin Tag.E8.rank → K}
-    {a : WeylGroup Tag.E8} (h : ∀ x, charVal z' (a • x) = charVal z x) :
-    (a • ·) '' rootKernel z = rootKernel z' := by
-  ext β
-  constructor
-  · rintro ⟨α, hα, rfl⟩
-    exact ⟨IsRoot.smul hα.1 a, by rw [h]; exact hα.2⟩
-  · intro hβ
-    refine ⟨a⁻¹ • β, ⟨IsRoot.smul hβ.1 a⁻¹, ?_⟩, smul_inv_smul a β⟩
-    rw [← h, smul_inv_smul]
-    exact hβ.2
-
 theorem e8_mem_dualStab_conj {K : Type*} [CommRing K] {z z' : Fin Tag.E8.rank → K}
     {a : WeylGroup Tag.E8} (h : ∀ x, charVal z' (a • x) = charVal z x) (g : WeylGroup Tag.E8) :
     g ∈ dualWeylStabilizer z ↔ a * g * a⁻¹ ∈ dualWeylStabilizer z' := by
@@ -140,7 +125,7 @@ theorem e8_eigen_count {z : Fin Tag.E8.rank → ZMod 7} (hz : z ≠ 0)
       apply hz
       rw [hp, hcon.1, hcon.2.1, hcon.2.2.1, hcon.2.2.2]
       exact e8Eig2_zero
-    have := (e8Seven_count (z 4) (z 5) (z 6) (z 7) hnz).1
+    have := (Certificates.certificate14972 (z 4) (z 5) (z 6) (z 7) hnz).1
     rwa [← hp] at this
   · have hp := e8_eig4_param h
     have hnz : z 4 ≠ 0 ∨ z 5 ≠ 0 ∨ z 6 ≠ 0 ∨ z 7 ≠ 0 := by
@@ -149,7 +134,7 @@ theorem e8_eigen_count {z : Fin Tag.E8.rank → ZMod 7} (hz : z ≠ 0)
       apply hz
       rw [hp, hcon.1, hcon.2.1, hcon.2.2.1, hcon.2.2.2]
       exact e8Eig4_zero
-    have := (e8Seven_count (z 4) (z 5) (z 6) (z 7) hnz).2
+    have := (Certificates.certificate14972 (z 4) (z 5) (z 6) (z 7) hnz).2
     rwa [← hp] at this
 
 @[expose] def e8G0 : WeylGroup Tag.E8 := (coxeterSystem Tag.E8).wordProd [0, 2, 3, 4, 5, 6]
@@ -235,7 +220,7 @@ theorem e8_fix_count : ∀ a b : ZMod 7, (a ≠ 0 ∨ b ≠ 0) →
 
 theorem factorization_seven : (696729600 : ℕ).factorization 7 = 1 := by
   have h : (696729600 : ℕ) = 7 * 99532800 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_fix {z : Fin Tag.E8.rank → ZMod 7}

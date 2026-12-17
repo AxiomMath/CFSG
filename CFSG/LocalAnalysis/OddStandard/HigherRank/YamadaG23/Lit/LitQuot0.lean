@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitDefs
+import CFSG.Shared.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitDefs
 
 public section
 
@@ -56,7 +57,7 @@ theorem lit_Z_inf_oddCore (h : LitCtx Z A) : Z ⊓ CFSG.oddCore X = ⊥ := by
   have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
   rw [h4]
   exact (Nat.coprime_pow_left_iff (by norm_num : 0 < 2) 2
-    (Nat.card (CFSG.oddCore X))).mpr (lit_odd_card_oddCore X).coprime_two_left
+    (Nat.card (CFSG.oddCore X))).mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X).coprime_two_left
 
 theorem lit_A_inf_oddCore (h : LitCtx Z A) : A ⊓ CFSG.oddCore X = ⊥ := by
   rw [← disjoint_iff]
@@ -65,13 +66,7 @@ theorem lit_A_inf_oddCore (h : LitCtx Z A) : A ⊓ CFSG.oddCore X = ⊥ := by
   have h64 : (64 : ℕ) = 2 ^ 6 := by norm_num
   rw [h64]
   exact (Nat.coprime_pow_left_iff (by norm_num : 0 < 6) 2
-    (Nat.card (CFSG.oddCore X))).mpr (lit_odd_card_oddCore X).coprime_two_left
-
-theorem lit_card_litP (h : LitCtx Z A) : Nat.card (litP Z) = 4 * Nat.card (CFSG.oddCore X) := by
-  have hd : Disjoint Z (CFSG.oddCore X) := disjoint_iff.mpr (lit_Z_inf_oddCore h)
-  have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
-      Z (CFSG.oddCore X) (Subgroup.le_normalizer_of_normal (H := Z) (K := CFSG.oddCore X)) hd
-  simpa [litP, h.card_Z] using hcard
+    (Nat.card (CFSG.oddCore X))).mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X).coprime_two_left
 
 theorem lit_A_inf_litP (h : LitCtx Z A) : A ⊓ litP Z = Z := by
   apply le_antisymm
@@ -102,12 +97,12 @@ theorem lit_A_sylow_sup (h : LitCtx Z A) : ¬ 2 ∣ A.relIndex (A ⊔ litP Z) :=
     have hZI : Nat.card (Z ⊓ litP Z : Subgroup X) = Nat.card Z := by
       rw [inf_eq_left.mpr (show Z ≤ litP Z from le_sup_left)]
     have hrc := Subgroup.relIndex_mul_card (H := Z) (K := litP Z)
-    rw [hZI, h.card_Z, lit_card_litP h] at hrc
+    rw [hZI, h.card_Z, litP_card h] at hrc
     have h' : Z.relIndex (litP Z) * 4 = Nat.card (CFSG.oddCore X) * 4 := by
       rw [hrc]; ring
     exact Nat.mul_right_cancel (by norm_num : (0 : ℕ) < 4) h'
   rw [hZP]
-  exact (lit_odd_card_oddCore X).not_two_dvd_nat
+  exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X).not_two_dvd_nat
 
 omit [Finite X] in
 theorem lit_A_le_litC (h : LitCtx Z A) : A ≤ litC Z A := by

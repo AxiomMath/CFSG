@@ -10,22 +10,6 @@ namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
 
-theorem le_of_isPGroup_of_odd_index {H : Type*} [Group H] [Finite H] {M : Subgroup H} [M.Normal]
-    (hM : Odd M.index) {A : Subgroup H} (hA : IsPGroup 2 A) : A ≤ M := by
-  intro a ha
-  obtain ⟨k, hk⟩ := hA ⟨a, ha⟩
-  have h0 : a ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : (QuotientGroup.mk a : H ⧸ M) ^ 2 ^ k = 1 := by
-    rw [← QuotientGroup.mk_pow, h0, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk a : H ⧸ M) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (QuotientGroup.mk a : H ⧸ M) ∣ M.index := orderOf_dvd_natCard _
-  have h4 : Nat.Coprime (2 ^ k) M.index := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hM)
-  have h5 := (Nat.Coprime.coprime_dvd_left h2 h4).eq_one_of_dvd h3
-  rw [orderOf_eq_one_iff] at h5
-  exact (QuotientGroup.eq_one_iff a).mp h5
-
 theorem isSylow2In_top_of_index_two {H : Type} [Group H] [Finite H] {N P₁ D : Subgroup H}
     [N.Normal] (hN : N.index = 2) (hP₁ : IsSylow2In P₁ N) (hD : IsPGroup 2 D)
     (hcard : 2 * Nat.card P₁ ≤ Nat.card D) : IsSylow2In D ⊤ := by
@@ -50,7 +34,7 @@ theorem hasDihedralSylowTwo_of_isSylow2In {H : Type} [Group H] [Finite H] {D : S
   intro S'
   have hS' : IsSylow2In (S' : Subgroup H) ⊤ :=
     ⟨le_top, S'.isPGroup, fun V' _ hV'2 hle => S'.maximal_isPGroup.eq_of_ge hV'2 hle⟩
-  obtain ⟨g, -, hg⟩ := exists_conjSub_eq_of_isSylow2In hD hS'
+  obtain ⟨g, -, hg⟩ := Thompson.exists_conj_of_isSylow2In hD hS'
   let e₁ : D ≃* conjSub g D :=
     Subgroup.equivMapOfInjective D (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
   exact ⟨m, hm, ⟨((MulEquiv.subgroupCongr hg).symm.trans e₁.symm).trans e⟩⟩
@@ -84,19 +68,5 @@ theorem nonempty_mulEquiv_dihedral {H : Type} [Group H] [Finite H] {D : Subgroup
     omega
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem oddCoreOf_le_of_le_normalizer {M H : Subgroup G} (hMH : M ≤ H)
-    (hHM : H ≤ Subgroup.normalizer (M : Set G)) : oddCoreOf M ≤ oddCoreOf H := by
-  have hOH : oddCoreOf M ≤ H := (oddCoreOf_le_self M).trans hMH
-  have hn : ((oddCoreOf M).subgroupOf H).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hOH]
-    intro h hh
-    exact AschTight.mem_normalizer_oddCoreOf_of_mem_normalizer (hHM hh)
-  have hodd : Odd (Nat.card ↥((oddCoreOf M).subgroupOf H)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOH).toEquiv]
-    exact oddCoreOf_odd_natCard M
-  have h1 := le_classicalInvolutionOddCore hodd
-  intro x hx
-  exact ⟨⟨x, hOH hx⟩, h1 (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196

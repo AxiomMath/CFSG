@@ -101,7 +101,7 @@ theorem ProjData.eq_bot_of_isPGroup [Finite H] [Nonempty ι] [Finite K] {r : ℕ
   obtain ⟨S⟩ : Nonempty (Sylow r Vt) := inferInstance
   have hScard : Nat.card S = Nat.card V := by
     rw [S.card_eq_multiplicity, hcard, hb, Nat.factorization_mul (pow_pos hr.pos b).ne'
-      Nat.card_pos.ne', Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+      Nat.card_pos.ne', Nat.factorization_pow, add_apply, _root_.smul_apply,
       Nat.factorization_eq_zero_of_not_dvd hZsr, hr.factorization_self]
     simp
   have hq : ¬ r ∣ Nat.card K - 1 := by

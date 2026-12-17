@@ -4,6 +4,8 @@ public import CFSG.Foundations.Basic
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,35 +25,6 @@ theorem le_perfectCore_iff {X P : Subgroup G} (hP : ⁅P, P⁆ = P) : P ≤ perf
 theorem inSubgroup_layer_le_perfectCore (X : Subgroup G) : inSubgroup layer X ≤ perfectCore X :=
   le_perfectCore_of_perfect (map_subtype_le _)
     (by rw [inSubgroup, ← map_commutator, CFSG.LocalCores.layer_perfect])
-
-private theorem centralizer_sup_eq_inf' (A B : Subgroup G) :
-    centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      centralizer (A : Set G) ⊓ centralizer (B : Set G) := by
-  rw [sup_eq_closure, centralizer_closure]
-  ext x
-  simp only [mem_centralizer_iff, Set.mem_union, SetLike.mem_coe, or_imp, forall_and, mem_inf]
-
-private theorem map_centralizer_subgroupOf' {H J : Subgroup G} (hJH : J ≤ H) :
-    (centralizer ((J.subgroupOf H : Subgroup H) : Set H)).map H.subtype =
-      H ⊓ centralizer (J : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact mem_inf.2 ⟨y.2, fun j hj =>
-      congrArg Subtype.val (hy ⟨j, hJH hj⟩ (mem_subgroupOf.2 hj))⟩
-  · intro hx
-    exact ⟨⟨x, (mem_inf.1 hx).1⟩,
-      fun h hh => Subtype.ext ((mem_inf.1 hx).2 h (mem_subgroupOf.1 hh)), rfl⟩
-
-theorem map_centralizer_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') (J : Subgroup G) :
-    (centralizer (J : Set G)).map e.toMonoidHom =
-      centralizer ((J.map e.toMonoidHom : Subgroup G') : Set G') := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨y, hy, rfl⟩ _ ⟨h, hh, rfl⟩
-    rw [← map_mul, ← map_mul, hy h hh]
-  · refine ⟨e.symm x, fun h hh => e.injective ?_, e.apply_symm_apply x⟩
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hx (e h) ⟨h, hh, rfl⟩
 
 @[expose] def centralizerPerfectCore (J : Subgroup G) : Subgroup G :=
   perfectCore (centralizer (J : Set G))
@@ -86,7 +59,7 @@ theorem le_centralizerPerfectCore_iff {J P : Subgroup G} (hP : ⁅P, P⁆ = P) :
 theorem le_centralizerPerfectCore_sup {J₁ J₂ P : Subgroup G} (hP : ⁅P, P⁆ = P)
     (h₁ : P ≤ centralizer (J₁ : Set G)) (h₂ : P ≤ centralizer (J₂ : Set G)) :
     P ≤ centralizerPerfectCore (J₁ ⊔ J₂) :=
-  le_centralizerPerfectCore hP (by rw [centralizer_sup_eq_inf']; exact le_inf h₁ h₂)
+  le_centralizerPerfectCore hP (by rw [centralizer_sup_eq_inf]; exact le_inf h₁ h₂)
 
 theorem inSubgroup_layer_centralizer_le (J : Subgroup G) :
     inSubgroup layer (centralizer (J : Set G)) ≤ centralizerPerfectCore J :=
@@ -94,7 +67,7 @@ theorem inSubgroup_layer_centralizer_le (J : Subgroup G) :
 
 theorem normalizer_le_normalizer_centralizerPerfectCore (J : Subgroup G) :
     normalizer (J : Set G) ≤ normalizer (centralizerPerfectCore J : Set G) :=
-  (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup J).trans
+  (normalizer_le_centralizer_normalizer J).trans
     (CFSG.Quasithin.normalizer_le_normalizer_perfectCore _)
 
 theorem centralizerPerfectCore_normal (J : Subgroup G) :
@@ -135,12 +108,12 @@ theorem perfectCore_inf_perfectCore (X Y : Subgroup G) :
 theorem perfectCore_centralizer_sup (A B : Subgroup G) :
     perfectCore (centralizer ((A ⊔ B : Subgroup G) : Set G)) =
       perfectCore (perfectCore (centralizer (A : Set G)) ⊓ centralizer (B : Set G)) := by
-  rw [perfectCore_perfectCore_inf, centralizer_sup_eq_inf']
+  rw [perfectCore_perfectCore_inf, centralizer_sup_eq_inf]
 
 theorem perfectCore_inf_centralizer_eq_map {H J : Subgroup G} (hJH : J ≤ H) :
     perfectCore (H ⊓ centralizer (J : Set G)) =
       (perfectCore (centralizer ((J.subgroupOf H : Subgroup H) : Set H))).map H.subtype := by
-  rw [CFSG.Quasithin.map_perfectCore, map_centralizer_subgroupOf' hJH]
+  rw [CFSG.Quasithin.map_perfectCore, map_subtype_centralizer_subgroupOf hJH]
 
 theorem perfectCore_conjugate (X : Subgroup G) (g : G) :
     perfectCore (conjugate X g) = conjugate (perfectCore X) g :=
@@ -182,7 +155,7 @@ theorem map_centralizerPerfectCore {G' : Type*} [Group G'] [Finite G'] (e : G �
     (centralizerPerfectCore J).map e.toMonoidHom =
       centralizerPerfectCore (J.map e.toMonoidHom) := by
   rw [centralizerPerfectCore, centralizerPerfectCore, CFSG.Quasithin.map_perfectCore,
-    map_centralizer_mulEquiv]
+    map_centralizer_tri]
 
 theorem centralizerPerfectCore_conjugate (J : Subgroup G) (g : G) :
     centralizerPerfectCore (conjugate J g) = conjugate (centralizerPerfectCore J) g :=

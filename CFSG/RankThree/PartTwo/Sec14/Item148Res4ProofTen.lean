@@ -2,11 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofTen
 public import CFSG.RankThree.PartTwo.Sec13.Statements
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
 public import Certificates.Certificate8168
 public import Certificates.Certificate8169
-public import Certificates.Certificate10019
 import CFSG.RankThree.PartTwo.Sec14.Item148RankProofTenTools
 import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofA10
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKType
@@ -23,7 +20,6 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -43,12 +39,19 @@ public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.J2
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 import Certificates.Certificate43
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 
 public section
 
@@ -84,7 +87,7 @@ theorem not_isIrreducibleOn_of_hj_point
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ2 hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ2 hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hRK⟩ :=
@@ -201,7 +204,7 @@ theorem false_of_mem_sup_pPrimeCoreOf {A : Subgroup G} (hAF : A ∈ partTwoF G) 
     le_centralizer_of_mem_thetaComponentsAt hLe.1
   have hAC : A ≤ Subgroup.centralizer ({e} : Set G) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc y hy e he)
-  have hCH : Subgroup.centralizer ({e} : Set G) ≤ H := centralizer_singleton_le_normalizer_zpowers e
+  have hCH : Subgroup.centralizer ({e} : Set G) ≤ H := ggCentralizer_le_normalizer_zpowers e
   have hLAH : Le ⊔ A ≤ H := sup_le (hLeC.trans hCH) (hAC.trans hCH)
   set F : ↥(Le ⊔ A) →* ↥Γ := ((QuotientGroup.mk' θH).comp (Subgroup.inclusion hLAH)).codRestrict Γ
     (fun g => ⟨Subgroup.inclusion hLAH g, Subgroup.mem_subgroupOf.mpr g.2, rfl⟩) with hF

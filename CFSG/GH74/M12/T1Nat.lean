@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.M12.T1GL
 public import CFSG.CGT.Timmesfeld75.PaperSteps
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -11,11 +12,6 @@ open Subgroup
 open scoped Matrix MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem card_SL3_galois : Nat.card SL(3, GaloisField 2 1) = 168 := by
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero]
-  decide
 
 noncomputable def zmodTwoEquivGalois : ZMod 2 ≃+* GaloisField 2 1 := by
   classical
@@ -84,7 +80,7 @@ theorem naturalSL_of_card [Finite G] {E : Subgroup G} (hE8 : Nat.card ↥E = 8)
       (Subgroup.le_normalizer : E ≤ M)).toEquiv, hE8, hM] at h1
     rw [← MonoidHom.range_eq_top]
     apply Subgroup.eq_top_of_card_eq
-    rw [card_SL3_galois]
+    rw [card_SL_three_two]
     omega
   let τ : (Fin 3 → ZMod 2) ≃+ (Fin 3 → GaloisField 2 1) :=
     AddEquiv.piCongrRight fun _ => σ.toAddEquiv

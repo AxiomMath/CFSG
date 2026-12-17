@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem6Three
 public import CFSG.Quasithin.Vol2.Ch6Sec1GreenBook
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Cmp
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -118,7 +122,7 @@ include h
 theorem omega_le_V (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     (h614 : Stmt6_1_4) (h615 : Stmt6_1_5) : quasithinOmegaOneCenter T ≤ V := by
   have h5 := h.toHyp5_0_1
-  have hRred := isTwoReducedIn_reducedAggregate (L ⊔ T)
+  have hRred := NQBlock.isTwoReducedIn_reducedAggregate (L ⊔ T)
   have hRL : ⁅reducedAggregate (L ⊔ T), L⁆ = V := by
     rw [← h.toHyp611.lemma_6_1_6_three h331 h432 h512 h614 h615, h.comm_eq]
   intro z hz
@@ -360,30 +364,18 @@ theorem conjAct_mem_semilinSub (g : Subgroup.normalizer (V : Set G))
 
 end NatL2Data
 
-omit [Finite G] in
-theorem mul_pow_mul_inv_pow_mem_ch6 {L : Subgroup G} {ℓ t : G} (hℓ : ℓ ∈ L)
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (m : ℕ) : (ℓ * t) ^ m * (t ^ m)⁻¹ ∈ L := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : (ℓ * t) ^ (m + 1) * (t ^ (m + 1))⁻¹ =
-        ((ℓ * t) ^ m * (t ^ m)⁻¹) * (t ^ m * ℓ * (t ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]; group
-    rw [e]
-    exact L.mul_mem ih ((Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht m) ℓ).mp hℓ)
-
 namespace Hyp611
 
 variable {n : ℕ}
 
 theorem exists_pow_mem_autOn_L_ch6 (h : Hyp611 G T M L V n) {φ : MulAut ↥V}
     (hφ : φ ∈ autOn (L ⊔ T) V) : ∃ k : ℕ, φ ^ 2 ^ k ∈ autOn L V := by
-  obtain ⟨g, hg, rfl⟩ := mem_autOn_iff.mp hφ
-  obtain ⟨ℓ, hℓ, t, ht, hgeq⟩ := exists_mul_of_mem_sup_ch6 h.toHyp5_0_1.T_le_normalizer hg
+  obtain ⟨g, hg, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
+  obtain ⟨ℓ, hℓ, t, ht, hgeq⟩ := SBd8.mem_sup_of_le_normalizer h.toHyp5_0_1.T_le_normalizer hg
   obtain ⟨k, hk⟩ := h.sylow.1 ⟨t, ht⟩
   have htk : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  refine ⟨k, mem_autOn_iff.mpr ⟨g ^ 2 ^ k, ?_, by rw [map_pow]⟩⟩
-  have := mul_pow_mul_inv_pow_mem_ch6 hℓ (h.toHyp5_0_1.T_le_normalizer ht) (2 ^ k)
+  refine ⟨k, Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨g ^ 2 ^ k, ?_, by rw [map_pow]⟩⟩
+  have := mul_pow_mul_inv_mem hℓ (h.toHyp5_0_1.T_le_normalizer ht) (2 ^ k)
   rw [htk, inv_one, mul_one, ← hgeq] at this
   simpa using this
 
@@ -394,7 +386,7 @@ namespace Hyp611Nat
 theorem card_autOn_L_ch6 (h : Hyp611Nat G T M L V 2) : Nat.card ↥(autOn L V) = 60 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLV := h.toHyp611.L_le_normalizer
-  rw [card_autOn_eq_relIndex hLV]
+  rw [AutOn.card_autOn_eq_relIndex hLV]
   have heq : (L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L = CFSG.pCore 2 ↥L := by
     apply le_antisymm
     · intro x hx
@@ -419,7 +411,7 @@ theorem card_autOn_L_ch6 (h : Hyp611Nat G T M L V 2) : Nat.card ↥(autOn L V) =
       exact hxQ.2
   have h60 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
     rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)).toEquiv]
+      (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)).toEquiv]
     exact h.card_oTwoQuot_L
   show ((L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L).index = 60
   rw [heq, Subgroup.index, h60]
@@ -427,7 +419,7 @@ theorem card_autOn_L_ch6 (h : Hyp611Nat G T M L V 2) : Nat.card ↥(autOn L V) =
 theorem autOn_sup_le_semilinSub (h : Hyp611Nat G T M L V 2) :
     autOn (L ⊔ T) V ≤ h.data.semilinSub := by
   intro φ hφ
-  obtain ⟨g, hg, rfl⟩ := mem_autOn_iff.mp hφ
+  obtain ⟨g, hg, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
   exact h.data.conjAct_mem_semilinSub g (h.toHyp5_0_1.sup_le_normalizer hg)
 
 theorem eq_one_of_projPerm_ch6 (h : Hyp611Nat G T M L V 2) {φ : MulAut ↥V}
@@ -474,7 +466,7 @@ theorem eq_one_of_projPerm_ch6 (h : Hyp611Nat G T M L V 2) {φ : MulAut ↥V}
         one_mul, pow_one]
     rw [e]
     exact Subgroup.pow_mem _ hk _
-  obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp hφL
+  obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφL
   obtain ⟨A, hA⟩ := D.exists_matrix_of_mem g hgL
   have hgφ : ∀ w, D.conj g w = a • w := fun w => by rw [← D.trAut_conjAct, hg, ha]
   have hA0 := hA ![1, 0]
@@ -527,10 +519,10 @@ theorem card_autOn_sup (h331 : Stmt3_3_1) (h615 : Stmt6_1_5) :
   obtain ⟨t, htT, htZ⟩ := h.exists_not_mem_centralizer_ZS h331 h615
   have htN : t ∈ Subgroup.normalizer (V : Set G) := h.toHyp611.T_le_normalizer htT
   have htX : conjAct V ⟨t, htN⟩ ∈ autOn (L ⊔ T) V :=
-    mem_autOn_iff.mpr ⟨⟨t, htN⟩, Subgroup.mem_sup_right htT, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨t, htN⟩, Subgroup.mem_sup_right htT, rfl⟩
   have htL : conjAct V ⟨t, htN⟩ ∉ autOn L V := by
     intro htL
-    obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp htL
+    obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp htL
     obtain ⟨A, hA⟩ := D.exists_matrix_of_mem g hgL
     obtain ⟨v, hv, hlev⟩ := h.toHyp611Nat.exists_line
     apply htZ

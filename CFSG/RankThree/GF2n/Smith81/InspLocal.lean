@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.GF2n.Smith81.TiRecognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,10 +22,6 @@ abbrev classIn (z : G) : Set ↥(Subgroup.normalClosure ({z} : Set G)) :=
 
 abbrev selfIn (z : G) : ↥(Subgroup.normalClosure ({z} : Set G)) :=
   ⟨z, Subgroup.subset_normalClosure rfl⟩
-
-theorem mem_normalClosure_of_isConj {z w : G} (hw : IsConj z w) :
-    w ∈ Subgroup.normalClosure ({z} : Set G) :=
-  Subgroup.conjugatesOfSet_subset_normalClosure (Group.mem_conjugatesOfSet_iff.mpr ⟨z, rfl, hw⟩)
 
 theorem image_classIn (z : G) :
     (Subgroup.normalClosure ({z} : Set G)).subtype '' classIn z = {g : G | IsConj z g} := by
@@ -112,11 +109,6 @@ section Local
 
 variable [Finite G] {M Q Z : Subgroup G}
 
-omit [Finite G] in
-theorem isPGroup_Q (H : StrothHyp M Q Z) : IsPGroup 2 Q := by
-  rw [H.hQ]
-  exact (inSubgroup_pCore_two M).1
-
 theorem card_Q_le_pCoreOf (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : z ≠ 1) :
     Nat.card Q ≤ Nat.card (pCoreOf 2 (Subgroup.centralizer ({selfIn z} : Set
       ↥(Subgroup.normalClosure ({z} : Set G))))) := by
@@ -137,7 +129,7 @@ theorem card_Q_le_pCoreOf (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : z 
   set Q₂ : Subgroup ↥C := Q₁.subgroupOf C with hQ₂
   have hQ₂2 : IsPGroup 2 Q₂ := by
     have h1 : IsPGroup 2 Q₁ :=
-      (isPGroup_Q H).comap_of_injective X.subtype X.subtype_injective
+      (Stroth80.isPGroup_Q H).comap_of_injective X.subtype X.subtype_injective
     exact h1.comap_of_injective C.subtype C.subtype_injective
   have hQ₂n : Q₂.Normal := by
     refine ⟨fun a ha c => ?_⟩

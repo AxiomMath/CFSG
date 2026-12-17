@@ -278,7 +278,7 @@ theorem allInvertsByWeyl_twistedF4
   rcases hY with ⟨h1, -⟩ | ⟨-, -, hLie⟩
   · omega
   · have hX :=
-      (CFSG.LieType.Steinberg.CentralExt.GriessNative.reeTits_of_lieModel hLie (by decide)).2
+      (LieModel.reeTitsModel hLie (by decide)).2
     obtain ⟨a', K, hKF, hKFin, hKcp, ha', hfa, hK, ⟨e⟩⟩ :=
       CFSG.QuasithinUnique.Setup.X6.exists_mulEquiv_largeRee_model hX
     let : Field K := hKF

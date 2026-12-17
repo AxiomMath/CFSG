@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.Q3.TL3T61
 import CFSG.ClassicalInvolution.Q3.Sec13StarAE5
 public import CFSG.ClassicalInvolution.Q3.TL3T42
 public import CFSG.ClassicalInvolution.Q3.TL3T50
+import CFSG.Shared.ClassicalInvolution.Q3.TL3T36
 
 public section
 
@@ -50,18 +51,6 @@ private theorem endAE_mem_Omega₁ (c : CaseBU Ω K P₁ P₂ g u h e T) {L : Su
     · exact hM.1
 
 omit [Finite G] in
-private theorem endAE_mem_Omega (c : CaseBU Ω K P₁ P₂ g u h e T) {L : Subgroup G} (hL : L ∈ P₂) :
-    L ∈ Ω := by
-  have hmem : L ∈ dComp Ω K := by
-    rw [c.dcomp]
-    exact Or.inr hL
-  unfold dComp at hmem
-  rcases Relation.ReflTransGen.cases_tail hmem with h' | ⟨M, -, hM⟩
-  · subst h'
-    exact absurd hL (Set.disjoint_left.mp c.disj c.hK)
-  · exact hM.1
-
-omit [Finite G] in
 private theorem endAE_conj_sub (c : CaseBU Ω K P₁ P₂ g u h e T) :
     conjSub g '' P₁ ⊆ P₂ := by
   rintro _ ⟨L, hL, rfl⟩
@@ -70,7 +59,7 @@ private theorem endAE_conj_sub (c : CaseBU Ω K P₁ P₂ g u h e T) :
 omit [Finite G] in
 private theorem endAE_sub_centMembers (c : CaseBU Ω K P₁ P₂ g u h e T) :
     P₂ ⊆ Generic.centMembers Ω u :=
-  fun L hL => ⟨endAE_mem_Omega c hL, c.P₂_u L hL⟩
+  fun L hL => ⟨endY_mem_omega₂ c hL, c.P₂_u L hL⟩
 
 omit [Finite G] in
 private theorem endAE_conj_injective (g : G) :
@@ -222,7 +211,7 @@ private theorem endAE_false_ge_eight (c : CaseBU Ω K P₁ P₂ g u h e T) (I : 
 theorem exists_aeIdent (c : CaseBU Ω K P₁ P₂ g u h e T) (I : AEIdent P₁ 5) (hI : I.φ.ker = ⊥) :
     ∃ m : ℕ, (m = 6 ∨ m = 7) ∧ Nonempty (AEIdent (Generic.centMembers Ω u) m) := by
   have hF₂ : conjSub g '' P₁ ⊆ P₂ := endAE_conj_sub c
-  have hFΩ : conjSub g '' P₁ ⊆ Ω := fun L hL => endAE_mem_Omega c (hF₂ hL)
+  have hFΩ : conjSub g '' P₁ ⊆ Ω := fun L hL => endY_mem_omega₂ c (hF₂ hL)
   have hFP : conjSub g '' P₁ ⊆ Generic.centMembers Ω u :=
     fun L hL => endAE_sub_centMembers c (hF₂ hL)
   have hPΩ : Generic.centMembers Ω u ⊆ Ω := fun _ hL => hL.1

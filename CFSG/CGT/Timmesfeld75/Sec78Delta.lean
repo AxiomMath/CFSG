@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec78Final
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,20 +12,6 @@ open scoped MatrixGroups Matrix commutatorElement
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G} {n m : ℕ}
 
-theorem conj_comm_of_comm {w b c : G} (hw : w * c = c * w) (hb : b * c = c * b) :
-    (w * b * w⁻¹) * c = c * (w * b * w⁻¹) := by
-  have h1 : w⁻¹ * c * w = c := by
-    calc w⁻¹ * c * w = w⁻¹ * (c * w) := by group
-      _ = w⁻¹ * (w * c) := by rw [hw]
-      _ = c := by group
-  calc (w * b * w⁻¹) * c = w * b * (w⁻¹ * c * w) * w⁻¹ := by group
-    _ = w * b * c * w⁻¹ := by rw [h1]
-    _ = w * (b * c) * w⁻¹ := by group
-    _ = w * (c * b) * w⁻¹ := by rw [hb]
-    _ = (w * c) * b * w⁻¹ := by group
-    _ = (c * w) * b * w⁻¹ := by rw [hw]
-    _ = c * (w * b * w⁻¹) := by group
-
 theorem comm_mul_of_conj {w b x z : G} (hw : w * (x * z) = (x * z) * w)
     (hbx : (w⁻¹ * b * w) * x = x * (w⁻¹ * b * w)) (hbz : (w⁻¹ * b * w) * z = z * (w⁻¹ * b * w)) :
     b * (x * z) = (x * z) * b := by
@@ -34,7 +21,7 @@ theorem comm_mul_of_conj {w b x z : G} (hw : w * (x * z) = (x * z) * w)
       _ = x * ((w⁻¹ * b * w) * z) := by group
       _ = x * (z * (w⁻¹ * b * w)) := by rw [hbz]
       _ = (x * z) * (w⁻¹ * b * w) := by group
-  have h := conj_comm_of_comm hw hbc
+  have h := conj_mul_comm hw hbc
   have e : w * (w⁻¹ * b * w) * w⁻¹ = b := by group
   rwa [e] at h
 
@@ -103,7 +90,7 @@ theorem Sec6Ctx.false_of_delta (h63 : Sec63) (h77 : Sec77) (hc : Sec6Ctx T T₁ 
       exact comm_mul_of_conj hw (Subgroup.mem_centralizer_singleton_iff.1 hb2)
         (elemAbelian_mul_comm (isElemAbelian_conjSubgroup hTab k⁻¹) hb1 hzT')
     have hBcard : Nat.card B = (2 ^ m) ^ (n - 1) := by
-      rw [hB, card_conjSubgroup, hCx, hS3.card_normIn_swap, ← hCz]
+      rw [hB, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hCx, hS3.card_normIn_swap, ← hCz]
       exact hzc
     exact hc.false_of_big_group h77 hnat hn3 hA8 M hxT hx1 hz hzT hxz hxzD hδ hδx hδz
       (Or.inl rfl) hBs hsT hBc hδB hBcard hvδ hvz hdδ hdz hind
@@ -126,7 +113,7 @@ theorem Sec6Ctx.false_of_delta (h63 : Sec63) (h77 : Sec77) (hc : Sec6Ctx T T₁ 
       exact comm_mul_of_conj hw (elemAbelian_mul_comm hTab hb1 hxT)
         (Subgroup.mem_centralizer_singleton_iff.1 hb2)
     have hBcard : Nat.card B = (2 ^ m) ^ (n - 1) := by
-      rw [hB, card_conjSubgroup]
+      rw [hB, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
       exact hzc
     exact hc.false_of_big_group h77 hnat hn3 hA8 M hxT hx1 hz hzT hxz hxzD hδ hδx hδz
       (Or.inr rfl) hBs hsT hBc hδB hBcard hvδ hvz hdδ hdz hind

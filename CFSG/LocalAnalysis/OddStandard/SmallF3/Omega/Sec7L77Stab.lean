@@ -12,18 +12,10 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem sec7l77_even_permVec {n : ℕ} (σ : Equiv.Perm (Fin n)) {v : Fin n → ZMod 2}
-    (hv : IsEvenVec v) : IsEvenVec (permVec σ v) := by
-  unfold IsEvenVec permVec at *
-  simpa [Function.comp] using (Equiv.sum_comp σ.symm v).trans hv
-
 theorem sec7l77_permVec_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (v : Fin n → ZMod 2) :
     permVec σ (permVec τ v) = permVec (σ * τ) v := by
   funext x
   simp [permVec, Equiv.Perm.mul_def]
-
-theorem sec7l77_permVec_one {n : ℕ} (v : Fin n → ZMod 2) : permVec (1 : Equiv.Perm (Fin n)) v = v :=
-  rfl
 
 theorem sec7l77_perm_triv :
     ∀ σ : Equiv.Perm (Fin 5), (∀ v : Fin 5 → ZMod 2, ∑ i, v i = 0 → permVec σ v = v) →
@@ -74,10 +66,10 @@ theorem sec7l77_cent_solvable [Finite G] {N B : Subgroup G}
         (ν : G) ^ k * φ v * ((ν : G) ^ k)⁻¹ = φ (permVec (σ ^ k) v) := by
       intro k
       induction k with
-      | zero => intro v _; simp [sec7l77_permVec_one]
+      | zero => intro v _; simp [permVec_one]
       | succ k ih =>
         intro v hv
-        have hk := sec7l77_even_permVec (σ ^ k) hv
+        have hk := permVec_even (σ ^ k) hv
         calc (ν : G) ^ (k + 1) * φ v * ((ν : G) ^ (k + 1))⁻¹
             = (ν : G) * ((ν : G) ^ k * φ v * ((ν : G) ^ k)⁻¹) * (ν : G)⁻¹ := by group
           _ = (ν : G) * φ (permVec (σ ^ k) v) * (ν : G)⁻¹ := by rw [ih v hv]
@@ -88,7 +80,7 @@ theorem sec7l77_cent_solvable [Finite G] {N B : Subgroup G}
       have h := hpow 5 v hv
       rw [hν5] at h
       simp only [one_mul, inv_one, mul_one] at h
-      exact (hφ2 _ _ (sec7l77_even_permVec _ hv) hv h.symm)
+      exact (hφ2 _ _ (permVec_even _ hv) hv h.symm)
     obtain ⟨w, hwe, hwb⟩ := (hφ3 b).mp hb
     have hw0 : w ≠ 0 := by
       rintro rfl
@@ -98,14 +90,14 @@ theorem sec7l77_cent_solvable [Finite G] {N B : Subgroup G}
       rw [hwb] at h
       have h' : (ν : G) * b * (ν : G)⁻¹ = b := by rw [hνb]; group
       rw [h'] at h
-      exact hφ2 _ _ (sec7l77_even_permVec σ hwe) hwe (by rw [← h, hwb])
+      exact hφ2 _ _ (permVec_even σ hwe) hwe (by rw [← h, hwb])
     have hσ1 : σ = 1 := sec7l77_perm_five σ hσ5 w hwe hw0 hfix
     subst hσ1
     have hνB : (ν : G) ∈ centralizer (B : Set G) := by
       refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
       obtain ⟨v, hv, rfl⟩ := (hφ3 x).mp hx
       have h := hσ v hv
-      rw [sec7l77_permVec_one] at h
+      rw [permVec_one] at h
       calc φ v * (ν : G) = ((ν : G) * φ v * (ν : G)⁻¹) * (ν : G) := by rw [h]
         _ = (ν : G) * φ v := by group
     have hνB' : (ν : G) ∈ B := hCB ⟨hνN, hνB⟩

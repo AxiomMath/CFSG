@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.StandardType.GGF4LabelH1
 public import CFSG.LocalAnalysis.StandardType.GGF4H1Rows
 import CFSG.LocalAnalysis.StandardType.GGTBXDatumOfTor
 import CFSG.LocalAnalysis.StandardType.GGTBTorD
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -34,9 +38,9 @@ theorem ggF4QGeFourEnds_bstar_types
     e.trans (MulEquiv.subgroupCongr hJ.symm)
   have hP : GGCoxeterPres p (ggAutomizerJoin L Bs {K}) CoxeterMatrix.F₄ e' :=
     ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-      (ggCoxeterMatrix_reindex_refl _).symm⟩)))), fun i => he i⟩
+      (ggBCDE_reindex_refl _).symm⟩)))), fun i => he i⟩
   have hF4 : GGIsWeylMatrixF4 CoxeterMatrix.F₄ :=
-    ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩
   exact ⟨ggSecFiveF4OriginalTypesInput_holds hX hTCJ hRig hTBF hWI G p B Bs x L D J {K} hRC hT1
       (Finset.singleton_nonempty K) (Fin 4) CoxeterMatrix.F₄ e' hP hF4,
     FrameRoute.bstar_eq_of_weylAt_F4 hTBF hWI hRC.1 hRC.2.1 ⟨y, K, hNb, ⟨e, he⟩⟩⟩
@@ -178,8 +182,8 @@ theorem ggF4Ends_row_metadata48
         (lab.tag = .twA ∧ p ∣ 2 ^ lab.n - 1))) := by
   cases hrow with
   | aDep _ _ _ _ _ => exact absurd hM (ggF4Ends_card_coxeterA_ne _)
-  | e6Three _ _ _ => exact absurd hM (by rw [card_coxeterE6_group]; norm_num)
-  | e8Three _ _ => exact absurd hM (by rw [card_coxeterE8_group]; norm_num)
+  | e6Three _ _ _ => exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE6]; norm_num)
+  | e8Three _ _ => exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE8]; norm_num)
   | aInd _ _ _ => exact absurd hM (ggF4Ends_card_coxeterA_ne _)
   | c htag _ =>
       have h2 : 2 ≤ lab.rank := by
@@ -199,10 +203,10 @@ theorem ggF4Ends_row_metadata48
           obtain ⟨k, hk⟩ := hodd
           omega
       exact absurd hM (ggF4Ends_card_coxeterD_ne h3)
-  | e6Ind _ _ _ => exact absurd hM (by rw [card_coxeterE6_group]; norm_num)
-  | e7 _ _ => exact absurd hM (by rw [card_coxeterE7_group]; norm_num)
-  | e8Ind _ _ _ => exact absurd hM (by rw [card_coxeterE8_group]; norm_num)
-  | f4 _ _ _ => exact absurd hM (by rw [l04fFRC_ord_card_coxeterF4]; norm_num)
+  | e6Ind _ _ _ => exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE6]; norm_num)
+  | e7 _ _ => exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE7]; norm_num)
+  | e8Ind _ _ _ => exact absurd hM (by rw [OrthF3.ct_od2_card_coxeterE8]; norm_num)
+  | f4 _ _ _ => exact absurd hM (by rw [OrthF3.ct_oj_card_coxeterF4]; norm_num)
   | g2 _ _ => exact absurd hM (by rw [l04fFRC_card_coxeterG2]; norm_num)
   | relD hdisj =>
       have hk : 1 ≤ lab.rank - 1 := by
@@ -218,7 +222,7 @@ theorem ggF4Ends_row_metadata48
       · obtain ⟨k, hk'⟩ := hodd
         omega
       · exact Or.inr (Or.inl ⟨htwD, by omega⟩)
-  | relE6 _ _ => exact absurd hM (by rw [l04fFRC_ord_card_coxeterF4]; norm_num)
+  | relE6 _ _ => exact absurd hM (by rw [OrthF3.ct_oj_card_coxeterF4]; norm_num)
   | relA5 h5 hd => exact Or.inr (Or.inr ⟨h5, hd⟩)
 
 theorem ggF4Ends_row_at_L (hW : GGTBTorWRows) (hLift : GGTBTorLiftRows)
@@ -249,13 +253,6 @@ theorem ggF4Ends_row_at_L (hW : GGTBTorWRows) (hLift : GGTBTorLiftRows)
   obtain ⟨eB, -⟩ := hB3
   rw [← Nat.card_congr eB.toEquiv, ggCoxeterB_card 3 (by norm_num)]
   decide
-
-theorem ggF4Ends_not_dvd_both {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h₁ : p ∣ 2 ^ n - 1)
-    (h₂ : p ∣ 2 ^ n + 1) : False := by
-  have h := Nat.dvd_sub h₂ h₁
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  rw [show 2 ^ n + 1 - (2 ^ n - 1) = 2 by omega] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
 
 theorem ggF4Ends_labelIso_eq {lab lab' : LargeEvenLabel} (h : GGLabelIso lab lab')
     (hr : 4 ≤ lab'.rank) (hbc : lab'.tag ≠ .B ∧ lab'.tag ≠ .C) : lab = lab' := by
@@ -348,7 +345,7 @@ theorem ggF4Ends_original_label_B3 (hRig : GGLabelRigidInput)
     subst heq
     rcases htr with ⟨ht, hd⟩ | ⟨ht, hd⟩
     · rcases hsplit with ⟨-, h⟩ | ⟨hu, -, -⟩ | ⟨htw, -⟩
-      · exact ggF4Ends_not_dvd_both hp hp2 h hd
+      · exact not_dvd_both hp hp2 h hd
       · rw [ht] at hu
         exact hu trivial
       · rw [ht] at htw
@@ -356,7 +353,7 @@ theorem ggF4Ends_original_label_B3 (hRig : GGLabelRigidInput)
     · rcases hsplit with ⟨hu, -⟩ | ⟨-, -, h⟩ | ⟨htw, -⟩
       · rw [ht] at hu
         exact hu
-      · exact ggF4Ends_not_dvd_both hp hp2 hd h
+      · exact not_dvd_both hp hp2 hd h
       · rw [ht] at htw
         rcases htw with h | h <;> exact absurd h (by decide)
 

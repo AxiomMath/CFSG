@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmall6Perm
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmall6Base
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmallII
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_threeCycle_barAct_eq (v : permBar 6) :
     refine ⟨CFSG.CGT.PushingUpLit.BHS.cyc i j k,
       CFSG.CGT.PushingUpLit.BHS.cyc_isThreeCycle hij hik hjk, ?_⟩
     rw [barAct_barInd, (image_eq_iff_mem_setStab _ J).2
-      (altOn_le_setStab J (cyc_mem_altOn_of_mem hi hj hk hij hik hjk))]
+      (altOn_le_setStab J (CGT.PushingUpLit.BHS6.cyc_mem_altOn hi hj hk hij hik hjk))]
   by_cases h3 : 2 < I.card
   · exact key I h3
   · have hc : 2 < Iᶜ.card := by
@@ -126,7 +128,7 @@ theorem exists_pairing_conj (C : Cfg G M X 6) (hW : Nonempty C.UIso ∨ Function
   have h2T : 2 ∣ Nat.card ↥T := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hT2 : IsPGroup 2 ↥T :=
-      (isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G))).map (MulAut.conj g).toMonoidHom
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G))).map (MulAut.conj g).toMonoidHom
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hT2
     have hcT : 3 ≤ Nat.card ↥T := by rw [hT, card_conj]; exact hcard
     rw [hk] at hcT ⊢
@@ -225,7 +227,7 @@ theorem card_eq_four_of_pairing (C : Cfg G M X 6) {g : G} (hTM : conjSubgroup g 
   have hT4 : Nat.card ↥T = 4 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hT2 : IsPGroup 2 ↥T :=
-      (isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G))).map (MulAut.conj g).toMonoidHom
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G))).map (MulAut.conj g).toMonoidHom
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hT2
     have hcT : 3 ≤ Nat.card ↥T := by rw [hT, card_conj]; exact hcard
     have hle : Nat.card ↥T ≤ 4 := hTP ▸ hP4
@@ -363,7 +365,7 @@ theorem conj_mem_centralizer {C : Cfg G M X 6} (D : C.PiData) (hR : Rc X ≠ ⊥
     congr 1
     exact Subtype.ext hz't
   have hz'3 : z' ^ 3 = 1 := by
-    rw [hz', inv_conj_pow, hz3]
+    rw [hz', Wreathed.BrauerWong.inv_conj_pow, hz3]
     group
   exact mem_centralizer_of_odd_of_commute D hz'M (by decide) hz'3 π' hc
 
@@ -603,18 +605,6 @@ theorem false_of_residual {C : Cfg G M X 6} (D : C.PiData)
   have hle := Nat.card_le_card_of_injective _ hinj
   omega
 
-omit [Finite G] in
-private theorem exists_two_ne_one {T : Subgroup G} (hT : ∃ a b c : ↥T, a ≠ b ∧ a ≠ c ∧ b ≠ c) :
-    ∃ τ₁ ∈ T, ∃ τ₂ ∈ T, τ₁ ≠ 1 ∧ τ₂ ≠ 1 ∧ τ₁ ≠ τ₂ := by
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := hT
-  by_cases ha : (a : G) = 1
-  · refine ⟨b, b.2, c, c.2, fun h => hab (Subtype.ext (ha.trans h.symm)),
-      fun h => hac (Subtype.ext (ha.trans h.symm)), fun h => hbc (Subtype.ext h)⟩
-  · by_cases hb : (b : G) = 1
-    · exact ⟨a, a.2, c, c.2, ha, fun h => hbc (Subtype.ext (hb.trans h.symm)),
-        fun h => hac (Subtype.ext h)⟩
-    · exact ⟨a, a.2, b, b.2, ha, hb, fun h => hab (Subtype.ext h)⟩
-
 theorem false_of_caseI_inf_K (C : Cfg G M X 6) (D : C.PiData)
     (hRsyl : ∀ P : Subgroup G, IsPGroup 2 P → P ≤ Subgroup.centralizer (X : Set G) → P ≤ Rc X)
     {g : G} (hTM : conjSubgroup g (Rc X) ≤ M) (hne : conjSubgroup g (Rc X) ≠ Rc X)
@@ -672,7 +662,7 @@ theorem false_of_caseI_inf_K (C : Cfg G M X 6) (D : C.PiData)
       apply Multiplicative.toAdd.injective
       rw [toAdd_mul, toAdd_one, permBar_add_self]
     exact (D.ker _).1 h0
-  obtain ⟨τ₁, h₁, τ₂, h₂, h₁1, h₂1, h₁₂⟩ := exists_two_ne_one hthree
+  obtain ⟨τ₁, h₁, τ₂, h₂, h₁1, h₂1, h₁₂⟩ := RSmall.exists_two_ne_one hthree
   have h12 : τ₁ * τ₂ ≠ 1 := by
     intro h
     apply h₁₂

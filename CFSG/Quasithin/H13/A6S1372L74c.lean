@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L76N3c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,7 +95,7 @@ theorem mem_C74_iff {H : Subgroup G} {h : G} :
   · rintro ⟨hh, -, hu⟩
     exact ⟨hh, hu⟩
   · rintro ⟨hh, hu⟩
-    exact ⟨hh, InternalSec.le_normalizer_centralizer (le_normalizer_pCoreOf 2 H) hh, hu⟩
+    exact ⟨hh, CFSG.le_normalizer_centralizer_of_le (le_normalizer_pCoreOf 2 H) hh, hu⟩
 
 theorem C74_le (H : Subgroup G) : S.C74 H ≤ H := fun _ h => ((S.mem_C74_iff).1 h).1
 
@@ -109,7 +110,7 @@ theorem le_normalizer_C74 (H : Subgroup G) :
     have h1 := hxu _ hu'
     have h2 : h * (x * (h⁻¹ * u * h⁻¹⁻¹) * x⁻¹ * (h⁻¹ * u * h⁻¹⁻¹)⁻¹) * h⁻¹ ∈
         Subgroup.centralizer (pCoreOf 2 H : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp (InternalSec.le_normalizer_centralizer
+      (Subgroup.mem_normalizer_iff.mp (CFSG.le_normalizer_centralizer_of_le
         (le_normalizer_pCoreOf 2 H) hh) _).mp h1
     have e : h * x * h⁻¹ * u * (h * x * h⁻¹)⁻¹ * u⁻¹ =
         h * (x * (h⁻¹ * u * h⁻¹⁻¹) * x⁻¹ * (h⁻¹ * u * h⁻¹⁻¹)⁻¹) * h⁻¹ := by group

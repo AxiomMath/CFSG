@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3InspF618Tools
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
 public import CFSG.Quasithin.EmptyFaithful.Gold14610F618StructM12
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.StatedQuasisimple
 
 public section
 
@@ -17,27 +19,13 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.
 
 section Models
 
-theorem center_eq_bot_of_isQuasisimple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hq : CFSG.IsQuasisimple Q) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    have h1 : ∀ x : Q ⧸ Subgroup.center Q, x = 1 := by
-      intro x
-      induction x using QuotientGroup.induction_on with
-      | H y =>
-        rw [QuotientGroup.eq_one_iff, h]
-        trivial
-    exact hab (by rw [h1 a, h1 b])
-
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
 @[expose] noncomputable def statedProjEquivOfSimple (H : Subgroup (GL ι K))
     (hq : CFSG.IsQuasisimple ↥H) (hs : IsSimpleGroup (StatedProj H)) [IsSimpleGroup ↥H] :
     ↥H ≃* StatedProj H :=
   QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq
-    ((center_eq_bot_of_isQuasisimple hq).symm.trans (F6.InspRest.center_eq_statedScalars H hq hs)))
+    ((SmithD37.center_eq_bot_b hq).symm.trans (F6.InspRest.center_eq_statedScalars H hq hs)))
 
 @[expose] noncomputable def statedProjSUCongr {n a b : ℕ} (h : a = b) :
     StatedProj (StatedSU n a K) ≃* StatedProj (StatedSU n b K) := by
@@ -62,7 +50,7 @@ theorem isPSU_of_mulEquiv_statedSU (hp : p.Prime) (hp3 : 3 ≤ p) [Finite K]
   · simp only [pow_one, ne_eq, Prod.mk.injEq, true_and]
     omega
   · exact ⟨(e.trans (statedProjEquivOfSimple _
-      (Gold14610.Struct.isQuasisimple_statedSU_three hp hp3 K hK)
+      (Open.StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K hK)
       (Gold14610.Struct.isSimpleGroup_statedProj_statedSU_three hp hp3 K hK))).trans
       (statedProjSUCongr (pow_one p).symm)⟩
 
@@ -105,14 +93,14 @@ theorem exists_noncomm_of_isL3EpsModel (h : IsL3EpsModel p W) : ∃ a b : W, a *
     rw [pow_one] at hK
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     obtain ⟨a, b, hab⟩ := F6.InspRest.exists_noncomm_statedProj _
-      (Gold14610.Struct.isQuasisimple_statedSU_three hp hp3 K hK)
+      (Open.StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K hK)
       (Gold14610.Struct.isSimpleGroup_statedProj_statedSU_three hp hp3 K hK)
     let e' : W ≃* StatedProj (StatedSU 3 p K) := e.trans (statedProjSUCongr (pow_one p))
     exact ⟨e'.symm a, e'.symm b, fun hc => hab (by simpa using congrArg e' hc)⟩
 
 theorem conj_injective_of_isL3EpsModel [IsSimpleGroup W] (h : IsL3EpsModel p W) :
     Function.Injective (MulAut.conj : W →* MulAut W) :=
-  Gold14610.Struct.conjHom_injective_of_center_eq_bot
+  conj_inj_of_center_bot
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (exists_noncomm_of_isL3EpsModel h)).2
 
 theorem not_four_dvd_card_outer (h : IsL3EpsModel p W) : ¬ 4 ∣ Nat.card (Outer W) := by

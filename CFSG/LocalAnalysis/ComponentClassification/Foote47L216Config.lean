@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Proof
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -72,7 +73,7 @@ theorem coreActionKernel_inf_centralizer_le (hY : YSupplier G)
   have hxNM : x ∈ normalizer (M : Set G) := hxM.1
   have hxNCa : x ∈ normalizer (centralizer ({a} : Set G) : Set G) := le_normalizer hxa
   have hxNY : x ∈ normalizer (Y M a : Set G) :=
-    mem_normalizer_oddResidualIn (mem_normalizer_inf' hxNM hxNCa)
+    mem_normalizer_oddResidualIn (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxNM hxNCa)
   have hYspec := hY M a hM ha haC
   have hxCY : x ∈ coreActionKernel (Y M a) :=
     mem_coreActionKernel_of_le (hYspec.1.trans inf_le_left) hxNY hxM

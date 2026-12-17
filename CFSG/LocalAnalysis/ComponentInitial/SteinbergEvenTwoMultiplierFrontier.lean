@@ -5,6 +5,9 @@ public import CFSG.Blueprint.EvenStandardExact
 public import CFSG.LocalAnalysis.EvenSmallLie.Setup
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,23 +43,7 @@ theorem genericOrders_odd (t : StatedLieTag) (n f : ℕ) (h : StatedLieAdmissibl
     | exact ⟨((Nat.even_pow' (by have : 4 ≤ n := h; omega)).2 hq).add_one.of_dvd_nat
         (Nat.gcd_dvd_right _ _), odd_one⟩
 
-theorem card_generic (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f) = (genericOrders t n p f).1 * (genericOrders t n p f).2 := by
-  simp only [generic, Nat.card_prod]
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod,
-    Nat.card_zmod]
-
-theorem card_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (exceptional t n p f) =
-      (exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2 := by
-  simp only [exceptional, Nat.card_prod]
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod,
-    Nat.card_zmod]
-
 theorem sq_eq_one_two_one : ∀ b : Multiplicative (ZMod 2) × Multiplicative (ZMod 1), b ^ 2 = 1 := by
-  decide
-
-theorem sq_eq_one_two_two : ∀ b : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), b ^ 2 = 1 := by
   decide
 
 theorem surjective_comp_inr_of_odd {A B K : Type*} [Group A] [Group B] [Group K]
@@ -77,11 +64,6 @@ theorem surjective_comp_inr_of_odd {A B K : Type*} [Group A] [Group B] [Group K]
   rw [MonoidHom.comp_apply, hab, map_mul, ha, one_mul]
   rfl
 
-theorem card_le_two_of_sq_eq_one {K : Type*} [Group K] [Finite K] [IsCyclic K]
-    (h : ∀ k : K, k ^ 2 = 1) : Nat.card K ≤ 2 := by
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd two_pos (Monoid.exponent_dvd_of_forall_pow_eq_one h)
-
 variable {G : Type} [Group G]
 
 theorem isCyclic_center [Finite G] {L : Subgroup G} (S : Sylow 2 (centralizer (L : Set G)))
@@ -89,7 +71,7 @@ theorem isCyclic_center [Finite G] {L : Subgroup G} (S : Sylow 2 (centralizer (L
     IsCyclic (center L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let ι : center L →* centralizer (L : Set G) :=
-    { toFun := fun z => ⟨((z : L) : G), CFSG.EvenSmallLie.mem_centralizer_of_mem_center z.2⟩
+    { toFun := fun z => ⟨((z : L) : G), Goldschmidt.coe_mem_centralizer_of_mem_center z.2⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hι : Function.Injective ι := fun a b h =>
@@ -144,7 +126,7 @@ theorem even_exceptional_two_multiplier_cases [Finite G] {L : Subgroup G}
   have := isCyclic_center S hS h2
   have hcard1 : Nat.card (center L) ≠ 1 := fun h => hne (Subgroup.card_eq_one.1 h)
   have htwo : (∀ b : exceptional t n 2 f, b ^ 2 = 1) → Nat.card (center L) = 2 := fun hb => by
-    have hle : Nat.card (center L) ≤ 2 := card_le_two_of_sq_eq_one fun k => by
+    have hle : Nat.card (center L) ≤ 2 := card_le_two_of_isCyclic fun k => by
       obtain ⟨b, rfl⟩ := hψ k
       rw [← map_pow, hb, map_one]
     have hpos : 0 < Nat.card (center L) := Nat.card_pos
@@ -171,8 +153,8 @@ theorem even_exceptional_two_multiplier_cases [Finite G] {L : Subgroup G}
   · exact Or.inl ⟨htwo sq_eq_one_two_one, Or.inr (Or.inl hmod)⟩
   · exact Or.inr (Or.inl (Or.inr (Or.inr hmod)))
   · exact Or.inr (Or.inl (Or.inr (Or.inl hmod)))
-  · exact Or.inr (Or.inr ⟨htwo sq_eq_one_two_two, hmod⟩)
-  · exact Or.inl ⟨htwo sq_eq_one_two_two, Or.inr (Or.inr hmod)⟩
+  · exact Or.inr (Or.inr ⟨htwo klein_pow_two, hmod⟩)
+  · exact Or.inl ⟨htwo klein_pow_two, Or.inr (Or.inr hmod)⟩
   · exact absurd (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hmod))))))) hexc
 
 end CFSG.LocalAnalysis.ComponentInitial.EvenTwoMultiplier

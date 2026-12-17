@@ -22,7 +22,7 @@ theorem catNoOuterHS_of_kgPumpTableT
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     simpa using congrArg e h
   have hq : CFSG.IsQuasisimple ↥A :=
-    Induction.Hyp.isQuasisimple_of_simple_nonabelian hsA hnaA
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsA hnaA
   have hZ : center ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥A) with h1 | h1
     · exact h1

@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelAxis
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelGen
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelCost
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelFrame
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_12
 
 public section
 
@@ -90,13 +91,6 @@ private theorem lineAxis_k3 {e f p p' : N} {w : ℕ → N} {k : ℕ} :
   unfold lineAxis
   rw [listLine_k3]
 
-omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
-private theorem movedSpace_one_bot : movedSpace (1 : V ≃ₗ[K] V) = ⊥ := by
-  unfold movedSpace
-  rw [LinearMap.range_eq_bot]
-  ext v
-  simp
-
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K]
   [FiniteDimensional K V] in
 private theorem lineAxis_ge {e f p p' : N} {w : ℕ → N} {k j : ℕ} (h : k + 4 ≤ j) :
@@ -118,22 +112,10 @@ private theorem li_e_of {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ} (hs : Omeg
   · rw [polar_comm QN x f, hxf]
 
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_w0_p {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![w 0, p] :=
-  linearIndependent_pair_of_polar (z₁ := w j₁) (z₂ := p') (by rw [hF.hyp]; exact one_ne_zero)
-    (hF.w_p j₁ hF.j₁_lt) (by rw [hF.pp']; exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
 private theorem li_w0_e {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
     (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![w 0, e] :=
   linearIndependent_pair_of_polar (z₁ := w j₁) (z₂ := f) (by rw [hF.hyp]; exact one_ne_zero)
     (hF.w_e j₁ hF.j₁_lt) (by rw [hF.ef]; exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_w0_f {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![w 0, f] :=
-  linearIndependent_pair_of_polar (z₁ := w j₁) (z₂ := e) (by rw [hF.hyp]; exact one_ne_zero)
-    (hF.w_f j₁ hF.j₁_lt) (by rw [polar_comm QN f e, hF.ef]; exact one_ne_zero)
 
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
 private theorem li_w0_pe {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
@@ -141,61 +123,6 @@ private theorem li_w0_pe {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
   linearIndependent_pair_of_polar (z₁ := w j₁) (z₂ := p') (by rw [hF.hyp]; exact one_ne_zero)
     (by rw [polar_add_left, hF.w_p j₁ hF.j₁_lt, hF.w_e j₁ hF.j₁_lt, add_zero])
     (by rw [polar_add_left, hF.pp', hF.ep', add_zero]; exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_w0_fp {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![w 0, f + p] :=
-  linearIndependent_pair_of_polar (z₁ := w j₁) (z₂ := e) (by rw [hF.hyp]; exact one_ne_zero)
-    (by rw [polar_add_left, hF.w_f j₁ hF.j₁_lt, hF.w_p j₁ hF.j₁_lt, add_zero])
-    (by
-      rw [polar_add_left, polar_comm QN f e, hF.ef, polar_comm QN p e, hF.ep, add_zero]
-      exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_f_w0 {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![f, w 0] :=
-  linearIndependent_pair_of_polar (z₁ := e) (z₂ := w j₁)
-    (by rw [polar_comm QN f e, hF.ef]; exact one_ne_zero)
-    (by rw [polar_comm QN (w 0) e, hF.w_e 0 hF.pos]) (by rw [hF.hyp]; exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_f_p {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![f, p] :=
-  linearIndependent_pair_of_polar (z₁ := e) (z₂ := p')
-    (by rw [polar_comm QN f e, hF.ef]; exact one_ne_zero)
-    (by rw [polar_comm QN p e, hF.ep]) (by rw [hF.pp']; exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_f_p' {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![f, p'] :=
-  linearIndependent_pair_of_polar (z₁ := e) (z₂ := p)
-    (by rw [polar_comm QN f e, hF.ef]; exact one_ne_zero)
-    (by rw [polar_comm QN p' e, hF.ep']) (by rw [polar_comm QN p' p, hF.pp']; exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_f_w0p {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![f, w 0 + p] :=
-  linearIndependent_pair_of_polar (z₁ := e) (z₂ := p')
-    (by rw [polar_comm QN f e, hF.ef]; exact one_ne_zero)
-    (by
-      rw [polar_add_left, polar_comm QN (w 0) e, hF.w_e 0 hF.pos, polar_comm QN p e, hF.ep,
-        add_zero])
-    (by
-      rw [polar_add_left, polar_comm QN (w 0) p', hF.w_p' 0 hF.pos, hF.pp', zero_add]
-      exact one_ne_zero)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem li_f_w0p' {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ}
-    (hF : IsListFrame QN e f p p' w k j₁) : LinearIndependent K' ![f, w 0 + p'] :=
-  linearIndependent_pair_of_polar (z₁ := e) (z₂ := p)
-    (by rw [polar_comm QN f e, hF.ef]; exact one_ne_zero)
-    (by
-      rw [polar_add_left, polar_comm QN (w 0) e, hF.w_e 0 hF.pos, polar_comm QN p' e, hF.ep',
-        add_zero])
-    (by
-      rw [polar_add_left, polar_comm QN (w 0) p, hF.w_p 0 hF.pos, polar_comm QN p' p, hF.pp',
-        zero_add]
-      exact one_ne_zero)
 
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K]
   [FiniteDimensional K V] in
@@ -314,33 +241,6 @@ private theorem ov_k3 {e f p p' : N} {w : ℕ → N} {k j₁ : ℕ} (hs : OmegaS
   exact hs.movedSpace_rhoE_inf_ne_bot hF.f_sing (hF.w_sing 0 hF.pos) hF.p'_sing
     (hF.w_f 0 hF.pos) hF.fp' ((polar_comm QN (w 0) p').trans (hF.w_p' 0 hF.pos))
     (li_f_w0 hF) (li_f_p' hF) (li_f_w0p' hF)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem eichler_mem_span {e : N} {w : ℕ → N} {k : ℕ} {Y : Subgroup (N ≃ₗ[K'] N)}
-    (hwe : ∀ j < k, polar QN e (w j) = 0) (hY : ∀ j < k, ∀ c : K', eichler QN e (c • w j) ∈ Y) :
-    ∀ x ∈ Submodule.span K' (w '' Set.Iio k),
-      polar QN e x = 0 ∧ ∀ c : K', eichler QN e (c • x) ∈ Y := by
-  intro x hx
-  induction hx using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨j, hj, rfl⟩ := hx
-    exact ⟨hwe j hj, fun c => hY j hj c⟩
-  | zero =>
-    refine ⟨by rw [polar_zero_right], fun c => ?_⟩
-    rw [smul_zero, eichler_zero_right]
-    exact Y.one_mem
-  | add x y hx hy ihx ihy =>
-    have h1 : ∀ c : K', polar QN e (c • x) = 0 := fun c => by
-      rw [polar_smul_right_eq, ihx.1, mul_zero]
-    have h2 : ∀ c : K', polar QN e (c • y) = 0 := fun c => by
-      rw [polar_smul_right_eq, ihy.1, mul_zero]
-    refine ⟨by rw [polar_add_right, ihx.1, ihy.1, add_zero], fun c => ?_⟩
-    rw [smul_add, ← eichler_mul (h1 c) (h2 c)]
-    exact Y.mul_mem (ihx.2 c) (ihy.2 c)
-  | smul a x hx ih =>
-    refine ⟨by rw [polar_smul_right_eq, ih.1, mul_zero], fun c => ?_⟩
-    rw [← mul_smul]
-    exact ih.2 (c * a)
 
 omit [CharP K 2] [Finite K] [FiniteDimensional K V] [Finite K'] [FiniteDimensional K' N] in
 private theorem elementaryGroup_le_of_lines (hs : OmegaSetting QN Qf ρ)

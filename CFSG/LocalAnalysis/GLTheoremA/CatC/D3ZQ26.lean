@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZQ25
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZQ24
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZA4
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZQ2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 set_option linter.unusedSectionVars false
 
@@ -224,7 +226,7 @@ theorem d3A4Levi_holds : D3A4Levi := by
   have hPm : adjointGroup Tag.D4 K ⊓ Subgroup.normalizer (Vm : Set (ModGL Tag.D4 K)) =
       (Subgroup.normalizer (V : Set (D4Model K))).map Φ := by
     rw [← hΦrange]
-    exact inf_range_normalizer_map Φ hΦinj V
+    exact range_inf_normalizer_eq Φ hΦinj V
   have hVC : Vm ≤ adjointGroup Tag.D4 K := hΦrange ▸ Subgroup.map_le_range Φ V
   have hVpm : IsPGroup 3 Vm := hVp.map Φ
   have hB : borelGroup Tag.D4 K ≤

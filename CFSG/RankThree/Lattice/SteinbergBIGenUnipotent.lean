@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Lattice.SteinbergBIGenOrbitRankOne
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedUnipotent
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -157,23 +158,6 @@ variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k
   {M : Type} [CommGroup M]
   (D : GenFixedRootDatum τ p₀ k M)
 
-omit [IsAlgClosed k] in
-theorem entrywise_rootSL2 (σ : k →+* k) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (A : SL2 k) :
-    Units.map (entrywiseHom σ) (rootSL2 τ k β A) =
-      rootSL2 τ k β (Matrix.SpecialLinearGroup.map σ A) :=
-  OrthogonalSemilinearFixedRootDatum.entrywise_rootSL2 σ hβ A
-
-omit [IsAlgClosed k] in
-theorem rootSpan_singleton (δ : Fin τ.rank → ℤ) : rootSpan τ k {δ} = rootSubgroup τ k δ :=
-  OrthogonalSemilinearFixedRootDatum.rootSpan_singleton δ
-
-omit [IsAlgClosed k] in
-theorem map_conj_rootSubgroup_of_mem_monomialSubgroup {n : ModGL τ k}
-    (hn : n ∈ monomialSubgroup τ k) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
-    (rootSubgroup τ k δ).map (MulAut.conj n).toMonoidHom =
-      rootSubgroup τ k (weylQuotientHom τ k ⟨n, hn⟩ • δ) :=
-  OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hn hδ
-
 theorem rootSpanJ_le_closure :
     D.rootSpanJ ≤ Subgroup.closure (⋃ β ∈ D.simpleRootsJ, Set.range (rootSL2 τ k β)) := by
   set C := Subgroup.closure (⋃ β ∈ D.simpleRootsJ, Set.range (rootSL2 τ k β)) with hC
@@ -192,7 +176,7 @@ theorem rootSpanJ_le_closure :
     obtain ⟨hN, hw⟩ :=
       (exceptional_Lang_root_rank_one_torus_transport τ k (hroot γ hγ)).2.2.1 1
     have hnC : rootWeylSL2 τ k γ 1 ∈ C := hL γ hγ ⟨_, rfl⟩
-    have h := map_conj_rootSubgroup_of_mem_monomialSubgroup hN hδ
+    have h := OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hN hδ
     rw [hw] at h
     rw [← h]
     rintro _ ⟨y, hy, rfl⟩
@@ -259,7 +243,7 @@ theorem exists_F_pow_eq_entrywise :
       obtain ⟨β, hβ, A, rfl⟩ := Set.mem_iUnion₂.1 hg
       have hβK := D.mem_kernelRoots_of_mem_simpleRootsJ hβ
       rw [D.coe_F_pow_rootSL2 hβ.1 A n rfl,
-        thetaPowVec_eq (hper β hβK).symm, entrywise_rootSL2 σ
+        thetaPowVec_eq (hper β hβK).symm, OrthogonalSemilinearFixedRootDatum.entrywise_rootSL2 σ
           (isRoot_of_mem_unionSimpleRoots (D.mem_simpleRootsJ_iff.1 hβ))]
     | one =>
       have h1 : (⟨1, hCadj (one_mem _)⟩ : adjointGroup τ k) = 1 := rfl
@@ -274,10 +258,6 @@ theorem exists_F_pow_eq_entrywise :
       rw [e, map_inv, Subgroup.coe_inv, ihg, map_inv]
   exact key _ (D.rootSpanJ_le_closure hx)
 
-theorem finite_entrywise_fixed {N : ℕ} (hN : 0 < N) :
-    {g : ModGL τ k | Units.map (entrywiseHom (iterateFrobenius k p₀ N)) g = g}.Finite :=
-  OrthogonalSemilinearFixedRootDatum.finite_entrywise_fixed hN
-
 theorem F_pow_eq_self {x : adjointGroup τ k} (hx : D.F x = x) (m : ℕ) : (D.F ^ m) x = x := by
   induction m with
   | zero => rfl
@@ -285,7 +265,7 @@ theorem F_pow_eq_self {x : adjointGroup τ k} (hx : D.F x = x) (m : ℕ) : (D.F 
 
 theorem finite_fixedGroup : Finite D.fixedGroup := by
   obtain ⟨n, hn, hFn⟩ := D.exists_F_pow_eq_entrywise
-  have hfin := finite_entrywise_fixed (τ := τ) (k := k) (p₀ := p₀) (N := D.e * n)
+  have hfin := OrthogonalSemilinearFixedRootDatum.finite_entrywise_fixed (τ := τ) (k := k) (p₀ := p₀) (N := D.e * n)
     (Nat.mul_pos D.one_le_e hn)
   have : Finite ↥{g : ModGL τ k |
       Units.map (entrywiseHom (iterateFrobenius k p₀ (D.e * n))) g = g} := hfin.to_subtype

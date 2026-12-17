@@ -57,43 +57,11 @@ theorem mem_RSet_self {J : Subgroup G} (hJ : J ∈ q8Fam G) : J ∈ RSet (q8Fam 
   mem_RSet_iff.mpr ⟨J, hJ, le_rfl, isPGroup_of_mem_q8Fam hJ,
     fun _ hR'J _ hle => le_antisymm hR'J hle⟩
 
-theorem conjSub_eq_of_mem_normalizer {n : G} {K : Subgroup G}
-    (hn : n ∈ Subgroup.normalizer (K : Set G)) : conjSub n K = K := by
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro h
-    have := (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * x * n)).mp h
-    simpa [mul_assoc] using this
-  · intro h
-    refine (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * x * n)).mpr ?_
-    simpa [mul_assoc] using h
-
-theorem normalizer_le_centralizer {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z) :
-    Subgroup.normalizer (K : Set G) ≤ Subgroup.centralizer {z} := by
-  intro n hn
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hmem : n * z * n⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hn z).mp hz.mem
-  have hsq : n * z * n⁻¹ * (n * z * n⁻¹) = 1 := by
-    calc n * z * n⁻¹ * (n * z * n⁻¹) = n * (z * z) * n⁻¹ := by group
-      _ = 1 := by rw [hz.sq]; group
-  rcases hz.unique _ hmem hsq with h | h
-  · exfalso
-    apply hz.ne_one
-    have := congrArg (fun x => n⁻¹ * x * n) h
-    simpa [mul_assoc] using this
-  · calc n * z = n * z * n⁻¹ * n := by group
-      _ = z * n := by rw [h]
-
-theorem le_centralizer {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z) :
-    K ≤ Subgroup.centralizer {z} :=
-  fun _ hk => normalizer_le_centralizer hz (Subgroup.le_normalizer hk)
-
 namespace G23Data
 
 variable (D : G23Data G)
 
-theorem le_X₁ : D.K₁ ≤ D.X := D.cent ▸ le_centralizer D.inv₁
+theorem le_X₁ : D.K₁ ≤ D.X := D.cent ▸ Frame.le_centralizer_of_unique D.inv₁
 
 theorem centralizer_conj (a : G) :
     Subgroup.centralizer {a * D.t * a⁻¹} = conjSub a D.X := by
@@ -140,7 +108,7 @@ theorem omegaOfSet_twinSet_eq_empty [Finite G] {K : Subgroup G} (hK : K ∈ q8Fa
   have hRJ' := eq_of_mem_RSet hR hJ hRJ
   have hJX : J ≤ conjSub a D.X := by
     rw [← D.centralizer_conj a, ← hRJ']
-    exact hRN.trans (normalizer_le_centralizer hzK)
+    exact hRN.trans (G2D4Models.normalizer_le_centralizer hzK)
   obtain ⟨-, hJK', -⟩ := hall K' hK'tw
   rcases D.censusX_conj hJ hJX with h | h <;> rcases hK'K with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact hJK (h.trans h1.symm)
@@ -185,7 +153,7 @@ theorem mem_aSet [Finite G] : conjSub D.g D.K₂ ∈ aSet (q8Fam G) D.K₁ := by
   ·
     rintro ⟨-, -, R, hR, hRJ, hRN⟩
     rw [eq_of_mem_RSet hR hJ hRJ] at hRN
-    exact hkX (D.cent ▸ normalizer_le_centralizer D.inv₁ (hRN hkJ))
+    exact hkX (D.cent ▸ G2D4Models.normalizer_le_centralizer D.inv₁ (hRN hkJ))
   ·
     intro x _ hx
     have hx' : conjSub (D.g⁻¹ * x) D.K₁ = D.K₂ := by

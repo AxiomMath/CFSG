@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDiscSecHyp
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmESecHom
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmESecNorm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Path
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,20 +34,6 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G
   {S : Sylow 2 G} {R W H : Subgroup G}
 
 
-private theorem sq_eq_of_orderOf_four' {J : Subgroup G} {z u : G} (hz : IsUniqueInvolution J z)
-    (hu : u ∈ J) (h4 : orderOf u = 4) : u * u = z := by
-  have h1 : (u * u) * (u * u) = 1 := by
-    have := pow_orderOf_eq_one u
-    rw [h4] at this
-    calc (u * u) * (u * u) = u ^ 4 := by simp [pow_succ, mul_assoc]
-      _ = 1 := this
-  rcases hz.unique (u * u) (J.mul_mem hu hu) h1 with h | h
-  · exfalso
-    have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-    rw [h4] at this
-    omega
-  · exact h
-
 theorem MinCex.fourGroup' (c : MinCex r Ω K S R W H) {K' : Subgroup G} (hK' : K' ∈ twinSet Ω K)
     (hK'ne : K' ≠ K) {R' : Subgroup G} (hR' : R' ∈ RSet Ω) (hR'K' : R' ≤ K')
     (hRR'2 : IsPGroup 2 ↥(R ⊔ R')) :
@@ -69,8 +56,8 @@ theorem MinCex.fourGroup' (c : MinCex r Ω K S R W H) {K' : Subgroup G} (hK' : K
   have hu₂K' : u₂ ∈ K' := hR'K' hu₂R'
   have hcomm' : Commutes R R' :=
     hΩ.commutes_of_twin_of_isPGroup hK hK'Ω (Ne.symm hK'ne) hzK hzK' hRK hR'K' hRR'2
-  have hsq₁ : u₁ * u₁ = z := sq_eq_of_orderOf_four' hzK hu₁K hu₁4
-  have hsq₂ : u₂ * u₂ = z := sq_eq_of_orderOf_four' hzK' hu₂K' hu₂4
+  have hsq₁ : u₁ * u₁ = z := PhilipHall.Thm3Step.ThmB.mul_self_eq_involution_of_orderOf_four hzK hu₁K hu₁4
+  have hsq₂ : u₂ * u₂ = z := PhilipHall.Thm3Step.ThmB.mul_self_eq_involution_of_orderOf_four hzK' hu₂K' hu₂4
   have hzR : z ∈ R := hsq₁ ▸ R.mul_mem hu₁R hu₁R
   have hdisj : ∀ {u : G}, u ∈ K → u ∈ K' → orderOf u = 4 → False := by
     intro u huK huK' hu4
@@ -184,7 +171,7 @@ theorem MinCex.oddCoreOf_le' (c : MinCex r Ω K S R W H) {K' : Subgroup G}
   have : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩
   exact CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le (E := U) (N := oddCoreOf Y)
     (J := H) this (fun x hx => by rw [pow_two]; exact hsq x hx) hU4
-    (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (odd_natCard_oddCoreOf Y)
+    (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (Asc77.oddCoreOf_odd_natCard Y)
     (fun e he he1 => inf_le_right.trans (hC e he he1))
 
 theorem MinCex.e18_4C (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r (Nat.card G))
@@ -195,7 +182,7 @@ theorem MinCex.e18_4C (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r (Nat.c
     Subgroup.centralizer ({w} : Set G) ≤ H := by
   set C := Subgroup.centralizer ({w} : Set G) with hCdef
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hEA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hEA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hEM : EtaMeet Ω := TwinThmEW.etaMeet_of_gen hΩ
   have hK : K ∈ Ω := c.stand.mem
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
@@ -221,7 +208,7 @@ theorem MinCex.e18_4C (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r (Nat.c
   set ι := secEmb Ω w with hιdef
   have hι : Function.Injective ι := secEmb_injective
   have hXlt : Nat.card ↥X < Nat.card G :=
-    (Subgroup.card_le_card_group X).trans_lt (natCard_lt_of_ne_top hX)
+    (Subgroup.card_le_card_group X).trans_lt (card_lt_of_ne_top hX)
   have hΛ : HypOmegaGen (hullFam Ω w) :=
     hypOmegaGen_restrict (TwinADescent.hypOmegaGen_coreFamily hΩ hc2) X
   have hΛq8 := hullFam_quat hc2 hq8

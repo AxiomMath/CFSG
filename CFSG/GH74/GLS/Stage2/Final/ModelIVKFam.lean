@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVKGen
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,7 +30,7 @@ theorem lin410 [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F) (hq4 : Na
   obtain ⟨k, hk⟩ : ∃ k, Nat.card F = 4 * k + 3 := ⟨Nat.card F / 4, by omega⟩
   have hN : ∀ l m : Fˣ, diagGL (sc2 l) (sc2 m) ∈ (ModelData.lin F).K4 →
       l ^ (Nat.card F - 1) = 1 ∧ m ^ (Nat.card F - 1) = 1 :=
-    fun l m _ => ⟨pow_card_sub_one_lin l, pow_card_sub_one_lin m⟩
+    fun l m _ => ⟨GroupTheory.WeirSylow.units_pow_card_sub_one l, GroupTheory.WeirSylow.units_pow_card_sub_one m⟩
   obtain ⟨S, -, hsyl, hdec⟩ := exists_luSylow hG hF hd dRefl_pow_four (hdet_zs h2 hZ) hd
     (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)) (o := 2 * k + 1) ⟨k, rfl⟩
     (by rw [hidx]; omega)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311
 public import CFSG.LieType.SeitzGeneration.Lift
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma119
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129b
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -53,11 +54,6 @@ theorem UniSeitzPlanes.of_cover {S S₁ S₂ : ∀ d : TauCeti.ValidLieTypeIndex
 @[expose] def OddCpf (d : TauCeti.ValidLieTypeIndex) (p : ℕ) (_ : Subgroup (MulAut (Cat d))) : Prop :=
   d.1.characteristic ≠ 2 ∧ CentralPrimeFree p d.1
 
-theorem characteristic_eq_two_of_d2Exc {p : ℕ} {d : TauCeti.LieTypeIndex}
-    (h : CFSG.AGLEmbeddingD2.IsD2SeitzException p d) : d.characteristic = 2 := by
-  rcases h with ⟨-, ⟨q, hq2, -, rfl⟩ | ⟨q, hq2, -, rfl⟩ | ⟨q, hq2, -, rfl⟩ |
-      ⟨q, hq2, -, rfl | rfl⟩ | rfl⟩ | ⟨-, rfl | rfl⟩ <;> simp_all
-
 section LiftQ
 
 variable {Y : Type*} [Group Y] [Finite Y]
@@ -93,22 +89,6 @@ theorem exists_lift_fixed {q : ℕ} (hcop : Nat.Coprime (Nat.card (Subgroup.cent
     have hcomm : Commute y₀ (y₀⁻¹ * φ y₀) :=
       ((Subgroup.mem_center_iff.1 hc1) y₀)
     rw [map_pow, map_pow, hφy, hcomm.mul_pow, hcN _ hc1, mul_one]
-
-omit [Finite Y] in
-theorem eq_top_of_sup_center (hperf : commutator Y = ⊤) {H : Subgroup Y}
-    (h : H ⊔ Subgroup.center Y = ⊤) : H = ⊤ := by
-  rw [eq_top_iff, ← hperf, commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  have hmem : ∀ g : Y, ∃ x ∈ H, ∃ z ∈ Subgroup.center Y, x * z = g := by
-    intro g
-    have hg : g ∈ ((H ⊔ Subgroup.center Y : Subgroup Y) : Set Y) := by rw [h]; exact Subgroup.mem_top g
-    rw [Subgroup.mul_normal] at hg
-    obtain ⟨x, hx, z, hz, hxz⟩ := Set.mem_mul.1 hg
-    exact ⟨x, hx, z, hz, hxz⟩
-  obtain ⟨x₁, hx₁, z₁, hz₁, rfl⟩ := hmem g₁
-  obtain ⟨x₂, hx₂, z₂, hz₂, rfl⟩ := hmem g₂
-  rw [commutatorElement_def, commutator_mul_central hz₁ hz₂]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx₁ hx₂) (H.inv_mem hx₁)) (H.inv_mem hx₂)
 
 theorem coprime_card_center {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hqp : q ≠ p)
     (hO : GLAPPrimeCore p Y = ⊥) : Nat.Coprime (Nat.card (Subgroup.center Y)) q := by
@@ -331,3 +311,19 @@ theorem input23_11Thm4_of_uni (hU : UniSeitzPlanes OddCpf) (hR : Input23_11Thm4R
     exact not_nonempty_iff.1 fun hne => h ⟨d, hdq, hcpf, hne⟩
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311c
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311e
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311c
+variable {G : Type*} [Group G]
+
+public theorem uniPlaneGen_of_pow {r k : ℕ} {E : Subgroup (MulAut G)} (h : UniPlaneGen (r ^ k) E) :
+    UniPlaneGen r E := by
+  unfold UniPlaneGen uniPlaneClosure at h ⊢
+  rw [eq_top_iff] at h ⊢
+  refine h.trans (Subgroup.closure_mono ?_)
+  rintro s ⟨e, he, he1, hes, n, hn⟩
+  exact ⟨e, he, he1, hes, k * n, by rw [pow_mul]; exact hn⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311e

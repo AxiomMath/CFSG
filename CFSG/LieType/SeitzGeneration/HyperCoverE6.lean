@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
 import CFSG.RankThree.PartOne.K133B.NC5Cover
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LieType.Simplicity.Exceptional
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -42,7 +45,7 @@ theorem closure_hyperRSet_of_native {C G : Type*} [Group C] [Group G] {N : Subgr
     rintro _ ⟨c, -, rfl⟩
     exact hιN c
   have hAel : IsElementaryAbelian p ↥A :=
-    isElementaryAbelian_of_isElemAbelian
+    IsElemAbelian.isElementaryAbelian
       (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE ι)
   have hA1 : A ≠ ⊥ := fun h => hE1 ((Subgroup.map_eq_bot_iff_of_injective E hι).mp h)
   have hR'p : IsPGroup r ↥R' :=
@@ -168,7 +171,7 @@ theorem exists_rSub_of_commute_sl2 {S : Type*} [Group S] {k : Type} [Field k] {r
   · intro h
     have h1 : ρ (uSL 1) ∈ (ρ.comp (uSLHom k)).range := ⟨Multiplicative.ofAdd 1, rfl⟩
     rw [h, Subgroup.mem_bot] at h1
-    exact uSL_one_ne_one' (hρ (h1.trans (map_one ρ).symm))
+    exact ASVolI.burnsideAut_uSL_one_ne_one (hρ (h1.trans (map_one ρ).symm))
   · have hK : IsPGroup r (Multiplicative k) := fun c => ⟨1, by
       rw [pow_one, ← ofAdd_toAdd c, ← ofAdd_nsmul, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
       rfl⟩
@@ -236,7 +239,7 @@ theorem exists_hyperGen_cover_of_four_sl2 {K S : Type} [Group K] [Group S] [Fini
       rw [he]
       exact ((hcomm 0 1 h01 B A).symm.zpow_left j).inv_left
     refine ⟨hi, ?_⟩
-    rw [zpow_eq_one_of_dvd_exp ha hi, one_mul] at hij
+    rw [CFSG.zpow_eq_one_of_dvd ha hi, one_mul] at hij
     refine key 1 j fun B => ?_
     rw [map_zpow, hij]
     exact Commute.one_left _
@@ -265,7 +268,7 @@ theorem exists_hyperGen_cover_E6 (q : PrimePower) (hv : (LieTypeIndex.E6 q).Vali
   have : Group.IsPerfect K := Group.isPerfect_def.mpr hK.1
   obtain ⟨k, _, _, -, hkc, ⟨φ⟩⟩ :=
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 q hv
-  have : IsSimpleGroup ↥(adjointGroup .E6 k) := isSimpleGroup_adjointGroup_of_isQuasisimple
+  have : IsSimpleGroup ↥(adjointGroup .E6 k) := SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
     (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 k)
   let ρ : K →* ↥(adjointGroup .E6 k) :=
     (φ.toMonoidHom.comp e.toMonoidHom).comp (QuotientGroup.mk' (Subgroup.center K))
@@ -290,7 +293,7 @@ theorem isSimpleGroup_cat_twistedE6' {q : PrimePower} (hv : (LieTypeIndex.twiste
   rw [PrimePower.card_def] at hK
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 q.prime_p q.exponent_pos K hK
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [PrimePower.card_def]
     exact hσ'' x
@@ -358,7 +361,7 @@ theorem exc_cover_cases (hGA : GriessMultipliersAllModels) {K : Type} [Group K] 
     (hpd : p ≠ d.1.characteristic) (hz : p ∣ Nat.card (Subgroup.center K)) :
     p = 3 ∧ ((∃ q, d.1 = .E6 q) ∨ (∃ q, d.1 = .twistedE6 q)) := by
   have hq' : CFSG.IsQuasisimple K :=
-    CFSG.AGLEmbedding.KFactProofs.CoverFive.isQuasisimple_of_open hK
+    Quasithin.E2.isQuasisimple_of_open hK
   obtain ⟨dd, hv⟩ := d
   by_cases h3 : p = 3
   · subst h3

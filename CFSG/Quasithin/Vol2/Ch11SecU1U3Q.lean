@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtP778A5T
 public import CFSG.Quasithin.H13.NParamRootFourLift
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem no_four_group_aux {L Y H : Subgroup G} {y : G} (hYL : Y ≤ L)
     have := Subgroup.mem_centralizer_singleton_iff.mp (hHy (a₁ * (s₁ : ↥H)⁻¹).2)
     simpa using this.eq
   have hcomm : (a₁ : G) * (a₂ : G) = (a₂ : G) * (a₁ : G) :=
-    (Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isElemAbelian hA hA₂ hA₁)).eq
+    (Subgroup.mem_centralizer_singleton_iff.mp (ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hA₂ hA₁)).eq
   have key := mul_mem_centralizer_of_pair hYL hyC hy1 hy2 hY2 hLC hout hS₁ hS₂
     (hn a₁ s₁ hs₁) (hn a₂ s₂ hs₂) hn₁y (hsC s₁ a₁ hs₁ hv₁1) (hsC s₂ a₂ hs₂ hv₂1)
     (hsq _ hA₁) (hsq _ hA₂) hcomm
@@ -85,7 +86,7 @@ theorem nParam_centralizer_le_one_five {L : Subgroup G} {y : G}
     intro s hs
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hYC hs)).eq
   have hsl : ∀ {s : G} (hs : s ∈ Y), s * s = 1 → e ⟨s, hs⟩ = 1 ∨ e ⟨s, hs⟩ = -1 :=
-    fun hs hss => sl2_eq_one_or_neg_one h2 (by
+    fun hs hss => eq_one_or_neg_of_mul_self h2 (by
       rw [← map_mul, show (⟨_, hs⟩ * ⟨_, hs⟩ : ↥Y) = 1 from Subtype.ext hss, map_one])
   have hey : e ⟨y, hyY⟩ = -1 := by
     rcases hsl hyY hy2 with h | h

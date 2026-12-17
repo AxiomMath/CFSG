@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearUnitaryComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1Gen
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +35,7 @@ theorem noSz_centralizer_of_mulEquiv {S T : Type} [Group S] [Group T] [Finite S]
     (hp : Group.IsPerfect ↥Y) (h3 : ¬ 3 ∣ Nat.card Y) : Y = ⊥ := by
   set C := Subgroup.centralizer ({z} : Set S) with hCdef
   have hCφ : C.map (φ : S →* T) = Subgroup.centralizer ({φ z} : Set T) :=
-    Ronan148S.map_centralizer_singleton_equiv φ z
+    t1428_map_centralizer φ z
   have hYφ : Y.map (φ : S →* T) ≤ Subgroup.centralizer ({φ z} : Set T) := by
     rw [← hCφ]
     exact Subgroup.map_mono hY
@@ -143,7 +145,7 @@ theorem bs3_noSz (Y : Subgroup SUI) (hY : Y ≤ Subgroup.centralizer ({bs 3} : S
     range_eq_setOf (by decide)
   have hq := isQuasisimple_idOutsideSU _ hf hfib (by norm_num)
   have hYH : Y ≤ idOutsideSU {i | ext9 (us 3) i = 3} := by
-    rw [← commutator_self_eq_of_isPerfect hp]
+    rw [← Sec6.commutator_self_eq_of_isPerfect hp]
     exact Subgroup.commutator_le.mpr fun a ha b hb =>
       commutator_mem_idOutsideSU (u := us 3) fib3_single fib3_const (hY ha) (hY hb)
   have h3H : 3 ∣ Nat.card (idOutsideSU {i | ext9 (us 3) i = 3}) := by

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K156Norm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Transport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158Facts
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,15 +34,6 @@ theorem mem_zpowers_sub {H : Subgroup G} {x : G} (hxH : x ∈ H) {a : G} (ha : a
   simp
 
 omit [Finite G] in
-theorem mem_normalizer_subgroupOf' {H L : Subgroup G} {g : G} (hgH : g ∈ H)
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) :
-    (⟨g, hgH⟩ : ↥H) ∈ Subgroup.normalizer ((L.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.1 hg (y : G)
-
-omit [Finite G] in
 theorem subgroupOf_inf_centralizer {H X : Subgroup G} {x : G} (hXH : X ≤ H) (hxH : x ∈ H) :
     (X ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf H =
       X.subgroupOf H ⊓ Subgroup.centralizer ({(⟨x, hxH⟩ : ↥H)} : Set ↥H) := by
@@ -56,13 +49,13 @@ theorem glaPComponent_forth {p : ℕ} (hp : p.Prime) {H K L : Subgroup G} (hKH :
   have hXH : K ⊓ Subgroup.centralizer ({x} : Set G) ≤ H := inf_le_left.trans hKH
   have h1 : GLAPComponent p ((K ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf H) (L.subgroupOf H) :=
     CFSG.LocalAnalysis.GLTheoremA.I2015.glaPComponent_subgroupOf hXH hL
-  rw [subgroupOf_inf_centralizer hKH hxH, ← centralizer_zpowers_eq] at h1
+  rw [subgroupOf_inf_centralizer hKH hxH, ← centralizer_zpowers'] at h1
   have hxp' : (⟨x, hxH⟩ : ↥H) ^ p = 1 := Subtype.ext hxp
-  have hE : IsPGroup p (Subgroup.zpowers (⟨x, hxH⟩ : ↥H)) := isPGroup_zpowers_of_pow_eq_one hxp'
+  have hE : IsPGroup p (Subgroup.zpowers (⟨x, hxH⟩ : ↥H)) := ggIsPGroup_zpowers hxp'
   have hEM : Subgroup.zpowers (⟨x, hxH⟩ : ↥H) ≤ Subgroup.normalizer ((K.subgroupOf H : Subgroup ↥H) : Set ↥H) :=
     Subgroup.zpowers_le.2 (mem_normalizer_subgroupOf' hxH hxK)
   have h2 := glaPComponent_map_inf_centralizer hp π hN hE hEM h1
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq] at h2
+  rw [MonoidHom.map_zpowers, centralizer_zpowers'] at h2
   exact h2
 
 theorem innDiagOn_back {p : ℕ} (hp : p.Prime) {H : Subgroup G} {Y : Subgroup ↥H} {X : Subgroup G}
@@ -86,7 +79,7 @@ theorem nonInnDiag_forth {p : ℕ} (hp : p.Prime) {H L : Subgroup G} (hLH : L �
 theorem chev_forth {p : ℕ} (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H) {π : ↥H →* Ω}
     (hN : ¬ p ∣ Nat.card π.ker) (hc : IsChevSimple 2 (PSimple p L)) :
     IsChevSimple 2 (PSimple p ((L.subgroupOf H).map π)) :=
-  isChevSimple_congr (psimpleIso (compIso hp (Subgroup.map_subgroupOf_eq_of_le hLH) π hN)) hc
+  I141F.isChevSimple_congr' (psimpleIso (compIso hp (Subgroup.map_subgroupOf_eq_of_le hLH) π hN)) hc
 
 theorem catalog_forth {p : ℕ} (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H) {π : ↥H →* Ω}
     (hN : ¬ p ∣ Nat.card π.ker) {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs (PSimple p L) Q) :
@@ -169,17 +162,6 @@ theorem fgOn_back {p : ℕ} (hp : p.Prime) {H L : Subgroup G} (hLH : L ≤ H) {�
     (hg : FGOn p (π ⟨x, hxH⟩) ((L.subgroupOf H).map π)) : FGOn p x L :=
   hg.elim (fun h => Or.inl (fieldOn_back hp hLH hN hxH hxn h))
     (fun h => Or.inr (gfOn_back hp hLH hN hxH hxn h))
-
-omit [Finite Ω] in
-private theorem eq_one_of_pow_prime_of_mem_ker {p : ℕ} (hp : p.Prime) {H : Type} [Group H] {π : H →* Ω}
-    (hN : ¬ p ∣ Nat.card π.ker) {u : H} (hu : u ^ p = 1) (hπ : π u = 1) : u = 1 := by
-  have hker : u ∈ π.ker := hπ
-  by_contra hne
-  have hord : orderOf u = p := by
-    rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hu) with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hne
-    · exact h
-  exact hN (by rw [← hord]; exact Subgroup.orderOf_dvd_natCard π.ker hker)
 
 omit [Finite G] [Finite Ω] in
 theorem not_mem_zpowers_forth {p : ℕ} (hp : p.Prime) {H : Subgroup G} {π : ↥H →* Ω}
@@ -341,7 +323,7 @@ theorem i158FG_of_fact {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) 
     exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).1 h3
   have eS : PQuot p S ≃* ↥S := (QuotientGroup.quotientMulEquivOfEq hSp).trans QuotientGroup.quotientBot
   have hqS : CFSG.Open.IsQuasisimple ↥S := hqPS.of_mulEquiv eS.symm
-  have hcS : IsChevSimple 2 (PSimple p S) := isChevSimple_congr (psimpleIso eK) hc
+  have hcS : IsChevSimple 2 (PSimple p S) := I141F.isChevSimple_congr' (psimpleIso eK) hc
   have hxp' : (⟨x, hxH⟩ : ↥H) ^ p = 1 := Subtype.ext hxp
   have hyp' : (⟨y, hyH⟩ : ↥H) ^ p = 1 := Subtype.ext hyp
   have hxpΩ : (π ⟨x, hxH⟩) ^ p = 1 := by rw [← map_pow, hxp', map_one]

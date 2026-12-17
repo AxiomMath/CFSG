@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU54Model
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU54
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item413Orders
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof (K16 card_K16 σ16 SU54 U54 q
   isCentralPQuot_qU tt tt_mem exists_tt tt_mul projSUEquivU54 tt4 tt_eq_su4Emb
   qU_su4Emb_injective)
 open CFSG.RankThree.PartOne.KFU (torus6 torus6_pow_eq_one exists_conj_into_d8Tor_su d8Comb_five
-  IsCentralPQuot exists_toral_quot card_center_mulEquiv)
+  IsCentralPQuot exists_toral_quot)
 open CFSG.RankThree.PartOne.K1320X (su4Emb)
 open CFSG.RankThree.PartTwo.Sec21.U4Lines (mapL embedOf mapL_le mapL_mono card_mapL mapL_inj
   mapL_perfectResidual mapL_perfectResidual_inf mapL_inf_centralizer perfectResidualEquiv
@@ -53,7 +56,7 @@ theorem exists_model_U54_E9 {G : Type} [Group G] [Finite G] {X T : Subgroup G}
       ∀ f (hf : f ∈ T), ∃ t ∈ torus6 σ16 3, ε ⟨f, hTX hf⟩ = qU t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZc : Subgroup.center X = ⊥ := by
-    have h := card_center_mulEquiv eX
+    have h := card_center_congr eX
     rw [Sec4.Item434SmallTwoOther.U54.center_U54, Subgroup.card_bot] at h
     exact Subgroup.eq_bot_of_card_eq _ h
   have h27 : ¬ 27 ∣ Nat.card X := by
@@ -172,7 +175,7 @@ theorem u54Torus : U54Torus := by
   · left
     exact mapL_inj e hPX hPY (by rw [hX', hY', h])
   · right
-    refine ⟨CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    refine ⟨Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (perfectResidualEquiv e hℓX).symm hU, ?_⟩
     rintro x ⟨hxT, hxP⟩
     have hxX : x ∈ X := hTX hxT

@@ -23,7 +23,7 @@ variable (t K a) in
 @[expose] def reeFixedTorusConj :
     t.reeFixedTorus K a →* MulAut (t.reeFixedPosUnipotent K a) where
   toFun g := ((MulAut.conj (g : ModGL t.tag K)).subgroupMap (t.reeFixedPosUnipotent K a)).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer
+    (MulEquiv.subgroupCongr (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (reeFixedTorus_le_normalizer_reeFixedPosUnipotent g.2)))
   map_one' := MulEquiv.ext fun x => Subtype.ext (by
     change ((1 : t.reeFixedTorus K a) : ModGL t.tag K) * x *

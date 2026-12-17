@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KFOUT3.KtyL4
 public import CFSG.RankThree.PartOne.KF.LayerCover
 public import CFSG.RankThree.PartOne.KF.R8Final
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -317,7 +318,7 @@ include hp hp2 hpq
 
 theorem det_mulK_eq_one (a : rootsOfUnity p (Qext K)) :
     LinearEquiv.det (mulK ((a : (Qext K)ˣ))) = 1 := by
-  refine det_eq_one_of_pow_eq_one hp (not_dvd_pred hp hp2 hpq) _ ?_
+  refine det_eq_one_of_pow_eq_one hp (not_dvd_card_sub_one hp hp2 hpq) _ ?_
   rw [← map_pow, (mem_rootsOfUnity p _).mp a.2, map_one]
 
 theorem exists_iotaK_eq_mulK (a : rootsOfUnity p (Qext K)) :

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUDefs
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUFix
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveBridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -37,37 +39,6 @@ private theorem wc85fr_rho_eq_conj_psi (D : RootData V H T S ψ ρ R Sy e)
     Subtype.ext rfl
   rw [hmul, map_mul, map_mul, map_inv, MulAut.conj_apply]
 
-private theorem wc85fr_map_rho_barSub (D : RootData V H T S ψ ρ R Sy e) {a : G} (ha : a ∈ H)
-    {A : Subgroup G} (_hA : A ≤ kGenIn V H) :
-    Subgroup.map (ρ ⟨a, ha⟩).toMonoidHom (barSub (kGenIn V H) ψ A) =
-      barSub (kGenIn V H) ψ (conjSubgroup A a⁻¹) := by
-  classical
-  have hN : a ∈ Subgroup.normalizer ((kGenIn V H : Subgroup G) : Set G) :=
-    D.hyp.le_normalizer_kGenIn_of_eq_sup D.eq_sup ha
-  ext y
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨k, hkA, rfl⟩ := mem_barSub.mp hs
-    have hxK : a * (k : G) * a⁻¹ ∈ kGenIn V H :=
-      (Subgroup.mem_normalizer_iff.mp hN (k : G)).mp k.2
-    have hxA : a * (k : G) * a⁻¹ ∈ conjSubgroup A a⁻¹ :=
-      (mem_conjSubgroup_iff (A := A) (g := a⁻¹) (x := a * (k : G) * a⁻¹)).mpr (by
-        simpa [mul_assoc] using hkA)
-    refine mem_barSub.mpr ⟨⟨a * (k : G) * a⁻¹, hxK⟩, hxA, ?_⟩
-    exact (D.act ⟨a, ha⟩ k ⟨a * (k : G) * a⁻¹, hxK⟩ rfl).symm
-  · intro hy
-    obtain ⟨k, hkA, rfl⟩ := mem_barSub.mp hy
-    have hk' : a⁻¹ * (k : G) * a ∈ A := by
-      simpa only [inv_inv] using
-        (mem_conjSubgroup_iff (A := A) (g := a⁻¹) (x := (k : G))).mp hkA
-    have hk'K : a⁻¹ * (k : G) * a ∈ kGenIn V H := by
-      simpa only [inv_inv] using
-        (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hN) (k : G)).mp k.2
-    refine mem_map.mpr ⟨ψ ⟨a⁻¹ * (k : G) * a, hk'K⟩,
-      mem_barSub.mpr ⟨_, hk', rfl⟩, ?_⟩
-    exact D.act ⟨a, ha⟩ ⟨a⁻¹ * (k : G) * a, hk'K⟩ k
-      (by simp only [Subgroup.coe_inv]; group)
-
 omit [Finite G] in
 private theorem wc85fr_barSub_inf_T (_D : RootData V H T S ψ ρ R Sy e) :
     barSub (kGenIn V H) ψ T = barSub (kGenIn V H) ψ (T ⊓ kGenIn V H) := by
@@ -90,12 +61,12 @@ private theorem wc85fr_map_rho_Sy (D : RootData V H T S ψ ρ R Sy e) {a : G} (h
       simpa using Subgroup.mem_normalizer_iff_map_conj_eq.mp hkN
     rw [conjSubgroup, inv_inv, Subgroup.map_inf T (kGenIn V H)
       (MulAut.conj a).toMonoidHom (MulAut.conj a).injective, hTa, hKa]
-  rw [wc85fr_map_rho_barSub D ha inf_le_right, hconj]
+  rw [wc85fx_map_rho_barSub D ha inf_le_right, hconj]
 
 private theorem wc85fr_map_rho_R (D : RootData V H T S ψ ρ R Sy e) {a : G} (ha : a ∈ H)
     (haT : a ∈ T) :
     Subgroup.map (ρ ⟨a, ha⟩).toMonoidHom R = R := by
-  rw [← D.root, wc85fr_map_rho_barSub D ha (le_kGenIn_self V H),
+  rw [← D.root, wc85fx_map_rho_barSub D ha (le_kGenIn_self V H),
     conjSubgroup_eq_iff_mem_normalizer.mpr
       ((Subgroup.normalizer (V : Set G)).inv_mem (D.hyp.T_le_normalizer haT))]
 
@@ -140,12 +111,6 @@ private theorem wc85fr_map_rho_Nα {X₂ Pα : Subgroup S} (D : RootData V H T S
   refine Subgroup.eq_of_le_of_card_ge (wc85fr_map_rho_Nα_le D hP ha haT) ?_
   rw [Subgroup.card_map_of_injective (ρ ⟨a, ha⟩).injective]
 
-private theorem wc85fr_mul_conj_mul_inv (φ : MulAut S) (g : S) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 private theorem wc85fr_mem_normalizer_InnNα {X₂ _Pα : Subgroup S} {φ : MulAut S}
     (hφ : Subgroup.map φ.toMonoidHom (Sy ⊓ Subgroup.normalizer (X₂ : Set S)) =
       Sy ⊓ Subgroup.normalizer (X₂ : Set S)) :
@@ -159,7 +124,7 @@ private theorem wc85fr_mem_normalizer_InnNα {X₂ _Pα : Subgroup S} {φ : MulA
       (MulAut.conj : S →* MulAut S).comp φ.toMonoidHom := by
     apply MonoidHom.ext
     intro g
-    exact wc85fr_mul_conj_mul_inv φ g
+    exact mul_conj_mul_inv φ g
   change map ((MulEquiv.toMonoidHom (MulAut.conj φ)).comp (MulAut.conj : S →* MulAut S)) Nα =
     map (MulAut.conj : S →* MulAut S) Nα
   rw [hcomp, ← Subgroup.map_map, hφ]
@@ -185,7 +150,7 @@ private theorem wc85fr_mem_normalizer_wClos (D : RootData V H T S ψ ρ R Sy e) 
     exact le_iSup₂_of_le (g * n⁻¹) (hn g hg) le_rfl
   have hconj : conjSubgroup (E3.wClos V 0 T) n⁻¹ = E3.wClos V 0 T := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
   simpa [inv_inv] using (Subgroup.normalizer (E3.wClos V 0 T : Set G)).inv_mem
     (conjSubgroup_eq_iff_mem_normalizer.mp hconj)
 
@@ -210,7 +175,7 @@ theorem wc85fr_mem_normalizer_of_psi (D : RootData V H T S ψ ρ R Sy e) {k : �
     rw [conjSubgroup_one, D.root]
     rw [show (k : G)⁻¹ = ((k⁻¹ : ↥(kGenIn V H)) : G) from
         (Subgroup.coe_inv (kGenIn V H) k).symm,
-      barSub_conjSubgroup ψ V k⁻¹, map_inv, D.root]
+      DichCfg.w16q_barSub_conjSubgroup ψ V k⁻¹, map_inv, D.root]
     exact conjSubgroup_eq_iff_mem_normalizer.mpr
       ((Subgroup.normalizer (R : Set S)).inv_mem hk)
   have heq : conjSubgroup V (k : G)⁻¹ = conjSubgroup V (1 : G) :=
@@ -218,26 +183,6 @@ theorem wc85fr_mem_normalizer_of_psi (D : RootData V H T S ψ ρ R Sy e) {k : �
   rw [conjSubgroup_one] at heq
   simpa [inv_inv] using (Subgroup.normalizer (V : Set G)).inv_mem
     (conjSubgroup_eq_iff_mem_normalizer.mp heq)
-
-omit [Finite G] in
-private theorem wc85fr_exists_mul_eq_of_mem_sup_of_le_normalizer {S N : Subgroup G}
-    (hN : S ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ S ⊔ N) :
-    ∃ s ∈ S, ∃ n ∈ N, s * n = x := by
-  rw [sup_eq_closure] at hx
-  refine closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, N.one_mem, by simp⟩
-    · exact ⟨1, S.one_mem, x, hx, by simp⟩
-  · exact ⟨1, S.one_mem, 1, N.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨s₁, hs₁, n₁, hn₁, rfl⟩ ⟨s₂, hs₂, n₂, hn₂, rfl⟩
-    refine ⟨s₁ * s₂, S.mul_mem hs₁ hs₂, (s₂⁻¹ * n₁ * s₂) * n₂,
-      N.mul_mem (by simpa using (Subgroup.mem_normalizer_iff.mp (hN (S.inv_mem hs₂)) n₁).mp hn₁)
-        hn₂, ?_⟩
-    group
-  · rintro _ _ ⟨s, hs, n, hn, rfl⟩
-    refine ⟨s⁻¹, S.inv_mem hs, s * n⁻¹ * s⁻¹,
-      (Subgroup.mem_normalizer_iff.mp (hN hs) n⁻¹).mp (N.inv_mem hn), ?_⟩
-    group
 
 private theorem wc85fr_T_le_normalizer_P (D : RootData V H T S ψ ρ R Sy e) {X₂ Pα : Subgroup S}
     (hP : RootParabolic R Sy X₂ Pα e) :
@@ -276,13 +221,6 @@ private theorem wc85fr_T_le_normalizer_P (D : RootData V H T S ψ ρ R Sy e) {X�
     rw [← hact]
     exact hρinv ▸ Subgroup.mem_map.mpr ⟨ψ ⟨t * x * t⁻¹, hyK⟩, hψy, rfl⟩
 
-omit [Finite G] in
-private theorem wc85fr_isSylowIn_of_le_of_le {p : ℕ} {P K K' : Subgroup G} (hP : IsSylowIn p P K)
-    (hPK' : P ≤ K') (hK'K : K' ≤ K) : IsSylowIn p P K' := by
-  refine ⟨hPK', hP.isPGroup, fun h => hP.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P K' K hPK' hK'K]
-  exact h.mul_right _
-
 theorem wc85fr_factor (D : RootData V H T S ψ ρ R Sy e) {X₂ Pα : Subgroup S}
     (hP : RootParabolic R Sy X₂ Pα e)
     (hinner : ∀ U : Subgroup G, (∃ g : G, U = conjSubgroup V g) → U ≤ T → ∀ (u : G), u ∈ U →
@@ -310,7 +248,7 @@ theorem wc85fr_factor (D : RootData V H T S ψ ρ R Sy e) {X₂ Pα : Subgroup S
     intro u hu
     have huTP : u ∈ T ⊔ P := by rwa [sup_comm] at hu
     obtain ⟨t, htT, p, hpP, htp⟩ :=
-      wc85fr_exists_mul_eq_of_mem_sup_of_le_normalizer hTP huTP
+      mem_sup_prod hTP huTP
     have hρp : ρ ⟨p, hPH hpP⟩ ∈ Subgroup.normalizer (Inn : Set (MulAut S)) := by
       have hψp : ψ ⟨p, hPK hpP⟩ ∈ Pα := (mem_barPre.mp hpP).2
       have hle : Nα ≤ Pα := inf_le_left.trans hP.le
@@ -343,7 +281,7 @@ theorem wc85fr_factor (D : RootData V H T S ψ ρ R Sy e) {X₂ Pα : Subgroup S
       · simp only [map_mul, map_inv, hhy]
         rfl
   have hTsyl : IsSylowIn 2 T (P ⊔ T) :=
-    wc85fr_isSylowIn_of_le_of_le D.hyp.sylow_H le_sup_right hPTH
+    isSylowIn_of_le_of_le D.hyp.sylow_H le_sup_right hPTH
   have hRTsyl : IsSylowIn 2 (T ⊓ Y) Y := IsSylowIn.inf_normal hTsyl hYle hYnormal
   have hgenY : ∀ g : G, conjSubgroup V g ≤ T → conjSubgroup V g ≤ Y := by
     intro g hg
@@ -394,7 +332,7 @@ theorem wc85fr_false (D : RootData V H T S ψ ρ R Sy e) {X₂ Pα : Subgroup S}
     obtain ⟨hyH, g, hgN, hρy⟩ := hyInner
     have hnTP : n ∈ T ⊔ P := by rwa [sup_comm] at hnPT
     obtain ⟨t, htT, k', hk'P, htk'⟩ :=
-      wc85fr_exists_mul_eq_of_mem_sup_of_le_normalizer (wc85fr_T_le_normalizer_P D hP) hnTP
+      mem_sup_prod (wc85fr_T_le_normalizer_P D hP) hnTP
     have hk'K : k' ∈ kGenIn V H := hPK hk'P
     have hk'W : k' ∈ Subgroup.normalizer (E3.wClos V 0 T : Set G) := by
       rw [show k' = t⁻¹ * n by rw [← htk']; group]
@@ -406,7 +344,7 @@ theorem wc85fr_false (D : RootData V H T S ψ ρ R Sy e) {X₂ Pα : Subgroup S}
       exact (Subgroup.normalizer _).mul_mem (D.hyp.T_le_normalizer htT) hk'V
     have hnH : n ∈ H := hPTH hnPT
     have hρn : Subgroup.map (ρ ⟨n, hnH⟩).toMonoidHom R = R := by
-      rw [← D.root, wc85fr_map_rho_barSub D hnH (le_kGenIn_self V H),
+      rw [← D.root, wc85fx_map_rho_barSub D hnH (le_kGenIn_self V H),
         conjSubgroup_eq_iff_mem_normalizer.mpr
           ((Subgroup.normalizer (V : Set G)).inv_mem hnV)]
     have hρyR : Subgroup.map (ρ ⟨y, hyH⟩).toMonoidHom R = R := by

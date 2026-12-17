@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLCent
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLSp4A
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLSp4B
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLBasic
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -46,16 +49,6 @@ theorem false_of_q8q8 (hs : Setting125 Y L B X₀ z) {φ : Q8 × Q8 →* Y}
   exact (RankCertified.of_central_involution hcc hc2 hcK hK).of_subgroup.not_sectionalTwoRankLE
     hs.sec4
 
-theorem isEA_of_forall {X : Type*} [Group X] {U : Subgroup X}
-    (hab : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) (hsq : ∀ u ∈ U, u * u = 1) :
-    CFSG.IsElementaryAbelian 2 ↥U := by
-  have : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext (hab a a.2 b b.2)⟩⟩
-  refine { toIsMulCommutative := inferInstance, exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, Subgroup.coe_one, sq]
-  exact hsq a a.2
-
 theorem exists_units_sq {F : Type} [Field F] {μ : Fˣ} (h : IsSquare (μ : F)) :
     ∃ l : Fˣ, μ = l * l := by
   obtain ⟨c, hc⟩ := h
@@ -72,12 +65,12 @@ theorem cell125_sp4 (hF : GenericKnownFacts) : Cell125 OddSp4 := by
   obtain ⟨p, f, hp, hp2, -, hm⟩ := hP
   obtain ⟨-, -, F₀, _, _, hF₀c, ⟨e₀⟩⟩ := lieModel_psp_data hm
   have hc3 : RankCertified (↥L ⧸ center ↥L) 3 :=
-    (rankCertified_PSp4 (ringChar_ne_two_of_card_eq hp hp2 hF₀c)).of_mulEquiv e₀.symm
+    (rankCertified_PSp4 (ringChar_ne_two_of_card hp hp2 hF₀c)).of_mulEquiv e₀.symm
   have hZ := GLR.center_ne_bot_of_mem hs (mem_of_rankCertified_three hs hc3)
   obtain ⟨F, _, _, hFc, ⟨ψ⟩⟩ :=
     (hF.psp4_cover p f hp hp2 ↥L hs.comp.1 (GLR.isPGroup_center hs) hm).resolve_left hZ
   have hFodd : Odd (Nat.card F) := by rw [hFc]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hFodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hFodd
   have hN : ∀ b : Y, b ∈ normalizer (L : Set Y) :=
     normal_of_rankCertified hs.sec4 hs.comp (hc3.mono (by norm_num))
   obtain ⟨hBc, hBsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hs.B_el
@@ -105,7 +98,7 @@ theorem cell125_sp4 (hF : GenericKnownFacts) : Cell125 OddSp4 := by
       intro b₁ hb₁ b₂ hb₂ h₁ h₂
       obtain ⟨A₁, hA₁⟩ := hlin b₁ hb₁
       obtain ⟨A₂, hA₂⟩ := hlin b₂ hb₂
-      have hsq := GLR.isSquare_mul_of_not_isSquare (Units.ne_zero _) (Units.ne_zero _)
+      have hsq := isSquare_mul_of_not (Units.ne_zero _) (Units.ne_zero _)
         (hns b₁ hb₁ A₁ hA₁ h₁) (hns b₂ hb₂ A₂ hA₂ h₂)
       rw [← Units.val_mul, ← map_mul] at hsq
       obtain ⟨l, hl⟩ := GLR.exists_units_sq hsq
@@ -140,7 +133,7 @@ theorem cell125_sp4 (hF : GenericKnownFacts) : Cell125 OddSp4 := by
         omega
     set E : Subgroup ↥(StatedSp 2 F) := H.map ψ.toMonoidHom with hE
     have hEel : CFSG.IsElementaryAbelian 2 ↥E := by
-      refine GLR.isEA_of_forall ?_ ?_
+      refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
       · rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
         rw [← map_mul, ← map_mul]
         exact congrArg _ (Subtype.ext (hBc _ (Subgroup.mem_subgroupOf.mp hu) _

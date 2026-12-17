@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32d
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -40,7 +47,7 @@ theorem conjSub_mem_pair (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K)
   have hc1 := commute_star hXc hKc hne1 hsX hsK
   have hc2 := commute_star hXc hK₂c hne2 hsX hsK₂
   have hKK₂ : K ≠ conjSub t₀⁻¹ K := fun he => ht₀K (by
-    have h1 : t₀⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq he.symm
+    have h1 : t₀⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq152 he.symm
     simpa using Subgroup.inv_mem _ h1)
   have hcomm := commute_star hKc hK₂c hKK₂ hsK hsK₂
   have hnonab : ¬ ∀ a b : ↥(S126.star H K), a * b = b * a := by
@@ -70,12 +77,12 @@ theorem conjSub_mem_pair (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K)
         exact this
       exact Subtype.ext (hcomm a a.2 b hb)
   have hc60 : Nat.card ↥(S126.star H K) = 60 := by
-    rw [Nat.card_congr e₁.toEquiv, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup_fin_five]
   have hc60' : Nat.card ↥(S126.star H (conjSub t₀⁻¹ K)) = 60 := by
     rw [star_conjSub (H.inv_mem (hTH ht₀)),
       Subgroup.card_map_of_injective (MulAut.conj _).injective, hc60]
   have hc3600 : Nat.card ↥(S126.star H (conjClosure K T)) = 3600 := by
-    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have hK₂K₀ : conjSub t₀⁻¹ K ≤ conjClosure K T := by
     rintro _ ⟨k, hk, rfl⟩
     exact mem_conjClosure (T.inv_mem ht₀) hk
@@ -83,7 +90,7 @@ theorem conjSub_mem_pair (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K)
     fun hXY => Subgroup.map_mono fun x hx => hXY hx
   have hsup : S126.star H K ⊔ S126.star H (conjSub t₀⁻¹ K) = S126.star H (conjClosure K T) :=
     Subgroup.eq_of_le_of_card_ge (sup_le (hstar_mono (le_conjClosure K T)) (hstar_mono hK₂K₀))
-      (by rw [card_sup_of_commute hcomm hi, hc60, hc60', hc3600])
+      (by rw [OddStandard.card_sup_of_commute hcomm hi, hc60, hc60', hc3600])
   have hXC : S126.star H (conjSub t K) ≤
       Subgroup.centralizer (S126.star H (conjClosure K T) : Set (S126.HStar H)) := by
     intro x hx
@@ -106,7 +113,7 @@ theorem conjSub_mem_pair (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K)
 theorem conjSub_eq_conjSub_inv (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K) {t : G}
     (ht : t ∈ T) (htK : t ∉ Subgroup.normalizer (K : Set G)) : conjSub t K = conjSub t⁻¹ K := by
   rcases conjSub_mem_pair h918 h2 ht htK ht with h | h
-  · exact absurd (mem_normalizer_of_conjSub_eq h) htK
+  · exact absurd (mem_normalizer_of_conjSub_eq152 h) htK
   · exact h
 
 omit [Finite G] in
@@ -115,7 +122,7 @@ theorem mem_star_of_odd (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K)
     x ∈ S126.star H (conjClosure K T) := by
   obtain ⟨-, -, ⟨e₀⟩, -, hcardH, -⟩ := h2
   have hc3600 : Nat.card ↥(S126.star H (conjClosure K T)) = 3600 := by
-    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, S126.card_alternatingGroup_five]
+    rw [Nat.card_congr e₀.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have hK₀n : (S126.star H (conjClosure K T)).Normal := by
     have : ((conjClosure K T).subgroupOf H).Normal := ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -172,77 +179,6 @@ section Norm
 
 variable {A B : Subgroup G} {g : G}
 
-omit [Finite G] in
-theorem conj_mem_sup (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    g * x * g⁻¹ ∈ A ⊔ B := by
-  rw [Subgroup.sup_eq_closure] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact Subgroup.subset_closure (Or.inl ((Subgroup.mem_normalizer_iff.1 hA y).1 hy))
-    · exact Subgroup.subset_closure (Or.inr ((Subgroup.mem_normalizer_iff.1 hB y).1 hy))
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have e : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hy hz
-  | inv y _ hy =>
-    have e : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hy
-
-omit [Finite G] in
-theorem mem_normalizer_sup (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_sup hA hB, fun hx => ?_⟩
-  have := conj_mem_sup (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_normalizer_inf (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => ⟨(Subgroup.mem_normalizer_iff.1 hA x).1 hx.1,
-      (Subgroup.mem_normalizer_iff.1 hB x).1 hx.2⟩,
-    fun hx => ⟨(Subgroup.mem_normalizer_iff.1 hA x).2 hx.1,
-      (Subgroup.mem_normalizer_iff.1 hB x).2 hx.2⟩⟩
-
-omit [Finite G] in
-theorem mem_normalizer_commutator (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g, g ∈ Subgroup.normalizer (A : Set G) → g ∈ Subgroup.normalizer (B : Set G) →
-      ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hA hB x hx
-    rw [Subgroup.commutator_def] at hx ⊢
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := hy
-      refine Subgroup.subset_closure ⟨g * a * g⁻¹, (Subgroup.mem_normalizer_iff.1 hA a).1 ha,
-        g * b * g⁻¹, (Subgroup.mem_normalizer_iff.1 hB b).1 hb, ?_⟩
-      simp only [commutatorElement_def]
-      group
-    | one => simp
-    | mul y z _ _ hy hz =>
-      have e : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ hy hz
-    | inv y _ hy =>
-      have e : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hA hB x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hx
-  simpa [mul_assoc] using this
-
 end Norm
 
 section Comm
@@ -263,7 +199,7 @@ theorem tilde_commutator_eq (F : Frame126 T L V) (h918 : HypF918 T V L F.V1 F.V5
   have hCN : H ≤
       Subgroup.normalizer ((⁅conjClosure F.V5 H, conjClosure K T⁆ : Subgroup G) : Set G) :=
     fun x hx =>
-      mem_normalizer_commutator (le_normalizer_conjClosure F.V5 H hx) (h918.K₀_normal hx)
+      mem_normalizer_commutator_of_mem (le_normalizer_conjClosure F.V5 H hx) (h918.K₀_normal hx)
   have hkey : ∀ l ∈ Li L F.V1, ∀ v ∈ F.V5,
       l * v * l⁻¹ * v⁻¹ ∈ ⁅conjClosure F.V5 H, conjClosure K T⁆ ⊔ F.V1 := by
     intro l hl v hv
@@ -290,8 +226,8 @@ theorem tilde_commutator_eq (F : Frame126 T L V) (h918 : HypF918 T V L F.V1 F.V5
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hz) (Subgroup.mem_sup_left hc)
   have hW'N : Li L F.V1 ⊔ T ≤ Subgroup.normalizer
       ((F.V5 ⊓ (⁅conjClosure F.V5 H, conjClosure K T⁆ ⊔ F.V1) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf (h.L₁T_normalizes_Vp hg)
-      (mem_normalizer_sup (hCN (h.L₁T_le_H hg)) (hHV₁ (h.L₁T_le_H hg)))
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.L₁T_normalizes_Vp hg)
+      (mem_normalizer_sup_of_mem (hCN (h.L₁T_le_H hg)) (hHV₁ (h.L₁T_le_H hg)))
   rcases h.irred _ (le_inf h.V₁_le_Vp le_sup_right) inf_le_left hW'N with hW | hW
   ·
     exfalso
@@ -307,7 +243,7 @@ theorem tilde_commutator_eq (F : Frame126 T L V) (h918 : HypF918 T V L F.V1 F.V5
       have key : ∀ a ∈ V, a * v⁻¹ ∈ F.V1 → a⁻¹ * (1 * v * 1⁻¹) ∈ F.V1 := fun a haV ha => by
         have e : a⁻¹ * (1 * v * 1⁻¹) = (a * v⁻¹)⁻¹ := by
           rw [one_mul, inv_one, mul_one, mul_inv_rev, inv_inv]
-          exact S126L1b.comm_of_mem (V.inv_mem haV) hvV
+          exact comm_of_mem_M₁ (V.inv_mem haV) hvV
         rw [e]
         exact F.V1.inv_mem ha
       exact key _ (h.Vp_le_V hl5) h1

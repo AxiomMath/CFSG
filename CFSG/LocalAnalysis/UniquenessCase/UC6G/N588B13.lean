@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B12
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +40,7 @@ theorem isSolvable_CHL (h69 : R6_9 Dat) (h620 : m.C620)
   have hHJ : m.H ≤ normalizer (J : Set G) := by
     intro h hh
     apply mem_normalizer_perfectResidual_uc6b
-    exact mem_normalizer_inf_uc6b (mem_normalizer_centralizer_uc6 (m.H_le_normalizer_L hh))
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_of_mem_normalizer (m.H_le_normalizer_L hh))
       (Subgroup.le_normalizer hh)
   have hEJ : m.E ≤ normalizer (J : Set G) := m.hZ.E_le_centralizer.trans hHJ
   have h5 : ¬ 5 ∣ Nat.card J₀ := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSkeleton
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,7 +57,7 @@ theorem sup_oddCoreIn_eq_of_card_le {K M : Subgroup G} (hKM : K ≤ M)
   set ι : K →* M := Subgroup.inclusion hKM with hι
   set ψ : K →* M ⧸ pPrimeCore 2 M := (QuotientGroup.mk' _).comp ι with hψ
   have hKO : K ⊓ oddCoreIn M ≤ oddCoreIn K :=
-    le_oddCoreIn inf_le_left (fun k hk => mem_normalizer_inf' (le_normalizer hk)
+    le_oddCoreIn inf_le_left (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk)
       (mem_normalizer_oddCoreIn (le_normalizer (hKM hk))))
       (Odd.of_dvd_nat (odd_card_oddCoreIn M) (card_dvd_of_le inf_le_right))
   have hker : ψ.ker ≤ pPrimeCore 2 K := by
@@ -75,7 +76,7 @@ theorem sup_oddCoreIn_eq_of_card_le {K M : Subgroup G} (hKM : K ≤ M)
   have hko : (ι k)⁻¹ * ⟨m, hm⟩ ∈ pPrimeCore 2 M := QuotientGroup.eq.mp hk
   rw [mem_pPrimeCore_iff_mem_oddCoreIn] at hko
   rw [show m = (k : G) * ((k : G)⁻¹ * m) by group]
-  exact mul_mem (mem_sup_left k.2) (mem_sup_right (by simpa [hι] using hko))
+  exact mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right (by simpa [hι] using hko))
 
 theorem exists_component_of_counterexample {t : G} {L : Subgroup G}
     (hce : FooteCounterexample G t L) :
@@ -120,13 +121,6 @@ theorem twoLayerOf_eq_of_eq_top {z : G} (hz : centralizer ({z} : Set G) = ⊤) :
   rw [← h]
   rfl
 
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {Q : Type*} [Group Q]
-    (hQ : IsQuasisimple Q) (hZ : center Q = ⊥) : IsSimpleGroup Q := by
-  obtain ⟨-, hs, -⟩ := hQ
-  have e : Q ⧸ center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact e.symm.isSimpleGroup
-
 theorem isSimpleGroup_conjClosure_of_counterexample {t : G} {L : Subgroup G}
     (hce : FooteCounterexample G t L) (hO : pPrimeCore 2 G = ⊥)
     (hgen : conjClosure L (pLayer G 2) ⊔ zpowers t = ⊤) :
@@ -146,7 +140,7 @@ theorem isSimpleGroup_conjClosure_of_counterexample {t : G} {L : Subgroup G}
     have hq := CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 A hA2c
     exact LocalCores.isQuasisimple_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hOA).trans QuotientGroup.quotientBot) hq
-  refine isSimpleGroup_of_isQuasisimple_of_center_eq_bot hAq ?_
+  refine Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hAq ?_
   by_contra hZ
   obtain ⟨v, hv⟩ : ∃ v : center A, orderOf v = 2 := by
     have hp : IsPGroup 2 (center A) := fun x => by
@@ -163,7 +157,7 @@ theorem isSimpleGroup_conjClosure_of_counterexample {t : G} {L : Subgroup G}
     congrArg Subtype.val (mem_center_iff.mp v.2 ⟨y, hy⟩)
   have hv₀2 : orderOf v₀ = 2 := by rw [hv₀, Subgroup.orderOf_coe, Subgroup.orderOf_coe, hv]
   have hv₀v₀ : v₀ * v₀ = 1 := by rw [← sq, ← hv₀2, pow_orderOf_eq_one]
-  have htA : t ∈ normalizer (A : Set G) := mem_normalizer_of_conjugate_eq hAt
+  have htA : t ∈ normalizer (A : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hAt
   obtain ⟨w₀, hw₀⟩ : ∃ w : G, w = t * v₀ * t⁻¹ := ⟨_, rfl⟩
   have hw₀A : w₀ ∈ A := hw₀ ▸ (mem_normalizer_iff.mp htA v₀).mp hv₀A
   have hw₀c : ∀ y ∈ A, y * w₀ = w₀ * y := by

@@ -19,15 +19,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -88,6 +84,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -97,49 +97,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.KFactProofs.L28Local Subgroup
 open CFSG.Quasithin.F6.L28Res
 
 namespace SolvNone
-
-private theorem mul_conj_mul_inv {K : Type*} [Group K] (φ : MulAut K) (k : K) :
-    φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
-
-private theorem exists_pow_orderOf_three {K : Type*} [Group K] {t : K} (ht : t ^ 9 = 1)
-    (ht1 : t ≠ 1) : ∃ n : ℕ, orderOf (t ^ n) = 3 ∧ t ^ n ≠ 1 := by
-  have hdvd : orderOf t ∣ 3 ^ 2 := orderOf_dvd_of_pow_eq_one (by simpa using ht)
-  obtain ⟨i, hi, hti⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
-  interval_cases i
-  · exact absurd (orderOf_eq_one_iff.mp (by simpa using hti)) ht1
-  · refine ⟨1, by simpa using hti, by simpa using ht1⟩
-  · refine ⟨3, ?_, ?_⟩
-    · rw [orderOf_pow' t (by norm_num), hti]
-      norm_num
-    · intro h
-      have := orderOf_dvd_of_pow_eq_one h
-      rw [hti] at this
-      norm_num at this
-
-private theorem exists_orderOf_nine {K : Type} [Group K] [Finite K]
-    (ε₀ : K ≃* CFSG.Quasithin.F6.L28Res.G8) (T : Sylow 3 K) :
-    ∃ t ∈ (T : Subgroup K), orderOf t = 9 := by
-  have hE : Nat.card ((T : Subgroup K).map ε₀.toMonoidHom) = 9 := by
-    rw [← card_sylow_three ε₀ T]
-    exact (Nat.card_congr (ε₀.subgroupMap (T : Subgroup K)).toEquiv).symm
-  obtain ⟨g, hg⟩ := exists_conj_of_card_nine CFSG.Quasithin.F6.L28Res.card_G8 hE card_T0
-  set y := g⁻¹ * g9 * g with hy
-  have hy1 : y ∈ (T : Subgroup K).map ε₀.toMonoidHom := by
-    rw [hg, hy]
-    have : g * (g⁻¹ * g9 * g) * g⁻¹ = g9 := by group
-    rw [this]
-    exact Subgroup.mem_zpowers g9
-  obtain ⟨t, ht, hty⟩ := Subgroup.mem_map.mp hy1
-  refine ⟨t, ht, ?_⟩
-  have h1 : orderOf (ε₀ t) = orderOf t := MulEquiv.orderOf_eq ε₀ t
-  have h2 : orderOf y = 9 := by
-    rw [hy, show g⁻¹ * g9 * g = MulAut.conj g⁻¹ g9 by simp,
-      MulEquiv.orderOf_eq, orderOf_g9]
-  have hty' : ε₀ t = y := hty
-  rw [← h1, hty']
-  exact h2
 
 end SolvNone
 
@@ -173,7 +130,7 @@ theorem threeFourSolvThreeNoneAt_l28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
       simp only [hθ, MulAut.conjNormal_apply, MulAut.one_apply]
       rw [(mem_centralizer_iff.mp h m m.2).symm, mul_inv_cancel_right]
   have hθι : ∀ k : ↥K, θ k = ι k := fun k => MulAut.conjNormal_val
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hdT := hdata T
   have hιinj : Function.Injective ι := hdT.conj_injective
   have hRY₀ : (R : Subgroup Y) ≤ Y₀ := (sylow_le_threeFourCore Nat.prime_three R hER hE hEc).trans
@@ -220,7 +177,7 @@ theorem threeFourSolvThreeNoneAt_l28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     have h2 := Inn.card_mul_index
     rw [h1, hcardA] at h2
     omega
-  have : Inn.Normal := L28Data.normal_range_conj ↥K
+  have : Inn.Normal := CFSG.normal_range_conj ↥K
   have hInn2 : ∀ x : (MulAut ↥K), (∃ k : ℕ, x ^ 2 ^ k = 1) → x ∈ Inn := by
     rintro x ⟨k, hk⟩
     rw [← QuotientGroup.eq_one_iff]
@@ -265,7 +222,7 @@ theorem threeFourSolvThreeNoneAt_l28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     intro y hy t ht
     have hyk : y k ∈ W₀ := by
       show ι (y k) ∈ W
-      rw [← mul_conj_mul_inv]
+      rw [← Fischer.mul_conj_mul_inv]
       exact (mem_normalizer_iff.mp (hWnorm hy) (ι k)).mp hkW₀
     have hykT : y k ∈ (T : Subgroup ↥K) := hW₀T hyk
     have hyk1 : y k ≠ 1 := fun h => hk1 (by simpa using congrArg y.symm h)
@@ -283,11 +240,11 @@ theorem threeFourSolvThreeNoneAt_l28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     constructor
     · rintro ⟨t, ht, rfl⟩
       refine ⟨y t, hYT y hy t ht, ?_⟩
-      rw [mul_conj_mul_inv]
+      rw [Fischer.mul_conj_mul_inv]
     · rintro ⟨t, ht, hzt⟩
       have hy' : y⁻¹ ∈ Y₀.map θ := Subgroup.inv_mem _ hy
       refine ⟨y⁻¹ t, hYT y⁻¹ hy' t ht, ?_⟩
-      have h1 := mul_conj_mul_inv y⁻¹ t
+      have h1 := Fischer.mul_conj_mul_inv y⁻¹ t
       rw [hzt, inv_inv] at h1
       rw [← h1]
       group
@@ -314,9 +271,9 @@ theorem threeFourSolvThreeNoneAt_l28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     have ht1' : t ≠ 1 := by rintro rfl; exact ht1 (map_one ι)
     have hxt' : x t = t := by
       apply hιinj
-      rw [← mul_conj_mul_inv]
+      rw [← Fischer.mul_conj_mul_inv]
       exact hxt
-    obtain ⟨n, hn3, -⟩ := exists_pow_orderOf_three (hdT.pow_nine_eq_one ht) ht1'
+    obtain ⟨n, hn3, -⟩ := exists_pow_orderOf_three_l28 (hdT.pow_nine_eq_one ht) ht1'
     have hstab : x ∈ MulAction.stabilizer (MulAut ↥K) (t ^ n) := by
       rw [MulAction.mem_stabilizer_iff]
       show x (t ^ n) = t ^ n
@@ -340,7 +297,7 @@ theorem threeFourSolvThreeNoneAt_l28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     obtain ⟨c, hc⟩ := exists_pow_eq_self_of_coprime hcop
     rw [← hc]
     exact Subgroup.pow_mem _ ha c
-  obtain ⟨t, ht, ht9⟩ := exists_orderOf_nine ε₀ T
+  obtain ⟨t, ht, ht9⟩ := TenNineOneThree.exists_orderOf_nine ε₀ T
   have h3 : ι (t ^ 3) = 1 := by
     rw [map_pow]
     exact hθJ3 _ (hTbJ ⟨t, ht, rfl⟩)

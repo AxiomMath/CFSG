@@ -66,7 +66,7 @@ theorem Hyp1921.le_normalizer_of (h : Hyp1921 G A M N L)
       have e : x⁻¹ * (x * b * x⁻¹ * (x * l * x⁻¹) * (x * b * x⁻¹)⁻¹ * (x * l * x⁻¹)⁻¹) * x =
           b * l * b⁻¹ * l⁻¹ := by group
       rw [e] at h2
-      exact Sec18.Item186Proof.pCoreOf_inf_le hLN
+      exact Quasithin.H13.L32A.C.pCoreOf_inf_le_of_le hLN
         ⟨h2, L.mul_mem (L.mul_mem (L.mul_mem (hFL hb) hl) (L.inv_mem (hFL hb))) (L.inv_mem hl)⟩
     have hb1 : b = 1 := by
       obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨b, hbO⟩

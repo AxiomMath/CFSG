@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaInnerDefs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -10,23 +11,12 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField
 
 namespace CFSG.StandardType.LieKnownR2.POmega.Inner
 
-theorem exists_sq_factor_units {F : Type} [Field F] [Finite F] [CharP F 2] (μ : Fˣ) :
-    ∃ γ : Fˣ, γ * γ = μ := by
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) (μ : F)
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    exact Units.ne_zero μ (by simp at hr)
-  refine ⟨Units.mk0 r hr0, ?_⟩
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mk0]
-  exact hr.symm
-
 theorem exists_isometry_of_linear_similitude {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [Finite F] [CharP F 2] {Q : QuadraticForm F (ι → F)} {A : GL ι F} {μ : Fˣ}
     (h : ∀ v, Q (A.val *ᵥ v) = (μ : F) * Q v) :
     ∃ γ : Fˣ, ∃ A' : GL ι F, (A'.val = (γ : F)⁻¹ • A.val) ∧
       ∀ v, Q (A'.val *ᵥ v) = Q v := by
-  obtain ⟨γ, hγ⟩ := exists_sq_factor_units μ
+  obtain ⟨γ, hγ⟩ := exists_sq_eq_unit μ
   let A' : GL ι F := GeneralLinearGroup.scalar ι γ⁻¹ * A
   have hA' : A'.val = (γ : F)⁻¹ • A.val := by
     change (↑(GeneralLinearGroup.scalar ι γ⁻¹ * A) : Matrix ι ι F) = (γ : F)⁻¹ • A.val

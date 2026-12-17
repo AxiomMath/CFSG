@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95FixedDefs
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbDiag
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicCover
 public import CFSG.Quasithin.Background.E2TwoProofSporM12
 public import CFSG.Quasithin.Vol2.KGFactAutSylowM12
 public import CFSG.ClassicalGroups.PCoreSection
+import Certificates.Kernel.M12Dc.O2
 
 public section
 
@@ -34,7 +35,7 @@ theorem k_M12SThreePair_holds :
       (Nat.card P = 64 ∧ Nat.card (CFSG.Open.pCoreOf 2 P) = 64) ∨
         (Nat.card P = 192 ∧ Nat.card (CFSG.Open.pCoreOf 2 P) = 32) := by
     intro P hUP hP
-    rcases CFSG.Quasithin.H13.KGSporLat.m12_overgroups hX hU hUP with h | ⟨m, hm, hc, ho, -⟩
+    rcases KD.M12Dc.m12K_overgroups hX hU hUP with h | ⟨m, hm, hc, ho, -⟩
     · exact absurd h hP
     · simp only [CFSG.Quasithin.H13.KGSporLat.m12Mems, List.mem_cons, List.not_mem_nil,
         or_false] at hm
@@ -66,7 +67,7 @@ theorem k_M12SThreePair_holds :
       ¬ P ≤ Subgroup.normalizer (U : Set ↥m12Grp) := by
     intro P hUP ho hle
     have hle' : U ≤ CFSG.Open.pCoreOf 2 P :=
-      CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hUP
+      ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hUP
         (fun x hx y hy => (Subgroup.mem_normalizer_iff.mp (hle hx) y).mp hy) hU.2.1
     have := Subgroup.card_le_of_le hle'
     rw [hUc, ho] at this

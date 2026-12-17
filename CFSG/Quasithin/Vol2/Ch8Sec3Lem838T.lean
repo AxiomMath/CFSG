@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837T
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCasesC
 public import CFSG.Quasithin.EmptyFaithful.S146zMListCl
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -45,7 +46,7 @@ theorem le_twoResidual_of_mem_cComp {H K : Subgroup G} (hK : K ∈ cComp H) :
     obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient H y (hKH hy)
     exact ⟨k, K.pow_mem hy _, hk⟩
   have h3 := twoResidual_le_of_isTwoQuotient inf_le_left hnorm h2
-  rw [C124.twoResidual_eq_self_of_perfect' (perfect_of_mem_cComp hK)] at h3
+  rw [C126.Nat.twoResidual_eq_of_perfect (perfect_of_mem_cComp hK)] at h3
   exact fun x hx => (h3 hx).2
 
 theorem false_of_isHStar_of_not_three_dvd
@@ -66,7 +67,7 @@ theorem false_of_isHStar_of_not_three_dvd
   have h39' := a39ForSQTK_of_cat h39
   obtain ⟨-, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
   have hTH : T ≤ H := hH.1.1
-  have hTsyl : IsSylowTwoOf T H := Ch837.isSylowTwoOf_of_le hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTH
   have hTM : T ≤ fsuM T L := le_normalizer_conjClosure L T
   have hU : IsUniqueMaxOver H T (H ⊓ fsuM T L) := by
     obtain ⟨S, hS⟩ := exists_sylow_coe_eq hyp.fsu.sylow
@@ -138,7 +139,7 @@ theorem claim838Solv_of_lie
       exact (Subgroup.mem_centralizer_iff.1 hzmem.2 t ht).symm
   have hUz : Subgroup.centralizer (ch83CR hV : Set G) ≤ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hzU)
-  have hTsyl : IsSylowTwoOf T H := Ch837.isSylowTwoOf_of_le hyp.fsu.sylow hH.1.1
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hH.1.1
   have hHGz : H ≤ Subgroup.centralizer ({z} : Set G) := by
     rw [← sup_twoResidual_eq hTsyl]
     exact sup_le hTz (hIU.trans hUz)

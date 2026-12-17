@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26d
 public import CFSG.Goldschmidt.Steps.AxB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -157,15 +158,6 @@ theorem exists_comm_P {H X P V : Subgroup G} (hXH : X ≤ H)
   have h1 := Subgroup.mem_centralizer_iff.mp (key hxP) (π ⟨v, hVH hv⟩) ⟨⟨v, hVH hv⟩, hv, rfl⟩
   exact hvx ((hπc ⟨v, hVH hv⟩ ⟨x, hXH hx⟩).1 h1)
 
-omit [Finite G] in
-theorem mem_of_pow_mem {Q : Subgroup G} {d : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : d ^ a ∈ Q) (hb : d ^ b ∈ Q) : d ∈ Q := by
-  have h1 : d = d ^ ((a : ℤ) * Nat.gcdA a b + (b : ℤ) * Nat.gcdB a b) := by
-    rw [← Nat.gcd_eq_gcd_ab, Nat.Coprime.gcd_eq_one hab]
-    simp
-  rw [h1, zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-  exact Q.mul_mem (Q.zpow_mem ha _) (Q.zpow_mem hb _)
-
 section Frame
 
 variable {T L V : Subgroup G} [IsMulCommutative ↥V]
@@ -213,7 +205,7 @@ theorem centralizes_of_ne_five (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (F : 
     have hVP : ∀ v ∈ V, ∀ a ∈ P, v * a * v⁻¹ * a⁻¹ ∈ pCoreOf 2 H := fun v hv a ha =>
       (hVK hv).2.2 a (hPL1 ha)
     obtain ⟨v, hv, c, hcX, hcP', hvc⟩ := exists_comm_P hXH hXn hXr (hPL1.trans hL1H)
-      (isPGroup_of_isElemAbelian hP) h.V_le_H h.isPGroup_V hVP ⟨v₀, hv₀, x₀, hx₀, hvx₀⟩
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hP) h.V_le_H h.isPGroup_V hVP ⟨v₀, hv₀, x₀, hx₀, hvx₀⟩
     obtain ⟨k, hinv, hdQ, hd3⟩ := exists_inverted hQn hXn hXr (h.V_le_H hv) (hv2 v hv) hcX
       (hXH hcX) hvc
     have hcS : c ∈ centralizerMod (pCoreOf 2 H) H P := ⟨hXH hcX, hQn (hXH hcX), hcP'⟩
@@ -241,9 +233,9 @@ theorem centralizes_of_ne_five (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (F : 
       rw [hinv, inv_mul_cancel]
       exact (pCoreOf 2 H).one_mem
     rcases inverted_pow_mem h hidx hyp5 hcard hC hv₀ hv₀Q hdH hvd hodd with h3 | h5
-    · exact hdQ (mem_of_pow_mem ((Nat.coprime_primes Nat.prime_three hr).mpr (Ne.symm hr3))
+    · exact hdQ (mem_of_pow_mem_of_coprime_GB1 ((Nat.coprime_primes Nat.prime_three hr).mpr (Ne.symm hr3))
         h3 hdr)
-    · exact hdQ (mem_of_pow_mem ((Nat.coprime_primes (by norm_num) hr).mpr (Ne.symm hr5))
+    · exact hdQ (mem_of_pow_mem_of_coprime_GB1 ((Nat.coprime_primes (by norm_num) hr).mpr (Ne.symm hr5))
         h5 hdr)
 
 end Frame

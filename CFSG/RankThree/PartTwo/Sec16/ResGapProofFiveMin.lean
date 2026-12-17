@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec3.MinimalCommutatorTwoGroup
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.Assembly.OrderReductions.FrattiniElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -62,19 +64,6 @@ theorem exists_fixed_of_conj_mem {c : G} (hc3 : c ^ 3 = 1) {N : Subgroup G}
   refine ⟨u⁻¹ * y, hy, ?_⟩
   rw [mul_inv_cancel_left]
   exact hyfix ⟨c, mem_zpowers c⟩
-
-theorem mem_normalizer_sup_of {A B : Subgroup G} {g : G}
-    (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A ⊔ B) (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ A ⊔ B) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact hA a ha
-    · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact hB b hb
-  have := hle hw
-  simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
 
 theorem eq_of_sup_squares {U V : Subgroup G} (hU : IsPGroup 2 U) (hVU : V ≤ U)
     (hsup : V ⊔ squares U = U) : V = U := by
@@ -138,15 +127,15 @@ theorem comm_c (h : CMin X U x c) {y : G} (hy : y ∈ X) : c * y = y * c := by
   exact (Commute.zpow_right (h.comm_xc.symm : Commute c x) k).eq
 
 theorem c_mem_normalizer_X (h : CMin X U x c) : c ∈ normalizer (X : Set G) :=
-  mem_normalizer_of_forall_conj_mem fun y hy => by
+  mem_normalizer_of_forall fun y hy => by
     rw [h.comm_c hy, mul_inv_cancel_right]
     exact hy
 
 theorem x_mem_normalizer_squares (h : CMin X U x c) : x ∈ normalizer (squares U : Set G) :=
-  mem_normalizer_of_forall_conj_mem fun _ hf => conj_mem_squares (h.le_normalizer h.x_mem) hf
+  mem_normalizer_of_forall fun _ hf => conj_mem_squares (h.le_normalizer h.x_mem) hf
 
 theorem c_mem_normalizer_squares (h : CMin X U x c) : c ∈ normalizer (squares U : Set G) :=
-  mem_normalizer_of_forall_conj_mem fun _ hf => conj_mem_squares h.c_mem hf
+  mem_normalizer_of_forall fun _ hf => conj_mem_squares h.c_mem hf
 
 theorem le_normalizer_squares' (_h : CMin X U x c) : U ≤ normalizer (squares U : Set G) :=
   le_normalizer_squares Subgroup.le_normalizer
@@ -166,8 +155,8 @@ theorem commutator_eq_bot (h : CMin X U x c) {R : Subgroup G} (hRU : R ≤ U)
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 5
     (by norm_num) X R h.isPGroup_X hcop hRX
   have hc : c ∈ normalizer ((⁅R, X⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_of_forall_conj_mem fun _ hk =>
-      conj_mem_commutator hcR h.c_mem_normalizer_X hk
+    mem_normalizer_of_forall fun _ hk =>
+      conj_mem_commutator_of_mem_normalizer_D4 hcR h.c_mem_normalizer_X hk
   by_contra hbot
   have hU' := h.cmin _ (hle.trans hRU) hc hidem hbot
   exact hRne (le_antisymm hRU (hU' ▸ hle))
@@ -243,9 +232,9 @@ theorem min (h : CMin X U x c) : ∀ V ≤ U, ⁅V, X⁆ = V → V ≠ ⊥ → V
       rwa [inv_inv] at this
   have hΦc : ∀ {g : G}, g ∈ normalizer (squares U : Set G) → ∀ f ∈ squares U,
       g * f * g⁻¹ ∈ V ⊔ squares U :=
-    fun hg f hf => mem_sup_right ((mem_normalizer_iff.mp hg f).mp hf)
+    fun hg f hf => Subgroup.mem_sup_right ((mem_normalizer_iff.mp hg f).mp hf)
   have hxW : x ∈ normalizer ((V ⊔ squares U : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of (fun v hv => mem_sup_left (hconjV hxV v hv))
+    Sec21.Item211LieProof.mem_normalizer_sup_of (fun v hv => Subgroup.mem_sup_left (hconjV hxV v hv))
       (hΦc h.x_mem_normalizer_squares)
   have hpoly : ∀ {g : G}, g ∈ normalizer (V : Set G) →
       (∀ u ∈ U, (c * u * c⁻¹)⁻¹ * ((g * u * g⁻¹) * (g⁻¹ * u * g)) ∈ squares U) →
@@ -254,14 +243,14 @@ theorem min (h : CMin X U x c) : ∀ V ≤ U, ⁅V, X⁆ = V → V ≠ ⊥ → V
     have e : c * v * c⁻¹ = ((g * v * g⁻¹) * (g⁻¹ * v * g)) *
         ((c * v * c⁻¹)⁻¹ * ((g * v * g⁻¹) * (g⁻¹ * v * g)))⁻¹ := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mul_mem (hconjV hg v hv) (hconjV' hg v hv)))
-      (mem_sup_right (inv_mem (hω v (hVU hv))))
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem (hconjV hg v hv) (hconjV' hg v hv)))
+      (Subgroup.mem_sup_right (inv_mem (hω v (hVU hv))))
   have hcV : ∀ v ∈ V, c * v * c⁻¹ ∈ V ⊔ squares U := by
     rcases h.omega_or with hω | hω
     · exact hpoly hxV hω
     · exact hpoly (pow_mem hxV 2) hω
   have hcW : c ∈ normalizer ((V ⊔ squares U : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of hcV (hΦc h.c_mem_normalizer_squares)
+    Sec21.Item211LieProof.mem_normalizer_sup_of hcV (hΦc h.c_mem_normalizer_squares)
   rcases h.irred _ le_sup_right (sup_le hVU (squares_le U)) hxW hcW with hW | hW
   · exfalso
     apply hV1

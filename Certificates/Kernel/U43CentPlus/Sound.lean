@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.Schreier.ONArrayDatum
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -43,19 +44,19 @@ theorem rep_pkP {p p' : ℕ} (h : permOK 820 10 (mask 10) (820 * 10) p p' = true
 
 theorem pkP_apply {p p' : ℕ} (h : permOK 820 10 (mask 10) (820 * 10) p p' = true) (q : ℕ)
     (hq : q < 820) : pg 10 (mask 10) p q = (pkP p ⟨q, hq⟩ : ℕ) := by
-  rw [← unpack_get hq]
+  rw [← SporSch.unpack_getT hq]
   exact (rep_pkP h).1 ⟨q, hq⟩
 
 theorem pkP_inv_apply {p p' : ℕ} (h : permOK 820 10 (mask 10) (820 * 10) p p' = true) (q : ℕ)
     (hq : q < 820) : pg 10 (mask 10) p' q = ((pkP p)⁻¹ ⟨q, hq⟩ : ℕ) := by
-  rw [← unpack_get hq]
+  rw [← SporSch.unpack_getT hq]
   exact (rep_pkP h).2 ⟨q, hq⟩
 
 theorem pkP_mem {p p' : ℕ}
     (h : permOK 820 10 (mask 10) (820 * 10) p p' = true) (hs : inPU p = true) : pkP p ∈ P := by
   have hr : allN 820 (fun i => Nat.blt (pg 10 (mask 10) p i) 820) = true :=
     CFSG.KS.PackFld.allN_of_forall fun i hi => by
-      rw [← unpack_get hi]
+      rw [← SporSch.unpack_getT hi]
       exact Nat.blt_eq.mpr ((rep_pkP h).1.lt hi)
   have hs := siftK_sound binds perm C.hl rfl hr hs
   rw [← base_eq] at hs
@@ -247,7 +248,7 @@ theorem QP_inj {_i j : ℕ} (hi : _i < 32) (hj : j < 32) (e : QP _i = QP j) : _i
 theorem kMT_spec {i j : ℕ} (hi : i < 32) (hj : j < 32) :
     mtI i j < 32 ∧ baseEq bs (fun q => GQ i (GQ j q)) (GQ (mtI i j)) = true := by
   have h := allN_spec (allN_spec kMT i hi) j hj
-  rw [CFSG.KS.U43Mod.strictB_eq, bAnd_iff, blt_iff] at h
+  rw [CFSG.KC.C690.gcSB, bAnd_iff, CFSG.blt_eq_true] at h
   exact h
 
 theorem QP_mul {i j : ℕ} (hi : i < 32) (hj : j < 32) : QP i * QP j = QP (mtI i j) := by
@@ -257,7 +258,7 @@ theorem QP_mul {i j : ℕ} (hi : i < 32) (hj : j < 32) : QP i * QP j = QP (mtI i
 
 theorem kIA_spec : IA 0 < 32 ∧ baseEq bs (GQ (IA 0)) (GA 0) = true := by
   have h := kIA
-  rw [Bool.and_eq_true, blt_iff] at h
+  rw [Bool.and_eq_true, CFSG.blt_eq_true] at h
   exact h
 
 theorem QP_IA : QP (IA 0) = CP 0 :=
@@ -297,7 +298,7 @@ theorem card_Q0 : Nat.card Q0 = 32 := by
 theorem kPI_spec {i j : ℕ} (hi : i < 4) (hj : j < 32) :
     GP i j < 32 ∧ baseEq bs (fun q => GE i (GQ j q)) (fun q => GQ (GP i j) (GE i q)) = true := by
   have h := allN_spec (allN_spec kPI i hi) j hj
-  rw [CFSG.KS.U43Mod.strictB_eq, bAnd_iff, blt_iff] at h
+  rw [CFSG.KC.C690.gcSB, bAnd_iff, CFSG.blt_eq_true] at h
   exact h
 
 theorem EP_conj {i j : ℕ} (hi : i < 4) (hj : j < 32) :

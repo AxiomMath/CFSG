@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.Obs
 public import CFSG.GH74.Generic.BProg.B1.PilotS5Facts
 public import CFSG.Walter.J1Props.Aut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,23 +19,12 @@ section Abstract
 
 variable {X : Type} [Group X]
 
-theorem conj_injective_of_center (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro t ht
-  apply hZ t
-  intro g
-  have h2 := congrArg (fun f : MulAut X => f g) ht
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  rw [mul_inv_eq_iff_eq_mul] at h2
-  exact h2.symm
-
 theorem nonempty_mulEquiv_of_inner (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
     (hInn : ∀ φ : MulAut X, ∃ g : X, φ = MulAut.conj g) {H : Subgroup (MulAut X)}
     (hH : (MulAut.conj : X →* MulAut X).range ≤ H) : Nonempty (X ≃* ↥H) := by
   let φ : X →* ↥H := (MulAut.conj : X →* MulAut X).codRestrict H fun g => hH ⟨g, rfl⟩
   have hinj : Function.Injective φ := fun s t hst =>
-    conj_injective_of_center hZ (congrArg Subtype.val hst)
+    conj_injective_of_center_trivial hZ (congrArg Subtype.val hst)
   have hsurj : Function.Surjective φ := by
     intro h
     obtain ⟨g, hg⟩ := hInn h.1

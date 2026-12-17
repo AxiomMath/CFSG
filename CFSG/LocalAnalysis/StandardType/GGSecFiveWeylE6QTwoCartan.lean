@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem five_le_finrank_span {h : Fin 6 → V} {α : Fin 6 → Dual (ZMod 3) V}
     rw [hmat]
     decide +kernel
   have hli : LinearIndependent (ZMod 3) (fun k : Fin 5 => h k.succ) :=
-    linearIndependent_of_det_ne_zero (fun k : Fin 5 => h k.succ) (fun k => α k.succ) hdet
+    alg_linearIndependent_of_det_ne_zero (fun k : Fin 5 => h k.succ) (fun k => α k.succ) hdet
   have hfin : finrank (ZMod 3)
       (Submodule.span (ZMod 3) (Set.range fun k : Fin 5 => h k.succ)) = 5 := by
     rw [finrank_span_eq_card hli, Fintype.card_fin]

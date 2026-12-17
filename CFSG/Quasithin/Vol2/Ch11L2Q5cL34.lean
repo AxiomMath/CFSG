@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldArithmetic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_commute_of_isPSL_four_two_one {Y : Type} [Group Y] (h : IsPSL 4 2
     ∃ a t : Y, orderOf a = 3 ∧ orderOf t = 2 ∧ a * t = t * a := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
-  have : CharP K 2 := CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card hK
+  have : CharP K 2 := char_two_of_card hK
   have := Fintype.ofFinite K
   have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
   have hone : ∀ x : K, x ≠ 0 → x = 1 := fun x hx => by

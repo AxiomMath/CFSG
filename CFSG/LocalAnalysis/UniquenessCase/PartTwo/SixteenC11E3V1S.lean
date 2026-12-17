@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3Ctx
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1Om4Fpf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonBase
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -23,32 +24,6 @@ private theorem s1611e3_commSub_top_of_sumOfNat_two {W : Type} [CommGroup W]
     sup_le (by rw [← hc₀]; exact commSub_mono le_top le_rfl)
       (by rw [← hc₁]; exact commSub_mono le_top le_rfl)
   exact le_antisymm le_top (hsup ▸ hsub)
-
-private theorem s1611e3_exists_zpow_mul_zpow_of_mem_sup {A : Type} [Group A] {b d x : A}
-    (hbd : Commute b d) (hx : x ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers d) :
-    ∃ i j : ℤ, x = b ^ i * d ^ j := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact ⟨i, 0, by rw [zpow_zero, mul_one]⟩
-    · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact ⟨0, j, by rw [zpow_zero, one_mul]⟩
-  | one => exact ⟨0, 0, by rw [zpow_zero, zpow_zero, mul_one]⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨i, j, rfl⟩ := ihx
-    obtain ⟨k, l, rfl⟩ := ihy
-    refine ⟨i + k, j + l, ?_⟩
-    calc b ^ i * d ^ j * (b ^ k * d ^ l) = b ^ i * (d ^ j * b ^ k) * d ^ l := by
-          simp only [mul_assoc]
-      _ = b ^ i * (b ^ k * d ^ j) * d ^ l := by rw [(hbd.symm.zpow_zpow j k).eq]
-      _ = b ^ (i + k) * d ^ (j + l) := by rw [zpow_add, zpow_add]; simp only [mul_assoc]
-  | inv x _ ih =>
-    obtain ⟨i, j, rfl⟩ := ih
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact (hbd.symm.zpow_zpow (-j) (-i)).eq
 
 theorem s1611e3_s15_eq_one_of_commStar {D : Data G} (h1217 : R1217 D) {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D ⊥ V L hV)
@@ -101,7 +76,7 @@ theorem s1611e3_s15_eq_one_of_commStar {D : Data G} (h1217 : R1217 D) {V L : Sub
         (by rw [Subgroup.normalizer_eq_top]; exact le_top)
     have hM₁ : D.M ≤ stabTil (v1Sub D.M ⊥ V hV L) V :=
       le_stabTil hc.setting.hyp151.hyp125.pairFacts.le_normalizer
-        (s15_Infra_le_normalizer_v1Sub hc.setting.hyp151.hyp125 hV)
+        (s15_LP_le_normalizer_v1Sub hc.setting.hyp151.hyp125 hV)
     have hmap := s15_T7_kappa_map_commSub (M := D.M) (V₀ := ⊥)
       (V₁ := v1Sub D.M ⊥ V hV L) (V := V) (L := L) hV
       (s15_Infra_le_v1Sub D.M ⊥ V hV L) hM₀ hM₁ hc.setting.hyp151.le

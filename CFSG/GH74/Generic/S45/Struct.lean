@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S45.Defs
 public import CFSG.GH74.Generic.S45.RankLemmas
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -40,7 +41,7 @@ theorem sylow_le_sup_centralizer {X : Type} [Group X] [Finite X] (K : Subgroup X
       _ = (t * (k : X)⁻¹) * l := by group
   have : t = (t * (k : X)⁻¹) * (k : X) := by group
   rw [this]
-  exact mul_mem (mem_sup_right hker) (mem_sup_left k.2)
+  exact mul_mem (Subgroup.mem_sup_right hker) (Subgroup.mem_sup_left k.2)
 
 theorem card_sup_normal {X : Type*} [Group X] [Finite X] {A D : Subgroup X} [D.Normal]
     (hAD : A ⊓ D = ⊥) : Nat.card ↥(A ⊔ D) = Nat.card ↥A * Nat.card ↥D := by
@@ -103,7 +104,7 @@ theorem sup_isSylow {X : Type} [Group X] [Finite X] {K D R : Subgroup X} [D.Norm
         have : k = t * d⁻¹ := by rw [← hkd]; group
         rw [this]; exact mul_mem ht (inv_mem (hDT hd))
       rw [← hkd]
-      exact mul_mem (mem_sup_left ⟨hkT, hk⟩) (mem_sup_right hd)
+      exact mul_mem (Subgroup.mem_sup_left ⟨hkT, hk⟩) (Subgroup.mem_sup_right hd)
     · exact sup_le inf_le_left hDT
   have hTKD : (T : Subgroup X) ⊓ K ⊓ D = ⊥ := by
     rw [eq_bot_iff]

@@ -155,7 +155,7 @@ theorem nonempty_isometry_of_descForm {d : ℕ} {Q' : QuadraticForm K (Fin d →
     rw [← h2]
     exact (h1 i).symm
   have hQ : Q₁.comp E.toLinearMap = Q' := eq_of_forall_inclVec K₀ fun w => by
-    rw [QuadraticMap.comp_apply, LinearEquiv.coe_coe, hE, hQ₁, e.map_app, descForm_apply]
+    rw [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, hE, hQ₁, e.map_app, descForm_apply]
   refine ⟨⟨E, fun v => ?_⟩⟩
   change Q₁ (E v) = Q' v
   rw [← hQ]

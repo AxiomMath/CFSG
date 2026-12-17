@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,17 +15,6 @@ section Rank3
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem u6_pRank_bdd (H : Subgroup G) :
-    BddAbove {k | ∃ E : Subgroup G, E ≤ H ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} := by
-  refine ⟨Nat.card G, ?_⟩
-  rintro k ⟨E, -, -, hE⟩
-  have h1 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-  have h2 : k < 3 ^ k := Nat.lt_pow_self (by norm_num)
-  omega
-theorem u6_le_pRank {H E : Subgroup G} {k : ℕ} (hEH : E ≤ H) (hE : CFSG.Open.IsElemAbelian 3 E)
-    (hc : Nat.card E = 3 ^ k) : k ≤ CFSG.Open.pRank 3 H := by
-  unfold CFSG.Open.pRank
-  exact le_csSup (u6_pRank_bdd H) ⟨E, hEH, hE, hc⟩
 theorem u6_pRank_le {G' : Type} [Group G'] [Finite G'] {P : Subgroup G} {Q : Subgroup G'}
     (h : ∀ k : ℕ, (∃ E : Subgroup G, E ≤ P ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k) →
       ∃ F : Subgroup G', F ≤ Q ∧ CFSG.Open.IsElemAbelian 3 F ∧ Nat.card F = 3 ^ k) :
@@ -33,7 +23,7 @@ theorem u6_pRank_le {G' : Type} [Group G'] [Finite G'] {P : Subgroup G} {Q : Sub
   refine csSup_le' ?_
   rintro k ⟨E, hE, hEel, hc⟩
   obtain ⟨F, hF, hFel, hFc⟩ := h k ⟨E, hE, hEel, hc⟩
-  exact le_csSup (u6_pRank_bdd Q) ⟨F, hF, hFel, hFc⟩
+  exact le_csSup (RankThreeTheoremC.SL3Lift.bddAbove_elemAbelian_exponents Q) ⟨F, hF, hFel, hFc⟩
 theorem u6_pRank_center {K : Type} [Group K] [Finite K]
     (h3 : 3 ∣ Nat.card (center K)) (h9 : ¬ 9 ∣ Nat.card (center K)) :
     CFSG.Open.pRank 3 (center K) = 1 := by
@@ -65,7 +55,7 @@ theorem u6_card_comap (h : A →* B) (hs : Function.Surjective h) (E : Subgroup 
     Nat.card (E.comap h) = Nat.card E * Nat.card h.ker := by
   have h1 := Subgroup.card_mul_index (E.comap h)
   have h2 := Subgroup.card_mul_index E
-  have h3 := card_eq_card_mul_card_ker h hs
+  have h3 := card_eq_mul_card_ker h hs
   rw [Subgroup.index_comap_of_surjective E hs] at h1
   have hi : 0 < E.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   apply Nat.eq_of_mul_eq_mul_right hi
@@ -145,7 +135,7 @@ theorem u6_pRank_target_le (h : A →* B) (hN : ¬ 3 ∣ Nat.card h.ker) :
     exact Subtype.ext hmem
   have hrange : (h.comp S.subtype).range = S.map h := by
     ext x
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   refine ⟨(h.comp S.subtype).range, le_top, ?_, ?_⟩
   · rw [hrange]
     exact CFSG.SectionRank.isElemAbelian_map hS h
@@ -161,11 +151,11 @@ theorem u6_card_mul_ker [Group.IsPerfect X] {E : Type} [Group E] [Group.IsPerfec
     (q : E →* X) (hq : Function.Surjective q) (hkc : q.ker = center E) :
     Nat.card (center E) * Nat.card (hopfLift q hq hkc.le).ker = Nat.card (hopfMultiplier X) := by
   have h1 : Nat.card (HopfCover X) = Nat.card X * Nat.card (hopfMultiplier X) :=
-    card_eq_card_mul_card_ker (hopfCoverMap X) hopfCoverMap_surjective
+    card_eq_mul_card_ker (hopfCoverMap X) hopfCoverMap_surjective
   have h2 : Nat.card (HopfCover X) = Nat.card E * Nat.card (hopfLift q hq hkc.le).ker :=
-    card_eq_card_mul_card_ker (hopfLift q hq hkc.le) (hopfLift_surjective q hq hkc.le)
+    card_eq_mul_card_ker (hopfLift q hq hkc.le) (hopfLift_surjective q hq hkc.le)
   have h3 : Nat.card E = Nat.card X * Nat.card (center E) := by
-    rw [← hkc]; exact card_eq_card_mul_card_ker q hq
+    rw [← hkc]; exact card_eq_mul_card_ker q hq
   have hXpos : 0 < Nat.card X := by
     have := Nat.card_pos (α := X); exact this
   apply Nat.eq_of_mul_eq_mul_left hXpos

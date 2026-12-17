@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -142,45 +145,6 @@ theorem exists_fixed_coset {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [hp : Fact
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hK, Subgroup.mem_subgroupOf] at h1
     simpa [u'] using h1
 
-theorem le_normalizer_inf_of_le {Q : Type*} [Group Q] {P X Y : Subgroup Q}
-    (hX : P ≤ Subgroup.normalizer (X : Set Q)) (hY : P ≤ Subgroup.normalizer (Y : Set Q)) :
-    P ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup Q) : Set Q) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp (hX hg) h)
-    (Subgroup.mem_normalizer_iff.mp (hY hg) h)
-
-theorem le_normalizer_centralizer {Q : Type*} [Group Q] {W P : Subgroup Q}
-    (hP : P ≤ Subgroup.normalizer (W : Set Q)) :
-    P ≤ Subgroup.normalizer (Subgroup.centralizer (W : Set Q) : Set Q) := by
-  intro g hg
-  have hgW := Subgroup.mem_normalizer_iff.mp (hP hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc h hh
-    have e : g * (g⁻¹ * h * g) * g⁻¹ = h := by group
-    have hh' : g⁻¹ * h * g ∈ W := (hgW _).mpr (by rw [e]; exact hh)
-    have h1 := hc _ hh'
-    calc h * (g * c * g⁻¹) = g * ((g⁻¹ * h * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * h := by group
-  · intro hc h hh
-    have h1 := hc _ ((hgW h).mp hh)
-    have h2 : g * (h * c) * g⁻¹ = g * (c * h) * g⁻¹ := by
-      calc g * (h * c) * g⁻¹ = g * h * g⁻¹ * (g * c * g⁻¹) := by group
-        _ = g * c * g⁻¹ * (g * h * g⁻¹) := h1
-        _ = g * (c * h) * g⁻¹ := by group
-    simpa using h2
-
-theorem le_normalizer_inf_centralizer {Q : Type*} [Group Q] {W P : Subgroup Q}
-    (hP : P ≤ Subgroup.normalizer (W : Set Q)) :
-    P ≤ Subgroup.normalizer ((W ⊓ Subgroup.centralizer (W : Set Q) : Subgroup Q) : Set Q) :=
-  le_normalizer_inf_of_le hP (le_normalizer_centralizer hP)
-
 theorem antidiag_false {Q : Type*} [Group Q] {W W₂ : Subgroup Q} {d x : Q}
     (hcomm : ∀ w ∈ W, ∀ w₂ ∈ W₂, w * w₂ = w₂ * w)
     (hW₂ : W.map (MulAut.conj d).toMonoidHom = W₂)
@@ -256,7 +220,7 @@ theorem exists_isPGroup_inf_not_le {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [h
   have hf'T : (k : Q) * f * (k : Q)⁻¹ ∈ (T₀ : Subgroup H).map H.subtype :=
     ⟨_, hfk, by simp⟩
   have hf'C := (hle ⟨hf'T, hf'W⟩).2
-  exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_centralizer (P := H) le_rfl k.2) f).mpr
+  exact (Subgroup.mem_normalizer_iff.mp (seven_eight_core_mod_le_normalizer_centralizer (Y := H) le_rfl k.2) f).mpr
     hf'C
 
 theorem false_of_fixed {Q : Type*} [Group Q] [Finite Q] {W W₂ Ā T : Subgroup Q} {d : Q}

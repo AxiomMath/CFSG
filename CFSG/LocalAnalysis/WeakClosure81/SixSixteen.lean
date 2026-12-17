@@ -70,7 +70,7 @@ theorem wClos_ne_bot_of_zero {V S : Subgroup G} (hV : IsElemAbelian 2 V)
   intro hb
   apply hW0
   exact le_bot_iff.1 ((SteinbergBS.wClos_le_wClos hV
-    (card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV))
+    (card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV))
     (Nat.zero_le j) hj S) |>.trans (le_of_eq hb))
 
 theorem six_sixteen_of_nc {V M H S X : Subgroup G} (hV : IsElemAbelian 2 V)

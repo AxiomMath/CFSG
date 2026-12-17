@@ -32,7 +32,7 @@ theorem gs0_G0 : ∀ l < 16, ∀ x, (gs0[l]!)[x]! = G0 l x := by
   rw [e, omegaS_S0]
   rfl
 
-theorem stabTreeCheck_k : stabTreeCheck () = true := by
+public theorem stabTreeCheck_k : stabTreeCheck () = true := by
   have hdc : CFSG.KC.Census.canon1 136 16 dInit = true := canon_dInit
   have hinv := stabTreeK_inv ch919ok hdc
   unfold stabTreeCheck
@@ -51,9 +51,6 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.CGT.Foote82.OmegaEight in
-theorem certificate919011 : stabTreeCheck () = true := stabTreeCheck_k
 
 end Certificates
 

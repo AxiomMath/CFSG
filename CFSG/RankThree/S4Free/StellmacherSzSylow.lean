@@ -9,6 +9,8 @@ import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
 import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiModule
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,15 +22,6 @@ namespace CFSG.RankThree.S4Free
 namespace Suzuki
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
-
-private theorem eq_zero_or_eq_one_of_pow_theta (hK : Nat.card K = 2 ^ (2 * a + 1)) {t : K}
-    (ht : t ^ 2 ^ (a + 1) = t) : t = 0 ∨ t = 1 := by
-  obtain ⟨-, -, hθθ, -⟩ := suzuki_frobenius_exponents a K hK
-  have h2 : t ^ 2 = t := by rw [← hθθ t, ht, ht]
-  have : t * (t - 1) = 0 := by rw [mul_sub, mul_one, ← pow_two, h2, sub_self]
-  rcases mul_eq_zero.mp this with h | h
-  · exact Or.inl h
-  · exact Or.inr (sub_eq_zero.mp h)
 
 private theorem exists_ne_zero_ne_one (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
@@ -55,7 +48,7 @@ theorem eq_bot_or_eq_suzukiZ0_or_eq_suzukiU (ha : 1 ≤ a) (hK : Nat.card K = 2 
     intro l u v huv
     rw [← suzukiDElt_conj hK]
     have hl : (suzukiDElt a K l)⁻¹ ∈ normalizer (W : Set (suzukiGroup a K)) :=
-      hWB (mem_sup_right (inv_mem (subset_closure ⟨l, rfl⟩)))
+      hWB (Subgroup.mem_sup_right (inv_mem (subset_closure ⟨l, rfl⟩)))
     have := (mem_normalizer_iff.mp hl _).mp huv
     rwa [inv_inv] at this
   have hZ : ∀ v₀ : K, v₀ ≠ 0 → suzukiSElt a K 0 v₀ ∈ W → suzukiZ0 a K ≤ W := by
@@ -92,7 +85,7 @@ theorem eq_bot_or_eq_suzukiZ0_or_eq_suzukiU (ha : 1 ≤ a) (hK : Nat.card K = 2 
     obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one ha hK
     set c := t * u with hc
     have hy : suzukiSElt a K c 0 ∈ normalizer (W : Set (suzukiGroup a K)) :=
-      hWB (mem_sup_left ((mem_suzukiU_iff hK).mpr ⟨c, 0, rfl⟩))
+      hWB (Subgroup.mem_sup_left ((mem_suzukiU_iff hK).mpr ⟨c, 0, rfl⟩))
     have hconj := (mem_normalizer_iff.mp hy _).mp hxW
     have hcomm := W.mul_mem (W.inv_mem hxW) hconj
     obtain ⟨-, hadd, -⟩ := suzuki_frob_data a hK
@@ -189,17 +182,6 @@ theorem inf_centralizer_eq_comap (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 
     apply φ.injective
     rw [map_mul, map_mul]
     exact h1
-
-theorem sq_mem_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1)) {x : suzukiGroup a K}
-    (hx : x ∈ suzukiU a K) : x ^ 2 ∈ suzukiZ0 a K := by
-  obtain ⟨h2, -⟩ := suzuki_frob_data a hK
-  obtain ⟨u, v, rfl⟩ := (mem_suzukiU_iff hK).mp hx
-  rw [pow_two, suzukiSElt_mul hK, mem_suzukiZ0_iff hK]
-  refine ⟨u ^ 2 ^ (a + 1) * u, ?_⟩
-  rw [suzukiSElt_inj]
-  constructor
-  · linear_combination (-u) * h2
-  · linear_combination (-v) * h2
 
 theorem card_sylow_and_center (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (e : X ≃* suzukiGroup a K) (S : Sylow 2 X) :
@@ -441,36 +423,9 @@ section Helpers
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem card_map_eq_relIndex (f : G →* G') (K : Subgroup G) :
-    Nat.card (K.map f) = f.ker.relIndex K := by
-  rw [← MonoidHom.domRestrict_range]
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange (f.domRestrict K)).toEquiv,
-    MonoidHom.ker_domRestrict]
-  rfl
-
 theorem card_eq_card_map_mul {N : Subgroup G} [N.Normal] {K : Subgroup G} (hNK : N ≤ K) :
     Nat.card K = Nat.card (K.map (QuotientGroup.mk' N)) * Nat.card N := by
   rw [card_map_eq_relIndex, QuotientGroup.ker_mk', ← relIndex_mul_card N K, inf_of_le_left hNK]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {n : G} (hA : n ∈ normalizer (A : Set G))
-    (hB : n ∈ normalizer (B : Set G)) : n ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ m : G, m ∈ normalizer (A : Set G) → m ∈ normalizer (B : Set G) →
-      (A ⊔ B).map (MulAut.conj m).toMonoidHom ≤ A ⊔ B := by
-    intro m hmA hmB
-    rw [Subgroup.map_sup]
-    refine sup_le_sup (fun x hx => ?_) (fun x hx => ?_)
-    · obtain ⟨y, hy, rfl⟩ := hx
-      exact (mem_normalizer_iff.mp hmA y).mp hy
-    · obtain ⟨y, hy, rfl⟩ := hx
-      exact (mem_normalizer_iff.mp hmB y).mp hy
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key n hA hB ⟨x, hx, rfl⟩
-  · intro hx
-    have := key n⁻¹ (inv_mem hA) (inv_mem hB) ⟨_, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 theorem card_abelianization_eq_pow_of_pow_mem [Finite G] {r : ℕ} [Fact r.Prime]
     (hD : ∀ x : G, x ^ r ∈ commutator G) (hZ : center G = commutator G)
@@ -680,7 +635,7 @@ theorem le_or_le_of_mulEquiv_suzukiGroup {H : Type*} [Group H] [Finite H] {Z : S
     set W₁ := W ⊔ Z₀ with hW₁def
     have hW₁S : W₁ ≤ S := sup_le hWS (hZ₀Z.trans hZS)
     have hW₁N : normalizer ((S : Subgroup H) : Set H) ≤ normalizer (W₁ : Set H) := fun n hn =>
-      mem_normalizer_sup (hWN hn) (by rw [normalizer_eq_top_iff.mpr hZ₀n]; exact mem_top n)
+      mem_normalizer_sup' (hWN hn) (by rw [normalizer_eq_top_iff.mpr hZ₀n]; exact mem_top n)
     have hZW₁ : Z ⊓ W₁ = Z₀ := by
       rw [hW₁def, ← Subgroup.inf_sup_assoc_of_le (Subgroup.mul_normal W Z₀) hZ₀Z]
       exact sup_of_le_right hZWZ₀
@@ -713,7 +668,7 @@ theorem le_or_le_of_mulEquiv_suzukiGroup {H : Type*} [Group H] [Finite H] {Z : S
     have hWC : W ≤ C := fun w hw => ⟨hWS hw, fun t ht => by
       have h1 : t * w⁻¹ * t⁻¹ ∈ W := (mem_normalizer_iff.mp (hSW ht) _).mp (W.inv_mem hw)
       rw [commutatorElement_def, show w * t * w⁻¹ * t⁻¹ = w * (t * w⁻¹ * t⁻¹) by group]
-      exact mem_sup_left (W.mul_mem hw h1)⟩
+      exact Subgroup.mem_sup_left (W.mul_mem hw h1)⟩
     have hCN : normalizer ((S : Subgroup H) : Set H) ≤ normalizer (C : Set H) := by
       intro n hn
       have key : ∀ m ∈ normalizer ((S : Subgroup H) : Set H), ∀ c ∈ C, m * c * m⁻¹ ∈ C := by

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Facts
 public import CFSG.GH74.GLS.C3.Layer1.BkP85SpLift
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85Bar
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -61,7 +63,7 @@ theorem Wb_syl : IsSylowOf 2 (imgM M W) ⊤ := by
 theorem card_Wb : Nat.card ↥(imgM M W) = 2 ^ 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [(h.Wb_syl).card_eq, Subgroup.card_top, h.Mb_card]
-  rw [CFSG.GH74.Generic.S45.factorization_604800]
+  rw [factorization_604800]
 
 
 omit h in
@@ -220,10 +222,10 @@ theorem le_M_of_sylow_two_card_two {D M Q W : Subgroup G} (hS : IsSylowOf 2 (W �
     rw [← h1]
     exact P.not_dvd_index
   have hNle : N ≤ pPrimeCore 2 ↥D :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal hNn
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hNn
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hNodd)
   have hKodd : ¬ 2 ∣ Nat.card ↥(pPrimeCoreOf 2 D) := by
-    have hodd := TwoThin.card_pPrimeCoreOf_odd D
+    have hodd := Stage2.Signalizer.L52Two.odd_card_O D
     rw [Nat.odd_iff] at hodd
     omega
   have hKM : pPrimeCoreOf 2 D ≤ M := by
@@ -255,7 +257,7 @@ variable (h : P89Std M W Q v Ebar)
 include h
 
 theorem W_le_normalizer_W0 : W ≤ normalizer (W0 M W Ebar : Set G) := fun w hw =>
-  CFSG.GH74.Generic.S45.EvSpor.mem_normalizer_of_conj_le (h.W0_normal_W w hw)
+  mem_normalizer_of_forall (h.W0_normal_W w hw)
 
 omit [Finite G] h in
 theorem cent_W0_le_normalizer : centralizer (W0 M W Ebar : Set G) ≤ normalizer (W0 M W Ebar : Set G) :=

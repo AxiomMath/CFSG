@@ -57,7 +57,7 @@ include h
 
 theorem le_left : E ≤ X := h.sup_eq ▸ le_sup_left
 
-theorem mem_left : t ∈ X := h.sup_eq ▸ mem_sup_right (mem_zpowers t)
+theorem mem_left : t ∈ X := h.sup_eq ▸ Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem mul_comm_of_mem {x y : G} (hx : x ∈ X) (hy : y ∈ X) : x * y = y * x := by
   have := h.isElementaryAbelian

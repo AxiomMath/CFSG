@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WSimply
 public import CFSG.ClassicalInvolution.WeakCT.Exceptional
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,23 +12,8 @@ namespace CFSG.ClassicalInvolution.Q3.Q3W
 open CFSG.LieType CFSG.LieType.Universal CFSG.Timmesfeld CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.WeakCT
 
-theorem nonempty_ringEquiv_of_card {F G : Type} [Field F] [Finite F] [Field G] [Finite G]
-    (h : Nat.card F = Nat.card G) : Nonempty (F ≃+* G) := by
-  have := Fintype.ofFinite F
-  have := Fintype.ofFinite G
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, h])⟩
-
-theorem card_galoisField_three_one : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 one_ne_zero]
-  norm_num
-
-theorem nonempty_ringEquiv_F3 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    Nonempty (F ≃+* F3) :=
-  nonempty_ringEquiv_of_card (by rw [hF, Nat.card_zmod])
-
 theorem nonempty_ringEquiv_F3_galoisField : Nonempty (F3 ≃+* GaloisField 3 1) :=
-  nonempty_ringEquiv_of_card (by rw [card_galoisField_three_one, Nat.card_zmod])
+  nonempty_ringEquiv_of_card (by rw [Q3Z.natCard_galoisField_three, Nat.card_zmod])
 
 theorem weakCT3_e6 (hadm : StatedLieAdmissible .E6 0 3 1) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 3) {X : Type} [Group X]

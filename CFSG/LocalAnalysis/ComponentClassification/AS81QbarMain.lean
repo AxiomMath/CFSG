@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.Goldschmidt.Final
 import CFSG.Goldschmidt.Steps.IHConseq
 import CFSG.Goldschmidt.Steps.Ind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,11 +40,6 @@ theorem apply_mem_compCentralizer (e : MulAut Y) {g : Y} (hg : g ∈ compCentral
   rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
 
 end CompCentralizer
-
-theorem natCard_map_le {G H : Type*} [Group G] [Group H] (f : G →* H) (K : Subgroup G)
-    [Finite K] : Nat.card (K.map f) ≤ Nat.card K :=
-  Nat.card_le_card_of_surjective (fun x : K => (⟨f x, x, x.2, rfl⟩ : K.map f))
-    (by rintro ⟨_, x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩)
 
 end Qbar
 
@@ -148,7 +145,7 @@ theorem qbarNoComponentOfAction :
   have hASbar : A ≤ Sbar := by
     rw [hSbar]
     exact map_mono hQbPM
-  have hAab : IsMulCommutative A := isMulCommutative_map (isMulCommutative_subgroupOf hQbab M) π
+  have hAab : IsMulCommutative A := isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hQbab M) π
   have hO : goldschmidtOddCore (M ⧸ goldschmidtOddCore M) = ⊥ :=
     goldschmidtOddCore_quotient_eq_bot M
   have hSbarT : (Sbar : Subgroup (M ⧸ goldschmidtOddCore M)) = barOf M Sb := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -28,12 +29,6 @@ structure StdData (G : Type) [Group G] (T L I K : Subgroup G) (m k n j : ℕ) wh
     (∀ (i : Fin j) (b : Fin n), m ≤ b.val → Multiplicative.toAdd (β z) i b = 0) →
       (z : G) ∈ vV T L
 
-
-private theorem neg_eq_self_coG {j n : ℕ} (t : Fin j → Fin n → ZMod 2) : -t = t := by
-  have h : ∀ c : ZMod 2, -c = c := by decide
-  funext i b
-  simp only [Pi.neg_apply]
-  exact h _
 
 section CoG
 
@@ -67,7 +62,7 @@ theorem coG_inv (D : StdData G T L I K m k n j) {x : G} (hx : x ∈ uZero I K) :
   have hxi : x⁻¹ ∈ uZero I K := inv_mem hx
   have e : (⟨x⁻¹, hxi⟩ : ↥(uZero I K)) = (⟨x, hx⟩ : ↥(uZero I K))⁻¹ := rfl
   unfold coG
-  rw [dite_eq_left hxi, dite_eq_left hx, e, map_inv, toAdd_inv, neg_eq_self_coG]
+  rw [dite_eq_left hxi, dite_eq_left hx, e, map_inv, toAdd_inv, tm_neg_eq_self]
 
 theorem coG_injOn (D : StdData G T L I K m k n j) {x y : G} (hx : x ∈ uZero I K)
     (hy : y ∈ uZero I K) (h : coG D x = coG D y) : x = y := by

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec21.HeringFFLRank
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem false_of_elemAbelian_nine_le_centralizer (h3 : localRank 3 G ≤ 3) {L Q
     exact hT3
   have hNL : Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) L : Subgroup G) : Set G) :=
-    SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L
+    normalizer_le_normalizer_map_characteristic L
       (aschbacherSolvableCore 3 ↥L)
   have hPN : P ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) L : Subgroup G) :
       Set G) :=

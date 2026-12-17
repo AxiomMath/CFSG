@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4e
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,19 +59,19 @@ theorem mem_normalizer_R0 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (hT : IsPGroup 2 T)
     set E' := conjugate (E ⊔ h.B) t⁻¹ with hE'
     have hE'N : E' ≤ d.NT T := by
       intro y hy
-      rw [hE', mem_conjugate_iff] at hy
+      rw [hE', SolAltLit.mem_conjugate_iff_conj] at hy
       have := htN _ (hR0N (hEB hy))
       rwa [show t * (t⁻¹ * y * t⁻¹⁻¹) * t⁻¹ = y by group] at this
     have hE'2 : ∀ u ∈ E', u * u = 1 := by
       intro u hu
-      rw [hE', mem_conjugate_iff] at hu
+      rw [hE', SolAltLit.mem_conjugate_iff_conj] at hu
       have := hEB2 _ hu
       calc u * u = t * ((t⁻¹ * u * t⁻¹⁻¹) * (t⁻¹ * u * t⁻¹⁻¹)) * t⁻¹ := by group
         _ = 1 := by rw [this]; group
-    have hE'c : Nat.card E' = 32 := by rw [hE', Eight.card_conjugate_eq, hEBc]
+    have hE'c : Nat.card E' = 32 := by rw [hE', LocalAnalysis.GorensteinLyons.card_conjugate_wc, hEBc]
     have hle := d.E32_le_R0 hq hF hT hR0T hTC hE'N hE'2 hE'c
     apply hle
-    rw [hE', mem_conjugate_iff]
+    rw [hE', SolAltLit.mem_conjugate_iff_conj]
     rwa [show t⁻¹ * (t * e * t⁻¹) * t⁻¹⁻¹ = e by group]
   have hS := d.R0M_le_closure hCF1 hCF2
   have hSne : ∃ y : X, ∃ A : Subgroup X, A ≤ d.R0M ∧ (∀ u ∈ A, u * u = 1) ∧
@@ -81,7 +85,7 @@ theorem mem_normalizer_R0 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (hT : IsPGroup 2 T)
     exact d.z_ne h1
   obtain ⟨-, E₁, hE₁R, hE₁2, hE₁c, -⟩ := hSne
   have hb : t * d.b * t⁻¹ ∈ d.R0 :=
-    hE32 E₁ hE₁R hE₁2 hE₁c _ (mem_sup_right (d.B_eq ▸ mem_zpowers d.b))
+    hE32 E₁ hE₁R hE₁2 hE₁c _ (Subgroup.mem_sup_right (d.B_eq ▸ mem_zpowers d.b))
   have hR0M : ∀ y ∈ d.R0M, t * y * t⁻¹ ∈ d.R0 := by
     have hle : closure {y | ∃ A : Subgroup X, A ≤ d.R0M ∧ (∀ u ∈ A, u * u = 1) ∧
         Nat.card A = 16 ∧ y ∈ A} ≤ d.R0.comap (MulAut.conj t).toMonoidHom := by
@@ -89,7 +93,7 @@ theorem mem_normalizer_R0 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (hT : IsPGroup 2 T)
       rintro y ⟨A, hA, hA2, hAc, hy⟩
       show (MulAut.conj t) y ∈ d.R0
       rw [MulAut.conj_apply]
-      exact hE32 A hA hA2 hAc y (mem_sup_left hy)
+      exact hE32 A hA hA2 hAc y (Subgroup.mem_sup_left hy)
     intro y hy
     have := hle (hS hy)
     rw [mem_comap] at this
@@ -105,7 +109,7 @@ theorem mem_normalizer_R0 (hq : h.IsQ3) (hF : Cat8.Q3Facts) (hT : IsPGroup 2 T)
     · exact hR0M m hm
     · rw [show t * (m * d.b) * t⁻¹ = (t * m * t⁻¹) * (t * d.b * t⁻¹) by group]
       exact mul_mem (hR0M m hm) hb
-  have := Eight.mem_normalizer_of_conj_mem (C := d.R0) (s := t⁻¹) fun c hc => by
+  have := StandardType.mem_normalizer_of_forall_conj_mem (W := d.R0) (g := t⁻¹) fun c hc => by
     rw [inv_inv]
     exact hall c hc
   simpa using inv_mem this
@@ -133,14 +137,14 @@ theorem bz_not_conj_tz (hq : h.IsQ3) (hF : Cat8.Q3Facts) (w : X) :
     have hP'2 : IsPGroup 2 ↥(conjugate P (w * c⁻¹)⁻¹) := hP2.map _
     have h1 := card_le_card_sylow (hP'2.comap_subtype (K := C)) T₀
     rw [← card_map_of_injective C.subtype_injective, map_comap_eq, range_subtype,
-      inf_eq_right.mpr hP', Eight.card_conjugate_eq, hPc] at h1
+      inf_eq_right.mpr hP', LocalAnalysis.GorensteinLyons.card_conjugate_wc, hPc] at h1
     rw [hTdef, card_map_of_injective C.subtype_injective]
     exact h1
   have hN := d.card_N_le hq hF hT2 hR0T hTC
   have hne : d.NT T ≠ T := fun h1 => by
     rw [h1] at hN
     omega
-  obtain ⟨t, htT, htN, htn⟩ := Eight.exists_mem_normalizer_not_mem hT2 inf_le_left hne
+  obtain ⟨t, htT, htN, htn⟩ := b6s_exists_normalizing hT2 inf_le_left hne
   exact htN ⟨htT, d.mem_normalizer_R0 hq hF hT2 hR0T hTC htn⟩
 
 theorem not_fused (hq : h.IsQ3) (hF : Cat8.Q3Facts) (w : X) :

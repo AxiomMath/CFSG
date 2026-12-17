@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixSixteen
 public import CFSG.Quasithin.Background.E1SolvProduct
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusTools
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -75,7 +77,7 @@ theorem exists_mul_of_sup {V X S K : Subgroup G} {p : ℕ}
   have hSD : S ≤ Subgroup.normalizer (D : Set G) := by
     rw [hDdef]
     exact A1a.le_normalizer_inf (hS_K.trans Subgroup.le_normalizer)
-      (A1a.le_normalizer_centralizer hSc)
+      (le_normalizer_centralizer_of hSc)
   have hS_N : S ≤ N := by
     rw [hNdef]
     exact fun s hs => ⟨hS_K hs, hSw hs⟩
@@ -100,15 +102,6 @@ theorem exists_mul_of_sup {V X S K : Subgroup G} {p : ℕ}
   refine ⟨d, ?_, n, ?_, hdn.symm⟩
   · simpa [hDdef] using hd
   · simpa [hNdef] using hn
-
-omit [Finite G] in
-theorem isPGroup_of_pow_eq_one {p : ℕ} {X : Subgroup G} (hexp : ∀ x ∈ X, x ^ p = 1) :
-    IsPGroup p X :=
-  IsPGroup.of_exponent_dvd_pow (n := 1)
-    (by
-      rw [pow_one]
-      exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr
-        (fun x : ↥X => Subtype.ext (by simpa using hexp x x.2)))
 
 theorem isPretransitive_of_coprime_index {D Ω : Type*} [Group D] [Finite D] [MulAction D Ω]
     [Finite Ω] (P : Subgroup D) (htrans : IsPretransitive D Ω)
@@ -192,7 +185,7 @@ theorem relIndex_inf_dvd_card_of_mul_comm {X S D K : Subgroup G} {p : ℕ}
   have hSK : S ≤ K := by rw [hKXS]; exact le_sup_right
   have hKmul : (K : Set G) = (X : Set G) * (S : Set G) := by
     rw [hKXS]
-    exact CFSG.ABGTheoremB.TotallyInverted.Omnibus.coe_sup_of_mul_comm hperm
+    exact coe_sup_of_mul_comm hperm
   have hdisj : X ⊓ S = ⊥ := by
     have hd := IsPGroup.disjoint_of_ne p 2 hp2 X S hXp hS2
     rwa [disjoint_iff] at hd
@@ -302,7 +295,7 @@ theorem six_sixteen_A {X S K D W : Subgroup G} {p : ℕ}
   have hSK : S ≤ K := by rw [hKXS]; exact le_sup_right
   have hKmul : (K : Set G) = (X : Set G) * (S : Set G) := by
     rw [hKXS]
-    exact CFSG.ABGTheoremB.TotallyInverted.Omnibus.coe_sup_of_mul_comm hperm
+    exact coe_sup_of_mul_comm hperm
   have hstab : ∀ g : G, g • W = W ↔ g ∈ Subgroup.normalizer (W : Set G) := by
     intro g
     change W.map (MulAut.conj g).toMonoidHom = W ↔ g ∈ Subgroup.normalizer (W : Set G)
@@ -411,7 +404,7 @@ theorem exists_mul_of_isPGroup {V X S : Subgroup G} {p : ℕ}
     Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_cClos (V := V) (i := i + 1) S)
   have hSD : S ≤ Subgroup.normalizer
       ↑((X ⊔ S) ⊓ Subgroup.centralizer (E3.cClos V (i + 1) S : Set G)) :=
-    A1a.le_normalizer_inf (hS_K.trans Subgroup.le_normalizer) (A1a.le_normalizer_centralizer hSc)
+    A1a.le_normalizer_inf (hS_K.trans Subgroup.le_normalizer) (le_normalizer_centralizer_of hSc)
   have hSW : S ≤ Subgroup.normalizer (E3.wClos V i S : Set G) :=
     Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_wClos (V := V) (i := i) S)
   have hA := six_sixteen_A (X := X) (S := S) (K := X ⊔ S)
@@ -429,7 +422,7 @@ theorem six_sixteen_one_i_uncond {V M H S X : Subgroup G} (hV : IsElemAbelian 2 
     (hperm : (X : Set G) * (S : Set G) = (S : Set G) * (X : Set G))
     (hUY : ∀ Y : Subgroup G, Y ≤ X → ¬ IsCyclic Y → InCalU M Y) :
     H ≤ M := by
-  have hXp : IsPGroup p X := isPGroup_of_pow_eq_one hexp
+  have hXp : IsPGroup p X := BrauerLinearThree.isPGroup_of_forall_pow hexp
   refine six_sixteen_one_i hV hM hS hk hH hW0 hgt hp hXM hexp hbig hUY ?_
   intro i hi x hx
   exact exists_mul_of_isPGroup (V := V) (X := X) (S := S) (p := p)
@@ -458,7 +451,7 @@ theorem six_sixteen_two_uncond {V M H S X : Subgroup G} (hV : IsElemAbelian 2 V)
     (hperm : (X : Set G) * (S : Set G) = (S : Set G) * (X : Set G))
     (hUY : ∀ Y : Subgroup G, Y ≤ X → ¬ IsCyclic Y → InCalU M Y) :
     H ≤ M := by
-  have hXp : IsPGroup p X := isPGroup_of_pow_eq_one hexp
+  have hXp : IsPGroup p X := BrauerLinearThree.isPGroup_of_forall_pow hexp
   refine six_sixteen_two hV hM hS hk hH hW0 hgt hp hXM hXnc hexp hUY ?_
   intro i hi x hx
   exact exists_mul_of_isPGroup (V := V) (X := X) (S := S) (p := p)

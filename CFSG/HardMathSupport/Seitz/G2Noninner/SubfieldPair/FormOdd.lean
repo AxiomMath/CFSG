@@ -259,10 +259,10 @@ theorem jFormO_hVec_left (i : Fin (Tag.rank .G2)) (x : RootModule .G2 K) :
       (cartO i e0 : K) * x (Sum.inl e0) + (cartO i e1 : K) * x (Sum.inl e1) := by
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, hx, hy, Finsupp.add_apply, Finsupp.add_apply]; ring
+  | add x y hx hy => rw [map_add, hx, hy, add_apply, add_apply]; ring
   | single b r =>
     rw [← Finsupp.smul_single_one b r, map_smul]
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     have : hVec .G2 K i = Finsupp.single (Sum.inl i : Label .G2) 1 := rfl
     rw [this, jFormO_single]
     rcases b with j' | δ

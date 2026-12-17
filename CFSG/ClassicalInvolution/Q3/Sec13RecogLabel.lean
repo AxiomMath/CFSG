@@ -7,6 +7,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf2ConjE64
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf3Conj
 public import CFSG.ClassicalInvolution.Q3.AE.E64
 public import CFSG.ClassicalInvolution.Q3.TL4D1Facts
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -18,15 +19,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem labMapConjSub {M : Type*} [Group M] (φ : G →* M) (g : G) (K : Subgroup G) :
-    (conjSub g K).map φ = conjSub (φ g) (K.map φ) := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv, mul_assoc]
-
-omit [Finite G] in
 private theorem labMapSubgroupOf {M : Type*} [Group M] {L K : Subgroup G} (hLK : L ≤ K)
     (φ : G →* M) : (L.subgroupOf K).map (φ.comp K.subtype) = L.map φ := by
   rw [← Subgroup.map_map, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hLK]
@@ -36,25 +28,11 @@ private theorem labRangeComp {M : Type*} [Group M] {Ω : Set (Subgroup G)}
     (hgen : pSpan Ω = ⊤) (φ : G →* M) : (φ.comp (pSpan Ω).subtype).range = φ.range := by
   rw [MonoidHom.range_comp, Subgroup.range_subtype, hgen, ← MonoidHom.range_eq_map]
 
-private theorem labComplMap {n : ℕ} (e : Equiv.Perm (Fin n)) (s : Finset (Fin n)) :
-    (sᶜ).map e.toEmbedding = (s.map e.toEmbedding)ᶜ := by
-  ext x
-  simp only [Finset.mem_map, Finset.mem_compl, Equiv.coe_toEmbedding]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ ⟨z, hz, hzy⟩
-    exact hy (e.injective hzy ▸ hz)
-  · intro hx
-    exact ⟨e.symm x, fun h => hx ⟨e.symm x, h, by simp⟩, by simp⟩
-
-private theorem labCardCompl : ∀ ℓ ∈ AE.fanoLines, ℓᶜ.card = 4 := by decide +kernel
-
-private theorem labCardPlane : ∀ β ∈ AE.affinePlanes, β.card = 4 := by decide +kernel
-
 private theorem labE64Card : ∀ α ∈ AE.e64Sets, α.card = 4 := by
   rintro α ⟨ℓ, hℓ, rfl⟩
-  exact labCardCompl ℓ hℓ
+  exact AE.fanoLines_compl_card ℓ hℓ
 
-private theorem labE29Card : ∀ α ∈ AE.e29Sets, α.card = 4 := fun α hα => labCardPlane α hα
+private theorem labE29Card : ∀ α ∈ AE.e29Sets, α.card = 4 := fun α hα => dewh_card_affinePlane α hα
 
 private theorem labExistsNotMem {n : ℕ} (hn : 5 ≤ n) {β : Finset (Fin n)} (hβ : β.card = 4) :
     ∃ j : Fin n, j ∉ β := by
@@ -106,7 +84,7 @@ private theorem labE64Trans :
   obtain ⟨t', -, ht1', ht2', -⟩ := PhilipHall.Frame.TwinThinPf.perm_target ℓ' hℓ'
   have hm : PhilipHall.Frame.TwinThinPf.pc t.1 ∈ AE.l32 := ht2
   have hm' : PhilipHall.Frame.TwinThinPf.pc t'.1 ∈ AE.l32 := ht2'
-  exact labMapEq PhilipHall.Frame.TwinThinPf.α0_card (labCardCompl ℓ hℓ) (labCardCompl ℓ' hℓ')
+  exact labMapEq PhilipHall.Frame.TwinThinPf.α0_card (AE.fanoLines_compl_card ℓ hℓ) (AE.fanoLines_compl_card ℓ' hℓ')
     hm hm' ht1 ht1'
 
 private theorem labE29Trans :
@@ -116,15 +94,15 @@ private theorem labE29Trans :
   obtain ⟨t', -, ht1', -, ht2', -⟩ := PhilipHall.Frame.TwinThinPf.P3.perm_target8 β hβ
   have hm : PhilipHall.Frame.TwinThinPf.pc t ∈ AE.agl32 := ht2
   have hm' : PhilipHall.Frame.TwinThinPf.pc t' ∈ AE.agl32 := ht2'
-  exact labMapEq PhilipHall.Frame.TwinThinPf.P3.α0_card (labCardPlane α hα)
-    (labCardPlane β hβ) hm hm' ht1 ht1'
+  exact labMapEq PhilipHall.Frame.TwinThinPf.P3.α0_card (dewh_card_affinePlane α hα)
+    (dewh_card_affinePlane β hβ) hm hm' ht1 ht1'
 
 private theorem labE64Closure :
     ∀ α ∈ AE.e64Sets, ∀ s ∈ AE.l32, α.map s.toEmbedding ∈ AE.e64Sets := by
   rintro α ⟨ℓ, hℓ, rfl⟩ s hs
   have hs' : ∀ r ∈ AE.fanoLines, r.map s.toEmbedding ∈ AE.fanoLines ∧
       r.map s⁻¹.toEmbedding ∈ AE.fanoLines := hs
-  exact ⟨ℓ.map s.toEmbedding, (hs' ℓ hℓ).1, labComplMap s ℓ⟩
+  exact ⟨ℓ.map s.toEmbedding, (hs' ℓ hℓ).1, map_compl_perm s ℓ⟩
 
 private theorem labE29Closure :
     ∀ α ∈ AE.e29Sets, ∀ s ∈ AE.agl32, α.map s.toEmbedding ∈ AE.e29Sets := by
@@ -171,7 +149,7 @@ private theorem labLabels {Ω : Set (Subgroup G)}
     have hwA : w.perm ∈ A := hw.2
     obtain ⟨c, hc⟩ := AE.exists_conj_memBar_map w α (h𝒜 α hα) b
     refine ⟨α.map w.perm.toEmbedding, hcl α hα w.perm hwA, h𝒜 _ (hcl α hα w.perm hwA), c, ?_⟩
-    rw [hlab L hL, ← hg, labMapConjSub, hKφ, ← hwg]
+    rw [hlab L hL, ← hg, RouteD.map_conjSub_hom, hKφ, ← hwg]
     exact hc
   ·
     intro β hβ hβcard c
@@ -204,7 +182,7 @@ private theorem labLabels {Ω : Set (Subgroup G)}
     rw [← hrange, MonoidHom.mem_range] at hmw
     obtain ⟨g', hg'⟩ := hmw
     refine ⟨conjSub g' K, hinv g' K hK, ?_⟩
-    rw [hlab _ (hinv g' K hK), labMapConjSub, hg', hKφ, hwc]
+    rw [hlab _ (hinv g' K hK), RouteD.map_conjSub_hom, hg', hKφ, hwc]
 
 omit [Finite G] in
 theorem nonempty_aeIdent_of_hom {Ω : Set (Subgroup G)}

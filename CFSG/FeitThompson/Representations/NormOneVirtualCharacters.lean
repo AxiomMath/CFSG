@@ -2,6 +2,7 @@ module
 
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 public import CFSG.FeitThompson.Representations.UnitInnerProductSignedPair
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -56,13 +57,6 @@ theorem mem_Irr_or_neg_mem_Irr_of_mem_span_Irr_of_cfInner_self_eq_one [Fintype G
     f ∈ Irr G ∨ -f ∈ Irr G :=
   mem_signedIrr.1 (mem_signedIrr_of_mem_span_Irr_of_cfInner_self_eq_one hf hf1)
 
-private theorem eq_of_mul_conj_eq_one' {ε δ : ℂ} (hδ : δ = 1 ∨ δ = -1) (h : ε * conj δ = 1) :
-    ε = δ := by
-  rcases hδ with rfl | rfl
-  · simpa using h
-  · have h' : -ε = 1 := by simpa using h
-    linear_combination -h'
-
 theorem sign_smul_Irr_inj [Finite G] {ε δ : ℂ} (hδ : δ = 1 ∨ δ = -1) {χ ψ : G → ℂ}
     (hχ : χ ∈ Irr G) (hψ : ψ ∈ Irr G) (h : ε • χ = δ • ψ) : ε = δ ∧ χ = ψ := by
   classical
@@ -74,7 +68,7 @@ theorem sign_smul_Irr_inj [Finite G] {ε δ : ℂ} (hδ : δ = 1 ∨ δ = -1) {�
   by_cases hχψ : χ = ψ
   · subst hχψ
     rw [ite_eq_left rfl] at hcf
-    exact ⟨eq_of_mul_conj_eq_one' hδ hcf, rfl⟩
+    exact ⟨eq_of_mul_conj_eq_one hδ hcf, rfl⟩
   · rw [ite_eq_right hχψ] at hcf
     exact absurd hcf (by norm_num)
 

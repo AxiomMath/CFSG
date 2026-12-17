@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.SLTransvectionComm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -31,15 +32,11 @@ theorem eq_of_sact {g h : SL(n, F)} (hgh : ∀ x, sact g x = sact h x) : g = h :
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  simpa [Matrix.toLin'_apply, sact] using hgh x
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, sact] using hgh x
 
 theorem sact_pow_succ (g : SL(n, F)) (k : ℕ) (x : Fin n → F) :
     sact (g ^ (k + 1)) x = sact g (sact (g ^ k) x) := by
   rw [pow_succ', sact_mul]
-
-theorem vec_add_self [CharP F 2] (v : Fin n → F) : v + v = 0 := by
-  ext i
-  simp [CharTwo.add_self_eq_zero]
 
 section Data
 
@@ -87,7 +84,7 @@ theorem mul_pow_four_eq_one [CharP F 2] (hfv₁ : f₁ v₁ = 0) (hfv₂ : f₂ 
     simp
   have hsq : ∀ y, sact ((u₁ * u₂) * (u₁ * u₂)) y = y + N (N y) := by
     intro y
-    have h := vec_add_self (N y)
+    have h := add_self_of_char_two (N y)
     rw [sact_mul, hw y, hw (y + N y), hNadd y (N y)]
     calc y + N y + (N y + N (N y)) = y + (N y + N y) + N (N y) := by abel
       _ = y + N (N y) := by rw [h, add_zero]
@@ -97,7 +94,7 @@ theorem mul_pow_four_eq_one [CharP F 2] (hfv₁ : f₁ v₁ = 0) (hfv₂ : f₂ 
   intro y
   rw [e, sact_mul, hsq y, hsq (y + N (N y)), sact_one, hNadd y (N (N y)),
     hNadd (N y) (N (N (N y))), hN3 y, hN0, add_zero]
-  have h := vec_add_self (N (N y))
+  have h := add_self_of_char_two (N (N y))
   calc y + N (N y) + N (N y) = y + (N (N y) + N (N y)) := by abel
     _ = y := by rw [h, add_zero]
 
@@ -108,7 +105,7 @@ theorem mul_self_eq_one_of_transvection [CharP F 2] {u : SL(n, F)} {f : Module.D
   rw [sact_mul, hu x, hu (x + f x • v), sact_one]
   simp only [map_add, map_smul, hfv, add_zero, smul_eq_mul, mul_zero]
   calc x + f x • v + f x • v = x + (f x • v + f x • v) := by abel
-    _ = x := by rw [vec_add_self, add_zero]
+    _ = x := by rw [add_self_of_char_two, add_zero]
 
 theorem fix_of_commute_transvection [CharP F 2] {ζ u : SL(n, F)}
     {f : Module.Dual F (Fin n → F)} {v : Fin n → F} (hu : ∀ x, sact u x = x + f x • v)

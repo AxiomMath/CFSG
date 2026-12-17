@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432L2List
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432L2Outer
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
 
 public section
 
@@ -35,7 +36,7 @@ theorem goodRow_psl2 (F : Type) [Field F] [Finite F] : GoodRow (PSL2 F) := by
       exact listRow_psl2_of_char_three (nine_le_card_of_char_three h4)
     · exact listRow_psl2_of_char_ne_three h3 h4
   · have h1 : 1 < Nat.card F := Finite.one_lt_card
-    have hc := card_psl2_mul_gcd F
+    have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd F
     have hF : Nat.card F = 2 ∨ Nat.card F = 3 := by omega
     rcases hF with hF | hF
     · rw [hF] at hc

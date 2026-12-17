@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf53Sec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf51Comm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf52Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,14 +28,6 @@ open CFSG.ClassicalInvolution.Balance.Bootstrap (trivialOnQuot)
 section Normal
 
 variable {Y : Type} [Group Y]
-
-theorem mem_normalizer_of_conj' {H : Subgroup Y} {x : Y} (h1 : ∀ y ∈ H, x * y * x⁻¹ ∈ H)
-    (h2 : ∀ y ∈ H, x⁻¹ * y * x ∈ H) : x ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => h1 h hh, fun hh => ?_⟩
-  have := h2 _ hh
-  simpa [mul_assoc] using this
 
 @[expose] def stabFam (V : Set (Subgroup Y)) : Subgroup Y :=
   ⨅ J ∈ V, Subgroup.normalizer (J : Set Y)
@@ -69,16 +64,6 @@ theorem normalizer_stab {V : Set (Subgroup Y)} {t : Y}
   exact mem_normalizer_of_conj' (key c hc) (fun y hy => by
     simpa using key c⁻¹ (Subgroup.inv_mem _ hc) y hy)
 
-theorem conj_mem_centralizer {J : Subgroup Y} {h x : Y} (hh : h ∈ Subgroup.normalizer (J : Set Y))
-    (hx : x ∈ Subgroup.centralizer (J : Set Y)) : h * x * h⁻¹ ∈ Subgroup.centralizer (J : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro j hj
-  have h1 : h⁻¹ * j * h ∈ J := (mem_conj_iff_of_mem_normalizer hh j).mpr hj
-  have h2 := Subgroup.mem_centralizer_iff.mp hx _ h1
-  calc j * (h * x * h⁻¹) = h * ((h⁻¹ * j * h) * x) * h⁻¹ := by group
-    _ = h * (x * (h⁻¹ * j * h)) * h⁻¹ := by rw [h2]
-    _ = h * x * h⁻¹ * j := by group
-
 end Normal
 
 section Pair
@@ -108,7 +93,7 @@ theorem odd_centralizes_twin {K K' : Subgroup Y} {t u₁ u₂ m : Y} {N : ℕ}
     ∀ y ∈ K, m * y = y * m := by
   have hK8 : Nat.card ↥K = 8 := by
     obtain ⟨q⟩ := hq8
-    rw [Nat.card_congr q.toEquiv, Pf51Comm.quaternion_card]
+    rw [Nat.card_congr q.toEquiv, card_quaternion_two]
   have hu₁' : m * u₁ * m⁻¹ ∈ K := by
     have := (Subgroup.mem_normalizer_iff.mp hmK u₁).mp hu₁
     exact this
@@ -337,7 +322,7 @@ theorem lift_isClassicalMember3
   classical
   have hΩ := d.hyp
   have hMle : M ≤ Subgroup.centralizer ({t} : Set Y) ⊓ Subgroup.centralizer ({u₁ * u₂} : Set Y) :=
-    isSubnormal_le hM.subnormal
+    IsSubnormal.le hM.subnormal
   have hq8K := hq8 K d.mem
   have hq8K' := hq8 K' d.hK'.1
   have hq8K₃ := hq8 K₃ d.hK₃.1
@@ -428,7 +413,7 @@ theorem lift_isClassicalMember3
       _ = u₁ * (u₂ * x) := by rw [h2]
       _ = (u₁ * u₂) * x := by group
   have hsubR : IsSubnormal M R :=
-    Q3T6B.isSubnormal_of_le_of_le hM.subnormal hRle hMR
+    Q3T6X.isSubnormal_of_le_of_le' hM.subnormal hRle hMR
   have hT₀T : T₀ ≤ Subgroup.centralizer ({t} : Set Y) := inf_le_right
   have hT₀norm : (T₀.subgroupOf (Subgroup.centralizer ({t} : Set Y))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hT₀T).mpr (normalizer_stab hVinv)
@@ -437,7 +422,7 @@ theorem lift_isClassicalMember3
     intro h hh x hx
     have hhN : ∀ J : Subgroup Y, h ∈ Subgroup.normalizer (J : Set Y) →
         ∀ x ∈ Subgroup.centralizer (J : Set Y), h * x * h⁻¹ ∈ Subgroup.centralizer (J : Set Y) :=
-      fun J hJ x hx => conj_mem_centralizer hJ hx
+      fun J hJ x hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hJ hx
     have hhS : ∀ J ∈ V, h ∈ Subgroup.normalizer (J : Set Y) := fun J hJ => mem_stabFam.mp hh.1 J hJ
     have hKV : K ∈ V := ⟨d.mem, t, d.hz, d.hz⟩
     have hK'V : K' ∈ V := d.hK'
@@ -451,8 +436,8 @@ theorem lift_isClassicalMember3
       mem_normalizer_of_conj' (hRkey h hh) (fun y hy => by
         simpa using hRkey h⁻¹ (T₀.inv_mem hh) y hy)
   have hRT : IsSubnormal R (Subgroup.centralizer ({t} : Set Y)) :=
-    IsSubnormal.step hRT₀ hRnorm (isSubnormal_of_normal_subgroupOf hT₀T hT₀norm)
-  exact ⟨hM.orderOf_eq_two, hM.mem, isSubnormal_trans hsubR hRT, hM.nonempty_equiv⟩
+    IsSubnormal.step hRT₀ hRnorm (Quasithin.A3.subnormal_of_normal hT₀T hT₀norm)
+  exact ⟨hM.orderOf_eq_two, hM.mem, IsSubnormal.trans hsubR hRT, hM.nonempty_equiv⟩
 
 end Main
 

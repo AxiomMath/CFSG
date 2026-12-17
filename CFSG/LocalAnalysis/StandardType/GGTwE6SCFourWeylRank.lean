@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeChar
 public import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourWeylGram
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,10 +86,6 @@ private theorem mem_of_mem_pairsOf {α : Type} {x y : α} :
     · obtain ⟨h1, h2⟩ := mem_of_mem_pairsOf h
       exact ⟨List.mem_cons_of_mem _ h1, List.mem_cons_of_mem _ h2⟩
 
-private theorem natCast_ne_zero_of_lt {n : ℕ} (h3 : n < 3) (h0 : n ≠ 0) :
-    ((n : ℕ) : ZMod 3) ≠ 0 := by
-  interval_cases n <;> first | exact absurd rfl h0 | decide
-
 theorem prune_eq_false_of_card {V : Finset (Fin Tag.E6.rank → ZMod 3)} (hV : 27 < V.card)
     {olds : List (ℕ × ℕ)} {v : ℕ × ℕ} (ho : ∀ p ∈ olds, OrthRow V p.1 p.2)
     (hv : OrthRow V v.1 v.2) : prune olds v = false := by
@@ -114,7 +111,7 @@ theorem prune_eq_false_of_card {V : Finset (Fin Tag.E6.rank → ZMod 3)} (hV : 2
     let c : Fin 3 → Fin Tag.E6.rank := ![⟨cc.1, hc6.1⟩, ⟨cc.2, hc6.2⟩, ⟨c3, hc3⟩]
     have hdet0 : (Matrix.of fun r s => ((dv (w r).1 (w r).2 (c s) : ℕ) : ZMod 3)).det ≠ 0 := by
       rw [← det3N_cast w c]
-      exact natCast_ne_zero_of_lt (Nat.mod_lt _ (by decide)) hne
+      exact natCast_ne_zero_three (Nat.mod_lt _ (by decide)) hne
     have hcard := card_le_of_det (P := fun r k => ((dv (w r).1 (w r).2 k : ℕ) : ZMod 3)) c hdet0
       (V := V) fun b hb r => by
         fin_cases r

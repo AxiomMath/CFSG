@@ -5,13 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDNbr6Defs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrEsu
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrU6
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrUnit
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 public import Certificates.Certificate10015
-public import Certificates.Certificate10016
 public import Certificates.Certificate10017
 public import Certificates.Certificate10018
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSLieEsuAux
@@ -120,7 +115,7 @@ theorem qtwoDNbr6_esu_or (hC : GGSecFiveNSCornerInput) {B Bs : Subgroup G} {x : 
     have hm4 : m' = 4 := by omega
     subst hm4
     have hKd : LieModel (↥X ⧸ Subgroup.center ↥X) .PSU 4 2 1 :=
-      qtwoDNbr_lieModel_of_su hK (le_refl 4) le_rfl θ
+      qTwoNbrLabel_lieModel_of_su hK (le_refl 4) le_rfl θ
     have hxB : x ∈ B := hconf.1.2.2.2.2.2.2.1.2.1
     have hxBs : x ∈ Bs := hconf.2.1.1 hxB
     have hx3 : x ^ 3 = 1 := hconf.2.1.2.1.2 x hxBs

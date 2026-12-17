@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.InputsSec15
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -99,41 +102,6 @@ theorem IsStronglyPEmbedded.normalizer_le [Fact p.Prime] (hY : IsStronglyPEmbedd
 
 namespace StrongP
 
-theorem centralizer_singleton_le_normalizer_zpowers (x : H) :
-    Subgroup.centralizer ({x} : Set H) ≤ Subgroup.normalizer (Subgroup.zpowers x : Set H) := by
-  intro c hc
-  have hc' : c ∈ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup H) : Set H) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    exact hc
-  have hinv : c⁻¹ ∈ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup H) : Set H) :=
-    inv_mem hc'
-  have hcomm : ∀ z ∈ Subgroup.zpowers x, c * z * c⁻¹ = z := fun z hz => by
-    rw [← Subgroup.mem_centralizer_iff.mp hc' z hz]
-    simp
-  have hcomm' : ∀ z ∈ Subgroup.zpowers x, c⁻¹ * z * c = z := fun z hz => by
-    have := Subgroup.mem_centralizer_iff.mp hinv z hz
-    simpa using (by rw [← this]; simp : c⁻¹ * z * c⁻¹⁻¹ = z)
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hcomm y hy]
-    exact hy
-  · intro hy
-    have h1 := hcomm' _ hy
-    have h2 : c⁻¹ * (c * y * c⁻¹) * c = y := by group
-    rw [h2] at h1
-    rw [h1]
-    exact hy
-
-theorem isPGroup_zpowers_of_pow_eq_one {x : H} (hxp : x ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
-
 end StrongP
 
 theorem IsStronglyPEmbedded.centralizer_le [Fact p.Prime] (hY : IsStronglyPEmbedded p Y) {x : H}
@@ -142,8 +110,8 @@ theorem IsStronglyPEmbedded.centralizer_le [Fact p.Prime] (hY : IsStronglyPEmbed
   have hU : Subgroup.zpowers x ≠ ⊥ := by
     rw [Ne, Subgroup.zpowers_eq_bot]
     exact hx1
-  exact (centralizer_singleton_le_normalizer_zpowers x).trans
-    (hY.normalizer_le hU (isPGroup_zpowers_of_pow_eq_one hxp) (Subgroup.zpowers_le.mpr hxY))
+  exact (ggSix_centralizer_le_normalizer_zpowers x).trans
+    (hY.normalizer_le hU (isPGroup_zpowers_four hxp) (Subgroup.zpowers_le.mpr hxY))
 
 theorem IsStronglyPEmbedded.not_dvd_card_of_normal_le (hY : IsStronglyPEmbedded p Y)
     {S : Subgroup H} [S.Normal] (hSY : S ≤ Y) : ¬ p ∣ Nat.card S := by
@@ -203,7 +171,7 @@ theorem IsStronglyPEmbedded.exists_isSylowOf_le [Fact p.Prime] (hY : IsStronglyP
     rw [this, orderOf_one] at hx
     exact (Fact.out : p.Prime).one_lt.ne hx
   have hmod := hY.index_modEq (Q := Subgroup.zpowers (x : H))
-    (by rw [Ne, Subgroup.zpowers_eq_bot]; exact hx1) (isPGroup_zpowers_of_pow_eq_one hxp)
+    (by rw [Ne, Subgroup.zpowers_eq_bot]; exact hx1) (isPGroup_zpowers_four hxp)
     (Subgroup.zpowers_le.mpr x.2)
   have hnd : ¬ p ∣ Y.index := by
     intro hd

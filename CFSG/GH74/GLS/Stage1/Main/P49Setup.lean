@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Main.P49Ctx
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Final46
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Glue1
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Rest2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem setup9_of_ctx49 (hc : Closed49) (h : Ctx49 G z S K F U x y) :
       by_cases he1 : e = 1
       · exact Or.inl he1
       · exact Or.inr (hcon e he he1)
-    have h1 := B.card_subgroup_le_finset U _ hsub
+    have h1 := card_subgroup_le_finset U _ hsub
     have h2 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
     have h3 := hU4'.2
     omega

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bData
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,15 +15,6 @@ open Subgroup CFSG.Sporadic.Schreier.Tits CFSG.LocalAnalysis.EvenBN.Tits CFSG.Op
 section RkAbs
 
 open commutatorElement
-
-private theorem p6b_eq_one_or_eq_of_mem_zpowers {Γ : Type*} [Group Γ] {s : Γ} (hs : s * s = 1)
-    {g : Γ} (hg : g ∈ zpowers s) : g = 1 ∨ g = s := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hs, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hs, one_zpow, one_mul]
 
 variable {V : Type*} [CommGroup V] [Fact (∀ a : V, a * a = 1)]
 variable (Z : Subgroup V) (B : Subgroup (MulAut V)) (hB : ∀ σ ∈ B, Z.map (σ : V →* V) = Z)
@@ -56,7 +49,7 @@ theorem two_pow_rk_quotRep (hι : Function.Injective ι) (σ : ↥B) {s : Γ} (h
     · rintro _ ⟨v, hv, rfl⟩
       obtain ⟨w, z, hz, rfl⟩ := hmem' v hv
       rw [map_mul]
-      refine mul_mem (mem_sup_left ?_) (mem_sup_right (Subgroup.mem_map_of_mem ι hz))
+      refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right (Subgroup.mem_map_of_mem ι hz))
       have e : ι ((σ : MulAut V) w * w⁻¹) = ⁅ι w, s⁆⁻¹ := by
         rw [map_mul, map_inv, hσ, commutatorElement_def]
         group
@@ -65,7 +58,7 @@ theorem two_pow_rk_quotRep (hι : Function.Injective ι) (σ : ↥B) {s : Γ} (h
     · refine sup_le ?_ (Subgroup.map_mono (le_liftAdd Z U))
       rw [commutator_le]
       rintro _ ⟨u, rfl⟩ g hg
-      rcases p6b_eq_one_or_eq_of_mem_zpowers hs hg with rfl | rfl
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hs hg with rfl | rfl
       · simp
       · refine ⟨((σ : MulAut V) u * u⁻¹)⁻¹, inv_mem (hmem u), ?_⟩
         rw [map_inv, map_mul, map_inv, hσ, commutatorElement_def]

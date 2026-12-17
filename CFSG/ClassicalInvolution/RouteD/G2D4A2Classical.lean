@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.RouteD.TypeCBlock
 public import CFSG.ClassicalInvolution.Balance.GoodDataBasic
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4Klein
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Model
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -17,31 +20,6 @@ open scoped commutatorElement
 section Group
 
 variable {Y : Type*} [Group Y]
-
-theorem centralizes_of_commutator_central {M : Subgroup Y} (hM : ⁅M, M⁆ = M) {h : Y}
-    (hc : ∀ m ∈ M, ⁅h, m⁆ ∈ Subgroup.center Y) : ∀ m ∈ M, h * m = m * h := by
-  have hle : M ≤ Subgroup.centralizer ({h} : Set Y) := by
-    rw [← hM]
-    refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
-    have hcx : ∀ g : Y, g * ⁅h, x⁆ = ⁅h, x⁆ * g := Subgroup.mem_center_iff.mp (hc x hx)
-    have hcy : ∀ g : Y, g * ⁅h, y⁆ = ⁅h, y⁆ * g := Subgroup.mem_center_iff.mp (hc y hy)
-    have hux : h * x * h⁻¹ = x * ⁅h, x⁆ := by
-      rw [hcx x, commutatorElement_def]
-      group
-    have huy : h * y * h⁻¹ = y * ⁅h, y⁆ := by
-      rw [hcy y, commutatorElement_def]
-      group
-    have key : h * ⁅x, y⁆ * h⁻¹ = ⁅x, y⁆ := by
-      calc h * ⁅x, y⁆ * h⁻¹ = ⁅h * x * h⁻¹, h * y * h⁻¹⁆ := by
-            simp only [commutatorElement_def]
-            group
-        _ = ⁅x * ⁅h, x⁆, y * ⁅h, y⁆⁆ := by rw [hux, huy]
-        _ = ⁅x, y⁆ := commutator_mul_of_central (H := ⊤) trivial trivial trivial
-            (fun g _ => (hcx g).symm) (fun g _ => (hcy g).symm)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (mul_inv_eq_iff_eq_mul.mp key).symm
-  intro m hm
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hm)).symm
 
 theorem isElemAbelian_sup_zpowers_two [Finite Y] {A : Subgroup Y} (hA : IsElemAbelian 2 A) {y : Y}
     (hy : y ∉ A) (hy2 : y * y = 1) (hyA : ∀ a ∈ A, a * y = y * a) :
@@ -78,16 +56,16 @@ theorem isElemAbelian_sup_zpowers_two [Finite Y] {A : Subgroup Y} (hA : IsElemAb
   have hsq : ∀ x ∈ A ⊔ Subgroup.zpowers y, x ^ 2 = 1 := by
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.ClassicalInvolution.Balance.Bootstrap.exists_mul_eq_of_mem_sup_of_forall_commute hAB hx
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hx
     have hc : Commute a b := hAB a ha b hb
     rw [hc.mul_pow, hA.2 a ha, one_mul, pow_two]
     exact hBsq b hb
   refine ⟨⟨⟨⟨fun x x' => ?_⟩⟩, hsq⟩, ?_⟩
   · apply Subtype.ext
     obtain ⟨a, ha, b, hb, hx⟩ :=
-      CFSG.ClassicalInvolution.Balance.Bootstrap.exists_mul_eq_of_mem_sup_of_forall_commute hAB x.2
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB x.2
     obtain ⟨a', ha', b', hb', hx'⟩ :=
-      CFSG.ClassicalInvolution.Balance.Bootstrap.exists_mul_eq_of_mem_sup_of_forall_commute hAB x'.2
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB x'.2
     show (x : Y) * x' = x' * x
     rw [hx, hx']
     have h1 : Commute a a' := hAA a ha a' ha'
@@ -200,7 +178,7 @@ theorem bootData_of_exotic_component_of_member {Ω : Set (Subgroup G)}
   have hN'perf : ⁅N.subgroupOf Y, N.subgroupOf Y⁆ = N.subgroupOf Y :=
     commutator_eq_of_isClassicalMember (hNz.subgroupOf p f hNY)
   have hHN : ∀ h ∈ H, ∀ m ∈ N.subgroupOf Y, h * m = m * h := fun h hh =>
-    centralizes_of_commutator_central hN'perf (fun m hm => hHcomm h hh m hm)
+    GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center hN'perf (fun m hm => hHcomm h hh m hm)
   set H' : Subgroup G := H.map Y.subtype with hH'
   have hH'el : IsElemAbelian 2 H' := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
@@ -223,7 +201,7 @@ theorem bootData_of_exotic_component_of_member {Ω : Set (Subgroup G)}
     rintro ⟨u, hu, huz⟩
     have huz' : u = z' := Subtype.ext huz
     have hmem : π z' ∈ (D.hom i).range ⊓ (D.hom j).range := ⟨hπH z' (huz' ▸ hu), hπz'j⟩
-    have hc := range_inf_le_center D hij hmem
+    have hc := Balance.Bootstrap.range_inf_range_le_center D hij hmem
     exact hπz' (hcenter _ (hπH z' (huz' ▸ hu)) (fun w => (Subgroup.mem_center_iff.mp hc w)))
   have hzsq : z * z = 1 := by
     have h2 : z ^ 2 = 1 := by

@@ -11,8 +11,6 @@ import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 
@@ -26,7 +24,7 @@ theorem exists_smul_one_of_conjAut_pow_three {F : Type} [Field F] [Finite F] {n 
       (B : Matrix (Fin n) (Fin n) F) ^ 3 = c • (1 : Matrix (Fin n) (Fin n) F) := by
   have h3 : conjAut n F (B ^ 3) = 1 := by rw [map_pow, hB]
   obtain ⟨u, hu⟩ :=
-    (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn (B ^ 3)).mp h3
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn (B ^ 3)).mp h3
   refine ⟨(u : F), u.ne_zero, ?_⟩
   have hcoe : ((B ^ 3 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
       (B : Matrix (Fin n) (Fin n) F) ^ 3 :=

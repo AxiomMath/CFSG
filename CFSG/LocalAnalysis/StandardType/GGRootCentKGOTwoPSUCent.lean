@@ -55,7 +55,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -68,7 +67,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -94,8 +92,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpe
 public import CFSG.Walter.JRFacts
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -896,56 +894,6 @@ section ThreeTwo
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree (iotaHom)
 
-private theorem normal_coprime_eq_bot_of_heis {Q : Type} [Group Q] [Finite Q] {X P w F : Q}
-    (H : HeisData Q X P w F) {N : Subgroup Q} (hN : N.Normal)
-    (hcop : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hR : (heisR X P).Normal := H.normal_R
-  have hR27 : Nat.card (heisR X P) = 27 := H.card_R
-  have hcop27 : Nat.Coprime (Nat.card N) 27 := by
-    rw [show (27 : ℕ) = 3 ^ 3 by norm_num]
-    exact Nat.Coprime.pow_right 3 hcop.symm
-  have hNR : N ⊓ heisR X P = ⊥ := by
-    have hd1 : Nat.card ↥(N ⊓ heisR X P) ∣ Nat.card N := Subgroup.card_dvd_of_le inf_le_left
-    have hd2 : Nat.card ↥(N ⊓ heisR X P) ∣ 27 := by
-      have h := Subgroup.card_dvd_of_le (inf_le_right : N ⊓ heisR X P ≤ heisR X P)
-      rwa [hR27] at h
-    have hcopd : Nat.Coprime (Nat.card ↥(N ⊓ heisR X P)) 27 :=
-      Nat.Coprime.coprime_dvd_left hd1 hcop27
-    exact Subgroup.eq_bot_of_card_eq _ (Nat.Coprime.eq_one_of_dvd hcopd hd2)
-  have hcomm : ∀ n ∈ N, ∀ x ∈ heisR X P, n * x = x * n := by
-    intro n hn x hx
-    have hc1 : n * x * n⁻¹ * x⁻¹ ∈ N := by
-      have h1 : x * n⁻¹ * x⁻¹ ∈ N := hN.conj_mem n⁻¹ (N.inv_mem hn) x
-      have h2 : n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) := by simp only [mul_assoc]
-      rw [h2]
-      exact N.mul_mem hn h1
-    have hc2 : n * x * n⁻¹ * x⁻¹ ∈ heisR X P := by
-      have h1 : n * x * n⁻¹ ∈ heisR X P := hR.conj_mem x hx n
-      exact (heisR X P).mul_mem h1 ((heisR X P).inv_mem hx)
-    have hc3 : n * x * n⁻¹ * x⁻¹ ∈ N ⊓ heisR X P := ⟨hc1, hc2⟩
-    rw [hNR, Subgroup.mem_bot] at hc3
-    have h4 : n * x * n⁻¹ = x := mul_inv_eq_one.mp hc3
-    exact mul_inv_eq_iff_eq_mul.mp h4
-  have hone : ∀ n ∈ N, n = 1 := by
-    intro n hn
-    have hnX : n * X = X * n := hcomm n hn X (X_mem_heisR X P)
-    have hnP : n * P = P * n := hcomm n hn P (P_mem_heisR X P)
-    have hz : n ∈ Subgroup.center Q := H.cent n hnX hnP
-    have hzw : n ∈ Subgroup.zpowers w := H.center_le n hz
-    have hdvd3 : orderOf n ∣ 3 := by
-      have h := orderOf_dvd_of_mem_zpowers hzw
-      rwa [orderOf_eq_prime H.w_pow H.w_ne] at h
-    have hdvdN : orderOf n ∣ Nat.card N := by
-      rw [← Nat.card_zpowers n]
-      exact Subgroup.card_dvd_of_le (Subgroup.zpowers_le.2 hn)
-    have hcopn : Nat.Coprime (orderOf n) 3 := Nat.Coprime.coprime_dvd_left hdvdN hcop.symm
-    exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcopn hdvd3)
-  rw [eq_bot_iff]
-  intro n hn
-  rw [Subgroup.mem_bot]
-  exact hone n hn
-
 private theorem pCore_two_statedSU_three_two_eq_bot {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ 1) ^ 2) :
     CFSG.pCore 2 (CFSG.Open.StatedSU 3 (2 ^ 1) K) = ⊥ := by
@@ -1581,7 +1529,7 @@ theorem map_centralizer_of_involution {X G : Type*} [Group X] [Finite X] [Group 
             _ = z * (x * z) * x := by rw [hcomm]
             _ = (z * x) * (z * x) := by group
         _ = 1 := h1
-    have hz1 : z = 1 := AutPSU.eq_one_of_mem_of_pow hZ hz (a := 1) (by simpa using hz2)
+    have hz1 : z = 1 := eq_one_of_mem_odd hZ hz (a := 1) (by simpa using hz2)
     have hux : u * x * u⁻¹ = x := by rw [hux_eq, hz1, one_mul]
     have hu : u ∈ Subgroup.centralizer {x} := by
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -1945,7 +1893,7 @@ private theorem normal_twoSubgroup_leviFull_eq_bot (h : UnitaryFieldData 2 f K) 
       MonoidHom.ker_eq_bot_iff _ |>.mpr (Subgroup.subtype_injective _)
     rw [hker] at hSbot
     exact le_bot_iff.mp hSbot
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := T) (p := 2) hTnil
+  have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := T) (p := 2) hTnil
   rw [show CFSG.pCore 2 T = S from rfl, hSbot', bot_sup_eq] at htop
   have hprime : CFSG.pPrimeCore 2 T = ⊤ := le_antisymm le_top htop
   have hoddT : Odd (Nat.card T) := by

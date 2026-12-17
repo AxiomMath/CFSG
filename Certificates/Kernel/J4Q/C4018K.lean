@@ -6,6 +6,7 @@ public import CFSG.Sporadic.J4.QTOutActNative
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Data.List.Nodup
 public import Certificates.Kernel.J4Q.Orbits
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -64,12 +65,6 @@ theorem foldl_set_ne (f : Nat → Nat) (c : Nat) : ∀ (L : List Nat) (a : Array
     rw [List.foldl_cons, foldl_set_ne f c L _ fun ν' hν' => h ν' (List.mem_cons_of_mem _ hν'),
       Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds_ne (h ν List.mem_cons_self)]
 
-theorem foldl_set_size (f : Nat → Nat) : ∀ (L : List Nat) (a : Array Nat),
-    (L.foldl (fun a μ => a.set! (f μ) μ) a).size = a.size
-  | [], _ => rfl
-  | ν :: L, a => by
-    rw [List.foldl_cons, foldl_set_size f L, Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
 theorem foldl_set_eq (f : Nat → Nat) (c μ : Nat) (hμ : f μ = c) : ∀ (L : List Nat) (a : Array Nat),
     μ ∈ L → (∀ ν ∈ L, f ν = c → ν = μ) → c < a.size →
     (L.foldl (fun a μ => a.set! (f μ) μ) a)[c]? = some μ
@@ -99,7 +94,7 @@ theorem mkKINV_length : mkKINV.length = 2048 := by
 theorem kinv_getD {c : Nat} (hc : c < 2048) : kinv.getD c 0 = getN 0 mkKINV c := by
   have h := mkAllI_spec kinvv_chk c (mkKINV_length ▸ hc)
   rw [Nat.zero_add, Bool.and_eq_true, beq_iff_eq] at h
-  have hlt := mkLt h.2
+  have hlt := CFSG.lt_of_blt h.2
   have hinj := nodup_of_mkNodup kinj_chk
   unfold kinv
   simp only [kcomb_eq]

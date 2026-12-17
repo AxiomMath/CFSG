@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3RankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -62,7 +64,7 @@ theorem isElemAbelian_zcl [Finite Ω] {I : Finset (Subgroup Ω)}
     (hcard : ∀ L ∈ I, Nat.card L = 6) : IsElemAbelian 3 (zcl I) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.isElemAbelian_closure (p := 3) ?_ ?_
+  refine IsElemAbelian.closure_of_commute (p := 3) ?_ ?_
   · rintro a ⟨L, hL, haL, ha3⟩ b ⟨L', hL', hbL', hb3⟩
     by_cases hLL : L = L'
     · subst hLL
@@ -138,7 +140,7 @@ theorem isElemAbelian_of_isPGroup_le_iSup [Finite Ω] {I : Finset (Subgroup Ω)}
     (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
     (hcard : ∀ L ∈ I, Nat.card L = 6) {Q : Subgroup Ω} (hQ : IsPGroup 3 Q)
     (hQY : Q ≤ ⨆ L ∈ I, L) : IsElemAbelian 3 Q :=
-  CFSG.AGLEmbeddingD2.isElemAbelian_of_le (isElemAbelian_zcl hcomm hcard)
+  RankFourTheoremC.crossRank_isElemAbelian_of_le (isElemAbelian_zcl hcomm hcard)
     (le_zcl_of_isPGroup_le_iSup hcomm hcard hQ hQY)
 
 
@@ -228,12 +230,12 @@ theorem D2L34SideCtx3.hasGoodE9_of_le_preAutM_iSup
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYM).1 hYn'
   have hZW : W ⊓ preAutM hU hMN (⨆ L ∈ I, L) ≤ W := inf_le_left
   have hZN : W ≤ Subgroup.normalizer ((W ⊓ preAutM hU hMN (⨆ L ∈ I, L) : Subgroup G) : Set G) :=
-    fun w hw => mem_normalizer_inf_of_mem_normalizers (Subgroup.le_normalizer hw)
+    fun w hw => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hw)
       (hMY (hWM hw))
   have hZel : IsElemAbelian 3 (W ⊓ preAutM hU hMN (⨆ L ∈ I, L) : Subgroup G) :=
     isElemAbelian_of_le_preAutM_iSup hMN hI hcard hC3 (inf_le_left.trans hWM)
       (hWp.to_le inf_le_left) inf_le_right
-  obtain ⟨E, hEX, hEel, hE9⟩ := exists_E9_le_of_not_isCyclic hXp hXc
+  obtain ⟨E, hEX, hEel, hE9⟩ := SmallRankE3.p622_exists_elemAbelian_nine hXp hXc
   have hEZ : E ≤ W ⊓ preAutM hU hMN (⨆ L ∈ I, L) := le_inf (hEX.trans hXW) (hEX.trans hXY)
   obtain ⟨F, hFW, hFel, hF27⟩ := h.exists_E27_le_sylow hWM hWp hWidx
   exact h.hasGoodE9_of_le_normal_elemAbelian hWM hFW hFel hF27 hZW hZel hZN hEZ hEel hE9 hEX

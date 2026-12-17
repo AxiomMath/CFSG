@@ -47,7 +47,7 @@ private theorem inSubgroup_pCore_normal (p : ℕ) (H : Subgroup G) :
   · simp
 
 omit [Finite G] in
-private theorem isPGroup_inSubgroup_pCore (p : ℕ) (H : Subgroup G) :
+public theorem isPGroup_inSubgroup_pCore (p : ℕ) (H : Subgroup G) :
     IsPGroup p (inSubgroup (CFSG.pCore p) H) :=
   IsPGroup.map CFSG.pCore_isPGroup H.subtype
 
@@ -59,20 +59,6 @@ private theorem inSubgroup_pCore_two_le_gF (H : Subgroup G) :
     rw [CFSG.generalizedFitting.eq_sup]
     exact le_sup_left
   exact (CFSG.pCore_le_fitting ↥H 2).trans h1
-
-private theorem inf_centralizer_inSubgroup_gF_le (H : Subgroup G) :
-    H ⊓ Subgroup.centralizer ((inSubgroup generalizedFitting H : Subgroup G) : Set G) ≤
-      inSubgroup generalizedFitting H := by
-  intro x hx
-  obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.mp hx
-  have hmem : (⟨x, hxH⟩ : ↥H) ∈
-      Subgroup.centralizer ((CFSG.generalizedFitting ↥H : Subgroup ↥H) : Set ↥H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hyG : ((y : ↥H) : G) ∈ inSubgroup generalizedFitting H :=
-      Subgroup.mem_map_of_mem H.subtype hy
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC _ hyG)
-  exact Subgroup.mem_map_of_mem H.subtype (CFSG.centralizer_generalizedFitting_le ↥H hmem)
 
 theorem generalizedFitting_le_pCore_two_of_centralizer {K : Type} [Group K] [Finite K]
     (R : Subgroup K) [R.Normal] (hRp : IsPGroup 2 R)
@@ -145,28 +131,6 @@ theorem comm_of_mem_normalizer_zpowers (hs : Sit M Q Z Y t) {n : G}
     calc n * t = n * t * n⁻¹ * n := by group
       _ = t * n := by rw [e]
 
-omit [Finite G] in
-private theorem conj_mem_zpowers_of_comm {t c h : G} (hc : c * t = t * c)
-    (hh : h ∈ Subgroup.zpowers t) : c * h * c⁻¹ ∈ Subgroup.zpowers t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have hck : c * t ^ k = t ^ k * c := Commute.zpow_right (show Commute c t from hc) k
-  have e : c * t ^ k * c⁻¹ = t ^ k := by rw [hck]; group
-  rw [e]
-  exact Subgroup.zpow_mem_zpowers t k
-
-omit [Finite G] in
-private theorem mem_normalizer_zpowers_of_comm {t c : G} (hc : c * t = t * c) :
-    c ∈ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact conj_mem_zpowers_of_comm hc
-  · intro hh
-    have hc' : c⁻¹ * t = t * c⁻¹ := Commute.inv_left (show Commute c t from hc)
-    have h2 := conj_mem_zpowers_of_comm hc' hh
-    have e : c⁻¹ * (c * h * c⁻¹) * c⁻¹⁻¹ = h := by group
-    rwa [e] at h2
-
 theorem mem_normalizer_of_comm_Y (hs : Sit M Q Z Y t) {c : G} (hc : c * t = t * c) :
     c ∈ Subgroup.normalizer (Y : Set G) := by
   obtain ⟨g, hgY, -, -⟩ := hs.QB_eq
@@ -205,13 +169,13 @@ theorem normalizer_zpowers_le_Y (hs : Sit M Q Z Y t) :
 
 theorem QB_le_normalizer_zpowers_Y (hs : Sit M Q Z Y t) :
     QB Y ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) :=
-  fun _y hy => mem_normalizer_zpowers_of_comm (hs.QB_comm_X hs.mem hy).symm
+  fun _y hy => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hs.QB_comm_X hs.mem hy).symm
 
 omit [Finite G] in
 theorem isPGroup_QB_Y (hs : Sit M Q Z Y t) : IsPGroup 2 (QB Y) := by
   obtain ⟨g, -, hQBg, -⟩ := hs.QB_eq
   rw [hQBg]
-  exact IsPGroup.map (CFSG.RankThree.GF2n.Smith81.Sec117.isPGroup_Q' hs.hyp)
+  exact IsPGroup.map (isPGroup_Q hs.hyp)
     (MulAut.conj g).toMonoidHom
 
 omit [Finite G] in
@@ -260,7 +224,7 @@ theorem key_Y (hs : Sit M Q Z Y t) {x : G} (hxt : x ∈ QB (Subgroup.zpowers t))
   have hDNt : ∀ d ∈ D, d ∈ Nt := by
     intro d hd
     obtain ⟨-, hdC⟩ := Subgroup.mem_inf.mp hd
-    exact mem_normalizer_zpowers_of_comm (Subgroup.mem_centralizer_iff.mp hdC t hs.mem).symm
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hdC t hs.mem).symm
   have hDN : ∀ n ∈ N, ∀ d ∈ D, n * d * n⁻¹ ∈ D := by
     intro n hn d hd
     obtain ⟨hdN, hdC⟩ := Subgroup.mem_inf.mp hd

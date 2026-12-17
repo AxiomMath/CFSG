@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81BLane
 public import CFSG.RankThree.GF2n.Smith81.Sec220Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem s81u_card_map {G' : Type} [Group G'] (e : G ≃* G') (S : Subgroup G) :
-    Nat.card ↥(S.map e.toMonoidHom) = Nat.card ↥S :=
-  Subgroup.card_map_of_injective e.injective
 
 private def s81u_eqv {G' : Type} [Group G'] (e : G ≃* G') (S : Subgroup G) :
     ↥S ≃* ↥(S.map e.toMonoidHom) :=
@@ -69,7 +66,7 @@ private theorem s81u_layer_quot_map {G' : Type} [Group G'] (e : G ≃* G') {M Q 
   refine ⟨hN', ?_⟩
   have h1 := s81u_bar_map e M Q S
   unfold bar at h1
-  rw [h1, ← hL, WholeGroup.layer_map_mulEquiv]
+  rw [h1, ← hL, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer]
 
 theorem CaseE3U.map {G' : Type} [Group G'] (e : G ≃* G') {M Q Z B : Subgroup G}
     (h : CaseE3U M Q Z B) :
@@ -77,7 +74,7 @@ theorem CaseE3U.map {G' : Type} [Group G'] (e : G ≃* G') {M Q Z B : Subgroup G
       (B.map e.toMonoidHom) := by
   obtain ⟨h1, h2, h3⟩ := h
   unfold CaseE3U
-  rw [LB_map, Lgen_map, s81u_card_map, s81u_card_map]
+  rw [LB_map, Lgen_map, s81f_card_map, s81f_card_map]
   refine ⟨h1, s81u_layer_quot_map e h2, ?_⟩
   exact h3.map e isPSUModel_of_mulEquiv
 

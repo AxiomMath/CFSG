@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthWeylOrdD
 import CFSG.LocalAnalysis.StandardType.GGLargeRowCard
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeABridge
 import CFSG.LocalAnalysis.StandardType.GGAutomizerJoinInduced
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -87,7 +89,7 @@ theorem ggF4Ends_false_of_A3_join {G : Type} [Group G] [Finite G] {p : ℕ} {Bs 
   obtain ⟨e, he⟩ := hW
   have hWeyl : GGIsWeylMatrix CoxeterMatrix.F₄ :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-      (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+      (ggBCDE_reindex_refl _).symm⟩))))
   have hG2 : ¬ ∃ e' : Fin 2 ≃ Fin 4, CoxeterMatrix.F₄ = CoxeterMatrix.G₂.reindex e' := by
     rintro ⟨e', -⟩
     have h := Fintype.card_congr e'

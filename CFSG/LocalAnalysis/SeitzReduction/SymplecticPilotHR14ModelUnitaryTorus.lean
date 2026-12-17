@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

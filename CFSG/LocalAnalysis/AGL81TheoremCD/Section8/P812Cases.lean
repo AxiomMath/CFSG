@@ -285,7 +285,7 @@ theorem mem_uniqueSet_or_caseTwo
   have hAM : A ≤ M := hA.elim (fun h1 => h1.trans h.le₁) (fun h2 => h2.trans h.le₂)
   have hA3g : IsPGroup 3 A := IsPGroup.of_card (n := 1) (by rw [hA3]; norm_num)
   obtain ⟨S, hS, hAS⟩ :=
-    CFSG.RankThree.PartTwo.Sec11.Item1120V0Bar.exists_isSylowOf_ge hAM hA3g
+    GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hAM hA3g
   rcases hA with hA₁ | hA₂
   · obtain ⟨A₂, hA₂L₂, hA₂S, hA₂3⟩ := h.exists_card_three_le₂ hSch hS
     rcases h.caseOne_or_omega_le_sup_or_caseTwo hSch hS hA₁ hAS hA3 hA₂L₂ hA₂S hA₂3 with

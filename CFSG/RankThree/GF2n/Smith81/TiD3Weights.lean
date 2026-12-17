@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.TiD3Module
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,12 +29,6 @@ theorem eq_uSL_of_mulVec_single {g : SL(2, K)}
   intro i j
   fin_cases i <;> fin_cases j <;> simp [uSL, h0, h1]; linear_combination hdet
 
-theorem two_dvd_card [Finite K] [CharP K 2] : 2 ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.pos.ne'
-
 theorem exists_conj_stabilizer [Finite K] [CharP K 2] {R : Subgroup SL(2, K)}
     (hR2 : IsPGroup 2 R) (hRcard : Nat.card K ≤ Nat.card R) :
     ∃ (h : SL(2, K)) (v : Fin 2 → K), v ≠ 0 ∧ (h : Mat2 K) *ᵥ (Pi.single 0 1) = v ∧
@@ -52,7 +47,7 @@ theorem exists_conj_stabilizer [Finite K] [CharP K 2] {R : Subgroup SL(2, K)}
   have hdvd : 2 ∣ Nat.card (Fin 2 → K) := by
     have : Fintype K := Fintype.ofFinite K
     rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin, ← Nat.card_eq_fintype_card]
-    exact Dvd.dvd.pow two_dvd_card (by norm_num)
+    exact Dvd.dvd.pow two_dvd_natCard (by norm_num)
   have h0 : (0 : Fin 2 → K) ∈ MulAction.fixedPoints ↥R (Fin 2 → K) := by
     rw [MulAction.mem_fixedPoints]
     intro r

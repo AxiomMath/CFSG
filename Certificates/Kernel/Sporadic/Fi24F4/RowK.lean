@@ -19,7 +19,7 @@ theorem wdD4_eq : wdD4 = dWord ++ dWord ++ dWord ++ dWord := rfl
 
 theorem wordG_dWord4 {G : Type*} [Group G] (L : ℤ → G) :
     CFSG.Sporadic.Th.wordG L wdD4 = CFSG.Sporadic.Th.wordG L dWord ^ 4 := by
-  rw [wdD4_eq, wordG_append', wordG_append', wordG_append']
+  rw [wdD4_eq, CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem prep_Y : PRep 504 9 Y (CFSG.Sporadic.Th.wordG kLet dWord ^ 4) ∧
@@ -40,7 +40,7 @@ theorem card_N_centralizer :
     have hr := CFSG.RankThree.Native.rep_of_validA (hvalid i hi)
     rw [CertificateChecks.KernelLC.Fi24B.pt_get hi] at hr ⊢
     have hP : PRep 504 9 (CertificateChecks.KernelLC.Fi24BN.T i)
-        (permOfArr 504 (unpack 504 9 (CertificateChecks.KernelLC.Fi24BN.T i))) := prep_of_rep hr
+        (permOfArr 504 (unpack 504 9 (CertificateChecks.KernelLC.Fi24BN.T i))) := CFSG.KS.Raw.Orb.prep_of_rep hr
     rw [Subgroup.mem_centralizer_singleton_iff, beq_iff_eq, commute_iff_eq,
       ← comm_iff (by norm_num) (by norm_num) hP prep_Y.1]
 

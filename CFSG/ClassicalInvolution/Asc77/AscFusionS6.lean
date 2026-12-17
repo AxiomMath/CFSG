@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS5
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem prop370_chain (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G} {z�
     exact htK (mem_normalizer_of_trivial_action hp2 hq hKm hJK hJt hzt.symm hzJ hζ hJt.mem ht2'
       hzt.symm)
   have hKne : K ≠ conjSub t K := fun h =>
-    htK (AscHypOmega.mem_normalizer_of_conjSub_eq h.symm)
+    htK (ih8_mem_normalizer_of_conjSub_eq h.symm)
   obtain ⟨hK'mem, hK'z, hK'N, hKN', hcomm⟩ := twin_facts_conj hp2 hq h₀ hK hKz hzt.symm hKne
   obtain ⟨a, haK, ha2, haa'⟩ := exists_twin_diag_element hp2 hq h₀ hK hKz ht2 hzt htK
   set a' : G := t * a * t⁻¹ with ha'def
@@ -71,8 +72,8 @@ theorem prop370_chain (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G} {z�
   have hc' : c * d * c⁻¹ = z * d := hc.trans hai'
   have hKm' : IsClassicalMember p f (conjSub t K) z :=
     isClassicalMember_of_mem_conjClass hp2 hq h₀ hK'mem hK'z
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hKm.subnormal
-  have hK'C : conjSub t K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hKm'.subnormal
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hKm.subnormal
+  have hK'C : conjSub t K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hKm'.subnormal
   have hcz : c * z = z * c :=
     Subgroup.mem_centralizer_singleton_iff.mp ((sup_le hKC hK'C) hcM)
   set y : G := a * κ * c with hy

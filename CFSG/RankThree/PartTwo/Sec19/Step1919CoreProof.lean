@@ -80,7 +80,7 @@ theorem exists_transvection (hK : KFacts.KS18GL33) {A L E M : Subgroup G} {c : G
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     rw [← hgσ]
     change ((E.normalizerMonoidHom ⟨g, hgN⟩ x : E) : G) ∈ F
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp hgF _).mp hx
   obtain ⟨σ, hσX, hσF, hσE, hσmove⟩ := hK E hEab hE.2 (F.subgroupOf E) hF'9 X hstab hX
   obtain ⟨g, hgN, hgF, hgσ⟩ := Sec4.mem_autIn_iff.mp (hXle hσX)
@@ -96,7 +96,7 @@ theorem exists_transvection (hK : KFacts.KS18GL33) {A L E M : Subgroup G} {c : G
     congr 1
   have hyact : ∀ e (he : e ∈ E), y * e * y⁻¹ = ((σ ^ m) ⟨e, he⟩ : G) := by
     intro e he
-    rw [← hyσ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hyσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hyFfix : ∀ f ∈ F, y * f * y⁻¹ = f := by
     intro f hf
     rw [hyact f (hFE hf), pow_apply_of_transvection hσF hσE,
@@ -158,7 +158,7 @@ theorem mem_normalizer_of_mem_scriptJ
   have hEH : E ≤ H := fun x hx => hH.2 (hctx.le_centralizer hx)
   have hFE : E ⊓ L ≤ E := inf_le_left
   have hFN : Subgroup.normalizer ((E ⊓ L : Subgroup G) : Set G) ≤ M :=
-    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hFE)
+    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hFE)
       h9.ge)).trans hctx.mem_scriptM.2
   have hJM : J ∈ oTwoComponentsIn M := hJ.1
   obtain ⟨y, hy3, hyc, hync⟩ := Step1919NarrowTools.exists_fixed_noncentral hJM hlist hpar
@@ -210,13 +210,13 @@ theorem eq_or_eq_of_conj_mem {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G A 
     intro σ hσ f hf
     obtain ⟨g, hgN, hgF, hgσ⟩ := Sec4.mem_autIn_iff.mp hσ.1
     rw [Subgroup.mem_subgroupOf] at hf ⊢
-    rw [← hgσ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hgσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp hgF _).mp hf
   have hSW : ∀ σ ∈ S, ∀ w ∈ V.subgroupOf E, σ w ∈ V.subgroupOf E := by
     intro σ hσ w hw
     obtain ⟨z, hzE, hzF, hz3, hzσ⟩ := exists_pow_of_mem_autIn hσ.1 hσ.2
     rw [Subgroup.mem_subgroupOf] at hw ⊢
-    rw [← hzσ, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hzσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hV z ⟨hzF, hzE⟩ hz3 _ hw
   have hX216 : 81 < Nat.card (Subgroup.closure S) := by
     obtain ⟨N, hN, ⟨eN⟩, ⟨eQ⟩⟩ := hX

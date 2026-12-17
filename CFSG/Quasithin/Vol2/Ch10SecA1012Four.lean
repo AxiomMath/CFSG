@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA1012One
+import CFSG.Shared.Quasithin.Vol2.Ch10StatementsInputs
 
 public section
 
@@ -22,7 +23,7 @@ theorem fsuCVM_eq_bot_of_cV1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hUV : fsuUL T L I ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hUtV : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
-    have h' := conjugate_mono hUV t
+    have h' := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hUV t
     rwa [conjugate_fsuVM (le_fsuM T L ht)] at h'
   have hconj : CFSG.conjugate (fsuUL T L I) t = ⁅fsuVM T L I, CFSG.conjugate L t⁆ :=
     conjugate_commutator_fsuVM (le_fsuM T L ht)
@@ -60,13 +61,13 @@ theorem fsuCVM_eq_bot_of_cV1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.
     Subgroup.centralizer_le (conjugate_le_fsuL0 ht) hvC
   have hvU : t * v * t⁻¹ ∈ fsuUL T L I := by
     have := hz
-    rw [hzv, mem_conjugate_iff] at this
+    rw [hzv, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at this
     exact this
   have hvL' : t * v * t⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     have hl' : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hl
     have h1 := Subgroup.mem_centralizer_iff.mp hvLt _ hl'
     calc l * (t * v * t⁻¹) = t * ((t⁻¹ * l * t) * v) * t⁻¹ := by group
@@ -75,18 +76,6 @@ theorem fsuCVM_eq_bot_of_cV1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.
   have h1 := hUL _ hvU hvL'
   have := congrArg (fun x => t⁻¹ * x * t) h1
   simpa [mul_assoc] using this
-
-theorem fsuCVM_eq_bot_of_thompsonJ (h3210 : TmpL6_3_2_10_nine) (hyp : Ch10.Hyp10 G T L I)
-    (hJ : thompsonJ T ≤ Subgroup.centralizer (fsuVM T L I : Set G)) : fsuCVM T L I = ⊥ := by
-  by_cases hs : Sub326iii T L I
-  · exact (h3210 G T L I (fsuVM T L I) hyp.fsu (Or.inl ⟨hs, rfl⟩) hJ).2
-  · have hVV : fsuV T I = fsuVM T L I := by
-      obtain ⟨hab, -, -, -, -, -, hc⟩ := hyp.three
-      rcases hc with ⟨-, h⟩ | ⟨-, h, -⟩ | ⟨he, hsum, h5⟩
-      · exact h
-      · exact h
-      · exact absurd ⟨hyp.lt, hab, he, hsum, h5⟩ hs
-    exact (h3210 G T L I (fsuVM T L I) hyp.fsu (Or.inr ⟨hs, hVV.symm⟩) hJ).2
 
 theorem fsuCVM_eq_bot
     (hF : Facts10_1) (h37 : Vol2Native.A37ForSQTKCat)

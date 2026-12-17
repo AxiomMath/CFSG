@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCBinarySixGenerated
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,10 +42,6 @@ theorem card_le_pow_of_injective_vanishing {U U' ι : Type*} [AddCommGroup U] [M
         congr 2
         omega
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem pGeneratorRank_congr {p : ℕ} {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') :
     pGeneratorRank p X = pGeneratorRank p X' := by
   unfold pGeneratorRank
@@ -80,7 +77,7 @@ theorem pGeneratorRank_le_quotient_add {p : ℕ} (hp : p.Prime) {X : Type*} [Gro
     have hle' : frattini K ≤ ((frattini K).map K.subtype ⊔ ⁅K, ⊤⁆).subgroupOf K := by
       intro x hx
       rw [mem_subgroupOf]
-      exact mem_sup_left ⟨x, hx, rfl⟩
+      exact Subgroup.mem_sup_left ⟨x, hx, rfl⟩
     have hdvd := index_dvd_of_le hle'
     have hpos : 0 < (frattini K).index := Nat.pos_of_ne_zero index_ne_zero_of_finite
     have hcard : p ^ dN ≤ p ^ pGeneratorRank p K := by
@@ -242,7 +239,7 @@ theorem fixes_of_finrank_eq_one {L : Submodule (ZMod 2) V} (hL : finrank (ZMod 2
   have hpair : ∀ x : L, x = 0 ∨ x = v₀ := by
     intro x
     obtain ⟨c, hc⟩ := hall x
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · left
       rw [← hc, zero_smul]
     · right
@@ -416,7 +413,7 @@ theorem card_quotient_layer_le {X : Type*} [Group X] [Finite X] (hX : IsPGroup 2
   let φM : Mk →* Multiplicative V := φ.comp Mk.subtype
   have hMk : Nat.card (frattini C) * Nat.card WR ≤ Nat.card Mk := by
     have hΦ : ∀ f : frattini C, ((f : C) : X) ∈ M := fun f =>
-      mem_sup_left (frattini_map_subtype_le Nat.prime_two hX hCK ⟨f, f.2, rfl⟩)
+      Subgroup.mem_sup_left (frattini_map_subtype_le Nat.prime_two hX hCK ⟨f, f.2, rfl⟩)
     have h1 : Nat.card (frattini C) ≤ Nat.card φM.ker := by
       refine Nat.card_le_card_of_injective
         (fun f => ⟨⟨⟨(f : C), hCK (f : C).2⟩, mem_subgroupOf.mpr (hΦ f)⟩, ?_⟩) ?_
@@ -431,7 +428,7 @@ theorem card_quotient_layer_le {X : Type*} [Group X] [Finite X] (hX : IsPGroup 2
       refine Nat.card_le_card_of_injective
         (fun v : WR => (⟨Multiplicative.ofAdd (v : V), ?_⟩ : φM.range)) ?_
       · obtain ⟨k, hkM, hk⟩ := hWRsub v v.2
-        exact ⟨⟨k, mem_subgroupOf.mpr (mem_sup_right hkM)⟩, hk⟩
+        exact ⟨⟨k, mem_subgroupOf.mpr (Subgroup.mem_sup_right hkM)⟩, hk⟩
       · intro v w hvw
         have := congrArg (fun x : φM.range => Multiplicative.toAdd (x : Multiplicative V)) hvw
         exact Subtype.ext this
@@ -530,7 +527,7 @@ theorem cyclic_layer_symplectic_six_extension_eleven_generated {H : Type*} [Grou
           exact mul_mem hu hv
         zero_mem' := one_mem φ.range
         smul_mem' := fun a {v} hv => by
-          rcases zmod_two_cases a with rfl | rfl
+          rcases zmod2_cases a with rfl | rfl
           · rw [zero_smul]
             exact one_mem φ.range
           · rwa [one_smul] }
@@ -604,7 +601,7 @@ theorem cyclic_layer_symplectic_six_extension_eleven_generated {H : Type*} [Grou
           ⟨k * l, mul_mem hk hl, by rw [map_mul, hku, hlv]; rfl⟩
         zero_mem' := ⟨1, one_mem _, map_one φ⟩
         smul_mem' := fun a {v} hv => by
-          rcases zmod_two_cases a with rfl | rfl
+          rcases zmod2_cases a with rfl | rfl
           · rw [zero_smul]
             exact ⟨1, one_mem _, map_one φ⟩
           · rwa [one_smul] }

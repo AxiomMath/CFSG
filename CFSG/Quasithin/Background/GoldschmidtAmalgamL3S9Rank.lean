@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WTwoRank
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3ZRank
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -55,12 +56,12 @@ theorem false_of_comm_mem_card_le_B_of_I2a (hU : Nat.card (conjClosure V B) = 16
       rw [← this]
       group
     have hwγ' : w ∈ Vv V (g • γ) := by
-      rw [Vv_smul h.natural.reduced.2.1, mem_conjSub, inv_mul_mul_of_mul_mul_inv hwy]
+      rw [Vv_smul h.natural.reduced.2.1, mem_conjSub, conj_inv_of_cent hwy]
       exact hw.1
     have hwβ : w ∈ Vv V β := hint ⟨hw.1, hwγ'⟩
     have hwu : w ∈ Vv V u := hI ⟨hw.1, hwβ⟩
     have hwu' : w ∈ Vv V (g • u) := by
-      rw [Vv_smul h.natural.reduced.2.1, mem_conjSub, inv_mul_mul_of_mul_mul_inv hwy]
+      rw [Vv_smul h.natural.reduced.2.1, mem_conjSub, conj_inv_of_cent hwy]
       exact hwu
     exact ⟨hwu, hwu'⟩
   have hVne : Vv V u ≠ Vv V (g • u) := fun e =>

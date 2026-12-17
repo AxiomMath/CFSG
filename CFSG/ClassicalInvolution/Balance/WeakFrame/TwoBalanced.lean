@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.TwoBalancedFrame
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.A2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -58,27 +59,6 @@ theorem oddQuotMk_centralizes_of_mem_weakZClosure [Finite G] (Fr : WeakPreFrame 
   subst hqe
   exact (Subgroup.mem_centralizer_iff.mp hq y hy).symm
 
-private theorem exists_two_ne_one' {F₀ : Subgroup G} (h4 : Nat.card F₀ = 4) :
-    ∃ x ∈ F₀, ∃ y ∈ F₀, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have hfin : Finite F₀ := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F₀
-  have hc : 2 < Fintype.card F₀ := by
-    rw [← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hc
-  by_cases ha1 : a = 1
-  · refine ⟨b, b.2, c, c.2, ?_, ?_, fun h => hbc (Subtype.ext h)⟩
-    · intro h
-      exact hab (ha1.trans (Subtype.ext h).symm)
-    · intro h
-      exact hac (ha1.trans (Subtype.ext h).symm)
-  · by_cases hb1 : b = 1
-    · refine ⟨a, a.2, c, c.2, fun h => ha1 (Subtype.ext h), ?_, fun h => hac (Subtype.ext h)⟩
-      intro h
-      exact hbc (hb1.trans (Subtype.ext h).symm)
-    · exact ⟨a, a.2, b, b.2, fun h => ha1 (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-        fun h => hab (Subtype.ext h)⟩
-
 theorem exists_mem_ne_one_centralizes_of_omegaFree_or_rankOne_weak [Finite G]
     (Fr : WeakToralFrame F Ω E S) {a : G} (ha : a ∈ E) {F₀ : Subgroup G} (hF₀ : F₀ ≤ E)
     (h4 : Nat.card F₀ = 4) {L : Subgroup (OddQuot a)}
@@ -97,7 +77,7 @@ theorem exists_mem_ne_one_centralizes_of_omegaFree_or_rankOne_weak [Finite G]
     have hsq : (⟨f, hfC⟩ : ↥(Subgroup.centralizer ({a} : Set G))) *
         ⟨f, hfC⟩ = 1 := Subtype.ext (Fr.elem f hfE)
     exact hf1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hsq h))
-  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_ne_one' h4
+  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_nonid h4
   have hxy1 : x * y ≠ 1 := by
     intro h
     apply hxy

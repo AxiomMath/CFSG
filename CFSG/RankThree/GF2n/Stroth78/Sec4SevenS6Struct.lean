@@ -104,33 +104,6 @@ theorem exists_mulEquiv_Hbar_prod_s6 (S : Setting z E F) {a : G}
       exact h1
   exact exists_mulEquiv_prod_centralizer_of_conj (Xsub S a) hZ hinner
 
-theorem card_inf_centralizer_le_two (S : Setting z E F) {a : G} {w : ℕ}
-    (h : Sec3Hyp S a w)
-    (h217 : ∀ Y : Subgroup (Hbar z), CFSG.GroupTheory.oddOrderClosure Y = Y →
-      (∀ P : Subgroup (Hbar z), P ≤ Y → IsPGroup 2 P →
-        Y ≤ Subgroup.normalizer (P : Set (Hbar z)) → P = ⊥) →
-      (∀ y ∈ Y, ∀ r ∈ Rbar S a, y * r = r * y) →
-      (∀ y ∈ Y, ∀ r ∈ Rbar S a, ∀ v ∈ commSpace (rhoLin S r), rhoLin S y v = v) →
-      aVec S h.mem_Q ∉ (⨆ y ∈ Y, commSpace (rhoLin S y)) →
-      Lbar S a ≤ Subgroup.normalizer (Y : Set (Hbar z)) →
-      Rbar S a = ⊥ ∨ Y = ⊥) :
-    Nat.card ↥(Lbar S a ⊓ Subgroup.centralizer (Xsub S a : Set (Hbar z))) ≤ 2 := by
-  have hK2 : IsPGroup 2 ↥(Lbar S a ⊓ Subgroup.centralizer (Xsub S a : Set (Hbar z))) :=
-    (isElemAbelian_Lbar S h.mem_Q h.isConj).isPGroup.to_le inf_le_left
-  obtain ⟨n, hn⟩ := hK2.exists_card_eq
-  have hdvd : 2 ^ n ∣ 6 := by
-    rw [← hn]
-    exact (Subgroup.card_dvd_of_le inf_le_right).trans (card_centralizer_Xsub_dvd_six S h h217)
-  have hnle : n ≤ 1 := by
-    by_contra hn2
-    push Not at hn2
-    have h4 : 2 ^ 2 ∣ 2 ^ n := Nat.pow_dvd_pow 2 (by omega)
-    have h5 := h4.trans hdvd
-    norm_num at h5
-  rw [hn]
-  calc 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hnle
-    _ = 2 := by norm_num
-
 theorem card_Lbar_eq_mul_card_map (S : Setting z E F) {a : G}
     (ψ : Hbar z ≃* ↥(Xsub S a) × ↥(Subgroup.centralizer (Xsub S a : Set (Hbar z))))
     (hψ : ∀ p, ψ.symm p = (p.1 : Hbar z) * p.2) :
@@ -189,7 +162,7 @@ theorem card_Lbar_le_sixteen (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp 
     Nat.card (Lbar S a) ≤ 16 := by
   obtain ⟨ψ, hψ⟩ := exists_mulEquiv_Hbar_prod_s6 S Ψ hΨ
   obtain ⟨k, hk, hkle⟩ := card_Lbar_eq_mul_card_map S ψ hψ
-  have h2 := card_inf_centralizer_le_two S h h217
+  have h2 := card_inf_centralizer_Xsub_le_two S h h217
   have hr := card_map_Lbar_le_eight S h Ψ ((MonoidHom.fst _ _).comp ψ.toMonoidHom)
   rw [hk]
   exact (Nat.mul_le_mul (hkle.trans h2) hr).trans (by norm_num)
@@ -262,8 +235,8 @@ theorem exists_mulEquiv_Xsub_perm_six_swap (S : Setting z E F) {a : G} {w : ℕ}
     (Equiv.Perm.isConj_swap huv (by decide : (0 : Fin 6) ≠ 1) :
       IsConj (swap u v) (swap (0 : Fin 6) 1))
   have hconj : ∀ y : Perm (Fin 6), (c * y * c⁻¹).IsSwap ↔ y.IsSwap := fun y => by
-    rw [← Equiv.Perm.card_support_eq_two, ← Equiv.Perm.card_support_eq_two,
-      Equiv.Perm.card_support_conj]
+    rw [← Equiv.Perm.card_supportFinset_eq_two, ← Equiv.Perm.card_supportFinset_eq_two,
+      Equiv.Perm.card_supportFinset_conj]
   refine ⟨Ψ₁.trans (MulAut.conj c), fun x => (hΨ₁ x).trans (hconj _).symm, ?_⟩
   show c * Ψ₁ (alphaInX S h hα₀) * c⁻¹ = swap 0 1
   rw [hduv, hc]

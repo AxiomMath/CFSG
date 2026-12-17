@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.TwoM22TwoOuter
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.Quasithin.Background.B19Basic
 public import CFSG.Sporadic.Recognition.CoverBootstrap
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import Certificates.Kernel.MatCC.M22.TabCheck
 
 public section
 
@@ -90,7 +92,7 @@ theorem exists_surjective_quotient_le_center
   have hq_gen (i : Fin 2) : q (g' i) = m22Gen i := Subtype.ext (hp i)
   have hq : Function.Surjective q := by
     rw [← MonoidHom.range_eq_top, eq_top_iff]
-    rw [← closure_m22Gen (m22TabCheck_eq_true), Subgroup.closure_le]
+    rw [← closure_m22Gen (CertificateChecks.KernelM22Tab.m22TabCheck_true), Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨g' i, hq_gen i⟩
   have hsub_comp : M.subtype.comp (FreeGroup.lift g') = FreeGroup.lift g :=
@@ -116,7 +118,7 @@ theorem exists_surjective_quotient_le_center
     rw [MonoidHom.comp_apply, hf_gen]
     exact (hq_gen i).trans (CFSG.LieType.Multipliers.coverMap_of
       (CFSG.Quasithin.HM22.isPresentation_m22)
-      (lift_m22CommWord (m22TabCheck_eq_true)) i).symm
+      (lift_m22CommWord (CertificateChecks.KernelM22Tab.m22TabCheck_true)) i).symm
   have hf : Function.Surjective f := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hspan, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
@@ -152,7 +154,7 @@ theorem exists_surjective_quotient_le_center
     have hacent : a ∈ Subgroup.center M22Cover :=
       (CFSG.LieType.Multipliers.coverMap_ker_le_center
         (CFSG.Quasithin.HM22.isPresentation_m22)
-        (lift_m22CommWord (m22TabCheck_eq_true))) ha
+        (lift_m22CommWord (CertificateChecks.KernelM22Tab.m22TabCheck_true))) ha
     exact Subgroup.map_center_le_center hf (Subgroup.mem_map_of_mem f hacent)
   have hqζ : q ⟨g 1 ^ 11, hζM⟩ = 1 := by
     apply Subtype.ext
@@ -399,7 +401,7 @@ theorem isTwoM22TwoModel_of_gens
             intro h
             exact hb h
           have hbN : (b : W) ∈ Subgroup.closure (Set.range g) ⊔ Subgroup.zpowers T := b.2
-          rcases CFSG.Quasithin.B19.mem_or_mul_mem_of_mem_sup hTT hconjM hbN with
+          rcases g119_mem_or_mul_mem_of_sup_zpowers hTT hconjM hbN with
             hmem | hmem
           · exact absurd hmem hbW
           · show ((b * (⟨T, hTN⟩ : ↥N) : ↥N) : W) ∈ Subgroup.closure (Set.range g)
@@ -412,7 +414,7 @@ theorem isTwoM22TwoModel_of_gens
       rw [hcardN, hcardM]
       norm_num
     have hfact : (Nat.card ↥N).factorization 2 = 9 := by
-      rw [hcardN2, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [hcardN2, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3465)]
     have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 S N :=

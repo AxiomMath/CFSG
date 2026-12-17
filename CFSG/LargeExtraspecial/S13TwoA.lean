@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S13One
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -44,7 +45,7 @@ theorem inf_eq_bot_of_ne (hK3 : Nat.card K = 3) (hfpf : FixFree S K)
     hv0 (by simpa using congrArg (k : S.Qt ≃ₗ[ZMod 2] S.Qt).symm h)
   have hne' : v ≠ (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v := fun h =>
     hv0 (fix_eq_zero hK3 hfpf hk hk1 _ h.symm)
-  have hli := linearIndependent_pair_zmod2 hv0 hkv0 hne'
+  have hli := linearIndependent_pair_zmod_two hv0 hkv0 hne'
   have hsp : Submodule.span (ZMod 2) (Set.range ![v, (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v]) ≤ F₁ ⊓ F₂ := by
     rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
@@ -69,16 +70,12 @@ theorem Hyp13.finrank_Fbar : finrank (ZMod 2) (Fbar S g K) = 2 := by
   obtain ⟨k, hk, hk1⟩ := Y.exists_K
   exact S13.finrank_Fbar Y.H Y.card_K Y.normal Y.fpf hk hk1
 
-omit Y in
-theorem Hyp13.K_apply_mem_Fbar {k : S.O} (hk : k ∈ K) {v : S.Qt} (hv : v ∈ Fbar S g K) :
-    (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Fbar S g K := apply_mem_Fbar_of_mem_K hk hv
-
 include Y₁
 
 theorem Fbar_inf_eq_bot (hne : Fbar S g₁ K ≠ Fbar S g K) :
     Fbar S g K ⊓ Fbar S g₁ K = ⊥ :=
-  inf_eq_bot_of_ne Y.card_K Y.fpf Y.finrank_Fbar (fun _ hk _ hv => Hyp13.K_apply_mem_Fbar hk hv)
-    (fun _ hk _ hv => Hyp13.K_apply_mem_Fbar hk hv) Y₁.finrank_Fbar (Ne.symm hne)
+  inf_eq_bot_of_ne Y.card_K Y.fpf Y.finrank_Fbar (fun _ hk _ hv => apply_mem_Fbar_of_mem_K hk hv)
+    (fun _ hk _ hv => apply_mem_Fbar_of_mem_K hk hv) Y₁.finrank_Fbar (Ne.symm hne)
 
 theorem finrank_Dbar (hne : Fbar S g₁ K ≠ Fbar S g K) :
     finrank (ZMod 2) (Fbar S g K ⊔ Fbar S g₁ K : Submodule (ZMod 2) S.Qt) = 4 := by

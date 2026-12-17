@@ -3,69 +3,13 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneDegreeEightD8
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.SeitzReduction.RankOne
 
 open Equiv Subgroup DegreeEight
-
-private theorem projEight_mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G]
-    {H : Subgroup G} {g : G} (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using hg x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨hg x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-  have : y = x := by
-    have h1 := congrArg (fun z => g⁻¹ * z * g) hyx
-    simpa [mul_assoc] using h1
-  exact this ▸ hy
-
-theorem card_le_mul_card_inf_centralizer_of_conj_mem {G : Type*} [Group G] [Finite G]
-    (S : Subgroup G) (w : G) (I : Set G) (hI : ∀ s ∈ S, s * w * s⁻¹ ∈ I) :
-    Nat.card S ≤ Nat.card I * Nat.card (S ⊓ centralizer ({w} : Set G) : Subgroup G) := by
-  classical
-  set C : Subgroup S := (centralizer ({w} : Set G)).subgroupOf S with hC
-  have h1 := card_eq_card_quotient_mul_card_subgroup C
-  have hCc : Nat.card C = Nat.card (S ⊓ centralizer ({w} : Set G) : Subgroup G) := by
-    rw [hC, ← inf_subgroupOf_left]
-    exact Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv
-  have hmemC : ∀ a b : S, (a : G)⁻¹ * b * w = w * ((a : G)⁻¹ * b) ↔ a⁻¹ * b ∈ C := by
-    intro a b
-    rw [hC, mem_subgroupOf, mem_centralizer_singleton_iff]
-    exact Iff.rfl
-  have hwd : ∀ a b : S, a⁻¹ * b ∈ C →
-      (a : G) * w * (a : G)⁻¹ = (b : G) * w * (b : G)⁻¹ := by
-    intro a b hab
-    have hab' := (hmemC a b).mpr hab
-    calc (a : G) * w * (a : G)⁻¹
-        = a * (w * ((a : G)⁻¹ * b)) * ((a : G)⁻¹ * b)⁻¹ * (a : G)⁻¹ := by group
-      _ = a * ((a : G)⁻¹ * b * w) * ((a : G)⁻¹ * b)⁻¹ * (a : G)⁻¹ := by rw [hab']
-      _ = (b : G) * w * (b : G)⁻¹ := by group
-  let g : S → I := fun s => ⟨(s : G) * w * (s : G)⁻¹, hI s s.2⟩
-  let f : S ⧸ C → I := fun q => Quotient.liftOn' q g (fun a b hab => by
-    apply Subtype.ext
-    exact hwd a b (QuotientGroup.leftRel_apply.mp hab))
-  have hf : Function.Injective f := by
-    intro x y hxy
-    induction x using QuotientGroup.induction_on with | H a => ?_
-    induction y using QuotientGroup.induction_on with | H b => ?_
-    have h2 : (a : G) * w * (a : G)⁻¹ = (b : G) * w * (b : G)⁻¹ := congrArg Subtype.val hxy
-    rw [QuotientGroup.eq, ← hmemC]
-    calc (a : G)⁻¹ * b * w = (a : G)⁻¹ * ((b : G) * w * (b : G)⁻¹) * b := by group
-      _ = (a : G)⁻¹ * ((a : G) * w * (a : G)⁻¹) * b := by rw [h2]
-      _ = w * ((a : G)⁻¹ * b) := by group
-  have h3 : Nat.card (S ⧸ C) ≤ Nat.card I := Nat.card_le_card_of_injective f hf
-  rw [h1, hCc]
-  exact Nat.mul_le_mul_right _ h3
 
 section Abstract
 
@@ -165,7 +109,7 @@ theorem exists_normal_index_two_of_projective_eight {U V : Subgroup D} {t : D}
       exact mem_subgroupOf.mp this
     have : Group.IsNilpotent (T : Subgroup D) := T.isPGroup.isNilpotent
     have hlt := Group.normalizerCondition_of_isNilpotent (G := (T : Subgroup D)) I hIlt
-    obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
     have hzN : (x : D) ∈ normalizer (S₁ : Set D) := by
       have : x ∈ (normalizer (S₁ : Set D)).subgroupOf (T : Subgroup D) := by
         rw [subgroupOf_normalizer_eq hST]; exact hxN
@@ -181,7 +125,7 @@ theorem exists_normal_index_two_of_projective_eight {U V : Subgroup D} {t : D}
       rw [← hg]
       group
     have hzV : z ∈ normalizer (V : Set D) := by
-      apply projEight_mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       have hcase : ∀ u ∈ U, z * (t * u) * z⁻¹ ∈ V := fun u hu => by
         have h1 := hztU u hu
         have h2 : z * (t * u) * z⁻¹ = t * (t * (z * (t * u) * z⁻¹)) := by
@@ -202,7 +146,7 @@ theorem exists_normal_index_two_of_projective_eight {U V : Subgroup D} {t : D}
         have h2 : t * (t * v) = v := by rw [← mul_assoc t t, htt, one_mul]
         rwa [h2] at h1
     have hπzN : π ⟨z, hzV⟩ ∈ normalizer (d8 : Set (Perm (Option (ZMod 7)))) := by
-      apply projEight_mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro δ hδ
       have hδr : δ ∈ π.range := by rw [hrange]; exact d8_le_natPSL hδ
       obtain ⟨y, rfl⟩ := hδr
@@ -240,7 +184,7 @@ theorem exists_normal_index_two_of_projective_eight {U V : Subgroup D} {t : D}
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
     exact ⟨k, u, hu, rfl⟩
   have hUH : U ≤ H₀ := le_sup_right
-  have hyH : y₀ ∈ H₀ := mem_sup_left (mem_zpowers y₀)
+  have hyH : y₀ ∈ H₀ := Subgroup.mem_sup_left (mem_zpowers y₀)
   have htH : t ∉ H₀ := by
     intro htH
     obtain ⟨k, u, hu, hk⟩ := hmemH₀ t htH
@@ -299,12 +243,12 @@ theorem exists_normal_index_two_of_projective_eight {U V : Subgroup D} {t : D}
   have hbt : ∀ b ∈ S₁, b ∉ M → b * t ∈ M := by
     intro b hb hbM
     have hbN : zpowers b ≤ normalizer (M : Set D) :=
-      zpowers_le.mpr (projEight_mem_normalizer_of_conj_mem (hMn b hb))
+      zpowers_le.mpr (mem_normalizer_of_forall (hMn b hb))
     have htM' : t ∈ zpowers b ⊔ M := by
       by_contra htM'
       have hle : M ≤ zpowers b ⊔ M := le_sup_right
       have hmem : zpowers b ⊔ M ∈ 𝒮 := ⟨hHM.trans hle, sup_le (zpowers_le.mpr hb) hMS, htM'⟩
-      exact hbM (hmax hmem hle (mem_sup_left (mem_zpowers b)))
+      exact hbM (hmax hmem hle (Subgroup.mem_sup_left (mem_zpowers b)))
     have h1 : t ∈ ((zpowers b ⊔ M : Subgroup D) : Set D) := htM'
     rw [coe_mul_of_left_le_normalizer_right (zpowers b) M hbN] at h1
     obtain ⟨a, ha, m, hm, ham⟩ := h1

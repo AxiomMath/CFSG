@@ -2,29 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplit
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.StandardType.LieKnownR2.ExcPos
-
-private lemma lk0xu7f_eq_one_of_odd_order_of_pow_two
-    {H : Type*} [Group H] {c : H} {k : ℕ}
-    (hodd : Odd (orderOf c)) (hpow : c ^ 2 ^ k = 1) : c = 1 := by
-  have hdvd : orderOf c ∣ 2 ^ k := orderOf_dvd_iff_pow_eq_one.mpr hpow
-  have hcop : Nat.Coprime (orderOf c) (2 ^ k) := hodd.coprime_two_right.pow_right k
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
-private lemma lk0xu7f_eq_of_mul_inv_mem_center_of_pow_two
-    {H : Type*} [Group H] {y₁ y₂ : H} {k : ℕ}
-    (hc : y₁ * y₂⁻¹ ∈ Subgroup.center H) (hodd : Odd (orderOf (y₁ * y₂⁻¹)))
-    (h₁ : y₁ ^ 2 ^ k = 1) (h₂ : y₂ ^ 2 ^ k = 1) : y₁ = y₂ := by
-  have hcent : Commute (y₁ * y₂⁻¹) y₂ := (Subgroup.mem_center_iff.mp hc y₂).symm
-  have hceq : (y₁ * y₂⁻¹) * y₂ = y₁ := by group
-  have hpow : (y₁ * y₂⁻¹) ^ 2 ^ k = 1 := by
-    have h : ((y₁ * y₂⁻¹) * y₂) ^ 2 ^ k = 1 := by rw [hceq, h₁]
-    rw [hcent.mul_pow (2 ^ k), h₂, mul_one] at h
-    exact h
-  exact mul_inv_eq_one.mp (lk0xu7f_eq_one_of_odd_order_of_pow_two hodd hpow)
 
 theorem odd_card_center_of_odd_card_centralizer {X : Type} [Group X] [Finite X] {G₀ : Subgroup X}
     (h : Odd (Nat.card (Subgroup.centralizer (G₀ : Set X)))) :
@@ -133,7 +115,7 @@ private lemma lk0xu7f_le_of_map_eq {X Y : Type} [Group X] [Finite X] [Group Y]
     apply Subtype.ext
     simpa using hlX'
   have heq : (⟨r, hR hr⟩ : ↥G₀) = x :=
-    lk0xu7f_eq_of_mul_inv_mem_center_of_pow_two hcZ hcodd hkG hlG
+    rckRet_eq_of_central_odd hcZ hcodd hkG hlG
   rw [show r = (x : X) from congrArg Subtype.val heq]
   exact hx'
 
@@ -179,7 +161,7 @@ theorem isQuasisimple_map_of_ker_le_center {X Y : Type} [Group X] [Finite X] [Gr
       change η (Subgroup.inclusion hK ⟨(x : X), Subgroup.mem_subgroupOf.mp hx⟩) = y
       rw [show Subgroup.inclusion hK ⟨(x : X), Subgroup.mem_subgroupOf.mp hx⟩ = x from
         Subtype.ext rfl, hxη]
-  have hres := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center hQ f hfker
+  have hres := GH74.Generic.S1.isQuasisimple_range_of_ker hQ f hfker
   rw [hrange] at hres
   exact hres
 

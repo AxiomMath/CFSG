@@ -9,6 +9,7 @@ import CFSG.LieType.Simplicity.Classical
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofList
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -97,7 +98,7 @@ theorem center_ne_bot {Y : Subgroup G} {b : G} (hbY : b ∈ Y) (hb3 : b ^ 3 = 1)
   have h1 : ((⟨b, hbY⟩ : Y) : lBar Y) ≠ 1 := by
     intro h
     rw [QuotientGroup.eq_one_iff] at h
-    have := Sec13.eq_one_of_pow_three_pow_of_not_dvd hN3 h (k := 1) (by rw [pow_one, hbY3])
+    have := eq_one_of_mem_of_pow_three_pow hN3 h (k := 1) (by rw [pow_one, hbY3])
     exact hb1 (congrArg Subtype.val this)
   have hZ : ((⟨b, hbY⟩ : Y) : lBar Y) ∈ Subgroup.center (lBar Y) := by
     rw [Subgroup.mem_center_iff]
@@ -114,20 +115,14 @@ section Centre
 
 variable {X : Type} [Group X]
 
-theorem prod_ne_of_fst_ne {a b c d : ℕ} (h : a ≠ c) : (a, b) ≠ (c, d) := fun e =>
-  h (congrArg Prod.fst e)
-
-theorem prod_ne_of_snd_ne {a b c : ℕ} (h : b ≠ c) : (a, b) ≠ (a, c) := fun e =>
-  h (congrArg Prod.snd e)
-
 theorem center_eq_bot_of_isoLThreePi {p e : ℕ} [Fact p.Prime] (hp3 : 3 < p) (he : 1 ≤ e)
     (hq : IsQuasisimple X) (h : Sec4.IsoLThreePi X p e) : Subgroup.center X = ⊥ := by
   have hp : p.Prime := Fact.out
   rcases h with ⟨-, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
   · exact Sec13.Res5Proof.center_eq_bot_of_projSL (n := 3) ⟨hp, he, by norm_num,
-      prod_ne_of_fst_ne (by norm_num), prod_ne_of_fst_ne (by norm_num)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num), CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num)⟩ hq φ
   · refine Sec13.Res5Proof.center_eq_bot_of_projSU (n := 3) ⟨hp, he, le_rfl, ?_⟩ hq φ
-    refine prod_ne_of_snd_ne fun h => ?_
+    refine CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_ne fun h => ?_
     have : p ≤ p ^ e := Nat.le_self_pow (by omega) p
     omega
 
@@ -143,11 +138,11 @@ theorem center_eq_bot_of_lieP
   · have := (LieType.Simplicity.fam_g2_simplicity X p 1 hG2).2
     exact Sec4.center_eq_bot_of_mulEquiv_isSimpleGroup hq (MulEquiv.refl X)
   · exact Sec13.Res5Proof.center_eq_bot_of_projSp ⟨hp, le_rfl, le_rfl,
-      prod_ne_of_snd_ne (by rw [pow_one]; omega)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_ne (by rw [pow_one]; omega)⟩ hq φ
   · exact Sec13.Res5Proof.center_eq_bot_of_projSU (n := 4) ⟨hp, le_rfl, by norm_num,
-      prod_ne_of_fst_ne (by norm_num)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num)⟩ hq φ
   · exact Sec13.Res5Proof.center_eq_bot_of_projSL (n := 4) ⟨hp, le_rfl, by norm_num,
-      prod_ne_of_fst_ne (by norm_num), prod_ne_of_fst_ne (by norm_num)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num), CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num)⟩ hq φ
   · exact center_eq_bot_of_isoLThreePi hp3 he hq hL
 
 theorem center_eq_bot_of_alt7 (hq : IsQuasisimple X) (φ : X ≃* alternatingGroup (Fin 7)) :
@@ -177,7 +172,7 @@ theorem center_eq_bot_of_table
 theorem center_eq_bot_of_lThree {n : ℕ} (hn : 0 < n) (hq : IsQuasisimple X)
     (φ : X ≃* projSL 3 (GaloisField 2 n)) : Subgroup.center X = ⊥ :=
   Sec13.Res5Proof.center_eq_bot_of_projSL (n := 3) ⟨Nat.prime_two, hn, by norm_num,
-    prod_ne_of_fst_ne (by norm_num), prod_ne_of_fst_ne (by norm_num)⟩ hq φ
+    CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num), CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num)⟩ hq φ
 
 theorem center_eq_bot_of_chevTwo
     {n : ℕ} (hq : IsQuasisimple X)
@@ -200,9 +195,9 @@ theorem center_eq_bot_of_rankTwoEven (hq : IsQuasisimple X)
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ (k + k) := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact Sec13.Res5Proof.center_eq_bot_of_projSp ⟨Nat.prime_two, hn, le_rfl,
-      prod_ne_of_snd_ne (by omega)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_ne (by omega)⟩ hq φ
   · exact Sec13.Res5Proof.center_eq_bot_of_projSU (n := 4) ⟨Nat.prime_two, hn, by norm_num,
-      prod_ne_of_fst_ne (by norm_num)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num)⟩ hq φ
   · exact Sec13.Res5Proof.center_eq_bot_of_projSU (n := 5) ⟨Nat.prime_two, by norm_num,
       by norm_num, by decide⟩ hq φ
   · have := (LieType.Simplicity.fam_PSL_simplicity X 4 2 1 h).2

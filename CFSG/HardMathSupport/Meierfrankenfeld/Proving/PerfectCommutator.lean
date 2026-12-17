@@ -34,6 +34,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,18 +43,10 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.Proving
 
 variable {X : Type*} [Group X]
 
-theorem commutator_eq_bot_of_isPerfect {L J : Subgroup X} (hL : ⁅L, L⁆ = L)
-    (h : ⁅⁅L, J⁆, L⁆ = ⊥) : ⁅L, J⁆ = ⊥ := by
-  have hJL : ⁅⁅J, L⁆, L⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm (H₁ := J) (H₂ := L)]
-    exact h
-  have key := Subgroup.commutator_commutator_eq_bot_of_rotate h hJL
-  rwa [hL] at key
-
 theorem le_centralizer_of_isPerfect {L J : Subgroup X} (hL : ⁅L, L⁆ = L)
     (h : ⁅⁅L, J⁆, L⁆ = ⊥) : J ≤ Subgroup.centralizer (L : Set X) := by
   rw [← Subgroup.commutator_eq_bot_iff_le_centralizer]
   rw [Subgroup.commutator_comm (H₁ := J) (H₂ := L)]
-  exact commutator_eq_bot_of_isPerfect hL h
+  exact LocalAnalysis.ComponentInitial.perfect_double_commutator hL h
 
 end CFSG.HardMathSupport.Meierfrankenfeld.Proving

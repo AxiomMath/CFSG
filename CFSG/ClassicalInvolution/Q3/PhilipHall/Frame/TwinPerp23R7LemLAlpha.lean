@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLMain
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZNormT
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.SectionThmD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -39,10 +40,10 @@ theorem t_quiet_at_e_of_ecase1 (hc : P23Cfg n Y R S t K' W u e g) (hE : ECase1 R
       (TwinEdge.isPGroup_two_quotient_of_le (tightCore_le R) hC.datum.twoGroup)
   have hc2 : IsPGroup 2 (Subgroup.zpowers e) :=
     CFSG.ClassicalInvolution.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.he2
-  obtain ⟨htC', htY, -⟩ := TwinDisc.isUniqueInvolution_secImg hΩ hc2 (ZTwo.twins_tq hc).1 hz
+  obtain ⟨htC', htY, -⟩ := TwinDisc.isUniqueInvolution_secImg hΩ hc2 (p23_twin_tq hc).1 hz
   have hmap := TwinPerpV3.coreHull_map_eq_rLayer hΩ hc2 h2
   have hHs : IsSubnormal (coreHull (Om R) e) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (TwinExitPf6.normal_coreHull hΩ hc2).isSubnormal
   set C := Subgroup.centralizer ({e} : Set Y) with hCdef
   set H := coreHull (Om R) e with hH
@@ -177,7 +178,7 @@ theorem mem_normalizer_alpha_te_of_quiet (hc : P23Cfg n Y R S t K' W u e g)
   have hey : e * y = y * e := hZd.comm e hZd.he y hyZ
   have hconj : Generic.conjSub m (Subgroup.closure ({t, e} : Set Y)) =
       Subgroup.closure ({t, y} : Set Y) := by
-    rw [T7A.conjSub_closure_pair, hmt, hy]
+    rw [Asc77.conjSub_closure_pair, hmt, hy]
   have hA4 := T7A.isElemAbelian2_closure_pair ht2 he2 ht1 he1 het.symm hte
   have hD4 := T7A.isElemAbelian2_closure_pair ht2 hy2 ht1 hy1 hyt.symm hty
   have key : alphaOf (Subgroup.closure ({t, y} : Set Y)) =
@@ -262,14 +263,14 @@ theorem mem_normalizer_alpha_te_of_quiet (hc : P23Cfg n Y R S t K' W u e g)
         rwa [hmhc] at h
       have hHA : ∀ a ∈ Subgroup.closure ({t, e} : Set Y), a ≠ 1 → Hyp51At B₃ a := by
         intro a ha ha1
-        rcases T8.mem_closure_pair_involutions ht2 he2 hte ha with h | h | h | h
+        rcases mem_closure_pair_of_comm ht2 he2 hte ha with h | h | h | h
         · exact absurd h ha1
         · rw [h]; exact v_t
         · rw [h]; exact v_e
         · rw [h]; exact v_te
       have hHD : ∀ d ∈ Subgroup.closure ({t, y} : Set Y), d ≠ 1 → Hyp51At B₃ d := by
         intro d hd hd1
-        rcases T8.mem_closure_pair_involutions ht2 hy2 hty hd with h | h | h | h
+        rcases mem_closure_pair_of_comm ht2 hy2 hty hd with h | h | h | h
         · exact absurd h hd1
         · rw [h]; exact v_t
         · rw [h]; exact v_y

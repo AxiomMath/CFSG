@@ -4,6 +4,7 @@ module
 public import CFSG.Sporadic.Schreier.J4SFormBase
 
 public import CFSG.Sporadic.Schreier.J4SCheck
+import Certificates.Kernel.J4Q.Mat
 
 public noncomputable section
 
@@ -20,9 +21,9 @@ theorem jq_vecMul
   induction hg using Subgroup.closure_induction generalizing v with
   | mem g hg =>
     rcases hg with rfl | rfl
-    · rw [← (rep_a matFacts).2.2.1]
+    · rw [← (rep_a CertificateChecks.KernelJ4Q.matFacts).2.2.1]
       exact jq_vecMul_seed (defectOK_spec formDefect_check.1) v
-    · rw [← (rep_b matFacts).2.2.1]
+    · rw [← (rep_b CertificateChecks.KernelJ4Q.matFacts).2.2.1]
       exact jq_vecMul_seed (defectOK_spec formDefect_check.2) v
   | one => rw [map_one, Matrix.vecMul_one]
   | mul g h _ _ ihg ihh => rw [map_mul, ← Matrix.vecMul_vecMul, ihh, ihg]

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtListedSolv
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,10 +29,6 @@ section Lift
 
 variable {K K' : Type*} [Group K] [Group K']
 
-private theorem pow_two_pow_add_eq_one {a : K} {k : ℕ} (h : a ^ 2 ^ k = 1) (m : ℕ) :
-    a ^ 2 ^ (k + m) = 1 := by
-  rw [pow_add, pow_mul, h, one_pow]
-
 private theorem conj_mem_of_map_mem_normalizer {f : K →* K'} (hker : f.ker ≤ Subgroup.center K)
     (hodd : ∀ z ∈ f.ker, Odd (orderOf z)) {P : Subgroup K} (hP : IsPGroup 2 P) {x t : K}
     (hx : f x ∈ Subgroup.normalizer ((P.map f : Subgroup K') : Set K')) (ht : t ∈ P) :
@@ -45,15 +46,15 @@ private theorem conj_mem_of_map_mem_normalizer {f : K →* K'} (hker : f.ker ≤
   have hk1' : t ^ 2 ^ k1 = 1 := congrArg Subtype.val hk1
   have hk2' : t0 ^ 2 ^ k2 = 1 := congrArg Subtype.val hk2
   have hpt : (x * t * x⁻¹) ^ 2 ^ (k1 + k2) = 1 := by
-    rw [conj_pow, pow_two_pow_add_eq_one hk1' k2]
+    rw [conj_pow, pow_two_pow_add hk1' k2]
     simp
   have hpt0 : t0 ^ 2 ^ (k1 + k2) = 1 := by
     rw [add_comm]
-    exact pow_two_pow_add_eq_one hk2' k1
+    exact pow_two_pow_add hk2' k1
   have hzp : (t0⁻¹ * (x * t * x⁻¹)) ^ 2 ^ (k1 + k2) = 1 := by
     rw [hu_eq, hcomm.mul_pow, hpt0, one_mul] at hpt
     exact hpt
-  have hz1 : t0⁻¹ * (x * t * x⁻¹) = 1 := eq_one_of_odd_orderOf_of_pow (hodd _ hz) hzp
+  have hz1 : t0⁻¹ * (x * t * x⁻¹) = 1 := eq_one_of_odd_orderOf (hodd _ hz) hzp
   rw [hu_eq, hz1, mul_one]
   exact ht0
 
@@ -83,18 +84,6 @@ private theorem exists_odd_lift {f : K →* K'} (hf : Function.Surjective f)
     apply orderOf_dvd_of_pow_eq_one
     rw [pow_mul, pow_orderOf_eq_one]
   exact ⟨x, rfl, Odd.of_dvd_nat (hy.mul (hodd _ hz)) hdvd⟩
-
-private theorem normal_closure_odd (L : Type*) [Group L] :
-    (Subgroup.closure {x : L | Odd (orderOf x)}).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have h1 : Subgroup.closure {x : L | Odd (orderOf x)} ≤
-      (Subgroup.closure {x : L | Odd (orderOf x)}).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    apply Subgroup.subset_closure
-    show Odd (orderOf (MulAut.conj g y))
-    rwa [MulEquiv.orderOf_eq]
-  simpa [MulAut.conj_apply] using h1 hn
 
 private theorem IsBenderQuot.of_map {q i : ℕ} (f : K →* K') (hf : Function.Surjective f)
     (hker : f.ker ≤ Subgroup.center K) (hodd : ∀ z ∈ f.ker, Odd (orderOf z))
@@ -138,7 +127,7 @@ private theorem IsBenderQuot.of_map {q i : ℕ} (f : K →* K') (hf : Function.S
       exact Subgroup.mem_map_of_mem f hu
     have h1 : f u = 1 := h.reg P' (f u) hu' (f x) hx hxu
     obtain ⟨k, hk⟩ := P.isPGroup ⟨u, hu⟩
-    exact eq_one_of_odd_orderOf_of_pow (hodd u h1) (congrArg Subtype.val hk)
+    exact eq_one_of_odd_orderOf (hodd u h1) (congrArg Subtype.val hk)
   index_eq := by
     intro P
     obtain ⟨P', hP'⟩ := hsyl P
@@ -158,19 +147,6 @@ theorem IsBenderQuot.of_mulEquiv {K K' : Type*} [Group K] [Group K'] {q i : ℕ}
     (fun z hz => by rw [hker z hz, orderOf_one]; exact odd_one) (fun P => ?_) h
   refine ⟨P.comapOfInjective e.toMonoidHom e.injective (by simp), ?_⟩
   exact Subgroup.comap_equiv_eq_map_symm' e P
-
-private theorem closure_odd_eq_top_of_simple {L : Type*} [Group L] [IsSimpleGroup L] {x : L}
-    (hx1 : x ≠ 1) (hx : Odd (orderOf x)) :
-    Subgroup.closure {y : L | Odd (orderOf y)} = ⊤ := by
-  have := normal_closure_odd L
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.closure {y : L | Odd (orderOf y)})
-    with h | h
-  · exact absurd (Subgroup.mem_bot.mp (h ▸ Subgroup.subset_closure hx)) hx1
-  · exact h
-
-private theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 private theorem exists_odd_ne_one_of_benderType {K : Type*}
     [Group K] [Finite K] {n i e : ℕ} (h : BenderType K n i e) :
@@ -197,7 +173,7 @@ theorem BenderType.isBenderQuot {K : Type*} [Group K] [Finite K]
   oddGen := by
     have := h.isSimple
     obtain ⟨x, hx1, hx⟩ := exists_odd_ne_one_of_benderType h
-    exact closure_odd_eq_top_of_simple hx1 hx
+    exact closure_odd_eq_top_of_isSimpleGroup hx1 hx
   trans := by
     intro P x y hx hy
     obtain ⟨t, hc⟩ := h.exists_benderCore P
@@ -220,7 +196,7 @@ theorem BenderType.isBenderQuot {K : Type*} [Group K] [Finite K]
       rw [mem_conjugate_iff_mul_inv, inv_inv]
       exact hxu
     obtain ⟨k, hk⟩ := P.isPGroup ⟨u, hu⟩
-    exact eq_one_of_odd_orderOf_of_pow
+    exact eq_one_of_odd_orderOf
       (Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ hmem)) (congrArg Subtype.val hk)
   index_eq := fun P => (h.exists_benderCore P).choose_spec.index_eq
 

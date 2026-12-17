@@ -16,6 +16,8 @@ public import CFSG.RankThree.PartOne.CTP.SeitzExc
 public import CFSG.RankThree.PartOne.CTP.SporadicOrders
 public import CFSG.RankThree.PartOne.Census3.NativeForm
 public import CFSG.RankThree.PartOne.S11c.SporadicPlaneTh
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -25,13 +27,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.Census3 CFSG.RankThree.PartOne.N143 CFSG.RankThree.PartOne.N143X TauCeti
 open CFSG.Blueprint.NativeSporadic (Carrier)
 open scoped commutatorElement
-
-theorem center_eq_bot_of_nonabelian {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hnab : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact (hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)).elim
 
 theorem hasDihedralSylowTwo_of_item1 {Y : Type} [Group Y] [Finite Y] (h : ThmThreeItem1 Y) :
     GorensteinWalter.HasDihedralSylowTwo Y := by
@@ -66,7 +61,7 @@ theorem p5_item2 {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y] (h : ThmThree
   obtain ⟨q, hq2, -, hA | hU⟩ := h
   · obtain ⟨hv, ⟨e⟩⟩ := hA
     have hmod : StatedClassicalModel Y .PSL 3 q.p q.exponent :=
-      statedClassicalModel_of_isoLie_A (r := 2) hv e
+      HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA (r := 2) hv e
     exact item613_false_of_inner_planes hZ Nat.prime_five le_rfl
       (fun E' U hplane hE' => planeCentralizes_inner_psl hZ (by norm_num) (by norm_num)
         q.prime_p hq2 hmod hplane hE' degreeFourPlane) hE hS1 hS2 hEN hSE
@@ -114,7 +109,7 @@ theorem p5_item4
         q.prime_p hq2 hmod hplane hE' degreeFourPlane) hE hS1 hS2 hEN hSE
   · obtain ⟨hv, ⟨e⟩⟩ := hA
     have hmod : StatedClassicalModel Y .PSL 4 q.p q.exponent :=
-      statedClassicalModel_of_isoLie_A (r := 3) hv e
+      HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA (r := 3) hv e
     exact item613_false_of_inner_planes hZ Nat.prime_five le_rfl
       (fun E' U hplane hE' => planeCentralizes_inner_psl hZ (by norm_num) (by norm_num)
         q.prime_p hq2 hmod hplane hE' degreeFourPlane) hE hS1 hS2 hEN hSE
@@ -150,7 +145,7 @@ theorem sporadic_cube_thirteen
     rw [show Nat.card (Carrier .M22) = _ from CFSG.Sporadic.Mathieu.card_M22] at h5
     norm_num at h5
   · exfalso
-    rw [show Nat.card (Carrier .M23) = _ from CTP.card_M23] at h5
+    rw [show Nat.card (Carrier .M23) = _ from Sporadic.Schreier.m23_card] at h5
     norm_num at h5
   · exfalso
     rw [show Nat.card (Carrier .M24) = _ from CFSG.Sporadic.Mathieu.card_M24] at h5
@@ -171,7 +166,7 @@ theorem sporadic_cube_thirteen
     rw [show Nat.card (Carrier .McL) = _ from CFSG.Sporadic.McL.card_McL] at h13
     norm_num at h13
   · exfalso
-    rw [show Nat.card (Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly] at h13
+    rw [show Nat.card (Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly'] at h13
     norm_num at h13
   · exfalso
     rw [show Nat.card (Carrier .HS) = _ from CFSG.Sporadic.HS.card_HS] at h13

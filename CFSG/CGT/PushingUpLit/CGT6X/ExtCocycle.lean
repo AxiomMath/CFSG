@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -53,10 +54,6 @@ section Odd
 
 variable {G V : Type*} [Group G] [CommGroup V] {ρ : G →* MulAut V}
 
-theorem pow_odd_eq_self (hV : ∀ v : V, v ^ 2 = 1) (v : V) {t : ℕ} (ht : Odd t) : v ^ t = v := by
-  obtain ⟨k, rfl⟩ := ht
-  rw [pow_succ, pow_mul, hV v, one_pow, one_mul]
-
 theorem coboundary_of_vanish_on_odd_index (hV : ∀ v : V, v ^ 2 = 1) (H : Subgroup G)
     (hH : Odd H.index) {c : G → V} (hc : IsCocycle ρ c) (hvan : ∀ h ∈ H, c h = 1) :
     IsCoboundary ρ c := by
@@ -93,7 +90,7 @@ theorem coboundary_of_vanish_on_odd_index (hV : ∀ v : V, v ^ 2 = 1) (H : Subgr
     have : H.index = Fintype.card (G ⧸ H) := by
       rw [Subgroup.index, Nat.card_eq_fintype_card]
     rwa [← this]
-  rw [pow_odd_eq_self hV _ hodd] at hprod
+  rw [CGT6.pow_odd_eq_self hV _ hodd] at hprod
   have hx : c x = s * (ρ x s)⁻¹ := by
     calc c x = (c x * ρ x s) * (ρ x s)⁻¹ := (mul_inv_cancel_right _ _).symm
       _ = s * (ρ x s)⁻¹ := by rw [← hprod]

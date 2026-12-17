@@ -160,7 +160,7 @@ theorem not_nonempty_equiv_alternatingGroup (hc : RemCfg M Q Z B) (n : ℕ) :
     rintro _ ⟨x, -, rfl⟩
     exact hπalt x
   have hQ2 : IsPGroup 2 Qp :=
-    ((isPGroup_Q' H).of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm).map π
+    ((Stroth80.isPGroup_Q H).of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm).map π
   have hQN : Qp ≤ Subgroup.normalizer (A : Set (Equiv.Perm (Fin n))) := by
     rintro _ ⟨x, hx, rfl⟩
     exact (hnZ x).mpr (H.Q_normal.1 (Subgroup.mem_subgroupOf.mp hx))

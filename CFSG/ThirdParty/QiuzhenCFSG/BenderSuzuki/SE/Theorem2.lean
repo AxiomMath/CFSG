@@ -100,7 +100,7 @@ public theorem IsStronglyEmbedded.theorem4b_twoPoint_sylow_invertedCard_eq_prime
     intro htM
     have htFix : t' • base = base := by
       apply MulAction.mem_stabilizer_iff.mp
-      simpa [base, baseCoset_stabilizer] using htM
+      simpa [base, MulAction.stabilizer_quotient] using htM
     exact hgamma'Base (ht'Base.symm.trans htFix)
   have hDconj : D.conjBy g = D' := by
     have hpair : D.conjBy g =
@@ -118,7 +118,7 @@ public theorem IsStronglyEmbedded.theorem4b_twoPoint_sylow_invertedCard_eq_prime
       rw [← ht'Base]
       simpa [base, MulAction.Quotient.smul_mk, smul_eq_mul,
         ht'.inv_eq_self] using conjugateCoset_stabilizer M t'
-    rw [hpair, baseCoset_stabilizer, hstabGamma]
+    rw [hpair, MulAction.stabilizer_quotient, hstabGamma]
   have hPD : P ≤ D := by
     rcases hPSylow with ⟨S, hPeq⟩
     rw [hPeq]
@@ -483,7 +483,7 @@ private theorem local_maximal_two_fixed_transitive_and_global
   have hQnp : IsPGroup p Qn := by
     exact hQgood.1.map (MulAut.conj (n : X)).toMonoidHom
   have hPconj : P.conjBy (n : X) = P :=
-    section11_conjBy_eq_of_mem_normalizer n.property
+    conjBy_eq_of_mem_normalizer_local n.property
   have hPQn : P ≤ Qn := by
     rw [← hPconj]
     exact Subgroup.map_mono hPQ
@@ -540,7 +540,7 @@ private theorem local_maximal_two_fixed_transitive_and_global
       Q = (Q.conjBy (n : X)).conjBy (n : X)⁻¹ :=
         (Subgroup.conjBy_inv Q (n : X)).symm
       _ = P.conjBy (n : X)⁻¹ := by rw [hQnP']
-      _ = P := section11_conjBy_eq_of_mem_normalizer hnInvNorm
+      _ = P := conjBy_eq_of_mem_normalizer_local hnInvNorm
   exact hQP.le
 
 /-- Chapter 1, Lemma 2.1 in the form used by Lemma 5.8: an odd-prime
@@ -957,7 +957,7 @@ public theorem proposition_5_2_fixes_involution_fixedPoint
     exact (Subgroup.le_normalizer_map (H := (B : Subgroup N)) N.subtype)
       hvMapMem
   have hPconj : P.conjBy (g : X) = P :=
-    section11_conjBy_eq_of_mem_normalizer g.property
+    conjBy_eq_of_mem_normalizer_local g.property
   have hvEq : v = rightConjugateElem s (g : X)⁻¹ := by
     simp [v, vN, sN, rightConjugateElem]
   have hPconj' : P.conjBy (((g : X)⁻¹)⁻¹) = P := by
@@ -1865,7 +1865,7 @@ public theorem theorem_2_two_pretransitive_of_exact_two
       _ = g • alpha := by rw [hsAlpha]
       _ = base := hg
   have hs'M : s' ∈ M := by
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact MulAction.mem_stabilizer_iff.mpr hs'Base
   have hQ'p : IsPGroup p Q' :=
     hQp.map (MulAut.conj g).toMonoidHom
@@ -1885,7 +1885,7 @@ public theorem theorem_2_two_pretransitive_of_exact_two
     change ∀ x ∈ Q.conjBy g, x • base = base
     simpa only [hg] using htransport
   have hQ'M : Q' ≤ M := by
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     intro x hxQ'
     exact MulAction.mem_stabilizer_iff.mpr (hQ'base x hxQ')
   have hs'NormQ' : s' ∈ Subgroup.normalizer (Q' : Set X) := by
@@ -2016,7 +2016,7 @@ public theorem theorem_2_two_pretransitive_of_exact_two
       ⟨W, hWp, hWD, hs'NormW, hWexact⟩
   obtain ⟨V, hVSylowD, hs'NormV⟩ := h38c
   have hRM : R ≤ M := by
-    simpa [A, base, baseCoset_stabilizer] using hRA
+    simpa [A, base, MulAction.stabilizer_quotient] using hRA
   have hRD : R ≤ D := by
     intro x hxR
     exact ⟨hRM hxR,
@@ -2073,7 +2073,7 @@ public theorem theorem_2_two_pretransitive_of_exact_two
       (conjugateCosetSpace M) V := by
     intro x hxV
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [base, baseCoset_stabilizer] using (hVD hxV).1
+    simpa [base, MulAction.stabilizer_quotient] using (hVD hxV).1
   have hVdelta : delta ∈ fixedPointsOfSubgroup X
       (conjugateCosetSpace M) V := by
     intro x hxV
@@ -2188,7 +2188,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition63Theorem2
         have hs : IsInvolution s := isInvolution_rightConjugateElem hz
         have hzBase : z • base = base := by
           apply MulAction.mem_stabilizer_iff.mp
-          simpa [base, baseCoset_stabilizer] using hzM
+          simpa [base, MulAction.stabilizer_quotient] using hzM
         refine ⟨s, ?_, hs, ?_, ?_⟩
         · exact hs
         · rw [hPbot, Subgroup.mem_normalizer_iff]

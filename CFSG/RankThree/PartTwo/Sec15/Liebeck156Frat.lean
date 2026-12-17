@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -95,14 +97,6 @@ end Module
 section Abstract
 
 variable {R : Type*} [Group R]
-
-private lemma comm_of_sq {V : Subgroup R} (hV2 : ∀ v ∈ V, v * v = 1) {x y : R} (hx : x ∈ V)
-    (hy : y ∈ V) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hV2 x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hV2 y hy)
-  have : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (hV2 (x * y) (V.mul_mem hx hy))
-  rw [mul_inv_rev, hx', hy'] at this
-  exact this.symm
 
 private lemma comm_mem_of_perfect {V Y : Subgroup R} {d : R}
     (hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x)
@@ -480,7 +474,7 @@ private lemma centralizes_of_comm_mem_fr {P : Subgroup G} (hP2 : IsPGroup 2 ↥P
       group
     rw [hxe]
     exact Subgroup.mul_mem_sup hu' (inv_mem hφ)
-  have htop : C' = ⊤ := CFSG.lemma_1_7_a (p := 2) C' hsup
+  have htop : C' = ⊤ := frattini_nongenerating_of_isPGroup (p := 2) C' hsup
   intro x hx
   have hmem : (⟨x, hx⟩ : ↥P) ∈ C' := by rw [htop]; trivial
   rw [Subgroup.mem_subgroupOf, mem_centralizer_iff] at hmem

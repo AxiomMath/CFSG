@@ -3,7 +3,11 @@ module
 public import CFSG.Certificates.Kernel.K3Defs
 import CFSG.Certificates.Kernel.Common.StrSplit
 import all Init.Data.String.Slice
+import all Init.Data.String.Slice.Numeric
 import all Init.Data.String.Search
+import CFSG.Init.Core
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Prelude
 
 namespace CFSG.KC.K3
 
@@ -13,14 +17,6 @@ namespace ProgP
 
 theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
-
-theorem bA {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bI {c t e : Bool} : Bool.rec (motive := fun _ => Bool) e t c = true ↔
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
 
 variable (K : K3C)
 
@@ -56,32 +52,6 @@ theorem run2 (ch : Char) (rest : List Char) (t i v dg : Nat) :
 theorem runNil (t ph i v dg : Nat) :
     K.progRun [] t ph i v dg = bAnd(Nat.beq ph 0, Nat.beq t K.N) := rfl
 
-theorem digV_spec {c : Nat} (h : CFSG.KC.SurjK.digV c < 10) :
-    48 ≤ c ∧ c ≤ 57 ∧ CFSG.KC.SurjK.digV c = c - 48 := by
-  unfold CFSG.KC.SurjK.digV at h ⊢
-  by_cases h1 : 48 ≤ c
-  · have e1 : Nat.ble 48 c = true := Nat.ble_eq.mpr h1
-    by_cases h2 : c ≤ 57
-    · have e2 : Nat.ble c 57 = true := Nat.ble_eq.mpr h2
-      rw [e1, e2]
-      exact ⟨h1, h2, rfl⟩
-    · have e2 : Nat.ble c 57 = false := by
-        cases e : Nat.ble c 57
-        · rfl
-        · exact absurd (Nat.le_of_ble_eq_true e) h2
-      rw [e1, e2] at h
-      exact absurd (h : 10 < 10) (Nat.lt_irrefl 10)
-  · have e1 : Nat.ble 48 c = false := by
-      cases e : Nat.ble 48 c
-      · rfl
-      · exact absurd (Nat.le_of_ble_eq_true e) h1
-    rw [e1] at h
-    exact absurd (h : 10 < 10) (Nat.lt_irrefl 10)
-
-theorem ff {b : Bool} (hb : b = false) (h : b = true) : False := by
-  rw [hb] at h
-  cases h
-
 theorem char_of {ch : Char} {k : Nat} (c : Char) (hc : c.toNat = k) (h : ch.toNat = k) : ch = c :=
   Char.toNat_inj.1 (h.trans hc.symm)
 
@@ -90,10 +60,10 @@ theorem argRun (t : Nat) : ∀ (cs : List Char) (i v dg : Nat), K.progRun cs t 2
       ds.foldl (fun n c => n * 10 + (c.toNat - 48)) v = K.arg t i ∧
       ((cs = ds ++ ' ' :: rest ∧ i + 1 < K.nargs t ∧ K.progRun rest t 2 (i + 1) 0 0 = true) ∨
         (cs = ds ++ '\n' :: rest ∧ i + 1 = K.nargs t ∧ K.progRun rest (t + 1) 0 0 0 0 = true))
-  | [], i, v, dg, h => (ff rfl h).elim
+  | [], i, v, dg, h => (bcontra rfl h).elim
   | ch :: rest, i, v, dg, h => by
     rw [run2] at h
-    rcases bI.1 h with ⟨hd, h'⟩ | ⟨-, h'⟩
+    rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨hd, h'⟩ | ⟨-, h'⟩
     · obtain ⟨ds, rest', hdig, -, hf, hcase⟩ := argRun t rest i _ 1 h'
       have hs := digV_spec (Nat.blt_eq.mp hd)
       have h0 : '0'.toNat = 48 := rfl
@@ -111,18 +81,18 @@ theorem argRun (t : Nat) : ∀ (cs : List Char) (i v dg : Nat), K.progRun cs t 2
       · rcases hcase with ⟨e, h1, h2⟩ | ⟨e, h1, h2⟩
         · exact Or.inl ⟨by rw [e]; rfl, h1, h2⟩
         · exact Or.inr ⟨by rw [e]; rfl, h1, h2⟩
-    · rcases bI.1 h' with ⟨hsp, h''⟩ | ⟨-, h''⟩
-      · obtain ⟨hdg, h3⟩ := bA.1 h''
-        obtain ⟨hv, h4⟩ := bA.1 h3
-        obtain ⟨hn, hr⟩ := bA.1 h4
+    · rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h' with ⟨hsp, h''⟩ | ⟨-, h''⟩
+      · obtain ⟨hdg, h3⟩ := band_true.1 h''
+        obtain ⟨hv, h4⟩ := band_true.1 h3
+        obtain ⟨hn, hr⟩ := band_true.1 h4
         refine ⟨[], rest, by simp, Or.inl (Nat.eq_of_beq_eq_true hdg),
           (Nat.eq_of_beq_eq_true hv), Or.inl ⟨?_, Nat.blt_eq.mp hn, hr⟩⟩
         rw [char_of ' ' rfl (Nat.eq_of_beq_eq_true hsp)]
         rfl
-      · rcases bI.1 h'' with ⟨hnl, h3⟩ | ⟨-, h3⟩
-        · obtain ⟨hdg, h4⟩ := bA.1 h3
-          obtain ⟨hv, h5⟩ := bA.1 h4
-          obtain ⟨hn, hr⟩ := bA.1 h5
+      · rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h'' with ⟨hnl, h3⟩ | ⟨-, h3⟩
+        · obtain ⟨hdg, h4⟩ := band_true.1 h3
+          obtain ⟨hv, h5⟩ := band_true.1 h4
+          obtain ⟨hn, hr⟩ := band_true.1 h5
           refine ⟨[], rest, by simp, Or.inl (Nat.eq_of_beq_eq_true hdg),
             (Nat.eq_of_beq_eq_true hv), Or.inr ⟨?_, Nat.eq_of_beq_eq_true hn, hr⟩⟩
           rw [char_of '\n' rfl (Nat.eq_of_beq_eq_true hnl)]
@@ -140,11 +110,11 @@ theorem toNat?_ofList {ds : List Char} (hne : ds ≠ []) (hd : ∀ c ∈ ds, c.i
     split
     · congr 1
       exact CFSG.KC.Str.foldl_congr _ _ ds 0 fun x hx n => by
-        simp [CFSG.KC.Str.ne_underscore (hd x hx)]
+        simp [ne_underscore (hd x hx)]
     · rename_i h
       exact absurd rfl h
   · intro c hc x
-    simp [CFSG.KC.Str.ne_underscore (hd c hc), hd c hc]
+    simp [ne_underscore (hd c hc), hd c hc]
     rfl
 
 theorem num_of {ds : List Char} (hne : ds ≠ []) (hd : ∀ c ∈ ds, c.isDigit = true) :
@@ -195,13 +165,13 @@ theorem lineRun (t : Nat) (ch : Char) (rest : List Char)
       parseInstr (String.ofList l) = some (instrOf K t) ∧
       K.progRun rest' (t + 1) 0 0 0 0 = true := by
   rw [run0] at h
-  obtain ⟨hN, h1⟩ := bA.1 h
-  obtain ⟨hopc, h2⟩ := bA.1 h1
+  obtain ⟨hN, h1⟩ := band_true.1 h
+  obtain ⟨hopc, h2⟩ := band_true.1 h1
   refine ⟨Nat.blt_eq.mp hN, ?_⟩
   obtain _ | ⟨c1, rest1⟩ := rest
-  · exact (ff rfl h2).elim
+  · exact (bcontra rfl h2).elim
   rw [run1] at h2
-  obtain ⟨hsp, h3⟩ := bA.1 h2
+  obtain ⟨hsp, h3⟩ := band_true.1 h2
   have hc1 : c1 = ' ' := char_of ' ' rfl (Nat.eq_of_beq_eq_true hsp)
   subst hc1
   have hna := nargs_eq K t
@@ -338,7 +308,7 @@ theorem progMain (hop : ∀ t < K.N, K.OP t < 3) : ∀ (k : Nat) (cs : List Char
         ih', show K.N - t = (K.N - (t + 1)) + 1 by omega, List.range'_succ]
       rfl
     · rw [run0] at h
-      exact absurd (Nat.blt_eq.mp (bA.1 h).1) ht
+      exact absurd (Nat.blt_eq.mp (band_true.1 h).1) ht
 
 end ProgP
 
@@ -351,7 +321,7 @@ public theorem progK_sound_proved {K : K3C} {cs : List Char} (h : K.progK cs = t
     have h1 := hs t ht
     unfold K3C.stepK at h1
     rw [sB] at h1
-    exact Nat.blt_eq.mp (bA.1 (bA.1 h1).2).1
+    exact Nat.blt_eq.mp (band_true.1 (band_true.1 h1).2).1
   have e : ("\n" : String) = String.singleton '\n' := by decide
   unfold parseProg
   rw [e, CFSG.KC.Str.splitOn_ofList, List.range_eq_range']

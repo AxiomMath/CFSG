@@ -43,7 +43,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
@@ -61,7 +60,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -90,7 +88,7 @@ theorem mem_normalizer_g2U_iff
     (g : adjointGroup Tag.G2 K) :
     g ∈ N₂ ↔
       (g : ModGL Tag.G2 K) ∈ borelGroup Tag.G2 K := by
-  rw [mem_normalizer_subgroupOf_iff posUnipotent_le_adjointGroup, ← (borel_self_normalizers
+  rw [Setup.Lift.mem_normalizer_subgroupOf_iff posUnipotent_le_adjointGroup, ← (borel_self_normalizers
     Tag.G2 K).1, Subgroup.mem_inf]
   exact ⟨fun h => ⟨g.2, h⟩, fun h => h.2⟩
 
@@ -207,16 +205,6 @@ theorem n2At_g2
   rw [hσ, map_one, centMod_one, Subgroup.relIndex_self] at hidx
   omega
 
-theorem isSylowTwoOf_g2U
-    [Finite K] [CharP K 2] :
-    IsSylowTwoOf (U₂) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := finite_modGL (τ := Tag.G2) (K := K)
-  obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem Tag.G2).length
-  obtain ⟨⟨P, hP⟩, -⟩ := exceptional_ordinary_Sylow_opposition Tag.G2 K 2 w₀ hw₀
-  rw [← hP]
-  exact isSylowTwoOf_sylow P
-
 theorem n2Model_n4Model_of_isG2
     {M : Type} [Group M]
     {n : ℕ} (hn : 1 < n) (h : IsG2 2 n M) : N2Model M ∧ N4Model M := by
@@ -231,8 +219,8 @@ theorem n2Model_n4Model_of_isG2
   let e' : M ≃* adjointGroup Tag.G2 K :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
       QuotientGroup.quotientBot)
-  exact ⟨(N2Model.of_at isSylowTwoOf_g2U (n2At_g2 hK4)).of_mulEquiv e'.symm,
-    (N4Model.of_at isSylowTwoOf_g2U (n4At_g2 hK4)).of_mulEquiv e'.symm⟩
+  exact ⟨(N2Model.of_at SBd8.g2Std_isSylowTwoOf (n2At_g2 hK4)).of_mulEquiv e'.symm,
+    (N4Model.of_at SBd8.g2Std_isSylowTwoOf (n4At_g2 hK4)).of_mulEquiv e'.symm⟩
 
 end G2
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -10,12 +11,12 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 theorem ggQ2g_transport {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e₀ : D.ι) {n : ℕ}
     (σ : Fin n ≃ {i // i ≠ e₀})
-    (hσ : ∀ i j, D.cartan (σ i) (σ j) = CartanMatrix.D n i j)
+    (hσ : ∀ i j, D.cartan (σ i) (σ j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
     {π : {k // k ≠ e₀} ≃ {k // k ≠ e₀}} {μ : {k // k ≠ e₀} → ZMod p}
     (h : D.ScaledAut e₀ π μ) :
     ∃ (π' : Equiv.Perm (Fin n)) (μ' : Fin n → ZMod p), (∀ i, μ' i ≠ 0) ∧
-      (∀ i j, μ' i * (CartanMatrix.D n i j : ZMod p) =
-        μ' j * (CartanMatrix.D n (π' i) (π' j) : ZMod p)) ∧
+      (∀ i j, μ' i * ((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ZMod p) =
+        μ' j * ((CartanMatrix.D n).submatrix Fin.rev Fin.rev (π' i) (π' j) : ZMod p)) ∧
       (∀ i, π (σ i) = σ (π' i)) ∧ (∀ i, μ (σ i) = μ' i) := by
   refine ⟨(σ.trans π).trans σ.symm, fun i => μ (σ i), fun i => h.1 _, fun i j => ?_,
     fun i => by simp, fun i => rfl⟩
@@ -76,34 +77,6 @@ theorem ggQ2g_basis {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e₀ : D.ι) (x : 
   rw [Fintype.card_option, Fintype.card_subtype_compl, Fintype.card_subtype_eq] at htop
   have hpos : 0 < Fintype.card D.ι := Fintype.card_pos_iff.mpr ⟨e₀⟩
   omega
-
-theorem ggQ2g_alpha_fixed {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p) (e : D.ι)
-    (xV : D.V)
-    (hfix : ∀ v : D.V, (∀ g ∈ D.parab {k | k ≠ e}, g v = v) ↔
-      v ∈ Submodule.span (ZMod p) {xV}) :
-    ∀ j : {k // k ≠ e}, D.root j xV = 0 := by
-  have h2ne : (2 : ZMod p) ≠ 0 := by
-    have : CharP (ZMod p) 3 := by
-      rw [← hp]
-      infer_instance
-    exact two_ne_zero_of_charP_three
-  intro j
-  have hxV : xV ∈ Submodule.span (ZMod p) {xV} := Submodule.mem_span_singleton_self xV
-  have hmem : D.simpleRefl j ∈ D.parab {k | k ≠ e} :=
-    Subgroup.subset_closure ⟨j.1, j.2, rfl⟩
-  have hfixj : D.simpleRefl j xV = xV := (hfix xV).mpr hxV _ hmem
-  have happ : D.simpleRefl j xV = xV - D.root j xV • D.coroot j :=
-    Module.reflection_apply (h := D.root_coroot_self j) xV
-  have hsmul : D.root j xV • D.coroot j = 0 := by
-    rw [happ] at hfixj
-    exact sub_eq_self.mp hfixj
-  rcases smul_eq_zero.mp hsmul with h | h
-  · exact h
-  · exfalso
-    exact h2ne (by
-      calc (2 : ZMod p) = D.root j (D.coroot j) := (D.root_coroot_self j).symm
-        _ = D.root j 0 := by rw [h]
-        _ = 0 := map_zero (D.root j))
 
 end CFSG.StandardType
 

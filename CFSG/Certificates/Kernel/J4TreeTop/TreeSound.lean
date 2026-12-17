@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.J4TreeNode.Node
 public import Certificates.Data.Kernel.J4TreeTopSylow
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -58,19 +59,6 @@ theorem subS_spec : ∀ (f : ℕ) (ps ks : List ℕ), subS f ps ks = true → �
     · rw [Bool.and_eq_true] at h
       exact List.mem_cons_of_mem _ (subS_spec f (p :: ps) ks h.2 q hq)
 
-theorem incrFrom_sorted : ∀ (lo : ℕ) (l : List ℕ), incrFrom lo l = true →
-    l.Pairwise (· < ·) ∧ ∀ x ∈ l, lo ≤ x
-  | _, [], _ => ⟨List.Pairwise.nil, by simp⟩
-  | lo, x :: l, h => by
-    simp only [incrFrom, Bool.and_eq_true, Nat.ble_eq] at h
-    obtain ⟨h1, h2⟩ := h
-    obtain ⟨ih1, ih2⟩ := incrFrom_sorted (x + 1) l h2
-    refine ⟨List.Pairwise.cons (fun y hy => by have := ih2 y hy; omega) ih1, fun y hy => ?_⟩
-    rcases List.mem_cons.mp hy with rfl | hy
-    · exact h1
-    · have := ih2 y hy
-      omega
-
 theorem treeOK_spec {par : ℕ → ℕ → ℕ} {n Y : ℕ} {es : List (ℕ × ℕ × ℕ)}
     (h : treeOK par n Y es = true) :
     (es.map Prod.fst).Pairwise (· < ·) ∧ ∀ e ∈ es, e.1 < 2 ^ 144 ∧ (e.2.1 = 0 → e.1 = Y) ∧
@@ -78,7 +66,7 @@ theorem treeOK_spec {par : ℕ → ℕ → ℕ} {n Y : ℕ} {es : List (ℕ × �
   unfold treeOK at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  refine ⟨(incrFrom_sorted 0 _ h1).1, fun e he => ?_⟩
+  refine ⟨(J4TreeN.incrFrom_spec 0 _ h1).1, fun e he => ?_⟩
   have he2 := h2 e he
   simp only [Nat.blt_eq] at he2
   obtain ⟨⟨hx, hd⟩, hc⟩ := he2
@@ -109,12 +97,6 @@ theorem closedOK_spec {f : ℕ → ℕ → ℕ} {n : ℕ} {xs : List ℕ} (h : c
   rw [← h1, mem_msort]
   exact List.mem_map_of_mem hx
 
-theorem codeWF_rc {a : Code} {X : ℕ} (ha : RC a X) : burnsideJ4NP_CodeWF a := by
-  obtain ⟨rows⟩ := a
-  change rows = CFSG.KC.Co1F2.unpackR 12 X at ha
-  subst ha
-  exact burnsideJ4NP_codeWF_of_wf (wf_unpack X)
-
 section PK
 
 
@@ -139,7 +121,7 @@ theorem pk_conj_of {s z : J} {S SI X : ℕ} (hs : PK s S) (hsi : PK s⁻¹ SI)
   have hw := pk_mul (pk_mul hs hz) hsi
   refine ⟨hw.1, ?_⟩
   have heq : burnsideJ4NP_encJ (s * z * s⁻¹) = ⟨CFSG.KC.Co1F2.unpackR 12 X⟩ := by
-    refine burnsideJ4NP_codeMat_inj (codeWF_rc hw.2) (codeWF_rc hx) ?_
+    refine burnsideJ4NP_codeMat_inj (J4TreeN.codeWF_of_rc hw.2) (J4TreeN.codeWF_of_rc hx) ?_
     rw [burnsideJ4NP_encJ_mul (Hj.mul_mem hs.1 hz.1) hsi.1, burnsideJ4NP_encJ_mul hs.1 hz.1, hez]
     simp only [burnsideJ4NP_codeMat_mul]
     have h1 := mat_mul_inv hs.1
@@ -159,7 +141,7 @@ theorem pk_mul_of {s z : J} {S SI X : ℕ} (hs : PK s S) (hsi : PK s⁻¹ SI)
   have hw := pk_mul hz hs
   refine ⟨hw.1, ?_⟩
   have heq : burnsideJ4NP_encJ (z * s) = ⟨CFSG.KC.Co1F2.unpackR 12 X⟩ := by
-    refine burnsideJ4NP_codeMat_inj (codeWF_rc hw.2) (codeWF_rc hx) ?_
+    refine burnsideJ4NP_codeMat_inj (J4TreeN.codeWF_of_rc hw.2) (J4TreeN.codeWF_of_rc hx) ?_
     rw [burnsideJ4NP_encJ_mul hz.1 hs.1, hez]
     simp only [burnsideJ4NP_codeMat_mul]
     rw [Matrix.mul_assoc, mat_inv_mul hs.1, Matrix.mul_one]
@@ -184,11 +166,11 @@ theorem tree_conj {K : Subgroup J} {sl : List J} {S SI : List ℕ} (hS : List.Fo
       intro e he hd
       obtain ⟨hj, e', he', hpar, hd'⟩ := (hent e he).2.2 (by omega)
       obtain ⟨p, hpK, hpp⟩ := ih e' he' (by omega)
-      have hj' : e.2.2 < sl.length := by rw [forall₂_length hS, ← hn]; exact hj
+      have hj' : e.2.2 < sl.length := by rw [List.Forall₂.length_eq hS, ← hn]; exact hj
       have hs := forall₂_getD (a := 1) (b := 0) hS _ hj'
       have hsi := forall₂_getD (a := 1) (b := 0) hSI _ hj'
       rw [hpar] at hpp
-      refine ⟨sl.getD e.2.2 1 * p, K.mul_mem (hsK _ (getD_mem hj')) hpK, ?_⟩
+      refine ⟨sl.getD e.2.2 1 * p, K.mul_mem (hsK _ (getD_mem_of_lt hj')) hpK, ?_⟩
       have e1 : sl.getD e.2.2 1 * p * y * (sl.getD e.2.2 1 * p)⁻¹ =
           sl.getD e.2.2 1 * (p * y * p⁻¹) * (sl.getD e.2.2 1)⁻¹ := by group
       rw [e1]
@@ -204,12 +186,12 @@ theorem tree_orbit_bound {K : Subgroup J} {sl : List J} {S SI : List ℕ}
   classical
   obtain ⟨hsort, hent⟩ := treeOK_spec h
   have hconj := tree_conj hS hSI hsK hy hn h
-  choose! q hqK hq using fun i (hi : i < es.length) => hconj (es.getD i default) (getD_mem hi)
+  choose! q hqK hq using fun i (hi : i < es.length) => hconj (es.getD i default) (getD_mem_of_lt hi)
   let z : ℕ → J := fun i => q i * y * (q i)⁻¹
   have hinj : Set.InjOn z (Finset.range es.length) := by
     intro i hi j hj hij
     simp only [Finset.coe_range, Set.mem_Iio] at hi hj
-    have hc := pk_canon (hq i hi) (hq j hj) (hent _ (getD_mem hi)).1 (hent _ (getD_mem hj)).1 hij
+    have hc := pk_canon (hq i hi) (hq j hj) (hent _ (getD_mem_of_lt hi)).1 (hent _ (getD_mem_of_lt hj)).1 hij
     rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at hc
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hlt
@@ -243,11 +225,11 @@ theorem tree_right {gl : List J} {Go GIo : List ℕ} (hG : List.Forall₂ PK gl 
       intro e he hd
       obtain ⟨hj, e', he', hpar, hd'⟩ := (hent e he).2.2 (by omega)
       obtain ⟨p, hpK, hpp⟩ := ih e' he' (by omega)
-      have hj' : e.2.2 < gl.length := by rw [forall₂_length hG, ← hn]; exact hj
+      have hj' : e.2.2 < gl.length := by rw [List.Forall₂.length_eq hG, ← hn]; exact hj
       have hs := forall₂_getD (a := 1) (b := 0) hG _ hj'
       have hsi := forall₂_getD (a := 1) (b := 0) hGI _ hj'
       rw [hpar] at hpp
-      exact ⟨p * gl.getD e.2.2 1, Subgroup.mul_mem _ hpK (Subgroup.subset_closure (getD_mem hj')),
+      exact ⟨p * gl.getD e.2.2 1, Subgroup.mul_mem _ hpK (Subgroup.subset_closure (getD_mem_of_lt hj')),
         pk_mul_of hs hsi hpp⟩
   exact fun e he => key _ e he rfl
 
@@ -278,7 +260,7 @@ theorem tree_closure_card {gl : List J} {Go GIo : List ℕ} (hG : List.Forall₂
     intro s hs w hw
     obtain ⟨x, hx, rfl⟩ := hw
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hs
-    have hjn : j < n := by rw [hn, ← forall₂_length hG]; exact hj
+    have hjn : j < n := by rw [hn, ← List.Forall₂.length_eq hG]; exact hj
     have hsj := forall₂_getD (a := 1) (b := 0) hG j hj
     rw [List.getD_eq_getElem _ _ hj] at hsj
     have hy := closedOK_spec hc j hjn x hx

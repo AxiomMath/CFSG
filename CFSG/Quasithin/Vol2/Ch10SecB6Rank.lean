@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB6Bar
 public import CFSG.Quasithin.Vol2.Ch1Rank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -13,44 +14,6 @@ open scoped commutatorElement
 section Rank
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem pRank_add_le_pRank_sup' {p : ℕ} (hp : p.Prime) {A B : Subgroup X}
-    (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hAB : A ⊓ B = ⊥) :
-    CFSG.Open.pRank p A + CFSG.Open.pRank p B ≤ CFSG.Open.pRank p (A ⊔ B) := by
-  have hp1 : 1 < p := hp.one_lt
-  obtain ⟨E₁, hE₁A, hE₁, hc₁⟩ := CFSG.SectionRank.exists_pRank hp1 A
-  obtain ⟨E₂, hE₂B, hE₂, hc₂⟩ := CFSG.SectionRank.exists_pRank hp1 B
-  let f : E₁ × E₂ →* X := MonoidHom.noncommCoprod E₁.subtype E₂.subtype
-    (fun x y => hc x (hE₁A x.2) y (hE₂B y.2))
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have h : (x : X) * y = 1 := hxy
-    have hx : (x : X) ∈ A ⊓ B := Subgroup.mem_inf.2 ⟨hE₁A x.2, by
-      rw [eq_inv_of_mul_eq_one_left h]
-      exact B.inv_mem (hE₂B y.2)⟩
-    rw [hAB, Subgroup.mem_bot] at hx
-    have hy : (y : X) = 1 := by rw [hx, one_mul] at h; exact h
-    rw [Subgroup.mem_bot, Prod.mk_eq_one]
-    exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-  have hc₁' := hE₁.1
-  have hc₂' := hE₂.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp1 (A := E₁ × E₂) ?_ ?_ ?_ f hf ?_
-  · rintro ⟨a, b⟩ ⟨c, d⟩
-    exact Prod.ext (mul_comm' a c) (mul_comm' b d)
-  · rintro ⟨a, b⟩
-    exact Prod.ext (Subtype.ext (hE₁.2 a a.2)) (Subtype.ext (hE₂.2 b b.2))
-  · rw [Nat.card_prod, hc₁, hc₂, pow_add]
-  · rintro _ ⟨⟨a, b⟩, rfl⟩
-    exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left (hE₁A a.2)) (Subgroup.mem_sup_right (hE₂B b.2))
-
-theorem one_le_pRank_zpowers {p : ℕ} (hp : p.Prime) {c : X} (hc : orderOf c = p) :
-    1 ≤ CFSG.Open.pRank p (Subgroup.zpowers c) := by
-  refine CFSG.SectionRank.le_pRank hp.one_lt le_rfl ⟨inferInstance, fun x hx => ?_⟩ (k := 1)
-    (by rw [Nat.card_zpowers, hc, pow_one])
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hc, pow_orderOf_eq_one,
-    one_zpow]
 
 end Rank
 
@@ -95,7 +58,7 @@ theorem pRank_modO2Image_le_one (hqtke : quasithinIsQTKECat G) {H K K' Y : Subgr
     have hyY : (y : ↥H ⧸ CFSG.pCore 2 ↥H) ^ k ∈ modO2Image H Y := (modO2Image H Y).zpow_mem y.2 k
     have hcen : ∀ z ∈ modO2Image H Y, (y : ↥H ⧸ CFSG.pCore 2 ↥H) ^ k * z =
         z * (y : ↥H ⧸ CFSG.pCore 2 ↥H) ^ k := fun z hz =>
-      hcomm _ hx2 z (modO2Image_mono' hYK' hz)
+      hcomm _ hx2 z (L32A.modO2Image_mono hYK' hz)
     obtain ⟨j, hj⟩ := isPGroup_of_mem_center hYH hs hnab hyY hcen
     have h1 : orderOf ((y : ↥H ⧸ CFSG.pCore 2 ↥H) ^ k) ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj
     have h2 : orderOf ((y : ↥H ⧸ CFSG.pCore 2 ↥H) ^ k) ∣ p := by
@@ -115,7 +78,7 @@ theorem pRank_modO2Image_le_one (hqtke : quasithinIsQTKECat G) {H K K' Y : Subgr
       x * z = z * x := by
     intro x hx z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact (hcomm z hz _ (modO2Image_mono' hYK' ((modO2Image H Y).zpow_mem y.2 k))).symm
+    exact (hcomm z hz _ (L32A.modO2Image_mono hYK' ((modO2Image H Y).zpow_mem y.2 k))).symm
   have h1 := pRank_add_le_pRank_sup' hp hc' hinf
   have h2 := CFSG.SectionRank.pRank_mono (p := p) hp.one_lt
     (le_top : Subgroup.zpowers (y : ↥H ⧸ CFSG.pCore 2 ↥H) ⊔ modO2Image H K ≤ ⊤)

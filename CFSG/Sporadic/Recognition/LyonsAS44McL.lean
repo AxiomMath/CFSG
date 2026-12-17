@@ -2,6 +2,12 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsAS44McLSpec
 public import CFSG.Sporadic.Recognition.LyonsLocalThreeA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.McLAS.SixF
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,7 +66,7 @@ theorem normFacts_of_embedding (ι : K →* Equiv.Perm (Fin 275)) (hι : Functio
   have hN : ∀ g : K, g ∈ normalizer ((subA3.comap ι : Subgroup K) : Set K) ↔
       ι g ∈ mclP ⊓ normalizer (subA3 : Set (Equiv.Perm (Fin 275))) := by
     intro g
-    have := map_normalizer_eq_inf_of_injective hι (subA3.comap ι)
+    have := map_normalizer_of_injective hι (subA3.comap ι)
     rw [hmapA, hrange] at this
     constructor
     · intro hg
@@ -83,7 +89,7 @@ theorem normFacts_of_embedding (ι : K →* Equiv.Perm (Fin 275)) (hι : Functio
       rw [← hY, ← hY, hij, map_inv]
   · have hz' : ι z ∈ subA3 := mem_comap.1 hz
     obtain ⟨c', hc'⟩ := isConj_iff.1 hzc
-    have hcls : ι z ∈ conjClass mclP three₁ := by
+    have hcls : ι z ∈ CFSG.Sporadic.SmallOddCore.conjClass mclP three₁ := by
       refine ⟨ι c', hrange ▸ ⟨c', rfl⟩, ?_⟩
       rw [← hc', map_mul, map_mul, map_inv, hY 0, h.zero]
     obtain ⟨i, hi⟩ := h.cover _ hz' hcls
@@ -160,7 +166,7 @@ theorem threeLocalAut_of_equiv'
       card_delta_inter := hcount
       card_normalizer_aut := ?_
       exists_inverting := ?_ }
-  · have hmap := map_normalizer_eq_inf_of_injective hι' (zpowers (MulAut.conj x : MulAut T))
+  · have hmap := map_normalizer_of_injective hι' (zpowers (MulAut.conj x : MulAut T))
     rw [MonoidHom.map_zpowers, hι'x, hrange'] at hmap
     rw [← Subgroup.card_map_of_injective hι', hmap]
     exact hcardgxh
@@ -186,20 +192,6 @@ theorem threeLocalAut_of_equiv'
 
 section Align
 
-theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Subgroup G) (hP : Nat.card P = p ^ (Nat.card G).factorization p) {v : G}
-    (hv : IsPGroup p (zpowers v)) : ∃ c : G, c⁻¹ * v * c ∈ P := by
-  let S : Sylow p G := Sylow.ofCard P hP
-  obtain ⟨Q, hQ⟩ := hv.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G S Q
-  refine ⟨c, ?_⟩
-  have hvQ : v ∈ (Q : Subgroup G) := hQ (mem_zpowers v)
-  rw [← hc, Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem] at hvQ
-  have : (MulAut.conj c)⁻¹ • v = c⁻¹ * v * c := by
-    simp [MulAut.smul_def]
-  rw [this] at hvQ
-  exact hvQ
-
 theorem exists_conj_mem_A {G : Type} [Group G] [Finite G] {x : G} {R T A : Subgroup G}
     (hL : ThreeLocal G x R T A) (hTC : T ≤ centralizer ({x} : Set G)) {v : G}
     (hv : v ∈ centralizer ({x} : Set G)) (hv3 : orderOf v = 3) (hvc : IsConj x v) :
@@ -208,7 +200,7 @@ theorem exists_conj_mem_A {G : Type} [Group G] [Finite G] {x : G} {R T A : Subgr
   set Γ : Subgroup G := centralizer ({x} : Set G) with hΓ
   have hfac : (Nat.card ↥Γ).factorization 3 = 6 := by
     rw [hΓ, hL.card_centralizer, show (29160 : ℕ) = 3 ^ 6 * 40 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 3), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hP : Nat.card ↥(T.subgroupOf Γ) = 3 ^ (Nat.card ↥Γ).factorization 3 := by
@@ -219,7 +211,7 @@ theorem exists_conj_mem_A {G : Type} [Group G] [Finite G] {x : G} {R T A : Subgr
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, Subgroup.orderOf_mk, hv3]
     norm_num
-  obtain ⟨c', hc'⟩ := exists_conj_mem_sylow (T.subgroupOf Γ) hP hv'3
+  obtain ⟨c', hc'⟩ := exists_conj_mem_of_card_eq (T.subgroupOf Γ) hP hv'3
   refine ⟨(c'⁻¹ : ↥Γ), (c'⁻¹ : ↥Γ).2, ?_⟩
   have hT : ((c'⁻¹ * v' * c'⁻¹⁻¹ : ↥Γ) : G) ∈ T := by
     have := hc'
@@ -247,8 +239,8 @@ theorem mclFacts_of_equiv (hnrm : nrmCheck = true) {T : Type} [Group T] (eT : T 
     (hy : ((eT (e y) : mclP) : Equiv.Perm (Fin 275)) = three₁)
     (hz : ((eT (e z) : mclP) : Equiv.Perm (Fin 275)) ∈ subA3) :
     ∃ R T' A Y, McLFacts K y z R T' A Y := by
-  have hrows := threeFacts_cert'
-  have hsyl := sylowThreeOK_eq_true'
+  have hrows := CertificateChecks.KernelMcLAS.threeFacts
+  have hsyl := CertificateChecks.KernelMcLAS.sylowThree_ok
   have hloc := threeLocalCheck_eq_true
   let eP : K ≃* mclP := e.trans eT
   let Φ : MulAut K ≃* mclR := (MulAut.congr e).trans Φ₀
@@ -332,7 +324,7 @@ theorem exists_mclFacts_aux (hnrm : nrmCheck = true) {T : Type} [Group T] (eT : 
     (hyc : Nat.card ↥(centralizer ({y} : Set K)) = 29160) (hz3 : orderOf z = 3)
     (hzc : Nat.card ↥(centralizer ({z} : Set K)) = 29160) (hyz : y * z = z * y) :
     ∃ R T' A Y, McLFacts K y z R T' A Y := by
-  have hrows := threeFacts_cert'
+  have hrows := CertificateChecks.KernelMcLAS.threeFacts
   have hloc := threeLocalCheck_eq_true
   let ι₀ : T →* Equiv.Perm (Fin 275) := mclP.subtype.comp eT.toMonoidHom
   have hι₀ : Function.Injective ι₀ := Subtype.val_injective.comp eT.injective
@@ -360,10 +352,10 @@ theorem exists_mclFacts_aux (hnrm : nrmCheck = true) {T : Type} [Group T] (eT : 
   have hu3 : orderOf (e y) = 3 := by rw [MulEquiv.orderOf_eq]; exact hy3
   have hw3 : orderOf (e z) = 3 := by rw [MulEquiv.orderOf_eq]; exact hz3
   have hu : Nat.card ↥(centralizer ({e y} : Set T)) = 29160 := by
-    rw [card_centralizer_mulEquiv e y]
+    rw [card_centralizer_map_equiv e y]
     exact hyc
   have hw : Nat.card ↥(centralizer ({e z} : Set T)) = 29160 := by
-    rw [card_centralizer_mulEquiv e z]
+    rw [card_centralizer_map_equiv e z]
     exact hzc
   have hconj1 : IsConj (e y) x₀ :=
     isConj_of_card_eq_aux k₂ hallT hu3 hL₀.order_x hu hL₀.card_centralizer
@@ -373,7 +365,7 @@ theorem exists_mclFacts_aux (hnrm : nrmCheck = true) {T : Type} [Group T] (eT : 
     rw [hv₀, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hw3
   have hv₀c : Nat.card ↥(centralizer ({v₀} : Set T)) = 29160 := by
-    rw [← card_centralizer_eq_of_isConj (isConj_iff.2 ⟨g₁, rfl⟩ : IsConj (e z) v₀)]
+    rw [← natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨g₁, rfl⟩ : IsConj (e z) v₀)]
     exact hw
   have hv₀x : v₀ ∈ centralizer ({x₀} : Set T) := by
     rw [mem_centralizer_singleton_iff, ← hg₁, hv₀]

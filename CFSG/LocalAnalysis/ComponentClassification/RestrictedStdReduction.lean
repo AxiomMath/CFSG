@@ -58,12 +58,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -76,6 +73,8 @@ public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -106,10 +105,6 @@ theorem gsRestricted_of_smallSource {A : Type} [Group A] {J : Subgroup A} (hs : 
   · exact gsRestricted_alternating le_rfl h7
   · exact gsRestricted_psl_three_four h34
 
-theorem isSimpleGroup_of_lieModel_PSL_two {X : Type} [Group X] {p f : ℕ}
-    (h : LieModel X .PSL 2 p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_psl_two h
-
 theorem center_eq_pPrimeCore_of_isSimpleGroup {A : Type} [Group A] {J : Subgroup A}
     (hJ : IsQuasisimple J) (hs : IsSimpleGroup (J ⧸ pPrimeCore 2 J)) :
     center J = pPrimeCore 2 J := by
@@ -122,14 +117,14 @@ theorem center_eq_pPrimeCore_of_isSimpleGroup {A : Type} [Group A] {J : Subgroup
     rw [QuotientGroup.eq, h]
     exact mem_top _
   have hle : pPrimeCore 2 J ≤ center J :=
-    (LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hJ _).resolve_right hne
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hJ _).resolve_right hne
   have hq : IsQuasisimple (J ⧸ pPrimeCore 2 J) := by
     refine LieType.CurtisTits.isQuasisimple_of_surjective hJ (QuotientGroup.mk'_surjective _) ?_
     by_contra hall
     push Not at hall
     exact hne (eq_top_iff.mpr fun x _ => (QuotientGroup.eq_one_iff x).mp (hall x))
   exact LieType.CurtisTits.center_eq_of_isSimpleGroup_quotient _ hle hs
-    (exists_mul_ne_of_isQuasisimple hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
 
 theorem smallSource_of_type {A : Type} [Group A] [Finite A] {J : Subgroup A}
     (hJ : IsQuasisimple J)
@@ -139,9 +134,9 @@ theorem smallSource_of_type {A : Type} [Group A] [Finite A] {J : Subgroup A}
       LieModel (J ⧸ center J) .PSL 3 2 2) : SmallSource J := by
   have hodd : Odd (Nat.card (pPrimeCore 2 J)) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   rcases h with ⟨p, f, hp, hp2, hf, h5, hm⟩ | h7 | h34
-  · have hc := center_eq_pPrimeCore_of_isSimpleGroup hJ (isSimpleGroup_of_lieModel_PSL_two hm)
+  · have hc := center_eq_pPrimeCore_of_isSimpleGroup hJ (LieModel.isSimpleGroup_psl_two hm)
     refine Or.inl ⟨p, f, hp, hp2, hf, h5, ?_, hc ▸ hodd⟩
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hc).symm hm
+    exact LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hc).symm hm
   · obtain ⟨e7⟩ := h7
     have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     have hc := center_eq_pPrimeCore_of_isSimpleGroup hJ e7.isSimpleGroup
@@ -150,30 +145,12 @@ theorem smallSource_of_type {A : Type} [Group A] [Finite A] {J : Subgroup A}
 
 variable {H : Type} [Group H]
 
-theorem kProper_of_isKGroupCat' (hK : SectionRank.IsKGroupCat H) :
-    Assembly.KProper Catalog H :=
-  CFSG.KCore.KGroupNonab.kProperNonab (CFSG.KCore.KGroupAllSimple.kGroupNonab hK)
-
 theorem catalog_secImg_self (hK : SectionRank.IsKGroupCat H) {L : Subgroup H}
     (hL : IsQuasisimple L) : Catalog (secImg L L) := by
   have : IsSimpleGroup (L ⧸ center L) := hL.2.1
   exact SectionRank.catalog_of_mulEquiv secImgEquiv.symm (hK L (center L) this)
 
 variable [Finite H]
-
-theorem isComponent_of_isPComponent_two (hO : pPrimeCore 2 H = ⊥) {M : Subgroup H}
-    (hM : IsPComponent 2 M) : IsComponent M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hs, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 M).1 hM
-  have hcore : pPrimeCore 2 M = ⊥ := by
-    have h1 := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs
-    rw [hO, inf_bot_eq] at h1
-    exact (map_eq_bot_iff_of_injective _ M.subtype_injective).mp h1
-  refine ⟨?_, hs⟩
-  have e : M ⧸ pPrimeCore 2 M ≃* M :=
-    (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
-  exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq
 
 theorem le_layer_of_isComponentOf_centralizer (hS : SchreierFor Catalog)
     (hK : SectionRank.IsKGroupCat H) (hO : pPrimeCore 2 H = ⊥) {t : H} (ht : orderOf t = 2)
@@ -189,9 +166,9 @@ theorem le_layer_of_isComponentOf_centralizer (hS : SchreierFor Catalog)
   have hJp : Group.IsPerfect J := ((AssemblyBPredicates.isQuasisimple_iff_native J).1 hJ.2.2).1
   have hJ2 : J ≤ CFSG.pLayer H 2 :=
     kProper_solvable_odd_quotient_ordinary_local_image_enters_two_layer
-      hS (kProper_of_isKGroupCat' hK) ⊥ (by rw [Subgroup.card_bot]; exact odd_one) ht hJ.1 hJp
+      hS (ProperSectionB.kProper_of_isKGroupCat hK) ⊥ (by rw [Subgroup.card_bot]; exact odd_one) ht hJ.1 hJp
       himage
-  exact hJ2.trans (sSup_le fun Q hQ => le_sSup (isComponent_of_isPComponent_two hO hQ))
+  exact hJ2.trans (sSup_le fun Q hQ => le_sSup (OddStandard.Solomon75.sk_isComponent_of_pc hO hQ))
 
 theorem gsRestricted_of_invariant_component
     (hAS : AlmostSimpleRestricted fun Y _ => Catalog Y) (hK : SectionRank.IsKGroupCat H)
@@ -213,7 +190,7 @@ theorem gsRestricted_of_invariant_component
   have hcomp := isComponentOf_centralizer hstd htbJ htb2
   have hres := hAS (secN L ⧸ secD L) (secImg L L) (secImg_self_isSimpleGroup hL.1)
     (secImg_self_nonabelian hL.1)
-    (centralizer_secImg_self (commutator_self_eq_of_isQuasisimple hL.1))
+    (centralizer_secImg_self (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hL.1))
     (catalog_secImg_self hK hL.1) (catalog_secImg_self hK hL.1) (secπ L ⟨t, htN⟩) htb2
     (secImg L J) (secImg_mono hJL) (secImg_ne_secImg_self hJ.1 hL.1 hJL hJL') hcomp hstd
     (smallSource_secImg hJ.1 hJL hs)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE32Model
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -125,23 +127,13 @@ theorem e16_inf_dSub : e16 ⊓ dSub = ⊥ := by
 
 @[expose] def S₀ : Subgroup A9 := dSub ⊔ e16
 
-private theorem card_sup_mul_card_inf_normal' {G : Type*} [Group G] (A B : Subgroup G)
-    [B.Normal] :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h1 := relIndex_mul_card (H := B) (K := A ⊔ B)
-  have h2 := relIndex_mul_card (H := B) (K := A)
-  rw [relIndex_sup_right, inf_of_le_left (le_sup_right : B ≤ A ⊔ B)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
 private theorem card_sup_mul_card_inf_normalizer' {A B : Subgroup A9}
     (hB : B ≤ normalizer (A : Set A9)) :
     Nat.card (A ⊔ B : Subgroup A9) * Nat.card (A ⊓ B : Subgroup A9) = Nat.card A * Nat.card B := by
   set N := normalizer (A : Set A9)
   have hAN : A ≤ N := le_normalizer
   have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h := card_sup_mul_card_inf_normal' (B.subgroupOf N) (A.subgroupOf N)
+  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
   have hc : ∀ X : Subgroup A9, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
     Nat.card_congr (subgroupOfEquivOfLe hX).toEquiv
   have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
@@ -237,7 +229,7 @@ theorem card_A9 : Nat.card A9 = 2 ^ 6 * 2835 := by
   decide
 
 theorem factorization_card_A9 : (Nat.card A9).factorization 2 = 6 := by
-  rw [card_A9, Nat.factorization_mul (by decide) (by decide), Finsupp.add_apply,
+  rw [card_A9, Nat.factorization_mul (by decide) (by decide), add_apply,
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by decide : ¬2 ∣ 2835)]
 

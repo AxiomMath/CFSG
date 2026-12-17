@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.S11c.Sec66Glue
 public import CFSG.RankThree.PartOne.S11d.FixedFacts
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -150,7 +151,7 @@ theorem exists_pow_mul_mem_sup [Finite G] {p : ℕ} (hp : p.Prime) {J E : Subgro
   have heN : e ∈ Subgroup.normalizer (J : Set G) := hEN heE
   have hap : a ^ p = 1 := CFSG.elemPow_eq_one_of_isElementaryAbelian (A := E) a haE
   have hep : e ^ p = 1 := CFSG.elemPow_eq_one_of_isElementaryAbelian (A := E) e heE
-  have hae : a * e = e * a := mul_comm_of_isElementaryAbelian hEel haE heE
+  have hae : a * e = e * a := Quasithin.SteinbergBT.commute_of_isElementaryAbelian hEel haE heE
   have hH' : ∀ i : ℤ, a ^ i * e ∉ J ⊔ Subgroup.centralizer (J : Set G) := by
     intro i
     obtain ⟨k, hk⟩ : ∃ k : ℕ, a ^ k = a ^ i :=
@@ -219,7 +220,7 @@ theorem exists_pow_mul_mem_sup [Finite G] {p : ℕ} (hp : p.Prime) {J E : Subgro
   have hLR : ∀ β ∈ Subgroup.zpowers α ⊔ Subgroup.zpowers ε,
       LocalRankAut p (↥J ⧸ Subgroup.center ↥J) β := by
     intro β hβ
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hβ
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hβ
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     have hvE : a ^ i * e ^ j ∈ E := E.mul_mem (E.zpow_mem haE i) (E.zpow_mem heE j)
@@ -232,7 +233,7 @@ theorem exists_pow_mul_mem_sup [Finite G] {p : ℕ} (hp : p.Prime) {J E : Subgro
     rw [eq_bot_iff]
     rintro β ⟨hβ, hβinn⟩
     rw [Subgroup.mem_bot]
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hβ
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hβ
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     have hvE : a ^ i * e ^ j ∈ E := E.mul_mem (E.zpow_mem haE i) (E.zpow_mem heE j)

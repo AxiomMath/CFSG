@@ -106,7 +106,7 @@ theorem Sec3.card_normIn_eq_two_pow (hS : Sec3 T T₁) :
       Nat.card (cfgM T T₁) = 2 ^ (2 * n) := by
   obtain ⟨x, -, hx⟩ := hS.conj
   have hL : IsPGroup 2 (normIn T T₁) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.wc.1).to_le (normIn_le T T₁)
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.wc.1).to_le (normIn_le T T₁)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hL
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
@@ -161,7 +161,7 @@ theorem Sec3.exists_lift_involution (hS : Sec3 T T₁) {q : ℕ} (hX : IsL2Pair 
     simpa [mul_assoc] using hyT
   · intro hM
     exact hā1 (hπa ▸ (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_subgroupOf.2 hM))
-  · have hyy : (y : G) * y = 1 := elemAbelian_mul_self hS.cfg.wc.1 hyT
+  · have hyy : (y : G) * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 hyT
     rw [hcoe]
     calc (g : G) * y * (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹)
         = (g : G) * ((y : G) * y) * (g : G)⁻¹ := by group

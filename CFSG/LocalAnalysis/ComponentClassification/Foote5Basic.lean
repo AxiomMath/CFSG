@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Setting
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -11,32 +12,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_involution_center {S N : Subgroup G} (hS : IsPGroup 2 S) (hNS : N ≤ S)
-    (hSN : S ≤ normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    ∃ u ∈ N, orderOf u = 2 ∧ ∀ s ∈ S, s * u = u * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hM : N.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [eq_bot_iff]
-    intro x hx
-    have hmem : (⟨x, hNS hx⟩ : S) ∈ N.subgroupOf S := mem_subgroupOf.mpr hx
-    rw [h, mem_bot] at hmem
-    rw [mem_bot]
-    exact congrArg Subtype.val hmem
-  have hMn : (N.subgroupOf S).Normal := ⟨fun x hx g => by
-    rw [mem_subgroupOf] at hx ⊢
-    exact (mem_normalizer_iff.mp (hSN g.2) x).mp hx⟩
-  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hM
-  have hZp : IsPGroup 2 ↥(N.subgroupOf S ⊓ center S) := hS.to_subgroup _
-  rcases hZp.card_eq_or_dvd with h1 | h2
-  · exact absurd (Subgroup.card_eq_one.mp h1) h
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  refine ⟨((y : S) : G), mem_subgroupOf.mp (mem_inf.mp y.2).1, ?_, fun s hs => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hy]
-  · exact congrArg Subtype.val (mem_center_iff.mp (mem_inf.mp y.2).2 ⟨s, hs⟩)
 
 namespace Sec5
 
@@ -102,8 +77,8 @@ theorem not_involution_mem_inf {x : G} (hxL : x ∈ L) (hxC : x ∈ coreActionKe
   have := h.quotient_simple.1
   apply center_ne_bot_of_mem_coreActionKernel hxL hx hxC
   have hq := isQuasisimple_quotient_of_isPComponent h.zL.2.1 h.zL.2.2
-  obtain ⟨u, v, huv⟩ := exists_mul_ne_mul_of_isQuasisimple hq
-  exact center_eq_bot_of_isSimpleGroup ⟨u, v, huv⟩
+  obtain ⟨u, v, huv⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨u, v, huv⟩
 
 theorem Q_inf_L : Q ⊓ L = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -131,7 +106,7 @@ theorem commute_Q_R {q r : G} (hq : q ∈ Q) (hr : r ∈ S ⊓ L) : q * r = r * 
 theorem tR : t ∈ S ⊓ L := mem_inf.mpr ⟨h.tS, h.tL⟩
 
 theorem pRank_Q : CFSG.pRank 2 ↥Q = 2 := by
-  have h1 := pRank_subgroup_mono h.Q_le
+  have h1 := GH74.GLS.C3.Layer1.Back.pRank_mono' h.Q_le
   have h2 := pRank_le_of_isSylowOf h.sylQ
   rw [h.rankCL] at h1 h2
   omega
@@ -162,7 +137,7 @@ theorem repoint {u : G} (huQ : u ∈ Q) (hu2 : orderOf u = 2) (huS : ∀ s ∈ S
     exact mem_coreActionKernel_footeFixed (huS q (h.QS hq)).symm (h.Q_le hq) hLu'
   have hrk : CFSG.pRank 2 ↥(coreActionKernel (footeF L₀ u)) = 2 := by
     refine le_antisymm (h.rankC _ hLuF) ?_
-    have h1 := pRank_subgroup_mono hQL
+    have h1 := GH74.GLS.C3.Layer1.Back.pRank_mono' hQL
     rwa [h.pRank_Q] at h1
   have hQsyl : IsSylowOf 2 Q (coreActionKernel (footeF L₀ u)) :=
     isSylowOf_of_twoPart_le h.isPGroup_Q hQL (h.maxQ _ hLuF hrk)
@@ -174,7 +149,7 @@ theorem repoint {u : G} (huQ : u ∈ Q) (hu2 : orderOf u = 2) (huS : ∀ s ∈ S
     isSylowOf_of_twoPart_le h.isPGroup_S hSL (h.maxS _ hLuF hrk hd)
   have htL : t ∈ footeF L₀ u := by
     rw [← hfix, footeFixed]
-    refine subset_closure ⟨mem_sup_left (mem_inf.mpr ⟨h.tL, ?_⟩), 1, ?_⟩
+    refine subset_closure ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨h.tL, ?_⟩), 1, ?_⟩
     · exact mem_centralizer_singleton_iff.mpr (h.tZ u (h.QS huQ)).symm
     · rw [pow_one, h.t2]
   exact ⟨h4, h.rankC, hLuF, hLmax, hrk, hQsyl, h.maxQ, hSsyl, h.QS, h.maxS, h.sylT, h.ST,

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFour
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12b
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem pRank_three_mulAut_bar_of_isL3 {L : Subgroup G} (hshape : IsL3 (Bar2 L) 2) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (Bar2 L))) = 2 := by
   obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hshape
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hshape
   let := hfield
   let := hfin
   have hk : Nat.card K = 4 := by rw [hKcard]; norm_num
@@ -79,7 +80,7 @@ theorem seventeen_sixty (D : Data G) {V₀ V : Subgroup G}
     intro hbot
     have h0 : CFSG.Open.pRank 3 (Sp D 3) = 0 := by
       rw [hbot]
-      exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12b.pRank_bot (by norm_num)
+      exact s11_TenP_pRank_bot (by norm_num)
     omega
   have hk1 : D.k = 1 :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.Data.k_eq_one_of_isStronglyPEmbedded D hsp
@@ -262,7 +263,7 @@ theorem seventeen_sixty (D : Data G) {V₀ V : Subgroup G}
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN₁M).toEquiv] at h
   have h3N₁ : 3 ∣ Nat.card N₁ := h3Ω.trans hdvdN₁
   have hST : CFSG.Open.pCoreOf 2 D.M ≤ D.T :=
-    CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf
+    Quasithin.F53Push.pCoreOf_le_of_sylow
       (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM)
   obtain ⟨E, hEN₁, hEel, hEcard, hEperm⟩ :=
     CFSG.GroupTheory.exists_elemAbelian_permutes_of_abelian_quotient (B := N₁)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 

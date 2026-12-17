@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSU
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

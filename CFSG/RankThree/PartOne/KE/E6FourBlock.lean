@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.CTBlock
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -86,24 +87,6 @@ theorem e6Four_pow_col_two (o : Fin Tag.E6.rank) (ho : o = 0 ∨ o = 3) :
   · rw [zero_add]
     exact e6F4U_cols.2.1
   · exact e6F4U_cols.2.2.2
-
-theorem card_sup_of_inf_eq_bot_E6 {G : Type*} [CommGroup G] {A B : Subgroup G} [Finite A]
-    [Finite B] (h : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let φ : A × B →* G := MonoidHom.noncommCoprod A.subtype B.subtype fun _ _ => Commute.all _ _
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ hxy
-    have hxy' : (x : G) * y = 1 := by simpa [φ] using hxy
-    have hx : (x : G) = (y : G)⁻¹ := eq_inv_of_mul_eq_one_left hxy'
-    have hmem : (x : G) ∈ A ⊓ B :=
-      ⟨x.2, by rw [hx]; exact B.inv_mem y.2⟩
-    rw [h, Subgroup.mem_bot] at hmem
-    have hy : (y : G) = 1 := inv_eq_one.1 (hx.symm.trans hmem)
-    exact Prod.ext (Subtype.ext hmem) (Subtype.ext hy)
-  have hrange : φ.range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofInjective φ hinj)).symm
 
 theorem e6Four_P_col (o : Fin Tag.E6.rank) (ho : o = 0 ∨ o = 3) :
     (Polynomial.aeval e6FourM e6FourP) *ᵥ e6F4Col o = 0 := by
@@ -344,7 +327,7 @@ theorem e6Four_values_injective {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}
       exact hcols k
     | zero => rw [rootChar_zero, rootChar_zero]
     | add x y _ _ hx hy => rw [rootChar_add, rootChar_add, hx, hy]
-    | smul n x _ hx => rw [rootChar_zsmul, rootChar_zsmul, hx]
+    | smul n x _ hx => rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx]
   funext i
   rw [← CTTorus.rootChar_single a i, ← CTTorus.rootChar_single a' i, hall]
 

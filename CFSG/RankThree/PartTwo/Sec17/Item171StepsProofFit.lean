@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item1711Proof
 import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem mem_scriptQ_of_le_delta {A : Subgroup G} (h142 : Concl142 A (lB A))
   by_cases hbΩ : Subgroup.zpowers b ∈ omegaA A
   · have hCH : Subgroup.centralizer ({b} : Set G) ≤
         Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-      rw [← centralizer_zpowers148]
+      rw [← centralizer_zpowers']
       exact Subgroup.centralizer_le_normalizer _
     have hZH : Z ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers b : Set G)) A
         (piCompl 3) := ⟨(hZD.trans (delta_le _)).trans hCH, hpi, hAZ⟩

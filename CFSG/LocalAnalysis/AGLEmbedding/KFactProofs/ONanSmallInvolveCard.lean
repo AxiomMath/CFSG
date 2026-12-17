@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallFiKCKFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFi22
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallM11
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallTits
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.LocDblDcos
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.QuasithinUnique.K1.SporadicPerm hiding img keyNat
 open CFSG.Quasithin.H13.LocDbl.DcNative CFSG.Quasithin.H13.LocDbl.Dc
 
 variable {Γ : Type} [Group Γ]
-
-theorem sylow_of_card_two [Finite Γ] {K : Subgroup Γ} {k : ℕ} (hK : Nat.card K = 2 ^ k)
-    (hnd : ¬ 2 ^ (k + 1) ∣ Nat.card Γ) : ∃ S : Sylow 2 Γ, S.toSubgroup = K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨⟨K, IsPGroup.of_card (n := k) hK, ?_⟩, rfl⟩
-  intro R hR hle
-  obtain ⟨m, hm⟩ := hR.exists_card_eq
-  have hdvd : Nat.card R ∣ Nat.card Γ := Subgroup.card_subgroup_dvd_card R
-  rw [hm] at hdvd
-  have hmk : m ≤ k := by
-    by_contra hc
-    push Not at hc
-    exact hnd ((pow_dvd_pow 2 (by omega)).trans hdvd)
-  have hRK : Nat.card R ≤ Nat.card K := by
-    rw [hm, hK]
-    exact Nat.pow_le_pow_right (by norm_num) hmk
-  exact (Subgroup.eq_of_le_of_card_ge hle hRK).ge
 
 open Pointwise in
 theorem exists_conj_of_card_two [Finite Γ] {K K' : Subgroup Γ} {k : ℕ} (hK : Nat.card K = 2 ^ k)

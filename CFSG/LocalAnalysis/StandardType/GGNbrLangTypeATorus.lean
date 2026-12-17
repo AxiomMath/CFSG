@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeANorm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -93,14 +95,6 @@ theorem eq_one_of_torusElt_mem_center {i j l : Fin d} (hij : i ≠ j) (hil : i �
   rw [ite_eq_left rfl, ite_eq_right hij, mul_one] at hi
   exact Units.ext (hi.symm.trans hl)
 
-theorem list_prod_map_range {M : Type*} [CommMonoid M] (g : ℕ → M) (n : ℕ) :
-    ((List.range n).map g).prod = ∏ i ∈ Finset.range n, g i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.prod_append, ih, Finset.prod_range_succ]
-    simp
-
 theorem pow_conj_torusElt {G : Type*} [Group G] (φ : Matrix.SpecialLinearGroup (Fin d) F →* G)
     {σ : F ≃+* F} {b₀ : G} {D₀ : GL (Fin d) F} (hD₀ : (D₀ : Matrix (Fin d) (Fin d) F).IsDiag)
     (hb₀ : ∀ h, b₀ * φ h * b₀⁻¹ = φ (CatalogueBHigherLinearAction.slConjugation d F D₀
@@ -155,7 +149,7 @@ theorem exists_lang_torus {G : Type*} [Group G] [Finite G] [Finite F] {p : ℕ} 
       _ = φ (torusElt i j u) * b := by rw [h1]
   · rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩
     rw [← map_mul, ← map_mul, mul_comm u v]
-  · refine NbrLang.mem_normalizer_of_conj_mem ?_
+  · refine mem_normalizer_of_forall ?_
     rintro _ ⟨u, rfl⟩
     exact ⟨Units.map (σ : F →* F) u, (hconj u).symm⟩
   · rintro _ ⟨u, rfl⟩ hfix
@@ -181,7 +175,7 @@ theorem exists_lang_torus {G : Type*} [Group G] [Finite G] [Finite F] {p : ℕ} 
         (φ.comp (torusHom i j)) (((List.range p).map g).prod) := by
       rw [map_list_prod, List.map_map]
       rfl
-    rw [h2, list_prod_map_range]
+    rw [h2, prod_map_range]
     change φ (torusElt i j u) = φ (torusElt i j _)
     congr 2
     apply Units.ext

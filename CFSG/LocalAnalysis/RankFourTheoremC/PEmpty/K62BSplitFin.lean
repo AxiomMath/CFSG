@@ -60,7 +60,7 @@ theorem card_le_sq_of_not_le (h : SplitCfg p P x) (hl : compKer P ≤ layer Y) {
     (hEP : E ≤ P) (hE : IsElemAbelian p E) {e : Y} (heE : e ∈ E) (hne : e ∉ compKer P) :
     Nat.card E ≤ p * p := by
   have : Fact p.Prime := ⟨h.prime⟩
-  obtain ⟨hEc, hEp⟩ := (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).mp hE
+  obtain ⟨hEc, hEp⟩ := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).mp hE
   have hep : e ^ p = 1 := hEp e heE
   obtain ⟨C₁, hC₁⟩ : ∃ C₁ : ComponentIndex Y, cjComp e C₁ ≠ C₁ := by
     by_contra hall
@@ -90,7 +90,7 @@ theorem card_le_sq_of_not_le (h : SplitCfg p P x) (hl : compKer P ≤ layer Y) {
     have : π h.centre L0 (b : Y) hbl = π h.centre L0 (b' : Y) hb'l := hbb'
     rw [this]
   have hFB : IsElemAbelian p gB.range := by
-    refine (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).mpr ⟨?_, ?_⟩
+    refine (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).mpr ⟨?_, ?_⟩
     · rintro _ ⟨b, rfl⟩ _ ⟨b', rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1

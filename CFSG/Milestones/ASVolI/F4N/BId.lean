@@ -3,22 +3,13 @@ module
 public import CFSG.Milestones.ASVolI.F4Small
 public import CFSG.Milestones.ASVolI.F4Native
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.ASVolI.ChF CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem burnsideF4nB_map_conj_inv {G : Type*} [Group G] (h : G) (H : Subgroup G) :
-    (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have e : (MulAut.conj h⁻¹).toMonoidHom.comp (MulAut.conj h).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      MonoidHom.id_apply]
-    group
-  rw [e, Subgroup.map_id]
 
 set_option linter.unusedSectionVars false
 
@@ -62,7 +53,7 @@ theorem burnsideF4nB_ident {p f : ℕ} {E : Type} [Group E] {M₁ M₂ : Subgrou
       (by rw [← Nat.card_eq_fintype_card, hcard])
     have h2eq : (2 : K) = 0 := two_eq_zero_of_card_two hcard
     have hk2 := eq_zero_or_eq_one_of_card_two hcard
-    have := burnsideF4h_g2_finite_u33
+    have := F6.GoldAmL4.u33_finite
     set Ψ : U33G ≃* E := (burnsideF4h_g2_psi K hcard).trans (marking.trans Subgroup.topEquiv)
       with hΨ
     set S' := (G2Native.positiveBorel K).comap (g2HomC h2eq) with hS'
@@ -190,15 +181,15 @@ theorem burnsideF4nB_ident {p f : ℕ} {E : Type} [Group E] {M₁ M₂ : Subgrou
     · have e1 : ((MulAut.conj h⁻¹).trans Ψ).toMonoidHom =
           Ψ.toMonoidHom.comp (MulAut.conj h⁻¹).toMonoidHom := by
         ext x; rfl
-      rw [e1, ← Subgroup.map_map, hT, burnsideF4nB_map_conj_inv, eB]
+      rw [e1, ← Subgroup.map_map, hT, map_conj_inv_map_conj_eq, eB]
     · have e1 : ((MulAut.conj h⁻¹).trans Ψ).toMonoidHom =
           Ψ.toMonoidHom.comp (MulAut.conj h⁻¹).toMonoidHom := by
         ext x; rfl
-      rw [e1, ← Subgroup.map_map, ← hPB, hP'', burnsideF4nB_map_conj_inv, eP]
+      rw [e1, ← Subgroup.map_map, ← hPB, hP'', map_conj_inv_map_conj_eq, eP]
     · have e1 : ((MulAut.conj h⁻¹).trans Ψ).toMonoidHom =
           Ψ.toMonoidHom.comp (MulAut.conj h⁻¹).toMonoidHom := by
         ext x; rfl
-      rw [e1, ← Subgroup.map_map, ← hLA, hL'', burnsideF4nB_map_conj_inv, eL]
+      rw [e1, ← Subgroup.map_map, ← hLA, hL'', map_conj_inv_map_conj_eq, eL]
   · exact absurd hk (by decide)
   · rcases hcase with ⟨hk, -⟩ | ⟨hk, -⟩ <;> exact absurd hk (by decide)
 

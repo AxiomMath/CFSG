@@ -62,7 +62,7 @@ theorem pRank_relPPrimeCore_le_three (h : NineSettingGen G M p Q H E k) {r : ℕ
       coprime_card_relPPrimeCore h.prime H
     have hnd : ¬ p ∣ Nat.card (CFSG.Open.relPPrimeCore p H) :=
       (h.prime.coprime_iff_not_dvd).mp hcop
-    rw [CFSG.LocalAnalysis.GLTheoremA.pRank_eq_zero_of_not_dvd_card h.prime hnd]
+    rw [HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd h.prime hnd]
     omega
   · by_cases hsig : r ∈ CFSG.LocalAnalysis.RankThreeUC.S15.sigmaM G M
     · by_contra h3

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.FischerPending.Rank
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -63,7 +65,7 @@ theorem ObstructionSetting.isSylowOf_normalizer_inf (hS : ObstructionSetting G)
       le_normalizer_zpowers_of_le_centralizer hz'c
     have hPgK : ((g • P : Sylow p G) : Subgroup G) ≤
         normalizer ((zpowers z' : Subgroup G) : Set G) := by
-      rw [sylow_coe_smul_eq_map, hNz']
+      rw [coe_sylow_smul_eq_map, hNz']
       exact map_mono (le_normalizer_zpowers_of_le_centralizer hzc)
     have hP₂syl : CFSG.ABGLocalTools.IsSylowOf p (P₂ : Subgroup G)
         (normalizer ((zpowers z' : Subgroup G) : Set G)) :=
@@ -83,7 +85,7 @@ theorem ObstructionSetting.isSylowOf_normalizer_inf (hS : ObstructionSetting G)
       mem_normalizer_iff_map_conj_eq.mp (le_normalizer hcMg)
     have hPc : c • (g • P) = P₂ := by
       apply Sylow.ext
-      rw [sylow_coe_smul_eq_map]
+      rw [coe_sylow_smul_eq_map]
       ext x
       rw [Subgroup.mem_map]
       constructor
@@ -149,7 +151,7 @@ theorem ObstructionSetting.isSylowOf_centralizer_iff (hS : ObstructionSetting G)
   · intro hCP
     have hN := hS.isSylowOf_normalizer_inf hD1 hp hext hPD hDab hCM hzD hz1 hzc hN₀M
     have hC := hN.inf_of_le_normalizer hCN
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup D)
+      (normalizer_le_centralizer_normalizer D)
     have hDeq : (P : Subgroup G) ⊓ normalizer (D : Set G) ⊓ centralizer (D : Set G) = D := by
       refine le_antisymm ?_ (le_inf (le_inf hDP le_normalizer) hDC)
       rw [inf_assoc, inf_eq_right.mpr hCN]

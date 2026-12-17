@@ -1,7 +1,7 @@
 module
 
-public import CFSG.Monster.B.Co2.DataCert
 public import CFSG.Monster.VisQuot.Monomial
+public import Certificates.Certificate3026
 
 public noncomputable section
 
@@ -84,8 +84,6 @@ theorem permutations_size : Native.permutations.size = 24 := by simp [Native.per
 
 theorem vectors_size : Native.vectors.size = 2300 := by simp [Native.vectors, Native.hexTable]
 
-theorem pairPerms_size : Native.pairPerms.size = 2 := by simp [Native.pairPerms]
-
 theorem dataCheck_parts :
     Native.genRecords.size = 24 ∧ Native.quotientBasis.size = 22 ∧ Native.pairWords.size = 2 ∧
     (∀ i < 24, Native.genRecords[i]!.matrix.size = 24 ∧
@@ -96,7 +94,7 @@ theorem dataCheck_parts :
     (∀ i < 2, Native.isInvA 2300 Native.pairPerms[i]!
       (Native.invCand 2300 Native.pairPerms[i]!) = true) ∧
     (∀ i < 2, ∀ l ∈ Native.pairWords[i]!, l ≠ 0 ∧ l.natAbs ≤ 24) := by
-  have h := dataCheck_eq_true
+  have h := CertificateChecks.Batch3026.dataCheck_eq_true
   simp only [Native.dataCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_, fun i hi => allLt_spec h5 hi,

@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPrelim
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightLayer
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem uc22r3h_false_of_normal_sz {D : Data G} {Ch : Choice2011 G}
     omega
   obtain ⟨r, hr, hra⟩ := Nat.exists_prime_and_dvd h7
   have : Fact r.Prime := ⟨hr⟩
-  have hr7 := PartTwo.s13_seven_le_of_dvd ha hr hra
+  have hr7 := seven_le_of_prime_dvd_two_pow_sub_one ha hr hra
   have hr2 : r ≠ 2 := by omega
   obtain ⟨A, hAL', hAr, -⟩ := uc22s13a_exists_torus hL' hN (Or.inr hSz) ha dvd_rfl hr hra
   have hAM : A ≤ D.M := hAL'.trans (PartTwo.s13_le_of_mem_calC hL')

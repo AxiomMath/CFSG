@@ -47,9 +47,9 @@ theorem exists_SL2_hom_map_sylowTwo_eq_upperUnipotent {L P : Subgroup G} {n : �
   obtain ⟨m, -, hKcard⟩ := FiniteField.card K 2
   have hKcard' : Nat.card K = 2 ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card, hKcard]
   have hSyl : IsSylowTwoOf ((P.subgroupOf L).map φ) ⊤ :=
-    CFSG.Quasithin.Vol2.Ch10.SecA.isSylowTwoOf_map_of_surjective hP φ hφs
+    H13.L619.isSylowTwoOf_map_surj hP φ hφs
   have hUcard : Nat.card ↥((P.subgroupOf L).map φ) = Nat.card K := by
-    rw [CFSG.Quasithin.Vol2.Ch10.SecA.card_eq_of_isSylowTwoOf_top hSyl
+    rw [K1.card_sylow_eq hSyl
       (Nat.Even.sub_odd (Nat.one_le_pow (m : ℕ) 4 (by norm_num))
         (Even.pow_of_ne_zero (n := (m : ℕ)) (by norm_num : Even 4) m.pos.ne')
         (by norm_num : Odd 1))

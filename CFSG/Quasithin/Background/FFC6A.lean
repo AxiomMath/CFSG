@@ -41,7 +41,7 @@ theorem red_basic (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)}
   set H₀ := L ⊔ A with hH₀def
   have hH₀n : ∀ x ∈ H₀, ∀ l ∈ L, x * l * x⁻¹ ∈ L := by
     intro x hx l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hx
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hx
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')
@@ -75,20 +75,6 @@ theorem red_basic (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)}
   exact ⟨hH₀n, hsq, hker, hst, hLnc, hAnc⟩
 
 
-omit [Finite V] in
-theorem isFFStarMin_of_le {X Y A : Subgroup (MulAut V)} (hmin : IsFFStarMin X A) (hAY : A ≤ Y)
-    (hYX : Y ≤ X) : IsFFStarMin Y A := by
-  refine ⟨⟨hAY, hmin.1.2.1, hmin.1.2.2.1, hmin.1.2.2.2⟩, fun B hB hBA => ?_⟩
-  refine hmin.2 B ⟨hB.1.trans hYX, hB.2.1, hB.2.2.1, hB.2.2.2⟩ ?_
-  obtain ⟨⟨hB1, hB2, hB3⟩, ⟨hA1, hA2, hA3⟩, hle, heq⟩ := hBA
-  exact ⟨⟨hB1.trans hYX, hB2, hB3⟩, ⟨hA1.trans hYX, hA2, hA3⟩, hle, heq⟩
-
-omit [Finite V] in
-theorem autSub_sup {L A : Subgroup (MulAut V)} {U : Subgroup V} (hL : L ≤ stabSub U)
-    (hA : A ≤ stabSub U) : autSub (L ⊔ A) U = autSub L U ⊔ autSub A U := by
-  unfold autSub
-  rw [Subgroup.subgroupOf_sup hL hA, Subgroup.map_sup]
-
 theorem red_aut (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)}
     (hL : CFSG.Open.IsComponentOf L G) (hA : IsFFStarOffender G A) (hLA : ⁅L, A⁆ = L) :
     pCoreOf 2 (Xr L A) = ⊥ ∧ quasithinGenFitting (Xr L A) = Kr L A ∧
@@ -116,22 +102,8 @@ theorem red_aut (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)}
   have hoff : IsFFStarOffender (Xr L A) (Ar L A) :=
     B1Red.isFFStarOffender_autSub hAH₀ (fun a ha w hw => (hst (Subgroup.mem_sup_right ha) w).2 hw) hAnc
   have hcomm : ⁅Kr L A, Ar L A⁆ = Kr L A := commutator_autSub_eq hLU hAU hLA
-  have hsup : Xr L A = Kr L A ⊔ Ar L A := autSub_sup hLU hAU
+  have hsup : Xr L A = Kr L A ⊔ Ar L A := SmithD37.autSub_sup_b hLU hAU
   exact ⟨hO2b, hFb, hLbq, hLbH, hLbn, hHb2, hoff, hcomm, hsup⟩
-
-theorem centerOf_le_genFitting {Ω : Type} [Group Ω] (J : Subgroup Ω) :
-    centerOf J ≤ quasithinGenFitting J := by
-  refine le_sup_of_le_left (le_sSup ⟨fun x hx => hx.1, ⟨fun n hn g => ?_⟩, ?_⟩)
-  · rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have h1 := Subgroup.mem_centralizer_iff.mp hn.2 (g : Ω) g.2
-    refine ⟨J.mul_mem (J.mul_mem g.2 hn.1) (J.inv_mem g.2), ?_⟩
-    have e : (g : Ω) * (n : Ω) * (g : Ω)⁻¹ = n := by rw [h1, mul_inv_cancel_right]
-    simpa [e] using hn.2
-  · let _ : CommGroup ↥(centerOf J) :=
-      { (inferInstance : Group ↥(centerOf J)) with
-        mul_comm := fun a b => Subtype.ext
-          ((Subgroup.mem_centralizer_iff.mp b.2.2 (a : Ω) a.2.1)) }
-    exact CommGroup.isNilpotent
 
 theorem sqtk_Kr (hA21 : AsA21SQTKSection) (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)}
     (hO2 : pCoreOf 2 G = ⊥) (hb : B53Hyp G) (hL : CFSG.Open.IsComponentOf L G)
@@ -157,10 +129,10 @@ theorem b51Hyp_red (hA21 : AsA21SQTKSection) (hV : ∀ v : V, v ^ 2 = 1) {G A L 
     (hO2 : pCoreOf 2 G = ⊥) (hb : B53Hyp G) (hL : CFSG.Open.IsComponentOf L G)
     (hA : IsFFStarOffender G A) (hLA : ⁅L, A⁆ = L) : B51Hyp (Xr L A) (Kr L A) := by
   obtain ⟨hO2b, hFb, hLbq, hLbH, hLbn, hHb2, hoff, hcomm, hsup⟩ := red_aut hV hL hA hLA
-  have hZ : centerOf (Xr L A) ≤ Kr L A := hFb ▸ centerOf_le_genFitting _
+  have hZ : centerOf (Xr L A) ≤ Kr L A := hFb ▸ InternalSec.centerOf_le_quasithinGenFitting _
   have hKJ : Kr L A ≤ ffJ (Xr L A) := B1Red.K_le_ffJ hLbH hoff hcomm
   have hJ : Xr L A = ffJ (Xr L A) :=
-    le_antisymm (hsup.le.trans (sup_le hKJ (B6.le_ffJ hoff))) (B6.ffJ_le _)
+    le_antisymm (hsup.le.trans (sup_le hKJ (B19.le_ffJ hoff))) (B6.ffJ_le _)
   exact ⟨by rw [hFb, sup_eq_left.2 hZ], B1Red.isQuasisimple_of_open hLbq,
     sqtk_Kr hA21 hV hO2 hb hL hA hLA, hLbH, ‹_›, hJ⟩
 

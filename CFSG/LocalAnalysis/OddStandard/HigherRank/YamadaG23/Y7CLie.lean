@@ -21,7 +21,7 @@ theorem y7c_hopf_gl3_dvd_two
     Nat.card (griessHopfMultiplier (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))) ∣ 2 := by
   obtain ⟨-, ⟨e⟩⟩ := hG _ .PSL 3 2 1 y7c_lieModel_gl3
   rw [Nat.card_congr e.toEquiv,
-    ComponentClassification.HarrisLit.T1.P54.card_generic_prod_exceptional]
+    GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
   decide
 
 end CFSG.OddStandard.HigherRank.YamadaG23

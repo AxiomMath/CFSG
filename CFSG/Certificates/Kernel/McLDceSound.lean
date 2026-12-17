@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.DceLoops
 import CFSG.Certificates.Kernel.Co1DceLemmas
 import Mathlib.Tactic.Group
 import Mathlib.Data.Nat.Cast.Order.Ring
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 namespace CFSG.Certificates.McLD
 
@@ -67,12 +68,12 @@ theorem covInM_inv {FB OB : ℕ → ℕ} {NF NO AL : ℕ} (hNO : NO < 2 ^ 20) (h
     · have ha' : DceLoop.aliveG AL D = false := ha
       rw [ha'] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [F2W.strictN_eq]
       exact ih _ _ (hnext (fun hal => absurd ((DceLoop.aliveG_iff AL D).2 hal) (by rw [ha']; decide)))
     · have ha' : DceLoop.aliveG AL D = true := ha
       rw [ha'] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [F2W.strictN_eq]
       apply ih
       cases hs : McL.Dce.slotOK FB OB NF AL D w (McL.Dce.bits J (nat_lit 0) (nat_lit 21))
       · exact Or.inl rfl
@@ -88,7 +89,7 @@ theorem runCover_inv {FB OB : ℕ → ℕ} {NF NO AL : ℕ} (hNO : NO < 2 ^ 20) 
     change DceLoop.CovInv (slotM FB OB NF AL) NO AL (Loop.strictN (covInM FB OB NF NO AL
       (Nat.land C (nat_lit 65535)) (Nat.shiftRight C (nat_lit 16)) S)
         (McL.Dce.runCover FB OB NF NO AL Cs))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact runCover_inv hNO hNO0 Cs _ (covInM_inv hNO hNO0 _ _ _ h)
 
 theorem runCover_spec {FB OB : ℕ → ℕ} {NF NO AL ND : ℕ} {Cs : List ℕ} (hNO : NO < 2 ^ 20)
@@ -189,7 +190,7 @@ theorem stabD_of (hφN : ∀ m, φ m ∈ Nsub gen) {w : ℕ → G}
       obtain ⟨hp1, hp2⟩ := ih p hp (by omega)
       rcases stabGen_spec (FB := FB) (NF := NF) (D := D) (SG := SG) (s := McL.Dce.bits J 17 5) with
         hz | ⟨g, hg, hd1, hd2, hd3, hsg⟩
-      · rw [hz, mul25_zero_r] at hE
+      · rw [hz, mul25_zero_right] at hE
         exact absurd hE (Nat.ne_of_gt (hpos k hk))
       rw [hsg] at hE
       obtain ⟨-, hRP, -, hFM⟩ := hF g hg
@@ -309,13 +310,13 @@ def TEnd (Wd n R : ℕ) : Prop :=
 
 theorem dec_lo {S A : ℕ} (hS : S < 2 ^ 640) :
     Nat.land (Nat.lor S (Nat.shiftLeft A 640)) (Nat.sub (Nat.shiftLeft 1 640) 1) = S := by
-  rw [Co1D.lor_shl hS]
+  rw [lor_shl hS]
   change (S + A * 2 ^ 640) &&& (1 <<< 640 - 1) = S
   rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.add_mul_mod_self_right,
     Nat.mod_eq_of_lt hS]
 
 theorem dec_hi {S A : ℕ} (hS : S < 2 ^ 640) : Nat.shiftRight (Nat.lor S (Nat.shiftLeft A 640)) 640 = A := by
-  rw [Co1D.lor_shl hS]
+  rw [lor_shl hS]
   change (S + A * 2 ^ 640) >>> 640 = A
   rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_right _ _ (Nat.two_pow_pos 640), Nat.div_eq_of_lt hS,
     Nat.zero_add]
@@ -349,7 +350,7 @@ theorem tGo_spec (hTL : TL = 3) (hNL : NL = 4) (hlet : McL.Dce.lettersOK LT LI T
     rw [e, dec_lo hSlt] at h1 h2
     rw [dec_hi hSlt] at h2
     rcases hI with h0 | ⟨hP, hA, hEv⟩
-    · rw [h0, mul25_zero_r] at h2
+    · rw [h0, mul25_zero_right] at h2
       exact absurd h2.symm ident_ne_zero
     · rw [Nat.sub_zero] at hEv
       rw [← hEv]
@@ -370,7 +371,7 @@ theorem tGo_spec (hTL : TL = 3) (hNL : NL = 4) (hlet : McL.Dce.lettersOK LT LI T
         intro h1
         exact absurd h1 (by decide +kernel)
       · dsimp only
-        rw [strictN_eq]
+        rw [F2W.strictN_eq]
         apply ih'
         rw [hq]
         rw [andB_iff, Nat.blt_eq] at hg

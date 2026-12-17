@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -167,7 +169,7 @@ theorem commute_of_mem_centralizer_of_isSLThreePiAt {X : Type} [Group X] [Finite
     have h1 : (1 : K) = 0 := by linear_combination h - h2
     exact one_ne_zero h1
   have key := commute_of_commute_slPi hK hq h3 (w := e w) (by rw [← map_pow, hw3, map_one])
-    (fun h => hw (by simpa using mem_center_of_mulEquiv e.symm h)) (y := e y) (z := e z)
+    (fun h => hw (by simpa using mem_center_map e.symm h)) (y := e y) (z := e z)
     (by rw [← map_mul, hy, map_mul]) (by rw [← map_mul, hz, map_mul])
   apply e.injective
   rw [map_mul, map_mul, key]

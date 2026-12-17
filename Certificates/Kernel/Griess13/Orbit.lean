@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.Griess13.ChecksOrbitTab
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -96,13 +97,8 @@ theorem vecOfCode_ne_zero_iff {c : ℕ} (hc : c < 729) : vecOfCode c ≠ 0 ↔ c
   · intro h
     exact vecOfCode_ne_zero c hc (Nat.pos_of_ne_zero h)
 
-theorem toArray_get! (L : List ℕ) (c : ℕ) : L.toArray[c]! = L.getD c 0 := by
-  rw [List.getD_eq_getElem?_getD]
-  simp only [getElem!_def, List.getElem?_toArray]
-  cases L[c]? <;> rfl
-
 theorem cls_get (c : ℕ) : orbTabR.1[c]! = CFSG.Monster.GMS.Griess13.OrbTab.cls.getD c 0 :=
-  toArray_get! _ c
+  CFSG.arr_get _ c
 
 def g13PackW (w : ℕ) : List ℕ → ℕ
   | [] => 0
@@ -214,7 +210,7 @@ theorem g13StepS_T (s c : ℕ) : stepS s c = g13StepT s c := by
 
 theorem orbCheckR_true : orbCheckR = true := by
   unfold orbCheckR
-  simp only [orbTabR, toArray_get!, g13Cls_rd, g13Dist_rd, g13Par_rd, g13Gen_rd, g13RepCode_eq,
+  simp only [orbTabR, CFSG.arr_get, g13Cls_rd, g13Dist_rd, g13Par_rd, g13Gen_rd, g13RepCode_eq,
     g13StepS_T]
   decide +kernel
 

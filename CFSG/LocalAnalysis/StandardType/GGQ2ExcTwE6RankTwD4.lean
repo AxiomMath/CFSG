@@ -14,6 +14,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -99,27 +100,6 @@ theorem three_dvd_card_singular_qMinus {K : Type} [Field K] [Finite K] [CharP K 
   rw [hsNat]
   exact dvd_mul_of_dvd_right h3 _
 
-theorem rootGroup_isPGroup_two {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} (u : V) : IsPGroup 2 (rootGroup Q u) := by
-  intro g
-  obtain ⟨w, hw, hwv⟩ := mem_rootGroup.mp g.2
-  have hww : w + w = 0 := by
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    have h : w + w = (2 : K) • w := by
-      rw [show (2 : K) = 1 + 1 by norm_num, add_smul, one_smul]
-    rw [h, h2, zero_smul]
-  have hsq : eichler Q u w * eichler Q u w = 1 := by
-    rw [eichler_mul hw hw, hww, eichler_zero_right]
-  have hg2 : g * g = 1 := by
-    refine Subtype.ext ?_
-    show (g : V ≃ₗ[K] V) * (g : V ≃ₗ[K] V) = 1
-    rw [show (g : V ≃ₗ[K] V) = eichler Q u w from hwv.symm]
-    exact hsq
-  refine ⟨1, ?_⟩
-  show g ^ 2 = 1
-  rw [pow_two]
-  exact hg2
-
 theorem exists_anisotropic_mem_perp {K : Type} [Field K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
     (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q) (hdim : 3 ≤ Module.finrank K V) :
@@ -187,10 +167,6 @@ theorem conj_mem_comap_rootGroup {K : Type} [Field K] [CharP K 2] {V : Type}
       rwa [hev] at h1
     exact hroot
 
-theorem mulAut_congr_apply_apply {R Ω : Type} [Group R] [Group Ω] (η : R ≃* Ω) (g : MulAut R)
-    (z : R) : ((MulAut.congr η) g) (η z) = η (g z) := by
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-
 theorem excTwE6_twD4_twoSub
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : GGQTwoSetting 3 B Bs x L D J)
@@ -223,7 +199,7 @@ theorem excTwE6_twD4_twoSub
   let : Finite K := i2
   obtain ⟨hK, m, hm4, hmeven, b, c, hbc, θ, hN, hcomm, hBsI0⟩ := rest
   let : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (K := K) (f := 1)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := K) (f := 1)
       (by rw [hK, pow_one])
   let Q : QuadraticForm K (LargeEvenMinusIdx (m - 1) → K) := TableBOrth.qMinusForm K (m - 1) b c
   have hQnd : (polarBilin Q).Nondegenerate :=
@@ -322,7 +298,7 @@ theorem excTwE6_twD4_twoSub
     have h2 : (MulAut.congr η) (ggBeta L θ hN bb) = MulAut.conj e := hee.symm
     calc η ((ggBeta L θ hN bb) (ggQuotHom θ y))
         = ((MulAut.congr η) (ggBeta L θ hN bb)) (η (ggQuotHom θ y)) :=
-          (mulAut_congr_apply_apply η (ggBeta L θ hN bb) (ggQuotHom θ y)).symm
+          (congr_apply_mk η (ggBeta L θ hN bb) (ggQuotHom θ y)).symm
       _ = (MulAut.conj e) (η (ggQuotHom θ y)) := by rw [h2]
       _ = e * η (ggQuotHom θ y) * e⁻¹ := by rw [MulAut.conj_apply]
       _ = e * ψ y * e⁻¹ := by rfl

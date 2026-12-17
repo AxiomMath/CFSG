@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265F5LinBlk
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUTypes
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceLp
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -31,9 +32,9 @@ theorem isQuasisimple_coordBlockSU_of_two_pow {e n : ℕ} (hK : Nat.card K₀ = 
     (he : 2 ≤ e) {J : Finset (Fin n)} (hJ : 2 ≤ J.card) :
     CFSG.Open.IsQuasisimple (coordBlockSU K₀ 2 e J) :=
   (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
-    (CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    (LocalCores.isQuasisimple_of_mulEquiv
       (MonoidHom.ofInjective (blockSUOn_injective (K := K₀) (p := 2) (f := e) J))
-      (CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+      (LocalCores.isQuasisimple_of_mulEquiv
         (MulEquiv.subgroupCongr (SUid_eq_statedSU hK J.card)).symm
         (CFSG.ComponentClassification.RankTwoClassical.isQuasisimple_statedSU_of_two_le hK he hJ)))
 
@@ -336,7 +337,7 @@ theorem glaPLayer_ne_bot_of_unitary_diagonal_block {f : ℕ} (h : UnitaryFieldDa
       subfieldGL K₀ p ((g : Su K₀ 2 e p) : GL (Fin p) K₀) * (Y₁ : GL (Fin p) K)⁻¹
     rw [hZ₀, hZ, hu, hB₀]
   have hLq : CFSG.Open.IsQuasisimple ↥ψ.range :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective hψinj).symm (isQuasisimple_coordBlockSU_of_two_pow hK₀card he2 hJ2)
   have hpK₀ : p ∣ Nat.card K₀ - 1 := by
     obtain ⟨y, hy⟩ : ∃ y, 2 ^ e = y + 1 := ⟨2 ^ e - 1, by have := @Nat.one_le_two_pow e; omega⟩
@@ -344,7 +345,7 @@ theorem glaPLayer_ne_bot_of_unitary_diagonal_block {f : ℕ} (h : UnitaryFieldDa
     rw [hK₀card, hy, hsq, Nat.add_sub_cancel]
     rw [hy] at hpe
     exact Dvd.dvd.mul_left hpe y
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd (F := K₀) hp hpK₀
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := K₀) hp hpK₀
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hζn : h₀.bar ζ * ζ = 1 := by
     rw [UnitaryFieldData.bar_apply, ← pow_succ]

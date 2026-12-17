@@ -2,6 +2,8 @@ module
 
 public import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
 public import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 open Pointwise Subgroup QuotientGroup
 
@@ -25,14 +27,6 @@ theorem map_conj_smul {H : Type*} [Group H] (f : G →* H) (g : G) (S : Subgroup
   · rintro ⟨y, ⟨s, hs, rfl⟩, rfl⟩
     exact ⟨g * s * g⁻¹, ⟨s, hs, rfl⟩, by simp⟩
 
-theorem conj_smul_eq_iff_mem_normalizer {g : G} {S : Subgroup G} :
-    MulAut.conj g • S = S ↔ g ∈ normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.pointwise_smul_def]; rfl
-
-theorem map_subtype_subgroupOf {S M : Subgroup G} (h : S ≤ M) :
-    (S.subgroupOf M).map M.subtype = S := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 h]
-
 theorem mem_normalizer_comap {H : Type*} [Group H] {f : G →* H} {K : Subgroup H} {g : G}
     (hg : f g ∈ normalizer (K : Set H)) : g ∈ normalizer ((K.comap f : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff] at hg ⊢
@@ -53,7 +47,7 @@ end
 
 theorem natCard_sup_eq (hN : (Nat.card N).Coprime p) (hR : IsPGroup p R) :
     Nat.card (N ⊔ R : Subgroup G) = Nat.card N * Nat.card R := by
-  have h := natCard_mul_mul_natCard_inf N R
+  have h := card_setMul_mul_card_inf N R
   rw [← Subgroup.normal_mul N R, inf_comm, inf_eq_bot_of_coprime_natCard hN hR] at h
   simpa using h
 
@@ -64,7 +58,7 @@ theorem natCard_eq_pow_factorization_natCard_sup
   obtain ⟨a, ha⟩ := hR.exists_card_eq
   have hNz : ¬ p ∣ Nat.card N := fun h => hp.one_lt.ne' (Nat.eq_one_of_dvd_coprimes hN h dvd_rfl)
   rw [natCard_sup_eq hN hR, ha, Nat.factorization_mul Nat.card_pos.ne'
-      (pow_ne_zero _ hp.pos.ne'), Finsupp.coe_add, Pi.add_apply,
+      (pow_ne_zero _ hp.pos.ne'), FunLike.coe_add, Pi.add_apply,
     Nat.factorization_eq_zero_of_not_dvd hNz, hp.factorization_pow]
   simp
 
@@ -86,7 +80,7 @@ theorem exists_mem_conj_smul_eq_of_conj_smul_sup_eq (hN : (Nat.card N).Coprime p
   obtain ⟨m, hm⟩ := exists_conj_smul_eq (p := p) h1 h2
   have hmG : MulAut.conj (m : G) • R = MulAut.conj g • R := by
     have := congrArg (Subgroup.map M.subtype) hm
-    rwa [map_conj_smul, map_subtype_subgroupOf hRM, map_subtype_subgroupOf hconjRM] at this
+    rwa [map_conj_smul, Subgroup.map_subgroupOf_eq_of_le hRM, Subgroup.map_subgroupOf_eq_of_le hconjRM] at this
   have hmM : (m : G) ∈ (N : Set G) * (R : Set G) := by
     rw [← Subgroup.normal_mul N R]; exact m.2
   obtain ⟨n, hn, r, hr, hnr⟩ := hmM

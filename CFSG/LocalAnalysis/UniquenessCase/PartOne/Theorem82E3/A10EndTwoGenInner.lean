@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeOrthTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -54,14 +57,14 @@ theorem seitzHyperGamma_eq_top_of_inner_of
     (hF : ∀ E₀ : Subgroup (Cat d), Fam d p E₀) {E : Subgroup (MulAut S)}
     (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 3)
     (hinn : E ≤ (MulAut.conj : S →* MulAut S).range) : seitzHyperGamma p E = ⊤ := by
-  have hZ := ChevQ.SeitzBridgeAux.center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   obtain ⟨-, hc, he⟩ := ChevQ.SeitzHyperGoodInAux.inn_data hs hnab e
   have : (MulAut.conj : S →* MulAut S).range.Normal := inferInstance
   refine ChevQ.SeitzHyperGoodInAux.seitzHyperGamma_eq_top_of_hyperGen_inn hZ p ?_
   refine hyperGen_inner_of_scope hp hp2 hL d he hpd hlist hE hcard ?_
     (le_sup_of_le_left hinn) (by rw [hc, Subgroup.card_bot]; exact hp.not_dvd_one) hF
   intro c hc' hco
-  rw [ChevQ.SeitzHyperGoodInAux.centralizer_conj_range_eq_bot hZ] at hc'
+  rw [RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ] at hc'
   have : c = 1 := Subgroup.mem_bot.1 hc'.2
   rw [this, orderOf_one] at hco
   exact absurd hco hp.one_lt.ne

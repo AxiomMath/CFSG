@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockTargets
 import CFSG.LocalAnalysis.AGLEmbedding.A15ComponentsAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,24 +34,6 @@ theorem card_alternatingGroup_ne_u42 (n : ℕ) (hn : 2 ≤ n) :
 theorem nine_le_of_dvd_factorial {n : ℕ} (h : 3 ^ 4 ∣ n.factorial) : 9 ≤ n := by
   by_contra hn
   interval_cases n <;> revert h <;> decide
-
-theorem isPGroup_ker_comp_mk {X Q : Type*} [Group X] [Group Q] (e : X ⧸ CFSG.pCore 2 X ≃* Q) :
-    IsPGroup 2 (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 X))).ker := by
-  have hker : (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 X))).ker = CFSG.pCore 2 X := by
-    ext x
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply]
-    change e (QuotientGroup.mk' _ x) = 1 ↔ _
-    rw [map_eq_one_iff e e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  rw [hker]
-  exact CFSG.pCore_isPGroup
-
-theorem not_three_dvd_of_isPGroup_two {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-    (hK : IsPGroup 2 K) : ¬ 3 ∣ Nat.card K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hK
-  rw [hk]
-  intro h
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -117,7 +100,7 @@ theorem kFactBlockLeviU42_of (hTPL : CitedBlockTransvectionPL) (hA7 : CitedBlock
     have := Q.pow_dvd_card_of_pow_dvd_card h5
     rw [hQ Q] at this
     exact absurd (Nat.le_of_dvd (by norm_num) this) (by norm_num)
-  have hWp := commutator_barM_eq_self hVM hVV
+  have hWp := AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV
   obtain ⟨hOn, hWOn, hOcard, hidx, hWp'⟩ := LeviBlock.subgroupOf_data hO hV hPO hPVO hWp
   set ψ₁ := ψ'.comp (Subgroup.subgroupOfEquivOfLe hV).toMonoidHom with hψ₁d
   have hψ₁ : Function.Surjective ψ₁ := hψ'.comp (MulEquiv.surjective _)
@@ -148,7 +131,7 @@ theorem kFactBlockLeviU42_of (hTPL : CitedBlockTransvectionPL) (hA7 : CitedBlock
       rcases LeviBlock.card_dvd_ker_of_simple (U := CatGroup d) h3Q
           (e.toMonoidHom.comp (QuotientGroup.mk' _))
           (e.surjective.comp (QuotientGroup.mk'_surjective _)) hOc' ψ₁ hψ₁ with h | h
-      · exact LeviBlock.not_three_dvd_of_isPGroup_two (LeviBlock.isPGroup_ker_comp_mk e)
+      · exact not_three_dvd_of_isPGroup_two (LeviBlock.isPGroup_ker_comp_mk e)
           (h3U.trans h)
       · rw [hcard] at h
         change 2 ^ 9 ∣ Nat.card (CatGroup d') at h29

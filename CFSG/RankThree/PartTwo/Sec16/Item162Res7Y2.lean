@@ -114,7 +114,7 @@ theorem omegaOneCenterOf_inf_centralizer_eq_bot (h : Conf683 A c L Y₁ Y₂ S b
   obtain ⟨hxZ, hxC⟩ := Subgroup.mem_inf.mp hx
   have hxR : x ∈ CFSG.Open.pCoreOf 2 (Y₂ ⊔ S) := omegaOneCenterOf_le_R h hxZ
   have hxN : x ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers b hxC
+    ggCentralizer_le_normalizer_zpowers b hxC
   have hbot : x ∈ (⊥ : Subgroup G) := by
     rw [← h.free]
     exact ⟨hxR, hxN⟩
@@ -187,7 +187,7 @@ theorem four_le_card_omegaOneCenterOf (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     norm_num [Nat.ModEq] at hmod
   have hmge : 2 ≤ m := by omega
   calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ m := pow_le_pow_right' (by norm_num) hmge
+    _ ≤ 2 ^ m := pow_le_pow_right (by norm_num) hmge
     _ = Nat.card Z := hm.symm
     _ = Nat.card (CFSG.Quasithin.omegaOneCenterOf S) := by rw [hZ]
 

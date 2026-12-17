@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.Leech.TypeUniqueSystem
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +146,7 @@ theorem F_sq {f : H × H'} (hf : f ∈ F S S') : f * f = 1 ∨ f * f = (S.z, S'.
   obtain ⟨a, b⟩ := f
   obtain ⟨h1, h2, h3⟩ := hf
   simp only at h1 h2 h3
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (CFSG.Sporadic.Co1.Module.q₀ (S.vec a)) with h | h
+  rcases zmod2_cases (CFSG.Sporadic.Co1.Module.q₀ (S.vec a)) with h | h
   · left
     have hb : CFSG.Sporadic.Co1.Module.q₀ (S'.vec b) = 0 := h3 ▸ h
     rw [Prod.mk_mul_mk, (S.mul_self_eq_one_iff a h1).2 h, (S'.mul_self_eq_one_iff b h2).2 hb]
@@ -164,7 +165,7 @@ theorem F_comm {f f' : H × H'} (hf : f ∈ F S S') (hf' : f' ∈ F S S') :
   have hc : ⁅((a, b) : H × H'), (a', b')⁆ = (⁅a, a'⁆, ⁅b, b'⁆) := by
     simp [commutatorElement_def]
   rw [hc]
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases
+  rcases zmod2_cases
       (CFSG.Sporadic.Co1.Module.bil₀ (S.vec a) (S.vec a')) with h | h
   · left
     have hb : CFSG.Sporadic.Co1.Module.bil₀ (S'.vec b) (S'.vec b') = 0 := by
@@ -286,7 +287,7 @@ theorem eq_one_of_mem_Δ_one {c : H} (h : (c, (1 : H')) ∈ G.Δ) : c = 1 := by
 
 theorem mem_Δ_or_z1_mul {f : H × H'} (hf : f ∈ F S S') :
     f ∈ G.Δ ∨ (S.z, (1 : H')) * f ∈ G.Δ := by
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (G.m f) with h | h
+  rcases zmod2_cases (G.m f) with h | h
   · exact Or.inl ⟨hf, h⟩
   · refine Or.inr ⟨mul_mem z1_mem_F hf, ?_⟩
     rw [G.m_mul _ z1_mem_F f hf, G.m_z1, h]
@@ -294,7 +295,7 @@ theorem mem_Δ_or_z1_mul {f : H × H'} (hf : f ∈ F S S') :
 
 theorem mem_Δ_or_one_z_mul {f : H × H'} (hf : f ∈ F S S') :
     f ∈ G.Δ ∨ ((1 : H), S'.z) * f ∈ G.Δ := by
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (G.m f) with h | h
+  rcases zmod2_cases (G.m f) with h | h
   · exact Or.inl ⟨hf, h⟩
   · refine Or.inr ⟨mul_mem one_z_mem_F hf, ?_⟩
     rw [G.m_mul _ one_z_mem_F f hf, G.m_one_z, h]

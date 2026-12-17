@@ -14,12 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin CFSG.QuasithinUn
 
 variable {G : Type} [Group G]
 
-theorem subgroupOf_sup_eq_top {K₁ K₂ X : Subgroup G} (h₁ : K₁ ≤ X) (h₂ : K₂ ≤ X)
-    (h : K₁ ⊔ K₂ = X) : K₁.subgroupOf X ⊔ K₂.subgroupOf X = ⊤ := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.mpr h₁, inf_eq_left.mpr h₂, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem hom_ext_of_sup {H : Type*} [Group H] {K₁ K₂ X : Subgroup G} (h₁ : K₁ ≤ X) (h₂ : K₂ ≤ X)
     (h : K₁ ⊔ K₂ = X) {f g : ↥X →* H} (hf₁ : ∀ (k : G) (hk : k ∈ K₁), f ⟨k, h₁ hk⟩ = g ⟨k, h₁ hk⟩)
     (hf₂ : ∀ (k : G) (hk : k ∈ K₂), f ⟨k, h₂ hk⟩ = g ⟨k, h₂ hk⟩) : f = g := by
@@ -27,7 +21,7 @@ theorem hom_ext_of_sup {H : Type*} [Group H] {K₁ K₂ X : Subgroup G} (h₁ : 
     refine sup_le (fun y hy => ?_) (fun y hy => ?_)
     · exact hf₁ y hy
     · exact hf₂ y hy
-  rw [subgroupOf_sup_eq_top h₁ h₂ h, top_le_iff] at hle
+  rw [OddStandard.HigherRank.YamadaG23.sup_subgroupOf_eq h₁ h₂ h, top_le_iff] at hle
   exact MonoidHom.ext fun y => (hle ▸ Subgroup.mem_top y : y ∈ MonoidHom.eqLocus f g)
 
 @[expose] def conjHom (X : Subgroup G) {s : G} (hs : s ∈ Subgroup.normalizer (X : Set G)) :

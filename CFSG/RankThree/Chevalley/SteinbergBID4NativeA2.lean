@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergBID4NativeA2Rep
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -18,11 +20,6 @@ theorem borel_apply_d4A2Vec_eq_zero {c : ModGL Tag.D4 K} (hc : c ∈ borelGroup 
   (triangular_borel_structure.{0, 0} Tag.D4 K).2.2.2.2.2.2.2.2.2.1 c hc (d4A2Label j')
     (d4A2Label j) ((d4A2Label_precedes_iff j j').2 h)
 
-theorem d4A2_one_add_mul_one_add {A S : Matrix (Fin 3) (Fin 3) K} (h : A * S = 0) :
-    (1 + A) * (1 + S) = 1 + (A + S) := by
-  rw [add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, h, add_zero]
-  abel
-
 theorem prod_d4A2Pos (x : Fin 3 → K) :
     (List.ofFn fun m => (1 + single (d4A2PosRow m) (d4A2PosCol m) (x m) :
       Matrix (Fin 3) (Fin 3) K)).prod =
@@ -35,8 +32,8 @@ theorem prod_d4A2Pos (x : Fin 3 → K) :
     single_mul_single_of_ne _ _ _ _ (by decide) _
   have z3 : (single 1 2 (x 0) : Matrix (Fin 3) (Fin 3) K) * single 0 2 (x 2) = 0 :=
     single_mul_single_of_ne _ _ _ _ (by decide) _
-  rw [d4A2_one_add_mul_one_add z1,
-    d4A2_one_add_mul_one_add (by rw [Matrix.mul_add, z2, z3, add_zero])]
+  rw [a2_one_add_mul_one_add z1,
+    a2_one_add_mul_one_add (by rw [Matrix.mul_add, z2, z3, add_zero])]
 
 theorem d4A2Mat_list_prod (l : List (ModGL Tag.D4 K))
     (hl : ∀ g ∈ l, g ∈ subsystemGroup Tag.D4 K d4SuppA2) :
@@ -145,9 +142,9 @@ theorem d4A2Rep_injective : Function.Injective (d4A2Rep K) := by
       mul_apply_eq_comp]
   have hprec : ∀ j j', d4A2Weight j' = w • d4A2Weight j → ¬j < j' := by
     intro j j' hj' hlt
-    obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec (K := K) w (isRoot_d4A2Weight j)
+    obtain ⟨ε, hε, hne⟩ := SteinbergBN.canonicalRep_rootVec_unit (K := K) w (isRoot_d4A2Weight j)
     have h0 := borel_apply_d4A2Vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← rootVec_d4A2Weight, hne, ← hj', rootVec_d4A2Weight, Finsupp.smul_apply,
+    rw [← hn j, ← rootVec_d4A2Weight, hne, ← hj', rootVec_d4A2Weight, smul_apply,
       d4A2Vec_apply, ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_d4A2Weight hw (smul_d4A2Weight_eq_of_not_lt hw hprec)
@@ -180,12 +177,6 @@ theorem baseChangeGL_mem_d4A2Group {L : Type} [Field L] (σ : K →+* L) {g : Mo
   | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
   | inv x _ hx => rw [map_inv]; exact inv_mem hx
 
-theorem d4A2_map_single_ringHom {L : Type} [Field L] (σ : K →+* L) (p q : Fin 3) (c : K) :
-    (single p q c : Matrix (Fin 3) (Fin 3) K).map σ = single p q (σ c) := by
-  ext a b
-  simp only [Matrix.map_apply, Matrix.single_apply]
-  split_ifs <;> simp
-
 theorem d4A2Mat_baseChangeGL {L : Type} [Field L] (σ : K →+* L) {g : ModGL Tag.D4 K}
     (hg : g ∈ subsystemGroup Tag.D4 K d4SuppA2) :
     d4A2Mat (baseChangeGL σ g) = (d4A2Mat g).map σ := by
@@ -195,15 +186,15 @@ theorem d4A2Mat_baseChangeGL {L : Type} [Field L] (σ : K →+* L) {g : ModGL Ta
     · rw [baseChangeGL_xUnit]
       rcases (mem_d4SuppA2 i).1 hi with rfl | rfl
       · rw [d4A2Mat_x0, d4A2Mat_x0, Matrix.map_add _ (map_add σ),
-          Matrix.map_one _ σ.map_zero σ.map_one, d4A2_map_single_ringHom]
+          Matrix.map_one _ σ.map_zero σ.map_one, a2_map_single]
       · rw [d4A2Mat_x2, d4A2Mat_x2, Matrix.map_add _ (map_add σ),
-          Matrix.map_one _ σ.map_zero σ.map_one, d4A2_map_single_ringHom]
+          Matrix.map_one _ σ.map_zero σ.map_one, a2_map_single]
     · rw [baseChangeGL_yUnit]
       rcases (mem_d4SuppA2 i).1 hi with rfl | rfl
       · rw [d4A2Mat_y0, d4A2Mat_y0, Matrix.map_add _ (map_add σ),
-          Matrix.map_one _ σ.map_zero σ.map_one, d4A2_map_single_ringHom]
+          Matrix.map_one _ σ.map_zero σ.map_one, a2_map_single]
       · rw [d4A2Mat_y2, d4A2Mat_y2, Matrix.map_add _ (map_add σ),
-          Matrix.map_one _ σ.map_zero σ.map_one, d4A2_map_single_ringHom]
+          Matrix.map_one _ σ.map_zero σ.map_one, a2_map_single]
   | one => rw [map_one, d4A2Mat_one, d4A2Mat_one, Matrix.map_one _ σ.map_zero σ.map_one]
   | mul x y hx hy ihx ihy =>
     rw [map_mul, d4A2Mat_mul (baseChangeGL_mem_d4A2Group σ hy), ihx, ihy, d4A2Mat_mul hy,
@@ -253,25 +244,6 @@ theorem d4A2Mat_conj_of_gen {D D' : Matrix (Fin 3) (Fin 3) K} (hDD' : D * D' = 1
         ← d4A2Mat_mul hx, inv_mul_cancel, d4A2Mat_one, Matrix.one_mul, hDD']
     exact (Matrix.inv_eq_left_inv h1).symm.trans (Matrix.inv_eq_left_inv h2)
 
-theorem d4A2_diagonal_conj_one_add_single {d d' : Fin 3 → K} (hd : ∀ k, d k * d' k = 1)
-    (p q : Fin 3) (c : K) :
-    diagonal d * (1 + single p q c) * diagonal d' = 1 + single p q (d p * c * d' q) := by
-  ext a b
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-  by_cases hab : a = b
-  · subst hab
-    by_cases h : p = a ∧ q = a
-    · obtain ⟨hp, hq⟩ := h
-      simp only [hp, hq, and_self, ite_true]
-      linear_combination hd a
-    · simp only [ite_true, h, ite_false, add_zero, mul_one]
-      exact hd a
-  · by_cases h : p = a ∧ q = b
-    · obtain ⟨hp, hq⟩ := h
-      simp only [hp, hq, hab, and_self, ite_true, ite_false, zero_add]
-    · simp only [hab, h, ite_false, add_zero, mul_zero, zero_mul]
-
 theorem eq_rootDiag_of_apply_single {l : Fin Tag.D4.rank → Kˣ}
     (hh : rootDiagUnit Tag.D4 l ∈ torusGroup Tag.D4 K) {i : Fin Tag.D4.rank} {a : K}
     (ha : ((rootDiagUnit Tag.D4 l : ModGL Tag.D4 K) : Module.End K (RootModule Tag.D4 K))
@@ -311,7 +283,7 @@ theorem d4A2Mat_conj_torus {h : ModGL Tag.D4 K} (hh : h ∈ torusGroup Tag.D4 K)
   refine d4A2Mat_conj_of_gen (hDD hd) (hDD hd') _ (fun i hi c => ?_) hg
   rcases (mem_d4SuppA2 i).1 hi with rfl | rfl
   · rw [hx, hy, d4A2Mat_x0, d4A2Mat_x0, d4A2Mat_y0, d4A2Mat_y0,
-      d4A2_diagonal_conj_one_add_single hd, d4A2_diagonal_conj_one_add_single hd]
+      diagonal_conj_one_add_single hd, diagonal_conj_one_add_single hd]
     refine ⟨⟨xUnit_mem_subsystemGroup zero_mem_d4SuppA2 _, ?_⟩,
       ⟨yUnit_mem_subsystemGroup zero_mem_d4SuppA2 _, ?_⟩⟩
     · congr 2
@@ -321,7 +293,7 @@ theorem d4A2Mat_conj_torus {h : ModGL Tag.D4 K} (hh : h ∈ torusGroup Tag.D4 K)
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Units.val_inv_eq_inv_val]
       field_simp
   · rw [hx, hy, d4A2Mat_x2, d4A2Mat_x2, d4A2Mat_y2, d4A2Mat_y2,
-      d4A2_diagonal_conj_one_add_single hd, d4A2_diagonal_conj_one_add_single hd]
+      diagonal_conj_one_add_single hd, diagonal_conj_one_add_single hd]
     refine ⟨⟨xUnit_mem_subsystemGroup two_mem_d4SuppA2 _, ?_⟩,
       ⟨yUnit_mem_subsystemGroup two_mem_d4SuppA2 _, ?_⟩⟩
     · congr 2
@@ -399,3 +371,18 @@ theorem D4_native_A2_root_subgroup_faithful_SL3 (K : Type) [Field K] :
   · rw [subsystemGroup_inf_torusGroup, mem_subsystemTorus_d4A2]
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open Matrix
+open CFSG.RankThree.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem d4LRep_bijective (L : Type) [Field L] : Function.Bijective (d4A2Rep L) :=
+  ⟨d4A2Rep_injective, d4A2Rep_surjective⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Order
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,13 +66,13 @@ private theorem pow_four_eq_one_of_card_le_eight {V : Type*} [Group V] [Finite V
   set τ : Equiv.Perm V := MulAut.toPerm V σ with hτ
   have hτn : τ ^ 2 ^ n = 1 := by rw [hτ, ← map_pow, hσ, map_one]
   have hord : orderOf τ ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hτn
-  have hsupp : τ.support.card ≤ 7 := by
-    have h1 : (1 : V) ∉ τ.support := by
-      rw [Equiv.Perm.mem_support, not_not]
+  have hsupp : τ.supportFinset.card ≤ 7 := by
+    have h1 : (1 : V) ∉ τ.supportFinset := by
+      rw [Equiv.Perm.mem_supportFinset_iff, not_not]
       exact map_one σ
-    have h2 : τ.support ⊆ Finset.univ.erase 1 := fun x hx =>
+    have h2 : τ.supportFinset ⊆ Finset.univ.erase 1 := fun x hx =>
       Finset.mem_erase.2 ⟨fun h => h1 (h ▸ hx), Finset.mem_univ x⟩
-    calc τ.support.card ≤ (Finset.univ.erase (1 : V)).card := Finset.card_le_card h2
+    calc τ.supportFinset.card ≤ (Finset.univ.erase (1 : V)).card := Finset.card_le_card h2
       _ = Fintype.card V - 1 := by
           rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
       _ ≤ 7 := by rw [← Nat.card_eq_fintype_card]; omega
@@ -80,7 +81,7 @@ private theorem pow_four_eq_one_of_card_le_eight {V : Type*} [Group V] [Finite V
     have h1 : c ∣ 2 ^ n := (Equiv.Perm.dvd_of_mem_cycleType hc).trans hord
     have h7 : c ≤ 7 := by
       calc c ≤ τ.cycleType.sum := Multiset.le_sum_of_mem hc
-        _ = τ.support.card := Equiv.Perm.sum_cycleType τ
+        _ = τ.supportFinset.card := Equiv.Perm.sum_cycleType τ
         _ ≤ 7 := hsupp
     obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
     have hj : j ≤ 2 := by
@@ -190,11 +191,6 @@ private theorem mk_mem_img {S : Subgroup G} {g : ↥Y} (hg : (g : G) ∈ S) :
     QuotientGroup.mk' (N.subgroupOf Y) g ∈ img Y N S :=
   ⟨g, hg, rfl⟩
 
-private theorem mk_eq_one_iff (g : ↥Y) :
-    QuotientGroup.mk' (N.subgroupOf Y) g = 1 ↔ (g : G) ∈ N := by
-  rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
-  exact Iff.rfl
-
 private theorem img_normal {S : Subgroup G} (hS : Y ≤ normalizer (S : Set G)) :
     (img Y N S).Normal := by
   have : (S.subgroupOf Y).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hS
@@ -235,24 +231,10 @@ private def wSeries (P W : Subgroup G) : ℕ → Subgroup G
   | 0 => W
   | k + 1 => ⁅wSeries P W k, P⁆
 
-private theorem normalizer_commutator_of_le {Y K₁ K₂ : Subgroup G}
-    (h₁ : Y ≤ normalizer (K₁ : Set G)) (h₂ : Y ≤ normalizer (K₂ : Set G)) :
-    Y ≤ normalizer ((⁅K₁, K₂⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro n hn g hg
-  have h1 : ⁅K₁, K₂⁆ ≤ (⁅K₁, K₂⁆ : Subgroup G).comap (MulAut.conj n).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    show (MulAut.conj n) ⁅a, b⁆ ∈ ⁅K₁, K₂⁆
-    rw [map_commutatorElement]
-    exact Subgroup.commutator_mem_commutator (Subgroup.le_normalizer_iff.1 h₁ n hn a ha)
-      (Subgroup.le_normalizer_iff.1 h₂ n hn b hb)
-  exact h1 hg
-
 private theorem wSeries_normalizer {Y P W : Subgroup G} (hPn : Y ≤ normalizer (P : Set G))
     (hWn : Y ≤ normalizer (W : Set G)) : ∀ k, Y ≤ normalizer (wSeries P W k : Set G)
   | 0 => hWn
-  | k + 1 => normalizer_commutator_of_le (wSeries_normalizer hPn hWn k) hPn
+  | k + 1 => le_normalizer_commutator_of (wSeries_normalizer hPn hWn k) hPn
 
 private theorem wSeries_succ_le {Y P W : Subgroup G} (hPY : P ≤ Y)
     (hPn : Y ≤ normalizer (P : Set G)) (hWn : Y ≤ normalizer (W : Set G)) (k : ℕ) :
@@ -380,7 +362,7 @@ private theorem false_of_section_reduction {Y P W L₀ A N : Subgroup G} (hPY : 
     rintro _ ⟨p, hp, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨a, ha, rfl⟩
-    have h1 := (mk_eq_one_iff (N := N) (a * p * a⁻¹ * p⁻¹)).2 (hAPN _ ha _ hp)
+    have h1 := (f2_mk_eq_one (K := N) (a * p * a⁻¹ * p⁻¹)).2 (hAPN _ ha _ hp)
     simp only [map_mul, map_inv] at h1
     exact commutatorElement_eq_one_iff_mul_comm.1 (by rw [commutatorElement_def]; exact h1)
   have hLI : ¬ img Y N L₀ ≤ centralizer ((img Y N A : Subgroup _) : Set _) := by
@@ -394,7 +376,7 @@ private theorem false_of_section_reduction {Y P W L₀ A N : Subgroup G} (hPY : 
       simp only [map_mul, map_inv]
       rw [← h1]
       group
-    exact (mk_eq_one_iff _).1 h2
+    exact (f2_mk_eq_one _).1 h2
   have hy : ∃ n : ℕ, (QuotientGroup.mk' (N.subgroupOf Y) ⟨y₀, hy₀⟩) ^ 2 ^ n = 1 := by
     obtain ⟨n, hn⟩ := hy₀2
     refine ⟨n, ?_⟩

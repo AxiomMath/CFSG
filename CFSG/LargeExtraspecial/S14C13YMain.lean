@@ -23,7 +23,7 @@ theorem ybar_half8 (hCE : CentralExtInput.{0}) {t : S.O} (hSt : Stage S g t)
       (p p₁ : Vt S g t), LmodN S g t = pointRadical Q p ∧ Half8 (nqRep S g t hX) p p₁ := by
   have haQ := hSt.hyp4.conj_mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ hSt.mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   obtain ⟨Q, hQ, hX, p, p₁, hdimV, hp0, hp, hp₁, hpp, hE, hcomp⟩ :=
     omega_data hCE hSt hocc hocc.1.1
   exact ⟨Q, hQ, hX, p, p₁, hE, hdimV,
@@ -52,7 +52,7 @@ theorem ybar_mem_Nbar (hCE : CentralExtInput.{0}) {t : S.O} (hSt : Stage S g t)
     z ∈ Nbar S g t := by
   have : NQHyp S g t := nqHyp_of_occurs hCE hSt hocc
   have haQ := hSt.hyp4.conj_mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hne := exists_mem_Nbar_not_mem_zpowers hext htN hSt.ne_one fun n hn =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hn)).symm
   obtain ⟨Q, hQ, hX, p, p₁, -, hH⟩ := ybar_half8 hCE hSt hocc
@@ -79,7 +79,7 @@ theorem ybar_inner (hCE : CentralExtInput.{0}) {t : S.O} (hSt : Stage S g t)
         resV hSt.hyp4.conj_mem t r₀ * e * (resV hSt.hyp4.conj_mem t r₀)⁻¹ := by
   have : NQHyp S g t := nqHyp_of_occurs hCE hSt hocc
   have haQ := hSt.hyp4.conj_mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hne := exists_mem_Nbar_not_mem_zpowers hext htN hSt.ne_one fun n hn =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hn)).symm
   obtain ⟨Q, hQ, hX, p, p₁, hE, hH⟩ := ybar_half8 hCE hSt hocc

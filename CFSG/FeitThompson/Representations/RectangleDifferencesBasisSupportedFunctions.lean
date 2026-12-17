@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.ProductCharactersFullBasis
 public import CFSG.FeitThompson.Representations.DadeMapWellDefinedLinear
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem prodCharAlpha_apply_eq_zero_of_mem_left (h : IsCyclicTIPair W W1 W2) {la
     {mu : ↥W2 → ℂ} (hmu : mu ∈ Irr ↥W2) {z : ↥W} (hz : (z : G) ∈ W1) :
     h.prodCharAlpha lam mu z = 0 := by
   have := h.isMulCommutative_right
-  have hmu1 : mu ⟨(1 : G), one_mem W2⟩ = 1 := apply_one_eq_one_of_mem_Irr hmu
+  have hmu1 : mu ⟨(1 : G), one_mem W2⟩ = 1 := Irr.apply_one_eq_one_of_isMulCommutative hmu
   have hz' : z = ⟨(z : G) * (1 : G), mul_mem (h.left_le hz) (h.right_le (one_mem W2))⟩ :=
     Subtype.ext (by simp)
   rw [hz', h.prodCharAlpha_apply_mul lam mu hz (one_mem W2), hmu1, sub_self, mul_zero]
@@ -61,7 +62,7 @@ theorem prodCharAlpha_apply_eq_zero_of_mem_right (h : IsCyclicTIPair W W1 W2) {l
     {mu : ↥W2 → ℂ} (hlam : lam ∈ Irr ↥W1) {z : ↥W} (hz : (z : G) ∈ W2) :
     h.prodCharAlpha lam mu z = 0 := by
   have := h.isMulCommutative_left
-  have hlam1 : lam ⟨(1 : G), one_mem W1⟩ = 1 := apply_one_eq_one_of_mem_Irr hlam
+  have hlam1 : lam ⟨(1 : G), one_mem W1⟩ = 1 := Irr.apply_one_eq_one_of_isMulCommutative hlam
   have hz' : z = ⟨(1 : G) * (z : G), mul_mem (h.left_le (one_mem W1)) (h.right_le hz)⟩ :=
     Subtype.ext (by simp)
   rw [hz', h.prodCharAlpha_apply_mul lam mu (one_mem W1) hz, hlam1, sub_self, zero_mul]

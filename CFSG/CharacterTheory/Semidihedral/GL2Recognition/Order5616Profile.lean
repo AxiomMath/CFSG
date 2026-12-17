@@ -2,6 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.Order5616ProfileSupport
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,17 +15,10 @@ open scoped Classical
 namespace CFSG.Semidihedral.GL2Recognition
 
 open CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.GL2ThreeCharacters
-open CFSG.TwoRankLowerBound.Helpers (orderOf_eq_of_isConj)
 
 section Thirteen
 
 variable {G : Type*} [Group G]
-
-theorem factorization_5616_thirteen : Nat.factorization 5616 13 = 1 := by
-  have h : (5616 : ℕ) = 13 ^ 1 * 432 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eq_top_of_quotient_comm (hperf : commutator G = ⊤) (K : Subgroup G) [K.Normal]
     (hK : ∀ a b : G ⧸ K, a * b = b * a) : K = ⊤ := by
@@ -28,12 +26,6 @@ theorem eq_top_of_quotient_comm (hperf : commutator G = ⊤) (K : Subgroup G) [K
   have h := Subgroup.Normal.quotient_commutative_iff_commutator_le.mp hcomm
   rw [hperf] at h
   exact top_le_iff.mp h
-
-theorem eq_of_dvd_432_of_mod_thirteen {n : ℕ} (hdvd : n ∣ 432) (hmod : n % 13 = 1) :
-    n = 1 ∨ n = 27 ∨ n = 144 := by
-  have hmem : n ∈ Nat.divisors 432 := Nat.mem_divisors.mpr ⟨hdvd, by norm_num⟩
-  have key : ∀ m ∈ Nat.divisors 432, m % 13 = 1 → m = 1 ∨ m = 27 ∨ m = 144 := by decide
-  exact key n hmem hmod
 
 theorem centralizer_eq_zpowers_of_orderOf_eq_thirteen
     (hcent : ∀ A : Subgroup G, Nat.card A = 13 → Subgroup.centralizer (A : Set G) = A)
@@ -95,7 +87,7 @@ theorem thirteen_subgroup_facts (hG : Nat.card G = 5616) (hperf : commutator G =
     with hr
   set c := Nat.card (Subgroup.centralizer (A : Set G)) with hc
   have hr12 : r ≤ 12 := Nat.le_of_dvd (by norm_num) hrel
-  rcases eq_of_dvd_432_of_mod_thirteen hdvd hn with h1 | h27 | h144
+  rcases eq_of_dvd_432 hdvd hn with h1 | h27 | h144
   · exfalso
     rw [h1] at hN
     interval_cases r <;> omega
@@ -272,7 +264,7 @@ theorem order5616_classes (hG : Nat.card G = 5616) (hperf : commutator G = ⊤)
   have hsize13 : ∀ g : G, orderOf g = 13 → Nat.card (ConjClasses.mk g).carrier = 432 :=
     fun g hg => card_conjClass_of_orderOf_eq_thirteen hG hcent hg
   have hinvar : ∀ (Q : ℕ → Prop) (g h : G), IsConj g h → Q (orderOf g) → Q (orderOf h) :=
-    fun Q g h hgh hg => (orderOf_eq_of_isConj hgh) ▸ hg
+    fun Q g h hgh hg => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hgh) ▸ hg
   have hcl13 := card_eq_mul_card_classes (fun g : G => orderOf g = 13)
     (hinvar (· = 13)) 432 hsize13
   rw [hN13] at hcl13

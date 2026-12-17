@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -148,23 +149,17 @@ theorem IsSteinerPlane.card_lines (h : IsSteinerPlane 𝓛) : 𝓛.card = 21 := 
   omega
 
 omit [Fintype P] [DecidableEq P] in
-theorem map_perm_mul' (σ τ : Equiv.Perm P) (B : Finset P) :
-    B.map (σ * τ).toEmbedding = (B.map τ.toEmbedding).map σ.toEmbedding := by
-  rw [Finset.map_map]
-  rfl
-
-omit [Fintype P] [DecidableEq P] in
 @[expose] def blockAut (𝓛 : Finset (Finset P)) : Subgroup (Equiv.Perm P) where
   carrier := {σ | ∀ B : Finset P, B.map σ.toEmbedding ∈ 𝓛 ↔ B ∈ 𝓛}
   mul_mem' {σ τ} hσ hτ B := by
     change B.map (σ * τ).toEmbedding ∈ 𝓛 ↔ B ∈ 𝓛
-    rw [map_perm_mul', hσ, hτ]
+    rw [map_perm_mul, hσ, hτ]
   one_mem' B := by
     change B.map (1 : Equiv.Perm P).toEmbedding ∈ 𝓛 ↔ B ∈ 𝓛
     rw [show (1 : Equiv.Perm P).toEmbedding = Function.Embedding.refl P from rfl, Finset.map_refl]
   inv_mem' {σ} hσ B := by
     change B.map σ⁻¹.toEmbedding ∈ 𝓛 ↔ B ∈ 𝓛
-    rw [← hσ, ← map_perm_mul', mul_inv_cancel,
+    rw [← hσ, ← map_perm_mul, mul_inv_cancel,
       show (1 : Equiv.Perm P).toEmbedding = Function.Embedding.refl P from rfl, Finset.map_refl]
 
 omit [Fintype P] [DecidableEq P] in

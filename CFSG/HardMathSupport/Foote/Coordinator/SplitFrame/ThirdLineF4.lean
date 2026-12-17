@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF4.F4ThreeData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,19 +13,6 @@ open CFSG.RankThree.E6 (chainRoot weylMatrix weylMatrix_mulVec weylMatrix_pow)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE CFSG.RankThree.PartOne.KF4
 open scoped Matrix Pointwise
-
-theorem not_isSolvable_of_isQuasisimple' {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  obtain ⟨hperf, -, a, b, hab⟩ := h
-  have : Nontrivial G := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have hs : ∀ u v : G ⧸ Subgroup.center G, u = v := fun u v => by
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
-      rw [Subsingleton.elim x y]
-    exact hab (hs _ _)
-  exact Group.IsPerfect.not_isSolvable G
 
 section Main
 
@@ -131,11 +119,11 @@ theorem exists_offLine_nonsolvable_F4_aux (K : Type) [Field K] [Finite K] {ℓ f
   let χ : (Fin Tag.F4.rank → ℤ) → (E →* Lˣ) := fun α =>
     { toFun := fun x => rootChar (β x) α
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α
-      map_mul' := fun x y => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun x y => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχ : ∀ α (x : E), χ α x = rootChar (β x) α := fun _ _ => rfl
   have hχp : ∀ α (x : E), χ α x ^ p = 1 := fun α x => CTTorus.rootChar_pow_eq_one (hβp x) α
   have hker : ∀ α, ∃ x : E, x ≠ 1 ∧ χ α x = 1 := fun α =>
-    exists_ne_one_ker_of_card_sq' hp hEc (χ α) (hχp α)
+    exists_ne_one_ker hp hEc (χ α) (hχp α)
   have hpow : ∀ (g x : E), x ≠ 1 → x ∈ Subgroup.zpowers g → ∀ α, χ α x = 1 → χ α g = 1 := by
     intro g x hx1 hxg α hα
     obtain ⟨k, rfl⟩ := hxg
@@ -240,7 +228,7 @@ theorem exists_offLine_nonsolvable_F4_aux (K : Type) [Field K] [Finite K] {ℓ f
       (commutator ↥(Subgroup.centralizer ({e} : Set (adjointGroup .F4 K)))) ψ hψinj
     exact Group.isSolvable_of_surjective (f := e2.toMonoidHom) e2.surjective
   rw [hmap] at hs2
-  exact not_isSolvable_of_isQuasisimple' hPq hs2
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hPq hs2
 
 theorem exists_offLine_nonsolvable_F4 (K : Type) [Field K] [Finite K] {ℓ f : ℕ}
     [Fact ℓ.Prime] [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime)

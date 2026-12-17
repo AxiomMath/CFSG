@@ -52,24 +52,6 @@ theorem card_span (B : Basis3 G k) : Nat.card ↥B.span = 3 ^ k := by
   rw [← Nat.card_congr B.equiv.toEquiv]
   simp [Nat.card_eq_fintype_card, ZMod.card]
 
-theorem isElemAbelian_span (B : Basis3 G k) : IsElemAbelian 3 B.span := by
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · intro a b
-    obtain ⟨e, he⟩ := B.exists_vec_eq a.2
-    obtain ⟨e', he'⟩ := B.exists_vec_eq b.2
-    apply Subtype.ext
-    change (a : G) * (b : G) = (b : G) * (a : G)
-    rw [← he, ← he', ← B.vec_add, ← B.vec_add, add_comm]
-  · intro x hx
-    obtain ⟨e, rfl⟩ := B.exists_vec_eq hx
-    have h3 : B.vec e ^ 3 = 1 := by
-      rw [← B.vec_nsmul 3 e,
-        show (3 : ℕ) • e = 0 by
-          funext i
-          simp [nsmul_eq_mul, show (3 : ZMod 3) = 0 by decide]]
-      exact B.vec_zero
-    exact h3
-
 theorem eq_zero_of_vec_mem_zpowers_of_coord_zero (B : Basis3 G (k + 1)) {e : Coords (k + 1)}
     (h0 : e 0 = 0) (he : B.vec e ∈ Subgroup.zpowers (B.b 0)) : e = 0 := by
   classical

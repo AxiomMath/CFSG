@@ -339,7 +339,7 @@ theorem exists_heis_pair49 (hq3 : 3 < 2 ^ f) (h5 : 5 ∣ 2 ^ f + 1)
   have hnc' : e * g ≠ g * e := by
     intro hc
     apply hnc
-    have hcz := commute_of_mem_ker h hq3 hz'
+    have hcz := CFSG.RankThree.PartOne.CTP.U5Heis.commute_of_mem_ker h hq3 hz'
     have h1 : e₀ * g * z' = g * e₀ * z' := by
       calc e₀ * g * z' = e₀ * (g * z') := by rw [mul_assoc]
         _ = e₀ * (z' * g) := by rw [(hcz g).eq.symm]

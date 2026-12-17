@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KFOUT3.KtyG2Act
 public import CFSG.RankThree.PartOne.KF.F4Dih
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -37,7 +39,7 @@ theorem f4Act_refl (hp : p.Prime) (h5 : 5 ≤ p) (hζ : ∃ ζ : Kˣ, IsPrimitiv
     ∀ γ : DihedralGroup 8, γ * γ = 1 → γ ≠ 1 →
       Nat.card (movedV (f4Act (K := K) hθ γ)) = p → ∃ i : ZMod 8, γ = DihedralGroup.sr i := by
   intro γ h2 h1 hc
-  rcases dih8_involution_cases γ h2 h1 with rfl | h
+  rcases dihedral_involution γ h2 h1 with rfl | h
   · exfalso
     have hφ : ∀ v : G2V p K, f4Act (K := K) hθ (DihedralGroup.r 4) v = v⁻¹ := fun v =>
       f4_rot_four hθ v

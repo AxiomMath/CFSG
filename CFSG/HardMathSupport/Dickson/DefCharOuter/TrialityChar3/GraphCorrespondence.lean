@@ -36,7 +36,7 @@ private theorem defCharGoodPlus_graph_one (hcore : TrialityThreeCore) {K : Type}
   set x : ModGL Tag.D4 L := baseChangeGL ιLK ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a)
     with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hFrc : (iterateFrobenius L 3 (n : ℕ)).comp ιLK = ιLK := by
@@ -44,7 +44,7 @@ private theorem defCharGoodPlus_graph_one (hcore : TrialityThreeCore) {K : Type}
     simp only [RingHom.comp_apply, iterateFrobenius_def, hιLK, ← map_pow]
     rw [← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hxF : Units.map (entrywiseHom (iterateFrobenius L 3 (n : ℕ))) x = x := by
-    rw [hxdef, units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
+    rw [hxdef, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hM : ∀ u : adjointGroup Tag.D4 K, baseChangeGL ιLK (α u : ModGL Tag.D4 K) =
       (x * d4P L ^ 1) * baseChangeGL ιLK (u : ModGL Tag.D4 K) * (x * d4P L ^ 1)⁻¹ := by
     intro u
@@ -64,7 +64,7 @@ private theorem defCharGoodPlus_graph_one (hcore : TrialityThreeCore) {K : Type}
   set a₃ : Fin Tag.D4.rank → K₃ˣ := fun i => Units.map ιK.toMonoidHom (a i) with ha₃
   have hx3' : (g₃ : ModGL Tag.D4 K₃) * rootDiagUnit Tag.D4 a₃ =
       baseChangeGL ιK ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) := by
-    rw [map_mul, baseChangeGL_rootDiagUnit]
+    rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have hx3 : baseChangeGL ιL ((g₃ : ModGL Tag.D4 K₃) * rootDiagUnit Tag.D4 a₃) = x := by
     rw [hx3', hxdef, baseChangeGL_baseChangeGL]
   obtain ⟨αhat, hαhat3, hαhatout, ⟨e⟩⟩ := exists_fixSubgroupEquiv_graph_ambient (by decide) hf K hK

@@ -31,7 +31,7 @@ theorem nParam_le_one_of_psl3_three (hirr : SL3OddIrr)
   have := hAS.normal
   have := hAS.simple
   have hGL : ∃ t : G, t ∉ L := by
-    obtain ⟨t, -, ht⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+    obtain ⟨t, -, ht⟩ := not_le_iff_exists_mem_notMem.mp hTL
     exact ⟨t, ht⟩
   obtain ⟨M⟩ := exists_model hAS.centralizer_eq e hGL
   have hO2 := pCoreOf_top_eq_bot_of_normal_simple L hAS.nonabelian hAS.centralizer_eq

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S111BA5Dim
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -19,7 +21,7 @@ theorem exists_orderOf_eq_five {Y : Type*} [Group Y] [Finite Y]
     (hker : IsPGroup 2 φ.ker) : ∃ y : Y, orderOf y = 5 ∧ φ y ≠ 1 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have h60 : Nat.card Y = Nat.card φ.ker * 60 := by
-    rw [← nat_card_alternating_five, ← Subgroup.card_mul_index φ.ker, Subgroup.index_ker,
+    rw [← card_alternatingGroup_fin_five, ← Subgroup.card_mul_index φ.ker, Subgroup.index_ker,
       MonoidHom.range_eq_top.mpr hφs, Subgroup.card_top]
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 5
     (show 5 ∣ Nat.card Y by rw [h60]; exact dvd_mul_of_dvd_right (by norm_num) _)
@@ -99,7 +101,7 @@ theorem four_le_finrank_Ut (hφs : Function.Surjective φ)
   have hUL : ∀ l ∈ S.Lbar k, ∀ u ∈ S9.Ut S k (S.Lbar k ⊔ S.Lbar k'),
       (l : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u := by
     intro l hl u hu
-    have hlX : l ∈ S.Lbar k ⊔ S.Lbar k' := mem_sup_left hl
+    have hlX : l ∈ S.Lbar k ⊔ S.Lbar k' := Subgroup.mem_sup_left hl
     obtain ⟨c, hc, hcl⟩ := exists_mem_of_normal_of_ne_one hφs normal_ptFix_Ut hyC hφy ⟨l, hlX⟩
     have hk : c⁻¹ * ⟨l, hlX⟩ ∈ CFSG.pCore 2 ↥(S.Lbar k ⊔ S.Lbar k') := by
       rw [← hφk, MonoidHom.mem_ker, map_mul, map_inv, hcl, inv_mul_cancel]
@@ -120,9 +122,9 @@ theorem four_le_finrank_Ut (hφs : Function.Surjective φ)
   refine ⟨hy', mem_normalizer_Lbar_of_fix hy' P.memQ P.ne ?_⟩
   have h1 : (y' : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k * S.z * k⁻¹)) ∈
       (ZMod 2) ∙ S.cl (k * S.z * k⁻¹) :=
-    hUa (S9.apply_mem_Ut (mem_sup_right hy') (S9.cl_mem_Ut _))
-  rcases OrthoF2.mem_span_singleton_iff.mp h1 with h0 | h0
-  · exact absurd ((LinearEquiv.map_eq_zero_iff _).mp h0) (cl_conj_z_ne_zero S P.memQ P.ne)
+    hUa (S9.apply_mem_Ut (Subgroup.mem_sup_right hy') (S9.cl_mem_Ut _))
+  rcases mem_span_singleton_iff.mp h1 with h0 | h0
+  · exact absurd ((LinearEquiv.map_eq_zero_iff _).mp h0) (Setting.cl_conj_z_ne_zero S P.memQ P.ne)
   · exact h0
 
 theorem fixSub_Ebar_eq_Ut (hφs : Function.Surjective φ)
@@ -143,11 +145,11 @@ theorem fixSub_Ebar_eq_Ut (hφs : Function.Surjective φ)
     rw [← P.inf_O2Sub_eq'] at hf
     exact hf.2
   have hE4 := finrank_fixSub_le_four_mul (S := S) (L := S.Lbar k) (E := Ebar S k k') inf_le_left
-    (fun x hx y hy => Lbar_comm S P.memQ hx hy) (fun x hx => mul_self_of_mem_Lbar S P.memQ hx)
+    (fun x hx y hy => Setting.Lbar_comm S P.memQ hx hy) (fun x hx => mul_self_of_mem_Lbar S P.memQ hx)
     (P.card_Lbar_eq_of_A5 hφk hidx)
   have hF4 := finrank_fixSub_le_four_mul (S := S) (L := S.Lbar k') (E := Ebar S k' k)
     inf_le_left
-    (fun x hx y hy => Lbar_comm S P.memQ' hx hy) (fun x hx => mul_self_of_mem_Lbar S P.memQ' hx)
+    (fun x hx y hy => Setting.Lbar_comm S P.memQ' hx hy) (fun x hx => mul_self_of_mem_Lbar S P.memQ' hx)
     (P.card_Lbar_eq_of_A5' hφk hidx)
   rw [P.finrank_fixSub_Lbar] at hE4
   rw [P.swap.finrank_fixSub_Lbar] at hF4

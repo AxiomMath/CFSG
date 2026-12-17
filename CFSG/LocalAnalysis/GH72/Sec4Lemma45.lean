@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Max
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -37,18 +41,18 @@ theorem exists_conj_of_map_conj {p : ℕ} {H A : Subgroup G} (x : G)
     ∃ g ∈ H ⊓ normalizer (A : Set G), P₁.map (MulAut.conj g).toMonoidHom = P₂ := by
   have hback : ∀ K : Subgroup G,
       (K.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = K :=
-    fun K => map_conj_inv_map_conj K x
+    fun K => conj_conj_inv K x
   obtain ⟨g', hg', hg'P⟩ := hT _ _ (IsMaxInvIn.map h₁ (MulAut.conj x))
     (IsMaxInvIn.map h₂ (MulAut.conj x))
   obtain ⟨hg'H, hg'A⟩ := mem_inf.1 hg'
-  refine ⟨x⁻¹ * g' * x, mem_inf.2 ⟨mem_map_conj.1 hg'H, ?_⟩, ?_⟩
-  · rw [mem_normalizer_iff_map_conj_eq', ← G4b.map_conj_map_conj, ← G4b.map_conj_map_conj,
-      mem_normalizer_iff_map_conj_eq'.1 hg'A, hback]
-  · rw [← G4b.map_conj_map_conj, ← G4b.map_conj_map_conj, hg'P, hback]
+  refine ⟨x⁻¹ * g' * x, mem_inf.2 ⟨mem_map_conj_iff'.1 hg'H, ?_⟩, ?_⟩
+  · rw [mem_normalizer_iff_map, ← Subgroup.map_conj_map_conj, ← Subgroup.map_conj_map_conj,
+      mem_normalizer_iff_map.1 hg'A, hback]
+  · rw [← Subgroup.map_conj_map_conj, ← Subgroup.map_conj_map_conj, hg'P, hback]
 
 theorem le_O2_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H P : Subgroup G} (hPH : P ≤ H)
     (hP : IsPGroup p P) : P ≤ O2 H := fun _ hx =>
-  mem_twoResidualOf_of_odd (hPH hx) (Odd.of_dvd_nat (odd_card_of_isPGroup hp hp2 hP)
+  mem_twoResidualOf_of_odd (hPH hx) (Odd.of_dvd_nat (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hP)
     (Subgroup.orderOf_dvd_natCard P hx))
 
 end Bar
@@ -67,7 +71,7 @@ theorem exists_map_conj_sylow (H A : Subgroup G) (hAH : A ≤ H) (hA : IsE16 A) 
         (H.map (MulAut.conj x).toMonoidHom) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hA2 : IsPGroup 2 A := IsPGroup.of_card (n := 4) (by rw [hA.2]; norm_num)
-  obtain ⟨T, hT, hAT⟩ := exists_isSylowOf_ge hAH hA2
+  obtain ⟨T, hT, hAT⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hAH hA2
   obtain ⟨x, hx⟩ := exists_map_conj_le_sylow 𝔖.S hT.isPGroup
   refine ⟨x, (map_mono hAT).trans hx, ?_⟩
   have hTx := isSylowOf_map_hom hT (MulAut.conj x).toMonoidHom

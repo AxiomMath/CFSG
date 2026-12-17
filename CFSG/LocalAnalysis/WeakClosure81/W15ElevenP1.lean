@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenShape
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,25 +13,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem relIndex_sup_eq_relIndex_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B h) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
 
 omit [Finite G] in
 theorem mem_tSub15_iff {M V₀ V U P : Subgroup G} {x : G} :
@@ -76,13 +58,13 @@ theorem kHull15_sup_tSub15_le_H (c : Cfg1511 M V₀ V U S H P Q₀ p) :
 theorem V_le_tSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) : V ≤ tSub15 M V₀ V U P := by
   refine le_tSub15 (c.cex.V_le_S.trans c.hyp.S_le) ?_ ?_
   · intro x hx
-    rw [FourteenTwo.mem_cTilde_iff_comm]
+    rw [UniquenessCase.PartTwo.c23ne_mem_cTilde_iff]
     refine ⟨c.cex.hyp.le_M hx, ?_, ?_⟩
     · rw [c.cex.hyp.h6.normalizer₀ c.cex.hyp.ne_bot]
       exact c.cex.hyp.le_M hx
     · intro v hv
       have hcomm : x * v = v * x :=
-        B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hx hv
+        RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hx hv
       have h1 : x * v * x⁻¹ * v⁻¹ = 1 := by
         rw [hcomm]
         group
@@ -91,7 +73,7 @@ theorem V_le_tSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) : V ≤ tSub15 M V₀ 
   · intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian
+    exact RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian
       (c.cex.hyp.h6.le (v1Sub15_le_left V₀ U hy)) hx
 
 theorem U_le_tSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) : U ≤ tSub15 M V₀ V U P :=
@@ -104,7 +86,7 @@ theorem iHull15_le_tSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     iHull15 V₀ U H ≤ tSub15 M V₀ V U P := by
   refine le_tSub15 (c.hyp.iHull15_le_P c.cex) ?_ ?_
   · intro x hx
-    rw [FourteenTwo.mem_cTilde_iff_comm]
+    rw [UniquenessCase.PartTwo.c23ne_mem_cTilde_iff]
     refine ⟨c.P_le_M (c.hyp.iHull15_le_P c.cex hx), ?_, ?_⟩
     · rw [c.cex.hyp.h6.normalizer₀ c.cex.hyp.ne_bot]
       exact c.P_le_M (c.hyp.iHull15_le_P c.cex hx)
@@ -282,7 +264,7 @@ theorem pCoreOf_kHull15_le
     (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     pCoreOf 2 (kHull15 V₀ H) ≤ iHull15 V₀ U H := by
   by_contra hle
-  obtain ⟨y, hyY, hyI⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨y, hyY, hyI⟩ := not_le_iff_exists_mem_notMem.1 hle
   obtain ⟨w, hw, i, hi, hwi⟩ := b15_exists_mul_of_mem_pCoreOf c hyY
   have hwV1 : w ∉ v1Sub15 V₀ U := by
     intro hw1
@@ -311,7 +293,7 @@ theorem pCoreOf_kHull15_le
   · exact b15_commutator_mem_iHull15_of_mem_iHull c hq
       (Hyp1510.v1Sub15_le_iHull15 V₀ U H hv1)
   · have hv1mem : w⁻¹ * v ∈ v1Sub15 V₀ U :=
-      inv_mul_mem_of_relIndex_eq_two (c.w81.relIndex_eq_two c.std c.cex) hw hv hwV1 hv1
+      inv_mul_mem_of_relIndex_two (c.w81.relIndex_eq_two c.std c.cex) hw hv hwV1 hv1
     have hv_eq : v = w * (w⁻¹ * v) := by group
     have hid : ⁅q, v⁆ = ⁅q, w⁆ * (w * ⁅q, w⁻¹ * v⁆ * w⁻¹) := by
       rw [hv_eq, commutatorElement_def, commutatorElement_def, commutatorElement_def]

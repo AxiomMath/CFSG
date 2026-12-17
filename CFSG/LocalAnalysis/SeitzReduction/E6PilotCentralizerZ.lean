@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZBruhat
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2Basic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUStd
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
+import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
 
 public section
 
@@ -56,7 +58,7 @@ theorem isTwoRadicalDecomp_zAS [Finite K] [CharP K 2] :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hQp, -⟩ :=
     (parabolic_root_radical_Levi_factors .E6 K zNodes).2.2.2.2.2.2.2.2.2.2.2.2 2
-  exact ⟨F4Pilot.isPGroup_subgroupOf_of_le hQC (hQp.to_le inf_le_left), h1, h2, h3⟩
+  exact ⟨FeitThompson.isPGroup_subgroupOf hQC (hQp.to_le inf_le_left), h1, h2, h3⟩
 
 theorem alpha2_frame_check : ∀ β ∈ zFrame,
     isRootB .E6 (Pi.single (1 : Fin Tag.E6.rank) 1 + β) = false ∧
@@ -92,8 +94,8 @@ theorem rootPair_alpha2_le_levi_inf_centralizer :
     rintro _ ⟨c, rfl⟩
     exact mem_centralizer_singleton_iff.2 (commute_pinnedX_alpha2_zAS hα c).eq
   refine sup_le (le_inf ?_ (hcen _ (Or.inl rfl))) (le_inf ?_ (hcen _ (Or.inr rfl)))
-  · exact F4Pilot.rootSubgroup_single_le_parabolicLevi' h13
-  · exact F4Pilot.rootSubgroup_neg_single_le_parabolicLevi' h13
+  · exact LieType.Chevalley.rootSubgroup_single_le_parabolicLevi h13
+  · exact LieType.Chevalley.rootSubgroup_neg_single_le_parabolicLevi h13
 
 variable (K) in
 @[expose] noncomputable def zDRadical : Subgroup (adjointGroup .E6 K) :=

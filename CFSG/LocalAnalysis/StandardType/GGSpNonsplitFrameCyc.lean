@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionNonsplitRestBlock
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -69,30 +71,15 @@ theorem cycMap_root_pow_mul (z : Module.End K V) (v : V) (hv : aeval z g v = 0) 
     (μ : AdjoinRoot g) : cycMap z v hv (AdjoinRoot.root g ^ m * μ) = (z ^ m) (cycMap z v hv μ) := by
   rw [← AdjoinRoot.mk_X, ← map_pow, cycMap_mk_mul, map_pow, aeval_X]
 
-theorem aeval_mem_of_forall_mem {R : Submodule K V} {z : Module.End K V}
-    (hR : ∀ r ∈ R, z r ∈ R) (P : K[X]) {r : V} (hr : r ∈ R) : aeval z P r ∈ R := by
-  induction P using Polynomial.induction_on' with
-  | add P Q hP hQ =>
-    rw [map_add, LinearMap.add_apply]
-    exact R.add_mem hP hQ
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    refine R.smul_mem c ?_
-    induction n with
-    | zero => rwa [pow_zero, one_apply_eq_self]
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp]
-      exact hR _ ih
-
 theorem apply_cycMap {z x : Module.End K V} (hxz : Commute x z) {v : V} (hv : aeval z g v = 0)
     {a : ℕ} (hxv : x v = (z ^ a) v) (μ : AdjoinRoot g) :
     x (cycMap z v hv μ) = cycMap z v hv (AdjoinRoot.root g ^ a * μ) := by
   induction μ using AdjoinRoot.induction_on with
   | ih P =>
     have h1 : x (aeval z P v) = aeval z P (x v) := by
-      rw [← mul_apply_eq_comp, ← (OrdPNS.commute_aeval hxz.symm P).eq, mul_apply_eq_comp]
+      rw [← mul_apply_eq_comp, ← (GH74.GLS.Stage2.OddAut.commute_aeval hxz.symm P).eq, mul_apply_eq_comp]
     have h2 : aeval z P ((z ^ a) v) = (z ^ a) (aeval z P v) := by
-      rw [← mul_apply_eq_comp, ((OrdPNS.commute_aeval (Commute.refl z) P).pow_right a).eq,
+      rw [← mul_apply_eq_comp, ((GH74.GLS.Stage2.OddAut.commute_aeval (Commute.refl z) P).pow_right a).eq,
         mul_apply_eq_comp]
     rw [cycMap_mk, cycMap_root_pow_mul, cycMap_mk, h1, hxv, h2]
 
@@ -121,12 +108,6 @@ section Adj
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
   {B : LinearMap.BilinForm K V} {y y' : Module.End K V}
-
-theorem bilin_pow_pow (hyB : ∀ u w, B (y u) (y w) = B u w) (n : ℕ) (u w : V) :
-    B ((y ^ n) u) ((y ^ n) w) = B u w := by
-  induction n generalizing u w with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hyB]
 
 theorem bilin_apply_left (hyy : y * y' = 1) (hyB : ∀ u w, B (y u) (y w) = B u w) (u w : V) :
     B (y u) w = B u (y' w) := by
@@ -157,7 +138,7 @@ theorem bilin_eq_zero_of_ker [FiniteDimensional K V] (hyy : y * y' = 1)
     (hc : IsCompl (LinearMap.ker (aeval y' g)) (LinearMap.ker (aeval y' h))) {u w : V}
     (hu : aeval y g u = 0) (hw : aeval y' h w = 0) : B u w = 0 := by
   have hmaps : ∀ v ∈ LinearMap.ker (aeval y' h), aeval y' g v ∈ LinearMap.ker (aeval y' h) :=
-    OrdPNS.mapsTo_ker_aeval (OrdPNS.commute_aeval (Commute.refl y') g).symm h
+    OrdPNS.mapsTo_ker_aeval (GH74.GLS.Stage2.OddAut.commute_aeval (Commute.refl y') g).symm h
   set T := (aeval y' g).restrict hmaps with hT
   have hinj : Function.Injective T := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -199,7 +180,7 @@ theorem exists_eigenBasis (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g 
     intro x hx l
     obtain ⟨P, rfl⟩ := AdjoinRoot.mk_surjective l
     rw [hφ, lAct_mk]
-    exact (OrdPNS.commute_aeval hx.symm P).symm
+    exact (GH74.GLS.Stage2.OddAut.commute_aeval hx.symm P).symm
   let toL : ∀ x : Module.End K W, Commute x (kerRestr z g) → Module.End (AdjoinRoot g) W :=
     fun x hx =>
       { toFun := x
@@ -277,7 +258,7 @@ theorem mod_eq_of_pair (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g ∣
     calc B (cycMap y u hu μ) w = B (x (cycMap y u hu μ)) (x w) := (hxB _ w).symm
       _ = B ((y ^ a) (cycMap y u hu μ)) ((y ^ a') w) := by rw [hxv μ, hxw]
       _ = B ((y ^ ((ℓ - 1) * a')) ((y ^ a) (cycMap y u hu μ)))
-            ((y ^ ((ℓ - 1) * a')) ((y ^ a') w)) := (bilin_pow_pow hyB _ _ _).symm
+            ((y ^ ((ℓ - 1) * a')) ((y ^ a') w)) := (isom_pow hyB _ _ _).symm
       _ = B ((y ^ N) (cycMap y u hu μ)) w := by rw [h1, h2]
   have hdvd : ℓ ∣ N := by
     by_contra hnd

@@ -206,9 +206,9 @@ theorem nc4_lift (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂) {a : G} (ha2 :
   have hR2 : IsPGroup 2 (Subgroup.zpowers y₁) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy₁4]; norm_num)
   have hcN : b ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (mem_normalizer_iff_conjSub_eq.mpr hbY)
+    mem_normalizer_oddCore_of_mem_normalizer (mem_normalizer_iff_conjSub_eq.mpr hbY)
   have huN : y₁ ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hy₁Y)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy₁Y)
   obtain ⟨n, hn, hncent⟩ := T7L.exists_conj_centralizes hb2 (oddCoreOf_odd_natCard Y) hR2
     (Subgroup.zpowers_le.mpr huN) hcN
     (fun r hr => C25X.comm_mem_of_mem_zpowers huN hcom hr)

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL3T33
 public import CFSG.ClassicalInvolution.Q3.TL4D1ME8D
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLF
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAME
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -137,10 +139,6 @@ theorem transl_ind_plane : ∀ b : Fin 3 → ZMod 2, ∀ α ∈ affinePlanes,
       (fun i => ind α (binIdx (bin i + b))) = ind α + 1 := by
   decide +kernel
 
-theorem affinePlanes_card : ∀ α ∈ affinePlanes, α.card = 4 := by decide +kernel
-
-theorem affinePlanes_compl : ∀ α ∈ affinePlanes, αᶜ ∈ affinePlanes := by decide +kernel
-
 theorem transl_fixed : ∀ u : Fin 8 → ZMod 2,
     (∀ b : Fin 3 → ZMod 2, (fun i => u (binIdx (bin i + b))) = u ∨
       (fun i => u (binIdx (bin i + b))) = u + 1) →
@@ -255,7 +253,7 @@ theorem e29_twCoreZ : ModelTwCoreZ e29Sets e29Sub := by
       rw [hu, ← vbar_zero]
       exact vbar_eq_iff.mpr h0
     · exact h0
-  have hα4 := affinePlanes_card α hα
+  have hα4 := Sec13.dewh_card_affinePlane α hα
   have hwz : mkQ 8 a = zBar α hα4 := by
     rw [hu, zBar_eq_vbar]
     exact vbar_eq_iff.mpr hαu
@@ -321,7 +319,7 @@ theorem e29_twCoreZ : ModelTwCoreZ e29Sets e29Sub := by
       push Not at hcon
       exact ha1 (Equiv.ext hcon)
     have hxα : x ∉ α := fun h => hx' (hmov x h).1
-    refine ⟨αᶜ, affinePlanes_compl α hα, by rw [Finset.card_compl, hα4]; rfl,
+    refine ⟨αᶜ, AE.affinePlanes_compl α hα, by rw [Finset.card_compl, hα4]; rfl,
       fun y hy => ?_, fun y hy => ?_, x, Finset.mem_compl.mpr hxα, Or.inl hx'⟩
     · rw [Finset.mem_compl] at hy ⊢
       exact fun h => hy ((hpa y).mp h)

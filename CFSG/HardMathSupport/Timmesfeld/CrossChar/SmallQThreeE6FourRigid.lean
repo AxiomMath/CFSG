@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourCore
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsFour
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAutDTwo
 public import Certificates.Certificate13615
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -26,10 +30,6 @@ open Native
 
 variable {τ : Tag} {K : Type} [Field K] {ω : Kˣ} {kb : List (List ℕ)}
 
-theorem rootChar_neg_vec_E6Four (b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar b (-v) = (rootChar b v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
 theorem fibL_smul_of_anti (hω : orderOf ω = 3) (hlen : ∀ b ∈ kb, b.length = τ.rank)
     (hlt : ∀ b ∈ kb, ∀ x ∈ b, x < 3) {w : WeylGroup τ}
     (hw : ∀ j v, rootChar (famV (τ := τ) ω kb j) (w • v) = (rootChar (famV ω kb j) v)⁻¹)
@@ -38,7 +38,7 @@ theorem fibL_smul_of_anti (hω : orderOf ω = 3) (hlen : ∀ b ∈ kb, b.length 
   rw [fibL_eq_iff]
   intro j
   have h1 : rootChar (famV (τ := τ) ω kb j) (w • v) = rootChar (famV ω kb j) (-v) := by
-    rw [hw j v, rootChar_neg_vec_E6Four]
+    rw [hw j v, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
   rw [rootChar_famV hlen hlt, rootChar_famV hlen hlt, zpow_eq_zpow_iff_modEq, hω] at h1
   exact h1
 
@@ -133,7 +133,7 @@ theorem torusElt_eq_rootDiagUnit_e6TorParam (j : Fin Tag.E6.rank) (μ : Kˣ) :
 
 theorem rootChar_e6TorParam (j : Fin Tag.E6.rank) (μ : Kˣ) (z : Fin Tag.E6.rank → ℤ) :
     rootChar (e6TorParam j μ) z = μ ^ (∑ k, Tag.E6.cartan j k * z k) := by
-  rw [rootChar, ← prod_zpow_eq_zpow_sum]
+  rw [rootChar, ← prodZpowSum]
   refine Finset.prod_congr rfl fun k _ => ?_
   rw [e6TorParam, ← zpow_mul]
 
@@ -171,12 +171,6 @@ theorem rootChar_e6TorParam_perm (j : Fin Tag.E6.rank) (μ : Kˣ) (z : Fin Tag.E
 @[expose] noncomputable def e6W0Four : WeylGroup Tag.E6 :=
   (coxeterSystem Tag.E6).wordProd e6W0FourWord
 
-theorem wordProd_smul_foldr_E6Four (l : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    (coxeterSystem Tag.E6).wordProd l • v = l.foldr (reflect Tag.E6) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem e6W0Four_single : ∀ i : Fin Tag.E6.rank,
     e6W0FourWord.foldr (reflect Tag.E6) (Pi.single i 1) = -Pi.single (e6RhoFour i) 1 := by
   decide +kernel
@@ -192,7 +186,7 @@ theorem e6W0Four_smul (z : Fin Tag.E6.rank → ℤ) :
         c • Pi.single (e6RhoFour i) 1 := by
       ext j
       simp [permLattice, Pi.single_apply, Equiv.symm_apply_eq]
-    rw [e, smul_comm, e6W0Four, wordProd_smul_foldr_E6Four, e6W0Four_single, e', smul_neg]
+    rw [e, smul_comm, e6W0Four, Malle.SeitzCube.wordProd_smul_E6, e6W0Four_single, e', smul_neg]
   conv_lhs => rw [← Finset.univ_sum_single z]
   rw [Finset.smul_sum]
   simp only [hf, Finset.sum_neg_distrib]
@@ -204,7 +198,7 @@ theorem e6W0Four_smul (z : Fin Tag.E6.rank → ℤ) :
 theorem rootChar_e6TorParam_perm_w0 (j : Fin Tag.E6.rank) (μ : Kˣ) (z : Fin Tag.E6.rank → ℤ) :
     rootChar (e6TorParam (e6RhoFour j) μ) z =
       (rootChar (e6TorParam j μ) (e6W0Four • z))⁻¹ := by
-  rw [rootChar_e6TorParam_perm, e6W0Four_smul, rootChar_neg_vec_E6Four, inv_inv]
+  rw [rootChar_e6TorParam_perm, e6W0Four_smul, ClassicalInvolution.G2D4Models.rootChar_neg_inv, inv_inv]
 
 theorem rootChar_e6TorParam_sq {ω : Kˣ} (hω : ω ^ 3 = 1) (j : Fin Tag.E6.rank)
     (z : Fin Tag.E6.rank → ℤ) :
@@ -231,12 +225,12 @@ theorem mem_innerAut_of_fix_E6_four
     (hfix : ∀ x ∈ Subgroup.centralizer {dE6 (pow_three_of_orderOf hω) y}, α x = x) :
     α ∈ innerAut (adjointGroup Tag.E6 K) := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := FieldFourCover.charP_two_of_card hK
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf hω
   have hu3 : ∀ μ : Kˣ, μ ^ 3 = 1 := fun μ => by
     have h := pow_card_eq_one' (G := Kˣ) (x := μ)
-    rwa [card_units_four hK] at h
+    rwa [card_units_three hK] at h
   set x0 : Fin Tag.E6.rank → ZMod 3 := subLin (τ := .E6) e6InnerVec y with hx0
   have hx0ne : x0 ≠ 0 := by
     intro h
@@ -293,17 +287,17 @@ theorem mem_innerAut_of_fix_E6_four
       (by rw [← torusElt_eq_rootDiagUnit_e6TorParam]; exact torusElt_mem_torusGroup _ _) hconj
   set kbS : List (List ℕ) := (Native.stdBasis 5).map (liftL (τ := .E6) e6InnerVec) with hkbS
   have hlenkb : kbS.length = 5 := by
-    rw [hkbS, List.length_map, length_stdBasis']
+    rw [hkbS, List.length_map, length_stdBasis]
   have hidx : ∀ j : Fin kbS.length, j.val < Tag.E6.rank := fun j =>
     lt_of_lt_of_le j.2 (by rw [hlenkb]; decide)
   have hfam : ∀ j : Fin kbS.length,
       famV (τ := .E6) ω kbS j = e6TorParam ⟨j.val, hidx j⟩ ω := by
     intro j
-    apply rootDiagUnit_injective (τ := .E6) (K := K)
+    apply C14W1.rootDiagUnit_injective' (τ := .E6) (K := K)
     change dV ω (listVec Tag.E6.rank (kbS.get j)) = _
     have hj : kbS.get j =
         liftL (τ := .E6) e6InnerVec ((Native.stdBasis 5).get ⟨j.val, by
-          rw [length_stdBasis']; exact hlenkb ▸ j.2⟩) := by
+          rw [length_stdBasis]; exact hlenkb ▸ j.2⟩) := by
       simp [hkbS]
     rw [hj, listVec_liftL, listVec_stdBasis', subLin_single, dV_e6InnerVec hω3,
       torusElt_eq_rootDiagUnit_e6TorParam]
@@ -356,7 +350,7 @@ theorem mem_innerAut_of_fix_E6_four
     intro j μ z
     have h3 := (hrel j μ).2.2
     rw [canonicalRep_conj_rootDiagUnit] at h3
-    rw [rootDiagUnit_injective (τ := .E6) (K := K) h3, rootChar_weylTuple]
+    rw [C14W1.rootDiagUnit_injective' (τ := .E6) (K := K) h3, rootChar_weylTuple]
   have hgw : (g : ModGL .E6 K) = h * canonicalRep (coxeterSystem Tag.E6) K w := by
     rw [hgdec, hu1, hv1, mul_one, mul_one]
   have hε2 : (ε : ℕ) = 0 ∨ (ε : ℕ) = 1 := by
@@ -433,7 +427,7 @@ theorem mem_innerAut_of_fix_E6_four
         rcases IsRoot.height_pos_or_neg hβ₀ with hpos | hneg
         · exact ⟨β₀, hβ₀, hβ₀1, hpos⟩
         · refine ⟨-β₀, IsRoot.neg hβ₀, ?_, ?_⟩
-          · rw [rootChar_neg_vec_E6Four, hβ₀1, inv_one]
+          · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hβ₀1, inv_one]
           · rw [show height (-β₀) = -height β₀ by simp [height]]
             omega
       set X : ModGL .E6 K := pinnedX .E6 K β 1 with hX
@@ -501,3 +495,18 @@ end Rigid
 end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
 
 end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule.MinData (toWeight reflectWeight)
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem e6W0FourWord_foldl_reflectWeight (l : Fin Tag.E6.rank) :
+    e6W0FourWord.foldl (fun ν j => reflectWeight j ν) (Pi.single l 1) =
+      -(Pi.single (e6RhoFour l) 1 : Fin Tag.E6.rank → ℤ) := by
+  fin_cases l <;> decide +kernel
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3

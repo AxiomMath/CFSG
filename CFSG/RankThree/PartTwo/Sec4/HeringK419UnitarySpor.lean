@@ -17,6 +17,8 @@ import CFSG.Sporadic.HS
 import CFSG.Sporadic.He.Simple
 import CFSG.Sporadic.Schreier.J4SSylowBase
 import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -27,122 +29,6 @@ open CFSG.Assembly.RankThreeEven (projSU)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 namespace HeringUnitarySpor
-
-theorem ker_eq_center {L S : Type*} [Group L] [Group S] (hL : CFSG.IsQuasisimple L)
-    [IsSimpleGroup S] (hS : ∃ x y : S, x * y ≠ y * x) (π : L →* S)
-    (hπ : Function.Surjective π) : π.ker = Subgroup.center L := by
-  obtain ⟨-, hsimp, -⟩ := hL
-  have hZS : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hS
-      apply hxy
-      have hx : x ∈ Subgroup.center S := by
-        rw [h]
-        exact Subgroup.mem_top x
-      exact ((Subgroup.mem_center_iff.mp hx) y).symm
-  have hle : Subgroup.center L ≤ π.ker := by
-    intro z hz
-    rw [MonoidHom.mem_ker]
-    have hπz : π z ∈ Subgroup.center S := by
-      rw [Subgroup.mem_center_iff]
-      intro s
-      obtain ⟨g, rfl⟩ := hπ s
-      have key : g * z = z * g := (Subgroup.mem_center_iff.mp hz) g
-      calc π g * π z = π (g * z) := (map_mul π g z).symm
-        _ = π (z * g) := by rw [key]
-        _ = π z * π g := map_mul π z g
-    rw [hZS] at hπz
-    exact Subgroup.mem_bot.mp hπz
-  have hK : π.ker ≤ Subgroup.center L := by
-    have hMn : (Subgroup.map (QuotientGroup.mk' (Subgroup.center L)) π.ker).Normal :=
-      Subgroup.Normal.map (MonoidHom.normal_ker π) (QuotientGroup.mk' (Subgroup.center L))
-        (QuotientGroup.mk'_surjective (Subgroup.center L))
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-        (Subgroup.map (QuotientGroup.mk' (Subgroup.center L)) π.ker) with hbot | htop
-    · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-      exact hbot
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hS
-      apply hxy
-      have hcov : ∀ g : L, ∃ z ∈ Subgroup.center L, π g = π z := by
-        intro g
-        have hmem : QuotientGroup.mk' (Subgroup.center L) g ∈
-            Subgroup.map (QuotientGroup.mk' (Subgroup.center L)) π.ker := by
-          rw [htop]
-          exact Subgroup.mem_top _
-        obtain ⟨k, hk, hkg⟩ := Subgroup.mem_map.mp hmem
-        obtain ⟨z, hz, hkz⟩ := (QuotientGroup.mk'_eq_mk' (Subgroup.center L)).mp hkg
-        refine ⟨z, hz, ?_⟩
-        rw [← hkz, map_mul, MonoidHom.mem_ker.mp hk, one_mul]
-      obtain ⟨g, rfl⟩ := hπ x
-      obtain ⟨h, rfl⟩ := hπ y
-      obtain ⟨z, hz, hgz⟩ := hcov g
-      obtain ⟨z', -, hhz'⟩ := hcov h
-      have hcomm : z * z' = z' * z := ((Subgroup.mem_center_iff.mp hz) z').symm
-      have e1 : π g * π h = π (z * z') := by rw [hgz, hhz', map_mul]
-      have e2 : π h * π g = π (z' * z) := by rw [hgz, hhz', map_mul]
-      rw [e1, e2, hcomm]
-  exact le_antisymm hK hle
-
-private theorem eq_one_of_mod_center_conj_central {L : Type*} [Group L] {z : L}
-    (hz : z ∈ Subgroup.center L) (x : L) : z * x * z⁻¹ = x := by
-  have hx : x * z = z * x := Subgroup.mem_center_iff.mp hz x
-  rw [← hx, mul_inv_cancel_right]
-
-private theorem eq_one_of_mod_center_comm_twist {L : Type*} [Group L] {c d : L}
-    (hc : c ∈ Subgroup.center L) (hd : d ∈ Subgroup.center L) (g k : L) :
-    c * g * (d * k) * (c * g)⁻¹ * (d * k)⁻¹ = g * k * g⁻¹ * k⁻¹ := by
-  have h1 : c * g * (d * k) * (c * g)⁻¹ = g * (d * k) * g⁻¹ := by
-    calc c * g * (d * k) * (c * g)⁻¹ = c * (g * (d * k) * g⁻¹) * c⁻¹ := by group
-      _ = g * (d * k) * g⁻¹ := eq_one_of_mod_center_conj_central hc _
-  have h2 : g * (d * k) * g⁻¹ * (d * k)⁻¹ = g * k * g⁻¹ * k⁻¹ := by
-    have e : g * (d * k) * g⁻¹ * (d * k)⁻¹ = d * (g * k * g⁻¹ * k⁻¹) * d⁻¹ := by
-      calc g * (d * k) * g⁻¹ * (d * k)⁻¹ = (g * d) * k * g⁻¹ * k⁻¹ * d⁻¹ := by group
-        _ = (d * g) * k * g⁻¹ * k⁻¹ * d⁻¹ := by rw [Subgroup.mem_center_iff.mp hd g]
-        _ = d * (g * k * g⁻¹ * k⁻¹) * d⁻¹ := by group
-    rw [e]
-    exact eq_one_of_mod_center_conj_central hd _
-  rw [h1]
-  exact h2
-
-theorem eq_one_of_mod_center {L : Type*} [Group L] (hperf : Group.IsPerfect L) (σ : MulAut L)
-    (h : ∀ l, σ l * l⁻¹ ∈ Subgroup.center L) : σ = 1 := by
-  let Fix : Subgroup L :=
-    { carrier := {x | σ x = x}
-      mul_mem' := fun {a b} ha hb => by
-        have ha' : σ a = a := ha
-        have hb' : σ b = b := hb
-        show σ (a * b) = a * b
-        rw [map_mul, ha', hb']
-      one_mem' := by
-        show σ 1 = 1
-        exact map_one σ
-      inv_mem' := fun {a} ha => by
-        have ha' : σ a = a := ha
-        show σ a⁻¹ = a⁻¹
-        rw [map_inv, ha'] }
-  have memFix : ∀ x : L, x ∈ Fix ↔ σ x = x := fun x => Iff.rfl
-  have hcomm : ∀ g k : L, σ (g * k * g⁻¹ * k⁻¹) = g * k * g⁻¹ * k⁻¹ := by
-    intro g k
-    obtain ⟨c, hc, hgc⟩ : ∃ c ∈ Subgroup.center L, σ g = c * g :=
-      ⟨σ g * g⁻¹, h g, by group⟩
-    obtain ⟨d, hd, hkd⟩ : ∃ d ∈ Subgroup.center L, σ k = d * k :=
-      ⟨σ k * k⁻¹, h k, by group⟩
-    simp only [map_mul, map_inv]
-    rw [hgc, hkd]
-    exact eq_one_of_mod_center_comm_twist hc hd g k
-  have hle : commutator L ≤ Fix := by
-    rw [_root_.commutator_def]
-    exact Subgroup.commutator_le.mpr fun g _ k _ => (memFix _).mpr (hcomm g k)
-  have htop : (⊤ : Subgroup L) ≤ Fix := by
-    rw [← hperf.commutator_eq_top]
-    exact hle
-  ext x
-  have hx : x ∈ Fix := htop (Subgroup.mem_top x)
-  rw [MulAut.one_apply]
-  exact (memFix x).mp hx
 
 theorem exists_descend {L S : Type*} [Group L] [Group S] (π : L →* S)
     (hπ : Function.Surjective π) (σ : MulAut L) (hker : ∀ x ∈ π.ker, σ x ∈ π.ker)
@@ -298,7 +184,7 @@ theorem false_of_J4 {G : Type} [Group G] [Finite G] {L : Subgroup G} {a : G} {K 
   have hodd : m % 2 = 1 := Nat.odd_iff.mp hm
   rcases (show m = 3 ∨ m = 5 ∨ m = 7 ∨ 9 ≤ m by omega) with rfl | rfl | rfl | h9
   · have h19 : 19 ∣ Nat.card (projSU 3 2 3) := by
-      rw [CFSG.RankThree.PartTwo.Sec4.Item419Res3.card_projSU_three_two_three]
+      rw [PGLModel.card_projSU_three_eight]
       norm_num
     exact (show ¬ (19 : ℕ) ∣ 86775571046077562880 by norm_num) (h19.trans hKM)
   · have h1 : 331 ∣ Nat.card (projSU 3 2 5) * 3 := by
@@ -390,7 +276,7 @@ theorem false_of_cover_generic {G : Type} [Group G] [Finite G] {S : Type} [Group
   have hKs : IsSimpleGroup K := e.isSimpleGroup
   have hKcard : Nat.card K = 5515776 := by
     rw [Nat.card_congr e.toEquiv]
-    exact Item419Res3.card_projSU_three_two_three
+    exact PGLModel.card_projSU_three_eight
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hKcard]; norm_num)
   have hKna : ∃ x y : K, x * y ≠ y * x := by
     by_contra h

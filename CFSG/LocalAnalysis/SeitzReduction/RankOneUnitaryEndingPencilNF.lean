@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilNFForm
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -62,41 +63,13 @@ theorem pencilNF_le_or_le_of_forall_mem {G : Type} [Group G] {A B W : Subgroup G
     (h : ∀ x ∈ W, x ∈ A ∨ x ∈ B) : W ≤ A ∨ W ≤ B := by
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨x, hxW, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨y, hyW, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨x, hxW, hxA⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨y, hyW, hyB⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   have hxB := (h x hxW).resolve_left hxA
   have hyA := (h y hyW).resolve_right hyB
   rcases h (x * y) (mul_mem hxW hyW) with hA | hB
   · exact hxA (by simpa using mul_mem hA (inv_mem hyA))
   · exact hyB (by simpa using mul_mem (inv_mem hxB) hB)
-
-theorem pencilNF_map_conj_map_conj {G : Type} [Group G] (H : Subgroup G) (k k' : G) :
-    (H.map (MulAut.conj k').toMonoidHom).map (MulAut.conj k).toMonoidHom =
-      H.map (MulAut.conj (k * k')).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem pencilNF_map_conj_eq {G : Type} [Group G] {H : Subgroup G} {k : G}
-    (hk : k ∈ normalizer (H : Set G)) : H.map (MulAut.conj k).toMonoidHom = H := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hk y).mp hy
-  · intro hx
-    exact ⟨k⁻¹ * x * k, (mem_normalizer_iff''.mp hk x).mp hx, by group⟩
-
-theorem pencilNF_mem_normalizer_of_map_eq {G : Type} [Group G] {H : Subgroup G} {k : G}
-    (h : H.map (MulAut.conj k).toMonoidHom = H) : k ∈ normalizer (H : Set G) := by
-  refine mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := mem_map.mp hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    rwa [mul_left_cancel (mul_right_cancel hyx)] at hy
 
 namespace U3PencilNF
 
@@ -403,7 +376,7 @@ theorem split [Finite G] [CharP E 2] {r : E} (hr : r ^ 2 + r = δ) (hrσ : σ r 
   have hφ₁ := hN.map_conj_eq hr hJ₁ hJ₂ hr hrσ hJ₁ hkU hkt
   have hφ₂ := hN.map_conj_eq hr hJ₁ hJ₂ hr' hrσ' hJ₂ hkU hkt
   have hsq : J₁.map (MulAut.conj (k * k)).toMonoidHom = J₁ := by
-    rw [← pencilNF_map_conj_map_conj]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
     rcases hφ₁ with h1 | h1
     · rw [h1, h1]
     · rw [h1]
@@ -415,9 +388,9 @@ theorem split [Finite G] [CharP E 2] {r : E} (hr : r ^ 2 + r = δ) (hrσ : σ r 
     rw [← sq, ← pow_mul, show 2 * (m + 1) = orderOf k + 1 by omega, pow_succ,
       pow_orderOf_eq_one, one_mul]
   have hkJ : k ∈ normalizer (J₁ : Set G) :=
-    hk ▸ pow_mem (pencilNF_mem_normalizer_of_map_eq hsq) (m + 1)
-  refine pencilNF_mem_normalizer_of_map_eq ?_
-  rw [Subgroup.map_commutator, pencilNF_map_conj_eq hkJ, pencilNF_map_conj_eq hkU]
+    hk ▸ pow_mem (mem_normalizer_of_map_conj_eq_self hsq) (m + 1)
+  refine mem_normalizer_of_map_conj_eq_self ?_
+  rw [Subgroup.map_commutator, map_conj_eq_self hkJ, map_conj_eq_self hkU]
 
 theorem dichotomy [Finite G] [CharP E 2] :
     (∃ Z J : Subgroup G, (∀ z ∈ Z, t * z * t⁻¹ ∈ Z → z = 1) ∧
@@ -450,7 +423,7 @@ theorem u3EndingPencilFormInput : U3EndingPencilFormInput := by
   have hR := hD.r2
   have hRU : R₂ ≤ U₁ := le_sup_right.trans hU.le
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have hbR : ∀ r ∈ R₂, b r = 0 := fun r hr => by
     have := h2 1 (one_mem _) r hr
     rwa [one_mul, hS.coords.u_one] at this

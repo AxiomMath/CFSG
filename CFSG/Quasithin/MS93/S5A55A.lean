@@ -96,7 +96,7 @@ theorem relIndex_jOff_le {q : ℕ} (hq : 1 ≤ q) {δ : Vtx (puAmalgam h.le)}
     ((Qv _ (baseA (puAmalgam h.le))).relIndex (jOff h.le L q δ (baseB _)) =
         (Qv _ (baseA (puAmalgam h.le))).relIndex (jOff h.le L q (baseA _) (baseB _)) →
       Qv _ (baseA (puAmalgam h.le)) ≤ jOff h.le L q δ (baseB _)) := by
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hQJ := S5B.qv_le_jOff (L := L) h hq hα (adj_baseA_baseB (puAmalgam h.le))
   obtain ⟨y, -, hJδ⟩ := exists_jOff_eq_map h q hβδ
   set Q := Qv (puAmalgam h.le) (baseA (puAmalgam h.le))
@@ -143,7 +143,7 @@ theorem le_normalizer_vIm_jOff (q : ℕ) {δ : Vtx (puAmalgam h.le)}
     (show (puAmalgam h.le).ofA m ∈ Qv (puAmalgam h.le) (baseB _) from hm)
   have he : (jOff h.le L q δ (baseB (puAmalgam h.le))).map
       (MulAut.conj ((puAmalgam h.le).ofA m)).toMonoidHom = jOff h.le L q δ (baseB _) :=
-    map_conj_eq_of_mem_normalizer hn
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hn
   have he' := congrArg (vIm h.le a) he
   rw [vIm_map_conj] at he'
   rw [Subgroup.mem_normalizer_iff]
@@ -215,7 +215,7 @@ theorem not_isCandSp_vIm_jOff (hd : IsSp4Data M T L k F a) {A₀ : Subgroup ↥(
   have hJαst := jOff_le_stab_baseA h (2 ^ k) (baseA (puAmalgam h.le))
   have hJδst := jOff_le_stab_baseA h (2 ^ k) δ
   have hnot : ¬ IsMVtx _ (baseB (puAmalgam h.le)) :=
-    (isMVtx_iff_of_adj _ (adj_baseA_baseB _)).1 (isMVtx_baseA _)
+    (isMVtx_iff_of_adj _ (adj_baseA_baseB _)).1 (PU.isMVtx_baseA _)
   have hJα2 : IsPGroup 2 Jα := (isPGroup_qv _ h.hyp20 hnot).to_le (iSup₂_le fun _ hE => hE.1.1)
   have hJδ2 : IsPGroup 2 Jδ := (isPGroup_qv _ h.hyp20 hnot).to_le (iSup₂_le fun _ hE => hE.1.1)
   have hle := (relIndex_jOff_le h (q := 2 ^ k) Nat.one_le_two_pow hβδ).1

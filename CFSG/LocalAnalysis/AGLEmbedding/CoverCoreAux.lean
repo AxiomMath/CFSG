@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicAlphaData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,22 +16,6 @@ namespace CoverCore
 section General
 
 variable {G : Type*} [Group G]
-
-theorem pow_val_add {M : Type*} [Monoid M] {p : ℕ} [NeZero p] {u : M} (hu : u ^ p = 1)
-    (x y : ZMod p) : u ^ (x + y).val = u ^ x.val * u ^ y.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hu, pow_add]
-
-theorem commutatorElement_mul_center_left {z : G} (hz : z ∈ Subgroup.center G) (x y : G) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz y).symm, mul_one,
-    mul_inv_cancel, one_mul]
-
-theorem commutatorElement_mul_center_right {z : G} (hz : z ∈ Subgroup.center G) (x y : G) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz x), mul_one,
-    mul_inv_cancel_right]
 
 theorem mul_pow_eq_of_center {x y d : G} (hd : d ∈ Subgroup.center G)
     (h : y * x = d * (x * y)) (m : ℕ) : (x * y) ^ m = d ^ m.choose 2 * (x ^ m * y ^ m) := by
@@ -147,7 +134,7 @@ theorem commutatorElement_eq_of_map_eq (hker : π.ker = Subgroup.center K) {x x'
   have hzx : x⁻¹ * x' ∈ Subgroup.center K := hker ▸ π.eq_iff.mp hx.symm
   have hzy : y⁻¹ * y' ∈ Subgroup.center K := hker ▸ π.eq_iff.mp hy.symm
   rw [← mul_inv_cancel_left x x', ← mul_inv_cancel_left y y',
-    commutatorElement_mul_center_left hzx, commutatorElement_mul_center_right hzy]
+    commutatorElement_mul_center_left hzx, commutator_mul_central_right hzy]
 
 @[expose] noncomputable def coverComm (hπ : Function.Surjective π) (u v : X) : K :=
   ⁅Function.surjInv hπ u, Function.surjInv hπ v⁆
@@ -204,7 +191,7 @@ theorem elt_add [NeZero p] (c d : Fin D.n → ZMod p) : D.elt (c + d) = D.elt c 
   simp only [elt_eq_prod, ← Subgroup.coe_mul, ← Finset.prod_mul_distrib]
   congr 1
   refine Finset.prod_congr rfl fun k _ => ?_
-  exact CoverCore.pow_val_add (Subtype.ext (D.pow k)) _ _
+  exact pow_val_add_of_pow_eq_one (Subtype.ext (D.pow k)) _ _
 
 theorem elt_zero : D.elt 0 = 1 := by
   simp [elt]

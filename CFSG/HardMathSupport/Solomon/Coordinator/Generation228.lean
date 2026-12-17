@@ -6,6 +6,15 @@ public import CFSG.SignalizerFunctorTheorem.Coprime.CommutatorGeneration
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 import CFSG.Foundations.KCoreOpen
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,36 +44,6 @@ variable {G : Type*} [Group G]
 
 open scoped commutatorElement
 
-theorem tools_comm_of_mem {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B) {a b : G}
-    (ha : a ∈ B) (hb : b ∈ B) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hB ha hb
-
-theorem tools_le_normalizer {B S : Subgroup G} (h : ∀ g ∈ B, ∀ y ∈ S, g * y * g⁻¹ ∈ S) :
-    B ≤ Subgroup.normalizer (S : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (B.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
-theorem tools_mem_of_normalizer {S : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G))
-    {y : G} (hy : y ∈ S) : g * y * g⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-
-theorem tools_conj_comm_mem {X D : Subgroup G} {g : G} (hgX : ∀ x ∈ X, g * x * g⁻¹ ∈ X)
-    (hgD : ∀ d ∈ D, g * d * g⁻¹ ∈ D) : ∀ y ∈ ⁅X, D⁆, g * y * g⁻¹ ∈ ⁅X, D⁆ := by
-  have h : ⁅X, D⁆ ≤ Subgroup.comap (MulAut.conj g).toMonoidHom ⁅X, D⁆ := by
-    rw [Subgroup.commutator_le]
-    intro x hx d hd
-    rw [Subgroup.mem_comap]
-    have : (MulAut.conj g).toMonoidHom ⁅x, d⁆ =
-        ⁅(MulAut.conj g).toMonoidHom x, (MulAut.conj g).toMonoidHom d⁆ :=
-      map_commutatorElement _ _ _
-    rw [this]
-    exact Subgroup.commutator_mem_commutator (hgX x hx) (hgD d hd)
-  intro y hy
-  exact h hy
-
 theorem hyperplaneJoin_mono {p : ℕ} {B X X' D : Subgroup G} (h : X ≤ X') :
     hyperplaneJoin p B X D ≤ hyperplaneJoin p B X' D := by
   unfold hyperplaneJoin
@@ -91,22 +70,12 @@ theorem comm_le_hyperplaneJoin_of_card_le [Finite G] {p : ℕ} {B X D : Subgroup
       simp [this]
     rw [this, inf_top_eq]
 
-theorem comm_le_of_le_normalizer {X D : Subgroup G} (hDX : D ≤ Subgroup.normalizer (X : Set G)) :
-    ⁅X, D⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx d hd
-  have h1 : d * x⁻¹ * d⁻¹ ∈ X := tools_mem_of_normalizer (hDX hd) (X.inv_mem hx)
-  have : ⁅x, d⁆ = x * (d * x⁻¹ * d⁻¹) := by
-    simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact X.mul_mem hx h1
-
 theorem normalizer_comm {p : ℕ} {B X D : Subgroup G} (hB : IsElemAbelian p B)
     (hBX : B ≤ Subgroup.normalizer (X : Set G)) (hDB : D ≤ B) :
     B ≤ Subgroup.normalizer ((⁅X, D⁆ : Subgroup G) : Set G) := by
-  refine tools_le_normalizer fun β hβ => tools_conj_comm_mem (fun x hx => ?_) (fun d hd => ?_)
-  · exact tools_mem_of_normalizer (hBX hβ) hx
-  · have := tools_comm_of_mem hB hβ (hDB hd)
+  refine le_normalizer_of_forall_conj fun β hβ => tools_conj_comm_mem (fun x hx => ?_) (fun d hd => ?_)
+  · exact conj_mem_of_norm (hBX hβ) hx
+  · have := IsElemAbelian.comm hB hβ (hDB hd)
     have e : β * d * β⁻¹ = d := by rw [this]; simp
     rw [e]
     exact hd
@@ -114,7 +83,7 @@ theorem normalizer_comm {p : ℕ} {B X D : Subgroup G} (hB : IsElemAbelian p B)
 theorem normalizer_hyperplaneJoin {p : ℕ} {B X D : Subgroup G} (hB : IsElemAbelian p B)
     (hBX : B ≤ Subgroup.normalizer (X : Set G)) (hDB : D ≤ B) :
     B ≤ Subgroup.normalizer (hyperplaneJoin p B X D : Set G) := by
-  refine tools_le_normalizer fun β hβ => ?_
+  refine le_normalizer_of_forall_conj fun β hβ => ?_
   have h : hyperplaneJoin p B X D ≤
       Subgroup.comap (MulAut.conj β).toMonoidHom (hyperplaneJoin p B X D) := by
     unfold hyperplaneJoin
@@ -127,18 +96,18 @@ theorem normalizer_hyperplaneJoin {p : ℕ} {B X D : Subgroup G} (hB : IsElemAbe
       map_commutatorElement _ _ _
     rw [e]
     have hd' : (MulAut.conj β).toMonoidHom d = d := by
-      have := tools_comm_of_mem hB hβ (hDB hd)
+      have := IsElemAbelian.comm hB hβ (hDB hd)
       change β * d * β⁻¹ = d
       rw [this]; simp
     rw [hd']
     have hx' : (MulAut.conj β).toMonoidHom x ∈ X ⊓ Subgroup.centralizer (A : Set G) := by
-      refine ⟨tools_mem_of_normalizer (hBX hβ) hx.1, ?_⟩
+      refine ⟨conj_mem_of_norm (hBX hβ) hx.1, ?_⟩
       refine Subgroup.mem_centralizer_iff.mpr ?_
       intro a ha
       have hxa := (Subgroup.mem_centralizer_iff.mp hx.2) a ha
-      have haβ := tools_comm_of_mem hB (hA.1 ha) hβ
+      have haβ := IsElemAbelian.comm hB (hA.1 ha) hβ
       change a * (β * x * β⁻¹) = β * x * β⁻¹ * a
-      have haβ' := tools_comm_of_mem hB (hA.1 ha) (B.inv_mem hβ)
+      have haβ' := IsElemAbelian.comm hB (hA.1 ha) (B.inv_mem hβ)
       calc a * (β * x * β⁻¹) = (a * β) * x * β⁻¹ := by group
         _ = β * a * x * β⁻¹ := by rw [haβ]
         _ = β * (a * x) * β⁻¹ := by group
@@ -166,7 +135,7 @@ theorem hyperplaneJoin_le {p : ℕ} {B X D : Subgroup G} (hDX : D ≤ Subgroup.n
     have e : y⁻¹ * ((a : G) * (y * n) * (a : G)⁻¹) =
         (y⁻¹ * (a * y * (a : G)⁻¹)) * (a * n * (a : G)⁻¹) := by group
     rw [e]
-    exact N.mul_mem (hy a a.2) (tools_mem_of_normalizer (hAN a.2) n.2)⟩
+    exact N.mul_mem (hy a a.2) (conj_mem_of_norm (hAN a.2) n.2)⟩
 
 theorem tools_smul_coe {A N : Subgroup G} {y : G}
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hy : ∀ a ∈ A, y⁻¹ * (a * y * a⁻¹) ∈ N)
@@ -228,8 +197,8 @@ theorem comm_comm_eq [Finite G] {p : ℕ} (hp : p.Prime) {X D : Subgroup G} (hD 
     (hDX : D ≤ Subgroup.normalizer (X : Set G)) (hX : ¬ p ∣ Nat.card X) :
     ⁅⁅X, D⁆, D⁆ = ⁅X, D⁆ := by
   have hDY : D ≤ Subgroup.normalizer ((⁅X, D⁆ : Subgroup G) : Set G) :=
-    tools_le_normalizer fun g hg => tools_conj_comm_mem
-      (fun x hx => tools_mem_of_normalizer (hDX hg) hx)
+    le_normalizer_of_forall_conj fun g hg => tools_conj_comm_mem
+      (fun x hx => conj_mem_of_norm (hDX hg) hx)
       (fun d hd => D.mul_mem (D.mul_mem hg hd) (D.inv_mem hg))
   have hYX : ⁅X, D⁆ ≤ X := comm_le_of_le_normalizer hDX
   apply le_antisymm (comm_le_of_le_normalizer hDY)
@@ -254,13 +223,6 @@ theorem comm_comm_eq [Finite G] {p : ℕ} (hp : p.Prime) {X D : Subgroup G} (hD 
       _ = _ := by simp only [commutatorElement_def]; group
   rw [key]
   exact Subgroup.commutator_mem_commutator hcn hd
-
-theorem tools_isKGroup_of_injective {H G' : Type*} [Group H] [Group G'] (hG : IsKGroup G')
-    (f : H →* G') (hf : Function.Injective f) : IsKGroup H :=
-  hG.of_injective f hf
-
-theorem isKGroup_of_le {X Y : Subgroup G} (hXK : IsKGroup ↥X) (hYX : Y ≤ X) : IsKGroup ↥Y :=
-  tools_isKGroup_of_injective hXK (Subgroup.inclusion hYX) (Subgroup.inclusion_injective hYX)
 
 theorem exists_minimal_invariant_normal [Finite G] {B X : Subgroup G} (hX1 : X ≠ ⊥)
     (hBX : B ≤ Subgroup.normalizer (X : Set G)) :
@@ -289,14 +251,14 @@ theorem comm_le_of_comm_le_sup {X D N Z : Subgroup G}
         rintro _ _ ⟨z, hz, n, hn, rfl⟩ ⟨z', hz', n', hn', rfl⟩
         refine ⟨z * z', Z.mul_mem hz hz', (z'⁻¹ * n * z'⁻¹⁻¹) * n', ?_, ?_⟩
         · refine N.mul_mem ?_ hn'
-          have := tools_mem_of_normalizer (hXN (hZX (Z.inv_mem hz'))) hn
+          have := conj_mem_of_norm (hXN (hZX (Z.inv_mem hz'))) hn
           exact this
         · group
       one_mem' := ⟨1, Z.one_mem, 1, N.one_mem, by simp⟩
       inv_mem' := by
         rintro _ ⟨z, hz, n, hn, rfl⟩
         refine ⟨z⁻¹, Z.inv_mem hz, z * n⁻¹ * z⁻¹, ?_, ?_⟩
-        · exact tools_mem_of_normalizer (hXN (hZX hz)) (N.inv_mem hn)
+        · exact conj_mem_of_norm (hXN (hZX hz)) (N.inv_mem hn)
         · group }
   have hP : Z ⊔ N ≤ P := sup_le (fun z hz => ⟨z, hz, 1, N.one_mem, by simp⟩)
     (fun n hn => ⟨1, Z.one_mem, n, hn, by simp⟩)
@@ -307,7 +269,7 @@ theorem comm_le_of_comm_le_sup {X D N Z : Subgroup G}
     simp only [commutatorElement_def]; group
   rw [e]
   have h3 : ⁅n, d⁆ ∈ Z := h2 (Subgroup.commutator_mem_commutator hn hd)
-  have h4 : d * z⁻¹ * d⁻¹ ∈ Z := tools_mem_of_normalizer (hDZ hd) (Z.inv_mem hz)
+  have h4 : d * z⁻¹ * d⁻¹ ∈ Z := conj_mem_of_norm (hDZ hd) (Z.inv_mem hz)
   exact Z.mul_mem (Z.mul_mem (Z.mul_mem hz h3) (Z.inv_mem hz)) (Z.mul_mem hz h4)
 
 theorem solv_case [Finite G] {p : ℕ} (hp : p.Prime) {B X D : Subgroup G}
@@ -344,10 +306,6 @@ theorem solv_case [Finite G] {p : ℕ} (hp : p.Prime) {B X D : Subgroup G}
 end Tools
 
 section Transfer
-
-theorem transfer_isKGroup_of_surjective {H H' : Type*} [Group H] [Group H'] (hH : IsKGroup H)
-    (f : H →* H') (hf : Function.Surjective f) : IsKGroup H' :=
-  hH.of_surjective f hf
 
 section TransferSetup
 
@@ -560,7 +518,7 @@ theorem transfer_core {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
     simpa using Subgroup.le_normalizer_iff.1 hBX _ hx _ hy
   · exact fun h => hX (h.trans (transfer_card_img_dvd hXn))
   · rw [transfer_img_eq_range hXn]
-    exact transfer_isKGroup_of_surjective hXK _
+    exact Open.IsKGroup.of_surjective hXK _
       (MonoidHom.rangeRestrict_surjective (φ.comp (Subgroup.inclusion hXn)))
   · intro h
     have hkey := transfer_key (D := D) hp hB hX hNX hXN hBN hker
@@ -611,69 +569,6 @@ section ReduceContribution
 
 open scoped commutatorElement
 
-theorem reduce_comm_of_isElemAbelian {p : ℕ} {G : Type*} [Group G] {B : Subgroup G}
-    (hB : IsElemAbelian p B) {x y : G} (hx : x ∈ B) (hy : y ∈ B) : x * y = y * x :=
-  CFSG.Open.IsElemAbelian.comm hB hx hy
-
-theorem reduce_isElemAbelian_mono {p : ℕ} {G : Type*} [Group G] {B B' : Subgroup G}
-    (hB : IsElemAbelian p B) (h : B' ≤ B) : IsElemAbelian p B' := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hB.2 x (h hx)⟩
-  exact Subtype.ext (reduce_comm_of_isElemAbelian hB (h a.2) (h b.2))
-
-theorem reduce_mem_sup_of_commute {G : Type*} [Group G] {S T : Subgroup G}
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : G} :
-    x ∈ S ⊔ T ↔ ∃ s ∈ S, ∃ t ∈ T, x = s * t := by
-  constructor
-  · intro hx
-    let U : Subgroup G :=
-      { carrier := {x | ∃ s ∈ S, ∃ t ∈ T, x = s * t}
-        mul_mem' := by
-          rintro _ _ ⟨s₁, hs₁, t₁, ht₁, rfl⟩ ⟨s₂, hs₂, t₂, ht₂, rfl⟩
-          refine ⟨s₁ * s₂, S.mul_mem hs₁ hs₂, t₁ * t₂, T.mul_mem ht₁ ht₂, ?_⟩
-          have := h s₂ hs₂ t₁ ht₁
-          calc s₁ * t₁ * (s₂ * t₂) = s₁ * (t₁ * s₂) * t₂ := by group
-            _ = s₁ * (s₂ * t₁) * t₂ := by rw [this]
-            _ = s₁ * s₂ * (t₁ * t₂) := by group
-        one_mem' := ⟨1, S.one_mem, 1, T.one_mem, by simp⟩
-        inv_mem' := by
-          rintro _ ⟨s, hs, t, ht, rfl⟩
-          refine ⟨s⁻¹, S.inv_mem hs, t⁻¹, T.inv_mem ht, ?_⟩
-          have := h s⁻¹ (S.inv_mem hs) t⁻¹ (T.inv_mem ht)
-          rw [mul_inv_rev, this] }
-    have hle : S ⊔ T ≤ U := sup_le (fun s hs => ⟨s, hs, 1, T.one_mem, by simp⟩)
-      (fun t ht => ⟨1, S.one_mem, t, ht, by simp⟩)
-    exact hle hx
-  · rintro ⟨s, hs, t, ht, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right ht)
-
-theorem reduce_card_sup {G : Type*} [Group G] [Finite G] {S T : Subgroup G}
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) (hST : S ⊓ T = ⊥) :
-    Nat.card ↥(S ⊔ T) = Nat.card S * Nat.card T := by
-  let f : S × T → ↥(S ⊔ T) := fun st =>
-    ⟨st.1 * st.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left st.1.2) (Subgroup.mem_sup_right st.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨s₁, t₁⟩ ⟨s₂, t₂⟩ hst
-      have h1 : (s₁ : G) * t₁ = s₂ * t₂ := congrArg Subtype.val hst
-      have h2 : (s₂ : G)⁻¹ * s₁ = t₂ * (t₁ : G)⁻¹ := by
-        calc (s₂ : G)⁻¹ * s₁ = (s₂ : G)⁻¹ * (s₁ * t₁) * (t₁ : G)⁻¹ := by group
-          _ = (s₂ : G)⁻¹ * (s₂ * t₂) * (t₁ : G)⁻¹ := by rw [h1]
-          _ = t₂ * (t₁ : G)⁻¹ := by group
-      have hmem : (s₂ : G)⁻¹ * s₁ ∈ S ⊓ T :=
-        ⟨S.mul_mem (S.inv_mem s₂.2) s₁.2, h2 ▸ T.mul_mem t₂.2 (T.inv_mem t₁.2)⟩
-      rw [hST, Subgroup.mem_bot] at hmem
-      have hs : s₁ = s₂ := Subtype.ext (by
-        have := congrArg (fun x => (s₂ : G) * x) hmem
-        simpa using this)
-      subst hs
-      have : (t₁ : G) = t₂ := by simpa using h1
-      exact Prod.ext rfl (Subtype.ext this)
-    · rintro ⟨x, hx⟩
-      obtain ⟨s, hs, t, ht, rfl⟩ := (reduce_mem_sup_of_commute h).1 hx
-      exact ⟨(⟨s, hs⟩, ⟨t, ht⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
 theorem reduce_complement {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite G]
     {B C : Subgroup G} (hB : IsElemAbelian p B) :
     ∃ B' : Subgroup G, B' ≤ B ∧ C ⊓ B' = ⊥ ∧ ∀ b ∈ B, ∃ c ∈ C, ∃ b' ∈ B', b = c * b' := by
@@ -686,7 +581,7 @@ theorem reduce_complement {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite
   push Not at hcon
   obtain ⟨b, hb, hbne⟩ := hcon
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    reduce_comm_of_isElemAbelian hB hx hy
+    Quasithin.zmComm hB hx hy
   have hcommB' : ∀ s ∈ B', ∀ t ∈ Subgroup.zpowers b, s * t = t * s := by
     intro s hs t ht
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
@@ -756,7 +651,7 @@ theorem reduce_conj_cent {G : Type*} [Group G] {p : ℕ} {B A : Subgroup G} (hB 
     d * y * d⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
   rw [Subgroup.mem_centralizer_iff] at hy ⊢
   intro a ha
-  have hcad : Commute a d := reduce_comm_of_isElemAbelian hB (hAB ha) hd
+  have hcad : Commute a d := Quasithin.zmComm hB (hAB ha) hd
   have hay : a * y = y * a := hy a ha
   calc a * (d * y * d⁻¹) = (a * d) * y * d⁻¹ := by group
     _ = d * (a * y) * d⁻¹ := by rw [hcad.eq]; group
@@ -772,7 +667,7 @@ theorem reduce_B {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G] {B Y D
     ⁅Y, D⁆ ≤ hyperplaneJoin p B Y D := by
   obtain ⟨B', hB'B, hCB', hdec⟩ := reduce_complement hp hB (C := C)
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    reduce_comm_of_isElemAbelian hB hx hy
+    Quasithin.zmComm hB hx hy
   have hBeq : C ⊔ B' = B := by
     apply le_antisymm (sup_le hCB hB'B)
     intro b hb
@@ -897,9 +792,6 @@ section NonabelianAPI
 namespace FactorData
 
 variable {p : ℕ} {G : Type} [Group G] {B X : Subgroup G} (d : FactorData p G B X)
-
-private theorem api_comm (hB : IsElemAbelian p B) {b e : G} (hb : b ∈ B) (he : e ∈ B) :
-    b * e = e * b := CFSG.Open.IsElemAbelian.comm hB hb he
 
 theorem σ_one : d.σ 1 = 1 := by
   have h := d.σ_mul 1 B.one_mem 1 B.one_mem
@@ -1216,24 +1108,11 @@ section N2
 
 open scoped commutatorElement
 
-theorem n2_comm_B {B : Subgroup G} (hB : IsElemAbelian p B) {a b : G} (ha : a ∈ B) (hb : b ∈ B) :
-    a * b = b * a := CFSG.Open.IsElemAbelian.comm hB ha hb
-
-theorem n2_pow_conj {b c : G} (h : b * c * b⁻¹ = c) (m : ℕ) : b ^ m * c * (b ^ m)⁻¹ = c := by
-  have hc : Commute b c := mul_inv_eq_iff_eq_mul.mp h
-  exact (Commute.pow_left hc m).mul_inv_cancel
-
 theorem n2_mem_C {X : Subgroup G} {b c : G} :
     c ∈ X ⊓ Subgroup.centralizer ({b} : Set G) ↔ c ∈ X ∧ b * c * b⁻¹ = c := by
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   simp only [Set.mem_singleton_iff, forall_eq]
   rw [mul_inv_eq_iff_eq_mul]
-
-theorem n2_comm_mul_of_comm {a x w : G} (h : a * w = w * a) : ⁅a, x * w⁆ = ⁅a, x⁆ := by
-  have h' : a * w * a⁻¹ = w := by rw [h]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (x * w) * a⁻¹ * (x * w)⁻¹ = (a * x * a⁻¹) * (a * w * a⁻¹) * w⁻¹ * x⁻¹ := by group
-    _ = a * x * a⁻¹ * x⁻¹ := by rw [h']; group
 
 theorem n2_orbit_mem {α : Type*} {s : Equiv.Perm α} {p : ℕ} (hp : 0 < p) (hs : s ^ p = 1)
     {x y : α} {n m : ℕ} (h : (s ^ n) x = (s ^ m) y) : ∃ k < p, (s ^ k) y = x := by
@@ -1294,7 +1173,7 @@ theorem n2_Delta_conj (hB : IsElemAbelian p B) {b u : G} (hb : b ∈ B) (hu : u 
     {i : Fin d.r} (hui : d.σ u i = i) {c : G} (hc : c ∈ d.Delta b i) :
     u * c * u⁻¹ ∈ d.Delta b i := by
   refine ⟨d.B_norm u hu c hc.1, ?_, ?_⟩
-  · have hbu : b * u = u * b := n2_comm_B hB hb hu
+  · have hbu : b * u = u * b := api_comm hB hb hu
     calc b * (u * c * u⁻¹) * b⁻¹ = (b * u) * c * (b * u)⁻¹ := by group
       _ = (u * b) * c * (u * b)⁻¹ := by rw [hbu]
       _ = u * (b * c * b⁻¹) * u⁻¹ := by group
@@ -1395,7 +1274,7 @@ theorem n2_Delta_comm_le (hp : p.Prime) (hB : IsElemAbelian p B) {b e : G} (hb :
     rw [Subgroup.commutator_le]
     intro c₁ hc₁ c₂ hc₂
     have h1 := hMn c₁ hc₁ _ (hM c₂⁻¹ (inv_mem hc₂))
-    rw [inv_inv, n2_comm_mul_of_comm (hcc c₁ hc₁ c₂⁻¹ (inv_mem hc₂))] at h1
+    rw [inv_inv, OddStandard.SmallF3.Omega.commutatorElement_mul_right_central (hcc c₁ hc₁ c₂⁻¹ (inv_mem hc₂))] at h1
     exact h1
   exact (n2_Delta_perfect d hp hB hb hbi).trans hΔ2
 
@@ -1457,7 +1336,7 @@ theorem cent_le_comm (hp : p.Prime) (hB : IsElemAbelian p B) {b e : G} (hb : b �
         intro c hc
         rw [heu]
         calc u * b ^ j * c * (u * b ^ j)⁻¹ = u * (b ^ j * c * (b ^ j)⁻¹) * u⁻¹ := by group
-          _ = u * c * u⁻¹ := by rw [n2_pow_conj hc.2.1 j]
+          _ = u * c * u⁻¹ := by rw [conj_pow_eq_of_conj_eq hc.2.1 j]
       have hTn : ∀ c ∈ d.Delta b i, ∀ t ∈ M ⊓ d.Delta b i, c * t * c⁻¹ ∈ M ⊓ d.Delta b i := by
         intro c hc t ht
         exact ⟨hMn c (hDC i hc) t ht.1,
@@ -2013,8 +1892,6 @@ theorem maximal (hp : p.Prime) (hB : IsElemAbelian p B) {b : G} (hb : b ∈ B)
     have hall := d.maxl_G hp hB hb hmove hCY hS hSQ
     refine le_antisymm (fun y hy => ?_) hCY
     exact d.maxl_final hp hB hb hmove hYX hcov hCY hall _ y hy le_rfl
-theorem core_comm_of_mem (hB : IsElemAbelian p B) {x y : G} (hx : x ∈ B) (hy : y ∈ B) :
-    x * y = y * x := CFSG.Open.IsElemAbelian.comm hB hx hy
 
 theorem core_normalizer_iff (B S : Subgroup G) :
     B ≤ Subgroup.normalizer (S : Set G) ↔ ∀ β ∈ B, ∀ s ∈ S, β * s * β⁻¹ ∈ S := by
@@ -2097,7 +1974,7 @@ theorem core_cent_inv (hB : IsElemAbelian p B) (hBX : ∀ β ∈ B, ∀ g ∈ X,
   rw [Set.mem_singleton_iff] at hh
   subst hh
   have hbs : h * s = s * h := hs2 h rfl
-  have hbβ : h * β = β * h := core_comm_of_mem hB hb hβ
+  have hbβ : h * β = β * h := api_comm hB hb hβ
   calc h * (β * s * β⁻¹) = β * (h * s) * β⁻¹ := by
         have : β⁻¹ = β⁻¹ := rfl
         calc h * (β * s * β⁻¹) = (h * β) * s * β⁻¹ := by group
@@ -2350,17 +2227,6 @@ theorem exists_of_coord (f : Fin r → G) (hf : ∀ i, f i ∈ K i) :
   ⟨((c.E fun i => ⟨f i, hf i⟩ : X) : G), (c.E _).2, fun i => by rw [c.pi_E]⟩
 
 end struct_Coord
-
-theorem struct_center_trivial {K : Type*} [Group K] [IsSimpleGroup K]
-    (hn : ∃ a b : K, a * b ≠ b * a) {z : K} (h : ∀ k : K, z * k = k * z) : z = 1 := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center K) with h0 | h0
-  · have : z ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr (fun k => (h k).symm)
-    rw [h0] at this
-    exact Subgroup.mem_bot.mp this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have : a ∈ Subgroup.center K := h0 ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
 
 namespace struct_Coord
 
@@ -2871,19 +2737,6 @@ end NonabelianCore
 
 section Glue
 
-theorem isPGroup_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rwa [e] at this
-
 theorem normalizer_inf_centralizer {G : Type*} [Group G] {p : ℕ} {B X : Subgroup G}
     (hB : IsElemAbelian p B) (hBX : B ≤ Subgroup.normalizer (X : Set G)) {b : G} (hb : b ∈ B) :
     B ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) := by
@@ -2898,7 +2751,7 @@ theorem normalizer_inf_centralizer {G : Type*} [Group G] {p : ℕ} {B X : Subgro
     have hbx : Commute b x := hxc.symm
     exact ((hbβ.mul_right hbx).mul_right hbβ.inv_right).eq.symm
   intro β hβ
-  exact mem_normalizer_of_conj_mem (key β hβ) (by simpa using key β⁻¹ (inv_mem hβ))
+  exact mem_normalizer_of_both (key β hβ) (by simpa using key β⁻¹ (inv_mem hβ))
 
 theorem na_case (h713 : I_7_13_1_pPrime) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {G : Type} [Group G] [Finite G] {B X D : Subgroup G}
@@ -2925,7 +2778,7 @@ theorem main_aux (h713 : I_7_13_1_pPrime) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     ihB n' (hBn ▸ hn') m'
   by_cases hsmall : Nat.card B ≤ p
   · exact comm_le_hyperplaneJoin_of_card_le hsmall
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p B := IsElemAbelian.isPGroup hB
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨k, hk⟩ := hBp.exists_card_eq
   have hB2 : p ^ 2 ≤ Nat.card B := by
@@ -2954,7 +2807,7 @@ theorem main_aux (h713 : I_7_13_1_pPrime) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hYX hY)
     have hih := ihX (Nat.card Y) hlt G B Y D hBn rfl hB (normalizer_comm hB hBX hDB)
       (fun h => hX (h.trans (Subgroup.card_dvd_of_le hYX)))
-      (isKGroup_of_le hXK hYX) hDB
+      (IsKGroup.of_le hXK hYX) hDB
     calc Y = ⁅Y, D⁆ := (comm_comm_eq hp hDp hDX hX).symm
       _ ≤ hyperplaneJoin p B Y D := hih
       _ ≤ hyperplaneJoin p B X D := hyperplaneJoin_mono hYX
@@ -2976,7 +2829,7 @@ theorem main_aux (h713 : I_7_13_1_pPrime) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
             (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hy).2))
         (fun h => hb.2 (Subgroup.zpowers_eq_bot.1 h))
         (fun h => hX (h.trans (Subgroup.card_dvd_of_le hYX)))
-        (isKGroup_of_le hXK hYX) ihB'
+        (IsKGroup.of_le hXK hYX) ihB'
       exact hih.trans (hyperplaneJoin_mono hYX)
   · have hNlt : N < X := lt_of_le_of_ne hNX hNeq
     obtain ⟨G', _, _, B', X', D', hB'n, hX'lt, hB', hB'X', hX', hX'K, hD'B', himp⟩ :=
@@ -2988,7 +2841,7 @@ theorem main_aux (h713 : I_7_13_1_pPrime) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       rw [← hXm]
       exact Subgroup.card_lt_of_lt hNlt
     have hih2 := ihX (Nat.card N) hNcard G B N D hBn rfl hB hBN
-      (fun h => hX (h.trans (Subgroup.card_dvd_of_le hNX))) (isKGroup_of_le hXK hNX) hDB
+      (fun h => hX (h.trans (Subgroup.card_dvd_of_le hNX))) (IsKGroup.of_le hXK hNX) hDB
     have h2 : ⁅N, D⁆ ≤ hyperplaneJoin p B X D := hih2.trans (hyperplaneJoin_mono hNX)
     exact comm_le_of_comm_le_sup hXN (hyperplaneJoin_le hDX)
       (hDB.trans (normalizer_hyperplaneJoin hB hBX hDB)) (hY.symm.le.trans h1) h2

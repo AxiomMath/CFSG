@@ -42,7 +42,7 @@ theorem kc4612TwoCfg_of_i469Cfg (h463 : I463) (h464 : I464) (h465 : I465) (h466b
     (zm_le_centralizer_qv _ h20 hα).trans (Subgroup.centralizer_le hVQ)
   have hVV : ⁅Vv (puAmalgam c.pu.le) α, Vv _ α⁆ ≤ ZM _ α := (h463 G M T L F φ c α hα).2
   have hzβ : z ∈ Vv (puAmalgam c.pu.le) β := zm_le_vv_of_adj hβγ hγ hz
-  have hzα : z ∈ Vv (puAmalgam c.pu.le) α := vv_le_vv_of_adj c.pu hα hαβ hzβ
+  have hzα : z ∈ Vv (puAmalgam c.pu.le) α := I467.vv_adj_le_vv c.pu hα hαβ hzβ
   obtain ⟨e, he⟩ := hk
   rcases eq_zero_or_eq_one hq e with rfl | rfl
   ·
@@ -81,7 +81,7 @@ theorem kc4612TwoCfg_of_i469Cfg (h463 : I463) (h464 : I464) (h465 : I465) (h466b
     rw [← Subgroup.le_centralizer_iff, Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro y hy
     have hβ'H : ¬ IsMVtx (puAmalgam c.pu.le) β' := (isMVtx_iff_of_adj _ hαβ').mp hα
-    have hyα : y ∈ Vv (puAmalgam c.pu.le) α := vv_le_vv_of_adj c.pu hα hαβ' hy
+    have hyα : y ∈ Vv (puAmalgam c.pu.le) α := I467.vv_adj_le_vv c.pu hα hαβ' hy
     obtain ⟨g, hgα, hgβ⟩ := exists_smul_edge_of_isMVtx _ hα hαβ hα hαβ'
     have hgs : g ∈ stab (puAmalgam c.pu.le) α := hgα
     set P : SL3 F := toSL3 ψ ⟨g, hgs⟩ with hP
@@ -160,7 +160,7 @@ theorem kc4612TwoCfg_of_i469Cfg (h463 : I463) (h464 : I464) (h465 : I465) (h466b
         rw [h2, dist_eq_one_of_adj _ hαβ'] at h1
         exact h1
       have hE : Commute ⁅(k₁ : (puAmalgam c.pu.le).Universal), z⁆ y :=
-        commute_commutator hVV hZV (vv_le_vv_of_adj c.pu hα hαβ')
+        commute_commutator hVV hZV (I467.vv_adj_le_vv c.pu hα hαβ')
           (commutator_vv_qv_le_zh c.pu h464' hβ'H) (zh_le_zm _ hαβ') (zh_le_centralizer _ β')
           ((qv_le_stab _ β').trans (stab_le_normalizer_vv c.pu β')) hk₁T
           (stab_le_normalizer_vv c.pu α k₁.2) hzα hzT hy
@@ -185,7 +185,7 @@ theorem kc4612TwoCfg_of_i469Cfg (h463 : I463) (h464 : I464) (h465 : I465) (h466b
       exact ((hwy.mul_left hE).eq).symm
   have huB : u ∈ Bloc c.pu.le L α := by
     rw [h467 G M T L F φ c α hα]
-    exact ⟨vv_le_vv_of_adj c.pu hα hαβ huβ, huC⟩
+    exact ⟨I467.vv_adj_le_vv c.pu hα hαβ huβ, huC⟩
   have hfin := vStar_inf_bloc_le_cfg h463 h465 h466b h467 h469 c hα ⟨huS, huB⟩
   rw [← commutatorElement_inv]
   exact Subgroup.inv_mem _ hfin

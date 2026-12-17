@@ -58,3 +58,34 @@ structure R2B {G : Type} [Group G] (D : SPLNot3 G) : Prop where
   V₂_pgroup : IsPGroup D.p ↥D.V₂
 
 end CFSG.GH74.GLS.SP.Local
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local.R2AFacts
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.SP
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] (D : SPLNot3 G)
+
+public theorem V₂_le_C₂ : D.V₂ ≤ D.C₂ := by
+  intro v hv
+  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hv
+  exact y.2
+
+end CFSG.GH74.GLS.SP.Local.R2AFacts
+
+namespace CFSG.GH74.GLS.SP.Local.R2AFacts
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.SP
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] (D : SPLNot3 G)
+
+public theorem mem_C₂_iff {g : G} : g ∈ D.C₂ ↔ ∀ x ∈ D.X₂, x * g = g * x := by
+  unfold SPLNot3.C₂
+  exact Subgroup.mem_centralizer_iff
+
+end CFSG.GH74.GLS.SP.Local.R2AFacts

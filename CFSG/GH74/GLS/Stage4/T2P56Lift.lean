@@ -8,6 +8,10 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.LU.Local.L3Facts
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,13 +72,6 @@ theorem exists_perfect_core [Finite Y] [E.Normal] (hE : ⁅E, E⁆ = E) :
   by_contra hnle
   exact hnotlt (lt_of_le_not_ge hP'le hnle)
 
-theorem perfect_eq_bot_of_solvable {Z : Type*} [Group Z] {M : Subgroup Z} (hperf : ⁅M, M⁆ = M)
-    [Group.IsSolvable M] : M = ⊥ := by
-  have : Group.IsPerfect M := Subgroup.isPerfect_iff.2 hperf
-  by_contra h
-  have : Nontrivial M := (Subgroup.nontrivial_iff_ne_bot M).2 h
-  exact Group.IsPerfect.not_isSolvable M ‹_›
-
 theorem map_eq_of_sup {P : Subgroup Y} (hPsup : P ⊔ N = E.comap (QuotientGroup.mk' N)) :
     P.map (QuotientGroup.mk' N) = E := by
   have h1 : (P ⊔ N).map (QuotientGroup.mk' N) = E := by
@@ -106,7 +103,7 @@ theorem perfect_le_core [Finite Y] (hNodd : Odd (Nat.card N)) {P : Subgroup Y} [
     Group.isSolvable_of_surjective (f := ρ.subgroupMap N) (ρ.subgroupMap_surjective N)
   have hMsolv : Group.IsSolvable (K.map ρ) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h1)
-  have hbot : K.map ρ = ⊥ := perfect_eq_bot_of_solvable hMperf
+  have hbot : K.map ρ = ⊥ := eq_bot_of_perfect_of_isSolvable hMperf
   intro k hk
   have : ρ k ∈ K.map ρ := ⟨k, hk, rfl⟩
   rw [hbot, Subgroup.mem_bot, hρ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
@@ -156,17 +153,6 @@ end Core
 section Star
 
 variable {Y : Type} [Group Y]
-
-theorem mem_normalizer_of_normal (B : Subgroup Y) [B.Normal] (g : Y) :
-    g ∈ Subgroup.normalizer (B : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact Subgroup.Normal.conj_mem h hh g
-  · intro hh
-    have := Subgroup.Normal.conj_mem _ hh g⁻¹
-    rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
 
 theorem star_transfer {B : Subgroup Y} [B.Normal] {a e f : Y}
     (h : ∀ b ∈ B, b * e = e * b → b * f = f * b) :
@@ -283,8 +269,8 @@ theorem core_centralizes [Finite Y] [E.Normal] (hNodd : Odd (Nat.card N)) (hEs :
           calc z * u * z = z * (u * z) := by group
             _ = z * (z * u) := by rw [hzu]
       have hgen := CFSG.GH74.Uniqueness.commutator_zpowers_eq_iSup (X := Y) (Y := B) (W := t2U z u)
-        (t := z) hBodd hz2' (mem_normalizer_of_normal B z)
-        (t2U_card hz2 hu2 hzu hz1 hu1 hzne) hW2 (fun w _ => mem_normalizer_of_normal B w)
+        (t := z) hBodd hz2' (Stage2.Local.P27.mem_normalizer_of_normal B z)
+        (t2U_card hz2 hu2 hzu hz1 hu1 hzne) hW2 (fun w _ => Stage2.Local.P27.mem_normalizer_of_normal B w)
         (fun w hw => by rw [Subgroup.mem_centralizer_singleton_iff]; exact hWz w hw)
       have hbot : ⁅Subgroup.zpowers z, B⁆ = ⊥ := by
         rw [hgen]
@@ -298,7 +284,7 @@ theorem core_centralizes [Finite Y] [E.Normal] (hNodd : Odd (Nat.card N)) (hEs :
       exact Subgroup.mem_centralizer_iff.1 hbot b hb
     have hzB : z ∈ B := hCB hzC
     have hzN : z ∈ N := hzB.2
-    have := eq_one_of_sq_eq_one_of_odd hNodd hzN hz2
+    have := eq_one_of_mul_self_of_odd hNodd hzN hz2
     exact hz1 this
   ·
     have hPC : P ≤ C := by

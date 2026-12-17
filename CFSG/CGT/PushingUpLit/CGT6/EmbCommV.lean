@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.FixVLattice
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,15 +13,9 @@ open CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_mono {A B : Subgroup (MulAut V)} (h : A ≤ B) : commV A ≤ commV B :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hxv⟩ => ⟨x, h hx, v, hxv⟩
-
 theorem commV_invariant {X : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ X) {w : V}
     (hw : w ∈ commV X) : x w ∈ commV X :=
   CFSG.Quasithin.commV_apply_mem_of_mem hx hw
-
-theorem commV_sup_le (A B : Subgroup (MulAut V)) : commV (A ⊔ B) ≤ commV A ⊔ commV B :=
-  CFSG.Quasithin.FixVLat.commV_sup_le A B
 
 theorem eq_one_of_trivial_on_commV (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}
     {x : MulAut V} (hx : x ∈ X) (hodd : Odd (orderOf x)) (htriv : ∀ w ∈ commV X, x w = w) :
@@ -87,7 +82,7 @@ theorem card_le_nine_of_three_group {W : Type} [CommGroup W] [Finite W] (hW : �
     by_contra h
     have : 2 ^ 5 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv

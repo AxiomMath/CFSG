@@ -93,13 +93,6 @@ section Basic
 
 variable {K : Subgroup G} {z : G}
 
-theorem tight_le_sec19X_of_mem {A : Subgroup G}
-    (hA : A ∈ USet (CoreAssembly.conjClass K) ∨ A ∈ RSet (CoreAssembly.conjClass K))
-    (hAz : A ≤ Subgroup.centralizer ({z} : Set G)) : A ≤ sec19X K z :=
-  le_iSup₂ (f := fun B (_ : B ∈ {A : Subgroup G | (A ∈ USet (CoreAssembly.conjClass K) ∨
-    A ∈ RSet (CoreAssembly.conjClass K)) ∧ A ≤ Subgroup.centralizer ({z} : Set G)}) => B) A
-    ⟨hA, hAz⟩
-
 namespace TightMemStd
 
 theorem centralizer_le_normalizer (ht : TightMemStd K z) :
@@ -148,7 +141,7 @@ theorem inf_mem_rSet : (S : Subgroup G) ⊓ K ∈ RSet (CoreAssembly.conjClass K
   mem_RSet_of_isSylow2In (CoreAssembly.mem_conjClass_self K) hd.isSylow2In_inf
 
 theorem le_sec19X_inf : (S : Subgroup G) ⊓ K ≤ sec19X K z :=
-  tight_le_sec19X_of_mem (Or.inr hd.inf_mem_rSet) (inf_le_left.trans hd.hSz)
+  Q3T6.le_sec19X_of_mem (Or.inr hd.inf_mem_rSet) (inf_le_left.trans hd.hSz)
 
 theorem mem_S : z ∈ (S : Subgroup G) := by
   have hzK := hd.tight.isUniqueInvolution
@@ -207,7 +200,7 @@ theorem not_mem_centralizer_inf :
   exact Subgroup.mem_centralizer_iff.mp hC r hr
 
 theorem le_sec19X_V : V ≤ sec19X K z :=
-  tight_le_sec19X_of_mem (Or.inl hd.memV) (hd.leW.trans (hd.hWS.trans hd.hSz))
+  Q3T6.le_sec19X_of_mem (Or.inl hd.memV) (hd.leW.trans (hd.hWS.trans hd.hSz))
 
 theorem isCyclic_V : IsCyclic ↥V := by
   obtain ⟨R, -, -, hcyc, -⟩ := hd.memV

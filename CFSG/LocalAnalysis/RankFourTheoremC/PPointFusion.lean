@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointStructure
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,17 +13,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_zpowers' (y h : G) :
-    (zpowers y).map (MulAut.conj h).toMonoidHom = zpowers (h * y * h⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-theorem mem_normalizer_of_map_conj_le {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set G) :=
-  mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h (by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]))
 
 theorem exists_mem_mul_mem_normalizer_zpowers {P : Sylow 3 G} {x : G} {C : Subgroup G}
     (hwc : ∀ g : G, (zpowers x).map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup G) →
@@ -55,7 +47,7 @@ theorem exists_mem_mul_mem_normalizer_zpowers {P : Sylow 3 G} {x : G} {C : Subgr
     exact hyP'
   have hconjP : ∀ y ∈ S₁, (zpowers y).map (MulAut.conj g⁻¹).toMonoidHom ≤ (P : Subgroup G) := by
     intro y hy
-    rw [map_conj_zpowers', zpowers_le]
+    rw [zpowers_map_conj, zpowers_le]
     have := hS₁P y hy
     simpa [mul_assoc] using this
   set c : G := k⁻¹ with hc
@@ -74,7 +66,7 @@ theorem exists_mem_mul_mem_normalizer_zpowers {P : Sylow 3 G} {x : G} {C : Subgr
     rw [hid, Subgroup.map_id] at this
     exact this.symm
   have hyx : zpowers y = (zpowers x).map (MulAut.conj (c * m)).toMonoidHom := by
-    rw [map_conj_zpowers', hy, hc]
+    rw [zpowers_map_conj, hy, hc]
     congr 1
     group
   have hcomp : (zpowers y).map (MulAut.conj g⁻¹).toMonoidHom =
@@ -96,7 +88,7 @@ theorem exists_mem_mul_mem_normalizer_zpowers {P : Sylow 3 G} {x : G} {C : Subgr
       group
     rw [hid, Subgroup.map_id, h1'] at this
     exact this
-  refine ⟨c, hcC, mem_normalizer_of_map_conj_le ?_⟩
+  refine ⟨c, hcC, mem_normalizer_of_map_le ?_⟩
   rw [← hyx, h3]
 
 theorem exists_centralizer_mul_mem_normalizer_zpowers {P : Sylow 3 G} {x : G} {E : Subgroup G}
@@ -119,34 +111,6 @@ theorem exists_centralizer_mul_mem_normalizer_zpowers {P : Sylow 3 G} {x : G} {E
   exact exists_mem_mul_mem_normalizer_zpowers hwc hx3 hxC hx'C
 
 
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer_zpowers {x n : G}
-    (hn : n ∈ normalizer ((zpowers x : Subgroup G) : Set G)) {c : G}
-    (hc : c ∈ centralizer ({x} : Set G)) : n * c * n⁻¹ ∈ centralizer ({x} : Set G) := by
-  have h : n⁻¹ * x * n ∈ zpowers x := by
-    have := (mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) x).mp (mem_zpowers x)
-    simpa using this
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
-  have hck : (n⁻¹ * x * n) * c = c * (n⁻¹ * x * n) := by
-    rw [← hk]
-    exact ((Commute.zpow_left (show Commute x c from (mem_centralizer_singleton_iff.mp hc).symm)
-      k)).eq
-  rw [mem_centralizer_singleton_iff]
-  calc n * c * n⁻¹ * x = n * (c * (n⁻¹ * x * n)) * n⁻¹ := by group
-    _ = n * ((n⁻¹ * x * n) * c) * n⁻¹ := by rw [hck]
-    _ = x * (n * c * n⁻¹) := by group
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_mem_normalizer_zpowers {x n : G}
-    (hn : n ∈ normalizer ((zpowers x : Subgroup G) : Set G)) :
-    n ∈ normalizer ((centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨conj_mem_centralizer_of_mem_normalizer_zpowers hn, fun hc => ?_⟩
-  have := conj_mem_centralizer_of_mem_normalizer_zpowers (Subgroup.inv_mem _ hn) hc
-  have e : n⁻¹ * (n * c * n⁻¹) * n⁻¹⁻¹ = c := by group
-  rwa [e] at this
 
 omit [Finite G] in
 theorem exists_redCent_mulEquiv (p : ℕ) {x n : G}

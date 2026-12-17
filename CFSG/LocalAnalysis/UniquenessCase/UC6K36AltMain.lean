@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36AltRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36AltSix
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Concl
 import CFSG.LocalAnalysis.UniquenessCase.UC6K316Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,43 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 open CFSG.Open Subgroup Equiv Equiv.Perm
 
 namespace Alt36
-
-theorem eq_one_or_eq_swap {α : Type*} [DecidableEq α] {a b : α} (hab : a ≠ b) {g : Perm α}
-    (hg : ∀ x, x ≠ a → x ≠ b → g x = x) : g = 1 ∨ g = swap a b := by
-  have key : ∀ x, x = a ∨ x = b → g x = a ∨ g x = b := by
-    intro x hx
-    by_contra hcon
-    simp only [not_or] at hcon
-    have h2 : g x = x := g.injective (hg (g x) hcon.1 hcon.2)
-    rcases hx with rfl | rfl
-    · exact hcon.1 h2
-    · exact hcon.2 h2
-  rcases key a (Or.inl rfl) with ha | ha
-  · left
-    have hb : g b = b := by
-      rcases key b (Or.inr rfl) with hb | hb
-      · exact absurd (g.injective (hb.trans ha.symm)) (Ne.symm hab)
-      · exact hb
-    ext x
-    by_cases hxa : x = a
-    · rw [hxa, ha]
-      rfl
-    · by_cases hxb : x = b
-      · rw [hxb, hb]
-        rfl
-      · rw [hg x hxa hxb]
-        rfl
-  · right
-    have hb : g b = a := by
-      rcases key b (Or.inr rfl) with hb | hb
-      · exact hb
-      · exact absurd (g.injective (hb.trans ha.symm)) (Ne.symm hab)
-    ext x
-    by_cases hxa : x = a
-    · rw [hxa, ha, swap_apply_left]
-    · by_cases hxb : x = b
-      · rw [hxb, hb, swap_apply_right]
-      · rw [hg x hxa hxb, swap_apply_of_ne_of_ne hxa hxb]
 
 variable {G : Type} [Group G] [Finite G] (L : Subgroup G) [L.Normal] {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
   (φ : ↥L ⧸ center ↥L ≃* alternatingGroup (Fin n))
@@ -115,7 +79,7 @@ theorem alt_conclusion (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : CFS
     exact hLM (h.le_of_not_faithful L hLc he he1 ((theta_eq_one_iff L hn hn6 φ e).1 hθe))
   have hEtelem : IsElemAbelian p (E.map θ) := CFSG.SectionRank.isElemAbelian_map h.elem θ
   have hEtcard : Nat.card (E.map θ) = p ^ 2 := by
-    rw [card_map_of_faithful θ hfaith, h.card]
+    rw [card_map_of_ker θ hfaith, h.card]
   obtain ⟨e₀, he₀, he₀1, q₀, hq₀, hq₀e, y₀, hy₀, hy₀'⟩ := h.exists_centralizer_act_nontrivially hLc hne
   have hθq₀ : θ q₀ ≠ 1 := fun h1 => hy₀' ((theta_eq_one_iff L hn hn6 φ q₀).1 h1 y₀ hy₀)
   have hQ2 : IsPGroup 2 (pCoreOf 2 M) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
@@ -152,8 +116,8 @@ theorem alt_conclusion (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : CFS
       rw [hN, Subgroup.mem_comap, mem_fixingSubgroup_iff]
       intro x hx
       have hθe1 : θ e ≠ 1 := fun h1 => he1 (hfaith e he h1)
-      have hsupp : (θ e).supportᶜ = fixE (E.map θ) := hFe (θ e) (Subgroup.mem_map_of_mem θ he) hθe1
-      have hxs : x ∈ (θ e).support := by
+      have hsupp : (θ e).supportFinsetᶜ = fixE (E.map θ) := hFe (θ e) (Subgroup.mem_map_of_mem θ he) hθe1
+      have hxs : x ∈ (θ e).supportFinset := by
         by_contra hxs
         apply hx
         rw [← hsupp]

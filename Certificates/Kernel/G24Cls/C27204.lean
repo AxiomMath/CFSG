@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.G24Cls.Chk27204
 public import Certificates.Kernel.G24Cls.C27203
 public import CFSG.Certificates.Kernel.G24OutSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -102,12 +103,6 @@ theorem mem_normalizer_of_conj {H : Subgroup G} [Finite H] {a b g : G}
 
 end Ext
 
-theorem band_l {a b : Bool} (h : (a && b) = true) : a = true := by
-  cases a <;> simp_all
-
-theorem band_r {a b : Bool} (h : (a && b) = true) : b = true := by
-  cases a <;> simp_all
-
 theorem ptRep_unique {P : ℕ} {g h : Pm} (hg : PtRep P g) (hh : PtRep P h) : g = h :=
   Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
@@ -132,7 +127,7 @@ theorem canO : canonK 1365 11 (mask 11) (1365 * 11) (PK 7) = true :=
 theorem rep_oa : Rep 1365 oa (permOfArr 1365 (unpack 1365 11 (PK 7))) := by
   have e : oa = unpack 1365 11 (sP 2) := oa_eq
   rw [e]
-  exact (rep_of_invEqK (band_l kInvO)).1
+  exact (rep_of_invEqK (Bool.and_elim_left kInvO)).1
 
 theorem sign_o {o : Pm} (hO : PtRep (PK 7) o) : Equiv.Perm.sign o = -1 := by
   rw [CFSG.KC.Pack.sign_of_signK kSignO fun i => by rw [← ap_eq_pg]; exact (hO i).symm]
@@ -157,7 +152,7 @@ theorem twoBD_eq_DD : twoBD = CertificateChecks.KernelCo1B.Tri2045.DD := by
   rw [h0, h1]
 
 theorem ptStrong {j : ℕ} (hj : j < 6) : PtRep (LC.S j) (permOfArr 1365 twoBStrong[j]!) := by
-  have h := strong_rep (j := j) hj
+  have h := CertificateChecks.KernelCo1B.Tri2045.strong_rep (j := j) hj
   rw [CertificateChecks.KernelCo1B.Tri2045.strong_facts.2 j hj,
     Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec kSR j hj)] at h
   rw [CertificateChecks.KernelCo1B.Tri2045.strong_facts.2 j hj,
@@ -192,29 +187,10 @@ theorem centralizer_trivial : ∀ c : Pm, (∀ x ∈ twoBD, c * x = x * c) → c
 
 theorem fact2N : (503193600 : ℕ).factorization 2 = 13 := by
   have h : (503193600 : ℕ) = 2 ^ 13 * 61425 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 61425)]
   simp
-
-theorem ptX : PtRep (LC.S 0) xBar := by
-  have := ptLC (j := 0) (by norm_num)
-  simpa [gGen] using this
-
-theorem ptY : PtRep (LC.S 1) yBar := by
-  have := ptLC (j := 1) (by norm_num)
-  simpa [gGen] using this
-
-theorem ptYi : PtRep (LC.SI 1) yBar⁻¹ := by
-  refine ptRep_inv ptY fun i hi => ?_
-  have h := CFSG.KC.EnumSound.permOK_sound (n := 1365) (w := 11)
-    (CFSG.KC.Pack.allN_spec kP 1 (by norm_num))
-  rw [ap_eq_pg, ap_eq_pg]
-  exact (h.2.2 i hi).2
-
-theorem xBar_mem' : xBar ∈ twoBD := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem yBar_mem' : yBar ∈ twoBD := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 theorem conj_mem {n : Pm} (hn : n ∈ Subgroup.normalizer (twoBD : Set Pm)) {x : Pm}
     (hx : x ∈ twoBD) : n * x * n⁻¹ ∈ twoBD :=
@@ -235,9 +211,9 @@ theorem o_ne_one (hO : PtRep (PK 7) o) : o ≠ 1 := fun h => o_not_mem hO (by rw
 
 theorem o_conj (hO : PtRep (PK 7) o) (hOi : PtRep (PK 7) o⁻¹) {j : ℕ} (hj : j < 2) {g : Pm}
     (hg : PtRep (LC.S j) g) : o * g * o⁻¹ ∈ twoBD := by
-  have hs := CFSG.KC.Pack.allN_spec (band_l kSiftO) j hj
+  have hs := CFSG.KC.Pack.allN_spec (Bool.and_elim_left kSiftO) j hj
   have := mem_of_pcomp hO (ptRep_pcomp hg hO) canO
-    (CFSG.KC.BfsPin.canonK_pcomp (CFSG.KC.Pack.allN_spec (band_r kCanO) j hj) canO) hs
+    (CFSG.KC.BfsPin.canonK_pcomp (CFSG.KC.Pack.allN_spec (Bool.and_elim_right kCanO) j hj) canO) hs
   rw [o_inv hO hOi, mul_assoc]
   exact this
 
@@ -247,7 +223,7 @@ theorem o_mem_N (hO : PtRep (PK 7) o) (hOi : PtRep (PK 7) o⁻¹) :
     (o_conj hO hOi (j := 1) (by norm_num) ptY)
 
 theorem o_tau_mem (hO : PtRep (PK 7) o) (hT : PtRep (TAU 0) τ) : o * τ ∈ twoBD :=
-  mem_of_pcomp hO hT canO (band_l kCanO) (band_r kSiftO)
+  mem_of_pcomp hO hT canO (Bool.and_elim_left kCanO) (Bool.and_elim_right kSiftO)
 
 theorem tau_mem_N (hO : PtRep (PK 7) o) (hOi : PtRep (PK 7) o⁻¹) (hT : PtRep (TAU 0) τ) :
     τ ∈ Subgroup.normalizer (twoBD : Set Pm) := by
@@ -277,8 +253,8 @@ end Elts
 
 theorem gR_mem {j : ℕ} (hj : j < 8) : gR j ∈ twoBD :=
   mem_of_sift (rep_of_invEqK (CFSG.KC.Pack.allN_spec Cls27203.kInv j hj)).1
-    (CFSG.KC.Pack.allN_spec (band_l Cls27203.kCan) j hj)
-    (CFSG.KC.Pack.allN_spec (band_l (band_l Cls27203.kSift)) j hj)
+    (CFSG.KC.Pack.allN_spec (Bool.and_elim_left Cls27203.kCan) j hj)
+    (CFSG.KC.Pack.allN_spec (Bool.and_elim_left (Bool.and_elim_left Cls27203.kSift)) j hj)
 
 theorem TT_le : TT ≤ twoBD := by
   rw [TT, Subgroup.closure_le]
@@ -287,7 +263,7 @@ theorem TT_le : TT ≤ twoBD := by
 
 theorem gRl_mem (l : ℕ) : gRl l ∈ TT := by
   unfold TT
-  exact Subgroup.subset_closure ⟨_, land7_lt l, rfl⟩
+  exact Subgroup.subset_closure ⟨_, CFSG.land7_lt l, rfl⟩
 
 theorem eT_mem (k : ℕ) : eT k ∈ TT := treeE_mem gRl_mem TP TG 8 k
 
@@ -318,16 +294,16 @@ theorem mem_TT_of_pts {g : Pm} (hg : g ∈ twoBD) {m : ℕ} (hm : m < 4096)
   exact eT_mem m
 
 theorem nrm_lt {j : ℕ} (hj : j < 8) : t12 MJ j < 4096 :=
-  Nat.blt_eq.mp (band_l (CFSG.KC.Pack.allN_spec (band_l kNrm) j hj))
+  Nat.blt_eq.mp (Bool.and_elim_left (CFSG.KC.Pack.allN_spec (Bool.and_elim_left kNrm) j hj))
 
 theorem nrm_pts {j : ℕ} (hj : j < 8) :
     ∀ b < 3, ap (TAU 0) (ap (RG j) (ap (TAU 1) b)) = kpt (keyT (t12 MJ j)) b :=
-  ptsK_spec (band_r (CFSG.KC.Pack.allN_spec (band_l kNrm) j hj))
+  ptsK_spec (Bool.and_elim_right (CFSG.KC.Pack.allN_spec (Bool.and_elim_left kNrm) j hj))
 
-theorem nrm8_lt : t12 MJ 8 < 4096 := Nat.blt_eq.mp (band_l (band_r kNrm))
+theorem nrm8_lt : t12 MJ 8 < 4096 := Nat.blt_eq.mp (Bool.and_elim_left (Bool.and_elim_right kNrm))
 
 theorem nrm8_pts : ∀ b < 3, ap (TAU 0) (ap (TAU 0) b) = kpt (keyT (t12 MJ 8)) b :=
-  ptsK_spec (band_r (band_r kNrm))
+  ptsK_spec (Bool.and_elim_right (Bool.and_elim_right kNrm))
 
 section Coset
 
@@ -369,7 +345,7 @@ theorem scan_conj (hO : PtRep (PK 7) o) (hOi : PtRep (PK 7) o⁻¹) (hT : PtRep 
     rfl
   · set W := Nat.shiftRight (TR k) 10
     set L := Nat.land (Nat.shiftRight (TR k) 2) 255
-    have hwD : wordE xBar yBar⁻¹ W L ∈ twoBD := wordE_mem xBar_mem' (inv_mem yBar_mem') W L
+    have hwD : wordE xBar yBar⁻¹ W L ∈ twoBD := wordE_mem CFSG.Sporadic.Co1Block.xBar_mem (inv_mem CFSG.Sporadic.Co1Block.yBar_mem) W L
     refine ⟨wordE xBar yBar⁻¹ W L, hwD, ?_⟩
     have hm : (o * wordE xBar yBar⁻¹ W L)⁻¹ * (wordE xBar yBar⁻¹ W L * (eT k * τ)) ∈
         twoBD := by
@@ -489,8 +465,8 @@ theorem main_facts : (∀ c : Pm, (∀ x ∈ twoBD, c * x = x * c) → c = 1) �
       (Nat.card (Subgroup.normalizer (twoBD : Set Pm)) = 503193600 →
         ∀ s ∈ Subgroup.normalizer (twoBD : Set Pm), s * s = 1 → s ∉ twoBD →
           ∃ d ∈ twoBD, d * s * d⁻¹ = o) := by
-  obtain ⟨-, hO, hOi⟩ := rep_of_invEqK (band_l kInvO)
-  obtain ⟨-, hT, hTi⟩ := rep_of_invEqK (band_r kInvO)
+  obtain ⟨-, hO, hOi⟩ := rep_of_invEqK (Bool.and_elim_left kInvO)
+  obtain ⟨-, hT, hTi⟩ := rep_of_invEqK (Bool.and_elim_right kInvO)
   exact ⟨centralizer_trivial, _, rep_oa, o_sq hO hOi, o_ne_one hO, o_mem_N hO hOi, o_not_mem hO,
     fusion_out hO hOi hT hTi⟩
 

@@ -61,21 +61,9 @@ open CFSG.LieType.Steinberg.Adjoint (endHom endHom_apply)
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem sylowB_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) (b c : K) :
-    sylowB a K b c ∈ Rf K a β ↔ β b = b ∧ β c = c := by
-  have e : sylowB a K b c = sylowVec a K ![0, b, c, 0, 0, 0, 0, 0, 0, 0, 0, 0] := by
-    simp [sylowVec, sylowV, sylowA_zero, sylowD_zero_zero, sylowF_zero_zero, sylowJ_zero,
-      sylowK_zero, sylowH, sylowL, sylowX, largeReeSigma_zero, pinnedX_zero]
-  rw [e, sylowVec_mem_Rf_iff hK]
-  constructor
-  · intro h
-    exact ⟨by simpa using h 1, by simpa using h 2⟩
-  · rintro ⟨hb, hc⟩ i
-    fin_cases i <;> simp [hb, hc]
-
 theorem exists_rankOneEquivSuzuki_sylowB (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (b c : K) : ∃ u v : K,
-      rankOneEquivSuzuki K a ha hK ⟨sylowB a K b c, sylowB_mem_rankOneGroupTwo hK b c⟩ =
+      rankOneEquivSuzuki K a ha hK ⟨sylowB a K b c, Unip.sylowB_mem_rankOneGroupTwo hK b c⟩ =
         suzukiSElt a K u v := by
   have hU2 := sylowB_mem_U2 hK b c
   rw [← map_blockX_one (K := K) (a := a)] at hU2
@@ -145,7 +133,7 @@ theorem eq_rankOneGroupTwo_of_sylowB_mem_two (ha : 1 ≤ a) (hK : Nat.card K = 2
     (hbY : sylowB a K b c ∈ Y) : Y = rankOneGroupTwo K a := by
   classical
   have hΓ : ∀ r : rankOneGroupTwo K a, (r : ModGL F4.tag K) ∈ F4.reeGamma K a := fun r =>
-    rankOneGroupTwo_le_reeGamma hK r.2
+    SEITZ7.rankOneGroupTwo_le_reeGamma' hK r.2
   obtain ⟨u, v, hEuv⟩ := SzTwo.exists_rankOneEquivSuzuki_sylowB ha hK b c
   set E := rankOneEquivSuzuki K a ha hK
   have hMmem : ∀ r : rankOneGroupTwo K a,
@@ -159,14 +147,14 @@ theorem eq_rankOneGroupTwo_of_sylowB_mem_two (ha : 1 ≤ a) (hK : Nat.card K = 2
     exact hRY ⟨r.2, hΓ r, (rankOneEquivSuzuki_mem_fixedSubgroup_iff ha hK β r).1 hs⟩
   have huv : ¬ (β u = u ∧ β v = v) := by
     rintro ⟨hu, hv⟩
-    have h1 : E ⟨sylowB a K b c, sylowB_mem_rankOneGroupTwo hK b c⟩ ∈
+    have h1 : E ⟨sylowB a K b c, Unip.sylowB_mem_rankOneGroupTwo hK b c⟩ ∈
         fixedSubgroup (szFieldAut a K β) := by
       rw [hEuv]
       exact suzukiSElt_mem_fixed β hu hv
     have h2 := (rankOneEquivSuzuki_mem_fixedSubgroup_iff ha hK β
-      ⟨sylowB a K b c, sylowB_mem_rankOneGroupTwo hK b c⟩).1 h1
+      ⟨sylowB a K b c, Unip.sylowB_mem_rankOneGroupTwo hK b c⟩).1 h1
     exact hbc ((SzTwo.sylowB_mem_Rf_iff hK β b c).1
-      ⟨hΓ ⟨sylowB a K b c, sylowB_mem_rankOneGroupTwo hK b c⟩, h2⟩)
+      ⟨hΓ ⟨sylowB a K b c, Unip.sylowB_mem_rankOneGroupTwo hK b c⟩, h2⟩)
   have hM := suzuki_eq_top_of_S_mem_two hK hd β hk hRM huv (by
     rw [← hEuv, hMmem]
     exact hbY)

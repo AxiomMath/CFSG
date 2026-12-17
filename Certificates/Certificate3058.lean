@@ -28,14 +28,14 @@ theorem certificate3058 : ySqRowCheck Model.eYN = true := by
     split
     · exact Nat.xor_lt_two_pow hc' (by norm_num)
     · simpa using hc'
-  have h0 := pi0_bit c
+  have h0 := CFSG.KC.Rep4371Row.pi0_testBit c
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   constructor
   · simp only [Model.eYN, Bool.false_eq_true, ite_false]
-    rw [shift_eq h0, pi0_of (bit_60 h0), shift_back h0, ← theta_eq hp h0]
+    rw [shift_eq h0, CFSG.KC.Rep4371Row.pi0_of (bit_60 h0), shift_back h0, ← theta_eq hp h0]
     simp
   · simp only [Model.eYN, ite_true]
-    rw [pi0_of h0]
+    rw [CFSG.KC.Rep4371Row.pi0_of h0]
     simp
 
 end Certificates

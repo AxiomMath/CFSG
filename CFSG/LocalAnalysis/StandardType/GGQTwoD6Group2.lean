@@ -27,15 +27,6 @@ private lemma ggQ2d6l_coord_reflLin {G : Type} [Group G] [Finite G] {Bs K : Subg
     exact hstd
   exact this
 
-private lemma ggQ2d6l_model_simple_refl {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y' : G} {K' : Subgroup G}
-    (M' : GGQTwoModel 3 Bs x y' D L J K') (k : M'.ι) :
-    GGIsReflection 3 (M'.simple k) := by
-  have hfx : M'.root k (M'.coroot k) = 2 := by
-    rw [M'.pairing k k, M'.isCartan.1 k]; norm_num
-  exact ggIsReflection_of_eq_reflection (p := 3) (by norm_num) M'.model hfx
-    (ggLin_eq_reflection M'.model hfx (M'.simple_apply k))
-
 private lemma ggQ2d6l_coord_injective {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     {N : GGQ2NbrDatum 3 Bs K} (F : N.V ≃ₗ[ZMod 3] V7) :
     Function.Injective (ggCoord N F) := by
@@ -232,24 +223,6 @@ theorem ggQ2d6_mem_D_iff {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {x : 
   rw [hD, ← hspan]
   have hmain := ggQ2d6l_mem_closure_iff (N := N) Fr.F hx hy d
   simpa only [Fr.F_y] using hmain
-
-theorem ggQ2d6_g1_stable {G : Type} [Group G] {Bs : Subgroup G} {y : G} (hy : y ∈ Bs)
-    {u : ↥Bs} (hu : Subgroup.zpowers (u : G) = Subgroup.zpowers y) {φ : MulAut ↥Bs}
-    (hφu : φ u ∈ Subgroup.zpowers u) :
-    φ ⟨y, hy⟩ ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
-  have hy_mem : (⟨y, hy⟩ : ↥Bs) ∈ Subgroup.zpowers u :=
-    mem_zpowers_mk_of_coe_mem u.2 (hu.symm ▸ Subgroup.mem_zpowers y)
-  have hu_mem : u ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) :=
-    mem_zpowers_mk_of_coe_mem hy (hu ▸ Subgroup.mem_zpowers (u : G))
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy_mem
-  have h1 : φ ⟨y, hy⟩ = (φ u) ^ k := by rw [← hk, map_zpow]
-  have h2 : (φ u) ^ k ∈ Subgroup.zpowers u := by
-    have := (Subgroup.zpowers_le (g := φ u) (H := Subgroup.zpowers u)).mpr hφu
-    exact this (Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩)
-  have h3 : Subgroup.zpowers u ≤ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) :=
-    Subgroup.zpowers_le.mpr hu_mem
-  rw [h1]
-  exact h3 h2
 
 theorem ggQ2d6_phi_e0 {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {y : G} {N :
     GGQ2NbrDatum 3 Bs K} {b : N.Λ} {hy : y ∈ Bs} (Fr : GGQ2D6Frame N b hy) (φ : MulAut ↥Bs)

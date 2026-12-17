@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourCountN
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourCountBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,13 +23,6 @@ omit [Finite G] in
 theorem mk_mem_img {X B : Subgroup G} {x : ↥X} (hx : (x : G) ∈ B) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥X) x ∈ modO2Image X B :=
   Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem mul_comm_of_commutator_eq_bot {Y : Type*} [Group Y] {H K : Subgroup Y}
-    (h : ⁅H, K⁆ = ⊥) {u v : Y} (hu : u ∈ H) (hv : v ∈ K) : u * v = v * u := by
-  have h1 : ⁅u, v⁆ ∈ ⁅H, K⁆ := Subgroup.commutator_mem_commutator hu hv
-  rw [h, Subgroup.mem_bot] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 theorem mk_not_mem_zpowers_of_alt3 {X A B : Subgroup G} (hX : CharTwo X) (hA : IsBlock2 X A)
     (hB : IsBlock2 X B) (hA3 : IsAltType A 3) (hB3 : IsAltType B 3) (hne : A ≠ B)
@@ -103,10 +97,10 @@ theorem commute_img {X B B' : Subgroup G} (hX : CharTwo X)
       · rw [← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (hc _ (Subgroup.mem_subgroupOf.1 ha) _ (Subgroup.mem_subgroupOf.1 hb))
-    · exact (mul_comm_of_commutator_eq_bot (commute_img_NA h' hB3' h.1 hB3) hv hu).symm
+    · exact (commute_of_commutator_eq_bot (commute_img_NA h' hB3' h.1 hB3) hv hu).symm
   · by_cases hB3' : IsAltType B' 3
-    · exact mul_comm_of_commutator_eq_bot (commute_img_NA h hB3 h'.1 hB3') hu hv
-    · exact mul_comm_of_commutator_eq_bot (commute_img_NN h37 h h' hB3 hB3' hne) hu hv
+    · exact commute_of_commutator_eq_bot (commute_img_NA h hB3 h'.1 hB3') hu hv
+    · exact commute_of_commutator_eq_bot (commute_img_NN h37 h h' hB3 hB3' hne) hu hv
 
 theorem no_three_of_N_first {X B₁ B₂ B₃ : Subgroup G} (hX : CharTwo X)
     (hrk : CFSG.Open.pRank 3 (⊤ : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X)) ≤ 2)

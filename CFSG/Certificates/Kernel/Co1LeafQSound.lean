@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Co1LeafQ
 public import CFSG.Certificates.Kernel.Co1LeafPSound
 import CFSG.Certificates.Kernel.VecKRegs
 public import Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem lqX_shift (r : ℕ → ℕ) (S : ℕ) : ∀ n,
   | n + 1 => by
     rw [lqX_succ, lqX_shift r S n, lqX_succ, Nat.testBit_shiftRight, Nat.add_comm 1 n]
     cases S.testBit (n + 1) <;> simp only [Bool.false_eq_true, ↓reduceIte]
-    exact lp_x3 _ _ _
+    exact Nat.xor_left_comm _ _ _
 
 theorem lqX_congr {r r' : ℕ → ℕ} {S : ℕ} : ∀ {n}, (∀ s < n, r s = r' s) → lqX r S n = lqX r' S n
   | 0, _ => rfl
@@ -84,12 +85,6 @@ theorem lq_imgQ (x : ℕ) : ∀ IM : List (List ℕ), imgQ IM x = IM.map fun L =
     change strictL (selK L x) (fun v => v :: imgQ IM x) = _
     exact lp_strictL _ _
 
-theorem lq_bit (S s : ℕ) : bit S s = S.testBit s := by
-  change Nat.beq (Nat.land (Nat.shiftRight S s) 1) 1 = _
-  rw [lp_bit0]
-  change (S >>> s).testBit 0 = _
-  rw [Nat.testBit_shiftRight, Nat.add_zero]
-
 variable {XB : ℕ → ℕ} {BT U : List ℕ}
 
 theorem lq_maskCodes (i S : ℕ) (cs : List ℕ) : ∀ n, sumU BT U (maskCodes i S cs n) =
@@ -98,7 +93,7 @@ theorem lq_maskCodes (i S : ℕ) (cs : List ℕ) : ∀ n, sumU BT U (maskCodes i
   | n + 1 => by
     change sumU BT U (Bool.rec (motive := fun _ => List ℕ) (maskCodes i S cs n)
       ((32 * i + n) :: maskCodes i S cs n) (bit S n)) = _
-    rw [lqX_succ, lq_bit]
+    rw [lqX_succ, F2W.bit_eq]
     cases S.testBit n <;> simp only [Bool.false_eq_true, ↓reduceIte]
     · exact lq_maskCodes i S cs n
     · change slotU BT U (32 * i + n) ^^^ sumU BT U (maskCodes i S cs n) = _
@@ -231,7 +226,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
   obtain ⟨hSL, h⟩ := lp_andB h
   obtain ⟨hcSL, h⟩ := lp_andB h
   obtain ⟨hUIT, hN⟩ := lp_andB h
-  have hBT' : BT.length < 33 := by rw [← lp_lenL]; exact Nat.le_of_ble_eq_true hBT
+  have hBT' : BT.length < 33 := by rw [← Co1Sub.lenL_eq_length]; exact Nat.le_of_ble_eq_true hBT
   obtain ⟨hEs, hTs, hCLs, hlv⟩ := lq_levelsQ Es Ms U Ts CLs 0 hlev
   have hlq := fun (j : ℕ) (hj : j < U.length) => by
     have := hlv j hj
@@ -271,7 +266,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
   have hslotU : ∀ c, slotU BT U c = vmF 24 (BT.getD (c % 32) 0) (U.getD (c / 32) 0) := by
     intro c
     change vmF 24 (getL 0 BT (c % 32)) (getL 0 U (c / 32)) = _
-    rw [lp_getL, lp_getL]
+    rw [Sporadic.Co1.Module.Odd.getL73, Sporadic.Co1.Module.Odd.getL73]
   have hsearch : ∀ k m j0 (Ps : List (List (List ℕ))), j0 + m = U.length →
       (List.range j0).map (fun j => imgQ (getLLP IMS j) (a k j)) ∈ Ps →
       (List.range U.length).map (fun j => imgQ (getLLP IMS j) (a k j)) ∈
@@ -303,7 +298,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
         refine lq_candsN_mem ?_ _ ?_
         · rw [← (ha k j0).2, (hF k).mem _ (hu24 j0 hj0)]
           exact hmem
-        · rw [lp_pw2, lp_lenL]
+        · rw [lp_pw2, Co1Sub.lenL_eq_length]
           exact (ha k j0).1
       · refine lq_passQ _ fun t ht => ?_
         rw [← hT] at ht
@@ -316,7 +311,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
           | nil => exact (lp_f0 (hF k)).symm
           | cons c cs ihc =>
             obtain ⟨hc1, hc2⟩ := hcs c List.mem_cons_self
-            have hc2' : c % 32 < BT.length := by rw [← lp_lenL]; exact hc2
+            have hc2' : c % 32 < BT.length := by rw [← Co1Sub.lenL_eq_length]; exact hc2
             change slotQ _ c ^^^ sumQ _ cs = F k (slotU BT U c ^^^ sumU BT U cs)
             rw [(hF k).add _ _ (lp_slotU_lt c) (lp_sumU_lt cs),
               ihc fun c' hc' => hcs c' (List.mem_cons_of_mem _ hc'), hslotU]
@@ -325,13 +320,13 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
               exact hc1
             change getL 0 (getLP ((List.range j0).map fun j => imgQ (getLLP IMS j) (a k j))
               (c / 32)) (c % 32) ^^^ _ = _
-            rw [lp_getL, lp_getLP, List.getD_eq_getElem _ _ hlen, List.getElem_map,
+            rw [Sporadic.Co1.Module.Odd.getL73, lp_getLP, List.getD_eq_getElem _ _ hlen, List.getElem_map,
               List.getElem_range, hCget k _ (by omega) _ hc2']
         have hsel : CFSG.KC.Co1Leaf.selK (imgQ (getLLP IMS j0) (a k j0)) (t.tail.headD 0) =
             F k (lqX (fun s => slotU BT U (32 * j0 + s)) (t.tail.headD 0) (lenL BT)) := by
-          rw [lq_selK_X, lq_f_X (hF k) fun s _ => lp_slotU_lt _, hClen k j0 hj0, ← lp_lenL]
+          rw [lq_selK_X, lq_f_X (hF k) fun s _ => lp_slotU_lt _, hClen k j0 hj0, ← Co1Sub.lenL_eq_length]
           refine lqX_congr fun s hs => ?_
-          rw [lp_lenL] at hs
+          rw [Co1Sub.lenL_eq_length] at hs
           rw [hCget k j0 hj0 s hs, hslotU]
           have e1 : (32 * j0 + s) % 32 = s := by omega
           have e2 : (32 * j0 + s) / 32 = j0 := by omega
@@ -344,7 +339,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
     intro k
     have := hsearch k U.length 0 [[]] (by omega) (by simp)
     rwa [List.drop_zero, List.drop_zero] at this
-  have hSLlen : SL.length = 24 := by rw [← lp_lenL]; exact Nat.eq_of_beq_eq_true hSL
+  have hSLlen : SL.length = 24 := by rw [← Co1Sub.lenL_eq_length]; exact Nat.eq_of_beq_eq_true hSL
   have hginj : Function.Injective fun k =>
       (List.range U.length).map (fun j => imgQ (getLLP IMS j) (a k j)) := by
     intro k k' hkk
@@ -365,7 +360,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
       have hmem : SL.getD r 0 ∈ SL := by
         rw [List.getD_eq_getElem _ _ hr']
         exact List.getElem_mem hr'
-      rw [← lp_lenL]
+      rw [← Co1Sub.lenL_eq_length]
       exact (lp_codesOK _ hcSL _ hmem).2
     refine hinj k k' fun x hx => ?_
     have e1 : CFSG.KC.Co1B.mulWK UIT (packU BT U SL) = CFSG.KC.Co1B.oneK :=

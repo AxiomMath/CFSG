@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section4H
 public import CFSG.Walter.ReeOrder.JT.Section4I
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +43,7 @@ theorem card_dvd_of_odd_of_psl24
     rw [← hH'card, Nat.card_congr e'.toEquiv, card_perm_four] at hodd
     exact absurd hodd (by decide)
   · exfalso
-    rw [← hH'card, Nat.card_congr e'.toEquiv, card_alternatingGroup_five] at hodd
+    rw [← hH'card, Nat.card_congr e'.toEquiv, card_alternatingGroup_fin_five] at hodd
     exact absurd hodd (by decide)
 
 section DirectProduct
@@ -76,7 +80,7 @@ theorem card_normalizer_T :
 theorem mem_Q_of_mem_normalizer_T
     {z : G} (hz : z ∈ Subgroup.normalizer (s.T : Set G))
     (hz6 : Nat.Coprime (orderOf z) 6) : z ∈ s.Q := by
-  have := centralizer_subgroupOf_normalizer_normal s.T
+  have := centralizer_normal_normalizer s.T
   have h3 := Subgroup.pow_index_mem
     ((Subgroup.centralizer (s.T : Set G)).subgroupOf (Subgroup.normalizer (s.T : Set G)))
     (⟨z, hz⟩ : Subgroup.normalizer (s.T : Set G))
@@ -143,7 +147,7 @@ theorem mem_Q_of_commute
     have hcop : Nat.Coprime (orderOf a) 3 :=
       Nat.Coprime.coprime_dvd_left hao (Nat.Coprime.coprime_dvd_right (by norm_num) hy6)
     have hN : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers a₀ : Set G) :=
-      (Subgroup.zpowers_le).mpr (mem_normalizer_zpowers_of_commute haμ)
+      (Subgroup.zpowers_le).mpr (normalizer_zpowers_of_commute haμ)
     have hdisj : Disjoint (Subgroup.zpowers a) (Subgroup.zpowers a₀) := by
       apply Subgroup.disjoint_of_coprime_natCard
       rw [Nat.card_zpowers, Nat.card_zpowers, hμ3]

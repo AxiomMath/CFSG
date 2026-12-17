@@ -44,12 +44,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -66,7 +64,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE6.Phi6Arith
 public import CFSG.RankThree.PartOne.KGD.D4QA1
@@ -76,19 +73,16 @@ public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Tor
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2183
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2217
-public import Certificates.Certificate7233Base
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.Sporadic.Schreier.J4SThreeDataInputs
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
 
 public section
 

@@ -30,7 +30,7 @@ theorem exists_ne_one_not_le_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     exact hcon ⟨a, ha, ha1, hnot⟩
   have : Fact p.Prime := ⟨hp⟩
   have hrank : p ^ 2 ≤ Nat.card D := by
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (isPGroup_of_isElemAbelian hD)
+    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hD)
     by_contra hlt
     push Not at hlt
     apply hDnc

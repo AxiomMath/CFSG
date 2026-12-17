@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineMovingAux
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -51,7 +52,7 @@ theorem nine_fourteen_of_not_le_centralizer {G : Type} [Group G] [Finite G]
       (NF914.eq_bot_of_normal_of_isPGroup_two ψ hψs hψk) hx hx2)
   have hW : E3.wClos V 0 T ≤ pCoreOf 2 N := E3.wClos_le_of_forall fun A hA => by
     obtain ⟨hAT, g, hAg, hm⟩ := E3.mem_gammaSet_iff.mp hA
-    have hel := isElemAbelian_conjSubgroup' hVe g
+    have hel := Quasithin.conjSubgroup_isElemAbelian hVe g
     obtain rfl : A = conjSubgroup V g := (E3.mQuot_eq_zero_iff hel.isPGroup hAg).mp hm
     intro a ha
     have haN : a ∈ N := hTN (hAT ha)

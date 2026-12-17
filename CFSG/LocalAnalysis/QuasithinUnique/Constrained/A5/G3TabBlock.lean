@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Delta5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankBlk
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -27,12 +28,6 @@ theorem index_pCore_eq_sixty (hL : IsAltType L 5) : (CFSG.pCore 2 ↥L).index = 
     Delta5.a5_card]
 
 omit [Finite G] in
-theorem card_blockQ_eq (L : Subgroup G) :
-    Nat.card ↥(blockQ L) = Nat.card ↥(CFSG.pCore 2 ↥L) := by
-  unfold blockQ pCoreOf
-  rw [Subgroup.card_map_of_injective L.subtype_injective]
-
-omit [Finite G] in
 theorem sixteen_dvd_card_blockU (hL : IsAltType L 5) : 16 ∣ Nat.card ↥(blockU L) := by
   obtain ⟨-, -, -, β, hβ, -, -⟩ := hL
   have h1 : Nat.card β.ker * Nat.card β.range = Nat.card ↥(blockU L) := by
@@ -47,7 +42,7 @@ omit [Finite G] in
 theorem sixteen_dvd_card_pCore (hs : IsShort2 L) (hL : IsAltType L 5) :
     16 ∣ Nat.card (CFSG.pCore 2 ↥L) := by
   have h1 : Nat.card ↥(blockU L) ∣ Nat.card ↥(blockQ L) :=
-    Subgroup.card_dvd_of_le (C1.blockU_le_blockQ hs)
+    Subgroup.card_dvd_of_le (H13.Ch4.G2Ru.blockU_le_blockQ hs)
   rw [card_blockQ_eq] at h1
   exact (sixteen_dvd_card_blockU hL).trans h1
 
@@ -98,12 +93,12 @@ theorem exists_subgroup_card_quot (hs : IsShort2 L) (hL : IsAltType L 5) (hLK : 
   have hQ2 : IsPGroup 2 ↥(Q'.map ρ) :=
     IsPGroup.of_surjective (CFSG.pCore_isPGroup (p := 2) (G := ↥L)) (ρ.subgroupMap Q')
       (MonoidHom.subgroupMap_surjective ρ Q')
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hs).trans (Setup.Campbell.blockQ_le_self L)
   set μ : ↥(blockU L) →* ↥K ⧸ Subgroup.center ↥K := ρ.comp (Subgroup.inclusion hUL) with hμ
   have hμQ : μ.range ≤ Q'.map ρ := by
     rintro _ ⟨u, rfl⟩
     refine ⟨Subgroup.inclusion hUL u, ?_, rfl⟩
-    exact (mem_pCore_iff_mem_pCoreOf _).mpr (C1.blockU_le_blockQ hs u.2)
+    exact (Quasithin.szN4_mem_pCore_iff _).mpr (H13.Ch4.G2Ru.blockU_le_blockQ hs u.2)
   obtain ⟨-, -, -, β, hβ, hβk, -⟩ := hL
   have hkerμ : μ.ker ≤ β.ker := by
     intro u hu
@@ -151,20 +146,20 @@ omit [Finite G] in
 theorem not_isSolvable_of_isAltType_five (hL : IsAltType L 5) : ¬ Group.IsSolvable ↥L := by
   obtain ⟨α, hα, -⟩ := hL
   intro h
-  exact not_solvable_alt5 (Group.isSolvable_of_surjective hα)
+  exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hα)
 
 theorem exists_blockU_K_alt5 (hs : IsShort2 L) (hL : IsAltType L 5) (hLK : L ≤ K) :
     ∃ Ub : Subgroup ↥K, Ub ≠ ⊥ ∧ IsElemAbelian 2 Ub ∧ 16 ≤ Nat.card Ub ∧
       L.subgroupOf K ≤ Subgroup.normalizer (Ub : Set ↥K) ∧
       ¬ Group.IsSolvable ↥(L.subgroupOf K) := by
-  have hUK : blockU L ≤ K := (Lin2.OddRank.blockU_le_L hs).trans hLK
+  have hUK : blockU L ≤ K := (Quasithin.s151v_blockU_le_L hs).trans hLK
   have hcard : Nat.card ((blockU L).subgroupOf K) = Nat.card ↥(blockU L) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUK).toEquiv
   have h16 : 16 ≤ Nat.card ((blockU L).subgroupOf K) := by
     rw [hcard]
     exact Nat.le_of_dvd Nat.card_pos (sixteen_dvd_card_blockU hL)
-  refine ⟨(blockU L).subgroupOf K, ?_, Lin2.OddRank.isElemAbelian_subgroupOf
-    (Lin2.OddRank.isElemAbelian_blockU hs), h16, Lin2.OddRank.subgroupOf_le_normalizer, ?_⟩
+  refine ⟨(blockU L).subgroupOf K, ?_, RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf
+    (AppC.isElemAbelian_blockU hs), h16, Lin2.OddRank.subgroupOf_le_normalizer, ?_⟩
   · intro hbot
     rw [hbot, Subgroup.card_bot] at h16
     omega

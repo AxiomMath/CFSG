@@ -156,10 +156,6 @@ theorem pm_comm (fr : Frame V L Γ d) {v u : MulAut V} (γ : Γ)
   simp only [MulAut.mul_apply] at this
   rw [this]
 
-theorem mem_fixV_zpowers {v : MulAut V} {w : V} :
-    w ∈ fixV (Subgroup.zpowers v) ↔ v w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_V (fr : Frame V L Γ d) : Nat.card V = 2 ^ d := by
   rw [Nat.card_congr fr.e.toEquiv]
   change Nat.card (Fin d → ZMod 2) = 2 ^ d
@@ -173,8 +169,8 @@ theorem card_fixV (fr : Frame V L Γ d) (v : MulAut V) :
       invFun := fun y => ⟨fr.e.symm (Multiplicative.ofAdd y.1), ?_⟩
       left_inv := fun w => ?_
       right_inv := fun y => ?_ }
-  · rw [pm_mulVec, mem_fixV_zpowers.mp w.2]
-  · rw [mem_fixV_zpowers]
+  · rw [pm_mulVec, Vol2.Ch10.SecB.KL7.mem_fixV_zp.mp w.2]
+  · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     apply fr.e.injective
     apply Multiplicative.toAdd.injective
     have h := pm_mulVec fr v (fr.e.symm (Multiplicative.ofAdd y.1))

@@ -14,10 +14,6 @@ open CFSG.KC.WCnt CertificateChecks.KernelSpor.M22Syl CertificateChecks.KernelLC
 
 set_option maxRecDepth 100000
 
-theorem k77a : wc (fun σ => ∀ y ∈ m22HexadL, σ y = y) I (fun x => Nat.beq x 0)
-    (fun _ x => Nat.beq x 1) (fun _ _ x => Nat.beq x 2) = 16 :=
-  Nat.eq_of_beq_eq_true (by quickRfl)
-
 theorem k77b : wc (fun σ => (∀ y ∈ m22HexadL, σ y = y) ∧ ¬ ∀ x, σ (σ x) = x) I
     (fun x => Nat.beq x 0) (fun _ x => Nat.beq x 1) (fun _ _ x => Nat.beq x 2) = 0 :=
   Nat.eq_of_beq_eq_true (by quickRfl)

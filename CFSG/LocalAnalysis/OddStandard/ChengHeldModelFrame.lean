@@ -128,16 +128,6 @@ theorem tmLt_pw {n : ℕ} {a : Tm} (ha : tmLt n a) (k : ℕ) : tmLt n (Tm.pw a k
   | zero => simp [Tm.pw, tmLt]
   | succ k ih => simp only [Tm.pw, tmLt]; exact ⟨ih, ha⟩
 
-theorem wprod_invRev {n : ℕ} (x : Fin n → E) (w : List (Fin n × Bool)) :
-    wprod x (FreeGroup.invRev w) = (wprod x w)⁻¹ := by
-  induction w with
-  | nil => simp [FreeGroup.invRev_empty]
-  | cons l w ih =>
-    rw [FreeGroup.invRev_cons, wprod_append, ih, wprod_cons]
-    cases l with
-    | mk i b =>
-      cases b <;> simp [FreeGroup.invRev, wprod, mul_inv_rev]
-
 theorem wprod_toWord (σ : ℕ → E) {τ : Tm} (hτ : tmLt 7 τ) :
     wprod (fun i : Fin 7 => σ i.val) τ.toWord = evalE σ τ := by
   induction τ with

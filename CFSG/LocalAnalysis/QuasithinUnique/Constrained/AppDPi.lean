@@ -120,7 +120,7 @@ theorem im_elemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 A) :
     obtain ⟨z, hz, rfl⟩ := (D.mem_im).1 hh
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hA hy hz)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA hy hz)
 
 
 open Classical in
@@ -247,5 +247,42 @@ theorem card_fix_set (s : Set G) (hs : s ⊆ S) :
         simp }
 
 end PiS
+
+end CFSG.QuasithinUnique.AppD
+
+end
+
+namespace CFSG.QuasithinUnique.AppD
+open CFSG.Open
+open CFSG.QuasithinUnique
+open Equiv
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem PiS.isElemAbelian_U {S U : Subgroup G} (D : PiS S U) : IsElemAbelian 2 U := by
+  rw [C5.isElemAbelian_two_iff]
+  have hw : ∀ w : evenWeight 5, w + w = 0 := by
+    intro w
+    refine Subtype.ext (funext fun i => ?_)
+    show w.1 i + w.1 i = 0
+    generalize w.1 i = a
+    revert a
+    decide
+  have hsq : ∀ a ∈ U, a ^ 2 = 1 := by
+    intro a ha
+    have : (⟨a, ha⟩ : ↥U) ^ 2 = 1 := by
+      apply D.β.injective
+      rw [map_pow, map_one, pow_two]
+      apply Multiplicative.toAdd.injective
+      simpa using hw (Multiplicative.toAdd (D.β ⟨a, ha⟩))
+    exact congrArg Subtype.val this
+  exact ⟨fun a ha b hb => by
+    have : (⟨a, ha⟩ : ↥U) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
+      apply D.β.injective
+      rw [map_mul, map_mul]
+      apply Multiplicative.toAdd.injective
+      simp only [toAdd_mul]
+      exact add_comm _ _
+    exact congrArg Subtype.val this, hsq⟩
 
 end CFSG.QuasithinUnique.AppD

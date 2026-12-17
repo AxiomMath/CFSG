@@ -343,7 +343,7 @@ theorem centralizer_structure [FiniteDimensional (ZMod 2) E] [IsSimpleGroup ↥�
   set θ : ↥𝓛 →* GL (Fin 3) (ZMod 2) := (FixedCodim.toGL β).comp σ with hθ
   have hθbij : Function.Bijective θ :=
     ((FixedCodim.toGL_injective β).comp (injective_resSub hKinv hfaithK)).bijective_of_nat_card_le
-      (by rw [FixedCodim.card_GL3, card_eq_of_mulEquiv eV])
+      (by rw [card_GL_three_two, card_eq_of_mulEquiv eV])
   set e₁ := MulEquiv.ofBijective θ hθbij with he₁
   let ρ₁ : Representation (ZMod 2) (GL (Fin 3) (ZMod 2)) E :=
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp (𝓛.subtype.comp e₁.symm.toMonoidHom)

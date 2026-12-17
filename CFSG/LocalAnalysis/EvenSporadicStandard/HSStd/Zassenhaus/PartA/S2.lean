@@ -18,7 +18,7 @@ omit [Finite G] in
 theorem conj_mem_sup_of_normalizer {E : Subgroup G} {t g : G}
     (hEt : ∀ e ∈ E, e * t = t * e) (hg : ∀ e ∈ E, g * e * g⁻¹ ∈ E) (hgt : g * t = t * g)
     {n : G} (hn : n ∈ zpowers t ⊔ E) : g * n * g⁻¹ ∈ zpowers t ⊔ E := by
-  obtain ⟨i, e, he, rfl⟩ := exists_zpow_mul_of_mem_sup hEt hn
+  obtain ⟨i, e, he, rfl⟩ := S5.exists_zpow_mul_of_mem_sup' hEt hn
   have h1 : g * t ^ i * g⁻¹ = t ^ i := by
     have : Commute g (t ^ i) := (show Commute g t from hgt).zpow_right i
     exact this.mul_inv_cancel
@@ -114,7 +114,7 @@ theorem s2 : StepS2 := by
     intro g hgy hgt
     have hg : g ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hgt
     rw [hb.inner, sup_comm] at hg
-    obtain ⟨n, l, hl, rfl⟩ := exists_zpow_mul_of_mem_sup
+    obtain ⟨n, l, hl, rfl⟩ := S5.exists_zpow_mul_of_mem_sup'
       (fun l hl => mem_centralizer_iff.1 hb.t_cent l hl) hg
     have hcn : Commute a.y (t ^ n) := (show Commute a.y t from hyt).zpow_right n
     have hcg : Commute a.y (t ^ n * l) := (mem_Cen.1 hgy).symm
@@ -124,7 +124,7 @@ theorem s2 : StepS2 := by
       rwa [e] at this
     have hlC : l ∈ L ⊓ Cen a.y := ⟨hl, mem_Cen.2 hcl.symm⟩
     rw [a.K₀_y] at hlC
-    obtain ⟨j, k, hk, rfl⟩ := exists_zpow_mul_of_mem_sup hKy hlC
+    obtain ⟨j, k, hk, rfl⟩ := S5.exists_zpow_mul_of_mem_sup' hKy hlC
     exact ⟨n, j, k, hk, rfl⟩
   have hcentX : centralizer ({tX} : Set ↥(Cen a.y)) = zpowers tX ⊔ (zpowers yX ⊔ K) := by
     apply le_antisymm

@@ -4,6 +4,8 @@ module
 public import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
 public import CFSG.Certificates.Kernel.MonsterB.BfsReplaySound
 public import CFSG.Certificates.Kernel.Co2InvS.BfsS
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -39,12 +41,12 @@ theorem leftEnum_eq (gens : Array (Array ℕ)) (cap : ℕ) :
   unfold leftEnum
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range']
-  rw [CFSG.KC.Co2InvS.forIn_id_eq_foldl (g := lOuter gens)]
+  rw [Bfs.forIn_yield (g := lOuter gens)]
   · rfl
   · intro h s
     unfold lOuter
     split
-    · rw [CFSG.KC.Co2InvS.forIn_id_eq_foldl (g := lInner gens s.1[h]! h)]
+    · rw [Bfs.forIn_yield (g := lInner gens s.1[h]! h)]
       · rfl
       · intro j t
         unfold lInner
@@ -68,7 +70,7 @@ theorem gF_keep {gens : Array (Array ℕ)} {h : ℕ} {s : ISt} (hs : h < s.1.siz
   dsimp only
   split
   · exact ⟨hs, rfl⟩
-  · exact ⟨by rw [Array.size_push]; omega, push_get_lt _ _ hs⟩
+  · exact ⟨by rw [Array.size_push]; omega, get!_push_lt _ _ hs⟩
 
 theorem lFold_eq {gens : Array (Array ℕ)} {x : Array ℕ} {h : ℕ} (l : List ℕ) :
     ∀ (s : ISt), h < s.1.size → s.1[h]! = x →
@@ -136,9 +138,9 @@ theorem lInv_step {T : Finset (Array ℕ)} (hT : ∀ x ∈ T, ∀ k < gens.size,
   dsimp only at hc' hx hrow hs'' hp'' ⊢
   refine ⟨hc', hs'', hp'', by rw [Array.size_push, hts], fun j hj => ?_⟩
   rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-  · rw [push_get_lt _ _ (by rw [hts]; exact hj)]
+  · rw [get!_push_lt _ _ (by rw [hts]; exact hj)]
     exact (hrows j hj).ext hx (by omega)
-  · rw [← hts, push_get_size, hts]
+  · rw [← hts, get!_push_eq, hts]
     exact hrow
 
 theorem leftEnum_replay (hN : L.size = N) (hL : 0 < N) (h0 : L[0]! = idA 2300)

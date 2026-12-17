@@ -10,20 +10,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F10.ONK
 
 open CFSG.ONSchreier CFSG.AGLEmbedding.ParabHub Subgroup
 
-theorem onT_le_onM :
-    onT ≤ onM := by
-  rw [onM_eq_centralizer_z]
-  intro t ht
-  have hz : onz ∈ CFSG.centerIn onT := by
-    rw [onT_centerIn]
-    exact mem_zpowers _
-  refine mem_inf.2 ⟨onT_le ht, mem_centralizer_iff.2 fun g hg => ?_⟩
-  rw [Set.mem_singleton_iff.1 hg]
-  exact (mem_centralizer_iff.1 (mem_inf.1 hz).2 t ht).symm
-
 theorem card_onT_subgroupOf_M :
     Nat.card (onT.subgroupOf onM) = 512 := by
-  rw [Nat.card_congr (subgroupOfEquivOfLe onT_le_onM).toEquiv, card_onT]
+  rw [Nat.card_congr (subgroupOfEquivOfLe PartTwo.Inputs1719.ONPar.onT_le_M).toEquiv, card_onT]
 
 theorem onQ_le_onT :
     onQ ≤ onT := by

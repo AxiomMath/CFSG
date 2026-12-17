@@ -39,15 +39,15 @@ theorem TreeSp44Data.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.ve
   have hL0 : Y.L 0 = conjSub g (X.L 0) := L_smul X Y h0
   have hL1 : Y.L 1 = conjSub g (X.L 1) := L_smul X Y h1
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [S_smul X Y h0 h1, card_conjSub]
+  · rw [S_smul X Y h0 h1, Loc442Q.card_conjSub_eq]
     exact d.card_S
-  · rw [Gi_smul X Y h0, Gi_smul X Y h1, ← conjSub_inf, card_conjSub]
+  · rw [Gi_smul X Y h0, Gi_smul X Y h1, ← conjSub_inf, Loc442Q.card_conjSub_eq]
     exact d.card_edge
   · rw [hL0, pCoreOf_conjSub]
     exact F7.isElemAbelian_conjSub d.elem_left
-  · rw [hL0, pCoreOf_conjSub, card_conjSub]
+  · rw [hL0, pCoreOf_conjSub, Loc442Q.card_conjSub_eq]
     exact d.card_left
-  · rw [hL0, centerOf_conjSub, card_conjSub]
+  · rw [hL0, centerOf_conjSub, Loc442Q.card_conjSub_eq]
     exact d.center_left
   · rw [hL0, centerOf_conjSub, pCoreOf_conjSub]
     exact (natSec_conjSub_iff (g := g)).mpr d.nat_left
@@ -55,15 +55,15 @@ theorem TreeSp44Data.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.ve
     exact congrArg (conjSub g) d.indec_left
   · rw [hL1, pCoreOf_conjSub]
     exact F7.isElemAbelian_conjSub d.elem_right
-  · rw [hL1, pCoreOf_conjSub, card_conjSub]
+  · rw [hL1, pCoreOf_conjSub, Loc442Q.card_conjSub_eq]
     exact d.card_right
-  · rw [hL1, centerOf_conjSub, card_conjSub]
+  · rw [hL1, centerOf_conjSub, Loc442Q.card_conjSub_eq]
     exact d.center_right
   · rw [hL1, centerOf_conjSub, pCoreOf_conjSub]
     exact (natSec_conjSub_iff (g := g)).mpr d.nat_right
   · rw [hL1, pCoreOf_conjSub, conjSub_commutator]
     exact congrArg (conjSub g) d.indec_right
-  · rw [hL0, hL1, pCoreOf_conjSub, pCoreOf_conjSub, ← conjSub_inf, card_conjSub]
+  · rw [hL0, hL1, pCoreOf_conjSub, pCoreOf_conjSub, ← conjSub_inf, Loc442Q.card_conjSub_eq]
     exact d.card_inf
 
 theorem TreeSp44Data.congr {X Y : Setup Γ G} (h0 : X.vert 0 = Y.vert 0)
@@ -96,9 +96,9 @@ theorem TreeG24Data.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.ver
   have hL0 : Y.L 0 = conjSub g (X.L 0) := L_smul X Y h0
   have hL1 : Y.L 1 = conjSub g (X.L 1) := L_smul X Y h1
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [S_smul X Y h0 h1, card_conjSub]
+  · rw [S_smul X Y h0 h1, Loc442Q.card_conjSub_eq]
     exact d.card_S
-  · rw [Gi_smul X Y h0, Gi_smul X Y h1, ← conjSub_inf, card_conjSub]
+  · rw [Gi_smul X Y h0, Gi_smul X Y h1, ← conjSub_inf, Loc442Q.card_conjSub_eq]
     exact d.card_edge
   · rw [hL0, pCoreOf_conjSub]
     exact isSpecialPow_conjSub d.special_left
@@ -106,11 +106,11 @@ theorem TreeG24Data.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.ver
     exact congrArg (conjSub g) d.center_left
   · rw [hL0, pCoreOf_conjSub, conjSub_commutator]
     exact congrArg (conjSub g) d.indec_left
-  · rw [hL1, pCoreOf_conjSub, card_conjSub]
+  · rw [hL1, pCoreOf_conjSub, Loc442Q.card_conjSub_eq]
     exact d.card_right
   · rw [hL1, pCoreOf_conjSub]
     exact isSpecialPGroup_conjSub d.special_right
-  · rw [hL1, pCoreOf_conjSub, centerOf_conjSub, card_conjSub]
+  · rw [hL1, pCoreOf_conjSub, centerOf_conjSub, Loc442Q.card_conjSub_eq]
     exact d.card_center_right
   · rw [hL1, pCoreOf_conjSub, centerOf_conjSub, ← conjSub_bot]
     exact (natSec_conjSub_iff (g := g)).mpr d.natZ_right
@@ -120,13 +120,13 @@ theorem TreeG24Data.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.ver
       exact conjSub_mono g hZW
     · rw [hL1, pCoreOf_conjSub]
       exact conjSub_mono g hWQ
-    · rw [card_conjSub]
+    · rw [Loc442Q.card_conjSub_eq]
       exact hcard
     · rw [hL1, conjSub_commutator, pCoreOf_conjSub, centerOf_conjSub]
       exact conjSub_mono g hcomm
     · rw [hL1, pCoreOf_conjSub]
       exact (natSec_conjSub_iff (g := g)).mpr hnat
-  · rw [hL0, hL1, pCoreOf_conjSub, pCoreOf_conjSub, ← conjSub_inf, card_conjSub]
+  · rw [hL0, hL1, pCoreOf_conjSub, pCoreOf_conjSub, ← conjSub_inf, Loc442Q.card_conjSub_eq]
     exact d.card_inf
 
 theorem TreeG24Extra.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.vert 0)
@@ -173,7 +173,7 @@ theorem TreeG24Extra.smul {X Y : Setup Γ G} (g : G) (h0 : g • X.vert 0 = Y.ve
       exact conjSub_mono g hZE
     · rw [hQ0]
       exact conjSub_mono g hEQ
-    · rw [hC0, CFSG.Quasithin.F9.relIndex_conjSub]
+    · rw [hC0, F6.GoldAmLab6.relIndex_conjSub_eq]
       exact hrel
     · rw [hL0]
       exact conjSub_le_normalizer hnorm

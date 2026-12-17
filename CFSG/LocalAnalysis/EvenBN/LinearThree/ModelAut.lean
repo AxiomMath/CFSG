@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sylow
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -245,7 +250,7 @@ theorem exists_perfect_of_isSimpleGroup {X L : Subgroup W} {t : W} (htX : t ∉ 
     orderOf_eq_prime hx2 hx1⟩
   have hxL : x ∈ centralizer (L : Set W) := mem_centralizer_iff.2 fun l hl =>
     congrArg Subtype.val (hcomm ⟨l, hl⟩ ⟨x, hx⟩)
-  rcases eq_one_or_eq_of_mem_zpowers ht2 (hC ⟨hLt hx, hxL⟩) with h | h
+  rcases mem_zpowers_of_sq ht2 (hC ⟨hLt hx, hxL⟩) with h | h
   · exact hx1 h
   · exact htX (h ▸ hLX hx)
 
@@ -317,7 +322,7 @@ theorem exists_perfect_dualAut {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have := isSimpleGroup_SL2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have hsimple : IsSimpleGroup (O.map (conjAut 3 K)) :=
     ((MulEquiv.subgroupCongr hNO).symm.trans
       ((MonoidHom.ofInjective hinj).symm.trans eSL)).isSimpleGroup
@@ -373,7 +378,7 @@ theorem exists_perfect_inner_of_not_mem {m : ℕ} (hm : 3 ≤ m) (hK : Nat.card 
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK
   set X := (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range
   have hXn : X.Normal := ⟨fun _ ⟨x, hx⟩ w =>
-    ⟨w x, by rw [← hx, SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj]⟩⟩
+    ⟨w x, by rw [← hx, Fischer.mul_conj_mul_inv]⟩⟩
   have hconj : ∀ {t' w t₀ : MulAut (projectiveSL 3 K)}, t' ∉ X → t' ^ 2 = 1 →
       t' = w * t₀ * w⁻¹ → t₀ ∉ X ∧ t₀ ^ 2 = 1 := by
     intro t' w t₀ h1 h2 h
@@ -438,7 +443,7 @@ theorem exists_perfect_of_not_mem_range {f : ℕ} (hf : 3 ≤ f) (hK : Nat.card 
     map_comap_eq_self hLX
   refine ⟨D, fun a ha => hinj ?_, map_injective hinj ?_, ?_⟩
   · have h := mem_centralizer_singleton_iff.mp (hLy ha)
-    rw [← SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj, ← h, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h, mul_inv_cancel_right]
   · rw [map_commutator, hDL, hLp]
   · obtain ⟨c', rfl⟩ := hLX hcL
     exact ⟨c', hcL, by rw [← orderOf_injective _ hinj, hc2]⟩
@@ -735,7 +740,7 @@ theorem conj_mul_not_mem_range {G : Type*} [Group G] {x : MulAut G}
     τ * x * τ⁻¹ ∉ (MulAut.conj : G →* MulAut G).range := by
   rintro ⟨g, hg⟩
   refine hxi ⟨τ⁻¹ g, ?_⟩
-  rw [CFSG.ComponentClassification.RankTwoL3Even.conj_map_eq, hg]
+  rw [conj_apply_eq, hg]
   group
 
 omit [Finite K] in
@@ -836,11 +841,6 @@ theorem relIndex_semilinearAutGroup_le (E : Subgroup (MulAut (projectiveSL 3 K))
   rw [Subgroup.relIndex_top_right]
   exact Subgroup.index_ne_zero_of_finite
 
-theorem relIndex_ker_eq {G Q : Type*} [Group G] [Group Q] (φ : G →* Q) (H : Subgroup G) :
-    φ.ker.relIndex H = Nat.card (H.map φ) := by
-  rw [Subgroup.relIndex, ← MonoidHom.ker_domRestrict, Subgroup.index_ker,
-    MonoidHom.domRestrict_range]
-
 theorem card_le_two_of_isCyclic {Q : Type*} [Group Q] [IsCyclic Q] (H : Subgroup Q)
     (hH : ∀ y ∈ H, y ^ 2 = 1) : Nat.card H ≤ 2 := by
   have h1 : Monoid.exponent H ∣ 2 :=
@@ -890,7 +890,7 @@ theorem card_le_of_not_le_range {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ 
     {E : Subgroup (MulAut (projectiveSL 3 K))} (hE : CFSG.Open.IsElemAbelian 2 E)
     (hout : ¬ E ≤ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range) :
     Nat.card E ≤ 4 * Nat.card K := by
-  obtain ⟨x, hxE, hxI⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+  obtain ⟨x, hxE, hxI⟩ := not_le_iff_exists_mem_notMem.1 hout
   set F := E.comap (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K))
   have hinj := CFSG.ComponentClassification.RankTwoL3Even.conj_injective_projectiveSL (F := K)
   have hF2 : ∀ a ∈ F, a ^ 2 = 1 := fun a ha => hinj (by rw [map_pow, hE.2 _ ha, map_one])
@@ -899,7 +899,7 @@ theorem card_le_of_not_le_range {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ 
     apply hinj
     have hc : x * MulAut.conj a = MulAut.conj a * x :=
       congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hxE⟩ ⟨MulAut.conj a, ha⟩)
-    rw [CFSG.ComponentClassification.RankTwoL3Even.conj_map_eq, hc, mul_inv_cancel_right]
+    rw [conj_apply_eq, hc, mul_inv_cancel_right]
   have hcard : Nat.card ↥(E ⊓ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range)
       = Nat.card F := by
     rw [inf_comm, ← Subgroup.map_comap_eq, Subgroup.card_map_of_injective hinj]
@@ -957,7 +957,7 @@ theorem exists_conj_eq_mul_conj_of_not_mem_range {f : ℕ} (hf : 1 ≤ f) (hK : 
   have hy' : y * y = 1 := by rw [← sq, hy]
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy'
   have hconj : ∀ w : projectiveSL 3 K, MulAut.conj (y w) = y * MulAut.conj w * y⁻¹ := fun w =>
-    (SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj y w).symm
+    (Fischer.mul_conj_mul_inv y w).symm
   have hyp : y p = p⁻¹ := by
     apply hinj
     rw [hconj, map_inv, eq_inv_iff_mul_eq_one, hyinv, ← hp, sq]

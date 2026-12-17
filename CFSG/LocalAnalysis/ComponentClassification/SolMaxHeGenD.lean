@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenT
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenC
 public import CFSG.Sporadic.HeldB.OuterFixedCore
 public import CFSG.Sporadic.HeldB.InnerClass
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -23,14 +25,6 @@ theorem map_layerOfFixed_heConjR
   apply map_layerIn_eq heP.subtype_injective
   rw [signalizerFixedSubgroup_eq_fixedSubgroup]
   exact map_fixedSubgroup_heConjR x
-
-theorem not_isPerfect_alternating_four : ¬ Group.IsPerfect (alternatingGroup (Fin 4)) := by
-  intro h
-  have h1 := alternatingGroup.kleinFour_eq_commutator (α := Fin 4) (by simp)
-  rw [Group.isPerfect_def.1 h] at h1
-  have h2 := alternatingGroup.kleinFour_card_of_card_eq_four (α := Fin 4) (by simp)
-  rw [h1, Subgroup.card_top, alternatingGroup.card_of_card_eq_four (by simp)] at h2
-  norm_num at h2
 
 theorem card_layer_cases {X : Type*} [Group X] {L : Subgroup X} {m : ℕ} (hm : 4 ≤ m)
     (hperf : ⁅L, L⁆ = L)
@@ -59,10 +53,6 @@ theorem card_layer_cases {X : Type*} [Group X] {L : Subgroup X} {m : ℕ} (hm : 
       rfl
     rw [Nat.card_congr q.toEquiv, h3, h7] at h1
     rw [h1]
-
-theorem five_dvd_factorial_div_two {m : ℕ} (hm : 5 ≤ m) : 5 ∣ m.factorial / 2 :=
-  Nat.dvd_div_of_mul_dvd ((show 5 * 2 ∣ Nat.factorial 5 by decide).trans
-    (Nat.factorial_dvd_factorial hm))
 
 theorem four_le_of_card {m : ℕ} (D : Finset (Fin m)) (hD : D.card = 4) : 4 ≤ m := by
   simpa [hD] using D.card_le_univ

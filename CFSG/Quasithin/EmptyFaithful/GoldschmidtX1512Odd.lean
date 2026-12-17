@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Bar
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_kerIn {T H P C : Subgroup G} (hmp : MinParabolic H T P) (hCH : C ≤ H)
     (hCn : H ≤ Subgroup.normalizer (C : Set G)) (hK : ¬ oTwoUpper H ≤ C) : C ≤ kerIn P H := by
   have hK' : ¬ twoResidual H ≤ C := by
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     exact hK
   exact hmp.le_kerIn_of_not_twoResidual_le hCH hCn hK'
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFOmNorm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFOmFrame2
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -70,7 +72,7 @@ private lemma frameW_single_mem {K M U V : Type} [Field K] [Field M] [Algebra K 
     Φ (Pi.single i 1, 0) ∈ frameW g := by
   classical
   have hcube : a i ^ 2 + a i + 1 = 0 :=
-    QTwoFrameTorus.frame_sq_add_add_one_eq_zero (ha3 i) hai
+    kds_quad (ha3 i) hai
   let s : Fin n → M := Pi.single i (1 : M)
   have hfun : (fun j => a j * (a j * s j) + a j * s j + s j) = 0 := by
     funext j
@@ -195,7 +197,7 @@ private lemma frame_coeff_ne_one {K M U V : Type} [Field K] [Finite K] [CharP K 
       · exact h
     have h' : ⁅N, L⁆ = ⊥ := by rwa [Subgroup.commutator_comm]
     exact (Subgroup.commutator_eq_bot_iff_le_centralizer).mp h'
-  obtain ⟨ζ, hζ3, hζ1⟩ := QTwoFrameTorus.frame_exists_pow_three_eq_one_ne_one hM
+  obtain ⟨ζ, hζ3, hζ1⟩ := exists_cubeRoot hM
   let b : Fin n → M := Function.update (fun _ => 1) j ζ
   have hb3 : ∀ i, b i ^ 3 = 1 := by
     intro i

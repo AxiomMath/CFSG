@@ -71,11 +71,11 @@ theorem exists_isPComponent_of_odd_quotient {G : Type*} [Group G] [Finite G] {O 
     · exact Subgroup.mem_map_of_mem π hxJ
     · obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hj)
       exact ⟨k, by rw [Subgroup.orderOf_mk]; exact hk⟩
-  · obtain ⟨q₁⟩ := nonempty_quotPPrimeCore_equiv
+  · obtain ⟨q₁⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr
       (J₀.equivMapOfInjective H.subtype H.subtype_injective).symm
     obtain ⟨q₂, -⟩ := hiso' J₀ hJ₀
-    obtain ⟨q₃⟩ := nonempty_quotPPrimeCore_equiv (MulEquiv.subgroupCongr hJ₀map)
-    obtain ⟨q₄⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hKH)
+    obtain ⟨q₃⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (MulEquiv.subgroupCongr hJ₀map)
+    obtain ⟨q₄⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hKH)
     obtain ⟨q₅, -⟩ := hiso J hJ
     exact ⟨q₁.trans (q₂.trans (q₃.trans (q₄.trans q₅.symm)))⟩
 
@@ -113,9 +113,9 @@ theorem exists_isPComponent_inf_of_covered {X : Type*} [Group X] [Finite X]
     obtain ⟨j, hj⟩ := hx2
     exact ⟨⟨x, hJC hxJ⟩, h4 ⟨x, hJC hxJ⟩ (Subgroup.mem_inf.2 ⟨hxJ, hxH⟩)
       ⟨j, Subtype.ext (by simpa using hj)⟩, rfl⟩
-  · obtain ⟨q₁⟩ := nonempty_quotPPrimeCore_equiv
+  · obtain ⟨q₁⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr
       (J₁.equivMapOfInjective C.subtype C.subtype_injective).symm
-    obtain ⟨q₂⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hJC)
+    obtain ⟨q₂⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hJC)
     exact ⟨q₁.trans (h5.some.trans q₂)⟩
 
 end CFSG.OddStandard.Solomon75

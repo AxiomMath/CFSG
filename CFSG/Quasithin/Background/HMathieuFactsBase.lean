@@ -27,9 +27,7 @@ public import CFSG.Quasithin.Background.HMathieuCodeCentInputs
 public import CFSG.Quasithin.Background.HMathieuCodeMask
 public import CFSG.Quasithin.Background.HMathieuNorm
 public import CFSG.Quasithin.Background.HMathieuCodeInvInputs
-public import CFSG.Quasithin.Background.HMathieuSyl22
 public import CFSG.Quasithin.Background.HMathieuSyl23
-public import CFSG.Quasithin.Background.HMathieuSyl24
 public import CFSG.Quasithin.Background.HMathieuSyl22Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuPred
@@ -39,8 +37,6 @@ public import CFSG.Quasithin.Background.HMathieuAvoid
 public import CFSG.Quasithin.Background.HMathieuEnumAll
 public import CFSG.Quasithin.Background.HMathieuFacts24Inputs
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
-public import CFSG.Quasithin.Background.HMathieuSyl24GreedyBase
-public import CFSG.Quasithin.Background.HMathieuSyl24Odd
 public import CFSG.Quasithin.Background.HMathieuNormInputs
 public import CFSG.Quasithin.Background.HMathieuCent
 public import CFSG.Monster.B.TwoA.Base.M22
@@ -53,6 +49,8 @@ public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.M24
 public import Certificates.Certificate7071
 public import Certificates.Certificate7074
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 @[expose] public section
 
@@ -93,7 +91,7 @@ theorem inv_model {n : ℕ} {K P : Type*} [Group K] [Finite K] [Group P] [Finite
   have hX : ∀ m < 2 ^ n,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers t) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (t (e'.symm (toW n m))) = toW n (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact s m hm]
     have h2 : t (e'.symm (toW n m)) = e'.symm (toW n (act s m)) := by
@@ -138,7 +136,7 @@ theorem exists_inv_of_arr_gen {n : ℕ} {Γ : Subgroup (Equiv.Perm (Fin 24))}
       rfl
     exact (orderOf_injective _ (congrHom_injective e) t).symm.trans
       ((congrArg orderOf hte).trans ((orderOf_injective _ hψ _).trans h1))
-  · rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+  · rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e (t (e.symm (toW n m))) = toW n (act a m) := by
       rw [apply_of_congrHom_eq hte, MulEquiv.apply_symm_apply]
       exact hact ⟨σ, hσ⟩ a hσa m
@@ -160,7 +158,7 @@ theorem mParam_eq_of [Finite V] (hLM : IsOver L M) {b : ℕ} {t : MulAut V} (htL
     (ht : orderOf t = 2) (hb : rkIdx (fixV (Subgroup.zpowers t)) = b)
     (hall : ∀ s ∈ M, orderOf s = 2 → b ≤ rkIdx (fixV (Subgroup.zpowers s))) :
     E3.mParam M = b := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have htM : t ∈ M := hLM.1 htL
   unfold E3.mParam
   have hev : Even (Nat.card M) := by
@@ -174,7 +172,7 @@ theorem mParam_eq_of [Finite V] (hLM : IsOver L M) {b : ℕ} {t : MulAut V} (htL
 theorem le_mParam_of [Finite V] {b : ℕ} (hV : b ≤ rk V)
     (hall : ∀ s ∈ M, orderOf s = 2 → b ≤ rkIdx (fixV (Subgroup.zpowers s))) :
     b ≤ E3.mParam M := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   unfold E3.mParam
   split_ifs with hev
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -226,14 +224,14 @@ theorem stmtH13Card : StmtH13Card := by
     · exact cocode23_card h
     · exact code23_card h
   · rcases h with h | h
-    · exact cocode22_card h
+    · exact card_of_cocode22 h
     · exact code22_card h
 
 theorem pRank_le_of_card_le [Finite V] {M : Subgroup (MulAut V)} {b : ℕ}
     (h : ∀ A : Subgroup (MulAut V), A ≤ M → IsElemAbelian2 A → ∀ k, Nat.card A = 2 ^ k → k ≤ b) :
     CFSG.Open.pRank 2 M ≤ b := by
-  have : Finite (MulAut V) := finite_mulAut V
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank M
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness M
   exact h E hEM (isElemAbelian2_iff.2 hE) _ hEc
 
 end CFSG.Quasithin.H.Mathieu

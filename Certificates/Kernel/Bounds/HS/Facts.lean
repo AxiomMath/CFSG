@@ -28,7 +28,7 @@ theorem runLab_append (WT LB LETs : Nat → Nat) (Hs : Nat) :
     change strictN (HSK.labChunk WT LB LETs Hs C x) (HSK.runLab WT LB LETs Hs (List.append l1 l2)) =
       HSK.runLab WT LB LETs Hs l2
         (strictN (HSK.labChunk WT LB LETs Hs C x) (HSK.runLab WT LB LETs Hs l1))
-    rw [strictN_eq, strictN_eq, runLab_append WT LB LETs Hs l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, runLab_append WT LB LETs Hs l1 l2]
 
 open CFSG.KC.LceSeg in
 theorem Tfacts : Nat.beq (runFacts CFSG.KD.HSKT.blk CFSG.KD.HSKT.selWT CFSG.KD.HSKT.INV

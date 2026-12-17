@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section172K
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,7 +47,7 @@ theorem ZDSetup.odd_card_D0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : Con
   obtain ⟨g, hg⟩ := isConj_iff.mp (S.isConj_u_tu h166 c hB)
   have h1 := Sec172.mem_cenHull_conj S.invariant g⁻¹ (Subgroup.mem_inf.mp hy).2
   rw [show g⁻¹ * (c.t * c.u) * g⁻¹⁻¹ = c.u by rw [← hg]; group] at h1
-  have h2 : orderOf (g⁻¹ * (y' : X) * g⁻¹⁻¹) = 2 := orderOf_conj_eq hy2 g⁻¹
+  have h2 : orderOf (g⁻¹ * (y' : X) * g⁻¹⁻¹) = 2 := orderOf_conj_two hy2 g⁻¹
   have h3 := hB.invol _ h1 h2
   have h4 : (y' : X) ∈ Z := by
     have h5 := S.invariant.2 _ h3 g⁻¹
@@ -61,7 +63,7 @@ theorem ZDSetup.omegaFix_eq_pair (S : ZDSetup X Z M) (h167 : Lemma167Stmt Z M) (
   have hMβ : M ≠ conjugate M c.t := by
     intro h
     apply c.htM
-    have := conjugate_eq_iff_mem_normalizer.mp h.symm
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h.symm
     rwa [S.prodDisc.normalizer_eq_self] at this
   have hYM : Y ≤ M := hYD.trans inf_le_left
   have hYβ : Y ≤ conjugate M c.t := hYD.trans inf_le_right
@@ -132,7 +134,7 @@ theorem ZDSetup.normalizer_pair_le (S : ZDSetup X Z M) (c : Conf16 Z M) {Y : Sub
   have hMβ : M ≠ conjugate M c.t := by
     intro h
     apply c.htM
-    have := conjugate_eq_iff_mem_normalizer.mp h.symm
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h.symm
     rwa [S.prodDisc.normalizer_eq_self] at this
   have hM : conjugate M g ∈ ({M, conjugate M c.t} : Set (Subgroup X)) := by
     rw [← hΩ]
@@ -147,26 +149,18 @@ theorem ZDSetup.normalizer_pair_le (S : ZDSetup X Z M) (c : Conf16 Z M) {Y : Sub
     left
     have hgM : g ∈ M := (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp hM
     rcases hβ with hβ | hβ
-    · exact absurd (conjugate_injective g (hM.trans hβ.symm)) hMβ
+    · exact absurd (OddStandard.SmallF3.Omega.s888_conjugate_injective g (hM.trans hβ.symm)) hMβ
     · exact Subgroup.mem_inf.mpr ⟨hgM, (S.prodDisc.conjugate_eq_iff_mem hβΩ).mp hβ⟩
   ·
     right
     rcases hβ with hβ | hβ
     · have h1 : conjugate M (g * c.t⁻¹) = M := by
-        rw [← conjugate_conjugate, hM, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hM, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       have h2 : conjugate (conjugate M c.t) (g * c.t⁻¹) = conjugate M c.t := by
-        rw [← conjugate_conjugate, hβ, hti]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hβ, hti]
       exact Subgroup.mem_inf.mpr ⟨(S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp h1,
         (S.prodDisc.conjugate_eq_iff_mem hβΩ).mp h2⟩
-    · exact absurd (conjugate_injective g (hM.trans hβ.symm)) hMβ
-
-omit [Finite X] in
-theorem Sec172.eq_one_of_sq {a : X} (h : a * a = 1) (hodd : Odd (orderOf a)) : a = 1 := by
-  have h1 : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [pow_two])
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h2 | h2
-  · exact orderOf_eq_one_iff.mp h2
-  · rw [h2] at hodd
-    exact absurd hodd (by decide)
+    · exact absurd (OddStandard.SmallF3.Omega.s888_conjugate_injective g (hM.trans hβ.symm)) hMβ
 
 theorem Sec172.t_mem_cenHull (c : Conf16 Z M) : c.t ∈ cenHull Z (c.t * c.u) := by
   refine Subgroup.subset_closure ⟨c.ht, ?_⟩
@@ -208,7 +202,7 @@ theorem ZDSetup.exists_D0_not_comm
   set a : X := x⁻¹ * (c.t * x * c.t⁻¹) with ha
   have haK : a ∈ kGrp M c.t := (kGrp M c.t).mul_mem ((kGrp M c.t).inv_mem hxK)
     ((Subgroup.mem_normalizer_iff.mp htK x).mp hxK)
-  have haD : a ∈ c.D := Sec172.kGrp_le_D S.invariant c.ht haK
+  have haD : a ∈ c.D := Sec164.kGrp_le_D S.invariant c.ht haK
   have hcomm_tw : c.t * (c.t * c.u) = (c.t * c.u) * c.t := by
     calc c.t * (c.t * c.u) = c.t * (c.u * c.t) := by rw [c.t_mul_u_comm]
       _ = (c.t * c.u) * c.t := by group
@@ -253,7 +247,7 @@ theorem ZDSetup.exists_D0_not_comm
     calc a * a = x⁻¹ * (x * (a * a)) := by group
       _ = x⁻¹ * x := by rw [← hx2]
       _ = 1 := by group
-  have ha1 : a = 1 := Sec172.eq_one_of_sq haa haodd
+  have ha1 : a = 1 := eq_one_of_mul_self_of_odd_orderOf haa haodd
   apply hxt
   have : c.t * x * c.t⁻¹ = x := by rw [hx', ha1, mul_one]
   calc x * c.t = (c.t * x * c.t⁻¹) * c.t := by rw [this]
@@ -278,7 +272,7 @@ theorem ZDSetup.lemma172_cdef
   have hodd := S.odd_card_D0 h166 c hB
   have htD : c.t ∈ normalizer (c.D : Set X) := mem_normalizer_inf_conjugate ht2
   have htD0 : c.t ∈ normalizer ((c.D ⊓ cenHull Z (c.t * c.u) : Subgroup X) : Set X) :=
-    mem_normalizer_inf_of_mem_normalizer htD (Sec172.t_mem_normalizer_cenHull S c)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htD (Sec172.t_mem_normalizer_cenHull S c)
   obtain ⟨a, haD0, hat⟩ := S.exists_D0_not_comm h121 h161 c hzu
   have hnc : ¬ ∀ y ∈ c.D ⊓ cenHull Z (c.t * c.u), y * c.t = c.t * y := fun h => hat (h a haD0)
   have he := S.omegaFix_eq_pair h167 c inf_le_left hodd htD0 hnc
@@ -287,7 +281,7 @@ theorem ZDSetup.lemma172_cdef
     intro h
     have hle := Subgroup.relIndex_eq_one.mp h
     obtain ⟨x, hxK, hxtu, hxt⟩ := S.exists_not_comm_of_tu h121 h161 c hzu
-    have hxD : x ∈ c.D := Sec172.kGrp_le_D S.invariant c.ht hxK
+    have hxD : x ∈ c.D := Sec164.kGrp_le_D S.invariant c.ht hxK
     have hx1 : x ∈ c.D ⊓ centralizer ({c.t * c.u} : Set X) :=
       Subgroup.mem_inf.mpr ⟨hxD, Subgroup.mem_centralizer_singleton_iff.mpr hxtu⟩
     have hxc := (Subgroup.mem_inf.mp (hle hx1)).2

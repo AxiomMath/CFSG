@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQRigidWMCore
 public import CFSG.Quasithin.H13.NQRigidWMTransport
 public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.H13.NQBlockOriginalSupplements
+import CFSG.Shared.Quasithin.H13.NQSetupDefs
 
 public section
 
@@ -19,10 +20,6 @@ open scoped IsMulCommutative commutatorElement
 section Internal
 
 variable {G : Type} [Group G]
-
-theorem commV_autOn_map {L W : Subgroup G} [IsMulCommutative ↥W]
-    (hLW : L ≤ normalizer (W : Set G)) : (commV (autOn L W)).map W.subtype = ⁅W, L⁆ :=
-  CFSG.Quasithin.AutOn.map_commV_autOn_eq hLW
 
 @[expose] noncomputable def internalDatum {L M W : Subgroup G} [IsMulCommutative ↥W]
     (hLW : L ≤ normalizer (W : Set G))
@@ -90,7 +87,7 @@ theorem autOn_qtnqVc_data (h : QTNQ T L M) :
   have hTL : T ≤ normalizer (L : Set G) := h.eq_normalizer ▸ h.t_le
   obtain ⟨R, hR⟩ := NQBlock.exists_originalCentralizer hTL
   obtain ⟨-, -, ⟨s, hsP, hs5, ⟨e0⟩⟩, -⟩ := NQBlock.original_common_residual h hR
-  have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans (qtnqVc_isTwoReducedIn M).2.1
+  have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans (NQCore.isTwoReducedIn_qtnqVc M).2.1
   set eS : ↥(autOn L (qtnqVc M)) ≃* projectiveSL 2 (ZMod s) :=
     (radQuotEquivAutOn hLW h.centralizer_eq_radical).symm.trans e0 with heS
   have hsim : IsSimpleGroup (projectiveSL 2 (ZMod s)) := isSimpleGroup_projectiveSL_two_zmod hs5
@@ -112,7 +109,7 @@ theorem autOn_qtnqVc_data (h : QTNQ T L M) :
     have h4 : 25 ≤ s ^ 2 := by nlinarith
     omega
   have hnab := exists_noncomm_of_isSimpleGroup hsP.out hdvd hne
-  exact ⟨s, hsP.out, hs5, hsimp, hcard, isQuasisimple_of_simple_nonab hnab⟩
+  exact ⟨s, hsP.out, hs5, hsimp, hcard, LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab⟩
 
 theorem b56_qtnq (h56 : AsB56) (h : QTNQ T L M)
     (hJ : ⁅L, (CFSG.elemThompson T 2).map T.subtype⁆ = L) :
@@ -125,7 +122,7 @@ theorem b56_qtnq (h56 : AsB56) (h : QTNQ T L M)
       (B56Case1 (ffJ (autOn M (qtnqVc M))) ∨ B56Case2 (ffJ (autOn M (qtnqVc M))) ∨
         B56Case3 (ffJ (autOn M (qtnqVc M))) ∨ B56Case4 (ffJ (autOn M (qtnqVc M))) ∨
         B56Case5 (ffJ (autOn M (qtnqVc M)))) := by
-  have hred := qtnqVc_isTwoReducedIn M
+  have hred := NQCore.isTwoReducedIn_qtnqVc M
   have hTL : T ≤ normalizer (L : Set G) := h.eq_normalizer ▸ h.t_le
   have hML : M ≤ normalizer (L : Set G) := h.eq_normalizer.le
   have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans hred.2.1
@@ -133,7 +130,7 @@ theorem b56_qtnq (h56 : AsB56) (h : QTNQ T L M)
   have hJ' : L = ⁅L, thompsonJ T⁆ := by
     rw [← elemThompson_map_subtype_eq_thompsonJ, hJ]
   obtain ⟨A, -, hA, hLA⟩ :=
-    exists_offender_of_thompson (isSylowTwoOf_qtnq h) hTL hred hLW hsimp hJ'
+    AutOn.exists_isFFStarOffender_moving (isSylowTwoOf_qtnq h) hTL hred hLW hsimp hJ'
   obtain ⟨hKJ, hn, hQ, hAJ, hcases⟩ := b56Cases_ffJ_autOn h56 hred.2.2.1.2 hred.2.1 h.l_le hML
     (sqtkGroup_of_qtnq h) (Setup.pCoreOf_autOn_eq_bot hred) hA hLA
   exact ⟨autOn A (qtnqVc M), hA, hLA, hKJ, hn, hQ, hAJ, hcases⟩
@@ -147,7 +144,7 @@ theorem explicitModule_of_b56Case1
   obtain ⟨s, hs, hs5, -, hcard, hKq⟩ := autOn_qtnqVc_data h
   have hF := eq_of_le_quasisimple hKJ hn hKq h1.1
   have hB : B51Conclusion (ffJ (autOn M (qtnqVc M))) (autOn L (qtnqVc M)) := hF ▸ h1.2.1
-  have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans (qtnqVc_isTwoReducedIn M).2.1
+  have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans (NQCore.isTwoReducedIn_qtnqVc M).2.1
   exact explicitModule_of_alternatives hLW h.centralizer_eq_radical rfl
     (psl2_module_of_b51Conclusion hB hs hs5 hcard)
 

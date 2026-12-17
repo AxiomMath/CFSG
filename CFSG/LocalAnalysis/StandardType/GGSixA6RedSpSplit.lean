@@ -38,7 +38,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -55,6 +54,7 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -66,7 +66,7 @@ open CFSG.StandardType.LayerCores
 
 private theorem ggA6_sp_avg_selfadj {F : Type} [Field F] {V : Type} [AddCommGroup V]
     [Module F V] (B : BilinForm F V) (A : Subgroup (V ≃ₗ[F] V)) [Fintype A]
-    (hAB : A ≤ LinearMap.BilinForm.isometryGroup B) (v w : V) :
+    (hAB : A ≤ LinearMap.isometryGroup B) (v w : V) :
     B (OrthSplit.avg A v) w = B v (OrthSplit.avg A w) := by
   rw [OrthSplit.avg_apply, OrthSplit.avg_apply, map_smul, LinearMap.smul_apply, map_smul,
     map_sum, map_sum, LinearMap.sum_apply]
@@ -78,7 +78,7 @@ private theorem ggA6_sp_avg_selfadj {F : Type} [Field F] {V : Type} [AddCommGrou
         rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
         rfl
     _ = B v (((a⁻¹ : A) : V ≃ₗ[F] V) w) :=
-        LinearMap.BilinForm.mem_isometryGroup_iff.mp (hAB a.2) _ _
+        LinearMap.mem_isometryGroup_iff.mp (hAB a.2) _ _
 
 private theorem ggA6_sp_fixed_eq {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     (A : Subgroup (V ≃ₗ[F] V)) [Fintype A] (hA : (Fintype.card A : F) ≠ 0) :
@@ -89,7 +89,7 @@ private theorem ggA6_sp_fixed_eq {F : Type} [Field F] {V : Type} [AddCommGroup V
 
 private theorem ggA6_sp_fix_orth_free {F : Type} [Field F] {V : Type} [AddCommGroup V]
     [Module F V] (B : BilinForm F V) (A : Subgroup (V ≃ₗ[F] V)) [Fintype A]
-    (hA : (Fintype.card A : F) ≠ 0) (hAB : A ≤ LinearMap.BilinForm.isometryGroup B) :
+    (hA : (Fintype.card A : F) ≠ 0) (hAB : A ≤ LinearMap.isometryGroup B) :
     ∀ x ∈ ggA6SpFixed A, ∀ y ∈ OrthSplit.freeSp A, B x y = 0 := by
   intro x hx y hy
   rw [ggA6_sp_fixed_eq A hA] at hx
@@ -100,7 +100,7 @@ private theorem ggA6_sp_fix_orth_free {F : Type} [Field F] {V : Type} [AddCommGr
 private theorem ggA6_sp_orthogonal_eq_freeSp {F : Type} [Field F] {V : Type} [AddCommGroup V]
     [Module F V] (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
     (A : Subgroup (V ≃ₗ[F] V)) [Fintype A] (hA : (Fintype.card A : F) ≠ 0)
-    (hAB : A ≤ LinearMap.BilinForm.isometryGroup B) :
+    (hAB : A ≤ LinearMap.isometryGroup B) :
     B.orthogonal (ggA6SpFixed A) = OrthSplit.freeSp A := by
   apply le_antisymm
   · intro v hv
@@ -122,7 +122,7 @@ private theorem ggA6_sp_orthogonal_eq_freeSp {F : Type} [Field F] {V : Type} [Ad
 theorem ggA6_sp_fixed_nondegenerate {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     [Finite F] [CharP F 2] [FiniteDimensional F V] (B : BilinForm F V) (hB : B.IsAlt)
     (hnd : B.Nondegenerate)
-    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.BilinForm.isometryGroup B)
+    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.isometryGroup B)
     (hodd : Odd (Nat.card A)) :
     (B.restrict (ggA6SpFixed A)).Nondegenerate ∧
       IsCompl (ggA6SpFixed A) (B.orthogonal (ggA6SpFixed A)) := by
@@ -131,7 +131,7 @@ theorem ggA6_sp_fixed_nondegenerate {F : Type} [Field F] {V : Type} [AddCommGrou
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : F) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   have hnondeg : (B.restrict (ggA6SpFixed A)).Nondegenerate := by
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩
     · apply Subtype.ext
@@ -253,9 +253,9 @@ private theorem ggA6_sp_isometry_of_free_fix {F : Type} [Field F] {V : Type} [Ad
 theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     [Finite F] [CharP F 2] [FiniteDimensional F V] (B : BilinForm F V) (hB : B.IsAlt)
     (hnd : B.Nondegenerate)
-    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.BilinForm.isometryGroup B)
+    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.isometryGroup B)
     (hodd : Odd (Nat.card A)) {J : Subgroup (V ≃ₗ[F] V)}
-    (hJ : IsComponentOf J (LinearMap.BilinForm.isometryGroup B ⊓
+    (hJ : IsComponentOf J (LinearMap.isometryGroup B ⊓
       Subgroup.centralizer (A : Set (V ≃ₗ[F] V)))) :
     (∀ j ∈ J, ∀ v ∈ B.orthogonal (ggA6SpFixed A), j v = v) ∨
       (∀ j ∈ J, ∀ v ∈ ggA6SpFixed A, j v = v) := by
@@ -264,7 +264,7 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : F) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   have hV0 : ggA6SpFixed A = OrthSplit.fixSp A := ggA6_sp_fixed_eq A hA
   have hV1 : B.orthogonal (ggA6SpFixed A) = OrthSplit.freeSp A :=
     ggA6_sp_orthogonal_eq_freeSp B hB hnd A hA hAB
@@ -272,12 +272,12 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
     intro x hx y hy
     exact ggA6_sp_fix_orth_free B A hA hAB x (by rw [hV0]; exact hx) y hy
   let C : Subgroup (V ≃ₗ[F] V) :=
-    LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer (A : Set (V ≃ₗ[F] V))
+    LinearMap.isometryGroup B ⊓ Subgroup.centralizer (A : Set (V ≃ₗ[F] V))
   let A₁ : Subgroup (V ≃ₗ[F] V) := C ⊓ ggA6SpFixer B (B.orthogonal (ggA6SpFixed A))
   let A₂ : Subgroup (V ≃ₗ[F] V) := C ⊓ ggA6SpFixer B (ggA6SpFixed A)
   have hpresV0 : ∀ c ∈ C, ∀ v ∈ ggA6SpFixed A, c v ∈ ggA6SpFixed A := by
     intro c hc v hv
-    have hc' : c ∈ LinearMap.BilinForm.isometryGroup B ∧
+    have hc' : c ∈ LinearMap.isometryGroup B ∧
         c ∈ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := hc
     change ∀ a ∈ A, a (c v) = c v
     have hv' : ∀ a ∈ A, a v = v := hv
@@ -289,7 +289,7 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
   have hpresV1 : ∀ c ∈ C, ∀ v ∈ B.orthogonal (ggA6SpFixed A),
       c v ∈ B.orthogonal (ggA6SpFixed A) := by
     intro c hc v hv
-    have hc' : c ∈ LinearMap.BilinForm.isometryGroup B ∧
+    have hc' : c ∈ LinearMap.isometryGroup B ∧
         c ∈ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := hc
     change ∀ n ∈ ggA6SpFixed A, B n (c v) = 0
     have hv' : ∀ n ∈ ggA6SpFixed A, B n v = 0 := hv
@@ -300,19 +300,19 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
       rfl
     calc B n (c v) = B (c ((c⁻¹ : V ≃ₗ[F] V) n)) (c v) := by rw [hcc]
       _ = B ((c⁻¹ : V ≃ₗ[F] V) n) v :=
-          LinearMap.BilinForm.mem_isometryGroup_iff.mp hc'.1 _ _
+          LinearMap.mem_isometryGroup_iff.mp hc'.1 _ _
       _ = 0 := hv' _ hcn
   have key₁ : ∀ c ∈ C, ∀ h ∈ A₁, c * h * c⁻¹ ∈ A₁ := by
     intro c hc h hh
-    have hc' : c ∈ LinearMap.BilinForm.isometryGroup B ∧
+    have hc' : c ∈ LinearMap.isometryGroup B ∧
         c ∈ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := hc
     have hh' : h ∈ C ∧ h ∈ ggA6SpFixer B (B.orthogonal (ggA6SpFixed A)) := hh
     refine ⟨?_, ?_⟩
     · exact C.mul_mem (C.mul_mem hc' hh'.1) (C.inv_mem hc')
     · refine ⟨?_, ?_⟩
-      · exact (LinearMap.BilinForm.isometryGroup B).mul_mem
-          ((LinearMap.BilinForm.isometryGroup B).mul_mem hc'.1 hh'.2.1)
-          ((LinearMap.BilinForm.isometryGroup B).inv_mem hc'.1)
+      · exact (LinearMap.isometryGroup B).mul_mem
+          ((LinearMap.isometryGroup B).mul_mem hc'.1 hh'.2.1)
+          ((LinearMap.isometryGroup B).inv_mem hc'.1)
       · intro u hu
         have hcu : (c⁻¹ : V ≃ₗ[F] V) u ∈ B.orthogonal (ggA6SpFixed A) :=
           hpresV1 c⁻¹ (C.inv_mem hc') u hu
@@ -323,15 +323,15 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
         rw [mul_apply_eq_comp, mul_apply_eq_comp, hh'.2.2 _ hcu, hcc]
   have key₂ : ∀ c ∈ C, ∀ h ∈ A₂, c * h * c⁻¹ ∈ A₂ := by
     intro c hc h hh
-    have hc' : c ∈ LinearMap.BilinForm.isometryGroup B ∧
+    have hc' : c ∈ LinearMap.isometryGroup B ∧
         c ∈ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := hc
     have hh' : h ∈ C ∧ h ∈ ggA6SpFixer B (ggA6SpFixed A) := hh
     refine ⟨?_, ?_⟩
     · exact C.mul_mem (C.mul_mem hc' hh'.1) (C.inv_mem hc')
     · refine ⟨?_, ?_⟩
-      · exact (LinearMap.BilinForm.isometryGroup B).mul_mem
-          ((LinearMap.BilinForm.isometryGroup B).mul_mem hc'.1 hh'.2.1)
-          ((LinearMap.BilinForm.isometryGroup B).inv_mem hc'.1)
+      · exact (LinearMap.isometryGroup B).mul_mem
+          ((LinearMap.isometryGroup B).mul_mem hc'.1 hh'.2.1)
+          ((LinearMap.isometryGroup B).inv_mem hc'.1)
       · intro u hu
         have hcu : (c⁻¹ : V ≃ₗ[F] V) u ∈ ggA6SpFixed A :=
           hpresV0 c⁻¹ (C.inv_mem hc') u hu
@@ -366,7 +366,7 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
       rwa [heq] at h2
   have hdecomp : ∀ g ∈ C, ∃ g₀ ∈ A₁, ∃ g₁ ∈ A₂, g = g₀ * g₁ := by
     intro g hg
-    have hg' : g ∈ LinearMap.BilinForm.isometryGroup B ∧
+    have hg' : g ∈ LinearMap.isometryGroup B ∧
         g ∈ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := hg
     have hgs : g ∈ OrthSplit.stab A := OrthSplit.centralizer_le_stab hg'.2
     let f₀ : OrthSplit.fixSp A ≃ₗ[F] OrthSplit.fixSp A := OrthSplit.restrFix A ⟨g, hgs⟩
@@ -374,7 +374,7 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
     let g₀ : V ≃ₗ[F] V := OrthSplit.split hA (f₀, 1)
     let g₁ : V ≃ₗ[F] V := OrthSplit.split hA (1, f₁)
     have hgb : ∀ v w, B (g v) (g w) = B v w :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mp hg'.1
+      LinearMap.mem_isometryGroup_iff.mp hg'.1
     have hgfix : ∀ x ∈ OrthSplit.fixSp A, g x ∈ OrthSplit.fixSp A := by
       intro x hx
       obtain ⟨u, rfl⟩ := hx
@@ -428,11 +428,11 @@ theorem ggA6_sp_dichotomy {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
       change OrthSplit.split hA (1, f₁) (⟨x, hx⟩ : OrthSplit.fixSp A) = x
       rw [OrthSplit.split_apply_fix]
       rfl
-    have hiso₀ : g₀ ∈ LinearMap.BilinForm.isometryGroup B :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mpr
+    have hiso₀ : g₀ ∈ LinearMap.isometryGroup B :=
+      LinearMap.mem_isometryGroup_iff.mpr
         (ggA6_sp_isometry_of_fix_free B A hA horthFS hB.isRefl hgfix hgb hfix₀ hfr₀)
-    have hiso₁ : g₁ ∈ LinearMap.BilinForm.isometryGroup B :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mpr
+    have hiso₁ : g₁ ∈ LinearMap.isometryGroup B :=
+      LinearMap.mem_isometryGroup_iff.mpr
         (ggA6_sp_isometry_of_free_fix B A hA horthFS hB.isRefl hgfree hgb hfr₁ hfix₁)
     have hcomm₀ : g₀ ∈ Subgroup.centralizer (A : Set (V ≃ₗ[F] V)) := by
       rw [Subgroup.mem_centralizer_iff]

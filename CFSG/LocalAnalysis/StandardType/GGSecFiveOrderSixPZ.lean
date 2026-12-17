@@ -113,7 +113,7 @@ theorem ggSecFivePZData_of_not_mem
   have hcyc : ∀ S : Subgroup G, S ≤ Subgroup.centralizer (L : Set G) → IsPGroup 3 S →
       IsCyclic S := fun S hSL hSp => hS.2.2.2.2 S hSL hSp
   have hNL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hWJ : GGWeylOfType 3 (CoxeterMatrix.A m) (ggAutomizerJoin L Bs 𝒦) := by
     have h : GGWeylOfType 3 M (ggAutomizerJoin L Bs 𝒦) := ⟨e, hsix.1.2⟩
     rw [hM] at h
@@ -209,7 +209,7 @@ theorem ggSecFivePZData_of_not_mem
       · obtain ⟨hperf, F, _, _, θ, hF4, hBsN, hI⟩ := exists_unitaryDatum_of_innerDiagOnLabel_twA5 h5
         have hBL : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
           inf_centralizer_eq_zpowers_of_elemAbelian Nat.prime_three hBs hxB hx1 hLx hcyc
-        have h6 := E6QTwo.card_le_three_pow_six_of_twA5 hF4 θ hperf hBs hxB hBL hBsN hI
+        have h6 := E6QTwo.e6QTwoSixCardLeThreePowSix hF4 θ hperf hBs hxB hBL hBsN hI
         rw [hcard] at h6
         have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp h6
         omega
@@ -250,7 +250,7 @@ theorem ggSecFivePZData_of_not_mem
       obtain rfl : m = 5 := by omega
       have hcardL : Nat.card (ggAutomizer L Bs) = 51840 := by
         obtain ⟨f, -⟩ := hWL
-        exact (Nat.card_congr f.toEquiv).symm.trans card_coxeterE6_group
+        exact (Nat.card_congr f.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
       rw [hcardL] at hdvdL
       exact absurd hdvdL (by decide)
   have hm3 : ¬ 3 ∣ m := by omega

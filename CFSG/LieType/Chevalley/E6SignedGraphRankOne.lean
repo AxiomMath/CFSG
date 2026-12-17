@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.E6SignedGraphRankOneMaps
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -31,10 +32,6 @@ theorem orbit_pair_or_single (a : Fin TwistTag.E6.foldedTag.rank) :
       TwistTag.E6.orbit a = {TwistTag.E6.orbitMin a} ∧
       TwistTag.E6.orbitWord a = [TwistTag.E6.orbitMin a]) := by
   fin_cases a <;> decide
-
-theorem perm_perm (i : Fin TwistTag.E6.tag.rank) : TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  revert i
-  decide
 
 theorem orbitXProd_pair
     {a : Fin TwistTag.E6.foldedTag.rank} {i j : Fin TwistTag.E6.tag.rank}
@@ -237,10 +234,6 @@ theorem twistA_conj_canonicalRep_yUnit
   have h := twistA_conj_canonicalRep_simpleRootSL2 hw k (vSL c)
   rwa [simpleRootSL2_vSL, diagConj_vSL, simpleRootSL2_vSL, rootChar_signTuple_inv] at h
 
-theorem conj_mul {G : Type*} [Group G] (p x y : G) :
-    p * (x * y) * p⁻¹ = (p * x * p⁻¹) * (p * y * p⁻¹) := by
-  group
-
 theorem conj_conj_mul {G : Type*} [Group G] (q p x y : G) :
     q * (p * (x * y) * p⁻¹) * q⁻¹ = (q * (p * x * p⁻¹) * q⁻¹) * (q * (p * y * p⁻¹) * q⁻¹) := by
   group
@@ -357,8 +350,8 @@ theorem orbitFixed_orbitImage_upper
             n * (xUnit TwistTag.E6.tag K i ((orbitSign K w a : K) * d) *
               xUnit TwistTag.E6.tag K (TwistTag.E6.perm i) ((orbitSign K w a : K) * c)) * n⁻¹ := by
         rw [conj_conj_mul, twistA_conj_canonicalRep_xUnit hw,
-          twistA_conj_canonicalRep_xUnit hw, perm_perm, rootChar_smul_orbitMin_perm hw,
-          ← orbitSign_eq_rootChar, ← conj_mul,
+          twistA_conj_canonicalRep_xUnit hw, SeitzReduction.twistedE6_perm_perm, rootChar_smul_orbitMin_perm hw,
+          ← orbitSign_eq_rootChar, ← aux_conj_mul,
           (commute_xUnit_xUnit K (TwistTag.E6.perm_mem_orbit (TwistTag.E6.orbitMin_mem a))
             (TwistTag.E6.orbitMin_mem a) _ _).eq]
       have hfix' := hfix.symm
@@ -422,8 +415,8 @@ theorem orbitFixed_orbitImage_lower
             n * (yUnit TwistTag.E6.tag K i ((orbitSign K w a : K) * d) *
               yUnit TwistTag.E6.tag K (TwistTag.E6.perm i) ((orbitSign K w a : K) * c)) * n⁻¹ := by
         rw [conj_conj_mul, twistA_conj_canonicalRep_yUnit hw,
-          twistA_conj_canonicalRep_yUnit hw, perm_perm, rootChar_smul_orbitMin_perm hw,
-          ← orbitSign_eq_rootChar, ← conj_mul,
+          twistA_conj_canonicalRep_yUnit hw, SeitzReduction.twistedE6_perm_perm, rootChar_smul_orbitMin_perm hw,
+          ← orbitSign_eq_rootChar, ← aux_conj_mul,
           (commute_yUnit_yUnit K (TwistTag.E6.perm_mem_orbit (TwistTag.E6.orbitMin_mem a))
             (TwistTag.E6.orbitMin_mem a) h _ _).eq]
       have hfix' := hfix.symm

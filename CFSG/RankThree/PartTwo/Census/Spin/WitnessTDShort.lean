@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTDPair
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -39,7 +41,7 @@ theorem zTST (hz : z * z = 1) (m : ι) :
 theorem z_anticomm (hz : z * z = 1) {m : ι} (hzc : z * cr b m = -(cr b m * z))
     (hza : z * an b m = -(an b m * z)) :
     cr b m * z * (z * an b m) + z * an b m * (cr b m * z) = 1 := by
-  have hc := commute_mul_of_anticomm₂ hza hzc
+  have hc := mul_comm_of_anticomm hza hzc
   calc cr b m * z * (z * an b m) + z * an b m * (cr b m * z)
       = cr b m * (z * z) * an b m + z * (an b m * cr b m) * z := by noncomm_ring
     _ = cr b m * (z * z) * an b m + an b m * cr b m * (z * z) := by
@@ -58,7 +60,7 @@ theorem zSS {m m' : ι} (hzc : z * cr b m = -(cr b m * z)) (hzc' : z * cr b m' =
 theorem zST (hz : z * z = 1) {m m' : ι} (hmm : m ≠ m') (hzc : z * cr b m = -(cr b m * z))
     (hza' : z * an b m' = -(an b m' * z)) :
     cr b m * z * (z * an b m') = -(z * an b m' * (cr b m * z)) := by
-  have hc := commute_mul_of_anticomm₂ hza' hzc
+  have hc := mul_comm_of_anticomm hza' hzc
   calc cr b m * z * (z * an b m') = cr b m * (z * z) * an b m' := by noncomm_ring
     _ = -(an b m' * cr b m * (z * z)) := by rw [hz, mul_one, mul_one, cr_an b hmm]
     _ = -(z * (an b m' * cr b m) * z) := by rw [hc]; noncomm_ring
@@ -111,7 +113,7 @@ theorem twTorus_char_A (c : Kˣ) :
     (∏ j, twTorus σ c j ^ (rootData n hn K).CM j (forkA n hn) : Kˣ) = c ^ 2 := by
   have hAv : (forkA n hn).val = n - 2 := rfl
   have hBv : (forkB n hn).val = n - 1 := rfl
-  have hAB : forkA n hn ≠ forkB n hn := fin_ne (by omega)
+  have hAB : forkA n hn ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
   rw [Finset.prod_eq_single (forkA n hn)]
   · have h2 : (rootData n hn K).CM (forkA n hn) (forkA n hn) = 2 := by
       rw [rootData_CM, D_apply', ite_eq_left rfl]
@@ -137,7 +139,7 @@ theorem twTorus_char_B (c : Kˣ) :
       Units.map (σ : K →* K) c ^ 2 := by
   have hAv : (forkA n hn).val = n - 2 := rfl
   have hBv : (forkB n hn).val = n - 1 := rfl
-  have hAB : forkA n hn ≠ forkB n hn := fin_ne (by omega)
+  have hAB : forkA n hn ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
   rw [Finset.prod_eq_single (forkB n hn)]
   · have h2 : (rootData n hn K).CM (forkB n hn) (forkB n hn) = 2 := by
       rw [rootData_CM, D_apply', ite_eq_left rfl]
@@ -161,7 +163,7 @@ theorem twTorus_mem_fixed (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
     (rootData n hn K).torus (twTorus σ c) ∈ fixedSubgroup F := by
   have hAv : (forkA n hn).val = n - 2 := rfl
   have hBv : (forkB n hn).val = n - 1 := rfl
-  have hAB : forkA n hn ≠ forkB n hn := fin_ne (by omega)
+  have hAB : forkA n hn ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
   refine torus_mem_fixed_tw hF fun j => ?_
   have hBA : (forkB n hn).val ≠ n - 2 := by omega
   by_cases hjA : j = forkA n hn
@@ -285,8 +287,8 @@ theorem exists_twShortOp (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
         (intMap K M) ∧
       (rootData n hn K).RootOpIn ⁅fixedSubgroup F, fixedSubgroup F⁆ (RootData.fixedField σ)
         (intMap K N) := by
-    refine ⟨rootIntMatrix n hn (.inl (forkB n hn)) + rootIntMatrix n hn (.inl (forkA n hn)),
-      rootIntMatrix n hn (.inr (forkA n hn)) + rootIntMatrix n hn (.inr (forkB n hn)),
+    refine ⟨rootIntMatrix n hn (.inl (forkB n hn).rev) + rootIntMatrix n hn (.inl (forkA n hn).rev),
+      rootIntMatrix n hn (.inr (forkA n hn).rev) + rootIntMatrix n hn (.inr (forkB n hn).rev),
       ((isIntOp_forkE hn).add' (isIntOp_chainE hn hAB)).congr (mul_add _ _ _).symm,
       ((isIntOp_chainF hn hAB).add' (isIntOp_forkF hn)).congr (add_mul _ _ _).symm, ?_, ?_⟩
     · refine ⟨?_, fun u => ⟨(rootData n hn K).x (forkA n hn) u *
@@ -340,9 +342,9 @@ theorem exists_twShortOp (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
       have hjv : j.val = n - 2 - (t + 1) := rfl
       have hkv : k.val = n - 2 - t := rfl
       have hjk : j.val + 1 = k.val := by omega
-      have hjk' : j ≠ k := fin_ne (by omega)
-      have hjB : j ≠ forkB n hn := fin_ne (by omega)
-      have hkB : k ≠ forkB n hn := fin_ne (by omega)
+      have hjk' : j ≠ k := Fin.ne_of_val_ne (by omega)
+      have hjB : j ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
+      have hkB : k ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
       have hv := (commute_weyls (b := polarizationBasis n) (twV_cr hjB) (twV_an hjB) (twV_cr hkB)
         (twV_an hkB)).1
       have h1 : chainWeyl (polarizationBasis n) j k *
@@ -374,7 +376,7 @@ theorem hasWitness_twShort_gen (hF : (rootData n hn K).IsTwistedFrobenius σ π 
   have hBv : (forkB n hn).val = n - 1 := rfl
   let J : Fin 5 → Fin n := fun a => ⟨a.val, by omega⟩
   have hJm : ∀ a, (J a).val ≤ n - 2 := fun a => by simp only [J]; omega
-  have hJB : ∀ a, J a ≠ forkB n hn := fun a => fin_ne (by simp only [J]; omega)
+  have hJB : ∀ a, J a ≠ forkB n hn := fun a => Fin.ne_of_val_ne (by simp only [J]; omega)
   choose M N hM hN hMR hNR using fun a : Fin 5 =>
     exists_twShortOp hF hπ hπA hπB hμ hμ1 (J a) (hJm a)
   have h1 : (1 : K) ∈ RootData.fixedField σ := (RootData.fixedField σ).one_mem

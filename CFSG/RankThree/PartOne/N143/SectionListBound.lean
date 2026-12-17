@@ -65,7 +65,7 @@ theorem listHyp (h : SectionListBound) {L : Type} [Group L] [Finite L] (hK : CFS
     (hq : CFSG.IsQuasisimple M) (π : H →* M) (hπ : Function.Surjective π) :
     TheoremThreeListHyp (M ⧸ center M) := by
   have hMK : CFSG.IsKGroup M := isKGroup_of_section hK H π hπ
-  exact ⟨hq.2.1, hq.2.2, CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hMK _,
+  exact ⟨hq.2.1, hq.2.2, IsKGroup.quotient hMK _,
     (h L hK he H M hq π hπ).1⟩
 
 end SectionListBound

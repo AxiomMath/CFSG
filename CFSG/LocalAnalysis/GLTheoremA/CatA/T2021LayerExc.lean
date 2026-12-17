@@ -12,36 +12,27 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Model3
 import CFSG.RankThree.PartTwo.Sec4.Ronan431CBridge
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticRank
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.T2021
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
-open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs196 (mem_innerAut_of_congr mem_innerAut_of_not_dvd
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs196 (mem_innerAut_of_not_dvd
   mem_innerAut_of_isPGroup_outer psp43_model_of_twistedA ambiguousChev_lie_odd)
 
 theorem t2021Layer_odd_orderOf {S : Type} [Group S] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {α : MulAut S} (hαp : α ^ p = 1) : Odd (orderOf α) :=
   Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hαp)
 
-theorem t2021Layer_prime_pow_eq_eight {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (h : p ^ k = 8) :
-    p = 2 ∧ k = 3 := by
-  have h1 : p ∣ 2 ^ 3 := by
-    rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h]
-    exact dvd_pow_self p (by omega)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h1)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (h.trans (by norm_num))⟩
-
-theorem t2021Layer_p_eq_two_of_card_eq_eight {q : TauCeti.PrimePower} (hq : q.card = 8) : q.p = 2 :=
-  (t2021Layer_prime_pow_eq_eight q.prime_p q.exponent_pos
-    ((TauCeti.PrimePower.card_def q).symm.trans hq)).1
-
 theorem t2021Layer_inner_alt {S : Type} [Group S] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 5 ≤ n)
     (e : S ≃* alternatingGroup (Fin n)) {α : MulAut S} (hαp : α ^ p = 1) :
     α ∈ (MulAut.conj : S →* MulAut S).range :=
-  mem_innerAut_of_congr e (mem_innerAut_of_not_dvd hp
+  HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e (mem_innerAut_of_not_dvd hp
     (CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn p hp hp2)
     (by rw [← map_pow, hαp, map_one]))
 
@@ -57,7 +48,7 @@ theorem t2021Layer_inner_l27 {S : Type} [Group S] {q : TauCeti.PrimePower}
     rw [GaloisField.card 7 1 (by norm_num), pow_one, hq7]
   obtain ⟨e7⟩ := CFSG.GH74.KGroups.PSL2.psl2_equiv_of_stated q.p q.exponent
     (F := GaloisField 7 1) q.exponent_pos hF hsc
-  obtain ⟨g, hg⟩ := CFSG.LocalAnalysis.GLTheoremA.oddInner_transport e7
+  obtain ⟨g, hg⟩ := oddInner_transport e7
     CFSG.LocalAnalysis.GLTheoremA.oddInner_psl27 α hα
   exact ⟨g, hg.symm⟩
 
@@ -83,8 +74,8 @@ theorem t2021Layer_inner_psp43 {S : Type} [Group S] {p : ℕ} (hp : p.Prime) (hp
     charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK])
   have hodd : ringChar K ≠ 2 := by rw [ringChar.eq K 3]; norm_num
   have hout := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.isPGroup_outer_psp4
-    (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.eq_zero_or_one_or_neg_one_of_card_three hK3) hodd
-  exact mem_innerAut_of_congr eK (mem_innerAut_of_isPGroup_outer hp Nat.prime_two hp2 hout
+    (eq_zero_or_one_or_neg_one hK3) hodd
+  exact HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv eK (mem_innerAut_of_isPGroup_outer hp Nat.prime_two hp2 hout
     (by rw [← map_pow, hαp, map_one]))
 
 theorem t2021Layer_inner_u42 {S : Type} [Group S] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -116,22 +107,6 @@ theorem t2021Layer_exists_le_card_eq {G : Type} [Group G] [Finite G] {p k : ℕ}
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime p hdvd
   refine ⟨K.map E.subtype, Subgroup.map_subtype_le K, hE.mono (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
-
-theorem t2021Layer_le_normalizer_map_conj {S : Type} [Group S] {E : Subgroup (MulAut S)}
-    {Y : Subgroup S} (hEY : ∀ φ ∈ E, ∀ y ∈ Y, φ y ∈ Y) :
-    E ≤ Subgroup.normalizer (Y.map (MulAut.conj : S →* MulAut S) : Set (MulAut S)) := by
-  have key : ∀ φ ∈ E, ∀ c ∈ Y.map (MulAut.conj : S →* MulAut S),
-      φ * c * φ⁻¹ ∈ Y.map (MulAut.conj : S →* MulAut S) := by
-    rintro φ hφ _ ⟨y, hy, rfl⟩
-    refine ⟨φ y, hEY φ hφ y hy, ?_⟩
-    ext x
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  intro φ hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key φ hφ c, fun hc => ?_⟩
-  have h := key φ⁻¹ (E.inv_mem hφ) _ hc
-  simpa [mul_assoc] using h
 
 section U38
 
@@ -206,7 +181,7 @@ theorem t2021Layer_inner_of_crossChar {S : Type} [Group S] {p : ℕ} (hp : p.Pri
   ·
     obtain ⟨e4⟩ := CFSG.GH74.KGroups.PSL2.psl2_equiv_of_lieModel 2 2 (F := GaloisField 2 2)
       (by norm_num) (GaloisField.card 2 2 (by norm_num)) hX
-    obtain ⟨g, hg⟩ := CFSG.LocalAnalysis.GLTheoremA.oddInner_transport e4
+    obtain ⟨g, hg⟩ := oddInner_transport e4
       (CFSG.ASVolI.burnsideA315x_psl2_odd_inner (K := GaloisField 2 2) Nat.prime_two
         (GaloisField.card 2 2 (by norm_num)) (Or.inr rfl)) α hodd
     exact ⟨g, hg.symm⟩
@@ -215,7 +190,7 @@ theorem t2021Layer_inner_of_crossChar {S : Type} [Group S] {p : ℕ} (hp : p.Pri
     obtain ⟨e7⟩ := CFSG.GH74.KGroups.PSL2.psl2_equiv_of_lieModel 7 1 (F := GaloisField 7 1)
       (by norm_num) (GaloisField.card 7 1 (by norm_num))
       (CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism S hX)
-    obtain ⟨g, hg⟩ := CFSG.LocalAnalysis.GLTheoremA.oddInner_transport e7
+    obtain ⟨g, hg⟩ := oddInner_transport e7
       CFSG.LocalAnalysis.GLTheoremA.oddInner_psl27 α hodd
     exact ⟨g, hg.symm⟩
   ·
@@ -277,7 +252,7 @@ theorem t2021Layer_exc {S : Type} [Group S] [Finite S] {p : ℕ} (hp : p.Prime) 
     ·
       obtain ⟨rfl, hq⟩ := hexc
       obtain ⟨r, k, hr, hk⟩ := q
-      obtain ⟨rfl, rfl⟩ := t2021Layer_prime_pow_eq_eight hr hk
+      obtain ⟨rfl, rfl⟩ := prime_pow_eq_eight_u38 hr hk
         ((TauCeti.PrimePower.card_def ⟨r, k, hr, hk⟩).symm.trans hq)
       obtain ⟨eU⟩ := CFSG.RankThree.PartTwo.Sec4.Ronan431C.nonempty_projSU_equiv_lieTwistedA
         (r := 2) (f := 3) hk hd

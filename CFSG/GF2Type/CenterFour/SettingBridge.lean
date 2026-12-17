@@ -5,6 +5,8 @@ public import CFSG.Yardstones.M3aba7dc4b8a8.Definitions
 import CFSG.GF2Type.CenterFour.BridgeLinear
 import CFSG.RankThree.GroupTheory.SteinbergBYHighTwoRankCover
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCGGF2CenterFourNonemptyFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -62,11 +64,6 @@ end Helpers
 section Transport
 
 variable {H K : Type} [Group H] [Group K]
-
-theorem natCard_comap_eq {ψ : H →* K} (hψ : Function.Injective ψ) {U : Subgroup K}
-    (hU : U ≤ ψ.range) : Nat.card (U.comap ψ) = Nat.card U :=
-  Nat.card_congr (((U.comap ψ).equivMapOfInjective ψ hψ).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hU))).toEquiv
 
 theorem isElemAbelian_comap {ψ : H →* K} (hψ : Function.Injective ψ) {U : Subgroup K}
     (hU : CFSG.Open.IsElemAbelian 2 U) : CFSG.Open.IsElemAbelian 2 (U.comap ψ) := by
@@ -296,7 +293,7 @@ theorem coreQ_eq_coreAt {G : Type} [Group G] [Finite G] {z : G}
     (hset : CFSG.Yardstones.M3aba7dc4b8a8.GF2RankFourSetting G z) :
     CFSG.Yardstones.M3aba7dc4b8a8.coreQ z = coreAt z := by
   obtain ⟨-, -, hchar, -, -, hMmax, hsymp, B, hB, hBM⟩ := hset
-  have hchar' : IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hchar
+  have hchar' : IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar
   obtain ⟨-, hFQ, -⟩ :=
     CFSG.LocalAnalysis.GorensteinLyons.gf2_witness_centralizer_and_rank (G := G) hchar'
       (M := centralizer ({z} : Set G)) (B := B) hMmax hsymp hB hBM rfl rfl
@@ -310,7 +307,7 @@ theorem exists_config {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {z : G}
   have hnex' : ¬ IsExtraspecialPGroup 2 (coreAt z) := by rw [← hQeq]; exact hnex
   have hexp' : ∀ x ∈ coreAt z, x ^ 4 = 1 := by rw [← hQeq]; exact hexp
   obtain ⟨hnab, -, hchar, he, hz, hMmax, hsymp, B, hB, hBM⟩ := hset
-  have hchar' : IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hchar
+  have hchar' : IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar
   have he4 : 4 ≤ CFSG.twoLocalOddRank G := by
     rw [CFSG.RankThree.GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank G]; exact he
   have he3 : 3 ≤ CFSG.twoLocalOddRank G := le_trans (by norm_num) he4
@@ -333,7 +330,7 @@ theorem exists_config {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {z : G}
     (Z := centerAt z) rfl (self_mem_centerAt hz) hz
   obtain ⟨z4, -, -, hz4uniq, hcyc4⟩ :=
     open CFSG.LocalAnalysis.GorensteinLyons in
-    gf2_center_four_all_cyclic_root_images_and_weak_closure_obstruction (G := G) hchar' he3
+    LocalAnalysis.GorensteinLyons.SteinbergCH.all_cyclic_roots_aux (G := G) hchar' he3
       (M := centralizer ({z} : Set G)) (B := B) hMmax hsymp hB hBM rfl hnex' hexp'
       (centerAt z) rfl
   obtain ⟨_xE, _bb, _hxy, _hAlt, _hnd, _ιι, _hinj, _hh, hF⟩ := hcyc4

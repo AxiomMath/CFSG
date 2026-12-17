@@ -53,7 +53,7 @@ theorem lieCentralizerComponentT_POmegaPlus : LieCentralizerComponentT .POmegaPl
   intro T _ _ p n f hp hp5 hf hmodel x y hxp hx1 hy2 hy1 hxy
   obtain ⟨hadm, K, hKf, hKfin, hcard, ⟨e⟩⟩ :=
     statedClassicalModel_of_lieModel_classical (by decide) hmodel
-  have : CharP K 2 := charP_two_of_card_eq_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hq : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -76,7 +76,7 @@ theorem lieCentralizerComponentT_POmegaMinus : LieCentralizerComponentT .POmegaM
   intro T _ _ p n f hp hp5 hf hmodel x y hxp hx1 hy2 hy1 hxy
   obtain ⟨hadm, K, hKf, hKfin, hcard, b, c, hirr, ⟨e⟩⟩ :=
     statedClassicalModel_of_lieModel_classical (by decide) hmodel
-  have : CharP K 2 := charP_two_of_card_eq_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hq : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num

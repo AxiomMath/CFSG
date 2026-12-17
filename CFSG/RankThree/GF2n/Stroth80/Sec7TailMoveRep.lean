@@ -108,22 +108,6 @@ theorem range_opm_conj {K E : Type*} [Field K] [AddCommGroup E] [Module K E] (T 
     rw [← hTw]
     simp [opm_apply]
 
-private theorem opmQmPiOne {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [Field K]
-    {γ : G → K} (M₀ : Tim79.QuadModel Q Z K γ) : M₀.π 1 = 0 := by
-  have h := M₀.π_mul 1 Q.one_mem 1 Q.one_mem
-  rw [mul_one] at h
-  have h' : M₀.π 1 + 0 = M₀.π 1 + M₀.π 1 := by rw [add_zero]; exact h
-  exact (add_left_cancel h').symm
-
-private theorem opmQmPiInv {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [Field K]
-    {γ : G → K} (M₀ : Tim79.QuadModel Q Z K γ) {x : G} (hx : x ∈ Q) :
-    M₀.π x⁻¹ = -M₀.π x := by
-  have h := M₀.π_mul x hx x⁻¹ (Q.inv_mem hx)
-  have h1 : x * x⁻¹ = 1 := by simp
-  rw [h1, opmQmPiOne M₀] at h
-  have h2 : M₀.π x⁻¹ + M₀.π x = 0 := by rw [add_comm]; exact h.symm
-  exact eq_neg_of_add_eq_zero_left h2
-
 theorem range_opm_eq_image {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [Field K]
     {γ : G → K} (M₀ : Tim79.QuadModel Q Z K γ) (z : G) (T : M₀.E ≃ₗ[K] M₀.E) (hZQ : Z ≤ Q)
     (hzQ : ∀ x ∈ Q, z * x * z⁻¹ ∈ Q) (hT : ∀ x ∈ Q, M₀.π (z * x * z⁻¹) = T (M₀.π x))
@@ -140,7 +124,7 @@ theorem range_opm_eq_image {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [F
     have hid : z⁻¹ * x * z = (z ^ 2)⁻¹ * (z * x * z⁻¹) * z ^ 2 := by group
     rw [hid]
     refine ⟨Q.mul_mem (Q.mul_mem hiQ hc) hz2, ?_⟩
-    rw [M₀.π_mul _ (Q.mul_mem hiQ hc) _ hz2, M₀.π_mul _ hiQ _ hc, opmQmPiInv M₀ hz2,
+    rw [M₀.π_mul _ (Q.mul_mem hiQ hc) _ hz2, M₀.π_mul _ hiQ _ hc, Tim79.QuadModel.pi_inv M₀ hz2,
       hT x hx]
     abel
   have hpow : ∀ k : ℤ, ∀ x ∈ Q, z ^ k * x * (z ^ k)⁻¹ ∈ Q ∧
@@ -186,12 +170,12 @@ theorem range_opm_eq_image {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [F
          exact Submodule.add_mem _ ha2 hb2
        one_mem' := by
          refine ⟨Q.one_mem, ?_⟩
-         rw [opmQmPiOne M₀]
+         rw [Tim79.QuadModel.pi_one M₀]
          exact Submodule.zero_mem _
        inv_mem' := fun {a} ha => by
          obtain ⟨ha1, ha2⟩ := ha
          refine ⟨Q.inv_mem ha1, ?_⟩
-         rw [opmQmPiInv M₀ ha1]
+         rw [Tim79.QuadModel.pi_inv M₀ ha1]
          exact Submodule.neg_mem _ ha2 }, fun w => Iff.rfl⟩
   have hZS : Z ≤ S := by
     intro w hw
@@ -206,7 +190,7 @@ theorem range_opm_eq_image {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [F
       simp only [commutatorElement_def]; group
     rw [hS, hid]
     refine ⟨Q.mul_mem hx (Q.inv_mem h1), ?_⟩
-    rw [M₀.π_mul x hx _ (Q.inv_mem h1), opmQmPiInv M₀ h1]
+    rw [M₀.π_mul x hx _ (Q.inv_mem h1), Tim79.QuadModel.pi_inv M₀ h1]
     convert Submodule.neg_mem _ h2 using 1
     abel
   have hcomm_le : ⁅Q, Subgroup.zpowers z⁆ ≤ S := by
@@ -232,7 +216,7 @@ theorem range_opm_eq_image {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [F
       show ⁅z, x⁆ ∈ ⁅Q, Subgroup.zpowers z⁆ ⊔ Z
       exact Subgroup.mem_sup_left hc2
     · rw [opm_apply, commutatorElement_def, M₀.π_mul _ (hzQ x hx) _ (Q.inv_mem hx),
-        opmQmPiInv M₀ hx, hT x hx, sub_eq_add_neg]
+        Tim79.QuadModel.pi_inv M₀ hx, hT x hx, sub_eq_add_neg]
   · rintro ⟨w, hw, rfl⟩
     exact LinearMap.mem_range.mp ((hS w).mp (hUt_le hw)).2
 
@@ -244,7 +228,7 @@ theorem natCard_image_pi {G : Type} [Group G] [Finite G] {Q Z : Subgroup G} {K :
     have haQ : (a : G) ∈ Q := hWQ a.2
     have hbQ : (b : G) ∈ Q := hWQ b.2
     have hcQ : (a : G)⁻¹ * (b : G) ∈ Q := Q.mul_mem (Q.inv_mem haQ) hbQ
-    rw [← M₀.π_ker _ hcQ, M₀.π_mul _ (Q.inv_mem haQ) _ hbQ, opmQmPiInv M₀ haQ,
+    rw [← M₀.π_ker _ hcQ, M₀.π_mul _ (Q.inv_mem haQ) _ hbQ, Tim79.QuadModel.pi_inv M₀ haQ,
       neg_add_eq_zero]
   let f : ↥W → ↥(M₀.π '' (W : Set G)) := fun w => ⟨M₀.π (w : G), (w : G), w.2, rfl⟩
   have hfab : ∀ a b : ↥W, a⁻¹ * b ∈ Z.subgroupOf W ↔ f a = f b := by
@@ -322,14 +306,14 @@ theorem Ctx.move_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement)
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN' ht
   have hRH : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
   have hVtQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZVt : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)
+  have hZVt : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)
   have hVH : bar M Q Z0 ≤ bar M Q (H0 M Z) := bar_mono' (hZ0.le.trans hRH)
   have hlift : ∀ a ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)), a ≠ 1 →
       ∃ (z : ↥M) (hy : QuotientGroup.mk' (Q.subgroupOf M) z ∈ bar M Q (H0 M Z)), (z : G) ∈ Z0 ∧
         a = ⟨QuotientGroup.mk' (Q.subgroupOf M) z, hy⟩ := by
     intro a ha ha1
     obtain ⟨z, hz⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (a : Mbar M Q)
-    have hzZ : (z : G) ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 z).mp (hz ▸ Subgroup.mem_subgroupOf.mp ha)
+    have hzZ : (z : G) ∈ Z0 := (mk_mem_bar_iff hQZ0 z).mp (hz ▸ Subgroup.mem_subgroupOf.mp ha)
     exact ⟨z, hz ▸ a.2, hzZ, Subtype.ext hz.symm⟩
   have hrange : ∀ a ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)), a ≠ 1 →
       (LinearMap.range (opm (φ a)) : Set M₀.E) = M₀.π '' (Vt M (LB M Q B) B Z t : Set G) := by
@@ -340,7 +324,7 @@ theorem Ctx.move_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement)
       (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 z.2) x).mp hx
     have hz2 : (z : G) ^ 2 ∈ Q := by
       have h := sq_eq_one_bar hc hs hZc hZ0 (QuotientGroup.mk' (Q.subgroupOf M) z)
-        ((mk_mem_bar_iff_sec4 hQZ0 z).mpr hzZ)
+        ((mk_mem_bar_iff hQZ0 z).mpr hzZ)
       rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
       exact Subgroup.mem_subgroupOf.mp h
     have hzNQ : (z : G) ∉ Q := fun h => ha1 (Subtype.ext
@@ -353,7 +337,7 @@ theorem Ctx.move_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement)
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q Z0 :=
-    (mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0
+    (mk_mem_bar_iff hQZ0 _).mpr hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) := hVH hsbar
   have ha₀V : (⟨_, hsH⟩ : ↥(bar M Q (H0 M Z))) ∈
       (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) := Subgroup.mem_subgroupOf.mpr hsbar
@@ -398,7 +382,7 @@ theorem Ctx.move_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement)
   · intro nn hnn w hw
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (nn : Mbar M Q)
     have hyCN : (y : G) ∈ hc.CN t :=
-      (mk_mem_bar_iff_sec4 hQN y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hnn)
+      (mk_mem_bar_iff hQN y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hnn)
     have hw' : w ∈ (Tt 1 : Set M₀.E) := hw
     rw [hTt1set] at hw'
     obtain ⟨v, hv, rfl⟩ := hw'
@@ -414,10 +398,10 @@ theorem Ctx.move_Tt_facts (hZV : Sec7ZVStatement) (hZc : Sec7CentreMpStatement)
   · intro r hr hfix
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (r : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
     have hyH : QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q (H0 M Z) := hy ▸ r.2
     have hrr : r = ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hyH⟩ := Subtype.ext hy.symm
-    refine Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQN y).mpr ?_ |> fun h => hy ▸ h)
+    refine Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQN y).mpr ?_ |> fun h => hy ▸ h)
     refine Ctx.mem_CN.mpr ⟨hyR, fun v hv => ?_⟩
     have hyM : (y : G) ∈ M := y.2
     have hvQ : v ∈ Q := hVtQ hv
@@ -460,14 +444,14 @@ theorem sec717MoveFrame_of_rep (h34 : Stroth34Statement) (h311a : Stroth311aStat
       (x : G), x ∈ Q → M₀.π ((y : G) * x * (y : G)⁻¹) =
         φ ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hy⟩ (M₀.π x) := by
     intro y hy x hx
-    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hy
+    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hy
     rw [hφmk y hy hyH]
     exact hφπ ⟨(y : G), hyH⟩ x hx
   have hQf : ∀ x : ↥(bar M Q (H0 M Z)), ∀ e, M₀.Qf (φ x e) = M₀.Qf e := by
     intro x e
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
     have hxy : x = ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hy ▸ x.2⟩ := Subtype.ext hy.symm
-    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp (hy ▸ x.2)
+    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp (hy ▸ x.2)
     rw [hxy, hφmk y _ hyH]
     exact hφQ ⟨(y : G), hyH⟩ e
   obtain ⟨Tt, hTtR, hTtrank, hTtN, hTtR'⟩ :=
@@ -484,9 +468,9 @@ theorem sec717MoveFrame_of_rep (h34 : Stroth34Statement) (h311a : Stroth311aStat
     obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (a : Mbar M Q)
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (b : Mbar M Q)
     have hxN : (x : G) ∈ hc.CN t :=
-      (mk_mem_bar_iff_sec4 hQN x).mp (hx ▸ Subgroup.mem_subgroupOf.mp ha)
+      (mk_mem_bar_iff hQN x).mp (hx ▸ Subgroup.mem_subgroupOf.mp ha)
     have hyN : (y : G) ∈ hc.CN t :=
-      (mk_mem_bar_iff_sec4 hQN y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hb)
+      (mk_mem_bar_iff hQN y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hb)
     have hcomm : ⁅(x : G), (y : G)⁆ ∈ Z0 :=
       hCN G M Q Z B hc n t hs Z0 hZ0 (Subgroup.commutator_mem_commutator hxN hyN)
     rw [Subgroup.mem_subgroupOf]
@@ -494,7 +478,7 @@ theorem sec717MoveFrame_of_rep (h34 : Stroth34Statement) (h311a : Stroth311aStat
     rw [← hx, ← hy, ← map_commutatorElement]
     have hxy : (((⁅x, y⁆ : ↥M)) : G) = ⁅(x : G), (y : G)⁆ := by
       simp [commutatorElement_def]
-    exact (mk_mem_bar_iff_sec4 hQZ0 ⁅x, y⁆).mpr (hxy ▸ hcomm)
+    exact (mk_mem_bar_iff hQZ0 ⁅x, y⁆).mpr (hxy ▸ hcomm)
   refine ⟨GaloisField 2 m, inferInstance, M₀.E, M₀.acg, M₀.mod, M₀.fin, M₀.B, φ, Tt,
     Nat.card Z, ?_⟩
   exact

@@ -13,6 +13,7 @@ import CFSG.Sporadic.SmallOddCore.McLLocal
 public import CFSG.GH74.KGroups.L34
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.Sporadic.Schreier.PairMcLCertBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -128,7 +129,7 @@ theorem not_isSporadic_M22
   have hz2 : orderOf (e S.z) = 2 := by rw [MulEquiv.orderOf_eq, S.orderOf_z]
   have hc := CFSG.EvenSporadicStandard.M22Std.card_centralizer_involution (t := e S.z) hz2
   change Nat.card ↥(Subgroup.centralizer ({S.z} : Set G)) = 384
-  rw [CFSG.GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv e S.z]
+  rw [card_centralizer_congr e S.z]
   exact hc
 
 theorem not_isSporadic_M23

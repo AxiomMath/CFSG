@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Lift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeZ2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Inputs
+import CFSG.Shared.ClassicalInvolution.Balance.Basic
 
 public section
 

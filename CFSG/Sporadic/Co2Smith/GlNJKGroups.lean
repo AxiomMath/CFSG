@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlNJKPerm
+import Certificates.Kernel.Co2Smith.ChainJc
 
 public section
 
@@ -41,7 +42,7 @@ theorem glNJChain_parts :
       rawChainOK 77 (Native.glNJChS.extract 0 2) Native.glNJChS
         (njChBase.map Fin.val).toArray Native.glNJChW 4 = true ∧
       (rawOrbitSizes 77 Native.glNJChS (njChBase.map Fin.val).toArray).prod = 11520 := by
-  have h := glNJChain_check
+  have h := CertificateChecks.KernelCo2Smith.chainJc_ok
   simp only [Native.glNJChainOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   rw [njChBase_eq]
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩

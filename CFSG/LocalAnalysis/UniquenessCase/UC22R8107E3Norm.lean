@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -32,16 +33,6 @@ theorem mem_of_commute_conj_of_sp {M : Subgroup G} {p : ℕ} (hsp : IsStronglyPE
       group⟩⟩
   have h := orderOf_dvd_natCard (⟨y, hmem⟩ : ↥(M ⊓ M.map (MulAut.conj w).toMonoidHom))
   rwa [Subgroup.orderOf_mk, hy] at h
-
-private theorem mul_axes {a₀ a₁ a₂ : G} (h₀₁ : a₀ * a₁ = a₁ * a₀) (h₀₂ : a₀ * a₂ = a₂ * a₀)
-    (h₁₂ : a₁ * a₂ = a₂ * a₁) (i j k i' j' k' : ℕ) :
-    a₀ ^ i * a₁ ^ j * a₂ ^ k * (a₀ ^ i' * a₁ ^ j' * a₂ ^ k') =
-      a₀ ^ (i + i') * a₁ ^ (j + j') * a₂ ^ (k + k') := by
-  have c₀₁ : Commute a₀ a₁ := h₀₁
-  have c₀₂ : Commute a₀ a₂ := h₀₂
-  have c₁₂ : Commute a₁ a₂ := h₁₂
-  rw [((c₀₂.pow_pow i' k).symm.mul_right (c₁₂.pow_pow j' k).symm).mul_mul_mul_comm,
-    (c₀₁.pow_pow i' j).symm.mul_mul_mul_comm, pow_add, pow_add, pow_add]
 
 private theorem pow_axes {a₀ a₁ a₂ : G} (h₀₁ : a₀ * a₁ = a₁ * a₀) (h₀₂ : a₀ * a₂ = a₂ * a₀)
     (h₁₂ : a₁ * a₂ = a₂ * a₁) (i j k n : ℕ) :

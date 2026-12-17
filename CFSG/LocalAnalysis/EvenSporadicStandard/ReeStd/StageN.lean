@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Stage
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Sigma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.WTriv
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Step
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -91,7 +92,7 @@ include h in
 theorem centralizes_Λ_of_odd_pow {g : G} (hg : g ∈ normalizer (S : Set G)) {m : ℕ} (hm : Odd m)
     (hgm : g ^ m = 1) (hgE : ∀ e ∈ H.E, g * e * g⁻¹ = e) : ∀ l ∈ Λ, g * l * g⁻¹ = l := by
   have hgΛ : g ∈ normalizer (Λ : Set G) := h.N_le_normalizer_Λ hg
-  have hpow := J1Std.normalizerMonoidHom_pow_apply hgΛ
+  have hpow := normalizerMonoidHom_pow_apply hgΛ
   have hψm : Λ.normalizerMonoidHom ⟨g, hgΛ⟩ ^ m = 1 := by
     refine MulEquiv.ext fun a => Subtype.ext ?_
     rw [hpow m a, hgm]
@@ -131,7 +132,7 @@ theorem exists_sigma_aut {σ : G} (hσ : H.IsSigma σ) (hσN : σ ∈ normalizer
     ∃ φ : MulAut Λ, φ ^ 7 = 1 ∧ (∀ a : Λ, φ a = a → a = 1) ∧
       ∀ (i : ℕ) (a : Λ), ((φ ^ i) a : G) = σ ^ i * a * (σ ^ i)⁻¹ := by
   have hσΛ : σ ∈ normalizer (Λ : Set G) := h.N_le_normalizer_Λ hσN
-  have hpow := J1Std.normalizerMonoidHom_pow_apply hσΛ
+  have hpow := normalizerMonoidHom_pow_apply hσΛ
   obtain ⟨a, ha⟩ := hσ.exists_pow_eq_one
   have h7odd : Odd (7 ^ a) := Odd.pow (by decide)
   have hg7 : (σ ^ 7) ^ 7 ^ a = 1 := by rw [← pow_mul, mul_comm, pow_mul, ha, one_pow]

@@ -55,7 +55,7 @@ theorem left_sq (gφ : similarityPairs (Q8 K b c)) (c₀ : Kˣ)
   apply LinearEquiv.ext
   intro x
   rw [map_mul, mul_apply_eq_comp]
-  exact (hsq x).trans (matrixLinearEquiv_scalar c₀ x).symm
+  exact (hsq x).trans (CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv c₀ x).symm
 
 theorem sq_eq_one (B A : GL (Fin (2 * 4)) K) (a c₀ : Kˣ)
     (hA : A * A = GeneralLinearGroup.scalar (Fin (2 * 4)) c₀)

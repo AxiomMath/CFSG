@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentTenFourteenNa
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentTenFourteenCenter
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenFourteenTwoA5Lift
 import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -37,7 +38,7 @@ theorem kFactTenFourteenTwoA5_of_gamma
   have hKs : IsSimpleGroup K := e.isSimpleGroup
   have := hSch K hKs hnc ⟨i, ⟨e⟩⟩
   have : Group.IsPerfect J :=
-    (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr hJp
+    (isPerfect_iff_commutator_eq J).mpr hJp
   set θ : Y →* MulAut K := MulAut.conjNormal with hθ
   set φ : K →* MulAut K := θ.comp K.subtype with hφ
   have hθker : ∀ y : Y, θ y = 1 ↔ y ∈ centralizer (K : Set Y) := by
@@ -125,7 +126,7 @@ theorem kFactTenFourteenTwoA5_of_gamma
       (mem_zpowers c)
   have hcp : c ^ p = 1 := hco ▸ pow_orderOf_eq_one c
   have hcc : ∀ y : Y, y * c = c * y := fun y => (mem_center_iff.mp hc y)
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hTR : ∀ B : Subgroup K, B ≤ T → B.map K.subtype ≤ R := fun B hB =>
     (map_mono hB).trans (hT ▸ inf_le_left)
   have hadj : ∀ {E : Subgroup K} {k : ℕ}, IsElemAbelian p E → Nat.card E = p ^ k →
@@ -133,7 +134,7 @@ theorem kFactTenFourteenTwoA5_of_gamma
         Nat.card ↥(E.map K.subtype ⊔ zpowers c) = p ^ (k + 1) := by
     intro E k hE hEc
     obtain ⟨h1, h2⟩ := OtherCfg.isElemAbelian_sup_zpowers_gen hp
-      (RankOneCent.isElemAbelian_map K.subtype hE) hcp
+      (StandardType.ggIE_isElemAbelian_map K.subtype hE) hcp
       (fun h => hcK (map_subtype_le E h)) (fun e _ => hcc e)
     refine ⟨h1, ?_⟩
     rw [h2, card_map_of_injective K.subtype_injective, hEc, pow_succ]
@@ -154,12 +155,12 @@ theorem kFactTenFourteenTwoA5_of_gamma
       obtain ⟨hF, hFc⟩ := hadj hA hAc
       have hAhcomm : Ah ≤ centralizer (Ah : Set Y) := fun a ha =>
         mem_centralizer_iff.mpr fun b hb => congrArg Subtype.val
-          ((RankOneCent.isElemAbelian_map K.subtype hA).1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
+          ((StandardType.ggIE_isElemAbelian_map K.subtype hA).1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
       have h3 : 3 ≤ CFSG.Open.pRank p ((R : Subgroup Y) ⊓ centralizer (Ah : Set Y)) :=
         CFSG.SectionRank.le_pRank hp.one_lt
           (sup_le (le_inf (hTR A hAT) hAhcomm) (zpowers_le.mpr
             ⟨hcR, center_le_centralizer _ hc⟩)) hF hFc
-      have hNY := hN Ah (hTR A hAT) (RankOneCent.isElemAbelian_map K.subtype hA) hAhc h3
+      have hNY := hN Ah (hTR A hAT) (StandardType.ggIE_isElemAbelian_map K.subtype hA) hAhc h3
       intro k hk
       exact hNY (le_normalizer_map K.subtype ⟨k, hk, rfl⟩)
     · set xh : Y := (x : Y)

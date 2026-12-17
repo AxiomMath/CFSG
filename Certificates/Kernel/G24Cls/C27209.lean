@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundLet
 public import Certificates.Kernel.G24Cls.Chk27209
 public import Certificates.Kernel.G24Cls.C26992
 public import Certificates.Kernel.Co1B.C27207
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -63,7 +64,7 @@ theorem norm_facts : ∀ j < 6, ∀ i < 8,
     rw [Subgroup.closure_le]
     rintro _ ⟨j, hj, rfl⟩
     exact hγD j hj
-  have hgRl : ∀ l, gRl l ∈ T := fun l => Subgroup.subset_closure ⟨_, land7_lt l, rfl⟩
+  have hgRl : ∀ l, gRl l ∈ T := fun l => Subgroup.subset_closure ⟨_, CFSG.land7_lt l, rfl⟩
   have hkey : ∀ k < 4096, keyT k = keyE (treeE gRl TP TG 8 k) := treeK_spec ptT kTree
   intro j hj i hi
   obtain ⟨hw, hn⟩ := normJ_spec ptL ptLI (fun i hi => ptRG hi) (CFSG.KC.Pack.allN_spec kNorm j hj)
@@ -73,7 +74,7 @@ theorem norm_facts : ∀ j < 6, ∀ i < 8,
     rw [sWords_getD, wordM_eq_wordL hw]
     rfl
   rw [hπ]
-  have hπD : (w.map (letE xBar yBar)).prod ∈ twoBD := wordL_mem hxD hyD w
+  have hπD : (w.map (letE xBar yBar)).prod ∈ twoBD := wordL_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem w
   have heq := twoBD_eq_of_keyE (mul_mem (mul_mem hπD (hγD i hi)) (inv_mem hπD))
     (hTD (treeE_mem hgRl TP TG 8 _)) (he.symm.trans (hkey _ hk))
   rw [heq]

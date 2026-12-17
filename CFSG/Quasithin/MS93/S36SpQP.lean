@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S36SpLine
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Quasithin.MS93.S36
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {h : PUHyp M T L}
-
-theorem mat_pow_mulVec {F : Type} [Field F] {g : Sp4 F} {v : V4 F} {c : F}
-    (hg : mat g *ᵥ v = c • v) (n : ℕ) : mat (g ^ n) *ᵥ v = c ^ n • v := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, mat_one, Matrix.one_mulVec, one_smul]
-  | succ n ih =>
-    rw [pow_succ g, mat_mul_mulVec, hg, Matrix.mulVec_smul, ih, smul_smul, ← pow_succ']
 
 namespace PairHyp
 
@@ -44,7 +39,7 @@ theorem actsMat_qPoint {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) {K : 
       rw [hu, toAdd_ofAdd]
       exact hw
     have hcU : k * u * k⁻¹ * (u : G)⁻¹ ∈ Uq M T L :=
-      mul_mem (conj_mem (d.normU hkM) u) (inv_mem u.2)
+      mul_mem (mem_normalizer_conj (d.normU hkM) u) (inv_mem u.2)
     have hcE : k * u * k⁻¹ * (u : G)⁻¹ ∈ tImage χ (Z0q M T) := by
       have := Subgroup.commutator_mem_commutator huP hk
       have e : ⁅(u : G), k⁆⁻¹ = k * u * k⁻¹ * (u : G)⁻¹ := by
@@ -58,7 +53,7 @@ theorem actsMat_qPoint {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) {K : 
     have hcv := (d.mem_centralizer_iff hPM hP ⟨_, hcU⟩).1 hcC
     rw [hfixP] at hcv
     have e : (⟨k * u * k⁻¹ * (u : G)⁻¹, hcU⟩ : ↥(Uq M T L)) =
-        ⟨_, conj_mem (d.normU hkM) u⟩ * u⁻¹ := rfl
+        ⟨_, mem_normalizer_conj (d.normU hkM) u⟩ * u⁻¹ := rfl
     rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, hf u _ rfl, hu, toAdd_ofAdd,
       ← sub_eq_add_neg] at hcv
     exact hcv
@@ -78,8 +73,8 @@ theorem actsMat_qPoint {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) {K : 
     have hfg : ∀ w, f w = mat g *ᵥ w := by
       intro w
       obtain ⟨u, hu⟩ := d.surj (Multiplicative.ofAdd w)
-      have h1 := hf u ⟨_, conj_mem (d.normU hkM) u⟩ rfl
-      have h2 := hg u ⟨_, conj_mem (d.normU hkM) u⟩ rfl
+      have h1 := hf u ⟨_, mem_normalizer_conj (d.normU hkM) u⟩ rfl
+      have h2 := hg u ⟨_, mem_normalizer_conj (d.normU hkM) u⟩ rfl
       rw [hu, toAdd_ofAdd] at h1 h2
       rw [← h1, h2]
     have hv : v ∈ perp (d.F ∙ v) := le_perp_of_isPoint (isPoint_span hx.ne)
@@ -105,8 +100,8 @@ theorem actsMat_qPoint {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) {K : 
   · have h1 := hfw w hw
     have h2 : f w = mat g *ᵥ w := by
       obtain ⟨u, hu⟩ := d.surj (Multiplicative.ofAdd w)
-      have h3 := hf u ⟨_, conj_mem (d.normU hkM) u⟩ rfl
-      have h4 := hg u ⟨_, conj_mem (d.normU hkM) u⟩ rfl
+      have h3 := hf u ⟨_, mem_normalizer_conj (d.normU hkM) u⟩ rfl
+      have h4 := hg u ⟨_, mem_normalizer_conj (d.normU hkM) u⟩ rfl
       rw [hu, toAdd_ofAdd] at h3 h4
       rw [← h3, h4]
     rwa [h2] at h1
@@ -183,7 +178,7 @@ theorem commutator_le_of_relIndex {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T
       (mem_trivW_of_actsMat_one h d.ker (M.mul_mem hxM (M.inv_mem hkM)) h1)
   have hux : x * u⁻¹ * x⁻¹ = k * u⁻¹ * k⁻¹ := by
     have h1 := Subgroup.mem_centralizer_iff.1 htr _
-      (conj_mem (d.normU hkM) ⟨u⁻¹, inv_mem hu⟩)
+      (mem_normalizer_conj (d.normU hkM) ⟨u⁻¹, inv_mem hu⟩)
     calc x * u⁻¹ * x⁻¹ = (x * k⁻¹) * (k * u⁻¹ * k⁻¹) * (x * k⁻¹)⁻¹ := by group
       _ = k * u⁻¹ * k⁻¹ := by rw [← h1]; group
   have e : ⁅u, x⁆ = ⁅u, k⁆ := by

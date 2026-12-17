@@ -7,6 +7,14 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremA.S6.I183Diag
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Family
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma48
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,11 +44,6 @@ namespace S10
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem lemma102_twoPart_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) : twoPart a ≤ twoPart b := by
-  have ha : a ≠ 0 := ne_zero_of_dvd_ne_zero hb h
-  unfold twoPart
-  exact Nat.pow_le_pow_right (by norm_num) ((Nat.factorization_le_iff_dvd ha hb).2 h 2)
-
 @[expose] def lemma102_conjHomL {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) : ↥L →* ↥L where
   toFun l := ⟨g⁻¹ * (l : G) * g, by
     have h := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) (l : G)).1 l.2
@@ -53,32 +56,19 @@ theorem lemma102_conjHomL_val {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.norm
     ((lemma102_conjHomL hg l : ↥L) : G) = g⁻¹ * (l : G) * g := rfl
 
 omit [Finite G] in
-theorem lemma102_mem_glaPPrimeCore_iff {p : ℕ} {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    (⟨x, hx⟩ : ↥H) ∈ GLAPPrimeCore p ↥H ↔ x ∈ GLAPPrimeCoreOf p H := by
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.mem_map]
-  constructor
-  · intro h
-    exact ⟨_, h, rfl⟩
-  · rintro ⟨z, hz, hzx⟩
-    have : z = ⟨x, hx⟩ := Subtype.ext hzx
-    rw [← this]
-    exact hz
-
-omit [Finite G] in
 theorem lemma102_conjHomL_mem_glaPPrimeCore {p : ℕ} {L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (L : Set G)) :
     GLAPPrimeCore p ↥L ≤ (GLAPPrimeCore p ↥L).comap (lemma102_conjHomL hg) := by
   intro m hm
   rw [Subgroup.mem_comap]
-  have hmO : (m : G) ∈ GLAPPrimeCoreOf p L := (lemma102_mem_glaPPrimeCore_iff m.2).1 hm
+  have hmO : (m : G) ∈ GLAPPrimeCoreOf p L := (S9.lemma93_mem_core_iff m.2).1 hm
   have hN : g⁻¹ ∈ Subgroup.normalizer (GLAPPrimeCoreOf p L : Set G) :=
     Subgroup.inv_mem _ (normalizer_le_normalizer_glaPPrimeCoreOf p L hg)
   have hc : g⁻¹ * (m : G) * g ∈ GLAPPrimeCoreOf p L := by
     have h := (Subgroup.mem_normalizer_iff.1 hN (m : G)).1 hmO
     rwa [inv_inv] at h
   have hy : ((lemma102_conjHomL hg m : ↥L) : G) = g⁻¹ * (m : G) * g := lemma102_conjHomL_val hg m
-  exact (lemma102_mem_glaPPrimeCore_iff (lemma102_conjHomL hg m : ↥L).2).2 (by rw [hy]; exact hc)
+  exact (S9.lemma93_mem_core_iff (lemma102_conjHomL hg m : ↥L).2).2 (by rw [hy]; exact hc)
 
 @[expose] def lemma102_conjQ (p : ℕ) {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) :
     PQuot p L →* PQuot p L :=
@@ -120,7 +110,7 @@ theorem lemma102_centCard2_eq_fixSub (p : ℕ) {L : Subgroup G} {g : G}
 theorem lemma102_centCard2_le_card2 (p : ℕ) {L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (L : Set G)) : centCard2 p L g ≤ card2 p L := by
   rw [lemma102_centCard2_eq_fixSub p hg]
-  exact lemma102_twoPart_le_of_dvd (Nat.card_pos (α := PQuot p L)).ne' (Subgroup.card_subgroup_dvd_card _)
+  exact I2018.twoPart_le_of_dvd (Nat.card_pos (α := PQuot p L)).ne' (Subgroup.card_subgroup_dvd_card _)
 
 theorem r2_le_card2 (p : ℕ) (B L : Subgroup G) : r2 p B L ≤ card2 p L := by
   classical
@@ -193,10 +183,6 @@ theorem lemma102_closureIn_mono_right {I H H' : Subgroup G} (h : H ≤ H') : clo
   rw [closureIn_eq_iSup_gLBConj, closureIn_eq_iSup_gLBConj]
   exact iSup₂_le fun g hg => le_biSup (fun g => GLBConj g I) (h hg)
 
-omit [Finite G] in
-theorem lemma102_glaPLayer_le {p : ℕ} (X : Subgroup G) : GLAPLayer p X ≤ X :=
-  sSup_le fun _ h => h.1
-
 theorem lemma102_I_le {p : ℕ} (hp : p.Prime) (h183 : Input18_3_4) (hKP : CFSG.Open.IsKProper G)
     (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a) {B B' L L' : Subgroup G}
     {x x' : G} (hrel : PumpRel p (B, x, L) (B', x', L')) :
@@ -220,7 +206,7 @@ theorem lemma102_I_le {p : ℕ} (hp : p.Prime) (h183 : Input18_3_4) (hKP : CFSG.
     rw [hCzx, inf_comm]
     exact glaPComponent_of_isSubnormal' hp (hL.2.1.inf _) hIc
   have hKx' : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x'} : Set G)) :=
-    isKGroup_of_isKProper hKP (centralizer_ne_top_of_ne_one hsimple hnonab hx'.2.1)
+    isKGroup_of_isKProper hKP (asm_centralizer_ne_top hsimple hnonab hx'.2.1)
   have hxCx' : Subgroup.zpowers x ≤ Subgroup.centralizer ({x'} : Set G) :=
     Subgroup.zpowers_le.2 (hB'Cx' hxB')
   obtain ⟨𝒞, h𝒞c, h𝒞sup, -, h𝒞tr⟩ := h183 G _ hKx' p hp (Subgroup.zpowers x) hxCx'
@@ -230,7 +216,7 @@ theorem lemma102_I_le {p : ℕ} (hp : p.Prime) (h183 : Input18_3_4) (hKP : CFSG.
   have hKJ : ∀ K ∈ 𝒞, K ≤ J := fun K hK => hJ ▸ le_biSup (fun K => K) hK
   have hJCx' : J ≤ Subgroup.centralizer ({x'} : Set G) :=
     hJ ▸ iSup₂_le fun K hK => (h𝒞c K hK).1
-  have hIJ : I ≤ J := le_closureIn_self I _
+  have hIJ : I ≤ J := T173S.le_closureIn_self I _
   have h𝒞J : ∀ K ∈ 𝒞, GLAPComponent p J K := fun K hK =>
     glaPComponent_of_le hp (h𝒞c K hK) (hKJ K hK) hJCx'
   have hL'𝒞 : L' ∈ 𝒞 := by
@@ -274,16 +260,6 @@ theorem lemma102_ker_le {p : ℕ} (hp : p.Prime) {I K : Subgroup G} (hIK : I ≤
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hle)
       CFSG.pPrimeCore_coprime_card
   exact le_sSup ⟨inferInstance, hcop⟩
-
-theorem lemma102_inf_le {p : ℕ} (hp : p.Prime) {H K : Subgroup G} (hHK : H ≤ K) :
-    H ⊓ GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p H := by
-  rintro x ⟨hxH, hxO⟩
-  have hmem : (⟨x, hxH⟩ : ↥H) ∈ ((QuotientGroup.mk' (GLAPPrimeCore p ↥K)).comp
-      (Subgroup.inclusion hHK)).ker := by
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff]
-    exact (lemma102_mem_glaPPrimeCore_iff (hHK hxH)).2 hxO
-  exact (lemma102_mem_glaPPrimeCore_iff hxH).1 (lemma102_ker_le hp hHK hmem)
 
 omit [Finite G] in
 theorem lemma102_closureIn_mono_left {I I' H : Subgroup G} (h : I ≤ I') : closureIn I H ≤ closureIn I' H := by
@@ -336,7 +312,7 @@ theorem step_I_comp (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Su
   have hP := (pumpRel_facts hc.ctx.prime hin.i183 hc.ctx.kProper hc.ctx.simple hc.ctx.nonabelian
     hrel).2.1
   have hIC : Ipart p L x' ≤ cx x :=
-    (lemma102_glaPLayer_le _).trans (inf_le_left.trans (hrel.1.2.2).1)
+    (glaPLayer_le_self_S4S _).trans (inf_le_left.trans (hrel.1.2.2).1)
   exact glaPComponent_of_le hc.ctx.prime hP (le_inf hIJ hIC)
     (inf_le_inf_right _ (lemma102_closureIn_mono_right (Subgroup.zpowers_le.2 hrel.2.2.1)))
 
@@ -367,7 +343,7 @@ theorem step_chev2 (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Sub
       rwa [closureIn_eq_self (Subgroup.zpowers_le.2 hxN)] at h
     have hKx' : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x'} : Set G)) :=
       isKGroup_of_isKProper hc.ctx.kProper
-        (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hS'.2.1.2.1)
+        (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hS'.2.1.2.1)
     have hxp : x ^ p = 1 := hS.1.1.2 x hS.2.1.1
     exact hin.chev2 hp hc.ctx.odd (Subgroup.centralizer ({x'} : Set G)) L' x hKx' hL'c hxp hxN h2
       (Ipart p L x') hJ
@@ -375,7 +351,7 @@ theorem step_chev2 (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Sub
     obtain ⟨e1⟩ := hin.i1122 B' x' L' x hS'.1 hS'.2.1 hL'c hxB' hxN (Ipart p L x') hIdiag
     obtain ⟨hsimp, hnab⟩ := chev_pSimple_simple_nonabelian hp hL'c
     have := hsimp
-    have hZ : Subgroup.center (PSimple p L') = ⊥ := chev_center_eq_bot_of_simple_nonabelian hnab
+    have hZ : Subgroup.center (PSimple p L') = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
     have hcard : Nat.card (Subgroup.center (PQuot p (Ipart p L x'))) = 1 := by
       rw [Nat.card_congr (Subgroup.centerCongr e1).toEquiv, hZ]
       simp
@@ -410,7 +386,7 @@ theorem step_dvd (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Subgr
 
 theorem step_card2 (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Subgroup G} {x x' : G}
     (hrel : PumpRel p (B, x, L) (B', x', L')) : card2 p L ≤ card2 p L' :=
-  lemma102_twoPart_le_of_dvd Nat.card_pos.ne' (step_dvd hc hin hrel)
+  I2018.twoPart_le_of_dvd Nat.card_pos.ne' (step_dvd hc hin hrel)
 
 theorem lemma102_perm_fixed {p : ℕ} (hp : p.Prime) {α : Type} [Finite α] (σ : Equiv.Perm α)
     (hσ : σ ^ p = 1) (hcop : ¬ p ∣ Nat.card α) : ∃ a, σ a = a := by
@@ -555,7 +531,7 @@ theorem lemma102_fix_dvd {p : ℕ} (hp : p.Prime) {I₀ L' : Subgroup G} {b : G}
     have hq' : lemma102_conjQ p hb1 (QuotientGroup.mk a) = QuotientGroup.mk a := hq
     rw [lemma102_conjQ_mk, QuotientGroup.eq] at hq'
     have hm : (((lemma102_conjHomL hb1 a)⁻¹ * a : ↥I₀) : G) ∈ GLAPPrimeCoreOf p I₀ :=
-      (lemma102_mem_glaPPrimeCore_iff ((lemma102_conjHomL hb1 a)⁻¹ * a : ↥I₀).2).1 hq'
+      (S9.lemma93_mem_core_iff ((lemma102_conjHomL hb1 a)⁻¹ * a : ↥I₀).2).1 hq'
     have hm' : ((lemma102_conjHomL hb1 a : ↥I₀) : G)⁻¹ * (a : G) ∈ O := by
       have e : (((lemma102_conjHomL hb1 a)⁻¹ * a : ↥I₀) : G) = ((lemma102_conjHomL hb1 a : ↥I₀) : G)⁻¹ * (a : G) :=
         rfl
@@ -572,7 +548,7 @@ theorem lemma102_fix_dvd {p : ℕ} (hp : p.Prime) {I₀ L' : Subgroup G} {b : G}
     refine ⟨⟨⟨(a : G) * n, hw⟩, hgF⟩, Subtype.ext ?_⟩
     show QuotientGroup.mk (⟨(a : G) * n, hw⟩ : ↥I₀) = QuotientGroup.mk a
     rw [QuotientGroup.eq]
-    refine (lemma102_mem_glaPPrimeCore_iff ((⟨(a : G) * n, hw⟩ : ↥I₀)⁻¹ * a : ↥I₀).2).2 ?_
+    refine (S9.lemma93_mem_core_iff ((⟨(a : G) * n, hw⟩ : ↥I₀)⁻¹ * a : ↥I₀).2).2 ?_
     show ((a : G) * n)⁻¹ * (a : G) ∈ GLAPPrimeCoreOf p I₀
     have e3 : ((a : G) * n)⁻¹ * (a : G) = n⁻¹ := by group
     rw [e3]
@@ -676,16 +652,11 @@ open scoped commutatorElement
 def lemma105NN (𝒞 : Set (Subgroup G)) (O K : Subgroup G) : Subgroup G :=
   (⨆ (C : Subgroup G) (_ : C ∈ 𝒞 ∧ C ≠ K), C) ⊔ O
 
-omit [Finite G] in
-theorem lemma102_core_le {p : ℕ} (H : Subgroup G) : GLAPPrimeCoreOf p H ≤ H := by
-  unfold GLAPPrimeCoreOf
-  exact Subgroup.map_subtype_le _
-
 theorem lemma102_core_comp_le {p : ℕ} (hp : p.Prime) {X J C : Subgroup G} (hJX : J ≤ X)
     (hC : GLAPComponent p X C) (hCJ : C ≤ J) : GLAPPrimeCoreOf p C ≤ GLAPPrimeCoreOf p J := by
   have h1 : GLAPPrimeCoreOf p C ≤ GLAPPrimeCoreOf p X :=
     glaPPrimeCoreOf_le_of_isSubnormal hp hC.2.1
-  have h2 : GLAPPrimeCoreOf p C ≤ J := (lemma102_core_le C).trans hCJ
+  have h2 : GLAPPrimeCoreOf p C ≤ J := (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le C).trans hCJ
   exact (le_inf h1 h2).trans (idiag_core_inf_le hp hJX)
 
 theorem lemma102_comm_mod {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set (Subgroup G)}
@@ -695,11 +666,6 @@ theorem lemma102_comm_mod {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Se
   have hle : C ≤ centModSubgroup p D := le_centModSubgroup_of_ne hp (hcomp C hC) (hcomp D hD) hne
   have h1 := (mem_centModSubgroup.1 (hle hc)).2 d hd
   exact lemma102_core_comp_le hp hJX (hcomp D hD) (hJ D hD) h1
-
-omit [Finite G] in
-theorem lemma102_O_normal {p : ℕ} {J : Subgroup G} {j n : G} (hj : j ∈ J)
-    (hn : n ∈ GLAPPrimeCoreOf p J) : j * n * j⁻¹ ∈ GLAPPrimeCoreOf p J :=
-  (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf p J hj) n).1 hn
 
 theorem lemma102_comm_NN {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set (Subgroup G)}
     (hJX : J ≤ X) (hcomp : ∀ C ∈ 𝒞, GLAPComponent p X C) (hJ : ∀ C ∈ 𝒞, C ≤ J)
@@ -718,7 +684,7 @@ theorem lemma102_comm_NN {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set
           simp only [commutatorElement_def]; group
         rw [e]
         exact (GLAPPrimeCoreOf p J).mul_mem (ha.2 k hk')
-          (lemma102_O_normal ha.1 (hb.2 k hk'))
+          (chev_conj_mem_glaPPrimeCoreOf ha.1 (hb.2 k hk'))
       inv_mem' := by
         intro a ha
         refine ⟨J.inv_mem ha.1, fun k hk' => ?_⟩
@@ -727,7 +693,7 @@ theorem lemma102_comm_NN {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set
         rw [e]
         have h2 : ⁅a, k⁆ = (⁅k, a⁆)⁻¹ := (commutatorElement_inv k a).symm
         rw [h2]
-        have := lemma102_O_normal (J.inv_mem ha.1) ((GLAPPrimeCoreOf p J).inv_mem (ha.2 k hk'))
+        have := chev_conj_mem_glaPPrimeCoreOf (J.inv_mem ha.1) ((GLAPPrimeCoreOf p J).inv_mem (ha.2 k hk'))
         simpa [inv_inv] using this }
   have hle : lemma105NN 𝒞 (GLAPPrimeCoreOf p J) K ≤ T := by
     refine sup_le ?_ ?_
@@ -736,13 +702,13 @@ theorem lemma102_comm_NN {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set
       refine ⟨hJ C hC.1 hnC, fun k hk' => ?_⟩
       exact lemma102_comm_mod hp hJX hcomp hJ hC.1 hK hC.2 hnC hk'  
     · intro n hn'
-      have hnJ : n ∈ J := lemma102_core_le (p := p) J hn'
+      have hnJ : n ∈ J := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le (p := p) J hn'
       refine ⟨hnJ, fun k hk' => ?_⟩
       have hkJ : k ∈ J := hJ K hK hk'
       have e : ⁅k, n⁆ = (k * n * k⁻¹) * n⁻¹ := by
         rw [commutatorElement_def]
       rw [e]
-      exact (GLAPPrimeCoreOf p J).mul_mem (lemma102_O_normal hkJ hn') ((GLAPPrimeCoreOf p J).inv_mem hn')
+      exact (GLAPPrimeCoreOf p J).mul_mem (chev_conj_mem_glaPPrimeCoreOf hkJ hn') ((GLAPPrimeCoreOf p J).inv_mem hn')
   exact (hle hn).2 k hk
 
 
@@ -785,13 +751,6 @@ theorem lemma102_J_le_normalizer_NN {p : ℕ} (hp : p.Prime) {X J : Subgroup G} 
 
 
 omit [Finite G] in
-theorem lemma102_cm_conj {p : ℕ} {K : Subgroup G} {i m : G} (hi : i ∈ Subgroup.normalizer (K : Set G))
-    (hm : m ∈ centModSubgroup p K) : i * m * i⁻¹ ∈ centModSubgroup p K := by
-  have hN : i ∈ Subgroup.normalizer ((centModSubgroup p K : Subgroup G) : Set G) :=
-    normalizer_le_normalizer_centModSubgroup p K hi
-  exact (Subgroup.mem_normalizer_iff.1 hN m).1 hm
-
-omit [Finite G] in
 theorem lemma102_decomp {p : ℕ} {I K : Subgroup G} (hIN : I ≤ Subgroup.normalizer (K : Set G))
     (hcov : K ≤ I ⊔ centModSubgroup p K) :
     ∀ k ∈ K, ∃ i ∈ I, ∃ m ∈ centModSubgroup p K, k = i * m := by
@@ -802,7 +761,7 @@ theorem lemma102_decomp {p : ℕ} {I K : Subgroup G} (hIN : I ≤ Subgroup.norma
       mul_mem' := by
         rintro _ _ ⟨i₁, hi₁, m₁, hm₁, rfl⟩ ⟨i₂, hi₂, m₂, hm₂, rfl⟩
         have h2 : i₂⁻¹ ∈ Subgroup.normalizer (K : Set G) := Subgroup.inv_mem _ (hIN hi₂)
-        have h3 := lemma102_cm_conj h2 hm₁
+        have h3 := P55.conj_mem_centModSubgroup h2 hm₁
         rw [inv_inv] at h3
         refine ⟨i₁ * i₂, I.mul_mem hi₁ hi₂, i₂⁻¹ * m₁ * i₂ * m₂,
           (centModSubgroup p K).mul_mem h3 hm₂, ?_⟩
@@ -810,7 +769,7 @@ theorem lemma102_decomp {p : ℕ} {I K : Subgroup G} (hIN : I ≤ Subgroup.norma
       inv_mem' := by
         rintro _ ⟨i, hi, m, hm, rfl⟩
         have h2 : i ∈ Subgroup.normalizer (K : Set G) := hIN hi
-        have h3 := lemma102_cm_conj h2 ((centModSubgroup p K).inv_mem hm)
+        have h3 := P55.conj_mem_centModSubgroup h2 ((centModSubgroup p K).inv_mem hm)
         refine ⟨i⁻¹, I.inv_mem hi, i * m⁻¹ * i⁻¹, h3, ?_⟩
         group }
   have hle : K ≤ S := hcov.trans (sup_le
@@ -820,22 +779,6 @@ theorem lemma102_decomp {p : ℕ} {I K : Subgroup G} (hIN : I ≤ Subgroup.norma
   obtain ⟨i, hi, m, hm, hkeq⟩ := hle hk
   exact ⟨i, hi, m, hm, hkeq⟩
 
-
-theorem lemma102_comm_mul_central_left {Y : Type} [Group Y] {a b z : Y} (hz : ∀ g : Y, g * z = z * g) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * (a * z)⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * (a * z)⁻¹ * b⁻¹ := by rw [hz b]
-    _ = a * b * (z * (a * z)⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem lemma102_comm_mul_central_right {Y : Type} [Group Y] {a b z : Y} (hz : ∀ g : Y, g * z = z * g) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * (b * z) * a⁻¹ * (z⁻¹ * b⁻¹) := by group
-    _ = a * b * (z * a⁻¹) * (z⁻¹ * b⁻¹) := by group
-    _ = a * b * (a⁻¹ * z) * (z⁻¹ * b⁻¹) := by rw [← hz a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem lemma102_le_comm_sup {p : ℕ} (hp : p.Prime) {X K : Subgroup G} (hK : GLAPComponent p X K) :
     K ≤ ⁅K, K⁆ ⊔ GLAPPrimeCoreOf p K := by
@@ -879,7 +822,7 @@ theorem lemma102_cover {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set (
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hJ : ∀ C ∈ 𝒞, C ≤ J := fun C hC => hJdef ▸ le_iSup₂ (f := fun C (_ : C ∈ 𝒞) => C) C hC
-  have hOJ : GLAPPrimeCoreOf p J ≤ J := lemma102_core_le J
+  have hOJ : GLAPPrimeCoreOf p J ≤ J := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le J
   have hNJ : lemma105NN 𝒞 (GLAPPrimeCoreOf p J) K ≤ J :=
     sup_le (iSup₂_le fun C hC => hJ C hC.1) hOJ
   have hKJ : K ≤ J := hJ K hK
@@ -1059,24 +1002,19 @@ theorem lemma102_central {p : ℕ} (hp : p.Prime) {X J : Subgroup G} {𝒞 : Set
         have e : ⁅a * b, t⁆ = a * ⁅b, t⁆ * a⁻¹ * ⁅a, t⁆ := by
           rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]; group
         rw [e]
-        exact (GLAPPrimeCoreOf p J).mul_mem (lemma102_O_normal ha.1 hb.2) ha.2
+        exact (GLAPPrimeCoreOf p J).mul_mem (chev_conj_mem_glaPPrimeCoreOf ha.1 hb.2) ha.2
       inv_mem' := by
         intro a ha
         refine ⟨J.inv_mem ha.1, ?_⟩
         have e : ⁅a⁻¹, t⁆ = a⁻¹ * (⁅a, t⁆)⁻¹ * a⁻¹⁻¹ := by
           rw [commutatorElement_def, commutatorElement_def]; group
         rw [e]
-        exact lemma102_O_normal (J.inv_mem ha.1) ((GLAPPrimeCoreOf p J).inv_mem ha.2) }
+        exact chev_conj_mem_glaPPrimeCoreOf (J.inv_mem ha.1) ((GLAPPrimeCoreOf p J).inv_mem ha.2) }
   have hJS : J ≤ St := by
     rw [hJdef]
     refine iSup₂_le fun C hC => fun j hj => ⟨hJ C hC hj, hmem C hC j hj⟩
   exact fun j hj => (hJS hj).2
 
-
-omit [Finite G] in
-theorem lemma102_card_subgroupOf {H K : Subgroup G} (hHK : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv
 
 omit [Finite G] in
 theorem lemma102_card_inf_subgroupOf {J H K : Subgroup G} (hH : H ≤ J) (_hK : K ≤ J) :
@@ -1099,7 +1037,7 @@ theorem lemma102_card_split {J A N : Subgroup G} (hAJ : A ≤ J) (hNJ : N ≤ J)
     rw [← Subgroup.subgroupOf_sup hAJ hNJ, Subgroup.subgroupOf_eq_top]
     exact hA
   have h2 := lemma102_card_eq_card_quot_mul_card_inf h1
-  rw [lemma102_card_subgroupOf hAJ, lemma102_card_inf_subgroupOf hAJ hNJ] at h2
+  rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAJ, lemma102_card_inf_subgroupOf hAJ hNJ] at h2
   exact h2
 
 omit [Finite G] in
@@ -1155,7 +1093,7 @@ theorem lemma102_K0_card {p : ℕ} (hp : p.Prime) {X K₀ N : Subgroup G} (_hK�
   have hgc : Nat.card g.ker * Nat.card g.range = Nat.card ↥Nt := Subgroup.card_ker_mul_card_range g
   rw [hker] at hgc
   have hNtN : Nat.card ↥Nt = Nat.card ↥(K₀ ⊓ N : Subgroup G) :=
-    lemma102_card_subgroupOf (inf_le_left : K₀ ⊓ N ≤ K₀)
+    UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left : K₀ ⊓ N ≤ K₀)
   have hZp : IsPGroup p (Subgroup.center (PQuot p K₀)) := by
     apply lemma102_isPGroup_of_central hp _ _ le_rfl
     exact CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K₀) p
@@ -1234,7 +1172,7 @@ theorem lemma102_O_le {p : ℕ} (hp : p.Prime) {X : Subgroup G} {𝒞 : Set (Sub
   have : Fact p.Prime := ⟨hp⟩
   have hJX : J ≤ X := hJdef ▸ iSup₂_le fun C hC => (hcomp C hC).1
   have hJ : ∀ C ∈ 𝒞, C ≤ J := fun C hC => hJdef ▸ le_iSup₂ (f := fun C (_ : C ∈ 𝒞) => C) C hC
-  have hOJ : GLAPPrimeCoreOf p J ≤ J := lemma102_core_le J
+  have hOJ : GLAPPrimeCoreOf p J ≤ J := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le J
   set N := lemma105NN 𝒞 (GLAPPrimeCoreOf p J) K₀ with hN
   have hNJ : N ≤ J := sup_le (iSup₂_le fun C hC => hJ C hC.1) hOJ
   have hON : GLAPPrimeCoreOf p J ≤ N := le_sup_right
@@ -1295,17 +1233,17 @@ theorem lemma102_O_le {p : ℕ} (hp : p.Prime) {X : Subgroup G} {𝒞 : Set (Sub
     have hg : (g : G) ∈ J := hIJ g.2
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · exact I.mul_mem (I.mul_mem g.2 (Subgroup.mem_inf.1 hn').1) (I.inv_mem g.2)
-    · exact lemma102_O_normal hg (Subgroup.mem_inf.1 hn').2
+    · exact chev_conj_mem_glaPPrimeCoreOf hg (Subgroup.mem_inf.1 hn').2
   have hOIle : OI ≤ Pc := by
     have hcopO : p.Coprime (Nat.card OI) := by
       rw [show Nat.card OI = Nat.card ↥(I ⊓ GLAPPrimeCoreOf p J : Subgroup G) from
-        lemma102_card_subgroupOf inf_le_left]
+        UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf inf_le_left]
       exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le (inf_le_right :
         I ⊓ GLAPPrimeCoreOf p J ≤ GLAPPrimeCoreOf p J))
         (i183_coprime_card_glaPPrimeCoreOf hp J)
     exact le_sSup ⟨hOInorm, hcopO⟩
   have hOIeq : OI = Pc := Subgroup.eq_of_le_of_card_ge hOIle (by
-    rw [hPc', lemma102_card_subgroupOf inf_le_left])
+    rw [hPc', UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf inf_le_left])
   intro x hx
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
   have hy' : y ∈ OI := by rw [hOIeq]; exact hy
@@ -1317,33 +1255,6 @@ section Y9SingleH
 
 open CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
-
-theorem lemma102_mem_sup_comm {G : Type} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  classical
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        have key : b₁ * a₂ = a₂ * b₁ := (hAB a₂ ha₂ b₁ hb₁).symm
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [key]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have key : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-          have := hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-          exact this
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := key.symm
-          _ = a⁻¹ * b⁻¹ := rfl }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hg
 
 theorem lemma102_conj_zpowers_eq {G : Type} [Group G] {a u y : G} (hu : u ∈ Subgroup.zpowers a)
     (hy : a * y = y * a) : u * y * u⁻¹ = y := by
@@ -1376,7 +1287,7 @@ theorem lemma102_index_eq {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
     {A D : Subgroup G} (hAD : A ≤ D) (hD : Nat.card ↥D = p ^ 2) (hA : Nat.card ↥A = p) :
     (A.subgroupOf D).index = p := by
   have h1 := Subgroup.index_mul_card (H := A.subgroupOf D)
-  rw [lemma102_card_subgroupOf hAD, hA, hD] at h1
+  rw [UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAD, hA, hD] at h1
   have hp0 : 0 < p := hp.pos
   apply Nat.eq_of_mul_eq_mul_right hp0
   rw [h1]
@@ -1405,10 +1316,10 @@ theorem lemma102_O_normalizes_sup {G : Type} [Group G] [Finite G] {p : ℕ} {J S
         have e : w * s * w⁻¹ = s * (s⁻¹ * w * s⁻¹⁻¹ * w⁻¹) := by group
         rw [e]
         refine Subgroup.mul_mem _ (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right ?_)
-        exact (GLAPPrimeCoreOf p J).mul_mem (lemma102_O_normal (J.inv_mem (hSJ hs)) hw)
+        exact (GLAPPrimeCoreOf p J).mul_mem (chev_conj_mem_glaPPrimeCoreOf (J.inv_mem (hSJ hs)) hw)
           ((GLAPPrimeCoreOf p J).inv_mem hw)
       · show w * o' * w⁻¹ ∈ S ⊔ GLAPPrimeCoreOf p J
-        exact Subgroup.mem_sup_right (lemma102_O_normal (lemma102_core_le (p := p) J hw) ho')
+        exact Subgroup.mem_sup_right (chev_conj_mem_glaPPrimeCoreOf (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le (p := p) J hw) ho')
     exact hle hy
   intro y
   constructor
@@ -1428,7 +1339,7 @@ private theorem lemma102_cd_twoPart_mul_odd {m k : ℕ} (hk : Odd k) (hm : m ≠
   have hk0 : k ≠ 0 := hk.pos.ne'
   have h2 : k.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (fun h =>
     (Nat.not_even_iff_odd.2 hk) (even_iff_two_dvd.2 h))
-  rw [Nat.factorization_mul hm hk0, Finsupp.add_apply, h2, add_zero]
+  rw [Nat.factorization_mul hm hk0, add_apply, h2, add_zero]
 
 private theorem lemma102_cd_fixA {A Q : Type} [Group A] [Group Q] [Finite A] [Finite Q]
     (α : A →* A) (β : Q →* Q) (θ : A →* Q) (hθ : ∀ a, θ (α a) = β (θ a))
@@ -1456,7 +1367,7 @@ private theorem lemma102_cd_fixA {A Q : Type} [Group A] [Group Q] [Finite A] [Fi
   have htwo : twoPart (Nat.card S) = twoPart (Nat.card f.range) := by
     rw [← hcard, mul_comm, lemma102_cd_twoPart_mul_odd hker Nat.card_pos.ne']
   rw [htwo]
-  exact lemma102_twoPart_le_of_dvd Nat.card_pos.ne' (Subgroup.card_dvd_of_le hrange)
+  exact I2018.twoPart_le_of_dvd Nat.card_pos.ne' (Subgroup.card_dvd_of_le hrange)
 
 private theorem lemma102_cd_fixB {A Q : Type} [Group A] [Group Q] [Finite A] [Finite Q]
     (α : A →* A) (β : Q →* Q) (π : A →* Q) (hπ : Function.Surjective π)
@@ -1564,20 +1475,6 @@ private theorem lemma102_cd_fixB {A Q : Type} [Group A] [Group Q] [Finite A] [Fi
 
 
 omit [Finite G] in
-private theorem lemma102_cd_centralizer_sup (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_union]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Or.inl ha), fun b hb => h b (Or.inr hb)⟩
-  · rintro ⟨h1, h2⟩ a (ha | hb)
-    · exact h1 a ha
-    · exact h2 a hb
-
-omit [Finite G] in
 private theorem lemma102_cd_decomp {J A N : Subgroup G} (hAJ : A ≤ J) (hNJ : N ≤ J)
     [hN : (N.subgroupOf J).Normal] (hJ : J ≤ A ⊔ N) :
     ∀ j ∈ J, ∃ a ∈ A, ∃ n ∈ N, j = a * n := by
@@ -1599,12 +1496,6 @@ private theorem lemma102_cd_comm_zpowers {x b e : G} (hxb : Commute x b) (he : e
   exact (hxb.zpow_left k).eq
 
 omit [Finite G] in
-private theorem lemma102_cd_gLBConj_sup (g : G) (A B : Subgroup G) :
-    GLBConj g (A ⊔ B) = GLBConj g A ⊔ GLBConj g B := by
-  unfold GLBConj
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
 private theorem lemma102_cd_gLBConj_join (b : G) (𝒞' : Set (Subgroup G))
     (h : ∀ C ∈ 𝒞', GLBConj b C = C) : GLBConj b (⨆ C ∈ 𝒞', C) = ⨆ C ∈ 𝒞', C := by
   have key : ∀ C : Subgroup G, (⨆ (_ : C ∈ 𝒞'), GLBConj b C) = ⨆ (_ : C ∈ 𝒞'), C := by
@@ -1624,7 +1515,7 @@ private theorem lemma102_cd_quasi_false {X K : Subgroup G} (hp : p.Prime) (hK : 
   have hOK : ∀ c c' : K, ⁅c, c'⁆ ∈ GLAPPrimeCore p ↥K := by
     intro c c'
     have hmem : ((⁅c, c'⁆ : K) : G) ∈ K := (⁅c, c'⁆ : K).2
-    have h1 := (lemma102_mem_glaPPrimeCore_iff hmem).2 (by
+    have h1 := (S9.lemma93_mem_core_iff hmem).2 (by
       have e : ((⁅c, c'⁆ : K) : G) = ⁅(c : G), (c' : G)⁆ := by
         simp [commutatorElement_def]
       rw [e]
@@ -1678,7 +1569,7 @@ private theorem lemma102_cd_b (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B'
     exact glaPComponent_of_isSubnormal' hp (hL.2.1.inf _) hIc
   have hKx' : CFSG.Open.IsKGroup ↥(cx x') :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx'1)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx'1)
   have hxCx' : Subgroup.zpowers x ≤ cx x' :=
     Subgroup.zpowers_le.2 ((isElemAbelian_le_centralizer hB'el hx'B') hxB')
   obtain ⟨𝒞, h𝒞c, h𝒞sup, h𝒞perm, h𝒞tr⟩ := hin.i183 G (cx x') hKx' p hp (Subgroup.zpowers x) hxCx'
@@ -1732,7 +1623,7 @@ private theorem lemma102_cd_not_le_N {X : Subgroup G} {𝒞 : Set (Subgroup G)} 
   have h2 : ⁅c, c'⁆ ∈ K := by
     rw [commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hc hc') (K.inv_mem hc)) (K.inv_mem hc')
-  exact lemma102_inf_le hp hKJ ⟨h2, h1⟩
+  exact HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hKJ ⟨h2, h1⟩
 
 
 private theorem lemma102_cd_a (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Subgroup G}
@@ -1809,7 +1700,7 @@ private theorem lemma102_cd_core {X : Subgroup G} {𝒞 : Set (Subgroup G)} (hp 
   have hJX : J ≤ X := hJdef ▸ iSup₂_le fun C hC => (hcomp C hC).1
   have hJ : ∀ C ∈ 𝒞, C ≤ J := fun C hC => hJdef ▸ le_iSup₂ (f := fun C (_ : C ∈ 𝒞) => C) C hC
   have hKJ : K ≤ J := hJ K hK
-  have hOJ : GLAPPrimeCoreOf p J ≤ J := lemma102_core_le J
+  have hOJ : GLAPPrimeCoreOf p J ≤ J := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le J
   obtain ⟨N, hNdef⟩ : ∃ N : Subgroup G, N = lemma105NN 𝒞 (GLAPPrimeCoreOf p J) K := ⟨_, rfl⟩
   have hNJ : N ≤ J := by
     rw [hNdef]; exact sup_le (iSup₂_le fun C hC => hJ C hC.1) hOJ
@@ -1842,7 +1733,7 @@ private theorem lemma102_cd_core {X : Subgroup G} {𝒞 : Set (Subgroup G)} (hp 
       lemma102_cd_gLBConj_join b {C | C ∈ 𝒞 ∧ C ≠ K} (fun C hC => hbfix C hC.1)
     rw [hNdef]
     unfold lemma105NN
-    rw [lemma102_cd_gLBConj_sup, h1, hbO]
+    rw [HardMathSupport.Solomon.LocalBalance.Lemma27Ns.a_gLBConj_sup, h1, hbO]
   have hbNn : b ∈ Subgroup.normalizer (N : Set G) := mem_normalizer_iff_gLBConj_eq.2 hbN
   let mq : J →* J ⧸ N.subgroupOf J := QuotientGroup.mk' (N.subgroupOf J)
   have hmq : ∀ u : J, mq u = 1 ↔ (u : G) ∈ N := fun u => by
@@ -1863,11 +1754,11 @@ private theorem lemma102_cd_core {X : Subgroup G} {𝒞 : Set (Subgroup G)} (hp 
   have hkerI : GLAPPrimeCore p ↥I ≤ (mq.comp (Subgroup.inclusion hIJ')).ker := by
     intro o ho
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hmq]
-    exact hOIN ((lemma102_mem_glaPPrimeCore_iff o.2).1 ho)
+    exact hOIN ((S9.lemma93_mem_core_iff o.2).1 ho)
   have hkerK : GLAPPrimeCore p ↥K ≤ (mq.comp (Subgroup.inclusion hKJ)).ker := by
     intro o ho
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hmq]
-    exact hOKN ((lemma102_mem_glaPPrimeCore_iff o.2).1 ho)
+    exact hOKN ((S9.lemma93_mem_core_iff o.2).1 ho)
   let θI : PQuot p I →* J ⧸ N.subgroupOf J :=
     QuotientGroup.lift (GLAPPrimeCore p ↥I) (mq.comp (Subgroup.inclusion hIJ')) hkerI
   let πK : PQuot p K →* J ⧸ N.subgroupOf J :=
@@ -1993,7 +1884,7 @@ private theorem lemma102_cd_main (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B
     exact Nat.card_congr eI.toEquiv
   obtain ⟨𝒞, h𝒞c, h𝒞sup, h𝒞perm, h𝒞tr, hL'𝒞⟩ := lemma102_cd_b hc hin hrel
   have hIJ : Ipart p L x' ≤ ⨆ C ∈ 𝒞, C := by
-    rw [h𝒞sup]; exact le_closureIn_self _ _
+    rw [h𝒞sup]; exact T173S.le_closureIn_self _ _
   have hIx : Ipart p L x' ≤ cx x := hI1.1.trans inf_le_left
   have hbX₀ : GLBConj b (cx x ⊓ cx x') = cx x ⊓ cx x' := by
     have hbmem : b ∈ cx x ⊓ cx x' :=
@@ -2012,13 +1903,13 @@ private theorem lemma102_cd_main (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B
   have hD_le : D ≤ B' := by
     rw [hDdef]
     exact sup_le (Subgroup.zpowers_le.2 hxB') (Subgroup.zpowers_le.2 hx'B')
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hB'el hD_le
+  have hDel : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hB'el hD_le
   have hzx : Subgroup.centralizer (Subgroup.zpowers x : Set G) = cx x := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hzx' : Subgroup.centralizer (Subgroup.zpowers x' : Set G) = cx x' := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hcentD : Subgroup.centralizer (D : Set G) = cx x ⊓ cx x' := by
-    rw [hDdef, lemma102_cd_centralizer_sup, hzx, hzx']
+    rw [hDdef, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, hzx, hzx']
   have hcardx' : Nat.card (Subgroup.zpowers x') = p := lemma102_card_zpowers_prime hp hB'el hx'B' hx'1
   have hcardx : Nat.card (Subgroup.zpowers x) = p := lemma102_card_zpowers_prime hp hB'el hxB' hx1
   have hzx_le : Subgroup.zpowers x ≤ Subgroup.centralizer (Subgroup.zpowers x' : Set G) := by
@@ -2049,7 +1940,7 @@ private theorem lemma102_cd_main (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B
   have hBN : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers x' : Set G) :=
     hzx_le.trans (Subgroup.centralizer_le_normalizer _)
   have hDcard : Nat.card D = p ^ 2 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hBN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
     rw [hinf, Subgroup.card_bot, hcardx, hcardx', mul_one, sup_comm, ← hDdef] at h1
     rw [h1, sq]
   have hAD : Subgroup.zpowers x' ≤ D := by
@@ -2059,7 +1950,7 @@ private theorem lemma102_cd_main (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B
   have hKg : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ((Subgroup.zpowers x' : Subgroup G) : Set G)) := by
     rw [hzx']
     exact isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx'1)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx'1)
   have hIdiag : GLAPComponent p (Subgroup.centralizer (D : Set G)) (Ipart p L x') := by
     rw [hcentD]; exact hI1
   have hcomp' : ∀ C ∈ 𝒞, GLAPComponent p
@@ -2076,7 +1967,7 @@ private theorem lemma102_cd_main (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B
   have hstab : ∀ C ∈ 𝒞, ∀ e ∈ D, GLBConj e C ∈ 𝒞 := by
     intro C hC e he
     rw [hDdef] at he
-    obtain ⟨u, hu, v, hv, rfl⟩ := lemma102_mem_sup_comm hcomm_AB he
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm_AB he
     rw [← gLBConj_gLBConj, lemma102_glbconj_zpowers_eq
       (h𝒞c _ (h𝒞perm C hC u hu)).1 hv]
     exact h𝒞perm C hC u hu
@@ -2113,10 +2004,10 @@ theorem cent_le_diag (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : S
     have hbp : b ^ p = 1 := hrel.2.1.1.1.2 b hbB'
     have hb1 : b ∈ Subgroup.normalizer
         ((closureIn (Ipart p L x') (Subgroup.zpowers b) : Subgroup G) : Set G) :=
-      le_normalizer_closureIn _ _ (Subgroup.mem_zpowers b)
+      le_normalizer_closureIn_S4S _ _ (Subgroup.mem_zpowers b)
     have hdvd := lemma102_fix_dvd hp hI₀L' hbN hb1 hbp
     rw [lemma102_centCard2_eq_fixSub p hb1, lemma102_centCard2_eq_fixSub p hbN]
-    exact lemma102_twoPart_le_of_dvd (Nat.card_pos (α := lemma102_fixSub p hbN)).ne' hdvd
+    exact I2018.twoPart_le_of_dvd (Nat.card_pos (α := lemma102_fixSub p hbN)).ne' hdvd
   · exact lemma102_cd_main hc hin hrel hbB' hbN hxN
 
 theorem lemma102_fix_card_eq {p : ℕ} (hp : p.Prime) {I₀ L₀ : Subgroup G} {b : G}
@@ -2130,9 +2021,9 @@ theorem lemma102_fix_card_eq {p : ℕ} (hp : p.Prime) {I₀ L₀ : Subgroup G} {
   have hOI : GLAPPrimeCore p ↥I₀ ≤ (GLAPPrimeCore p ↥L₀).comap (Subgroup.inclusion hIL₀) := by
     intro w hw
     rw [Subgroup.mem_comap]
-    have hw' : (w : G) ∈ GLAPPrimeCoreOf p I₀ := (lemma102_mem_glaPPrimeCore_iff w.2).1 hw
+    have hw' : (w : G) ∈ GLAPPrimeCoreOf p I₀ := (S9.lemma93_mem_core_iff w.2).1 hw
     rw [hO_eq] at hw'
-    exact (lemma102_mem_glaPPrimeCore_iff (hIL₀ w.2)).2 hw'.2
+    exact (S9.lemma93_mem_core_iff (hIL₀ w.2)).2 hw'.2
   set F : PQuot p I₀ →* PQuot p L₀ :=
     QuotientGroup.map (GLAPPrimeCore p ↥I₀) (GLAPPrimeCore p ↥L₀) (Subgroup.inclusion hIL₀) hOI
     with hF
@@ -2149,8 +2040,8 @@ theorem lemma102_fix_card_eq {p : ℕ} (hp : p.Prime) {I₀ L₀ : Subgroup G} {
         rw [QuotientGroup.eq_one_iff]
         have hwO : (w : G) ∈ GLAPPrimeCoreOf p I₀ := by
           rw [hO_eq]
-          exact ⟨w.2, (lemma102_mem_glaPPrimeCore_iff (hIL₀ w.2)).1 hq⟩
-        exact (lemma102_mem_glaPPrimeCore_iff w.2).2 hwO
+          exact ⟨w.2, (S9.lemma93_mem_core_iff (hIL₀ w.2)).1 hq⟩
+        exact (S9.lemma93_mem_core_iff w.2).2 hwO
     · intro q
       obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
       have hl : (l : G) ∈ (I₀ ⊔ GLAPPrimeCoreOf p L₀ : Subgroup G) := hsup.symm ▸ l.2
@@ -2161,7 +2052,7 @@ theorem lemma102_fix_card_eq {p : ℕ} (hp : p.Prime) {I₀ L₀ : Subgroup G} {
       have hXO : y⁻¹ * (l : G) ∈ GLAPPrimeCoreOf p L₀ := by
         rw [← hyz, inv_mul_cancel_left]
         exact hz
-      exact (lemma102_mem_glaPPrimeCore_iff ((Subgroup.inclusion hIL₀ ⟨y, hy⟩)⁻¹ * l).2).2 hXO
+      exact (S9.lemma93_mem_core_iff ((Subgroup.inclusion hIL₀ ⟨y, hy⟩)⁻¹ * l).2).2 hXO
   let e : PQuot p I₀ ≃ PQuot p L₀ := Equiv.ofBijective F hFbij
   have hequiv : ∀ q : PQuot p I₀, F (lemma102_conjQ p hb1 q) = lemma102_conjQ p hb0 (F q) := by
     intro q
@@ -2201,9 +2092,9 @@ theorem cent_cover (hc : S10Ctx G p) (_hin : Lemma102Inputs G p) {B B' L L' : Su
   set I₀ := closureIn I (Subgroup.zpowers b) with hI₀def
   have hIL₀ : I₀ ≤ L₀ := lemma102_closureIn_mono_left hIL
   have hb0 : b ∈ Subgroup.normalizer (L₀ : Set G) :=
-    le_normalizer_closureIn L (Subgroup.zpowers b) (Subgroup.mem_zpowers b)
+    le_normalizer_closureIn_S4S L (Subgroup.zpowers b) (Subgroup.mem_zpowers b)
   have hb1 : b ∈ Subgroup.normalizer (I₀ : Set G) :=
-    le_normalizer_closureIn I (Subgroup.zpowers b) (Subgroup.mem_zpowers b)
+    le_normalizer_closureIn_S4S I (Subgroup.zpowers b) (Subgroup.mem_zpowers b)
   have hcov0 : L₀ ≤ I₀ ⊔ GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G)) :=
     closureIn_le_closureIn_sup hp hL hIsup hbC
   have hIC : I ≤ Subgroup.centralizer ({x} : Set G) := hIL.trans hL.1
@@ -2219,7 +2110,7 @@ theorem cent_cover (hc : S10Ctx G p) (_hin : Lemma102Inputs G p) {B B' L L' : Su
     have hzL : z ∈ L₀ := by
       have := L₀.mul_mem (L₀.inv_mem (hIL₀ hy)) hl
       simpa using this
-    exact Subgroup.mul_mem_sup hy (lemma102_inf_le hp hL₀C ⟨hzL, hz⟩)
+    exact Subgroup.mul_mem_sup hy (HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hL₀C ⟨hzL, hz⟩)
   have hsup : I₀ ⊔ GLAPPrimeCoreOf p L₀ = L₀ :=
     le_antisymm (sup_le hIL₀ (Subgroup.map_subtype_le _)) hcov
   set ψ : ↥I₀ →* PQuot p L₀ :=
@@ -2237,14 +2128,8 @@ theorem cent_cover (hc : S10Ctx G p) (_hin : Lemma102Inputs G p) {B B' L L' : Su
     have hXO : y⁻¹ * (l : G) ∈ GLAPPrimeCoreOf p L₀ := by
       rw [← hyz, inv_mul_cancel_left]
       exact hz
-    exact (lemma102_mem_glaPPrimeCore_iff ((Subgroup.inclusion hIL₀ ⟨y, hy⟩)⁻¹ * l).2).2 hXO
+    exact (S9.lemma93_mem_core_iff ((Subgroup.inclusion hIL₀ ⟨y, hy⟩)⁻¹ * l).2).2 hXO
   rw [lemma102_centCard2_eq_fixSub p hb0, lemma102_centCard2_eq_fixSub p hb1, lemma102_fix_card_eq hp hIL₀ hsup hb0 hb1]
-
-omit [Finite G] in
-theorem lemma102_conj_inv_mem {L : Subgroup G} {u y : G} (hu : u ∈ Subgroup.normalizer (L : Set G))
-    (hy : y ∈ L) : u⁻¹ * y * u ∈ L := by
-  have h := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hu) y).1 hy
-  rwa [inv_inv] at h
 
 omit [Finite G] in
 theorem lemma102_mem_glaPPrimeCoreOf_comm {p : ℕ} {L : Subgroup G} {c m : G} (hc : CentMod p L c)
@@ -2275,7 +2160,7 @@ theorem lemma102_conjQ_eq_of_cent {p : ℕ} {L : Subgroup G} {g c : G}
       exact Subgroup.inv_mem _ hO
     have hXL : ((lemma102_conjHomL hgc l : ↥L) : G)⁻¹ * ((lemma102_conjHomL hg l : ↥L) : G) ∈ L :=
       L.mul_mem (L.inv_mem (lemma102_conjHomL hgc l).2) (lemma102_conjHomL hg l).2
-    exact (lemma102_mem_glaPPrimeCore_iff hXL).2 hXO
+    exact (S9.lemma93_mem_core_iff hXL).2 hXO
 
 omit [Finite G] in
 theorem lemma102_indRel_mul_cent {p : ℕ} {L : Subgroup G} {g c : G}
@@ -2295,14 +2180,14 @@ theorem lemma102_inducesInnerMod_mul_cent {p : ℕ} {L : Subgroup G} {u v : G}
   constructor
   · rintro ⟨l, hl, h⟩
     refine ⟨l, hl, fun y hy => ?_⟩
-    have hw : u⁻¹ * y * u ∈ L := lemma102_conj_inv_mem hu hy
+    have hw : u⁻¹ * y * u ∈ L := conj_inv_mem_of_mem_normalizer hu hy
     have hO := lemma102_mem_glaPPrimeCoreOf_comm hv hw
     have h' := h y hy
     rw [key y hy, ← mul_assoc] at h'
     exact (Subgroup.mul_mem_cancel_right _ hO).1 (by simpa [mul_assoc] using h')
   · rintro ⟨l, hl, h⟩
     refine ⟨l, hl, fun y hy => ?_⟩
-    have hw : u⁻¹ * y * u ∈ L := lemma102_conj_inv_mem hu hy
+    have hw : u⁻¹ * y * u ∈ L := conj_inv_mem_of_mem_normalizer hu hy
     have hO := lemma102_mem_glaPPrimeCoreOf_comm hv hw
     rw [key y hy, ← mul_assoc]
     exact (Subgroup.mul_mem_cancel_right _ hO).2 (h y hy)
@@ -2423,9 +2308,9 @@ theorem lemma102_normalizer_of_pow {p : ℕ} (hp : p.Prime) {L : Subgroup G} {b 
 theorem lemma102_twoPart_pow_mul {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : m ≠ 0) :
     twoPart (p ^ k * m) = twoPart m := by
   unfold twoPart
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization hp, Finsupp.single_apply]
-  simp [hp2]
+  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm, add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization hp, Finsupp.single_apply]
+  simp [hp2.symm]
 
 theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgroup G} {b : G}
     (hL : GLAPComponent p X L) (hbX : b ∈ X) (hbp : b ^ p = 1)
@@ -2449,7 +2334,7 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
   have hOK : ∀ i : ℕ, GLAPPrimeCoreOf p (K i) ≤ GLAPPrimeCoreOf p L₀ := fun i => by
     rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp (hKsub i).2.1]
     exact inf_le_right
-  have hLsub : L ≤ L₀ := le_closureIn_self L _
+  have hLsub : L ≤ L₀ := T173S.le_closureIn_self L _
   have hLcomp : GLAPComponent p L₀ L := glaPComponent_of_le hp hL hLsub hL₀X
   have hLO : GLAPPrimeCoreOf p L ≤ GLAPPrimeCoreOf p L₀ := by
     rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hLcomp.2.1]
@@ -2505,7 +2390,7 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
     simp only [f, φ, MonoidHom.comp_apply, MonoidHom.coe_mk, OneHom.coe_mk, QuotientGroup.mk'_apply,
       ← QuotientGroup.mk_mul]
     rw [QuotientGroup.eq]
-    refine (lemma102_mem_glaPPrimeCore_iff ((φ i l * φ j m)⁻¹ * (φ j m * φ i l) : ↥L₀).2).2 ?_
+    refine (S9.lemma93_mem_core_iff ((φ i l * φ j m)⁻¹ * (φ j m * φ i l) : ↥L₀).2).2 ?_
     show ((b ^ i)⁻¹ * (l : G) * b ^ i * ((b ^ j)⁻¹ * (m : G) * b ^ j))⁻¹ *
       ((b ^ j)⁻¹ * (m : G) * b ^ j * ((b ^ i)⁻¹ * (l : G) * b ^ i)) ∈ GLAPPrimeCoreOf p L₀
     have e : ((b ^ i)⁻¹ * (l : G) * b ^ i * ((b ^ j)⁻¹ * (m : G) * b ^ j))⁻¹ *
@@ -2542,7 +2427,7 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
       map_one' := Pn_one p
       map_mul' := fun l m => Pn_mul p le_rfl l m }
   have hbL₀ : b ∈ Subgroup.normalizer (L₀ : Set G) :=
-    le_normalizer_closureIn L (Subgroup.zpowers b) (Subgroup.mem_zpowers b)
+    le_normalizer_closureIn_S4S L (Subgroup.zpowers b) (Subgroup.mem_zpowers b)
   have conjf : ∀ (i : ℕ) (l : ↥L), lemma102_conjQ p hbL₀ (f i l) = f (i + 1) l := by
     intro i l
     show lemma102_conjQ p hbL₀ (QuotientGroup.mk (φ i l)) = QuotientGroup.mk (φ (i + 1) l)
@@ -2593,12 +2478,12 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
     exact (hcR l).eq.symm
   have hOker : ∀ l : ↥L, l ∈ GLAPPrimeCore p ↥L → P l = 1 := by
     intro l hl
-    have hlO : (l : G) ∈ GLAPPrimeCoreOf p L := (lemma102_mem_glaPPrimeCore_iff l.2).1 hl
+    have hlO : (l : G) ∈ GLAPPrimeCoreOf p L := (S9.lemma93_mem_core_iff l.2).1 hl
     have hf1 : ∀ i : ℕ, f i l = 1 := by
       intro i
       show QuotientGroup.mk (φ i l) = 1
       rw [QuotientGroup.eq_one_iff]
-      refine (lemma102_mem_glaPPrimeCore_iff (φ i l).2).2 ?_
+      refine (S9.lemma93_mem_core_iff (φ i l).2).2 ?_
       show (b ^ i)⁻¹ * (l : G) * b ^ i ∈ GLAPPrimeCoreOf p L₀
       have hbi : b ^ i ∈ Subgroup.normalizer (L₀ : Set G) := Subgroup.pow_mem _ hbL₀ i
       have hn : (b ^ i)⁻¹ ∈ Subgroup.normalizer (GLAPPrimeCoreOf p L₀ : Set G) :=
@@ -2630,7 +2515,7 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
           QuotientGroup.mk (φ 0 m) * QuotientGroup.mk (φ 0 l) := hcommL0 l m
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h'
       have hv : ((φ 0 l * φ 0 m)⁻¹ * (φ 0 m * φ 0 l) : ↥L₀).1 ∈ GLAPPrimeCoreOf p L₀ :=
-        (lemma102_mem_glaPPrimeCore_iff _).1 h'
+        (S9.lemma93_mem_core_iff _).1 h'
       have e2 : ((φ 0 l * φ 0 m)⁻¹ * (φ 0 m * φ 0 l) : ↥L₀).1 =
           ((l : G) * (m : G))⁻¹ * ((m : G) * (l : G)) := by
         simp [hφ0]
@@ -2647,18 +2532,18 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
         induction y using QuotientGroup.induction_on with
         | H m =>
           rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-          exact (lemma102_mem_glaPPrimeCore_iff ((l * m)⁻¹ * (m * l) : ↥L).2).2 (hcomL l m)
+          exact (S9.lemma93_mem_core_iff ((l * m)⁻¹ * (m * l) : ↥L).2).2 (hcomL l m)
     have hqs : CFSG.Open.IsQuasisimple (PQuot p L) := isQuasisimple_pQuot_of_glaPComponent hp hL
     have hcommut : commutator (PQuot p L) ≤ ⊥ :=
       Subgroup.commutator_le.2 fun g _ h _ =>
         Subgroup.mem_bot.2 (commutatorElement_eq_one_iff_mul_comm.2 (hcomQ g h))
     rw [hqs.1] at hcommut
-    have := isQuasisimple_nontrivial hqs
+    have := ComponentClassification.Quasisimple.nontrivial hqs
     obtain ⟨x, y, hxy⟩ := exists_pair_ne (PQuot p L)
     exact hxy ((Subgroup.mem_bot.1 (hcommut (Subgroup.mem_top x))).trans
       (Subgroup.mem_bot.1 (hcommut (Subgroup.mem_top y))).symm)
   have hqs : CFSG.Open.IsQuasisimple (PQuot p L) := isQuasisimple_pQuot_of_glaPComponent hp hL
-  have := isQuasisimple_nontrivial hqs
+  have := ComponentClassification.Quasisimple.nontrivial hqs
   let Pbar : PQuot p L →* PQuot p L₀ :=
     QuotientGroup.lift (GLAPPrimeCore p ↥L) P (fun l hl => (MonoidHom.mem_ker).2 (hOker l hl))
   have hPbar : ∀ l : ↥L, Pbar (QuotientGroup.mk l) = P l := fun l => rfl
@@ -2688,7 +2573,7 @@ theorem lemma102_easy_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L : Subgr
   have hfne : Nat.card (lemma102_fixSub p hbL₀) ≠ 0 := (Nat.card_pos (α := lemma102_fixSub p hbL₀)).ne'
   unfold card2
   rw [lemma102_centCard2_eq_fixSub p hbL₀, hcard, hk, lemma102_twoPart_pow_mul hp hp2 hrne]
-  exact lemma102_twoPart_le_of_dvd hfne (Subgroup.card_dvd_of_le hrange)
+  exact I2018.twoPart_le_of_dvd hfne (Subgroup.card_dvd_of_le hrange)
 
 
 theorem step_easy (hc : S10Ctx G p) (_hin : Lemma102Inputs G p) {B B' L L' : Subgroup G} {x x' : G}
@@ -2712,7 +2597,7 @@ theorem step_easy (hc : S10Ctx G p) (_hin : Lemma102Inputs G p) {B B' L L' : Sub
       induction q using QuotientGroup.induction_on with
       | H l =>
         rw [lemma102_conjQ_mk, QuotientGroup.eq]
-        refine (lemma102_mem_glaPPrimeCore_iff ((lemma102_conjHomL hbN l)⁻¹ * l : ↥L).2).2 ?_
+        refine (S9.lemma93_mem_core_iff ((lemma102_conjHomL hbN l)⁻¹ * l : ↥L).2).2 ?_
         show ((lemma102_conjHomL hbN l : ↥L) : G)⁻¹ * (l : G) ∈ GLAPPrimeCoreOf p L
         rw [lemma102_conjHomL_val]
         have e : (b⁻¹ * (l : G) * b)⁻¹ * (l : G) = ((l : G)⁻¹ * (b⁻¹ * (l : G) * b))⁻¹ := by
@@ -2770,7 +2655,7 @@ theorem step_I148 (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Subg
   have hIL' : Ipart 3 L x' ≤ L' := (lemma102_I_le hp hin.i183 hc.ctx.kProper hc.ctx.simple
     hc.ctx.nonabelian hrel).2 hxN
   have hIC : Ipart 3 L x' ≤ Subgroup.centralizer ({x} : Set G) :=
-    (lemma102_glaPLayer_le _).trans (inf_le_left.trans hL.1)
+    (glaPLayer_le_self_S4S _).trans (inf_le_left.trans hL.1)
   have hrange : ((QuotientGroup.mk' (GLAPPrimeCore 3 ↥L')).comp
       (Subgroup.inclusion hIL')).range ≤ lemma102_fixSub 3 hxN := by
     rintro _ ⟨i, rfl⟩
@@ -2786,7 +2671,7 @@ theorem step_I148 (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Subg
     (lemma102_card_dvd_range hp hIL').trans (Subgroup.card_dvd_of_le hrange)
   have hcI : card2 3 (Ipart 3 L x') ≤ centCard2 3 L' x := by
     rw [lemma102_centCard2_eq_fixSub 3 hxN]
-    exact lemma102_twoPart_le_of_dvd (Nat.card_pos (α := lemma102_fixSub 3 hxN)).ne' hdvd
+    exact I2018.twoPart_le_of_dvd (Nat.card_pos (α := lemma102_fixSub 3 hxN)).ne' hdvd
   have hx3 : x ^ 3 = 1 := hS.1.1.2 x hS.2.1.1
   have hI148 : centCard2 3 L' x ^ 2 ≤ card2 3 L' := hin.i148 _ L' x hL'c htd hx3 hxinn hnc
   have hR' : r2 3 B' L' = Nat.sqrt (card2 3 L') := by
@@ -2875,9 +2760,9 @@ theorem lemma102_cover_equiv {p : ℕ} (hp : p.Prime) {I L : Subgroup G} (hIL : 
   have hOI : GLAPPrimeCore p ↥I ≤ (GLAPPrimeCore p ↥L).comap (Subgroup.inclusion hIL) := by
     intro w hw
     rw [Subgroup.mem_comap]
-    have hw' : (w : G) ∈ GLAPPrimeCoreOf p I := (lemma102_mem_glaPPrimeCore_iff w.2).1 hw
+    have hw' : (w : G) ∈ GLAPPrimeCoreOf p I := (S9.lemma93_mem_core_iff w.2).1 hw
     rw [hO_eq] at hw'
-    exact (lemma102_mem_glaPPrimeCore_iff (hIL w.2)).2 hw'.2
+    exact (S9.lemma93_mem_core_iff (hIL w.2)).2 hw'.2
   set F : PQuot p I →* PQuot p L :=
     QuotientGroup.map (GLAPPrimeCore p ↥I) (GLAPPrimeCore p ↥L) (Subgroup.inclusion hIL) hOI
     with hF
@@ -2894,8 +2779,8 @@ theorem lemma102_cover_equiv {p : ℕ} (hp : p.Prime) {I L : Subgroup G} (hIL : 
         rw [QuotientGroup.eq_one_iff]
         have hwO : (w : G) ∈ GLAPPrimeCoreOf p I := by
           rw [hO_eq]
-          exact ⟨w.2, (lemma102_mem_glaPPrimeCore_iff (hIL w.2)).1 hq⟩
-        exact (lemma102_mem_glaPPrimeCore_iff w.2).2 hwO
+          exact ⟨w.2, (S9.lemma93_mem_core_iff (hIL w.2)).1 hq⟩
+        exact (S9.lemma93_mem_core_iff w.2).2 hwO
     · intro q
       obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
       have hl : (l : G) ∈ (I ⊔ GLAPPrimeCoreOf p L : Subgroup G) := hsup.symm ▸ l.2
@@ -2906,7 +2791,7 @@ theorem lemma102_cover_equiv {p : ℕ} (hp : p.Prime) {I L : Subgroup G} (hIL : 
       have hXO : y⁻¹ * (l : G) ∈ GLAPPrimeCoreOf p L := by
         rw [← hyz, inv_mul_cancel_left]
         exact hz
-      exact (lemma102_mem_glaPPrimeCore_iff ((Subgroup.inclusion hIL ⟨y, hy⟩)⁻¹ * l).2).2 hXO
+      exact (S9.lemma93_mem_core_iff ((Subgroup.inclusion hIL ⟨y, hy⟩)⁻¹ * l).2).2 hXO
   exact ⟨MulEquiv.ofBijective F hFbij, fun w => hFmk w⟩
 
 omit [Finite G] in
@@ -3027,9 +2912,9 @@ theorem lemma102_inducesInnerMod_of_cover {p : ℕ} (hp : p.Prime) {I L : Subgro
     group
   have hinI : (i₀⁻¹ * y * i₀)⁻¹ * (b⁻¹ * y * b) ∈ I :=
     I.mul_mem (I.inv_mem (I.mul_mem (I.mul_mem (I.inv_mem hi₀) hy) hi₀))
-      (lemma102_conj_inv_mem hbI hy)
+      (conj_inv_mem_of_mem_normalizer hbI hy)
   rw [hsum] at hinI ⊢
-  exact (lemma102_inf_le hp hIL) ⟨hinI, Subgroup.mul_mem _ hB hA⟩
+  exact (HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hIL) ⟨hinI, Subgroup.mul_mem _ hB hA⟩
 
 
 omit [Finite G] in
@@ -3074,7 +2959,7 @@ theorem lemma102_inducesInnerMod_iso {p : ℕ} {I L' : Subgroup G} {b : G}
       have e1 : ((((lemma102_conjHomL hbI w)⁻¹ * (iu * w * iu⁻¹) : ↥I)) : G) =
           ((i⁻¹ * (w : G) * i)⁻¹ * (b⁻¹ * (w : G) * b))⁻¹ := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, lemma102_conjHomL_val, iu, mul_inv_rev, inv_inv]
-      refine (lemma102_mem_glaPPrimeCore_iff ((lemma102_conjHomL hbI w)⁻¹ * (iu * w * iu⁻¹) : ↥I).2).2 ?_
+      refine (S9.lemma93_mem_core_iff ((lemma102_conjHomL hbI w)⁻¹ * (iu * w * iu⁻¹) : ↥I).2).2 ?_
       rw [e1]
       exact (GLAPPrimeCoreOf p I).inv_mem (hi' (w : G) w.2)
   have hB : ∀ q : PQuot p I, e (π (lemma102_conjQ p hbI q)) = e (π u) * e (π q) * (e (π u))⁻¹ := by
@@ -3126,7 +3011,7 @@ theorem lemma102_inducesInnerMod_iso {p : ℕ} {I L' : Subgroup G} {b : G}
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
   have h2 : ((lemma102_conjHomL hbL ⟨y, hy⟩)⁻¹ * (l₁ * ⟨y, hy⟩ * l₁⁻¹) : ↥L') ∈ GLAPPrimeCore p ↥L' :=
     QuotientGroup.eq.1 key
-  have h3 := (lemma102_mem_glaPPrimeCore_iff _).1 h2
+  have h3 := (S9.lemma93_mem_core_iff _).1 h2
   have h4 := (GLAPPrimeCoreOf p L').inv_mem h3
   convert h4 using 1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, lemma102_conjHomL_val, inv_inv]
@@ -3146,7 +3031,7 @@ omit [Finite G] in
 theorem lemma102_normalizer_I {p : ℕ} {L : Subgroup G} {x' b : G} (hbL : b ∈ Subgroup.normalizer (L : Set G))
     (hbx' : b * x' = x' * b) :
     b ∈ Subgroup.normalizer (GLAPLayer p (L ⊓ Subgroup.centralizer ({x'} : Set G)) : Set G) := by
-  apply mem_normalizer_glaPLayer (p := p)
+  apply Sec7.mem_normalizer_glaPLayer (p := p)
   have hbC : b ∈ Subgroup.centralizer ({x'} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hbx'
   have hL' := Subgroup.mem_normalizer_iff.1 hbL
   have hC' := Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer hbC)
@@ -3233,14 +3118,14 @@ theorem step_I155 (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : Subg
   have hYL : commutator (PQuot p L) = ⊤ := (isQuasisimple_pQuot_of_glaPComponent hp hL).1
   have hYL' : commutator (PQuot p L') = ⊤ := (isQuasisimple_pQuot_of_glaPComponent hp hL'c).1
   have hJc := step_I_comp hc hin hrel
-  have hJL : Ipart p L x' ≤ L := (lemma102_glaPLayer_le _).trans inf_le_left
+  have hJL : Ipart p L x' ≤ L := (glaPLayer_le_self_S4S _).trans inf_le_left
   obtain ⟨-, -, -, -, hsup, -⟩ := glaPLayer_inf_centralizer hp hL hx'p hx'L
   obtain ⟨F, hF⟩ := lemma102_cover_equiv hp hJL hsup
   have hYJ : commutator (PQuot p (Ipart p L x')) = ⊤ :=
     (isQuasisimple_pQuot_of_glaPComponent hp hJc).1
   have hbJ : b ∈ Subgroup.normalizer (Ipart p L x' : Set G) := lemma102_normalizer_I hbN hbx'
   have hXne : Subgroup.centralizer ({x'} : Set G) ≠ ⊤ :=
-    centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx'1
+    asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx'1
   have hX : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x'} : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper hXne
   have hnot : b ∉ Subgroup.zpowers x :=
@@ -3288,10 +3173,10 @@ theorem lemma102_step (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : 
   have hxB' : x ∈ B' := hrel.2.2.1
   have hKx : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hS.2.1.2.1)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hS.2.1.2.1)
   have hKx' : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x'} : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hS'.2.1.2.1)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hS'.2.1.2.1)
   have hcard := step_card2 hc hin hrel
   have hrle := r2_le_card2 p B L
   by_cases hbig : card2 p L' ≤ r2 p B' L'
@@ -3312,7 +3197,7 @@ theorem lemma102_step (hc : S10Ctx G p) (hin : Lemma102Inputs G p) {B B' L L' : 
   obtain ⟨hbN, hnc⟩ := hmain
   have hcl : closureIn L (Subgroup.zpowers b) = L := closureIn_eq_self (Subgroup.zpowers_le.2 hbN)
   rw [hcl] at hchain
-  have hxL : CentMod p L x := centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl =>
+  have hxL : CentMod p L x := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl =>
     Subgroup.mem_centralizer_singleton_iff.1 (hS.2.2.1 hl))
   have hbxne : b ≠ x := fun h => hnc (h ▸ hxL)
   have hxprop : ¬ R2Prop p x L' := fun h => hbxne (hbx h)

@@ -3,22 +3,14 @@ module
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltFin
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
 namespace CFSG.StandardType.RCKC1
-
-private theorem rckIIp_odd_two_pow_sub_one {q : ℕ} (hq : 1 ≤ q) : Odd (2 ^ q - 1) := by
-  have hpos : 0 < 2 ^ (q - 1) := pow_pos (by norm_num) _
-  have hsplit : 2 ^ q = 2 * 2 ^ (q - 1) := by
-    have hq' : q = (q - 1) + 1 := by omega
-    conv_lhs => rw [hq']
-    rw [pow_succ, mul_comm]
-  have hnot : ¬ 2 ∣ 2 ^ q - 1 := by
-    rw [hsplit]
-    exact Nat.two_not_dvd_two_mul_sub_one hpos
-  rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-  exact hnot
 
 private theorem rckIIp_odd_finsetProd {ι : Type*} (s : Finset ι) {f : ι → ℕ}
     (h : ∀ i ∈ s, Odd (f i)) : Odd (∏ i ∈ s, f i) := by
@@ -29,48 +21,6 @@ private theorem rckIIp_odd_finsetProd {ι : Type*} (s : Finset ι) {f : ι → �
       rw [Finset.prod_insert ha]
       exact (h a (Finset.mem_insert_self a s)).mul
         (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
-private theorem rckIIp_two_pow_mul_odd_eq {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (heq : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  rcases le_total a b with hab | hab
-  · have h : u = 2 ^ (b - a) * v := by
-      refine Nat.mul_left_cancel (n := 2 ^ a) (pow_pos (by norm_num) a) ?_
-      rw [heq, ← mul_assoc, ← pow_add, Nat.add_sub_of_le hab]
-    by_contra hne
-    have hdvd : 2 ∣ u := by
-      rw [h]
-      exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) v
-    exact hu.not_two_dvd_nat hdvd
-  · have h : v = 2 ^ (a - b) * u := by
-      refine Nat.mul_left_cancel (n := 2 ^ b) (pow_pos (by norm_num) b) ?_
-      rw [← heq, ← mul_assoc, ← pow_add, Nat.add_sub_of_le hab]
-    by_contra hne
-    have hdvd : 2 ∣ v := by
-      rw [h]
-      exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) u
-    exact hv.not_two_dvd_nat hdvd
-
-private theorem rckIIp_center_two_eq_bot (F : Type*) [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center 2 F]
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Subgroup.mem_bot]
-  obtain ⟨c, hc, hAc⟩ :=
-    (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_scalars
-      (n := 2) (K := F)).mp hA
-  have hc1 : c = 1 := by
-    apply Units.ext
-    have hcF : ((c : F)) ^ 2 = 1 := by
-      have h := congrArg (fun u : Fˣ => (u : F)) hc
-      simpa using h
-    rcases sq_eq_one_iff.mp hcF with h | h
-    · exact h
-    · rw [CharTwo.neg_eq] at h
-      exact h
-  refine Subtype.ext ?_
-  rw [hAc, hc1]
-  simp
 
 private theorem rckIIp_card_center_three_four :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))) = 3 := by
@@ -90,20 +40,6 @@ private theorem rckIIp_card_center_three_four :
   change Nat.card ↥(rootsOfUnity 3 (GaloisField 2 2)) = 3
   rw [hroots, Subgroup.card_top, hcard_units]
 
-private theorem rckIIp_card_range {X : Type} [Group X] {G : Type} [Group G] (π : G →* X)
-    (hA8 : Nonempty ((↥π.range ⧸ Subgroup.center ↥π.range) ≃* alternatingGroup (Fin 8))) :
-    Nat.card ↥π.range = 20160 * Nat.card (Subgroup.center ↥π.range) := by
-  obtain ⟨eA⟩ := hA8
-  have hA8card : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-    have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-    rw [Nat.card_perm, Nat.card_fin] at h
-    have h8 : (8 : ℕ).factorial = 40320 := by decide
-    omega
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Subgroup.center ↥π.range)
-  rw [Nat.card_congr eA.toEquiv, hA8card] at h
-  exact h
-
 private theorem rckIIp_order_eq {X : Type} [Group X] {k h : ℕ} (hh : 1 ≤ h)
     (π : Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 h) →* X)
     (hker : π.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 h)))
@@ -119,14 +55,14 @@ private theorem rckIIp_order_eq {X : Type} [Group X] {k h : ℕ} (hh : 1 ≤ h)
   have hGker : Nat.card G = Nat.card J * Nat.card π.ker := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker
     rw [h, Nat.card_congr (QuotientGroup.quotientKerEquivRange π).toEquiv]
-  have hcardJ : Nat.card J = 20160 * Nat.card ZJ := rckIIp_card_range π hA8
+  have hcardJ : Nat.card J = 20160 * Nat.card ZJ := rckIIp_card_range_of_alt_eight π hA8
   have hZGodd : Odd (Nat.card (Subgroup.center G)) := by
     have hdvd := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_scalars_dvd
       (K := F) (n := k + 1) (by omega)
     rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center (k + 1) F] at hdvd
     have hoddF : Odd (Nat.card F - 1) := by
       rw [hcardF]
-      exact rckIIp_odd_two_pow_sub_one hh
+      exact odd_two_pow_sub_one' hh
     exact hoddF.of_dvd_nat hdvd
   have hkerodd : Odd (Nat.card π.ker) := hZGodd.of_dvd_nat (Subgroup.card_dvd_of_le hker)
   have hG6 : Nat.card G = 2 ^ 6 * (315 * Nat.card ZJ * Nat.card π.ker) := by
@@ -146,8 +82,8 @@ private theorem rckIIp_order_eq {X : Type} [Group X] {k h : ℕ} (hh : 1 ≤ h)
     intro j hj
     rw [Finset.mem_Icc] at hj
     rw [← pow_mul]
-    exact rckIIp_odd_two_pow_sub_one (Nat.mul_pos (by omega) (by omega))
-  have h6 := rckIIp_two_pow_mul_odd_eq hoddG hprododd (by rw [← hG6, hGpow])
+    exact odd_two_pow_sub_one' (Nat.mul_pos (by omega) (by omega))
+  have h6 := eq_of_pow_mul_odd hoddG hprododd (by rw [← hG6, hGpow])
   exact h6.symm
 
 theorem rckIIp_eq_three_one_of_alt_eight {X : Type} [Group X] {k h : ℕ} (hh : 1 ≤ h)
@@ -187,7 +123,7 @@ theorem rckIIp_eq_three_one_of_alt_eight {X : Type} [Group X] {k h : ℕ} (hh : 
     let J := ↥π.range
     let ZJ := Subgroup.center J
     have : Finite J := Finite.of_surjective π.rangeRestrict π.rangeRestrict_surjective
-    have hcenter : Subgroup.center G = ⊥ := rckIIp_center_two_eq_bot F
+    have hcenter : Subgroup.center G = ⊥ := center_sl_eq_bot F
     have hkerbot : π.ker = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -207,7 +143,7 @@ theorem rckIIp_eq_three_one_of_alt_eight {X : Type} [Group X] {k h : ℕ} (hh : 
     have hcardZJ : Nat.card ZJ = 1 := by
       rw [hZJbot, Subgroup.card_bot]
     have hGJ : Nat.card G = Nat.card J := Nat.card_congr e.toEquiv
-    have hcardJ : Nat.card J = 20160 * Nat.card ZJ := rckIIp_card_range π hA8
+    have hcardJ : Nat.card J = 20160 * Nat.card ZJ := rckIIp_card_range_of_alt_eight π hA8
     have hcardG : Nat.card G = 262080 := by
       rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := F) (n := 2)
         (by norm_num), GaloisField.card (p := 2) (n := 6) (by norm_num)]
@@ -228,7 +164,7 @@ theorem rckIIp_eq_three_one_of_alt_eight {X : Type} [Group X] {k h : ℕ} (hh : 
       rw [GaloisField.card (p := 2) (n := 2) (by norm_num)]
       norm_num
     have hZJpos : 0 < Nat.card ZJ := Nat.card_pos
-    have hcardJ : Nat.card J = 20160 * Nat.card ZJ := rckIIp_card_range π hA8
+    have hcardJ : Nat.card J = 20160 * Nat.card ZJ := rckIIp_card_range_of_alt_eight π hA8
     have hcardquotJ : Nat.card (J ⧸ ZJ) = 20160 := by
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup ZJ
       rw [hcardJ] at h

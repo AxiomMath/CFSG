@@ -10,7 +10,7 @@ namespace CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveSq
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley RootSpace CFSG.RankThree.PartOne.KE
   CFSG.RankThree.PartOne.KE8F CFSG.RankThree.Lattice
 open CFSG.RankThree.E6 (charVal charVal_single charVal_add charVal_neg charVal_smul weylMatrix
-  weylMatrix_mulVec eq_of_smul_single_eq)
+  weylMatrix_mulVec)
 open scoped Matrix
 
 set_option linter.unusedSectionVars false
@@ -24,11 +24,6 @@ theorem charVal_add_left (z z' : Fin τ.rank → R) (x : Fin τ.rank → ℤ) :
     charVal (z + z') x = charVal z x + charVal z' x := by
   simp only [charVal, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
-theorem charVal_smul_left (a : R) (z : Fin τ.rank → R) (x : Fin τ.rank → ℤ) :
-    charVal (a • z) x = a * charVal z x := by
-  simp only [charVal, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 theorem trCol_add (x : WeylGroup Tag.E8) (z z' : Fin Tag.E8.rank → ZMod 5) :
     trCol x (z + z') = trCol x z + trCol x z' := by
   funext i
@@ -37,7 +32,7 @@ theorem trCol_add (x : WeylGroup Tag.E8) (z z' : Fin Tag.E8.rank → ZMod 5) :
 theorem trCol_smul (x : WeylGroup Tag.E8) (a : ZMod 5) (z : Fin Tag.E8.rank → ZMod 5) :
     trCol x (a • z) = a • trCol x z := by
   funext i
-  simp only [trCol, Pi.smul_apply, smul_eq_mul, charVal_smul_left]
+  simp only [trCol, Pi.smul_apply, smul_eq_mul, RankThree.E6.charVal_smul_col]
 
 theorem fin_two_ext {f g : Fin 2 → ZMod 5} (h0 : f 0 = g 0) (h1 : f 1 = g 1) : f = g := by
   funext k
@@ -168,10 +163,6 @@ theorem e8Form_smul_left (c : ℤ) (x y : Fin Tag.E8.rank → ℤ) :
     e8Form (c • x) y = c * e8Form x y := by
   simp only [e8Form, smul_dotProduct, smul_eq_mul]
 
-theorem weyl_smul_zsmul (g : WeylGroup Tag.E8) (c : ℤ) (x : Fin Tag.E8.rank → ℤ) :
-    g • (c • x) = c • (g • x) := by
-  rw [← weylMatrix_mulVec, ← weylMatrix_mulVec, Matrix.mulVec_smul]
-
 @[expose] def colOf (l : Fin Tag.E8.rank → ℤ) : Fin Tag.E8.rank → ZMod 5 :=
   fun i => (((l ᵥ* Tag.E8.symmetrizedCartan) i : ℤ) : ZMod 5)
 
@@ -230,17 +221,17 @@ theorem form_contra {h w : WeylGroup Tag.E8} (hwh : w * h = h * w)
     abel
   have hh₀ : h⁻¹ • l₀ = l₀ - (5 : ℤ) • (h⁻¹ • d₀) := by
     have := congrArg (h⁻¹ • ·) hd₀
-    simp only [inv_smul_smul, smul_add, weyl_smul_zsmul] at this
+    simp only [inv_smul_smul, smul_add, StandardType.l6m5_smul_int] at this
     rw [eq_sub_iff_add_eq]
     exact this.symm
   have hhw : h • (w • l₁) = w • l₁ + (5 : ℤ) • (w • d₁) := by
-    rw [← mul_smul, ← hwh, mul_smul, hd₁, smul_add, weyl_smul_zsmul]
+    rw [← mul_smul, ← hwh, mul_smul, hd₁, smul_add, StandardType.l6m5_smul_int]
   have I1 : (5 : ℤ) * e8Form l₀ d₁ = e8Form l₀ (h • l₁) - e8Form l₀ l₁ := by
     rw [hd₁, e8Form_add_right, e8Form_smul_right]
     ring
   have I2 : e8Form l₀ (h • l₁) = ρ * e8Form l₀ (h • (w • l₁)) + 5 * e8Form l₀ (h • a) := by
     conv_lhs => rw [hl₁]
-    rw [smul_add, weyl_smul_zsmul, weyl_smul_zsmul, e8Form_add_right, e8Form_smul_right,
+    rw [smul_add, StandardType.l6m5_smul_int, StandardType.l6m5_smul_int, e8Form_add_right, e8Form_smul_right,
       e8Form_smul_right]
   have I3 : e8Form l₀ l₁ = ρ * e8Form l₀ (w • l₁) + 5 * e8Form l₀ a := by
     conv_lhs => rw [hl₁]
@@ -286,7 +277,7 @@ theorem mem_fixSet_add {g : WeylGroup Tag.E8} {z z' : Fin Tag.E8.rank → ZMod 5
     (hz : z ∈ fixSet g) (hz' : z' ∈ fixSet g) (a b : ZMod 5) : a • z + b • z' ∈ fixSet g := by
   show g ∈ dualWeylStabilizer _
   intro v
-  simp only [charVal_add_left, charVal_smul_left]
+  simp only [charVal_add_left, RankThree.E6.charVal_smul_col]
   rw [mem_dualWeylStabilizer.1 hz v, mem_dualWeylStabilizer.1 hz' v]
 
 theorem zero_mem_fixSet (g : WeylGroup Tag.E8) : (0 : Fin Tag.E8.rank → ZMod 5) ∈ fixSet g := by
@@ -321,7 +312,7 @@ theorem not_eigenPair_of_param {g w : WeylGroup Tag.E8} (hwg : w * g = g * w)
       rw [hab, ← hcoord]
       exact (hP _ (mem_fixSet_add hz₀ hz₁ a b)).symm
     rw [hPe]
-    simp only [charVal_add_left, charVal_smul_left, hE.eig₀, hE.eig₁]
+    simp only [charVal_add_left, RankThree.E6.charVal_smul_col, hE.eig₀, hE.eig₁]
     ring
   exact form_contra hwg hd₀ hd₁ hβ hr (by rw [hc₀]; exact heig _) (by rw [hc₁]; exact heig _)
 
@@ -473,7 +464,7 @@ theorem e8FiveSquare_weyl {w w₀ : WeylGroup Tag.E8}
   have hV₁ := hVfix z₁ hE.eig₁
   have h25 : (w₀ * w * w) ^ 25 = 1 := pow_twentyFive_eq_one hE.reg hV₀ hV₁
   have hw₀c : ∀ g : WeylGroup Tag.E8, w₀ * g = g * w₀ := fun g =>
-    eq_of_smul_single_eq fun j => by rw [mul_smul, mul_smul, hw₀, hw₀, smul_neg]
+    Chevalley.ext_single fun j => by rw [mul_smul, mul_smul, hw₀, hw₀, smul_neg]
   have hVw : w * (w₀ * w * w) = w₀ * w * w * w := by
     rw [show w * (w₀ * w * w) = w * w₀ * w * w by simp only [mul_assoc], ← hw₀c w]
   by_cases hV1 : w₀ * w * w = 1

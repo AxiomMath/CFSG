@@ -58,7 +58,7 @@ theorem inner_case_false {x : G} {K : Subgroup (CentralizerBar x)} (hset : S3Set
   · have ha₂mk : (QuotientGroup.mk ⟨a₂, ha₂M⟩ : ↥Iw ⧸ center ↥Iw) ≠ 1 := by
       intro h
       have hz : (⟨a₂, ha₂M⟩ : ↥Iw) ∈ center ↥Iw := (QuotientGroup.eq_one_iff _).1 h
-      exact ha₂1 (congrArg Subtype.val (eq_one_of_involution_mem_odd (C := center ↥Iw) hnd.odd_w hz
+      exact ha₂1 (congrArg Subtype.val (eq_one_of_involution_mem_odd (Z := center ↥Iw) hnd.odd_w hz
         (Subtype.ext ha₂2)))
     obtain ⟨S, hS⟩ := hnd.exists_S_B4_at (w := ⟨a₂, ha₂M⟩) (Subtype.ext ha₂2) ha₂mk
     have hact_e : normalizerAct Iw ⟨e, heN⟩ =

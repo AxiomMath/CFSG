@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.SignalizerFunctorTheorem.Quadratic
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem add_self_eq_zero_of_zmod_two (v : W) : v + v = 0 := by
-  have h : ((1 : ZMod 2) + 1) = 0 := by decide
-  calc v + v = ((1 : ZMod 2) + 1) • v := by rw [add_smul, one_smul]
-    _ = 0 := by rw [h, zero_smul]
-
-theorem nsmul_eq_self_of_odd {n : ℕ} (hn : Odd n) (v : W) : n • v = v := by
-  obtain ⟨m, rfl⟩ := hn
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : 2 * (m + 1) + 1 = (2 * m + 1) + 2 := by ring
-    rw [e, add_nsmul, ih, two_nsmul, add_self_eq_zero_of_zmod_two, add_zero]
 
 theorem sub_eq_zero_of_fix {x : LGL 2 W} (hodd : Odd (orderOf x)) {u : W}
     (h : x (x u - u) = x u - u) : x u - u = 0 := by
@@ -35,7 +24,7 @@ theorem sub_eq_zero_of_fix {x : LGL 2 W} (hodd : Odd (orderOf x)) {u : W}
   have h1 := key (orderOf x)
   rw [pow_orderOf_eq_one] at h1
   have h2 : u = u + (orderOf x) • (x u - u) := h1
-  rw [nsmul_eq_self_of_odd hodd] at h2
+  rw [nsmul_odd hodd] at h2
   exact (add_left_cancel (a := u) (by rw [add_zero]; exact h2)).symm
 
 theorem fix_of_sq_fix {x : LGL 2 W} (hodd : Odd (orderOf x)) {v : W} (h : x (x v) = v) :

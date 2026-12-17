@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.PairClTProof
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -81,7 +84,7 @@ theorem closure_replay_closed {n : Nat} {L : Array Level} {bs : List Nat}
     · exact hinj a ha b hb' (by rw [← hκ a ha, ← hκ b hb']; exact e)
   rw [conjClosureNF_eq, nkbfs_rec R hcap]
   have hTa : ∀ i < c, (Array.ofFn (n := c) fun i => T i.val)[i]! = T i :=
-    fun i hi => getElem!_ofFn_gen _ hi
+    fun i hi => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
   simp only [Array.size_ofFn]
   intro i hi l hl
   obtain ⟨hp, hk, -⟩ := R.close i hi l hl
@@ -132,7 +135,7 @@ theorem closNFT_closedP {n w kS nb BP NS CH NR NL NT BT NQ BQ kg c cap nS R H nB
     intro i hi
     have h1 := all_of_blocks hcB hrec i hi
     unfold recOKT at h1
-    rw [Orb.blt_true hi] at h1
+    rw [blt_t hi] at h1
     have h2 : strictB (nfX nb (X i)) (fun x => bAnd(allN nb (fun t =>
         Nat.blt (Nat.land (Nat.shiftRight x (Nat.mul (nat_lit 16) t)) (nat_lit 65535))
           (rcnt (LR t))), Nat.beq (K i) (nfKeyT n w NR NL LT PT nb base.toList x))) = true := h1
@@ -143,7 +146,7 @@ theorem closNFT_closedP {n w kS nb BP NS CH NR NL NT BT NQ BQ kg c cap nS R H nB
   have hD := nodup_of_strictInc_mergeSort srt
   have hgr : ∀ l < gens.size, ∀ y < n, (gens[l]!)[y]! < n ∧ (gensInv[l]!)[y]! < n := by
     intro l hl' y hy
-    rw [(hgl l hl').1, (hgl l hl').2, unpack_get hy, unpack_get hy]
+    rw [(hgl l hl').1, (hgl l hl').2, unpack_getT hy, unpack_getT hy]
     exact ⟨letter_lt hb hp (hGLt l hl') hy,
       letter_lt hb hp (Tab.letterK_invL (PS := PS) (PSI := PSI) (hGLt l hl')).2 hy⟩
   have hrr : ∀ x ∈ baseImgs base.toList (RP.map (unpack n w)), x < n := by

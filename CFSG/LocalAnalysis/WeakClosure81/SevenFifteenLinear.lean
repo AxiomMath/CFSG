@@ -7,6 +7,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -162,12 +163,6 @@ section FTwo
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
-private lemma natCast_zmod_two_of_odd {p : ℕ} (hp : Odd p) : (p : ZMod 2) = 1 := by
-  obtain ⟨m, rfl⟩ := hp
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  push_cast
-  rw [h2, zero_mul, zero_add]
-
 private lemma finrank_eq_sum_finrank_range_of_orthogonal [Finite M] {ι : Type*} [Fintype ι]
     {e : ι → Module.End (ZMod 2) M} (hsum : ∑ i, e i = 1) (hidem : ∀ i, e i * e i = e i)
     (horth : ∀ i j, i ≠ j → e i * e j = 0) :
@@ -214,7 +209,7 @@ theorem exists_eq_sum_of_commute {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
   have hp0 : 0 < p := (Fact.out : p.Prime).pos
   have hpsmul : p • a = a := by
     rw [← Nat.cast_smul_eq_nsmul (ZMod 2) p a,
-      natCast_zmod_two_of_odd ((Fact.out : p.Prime).odd_of_ne_two hp), one_smul]
+      odd_cast_zmod_two ((Fact.out : p.Prime).odd_of_ne_two hp), one_smul]
   have hphip : ∀ b : ZMod p, (σ * τ ^ b.val) ^ p = 1 := by
     intro b
     rw [(hστ.pow_right b.val).mul_pow p, hσ, one_mul, ← pow_mul τ b.val p, mul_comm b.val p,
@@ -274,7 +269,7 @@ theorem finrank_eq_mul_finrank_ker [Finite M] {p : ℕ} [Fact p.Prime] (hp : p �
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp
   have hpsmul : ∀ a : M, p • a = a := fun a => by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 2) p a, natCast_zmod_two_of_odd hpodd, one_smul]
+    rw [← Nat.cast_smul_eq_nsmul (ZMod 2) p a, odd_cast_zmod_two hpodd, one_smul]
   have hpE : (p : Module.End (ZMod 2) M) = 1 := by
     ext a
     rw [natCast_apply_eq_smul, one_apply_eq_self]
@@ -450,7 +445,7 @@ theorem finrank_eq_add_two_mul_finrank_range [Finite M] {p : ℕ} [Fact p.Prime]
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp
   have hpsmul : ∀ a : M, p • a = a := fun a => by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 2) p a, natCast_zmod_two_of_odd hpodd, one_smul]
+    rw [← Nat.cast_smul_eq_nsmul (ZMod 2) p a, odd_cast_zmod_two hpodd, one_smul]
   have h2zmod : ((2 : ℕ) : ZMod 2) = 0 := ZMod.natCast_self 2
   have hxx : ∀ x : M, x + x = 0 := fun x => by
     rw [← two_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod 2) 2 x, h2zmod, zero_smul]

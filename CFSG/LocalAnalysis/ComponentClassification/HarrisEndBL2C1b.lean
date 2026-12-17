@@ -111,7 +111,7 @@ theorem c1_normal_D (hKF : AutPSL2FusionInput) (hKC : AutPSL2CentralizerInput)
     rw [← hg]
     group
   have hT : v * a * v⁻¹ ∈ T₀ :=
-    (mem_normalizer_iff.mp (hs.sylow_V.le hv) a).mp (mem_sup_left (mem_sup_right ha))
+    (mem_normalizer_iff.mp (hs.sylow_V.le hv) a).mp (Subgroup.mem_sup_left (Subgroup.mem_sup_right ha))
   rw [e1] at hT ⊢
   exact hc.c1_mem_D hKF hKC hVS hSV hT
 

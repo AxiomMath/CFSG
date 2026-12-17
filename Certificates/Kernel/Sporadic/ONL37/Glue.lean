@@ -30,6 +30,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Recognition.CoverChainSub
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -104,8 +107,8 @@ theorem chunk_step {c : ℕ} (hc : c < 8) {x : J0} (hpre : Reps matHom (preC c) 
 theorem fix_parts : ckOK = true ∧ ∀ k < 9, fixK k = true := by
   have h := l37Fix_ok
   unfold l37Fix at h
-  rw [bAnd_iff', bAnd_iff', bAnd_iff'] at h
-  exact ⟨h.1, allN_spec' h.2.2.2⟩
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
+  exact ⟨h.1, CFSG.KS.allN_spec h.2.2.2⟩
 
 theorem ck_parts : (∀ c < 8, ckA c = 0 ∨
       (0 < c ∧ ckW (c - 1) = ckW c ∧ ckA (c - 1) + ckB (c - 1) = ckA c)) ∧
@@ -113,19 +116,19 @@ theorem ck_parts : (∀ c < 8, ckA c = 0 ∨
       ckA (imgIdx.getD k 0) + ckB (imgIdx.getD k 0) = IMW.WL k := by
   have h := fix_parts.1
   unfold ckOK at h
-  rw [bAnd_iff', bAnd_iff', bAnd_iff'] at h
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   obtain ⟨-, -, h1, h2⟩ := h
   refine ⟨fun c hc => ?_, fun k hk => ?_⟩
-  · have h3 := allN_spec' h1 c hc
+  · have h3 := CFSG.KS.allN_spec h1 c hc
     cases e : Nat.beq (ckA c) 0
     · rw [e] at h3
       dsimp only at h3
-      rw [bAnd_iff', bAnd_iff'] at h3
+      rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h3
       exact Or.inr ⟨Nat.blt_eq.mp h3.1, Nat.eq_of_beq_eq_true h3.2.1,
         Nat.eq_of_beq_eq_true h3.2.2⟩
     · exact Or.inl (Nat.eq_of_beq_eq_true e)
-  · have h3 := allN_spec' h2 k hk
-    rw [strictB_eq', bAnd_iff', bAnd_iff'] at h3
+  · have h3 := CFSG.KS.allN_spec h2 k hk
+    rw [PackFld.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h3
     exact ⟨Nat.blt_eq.mp h3.1, Nat.eq_of_beq_eq_true h3.2.1, Nat.eq_of_beq_eq_true h3.2.2⟩
 
 theorem wordG_append (g : ℤ → J0) (a b : List ℤ) :
@@ -196,7 +199,7 @@ theorem gJ0_getD {r : ℕ} (hr : r < 8) : gJ0.getD r 1 = if r < 7 then img0 r el
   simp [gJ0, Array.getD_eq_getD_getElem?, hr]
 
 theorem initL_getD {r : ℕ} (hr : r < 8) : initL.getD r 0 = if r < 7 then imgL r else ONE := by
-  interval_cases r <;> rfl
+  interval_cases r <;> simp [initL]
 
 theorem init_reps : ∀ r < initL.length, Reps matHom (initL.getD r 0) (gJ0.getD r 1) := by
   intro r hr
@@ -206,6 +209,7 @@ theorem init_reps : ∀ r < initL.length, Reps matHom (initL.getD r 0) (gJ0.getD
   · exact img_reps h7
   · exact reps_one
 
+set_option maxRecDepth 100000 in
 theorem progM_lt : sopLt 8 progM = true := by decide
 
 theorem prog_facts : ∃ st : List Nat × Bool, finL st = true ∧ (st.2 = true →
@@ -220,17 +224,17 @@ theorem ML_reps {q : ℕ} (hq : q < 12) (hn : regL (q / 6) < 200)
       g0r (regL (q / 6))) := by
   obtain ⟨st, hfin, hinv⟩ := prog_facts
   unfold finL at hfin
-  simp only [strictB_eq'] at hfin
-  rw [bAnd_iff', bAnd_iff'] at hfin
+  simp only [PackFld.strictB_eqP] at hfin
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at hfin
   obtain ⟨hok, hlen, hall⟩ := hfin
   obtain ⟨-, hR⟩ := hinv hok
   have hlen' : st.1.length = 200 := Nat.eq_of_beq_eq_true hlen
-  have h := allN_spec' hall q hq
-  rw [bAnd_iff'] at h
+  have h := CFSG.KS.allN_spec hall q hq
+  rw [CFSG.KS.bAnd_iff] at h
   obtain ⟨hv0, he⟩ := h
   have hVI : VIf (regL (q / 6)) ≠ 0 := by
     intro h0
-    have h1 : Nat.beq (VIf (regL (q / 6))) 0 = false := notB_true hv0
+    have h1 : Nat.beq (VIf (regL (q / 6))) 0 = false := MaxD2.bnot_e hv0
     rw [h0] at h1
     exact absurd h1 (by decide)
   obtain ⟨hNr, hNi⟩ := hR _ (by rw [hlen']; exact hn)
@@ -251,8 +255,8 @@ theorem fix_pt {k : ℕ} (hk : k < 9) : W.getD k 0 < 245520 ∧ ∀ j < 4,
         vecK (key ONW.K (W.getD k 0)) := by
   have h := fix_parts.2 k hk
   unfold fixK at h
-  simp only [strictB_eq'] at h
-  rw [bAnd_iff', bAnd_iff'] at h
+  simp only [PackFld.strictB_eqP] at h
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   obtain ⟨hlt, hcan, hall⟩ := h
   refine ⟨Nat.blt_eq.mp hlt, fun j hj hM => ?_⟩
   have hF : ∀ c < 1, PV ((fun _ => key ONW.K (W.getD k 0)) (0 + c)) :=
@@ -261,7 +265,7 @@ theorem fix_pt {k : ℕ} (hk : k < 9) : W.getD k 0 < 245520 ∧ ∀ j < 4,
   have e : mul3 LL HH CM RM (MLf (GI.getD (4 * k + j) 0))
       (batK CS DS (fun _ => key ONW.K (W.getD k 0)) 0 1) =
         batK CS DS (fun _ => key ONW.K (W.getD k 0)) 0 1 :=
-    Nat.eq_of_beq_eq_true (allN_spec' hall j hj)
+    Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec hall j hj)
   have hm := (mul3_sound hM hX).2
   rw [e] at hm
   have hcol : ∀ s : Fin 154,

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76False316Cover
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Props
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivBasic
 public import CFSG.RankThree.PartOne.KF1514B.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_conj_mem_of_sup_oddCoreIn {K M : Subgroup G} (hKM : K ≤ M)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKO : K ≤ normalizer (oddCoreIn M : Set G) := hKM.trans (le_normalizer_oddCoreIn M)
-  have hprod := AS81.card_sup_mul_card_inf_of_le_normalizer_left hKO
+  have hprod := nfCard_sup_mul_card_inf hKO
   rw [hsup] at hprod
   set T := K.subgroupOf M with hT
   have hTcard : Nat.card T = Nat.card K := by
@@ -60,7 +61,7 @@ theorem two_dvd_card_of_pos_pRank {X : Subgroup G} (hX : 0 < CFSG.Open.pRank 2 X
     rw [Set.not_nonempty_iff_eq_empty] at hS'
     have h0 : CFSG.Open.pRank 2 X = 0 := by
       change sSup S = 0
-      rw [hS', csSup_empty]
+      rw [hS', sSup_empty]
       rfl
     omega
   obtain ⟨k, ⟨E, hEX, -, hEc⟩, hk⟩ := exists_lt_of_lt_csSup hne hX
@@ -91,7 +92,7 @@ theorem eq_of_le_sup_oddCoreIn {K K' M : Subgroup G} (hK : K ∈ kStarComponents
       simp only [commutatorElement_def]
       group
     rw [e]
-    refine mul_mem (mem_sup_left (commutator_mem_commutator ha hk')) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator ha hk')) (Subgroup.mem_sup_right ?_)
     have hao : ⁅a, o⁆ ∈ O := by
       rw [commutatorElement_def]
       exact mul_mem ((mem_normalizer_iff.mp (hMO (hKM ha)) o).mp ho) (inv_mem ho)
@@ -99,7 +100,7 @@ theorem eq_of_le_sup_oddCoreIn {K K' M : Subgroup G} (hK : K ∈ kStarComponents
   have hCodd : Odd (Nat.card C) := Nat.coprime_two_left.mp
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hCN) (coprime_card_oddCoreIn N))
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp (coprime_card_oddCoreIn M)
-  have hprod := AS81.card_sup_mul_card_inf_of_le_normalizer_left (hCM.trans hMO)
+  have hprod := nfCard_sup_mul_card_inf (hCM.trans hMO)
   have hCOodd : Odd (Nat.card (C ⊔ O : Subgroup G)) :=
     (Nat.odd_mul.mp (hprod ▸ hCodd.mul hOodd)).1
   have hKodd : Odd (Nat.card K) := Odd.of_dvd_nat hCOodd (Subgroup.card_dvd_of_le hKCO)
@@ -126,7 +127,7 @@ theorem false_of_cover (hq : QuasisimpleTwoPartInput) (hF : False316CoverFor sim
   have hHcard : (kStarComponents N).ncard ≤ (kStarComponents H).ncard :=
     Set.ncard_le_ncard_of_injOn f hmaps hinj
   have hHN' : kStarComponents H ⊆ kStarComponents N' := fun M hM =>
-    mem_kStarComponents_normalizer_solomonKStarOf hM
+    Sol76T13.mem_kStarComponents_normalizer hM
   have hN'le := ncard_kStarComponents_le_of_simple hq hG hN N'
   have hHle := Set.ncard_le_ncard hHN' (Set.toFinite _)
   have hHN'eq : kStarComponents N' = kStarComponents H :=

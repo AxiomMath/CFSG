@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanH154Chain
 public import CFSG.Quasithin.Background.RonanH154Xor
 public import CFSG.Certificates.Kernel.Common.Loop
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -29,13 +30,6 @@ open CFSG.Quasithin.H.Mathieu CFSG.Quasithin.RonanH163 CFSG.KC.Loop
 @[expose] noncomputable def fixGensB (L G : List ℕ) : Bool :=
   allBelow 1024 16 (fun m => bIf(fixAll G m, memB m (combos L), true))
 
-theorem bAnd_tt {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-theorem bIf_tt {c t : Bool} (h : bIf(c, t, true) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
 theorem allBelow_tt {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true) :
     ∀ i < m, i < 64 * hi → f i = true := by
   have inner : ∀ (hh : Nat) (n : Nat), Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
@@ -46,10 +40,10 @@ theorem allBelow_tt {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true)
     | zero => intro _ l hl; omega
     | succ n ih =>
       intro hn l hl hlm
-      obtain ⟨h1, h2⟩ := bAnd_tt hn
+      obtain ⟨h1, h2⟩ := KC.Benes.andB_true hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
       · exact ih h2 l hl hlm
-      · exact bIf_tt h1 (Nat.blt_eq.mpr hlm)
+      · exact CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hlm)
   have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
       Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
         bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
@@ -60,7 +54,7 @@ theorem allBelow_tt {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true)
     | zero => intro _ hh hhh; omega
     | succ n ih =>
       intro hn hh hhh l hl hlm
-      obtain ⟨h1, h2⟩ := bAnd_tt hn
+      obtain ⟨h1, h2⟩ := KC.Benes.andB_true hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hhh with hhh | rfl
       · exact ih h2 hh hhh l hl hlm
       · exact inner _ 64 h1 l hl hlm
@@ -102,7 +96,7 @@ theorem fixed_of_gens {h : ℕ} {L G : List ℕ} (hG : ∀ g ∈ G, g < 32 ∧ d
     ∀ m < 2 ^ 10, (∀ u < 32, dot5 h u = false → act10 (nq2Arr u) m = m) → m ∈ combos L := by
   intro m hm hfix
   have h1 := allBelow_tt hc m (by simpa using hm) (by simpa using hm)
-  exact memB_sound (bIf_tt h1 (fixAll_of fun g hg => hfix g (hG g hg).1 (hG g hg).2))
+  exact memB_sound (CertificateChecks.KernelO8.bImp h1 (fixAll_of fun g hg => hfix g (hG g hg).1 (hG g hg).2))
 
 theorem xor32_val (s t : Fin 32) : (RonanH143.xor32 s t).val = s.val ^^^ t.val := by
   have hs : s.val < 2 ^ 5 := s.isLt
@@ -126,17 +120,11 @@ theorem xor32_assoc (s t r : Fin 32) :
     RonanH143.xor32 (RonanH143.xor32 s t) r = RonanH143.xor32 s (RonanH143.xor32 t r) :=
   Fin.ext (by rw [xor32_val, xor32_val, xor32_val, xor32_val, Nat.xor_assoc])
 
-theorem xor32_cancel_left (u v : Fin 32) : RonanH143.xor32 u (RonanH143.xor32 u v) = v := by
-  rw [← xor32_assoc, xor32_self, zero_xor32]
-
 theorem xor32_cancel_left' (u v : Fin 32) : RonanH143.xor32 v (RonanH143.xor32 u v) = u := by
-  rw [xor32_comm u v, xor32_cancel_left]
+  rw [xor32_comm u v, xor32_cancel_l]
 
 theorem xor32_cancel_right (u v : Fin 32) : RonanH143.xor32 (RonanH143.xor32 u v) u = v := by
-  rw [xor32_comm, xor32_cancel_left]
-
-theorem xor32_cancel_right' (u v : Fin 32) : RonanH143.xor32 (RonanH143.xor32 u v) v = u := by
-  rw [xor32_assoc, xor32_self, xor32_zero]
+  rw [xor32_comm, xor32_cancel_l]
 
 theorem xor32_closed4 (u v s t : Fin 32) (hs : s = 0 ∨ s = u ∨ s = v ∨ s = RonanH143.xor32 u v)
     (ht : t = 0 ∨ t = u ∨ t = v ∨ t = RonanH143.xor32 u v) :

@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.RankThree.PartTwo.Sec8.Hering418Seven
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -13,8 +16,8 @@ namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150
 
 open CFSG CFSG.RankThree.PartTwo
 open CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.RankThree.PartTwo.Sec4.Ronan148L (valid_A valid_twistedA valid_B_two
-  valid_B_of_three_le five_le_pow four_le_two_pow card_projSL_three_two eq_one_one_of_irreducible)
+open CFSG.RankThree.PartTwo.Sec4.Ronan148L (valid_A valid_twistedA valid_B_of_three_le five_le_pow
+  card_projSL_three_two)
 open CFSG.RankThree.PartTwo.Census (typeAGroupEquivProjSL typeTwistedAGroupEquivProjSU
   bridgeSp6Two bridgeSp8Two bridgeSp6Four bridgeOmega8PlusTwo bridgeOmega8MinusTwo)
 open CFSG.RankThree.PartTwo.Sec4.Census (typeB2GroupEquivProjSp)
@@ -255,8 +258,8 @@ theorem k150_eight_OmegaMinus (b c : GaloisField 2 1)
       LieTypeIndex.isDuplicateRepresentative_iff]
     exact ⟨le_rfl, id⟩
   obtain ⟨b', c', hbc', ⟨e⟩⟩ := bridgeOmega8MinusTwo _ hv rfl rfl
-  obtain ⟨rfl, rfl⟩ := eq_one_one_of_irreducible hbc
-  obtain ⟨rfl, rfl⟩ := eq_one_one_of_irreducible hbc'
+  obtain ⟨rfl, rfl⟩ := Sec4.Census.RankOmegaF4.eq_one_of_irreducible hbc
+  obtain ⟨rfl, rfl⟩ := Sec4.Census.RankOmegaF4.eq_one_of_irreducible hbc'
   exact k150_rowAll_of_lie hF hLSC hLC _ (by simp) ⟨e.symm⟩
 
 theorem k150_eight_SL4 : RowAllOfK150 J (projSL 4 (GaloisField 2 2)) := by

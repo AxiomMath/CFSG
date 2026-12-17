@@ -36,7 +36,7 @@ theorem normalClosure_component_minimal (hrad : CFSG.solvableRadical Y = ⊥) {E
     have hs : Group.IsSolvable ↥N := Group.isSolvable_of_comm fun a b =>
       Subtype.ext (Subgroup.mem_centralizer_iff.mp (hC (hNX b.2)) a a.2)
     rw [eq_bot_iff, ← hrad]
-    exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hN hs
+    exact Timmesfeld.Bridge.le_solvableRadical' hN hs
 
 omit [Finite Y] in
 theorem centralizer_eq_bot_of_sup_eq_top (hrad : CFSG.solvableRadical Y = ⊥) {X S : Subgroup Y}
@@ -60,7 +60,7 @@ theorem centralizer_eq_bot_of_sup_eq_top (hrad : CFSG.solvableRadical Y = ⊥) {
   have hCs : Group.IsSolvable ↥C :=
     Group.isSolvable_of_ker_le_range g.ker.subtype g (Subgroup.range_subtype g.ker).ge
   rw [eq_bot_iff, ← hrad]
-  exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical inferInstance hCs
+  exact Timmesfeld.Bridge.le_solvableRadical' inferInstance hCs
 
 theorem e111Reduced_normalClosure (hrad : CFSG.solvableRadical Y = ⊥) {E S : Subgroup Y}
     (hE : CFSG.IsComponent E) (hS : IsSylowIn 2 S ⊤) (hES : E ⊔ S = ⊤) :

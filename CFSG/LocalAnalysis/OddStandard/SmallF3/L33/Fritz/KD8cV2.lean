@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cV
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -15,16 +16,6 @@ open KD7 KD8ab
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
-
-theorem mem_normalizer_of_conj_gens {a b g : X} (ha : g * a * g⁻¹ ∈ zpowers a ⊔ zpowers b)
-    (hb : g * b * g⁻¹ ∈ zpowers a ⊔ zpowers b) :
-    g ∈ normalizer ((zpowers a ⊔ zpowers b : Subgroup X) : Set X) := by
-  have hle : (zpowers a ⊔ zpowers b : Subgroup X).map (MulAut.conj g).toMonoidHom ≤
-      zpowers a ⊔ zpowers b := by
-    rw [map_le_iff_le_comap]
-    exact sup_le (zpowers_le.mpr ha) (zpowers_le.mpr hb)
-  refine Sec7.mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
-  rw [card_map_of_injective (MulAut.conj g).injective]
 
 namespace VSide
 
@@ -157,7 +148,7 @@ theorem v_mem_normalizer_B : V.D.v ∈ normalizer (S.B : Set X) := by
   rw [e]
   exact mul_mem (mul_mem (inv_mem hv2) (hfwd _ h)) hv2
 
-theorem yi_mem_Q₁ : V.yi ∈ V.D.Q₁ := V.D.Q0_le (mem_sup_left (mem_sup_left V.yi_mem_E0))
+theorem yi_mem_Q₁ : V.yi ∈ V.D.Q₁ := V.D.Q0_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left V.yi_mem_E0))
 
 theorem not_fix_z : ¬ ∀ δ ∈ V.D.D₁₁, δ * S.z * δ⁻¹ = S.z := by
   intro hz
@@ -174,10 +165,10 @@ theorem not_fix_z : ¬ ∀ δ ∈ V.D.D₁₁, δ * S.z * δ⁻¹ = S.z := by
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left Frame.t_mem_B
-    · exact mem_sup_left V.ki_mem_B
-    · exact mem_sup_right (mem_zpowers _)
-  rcases Sec7.mem_or_of_mem_sup_zpowers V.v_mem_normalizer_B (V.zk_le_B V.v_sq_mem_zk)
+    · exact Subgroup.mem_sup_left Frame.t_mem_B
+    · exact Subgroup.mem_sup_left V.ki_mem_B
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+  rcases mem_or_of_mem_sup_zpowers V.v_mem_normalizer_B (V.zk_le_B V.v_sq_mem_zk)
     (hle hmem) with h | h
   · exact V.yi_not_mem_B h
   · have hvT : V.D.v ∈ A.T := by

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallestGraph
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusUniqueBoundsAut
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -98,7 +100,7 @@ theorem card_centralizer_anisoTorus_five_le (hset : SeitzSetting G L) {K : Type}
       4 * 174182400 := by
   set X := modelToG e (anisoTorus (K := K) (by norm_num) b c) with hXdef
   set D := modelToG e (anisoPerp (K := K) (by norm_num) b c) with hDdef
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, -, hXC, hXodd, -, hDC, -, -⟩ :=
     neighbour_data_anisoTorus (by norm_num) hirr e htC hXdef hDdef
@@ -122,7 +124,7 @@ theorem card_centralizer_anisoTorus_five_le (hset : SeitzSetting G L) {K : Type}
     rw [mem_centralizer_singleton_iff]
     exact Subtype.ext (mem_centralizer_iff.1 htX x (mem_subgroupOf.1 hx))
   have h1 := card_centralizer_quotient_mul_card_le (oddCore H)
-    (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore H) ht2 hXN hXt
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H) ht2 hXN hXt
   have hXc : Nat.card (X.subgroupOf H) = Nat.card X :=
     Nat.card_congr (subgroupOfEquivOfLe hXC).toEquiv
   rw [hXc] at h1
@@ -175,7 +177,7 @@ theorem fieldRow_sporadic_data (hspor : OmegaEightSporadicStatement) {Y : Type} 
   have hDKc : ⁅D, Kc⁆ ≠ ⊥ := by
     intro h
     have h1 : ⁅D, D⁆ ≤ ⁅D, Kc⁆ := commutator_mono le_rfl hDK
-    rw [h, SymplecticPilot.commutator_eq_self_of_isQuasisimple hDq, le_bot_iff] at h1
+    rw [h, AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hDq, le_bot_iff] at h1
     exact ne_bot_of_isQuasisimple hDq h1
   have hDcomp : IsComponent (D.subgroupOf (Kc ⊓ centralizer ({s} : Set Y))) := by
     rcases (hiff Kc hKc).1 hDKc with h | h
@@ -227,7 +229,7 @@ theorem false_of_fieldRow_sporadic_anisoTorus_five (hset : SeitzSetting G L)
     (hout : Kc.normalizerMonoidHom ⟨_, hsN⟩ ∉ (MulAut.conj : Kc →* MulAut Kc).range)
     (hZodd : Odd (Nat.card (center Kc))) (hsp : NativeSporadic.SporadicRep (Kc ⧸ center Kc)) :
     False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc2 : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, -, -, -, -, hDC, hDq, hZ⟩ := neighbour_data_anisoTorus (by norm_num) hirr e htC hX hDe
   obtain ⟨hLie, -⟩ := lieModel_map_anisoPerp hKc2 le_rfl hirr e hDe
@@ -270,7 +272,7 @@ theorem false_of_fieldRow_sporadic_plusAnisoTorus_three (hset : SeitzSetting G L
     (hout : Kc.normalizerMonoidHom ⟨_, hsN⟩ ∉ (MulAut.conj : Kc →* MulAut Kc).range)
     (hZodd : Odd (Nat.card (center Kc))) (hsp : NativeSporadic.SporadicRep (Kc ⧸ center Kc)) :
     False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc2 : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨-, -, -, -, -, hDC, hDq, hZ⟩ := neighbour_data_plusAnisoTorus le_rfl hirr
     (e.trans (plusAnisoProjEquiv 3 hirr).symm) htC hX hDe
@@ -359,7 +361,7 @@ theorem omegaMinusTwoTenFieldInput_of_lie (hspor : OmegaEightSporadicStatement)
   intro G _ _ L hset K _ _ _ b c hirr hK2 e t ht hKt hnn hN hr
   obtain ⟨htX, hrow⟩ := hr
   obtain ⟨Kc, hKc, hK⟩ := hN htX
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hcomp, -, -⟩ := neighbour_standard_anisoTorus_of_seitzSetting
     (X := modelToG e (anisoTorus (K := K) (by norm_num) b c))
     (D := modelToG e (anisoPerp (K := K) (by norm_num) b c)) hset
@@ -373,7 +375,7 @@ theorem omegaMinusTwoTenFieldInput_of_lie (hspor : OmegaEightSporadicStatement)
       (modelToG e (anisoTorus (K := K) (by norm_num) b c) : Set G))) ⟨t, htX⟩)
   obtain ⟨r, hr', hriff⟩ := neighbourRowOmega_of_alternative hKc hK
   have hr1 : r = .field := NeighbourRowOmega.unique hs2
-    (SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2)
     (ne_bot_of_isQuasisimple hcomp.2.2) hr' hrow
   have hKt' := hriff.1 hr1
   obtain ⟨hDKK, ⟨-, hDK, hsK, hsN, hout, hZodd, hlist⟩ | ⟨hKt'', -⟩⟩ := hK
@@ -382,7 +384,7 @@ theorem omegaMinusTwoTenFieldInput_of_lie (hspor : OmegaEightSporadicStatement)
         (F4Pilot.pPrimeCore_two_quotient_oddCore_eq_bot _) hKc hZodd
       exact hlie G L hset K b c hirr hK2 e t ht hKt hnn htX Kc hKc
         ⟨hDKK, .inl ⟨hKt', hDK, hsK, hsN, hout, hZodd, .inl hlie'⟩⟩ hKt'
-        (lieModel_of_mulEquiv (quotientCenterMulEquiv hZ) hlie')
+        (LieModel.of_mulEquiv (quotientCenterMulEquiv hZ) hlie')
     · exact false_of_fieldRow_sporadic_anisoTorus_five hset hspor hK2 hirr e ht hKt rfl htX rfl
         hKc hKt' hDK.le hsN hout hZodd hsp
   · exact absurd hKt' hKt''
@@ -392,7 +394,7 @@ theorem omegaPlusTwoTenFieldInput_of_lie (hspor : OmegaEightSporadicStatement)
   intro G _ _ L hset K _ _ _ b c hirr hK2 e t ht hKt hnn hN hr
   obtain ⟨htX, hrow⟩ := hr
   obtain ⟨Kc, hKc, hK⟩ := hN htX
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hcomp, -, -⟩ := neighbour_standard_plusAnisoTorus
     (X := modelToG (e.trans (plusAnisoProjEquiv 3 hirr).symm) (plusAnisoTorus 3 hirr))
     (D := modelToG (e.trans (plusAnisoProjEquiv 3 hirr).symm) (plusAnisoPerp (K := K) 3 b c))
@@ -406,7 +408,7 @@ theorem omegaPlusTwoTenFieldInput_of_lie (hspor : OmegaEightSporadicStatement)
       (plusAnisoTorus 3 hirr) : Set G))) ⟨t, htX⟩)
   obtain ⟨r, hr', hriff⟩ := neighbourRowOmega_of_alternative hKc hK
   have hr1 : r = .field := NeighbourRowOmega.unique hs2
-    (SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2)
     (ne_bot_of_isQuasisimple hcomp.2.2) hr' hrow
   have hKt' := hriff.1 hr1
   obtain ⟨hDKK, ⟨-, hDK, hsK, hsN, hout, hZodd, hlist⟩ | ⟨hKt'', -⟩⟩ := hK
@@ -415,7 +417,7 @@ theorem omegaPlusTwoTenFieldInput_of_lie (hspor : OmegaEightSporadicStatement)
         (F4Pilot.pPrimeCore_two_quotient_oddCore_eq_bot _) hKc hZodd
       exact hlie G L hset K b c hirr hK2 e t ht hKt hnn htX Kc hKc
         ⟨hDKK, .inl ⟨hKt', hDK, hsK, hsN, hout, hZodd, .inl hlie'⟩⟩ hKt'
-        (lieModel_of_mulEquiv (quotientCenterMulEquiv hZ) hlie')
+        (LieModel.of_mulEquiv (quotientCenterMulEquiv hZ) hlie')
     · exact false_of_fieldRow_sporadic_plusAnisoTorus_three hset hspor hK2 hirr e ht hKt rfl htX
         rfl hKc hKt' hDK.le hsN hout hZodd hsp
   · exact absurd hKt' hKt''

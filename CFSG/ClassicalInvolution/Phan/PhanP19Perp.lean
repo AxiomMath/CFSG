@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanP15Dict
 public import CFSG.ClassicalInvolution.Phan.PhanP18Swap
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -64,7 +65,7 @@ theorem mem_mul_of_perp (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       polar (quadPlus 4 (GaloisField p e)) (spinAction (quadPlus 4 (GaloisField p e)) h a) a' = 0) :
     ∃ y ∈ parab M.S {1, 2, 3}, ∃ ρ ∈ parab M.S {0}, ∃ z ∈ parab M.S {1, 2, 3},
       h = y * ρ * z := by
-  have h2 := two_ne_zero_gf hp2 e
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have : Invertible (2 : GaloisField p e) := invertibleOfNonzero h2
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   obtain ⟨ρ, hρ, hρB⟩ := exists_rho_perp M.spec h2 hodd

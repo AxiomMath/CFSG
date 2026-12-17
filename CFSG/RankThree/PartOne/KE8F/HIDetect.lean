@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KE8F.HICharpoly
 public import CFSG.RankThree.PartOne.KE8F.HIRootFacts
 public import CFSG.RankThree.PartOne.KE8F.E8Kernel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -52,11 +53,6 @@ theorem evLabel_pairGauss {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
   have h := rootChar_pairGauss hFr hpq (show (0 : Fin 4) ≠ 1 by decide) hζ (one_pow p) γ.1
   rw [_root_.one_zpow, mul_one] at h
   exact congrArg (fun u : Lˣ => (u : L)) h
-
-omit [IsAlgClosed L] [Fact ℓ.Prime] [CharP L ℓ] in
-theorem zpow_eq_zpow_iff_dvd {ζ : Lˣ} {p : ℕ} (hζ : orderOf ζ = p) (e e' : ℤ) :
-    ζ ^ e = ζ ^ e' ↔ (p : ℤ) ∣ e - e' := by
-  rw [← hζ, orderOf_dvd_iff_zpow_eq_one, _root_.zpow_sub, mul_inv_eq_one]
 
 theorem eq_two_of_dvd {p : ℕ} (hp16 : 16 < p) {q : ℕ} (hpq : (p : ℤ) ∣ (q : ℤ) * q + 1)
     {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot .E8 γ) (h : (p : ℤ) ∣ gE q γ 0 - 2) :

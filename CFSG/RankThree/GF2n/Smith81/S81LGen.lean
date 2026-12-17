@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.Sec220Defs
 public import CFSG.RankThree.GF2n.Smith81.Sec220TvLemmas
 public import CFSG.RankThree.GF2n.Stroth80.Sec12MixedRoot
 public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_comm_eq_of_mem_Qv [Finite G] {M Q Z : Subgroup G}
   have htQ : t ∈ Q := htQv.1
   have htv : t * v = v * t := mem_Cv.mp htQv.2
   have hvN : v ∈ Subgroup.normalizer (Q : Set G) := Hs.Q_normal.2 hvH.1
-  have hQ2 : IsPGroup 2 Q := isPGroup_Q' Hs
+  have hQ2 : IsPGroup 2 Q := Stroth80.isPGroup_Q Hs
   obtain ⟨m, γ, M₀, -, hD⟩ := stroth_globalModelDataGF Hs
   have hvZ : ∀ a ∈ Z, v * a * v⁻¹ = a := by
     intro a ha
@@ -127,7 +128,7 @@ theorem exists_comm_eq_of_mem_Qv [Finite G] {M Q Z : Subgroup G}
     have e : x = x * d ^ orderOf v := by simpa using this
     exact (mul_eq_left.mp e.symm)
   have hd1 : d = 1 := by
-    refine eq_one_of_odd_mem_isPGroup_two hQ2 (Hs.Z_normal.1 hdZ) ?_
+    refine Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 (Hs.Z_normal.1 hdZ) ?_
     exact Odd.of_dvd_nat hk_odd (orderOf_dvd_of_pow_eq_one hdk)
   have hxv : x * v = v * x := by
     have e : v * x * v⁻¹ = x := by

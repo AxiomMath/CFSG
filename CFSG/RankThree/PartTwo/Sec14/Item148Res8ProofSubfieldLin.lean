@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofLin
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofCent
 import CFSG.RankThree.PartTwo.Sec14.Item148RankProofField
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.RankThree.PartTwo.Sec14.Item148Res8
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GH74.GLS.IVK (fixedField)
 open CFSG.RankThree.PartTwo.Sec19.Item19Res2Proof (subfieldProj subfieldProj_proj
-  subfieldProj_injective card_projectiveSL_three_congr commutatorElement_mul_center)
+  subfieldProj_injective card_projectiveSL_three_congr)
 open scoped commutatorElement
 
 section Lift
@@ -44,7 +46,7 @@ theorem le_range_subfieldProj_of_fixed {σ : K ≃+* K} {Lb : Subgroup (projecti
         s * (s⁻¹ * SpecialLinearGroup.map σ.toRingHom s) := by group
     have e2 : SpecialLinearGroup.map σ.toRingHom t =
         t * (t⁻¹ * SpecialLinearGroup.map σ.toRingHom t) := by group
-    rw [e1, e2, commutatorElement_mul_center _ _ (hz s ha) (hz t hb)]
+    rw [e1, e2, comm_mul_central _ _ (hz s ha) (hz t hb)]
   obtain ⟨A₀, hA₀⟩ := CFSG.RankThree.PartTwo.KFacts.exists_sl_map_subtype_eq hfixc
   exact ⟨proj 3 _ A₀, by rw [subfieldProj_proj, hA₀, map_commutatorElement]⟩
 
@@ -80,7 +82,7 @@ theorem subfieldOver_of_linear {Γ : Type} [Group Γ] [Finite Γ]
   have hcube : 2 ^ (3 * n) = (2 ^ n) ^ 3 := by rw [← pow_mul, mul_comm]
   have hmod : 2 ^ (3 * n) % 3 = 2 ^ n % 3 := by
     rw [hcube]
-    exact Item148Rank.pow_three_mod_three148 _
+    exact pow_three_mod_three _
   rcases hX with ⟨-, ⟨e⟩⟩ | ⟨hq', -⟩
   swap
   · omega

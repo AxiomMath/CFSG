@@ -16,17 +16,8 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -34,7 +25,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -56,7 +46,6 @@ public import CFSG.RankThree.PartOne.KF.R10Final
 public import CFSG.RankThree.PartOne.S12.Sec138Loc
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
@@ -69,26 +58,14 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -101,6 +78,21 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -430,7 +422,7 @@ theorem kfAt_of_layer {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
   have hdec : ∀ e ∈ E, ∃ u ∈ autFixedInG E t, ∃ i : ℤ, e = u * z ^ i := by
     intro e he
     rw [hEeq] at he
-    obtain ⟨u, hu, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hzcomm he
+    obtain ⟨u, hu, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ⟨u, hu, i, rfl⟩
   have hlconj : ∀ (u : G) (i : ℤ), u ∈ autFixedInG E t →
@@ -439,7 +431,7 @@ theorem kfAt_of_layer {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
     rw [show (x : G) * (u * z ^ i) * (x : G)⁻¹ = ((x : G) * u * (x : G)⁻¹) *
       ((x : G) * z * (x : G)⁻¹) ^ i by rw [conj_zpow]; group, hlu u hu, hlz]
   have hKmodel : StatedClassicalModel ↥K .PSL 2 2 g :=
-    Equivariance.statedClassicalModel_of_mulEquiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   obtain ⟨w', hw'⟩ := exists_inv_conj_of_model hKmodel (⟨z, hzK⟩ : ↥K)
   set w : G := (w' : G) with hwdef
@@ -467,7 +459,7 @@ theorem kfAt_of_layer {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
     rw [h1]
     exact E.mul_mem (hCleE hu) (E.zpow_mem (E.inv_mem hzE) i)
   have hwN : w ∈ Subgroup.normalizer (E : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun y hy => hconjE w hwK hwz y hy) (fun y hy => ?_)
+    refine mem_normalizer_of_both (fun y hy => hconjE w hwK hwz y hy) (fun y hy => ?_)
     have := hconjE w⁻¹ (K.inv_mem hwK) (by rw [inv_inv]; exact hwz') y hy
     simpa using this
   have hind : E.normalizerMonoidHom ⟨w, hwN⟩ = t := by
@@ -609,11 +601,11 @@ theorem exists_reflection_of_layer {G : Type} [Group G] [Finite G] {p : ℕ} {A 
   have hdec : ∀ e ∈ E, ∃ u ∈ C₀, ∃ i : ℤ, e = u * z ^ i := by
     intro e he
     rw [hEeq] at he
-    obtain ⟨u, hu, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hzcomm he
+    obtain ⟨u, hu, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ⟨u, hu, i, rfl⟩
   have hKmodel : StatedClassicalModel ↥K .PSL 2 2 g :=
-    Equivariance.statedClassicalModel_of_mulEquiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   obtain ⟨w', hw'⟩ := exists_inv_conj_of_model hKmodel (⟨z, hzK⟩ : ↥K)
   set w : G := (w' : G) with hwdef
@@ -639,7 +631,7 @@ theorem exists_reflection_of_layer {G : Type} [Group G] [Finite G] {p : ℕ} {A 
     rw [h1]
     exact E.mul_mem (hC₀E hu) (E.zpow_mem (E.inv_mem hzE) i)
   have hwN : w ∈ Subgroup.normalizer (E : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun y hy => hconjE w hwK hwz y hy) (fun y hy => ?_)
+    refine mem_normalizer_of_both (fun y hy => hconjE w hwK hwz y hy) (fun y hy => ?_)
     have := hconjE w⁻¹ (K.inv_mem hwK) (by rw [inv_inv]; exact hwz') y hy
     simpa using this
   set t : MulAut E := E.normalizerMonoidHom ⟨w, hwN⟩ with ht

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCentInnerDiagLinear
 public import CFSG.LocalAnalysis.StandardType.GGCentInnerDiagUnitary
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniComp
 public import CFSG.LieType.Universal.Unitary.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -181,7 +182,7 @@ theorem isComponentOf_centralizer_statedSU_iff {N Q : ℕ} {E : Type} [Field E] 
   let Nsu : Subgroup (GL (Fin N) E) :=
     SU ⊓ Subgroup.centralizer ({(s : GL (Fin N) E)} : Set (GL (Fin N) E))
   have hmap : (Subgroup.centralizer ({s} : Set ↥SU)).map SU.subtype = Nsu := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective SU.subtype
+    have h := map_inf_centralizer_singleton SU.subtype
       (Subtype.val_injective) (⊤ : Subgroup ↥SU) s
     simpa only [Subgroup.map_top, Subgroup.range_subtype, top_inf_eq, Subgroup.coe_subtype,
       Nsu] using h
@@ -239,7 +240,7 @@ theorem ggE0Concl_centralizer_statedSU {N Q : ℕ} {E : Type} [Field E] [Finite 
   let Nsu : Subgroup (GL (Fin N) E) :=
     SU ⊓ Subgroup.centralizer ({(s : GL (Fin N) E)} : Set (GL (Fin N) E))
   have hmap : (Subgroup.centralizer ({s} : Set ↥SU)).map SU.subtype = Nsu := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective SU.subtype
+    have h := map_inf_centralizer_singleton SU.subtype
       (Subtype.val_injective) (⊤ : Subgroup ↥SU) s
     simpa only [Subgroup.map_top, Subgroup.range_subtype, top_inf_eq, Subgroup.coe_subtype,
       Nsu] using h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97Quot
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97QGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,14 +50,6 @@ theorem commutator_sup_le {Γ X N O M : Subgroup G} (_hΓM : Γ ≤ M) (hXM : X 
   intro a ha b hb
   exact (hXNC hb).2 a ha
 
-omit [Finite G] in
-theorem le_normalizer_sup' {X N M : Subgroup G} (hX : M ≤ Subgroup.normalizer (X : Set G))
-    (hN : M ≤ Subgroup.normalizer (N : Set G)) : M ≤ Subgroup.normalizer ((X ⊔ N : Subgroup G) : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hX hm),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hN hm)]
-
 end L97
 
 open L97
@@ -69,7 +62,7 @@ theorem lemma97_of (hab : Lemma97Ab) (hnab : Lemma97NonAb) : Lemma97 := by
   have hp : p.Prime := hS.prime
   have hp2 : p ≠ 2 := hS.ne_two
   have hΓM : gammaD D ≤ M := gammaD_le_of_hyp hD
-  have hPM : GLAPPrimeCoreOf p M ≤ M := GLAPPrimeCoreOf_le p M
+  have hPM : GLAPPrimeCoreOf p M ≤ M := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p M
   have hMO : M ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := le_normalizer_pCoreOf 2 M
   have hMP : M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) :=
     le_normalizer_glaPPrimeCoreOf p M
@@ -89,7 +82,7 @@ theorem lemma97_of (hab : Lemma97Ab) (hnab : Lemma97NonAb) : Lemma97 := by
     intro N hN
     have hNM : N ≤ M := hN.1.trans hPM
     have hsup : X ⊔ N ∈ F :=
-      ⟨sup_le hXF.1 hN.1, le_normalizer_sup' hXF.2.1 hN.2.1,
+      ⟨sup_le hXF.1 hN.1, le_normalizer_sup_of hXF.2.1 hN.2.1,
         commutator_sup_le hΓM hXM hNM hMO hXF.2.2 hN.2.2⟩
     have h1 : Nat.card ↥(X ⊔ N) ≤ Nat.card ↥X := hXmax _ hsup
     have h2 : X ⊔ N = X := (Subgroup.eq_of_le_of_card_ge le_sup_left h1).symm
@@ -131,7 +124,7 @@ theorem prop95i_of (h : Lemma97) : Prop95i := by
   have hp : p.Prime := hS.prime
   have hp2 : p ≠ 2 := hS.ne_two
   have hΓM : gammaD D ≤ M := gammaD_le_of_hyp hD
-  have hPM : GLAPPrimeCoreOf p M ≤ M := GLAPPrimeCoreOf_le p M
+  have hPM : GLAPPrimeCoreOf p M ≤ M := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p M
   have hcomm : ⁅gammaD D, GLAPPrimeCoreOf p M⁆ ≤ pCoreOf 2 M := h G m p hS M D hD
   refine le_antisymm ?_ (le_inf hD.clause_c (pCoreOf_two_le_glaPPrimeCoreOf hp hp2 M))
   intro x hx

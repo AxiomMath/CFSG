@@ -66,14 +66,6 @@ private theorem oPPrimeHull_inf_eq_of_isSylowOf {A : Type} [Group A] [Finite A] 
   have hxmem : x ∈ oPPrimeHull d X := Subgroup.subset_closure ⟨hxX, k, hk⟩
   exact Subgroup.subset_closure ⟨⟨hxX, hXI hxmem⟩, k, hk⟩
 
-private theorem not_dvd_sub_one_of_dvd_add_one {p d : ℕ} (hp : p.Prime) (hd : d.Prime)
-    (hd2 : d ≠ 2) (hdp : d ∣ p + 1) : ¬ d ∣ p - 1 := by
-  have hp2 : 2 ≤ p := hp.two_le
-  intro h
-  have h2 : d ∣ (p + 1) - (p - 1) := Nat.dvd_sub hdp h
-  rw [show p + 1 - (p - 1) = 2 by omega] at h2
-  exact hd2 ((Nat.prime_dvd_prime_iff_eq hd Nat.prime_two).mp h2)
-
 private theorem not_dvd_card_inf_center_sl3 {p d : ℕ} [Fact p.Prime] (hd : d.Prime)
     (hd2 : d ≠ 2) (hdp : d ∣ p + 1)
     (X : Subgroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod p))) :
@@ -297,7 +289,7 @@ private theorem factorization_card_starImg_eq {M H : Subgroup G} {p d : ℕ} (hd
       (Nat.card (D.subgroupOf H)).factorization d := by
     have hker : ¬ d ∣ Nat.card ↥(π.subgroupMap (D.subgroupOf H)).ker := by
       rw [Subgroup.ker_subgroupMap, QuotientGroup.ker_mk']
-      exact fun h => hO (h.trans (CFSG.OddStandard.SmallF3.Omega.card_subgroupOf_dvd _ _))
+      exact fun h => hO (h.trans (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd _ _))
     exact CFSG.GroupTheory.factorization_eq_of_surjective_ker_not_dvd
       (π.subgroupMap (D.subgroupOf H)) (MonoidHom.subgroupMap_surjective π _) hker
   have hfact2 : (Nat.card (D.subgroupOf H)).factorization d =
@@ -310,7 +302,7 @@ private theorem factorization_card_starImg_eq {M H : Subgroup G} {p d : ℕ} (hd
         (Nat.card (starImg p H M)).factorization d := by
       have hker : ¬ d ∣ Nat.card ↥(π.subgroupMap ((H ⊓ M).subgroupOf H)).ker := by
         rw [Subgroup.ker_subgroupMap, QuotientGroup.ker_mk']
-        exact fun h => hO (h.trans (CFSG.OddStandard.SmallF3.Omega.card_subgroupOf_dvd _ _))
+        exact fun h => hO (h.trans (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd _ _))
       have h := CFSG.GroupTheory.factorization_eq_of_surjective_ker_not_dvd
         (p := d) (f := π.subgroupMap ((H ⊓ M).subgroupOf H))
         (MonoidHom.subgroupMap_surjective π _) hker

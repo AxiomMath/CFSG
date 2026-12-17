@@ -275,7 +275,7 @@ variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
 theorem form_BC2_explicit {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : TauCeti.IsFiniteType A)
     (hAe : A = !![2, -1; -2, 2]) (θ δ : Fin 2 → ℤ) :
     form hA (toRat θ) (toRat δ) = symmetrizer hA 1 * ((bBC2 θ δ : ℤ) : ℚ) := by
-  have r01 := symmetrizer_rel hA 0 1
+  have r01 := ModelFacts.symmetrizer_mul_apply hA 0 1
   subst hAe
   simp at r01
   rw [form_eq_sum]

@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.SBdK36Gen
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Model
 public import CFSG.Quasithin.EmptyFaithful.S153IClose
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -14,35 +19,11 @@ open scoped commutatorElement
 
 namespace SBd
 
-theorem isSylowTwoOf_restrict {G : Type*} [Group G] {P C A : Subgroup G} (hP : IsSylowTwoOf P A)
-    (hPC : P ≤ C) (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
-theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) =
-      Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem card_sup_le_of_normalizer {G : Type*} [Group G] [Finite G] {Y S P O : Subgroup G}
     (hSY : S ≤ Subgroup.normalizer (Y : Set G)) {a b : ℕ} (hS : Nat.card S ≤ a * Nat.card P)
     (hOS : O ≤ S) (hOY : O ≤ Y) (hY : Nat.card Y ≤ b * Nat.card O) :
     Nat.card ↥(Y ⊔ S) ≤ a * b * Nat.card P := by
-  have h := card_sup_mul_card_inf_of_le_normalizer hSY
+  have h := card_sup_mul_card_inf_of_normalizes hSY
   rw [sup_comm] at h
   have hO : Nat.card O ≤ Nat.card ↥(S ⊓ Y) := Subgroup.card_le_of_le (le_inf hOS hOY)
   have hpos : 0 < Nat.card ↥(S ⊓ Y) := Nat.card_pos
@@ -53,19 +34,6 @@ theorem card_sup_le_of_normalizer {G : Type*} [Group G] [Finite G] {Y S P O : Su
       _ = (a * b * Nat.card P) * Nat.card O := by ring
       _ ≤ (a * b * Nat.card P) * Nat.card ↥(S ⊓ Y) := Nat.mul_le_mul_left _ hO
   exact Nat.le_of_mul_le_mul_right h1 hpos
-
-theorem exists_zpow_eq_pow_fin {Q : Type*} [Group Q] {x : Q} (h3 : x ^ 3 = 1) (k : ℤ) :
-    ∃ j : Fin 3, x ^ k = x ^ (j : ℕ) := by
-  refine ⟨⟨(k % 3).toNat, by omega⟩, ?_⟩
-  have : x ^ k = x ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul]
-    simp [h3]
-  rw [this]
-  have hk : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  rw [← zpow_natCast]
-  congr 1
-  simp [Int.toNat_of_nonneg hk]
 
 section StarData
 
@@ -122,8 +90,8 @@ theorem card_imageOTwoQuot_Yp_le (h113 : StageLemma14113) (hh : Hyp153 G T Mc M)
     rintro ⟨y, hy⟩
     obtain ⟨j, c, hcZ, rfl⟩ := hc.genK y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hz hcZ)
-    obtain ⟨j', hj'⟩ := exists_zpow_eq_pow_fin hA3 j
-    obtain ⟨i', hi'⟩ := exists_zpow_eq_pow_fin hz3 i
+    obtain ⟨j', hj'⟩ := zpow_eq_pow_fin hA3 j
+    obtain ⟨i', hi'⟩ := zpow_eq_pow_fin hz3 i
     exact ⟨(j', i'), Subtype.ext (by simp [f, hj', hi'])⟩
   have := Nat.card_le_card_of_surjective f hf
   simpa [Nat.card_prod] using this
@@ -140,7 +108,7 @@ theorem input15336OneCaseTwo_proved (h11 : StageLemma14111) (h113 : StageLemma14
   have D : Decomp153 T M V₁ V₂ t := h.decomp
   have hsyl : IsSylowTwoOf (Sgp153 T V₁)
       (oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer (V₁ : Set G)) ⊔ Sgp153 T V₁) :=
-    isSylowTwoOf_restrict hsylI le_sup_right hI.1.1
+    SmithC27.isSylowTwoOf_of_le_of_le'' hsylI le_sup_right hI.1.1
   have hRT := S153D.R_le_of_case_two h113 hh D hr hsyl
   obtain ⟨A, B, hc⟩ := S153D.exists_starCoords h113 hh D
   obtain ⟨hz1, hZle⟩ := zstar_structure_of_rank_two h113 hh hc hr
@@ -406,7 +374,7 @@ theorem input15336OneCaseTwo_proved (h11 : StageLemma14111) (h113 : StageLemma14
           have h3 := congrArg (S153D.actV hh) (S153D.star_cube h113 hh hAY)
           rw [map_pow, map_one, hactA] at h3
           exact h3
-        exact hx₂1 (S153D.eq_one_of_eq_inv_of_cube hcube (h2.symm.trans h1))
+        exact hx₂1 (eq_one_of_eq_inv_of_pow_three hcube (h2.symm.trans h1))
     have he₁m : e₁ = -1 := by
       rcases he₁ with h | h
       · exfalso
@@ -420,9 +388,9 @@ theorem input15336OneCaseTwo_proved (h11 : StageLemma14111) (h113 : StageLemma14
         ((imageOTwoQuot M (Y153 Mc M)).mul_mem ((imageOTwoQuot M (Y153 Mc M)).inv_mem hBY) hcB.2)
     have hcen2 : cB * A = A * cB := S153D.Zstar_central h113 hh hcB hAY
     have hzB : ⁅A, B⁆ * B = B * ⁅A, B⁆ := S153D.Zstar_central h113 hh hc.comm_mem hBY
-    rw [S153D.conj_commutator', hA, hB, S153D.comm_mul_central_left hcen1,
-      S153D.comm_mul_central_right hcen2]
-    exact S153D.comm_inv_right hzB
+    rw [conj_commutatorElement_eq, hA, hB, commutator_mul_left_of_commute hcen1,
+      commutator_mul_right_of_commute hcen2]
+    exact comm_inv_right hzB
   have hnc : (QuotientGroup.mk (⟨z₀, hz₀H⟩ : ↥H) : OTwoQuot H) *
       QuotientGroup.mk (⟨(r₁ : G), hr₁H⟩ : ↥H) ≠
       QuotientGroup.mk (⟨(r₁ : G), hr₁H⟩ : ↥H) * QuotientGroup.mk (⟨z₀, hz₀H⟩ : ↥H) := by

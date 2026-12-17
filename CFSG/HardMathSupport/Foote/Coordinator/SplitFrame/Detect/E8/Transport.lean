@@ -56,14 +56,6 @@ theorem single_mem_S1set : ∀ j : Fin Tag.E8.rank, j.val = 5 ∨ j.val = 6 ∨ 
   decide +kernel
 
 
-theorem wordProd_smul_foldr (ω : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem Tag.E8).wordProd ω • v = ω.foldr (reflect .E8) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
-    rfl
-
 variable (K : Type) [Field K]
 
 @[expose] def nOmega : ModGL Tag.E8 K := (omegaW.map fun i => weylElt Tag.E8 K i 1).prod
@@ -74,11 +66,6 @@ variable (K : Type) [Field K]
   if i = 0 then weylElt Tag.E8 K 5 1 else if i = 1 then weylElt Tag.E8 K 6 1
     else if i = 2 then weylElt Tag.E8 K 7 1 else nTheta K
 
-theorem weylElt_one_eq (i : Fin Tag.E8.rank) :
-    weylElt Tag.E8 K i 1 = xUnit Tag.E8 K i 1 * yUnit Tag.E8 K i (-1) * xUnit Tag.E8 K i 1 := by
-  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
-  simp
-
 theorem weylElt_mem_X1 {j : Fin Tag.E8.rank} (h : j.val = 5 ∨ j.val = 6 ∨ j.val = 7) :
     weylElt Tag.E8 K j 1 ∈ X1 K := by
   obtain ⟨h1, h2⟩ := single_mem_S1set j h
@@ -88,7 +75,7 @@ theorem weylElt_mem_X1 {j : Fin Tag.E8.rank} (h : j.val = 5 ∨ j.val = 6 ∨ j.
   have hy : ∀ c, yUnit Tag.E8 K j c ∈ X1 K := fun c => by
     rw [← pinnedX_neg_single]
     exact pinnedX_mem_rootSpan h2 c
-  rw [weylElt_one_eq]
+  rw [Timmesfeld.CrossChar.weylElt_eq_xUnit_yUnit]
   exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
 
 theorem nTheta_mem : nTheta K ∈ X1 K := by
@@ -98,7 +85,7 @@ theorem nTheta_mem : nTheta K ∈ X1 K := by
       (IsRoot.basis (τ := Tag.E8) 7)
     rw [← pinnedX_single]
     have h' := h c
-    rw [wordProd_smul_foldr, omegaW_single] at h'
+    rw [Timmesfeld.CrossChar.wordProd_smul_E8, omegaW_single] at h'
     unfold nOmega
     rw [h']
     exact pinnedX_mem_rootSpan theta_mem_S1set _
@@ -108,15 +95,15 @@ theorem nTheta_mem : nTheta K ∈ X1 K := by
       (isRoot_neg_single Tag.E8 7)
     rw [← pinnedX_neg_single]
     have h' := h c
-    rw [wordProd_smul_foldr, show omegaW.foldr (reflect .E8) (-Pi.single 7 1) = -theta by
-      rw [← omegaW_single, ← wordProd_smul_foldr, ← wordProd_smul_foldr, smul_neg]] at h'
+    rw [Timmesfeld.CrossChar.wordProd_smul_E8, show omegaW.foldr (reflect .E8) (-Pi.single 7 1) = -theta by
+      rw [← omegaW_single, ← Timmesfeld.CrossChar.wordProd_smul_E8, ← Timmesfeld.CrossChar.wordProd_smul_E8, smul_neg]] at h'
     unfold nOmega
     rw [h']
     exact pinnedX_mem_rootSpan neg_theta_mem_S1set _
   have e : nTheta K = (nOmega K * xUnit Tag.E8 K 7 1 * (nOmega K)⁻¹) *
       (nOmega K * yUnit Tag.E8 K 7 (-1) * (nOmega K)⁻¹) *
       (nOmega K * xUnit Tag.E8 K 7 1 * (nOmega K)⁻¹) := by
-    rw [nTheta, weylElt_one_eq]
+    rw [nTheta, Timmesfeld.CrossChar.weylElt_eq_xUnit_yUnit]
     group
   rw [e]
   exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
@@ -132,14 +119,14 @@ theorem genE_mem (i : Fin 4) : genE K i ∈ X1 K := by
 theorem isRoot_sTheta {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ) :
     IsRoot Tag.E8 (sTheta γ) := by
   have hrev : ∀ v, (coxeterSystem Tag.E8).wordProd omegaW.reverse • v =
-      omegaW.reverse.foldr (reflect .E8) v := fun v => wordProd_smul_foldr _ _
+      omegaW.reverse.foldr (reflect .E8) v := fun v => Timmesfeld.CrossChar.wordProd_smul_E8 _ _
   have h1 : IsRoot Tag.E8 (omegaW.reverse.foldr (reflect .E8) γ) := by
     rw [← hrev]
     exact IsRoot.smul hγ _
   have h2 : IsRoot Tag.E8 (reflect .E8 7 (omegaW.reverse.foldr (reflect .E8) γ)) :=
     IsRoot.reflect 7 h1
   unfold sTheta
-  rw [← wordProd_smul_foldr]
+  rw [← Timmesfeld.CrossChar.wordProd_smul_E8]
   exact IsRoot.smul h2 _
 
 theorem isRoot_reflGen (i : Fin 4) {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ) :
@@ -154,18 +141,18 @@ theorem isRoot_reflGen (i : Fin 4) {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot 
 theorem conjSub_nTheta {γ : Fin Tag.E8.rank → ℤ} (hγ : IsRoot Tag.E8 γ) :
     conjSub (nTheta K) (rootSubgroup Tag.E8 K γ) = rootSubgroup Tag.E8 K (sTheta γ) := by
   have hrev : ∀ v, (coxeterSystem Tag.E8).wordProd omegaW.reverse • v =
-      omegaW.reverse.foldr (reflect .E8) v := fun v => wordProd_smul_foldr _ _
+      omegaW.reverse.foldr (reflect .E8) v := fun v => Timmesfeld.CrossChar.wordProd_smul_E8 _ _
   have hN : ∀ δ, IsRoot Tag.E8 δ → conjSub (nOmega K) (rootSubgroup Tag.E8 K δ) =
       rootSubgroup Tag.E8 K (omegaW.foldr (reflect .E8) δ) := by
     intro δ hδ
     have := map_conj_prod_weylElt_rootSubgroup K omegaW hδ
-    rw [wordProd_smul_foldr] at this
+    rw [Timmesfeld.CrossChar.wordProd_smul_E8] at this
     exact this
   have hγ' : IsRoot Tag.E8 (omegaW.reverse.foldr (reflect .E8) γ) := by
     rw [← hrev]
     exact IsRoot.smul hγ _
   have e : omegaW.foldr (reflect .E8) (omegaW.reverse.foldr (reflect .E8) γ) = γ := by
-    rw [← hrev, ← wordProd_smul_foldr, CoxeterSystem.wordProd_reverse, smul_inv_smul]
+    rw [← hrev, ← Timmesfeld.CrossChar.wordProd_smul_E8, CoxeterSystem.wordProd_reverse, smul_inv_smul]
   have h1 : conjSub (nOmega K)⁻¹ (rootSubgroup Tag.E8 K γ) =
       rootSubgroup Tag.E8 K (omegaW.reverse.foldr (reflect .E8) γ) := by
     have h2 := hN _ hγ'

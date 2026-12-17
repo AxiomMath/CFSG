@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 

@@ -15,7 +15,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule TauCeti
   TauCeti.UniversalEnvelopingAlgebra WithConv
 open CFSG.TauCetiBridge.Minuscule
 
-@[expose] def d4Node : Fin 4 ≃ Fin (Tag.rank .D4) := Equiv.swap (1 : Fin 4) 2
+@[expose] def d4Node : Fin 4 ≃ Fin (Tag.rank .D4) := Equiv.swap (0 : Fin 4) 3
 
 theorem d4_cartan (i j : Fin 4) :
     D4Tripled.weightTable.cartanMatrix i j = Tag.cartan .D4 (d4Node i) (d4Node j) := by

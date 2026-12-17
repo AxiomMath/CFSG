@@ -22,12 +22,12 @@ private lemma end_apply_eq_sum (A : Module.End k (RootModule τ k)) (v : RootMod
         rw [Finsupp.univ_sum_single]
     _ = (∑ b : Label τ, A (Finsupp.single b (v b))) a := by rw [map_sum]
     _ = ∑ b : Label τ, A (Finsupp.single b (v b)) a := by
-        rw [Finsupp.coe_finsetSum, Finset.sum_apply]
+        rw [FunLike.coe_sum, Finset.sum_apply]
     _ = ∑ b : Label τ, A (Finsupp.single b 1) a * v b := by
         refine Finset.sum_congr rfl fun b _ => ?_
         rw [show Finsupp.single b (v b) = v b • Finsupp.single b (1 : k) by
           rw [Finsupp.smul_single', mul_one]]
-        rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+        rw [map_smul, smul_apply, smul_eq_mul]
         ring
 
 private def coordPoly (v : RootModule τ k) (a : Label τ) : GLCoord k (Label τ) :=

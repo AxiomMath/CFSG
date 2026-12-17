@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergE6TwistedRoot
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6ModelCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,16 +15,6 @@ namespace AutSt
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem odd_card_of_pow_three {Q : Type*} [Group Q] [Finite Q] (h : ∀ a : Q, a ^ 3 = 1) :
-    Odd (Nat.card Q) := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even] at hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp hne)
-  have h3 := orderOf_dvd_of_pow_eq_one (h a)
-  rw [ha] at h3
-  omega
 
 section Graph
 

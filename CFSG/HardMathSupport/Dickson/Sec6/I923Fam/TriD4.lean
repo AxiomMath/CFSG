@@ -20,21 +20,6 @@ set_option linter.unusedSectionVars false
 section Final
 
 
-theorem exists_graphFixed_of_chevalleyExceptional {T : Type} [Group T] {ℓ f : ℕ}
-    (hm : ChevalleyExceptionalModel T .trialityD4 ℓ f) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K), Nat.card K = (ℓ ^ f) ^ 3 ∧
-      (∀ c, σ c = c ^ (ℓ ^ f)) ∧ Nonempty (T ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨hadm, hmod⟩ := hm
-  obtain ⟨K, _, _, σ₀, hK, hσ₀, ⟨e⟩⟩ :=
-    CFSG.RankThree.Chevalley.exists_mulEquiv_graphFixedRootGroup_of_twisted_prime hadm.1 hadm.2.1
-      hmod
-  have hbij : Function.Bijective σ₀ := ⟨σ₀.injective, Finite.surjective_of_injective σ₀.injective⟩
-  let σ : K ≃+* K := RingEquiv.ofBijective σ₀ hbij
-  have hσ : ∀ c, σ c = c ^ (ℓ ^ f) := hσ₀
-  have hK3 : Nat.card K = (ℓ ^ f) ^ 3 := hK
-  let e' : graphFixedRootGroup TwistTag.D4 K σ.toRingHom ≃* T := e
-  exact ⟨K, inferInstance, inferInstance, σ, hK3, hσ, ⟨e'.symm⟩⟩
-
 theorem noL2OuterAt_triD4 (hA2 : TriD4Aux.TriD4A2NoL2) (hC3 : TriD4Aux.TriD4C3NoL2) :
     NoL2OuterAt FamTriD4 := by
   intro P _ _ t n p f hadm ht hF hm ψ hψ3 hninn
@@ -45,9 +30,9 @@ theorem noL2OuterAt_triD4 (hA2 : TriD4Aux.TriD4A2NoL2) (hC3 : TriD4Aux.TriD4C3No
     · exact hexc
     · exact absurd hree (by decide)
     · exact absurd h (by decide)
-  obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_graphFixed_of_chevalleyExceptional hexc
+  obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := RankThree.PartTwo.Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
   obtain ⟨hp, hf, -⟩ := hadm
-  have := TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   refine OrthAux.noL2Layer_of_congr e ?_
   have hφ3 : (MulAut.congr e ψ) ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hφ : MulAut.congr e ψ ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*

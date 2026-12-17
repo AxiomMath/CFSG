@@ -28,7 +28,7 @@ variable {F : Type} [Field F]
 theorem u38RCheck_parts :
     KSU38R.expCheck () = true ∧ KSU38R.noV4Check () = true ∧ KSU38R.repCheck () = true ∧
       KSU38R.e0Check () = true ∧ KSU38R.regCheck () = true ∧ KSU38R.dCheck () = true := by
-  have h := Certificates.certificate36922
+  have h := CertificateChecks.Batch36922.check_0
   simp only [KSU38R.u38RCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩

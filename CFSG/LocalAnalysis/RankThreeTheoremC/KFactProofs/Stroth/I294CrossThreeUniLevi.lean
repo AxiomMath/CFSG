@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeUniPairs
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -203,7 +204,7 @@ variable (σ u w) in
 
 theorem leviMat_mulVec (d e : Fin k → K) (x : Fin n → K) :
     leviMat σ u w d e *ᵥ x = levi σ u w d e x := by
-  rw [← Matrix.toLin'_apply, leviMat, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, leviMat, LinearMap.mulVecLin_toMatrix']
 
 theorem charHom_ne_zero (hζ : IsPrimitiveRoot ζ p) (a : Multiplicative (ZMod p)) :
     charHom hζ a ≠ 0 :=
@@ -238,10 +239,6 @@ theorem leviHom_mulVec (h : HypPairs σ S u w) (hσinv : ∀ c, σ (σ c) = c)
       levi σ u w (fun i => charHom hζ (a i)) (fun i => (σ (charHom hζ (a i)))⁻¹) x :=
   leviMat_mulVec _ _ x
 
-theorem scalar_mulVec_eq (c : K) (v : Fin n → K) : Matrix.scalar (Fin n) c *ᵥ v = c • v := by
-  ext i
-  simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
-
 theorem det_conjTr_eq (σ : K ≃+* K) (M : Matrix (Fin n) (Fin n) K) :
     (conjTr σ M).det = σ M.det := by
   rw [conjTr, Matrix.det_transpose]
@@ -261,11 +258,11 @@ theorem exists_torusHom_pairs (hσinv : ∀ c, σ (σ c) = c) (hζ : IsPrimitive
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hs
     simpa [hsM] using this
   have hSp : (Matrix.toLin' sM) ^ 3 = 1 := by
-    rw [← Matrix.toLin'_pow, hspow, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hspow, Matrix.mulVecLin_one]
     rfl
   have hS : ∀ x y, herm σ (Matrix.toLin' sM x) (Matrix.toLin' sM y) = herm σ x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
   set Ψ := leviHom h hσinv hζ with hΨ
   have hc0 : ∀ a : Fin k → Multiplicative (ZMod p), ∀ i, charHom hζ (a i) ≠ 0 := fun a i =>
     charHom_ne_zero hζ (a i)
@@ -296,7 +293,7 @@ theorem exists_torusHom_pairs (hσinv : ∀ c, σ (σ c) = c) (hζ : IsPrimitive
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hΨ, leviHom_mulVec, leviHom_mulVec]
     have := levi_comm h hσinv hSp hS (fun i => charHom hζ (a i))
       (fun i => (σ (charHom hζ (a i)))⁻¹) (Pi.single i 1)
-    simpa [Matrix.toLin'_apply] using this.symm
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this.symm
   have hscal : ∀ a, ((F a : SUid σ n) : GL (Fin n) K) ∈ StatedScalars (Fin n) K → a = 1 := by
     intro a ha
     obtain ⟨c, hc⟩ := MonoidHom.mem_range.mp ha
@@ -307,14 +304,14 @@ theorem exists_torusHom_pairs (hσinv : ∀ c, σ (σ c) = c) (hζ : IsPrimitive
     have hu : ∀ i, charHom hζ (a i) = c := fun i => by
       have h2 : levi σ u w (fun i => charHom hζ (a i)) (fun i => (σ (charHom hζ (a i)))⁻¹)
           (u i) = (c : K) • u i := by
-        rw [← leviHom_mulVec h hσinv hζ, ← hΨ, h1, scalar_mulVec_eq]
+        rw [← leviHom_mulVec h hσinv hζ, ← hΨ, h1, scalar_mulVec']
       rw [levi_u h hσinv] at h2
       have h3 : (charHom hζ (a i) - c) • u i = 0 := by rw [sub_smul, h2, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right (h.u_ne_zero i))
     have he : ∀ i, (σ (charHom hζ (a i)))⁻¹ = c := fun i => by
       have h2 : levi σ u w (fun i => charHom hζ (a i)) (fun i => (σ (charHom hζ (a i)))⁻¹)
           (w i) = (c : K) • w i := by
-        rw [← leviHom_mulVec h hσinv hζ, ← hΨ, h1, scalar_mulVec_eq]
+        rw [← leviHom_mulVec h hσinv hζ, ← hΨ, h1, scalar_mulVec']
       rw [levi_w h] at h2
       have h3 : ((σ (charHom hζ (a i)))⁻¹ - c) • w i = 0 := by rw [sub_smul, h2, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right (h.w_ne_zero i))

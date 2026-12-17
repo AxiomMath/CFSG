@@ -188,7 +188,7 @@ theorem exists_comm_of_map (hBX : B ≤ X) (hS : IsShort2 B) (hA : IsAltType B 5
     (π : X →* S) (hπ : ∀ g : X, π g = 1 → (g : Y) ∈ Subgroup.centralizer (B : Set Y)) :
     ∃ a b : S, a ^ 3 = 1 ∧ a ≠ 1 ∧ b ^ 2 = 1 ∧ b ≠ 1 ∧ a * b = b * a := by
   obtain ⟨x, hx, hx3, hxC, w₁, hw₁, -, -, hxw₁, -, hw₁C, -, -⟩ := exists_elements hS hA
-  have hw₁B : w₁ ∈ B := C1.blockQ_le B (C1.blockU_le_blockQ hS hw₁)
+  have hw₁B : w₁ ∈ B := Setup.Campbell.blockQ_le_self B (Ch4.G2Ru.blockU_le_blockQ hS hw₁)
   refine ⟨π ⟨x, hBX hx⟩, π ⟨w₁, hBX hw₁B⟩, ?_, fun h => hxC (hπ _ h), ?_,
     fun h => hw₁C (hπ _ h), ?_⟩
   · rw [← map_pow]
@@ -208,7 +208,7 @@ theorem card_le_card_map [Finite S] (hBX : B ≤ X) (hS : IsShort2 B) (hA : IsAl
   classical
   obtain ⟨-, -, -, β, hβ, hβk, -⟩ := hA
   have hUX : ∀ u : blockU B, (u : Y) ∈ X := fun u =>
-    hBX (C1.blockQ_le B (C1.blockU_le_blockQ hS u.2))
+    hBX (Setup.Campbell.blockQ_le_self B (Ch4.G2Ru.blockU_le_blockQ hS u.2))
   set s := Function.surjInv hβ with hs
   let f : evenWeight 5 → ((blockU B).subgroupOf X).map π := fun v =>
     ⟨π ⟨s (Multiplicative.ofAdd v), hUX _⟩,
@@ -264,7 +264,7 @@ theorem card_ge (hS : IsShort2 B) (hA : IsAltType B 5) : 960 ≤ Nat.card B := b
     show _ = Nat.card ((CFSG.Open.pCore 2 B).map B.subtype)
     rw [Subgroup.card_map_of_injective B.subtype_injective]
   have h4 : Nat.card (blockU B) ≤ Nat.card (blockQ B) :=
-    Subgroup.card_le_of_le (C1.blockU_le_blockQ hS)
+    Subgroup.card_le_of_le (Ch4.G2Ru.blockU_le_blockQ hS)
   have h5 : 16 ≤ Nat.card (blockU B) := by
     have h := Nat.card_le_card_of_surjective β hβ
     rwa [Nat.card_congr Multiplicative.toAdd, AppC.card_evenWeight] at h

@@ -142,12 +142,12 @@ theorem bender_wc (hK : IsBenderGroup K) {q k : ℕ}
       BorelTwoTransitive K T) ∧
     ∀ x ∈ T, x ≠ 1 → ∀ y ∈ T, y ≠ 1 →
       ∃ g ∈ Subgroup.normalizer (T : Set K), g * x * g⁻¹ = y := by
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   obtain ⟨⟨x, hxT⟩, hx1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hT1
   have hx1 : x ≠ 1 := fun h => hx1' (Subtype.ext h)
   have hcomm : ∀ t ∈ T, ∀ y ∈ (Q : Subgroup K), Commute y t := fun t ht y hy =>
     (CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.commute_of_mul_self_eq_one hK Q (hTQ ht)
-      (elemAbelian_mul_self hT.1 ht) y hy).symm
+      (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht) y hy).symm
   have hxc : x ∈ (Q : Subgroup K) ∧ ∀ y ∈ (Q : Subgroup K), Commute y x :=
     ⟨hTQ hxT, hcomm x hxT⟩
   have hiff : ∀ z, z ∈ T ↔ z ∈ (Q : Subgroup K) ∧ ∀ y ∈ (Q : Subgroup K), Commute y z := by
@@ -189,7 +189,7 @@ theorem bender_wc (hK : IsBenderGroup K) {q k : ℕ}
         Subgroup.normalizer ((Q : Subgroup K) : Set K) := by
       intro w hw
       apply centralizer_le_normalizer_of_isBenderGroup hK Q (hTQ hgx)
-        (elemAbelian_mul_self hT.1 hgx) hgx1
+        (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hgx) hgx1
       rw [Subgroup.mem_centralizer_singleton_iff]
       rw [mem_conjSubgroup] at hw
       have hu := hxc.2 _ hw

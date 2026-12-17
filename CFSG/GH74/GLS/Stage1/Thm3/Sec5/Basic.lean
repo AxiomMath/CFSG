@@ -29,7 +29,7 @@ omit [Finite G] in
 theorem Oz_conj {x n : G} (hx : x ∈ Cz z) (hn : n ∈ Oz z) : x * n * x⁻¹ ∈ Oz z :=
   TwoThin.pPrimeCoreOf_normalized (Cz z) hx hn
 
-theorem card_Oz_odd : Odd (Nat.card ↥(Oz z)) := TwoThin.card_pPrimeCoreOf_odd (Cz z)
+theorem card_Oz_odd : Odd (Nat.card ↥(Oz z)) := Stage2.Signalizer.L52Two.odd_card_O (Cz z)
 
 omit [Finite G] in
 theorem le_normalizer_Oz {X : Subgroup G} (hX : X ≤ Cz z) : X ≤ normalizer (Oz z : Set G) := by
@@ -110,7 +110,7 @@ theorem Pof_card {K : Subgroup G} (hK : K = K₁ ∨ K = K₂) :
   have hm0 : m ≠ 0 := hm.pos.ne'
   have h2 : (Nat.card ↥K).factorization 2 = a := by
     rw [hKm, Nat.factorization_mul (by positivity) hm0]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have : m.factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro h; exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h))

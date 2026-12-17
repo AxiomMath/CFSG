@@ -37,19 +37,6 @@ theorem padicValNat_two_factorial_le {m : ℕ} (hm : m ≠ 0) :
   have h := multiplicity_factorial_lt_of_ne_zero (p := 2) hm
   omega
 
-theorem padicValNat_two_factorial_two_pow (a : ℕ) :
-    padicValNat 2 (2 ^ a).factorial = 2 ^ a - 1 := by
-  induction a with
-  | zero => simp [Nat.padicValNat_def]
-  | succ a ih =>
-      have ih' : multiplicity 2 (2 ^ a).factorial = 2 ^ a - 1 := by
-        rw [← Nat.padicValNat_def]
-        exact ih
-      rw [Nat.padicValNat_def, pow_succ, Nat.mul_comm (2 ^ a) 2,
-        multiplicity_factorial_mul (p := 2) (n := 2 ^ a), ih']
-      have h : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-      omega
-
 theorem padicValNat_two_factorial_add_le (x y : ℕ) :
     padicValNat 2 x.factorial + padicValNat 2 y.factorial ≤ padicValNat 2 (x + y).factorial := by
   have hdvd : x.factorial * y.factorial ∣ (x + y).factorial :=

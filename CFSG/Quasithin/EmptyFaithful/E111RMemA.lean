@@ -17,10 +17,6 @@ variable {G : Type} [Group G]
     Subgroup G :=
   (diagHom S C hC).range
 
-theorem card_conjSub (g : G) (H : Subgroup G) : Nat.card ↥(A1b.conjSub g H) = Nat.card ↥H := by
-  unfold A1b.conjSub
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 @[expose] noncomputable def diagFam (T A S C : Subgroup G) [Fintype ↥C] (hC : DiagComm S C) :
     Set (Subgroup G) :=
   Set.range fun g : ↥(T ⊓ Subgroup.centralizer (A : Set G)) =>
@@ -73,7 +69,7 @@ theorem commute_of_ne {g : G}
 theorem center_trivial : ∀ x ∈ S, x ∈ Subgroup.centralizer (S : Set G) → x = 1 := by
   intro x hx hxc
   have := h.comp.simple
-  have hZ := Vol2.Ch11.SecE3.center_eq_bot_of_simple h.comp.nonabelian
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot h.comp.nonabelian
   have hc : (⟨x, hx⟩ : ↥S) ∈ Subgroup.center ↥S :=
     Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hxc y y.2)
   rw [hZ, Subgroup.mem_bot] at hc
@@ -117,7 +113,7 @@ theorem conjSub_diag_of_comm [Finite G] {k : G} (hkS : k ∈ Subgroup.normalizer
     rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
     have := conj_diagHom_of_comm h.diagComm x hkS hkC
     exact ⟨_, this.symm⟩
-  exact Subgroup.eq_of_le_of_card_ge hle (card_conjSub k _).ge
+  exact Subgroup.eq_of_le_of_card_ge hle (CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq k _).ge
 
 theorem conjSub_diag_of_mem [Finite G] {c : G} (hc : c ∈ C) :
     A1b.conjSub c (diagSub S C h.diagComm) = diagSub S C h.diagComm :=

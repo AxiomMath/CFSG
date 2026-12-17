@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148MAssembly3
 public import CFSG.RankThree.PartTwo.Sec17.Item1711KMdNoInv
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res5ProofFit
 public import CFSG.RankThree.PartTwo.Sec14.Concl142Item
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +45,7 @@ theorem k1711_le_of_le_sup_weak
   set K := k1711 A b with hK
   set θX := inSubgroup (aschbacherSolvableCore 3) X with hθX
   set R := O ⊔ θX with hR
-  have hXeq : X = LB ⊔ θX := le_antisymm hXY (sup_le hLBX (theta_le X))
+  have hXeq : X = LB ⊔ θX := le_antisymm hXY (sup_le hLBX (RonanStep131b.s1gen_theta_le X))
   have hCO : C ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pPrimeCoreOf 3 C
   have hXθN : X ≤ Subgroup.normalizer (θX : Set G) := le_normalizer_theta X
   have hO'CN : O' ≤ Subgroup.centralizer ({b} : Set G) ⊓
@@ -76,12 +78,12 @@ theorem k1711_le_of_le_sup_weak
       exact (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.2.1
     have hdvd : Nat.card R ∣ Nat.card θX * Nat.card O := by
       rw [hR, sup_comm]
-      exact card_sup_dvd_card_mul ((theta_le X).trans (hXC.trans hCO))
+      exact card_sup_dvd_card_mul ((RonanStep131b.s1gen_theta_le X).trans (hXC.trans hCO))
     exact Nat.Coprime.coprime_dvd_right hdvd (Nat.Coprime.mul_right
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3) (coprime_card_pPrimeCoreOf 3 C))
   have hKR : K ⊓ R ≤ pPrimeCoreOf 3 K :=
     le_pPrimeCoreOf inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hKOX.trans hOXR))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hKOX.trans hOXR))
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) hR3)
   intro k hk
   have hk' : k ∈ ((LB : Set G) * (R : Set G)) := by
@@ -216,7 +218,7 @@ theorem step1711Fit_of_concl143
       (Nat.prime_two.dvd_of_dvd_pow h2)).symm
   have hUZ : U ≤ Subgroup.normalizer (Z : Set G) := Subgroup.normalizer_commutator_ge_right Z₀ U
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    Proof171Steps.le_normalizer_commutator hAZ₀ hAU
+    le_normalizer_commutator_of hAZ₀ hAU
   have hZU : Z = ⁅Z, U⁆ :=
     (CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 2 Nat.prime_two U Z₀
       hU2 hZ₀2 hUZ₀).symm
@@ -238,7 +240,7 @@ theorem step1711Fit_of_concl143
       Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute hx ha)
     have hAZa : A ≤ Subgroup.normalizer
         ((Z ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf hAZ (hAa.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAZ (hAa.trans Subgroup.le_normalizer)
     exact le_delta (mem_scriptQ_of_le hZQ inf_le_left hAZa) inf_le_right
 
 

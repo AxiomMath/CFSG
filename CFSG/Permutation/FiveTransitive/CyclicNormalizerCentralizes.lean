@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.CyclicTwoAutomorphismKernel
 public import CFSG.Permutation.FiveTransitive.FixedNormalizerCompatibleSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +29,7 @@ private theorem local_kernel_centralizes
   have hQp : IsPGroup 2 Q := by
     rw [← hS]
     exact S.isPGroup.map (fixingSubgroup G (fixedPoints Q X)).subtype
-  have hAut : IsPGroup 2 (MulAut Q) := CyclicTwoAutomorphismKernel.automorphism_two_group hQp
+  have hAut : IsPGroup 2 (MulAut Q) := automorphism_two_group hQp
   have hIker : Inside Q ≤ φ.ker := by
     change Inside Q ≤ Q.normalizerMonoidHom.ker
     rw [Q.normalizerMonoidHom_ker]

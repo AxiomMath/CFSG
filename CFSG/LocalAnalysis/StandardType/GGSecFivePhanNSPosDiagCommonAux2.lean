@@ -19,18 +19,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem ggNSPosPE_one_le_f_aux {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hdvd : p ∣ 2 ^ f + 1) :
-    1 ≤ f := by
-  by_contra hf
-  have hf0 : f = 0 := by omega
-  have hp_dvd_two : p ∣ 2 := by simpa [hf0] using hdvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hp_dvd_two)
-
-omit [Finite K] [CharP K 2] in
-theorem ggNSPosPE_unitaryFieldData_aux {f : ℕ} (hcard : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
-    UnitaryFieldData 2 f K :=
-  ⟨Nat.prime_two, hf, by rw [hcard, ← pow_mul, mul_comm f 2]⟩
-
 theorem ggNSPosPE_scalar_isUnitary_iff {f n : ℕ} (hn : 0 < n) (c : Kˣ) :
     ggIsUnitaryMat (p := 2) (f := f) (GeneralLinearGroup.scalar (Fin n) c) ↔
       (c : K) ^ (2 ^ f + 1) = 1 := by
@@ -63,21 +51,10 @@ theorem ggNSPosPE_scalar_isUnitary_iff {f n : ℕ} (hn : 0 < n) (c : Kˣ) :
     ext i j
     simp [Matrix.scalar_apply, Matrix.one_apply]
 
-theorem ggNSPosPE_isUnitaryMat_pow {f n : ℕ} {g : GL (Fin n) K}
-    (hg : ggIsUnitaryMat (p := 2) (f := f) g) (k : ℕ) :
-    ggIsUnitaryMat (p := 2) (f := f) (g ^ k) := by
-  induction k with
-  | zero =>
-      unfold ggIsUnitaryMat
-      rw [pow_zero, Units.val_one, conjTr_one, Matrix.one_mul]
-  | succ k ih =>
-      rw [pow_succ]
-      exact ggNSPosPE_isUnitaryMat_mul ih hg
-
 theorem ggNSPosPE_norm_one_of_pow_scalar {p f n : ℕ} (hn : 0 < n) {g : GL (Fin n) K} {u : Kˣ}
     (hg : ggIsUnitaryMat (p := 2) (f := f) g) (hgp : g ^ p = GeneralLinearGroup.scalar (Fin n) u) :
     (u : K) ^ (2 ^ f + 1) = 1 :=
-  (ggNSPosPE_scalar_isUnitary_iff hn u).mp (hgp ▸ ggNSPosPE_isUnitaryMat_pow hg p)
+  (ggNSPosPE_scalar_isUnitary_iff hn u).mp (hgp ▸ ggNSPosPF_ggIsUnitaryMat_pow hg p)
 
 theorem ggNSPosPE_normalize_lift {G : Type} [Group G] {p f n : ℕ} (hn : 0 < n) {ψ : Su K 2 f n →* G}
     (hdata : UnitaryFieldData 2 f K) (hpq : p ∣ 2 ^ f + 1) {b : G} {g : GL (Fin n) K}

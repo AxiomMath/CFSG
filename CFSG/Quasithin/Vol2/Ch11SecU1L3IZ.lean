@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1Mem3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3Main
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IU
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem orderOf_zc (hp2 : p ≠ 2) : orderOf (zc p) = 2 := by
     have h0 := congrArg (fun A : SL(2, ZMod p) => (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0) h
     simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
       Matrix.neg_apply, Matrix.one_apply_eq] at h0
-    exact two_ne_zero_zmod hp2 (by linear_combination -h0)
+    exact two_ne_zero_of_ne_two hp2 (by linear_combination -h0)
 
 theorem exists_ne_comm_psl3 : ∃ a b : PSL3 p, a * b ≠ b * a := by
   by_contra h
@@ -62,7 +63,7 @@ theorem settingL3_of_psl3
   have hAS := SecE3.almostSimple_generalizedFitting hs hnab hT hFT
   have hLn := hAS.normal
   have hGL : ∃ t : G, t ∉ L := by
-    obtain ⟨t, -, ht⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+    obtain ⟨t, -, ht⟩ := not_le_iff_exists_mem_notMem.mp hTL
     exact ⟨t, ht⟩
   have ho : ∀ (x : G) (hx : x ∈ L), orderOf x = 2 → orderOf (e ⟨x, hx⟩) = 2 := fun x hx h => by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, h]

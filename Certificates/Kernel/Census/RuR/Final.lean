@@ -23,7 +23,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -36,7 +35,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -45,7 +43,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -56,8 +53,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -78,12 +74,6 @@ theorem nodes_all : ∀ i < d.nodes.size, nodeF i = true := by
   · rw [h3]
     exact kN87
   · exact List.all_eq_true.1 kN88 i (List.mem_range'_1.2 ⟨by omega, by omega⟩)
-
-theorem eqA_self (n : ℕ) (a : Array ℕ) : eqA n a a = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
 
 theorem ru_census : ∃ (d : ConjDataP) (ps : List ℕ) (e0 : Array ℕ) (L : ℕ → ℕ) (pe : Array ℕ)
     (O ix : ℕ) (xw : List (List ℕ)) (wits : List (ℕ × ℕ × List (ℕ × List ℕ × List ℕ) × ℕ))
@@ -113,9 +103,9 @@ theorem ru_census : ∃ (d : ConjDataP) (ps : List ℕ) (e0 : Array ℕ) (L : �
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨htree, kPs⟩, kLen⟩, he0s⟩, hems⟩, ?_⟩, ?_⟩, ?_⟩, kInvL⟩, kPts⟩,
     kXl⟩, kXw⟩, hbase ▸ kRel⟩, kRes⟩, kCov⟩, ?_⟩, rfl⟩, kYw⟩, ?_⟩, ?_⟩, kPe⟩, ?_⟩, ?_⟩
   · rw [Nat.eq_of_beq_eq_true he00, (hppc _).1]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · rw [Nat.eq_of_beq_eq_true he01, (hppc _).1]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · refine List.all_eq_true.2 fun k hk => ?_
     have hk' : k < 18 := List.mem_range.1 hk
     have hL : L k = RuT4060.L (15 + k) := by
@@ -127,7 +117,7 @@ theorem ru_census : ∃ (d : ConjDataP) (ps : List ℕ) (e0 : Array ℕ) (L : �
       rw [ruField4060, getElem!_pos _ k (by simpa [ruLines4060] using hk'), Array.getElem_ofFn]
       rfl
     rw [hL, hf, RuLines.row4060 (by omega)]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · refine List.all_eq_true.2 fun t ht => ?_
     have hw := List.all_eq_true.1 kWit t ht
     have hwl := List.all_eq_true.1 kWl t ht
@@ -137,7 +127,7 @@ theorem ru_census : ∃ (d : ConjDataP) (ps : List ℕ) (e0 : Array ℕ) (L : �
     obtain ⟨⟨hme, hmt⟩, hwb⟩ := hw
     have hcn : maskCert 128 (d.nodes[t.1]!.basis.map (unpackP 128 7)) = cN[t.1]!.toMain 128 7 := by
       have := SP.cN_get G C.basis t.1
-      rw [SP.map_get _ _ (by simpa using hti), SP.map_get _ _ hti] at this
+      rw [CFSG.arr_map_get! _ _ (by simpa using hti), CFSG.arr_map_get! _ _ hti] at this
       exact this
     have hmem : ∀ m, pmem cN[t.1]! (ppcA 128 7 d.xs m) = true →
         memA 128 (maskCert 128 (d.nodes[t.1]!.basis.map (unpackP 128 7)))
@@ -155,10 +145,10 @@ theorem ru_census : ∃ (d : ConjDataP) (ps : List ℕ) (e0 : Array ℕ) (L : �
   · have e : pe[0]! = RuT4060.L 0 := rfl
     have hr : ruE0[0]! = ruArr4060 0 := by simp [ruE0, ruA0A]
     rw [e, hr, RuLines.row4060 (by norm_num)]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · have e : pe[1]! = RuEndR.F 0 := rfl
     rw [e, RuEnd.r_eq]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · have := kE0
     simp only [Bool.and_eq_true] at this
     exact this.1

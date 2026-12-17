@@ -22,28 +22,6 @@ section Layer
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
 
-theorem conjSub_rLayer (hΩ : HypOmegaGen Ω) {x g : G} (hg : g ∈ Subgroup.centralizer ({x} : Set G)) :
-    conjSub g (rLayer Ω x) = rLayer Ω x := by
-  have h : ∀ g : G, g ∈ Subgroup.centralizer ({x} : Set G) → conjSub g (rLayer Ω x) ≤ rLayer Ω x := by
-    intro g hg
-    unfold rLayer
-    show Subgroup.map (MulAut.conj g).toMonoidHom _ ≤ _
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun R => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun hR => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun hRx => ?_
-    have hR' : conjSub g R ∈ RSet Ω := Q3CL.Thompson.conjSub_mem_RSet hΩ hR g
-    have hC : conjSub g R ≤ Subgroup.centralizer ({x} : Set G) := by
-      have h1 := conjSub_mono (n := g) hRx
-      rwa [conjSub_eq_self_of_mem hg] at h1
-    exact le_iSup₂_of_le (conjSub g R) hR' (le_iSup_of_le hC le_rfl)
-  refine le_antisymm (h g hg) ?_
-  have hg' : g⁻¹ ∈ Subgroup.centralizer ({x} : Set G) := Subgroup.inv_mem _ hg
-  have h2 := conjSub_mono (n := g) (h g⁻¹ hg')
-  rwa [conjSub_conjSub_inv] at h2
-
 theorem exists_conj_mem_D (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) {x : G} (hxW : x ∈ W)
     {R : Subgroup G} (hR : R ∈ RSet Ω) (hRx : R ≤ Subgroup.centralizer ({x} : Set G)) :
     ∃ y ∈ rLayer Ω x, conjSub y R ∈ DSet Ω W ∧ conjSub y R ≤ Subgroup.centralizer ({x} : Set G) := by

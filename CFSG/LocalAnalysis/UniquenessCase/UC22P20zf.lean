@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ConclAt
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20zb
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,19 +19,6 @@ theorem uc22pwc_not_three_five (k : ℕ) (h3 : 3 ∣ 2 ^ k + 1) (h5 : 5 ∣ 2 ^ 
     | succ j ih => rw [pow_succ]; omega
   have := h k
   omega
-
-theorem uc22pwc_even_of_three_dvd {m : ℕ} (h : 3 ∣ 2 ^ m - 1) : Even m := by
-  have key : ∀ j : ℕ, 2 ^ j % 3 = if j % 2 = 0 then 1 else 2 := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih => rw [pow_succ]; split_ifs at ih ⊢ <;> omega
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have hk := key m
-  rw [Nat.even_iff]
-  split_ifs at hk with hm
-  · exact hm
-  · omega
 
 theorem uc22pwc_eq_of_sq_eq_one {C : Type} [Group C] [IsCyclic C] {a b : C} (ha : a ^ 2 = 1) (ha1 : a ≠ 1)
     (hb : b ^ 2 = 1) (hb1 : b ≠ 1) : a = b := by
@@ -249,7 +238,7 @@ theorem uc22pwc_not_inv35_of_rshape {X : Type} [Group X] {U E : Subgroup X} (hU 
     have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
     have h2 : t₃ ^ (2 ^ m - 1) * t₃ = t₃ := by rw [← pow_succ, Nat.sub_add_cancel h1, hfix]
     exact (mul_eq_right.1 h2)
-  obtain ⟨k, hk⟩ := uc22pwc_even_of_three_dvd hm3
+  obtain ⟨k, hk⟩ := even_of_three_dvd hm3
   rw [hk, ← two_mul] at k₃ k₅
   rw [hpow] at k₃ k₅
   have hd : ∀ t : H, t ^ 2 ^ k = t⁻¹ → orderOf t ∣ 2 ^ k + 1 := fun t ht =>

@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -593,13 +594,6 @@ theorem neg_one_mem_SO2 : (-1 : GL (Fin 2) F) ∈ SO2 F := by
 
 theorem neg_one_mem_Rx : (-1 : GL (Fin 2) F) ∈ Rx F := SO2_le_Rx neg_one_mem_SO2
 
-theorem neg_ne_one_GL (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 := by
-  intro h
-  have := congrArg (fun x : GL (Fin 2) F => (x : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp at this
-  apply h2
-  linear_combination -this
-
 theorem exists_generator_SO2 [Finite F] (h2 : (2 : F) ≠ 0) (ε : ℤ) (hε : ε = 1 ∨ ε = -1)
     (hq : (Nat.card F : ℤ) ≡ ε [ZMOD 4]) (m : ℕ) (hm : (m : ℤ) = Nat.card F - ε) :
     ∃ g : GL (Fin 2) F, g ∈ SO2 F ∧ orderOf g = m ∧ ∀ s ∈ SO2 F, ∃ i : ℤ, s = g ^ i := by
@@ -629,7 +623,7 @@ theorem pow_eq_neg_one_of_generator (h2 : (2 : F) ≠ 0) {g : GL (Fin 2) F} {k :
     rw [hi, ht, _root_.zpow_mul, zpow_natCast]
   rcases Int.even_or_odd' t with ⟨s, rfl | rfl⟩
   · exfalso
-    apply neg_ne_one_GL h2
+    apply neg_one_ne_one_gl2 h2
     rw [key, _root_.zpow_mul]
     simp [hgk]
   · rw [key, _root_.zpow_add, _root_.zpow_mul]

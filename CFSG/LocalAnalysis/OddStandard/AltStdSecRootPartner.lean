@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFuseBasic
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem normalizes_conj (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 
         exact mul_right_cancel h3
       rw [← hlq]
       exact mul_mem (hN _ hl₀ hl₀y) hzN
-  have := (mem_normalizer_map_conj_iff (A := N) (g := g⁻¹) (y := l)).2 (by simpa [hc'] using hc'N)
+  have := (mem_normalizer_map_conj_iff'' (L := N) (g := g⁻¹) (h := l)).2 (by simpa [hc'] using hc'N)
   exact this
 
 theorem le_conjSub_of_orderOf_three (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c7Cls
 public import CFSG.Quasithin.EmptyFaithful.S152SType
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -74,13 +76,13 @@ theorem lieShape_psp4_two {f : ℕ} (hf : 1 ≤ f) (h : StatedClassicalModel X .
     LieShape (Nat.card X) := by
   have hN : Nat.card X = CFSG.Open.ordBC 2 (2 ^ f) :=
     (CFSG.Timmesfeld.card_statedClassicalModel_two h).2.2.1 rfl
-  rw [CFSG.Quasithin.R3c6.ordBC_two_eq hf] at hN
+  rw [Timmesfeld.Orders.ordBC_two_eq hf] at hN
   have h2 := CFSG.Timmesfeld.Orders.odd_pow_sub_one hf (a := 2) (by norm_num)
   have h4 := CFSG.Timmesfeld.Orders.odd_pow_sub_one hf (a := 4) (by norm_num)
   have hQ : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   refine LieShape.of_two_part (g := 1) odd_one (h2.mul h4) (a := f * 4) (b := f * 10)
     (by rw [mul_one, hN]) ?_ (by omega) (by omega)
-  have := CFSG.Quasithin.R3c6.two_pow_mul_lt (f := f) (a := 4) (k := 6)
+  have := two_pow_mul_lt (f := f) (a := 4) (k := 6)
     (r := ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1)) (by
     calc ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1) < (2 ^ f) ^ 2 * (2 ^ f) ^ 4 :=
           Nat.mul_lt_mul'' (CFSG.Quasithin.R3c6.sub_one_lt_pow _ _ hQ)
@@ -138,7 +140,7 @@ theorem lieShape_g2_two {f : ℕ} (hf : 1 ≤ f) (h : ChevalleyExceptionalModel 
   have hQ : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   refine LieShape.of_two_part (g := 1) odd_one (h6.mul h2) (a := f * 6) (b := f * 14)
     (by rw [mul_one, hN]) ?_ (by omega) (by omega)
-  have := CFSG.Quasithin.R3c6.two_pow_mul_lt (f := f) (a := 6) (k := 8)
+  have := two_pow_mul_lt (f := f) (a := 6) (k := 8)
     (r := ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)) (by
     calc ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1) < (2 ^ f) ^ 6 * (2 ^ f) ^ 2 :=
           Nat.mul_lt_mul'' (CFSG.Quasithin.R3c6.sub_one_lt_pow _ _ hQ)
@@ -172,7 +174,7 @@ theorem lieShape_3d4_two {f : ℕ} (hf : 1 ≤ f) (h : ChevalleyExceptionalModel
     have h8 : Q ^ 8 = Q ^ 4 * Q ^ 4 := by ring
     have h9 : Q ^ 9 = Q * Q ^ 8 := by ring
     nlinarith
-  have := CFSG.Quasithin.R3c6.two_pow_mul_lt (f := f) (a := 12) (k := 17)
+  have := two_pow_mul_lt (f := f) (a := 12) (k := 17)
     (r := ((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) * (((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1))) (by
     calc ((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) * (((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1))
         < (2 ^ f) ^ 9 * ((2 ^ f) ^ 6 * (2 ^ f) ^ 2) :=
@@ -205,7 +207,7 @@ theorem lieShape_2f4_two {f : ℕ} (hf : 1 ≤ f) (h : ReeTitsModel X .twistedF4
     CFSG.Quasithin.R3c6.pow_add_one_lt _ 3 hQ2 (by norm_num)
   have e4 : (2 ^ f) ^ 4 - 1 < (2 ^ f) ^ 4 := CFSG.Quasithin.R3c6.sub_one_lt_pow _ _ hQ
   have e0 : 2 ^ f - 1 < 2 ^ f := Nat.sub_lt hQ one_pos
-  have := CFSG.Quasithin.R3c6.two_pow_mul_lt (f := f) (a := 12) (k := 16)
+  have := two_pow_mul_lt (f := f) (a := 12) (k := 16)
     (r := ((2 ^ f) ^ 6 + 1) * (((2 ^ f) ^ 4 - 1) * (((2 ^ f) ^ 3 + 1) * (2 ^ f - 1)))) (by
     calc ((2 ^ f) ^ 6 + 1) * (((2 ^ f) ^ 4 - 1) * (((2 ^ f) ^ 3 + 1) * (2 ^ f - 1)))
         < (2 ^ f) ^ 7 * ((2 ^ f) ^ 4 * ((2 ^ f) ^ 4 * 2 ^ f)) :=
@@ -238,7 +240,7 @@ theorem lieShape_sz {f : ℕ} (hf : 2 ≤ f) (h : SuzukiModel X 2 f) : LieShape 
     have hQ' : (2 : ℤ) ≤ Q := by exact_mod_cast hQ2
     zify [hQ]
     nlinarith [hQ']
-  have := CFSG.Quasithin.R3c6.two_pow_mul_lt (f := f) (a := 2) (k := 3)
+  have := two_pow_mul_lt (f := f) (a := 2) (k := 3)
     (r := ((2 ^ f) ^ 2 + 1) * (2 ^ f - 1)) e
   simpa using this
 
@@ -401,10 +403,10 @@ theorem notLieCharTwoSporadic : NotLieCharTwoSporadic := by
   have hperf : Group.IsPerfect (K ⧸ CFSG.pCore 2 K) := by
     have := hp
     infer_instance
-  have hcen := CFSG.Quasithin.R3c3.center_eq_bot_of_simple_perfect hsimp hperf
+  have hcen := w183_center_eq_bot_of_simple_perfect hsimp hperf
   have hZ : Subgroup.center K = CFSG.pCore 2 K := by
     refine le_antisymm (fun x hx => ?_)
-      (CFSG.QuasithinUnique.Id2519.pCore_le_center_of_isQuasisimple hq)
+      (H13.NQRigid.pCore_le_center_of_quasisimple hq)
     have hmem : (QuotientGroup.mk x : K ⧸ CFSG.pCore 2 K) ∈
         Subgroup.center (K ⧸ CFSG.pCore 2 K) := by
       rw [Subgroup.mem_center_iff]
@@ -428,7 +430,7 @@ theorem notLieCharTwoSporadic : NotLieCharTwoSporadic := by
   · have hc : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
     rw [hc] at h
     exact not_lieShape_M22 h
-  · have hc : Nat.card (NativeSporadic.Carrier .M23) = 10200960 := CFSG.Quasithin.R3c6.card_M23
+  · have hc : Nat.card (NativeSporadic.Carrier .M23) = 10200960 := Sporadic.Schreier.m23_card
     rw [hc] at h
     exact not_lieShape_M23 h
   · have hc : Nat.card (NativeSporadic.Carrier .M24) = 244823040 := CFSG.Sporadic.Mathieu.card_M24

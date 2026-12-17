@@ -62,12 +62,6 @@ namespace Hyp612Sym
 variable {n : ℕ} {M V : Subgroup G} {g : G}
 
 omit [Finite G] in
-private theorem c612_SixTwelveCent_KOf_le_LOf (M V : Subgroup G) (g : G) :
-    KOf M V g ≤ LOf V g := by
-  unfold KOf LOf UOf BOf
-  exact sup_le_sup inf_le_left inf_le_left
-
-omit [Finite G] in
 private theorem c612_SixTwelveCent_conj_eq_of_mem_NOf {m y : G} (h : Hyp612Sym n M V g)
     (hm : m ∈ NOf M V g) (hy : y ∈ LOf V g) : y * m * y⁻¹ = m := by
   have hc := mul_comm_of_mem_NOf h hm hy
@@ -158,7 +152,7 @@ omit [Finite G] in
 theorem KOf_le_CKOf (h : Hyp612Sym n M V g) : KOf M V g ≤ CKOf M V g := by
   intro k hk
   rw [mem_CKOf_iff h]
-  exact ⟨c612_SixTwelveCent_KOf_le_LOf M V g hk,
+  exact ⟨KOf_le_LOf M V g hk,
     fun k' hk' => commutator_KOf_KOf_mem_N h hk' hk⟩
 
 omit [Finite G] in
@@ -217,7 +211,7 @@ theorem V_inf_CKOf (h : Hyp612Sym n M V g) : V ⊓ CKOf M V g = UOf M V g := by
   · intro x hx
     obtain ⟨hxV, hxD⟩ := hx
     by_contra hxU
-    obtain ⟨b, hbB, hbN⟩ := IsConcreteLE.exists_of_lt h.NOf_lt_BOf
+    obtain ⟨b, hbB, hbN⟩ := exists_mem_notMem_of_lt h.NOf_lt_BOf
     have hbK : b ∈ KOf M V g := by rw [KOf]; exact Subgroup.mem_sup_right hbB
     have hbc : ⁅b, x⁆ ∈ NOf M V g := ((mem_CKOf_iff h).1 hxD).2 b hbK
     have hbU : b ∈ UOf M V g := mem_UOf_of_commutator_mem_N h hxV hxU hbK hbc

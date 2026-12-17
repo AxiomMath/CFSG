@@ -49,7 +49,7 @@ theorem ord_true : l34OrdCheck (enumBFS 42 gensS 20160).tabs = true := by
   unfold l34OrdCheck
   rw [hS.1, CFSG.KS.BfsReplay.allBelow_iff, size_pts]
   intro i hi
-  rw [pts_get' hi]
+  rw [CFSG.KC.L34Inv.pts_get' hi]
   exact ord_sound (pinS.canon i hi) (ordAll i hi)
 
 end CertificateChecks.KernelLC.L34Ord

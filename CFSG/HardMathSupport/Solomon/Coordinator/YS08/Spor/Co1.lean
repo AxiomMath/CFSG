@@ -2,8 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.ClassesO
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCo1
-public import Certificates.Certificate214033
 public import Certificates.Data.Co1PairSize
+import Certificates.Kernel.Co1Pairs.Glue
 
 public section
 
@@ -62,10 +62,6 @@ end Seven
 
 section Classes
 
-theorem eE_eq {k : ℕ} {e : List ℕ} (h : (Timmesfeld.Co1Leaf.expVecs 3 6).getD k [] = e) :
-    Co1Spor.eE k = Co1T.eltG Co1T.aGA e := by
-  rw [Co1Spor.eE, Co1Spor.eExp, h]
-
 theorem pairs_facts :
     (orderOf (Co1Spor.eE 243) = 3 ∧ ∃ a b : ↥GA, a * Co1Spor.eE 243 = Co1Spor.eE 243 * a ∧
       b * Co1Spor.eE 243 = Co1Spor.eE 243 * b ∧ orderOf a = 7 ∧ orderOf b = 7 ∧
@@ -79,10 +75,10 @@ theorem pairs_facts :
     (orderOf (Co1T.root 2) = 3 ∧ ∃ a b : ↥GA, a * Co1T.root 2 = Co1T.root 2 * a ∧
       b * Co1T.root 2 = Co1T.root 2 * b ∧ orderOf a = 7 ∧ orderOf b = 7 ∧
       81 ∣ Nat.card ↥(Subgroup.closure ({a, b} : Set ↥GA))) := by
-  rw [eE_eq (k := 243) (e := [1, 0, 0, 0, 0, 0]) (by decide +kernel),
-    eE_eq (k := 81) (e := [0, 1, 0, 0, 0, 0]) (by decide +kernel),
-    eE_eq (k := 324) (e := [1, 1, 0, 0, 0, 0]) (by decide +kernel)]
-  exact Certificates.certificate214033
+  rw [CFSG.HardMathSupport.Solomon.Coordinator.Co1Spor.eE_eq_eltG (k := 243) (e := [1, 0, 0, 0, 0, 0]) (by decide +kernel),
+    CFSG.HardMathSupport.Solomon.Coordinator.Co1Spor.eE_eq_eltG (k := 81) (e := [0, 1, 0, 0, 0, 0]) (by decide +kernel),
+    CFSG.HardMathSupport.Solomon.Coordinator.Co1Spor.eE_eq_eltG (k := 324) (e := [1, 1, 0, 0, 0, 0]) (by decide +kernel)]
+  exact CertificateChecks.KernelCo1Pairs.facts214033
 
 end Classes
 
@@ -117,7 +113,7 @@ theorem noL3Comp_GA (x : ↥GA) (hx : orderOf x = 3) :
     exact l3Excl_Co1_7_4
   · obtain ⟨a, b, ha, hb, hao, hbo, hd⟩ := a2
     refine noL3Comp_of_prime_pair (P := ⊤) le_top (q := 5) (k := 4) (by norm_num) (by norm_num) ?_
-      (Co1Spor.no25_eC Certificates.certificate13670)
+      (Co1Spor.no25_eC CertificateChecks.KernelCo1FiveK.globalOK_eq_true)
       ⟨a, Subgroup.mem_centralizer_singleton_iff.2 ha, b, Subgroup.mem_centralizer_singleton_iff.2 hb,
         hao, hbo, hd⟩
     rw [hcard]

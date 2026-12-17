@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.UConjugatesGra
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinB4Divisible
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSup
 import Mathlib.Tactic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 namespace CFSG
 end CFSG
@@ -59,20 +60,6 @@ private lemma sylow3_comm_all
   exact congrArg Subtype.val
     (((IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hP9').is_comm).comm
       ⟨x, hx⟩ ⟨y, hy⟩)
-
-private lemma conjugate_card_three
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c)
-    (V : UConjugates c) :
-    Nat.card (V : Subgroup G) = 3 := by
-  rcases V with ⟨W, g, hW⟩
-  have hcard : Nat.card (conjugateSubgroup c.U g) = Nat.card c.U := by
-    exact (Nat.card_congr
-      (Subgroup.equivMapOfInjective c.U (MulAut.conj g).toMonoidHom
-        (MulAut.conj g).injective).toEquiv).symm
-  have hU3 : Nat.card c.U = 3 := firstCase_U_card_three hmin c hfirst d
-  simpa [hW] using hcard.trans (by rw [hU3])
 
 /-- In a Sylow 3-subgroup containing `U`, there is a unique conjugate of
 `U` distinct from `U`; it commutes with `U`. -/
@@ -186,36 +173,6 @@ private lemma secondLine_commutes_base
     lineCommutes c (UConjugates.base c) (secondLine hmin c hfirst d R) :=
   (secondLine_spec hmin c hfirst d R).2.2.1
 
-private lemma order_three_subgroups_disjoint_of_ne
-    {G : Type u} [Group G] [Finite G]
-    (A B : Subgroup G) (hA : Nat.card A = 3) (hB : Nat.card B = 3)
-    (hne : A ≠ B) : Disjoint A B := by
-  let : Fintype ↥A := Fintype.ofFinite _
-  let : Fintype ↥B := Fintype.ofFinite _
-  rw [disjoint_iff_inf_le]
-  intro x hx
-  by_contra hxne
-  have hord : orderOf x = 3 := by
-    have hd0 := Subgroup.orderOf_dvd_natCard A hx.1
-    have hA' : Fintype.card ↥A = 3 := by simpa [Nat.card_eq_fintype_card] using hA
-    have hd : orderOf x ∣ 3 := by simpa [hA'] using hd0
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-    · exact False.elim (hxne (orderOf_eq_one_iff.mp h1))
-    · exact h3
-  have hgenA : Subgroup.zpowers x = A := by
-    apply Subgroup.eq_of_le_of_card_ge
-    · intro y hy
-      rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-      exact A.zpow_mem hx.1 n
-    · rw [Nat.card_zpowers, hord, hA]
-  have hgenB : Subgroup.zpowers x = B := by
-    apply Subgroup.eq_of_le_of_card_ge
-    · intro y hy
-      rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-      exact B.zpow_mem hx.2 n
-    · rw [Nat.card_zpowers, hord, hB]
-  exact hne (hgenA.symm.trans hgenB)
-
 private lemma order_three_subgroup_eq_zpowers
     {G : Type u} [Group G] [Finite G]
     (A : Subgroup G) (hA : Nat.card A = 3) {x : G} (hx : x ∈ A)
@@ -237,7 +194,7 @@ private lemma join_card_nine_of_commute
     (U V : Subgroup G) (hU3 : Nat.card U = 3) (hV3 : Nat.card V = 3)
     (hne : U ≠ V) (hcomm : V ≤ Subgroup.centralizer (U : Set G)) :
     Nat.card (U ⊔ V : Subgroup G) = 9 := by
-  have hdisj : Disjoint U V := order_three_subgroups_disjoint_of_ne U V hU3 hV3 hne
+  have hdisj : Disjoint U V := order_three_disjoint U V hU3 hV3 hne
   have hnorm : V ≤ Subgroup.normalizer (U : Set G) :=
     hcomm.trans (Subgroup.centralizer_le_normalizer (U : Set G))
   rw [card_sup_eq_mul_of_disjoint_of_le_normalizer U V hnorm hdisj]
@@ -259,7 +216,7 @@ private lemma secondLine_injective
     simpa [V, hV] using (secondLine_spec hmin c hfirst d S).1
   have hU3 : Nat.card U = 3 := by simpa [U] using firstCase_U_card_three hmin c hfirst d
   have hV3 : Nat.card V = 3 := by
-    simpa [V] using conjugate_card_three hmin c hfirst d (secondLine hmin c hfirst d R)
+    simpa [V] using uConjugates_card_three hmin c hfirst d (secondLine hmin c hfirst d R)
   have hVneU : V ≠ U := by
     intro h
     apply secondLine_ne_base hmin c hfirst d R
@@ -287,21 +244,6 @@ private lemma secondLine_injective
   apply Sylow.ext
   exact hRsup.trans hSsup.symm
 
-private lemma hhat_normalizer_U
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c) :
-    Subgroup.normalizer (c.U : Set G) = c.Hhat := by
-  have hklein : IsKleinFour (pCore 2 c.Hhat) :=
-    firstCase_twoCore_isKleinFour hmin c hfirst
-  have hO2 : twoCoreOf c.Hhat ≠ ⊥ := by
-    intro hbot
-    have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
-    have hfour : Nat.card (twoCoreOf c.Hhat) = 4 :=
-      (firstCase_klein_V_klein c hklein).card_four
-    omega
-  exact theorem26_normalizer_U_eq_Hhat hmin c hO2 (lemma_2_2 hmin c).2
-
 private lemma smul_base_fix_of_mem_hhat
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -311,7 +253,7 @@ private lemma smul_base_fix_of_mem_hhat
   rw [UConjugates.smul_def]
   change conjugateSubgroup c.U (h : G) = c.U
   have hN : (h : G) ∈ Subgroup.normalizer (c.U : Set G) := by
-    rw [hhat_normalizer_U hmin c hfirst]
+    rw [commutingGraph.hhat_normalizer_U hmin c hfirst]
     exact h.2
   exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp hN)
 
@@ -350,7 +292,7 @@ private lemma secondLine_smul
         intro u hu
         refine Subgroup.mem_map.mpr ⟨(h : G)⁻¹ * u * (h : G), ?_, ?_⟩
         · have hN : (h : G) ∈ Subgroup.normalizer (c.U : Set G) := by
-            rw [hhat_normalizer_U hmin c hfirst]
+            rw [commutingGraph.hhat_normalizer_U hmin c hfirst]
             exact h.2
           have hni : (h : G)⁻¹ ∈ Subgroup.normalizer (c.U : Set G) :=
             (Subgroup.normalizer (c.U : Set G)).inv_mem hN
@@ -364,7 +306,7 @@ private lemma secondLine_smul
       intro u hu
       refine Subgroup.mem_map.mpr ⟨(h : G)⁻¹ * u * (h : G), ?_, ?_⟩
       · have hN : (h : G) ∈ Subgroup.normalizer (c.U : Set G) := by
-          rw [hhat_normalizer_U hmin c hfirst]
+          rw [commutingGraph.hhat_normalizer_U hmin c hfirst]
           exact h.2
         have hni : (h : G)⁻¹ ∈ Subgroup.normalizer (c.U : Set G) :=
           (Subgroup.normalizer (c.U : Set G)).inv_mem hN
@@ -407,7 +349,7 @@ private def neighbor_sylow
   let U : Subgroup G := c.U
   let W : Subgroup G := (V : UConjugates c)
   have hU3 : Nat.card U = 3 := by simpa [U] using firstCase_U_card_three hmin c hfirst d
-  have hW3 : Nat.card W = 3 := by simpa [W] using conjugate_card_three hmin c hfirst d V.1
+  have hW3 : Nat.card W = 3 := by simpa [W] using uConjugates_card_three hmin c hfirst d V.1
   have hVne : V.1 ≠ UConjugates.base c := V.2.1
   have hWneU : W ≠ U := by
     intro h
@@ -524,9 +466,9 @@ public theorem neighbor_coclique
   let R : Subgroup G := U ⊔ Vg
   have hU3 : Nat.card U = 3 := by simpa [U] using firstCase_U_card_three hmin c hfirst d
   have hV3 : Nat.card Vg = 3 := by
-    simpa [Vg] using conjugate_card_three hmin c hfirst d V.1
+    simpa [Vg] using uConjugates_card_three hmin c hfirst d V.1
   have hW3 : Nat.card Wg = 3 := by
-    simpa [Wg] using conjugate_card_three hmin c hfirst d W.1
+    simpa [Wg] using uConjugates_card_three hmin c hfirst d W.1
   have hVneU : Vg ≠ U := by
     intro h
     apply V.2.1

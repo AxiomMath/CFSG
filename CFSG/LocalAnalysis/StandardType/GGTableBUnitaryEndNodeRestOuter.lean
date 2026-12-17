@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestCover
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairPair
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherUnitary
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,31 +21,6 @@ section Inner
 
 variable {R : Type*} [Group R]
 
-theorem conj_injective_of_center (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgZ : g ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have e := congrArg (fun α : MulAut R => α x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at e
-    calc x * g = g * x * g⁻¹ * g := by rw [e]
-      _ = g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hgZ
-  exact hgZ
-
-theorem mul_conj_mul_inv_eq (α : MulAut R) (g : R) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
-theorem congr_conj {H : Type*} [Group H] (e : R ≃* H) (g : R) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulAut.conj_apply,
-    MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem apply_eq_of_inf_inn_eq_bot (hZ : Subgroup.center R = ⊥) {U : Subgroup (MulAut R)}
     (hU : U ⊓ (MulAut.conj : R →* MulAut R).range = ⊥) {g : R}
     (hg : MulAut.conj g ∈ Subgroup.normalizer (U : Set (MulAut R))) {u : MulAut R}
@@ -52,7 +30,7 @@ theorem apply_eq_of_inf_inn_eq_bot (hZ : Subgroup.center R = ⊥) {U : Subgroup 
   have h2 : MulAut.conj g * u * (MulAut.conj g)⁻¹ * u⁻¹ ∈
       U ⊓ (MulAut.conj : R →* MulAut R).range := by
     refine ⟨U.mul_mem h1 (U.inv_mem hu), ⟨g * u g⁻¹, ?_⟩⟩
-    rw [map_mul, ← mul_conj_mul_inv_eq u g⁻¹, map_inv]
+    rw [map_mul, ← Fischer.mul_conj_mul_inv u g⁻¹, map_inv]
     group
   rw [hU, Subgroup.mem_bot] at h2
   have h3 : MulAut.conj g * u = u * MulAut.conj g := by
@@ -62,8 +40,8 @@ theorem apply_eq_of_inf_inn_eq_bot (hZ : Subgroup.center R = ⊥) {U : Subgroup 
   have h4 : u * MulAut.conj g * u⁻¹ = MulAut.conj g := by
     rw [← h3]
     group
-  rw [mul_conj_mul_inv_eq] at h4
-  exact conj_injective_of_center hZ h4
+  rw [Fischer.mul_conj_mul_inv] at h4
+  exact CFSG.conj_injective_of_center_bot hZ h4
 
 end Inner
 
@@ -162,7 +140,7 @@ theorem outer_case (hd : 3 ≤ d) (hq : ¬(d = 3 ∧ 2 ^ n = 2))
     obtain ⟨y', hy'⟩ := hord
     have hu : u = MulAut.conj (e.symm y') := by
       apply E.injective
-      rw [hE, congr_conj, MulEquiv.apply_symm_apply]
+      rw [hE, congr_mulAutConj, MulEquiv.apply_symm_apply]
       exact hy'.symm
     apply hu1'
     have hmem : u ∈ U ⊓ (MulAut.conj : LargeEvenProj (unitarySU 2 n K d) →* MulAut _).range :=
@@ -230,7 +208,7 @@ theorem not_exists_twoSubgroup_of_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 �
   have hdq : (d, 2 ^ n) ≠ (3, 2) := fun he => hq ⟨congrArg Prod.fst he, congrArg Prod.snd he⟩
   have hZ : Subgroup.center (LargeEvenProj (unitarySU 2 n K d)) = ⊥ :=
     TableBUE.center_proj_eq_bot hK hd hdq
-  have hinj := conj_injective_of_center hZ
+  have hinj := CFSG.conj_injective_of_center_bot hZ
   by_cases hUI : U ⊓ (MulAut.conj : LargeEvenProj (unitarySU 2 n K d) →* MulAut _).range = ⊥
   · exact outer_case h hd hq hbot hout hU1 hU2 hAU hZ hUI
   ·

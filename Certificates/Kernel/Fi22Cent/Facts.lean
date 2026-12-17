@@ -6,6 +6,8 @@ public import Certificates.Kernel.T46K.Letters
 public import Certificates.Data.CFSGNative.Fi22.Centralizer
 public import Certificates.Kernel.Fi22.Letters
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Certificates.Kernel.Fi22Core.Conj
 
 public section
 
@@ -57,8 +59,6 @@ theorem EAK_mono {i j : Nat} (hij : i < j) (hj : j < 693) : EAK i < EAK j := by
     · exact ea_facts.2 i (by omega)
 
 theorem gA_eq {k : Nat} (hk : k < 3510) : ap orbL.alpha k = gA k := (alpha_get hk).1
-
-theorem gA_lt {k : Nat} (hk : k < 3510) : gA k < 3510 := (alpha_get hk).2
 
 @[expose] noncomputable def EAL : List Nat := (List.range 693).map EAK
 
@@ -133,7 +133,7 @@ theorem phiData_length : phiData.toList.length = 693 := by
 theorem phi_get {i : Nat} (hi : i < 693) : phiData[i]! = PHK i := by
   have := CertificateChecks.KernelT46.eqLF_spec _ 0 phd_ok i (by rw [phiData_length]; exact hi)
   rw [Nat.zero_add] at this
-  rw [CFSG.KS.PC.getElem!_eq_getD, this]
+  rw [CFSG.get!_nat, this]
 
 theorem phiPos_get {u : Nat} (hu : u < 693) : (phiPos ())[u]! = PIK u := by
   unfold phiPos
@@ -160,12 +160,6 @@ theorem phiPos_get {u : Nat} (hu : u < 693) : (phiPos ())[u]! = PIK u := by
   simp only [List.get_eq_getElem, e1] at this
   exact this
 
-theorem ap_compT {n : Nat} (P Q : Table) {x : Nat} (hx : x < n) :
-    ap (compT n P Q) x = ap P (ap Q x) := by
-  unfold compT
-  rw [CFSG.Sporadic.Th.ap_ofFn _ hx]
-  rfl
-
 theorem bi_get {x : Nat} (hx : x < 3510) : ap (genTables orbL (-2)) x = gBi x ∧ gBi x < 3510 := by
   have e : genTables orbL (-2) = invT 3510 orbL.beta := by
     unfold genTables
@@ -177,7 +171,7 @@ theorem uF_succ (f k y : Nat) : uF (f + 1) k y =
     if k = 0 then y else (if labK k = 1 then gA else gB) (uF f (parK k) y) := by
   change nIf(Nat.beq k 0, y, strictN (uF f (parK k) y) fun z =>
     nIf(Nat.beq (labK k) 1, gA z, gB z)) = _
-  rw [TW.strictN_eq']
+  rw [QMdlK.strictN_q]
   by_cases h0 : k = 0
   · subst h0
     rfl
@@ -280,20 +274,20 @@ theorem cTab_fuel : ∀ f k, k < f → k < 3510 → ∀ x < 3510,
       · change labK k = 1 at hl
         rw [hl]
         simp only [beq_self_eq_true, ite_true]
-        rw [ap_compT _ _ hx, ap_compT _ _ (by rw [ap_alpha]; exact gA_lt hx), ap_alpha, ap_alpha,
+        rw [Fi23Tr.ap_compT_lt _ _ hx, Fi23Tr.ap_compT_lt _ _ (by rw [ap_alpha]; exact gA_lt hx), ap_alpha, ap_alpha,
           ih _ hpf hp3 _ (gA_lt hx)]
       · change labK k = 2 at hl
         rw [hl]
         simp only [show ((2 : Nat) == 1) = false from rfl, show ¬((2 : Nat) = 1) from by decide,
           ite_false, Bool.false_eq_true]
-        rw [ap_compT _ _ hx, ap_compT _ _ (by rw [ap_bi]; exact (bi_get hx).2), ap_beta, ap_bi,
+        rw [Fi23Tr.ap_compT_lt _ _ hx, Fi23Tr.ap_compT_lt _ _ (by rw [ap_bi]; exact (bi_get hx).2), ap_beta, ap_bi,
           ih _ hpf hp3 _ (bi_get hx).2]
 
 theorem cTab_eq {k x : Nat} (hk : k < 3510) (hx : x < 3510) :
     ap (cTab orbL (genTables orbL (-2)) k) x = cK k x := by
   rw [cTab_fuel 3510 k hk hk x hx]
   unfold cK
-  rw [TW.strictN_eq']
+  rw [QMdlK.strictN_q]
 
 end CertificateChecks.KernelFi22Cent
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigKey
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -9,30 +12,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup
 
 variable {X : Type} [Group X]
-
-theorem fixedLayer_coreQuot_equiv [Finite X] {J E : Subgroup X}
-    (hJq : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J)) (hE : E ≤ UnbalancedLayer.coreActionKernel J)
-    (hE2 : IsPGroup 2 E) :
-    Nonempty (↥(GSLit.fixedLayer J E) ⧸ pPrimeCore 2 ↥(GSLit.fixedLayer J E) ≃*
-      ↥J ⧸ pPrimeCore 2 ↥J) := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set JE := GSLit.fixedLayer J E with hJE
-  have hJEJ : JE ≤ J := (GSLit.fixedLayer_le_inf J E).trans inf_le_left
-  obtain ⟨hsup, -⟩ := GSLit.fixedLayer_sup_pPrimeCore hJq hE hE2
-  set Y := JE.subgroupOf J with hYdef
-  have hY : Function.Surjective ((QuotientGroup.mk' (pPrimeCore 2 ↥J)).comp Y.subtype) := by
-    have h1 : Y ⊔ pPrimeCore 2 ↥J = ⊤ := by
-      have h2 : (JE ⊔ (pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = ⊤ := by
-        rw [hsup]
-        exact subgroupOf_self J
-      rwa [subgroupOf_sup hJEJ (map_subtype_le _), subgroupOf_map_subtype_self] at h2
-    rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
-    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥J))) h1
-    rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-  obtain ⟨φ, -⟩ := UnbalancedGS.FixedPrimeLayer.exists_quotient_mulEquiv Y hY
-  exact ⟨(Sol78.coreQuotCongr (subgroupOfEquivOfLe hJEJ)).symm.trans φ⟩
 
 theorem factorization_two_card_alt {n m : ℕ} (hn : 2 ≤ n) (hnm : n ≤ m) :
     (Nat.card (alternatingGroup (Fin n))).factorization 2 ≤
@@ -45,7 +24,7 @@ theorem factorization_two_card_alt {n m : ℕ} (hn : 2 ≤ n) (hnm : n ≤ m) :
     have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr hk
     have h1 := two_mul_nat_card_alternatingGroup (α := Fin k)
     rw [Nat.card_perm, Nat.card_fin] at h1
-    rw [← h1, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← h1, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two, add_comm]
   have hdvd : ∀ a b : ℕ, a ≤ b → (a.factorial).factorization 2 ≤ (b.factorial).factorization 2 :=
     fun a b hab => (Nat.factorization_le_iff_dvd (Nat.factorial_ne_zero a)
@@ -57,20 +36,11 @@ theorem factorization_two_card_alt {n m : ℕ} (hn : 2 ≤ n) (hnm : n ≤ m) :
   have h4 : ((n + 1).factorial).factorization 2 = (n + 1).factorization 2 +
       (n.factorial).factorization 2 := by
     rw [Nat.factorial_succ, Nat.factorization_mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n),
-      Finsupp.add_apply]
+      add_apply]
   have h5 : 0 < (n + 1).factorization 2 :=
     Nat.Prime.factorization_pos_of_dvd Nat.prime_two (Nat.succ_ne_zero n)
       (even_iff_two_dvd.mp (Odd.add_one hodd))
   omega
-
-theorem mem_normalizer_coreActionKernel {M : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (M : Set X)) :
-    g ∈ normalizer ((UnbalancedLayer.coreActionKernel M : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_coreActionKernel hg hh, fun hh => ?_⟩
-  have h1 := conj_mem_coreActionKernel (inv_mem hg) hh
-  simpa [mul_assoc] using h1
 
 theorem mem_normalizer_fusionZStar {M : Subgroup X} {g : X} (hg : g ∈ normalizer (M : Set X)) :
     g ∈ normalizer (((Open.fusionZStar ↥M).map M.subtype : Subgroup X) : Set X) := by
@@ -94,7 +64,7 @@ theorem factorization_two_card_of_alt [Finite X] {M : Subgroup X} {m : ℕ}
       (Nat.card (alternatingGroup (Fin m))).factorization 2 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Open.fusionZStar ↥M)
   rw [Nat.card_congr eM.toEquiv] at h1
-  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, add_comm]
+  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, add_comm]
 
 namespace Sig36
 
@@ -121,7 +91,7 @@ theorem mem_coreActionKernel_of_le (hT13 : Sol76T13.SolomonThm13Simple)
   have hle : J ⊓ (pPrimeCore 2 ↥M).map M.subtype ≤ (pPrimeCore 2 ↥J).map J.subtype := by
     refine le_pPrimeCore_map inf_le_left ?_ ?_
     · intro g hg
-      exact inf_mem_normalizer' (le_normalizer hg)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
         (le_normalizer_pPrimeCore (le_normalizer (hJM hg)))
     · have h1 : Nat.card ↥(J ⊓ (pPrimeCore 2 ↥M).map M.subtype) ∣
           Nat.card ↥((pPrimeCore 2 ↥M).map M.subtype) := card_dvd_of_le inf_le_right
@@ -152,7 +122,7 @@ theorem factorization_two_le_of_kernel (hT13 : Sol76T13.SolomonThm13Simple)
   have hMuC : Mu ≤ Y ⊓ centralizer ((zpowers u : Subgroup X) : Set X) :=
     (GSLit.fixedLayer_le_inf M (zpowers u)).trans (inf_le_inf_right _ hMY)
   have hMupc := GSLit.fixedLayer_isPComponent hMY hMsub (zpowers_le.mpr huY) hEM hu2 hMq
-  have hMuperf : ⁅Mu, Mu⁆ = Mu := UnbalancedCorr.commutator_eq_of_isPComponent hMuC hMupc
+  have hMuperf : ⁅Mu, Mu⁆ = Mu := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMuC hMupc
   have hMuq : IsQuasisimple (↥Mu ⧸ pPrimeCore 2 ↥Mu) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 Mu _ hMuC).mp hMupc).2.2
   have hMuu : Mu ≤ centralizer ({u} : Set X) := by
@@ -163,7 +133,7 @@ theorem factorization_two_le_of_kernel (hT13 : Sol76T13.SolomonThm13Simple)
     rw [hMudef, GSLit.fixedLayer_eq_closure hMq hEM hu2]
     exact subset_closure ⟨⟨hJM hx.1, hx.2⟩, hk⟩
   have hkey := S.factorization_two_le hT13 hML hSch hu hut huJ hMuu hMuperf hMuq hJuMu
-  obtain ⟨φ⟩ := fixedLayer_coreQuot_equiv hMq hEM hu2
+  obtain ⟨φ⟩ := GSThmB.QPUJ.nonempty_fixedLayer_quot_equiv hMq hEM hu2
   rw [factorization_two_eq_of_coreQuot φ,
     ← factorization_two_eq_of_coreQuot (MulEquiv.refl (↥M ⧸ pPrimeCore 2 ↥M))] at hkey
   exact hkey
@@ -183,7 +153,7 @@ theorem exact_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
       push Not at h
       exact hne (le_antisymm h (Sol78.pPrimeCore_le_fusionZStar _))
     have hzc : QuotientGroup.mk' (pPrimeCore 2 ↥M) z ∈ center (↥M ⧸ pPrimeCore 2 ↥M) := by
-      rw [Sol78.fusionZStar_eq_comap, mem_comap] at hz
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz
       exact hz
     have hZ2 : IsPGroup 2 (center (↥M ⧸ pPrimeCore 2 ↥M)) :=
       Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
@@ -213,7 +183,7 @@ theorem exact_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
     refine ⟨le_normalizer u'.2, fun j hj => ?_⟩
     have hzc : QuotientGroup.mk' (pPrimeCore 2 ↥M) u' ∈ center (↥M ⧸ pPrimeCore 2 ↥M) := by
       have hu'Z' : u' ∈ Open.fusionZStar ↥M := hu'Z
-      rw [Sol78.fusionZStar_eq_comap, mem_comap] at hu'Z'
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hu'Z'
       exact hu'Z'
     have hc := mem_center_iff.mp hzc (QuotientGroup.mk' (pPrimeCore 2 ↥M) ⟨j, hj⟩)
     have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥M) ((⟨j, hj⟩ : ↥M)⁻¹ * u'⁻¹ * ⟨j, hj⟩ * u') = 1 := by
@@ -241,7 +211,7 @@ theorem odd_kernel_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
   intro hev
   have ht2 : t ^ 2 ^ 1 = 1 := by rw [pow_one, ← S.pair.1.1, pow_orderOf_eq_one]
   have htK : t ∈ normalizer ((Y ⊓ UnbalancedLayer.coreActionKernel M : Subgroup X) : Set X) :=
-    inf_mem_normalizer' (le_normalizer htY) (mem_normalizer_coreActionKernel htM)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer htY) (FooteLit.mem_normalizer_coreActionKernel htM)
   obtain ⟨u, ⟨huY, huM⟩, hu, hut⟩ := exists_involution_commute_of_even ht2 htK hev
   have hkey := S.factorization_two_le_of_kernel hT13 hML hSch hMY hMpc hJM hu huY
     (mem_centralizer_singleton_iff.mpr hut) huM
@@ -286,8 +256,8 @@ theorem kernel_le_core_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
     Y ⊓ UnbalancedLayer.coreActionKernel M ≤ (pPrimeCore 2 ↥Y).map Y.subtype := by
   have hYN := S.normalizer_of_pumped hT13 hML hSch hMY hMpc htY htM hJM hnm eM
   have hodd := S.odd_kernel_of_pumped hT13 hML hSch hMY hMpc htY htM hJM hnm eM
-  refine le_pPrimeCore_map inf_le_left (fun y hy => inf_mem_normalizer' (le_normalizer hy)
-    (mem_normalizer_coreActionKernel (hYN hy))) ?_
+  refine le_pPrimeCore_map inf_le_left (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy)
+    (FooteLit.mem_normalizer_coreActionKernel (hYN hy))) ?_
   exact Nat.coprime_two_left.mpr (Nat.not_even_iff_odd.mp hodd)
 
 end Sig36

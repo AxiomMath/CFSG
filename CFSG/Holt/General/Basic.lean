@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Holt.Basic
+import CFSG.Mathlib.Algebra.Group.Action.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,8 +24,8 @@ theorem isPretransitive_of_le_of_normal_subgroupOf [Finite Ω] {K L : Subgroup G
   let d : L := ⟨(k : G) * z * (k : G)⁻¹, hdL⟩
   have hd : orderOf d = 2 := by
     rw [← Subgroup.orderOf_coe]
-    exact (orderOf_eq_of_isConj (isConj_iff.mpr ⟨(k : G), rfl⟩)).symm.trans hz
-  refine ⟨Subgroup.zpowers d, isPGroup_zpowers_of_orderOf_eq_two hd, ?_⟩
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨(k : G), rfl⟩)).symm.trans hz
+  refine ⟨Subgroup.zpowers d, isPGroup_zpowers_of_orderOf_two hd, ?_⟩
   ext ω
   rw [fixSet_zpowers, mem_fixedBy, Set.mem_singleton_iff, Subgroup.smul_def]
   exact conj_smul_eq_self_iff hα (k : G) ω

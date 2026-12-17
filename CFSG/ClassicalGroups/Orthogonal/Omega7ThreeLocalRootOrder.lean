@@ -191,7 +191,7 @@ theorem one_le_pRank_ringChar_of_orderOf_eq [Finite K] {G : Type*} [Group G] [Fi
     1 ≤ CFSG.Open.pRank (ringChar K) H := by
   have hle : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hx
   refine CFSG.SectionRank.le_pRank (CharP.prime_ringChar K).one_lt hle
-    (CFSG.Open.isElemAbelian_zpowers ?_) (k := 1) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ?_) (k := 1) ?_
   · rw [← hxp]
     exact pow_orderOf_eq_one x
   · rw [Nat.card_zpowers, hxp, pow_one]

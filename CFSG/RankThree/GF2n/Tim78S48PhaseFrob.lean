@@ -34,7 +34,7 @@ theorem card_le_of_frobenius {T₀ T K₁ E : Subgroup G} {n : ℕ} (hT₀T : T�
   have hmem : ∀ r : ↥R, π r = 1 ↔ (r : G) ∈ T₀ := fun r => by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   have hT₀c : ∀ a ∈ T₀, ∀ b ∈ T₀, a * b = b * a := fun a ha b hb =>
-    comm_of_isElemAbelian hT₀e ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT₀e ha hb
   let ρ₀ : ↥R →* MulAut ↥T₀ := (Subgroup.normalizerMonoidHom T₀).comp (Subgroup.inclusion hRN)
   have hρ₀ : ∀ (r : ↥R) (v : ↥T₀), ((ρ₀ r v : ↥T₀) : G) = (r : G) * v * (r : G)⁻¹ :=
     fun _ _ => rfl
@@ -110,7 +110,7 @@ theorem card_le_of_frobenius {T₀ T K₁ E : Subgroup G} {n : ℕ} (hT₀T : T�
           rintro _ ⟨e, he, rfl⟩
           apply Subtype.ext
           rw [hρ]
-          have hc := comm_of_isElemAbelian hEe (Subgroup.mem_subgroupOf.mp he)
+          have hc := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hEe (Subgroup.mem_subgroupOf.mp he)
             (Subgroup.mem_subgroupOf.mp hv).1
           rw [hc]
           group

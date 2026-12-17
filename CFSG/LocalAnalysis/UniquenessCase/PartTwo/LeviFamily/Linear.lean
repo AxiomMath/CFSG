@@ -167,7 +167,7 @@ private theorem hasLeviDataX_of_psl_of_model {S : Type} [Group S] [Finite S]
   · rw [hβrange]
     exact pi_le_range_linLeviHom
   · rw [hβrange]
-    exact CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.le_normalizer_of_commutator_le
+    exact le_normalizer_of_commutator_self
       pi_le_range_linLeviHom commutator_range_linLeviHom_le
   · have hidx : ¬ 2 ∣ (Subgroup.pi Set.univ (linBlockSL K n I)).relIndex
         (linLeviHom K n I).range := by

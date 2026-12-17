@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.HardMathSupport.GuralnickMalle.CyclicTwo
 
 public section
@@ -26,7 +25,6 @@ namespace CFSG.OddTranspositions.PartThree.ElevenSp
 open QuadraticMap
 open CFSG.Timmesfeld.Bridge CFSG.RankThree.Classical CFSG.ClassicalGroups.Orthogonal
 open CFSG.LieType.Universal.Spin
-open CFSG.ComponentClassification.UnbalancedCatalog (polar_self_charTwo)
 
 variable {k : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
   {Q₀ : QuadraticForm F (Fin k ⊕ Fin k → F)}
@@ -222,14 +220,14 @@ private lemma eq_one_of_sq_eq_one_of_fixes_pair {X Y : MSpace k F}
     have hc : c ≠ 0 := hB
     have hpX : polar (mForm Q₀) p X = polar (mForm Q₀) W X := by
       dsimp [p, a, b]
-      rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_charTwo (mForm Q₀) X,
+      rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_char_two (mForm Q₀) X,
         polar_comm (mForm Q₀) Y X]
       change polar (mForm Q₀) W Y / c * 0 + polar (mForm Q₀) W X / c * c =
         polar (mForm Q₀) W X
       rw [mul_zero, zero_add, div_mul_cancel₀ _ hc]
     have hpY : polar (mForm Q₀) p Y = polar (mForm Q₀) W Y := by
       dsimp [p, a, b]
-      rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_charTwo (mForm Q₀) Y]
+      rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_char_two (mForm Q₀) Y]
       change polar (mForm Q₀) W Y / c * c + polar (mForm Q₀) W X / c * 0 =
         polar (mForm Q₀) W Y
       rw [mul_zero, add_zero, div_mul_cancel₀ _ hc]
@@ -355,8 +353,8 @@ lemma exists_mem_mGroup_apply_eq_of_map_eq
     CFSG.RankThree.OrthogonalInvolutions.exists_mem_orthogonalGroup_apply_eq
       (Q := mForm Q₀) hQ (u := fun _ : Fin 1 => X) (u' := fun _ : Fin 1 => Y)
       hli hli' (fun _ => by rw [hY, hX]) (fun i j => by
-        fin_cases i; fin_cases j; rw [polar_self_charTwo (mForm Q₀) Y,
-          polar_self_charTwo (mForm Q₀) X])
+        fin_cases i; fin_cases j; rw [polar_self_char_two (mForm Q₀) Y,
+          polar_self_char_two (mForm Q₀) X])
   exact ⟨⟨g, hg⟩, hgXY 0⟩
 
 include hQ₀ in

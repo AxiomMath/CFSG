@@ -14,22 +14,16 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
 omit [Finite G] in
-private theorem nineThree_conj_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
 theorem conjSubgroup_nineD (K A : Subgroup G) (x : G) {r : G} (hr : r ∈ pCoreOf 2 K) :
     conjSubgroup (nineD K A x) r = nineD K A x := by
   have hle : ∀ s ∈ pCoreOf 2 K, conjSubgroup (nineD K A x) s ≤ nineD K A x := by
     intro s hs
     have hsK : s ∈ K := CFSG.LieType.BorelTits.pCoreOf_le 2 K hs
     unfold nineD
-    rw [E3.conjSubgroup_inf, nineThree_conj_iSup, Nine3Core.conjSubgroup_pCoreOf K hsK]
+    rw [E3.conjSubgroup_inf, conjSubgroup_iSup, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hsK]
     refine le_inf (inf_le_left.trans ?_) inf_le_right
     refine iSup_le fun r' => ?_
-    rw [nineThree_conj_iSup]
+    rw [conjSubgroup_iSup]
     refine iSup_le fun hr' => ?_
     rw [CFSG.Quasithin.conjSubgroup_conjSubgroup]
     refine le_iSup₂_of_le (r' * s) ((pCoreOf 2 K).mul_mem hr' hs) ?_
@@ -103,7 +97,7 @@ theorem nineThree_exists_four {Ω₀ : Set (Subgroup G)} {D : Subgroup G}
       rw [← heB]; exact hBd
     rw [CFSG.Quasithin.conjSubgroup_conjSubgroup] at h1
     have h2 := congrArg (fun C => conjSubgroup C e⁻¹) h1
-    rw [nineThree_conj_inv, CFSG.Quasithin.conjSubgroup_conjSubgroup] at h2
+    rw [UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv, CFSG.Quasithin.conjSubgroup_conjSubgroup] at h2
     have hee : (e * d) * e⁻¹ = d := by rw [hcomm e he d hd]; group
     rw [hee, ← hdB'] at h2
     exact hB₁B' h2.symm
@@ -117,7 +111,7 @@ theorem nineThree_exists_four {Ω₀ : Set (Subgroup G)} {D : Subgroup G}
   · rw [← hdB']; exact hB'B₂.symm
   · exact (hfix B₂ hB₂).symm
   · intro h
-    exact hB₁B₂ (nineThree_conj_injective h)
+    exact hB₁B₂ (UniquenessCase.PartTwo.s16c167_conjSubgroup_inj h)
 
 namespace Nine3Choice
 
@@ -138,7 +132,7 @@ theorem card_nineDelta_le_five (hc : Nine3Choice V T A K S X p g x) (hI : Nine3I
   have hΩ3 : 3 ≤ Nat.card ↥(nineOmegaIn V K S) := by
     rw [hΩ]
     exact le_trans (by norm_num : 3 ≤ 2 ^ 3)
-      (pow_le_pow_right' (by norm_num : 1 ≤ (2 : ℕ)) hn3)
+      (pow_le_pow_right (by norm_num : 1 ≤ (2 : ℕ)) hn3)
   have hΔ3 : 3 ≤ Nat.card ↥(nineDelta V S) := by
     rw [hΔ]; omega
   have h6 : 6 ≤ Nat.card ↥(nineDelta V S) := by omega
@@ -221,7 +215,7 @@ theorem card_nineDelta_le_five (hc : Nine3Choice V T A K S X p g x) (hI : Nine3I
     (hc.odd_card_nineDelta hΔ3) (hc.nineL_transitive hΔ3)
     (fun B hB => hc.relIndex_inf_nineW0 hI hB)
     ⟨A, hc.core.A_mem_nineDelta, V, hc.core.V_mem_nineDelta, hc.not_A_le_sup hI⟩
-    hc.core.V_mem_nineDelta le_sup_left (B2F.isPGroup_of_isElemAbelian hDab)
+    hc.core.V_mem_nineDelta le_sup_left (G92.isPGroup_two_of_elem hDab)
     (fun q hq' => conjSubgroup_eq_iff_mem_normalizer.mpr
       (Subgroup.centralizer_le_normalizer _ (hc.core.nineD_le_centralizer hxX hq')))
     (fun B hB hBV B' hB' hB'V => by

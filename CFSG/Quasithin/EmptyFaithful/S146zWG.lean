@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zWF
 public import CFSG.Quasithin.EmptyFaithful.S146zWS5
 import CFSG.Quasithin.EmptyFaithful.S1565M7
 public import CFSG.Quasithin.EmptyFaithful.S146zWB2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,76 +22,20 @@ section Quad
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_apply_mem {A B : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {b : MulAut V} (hb : b ∈ B) {u : V}
-    (hu : u ∈ commV A) : b u ∈ commV A := by
-  induction hu using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨x, hx, v, rfl⟩ := hw
-    have h1 : x (b v) = b (x v) := by
-      have := congrArg (fun f : MulAut V => f v) (hcomm x hx b hb)
-      simpa using this
-    rw [map_mul, map_inv, ← h1]
-    exact Subgroup.subset_closure ⟨x, hx, b v, rfl⟩
-  | one => rw [map_one]; exact one_mem _
-  | mul a c _ _ ha hc => rw [map_mul]; exact mul_mem ha hc
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
-
-theorem commV_le_fixV {L₁ L₂ : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hperf : Group.IsPerfect ↥L₂)
-    {C W₁ W₂ : Subgroup V} (hC : C ≤ fixV L₂) (hW₁ : commV L₁ ≤ W₁) (hW₂ : commV L₂ ≤ W₂)
-    (hCW : W₁ ⊓ W₂ ≤ C) : commV L₁ ≤ fixV L₂ := by
-  intro u hu
-  have hmem : ∀ b ∈ L₂, (b : MulAut V) u * u⁻¹ ∈ C := by
-    intro b hb
-    refine hCW ⟨hW₁ ?_, hW₂ (Subgroup.subset_closure ⟨b, hb, u, rfl⟩)⟩
-    exact mul_mem (commV_apply_mem hcomm hb hu) (inv_mem hu)
-  let f : ↥L₂ →* V :=
-    { toFun := fun b => (b : MulAut V) u * u⁻¹
-      map_one' := by simp
-      map_mul' := fun b b' => by
-        have hc : (b' : MulAut V) u * u⁻¹ ∈ fixV L₂ := hC (hmem b' b'.2)
-        have h1 : (b : MulAut V) ((b' : MulAut V) u * u⁻¹) = (b' : MulAut V) u * u⁻¹ := hc b b.2
-        rw [map_mul, map_inv] at h1
-        have h2 : (b : MulAut V) ((b' : MulAut V) u) =
-            (b' : MulAut V) u * u⁻¹ * (b : MulAut V) u := mul_inv_eq_iff_eq_mul.1 h1
-        show ((b : MulAut V) * (b' : MulAut V)) u * u⁻¹ = _
-        rw [MulAut.mul_apply, h2]
-        ac_rfl }
-  have hker : ∀ b : ↥L₂, f b = 1 := by
-    intro b
-    have : b ∈ commutator ↥L₂ := by rw [hperf.commutator_eq_top]; trivial
-    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f this)
-  intro b hb
-  have := hker ⟨b, hb⟩
-  exact mul_inv_eq_one.1 this
-
 end Quad
 
 section Pieces
-
-theorem card_statedSL_three (F : Type) [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) = Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
 
 theorem two_le_of_card_sl3 {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m)
     (hcard : 504 ≤ Nat.card ↥(StatedSL 3 K)) : 2 ≤ m := by
   by_contra h
   push Not at h
-  rw [card_statedSL_three, hK] at hcard
+  rw [Open.StatedAPI.card_statedSL_three, hK] at hcard
   interval_cases m
   · have := Finite.one_lt_card (α := K)
     rw [hK] at this
     simp at this
   · norm_num at hcard
-
-theorem one_le_of_card {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
-    1 ≤ m := by
-  by_contra h
-  have hm0 : m = 0 := by omega
-  have := Finite.one_lt_card (α := K)
-  rw [hK, hm0] at this
-  simp at this
 
 theorem piece_large {V : Type} [CommGroup V] [Finite V] {L : Subgroup (MulAut V)}
     {W C : Subgroup V} (hcard : 504 ≤ Nat.card ↥L) (h : B56Piece L W C) :
@@ -112,7 +57,7 @@ theorem piece_large {V : Type} [CommGroup V] [Finite V] {L : Subgroup (MulAut V)
   rcases h with ⟨hW, hA⟩ | ⟨hW, hB⟩ | ⟨⟨e⟩, -⟩
   · refine ⟨hW, ?_⟩
     rcases hA with ⟨n, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ | ⟨m, K, _, _, hK, π, hπ⟩
-    · exact Or.inl ⟨K, inferInstance, inferInstance, n, π, one_le_of_card hK, hK, hπ⟩
+    · exact Or.inl ⟨K, inferInstance, inferInstance, n, π, one_le_of_card_field hK, hK, hπ⟩
     · exfalso
       have h1 : Nat.card ↥L ≤ Nat.card (Equiv.Perm (Fin 5)) :=
         Nat.card_le_card_of_surjective π hπ.1
@@ -126,7 +71,7 @@ theorem piece_large {V : Type} [CommGroup V] [Finite V] {L : Subgroup (MulAut V)
     exact Or.inr (hSL3 π hK ⟨natural_realizes_injective _ (hI 0), (hI 0).1⟩)
   · exfalso
     have h1 : Nat.card ↥L = Nat.card ↥(StatedSL 3 (ZMod 2)) := Nat.card_congr e.toEquiv
-    rw [card_statedSL_three, Nat.card_zmod] at h1
+    rw [Open.StatedAPI.card_statedSL_three, Nat.card_zmod] at h1
     norm_num at h1
     omega
 
@@ -165,7 +110,7 @@ include d
 
 theorem no_elemAbelian_sq' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E : Subgroup G}
     (hEJ' : E ≤ J') (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 2) : False := by
-  have hJ : conjByElt ρ⁻¹ J' = J := by rw [d.eq, conjByElt_inv_conjByElt_W]
+  have hJ : conjByElt ρ⁻¹ J' = J := by rw [d.eq, C24Pf.conjByElt_inv_conjByElt]
   have hE'J : conjByElt ρ⁻¹ E ≤ J := by
     rw [← hJ]
     exact Subgroup.map_mono hEJ'
@@ -218,9 +163,9 @@ theorem isSylowTwoOf_inf_of_large (h56 : AsB56) (hA21 : AsA21SQTKSection)
   have hcomm₁W : commV (wAut J J' R J) ≤ W₁ := by rw [hW₁]; exact le_sup_left
   have hcomm₂W : commV (wAut J J' R J') ≤ W₂ := by rw [hW₂]; exact le_sup_left
   have hc₁ : commV (wAut J J' R J) ≤ fixV (wAut J J' R J') :=
-    commV_le_fixV hc hq₂.1 hfix₂ hcomm₁W hcomm₂W hWinf.le
+    S153M.twoB56_commV_le_fixV hc hq₂.1 hfix₂ hcomm₁W hcomm₂W hWinf.le
   have hc₂ : commV (wAut J J' R J') ≤ fixV (wAut J J' R J) :=
-    commV_le_fixV (fun a ha b hb => (hc b hb a ha).symm) hq₁.1 hfix₁ hcomm₂W hcomm₁W
+    S153M.twoB56_commV_le_fixV (fun a ha b hb => (hc b hb a ha).symm) hq₁.1 hfix₁ hcomm₂W hcomm₁W
       (by rw [inf_comm]; exact hWinf.le)
   have hW₁fix : ∀ b ∈ wAut J J' R J', ∀ x ∈ W₁, b x = x := by
     intro b hb x hx
@@ -240,9 +185,9 @@ theorem isSylowTwoOf_inf_of_large (h56 : AsB56) (hA21 : AsA21SQTKSection)
   have hL₂card : Nat.card ↥(wAut J J' R J') = Nat.card ↥(StatedSL 2 K₂) :=
     (Nat.card_congr (Equiv.ofBijective π₂ ⟨natural_realizes_injective _ hπ₂, hπ₂.1⟩)).symm
   obtain ⟨A, hA, hAR⟩ := d.exists_offender_le_R
-  have hAJ : A ≤ wAut J J' R J ⊔ wAut J J' R J' := hff ▸ B6.le_ffJ hA
+  have hAJ : A ≤ wAut J J' R J ⊔ wAut J J' R J' := hff ▸ B19.le_ffJ hA
   rcases pairModel_offender_sylow hM hK₁ hK₂ hm₁ hm₂ hL₁card hL₂card hA.2.1 hAJ hA.2.2.1.2
-      (S146zU.UC2.card_le_of_isFFStarOffender hA) with ⟨S, hS, hSA⟩ | ⟨S, hS, hSA⟩
+      (ASVolI.burnsideB49x_offender_card hA) with ⟨S, hS, hSA⟩ | ⟨S, hS, hSA⟩
   · exact d.isSylowTwoOf_inf_of_sylow hS (hSA.trans hAR)
   ·
     have hτR : wTau J J' R d.mem_Y ∈ wAut J J' R R :=
@@ -252,7 +197,7 @@ theorem isSylowTwoOf_inf_of_large (h56 : AsB56) (hA21 : AsA21SQTKSection)
       have h1 := isSylowTwoOf_conjByElt τ⁻¹ hS
       have h2 : conjByElt τ⁻¹ (wAut J J' R J') = wAut J J' R J := by
         rw [hconj]
-        exact conjByElt_inv_conjByElt_W τ _
+        exact C24Pf.conjByElt_inv_conjByElt τ _
       rwa [h2] at h1
     refine d.isSylowTwoOf_inf_of_sylow hS' ?_
     intro x hx

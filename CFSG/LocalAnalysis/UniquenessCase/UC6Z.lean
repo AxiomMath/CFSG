@@ -20,7 +20,7 @@ theorem inU_of_theoremC {M : Subgroup G} (hM : uniqueFourIsMaxTwoLocal M) (hC : 
     (hΓ : rankThreeGamma 1 r E ≤ M) : InU M E := by
   refine ⟨hEM, fun g hg => ?_⟩
   have hg' := isMaxTwoLocal_conj hM g
-  have hE2 : 2 ≤ Open.pRank r E := le_pRank_of_elemAbelian hr le_rfl hEel hEcard
+  have hE2 : 2 ≤ Open.pRank r E := GLTheoremA.S11.y10xE_le_pRank hr le_rfl hEel hEcard
   have hle : uniqueFourConj g M ≤ M :=
     hC r hr hr2 E hEM (IsElemAbelian.isPGroup hEel) hE2 hΓ _ hg'.1 hg
   exact (hg'.2 M hM.1 hle).symm
@@ -78,7 +78,7 @@ theorem exists_Z_of_not_isStronglyPEmbedded {M : Subgroup G} (hM : uniqueFourIsM
     exact h1.trans (Subgroup.card_dvd_of_le hEM)
   refine hns (CFSG.LocalAnalysis.RankThreeUC.isStronglyPEmbedded_of_normalizer_le hMtop hdvdM ?_)
   intro Q hQ1 hQp hQM
-  obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isSylowOf hR hQM hQp
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hR hQM hQp
   have hQ'R : uniqueFourConj k Q ≤ R := fun y hy => by
     rw [mem_uniqueFourConj_iff] at hy
     have := hk _ hy

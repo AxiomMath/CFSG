@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A3A3Perm
 public import CFSG.Quasithin.Background.E3Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 theorem blockU0_eq_pCoreOf {s : G} (h : A3A3 T M H S L s) :
     blockU0 S L = pCoreOf 2 (conjJoin S L) := by
   have hLs : IsShort2 L := h.isShort
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans (Setup.Campbell.blockQ_le_self L)
   have hU2 : IsPGroup 2 (blockU L) := C1.isPGroup_blockU hLs
   apply le_antisymm
   · refine iSup_le fun g => ?_
@@ -28,10 +29,10 @@ theorem blockU0_eq_pCoreOf {s : G} (h : A3A3 T M H S L s) :
     have hN : conjJoin S L ≤ normalizer ((conjR (blockU L) (g : G)⁻¹ : Subgroup G) : Set G) := by
       intro x hx
       have h1 := C1.mem_normalizer_blockU (h.normalizer_conjR hg hx)
-      rwa [blockU_conjR] at h1
+      rwa [YG.DoubleA3.blockU_conjR] at h1
     have hle : conjR (blockU L) (g : G)⁻¹ ≤ conjJoin S L :=
-      (C5.conjSubgroup_mono hUL _).trans (conjR_le_conjJoin' hg)
-    exact le_pCoreOf_of_normalizes hle hN (E3.isPGroup_conjSubgroup hU2 _)
+      (C5.conjSubgroup_mono hUL _).trans (YG.DoubleA3.conjR_le_conjJoin' hg)
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' hle hN (E3.isPGroup_conjSubgroup hU2 _)
   · have hV := h.isSylowTwoOf_V
     have hle : pCoreOf 2 (conjJoin S L) ≤ blockU L ⊔ blockU2 L s :=
       hV.le_of_normalizes (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _)
@@ -39,8 +40,8 @@ theorem blockU0_eq_pCoreOf {s : G} (h : A3A3 T M H S L s) :
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
     refine hle.trans (sup_le ?_ ?_)
     · calc blockU L = conjR (blockU L) 1 := (conjSubgroup_one _).symm
-        _ ≤ blockU0 S L := conjR_le_conjJoin' S.one_mem
-    · exact conjR_le_conjJoin' h.s_mem
+        _ ≤ blockU0 S L := YG.DoubleA3.conjR_le_conjJoin' S.one_mem
+    · exact YG.DoubleA3.conjR_le_conjJoin' h.s_mem
 
 theorem baumann_double_A3 (hcs : ConstrainedSetting G T M H S L) (h3 : IsAltType L 3)
     (hne : conjJoin S L ≠ L) :
@@ -49,14 +50,14 @@ theorem baumann_double_A3 (hcs : ConstrainedSetting G T M H S L) (h3 : IsAltType
   obtain ⟨s, h⟩ := exists_A3A3 hcs h3 hne
   have hLs : IsShort2 L := hcs.block.1.1
   have hS2 : IsPGroup 2 S := hcs.sylow.isPGroup
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans (Setup.Campbell.blockQ_le_self L)
   have hLL0 : L ≤ conjJoin S L := by rw [h.join]; exact le_sup_left
   have hL0U : conjJoin S L ≤ normalizer (blockU L : Set G) := by
     rw [h.join]
     exact sup_le (C1.le_normalizer_blockU L)
-      (C5.le_normalizer_of_commute (fun a ha u hu => (h.comm_elem u (hUL hu) a ha).symm))
+      (shift_le_normalizer_of_comm (fun a ha u hu => (h.comm_elem u (hUL hu) a ha).symm))
   have hUP : blockU L ≤ pCoreOf 2 (conjJoin S L) :=
-    le_pCoreOf_of_normalizes (hUL.trans hLL0) hL0U (C1.isPGroup_blockU hLs)
+    GroupTheory.le_pCoreOf_of_le_normalizer' (hUL.trans hLL0) hL0U (C1.isPGroup_blockU hLs)
   have hL0H : conjJoin S L ≤ H := by rw [hcs.eq_join]; exact le_sup_left
   have hHNP : H ≤ normalizer ((pCoreOf 2 (conjJoin S L) : Subgroup G) : Set G) := by
     rw [hcs.eq_join]
@@ -66,7 +67,7 @@ theorem baumann_double_A3 (hcs : ConstrainedSetting G T M H S L) (h3 : IsAltType
       C5.conjSubgroup_eq_self (S_le_normalizer_conjJoin L hg)]
   have hUS : blockU L ≤ S := by
     have h1 : pCoreOf 2 (conjJoin S L) ≤ pCoreOf 2 H :=
-      le_pCoreOf_of_normalizes
+      GroupTheory.le_pCoreOf_of_le_normalizer'
         ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans hL0H) hHNP
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
     exact hUP.trans (h1.trans hcs.sylow.pCoreOf_le)

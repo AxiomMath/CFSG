@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.Assembly.LowTwoRank
 
 section Transfer
-
-private theorem g5_mulAut_conj_conj {G : Type*} [Group G] (φ : MulAut G) (g : G) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  show φ (g * (φ⁻¹ : MulAut G) x * g⁻¹) = φ g * x * (φ g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulAut.inv_apply, MulEquiv.apply_symm_apply]
 
 theorem ggG5_conj_injective
     {t : StatedLieTag} {p f : ℕ} [NeZero p] {ht : GGExcFive t} {C : Type}
@@ -50,7 +46,7 @@ theorem ggG5_normalizer_iff
         ((S.map ι₀ : Subgroup (ModGL (langTag t) GGL)) : Set (ModGL (langTag t) GGL)) := by
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) := ggG5_conj_injective (ht := ht) hT
   have hcc : ∀ g : C, hT.ggBetaHom z * MulAut.conj g * (hT.ggBetaHom z)⁻¹ =
-      MulAut.conj (hT.ggBetaHom z g) := fun g => g5_mulAut_conj_conj _ g
+      MulAut.conj (hT.ggBetaHom z g) := fun g => Fischer.mul_conj_mul_inv _ g
   have key : ∀ c : C, hT.uMap z * ι₀ c * (hT.uMap z)⁻¹ = ι₀ (hT.ggBetaHom z c) :=
     fun c => (hT.ggBetaHom_apply z c).symm
   have hcondB : (∀ x : MulAut C, x ∈ (S.map (MulAut.conj : C →* MulAut C) :
@@ -89,7 +85,7 @@ theorem ggG5_normalizer_iff
           calc x = (hT.ggBetaHom z)⁻¹ * (hT.ggBetaHom z * x * (hT.ggBetaHom z)⁻¹) *
                 hT.ggBetaHom z := by group
             _ = (hT.ggBetaHom z)⁻¹ * MulAut.conj c * hT.ggBetaHom z := by rw [← hcx]
-            _ = MulAut.conj ((hT.ggBetaHom z)⁻¹ c) := g5_mulAut_conj_conj _ c
+            _ = MulAut.conj ((hT.ggBetaHom z)⁻¹ c) := Fischer.mul_conj_mul_inv _ c
         exact ⟨(hT.ggBetaHom z)⁻¹ c, hb1, hxeq.symm⟩
   have hcondU : (∀ y : ModGL (langTag t) GGL, y ∈ (S.map ι₀ : Subgroup (ModGL (langTag t) GGL)) ↔
       hT.uMap z * y * (hT.uMap z)⁻¹ ∈
@@ -155,7 +151,7 @@ theorem ggG5_centralizer_iff
         ((S.map ι₀ : Subgroup (ModGL (langTag t) GGL)) : Set (ModGL (langTag t) GGL)) := by
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) := ggG5_conj_injective (ht := ht) hT
   have hcc : ∀ g : C, hT.ggBetaHom z * MulAut.conj g * (hT.ggBetaHom z)⁻¹ =
-      MulAut.conj (hT.ggBetaHom z g) := fun g => g5_mulAut_conj_conj _ g
+      MulAut.conj (hT.ggBetaHom z g) := fun g => Fischer.mul_conj_mul_inv _ g
   have hbc : ∀ g : C, hT.ggBetaHom z * MulAut.conj g =
       MulAut.conj (hT.ggBetaHom z g) * hT.ggBetaHom z := by
     intro g

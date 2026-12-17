@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -12,7 +14,7 @@ variable {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
   {q : QuadraticForm K V}
 
 theorem polar_self_zero (q : QuadraticForm K V) (v : V) : polar q v v = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
 
 omit [CharP K 2] in
 theorem eichler_sub_self {a s w : V} (ha : q a = 0) (hw : polar q a w = 0)
@@ -210,12 +212,6 @@ theorem eichler_comm_left {a b c : V} (hb : polar q a b = 0) (hc : polar q a c =
     eichler q a b * eichler q a c = eichler q a c * eichler q a b := by
   rw [eichler_mul hb hc, eichler_mul hc hb, add_comm]
 
-omit [CharP K 2] in
-theorem eichler_apply_perp {a b x : V} (ha : q a = 0) (hb : polar q a b = 0)
-    (hx : polar q x a = 0) : eichler q a b x = x - polar q x b • a := by
-  rw [eichler_apply ha hb, hx]
-  simp
-
 theorem prod_subset_of_stable (hnd : ∀ u, (∀ v, polar q u v = 0) → u = 0) {u w : V}
     (hu : q u = 0) (hw : q w = 0) (huw : polar q u w = 0)
     (hind : LinearIndependent K ![u, w]) {D : AddSubgroup (V × V)}
@@ -250,7 +246,7 @@ theorem prod_subset_of_stable (hnd : ∀ u, (∀ v, polar q u v = 0) → u = 0) 
     intro c α β
     have hp : polar q (α • u + β • w) u = 0 := by
       rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_zero, hwu]; ring
-    rw [eichler_apply_perp hu (hE₁ c) hp, polar_smul_right_eq, polar_add_left,
+    rw [SeitzReduction.OmegaPilot.eichler_apply_of_polar_left hu (hE₁ c) hp, polar_smul_right_eq, polar_add_left,
       polar_smul_left_eq, polar_smul_left_eq, h21, h22]
     simp
   have key₂ : ∀ (c α β : K), eichler q w (c • f₁) (α • u + β • w) =
@@ -258,7 +254,7 @@ theorem prod_subset_of_stable (hnd : ∀ u, (∀ v, polar q u v = 0) → u = 0) 
     intro c α β
     have hp : polar q (α • u + β • w) w = 0 := by
       rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_zero, huw]; ring
-    rw [eichler_apply_perp hw (hE₂ c) hp, polar_smul_right_eq, polar_add_left,
+    rw [SeitzReduction.OmegaPilot.eichler_apply_of_polar_left hw (hE₂ c) hp, polar_smul_right_eq, polar_add_left,
       polar_smul_left_eq, polar_smul_left_eq, h11, h12]
     simp
   have hl₁ : ∀ a ∈ S, ∀ c : K, eichler q u (c • f₂) a ∈ S := fun a ha c => by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.AltStab
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.AltSylow
 public import CFSG.Quasithin.Background.FFC13D
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,23 +15,6 @@ open scoped commutatorElement
 namespace B69K
 
 open CFSG.Quasithin.B69
-
-theorem conj_inv_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {s : G}
-    (hs : ∀ v ∈ H, s * v * s⁻¹ ∈ H) : ∀ v ∈ H, s⁻¹ * v * s ∈ H := by
-  let f : H → H := fun v => ⟨s * v * s⁻¹, hs v v.2⟩
-  have hinj : Function.Injective f := by
-    intro a b h
-    have h1 : s * (a : G) * s⁻¹ = s * (b : G) * s⁻¹ := congrArg Subtype.val h
-    exact Subtype.ext (by simpa using h1)
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  intro v hv
-  obtain ⟨w, hw⟩ := hsurj ⟨v, hv⟩
-  have h1 : s * (w : G) * s⁻¹ = v := congrArg Subtype.val hw
-  have h2 : s⁻¹ * v * s = (w : G) := by
-    rw [← h1]
-    group
-  rw [h2]
-  exact w.2
 
 section Main
 
@@ -49,7 +33,7 @@ theorem mStructure_general {X T M A L : Subgroup (MulAut V)}
         (π'.comp (MulAut.conj ρ).toMonoidHom) := by
   have hLAX : L ⊔ A ≤ X := sup_le hL.1 hAX
   have hTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal hL.2.1 hmp.isSylow
+    QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.2.1 hmp.isSylow
   set φ : Equiv.Perm (Fin m) →* MulAut V := (L ⊔ A).subtype.comp π' with hφ
   have hφi : Function.Injective φ := fun a b h => hπ'i (Subtype.ext h)
   have hφmem : ∀ σ, φ σ ∈ L ⊔ A := fun σ => (π' σ).2
@@ -81,7 +65,7 @@ theorem mStructure_general {X T M A L : Subgroup (MulAut V)}
     exact hTL.2.2
   obtain ⟨p, hp, hpu⟩ := sylow_alt_unique_fixed hodd (by omega) hV₀A hV₀2 hV₀idx
   obtain ⟨s, hs, hsn⟩ := exists_odd_normalizing hodd (by omega) hV₀A hV₀2 hV₀idx
-  have hsn' : ∀ v ∈ V₀, s⁻¹ * v * s ∈ V₀ := conj_inv_mem hsn
+  have hsn' : ∀ v ∈ V₀, s⁻¹ * v * s ∈ V₀ := conj_inv_mem_of_conj_mem hsn
   have hsp : s p = p := by
     apply hpu
     intro v hv

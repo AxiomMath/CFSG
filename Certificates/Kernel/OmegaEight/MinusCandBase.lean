@@ -26,14 +26,14 @@ open CFSG.KC.O8 CFSG.EvenSmallLie.OmegaEight.Stage2 CFSG.EvenSmallLie.OmegaEight
     spanAll (MwLin a b).2.1 (MwLin a b).2.2.length candPM
 
 theorem tuples_wM : tuples wM = tuplesM := by
-  simp only [tuples, wM, decE_toList, mulK_eq, idK_eq, tuplesM]
+  simp only [tuples, wM, CFSG.KC.O8.decE_toList_proved, CFSG.KC.O8.mulK_eq_proved, idK_eq, tuplesM]
 
 theorem candP_eqM : (fun m => !(candFilter wM.c2E Minus.samples m) || repOK wM.cE Minus.reps m) =
     candPM := by
   have hsC : sortedK (decE EnCM.D EnCM.m).keys = true := (Enum.of_enumOK cE_okM).2.1
   have hs2 : sortedK (decE EnC2M.D EnC2M.m).keys = true := (Enum.of_enumOK c2E_okM).2.1
   funext m
-  simp only [candFilter, repOK, wM, fpowK_eq, mulK_eq, idK_eq,
-    memK_decE_eq hsC (by decide +kernel), memK_decE_eq hs2 (by decide +kernel), candPM]
+  simp only [candFilter, repOK, wM, fpowK_eq, CFSG.KC.O8.mulK_eq_proved, idK_eq,
+    CFSG.KC.O8.memK_decE_eq_proved hsC (by decide +kernel), CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel), candPM]
 
 end CertificateChecks.KernelO8

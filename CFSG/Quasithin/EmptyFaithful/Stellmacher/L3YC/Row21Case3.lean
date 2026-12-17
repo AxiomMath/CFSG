@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row21Sl2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -74,7 +75,7 @@ theorem natural_of_strong {N : Subgroup K} (hA : A36Strong N)
     have hnat' := hnat
     obtain ⟨e, ψ, hsurj, hker, -⟩ := hnat'
     have hidx : (CFSG.fittingSubgroup ↥N).index = p * (p ^ 2 - 1) := by
-      rw [← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, card_sl2]
+      rw [← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, card_sl2_zmod]
     rw [hFO, hO] at hidx
     have hp7 : p = 7 := by
       have hle : p ≤ 7 := by
@@ -90,7 +91,7 @@ theorem natural_of_strong {N : Subgroup K} (hA : A36Strong N)
     obtain ⟨e⟩ := h5
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     have h120 : (CFSG.fittingSubgroup ↥N).index = 120 := by
-      rw [Subgroup.index_eq_card, Nat.card_congr e.toEquiv, card_sl2]
+      rw [Subgroup.index_eq_card, Nat.card_congr e.toEquiv, card_sl2_zmod]
       norm_num
     rw [hFO, hO] at h120
     omega

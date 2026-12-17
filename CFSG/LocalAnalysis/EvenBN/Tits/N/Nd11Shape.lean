@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -105,10 +107,6 @@ private theorem nd11_pi_equiv {ι : Type} [Fintype ι] (n : ι → ℕ) (hn : �
       Multiplicative (ZMod 4) × Multiplicative (ZMod 4) :=
     { piFinTwoEquiv (fun _ => Multiplicative (ZMod 4)) with map_mul' := fun _ _ => rfl }
   exact ⟨e₁.trans (MulEquiv.prodCongr (e₂a.trans (e₂b.trans e₂c)) (e₃a.trans (e₃b.trans e₃c)))⟩
-
-private theorem nd11_eq_of_ne_one :
-    ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → a = b := by
-  decide
 
 theorem abelian_shape {Γ : Type*} [Group Γ] [Finite Γ] [IsMulCommutative Γ]
     (hcard : Nat.card Γ = 2 ^ 10) (S : Subgroup Γ) (hS4 : Nat.card S = 4)
@@ -204,7 +202,7 @@ theorem frattini_eq_squares {Γ : Type*} [Group Γ] [Finite Γ] [IsMulCommutativ
       intro y
       by_cases hy : y = 1
       · exact ⟨1, by rw [map_one, hy]⟩
-      · exact ⟨x, nd11_eq_of_ne_one _ _ hφx hy⟩
+      · exact ⟨x, eq_of_ne_one _ _ hφx hy⟩
     have hind : φ.ker.index = 2 := by
       rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top]
       simp

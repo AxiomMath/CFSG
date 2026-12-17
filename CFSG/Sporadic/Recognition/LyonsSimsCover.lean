@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage12.McLEndgame
 public import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.Sporadic.Recognition.LyonsSims
 
 open Subgroup Equiv Equiv.Perm CFSG.GH74.GLS CFSG.GH74.GLS.Stage12.McLRec
   CFSG.RankThree.PerfectCover
-
-theorem card_alternatingGroup_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
 
 section Cover
 

@@ -18,7 +18,7 @@ theorem exists_mul_of_gnFactor_of_ystar_eq_bot {X : Type} [Group X] [Finite X]
       ∃ b ∈ Subgroup.normalizer (T₂ : Set X) ⊓ M, x = a * b := by
   intro x hx
   obtain ⟨a, ha, y, hy, b, hb, hxy⟩ := hfac ⟨x, hx⟩
-  have hT₁T : T₁ ≤ T := hc.2.1.trans (C1GN.omegaOneCenterOf_le_self T)
+  have hT₁T : T₁ ≤ T := hc.2.1.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
   have hT₂T : T₂ ≤ T := hc.2.2.2.2.1.trans (C1GN.baum_le T)
   have hT₁M : T₁ ≤ M := hT₁T.trans hTM
   have hT₂M : T₂ ≤ M := hT₂T.trans hTM

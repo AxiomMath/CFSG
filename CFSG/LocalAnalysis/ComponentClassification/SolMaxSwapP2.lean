@@ -8,7 +8,6 @@ public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -30,8 +29,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallN
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -44,6 +41,12 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -53,49 +56,13 @@ open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
 
-theorem mem_of_mem_sup_odd_of_pow [Finite X] {U Y₀ : Subgroup X}
-    (hYU : Y₀ ≤ normalizer (U : Set X)) (hodd : Odd (Nat.card Y₀)) {y : X} (hy : y ∈ U ⊔ Y₀)
-    {k : ℕ} (hk : y ^ (2 ^ k) = 1) : y ∈ U := by
-  classical
-  set G : Subgroup X := U ⊔ Y₀ with hGdef
-  have hGN : G ≤ normalizer (U : Set X) := sup_le le_normalizer hYU
-  have : (U.subgroupOf G).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hGN
-  set N := U.subgroupOf G with hNdef
-  have hy' : y ∈ ((Y₀ ⊔ U : Subgroup X) : Set X) := by rw [sup_comm]; exact hy
-  rw [coe_mul_of_left_le_normalizer_right Y₀ U hYU] at hy'
-  obtain ⟨y₀, hy₀, u, hu, hyu⟩ := hy'
-  have hy₀G : y₀ ∈ G := mem_sup_right hy₀
-  have huG : u ∈ G := mem_sup_left hu
-  set π : ↥G →* ↥G ⧸ N := QuotientGroup.mk' N with hπdef
-  have hyG : (⟨y, hy⟩ : ↥G) = ⟨y₀, hy₀G⟩ * ⟨u, huG⟩ := Subtype.ext hyu.symm
-  have hu1 : π ⟨u, huG⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr (by rw [mem_subgroupOf]; exact hu)
-  have himg : π ⟨y, hy⟩ = π ⟨y₀, hy₀G⟩ := by rw [hyG, map_mul, hu1, mul_one]
-  have h1 : orderOf (π ⟨y, hy⟩) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← map_pow]
-    have : (⟨y, hy⟩ : ↥G) ^ (2 ^ k) = 1 := Subtype.ext (by simpa using hk)
-    rw [this, map_one]
-  have h2 : orderOf (π ⟨y, hy⟩) ∣ Nat.card Y₀ := by
-    rw [himg]
-    refine (orderOf_map_dvd π _).trans ?_
-    rw [Subgroup.orderOf_mk]
-    have := orderOf_dvd_natCard (⟨y₀, hy₀⟩ : ↥Y₀)
-    rwa [Subgroup.orderOf_mk] at this
-  have h3 : orderOf (π ⟨y, hy⟩) = 1 := by
-    have hcop : Nat.Coprime (2 ^ k) (Nat.card Y₀) :=
-      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-    exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
-  rw [orderOf_eq_one_iff, hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    mem_subgroupOf] at h3
-  exact h3
-
 theorem oPrimeResidualOf_sup_odd [Finite X] {U Y₀ : Subgroup X}
     (hYU : Y₀ ≤ normalizer (U : Set X)) (hodd : Odd (Nat.card Y₀)) :
     GH74.GLS.oPrimeResidualOf 2 (U ⊔ Y₀) = GH74.GLS.oPrimeResidualOf 2 U := by
   rw [Sol78.oPrimeResidualOf_eq_closure, Sol78.oPrimeResidualOf_eq_closure]
   apply le_antisymm
   · refine closure_mono fun y ⟨hy, k, hk⟩ => ⟨mem_of_mem_sup_odd_of_pow hYU hodd hy hk, k, hk⟩
-  · exact closure_mono fun y ⟨hy, k, hk⟩ => ⟨mem_sup_left hy, k, hk⟩
+  · exact closure_mono fun y ⟨hy, k, hk⟩ => ⟨Subgroup.mem_sup_left hy, k, hk⟩
 
 theorem inf_centralizer_eq_fixedLayer_sup [Finite X] {M T : Subgroup X}
     (hMq : IsQuasisimple (↥M ⧸ pPrimeCore 2 ↥M)) (hTM : T ≤ UnbalancedLayer.coreActionKernel M)
@@ -117,13 +84,13 @@ theorem inf_centralizer_eq_fixedLayer_sup [Finite X] {M T : Subgroup X}
       have hb' : b = a⁻¹ * (a * b) := by group
       rw [hb']
       exact mul_mem (inv_mem (hMTle ha).2) hx.2
-    exact mul_mem (mem_sup_left ha) (mem_sup_right ⟨hb, hbC⟩)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ⟨hb, hbC⟩)
   · exact sup_le hMTle (inf_le_inf_right _ (map_subtype_le _))
 
 theorem core_inf_centralizer_le_normalizer_fixedLayer [Finite X] {M T : Subgroup X} :
     (pPrimeCore 2 ↥M).map M.subtype ⊓ centralizer (T : Set X) ≤
       normalizer ((GSLit.fixedLayer M T : Subgroup X) : Set X) := fun g hg =>
-  Sol78.le_normalizer_map_subtype (pLayer ↥(M ⊓ centralizer (T : Set X)) 2)
+  LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pLayer ↥(M ⊓ centralizer (T : Set X)) 2)
     (⟨map_subtype_le _ hg.1, hg.2⟩ : g ∈ M ⊓ centralizer (T : Set X))
 
 theorem odd_card_core_inf {M Y : Subgroup X} [Finite X] :
@@ -156,7 +123,7 @@ theorem isSolomonMember_of_fixedLayer [Finite X] {M T : Subgroup X} (hperf : ⁅
   have hMC : M ⊓ C = MT ⊔ (OM ⊓ C) := inf_centralizer_eq_fixedLayer_sup hMq hTM hT2
   set OC := FooteLit.oddCoreIn C with hOCdef
   have hY₀N : OM ⊓ C ≤ normalizer ((OC ⊔ MT : Subgroup X) : Set X) := fun g hg =>
-    sup_mem_normalizer (Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥C) hg.2)
+    mem_normalizer_sup_of_mem (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥C) hg.2)
       (core_inf_centralizer_le_normalizer_fixedLayer hg)
   have hY₀odd : Odd (Nat.card (OM ⊓ C : Subgroup X)) := odd_card_core_inf
   have heq : OC ⊔ (M ⊓ C) = (OC ⊔ MT) ⊔ (OM ⊓ C) := by rw [hMC, sup_assoc]
@@ -175,12 +142,12 @@ theorem oddCore_le_of_four_centralizer_le [Finite X] {H F : Subgroup X} {r : X}
   set Or := (pPrimeCore 2 ↥(centralizer ({r} : Set X))).map (centralizer ({r} : Set X)).subtype
     with hOrdef
   have hFO : F ≤ normalizer (Or : Set X) :=
-    hFr.trans (Sol78.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({r} : Set X))))
+    hFr.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({r} : Set X))))
   have hodd : Odd (Nat.card Or) := by
     rw [hOrdef, Subgroup.card_map_of_injective (centralizer ({r} : Set X)).subtype_injective]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   obtain ⟨hF4, hFsq⟩ := card_sq_of_klein hFk
-  have : IsKleinFour ↥F := isKleinFour_of_card hF4 fun g => Subtype.ext (by
+  have : IsKleinFour ↥F := isKleinFour_of_card_four' hF4 fun g => Subtype.ext (by
     rw [← sq]; exact hFsq g g.2)
   obtain ⟨a₁, a₂, a₃, h₁, h₂, h₃, h₁₁, h₂₁, h₃₁, h₁₂, h₁₃, h₂₃⟩ := exists_three_of_klein hFk
   have hprod := ABGLocalTools.four_group_odd_eq_mul_centralizers hodd hFO h₁ h₂ h₃ h₁₁ h₂₁ h₃₁
@@ -213,7 +180,7 @@ theorem exists_perm_compat_of_swap {M : Subgroup X}
   have hJN := le_normalizer_of_swap (hCH (mem_centralizer_singleton_iff.mpr rfl)) hMH hMpc hne hJM
   have hJK := S.not_le_coreActionKernel_of_swap hCH hMH hMpc hne hJM θ
   have hperf : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent S.pair.1.2.1 S.pair.1.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn S.pair.1.2.1 S.pair.1.2.2.1
   have hQ : Nat.card (alternatingGroup (Fin n)) ≤ n.factorial / 2 := by
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
     rw [nat_card_alternatingGroup, Nat.card_fin]
@@ -425,7 +392,7 @@ theorem fixedLayerComponent_holds : FixedLayerComponent := by
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc).2.2
   have hMsub : (M.subgroupOf (Hn E)).IsSubnormal := hs.pc.choose_spec.2.1
   have hCr : centralizer ((zpowers r : Subgroup X) : Set X) = centralizer ({r} : Set X) :=
-    centralizer_zpowers_eq' r
+    centralizer_zpowers' r
   have hMrpc := GSLit.fixedLayer_isPComponent hs.le hMsub (zpowers_le.mpr hrH)
     (zpowers_le.mpr hrK) hR2 hMq
   rw [hCr] at hMrpc
@@ -444,7 +411,7 @@ theorem fixedLayerComponent_holds : FixedLayerComponent := by
   have hArY : fixA M e₀ r ≤ (N₁ ⊔ conjBy N₁ e₀) ⊓ centralizer ({e₀} : Set X) := by
     refine le_inf (hArN.trans le_sup_left) ?_
     have h1 := (hArle.trans inf_le_left).trans (hAle.trans inf_le_right)
-    rwa [centralizer_zpowers_eq'] at h1
+    rwa [centralizer_zpowers'] at h1
   obtain ⟨-, hArres, hArq⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ hArY).mp hP.layer
   have hArMC : fixA M e₀ r ≤ M ⊓ centralizer ((zpowers r : Subgroup X) : Set X) :=
@@ -452,7 +419,7 @@ theorem fixedLayerComponent_holds : FixedLayerComponent := by
   have hArMr : fixA M e₀ r ≤ GSLit.fixedLayer M (zpowers r) :=
     le_fixedLayer_of_primeResidual hMq (zpowers_le.mpr hrK) hR2 hArMC hArres
   have hArperf : ⁅fixA M e₀ r, fixA M e₀ r⁆ = fixA M e₀ r :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hArY hP.layer
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hArY hP.layer
   have hArnt : Nontrivial (↥(fixA M e₀ r) ⧸ pPrimeCore 2 ↥(fixA M e₀ r)) :=
     LocalCores.isQuasisimple_nontrivial hArq
   have heq : N₁ = GSLit.fixedLayer M (zpowers r) :=
@@ -490,10 +457,10 @@ theorem assembly_holds : Assembly := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, hMq⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc
-  have hperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hs.le hs.pc
+  have hperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hs.le hs.pc
   refine hMF X M (zpowers r) hperf hMq (fun h => hd.r1 (zpowers_eq_bot.mp h)) hR2
     (zpowers_le.mpr (hMtK hd.rM)) ?_
-  rwa [centralizer_zpowers_eq' r]
+  rwa [centralizer_zpowers' r]
 
 @[expose] def SwapMemberResidue : Prop :=
   ∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X] (t : X) (J : Subgroup X) (n : ℕ)
@@ -527,3 +494,47 @@ theorem signalizerSwapMemberNarrowInput_of_steps (hA : ClaimA) (hDE : DataExist)
 end SwapP2
 
 end CFSG.ComponentClassification.SolMax
+
+end
+
+namespace CFSG.ComponentClassification.SolMax.SwapP2
+open CFSG
+open Subgroup
+open Equiv
+variable {X : Type} [Group X]
+
+public theorem isSolomonMember_of_pump [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
+    {e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)} {E : Subgroup X} {D : Finset (Fin n)}
+    {M : Subgroup X} {e₀ : X} {F : Subgroup X} {DF : Finset (Fin n)} {r : X} {N₁ : Subgroup X}
+    (hs : Setting t J n e E D M) (hd : Data t J n e E D M e₀ F DF r)
+    (he₀H : centralizer ({e₀} : Set X) ≤ Hn E) (hP : PumpData M e₀ r N₁)
+    (hfix : conjBy N₁ e₀ = N₁) (hN₁H : N₁ ≤ Hn E) : FooteLit.IsSolomonMember M := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hMr := fixedLayerComponent_holds X t J n e E D M hs e₀ F DF r hd he₀H N₁ hP hfix hN₁H
+  have htH : t ∈ Hn E := hs.cent (mem_centralizer_singleton_iff.mpr rfl)
+  obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hs.le hs.pc htH
+  have hMtK : conjBy M t ≤ UnbalancedLayer.coreActionKernel M :=
+    GSThmB.B5a.le_coreActionKernel_of_ne hs.le hMtH hs.pc hMtpc (Ne.symm hs.swap)
+  have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
+  have hR2 : IsPGroup 2 (zpowers r) :=
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2, pow_one])
+  obtain ⟨-, -, hMq⟩ :=
+    (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc
+  have hperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hs.le hs.pc
+  refine memberOfFixedLayer_holds X M (zpowers r) hperf hMq
+    (fun h => hd.r1 (zpowers_eq_bot.mp h)) hR2 (zpowers_le.mpr (hMtK hd.rM)) ?_
+  rwa [centralizer_zpowers' r]
+
+end CFSG.ComponentClassification.SolMax.SwapP2
+
+namespace CFSG.ComponentClassification.SolMax.SwapP2
+open CFSG
+open Subgroup
+variable {X : Type} [Group X]
+
+public theorem ya_fixA_le (M : Subgroup X) (e₀ r : X) : fixA M e₀ r ≤ M :=
+  ((GSLit.fixedLayer_le_inf _ (zpowers r)).trans inf_le_left).trans
+    ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
+
+end CFSG.ComponentClassification.SolMax.SwapP2

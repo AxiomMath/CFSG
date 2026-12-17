@@ -25,7 +25,7 @@ theorem exists_mem_normalizer_conj_ne (hT : IsWC T) (hTR : T ≤ R) (hLT : L ≤
   have hPV : (L.subgroupOf R).map (jMap ↥R) ≤ (T.subgroupOf R).map (jMap ↥R) :=
     Subgroup.map_mono fun z hz => Subgroup.mem_subgroupOf.2 (hLT (Subgroup.mem_subgroupOf.1 hz))
   obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 h1
-  obtain ⟨y, hyV, hyP⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hPV h2)
+  obtain ⟨y, hyV, hyP⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hPV h2)
   have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hy1 : y ≠ 1 := fun h => hyP (h ▸ Subgroup.one_mem _)
   obtain ⟨k, hk, hkxy⟩ := htrans x (hPV hx) hx1' y hyV hy1

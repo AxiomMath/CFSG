@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.B.Fischer.HexadCode
 public import CFSG.Monster.B.TwoA.Fischer.CliqueM22Design
 public import CFSG.Monster.B.TwoA.Fischer.SplitAffine
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -103,7 +105,7 @@ theorem E₀_le_map_cliqueCode
       rw [support_indicWord, hT, Finset.mem_filter, Equiv.apply_symm_apply]
       exact ⟨Finset.mem_univ _, hi⟩
     simp only [hi, ↓reduceIte]
-    exact zmod_two_eq_one _ (Finsupp.mem_support_iff.1 hm)
+    exact zmod2_eq_one _ (Finsupp.mem_support_iff.1 hm)
   · have hm : η.symm i ∉ (indicWord T).support := by
       rw [support_indicWord, hT, Finset.mem_filter, Equiv.apply_symm_apply]
       exact fun h => hi h.2
@@ -122,7 +124,7 @@ theorem map_cliqueCode_eq_K₀
   obtain ⟨x, rfl⟩ := θ.surjective g
   obtain ⟨f, rfl⟩ := QuotientGroup.mk_surjective x
   rintro _ ⟨w, hw, rfl⟩
-  rw [Submodule.mem_comap, LinearEquiv.coe_coe, rho₀_apply,
+  rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, rho₀_apply,
     ← cliqueCoordEquiv_mapDomain η (σ := setStabPerm act lab Y C f)
     (τ := psiX (θ f)) (fun z => Subtype.ext (hθ f z)) w]
   exact ⟨_, mapDomain_mem_cliqueCode hS.lab_act (fun x hx => (f.2.2 x).2 hx) _ (fun _ => rfl) hw,
@@ -179,7 +181,7 @@ theorem eq_cliqueModuleEquiv (hK : (cliqueCode lab C).map (cliqueCoordEquiv η).
     (hψ : ∀ z : C, ψ (Additive.ofMul (cliqueGen z)) = K₀.mkQ (e (η z))) :
     ψ = (cliqueModuleEquiv lab hK).toLinearMap := LinearMap.ext fun x => by
   obtain ⟨w, rfl⟩ := cliqueLabelMap_surjective (lab := lab) x
-  rw [comp_cliqueLabelMap_eq hψ, LinearEquiv.coe_coe, cliqueModuleEquiv_cliqueLabelMap]
+  rw [comp_cliqueLabelMap_eq hψ, LinearEquiv.coe_toLinearMap, cliqueModuleEquiv_cliqueLabelMap]
 
 end Module
 

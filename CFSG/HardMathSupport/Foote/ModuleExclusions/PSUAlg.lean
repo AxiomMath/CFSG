@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -191,10 +192,6 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] (fb : K 
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem adj_add (N P : Matrix ι ι K) : ((N + P).map fb)ᵀ = (N.map fb)ᵀ + (P.map fb)ᵀ := by
-  ext i j; simp
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem adj_smul (c : K) (N : Matrix ι ι K) : ((c • N).map fb)ᵀ = fb c • (N.map fb)ᵀ := by
   ext i j; simp
 
 omit [Fintype ι] in
@@ -408,54 +405,7 @@ section Finite
 
 variable {K : Type} [Field K]
 
-theorem unitary_of_mem_statedSU (fb : K →+* K) {n q : ℕ} (hfbq : ∀ x : K, fb x = x ^ q)
-    {A : GL (Fin n) K} (hA : A ∈ StatedSU n q K) :
-    (((A : Matrix (Fin n) (Fin n) K).map fb)ᵀ * (A : Matrix (Fin n) (Fin n) K) = 1) ∧
-      (A : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have e : (fun x : K => x ^ q) = ⇑fb := funext fun x => (hfbq x).symm
-  induction hA using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨h1, h2⟩ := hx
-    rw [e] at h2
-    exact ⟨h2, h1⟩
-  | one => simp
-  | mul x y _ _ hx hy =>
-    refine ⟨?_, by simp [Matrix.det_mul, hx.2, hy.2]⟩
-    rw [Units.val_mul, Matrix.map_mul, Matrix.transpose_mul]
-    calc ((y : Matrix (Fin n) (Fin n) K).map fb)ᵀ * ((x : Matrix (Fin n) (Fin n) K).map fb)ᵀ *
-        (↑x * ↑y) = ((y : Matrix (Fin n) (Fin n) K).map fb)ᵀ *
-          (((x : Matrix (Fin n) (Fin n) K).map fb)ᵀ * ↑x) * ↑y := by simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [hx.1, Matrix.mul_one, hy.1]
-  | inv x _ hx =>
-    refine ⟨?_, by simp [Matrix.coe_units_inv, Matrix.det_nonsing_inv, hx.2]⟩
-    set B : Matrix (Fin n) (Fin n) K := ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hB
-    have h1 : (↑x : Matrix (Fin n) (Fin n) K) * B = 1 := Units.mul_inv x
-    calc (B.map fb)ᵀ * B = (B.map fb)ᵀ * (((x : Matrix (Fin n) (Fin n) K).map fb)ᵀ * ↑x) * B := by
-          rw [hx.1, Matrix.mul_one]
-      _ = (((x : Matrix (Fin n) (Fin n) K) * B).map fb)ᵀ * (↑x * B) := by
-          simp only [Matrix.map_mul, Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [h1]; simp
-
 variable [Finite K]
-
-theorem exists_not_fixed {q : ℕ} (hq : 1 < q) (hK : Nat.card K = q ^ 2) : ∃ s : K, s ^ q ≠ s := by
-  by_contra h
-  push Not at h
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hord : orderOf g = q ^ 2 - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hK]
-  have h5 : g ^ q = g := Units.ext (h g)
-  have h4 : g ^ (q - 1) = 1 := by
-    have : g * g ^ (q - 1) = g * 1 := by
-      rw [← pow_succ', Nat.sub_add_cancel (by omega), h5, mul_one]
-    exact mul_left_cancel this
-  have hd := orderOf_dvd_of_pow_eq_one h4
-  rw [hord] at hd
-  have := Nat.le_of_dvd (by omega) hd
-  have h3 : q ^ 2 = q * q := sq q
-  have h6 : q * q ≥ 2 * q := Nat.mul_le_mul_right q hq
-  omega
 
 theorem exists_pow_succ_eq {q : ℕ} (hq : 1 < q) (hK : Nat.card K = q ^ 2) {γ : K} (hγ : γ ≠ 0)
     (hγq : γ ^ q = γ) : ∃ s : K, s ^ (q + 1) = γ := by

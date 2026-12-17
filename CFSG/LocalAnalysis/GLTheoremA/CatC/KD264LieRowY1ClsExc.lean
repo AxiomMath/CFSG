@@ -48,7 +48,7 @@ theorem KD264Y1ClsExc_holds :
       · exact (hk2 (by simp [k2Lie, hq8])).elim
       · have h3 : 3 ≠ q.p := fun h => hp h.symm
         have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group) ≤ 2 :=
-          pRank_three_top_le_two_of_rankLE2 (CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.rankLE2_three_cat_G2
+          HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.open_pRank_top_le_two_of_rankLE2 (CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.rankLE2_three_cat_G2
             q hv h3)
         omega
   | twistedE6 q =>
@@ -60,7 +60,7 @@ theorem KD264Y1ClsExc_holds :
     · exact (hns (isChevSimple_three_of_char ⟨.trialityD4 q, hv⟩
         (by simpa [TauCeti.LieTypeIndex.characteristic_trialityD4] using hp))).elim
     · have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (TauCeti.CFSGIndex.lie ⟨.trialityD4 q, hv⟩).Group) ≤ 2 :=
-        pRank_three_top_le_two_of_rankLE2
+        HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.open_pRank_top_le_two_of_rankLE2
           (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_trialityD4 q hv hp)
       omega
   | suzuki m =>
@@ -76,7 +76,7 @@ theorem KD264Y1ClsExc_holds :
     exact (hns (isChevSimple_three_of_char ⟨.reeG2 m, hv⟩ (by simp))).elim
   | reeF4 m =>
     have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (TauCeti.CFSGIndex.lie ⟨.reeF4 m, hv⟩).Group) ≤ 2 :=
-      pRank_three_top_le_two_of_rankLE2
+      HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.open_pRank_top_le_two_of_rankLE2
         (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_reeF4 hv)
     omega
   | tits => exact (hk2 (by simp [k2Lie])).elim

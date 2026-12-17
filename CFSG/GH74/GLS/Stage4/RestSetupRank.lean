@@ -8,12 +8,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest
 
 open Subgroup CFSG
 
-theorem isElementaryAbelian_bot' {G : Type*} [Group G] : IsElementaryAbelian 2 ↥(⊥ : Subgroup G) := by
-  refine { toIsMulCommutative := inferInstance, exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_of_forall_pow_eq_one fun g => ?_
-  have : g = 1 := Subsingleton.elim _ _
-  rw [this, one_pow]
-
 theorem exists_elementary_succ {G : Type*} [Group G] [Finite G] {E : Subgroup G} {k : ℕ}
     (hE : IsElementaryAbelian 2 ↥E) (hk : Nat.card E = 2 ^ k) {x : G} (hx : x * x = 1)
     (hcent : ∀ e ∈ E, e * x = x * e) (hxE : x ∉ E) :
@@ -204,7 +198,7 @@ theorem four_le_pRank_of_Q8 {G : Type} [Group G] [Finite G] {K₁ K₂ : Subgrou
         _ = (p * x₁) * a := by group
         _ = (x₁ * p) * a := by rw [hpc]
         _ = x₁ * (p * a) := by group
-  obtain ⟨E₁, hE₁, hc₁, -, haE₁, hd₁⟩ := exists_elementary_succ (isElementaryAbelian_bot' (G := G))
+  obtain ⟨E₁, hE₁, hc₁, -, haE₁, hd₁⟩ := exists_elementary_succ (RankThree.FFModules.isElementaryAbelian_bot (G := G))
     (by simp : Nat.card (⊥ : Subgroup G) = 2 ^ 0) haa
     (fun e he => by rw [Subgroup.mem_bot.1 he]; simp) (fun h => ha1 (Subgroup.mem_bot.1 h))
   have hE₁mem : ∀ g ∈ E₁, g = 1 ∨ g = a := by

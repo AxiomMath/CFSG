@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQBlockTwoPrimeConfine
 public import CFSG.Quasithin.SteinbergCCSylowNormalizerBootstrap
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Transport
 public import CFSG.CharacterTheory.Wreathed.TwoCommutingComponentCoverConjugation
+import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -47,7 +49,7 @@ theorem isOddResidualWitness_subgroupOf {L X : Subgroup G} {p : ℕ} [Fact p.Pri
   have hp : p.Prime := Fact.out
   have hXL : X ≤ L := hXR.trans (Subgroup.map_subtype_le _)
   have hLX : L ≤ normalizer (X : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (X.subgroupOf L)
     rw [map_subgroupOf_eq_of_le hXL] at h1
     exact Subgroup.le_normalizer.trans h1
@@ -58,7 +60,7 @@ theorem isOddResidualWitness_subgroupOf {L X : Subgroup G} {p : ℕ} [Fact p.Pri
   refine ⟨hXc, ?_, CFSG.QuasithinUnique.Setup.Campbell.NoPQuotient.of_surjective
     e₁.symm.toMonoidHom e₁.symm.surjective hX2, IsPGroup.of_equiv hXp e₂.symm,
     (Monoid.exponent_eq_of_mulEquiv e₂).trans hexp,
-    (CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv e₂ p).trans hrank,
+    (pRank_congr_of_mulEquiv e₂ p).trans hrank,
     (Nat.card_congr Θ.toEquiv).trans hW, ?_, ?_⟩
   · intro x hx
     obtain ⟨r, hr, hrx⟩ := hXR hx
@@ -93,7 +95,7 @@ theorem IsOddResidualWitness.map_mulEquiv {L₁ L₂ : Type*} [Group L₁] [Fini
     [Finite L₂] {p : ℕ} [Fact p.Prime] {X : Subgroup L₁} (hX : IsOddResidualWitness p X)
     (φ : L₁ ≃* L₂) : IsOddResidualWitness p (X.map φ.toMonoidHom) := by
   have := hX.characteristic
-  have hc : (X.map φ.toMonoidHom).Characteristic := characteristic_map_mulEquiv φ hX.characteristic
+  have hc : (X.map φ.toMonoidHom).Characteristic := characteristic_map_equiv φ hX.characteristic
   let e₁ : X ≃* X.map φ.toMonoidHom := X.equivMapOfInjective φ.toMonoidHom φ.injective
   let e₂ : X ⧸ CFSG.pCore 2 X ≃* X.map φ.toMonoidHom ⧸ CFSG.pCore 2 (X.map φ.toMonoidHom) :=
     QuotientGroup.congr _ _ e₁ (CFSG.pCore_map_iso 2 e₁)
@@ -116,7 +118,7 @@ theorem IsOddResidualWitness.map_mulEquiv {L₁ L₂ : Type*} [Group L₁] [Fini
   refine ⟨hc, ?_, CFSG.QuasithinUnique.Setup.Campbell.NoPQuotient.of_surjective e₁.toMonoidHom
     e₁.surjective hX.noTwoQuotient, hX.isPGroup.of_equiv e₂,
     (Monoid.exponent_eq_of_mulEquiv e₂.symm).trans hX.exponent,
-    (CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv e₂.symm p).trans hX.pRank,
+    (pRank_congr_of_mulEquiv e₂.symm p).trans hX.pRank,
     (Nat.card_congr Θ.toEquiv).symm.trans hX.card_W, ?_, ?_⟩
   · rw [← CFSG.LieType.SteinbergBR.solvableRadical_map_equiv φ]
     exact Subgroup.map_mono hX.le_rad
@@ -145,17 +147,6 @@ open CFSG.Quasithin.SteinbergCC (normalizerFrattiniConj)
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isMaximalTwoLocal_iff_maxTwoLocal {M : Subgroup G} :
-    CFSG.IsMaximalTwoLocal M ↔ quasithinIsMaxTwoLocal M := by
-  constructor
-  · rintro ⟨hM, hmax⟩
-    refine ⟨hM, fun H hH hMH => ?_⟩
-    by_contra hne
-    exact hmax H (lt_of_le_of_ne hMH (Ne.symm hne)) hH
-  · rintro ⟨hM, hmax⟩
-    exact ⟨hM, fun H hMH hH => hMH.ne (hmax H hH hMH.le).symm⟩
 
 theorem maximalTwoLocalsContaining_join_of_qtnq {T L M : Subgroup G} (h : QTNQ T L M) :
     CFSG.maximalTwoLocalsContaining ((L ⊔ T : Subgroup G) : Set G) = {M} := by
@@ -210,7 +201,7 @@ theorem characteristic_map_subtype_subgroupOf {B : Subgroup G} {R C : Subgroup B
       rw [h2]
       exact hc
   rw [← hmap]
-  exact characteristic_map_mulEquiv ψR hCc
+  exact characteristic_map_equiv ψR hCc
 
 theorem confine_of_two_primes (h39 : SQTKCLayerPerfectResidual)
     (h2 : StmtQuasisimpleAmbientOneRankTwoPrime)
@@ -252,7 +243,7 @@ theorem confine_of_two_primes (h39 : SQTKCLayerPerfectResidual)
     QuotientGroup.congr _ _ φ (CFSG.pCore_map_iso 2 φ)
   have hqF' : q ∈ (Nat.card (CFSG.fittingSubgroup
       (L.subgroupOf (L ⊔ T) ⧸ CFSG.pCore 2 (L.subgroupOf (L ⊔ T))))).primeFactors := by
-    rw [← CFSG.SignalizerFunctorTheorem.McBride.fittingSubgroup_map_equiv ψ,
+    rw [← WholeGroup.fittingSubgroup_map_mulEquiv ψ,
       Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective]
     exact hqF
   obtain ⟨⟨A, hA12, hXA, hXqA⟩, hconfine⟩ :=
@@ -297,7 +288,7 @@ theorem confine_of_two_primes (h39 : SQTKCLayerPerfectResidual)
     have hc := characteristic_map_subtype_subgroupOf hCc
     rw [hRG] at hc
     have hCG : C.map (L ⊔ T).subtype ≤ pCoreOf 2 (X ⊔ T) := (Subgroup.map_mono hCR).trans hRG.le
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       ((C.map (L ⊔ T).subtype).subgroupOf (pCoreOf 2 (X ⊔ T)))
     rw [map_subgroupOf_eq_of_le hCG] at h1
     exact h1.trans (hNC.trans hNX.le)
@@ -340,7 +331,7 @@ theorem original_radical_normalizer_and_core_control_before_same_witness_singlet
   have hML : M ≤ normalizer (L : Set G) := h.eq_normalizer.le
   have hTL : T ≤ normalizer (L : Set G) := hTM.trans hML
   have hMX : M ≤ normalizer (X : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (X.subgroupOf L)
     rw [map_subgroupOf_eq_of_le hXL] at h1
     exact hML.trans h1
@@ -350,7 +341,7 @@ theorem original_radical_normalizer_and_core_control_before_same_witness_singlet
     have hQ2 : IsPGroup 2 ((CFSG.pCore 2 X).map X.subtype) := CFSG.pCore_isPGroup.map _
     have hXQ : normalizer (X : Set G) ≤ normalizer (((CFSG.pCore 2 X).map X.subtype :
         Subgroup G) : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 X)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 X)
     have heq := h.max_two_local.2 _ ⟨_, hQ1, hQ2, rfl⟩ (hMX.trans hXQ)
     exact le_antisymm (hXQ.trans heq.le) hMX
   have hXw : IsOddResidualWitness p (X.subgroupOf L) :=

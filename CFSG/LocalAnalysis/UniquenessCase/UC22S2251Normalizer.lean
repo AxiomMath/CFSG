@@ -7,6 +7,8 @@ import CFSG.Quasithin.Background.BlueprintB2Bridge
 import CFSG.Quasithin.Background.G2
 import CFSG.RankThree.PartOne.S11c.Simple168
 import CFSG.RankThree.FFModules.RepMulAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -81,10 +83,10 @@ theorem normalizer_mbarImage_jOf (D : Data G) :
   refine normalizer_mbarImage_eq (P22x.uc22p22xf_hV D) D.sylowM
     (uc22p22e_jOf_le_self D.T) ?_ ?_
   · intro t ht
-    exact CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+    exact mem_normalizer_of_forall
       (uc22p22e_normalizes_jOf_T D t ht)
   · intro R hJR hRT g hg
-    exact CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+    exact mem_normalizer_of_forall
       (uc22p22e_conj_jOf fun x hx => hRT ((mem_normalizer_iff.1 hg x).1 (hJR hx)))
 
 theorem normalizer_mbarImage_proofS (D : Data G) :
@@ -127,7 +129,7 @@ theorem inf_centralizer_proofN_eq_bot (D : Data G) :
     exact centralizer_le_normalizer _
   have hXK : X ≤ normalizer (K : Set G) := by
     have hXE : X ≤ normalizer (proofE D : Set G) := fun x hx =>
-      CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+      mem_normalizer_of_forall
         (uc22p22e_conj_omegaZJ (fun y hy => (mem_normalizer_iff.1 hx.2 y).1 hy)
           (fun y hy => by simpa using (mem_normalizer_iff.1 (inv_mem hx.2) y).1 hy))
     exact (le_inf le_normalizer (hXE.trans
@@ -140,7 +142,7 @@ theorem inf_centralizer_proofN_eq_bot (D : Data G) :
     apply (normal_subgroupOf_iff_le_normalizer inf_le_right).2
     exact (le_inf (hDX.trans hXKb) le_normalizer).trans inf_normalizer_le_normalizer_inf
   have hI2 : IsPGroup 2 ↥(Kb ⊓ Db) := by
-    apply CFSG.Quasithin.isPGroup_two_of_odd_orderOf_eq_one
+    apply isPGroup_two_of_forall_odd
     intro a ha haodd
     obtain ⟨Umod, _, _, _, e, ρ, hc⟩ :=
       uc22br4_exists_conjModule D.M D.U hV (P22x.uc22p22xf_hel D)
@@ -190,7 +192,7 @@ theorem inf_centralizer_proofN_eq_bot (D : Data G) :
     have hc : CFSG.pCore 2 ↥(Kb ⊓ Db) = ⊤ := by
       apply top_le_iff.1
       exact le_sSup ⟨Subgroup.normal_top, hI2.to_subgroup ⊤⟩
-    have h := uc22br4_map_pCore_le_pCore_of_isSubnormal 2 hI
+    have h := GH74.GLS.Balance.SolvComp.map_pCore_le_pCore_of_isSubnormal 2 hI
     simpa only [hc, Subgroup.map_top, Subgroup.range_subtype] using h
   have hred : CFSG.pCore 2 (MBar D.M D.U) = ⊥ := by
     apply (uc22br4_pCore_bot_iff _ _ hV).2
@@ -198,7 +200,7 @@ theorem inf_centralizer_proofN_eq_bot (D : Data G) :
       (show D.Z ≤ centralizer (D.T : Set G) from by
         intro z hz
         exact mem_centralizer_iff.2
-          ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz).2.1))
+          ((CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hz).2.1))
   exact le_bot_iff.1 (hle.trans hred.le)
 
 theorem centralizer_proofN_le_mbarImage_normalizer (D : Data G) :
@@ -221,7 +223,7 @@ theorem centralizer_proofN_le_mbarImage_normalizer (D : Data G) :
     exact centralizer_le_normalizer _
   have hXK : X ≤ normalizer (K : Set G) := by
     have hXE : X ≤ normalizer (proofE D : Set G) := fun x hx =>
-      CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+      mem_normalizer_of_forall
         (uc22p22e_conj_omegaZJ (fun y hy => (mem_normalizer_iff.1 hx.2 y).1 hy)
           (fun y hy => by simpa using (mem_normalizer_iff.1 (inv_mem hx.2) y).1 hy))
     exact (le_inf le_normalizer (hXE.trans
@@ -248,7 +250,7 @@ theorem centralizer_proofN_le_mbarImage_normalizer (D : Data G) :
       exact mul_inv_eq_iff_eq_mul.1 h
     exact hcomm.symm
   have hSK : proofS D ≤ K := fun s hs => ⟨⟨D.sylowM.le hs.1,
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+    mem_normalizer_of_forall
       (uc22p22e_normalizes_jOf_T D s hs.1)⟩, hs.2⟩
   refine (hc.trans (Subgroup.centralizer_le (P22x.mbarImage_mono _ _ hSK))).trans ?_
   rw [← normalizer_mbarImage_proofS D]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B69SL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,11 +41,11 @@ theorem exists_twist_element {V : Type} [CommGroup V] [Finite V] {X T M L : Subg
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem htN) ⟨x, hLX hx⟩).mp hx'
     exact this
   have htV : (t : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
-    mem_normalizer_of_forall_mem ht ht'
-  obtain ⟨thb, hthb⟩ := exists_aut_of_ker_eq π₀ hπ₀ (indAut L (t : MulAut V)) (by
+    r5e_mem_normalizer_of_conj ht ht'
+  obtain ⟨thb, hthb⟩ := exists_induced_aut π₀ hπ₀ (indAut L (t : MulAut V)) (by
     intro l
     rw [← MonoidHom.mem_ker, ← MonoidHom.mem_ker, hker₀]
-    exact mem_center_map_iff _ l)
+    exact mulAut_mem_center_iff _ l)
   have hind : ∀ l l' : ↥L, (l' : MulAut V) = (t : MulAut V) * l * (t : MulAut V)⁻¹ →
       indAut L (t : MulAut V) l = l' := by
     intro l l' hl'

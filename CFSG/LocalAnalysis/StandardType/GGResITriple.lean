@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResIBasic
 public import CFSG.LocalAnalysis.StandardType.GGResIDefs
 public import CFSG.LocalAnalysis.StandardType.GGResIISmall
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,37 +16,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Lattice
 
 variable {m : ℕ} {Q : Matrix (Fin m) (Fin m) ℤ}
-
-theorem ggResI_dot_symm (hQ : GGLatForm Q) (v w : Fin m → ℤ) :
-    dotProduct w (Q.mulVec v) = dotProduct v (Q.mulVec w) := by
-  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hQ.1, dotProduct_comm]
-
-theorem ggResI_dot_sq_le (hQ : GGLatForm Q) (v w : Fin m → ℤ) :
-    (dotProduct v (Q.mulVec w)) ^ 2 ≤ dotProduct v (Q.mulVec v) * dotProduct w (Q.mulVec w) := by
-  set B := dotProduct v (Q.mulVec w)
-  set Nv := dotProduct v (Q.mulVec v)
-  set Nw := dotProduct w (Q.mulVec w)
-  have hpos : ∀ z : Fin m → ℤ, 0 ≤ dotProduct z (Q.mulVec z) := by
-    intro z
-    by_cases hz : z = 0
-    · simp [hz]
-    · exact (hQ.2 z hz).le
-  have hBw : dotProduct w (Q.mulVec v) = B := ggResI_dot_symm hQ v w
-  have hz : dotProduct (Nw • v - B • w) (Q.mulVec (Nw • v - B • w)) = Nw * (Nw * Nv - B ^ 2) := by
-    simp only [Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct, dotProduct_sub,
-      smul_dotProduct, dotProduct_smul, smul_eq_mul]
-    rw [hBw]
-    ring
-  have h0 := hpos (Nw • v - B • w)
-  rw [hz] at h0
-  by_cases hw : w = 0
-  · have hB : B = 0 := by simp [B, hw]
-    rw [hB]
-    have := hpos v
-    have := hpos w
-    nlinarith
-  · have hNw : 0 < Nw := hQ.2 w hw
-    nlinarith
 
 theorem ggResI_gram_det_nonneg (hQ : GGLatForm Q) (v : Fin 3 → Fin m → ℤ) (hv : v 0 ≠ 0) :
     0 ≤ dotProduct (v 0) (Q.mulVec (v 0)) * dotProduct (v 1) (Q.mulVec (v 1)) *
@@ -61,9 +31,9 @@ theorem ggResI_gram_det_nonneg (hQ : GGLatForm Q) (v : Fin 3 → Fin m → ℤ) 
   set g01 := dotProduct (v 0) (Q.mulVec (v 1))
   set g02 := dotProduct (v 0) (Q.mulVec (v 2))
   set g12 := dotProduct (v 1) (Q.mulVec (v 2))
-  have s10 : dotProduct (v 1) (Q.mulVec (v 0)) = g01 := ggResI_dot_symm hQ _ _
-  have s20 : dotProduct (v 2) (Q.mulVec (v 0)) = g02 := ggResI_dot_symm hQ _ _
-  have s21 : dotProduct (v 2) (Q.mulVec (v 1)) = g12 := ggResI_dot_symm hQ _ _
+  have s10 : dotProduct (v 1) (Q.mulVec (v 0)) = g01 := ggResII_dot_symm hQ _ _
+  have s20 : dotProduct (v 2) (Q.mulVec (v 0)) = g02 := ggResII_dot_symm hQ _ _
+  have s21 : dotProduct (v 2) (Q.mulVec (v 1)) = g12 := ggResII_dot_symm hQ _ _
   have hn0 : 0 < n0 := hQ.2 _ hv
   have e11 : dotProduct (n0 • v 1 - g01 • v 0) (Q.mulVec (n0 • v 1 - g01 • v 0)) =
       n0 * (n0 * n1 - g01 ^ 2) := by
@@ -83,7 +53,7 @@ theorem ggResI_gram_det_nonneg (hQ : GGLatForm Q) (v : Fin 3 → Fin m → ℤ) 
       smul_dotProduct, dotProduct_smul, smul_eq_mul]
     rw [s10]
     ring
-  have hCS := ggResI_dot_sq_le hQ (n0 • v 1 - g01 • v 0) (n0 • v 2 - g02 • v 0)
+  have hCS := ggResII_dot_sq_le hQ (n0 • v 1 - g01 • v 0) (n0 • v 2 - g02 • v 0)
   rw [e11, e22, e12] at hCS
   have h1 : n0 ^ 2 * (n0 * g12 - g01 * g02) ^ 2 ≤
       n0 ^ 2 * ((n0 * n1 - g01 ^ 2) * (n0 * n2 - g02 ^ 2)) := by nlinarith
@@ -114,9 +84,9 @@ theorem ggResI_triLift {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hQ : GGLatForm 
   set g01 := dotProduct (v 0) (Q.mulVec (v 1))
   set g02 := dotProduct (v 0) (Q.mulVec (v 2))
   set g12 := dotProduct (v 1) (Q.mulVec (v 2))
-  have s10 : dotProduct (v 1) (Q.mulVec (v 0)) = g01 := ggResI_dot_symm hQ _ _
-  have s20 : dotProduct (v 2) (Q.mulVec (v 0)) = g02 := ggResI_dot_symm hQ _ _
-  have s21 : dotProduct (v 2) (Q.mulVec (v 1)) = g12 := ggResI_dot_symm hQ _ _
+  have s10 : dotProduct (v 1) (Q.mulVec (v 0)) = g01 := ggResII_dot_symm hQ _ _
+  have s20 : dotProduct (v 2) (Q.mulVec (v 0)) = g02 := ggResII_dot_symm hQ _ _
+  have s21 : dotProduct (v 2) (Q.mulVec (v 1)) = g12 := ggResII_dot_symm hQ _ _
   have e10 : N 1 0 * n0 = 2 * g01 := by rw [hNn 1 0, s10]
   have e01 : N 0 1 * n1 = 2 * g01 := hNn 0 1
   have e20 : N 2 0 * n0 = 2 * g02 := by rw [hNn 2 0, s20]
@@ -154,7 +124,7 @@ theorem ggResI_triLift {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) (hQ : GGLatForm 
     have h1 := hNn k i
     have h2 := hNn i k
     have hs : dotProduct (v k) (Q.mulVec (v i)) = dotProduct (v i) (Q.mulVec (v k)) :=
-      ggResI_dot_symm hQ (v i) (v k)
+      ggResII_dot_symm hQ (v i) (v k)
     constructor
     · intro h0
       rw [h0, zero_mul] at h1
@@ -274,7 +244,7 @@ theorem ggResI_not_comm (hp2 : p ≠ 2) {s t : V ≃ₗ[ZMod p] V} {h₀ h₁ h�
   intro hc
   simp only [ggTriMat, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at hbad
-  have h20 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h20 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have key : ∀ w, (α₁ w * α₂ h₁) • h₂ = (α₂ w * α₁ h₂) • h₁ := by
     intro w
     have h := congrArg (fun f : V ≃ₗ[ZMod p] V => f w) hc

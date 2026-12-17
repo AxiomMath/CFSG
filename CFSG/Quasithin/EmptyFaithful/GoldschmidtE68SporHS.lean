@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9THeCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 public import Certificates.Certificate4214
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
+import Certificates.Kernel.LocalQT.Base.C4140
 
 public section
 
@@ -22,8 +23,8 @@ theorem hsCtx_centre :
   have hk : 0 < (hsCtx hsLat_of_cert).k := by
     have : (hsCtx hsLat_of_cert).k = 9 := rfl
     omega
-  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base (hsCtx hsLat_of_cert) hk hsB (base_lt hs_facts)
-    (base_property hs_facts) (a hsData) (b hsData) hsProg hs_valid hsQp 164 202 206 204 208
+  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base (hsCtx hsLat_of_cert) hk hsB (base_lt CFSG.Sporadic.HS.hsFacts)
+    (base_property CFSG.Sporadic.HS.hsFacts) (a hsData) (b hsData) hsProg KD.LQT.C4140.valid hsQp 164 202 206 204 208
     hsEnum.1 hsEnum.2.1 hsEnum.2.2 9 hs_cert' rfl
   refine ⟨z₀, hz2, hZ, ?_⟩
   rw [hzT, hs_ta, hs_tb]
@@ -33,7 +34,7 @@ theorem cent2NoComp_hs_model :
     Cent2NoComp (J hsData) := by
   obtain ⟨z₀, hz2, hZ, hzT⟩ := hsCtx_centre
   have : FaithfulSMul (J hsData) (Fin hsData.n) :=
-    faithfulSMul_of_base (base_lt hs_facts) (base_property hs_facts)
+    faithfulSMul_of_base (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts)
   obtain ⟨-, hw⟩ := Certificates.certificate4214
   obtain ⟨hnc, hR⟩ := hw z₀ hzT
   have hmax : ∀ j < (#[1, 15, 21, 3, 3] : Array ℕ).size, (hsCtx hsLat_of_cert).Y 1 ≤ (hsCtx hsLat_of_cert).Y j → j = 1 := by
@@ -53,6 +54,6 @@ theorem cent2NoComp_hs_model :
 theorem cent2NoComp_hs :
     Cent2NoComp (NativeSporadic.Carrier .HS) :=
   @Cent2NoComp.of_mulEquiv (NativeSporadic.Carrier .HS) (J hsData) _ _
-    (seedEquiv hs_facts.toBaseFacts) cent2NoComp_hs_model
+    (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts) cent2NoComp_hs_model
 
 end CFSG.Quasithin.E6.Spor

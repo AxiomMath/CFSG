@@ -105,7 +105,7 @@ theorem pRank_top_le_three_of_mem_uniqueSet {G : Type} [Group G] [Finite G] {D :
     have h := Subgroup.map_mono (f := C.subtype) hZS
     rwa [Subgroup.subgroupOf_map_subtype, inf_of_le_left hZC] at h
   have hS'M : S.map C.subtype ≤ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hZU hZS' hS3
   have hSyl := CFSG.SectionRank.pRank_sylow S
   have hmap : CFSG.Open.pRank 3 (S : Subgroup ↥C) =

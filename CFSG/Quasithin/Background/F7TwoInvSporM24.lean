@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvSporGen
 public import CFSG.CGT.M24R.WrapM24Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schrei
   CFSG.Sporadic.Schreier.Native CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem m24_closure_eq_top : Subgroup.closure ({m24a, m24b} : Set NativeSporadic.M24) = ⊤ :=
-  closure_pair_eq_top m24_eq _ _
+  closure_pair_top m24_eq _ _
 
 theorem m24_class1 (x c : NativeSporadic.M24)
     (h : (x : Equiv.Perm (Fin 24)) = c * m24Rep1 * (c : Equiv.Perm (Fin 24))⁻¹) :
@@ -45,11 +47,11 @@ theorem invAutGen_carrier_M24 :
   have hin : ∀ φ : MulAut NativeSporadic.M24, ∃ x : NativeSporadic.M24, MulAut.conj x = φ := by
     intro φ
     have : φ ∈ inner NativeSporadic.M24 := by
-      rw [inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card]
+      rw [inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card]
       trivial
     exact this
   refine invAutGen_of_inner_classes NativeSporadic.M24 {m24Rep1, m24Rep2}
-    m24_center_eq_bot' hin (fun u hu ho => ?_) (fun r hr x c h => ?_)
+    RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot hin (fun u hu ho => ?_) (fun r hr x c h => ?_)
   · obtain ⟨r, hr, c, hc, hur⟩ := CFSG.CGT.M24R.m24_involution_conj_reps hu ho
     rw [m24InvReps_eq] at hr
     exact ⟨r, by simpa using hr, c, hc, hur⟩

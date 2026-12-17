@@ -250,7 +250,7 @@ theorem map_eq_centralizerPerfectCore_pair (e : L ≃* LinearFlag.projectiveSL n
     Finset.subset_compl_iff_disjoint_right.2 h1.symm
   apply le_antisymm
   · refine F4Pilot.le_centralizerPerfectCore (by
-      rw [← map_commutator, commutator_subgroupOf_eq_self (blockSpecialLinear_mono hMN)
+      rw [← map_commutator, commutator_subgroupOf_self (blockSpecialLinear_mono hMN)
         (commutator_blockSpecialLinear_eq_of_three_le hM)]) ?_
     rw [le_centralizer_iff]
     refine sup_le ?_ ?_
@@ -261,7 +261,7 @@ theorem map_eq_centralizerPerfectCore_pair (e : L ≃* LinearFlag.projectiveSL n
       refine (modelToG_blockSL_le_map (P a b hab) hcdN).trans ?_
       exact map_le_centralizer_map_of_disjoint _ Finset.disjoint_sdiff
   · exact centralizerPerfectCore_le_map_of_order3_pair (P a b hab) hcd (hcdN (by simp))
-      (hcdN (by simp)) le_sup_left (mem_sup_right (symm_mem_modelToG e (hXy c d hcd)))
+      (hcdN (by simp)) le_sup_left (Subgroup.mem_sup_right (symm_mem_modelToG e (hXy c d hcd)))
 
 omit [Finite G] [Finite F] in
 theorem compl_pair_sdiff_comm {a b c d : Fin n} :

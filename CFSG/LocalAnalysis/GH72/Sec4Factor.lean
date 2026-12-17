@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.GH72.Sec4Fusion
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -13,7 +20,6 @@ open Subgroup
 
 namespace G4c
 
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff comm_of_mul_self)
 
 section Basic
 
@@ -35,23 +41,6 @@ theorem map_cj_centralizer (g : G) (K : Subgroup G) :
     calc k * (g⁻¹ * x * g) = g⁻¹ * ((g * k * g⁻¹) * x) * g := by group
       _ = g⁻¹ * (x * (g * k * g⁻¹)) * g := by rw [e]
       _ = g⁻¹ * x * g * k := by group
-
-theorem le_normalizer_commutator' {K L N : Subgroup G} (hK : N ≤ normalizer (K : Set G))
-    (hL : N ≤ normalizer (L : Set G)) : N ≤ normalizer ((⁅K, L⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_of_map_cj_eq ?_
-  rw [map_cj_commutator, map_cj_eq_of_mem_normalizer (hK hg), map_cj_eq_of_mem_normalizer (hL hg)]
-
-theorem le_xySup {X Y : Subgroup G} {f : G → G → Subgroup G} {x y : G} (hx : x ∈ X) (hx1 : x ≠ 1)
-    (hy : y ∈ Y) (hy1 : y ≠ 1) : f x y ≤ xySup X Y f :=
-  le_iSup_of_le x (le_iSup_of_le hx (le_iSup_of_le hx1
-    (le_iSup_of_le y (le_iSup_of_le hy (le_iSup_of_le hy1 le_rfl)))))
-
-theorem sq_eq_one_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) {v : G} (hv : v ∈ V) :
-    v ^ 2 = 1 := by
-  have h := Monoid.pow_exponent_eq_one (⟨v, hv⟩ : V)
-  rw [hV.exponent_two] at h
-  simpa using congrArg Subtype.val h
 
 theorem exists_mem_centralizer_of_commutator [Finite G] {T O : Subgroup G} (hT : IsPGroup 2 T)
     (hO : Odd (Nat.card O)) (hTO : T ≤ normalizer (O : Set G)) {k : G}
@@ -105,7 +94,7 @@ theorem le_iSup_inf_C {K V : Subgroup G} (hK : Odd (Nat.card K)) (hV : IsKleinFo
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hV
   obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_isKleinFour hV
-  have ha2 : a * a = 1 := by rw [← pow_two]; exact sq_eq_one_of_isKleinFour hV ha
+  have ha2 : a * a = 1 := by rw [← pow_two]; exact kleinFour_sq hV ha
   obtain ⟨b, hb, hb1, hba⟩ : ∃ b ∈ V, b ≠ 1 ∧ b ≠ a := by
     by_contra h
     push Not at h
@@ -116,7 +105,7 @@ theorem le_iSup_inf_C {K V : Subgroup G} (hK : Odd (Nat.card K)) (hV : IsKleinFo
       · rw [h v hv hv1]
         exact mem_zpowers a
     have h4 : Nat.card V = 4 := IsKleinFour.card_four
-    have hao : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hV ha) ha1
+    have hao : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
     have hc := card_le_of_le hle
     rw [h4, Nat.card_zpowers, hao] at hc
     omega
@@ -187,19 +176,19 @@ theorem le_sup_centralizer_sup_O {H R V : Subgroup G} {F : Subgroup (Bar H)} (hR
         map_inv, map_inv, hkf, h1]
       group
     exact ⟨_, h2, rfl⟩
-  obtain ⟨c', hc'V, hc'O⟩ := exists_mem_centralizer_of_commutator hV (odd_card_O H)
+  obtain ⟨c', hc'V, hc'O⟩ := exists_mem_centralizer_of_commutator hV (card_O_odd H)
     ((hVR.trans hRH).trans (le_normalizer_O H)) (le_normalizer_O H k.2) hcomm
   have hc'H : c' ∈ H := by
     have e : c' = (k : G) * (c'⁻¹ * k)⁻¹ := by group
     rw [e]
-    exact mul_mem k.2 (inv_mem (O_le H hc'O))
+    exact mul_mem k.2 (inv_mem (G4b.O_le_self H hc'O))
   have hck : c = (s : G) * c' * (c'⁻¹ * k) := by
     rw [hk]
     push_cast
     group
   rw [hck]
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hs))
-    (mem_sup_left (mem_sup_right ⟨hc'H, hc'V⟩))) (mem_sup_right hc'O)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hs))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨hc'H, hc'V⟩))) (Subgroup.mem_sup_right hc'O)
 
 end Basic
 
@@ -207,30 +196,25 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
 
-theorem S_le_C_z₁z₂ : (𝔖.S : Subgroup G) ≤ C (𝔖.z₁ * 𝔖.z₂) := fun _s hs =>
-  mem_centralizer_singleton_iff.mpr
-    ((mem_centralizer_singleton_iff.mp (S_le_C_z₁ 𝔖 hs)).mul_right
-      (mem_centralizer_singleton_iff.mp (S_le_C_z₂ 𝔖 hs)))
-
 theorem le_normalizer_M₀ (A : Subgroup G) : 𝔖.M A ≤ normalizer ((𝔖.M₀ A : Subgroup G) : Set G) :=
-  (le_inf (le_normalizer_commutator' (le_normalizer_O2 _) (le_normalizer_O2 _))
+  (le_inf (le_normalizer_commutator_of_le_normalizer₂ (le_normalizer_O2 _) (le_normalizer_O2 _))
     (le_normalizer_O _)).trans (inf_normalizer_le_normalizer_sup _ _)
 
 theorem le_normalizer_N₀ (A : Subgroup G) : 𝔖.N A ≤ normalizer ((𝔖.N₀ A : Subgroup G) : Set G) :=
-  (le_inf (le_normalizer_commutator' (le_normalizer_O2 _) (le_normalizer_O2 _))
+  (le_inf (le_normalizer_commutator_of_le_normalizer₂ (le_normalizer_O2 _) (le_normalizer_O2 _))
     (le_normalizer_O _)).trans (inf_normalizer_le_normalizer_sup _ _)
 
 variable {𝔖} {A : Subgroup G}
 
 omit [Finite G] in
 theorem A_le_C (hA : IsE16 A) {a : G} (ha : a ∈ A) : A ≤ C a := fun _ hb =>
-  mem_centralizer_singleton_iff.mpr (comm_of_mul_self (isElemAbelian_two_iff.1 hA.1) hb ha)
+  mem_centralizer_singleton_iff.mpr (comm_of_sq (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1) hb ha)
 
 omit [Finite G] in
 theorem isE16_map_cj (hA : IsE16 A) (g : G) : IsE16 (A.map (cj g)) := by
-  refine ⟨isElemAbelian_two_iff.2 ?_, by rw [card_map_cj]; exact hA.2⟩
+  refine ⟨KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 ?_, by rw [card_map_cj]; exact hA.2⟩
   rintro _ ⟨x, hx, rfl⟩
-  rw [← map_mul, isElemAbelian_two_iff.1 hA.1 x hx, map_one]
+  rw [← map_mul, KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1 x hx, map_one]
 
 variable (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
 
@@ -322,7 +306,7 @@ theorem cover_C_z₁z₂ (h317 : HasNormalTwoComplement (C (𝔖.z₁ * 𝔖.z�
     (hS₂ : 𝔖.S₂ ≤ 𝔖.M₀ A) :
     C (𝔖.z₁ * 𝔖.z₂) ≤ (C (𝔖.z₁ * 𝔖.z₂) ⊓ 𝔖.M₀ A) ⊔ (C (𝔖.z₁ * 𝔖.z₂) ⊓ 𝔖.N₀ A) ⊔
       (C (𝔖.z₁ * 𝔖.z₂) ⊓ normalizer (A : Set G)) ⊔ O (C (𝔖.z₁ * 𝔖.z₂)) := by
-  have hS := S_le_C_z₁z₂ 𝔖
+  have hS := Sec4Setting.S_le_C_z₁z₂ 𝔖
   refine (le_sup_O_of_hasNormalTwoComplement h317 𝔖.S hS).trans (sup_le ?_ le_sup_right)
   rw [S_eq 𝔖]
   refine sup_le ?_ ?_
@@ -338,7 +322,6 @@ end G4c
 namespace Sec4Setting
 
 open G4c
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff comm_of_mul_self)
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G) {A : Subgroup G}
   (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
@@ -424,16 +407,16 @@ theorem lemma_4_15_of
     (le_inf hKa ((le_inf (hKX.trans (centralizer_le_normalizer _))
       (hKY.trans (centralizer_le_normalizer _))).trans hNXY)).trans hTA
   have hAC : A ≤ C a := A_le_C hA ha
-  have hOodd : Odd (Nat.card (O (C a))) := odd_card_O (C a)
+  have hOodd : Odd (Nat.card (O (C a))) := card_O_odd (C a)
   have hAN : A ≤ normalizer (O (C a) : Set G) := hAC.trans (le_normalizer_O _)
   have hXf := isKleinFour_X hAS hA
   have hYf := isKleinFour_Y hAS hA
   have hX2 : IsPGroup 2 (𝔖.X A) := (isPGroup_S₁ 𝔖).to_le X_le_S₁
   have hY2 : IsPGroup 2 (𝔖.Y A) := (isPGroup_S₂ 𝔖).to_le Y_le_S₂
   have hYX : 𝔖.Y A ≤ centralizer (𝔖.X A : Set G) := fun y hy => mem_centralizer_iff.mpr
-    fun x hx => comm_of_mul_self (isElemAbelian_two_iff.1 hA.1) (X_le_A hx) (Y_le_A hy)
+    fun x hx => comm_of_sq (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1) (X_le_A hx) (Y_le_A hy)
   have hXY : 𝔖.X A ≤ centralizer (𝔖.Y A : Set G) := fun x hx => mem_centralizer_iff.mpr
-    fun y hy => comm_of_mul_self (isElemAbelian_two_iff.1 hA.1) (Y_le_A hy) (X_le_A hx)
+    fun y hy => comm_of_sq (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1) (Y_le_A hy) (X_le_A hx)
   have h411 := lemma_4_11_of 𝔖 hAS hA h315 hP2b5
   have hS₂M₀ : 𝔖.S₂ ≤ 𝔖.M₀ A := (h47 hAS hA).2.1.le
   have hS₁N₀ : 𝔖.S₁ ≤ 𝔖.N₀ A := (h48 hAS hA).2.1.le
@@ -449,7 +432,7 @@ theorem lemma_4_15_of
     have hEodd : Odd (Nat.card E) := odd_card_of_le hEO hOodd
     have hEx : E ≤ C x := inf_le_left.trans inf_le_right
     have hEy : E ≤ C y := inf_le_right
-    have hEa : E ≤ C a := hEO.trans (O_le _)
+    have hEa : E ≤ C a := hEO.trans (G4b.O_le_self _)
     have hAE : A ≤ normalizer (E : Set G) :=
       (le_inf (le_inf hAN ((A_le_C hA (X_le_A hx)).trans le_normalizer))
         ((A_le_C hA (Y_le_A hy)).trans le_normalizer)).trans
@@ -463,8 +446,8 @@ theorem lemma_4_15_of
       (le_inf hYE (hYX.trans le_normalizer)).trans inf_normalizer_le_normalizer_inf
     have f2 := le_commutator_sup_inf hY2 hYEX (odd_card_of_le inf_le_left hEodd)
     have hYEX' : 𝔖.Y A ≤ normalizer ((⁅E, 𝔖.X A⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator' hYE (hYX.trans (centralizer_le_normalizer _))
-    have hEXE : ⁅E, 𝔖.X A⁆ ≤ E := commutator_le_left_of_le_normalizer hXE
+      le_normalizer_commutator_of_le_normalizer₂ hYE (hYX.trans (centralizer_le_normalizer _))
+    have hEXE : ⁅E, 𝔖.X A⁆ ≤ E := comm_le_of_le_normalizer hXE
     have f3 := le_commutator_sup_inf hY2 hYEX' (odd_card_of_le hEXE hEodd)
     have hXEY : 𝔖.X A ≤ normalizer
         ((E ⊓ centralizer (𝔖.Y A : Set G) : Subgroup G) : Set G) :=
@@ -478,17 +461,17 @@ theorem lemma_4_15_of
         (inf_le_left.trans inf_le_right)
     have p2 : ⁅E ⊓ centralizer (𝔖.X A : Set G), 𝔖.Y A⁆ ≤ T := by
       refine (le_inf ?_ ?_).trans hTM
-      · exact (commutator_le_left_of_le_normalizer hYEX).trans (inf_le_left.trans hEa)
+      · exact (comm_le_of_le_normalizer hYEX).trans (inf_le_left.trans hEa)
       · exact (commutator_mono (inf_le_right : _ ≤ 𝔖.M A) (Y_le_S₂.trans hS₂M₀)).trans
-          (commutator_le_right_of_le_normalizer (le_normalizer_M₀ 𝔖 A))
+          (commutator_le_of_le_normalizer_right (le_normalizer_M₀ 𝔖 A))
     have p3 : ⁅E ⊓ centralizer (𝔖.Y A : Set G), 𝔖.X A⁆ ≤ T := by
       refine (le_inf ?_ ?_).trans hTN
-      · exact (commutator_le_left_of_le_normalizer hXEY).trans (inf_le_left.trans hEa)
+      · exact (comm_le_of_le_normalizer hXEY).trans (inf_le_left.trans hEa)
       · exact (commutator_mono (inf_le_right : _ ≤ 𝔖.N A) (X_le_S₁.trans hS₁N₀)).trans
-          (commutator_le_right_of_le_normalizer (le_normalizer_N₀ 𝔖 A))
+          (commutator_le_of_le_normalizer_right (le_normalizer_N₀ 𝔖 A))
     have p4 : ⁅⁅E, 𝔖.X A⁆, 𝔖.Y A⁆ ≤ T := by
       have hEXY : ⁅⁅E, 𝔖.X A⁆, 𝔖.Y A⁆ ≤ ⁅E, 𝔖.X A⁆ :=
-        commutator_le_left_of_le_normalizer hYEX'
+        comm_le_of_le_normalizer hYEX'
       refine (le_inf (le_inf (hEXY.trans (hEXE.trans hEO)) (hEXY.trans
         (le_sup_left.trans (h411.1 x hx hx1 E hEx hEodd hAE)))) ?_).trans
         ((le_xySup (f := fun x y => O (C a) ⊓ O (C x) ⊓ O (C y)) hx hx1 hy hy1).trans hTD)

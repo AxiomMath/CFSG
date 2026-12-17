@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.LocalQTSylESound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24TCheckInputs
 import CFSG.Certificates.Kernel.LocalQTSylProved
 import CFSG.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Certificates.Kernel.LocalQTSylEProved
+import CFSG.Init.Core
 
 public section
 
@@ -54,14 +56,14 @@ theorem eltK_loop {n : ℕ} (hn : n ≤ 32) (H : Subgroup (Perm (Fin n))) (B : L
     by_cases hb : m.testBit j
     · have h1 : Nat.beq (Nat.mod (m / 2 ^ j) 2) 1 = true := by
         rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq] at hb
-        exact P.beq_iff.2 hb
+        exact beq_eq_true.2 hb
       have hm : ∀ σ τ : Perm (Fin n), P.mul n (codeP σ) (codeP τ) = codeP (σ * τ) :=
         P.code_mul hn
       rw [ite_eq_left hb, h1, getK_codes, hm, ← Subgroup.coe_mul]
       exact ih _ _
     · have h1 : Nat.beq (Nat.mod (m / 2 ^ j) 2) 1 = false := by
         rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq] at hb
-        exact Bool.eq_false_iff.2 fun h => hb (P.beq_iff.1 h)
+        exact Bool.eq_false_iff.2 fun h => hb (beq_eq_true.1 h)
       rw [ite_eq_right hb, h1]
       exact ih _ _
 
@@ -88,10 +90,10 @@ theorem eab_sound (B : List S24) {BC : List ℕ}
   unfold eabK at h
   rw [P.andB_iff] at h
   obtain ⟨hs, h2⟩ := h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h2
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h2
   obtain ⟨hi, hc, hb, -⟩ := h2
   rw [← hL] at hs hi hc hb
-  obtain ⟨s1, s2, s3, s4, -⟩ := sub_sound _ (m24Lst B) (m24Lst B) 6 rfl rfl hs
+  obtain ⟨s1, s2, s3, s4, -⟩ := PfE.sub_sound' _ (m24Lst B) (m24Lst B) 6 rfl rfl hs
   have hmem : ∀ x ∈ m24Lst B, Pf.cH _ x ∈ (m24Lst B).map fun x : S24 => codeP (x : Perm (Fin 24)) :=
     fun x hx => List.mem_map_of_mem hx
   refine ⟨s1, s2, s3, s4, fun x hx => ?_, fun x hx y hy => ?_, fun b hb' => ?_⟩

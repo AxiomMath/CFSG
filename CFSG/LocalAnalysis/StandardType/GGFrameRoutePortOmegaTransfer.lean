@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -42,12 +43,6 @@ theorem Rank3Witness.of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H
     simp only [map_mul] at hcomm
     exact hcomm
 
-private theorem omegaTenTransfer_map_mulVec {ι : Type} [Fintype ι] {K L : Type} [Field K] [Field L]
-    (σ : K ≃+* L) (A : Matrix ι ι K) (v : ι → K) :
-    A.map σ *ᵥ (fun i => σ (v i)) = fun i => σ ((A *ᵥ v) i) := by
-  funext i
-  exact (RingHom.map_mulVec σ.toRingHom A v i).symm
-
 private theorem omegaTenTransfer_map_largeEvenOrthGroup {ι : Type} [Fintype ι] [DecidableEq ι]
     {K L : Type} [Field K] [Field L] (σ : K ≃+* L) {Q : (ι → K) → K} {Q' : (ι → L) → L}
     (hQ : ∀ v : ι → K, Q' (fun i => σ (v i)) = σ (Q v)) (Φ : GL ι K ≃* GL ι L)
@@ -66,7 +61,7 @@ private theorem omegaTenTransfer_map_largeEvenOrthGroup {ι : Type} [Fintype ι]
     have hstep : ((Φ g₀ : GL ι L) : Matrix ι ι L) *ᵥ w =
         fun i => σ ((((g₀ : GL ι K) : Matrix ι ι K) *ᵥ v) i) := by
       rw [hcoe g₀, ← hv]
-      exact omegaTenTransfer_map_mulVec σ ((g₀ : GL ι K) : Matrix ι ι K) v
+      exact mulVec_map_comp σ ((g₀ : GL ι K) : Matrix ι ι K) v
     calc
       Q' (((Φ g₀ : GL ι L) : Matrix ι ι L) *ᵥ w)
           = Q' (fun i => σ ((((g₀ : GL ι K) : Matrix ι ι K) *ᵥ v) i)) := by rw [hstep]
@@ -89,7 +84,7 @@ private theorem omegaTenTransfer_map_largeEvenOrthGroup {ι : Type} [Fintype ι]
       _ = Q' (((g : GL ι L) : Matrix ι ι L) *ᵥ (fun i => σ (v i))) := by
             congr 1
             rw [hmat]
-            exact (omegaTenTransfer_map_mulVec σ ((Φ.symm g : GL ι K) : Matrix ι ι K) v).symm
+            exact (mulVec_map_comp σ ((Φ.symm g : GL ι K) : Matrix ι ι K) v).symm
       _ = Q' (fun i => σ (v i)) := hg _
       _ = σ (Q v) := hQ v
 

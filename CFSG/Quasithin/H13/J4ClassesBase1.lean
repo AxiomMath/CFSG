@@ -2,9 +2,7 @@
 module
 
 
-public import CFSG.Quasithin.H13.J4ClassesBase
 
-public import CFSG.Quasithin.H13.J4ClassCheck
 public import CFSG.Quasithin.H13.J4FixCount
 public import CFSG.Sporadic.Schreier.J4SOrderBase1
 public import CFSG.Quasithin.H13.J4Words
@@ -17,6 +15,10 @@ public import CFSG.Quasithin.H13.J4ClassCheckInputs
 public import Certificates.Data.CFSGNative.H13.J4Class
 public import Certificates.Data.CFSGNative.H13.J4Elems
 public import CFSG.Sporadic.Schreier.J4SKCent
+import Certificates.Kernel.H13J4.Fusion
+import Certificates.Kernel.J4Q.Mat
+public meta import CFSG.Sporadic.Schreier.J4SKCent
+public import Certificates.Certificate7034
 
 @[expose] public noncomputable section
 
@@ -25,9 +27,8 @@ namespace CFSG.Quasithin.H13.J4Classes
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2
   CFSG.Sporadic.SmallF2.Native
-open CFSG.Quasithin.H13.J4 (xyPairs m2Cols ClsFacts e2Word imOK cls2_ok cls3_ok im2_ok im3_ok
-  ker3_ok bounded_xy card_eq_card_image_mul uP vP dP tP e2P e3P cnjP conjEqP fusionChecks
-  fusionChecks_eq lettersOK letters_uv)
+open CFSG.Quasithin.H13.J4 (xyPairs m2Cols ClsFacts e2Word imOK card_eq_card_image_mul uP vP dP tP
+  e2P e3P cnjP conjEqP fusionChecks lettersOK)
 open CFSG.Quasithin.H13.J4.Native (conjCols cmp11 colsBounded
   imCols uLetters vLetters)
 
@@ -40,13 +41,6 @@ theorem imOK_parts {C : Array ℕ} {L : List ℕ} (h : imOK C L = true) :
   exact ⟨h1, fun w hw => ⟨(h2 w hw).1, (h2 w hw).2⟩, h3⟩
 
 def e2 : J := signedWord x y e2Word ^ 6
-
-theorem letters_ok_of {w : List ℤ} (h : lettersOK w = true) :
-    ∀ l ∈ w, l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2 := by
-  intro l hl
-  simp only [lettersOK, List.all_eq_true, Bool.or_eq_true, beq_iff_eq] at h
-  have := h l hl
-  tauto
 
 theorem η_one : η 1 = z := by
   have h := η_two_pow ⟨0, by norm_num⟩
@@ -93,8 +87,6 @@ theorem gxy_mem (g : ℕ) : gxy g ∈ K := by
 
 def e3 : J := η 1096 * x
 
-theorem z_mem_H' : z ∈ H := z_mem_H
-
 theorem e3_mem_H : e3 ∈ H := H.mul_mem (N_le_H (η_mem_N _)) x_mem_H
 
 def vS : J := signedWord a b vLetters
@@ -124,12 +116,6 @@ theorem conj_mem_N'
     {h n : J} (hh : h ∈ H) (hn : n ∈ N) : h * n * h⁻¹ ∈ N :=
   (Subgroup.mem_normalizer_iff.1 (H_le_normalizer hh) n).1 hn
 
-theorem η_mul_self
-    (a : ℕ) : η a * η a = 1 := by rw [← η_xor, Nat.xor_self, η_zero]
-
-theorem η_inv
-    (a : ℕ) : (η a)⁻¹ = η a := inv_eq_of_mul_eq_one_right (η_mul_self a)
-
 theorem ρH_mul {x y : J} (hx : x ∈ H) (hy : y ∈ H) :
     ρH ⟨x * y, H.mul_mem hx hy⟩ = ρH ⟨x, hx⟩ * ρH ⟨y, hy⟩ := by
   rw [show (⟨x * y, H.mul_mem hx hy⟩ : H) = ⟨x, hx⟩ * ⟨y, hy⟩ from rfl, map_mul]
@@ -157,7 +143,7 @@ theorem actsBy_conj_mul
     {k : J} {C : Array ℕ} (hC : ActsBy k C) (β n₀ : ℕ) :
     η β * (η n₀ * k) * (η β)⁻¹ = η (n₀ ^^^ (β ^^^ app11 C β)) * k := by
   have h1 : k * (η β)⁻¹ = η (app11 C β) * k := by
-    rw [η_inv]
+    rw [KC.J4FixC.η_inv_self]
     calc k * η β = k * η β * k⁻¹ * k := by group
       _ = η (app11 C β) * k := by rw [hC β]
   have h2 : η β * η n₀ = η n₀ * η β := N_comm' (η_mem_N _) (η_mem_N _)
@@ -216,22 +202,17 @@ theorem actsBy_conjCols
 theorem actsBy_e2
     : ActsBy e2 m2Cols := actsBy_pow 6 (word_conj_η_cols e2Word)
 
-theorem ker3_parts
-    : app11 xColumns 1096 = 1096 ∧ 1096 ∉ imCols xColumns ∧
-    ∀ a < 2048, app11 xColumns a = a → a ∈ imCols xColumns ∨ (a ^^^ 1096) ∈ imCols xColumns :=
-  ker3_ok
-
 theorem uLetters_ok
     : ∀ l ∈ uLetters, l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2 :=
-  letters_ok_of letters_uv.1
+  CertificateChecks.KernelH13.J4Fusion.lettersOK_spec CertificateChecks.KernelH13.J4Fusion.letters_ok.1
 
 theorem vLetters_ok
     : ∀ l ∈ vLetters, l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2 :=
-  letters_ok_of letters_uv.2
+  CertificateChecks.KernelH13.J4Fusion.lettersOK_spec CertificateChecks.KernelH13.J4Fusion.letters_ok.2
 
 theorem fusion_parts : conjEqP (cnjP (mulP Bn An) Zn 3) Zn = true ∧
     conjEqP (cnjP (mulP An Bn) e2P 6) e2P = true ∧ conjEqP (cnjP oneP e3P 6) e3P = true := by
-  have h := fusionChecks_eq
+  have h := CertificateChecks.KernelH13.J4Fusion.fusionChecks_true
   simp only [fusionChecks, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -250,8 +231,8 @@ theorem tS_coe
     Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hu, hv]
 
 theorem rep_tS : Rep Sp φ tS tP := by
-  have hu := rep_wordP (rep_a matFacts) (rep_b matFacts) uLetters
-  have hv := rep_wordP (rep_a matFacts) (rep_b matFacts) vLetters
+  have hu := rep_wordP (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts) uLetters
+  have hv := rep_wordP (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts) vLetters
   exact rep_powP (rep_mulP (rep_mulP (rep_mulP (rep_invP hv) hu) hv) hu) 22
 
 theorem fusion_of_check
@@ -266,6 +247,6 @@ theorem fusion_of_check
   exact e1
 
 theorem isConj_tS_z : IsConj tS z :=
-  fusion_of_check (rep_mulP (rep_b matFacts) (rep_a matFacts)) (rep_z matFacts) 3 fusion_parts.1
+  fusion_of_check (rep_mulP (rep_b CertificateChecks.KernelJ4Q.matFacts) (rep_a CertificateChecks.KernelJ4Q.matFacts)) (rep_z CertificateChecks.KernelJ4Q.matFacts) 3 fusion_parts.1
 
 end CFSG.Quasithin.H13.J4Classes

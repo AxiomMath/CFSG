@@ -324,15 +324,6 @@ private theorem klein_rules (hu : u * u = 1) (hw : w * w = 1) (huw : u * w = w *
   · rw [← mul_assoc, hw, one_mul]
   · rw [← mul_assoc, ← huw, mul_assoc]
 
-set_option linter.unusedSimpArgs false in
-theorem klein_mul (hu : u * u = 1) (hw : w * w = 1) (huw : u * w = w * u)
-    (hx : x = 1 ∨ x = u ∨ x = w ∨ x = u * w) (hy : y = 1 ∨ y = u ∨ y = w ∨ y = u * w) :
-    x * y = 1 ∨ x * y = u ∨ x * y = w ∨ x * y = u * w := by
-  obtain ⟨r1, r2, r3, r4⟩ := klein_rules hu hw huw
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-    simp only [mul_assoc, one_mul, mul_one, hu, hw, r1, r2, r3, r4, eq_self_iff_true, true_or,
-      or_true]
-
 theorem klein_inv (hu : u * u = 1) (hw : w * w = 1) (huw : u * w = w * u)
     (hx : x = 1 ∨ x = u ∨ x = w ∨ x = u * w) :
     x⁻¹ = 1 ∨ x⁻¹ = u ∨ x⁻¹ = w ∨ x⁻¹ = u * w := by

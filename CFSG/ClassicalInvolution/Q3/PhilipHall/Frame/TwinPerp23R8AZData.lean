@@ -4,6 +4,8 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8UE
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZO2
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7N0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Not9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -116,7 +118,7 @@ theorem p23_zdata_of_ae5 (hcit : CIT3Below n) (hP : TL4.TightBelowRPlus 3 n)
         _ = 1 := by rw [heb2, mul_one, mul_inv_cancel]
   set Pb := Subgroup.closure Sb with hPbdef
   have hPn : Pb.Normal := F7N.normal_closure_of_conj hSinv
-  have hPc : ∀ a ∈ Pb, ∀ b ∈ Pb, a * b = b * a := F7I.closure_comm hScomm
+  have hPc : ∀ a ∈ Pb, ∀ b ∈ Pb, a * b = b * a := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hScomm
   have hP2 : ∀ a ∈ Pb, a * a = 1 := F7N.sq_eq_one_of_mem_closure hScomm hS2
   have hu' : (⟨u, huC⟩ : ↥C) = b₁ * b' := Subtype.ext hub.symm
   have huS : ∀ x ∈ Sb, x * π ⟨u, huC⟩ = π ⟨u, huC⟩ * x := by

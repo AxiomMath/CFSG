@@ -14,7 +14,7 @@ open CFSG.Sporadic.Co2Schreier CFSG.Sporadic.Co2Cert CFSG.Monster.B.Co2.Native
 
 theorem rep_I22 : MatRep.Rep 22 co2PackedVecs (idA 2300) I22 I22 := by
   have h := rep_idA good
-  rwa [V_size, ← I22_eq] at h
+  rwa [CertificateChecks.KernelSpor.Co2Faith.size_ok, ← I22_eq] at h
 
 theorem rep_prodPT {A : Array (Array ℕ)} {T : List (ℕ × ℕ)} (hT : RepT 22 co2PackedVecs A T) :
     ∀ (l : List ℕ), (∀ i ∈ l, i < T.length) → ∀ (acc : Array ℕ) (p : ℕ × ℕ),
@@ -58,7 +58,7 @@ theorem fratOrigRep : RepT 22 co2PackedVecs fratOrig fratT0 := by
 theorem fratT0_len : fratT0.length = 12 := by rw [fratT0, List.length_map, specs_lt.2.2.1]
 
 theorem fratRep : RepT 22 co2PackedVecs fratStrong fratT :=
-  repT_extend good V_size mmK_eq I22_eq _ fratOrigRep (by rw [fratT0_len]; exact specs_lt.2.2.2.2.2)
+  repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq _ fratOrigRep (by rw [fratT0_len]; exact specs_lt.2.2.2.2.2)
 
 theorem fratT_len : fratT.length = 16 := by
   rw [← fratRep.1, fratStrong, extendArrs_size, fratOrigRep.1, fratT0_len, specs_lt.2.2.2.2.1]

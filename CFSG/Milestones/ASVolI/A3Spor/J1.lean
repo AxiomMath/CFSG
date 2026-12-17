@@ -7,8 +7,6 @@ public import CFSG.GroupTheory.SmallOrderNotSimple
 import CFSG.Blueprint.NativeSporadic
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.W67.Statements
 
 public section
@@ -170,7 +168,7 @@ theorem burnsideA315s_config_J1Grp
     Nat.card ↥B = 7 ∧ B ≤ Subgroup.normalizer (S : Set ↥CFSG.Sporadic.J1.J) := by
   classical
   have hS₀ : Nat.card ↥j1S = 2 ^ 3 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top j1_sylow (m := 21945)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top j1_sylow (m := 21945)
       (by rw [CFSG.Sporadic.J1.card_J]; norm_num) (by decide)
   have hall := j1_all
   have hcard : ∀ j < (#[1, 15, 15, 15, 15, 15, 15, 7, 3, 15, 3, 3, 3, 3, 3, 3, 21] :
@@ -240,7 +238,7 @@ theorem burnsideA315s_config_J1Grp
   · exact absurd (IsPGroup.of_card (p := 3) (n := 1) (by rw [h3, pow_one])) hc.not3
   · refine ⟨h7', ?_⟩
     have hSc : Nat.card ↥S = 8 := by
-      rw [CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top hc.sylow (a := 3) (m := 21945)
+      rw [Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top hc.sylow (a := 3) (m := 21945)
         (by rw [CFSG.Sporadic.J1.card_J]; norm_num) (by decide)]
       norm_num
     obtain ⟨hSH, hHcard⟩ := hc.sup_card

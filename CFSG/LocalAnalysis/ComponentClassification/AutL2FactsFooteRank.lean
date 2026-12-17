@@ -58,7 +58,7 @@ theorem footeRankThree :
       rw [hc]
       exact hpodd.pow
     have hK₀odd : IsOddPrimePower (Nat.card K₀) := by
-      apply isOddPrimePower_of_odd_card
+      apply GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd
       rw [hcard] at hFodd
       exact Nat.Odd.of_mul_left (by rwa [← pow_two])
     have h3 : 3 < Nat.card K₀ := by

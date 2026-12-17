@@ -17,17 +17,13 @@ namespace SevenList
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem formJ_mul_formJ : formJ r K * formJ r K = -1 := by
-  rw [formJ, fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]
-  simp
-
 variable (r K) in
 @[expose] def formJSp : StatedSp r K :=
-  ⟨⟨formJ r K, -formJ r K, by rw [Matrix.mul_neg, formJ_mul_formJ, neg_neg],
-    by rw [Matrix.neg_mul, formJ_mul_formJ, neg_neg]⟩,
+  ⟨⟨formJ r K, -formJ r K, by rw [Matrix.mul_neg, HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self, neg_neg],
+    by rw [Matrix.neg_mul, HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self, neg_neg]⟩,
     CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff.mpr (by
       change (formJ r K)ᵀ * formJ r K * formJ r K = formJ r K
-      rw [ComponentClassification.Burgoyne.Sp.formJ_transpose, Matrix.neg_mul, formJ_mul_formJ,
+      rw [HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, Matrix.neg_mul, HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self,
         neg_neg, Matrix.one_mul])⟩
 
 theorem stdSkew_mul_formJ :

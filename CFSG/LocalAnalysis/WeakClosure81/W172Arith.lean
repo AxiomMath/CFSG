@@ -2,23 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.L2Arith
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
-
-theorem w172_geom_sum_odd {p a : ℕ} (hp : Odd p) (ha : Odd a) :
-    Odd (∑ i ∈ Finset.range a, p ^ i) := by
-  rw [Nat.odd_iff]
-  have h : ∀ n : ℕ, (∑ i ∈ Finset.range n, p ^ i) % 2 = n % 2 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ, Nat.add_mod, ih, Nat.odd_iff.1 (Odd.pow hp : Odd (p ^ n))]
-      omega
-  rw [h]
-  exact Nat.odd_iff.mp ha
 
 theorem w172_padicValNat_geom_sum {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha : Even a)
     (ha0 : a ≠ 0) :
@@ -149,7 +137,7 @@ theorem w172_arith_false {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a k c : ℕ} 
         exact h.trans h27v
       omega
   · have hc1 : 1 ≤ c := by omega
-    have hSodd : Odd (∑ i ∈ Finset.range a, p ^ i) := w172_geom_sum_odd hpodd haodd
+    have hSodd : Odd (∑ i ∈ Finset.range a, p ^ i) := odd_geomSum hpodd haodd
     have h2dvd : 2 ∣ ∑ i ∈ Finset.range a, p ^ i := by
       have h : 2 ^ 1 ∣ 2 ^ c := pow_dvd_pow 2 hc1
       simpa using h.trans hdvd

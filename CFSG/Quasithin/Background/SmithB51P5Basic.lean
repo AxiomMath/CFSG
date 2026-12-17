@@ -17,13 +17,6 @@ namespace P5
 
 variable {V : Type} [CommGroup V]
 
-theorem mem_fixV_zpowers_iff {t : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers t) ↔ t v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem fixV_sup_eq (A D : Subgroup (MulAut V)) : fixV (A ⊔ D) = fixV A ⊓ fixV D :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq A D
-
 variable [Finite V]
 
 theorem sup_fixV_eq_top_of_card_le {G A : Subgroup (MulAut V)} (hA : IsFFStarOffender G A)
@@ -62,16 +55,6 @@ theorem sup_fixV_eq_top_of_card_le {G A : Subgroup (MulAut V)} (hA : IsFFStarOff
   exact Nat.le_of_mul_le_mul_right h2 hf
 
 omit [Finite V] in
-theorem mem_fixV_of_normalizes {A : Subgroup (MulAut V)} {t : MulAut V}
-    (htA : ∀ a ∈ A, t⁻¹ * a * t ∈ A) {v : V} (hv : v ∈ fixV A) : t v ∈ fixV A := by
-  intro a ha
-  have h1 := hv _ (htA a ha)
-  have h2 : (t⁻¹ * a * t) v = t⁻¹ (a (t v)) := rfl
-  rw [h2] at h1
-  have h3 := congrArg t h1
-  simpa using h3
-
-omit [Finite V] in
 theorem fixV_le_sup_fixV_of_lift (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)}
     {U : Subgroup V} {t : MulAut V} (htA : ∀ a ∈ A, t⁻¹ * a * t ∈ A) (ht2 : t ^ 2 ∈ A)
     (hcU : ∀ v : V, t v * v⁻¹ ∈ U)
@@ -82,7 +65,7 @@ theorem fixV_le_sup_fixV_of_lift (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulA
     have := hV y
     rw [pow_two] at this
     exact inv_eq_of_mul_eq_one_right this
-  have htv : t v ∈ fixV A := mem_fixV_of_normalizes htA hv
+  have htv : t v ∈ fixV A := Setup.X1.Tight.fixV_stable htA hv
   have ht2v : t (t v) = v := by
     have := hv _ ht2
     rwa [pow_two] at this
@@ -92,12 +75,12 @@ theorem fixV_le_sup_fixV_of_lift (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulA
     rw [hx, map_mul, map_inv, ht2v, hinv (t v), hinv v, mul_comm]
   have hxT : x ∈ U ⊓ fixV (A ⊔ Subgroup.zpowers t) := by
     refine ⟨hcU v, ?_⟩
-    rw [fixV_sup_eq]
-    exact ⟨hxA, mem_fixV_zpowers_iff.2 htx⟩
+    rw [LocalAnalysis.RankThreeUC.fixV_sup_RT]
+    exact ⟨hxA, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 htx⟩
   obtain ⟨u, ⟨huU, huA⟩, hux⟩ := hlift x hxT
   have hv' : v * u⁻¹ ∈ fixV (A ⊔ Subgroup.zpowers t) := by
-    rw [fixV_sup_eq]
-    refine ⟨(fixV A).mul_mem hv ((fixV A).inv_mem huA), mem_fixV_zpowers_iff.2 ?_⟩
+    rw [LocalAnalysis.RankThreeUC.fixV_sup_RT]
+    refine ⟨(fixV A).mul_mem hv ((fixV A).inv_mem huA), Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
     have h1 : t v = x * v := by rw [hx, inv_mul_cancel_right]
     have h2 : t u = x * u := by rw [← hux, inv_mul_cancel_right]
     rw [map_mul, map_inv, h1, h2, ← div_eq_mul_inv, mul_div_mul_left_eq_div, div_eq_mul_inv]
@@ -117,7 +100,7 @@ theorem lift_of_card (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)} {U : 
   set C := U ⊓ fixV A with hC
   set D := U ⊓ fixV (A ⊔ Subgroup.zpowers t) with hD
   have hmemC : ∀ u ∈ C, t u * u⁻¹ ∈ C := fun u hu =>
-    C.mul_mem ⟨hUt u hu.1, mem_fixV_of_normalizes htA hu.2⟩ (C.inv_mem hu)
+    C.mul_mem ⟨hUt u hu.1, Setup.X1.Tight.fixV_stable htA hu.2⟩ (C.inv_mem hu)
   let φ : ↥C →* V :=
     { toFun := fun u => t (u : V) * (u : V)⁻¹
       map_one' := by simp
@@ -131,8 +114,8 @@ theorem lift_of_card (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)} {U : 
     rw [hφ]
     have hu := hmemC u u.2
     refine ⟨hu.1, ?_⟩
-    rw [fixV_sup_eq]
-    refine ⟨hu.2, mem_fixV_zpowers_iff.2 ?_⟩
+    rw [LocalAnalysis.RankThreeUC.fixV_sup_RT]
+    refine ⟨hu.2, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
     have ht2u : t (t (u : V)) = u := by
       have := u.2.2 _ ht2
       rwa [pow_two] at this
@@ -143,19 +126,19 @@ theorem lift_of_card (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)} {U : 
         invFun := fun d => ⟨⟨(d : V), ⟨d.2.1, ?_⟩⟩, ?_⟩
         left_inv := fun u => rfl
         right_inv := fun d => rfl }
-    · rw [fixV_sup_eq]
-      refine ⟨(u : ↥C).2.2, mem_fixV_zpowers_iff.2 ?_⟩
+    · rw [LocalAnalysis.RankThreeUC.fixV_sup_RT]
+      refine ⟨(u : ↥C).2.2, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
       have h1 : φ (u : ↥C) = 1 := u.2
       rw [hφ, mul_inv_eq_one] at h1
       exact h1
     · have h1 := d.2.2
-      rw [fixV_sup_eq] at h1
+      rw [LocalAnalysis.RankThreeUC.fixV_sup_RT] at h1
       exact h1.1
     · show φ _ = 1
       rw [hφ, mul_inv_eq_one]
       have h1 := d.2.2
-      rw [fixV_sup_eq] at h1
-      exact mem_fixV_zpowers_iff.1 h1.2
+      rw [LocalAnalysis.RankThreeUC.fixV_sup_RT] at h1
+      exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 h1.2
   have hcardC : Nat.card φ.range * Nat.card φ.ker = Nat.card C := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]

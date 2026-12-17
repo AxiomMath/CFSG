@@ -20,14 +20,14 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner Outer)
 
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 
 theorem compIdxAt_excTw_of_isSolvable {p : ℕ} {d : TauCeti.LieTypeIndex} {S : Type} [Group S]
     (h : ∀ β : MulAut S, β ∈ innAutDerived S → β ^ p = 1 → β ≠ 1 →
       Group.IsSolvable ↥(fixSubgroup β)) : CompIdxAt p d S := by
   intro β hβ hβp hβ1 K hK
-  exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isComponentOf_of_isSolvable
+  exact (HSubT.not_isComponentOf_of_solvable
     (h β hβ hβp hβ1) hK).elim
 
 theorem innAutDerived_le_inner_excTw_of_isCyclic {S : Type} [Group S] (h : IsCyclic (Outer S)) :
@@ -49,13 +49,13 @@ theorem compIdxAt_suzukiGroup_excTw {a : ℕ} (ha : 1 ≤ a) {K : Type}
   have hinn : β ∈ inner ↥(suzukiGroup a K) := innAutDerived_le_inner_excTw_of_isCyclic
     (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hK).1 hβ
   obtain ⟨x, rfl, hxp, hx1⟩ :=
-    exists_eq_conj_of_mem_range (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK) hinn hβp hβ1
+    exists_eq_conj_of_mem_range (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK) hinn hβp hβ1
   have hodd : Odd (orderOf x) := by
     rw [orderOf_eq_prime hxp hx1]
     exact hp.odd_of_ne_two hp2
   obtain ⟨hcard, -⟩ :=
     (CFSG.RankThree.Suzuki_involution_centralizers_and_inner_odd_centralizers ha hK).2 x hx1 hodd
-  rw [fixSubgroup_conj]
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
   exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hcard
 
 theorem compIdxAt_cat_suzuki (m : ℕ)
@@ -81,8 +81,8 @@ theorem compIdxAt_reeGamma_G2_excTw
   have := hsimple
   obtain ⟨x, rfl, hxp, hx1⟩ := exists_eq_conj_of_mem_range
     (CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc) hinn hβp hβ1
-  rw [fixSubgroup_conj]
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_centralizer_reeGamma_G2 ha K hK
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
+  exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_centralizer_reeGamma ha K hK
     hp hp2 hp3 (orderOf_eq_prime hxp hx1)
 
 theorem compIdxAt_cat_reeG2
@@ -101,8 +101,8 @@ theorem compIdxAt_titsD_excTw
   obtain ⟨x, rfl, hxp, hx1⟩ := exists_eq_conj_of_mem_range CFSG.Sporadic.Schreier.Tits.titsD_center
     (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.titsD_mem_inner_of_pow_eq_one hp hp2 hβp)
     hβp hβ1
-  rw [fixSubgroup_conj]
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_centralizer_titsD hp hp2 hxp hx1
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
+  exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_centralizer_of_orderOf_prime hp hp2 hxp hx1
 
 theorem compIdxAt_cat_tits
     (hv : TauCeti.LieTypeIndex.tits.Valid) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -143,7 +143,7 @@ theorem compIdx_reeGamma_F4_three_excTw
     (F := GaloisField 2 (2 * (2 * a + 1))) (f := 2 * a + 1) hFcard (by omega)).1
   let E : ↥(fixSubgroup (MulAut.conj y)) ≃*
       ↥(StatedSU 3 (2 ^ (2 * a + 1)) (GaloisField 2 (2 * (2 * a + 1)))) :=
-    (MulEquiv.subgroupCongr (fixSubgroup_conj y)).trans e
+    (MulEquiv.subgroupCongr (HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj y)).trans e
   have hmq : ((3 : ℕ), 2 ^ (2 * a + 1)) ≠ ((3 : ℕ), 2) := by
     intro h
     have h2 : 2 ^ (2 * a + 1) = 2 := (Prod.mk.inj h).2
@@ -170,7 +170,7 @@ theorem compIdx_reeGamma_F4_gt3_excTw
     ∃ i : TauCeti.CFSGIndex, Nonempty (↥J ⧸ Subgroup.center ↥J ≃* i.Group) ∧
       compRelC (.reeF4 a) i := by
   classical
-  rw [fixSubgroup_conj] at hJ
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   obtain ⟨N, hall, hty⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.LevelLieRF4SLayer.largeRee_typed ha hK hp hp3 y hy
   have hJN : J = N :=
@@ -198,7 +198,7 @@ theorem compIdx_reeGamma_F4_gt3_excTw
     obtain ⟨c⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_suzukiGroup_equiv_cat ha hK
     have hZ : Subgroup.center ↥(suzukiGroup a K) = ⊥ :=
-      CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+      Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
     let g : (↥J ⧸ Subgroup.center ↥J) ≃*
         (↥(suzukiGroup a K) ⧸ Subgroup.center ↥(suzukiGroup a K)) :=
       QuotientGroup.congr _ _ f.symm (Subgroup.map_center_eq f.symm)

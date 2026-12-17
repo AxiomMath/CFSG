@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.Quasithin.H13.NQCore.L3Odd
 
 open CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups
-
-theorem card_SL_three {K : Type} [Field K] [Finite K] :
-    Nat.card SL(3, K) = Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) := by
-  rw [LinearFlag.card_SL_eq (by norm_num : 1 ≤ 3)]
-  have h : (Finset.Icc 2 3 : Finset ℕ) = {2, 3} := by decide
-  rw [h, Finset.prod_pair (by norm_num)]
 
 theorem card_SL_three_eq {q : ℕ} (hq : 1 ≤ q) :
     q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) = (q - 1) ^ 2 * (q ^ 3 * ((q + 1) * (q ^ 2 + q + 1))) := by
@@ -55,16 +50,6 @@ variable {K : Type} [Field K]
 theorem card_units_prod : Nat.card (Kˣ × Kˣ) = (Nat.card K - 1) ^ 2 := by
   rw [Nat.card_prod, Nat.card_units, sq]
 
-theorem injective_diagHom : Function.Injective (diagHom : Kˣ × Kˣ →* SL(3, K)) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have h := congrArg (fun z : SL(3, K) => (z : Matrix (Fin 3) (Fin 3) K)) hx
-  simp only [coe_diagHom, Matrix.SpecialLinearGroup.coe_one] at h
-  have h0 := congrFun (congrFun h 0) 0
-  have h1 := congrFun (congrFun h 1) 1
-  simp [diagMat] at h0 h1
-  exact Prod.ext h0 h1
-
 variable [Finite K]
 
 theorem exists_sylow_le_range_diagHom {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
@@ -74,14 +59,14 @@ theorem exists_sylow_le_range_diagHom {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have hcard : Nat.card ((Y : Subgroup (Kˣ × Kˣ)).map diagHom) =
       p ^ (Nat.card SL(3, K)).factorization p := by
-    rw [Subgroup.card_map_of_injective injective_diagHom, Sylow.card_eq_multiplicity,
+    rw [Subgroup.card_map_of_injective diagHom_injective, Sylow.card_eq_multiplicity,
       card_units_prod, card_SL_three, card_SL_three_eq hq]
     have h1 : (Nat.card K - 1) ^ 2 ≠ 0 := by
       have := Finite.one_lt_card (α := K)
       exact pow_ne_zero 2 (by omega)
     have h2 : Nat.card K ^ 3 * ((Nat.card K + 1) * (Nat.card K ^ 2 + Nat.card K + 1)) ≠ 0 := by
       positivity
-    rw [Nat.factorization_mul h1 h2, Finsupp.add_apply,
+    rw [Nat.factorization_mul h1 h2, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (not_dvd_card_SL_three_cofactor hp5 hq hpq), add_zero]
   exact ⟨Sylow.ofCard _ hcard, Subgroup.map_le_range _ _⟩
 

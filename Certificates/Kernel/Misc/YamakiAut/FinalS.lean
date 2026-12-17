@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Misc.YamakiAut.FinalT
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -65,11 +66,6 @@ theorem wordA_gX : ∀ w : List ℕ, (∀ i ∈ w, i < 2) →
       · exact gX_get0
       · exact gX_get1
     rw [wordA, wordN, hg, wordA_gX w fun j hj => h j (List.mem_cons_of_mem _ hj), arrN_mul]
-
-theorem map_toArray_get {α β : Type} [Inhabited β] (f : α → β) (L : List α) (d : α) {k : ℕ}
-    (hk : k < L.length) : (L.map f).toArray[k]! = f (L.getD k d) := by
-  rw [getElem!_pos _ k (by simpa using hk)]
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
 
 @[expose] noncomputable def repC (k : ℕ) : ℕ × ℕ :=
   (wordN (fun i => RX (12 + i)) (repWords.getD k ([], [])).1,

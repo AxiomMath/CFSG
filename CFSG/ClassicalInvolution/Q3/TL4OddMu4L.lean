@@ -35,7 +35,7 @@ theorem hyp51At_of_threeLayers (hM11 : Q3CH.M11OddAutInner3) {G : Type} [Group G
   have hz₃C : z₁ * z₂ ∈ Subgroup.centralizer ({s} : Set G) := h₃.le h₃.mem
   have hz₃A : z₁ * z₂ ∈ A := A.mul_mem hz₁A hz₂A
   have hz₃1 : z₁ * z₂ ≠ 1 := fun h => hz₁₂ (by
-    have hz₂2 : z₂ * z₂ = 1 := Lemma52Proof.mul_self_eq_one_of_mem hA hz₂A
+    have hz₂2 : z₂ * z₂ = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hz₂A
     calc z₁ = z₁ * z₂ * z₂ := by rw [mul_assoc, hz₂2, mul_one]
       _ = z₂ := by rw [h, one_mul])
   obtain ⟨j₁, hj₁⟩ := Q3CH.exists_modOdd_le_secComp hΦ D (Q3CH.mem_sFamily3_one s L₁ L₂ L₃)

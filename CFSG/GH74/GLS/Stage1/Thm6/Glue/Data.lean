@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Lift
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -148,35 +149,6 @@ theorem eq_one_of_pr_eq_one [Finite G] {T : Subgroup G} (hT : IsSylow2In T (Cx x
   rw [hbot, Subgroup.mem_bot] at hmem
   exact congrArg Subtype.val hmem
 
-theorem mem_sup_iff_of_comm {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} :
-    g ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  constructor
-  · intro hg
-    let S : Subgroup G :=
-      { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-        one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-            _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-            _ = a * a' * (b * b') := by simp only [mul_assoc]
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-          rw [mul_inv_rev]
-          have : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by
-            have := h a ha b hb
-            calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by rw [mul_inv_rev]
-              _ = (b * a)⁻¹ := by rw [this]
-              _ = a⁻¹ * b⁻¹ := by rw [mul_inv_rev]
-          exact this }
-    have hAS : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-    have hBS : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-    exact (sup_le hAS hBS) hg
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
-
 theorem pr_x_central (c : CentralizerBar x) : pr x x * c = c * pr x x := by
   obtain ⟨g, hgC, rfl⟩ := pr_surj x c
   rw [← pr_mul x (x_mem_Cx x) hgC, ← pr_mul x hgC (x_mem_Cx x), ((mem_Cx x).1 hgC).symm]
@@ -260,3 +232,35 @@ theorem Pg_inf_Qg [Finite G] (hconj : Function.Injective (MulAut.conj : ↥Kb �
 end Struct
 
 end CFSG.GH74.GLS.Stage1.Thm6.Glue
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm6.Glue.A7
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS.Stage1.Thm6
+variable {G : Type} [Group G]
+
+public theorem mem_map_mk_iff {x : G} {V : Subgroup G} {y : CentralizerBar x} :
+    y ∈ (V.subgroupOf (Cx x)).map (QuotientGroup.mk' (Ox x)) ↔ ∃ g ∈ V, ∃ hg : g ∈ Cx x,
+      (QuotientGroup.mk ⟨g, hg⟩ : CentralizerBar x) = y := by
+  constructor
+  · rintro ⟨g', hg', rfl⟩
+    exact ⟨g'.1, hg', g'.2, rfl⟩
+  · rintro ⟨g, hg, hgC, rfl⟩
+    exact ⟨⟨g, hgC⟩, Subgroup.mem_subgroupOf.2 hg, rfl⟩
+
+end CFSG.GH74.GLS.Stage1.Thm6.Glue.A7
+
+namespace CFSG.GH74.GLS.Stage1.Thm6.Glue.A7
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS.Stage1.Thm6
+variable {G : Type} [Group G]
+
+public theorem Ox_odd [Finite G] (x : G) : ¬ 2 ∣ Nat.card (Ox x) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have := pPrimeCore_coprime_card (p := 2) (G := ↥(Cx x))
+  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 this
+
+end CFSG.GH74.GLS.Stage1.Thm6.Glue.A7

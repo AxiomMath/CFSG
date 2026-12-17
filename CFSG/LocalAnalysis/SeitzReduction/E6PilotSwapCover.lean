@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapLift
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -57,7 +61,7 @@ theorem exists_swapDiagHom_mul_of_mem (hcomm : A.map (MulAut.conj t).toMonoidHom
     (hd : d ∈ A ⊔ A.map (MulAut.conj t).toMonoidHom) (hdt : d ∈ centralizer ({t} : Set G)) :
     ∃ c : A, ∃ w ∈ A ⊓ A.map (MulAut.conj t).toMonoidHom, d = swapDiagHom hcomm c * w := by
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  obtain ⟨a, ha, b, hb, rfl⟩ := swapExists_mul_of_mem_sup hcomm hd
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hcomm hd
   obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hb
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hdt ⊢
   have hcom : ∀ x ∈ A, ∀ y ∈ A, Commute x (t * y * t⁻¹) := fun x hx y hy =>
@@ -163,8 +167,8 @@ theorem swapPerfect_le_rootLeviG {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2
     (e : L ≃* adjointGroup .E6 K) {P : Subgroup G} (hP : ⁅P, P⁆ = P)
     (hPt : P ≤ centralizer ({t} : Set G)) (hPX : P ≤ centralizer (rootTorusG e : Set G)) :
     P ≤ rootLeviG e := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -196,8 +200,8 @@ theorem swapPerfect_le_rootLeviG {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2
 theorem nonempty_swapFactorCover_high {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f)
     (e : L ≃* adjointGroup .E6 K) (hk : RootSwapKind e t) :
     Nonempty (SwapFactorCover e t .high) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have htC := hw.mem_centralizer
   obtain ⟨Kc, hc, hodd, hsup, hperf, hnorm⟩ := exists_swapDecomposition_high hw hf e hk
@@ -207,7 +211,7 @@ theorem nonempty_swapFactorCover_high {t : G} {f : ℕ} (hw : F4Work L K t f) (h
     rw [neighbourCore_high_eq_perfectCore_rootTorusG]
     exact CFSG.Quasithin.perfectCore_le _
   have htop : ⁅(⊤ : Subgroup Kc), (⊤ : Subgroup Kc)⁆ = (⊤ : Subgroup Kc) := by
-    have h1 := commutator_subgroupOf_eq_self (le_refl Kc) hperf
+    have h1 := commutator_subgroupOf_self (le_refl Kc) hperf
     rwa [subgroupOf_self] at h1
   have hrp : ⁅δ.range, δ.range⁆ = δ.range := by
     rw [MonoidHom.range_eq_map, ← map_commutator, htop]
@@ -217,8 +221,8 @@ theorem nonempty_swapFactorCover_high {t : G} {f : ℕ} (hw : F4Work L K t f) (h
   have hrX : δ.range ≤ centralizer (rootTorusG e : Set G) := by
     rintro _ ⟨k, rfl⟩
     rw [swapDiagHom_apply]
-    have h1 : (k : G) ∈ neighbourCore e .high := hsup ▸ mem_sup_left k.2
-    have h2 : t * (k : G) * t⁻¹ ∈ neighbourCore e .high := hsup ▸ mem_sup_right ⟨k, k.2, rfl⟩
+    have h1 : (k : G) ∈ neighbourCore e .high := hsup ▸ Subgroup.mem_sup_left k.2
+    have h2 : t * (k : G) * t⁻¹ ∈ neighbourCore e .high := hsup ▸ Subgroup.mem_sup_right ⟨k, k.2, rfl⟩
     exact mul_mem (hEX h1) (hEX h2)
   have hle : δ.range ≤ D := swapPerfect_le_rootLeviG hw hf e hrp hrt hrX
   have hDp : ⁅D, D⁆ = D := isPerfect_iff.mp (isQuasisimple_map_a5Levi e).1

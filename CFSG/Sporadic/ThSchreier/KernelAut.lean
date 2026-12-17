@@ -3,6 +3,7 @@ module
 
 
 public import CFSG.Sporadic.ThSchreier.FullAutCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem isCoatom_stabilizer_planeStar_kernel : IsCoatom (MulAction.stabilizer J 
 
 theorem twoM1_eq_centralizer_kernel :
     twoM1 = Subgroup.centralizer {twoR} := by
-  rw [twoM1, ← Kernel.centralizer_a_eq_M h, centralizer_map_conj]
+  rw [twoM1, ← Kernel.centralizer_a_eq_M h, map_conj_cen]
   rfl
 
 theorem sup_twoM1_eq_top_kernel :
@@ -90,6 +91,6 @@ theorem inner_J_eq_top_kernel
   have h3 : twoM1 = M.map (MulAut.conj twoG).toMonoidHom := rfl
   have hA := aut_inner_of_two_centralizers a twoR twoG M twoM1 hInv (Kernel.orderOf_a h)
     (Kernel.centralizer_a_eq_M h) h1 twoR_mem_M h2 h3 hZ (sup_twoM1_eq_top_kernel h)
-  exact inner_eq_top_of_allInner hA
+  exact FischerOddCore.inner_eq_top_of hA
 
 end CFSG.Sporadic.ThSchreier

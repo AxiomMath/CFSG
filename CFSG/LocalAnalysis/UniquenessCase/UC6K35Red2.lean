@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -96,7 +97,7 @@ theorem glbCore_sylow_ne_top {N K : Subgroup Y} [K.Normal] (hN : IsStronglyPEmbe
 theorem pRank_le_pRank_mulAut (K : Subgroup Y) [K.Normal] (hKC : centralizer (K : Set Y) = ⊥) :
     CFSG.Open.pRank p (⊤ : Subgroup Y) ≤ CFSG.Open.pRank p (⊤ : Subgroup (MulAut ↥K)) :=
   CFSG.SectionRank.pRank_top_le_of_injective hp.out.one_lt MulAut.conjNormal
-    (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.CyclicOuter.conjNormal_injective K hKC)
+    (conjNormal_injective_of_centralizer_eq_bot K hKC)
 
 omit [Finite Y] hp in
 theorem mem_of_forall_inner (K : Subgroup Y) [K.Normal] (hKC : centralizer (K : Set Y) = ⊥)

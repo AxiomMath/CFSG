@@ -13,6 +13,8 @@ public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.Mathlib.GroupTheory.Index_2
 
 public section
 
@@ -25,18 +27,6 @@ namespace SolvableNormalLayer
 
 open Module
 
-theorem coe_monoidHom_units_mem_Irr {G : Type*} [Group G] (χ : G →* ℂˣ) :
-    (fun g => (χ g : ℂ)) ∈ Irr G := by
-  have hirr : (Representation.twist (Representation.trivial ℂ G ℂ) χ).IsIrreducible :=
-    Representation.isIrreducible_of_finrank_eq_one _ (finrank_self ℂ)
-  have h := character_mem_Irr_of_isIrreducible _ hirr
-  have hc : (Representation.twist (Representation.trivial ℂ G ℂ) χ).character
-      = fun g => (χ g : ℂ) := by
-    funext g
-    rw [Representation.character_twist]
-    simp [Representation.character, Representation.trivial]
-  rwa [hc] at h
-
 theorem exists_monoidHom_units_apply_ne_one (Q : Type*) [Group Q] [Finite Q]
     [Group.IsSolvable Q] [Nontrivial Q] : ∃ (ψ : Q →* ℂˣ) (x : Q), ψ x ≠ 1 := by
   have hcomm : _root_.commutator Q ≠ ⊤ :=
@@ -48,12 +38,6 @@ theorem exists_monoidHom_units_apply_ne_one (Q : Type*) [Group Q] [Finite Q]
   obtain ⟨φ, hφ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Group.Abelianization Q) ℂ ha
   obtain ⟨x, hx⟩ : ∃ x : Q, Group.Abelianization.of x = a := Quot.exists_rep a
   exact ⟨φ.comp Group.Abelianization.of, x, by rw [MonoidHom.comp_apply, hx]; exact hφ⟩
-
-theorem indClassFun_one_eq_index {L : Type*} [Group L] [Fintype L] (K : Subgroup L)
-    {θ : K → ℂ} (hθ : θ 1 = 1) : indClassFun K θ 1 = (K.index : ℂ) := by
-  have hK : (Nat.card K : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
-  rw [indClassFun_one, hθ, mul_one, div_eq_iff hK, ← Nat.cast_mul, mul_comm,
-    Subgroup.card_mul_index]
 
 theorem exists_mem_Irr_ne_one_apply_one_eq_one_of_lt {L : Type*} [Group L] [Finite L]
     {K A : Subgroup L} [Group.IsSolvable K] [A.Normal] (hAK : A < K) :

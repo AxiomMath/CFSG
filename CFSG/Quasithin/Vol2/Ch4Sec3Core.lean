@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3InspC48
 public import CFSG.Quasithin.Vol2.Ch4Sec3Thm432
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -67,7 +70,7 @@ theorem exists_t (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) :
       inf_le_left.trans s.le_normalizer_Rp
     have hlt : S < S ⊔ Rp := lt_of_le_of_ne le_sup_left fun e => hRpS (e ▸ le_sup_right)
     have h2 : IsPGroup 2 ↥(S ⊔ Rp) := hT2.to_le (_root_.sup_le inf_le_left inf_le_left)
-    obtain ⟨y, hy, hyN, hyS⟩ := exists_mem_normalizer_not_mem h2 hlt
+    obtain ⟨y, hy, hyN, hyS⟩ := exists_mem_normalizer_ssub_twoGroup h2 hlt
     have hy' : y ∈ ((S : Set G) * (Rp : Set G)) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right S Rp hSRp]
       exact hy
@@ -79,7 +82,7 @@ theorem exists_t (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) :
     obtain ⟨t, htR, htN, htS, ht2⟩ :=
       exists_mem_normalizer_sq_mem (hT2.to_le inf_le_left) hr hrN hrS
     exact ⟨t, htR.1, htN, htS, ht2, fun _ => htR⟩
-  · obtain ⟨y, hyT, hyN, hyS⟩ := exists_mem_normalizer_not_mem hT2 (s.S_lt_T h37 h38 h39)
+  · obtain ⟨y, hyT, hyN, hyS⟩ := exists_mem_normalizer_ssub_twoGroup hT2 (s.S_lt_T h37 h38 h39)
     obtain ⟨t, htT, htN, htS, ht2⟩ := exists_mem_normalizer_sq_mem hT2 hyT hyN hyS
     exact ⟨t, htT, htN, htS, ht2, fun h => absurd h hR⟩
 
@@ -198,7 +201,7 @@ theorem card_modO2_ne {L : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     (hN : N = 168 ∨ N = 20160 ∨ N = 360) : Nat.card (ModO2 L) ≠ N := by
   intro h
   have hcardL : Nat.card (ModO2 L) = 2 ^ n * (4 ^ n - 1) :=
-    F420.card_of_statedPSL_two_two (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+    F420.card_of_statedPSL_two_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
       (by decide) hL)
   refine card_psl_two_ne hn ?_ (hcardL.symm.trans h)
   rcases hN with rfl | rfl | rfl <;> simp
@@ -220,7 +223,7 @@ theorem concl438_of {T M L I H K : Subgroup G} {n : ℕ} {t : G}
       rw [← hLeq] at hAlt
       obtain ⟨-, α, hα, hker, -⟩ := hAlt
       refine card_modO2_ne hn hlie (N := 360) (by norm_num) ?_
-      rw [card_modO2_of_surjective α hα hker, card_of_alt' (by norm_num) (MulEquiv.refl _)]
+      rw [card_modO2_of_surjective α hα hker, card_of_alt (by norm_num) (MulEquiv.refl _)]
       decide
   · exact absurd hK (hSp4 G T M L n I H K t sk hchar h41)
   · refine ⟨h3, ?_⟩
@@ -232,8 +235,8 @@ theorem concl438_of {T M L I H K : Subgroup G} {n : ℕ} {t : G}
     · exact Or.inr (Or.inr h4)
   · exfalso
     rcases h4 with h | h
-    · exact card_modO2_ne hn hlie (Or.inl rfl) (by rw [hLeq]; exact card_of_l32 h)
-    · exact card_modO2_ne hn hlie (Or.inr (Or.inl rfl)) (by rw [hLeq]; exact F420.card_of_l42 h)
+    · exact card_modO2_ne hn hlie (Or.inl rfl) (by rw [hLeq]; exact StatedAPI.card_of_statedClassicalModel_psl_three_two h)
+    · exact card_modO2_ne hn hlie (Or.inr (Or.inl rfl)) (by rw [hLeq]; exact StatedAPI.card_of_statedClassicalModel_psl_four_two h)
 
 theorem core432_of (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six)
     (hC48 : ∀ (G : Type) [Group G] [Finite G], ASC48Statement G)

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Descent
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public noncomputable section
 
@@ -20,17 +22,6 @@ theorem fieldSU4_mul (φ ψ : K ≃+* K) : fieldSU4 (φ * ψ) = fieldSU4 φ * fi
   rw [map_mul]
   rfl
 
-theorem fieldSU4_one : fieldSU4 1 = 1 := by
-  ext g : 2
-  change glAut 1 (g : GL (Fin 4) K) = g
-  rw [map_one]
-  rfl
-
-theorem fieldSU4_pow (φ : K ≃+* K) (m : ℕ) : fieldSU4 φ ^ m = fieldSU4 (φ ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, fieldSU4_one]
-  | succ m ih => rw [pow_succ, ih, ← fieldSU4_mul, ← pow_succ]
-
 theorem fieldSU4_apply_of_mem_Dstd {φ : K ≃+* K} (hφ3 : φ ^ 3 = 1) {x : SU4} (hx : x ∈ Dstd) :
     fieldSU4 φ x = x := by
   obtain ⟨a, rfl⟩ := hx
@@ -42,44 +33,6 @@ theorem fieldSU4_apply_of_mem_Dstd {φ : K ≃+* K} (hφ3 : φ ^ 3 = 1) {x : SU4
   refine CFSG.RankThree.PartTwo.KFacts.KS21.U58.ringAut_fix_cube_root hφ3 ?_
   have hk : torusSnoc 3 (fun i => (a i : Kˣ)) k ∈ μ3 := torusSnoc_mem 3 (fun i => (a i).2) k
   rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity 3 _).mp hk, Units.val_one]
-
-theorem mul_apply_apply_eq_one {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
-    {F α : MulAut X} (g : X) (hα : ∀ x, α x = g * F x * g⁻¹) (hF3 : F ^ 3 = 1)
-    (hα3 : α ^ 3 = 1) : g * F g * F (F g) = 1 := by
-  have hF3' : ∀ x, F (F (F x)) = x := fun x => by
-    have := congrArg (fun f : MulAut X => f x) hF3
-    simpa [pow_succ] using this
-  have hα3' : ∀ x, α (α (α x)) = x := fun x => by
-    have := congrArg (fun f : MulAut X => f x) hα3
-    simpa [pow_succ] using this
-  have key : ∀ x, α (α (α x)) = (g * F g * F (F g)) * x * (g * F g * F (F g))⁻¹ := by
-    intro x
-    simp only [hα, map_mul, map_inv, hF3']
-    group
-  have hN : g * F g * F (F g) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := key x
-    rw [hα3' x] at h1
-    calc x * (g * F g * F (F g)) = (g * F g * F (F g)) * x * (g * F g * F (F g))⁻¹ *
-          (g * F g * F (F g)) := by rw [← h1]
-      _ = (g * F g * F (F g)) * x := by group
-  rw [hZ] at hN
-  exact Subgroup.mem_bot.mp hN
-
-theorem apply_eq_of_commute_conj {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
-    {α : MulAut X} {p : X} (hc : α * MulAut.conj p = MulAut.conj p * α) : α p = p := by
-  have hmem : p⁻¹ * α p ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h1 := congrArg (fun f : MulAut X => f (α.symm y)) hc
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
-      at h1
-    calc y * (p⁻¹ * α p) = (p⁻¹ * (p * y * p⁻¹) * p) * (p⁻¹ * α p) := by group
-      _ = (p⁻¹ * (α p * y * (α p)⁻¹) * p) * (p⁻¹ * α p) := by rw [h1]
-      _ = (p⁻¹ * α p) * y := by group
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact (inv_mul_eq_one.mp hmem).symm
 
 theorem unitary_of_mem_SU4 (x : SU4) :
     (((x : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map hK.bar)ᵀ *
@@ -106,7 +59,7 @@ theorem false_of_outer (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) 
     (hout : ∃ α ∈ A.map (quotConj e), fieldFactor4 α ≠ 1) : False := by
   obtain ⟨α₀, hα₀A, hα₀⟩ := hout
   have hAe := isElemAbelian_map_quotConj h e
-  have hinj := conj_injective_of_center_eq_bot center_SU4
+  have hinj := conj_injective_of_center_bot center_SU4
   have hAc : ∀ a ∈ A.map (quotConj e), ∀ b ∈ A.map (quotConj e), a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val (hAe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hA3 : ∀ a ∈ A.map (quotConj e), a ^ 3 = 1 := hAe.2
@@ -128,7 +81,7 @@ theorem false_of_outer (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) 
     rw [map_pow, hp₁, map_one]
     exact hA3 β hβA
   have hfixp₁ : α₀ p₁ = p₁ := by
-    apply apply_eq_of_commute_conj center_SU4
+    apply fix_of_commute_conj center_SU4
     rw [hp₁]
     exact hAc α₀ hα₀A β hβA
   set φ : K ≃+* K := fieldFactor4 α₀ with hφdef
@@ -136,7 +89,7 @@ theorem false_of_outer (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) 
   obtain ⟨g₀, hg₀⟩ := exists_conj_field4 α₀
   have hα : ∀ x, α₀ x = g₀ * fieldSU4 φ x * g₀⁻¹ := fun x => Subtype.ext (by rw [hg₀ x]; rfl)
   have hN : g₀ * fieldSU4 φ g₀ * fieldSU4 φ (fieldSU4 φ g₀) = 1 :=
-    mul_apply_apply_eq_one center_SU4 g₀ hα (by rw [fieldSU4_pow, hφ3, fieldSU4_one])
+    mul_apply_apply_eq_one center_SU4 g₀ hα (by rw [Sec19.SimsC198.U48Out.fieldSU4_pow', hφ3, fieldSU4_one])
       (hA3 α₀ hα₀A)
   have hN' : ((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       ((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map φ *
@@ -269,7 +222,7 @@ theorem false_of_outer (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) 
   obtain ⟨hD, hDcard⟩ := Sec5.isElemAbelian_sup_zpowers hÊ hã₀Ê hã₀3
     (fun z hz => (hlift ã₀ hã₀fix z hz).symm)
   obtain ⟨-, hBcard⟩ := Sec5.isElemAbelian_sup_zpowers
-    (Source.isElemAbelian_of_le h.isE27.1 (Subgroup.zpowers_le.mpr ha₁A)) hã₀ni hã₀3
+    (Open.IsElemAbelian.mono h.isE27.1 (Subgroup.zpowers_le.mpr ha₁A)) hã₀ni hã₀3
     (fun x hx => hAcomm x (Subgroup.zpowers_le.mpr ha₁A hx) ã₀ hã₀A)
   have hBA : Subgroup.zpowers a₁ ⊔ Subgroup.zpowers ã₀ ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr ha₁A) (Subgroup.zpowers_le.mpr hã₀A)

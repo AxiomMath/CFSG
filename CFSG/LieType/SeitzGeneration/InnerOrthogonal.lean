@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.Inner
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -39,10 +40,6 @@ theorem card_fixedField_eq (d : TauCeti.ValidLieTypeIndex) :
   rw [TauCeti.ValidLieTypeIndex.card_fixedField,
     TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
 
-theorem not_dvd_pow_of_ne {p ℓ f : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (h : p ≠ ℓ) :
-    ¬ p ∣ ℓ ^ f := fun hd =>
-  h ((Nat.prime_dvd_prime_iff_eq hp hℓ).mp (hp.dvd_of_dvd_pow hd))
-
 theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : OrthogonalPlusPlanes)
     (hM : OrthogonalMinusPlanes) :
     SeitzPlanes fun d p E => InnerPlane d p E ∧ 5 ≤ p ∧ IsOrthogonalIndex d.1 := by
@@ -53,7 +50,7 @@ theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : Orthogon
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -76,7 +73,7 @@ theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : Orthogon
       (range_conj_ne_bot_of_inner hp hc hinner)
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
-    exact hO r p _ hr3 hp hp5 (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') h2 E₁
+    exact hO r p _ hr3 hp hp5 (by rw [hcard]; exact pn_pow hp q.prime_p hq') h2 E₁
       hE₁ hcard₁
   ·
     have hq' : p ≠ q.p := by simpa using hpd
@@ -84,7 +81,7 @@ theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : Orthogon
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -97,7 +94,7 @@ theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : Orthogon
       (range_conj_ne_bot_of_inner hp hc hinner)
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
-    exact hP r p _ hr4 hp hp5 (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') E₁ hE₁
+    exact hP r p _ hr4 hp hp5 (by rw [hcard]; exact pn_pow hp q.prime_p hq') E₁ hE₁
       hcard₁
   ·
     have hq' : p ≠ q.p := by simpa using hpd
@@ -107,7 +104,7 @@ theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : Orthogon
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -120,7 +117,7 @@ theorem seitzInnerOrthogonal_of_leaves (hO : OrthogonalOddPlanes) (hP : Orthogon
       (range_conj_ne_bot_of_inner hp hc hinner)
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
-    exact hM r p _ b c hr4 hirr hp hp5 (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+    exact hM r p _ b c hr4 hirr hp hp5 (by rw [hcard]; exact pn_pow hp q.prime_p hq')
       E₁ hE₁ hcard₁
 
 end CFSG.LieType.SeitzGeneration

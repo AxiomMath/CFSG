@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,33 +13,6 @@ open scoped commutatorElement
 namespace JOut
 
 variable {G : Type*} [Group G]
-
-theorem sup_centralizer_le_normalizer (L : Subgroup G) :
-    L ⊔ Subgroup.centralizer (L : Set G) ≤ Subgroup.normalizer (L : Set G) :=
-  sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)
-
-theorem conj_mem_sup_centralizer {L : Subgroup G} {w : G}
-    (hw : w ∈ Subgroup.normalizer (L : Set G)) {k : G}
-    (hk : k ∈ L ⊔ Subgroup.centralizer (L : Set G)) :
-    w * k * w⁻¹ ∈ L ⊔ Subgroup.centralizer (L : Set G) := by
-  have key : L ⊔ Subgroup.centralizer (L : Set G) ≤
-      (L ⊔ Subgroup.centralizer (L : Set G)).comap (MulAut.conj w).toMonoidHom := by
-    refine sup_le (fun l hl => ?_) (fun c hc => ?_)
-    · refine Subgroup.mem_sup_left ?_
-      exact ((Subgroup.mem_normalizer_iff.1 hw l).1 hl)
-    · refine Subgroup.mem_sup_right ?_
-      rw [Subgroup.mem_centralizer_iff]
-      intro l hl
-      have hl' : w⁻¹ * l * w ∈ L := by
-        have := (Subgroup.mem_normalizer_iff.1 (inv_mem hw) l).1 hl
-        simpa using this
-      have h1 := Subgroup.mem_centralizer_iff.1 hc (w⁻¹ * l * w) hl'
-      show l * (w * c * w⁻¹) = w * c * w⁻¹ * l
-      calc l * (w * c * w⁻¹) = w * ((w⁻¹ * l * w) * c) * w⁻¹ := by group
-        _ = w * (c * (w⁻¹ * l * w)) * w⁻¹ := by rw [h1]
-        _ = w * c * w⁻¹ * l := by group
-  have := key hk
-  simpa [Subgroup.mem_comap, MulAut.conj_apply] using this
 
 theorem commutator_mem_sup_centralizer_of_mem {L : Subgroup G} {w j : G}
     (hw : w ∈ Subgroup.normalizer (L : Set G)) (hj : j ∈ L ⊔ Subgroup.centralizer (L : Set G)) :
@@ -70,15 +44,7 @@ theorem commutator_mem_sup_centralizer_of_mem {L : Subgroup G} {w j : G}
 theorem sup_centralizer_le_commutesModInner {L : Subgroup G} {w : G}
     (hw : w ∈ Subgroup.normalizer (L : Set G)) :
     L ⊔ Subgroup.centralizer (L : Set G) ≤ commutesModInner L w := fun _j hj =>
-  ⟨sup_centralizer_le_normalizer L hj, commutator_mem_sup_centralizer_of_mem hw hj⟩
-
-theorem inverted_commutator {a : G} (ha : a * a = 1) (w : G) :
-    a * ⁅w, a⁆ * a⁻¹ = ⁅w, a⁆⁻¹ := by
-  have h : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  simp only [commutatorElement_def, mul_inv_rev, inv_inv, h]
-  calc a * (w * a * w⁻¹ * a) * a = a * w * a * w⁻¹ * (a * a) := by group
-    _ = a * w * a * w⁻¹ := by rw [ha, mul_one]
-    _ = _ := by simp [mul_assoc]
+  ⟨primary_centralizer_join_le_normalizer L hj, commutator_mem_sup_centralizer_of_mem hw hj⟩
 
 theorem exists_odd_order_pow_of_pow_mem [Finite G] {K : Subgroup G} {y : G} {m : ℕ} (hm : Odd m)
     (hy : y ^ m ∈ K) : ∃ c : ℕ, Odd (orderOf (y ^ c)) ∧ (y ^ c ∈ K → y ∈ K) := by

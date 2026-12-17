@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Red
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Syl
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem lin_hcyc (P : Subgroup (MulAut (projectiveSL 3 K))) (hP : IsPGroup 3 P) 
   set D := (conjAut 3 K).range with hD
   let mk : MulAut (projectiveSL 3 K) →* MulAut (projectiveSL 3 K) ⧸ D := QuotientGroup.mk' D
   have hcycK : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   let C1 : Subgroup (MulAut (projectiveSL 3 K) ⧸ D) := (mk.comp (fieldAut 3 K)).range
   have hC1 : IsCyclic C1 :=
     isCyclic_of_surjective (mk.comp (fieldAut 3 K)).rangeRestrict

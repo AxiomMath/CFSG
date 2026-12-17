@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSLTv
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -80,7 +81,7 @@ theorem root_mem_of_tv_single_free (hk : slSub n k ≤ H) (hn : 3 ≤ n) {i₀ :
     {γ : Fin n → K} (hγ : γ ⬝ᵥ Pi.single i₀ 1 = 0) (hmem : tv (Pi.single i₀ 1) γ hγ ∈ H)
     (j : Fin n) :
     ∃ l, ∃ hl : i₀ ≠ l, SpecialLinearGroup.transvection hl (γ j) ∈ H := by
-  obtain ⟨l, hl1, hl2⟩ := exists_fin_ne_ne' hn i₀ j
+  obtain ⟨l, hl1, hl2⟩ := exists_ne_ne hn i₀ j
   refine ⟨l, hl1.symm, ?_⟩
   have hjl : j ≠ l := hl2.symm
   have hψ : (Pi.single l 1 : Fin n → K) ⬝ᵥ Pi.single j 1 = 0 := by simp [hl2]

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.RankThreeUC.GN15SolvAlt
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Psl2
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -177,7 +178,7 @@ theorem outer_cases
       rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
       · simp only at hd1
         subst hd1
-        have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         have hq' : q.p ^ q.exponent = 7 := by rw [← PrimePower.card_def]; exact hq
         obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
         rw [hp7, he1] at h

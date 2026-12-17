@@ -102,7 +102,7 @@ theorem false (c : CaseBU Ω K P₁ P₂ g u h e T)
     rw [hT8] at hcard
     omega
   ·
-    have hO : oddCoreOf K = ⊥ := TL4.oddCoreOf_eq_bot_of_isPGroup (c.hyp.thmD.two K hKΩ)
+    have hO : oddCoreOf K = ⊥ := TL4.E3S3O.oddCoreOf_eq_bot_of_two (c.hyp.thmD.two K hKΩ)
     rw [hO] at hcomm
     have hcK : Commutes T K := fun x hx y hy => by
       have hc := hcomm (Subgroup.commutator_mem_commutator hx hy)

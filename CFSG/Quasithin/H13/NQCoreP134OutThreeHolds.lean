@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCoreP134OutThree
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddOut
 public import CFSG.Quasithin.Vol2.KGFactHeInspJ4
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LinearRank.UnitaryDiagonal
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.SU3Main
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

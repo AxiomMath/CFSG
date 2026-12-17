@@ -10,6 +10,7 @@ import Certificates.Kernel.U62K.Misc
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -39,10 +40,6 @@ section J
 
 @[expose] def InT (x : CFSG.Sporadic.Fi23.J) : Prop := x ∈ slvl 0 ∧ idx 31671 x 14566 = 14566
 
-theorem land63 (c : ℕ) : Nat.land c (nat_lit 63) = c % 64 := Nat.and_two_pow_sub_one_eq_mod c 6
-
-theorem shr6 (c : ℕ) : Nat.shiftRight c (nat_lit 6) = c / 64 := Nat.shiftRight_eq_div_pow c 6
-
 theorem vWn_succ {n c : ℕ} (hc : c ≠ 0) (h : vWn (n + 1) c = true) :
     c % 64 - 1 < 42 ∧ vWn n (c / 64) = true := by
   change bIf(Nat.beq c (nat_lit 0), true,
@@ -50,7 +47,7 @@ theorem vWn_succ {n c : ℕ} (hc : c ≠ 0) (h : vWn (n + 1) c = true) :
         bAnd(Nat.ble (Nat.land c (nat_lit 63)) (nat_lit 42),
           vWn n (Nat.shiftRight c (nat_lit 6))))) = true at h
   rw [bIf_eq, ite_eq_right (fun e => hc (Nat.eq_of_beq_eq_true e)), bAnd_eq, bAnd_eq,
-    Bool.and_eq_true, Bool.and_eq_true, land63, shr6] at h
+    Bool.and_eq_true, Bool.and_eq_true, CFSG.land_63, CFSG.shiftRight_six] at h
   have h2 : c % 64 ≤ 42 := Nat.ble_eq.mp h.2.1
   exact ⟨by omega, h.2.2⟩
 
@@ -88,7 +85,7 @@ theorem idx_wPn : ∀ {n c : ℕ}, vWn n c = true → ∀ x < 31671,
       change _ = nIf(Nat.beq c (nat_lit 0), x,
         strictN (wPn n (Nat.shiftRight c (nat_lit 6)) x) fun y =>
           LS (Nat.sub (Nat.land c (nat_lit 63)) (nat_lit 1)) y)
-      rw [nIf_eq, ite_eq_right (fun e => hc (Nat.eq_of_beq_eq_true e)), strictN_eq, land63, shr6]
+      rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (fun e => hc (Nat.eq_of_beq_eq_true e)), CFSG.KS.QMdlK.strictN_q, CFSG.land_63, CFSG.shiftRight_six]
       rfl
 
 theorem idx_wIn : ∀ {n c : ℕ}, vWn n c = true → ∀ x < 31671,
@@ -110,7 +107,7 @@ theorem idx_wIn : ∀ {n c : ℕ}, vWn n c = true → ∀ x < 31671,
       change _ = nIf(Nat.beq c (nat_lit 0), x,
         strictN (LS (Nat.xor (Nat.sub (Nat.land c (nat_lit 63)) (nat_lit 1)) (nat_lit 1)) x)
           fun y => wIn n (Nat.shiftRight c (nat_lit 6)) y)
-      rw [nIf_eq, ite_eq_right (fun e => hc (Nat.eq_of_beq_eq_true e)), strictN_eq, land63, shr6]
+      rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (fun e => hc (Nat.eq_of_beq_eq_true e)), CFSG.KS.QMdlK.strictN_q, CFSG.land_63, CFSG.shiftRight_six]
       rfl
 
 theorem idx_wE {c : ℕ} (hc : vW c = true) {x : ℕ} (hx : x < 31671) :
@@ -144,7 +141,7 @@ theorem wPn_digit {n a r x : ℕ} (ha1 : 1 ≤ a) (ha : a < 64) :
   change nIf(Nat.beq (a + 64 * r) (nat_lit 0), x,
     strictN (wPn n (Nat.shiftRight (a + 64 * r) (nat_lit 6)) x) fun y =>
       LS (Nat.sub (Nat.land (a + 64 * r) (nat_lit 63)) (nat_lit 1)) y) = _
-  rw [nIf_eq, ite_eq_right (fun e => digit_ne ha1 (Nat.eq_of_beq_eq_true e)), strictN_eq, land63, shr6,
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (fun e => digit_ne ha1 (Nat.eq_of_beq_eq_true e)), CFSG.KS.QMdlK.strictN_q, CFSG.land_63, CFSG.shiftRight_six,
     digit_mod ha, digit_div ha]
   rfl
 
@@ -157,7 +154,7 @@ theorem vWn_digit {n a r : ℕ} (ha1 : 1 ≤ a) (ha : a ≤ 42) :
       bAnd(Nat.ble (nat_lit 1) (Nat.land (a + 64 * r) (nat_lit 63)),
         bAnd(Nat.ble (Nat.land (a + 64 * r) (nat_lit 63)) (nat_lit 42),
           vWn n (Nat.shiftRight (a + 64 * r) (nat_lit 6))))) = _
-  rw [bIf_eq, ite_eq_right (fun e => digit_ne ha1 (Nat.eq_of_beq_eq_true e)), land63, shr6,
+  rw [bIf_eq, ite_eq_right (fun e => digit_ne ha1 (Nat.eq_of_beq_eq_true e)), CFSG.land_63, CFSG.shiftRight_six,
     digit_mod (by omega), digit_div (by omega), bAnd_eq, bAnd_eq,
     Nat.ble_eq_true_of_le ha1, Nat.ble_eq_true_of_le ha, Bool.true_and, Bool.true_and]
 
@@ -177,7 +174,7 @@ theorem sw_spec {u : ℕ} (hu : u < 84) : vW (sw u) = true ∧
   · have hb : Nat.blt u (nat_lit 42) = true := Nat.blt_eq.mpr h42
     have e0 : sw u = if wP (u + 1) 14566 = 14566 then u + 1 else u + 1 + 256 := by
       unfold sw
-      simp only [strictN_eq, nIf_eq, hb, qq_eq, Nat.succ_eq_add_one]
+      simp only [CFSG.KS.QMdlK.strictN_q, CFSG.KC.SlpM.chk_nIf, hb, qq_eq, Nat.succ_eq_add_one]
       rw [show Nat.mod u 42 = u from Nat.mod_eq_of_lt h42]
       have k : Nat.add (u + 1) (Nat.shiftLeft 4 6) = u + 1 + 256 := rfl
       rw [k]
@@ -220,7 +217,7 @@ theorem sw_spec {u : ℕ} (hu : u < 84) : vW (sw u) = true ∧
     have e0 : sw u = if wP (3 + 64 * ((u - 42 + 1) + 64 * 0)) 14566 = 14566 then
         3 + 64 * ((u - 42 + 1) + 64 * 0) else 3 + 64 * ((u - 42 + 1) + 64 * (4 + 64 * 0)) := by
       unfold sw
-      simp only [strictN_eq, nIf_eq, hb, qq_eq,
+      simp only [CFSG.KS.QMdlK.strictN_q, CFSG.KC.SlpM.chk_nIf, hb, qq_eq,
         Nat.succ_eq_add_one]
       have k1 : Nat.add 3 (Nat.shiftLeft (Nat.mod u 42 + 1) 6) =
           3 + 64 * ((u - 42 + 1) + 64 * 0) := by
@@ -306,7 +303,7 @@ theorem inT_eL {i : ℕ} (hi : i < 262144) (hq : gL i 14566 = 14566) : InT (eL i
   ⟨KernelFi23T2.eL_mem i hi, by rw [KernelFi23T2.idx_e hi (by norm_num)]; exact hq⟩
 
 theorem eL_sq {i : ℕ} (hi : i < 262144) (h : ∀ p < 6, gL i (gL i p) = p) : eL i * eL i = 1 :=
-  KernelFi23T2.eq_six fun t ht => by
+  CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun t ht => by
     rw [idx_mul, KernelFi23T2.idx_e hi (KernelFi23T2.lt_of_six ht),
       KernelFi23T2.idx_e hi (KernelFi23T2.gL_lt hi (KernelFi23T2.lt_of_six ht)), idx_one]
     exact h t ht
@@ -320,7 +317,7 @@ theorem pwK_spec : ∀ {l : List ℕ}, pwK l = true → l.Pairwise fun a b => co
 
 theorem eL_comm {a b : ℕ} (ha : a < 262144) (hb : b < 262144) (h : commK a b = true) :
     eL a * eL b = eL b * eL a :=
-  KernelFi23T2.eq_six fun t ht => by
+  CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun t ht => by
     have ht' := KernelFi23T2.lt_of_six ht
     rw [idx_mul, idx_mul, KernelFi23T2.idx_e hb ht', KernelFi23T2.idx_e ha ht',
       KernelFi23T2.idx_e ha (KernelFi23T2.gL_lt hb ht'),
@@ -491,7 +488,7 @@ theorem cover_spec {x : CFSG.Sporadic.Fi23.J} (hx : InT x) (h2 : x * x = 1) (h1 
     · exfalso
       apply h1
       rw [hxi]
-      apply KernelFi23T2.eq_six
+      apply CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base
       intro t ht
       rw [KernelFi23T2.idx_e hi (KernelFi23T2.lt_of_six ht), idx_one]
       exact hfix t ht
@@ -503,7 +500,7 @@ theorem cover_spec {x : CFSG.Sporadic.Fi23.J} (hx : InT x) (h2 : x * x = 1) (h1 
     obtain ⟨hm1, hm2⟩ := inE_spec hm
     refine Or.inl ⟨m, hm1, ?_⟩
     rw [hxi]
-    apply KernelFi23T2.eq_six
+    apply CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base
     intro t ht
     rw [KernelFi23T2.idx_e hi (KernelFi23T2.lt_of_six ht),
       KernelFi23T2.idx_pB B_lt _ _ (KernelFi23T2.lt_of_six ht)]
@@ -598,7 +595,7 @@ theorem class_closed {l : List ℕ} (hall : ∀ y ∈ l, y < 262144 ∧ ∀ u < 
     obtain ⟨hyb, hf⟩ := hall y hy
     obtain ⟨z, hz, hzf⟩ := findL_spec (hf u hu).1
     have hzb := (hall z hz).1
-    refine ⟨z, hz, KernelFi23T2.eq_six fun p hp => ?_⟩
+    refine ⟨z, hz, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun p hp => ?_⟩
     rw [idx_cj (sw_spec hu).1 hyb (KernelFi23T2.lt_of_six hp),
       KernelFi23T2.idx_e hzb (KernelFi23T2.lt_of_six hp)]
     exact (hzf p hp).symm
@@ -608,7 +605,7 @@ theorem class_closed {l : List ℕ} (hall : ∀ y ∈ l, y < 262144 ∧ ∀ u < 
     obtain ⟨hyb, hf⟩ := hall y hy
     obtain ⟨z, hz, hzf⟩ := findL_spec (hf u hu).2
     have hzb := (hall z hz).1
-    refine ⟨z, hz, KernelFi23T2.eq_six fun p hp => ?_⟩
+    refine ⟨z, hz, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow.eq_of_base fun p hp => ?_⟩
     rw [idx_cjI (sw_spec hu).1 hyb (KernelFi23T2.lt_of_six hp),
       KernelFi23T2.idx_e hzb (KernelFi23T2.lt_of_six hp)]
     exact (hzf p hp).symm

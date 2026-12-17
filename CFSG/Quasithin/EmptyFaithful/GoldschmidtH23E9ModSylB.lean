@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModRefl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModFree
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModSylA
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23Six5Aut2b
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -47,7 +49,7 @@ theorem eq_refl_of_inv (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 256) {x
   obtain ⟨z, hzL, hz1⟩ := S.exists_ne_one_fix_reflection₁ hW hcard hx₁ hx₁2
   have hyfix : (g * x₁) z = z := by
     show g (x₁ z) = z
-    rw [mem_fixV_zpowers_iff.mp hzL.2, hgfix z hzL]
+    rw [mem_fixV_zpowers_iff_apply.mp hzL.2, hgfix z hzL]
   have hyW₁ := S.fix_W₁_of_commute hW hcard hyc hzL.1 hz1 hyfix
   intro w hw
   have h1 := hyW₁ (x₁ w) (S.mem_W₁_of_mem_A₁ hx₁ hw)
@@ -83,13 +85,13 @@ theorem false_of_sq_eq_refl (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 25
   have h1 := rk_commSub_add_rk_inf_fixV (g := x₁) (W := S.W₁) hinvx
   have h2 := rk_commSub_add_rk_inf_fixV (g := g) (W := S.W₁) hinvg
   have hL₁g : S.W₁ ⊓ fixV (Subgroup.zpowers x₁) ≤ S.W₁ ⊓ fixV (Subgroup.zpowers g) :=
-    le_inf inf_le_left (fun z hz => mem_fixV_zpowers_iff.mpr (hgfix z hz))
+    le_inf inf_le_left (fun z hz => mem_fixV_zpowers_iff_apply.mpr (hgfix z hz))
   have h3 := rk_mono hL₁g
   have hBxB : commSub S.W₁ (Subgroup.zpowers x₁) ≤ commSub S.W₁ (Subgroup.zpowers g) := by
     unfold commSub
     rw [Subgroup.closure_le]
     rintro _ ⟨y, hy, w, hw, rfl⟩
-    rcases mem_zpowers_of_sq151b hx₁sq hy with h | h
+    rcases mem_zpowers_of_sq hx₁sq hy with h | h
     · rw [h]
       have : (1 : MulAut W) w * w⁻¹ = 1 := by simp
       rw [this]
@@ -118,7 +120,7 @@ theorem false_of_sq_eq_refl (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 25
       _ = (g w * w⁻¹) * g w := by rw [hfix]
       _ = (g w * g w) * w⁻¹ := by ac_rfl
       _ = w⁻¹ := by rw [← pow_two, hW (g w), one_mul]
-      _ = w := inv_eq_self_of_sq151b hW w
+      _ = w := inv_eq_self_of hW w
   have hx1 : x₁ = 1 :=
     S.eq_one_of_fix_W₁_W₂ (fun w hw => (hg2 w hw).symm.trans (hsq w hw))
       (fun w hw => S.fix_W₂_of_mem_A₁ hx₁ hw)

@@ -23,12 +23,12 @@ theorem exists_inverting_of_d321Three (h3 : D321Three Mp L) {p : ℕ} (hp : p.Pr
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K 2 := by
     have : Fintype K := Fintype.ofFinite K
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, hK, Nat.cast_pow] at h
     exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (eq_zero_of_pow_eq_zero h)
   let π : ↥(StatedSL 2 K) →* ↥L := π₀
   have hπi : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) (hreal 0)
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
   let e : ↥(StatedSL 2 K) ≃* ↥L := MulEquiv.ofBijective π ⟨hπi, (hreal 0).1⟩
   have : Finite ↥(StatedSL 2 K) := Finite.of_equiv _ e.symm.toEquiv
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' p ((Nat.card_congr e.toEquiv) ▸ hpL)

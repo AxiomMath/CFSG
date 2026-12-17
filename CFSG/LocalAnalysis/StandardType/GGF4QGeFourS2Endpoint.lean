@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.StandardType.GGLieModelPSULabel
 import CFSG.LocalAnalysis.StandardType.GGF4QGeFourEndsCover
 import CFSG.LocalAnalysis.StandardType.GGPZWeylB
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -30,7 +31,7 @@ theorem card_ggAutomizer_and_weyl_of_tableBPos_S2 {G : Type} [Group G] {p : ℕ}
       exact (ggCoxeterB_card 3 (by norm_num)).trans (by norm_num [Nat.factorial])
     · rw [coxeterMatrix_POmegaMinus_four]
       exact Or.inl ⟨3, Equiv.refl _, by omega,
-        Or.inr (Or.inl ⟨by norm_num, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩
+        Or.inr (Or.inl ⟨by norm_num, (ggBCDE_reindex_refl _).symm⟩)⟩
   · obtain ⟨σ, -, hσ⟩ := exists_coxeterMatrix_PSU_six hf
     have hM : coxeterMatrix (ggU .PSU 6 f).D.isFiniteType = (CoxeterMatrix.B 3).reindex σ := by
       ext i j
@@ -99,7 +100,7 @@ theorem ggF4QGeFourS2Endpoint_of_frame (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
     rw [ggAutomizer_eq] at h1
     exact h1
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) CoxeterMatrix.F₄ e :=
     ⟨hF4W, he⟩
   have hInnL : GGInnerDiagOn Bs L := hcfg.1.2.2.1.1
@@ -326,7 +327,7 @@ theorem ggF4QGeFourOppOmega_at (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
   obtain ⟨εL, hεL, -, -⟩ := id hposL'
   obtain ⟨e, he⟩ := hWF4
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres p W CoxeterMatrix.F₄ e := ⟨hF4W, he⟩
   have hM : ∀ k l : Fin 3, (coxeterMatrix (ggU .POmegaMinus 4 f).D.isFiniteType)
       ((Equiv.refl (Fin 3)) k) ((Equiv.refl (Fin 3)) l) = CoxeterMatrix.B 3 k l := by

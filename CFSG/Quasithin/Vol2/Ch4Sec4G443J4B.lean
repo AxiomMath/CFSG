@@ -113,7 +113,7 @@ theorem le_normalizer_conjClosure_of_mem {B T Y P : Subgroup G} (hB : Odd (Nat.c
     Y ≤ Subgroup.normalizer (conjClosure B T : Set G) := by
   set X := conjClosure B T with hX
   have hO : oTwoUpper (X ⊔ P) = X :=
-    le_antisymm (L4212.oTwoUpper_sup_le hPX hP2)
+    le_antisymm (S1567.oTwoUpper_sup_le hPX hP2)
       ((conjClosure_le_oTwoUpper hB).trans (oTwoUpper_mono le_sup_left))
   intro y hy
   have hW : y ∈ Subgroup.normalizer ((X ⊔ P : Subgroup G) : Set G) := by

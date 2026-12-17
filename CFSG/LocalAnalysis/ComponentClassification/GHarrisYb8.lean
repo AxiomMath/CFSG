@@ -117,7 +117,7 @@ theorem index_ne_nine (hO : pPrimeCore 2 Y = ⊥) (hz : ∀ y : Y, y * D.z = D.z
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 3 D.Xt))
   have hP9 : Nat.card (P : Subgroup D.Xt) = 9 := by
     rw [Sylow.card_eq_multiplicity, hcard, show (9 * 64 : ℕ) = 3 ^ 2 * 64 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 64)]
     norm_num

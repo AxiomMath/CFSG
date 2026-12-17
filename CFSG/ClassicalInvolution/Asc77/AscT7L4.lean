@@ -157,7 +157,7 @@ theorem layer_u_frame (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K'
     obtain ⟨z₀, hz₀⟩ := hΩ.classical K hKΩ
     obtain ⟨x, -, y, -, hxy⟩ := ih8_exists_noncomm hz₀
     have hucen : u ∈ Subgroup.center G := hsub (Set.mem_singleton u)
-    exact hd.hu1 (T7B.eq_one_of_central ⟨x, y, hxy⟩
+    exact hd.hu1 (T7A.eq_one_of_central ⟨x, y, hxy⟩
       (fun g' => Subgroup.mem_center_iff.mp hucen g'))
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=

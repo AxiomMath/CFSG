@@ -8,7 +8,7 @@ import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
-import CFSG.LieType.Steinberg.G2
+import CFSG.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -33,7 +33,7 @@ theorem ggD4_center_eq_bot {X : Type} [Group X] [Finite X] (hX : commutator X = 
   have hcard4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num) hn
+      _ ≤ 2 ^ n := pow_le_pow_right (by norm_num) hn
   obtain ⟨-, ⟨e⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.pomegaPlus_hopfMultiplier
       (K := K) (n := 4) (p := 2) (f := n) (by norm_num) hK hcard4

@@ -40,7 +40,7 @@ theorem cm_mul_left (hT : IsElemAbelian 2 T) (ht : t ∈ T) (hs : s ∈ T)
 theorem cm_comm_u (hT : IsElemAbelian 2 T) (ht : t ∈ T) (hu : u ∈ Subgroup.normalizer (T : Set G))
     (hu2 : u * u = 1) : cm t u * u = u * cm t u := by
   have hw : cm t u ∈ T := cm_mem_T ht hu
-  have hww : cm t u * cm t u = 1 := elemAbelian_mul_self hT hw
+  have hww : cm t u * cm t u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hw
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have h1 : u * cm t u * u⁻¹ = (cm t u)⁻¹ := by
     have hu2' : u⁻¹ * u⁻¹ = 1 := by rw [hui]; exact hu2

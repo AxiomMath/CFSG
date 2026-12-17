@@ -3,6 +3,7 @@ module
 public import CFSG.Goldschmidt.StatementsH
 import CFSG.Goldschmidt.Steps.Components
 import CFSG.Goldschmidt.Steps.Red2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -89,7 +90,7 @@ theorem N21_of (h19 : S_N19) : S_N21 := by
   obtain ⟨hOY, hO2Y, hEY, -⟩ := N8g (H ⧸ C) N hNn hNsimple hNnonab hNcent
   have : Group.IsPerfect N := ⟨Helpers.commutator_eq_top N hNnonab⟩
   have hNcomp : IsComponentOf N ⊤ :=
-    ⟨le_top, Components.chain_of_mathlib_subnormal hNn.isSubnormal,
+    ⟨le_top, IsSubnormal.of_mathlib hNn.isSubnormal,
       Quasisimple.simple_of_perfect N⟩
   have hSH : IsPGroup 2 ((S : Subgroup G).subgroupOf H) :=
     S.isPGroup.comap_subtype
@@ -104,7 +105,7 @@ theorem N21_of (h19 : S_N19) : S_N21 := by
     rw [hSh]
     exact Subgroup.map_mono hAT
   have hAhcomm : IsMulCommutative Ah :=
-    isMulCommutative_map (isMulCommutative_subgroupOf hA.comm H) π
+    isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hA.comm H) π
   have hgen : Subgroup.normalClosure (Ah : Set (H ⧸ C)) = ⊤ := by
     set M := Subgroup.normalClosure (Ah : Set (H ⧸ C)) with hMdef
     have hMn : M.Normal := Subgroup.normalClosure_normal
@@ -145,7 +146,7 @@ theorem N21_of (h19 : S_N19) : S_N21 := by
     have hcenN : Subgroup.center N = ⊥ := Helpers.center_eq_bot N hNnonab
     let e2 : N ⧸ Subgroup.center N ≃* N :=
       (QuotientGroup.quotientMulEquivOfEq hcenN).trans QuotientGroup.quotientBot
-    exact goldschmidtSimpleType_of_mulEquiv (eN.trans e2.symm) (htype N hNcomp)
+    exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv (eN.trans e2.symm) (htype N hNcomp)
   ·
     intro a ha
     set ah : H := ⟨a, hAH ha⟩ with hahdef

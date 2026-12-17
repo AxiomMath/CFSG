@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHsyl
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotTorus
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 

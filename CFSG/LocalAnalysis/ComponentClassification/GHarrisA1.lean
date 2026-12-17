@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL34a
-public import Certificates.Certificate22611
+import Certificates.Kernel.Census.Small.C22611
+public import CFSG.LocalAnalysis.ComponentClassification.GHarrisPauliCertInputs
 
 public noncomputable section
 
@@ -13,16 +14,16 @@ namespace SCert.SE
 
 
 theorem pauliE_mul : ∀ p q : Pauli2, pauliE (p * q) = pauliE p * pauliE q :=
-  Certificates.certificate22611.1
+  CertificateChecks.KernelCensus.check22611.1
 
-theorem pauliE_predE : ∀ p : Pauli2, predE (pauliE p) := Certificates.certificate22611.2.1
+theorem pauliE_predE : ∀ p : Pauli2, predE (pauliE p) := CertificateChecks.KernelCensus.check22611.2.1
 
 theorem pauliE_eq_one : ∀ p : Pauli2, pauliE p = 1 → p = 1 :=
-  Certificates.certificate22611.2.2.1
+  CertificateChecks.KernelCensus.check22611.2.2.1
 
 theorem not_comm_mod_E : ∀ k : SE, 4 ≤ k.d.val → ¬ predE (k⁻¹ * (gen 6)⁻¹ * k * gen 6) ∨
     ¬ predE (k⁻¹ * (gen 7)⁻¹ * k * gen 7) :=
-  Certificates.certificate22611.2.2.2
+  CertificateChecks.KernelCensus.check22611.2.2.2
 
 @[expose] def pauliEHom : Pauli2 →* SE where
   toFun := pauliE

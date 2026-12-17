@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.F112J2Ext
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeaves
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.GH74.QTGen4.DSGen4.M8bAux
 
 open scoped commutatorElement
 open Finset
-
-theorem card_filter_eq_natCard {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    (univ.filter p).card = Nat.card {g // p g} := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem card_split_p {α : Type*} [Fintype α] (p q : α → Prop) [DecidablePred p] [DecidablePred q] :
     (univ.filter (fun g => p g ∧ q g)).card + (univ.filter (fun g => ¬ p g ∧ q g)).card
@@ -124,9 +121,9 @@ theorem core_isQ8D8 {P : Type*} [Group P] [Finite P] (Z : Subgroup P)
       _ = (⁅g, h⁆ * g) * g * h * h := by rw [hcc g h g]
       _ = ⁅g, h⁆ * g ^ 2 * h ^ 2 := by simp only [pow_two, mul_assoc]
   have hcard_T : (univ.filter (fun g : P => g ^ 2 = 1)).card = 12 := by
-    rw [card_filter_eq_natCard]; exact hT
+    rw [card_filter_eq_nat_card]; exact hT
   have hcard_Z : (univ.filter (fun g : P => g ∈ Z)).card = 2 := by
-    rw [card_filter_eq_natCard]; exact hZ
+    rw [card_filter_eq_nat_card]; exact hZ
   have hcard_P : (univ : Finset P).card = 32 := by
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hP]
   obtain ⟨x, hxT, hxZ⟩ : ∃ x : P, x ^ 2 = 1 ∧ x ∉ Z := by
@@ -255,7 +252,7 @@ theorem core_isQ8D8 {P : Type*} [Group P] [Finite P] (Z : Subgroup P)
       Finset.filter_congr (fun g _ => by rw [hAsub]; simp)
     rw [hA_eq, hA8']
   have hA8 : Nat.card Asub = 8 := by
-    rw [← hAcard, card_filter_eq_natCard]
+    rw [← hAcard, card_filter_eq_nat_card]
 
   have hT1z : ({1, z} : Finset P)
       = univ.filter (fun g : P => (⁅x, g⁆ = 1 ∧ g ^ 2 = 1) ∧ ⁅y, g⁆ = 1) := by

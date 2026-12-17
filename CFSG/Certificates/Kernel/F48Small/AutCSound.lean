@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.F48Small.AutC
 public import CFSG.Certificates.Kernel.F48Small.Sp43cSound
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -44,7 +45,7 @@ theorem autc_groupB_of {gl gli : List (List ℕ)} (h : LetOK 45 5 gl gli) {idx :
       ((idx.map Fin.val).map (getK (gl.map encL))) = true) :
     burnsideF48s_autc_groupB gl gli idx W n = true := by
   change CFSG.KC.Ord.andB _ _ = true at hk
-  rw [andB_eq, Bool.and_eq_true] at hk
+  rw [KS.PK.andB_eq, Bool.and_eq_true] at hk
   obtain ⟨hnd, hcl⟩ := hk
   simp only [autcHead, Bool.and_eq_true] at hh
   obtain ⟨⟨hn, h0⟩, hl⟩ := hh
@@ -73,7 +74,7 @@ theorem autc_inf_of {gl gli : List (List ℕ)} (h : LetOK 45 5 gl gli)
       !((W2.map (burnsideF48s_autc_evL gl gli)).contains x) ||
         (WB.map (burnsideF48s_autc_evL gl gli)).contains x) = true := by
   rw [autc_evL_eq]
-  simp only [autcInfK, allA_eq, orB_eq, notB_eq, List.all_map, Function.comp_def] at hk
+  simp only [autcInfK, LQT.BW.Pf.allA_eq, KS.PK.orB_eq, KS.PK.notB_eq, List.all_map, Function.comp_def] at hk
   simpa only [List.all_map, Function.comp_def, contains_ev h] using hk
 
 end CFSG.KC.F48S

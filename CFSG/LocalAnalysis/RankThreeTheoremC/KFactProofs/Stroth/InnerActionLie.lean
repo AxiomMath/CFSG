@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActio
 public import CFSG.HardMathSupport.Lang.Coordinator.ONanOuterSylowCyc
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionSplit
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -67,28 +70,10 @@ end Residues
     ∀ S : Subgroup K, IsPGroup p S → ¬ p ∣ S.index → IsMulCommutative S →
     ∀ α : MulAut K, α ^ p = 1 → (∀ s ∈ S, α s = s) → α ∈ inner K
 
-theorem apply_eq_of_commute_conj {K : Type} [Group K] (hZ : Subgroup.center K = ⊥) {α : MulAut K}
-    {s : K} (h : α * MulAut.conj s = MulAut.conj s * α) : α s = s := by
-  have key : ∀ z : K, α s * z * (α s)⁻¹ = s * z * s⁻¹ := by
-    intro z
-    obtain ⟨y, rfl⟩ := α.surjective z
-    have := congrArg (fun β : MulAut K => β y) h
-    simpa [MulAut.conj_apply, map_mul, map_inv] using this
-  have hc : s⁻¹ * α s ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 : (s⁻¹ * α s) * z * (s⁻¹ * α s)⁻¹ = z := by
-      calc (s⁻¹ * α s) * z * (s⁻¹ * α s)⁻¹ = s⁻¹ * (α s * z * (α s)⁻¹) * s := by group
-        _ = s⁻¹ * (s * z * s⁻¹) * s := by rw [key z]
-        _ = z := by group
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
 theorem kFactInnerAction_of_reduced (hred : ReducedOuterSylowAbelian) : KFactInnerAction := by
   intro p hp hp2 K _ _ hs hnab hcat P hP hab φ hφ hc
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
   by_cases hin : φ ∈ inner K
   · exact exists_eq_conj_of_mem_inner hZ P hφ hc hin
   · exfalso
@@ -205,7 +190,7 @@ theorem reducedOuterSylowAbelian_of_residues (hPSL : N1PSL) (hPSU : N1PSU) (hE6 
         CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
         CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundCyc_holds
         hPSL hPSU hE6 hTwE6 hD4 h3D4 hSPL hSPU hadm hmodel ht hp hp2 hpK hSp hSidx hSab hαp hαS
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     refine mem_inner_of_not_dvd_card_outer hp ?_ hαp
     rw [Nat.card_congr

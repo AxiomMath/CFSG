@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Classical.SiegelRadical
 public import CFSG.RankThree.PartOne.KSP6.Fix
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -247,19 +248,14 @@ section Card
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem exists_card_eq_two_pow : ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem card_siegel : Nat.card (siegelRadicalSp 3 K) = Nat.card K ^ 6 := by
-  obtain ⟨f, hf⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf⟩ := orthMinus_card_eq_two_pow (F := K)
   rw [(siegel_radical_sp Nat.prime_two hf 3).2, hf, ← pow_mul]
 
 theorem siegel_elemAbelian :
     (∀ x ∈ siegelRadicalSp 3 K, ∀ y ∈ siegelRadicalSp 3 K, x * y = y * x) ∧
       ∀ x ∈ siegelRadicalSp 3 K, x ^ 2 = 1 := by
-  obtain ⟨f, hf⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf⟩ := orthMinus_card_eq_two_pow (F := K)
   obtain ⟨hc, hs⟩ := (siegel_radical_sp Nat.prime_two hf 3).1
   exact ⟨fun x hx y hy => congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩), hs⟩
 

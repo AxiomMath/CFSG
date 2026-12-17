@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageNextBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageNextQuot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -67,7 +69,7 @@ theorem card_R' : Nat.card (stageImg U R) = 2 := by
   obtain ⟨t, -, -, hS⟩ := hN.exists_setup
   obtain ⟨-, -, -, -, ⟨-, -, -, hUcard⟩, -⟩ := hN.stage.1
   have h1 := card_stageImg_mul (le_sup_left : U ≤ U ⊔ R) hN.V_le_normalizer_U
-  rw [SteinbergBT.card_sup_of_centralizes (gms_R_le_centralizer_U hN.stage.1) hS.inf_eq_bot,
+  rw [card_sup_of_commute (gms_R_le_centralizer_U hN.stage.1) hS.inf_eq_bot,
     hUcard, hN.stage.card_eq_two, ← hN.stageImg_R_eq] at h1
   have hpos : 0 < 2 ^ n := by positivity
   exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h1, mul_comm])
@@ -86,9 +88,9 @@ theorem isElementaryAbelian_U' : IsElementaryAbelian 2 (stageImg U Up) :=
 omit [Finite D] in
 theorem isElementaryAbelian_R' : IsElementaryAbelian 2 (stageImg U R) := by
   refine isElementaryAbelian_stageImg hN.R_le_normalizer_U (fun x hx => ?_) fun x hx y hy => ?_
-  · rw [← sq, gms_sq_V hN.stage.1 x (mem_sup_right hx)]
+  · rw [← sq, gms_sq_V hN.stage.1 x (Subgroup.mem_sup_right hx)]
     exact one_mem U
-  · rw [gms_comm_V hN.stage.1 x (mem_sup_right hx) y (mem_sup_right hy), mul_inv_cancel_right,
+  · rw [gms_comm_V hN.stage.1 x (Subgroup.mem_sup_right hx) y (Subgroup.mem_sup_right hy), mul_inv_cancel_right,
       mul_inv_cancel]
     exact one_mem U
 
@@ -203,7 +205,7 @@ theorem singer' :
     exact congrArg Subtype.val (this.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hd'X : d' ∈ stageImg U (Up ⊔ (X ⊓ normalizer (U : Set D))) := by
     rw [hd']
-    exact stageMk_mem_stageImg _ (mem_sup_right hdNX)
+    exact stageMk_mem_stageImg _ (Subgroup.mem_sup_right hdNX)
   have hd'NU : d' ∈ normalizer ((stageImg U Up : Subgroup (StageQuot U)) : Set (StageQuot U)) := by
     rw [hd', stageMk_mem_normalizer_iff hN.le hN.Up_le_normalizer_U]
     exact hN.le_normalizer_NX hdNX

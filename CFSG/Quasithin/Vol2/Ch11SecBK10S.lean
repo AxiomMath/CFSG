@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK10R
 public import CFSG.Quasithin.Vol2.Ch11SecBK10I
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.OrderSylow
 
 public section
 
@@ -39,7 +42,7 @@ theorem torusRigidAt_hyp (h : UnitaryFieldData 2 f K) (hf : Even f) :
     TorusRigidAt (hypPSU h 1 1) (hypProjUnitriangular h 1 1) := by
   classical
   have : Finite K := h.finite
-  have h3 := not_three_dvd_of_even hf
+  have h3 := not_three_dvd_two_pow_add_one_of_even hf
   have hq := hq_of_even h hf
   have hΦ := semilinearAutHom_surjective_of_admissible h (le_refl 1) (le_refl 1) (by norm_num) hq
   intro Sh hSh2 hSP hSs
@@ -125,7 +128,7 @@ theorem torusRigidAt_hyp (h : UnitaryFieldData 2 f K) (hf : Even f) :
     rw [map_add, map_add, map_one, map_inv₀] at htau
     linear_combination htau
   have hτ2 : (τ ^ 2) (u : K) = u := by
-    rw [sq, L2.ringAut_mul_apply]
+    rw [sq, ringAut_mul_apply]
     rcases hτu with e | e
     · rw [e, e]
     · rw [e, map_inv₀, e, inv_inv]
@@ -145,7 +148,7 @@ theorem torusRigidAt_hyp (h : UnitaryFieldData 2 f K) (hf : Even f) :
     have h1 : τ = (τ ^ 2) ^ (m + 1) := by
       rw [← pow_mul, show 2 * (m + 1) = r + 1 by omega, pow_succ, hτr, one_mul]
     rw [h1]
-    exact L2.pow_apply_eq hτ2 _
+    exact fixed_pow hτ2 _
   have hτK₀ : ∀ z ∈ FixedPoints.subfield Γ₀ K, τ z = z := by
     intro z hz
     by_cases hz0 : z = 0

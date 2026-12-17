@@ -90,15 +90,18 @@ theorem ggOrthKStruct_normalizer {n : ℕ} (_hn : 7 ≤ n)
       conv_lhs => rw [← hSS']
       noncomm_ring
     have h1 : (Matrix.toLin' S).comp (Matrix.toLin' S') = LinearMap.id := by
-      rw [← Matrix.toLin'_mul, hSS', Matrix.toLin'_one]
+      simp only [Matrix.toLin'_apply']
+      rw [← Matrix.mulVecLin_mul, hSS', Matrix.mulVecLin_one]
     have h2 : (Matrix.toLin' S').comp (Matrix.toLin' S) = LinearMap.id := by
-      rw [← Matrix.toLin'_mul, hS'S, Matrix.toLin'_one]
+      simp only [Matrix.toLin'_apply']
+      rw [← Matrix.mulVecLin_mul, hS'S, Matrix.mulVecLin_one]
     let e : (Fin (n + 1) → F2) ≃ₗ[F2] (Fin (n + 1) → F2) :=
       LinearEquiv.ofLinearMap (Matrix.toLin' S) (Matrix.toLin' S') h1 h2
     have hconj_toLin : Matrix.toLin' (t'M ^ 2 + t'M + 1) =
         e.conj (Matrix.toLin' (tM ^ 2 + tM + 1)) := by
-      rw [hpoly, Matrix.toLin'_mul, Matrix.toLin'_mul, LinearEquiv.conj_apply,
+      rw [hpoly, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearEquiv.conj_apply,
         LinearEquiv.toLinearMap_ofLinearMap, _root_.LinearEquiv.symm_ofLinearMap, _root_.LinearEquiv.toLinearMap_ofLinearMap]
+      rfl
     have hfin : Module.finrank F2 (LinearMap.ker (Matrix.toLin'
         ((((Φ (α a) : SpecialLinearGroup (Fin (n + 1)) F2) :
             Matrix (Fin (n + 1)) (Fin (n + 1)) F2)) ^ 2 +

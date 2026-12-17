@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1BorelTorus
 public import CFSG.Quasithin.Background.G64Linear
 public import CFSG.Quasithin.EmptyFaithful.S146S3
 public import CFSG.Quasithin.Vol2.Ch6Sec1GreenBook
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -23,7 +26,7 @@ theorem conjSub_le_normalizer_of_mem {X Y : Subgroup G} {g : G}
     (hX : X ≤ Subgroup.normalizer (Y : Set G)) (hg : g ∈ Subgroup.normalizer (Y : Set G)) :
     conjSub g X ≤ Subgroup.normalizer (Y : Set G) := by
   have := conjSub_le_normalizer (g := g) hX
-  rwa [conjSub_eq_of_mem_normalizer' hg] at this
+  rwa [zl_conjSub_eq hg] at this
 
 omit [Finite G] in
 theorem isPGroup_inf_of_card {X D I : Subgroup G} (hXI : X ≤ Subgroup.normalizer (I : Set G))
@@ -34,7 +37,7 @@ theorem isPGroup_inf_of_card {X D I : Subgroup G} (hXI : X ≤ Subgroup.normaliz
   have hXN : X ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hXI hx⟩
   have hDN : D ≤ Subgroup.normalizer (N : Set G) := hDX.trans hXN
-  have h1 : N.relIndex (D ⊔ N) = N.relIndex D := A4.relIndex_sup_eq_of_le_normalizer' hDN
+  have h1 : N.relIndex (D ⊔ N) = N.relIndex D := relIndex_sup_of_le_normalizer_ctl hDN
   have h2 : N.relIndex D = 3 := by
     have h := Subgroup.relIndex_mul_card N D
     have hND : N ⊓ D = ⊥ := by
@@ -57,7 +60,7 @@ theorem le_normalizer_of_card {X D I S : Subgroup G} (hXI : X ≤ Subgroup.norma
     (hDX : D ≤ X) (hD3 : Nat.card D = 3) (hDI : D ⊓ I = ⊥) {a : ℕ}
     (hX : Nat.card X = 3 * 2 ^ a) (hSX : S ≤ X) (hS : IsSylowTwoOf S I) :
     X ≤ Subgroup.normalizer (S : Set G) := by
-  have heq : X ⊓ I = S := G64.IsSylowTwoOf.eq_of_le hS (le_inf hSX hS.1) inf_le_right
+  have heq : X ⊓ I = S := SmithC27.sylow_eq_of_le_of_isPGroup hS (le_inf hSX hS.1) inf_le_right
     (isPGroup_inf_of_card hXI hDX hD3 hDI hX)
   rw [← heq]
   exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
@@ -100,7 +103,7 @@ theorem card_sup_borelL (h : Hyp5_0_1 G T M L n) {D : Subgroup G}
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨h.T_le_normalizer ht, F1.mem_normalizer_normalizer htTL⟩
   have h1 : (borelL T L).relIndex (T ⊔ borelL T L) = (borelL T L).relIndex T :=
-    A4.relIndex_sup_eq_of_le_normalizer' hTB
+    relIndex_sup_of_le_normalizer_ctl hTB
   have h2 : (borelL T L).relIndex (T ⊔ borelL T L) * Nat.card ↥(borelL T L ⊓ (T ⊔ borelL T L)) =
       Nat.card ↥(T ⊔ borelL T L) := Subgroup.relIndex_mul_card _ _
   rw [inf_eq_left.mpr (le_sup_right : borelL T L ≤ T ⊔ borelL T L), h1] at h2
@@ -190,12 +193,12 @@ theorem exists_dat619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
     L619.conjSub_le_normalizer_of_mem (hD.1.trans hBZ) hdZ
   have hDL : D' ≤ L := by
     have := conjSub_mono d⁻¹ (hD.1.trans inf_le_left)
-    rwa [conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hdL)] at this
+    rwa [zl_conjSub_eq (Subgroup.le_normalizer hdL)] at this
   have hn : n = 2 := c.n_eq
   have hcD : Nat.card D = 3 := by
     rw [(h.toHyp5_0_1.isCyclic_card_of_isHall l2TorusFact hD).2, hn]
     norm_num
-  have hcD' : Nat.card D' = 3 := by rw [hD', card_conjSub', hcD]
+  have hcD' : Nat.card D' = 3 := by rw [hD', GH74.QTGen4.DSGen4.dsa6_card_conjSub, hcD]
   have hDI : D' ⊓ I = ⊥ :=
     h.toHyp611Nat.inf_centralizer_ZS_eq_bot hDL (by rw [hcD']; exact ⟨1, rfl⟩)
   have hsylN : IsSylowTwoOf T' (Subgroup.normalizer (ch6ZS T L V : Set G)) :=
@@ -210,7 +213,7 @@ theorem exists_dat619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
     L619.normalizer_I_of (L619.conjSub_le_normalizer_of_mem
       (sup_le h.T_le_normalizer_ZS hBZ) hdZ)
   have hDX : D' ≤ X := conjSub_mono _ (hD.1.trans le_sup_right)
-  have hcX : Nat.card X = 3 * 2 ^ a := by rw [hX, card_conjSub', ha, hcD]
+  have hcX : Nat.card X = 3 * 2 ^ a := by rw [hX, GH74.QTGen4.DSGen4.dsa6_card_conjSub, ha, hcD]
   have hSX : T' ⊓ I ≤ X := inf_le_left.trans (conjSub_mono _ le_sup_left)
   have hDS : D' ≤ Subgroup.normalizer ((T' ⊓ I : Subgroup G) : Set G) :=
     hDX.trans (L619.le_normalizer_of_card hXI hDX hcD' hDI hcX hSX hS')
@@ -219,9 +222,9 @@ theorem exists_dat619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
     apply h.toHyp611Nat.ZS_ne_bot
     rw [eq_bot_iff, ← h0]
     have hZel : IsElemAbelian 2 (ch6ZS T L V) :=
-      B2F.isElemAbelian_mono inf_le_left h.toHyp611.isElemAbelian
+      Fan86.Sigma3.elem_mono inf_le_left h.toHyp611.isElemAbelian
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
-      (B2F.isPGroup_of_isElemAbelian hZel)
+      (G92.isPGroup_two_of_elem hZel)
   have hrank : CFSG.Open.pRank 3 (Subgroup.normalizer (ch6ZS T L V : Set G)) ≤ 2 :=
     pRank_le_two_of_pCoreOf_ne_bot h.qtke hO Nat.prime_three (by norm_num)
   exact ⟨y, z, d, hd, c, hz, hY, hT'syl, hTZ, hS', hDL, hcD', hDZ, hDI, hDS, hrank⟩
@@ -254,7 +257,7 @@ theorem parabolic_of_conj (h : Hyp611Nat G T M L V n) {d : G}
   · intro hle
     apply hM
     have := conjSub_mono d⁻¹ hle
-    rwa [conjSub_conjSub_inv, conjSub_eq_of_mem_normalizer'
+    rwa [conjSub_conjSub_inv, zl_conjSub_eq
       (Subgroup.le_normalizer (Subgroup.inv_mem _ (h.L_le hd.1)))] at this
   · have := F7.isSylowTwoOf_conj hsyl d
     rwa [conjSub_inf, conjSub_inv_conjSub] at this

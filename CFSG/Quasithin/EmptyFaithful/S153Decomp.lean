@@ -234,7 +234,7 @@ theorem exists_decomp (h : Hyp153 G T Mc M) :
       conj_aut := by
         intro ht
         rw [hAut₁, hAut₂, hgconj ht]
-        exact (conjAut_eq_map tb L₁).symm.trans hS.conj₁
+        exact (B3.conjAut_eq_map_conj tb L₁).symm.trans hS.conj₁
       factor := by
         intro ht
         rw [hAut₁, hAut₂, hgconj ht]

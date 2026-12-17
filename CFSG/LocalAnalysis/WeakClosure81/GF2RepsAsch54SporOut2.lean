@@ -13,19 +13,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {Y : Type} [Group Y]
 
-theorem card_inner_of_center_eq_bot {G : Type*} [Group G] (h : center G = ⊥) :
-    Nat.card (inner G) = Nat.card G := by
-  have hinj : Function.Injective (MulAut.conj : G →* MulAut G) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← h]
-    intro x hx
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have e := congrArg (fun α : MulAut G => α y) (MonoidHom.mem_ker.1 hx)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at e
-    calc y * x = x * y * x⁻¹ * x := by rw [e]
-      _ = x * y := by group
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem center_eq_bot_of_centralizer_eq_bot (L : Subgroup Y)
     (hC : centralizer (L : Set Y) = ⊥) : center ↥L = ⊥ := by
   rw [eq_bot_iff]
@@ -51,10 +38,10 @@ theorem nonempty_mulEquiv_or_of_card_outer_eq_two {C : Type} [Group C] [Finite Y
     have hLt : L = ⊤ := Subgroup.index_eq_one.1 h1
     exact ⟨(Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hLt.symm)).trans φ⟩
   · right
-    have hinj := Subgroup.conjNormal_injective_of_centralizer_eq_bot hC
+    have hinj := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC
     have hcardAut : Nat.card (MulAut ↥L) = 2 * Nat.card ↥L := by
       rw [(inner ↥L).card_eq_card_quotient_mul_card_subgroup,
-        card_inner_of_center_eq_bot (center_eq_bot_of_centralizer_eq_bot L hC)]
+        Sporadic.Schreier.card_inner_of_center_eq_bot (center_eq_bot_of_centralizer_eq_bot L hC)]
       exact congrArg (· * Nat.card ↥L) hOutL
     have hcardY : Nat.card Y = 2 * Nat.card ↥L := by
       rw [← L.index_mul_card, h2]

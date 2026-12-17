@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 theorem pCoreOf_le_sOf_of_eq (st : Setting1427 T M H K1) (hS : sOf T K1 = T) :
     pCoreOf 2 M ≤ sOf T K1 := by
   rw [hS]
-  exact pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo st.hyp.sylow st.hyp.m_max.1.2)
+  exact F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo st.hyp.sylow st.hyp.m_max.1.2)
 
 theorem lemma_14_2_13_of_pCore_le (hO : pCoreOf 2 M ≤ sOf T K1) :
     pCoreOf 2 (yOfL22 T M) ≤ sOf T K1 :=

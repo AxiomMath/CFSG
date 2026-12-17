@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneGoldschmidt
 public import CFSG.LocalAnalysis.SteinbergBVGMSNormalRootSylowAlternatives
 public import CFSG.LocalAnalysis.SteinbergBXGMSNormalRootPartition
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem gms_isStronglyClosedIn_of_card_eq_two (hR2 : Nat.card R = 2)
     (hnz : ∀ Q ∈ gmsRootConjugates (U ⊔ R) R, ∀ v ∈ Q, v ≠ 1 → v ∉ U)
     (hpart : ∀ v ∈ U ⊔ R, v ∉ U → ∃ Q, Q ∈ gmsRootConjugates (U ⊔ R) R ∧ v ∈ Q) :
     IsStronglyClosedIn (U ⊔ R) (U : Set D) := by
-  refine ⟨fun x hx => mem_sup_left hx, fun a ha g hg => ?_⟩
+  refine ⟨fun x hx => Subgroup.mem_sup_left hx, fun a ha g hg => ?_⟩
   by_contra hv
   obtain ⟨Q, ⟨k, rfl, -⟩, hvQ⟩ := hpart _ hg hv
   have ha1 : a ≠ 1 := by
@@ -46,7 +47,7 @@ theorem gms_isStronglyClosedIn_of_card_eq_two (hR2 : Nat.card R = 2)
   set Q' : Subgroup D := (R.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom
     with hQ'
   have haQ' : a ∈ Q' := by
-    rw [hQ', SteinbergBV.mem_map_conj_iff]
+    rw [hQ', mem_map_conj_iff']
     exact hvQ
   have hQ'card : Nat.card Q' = 2 := by
     rw [hQ', card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective,
@@ -61,7 +62,7 @@ theorem gms_isStronglyClosedIn_of_card_eq_two (hR2 : Nat.card R = 2)
     eq_of_le_of_card_ge (zpowers_le.2 haQ') (by rw [hQ'card, Nat.card_zpowers, hoa])
   have hQ'Δ : Q' ∈ gmsRootConjugates (U ⊔ R) R := by
     refine ⟨k * g⁻¹, ?_, ?_⟩
-    · rw [hQ', mul_inv_rev, inv_inv, SteinbergBV.map_conj_mul]
+    · rw [hQ', mul_inv_rev, inv_inv, map_conj_mul_eq]
     · rw [← hQ'eq]
       exact (zpowers_le.2 ha).trans le_sup_left
   exact hnz Q' hQ'Δ a haQ' ha1 ha
@@ -94,11 +95,11 @@ theorem gms_normal_root_stage_zero (h : GMSNormalRootData J R X U P n) (hR2 : Na
     gms_isStronglyClosedIn_of_card_eq_two hR2 hnz fun v hv hvU => (hpart v hv hvU).exists, h2tr⟩
   have h1 : CFSG.conjugate (U ⊔ R) y ≤ P := by
     intro x hx
-    rw [CFSG.conjugate, SteinbergBV.mem_map_conj_iff, inv_inv] at hx
+    rw [CFSG.conjugate, mem_map_conj_iff', inv_inv] at hx
     have h2 := (mem_normalizer_iff''.mp hy (y * x * y⁻¹)).mp (hVP hx)
     rwa [show y⁻¹ * (y * x * y⁻¹) * y = x by group] at h2
   have h2 : y⁻¹ ∈ normalizer ((U ⊔ R : Subgroup D) : Set D) :=
-    SteinbergBV.map_conj_eq_self_iff.1 (hweak y h1)
+    ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 (hweak y h1)
   simpa using inv_mem h2
 
 end Generic
@@ -140,7 +141,7 @@ theorem psl2_stage_zero_full_of_card_sylow_eq_two (hGold : Goldschmidt1974) {L :
     have hVel := SteinbergBT.isElementaryAbelian_sup_of_centralizes hUel hRel hRU
     have hV1 : T ⊓ L ⊔ zpowers t ≠ ⊥ := by
       intro hbot
-      have htV : t ∈ T ⊓ L ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+      have htV : t ∈ T ⊓ L ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
       rw [hbot, mem_bot] at htV
       rw [htV, orderOf_one] at ht
       exact absurd ht (by norm_num)

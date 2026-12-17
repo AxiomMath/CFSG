@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi24P7.Mat
 import CFSG.Certificates.Kernel.Spor.Mat3Sound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,9 +19,6 @@ attribute [local irreducible] CFSG.KD.Fi24G2e.BX CFSG.KD.Fi24Ext.MX CFSG.KD.BrFi
 
 theorem msg_lt12 : ∀ w ∈ [J.S0, J.S1, J.S2, J.S3, J.A0, J.B0, J.T2], ∀ g ∈ w, g < 12 := by
   decide +kernel
-
-theorem msg_lt_app {u v : List ℕ} (hu : ∀ g ∈ u, g < 12) (hv : ∀ g ∈ v, g < 12) :
-    ∀ g ∈ u ++ v, g < 12 := fun g hg => (List.mem_append.1 hg).elim (hu g) (hv g)
 
 theorem beq_of_mt {X Y : ℕ} (hX : Cn X) (hY : Cn Y) (h : Mt X = Mt Y) : Nat.beq X Y = true := by
   rw [CFSG.KS.Mat3.mat3_inj (d := 781) (N := 609961) (by norm_num) hX hY h]
@@ -39,7 +37,7 @@ theorem pow3_word {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {G : ℕ}
       CFSG.KD.BrFi24.ONE = true := by
   obtain ⟨cG, vG⟩ := xw_mat hw hG
   have e3 : xw w ^ 3 = 1 := pow3_of_mat cG vG h3
-  obtain ⟨c, v⟩ := xw_word (msg_lt_app (msg_lt_app hw hw) hw)
+  obtain ⟨c, v⟩ := xw_word (CFSG.msg_lt_app (CFSG.msg_lt_app hw hw) hw)
   refine beq_of_mt c cn_one ?_
   have e : xw w * xw w * xw w = 1 := by
     rw [← e3]
@@ -52,12 +50,12 @@ theorem mt_pow7_pieces {G Q2 Q4 : ℕ} (cG : Cn G)
     (h7 : Nat.beq (CFSG.KD.BrFi24.MUL (CFSG.KD.BrFi24.MUL Q4 Q2) G) CFSG.KD.BrFi24.ONE = true) :
     Mt G ^ 7 = 1 := by
   obtain ⟨c2, e2⟩ := mul_mt cG cG
-  rw [eq_of_beq' h2] at c2 e2
+  rw [Nat.eq_of_beq_eq_true h2] at c2 e2
   obtain ⟨c4, e4⟩ := mul_mt c2 c2
-  rw [eq_of_beq' h4] at c4 e4
+  rw [Nat.eq_of_beq_eq_true h4] at c4 e4
   obtain ⟨c6, e6⟩ := mul_mt c4 c2
   obtain ⟨-, e7⟩ := mul_mt c6 cG
-  rw [eq_of_beq' h7, mt_one, e6, e4, e2] at e7
+  rw [Nat.eq_of_beq_eq_true h7, mt_one, e6, e4, e2] at e7
   rw [e7]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -73,7 +71,7 @@ theorem pow7_word {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {G Q2 Q4 : ℕ}
     refine Units.ext ?_
     rw [Units.val_pow_eq_pow_val, vG, mt_pow7_pieces cG h2 h4 h7, Units.val_one]
   have hw7 : ∀ g ∈ w ++ w ++ w ++ w ++ w ++ w ++ w, g < 12 :=
-    msg_lt_app (msg_lt_app (msg_lt_app (msg_lt_app (msg_lt_app (msg_lt_app hw hw) hw) hw) hw) hw) hw
+    CFSG.msg_lt_app (CFSG.msg_lt_app (CFSG.msg_lt_app (CFSG.msg_lt_app (CFSG.msg_lt_app (CFSG.msg_lt_app hw hw) hw) hw) hw) hw) hw
   obtain ⟨c, v⟩ := xw_word hw7
   refine beq_of_mt c cn_one ?_
   have e : xw (w ++ w ++ w ++ w ++ w ++ w ++ w) = 1 := by
@@ -90,13 +88,13 @@ theorem comm_word {u v : List ℕ} (hu : ∀ g ∈ u, g < 12) (hv : ∀ g ∈ v,
       (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG (v ++ u) CFSG.KD.BrFi24.ONE) = true := by
   obtain ⟨cu, vu⟩ := xw_mat hu hGu
   obtain ⟨cv, vv⟩ := xw_mat hv hGv
-  obtain ⟨c1, v1⟩ := xw_word (msg_lt_app hu hv)
-  obtain ⟨c2, v2⟩ := xw_word (msg_lt_app hv hu)
+  obtain ⟨c1, v1⟩ := xw_word (CFSG.msg_lt_app hu hv)
+  obtain ⟨c2, v2⟩ := xw_word (CFSG.msg_lt_app hv hu)
   refine beq_of_mt c1 c2 ?_
   obtain ⟨-, e1⟩ := mul_mt cu cv
   obtain ⟨-, e2⟩ := mul_mt cv cu
   rw [← v1, ← v2, xw_append, xw_append, Units.val_mul, Units.val_mul, vu, vv, ← e1, ← e2,
-    eq_of_beq' hc]
+    Nat.eq_of_beq_eq_true hc]
 
 theorem comm_mat {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {G X : ℕ} (cX : Cn X)
     (hG : Nat.beq (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG w CFSG.KD.BrFi24.ONE) G = true)
@@ -104,15 +102,15 @@ theorem comm_mat {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {G X : ℕ} (cX : Cn 
     Nat.beq (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG w X)
       (CFSG.KD.BrFi24.MUL X (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG w CFSG.KD.BrFi24.ONE)) =
       true := by
-  rw [eq_of_beq' hG]
+  rw [Nat.eq_of_beq_eq_true hG]
   obtain ⟨cG, vG⟩ := xw_mat hw hG
   obtain ⟨cL, vL⟩ := wordMul_τ cX w hw
   obtain ⟨cO, vO⟩ := wordMul_τ cn_one w hw
-  rw [eq_of_beq' hG, mt_one, Matrix.mul_one] at vO
+  rw [Nat.eq_of_beq_eq_true hG, mt_one, Matrix.mul_one] at vO
   obtain ⟨cR, vR⟩ := mul_mt cX cG
   refine beq_of_mt cL cR ?_
   obtain ⟨-, e1⟩ := mul_mt cG cX
-  rw [vL, vR, ← vO, ← e1, eq_of_beq' hc, vR]
+  rw [vL, vR, ← vO, ← e1, Nat.eq_of_beq_eq_true hc, vR]
 
 end CertificateChecks.KernelFi24P7
 

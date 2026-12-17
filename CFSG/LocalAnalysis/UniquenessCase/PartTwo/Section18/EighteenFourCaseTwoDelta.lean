@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NatRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FourteenBranchA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourWeak
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -127,7 +129,7 @@ theorem A5Config18.mem_deltaEleven_of_case_two (c : A5Config18 D V₀ V L K)
   have hUt : U ≠ ⊥ := by
     intro hbot
     have h1 : E3.mQuot V U = 16 := by
-      rw [hbot, s15_FiveTen_mQuot_bot_eq_rk, hVrk]
+      rw [hbot, WeakClosure81.nineStep6b_mQuot_bot, hVrk]
     omega
   have hOpp : Opp 2 (D.M ⊓ Subgroup.centralizer (U : Set G)) ≤
       Subgroup.centralizer (V : Set G) := by
@@ -192,7 +194,7 @@ theorem A5Config18.mem_deltaEleven_of_case_two (c : A5Config18 D V₀ V L K)
       rw [hImgIdx] at h2
       omega
     obtain ⟨t, htzp, htord⟩ :=
-      CFSG.Quasithin.E3.exists_orderOf_two_of_isPGroup hxb2 hzb1
+      ABGTheoremB.exists_orderOf_eq_two hxb2 hzb1
     have htM : t ∈ Mbar D.M ⊥ V hV := Subgroup.zpowers_le.mpr hxbM htzp
     have htne : t ≠ 1 := by
       intro h1
@@ -300,7 +302,7 @@ theorem A5Config18.four_lt_rMV_of_case_two
   have hset : Setting11 D.M V (D.T ⊓ Subgroup.centralizer (V : Set G)) :=
     S17.setting11_of_hyp125 D hp125 rfl
   by_cases hne : ∃ U : Subgroup G, U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M
-  · obtain ⟨U, hUV, hUC, hUrmv⟩ := s16c1614_exists_mQuot_eq_rMV D hne
+  · obtain ⟨U, hUV, hUC, hUrmv⟩ := S17.exists_mQuot_eq_rMV D hne
     have hU4 : E3.mQuot V U = 4 := by
       have h : (E3.mQuot V U : ℕ∞) = (4 : ℕ∞) := by rw [hUrmv, hr]
       exact_mod_cast h

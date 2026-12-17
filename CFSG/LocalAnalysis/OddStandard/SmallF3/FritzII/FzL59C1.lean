@@ -12,27 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem fzl59c_conj_closure {S : Set G} {F : Subgroup G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ F) : ∀ y ∈ closure S, g * y * g⁻¹ ∈ F := by
-  intro y hy
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact F.mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact F.inv_mem hx
-
-theorem fzl59c_conj_sup {P Q F : Subgroup G} {g : G} (hP : ∀ x ∈ P, g * x * g⁻¹ ∈ F)
-    (hQ : ∀ x ∈ Q, g * x * g⁻¹ ∈ F) : ∀ x ∈ P ⊔ Q, g * x * g⁻¹ ∈ F := by
-  intro x hx
-  have h : P ⊔ Q ≤ F.comap (MulAut.conj g).toMonoidHom := sup_le hP hQ
-  exact h hx
-
 theorem fzl59c_mem_normalizer_of_sq {M : Subgroup G} {g : G} (h1 : ∀ m ∈ M, g * m * g⁻¹ ∈ M)
     (h2 : ∀ m ∈ M, g ^ 2 * m = m * g ^ 2) : g ∈ normalizer M := by
   rw [Subgroup.mem_normalizer_iff]

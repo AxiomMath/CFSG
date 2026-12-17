@@ -22,10 +22,6 @@ namespace CFSG.Sporadic.J4Schreier
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2.Native
 
-theorem η_inv' (m : ℕ) : (η m)⁻¹ = η m := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← η_xor, Nat.xor_self, η_zero]
-
 section Generic
 
 variable {G : Type*} [Group G]

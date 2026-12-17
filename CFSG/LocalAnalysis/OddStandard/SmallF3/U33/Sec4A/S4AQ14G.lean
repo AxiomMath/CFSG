@@ -21,7 +21,7 @@ theorem q14_cent_Q_rho (h : L41GPh10 t L S x₁ x₂ lam rho) :
   refine q14_eq_zpowers_of_cent (P := l41Q t x₁ x₂ rho ⊓ centralizer ({rho} : Set G))
     ((q14_Q_isPGroup t x₁ x₂ rho).to_le inf_le_left)
     (Subgroup.mem_inf.mpr ⟨q14_t_mem_Q h.toL41GPh8, ?_⟩)
-    (t_ne_one h.hyp) (t_mul_self h.hyp) ?_
+    (t_ne_one h.hyp) (S4B.p12a_hyp_t_sq h.hyp) ?_
   · rw [Subgroup.mem_centralizer_singleton_iff]
     have hrt : rho * t = t * rho := by
       calc rho * t = rho * t * rho⁻¹ * rho := by group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.ONanE68Lin3Mat
 public import CFSG.Quasithin.Background.ONanE68Sp4Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,11 +16,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 section Lin3
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem units_pow_card_sub_one (α : Fˣ) : α ^ (Nat.card F - 1) = 1 := by
-  rw [← Nat.card_units]
-  exact pow_card_eq_one'
 
 omit [Finite F] in
 theorem coe_pow_apply_self {n : ℕ} {A : SpecialLinearGroup (Fin n) F}

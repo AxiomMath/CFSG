@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210C
 public import CFSG.Quasithin.Vol2.Ch8Sec2KG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -43,22 +46,6 @@ theorem map_actHom82 {V X : Subgroup G} (hLN : L ≤ Subgroup.normalizer (V : Se
   · rintro ⟨g, hg, rfl⟩
     have hgL : (g : G) ∈ L := hXL hg
     refine ⟨actHom82 hLN ⟨g, hgL⟩, ⟨⟨g, hgL⟩, hg, rfl⟩, rfl⟩
-
-theorem card_eq_card_map_mul_82 {K H : Type*} [Group K] [Group H] [Finite K] (ψ : K →* H)
-    (P : Subgroup K) : Nat.card ↥P = Nat.card ↥(P.map ψ) * Nat.card ↥(P ⊓ ψ.ker) := by
-  set f : ↥P →* H := ψ.comp P.subtype with hf
-  have hrange : f.range = P.map ψ := by
-    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ↥f.ker = Nat.card ↥(P ⊓ ψ.ker) := by
-    have h1 : f.ker = (ψ.ker).subgroupOf P := by
-      ext x
-      simp [hf, Subgroup.mem_subgroupOf]
-    have h2 : (ψ.ker).subgroupOf P = (P ⊓ ψ.ker).subgroupOf P := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [h1, h2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : P ⊓ ψ.ker ≤ P)).toEquiv]
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hrange, hker]
 
 theorem ker_lift_actHom82_eq_center (hsimp : HSimple82) {V W : Subgroup G}
     [hc : IsMulCommutative ↥V] (hmod : IsModel82 (V := ↥V) (autOn L V))
@@ -157,7 +144,7 @@ theorem pCoreOf_eq_of_cover_82 (hsimp : HSimple82) (hcovL : KG82CoverL34)
   set Z := Subgroup.center (↥L ⧸ W.subgroupOf L) with hZdef
   have hZc : Nat.card ↥Z = 2 := by
     rw [hZ]
-    have h1 := card_eq_card_map_mul_82 mk ((pCoreOf 2 L).subgroupOf L)
+    have h1 := card_eq_card_map_mul_card_inf mk ((pCoreOf 2 L).subgroupOf L)
     have h2 : (pCoreOf 2 L).subgroupOf L ⊓ mk.ker = W.subgroupOf L := by
       rw [hmk, QuotientGroup.ker_mk']
       exact inf_eq_right.mpr fun x hx => hWQ hx
@@ -188,7 +175,7 @@ theorem pCoreOf_eq_of_cover_82 (hsimp : HSimple82) (hcovL : KG82CoverL34)
     rw [hPdef, Subgroup.map_sup, hZψ, sup_bot_eq]
     exact hψmap LU hLU
   have hPc : Nat.card ↥P = 2 * 960 := by
-    have h1 := card_eq_card_map_mul_82 ψ P
+    have h1 := card_eq_card_map_mul_card_inf ψ P
     rw [hψk, inf_eq_right.mpr hZP, hZc] at h1
     have h2 : Nat.card ↥(P.map ψ) = 960 := by
       rw [← hLUc, ← hψP, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
@@ -320,7 +307,7 @@ theorem pCoreOf_eq_of_cover_82 (hsimp : HSimple82) (hcovL : KG82CoverL34)
   have hcomm : ⁅pCoreOf 2 P, P⁆ ≤ Yb := by
     rw [Subgroup.commutator_le]
     intro r hr p hp
-    obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_le_normalizer_82 hZN (hRY hr)
+    obtain ⟨y, hy, z, hz, rfl⟩ := SBd8.mem_sup_of_le_normalizer hZN (hRY hr)
     have hzp : z * p = p * z := (hZc' z hz p).symm
     have h1 : ⁅y * z, p⁆ = y * (p * y⁻¹ * p⁻¹) := by
       rw [commutatorElement_def]

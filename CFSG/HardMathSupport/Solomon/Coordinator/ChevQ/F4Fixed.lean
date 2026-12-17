@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPla
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.EntryLemma
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Background.B1MoreElevenD
 
 public section
 
@@ -17,39 +21,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 namespace F4FixedAux
 
 open scoped commutatorElement
-
-theorem isQuasisimple_of_open_aux {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
-theorem center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hc : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [hH, Subgroup.mem_bot] at hc
-  exact e.injective (by rw [hc, map_one])
 
 @[expose] noncomputable def adjointEquiv (τ : Tag) (K : Type) [Field K] [Finite K] :
     AdjointQuotient τ K ≃* adjointGroup τ K :=
@@ -96,10 +67,6 @@ theorem conjOnNormal_pow_three {X : Type} [Group X] (K : Subgroup X) (a : X)
   rw [conjOnNormal_pow_apply, hA]
   simp
 
-theorem mem_centralizer_singleton_iff' {X : Type} [Group X] (a x : X) :
-    x ∈ Subgroup.centralizer ({a} : Set X) ↔ a * x = x * a := by
-  simp [Subgroup.mem_centralizer_iff]
-
 theorem conjOnNormal_not_inner {X : Type} [Group X] (K : Subgroup X) (a : X)
     (ha : a ∈ Subgroup.normalizer (K : Set X))
     (hOut : ¬ Bal209F4Aux.InnerAt K a) :
@@ -127,56 +94,12 @@ theorem fixedSubgroup_conjOnNormal {X : Type} [Group X] (K : Subgroup X) (a : X)
     conjOnNormal_apply, mul_inv_eq_iff_eq_mul, mem_centralizer_singleton_iff']
   exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
 
-theorem fixed_map_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) :
-    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup (MulAut.congr e α) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup] at hx ⊢
-    simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-      MulEquiv.coe_toMonoidHom, hx]
-  · intro hy
-    rw [mem_fixedSubgroup] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixedSubgroup]
-    apply e.injective
-    simpa [MulAut.congr_apply, MulEquiv.trans_apply] using hy
-
-theorem fixed_map_conj {G : Type} [Group G] (ψ γ : MulAut G) :
-    (fixedSubgroup γ).map ψ.toMonoidHom = fixedSubgroup (ψ * γ * ψ⁻¹) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup] at hx
-    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply, MulEquiv.coe_toMonoidHom]
-    simp [hx]
-  · intro hy
-    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply] at hy
-    refine ⟨ψ⁻¹ y, ?_, by simp⟩
-    rw [mem_fixedSubgroup]
-    apply ψ.injective
-    rw [hy]
-    simp
-
-theorem congr_eq_conj_imp {K C : Type} [Group K] [Group C] (e : K ≃* C) (α : MulAut K) (g : C)
-    (h : MulAut.congr e α = MulAut.conj g) : α = MulAut.conj (e.symm g) := by
-  refine MulEquiv.ext fun k => ?_
-  apply e.injective
-  have hk := congrArg (fun φ : MulAut C => φ (e k)) h
-  simp only [MulAut.congr_apply, MulAut.conj_apply] at hk
-  rw [MulAut.conj_apply, map_mul, map_mul]
-  simp only [MulEquiv.apply_symm_apply, map_inv]
-  rw [← hk]
-  simp
-
 end F4FixedAux
 
 theorem f4Fixed_holds : Bal209F4Aux.F4Fixed := by
   intro X _ _ K a hK hLie hNorm hA3 hOut
   classical
-  have hKq : CFSG.IsQuasisimple K := F4FixedAux.isQuasisimple_of_open_aux hK.2.2
+  have hKq : CFSG.IsQuasisimple K := Quasithin.B1Red.isQuasisimple_of_open hK.2.2
   obtain ⟨d, hdF, ⟨eL⟩⟩ := hLie
   obtain ⟨d1, hv⟩ := d
   have hq8 : ∃ q : TauCeti.PrimePower, d1 = TauCeti.LieTypeIndex.F4 q ∧ IsTwoPow q 3 := by
@@ -191,7 +114,7 @@ theorem f4Fixed_holds : Bal209F4Aux.F4Fixed := by
       ⟨MulEquiv.refl _⟩⟩⟩
   have hZK : Subgroup.center K = ⊥ := by
     have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hKq eL hLM
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hKq eL hLM
     have h1 : (genericOrders .F4 0 2 3).1 * (genericOrders .F4 0 2 3).2 *
         ((exceptionalOrders .F4 0 2 3).1 * (exceptionalOrders .F4 0 2 3).2) = 1 := by
       decide
@@ -210,7 +133,7 @@ theorem f4Fixed_holds : Bal209F4Aux.F4Fixed := by
       MulAut.congr eK (F4FixedAux.conjOnNormal K a hNorm) ≠ MulAut.conj g := by
     intro g hg
     exact F4FixedAux.conjOnNormal_not_inner K a hNorm hOut
-      (MonoidHom.mem_range.2 ⟨eK.symm g, (F4FixedAux.congr_eq_conj_imp eK _ g hg).symm⟩)
+      (MonoidHom.mem_range.2 ⟨eK.symm g, (congr_eq_conj_imp eK _ g hg).symm⟩)
   have hβne : MulAut.congr eK (F4FixedAux.conjOnNormal K a hNorm) ≠ 1 := by
     intro h
     apply hβconj 1
@@ -246,11 +169,11 @@ theorem f4Fixed_holds : Bal209F4Aux.F4Fixed := by
   have E2 : ↥(fixedSubgroup (F4FixedAux.conjOnNormal K a hNorm)) ≃*
       ↥(fixedSubgroup (MulAut.congr eK (F4FixedAux.conjOnNormal K a hNorm))) :=
     (Subgroup.equivMapOfInjective _ eK.toMonoidHom eK.injective).trans
-      (MulEquiv.subgroupCongr (F4FixedAux.fixed_map_congr eK (F4FixedAux.conjOnNormal K a hNorm)))
+      (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_congr eK (F4FixedAux.conjOnNormal K a hNorm)))
   have E3 : ↥(fixedSubgroup (MulAut.congr eK (F4FixedAux.conjOnNormal K a hNorm))) ≃*
       ↥(fixedSubgroup (entrywiseAdjointAut Tag.F4 σ)) :=
     (Subgroup.equivMapOfInjective _ ψ.toMonoidHom ψ.injective).trans
-      (MulEquiv.subgroupCongr ((F4FixedAux.fixed_map_conj ψ _).trans (congrArg fixedSubgroup hψ)))
+      (MulEquiv.subgroupCongr ((E68FieldFixAux.fixed_map_conj ψ _).trans (congrArg fixedSubgroup hψ)))
   have E4 := CFSG.LieType.SeitzGeneration.ExcOuterLeOne.fixedEquivOfEq (τ := Tag.F4) σ
     (CFSG.LieType.SeitzGeneration.ExcOuterLeOne.entrywiseFixedGroup_F4_eq σ)
   let Ffix : ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) ≃*
@@ -267,7 +190,7 @@ theorem f4Fixed_holds : Bal209F4Aux.F4Fixed := by
     haveI := hperfFix
     Group.IsPerfect.ofSurjective (f := Ffix.symm.toMonoidHom) Ffix.symm.surjective
   have hZKC : Subgroup.center ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) = ⊥ :=
-    F4FixedAux.center_eq_bot_of_mulEquiv Ffix center_adjointGroup_eq_bot
+    center_bot_of_mulEquiv Ffix center_adjointGroup_eq_bot
   have hquasiK : CFSG.Open.IsQuasisimple ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) := by
     refine ⟨hperfK.commutator_eq_top, ?_⟩
     exact (MulEquiv.isSimpleGroup_congr ((QuotientGroup.quotientMulEquivOfEq hZKC).trans

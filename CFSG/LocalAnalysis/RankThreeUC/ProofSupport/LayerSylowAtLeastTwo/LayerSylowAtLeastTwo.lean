@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.PrimeRankSylowTransport.PrimeRankSy
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,23 +19,11 @@ open scoped MatrixGroups
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem map_conj_self {C : Subgroup G} {c : G} (hc : c ∈ C) :
-    C.map (MulAut.conj c).toMonoidHom = C := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact C.mul_mem (C.mul_mem hc hy) (C.inv_mem hc)
-  · intro hx
-    refine ⟨c⁻¹ * x * c, C.mul_mem (C.mul_mem (C.inv_mem hc) hx) hc, ?_⟩
-    group
-
-omit [Finite G] in
 theorem le_normalizer_layer (C : Subgroup G) :
     C ≤ Subgroup.normalizer ((CFSG.Open.rankThreeLayer C : Subgroup G) : Set G) := by
   intro c hc
   have h := LayerNaturality.map_layer (MulAut.conj c) C
-  rw [map_conj_self hc] at h
+  rw [ggRCS_map_conj_eq_of_mem hc] at h
   rw [Subgroup.mem_normalizer_iff]
   intro x
   constructor

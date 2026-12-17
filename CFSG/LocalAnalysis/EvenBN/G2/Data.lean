@@ -5,6 +5,8 @@ public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -25,19 +27,6 @@ abbrev root2AB : Fin Tag.G2.rank → ℤ := g2v
 abbrev root3AB : Fin Tag.G2.rank → ℤ := g2b
 
 abbrev root3A2B : Fin Tag.G2.rank → ℤ := g2c
-
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {S H : Subgroup G}
-    (h : ∀ s ∈ S, ∀ x ∈ H, s * x * s⁻¹ ∈ H) : S ≤ normalizer (H : Set G) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h s hs x, fun hx => ?_⟩
-  have := h s⁻¹ (inv_mem hs) _ hx
-  rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at this
-
-theorem isElementaryAbelian_of_forall {G : Type*} [Group G] {H : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hsq : ∀ x ∈ H, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 H := CFSG.IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
 
 theorem card_eq_of_param {G K : Type*} [Group G] [Finite K] {H : Subgroup G} {n : ℕ}
     (φ : (Fin n → K) → G) (hφ : Function.Injective φ)
@@ -361,8 +350,8 @@ theorem X_sup_W : X K ⊔ W K = Model.F K := by
     rw [g2N_mul_coords]
     refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
   rw [h]
-  exact mul_mem (mem_sup_left (g2N_mem_X_iff.2 ⟨rfl, rfl, rfl⟩))
-    (mem_sup_right (g2N_mem_W_iff.2 ⟨rfl, rfl, rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_left (g2N_mem_X_iff.2 ⟨rfl, rfl, rfl⟩))
+    (Subgroup.mem_sup_right (g2N_mem_W_iff.2 ⟨rfl, rfl, rfl⟩))
 
 theorem D_sup_M : Model.D K ⊔ M K = S K := by
   refine le_antisymm (sup_le D_le_S M_le_S) fun g hg => ?_
@@ -371,7 +360,7 @@ theorem D_sup_M : Model.D K ⊔ M K = S K := by
     rw [g2N_mul_coords]
     refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
   rw [h]
-  exact mul_mem (mem_sup_right (g2N_mem_M_iff.2 rfl)) (mem_sup_left (g2N_mem_D_iff.2 rfl))
+  exact mul_mem (Subgroup.mem_sup_right (g2N_mem_M_iff.2 rfl)) (Subgroup.mem_sup_left (g2N_mem_D_iff.2 rfl))
 
 theorem rootSubgroup_b_sup_U : rootSubgroup .G2 K g2b ⊔ U K = Y K := by
   refine le_antisymm (sup_le ?_ U_le_Y) ?_
@@ -384,8 +373,8 @@ theorem rootSubgroup_b_sup_U : rootSubgroup .G2 K g2b ⊔ U K = Y K := by
       rw [g2N_mul_coords]
       refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
     rw [h]
-    exact mul_mem (mem_sup_left (mem_rootSubgroup.2 ⟨E, pinnedX_b_eq_g2N E⟩))
-      (mem_sup_right (mem_U.2 ⟨F, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨E, pinnedX_b_eq_g2N E⟩))
+      (Subgroup.mem_sup_right (mem_U.2 ⟨F, rfl⟩))
 
 theorem rootSubgroup_u_sup_Y : rootSubgroup .G2 K g2u ⊔ Y K = X K := by
   refine le_antisymm (sup_le ?_ Y_le_X) ?_
@@ -398,8 +387,8 @@ theorem rootSubgroup_u_sup_Y : rootSubgroup .G2 K g2u ⊔ Y K = X K := by
       rw [g2N_mul_coords]
       refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
     rw [h]
-    exact mul_mem (mem_sup_left (mem_rootSubgroup.2 ⟨C, pinnedX_u_eq_g2N C⟩))
-      (mem_sup_right ⟨E, F, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨C, pinnedX_u_eq_g2N C⟩))
+      (Subgroup.mem_sup_right ⟨E, F, rfl⟩)
 
 theorem rootSubgroup_v_sup_Y : rootSubgroup .G2 K g2v ⊔ Y K = W K := by
   refine le_antisymm (sup_le ?_ Y_le_W) ?_
@@ -412,8 +401,8 @@ theorem rootSubgroup_v_sup_Y : rootSubgroup .G2 K g2v ⊔ Y K = W K := by
       rw [g2N_mul_coords]
       refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
     rw [h]
-    exact mul_mem (mem_sup_left (mem_rootSubgroup.2 ⟨D, pinnedX_v_eq_g2N D⟩))
-      (mem_sup_right ⟨E, F, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨D, pinnedX_v_eq_g2N D⟩))
+      (Subgroup.mem_sup_right ⟨E, F, rfl⟩)
 
 theorem rootSubgroup_a_sup_F : rootSubgroup .G2 K g2a ⊔ Model.F K = Model.D K := by
   refine le_antisymm (sup_le ?_ F_le_D) ?_
@@ -426,8 +415,8 @@ theorem rootSubgroup_a_sup_F : rootSubgroup .G2 K g2a ⊔ Model.F K = Model.D K 
       rw [g2N_mul_coords]
       refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
     rw [h]
-    exact mul_mem (mem_sup_left (mem_rootSubgroup.2 ⟨B, pinnedX_a_eq_g2N B⟩))
-      (mem_sup_right ⟨C, D, E, F, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨B, pinnedX_a_eq_g2N B⟩))
+      (Subgroup.mem_sup_right ⟨C, D, E, F, rfl⟩)
 
 theorem rootSubgroup_r_sup_F : rootSubgroup .G2 K g2r ⊔ Model.F K = M K := by
   refine le_antisymm (sup_le ?_ F_le_M) ?_
@@ -440,8 +429,8 @@ theorem rootSubgroup_r_sup_F : rootSubgroup .G2 K g2r ⊔ Model.F K = M K := by
       rw [g2N_mul_coords]
       refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
     rw [h]
-    exact mul_mem (mem_sup_left (mem_rootSubgroup.2 ⟨A, pinnedX_r_eq_g2N A⟩))
-      (mem_sup_right ⟨C, D, E, F, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨A, pinnedX_r_eq_g2N A⟩))
+      (Subgroup.mem_sup_right ⟨C, D, E, F, rfl⟩)
 
 theorem Y_le_adjointGroup : Y K ≤ adjointGroup .G2 K := Y_le_S.trans (S_le_adjointGroup K)
 
@@ -505,7 +494,7 @@ theorem S_le_normalizer_M : S K ≤ normalizer (M K : Set (ModGL .G2 K)) := by
   rw [g2N_conj_coords, g2N_mem_M_iff]
 
 theorem U_isElementaryAbelian : CFSG.IsElementaryAbelian 2 (U K) := by
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨a, rfl⟩ := mem_rootSubgroup.1 hx
     obtain ⟨b, rfl⟩ := mem_rootSubgroup.1 hy
     rw [← pinnedX_add, ← pinnedX_add, add_comm]
@@ -513,7 +502,7 @@ theorem U_isElementaryAbelian : CFSG.IsElementaryAbelian 2 (U K) := by
     exact pinnedX_mul_self _ _
 
 theorem Y_isElementaryAbelian : CFSG.IsElementaryAbelian 2 (Y K) := by
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨e, f, rfl⟩ := mem_Y.1 hx
     obtain ⟨e', f', rfl⟩ := mem_Y.1 hy
     rw [g2N_mul_coords, g2N_mul_coords]
@@ -523,7 +512,7 @@ theorem Y_isElementaryAbelian : CFSG.IsElementaryAbelian 2 (Y K) := by
     refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
 
 theorem X_isElementaryAbelian : CFSG.IsElementaryAbelian 2 (X K) := by
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨c, e, f, rfl⟩ := mem_X.1 hx
     obtain ⟨c', e', f', rfl⟩ := mem_X.1 hy
     rw [g2N_mul_coords, g2N_mul_coords]
@@ -777,17 +766,13 @@ theorem image_inf_normalizer {H : Subgroup (ModGL .G2 K)} (h : H ≤ adjointGrou
         exact d.emb_mem_image (by simpa using hm)
       exact d.emb_mem_image_iff.1 ((hxN _).2 h1)
 
-private theorem mul_comm_of_mem' {M : Type*} [Group M] {H : Subgroup M} [IsMulCommutative H]
-    {x y : M} (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : H) ⟨y, hy⟩)
-
 theorem isElementaryAbelian_image {H : Subgroup (ModGL .G2 K)} [CFSG.IsElementaryAbelian 2 H] :
     CFSG.IsElementaryAbelian 2 (d.image H) := by
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨g, hg, rfl⟩ := d.mem_image.1 hx
     obtain ⟨k, hk, rfl⟩ := d.mem_image.1 hy
     rw [← map_mul, ← map_mul]
-    exact congrArg d.emb (Subtype.ext (mul_comm_of_mem' hg hk))
+    exact congrArg d.emb (Subtype.ext (suzPlane_mul_comm_of_mem hg hk))
   · obtain ⟨g, hg, rfl⟩ := d.mem_image.1 hx
     have h2 : (g : ModGL .G2 K) ^ 2 = 1 := CFSG.elemPow_eq_one_of_isElementaryAbelian _ hg
     rw [← map_mul, ← map_one d.emb]
@@ -850,7 +835,7 @@ theorem isElementaryAbelian_image_iff {H : Subgroup (ModGL .G2 K)}
     (hH : H ≤ adjointGroup .G2 K) :
     CFSG.IsElementaryAbelian 2 (d.image H) ↔ CFSG.IsElementaryAbelian 2 H := by
   refine ⟨fun h => ?_, fun _ => d.isElementaryAbelian_image⟩
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · have h1 := congrArg Subtype.val (mul_comm' (⟨_, d.emb_mem_image (g := ⟨x, hH hx⟩) hx⟩ :
       d.image H) ⟨_, d.emb_mem_image (g := ⟨y, hH hy⟩) hy⟩)
     simp only [Subgroup.coe_mul] at h1
@@ -1014,3 +999,21 @@ end Facts
 end G2Data
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.ProductWeylAux
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.UnbalancedCatalog
+open scoped CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite G] [Finite K] [CharP K 2] in
+public theorem wa_mem_leviA (d : G2Data L K) : d.wa ∈ d.leviA :=
+  d.emb_mem_image (g := ⟨Model.wa K, Model.wa_mem_adjointGroup K⟩)
+    (weylElt_mem_g2RankOne g2ir 1)
+
+end CFSG.LocalAnalysis.EvenBN.G2.ProductWeylAux

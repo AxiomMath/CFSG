@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryArith
+import CFSG.Init.Core
 
 public section
 
@@ -20,44 +21,9 @@ section Scalars
 
 variable {h : UnitaryFieldData p f K}
 
-theorem scalar_mem_unitaryIsom3 {μ : Kˣ} (hμ : h.norm (μ : K) = 1) :
-    GeneralLinearGroup.scalar (Fin 3) μ ∈ unitaryIsom3 h := by
-  rw [mem_unitaryIsom3, GeneralLinearGroup.coe_scalar, scalar_apply,
-    diagonal_map (map_zero h.bar), diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
-  congr 1
-  funext i
-  rw [UnitaryFieldData.norm] at hμ
-  rw [mul_comm]
-  exact hμ
-
-theorem norm_eq_one_of_scalar_mem {c : Kˣ}
-    (hc : GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h) : h.norm (c : K) = 1 := by
-  have h1 := congrFun (congrFun (mem_unitaryIsom3.1 hc) 0) 0
-  rw [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_map (map_zero h.bar),
-    diagonal_transpose, diagonal_mul_diagonal, diagonal_apply_eq, Matrix.one_apply_eq] at h1
-  rw [UnitaryFieldData.norm, mul_comm]
-  exact h1
-
-theorem norm_det_eq_one {W : GL (Fin 3) K} (hW : W ∈ unitaryIsom3 h) :
-    h.norm (W : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  have h1 := congrArg Matrix.det (mem_unitaryIsom3.1 hW)
-  rw [det_mul, det_transpose, det_one, ← RingHom.mapMatrix_apply, ← RingHom.map_det] at h1
-  rw [UnitaryFieldData.norm, mul_comm]
-  exact h1
-
 end Scalars
 
 section Eigen
-
-theorem fin_three_cover {i j l : Fin 3} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) (m : Fin 3) :
-    m = i ∨ m = j ∨ m = l := by
-  rw [Ne, Fin.ext_iff] at hij hil hjl
-  rw [Fin.ext_iff, Fin.ext_iff, Fin.ext_iff]
-  have := i.isLt
-  have := j.isLt
-  have := l.isLt
-  have := m.isLt
-  omega
 
 theorem toral_joint_ne {F : Type} [Field F] {x y P : GL (Fin 3) F} {dx dy : Fin 3 → F}
     (hx : ((P * x * P⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = diagonal dx)
@@ -110,7 +76,7 @@ theorem toral_joint_ne {F : Type} [Field F] {x y P : GL (Fin 3) F} {dx dy : Fin 
         scalar_apply]
       congr 1
       funext m
-      rcases fin_three_cover hij hil hjl m with rfl | rfl | rfl
+      rcases cases_three hij hil hjl m with rfl | rfl | rfl
       · rfl
       · simp [hxij, hyij]
       · simp only [Pi.pow_apply, Units.val_mk0]

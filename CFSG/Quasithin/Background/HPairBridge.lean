@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HPairGen
 public import CFSG.Quasithin.Background.HConj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 

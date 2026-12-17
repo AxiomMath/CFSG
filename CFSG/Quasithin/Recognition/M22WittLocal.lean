@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.M22Witt
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,13 +63,6 @@ theorem exists_eq_mul_mul
     exact hxy
   rw [h1, Subgroup.coe_mul, Subgroup.coe_mul]
 
-theorem triangle_eq (htt : t * t = 1) (hjj : j * j = 1) (htj : (t * j) ^ 3 = 1) :
-    t * j * t = j * t * j := by
-  have h3 : t * j * t * (j * t * j) = 1 := by simpa only [pow_three, mul_assoc] using htj
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  have hjinv : j⁻¹ = j := inv_eq_of_mul_eq_one_right hjj
-  rw [eq_inv_of_mul_eq_one_left h3, mul_inv_rev, mul_inv_rev, htinv, hjinv, mul_assoc]
-
 theorem exists_subgroup_doubleCoset
     (htt : t * t = 1)
     (ht : ∀ k : K, t * (k : G) * t ∈ K ↔ (Φ k : M22) ∈ m22TwoStab)
@@ -83,7 +78,7 @@ theorem exists_subgroup_doubleCoset
     rintro g b (hg | ⟨c, hc, d, hd, rfl⟩) hb
     · exact Or.inl (K.mul_mem hg hb)
     · exact Or.inr ⟨c, hc, d * b, K.mul_mem hd hb, by group⟩
-  have htri := triangle_eq htt hjj htj
+  have htri := braid_of_pow_three htt hjj htj
   have hkey : ∀ k ∈ K, t * k * t ∈ S := by
     intro k hk
     by_cases h : (Φ ⟨k, hk⟩ : M22) ∈ m22TwoStab

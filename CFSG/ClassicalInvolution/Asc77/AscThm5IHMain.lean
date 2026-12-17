@@ -26,7 +26,7 @@ theorem thm5IH_isComponent_comp (hΩ : ConjInvariant Ω) (D : OmegaLie p f Ω) (
     have hq := @CFSG.ComponentClassification.Quasisimple.central_quotient _ _ hopen
       (D.hom i).ker (MonoidHom.normal_ker (D.hom i)) (D.ker_le_center i)
     have hrange : CFSG.Open.IsQuasisimple (D.hom i).range :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (QuotientGroup.quotientKerEquivRange (D.hom i)).symm hq
     exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hrange
   · have hY : (omegaGen Ω).Normal := omegaGen_normal hΩ

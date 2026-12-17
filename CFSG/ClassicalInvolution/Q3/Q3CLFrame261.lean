@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CLFrame
 public import CFSG.ClassicalInvolution.Q3.Q3T8P1Seven
 public import CFSG.ClassicalInvolution.Q3.Q3T8Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -179,14 +181,6 @@ open CFSG.ClassicalInvolution.Asc77.T8R
 section Cert
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem eq_of_isSylow2In_of_le_sylow {S : Sylow 2 G} {M P Q : Subgroup G} (hP : IsSylow2In P M)
-    (hQ : IsSylow2In Q M) (hPS : P ≤ (S : Subgroup G)) (hQS : Q ≤ (S : Subgroup G)) : P = Q := by
-  have h1 : M ⊓ (S : Subgroup G) = P :=
-    hP.eq_of_le S.isPGroup.to_inf_right inf_le_left (le_inf hP.1 hPS)
-  have h2 : M ⊓ (S : Subgroup G) = Q :=
-    hQ.eq_of_le S.isPGroup.to_inf_right inf_le_left (le_inf hQ.1 hQS)
-  exact h1.symm.trans h2
-
 variable {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
 theorem R_ne_T (hs : Std8Frame Ω K J S R T W z t) : R ≠ T := by
@@ -195,7 +189,7 @@ theorem R_ne_T (hs : Std8Frame Ω K J S R T W z t) : R ≠ T := by
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hRsyl : IsSylow2In R K :=
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
   have h8 := hΩ.eight_le_of_mem_RSet hRΩ
   exact hs.hJ.2.1 (hΩ.eq_of_le_of_le hs.hJ.1 hs.mem hRsyl.2.1 (by omega)
     (h ▸ hTJ) hRK)
@@ -208,14 +202,14 @@ theorem eq_or_eq_of_mem_RSet_of_le (hs : Std8Frame Ω K J S R T W z t)
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   by_contra hcon
   push Not at hcon
   obtain ⟨M, hM, hPM⟩ := exists_isSylow2In_of_mem_RSet hP
   have hMK : M ≠ K := by
     rintro rfl
-    exact hcon.1 (eq_of_isSylow2In_of_le_sylow hPM hRsyl hPS hRS)
+    exact hcon.1 (T8R.eq_of_isSylow2In_of_le_sylow hPM hRsyl hPS hRS)
   have hcomm : Commutes P R :=
     l6_7_proved G Ω hΩ S P hP R hRΩ hPS hRS hcon.1
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1
@@ -285,8 +279,8 @@ theorem conj_zt_of_mem_sylow (hs : Std8Frame Ω K J S R T W z t)
   have hzt : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   rcases fix_or_swap hs hX hsS with ⟨hR', hT'⟩ | ⟨hR', hT'⟩
   · have hK' : conjSub s K = K := Q3CL.T8.conjSub_eq_of_conjSub_eq hΩ hK hRΩ hRK hR'
     have hJ' : conjSub s J = J := Q3CL.T8.conjSub_eq_of_conjSub_eq hΩ hJΩ hTΩ hTJ hT'
@@ -336,7 +330,7 @@ theorem mul_inv_mem_oddCoreOf_of_mem_omegaNbr (hs : Std8Frame Ω K J S R T W z t
     rw [sup_comm, ← hX]
     exact hxX
   obtain ⟨o, ho, j, hj, rfl⟩ :=
-      Disconnected.AschTight.Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN hxX'
+      Quasithin.SBd8.mem_sup_of_le_normalizer hN hxX'
   have hjt : j * t * j⁻¹ = t := hs.ht.conj_eq (conjSub_eq_self_of_mem hj)
   have htn := hN hs.ht.mem
   have h1 : t * o⁻¹ * t⁻¹ ∈ oddCoreOf (omegaNbrGen Ω K) :=
@@ -406,7 +400,7 @@ theorem eq_sup_oddCoreOf_swap (hs : Std8Frame Ω K J S R T W z t)
   have hJ' : omegaNbrGen Ω J = conjSub m J ⊔ oddCoreOf (omegaNbrGen Ω J) := by
     rw [hXJ, oddCoreOf_conjSub_eq]
     conv_lhs => rw [hX]
-    exact Asc77.conjSub_sup m _ _
+    exact Sec7.conjSub_sup_eq m _ _
   have hmJ : conjSub m J ∈ omegaNbr Ω J := hm ▸ omegaNbr_conj hΩ.conjInvariant hs.hJ m
   have hKJ : K ∈ omegaNbr Ω J := Q3CL.T3.omegaNbr_symm (l6_2) hΩ hK hs.hJ.1 hs.hJ
   obtain ⟨x, hxX, hxK⟩ := exists_conj_of_le_of_eq_sup_oddCoreOf hΩ
@@ -421,7 +415,7 @@ theorem eq_sup_oddCoreOf_swap (hs : Std8Frame Ω K J S R T W z t)
     mem_normalizer_iff_conjSub_eq.mp hxO
   calc omegaNbrGen Ω J = conjSub x (omegaNbrGen Ω J) := h1.symm
     _ = conjSub x (conjSub m J ⊔ oddCoreOf (omegaNbrGen Ω J)) := by rw [← hJ']
-    _ = K ⊔ oddCoreOf (omegaNbrGen Ω J) := by rw [Asc77.conjSub_sup, h2, hxK]
+    _ = K ⊔ oddCoreOf (omegaNbrGen Ω J) := by rw [Sec7.conjSub_sup_eq, h2, hxK]
 end Cert
 end T8R
 
@@ -512,8 +506,8 @@ theorem conj_zt_mul_inv_mem_of_orderFour (hs : Std8Frame Ω K J S R T W z t)
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
@@ -664,12 +658,12 @@ theorem eq_of_swap (hs : Std8Frame Ω K J S R T W z t)
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
   have hcl := hΩ.conjInvariant
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
   have haa : z * t * (z * t) = 1 := Q3CL.T8.mul_self_zt hΩ hs.hz hs.hJ hs.ht
   have haS : ∀ s ∈ (S : Subgroup G), s * (z * t) = (z * t) * s := fun s hs' => by
     have := conj_zt_of_mem_sylow hs hX hs'
@@ -833,7 +827,7 @@ theorem sylow_inf_omegaNbrGen (hs : Std8Frame Ω K J S R T W z t)
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   exact CFSG.ClassicalInvolution.Asc77.T8R.sylow_inf_omegaNbrGen_gen hs.hJ hTJ hTS
-    (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ) hX
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ) hX
 
 theorem not_mem_omegaNbr_of_four_le (hs : Std8Frame Ω K J S R T W z t)
     (hX : omegaNbrGen Ω K = J ⊔ oddCoreOf (omegaNbrGen Ω K)) {M : Subgroup G} (hM : M ∈ Ω)
@@ -841,7 +835,7 @@ theorem not_mem_omegaNbr_of_four_le (hs : Std8Frame Ω K J S R T W z t)
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   exact CFSG.ClassicalInvolution.Asc77.T8R.not_mem_omegaNbr_of_four_le_gen hs.hJ hTJ hTS
-    (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ) hX
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ) hX
     (fun hA h4' hAM hAJ => hΩ.eq_of_le_of_le hM hs.hJ.1 hA (by omega) hAM hAJ) h4 hMJ
 
 end Cert
@@ -866,8 +860,8 @@ theorem zt_mem_sylow (hs : Std8Frame Ω K J S R T W z t) : z * t ∈ (S : Subgro
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
@@ -927,7 +921,7 @@ theorem false_of_hX [IsSimpleGroup G] (hs : Std8Frame Ω K J S R T W z t)
       exact hs.hJ.2.1 (hs.noTwins J ⟨hs.hJ.1, z, hs.hz, h' ▸ hs.ht⟩)
     exact hzt ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right hs.ht.sq))
   have haS := zt_mem_sylow hs
-  obtain ⟨g, hgS, hgne⟩ := Asc77.T8R.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
+  obtain ⟨g, hgS, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
     (fun s hs' => by
       have := conj_zt_of_mem_sylow hs hX hs'
       calc s * (z * t) = (s * (z * t) * s⁻¹) * s := by group
@@ -986,7 +980,7 @@ theorem eq_sup_oddCoreOf_conj (hΩ : HypOmegaGen Ω)
     omegaNbrGen Ω (conjSub n K) = conjSub n J ⊔ oddCoreOf (omegaNbrGen Ω (conjSub n K)) := by
   rw [omegaNbrGen_conjSub hΩ, oddCoreOf_conjSub_eq]
   conv_lhs => rw [hX]
-  exact Asc77.conjSub_sup n _ _
+  exact Sec7.conjSub_sup_eq n _ _
 end Cert
 end T8R
 

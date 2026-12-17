@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.LRed6Mod
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearG2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem not_naturalList2_of_card_2520
   rintro (⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ | ⟨π, hπ⟩ | ⟨π, hπ⟩ |
     ⟨F, _, _, hF, π, hπ⟩ | ⟨F, _, _, hF, π, hπ⟩)
   · have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hF] at hc
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at hc
     exact LRed6.sl2_num hS hc.symm
   · have hc := card_eq_of_nat_realizes1527d hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
@@ -49,21 +51,21 @@ theorem not_naturalList2_of_card_2520
     rw [hX] at hc
     exact LRed6.sp4_num hS hc.symm
   · have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-      have := FFC.charP_two_of_card_pow hF
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       exact (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hF, hF] at hcard
     exact LRed6.g2_num hS hcard.symm
   · have h1 : Nat.card ↥L ≤ Nat.card ↥(alternatingGroup (Fin 6)) :=
       Nat.card_le_card_of_surjective π hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   · have hs : IsSimpleGroup ↥(alternatingGroup (Fin 8)) :=
       alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 8))
     rcases card_of_surj_simple (G := ↥(alternatingGroup (Fin 8))) π hπ.1 with h1 | h1
     · omega
-    · rw [card_alternatingGroup1527d 8 (by norm_num)] at h1
+    · rw [Vol2.Ch10.SecA.card_alt 8 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
       omega
   · have hF2 : Nat.card F = 2 := by simpa using hF

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.MonsterThreeBAllCom
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ThreeCentralLeaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ThreeOutRank
 public import Certificates.Certificate136207
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Certificates.Kernel.M3BIrr
 
 public section
 
@@ -26,17 +28,11 @@ open CFSG.HardMathSupport.Dickson.I271.ThreeOutRank
 open CFSG.HardMathSupport.Timmesfeld.Coordinator (SporadicOuterLeTwo LieOuterRank)
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge SporadicOrdersTable)
 
-theorem multiplicative_pow_eq_one {n p : ℕ} (x : Multiplicative (Fin n → ZMod p)) : x ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp
-
 section Glue
 
 
 theorem card_dvd_monsterOrder_gmat (J : Subgroup Gmat) : Nat.card J ∣ monsterOrder := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hG : Nat.card Gmat = monsterOrder := CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder
   exact hG ▸ Subgroup.card_subgroup_dvd_card J
 
@@ -45,7 +41,7 @@ theorem commutator_mem_zpowers {g h : Gmat} (hg : g ∈ QQ) (hh : h ∈ QQ) :
   tbCommData.bcomm_mem hg hh
 
 theorem pow_three_mem_zpowers {g : Gmat} (hg : g ∈ QQ) : g ^ 3 ∈ Subgroup.zpowers tbw := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have h1 : (⟨g, hg⟩ : QQ) ^ 3 ∈ tbCommData.coordHom.ker := by
     rw [MonoidHom.mem_ker, map_pow]
     exact multiplicative_pow_eq_one _
@@ -55,7 +51,7 @@ theorem pow_three_mem_zpowers {g : Gmat} (hg : g ∈ QQ) : g ^ 3 ∈ Subgroup.zp
 theorem not_beta1 (hOut : SporadicOuterLeTwo) (hRank : LieOuterRank)
     (hKG : CFSG.Open.IsKGroup Gmat) (hsyl : SylFact) (hirr : irrCheck () = true)
     {J : Subgroup Gmat} (hJ : M3Beta1 J) : False := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have S := m3Setup hsyl hirr
   obtain ⟨hJc, -, hQN, hker, -⟩ := hJ
   have hQc : Nat.card QQ = 3 ^ (12 + 1) := by
@@ -70,7 +66,7 @@ theorem not_beta2a (hGA : GriessAllModelsStatement) (hb : LieOrderBridge)
     (hOut : SporadicOuterLeTwo) (hOrd : SporadicOrdersTable) (hKG : CFSG.Open.IsKGroup Gmat)
     (hsyl : SylFact) (hirr : irrCheck () = true) {J : Subgroup Gmat}
     (hJ : M3Beta2a J) : False := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have S := m3Setup hsyl hirr
   obtain ⟨hJc, hQJ, -, hXN, hCeq, hZ, h20, -⟩ := hJ
   have hperf : commutator ↥J = ⊤ := hJc.2.2.1
@@ -104,8 +100,8 @@ theorem m3ResBNoComp_of_rank_of_certificates
     (hGA : GriessAllModelsStatement) (hb : LieOrderBridge)
     (hOut : SporadicOuterLeTwo) (hOrd : SporadicOrdersTable) (hRank : LieOuterRank)
     (hKG : CFSG.Open.IsKGroup Gmat) (hM3 : OPrimeCoreTrivialAt 3 Gmat) : M3ResBNoComp :=
-  m3ResBNoComp_of_rank hGA hb hOut hOrd hRank hKG Certificates.certificate136201
-    Certificates.certificate136207 hM3
+  m3ResBNoComp_of_rank hGA hb hOut hOrd hRank hKG CFSG.KC.M3BS.m3bs_sylFact
+    CertificateChecks.KernelM3BIrr.irrCheck_true hM3
 
 end Glue
 

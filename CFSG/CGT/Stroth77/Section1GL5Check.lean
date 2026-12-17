@@ -4,6 +4,7 @@ public import Certificates.Data.CFSGNative.Stroth15.GL5
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Basic
 public import Mathlib.Tactic.ToDual
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -45,13 +46,10 @@ theorem code_ext {c c' : Nat} (hc : c < N) (hc' : c' < N) (h0 : r0 c = r0 c') (h
 theorem ite_lt_32 (p : Prop) [Decidable p] {m : Nat} (hm : m < 32) : (if p then m else 0) < 32 := by
   split <;> omega
 
-theorem xor_lt_32 {m n : Nat} (hm : m < 32) (hn : n < 32) : m ^^^ n < 32 :=
-  Nat.xor_lt_two_pow (n := 5) hm hn
-
 theorem vm5_lt (v : Nat) {m0 m1 m2 m3 m4 : Nat} (h0 : m0 < 32) (h1 : m1 < 32) (h2 : m2 < 32)
     (h3 : m3 < 32) (h4 : m4 < 32) : vm5 v m0 m1 m2 m3 m4 < 32 := by
   unfold vm5
-  exact xor_lt_32 (xor_lt_32 (xor_lt_32 (xor_lt_32 (ite_lt_32 _ h0) (ite_lt_32 _ h1))
+  exact xor_lt32 (xor_lt32 (xor_lt32 (xor_lt32 (ite_lt_32 _ h0) (ite_lt_32 _ h1))
     (ite_lt_32 _ h2)) (ite_lt_32 _ h3)) (ite_lt_32 _ h4)
 
 theorem vm_lt (v c : Nat) : vm v c < 32 :=

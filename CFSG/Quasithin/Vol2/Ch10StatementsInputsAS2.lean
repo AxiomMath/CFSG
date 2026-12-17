@@ -43,3 +43,14 @@ abbrev g31G (Gm : Subgroup (MulAut V)) (Δ : Set (Subgroup V)) : Subgroup (MulAu
 end Transvections
 
 end CFSG.Quasithin.ASInputs
+
+end
+
+namespace CFSG.Quasithin.G31
+open CFSG.Quasithin.ASInputs
+variable {V : Type} [CommGroup V]
+
+public theorem g31G_le (Gm : Subgroup (MulAut V)) (Δ : Set (Subgroup V)) : g31G Gm Δ ≤ Gm :=
+  iSup₂_le fun _ _ => (Subgroup.closure_le _).mpr fun _ hg => hg.1
+
+end CFSG.Quasithin.G31

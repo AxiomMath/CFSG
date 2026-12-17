@@ -80,7 +80,7 @@ theorem mem_of_eq_on (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)} (
     (hLG : L ≤ G) (hAG : A ≤ G) (hn : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L) {W₀ : Subgroup V}
     (hcomm : commV L ≤ W₀) (hAq : ∀ a ∈ A, ∀ v : V, a v * v⁻¹ ∈ commV L) {a : MulAut V} (ha : a ∈ A)
     {l : MulAut V} (hl : l ∈ L) (heq : ∀ w ∈ W₀, a w = l w) : a ∈ L := by
-  have hWG : ∀ g ∈ G, ∀ w ∈ commV L, g w ∈ commV L := fun g hg w hw => commV_invariant (hn g hg) hw
+  have hWG : ∀ g ∈ G, ∀ w ∈ commV L, g w ∈ commV L := fun g hg w hw => CGT.PushingUpLit.CGT6.commV_invariant_norm (hn g hg) hw
   have hc : l⁻¹ * a = 1 := by
     refine eq_one_of_sec hV hO2 hWG (G.mul_mem (G.inv_mem (hLG hl)) (hAG ha)) ?_ ?_
     · intro w hw

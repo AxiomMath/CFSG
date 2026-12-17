@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cJ4Orth
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cM23FF
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cUnitary
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I23_16FieldAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_16Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Lin
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Uni
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem field3Structure_holds : Field3Structure := by
     refine ⟨fun α h3 => FieldThree.isInnDiagThree_or_isFieldAutThree_L ε h3, ?_⟩
     intro E hE hfield
     by_cases h3 : 3 ∣ Nat.card F - 1
-    · have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    · have := fieldAut_isCyclic F
       exact FieldThree.card_le_three_of_frame hK ε (l3FrameLinear h3)
         (fun α hα => Or.inl (isInnDiagPSL3_of_model ε hα)) E hE hfield
     · refine FieldThree.card_le_three_of_outThreeBound hK ε
@@ -39,7 +40,7 @@ theorem field3Structure_holds : Field3Structure := by
     refine ⟨fun α h3 => FieldThree.isInnDiagThree_or_isFieldAutThree_U hF hq ε h3, ?_⟩
     intro E hE hfield
     by_cases h3 : 3 ∣ p ^ f + 1
-    · have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    · have := fieldAut_isCyclic F
       exact FieldThree.card_le_three_of_frame hK ε (l3FramePSU hF hq h3)
         (fun α hα => Or.inr (isInnDiagPSU3_of_model hF ε hα)) E hE hfield
     · refine FieldThree.card_le_three_of_outThreeBound hK ε (outThreeBound_psu3 hF hq h3) ?_ E hE

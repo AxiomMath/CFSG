@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupEight
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSevenLie
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineAltSeven
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2F0
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Count
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -37,13 +38,13 @@ theorem card_le_of_isElemAbelian_le_sup_sylow_frame (h11 : Step11) (hF : Frame G
   have hker : Nat.card c.π.ker = 1 := by
     rw [card_ker_eq_card_inf c hR', hRA1, card_bot]
   obtain ⟨T, hT, hDT⟩ := AschbacherTheorem3.exists_isSylowOf_le
-    ((isPGroup_two_of_isElemAbelian hD).to_le inf_le_left) (inf_le_right : D ⊓ A ≤ A)
+    ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD).to_le inf_le_left) (inf_le_right : D ⊓ A ≤ A)
   have h16 : Nat.card (D ⊓ A : Subgroup G) ≤ 16 := by
-    have := card_le_of_isSylowOf c hT hDT (AS76b.IsElemAbelian.mono hD inf_le_left)
+    have := card_le_of_isSylowOf c hT hDT (IsElemAbelian.mono hD inf_le_left)
     rwa [hker, mul_one] at this
   have hDN : D ≤ normalizer (A : Set G) := hDAR.trans (sup_le_normalizer_left hRA)
-  have h1 := card_sup_mul_card_inf (H := A) (R := D) hDN
-  have h2 := card_sup_mul_card_inf (H := A) (R := R') (hRA.trans (centralizer_le_normalizer _))
+  have h1 := card_sup_mul_card_inf_ch62 (A := A) (C := D) hDN
+  have h2 := card_sup_mul_card_inf_ch62 (A := A) (C := R') (hRA.trans (centralizer_le_normalizer _))
   rw [inf_comm A R', hRA1, card_bot, mul_one, hR'4] at h2
   rw [inf_comm A D] at h1
   have h3 : Nat.card (A ⊔ D : Subgroup G) ≤ Nat.card (A ⊔ R' : Subgroup G) :=
@@ -69,7 +70,7 @@ theorem mem_planes_of_le_sup_frame (hF : Frame G A A R g E F) (hL : TypeL34 (ran
     rw [hD64, hF.cardR] at this
     omega
   obtain ⟨a, haA, hle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hTsyl
-    ((isPGroup_two_of_isElemAbelian hD).to_le inf_le_left) inf_le_right
+    ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD).to_le inf_le_left) inf_le_right
   have hEeq := eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le
   have hFeq := eq_inf_sup_of_le_sup hRA hF.R_le_F hF.F_le
   have hne : E ⊓ A ≠ F ⊓ A := fun h => hF.ne (by rw [hEeq, hFeq, h])
@@ -80,14 +81,14 @@ theorem mem_planes_of_le_sup_frame (hF : Frame G A A R g E F) (hL : TypeL34 (ran
       D = rightConjugate V a⁻¹ := fun V hV hVeq => by
     have hDa : rightConjugate D a = V := by
       conv_lhs => rw [hDeq]
-      rw [rightConjugate_sup', hV, hRa, ← hVeq]
+      rw [rightConjugate_sup, hV, hRa, ← hVeq]
     rw [← hDa, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
   rcases Sec2.eq_or_eq_of_card_sixteen hF.quasisimple hL hodd hTsyl hle
-    (AS76b.isElemAbelian_rightConjugate (AS76b.IsElemAbelian.mono hD inf_le_left) a)
+    (AS76b.isElemAbelian_rightConjugate (IsElemAbelian.mono hD inf_le_left) a)
     (by rw [rightConjugate_card, hDA16])
-    (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+    (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left)
     (card_inf_left hF hodd)
-    (inf_le_inf_right A le_sup_right) (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+    (inf_le_inf_right A le_sup_right) (IsElemAbelian.mono hF.elemF inf_le_left)
     (card_inf_left hF.symm hodd) hne with h | h
   · exact ⟨a⁻¹, Or.inl (hconj E h hEeq)⟩
   · exact ⟨a⁻¹, Or.inr (hconj F h hFeq)⟩
@@ -100,14 +101,14 @@ theorem exists_rightConjugate_le_of_mem_inf_frame (h11 : Step11)
     ∃ c ∈ centralizer (A : Set G), rightConjugate R c ≤ D ∧ D ≤ A ⊔ rightConjugate R c := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   set K := centralizer (A : Set G) with hK
   have hRA : R ≤ K := hR.le
   have hDc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hD2 := isPGroup_two_of_isElemAbelian hD
+  have hD2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD
   have hDNK : D ≤ normalizer (K : Set G) := fun d hd =>
     RankTwoSporadic.mem_normalizer_of_commute_of_tightlyEmbedded hKte (hRA huR) hu1
       (hF.elemR.2 u huR) (hDc d hd u huD)
@@ -152,7 +153,7 @@ theorem mem_planes_of_mem_inf_frame (h11 : Step11)
     · rw [← hR'c]
       exact AschbacherTheorem3.rightConjugate_le_rightConjugate hR'D c⁻¹
     · have := AschbacherTheorem3.rightConjugate_le_rightConjugate hDAR' c⁻¹
-      rwa [rightConjugate_sup', hAc, hR'c] at this
+      rwa [rightConjugate_sup, hAc, hR'c] at this
   have h := rightConjugate_mem_planes hmem c
   rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at h
 
@@ -219,7 +220,7 @@ theorem sec2F0_mem_planes (h4 : 4 ^ 4 ≤ Nat.card (conjClosure (E ⊓ A) (sec2P
     exact (mem_rightConjugate_iff _ x' y).mpr hyQ
   have hyF : y ∈ sec2F0 A E x := by
     rw [← sec2F0_eq_sec2F0 h11 hE16 hF hL hodd hx hxS hx' hxS']
-    exact mem_sup_right hy
+    exact Subgroup.mem_sup_right hy
   exact mem_planes_of_mem_rightConjugate h11 hE16 hF hL hodd
     (isElemAbelian_sec2F0 (x := x) h11 hE16 hF hL hodd)
     (card_sec2F0 h11 hE16 hF hL hodd hx hxS) hyU hyF

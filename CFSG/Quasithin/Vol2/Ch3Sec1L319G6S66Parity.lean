@@ -1,33 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Good
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.H13.L319.S66
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.Ch3z
-
-private theorem allBlocks_not_isPerfect_of_perm {K : Type} [Group K] {m : ℕ} (hm : 2 ≤ m)
-    (θ : K ≃* Equiv.Perm (Fin m)) : ¬ Group.IsPerfect K := by
-  intro hK
-  have hPerm : Group.IsPerfect (Equiv.Perm (Fin m)) :=
-    Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective
-  have hsign : Function.Surjective (Equiv.Perm.sign : Equiv.Perm (Fin m) →* ℤˣ) := by
-    intro u
-    rcases Int.units_eq_one_or u with rfl | rfl
-    · exact ⟨1, map_one _⟩
-    · have hne : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by
-        intro h
-        have := congrArg Fin.val h
-        simp at this
-      exact ⟨Equiv.swap _ _, Equiv.Perm.sign_swap hne⟩
-  have hZ : Group.IsPerfect ℤˣ := Group.IsPerfect.ofSurjective hsign
-  have : IsMulCommutative ℤˣ := ⟨⟨fun a b => mul_comm a b⟩⟩
-  have : Subsingleton ℤˣ := Group.IsPerfect.subsingleton_of_isMulCommutative
-  have h1 : (-1 : ℤˣ) = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : ℤˣ => (u : ℤ)) h1
-  norm_num at h2
 
 theorem allBlocks_natural_of_step {G : Type} [Group G] [Finite G] {H T M₂ U A L N L' N' : Subgroup G}
     (hB1 : B69One) (h : Ch3z.Setting H T M₂ U A)
@@ -93,7 +73,7 @@ theorem allBlocks_natural_of_step {G : Type} [Group G] [Finite G] {H T M₂ U A 
       rw [← hc, hmap]
       exact Group.IsPerfect.map (MulAut.conj t).toMonoidHom
     obtain ⟨hm3, -, θ, -⟩ := hm
-    exact allBlocks_not_isPerfect_of_perm (by omega) θ hperfK
+    exact not_isPerfect_of_mulEquiv_perm (by omega) θ hperfK
   · exact ⟨e, he, hN⟩
 
 end CFSG.Quasithin.H13.L319.S66

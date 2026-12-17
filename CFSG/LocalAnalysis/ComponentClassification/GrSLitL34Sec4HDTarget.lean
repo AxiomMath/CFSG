@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMaxWeak
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeW
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -26,13 +28,6 @@ theorem held_equiv_of_isPComponent (hMult : TBLit.HeldTrivialMultiplier) {F L : 
   exact ⟨(QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq hZ.symm)).trans (e.trans f)⟩
 
-omit [Finite X] in
-theorem conjugate_eq_of_mem_normalizer {L : Subgroup X} {a : X}
-    (ha : a ∈ normalizer (L : Set X)) : conjugate L a = L := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact ((mem_normalizer_iff.mp ha) x).symm
-
 theorem exists_held_target
     (hMax : MaximalTwoComponentInputHe)
     (hS : SchreierFor Blueprint.Catalog) (hHN : HeldNotProperFixedInput)
@@ -53,7 +48,7 @@ theorem exists_held_target
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set T := gsFixedLayer L r with hTdef
   have hrZ : r ∉ center X := GSLit.not_mem_center_of_orderOf_eq_two hnab hr
-  have hLaa : conjugate L a = L := conjugate_eq_self_of_le_centralizer hLa
+  have hLaa : conjugate L a = L := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hLa
   have hKe : ∀ k ∈ L ⊔ conjugate L a, k⁻¹ * r⁻¹ * k * r ∈
       (pPrimeCore 2 (centralizer ({a} : Set X))).map (centralizer ({a} : Set X)).subtype := by
     intro k hk
@@ -82,7 +77,7 @@ theorem exists_held_target
   obtain ⟨e'⟩ := held_equiv_of_isPComponent hMult hL'r hL'c hHe'
   have hmax' : GSWeakMaximalComponent L' :=
     gsWeakMaximalComponent_of_held hS hHN hnab hK hr hL'r hL'c hHe'
-  have hrN : r ∈ normalizer (L' : Set X) := mem_normalizer_of_commute fun x hx =>
+  have hrN : r ∈ normalizer (L' : Set X) := normalizer_of_commute fun x hx =>
     (mem_centralizer_singleton_iff.mp (hL'r hx)).symm
   obtain ⟨S', hSyl', -⟩ := exists_isSylowTwoIn_mem hrN hr
   obtain ⟨E, hET, -, hEe, hE64⟩ := exists_elem_sixtyFour e' h64 inf_le_right
@@ -92,7 +87,7 @@ theorem exists_held_target
     ⟨inferInstance, hnab, hK, hU, hr, hL'r, hL'c, hmax', hrank, Sol78.not_psp4_of_held e',
       Or.inr (nonempty_fusionZStar_equiv_held e')⟩
   have hCN := GrS4.centralizer_le_normalizer_of_gsMaximalSetting_he hMax hgs hHe'
-  have hL'a : conjugate L' a = L' := conjugate_eq_of_mem_normalizer (hCN haCr)
+  have hL'a : conjugate L' a = L' := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hCN haCr)
   have hTL' : T ≤ L' := by
     have h := hTK
     rwa [hL'a, sup_idem] at h

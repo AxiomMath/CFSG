@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E6TwentyB
 public import CFSG.Quasithin.Background.E6TwentyA
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -40,8 +43,8 @@ theorem exists_z_charTwo (h : HypE61 T M V) :
   have hCz : Subgroup.centralizer ({z} : Set G) =
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) ⊓
         Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq]
-    exact (inf_eq_right.2 ((centralizer_zpowers_eq z).symm ▸
+    rw [centralizer_zpowers']
+    exact (inf_eq_right.2 ((centralizer_zpowers' z).symm ▸
       Subgroup.centralizer_le_normalizer _)).symm
   have hTsyl : IsSylowTwoOf T ⊤ :=
     ⟨le_top, h.sylow.1, by rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]; exact h.sylow.2⟩
@@ -52,23 +55,23 @@ theorem exists_z_charTwo (h : HypE61 T M V) :
       ⟨Subgroup.mem_zpowers z, hzT⟩
     rw [h0] at this
     exact this
-  have hNz := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
+  have hNz := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
   refine ⟨z, hzV, hz1, ?_⟩
   rw [hCz]
-  exact CT.CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
+  exact CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
 
 theorem oddCoreIn_eq_bot_of_mem {W : Subgroup G} (hV : IsElemAbelian 2 V) (hWV : W ≤ V)
     {z : G} (hzW : z ∈ W) (hz : CharTwo (Subgroup.centralizer ({z} : Set G))) :
     oddCoreIn (Subgroup.centralizer (W : Set G)) = ⊥ := by
   have hWz : W ≤ Subgroup.centralizer ({z} : Set G) := fun w hw =>
-    Subgroup.mem_centralizer_singleton_iff.2 (B2F.isElemAbelian_comm hV (hWV hw) (hWV hzW))
-  have h1 := CT.CharTwo.inf_centralizer hz hWz ((B2F.isPGroup_of_isElemAbelian hV).to_le hWV)
+    Subgroup.mem_centralizer_singleton_iff.2 (LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV hw) (hWV hzW))
+  have h1 := CharTwo.inf_centralizer hz hWz ((G92.isPGroup_two_of_elem hV).to_le hWV)
   rw [inf_eq_right.2 (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hzW))] at h1
   exact oddCoreIn_eq_bot_of_charTwo' h1
 
 theorem pCoreOf_le_oddCoreIn {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (H : Subgroup G) :
     pCoreOf p H ≤ oddCoreIn H := by
-  refine le_oddCoreIn_of_odd (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le p H)
+  refine Out21.le_oddCoreIn' (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le p H)
     (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf p H) ?_
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := p)).1
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup p H)
@@ -98,7 +101,7 @@ omit [Finite G] in
 theorem conjugate_pCoreOf_centralizer (p : ℕ) (W : Subgroup G) (g : G) :
     CFSG.conjugate (pCoreOf p (Subgroup.centralizer (W : Set G))) g =
       pCoreOf p (Subgroup.centralizer ((CFSG.conjugate W g : Subgroup G) : Set G)) := by
-  rw [← BenderBranch.conjugate_centralizer]
+  rw [← ComponentClassification.GSLit.conjugate_centralizer]
   unfold CFSG.conjugate
   exact (pCoreOf_map_equiv p (MulAut.conj g⁻¹) _).symm
 
@@ -215,7 +218,7 @@ theorem e620_of (h311 : Theorem311Stmt) (h619 : E619Stmt) : E620Stmt := by
         have h1 : Y ≤ Subgroup.normalizer (U₀ : Set G) :=
           hYX.trans (hXU.trans (Subgroup.centralizer_le_normalizer _))
         exact (CFSG.SectionRank.pRank_mono hp.one_lt h1).trans
-          ((A1b.pRank_le_evenRank hp hp2 ⟨U₀, hU₀1, hV2.to_le hU₀V, rfl⟩).trans h.qtke.2.2)
+          ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 ⟨U₀, hU₀1, hV2.to_le hU₀V, rfl⟩).trans h.qtke.2.2)
       have hB2 := mQuot_inf_centralizer_le_two hp2 hV hYp hYab hVY hrk
       set B := V ⊓ Subgroup.centralizer (Y : Set G) with hBdef
       have hU₀B : U₀ ≤ B := le_inf hU₀V (Subgroup.le_centralizer_iff.1 (hYX.trans hXU))
@@ -253,7 +256,7 @@ theorem e620_of (h311 : Theorem311Stmt) (h619 : E619Stmt) : E620Stmt := by
         have hle : Y ⊓ Subgroup.centralizer (S : Set G) ≤ X ⊓ Subgroup.centralizer (V : Set G) := by
           rintro y ⟨hyY, hyS⟩
           refine ⟨hYX hyY, ?_⟩
-          rw [← hSU, centralizer_sup_eq]
+          rw [← hSU, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
           exact ⟨hyS, hXU (hYX hyY)⟩
         rw [hXV] at hle
         exact hle.trans bot_le
@@ -307,7 +310,7 @@ theorem e620_of (h311 : Theorem311Stmt) (h619 : E619Stmt) : E620Stmt := by
     have hzW' : z ∉ W := hzW W hWV fun h0 =>
       hPW1 (le_bot_iff.1 (h0 ▸ pCoreOf_le_oddCoreIn hp2 _))
     have hm3 : E3.mQuot V (U₄ ⊓ W) ≤ 3 := by
-      have := mQuot_inf_le (U := U₄) (U' := W) hV2
+      have := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U₄) (U' := W) hV2
       omega
     obtain ⟨U₀, hU₀le, hU₀3⟩ := exists_le_mQuot_eq_three hV2 h6 (inf_le_left.trans hU₄V) hm3
     have hU₀V : U₀ ≤ V := hU₀le.trans (inf_le_left.trans hU₄V)
@@ -345,9 +348,9 @@ theorem e620_of (h311 : Theorem311Stmt) (h619 : E619Stmt) : E620Stmt := by
       exact le_iSup₂_of_le (CFSG.conjugate W t)
         ⟨conjugate_le_of_mem_normalizer hW.1 htN, (mQuot_conjugate htN).trans hW.2⟩ le_rfl
     have heq : CFSG.conjugate Ŷ t = Ŷ :=
-      Subgroup.eq_of_le_of_card_ge hle (BenderBranch.card_conjugate Ŷ t).ge
+      Subgroup.eq_of_le_of_card_ge hle (LocalAnalysis.GorensteinLyons.card_conjugate_wc Ŷ t).ge
     rw [hYeq]
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 heq
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 heq
   set W := V ⊓ Subgroup.centralizer (Y₁ : Set G) with hWdef
   have hU₄W : U₄ ≤ W := le_inf hU₄V (Subgroup.le_centralizer_iff.1 hY₁U₄)
   have hW2 : E3.mQuot V W ≤ 2 := (E3.mQuot_mono hU₄W).trans hU₄2
@@ -369,7 +372,7 @@ theorem e620_of (h311 : Theorem311Stmt) (h619 : E619Stmt) : E620Stmt := by
     hY₁M ((Subgroup.le_centralizer_iff.1 inf_le_right).trans hle)
   have hWΓ : W ∈ gammaE64 V M := mem_gammaE64_of_mQuot_lt hV h inf_le_left hW1 hWM (by omega)
   have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-    B2F.le_normalizer_inf h.normal (B2F.le_normalizer_centralizer hTY)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.normal (B6.le_normalizer_centralizer hTY)
   exact hWM (e6_13 h311 h inf_le_left hW1 hWΓ.2.2.2 hTW)
 
 end E6

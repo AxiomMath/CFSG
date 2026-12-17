@@ -16,11 +16,6 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem conjugate_commutator (A B : Subgroup G) (g : G) :
-    CFSG.conjugate ⁅A, B⁆ g = ⁅CFSG.conjugate A g, CFSG.conjugate B g⁆ := by
-  unfold CFSG.conjugate
-  rw [Subgroup.map_commutator]
-
 theorem map_conjAct_subgroupOf {W X : Subgroup G} (hX : X ≤ W)
     (g : Subgroup.normalizer (W : Set G)) :
     (X.subgroupOf W).map (conjAct W g).toMonoidHom =
@@ -29,13 +24,13 @@ theorem map_conjAct_subgroupOf {W X : Subgroup G} (hX : X ≤ W)
   rw [Subgroup.mem_map, Subgroup.mem_subgroupOf]
   constructor
   · rintro ⟨u, hu, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, Setup.coe_conjAct_apply]
+    rw [MulEquiv.coe_toMonoidHom, F95gens_conjAct_apply]
     exact Subgroup.mem_map.2 ⟨(u : G), hu, by simp [MulAut.conj_apply]⟩
   · intro hv
     obtain ⟨x, hx, hxv⟩ := Subgroup.mem_map.1 hv
     refine ⟨⟨x, hX hx⟩, hx, ?_⟩
     apply Subtype.ext
-    rw [MulEquiv.coe_toMonoidHom, Setup.coe_conjAct_apply, ← hxv]
+    rw [MulEquiv.coe_toMonoidHom, F95gens_conjAct_apply, ← hxv]
     simp [MulAut.conj_apply]
 
 end Basic
@@ -60,7 +55,7 @@ theorem conjugate_U {g : G} (hg : g ∈ Subgroup.normalizer (conjClosure L T : S
         (Subgroup.normalizer (conjClosure L T : Set G)), L⁆ g =
       ⁅conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)),
         CFSG.conjugate L g⁆ := by
-  rw [conjugate_commutator, c.conjugate_VM hg]
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm, c.conjugate_VM hg]
 
 theorem conjugate_eq_of (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38ForSQTKCat)
     {s t : G} (hs : s ∈ T) (hsn : s ∉ Subgroup.normalizer (L : Set G)) (ht : t ∈ T)
@@ -126,7 +121,7 @@ theorem twoSummands (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38ForS
     exact Subtype.ext this
   · rw [← Subgroup.subgroupOf_sup hUVM hUtVM, hdir.1, Subgroup.subgroupOf_self]
   · intro g hg
-    obtain ⟨m, hmM, rfl⟩ := Setup.mem_autOn_iff.1 hg
+    obtain ⟨m, hmM, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hg
     rw [map_conjAct_subgroupOf hUVM, map_conjAct_subgroupOf hUtVM]
     rcases key m hmM with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Or.inl ⟨by rw [h1], by rw [h2]⟩

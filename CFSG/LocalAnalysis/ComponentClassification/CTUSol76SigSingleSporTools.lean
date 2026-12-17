@@ -10,22 +10,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 
 variable {T : Type} [Group T] [Finite T]
 
-theorem sig_generalizedFitting_eq_top [IsSimpleGroup T] : CFSG.generalizedFitting T = ⊤ := by
-  have hN : (CFSG.generalizedFitting T).Normal :=
-    (CFSG.LocalCores.generalized_fitting_characteristic (G := T)).2
-  rcases hN.eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨x, hx⟩ := exists_ne (1 : T)
-    have h1 := CFSG.centralizer_generalizedFitting_le T
-    rw [h] at h1
-    have hxc : x ∈ Subgroup.centralizer ((⊥ : Subgroup T) : Set T) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro m hm
-      rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hm
-      rw [hm, one_mul, mul_one]
-    exact hx (Subgroup.mem_bot.mp (h1 hxc))
-  · exact h
-
 theorem twoComponentsQuasisimpleAt_of_oddCore
     (h : ∀ t : T, orderOf t = 2 → CFSG.oddCore ↥(centralizer ({t} : Set T)) = ⊥) :
     TwoComponentsQuasisimpleAt T := by
@@ -36,7 +20,7 @@ theorem twoComponentsQuasisimpleAt_of_oddCore
       simp only [pPrimeCore, CFSG.oddCore, Nat.coprime_two_left]
     rw [oddCoreIn, h2, Subgroup.map_bot]
   have hOK : pPrimeCore 2 ↥K = ⊥ := by
-    have h3 := (oddCoreIn_le_of_isTwoComponentIn hK).trans hO.le
+    have h3 := (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK).trans hO.le
     rwa [oddCoreIn, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective] at h3
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot)

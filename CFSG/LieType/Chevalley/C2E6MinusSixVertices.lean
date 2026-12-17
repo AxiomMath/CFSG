@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.C2E6MinusSixPoints
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -160,9 +161,6 @@ theorem near_vertexOf_iff (a b : Fin 27 ⊕ Fin 45) :
   · rintro ⟨c, h1, h2⟩
     exact ⟨vertexOf c, (incident_vertexOf_iff a c).mpr h1, (incident_vertexOf_iff c b).mpr h2⟩
 
-theorem perm_apply_inv {α : Type*} (σ : Equiv.Perm α) (x : α) : σ (σ⁻¹ x) = x :=
-  Equiv.apply_symm_apply σ x
-
 @[expose] def typeAut : Subgroup (Equiv.Perm QVertex) where
   carrier := {σ | (∀ x, (σ x).type = x.type) ∧ ∀ x y, (σ x).Incident (σ y) ↔ x.Incident y}
   mul_mem' {σ τ} hσ hτ :=
@@ -171,10 +169,10 @@ theorem perm_apply_inv {α : Type*} (σ : Equiv.Perm α) (x : α) : σ (σ⁻¹ 
   inv_mem' {σ} hσ := by
     refine ⟨fun x => ?_, fun x y => ?_⟩
     · have := hσ.1 (σ⁻¹ x)
-      rw [perm_apply_inv] at this
+      rw [perm_apply_inv_self] at this
       exact this.symm
     · have := hσ.2 (σ⁻¹ x) (σ⁻¹ y)
-      rw [perm_apply_inv, perm_apply_inv] at this
+      rw [perm_apply_inv_self, perm_apply_inv_self] at this
       exact this.symm
 
 theorem mem_typeAut {σ : Equiv.Perm QVertex} :
@@ -186,9 +184,9 @@ theorem near_map {σ : Equiv.Perm QVertex} (hσ : σ ∈ typeAut) (x y : QVertex
   constructor
   · rintro ⟨z, h1, h2⟩
     refine ⟨σ⁻¹ z, ?_, ?_⟩
-    · rw [← hσ.2, perm_apply_inv]
+    · rw [← hσ.2, perm_apply_inv_self]
       exact h1
-    · rw [← hσ.2, perm_apply_inv]
+    · rw [← hσ.2, perm_apply_inv_self]
       exact h2
   · rintro ⟨z, h1, h2⟩
     exact ⟨σ z, (hσ.2 x z).mpr h1, (hσ.2 z y).mpr h2⟩

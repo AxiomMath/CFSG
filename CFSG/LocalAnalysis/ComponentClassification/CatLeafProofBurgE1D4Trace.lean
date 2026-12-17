@@ -49,14 +49,14 @@ theorem twistedIncl_slLong_eq_simpleRootSL2
   · have e : Matrix.SpecialLinearGroup.map (fixedField σ).subtype (sl2Upper c) =
         sl2Upper (c : K) := Subtype.ext (by
       ext p q
-      fin_cases p <;> fin_cases q <;> simp [coe_sl2Upper])
+      fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe])
     simp only [MonoidHom.comp_apply, e]
     rw [← uSL_eq_sl2Upper, ← uSL_eq_sl2Upper, twistedIncl_slLong_upper hσ, simpleRootSL2_uSL,
       xPar_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_simple]
   · have e : Matrix.SpecialLinearGroup.map (fixedField σ).subtype (sl2Lower c) =
         sl2Lower (c : K) := Subtype.ext (by
       ext p q
-      fin_cases p <;> fin_cases q <;> simp [coe_sl2Lower])
+      fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe])
     simp only [MonoidHom.comp_apply, e]
     rw [← vSL_eq_sl2Lower, ← vSL_eq_sl2Lower, twistedIncl_slLong_lower hσ, simpleRootSL2_vSL,
       xPar_neg_simple, RootOperatorFamily.coe_eltElement,

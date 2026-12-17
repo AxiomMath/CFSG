@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Prod32.Out
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -226,12 +230,12 @@ theorem factor_dichotomy (hF : GoodF F) (hact : SLAct K a ê σ) (hσ : σ * σ 
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X : Subgroup H := K ⊓ centralizer ({a} : Set H) with hXdef
-  have hwN : w ∈ normalizer (K : Set H) := mem_normalizer_of_conj_le hwK
+  have hwN : w ∈ normalizer (K : Set H) := mem_normalizer_of_forall_conj_mem hwK
   have hσ' : ∀ x, σ (σ x) = x := fun x => by
     have := congrArg (fun e : F ≃+* F => e x) hσ
     simpa using this
   have hwX' : ∀ x ∈ X, w * x * w⁻¹ ∈ X := fun x hx => conj_mem_cen hwK hwa hx
-  have hwX : w ∈ normalizer (X : Set H) := mem_normalizer_of_conj_le hwX'
+  have hwX : w ∈ normalizer (X : Set H) := mem_normalizer_of_forall_conj_mem hwX'
   set φ : MulAut ↥X := X.normalizerMonoidHom ⟨w, hwX⟩ with hφdef
   have hφc : ∀ x : ↥X, ((φ x : ↥X) : H) = w * x * w⁻¹ := fun x => rfl
   obtain ⟨m, hm⟩ := hw2
@@ -280,7 +284,7 @@ theorem factor_dichotomy (hF : GoodF F) (hact : SLAct K a ê σ) (hσ : σ * σ 
     MulAut.congr ê (K.normalizerMonoidHom ⟨w, hwN⟩) with hψdef
   have hψc : ∀ y : ↥K, ψ (ê y) = ê ⟨w * (y : H) * w⁻¹, hwK y y.2⟩ := by
     intro y
-    rw [hψdef, congr_apply_eq, MulEquiv.symm_apply_apply]
+    rw [hψdef, congr_apply', MulEquiv.symm_apply_apply]
     rfl
   have hψfix : ∀ b : SpecialLinearGroup (Fin 2) F, (∀ i j, σ (b i j) = b i j) → ψ b = b := by
     intro b hb
@@ -321,14 +325,10 @@ section Final
 
 variable {H : Type} [Group H] [Finite H] {K₁ K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H}
 
-theorem hyp_a_mul_a (h : Hyp H K₁ K₂ z T a) : a * a = 1 := by
-  have := pow_orderOf_eq_one a
-  rwa [h.a_ord, sq] at this
-
 theorem sigma_facts {K : Subgroup H} {F : Type} [Field F] [Finite F]
     {ê : ↥K ≃* SpecialLinearGroup (Fin 2) F} {σ : F ≃+* F} (haa : a * a = 1) (hF : GoodF F)
     (hact : SLAct K a ê σ) (hnt : ¬ ∀ x ∈ K, a * x * a⁻¹ = x) : σ * σ = 1 ∧ σ ≠ 1 := by
-  have ha : a ∈ normalizer (K : Set H) := mem_normalizer_of_conj_le hact.norm
+  have ha : a ∈ normalizer (K : Set H) := mem_normalizer_of_forall_conj_mem hact.norm
   have h1 := coordHom_slAct hF hact ha
   constructor
   · have h2 : coordHom K ê hF (⟨a, ha⟩ * ⟨a, ha⟩) = 1 := by
@@ -372,7 +372,7 @@ theorem mem_zpowers_of_cent (hS : Setting H K₁ K₂ z) {u : H} (h1 : ∀ y ∈
   have hcent : u ∈ centralizer ((K₁ ⊔ K₂ : Subgroup H) : Set H) := by
     rw [Subgroup.mem_centralizer_iff]
     intro m hm
-    obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := (mem_sup_of_comm hS.comm m).mp hm
+    obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := (mem_sup_iff_of_comm' hS.comm m).mp hm
     calc m₁ * m₂ * u = m₁ * (m₂ * u) := by group
       _ = m₁ * (u * m₂) := by rw [hcomm2 m₂ hm₂]
       _ = (m₁ * u) * m₂ := by group
@@ -397,7 +397,7 @@ theorem sylow_cen (h : Hyp H K₁ K₂ z T a) {K : Subgroup H} (hKle : K ≤ K�
   intro m hm
   have hmN := hKN hm.2
   have hma : m * a = a * m := Subgroup.mem_centralizer_singleton_iff.1 hm.1
-  exact mem_normalizer_of_conj_le (fun x hx =>
+  exact mem_normalizer_of_forall_conj_mem (fun x hx =>
     conj_mem_cen (fun y hy => (Subgroup.mem_normalizer_iff.1 hmN y).1 hy) hma hx)
 
 end Final
@@ -418,7 +418,7 @@ theorem prod3_Cj_of_Cb (h : Hyp H K₁ K₂ z T a)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS := h.setting
-  have haa : a * a = 1 := hyp_a_mul_a h
+  have haa : a * a = 1 := Hyp.a_mul_a h
   have hzc : ∀ g : H, z * g = g * z := fun g => (mul_inv_eq_iff_eq_mul.1 (h.z_central g)).symm
   obtain ⟨hpp, hrodd, hM₁, hM₂⟩ := hCb
   have hr3 : 3 ≤ r := by

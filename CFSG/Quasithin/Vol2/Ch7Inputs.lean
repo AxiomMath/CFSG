@@ -21,7 +21,7 @@ variable {V : Type*} [CommGroup V] [Finite V]
 theorem alphaSet_eq_empty_of_alphaH_eq_one {M : Subgroup (MulAut V)} (h : alphaH M = 1) :
     alphaSet M = ∅ := by
   by_contra hne
-  have hne' : (alphaSet M).Nonempty := Set.nonempty_iff_ne_empty.mpr hne
+  have hne' : (alphaSet M).Nonempty := Set.ne_empty_iff_nonempty.mp hne
   unfold alphaH at h
   rw [ite_eq_left hne'] at h
   have := (Nat.sInf_mem hne').1

@@ -40,7 +40,7 @@ private lemma center_eq_one_of_pow_four_eq_one {X : Type*} [Group X] {J : Subgro
   have hx2 : x ^ 2 = 1 := center_eq_one_of_sq_eq_one hZ (Subgroup.pow_mem _ hx 2) h2
   exact center_eq_one_of_sq_eq_one hZ hx hx2
 
-private lemma map_isElemAbelian {G X : Type*} [Group G] [Group X] {p : ℕ}
+public lemma map_isElemAbelian {G X : Type*} [Group G] [Group X] {p : ℕ}
     (H : Subgroup G) (f : G →* X) (hH : IsElemAbelian p H) :
     IsElemAbelian p (H.map f) := by
   refine ⟨?_, ?_⟩

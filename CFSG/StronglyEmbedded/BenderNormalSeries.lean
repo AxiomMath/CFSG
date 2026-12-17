@@ -8,6 +8,7 @@ public import CFSG.StronglyEmbedded.MatrixGroups.PSU3Model
 public import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Final
+import CFSG.Shared.Open.Catalog
 
 public section
 

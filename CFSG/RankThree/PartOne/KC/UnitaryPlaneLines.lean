@@ -5,6 +5,8 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,7 +83,7 @@ theorem card_lines : (lines p P).card = p + 1 := by
         exact ⟨hx1, hxL ▸ Subgroup.mem_zpowers x⟩
       · rintro ⟨hx1, hxL⟩
         exact ⟨hx1, hP.zpowers_eq hLc hxL hx1⟩
-    rw [e, Finset.card_erase_of_mem (by simp), card_filter_mem, hLc]
+    rw [e, Finset.card_erase_of_mem (by simp), LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq, hLc]
   have h4 := Finset.card_eq_sum_card_fiberwise h2
   rw [Finset.sum_congr rfl h3, Finset.sum_const, smul_eq_mul, h1] at h4
   have hp1 : 1 ≤ p := hp.one_lt.le
@@ -186,8 +188,8 @@ theorem IsPlane.sumOp_mul_sumOp_of_ne (hP : IsPlane p P) {L M : Subgroup P}
     rw [this]
   have himg : (SL ×ˢ SM).image g = Finset.univ := by
     apply Finset.eq_univ_of_card
-    rw [Finset.card_image_of_injOn hinj, Finset.card_product, hSL, hSM, card_filter_mem,
-      card_filter_mem, hL, hM, ← Nat.card_eq_fintype_card, hP.card, sq]
+    rw [Finset.card_image_of_injOn hinj, Finset.card_product, hSL, hSM, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq,
+      LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq, hL, hM, ← Nat.card_eq_fintype_card, hP.card, sq]
   have h3 : sumOp ρ L * sumOp ρ M = ∑ z ∈ SL ×ˢ SM, act ρ (g z) := by
     unfold sumOp
     rw [Finset.sum_mul_sum, Finset.sum_product]

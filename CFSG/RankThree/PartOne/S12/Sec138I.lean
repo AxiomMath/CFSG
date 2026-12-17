@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S12.Sec137
 public import CFSG.RankThree.PartOne.S12.InputsLinear
 public import CFSG.RankThree.PartOne.S12.Sec138Trans
 import CFSG.RankThree.PartOne.S12.Sec127
+import CFSG.Init.Core
 
 public section
 
@@ -290,9 +291,6 @@ theorem swap_noncomm_five : ∀ a b c : Fin 5, a ≠ b → b ≠ c → a ≠ c �
     swap a b * swap b c ≠ swap b c * swap a b := by
   decide +kernel
 
-theorem exists_third : ∀ a b : Fin 5, ∃ c : Fin 5, c ≠ a ∧ c ≠ b := by
-  decide
-
 end Aux
 
 section Main
@@ -399,7 +397,7 @@ theorem part_one (h137 : Node137Any) (A : Subgroup G) (c : G) (L E : Subgroup G)
     have hxD : ((ψ.symm g : torusImage E L) : MulAut E) * t0 *
         ((ψ.symm g : torusImage E L) : MulAut E)⁻¹ ∈ reflectionSet 5 E :=
       WeylIso.conj_mem_reflectionSet_of_weyl hprime
-        (Sec138Trans.torusImage_le_torusWeyl E L (ψ.symm g).2) ht0D
+        (Sec127.torusImage_le_torusWeyl E L (ψ.symm g).2) ht0D
     have h1 : tau ψ a b = ((ψ.symm g : torusImage E L) : MulAut E) * t0 *
         ((ψ.symm g : torusImage E L) : MulAut E)⁻¹ := by
       rw [ht0]
@@ -517,7 +515,7 @@ theorem part_one (h137 : Node137Any) (A : Subgroup G) (c : G) (L E : Subgroup G)
       by_cases hz'Γ : w * s * w⁻¹ ∈ torusImage E L
       · exfalso
         obtain ⟨a, b, hab, hτ⟩ := hD_in _ hz'D hz'Γ
-        obtain ⟨c', hc'a, hc'b⟩ := exists_third a b
+        obtain ⟨c', hc'a, hc'b⟩ := exists_ne_ne_five a b
         have h1 := hz'd _ (hall b c' (Ne.symm hc'b))
         rw [hτ, tau_mul, tau_mul] at h1
         have h2 := ψ.symm.injective (Subtype.ext h1)

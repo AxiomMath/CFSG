@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S11MbComm
 public import CFSG.LargeExtraspecial.S11MbBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,14 +25,14 @@ theorem add_mem_span_singleton_of_not_mem {V : Type*} [AddCommGroup V] [Module (
   obtain ⟨r', s', rfl⟩ := Submodule.mem_span_pair.mp hy
   have ha : ∀ c : ZMod 2, c • a ∈ (ZMod 2) ∙ a := fun c =>
     Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a)
-  rcases zmod2_eq_zero_or_eq_one s with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
   · exact absurd (by rw [zero_smul, add_zero]; exact ha r) hxa
-  rcases zmod2_eq_zero_or_eq_one s' with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one s' with rfl | rfl
   · exact absurd (by rw [zero_smul, add_zero]; exact ha r') hya
   have e : r • a + (1 : ZMod 2) • b + (r' • a + (1 : ZMod 2) • b) = (r + r') • a := by
     rw [one_smul, add_smul]
     calc r • a + b + (r' • a + b) = r • a + r' • a + (b + b) := by abel
-      _ = r • a + r' • a := by rw [vec_add_self, add_zero]
+      _ = r • a + r' • a := by rw [f2_add_self, add_zero]
   rw [e]
   exact ha _
 

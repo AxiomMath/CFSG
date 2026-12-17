@@ -9,18 +9,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
 
-theorem not_isComponent_of_isCharacteristicP_two {H : Type*} [Group H] [Finite H]
-    (hchar : CFSG.IsCharacteristicP 2 H) (K : Subgroup H) : ¬ CFSG.IsComponent K := by
-  intro hK
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsolv : Group.IsSolvable (CFSG.pCore 2 H) := by
-    have := (CFSG.pCore_isPGroup (p := 2) (G := H)).isNilpotent
-    infer_instance
-  rcases component_normal_subgroup hK (CFSG.pCore_normal (p := 2) (G := H)) with h1 | h1
-  · exact not_le_of_isComponent_of_isSolvable hK hsolv h1
-  · exact not_le_of_isComponent_of_isSolvable hK hsolv
-      ((commutator_eq_bot_iff_le_centralizer.1 h1).trans hchar)
-
 variable {G : Type*} [Group G] [Finite G]
 
 theorem escaping_block_quotient_non_characteristic_two_centralizer {J : Subgroup G}

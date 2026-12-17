@@ -56,7 +56,7 @@ theorem commutes_middle_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn : 
     (c12 : Commute i₁ i₂) (c23 : Commute i₂ i₃) (c13 : Commute i₁ i₃) (n13 : i₁ ≠ i₃)
     (n1 : i ≠ i₁) (n3 : i ≠ i₃) (hR13 : Commutes R₁ R₃) (hn12 : ¬ Commutes R₁ R₂)
     (hn23 : ¬ Commutes R₂ R₃) (hR1 : Commutes R R₁) (hR3 : Commutes R R₃) : Commutes R R₂ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨-, -, h13⟩ := spaces_of_commutes_su hK hp hn3 h₁ h₃ n13 hR13
   obtain ⟨a1, a1', -⟩ := spaces_of_commutes_su hK hp hn3 h h₁ n1 hR1
   obtain ⟨a3, a3', -⟩ := spaces_of_commutes_su hK hp hn3 h h₃ n3 hR3
@@ -100,7 +100,7 @@ theorem exists_partner_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {k : �
       Commute iB i₀ ∧ iB ≠ i₀ ∧ ¬ Commutes B R₀ ∧
       Commute iB (i 0) ∧ iB ≠ i 0 ∧ ¬ Commutes B (R 0) ∧
       ∀ a, 1 ≤ a → a < k → Commute iB (i a) ∧ iB ≠ i a ∧ Commutes B (R a) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ := isUnitaryInvolution_unitaryInvolution hK
   have hn3 : 3 ≤ k + 3 := by omega
   obtain ⟨u, hu⟩ : ∃ u : ℕ → Su K p f (k + 3), ∀ a < k, u a = i a :=
@@ -182,7 +182,7 @@ theorem exists_partner_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {k : �
     hconjne (typeU_zEltU_ne_of_mem h2 hx hx')
   have hcz : ∀ T' : Pair (k + 3), Commute (P * zEltU K p f Tb * P⁻¹)
       (P * zEltU K p f T' * P⁻¹) := fun T' =>
-    commute_conj (signGroupU_comm (zEltU_mem_signGroupU Tb) (zEltU_mem_signGroupU T')) P
+    Commute.conj (signGroupU_comm (zEltU_mem_signGroupU Tb) (zEltU_mem_signGroupU T')) P
   have hk0 : (⟨0, by omega⟩ : Fin (k + 3)) ∈ Tb.1 := by simp [Tb, natPair]
   refine ⟨(LcU K p f Tb).map (MulAut.conj P).toMonoidHom, P * zEltU K p f Tb * P⁻¹,
     (isLongRootSU2_LcU h2 hn2 Tb).conj P, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

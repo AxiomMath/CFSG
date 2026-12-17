@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQPlusLocalCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem diagramOrbit_eq_fixedOrbitImage_one
     rw [Set.mem_neg, Finset.mem_coe] at h
     obtain ⟨k, -, hk⟩ := Finset.mem_image.1 h
     have h1 := congrArg height hk
-    rw [height_permLattice, height_neg, height_single] at h1
+    rw [ToralSign.height_permLattice, height_neg, height_single] at h1
     omega
 
 theorem triality_exists_normal_form
@@ -171,7 +172,7 @@ theorem apply_eq_of_mem_thetaT {η : B} (hη : η ∈ thetaT p E) {y : C}
     exact hη _ hy hb1
   have hc : η ∈ centralizer ({(⟨MulAut.conj y, hB ⟨y, rfl⟩⟩ : B)} : Set B) :=
     Subgroup.map_subtype_le _ hmem
-  exact apply_eq_of_commute_conj hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hc))
+  exact apply_eq_of_commute hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hc))
 
 include hinj in
 theorem apply_eq_of_mem_thetaT_of_isQuasisimple (hp : p.Prime) {η : B} (hη : η ∈ thetaT p E)
@@ -186,8 +187,8 @@ theorem apply_eq_of_mem_thetaT_of_isQuasisimple (hp : p.Prime) {η : B} (hη : �
       (centralizer ({⟨MulAut.conj y, hB ⟨y, rfl⟩⟩} : Set B)) := by
     simp only [thetaT, Subgroup.mem_iInf] at hη
     exact hη _ hy hb1
-  exact aschbacherSolvableCore_fixes_quasisimple hinj hp hB y (commutator_le_self' _)
-    (fun η' hη' r hr => apply_mem_commutator_centralizer_of_apply_eq hη' hr) hq η hmem
+  exact aschbacherSolvableCore_fixes_quasisimple hinj hp hB y (Subgroup.commutator_le_self _)
+    (fun η' hη' r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη' hr) hq η hmem
 
 end Generic
 
@@ -469,7 +470,7 @@ theorem triality_thetaT_eq_bot_qplus
           (mapsRootLines_of_mem_torusGroup (inv_mem hh₀T))
       have hwv : ∀ x : Fin TwistTag.D4.tag.rank → ℤ,
           weylQuotientHom TwistTag.D4.tag K₂ ⟨v, hz⟩ • x = -x := fun x => by
-        rw [weylQuotientHom_eq hmaps, mul_one, inv_smul_eq_neg hwneg]
+        rw [weylQuotientHom_eq hmaps, mul_one, LieType.SeitzGeneration.ExcHigh.smul_inv_neg_of hwneg]
       exact exists_semilinearConj_orbitConjRankOneHom hδσ hz hwv
         (graphFixedRootGroup_le _ _ _ hvC) (one_mem _) _ hinj₁
   have hψ₁ : ∀ r ∈ (⁅trialityConjImage K σ.toRingHom g ⊓ centralizer {F c₁},

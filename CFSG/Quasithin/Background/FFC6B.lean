@@ -17,21 +17,6 @@ section Abs
 
 variable {M : Type} [CommGroup M] [Finite M] {X K : Subgroup (MulAut M)}
 
-theorem exists_isSylowTwoOf_ge {Ab : Subgroup (MulAut M)} (hAX : Ab ≤ X) (hA2 : IsPGroup 2 ↥Ab) :
-    ∃ T : Subgroup (MulAut M), IsSylowTwoOf T X ∧ Ab ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 ↥(Ab.subgroupOf X) :=
-    hA2.of_equiv (Subgroup.subgroupOfEquivOfLe hAX).symm
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥X).map X.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩, ?_⟩
-  · have : ((Q : Subgroup ↥X).map X.subtype).subgroupOf X = (Q : Subgroup ↥X) :=
-      Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-    rw [this]
-    exact Q.not_dvd_index
-  · intro a ha
-    have : (⟨a, hAX ha⟩ : ↥X) ∈ Ab.subgroupOf X := ha
-    exact ⟨⟨a, hAX ha⟩, hQ this, rfl⟩
-
 theorem b42_offender (hB42 : AsB42) (hV : ∀ v : M, v ^ 2 = 1) (h : B51Hyp X K)
     (hU : commV K ∈ IrrPlus K ⊤) {T : Subgroup (MulAut M)} (hT : IsSylowTwoOf T X)
     {Ab : Subgroup (MulAut M)} (hAb : IsFFStarOffender X Ab) (hAbT : Ab ≤ T) {C : Subgroup M}

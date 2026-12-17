@@ -6,6 +6,8 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import CFSG.FeitThompson.Foundations.HomPreservesGeneratedCommutators
 import CFSG.FeitThompson.Foundations.CharacteristicSubgroupInvariance
 import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,20 +28,10 @@ theorem mem_inf_centralizer_iff {z : L} :
     z ∈ P ⊓ centralizer (P : Set L) ↔ z ∈ P ∧ ∀ x ∈ P, z * x = x * z := by
   simp [Subgroup.mem_inf, mem_centralizer_iff, eq_comm]
 
-theorem map_subtype_center_eq_inf_centralizer :
-    (center ↥P).map P.subtype = P ⊓ centralizer (P : Set L) := by
-  ext z
-  simp only [mem_map, Subgroup.mem_inf, mem_center_iff, mem_centralizer_iff, coe_subtype]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun h hh => congrArg Subtype.val (hw ⟨h, hh⟩)⟩
-  · rintro ⟨hz, hzc⟩
-    exact ⟨⟨z, hz⟩, fun g => Subtype.ext (hzc g g.2), rfl⟩
-
 theorem map_subtype_center_inf_commutator :
     ((center ↥P) ⊓ (_root_.commutator ↥P)).map P.subtype
       = (P ⊓ centralizer (P : Set L)) ⊓ ⁅P, P⁆ := by
-  rw [Subgroup.map_inf _ _ _ P.subtype_injective, map_subtype_center_eq_inf_centralizer,
+  rw [Subgroup.map_inf _ _ _ P.subtype_injective, center_map_subtype_eq_inf_centralizer,
     Subgroup.map_subtype_commutator]
 
 theorem subgroupOf_inf_centralizer_inf_commutator :

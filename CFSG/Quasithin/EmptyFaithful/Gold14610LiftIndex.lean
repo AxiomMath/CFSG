@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Gold14610Defs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem eq_sup_inf_of_twoResidual_le {G : Type} [Group G] [Finite G] {I I₁ I�
       twoResidual (G₁.map (QuotientGroup.mk' N)) ≤ K'.map (QuotientGroup.mk' N) →
       twoResidual G₁ ≤ K' := by
     intro G₁ G₂ hG hres
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     obtain ⟨hxG, hxo⟩ := hx
     have hx3 : orderOf x ∣ 3 := F6.orderOf_dvd_three_of_odd hG hxG hxo

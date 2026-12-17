@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +32,7 @@ theorem P10b_bstar_decomp {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {z
         g ∈ (Bs ⊓ K).subgroupOf K := by
   have hfact3 : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hCinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    CFSG.mulAut_conj_injective hZ
+    conj_injective_of_center_bot hZ
   set EK : Subgroup K := (ggGamma K hN).range.comap (MulAut.conj : K →* MulAut K) with hEK
   have hmem : ∀ x : K, x ∈ EK ↔ MulAut.conj x ∈ (ggGamma K hN).range := by
     intro x
@@ -59,7 +61,7 @@ theorem P10b_bstar_decomp {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {z
         ggGamma K hN b * ggGamma K hN ⟨b', hb'⟩ := by
       rw [← map_mul, ← map_mul, hBs.1.is_comm.comm ⟨b', hb'⟩ b]
     have hkey : MulAut.conj (ggGamma K hN ⟨b', hb'⟩ e) = MulAut.conj e := by
-      rw [← CFSG.mulAut_conj_mul_inv (ggGamma K hN ⟨b', hb'⟩) e, ← hb, hcommγ]
+      rw [← Fischer.mul_conj_mul_inv (ggGamma K hN ⟨b', hb'⟩) e, ← hb, hcommγ]
       group
     have hfix : ggGamma K hN ⟨b', hb'⟩ e = e := hCinj hkey
     have hcoe : b' * e * b'⁻¹ = (e : G) := by

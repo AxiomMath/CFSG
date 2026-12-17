@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryBlocks
 public import CFSG.LieType.SeitzGeneration.OutdiagAbelian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -90,8 +91,8 @@ theorem closure_planeFixUn_abelian_of_cube_roots (h : UnitaryFieldData ℓ f K)
       ← mul_pow, inv_mul_cancel₀ hν0, one_pow, one_smul, Units.val_one]
   have hxyn : Commute xn yn := by
     rw [hxn, hyn]
-    exact Commute.mul_left (Commute.mul_right (commute_scalarGL sx _) (commute_scalarGL sx _))
-      (Commute.mul_right (commute_scalarGL sy x).symm hxy)
+    exact Commute.mul_left (Commute.mul_right (scalar_commute_n sx _) (scalar_commute_n sx _))
+      (Commute.mul_right (scalar_commute_n sy x).symm hxy)
   let xu : primeFormUnitary h (idGram K (m + 1)) := ⟨xn, hxnU⟩
   let yu : primeFormUnitary h (idGram K (m + 1)) := ⟨yn, hynU⟩
   have hxyu : Commute xu yu := Subtype.ext hxyn.eq

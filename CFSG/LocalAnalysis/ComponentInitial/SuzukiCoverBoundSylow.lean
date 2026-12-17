@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelInterface
 public import CFSG.LocalAnalysis.ComponentInitial.EvenPairingCover
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverLarge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -24,13 +25,6 @@ theorem commutatorElement_suzukiSElt (u v c d : K) :
   have e1 : u + c + u = c := by linear_combination u * h2
   rw [e1, hadd, pow_succ, pow_succ]
   linear_combination (v + d + u ^ 2 ^ (a + 1) * u + c ^ 2 ^ (a + 1) * c) * h2
-
-include hK in
-theorem suzukiSElt_zero_mul (v d : K) :
-    suzukiSElt a K 0 v * suzukiSElt a K 0 d = suzukiSElt a K 0 (v + d) := by
-  have hθ0 : 2 ^ (a + 1) ≠ 0 := pow_ne_zero _ two_ne_zero
-  rw [suzukiSElt_mul hK]
-  congr 1 <;> simp [zero_pow hθ0]
 
 include hK in
 theorem suzukiSElt_eq_mul (u v : K) :
@@ -115,7 +109,7 @@ theorem suzukiSElt_zero_mem_commutator (ha : 1 ≤ a) (v : K) :
       inv_mem (suzukiT_le_normalizer hK (suzukiDElt_mem_suzukiT a K l))
     exact (Subgroup.mem_normalizer_iff.mp ht x).mp hx
   rw [← hconj]
-  exact EvenCoverPairing.conj_mem_commutator hnorm hnorm hmem₀
+  exact LargeExtraspecial.S14.conj_mem_commutator hnorm hnorm hmem₀
 
 include hK in
 theorem commutator_suzukiU_le : ⁅suzukiU a K, suzukiU a K⁆ ≤ suzukiZ0 a K := by
@@ -132,24 +126,6 @@ theorem mem_commutator_suzukiU_iff (ha : 1 ≤ a) {g : suzukiGroup a K} :
   · rintro ⟨w, rfl⟩
     exact suzukiSElt_zero_mem_commutator hK ha w
 
-theorem mem_commutator_subtype_iff {G : Type*} [Group G] {Q : Subgroup G} {x : Q} :
-    x ∈ _root_.commutator Q ↔ (x : G) ∈ ⁅Q, Q⁆ := by
-  rw [← Subgroup.map_subtype_commutator]
-  constructor
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← Subtype.ext hyx]
-
-include hK in
-theorem suzukiSElt_sq (u v : K) :
-    suzukiSElt a K u v * suzukiSElt a K u v = suzukiSElt a K 0 (u ^ (2 ^ (a + 1) + 1)) := by
-  obtain ⟨h2, -, -⟩ := suzuki_frob_data a hK
-  rw [suzukiSElt_mul hK]
-  refine congrArg₂ (suzukiSElt a K) (by linear_combination u * h2) ?_
-  rw [pow_succ]
-  linear_combination v * h2
-
 include hK in
 theorem nilpotencyClass_suzukiU_le : Group.nilpotencyClass (suzukiU a K) ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -160,7 +136,7 @@ theorem nilpotencyClass_suzukiU_le : Group.nilpotencyClass (suzukiU a K) ≤ 2 :
   intro x hx
   rw [Subgroup.mem_center_iff]
   intro y
-  have hx' := commutator_suzukiU_le hK (mem_commutator_subtype_iff.mp hx)
+  have hx' := commutator_suzukiU_le hK (d4_mem_commutator_subtype_iff.mp hx)
   obtain ⟨d, hd⟩ := (mem_suzukiZ0_iff hK).mp hx'
   obtain ⟨u, v, huv⟩ := (mem_suzukiU_iff hK).mp y.2
   refine Subtype.ext ?_
@@ -186,7 +162,7 @@ theorem isElemAbelian_abelianization_suzukiU (ha : 1 ≤ a) :
   refine ⟨⟨⟨fun x y => Subtype.ext (mul_comm _ _)⟩⟩, fun x _ => ?_⟩
   obtain ⟨y, rfl⟩ : ∃ y, Group.Abelianization.of y = x := QuotientGroup.mk_surjective x
   obtain ⟨u, v, huv⟩ := (mem_suzukiU_iff hK).mp y.2
-  rw [← map_pow, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, mem_commutator_subtype_iff,
+  rw [← map_pow, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, d4_mem_commutator_subtype_iff,
     Subgroup.coe_pow, ← huv, pow_two, suzukiSElt_sq hK]
   exact suzukiSElt_zero_mem_commutator hK ha _
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.GlaubermanReplacement
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThompsonAmbient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,12 +12,6 @@ universe u
 
 open scoped commutatorElement
 
-theorem subgroupOf_commutator_map {G : Type u} [Group G]
-    (subgroup overgroup : Subgroup G) (hle : subgroup ≤ overgroup) :
-    (⁅subgroup.subgroupOf overgroup, subgroup.subgroupOf overgroup⁆ : Subgroup overgroup).map overgroup.subtype =
-      ⁅subgroup, subgroup⁆ := by
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hle]
-
 theorem subgroupOf_commutator_centralizes {G : Type u} [Group G]
     (subgroup overgroup : Subgroup G) (hle : subgroup ≤ overgroup)
     (hclass : ⁅subgroup, subgroup⁆ ≤ Subgroup.centralizer (subgroup : Set G)) :
@@ -24,7 +19,7 @@ theorem subgroupOf_commutator_centralizes {G : Type u} [Group G]
       Subgroup.centralizer (subgroup.subgroupOf overgroup : Set overgroup) := by
   intro element helement
   have hambient : (element : G) ∈ ⁅subgroup, subgroup⁆ := by
-    rw [← subgroupOf_commutator_map subgroup overgroup hle]
+    rw [← subgroupOf_derived_map subgroup overgroup hle]
     exact Subgroup.mem_map.mpr ⟨element, helement, rfl⟩
   apply Subgroup.mem_centralizer_iff.mpr
   intro member hmember
@@ -43,7 +38,7 @@ theorem ambient_glauberman_replacement_witness {G : Type u} [Group G] [Finite G]
   have hinternalDerived : ⁅normal.subgroupOf overgroup, normal.subgroupOf overgroup⁆ ≤ thompsonOrderCenter overgroup := by
     have hmap : (⁅normal.subgroupOf overgroup, normal.subgroupOf overgroup⁆ : Subgroup overgroup).map overgroup.subtype ≤
         (thompsonOrderCenter overgroup).map overgroup.subtype := by
-      rw [subgroupOf_commutator_map normal overgroup hnormalLe]
+      rw [subgroupOf_derived_map normal overgroup hnormalLe]
       exact hderived
     have hbound := Subgroup.map_le_iff_le_comap.mp hmap
     rwa [Subgroup.comap_map_eq_self_of_injective overgroup.subtype_injective] at hbound

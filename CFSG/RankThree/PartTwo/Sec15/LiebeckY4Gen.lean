@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,10 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank CFSG.GH74.GLS
   CFSG.RankThree.PartTwo.Sec15.LiebeckY4.Gen
 open scoped commutatorElement
-
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
 
 private theorem type_facts {Yt : Type*} [Group Yt] [Finite Yt]
     (htype : Sec4.IsTripleCover Yt (alternatingGroup (Fin 6)) ∨
@@ -41,7 +39,7 @@ private theorem type_facts {Yt : Type*} [Group Yt] [Finite Yt]
     refine ⟨fun z hz => ?_, ?_⟩
     · rw [hcb, Subgroup.mem_bot] at hz
       rw [hz, one_pow]
-    · rw [Nat.card_congr e.toEquiv, card_alt_five]
+    · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
       norm_num
 
 theorem step148HJYBGen_holds :
@@ -82,7 +80,7 @@ theorem step148HJYBGen_holds :
     intro x hxJ hxN
     have hMn : (N.subgroupOf J).Normal :=
       Subgroup.normal_subgroupOf_iff_le_normalizer_inf.mpr
-        (Late.le_normalizer_inf (hJC.trans hCN) Subgroup.le_normalizer)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hJC.trans hCN) Subgroup.le_normalizer)
     have hM3 : ¬ 3 ∣ Nat.card (N.subgroupOf J) := fun h3 =>
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN3 (h3.trans (by
         rw [← Subgroup.card_map_of_injective J.subtype_injective, Subgroup.subgroupOf_map_subtype]
@@ -98,12 +96,12 @@ theorem step148HJYBGen_holds :
         (centralizer_le_normalizer_of_j2 hS (Item148HJ.j2_of_isLBConfig hc))
     have hθn : C ≤ Subgroup.normalizer
         ((inSubgroup (aschbacherSolvableCore 3) Lb : Subgroup G) : Set G) :=
-      hCLb.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      hCLb.trans (normalizer_le_normalizer_characteristic_map
         Lb _ (solvable_prime_complement_core_characterization Nat.prime_three).2.1)
     obtain ⟨-, -, hθ3, -⟩ :=
       solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
     have hle : inSubgroup (aschbacherSolvableCore 3) Lb ⊓ C ≤ N :=
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf hθn Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hθn Subgroup.le_normalizer)
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => hθ3 (h3.trans (by
           refine (Subgroup.card_dvd_of_le inf_le_left).trans ?_
           rw [inSubgroup, Subgroup.card_map_of_injective Lb.subtype_injective])))
@@ -157,7 +155,7 @@ theorem step148HJYBGen_holds :
   have hYBJ : YB ≤ N ⊔ J := hlB ▸ hYBle
   obtain ⟨hcen3, h3Y⟩ := type_facts htype
   have hAMC : A ≤ Subgroup.normalizer ((M ⊓ C : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hM.2 (hAC.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hM.2 (hAC.trans Subgroup.le_normalizer)
   have hnot' : ¬ deltaZero A (lB A) (M ⊓ C) ≤ pPrimeCoreOf 3 (M ⊓ C) := hnot
   have hAYB : A ≤ Subgroup.normalizer (YB : Set G) :=
     normalizes_of_le_sup hAMC hYB hcen3 h3Y hle hnot'
@@ -247,7 +245,7 @@ theorem step148HJYBGen_holds :
     exact this ▸ hw
   have hTeq : T = inSubgroup perfectResidual T := le_antisymm hTT (Subgroup.map_subtype_le _)
   have hTper : Group.IsPerfect ↥T := by
-    have := Item148HJ.isPerfect_inSubgroup_perfectResidual T
+    have := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual T
     exact Group.IsPerfect.ofSurjective (f := (MulEquiv.subgroupCongr hTeq.symm).toMonoidHom)
       (MulEquiv.subgroupCongr hTeq.symm).surjective
   obtain ⟨hT3, hT3top⟩ : 3 ∣ Nat.card T ∧ oPrimeResidual 3 ↥T = ⊤ := by
@@ -255,11 +253,11 @@ theorem step148HJYBGen_holds :
     · obtain ⟨e⟩ := he
       let e' : ↥T ≃* alternatingGroup (Fin 5) := (MulEquiv.subgroupCongr hTeq).trans e
       refine ⟨?_, Sec17.Proof171Steps.oPrimeResidual_eq_top_of_mulEquiv e' ?_⟩
-      · rw [Nat.card_congr e'.toEquiv, card_alt_five]
+      · rw [Nat.card_congr e'.toEquiv, card_alternatingGroup_fin_five]
         norm_num
       · have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-        exact Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup
-          (by rw [card_alt_five]; norm_num)
+        exact Sec21.Item222Proof.oPrimeResidual_three_eq_top
+          (by rw [card_alternatingGroup_fin_five]; norm_num)
     · have hT𝔍eq : T = 𝔍 := hTeq.trans h𝔍eq
       let e' : ↥T ≃* ↥𝔍 := MulEquiv.subgroupCongr hT𝔍eq
       refine ⟨?_, Sec17.Proof171Steps.oPrimeResidual_eq_top_of_mulEquiv e' ?_⟩

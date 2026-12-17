@@ -6,14 +6,15 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Orth.Aut
 public import CFSG.Open.StatedDefs
 public import CFSG.ClassicalInvolution.Balance.PassTwoConj
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Q3.ClassicalFundamentalModels
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Orth.Layer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 
 public section
 

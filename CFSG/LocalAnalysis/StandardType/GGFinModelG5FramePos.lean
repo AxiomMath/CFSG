@@ -13,21 +13,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 
 section FramePos
 
-private theorem g5_ggLangReidx_ggLangReidx {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
-    ggLangReidx h (ggLangReidx h.symm v) = v := by
-  subst h
-  funext j
-  simp [ggLangReidx]
-
-private theorem g5_ggLangReidx_injective {R N : ℕ} (h : R = N) :
-    Function.Injective (ggLangReidx (N := N) h) := by
-  intro v w hvw
-  funext i
-  have h1 := congrFun hvw (Fin.cast h i)
-  simp only [ggLangReidx] at h1
-  have h2 : Fin.cast h.symm (Fin.cast h i) = i := Fin.ext rfl
-  rwa [h2] at h1
-
 private theorem g5_ggGraphLat_eq_permLattice
     {t : StatedLieTag} (ht : GGExcFive t) {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hε : eps p f = 1) (u : Fin (langTag t).rank → ℤ) :
@@ -86,11 +71,11 @@ theorem ggG5_frame_pos
     · simp
   · intro β hβ hgβ
     let β₀ : Fin (ggU (absTag t) 6 f).D.rank → ℤ := ggLangReidx hR.symm β
-    have hβ₀ : ggLangReidx hR β₀ = β := g5_ggLangReidx_ggLangReidx hR β
+    have hβ₀ : ggLangReidx hR β₀ = β := dictOrb_reidx_symm hR β
     refine ⟨β₀, ⟨?_, ?_, ?_⟩, 1, ?_, ?_⟩
     · rw [mem_roots_iff_isRoot f ht, hβ₀]
       exact hβ
-    · apply g5_ggLangReidx_injective hR
+    · apply g5_reidx_injective hR
       rw [ggReidx_latPerm_permLattice hR (piB t p f) β₀, hβ₀]
       exact (g5_ggGraphLat_eq_permLattice ht hp hp2 hε β).symm.trans hgβ
     · rw [hβ₀]

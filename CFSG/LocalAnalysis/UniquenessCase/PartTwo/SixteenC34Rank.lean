@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ub
-public import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofInner
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.RankThree.PartTwo.KFacts.KP10LinearTwo
 
 public section
 
@@ -56,8 +57,8 @@ theorem s16c34_exists_noncyclic_of_lBar {V₀ V : Subgroup G} (hV : IsElemAbelia
     have := Nat.le_of_dvd hp.pos h1
     omega
   obtain ⟨P, hPH, hPp, hPE⟩ :=
-    CFSG.RankThree.PartTwo.Sec15.Proof15Res3Inner.exists_isPGroup_map_eq_of_le_map
-      (actTil V₀ V hV) hEp (H := L.subgroupOf (stabTil V₀ V)) hEL
+    exists_isPGroup_map_eq_of_le_map
+      (actTil V₀ V hV) hEp (K := L.subgroupOf (stabTil V₀ V)) hEL
   refine ⟨P.map (stabTil V₀ V).subtype, ?_, hPp.map _, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_subgroupOf.1 (hPH hx)

@@ -78,7 +78,7 @@ theorem a4_of_weylAtJoin_E7 (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput)
     (hM : GGWeylOfType 3 CoxeterMatrix.E₇ (ggAutomizerJoin L Bs 𝒦)) :
     ∀ z : G, z ∈ B → z ≠ 1 → ∃ g : G, g * z * g⁻¹ ∈ Subgroup.centralizer ({z} : Set G) ∧
       g * z * g⁻¹ ∉ Subgroup.zpowers z := by
-  rw [coxeterE7_eq] at hM
+  rw [pnx_hmat_E7] at hM
   exact a4_of_weylAtJoin (M := coxeterMatrix (isFiniteType_cartan .E7)) conj_simple_E7 noncomm_E7
     hTBF hWI hR hW h𝒦 hne hM
 
@@ -89,7 +89,7 @@ theorem a4_of_weylAtJoin_E8 (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput)
     (hM : GGWeylOfType 3 CoxeterMatrix.E₈ (ggAutomizerJoin L Bs 𝒦)) :
     ∀ z : G, z ∈ B → z ≠ 1 → ∃ g : G, g * z * g⁻¹ ∈ Subgroup.centralizer ({z} : Set G) ∧
       g * z * g⁻¹ ∉ Subgroup.zpowers z := by
-  rw [coxeterE8_eq] at hM
+  rw [pnx_hmat_E8] at hM
   exact a4_of_weylAtJoin (M := coxeterMatrix (isFiniteType_cartan .E8)) conj_simple_E8 noncomm_E8
     hTBF hWI hR hW h𝒦 hne hM
 

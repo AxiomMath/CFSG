@@ -26,7 +26,6 @@ public import CFSG.ClassicalInvolution.Balance.Q27D4Parts
 public import CFSG.ClassicalInvolution.Balance.Q27Layers
 public import CFSG.ClassicalInvolution.Balance.QNineFuzzyFree
 public import CFSG.ClassicalInvolution.Generic.TypeCSetup2Assembly
-public import CFSG.ClassicalInvolution.MilestoneAssemblyWired7
 public import CFSG.ClassicalInvolution.MilestoneSU6Piece
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAll
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwAll
@@ -54,8 +53,6 @@ public import CFSG.ClassicalInvolution.SmallCases.NobqLyOut
 public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclProved
 public import CFSG.ClassicalInvolution.RouteD.TypeE8PartnerWired
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -175,37 +172,12 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate2022
 public import Certificates.Certificate2164
-public import Certificates.Certificate2165
-public import Certificates.Certificate2166
-public import Certificates.Certificate2167
-public import Certificates.Certificate2184
-public import Certificates.Certificate2185
-public import Certificates.Certificate2187
-public import Certificates.Certificate2189
-public import Certificates.Certificate2190
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2200
-public import Certificates.Certificate2202
-public import Certificates.Certificate2204
-public import Certificates.Certificate2236
-public import Certificates.Certificate2237
-public import Certificates.Certificate2238
-public import Certificates.Certificate2239
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2246
-public import Certificates.Certificate2281
-public import Certificates.Certificate2283
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -218,15 +190,9 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate10019
-public import Certificates.Certificate3029
 public import Certificates.Certificate3085
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
-public import Certificates.Certificate3169
-public import Certificates.Certificate3170
 public import Certificates.Certificate8046
 public import Certificates.Certificate8052
 public import Certificates.Certificate8048
@@ -251,6 +217,8 @@ public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedMain
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuMain
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
+public import CFSG.ClassicalInvolution.MilestoneAssemblyWired6
+public import CFSG.ClassicalInvolution.RouteD.TypeCThreeNodeAll
 
 public section
 

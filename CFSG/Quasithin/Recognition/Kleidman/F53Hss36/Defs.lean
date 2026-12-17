@@ -34,7 +34,7 @@ theorem Vn_le_Wnn {x ν δ : Geo H M} (hν : ν ∈ nbrs x) (hδ : δ ∈ nbrs �
 omit [Finite G] in
 theorem Vn_le_Wnn_self (x : Geo H M) : Vn x ≤ Wnn x := by
   obtain ⟨ν, hν⟩ := exists_adj x
-  exact Vn_le_Wnn (show ν ∈ nbrs x from hν) (mem_nbrs_comm hν)
+  exact Vn_le_Wnn (show ν ∈ nbrs x from hν) (S42B1.nbrs_symm hν)
 
 omit [Finite G] in
 theorem Wn_smul (g : ↥(H ⊔ M)) (x : Geo H M) : Wn (g • x) = conjSub (g : G) (Wn x) := by
@@ -72,7 +72,7 @@ omit [Finite G] in
 theorem stab_le_normalizer_Wn (x : Geo H M) : stab x ≤ Subgroup.normalizer (Wn x : Set G) := by
   intro g hg
   obtain ⟨hmem, hfix⟩ := mem_stab.mp hg
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := Wn_smul (⟨g, hmem⟩ : ↥(H ⊔ M)) x
   rw [hfix] at this
   exact this.symm
@@ -81,7 +81,7 @@ omit [Finite G] in
 theorem stab_le_normalizer_Wnn (x : Geo H M) : stab x ≤ Subgroup.normalizer (Wnn x : Set G) := by
   intro g hg
   obtain ⟨hmem, hfix⟩ := mem_stab.mp hg
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := Wnn_smul (⟨g, hmem⟩ : ↥(H ⊔ M)) x
   rw [hfix] at this
   exact this.symm
@@ -114,17 +114,17 @@ theorem comm_Vn_Vn {δ δ' : Geo H M} (hδ' : vtype δ' = false)
 
 theorem Wn_le_Qv {ν : Geo H M} (hν : vtype ν = true) : Wn ν ≤ Qv ν := by
   refine iSup₂_le fun δ hδ => ?_
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
   refine C.Vn_le_Qv_of_dist hvδ ?_
-  rw [dist_eq_one_iff_adj.mpr (mem_nbrs_comm hδ)]
+  rw [dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hδ)]
   have := C.hb5
   omega
 
 theorem Wnn_le_Qv_of_dist {β' x : Geo H M} (hβ : vtype β' = false)
     (h : dist β' x + 4 ≤ bMin H M) : Wnn β' ≤ Qv x := by
   refine iSup₂_le fun ν hν => iSup₂_le fun δ hδ => ?_
-  have hvν := vtype_true_of_mem_nbrs_false hν hβ
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hvν
+  have hvν := Stellmacher.tabE_vtype_of_adj_false hν hβ
+  have hvδ := F53B3.vtype_nbr_of_true hδ hvν
   refine C.Vn_le_Qv_of_dist hvδ ?_
   have h1 := dist_le_dist_nbr hν x
   have h2 := dist_le_dist_nbr hδ x
@@ -135,8 +135,8 @@ theorem Wnn_le_Qv_of_dist {β' x : Geo H M} (hβ : vtype β' = false)
 theorem Wnn_le_stab_of_dist {β' x : Geo H M} (hβ : vtype β' = false)
     (h : dist β' x + 3 ≤ bMin H M) : Wnn β' ≤ stab x := by
   refine iSup₂_le fun ν hν => iSup₂_le fun δ hδ => ?_
-  have hvν := vtype_true_of_mem_nbrs_false hν hβ
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hvν
+  have hvν := Stellmacher.tabE_vtype_of_adj_false hν hβ
+  have hvδ := F53B3.vtype_nbr_of_true hδ hvν
   refine C.Vn_le_stab_of_dist hvδ ?_
   have h1 := dist_le_dist_nbr hν x
   have h2 := dist_le_dist_nbr hδ x
@@ -163,7 +163,7 @@ theorem isElemAbelian_Wn {ν : Geo H M} (hν : vtype ν = true) : IsElemAbelian 
   rw [e]
   refine isElemAbelian_iSup _ (fun δ => isElemAbelian_Vn C.hA C.hb3 δ.1) ?_
   intro δ δ' x hx y hy
-  have hvδ' := vtype_false_of_mem_nbrs_true δ'.2 hν
+  have hvδ' := F53B3.vtype_nbr_of_true δ'.2 hν
   have hd : dist δ.1 δ'.1 + 3 ≤ bMin H M := by
     have h1 := dist_le_dist_nbr δ'.2 δ.1
     rw [CosetGeom.dist_comm δ.1 ν, dist_eq_one_iff_adj.mpr δ.2] at h1

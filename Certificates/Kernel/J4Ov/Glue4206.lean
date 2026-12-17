@@ -48,7 +48,7 @@ theorem pr_inv4206 {g : J} {a n : Nat} (hg : PR4206 g a) (hn : canonJ pad n = tr
   have e : eqRows (mulRows X (invRows X)) idRows = true := by
     rw [eqRows_of (mul_enc hK ⟨hX, rfl⟩ ⟨hY, hYn⟩) (id_enc hK)]
     exact h
-  exact ⟨_, hY, hYn, Mx_inv_of_rows hgX e⟩
+  exact ⟨_, hY, hYn, CFSG.QuasithinUnique.A5.B7.Mx_inv_rows hgX e⟩
 
 theorem pr_word4206 (w : List Int) :
     PR4206 (wordProd xJ w) (wordJ c rm one [L0, L1, L2] [L0i, L1i, L2i] w) := by
@@ -151,7 +151,7 @@ theorem pathL4206 : ∀ (p : List Nat) (v : V2), v.wf = true → (∀ l ∈ p, 1
     · rw [he, v2N_frApply hK hX hv, hXe]
       change _ = strictN (vecJ rm (v2N v) (getN one [L0, L1, L2] (l - 1)))
         (pathVK rm one [L0, L1, L2] p)
-      rw [strictN_eq]
+      rw [CFSG.KS.Ord.strictN_eqO]
     · rw [wordProd_cons4206 l p hl, mul_inv_rev, mul_smul,
         inv_smul_row4206 (Mx_xJ' matFacts (l - 1)), hs]
 
@@ -227,13 +227,6 @@ theorem pt4206 {t : Nat} (ht : t < 49) : ∀ k < (ptsT t).length, ∃ v : V2, v.
       · rw [v2N_frApply hK hX hv, hXe, he, e]
       · rw [mul_smul, ← inv_smul_row4206 hgX, smul_inv_smul, hqe]
 
-theorem vorb_wf4206 {O : VOrb} {r : V2} {m : Nat} (hok : vorbOK locTabs r O m = true) {q : Nat}
-    (hq : q < m) : (O.pts[q]!).wf = true := by
-  have h := vorb_at hok hq
-  unfold vorbAt at h
-  simp only [Bool.and_eq_true] at h
-  exact h.1.1.1
-
 open scoped Classical in
 theorem cover4206 {lo n cap ℓ : Nat} {O : VOrb} {r : V2} (hn : lo + n ≤ 49)
     (hl : ∀ t, lo ≤ t → t < lo + n → (rep4207 t).l = ℓ)
@@ -263,7 +256,7 @@ theorem cover4206 {lo n cap ℓ : Nat} {O : VOrb} {r : V2} (hn : lo + n ≤ 49)
     obtain ⟨q', hq', e'⟩ := Finset.mem_image.1 (vorb_orbit_subset hM hok
       ⟨q⁻¹ * y, Hj.mul_mem (Hj.inv_mem (P0_le_Hj hq)) hy, hrow⟩)
     have e2 : (O.pts[q']!).toVec = v.toVec := e'
-    have e3 := (V2.toVec_inj (vorb_wf4206 hok (Finset.mem_range.1 hq')) hv).1 e2
+    have e3 := (V2.toVec_inj (CFSG.Quasithin.J4Seven.vorb_wf hok (Finset.mem_range.1 hq')) hv).1 e2
     exact Finset.mem_image.2 ⟨q', hq', by rw [e3, he]⟩
   have hS : ((Finset.range cap).image (fun q => v2N (O.pts[q]!))).card ≤ cap :=
     Finset.card_image_le.trans (by rw [Finset.card_range])
@@ -277,7 +270,7 @@ theorem cover4206 {lo n cap ℓ : Nat} {O : VOrb} {r : V2} (hn : lo + n ≤ 49)
     exact Finset.mem_image.2 ⟨q', hq', rfl⟩
   obtain ⟨t, ht1, ht2, k, hk, hke⟩ := hmem _ (List.mem_toFinset.1 hx)
   obtain ⟨v, -, he, q, hq, hqe⟩ := pt4206 (by omega : t < 49) k hk
-  have hv : v = O.pts[q']! := VOrbBFS.v2N_inj (he.trans hke)
+  have hv : v = O.pts[q']! := CFSG.KC.J4Q.v2N_inj (he.trans hke)
   refine ⟨t, by omega, q, hq, ?_⟩
   rw [← e', vecP, ← hv, hqe]
 
@@ -293,9 +286,6 @@ theorem orbit_cover4206 {ℓ : Nat} (hℓ : ℓ = 5 ∨ ℓ = 6) {h : J} (hh : h
   · exact cover4206 (lo := 28) (n := 21) (by norm_num)
       (fun t ht1 ht2 => by rw [l_get4206 (by omega), ite_eq_right (by omega)]) orb6_vorbOK
       (rep_toVec matFacts (by norm_num)) forest6_4206 h hh
-
-theorem strictB_eq4206 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem pr_z4206 {i : Nat} (hi : i < 49) : PR4206 (zEl (rep4207 i)) (z4207 i) := by
   have hb := l_bounds4206 hi
@@ -313,7 +303,7 @@ theorem exc_cert4206 {i : Nat} (hi : i < 49) (hexc : (repData.getD i ⟨0, "", t
   rw [hexc] at h
   change strictB (z4207 i) (fun Z => strictB (zi4207 i) fun Zi => excChk4206 Z Zi (rep4207 i).c) =
     true at h
-  rw [strictB_eq4206, strictB_eq4206] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at h
   unfold excChk4206 at h
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨hcan, hmul, -, hconj⟩ := h

@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1CenterFilter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneB
-public import Certificates.Certificate25172
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.CenterAt
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co1B.C24511
+import Certificates.Kernel.Co1B.C25172
 
 public section
 
@@ -99,9 +101,9 @@ theorem centerInvAt_a₁ :
       exact Subgroup.mem_centralizer_singleton_iff.1 hgc
     have hz4 : (z : GL24) ^ 4 = 1 := pow_four_eq_one_of_mul_self hz2
     have hf : centerSylowOf aR twoBD1 twoBBray sylD2B sylIdxB 32768 = true :=
-      Certificates.certificate25172
+      CertificateChecks.KernelCo1B.Syl2B.c25172
     have hsyl : sylowCheckOf aR twoBD1 twoBBray sylD2B sylIdxB 32768 = true :=
-      Certificates.certificate24511
+      CertificateChecks.KernelCo1B.H24511.c24511
     rcases eq_one_or_of_sylowCenter rep_A₁ A₁_mem rfl two_part_cent_B hsyl hf hzK hz4 hzc' with
       h | h
     · exact Or.inl (Subtype.ext h)

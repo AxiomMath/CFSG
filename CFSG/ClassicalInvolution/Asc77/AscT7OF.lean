@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7OE
 public import CFSG.ClassicalInvolution.Asc77.AscT7MJ
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Lift
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,7 +68,7 @@ theorem oddCore_frame_eq_one (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     ∀ n ∈ involutionOddCore (toInducedAutOn ψ.range ⟨ψ s₂, mem_normalizer_range ψ s₂⟩),
       n = 1 := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have h3 : 3 ≤ Module.finrank F (ι → F) := by omega
   obtain ⟨e, he, hker, hnorm, hcent⟩ := exists_hom_spin hodd hQ h3 hrange ψ hψ
   have : Finite ↥(inducedAutOn ψ.range) := inferInstance
@@ -176,7 +177,7 @@ theorem oddCore_frame_eq_one (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       obtain ⟨hdec, hr⟩ := decomp_span_perp fr x
       have hs_span : fr.incl (fr.coords x) ∈ fr.span := ⟨_, rfl⟩
       conv_rhs => rw [hdec]
-      rw [map_add, La_neg_one_of_mem_span fr hs_span, La_neg_one_of_mem_perp fr hr]
+      rw [map_add, La_neg_one_of_mem_span fr hs_span, Balance.Bootstrap.La_neg_one_of_mem_perp fr hr]
       simp
       abel
     have hwconj : ∀ g : (ι → F) ≃ₗ[F] (ι → F),

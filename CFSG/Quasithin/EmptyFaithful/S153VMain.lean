@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153VRz
 public import CFSG.Quasithin.EmptyFaithful.S153VDef
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem central_mem_inf_S (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ imgS 
     obtain ⟨w, hw⟩ := hnot
     obtain ⟨u, hu, hbu⟩ := P.toPiData.bf_surj w
     refine ⟨u, ?_, hu, ?_⟩
-    · exact ⟨(c.pCore_le₁ (C1.blockU_le_blockQ c.blk₁.1 hu)).1, c.U₁_le_K₁ hu⟩
+    · exact ⟨(c.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 hu)).1, c.U₁_le_K₁ hu⟩
     · rw [hbu]
       exact hw
 
@@ -83,9 +85,9 @@ theorem omegaOneCenter_eq (hD : CFSG.Open.IsElemAbelian 2 (dsub S K₁ K₂)) (h
   have hz₂U := zel_mem P₂ p₂
   have hz₁K : zel P₁ p₁ ∈ K₁ := c.U₁_le_K₁ hz₁U
   have hz₂K : zel P₂ p₂ ∈ K₂ := c.U₂_le_K₂ hz₂U
-  have hz₁S : zel P₁ p₁ ∈ S ⊓ K₁ := ⟨(c.pCore_le₁ (C1.blockU_le_blockQ c.blk₁.1 hz₁U)).1, hz₁K⟩
+  have hz₁S : zel P₁ p₁ ∈ S ⊓ K₁ := ⟨(c.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 hz₁U)).1, hz₁K⟩
   have hz₂S : zel P₂ p₂ ∈ S ⊓ K₂ :=
-    ⟨(c.symm.pCore_le₁ (C1.blockU_le_blockQ c.blk₂.1 hz₂U)).1, hz₂K⟩
+    ⟨(c.symm.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₂.1 hz₂U)).1, hz₂K⟩
   have hz₁R : zel P₁ p₁ ∈ pCoreOf 2 Iz :=
     c.P_le_pCoreIz hnot₁ hnot₂ (Subgroup.mem_sup_left hz₁S)
   have hz₂R : zel P₂ p₂ ∈ pCoreOf 2 Iz :=
@@ -178,7 +180,7 @@ theorem omegaOneCenter_eq (hD : CFSG.Open.IsElemAbelian 2 (dsub S K₁ K₂)) (h
       a * b = b * a := fun a ha b hb => hc₁₂ a (hR₁le a ha) b (hR₂le b hb)
   have hZ₀W : z0Of1469 Iz K₁ K₂ ≤ W := by
     intro y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := C5.mem_sup_of_commute hRc hy.1
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hRc hy.1
     have hyc : ∀ t ∈ pCoreOf 2 (oTwoUpper Iz ⊓ K₁) ⊔ pCoreOf 2 (oTwoUpper Iz ⊓ K₂),
         t * (a * b) = (a * b) * t := fun t ht => Subgroup.mem_centralizer_iff.mp hy.2 t ht
     have haW : a ∈ W := by

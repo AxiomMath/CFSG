@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOGenCore
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,7 +15,7 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat signMat_eq
   signMat_mul_self commute_signMat_iff commute_compInd_compl compInd_compl
-  isSubnormal_subgroupOf_of_normalizes mul_conj_mul_inv)
+  isSubnormal_subgroupOf_of_normalizes)
 
 variable {K : Type} [Field K] {d : ℕ}
 
@@ -59,11 +61,11 @@ theorem conj_mem_blockSup (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w 
       (oBlock K hw J ⊔ oBlock K hw Jᶜ).comap (MulAut.conj h).toMonoidHom := by
     rcases hcase with ⟨h1, h2'⟩ | ⟨h1, h2'⟩
     · refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · exact mem_sup_left (conj_mem_oBlock_of hw hh h1 hx)
-      · exact mem_sup_right (conj_mem_oBlock_of hw hh h2' hx)
+      · exact Subgroup.mem_sup_left (conj_mem_oBlock_of hw hh h1 hx)
+      · exact Subgroup.mem_sup_right (conj_mem_oBlock_of hw hh h2' hx)
     · refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · exact mem_sup_right (conj_mem_oBlock_of hw hh h2' hx)
-      · exact mem_sup_left (conj_mem_oBlock_of hw hh h1 hx)
+      · exact Subgroup.mem_sup_right (conj_mem_oBlock_of hw hh h2' hx)
+      · exact Subgroup.mem_sup_left (conj_mem_oBlock_of hw hh h1 hx)
   exact hsup hg
 
 variable [Finite K]
@@ -199,8 +201,8 @@ theorem block_fix_gen (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, w i
     have hLF : Lh ≤ F := fun Z hZ => mem_subgroupOf.2 (by
       have := hLI (mem_subgroupOf.1 hZ)
       rcases hI with rfl | rfl
-      · exact mem_sup_left this
-      · exact mem_sup_right this)
+      · exact Subgroup.mem_sup_left this
+      · exact Subgroup.mem_sup_right this)
     have hQim := isQuasisimple_map_conjProjH hinj hLhq
     have hQsub : ((Lh.map (conjProjH (matrixDerived (oQ (diagGL hw))))).subgroupOf
         (B ⊓ centralizer ({t} : Set _))).IsSubnormal := by
@@ -212,9 +214,9 @@ theorem block_fix_gen (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, w i
       have := (mem_normalizer_iff.1 (hnorm i hx') _).1 hl'
       simpa using this
     have hc := commute_of_mem_pPrimeCore ((map_mono hLF).trans hle) hQim hQsub
-      (even_card_of_isQuasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
+      (GH74.GLS.Prop27.even_card_of_quasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change _ * conjProjH (matrixDerived (oQ (diagGL hw))) Y * _ =
       conjProjH (matrixDerived (oQ (diagGL hw))) Y
     rw [hc, mul_inv_cancel_right]

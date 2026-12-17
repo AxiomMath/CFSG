@@ -5,23 +5,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.GroupTheory.FixedPointQuotientCard
 import CFSG.GroupTheory.IsSylowOfMapOfKerPrimeNotDvd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.Open
-
-private theorem map_mem_normalizer_of_map_eq {L : Type} [Group L] {U : Subgroup L}
-    {α : MulAut L} (hα : U.map α.toMonoidHom = U) {x : L}
-    (hx : x ∈ Subgroup.normalizer (U : Set L)) :
-    α x ∈ Subgroup.normalizer (U : Set L) := by
-  have hαN : (Subgroup.normalizer (U : Set L)).map α.toMonoidHom =
-      Subgroup.normalizer (U : Set L) := by
-    rw [Subgroup.map_equiv_normalizer_eq, hα]
-  have hαE : (Subgroup.normalizer (U : Set L)).map α.toMonoidHom ≤
-      Subgroup.normalizer (U : Set L) := le_of_eq hαN
-  exact hαE (Subgroup.mem_map_of_mem α.toMonoidHom hx)
 
 private theorem characteristic_subgroupOf_sup_center {L : Type} [Group L] [Finite L]
     {U Z : Subgroup L} (hZ : Z ≤ Subgroup.center L)

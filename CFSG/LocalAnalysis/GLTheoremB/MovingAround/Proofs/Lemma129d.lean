@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129P
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltWeakBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -90,17 +92,6 @@ section AltDataSec
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A N D S F K : Subgroup G}
 
-theorem perm_eq_of_conj_eq {n : ℕ} (hn : 4 ≤ n) {g₁ g₂ : Equiv.Perm (Fin n)}
-    (h : ∀ a : alternatingGroup (Fin n),
-      g₁ * (a : Equiv.Perm (Fin n)) * g₁⁻¹ = g₂ * (a : Equiv.Perm (Fin n)) * g₂⁻¹) : g₁ = g₂ := by
-  have hinj := CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup n hn
-  apply hinj
-  apply MulEquiv.ext
-  intro a
-  apply Subtype.ext
-  rw [MulAut.conjNormal_apply, MulAut.conjNormal_apply]
-  exact h a
-
 structure AltData (p : ℕ) (N K F : Subgroup G) where
   n : ℕ
   m : ℕ
@@ -146,7 +137,7 @@ theorem exists_altData (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K
   have hH : barX p N F ≤ Subgroup.normalizer (barX p N K : Set (↥N ⧸ GLAPPrimeCore p ↥N)) :=
     barX_le_normalizer hs.hFK
   have hHp : IsPGroup p ↥(barX p N F) :=
-    Lemma129.isPGroup_barX ((A_el h).mono hFA).isPGroup hFN
+    GLTheoremA.S10.lemma105more_r4_isPGroup_map ((A_el h).mono hFA).isPGroup hFN
   obtain ⟨κ, hκ⟩ := exists_implementer (by omega) (by omega) ψ hp hp2 hH hHp
   have key : ∀ f : ↥(barX p N F), ∃ b : ↥(autBar p F K),
       ((ψ (κ f) : alternatingGroup (Fin (m' * p ^ CFSG.Open.pRank p F + δ))) :
@@ -158,7 +149,7 @@ theorem exists_altData (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K
       rw [autBar_eq_range p hs.hFK]
       exact ⟨_, rfl⟩
     refine ⟨⟨autHom p hs.hFK ⟨f₀, hf₀F'⟩, hmem⟩, ?_, ?_⟩
-    · apply perm_eq_of_conj_eq (by omega)
+    · apply ComponentClassification.SolMax.perm_eq_of_conj_eq (by omega)
       intro a
       obtain ⟨y, rfl⟩ := φ₀.surjective a
       have h1 := hact ⟨autHom p hs.hFK ⟨f₀, hf₀F'⟩, hmem⟩ y
@@ -326,7 +317,7 @@ theorem alt_p_le_delta (h121 : Prop121_corStatement) (h : Cex127 G m p B M E A N
   obtain ⟨f₀, hf₀F, hf₀1⟩ : ∃ f₀ ∈ F, f₀ ≠ 1 := by
     rcases Subgroup.bot_or_exists_ne_one F with hbot | hex
     · exfalso
-      have h1 := card_eq_pow_pRank hp ((A_el h).mono hFA')
+      have h1 := Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA')
       have h2 : p ^ 2 ≤ p ^ CFSG.Open.pRank p F := Nat.pow_le_pow_right hp.pos hs.hr
       have h3 : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
       have h4 : Nat.card F = 1 := by rw [hbot]; exact Subgroup.card_bot
@@ -362,7 +353,7 @@ theorem alt_p_le_delta (h121 : Prop121_corStatement) (h : Cex127 G m p B M E A N
   have hbd : b * d = d * b := by
     rw [hb, hd, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (elemAbelian_comm (A_el h) haA (hFA' hf₀F))
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem (A_el h) haA (hFA' hf₀F))
   set fb : ↥(barX p N F) := ⟨QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨f₀, hFN hf₀F⟩,
     ⟨⟨f₀, hFN hf₀F⟩, (Subgroup.mem_subgroupOf).2 hf₀F, rfl⟩⟩ with hfb
   have hΘd : AltWeakBalance.autPerm e h5 h6 d =
@@ -436,7 +427,7 @@ theorem alt_centralizer_trivial (h : Cex127 G m p B M E A N D) (hs : Setup2 M A 
   have hAbar : IsSCp 3 ⊤ (barX 3 N A) := Lemma129b.barX_A_isSCp h
   have hĀN : barX 3 N A ≤ Subgroup.normalizer (barX 3 N K : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) :=
     barX_le_normalizer hAK
-  have hĀp : IsPGroup 3 ↥(barX 3 N A) := Lemma129.isPGroup_barX (A_el h).isPGroup hAN
+  have hĀp : IsPGroup 3 ↥(barX 3 N A) := GLTheoremA.S10.lemma105more_r4_isPGroup_map (A_el h).isPGroup hAN
   obtain ⟨κA, hκA⟩ := exists_implementer (by omega) (by omega) D'.ψ hp hp2 hĀN hĀp
   intro x hx hxc
   by_contra hx1
@@ -455,10 +446,10 @@ theorem alt_centralizer_trivial (h : Cex127 G m p B M E A N D) (hs : Setup2 M A 
     exact h2
   have hFcard : Nat.card (barX 3 N F) = 3 ^ CFSG.Open.pRank 3 F := by
     rw [card_barX_of_isPGroup hp hFN ((A_el h).mono hFA').isPGroup,
-      card_eq_pow_pRank hp ((A_el h).mono hFA')]
+      Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA')]
   have hAcard : Nat.card (barX 3 N A) = 3 * 3 ^ CFSG.Open.pRank 3 F := by
     rw [card_barX_of_isPGroup hp hAN (A_el h).isPGroup, card_A_of_ne hp hs hFA,
-      card_eq_pow_pRank hp ((A_el h).mono hFA')]
+      Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA')]
   have hker : κA.ker ≠ ⊥ := by
     intro hbot
     have : xA ∈ κA.ker := hκx
@@ -563,7 +554,7 @@ theorem alt_le_K (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
   have hAbar : IsSCp 3 ⊤ (barX 3 N A) := Lemma129b.barX_A_isSCp h
   have hĀN : barX 3 N A ≤ Subgroup.normalizer (barX 3 N K : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) :=
     barX_le_normalizer hAK
-  have hĀp : IsPGroup 3 ↥(barX 3 N A) := Lemma129.isPGroup_barX (A_el h).isPGroup hAN
+  have hĀp : IsPGroup 3 ↥(barX 3 N A) := GLTheoremA.S10.lemma105more_r4_isPGroup_map (A_el h).isPGroup hAN
   have hĀel : IsElemAbelian 3 (barX 3 N A) := isElemAbelian_barX (A_el h)
   obtain ⟨κA, hκA⟩ := exists_implementer (by omega) (by omega) D'.ψ hp hp2 hĀN hĀp
   intro y hy
@@ -711,10 +702,10 @@ theorem alt_structure (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
   have hFbel : IsElemAbelian 3 (barX 3 N F) := isElemAbelian_barX hFel
   have hAbel : IsElemAbelian 3 (barX 3 N A) := isElemAbelian_barX (A_el h)
   have hFcard : Nat.card (barX 3 N F) = 3 ^ CFSG.Open.pRank 3 F := by
-    rw [card_barX_of_isPGroup hp hFN hFel.isPGroup, card_eq_pow_pRank hp hFel]
+    rw [card_barX_of_isPGroup hp hFN hFel.isPGroup, Claims1116.card_eq_pow_pRank' hp hFel]
   have hAcard : Nat.card (barX 3 N A) = 3 ^ (CFSG.Open.pRank 3 F + 1) := by
     rw [card_barX_of_isPGroup hp hAN (A_el h).isPGroup, card_A_of_ne hp hs hFA,
-      card_eq_pow_pRank hp hFel, pow_succ, mul_comm]
+      Claims1116.card_eq_pow_pRank' hp hFel, pow_succ, mul_comm]
   have hmax : ∀ Y' : Subgroup (Equiv.Perm (Fin D'.n)), Y' ≤ alternatingGroup (Fin D'.n) →
       IsElemAbelian 3 Y' → permImage D'.ψ (barX 3 N A) ≤ Y' → Y' = permImage D'.ψ (barX 3 N A) := by
     intro Y' hY'A hY'el hXY'
@@ -839,9 +830,9 @@ theorem alt_structure (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
     apply le_antisymm _ (sup_le hFA' (Subgroup.zpowers_le.2 haA))
     have hle2 : F ⊔ Subgroup.zpowers a ≤ A := sup_le hFA' (Subgroup.zpowers_le.2 haA)
     have hcard : Nat.card ↥(F ⊔ Subgroup.zpowers a) = Nat.card A := by
-      rw [Lemma129b.card_sup_of_commute_disjoint (fun u hu b hb => ?_) hFa, card_A_of_ne hp hs hFA,
+      rw [card_sup_eq_mul (fun u hu b hb => ?_) hFa, card_A_of_ne hp hs hFA,
         Nat.card_zpowers, hord, mul_comm]
-      exact elemAbelian_comm (A_el h) (hFA' hu) ((Subgroup.zpowers_le.2 haA) hb)
+      exact StandardType.a8nr_comm_of_mem (A_el h) (hFA' hu) ((Subgroup.zpowers_le.2 haA) hb)
     exact (Subgroup.eq_of_le_of_card_ge hle2 (le_of_eq hcard.symm)).symm.le
   exact ⟨a, haA, hAeq, hFa, σ, hσ3, hσsupp, hperm⟩
 

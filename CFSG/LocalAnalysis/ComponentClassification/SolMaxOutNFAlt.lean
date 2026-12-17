@@ -25,7 +25,7 @@ open CFSG Subgroup Equiv
         UnbalancedLayer.coreActionKernel M → IsPGroup 2 Q →
       Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
         UnbalancedLayer.coreActionKernel M)).factorization 2 → t ∈ Q →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -34,11 +34,11 @@ open CFSG Subgroup Equiv
       g⁻¹ * a * g ∈ normalizer (Q : Set X) →
       ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1 → ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1 →
     ∀ (x : X) (hx : x ∈ M), x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)) → x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hx⟩) →
     ∀ hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
       g * x * g⁻¹ ∉ M → g⁻¹ * a * g * (g⁻¹ * a * g) = 1 →
-      n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card < 5 →
+      n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card < 5 →
     ∀ (y : X) (hy : y ∈ M), y * y = 1 → y * (g * x * g⁻¹) = g * x * g⁻¹ * y →
       ρ ⟨y, le_normalizer hy⟩ = ρ ⟨g * x * g⁻¹, hHN hx'⟩ →
       y ∈ oddGen (centralizer ({g * x * g⁻¹} : Set X) ⊓ centralizer ({a} : Set X)) →
@@ -51,8 +51,8 @@ open CFSG Subgroup Equiv
         T ≤ centralizer ({a} : Set X) ⊓ (normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
           UnbalancedLayer.coreActionKernel M) ∧
         ∃ f : ↥T →* alternatingGroup (Fin r), Function.Surjective f) ∨
-      (n = 11 ∧ ((ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 4 ∨
-        (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 8))) → False
+      (n = 11 ∧ ((ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 4 ∨
+        (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 8))) → False
 
 theorem signalizerCaseOneConjugateOutsideKernelFormInput_of_alt
     (hAlt : SignalizerCaseOneConjugateOutsideAltInput) :
@@ -69,16 +69,16 @@ theorem signalizerCaseOneConjugateOutsideKernelFormInput_of_alt
       Subtype.ext (show g⁻¹ * 1 * g = 1 by group)
     rw [h1, map_one]
   have hσ2' : ρ ⟨g⁻¹ * a * g, hHN hs⟩ ^ 2 = 1 := by rw [sq]; exact hσ2
-  obtain ⟨q, hq⟩ := Perm.two_dvd_card_support hσ2'
-  have hσc : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card ≤ n := by
-    have := Finset.card_le_univ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support
+  obtain ⟨q, hq⟩ := Perm.two_dvd_card_supportFinset hσ2'
+  have hσc : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card ≤ n := by
+    have := Finset.card_le_univ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨k, hk⟩ := hodd
-  by_cases h11 : n = 11 ∧ ((ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 4 ∨
-      (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 8)
+  by_cases h11 : n = 11 ∧ ((ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 4 ∨
+      (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 8)
   · exact Or.inr h11
   · left
-    by_cases h5s : 5 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card
+    by_cases h5s : 5 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card
     · exact S.exists_alt_of_five_fix hn hMH hMpc hHN hρ hQK hQ2 hA hNT ha ha1 hs hs2 hxM hxo hx2
         hx4 hxf hx' h5 h5s (fun h6 => by omega)
     · exact exists_alt_of_four_fix hn hMH hMpc hHN hρ hQK hQ2 hNT ha ha1 hs hs2 hxM hxo hx2 hxf

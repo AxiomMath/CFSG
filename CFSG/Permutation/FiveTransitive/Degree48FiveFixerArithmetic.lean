@@ -44,7 +44,7 @@ theorem factor_exponents {h : ℕ} (hh : h ≠ 0)
   intro p
   rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero h2 h3) h5) h7,
     Nat.factorization_mul (mul_ne_zero h2 h3) h5,Nat.factorization_mul h2 h3]
-  simp only [Finsupp.add_apply,Nat.factorization_pow,Finsupp.smul_apply]
+  simp only [add_apply,Nat.factorization_pow,smul_apply]
   by_cases hp2 : p = 2
   · subst p
     norm_num [a,(show Nat.Prime 2 by decide).factorization,(show Nat.Prime 3 by decide).factorization,(show Nat.Prime 5 by decide).factorization,(show Nat.Prime 7 by decide).factorization]

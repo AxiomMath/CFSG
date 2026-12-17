@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate25050
 public import CFSG.Sporadic.Co1.Module.OddBuildBase1
+import Certificates.Kernel.Co1M.C25050
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.MW3Co1Inputs
 
 public section
 
@@ -48,7 +49,7 @@ theorem commOK_facts :
       mulRows 24 (transposeRows 24 sRows) sInvRows = idRows 24 ∧
       actRows (sumRows relIdx) vec0 = 0 ∧
       addRows (mulRows 24 cRows (sumRows relIdx)) (idRows 24) = eRows := by
-  have h := Certificates.certificate25050
+  have h := CertificateChecks.KernelCo1M.c25050
   simp only [commOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩

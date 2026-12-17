@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34Step1
 public import CFSG.GH74.GLS.Stage2.Local.P34Rank
 public import CFSG.GH74.GLS.Stage2.Local.IVK33A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,19 +18,8 @@ section Invol
 
 variable {X : Type} [Group X]
 
-theorem mem_zpowers_of_sq {e x : X} (he : e * e = 1) (hx : x ∈ zpowers e) : x = 1 ∨ x = e := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' m
-  · left
-    rw [zpow_mul, zpow_two, he, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, he, one_zpow, one_mul]
-
-theorem isElemAbelian_zpowers {e : X} (he : e * e = 1) : Open.IsElemAbelian 2 (zpowers e) :=
-  CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact he)
-
 theorem card_zpowers_sq {e : X} (he : e * e = 1) (he1 : e ≠ 1) : Nat.card ↥(zpowers e) = 2 ^ 1 := by
-  rw [Nat.card_zpowers, orderOf_eq_two_of_sq he he1, pow_one]
+  rw [Nat.card_zpowers, orderOf_eq_two' he he1, pow_one]
 
 end Invol
 
@@ -48,17 +41,17 @@ theorem exists_E8 {c e₁ e₂ : X} (hc : c * c = 1) (h1 : e₁ * e₁ = 1) (h2 
   have hinf₁₂ : zpowers c ⊓ zpowers e₂ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases mem_zpowers_of_sq hc hx.1 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hc hx.1 with rfl | rfl
     · exact Subgroup.one_mem _
-    · rcases mem_zpowers_of_sq h2 hx.2 with h | h
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h2 hx.2 with h | h
       · exact absurd h hc1
       · exact absurd h.symm h2c
   obtain ⟨F₁, hF₁le, hF₁ea, hF₁card⟩ := exists_elemAbelian_join hK₁₂ hinf₁₂ (E := zpowers c)
-    (E' := zpowers e₂) le_rfl le_rfl (isElemAbelian_zpowers hc) (isElemAbelian_zpowers h2)
+    (E' := zpowers e₂) le_rfl le_rfl (QuasithinUnique.A5.zpowers_isElemAbelian hc) (QuasithinUnique.A5.zpowers_isElemAbelian h2)
     (card_zpowers_sq hc hc1) (card_zpowers_sq h2 h21)
   have hK₃₄ : ∀ a ∈ zpowers e₁, ∀ b ∈ zpowers c ⊔ zpowers e₂, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_commute' hK₁₂ hb
+    obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hK₁₂ hb
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
@@ -68,17 +61,17 @@ theorem exists_E8 {c e₁ e₂ : X} (hc : c * c = 1) (h1 : e₁ * e₁ = 1) (h2 
   have hinf₃₄ : zpowers e₁ ⊓ (zpowers c ⊔ zpowers e₂) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases mem_zpowers_of_sq h1 hx.1 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h1 hx.1 with rfl | rfl
     · exact Subgroup.one_mem _
     · exfalso
-      obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup_of_commute' hK₁₂ hx.2
-      rcases mem_zpowers_of_sq hc hu with rfl | rfl <;> rcases mem_zpowers_of_sq h2 hv with rfl | rfl
+      obtain ⟨u, hu, v, hv, huv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hK₁₂ hx.2
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hc hu with rfl | rfl <;> rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h2 hv with rfl | rfl
       · exact h11 (by simpa using huv)
       · exact h12 (by simpa using huv)
       · exact h1c (by simpa using huv)
       · exact h1ce huv
   obtain ⟨F₂, hF₂le, hF₂ea, hF₂card⟩ := exists_elemAbelian_join hK₃₄ hinf₃₄ (E := zpowers e₁)
-    (E' := F₁) le_rfl hF₁le (isElemAbelian_zpowers h1) hF₁ea (card_zpowers_sq h1 h11) hF₁card
+    (E' := F₁) le_rfl hF₁le (QuasithinUnique.A5.zpowers_isElemAbelian h1) hF₁ea (card_zpowers_sq h1 h11) hF₁card
   refine ⟨F₂, hF₂le.trans (by rw [sup_comm]), hF₂ea, ?_⟩
   rw [hF₂card]
 
@@ -303,7 +296,7 @@ theorem pair_normal_mem {r₁ r₂ : ℕ} (hr₁ : Odd r₁) (h4₁ : 4 ≤ r₁
     rw [eq_bot_iff]
     intro x hx
     exact Subgroup.mem_bot.2 (hno x hx)
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup_of_commute' hcomm (hNle hnN)
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hNle hnN)
   have hl₁c : l₁ = 1 ∨ l₁ = c := by
     refine hZ₁ l₁ hl₁ (fun w hw => ?_)
     have hcen : (⟨l₁, hl₁⟩ : ↥L₁) ∈ Subgroup.center ↥L₁ := by

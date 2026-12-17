@@ -43,8 +43,6 @@ theorem rbA : ∀ k < 4, (reb aTuples[k]!).2.2 = true ∧ Nat.beq (reb aTuples[k
   intro k hk
   interval_cases k <;> exact ⟨by quickRfl, by quickRfl⟩
 
-theorem rbX : (reb xBTuple).2.2 = true := by quickRfl
-
 theorem rbH : ∀ k < 9, (reb hT[k]!).2.2 = true := by
   intro k hk
   interval_cases k <;> quickRfl

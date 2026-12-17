@@ -35,7 +35,7 @@ theorem k329_classicalO3_POmegaPlus : k329ClassicalO3NoDatum .POmegaPlus := by
   intro S _ _ _ n hL u hu
   obtain ⟨hadm, K, _, _, hK, ⟨eqv⟩⟩ := hL.statedClassicalModel (by simp [classicalTags])
   exact k329_O3_of_matrix (StatedOmega (StatedQuadPlus n K)) False
-    (k329_S3c_POmegaPlus n hadm K hK) (k329_S4_POmegaPlus n hadm K hK)
+    (k329o3cp_main n hadm K hK) (k329_S4_POmegaPlus n hadm K hK)
     (k329_S5_POmegaPlus n hadm K) eqv hu
 
 theorem k329_classicalO3_POmegaMinus : k329ClassicalO3NoDatum .POmegaMinus := by
@@ -43,7 +43,7 @@ theorem k329_classicalO3_POmegaMinus : k329ClassicalO3NoDatum .POmegaMinus := by
   obtain ⟨hadm, K, _, _, hK, b, c, hbc, ⟨eqv⟩⟩ :=
     hL.statedClassicalModel (by simp [classicalTags])
   exact k329_O3_of_matrix (StatedOmega (StatedQuadMinus n K b c)) False
-    (k329_S3c_POmegaMinus n hadm K hK b c hbc) (k329_S4_POmegaMinus n hadm K hK b c hbc)
+    (k329o3cm_main n hadm K hK b c hbc) (k329_S4_POmegaMinus n hadm K hK b c hbc)
     (k329_S5_POmegaMinus n K b c) eqv hu
 
 theorem k329_classicalO3_POmegaOdd : k329ClassicalO3NoDatum .POmegaOdd := by

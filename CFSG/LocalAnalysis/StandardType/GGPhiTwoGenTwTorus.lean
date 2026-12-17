@@ -86,7 +86,7 @@ theorem canonicalRep_mul_twistHom_zetaVec
   funext i
   simp only [weylTuple]
   rw [hvinv i, ← neg_one_smul ℤ (Pi.single (TwistTag.E6.perm.symm i) 1 :
-    Fin TwistTag.E6.tag.rank → ℤ), rootChar_zsmul, rootChar_single, zpow_neg_one]
+    Fin TwistTag.E6.tag.rank → ℤ), HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, RankThree.PartOne.KE.CTTorus.rootChar_single, zpow_neg_one]
   simp only [hρ2]
   rw [units_map_fr_zetaVec_apply hpq hFr hζ t i, inv_inv]
 

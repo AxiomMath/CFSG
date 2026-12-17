@@ -9,6 +9,12 @@ public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtA7G
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtA8
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtTen
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtU3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.Background.B69Num
 
 public section
 
@@ -65,51 +71,51 @@ theorem lem1227ListEq_holdsNoN :
         Or.inl (by rw [G64.BinaryNaturalSL.card_eq hBN]; norm_num)
       obtain ⟨hnD, hnA⟩ := l32_not_D_A hH hTV hKH hHK hmin hker e hcard
       have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-        Lem8.center_eq_bot_of_mulEquiv e (Out1222.center_sl_zmod_two_eq_bot 3)
+        GorensteinWalter.center_eq_bot_of_mulEquiv e (center_sl_zmodTwo_eq_bot 3)
       obtain ⟨e2⟩ := nonempty_star_equiv_of_center hKH hHK hmin hker e hZ
       have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 168 := by
         rw [Nat.card_congr e2.toEquiv]
-        exact card_sl_three_zmod_two
+        exact E9P2.FinL3.card_sl3
       rcases E22TwoAlt.of_card_168 hlist hN with ⟨-, hD⟩ | ⟨-, hA⟩
       · exact hnD hD
       · exact absurd hA (not_lt.2 hnA)
     · exfalso
       have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-        Lem8.center_eq_bot_of_mulEquiv e (Out1222.center_sl_zmod_two_eq_bot 4)
+        GorensteinWalter.center_eq_bot_of_mulEquiv e (center_sl_zmodTwo_eq_bot 4)
       obtain ⟨e2⟩ := nonempty_star_equiv_of_center hKH hHK hmin hker e hZ
       have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 20160 := by
         rw [Nat.card_congr e2.toEquiv]
-        exact card_sl_four_zmod_two
+        exact card_SL_four_two
       exact false_of_lieModel_four hfam (lieModel_psl_of_mulEquiv_sl_zmod_two (by norm_num) e2)
         hN
     · exfalso
       have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-        Lem8.center_eq_bot_of_mulEquiv e Lem8.center_sl_five_zmod_two
+        GorensteinWalter.center_eq_bot_of_mulEquiv e GroupTheory.GL52.center_SL_five_two_eq_bot
       obtain ⟨e2⟩ := nonempty_star_equiv_of_center hKH hHK hmin hker e hZ
       have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 9999360 := by
         rw [Nat.card_congr e2.toEquiv]
-        exact Lem8.card_sl_five_zmod_two
+        exact card_sl_five_zmod_two
       exact hfam.card_ne hN
   ·
     exfalso
     obtain ⟨hnD, hnA⟩ := l32_not_D_A hH hTV hKH hHK hmin hker e (Or.inr (by rw [hcard]; norm_num))
     have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-      Lem8.center_eq_bot_of_mulEquiv e (Out1222.center_sl_zmod_two_eq_bot 3)
+      GorensteinWalter.center_eq_bot_of_mulEquiv e (center_sl_zmodTwo_eq_bot 3)
     obtain ⟨e2⟩ := nonempty_star_equiv_of_center hKH hHK hmin hker e hZ
     have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 168 := by
       rw [Nat.card_congr e2.toEquiv]
-      exact card_sl_three_zmod_two
+      exact E9P2.FinL3.card_sl3
     rcases E22TwoAlt.of_card_168 hlist hN with ⟨-, hD⟩ | ⟨-, hA⟩
     · exact hnD hD
     · exact absurd hA (not_lt.2 hnA)
   ·
     exfalso
     have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-      Lem8.center_eq_bot_of_mulEquiv e Lem8.center_sl_five_zmod_two
+      GorensteinWalter.center_eq_bot_of_mulEquiv e GroupTheory.GL52.center_SL_five_two_eq_bot
     obtain ⟨e2⟩ := nonempty_star_equiv_of_center hKH hHK hmin hker e hZ
     have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 9999360 := by
       rw [Nat.card_congr e2.toEquiv]
-      exact Lem8.card_sl_five_zmod_two
+      exact card_sl_five_zmod_two
     exact hfam.card_ne hN
   ·
     have hle := pCore_le_ker_of_surjective_alternating h5 φ hφs
@@ -123,7 +129,7 @@ theorem lem1227ListEq_holdsNoN :
     have hn' : n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 := by omega
     obtain ⟨h58, -, -⟩ := five_alternating_small_central_cover_reduction hq hodd hn' eQ
     have hcardn : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = n.factorial / 2 := by
-      rw [Nat.card_congr eS.toEquiv, Lem8.card_alternatingGroup_fin (by omega)]
+      rw [Nat.card_congr eS.toEquiv, card_altGroup (by omega)]
     rcases hn' with rfl | rfl | rfl | rfl
     ·
       obtain ⟨-, ⟨eK⟩⟩ := h58 (Or.inl rfl)
@@ -149,7 +155,7 @@ theorem lem1227ListEq_holdsNoN :
       (QuotientGroup.lift_surjective_of_surjective _ φ hφs hle)
     obtain ⟨eS⟩ := nonempty_star_equiv hKH hHK hmin hker eQ
     have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 2520 := by
-      rw [Nat.card_congr eS.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+      rw [Nat.card_congr eS.toEquiv, card_altGroup (by norm_num)]
       decide
     exact E22TwoAlt.false_of_card_2520 hlist hN
   ·
@@ -164,7 +170,7 @@ theorem lem1227ListEq_holdsNoN :
     exfalso
     obtain ⟨eS⟩ := nonempty_star_equiv hKH hHK hmin hker eA
     have hN : Nat.card ↥(E2.star M₀ (K ⊔ T) K) = 360 := by
-      rw [Nat.card_congr eS.toEquiv, Lem8.card_alternatingGroup_fin (by norm_num)]
+      rw [Nat.card_congr eS.toEquiv, card_altGroup (by norm_num)]
       decide
     obtain ⟨-, hD⟩ := E22TwoAlt.of_card_360 hlist hN
     exact not_isDiagramNontrivial_of_hat hKH hHK hmin hker hTK hTV hKV hsq hirrU hCV hcard hcen

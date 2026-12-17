@@ -10,8 +10,6 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public import CFSG.GH74.Bender
 public import CFSG.GH74.GLS.Stage4.LocalAssembly
 public import CFSG.GH74.Statements
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
@@ -85,15 +83,15 @@ theorem Ch6Basics.rootOrdersD4a (h : Ch6Basics D) (hq : D.q₁ = D.q₂ ^ 3) :
   interval_cases i
   · rw [root_p1, h.card_X₁, hq]
     simp
-  · rw [root_p2, DodecA.card_conjBy, h.card_X₂']
+  · rw [root_p2, card_conjBy', h.card_X₂']
     simp
-  · rw [root_p3, DodecA.card_conjBy, h.card_X₁', hq]
+  · rw [root_p3, card_conjBy', h.card_X₁', hq]
     simp
   · rw [root_p4, h.card_X₂]
     simp
-  · rw [root_p5, DodecA.card_conjBy, h.card_X₁, hq]
+  · rw [root_p5, card_conjBy', h.card_X₁, hq]
     simp
-  · rw [root_p6, DodecA.card_conjBy, h.card_X₂']
+  · rw [root_p6, card_conjBy', h.card_X₂']
     simp
 
 theorem Ch6Post.outPlus (h : Ch6Post D) : Ch6OutPlus G := by

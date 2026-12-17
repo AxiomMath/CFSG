@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.PSpAlg
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.PSLCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -80,12 +81,6 @@ variable {n : ℕ} {K : Type} [Field K] [CharP K 5]
 abbrev gm (h : ↥(StatedSp n K)) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K :=
   ((h : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)
 
-theorem two_ne_zero_five : (2 : K) ≠ 0 := by
-  have h5 : (5 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 5
-  intro h2
-  have : (1 : K) = 0 := by linear_combination 3 * h2 - h5
-  exact one_ne_zero this
-
 theorem key_c55 (hn : 1 ≤ n) (h : ↥(StatedSp n K)) {c ε ε' : K} (hM : gm h * gm h = c • 1)
     (hεε' : ε * ε' = -1) {u v v' : Fin n ⊕ Fin n → K} (hu : u ≠ 0)
     (hMu : gm h *ᵥ u = ε • u) (hv : gm h *ᵥ v = ε' • v) (hv' : gm h *ᵥ v' = ε' • v')
@@ -96,7 +91,7 @@ theorem key_c55 (hn : 1 ≤ n) (h : ↥(StatedSp n K)) {c ε ε' : K} (hM : gm h
   have : Nonempty (Fin n ⊕ Fin n) := ⟨Sum.inl ⟨0, hn⟩⟩
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hsymp := symp_of_mem_statedSp h.2
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_five
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_F
   have hLI' := LinearIndependent.pair_iff.mp hLI
   have hv0 : v ≠ 0 := by
     intro h0
@@ -151,7 +146,7 @@ theorem psp_neg_inverts (hn : 2 ≤ n) (h : ↥(StatedSp n K)) (hM : gm h * gm h
         (QuotientGroup.mk h : StatedProj (StatedSp n K))⁻¹ = (Φ w)⁻¹ := by
   have hsymp := symp_of_mem_statedSp h.2
   have h5 : (5 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 5
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_five
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_F
   have h22 : (2 : K) * 2 = -1 := by linear_combination h5
   have hM' : gm h * gm h = ((2 : K) * 2) • 1 := by rw [h22]; exact hM
   have hdim := finrank_eig_add (n := n) h2 h2 hM'
@@ -179,7 +174,7 @@ theorem psp_pos_big (hn : 1 ≤ n) (h : ↥(StatedSp n K)) (hM : gm h * gm h = (
     ∃ Φ : C55 →* StatedProj (StatedSp n K), Function.Injective Φ ∧
       ∀ w : C55, (QuotientGroup.mk h : StatedProj (StatedSp n K)) * Φ w *
         (QuotientGroup.mk h : StatedProj (StatedSp n K))⁻¹ = (Φ w)⁻¹ := by
-  obtain ⟨v, v', hv, hv', hLI, hω⟩ := exists_orth_pair _ hd two_ne_zero_five
+  obtain ⟨v, v', hv, hv', hLI, hω⟩ := exists_orth_pair _ hd two_ne_zero_F
   exact key_c55 hn h hM (by linear_combination -hε') hu0 (mem_eig.mp hu) (mem_eig.mp hv)
     (mem_eig.mp hv') hLI hω
 
@@ -190,7 +185,7 @@ theorem psp_pos_zeta (hn : 1 ≤ n) (hK : 5 < Nat.card K) (h : ↥(StatedSp n K)
         (QuotientGroup.mk h : StatedProj (StatedSp n K))⁻¹ = (Φ w)⁻¹ := by
   have : Nonempty (Fin n ⊕ Fin n) := ⟨Sum.inl ⟨0, hn⟩⟩
   have hsymp := symp_of_mem_statedSp h.2
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_five
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_F
   obtain ⟨ζ, hζ⟩ := exists_not_mem_primeField hK
   obtain ⟨⟨a, ha, ha0⟩, ⟨b, hb, hb0⟩⟩ := exists_eig_pm hM hnon
   have hMa := mem_eig.mp ha
@@ -243,7 +238,7 @@ theorem psp_inverts (hn : 2 ≤ n) (hK : 3 ≤ n ∨ 5 < Nat.card K)
     by_cases hn3 : 3 ≤ n
     · have h5 : (1 : K) ≠ 0 := one_ne_zero
       have hM' : gm h * gm h = ((1 : K) * 1) • 1 := by rw [mul_one]; exact hM
-      have hdim := finrank_eig_add (n := n) two_ne_zero_five h5 hM'
+      have hdim := finrank_eig_add (n := n) two_ne_zero_F h5 hM'
       obtain ⟨⟨a, ha, ha0⟩, ⟨b, hb, hb0⟩⟩ := exists_eig_pm hM hnon
       by_cases hd : 3 ≤ Module.finrank K (eig (gm h) 1)
       · exact psp_pos_big (by omega) h hM (ε' := 1) (by norm_num) hd (u := b) (by simpa using hb)

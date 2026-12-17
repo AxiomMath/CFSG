@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeRank
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -48,7 +49,7 @@ theorem card_sq_le_of_isotropic (hK : Nat.card K = 2) (B : LinearMap.BilinForm K
     (hTX : ∀ x ∈ X, ∀ t ∈ T, (x : Module.End K V) t ∈ T) :
     Nat.card X ^ 2 ≤ 3 ^ (finrank K V - finrank K T) := by
   classical
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   set S := B.orthogonal T with hS
   have hSX : ∀ x ∈ X, ∀ s ∈ S, (x : Module.End K V) s ∈ S := by
     intro x hx s hs t ht

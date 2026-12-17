@@ -76,7 +76,7 @@ theorem card_le_four_of_dihedral_central {m : ℕ} (hm : 1 ≤ m) {φ : S →* D
       · exact Or.inr (hCle _ hx)
     exact card_le_four_of_cyclic_index_le_two hidx hE
   · exfalso
-    obtain ⟨z, hzK, hzr⟩ := IsConcreteLE.not_le_iff_exists.1 hk
+    obtain ⟨z, hzK, hzr⟩ := not_le_iff_exists_mem_notMem.1 hk
     have hz1 : z ≠ 1 := fun h => hzr (h ▸ one_mem _)
     have hz2 : z ^ 2 = 1 := hker2 z hzK
     have hord : orderOf z = 2 := orderOf_eq_prime hz2 hz1

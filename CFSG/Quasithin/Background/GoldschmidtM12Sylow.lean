@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtM12SylowList
 public import CFSG.Quasithin.Background.GoldschmidtM12SylowTData
 public import CFSG.Quasithin.Background.GoldschmidtM12SylowL2Sq
 public import CFSG.Quasithin.Background.GoldschmidtG22M12Ident
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -26,7 +27,7 @@ theorem m12SylowListFact_holds : M12SylowListFact := by
   ·
     obtain ⟨e'⟩ := he'
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨Q', ⟨ι⟩⟩ := AutM12Recog.exists_sylow_mulEquiv e' Q
+    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv e' Q
     have hQc : Nat.card ↥(Q : Subgroup (TwoResidualQuot D)) = 2 ^ 6 := by
       rw [Nat.card_congr ι.toEquiv, Nat.card_congr (Sylow.equiv Q' Q₀).toEquiv, hT.card]
     have h3 := M12Sylow.card_mul_two_pow hT (Q : Subgroup (TwoResidualQuot D)) n N hQN hcard

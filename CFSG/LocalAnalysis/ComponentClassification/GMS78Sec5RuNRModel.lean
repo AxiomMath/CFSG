@@ -1,7 +1,15 @@
 module
 
-public import Certificates.Certificate15109
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAct
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.GMS78RuNMGlue
+import CFSG.Certificates.Kernel.GMS78RuSoundS
+import Certificates.Kernel.GMS78.NM
+public import Certificates.Data.GMS78RuNModel
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -34,13 +42,6 @@ theorem xs8_zero (f : Nat → Fin 8) : xs8 0 f = 0 := by
 
 theorem xs8_fun_zero (c : Nat) : xs8 c (fun _ => 0) = 0 := by
   simp [xs8]
-
-theorem xs8_congr (c : Nat) {f g : Nat → Fin 8} (h : ∀ i < 8, f i = g i) : xs8 c f = xs8 c g := by
-  simp only [xs8, h 0 (by decide), h 1 (by decide), h 2 (by decide), h 3 (by decide),
-    h 4 (by decide), h 5 (by decide), h 6 (by decide), h 7 (by decide)]
-
-theorem maskApply_zero (cols : List Nat) : maskApply cols 0 = 0 := by
-  simp [maskApply, sel]
 
 theorem nCo_xor (m n : Nat) : nCo (m ^^^ n) = nCo m ^^^ nCo n := maskApply_xor _ _ _
 
@@ -136,58 +137,41 @@ theorem card_RuR : Nat.card RuR = 2048 := by
 @[expose] def nAut (r : Lin8) (x : RuR) : RuR :=
   ⟨⟨nAd r x.m.val, nAd_lt r _⟩, linApply r x.t ^^^ nTau r x.m.val⟩
 
-theorem getElem!_ofFn {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) {i : Nat} (h : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, h⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using h)]
-  simp
-
 theorem nB_lt {j : Nat} (hj : j < 8) : nB j < 256 := by
   interval_cases j <;> decide
 
 theorem nCoArr_get {m : Nat} (hm : m < 256) : nCoArr[m]! = nCo m := by
-  rw [nCoArr, getElem!_ofFn _ hm]
+  rw [nCoArr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
 
 theorem nRowArr_get {j n : Nat} (hj : j < 8) (hn : n < 256) :
     nRowArr[256 * j + n]! = xs8 (nCo n) (nBT j) := by
-  rw [nRowArr, getElem!_ofFn _ (by omega)]
+  rw [nRowArr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
   have h1 : (256 * j + n) % 256 = n := by omega
   have h2 : (256 * j + n) / 256 = j := by omega
   simp only [h1, h2, nCoArr_get hn]
 
 theorem nBetaF_eq {m n : Nat} (hm : m < 256) (hn : n < 256) : nBetaF m n = nBeta m n := by
   rw [nBetaF, nCoArr_get hm, nBeta]
-  exact xs8_congr _ fun j hj => nRowArr_get hj hn
+  exact KC.GMS.NG.xs8_congr _ fun j hj => nRowArr_get hj hn
 
 theorem nBetaArr_get {m n : Nat} (hm : m < 256) (hn : n < 256) :
     nBetaArr[m * 256 + n]! = nBeta m n := by
-  rw [nBetaArr, getElem!_ofFn _ (by omega)]
+  rw [nBetaArr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
   have h1 : (m * 256 + n) % 256 = n := by omega
   have h2 : (m * 256 + n) / 256 = m := by omega
   simp only [h1, h2]
   exact nBetaF_eq hm hn
 
 theorem nAdArr_get (r : Lin8) {m : Nat} (hm : m < 256) : (nAdArr r)[m]! = nAd r m := by
-  rw [nAdArr, getElem!_ofFn _ hm, nAd]
-
-theorem nCode_nIdx (r : Lin8) : nCode (nIdx r) = r := by
-  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩ := r
-  simp only [nCode, nIdx]
-  refine Prod.ext (Fin.ext ?_) (Prod.ext (Fin.ext ?_) (Fin.ext ?_)) <;> simp <;> omega
-
-theorem nIdx_lt (r : Lin8) : nIdx r < 512 := by
-  have h1 := r.1.isLt
-  have h2 := r.2.1.isLt
-  have h3 := r.2.2.isLt
-  simp only [nIdx]
-  omega
+  rw [nAdArr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm, nAd]
 
 theorem nAdTab_get {r : Lin8} (hr : r ∈ glList) : nAdTab[nIdx r]! = nAdArr r := by
-  rw [nAdTab, getElem!_ofFn _ (nIdx_lt r)]
-  simp only [nCode_nIdx, mem_glList.mp hr, ↓reduceIte]
+  rw [nAdTab, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (KC.GMS.NG.nIdx_lt r)]
+  simp only [KC.GMS.NG.nCode_nIdx, mem_glList.mp hr, ↓reduceIte]
 
 theorem nGamBArr_get {r : Lin8} {i j : Nat} (hi : i < 8) (hj : j < 8) :
     (nGamBArr r (nAdArr r))[8 * i + j]! = nGam r (nB i) (nB j) := by
-  rw [nGamBArr, getElem!_ofFn _ (by omega)]
+  rw [nGamBArr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
   have h1 : (8 * i + j) % 8 = j := by omega
   have h2 : (8 * i + j) / 8 = i := by omega
   simp only [h1, h2, nAdArr_get r (nB_lt hi), nAdArr_get r (nB_lt hj),
@@ -195,16 +179,16 @@ theorem nGamBArr_get {r : Lin8} {i j : Nat} (hi : i < 8) (hj : j < 8) :
 
 theorem nTauTab_get {r : Lin8} (hr : r ∈ glList) {m : Nat} (hm : m < 256) :
     (nTauTab[nIdx r]!)[m]! = nTau r m := by
-  rw [nTauTab, getElem!_ofFn _ (nIdx_lt r)]
-  simp only [nCode_nIdx, mem_glList.mp hr, ↓reduceIte, nAdTab_get hr]
+  rw [nTauTab, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (KC.GMS.NG.nIdx_lt r)]
+  simp only [KC.GMS.NG.nCode_nIdx, mem_glList.mp hr, ↓reduceIte, nAdTab_get hr]
   have h : (xs8 (nCo m) fun j => xs8 (nCo m) fun i =>
       if i < j then (nGamBArr r (nAdArr r))[8 * i + j]! else 0) = nQuad r m := by
     rw [nQuad]
-    refine xs8_congr _ fun j hj => xs8_congr _ fun i hi => ?_
+    refine KC.GMS.NG.xs8_congr _ fun j hj => KC.GMS.NG.xs8_congr _ fun i hi => ?_
     split_ifs
     · exact nGamBArr_get hi hj
     · rfl
-  simp only [nTauArrW, getElem!_ofFn _ hm, nCoArr_get hm]
+  simp only [nTauArrW, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm, nCoArr_get hm]
   rw [h, nTau]
 
 theorem maskApply_two_pow (cols : List Nat) {k : Nat} (hk : k < 8) :
@@ -216,14 +200,9 @@ theorem sel_map {f : Nat → Nat} (hf0 : f 0 = 0) (m k c : Nat) : f (sel m k c) 
   unfold sel
   split_ifs <;> simp [hf0]
 
-theorem getD_map_zero {f : Nat → Nat} (hf0 : f 0 = 0) (l : List Nat) (k : Nat) :
-    (l.map f).getD k 0 = f (l.getD k 0) := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[k]? <;> simp [hf0]
-
 theorem maskApply_map {f : Nat → Nat} (hf : ∀ a b, f (a ^^^ b) = f a ^^^ f b) (hf0 : f 0 = 0)
     (cols : List Nat) (m : Nat) : f (maskApply cols m) = maskApply (cols.map f) m := by
-  simp only [maskApply, hf, sel_map hf0, getD_map_zero hf0]
+  simp only [maskApply, hf, sel_map hf0, getD_map0 hf0]
 
 theorem nAut_m (r : Lin8) (x : RuR) : (nAut r x).m.val = nAd r x.m.val := rfl
 
@@ -234,10 +213,6 @@ theorem fin8_cancel (a b c d e f : Fin 8) :
   calc a ^^^ b ^^^ c ^^^ (d ^^^ e ^^^ (f ^^^ c)) = (a ^^^ d ^^^ (b ^^^ e) ^^^ f) ^^^ (c ^^^ c) := by
         ac_rfl
     _ = a ^^^ d ^^^ (b ^^^ e) ^^^ f := by rw [fin8_xor_self, fin8_xor_zero]
-
-theorem linApply_linId (t : Fin 8) : linApply linId t = t := by
-  revert t
-  decide
 
 theorem linId_mem : linId ∈ glList := by decide
 
@@ -269,7 +244,7 @@ theorem nIdCheck_parts :
     (∀ r ∈ glList, linInv r ∈ glList ∧ linComp (linInv r) r = linId ∧
       linComp r (linInv r) = linId) ∧
     ∀ r ∈ glList, ∀ s ∈ glList, linComp r s ∈ glList := by
-  have h := Certificates.certificate15109.2.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.1
   have hid : linId ∈ glList := by decide
   simp only [nIdCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     List.contains_iff_mem] at h
@@ -297,10 +272,10 @@ theorem linComp_self_linInv {r : Lin8} (hr : r ∈ glList) : linComp r (linInv r
 
 theorem nTau_xor_basis {r : Lin8} (hr : r ∈ glList) {m j : Nat} (hm : m < 256) (hj : j < 8) :
     nTau r (m ^^^ nB j) = nTau r m ^^^ nTau r (nB j) ^^^ nGam r m (nB j) := by
-  have h := Certificates.certificate15109.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.1
   simp only [nQuadCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have h1 := h r hr m hm j hj
-  rw [nTauTab_get hr (xor_lt hm (nB_lt hj)), nTauTab_get hr hm, nTauTab_get hr (nB_lt hj),
+  rw [nTauTab_get hr (xor_lt_256 hm (nB_lt hj)), nTauTab_get hr hm, nTauTab_get hr (nB_lt hj),
     nAdTab_get hr, nAdArr_get r hm, nAdArr_get r (nB_lt hj),
     nBetaArr_get (nAd_lt r _) (nAd_lt r _), nBetaArr_get hm (nB_lt hj)] at h1
   exact h1
@@ -308,7 +283,7 @@ theorem nTau_xor_basis {r : Lin8} (hr : r ∈ glList) {m j : Nat} (hm : m < 256)
 theorem nComp_basis {r s : Lin8} (hr : r ∈ glList) (hs : s ∈ glList) {k : Nat} (hk : k < 8) :
     nAd (linComp r s) (2 ^ k) = nAd r (nAd s (2 ^ k)) ∧
       nTau (linComp r s) (nB k) = nTau r (nAd s (nB k)) ^^^ linApply r (nTau s (nB k)) := by
-  have h := Certificates.certificate15109.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.1
   simp only [nCompCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨h1, h2⟩ := h r hr s hs k hk
   have hrs := linComp_mem hr hs
@@ -347,7 +322,7 @@ theorem mask_induction {P : Nat → Prop} (h0 : P 0)
   refine step _ ?_ 7 (by decide) (step _ ?_ 6 (by decide) (step _ ?_ 5 (by decide)
     (step _ ?_ 4 (by decide) (step _ ?_ 3 (by decide) (step _ ?_ 2 (by decide)
     (step _ ?_ 1 (by decide) (step _ (by decide) 0 (by decide) h0))))))) <;>
-    repeat (first | apply xor_lt)
+    repeat (first | apply xor_lt_256)
   all_goals first | assumption | decide
 
 theorem nTau_xor {r : Lin8} (hr : r ∈ glList) {m n : Nat} (hm : m < 256) (hn : n < 256) :
@@ -358,7 +333,7 @@ theorem nTau_xor {r : Lin8} (hr : r ∈ glList) {m n : Nat} (hm : m < 256) (hn :
   · intro m hm
     rw [Nat.xor_zero, nTau_zero, nGam_zero_right, fin8_xor_zero, fin8_xor_zero]
   · intro n hn j hj ih m hm
-    have hmn : m ^^^ n < 256 := xor_lt hm hn
+    have hmn : m ^^^ n < 256 := xor_lt_256 hm hn
     rw [← Nat.xor_assoc, nTau_xor_basis hr hmn hj, ih hm, nTau_xor_basis hr hn hj,
       nGam_xor_left, nGam_xor_right]
     ac_rfl
@@ -373,7 +348,7 @@ theorem nAd_linComp {r s : Lin8} (hr : r ∈ glList) (hs : s ∈ glList) (m : Na
     have h := (nComp_basis hr hs hk).1
     simp only [nAd] at h
     rw [maskApply_two_pow _ hk, maskApply_two_pow _ hk] at h
-    rw [h, getD_map_zero (nAd_zero r), nAd]
+    rw [h, getD_map0 (nAd_zero r), nAd]
   simp only [maskApply, hcol 0 (by decide), hcol 1 (by decide), hcol 2 (by decide),
     hcol 3 (by decide), hcol 4 (by decide), hcol 5 (by decide), hcol 6 (by decide),
     hcol 7 (by decide)]
@@ -410,7 +385,7 @@ theorem nAut_linId (x : RuR) : nAut linId x = x := by
   have h := nIdCheck_parts.1 x.m.val x.m.isLt
   refine RuR.ext (Fin.ext ?_) ?_
   · rw [nAut_m, h.1]
-  · rw [nAut_t, h.2.1, linApply_linId, fin8_xor_zero]
+  · rw [nAut_t, h.2.1, KC.GMS.Snd.linApply_id, fin8_xor_zero]
 
 theorem nAut_linComp {r s : Lin8} (hr : r ∈ glList) (hs : s ∈ glList) (x : RuR) :
     nAut r (nAut s x) = nAut (linComp r s) x := by
@@ -506,7 +481,7 @@ theorem card_A1model : Nat.card A1model = 8 := by
   rw [A1model, Subgroup.card_map_of_injective SemidirectProduct.inl_injective, card_A1R]
 
 theorem center_RuR : center RuR = A1R := by
-  have h := Certificates.certificate15109.2.2.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.2.1
   simp only [nFaithCheck, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.mem_range,
     bne_iff_ne, ne_eq] at h
   refine le_antisymm (fun x hx => ?_) (fun x hx => mem_center_iff.mpr fun y => ?_)
@@ -529,7 +504,7 @@ theorem center_RuR : center RuR = A1R := by
 
 theorem exists_linApply_eq {t t' : Fin 8} (ht : t ≠ 0) (ht' : t' ≠ 0) :
     ∃ s ∈ glList, linApply s t = t' := by
-  have h := Certificates.certificate15109.2.2.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.2.1
   simp only [nFaithCheck, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.mem_finRange,
     Bool.or_eq_true, beq_iff_eq, forall_const] at h
   rcases h.2 t t' with (h0 | h0) | ⟨s, hs, e⟩
@@ -620,7 +595,7 @@ theorem le_of_normal_ne_bot (M : Subgroup RuNModel) [hMn : M.Normal] (hM : M ≠
     exact hx1 this
   have : Group.IsNilpotent RuR := isPGroup_RuR.isNilpotent
   have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hM'
-  rw [center_RuR, Ne, eq_bot_iff, IsConcreteLE.le_iff] at hne
+  rw [center_RuR, Ne, eq_bot_iff, IsMemLE.le_iff_mem_imp_mem] at hne
   push Not at hne
   obtain ⟨a, ⟨haM, haA⟩, ha1⟩ := hne
   rw [mem_bot] at ha1
@@ -670,7 +645,7 @@ theorem nMulT_valid {p q : NTrip} (hp : p.1 < 256 ∧ p.2.2 ∈ glList)
     (hq : q.1 < 256 ∧ q.2.2 ∈ glList) : (nMulT p q).1 < 256 ∧ (nMulT p q).2.2 ∈ glList := by
   refine ⟨?_, linComp_mem hp.2 hq.2⟩
   simp only [nMulT, nAdTab_get hp.2, nAdArr_get _ hq.1]
-  exact xor_lt hp.1 (nAd_lt _ _)
+  exact xor_lt_256 hp.1 (nAd_lt _ _)
 
 theorem toModel_mul {p q : NTrip} (hp : p.1 < 256 ∧ p.2.2 ∈ glList)
     (hq : q.1 < 256 ∧ q.2.2 ∈ glList) : toModel (nMulT p q) = toModel p * toModel q := by
@@ -694,7 +669,7 @@ theorem nImg_parts (i : Fin 7) :
     ((nImg.getD i nOneT).1 < 256 ∧ (nImg.getD i nOneT).2.2 ∈ glList) ∧
     ((nImgInv.getD i nOneT).1 < 256 ∧ (nImgInv.getD i nOneT).2.2 ∈ glList) ∧
     toModel (nImgInv.getD i nOneT) = (ruNImg i)⁻¹ := by
-  have h := Certificates.certificate15109.2.2.2.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.2.2.1
   simp only [nImgCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     nValid_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h i.val i.isLt
@@ -733,7 +708,7 @@ theorem lift_ruNImg (w : List (Fin 7 × Bool)) :
 
 theorem ruNImg_relsA :
     ∀ r ∈ relsA.map (wordOfCodes 7), FreeGroup.lift ruNImg (FreeGroup.mk r) = 1 := by
-  have h := Certificates.certificate15109.2.2.2.2.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.2.2.2.1
   simp only [nRelCheck, List.all_eq_true, beq_iff_eq] at h
   intro r hr
   obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hr
@@ -747,7 +722,7 @@ theorem toModel_inl {m : Nat} (hm : m < 256) (t : Fin 8) :
 
 theorem ruNImg_A0 :
     ∀ w ∈ ruA0Words, FreeGroup.lift ruNImg (FreeGroup.mk w) ∈ A1model := by
-  have h := Certificates.certificate15109.2.2.2.2.2.2.2
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.2.2.2.2.2
   simp only [nA0Check, List.all_eq_true, Bool.and_eq_true, beq_iff_eq] at h
   intro w hw
   obtain ⟨⟨hv1, -⟩, e⟩ := lift_ruNImg w
@@ -819,7 +794,7 @@ theorem eq_top_of_gens (H : Subgroup RuR) (h1 : ∀ j (hj : j < 8), (⟨⟨nB j,
 
 theorem ruNImg_closure : closure (ruNImg '' {i | i ∈ [0, 1, 2, 3, 4, 6]}) = ⊤ := by
   set H := closure (ruNImg '' {i | i ∈ [0, 1, 2, 3, 4, 6]}) with hH
-  have h := Certificates.certificate15109.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelGMS78.nModel_eq.2.2.2.2.2.2.1
   simp only [nCloCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   obtain ⟨hR, hK⟩ := h
   have hRmem : ∀ i < 11, toModel (nRTargets.getD i nOneT) ∈ H := fun i hi =>

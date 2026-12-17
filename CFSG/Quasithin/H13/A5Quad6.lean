@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S1521f
 public import CFSG.Quasithin.Background.B5FinSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -136,39 +137,6 @@ end Trans
 
 section D6
 
-theorem mem_zpowers_of_mul_self {M : Type*} [Group M] {a x : M} (ha : a * a = 1) :
-    x ∈ Subgroup.zpowers a ↔ x = 1 ∨ x = a := by
-  have hinv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    clear hx
-    induction k using Int.induction_on with
-    | zero => left; rw [zpow_zero]
-    | succ i ih =>
-      rw [zpow_add_one]
-      rcases ih with h | h
-      · right; rw [h, one_mul]
-      · left; rw [h, ha]
-    | pred i ih =>
-      rw [zpow_sub_one, hinv]
-      rcases ih with h | h
-      · right; rw [h, one_mul]
-      · left; rw [h, ha]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem allOnes_mul_self (n : ℕ) : G6.allOnes n * G6.allOnes n = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  show (1 : ZMod 2) + 1 = 0
-  decide
-
-theorem allOnes_mem_coreMod6 : G6.allOnes 6 ∈ G6.coreMod 6 := by
-  rw [G6.mem_coreMod]
-  decide
-
 theorem d6_class : ∀ m : Fin 6 → ZMod 2, ∑ i, m i = 0 → m ≠ 0 → m ≠ (fun _ => 1) →
     ∃ i j : Fin 6, i ≠ j ∧ (m = Pi.single i 1 + Pi.single j 1 ∨
       m = Pi.single i 1 + Pi.single j 1 + (fun _ => 1)) := by
@@ -181,10 +149,10 @@ theorem a6_two_trans : ∀ i j : Fin 6, i ≠ j →
 theorem d6_class' {m : G6.PermMod 6} (hm : m ∈ G6.coreMod 6)
     (hk : m ∉ Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6) :
     ∃ i j : Fin 6, i ≠ j ∧ (m = G64.pairVec i j ∨ m = G64.pairVec i j * G6.allOnes 6) := by
-  have h1 : Multiplicative.toAdd m ≠ 0 := fun h => hk ⟨(mem_zpowers_of_mul_self
-    (allOnes_mul_self 6)).mpr (Or.inl (Multiplicative.toAdd.injective h)), hm⟩
-  have h2 : Multiplicative.toAdd m ≠ (fun _ => 1) := fun h => hk ⟨(mem_zpowers_of_mul_self
-    (allOnes_mul_self 6)).mpr (Or.inr (Multiplicative.toAdd.injective h)), hm⟩
+  have h1 : Multiplicative.toAdd m ≠ 0 := fun h => hk ⟨(mem_zpowers_iff_of_mul_self
+    (Ch3z.allOnes_sq 6)).mpr (Or.inl (Multiplicative.toAdd.injective h)), hm⟩
+  have h2 : Multiplicative.toAdd m ≠ (fun _ => 1) := fun h => hk ⟨(mem_zpowers_iff_of_mul_self
+    (Ch3z.allOnes_sq 6)).mpr (Or.inr (Multiplicative.toAdd.injective h)), hm⟩
   obtain ⟨i, j, hij, h⟩ := d6_class (Multiplicative.toAdd m) (G6.mem_coreMod.mp hm) h1 h2
   refine ⟨i, j, hij, ?_⟩
   rcases h with h | h
@@ -207,7 +175,7 @@ theorem mem_ker6_of {p ε ε' : G6.PermMod 6} (hε : ε = 1 ∨ ε = G6.allOnes 
       x ∈ Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6 := by
     rintro x (rfl | rfl)
     · exact Subgroup.one_mem _
-    · exact ⟨Subgroup.mem_zpowers _, allOnes_mem_coreMod6⟩
+    · exact ⟨Subgroup.mem_zpowers _, VolI.allOnes_six_mem⟩
   have h := Subgroup.mul_mem _ (hZ ε hε) (Subgroup.inv_mem _ (hZ ε' hε'))
   convert h using 1
   exact key _ p ε ε'
@@ -226,7 +194,7 @@ theorem altDn6_transitive : ∀ m₁ ∈ (FFModel.altDn 6).sec, m₁ ∉ (FFMode
   have hp : G6.permAct 6 (σ₂ * σ₁⁻¹) (G64.pairVec i j) = G64.pairVec k l := by
     rw [G64.permAct_pairVec, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← h10, ← h11,
       hinv, hinv, h20, h21]
-  have hA : G6.permAct 6 (σ₂ * σ₁⁻¹) (G6.allOnes 6) = G6.allOnes 6 := permAct_allOnes 6 _
+  have hA : G6.permAct 6 (σ₂ * σ₁⁻¹) (G6.allOnes 6) = G6.allOnes 6 := LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes 6 _
   have hm₁' : G6.permAct 6 (σ₂ * σ₁⁻¹) m₁ = G64.pairVec k l * 1 ∨
       G6.permAct 6 (σ₂ * σ₁⁻¹) m₁ = G64.pairVec k l * G6.allOnes 6 := by
     rcases h1 with rfl | rfl
@@ -275,7 +243,7 @@ theorem four_lt_card_D6 : 4 < Nat.card (↥(G6.coreMod 6) ⧸
     by_contra hne
     have hij' := QuotientGroup.eq.mp hij
     rw [Subgroup.mem_subgroupOf] at hij'
-    have hz := (mem_zpowers_of_mul_self (allOnes_mul_self 6)).mp (Subgroup.mem_inf.mp hij').1
+    have hz := (mem_zpowers_iff_of_mul_self (Ch3z.allOnes_sq 6)).mp (Subgroup.mem_inf.mp hij').1
     have hne' : i.succ ≠ j.succ := fun h => hne (Fin.succ_injective _ h)
     obtain ⟨h1, h2⟩ := d6_pair_ne i.succ j.succ hne'
     have e : Multiplicative.toAdd (((⟨G64.pairVec 0 i.succ, G64.pairVec_mem_coreMod 0 i.succ⟩ :

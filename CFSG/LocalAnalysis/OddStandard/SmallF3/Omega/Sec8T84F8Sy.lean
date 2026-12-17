@@ -20,7 +20,7 @@ theorem sec8t84_exists_c (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2)
     (hT : IsSylow2Of T (normalizer (E : Set G))) (hTS : ¬ IsSylow2Of T ⊤) :
     ∃ c : G, c ∈ centralizer ({t} : Set G) ∧ c ∈ normalizer (T : Set G) ∧ c ∉ T ∧
       IsPGroup 2 ↥((T ⊓ centralizer ({t} : Set G)) ⊔ zpowers c) := by
-  obtain ⟨P, hPsyl, hTP⟩ := exists_isSylow2Of_ge (H := ⊤) hT.2.1 le_top
+  obtain ⟨P, hPsyl, hTP⟩ := sec68_exists_sylow_ge (H := ⊤) hT.2.1 le_top
   have hTPne : T ≠ P := by
     intro h
     apply hTS
@@ -33,7 +33,7 @@ theorem sec8t84_exists_c (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2)
   have : Group.IsNilpotent ↥P := IsPGroup.isNilpotent hPsyl.2.1
   have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
   have hlt : T.subgroupOf P < normalizer (T.subgroupOf P) := hnc (T.subgroupOf P) hHlt
-  obtain ⟨n, hn_norm, hn_notT⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨n, hn_norm, hn_notT⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hsub : n ∈ (normalizer (T : Set G)).subgroupOf P := by
     rw [Subgroup.subgroupOf_normalizer_eq hTP]
     exact hn_norm

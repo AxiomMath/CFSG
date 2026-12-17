@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLinearPSL2TorusFamily
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2QuotientTorusReflection
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -15,33 +18,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private lemma zpow_eq_one_or_self_of_sq_eq_one_qtc
-    {H : Type u} [Group H] {t : H}
-    (ht : t * t = 1) (k : ℤ) : t ^ k = 1 ∨ t ^ k = t := by
-  by_cases ht1 : t = 1
-  · left
-    simp [ht1]
-  · have hord : orderOf t = 2 :=
-      (orderOf_eq_prime_iff (x := t)).2 ⟨by simpa [pow_two] using ht, ht1⟩
-    rw [← zpow_mod_orderOf, hord]
-    rcases Int.emod_two_eq_zero_or_one k with hk | hk
-    · left
-      change k % (2 : ℤ) = 0 at hk
-      simp [hk]
-    · right
-      change k % (2 : ℤ) = 1 at hk
-      simp [hk]
-
-private lemma orderOf_eq_prime_of_mem_qtc
-    {H : Type u} [Group H] {p : ℕ} [Fact p.Prime]
-    {R : Subgroup H} (hRcard : Nat.card R = p) {x : H}
-    (hxR : x ∈ R) (hx1 : x ≠ 1) : orderOf x = p := by
-  have hdvd : orderOf x ∣ p := by
-    simpa [hRcard] using Subgroup.orderOf_dvd_natCard R hxR
-  rcases (Nat.dvd_prime (Fact.out : p.Prime)).mp hdvd with h1 | hp
-  · exact (hx1 (orderOf_eq_one_iff.mp h1)).elim
-  · exact hp
 
 /-- An order-`p` subgroup of the selected quotient torus has the full torus
 as its centralizer.  The unique Huppert torus family forces its centralizer
@@ -112,7 +88,7 @@ public theorem secondCase_linear_quotientTorus_centralizer_orderP
     by_contra hx1
     exact h ⟨x, hx, hx1⟩
   have hxord : orderOf x = p :=
-    orderOf_eq_prime_of_mem_qtc hRcard hxR hx1
+    orderOf_eq_prime_of_mem_of_card_eq hRcard hxR hx1
   have hxT : x ∈ T := hRleT hxR
   apply le_antisymm
   · intro y hy
@@ -158,7 +134,7 @@ public theorem secondCase_linear_quotientTorus_centralizer_orderP
     rcases hyProd with ⟨a, haT, b, hbZs, hab⟩
     rcases Subgroup.mem_zpowers_iff.mp hbZs with ⟨n, hn⟩
     have hs2 : s * s = 1 := by simpa [pow_two] using hsI.2
-    rcases zpow_eq_one_or_self_of_sq_eq_one_qtc hs2 n with hn1 | hns
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hs2 n with hn1 | hns
     · have hb1 : b = 1 := hn.symm.trans hn1
       rw [← hab, hb1]
       simpa using haT

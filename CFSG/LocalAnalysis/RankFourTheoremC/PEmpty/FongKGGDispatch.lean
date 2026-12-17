@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGOutMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGLn
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKGGOutExc
+import CFSG.Models.Blueprint
 
 public section
 
@@ -76,7 +77,7 @@ theorem chev2_dispatch_all {K : Type} [Group K] [Finite K] (hchev : IsChevSimple
         have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA n q, hv⟩ = q.exponent :=
           LieTypeIndex.fieldExponent_twistedA n q
         have hmodel : StatedClassicalModel K .PSU (n + 1) q.p q.exponent := by
-          have := statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedA n q hv e)
+          have := Models.LieModel.statedClassicalModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedA n q hv e)
           rwa [hc, hf] at this
         rw [hp2] at hmodel
         right; right; right
@@ -86,7 +87,7 @@ theorem chev2_dispatch_all {K : Type} [Group K] [Finite K] (hchev : IsChevSimple
         right; right; right
         rcases CFSG.Models.lieModel_B n q hv e with hm | hm
         · have hmodel : StatedClassicalModel K .PSp n q.p q.exponent :=
-            statedClassical_of_lieModel (by omega) hm
+            Models.LieModel.statedClassicalModel_of_ne_zero (by omega) hm
           rw [hp2] at hmodel
           exact outTwoCyclic_PSp (by omega) hmodel
         · exfalso
@@ -99,14 +100,14 @@ theorem chev2_dispatch_all {K : Type} [Group K] [Finite K] (hchev : IsChevSimple
       | D n q =>
         have hp2 : q.p = 2 := by simpa using hi
         have hmodel : StatedClassicalModel K .POmegaPlus n q.p q.exponent :=
-          statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_D n q hv e)
+          Models.LieModel.statedClassicalModel_of_ne_zero (by omega) (CFSG.Models.lieModel_D n q hv e)
         rw [hp2] at hmodel
         right; left
         exact ⟨n, q.exponent, hmodel.1.2.2, hmodel⟩
       | twistedD n q =>
         have hp2 : q.p = 2 := by simpa using hi
         have hmodel : StatedClassicalModel K .POmegaMinus n q.p q.exponent :=
-          statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedD n q hv e)
+          Models.LieModel.statedClassicalModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedD n q hv e)
         rw [hp2] at hmodel
         right; right; right
         exact outTwoCyclic_POmegaMinus hmodel.1.2.2 hmodel

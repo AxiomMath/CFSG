@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4LocalOne
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoF
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -21,15 +24,6 @@ set_option linter.unusedSectionVars false
 namespace F4EightOuterFixAux
 
 section Abstract
-
-theorem eq_one_of_pow_three_of_eq_inv {G : Type*} [Group G] {u : G} (h3 : u ^ 3 = 1)
-    (h2 : u = u⁻¹) : u = 1 := by
-  have h : u * u = 1 := by
-    calc u * u = u⁻¹ * u := by rw [← h2]
-      _ = 1 := inv_mul_cancel u
-  calc u = u * u * u := by rw [h, one_mul]
-    _ = u ^ 3 := by rw [pow_succ, pow_two]
-    _ = 1 := h3
 
 theorem fix_of_cube {G : Type*} [Group G] {σ : MulAut G} (hσ : σ ^ 2 = 1) {A C : Subgroup G}
     (hA : ∀ a ∈ A, σ a = a) (hC : ∀ y, y ∈ C ↔ ∀ a ∈ A, a * y = y * a)
@@ -54,7 +48,7 @@ theorem fix_of_cube {G : Type*} [Group G] {σ : MulAut G} (hσ : σ ^ 2 = 1) {A 
   have hσu : σ (σ y * y⁻¹) = (σ y * y⁻¹)⁻¹ := by
     rw [map_mul, map_inv, hσσ, mul_inv_rev, inv_inv]
   have hu2 : σ y * y⁻¹ = (σ y * y⁻¹)⁻¹ := (hA _ huA).symm.trans hσu
-  have hu1 : σ y * y⁻¹ = 1 := eq_one_of_pow_three_of_eq_inv hu3 hu2
+  have hu1 : σ y * y⁻¹ = 1 := eq_one_of_eq_inv_of_pow_three hu3 hu2
   exact mul_inv_eq_one.1 hu1
 
 end Abstract
@@ -71,7 +65,7 @@ theorem entrywise_eight_rootDiagUnit (a : Fin τ.rank → Lˣ) :
     Units.map (entrywiseHom (iterateFrobenius L 2 3)) (rootDiagUnit τ a) =
       rootDiagUnit τ a ^ 8 := by
   change baseChangeGL (iterateFrobenius L 2 3) (rootDiagUnit τ a) = _
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have h : (fun i => Units.map (iterateFrobenius L 2 3).toMonoidHom (a i)) = a ^ 8 := by
     funext i
     apply Units.ext
@@ -144,7 +138,7 @@ theorem exists_conj_dV_twModel8
       rw [map_pow, map_one]
       change (rootDiagUnit τ a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (τ := τ) (K := L) h1
+    have h2 := C14W1.rootDiagUnit_injective' (τ := τ) (K := L) h1
     intro i
     have := congrFun h2 i
     simpa using this
@@ -286,7 +280,7 @@ theorem exists_torus_data (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^
       (canonicalRep_conj_rootDiagUnit_sq f4Neg_smul ha3) c hc
   have hfus : ∀ s ∈ W, s ^ 3 = 1 → ∃ u ∈ W, ∃ x : Fin Tag.F4.rank → ZMod 3,
       u * s * u⁻¹ = dV ω x := fun s hs hs3 =>
-    exists_conj_dV_twModel8 (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    exists_conj_dV_twModel8 (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
       (monomialToralAt_three_of_block a2BlockToral_F4) f4Neg_smul hLang hω hs hs3
   have hcert : Native.hypOK Tag.F4 = true := Certificates.certificate13666.1
   have hs3' : s ^ 3 = 1 := by rw [← hs3]; exact pow_orderOf_eq_one s
@@ -369,7 +363,7 @@ theorem exists_torus_data (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^
         change (rootDiagUnit Tag.F4 b) ^ 3 = 1
         rw [← hb]
         exact h2
-      have h3 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+      have h3 := C14W1.rootDiagUnit_injective'
         (τ := Tag.F4) (K := L) h1
       intro i
       have := congrFun h3 i

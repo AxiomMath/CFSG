@@ -35,7 +35,7 @@ theorem u_eq_t_mul_of_act (h4 : S.Sec4 T₁) {F : Frame S} {ui : X} (huiR : ui �
   have hvt : D.v * t * D.v⁻¹ = t * F.kF := hA.2.1
   have hvz : D.v * S.z * D.v⁻¹ = S.z := hA.1 _ F.z_mem_E0
   have hvk : D.v * S.k * D.v⁻¹ = S.k := hA.1 _ F.k_mem_E0
-  have hvT₁ : D.v ∈ T₁ := D.T₁_eq.symm.le (mem_sup_left (mem_sup_right (mem_zpowers _)))
+  have hvT₁ : D.v ∈ T₁ := D.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
   have hvu : D.v * ui * D.v⁻¹ = ui := by
     have hc : D.u * D.v = D.v * D.u := D.u_comm_C D.v (D.C_eq ▸ subset_closure (by simp))
     rw [h] at hc
@@ -91,7 +91,7 @@ theorem u₁_eq (h4 : S.Sec4 T₁) (D₁ : S.Sec6 T₁ S.y S.k (S.x * S.y))
   obtain ⟨-, -, hw₁t, -, hw₁z, -, -, hw₁y, hw₁k, -⟩ := act_two_of_extra D₂ hq₂
   have hxyR : S.x * S.y ∈ A.R := (isRefl_xy S).mem
   refine u_eq_t_mul_of_act (F := frame₁ S) h4 hxyR D₁ hq₁
-    (D₂.T₁_eq.symm.le (mem_sup_right (mem_zpowers _))) ?_ ?_ (Or.inr ?_)
+    (D₂.T₁_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _))) ?_ ?_ (Or.inr ?_)
   · rw [hw₁t]
     show t * S.z * (S.z * S.k) = t * S.k
     rw [mul_assoc t, ← mul_assoc S.z, zz S, one_mul]
@@ -103,7 +103,7 @@ theorem u₁_eq (h4 : S.Sec4 T₁) (D₁ : S.Sec6 T₁ S.y S.k (S.x * S.y))
       ← mul_assoc, zz S, one_mul]
   · rw [hw₁y]
     show S.x * S.y * (S.z * S.k) = S.z * (S.k * (S.x * S.y))
-    rw [← central_of_mem_B S (mul_mem Frame.z_mem_B Frame.k_mem_B) (R_le_TE S hxyR), mul_assoc]
+    rw [← KD46.comm_B_TE S (mul_mem Frame.z_mem_B Frame.k_mem_B) (R_le_TE S hxyR), mul_assoc]
 
 theorem u₂_eq (h4 : S.Sec4 T₁) (D₁ : S.Sec6 T₁ S.y S.k (S.x * S.y))
     (D₂ : S.Sec6 T₁ (S.x * S.y) (S.z * S.k) (S.z * S.y)) (hq₁ : D₁.q0 = .extraspecial)
@@ -111,14 +111,14 @@ theorem u₂_eq (h4 : S.Sec4 T₁) (D₁ : S.Sec6 T₁ S.y S.k (S.x * S.y))
   obtain ⟨-, -, hw₁t, -, hw₁z, -, -, hw₁y, hw₁k, -⟩ := act_two_of_extra D₁ hq₁
   have hzyR : S.z * S.y ∈ A.R := mul_mem (z_mem_R S) S.y_mem
   refine u_eq_t_mul_of_act (F := frame₂ S) h4 hzyR D₂ hq₂
-    (D₁.T₁_eq.symm.le (mem_sup_right (mem_zpowers _))) ?_ hw₁k (Or.inr ?_)
+    (D₁.T₁_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _))) ?_ hw₁k (Or.inr ?_)
   · rw [hw₁t, mul_assoc]
     rfl
   · rw [show D₁.w₁ * (S.z * S.y) * D₁.w₁⁻¹ = (D₁.w₁ * S.z * D₁.w₁⁻¹) * (D₁.w₁ * S.y * D₁.w₁⁻¹)
       by group, hw₁z, hw₁y]
     show S.z * (S.y * S.k) = S.z * (S.z * S.k * (S.z * S.y))
-    have hk := central_of_mem_B S Frame.k_mem_B (R_le_TE S S.y_mem)
-    have hkz := central_of_mem_B S Frame.k_mem_B (R_le_TE S (z_mem_R S))
+    have hk := KD46.comm_B_TE S Frame.k_mem_B (R_le_TE S S.y_mem)
+    have hkz := KD46.comm_B_TE S Frame.k_mem_B (R_le_TE S (z_mem_R S))
     congr 1
     calc S.y * S.k = (S.z * S.z) * (S.k * S.y) := by rw [zz S, one_mul, hk]
       _ = S.z * (S.z * S.k) * S.y := by group

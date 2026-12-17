@@ -2,12 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.S8KL
 public import CFSG.LargeExtraspecial.S8KK
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -27,7 +27,7 @@ theorem exists_range_lift {N : Type*} [AddCommGroup N] [Module (ZMod 2) N]
       ∀ x (hx : f x ∈ LinearMap.range f), θ ⟨f x, hx⟩ = g x :=
   ⟨(LinearMap.ker f).liftQ g h ∘ₗ (LinearMap.quotKerEquivRange f).symm.toLinearMap,
     fun x hx => by
-      simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+      simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
         LinearMap.quotKerEquivRange_symm_apply_image]
       rfl⟩
 
@@ -72,7 +72,7 @@ theorem eq_of_ker_le_of_actsTv {N : Type*} [AddCommGroup N] [Module (ZMod 2) N]
     have h1 := congrArg (fun φ : F →ₗ[ZMod 2] F => ((φ ⟨f α, hw⟩ : F) : N)) ha
     exact ((hθFv ⟨f α, hw⟩).trans (hθ' _ _ α rfl)).symm.trans h1
   have hA1 : ∀ α ∈ A, g α = f α := by
-    refine (zmod2_eq_zero_or_eq_one a).elim (fun h0 => ?_) (fun h1 => ?_)
+    refine (A2Mod.zmodTwo_eq_zero_or_one a).elim (fun h0 => ?_) (fun h1 => ?_)
     · exfalso
       have hF0 : F = ⊥ := by
         rw [← hgA, eq_bot_iff]

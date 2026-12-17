@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofTenOrders
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -56,16 +64,6 @@ end Generic
 
 section Z1
 
-theorem sec3102_eq_one_of_pow_two_pow {H : Type} [Group H] [Finite H] {O : Subgroup H}
-    (hO : Odd (Nat.card O)) {y : H} (hy : y ∈ O) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf y ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨y, hy⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem sec3102_eq_of_map_eq {A B : Type} [Group A] [Group B] [Finite A] (κ : A →* B × B)
     (hker : Odd (Nat.card κ.ker)) (R : Sylow 2 A) {x y : A} (hx : x ∈ R) (hy : y ∈ R)
     (hxy : κ x = κ y) : x = y := by
@@ -77,7 +75,7 @@ theorem sec3102_eq_of_map_eq {A B : Type} [Group A] [Group B] [Finite A] (κ : A
   have hpow : (x⁻¹ * y) ^ 2 ^ k = 1 := by
     rw [← hk]
     exact pow_orderOf_eq_one _
-  exact inv_mul_eq_one.mp (sec3102_eq_one_of_pow_two_pow hker (MonoidHom.mem_ker.mpr h1) hpow)
+  exact inv_mul_eq_one.mp (ggEq_one_of_mem_odd hker (MonoidHom.mem_ker.mpr h1) hpow)
 
 theorem sec3102_mem_mapSurjective_iff {A B : Type} [Group A] [Group B] [Finite A] {f : A →* B}
     (hf : Function.Surjective f) (R : Sylow 2 A) (b : B) :
@@ -254,29 +252,15 @@ theorem sec3102_card_centerIn_eq_card_center {A : Type} [Group A] (P : Subgroup 
     Nat.card (CFSG.centerIn P) = Nat.card (Subgroup.center P) := by
   rw [CFSG.centerIn_eq_map_center, Subgroup.card_map_of_injective P.subtype_injective]
 
-theorem sec3102_card_center_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) :=
-  Nat.card_congr (Subgroup.centerCongr e).toEquiv
-
-theorem sec3102_eq_one_of_mem_of_pow_two_pow {H : Type} [Group H] {O : Subgroup H}
-    (hO : Odd (Nat.card O)) {y : H} (hy : y ∈ O) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf y ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨y, hy⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem sec3102_card_center_eq_centerIn {H : Type} [Group H] (K : Subgroup H) (P : Subgroup K) :
     Nat.card (Subgroup.center P) = Nat.card (CFSG.centerIn (P.map K.subtype)) := by
   rw [sec3102_card_centerIn_eq_card_center]
-  exact sec3102_card_center_congr (P.equivMapOfInjective K.subtype K.subtype_injective)
+  exact card_center_transfer (P.equivMapOfInjective K.subtype K.subtype_injective)
 
 theorem sec3102_card_centerIn_map_conj {H : Type} [Group H] (P : Subgroup H) (g : H) :
     Nat.card (CFSG.centerIn (P.map (MulAut.conj g).toMonoidHom)) = Nat.card (CFSG.centerIn P) := by
   rw [sec3102_card_centerIn_eq_card_center, sec3102_card_centerIn_eq_card_center]
-  exact (sec3102_card_center_congr
+  exact (card_center_transfer
     (P.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)).symm
 
 theorem sec3102_card_center_le_of_surj {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
@@ -292,8 +276,8 @@ theorem sec3102_card_center_le_of_surj {X Y : Type} [Group X] [Group Y] [Finite 
     obtain ⟨k, hk⟩ := P.isPGroup x
     have hk' : (x : X) ^ 2 ^ k = 1 := by
       simpa using congrArg Subtype.val hk
-    exact Subtype.ext (sec3102_eq_one_of_mem_of_pow_two_pow hker (MonoidHom.mem_ker.2 hφx) hk')
-  have key := sec3102_card_center_congr
+    exact Subtype.ext (eq_one_of_mem_odd_of_pow hker (MonoidHom.mem_ker.2 hφx) hk')
+  have key := card_center_transfer
     (MulEquiv.ofBijective (φ.subgroupMap P.toSubgroup)
       ⟨hinj, MonoidHom.subgroupMap_surjective φ P.toSubgroup⟩)
   change Nat.card (Subgroup.center (P.toSubgroup.map φ)) ≤ m
@@ -379,21 +363,6 @@ theorem sec3102_normalClosureIn_map_conj {G : Type} [Group G] (g : G) (M X : Sub
     Subgroup.map_map]
   congr 1
 
-theorem sec3102_centralizer_map_conj {G : Type} [Group G] (g : G) (I : Subgroup G) :
-    Subgroup.centralizer ((I.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.centralizer (I : Set G)).map (MulAut.conj g).toMonoidHom := by
-  refine le_antisymm ?_ ?_
-  · intro y hy
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff]
-    intro i hi
-    have hy' := Subgroup.mem_centralizer_iff.1 hy ((MulAut.conj g) i)
-      (Subgroup.mem_map.2 ⟨i, hi, rfl⟩)
-    apply (MulAut.conj g).injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hy'
-  · rw [Subgroup.coe_map]
-    exact Subgroup.map_centralizer_le_centralizer_image _ _
-
 namespace Data
 
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
@@ -403,14 +372,14 @@ omit [Finite G] in
 theorem sec3102_M₄_eq (d : Data G h) : d.M₄ = d.M₁.map (MulAut.conj d.s).toMonoidHom := by
   have hI : d.I₄ = d.I₁.map (MulAut.conj d.s).toMonoidHom := (sec2_1_five d).2.2.2.1
   show normalClosureIn (centralizer (d.I₄ : Set G)) d.N₄ = _
-  rw [hI, d.N₄_eq, sec3102_centralizer_map_conj, sec3102_normalClosureIn_map_conj]
+  rw [hI, d.N₄_eq, s39a1_conj_r_centralizer_map, sec3102_normalClosureIn_map_conj]
   rfl
 
 omit [Finite G] in
 theorem sec3102_M₅_eq (d : Data G h) : d.M₅ = d.M₂.map (MulAut.conj d.r).toMonoidHom := by
   have hI : d.I₅ = d.I₂.map (MulAut.conj d.r).toMonoidHom := (sec2_1_five d).2.2.2.2.1
   show normalClosureIn (centralizer (d.I₅ : Set G)) d.N₅ = _
-  rw [hI, d.N₅_eq, sec3102_centralizer_map_conj, sec3102_normalClosureIn_map_conj]
+  rw [hI, d.N₅_eq, s39a1_conj_r_centralizer_map, sec3102_normalClosureIn_map_conj]
   rfl
 
 end Data
@@ -494,7 +463,7 @@ theorem sec3102_card_centerIn_M₂ (hp : d.ProductCaseHyp) {R : Subgroup G}
     rw [hθ, QuotientGroup.ker_mk']
     exact hOodd
   have hN₂H : d.N₂ ≤ H := d.N₂_le_centralizer_I₂
-  have hM₂H : d.M₂ ≤ H := s2a2_M₂_le_centralizer_I₂ d
+  have hM₂H : d.M₂ ≤ H := sec39d_M₂_le_centralizer d
   have hJmap : J.map H.subtype = d.N₂ := by
     rw [hJ, Subgroup.subgroupOf_map_subtype, inf_of_le_left hN₂H]
   have hMmap : (d.M₂.subgroupOf H).map H.subtype = d.M₂ := by
@@ -520,29 +489,7 @@ theorem sec3102_card_centerIn_M₂ (hp : d.ProductCaseHyp) {R : Subgroup G}
 
 end Data
 
-theorem sec3102_odd_two_pow_sub_one {n : ℕ} (hn : n ≠ 0) : Odd (2 ^ n - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, hn⟩) odd_one
-
 section Involution
-
-theorem sec3102_map_conj_map_conj {G : Type} [Group G] {g : G} (hg : g * g = 1)
-    (X : Subgroup G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom = X := by
-  have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    have e : g * (g * y * g⁻¹) * g⁻¹ = y := by
-      rw [hg']
-      calc g * (g * y * g) * g = (g * g) * y * (g * g) := by group
-        _ = y := by rw [hg, one_mul, mul_one]
-    rwa [e]
-  · intro hx
-    refine ⟨g * x * g⁻¹, ⟨x, hx, rfl⟩, ?_⟩
-    rw [hg']
-    calc g * (g * x * g) * g = (g * g) * x * (g * g) := by group
-      _ = x := by rw [hg, one_mul, mul_one]
 
 end Involution
 
@@ -599,7 +546,7 @@ theorem sec3102_main (hp : d.CaseHyp) (k : d.Know93) (hO : d.Sec3101OrdersAll)
   have hCF₄ : d.F ⊓ centralizer (d.I₄ : Set G) = S ⊓ centralizer (d.I₄ : Set G) :=
     Subgroup.eq_of_le_of_card_ge (inf_le_inf_right _ hFS) (by rw [O.c₄, hd.card_F_I₄ hGMS])
   have hV₁s : d.V₁.map (MulAut.conj d.s).toMonoidHom = S ⊓ centralizer (d.I₄ : Set G) := by
-    rw [← hCF₄, Data.V₁, sec3102_map_conj_map_conj d.s_mul_s]
+    rw [← hCF₄, Data.V₁, map_conj_conj_of_sq d.s_mul_s]
   have hM₄le : d.M₄ ≤ centralizer (d.I₄ : Set G) := normalClosureIn_le_self _ _
   have hSM₄ : S ⊓ d.M₄ = S ⊓ centralizer (d.I₄ : Set G) := by
     refine le_antisymm (inf_le_inf_left S hM₄le) (le_inf inf_le_left ?_)
@@ -611,7 +558,7 @@ theorem sec3102_main (hp : d.CaseHyp) (k : d.Know93) (hO : d.Sec3101OrdersAll)
   obtain ⟨hC₂, hSyl₂⟩ := sec3102_sylow_inter_eq hS2 sa.sylow₂
   obtain ⟨hC₅, hSyl₅⟩ := sec3102_sylow_inter_eq hS2 sa.sylow₅
   have hF₂ : d.F ⊓ d.M₂ = d.F ⊓ centralizer (d.I₂ : Set G) := by
-    refine le_antisymm (inf_le_inf_left _ (s2a2_M₂_le_centralizer_I₂ d))
+    refine le_antisymm (inf_le_inf_left _ (sec39d_M₂_le_centralizer d))
       (le_inf inf_le_left ?_)
     have h1 : d.F ⊓ centralizer (d.I₂ : Set G) ≤ S ⊓ centralizer (d.I₂ : Set G) :=
       inf_le_inf_right _ hFS
@@ -653,7 +600,7 @@ theorem sec3102_main (hp : d.CaseHyp) (k : d.Know93) (hO : d.Sec3101OrdersAll)
   have hcard₅ : Nat.card (CFSG.centerIn (S ⊓ d.M₅)) ≤ (2 ^ f) ^ 2 := by
     have h1 : IsSylowOf 2 ((S ⊓ d.M₅).map (MulAut.conj d.r).toMonoidHom) d.M₂ := by
       have e : d.M₅.map (MulAut.conj d.r).toMonoidHom = d.M₂ := by
-        rw [sec3102_M₅_eq d, sec3102_map_conj_map_conj d.r_mul_r]
+        rw [sec3102_M₅_eq d, map_conj_conj_of_sq d.r_mul_r]
       rw [← e]
       exact sec3102_isSylowOf_map_conj d.r hSyl₅
     have h2 := hZ h1
@@ -680,7 +627,7 @@ theorem sec3102_main (hp : d.CaseHyp) (k : d.Know93) (hO : d.Sec3101OrdersAll)
   have hSDV : S = d.D ⊔ d.V₁ := by
     have hle : d.D ⊔ d.V₁ ≤ S := sup_le hDS hV₁S
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    have key := Common.card_sup_mul_card_inf_eq (A := d.D) (B := d.V₁) hV₁D
+    have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.D) (B := d.V₁) hV₁D
     rw [hDV, Subgroup.card_bot, se.card_D, hd.card_V₁ hGMS, mul_one] at key
     rw [O.card_S, key]
     ring_nf
@@ -702,7 +649,7 @@ theorem sec3102_main (hp : d.CaseHyp) (k : d.Know93) (hO : d.Sec3101OrdersAll)
   have hL₁syl : IsSylowOf 2 S d.L₁ := by
     obtain ⟨m, hm, hcard⟩ := hM₁
     refine sec3102_isSylowOf_of_card_mul hSL₁ hS2 hm ?_
-    have key := Common.card_sup_mul_card_inf_eq (A := d.D) (B := d.M₁) hM₁N
+    have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.D) (B := d.M₁) hM₁N
     rw [hDM, Subgroup.card_bot, mul_one, ← hL₁, se.card_D, hcard] at key
     rw [key, O.card_S]
     ring
@@ -730,7 +677,7 @@ theorem sec3102_exists_odd_card_M₁ (hp : d.CaseHyp) :
     rw [Nat.card_congr ψ.toEquiv, Nat.card_prod,
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hk', e]
     refine ⟨(2 ^ (4 * f) - 1) * (2 ^ (4 * f) - 1), ?_, ?_⟩
-    · exact (sec3102_odd_two_pow_sub_one (by omega)).mul (sec3102_odd_two_pow_sub_one (by omega))
+    · exact (osg_odd_two_pow_sub_one (by omega)).mul (osg_odd_two_pow_sub_one (by omega))
     · generalize 2 ^ (4 * f) - 1 = w
       ring
   · have hk' : Nat.card k₂ = 2 ^ (4 * f) := by
@@ -738,7 +685,7 @@ theorem sec3102_exists_odd_card_M₁ (hp : d.CaseHyp) :
     have e : (2 ^ (4 * f)) ^ 2 = 2 ^ (8 * f) := by rw [← pow_mul]; ring_nf
     rw [Nat.card_congr ψ.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
       hk', e]
-    refine ⟨2 ^ (8 * f) - 1, sec3102_odd_two_pow_sub_one (by omega), ?_⟩
+    refine ⟨2 ^ (8 * f) - 1, osg_odd_two_pow_sub_one (by omega), ?_⟩
     generalize 2 ^ (8 * f) - 1 = w
     ring
 

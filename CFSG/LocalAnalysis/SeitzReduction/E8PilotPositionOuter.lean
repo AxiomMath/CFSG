@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionAut
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionCenter
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotOuterFusionModel
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -182,7 +183,7 @@ theorem outerFusionTwoCentral_of_even_E8 {G : Type} [Group G] [Finite G] {L : Su
   obtain ⟨fr, hfr, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 2 * e) hK
-  have hσ : ∀ c, (fr ^ e) c = c ^ 2 ^ e := ringAut_pow_apply_of_frobenius hfr e
+  have hσ : ∀ c, (fr ^ e) c = c ^ 2 ^ e := pow_apply_eq_pow_of_frobenius hfr e
   exact F4Pilot.outerFusionTwoCentral_of_twoCentralTwistedFusion hset
     (isSolvable_outer_of_mulEquiv_E8 eL)
     (by rw [← map_center_eq eL.symm, center_adjointGroup_eq_bot, Subgroup.map_bot])

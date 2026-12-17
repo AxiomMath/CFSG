@@ -19,7 +19,6 @@ import CFSG.FeitThompson.Foundations.NormalHallContainsPiSubgroups
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.OddOrder.RegularPrimeActionLargeAbelianization
 import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
-import CFSG.FeitThompson.Foundations.CommutatorMonotone
 import CFSG.FeitThompson.Definitions.FittingSubgroupAndNormalSylowHallCore
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 import CFSG.FeitThompson.Representations.AlgebraicIntegersRing

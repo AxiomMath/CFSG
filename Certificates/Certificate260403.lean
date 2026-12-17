@@ -4,6 +4,8 @@ public import Certificates.Data.SmithB45MatM22ClsData
 import Certificates.Kernel.OddSylow.M22
 import CFSG.Certificates.Kernel.OddSylowClasses
 import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 open CFSG.Quasithin.B45Mat.M22 CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.KD.OddSyl
   CFSG.KS.OddSyl CertificateChecks.KernelOddSyl.M22 CFSG.GroupTheory.SylowOddClasses
@@ -52,28 +54,26 @@ theorem syl : ∀ p ∈ [3, 5, 7, 11],
   rcases hp with rfl | rfl | rfl | rfl
   exacts [os22Syl3, os22Syl5, os22Syl7, os22Syl11]
 
-theorem card22 : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 := card_M22
-
 theorem hcard : ∀ p ∈ [3, 5, 7, 11], (if p = 3 then 9 else p) =
     p ^ (Nat.card CFSG.Blueprint.NativeSporadic.M22).factorization p := by
   intro p hp
-  rw [card22]
+  rw [CFSG.Sporadic.Mathieu.card_M22]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl
-  · rw [show 443520 = 3 ^ 2 * 49280 by norm_num, factorization_pow_mul (by norm_num) (by norm_num)]
+  · rw [show 443520 = 3 ^ 2 * 49280 by norm_num, CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
-  · rw [show 443520 = 5 ^ 1 * 88704 by norm_num, factorization_pow_mul (by norm_num) (by norm_num)]
+  · rw [show 443520 = 5 ^ 1 * 88704 by norm_num, CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
-  · rw [show 443520 = 7 ^ 1 * 63360 by norm_num, factorization_pow_mul (by norm_num) (by norm_num)]
+  · rw [show 443520 = 7 ^ 1 * 63360 by norm_num, CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
   · rw [show 443520 = 11 ^ 1 * 40320 by norm_num,
-      factorization_pow_mul (by norm_num) (by norm_num)]
+      CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
 
 theorem hodd : ∀ q, q.Prime → q ∣ Nat.card CFSG.Blueprint.NativeSporadic.M22 → q ≠ 2 →
     q ∈ [3, 5, 7, 11] := by
   intro q hq hd h2
-  rw [card22, show 443520 = [2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 7, 11].prod by norm_num] at hd
+  rw [CFSG.Sporadic.Mathieu.card_M22, show 443520 = [2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 7, 11].prod by norm_num] at hd
   have := mem_of_prime_dvd_prod hq (by decide) hd
   simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
   omega

@@ -27,27 +27,6 @@ structure Setting (z : Y) (L T : Subgroup Y) : Prop where
 @[expose] noncomputable def memberIndex (L T : Subgroup Y) : ℕ :=
   (T.subgroupOf L ⊔ classicalInvolutionOddCore L).index
 
-theorem isPGroup_two_le_of_odd_index {T : Subgroup Y} [T.Normal] (hT : Odd T.index)
-    {P : Subgroup Y} (hP : IsPGroup 2 P) : P ≤ T := by
-  intro g hg
-  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
-  have hk' : g ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf (QuotientGroup.mk g : Y ⧸ T) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hk']
-    rfl
-  have h2 : orderOf (QuotientGroup.mk g : Y ⧸ T) ∣ T.index := by
-    have := orderOf_dvd_natCard (QuotientGroup.mk g : Y ⧸ T)
-    simpa [Subgroup.index] using this
-  have hcop : Nat.Coprime (2 ^ k) T.index :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hT)
-  have h3 : orderOf (QuotientGroup.mk g : Y ⧸ T) = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  have := orderOf_eq_one_iff.mp h3
-  exact (QuotientGroup.eq_one_iff g).mp this
-
 variable [Finite Y]
 
 theorem commutator_zpowers_le_of_isSubnormal {p : ℕ} (hp : p.Prime) {K C U : Subgroup Y}

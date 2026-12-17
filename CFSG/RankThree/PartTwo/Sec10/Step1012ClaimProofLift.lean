@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec9.Item95
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofThirteen
 public import CFSG.RankThree.PartTwo.Sec4.Statements426
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -97,12 +99,12 @@ theorem exists_mem_thetaComponentsAt_of_K (h48 : Sec4.Item4_8) (h426 : Sec4.Item
   have hed : e * d = d * e := h.comm h.a_mem hdA
   set D := Subgroup.centralizer ({d} : Set G) with hD
   have hS4 : SectionFourHyp ↥D :=
-    h.toTheoremFourHyp.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hd1)
+    h.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hd1)
   set e' : ↥D := ⟨e, Subgroup.mem_centralizer_singleton_iff.mpr hed⟩ with he'
   set Z₂ := Subgroup.centralizer ({e'} : Set ↥D) with hZ₂
   set CB := Subgroup.centralizer ((Subgroup.closure {e, d} : Subgroup G) : Set G) with hCB
   have hZ₂map : Z₂.map D.subtype = CB := by
-    rw [hZ₂, SteinbergBY.map_subtype_centralizer_singleton D e', hCB,
+    rw [hZ₂, map_subtype_centralizer D e', hCB,
       Subgroup.centralizer_closure]
     ext x
     simp only [hD, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
@@ -129,9 +131,9 @@ theorem exists_mem_thetaComponentsAt_of_K (h48 : Sec4.Item4_8) (h426 : Sec4.Item
   have hKD : K ≤ D := hK'map ▸ Subgroup.map_subtype_le K'
   have hAD : A ≤ D := Sec10XProof.le_centralizer_of_mem h hdA
   have hA'el : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf D) :=
-    Sec10XProof.isElemAbelian_subgroupOf D h.mem_partTwoF.1
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf D h.mem_partTwoF.1
   have hA'card : ∃ n : ℕ, 3 ≤ n ∧ Nat.card (A.subgroupOf D) = 3 ^ n :=
-    ⟨3, le_rfl, by rw [Sec10XProof.card_subgroupOf_of_le hAD, h.card_eq]; norm_num⟩
+    ⟨3, le_rfl, by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAD, h.card_eq]; norm_num⟩
   have he'1 : e' ≠ 1 := fun h1 => h.a_ne_one (congrArg Subtype.val h1)
   obtain ⟨X₀, hX₀, hK'X₀⟩ := h48 ↥D hS4 (A.subgroupOf D) hA'el hA'card e'
     (Subgroup.mem_subgroupOf.mpr h.a_mem) he'1 K' hK'at
@@ -147,8 +149,8 @@ theorem exists_mem_thetaComponentsAt_of_K (h48 : Sec4.Item4_8) (h426 : Sec4.Item
   have htype' : Sec4.IsSLThreePiAt (K' ⧸ aschbacherSolvableCore 3 K') 4 ∨
       Sec4.IsTripleCover (K' ⧸ aschbacherSolvableCore 3 K') (alternatingGroup (Fin 6)) := by
     rcases htype with hSL | hA6
-    · exact Or.inl (Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eK).symm hSL)
-    · exact Or.inr (Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK).symm hA6)
+    · exact Or.inl (Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eK).symm hSL)
+    · exact Or.inr (KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK).symm hA6)
   have htype'' : Sec4.IsTripleCover (K' ⧸ aschbacherSolvableCore 3 K')
         (alternatingGroup (Fin 6)) ∨
       Sec4.IsTripleCover (K' ⧸ aschbacherSolvableCore 3 K') (alternatingGroup (Fin 7)) ∨
@@ -162,7 +164,7 @@ theorem exists_mem_thetaComponentsAt_of_K (h48 : Sec4.Item4_8) (h426 : Sec4.Item
   have hYmap : (K' ⊓ Subgroup.centralizer (K' : Set ↥D)).map D.subtype =
       K ⊓ Subgroup.centralizer (K : Set G) := by
     rw [Subgroup.map_inf_eq _ _ D.subtype D.subtype_injective, hK'map, hK'eq,
-      Sec10XProof.centralizer_subgroupOf hKD, Subgroup.subgroupOf_map_subtype,
+      partIM_centralizer_subgroupOf hKD, Subgroup.subgroupOf_map_subtype,
       inf_comm (Subgroup.centralizer (K : Set G)) D, ← inf_assoc, inf_eq_left.mpr hKD]
   have hpmap : (inSubgroup (CFSG.pCore 3) (K' ⊓ Subgroup.centralizer (K' : Set ↥D))).map
       D.subtype = inSubgroup (CFSG.pCore 3) (K ⊓ Subgroup.centralizer (K : Set G)) := by
@@ -192,18 +194,18 @@ theorem exists_mem_thetaComponentsAt_of_K (h48 : Sec4.Item4_8) (h426 : Sec4.Item
     let f' : K' ⧸ aschbacherSolvableCore 3 K' ≃* X ⧸ aschbacherSolvableCore 3 X :=
       f.trans (Sec14.quotThetaEquiv eX)
     rcases htype' with hSL | hA6
-    · exact Or.inl (Sec9.isSLThreePiAt_of_mulEquiv f' hSL)
-    · exact Or.inr (Or.inl (Sec13.isTripleCover_of_mulEquiv f' hA6))
+    · exact Or.inl (Sec12.isSLThreePiAt_congr f' hSL)
+    · exact Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr f' hA6))
   ·
     rcases htype' with hSL | hA6
     · have hn2 := eq_two_of_isSLThreePiAt hSL hn hK'n
       subst hn2
-      exact Or.inr (Or.inr (Or.inl (Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eX)
+      exact Or.inr (Or.inr (Or.inl (Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eX)
         hX₀n)))
-    · exact absurd hK'n (Sec13.not_isSLThreePiAt_two_pow (Sec13.card_eq_of_isTripleCover_six hA6)
+    · exact absurd hK'n (Sec13.not_isSLThreePiAt_two_pow (Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hA6)
         hn)
-  · exact Or.inr (Or.inr (Or.inr ⟨Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eX) hON,
-      Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK) hK'A6⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eX) hON,
+      KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK) hK'A6⟩))
 
 end Step1012ClaimProof
 

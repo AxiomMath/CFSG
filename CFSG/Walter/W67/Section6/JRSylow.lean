@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.W67.Section6.Util
 public import CFSG.Walter.W67.Section5.Lemma57
 public import CFSG.Walter.W67.Section5.Prop52
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,7 +136,7 @@ theorem factorization_hall {r : ℕ} [Fact r.Prime] {C : Subgroup L}
   have hri : ¬ r ∣ C.index := fun h =>
     (Nat.Prime.not_dvd_one Fact.out) (hC ▸ Nat.dvd_gcd hr h)
   rw [← Subgroup.card_mul_index C, Nat.factorization_mul Nat.card_pos.ne'
-    (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply,
+    (Subgroup.index_ne_zero_of_finite), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hri, add_zero]
 
 theorem not_isSolvable_of_three_lt (hL : JRGroup L) (hq3 : 3 < hL.q) : ¬ Group.IsSolvable L := by
@@ -234,7 +235,7 @@ theorem exists_sylowData_of_R (hR : RFacts) (hL : JRGroup L) (hq5 : hL.q ≠ 5) 
     hCcent hP
   have hNPC : Subgroup.normalizer (P : Set L) = Subgroup.normalizer (C : Set L) := by
     apply le_antisymm
-    · have := Huppert.normalizer_le_normalizer_centralizer P
+    · have := normalizer_le_centralizer_normalizer P
       rwa [hCP] at this
     · intro x hx
       have hPc' : Nat.card P = r ^ (Nat.card C).factorization r := by
@@ -324,7 +325,7 @@ theorem exists_sylowData_of_J (hJ : JFacts) (hL : JRGroup L) (hq5 : hL.q = 5) {r
       rcases (Nat.dvd_prime hrp).mp hdvd with h | h
       · exact absurd (orderOf_eq_one_iff.mp h) hc1
       · exact h.ge
-    rw [← Sec52.centralizer_zpowers_eq, hz, hCP]
+    rw [← centralizer_zpowers', hz, hCP]
   obtain ⟨hgen, hidx⟩ := hJ23 r S hr3
   simp only [hSP, hCP] at hgen hidx
   have hrel : P.relIndex (Subgroup.normalizer (P : Set L)) = if r = 11 then 10 else 6 := hidx

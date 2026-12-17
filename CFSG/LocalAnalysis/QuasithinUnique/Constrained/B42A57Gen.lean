@@ -7,20 +7,13 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.QuasithinUnique.B42A57
 
 open Equiv Equiv.Perm
-
-theorem isPGroup_two_of_sq {G : Type*} [Group G] (A : Subgroup G) (hA : ∀ a ∈ A, a * a = 1) :
-    IsPGroup 2 A := by
-  refine IsPGroup.iff_orderOf.2 fun a => ?_
-  have h2 : (a : G) ^ 2 = 1 := by rw [pow_two]; exact hA a a.2
-  have : orderOf (a : G) ∣ 2 ^ 1 := by simpa using orderOf_dvd_of_pow_eq_one h2
-  obtain ⟨k, -, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 this
-  exact ⟨k, by rw [← Subgroup.orderOf_coe]; exact hk'⟩
 
 theorem exists_conj_mem {n : ℕ} (P : Subgroup (Perm (Fin n)))
     (hP : Nat.card P = 2 ^ (Nat.card (Perm (Fin n))).factorization 2) {B : Subgroup (Perm (Fin n))}
@@ -51,7 +44,7 @@ theorem gen_of_sel {n : ℕ} (hn : 3 ≤ n) (P : Subgroup (Perm (Fin n)))
       Nat.card B ^ cs.length ≤ N ∧
       alternatingGroup (Fin n) ≤ Subgroup.closure {x | ∃ c ∈ cs, ∃ b ∈ B, x = c * b * c⁻¹} := by
   classical
-  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq B h2
+  have hB2 : IsPGroup 2 B := isPGroup_two_of_forall_sq B h2
   obtain ⟨σ, hσ⟩ := exists_conj_mem P hP hB2
   set T : Finset (Perm (Fin n)) := Finset.univ.filter (fun x => σ * x * σ⁻¹ ∈ B) with hT
   have hmemT : ∀ x, x ∈ T ↔ σ * x * σ⁻¹ ∈ B := fun x => by simp [hT]

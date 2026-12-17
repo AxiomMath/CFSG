@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCycli
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,23 +13,6 @@ open scoped MatrixGroups
 namespace CFSG.Quasithin
 
 open CFSG.GorensteinWalter
-
-theorem center_specialLinearGroup_eq_bot_of_charP_two {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h : (r - 1) ^ 2 = 0 := by
-      have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-      linear_combination hr + (1 - r) * h2
-    exact sub_eq_zero.1 (pow_eq_zero_iff (two_ne_zero) |>.1 h)
-  subst hr1
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA]
-  simp
 
 theorem exists_orderOf_nine_specialLinearGroup {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 8) :
@@ -43,7 +27,7 @@ theorem exists_orderOf_nine_specialLinearGroup {F : Type} [Field F] [Finite F]
     norm_num
   obtain ⟨T, hT⟩ := Sylow.exists_subgroup_card_pow_prime
     (G := Matrix.SpecialLinearGroup (Fin 2) F) 3 (n := 2) (by rw [hSL]; norm_num)
-  have hcen := center_specialLinearGroup_eq_bot_of_charP_two (F := F)
+  have hcen := center_SL2_eq_bot' (F := F)
   let π : Matrix.SpecialLinearGroup (Fin 2) F →*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
     QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))

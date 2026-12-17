@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinberg
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergE6Root
 public import CFSG.LieType.Chevalley.E6FieldGraphFieldPointwiseCentralizer
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,7 +73,7 @@ theorem eq_bot_of_derived_fixed (hZ : Subgroup.center S = ⊥) {η : MulAut S}
   have hmem : MulAut.conj q ∈ Subgroup.centralizer {η} ⊓ Subgroup.centralizer
       ((J.map (MulAut.conj : S →* MulAut S) : Subgroup (MulAut S)) : Set (MulAut S)) := by
     refine ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, Subgroup.mem_centralizer_iff.2 ?_⟩
-    · have h := mulAut_mul_conj_mul_inv η q
+    · have h := Fischer.mul_conj_mul_inv η q
       rw [hfix q hq] at h
       calc MulAut.conj q * η = η * MulAut.conj q * η⁻¹ * η := by rw [h]
         _ = η * MulAut.conj q := by group
@@ -98,12 +102,6 @@ theorem goodAut_of_derived_fixed (hZ : Subgroup.center S = ⊥) {η : MulAut S}
   have hJF : J ≤ fixSub η := hJ ▸ Subgroup.commutator_le_self _
   exact ⟨fun Q hfix hQ hnorm => eq_bot_of_derived_fixed hZ hord hηI hJ hJs hcent haJ ha1 hao Q
     hfix hQ hnorm, g, hg, a, hJF haJ, har, ha1, hao⟩
-
-theorem isSimpleGroup_subgroupOf {G : Type*} [Group G] {J C : Subgroup G} (hJC : J ≤ C)
-    (hJs : IsSimpleGroup J) : IsSimpleGroup (J.subgroupOf C) := by
-  let e := Subgroup.subgroupOfEquivOfLe hJC
-  have : Nontrivial (J.subgroupOf C) := e.toEquiv.nontrivial
-  exact IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective
 
 end Abstract
 

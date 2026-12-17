@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Comp
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -47,10 +49,6 @@ theorem eq_one_of_commute_conj {w x : G} (hw : w ^ 2 = 1) (hwx : w * x * w⁻¹ 
   have := (pow_gcd_eq_one (a := x) (m := 4) (n := 5)).2 ⟨h4, hx5⟩
   simpa using this
 
-theorem mul_comm_of_commutator_eq_bot {K K' : Subgroup G} (hc : ⁅K, K'⁆ = ⊥) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K') : a * b = b * a :=
-  ((mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hc ha)) b hb).symm
-
 end Elementary
 
 section CaseA
@@ -72,7 +70,7 @@ theorem x_mem_and_sq_mem (h : Sec622Bar G t u x) (hx : x ≠ 1)
     rcases CFSG.LocalCores.distinct_components_commute hK hK' with heq | hcomm
     · exact heq.symm
     · exact absurd (eq_one_of_commute_conj hw2 hwx h.x_five
-        (mul_comm_of_commutator_eq_bot hcomm hj hmem)) hx
+        (commute_of_commutator_eq_bot hcomm hj hmem)) hx
   have hmem' : x * (x ^ j * u ^ 2) * x⁻¹ ∈ K := hKx ▸ hmem
   have hx2 : x ^ 2 ∈ K := by
     have e : x * (x ^ j * u ^ 2) * x⁻¹ * (x ^ j * u ^ 2)⁻¹ = x ^ 2 := by
@@ -101,13 +99,8 @@ section Layer
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem layer_normal : (CFSG.layer G).Normal := by
-  have := CFSG.LocalCores.layer_characteristic (G := G)
-  infer_instance
-
-omit [Finite G] in
 theorem layer_center_normal : (centralizer (CFSG.layer G : Set G) ⊓ CFSG.layer G).Normal := by
-  have := layer_normal (G := G)
+  have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := G)
   infer_instance
 
 theorem isPGroup_two_of_normal_comm (hO : standardComponentOddCore G = ⊥) {A : Subgroup G}
@@ -115,7 +108,7 @@ theorem isPGroup_two_of_normal_comm (hO : standardComponentOddCore G = ⊥) {A :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsMulCommutative A :=
     isMulCommutative_iff.mpr fun a b => Subtype.ext (hcomm a a.2 b b.2)
-  exact CFSG.isPGroup_of_nilpotent_normal A hA inferInstance (I21.Comp.pPrimeCore_eq_bot hO)
+  exact CFSG.isPGroup_of_nilpotent_normal A hA inferInstance (GMSK.pPrimeCore_eq_bot_of_oddCore_eq_bot hO)
 
 theorem layer_center_isPGroup (hO : standardComponentOddCore G = ⊥) :
     IsPGroup 2 (centralizer (CFSG.layer G : Set G) ⊓ CFSG.layer G : Subgroup G) :=
@@ -228,7 +221,7 @@ theorem sec622_case_A_unique_component (h : Sec622Bar G t u x) (hx : x ≠ 1)
   rcases CFSG.LocalCores.distinct_components_commute hK hL with heq | hcomm
   · exact heq
   · exfalso
-    have hc : u ^ 2 * x = x * u ^ 2 := I21.Comp2.mul_comm_of_commutator_eq_bot hcomm hzK hxL
+    have hc : u ^ 2 * x = x * u ^ 2 := commute_of_commutator_eq_bot hcomm hzK hxL
     obtain ⟨-, -, hwx, -, -⟩ := sec622_zj_facts h hx 0 0
     rw [pow_zero, one_mul] at hwx
     have hinv : x⁻¹ = x := by
@@ -256,9 +249,9 @@ theorem sec622_case_B_two_components (h : Sec622Bar G t u x) (hx : x = 1)
     rw [mem_centralizer_singleton_iff]
     by_cases hK1 : K = K₁
     · subst hK1
-      exact I21.Comp2.mul_comm_of_commutator_eq_bot
+      exact commute_of_commutator_eq_bot
         ((CFSG.LocalCores.distinct_components_commute h1 h2).resolve_left hne) hk hz2
-    · exact I21.Comp2.mul_comm_of_commutator_eq_bot
+    · exact commute_of_commutator_eq_bot
         ((CFSG.LocalCores.distinct_components_commute hK h1).resolve_left hK1) hk hz1
   exact mem_centralizer_singleton_iff.mp (hle he)
 
@@ -301,7 +294,7 @@ theorem sec622_layer_simple (h : Sec622Bar G t u x) {L : Subgroup G} (hL : CFSG.
     L.Normal ∧ IsSimpleGroup L ∧ (∃ a b : L, a * b ≠ b * a) ∧ CFSG.generalizedFitting G = L ∧
       centralizer (L : Set G) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLn : L.Normal := hLE ▸ I21.Comp2.layer_normal
+  have hLn : L.Normal := hLE ▸ ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hle : (centralizer (CFSG.layer G : Set G) ⊓ CFSG.layer G : Subgroup G) ≤
       CFSG.pCore 2 G :=
     le_sSup ⟨I21.Comp2.layer_center_normal, I21.Comp2.layer_center_isPGroup h.oddCore⟩
@@ -327,7 +320,7 @@ theorem sec622_layer_simple (h : Sec622Bar G t u x) {L : Subgroup G} (hL : CFSG.
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a, b, fun hba => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hba])⟩
   have hF : CFSG.fittingSubgroup G = ⊥ := by
-    rw [CFSG.Fitting_eq_pcore G 2 (I21.Comp.pPrimeCore_eq_bot h.oddCore), hQ]
+    rw [CFSG.Fitting_eq_pcore G 2 (GMSK.pPrimeCore_eq_bot_of_oddCore_eq_bot h.oddCore), hQ]
   have hFS : CFSG.generalizedFitting G = L := by
     rw [CFSG.generalizedFitting.eq_sup G, hF, hLE, bot_sup_eq]
   refine ⟨hLn, e.isSimpleGroup, hna, hFS, ?_⟩

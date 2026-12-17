@@ -21,7 +21,7 @@ theorem Sec6Ctx.mul_mem_classD_of_card_eq [Finite G] (hc : Sec6Ctx T T₁ n m) {
   have hTab := hc.hy.pair.wc.1
   have hee : e * e = 1 := mul_self_eq_one_of_mem_classD hTab he
   have he2 : e ^ 2 = 1 := by rw [pow_two]; exact hee
-  have hdd : d * d = 1 := elemAbelian_mul_self hTab hd
+  have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hd
   have hsq : (e * d) ^ 2 = 1 := by
     rw [pow_two]
     calc e * d * (e * d) = e * (d * e) * d := by group
@@ -164,7 +164,7 @@ theorem Sec6Ctx.comm_mem_normIn_sup (hc : Sec6Ctx T T₁ n m) :
   have hTab := hP.wc.1
   have hL₁N : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := fun w hw => (mem_normIn.1 hw).2
   have hL₁ab : IsElemAbelian 2 (normIn T₁ T) :=
-    isElemAbelian_of_le hS3.cfg.wc₁.1 (normIn_le _ _)
+    Quasithin.S153D.isElemAbelian_mono_152 hS3.cfg.wc₁.1 (normIn_le _ _)
   have hcen := hc.center_eq
   have hcentral : ∀ z ∈ normIn T T₁, ∀ w ∈ T ⊔ normIn T₁ T, z * w = w * z := fun z hz w hw =>
     ((hcen z (Subgroup.mem_sup_left (normIn_le _ _ hz))).2 hz) w hw

@@ -19,10 +19,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t t₀ z g : G} {L S B E1 : Subgroup G}
 
-omit [Finite G] in
-private theorem sec9c_layerCent_le (L : Subgroup G) (s : G) : layerCent L s ≤ L :=
-  (Subgroup.map_subtype_le (CFSG.layer ↥(L ⊓ centralizer ({s} : Set G)))).trans inf_le_left
-
 theorem sec9c_exists_outer (h36 : Asc82Lemma36) (h68 : Asc82Lemma68) (hB8 : Asc82Sec8B)
     (hT : Asc82Tab9M) (h6 : Asc82Tab6M) (hN : Asc82NormA6)
     (hctx : Sec9E1 G t L S z g B t₀ E1) :
@@ -112,7 +108,7 @@ theorem asc82Sec9NoE1_of (hsh : Asc82Shapes) (h36 : Asc82Lemma36) (h68 : Asc82Le
     {x | x ∈ layerCent L s' ⊓ normalizer (B : Set G) ∧ ∃ j : ℕ, x ^ (2 ^ j) = 1}
   have hTN : ∀ x ∈ T, x ∈ centMod (Asub9 t t₀ B) B := by
     rintro x ⟨⟨hxJ, hxB⟩, j, hxj⟩
-    exact sec9m_lift hT hc (sec9c_layerCent_le L s' hxJ) hxB hxj
+    exact sec9m_lift hT hc (layerCent_le L s' hxJ) hxB hxj
   have hTK : ∀ x ∈ T, x ∈ K := fun x hx => hJK hx.1.1
   have hMK : ∀ m ∈ E1 ⊔ oddCoreIn (centMod (Asub9 t t₀ B) B), ∀ k ∈ K, m * k * m⁻¹ ∈ K :=
     fun m hm k hk =>

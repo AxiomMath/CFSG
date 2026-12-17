@@ -69,21 +69,13 @@ end Generic
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
-private theorem omPlusTwist_graphSpin_graphSpin {n : ℕ} {K : Type} [Field K] (i₀ : Fin n)
+public theorem omPlusTwist_graphSpin_graphSpin {n : ℕ} {K : Type} [Field K] (i₀ : Fin n)
     (x : spinGroup (quadPlus n K)) :
     graphSpin n K i₀ (graphSpin n K i₀ x) = x := by
   apply Subtype.ext
   show CliffordAlgebra.map (swapIso n K i₀) (CliffordAlgebra.map (swapIso n K i₀)
     (x : CliffordAlgebra (quadPlus n K))) = x
   exact cliffMap_cliffMap _ (swapIso_swapIso n K i₀) _
-
-private lemma omPlusTwist_val_rootIdxD {n : ℕ} (k : Fin n) :
-    (rootIdxD n k).val = if k.val + 1 < n then k.val else n - 2 := by
-  by_cases h : k.val + 1 < n
-  · rw [rootIdxD_of_lt n h]
-    simp [h]
-  · rw [val_rootIdxD_of_not_lt n h]
-    simp [h]
 
 private lemma omPlusTwist_val_rootIdxD' {n : ℕ} (k : Fin n) :
     (rootIdxD' n k).val = if k.val + 1 < n then k.val + 1 else n - 1 := by
@@ -104,7 +96,7 @@ private lemma omPlusTwist_rootIdxD_omGraphSwap {n : ℕ} (hn : 3 ≤ n) (k : Fin
     rw [hπ]
     constructor
     · apply Fin.ext
-      rw [omPlusTwist_val_rootIdxD, omPlusTwist_val_rootIdxD]
+      rw [AGLEmbeddingD2.SquareSpinPlus.val_rootIdxD, AGLEmbeddingD2.SquareSpinPlus.val_rootIdxD]
       simp only
       split_ifs <;> omega
     · apply Fin.ext
@@ -119,7 +111,7 @@ private lemma omPlusTwist_rootIdxD_omGraphSwap {n : ℕ} (hn : 3 ≤ n) (k : Fin
       rw [hπ]
       constructor
       · apply Fin.ext
-        rw [omPlusTwist_val_rootIdxD, omPlusTwist_val_rootIdxD]
+        rw [AGLEmbeddingD2.SquareSpinPlus.val_rootIdxD, AGLEmbeddingD2.SquareSpinPlus.val_rootIdxD]
         simp only
         split_ifs <;> omega
       · apply Fin.ext

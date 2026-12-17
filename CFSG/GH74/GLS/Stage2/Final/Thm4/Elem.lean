@@ -10,27 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm4
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Bg
 
-theorem oResidual_normal_aux (p : ℕ) (X : Type) [Group X] : (oResidual p X).Normal where
-  conj_mem n hn g := by
-    induction hn using Subgroup.closure_induction with
-    | mem x hx =>
-      apply Subgroup.subset_closure
-      change Nat.Coprime (orderOf (g * x * g⁻¹)) p
-      have h : orderOf (g * x * g⁻¹) = orderOf x := by
-        have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-        simpa using this
-      rw [h]
-      exact hx
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have h : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [h]
-      exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have h : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [h]
-      exact Subgroup.inv_mem _ hx
-
 theorem pPrimePCore_eq_pCore_of_bot {X : Type} [Group X] (p : ℕ) (h : pPrimeCore p X = ⊥) :
     pPrimePCore p X = pCore p X := by
   have hker : (QuotientGroup.mk' (pPrimeCore p X)).ker = ⊥ := by rw [QuotientGroup.ker_mk', h]
@@ -73,7 +52,7 @@ theorem pPrimeCore_O2Of_eq_bot (M : Subgroup G) (hO : pPrimeCore 2 ↥M = ⊥) :
 
 theorem thm4a_of_oddCore_bot {M : Subgroup G} (hO : pPrimeCore 2 ↥M = ⊥) : Thm4a M := by
   show pLayerOf 2 M = Em M
-  rw [pLayerOf_eq_map, CFSG.ClassicalInvolution.LBalanceProof.pLayer_eq_layer_of_pPrimeCore_eq_bot hO,
+  rw [P34.pLayerOf_eq_map_P34, CFSG.ClassicalInvolution.LBalanceProof.pLayer_eq_layer_of_pPrimeCore_eq_bot hO,
     Em_eq]
 
 theorem thm4c_of_oddCore_bot {z : G} {M : Subgroup G} (hO : pPrimeCore 2 ↥M = ⊥) : Thm4c z M := by

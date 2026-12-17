@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,36 +16,14 @@ variable {G : Type*} [Group G]
 @[expose] def burnsideF42g_Fix1 (X : Subgroup G) (c : G) : Prop :=
   ∀ k : G, k⁻¹ * c * k ∈ X → k ∈ X
 
-theorem burnsideF42g_inv_self {a : G} (ha : a * a = 1) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right ha
-
-theorem burnsideF42g_dihedral_inv {a b : G} (ha : a * a = 1) (hb : b * b = 1) (j : ℕ) :
-    a * (a * b) ^ j * a = ((a * b) ^ j)⁻¹ := by
-  have ha' := burnsideF42g_inv_self ha
-  have hb' := burnsideF42g_inv_self hb
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [mul_inv_rev, hb', ha', ← mul_assoc, ha, one_mul]
-  calc a * (a * b) ^ j * a = a * (a * b) ^ j * a⁻¹ := by rw [ha']
-    _ = (a * (a * b) * a⁻¹) ^ j := (conj_pow).symm
-    _ = ((a * b) ^ j)⁻¹ := by rw [h1, inv_pow]
-
 theorem burnsideF42g_dihedral_conj {a b : G} (ha : a * a = 1) (hb : b * b = 1) (j : ℕ) :
     (a * b) ^ j * a * ((a * b) ^ j)⁻¹ = a * ((a * b) ^ (2 * j))⁻¹ := by
-  have h := burnsideF42g_dihedral_inv ha hb j
+  have h := mul_pow_mul_eq_inv ha hb j
   have h2 : (a * b) ^ j * a = a * ((a * b) ^ j)⁻¹ := by
     calc (a * b) ^ j * a = a * (a * (a * b) ^ j * a) := by
           rw [← mul_assoc, ← mul_assoc, ha, one_mul]
       _ = a * ((a * b) ^ j)⁻¹ := by rw [h]
   rw [h2, mul_assoc, ← mul_inv_rev, ← pow_add, two_mul]
-
-theorem burnsideF42g_dihedral_odd {a b : G} (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
-    (hn : orderOf (a * b) = 2 * k + 1) :
-    (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := by
-  rw [burnsideF42g_dihedral_conj ha hb]
-  have hc : (a * b) ^ (2 * k) * (a * b) = 1 := by
-    rw [← pow_succ, ← hn, pow_orderOf_eq_one]
-  have hc' : ((a * b) ^ (2 * k))⁻¹ = a * b := inv_eq_of_mul_eq_one_right hc
-  rw [hc', ← mul_assoc, ha, one_mul]
 
 theorem burnsideF42g_dihedral_even {a b : G} (ha : a * a = 1) (hb : b * b = 1) {m : ℕ}
     (hn : orderOf (a * b) = 2 * m) (hm : 0 < m) :
@@ -53,7 +33,7 @@ theorem burnsideF42g_dihedral_even {a b : G} (ha : a * a = 1) (hb : b * b = 1) {
     rw [← pow_add, ← two_mul, ← hn, pow_orderOf_eq_one]
   have hwi : ((a * b) ^ m)⁻¹ = (a * b) ^ m := inv_eq_of_mul_eq_one_right hw2
   have hw1 : (a * b) ^ m ≠ 1 := pow_ne_one_of_lt_orderOf hm.ne' (by omega)
-  have hinv := burnsideF42g_dihedral_inv ha hb m
+  have hinv := mul_pow_mul_eq_inv ha hb m
   rw [hwi] at hinv
   have haw : a * (a * b) ^ m = (a * b) ^ m * a := by
     calc a * (a * b) ^ m = a * (a * b) ^ m * a * a := by rw [mul_assoc _ a a, ha, mul_one]
@@ -119,7 +99,7 @@ theorem burnsideF42g_eq_top_of_fix1 {X : Subgroup G} {a b : G} (hbX : b ∈ X) (
   rcases burnsideF42g_order_cases (a * b') with ⟨k, hk⟩ | ⟨m, hm, hm2⟩
   ·
     exfalso
-    have hconj : (a * b') ^ k * a * ((a * b') ^ k)⁻¹ = b' := burnsideF42g_dihedral_odd ha hb'2 hk
+    have hconj : (a * b') ^ k * a * ((a * b') ^ k)⁻¹ = b' := odd_conj ha hb'2 hk
     have hx : g⁻¹ * (a * b') ^ k * a * (g⁻¹ * (a * b') ^ k)⁻¹ = b := by
       calc g⁻¹ * (a * b') ^ k * a * (g⁻¹ * (a * b') ^ k)⁻¹
           = g⁻¹ * ((a * b') ^ k * a * ((a * b') ^ k)⁻¹) * g := by group
@@ -163,7 +143,7 @@ theorem burnsideF42g_conj_va_mem {X : Subgroup G} {a v : G} (haX : a ∈ X)
   rcases burnsideF42g_order_cases (a * b) with ⟨k, hk⟩ | ⟨m, hm, hm2⟩
   ·
     exfalso
-    have hconj : (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := burnsideF42g_dihedral_odd ha hb2 hk
+    have hconj : (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := odd_conj ha hb2 hk
     have hx : g⁻¹ * (a * b) ^ k * a * (g⁻¹ * (a * b) ^ k)⁻¹ = v := by
       calc g⁻¹ * (a * b) ^ k * a * (g⁻¹ * (a * b) ^ k)⁻¹
           = g⁻¹ * ((a * b) ^ k * a * ((a * b) ^ k)⁻¹) * g := by group
@@ -223,7 +203,7 @@ theorem burnsideF42g_conj_va_mem {X : Subgroup G} {a v : G} (haX : a ∈ X)
           calc b * (a * b) ^ (2 * p + 1)
               = g * (g⁻¹ * (b * (a * b) ^ (2 * p + 1)) * g) * g⁻¹ := by group
             _ = g * a * g⁻¹ := by rw [hka]
-        have hbi : b⁻¹ = b := burnsideF42g_inv_self hb2
+        have hbi : b⁻¹ = b := inv_eq_of_sq hb2
         calc (a * b) ^ (2 * p + 1) = b⁻¹ * (b * (a * b) ^ (2 * p + 1)) := by group
           _ = b * (g * a * g⁻¹) := by rw [e1, hbi]
           _ = g * (v * a) * g⁻¹ := by rw [hbdef]; group

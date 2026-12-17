@@ -1,14 +1,17 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKR2.Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n.Tim78
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_eq_self_iff card_conjSubgroup
-  exists_mul_of_mem_sup le_normalizer_of_comm mem_normalizer_sup)
+open CFSG.RankThree.GF2n (conjSubgroup_mul)
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 
 variable {G : Type} [Group G]
@@ -43,7 +46,7 @@ theorem inf_eq_bot {A A' : Subgroup G} (hA : IsSig B A) (hA' : IsSig B A') (hne 
   obtain ⟨e, rfl⟩ := hA
   obtain ⟨e', rfl⟩ := hA'
   by_contra hbot
-  exact hne (conjSubgroup_eq_of_inf_ne_bot h.isTI_B0 hbot)
+  exact hne (RankThree.GF2n.Tim77.conjSubgroup_eq_of_inf_ne_bot h.isTI_B0 hbot)
 
 end Facts
 
@@ -103,37 +106,6 @@ theorem cover_of_five {L : Subgroup G} (hL : Nat.card ↥L = 16) {T : Finset (Su
   have h1 := Finset.card_le_card hsub
   rw [h16, hS, hL] at h1
   omega
-
-omit [Finite G] in
-theorem card_sup_of_commute {X Y : Subgroup G} (hcomm : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a)
-    (hXY : X ⊓ Y = ⊥) : Nat.card ↥(X ⊔ Y) = Nat.card ↥X * Nat.card ↥Y := by
-  have hYX : Y ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => (hcomm y hy x hx).symm
-  let f : ↥X × ↥Y → ↥(X ⊔ Y) := fun p =>
-    ⟨(p.1 : G) * p.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2)
-      (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨u, v⟩ ⟨u', v'⟩ hh
-      have h' : (u : G) * v = u' * v' := congrArg Subtype.val hh
-      have hw : (u' : G)⁻¹ * u ∈ X ⊓ Y := by
-        refine Subgroup.mem_inf.mpr ⟨X.mul_mem (X.inv_mem u'.2) u.2, ?_⟩
-        rw [show (u' : G)⁻¹ * u = v' * (v : G)⁻¹ by
-          calc (u' : G)⁻¹ * u = (u' : G)⁻¹ * (u * v) * (v : G)⁻¹ := by group
-            _ = (u' : G)⁻¹ * (u' * v') * (v : G)⁻¹ := by rw [h']
-            _ = v' * (v : G)⁻¹ := by group]
-        exact Y.mul_mem v'.2 (Y.inv_mem v.2)
-      rw [hXY, Subgroup.mem_bot, inv_mul_eq_one] at hw
-      have hv : (v : G) = v' := by
-        calc (v : G) = (u : G)⁻¹ * (u * v) := by group
-          _ = (u : G)⁻¹ * (u' * v') := by rw [h']
-          _ = v' := by rw [← hw]; group
-      exact Prod.ext (Subtype.ext hw.symm) (Subtype.ext hv)
-    · rintro ⟨n, hn⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hYX hn
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
 section NoCert
 
@@ -219,10 +191,10 @@ theorem sigCover_of_torus {F F' F'' K : Subgroup G} (hF : IsSig B F) (hF' : IsSi
   have hF''F : F'' ⊓ F = ⊥ := IsSig.inf_eq_bot h hF'' hF h1
   have hF''F' : F'' ⊓ F' = ⊥ := IsSig.inf_eq_bot h hF'' hF' h2
   have hL : Nat.card ↥(F ⊔ F') = 16 := by
-    rw [card_sup_of_commute hcomm hFF', IsSig.card h hF, IsSig.card h hF']
-  have hKFn : K ≤ Subgroup.normalizer (F : Set G) := le_normalizer_of_comm hKF
+    rw [card_sup_eq_mul hcomm hFF', IsSig.card h hF, IsSig.card h hF']
+  have hKFn : K ≤ Subgroup.normalizer (F : Set G) := shift_le_normalizer_of_comm hKF
   have hKL : ∀ k ∈ K, conjSubgroup k (F ⊔ F') = F ⊔ F' := fun k hk =>
-    conjSubgroup_eq_self_iff.mpr (mem_normalizer_sup (hKFn hk) (hKF' hk))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_sup' (hKFn hk) (hKF' hk))
   have hconjle : ∀ k ∈ K, conjSubgroup k F'' ≤ F ⊔ F' := by
     intro k hk
     rw [← hKL k hk]
@@ -238,8 +210,8 @@ theorem sigCover_of_torus {F F' F'' K : Subgroup G} (hF : IsSig B F) (hF' : IsSi
     obtain ⟨⟨w, hw⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hF''ne
     have hw1' : w ≠ 1 := fun e => hw1 (Subtype.ext e)
     have hF'F : F' ≤ Subgroup.normalizer (F : Set G) :=
-      le_normalizer_of_comm fun x hx y hy => (hcomm y hy x hx).symm
-    obtain ⟨u, hu, u', hu', rfl⟩ := exists_mul_of_mem_sup hF'F (hle hw)
+      shift_le_normalizer_of_comm fun x hx y hy => (hcomm y hy x hx).symm
+    obtain ⟨u, hu, u', hu', rfl⟩ := exists_mul_of_sup hF'F (hle hw)
     have hu'1 : u' ≠ 1 := by
       intro e
       apply hw1'
@@ -283,7 +255,7 @@ theorem sigCover_of_torus {F F' F'' K : Subgroup G} (hF : IsSig B F) (hF' : IsSi
     have : F'' = conjSubgroup (k : G)⁻¹ F := by
       rw [← hk, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
     rw [this]
-    exact conjSubgroup_eq_self_iff.mpr (hKFn (K.inv_mem k.2))
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hKFn (K.inv_mem k.2))
   have hF'Tk : F' ∉ Tk := by
     intro hmem
     obtain ⟨k, -, hk⟩ := Finset.mem_image.mp hmem
@@ -291,7 +263,7 @@ theorem sigCover_of_torus {F F' F'' K : Subgroup G} (hF : IsSig B F) (hF' : IsSi
     have : F'' = conjSubgroup (k : G)⁻¹ F' := by
       rw [← hk, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
     rw [this]
-    exact conjSubgroup_eq_self_iff.mpr (hKF' (K.inv_mem k.2))
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hKF' (K.inv_mem k.2))
   let T : Finset (Subgroup G) := insert F (insert F' Tk)
   have hFT : F ∉ insert F' Tk := by
     rw [Finset.mem_insert, not_or]
@@ -343,8 +315,8 @@ theorem sigCover_of_witness_of_torus {e e' w : G}
       (Pair.conj_B0_le_U h e ha)).symm
   have hKF' : K ≤ Subgroup.normalizer (conjSubgroup e' (omegaOneSub B) : Set G) := by
     intro k hk
-    rw [← conjSubgroup_eq_self_iff]
-    have hk' := conjSubgroup_eq_self_iff.mpr (hKV hk)
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    have hk' := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hKV hk)
     rw [← Pair.omegaOne_conj_U h e', ← omegaOneSub_conj (Pair.comm_conj_U h e'), hk']
   refine sigCover_of_torus h ⟨e, rfl⟩ ⟨e', rfl⟩ hF'' hne hcomm hle h1 h2 hK3 hKF hKF' ?_
   intro k hk hk1 b hb hkb

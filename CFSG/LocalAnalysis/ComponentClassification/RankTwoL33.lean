@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL33Gamma
 public import CFSG.GH74.E2.BlackBoxesStd
-public import CFSG.LocalAnalysis.ComponentClassification.AS76bBasic
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -121,27 +122,6 @@ theorem not_mem_of_odd {S : Subgroup G} [Finite G] (hS : Odd (Nat.card S)) {t : 
 theorem conjugate_eq_rightConjugate (S : Subgroup G) (g : G) :
     conjugate S g = rightConjugate S g := rfl
 
-theorem centralizer_conjugate (A : Subgroup G) (k : G) :
-    centralizer (conjugate A k : Set G) = conjugate (centralizer (A : Set G)) k := by
-  ext x
-  rw [conjugate_eq_rightConjugate, conjugate_eq_rightConjugate, mem_rightConjugate_iff,
-    mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h a ha
-    have hmem : k⁻¹ * a * k ∈ (rightConjugate A k : Set G) := by
-      rw [SetLike.mem_coe, mem_rightConjugate_iff]
-      simpa [mul_assoc] using ha
-    have := h _ hmem
-    calc a * (k * x * k⁻¹) = k * ((k⁻¹ * a * k) * x) * k⁻¹ := by group
-      _ = k * (x * (k⁻¹ * a * k)) * k⁻¹ := by rw [this]
-      _ = k * x * k⁻¹ * a := by group
-  · intro h y hy
-    rw [SetLike.mem_coe, mem_rightConjugate_iff] at hy
-    have := h _ hy
-    calc y * x = k⁻¹ * ((k * y * k⁻¹) * (k * x * k⁻¹)) * k := by group
-      _ = k⁻¹ * ((k * x * k⁻¹) * (k * y * k⁻¹)) * k := by rw [this]
-      _ = x * y := by group
-
 theorem false_of_conjugate [Finite G] {A : Subgroup G} (hstd : CFSG.IsStandardSubgroup A)
     (hshape : ShapeL33 ↥A) {k : G} (hk : k ∉ normalizer (A : Set G)) {u v : G}
     (hu2 : orderOf u = 2) (hv2 : orderOf v = 2) (huv : u ≠ v) (hcomm : u * v = v * u)
@@ -153,7 +133,7 @@ theorem false_of_conjugate [Finite G] {A : Subgroup G} (hstd : CFSG.IsStandardSu
   set X := conjugate A k with hXdef
   have eX : ↥A ≃* ↥X := A.equivMapOfInjective (MulAut.conj k⁻¹).toMonoidHom
     (MulAut.conj k⁻¹).injective
-  have hX : ShapeL33 ↥X := lieModel_of_mulEquiv eX hshape
+  have hX : ShapeL33 ↥X := Blueprint.LieModel.of_mulEquiv eX hshape
   obtain ⟨hXsimple, -⟩ := shapeL33_simple hX
   have hkC : k ∉ normalizer (C : Set G) := by rwa [hnorm]
   have hodd : Odd (Nat.card ↥(C ⊓ conjugate C k)) := htight k hkC
@@ -171,7 +151,7 @@ theorem false_of_conjugate [Finite G] {A : Subgroup G} (hstd : CFSG.IsStandardSu
       one_mul]
   have hfaith : ∀ t : G, t ∈ C → orderOf t = 2 → t ∉ centralizer (X : Set G) := by
     intro t htC ht2 htX
-    rw [hXdef, centralizer_conjugate] at htX
+    rw [hXdef, GF2Type.CenterFour.cj_centralizer_sub] at htX
     exact not_mem_of_odd hodd ht2 ⟨htC, htX⟩
   have hCN : ∀ t : G, t ∈ C → orderOf t = 2 →
       X ⊓ centralizer ({t} : Set G) ≤ normalizer (C : Set G) := fun t htC ht2 y hy =>
@@ -316,7 +296,7 @@ theorem aschbacherStandardL33_of (h33 : AS76b.Lemma33Three) :
       obtain ⟨j, hj⟩ := hNodd
       omega
   have hrank : 1 < Open.pRank 2 (centralizer (A : Set G)) := by
-    rw [← AS76b.pRank_type_eq_open]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     set uC : centralizer (A : Set G) := ⟨u, huC⟩
     set vC : centralizer (A : Set G) := ⟨v, hvC⟩
     have huC2 : uC ^ 2 = 1 := Subtype.ext (by simpa [uC] using hsq hu2)

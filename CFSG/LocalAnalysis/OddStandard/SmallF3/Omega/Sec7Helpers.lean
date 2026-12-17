@@ -35,7 +35,7 @@ theorem Sec7Ctx.cent_le_normalizer [Finite G] (h36 : Asc82Lemma36) {t : G} {L S 
     {z : G} (h : Sec7Ctx G t L S z) :
     ∀ c ∈ centralizer ({t} : Set G), c ∈ normalizer (L : Set G) := by
   intro c hc
-  exact mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 h.toSec3SettingLB c hc)
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 h.toSec3SettingLB c hc)
 
 theorem Sec7Ctx.t_mem_S [Finite G] {t : G} {L S : Subgroup G} {z : G} (h : Sec7Ctx G t L S z) :
     t ∈ S := by

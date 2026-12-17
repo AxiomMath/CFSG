@@ -5,6 +5,7 @@ public import CFSG.Quasithin.MS93.S5Q2X
 public import CFSG.Quasithin.MS93.S33SpS5
 public import CFSG.Quasithin.MS93.S5BAux
 public import CFSG.Quasithin.MS93.S5BBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,13 +66,13 @@ theorem commute_iff_of_isHatTriple (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 
   have hcr := ms22_iii _ hyp hb0 h.centHyp hc
   have hadj := adj_geo_one_of_isCritical _ hb0 hcr
   obtain ⟨hs₁, hs₂, hs₃, -⟩ := ht
-  have hZ := S5B.zm_eq_zh_sup_uSub h (isMVtx_baseA _) hadj
+  have hZ := S5B.zm_eq_zh_sup_uSub h (PU.isMVtx_baseA _) hadj
   have hεst : Qv _ (geo _ (baseA (puAmalgam h.le)) μ 1) ≤ stab _ (baseA (puAmalgam h.le)) :=
     qv_le_stab_of_adj _ hadj.symm
   have hn' : ZH _ (geo _ (baseA (puAmalgam h.le)) μ 1) ≤
       Subgroup.normalizer (S5.uSub h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    ((PU.omegaOneCenterOf_le _).trans hεst).trans
-      (le_normalizer_commutator (stab_le_normalizer_zm _ _)
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hεst).trans
+      (CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
         (stab_le_normalizer_puTrans h.le hLn _))
   have hz' : z ∈ ((ZH _ (geo _ (baseA (puAmalgam h.le)) μ 1) : Set (puAmalgam h.le).Universal) *
       (S5.uSub h.le L (baseA _) : Set (puAmalgam h.le).Universal)) := by
@@ -79,7 +80,7 @@ theorem commute_iff_of_isHatTriple (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 
     exact hz
   obtain ⟨w, hw, u, hu, rfl⟩ := hz'
   have hwc : ∀ s ∈ Qv _ (geo _ (baseA (puAmalgam h.le)) μ 1), s * w = w * s := fun s hs =>
-    Subgroup.mem_centralizer_iff.1 ((PU.omegaOneCenterOf_le_centerOf _ hw).2) s hs
+    Subgroup.mem_centralizer_iff.1 ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw).2) s hs
   have hred : ∀ s ∈ Qv _ (geo _ (baseA (puAmalgam h.le)) μ 1),
       (s * (w * u) = w * u * s ↔ s * u = u * s) := fun s hs => by
     rw [← mul_assoc, hwc s hs, mul_assoc, mul_assoc]
@@ -144,7 +145,7 @@ theorem not_mem_commutator_of_pair (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 
     intro hO
     apply hyt
     have hyQ : (puAmalgam h.le).ofA y₀ ∈ Qv _ (baseA (puAmalgam h.le)) := by
-      rw [S5B.qv_baseA_eq h]
+      rw [S5.qv_baseA_eq h]
       exact ⟨y₀, Subgroup.mem_subgroupOf.2 hO, rfl⟩
     have hle : Subgroup.closure ({t, t'} : Set (puAmalgam h.le).Universal) ⊔ Qv _ α' ≤
         Subgroup.centralizer ({(puAmalgam h.le).ofA y₀} : Set _) := by
@@ -152,7 +153,7 @@ theorem not_mem_commutator_of_pair (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 
       refine sup_le (fun x hx => ?_) (fun x hx => ?_)
       · exact Subgroup.mem_centralizer_singleton_iff.2
           ((Subgroup.mem_centralizer_iff.1
-            (zm_le_centralizer_qv _ hyp (isMVtx_baseA _) hx) _ hyQ).symm)
+            (zm_le_centralizer_qv _ hyp (PU.isMVtx_baseA _) hx) _ hyQ).symm)
       · exact Subgroup.mem_centralizer_singleton_iff.2
           (Subgroup.mem_centralizer_iff.1 (zm_le_centralizer_qv _ hyp hα' hy) x hx)
     have htc := hle (Subgroup.mem_sup_left (Subgroup.subset_closure (Set.mem_insert t _)))

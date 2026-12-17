@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153XLoc
 import CFSG.Quasithin.EmptyFaithful.S153WJ
 public import CFSG.Quasithin.EmptyFaithful.S153WRes
+import CFSG.Shared.Quasithin.EmptyFaithful.S153XLoc
 
 public section
 
@@ -14,15 +15,6 @@ open scoped commutatorElement
 namespace ExE
 
 open CFSG.QuasithinUnique.AppCS2W CFSG.QuasithinUnique.AppCS2 CFSG.QuasithinUnique.AppC
-
-theorem esub_le_blockU {G : Type} [Group G] {K Iz : Subgroup G}
-    (hKN : K ≤ Subgroup.normalizer (blockU K : Set G)) : Esub K Iz ≤ blockU K := by
-  refine Subgroup.commutator_le.2 fun u hu k hk => ?_
-  have h1 : k * u⁻¹ * k⁻¹ ∈ blockU K :=
-    (Subgroup.mem_normalizer_iff.1 (hKN hk.1) u⁻¹).1 (inv_mem hu)
-  have e : ⁅u, k⁆ = u * (k * u⁻¹ * k⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact mul_mem hu h1
 
 theorem card_cent_V₁ {G : Type} [Group G] [Finite G] {H S L : Subgroup G} {t x : G}
     (X : WTwo H S L t x) :
@@ -77,7 +69,7 @@ theorem exists_e_of {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ T : Subgro
     (C : LocalCfg I S Iz K₁ K₂ T r z) (PG : PairGen I S Iz K₁ K₂ t z)
     (hE : 4 < Nat.card ↥(Esub K₁ Iz)) :
     ∃ e ∈ E0 K₁ K₂ Iz, r * e * r⁻¹ ∉ pCoreOf 2 I := by
-  obtain ⟨x, hxT, hxS, e, he, hne⟩ := ExE.exists_good_conj C (ExE.esub_le_blockU PG.K₁_N_U) hE
+  obtain ⟨x, hxT, hxS, e, he, hne⟩ := ExE.exists_good_conj C (Asm.esub_le_blockU PG.K₁_N_U) hE
   obtain ⟨e', he', heq⟩ := ExE.exists_conj_eq_of_mem_diff C.hrel C.hrT C.hrS hxT hxS
     (PG.S_le_Iz.trans PG.Iz_normalizes_E) (Subgroup.mem_sup_left he)
   refine ⟨e', he', ?_⟩

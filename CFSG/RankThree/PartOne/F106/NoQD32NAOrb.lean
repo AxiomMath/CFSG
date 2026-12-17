@@ -73,7 +73,7 @@ theorem qd32_fixed_point_free {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
   have hzc : ∀ g : QD32, z * f g = f g * z := fun g => by
     rw [hz, ← map_mul, ← map_mul, Subgroup.mem_center_iff.mp qd32Z_mem_center g]
   have hzz : ∀ x : V, z (z x) = x := fun x => by
-    have : f (qd32Z * qd32Z) = 1 := by rw [qd32_Z_mul_self, map_one]
+    have : f (qd32Z * qd32Z) = 1 := by rw [QD32Facts.qd32Z_mul_self, map_one]
     have h2 := congrArg (fun g : MulAut V => g x) this
     simpa [map_mul] using h2
   set W := invertedPart hcomm z with hW

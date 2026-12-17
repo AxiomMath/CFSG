@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3SClos
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC5
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate8A
+import CFSG.ClassicalInvolution.Asc77.AscT3CLate8AEng
 
 public section
 
@@ -165,7 +166,7 @@ theorem res20_7NoC3_of_hyp51 (hH : Res20_7Hyp51 p f) : Res20_7NoC3 p f := by
     have haS : a ∈ (S : Subgroup G) := ha.1.1
     have hp2 : IsPGroup 2 ↥(Subgroup.zpowers a) :=
       S.isPGroup.to_le (Subgroup.zpowers_le.mpr haS)
-    obtain ⟨n, hn2, hn1⟩ := late_exists_pow_invol hp2 ha1
+    obtain ⟨n, hn2, hn1⟩ := late_exists_pow_involE hp2 ha1
     have hnA : a ^ n ∈ centralizerModOdd (centralizerModOdd (S : Subgroup G) (K ⊔ K')) J :=
       Subgroup.pow_mem _ ha n
     have hcfg : AlphaCfg S K K' J z t (a ^ n) :=

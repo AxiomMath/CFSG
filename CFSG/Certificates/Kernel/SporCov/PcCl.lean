@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporCov.PcCl
 public import CFSG.Certificates.Kernel.SporCov.PCl
 public import CFSG.Certificates.Kernel.SporCov.CensusSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,26 +13,6 @@ open CFSG.KC.SporCov CFSG.StandardType.SporadicShape
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcSylow
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) : g ∈ Subgroup.normalizer (A : Set G) := by
-  set f : G →* G := (MulAut.conj g).toMonoidHom with hf
-  have hfx : ∀ x, f x = g * x * g⁻¹ := fun x => rfl
-  have hle : A.map f ≤ A := by
-    rintro _ ⟨x, hx, rfl⟩
-    rw [hfx]
-    exact h x hx
-  have hinj : Function.Injective f := (MulAut.conj g).injective
-  have heq : A.map f = A :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective hinj])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, e⟩ := hx
-  rw [hfx] at e
-  have hyx : y = x := by simpa using e
-  rwa [hyx] at hy
 
 theorem isPGroup_pcSub [Finite G] {p k : ℕ} (hp : p.Prime) (g : ℕ → G)
     (hpow : ∀ i < k, ∃ e : ℕ → ℕ, (∀ t ≤ i, e t = 0) ∧ g i ^ p = nfG g e k 0)
@@ -100,7 +81,7 @@ theorem isPGroup_pcSub [Finite G] {p k : ℕ} (hp : p.Prime) (g : ℕ → G)
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hn', one_zpow]
       refine hZ.to_sup_of_normal_right' hA ?_
       rw [Subgroup.zpowers_le]
-      refine mem_normalizer_of_conj fun x hx => ?_
+      refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
       refine Subgroup.closure_induction
         (p := fun x _ => q i * x * (q i)⁻¹ ∈ pcSub q (i.val + 1)) ?_ ?_ ?_ ?_ hx
       · rintro _ ⟨j, hj, rfl⟩

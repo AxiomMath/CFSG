@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKUnitary
 public import CFSG.LocalAnalysis.WeakClosure81.SevenCommI
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -27,7 +30,7 @@ theorem inf_pCoreOf_kSub_eq_inf_iSub {V H E : Subgroup G} (h : Hyp711 V H E) :
 
 theorem rk_add_one_le_of_lt {V A : Subgroup G} (hV : IsElemAbelian 2 V) (hA : A < V) :
     rk ↥A + 1 ≤ rk ↥V := by
-  have hVp : IsPGroup 2 V := isPGroup_two_of_isElemAbelian hV
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hAp : IsPGroup 2 A := hVp.to_le hA.le
   have h1 : Nat.card A = 2 ^ rk A := card_eq_two_pow_of_isPGroup hAp
   have h2 : Nat.card V = 2 ^ rk V := card_eq_two_pow_of_isPGroup hVp
@@ -36,27 +39,6 @@ theorem rk_add_one_le_of_lt {V A : Subgroup G} (hV : IsElemAbelian 2 V) (hA : A 
   have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 hlt
   omega
 
-omit [Finite G] in
-private theorem zpow_eq_one_or_self_of_mul_self_eq_one {x : G} (hx : x * x = 1) (n : ℤ) :
-    x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num,
-      zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num,
-      zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow, one_mul]
-
-
-theorem kSub_inf_centralizer_iSub_le_pCoreOf {V H E : Subgroup G} (h : Hyp711 V H E) :
-    kSub V H E ⊓ Subgroup.centralizer (iSub V H E : Set G) ≤ pCoreOf 2 (kSub V H E) := by
-  have h4 := seven_four h.elemAbelian h.ti h.abelian h.le h.normal h.omega_le
-  have hodd : CFSG.QuasithinUnique.oddCoreIn (kSub V H E) = ⊥ := h.oddCore
-  rwa [hodd, sup_bot_eq] at h4
 
 theorem commutator_iSub_zpowers_le_inf_iSub {V H E : Subgroup G} (h : Hyp711 V H E) {v : G}
     (hv : v ∈ V) : ⁅iSub V H E, Subgroup.zpowers v⁆ ≤ V ⊓ iSub V H E := by
@@ -64,7 +46,7 @@ theorem commutator_iSub_zpowers_le_inf_iSub {V H E : Subgroup G} (h : Hyp711 V H
   intro a ha w hw
   rw [Subgroup.mem_zpowers_iff] at hw
   obtain ⟨n, rfl⟩ := hw
-  rcases zpow_eq_one_or_self_of_mul_self_eq_one (elemAbelian_mul_self h.elemAbelian hv) n
+  rcases zpow_eq_one_or_eq (Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian hv) n
     with h1 | hv'
   · rw [h1]
     simp [commutatorElement_def]
@@ -93,8 +75,8 @@ theorem seven_thirteen_at {m n : ℕ} (hRank : UnitaryRootCommutatorRankAt m)
   have hHN : H ≤ Subgroup.normalizer (iSub V H E : Set G) :=
     le_normalizer_of_subgroupOf_normal hIleH (iSub_subgroupOf_normal h.le h.normal)
   have hKN : kSub V H E ≤ Subgroup.normalizer (iSub V H E : Set G) := hKH.trans hHN
-  have hcent := kSub_inf_centralizer_iSub_le_pCoreOf h
-  have hvv : v * v = 1 := elemAbelian_mul_self h.elemAbelian hvV
+  have hcent := centralizer_iSub_le_pCoreOf h
+  have hvv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian hvV
   have hrank := hRank G (kSub V H E) (iSub V H E) n hIab hKN hcent X φ hφ hX
     ⟨v, hvK⟩ hvv (hroot ⟨v, hvK⟩ hvV hvJ)
   have hle := commutator_iSub_zpowers_le_inf_iSub h hvV

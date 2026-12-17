@@ -15,8 +15,6 @@ import CFSG.LieType.ChevTwo.OppositeFixedExcReeModel
 import CFSG.LieType.SeitzGeneration.ExcPlaneModel
 import CFSG.LieType.Ree.ReeGenericPerfect
 import CFSG.LieType.Ree.LargeReeInvolutionCentralizersRankOne
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -79,26 +77,16 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2012
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate5133
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000
@@ -110,6 +98,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bDesc
 import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Holds
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxSymplectic
 import CFSG.RankThree.PartOne.CTP.StdSub
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -163,9 +153,9 @@ theorem exists_reeF4_data {S : Type} [Group S] [Finite S]
   have : CharP K ReeTag.F4.prime := hcharK
   let e : S ≃* ↥(ReeTag.F4.reeGamma K m) := eS.trans eK
   have : IsSimpleGroup ↥(ReeTag.F4.reeGamma K m) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hm1 hKcard
+    StandardType.gff_isSimpleGroup_reeGamma hm1 hKcard
   have hΓ : ∃ a b : ↥(ReeTag.F4.reeGamma K m), a * b ≠ b * a :=
-    CFSG.LieType.Ree.LargeReeInvolution.exists_mul_ne_mul_of_commutator_eq_top
+    exists_mul_ne_of_perfect
       (ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hm1 hKcard)
   refine ⟨m, hv, e.isSimpleGroup, ?_, ⟨eS⟩⟩
   obtain ⟨a, b, hab⟩ := hΓ
@@ -182,7 +172,7 @@ theorem reeF4Diag_holds : SimpleDiagModel (CharTwoOf isReeF4Idx) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hcomm.symm
   have hSqS : CFSG.Open.IsQuasisimple S :=
-    CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc
   have hdvd : p ∣ Nat.card S := hm ▸ orderOf_dvd_natCard x
   have hchevS : IsChevSimple 2 S := by
     obtain ⟨i, hi, ⟨e⟩⟩ := hcat
@@ -213,7 +203,7 @@ theorem reeF4Diag_holds : SimpleDiagModel (CharTwoOf isReeF4Idx) := by
           (by rw [Subgroup.card_top]; exact hdvd)
       obtain ⟨eTop⟩ :=
         CFSG.LocalAnalysis.GLTheoremA.KDSpor.nonempty_pSimple_top_equiv hp hnc hIself
-      exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr eTop.symm hchevS
+      exact I141F.isChevSimple_congr' eTop.symm hchevS
     have hxN : x ∈ Subgroup.normalizer ((⊤ : Subgroup S) : Set S) :=
       Subgroup.mem_normalizer_iff.mpr fun _ => Iff.rfl
     have hcompTop : GLAPComponent p ((⊤ : Subgroup S) ⊓

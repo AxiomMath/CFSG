@@ -84,7 +84,7 @@ theorem frameW_smul_foldr (l : List (Fin 7)) (v : Fin Tag.E7.rank → ℤ) :
   | nil => simp
   | cons a l ih =>
     rw [List.map_cons, List.prod_cons, mul_smul, ih, List.foldr_cons,
-      rootReflection_smul_SL (τ := Tag.E7) (fun γ hγ => iform_self_of_isRoot_E7' hγ)
+      rootReflection_smul_SL (τ := Tag.E7) (fun γ hγ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hγ)
         (e7Frame_isRoot a)]
 
 theorem frameW_fold_single : ∀ k : Fin Tag.E7.rank,
@@ -124,9 +124,9 @@ theorem familyGroup_frameFamily_le_frameSpan {L : Type} [Field L] [IsAlgClosed L
   have hrange : ∀ j : Fin 7, (rootSL2 Tag.E7 L (frameE7Root j)).range ≤ frameSpan L := fun j =>
     le_iSup (fun k : Fin 7 => (rootSL2 Tag.E7 L (frameE7Root k)).range) j
   obtain ⟨i, rfl | rfl⟩ := eq_frame_of_mem_familyKernel h2 hα
-  · exact (le_sup_left.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_left.trans (ComponentClassification.ExcSelector.range_rootSL2_eq (K := L)
       (e7Frame_isRoot i)).symm.le).trans (hrange i)
-  · exact (le_sup_right.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_right.trans (ComponentClassification.ExcSelector.range_rootSL2_eq (K := L)
       (e7Frame_isRoot i)).symm.le).trans (hrange i)
 
 theorem canonicalRep_mem_familyGroup_of_closure_gen {L : Type} [Field L] {ι : Type}
@@ -165,11 +165,11 @@ theorem canonicalRep_mem_familyGroup_of_closure_gen {L : Type} [Field L] {ι : T
     have hn := canonicalRep_rootReflection_mem (τ := Tag.E7) (K := L) hα.1
     have hneg : -α ∈ familyKernel (τ := Tag.E7) a :=
       ⟨IsRoot.neg hα.1, fun i => by
-        rw [CFSG.RankThree.Chevalley.rootChar_neg_eq_inv, hα.2 i, inv_one]⟩
+        rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2 i, inv_one]⟩
     have hsub : rootSubgroup Tag.E7 L α ⊔ rootSubgroup Tag.E7 L (-α) ≤
         familyGroup (τ := Tag.E7) (K := L) a :=
-      sup_le ((rootSubgroup_le_rootSpan (τ := Tag.E7) (K := L) hα).trans le_sup_right)
-        ((rootSubgroup_le_rootSpan (τ := Tag.E7) (K := L) hneg).trans le_sup_right)
+      sup_le ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.E7) (K := L) hα).trans le_sup_right)
+        ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.E7) (K := L) hneg).trans le_sup_right)
     exact (sup_le le_sup_left hsub) hn
   exact (Subgroup.closure_le R).2 (fun r hr => hgen r hr) hy
 

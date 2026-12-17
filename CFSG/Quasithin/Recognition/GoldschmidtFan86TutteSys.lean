@@ -31,3 +31,12 @@ structure IsTutteSys (s : ℕ) (r l ξ : H) (Hs : ℕ → Subgroup H) : Prop whe
     IsTutteSys s r l ξ Hs → s ≤ 5
 
 end CFSG.Quasithin.Fan86.Tutte
+
+end
+
+namespace CFSG.Quasithin.Fan86.Tutte.Xvii
+variable {H : Type*} [Group H] (r : H) (l : H)
+
+public theorem tx_zero : tx r l 0 = 1 := by simp [tx]
+
+end CFSG.Quasithin.Fan86.Tutte.Xvii

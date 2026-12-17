@@ -13,24 +13,6 @@ open scoped commutatorElement
 
 variable {S : Type} [Group S]
 
-theorem eq_one_or_eq_of_card_two [Finite S] {U : Subgroup S} (hU : Nat.card U = 2) {u : S}
-    (hu : u ∈ U) (hu1 : u ≠ 1) : ∀ x ∈ U, x = 1 ∨ x = u := by
-  classical
-  intro x hx
-  by_contra hne
-  push Not at hne
-  have h3 := finset_card_le_subgroup ({1, u, x} : Finset S) U (by
-    intro y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    rcases hy with rfl | rfl | rfl
-    · exact U.one_mem
-    · exact hu
-    · exact hx)
-  have h4 : ({1, u, x} : Finset S).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨1, u, x, hu1.symm, hne.1.symm, hne.2.symm, rfl⟩
-  omega
-
 theorem noE32_of_normal [Finite S] (hS : IsPGroup 2 S) {A : Subgroup S}
     (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hA2 : ∀ a ∈ A, a ^ 2 = 1)
     (hA8 : Nat.card A = 8) (hCA : Subgroup.centralizer (A : Set S) = A) (hAn : A.Normal) :

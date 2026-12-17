@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.C1GNDefs
 import CFSG.Quasithin.Background.G2SL2
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,11 +15,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-private theorem charP_two_of_card_pow_nl2 {F : Type*} [Field F] [Fintype F] {n : ℕ}
-    (h : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow h
 
 private theorem eq_top_of_isPGroup_quotient_nl2 {X : Subgroup G} (hX : twoResidual X = X)
     {N : Subgroup X} [hN : N.Normal] (h2 : IsPGroup 2 (X ⧸ N)) : N = ⊤ := by
@@ -73,7 +70,7 @@ theorem IsNatL2Section.le_or_forall_exists_mul {K C W₁ W₀ U : Subgroup G} {n
     let v : W₁ := ⟨(k : G) * (u : G) * (k : G)⁻¹, hUW₁ hconj⟩
     have hβv : β v = SL2Model.natAct (α k) (β u) := by
       have hv := hβeq k u v rfl
-      rw [SL2Model.natAct_apply, SL2Model.smul_eq_mulVec', ← hv]
+      rw [SL2Model.natAct_apply, slTwoAct_def, ← hv]
       exact ofAdd_toAdd (β v)
     exact ⟨v, hconj, hβv⟩
   rcases @SL2Model.natAct_irreducible_comm F (inferInstance) (Finite.of_fintype F)

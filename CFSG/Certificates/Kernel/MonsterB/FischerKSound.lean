@@ -99,12 +99,6 @@ theorem allIdx_iff (p : Nat → Nat → Bool) : ∀ (L : List Nat) (i : Nat),
         rw [e]
         exact this
 
-theorem all_range_congr {n : Nat} {p q : Nat → Bool} (h : ∀ i < n, p i = q i) :
-    (List.range n).all p = (List.range n).all q := by
-  apply Bool.eq_iff_iff.2
-  rw [List.all_eq_true, List.all_eq_true]
-  exact forall₂_congr fun i hi => by rw [h i (List.mem_range.1 hi)]
-
 theorem range_all_eq_allIdx (p : Nat → Nat → Bool) (L : List Nat) :
     ((List.range L.length).all fun q => p q L.toArray[q]!) = allIdx p L 0 := by
   apply Bool.eq_iff_iff.2

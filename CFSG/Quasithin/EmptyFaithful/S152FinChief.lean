@@ -60,11 +60,11 @@ theorem commutator_pCoreOf_le {H U L N : Subgroup G} [Finite G] (hU : IsElemAbel
     intro x
     constructor
     · intro hx
-      have hc := F7.isElemAbelian_comm hU (hNU hn) (hNU (hLN hx))
+      have hc := StandardType.a8nr_comm_of_mem hU (hNU hn) (hNU (hLN hx))
       have : n * x * n⁻¹ = x := by rw [hc]; group
       rw [this]; exact hx
     · intro hx
-      have hc := F7.isElemAbelian_comm hU (hNU (N.inv_mem hn)) (hNU (hLN hx))
+      have hc := StandardType.a8nr_comm_of_mem hU (hNU (N.inv_mem hn)) (hNU (hLN hx))
       have : x = n * x * n⁻¹ := by
         calc x = (n⁻¹ * (n * x * n⁻¹)) * n := by group
           _ = ((n * x * n⁻¹) * n⁻¹) * n := by rw [hc]
@@ -72,7 +72,7 @@ theorem commutator_pCoreOf_le {H U L N : Subgroup G} [Finite G] (hU : IsElemAbel
       rw [this]; exact hx
   refine commutator_le_of_irreducible (X := H) (W := N) (W₁ := L) (P := pCoreOf 2 H)
     (pCoreOf_isPGroup 2 H) (pCoreOf_le 2 H) hNN hLL (le_normalizer_pCoreOf 2 H) hLN
-    ((F7.isPGroup_of_isElemAbelian hU).to_le hNU) hNL ?_
+    ((G92.isPGroup_two_of_elem hU).to_le hNU) hNL ?_
   intro K hLK hKN hHK
   refine hs.2.2.2 K ⟨hKN.trans hNU, fun g hg x hx => ?_⟩ hLK hKN
   exact (Subgroup.mem_normalizer_iff.mp (hHK hg) x).mp hx
@@ -158,7 +158,7 @@ theorem relIndex_fixMod_le_centralizer [Finite G] :
 
 @[expose] def fixU (H U L N X : Subgroup G) (hU : IsElemAbelian 2 U) (hs : IsChiefStep H U L N) :
     Subgroup G :=
-  fixMod X L N (fun _ ha _ hb => F7.isElemAbelian_comm hU (hs.1.1 ha) (hs.1.1 hb)) hs.2.2.1.le
+  fixMod X L N (fun _ ha _ hb => StandardType.a8nr_comm_of_mem hU (hs.1.1 ha) (hs.1.1 hb)) hs.2.2.1.le
 
 theorem relIndex_centralizer_ge_sixteen [Finite G] {H U X L₁ N₁ L₂ N₂ : Subgroup G}
     (hU : IsElemAbelian 2 U) (hX : X ≤ H)
@@ -169,14 +169,14 @@ theorem relIndex_centralizer_ge_sixteen [Finite G] {H U X L₁ N₁ L₂ N₂ : 
   have hXL₂ : X ≤ Subgroup.normalizer (L₂ : Set G) :=
     hX.trans (le_normalizer_of_isNormalIn hs₂.2.1)
   have hC2 := relIndex_chain_aux (C := Subgroup.centralizer (X : Set G))
-    (le_fixMod (hab := fun _ ha _ hb => F7.isElemAbelian_comm hU (hs₂.1.1 ha) (hs₂.1.1 hb))
+    (le_fixMod (hab := fun _ ha _ hb => StandardType.a8nr_comm_of_mem hU (hs₂.1.1 ha) (hs₂.1.1 hb))
       (hLN := hs₂.2.2.1.le) hXL₂)
-    (fixMod_le (hab := fun _ ha _ hb => F7.isElemAbelian_comm hU (hs₂.1.1 ha) (hs₂.1.1 hb))
+    (fixMod_le (hab := fun _ ha _ hb => StandardType.a8nr_comm_of_mem hU (hs₂.1.1 ha) (hs₂.1.1 hb))
       (hLN := hs₂.2.2.1.le))
-    (inf_centralizer_le_fixMod (hab := fun _ ha _ hb => F7.isElemAbelian_comm hU (hs₂.1.1 ha) (hs₂.1.1 hb))
+    (inf_centralizer_le_fixMod (hab := fun _ ha _ hb => StandardType.a8nr_comm_of_mem hU (hs₂.1.1 ha) (hs₂.1.1 hb))
       (hLN := hs₂.2.2.1.le))
   have hC1 := relIndex_fixMod_le_centralizer (X := X) (L := L₁) (N := N₁)
-    (hab := fun _ ha _ hb => F7.isElemAbelian_comm hU (hs₁.1.1 ha) (hs₁.1.1 hb))
+    (hab := fun _ ha _ hb => StandardType.a8nr_comm_of_mem hU (hs₁.1.1 ha) (hs₁.1.1 hb))
     (hLN := hs₁.2.2.1.le)
   have hm1 : (Subgroup.centralizer (X : Set G)).relIndex N₁ ≤
       (Subgroup.centralizer (X : Set G)).relIndex L₂ :=

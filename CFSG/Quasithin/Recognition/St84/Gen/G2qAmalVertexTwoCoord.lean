@@ -7,6 +7,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalModule
 import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalSchur
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
 import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalSquare
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -64,22 +65,6 @@ private theorem quot_mul_comm (hQ2 : ∀ x ∈ Q, x ^ 2 ∈ Z) [(Z.subgroupOf Q)
   calc a * b = a * (a * b * (a * b)) * b := by rw [hU2, mul_one]
     _ = (a * a) * b * a * (b * b) := by group
     _ = b * a := by rw [hU2, hU2, one_mul, mul_one]
-
-private theorem commutator_mem_of_sq (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
-    (hQ2 : ∀ x ∈ Q, x ^ 2 ∈ Z) {x y : G} (hx : x ∈ Q) (hy : y ∈ Q) :
-    x * y * x⁻¹ * y⁻¹ ∈ Z := by
-  have := normal_subgroupOf_of_central hZc
-  have h := quot_mul_comm hQ2 (QuotientGroup.mk (⟨x, hx⟩ : ↥Q))
-    (QuotientGroup.mk (⟨y, hy⟩ : ↥Q))
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf] at h
-  have e : x * y * x⁻¹ * y⁻¹ = (y * x) * ((x * y)⁻¹ * (y * x))⁻¹ * (y * x)⁻¹ := by group
-  rw [e]
-  have hc := Z.inv_mem h
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hc
-  have hyx : y * x ∈ Q := Q.mul_mem hy hx
-  rw [← hZc _ hc _ hyx, mul_inv_cancel_right]
-  exact hc
 
 variable [(Z.subgroupOf Q).Normal]
 
@@ -441,22 +426,6 @@ section Square
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {L Q Z : Subgroup G}
 
-private theorem commutator_mul_central_left (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
-    {a b z : G} (hz : z ∈ Z) (hb : b ∈ Q) :
-    (a * z) * b * (a * z)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h := hZc z hz b hb
-  calc (a * z) * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutator_mul_central_right (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
-    {a b z : G} (hz : z ∈ Z) (ha : a ∈ Q) :
-    a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h := hZc z hz a⁻¹ (Q.inv_mem ha)
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem exists_sq_radCoord (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
     (hQ2 : ∀ x ∈ Q, x ^ 2 ∈ Z) (hZcen : ∀ x ∈ Q, (∀ y ∈ Q, x * y = y * x) → x ∈ Z)
     (hLQ : ∀ ℓ ∈ L, ∀ u ∈ Q, ℓ * u * ℓ⁻¹ ∈ Q)
@@ -522,11 +491,11 @@ theorem exists_sq_radCoord (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
         = (u * ((u : G)⁻¹ * u')) * y' * (u * ((u : G)⁻¹ * u'))⁻¹ * (y' : G)⁻¹ := by
           rw [← e1]
       _ = u * y' * (u : G)⁻¹ * (y' : G)⁻¹ :=
-          commutator_mul_central_left hZc (hdiff u u' hu) y'.2
+          commutator_mul_central_left' hZc (hdiff u u' hu) y'.2
       _ = u * (y * ((y : G)⁻¹ * y')) * (u : G)⁻¹ * (y * ((y : G)⁻¹ * y'))⁻¹ := by
           rw [← e2]
       _ = u * y * (u : G)⁻¹ * (y : G)⁻¹ :=
-          commutator_mul_central_right hZc (hdiff y y' hy) u.2
+          commutator_mul_central_right' hZc (hdiff y y' hy) u.2
   let s : (Fin 3 → F) → (Fin 2 → F) := fun w =>
     Multiplicative.toAdd (δ ⟨((pre w : ↥Q) : G) ^ 2, hQ2 _ (pre w).2⟩)
   let P : (Fin 3 → F) → (Fin 3 → F) → (Fin 2 → F) := fun v w =>

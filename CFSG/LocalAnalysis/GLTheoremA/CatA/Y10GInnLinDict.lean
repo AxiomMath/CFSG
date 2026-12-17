@@ -98,12 +98,6 @@ theorem not_isSimpleGroup_of_card_eq_six {Q : Type*} [Group Q] (hQ : Nat.card Q 
   · rw [htop, Subgroup.card_top, hQ] at hHcard
     omega
 
-theorem card_statedProj_statedSL_two_of_card_eq_two {E : Type} [Field E] [Finite E]
-    (hE : Nat.card E = 2) : Nat.card (StatedProj (StatedSL 2 E)) = 6 := by
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := E) (n := 2) (by norm_num),
-      hE]
-  norm_num [Finset.Icc_self]
-
 theorem statedClassicalModel_psl_of_isSimpleGroup {Q : Type} [Group Q] [IsSimpleGroup Q] {a m : ℕ}
     {E : Type} [Field E] [Finite E] (ha : 2 ≤ a) (hE : Nat.card E = 2 ^ m)
     (e : Q ≃* StatedProj (StatedSL a E)) : StatedClassicalModel Q .PSL a 2 m := by

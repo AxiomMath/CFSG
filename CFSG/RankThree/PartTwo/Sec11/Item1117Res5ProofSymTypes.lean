@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1117Res5ProofSymC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,7 +58,7 @@ variable {G : Type} [Group G]
 theorem mem_closure_pair_of_mem {u v w : G} (huv : u * v = v * u) (hu3 : u ^ 3 = 1)
     (hw : w ∈ Subgroup.closure ({u, v} : Set G)) (hwv : w ∉ Subgroup.zpowers v) :
     u ∈ Subgroup.closure ({w, v} : Set G) := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair huv hw
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair huv hw
   have hi : ¬ (3 : ℤ) ∣ i := by
     rintro ⟨k, rfl⟩
     apply hwv
@@ -79,17 +81,6 @@ theorem mem_closure_pair_of_mem {u v w : G} (huv : u * v = v * u) (hu3 : u ^ 3 =
         one_zpow, one_mul, zpow_one]
   have h3 := Subgroup.zpow_mem _ hui i
   rwa [← hu] at h3
-
-theorem conj_mem_commutator_of_conj_mem {M : Subgroup G} {k : G}
-    (hk : ∀ m ∈ M, k * m * k⁻¹ ∈ M) : ∀ y ∈ ⁅M, M⁆, k * y * k⁻¹ ∈ ⁅M, M⁆ := by
-  intro y hy
-  have hmap : M.map (MulAut.conj k).toMonoidHom ≤ M := by
-    rintro _ ⟨m, hm, rfl⟩
-    exact hk m hm
-  have h1 : (⁅M, M⁆).map (MulAut.conj k).toMonoidHom ≤ ⁅M, M⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono hmap hmap
-  exact h1 ⟨y, hy, rfl⟩
 
 theorem conj_mem_centralizer_of_mem_closure {a d m k : G}
     (hka : k⁻¹ * a * k ∈ Subgroup.closure ({a, d} : Set G)) (hma : m * a = a * m)
@@ -141,7 +132,7 @@ theorem step1119SymTypes_of_lines_ay (h113 : Item113) (h117 : Item117)
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
     rw [SetLike.mem_coe, hfeq] at hx
     rw [SetLike.mem_coe, hfeq]
-    exact ⟨Item1117Res5Proof.conj_mem_commutator_of_conj_mem (hMconj k hk) x hx.1,
+    exact ⟨conj_mem_commutator_cv (hMconj k hk) x hx.1,
       (Subgroup.mem_normalizer_iff.mp (hNA hk) x).mp hx.2⟩
   have hf3 : f ^ 3 = 1 := Item1117Proof.pow_three_of_mem_A h hfA
   have hc3 : c ^ 3 = 1 := Item1117Proof.pow_three_of_mem_A h h.mem_A

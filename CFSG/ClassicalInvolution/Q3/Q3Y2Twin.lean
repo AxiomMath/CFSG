@@ -11,6 +11,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TEdge
 public import CFSG.ClassicalInvolution.Q3.Q3YLie
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -71,7 +72,7 @@ theorem model_twin_component {X : Type} [Group X] {c : CompData} (ψ : c.G →* 
     ModelFacts.finite_modelUniv hp2 Nat.prime_three hfund hadm
   have hcentral : ∀ κ : (CompData.model t n).G, ψ κ = ζ₁ → κ ∈ Subgroup.center _ := by
     intro κ hκ
-    refine ModelFacts.mem_center_of_commutators_mem_center hq fun y => hker ?_
+    refine ComponentClassification.RankTwoOddLie.mem_center_of_commutator_mem_center hq fun y => hker ?_
     rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hκ,
       hζ₁c (ψ y)]
     group
@@ -95,8 +96,8 @@ theorem model_twin_component {X : Type} [Group X] {c : CompData} (ψ : c.G →* 
     hD4 hR₂
   obtain ⟨e₃⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2
     hD4 hR₃
-  obtain ⟨u₂, hinj₂⟩ := ModelFacts.TG3.uniqueInvolution_map3 ψ e₂ h24₂
-  obtain ⟨u₃, hinj₃⟩ := ModelFacts.TG3.uniqueInvolution_map3 ψ e₃ h24₃
+  obtain ⟨u₂, hinj₂⟩ := Uniform.uniqueInvolution_map ψ e₂ h24₂
+  obtain ⟨u₃, hinj₃⟩ := Uniform.uniqueInvolution_map ψ e₃ h24₃
   have hζ₂i : ζ₂ = ψ (sl2Inv e₂) :=
     ((u₂.unique ζ₂ ⟨ρ₂, hρ₂, hρ₂ψ⟩ hζ₂sq).resolve_left hζ₂)
   have hζ₃sq : (ζ₁ * ζ₂) * (ζ₁ * ζ₂) = 1 := by

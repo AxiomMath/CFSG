@@ -30,7 +30,7 @@ theorem not_classicalEvenAltG2Der_of_isSz {X : Type} [Group X] {n : ℕ}
       CFSG.Blueprint.LieModel.chevalleyExceptionalModel hg (by decide)
     have hcard : Nat.card X = ordG2 (2 ^ g) := by
       simpa using CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hCE
-    exact h3 (hcard ▸ CFSG.Quasithin.Vol2.Ch11.SecB.three_dvd_ordG2 g)
+    exact h3 (hcard ▸ GLTheoremA.T2021.t2021TD4G2_three_dvd_ordG2 g)
   unfold ClassicalEvenAltG2Der at hc
   rcases hc with hcl | ⟨m, hG2Der⟩
   · unfold F12.ClassicalEvenAltG2 at hcl

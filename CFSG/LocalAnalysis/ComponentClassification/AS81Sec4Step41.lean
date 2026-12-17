@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cent
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4S
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16FourProof
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Normal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -324,7 +328,7 @@ theorem mem_of_mem_sup_odd {S O : Subgroup G} (hS : IsPGroup 2 S) (hO : Odd (Nat
   rw [coe_mul_of_left_le_normalizer_right S O hN] at hx'
   obtain ⟨s, hs, o, ho, rfl⟩ := hx'
   have hso : s * o = o * s := mem_centralizer_iff.mp (hOS ho) s hs
-  have hSO : S ⊓ O = ⊥ := two_subgroup_of_odd_eq_bot (S ⊓ O) O (hS.to_le inf_le_left) hO
+  have hSO : S ⊓ O = ⊥ := two_in_odd_eq_bot (S ⊓ O) O (hS.to_le inf_le_left) hO
     inf_le_right
   have hoo : o * o = 1 := by
     have h1 : s * s * (o * o) = 1 := by
@@ -434,7 +438,7 @@ theorem F_le_normalizer : F ≤ normalizer (E : Set G) := by
     intro f hf e he
     have h1 : f * e * f⁻¹ * e⁻¹ ∈ E ⊓ F := by
       rw [← hc]
-      exact commutator_mem_commutator (mem_sup_right hf) (mem_sup_left he)
+      exact commutator_mem_commutator (Subgroup.mem_sup_right hf) (Subgroup.mem_sup_left he)
     have h2 : f * e * f⁻¹ = f * e * f⁻¹ * e⁻¹ * e := by group
     rw [h2]
     exact E.mul_mem h1.1 he
@@ -533,7 +537,7 @@ theorem centralizes_of_relIndex_three {N C K L : Subgroup G} (hCK : C ≤ K) (hK
   have hπC : ∀ x : ↥N, π x = 1 ↔ (x : G) ∈ C := fun x => by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf]
   have hcardK : Nat.card Kb = 3 := by
-    have h := card_eq_card_inf_ker_mul_card_map π (K.subgroupOf N)
+    have h := card_eq_mul_card_map π (K.subgroupOf N)
     rw [QuotientGroup.ker_mk', inf_eq_right.mpr (fun x hx => hCK hx :
       C.subgroupOf N ≤ K.subgroupOf N)] at h
     have hK' : Nat.card (K.subgroupOf N) = Nat.card K :=
@@ -780,7 +784,7 @@ theorem conj_ne_of_mem_ptsKer {κ : G} (hκ : κ ∈ ptsKer R E) (hκC : κ ∉ 
       _ = n * q * n⁻¹ := by rw [hfix]
   have hC := hD.fix _ (fun Q' hQ' => mem_normalizer_of_mem_ptsKer hκ' hQ') _ hr hr1 hfix'
   apply hκC
-  have h := conj_mem_centralizer (inv_mem hn) hC
+  have h := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem hn) hC
   rwa [show n⁻¹ * (n * κ * n⁻¹) * n⁻¹⁻¹ = κ by group] at h
 
 theorem isPGroup_sup : IsPGroup 2 (E ⊔ F : Subgroup G) := hD.frame.sylow.isPGroup
@@ -802,7 +806,7 @@ theorem ptsKer_le_normalizer_other : ptsKer R E ≤ normalizer (F : Set G) := by
   have hCN : centralizer (E : Set G) ≤ normalizer (E : Set G) :=
     Subgroup.centralizer_le_normalizer _
   obtain ⟨-, hcent⟩ := centralizes_of_relIndex_three centralizer_le_ptsKer ptsKer_le_normalizer
-    (fun n hn c hc => conj_mem_centralizer hn hc) (fun n hn k hk => conj_mem_ptsKer hn hk) hK3
+    (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc) (fun n hn k hk => conj_mem_ptsKer hn hk) hK3
     hLN hperf
   have hFL : F ≤ L := fun f hf => (heven f (hD.F_le_normalizer hf)).mpr
     (pointsAction_mem_alternatingGroup (M := A ⊓ normalizer (E : Set G)) inf_le_right hD.radical
@@ -821,7 +825,7 @@ theorem ptsKer_le_normalizer_other : ptsKer R E ≤ normalizer (F : Set G) := by
       rwa [sq] at this
     refine hD.mem_sup_of_mem ?_ hx2
     rw [hxf]
-    exact mul_mem (mem_sup_left (inv_mem hc)) (mem_sup_right hx')
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hc)) (Subgroup.mem_sup_right hx')
   rcases hD.frame.eq_or_eq_of_isElemAbelian hD.le hD.type hle
       (AS76b.isElemAbelian_rightConjugate hD.frame.elemF κ⁻¹)
       (by rw [rightConjugate_card, hD.frame.cardF]) with h | h
@@ -942,7 +946,7 @@ theorem pointsAction_mem_four (hD' : PlaneData G A R g F E) {Q : Subgroup G}
           pointsAction R F ⟨q₂, hD'.F_le_normalizer hq₂⟩ := by
   have hVE : R ⊔ rightConjugate R g ≤ E := hdec ▸ le_sup_left
   have he' : e ∈ (R ⊔ rightConjugate R g) ⊔ Q := hdec.symm ▸ he
-  obtain ⟨v, hv, u, hu, rfl⟩ := exists_mul_of_mem_sup hD.commE hVE hQE he'
+  obtain ⟨v, hv, u, hu, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hD.commE hVE hQE he'
   have hvF : v ∈ F := by
     have h := hD.frame.inf_eq
     exact (h ▸ hv : v ∈ E ⊓ F).2
@@ -965,16 +969,6 @@ theorem pointsAction_mem_four (hD' : PlaneData G A R g F E) {Q : Subgroup G}
 
 end PlaneData
 
-theorem mem_four_mul {M : Type*} [Group M] {a b x y : M} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) (hx : x = 1 ∨ x = a ∨ x = b ∨ x = a * b)
-    (hy : y = 1 ∨ y = a ∨ y = b ∨ y = a * b) :
-    x * y = 1 ∨ x * y = a ∨ x * y = b ∨ x * y = a * b := by
-  have ha' : ∀ z, a * (a * z) = z := fun z => by rw [← mul_assoc, ha, one_mul]
-  have hba : b * a = a * b := hab.symm
-  have hba' : ∀ z, b * (a * z) = a * (b * z) := fun z => by rw [← mul_assoc, hba, mul_assoc]
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-    simp only [mul_assoc, ha, hb, ha', hba, hba', mul_one, one_mul, true_or, or_true]
-
 end Cross
 
 section Odd
@@ -990,7 +984,7 @@ theorem PlaneData.mem_normalizer_other (hD : PlaneData G A R g E F) {n : G}
   have : Fintype ↥(pointsIn R E) := Fintype.ofFinite _
   obtain ⟨L, hCL, hLN, hperf, hKL, hK3, heven, -⟩ := hD.exists_even
   obtain ⟨hpow, hcent⟩ := centralizes_of_relIndex_three centralizer_le_ptsKer
-    ptsKer_le_normalizer (fun n hn c hc => conj_mem_centralizer hn hc)
+    ptsKer_le_normalizer (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc)
     (fun n hn k hk => conj_mem_ptsKer hn hk) hK3 hLN hperf
   have hFL : F ≤ L := fun f hf => (heven f (hD.F_le_normalizer hf)).mpr
     (pointsAction_mem_alternatingGroup (M := A ⊓ normalizer (E : Set G)) inf_le_right hD.radical
@@ -1033,7 +1027,7 @@ theorem PlaneData.mem_normalizer_other (hD : PlaneData G A R g E F) {n : G}
       exact mul_mem h3 (inv_mem hκ2)
     refine hD.mem_sup_of_mem ?_ hx2
     rw [show x = u * (u⁻¹ * x) by group]
-    exact mul_mem (mem_sup_right hu) (mem_sup_left hκC)
+    exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left hκC)
   rcases hD.frame.eq_or_eq_of_isElemAbelian hD.le hD.type hle
       (AS76b.isElemAbelian_rightConjugate hD.frame.elemF n⁻¹)
       (by rw [rightConjugate_card, hD.frame.cardF]) with h | h
@@ -1078,7 +1072,7 @@ theorem PlaneData.mem_normalizer_of_four (hD : PlaneData G A R g E F) {f₁ f₂
     · exact h₁
     · exact h₂
     · rw [show σ * (a * b) * σ⁻¹ = (σ * a * σ⁻¹) * (σ * b * σ⁻¹) by group]
-      exact mem_four_mul (hsq f₁ hf₁) (hsq f₂ hf₂) hcomm h₁ h₂
+      exact klein_mul (hsq f₁ hf₁) (hsq f₂ hf₂) hcomm h₁ h₂
   refine hD.mem_normalizer_other hn fun f hf => ?_
   have hρx : ρ ⟨n * f * n⁻¹, mul_mem (mul_mem hn (hD.F_le_normalizer hf)) (inv_mem hn)⟩ =
       σ * ρ ⟨f, hD.F_le_normalizer hf⟩ * σ⁻¹ := by
@@ -1198,7 +1192,7 @@ theorem PlaneData.exists_swap [Fintype ↥(pointsIn R E)] [DecidableEq ↥(point
   classical
   obtain ⟨L, hCL, hLN, hperf, hKL, hK3, heven, halt⟩ := hD.exists_even
   obtain ⟨-, hcent⟩ := centralizes_of_relIndex_three centralizer_le_ptsKer
-    ptsKer_le_normalizer (fun n hn c hc => conj_mem_centralizer hn hc)
+    ptsKer_le_normalizer (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc)
     (fun n hn k hk => conj_mem_ptsKer hn hk) hK3 hLN hperf
   obtain ⟨f₁, f₂, κ', hf₁, hf₂, hκ', -, hF4, hFfour⟩ := hD'.exists_four hD
   set ρ := pointsAction R E with hρ

@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Section
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.MS24
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsL32
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.ComponentSection
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 
 public section
 
@@ -30,7 +33,7 @@ theorem eq_of_forall_conj_eq {L : Subgroup G} (eL : ↥L ≃* GL32) {x y : ↥L}
         = (y : G)⁻¹ * ((y : G) * k * (y : G)⁻¹) * (y : G) * ((y : G)⁻¹ * (x : G)) := by group
       _ = (y : G)⁻¹ * ((x : G) * k * (x : G)⁻¹) * (y : G) * ((y : G)⁻¹ * (x : G)) := by rw [h1]
       _ = (y : G)⁻¹ * (x : G) * k := by group
-  rw [center_GL32, Subgroup.mem_bot] at hz
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hz
   have h2 : y⁻¹ * x = 1 := eL.injective (by rw [hz, map_one])
   exact (inv_mul_eq_one.mp h2).symm
 
@@ -105,7 +108,7 @@ theorem l32_inner [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne

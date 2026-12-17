@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Balance.Bender.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +26,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 theorem opStar_le_opStar_of_normal {A B : Subgroup G} (hAB : A ≤ B) (hn : (A.subgroupOf B).Normal) :
     OpStar p A ≤ OpStar p B := by
   refine le_opStar ((opStar_le p A).trans hAB) ?_ (isPStar_opStar (bender_l56_proved p) A)
-  refine normal_subgroupOf_of_conj fun g hg x hx => ?_
+  refine normal_of_conj fun g hg x hx => ?_
   have hconj := (normal_subgroupOf_iff hAB).1 hn
   have hgA : g ∈ normalizer (A : Set G) := by
     rw [mem_normalizer_iff]
@@ -35,7 +39,7 @@ theorem opStar_le_opStar_of_normal {A B : Subgroup G} (hAB : A ≤ B) (hn : (A.s
 omit [Finite G] in
 theorem map_normal_subgroupOf {A M : Subgroup G} {G' : Type} [Group G'] (f : G →* G') (hMA : M ≤ A)
     (hn : (M.subgroupOf A).Normal) : ((M.map f).subgroupOf (A.map f)).Normal := by
-  refine normal_subgroupOf_of_conj ?_
+  refine normal_of_conj ?_
   rintro _ ⟨a, ha, rfl⟩ _ ⟨m, hm, rfl⟩
   refine ⟨a * m * a⁻¹, ?_, by simp⟩
   have := hn.conj_mem ⟨m, hMA hm⟩ (mem_subgroupOf.2 hm) ⟨a, ha⟩
@@ -76,7 +80,7 @@ theorem opStar_map_of_inf_ker {G' : Type} [Group G'] [Finite G'] (f : G →* G')
     have e : ↥M' ≃* ↥M := (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
     exact IsPStar.of_mulEquiv e.symm (isPStar_opStar (bender_l56_proved p) _)
   have hM'n : (M'.subgroupOf A).Normal := by
-    refine normal_subgroupOf_of_conj fun a ha x hx => ⟨?_, A.mul_mem (A.mul_mem ha hx.2) (A.inv_mem ha)⟩
+    refine normal_of_conj fun a ha x hx => ⟨?_, A.mul_mem (A.mul_mem ha hx.2) (A.inv_mem ha)⟩
     show f (a * x * a⁻¹) ∈ M
     rw [map_mul, map_mul, map_inv]
     exact opStar_conj_mem (le_normalizer (H := A.map f) (mem_map_of_mem f ha)) hx.1
@@ -105,7 +109,7 @@ theorem mem_normalizer_comap {G' : Type} [Group G'] (f : G →* G') {H : Subgrou
 omit [Finite G] in
 theorem mem_normalizer_opStar {Y : Subgroup G} {g : G} (hg : g ∈ normalizer (Y : Set G)) :
     g ∈ normalizer ((OpStar p Y : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj (fun _ hx => opStar_conj_mem hg hx) (fun _ hx => opStar_conj_mem (inv_mem hg) hx)
+  keyRR_mem_normalizer_of (fun _ hx => opStar_conj_mem hg hx) (fun _ hx => opStar_conj_mem (inv_mem hg) hx)
 
 omit [Finite G] in
 theorem map_inf_centralizer_of_inf_ker {G' : Type} [Group G'] (f : G →* G') {X P : Subgroup G}
@@ -213,7 +217,7 @@ theorem conj_mem_sup_normal {P N : Subgroup G} [N.Normal] {g : G}
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hh'
   have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
   rw [this]
-  exact mul_mem (hg a ha) (mem_sup_right ((inferInstance : N.Normal).conj_mem b hb g))
+  exact mul_mem (hg a ha) (Subgroup.mem_sup_right ((inferInstance : N.Normal).conj_mem b hb g))
 
 end Sylow
 
@@ -240,7 +244,7 @@ theorem map_frattini {X N P T : Subgroup G} [N.Normal] (hNX : N ≤ X) (hP : IsP
       group
     have : y * a * y⁻¹ = (y * a * y⁻¹ * a⁻¹) * a := by group
     rw [this]
-    exact mul_mem (mem_sup_right h2) (mem_sup_left ha)
+    exact mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left ha)
   have hxM : x ∈ normalizer ((P ⊔ N : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff]
     intro h
@@ -292,7 +296,7 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
   have hT1N : T ⊓ normalizer (P : Set G) ≤ N := inf_le_left.trans hTsyl.1
   by_cases hT1P : T ⊓ normalizer (P : Set G) ≤ P
   ·
-    have hTP : T ≤ P := le_of_inf_normalizer_le hP hTsyl.2.1 hPT hT1P
+    have hTP : T ≤ P := res1340_le_of_inf_normalizer_le hP hTsyl.2.1 hPT hT1P
     have hB1 := map_frattini (X := X) hNX hP hTsyl hTP
     set q : G →* G ⧸ N := QuotientGroup.mk' N with hq
     set Cb : Subgroup (G ⧸ N) := X.map q ⊓ centralizer ((P.map q : Subgroup (G ⧸ N)) : Set (G ⧸ N)) with hCb
@@ -301,12 +305,12 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
       refine le_opStar ((Subgroup.map_mono (opStar_le p _)).trans (map_inf_centralizer_le q X P)) ?_
         (BenderExt.IsPStar.of_surjective (q.subgroupMap _) (q.subgroupMap_surjective _)
           (isPStar_opStar h56 _))
-      refine normal_subgroupOf_of_conj fun z hz y hy => ?_
+      refine normal_of_conj fun z hz y hy => ?_
       obtain ⟨w, hw, rfl⟩ := hB1 hz
       obtain ⟨c, hc, rfl⟩ := hy
       obtain ⟨-, hwN⟩ := mem_inf.1 hw
       have hwn : w ∈ normalizer ((X ⊓ centralizer (P : Set G) : Subgroup G) : Set G) :=
-        mem_normalizer_inf (hXall w) (mem_normalizer_centralizer hwN)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXall w) (mem_normalizer_centralizer_of_mem_normalizer hwN)
       exact ⟨w * c * w⁻¹, opStar_conj_mem hwn hc, by simp⟩
     refine le_antisymm hB2 ?_
     set Db : Subgroup (G ⧸ N) := OpStar p Cb with hDb
@@ -338,7 +342,7 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
           have hz := mem_center_iff.1 (hcen (show (⟨n, hNX hn⟩ : ↥X) ∈ N.subgroupOf X from hn))
             ⟨t, hNX (hTsyl.1 ht)⟩
           exact congrArg Subtype.val hz
-        exact mem_sup_right (mem_inf.2 ⟨D.mul_mem (hND hn) hcD,
+        exact Subgroup.mem_sup_right (mem_inf.2 ⟨D.mul_mem (hND hn) hcD,
           (centralizer _).mul_mem hnT (mem_inf.1 hc).2⟩)
       · rw [hNeq]
         exact mul_mem_sup hn hcT
@@ -364,8 +368,8 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
       mem_normalizer_opStar (le_normalizer hz)
     have hPD : P ≤ normalizer (D : Set G) := by
       intro a ha
-      refine mem_normalizer_inf (hXall a) (mem_normalizer_comap q (mem_normalizer_opStar ?_))
-      refine mem_normalizer_inf ?_ (mem_normalizer_centralizer (le_normalizer ⟨a, ha, rfl⟩))
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXall a) (mem_normalizer_comap q (mem_normalizer_opStar ?_))
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer ⟨a, ha, rfl⟩))
       exact Subgroup.le_normalizer_of_normal (H := X.map q) (K := ⊤) (mem_top _)
     have hPD0 : P ≤ normalizer ((oResOf p D : Subgroup G) : Set G) :=
       hPD.trans (normalizer_le_normalizer_oResOf D)
@@ -382,13 +386,13 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
       exact (mem_centralizer_iff.1 hqa (q b) ⟨b, hb, rfl⟩).symm
     have hstar : OpStar p (oResOf p D ⊓ centralizer (P : Set G)) ≤ OpStar p (X ⊓ centralizer (P : Set G)) := by
       refine opStar_le_opStar_of_normal (inf_le_inf_right _ ((oResOf_le p D).trans hDX)) ?_
-      refine normal_subgroupOf_of_conj fun g hg x hx => ?_
+      refine normal_of_conj fun g hg x hx => ?_
       obtain ⟨hgX, hgC⟩ := mem_inf.1 hg
       obtain ⟨hx0, hxC⟩ := mem_inf.1 hx
       refine mem_inf.2 ⟨?_, (centralizer _).mul_mem ((centralizer _).mul_mem hgC hxC)
         ((centralizer _).inv_mem hgC)⟩
       have hgD : g ∈ normalizer (D : Set G) :=
-        mem_normalizer_inf (hXall g) (mem_normalizer_comap q (hCbn _
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXall g) (mem_normalizer_comap q (hCbn _
           ((map_inf_centralizer_le q X P) ⟨g, hg, rfl⟩)))
       exact oResOf_conj_mem hgD hx0
     have hDbres : oResOf p Db = Db := (isPStar_opStar h56 Cb).oResOf_eq
@@ -404,7 +408,7 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
     have hT1nP : T1 ≤ normalizer (P : Set G) := inf_le_right
     have hP'p : IsPGroup p ↥(P ⊔ T1) := by
       rw [sup_comm]
-      exact isPGroup_sup_of_le_normalizer hT1p hP hT1nP
+      exact r889_isPGroup_sup hT1p hP hT1nP
     have hlt : P < P ⊔ T1 := lt_of_le_of_ne le_sup_left fun h => hT1P (h ▸ le_sup_right)
     have hcard : Nat.card ↥P < Nat.card ↥(P ⊔ T1) := Subgroup.card_lt_of_lt hlt
     have hcardG : Nat.card ↥(P ⊔ T1) ≤ Nat.card G := Subgroup.card_le_card_group _
@@ -424,7 +428,7 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
         (X ⊓ centralizer (P : Set G)) ⊓ centralizer (T1 : Set G) := by
       rw [centralizer_sup_eq, inf_assoc]
     have hT1norm : T1 ≤ normalizer ((X ⊓ centralizer (P : Set G) : Subgroup G) : Set G) := fun t ht =>
-      mem_normalizer_inf (hXall t) (mem_normalizer_centralizer (hT1nP ht))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXall t) (mem_normalizer_centralizer_of_mem_normalizer (hT1nP ht))
     have h511 : OpStar p ((X ⊓ centralizer (P : Set G)) ⊓ centralizer (T1 : Set G)) ≤ C :=
       benderT511 p G _ T1 hT1p hT1norm
     have hT1C : T1 ≤ normalizer (C : Set G) := fun t ht => mem_normalizer_opStar (hT1norm ht)
@@ -432,7 +436,7 @@ theorem map_opStar_eq_quot {X N : Subgroup G} [hXn : X.Normal] [hNn : N.Normal] 
     have hsub : OpStar p (C ⊓ centralizer (T1 : Set G)) ≤
         OpStar p ((X ⊓ centralizer (P : Set G)) ⊓ centralizer (T1 : Set G)) := by
       refine opStar_le_opStar_of_normal (inf_le_inf_right _ (opStar_le p _)) ?_
-      refine normal_subgroupOf_of_conj fun g hg x hx => ?_
+      refine normal_of_conj fun g hg x hx => ?_
       obtain ⟨hg1, hg2⟩ := mem_inf.1 hg
       obtain ⟨hx1, hx2⟩ := mem_inf.1 hx
       refine mem_inf.2 ⟨opStar_conj_mem (le_normalizer hg1) hx1, ?_⟩
@@ -536,18 +540,6 @@ end Main
 
 section Prop519
 
-theorem le_pPrimeCoreOf_of_odd' {G : Type} [Group G] {A X : Subgroup G} (hAX : A ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ a ∈ A, x * a * x⁻¹ ∈ A) (hodd : Odd (Nat.card ↥A)) : A ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (A.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm (h : G) h.2 (a : G) ha⟩
-  have hcop' : Nat.Coprime 2 (Nat.card ↥(A.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : A.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hAX]
-  exact Subgroup.map_mono hle
-
 theorem map_opStar_centralizer {p : ℕ} [Fact p.Prime] {G G' : Type} [Group G] [Group G'] [Finite G]
     [Finite G'] (f : G →* G') {P : Subgroup G} (hP : IsPGroup p ↥P) :
     f.range ⊓ centralizer ((P.map f : Subgroup G') : Set G') ≤
@@ -566,10 +558,10 @@ theorem map_opStar_centralizer {p : ℕ} [Fact p.Prime] {G G' : Type} [Group G] 
   have hCeq : C = OpStar p (X0 ⊓ centralizer (P : Set G)) := by
     refine le_antisymm ?_ ?_
     · refine le_opStar (le_inf hCX0 (opStar_le p _)) ?_ (isPStar_opStar h56 _)
-      refine normal_subgroupOf_of_conj fun g hg x hx => ?_
+      refine normal_of_conj fun g hg x hx => ?_
       exact opStar_conj_mem (le_normalizer (mem_inf.1 hg).2) hx
     · refine opStar_le_opStar_of_normal inf_le_right ?_
-      refine normal_subgroupOf_of_conj fun g hg x hx => ?_
+      refine normal_of_conj fun g hg x hx => ?_
       obtain ⟨hx0, hxC⟩ := mem_inf.1 hx
       exact mem_inf.2 ⟨hX0n.conj_mem x hx0 g, (centralizer _).mul_mem ((centralizer _).mul_mem hg hxC)
         ((centralizer _).inv_mem hg)⟩
@@ -579,7 +571,7 @@ theorem map_opStar_centralizer {p : ℕ} [Fact p.Prime] {G G' : Type} [Group G] 
   intro z hz
   obtain ⟨⟨g, -, rfl⟩, hzC⟩ := mem_inf.1 hz
   rw [hmap]
-  refine mem_normalizer_opStar (mem_normalizer_inf ?_ (le_normalizer hzC))
+  refine mem_normalizer_opStar (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (le_normalizer hzC))
   rw [mem_normalizer_iff]
   intro y
   constructor
@@ -600,10 +592,10 @@ theorem map_pPrimeCoreOf_centralizer_le {G G' : Type} [Group G] [Group G'] [Fini
   set C : Subgroup G := OpStar 2 CP with hC
   set B : Subgroup G' := f.range ⊓ centralizer ((P.map f : Subgroup G') : Set G') with hB
   have hOC : O ≤ C := by
-    refine le_opStar (TwoThin.pPrimeCoreOf_le CP) ?_ ?_
-    · exact normal_subgroupOf_of_conj fun g hg x hx => TwoThin.pPrimeCoreOf_normalized CP hg hx
+    refine le_opStar (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le CP) ?_ ?_
+    · exact normal_of_conj fun g hg x hx => TwoThin.pPrimeCoreOf_normalized CP hg hx
     · refine bender_l52i 2 _ ?_
-      exact Nat.coprime_two_left.2 (TwoThin.card_pPrimeCoreOf_odd CP)
+      exact Nat.coprime_two_left.2 (Stage2.Signalizer.L52Two.odd_card_O CP)
   have hCB : C.map f ≤ B := by
     refine le_inf ?_ ((Subgroup.map_mono (opStar_le 2 CP)).trans ?_)
     · rintro _ ⟨x, -, rfl⟩
@@ -613,15 +605,15 @@ theorem map_pPrimeCoreOf_centralizer_le {G G' : Type} [Group G] [Group G'] [Fini
       exact h.trans inf_le_right
   have hBn : B ≤ normalizer ((C.map f : Subgroup G') : Set G') := map_opStar_centralizer f hP
   have hOodd : Odd (Nat.card ↥(O.map f)) := by
-    have h1 := TwoThin.card_pPrimeCoreOf_odd CP
+    have h1 := Stage2.Signalizer.L52Two.odd_card_O CP
     exact Odd.of_dvd_nat h1 (Subgroup.card_map_dvd (H := O) f)
   have hO1 : O.map f ≤ pPrimeCoreOf 2 (C.map f) := by
-    refine le_pPrimeCoreOf_of_odd' (Subgroup.map_mono hOC) ?_ hOodd
+    refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' (Subgroup.map_mono hOC) ?_ hOodd
     rintro _ ⟨c, hc, rfl⟩ _ ⟨o, ho, rfl⟩
     refine ⟨c * o * c⁻¹, TwoThin.pPrimeCoreOf_normalized CP (opStar_le 2 CP hc) ho, by simp⟩
   have hO2 : pPrimeCoreOf 2 (C.map f) ≤ pPrimeCoreOf 2 B := by
-    refine le_pPrimeCoreOf_of_odd' ((TwoThin.pPrimeCoreOf_le _).trans hCB) ?_
-      (TwoThin.card_pPrimeCoreOf_odd _)
+    refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _).trans hCB) ?_
+      (Stage2.Signalizer.L52Two.odd_card_O _)
     intro b hb a ha
     exact (mem_normalizer_iff.1 (TwoThin.mem_normalizer_pPrimeCoreOf (hBn hb)) a).1 ha
   exact hO1.trans hO2

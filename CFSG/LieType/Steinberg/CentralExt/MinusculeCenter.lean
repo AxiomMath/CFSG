@@ -6,6 +6,7 @@ public import CFSG.LieType.Steinberg.Minuscule.BruhatExtras
 public import CFSG.LieType.TitsSimplicity.Core
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Steinberg.Adjoint.ChevExtras
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem rootChar_eq_prod (γ : Fin τ.rank → ℤ) (u : Fin τ.rank → kˣ) :
   simp only [rootChar_single]
   simp_rw [← Finset.prod_zpow, ← zpow_mul]
   rw [Finset.prod_comm]
-  exact Finset.prod_congr rfl fun j _ => zpow_sum_eq_prod _ _ _
+  exact Finset.prod_congr rfl fun j _ => zpow_finset_sum _ _ _
 
 theorem rootChar_eq_one_of_mem {u : Fin τ.rank → kˣ} (hu : u ∈ centerChars τ k)
     (γ : Fin τ.rank → ℤ) : rootChar k γ u = 1 := by
@@ -68,7 +69,7 @@ theorem pow_eq_one_of_mem_centerChars {B : Fin τ.rank → Fin τ.rank → ℤ} 
   have h2 : ∏ i, (∏ a, u a ^ τ.cartan a i) ^ B i m = u m ^ (e : ℤ) := by
     simp_rw [← Finset.prod_zpow, ← zpow_mul]
     rw [Finset.prod_comm]
-    simp_rw [← zpow_sum_eq_prod, hB]
+    simp_rw [← zpow_finset_sum, hB]
     rw [Finset.prod_eq_single m]
     · simp
     · intro a _ ha
@@ -92,7 +93,7 @@ theorem eq_zpow_of_mem_centerChars {C : Fin τ.rank → Fin τ.rank → ℤ} {c 
   have h2 : ∏ i, (∏ a, u a ^ τ.cartan a i) ^ C i m = u m * (u i₀ ^ c m)⁻¹ := by
     simp_rw [← Finset.prod_zpow, ← zpow_mul]
     rw [Finset.prod_comm]
-    simp_rw [← zpow_sum_eq_prod, hC', zpow_sub, Finset.prod_mul_distrib, Finset.prod_inv_distrib]
+    simp_rw [← zpow_finset_sum, hC', zpow_sub, Finset.prod_mul_distrib, Finset.prod_inv_distrib]
     congr 1
     · rw [Finset.prod_eq_single m (fun a _ ha => by rw [ite_eq_right ha, zpow_zero]) (by simp)]
       simp

@@ -122,7 +122,7 @@ theorem uc22s2112r2_alpha (hGA : GriessAllModelsStatement) {D : Data G} {Ch : Ch
     nlinarith
   have hM4 : 4 ≤ Open.pRank p D.M := by
     obtain ⟨E, hEL, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp hfL
-    have := UC6S846.le_pRank' hp (hEL.trans hL.1.le) hEel hEc
+    have := GLTheoremA.S11.y10xE_le_pRank hp (hEL.trans hL.1.le) hEel hEc
     omega
   have hpσ : p ∈ D.sig := hσ.four_mem p hp hp2 hM4
   have hMs : IsStronglyPEmbedded p D.M :=
@@ -131,7 +131,7 @@ theorem uc22s2112r2_alpha (hGA : GriessAllModelsStatement) {D : Data G} {Ch : Ch
   have hrank : 2 ≤ Open.pRank p (normalizer ((zpowers b : Subgroup G) : Set G) ⊓ D.M) := by
     obtain ⟨E, hEC, hEel, hEc⟩ :=
       UC6S846.exists_elemAbelian_card_of_le_pRank hp (hfr.trans hfC)
-    exact UC6S846.le_pRank' hp (hEC.trans hCH) hEel hEc
+    exact GLTheoremA.S11.y10xE_le_pRank hp (hEC.trans hCH) hEel hEc
   have hq9 : 9 ≤ p ^ (f / r) := by
     have hp3 : 3 ≤ p := by
       have := hp.two_le

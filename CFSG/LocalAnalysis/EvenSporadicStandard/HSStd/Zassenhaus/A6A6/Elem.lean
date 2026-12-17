@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,9 +26,6 @@ variable {W : Type*} [Group W]
 
 theorem mem_fixSub {α : MulAut W} {w : W} : w ∈ fixSub α ↔ α w = w := Iff.rfl
 
-theorem pow_apply_succ (α : MulAut W) (k : ℕ) (w : W) : (α ^ (k + 1)) w = α ((α ^ k) w) := by
-  rw [pow_succ', MulAut.mul_apply]
-
 theorem card_modEq_of_invariant [Finite W] {p n : ℕ} [Fact p.Prime] {α : MulAut W}
     (h : α ^ (p ^ n) = 1) (S : Set W) (hS : ∀ w ∈ S, α w ∈ S) :
     Nat.card S ≡ Nat.card ↥{w | w ∈ S ∧ α w = w} [MOD p] := by
@@ -39,7 +37,7 @@ theorem card_modEq_of_invariant [Finite W] {p n : ℕ} [Fact p.Prime] {α : MulA
     | zero => intro s; rfl
     | succ k ih =>
       intro s
-      rw [pow_apply_succ, pow_succ', Function.End.mul_def]
+      rw [mulAut_pow_apply_succ, pow_succ', Function.End.mul_def]
       show ((f ((f ^ k) s) : S) : W) = _
       simp only [f]
       rw [ih]
@@ -397,12 +395,5 @@ theorem eq_one_of_perfect_of_comm [Finite W] (hW : Nat.card W = 16) {α : MulAut
 theorem restrictAut_apply {H : Type*} [Group H] (ψ : H →* MulAut W) (U : Subgroup W)
     (hU : ∀ h : H, ∀ u ∈ U, ψ h u ∈ U) (h : H) (u : U) :
     ((restrictAut ψ U hU h u : U) : W) = ψ h u := rfl
-
-theorem card_mulAut_sixteen [Finite W] (hc : ∀ x y : W, x * y = y * x)
-    (hs : ∀ x : W, x * x = 1) (hW : Nat.card W = 16) : Nat.card (MulAut W) = 20160 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := W) hc
-    (fun a => by rw [pow_two]; exact hs a) (n := 4) (by rw [hW]; norm_num)
-  rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
-  simp [Fin.prod_univ_four]
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6

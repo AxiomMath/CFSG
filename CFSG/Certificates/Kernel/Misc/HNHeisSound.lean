@@ -6,6 +6,7 @@ public import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
 import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
 import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Sporadic.Schreier.LyCheckSeven
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -21,16 +22,12 @@ include hc
 
 theorem mulH_eq {X Y : Nat} (hX : vldH X = true) (hY : vldH Y = true) :
     mulM 5 133 (U X) (U Y) = U (mulH X Y) ∧ vldH (mulH X Y) = true :=
-  mulR_eq hc hX hY
+  CFSG.KS.SporSch.LyM.mulR_eqL hc hX hY
 
-theorem oneH_eq : idM 133 = U ONEH ∧ vldH ONEH = true := idM_eq hc
+theorem oneH_eq : idM 133 = U ONEH ∧ vldH ONEH = true := CFSG.KS.SporSch.LyM.idM_eqL hc
 
 theorem beqH_eq {X Y : Nat} (hX : vldH X = true) (hY : vldH Y = true) :
-    (U X == U Y) = Nat.beq X Y := beq_eq hc hX hY
-
-omit hc in
-theorem strictN_val (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
+    (U X == U Y) = Nat.beq X Y := CFSG.KS.SporSch.LyM.beq_eqL hc hX hY
 
 omit hc in
 theorem letL_val (y : Nat) (k : Nat → List Nat) : letL y k = k y := by
@@ -57,7 +54,7 @@ theorem wordFrom_eq {A : Array (Array (Array Nat))} {R : List Nat} (hA : RegRep 
     have hw : wordFromH R P (l :: w) = wordFromH R (mulH P (regH R (l - 1))) w := by
       change CFSG.KC.Loop.strictN (mulH P (regH R (Nat.sub l 1)))
         (fun P => wordFromH R P w) = _
-      rw [strictN_val]
+      rw [Ord.strictN_eqO]
       rfl
     rw [List.foldl_cons, e, m1, hw]
     exact ih _ m2
@@ -155,7 +152,7 @@ theorem notIdM_eq {X : Nat} (hX : vldH X = true) (h : Nat.beq X ONEH = false) :
     have a2 : ((U ONEH)[i]!)[j]! = if i = j then 1 else 0 := by
       rw [← hid]
       unfold idM
-      rw [ofFn_get! _ hi, ofFn_get! _ hj]
+      rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
     rw [unpackL_get hi hj] at a2
     simp only [Nat.reduceMul] at a1 a2 ⊢
     rw [a1, a2]

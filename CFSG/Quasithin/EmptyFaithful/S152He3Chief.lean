@@ -172,7 +172,7 @@ theorem isElemAbelian_chiefMod [Finite Γ] {X Q L N : Subgroup Γ} (hstep : IsCh
     · intro m
       have : m ∈ S := by rw [h]; exact Subgroup.mem_top m
       exact this
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
   · exact congrArg Subtype.val (hcomm ⟨x, hx⟩ ⟨y, hy⟩)
   · have := congrArg Subtype.val (hS ⟨x, hx⟩)
@@ -213,7 +213,7 @@ theorem index_fixV_zpowers_chiefPsi_lt [Finite Γ] {E : Subgroup Γ}
       exact mul_mul_mul_comm _ _ _ _)
   have hker : f.ker = fixV (Subgroup.zpowers t) := by
     ext w
-    rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     show t w * w⁻¹ = 1 ↔ t w = w
     exact mul_inv_eq_one
   have hidx : (fixV (Subgroup.zpowers t)).index = Nat.card f.range := by

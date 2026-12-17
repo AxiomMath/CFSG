@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.TwoThin.DPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -70,7 +71,7 @@ theorem dpair_analysisC (Cls : G → Subgroup G → Prop) (hC : ClsClosed Cls) {
     exact map_conj_eq_of_mem L (hvert.2 hsmem)
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hK'Y
   obtain ⟨e2⟩ := hat_equiv_map
-    (Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top)
+    (Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top)
   have hK'L : Nat.card (↥K' ⧸ pPrimeCore 2 ↥K') = Nat.card ↥L := by
     rw [Nat.card_congr (e1.trans e2).toEquiv]
     exact Nat.card_congr (MulEquiv.subgroupCongr himgL).toEquiv
@@ -95,7 +96,7 @@ theorem dpair_analysisC (Cls : G → Subgroup G → Prop) (hC : ClsClosed Cls) {
     rw [Set.mem_singleton_iff.mp hg]
     exact hxq
   have hqX : q ∈ normalizer ((K ⊓ Y' : Subgroup G) : Set G) :=
-    mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
   have hΛq : ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := fun a ha =>
     conj_mem_of_unique_isPCompIn hΛpc hΛuniq hqX ha
   have hstar : ∀ (a : G) (ha : a ∈ Λ), barMk ↥Y' (⟨q, hqY⟩ * ⟨a, hΛY ha⟩ * ⟨q, hqY⟩⁻¹) =

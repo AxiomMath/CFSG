@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -540,14 +541,10 @@ section Assembly
 @[expose] def ConjSub {G : Type*} [Group G] (A B : Subgroup G) : Prop :=
   ∃ g : G, A.map (MulAut.conj g).toMonoidHom = B
 
-theorem mem_map_conj {G : Type*} [Group G] (A : Subgroup G) (g x : G) :
-    x ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ A := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem ConjSub.refl {G : Type*} [Group G] (A : Subgroup G) : ConjSub A A :=
   ⟨1, by
     ext x
-    rw [mem_map_conj]
+    rw [ffTorus_mem_map_conj_iff]
     simp⟩
 
 theorem ConjSub.symm {G : Type*} [Group G] {A B : Subgroup G} (h : ConjSub A B) :
@@ -555,7 +552,7 @@ theorem ConjSub.symm {G : Type*} [Group G] {A B : Subgroup G} (h : ConjSub A B) 
   obtain ⟨g, rfl⟩ := h
   refine ⟨g⁻¹, ?_⟩
   ext x
-  rw [mem_map_conj, mem_map_conj]
+  rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
   simp [mul_assoc]
 
 theorem ConjSub.trans {G : Type*} [Group G] {A B C : Subgroup G} (h₁ : ConjSub A B)
@@ -564,7 +561,7 @@ theorem ConjSub.trans {G : Type*} [Group G] {A B C : Subgroup G} (h₁ : ConjSub
   obtain ⟨h, rfl⟩ := h₂
   refine ⟨h * g, ?_⟩
   ext x
-  rw [mem_map_conj, mem_map_conj, mem_map_conj]
+  rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
   simp [mul_assoc]
 
 variable {p : ℕ}
@@ -596,11 +593,11 @@ theorem exists_conj_mline [Fact p.Prime] (hp : p ≠ 2) {G : Type*} [Group G] [F
   have hQ : ∀ x : G, x ∈ (Q : Subgroup G) ↔ g⁻¹ * x * g ∈ φ.range := by
     intro x
     rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    have := mem_map_conj φ.range g x
+    have := ffTorus_mem_map_conj_iff φ.range g x
     simpa [S] using this
   have hB'P : B.map (MulAut.conj g⁻¹).toMonoidHom ≤ φ.range := by
     intro x hx
-    rw [mem_map_conj] at hx
+    rw [ffTorus_mem_map_conj_iff] at hx
     have hx' : g * x * g⁻¹ ∈ B := by simpa using hx
     have hxQ : g * x * g⁻¹ ∈ (Q : Subgroup G) := hBQ hx'
     have := (hQ _).1 hxQ

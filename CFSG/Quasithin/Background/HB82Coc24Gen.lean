@@ -34,6 +34,7 @@ theorem tr_ok : InvPairOK 24 trAArr trAInv = true ∧ InvPairOK 24 trBArr trBInv
 
 @[expose] def uTBasis : List ℕ := [39, 219, 1108]
 
+set_option maxRecDepth 100000 in
 theorem uT_combos : ∀ m < 2 ^ 11, m ∈ combos uTBasis ↔ m ∈ uTMasks := by
   decide +kernel
 

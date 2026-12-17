@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,13 +88,9 @@ theorem coord_coordEquiv_symm (hF : U2DFrame r E b) (x : E) :
     u2dCoord b (hF.coordEquiv.symm x) = x :=
   congrArg Subtype.val (hF.coordEquiv.apply_symm_apply x)
 
-theorem conj_mem {m : G} (hm : m ∈ normalizer (E : Set G)) {x : G} (hx : x ∈ E) :
-    m * x * m⁻¹ ∈ E :=
-  (mem_normalizer_iff.1 hm x).1 hx
-
 @[expose] noncomputable def conjFun (hF : U2DFrame r E b) (m : normalizer (E : Set G))
     (a : Fin 2 → ZMod r) : Fin 2 → ZMod r :=
-  hF.coordEquiv.symm ⟨(m : G) * u2dCoord b a * (m : G)⁻¹, conj_mem m.2 (hF.coord_mem a)⟩
+  hF.coordEquiv.symm ⟨(m : G) * u2dCoord b a * (m : G)⁻¹, conj_mem_of_norm m.2 (hF.coord_mem a)⟩
 
 theorem coord_conjFun (hF : U2DFrame r E b) (m : normalizer (E : Set G)) (a : Fin 2 → ZMod r) :
     u2dCoord b (hF.conjFun m a) = (m : G) * u2dCoord b a * (m : G)⁻¹ :=

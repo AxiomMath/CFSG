@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralAutomizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +75,7 @@ theorem sd_center_isolated_of_normalizer_fixes {H : Type*} [Group H] [Finite H] 
   obtain ⟨y₀, hy₀⟩ := exists_ambientHom_eq (S : Subgroup H) f _ hg
   have hy₀o : orderOf y₀ = 2 := by
     rw [← orderOf_ambientHom (S : Subgroup H) f y₀, hy₀,
-      ← conjugate_orderOf_eq (isConj_iff.mpr ⟨g, rfl⟩ : IsConj (ι (z n)) (g * ι (z n) * g⁻¹)),
+      ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩ : IsConj (ι (z n)) (g * ι (z n) * g⁻¹)),
       orderOf_ambientHom, orderOf_z n (by omega)]
   rcases sd_involution_cases hn y₀ hy₀o with hy | hy
   · rw [← hy₀, hy]

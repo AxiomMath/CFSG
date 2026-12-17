@@ -9,6 +9,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -22,18 +23,6 @@ open CFSG.AGLEmbedding CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.
   CFSG.HardMathSupport.Meierfrankenfeld.L34Offender
 
 open scoped MatrixGroups Matrix
-
-private theorem exists_cube_root_of_dvd {F : Type} [Field F] [Fintype F] {f : ℕ}
-    (hF : Fintype.card F = 2 ^ f) (h3 : 3 ∣ 2 ^ f - 1) : ∃ ω : Fˣ, ω ≠ 1 ∧ ω ^ 3 = 1 := by
-  classical
-  have hcard : Fintype.card Fˣ = 2 ^ f - 1 := by rw [Fintype.card_units, hF]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card 3 (by rw [hcard]; exact h3)
-  refine ⟨ω, fun h => ?_, ?_⟩
-  · rw [h, orderOf_one] at hω
-    omega
-  · rw [← hω]
-    exact pow_orderOf_eq_one ω
 
 namespace FFO
 
@@ -104,7 +93,7 @@ theorem psl3Exclusion
   obtain ⟨ψ, hψ, E', hE'⟩ := B42SL3.natural_of_offender (B42SL3.repOf θ φ) hker
     (E.map (binPsi θ).toMonoidHom)
     (B42SL3.intertwines_map θ hcov.surjective hEN) hf hF hirrρ hE1'
-    (B42SL3.quad_map θ hEq) hoff
+    (B42L2.quad_map θ hEq) hoff
   obtain ⟨ω, hω1, hω3⟩ := exists_cube_root_of_dvd hF h3
   have hω3' : (ω : F) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hω3]; exact Units.val_one
@@ -182,7 +171,7 @@ private theorem card_center_range_dvd {L H : Type} [Group L] [Group H] (hLq : CF
   obtain ⟨-, -, hmap⟩ := CFSG.LocalCores.quasisimple_central_quotient hLq φ.ker hker
   let e₁ : L ⧸ φ.ker ≃* φ.range := QuotientGroup.quotientKerEquivRange φ
   have h1 : (Subgroup.center (L ⧸ φ.ker)).map e₁.toMonoidHom = Subgroup.center φ.range :=
-    CFSG.QuasithinUnique.Setup.X5.map_center_mulEquiv e₁
+    center_map_mulEquiv e₁
   rw [hmap, Subgroup.map_map] at h1
   rw [← h1]
   exact Subgroup.card_map_dvd (Subgroup.center L) _
@@ -201,7 +190,7 @@ theorem commutator_eq_bot_of_psl_noOffenderAt {m f r : ℕ} (hvac : FFO.PSLNoOff
       L hL hLA
   have hLq : CFSG.IsQuasisimple ↥L := ((CFSG.isComponent_iff_open L).mpr hL).1
   obtain ⟨hq0, ⟨e⟩⟩ :=
-    CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hLq φ hφ0
+    Family.quasisimple_range_centerQuotientEquiv hLq φ hφ0
   have hc0 : ¬ r ∣ Nat.card (Subgroup.center ↥φ.range) := fun h =>
     hZ (h.trans (card_center_range_dvd hLq φ hφ0))
   have hmodel0 := CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hmodel
@@ -223,7 +212,7 @@ theorem commutator_eq_bot_of_psu_noOffenderAt {m f r : ℕ} (hvac : FFO.PSUNoOff
       L hL hLA
   have hLq : CFSG.IsQuasisimple ↥L := ((CFSG.isComponent_iff_open L).mpr hL).1
   obtain ⟨hq0, ⟨e⟩⟩ :=
-    CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hLq φ hφ0
+    Family.quasisimple_range_centerQuotientEquiv hLq φ hφ0
   have hc0 : ¬ r ∣ Nat.card (Subgroup.center ↥φ.range) := fun h =>
     hZ (h.trans (card_center_range_dvd hLq φ hφ0))
   have hmodel0 := CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hmodel

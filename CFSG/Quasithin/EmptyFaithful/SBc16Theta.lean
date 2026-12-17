@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc13A3Main
 public import CFSG.Quasithin.EmptyFaithful.SBc14Pair
 public import CFSG.Quasithin.EmptyFaithful.F918C1
 public import CFSG.Quasithin.EmptyFaithful.S146P14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -44,7 +46,7 @@ theorem gap3Theta_of_kerAct (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 
   have hRn : ∀ g ∈ mcOf T, ∀ r ∈ pCoreOf 2 (oTwoUpper H), g * r * g⁻¹ ∈ pCoreOf 2 (oTwoUpper H) := by
     intro g hg r hr
     have hgK : g ∈ Subgroup.normalizer (oTwoUpper H : Set G) :=
-      S146A.le_normalizer_of_forall_conj_mem (L := mcOf T) (K := oTwoUpper H) hKn hg
+      CFSG.le_normalizer_of_conj (T := mcOf T) (X := oTwoUpper H) hKn hg
     exact (Subgroup.mem_normalizer_iff.mp
       (normalizer_le_normalizer_pCoreOf 2 (oTwoUpper H) hgK) r).mp hr
   have hRQ : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H :=
@@ -53,7 +55,7 @@ theorem gap3Theta_of_kerAct (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 
   have hKQR : ∀ c ∈ oTwoUpper H, c ∈ pCoreOf 2 H → c ∈ pCoreOf 2 (oTwoUpper H) := by
     intro c hcK hcQ
     have hn : oTwoUpper H ≤ Subgroup.normalizer ((oTwoUpper H ⊓ pCoreOf 2 H : Subgroup G) : Set G) :=
-      S146A.le_normalizer_of_forall_conj_mem fun g hg x hx =>
+      CFSG.le_normalizer_of_conj fun g hg x hx =>
         ⟨(oTwoUpper H).mul_mem ((oTwoUpper H).mul_mem hg hx.1) ((oTwoUpper H).inv_mem hg),
           hQn g (hKH hg) x hx.2⟩
     have hle : oTwoUpper H ⊓ pCoreOf 2 H ≤ pCoreOf 2 (oTwoUpper H) :=

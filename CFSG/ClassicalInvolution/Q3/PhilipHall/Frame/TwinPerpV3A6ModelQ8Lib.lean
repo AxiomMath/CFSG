@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6ModelBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -14,30 +16,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Q3.Phil
 section Core
 
 variable {X : Type} [Group X]
-
-theorem conj_mem_pCoreOf {H : Subgroup X} {g t : X} (hg : g ∈ H) (ht : t ∈ pCoreOf 2 H) :
-    g * t * g⁻¹ ∈ pCoreOf 2 H := by
-  obtain ⟨t', ht', rfl⟩ := Subgroup.mem_map.mp ht
-  exact ⟨_, (CFSG.pCore_normal (p := 2) (G := ↥H)).conj_mem t' ht' ⟨g, hg⟩, rfl⟩
-
-theorem isPGroup_pCoreOf (H : Subgroup X) : IsPGroup 2 (pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-
-theorem pCoreOf_le_of_odd_index [Finite X] {H S : Subgroup X} (hSH : S ≤ H) (hS : IsPGroup 2 S)
-    (hodd : ¬ 2 ∣ S.index) : pCoreOf 2 H ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hrel : ¬ 2 ∣ (S.subgroupOf H).index := fun h => hodd (by
-    rw [← Subgroup.relIndex_mul_index hSH]
-    exact Dvd.dvd.mul_right h _)
-  have hS' : IsPGroup 2 (S.subgroupOf H) :=
-    hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSH).symm
-  have : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal
-  let T : Sylow 2 H := hS'.toSylow hrel
-  have hpc : CFSG.pCore 2 H ≤ (T : Subgroup H) :=
-    (CFSG.pCore_isPGroup (G := H) (p := 2)).le_sylow_of_normal T
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact Subgroup.mem_subgroupOf.1 (hpc hy)
 
 theorem exists_conj_le_of_odd_index {S P : Subgroup X} (hS : ¬ 2 ∣ S.index)
     (hP : IsPGroup 2 P) : ∃ a : X, ∀ x ∈ P, a⁻¹ * x * a ∈ S := by
@@ -64,7 +42,7 @@ theorem exists_pair_of_smallQ8 {a : X} {J : Subgroup X} (h : AE6SmallQ8 a J) :
   obtain ⟨i, hi, j, hj, hij, -⟩ := exists_q8Pair e
   have hJ : J = Subgroup.closure ({i, j} : Set X) :=
     (Subgroup.eq_of_le_of_card_ge (closure_pair_le hi hj)
-      (by rw [card_closure_pair hij, card_eq_eight ⟨e⟩])).symm
+      (by rw [card_closure_pair hij, lc_card_eq_eight ⟨e⟩])).symm
   refine ⟨i, j, hij, ?_, hJ⟩
   have h4 : i * i * (i * i) = 1 := by
     calc i * i * (i * i) = i ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -142,7 +120,7 @@ theorem spanQ_spec {R Y : Table} {r y : Equiv.Perm (Fin 360)} (h : Q8Rel r y)
     rw [← mul_sq_eq_inv_right h]
     exact Rep.compT hY hR2
   unfold spanQ q8Span
-  refine .cons (Rep.idT degree_lt) (.cons ?_ (.cons hR (.cons hRi (.cons hY (.cons hYi
+  refine .cons (Rep.idT n360_lt) (.cons ?_ (.cons hR (.cons hRi (.cons hY (.cons hYi
     (.cons (Rep.compT hR hY) (.cons (Rep.compT hY hR) .nil)))))))
   rw [sq]
   exact hR2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.Assembly
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALayer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -15,7 +16,7 @@ theorem hyperGen_of_seitz27 {Y : Type} [Group Y] {K : Subgroup Y} [K.Normal]
     (hEc : Nat.card E = 3 ^ 3) (hK : Seitz27 K) : HyperGen 3 K E := by
   have hc : Nat.card (actionImage K E) = 27 :=
     calc Nat.card (actionImage K E) = Nat.card E :=
-          Subgroup.card_map_of_injective (conjNormal_injective hC)
+          Subgroup.card_map_of_injective (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC)
       _ = 27 := by rw [hEc]; norm_num
   exact hyperGen_of_seitzHyperGamma 3 K E
     (hK (actionImage K E) (hE.map (MulAut.conjNormal : Y →* MulAut K)) hc)

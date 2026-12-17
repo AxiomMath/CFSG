@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalModel
 import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalPlanes
 import CFSG.ClassicalInvolution.RouteD.TWYType
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Init.Core
 
 public section
 
@@ -31,12 +32,12 @@ private theorem card_modEq_card_filter_perm_fixed {α : Type*} [DecidableEq α] 
     rw [pow_one, hτdef, Equiv.Perm.subtypePerm_pow]
     ext x
     simp [hσ]
-  have h := Equiv.Perm.card_compl_support_modEq hτ
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hτ
   have h1 : Fintype.card {x // x ∈ S} = S.card := Fintype.card_coe S
-  have h2 : τ.supportᶜ.card = (S.filter fun x => σ x = x).card := by
+  have h2 : τ.supportFinsetᶜ.card = (S.filter fun x => σ x = x).card := by
     refine Finset.card_bij (fun y _ => y.1) ?_ ?_ ?_
     · intro y hy
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hy
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hy
       simp only [Finset.mem_filter]
       exact ⟨y.2, by simpa [hτdef] using congrArg Subtype.val hy⟩
     · intro y₁ _ y₂ _ h
@@ -44,7 +45,7 @@ private theorem card_modEq_card_filter_perm_fixed {α : Type*} [DecidableEq α] 
     · intro x hx
       simp only [Finset.mem_filter] at hx
       refine ⟨⟨x, hx.1⟩, ?_, rfl⟩
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       exact Subtype.ext (by simpa [hτdef] using hx.2)
   rw [h1, h2] at h
   exact h.symm
@@ -83,17 +84,17 @@ private def summandHom {R M V : Type*} [Semiring R] [AddCommMonoid M] [Module R 
   toFun g := LinearEquiv.ofLinearMap (π ∘ₗ (g : M ≃ₗ[R] M).toLinearMap ∘ₗ ι)
     (π ∘ₗ ((g : M ≃ₗ[R] M)⁻¹).toLinearMap ∘ₗ ι)
     (LinearMap.ext fun v => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [hG _ (inv_mem g.2) v, ← mul_apply_eq_comp, mul_inv_cancel]
       exact hπι v)
     (LinearMap.ext fun v => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [hG _ g.2 v, ← mul_apply_eq_comp, inv_mul_cancel]
       exact hπι v)
   map_one' := LinearEquiv.ext fun v => by
     simp [hπι]
   map_mul' g h := LinearEquiv.ext fun v => by
-    simp only [LinearEquiv.coe_ofLinearMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.coe_ofLinearMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hG _ h.2 v]
 
@@ -196,11 +197,6 @@ private theorem cmEquiv_sq_add_eq_zero_iff {K : Type} [Field K] (h3 : (3 : K) �
       rw [h2]
       simp
 
-private theorem fin_three_eq_or {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
-    (l : Fin 3) : l = i ∨ l = j ∨ l = k := by
-  revert i j k l
-  decide
-
 private def rotPlaneIncl (K : Type) [Field K] (i : Fin 3) : (K × K) →ₗ[K] ModelSpace K :=
   (LinearMap.single K (fun _ : Fin 3 => K × K) i).prod 0
 
@@ -283,7 +279,7 @@ private theorem eq_rotPlaneIncl_add_rotPairIncl_add_inr {K : Type} [Field K] {i 
     x = rotPlaneIncl K i (x.1 i) + rotPairIncl K j k (x.1 j, x.1 k) +
       LinearMap.inr K (Fin 3 → K × K) (K × K) x.2 := by
   refine Prod.ext (funext fun l => ?_) (by simp [rotPlaneIncl_apply, rotPairIncl_apply])
-  rcases fin_three_eq_or hij hik hjk l with rfl | rfl | rfl
+  rcases cases_three hij hik hjk l with rfl | rfl | rfl
   · simp [rotPlaneIncl_apply, rotPairIncl_apply, Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hik]
   · simp [rotPlaneIncl_apply, rotPairIncl_apply, Pi.single_eq_of_ne hij.symm,
       Pi.single_eq_of_ne hjk]
@@ -697,7 +693,7 @@ theorem card_torus_inf_centralizer_of_weight_eq_two (v : Fin 3 → ZMod 3) (hv :
   have hv0 : ∀ l, v l = 0 ↔ l = k := by
     intro l
     refine ⟨fun h => ?_, fun h => h ▸ hvk⟩
-    rcases fin_three_eq_or hij hik hjk l with rfl | rfl | rfl
+    rcases cases_three hij hik hjk l with rfl | rfl | rfl
     · exact absurd h hvi
     · exact absurd h hvj
     · rfl
@@ -714,7 +710,7 @@ theorem card_torus_inf_centralizer_of_weight_eq_two (v : Fin 3 → ZMod 3) (hv :
         simp [Pi.single_eq_of_ne hik.symm, Pi.single_eq_of_ne hjk.symm]⟩
     obtain ⟨h2, h1⟩ := (cmEquiv_sq_add_eq_zero_iff h3 _ _).mp (sq_add_of_commute (hct g hg) hx)
     refine rotPairIncl_rotPairProj hij h2 fun l hli hlj => h1 l ((hv0 l).mpr ?_)
-    rcases fin_three_eq_or hij hik hjk l with h | h | h
+    rcases cases_three hij hik hjk l with h | h | h
     · exact absurd h hli
     · exact absurd h hlj
     · exact h
@@ -724,7 +720,7 @@ theorem card_torus_inf_centralizer_of_weight_eq_two (v : Fin 3 → ZMod 3) (hv :
   have hfixz : ∀ g ∈ J, ∀ z : V2, z.2 = 0 → z.1 k = 0 → g z = z := by
     intro g hg z h2 hk
     have hz := rotPairIncl_rotPairProj (K := ZMod 2) hij h2 fun l hli hlj => by
-      rcases fin_three_eq_or hij hik hjk l with h | h | h
+      rcases cases_three hij hik hjk l with h | h | h
       · exact absurd h hli
       · exact absurd h hlj
       · rw [h]
@@ -735,7 +731,7 @@ theorem card_torus_inf_centralizer_of_weight_eq_two (v : Fin 3 → ZMod 3) (hv :
       cmEquiv (ZMod 2) u z = z := by
     intro u hu z hzi hzj
     refine (cmEquiv_apply_eq_self_iff h3 u z).mpr fun l hl => ?_
-    rcases fin_three_eq_or hij hik hjk l with rfl | rfl | rfl
+    rcases cases_three hij hik hjk l with rfl | rfl | rfl
     · exact hzi
     · exact hzj
     · exact absurd hu hl
@@ -772,7 +768,7 @@ theorem card_torus_inf_centralizer_of_weight_eq_two (v : Fin 3 → ZMod 3) (hv :
         (hfixu v hvk (rotPlaneIncl (ZMod 2) k p) (rotPlaneIncl_apply_of_ne hik p)
           (rotPlaneIncl_apply_of_ne hjk p)))
       refine rotPlaneIncl_rotPlaneProj h2 fun l hl => ?_
-      rcases fin_three_eq_or hij hik hjk l with rfl | rfl | rfl
+      rcases cases_three hij hik hjk l with rfl | rfl | rfl
       · exact hfix _ hvi
       · exact hfix _ hvj
       · exact absurd rfl hl
@@ -788,7 +784,7 @@ theorem card_torus_inf_centralizer_of_weight_eq_two (v : Fin 3 → ZMod 3) (hv :
         ((cmEquiv_apply_eq_self_iff h3 u (LinearMap.inr (ZMod 2) _ _ p)).mpr fun l _ => rfl))
       refine Prod.ext (funext fun l => ?_) rfl
       change (0 : ZMod 2 × ZMod 2) = _
-      rcases fin_three_eq_or hij hik hjk l with rfl | rfl | rfl
+      rcases cases_three hij hik hjk l with rfl | rfl | rfl
       · exact (hf1 _ hvi).symm
       · exact (hf1 _ hvj).symm
       · exact (hf2 _ hu).symm
@@ -1171,7 +1167,7 @@ theorem isSolvable_centralizer_mixed_pair (i j k : Fin 3) (hij : i ≠ j) (hik :
     · simp [hl]
   have hv2 : ∀ l, (Pi.single j 1 + s • Pi.single k 1 : Fin 3 → ZMod 3) l = 0 ↔ l = i := by
     intro l
-    rcases fin_three_eq_or hij hik hjk l with rfl | rfl | rfl
+    rcases cases_three hij hik hjk l with rfl | rfl | rfl
     · simp [Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hik]
     · simp [Pi.single_eq_of_ne hjk, hij.symm]
     · simp [Pi.single_eq_of_ne hjk.symm, hs, hik.symm]
@@ -1193,7 +1189,7 @@ theorem isSolvable_centralizer_mixed_pair (i j k : Fin 3) (hij : i ≠ j) (hik :
         simp [Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hik]⟩
     obtain ⟨h2, h1⟩ := (cmEquiv_sq_add_eq_zero_iff h3 _ _).mp (sq_add_of_commute (hc2 g hg) hx)
     refine rotPairIncl_rotPairProj hjk h2 fun l hlj hlk => h1 l ((hv2 l).mpr ?_)
-    rcases fin_three_eq_or hij hik hjk l with h | h | h
+    rcases cases_three hij hik hjk l with h | h | h
     · exact h
     · exact absurd h hlj
     · exact absurd h hlk
@@ -1231,3 +1227,14 @@ theorem isSolvable_centralizer_mixed_pair (i j k : Fin 3) (hij : i ≠ j) (hik :
   exact Group.isSolvable_of_isSolvable_injective hinj
 
 end CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocal.Two
+
+end
+
+namespace CFSG.StandardType
+open CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocal
+
+public theorem weight_cases : ∀ u : Fin 3 → ZMod 3,
+    u = 0 ∨ Two.weight u = 1 ∨ Two.weight u = 2 ∨ Two.weight u = 3 := by
+  decide +kernel
+
+end CFSG.StandardType

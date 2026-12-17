@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSL
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xKSU5Center
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rk
 import CFSG.RankThree.PartTwo.Sec21.Hering214KGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -103,31 +107,6 @@ private theorem two_pow_le_of_dvd_l3Num {r k : ℕ} (b : Bool) (hr : Odd r) (hr1
         exact hc.dvd_of_dvd_mul_right hk
     exact Nat.le_of_dvd (by positivity) hd
 
-private theorem two_pow_mul_odd_inj {a c A B : ℕ} (hA : Odd A) (hB : Odd B) (h : 2 ^ a * A = 2 ^ c * B) :
-    a = c ∧ A = B := by
-  have key : ∀ {a c A B : ℕ}, Odd A → 2 ^ a * A = 2 ^ c * B → a < c → False := by
-    intro a c A B hA h hac
-    have e : 2 ^ c = 2 ^ a * 2 ^ (c - a) := by rw [← pow_add]; congr 1; omega
-    rw [e, mul_assoc] at h
-    have hA' := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    have hev : Even (2 ^ (c - a) * B) := (Nat.even_pow.mpr ⟨even_two, by omega⟩).mul_right B
-    exact (Nat.not_even_iff_odd.mpr hA) (hA' ▸ hev)
-  rcases lt_trichotomy a c with hac | rfl | hca
-  · exact (key hA h hac).elim
-  · exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-  · exact (key hB h.symm hca).elim
-
-private theorem odd_two_pow_pow_sub_one {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Odd ((2 ^ n) ^ k - 1) := by
-  have hev : Even ((2 ^ n) ^ k) := by
-    rw [← pow_mul]; exact Nat.even_pow.mpr ⟨even_two, by positivity⟩
-  have h1 : 1 ≤ (2 ^ n) ^ k := Nat.one_le_pow _ _ (by positivity)
-  exact Nat.Even.sub_odd h1 hev odd_one
-
-private theorem odd_two_pow_pow_add_one {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Odd ((2 ^ n) ^ k + 1) := by
-  have hev : Even ((2 ^ n) ^ k) := by
-    rw [← pow_mul]; exact Nat.even_pow.mpr ⟨even_two, by positivity⟩
-  exact hev.add_one
-
 private theorem l3Num_even {p f : ℕ} (b : Bool) (hp : p.Prime) (hr : 4 ≤ p ^ f) (he : Even (p ^ f)) :
     p = 2 ∧ 1 ≤ f ∧ l3Num (p ^ f) b = 2 ^ (3 * f) *
       (((2 ^ f) ^ 2 - 1) * (if b then (2 ^ f) ^ 3 + 1 else (2 ^ f) ^ 3 - 1)) ∧
@@ -137,10 +116,10 @@ private theorem l3Num_even {p f : ℕ} (b : Bool) (hp : p.Prime) (hr : 4 ≤ p ^
   subst hp2
   refine ⟨rfl, by omega, ?_, ?_⟩
   · unfold l3Num; rw [← pow_mul, mul_comm f 3]
-  · refine (odd_two_pow_pow_sub_one (by omega) (by norm_num)).mul ?_
+  · refine (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul ?_
     cases b
-    · simpa using odd_two_pow_pow_sub_one (n := f) (by omega) (by norm_num)
-    · simpa using odd_two_pow_pow_add_one (n := f) (by omega) (by norm_num)
+    · simpa using odd_pow_sub_one_two_pow (n := f) (by omega) (by norm_num)
+    · simpa using GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (a := f) (by omega) (by norm_num)
 
 private theorem odd_case {r a : ℕ} (b : Bool) (hr : Odd r) (hr4 : 4 ≤ r) (hdvd : 2 ^ a ∣ l3Num r b)
     (hlt : l3Num r b ^ 2 < 9 * (2 ^ a) ^ 5) : False := by
@@ -159,15 +138,15 @@ private theorem three_mul_sp4_ne_l3Num {n p f : ℕ} (b : Bool) (hn : 1 ≤ n) (
     rw [hq]; calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hA : Odd (3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1))) :=
-    (by decide : Odd 3).mul ((odd_two_pow_pow_sub_one hn (by norm_num)).mul
-      (odd_two_pow_pow_sub_one hn (by norm_num)))
+    (by decide : Odd 3).mul ((odd_pow_sub_one_two_pow hn (by norm_num)).mul
+      (odd_pow_sub_one_two_pow hn (by norm_num)))
   have hL : 3 * (q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1))) =
       2 ^ (4 * n) * (3 * ((q ^ 2 - 1) * (q ^ 4 - 1))) := by
     rw [hq, ← pow_mul, mul_comm n 4]; ring
   rcases Nat.even_or_odd (p ^ f) with he | ho
   · obtain ⟨rfl, hf, hR, hB⟩ := l3Num_even b hp hr he
     rw [hL, hR] at h
-    obtain ⟨hnf, hodd⟩ := two_pow_mul_odd_inj hA hB h
+    obtain ⟨hnf, hodd⟩ := Quasithin.Vol2.Ch10.SecA.two_pow_mul_odd_inj hA hB h
     obtain ⟨j, rfl, rfl⟩ : ∃ j, n = 3 * j ∧ f = 4 * j := ⟨n / 3, by omega, by omega⟩
     set Q := 2 ^ j with hQ
     have hQ2 : 2 ≤ Q := by
@@ -210,10 +189,6 @@ private theorem three_mul_sp4_ne_l3Num {n p f : ℕ} (b : Bool) (hn : 1 ≤ n) (
         _ < 9 * (q ^ 10) ^ 2 := by
           have := Nat.pow_lt_pow_left hlt (by norm_num : (2 : ℕ) ≠ 0); omega
 
-private theorem two_le_two_pow {n : ℕ} (hn : 1 ≤ n) : 2 ≤ 2 ^ n :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 private theorem three_mul_g2_ne_l3Num {n p f : ℕ} (b : Bool) (hn : 1 ≤ n) (hp : p.Prime)
     (hr : 4 ≤ p ^ f) :
     3 * ((2 ^ n) ^ 6 * (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1))) ≠ l3Num (p ^ f) b := by
@@ -221,15 +196,15 @@ private theorem three_mul_g2_ne_l3Num {n p f : ℕ} (b : Bool) (hn : 1 ≤ n) (h
   set q := 2 ^ n with hq
   have hq2 : 2 ≤ q := two_le_two_pow hn
   have hA : Odd (3 * ((q ^ 6 - 1) * (q ^ 2 - 1))) := by
-    rw [hq]; exact (by decide : Odd 3).mul ((odd_two_pow_pow_sub_one hn (by norm_num)).mul
-      (odd_two_pow_pow_sub_one hn (by norm_num)))
+    rw [hq]; exact (by decide : Odd 3).mul ((odd_pow_sub_one_two_pow hn (by norm_num)).mul
+      (odd_pow_sub_one_two_pow hn (by norm_num)))
   have hL : 3 * (q ^ 6 * ((q ^ 6 - 1) * (q ^ 2 - 1))) =
       2 ^ (6 * n) * (3 * ((q ^ 6 - 1) * (q ^ 2 - 1))) := by
     rw [hq, ← pow_mul, mul_comm n 6]; ring
   rcases Nat.even_or_odd (p ^ f) with he | ho
   · obtain ⟨rfl, hf, hR, hB⟩ := l3Num_even b hp hr he
     rw [hL, hR] at h
-    obtain ⟨hnf, hodd⟩ := two_pow_mul_odd_inj hA hB h
+    obtain ⟨hnf, hodd⟩ := Quasithin.Vol2.Ch10.SecA.two_pow_mul_odd_inj hA hB h
     obtain rfl : f = 2 * n := by omega
     have er : 2 ^ (2 * n) = q ^ 2 := by rw [hq, ← pow_mul, mul_comm]
     have e4 : (q ^ 2) ^ 2 = q ^ 4 := by ring
@@ -304,8 +279,8 @@ private theorem three_mul_u5_ne_l3Num {m p f : ℕ} (b : Bool) (hm : 1 ≤ m) (h
   have hdodd : Odd d := by rcases hd5 with h | h <;> rw [h] <;> decide
   set X := (q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1) with hX
   have hXodd : Odd X :=
-    (((odd_two_pow_pow_sub_one hm (by norm_num)).mul (odd_two_pow_pow_add_one hm (by norm_num))).mul
-      (odd_two_pow_pow_sub_one hm (by norm_num))).mul (odd_two_pow_pow_add_one hm (by norm_num))
+    (((odd_pow_sub_one_two_pow hm (by norm_num)).mul (GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hm (by norm_num))).mul
+      (odd_pow_sub_one_two_pow hm (by norm_num))).mul (GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hm (by norm_num))
   have hL : 3 * (q ^ 10 * X) = 2 ^ (10 * m) * (3 * X) := by
     rw [hq, ← pow_mul, mul_comm m 10]; ring
   rw [hL] at h
@@ -314,7 +289,7 @@ private theorem three_mul_u5_ne_l3Num {m p f : ℕ} (b : Bool) (hm : 1 ≤ m) (h
     have h' : 2 ^ (10 * m) * (3 * X) = 2 ^ (3 * f) *
         (d * (((2 ^ f) ^ 2 - 1) * (if b then (2 ^ f) ^ 3 + 1 else (2 ^ f) ^ 3 - 1))) := by
       rw [h, hR]; ring
-    obtain ⟨hmf, hodd⟩ := two_pow_mul_odd_inj ((by decide : Odd 3).mul hXodd) (hdodd.mul hB) h'
+    obtain ⟨hmf, hodd⟩ := Quasithin.Vol2.Ch10.SecA.two_pow_mul_odd_inj ((by decide : Odd 3).mul hXodd) (hdodd.mul hB) h'
     obtain ⟨j, rfl, rfl⟩ : ∃ j, m = 3 * j ∧ f = 10 * j := ⟨m / 3, by omega, by omega⟩
     set Q := 2 ^ j with hQ
     have hQ2 : 2 ≤ Q := two_le_two_pow (by omega)
@@ -374,18 +349,10 @@ open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.Open (ordA ordTwistedA)
 
-private theorem three_dvd_sq_sub_one {q : ℕ} (hq : q % 3 ≠ 0) : 3 ∣ q ^ 2 - 1 := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  refine (Nat.modEq_iff_dvd' h1).mp ?_
-  unfold Nat.ModEq
-  rw [Nat.pow_mod]
-  have : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  rcases this with h | h <;> rw [h]
-
 private theorem three_mul_ordA {q : ℕ} (hq : q % 3 = 1) : 3 * ordA 2 q = l3Num q false := by
   have hg : Nat.gcd 3 (q - 1) = 3 := Nat.gcd_eq_left (Nat.dvd_of_mod_eq_zero (by omega))
   have h3 : 3 ∣ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
-    Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one (by omega)) _) _
+    Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one_of_mod_ne_zero (by omega)) _) _
   change 3 * (q ^ 3 * (∏ i ∈ Finset.Icc 2 3, (q ^ i - 1)) / Nat.gcd 3 (q - 1)) = _
   rw [show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide, Finset.prod_pair (by norm_num), hg,
     Nat.mul_div_cancel' h3]
@@ -394,7 +361,7 @@ private theorem three_mul_ordA {q : ℕ} (hq : q % 3 = 1) : 3 * ordA 2 q = l3Num
 private theorem three_mul_ordTwistedA {q : ℕ} (hq : q % 3 = 2) : 3 * ordTwistedA 2 q = l3Num q true := by
   have hg : Nat.gcd 3 (q + 1) = 3 := Nat.gcd_eq_left (Nat.dvd_of_mod_eq_zero (by omega))
   have h3 : 3 ∣ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) :=
-    Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one (by omega)) _) _
+    Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one_of_mod_ne_zero (by omega)) _) _
   have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
   have e2 : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
     have : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
@@ -519,36 +486,13 @@ private theorem fixed_ne {N r : ℕ} (b : Bool) (hN : N ∈ fixedOrders) (hr : 4
   · exact (fixed_small r hr' b N hN hr).2
   · have := fixed_large b hN (by omega : 357 ≤ r); omega
 
-private theorem card_A6' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin] at h
-  have : (6 : ℕ).factorial = 720 := rfl
-  omega
-
-private theorem card_A7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 7), Fintype.card_fin] at h
-  have : (7 : ℕ).factorial = 5040 := rfl
-  omega
-
-private theorem card_A8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 8), Fintype.card_fin] at h
-  have : (8 : ℕ).factorial = 40320 := rfl
-  omega
-
-private theorem card_of_isAlt {X : Type} [Group X] {n : ℕ} (h : IsAlt X n) :
-    Nat.card X = Nat.card (alternatingGroup (Fin n)) := by
-  obtain ⟨e⟩ := h
-  exact Nat.card_congr e.toEquiv
-
 private theorem card_sp4 {X : Type} [Group X] {n : ℕ} (h : LieModel X .PSp 2 2 n) :
     1 ≤ n ∧ Nat.card X = (2 ^ n) ^ 4 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1)) := by
   have hn : 1 ≤ n := h.admissible.2.1
   refine ⟨hn, ?_⟩
   rw [h.card_eq_lieOrd (by norm_num)]
   have hodd : Odd (2 ^ n - 1) := by
-    simpa using odd_two_pow_pow_sub_one hn (le_refl 1)
+    simpa using odd_pow_sub_one_two_pow hn (le_refl 1)
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr hodd
   change (2 ^ n) ^ (2 * 2) * (∏ i ∈ Finset.Icc 1 2, ((2 ^ n) ^ (2 * i) - 1)) /
     Nat.gcd 2 (2 ^ n - 1) = _
@@ -615,7 +559,7 @@ theorem list880NotSL3PiType :
       CFSG.AGLEmbeddingD2.d2SporadicOrder s ∈ fixedOrders →
       CFSG.AGLEmbeddingD2.d2SporadicOrder s ≠ 20160 → ¬ IsSpor X s := fun s hs hmem hne hX =>
     noFixed _ hmem hne
-      (CFSG.GH74.card_eq_of_isSporadic (CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder s hs) hX)
+      (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder s hs) hX)
   have hcover : ∀ N : ℕ, 3 * N ∈ fixedOrders → 3 * N ≠ 20160 → Nat.card (center X) = 3 →
       Nat.card (X ⧸ center X) = N → False := fun N hmem hne hZ hQ => by
     refine noFixed _ hmem hne ?_
@@ -632,16 +576,16 @@ theorem list880NotSL3PiType :
   · exact hspor .Ru (by decide) (by decide) (by decide) h
   · exact hspor .J4 (by decide) (by decide) (by decide) h
   · obtain ⟨-, hZ, hA⟩ := h
-    exact hcover 360 (by decide) (by decide) hZ ((card_of_isAlt hA).trans card_A6')
+    exact hcover 360 (by decide) (by decide) hZ ((card_of_isAlt hA).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
   · obtain ⟨-, hZ, hA⟩ := h
-    exact hcover 2520 (by decide) (by decide) hZ ((card_of_isAlt hA).trans card_A7)
+    exact hcover 2520 (by decide) (by decide) hZ ((card_of_isAlt hA).trans card_alt7)
   · obtain ⟨-, hZ, hA⟩ := h
-    exact hcover 443520 (by decide) (by decide) hZ (CFSG.GH74.card_eq_of_isSporadic
+    exact hcover 443520 (by decide) (by decide) hZ (EvenSporadicStandard.Induction.Fi.card_of_isSporadic
       (CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder .M22 (by decide)) hA)
-  · exact noFixed 360 (by decide) (by decide) ((card_of_isAlt h).trans card_A6')
-  · exact noFixed 2520 (by decide) (by decide) ((card_of_isAlt h).trans card_A7)
+  · exact noFixed 360 (by decide) (by decide) ((card_of_isAlt h).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
+  · exact noFixed 2520 (by decide) (by decide) ((card_of_isAlt h).trans card_alt7)
   ·
-    obtain ⟨-, h4, hL3⟩ := hfix 20160 (by decide) ((card_of_isAlt h).trans card_A8)
+    obtain ⟨-, h4, hL3⟩ := hfix 20160 (by decide) ((card_of_isAlt h).trans card_alt8)
     have hp2 : p = 2 := by
       have : p ∣ 2 ^ 2 := by
         rw [show (2 : ℕ) ^ 2 = 4 from rfl, ← h4]; exact dvd_pow_self p (by omega)
@@ -668,7 +612,7 @@ theorem list880NotSL3PiType :
       rcases hcase with ⟨-, hc, -⟩ | ⟨hZ, -⟩
       · refine three_mul_g2_ne_l3Num (n := n) b (by omega) hp hr4 ?_
         rw [← hc, hcard, CFSG.Open.ordG2, mul_assoc]
-      · have : IsSimpleGroup X := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_lieModel_isSimple_G2 h
+      · have : IsSimpleGroup X := EvenBN.G2.isSimpleGroup_of_lieModel_G2 h
         exact not_simple_of_card_center_three hZ hX0.2
   ·
     rcases hcase with ⟨hZ, hc, -⟩ | ⟨hZ, -⟩

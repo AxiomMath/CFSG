@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SL3Lift
 open CFSG
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem bddAbove_elemAbelian_exponents (R : Subgroup X) :
-    BddAbove {k | ∃ E : Subgroup X, E ≤ R ∧ Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} := by
-  refine ⟨Nat.card X, ?_⟩
-  rintro k ⟨E, -, -, hE⟩
-  have h1 : Nat.card E ≤ Nat.card X := Subgroup.card_le_card_group E
-  have h2 : k < 3 ^ k := Nat.lt_pow_self (by norm_num)
-  omega
 
 private theorem le_pRank_of_exists {R : Subgroup X} {k : ℕ}
     (h : ∃ E : Subgroup X, E ≤ R ∧ Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k) :
@@ -134,18 +127,6 @@ theorem mem_of_pRank_eq_three {R : Subgroup X} (hR : Open.pRank 3 R = 3) {z : X}
       isElemAbelian_sup_zpowers hA hz hz3, hcardB⟩
   omega
 
-private theorem conj_mem_centralizer {K : Subgroup X} [K.Normal] {c : X}
-    (hc : c ∈ Subgroup.centralizer (K : Set X)) (g : X) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := by
-    simpa using ‹K.Normal›.conj_mem k hk g⁻¹
-  have h := hc _ hk'
-  calc k * (g * c * g⁻¹) = g * ((g⁻¹ * k * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * k := by group
-
 set_option linter.unusedVariables false in
 theorem mem_zpowers_of_orderOf_eq_three (R : Sylow 3 X) {K : Subgroup X} [K.Normal] {z : X}
     (hz : z ∈ Subgroup.center X) (hz3 : orderOf z = 3)
@@ -165,7 +146,7 @@ theorem mem_zpowers_of_orderOf_eq_three (R : Sylow 3 X) {K : Subgroup X} [K.Norm
   have hr : r = g⁻¹ * c * g⁻¹⁻¹ := by rw [← hrc']; group
   have hrK : r ∈ Subgroup.centralizer (K : Set X) := by
     rw [hr]
-    exact conj_mem_centralizer hc g⁻¹
+    exact centralizer_conj_mem hc g⁻¹
   have hr3 : orderOf r = 3 := by
     have h := (MulAut.conj g⁻¹).orderOf_eq c
     rw [hc3] at h
@@ -246,7 +227,7 @@ theorem conj_aux_mem {K : Subgroup X} [K.Normal] {f₁ f₂ κ c : X} (hf : f₁
   refine ⟨key, Subgroup.mem_inf.2 ⟨?_, ?_⟩⟩
   · exact mul_mem (inv_mem hκ) (‹K.Normal›.conj_mem κ hκ f₂)
   · rw [key]
-    exact mul_mem hc (inv_mem (conj_mem_centralizer hc f₂))
+    exact mul_mem hc (inv_mem (centralizer_conj_mem hc f₂))
 
 theorem conj_eq_of_mem_zpowers {z : X} (hz : z ∈ Subgroup.center X) {c : X}
     (hc : c ∈ Subgroup.zpowers z) (f : X) : f * c * f⁻¹ = c := by

@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3O
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.GH74.GLS.TwoThin.Pumpup
@@ -25,7 +24,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsSing
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3D
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3E
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpLinear
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorAut
@@ -38,11 +36,14 @@ public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem u4_inner_aut (hp2 : p ≠ 2) {φ : MulAut (StatedProj (StatedSU 4 (p ^ f
         A₈ ≤ J' ⊔ zpowers (thU p f K (kappaU h hQ)) ∧ GrSLit.IsElemTwo A₈ ∧ Nat.card A₈ = 8 := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hKc := h.card_eq_sq
   set θ := thU p f K with hθ
   set π := θ.comp (pairU h hQ) with hπ
@@ -301,7 +302,7 @@ theorem u4_inner_aut (hp2 : p ≠ 2) {φ : MulAut (StatedProj (StatedSU 4 (p ^ f
   have hk₀odd : Odd (Nat.card h.fixedField) := by
     rw [h.card_fixedField]
     exact (h.prime.odd_of_ne_two hp2).pow
-  obtain ⟨a₀, b₀, hab₀⟩ := OddClassSelector.exists_sq_add_sq hk₀odd (-1)
+  obtain ⟨a₀, b₀, hab₀⟩ := exists_sq_add_sq_of_odd hk₀odd (-1)
   have hab : (a₀ : K) ^ 2 + (b₀ : K) ^ 2 = -1 := by
     have := congrArg (h.fixedField.subtype) hab₀
     simpa using this

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4Side
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4SideA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4CP
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4Uniq
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,21 +24,12 @@ def prodMultEquiv : Multiplicative (ZMod 4) × Multiplicative (ZMod 4) ≃* Mult
   right_inv _ := rfl
   map_mul' _ _ := rfl
 
-omit [Finite D] in
-theorem card_eq_of_relIndex_two {H K : Subgroup D} (hHK : H ≤ K) (h : H.relIndex K = 2) :
-    Nat.card K = 2 * Nat.card H := by
-  have h1 := Subgroup.card_mul_index (H.subgroupOf K)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv] at h1
-  have : (H.subgroupOf K).index = 2 := h
-  rw [this] at h1
-  omega
-
 theorem card_of_shape {T : Subgroup D} (hv : Vertex G₁ T)
     (ε : ↥(pCoreOf 2 G₁) ≃* Multiplicative V4) : Nat.card ↥T = 32 := by
   have h16 : Nat.card ↥(pCoreOf 2 G₁) = 16 := by
     rw [Nat.card_congr ε.toEquiv, Nat.card_congr (Multiplicative.toAdd (α := V4)),
       Nat.card_prod, Nat.card_zmod]
-  have := card_eq_of_relIndex_two hv.pCoreOf_le hv.relIndex_pCoreOf_T
+  have := card_of_relIndex_two hv.pCoreOf_le hv.relIndex_pCoreOf_T
   omega
 
 theorem pCoreOf_right_eq' {T : Subgroup D} {a b s : D} (hT : TRel a b s)
@@ -52,7 +44,7 @@ theorem pCoreOf_right_eq' {T : Subgroup D} {a b s : D} (hT : TRel a b s)
     Subgroup.map_comap_eq_self hQ₂T
   have hcardT : Nat.card ↥T = 32 := by rw [← hTeq]; exact hcard
   have hcardQ₂ : Nat.card ↥(pCoreOf 2 G₂) = 16 := by
-    have := card_eq_of_relIndex_two hv₂.pCoreOf_le hv₂.relIndex_pCoreOf_T
+    have := card_of_relIndex_two hv₂.pCoreOf_le hv₂.relIndex_pCoreOf_T
     omega
   have hcardN : Nat.card ↥((pCoreOf 2 G₂).comap hT.emb) = 16 := by
     have := Nat.card_congr

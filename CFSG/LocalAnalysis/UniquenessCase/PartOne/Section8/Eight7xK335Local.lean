@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E6
 import CFSG.LocalAnalysis.UniquenessCase.UC6K36StrongEmb
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.RankThree.PartOne.KF.U4Ambient
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -194,10 +196,6 @@ theorem k335_odd_card_center {G : Type} [Group G] [Finite G] {L P S : Subgroup G
   obtain ⟨k, hk⟩ := h.center.exists_card_eq
   rw [hk]
   exact Odd.pow (by decide)
-
-theorem k335_mulEquiv_of_center {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Nonempty (G ⧸ Subgroup.center G ≃* G) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot⟩
 
 theorem k335_isSimpleGroup {G : Type} [Group G] [Finite G] {L P S : Subgroup G}
     (h : K335Quasi G L P S) (hZ : Subgroup.center G = ⊥) : IsSimpleGroup G := by

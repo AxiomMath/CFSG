@@ -40,7 +40,7 @@ variable {F : Type} [Field F] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F}
 private theorem blk1_a_mem_Wa (j : Fin 3) : a j ∈ Wa a :=
   Submodule.subset_span (Set.mem_range_self j)
 
-private theorem blk1_cT_zero : cT σ (0 : Matrix (Fin 3) (Fin 3) F) = 0 := by
+public theorem blk1_cT_zero : cT σ (0 : Matrix (Fin 3) (Fin 3) F) = 0 := by
   ext i j
   simp [cT_apply]
 

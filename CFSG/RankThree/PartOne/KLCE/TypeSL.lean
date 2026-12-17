@@ -118,7 +118,7 @@ theorem lieModel_psl_of_range {p f' m : ℕ} (hp5 : 5 ≤ p) (hf' : 1 ≤ f') {K
       simp only [Prod.mk.injEq] at h
       omega
   refine Or.inl ⟨by decide, ?_⟩
-  refine CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e' ?_
+  refine Open.StatedAPI.statedClassicalModel_of_mulEquiv e' ?_
   exact ⟨hadm, K', inferInstance, inferInstance, hK',
     ⟨projectiveSpecialLinearGroupEquivStatedProj (m + 2) K'⟩⟩
 

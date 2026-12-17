@@ -14,20 +14,6 @@ section ModelSwap
 
 variable {W : Type*} [CommGroup W] {X L₁ L₂ : Subgroup (MulAut W)} {t : MulAut W}
 
-theorem OfourStruct.swap_apply_mem (h : OfourStruct X L₁ L₂ t) {x : MulAut W} (hX : x ∈ X)
-    (hxN : x ∉ L₁ ⊔ L₂) :
-    (∀ u ∈ commV L₁, x u ∈ commV L₂) ∧ (∀ u ∈ commV L₂, x u ∈ commV L₁) := by
-  have hxt : x * t ∈ L₁ ⊔ L₂ := (h.mem_or_mul_t_mem hX).resolve_left hxN
-  have htt : ∀ u : W, t (t u) = u := fun u => by
-    have := congrArg (fun φ : MulAut W => φ u) h.tsq
-    simpa using this
-  have hx_eq : ∀ u : W, x u = (x * t) (t u) := fun u => by rw [MulAut.mul_apply, htt]
-  refine ⟨fun u hu => ?_, fun u hu => ?_⟩
-  · rw [hx_eq]
-    exact (mem_stabSub.1 (h.sup_le_stab₂ hxt) (t u)).2 (h.swap₁ u hu)
-  · rw [hx_eq]
-    exact (mem_stabSub.1 (h.sup_le_stab₁ hxt) (t u)).2 (h.swap₂ u hu)
-
 end ModelSwap
 
 namespace Hyp153
@@ -401,3 +387,24 @@ theorem lemma_15_3_11_four (h113 : StageLemma14113) (h : Hyp15310 G T Mc M V₁ 
 end Hyp15310
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S1549C
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.S153D.Y153_pow_three_of_odd (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {y : G}
+    (hy : y ∈ Y153 Mc M) (ho : Odd (orderOf y)) : y ^ 3 = 1 := by
+  have h3 := h.pow_three_mem_pCoreOf_Y153 h113 hy
+  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 (Y153 Mc M) ⟨y ^ 3, h3⟩
+  have hk' : (y ^ 3) ^ 2 ^ k = 1 := congrArg Subtype.val hk
+  have hd1 : orderOf (y ^ 3) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
+  have hd2 : orderOf (y ^ 3) ∣ orderOf y := orderOf_pow_dvd 3
+  have hcop : Nat.Coprime (2 ^ k) (orderOf y) :=
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ho)
+  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
+
+end CFSG.Quasithin.S1549C

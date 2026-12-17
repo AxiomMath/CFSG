@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 public import CFSG.Timmesfeld.ARS.CaseOAWeyl
 public import CFSG.LieType.RootSystem.Positivity
+import CFSG.Shared.LieType.Universal.Spin.Roots.TypeD
 
 public section
 
@@ -13,30 +14,6 @@ namespace CFSG.StandardType.SpJoinRefl
 
 open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin CFSG.Timmesfeld.ARS.CaseOA
 
-private theorem td_ggCoxeterMatrixD_eq (r : ℕ) :
-    ggCoxeterMatrixD r = coxeterMatrix (isFiniteType_cartanD r) := by
-  ext i j
-  rw [ggCoxeterMatrixD_apply, ← cartanD_eq r]
-  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
-  by_cases hij : i = j
-  · subst hij
-    rw [ite_eq_left rfl]
-    simp [cartanD, TauCeti.coxeterOrder_four]
-  · rw [ite_eq_right hij]
-    have hsymm : cartanD r j i = cartanD r i j := by
-      rw [cartanD_eq]
-      exact (CartanMatrix.D_isSymm r).apply i j
-    rw [hsymm]
-    have h01 : cartanD r i j = -1 ∨ cartanD r i j = 0 := by
-      rw [cartanD_eq]
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-      split_ifs <;> omega
-    rcases h01 with h | h
-    · rw [h]
-      simp [TauCeti.coxeterOrder_one]
-    · rw [h]
-      simp [TauCeti.coxeterOrder_zero]
-
 section TypeD
 
 variable {G : Type} [Group G]
@@ -45,7 +22,7 @@ theorem card_coxeterD_le (r : ℕ) (hr : 2 ≤ r) :
     Nat.card (ggCoxeterMatrixD r).Group ≤ 2 ^ (r - 1) * r.factorial := by
   rcases r with _ | n
   · omega
-  rw [td_ggCoxeterMatrixD_eq]
+  rw [pnd_coxeterMatrixD_eq]
   have hsub : n + 1 - 1 = n := by omega
   rw [hsub]
   classical

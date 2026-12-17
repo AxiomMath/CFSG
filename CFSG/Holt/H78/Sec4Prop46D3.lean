@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Holt.H78.Sec4Prop46D2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem exists_coordLift (X : CaseAStart G Ω α v P) (hS : Sec4Setting G Ω)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Δ := holtDelta G Ω α X.β
   have hv2 : v * v = 1 := by rw [← sq, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one]
-  have hw2 : IsPGroup 2 (Subgroup.zpowers X.w) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hw2 : IsPGroup 2 (Subgroup.zpowers X.w) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, sq]; exact mul_self_eq_one_of_mem_longInv X.w_mem.1)
   have hwΔ : X.w • Δ = Δ := by
     have := stabilizer_pair_le (G := G) α X.β X.w_mem_pair
@@ -78,7 +81,7 @@ theorem exists_coordLift (X : CaseAStart G Ω α v P) (hS : Sec4Setting G Ω)
   have hker := DK.ker_outer ⟨c' i₀, hout⟩
   obtain ⟨W, hTW, hW, -, x, hxW, hx2, hxv, hxc⟩ :=
     hS.exists_sylow_centralizer_mul hT'.2.1 h3 hv2 hT'v X.w_mem.1 X.wv_mem hwT'
-      (zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq]; exact hv2))
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq]; exact hv2))
       (Subgroup.mem_zpowers v) (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ hT'v))
   have hxbar : restrictCentralizer Ω T' ⟨x, Subgroup.centralizer_le hTW hxW⟩ =
       restrictCentralizer Ω T' ⟨v, hT'v⟩ :=
@@ -206,7 +209,7 @@ theorem exists_coordLift (X : CaseAStart G Ω α v P) (hS : Sec4Setting G Ω)
         intro k
         rw [map_mul]
         exact congrFun (hQsq _ hψ) k
-      exact Subtype.ext (eq_one_of_pow_two_pow_eq_one_of_mem odd_card_jOddCore hk
+      exact Subtype.ext (eq_one_of_mem_odd odd_card_jOddCore hk
         (by rw [← Subgroup.coe_pow, hēn, Subgroup.coe_one]))
   have hrange : ∀ k, k ∉ Set.range c' → k ∉ Set.range c := fun k hk ⟨j, hj⟩ =>
     hk ⟨j.1, by rw [← hj]⟩
@@ -311,7 +314,7 @@ theorem exists_klein (h5 : 5 ≤ Fintype.card Ψ) {z : Equiv.Perm Ψ} {γ : Ψ}
     (hz : z ∈ longInvAt (Equiv.Perm Ψ) Ψ γ) :
     ∃ κ : Equiv.Perm Ψ, κ ∈ alternatingGroup Ψ ∧ κ * κ = 1 ∧ Commute κ z ∧ κ γ = γ ∧
       κ ≠ 1 ∧ κ ≠ z := by
-  have hzz := CCL.apply_apply_of_mem_longInv hz.1
+  have hzz := apply_apply_of_mem_longInv_perm hz.1
   have hfix : ∀ x, z x = x ↔ x = γ := fun x => apply_eq_self_iff_of_mem_longInvAt_perm hz
   have : Nontrivial Ψ := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨a, haγ⟩ := exists_ne γ
@@ -497,17 +500,6 @@ theorem card_Vdir_mul_le
     (by rintro _ ⟨S, hS, rfl⟩; exact hlift S hS) hFV
   exact (Nat.mul_le_mul_left _ hcard).trans this
 
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [MulAction G Ω] in
-theorem lt_two_pow_pred {n : ℕ} (hn : 3 ≤ n) : n < 2 ^ (n - 1) := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rcases Nat.lt_or_ge n 3 with h | h
-    · interval_cases n <;> simp_all
-    · have := ih h
-      rw [Nat.succ_sub_one, show n = (n - 1) + 1 by omega, pow_succ]
-      omega
-
 theorem card_big_le_two
     (hlift : ∀ S ⊆ H.Tbig, H.eS S ∈ inducedPerm (caseACentralizer G Ω α H.β₁ v (H.line H.i₀))
       (holtDelta G Ω α H.β₁) (H.𝒞_le_stab H.i₀)) :
@@ -587,7 +579,7 @@ theorem eS_mem_of_odd (hodd : Odd (Nat.card (twoPointKernel G Ω α H.β₁)))
     rw [coord_eS, H.coord_v (δ := δ') (δ' := vδ) rfl,
       H.coord_v (δ := H.eS S δ') (δ' := ⟨v • (H.eS S δ' : Ω), hm _⟩) rfl, coord_eS]
     split_ifs <;> rfl
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   obtain ⟨c, hc, hcvc, hcg⟩ := exists_commute_eqOn_of_odd_twoPointKernel H.γ₁_mem hodd
     (H.X₀.v_mem_stab hP) hv2 ⟨hgαβ, hgγ⟩ hcv
@@ -674,7 +666,7 @@ theorem coordPerm_mem_of_odd (hodd : Odd (Nat.card (twoPointKernel G Ω α H.β�
     rw [coord_coordPerm, H.coord_v (δ := δ') (δ' := vδ) rfl,
       H.coord_v (δ := coordPerm H.A₁ x δ') (δ' := ⟨v • (coordPerm H.A₁ x δ' : Ω), hm _⟩) rfl,
       coord_coordPerm, ← Equiv.Perm.mul_apply, (hxv k).eq, Equiv.Perm.mul_apply]
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   obtain ⟨c, hc, hcvc, hcg⟩ := exists_commute_eqOn_of_odd_twoPointKernel H.γ₁_mem hodd
     (H.X₀.v_mem_stab hP) hv2 ⟨hgαβ, hgγ⟩ hcv

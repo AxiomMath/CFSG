@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneExist
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneStatements
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +51,7 @@ theorem irred_lOne_F4 (h1222 : Stmt12_2_2_F4) [CFSG.GH74.QTGen4.Finite4 G] {T L 
     intro hmem
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hmem
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, add_zero] at hyz
       exact haV₁ (mem_subOf.1 (hyz ▸ hy))
     · rw [one_smul] at hyz

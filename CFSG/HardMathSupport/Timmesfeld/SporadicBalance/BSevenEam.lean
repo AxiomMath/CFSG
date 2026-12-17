@@ -11,24 +11,6 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving
 
 section Abstract
 
-private theorem mem_of_index_eq_two_of_odd_orderOf {G : Type*} [Group G] {H : Subgroup G}
-    (hH : H.index = 2) {g : G} (hg : Odd (orderOf g)) : g ∈ H := by
-  obtain ⟨m, hm⟩ := hg
-  have h : (g ^ (m + 1)) ^ 2 = g := by
-    rw [← pow_mul, show (m + 1) * 2 = orderOf g + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  exact h ▸ Subgroup.sq_mem_of_index_two hH _
-
-private theorem orderOf_eq_six {G : Type*} [Monoid G] {g : G} (h6 : g ^ 6 = 1) (h2 : g ^ 2 ≠ 1)
-    (h3 : g ^ 3 ≠ 1) : orderOf g = 6 := by
-  have hd : orderOf g ∣ 6 := orderOf_dvd_of_pow_eq_one h6
-  have h2' : ¬ orderOf g ∣ 2 := fun h => h2 (orderOf_dvd_iff_pow_eq_one.1 h)
-  have h3' : ¬ orderOf g ∣ 3 := fun h => h3 (orderOf_dvd_iff_pow_eq_one.1 h)
-  have hle : orderOf g ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-  obtain ⟨n, hn⟩ : ∃ n, orderOf g = n := ⟨_, rfl⟩
-  rw [hn] at hd h2' h3' hle ⊢
-  interval_cases n <;> omega
-
 private def quotHom {G Q : Type*} [Group G] [Group Q] {Z H : Subgroup G} [Z.Normal]
     (φ : H ⧸ Z.subgroupOf H ≃* Q) : H →* Q :=
   φ.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf H))
@@ -91,7 +73,7 @@ theorem eam_inf_le_center (hp : p.Prime) (hp2 : p ≠ 2) (_hZc : Z ≤ Subgroup.
     {x : Y} (hx : orderOf x = p) {K : Subgroup Y} (hK : K ≤ Subgroup.centralizer ({x} : Set Y))
     (hKn : ∀ g ∈ Subgroup.centralizer ({x} : Set Y), ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (hKp : ¬ p ∣ Nat.card K) : ∀ k ∈ K, k ∈ Y' → k ∈ Z := by
-  have hxY' : x ∈ Y' := mem_of_index_eq_two_of_odd_orderOf hY' (hx ▸ hp.odd_of_ne_two hp2)
+  have hxY' : x ∈ Y' := ABGTheoremB.mem_of_index_eq_two_of_odd hY' (hx ▸ hp.odd_of_ne_two hp2)
   obtain ⟨x', rfl⟩ : ∃ x' : Y', (x' : Y) = x := ⟨⟨x, hxY'⟩, rfl⟩
   have hcop : Nat.Coprime p (Nat.card (Z.subgroupOf Y')) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZY').toEquiv, hZ2]
@@ -140,7 +122,7 @@ theorem eam_odd_eq_bot (hp : p.Prime) (hp2 : p ≠ 2) (hZc : Z ≤ Subgroup.cent
     (hKn : ∀ g ∈ Subgroup.centralizer ({x} : Set Y), ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (hodd : Odd (Nat.card K)) (hKp : ¬ p ∣ Nat.card K) : K = ⊥ := by
   have ha := eam_inf_le_center hp hp2 hZc hZ2 hY' hZY' φ hR hx hK hKn hKp
-  have hKZ : K ≤ Z := fun k hk => ha k hk (mem_of_index_eq_two_of_odd_orderOf hY'
+  have hKZ : K ≤ Z := fun k hk => ha k hk (ABGTheoremB.mem_of_index_eq_two_of_odd hY'
     (hodd.of_dvd_nat (K.orderOf_dvd_natCard hk)))
   have hd : Nat.card K ∣ 2 := hZ2 ▸ Subgroup.card_dvd_of_le hKZ
   rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
@@ -161,7 +143,7 @@ theorem eam_le_center (hp : p.Prime) (hp2 : p ≠ 2) (hZc : Z ≤ Subgroup.cente
     (hKn : ∀ g ∈ Subgroup.centralizer ({x} : Set Y), ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (hKp : ¬ p ∣ Nat.card K) : K ≤ Z := by
   have ha := eam_inf_le_center hp hp2 hZc hZ2 hY' hZY' φ hR hx hK hKn hKp
-  have hxY' : x ∈ Y' := mem_of_index_eq_two_of_odd_orderOf hY' (hx ▸ hp.odd_of_ne_two hp2)
+  have hxY' : x ∈ Y' := ABGTheoremB.mem_of_index_eq_two_of_odd hY' (hx ▸ hp.odd_of_ne_two hp2)
   obtain ⟨x', rfl⟩ : ∃ x' : Y', (x' : Y) = x := ⟨⟨x, hxY'⟩, rfl⟩
   have hs : orderOf (quotHom φ x') = p := orderOf_quotHom hp hp2 hZ2 φ hx
   have L6 : ∀ u : Y', (u : Y) ∈ Subgroup.centralizer ({(x' : Y)} : Set Y) → (u : Y) ^ 6 ∈ Z →

@@ -9,6 +9,9 @@ public import CFSG.LieType.CurtisTits.SpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubspaceIndex
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -156,7 +159,7 @@ theorem exists_congr_diag_aa [Finite F] (h2 : (2 : F) ≠ 0) {R : 𝕄₃} (hR :
     (hRdet : R.det ≠ 0) :
     ∃ (P : GL (Fin 3) F) (a c : F), a ≠ 0 ∧ c ≠ 0 ∧
       (P : 𝕄₃)ᵀ * R * (P : 𝕄₃) = Matrix.diagonal ![a, a, c] := by
-  obtain ⟨g, d, hg⟩ := CFSG.RankThree.PartOne.LIT.exists_diagonal_congr h2 R hR
+  obtain ⟨g, d, hg⟩ := exists_diagonal_congr h2 R hR
   have hg0 : (g : 𝕄₃).det ≠ 0 := by
     have := (Matrix.GeneralLinearGroup.det g).isUnit
     simpa using this
@@ -199,7 +202,7 @@ theorem exists_congr_diag_aa [Finite F] (h2 : (2 : F) ≠ 0) {R : 𝕄₃} (hR :
           fin_cases i <;> fin_cases j <;>
             simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply]
           linear_combination hs
-      · have hsq := isSquare_mul_of_not hxy hxz
+      · have hsq := isSquare_mul_of_not_isSquare hxy hxz
         have hyz : IsSquare (d 1 * d 2) := by
           obtain ⟨r, hr⟩ := hsq
           refine ⟨r / d 0, ?_⟩
@@ -257,7 +260,7 @@ theorem exists_eigen_matrix (hK : ringChar F ≠ 2) {B : 𝕄₃} (hB : B * B = 
     rw [finrank_fin_fun] at hsum
     have hker : LinearMap.ker (toLin' (-B) - 1) = LinearMap.ker (toLin' B + 1) := by
       ext v
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         one_apply_eq_self, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨P, d, hd, hP⟩ := key (-B) (by rw [neg_mul_neg, hB]) (by rw [hker]; omega)

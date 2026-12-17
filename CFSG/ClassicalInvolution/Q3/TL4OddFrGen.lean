@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu9F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -166,7 +167,7 @@ theorem link_at_vertexP (hL : TightLargeHypR r n Y R S t)
   rw [hta] at h1 h2
   have hc := reflTransGen_shareFour_map (fun B hB g => frameSetP_conj hB g)
     (link_at_coreP hL hP hgen h1 h2) g
-  rwa [map_conj_map_conj_inv, map_conj_map_conj_inv] at hc
+  rwa [pairMap_conj_conj_inv, pairMap_conj_conj_inv] at hc
 
 theorem framesVP (hL : TightLargeHypR r n Y R S t)
     (hex : ∀ J ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R), ∀ u : Y,

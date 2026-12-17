@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusFour
 import CFSG.Mathlib.GroupTheory.CardLeSqOfTower
 import CFSG.RankThree.GF2n.Stroth80.FieldAut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -208,7 +210,7 @@ theorem card_le_nine_of_plusFour (hT : PlusFourTrialityInput) {K : Type} [Field 
   have hJ := normal_sup_zpowers_of_plusFour hθ3 hρθ hφθ hgen
   have hmemS := mem_sup_range_of_pow_three hθ3 hgen huniq hJ
   have : IsCyclic (K ≃+* K) :=
-    CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv K
+    isCyclic_ringEquiv K
   obtain ⟨σ₀, hσ₀⟩ := IsCyclic.exists_generator (α := K ≃+* K)
   have : (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixDerived (coordinateQuadPlus 4 K)) ⊔ Subgroup.zpowers θ).Normal := hJ

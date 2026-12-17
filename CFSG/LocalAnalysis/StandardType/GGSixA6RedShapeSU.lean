@@ -10,6 +10,8 @@ public import CFSG.LieType.Universal.Unitary.Basic
 public import CFSG.LieType.Universal.Unitary.Hermitian
 public import CFSG.LieType.BorelTits.OrthogonalForm
 public import CFSG.LieType.BorelTits.UnitaryForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LieType.Universal.Unitary.Basic
 
 public section
 
@@ -37,7 +39,7 @@ private theorem ggA6_SU_core_shape_aux {E : Type} [Field E] [Finite E] [CharP E 
   let adj : Matrix (Fin n) (Fin n) E → Matrix (Fin n) (Fin n) E :=
     fun X => antidiag n * conjTr σ X * antidiag n
   have hJJ : (antidiag n : Matrix (Fin n) (Fin n) E) * antidiag n = 1 :=
-    GGOppRadSpU.antidiag_mul_antidiag n
+    RCKRP.antidiag_mul_self_aux n
   have hJc : conjTr σ (antidiag n : Matrix (Fin n) (Fin n) E) = antidiag n :=
     GGOppRadSpU.conjTr_antidiag (σ := σ) n
   have hadj : IsInvol adj := by
@@ -54,7 +56,7 @@ private theorem ggA6_SU_core_shape_aux {E : Type} [Field E] [Finite E] [CharP E 
     · simp only [adj, conjTr_one, Matrix.mul_one]
       exact hJJ
     · intro x
-      simp only [adj, conjTr_mul, hJc, conjTr_conjTr hσσ]
+      simp only [adj, conjTr_mul, hJc, LieType.SeitzGeneration.SUPair.conjTr_conjTr hσσ]
       calc antidiag n * (antidiag n * (x * antidiag n)) * antidiag n
           = (antidiag n * antidiag n) * x * (antidiag n * antidiag n) := by noncomm_ring
         _ = x := by rw [hJJ]; noncomm_ring
@@ -80,10 +82,10 @@ private theorem ggA6_SU_core_shape_aux {E : Type} [Field E] [Finite E] [CharP E 
     refine ⟨c • 1, fun g _ => by
       rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one], ?_⟩
     have h1 : adj (c • (1 : Matrix (Fin n) (Fin n) E)) = σ c • 1 := by
-      simp only [adj, conjTr_smul, conjTr_one, Matrix.mul_smul, Matrix.mul_one,
+      simp only [adj, QTwo.qTwoFrontQ_invol_conjTr_smul, conjTr_one, Matrix.mul_smul, Matrix.mul_one,
         Matrix.smul_mul, hJJ]
     rw [h1, ← add_smul, hc, one_smul]
-  have hA : (Nat.card P : E) ≠ 0 := natCast_card_ne_zero_of_odd hP
+  have hA : (Nat.card P : E) ≠ 0 := cast_ne_zero_of_odd hP
   have h4 : 4 ≤ Nat.card E := by
     have hf0 : f ≠ 0 := by
       rintro rfl
@@ -106,7 +108,7 @@ private theorem ggA6_SU_core_shape_aux {E : Type} [Field E] [Finite E] [CharP E 
   have hSdet : ∀ c, S c ≤ adjCent P hadj ⊓ (Matrix.GeneralLinearGroup.det).ker := by
     intro c
     refine le_inf (hS.1 c) ?_
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hS.2.2.1 c)]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 : LayerCores.IsCoreFamily
       (adjCent P hadj ⊓ (Matrix.GeneralLinearGroup.det).ker) S := hS.mono inf_le_left hSdet

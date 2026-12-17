@@ -47,3 +47,20 @@ structure Concl15332 {G : Type} [Group G] [Finite G] (T M V₁ I L : Subgroup G)
     Ctx15332 T Mc M V₁ V₂ Yp I L t → Concl15332 T M V₁ I L
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem gci_mem_conjBy153 {t x : G} {X : Subgroup G} :
+    x ∈ conjBy153 t X ↔ t⁻¹ * x * t ∈ X := by
+  rw [Subgroup.mem_map]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    simpa [MulAut.conj_apply, mul_assoc] using hy
+  · intro hx
+    exact ⟨t⁻¹ * x * t, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
+
+end CFSG.Quasithin

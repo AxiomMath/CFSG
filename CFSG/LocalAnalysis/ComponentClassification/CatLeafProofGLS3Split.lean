@@ -61,3 +61,25 @@ theorem evenOuterFamilyInput_twistedG2 : EvenOuterFamilyInput .twistedG2 :=
   evenOuterFamilyInput_of_not_admissible fun _ _ hadm => absurd hadm.2.2.2.1 (by norm_num)
 
 end CFSG.ComponentClassification.CatLeafProof
+
+end
+
+namespace CFSG.ComponentClassification.CatFC
+open Subgroup
+open CFSG
+open CFSG.Blueprint
+open CFSG.Assembly.LowTwoRank
+open CFSG.ComponentClassification.CatLeaf
+open CFSG.ComponentClassification.CatLeafProof
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem psu_dvd_27_of_lieModel (hO : LieOrderFormulasInput) {Y : Type} [Group Y] {τ : StatedLieTag}
+    {n f : ℕ} (hadm : StatedLieAdmissible τ n 3 f) (hm : LieModel Y τ n 3 f)
+    (h3 : 3 ≤ lieSylowExponent τ n * f) : 27 ∣ Nat.card Y := by
+  obtain ⟨-, -, hfac⟩ := hO Y τ n 3 f hadm hm
+  have : 3 ^ (lieSylowExponent τ n * f) ∣ Nat.card Y := by
+    rw [← hfac]
+    exact Nat.ordProj_dvd (Nat.card Y) 3
+  exact (pow_dvd_pow 3 h3).trans this
+
+end CFSG.ComponentClassification.CatFC

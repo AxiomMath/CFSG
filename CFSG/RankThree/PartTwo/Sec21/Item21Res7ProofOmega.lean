@@ -92,8 +92,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -107,9 +105,7 @@ import Certificates.Certificate108
 import Certificates.Certificate109
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
-import Certificates.Certificate3164
 import Certificates.Certificate4
 import Certificates.Certificate42
 import Certificates.Certificate44
@@ -128,6 +124,10 @@ import Certificates.Certificate99
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -244,7 +244,7 @@ theorem not_mod_nine {A E U L : Subgroup G} {c : G} (h45 : Sec4.Item4_5) (h66 : 
   have hAL : A ≤ normalizer (L : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hpair.standing.toTheoremFourHyp hAe hcA hc1
       L hLc
-  have hZ : center (lBar L) = ⊥ := Item2119End3Proof.center_eq_bot_of_mulEquiv' eL
+  have hZ : center (lBar L) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eL
     (Item21Early2Proof.center_projSL_three_eq_bot hn0 hev)
   have hsc := Item211Proof.sectionCentralizer_eq h45 h66 hpair
   obtain ⟨π, p, f, K, _, hPi, hmod, e, D, hD, hconj, -⟩ := hcfg.typeC
@@ -261,7 +261,7 @@ theorem not_mod_nine {A E U L : Subgroup G} {c : G} (h45 : Sec4.Item4_5) (h66 : 
     obtain ⟨m, hmA, -, k, hk⟩ :=
       Sec13.Item138Proof.exists_eq_zpow_mul_of_inner hAL hAe hAmax hZ hsc ha hw'
     rw [hk]
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers c) k)) (mem_sup_right ⟨hmA, m.2⟩)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers c) k)) (Subgroup.mem_sup_right ⟨hmA, m.2⟩)
   have hN : zpowers c ≤ normalizer ((A ⊓ L : Subgroup G) : Set G) := by
     rw [zpowers_le]
     refine mem_normalizer_fintype fun z hz => ?_
@@ -269,7 +269,7 @@ theorem not_mod_nine {A E U L : Subgroup G} {c : G} (h45 : Sec4.Item4_5) (h66 : 
       congrArg Subtype.val (hAe.1.is_comm.comm ⟨c, hcA⟩ ⟨z, hz.1⟩)
     rw [hcz, mul_inv_cancel_right]
     exact hz
-  have hprod := Sec6.card_sup_mul_card_inf hN
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   rw [Nat.card_zpowers, hc3, hAL3] at hprod
   have hpos : 0 < Nat.card (zpowers c ⊓ (A ⊓ L) : Subgroup G) := Nat.card_pos
   have hle := card_le_of_le hsub
@@ -305,7 +305,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
   have hLs : L ∈ lStar A :=
     lZeroStar_subset_lStar A (lZeroStarAt_subset_lZeroStar A c hpairs.2.2.1)
   obtain ⟨n, hn0, hev, ⟨eL⟩⟩ := hcfg.lthree
-  have hZ : center (lBar L) = ⊥ := Item2119End3Proof.center_eq_bot_of_mulEquiv' eL
+  have hZ : center (lBar L) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eL
     (Item21Early2Proof.center_projSL_three_eq_bot hn0 hev)
   have h91 := not_mod_nine h45 h66 hcfg hAL3 eL hn0 hev
   have hsc := Item211Proof.sectionCentralizer_eq h45 h66 hpair
@@ -316,7 +316,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
     symm
     refine eq_of_le_of_card_ge (zpowers_le.mpr ⟨hcA, hcC⟩) ?_
     rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc1]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun y hy => h3 y hy.1
   have hd₀A : d₀ ∈ A := hd₀AL.1
   have hd₀L : d₀ ∈ L := hd₀AL.2
@@ -337,7 +337,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
   have hfixL : ∀ l ∈ L, l * c * l⁻¹ = c := fun l hl => by
     rw [mem_centralizer_singleton_iff.mp (hLC hl), mul_inv_cancel_right]
   have hR₀3 : IsPGroup 3 (zpowers x ⊔ A : Subgroup G) := by
-    have hprod := Sec6.card_sup_mul_card_inf (zpowers_le.mpr hxW)
+    have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (zpowers_le.mpr hxW)
     have hx' : Nat.card (zpowers x) ∣ 3 := by
       rw [Nat.card_zpowers]
       exact orderOf_dvd_of_pow_eq_one hx3
@@ -353,7 +353,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
   have hPle : P ≤ Q := hPQ.le
   have hP3 : IsPGroup 3 P := hPQ.isPGroup
   have hAP : A ≤ P := le_sup_right.trans hR₀P
-  have hxP : x ∈ P := hR₀P (mem_sup_left (mem_zpowers x))
+  have hxP : x ∈ P := hR₀P (Subgroup.mem_sup_left (mem_zpowers x))
   have hPL : P ≤ normalizer (L : Set G) := hPle.trans hHW
   have hpow : ∀ p ∈ P, ∃ k : ℕ, p ^ (3 ^ k) = 1 := fun p hp => by
     obtain ⟨k, hk⟩ := hP3 ⟨p, hp⟩
@@ -425,7 +425,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp h
     rw [(Commute.zpow_left (hcomm d₀ hd₀A a₁ ha₁A) k).eq, mul_inv_cancel_right]
   obtain ⟨-, hW₂card⟩ := Item2119End3Proof.isElemAbelian_sup_zpowers
-    (Item2119End3Proof.isElemAbelian_zpowers' hd₀3) hw3 hwdc
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hd₀3) hw3 hwdc
   have hW₂9 : Nat.card (zpowers d₀ ⊔ zpowers w : Subgroup G) = 9 := by
     rw [hW₂card hwnd, Nat.card_zpowers, orderOf_eq_prime hd₀3 hd₀1]
   have hW₂L : zpowers d₀ ⊔ zpowers w ≤ L := sup_le (zpowers_le.mpr hd₀L) (zpowers_le.mpr hwL)
@@ -485,7 +485,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
       exact (mem_centralizer_singleton_iff.mp (hle hb)).symm
     have hdB : ∀ b ∈ zpowers c, d₀ * b = b * d₀ := hzc hcd.symm
     obtain ⟨hB₁e, hB₁card⟩ := Item2119End3Proof.isElemAbelian_sup_zpowers
-      (Item2119End3Proof.isElemAbelian_zpowers' hc3) hd₀3 hdB
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) hd₀3 hdB
     have hrB₁ : ∀ b ∈ zpowers c ⊔ zpowers d₀, r * b = b * r := hsup2 (hzc hrc') (hzd hrd)
     obtain ⟨hEe, hEcard⟩ := Item2119End3Proof.isElemAbelian_sup_zpowers hB₁e hr3 hrB₁
     have hw'E : ∀ b ∈ (zpowers c ⊔ zpowers d₀) ⊔ zpowers r, w' * b = b * w' :=
@@ -512,7 +512,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
     have hw'nE : w' ∉ (zpowers c ⊔ zpowers d₀) ⊔ zpowers r := by
       intro h
       rw [sup_comm] at h
-      obtain ⟨k, z, hz, hkz⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers
+      obtain ⟨k, z, hz, hkz⟩ := exists_zpow_mul_of_mem_sup_zpowers
         (fun b hb => (hrB₁ b hb).symm) h
       obtain ⟨i, -, j, -, hij⟩ := Item21Late2Proof.exists_pow_mul_pow_of_mem_sup hcd hc3 hd₀3 hz
       have hdj : w' * (d₀ ^ j)⁻¹ = r ^ k * c ^ i := by rw [hkz, hij]; group
@@ -550,7 +550,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
       (Sec10.not_three_dvd_card_thetaPreimage hV2) (Sec10.two_dvd_card_thetaPreimage hV2 hV1) hED
     have hEmem : (zpowers c ⊔ zpowers d₀) ⊔ zpowers r ∈ partTwoE G :=
       ⟨hEe, hE27, T, hT1, hT2, hET⟩
-    rw [hpair.side (mem_partTwoE_of_card hpair hcfg.card)] at hEmem
+    rw [hpair.side (Item228ResProof.mem_partTwoE_of_card hpair hcfg.card)] at hEmem
     have hFE := hEmem.2.1 _ hFe le_sup_left
     rw [hFE, hE27] at hF81
     norm_num at hF81
@@ -627,7 +627,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
     rw [hk, mul_assoc, hml, mul_one]
     exact zpow_mem (mem_zpowers c) k
   have hYcard : Nat.card (A ⊔ (P ⊓ L) : Subgroup G) = 81 := by
-    have hprod := Sec6.card_sup_mul_card_inf hAN
+    have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAN
     have hinf : A ⊓ (P ⊓ L) = A ⊓ L := by
       ext z
       constructor
@@ -642,7 +642,7 @@ theorem item2120Omega_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2120Ome
       ⟨P.mul_mem (P.mul_mem (hYP hy) hk.1) (P.inv_mem (hYP hy)),
         hCnorm y (hPL (hYP hy)) k hk.2⟩
   have hPcard := card_le_mul_card_inf hn0 hev eL h91 hPL hP3
-  have hYCcard := Sec6.card_sup_mul_card_inf hYN
+  have hYCcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hYN
   have hYC3 : Nat.card ((A ⊔ (P ⊓ L)) ⊓ Cn : Subgroup G) ≤ 3 := by
     have h1 := card_le_of_le hYC
     rwa [Nat.card_zpowers, orderOf_eq_prime hc3 hc1] at h1

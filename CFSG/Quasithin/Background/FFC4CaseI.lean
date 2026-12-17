@@ -28,15 +28,15 @@ theorem false_of_alt_ge_six (hno : ¬ ThreeRank2 ↥L) {n : ℕ} (hn : 6 ≤ n)
 theorem false_of_g2 (hI : B58Inputs) (hno : ¬ ThreeRank2 ↥L) {n : ℕ} (h : G2Natural L U Z n) :
     False := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := h
-  have := charP_two_of_card_pow hc
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   exact hno (threeRank2_of_realizes (zornQ_faithful _ le_rfl) hπ (hI.g2 K ‹_›))
 
 theorem false_of_g2d (hI : B58Inputs) (hno : ¬ ThreeRank2 ↥L) (h : G2NaturalDerived L U Z 1) :
     False := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := h
   have hc' : Nat.card K = 2 ^ 1 := hc
-  have := charP_two_of_card_pow hc'
-  exact hno (threeRank2_of_realizes (zornQ_faithful _ (commutator_le_self_aux _)) hπ
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc'
+  exact hno (threeRank2_of_realizes (zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
     (hI.g2d K (by simpa using hc')))
 
 end E9
@@ -54,7 +54,7 @@ theorem Z_eq_bot_of_s5 (hI : B58Inputs) {H L : Subgroup (MulAut W)} (hLH : L ≤
   have hL3 : ¬ ThreeRank2 ↥L := fun h => hno (h.of_le hLH)
   rcases (hP2.2 hnot).2 with ⟨n, hn⟩ | ⟨n, hn⟩ | ⟨n, hn⟩ | h6 | h8 | hg2d | h3
   · obtain ⟨K, hK, hf, hc, ρ, hρ⟩ := hn
-    have := charP_two_of_card_pow hc
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
     exact false_of_sl2_sym5 hLH hρ hπ
   · exact false_of_sp4 hL3 hn
   · exact false_of_g2 hI hL3 hn
@@ -96,7 +96,7 @@ theorem good_of_case_i
       by_cases hn : n = 5
       · subst hn
         have hπinj : Function.Injective π :=
-          injective_of_faithful_sec (symDn_faithful (by norm_num)) hπ
+          FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful (by norm_num)) hπ
         by_cases hα : commV L ⊔ fixV H = ⊤
         · have hZ : fixV L ⊓ commV L = ⊥ := Z_eq_bot_of_s5 hI hLH hno hπ P2
           have hCinv : ∀ g : ↥H, ∀ c ∈ fixV H, (g : MulAut W) c ∈ fixV H := fun g c hc => by

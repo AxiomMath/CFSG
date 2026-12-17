@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem le_normalizer_conjClosure {Y Xt : Subgroup G} :
       rw [this]
       exact Subgroup.inv_mem _ hx
   intro h hh
-  exact mem_normalizer_of_conj_mem (key h hh) (fun x hx => by
+  exact mem_normalizer_of_conj' (key h hh) (fun x hx => by
     simpa using key h⁻¹ (Xt.inv_mem hh) x hx)
 
 theorem map_conj_le_conjClosure {Y Xt : Subgroup G} {g : G} (hg : g ∈ Xt) :
@@ -134,30 +135,10 @@ section Char
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isCharacteristicP_two_of_isSubnormal (hG : IsCharacteristicP 2 G) {X : Subgroup G}
-    (hX : X.IsSubnormal) : IsCharacteristicP 2 ↥X := by
-  have hiff : ∀ K : Subgroup G, CFSG.QuasithinUnique.CharTwo K → IsCharacteristicP 2 ↥K :=
-    fun K hK => by
-      unfold IsCharacteristicP
-      exact CFSG.QuasithinUnique.charTwo_iff_internal.mp hK
-  have key : ∀ K : Subgroup G, K.IsSubnormal → CFSG.QuasithinUnique.CharTwo K := by
-    intro K hK
-    induction hK with
-    | top =>
-      rw [CFSG.QuasithinUnique.charTwo_iff_internal]
-      have h1 : Subgroup.centralizer (CFSG.Open.pCore 2 G : Set G) ≤ CFSG.Open.pCore 2 G := by
-        have := hG
-        unfold IsCharacteristicP at this
-        assumption
-      exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-        Subgroup.topEquiv.symm h1
-    | step H K hHK _ hN ih => exact CFSG.QuasithinUnique.CharTwo.of_normal ih hHK hN
-  exact hiff X (key X hX)
-
 theorem generalizedFitting_eq_pCore_of_isSubnormal (hG : IsCharacteristicP 2 G) {X : Subgroup G}
     (hX : X.IsSubnormal) : generalizedFitting ↥X = pCore 2 ↥X :=
   (isCharacteristicP_iff_generalizedFitting_eq_pCore ↥X 2).mp
-    (isCharacteristicP_two_of_isSubnormal hG hX)
+    (GroupTheory.isCharacteristicP_two_of_isSubnormal hG hX)
 
 end Char
 

@@ -6,6 +6,10 @@ public import CFSG.Sporadic.Bridge.M22
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinM12
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S4S.Inputs
 
 public section
 
@@ -208,20 +212,7 @@ theorem seven_norm_card_eq_one {β : Type} [Fintype β] [DecidableEq β]
   | .sporadic s => s = .M22
   | _ => False
 
-private theorem kd1913NonemptyM12 {S : Type} [Group S] (h : catalogIs S isM12) :
-    Nonempty (S ≃* ↥CFSG.Blueprint.NativeSporadic.M12) := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  cases i with
-  | cyclic p hp => exact (hi : False).elim
-  | alternating n hn => exact (hi : False).elim
-  | lie j => exact (hi : False).elim
-  | sporadic s =>
-    have hs : s = TauCeti.SporadicName.M12 := hi
-    subst hs
-    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M12.nonempty_mulEquiv
-    exact ⟨f.trans b.symm⟩
-
-private theorem kd1913NonemptyM22 {S : Type} [Group S] (h : catalogIs S isM22) :
+public theorem kd1913NonemptyM22 {S : Type} [Group S] (h : catalogIs S isM22) :
     Nonempty (S ≃* ↥CFSG.Blueprint.NativeSporadic.M22) := by
   obtain ⟨i, hi, ⟨f⟩⟩ := h
   cases i with
@@ -234,7 +225,7 @@ private theorem kd1913NonemptyM22 {S : Type} [Group S] (h : catalogIs S isM22) :
     obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
     exact ⟨f.trans b.symm⟩
 
-private theorem kd1913M12Centralizer
+public theorem kd1913M12Centralizer
     (t : ↥CFSG.Blueprint.NativeSporadic.M12)
     (ht : orderOf t = 3) :
     Nat.card ↥(Subgroup.centralizer ({t} : Set ↥CFSG.Blueprint.NativeSporadic.M12)) = 36 ∨
@@ -245,7 +236,7 @@ private theorem kd1913M12Centralizer
   obtain ⟨r, hr, hcard⟩ :=
     CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinM12.card_centralizerIn Nat.prime_three
       (by norm_num) t.2 ho
-  have hc := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinM22.card_centralizer_subtype
+  have hc := OddStandard.Solomon75.natCard_centralizer_subtype
     CFSG.Blueprint.NativeSporadic.M12 t
   have h3 : 3 ∣ Nat.card ↥(Subgroup.centralizer ({t} : Set ↥CFSG.Blueprint.NativeSporadic.M12)) := by
     have hmem : t ∈ Subgroup.centralizer ({t} : Set ↥CFSG.Blueprint.NativeSporadic.M12) :=
@@ -257,28 +248,6 @@ private theorem kd1913M12Centralizer
   rw [hc.trans hcard] at h3 ⊢
   rcases CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinM12.rows_ord r hr with h | h | h | h <;>
     rw [h] at h3 ⊢ <;> omega
-
-private theorem kd1913M22Centralizer
-    (t : ↥CFSG.Blueprint.NativeSporadic.M22) (ht : orderOf t = 3) :
-    Nat.card ↥(Subgroup.centralizer ({t} : Set ↥CFSG.Blueprint.NativeSporadic.M22)) = 36 := by
-  have hx : (t : Equiv.Perm (Fin 22)) ∈ CFSG.Blueprint.NativeSporadic.M22 := t.2
-  have hx3 : orderOf (t : Equiv.Perm (Fin 22)) = 3 := by
-    rw [Subgroup.orderOf_coe]
-    exact ht
-  obtain ⟨c, hc, hcard⟩ := CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_sound
-    CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m22S3Data
-    CFSG.HardMathSupport.Solomon.Coordinator.rep_m22A
-    CFSG.HardMathSupport.Solomon.Coordinator.rep_m22B
-    Certificates.certificate13511.2.2.1 (t : Equiv.Perm (Fin 22)) hx hx3
-  have h36 : ∀ c < CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m22S3Data.cases.size,
-      CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m22S3Data.cases[c]!.card = 36 := by
-    decide +kernel
-  have key : Nat.card ↥((Subgroup.centralizer ({t} : Set ↥CFSG.Blueprint.NativeSporadic.M22)).map
-      CFSG.Blueprint.NativeSporadic.M22.subtype) =
-      Nat.card ↥(Subgroup.centralizer ({t} : Set ↥CFSG.Blueprint.NativeSporadic.M22)) :=
-    Subgroup.card_map_of_injective CFSG.Blueprint.NativeSporadic.M22.subtype_injective
-  rw [← key, CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_subtype]
-  exact hcard.trans (h36 c hc)
 
 private theorem kd1913ConjInjective {S M : Type} [Group S] [Group M] [IsSimpleGroup M]
     (e : S ≃* M) (hM : ∃ u : M, Nat.card ↥(Subgroup.centralizer ({u} : Set M)) < Nat.card M) :
@@ -313,12 +282,6 @@ private theorem kd1913ConjInjective {S M : Type} [Group S] [Group M] [IsSimpleGr
     exact h3.symm
   rw [hcen, Subgroup.mem_bot] at hz
   exact e.injective (hz.trans (map_one e).symm)
-
-private theorem kd1913CardTransfer {S M : Type} [Group S] [Group M] (e : S ≃* M) (s : S) :
-    Nat.card ↥(Subgroup.centralizer ({s} : Set S)) =
-      Nat.card ↥(Subgroup.centralizer ({e s} : Set M)) := by
-  rw [← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv e s]
-  exact (Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective).symm
 
 private theorem kd1913InnBound {S M : Type} [Group S] [Finite S] [Group M] [IsSimpleGroup M]
     (e : S ≃* M) (hM : ∃ u : M, Nat.card ↥(Subgroup.centralizer ({u} : Set M)) < Nat.card M)
@@ -385,17 +348,17 @@ private theorem kd1913InnBoundM12
         Nat.card ↥CFSG.Blueprint.NativeSporadic.M12 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hdvd : 3 ∣ Nat.card ↥CFSG.Blueprint.NativeSporadic.M12 := by
-      rw [CFSG.Sporadic.Schreier.m12_card]
+      rw [CFSG.Sporadic.Mathieu.card_M12]
       norm_num
     obtain ⟨u, hu⟩ :=
       exists_prime_orderOf_dvd_card' (G := ↥CFSG.Blueprint.NativeSporadic.M12) 3 hdvd
     refine ⟨u, ?_⟩
     have hcu := kd1913M12Centralizer u hu
-    rw [CFSG.Sporadic.Schreier.m12_card]
+    rw [CFSG.Sporadic.Mathieu.card_M12]
     omega
   refine kd1913InnBound e hM ?_ x hx hord
   intro s hs
-  rw [kd1913CardTransfer e s]
+  rw [card_centralizer_mulEquiv_ex e s]
   exact kd1913M12Centralizer (e s) ((orderOf_injective e.toMonoidHom e.injective s).trans hs)
 
 private theorem kd1913InnBoundM22
@@ -411,26 +374,26 @@ private theorem kd1913InnBoundM22
         Nat.card ↥CFSG.Blueprint.NativeSporadic.M22 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hdvd : 3 ∣ Nat.card ↥CFSG.Blueprint.NativeSporadic.M22 := by
-      rw [CFSG.Sporadic.Schreier.m22_card]
+      rw [CFSG.Sporadic.Mathieu.card_M22]
       norm_num
     obtain ⟨u, hu⟩ :=
       exists_prime_orderOf_dvd_card' (G := ↥CFSG.Blueprint.NativeSporadic.M22) 3 hdvd
     refine ⟨u, ?_⟩
-    have hcu := kd1913M22Centralizer u hu
-    rw [CFSG.Sporadic.Schreier.m22_card]
+    have hcu := kdh_m22_centralizer u hu
+    rw [CFSG.Sporadic.Mathieu.card_M22]
     omega
   refine kd1913InnBound e hM ?_ x hx hord
   intro s hs
-  rw [kd1913CardTransfer e s]
+  rw [card_centralizer_mulEquiv_ex e s]
   exact Or.inl
-    (kd1913M22Centralizer (e s) ((orderOf_injective e.toMonoidHom e.injective s).trans hs))
+    (kdh_m22_centralizer (e s) ((orderOf_injective e.toMonoidHom e.injective s).trans hs))
 
 theorem mathieu_inn_bound {S : Type} [Group S] [Finite S]
     (hS : catalogIs S isM12 ∨ catalogIs S isM22) (x : MulAut S) (hx : x ∈ innerAut S)
     (hord : orderOf x = 3) :
     Nat.card (GLAPPrimeCoreOf 3 (innerAut S ⊓ Subgroup.centralizer ({x} : Set (MulAut S)))) ≤ 4 := by
   rcases hS with h12 | h22
-  · obtain ⟨e⟩ := kd1913NonemptyM12 h12
+  · obtain ⟨e⟩ := nonempty_native_of_catalogIs h12
     exact kd1913InnBoundM12 e x hx hord
   · obtain ⟨e⟩ := kd1913NonemptyM22 h22
     exact kd1913InnBoundM22 e x hx hord
@@ -494,9 +457,9 @@ theorem commute_cycleOf_cycleOf (f : Equiv.Perm α) (x y : α) :
   · rw [(Equiv.Perm.cycleOf_eq_one_iff f).2 hy]
     exact Commute.one_right _
   have hmx : f.cycleOf x ∈ (f.cycleFactorsFinset : Set (Equiv.Perm α)) :=
-    Finset.mem_coe.2 (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_support.2 hx))
+    Finset.mem_coe.2 (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_supportFinset_iff.2 hx))
   have hmy : f.cycleOf y ∈ (f.cycleFactorsFinset : Set (Equiv.Perm α)) :=
-    Finset.mem_coe.2 (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_support.2 hy))
+    Finset.mem_coe.2 (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_supportFinset_iff.2 hy))
   by_cases hxy : f.cycleOf x = f.cycleOf y
   · rw [hxy]
   · exact Equiv.Perm.cycleFactorsFinset_mem_commute f hmx hmy hxy
@@ -771,8 +734,8 @@ theorem core_card_le_four {H₀ : Subgroup (Equiv.Perm α)} (hA : alternatingGro
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hmod : Fintype.card α % 3 = Fintype.card {x : α // σ x = x} % 3 := by
     have hσ' : σ ^ 3 ^ 1 = 1 := by rw [pow_one]; exact hσ
-    have h := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) hσ'
-    have hc : Fintype.card {x : α // σ x = x} = σ.supportᶜ.card := by
+    have h := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) hσ'
+    have hc : Fintype.card {x : α // σ x = x} = σ.supportFinsetᶜ.card := by
       rw [Fintype.card_subtype]
       congr 1
       ext x
@@ -821,35 +784,6 @@ section Transfer
 
 open CFSG.HardMathSupport.Solomon.LocalBalance
 
-theorem gla_map_primeCoreOf {G G' : Type*} [Group G] [Group G'] (p : ℕ)
-    (f : G →* G') (hf : Function.Injective f) (X : Subgroup G) :
-    GLAPPrimeCoreOf p (X.map f) = (GLAPPrimeCoreOf p X).map f := by
-  have h1 : GLAPPrimeCore p ↥(X.map f) =
-      (GLAPPrimeCore p ↥X).map (Subgroup.equivMapOfInjective X f hf).toMonoidHom :=
-    (CFSG.pPrimeCore_map_iso p (Subgroup.equivMapOfInjective X f hf)).symm
-  have h2 : (X.map f).subtype.comp (Subgroup.equivMapOfInjective X f hf).toMonoidHom =
-      f.comp X.subtype := by
-    ext x
-    rfl
-  unfold GLAPPrimeCoreOf
-  rw [h1, Subgroup.map_map, h2, Subgroup.map_map]
-
-theorem map_centralizer_singleton_equiv {G H : Type*} [Group G] [Group H] (θ : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map θ.toMonoidHom =
-      Subgroup.centralizer ({θ x} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.2
-      (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hz) θ.toMonoidHom)
-  · intro hy
-    have hy' : Commute y (θ x) := Subgroup.mem_centralizer_singleton_iff.1 hy
-    refine ⟨θ.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply θ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hy'
-
 theorem alt_transfer {S : Type} [Group S] [Finite S] {n : ℕ} (hn : n = 7 ∨ n = 10)
     (e : S ≃* alternatingGroup (Fin n)) (H : Subgroup (MulAut S)) (hH : innerAut S ≤ H)
     (x : MulAut S) (hx : x ∈ H) (hord : orderOf x = 3) :
@@ -886,11 +820,11 @@ theorem alt_transfer {S : Type} [Group S] [Finite S] {n : ℕ} (hn : n = 7 ∨ n
     norm_num at hord₀
   have hcentr : (H.map θ.toMonoidHom) ⊓ Subgroup.centralizer ({θ x} : Set (Equiv.Perm (Fin n))) =
       (H ⊓ Subgroup.centralizer ({x} : Set (MulAut S))).map θ.toMonoidHom := by
-    rw [Subgroup.map_inf_eq _ _ θ.toMonoidHom θ.injective, map_centralizer_singleton_equiv]
+    rw [Subgroup.map_inf_eq _ _ θ.toMonoidHom θ.injective, map_centralizer_singleton_eq]
   have hcard : Nat.card (GLAPPrimeCoreOf 3 (H ⊓ Subgroup.centralizer ({x} : Set (MulAut S)))) =
       Nat.card (GLAPPrimeCoreOf 3 ((H.map θ.toMonoidHom) ⊓
         Subgroup.centralizer ({θ x} : Set (Equiv.Perm (Fin n))))) := by
-    rw [hcentr, gla_map_primeCoreOf 3 θ.toMonoidHom θ.injective, Subgroup.card_map_of_injective θ.injective]
+    rw [hcentr, HardMathSupport.Timmesfeld.CrossChar.SmallQ3.gLAPPrimeCoreOf_map_of_injective 3 θ.toMonoidHom θ.injective, Subgroup.card_map_of_injective θ.injective]
   rw [hcard]
   exact core_card_le_four hA hσ hσ1 (by rcases hn with h | h <;> simp [h])
 

@@ -1,5 +1,7 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.InvertsMinimal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
@@ -24,7 +26,7 @@ theorem s3_prime {Q Q₀ R : Subgroup G} [hQn : Q.Normal] [hQ₀n : Q₀.Normal]
       ∀ g : G, ∀ x ∈ Q, ((d 0 * d 1 * d 2)⁻¹ * (g * (d 0 * d 1 * d 2) * g⁻¹)) * x *
         ((d 0 * d 1 * d 2)⁻¹ * (g * (d 0 * d 1 * d 2) * g⁻¹))⁻¹ * x⁻¹ ∈ Q₀ := by
   have hcc : (d 0 * d 1 * d 2) * (d 0 * d 1 * d 2) = 1 :=
-    mul_sq_eq_one (mul_sq_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
+    mul_mul_self_eq_one (mul_mul_self_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
       (by rw [mul_assoc, hdc 1 2, ← mul_assoc, hdc 0 2, mul_assoc])
   obtain ⟨c, hcdef⟩ : ∃ c, c = d 0 * d 1 * d 2 := ⟨_, rfl⟩
   rw [← hcdef] at hcR hRc hcc ⊢

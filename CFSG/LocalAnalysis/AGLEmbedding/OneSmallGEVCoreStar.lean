@@ -99,7 +99,7 @@ theorem D1OneSmallData.not_outerR_of_card (hd : D1OneSmallData p P M H R Rbar K)
   have hzbC : zb ∈ C := hz.2.2.2
   have hzbp : orderOf zb = p := orderOf_mk_of_coprime hp _ (primeComplementCore_coprime p)
     (by rw [← Subgroup.orderOf_coe]; exact hz.2.1)
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hd.center
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hd.center
   have hdisj : ((Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) ⊓ K) ⊓
       Subgroup.zpowers zb = ⊥ := by
     rw [eq_bot_iff, ← hKC]

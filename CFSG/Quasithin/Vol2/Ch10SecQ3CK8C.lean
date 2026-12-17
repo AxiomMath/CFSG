@@ -10,21 +10,21 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.K8
 open Equiv
 
 theorem card_compl_support_le {σ : Perm (Fin 7)} (hσ : σ ∈ alternatingGroup (Fin 7))
-    (h1 : σ ≠ 1) {k : ℕ} (hk : σ ^ 2 ^ k = 1) : σ.supportᶜ.card ≤ 3 := by
+    (h1 : σ ≠ 1) {k : ℕ} (hk : σ ^ 2 ^ k = 1) : σ.supportFinsetᶜ.card ≤ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := Perm.card_compl_support_modEq (p := 2) hk
-  have hsum : σ.supportᶜ.card + σ.support.card = 7 := by
+  have hmod := Perm.card_compl_supportFinset_modEq (p := 2) hk
+  have hsum : σ.supportFinsetᶜ.card + σ.supportFinset.card = 7 := by
     rw [Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     rw [Fintype.card_fin] at this
     omega
-  have h0 : σ.support.card ≠ 0 := by
-    rw [Ne, Finset.card_eq_zero, Perm.support_eq_empty_iff]
+  have h0 : σ.supportFinset.card ≠ 0 := by
+    rw [Ne, Finset.card_eq_zero, Perm.supportFinset_eq_empty_iff]
     exact h1
-  have h1' := Perm.card_support_ne_one σ
-  have h2 : σ.support.card ≠ 2 := by
+  have h1' := Perm.card_supportFinset_ne_one σ
+  have h2 : σ.supportFinset.card ≠ 2 := by
     intro h
-    have hs := (Perm.card_support_eq_two.1 h).sign_eq
+    have hs := (Perm.card_supportFinset_eq_two.1 h).sign_eq
     rw [Perm.mem_alternatingGroup] at hσ
     rw [hσ] at hs
     exact absurd hs (by decide)
@@ -33,8 +33,8 @@ theorem card_compl_support_le {σ : Perm (Fin 7)} (hσ : σ ∈ alternatingGroup
   omega
 
 theorem card_fixedBy_eq {P : Subgroup (Perm (Fin 7))} (g : P) :
-    Nat.card (MulAction.fixedBy (Fin 7) g) = (g : Perm (Fin 7)).supportᶜ.card := by
-  have hset : MulAction.fixedBy (Fin 7) g = ((g : Perm (Fin 7)).supportᶜ : Finset (Fin 7)) := by
+    Nat.card (MulAction.fixedBy (Fin 7) g) = (g : Perm (Fin 7)).supportFinsetᶜ.card := by
+  have hset : MulAction.fixedBy (Fin 7) g = ((g : Perm (Fin 7)).supportFinsetᶜ : Finset (Fin 7)) := by
     ext i
     simp [MulAction.mem_fixedBy, Subgroup.smul_def, Perm.smul_def]
   rw [hset, Nat.card_coe_set_eq, Set.ncard_coe_finset]

@@ -356,3 +356,136 @@ theorem mem_sectionCentralizer_iff {X Y : Subgroup G} {g : G} :
       g ∈ Subgroup.normalizer (Y : Set G) ∧ ∀ y ∈ Y, ⁅g, y⁆ ∈ X := Iff.rfl
 
 end CFSG.SignalizerFunctorTheorem.McBride
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+open CFSG.SignalizerFunctorTheorem.Nonsolvable
+variable {G : Type*} [Group G]
+
+public theorem normalizer_le_normalizer_kOf [Finite G] (X : Subgroup G) :
+    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (kOf X : Set G) := by
+  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (X : Set G) → ∀ {x : G}, x ∈ kOf X →
+      g * x * g⁻¹ ∈ kOf X := by
+    intro g hg x hx
+    let φ : MulAut ↥X := X.normalizerMonoidHom ⟨g, hg⟩
+    have hφ : ∀ t : X, ((φ t : X) : G) = g * t * g⁻¹ := fun t =>
+      Subgroup.normalizerMonoidHom_apply_apply_coe X ⟨g, hg⟩ t
+    have hchar : (oStar ↥X).map φ.toMonoidHom = oStar ↥X :=
+      Subgroup.characteristic_iff_map_eq.mp inferInstance φ
+    obtain ⟨t, ht, rfl⟩ := hx
+    refine ⟨φ t, ?_, (hφ t).symm ▸ rfl⟩
+    rw [← hchar]
+    exact ⟨t, ht, rfl⟩
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  refine ⟨fun hx => key hg hx, fun hx => ?_⟩
+  simpa [mul_assoc] using key (inv_mem hg) hx
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm41Aux
+open CFSG.SignalizerFunctorTheorem.McBride
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem le_normalizer_kOf (X : Subgroup G) : X ≤ Subgroup.normalizer (kOf X : Set G) :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (kOf_le X)).mp (normal_kOf_subgroupOf X)
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm41Aux
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma212
+open scoped Pointwise
+variable {Γ : Type*} [Group Γ]
+
+public theorem ne_bot_of_mem_lcal {X J : Subgroup Γ} (hJ : J ∈ lcal X) : J ≠ ⊥ := by
+  rintro rfl
+  obtain ⟨-, -, -, hnc⟩ := mem_lcal_iff.mp hJ
+  exact hnc inferInstance
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma212
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515cd
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ]
+
+public theorem commutator_mem_sol_iff {X : Subgroup Γ} (a b : ↥X) :
+    ⁅(a : Γ), (b : Γ)⁆ ∈ sol X ↔ ⁅a, b⁆ ∈ CFSG.solvableRadical ↥X := by
+  rw [← subgroupOf_sol, Subgroup.mem_subgroupOf]
+  rfl
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515cd
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+open CFSG.SignalizerFunctorTheorem.Nonsolvable
+
+public theorem le_oStar_of_mem_lcalOf {H : Type*} [Group H] [Finite H] {J : Subgroup H}
+    (hJ : J ∈ lcalOf H) : J ≤ oStar H := by
+  obtain ⟨hsub, hs, hnc⟩ := hJ
+  refine le_oStar ?_
+  rw [isSolComponent_iff_minimal]
+  refine ⟨⟨hsub, fun hsolv => hnc (isMulCommutative_iff.mpr
+    (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv))⟩, fun S hS hSJ => ?_⟩
+  rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hs hS.1.subgroupOf with h | h
+  · exfalso
+    refine hS.2 ?_
+    have hS1 : S = ⊥ := by
+      refine (Subgroup.eq_bot_iff_forall S).mpr fun x hx => ?_
+      have hmem : (⟨x, hSJ hx⟩ : J) ∈ S.subgroupOf J := hx
+      rw [h, Subgroup.mem_bot] at hmem
+      exact congrArg Subtype.val hmem
+    rw [hS1]
+    infer_instance
+  · intro x hx
+    have hmem : (⟨x, hx⟩ : J) ∈ S.subgroupOf J := by rw [h]; trivial
+    exact hmem
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515ab
+variable {Γ : Type*} [Group Γ]
+
+public theorem mem_lcal_mono {X Y J : Subgroup Γ} (hJ : J ∈ lcal Y) (hJX : J ≤ X) (hXY : X ≤ Y) :
+    J ∈ lcal X := by
+  obtain ⟨-, hsub, hs, hnc⟩ := mem_lcal_iff.mp hJ
+  refine mem_lcal_iff.mpr ⟨hJX, ?_, hs, hnc⟩
+  have heq : (J.subgroupOf Y).comap (Subgroup.inclusion hXY) = J.subgroupOf X := by
+    ext t
+    rfl
+  exact heq ▸ hsub.comap (Subgroup.inclusion hXY)
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515ab
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210
+variable {Γ : Type*} [Group Γ] {S : Set (Subgroup Γ)}
+
+public theorem projIn_mono (J : Subgroup Γ) {X Y : Subgroup Γ} (h : X ≤ Y) :
+    projIn S J X ≤ projIn S J Y :=
+  proj_mono h
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+open CFSG.SignalizerFunctorTheorem.Nonsolvable
+variable {G : Type*} [Group G]
+
+public theorem le_kOf_of_mem_lcal [Finite G] {X J : Subgroup G} (hJ : J ∈ lcal X) : J ≤ kOf X := by
+  obtain ⟨hJX, hJ'⟩ := hJ
+  have h1 := le_oStar_of_mem_lcalOf hJ'
+  have h2 := Subgroup.map_mono (f := X.subtype) h1
+  rwa [Subgroup.map_subgroupOf_eq_of_le hJX] at h2
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515cd
+variable {Γ : Type*} [Group Γ] {A : Subgroup Γ} {G : Subgroup Γ}
+
+public theorem kUp_eq_sSup_lcalA (hsol : sol G = ⊥) : kUp G A = sSup (lcalA G A) := by
+  have h : mcalA G A = lcalA G A := by
+    unfold mcalA lcalA
+    rw [mcal_eq_lcal_of_sol_eq_bot hsol]
+  unfold kUp
+  rw [h, sSup_eq_iSup]
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515cd

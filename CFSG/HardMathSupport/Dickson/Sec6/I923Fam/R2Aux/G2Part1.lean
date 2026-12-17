@@ -16,10 +16,6 @@ namespace G2Part1
 abbrev InPsi (γ : Fin Tag.G2.rank → ℤ) : Prop :=
   γ = g2a ∨ γ = g2u ∨ γ = g2v ∨ γ = g2b ∨ γ = g2c
 
-theorem height_le_five {γ : Fin Tag.G2.rank → ℤ} (hγ : IsRoot .G2 γ) : height γ ≤ 5 := by
-  rcases g2_root_cases hγ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    <;> decide
-
 theorem inPsi_of_two_le_height {δ : Fin Tag.G2.rank → ℤ} (hδ : IsRoot .G2 δ)
     (h2 : 2 ≤ height δ) : InPsi δ := by
   rcases g2_root_cases hδ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl

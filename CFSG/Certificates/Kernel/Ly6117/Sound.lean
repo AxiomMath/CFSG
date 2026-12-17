@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Ly6117.Check
 public import CFSG.Certificates.Kernel.LyS0.Sound
 public import CFSG.Sporadic.Recognition.LyonsFinalLyInputs
 public import CFSG.Certificates.CosetTableShort
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,11 +17,11 @@ open CFSG.Sporadic.Recognition.LyonsSims.LyFinal
 local notation "U" X:max => unpackL 111 12 1332 X
 
 theorem beqU {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) :
-    (U X == U Y) = Nat.beq X Y := beq_eq CFSG.KD.OrdLy.consts (hv hX) (hv hY)
+    (U X == U Y) = Nat.beq X Y := CFSG.KS.SporSch.LyM.beq_eqL CFSG.KD.OrdLy.consts (hv hX) (hv hY)
 
 theorem wordK_cons (G GI : Nat → Nat) (l : Fin 6 × Bool) (w : List (Fin 6 × Bool)) :
     wordK G GI (l :: w) = mul (letK G GI l) (wordK G GI w) :=
-  strictN_eq _ _
+  QMdlK.strictN_q _ _
 
 theorem wordK_eq {g gi : Fin 6 → Mat} {G GI : Nat → Nat}
     (hg : ∀ i : Fin 6, g i = U (G i.val) ∧ vld (G i.val) = true)

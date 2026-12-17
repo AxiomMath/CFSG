@@ -4,6 +4,11 @@ module
 public import Certificates.Data.Kernel.SporSch.Co1Stab
 public import CFSG.Certificates.Kernel.SporSch.Co1MatLemmas
 import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -47,9 +52,6 @@ theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a
     a = true ∧ b = true := by
   cases a <;> simp_all
 
-theorem shiftRight_one (c : Nat) : Nat.shiftRight c 1 = c / 2 :=
-  (Nat.shiftRight_eq_div_pow c 1).trans (by norm_num)
-
 theorem lettersIK_spec {k : Nat} {w : List Int} (h : lettersIK k w = true) :
     ∀ z ∈ w, 2 ≤ icode z ∧ icode z / 2 - 1 < k := by
   induction w with
@@ -58,8 +60,8 @@ theorem lettersIK_spec {k : Nat} {w : List Int} (h : lettersIK k w = true) :
     have e : lettersIK k (z :: w) = CFSG.KC.Enum.strictB (icode z) (fun c => bAnd(Nat.ble (nat_lit 2) c,
         bAnd(Nat.blt (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)) k, lettersIK k w))) := rfl
     rw [e] at h
-    simp only [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq,
-      shiftRight_one, Nat.sub_eq] at h
+    simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq,
+      KC.SlpM.chk_shr, Nat.sub_eq] at h
     intro z' hz'
     rcases List.mem_cons.1 hz' with rfl | hz'
     · exact ⟨h.1, h.2.1⟩
@@ -69,7 +71,7 @@ theorem letterK_eq (M MI : Nat → Nat) (c : Nat) :
     letterK M MI c = if c % 2 = 0 then M (c / 2 - 1) else MI (c / 2 - 1) := by
   have h1 : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold letterK
-  rw [MatL.nIf_eq, h1, shiftRight_one]
+  rw [nIf_eq, h1, KC.SlpM.chk_shr]
   simp only [Nat.beq_eq, Nat.sub_eq]
 
 theorem rowsL_getD (M : Nat → Nat) {k i : Nat} (hi : i < k) :
@@ -116,7 +118,7 @@ theorem wordIK_eq (M MI : Nat → Nat) (w : List Int) :
   generalize idM = a
   induction w generalizing a with
   | nil => rfl
-  | cons z w ih => exact (MatL.strictN_eq _ _).trans (ih _)
+  | cons z w ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 theorem word_unpack {rs is : List Rows} {M MI : Nat → Nat} (w : List Int) (a : Nat)
     (hl : ∀ z ∈ w, letter rs is z = unpack 24 24 (letterK M MI (icode z))) :
@@ -159,17 +161,6 @@ namespace StabL
 
 open CFSG.KC.Enum
 
-theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change nget l i = _
-      rw [ih]
-      simp
-
 theorem ngetW_eq (l : List (List (List Int))) (i : Nat) : ngetW l i = l.getD i [] := by
   induction l generalizing i with
   | nil => rfl
@@ -178,28 +169,6 @@ theorem ngetW_eq (l : List (List (List Int))) (i : Nat) : ngetW l i = l.getD i [
     | zero => rfl
     | succ i =>
       change ngetW l i = _
-      rw [ih]
-      simp
-
-theorem ngetL_eq (l : List (List Nat)) (i : Nat) : ngetL l i = l.getD i [] := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change ngetL l i = _
-      rw [ih]
-      simp
-
-theorem ngetLL_eq (l : List (List (List Nat))) (i : Nat) : Orb.ngetLL l i = l.getD i [] := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change Orb.ngetLL l i = _
       rw [ih]
       simp
 
@@ -229,11 +198,6 @@ theorem pairSnd_eq (l : List (Nat × Nat)) (i : Nat) : pairSnd l i = (l.getD i (
       rw [ih]
       simp
 
-theorem lenN_eq (l : List Nat) : lenN l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => exact congrArg Nat.succ ih
-
 theorem valsK_eq (M MI : Nat → Nat) (ws : List (List Int)) :
     valsK M MI ws = ws.map (wordIK M MI) := by
   induction ws with
@@ -242,16 +206,7 @@ theorem valsK_eq (M MI : Nat → Nat) (ws : List (List Int)) :
 
 theorem bitK_eq (x i : Nat) : bitK x i = x.testBit i := by
   change Nat.beq ((x >>> i) &&& 1) 1 = _
-  rw [ActL.and_one_beq, Nat.testBit_shiftRight, Nat.add_zero]
-
-theorem wf_unpack' (R : Nat) : wf (unpack 24 24 R) = true := by
-  unfold wf
-  rw [Bool.and_eq_true]
-  refine ⟨by simp [MatL.unpack_size], ?_⟩
-  rw [Array.all_eq_true]
-  intro i hi
-  rw [MatL.unpack_getElem]
-  exact decide_eq_true (MatL.rowV_lt R i)
+  rw [and_one_beq, Nat.testBit_shiftRight, Nat.add_zero]
 
 theorem rows2 (F : Nat → Nat) : [unpack 24 24 (F 0), unpack 24 24 (F 1)] = MatL.rowsL F 2 := by
   simp [MatL.rowsL, List.range_succ]
@@ -274,7 +229,7 @@ theorem witL_iff (M MI : Nat → Nat) (z v : Nat) (ws : List (List Int)) :
               strictB (wordIK M MI w) (fun R => bAnd(Nat.beq (actK R z) z,
                 bAnd(Nat.beq (actK R v) v, ih))))) ws)))) := rfl
     rw [e]
-    simp only [MatL.bAnd_eq, MatL.strictB_eq] at ih ⊢
+    simp only [KC.C690.gcBA, KC.C690.gcSB] at ih ⊢
     simp only [Bool.and_eq_true, Nat.beq_eq, ih, List.mem_cons, forall_eq_or_imp, and_assoc]
 
 theorem witK_spec {M MI : Nat → Nat} {W : List (List (List Int))} {sv : List Nat}
@@ -282,9 +237,9 @@ theorem witK_spec {M MI : Nat → Nat} {W : List (List (List Int))} {sv : List N
     ∀ w ∈ W.getD m [], lettersIK 2 w = true ∧ actK (wordIK M MI w) (sv.getD 0 0) = sv.getD 0 0 ∧
       actK (wordIK M MI w) (sv.getD (m + 1) 0) = sv.getD (m + 1) 0 := by
   unfold witK at h
-  rw [MatL.strictB_eq, MatL.allN_iff] at h
+  rw [KC.C690.gcSB, MatL.allN_iff] at h
   have hm' := h m hm
-  rw [MatL.strictB_eq, witL_iff, ngetW_eq, nget_eq, nget_eq] at hm'
+  rw [KC.C690.gcSB, witL_iff, ngetW_eq, PK.nget_eq, PK.nget_eq] at hm'
   exact hm'
 
 theorem witRows_eq {M MI : Nat → Nat} {W : List (List (List Int))} {sv : List Nat}
@@ -299,20 +254,20 @@ theorem witRows_eq {M MI : Nat → Nat} {W : List (List (List Int))} {sv : List 
 theorem wsRow_lt {Wl : List Nat} {c : Nat} (h : c / 24 < Wl.length) :
     wsRow Wl c = rowK (Wl.getD (c / 24) 0) (c % 24) := by
   have hb : Nat.blt (c / 24) (lenN Wl) = true := by
-    rw [Nat.blt_eq, lenN_eq]
+    rw [Nat.blt_eq, MOC.lenN_eq']
     exact h
   unfold wsRow
-  rw [MatL.strictN_eq, MatL.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   change nIf(Nat.blt (c / 24) (lenN Wl), rowK (nget Wl (c / 24)) (c % 24), 1 <<< (c % 24)) = _
-  rw [hb, nget_eq]
+  rw [hb, PK.nget_eq]
 
 theorem wsRow_ge {Wl : List Nat} {c : Nat} (h : ¬ c / 24 < Wl.length) :
     wsRow Wl c = 1 <<< (c % 24) := by
   have hb : Nat.blt (c / 24) (lenN Wl) = false := by
-    rw [Bool.eq_false_iff, ne_eq, Nat.blt_eq, lenN_eq]
+    rw [Bool.eq_false_iff, ne_eq, Nat.blt_eq, MOC.lenN_eq']
     exact h
   unfold wsRow
-  rw [MatL.strictN_eq, MatL.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   change nIf(Nat.blt (c / 24) (lenN Wl), rowK (nget Wl (c / 24)) (c % 24), 1 <<< (c % 24)) = _
   rw [hb]
 
@@ -330,7 +285,7 @@ theorem fixCoef_eq (Wl : List Nat) (c u : Nat) :
   unfold fixCoefP
   rw [hrow]
   change _ = Nat.beq (((wsRow Wl c ^^^ (1 <<< (c % 24))) >>> u) &&& 1) 1
-  rw [ActL.and_one_beq, Nat.testBit_shiftRight, Nat.add_zero]
+  rw [and_one_beq, Nat.testBit_shiftRight, Nat.add_zero]
 
 theorem combK_eq (Wl cs : List Nat) (v : Nat) :
     combK Wl cs v = cs.foldr (fun c b => coefK Wl c v ^^ b) false := by
@@ -358,21 +313,6 @@ theorem xorRec (c e : Bool) :
     Bool.rec (motive := fun _ => Bool) e (bIf(e, false, true)) c = (c != e) := by
   cases c <;> cases e <;> rfl
 
-theorem orRec (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = (c || e) := by
-  cases c <;> rfl
-
-theorem impRec (c t : Bool) : Bool.rec (motive := fun _ => Bool) true t c = (!c || t) := by
-  cases c <;> rfl
-
-theorem andNotRec (c e : Bool) : Bool.rec (motive := fun _ => Bool) e false c = (!c && e) := by
-  cases c <;> rfl
-
-theorem bltD (x y : Nat) : Nat.blt x y = decide (x < y) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.blt_eq, decide_eq_true_iff])
-
-theorem beqD (x y : Nat) : Nat.beq x y = (x == y) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, beq_iff_eq])
-
 theorem allDiv_eq (len : Nat) (l : List Nat) :
     List.rec (motive := fun _ => Bool) true
       (fun c _ ih => bAnd(Nat.blt (Nat.div c (nat_lit 24)) len, ih)) l =
@@ -380,17 +320,17 @@ theorem allDiv_eq (len : Nat) (l : List Nat) :
   induction l with
   | nil => rfl
   | cons c l ih =>
-    rw [List.all_cons, ← ih, ← bltD]
-    exact MatL.bAnd_eq _ _
+    rw [List.all_cons, ← ih, ← blt_eq_decide]
+    exact KC.C690.gcBA _ _
 
 theorem fixOne_eq (Wl : List Nat) (FF : List (Nat × Nat)) (FS : List (List (List Nat)))
     (sv : List Nat) (m : Nat) :
     fixOneK Wl FF FS sv m = fixCheckOfP FF FS sv m (Wl.map (unpack 24 24)) := by
   unfold fixOneK fixCheckOfP
   simp only [xorRec, allDiv_eq]
-  simp only [MatL.strictB_eq, orRec, impRec, andNotRec, MatL.bAnd_eq, pairFst_eq,
-    pairSnd_eq, nget_eq, ngetLL_eq, ngetL_eq, lenN_eq, bitK_eq, MatL.allN_eq, bltD,
-    beqD, fixComb_eq, List.length_map, Nat.succ_eq_add_one, bne, Bool.and_assoc, Bool.or_assoc,
+  simp only [KC.C690.gcSB, KC.B3M.mmBOr, KC.B3M.tmBImp, mmBIfF, KC.C690.gcBA, pairFst_eq,
+    pairSnd_eq, PK.nget_eq, ngetLL_eq, ngetL_eq, MOC.lenN_eq', bitK_eq, MatL.allN_eq, blt_eq_decide,
+    nbeq_eq, fixComb_eq, List.length_map, Nat.succ_eq_add_one, bne, Bool.and_assoc, Bool.or_assoc,
     Bool.and_true]
 
 end StabL

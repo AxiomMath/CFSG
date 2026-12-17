@@ -52,7 +52,7 @@ theorem ree_card_fixedSubgroup {R : Type} [Group R] [Finite R] {f : ℕ}
   set α' : MulAut (F4.reeGamma F a) := MulAut.congr e α with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hαp, map_one]
   have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma F a) :=
-    fun h => hαin ((congr_mem_inner_iff e α).mp h)
+    fun h => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp h)
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha F hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm
@@ -73,7 +73,7 @@ theorem ree_card_fixedSubgroup {R : Type} [Group R] [Finite R] {f : ℕ}
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK hp β hβord α'
     hα'p ⟨x, hxβ⟩
-  obtain ⟨b, hbp, hbcard, hfix⟩ := largeRee_fixed_data_of_odd hK hp hp2 β hβord
+  obtain ⟨b, hbp, hbcard, hfix⟩ := SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have : Finite (fixSubfield β) := Subtype.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hchar : CharP (fixSubfield β) F4.prime := by
@@ -84,7 +84,7 @@ theorem ree_card_fixedSubgroup {R : Type} [Group R] [Finite R] {f : ℕ}
     (card_fixedSubgroup_congr e α).symm
   have hcard2 : Nat.card (fixedSubgroup α') =
       Nat.card (fixedSubgroup (F4.reeGammaFieldAut F a β)) :=
-    (card_fixedSubgroup_eq_of_intertwine (MulAut.conj g : _ ≃* _) _ α' fun y => by
+    (UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj g : _ ≃* _) _ α' fun y => by
       rw [hg]
       simp [MulAut.mul_apply]
       group).symm

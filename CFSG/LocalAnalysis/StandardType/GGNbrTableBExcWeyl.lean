@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestScalar
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEvenLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmall
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableBWeylOn
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

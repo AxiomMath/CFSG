@@ -9,8 +9,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.GH74.GLS.Stage2.OddAut
 open CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega (eq_one_of_mem_of_mem
-  eq_one_of_mem_normalizer exists_smul_eq mem_smul_iff mem_conj_smul_iff smul_conj_smul
-  smul_eq_of_mapsTo)
+  eq_one_of_mem_normalizer exists_smul_eq mem_smul_iff smul_conj_smul smul_eq_of_mapsTo)
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
@@ -37,7 +36,7 @@ theorem radRigid_of_stronglyEmbedded (hs : IsSimpleGroup X)
   have hNR : Subgroup.normalizer (R : Set X) ≤ Subgroup.normalizer ((U : Subgroup X) : Set X) := by
     intro g hg
     refine Sylow.smul_eq_iff_mem_normalizer.mp (huniq _ fun q hq => ?_)
-    rw [mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     have hq' := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) q).mp hq
     rw [inv_inv] at hq'
     exact hRU hq'

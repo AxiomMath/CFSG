@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.ModHM12c
 public import CFSG.Quasithin.EmptyFaithful.ModHSolv
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -19,18 +20,6 @@ theorem rho_eq (k i : ℕ) : rho k i = rE k * cE i := ev_append _ _ _
 
 @[expose] def Lg (k i : ℕ) : List G := tg ++ [rho k i] ++ (tg.map fun x => x⁻¹) ++ [(rho k i)⁻¹]
 
-theorem map_c_inv_evg {H : Type*} [Group H] (c : H → ℕ) (comp : ℕ → ℕ → ℕ) (kId : ℕ)
-    (hmul : ∀ x y, c (x * y) = comp (c x) (c y)) (hone : c 1 = kId) (A : List H) (r : ℕ)
-    (hA : ∀ l < r, A.getD (l + r) 1 = (A.getD l 1)⁻¹) (ws : List (List ℕ))
-    (hw : ∀ w ∈ ws, ∀ l ∈ w, l < 2 * r) :
-    ((ws.map (ev A)).map fun x => x⁻¹).map c = ws.map fun w => evcg comp kId (A.map c) (invW r w) := by
-  rw [List.map_map, List.map_map]
-  apply List.map_congr_left
-  intro w hw'
-  simp only [Function.comp]
-  rw [← ev_invW hA w (hw w hw')]
-  exact c_evg c comp kId hmul hone A _
-
 theorem Lg_codes (k i : ℕ) : (Lg k i).map cd = Lcodes k i := by
   have hw : ∀ l ∈ rW.getD k [] ++ cW.getD i [], l < 2 * 2 := by
     intro l hl
@@ -38,7 +27,7 @@ theorem Lg_codes (k i : ℕ) : (Lg k i).map cd = Lcodes k i := by
     · have := rW_letters k l h; omega
     · have := cW_letters i l h; omega
   have h1 : (tg.map fun x => x⁻¹).map cd = gW.map fun v => evcg (compn 12) (kIdn 12) aC (invW 2 v) := by
-    have := map_c_inv_evg cd (compn 12) (kIdn 12) cd_mul cd_one alph 2 alph_inv gW
+    have := M24c.map_c_inv_evg cd (compn 12) (kIdn 12) cd_mul cd_one alph 2 alph_inv gW
       (fun w hw' l hl => by have := gW_letters w hw' l hl; omega)
     rw [alph_codes] at this
     exact this
@@ -47,9 +36,6 @@ theorem Lg_codes (k i : ℕ) : (Lg k i).map cd = Lcodes k i := by
     exact cd_ev_alph _
   have h3 : cd (rho k i) = evcg (compn 12) (kIdn 12) aC (rW.getD k [] ++ cW.getD i []) := cd_ev_alph _
   simp only [Lg, Lcodes, List.map_append, List.map_cons, List.map_nil, tg_codes, h1, h2, h3]
-
-theorem pow_five_eq' {H : Type*} [Group H] (c : H) : c ^ 5 = (c * c) * (c * c) * c := by
-  rw [show (5 : ℕ) = 4 + 1 from rfl, pow_succ, show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
 
 theorem not_solvable_of_rep (k i : ℕ) (hk : k < 19) (hi : i < 3) (hn : ¬ (k = 18 ∨ (k = 17 ∧ i = 0)))
     (Z : Subgroup G) (hSZ : Sg ≤ Z) (hρ : rho k i ∈ Z) : ¬ Group.IsSolvable ↥Z := by
@@ -82,7 +68,7 @@ theorem not_solvable_of_rep (k i : ℕ) (hk : k < 19) (hi : i < 3) (hn : ¬ (k =
     cd_injective (by simp only [cd_mul, cd_one]; exact Nat.eq_of_beq_eq_true h3)
   have ha2 : a ^ 2 = 1 := by rw [pow_two]; exact e1
   have hb3 : b ^ 3 = 1 := by rw [pow_three']; exact e2
-  have hab : (a * b) ^ 5 = 1 := by rw [pow_five_eq']; exact e3
+  have hab : (a * b) ^ 5 = 1 := by rw [pow_five_eq]; exact e3
   have hb1 : b ≠ 1 := by
     intro h
     have : cd b = kIdn 12 := by rw [h, cd_one]

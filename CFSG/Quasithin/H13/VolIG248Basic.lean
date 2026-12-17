@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.VolIG248Tilde
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F9Section
 public import CFSG.Quasithin.Background.G2A5Six
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,7 +78,7 @@ theorem commutator_VL_eq : ⁅conjClosure V₁ L, L⁆ = conjClosure V₁ L := b
     rw [e]
     exact mul_mem hv h1
   have hYL : L ≤ normalizer (Y : Set G) :=
-    F9.le_normalizer_commutator_of_le X.St.D.hnorm le_normalizer
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator X.St.D.hnorm le_normalizer
   rcases X.St.irreducible_L hYV hYL with hbot | heq
   · exfalso
     obtain ⟨l, hl, v, hv, hne⟩ := X.exists_not_comm
@@ -124,17 +127,11 @@ theorem mem_pCoreOf_L_iff {x : G} (hx : x ∈ L) :
 theorem theta_eq_one_iff (x : ↥L) : X.St.D.θ x = 1 ↔ (x : G) ∈ pCoreOf 2 L := by
   rw [X.mem_pCoreOf_L_iff x.2, ← MonoidHom.mem_ker, X.St.D.ker_eq, mem_subgroupOf]
 
-omit [Finite G] X in
-theorem lOne_le_L : lOne L V₁ ≤ L := fun _ hl => ((oTwoUpper_le _) hl).1
-
-omit [Finite G] X in
-theorem lOne_le_N : lOne L V₁ ≤ normalizer (V₁ : Set G) := fun _ hl => ((oTwoUpper_le _) hl).2
-
 omit [Finite G] in
 theorem lOne_le_H : lOne L V₁ ≤ H := le_sup_left.trans X.St.hyp.base.lOne_sup_le
 
 omit [Finite G] in
-theorem theta_lOne {l : G} (hl : l ∈ lOne L V₁) : X.St.D.θ ⟨l, lOne_le_L hl⟩ ∈ A4s :=
+theorem theta_lOne {l : G} (hl : l ∈ lOne L V₁) : X.St.D.θ ⟨l, RonanG25.lOne_le_L hl⟩ ∈ A4s :=
   X.St.theta_mem_A4s_of_normalizer _ (lOne_le_N hl)
 
 omit [Finite G] in
@@ -157,19 +154,19 @@ theorem mem_normalizer_K4 {y : G} (hy : y ∈ L) (hyA : X.St.D.θ ⟨y, hy⟩ �
   have := key y⁻¹ (inv_mem hy) hyA' _ hx
   simpa [mul_assoc] using this
 
-theorem mem_pCoreOf_lOne {l : G} (hl : l ∈ lOne L V₁) (hK : X.St.D.θ ⟨l, lOne_le_L hl⟩ ∈ K4) :
+theorem mem_pCoreOf_lOne {l : G} (hl : l ∈ lOne L V₁) (hK : X.St.D.θ ⟨l, RonanG25.lOne_le_L hl⟩ ∈ K4) :
     l ∈ pCoreOf 2 (lOne L V₁) := by
   set D := X.St.D
   set M : Subgroup G := lOne L V₁ ⊓ (K4.comap D.θ).map L.subtype with hM
-  have hlM : l ∈ M := ⟨hl, ⟨⟨l, lOne_le_L hl⟩, hK, rfl⟩⟩
+  have hlM : l ∈ M := ⟨hl, ⟨⟨l, RonanG25.lOne_le_L hl⟩, hK, rfl⟩⟩
   have hMle : M ≤ lOne L V₁ := inf_le_left
   have hMN : lOne L V₁ ≤ normalizer (M : Set G) := by
     intro y hy
-    refine inf_normalizer_le_normalizer_inf ⟨?_, X.mem_normalizer_K4 (lOne_le_L hy)
+    refine inf_normalizer_le_normalizer_inf ⟨?_, X.mem_normalizer_K4 (RonanG25.lOne_le_L hy)
       (X.theta_lOne hy)⟩
     exact le_normalizer_oTwoUpper _ ((oTwoUpper_le _) hy)
   have hMp : IsPGroup 2 M := by
-    refine isPGroup_two_of_forall fun c hc => ?_
+    refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ?_
     obtain ⟨-, ⟨a, ha, rfl⟩⟩ := hc
     have h2 : D.θ (a ^ 2) = 1 := by
       rw [map_pow]
@@ -177,7 +174,7 @@ theorem mem_pCoreOf_lOne {l : G} (hl : l ∈ lOne L V₁) (hK : X.St.D.θ ⟨l, 
     have h3 : ((a ^ 2 : ↥L) : G) ∈ pCoreOf 2 (L ⊔ T) :=
       (X.mem_pCoreOf_L_iff (a ^ 2).2).1 ((X.theta_eq_one_iff _).1 h2)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 (L ⊔ T)) h3
+    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 (L ⊔ T)) h3
     refine ⟨j + 1, ?_⟩
     rw [pow_succ', pow_mul]
     simpa using hj
@@ -190,7 +187,7 @@ theorem pow_three_mem {t : ↥L} (ht : (t : G) ∈ lOne L V₁) (htθ : X.St.D.�
     (t : G) ^ 3 ∈ pCoreOf 2 H := by
   have h3 : ((t : G) ^ 3) ∈ lOne L V₁ := pow_mem ht 3
   refine X.O2 (X.mem_pCoreOf_lOne h3 ?_)
-  have : (⟨(t : G) ^ 3, lOne_le_L h3⟩ : ↥L) = t ^ 3 := rfl
+  have : (⟨(t : G) ^ 3, RonanG25.lOne_le_L h3⟩ : ↥L) = t ^ 3 := rfl
   rw [this, map_pow, htθ, c3A_pow]
   exact one_mem _
 
@@ -198,8 +195,8 @@ theorem exists_pow {t : ↥L} (ht : (t : G) ∈ lOne L V₁) (htθ : X.St.D.θ t
     (hl : l ∈ lOne L V₁) : ∃ k : ℕ, l * ((t : G) ^ k)⁻¹ ∈ pCoreOf 2 H := by
   obtain ⟨k, -, hk⟩ := exists_mul_pow_mem_K4 _ (X.theta_lOne hl)
   refine ⟨k, X.O2 (X.mem_pCoreOf_lOne (mul_mem hl (inv_mem (pow_mem ht k))) ?_)⟩
-  have : (⟨l * ((t : G) ^ k)⁻¹, lOne_le_L (mul_mem hl (inv_mem (pow_mem ht k)))⟩ : ↥L) =
-      ⟨l, lOne_le_L hl⟩ * (t ^ k)⁻¹ := rfl
+  have : (⟨l * ((t : G) ^ k)⁻¹, RonanG25.lOne_le_L (mul_mem hl (inv_mem (pow_mem ht k)))⟩ : ↥L) =
+      ⟨l, RonanG25.lOne_le_L hl⟩ * (t ^ k)⁻¹ := rfl
   rw [this, map_mul, map_inv, map_pow, htθ]
   exact hk
 
@@ -239,8 +236,8 @@ theorem mem_V_of_comm_mem {t : ↥L} (ht : (t : G) ∈ lOne L V₁) (htθ : X.St
     {x : G} (hx : x ∈ conjClosure V H) (hxV : (t : G) * x * (t : G)⁻¹ * x⁻¹ ∈ V) : x ∈ V := by
   have hb := X.St.hyp.base
   have htV : (t : G) ∈ normalizer (V : Set G) := by
-    have h := F9.le_normalizer_commutator_of_le (X := lOne L V₁) (A := conjClosure V₁ L)
-      (B := lOne L V₁) (lOne_le_L.trans X.St.D.hnorm) le_normalizer ht
+    have h := LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (G := lOne L V₁) (A := conjClosure V₁ L)
+      (B := lOne L V₁) (RonanG25.lOne_le_L.trans X.St.D.hnorm) le_normalizer ht
     rwa [← X.St.hyp.V_eq] at h
   exact mem_of_conj_comm_mem hb.le_V (le_conjClosure V H) (hb.conjClosure_le_N X.St.hyp.g22)
     (fun x hx y hy => X.St.hyp.G22_commutator_mem hx hy) (fun x hx => X.St.hyp.G22_sq_mem hx)
@@ -254,7 +251,7 @@ theorem inf_le_V : conjClosure V H ⊓ rconj (conjClosure V H) g ≤ V := by
     rw [X.I_eq]
     exact t.2
   have hc : ⁅x, (t : G)⁆ ∈ conjClosure V₁ L :=
-    h5 (commutator_mem_commutator (mem_sup_right hx) htI)
+    h5 (commutator_mem_commutator (Subgroup.mem_sup_right hx) htI)
   have hcU : (t : G) * x * (t : G)⁻¹ * x⁻¹ ∈ conjClosure V H := by
     have h1 : (t : G) * x * (t : G)⁻¹ ∈ conjClosure V H :=
       (mem_normalizer_iff.mp (X.lOne_le_normU ht) x).mp hx.1

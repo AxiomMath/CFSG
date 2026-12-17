@@ -100,7 +100,7 @@ theorem exists_T (hπ : TwoCover π) (c : Cfg π) {z : H} (hz : z ∈ π.ker) (h
       z ∈ T ∧ (∀ y ∈ T, orderOf y = 2 → y = z) ∧
       ∃ k : ℕ, 1 ≤ k ∧ Nonempty (↥T ≃* QuaternionGroup (2 ^ k)) := by
   have := hπ.finite'
-  obtain ⟨T, hT⟩ := exists_isSylowIn (Fh π)
+  obtain ⟨T, hT⟩ := SU10.exists_isSylowIn (Fh π)
   have hzcen : ∀ g : H, g * z = z * g := Subgroup.mem_center_iff.mp (hπ.ker_le_center hz)
   have hzz : centralizer ({z} : Set H) = ⊤ := by
     rw [eq_top_iff]

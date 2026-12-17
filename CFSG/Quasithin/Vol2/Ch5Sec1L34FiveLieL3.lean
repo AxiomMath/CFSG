@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveLieGen
 public import CFSG.Quasithin.H13.NQCatLieOverRank2
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -74,13 +76,13 @@ theorem fiveRigid_projectiveSL [CharP K 2] (hk : Nat.card K = 4) :
     CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have : Group.IsPerfect (projectiveSL 3 K) :=
     Group.IsPerfect.ofSurjective (f := proj 3 K) (proj_surjective 3 K)
-  have hZ : Subgroup.center (projectiveSL 3 K) = ⊥ := center_eq_bot_of_isPerfect
+  have hZ : Subgroup.center (projectiveSL 3 K) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hσ : ∀ a, frobeniusEquiv K 2 a = a ^ 2 := fun a => frobeniusEquiv_apply K 2 a
   obtain ⟨Ψ, hΨ⟩ := LinearThreeFourOuter.exists_outerHom hσ hk
   have hker := LinearThreeFourOuter.ker_eq_range_conj hσ hk hΨ
   have hcardT : Nat.card (Kˣ ⋊[LinearThreeFourOuter.inversionAction Kˣ]
       (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) = 12 := by
-    rw [SemidirectProduct.card, LinearThreeFourOuter.card_units_eq_three hk, Nat.card_prod]
+    rw [SemidirectProduct.card, nat_card_units_of_card_four hk, Nat.card_prod]
     simp
   have hinn : FiveInner (projectiveSL 3 K) := by
     refine fiveInner_of_hom Ψ (fun α hα => ?_)
@@ -90,8 +92,8 @@ theorem fiveRigid_projectiveSL [CharP K 2] (hk : Nat.card K = 4) :
     obtain ⟨x, hx⟩ := hmem
     exact ⟨x, hx.symm⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
-  have hK4 := NQCat.exists_finset_card_four_of_card (k := 2) le_rfl (by rw [hk]; norm_num)
+  have hU : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
+  have hK4 := NQCat.exists_finset_card_four_of_card (n := 2) le_rfl (by rw [hk]; norm_num)
   exact ⟨hZ, hinn, noFiveOver_of_powOver hU (by rw [hk]; norm_num) (powOver_projectiveSL hK4)⟩
 
 theorem fiveRigid_quot_of_isPSL3 {X : Type} [Group X] (hX : CFSG.Quasithin.IsPSL 3 2 2 X) :

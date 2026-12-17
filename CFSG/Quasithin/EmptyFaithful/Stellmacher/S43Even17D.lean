@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even17Fin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModG
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

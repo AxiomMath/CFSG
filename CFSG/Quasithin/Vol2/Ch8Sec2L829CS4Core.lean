@@ -16,50 +16,9 @@ theorem isElemAbelian_mono_829 {X : Type} [Group X] (p : ℕ) {A B : Subgroup X}
     congrArg Subtype.val (isMulCommutative_iff.mp hB.1 ⟨a.1, hAB a.2⟩ ⟨b.1, hAB b.2⟩)
   exact ⟨⟨⟨fun a b => Subtype.ext (hcomm a b)⟩⟩, fun z hz => hB.2 z (hAB hz)⟩
 
-theorem isElemAbelian_map {X Y : Type} [Group X] [Group Y] (p : ℕ) (f : X →* Y) {E : Subgroup X}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
-    have hxy : x * y = y * x := congrArg Subtype.val (isMulCommutative_iff.mp hE.1 ⟨x, hx⟩ ⟨y, hy⟩)
-    show (a : Y) * (b : Y) = (b : Y) * (a : Y)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, hxy]
-  · intro z hz
-    obtain ⟨x, hx, hxz⟩ := Subgroup.mem_map.mp hz
-    rw [← hxz, ← map_pow, hE.2 x hx, map_one]
-
 end Subgroups
 
 section Rank
-
-theorem exists_elemAb9_of_two_le_pRank {X : Type} [Group X] [Finite X]
-    (h : 2 ≤ pRank 3 (⊤ : Subgroup X)) : ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold pRank at h
-  have hbot : IsElemAbelian 3 (⊥ : Subgroup X) := by
-    have h1 : ∀ a : (⊥ : Subgroup X), (a : X) = 1 := fun a => Subgroup.mem_bot.mp a.2
-    refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-    · show (a : X) * (b : X) = (b : X) * (a : X)
-      rw [h1 a, h1 b]
-    · rw [Subgroup.mem_bot.mp hx, one_pow]
-  have hne : {k : ℕ | ∃ E : Subgroup X, E ≤ ⊤ ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k}.Nonempty :=
-    ⟨0, ⊥, bot_le, hbot, by simp⟩
-  have hbdd : BddAbove {k : ℕ | ∃ E : Subgroup X, E ≤ ⊤ ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} := by
-    refine ⟨Nat.card X, ?_⟩
-    rintro k ⟨E', -, -, hE'⟩
-    have h1 : 3 ^ k ≤ Nat.card X := by
-      rw [← hE']
-      exact Subgroup.card_le_card_group E'
-    exact le_trans (Nat.lt_pow_self (by norm_num)).le h1
-  obtain ⟨E₀, -, hE₀, hcard₀⟩ := Nat.sSup_mem hne hbdd
-  have hdvd : 3 ^ 2 ∣ Nat.card E₀ := by
-    rw [hcard₀]
-    exact pow_dvd_pow 3 h
-  obtain ⟨S, hS⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E₀) 3 (n := 2) hdvd
-  refine ⟨S.map E₀.subtype, ?_, ?_⟩
-  · exact isElemAbelian_mono_829 3 (Subgroup.map_subtype_le S) hE₀
-  · rw [Subgroup.card_map_of_injective E₀.subtype_injective, hS]
-    norm_num
 
 end Rank
 
@@ -311,7 +270,7 @@ theorem exists_elemAb9_of_quotient_meet {X : Type} [Group X] [Finite X]
     · exact Subtype.ext (by simpa using hE.2 u.1 u.2)
   obtain ⟨F₀, hF₀, hF₀c⟩ := exists_elemAb9_of_central_kernel ↥E hVtop (by simpa using hE9)
     (Nat.card ↥S') ↥S' fS rfl hfSsurj hcenS hPker
-  refine ⟨F₀.map S'.subtype, ?_, isElemAbelian_map 3 S'.subtype hF₀, ?_⟩
+  refine ⟨F₀.map S'.subtype, ?_, QuasithinUnique.Id2519.isElemAbelian_map_hom 3 S'.subtype hF₀, ?_⟩
   · intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact hS'K y.2

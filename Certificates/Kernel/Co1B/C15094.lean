@@ -20,15 +20,12 @@ open CFSG.ComponentClassification.RankTwoExceptional.HoltFree
 theorem unpack_oneK : unpack 24 24 oneK = one () := by
   rw [← unpackR_eq_unpack, CertificateChecks.KernelCo1B.one_eq]
 
-theorem mulU (X Y : Nat) : mul (unpack 24 24 X) (unpack 24 24 Y) = unpack 24 24 (mulWK X Y) :=
-  CFSG.KS.SporSch.M24.mul_unpackW X Y
-
 theorem pow_eq (M : Nat) : ∀ e, pow (unpack 24 24 M) e = unpack 24 24 (powWK M e)
   | 0 => by
     change one () = unpack 24 24 oneK
     rw [unpack_oneK]
   | e + 1 => by
-    rw [pow, pow_eq M e, mulU]
+    rw [pow, pow_eq M e, CFSG.KS.SporSch.M24.mul_unpackW]
     change _ = unpack 24 24 (CFSG.KC.Loop.strictN (powWK M e) fun a => mulWK a M)
     rw [CFSG.KC.F2W.strictN_eq]
 
@@ -39,7 +36,7 @@ theorem dagRows_eq : twoCDagRows = SL := by
 
 theorem p_eq : holtFreePRows = unpack 24 24 PP := by
   unfold holtFreePRows PP
-  rw [dagRows_eq, SL_get (by decide), SL_get (by decide), mulU]
+  rw [dagRows_eq, SL_get (by decide), SL_get (by decide), CFSG.KS.SporSch.M24.mul_unpackW]
 
 theorem q_get {l : Nat} (hl : l < 11) : twoCQRows.getD l (one ()) = unpack 24 24 (QM l) := by
   rw [← qRows_get hl, List.getD_eq_getElem?_getD,
@@ -47,7 +44,7 @@ theorem q_get {l : Nat} (hl : l < 11) : twoCQRows.getD l (one ()) = unpack 24 24
 
 theorem w_eq (Q : Nat) : holtFreeWRows (unpack 24 24 Q) = unpack 24 24 (WK Q) := by
   unfold holtFreeWRows WK
-  rw [p_eq, pow_eq, mulU, mulU, mulU]
+  rw [p_eq, pow_eq, CFSG.KS.SporSch.M24.mul_unpackW, CFSG.KS.SporSch.M24.mul_unpackW, CFSG.KS.SporSch.M24.mul_unpackW]
 
 theorem a_eq : holtFreeA = unpack 24 24 AK := by
   unfold holtFreeA AK
@@ -84,7 +81,7 @@ theorem fix_check : holtFreeFixCheck = true := by
   have hi' : i < 2048 := by simpa [bfsTree, hN.2.1] using hi
   have h := MatL.allN_iff.1 xFix i hi'
   simp only [bfsTree, Array.getElem_ofFn]
-  rw [p_eq, mulU, mulU, iotaC_u, ← MatL.unpack_idM]
+  rw [p_eq, CFSG.KS.SporSch.M24.mul_unpackW, CFSG.KS.SporSch.M24.mul_unpackW, iotaC_u, ← MatL.unpack_idM]
   exact h
 
 open Certificates in
@@ -100,9 +97,9 @@ theorem c15094 : holtFreeOrderCheck = true
   refine ⟨order_check, fix_check, ?_, ?_, ?_, ?_, ?_⟩
   · rw [a_eq, fixU, Nat.eq_of_beq_eq_true xA]
   · rw [b_eq, fixU, Nat.eq_of_beq_eq_true xB]
-  · rw [b_eq, iotaC_u, mulU, fixU, Nat.eq_of_beq_eq_true xBC]
+  · rw [b_eq, iotaC_u, CFSG.KS.SporSch.M24.mul_unpackW, fixU, Nat.eq_of_beq_eq_true xBC]
   · rw [f_eq, fixU, Nat.eq_of_beq_eq_true xF]
-  · rw [a_eq, f_eq, mulU, fixU, Nat.eq_of_beq_eq_true xAF]
+  · rw [a_eq, f_eq, CFSG.KS.SporSch.M24.mul_unpackW, fixU, Nat.eq_of_beq_eq_true xAF]
 
 end CertificateChecks.KernelCo1B.C15094
 

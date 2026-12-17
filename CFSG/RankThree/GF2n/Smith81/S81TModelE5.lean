@@ -162,7 +162,7 @@ theorem involK3_E5 {S : List Rt} (hS : K3Cond okD5 inL5 S) {t : V K ≃ₗ[K] V 
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 (ker_NOp_le hSo (LinearMap.mem_ker.2 hC))
     have hz0 : z = 0 := by
       ext x
-      rw [Finsupp.zero_apply]
+      rw [zero_apply]
       refine (Finsupp.mem_supported' K z).1 hz x (fun hx => ?_)
       obtain ⟨β, hβ, hne⟩ := hperp x trivial
       exact hne (hx β hβ)

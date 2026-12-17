@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcG2Hq
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTriD4Rank
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3TriD4Short
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -33,7 +38,7 @@ theorem false_of_badExcLie_trialityD4_hq {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
   have : CharP K Q.p :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Q.prime_p hf3 hK3
   have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K Q.p]; exact hQ2
-  have hσ3 : σ ^ 3 = 1 := CFSG.LocalAnalysis.GLTheoremA.S267.P3.triD4_sigma_cube hK hσ
+  have hσ3 : σ ^ 3 = 1 := triD4_sigma_cube hK hσ
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hX : ∀ F : Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom),
@@ -41,7 +46,7 @@ theorem false_of_badExcLie_trialityD4_hq {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
     CFSG.LieType.SeitzGeneration.RankLE2.of_mulEquiv ec
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_cat_trialityD4 Q hv hp hp5 (Ne.symm hQp))
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hrk := pRank_mulAut_le_of_cyclic hZ hp hX Θ hΘ
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt (MulAut.congr (e.trans ec).symm)] at hrk
   have hBle := card_le_pow_succ_of_pRank_mulAut_le hp hS hperf hB hBC hrk
@@ -71,14 +76,14 @@ theorem false_of_badExcLie_trialityD4_hq {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
   have hL : Nat.card (orbitField TwistTag.D4 K σ.toRingHom
       CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.d4Outer) = Q.p ^ (3 * Q.exponent) := by
     rw [Nat.card_congr (Equiv.subtypeUnivEquiv
-      (CFSG.LocalAnalysis.GLTheoremA.S267.P3.triD4_mem_orbitField hσ3)), hK3]
+      (RankThree.PartTwo.Sec11.KS11Lie4Proof.mem_orbitField_d4Outer hσ3)), hK3]
   obtain ⟨t, -, ht1, ht2, htc, -⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.S267.P3.triD4_exists_short_involution hK2 hσ3
   refine false_of_hq_of_section Q.prime_p hBr hHq (e.trans ec)
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.isPGroup_two_zpowers_of_sq ht2)
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.zpowers_ne_bot_of_ne_one ht1) (fun m hm => ?_)
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2)
+    (zpowers_ne_bot_of_ne_one ht1) (fun m hm => ?_)
     (five_le_pRank_of_mulEquiv_sl2 Q.prime_p hQ2 hm hL eJ)
-  refine CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.mem_normalizer_of_forall_comm fun k hk => ?_
+  refine modelB_mem_normalizer_of_comm fun k hk => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   exact (Commute.zpow_right (htc m hm) n).eq
 

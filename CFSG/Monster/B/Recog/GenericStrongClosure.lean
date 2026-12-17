@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,35 +52,24 @@ namespace Involutions
 
 variable {X : Type*} [Group X] {a b : X}
 
-theorem conj_mul (ha : a * a = 1) (hb : b * b = 1) : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-  rw [inv_eq_of_mul_eq_one_right ha, mul_inv_rev, inv_eq_of_mul_eq_one_right ha,
-    inv_eq_of_mul_eq_one_right hb, ← mul_assoc, ha, one_mul]
-
-theorem mul_zpow (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
-    a * (a * b) ^ i = (a * b) ^ (-i) * a := by
-  have h2 : a * (a * b) ^ i * a⁻¹ = (a * b) ^ (-i) := by
-    rw [← conj_zpow, conj_mul ha hb, zpow_neg, inv_zpow]
-  calc a * (a * b) ^ i = a * (a * b) ^ i * a⁻¹ * a := by group
-    _ = (a * b) ^ (-i) * a := by rw [h2]
-
 theorem inv_mul_self_mul (hb : b * b = 1) : (a * b)⁻¹ * a = b := by
   rw [mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one, inv_eq_of_mul_eq_one_right hb]
 
 theorem conj_zpow_left (ha : a * a = 1) (hb : b * b = 1) (j : ℤ) :
     (a * b) ^ j * a * ((a * b) ^ j)⁻¹ = (a * b) ^ (2 * j) * a := by
-  rw [← zpow_neg, mul_assoc, mul_zpow ha hb, neg_neg, ← mul_assoc, ← zpow_add, two_mul]
+  rw [← zpow_neg, mul_assoc, inv_mul_zpow ha hb, neg_neg, ← mul_assoc, ← zpow_add, two_mul]
 
 theorem conj_zpow_right (ha : a * a = 1) (hb : b * b = 1) (j : ℤ) :
     (a * b) ^ j * b * ((a * b) ^ j)⁻¹ = (a * b) ^ (2 * j - 1) * a := by
   have e : (a * b) ^ j * b = (a * b) ^ (j - 1) * a := by
     rw [zpow_sub_one, mul_assoc, inv_mul_self_mul hb]
-  rw [e, ← zpow_neg, mul_assoc, mul_zpow ha hb, neg_neg, ← mul_assoc, ← zpow_add]
+  rw [e, ← zpow_neg, mul_assoc, inv_mul_zpow ha hb, neg_neg, ← mul_assoc, ← zpow_add]
   congr 2
   ring
 
 theorem zpow_mul_mul_self (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
     (a * b) ^ i * a * ((a * b) ^ i * a) = 1 := by
-  rw [mul_assoc, ← mul_assoc a, mul_zpow ha hb, mul_assoc, ha, mul_one, ← zpow_add,
+  rw [mul_assoc, ← mul_assoc a, inv_mul_zpow ha hb, mul_assoc, ha, mul_one, ← zpow_add,
     add_neg_cancel, zpow_zero]
 
 theorem commute_zpow_of_zpow_two_mul (ha : a * a = 1) (hb : b * b = 1) {r : ℤ}
@@ -86,49 +77,13 @@ theorem commute_zpow_of_zpow_two_mul (ha : a * a = 1) (hb : b * b = 1) {r : ℤ}
     a * (a * b) ^ r = (a * b) ^ r * a ∧ b * (a * b) ^ r = (a * b) ^ r * b := by
   have hr : (a * b) ^ (-r) = (a * b) ^ r := by
     rw [zpow_neg, inv_eq_iff_mul_eq_one, ← zpow_add, ← two_mul, h]
-  have h1 : a * (a * b) ^ r = (a * b) ^ r * a := by rw [mul_zpow ha hb, hr]
+  have h1 : a * (a * b) ^ r = (a * b) ^ r * a := by rw [inv_mul_zpow ha hb, hr]
   refine ⟨h1, ?_⟩
   calc b * (a * b) ^ r = (a * b)⁻¹ * a * (a * b) ^ r := by rw [inv_mul_self_mul hb]
     _ = (a * b)⁻¹ * ((a * b) ^ r * a) := by rw [mul_assoc, h1]
     _ = (a * b) ^ r * ((a * b)⁻¹ * a) := by
       rw [← mul_assoc, ← mul_assoc, ← zpow_neg_one, zpow_mul_comm]
     _ = (a * b) ^ r * b := by rw [inv_mul_self_mul hb]
-
-theorem mem_closure_pair (ha : a * a = 1) (hb : b * b = 1) {g : X}
-    (hg : g ∈ Subgroup.closure ({a, b} : Set X)) :
-    ∃ i : ℤ, g = (a * b) ^ i ∨ g = (a * b) ^ i * a := by
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨0, Or.inr (by rw [zpow_zero, one_mul])⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg_one, inv_mul_self_mul hb]
-  | one => exact ⟨0, Or.inl (zpow_zero _).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨i, rfl | rfl⟩ := hx <;> obtain ⟨j, rfl | rfl⟩ := hy
-    · exact ⟨i + j, Or.inl (zpow_add _ _ _).symm⟩
-    · exact ⟨i + j, Or.inr (by rw [zpow_add, mul_assoc])⟩
-    · refine ⟨i - j, Or.inr ?_⟩
-      rw [mul_assoc, mul_zpow ha hb, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-    · refine ⟨i - j, Or.inl ?_⟩
-      rw [mul_assoc, ← mul_assoc a, mul_zpow ha hb, mul_assoc, ha, mul_one, ← zpow_add,
-        sub_eq_add_neg]
-  | inv x _ hx =>
-    obtain ⟨i, rfl | rfl⟩ := hx
-    · exact ⟨-i, Or.inl (zpow_neg _ _).symm⟩
-    · refine ⟨i, Or.inr ?_⟩
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, ← zpow_neg, mul_zpow ha hb, neg_neg]
-
-theorem isPGroup_closure_pair (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
-    (hk : (a * b) ^ 2 ^ k = 1) : IsPGroup 2 (Subgroup.closure ({a, b} : Set X)) := by
-  rintro ⟨g, hg⟩
-  refine ⟨k + 1, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  obtain ⟨i, rfl | rfl⟩ := mem_closure_pair ha hb hg
-  · have h1 : ((a * b) ^ i) ^ 2 ^ k = 1 := by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm i, zpow_mul, zpow_natCast, hk, one_zpow]
-    rw [pow_succ, pow_mul, h1, one_pow]
-  · rw [pow_succ', pow_mul, pow_two, zpow_mul_mul_self ha hb, one_pow]
 
 theorem exists_zpow_conj_of_odd (ha : a * a = 1) (hb : b * b = 1)
     (hodd : Odd (orderOf (a * b))) : ∃ j : ℤ, (a * b) ^ j * a * ((a * b) ^ j)⁻¹ = b := by
@@ -150,9 +105,6 @@ namespace StrongClosure
 variable {X : Type*} [Group X]
 
 @[expose] def dBar (D₀ : Set X) : Set X := {x | ∃ g : X, ∃ a ∈ D₀, g * a * g⁻¹ = x}
-
-theorem conj_mul_conj (y c x : X) : y * c * x * (y * c)⁻¹ = y * (c * x * c⁻¹) * y⁻¹ := by
-  group
 
 end StrongClosure
 
@@ -192,7 +144,7 @@ theorem mem_of_inv_conj_mem_of_commute [Finite X] {V : Subgroup X} {D₀ : Set X
   have hcomm : Commute (a * b) w := Commute.mul_left haw hbw
   have haD : a ∈ dBar D₀ := ⟨1, a, ha, by group⟩
   have hconjb : ∀ j : ℤ, (a * b) ^ j * c * b₀ * ((a * b) ^ j * c)⁻¹ =
-      (a * b) ^ j * b * ((a * b) ^ j)⁻¹ := fun j => by rw [conj_mul_conj, hbc]
+      (a * b) ^ j * b * ((a * b) ^ j)⁻¹ := fun j => by rw [conj_frob_eq, hbc]
   have hmpos : 0 < orderOf (a * b) := orderOf_pos _
   rcases Nat.even_or_odd (orderOf (a * b)) with ⟨r, hr⟩ | hodd
   · rcases Nat.even_or_odd r with ⟨q, hq⟩ | ⟨j, hj⟩
@@ -201,7 +153,7 @@ theorem mem_of_inv_conj_mem_of_commute [Finite X] {V : Subgroup X} {D₀ : Set X
       have hqpos : 0 < q := by omega
       have hb'2 := Involutions.zpow_mul_mul_self ha2 hb2 (q : ℤ)
       have hab' : a * ((a * b) ^ (q : ℤ) * a) = (a * b) ^ (-(q : ℤ)) := by
-        rw [← mul_assoc, Involutions.mul_zpow ha2 hb2, mul_assoc, ha2, mul_one]
+        rw [← mul_assoc, inv_mul_zpow ha2 hb2, mul_assoc, ha2, mul_one]
       have h4pow : (a * ((a * b) ^ (q : ℤ) * a)) ^ 2 ^ 2 = 1 := by
         rw [hab', ← zpow_natCast, ← zpow_mul,
           show -(q : ℤ) * ((2 ^ 2 : ℕ) : ℤ) = -((orderOf (a * b) : ℕ) : ℤ) by push_cast; omega,
@@ -214,7 +166,7 @@ theorem mem_of_inv_conj_mem_of_commute [Finite X] {V : Subgroup X} {D₀ : Set X
           rw [hconjb, Involutions.conj_zpow_right ha2 hb2, hp]
           congr 2
           ring
-      have hcomm' := h4 a haD _ hb'D (Involutions.isPGroup_closure_pair ha2 hb'2 h4pow)
+      have hcomm' := h4 a haD _ hb'D (isPGroup_closure_pair_involutions ha2 hb'2 h4pow)
       have hsq : a * ((a * b) ^ (q : ℤ) * a) * (a * ((a * b) ^ (q : ℤ) * a)) = 1 := by
         calc a * ((a * b) ^ (q : ℤ) * a) * (a * ((a * b) ^ (q : ℤ) * a)) =
             a * (((a * b) ^ (q : ℤ) * a) * a) * ((a * b) ^ (q : ℤ) * a) := by group

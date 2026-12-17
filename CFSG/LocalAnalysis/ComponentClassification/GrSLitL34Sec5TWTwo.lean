@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5TWOne
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWNonW
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,33 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification CFSG.ComponentClassification.Unb
   CFSG.ComponentClassification.GrSLit.L34Facts.Real.WIso CFSG.LieType.Multipliers.L34
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_fixed_conj_of_odd {T : Subgroup G} (hT : IsPGroup 2 T) {Ω : Set G}
-    (hΩ : ∀ t ∈ T, ∀ y ∈ Ω, t * y * t⁻¹ ∈ Ω) (hodd : Odd (Nat.card Ω)) :
-    ∃ y ∈ Ω, ∀ t ∈ T, t * y * t⁻¹ = y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction T Ω :=
-    { smul := fun t y => ⟨(t : G) * y * (t : G)⁻¹, hΩ t t.2 y y.2⟩
-      one_smul := fun y => Subtype.ext (show ((1 : T) : G) * y * ((1 : T) : G)⁻¹ = y by
-        rw [OneMemClass.coe_one, one_mul, inv_one, mul_one])
-      mul_smul := fun t s y => Subtype.ext (show ((t * s : T) : G) * y * ((t * s : T) : G)⁻¹ =
-          (t : G) * ((s : G) * y * (s : G)⁻¹) * (t : G)⁻¹ by
-        rw [Subgroup.coe_mul]
-        group) }
-  have hmod := hT.card_modEq_card_fixedPoints Ω
-  have hne : (MulAction.fixedPoints T Ω).Nonempty := by
-    by_contra h
-    rw [Set.not_nonempty_iff_eq_empty] at h
-    rw [h] at hmod
-    have h0 : Nat.card (∅ : Set Ω) = 0 := by simp
-    rw [h0] at hmod
-    have := Nat.odd_iff.mp hodd
-    rw [Nat.ModEq] at hmod
-    omega
-  obtain ⟨⟨y, hy⟩, hfix⟩ := hne
-  refine ⟨y, hy, fun t ht => ?_⟩
-  have := hfix ⟨t, ht⟩
-  exact congrArg Subtype.val this
 
 
 theorem ncard_omegaOne_le {K T : Subgroup G} {hTN : T ≤ normalizer (K : Set G)}
@@ -143,19 +117,19 @@ theorem wGroup_eq_of_le_normalizer_of_inf_zStarIn_ne_bot (hMax : MaximalTwoCompo
   obtain ⟨ha2, -, -, hJa, hJc, -, -⟩ := hU3
   have haa : a * a = 1 := by rw [← pow_two, ← ha2, pow_orderOf_eq_one]
   have ha1 : a ≠ 1 := by rintro rfl; simp at ha2
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   set M : Subgroup G := normalizer (W : Set G) with hM
   have hJM : J ≤ M := le_normalizer.trans hNJ
   have haM : a ∈ M := hNJ (hSyl.1 haS)
   have haT : a ∈ T := hST haS
   have hT2 : IsPGroup 2 T := GrS4.isPGroup_of_isSylowTwoIn hT
-  have hKper : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hKM hKc
+  have hKper : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKM hKc
   have hsup : J ⊔ oddIn M = K ⊔ oddIn M := by
     rcases hout with h | ⟨hne, -⟩
     · exact h
     · refine absurd ?_ hne
       ext y
-      rw [UnbalancedLayer.mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       exact ((mem_normalizer_iff.mp (hTN haT)) y).symm
   have hJK := GrS4.le_of_sup_oddIn_eq hJM hKM hKc hJper hsup
   have hKJ := GrS4.eq_sup_oddIn_of_sup_eq hJK hKM hsup
@@ -164,7 +138,7 @@ theorem wGroup_eq_of_le_normalizer_of_inf_zStarIn_ne_bot (hMax : MaximalTwoCompo
     hZK (inf_zStarIn_eq_bot_of_le hJK hKJ (GrS4.isSylowTwoIn_inf hSyl) hST hTKs h)
   have haJ : a ∈ J := (map_subtype_le _ : zStarIn J ≤ J) (mem_inf.mp (hZa hZJ)).2
   have haCK := mem_coreActionKernel_of_sup_eq hKM hKc hJM hJper
-    (GrS4.not_odd_card_of_isPComponent hJa hJc) hsup haM hJa
+    (HeDB.not_odd_card hJa hJc) hsup haM hJa
   have haZK : a ∈ zStarIn K := mem_zStarIn_of_mem_coreActionKernel (hJK haJ) haCK
   have hgs : GSMaximalSetting G a J := ⟨hsimple, hnab, hK, hUo, ha2, hJa, hJc, hmax,
     GrS5.three_le_pRank_of_l34 hL34, Sol78.not_psp4_of_l34 hL34, Or.inl ⟨hL34, hset.1⟩⟩
@@ -190,7 +164,7 @@ theorem wGroup_eq_of_le_normalizer_of_inf_zStarIn_ne_bot (hMax : MaximalTwoCompo
   obtain ⟨f, hfE, hfC⟩ : ∃ f ∈ E, f ∉ centralizer ({a} : Set G) := by
     by_contra hall
     push Not at hall
-    exact hEa ⟨fun e he => hall e (mem_sup_left he), hall t (mem_sup_right (mem_zpowers t))⟩
+    exact hEa ⟨fun e he => hall e (Subgroup.mem_sup_left he), hall t (Subgroup.mem_sup_right (mem_zpowers t))⟩
   set E₀ : Subgroup G := E ⊓ centralizer ({a} : Set G) with hE₀
   have hE₀e : IsElemTwo E₀ := hE.mono inf_le_left
   have hfE₀ : f ∉ E₀ := fun h => hfC (mem_inf.mp h).2
@@ -199,7 +173,7 @@ theorem wGroup_eq_of_le_normalizer_of_inf_zStarIn_ne_bot (hMax : MaximalTwoCompo
   have hEle : E ≤ E₀ ⊔ zpowers f := by
     intro e he
     by_cases heC : e ∈ centralizer ({a} : Set G)
-    · exact mem_sup_left (mem_inf.mpr ⟨he, heC⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨he, heC⟩)
     rcases conj_eq_or_of_omegaOne hT2 hTN h4 haT haZK haa ha1 (hET he) (hET hfE) with
       h | h | h
     · exact absurd (hconj h) heC
@@ -209,7 +183,7 @@ theorem wGroup_eq_of_le_normalizer_of_inf_zStarIn_ne_bot (hMax : MaximalTwoCompo
           _ = a := by rw [h]; group)⟩
       have : e = f * (f⁻¹ * e) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (mem_zpowers f)) (mem_sup_left hfe)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers f)) (Subgroup.mem_sup_left hfe)
   have hE₀8 : IsEightGroup E₀ := by
     refine ⟨hE₀e, ?_⟩
     have h1 : Nat.card ↥(E₀ ⊔ zpowers f) ≤ 16 :=
@@ -224,6 +198,6 @@ theorem wGroup_eq_of_le_normalizer_of_inf_zStarIn_ne_bot (hMax : MaximalTwoCompo
   rw [← hWE₀]
   exact wGroup_eq_of_commute hGW (hF.1.isAbelianTwoOfRank hF.2.ge)
     (hE₀8.1.isAbelianTwoOfRank hE₀8.2.ge)
-    (fun u hu v hv => hE.1 u (mem_sup_left hu) v (mem_inf.mp hv).1)
+    (fun u hu v hv => hE.1 u (Subgroup.mem_sup_left hu) v (mem_inf.mp hv).1)
 
 end CFSG.ComponentClassification.GrSLit.GrS5S

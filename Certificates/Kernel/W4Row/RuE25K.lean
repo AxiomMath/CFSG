@@ -66,8 +66,6 @@ theorem words : ((slpX ruE25Prog [] 50 69 == lineInts ruE25WYStr.toList) &&
 
 theorem ruE25Prog_split : ruE25Prog = ruE25P1 ++ (ruE25P2 ++ ruE25P3) := by decide +kernel
 
-theorem ruE25IdOK : idK 4060 12 (mask 12) = true := by quickRfl
-
 theorem ruE25GensOK : gensTc 4060 12 [A0, A1] [A0I, A1I] = true := by quickRfl
 
 theorem ruE25Pack1 : runP 4060 12 (pidn 4060 12) ruE25P1

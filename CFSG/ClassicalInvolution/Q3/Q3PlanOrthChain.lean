@@ -75,9 +75,6 @@ theorem neg_one_cases : ∀ x : SL(2, ZMod 3), x ≠ 1 →
     x ^ 3 = 1 ∨ x = -1 ∨ x ^ 2 = -1 ∨ x ^ 3 = -1 := by
   decide +kernel
 
-theorem eq_neg_one_of_sq_eq_one : ∀ x : SL(2, ZMod 3), x ^ 2 = 1 → x = 1 ∨ x = -1 := by
-  decide +kernel
-
 variable {G : Type*} [Group G]
 
 theorem neg_one_mem_of_normal {A N : Subgroup G} (e : SL(2, ZMod 3) ≃* A) (hNA : N ≤ A)

@@ -2,6 +2,12 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSmallCore
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dStmt
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public section
 
@@ -17,9 +23,6 @@ variable {X : Type} [Group X] [Finite X]
 @[expose] def ksmT (E : Subgroup X) : Set X := (E : Set X) \ {1}
 
 @[expose] def ksmS (w z : X) : Set X := {z, z⁻¹, w * z * w⁻¹, (w * z * w⁻¹)⁻¹}
-
-omit [Finite X] in
-theorem ksm_conj_inv (w z : X) : w * z⁻¹ * w⁻¹ = (w * z * w⁻¹)⁻¹ := by group
 
 omit [Finite X] in
 theorem ksm_card_centralizer_mul_orbit (N : Subgroup X) (x : X) :
@@ -96,29 +99,6 @@ theorem ksm_mem_T {E : Subgroup X} {g : X} (hg : g ∈ E) (hg1 : g ≠ 1) : g �
   Set.mem_sdiff_of_mem hg (fun h => hg1 (Set.mem_singleton_iff.1 h))
 
 omit [Finite X] in
-theorem ksm_ne_inv_of_three {z : X} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) : z ≠ z⁻¹ := by
-  intro h
-  apply hz1
-  have h2 : z ^ 2 = 1 := by
-    rw [pow_two]
-    calc z * z = z * z⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel z
-  calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
-    _ = 1 := by rw [hz3, h2]; simp
-
-omit [Finite X] in
-theorem ksm_sig_mem {N E : Subgroup X} (hNE : N ≤ Subgroup.normalizer (E : Set X)) {w : X}
-    (hwN : w ∈ N) {z : X} (hz : z ∈ E) : w * z * w⁻¹ ∈ E :=
-  (Subgroup.mem_normalizer_iff.1 (hNE hwN) z).1 hz
-
-omit [Finite X] in
-theorem ksm_sig_ne_one {w z : X} (hz1 : z ≠ 1) : w * z * w⁻¹ ≠ 1 := by
-  intro h
-  apply hz1
-  calc z = w⁻¹ * (w * z * w⁻¹) * w := by group
-    _ = 1 := by rw [h]; group
-
-omit [Finite X] in
 theorem ksm_sig2 {E : Subgroup X} {w : X} (hw2 : ∀ e ∈ E, w ^ 2 * e * (w ^ 2)⁻¹ = e⁻¹)
     {u : X} (hu : u ∈ E) : w * (w * u * w⁻¹) * w⁻¹ = u⁻¹ := by
   have h1 : w * (w * u * w⁻¹) * w⁻¹ = w ^ 2 * u * (w ^ 2)⁻¹ := by
@@ -141,7 +121,7 @@ theorem ksmS_subset_orbit {N E : Subgroup X} {w z : X} (hwN : w ∈ N)
     refine ⟨w ^ 3, pow_mem hwN 3, ?_⟩
     calc w ^ 3 * z * (w ^ 3)⁻¹ = w * (w ^ 2 * z * (w ^ 2)⁻¹) * w⁻¹ := by group
       _ = w * z⁻¹ * w⁻¹ := by rw [hw2 z hz]
-      _ = (w * z * w⁻¹)⁻¹ := ksm_conj_inv w z
+      _ = (w * z * w⁻¹)⁻¹ := conj_inv' w z
 
 omit [Finite X] in
 theorem ksmS_subset_T {N E : Subgroup X} (hNE : N ≤ Subgroup.normalizer (E : Set X)) {w z : X}
@@ -178,7 +158,7 @@ theorem ksmS_ncard {w z : X} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
     apply hI
     have h3 := hsig2
     rw [← h] at h3
-    rw [ksm_conj_inv, ← h, inv_inv] at h3
+    rw [conj_inv', ← h, inv_inv] at h3
     exact h3
   have hIV : w * z * w⁻¹ ≠ (w * z * w⁻¹)⁻¹ := ksm_ne_inv_of_three hσ3 hσ1
   have had : z ≠ (w * z * w⁻¹)⁻¹ := by
@@ -214,7 +194,7 @@ theorem ksmS_closed {w z y : X} (hsig2 : w * (w * z * w⁻¹) * w⁻¹ = z⁻¹)
   · rw [hy]
   · rw [hy]
     ext g
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, inv_inv, ksm_conj_inv]
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, inv_inv, conj_inv']
     tauto
   · rw [hy]
     ext g
@@ -222,7 +202,7 @@ theorem ksmS_closed {w z y : X} (hsig2 : w * (w * z * w⁻¹) * w⁻¹ = z⁻¹)
     tauto
   · rw [hy]
     ext g
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, inv_inv, ksm_conj_inv, hsig2]
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, inv_inv, conj_inv', hsig2]
     tauto
 
 omit [Finite X] in
@@ -334,7 +314,7 @@ theorem ksm_noSq_of_K21 (hK : CFSG.LocalAnalysis.RankThreeUC.S15.K21dGeomAt X)
     exact hpowN _ hx'
   have hw2 : ∀ e ∈ E, (y ^ m) ^ 2 * e * ((y ^ m) ^ 2)⁻¹ = e⁻¹ := by
     intro e he
-    apply ksm_conj_injective hZ
+    apply conj_inj_of_center_bot hZ
     have he' : MulAut.conj e ∈ D := Subgroup.mem_comap.1 he
     simp only [map_mul, map_inv, map_pow]
     have hpow : ((MulAut.conj y) ^ m) ^ 2 = ((MulAut.conj y) ^ 2) ^ m := by

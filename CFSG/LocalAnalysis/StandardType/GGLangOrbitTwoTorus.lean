@@ -31,7 +31,7 @@ theorem prod_rootSL2_HSL_mem_rationalComponent_of_step
     rootSL2 τ L α (HSL t) * rootSL2 τ L β (HSL t') ∈
       rationalComponent S.ρ S.Γ (rootCharHom a) i := by
   classical
-  have h2 : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S hq
+  have h2 : CharP L 2 := orbitTwo_charP_two S hq
   have hαr : IsRoot τ α := (isRootComponent_componentRoots i).isRoot α hα
   have hβr : IsRoot τ β := isRoot_of_mem_rationalRoots S i hβ
   let x : ModGL τ L := rootSL2 τ L α (HSL t)
@@ -63,10 +63,10 @@ theorem prod_rootSL2_HSL_mem_rationalComponent_of_step
   have hcomm : Commute nα nβ := by
     rw [hnα, hnβ]
     refine (commute_iff_eq _ _).2 ?_
-    rw [← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-      ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+    rw [← KG87B.canonicalRep_mul_two,
+      ← KG87B.canonicalRep_mul_two]
     exact congrArg (fun u => canonicalRep (coxeterSystem τ) L u)
-      (rootReflection_commute_of_iform_eq_zero hαr hβr horth).eq
+      (LieType.Chevalley.rootReflection_commute hαr hβr horth).eq
   have hnα2 : nα ^ 2 = 1 := by
     change (rootSL2 τ L α WSL) ^ 2 = 1
     exact rootSL2_WSL_mul_self α

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,30 +12,6 @@ open CFSG.Open
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf {H K : Subgroup G} (hKH : K ≤ Subgroup.normalizer (H : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  set X := H ⊔ K
-  have hHX : H ≤ X := le_sup_left
-  have hKX : K ≤ X := le_sup_right
-  have hN : (H.subgroupOf X).Normal := by
-    refine (Subgroup.normal_subgroupOf_iff_le_normalizer hHX).mpr ?_
-    exact sup_le Subgroup.le_normalizer hKH
-  have h1 : (H.subgroupOf X).relIndex (K.subgroupOf X ⊔ H.subgroupOf X) =
-      (H.subgroupOf X).relIndex (K.subgroupOf X) := Subgroup.relIndex_sup_right _ _
-  have hsup : K.subgroupOf X ⊔ H.subgroupOf X = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hKX hHX, sup_comm]
-    exact Subgroup.subgroupOf_self X
-  rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hKX] at h1
-  have e1 := Subgroup.relIndex_mul_card H X
-  have e2 := Subgroup.relIndex_mul_card H K
-  rw [inf_of_le_left hHX] at e1
-  have h1' : H.relIndex X = H.relIndex K := h1
-  calc Nat.card ↥X * Nat.card ↥(H ⊓ K) = H.relIndex X * Nat.card H * Nat.card ↥(H ⊓ K) := by
-        rw [e1]
-    _ = Nat.card H * (H.relIndex K * Nat.card ↥(H ⊓ K)) := by rw [h1']; ring
-    _ = Nat.card H * Nat.card K := by rw [e2]
 
 theorem card_mul_le_of_isMaxElemAbelian {T A X : Subgroup G} (hA : IsMaxElemAbelian T A)
     (hX : IsElemAbelian 2 X) (hXT : X ≤ T) :
@@ -87,7 +64,7 @@ theorem card_mul_le_of_isMaxElemAbelian {T A X : Subgroup G} (hA : IsMaxElemAbel
       rw [e, hA.2.1.2 a ha.1, hX.2 x hx, one_mul]
   have hBT : B ≤ T := sup_le (inf_le_left.trans hA.1) hXT
   have hBA := hA.2.2 B hBT hBel
-  have hcard := card_sup_mul_card_inf hA'X
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hA'X
   have hle : A' ⊓ X ≤ X ⊓ Subgroup.centralizer (A : Set G) := by
     rintro x ⟨⟨hxA, -⟩, hxX⟩
     exact ⟨hxX, Subgroup.mem_centralizer_iff.mpr fun a ha => hAc a ha x hxA⟩

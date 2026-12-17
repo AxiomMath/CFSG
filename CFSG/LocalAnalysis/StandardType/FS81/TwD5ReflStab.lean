@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Refl
 public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Mat
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

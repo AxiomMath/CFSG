@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HCocBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,16 +28,11 @@ theorem map_eq_of_mem_stabSub {U : Subgroup W} {s : MulAut W} (hs : s ∈ stabSu
     · show s (s⁻¹ x) = x
       rw [MulAut.apply_inv_self]
 
-theorem map_mul_toMonoidHom (U : Subgroup W) (g h : MulAut W) :
-    U.map (g * h).toMonoidHom = (U.map h.toMonoidHom).map g.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem card_stab_mul_le [Finite W] {G : Subgroup (MulAut W)} {U : Subgroup W} {k : ℕ}
     (g : Fin k → MulAut W) (hg : ∀ i, g i ∈ G)
     (hinj : ∀ i j, U.map (g i).toMonoidHom = U.map (g j).toMonoidHom → i = j) :
     k * Nat.card ↥(G ⊓ stabSub U) ≤ Nat.card ↥G := by
-  have : Finite (MulAut W) := finite_mulAut_z (V := W)
+  have : Finite (MulAut W) := finite_mulAut_z (W := W)
   set K : Subgroup ↥G := (G ⊓ stabSub U).subgroupOf G with hK
   have hKc : Nat.card K = Nat.card ↥(G ⊓ stabSub U) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
@@ -47,7 +43,7 @@ theorem card_stab_mul_le [Finite W] {G : Subgroup (MulAut W)} {U : Subgroup W} {
     have h2 : (g i)⁻¹ * g j ∈ stabSub U := h1.2
     refine hinj i j ?_
     have h3 : g j = g i * ((g i)⁻¹ * g j) := by group
-    rw [h3, map_mul_toMonoidHom, map_eq_of_mem_stabSub h2]
+    rw [h3, RankThree.PartOne.AUTSL.Four.map_mul_eq, map_eq_of_mem_stabSub h2]
   have h1 := Nat.card_le_card_of_injective _ hf
   rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h1
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup K
@@ -144,7 +140,7 @@ theorem mem_orbBases {G : Subgroup (MulAut (Wn n))} {gs : List (MulAut (Wn n))}
             exact ⟨v, hv, rfl⟩
       obtain ⟨h, hh, he⟩ := hpar
       refine ⟨gs.getD g 1 * h, G.mul_mem (hmem g hg) hh, ?_⟩
-      exact (map_mul_toMonoidHom (maskSub n d) _ _).trans
+      exact (RankThree.PartOne.AUTSL.Four.map_mul_eq (maskSub n d) _ _).trans
         ((congrArg (fun U => U.map (gs.getD g 1).toMonoidHom) he).trans
           (maskSub_map (hact g hg) _))
 

@@ -5,7 +5,7 @@ import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfX0
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
 import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.TripleCover
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ

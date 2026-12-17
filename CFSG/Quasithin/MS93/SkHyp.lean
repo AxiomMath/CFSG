@@ -4,6 +4,12 @@ public import CFSG.Quasithin.MS93.PUCrit
 public import CFSG.Quasithin.Background.C2Blocks
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,66 +21,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 section Normalizers
-
-theorem le_normalizer_inf {M A B : Subgroup G} (hA : M ≤ Subgroup.normalizer (A : Set G))
-    (hB : M ≤ Subgroup.normalizer (B : Set G)) : M ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) :
-      Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 (hA hg) x,
-    Subgroup.mem_normalizer_iff.1 (hB hg) x]
-
-theorem le_normalizer_centralizer {M A : Subgroup G} (hA : M ≤ Subgroup.normalizer (A : Set G)) :
-    M ≤ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  have key : ∀ g ∈ M, ∀ c ∈ Subgroup.centralizer (A : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    have ha' : g⁻¹ * a * g⁻¹⁻¹ ∈ A :=
-      (Subgroup.mem_normalizer_iff.1 (hA (inv_mem hg)) a).1 ha
-    rw [inv_inv] at ha'
-    have h1 := Subgroup.mem_centralizer_iff.1 hc _ ha'
-    calc a * (g * c * g⁻¹) = g * ((g⁻¹ * a * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * a := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_commutator {M A B : Subgroup G} (hA : M ≤ Subgroup.normalizer (A : Set G))
-    (hB : M ≤ Subgroup.normalizer (B : Set G)) :
-    M ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ M, ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hg
-    have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show (MulAut.conj g) ⁅a, b⁆ ∈ ⁅A, B⁆
-      rw [map_commutatorElement]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.1 (hA hg) a).1 ha)
-        ((Subgroup.mem_normalizer_iff.1 (hB hg) b).1 hb)
-    intro x hx
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem commutator_le_of_le {M A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) : ⁅A, B⁆ ≤ M := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact M.mul_mem (M.mul_mem (M.mul_mem (hA ha) (hB hb)) (M.inv_mem (hA ha))) (M.inv_mem (hB hb))
-
-theorem commutator_le_left_of_le_normalizer {K L : Subgroup G}
-    (h : L ≤ Subgroup.normalizer (K : Set G)) : ⁅K, L⁆ ≤ K :=
-  Subgroup.le_normalizer_iff_commutator_le_left.1 h
 
 theorem le_centralizer_of_card_eq_two {M N : Subgroup G}
     (hN : M ≤ Subgroup.normalizer (N : Set G)) (h2 : Nat.card N = 2) :
@@ -139,26 +85,20 @@ abbrev Vq (M L : Subgroup G) : Subgroup G := ⁅pCoreOf 2 M, L⁆
 
 abbrev Cq (M T : Subgroup G) : Subgroup G := M ⊓ Subgroup.centralizer (Z0q M T : Set G)
 
-theorem pCoreOf_le' (M : Subgroup G) : pCoreOf 2 M ≤ M := CFSG.openPCoreOf_le 2 M
-
-theorem le_normalizer_pCoreOf (M : Subgroup G) :
-    M ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-  CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M
-
 theorem Z0q_le (M T : Subgroup G) : Z0q M T ≤ M := normalClosureIn_le M _
 
 theorem le_normalizer_Z0q (M T : Subgroup G) :
     M ≤ Subgroup.normalizer (Z0q M T : Set G) :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (Z0q_le M T)).1 (normalClosureIn_normal M _)
 
-theorem Xq_le_pCoreOf (M : Subgroup G) : Xq M ≤ pCoreOf 2 M := PU.omegaOneCenterOf_le _
+theorem Xq_le_pCoreOf (M : Subgroup G) : Xq M ≤ pCoreOf 2 M := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
 
-theorem Xq_le (M : Subgroup G) : Xq M ≤ M := (Xq_le_pCoreOf M).trans (pCoreOf_le' M)
+theorem Xq_le (M : Subgroup G) : Xq M ≤ M := (Xq_le_pCoreOf M).trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
 
 theorem Xq_normal (M : Subgroup G) : ((Xq M).subgroupOf M).Normal := by
   have : (CFSG.Open.pCore 2 ↥M).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  rw [Xq, pCoreOf, PU.omegaOneCenterOf_map M.subtype_injective, PU.map_subtype_subgroupOf]
-  exact PU.omegaOneCenterOf_normal _
+  rw [Xq, pCoreOf, omegaOneCenterOf_map_of_injective M.subtype_injective, map_subtype_subgroupOf_eq]
+  exact RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_normal _
 
 theorem le_normalizer_Xq (M : Subgroup G) : M ≤ Subgroup.normalizer (Xq M : Set G) :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (Xq_le M)).1 (Xq_normal M)
@@ -172,33 +112,33 @@ theorem Uq_le (hL : L ≤ M) : Uq M T L ≤ M := (Uq_le_Z0q hL).trans (Z0q_le M 
 
 theorem le_normalizer_Uq (hLn : M ≤ Subgroup.normalizer (L : Set G)) :
     M ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-  le_normalizer_commutator (le_normalizer_Z0q M T) hLn
+  CFSG.le_normalizer_commutator_of (le_normalizer_Z0q M T) hLn
 
 theorem Vq_le_pCoreOf (hL : L ≤ M) : Vq M L ≤ pCoreOf 2 M :=
-  commutator_le_left_of_le_normalizer (hL.trans (le_normalizer_pCoreOf M))
+  commutator_le_left_of_le_normalizer (hL.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
 
-theorem Vq_le (hL : L ≤ M) : Vq M L ≤ M := (Vq_le_pCoreOf hL).trans (pCoreOf_le' M)
+theorem Vq_le (hL : L ≤ M) : Vq M L ≤ M := (Vq_le_pCoreOf hL).trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
 
 theorem le_normalizer_Vq (hLn : M ≤ Subgroup.normalizer (L : Set G)) :
     M ≤ Subgroup.normalizer (Vq M L : Set G) :=
-  le_normalizer_commutator (le_normalizer_pCoreOf M) hLn
+  CFSG.le_normalizer_commutator_of (AGLEmbeddingD2.le_normalizer_twoCore M) hLn
 
-theorem Dq_le : Dq M L ≤ M := inf_le_left.trans (pCoreOf_le' M)
+theorem Dq_le : Dq M L ≤ M := inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
 
 theorem le_normalizer_Dq (hLn : M ≤ Subgroup.normalizer (L : Set G)) :
     M ≤ Subgroup.normalizer (Dq M L : Set G) :=
-  le_normalizer_inf (le_normalizer_pCoreOf M) (le_normalizer_centralizer hLn)
+  le_normalizer_inf' (AGLEmbeddingD2.le_normalizer_twoCore M) (le_normalizer_centralizer_of_le_normalizer hLn)
 
 theorem Zq_le : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
 
 theorem le_normalizer_Zq (hLn : M ≤ Subgroup.normalizer (L : Set G)) :
     M ≤ Subgroup.normalizer (Zq M L : Set G) :=
-  le_normalizer_inf (le_normalizer_Xq M) (le_normalizer_centralizer hLn)
+  le_normalizer_inf' (le_normalizer_Xq M) (le_normalizer_centralizer_of_le_normalizer hLn)
 
 theorem Cq_le : Cq M T ≤ M := inf_le_left
 
 theorem le_normalizer_Cq : M ≤ Subgroup.normalizer (Cq M T : Set G) :=
-  le_normalizer_inf (Subgroup.le_normalizer) (le_normalizer_centralizer (le_normalizer_Z0q M T))
+  le_normalizer_inf' (Subgroup.le_normalizer) (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Z0q M T))
 
 end Objects
 
@@ -254,10 +194,10 @@ theorem PUHyp.ne_bot_of_inf_le (h : PUHyp M T L) {T₁ : Subgroup G}
   rintro rfl
   rw [sup_bot_eq, le_bot_iff] at hT₁
   have hcomm : ⁅L, pCoreOf 2 M⁆ ≤ L ⊓ pCoreOf 2 M := by
-    refine le_inf (commutator_le_left_of_le_normalizer ((pCoreOf_le' M).trans h.le_normalizer))
+    refine le_inf (commutator_le_left_of_le_normalizer ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans h.le_normalizer))
       ?_
     rw [Subgroup.commutator_comm]
-    exact commutator_le_left_of_le_normalizer (h.L_le.trans (le_normalizer_pCoreOf M))
+    exact commutator_le_left_of_le_normalizer (h.L_le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
   rw [hT₁, le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm
   have hLQ : L ≤ pCoreOf 2 M := (le_inf h.L_le hcomm).trans h.charTwo
   exact h.L_ne_bot (by rw [← inf_eq_left.2 hLQ, hT₁])
@@ -268,15 +208,9 @@ section Transport
 
 variable {M T : Subgroup G} (hTM : T ≤ M)
 
-theorem commutator_subgroupOf {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
-    (⁅K, K'⁆).subgroupOf M = ⁅K.subgroupOf M, K'.subgroupOf M⁆ := by
-  conv_lhs => rw [← Subgroup.map_subgroupOf_eq_of_le hK, ← Subgroup.map_subgroupOf_eq_of_le hK',
-    ← Subgroup.map_commutator]
-  exact PU.map_subtype_subgroupOf _
-
 theorem imM_commutator {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
     imM hTM ⁅K, K'⁆ = ⁅imM hTM K, imM hTM K'⁆ := by
-  rw [imM, imM, imM, commutator_subgroupOf hK hK', Subgroup.map_commutator]
+  rw [imM, imM, imM, commutator_subgroupOf_insp hK hK', Subgroup.map_commutator]
 
 theorem imM_inf_centralizer (K : Subgroup G) {K' : Subgroup G} (hK' : K' ≤ M) :
     imM hTM (K ⊓ Subgroup.centralizer (K' : Set G)) =
@@ -306,7 +240,7 @@ theorem puTrans_commutator {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M)
   have hn : ∀ {N : Subgroup G}, N ≤ M → M ≤ Subgroup.normalizer (N : Set G) →
       (N.subgroupOf M).Normal := fun hN hNn =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer hN).2 hNn
-  rw [puTrans_smul_baseA (hn (commutator_le_of_le hK hK') (le_normalizer_commutator hKn hK'n)),
+  rw [puTrans_smul_baseA (hn (commutator_le_M hK hK') (CFSG.le_normalizer_commutator_of hKn hK'n)),
     puTrans_smul_baseA (hn hK hKn), puTrans_smul_baseA (hn hK' hK'n), imM_commutator hTM hK hK',
     Subgroup.map_commutator]
 
@@ -321,11 +255,11 @@ theorem puTrans_inf_centralizer {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤
       (N.subgroupOf M).Normal := fun hN hNn =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer hN).2 hNn
   rw [puTrans_smul_baseA (hn (inf_le_left.trans hK)
-      (le_normalizer_inf hKn (le_normalizer_centralizer hK'n))),
+      (le_normalizer_inf' hKn (le_normalizer_centralizer_of_le_normalizer hK'n))),
     puTrans_smul_baseA (hn hK hKn), puTrans_smul_baseA (hn hK' hK'n),
     imM_inf_centralizer hTM K hK',
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    PU.centralizer_map_mulEquiv]
+    centralizer_map_mulEquiv_toMonoidHom]
 
 end Transport
 
@@ -349,7 +283,7 @@ theorem PUHyp.puTrans_Uq (h : PUHyp M T L) {α : Vtx (puAmalgam h.le)} (hα : Is
 theorem PUHyp.puTrans_Dq (h : PUHyp M T L) {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) :
     puTrans h.le (Dq M L) α =
       Qv _ α ⊓ Subgroup.centralizer (puTrans h.le L α : Set (puAmalgam h.le).Universal) := by
-  rw [Dq, puTrans_inf_centralizer (pCoreOf_le' M) h.L_le (le_normalizer_pCoreOf M)
+  rw [Dq, puTrans_inf_centralizer (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le (AGLEmbeddingD2.le_normalizer_twoCore M)
     h.le_normalizer hα, ← h.qv_eq hα]
 
 theorem PUHyp.puTrans_Zq (h : PUHyp M T L) {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) :
@@ -372,3 +306,240 @@ section Parabolic
 end Parabolic
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem L_normal (h : PUHyp M T L) : (L.subgroupOf M).Normal :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
+
+end CFSG.Quasithin.MS93.S36
+
+namespace CFSG.Quasithin.MS93.S33
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+omit [Finite G] in
+public theorem pCoreOf_comm_xq {o x : G} (ho : o ∈ pCoreOf 2 M) (hx : x ∈ Xq M) : o * x = x * o := by
+  have hc : Xq M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M)).trans inf_le_right
+  exact Subgroup.mem_centralizer_iff.mp (hc hx) o ho
+
+end CFSG.Quasithin.MS93.S33
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem puTrans_L_baseA [Finite G] (h : PUHyp M T L) :
+    puTrans h.le L (baseA (puAmalgam h.le)) = imM h.le L :=
+  puTrans_baseA h.le ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer)
+
+end CFSG.Quasithin.MS93.S5
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem qv_baseA_eq [Finite G] (h : PUHyp M T L) :
+    Qv (puAmalgam h.le) (baseA _) = imM h.le (pCoreOf 2 M) :=
+  puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le
+
+end CFSG.Quasithin.MS93.S5
+
+namespace CFSG.Quasithin.MS93.S38G
+open CFSG.Quasithin
+open CFSG.Quasithin.MS93
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem uqzq_normal (h : PUHyp M T L) : ((Uq M T L ⊓ Zq M L).subgroupOf M).Normal :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_left.trans (Uq_le h.L_le))).2
+    (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer))
+
+end CFSG.Quasithin.MS93.S38G
+
+namespace CFSG.Quasithin.MS93.S38H
+open CFSG.Quasithin
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem pCoreOf_le_centralizer_Uq (h : PUHyp M T L) :
+    pCoreOf 2 M ≤ Subgroup.centralizer (Uq M T L : Set G) := by
+  rw [← Subgroup.le_centralizer_iff]
+  exact h.Uq_le_Xq.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right)
+
+end CFSG.Quasithin.MS93.S38H
+
+namespace CFSG.Quasithin.MS93.S33
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+omit [Finite G] in
+public theorem xq_comm {x y : G} (hx : x ∈ Xq M) (hy : y ∈ Xq M) : x * y = y * x := by
+  have hc : Xq M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M)).trans inf_le_right
+  exact (Subgroup.mem_centralizer_iff.mp (hc hx) y (Xq_le_pCoreOf M hy)).symm
+
+end CFSG.Quasithin.MS93.S33
+
+namespace CFSG.Quasithin.MS93.S46
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+omit [Finite G] in
+public theorem sq_eq_one_of_mem_Xq {x : G} (hx : x ∈ Xq M) : x ^ 2 = 1 := by
+  have hle : Xq M ≤ centerOf (pCoreOf 2 M) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _
+  have hmem : ∀ y ∈ Subgroup.closure {y | y ∈ centerOf (pCoreOf 2 M) ∧ y ^ 2 = 1}, y ∈ Xq M :=
+    fun y hy => hy
+  have hx' : x ∈ Subgroup.closure {y | y ∈ centerOf (pCoreOf 2 M) ∧ y ^ 2 = 1} := hx
+  clear hx
+  induction hx' using Subgroup.closure_induction with
+  | mem y hy => exact hy.2
+  | one => simp
+  | mul a b ha hb iha ihb =>
+    have hab : a * b = b * a :=
+      Subgroup.mem_centralizer_iff.mp (hle (hmem b hb)).2 a (hle (hmem a ha)).1
+    rw [(Commute.mul_pow hab 2), iha, ihb, one_mul]
+  | inv a _ iha => rw [inv_pow, iha, inv_one]
+
+end CFSG.Quasithin.MS93.S46
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem Uq_normal (h : PUHyp M T L) : ((Uq M T L).subgroupOf M).Normal :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (Uq_le h.L_le)).2 (le_normalizer_Uq h.le_normalizer)
+
+end CFSG.Quasithin.MS93.S36
+
+namespace CFSG.Quasithin.MS93.S512T
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G}
+
+omit [Finite G] in
+public theorem imM_le_centralizer_iff (hTM : T ≤ M) {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
+    imM hTM K ≤ Subgroup.centralizer (imM hTM K' : Set (puAmalgam hTM).Universal) ↔
+      K ≤ Subgroup.centralizer (K' : Set G) := by
+  constructor
+  · intro h1
+    have h2 : imM hTM K ≤ imM hTM (K ⊓ Subgroup.centralizer (K' : Set G)) := by
+      rw [imM_inf_centralizer hTM K hK']
+      exact le_inf le_rfl h1
+    exact ((imM_le_imM_iff hTM hK).1 h2).trans inf_le_right
+  · intro h1
+    calc imM hTM K ≤ imM hTM (K ⊓ Subgroup.centralizer (K' : Set G)) :=
+          imM_mono hTM (le_inf le_rfl h1)
+      _ = imM hTM K ⊓ Subgroup.centralizer (imM hTM K' : Set (puAmalgam hTM).Universal) :=
+          imM_inf_centralizer hTM K hK'
+      _ ≤ _ := inf_le_right
+
+end CFSG.Quasithin.MS93.S512T
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
+
+omit [Fintype F] in
+include h in
+public theorem T_le_normalizer_Uq : T ≤ Subgroup.normalizer (Uq M T L : Set G) :=
+  h.le.trans (le_normalizer_Uq h.le_normalizer)
+
+end CFSG.Quasithin.MS93.S36
+
+namespace CFSG.Quasithin.MS93.S512N
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem perfect_puTrans (h : PUHyp M T L) :
+    ⁅puTrans h.le L (baseA _), puTrans h.le L (baseA (puAmalgam h.le))⁆ =
+      puTrans h.le L (baseA (puAmalgam h.le)) := by
+  rw [S5.puTrans_L_baseA h, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
+
+end CFSG.Quasithin.MS93.S512N
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem PUHyp.Z0q_le_T (h : PUHyp M T L) : Z0q M T ≤ T :=
+  h.Z0q_le_pCoreOf.trans h.pCore_le
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem PUHyp.Uq_le_Vq (h : PUHyp M T L) : Uq M T L ≤ Vq M L :=
+  Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M)
+
+omit [Finite G] in
+public theorem relIndex_centralizer_imM_eq {K F : Subgroup G} (hK : K ≤ M) (hF : F ≤ M) :
+    (Subgroup.centralizer (imM hTM F : Set (puAmalgam hTM).Universal)).relIndex (imM hTM K) =
+      (Subgroup.centralizer (F : Set G)).relIndex K := by
+  rw [← Subgroup.inf_relIndex_right, inf_comm, ← imM_inf_centralizer hTM K hF,
+    imM_relIndex' hTM _ hK, inf_comm, Subgroup.inf_relIndex_right]
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.MS93.S4A
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped Matrix commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} (h : PUHyp M T L)
+
+public theorem imM_sup {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
+    imM h.le (K ⊔ K') = imM h.le K ⊔ imM h.le K' := by
+  rw [imM, imM, imM, Subgroup.subgroupOf_sup hK hK', Subgroup.map_sup]
+
+end CFSG.Quasithin.MS93.S4A
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem xm_baseA_eq [Finite G] (h : PUHyp M T L) :
+    XM (puAmalgam h.le) (baseA _) = imM h.le (Xq M) := by
+  rw [puAmalgam.xm_baseA, h.normalCoreIn_eq]
+
+end CFSG.Quasithin.MS93.S5

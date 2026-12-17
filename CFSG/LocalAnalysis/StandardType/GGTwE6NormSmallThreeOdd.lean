@@ -31,7 +31,7 @@ theorem ggStdSubTwoTorusNormSmallR_three_of_odd {r : ℕ} {R : Type} [Group R]
     (USixTwo.qLift_odd_ker hZ2 hker) (A.map (USixTwo.qAutHom L')) hAb ?_
     (by rw [hcard]; exact hr) (by rw [hcard]; exact h3) ?_ _ ⟨a, ha, rfl⟩ ?_
     (USixTwo.isComponentOf_layer_down USixTwo.qmk_surjective USixTwo.qmk_ker_le_center
-      (USixTwo.qAutHom_compat a) hcomp) ?_ (USixTwo.smallHyp_down hperf hA ha hsm)
+      (USixTwo.qAutHom_mk a) hcomp) ?_ (USixTwo.smallHyp_down hperf hA ha hsm)
   · rintro _ ⟨a', ha', rfl⟩
     obtain ⟨φ, hφ, hφa⟩ := hAI a' ha'
     exact ⟨φ, hφ, USixTwo.qLift_qAut hZ2 a' φ hφa⟩
@@ -41,7 +41,7 @@ theorem ggStdSubTwoTorusNormSmallR_three_of_odd {r : ℕ} {R : Type} [Group R]
     rintro _ ⟨a', ha', rfl⟩ lb hlb
     obtain ⟨l, rfl⟩ := USixTwo.qmk_surjective lb
     rw [USixTwo.qLift_mk] at hlb
-    rw [USixTwo.qAutHom_compat, USixTwo.qLift_mk]
+    rw [USixTwo.qAutHom_mk, USixTwo.qLift_mk]
     exact hUA a' ha' l hlb
   · intro h1
     exact ha1 (hinj (by rw [h1, map_one]))

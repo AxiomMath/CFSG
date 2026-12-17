@@ -1,10 +1,10 @@
 module
 
-public import Certificates.Certificate17607
-public import Certificates.Certificate17608
-public import Certificates.Certificate17609
-public import Certificates.Certificate17611
 public import CFSG.GF2Type.Smith1979.IdxFourModelLemma5Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.IdxFour.LbarFacts
+import Certificates.Kernel.IdxFour.SaChain
+import Certificates.Kernel.IdxFour.Sift
 
 public section
 
@@ -37,9 +37,9 @@ theorem rep_M0_m0Mem :
   intro r hr
   rcases List.mem_append.1 hr with hr | hr
   · obtain ⟨hok, U, hU, hUx⟩ := rep_gen gensOK_sGens hr
-    exact ⟨hok, U, Certificates.certificate17609.1 hU, hUx⟩
+    exact ⟨hok, U, KD.IF4R.sift17609.1 hU, hUx⟩
   · obtain ⟨hok, U, hU, hUx⟩ := rep_gen gensOK_lbarGens hr
-    exact ⟨hok, U, Certificates.certificate17609.2 hU, hUx⟩
+    exact ⟨hok, U, KD.IF4R.sift17609.2 hU, hUx⟩
 
 theorem rep_stab_of {r : Array ℕ} (hr : Rep M0 r) (hfix : appN r 15 = 15) :
     Rep (stabIn M0 a0V) r := by
@@ -64,29 +64,29 @@ theorem stab_a0_eq :
     genGrp sGens = stabIn M0 a0V :=
   Subgroup.eq_of_le_of_card_ge genGrp_sGens_le (by
     rw [card_stabIn_M0_a0]
-    exact Certificates.certificate17607)
+    exact KD.IF4S.le_card_genGrp_sGens)
 
 theorem card_Lbar0 : Nat.card Lbar0 = 32 :=
-  Certificates.certificate17608.1
+  KD.IF4T.facts17608.1
 
 theorem Lbar0_comm {l l' : V12 ≃ₗ[ZMod 2] V12} (hl : l ∈ Lbar0)
     (hl' : l' ∈ Lbar0) : l * l' = l' * l :=
-  Certificates.certificate17608.2.2.1 l hl l' hl'
+  KD.IF4T.facts17608.2.2.1 l hl l' hl'
 
 theorem Lbar0_normal
     {g : V12 ≃ₗ[ZMod 2] V12} (hg : g ∈ stabIn M0 a0V) {l : V12 ≃ₗ[ZMod 2] V12}
     (hl : l ∈ Lbar0) : g * l * g⁻¹ ∈ Lbar0 := by
   rw [← stab_a0_eq] at hg
-  exact Certificates.certificate17608.2.2.2.1 g hg l hl
+  exact KD.IF4T.facts17608.2.2.2.1 g hg l hl
 
 theorem mem_E0_iff_unitary {l : V12 ≃ₗ[ZMod 2] V12}
     (hl : l ∈ Lbar0) : l ∈ E0 ↔ l * omegaE = omegaE * l :=
-  ⟨fun h => E0_comm_omegaE l h, Certificates.certificate17611.2.1 l hl⟩
+  ⟨fun h => E0_comm_omegaE l h, KD.IF4R.sift17611.2.1 l hl⟩
 
 theorem card_Lbar0_inf_E0 :
     Nat.card ↥(Lbar0 ⊓ E0) = 16 := by
   refine (Nat.card_congr (Equiv.subtypeEquivRight fun U => ?_)).trans
-    Certificates.certificate17608.2.2.2.2.1
+    KD.IF4T.facts17608.2.2.2.2.1
   rw [Subgroup.mem_inf]
   constructor
   · rintro ⟨h1, h2⟩
@@ -153,7 +153,7 @@ abbrev CommTy : Type :=
 
 theorem card_InnTy : Nat.card InnTy = 15 := by
   classical
-  have h16 : Nat.card CommTy = 16 := Certificates.certificate17608.2.2.2.2.1
+  have h16 : Nat.card CommTy = 16 := KD.IF4T.facts17608.2.2.2.2.1
   have : Finite CommTy := Nat.finite_of_card_ne_zero (by rw [h16]; norm_num)
   have h := Nat.card_congr (Equiv.optionSubtypeNe commOne)
   rw [Finite.card_option, h16] at h
@@ -162,7 +162,7 @@ theorem card_InnTy : Nat.card InnTy = 15 := by
 
 theorem exists_conj_inn
     (t t' : InnTy) : ∃ g ∈ stabIn M0 a0V, g * t.1 * g⁻¹ = t'.1 := by
-  obtain ⟨g, hg, h⟩ := Certificates.certificate17608.2.2.2.2.2.1 t.1 t.2.1 t'.1 t'.2.1
+  obtain ⟨g, hg, h⟩ := KD.IF4T.facts17608.2.2.2.2.2.1 t.1 t.2.1 t'.1 t'.2.1
     t.2.2.1 t'.2.2.1 t.2.2.2 t'.2.2.2
   exact ⟨g, by rw [← stab_a0_eq]; exact hg, h⟩
 
@@ -195,7 +195,7 @@ theorem normal_two_subgroup_le_Lbar0 {N : Subgroup (V12 ≃ₗ[ZMod 2] V12)}
   set C := Subgroup.centralizer {t | t ∈ genGrp lbarGens ∧ t * omegaE = omegaE * t} with hC
   have hidx : 720 ≤ C.relIndex (stabIn M0 a0V) := by
     rw [← stab_a0_eq]
-    exact Certificates.certificate17608.2.2.2.2.2.2.1
+    exact KD.IF4T.facts17608.2.2.2.2.2.2.1
   have hCcard : Nat.card (C.subgroupOf (stabIn M0 a0V)) ≤ 32 := by
     have hmul := (C.subgroupOf (stabIn M0 a0V)).card_mul_index
     rw [card_stabIn_M0_a0] at hmul
@@ -210,7 +210,7 @@ theorem normal_two_subgroup_le_Lbar0 {N : Subgroup (V12 ≃ₗ[ZMod 2] V12)}
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact Subgroup.mem_centralizer_iff.2 fun t ht => Lbar0_comm ht.1 hx
   have hLcard : Nat.card (Lbar0.subgroupOf (stabIn M0 a0V)) = 32 := by
-    rw [card_subgroupOf_eq, inf_of_le_right Lbar0_le_stab, card_Lbar0]
+    rw [card_subgroupOf_eq_inf, inf_of_le_right Lbar0_le_stab, card_Lbar0]
   have hEq := Subgroup.eq_of_le_of_card_ge hLC (by rw [hLcard]; exact hCcard)
   intro n hn
   have hnC : (⟨n, hN hn⟩ : ↥(stabIn M0 a0V)) ∈ C.subgroupOf (stabIn M0 a0V) := by

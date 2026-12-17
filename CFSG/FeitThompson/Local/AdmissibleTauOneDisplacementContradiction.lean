@@ -14,6 +14,8 @@ import CFSG.FeitThompson.Local.PComplementControlSylowNormalizer
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -83,7 +85,7 @@ theorem FTS_admissible_tau_one_displacement_contradiction
   have hVS : V ≤ sigmaCore M := hVCent.trans inf_le_left
   have hVcP : V ≤ centralizer (P : Set G) := hVCent.trans inf_le_right
   have hRE : R ≤ E := hRCE.trans inf_le_left
-  have hQV : (⁅V, R⁆ : Subgroup G) ≤ V := commutator_le_left_of_le_normalizer hRnormV
+  have hQV : (⁅V, R⁆ : Subgroup G) ≤ V := comm_le_of_le_normalizer hRnormV
   have hQM : (⁅V, R⁆ : Subgroup G) ≤ M := (hQV.trans hVS).trans (sigmaCore_le M)
   have hQpg : IsPGroup q ↥(⁅V, R⁆ : Subgroup G) := (IsPGroup.of_card hVcard).to_le hQV
   have hsetup : Prep08.IsRegularTauOneAlphaSetup M R (⁅V, R⁆ : Subgroup G) r q :=

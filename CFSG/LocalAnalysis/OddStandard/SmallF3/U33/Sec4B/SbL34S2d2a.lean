@@ -23,8 +23,8 @@ theorem M_le_LO : ctxM t tau x₁ x₂ ≤ ctxLO t tau x₁ x₂ := by
   intro g hg
   rw [ctxLO, Subgroup.mem_normalizer_iff]
   intro h
-  exact ⟨fun hh => (O_normal_M t tau x₁ x₂).2 g hg h hh, fun hh => by
-    have h' := (O_normal_M t tau x₁ x₂).2 g⁻¹ (inv_mem hg) (g * h * g⁻¹) hh
+  exact ⟨fun hh => (L34.O_normal_M t tau x₁ x₂).2 g hg h hh, fun hh => by
+    have h' := (L34.O_normal_M t tau x₁ x₂).2 g⁻¹ (inv_mem hg) (g * h * g⁻¹) hh
     have heq : g⁻¹ * (g * h * g⁻¹) * (g⁻¹)⁻¹ = h := by group
     rwa [heq] at h'⟩
 

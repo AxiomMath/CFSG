@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,74 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.A4
 variable {G : Type*} [Group G] [Finite G]
 
 namespace A4
-
-theorem pCoreOf_le_centralizer_of_isTwoReducedIn {M V : Subgroup G} (hV : IsTwoReducedIn M V) :
-    pCoreOf 2 M ≤ Subgroup.centralizer (V : Set G) := by
-  refine hV.2.2.2 (pCoreOf 2 M) (pCoreOf_le 2 M) (le_normalizer_pCoreOf 2 M) fun d hd => ?_
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 M ⟨d, hd⟩
-  exact ⟨k, by rw [show d ^ 2 ^ k = 1 from congrArg Subtype.val hk]; exact Subgroup.one_mem _⟩
-
-omit [Finite G] in
-theorem le_pCoreOf_of_isTwoReducedIn {M V : Subgroup G} (hV : IsTwoReducedIn M V) :
-    V ≤ pCoreOf 2 M := by
-  have hp : IsPGroup 2 V := fun v => ⟨1, Subtype.ext (by simpa using hV.2.2.1.2 v v.2)⟩
-  exact le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1 hp
-
-omit [Finite G] in
-theorem isTwoReducedIn_bot (M : Subgroup G) : IsTwoReducedIn M ⊥ := by
-  refine ⟨bot_le, ?_, ⟨inferInstance, fun x hx => ?_⟩, fun D _ _ _ => ?_⟩
-  · rw [(Subgroup.normalizer_eq_top_iff).mpr Subgroup.normal_bot]
-    exact le_top
-  · rw [Subgroup.mem_bot.mp hx]
-    simp
-  · intro d _
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Subgroup.mem_bot.mp hh]
-    simp
-
-theorem isTwoReducedIn_sup {M V₁ V₂ : Subgroup G} (h₁ : IsTwoReducedIn M V₁)
-    (h₂ : IsTwoReducedIn M V₂) : IsTwoReducedIn M (V₁ ⊔ V₂) := by
-  have hcomm : ∀ x ∈ V₁, ∀ y ∈ V₂, x * y = y * x := fun x hx y hy =>
-    Subgroup.mem_centralizer_iff.mp (pCoreOf_le_centralizer_of_isTwoReducedIn h₁
-      (le_pCoreOf_of_isTwoReducedIn h₂ hy)) x hx
-  have hunion : V₁ ⊔ V₂ = Subgroup.closure ((V₁ : Set G) ∪ (V₂ : Set G)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  have hcommJ : IsMulCommutative (V₁ ⊔ V₂ : Subgroup G) := by
-    rw [hunion]
-    refine Subgroup.isMulCommutative_closure ?_
-    intro x hx y hy _
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact congrArg Subtype.val (h₁.2.2.1.1.is_comm.comm (⟨x, hx⟩ : V₁) ⟨y, hy⟩)
-    · exact hcomm x hx y hy
-    · exact (hcomm y hy x hx).symm
-    · exact congrArg Subtype.val (h₂.2.2.1.1.is_comm.comm (⟨x, hx⟩ : V₂) ⟨y, hy⟩)
-  have hsq : ∀ z ∈ V₁ ⊔ V₂, z ^ 2 = 1 := by
-    intro z hz
-    rw [hunion] at hz
-    induction hz using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact h₁.2.2.1.2 x hx
-      · exact h₂.2.2.1.2 x hx
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-      rw [← hunion] at hx hy
-      have hxy : x * y = y * x :=
-        congrArg Subtype.val (hcommJ.is_comm.comm (⟨x, hx⟩ : ↥(V₁ ⊔ V₂)) ⟨y, hy⟩)
-      rw [(Commute.mul_pow hxy 2 : (x * y) ^ 2 = x ^ 2 * y ^ 2), ihx, ihy, mul_one]
-    | inv x _ ih => rw [inv_pow, ih, inv_one]
-  refine ⟨sup_le h₁.1 h₂.1, fun g hg =>
-    Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨h₁.2.1 hg, h₂.2.1 hg⟩, ⟨hcommJ, hsq⟩, ?_⟩
-  intro D hDM hMD hD
-  have key : ∀ V : Subgroup G, V ≤ V₁ ⊔ V₂ → IsTwoReducedIn M V → D ≤ Subgroup.centralizer (V : Set G) := by
-    intro V hV hred
-    exact hred.2.2.2 D hDM hMD fun d hd => by
-      obtain ⟨k, hk⟩ := hD d hd
-      exact ⟨k, Subgroup.centralizer_le (fun x hx => hV hx) hk⟩
-  exact Subgroup.le_centralizer_iff.mpr (sup_le
-    (Subgroup.le_centralizer_iff.mp (key V₁ le_sup_left h₁))
-    (Subgroup.le_centralizer_iff.mp (key V₂ le_sup_right h₂)))
 
 omit [Finite G] in
 theorem le_twoReducedJoin {M V : Subgroup G} (hV : IsTwoReducedIn M V) : V ≤ twoReducedJoin M :=
@@ -94,28 +28,12 @@ theorem isTwoReducedIn_twoReducedJoin (M : Subgroup G) :
   rw [this]
   exact hV₀.1
 
-omit [Finite G] in
-theorem normalizer_bot_eq_top : Subgroup.normalizer ((⊥ : Subgroup G) : Set G) = ⊤ :=
-  Subgroup.normalizer_eq_top_iff.mpr Subgroup.normal_bot
-
-theorem isPGroup_two_of_odd_order_eq_one {K : Subgroup G}
-    (h : ∀ a ∈ K, Odd (orderOf a) → a = 1) : IsPGroup 2 K := by
-  intro a
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (a : G)).ne'
-  refine ⟨k, Subtype.ext ?_⟩
-  have h2k : (2 ^ k : ℕ) ≠ 0 := by positivity
-  have hodd : Odd (orderOf ((a : G) ^ 2 ^ k)) := by
-    rw [orderOf_pow' _ h2k, hkm, Nat.gcd_mul_right_left,
-      Nat.mul_div_cancel_left _ (by positivity)]
-    exact hm
-  exact h _ (K.pow_mem a.2 _) hodd
-
 theorem charTwo_of_normal {H N : Subgroup G} (hHN : H ≤ N)
     (hnorm : N ≤ Subgroup.normalizer (H : Set G)) (hN : CharTwo N) : CharTwo H := by
   set Q := pCoreOf 2 N with hQ
   set P := pCoreOf 2 H with hP
   have hHsub : IsSubnormal H N :=
-    subnormal_of_normal hHN (Subgroup.normal_subgroupOf_of_le_normalizer hnorm)
+    A3.subnormal_of_normal hHN (Subgroup.normal_subgroupOf_of_le_normalizer hnorm)
   have hPQ : P ≤ Q := pCoreOf_le_of_subnormal 2 hHsub
   have hNQ : N ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 N
   have hHQ : H ⊓ Q ≤ P := le_pCoreOf_of_le_normalizer 2 inf_le_left
@@ -125,15 +43,15 @@ theorem charTwo_of_normal {H N : Subgroup G} (hHN : H ≤ N)
   have hNP : N ≤ Subgroup.normalizer (P : Set G) :=
     hnorm.trans (normalizer_le_normalizer_pCoreOf 2 H)
   have hKN : N ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
-    mem_normalizer_inf (hnorm hg) (mem_normalizer_centralizer (hNP hg))
+    mem_normalizer_inf (hnorm hg) (RankThree.GF2n.mem_normalizer_centralizer (hNP hg))
   have hKp : IsPGroup 2 K := by
-    refine isPGroup_two_of_odd_order_eq_one fun b hb hodd => ?_
+    refine isPGroup_two_of_forall_odd fun b hb hodd => ?_
     have hbH : b ∈ H := hb.1
     have hbN : b ∈ N := hHN hbH
     have hnb : b ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-      rw [normalizer_bot_eq_top]; trivial
+      rw [normalizer_coe_bot]; trivial
     have hser := commutator_mem_of_series (N := ⊥) (B := P) (D := Q) (a := b) hodd hnb
-      (by rw [normalizer_bot_eq_top]; exact le_top) hPQ
+      (by rw [normalizer_coe_bot]; exact le_top) hPQ
       (fun d hd => by
         obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 N ⟨d, hd⟩
         exact ⟨j, by rw [show d ^ 2 ^ j = 1 from congrArg Subtype.val hj]; exact Subgroup.one_mem _⟩)
@@ -223,7 +141,7 @@ theorem exists_isTwoReducedIn_of_isXf {X M : Subgroup G} (hX : IsXClass X)
     (hXM : IsSubnormal X M) (hchief : NoncentralTwoChiefFactorsInO2 X) (hv : VY X ≠ ⊥) :
     ∃ V, IsTwoReducedIn M V ∧ ⁅V, X⁆ ≠ ⊥ := by
   have hXX : X = oTwoUpper X := hX.2.1
-  have hXM' : X ≤ M := subnormal_le hXM
+  have hXM' : X ≤ M := IsSubnormal.le hXM
   set R := pCoreOf 2 M with hR
   set U := omegaOneCenterOf R with hU
   have hUne : ⁅U, X⁆ ≠ ⊥ := (a4_9 hX hXM).mpr hv
@@ -236,7 +154,7 @@ theorem exists_isTwoReducedIn_of_isXf {X M : Subgroup G} (hX : IsXClass X)
   have hVR : V ≤ R := hVU.trans (omegaOneCenterOf_le R)
   have hRC : R ≤ Subgroup.centralizer (V : Set G) :=
     Subgroup.le_centralizer_iff.mp
-      (hVU.trans ((omegaOneCenterOf_le_centerOf R).trans (centerOf_le_centralizer R)))
+      (hVU.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R).trans (centerOf_le_centralizer R)))
   have hO2 : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) :=
     (pCoreOf_le_of_subnormal 2 hXM).trans hRC
   have hXV : X ≤ Subgroup.normalizer (V : Set G) := hXM'.trans hMV
@@ -259,7 +177,7 @@ theorem exists_isTwoReducedIn_of_isXf {X M : Subgroup G} (hX : IsXClass X)
     have hBc : pCoreOf 2 Y ⊓ Q ≤ Subgroup.centralizer (Y : Set (MulAut V)) :=
       inf_le_left.trans (hcen.trans (centerOf_le_centralizer Y))
     have key := commutator_le_of_oTwoUpper (A := Y) (N := ⊥) (B := pCoreOf 2 Y ⊓ Q) (D := Q)
-      (by rw [normalizer_bot_eq_top]; exact le_top) (by rw [normalizer_bot_eq_top]; exact le_top)
+      (by rw [normalizer_coe_bot]; exact le_top) (by rw [normalizer_coe_bot]; exact le_top)
       inf_le_right
       (fun d hd => by
         obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 A ⟨d, hd⟩
@@ -303,7 +221,7 @@ theorem exists_isTwoReducedIn_of_isXf {X M : Subgroup G} (hX : IsXClass X)
       exact Subgroup.mem_centralizer_iff.mpr fun y hy => by
         rw [Subgroup.mem_bot.mp hy]
         simp
-    · exact fun g hg => mem_normalizer_inf (hMV hg) (mem_normalizer_centralizer (hMD hg))
+    · exact fun g hg => mem_normalizer_inf (hMV hg) (RankThree.GF2n.mem_normalizer_centralizer (hMD hg))
     · intro h
       exact hcentW (Subgroup.le_centralizer_iff.mp
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h))
@@ -323,7 +241,7 @@ theorem isXf_of_isTwoReducedIn {X M V : Subgroup G} (hFM : CharTwo M) (hX : X = 
     (hXM : IsSubnormal X M) (hV : IsTwoReducedIn M V) (hne : ⁅V, X⁆ ≠ ⊥) : IsXf X := by
   have hXc : IsXClass X := ⟨fun h => hne (by rw [h]; exact Subgroup.commutator_bot_right (H₁ := V)),
     hX, charTwo_of_subnormal hXM hFM⟩
-  have hXM' : X ≤ M := subnormal_le hXM
+  have hXM' : X ≤ M := IsSubnormal.le hXM
   have hO2M : pCoreOf 2 X ≤ pCoreOf 2 M := pCoreOf_le_of_subnormal 2 hXM
   have hO2C : pCoreOf 2 M ≤ Subgroup.centralizer (V : Set G) :=
     pCoreOf_le_centralizer_of_isTwoReducedIn hV

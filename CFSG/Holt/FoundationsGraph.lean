@@ -41,11 +41,4 @@ namespace CFSG.Holt
 
 variable {X : Type*} [Group X]
 
-theorem center_eq_bot_of_isSimpleGroup_nonabelian [IsSimpleGroup X]
-    (hnonab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X)).resolve_right
-    fun h => ?_
-  obtain ⟨a, b, hab⟩ := hnonab
-  exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a))
-
 end CFSG.Holt

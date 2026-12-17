@@ -28,14 +28,8 @@ theorem cntK_eq (f : Nat → Bool) : ∀ N, cntK N f = (List.range N).countP f
   | 0 => rfl
   | N + 1 => by
     change strictN (cntK N f) (fun a => Bool.rec (motive := fun _ => Nat) a (Nat.succ a) (f N)) = _
-    rw [CFSG.KS.PEnum.strictN_app', cntK_eq f N, List.range_succ, List.countP_append]
+    rw [QMdlK.strictN_q, cntK_eq f N, List.range_succ, List.countP_append]
     cases h : f N <;> simp [h]
-
-theorem arr_eq_of_rep {n : Nat} {t u : Array Nat} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (hgt : Rep n t g) (hgu : Rep n u g) : t = u := by
-  apply Array.ext (by rw [ht, hu])
-  intro i h1 h2
-  rw [← getElem!_pos t i h1, ← getElem!_pos u i h2, hgt.apply (ht ▸ h1), hgu.apply (ht ▸ h1)]
 
 theorem enumBfs_of_group {n w N fuel : Nat} {T : Nat → Nat} {gs : Array (Array Nat)}
     {ps : List Nat} (_hps : ∀ p ∈ ps, p < n)
@@ -166,7 +160,7 @@ theorem conjSimpleOK_of_ctree {n w N : Nat} (hw : szOK n w = true) {T WT : Nat �
       have hrep' : Rep n (unpack n w (T i')) Q := by
         rw [← e, hget i' hi']
         exact rep_of_validA (hval i' hi')
-      refine arr_eq_of_rep (by simp [leftA, compA]) (by simp [unpack]) hrep hrep'
+      refine Monster.B.Mathieu.eq_of_rep_of_size (by simp [leftA, compA]) (by simp [unpack]) hrep hrep'
     have hreach : ∀ d, ∀ i < N, cDep (fget (WT k) i 16) = d →
         Reach (leftA n gk) gk.size (idA n) (unpack n w (T i)) := by
       intro d
@@ -255,7 +249,7 @@ theorem conjSimpleOK_of_ctreeR {n w N : Nat} (hw : szOK n w = true) {T WT : Nat 
       have hrep' : Rep n (unpack n w (T i')) (P j * P k * (P j)⁻¹ * P i) := by
         rw [← e, hget i' hi']
         exact rep_of_validA (hval i' hi')
-      refine arr_eq_of_rep (by simp [leftA, compA]) (by simp [unpack]) hrep hrep'
+      refine Monster.B.Mathieu.eq_of_rep_of_size (by simp [leftA, compA]) (by simp [unpack]) hrep hrep'
     have hreach : ∀ d, ∀ i < N, cDep (fget (WT r) i 16) = d →
         Reach (leftA n (conjGens n c r)) (conjGens n c r).size (idA n) (unpack n w (T i)) := by
       intro d
@@ -288,7 +282,7 @@ theorem conjSimpleOK_of_ctreeR {n w N : Nat} (hw : szOK n w = true) {T WT : Nat 
       obtain ⟨j', hj', e⟩ := (hmem (P j * (P x)⁻¹)).1
         (Subgroup.mul_mem _ (hin j hj) (Subgroup.inv_mem _ (hin x hx)))
       rw [hsz] at hj'
-      refine ⟨j', hj', arr_eq_of_rep (by rw [conjGens_get (by rw [hsz]; exact hj)]; simp [conjA, compA])
+      refine ⟨j', hj', Monster.B.Mathieu.eq_of_rep_of_size (by rw [conjGens_get (by rw [hsz]; exact hj)]; simp [conjA, compA])
         (by rw [conjGens_get (by rw [hsz]; exact hj')]; simp [conjA, compA]) (hgrep r hr j hj) ?_⟩
       have hj'e : P j' = P j * (P x)⁻¹ := by
         rw [← e, hget j' hj']

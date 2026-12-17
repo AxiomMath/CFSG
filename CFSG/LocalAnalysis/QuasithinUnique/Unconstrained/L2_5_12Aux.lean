@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Klein
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Residual
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,45 +18,7 @@ section Normal
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_of_le_normalizer {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    have hconj : b₁ * a₂ * b₁⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hB hb₁) a₂).mp ha₂
-    exact ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ hconj, b₁ * b₂, B.mul_mem hb₁ hb₂, by group⟩
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have hconj : b⁻¹ * a⁻¹ * b ∈ A := by
-      have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (A : Set G)).inv_mem (hB hb))
-        a⁻¹).mp (A.inv_mem ha)
-      simpa using this
-    exact ⟨b⁻¹ * a⁻¹ * b, hconj, b⁻¹, B.inv_mem hb, by group⟩
-
-theorem pow_mul_mem_mul_pow {K S : Subgroup G} (hS : S ≤ Subgroup.normalizer (K : Set G)) {k s : G}
-    (hk : k ∈ K) (hs : s ∈ S) (n : ℕ) : ∃ k' ∈ K, (k * s) ^ n = k' * s ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    have hsn : s ^ n ∈ S := S.pow_mem hs n
-    have hconj : s ^ n * k * (s ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hS hsn) k).mp hk
-    refine ⟨k' * (s ^ n * k * (s ^ n)⁻¹), K.mul_mem hk' hconj, ?_⟩
-    rw [pow_succ, h]
-    group
-
 end Normal
-
-theorem isElemAbelian_mul_comm {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (h : IsElemAbelian p E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  CFSG.Open.IsElemAbelian.comm h ha hb
 
 section K
 
@@ -74,7 +38,7 @@ theorem Notation25.K0_eq (hKH : N.H ≤ Subgroup.normalizer (N.K : Set G)) : N.K
 theorem Notation25.exists_mul (hKH : N.H ≤ Subgroup.normalizer (N.K : Set G)) {x : G}
     (hx : x ∈ N.H) : ∃ k ∈ N.K, ∃ s ∈ N.S, x = k * s := by
   rw [N.join] at hx
-  exact mem_sup_of_le_normalizer (N.S_le_normalizer_K hKH) hx
+  exact exists_mul_of_sup (N.S_le_normalizer_K hKH) hx
 
 theorem Notation25.odd_mem_K (hKH : N.H ≤ Subgroup.normalizer (N.K : Set G)) {x : G}
     (hx : x ∈ N.H) (hodd : Odd (orderOf x)) : x ∈ N.K := by
@@ -275,15 +239,11 @@ theorem Notation25.charTwo_normalizer (hKH : N.H ≤ Subgroup.normalizer (N.K : 
     CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 C X hCX hnorm hC2
   have hEC : E ≤ C := fun e he =>
     ⟨N.S_le_H (hES he), Subgroup.mem_centralizer_iff.mpr fun e' he' =>
-      isElemAbelian_mul_comm hE4.1 he' he⟩
+      IsElemAbelian.comm hE4.1 he' he⟩
   intro x hx
   have hxE : x ∈ Subgroup.centralizer (E : Set G) :=
     Subgroup.centralizer_le (by exact_mod_cast (hEC.trans hCO)) hx.2
   exact hCO ⟨hx.1.1, hxE⟩
-
-theorem Notation25.SK_le_S : N.SK ≤ N.S := inf_le_left
-
-theorem Notation25.SK_le_K : N.SK ≤ N.K := inf_le_right
 
 theorem Notation25.exists_sigma (h258 : Facts258 N) {E : Subgroup G} (hEK : E ≤ N.SK)
     (hE4 : IsFourSubgroup E) : ∃ σ ∈ N.SK ⊓ Subgroup.normalizer (E : Set G), σ ∉ E := by
@@ -435,7 +395,7 @@ theorem Notation25.inf_centralizer_eq (h258 : Facts258 N) {E : Subgroup G} (hEK 
       (fun e he => (Subgroup.mem_centralizer_iff.mp hx.2 e he).symm)
   · intro e he
     exact ⟨N.SK_le_K (hEK he), Subgroup.mem_centralizer_iff.mpr fun e' he' =>
-      isElemAbelian_mul_comm hE4.1 he' he⟩
+      IsElemAbelian.comm hE4.1 he' he⟩
 
 end K
 

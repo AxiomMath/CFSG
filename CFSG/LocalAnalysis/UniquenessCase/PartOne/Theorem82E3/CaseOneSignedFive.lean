@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.GroupTheory.IsSylowOfMapOfKerPrimeNotDvd
 import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneSp6Wreath
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC1K326Setup
 
 public section
 
@@ -17,41 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326 (K326P2S ZWr z2Of)
 
 variable {G : Type} [Group G] [Finite G] {D : Data G}
-
-theorem exists_sylow_quotient_pPrimeCore_zwr {H P : Subgroup G} (hPH : P ≤ H)
-    (hPG : CFSG.ABGLocalTools.IsSylowOf 3 P ⊤) (e : ↥P ≃* ZWr 1) :
-    ∃ S : Sylow 3 (↥H ⧸ CFSG.pPrimeCore 3 ↥H),
-      Nonempty (↥(S : Subgroup (↥H ⧸ CFSG.pPrimeCore 3 ↥H)) ≃* ZWr 1) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hOnotdvd : ¬ 3 ∣ Nat.card ↥(CFSG.pPrimeCore 3 ↥H) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-      (CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥H))
-  let π : ↥H →* (↥H ⧸ CFSG.pPrimeCore 3 ↥H) := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥H)
-  have hπsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hker : ¬ 3 ∣ Nat.card ↥(MonoidHom.ker π) := by
-    rw [show MonoidHom.ker π = CFSG.pPrimeCore 3 ↥H from QuotientGroup.ker_mk' _]
-    exact hOnotdvd
-  have hPH_sylow : CFSG.ABGLocalTools.IsSylowOf 3 (P.subgroupOf H) ⊤ := by
-    refine (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff (p := 3) (K := H)).mp ?_
-    simpa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPH,
-      ← MonoidHom.range_eq_map, Subgroup.range_subtype] using hPG.of_le hPH le_top
-  have hSsub_sylow : CFSG.ABGLocalTools.IsSylowOf 3 ((P.subgroupOf H).map π) ⊤ := by
-    have h1 := CFSG.isSylowOf_map_of_not_dvd_card_ker π hπsurj (p := 3) Nat.prime_three
-      hker hPH_sylow
-    simpa [Subgroup.map_top_of_surjective π hπsurj] using h1
-  obtain ⟨-, hPp, hdvd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hSsub_sylow
-  have hdvd' : ¬ 3 ∣ ((P.subgroupOf H).map π).index := by simpa using hdvd
-  have hcoe : (hPp.toSylow hdvd' : Subgroup (↥H ⧸ CFSG.pPrimeCore 3 ↥H)) =
-      (P.subgroupOf H).map π := IsPGroup.toSylow_coe hPp hdvd'
-  have hfinj : Function.Injective (π.comp (P.subgroupOf H).subtype) :=
-    CFSG.GroupTheory.SteinbergBS.injective_mk'_comp_subtype (p := 3)
-      (N := CFSG.pPrimeCore 3 ↥H) hOnotdvd hPH_sylow.isPGroup
-  have hrange : (π.comp (P.subgroupOf H).subtype).range = (P.subgroupOf H).map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  refine ⟨hPp.toSylow hdvd', ⟨?_⟩⟩
-  exact (MulEquiv.subgroupCongr hcoe).trans
-    (((MonoidHom.ofInjective hfinj).trans (MulEquiv.subgroupCongr hrange)).symm.trans
-      ((Subgroup.subgroupOfEquivOfLe hPH).trans e))
 
 namespace Case811Sylow
 
@@ -86,7 +52,7 @@ private theorem one_le_pRank_inf_centralizer_planeG {p : ℕ} (hp_prime : p.Prim
   have hzy : Subgroup.zpowers y ≤ D.M ⊓ Subgroup.centralizer (s.planeG : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hy.1, hycent⟩)
   have hzyab : CFSG.Open.IsElemAbelian p (Subgroup.zpowers y) :=
-    CFSG.Open.isElemAbelian_zpowers (p := p) hy_pow
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := p) hy_pow
   have h1 := CFSG.SectionRank.le_pRank hp_prime.one_lt hzy hzyab (k := 1)
     (by rw [Nat.card_zpowers, hyp]; norm_num)
   omega
@@ -132,7 +98,7 @@ private theorem good_of_mem_plane_of_mem_centralizer {p : ℕ} (hp : p ∈ D.sig
   have h1 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers (s.pt v)) :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (le_refl _) hXab
       (by rw [Nat.card_zpowers, s.orderOf_pt hv]; norm_num)
-  have hcore := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+  have hcore := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (p := 3) (k := 1) (P := s.planeG) (Q := Subgroup.zpowers (s.pt v)) hXE h1
   have hle : Subgroup.normalizer (Subgroup.zpowers (s.pt v) : Set G) ≤
       CFSG.Open.rankThreeGamma 1 3 s.planeG := by
@@ -165,7 +131,7 @@ private theorem le_M_of_k326Exceptional {H : Subgroup G} (h5 : 5 ∈ D.sig) {y :
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, ⟨eS⟩⟩ := exists_sylow_quotient_pPrimeCore_zwr hPH hPG e
+  obtain ⟨S, ⟨eS⟩⟩ := Ctx82E3.A10Frame.exists_sylow_quotient_zwr hPH hPG e
   have hq : ¬ 5 ∣ Nat.card (↥H ⧸ CFSG.pPrimeCore 3 ↥H) :=
     A10Five.not_five_dvd_card (X := ↥H ⧸ CFSG.pPrimeCore 3 ↥H)
       (CFSG.pPrimeCore_quotient_eq_bot (G := ↥H) Nat.prime_three) S eS hexc.1

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Star
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Base
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1Ovr
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Facts
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -26,7 +27,7 @@ theorem false_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) {e : G} (h
     (he3 : e ^ 3 = 1) (he1 : e ≠ 1) : False := by
   obtain ⟨k, hk⟩ := hQ ⟨e, he⟩
   have h2 : e ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact he1 (C1Pack12.eq_one_of_pow_two_pow_of_pow_three' h2 he3)
+  exact he1 (eq_one_of_pow_two_pow_of_pow_three h2 he3)
 
 theorem exists_mem_orderOf_three (c : P4Ctx T Mc M H B₀ I X) (h3 : 3 ∣ Nat.card ↥X) :
     ∃ e ∈ oTwoUpper H ⊓ X, orderOf e = 3 := by
@@ -46,7 +47,7 @@ theorem p4N1pre_of (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B₀ I X)
     (hnot : ¬ X ≤ Mc) : P4N1pre T Mc M H B₀ I X := by
   obtain ⟨ψ⟩ := exists_quotEquiv hcover c hF e
   have hA : IsSylowTwoOf (sOf152 T Mc M B₀ ⊓ X) X :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp c.comp) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp c.comp) c.sylow
   have hAM0 : sOf152 T Mc M B₀ ⊓ X ≤ X ⊓ (Mc ⊓ I) :=
     le_inf inf_le_right (inf_le_left.trans (S_le_inf152 c.inputs))
   have hAMX : sOf152 T Mc M B₀ ⊓ X ≤ X ⊓ M :=

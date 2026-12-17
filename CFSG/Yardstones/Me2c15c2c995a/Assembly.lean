@@ -68,12 +68,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeCo2Three
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
@@ -81,7 +77,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallResidues
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Kmax
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.ThompsonFactor
@@ -102,7 +97,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGTools
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -178,19 +172,17 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.HeldB.OuterFixed
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.Walter.W67.W2Lemma26A
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10025
 public import Certificates.Certificate14954
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.Prim
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -233,9 +225,9 @@ theorem exists_not_isTI_of_catalogClause (h05 : GF2nCatalogClause) {G : Type} [G
         (Subgroup.normalizer_eq_top_iff (H := (⊥ : Subgroup G)).mpr inferInstance).symm ▸ le_top,
         ⟨⟨⟨fun _ _ => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩⟩
   refine ⟨B, hB.1.1, hB.1.2.1, hB.1.2.2, fun hTI => hcat ?_⟩
-  have hK : CFSG.IsKProper G := CFSG.ComponentClassification.CatalogueKProper.isKProper_of_kProper
+  have hK : CFSG.IsKProper G := LocalAnalysis.ComponentInitial.isKProper_of_kProper
     (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.mp hS.kProper)
-  exact h05 G hS.nonab hK (CFSG.GH74.isCharTwoType_iff.mp hS.charTwo) M
+  exact h05 G hS.nonab hK (Assembly.isCharTwoType_iff_isCharacteristicPType.mp hS.charTwo) M
     (isMaximalTwoLocal_of_rankThreeIsMaxTwoLocal hM) B hB hTI
 
 theorem uniqueness_case_rank_three_of_yardstones

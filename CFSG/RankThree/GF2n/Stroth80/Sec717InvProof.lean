@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailInv717
 public import CFSG.RankThree.GF2n.Stroth80.Sec717InvDivisible
 public import CFSG.RankThree.GF2n.Stroth80.Sec717PairingCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
-
-theorem sec717_charP_two {K : Type} [Field K] [Finite K] {n : ℕ} (h : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K (ringChar K)
-  have hpK : Nat.card K = ringChar K ^ (m : ℕ) := by
-    rw [Nat.card_eq_fintype_card]
-    exact hm
-  have hdvd : ringChar K ∣ 2 ^ n := by
-    rw [← h, hpK]
-    exact dvd_pow_self _ m.ne_zero
-  have h2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  rw [← h2]
-  exact ringChar.charP K
 
 theorem sec717Inv_of_parts (h51 : Stroth51Statement)
     (hA : Sec7AExistsStatement) (hPts : Sec5NatPointsOmegaStatement)
@@ -72,7 +58,7 @@ theorem sec717Inv_of_parts (h51 : Stroth51Statement)
   rw [h4] at hk
   obtain ⟨K, hKf, hKfin, hKZ, φ, hφr, hker, -⟩ := hp3c
   obtain ⟨n0, -, hZn0, -⟩ := hc.hyp.cp
-  have : CharP K 2 := sec717_charP_two (n := n0) (by rw [hKZ, hZn0])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n0) (by rw [hKZ, hZn0])
   by_cases h0 : A = Z0
   · exact Or.inl h0
   by_cases hN : A = hc.CN t

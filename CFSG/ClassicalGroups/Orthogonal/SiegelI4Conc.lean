@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4ConcDim
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -70,10 +71,10 @@ theorem exists_mem_planeGroup_smul_sub {ℓ : Submodule K N} (hℓ : IsLine BN �
   refine ⟨g', hg', ?_⟩
   have hp : Qf w₀ = 0 := hAs w₀ hw₀A
   have e1 : ρ g x = x + polar Qf x w₀ • w + polar Qf x w • w₀ := by
-    rw [hρg, eichler_apply_of_qf_eq_zero hp (polar_eq_zero_of_totallySingular hAs hw₀A hw)
+    rw [hρg, eichler_apply_of_qf_eq_zero hp (polar_eq_zero_of_totally_singular hAs hw₀A hw)
       (hAs w hw)]
   have e2 : ρ g' x = x + polar Qf x w₀ • (t • w) + polar Qf x (t • w) • w₀ := by
-    rw [hρg', eichler_apply_of_qf_eq_zero hp (polar_eq_zero_of_totallySingular hAs hw₀A htw)
+    rw [hρg', eichler_apply_of_qf_eq_zero hp (polar_eq_zero_of_totally_singular hAs hw₀A htw)
       (hAs _ htw)]
   have e3 : w₀ = polar Qf x w₀ • w + polar Qf x w • w₀ := by
     linear_combination (norm := module) hw₀ + e1

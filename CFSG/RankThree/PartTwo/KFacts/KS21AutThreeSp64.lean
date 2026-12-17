@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21AutThree
 public import CFSG.RankThree.PartTwo.KFacts.KS21Sp64
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.Timmesfeld.Transvection.PresSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem mem_range_conj_of_pow (α : MulAut PS) (hα : ∃ k : ℕ, α ^ 3 ^ k = 
   (QuotientGroup.quotientMulEquivOfEq scalars_eq_bot).trans QuotientGroup.quotientBot
 
 theorem center_PS : Subgroup.center PS = ⊥ :=
-  center_eq_bot_of_mulEquiv psEquivSp.symm
+  kdSporC_center_eq_bot_of_equiv psEquivSp.symm
     (CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num))
 
 theorem autThree_projSp : AutThree (projSp 3 F4) 3 :=

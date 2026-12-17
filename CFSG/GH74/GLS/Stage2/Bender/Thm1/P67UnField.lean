@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveFieldActor
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,44 +17,6 @@ open scoped commutatorElement
 
 
 section Aux
-
-theorem un_commutator_eq_self_of_simple {G : Type*} [Group G] (H : Subgroup G)
-    (hs : IsSimpleGroup ↥H) (hn : ¬ ∀ x y : ↥H, x * y = y * x) : ⁅H, H⁆ = H := by
-  have hmap : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hmc := Subgroup.map_commutator (H₁ := (⊤ : Subgroup ↥H)) (H₂ := ⊤) H.subtype
-  rw [hmap] at hmc
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator ↥H) with h | h
-  · exfalso
-    apply hn
-    intro x y
-    have hxy : x * y * x⁻¹ * y⁻¹ ∈ commutator ↥H :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [h, Subgroup.mem_bot] at hxy
-    exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hxy)
-  · rw [← hmc]
-    have : (⁅(⊤ : Subgroup ↥H), ⊤⁆ : Subgroup ↥H) = ⊤ := h
-    rw [this, hmap]
-
-theorem un_eq_one_of_mem_zpowers_coprime {G : Type*} [Group G] {b a : G} {r c : ℕ}
-    (hbr : b ^ r = 1) (hcop : Nat.Coprime c r) (ha : a ∈ Subgroup.zpowers b)
-    (hac : a ^ c = 1) : a = 1 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have har : (b ^ m) ^ r = 1 := by
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hbr,
-      _root_.one_zpow]
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hac)
-    (orderOf_dvd_of_pow_eq_one har))
-
-theorem un_center_eq_bot_of_simple {T : Type} [Group T] (hs : IsSimpleGroup T)
-    (hn : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  obtain ⟨a₀, b₀, hab₀⟩ := hn
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    apply hab₀
-    have ha : a₀ ∈ Subgroup.center T := h ▸ Subgroup.mem_top a₀
-    exact (Subgroup.mem_center_iff.mp ha b₀).symm
 
 end Aux
 
@@ -65,7 +32,7 @@ theorem un_false_of_simple_fixed {r : ℕ} {V Z : Subgroup (MulAut T)}
     (hfixH : ∀ a : MulAut T, (∀ y ∈ H, a y = y) → a ∈ Subgroup.zpowers b) : False := by
   classical
   obtain ⟨hr, -, -, -, hZab, -, hZcop, hZbot, hcomm⟩ := h2
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hHperf : ⁅H, H⁆ = H := un_commutator_eq_self_of_simple H hHs hHn
   have hHder : H ≤ ⁅fixSub b, fixSub b⁆ := hHperf ▸ Subgroup.commutator_mono hHfix hHfix
   have hnorm : ∀ c ∈ H, MulAut.conj c ∈ normalizer (Z : Set (MulAut T)) :=
@@ -81,7 +48,7 @@ theorem un_false_of_simple_fixed {r : ℕ} {V Z : Subgroup (MulAut T)}
     intro u hu
     have h1 := hcomm b hbV _ hu
     apply hinj
-    rw [← mulAut_conj_conj, h1]
+    rw [← mul_conj_mul_inv, h1]
     group
   have hDnorm : ∀ c ∈ H, ∀ u ∈ D, c * u * c⁻¹ ∈ D := by
     intro c hc u hu
@@ -134,7 +101,7 @@ theorem un_false_of_simple_fixed {r : ℕ} {V Z : Subgroup (MulAut T)}
       calc u * y * u⁻¹ = (y * u) * u⁻¹ := by rw [this]
         _ = y := by group
     have hconj1 : MulAut.conj u = 1 :=
-      un_eq_one_of_mem_zpowers_coprime hbr hZcop (hfixH _ hfix) (hZcard _ hu)
+      eq_one_of_mem_zpowers_coprime hbr hZcop (hfixH _ hfix) (hZcard _ hu)
     exact hinj (by rw [hconj1, map_one])
   have hZfix : ∀ z ∈ Z, ∀ c ∈ H, z c = c := by
     intro z hz c hc
@@ -142,7 +109,7 @@ theorem un_false_of_simple_fixed {r : ℕ} {V Z : Subgroup (MulAut T)}
     have h4 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ ∈ Z := Z.mul_mem h1 (Z.inv_mem hz)
     have h5 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (c * z c⁻¹) := by
       have : z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (z c⁻¹) := by
-        have := mulAut_conj_conj z c⁻¹
+        have := mul_conj_mul_inv z c⁻¹
         simpa [map_inv] using this
       calc MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹
           = MulAut.conj c * (z * (MulAut.conj c)⁻¹ * z⁻¹) := by group
@@ -158,7 +125,7 @@ theorem un_false_of_simple_fixed {r : ℕ} {V Z : Subgroup (MulAut T)}
   rw [eq_bot_iff]
   intro z hz
   rw [Subgroup.mem_bot]
-  exact un_eq_one_of_mem_zpowers_coprime hbr hZcop (hfixH z (hZfix z hz)) (hZcard z hz)
+  exact eq_one_of_mem_zpowers_coprime hbr hZcop (hfixH z (hZfix z hz)) (hZcard z hz)
 
 end Core
 
@@ -192,7 +159,7 @@ theorem false_of_u_fieldAut_mem (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) (h
   have hTn := not_commute_primeFormP_one h hn hq
   have hcen : Subgroup.center (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) =
       ⊥ := by
-    refine un_center_eq_bot_of_simple hTs ?_
+    refine center_eq_bot_of_simple' hTs ?_
     by_contra hcon
     push Not at hcon
     exact hTn fun x y => hcon x y
@@ -223,7 +190,7 @@ theorem false_of_u_fieldAut_mem (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) (h
     have hy' : b y = y := mem_fixSub.1 hy
     have hcomm : (MulAut.conj y : MulAut (primeFormP h ((1 : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K))) * b = b * MulAut.conj y := by
-      have h1 := mulAut_conj_conj b y
+      have h1 := mul_conj_mul_inv b y
       rw [hy'] at h1
       calc MulAut.conj y * b = (b * MulAut.conj y * b⁻¹) * b := by rw [h1]
         _ = b * MulAut.conj y := by group
@@ -244,11 +211,6 @@ theorem false_of_u_fieldAut_mem (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) (h
     exact this
   exact un_false_of_simple_fixed hcen h2 h3 hbr hb1 hb H hHs hHn hHfix hconjH hfixH
 
-theorem un_congr_eq {Y : Type} [Group Y] (φ α : MulAut Y) :
-    MulAut.congr φ α = φ * α * φ⁻¹ := by
-  ext y
-  simp [MulAut.congr_apply]
-
 theorem false_of_u_noninner (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) (hp2 : p ≠ 2) {r : ℕ}
     (hrp : r ≠ p)
     {V Z : Subgroup (MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)))}
@@ -257,7 +219,7 @@ theorem false_of_u_noninner (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) (hp2 :
     (hVD : ¬ V ≤ primeFormD h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) : False := by
   classical
   have : Finite K := h.finite
-  obtain ⟨b, hbV, hbD⟩ := IsConcreteLE.not_le_iff_exists.mp hVD
+  obtain ⟨b, hbV, hbD⟩ := not_le_iff_exists_mem_notMem.mp hVD
   obtain ⟨hr, hrodd, hVe, -⟩ := id h2
   have hr2 : r ≠ 2 := by
     rintro rfl
@@ -284,7 +246,7 @@ theorem false_of_u_noninner (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2)) (hp2 :
   refine false_of_u_fieldAut_mem h hn hq hp2 h2' h3' hσord ⟨b, hbV, ?_⟩
   show MulAut.congr (primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M)⁻¹ b =
     primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ
-  rw [un_congr_eq, inv_inv, ← hM]
+  rw [congr_self_eq, inv_inv, ← hM]
 
 end Unitary
 

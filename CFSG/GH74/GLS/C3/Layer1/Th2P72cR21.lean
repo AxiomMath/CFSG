@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2L83GenCore
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR3
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85Bar
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_lam_le {x t : G} {K J : Subgroup G} (hlt : PumpUpLT 2 x K t J)
   set O' : Subgroup G := pPrimeCoreOf 2 (centralizer ({t} : Set G)) ⊓ normalizer (J : Set G)
     with hO'
   have hO'odd : Odd (Nat.card O') :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({t} : Set G)))
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({t} : Set G)))
       (Subgroup.card_dvd_of_le inf_le_left)
   have hlam : Λ ≤ J ⊔ O' := by
     intro a ha

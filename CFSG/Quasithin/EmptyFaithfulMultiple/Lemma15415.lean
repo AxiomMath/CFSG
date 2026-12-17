@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
 public import CFSG.Quasithin.Background.F6GoldschmidtListCat
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.Families
 
 public section
 
@@ -60,16 +61,6 @@ private theorem quotientIso_of_concl15412Six [Finite G] {T M Y : Subgroup G}
   rcases h with ⟨-, h, -⟩ | ⟨h9, -⟩
   · exact h
   · omega
-
-private theorem pCoreOf_sup_ne_bot {T Y : Subgroup G} (hY : IsYFamily T Y) :
-    pCoreOf 2 (Y ⊔ T) ≠ ⊥ := by
-  rcases hY.1 with h | h
-  · exact h.2.2.1
-  · exact h.2.2.1.2
-
-private theorem subgroupOf_inf_subgroupOf (H₁ H₂ K : Subgroup G) :
-    H₁.subgroupOf K ⊓ H₂.subgroupOf K = (H₁ ⊓ H₂).subgroupOf K :=
-  (Subgroup.comap_inf _ _ _).symm
 
 private theorem map_omegaOneCenterOf_subgroupOf {H K : Subgroup G} (hHK : H ≤ K) :
     (omegaOneCenterOf (H.subgroupOf K)).map K.subtype = omegaOneCenterOf H := by
@@ -153,7 +144,7 @@ theorem stmt15415_of (hlist : CFSG.Quasithin.F6.GoldschmidtS3ListCat.{0}) {G : T
     by_contra hne'
     have hQ : pCoreOf 2 G₀ ≠ ⊥ := fun h =>
       hne' ((Subgroup.map_eq_bot_iff_of_injective _ G₀.subtype_injective).mp h)
-    obtain ⟨M, hM, hNM⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge
+    obtain ⟨M, hM, hNM⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨_, hQ, pCoreOf_isPGroup 2 G₀, rfl⟩ :
         IsTwoLocal (Subgroup.normalizer (pCoreOf 2 G₀ : Set G)))
     have hG₀M := (le_normalizer_pCoreOf 2 G₀).trans hNM
@@ -162,10 +153,10 @@ theorem stmt15415_of (hlist : CFSG.Quasithin.F6.GoldschmidtS3ListCat.{0}) {G : T
   have hamalg := isGoldschmidtAmalgam_subgroupOf hT hTi hinf hq₁ hq₂ hO
   have hc₁ : CharTwo ((Y₁ ⊔ T).subgroupOf G₀) :=
     F6.charTwo_of_mulEquiv (Subgroup.subgroupOfEquivOfLe le_sup_left).symm
-      (charTwo_of_inH hyp.qtke.2.1 (hT.toSylow hTi) ⟨le_sup_right, pCoreOf_sup_ne_bot hY₁⟩)
+      (charTwo_of_inH hyp.qtke.2.1 (hT.toSylow hTi) ⟨le_sup_right, IsYFamily.pCoreOf_sup_ne_bot hY₁⟩)
   have hc₂ : CharTwo ((Y₂ ⊔ T).subgroupOf G₀) :=
     F6.charTwo_of_mulEquiv (Subgroup.subgroupOfEquivOfLe le_sup_right).symm
-      (charTwo_of_inH hyp.qtke.2.1 (hT.toSylow hTi) ⟨le_sup_right, pCoreOf_sup_ne_bot hY₂⟩)
+      (charTwo_of_inH hyp.qtke.2.1 (hT.toSylow hTi) ⟨le_sup_right, IsYFamily.pCoreOf_sup_ne_bot hY₂⟩)
   have hm : Nat.card ↥(omegaOneCenterOf ((Y₁ ⊔ T).subgroupOf G₀ ⊓ (Y₂ ⊔ T).subgroupOf G₀)) =
       4 := by
     rw [subgroupOf_inf_subgroupOf, hinf,

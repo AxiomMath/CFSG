@@ -79,31 +79,6 @@ theorem act_b0_psi (c : V4) :
   funext i
   exact key c i
 
-theorem altDn5_ker' : Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = (⊥ : Subgroup (G6.PermMod 5)) := by
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 5 * G6.allOnes 5 = 1 := by decide +kernel
-  have hnot : G6.allOnes 5 ∉ G6.coreMod 5 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 5) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 5) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
-
-theorem altDn5_ker : (FFModel.altDn 5).ker = ⊥ := altDn5_ker'
-
 theorem altDn5_faithful : (FFModel.altDn 5).Faithful := by
   intro (γ : ↥(alternatingGroup (Fin 5))) h
   apply Subtype.ext
@@ -116,7 +91,7 @@ theorem altDn5_faithful : (FFModel.altDn 5).Faithful := by
       show (ofAdd x : G6.PermMod 5) ∈ G6.coreMod 5
       rw [G6.mem_coreMod]
       exact hx)
-  rw [altDn5_ker', Subgroup.mem_bot] at h1
+  rw [H13.zpowers_allOnes_inf_coreMod_five627, Subgroup.mem_bot] at h1
   have h2 : G6.permAct 5 (γ : Perm (Fin 5)) (ofAdd x) * (ofAdd x : G6.PermMod 5)⁻¹ = 1 := h1
   have h3 : G6.permAct 5 (γ : Perm (Fin 5)) (ofAdd x) = ofAdd x := mul_inv_eq_one.1 h2
   exact congrArg (fun m : G6.PermMod 5 => toAdd m i) h3
@@ -154,7 +129,7 @@ theorem alternatingNatural_five_of_data {S : Type} [CommGroup S] (L : Subgroup (
     intro s
     rw [hβ, hβ, hθy, toAdd_ofAdd, hD, act_b0_psi]
   have : Finite (FFModel.altDn 5).Gam := (inferInstance : Finite (alternatingGroup (Fin 5)))
-  refine realizesMod_of_two_generators (FFModel.altDn_isActionModel 5) altDn5_ker altDn5_faithful L
+  refine realizesMod_of_two_generators (FFModel.altDn_isActionModel 5) H13.altDn5_ker_828 altDn5_faithful L
     ?_ β x y a0' b0' hx hy hL
   show Nat.card ↥(alternatingGroup (Fin 5)) ≤ Nat.card ↥L
   rw [a5_card, hL60]

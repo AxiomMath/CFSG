@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.FusionGenericAutU2
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +27,7 @@ theorem forall_mem_range_conj_E7_E8_two {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
       (by rw [pow_one]; exact hK) τ hτ
   rw [← hker, MonoidHom.mem_ker]
   refine RingEquiv.ext fun c => ?_
-  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+  rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
   · rw [map_zero, map_zero]
   · rw [map_one, map_one]
 
@@ -50,14 +55,14 @@ theorem commutator_centralizer_of_mem_centralizer_sylow_E8 {K : Type} [Field K] 
     (hw1 : w ≠ 1) :
     ⁅centralizer ({w} : Set (adjointGroup .E8 K)), centralizer ({w} : Set (adjointGroup .E8 K))⁆ =
       centralizer ({w} : Set (adjointGroup .E8 K)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨c, hc⟩ :=
     exists_conj_eq_pinnedElt_highRoot_of_mem_centralizer_sylow (Or.inr (Or.inr rfl)) U hw hw1
   have hwc : w = c⁻¹ * EPilot.pinnedElt .E8 (highRoot .E8) (1 : K) * c⁻¹⁻¹ := by
     rw [← hc]
     group
-  rw [hwc, ← map_conj_centralizer_singleton, ← map_commutator,
+  rw [hwc, ← map_conj_cen, ← map_commutator,
     commutator_centralizer_pinnedElt_highRoot_E8_of_one_le hf hK]
 
 theorem not_forall_commute_sylow_conj_E8 {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -67,11 +72,11 @@ theorem not_forall_commute_sylow_conj_E8 {G : Type} [Group G] [Finite G] {L : Su
     ∀ (U : Sylow 2 L) (g : G), g⁻¹ * t * g ∈ L →
       ¬ ∀ u ∈ (U : Subgroup L), (u : G) * (g⁻¹ * t * g) = (g⁻¹ * t * g) * u := by
   intro U g hwL hwU
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   set w := g⁻¹ * t * g with hwdef
   set φ : adjointGroup .E8 K →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := F4Pilot.range_subtype_comp_symm e
+  have hφr : φ.range = L := range_subtype_comp_symm e
   set wC : adjointGroup .E8 K := e ⟨w, hwL⟩ with hwCdef
   have hφw : φ wC = w := by simp [hφdef, hwCdef]
   have hw1 : w ≠ 1 := by
@@ -106,7 +111,7 @@ theorem not_forall_commute_sylow_conj_E8 {G : Type} [Group G] [Finite G] {L : Su
   have hPC := commutator_centralizer_of_mem_centralizer_sylow_E8 hf hK UC hwCU hwC1
   set P := (centralizer ({wC} : Set (adjointGroup .E8 K))).map φ with hPdef
   have hPeq : P = L ⊓ centralizer ({w} : Set G) := by
-    rw [hPdef, F4Pilot.map_centralizer_singleton hφ, hφr, hφw]
+    rw [hPdef, map_centralizer_singleton_of_injective' hφ, hφr, hφw]
   have hP : ⁅P, P⁆ = P := by rw [hPdef, ← map_commutator, hPC]
   have hPL : P ≤ L := hPeq ▸ inf_le_left
   have hPw : P ≤ centralizer ({g⁻¹ * t * g} : Set G) := hPeq ▸ inf_le_right
@@ -126,7 +131,7 @@ theorem exists_conj_eq_mul_twoSided_E8_two {G : Type} [Group G] [Finite G] {L : 
       ∀ l ∈ CFSG.conjugate L x, t * l * t⁻¹ = z * l * z⁻¹ := by
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
   exact exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2

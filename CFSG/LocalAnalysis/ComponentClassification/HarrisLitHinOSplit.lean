@@ -30,10 +30,6 @@ theorem reflect_preserve {M F : Submodule K V} {Q : QuadraticForm K V}
   · rw [reflect_apply hQ]
     exact M.sub_mem hm (M.smul_mem _ hw)
 
-theorem reflect_self_eq {Q : QuadraticForm K V} {w : V} (hw : Q w ≠ 0) : reflect Q w w = -w := by
-  rw [reflect_apply hw, OddClassSelector.polar_self_eq, mul_div_assoc, div_self hw, mul_one,
-    two_smul, sub_add_cancel_left]
-
 theorem exists_orthogonal_family [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
     {Q : QuadraticForm K V} {M F : Submodule K V}
     (horth : ∀ x ∈ M, ∀ y ∈ F, polar Q x y = 0)
@@ -104,7 +100,7 @@ theorem exists_elemTwo_split [Finite K] [FiniteDimensional K V] (h2 : (2 : K) �
     (fun i j => by
       by_cases hij : i = j
       · rw [hij]
-      · exact OddClassSelector.reflect_comm_of_polar_eq_zero (hworth i j hij))
+      · exact GSThmB.Cent516.reflect_comm' (hworth i j hij))
     (fun i => reflect_mul_self Q (w i)) (fun i => reflect_self_eq (hwQ i))
     (fun i j hij => reflect_apply_of_polar_eq_zero (by rw [polar_comm]; exact hworth i j hij))
     hw0 S

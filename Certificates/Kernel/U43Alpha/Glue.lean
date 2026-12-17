@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.U43Alpha.Sound
 public import CFSG.Certificates.Kernel.U43Alpha.Count
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.AlphaU43.SoundBase
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43F3
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -91,7 +93,7 @@ theorem rep_fix {i : ℕ} (hi : i < 14) :
   have hj : Nat.land (RP i) 1023 < 1024 := Nat.lt_succ_of_le Nat.and_le_right
   have h := allN_spec ch12650fix i hi
   unfold repOK at h
-  rw [sbEq, bAnd_iff, beq_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, CFSG.beq_eq_true] at h
   refine ⟨hj, ?_⟩
   rw [← cntFix_fpt fun q hq => (ET_eq hj q hq).1, h.2]
   exact fixIn_spec h.1
@@ -107,14 +109,14 @@ theorem tag_one {k : ℕ} (hk : k < 1024) (h1 : Nat.land (KernelU43Out.FR k) (na
     ∃ x < 820, ET k (ET k x) ≠ x := by
   have h := allN_spec kF k hk
   unfold fRec at h
-  rw [sbEq, sbEq, sbEq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   generalize Nat.shiftRight (KernelU43Out.FR k) (nat_lit 2) = x at h
   generalize Nat.land (KernelU43Out.FR k) (nat_lit 3) = t at h h1
   subst h1
   cases h0 : Nat.beq 1 0 <;> rw [h0] at h <;> dsimp only at h
   · cases h1' : Nat.beq 1 1 <;> rw [h1'] at h <;> dsimp only at h
     · exact absurd h1' (by decide)
-    · simp only [bAnd_iff, blt_iff, bNot_iff, beq_false_iff] at h
+    · simp only [bAnd_iff, CFSG.blt_eq_true, bNot_iff, CFSG.beqF_iff] at h
       exact ⟨x, h.1, h.2⟩
   · exact absurd h0 (by decide)
 
@@ -127,15 +129,15 @@ theorem tag_conj {k : ℕ} (hk : k < 1024) (h2 : 2 ≤ Nat.land (KernelU43Out.FR
     change Nat.land (KernelU43Out.FR k) 3 < 2 at h'
     change 2 ≤ Nat.land (KernelU43Out.FR k) 3 at h2
     omega
-  rw [blt_false hnl] at h
+  rw [CFSG.blt_false hnl] at h
   dsimp only at h
-  rw [sbEq, sbEq, sbEq, sbEq] at h
-  simp only [bAnd_iff, blt_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  simp only [bAnd_iff, CFSG.blt_eq_true] at h
   obtain ⟨hi, hm, e0, e1, e9, e84⟩ := h
   have hj : Nat.land (RP (Nat.land (CJ k) 15)) 1023 < 1024 := Nat.lt_succ_of_le Nat.and_le_right
   refine ⟨_, hi, _, hm, ?_⟩
   unfold cjAt at e0 e1 e9 e84
-  rw [beq_iff] at e0 e1 e9 e84
+  rw [CFSG.beq_eq_true] at e0 e1 e9 e84
   have hT : ∀ x, tElt x ∈ Nrm := tElt_Nrm
   exact sep4 (hT k) (Nrm.mul_mem (Nrm.mul_mem (hT _) (hT _)) (Nrm.inv_mem (hT _)))
     (conj_pt hk hj hm _ e0) (conj_pt hk hj hm _ e1) (conj_pt hk hj hm _ e9) (conj_pt hk hj hm _ e84)
@@ -143,7 +145,7 @@ theorem tag_conj {k : ℕ} (hk : k < 1024) (h2 : 2 ≤ Nat.land (KernelU43Out.FR
 theorem outer_invol_fix {t : Gp} (ht : t ∈ Nrm) (hN : t ∉ Nsub) (h2 : t * t = 1) :
     (fixS 820 (fpt t)).card = 20 ∨ (fixS 820 (fpt t)).card = 40 ∨ (fixS 820 (fpt t)).card = 92 := by
   have h2' : (⟨t, ht⟩ : (Nrm : Subgroup Gp)) * ⟨t, ht⟩ = 1 := Subtype.ext h2
-  obtain ⟨c, hc, -⟩ := exists_conj_mem_tSub autFacts ⟨t, ht⟩ ⟨t, ht⟩ h2' h2' rfl
+  obtain ⟨c, hc, -⟩ := exists_conj_mem_tSub KernelU43Aut3962.autFacts3962 ⟨t, ht⟩ ⟨t, ht⟩ h2' h2' rfl
   obtain ⟨k, hk, hke⟩ := tSurj _ hc
   have hke' : tElt k = (c : Gp) * t * (c : Gp)⁻¹ := by
     rw [hke]
@@ -198,7 +200,7 @@ theorem KP_zero {l : ℕ} (hl : l < 4) : KP l 0 = psi (ev (repW (l + 1))) := by
   obtain ⟨hpt, ⟨y, hy⟩⟩ := KP_facts hl (by norm_num : 0 < 4)
   have h := allN_spec ch12650rep l hl
   unfold base3A at h
-  simp only [bAnd_iff, beq_iff] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   obtain ⟨b0, b1, b9⟩ := h
   rw [← hy]
   congr 1
@@ -217,7 +219,7 @@ theorem KP_comm {l j : ℕ} (hl : l < 4) (hj : j < 4) : KP l j * KP l 0 = KP l 0
   simp only [bAnd_iff] at h
   obtain ⟨c0, c1, c9⟩ := h
   unfold commAt at c0 c1 c9
-  rw [beq_iff] at c0 c1 c9
+  rw [CFSG.beq_eq_true] at c0 c1 c9
   have pt : ∀ q (hq : q < 820), pg 10 1023 (KS l j) (pg 10 1023 (KS l 0) q) =
         pg 10 1023 (KS l 0) (pg 10 1023 (KS l j) q) →
       ((KP l j * KP l 0) ⟨q, hq⟩ : ℕ) = (KP l 0 * KP l j) ⟨q, hq⟩ := by
@@ -284,7 +286,7 @@ theorem fix_not {l : ℕ} (hl : l < 4) {n : Gp} (h2 : n * n = 1) (hc : ∀ j < 4
   · have hl3 : l = 3 := by omega
     subst hl3
     have hodd := ch12650odd
-    simp only [bAnd_iff, beq_iff] at hodd
+    simp only [bAnd_iff, CFSG.beq_eq_true] at hodd
     obtain ⟨-, o1, o3, o9, o81⟩ := hodd
     have hcnt : ∀ s, ((Finset.range (NB 3)).filter fun i => (cls 820 (labOf (L 3)) i).card = s).card =
         cntSz (SZ 3) (NB 3) s := by

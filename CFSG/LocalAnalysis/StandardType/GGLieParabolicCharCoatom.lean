@@ -68,7 +68,7 @@ theorem GGNormalizerOvergroupsChar.of_coatoms [Finite G] [Fact p.Prime]
   have hSi' : ¬ p ∣ (S.subgroupOf M).index := fun hd =>
     hSi (hd.trans (relIndex_dvd_index_of_le (hSX.trans hXM)))
   have hcore : CFSG.pCore p ↥M ≤ X.subgroupOf M := by
-    refine (CFSG.fitting_pCore_le_sylow (hS'.toSylow hSi')).trans ?_
+    refine (BenderSuzuki.External.hkt_pCore_le_sylow (hS'.toSylow hSi')).trans ?_
     rw [IsPGroup.toSylow_coe]
     exact Subgroup.comap_mono hSX
   exact CFSG.RankThree.PartTwo.Sec14.isCharacteristicP_of_mulEquiv'

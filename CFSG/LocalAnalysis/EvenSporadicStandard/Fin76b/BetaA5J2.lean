@@ -32,11 +32,11 @@ theorem betaDataSqB_j2P :
     a5_of_check hn (X := j2P) (pg := piA5J2) piA5J2_even hchk haX hbX
   have hrep31 := ctuc_j2_involution_centralizer_data.1 31 (by norm_num)
   have ht08 : tp 315 (j2BetaTbl 0) = tp 315 (j2BetaTbl 8) :=
-    (tblEq_iff_eq (rep_tp htp) (rep_tp h8p)).1 h08
+    (KS.Tbl.tblEq_iff_eq (rep_tp htp) (rep_tp h8p)).1 h08
   have ht89 : tp 315 (j2BetaTbl 8) = tp 315 (j2CentTbl 31) :=
-    (tblEq_iff_eq (rep_tp h8p) hrep31).1 h8c
+    (KS.Tbl.tblEq_iff_eq (rep_tp h8p) hrep31).1 h8c
   have hb67 : tp 315 (j2BetaTbl 6) = tp 315 (j2BetaTbl 7) :=
-    (tblEq_iff_eq (rep_tp hbp) (rep_tp h7p)).1 h67
+    (KS.Tbl.tblEq_iff_eq (rep_tp hbp) (rep_tp h7p)).1 h67
   refine BetaDataSqB.of_class ⟨tp 315 (j2CentTbl 31), ht0⟩ ⟨tp 315 (j2BetaTbl 7), hb7⟩
     (B₀.subgroupOf j2P) (fun t ht2 hs => exists_conj_t0 ht0 t ht2 hs) ?_
     ⟨(subgroupOfEquivOfLe hBX).trans eB⟩ ?_ hβ

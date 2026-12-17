@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Lemma4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -34,19 +39,6 @@ theorem eq_of_forall_exists_isSylowOf_le {A X : Subgroup G} (hAX : A ≤ X)
   obtain ⟨Q, hQ, hQA⟩ := h q hq hqX
   exact ⟨Q, hQ, Subgroup.card_dvd_of_le hQA⟩
 
-omit [Finite G] in
-theorem card_mul_of_inf_eq_bot {R Y : Subgroup G} (hRY : R ⊓ Y = ⊥) :
-    Nat.card ((R : Set G) * (Y : Set G)) = Nat.card R * Nat.card Y := by
-  rw [Subgroup.card_mul_eq_card_subgroup_mul_card_quotient, mul_comm]
-  congr 1
-  rw [Nat.card_image_of_injOn]
-  · rfl
-  · intro a ha b hb hab
-    have h := QuotientGroup.eq.mp hab
-    have hmem : a⁻¹ * b ∈ R ⊓ Y := ⟨R.mul_mem (R.inv_mem ha) hb, h⟩
-    rw [hRY, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-    exact hmem
-
 theorem coe_eq_mul_of_card_dvd {K R Y : Subgroup G} (hRK : R ≤ K) (hYK : Y ≤ K)
     (hRY : R ⊓ Y = ⊥) (hdvd : Nat.card K ∣ Nat.card R * Nat.card Y) :
     (K : Set G) = (R : Set G) * Y := by
@@ -55,7 +47,7 @@ theorem coe_eq_mul_of_card_dvd {K R Y : Subgroup G} (hRK : R ≤ K) (hYK : Y ≤
     exact K.mul_mem (hRK ha) (hYK hb)
   symm
   apply Set.eq_of_subset_of_ncard_le hsub
-  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, card_mul_of_inf_eq_bot hRY]
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, card_coe_mul_eq hRY]
   exact Nat.le_of_dvd (Nat.mul_pos Nat.card_pos Nat.card_pos) hdvd
 
 theorem coe_eq_mul_of_isSylowOf {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
@@ -98,7 +90,7 @@ theorem exists_invariant_hall {A X U : Subgroup G} (hA : IsPGroup 2 A)
   · rw [← Subgroup.map_subgroupOf_eq_of_le hUX]
     exact Subgroup.map_mono hUP₀
   · intro a ha
-    apply DataConstruction.mem_normalizer_of_conj_mem
+    apply od_mem_normalizer_of_conj_subset
     rintro _ ⟨z, hz, rfl⟩
     exact ⟨_, hP₀inv ⟨a, ha⟩ z hz, rfl⟩
   · intro q hq
@@ -119,9 +111,9 @@ theorem exists_inv_mul_mem_normalizer_of_complement {p : ℕ} [Fact p.Prime] {P�
   have hsolv : Group.IsSolvable B := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hWB : W ≤ B := le_sup_right
   have hyW : conjSub y W ≤ B := by
-    rw [← DataConstruction.conjSub_eq_self_of_mem hy]
-    exact DataConstruction.conjSub_mono hWB
-  have hPW : (P₀ : Set G) * W = W * P₀ := (Omnibus.mul_comm_of_le_normalizer hWP).symm
+    rw [← Omnibus.conjSub_eq_self hy]
+    exact Conjugacy.conjSub_mono hWB
+  have hPW : (P₀ : Set G) * W = W * P₀ := (mul_comm_of_le_normalizer hWP).symm
   have hBdvd : Nat.card B ∣ Nat.card P₀ * Nat.card W := card_sup_dvd_of_mul_comm hPW
   have hhall : ∀ W' : Subgroup G, W' ≤ B → Nat.card W' = Nat.card W →
       CFSG.IsHallSubgroup (primesNe p) (W'.subgroupOf B) := by
@@ -144,7 +136,7 @@ theorem exists_inv_mul_mem_normalizer_of_complement {p : ℕ} [Fact p.Prime] {P�
       have := (Nat.prime_dvd_prime_iff_eq q.2 Fact.out).mp (q.2.dvd_of_dvd_pow (hq.trans hidxdvd))
       exact hqπ this
   obtain ⟨c, hc⟩ := CFSG.exists_conj_eq_of_isHallSubgroup_of_solvable hsolv
-    (hhall W hWB rfl) (hhall (conjSub y W) hyW (DataConstruction.card_conjSub y W))
+    (hhall W hWB rfl) (hhall (conjSub y W) hyW (Conjugacy.card_conjSub y W))
   have hyc : conjSub y W = conjSub (c : G) W := by
     have h1 := congrArg (Subgroup.map B.subtype) hc
     rw [Subgroup.map_subgroupOf_eq_of_le hyW, Subgroup.map_map] at h1
@@ -152,10 +144,10 @@ theorem exists_inv_mul_mem_normalizer_of_complement {p : ℕ} [Fact p.Prime] {P�
     conv_rhs => rw [← Subgroup.map_subgroupOf_eq_of_le hWB, TotallyInverted.conjSub,
       Subgroup.map_map]
     congr 1
-  obtain ⟨v, hv, w, hw, hcvw⟩ := (mem_sup_iff_of_le_normalizer' hWP).mp c.2
+  obtain ⟨v, hv, w, hw, hcvw⟩ := (mem_sup_of_le_normalizer_he_kz hWP).mp c.2
   refine ⟨v, hv, ?_⟩
   rw [← DataConstruction.conjSub_eq_self_iff, ← DataConstruction.conjSub_conjSub, hyc, ← hcvw,
-    ← DataConstruction.conjSub_conjSub, DataConstruction.conjSub_eq_self_of_mem
+    ← DataConstruction.conjSub_conjSub, Omnibus.conjSub_eq_self
       (Subgroup.le_normalizer hw), DataConstruction.conjSub_inv_conjSub]
 
 end CFSG.ABGTheoremB.V4

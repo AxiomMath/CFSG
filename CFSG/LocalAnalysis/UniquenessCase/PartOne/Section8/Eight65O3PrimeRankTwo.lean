@@ -20,28 +20,13 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Open
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem exists_isElemAbelian_card_pow_of_le_pRank {G : Type} [Group G] [Finite G]
-    {p : ℕ} [hp : Fact p.Prime] {H : Subgroup G} {k : ℕ}
-    (hk : k ≤ CFSG.Open.pRank p H) :
-    ∃ E : Subgroup G, E ≤ H ∧ CFSG.Open.IsElemAbelian p E ∧ Nat.card E = p ^ k := by
-  obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp.out.one_lt H
-  obtain ⟨F, hF⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) p
-    (hcard ▸ pow_dvd_pow p hk)
-  have := hE.1
-  have hF' : CFSG.Open.IsElemAbelian p F :=
-    ⟨⟨⟨fun a b => Subtype.ext (mul_comm' (a : E) b)⟩⟩,
-      fun x _ => Subtype.ext (by rw [Subgroup.coe_pow, hE.2 x x.2, Subgroup.coe_one])⟩
-  refine ⟨F.map E.subtype, (Subgroup.map_subtype_le F).trans hEH,
-    CFSG.SectionRank.isElemAbelian_map hF' _, ?_⟩
-  rw [Subgroup.card_map_of_injective Subtype.val_injective, hF]
-
 theorem le_of_two_le_pRank_of_gamma {G : Type} [Group G] [Finite G] {D : Data G}
     {Q O : Subgroup G} (hΓ : CFSG.Open.rankThreeGamma 1 3 Q ≤ D.M)
     (hQO : Q ≤ Subgroup.normalizer (O : Set G)) (hO3' : Nat.Coprime 3 (Nat.card O))
     (hrk : 2 ≤ CFSG.Open.pRank 3 Q) : O ≤ D.M := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E, hEQ, hEel, hEcard'⟩ := exists_isElemAbelian_card_pow_of_le_pRank
+  obtain ⟨E, hEQ, hEel, hEcard'⟩ := GLTheoremB.MovingAround.exists_elemAbelian_card_pow_of_le_pRank'
     (p := 3) (k := 2) hrk
   have hEcard : Nat.card E = 9 := by simpa using hEcard'
   have hEN : E ≤ Subgroup.normalizer (O : Set G) := hEQ.trans hQO
@@ -73,10 +58,10 @@ theorem le_of_two_le_pRank_of_gamma {G : Type} [Group G] [Finite G] {D : Data G}
       rw [Nat.card_zpowers, hord]
     have hrank : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers (a : G)) :=
       CFSG.SectionRank.le_pRank (p := 3) (k := 1) (by norm_num) le_rfl
-        (CFSG.Open.isElemAbelian_zpowers (p := 3) h3a) (by simpa using hcard)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) h3a) (by simpa using hcard)
     have hPaQ : Subgroup.zpowers (a : G) ≤ Q := Subgroup.zpowers_le.mpr (hEQ a.2)
     have hN : Subgroup.normalizer (↑(Subgroup.zpowers (a : G)) : Set G) ≤ D.M :=
-      (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1)
+      (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1)
         (Q := Subgroup.zpowers (a : G)) (P := Q) hPaQ hrank).trans hΓ
     refine (Subgroup.map_le_iff_le_comap).mpr ?_
     intro o ho

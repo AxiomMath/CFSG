@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42LnL4Rep
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,10 +20,6 @@ theorem add_self_mat4 (M : 𝕄₄) : M + M = 0 := by
   revert a
   decide
 
-theorem mul_self_zmod2' (a : ZMod 2) : a * a = a := by
-  revert a
-  decide
-
 theorem vecMulVec_mulVec_eq4 (v φ x : Fin 4 → ZMod 2) :
     vecMulVec v φ *ᵥ x = (φ ⬝ᵥ x) • v := by
   ext i
@@ -38,7 +35,7 @@ theorem vecMulVec_inj4 {v φ v' φ' : Fin 4 → ZMod 2} (hv : v ≠ 0) (hφ : φ
   have h1 := congrArg (· *ᵥ x) h
   simp only [vecMulVec_mulVec_eq4, hx, one_smul] at h1
   have hvv : v = v' := by
-    rcases zmod2_eq (φ' ⬝ᵥ x) with h0 | h0
+    rcases zmod2_cases (φ' ⬝ᵥ x) with h0 | h0
     · rw [h0, zero_smul] at h1
       exact absurd h1 hv
     · rw [h0, one_smul] at h1
@@ -52,7 +49,7 @@ theorem vecMulVec_inj4 {v φ v' φ' : Fin 4 → ZMod 2} (hv : v ≠ 0) (hφ : φ
     exact hv (funext hall)
   have h3 := congrFun (congrFun h i) j
   simp only [vecMulVec_apply] at h3
-  rcases zmod2_eq (v i) with h0 | h0
+  rcases zmod2_cases (v i) with h0 | h0
   · exact absurd h0 hi
   · rw [h0, one_mul, one_mul] at h3
     exact h3
@@ -177,7 +174,7 @@ theorem dotProduct_mulVec_self4 {M : 𝕄₄} (hM : Mᵀ = M) (x : Fin 4 → ZMo
   rw [sum_sum_symm4 _ hf]
   refine Finset.sum_congr rfl fun i _ => ?_
   calc x i * (M i i * x i) = M i i * (x i * x i) := by ring
-    _ = M i i * x i := by rw [mul_self_zmod2']
+    _ = M i i * x i := by rw [zmod2_mul_self]
 
 theorem exists_v_ne4 : ∀ d : Fin 4 → ZMod 2, ∃ v : Fin 4 → ZMod 2, v ≠ 0 ∧ d ⬝ᵥ v = 0 := by
   decide

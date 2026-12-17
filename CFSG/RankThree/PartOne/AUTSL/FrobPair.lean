@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.RankThree.PartOne.AUTSL.TraceAS
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataSemilinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataConjugation
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public noncomputable section
 
@@ -284,16 +285,6 @@ theorem tailSeq_fst (j : ℕ) :
     rw [h1]
     have h2 : ∀ i : ℕ, ((c / b ^ 2) ^ 2 ^ i) ^ 2 = (c / b ^ 2) ^ 2 ^ (i + 1) := fun i => by ring
     simp only [h2, pow_zero, pow_one]
-    ring
-
-theorem frobeniusEquiv_pow_apply (j : ℕ) (x : K) :
-    ((frobeniusEquiv K 2) ^ j) x = x ^ 2 ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [pow_succ']
-    change (frobeniusEquiv K 2) (((frobeniusEquiv K 2) ^ j) x) = _
-    rw [ih, frobeniusEquiv_def]
     ring
 
 theorem frobPair_pow_f {f : ℕ} (hf : Nat.card K = 2 ^ f)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFixedPointModelHull
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicRoot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -17,11 +19,6 @@ open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem commutator_self_le (L : Subgroup G) : ⁅L, L⁆ ≤ L :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact L.mul_mem (L.mul_mem (L.mul_mem ha hb) (L.inv_mem ha)) (L.inv_mem hb)
 
 theorem mem_commutator_of_conj_mul {L : Subgroup G} {z w : G} (hzL : z ∈ L)
     (hw : w ∈ conjugacyWithin L z) (hzw : z * w ∈ conjugacyWithin L z) : z ∈ ⁅L, L⁆ := by
@@ -44,7 +41,7 @@ theorem isPerfect_of_class_closure {L : Subgroup G} {z w : G} (hzL : z ∈ L)
     Group.IsPerfect L := by
   have hz := mem_commutator_of_conj_mul hzL hw hzw
   rw [Subgroup.isPerfect_iff]
-  apply le_antisymm (commutator_self_le L)
+  apply le_antisymm (sd_commutator_self_le L)
   conv_lhs => rw [hgen]
   apply (Subgroup.closure_le _).mpr
   rintro x ⟨a, rfl⟩
@@ -87,7 +84,7 @@ theorem overgroup_class_eq {H : Subgroup G} {z : G} (h : MinimalInvolutionPointL
   constructor
   · rintro ⟨hsD, hsY⟩
     obtain ⟨a, ha⟩ := subgroup_class_conjugate_mem_point h.local_datum S hzS hzcenter Y hzY hsD hsY
-    have hs'D : (a : G)⁻¹ * s * a ∈ involutionPointClass z := conj_mem_pointClass hsD a
+    have hs'D : (a : G)⁻¹ * s * a ∈ involutionPointClass z := ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hsD a
     have hs'Q : (a : G)⁻¹ * s * a ∈ (minimalLocalFailurePairActionPointHull H z : Set G) \ {1} := by
       rw [← class_inter_point h.local_datum hQclass]
       exact ⟨hs'D, ha⟩
@@ -99,7 +96,7 @@ theorem overgroup_class_eq {H : Subgroup G} {z : G} (h : MinimalInvolutionPointL
         (a : G) * ((m : G)⁻¹ * z * m) * (a : G)⁻¹ := by group
       _ = s := by rw [hm]; group
   · rintro ⟨y, rfl⟩
-    exact ⟨conj_mem_pointClass hzD y, Y.mul_mem (Y.mul_mem (Y.inv_mem y.2) hzY) y.2⟩
+    exact ⟨ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hzD y, Y.mul_mem (Y.mul_mem (Y.inv_mem y.2) hzY) y.2⟩
 
 theorem pair_hull_le_class_hull {H : Subgroup G} {z : G}
     (h : MinimalInvolutionPointLocalFailure H z)
@@ -161,7 +158,7 @@ theorem overgroup_hull_structure {H : Subgroup G} {z : G}
     have hzw1 : z * w ≠ 1 := by
       intro hzw
       apply hwz
-      have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two
+      have hzz : z * z = 1 := mul_self_of_orderOf_eq_two
         h.local_datum.distinguished_order
       calc w = z * (z * w) := by rw [← mul_assoc, hzz, one_mul]
         _ = z := by rw [hzw, mul_one]
@@ -188,7 +185,7 @@ theorem overgroup_hull_structure {H : Subgroup G} {z : G}
         (fusionStronglyEmbedded.to_native hstrong) hzM hzinv hxM hxinv
       have hxD : (x : G) ∈ involutionPointClass z := by
         rw [← hg]
-        exact conj_mem_pointClass hzD (g : G)
+        exact ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hzD (g : G)
       rw [← class_inter_point h.local_datum hQclass]
       exact ⟨hxD, hxM⟩
     apply Nat.card_congr

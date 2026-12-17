@@ -32,18 +32,9 @@ theorem card_dvd_of_section {L K₀ : Type*} [Group L] [Finite L] [Group K₀] {
   rw [h2] at h1
   exact (Dvd.intro _ h1.symm).trans (Subgroup.card_subgroup_dvd_card I)
 
-theorem ordA_one_eight : ordA 1 8 = 504 :=
-  Certificates.certificate12001.1
-
-theorem ordA_two_three : ordA 2 3 = 5616 :=
-  Certificates.certificate12001.2.1
-
-theorem ordSuzuki_eight : ordSuzuki 8 = 29120 :=
-  Certificates.certificate12001.2.2.1
-
 theorem three_lt_of_lieModel_psl_two {K : Type} [Group K] {p f : ℕ} (hp2 : p ≠ 2)
     (h : LieModel K .PSL 2 p f) : Odd (p ^ f) ∧ 3 < p ^ f := by
-  obtain ⟨hp, hf, -, h22, h23⟩ := (stated_of_lieModel_PSL h).1
+  obtain ⟨hp, hf, -, h22, h23⟩ := (BProg.B2.T4.T4OutCore.stated_PSL h).1
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h2 : 2 ≤ p ^ f := hp.one_lt.trans_le (Nat.le_self_pow (by omega) p)
   have h2' : p ^ f ≠ 2 := fun h' => h22 (by rw [h'])
@@ -65,10 +56,10 @@ theorem twoThinC2VerticalGC
       have hmodel : HasL2Model L (fun q => Odd q ∧ 3 < q) := ⟨p, f, hp, ?_, ⟨hodd, h3⟩, hL⟩
       · exact false_of_solvable_centralizers hK₀ φ hφs hφo
           (fun z hz => solvable_centralizer_of_hasL2Model hmodel z hz)
-      · exact (stated_of_lieModel_PSL hL).1.2.1
+      · exact (BProg.B2.T4.T4OutCore.stated_PSL hL).1.2.1
     · have hcard : Nat.card L = 504 := by
         rw [card_of_lieModel_PSL (by norm_num) hL28]
-        exact ordA_one_eight
+        exact S3.ordA_one_eight
       exact not_inB2_dvd_504 hK₀ (hcard ▸ card_dvd_of_section φ hφs)
     · have hcard : Nat.card L = 5616 := by
         rw [card_of_lieModel_PSL (by norm_num) hL33]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34RealLift1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -73,7 +76,7 @@ theorem exists_K_conj_P {p z : G} (hp : p ∈ T ⊓ K) (hz : z ∈ T ⊓ K) (hp2
     have h3 : (k : ↥K)⁻¹ * ⟨p, hpK⟩ * k * (⟨z, hzK⟩ : ↥K)⁻¹ ∈ pPrimeCore 2 ↥K := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, h2, QuotientGroup.mk_inv]
       group
-    exact Back.Setup91.mem_pPrimeCoreOf_iff.2
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2
       ⟨K.mul_mem (K.mul_mem (K.mul_mem (K.inv_mem k.2) hpK) k.2) (K.inv_mem hzK), h3⟩
   have hbot : IsPGroup 2 ↥H.Q := H.sylowT.isPGroup.to_inf_left
   exact Back.exists_conj_centralizing hbot
@@ -124,7 +127,7 @@ theorem field_C {y : G} (hyT : y ∈ T) (hy2 : y * y = 1)
     intro a ha b hb
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (show Commute a (act H.KN f) from (H.act_f_comm_Pbar ha).symm) j).eq
-  obtain ⟨a, ha, b, hb, hab⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm hact
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hact
   obtain ⟨v, hv, rfl⟩ := (H.mem_B_inf_inn).1 ha
   have hvC := H.P_le_C hv
   have hv_inv_C : v⁻¹ ∈ centralizer ({x} : Set G) := Subgroup.inv_mem _ hvC
@@ -135,7 +138,7 @@ theorem field_C {y : G} (hyT : y ∈ T) (hy2 : y * y = 1)
   have hactu : act H.KN u = b := by
     rw [hu, act_mul H.KN hv_inv_C hyC, act_inv H.KN hvC, hab]
     group
-  rcases mem_zpowers_of_mul_self hαα hb with hb1 | hbα
+  rcases mem_zpowers_involution hαα hb with hb1 | hbα
   ·
     subst hb1
     have huQ : u ∈ H.Q := (H.mem_Q).2 ⟨huT, hactu⟩

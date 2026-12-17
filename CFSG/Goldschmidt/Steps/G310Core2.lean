@@ -2,6 +2,9 @@ module
 
 public import CFSG.Goldschmidt.Steps.G310Core1
 public import CFSG.Goldschmidt.Steps.G310Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -35,11 +38,6 @@ theorem fusionIsSylowIn_of_relIndex {p : ℕ} [Fact p.Prime] {S N Y : Subgroup X
   rw [hb0, pow_zero] at hb
   exact Subgroup.relIndex_eq_one.mp hb
 
-omit [Finite X] in
-theorem fusionIsSylowIn_of_le {p : ℕ} {S Y Z : Subgroup X} (hS : fusionIsSylowIn p S Y)
-    (hSZ : S ≤ Z) (hZY : Z ≤ Y) : fusionIsSylowIn p S Z :=
-  ⟨hSZ, hS.2.1, fun Q hQZ hQ hSQ => hS.2.2 Q (hQZ.trans hZY) hQ hSQ⟩
-
 end SylowIndex
 
 section A0
@@ -62,7 +60,7 @@ theorem isSylow_h0
 omit [Finite M] in
 theorem isMulCommutative_inf {A : Subgroup M} (hS : IsSStarIn ⊤ A) :
     IsMulCommutative ↥(A ⊓ layerII A) :=
-  ⟨⟨fun a b => Subtype.ext (mul_comm_of_isMulCommutative hS.2.1 a.2.1 b.2.1)⟩⟩
+  ⟨⟨fun a b => Subtype.ext (szb_comm_of_isMulComm hS.2.1 a.2.1 b.2.1)⟩⟩
 
 omit [Finite M] in
 theorem h0_le_centralizer (A : Subgroup M) :
@@ -106,8 +104,8 @@ theorem inf_centralizer_le_oddCent
   set A₀ := A ⊓ layerII A with hA₀
   have hA₀C : A₀ ≤ C₁ := fun a ha =>
     ⟨Subgroup.mem_sup_left ha.2, Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      mul_comm_of_isMulCommutative hS.2.1 hb ha.1⟩
-  have hsyl : fusionIsSylowIn 2 A₀ C₁ := fusionIsSylowIn_of_le (isSylow_h0 hO hS) hA₀C inf_le_left
+      szb_comm_of_isMulComm hS.2.1 hb ha.1⟩
+  have hsyl : fusionIsSylowIn 2 A₀ C₁ := Holt.H78.fusionIsSylowIn_of_le_of_le (isSylow_h0 hO hS) hA₀C inf_le_left
   obtain ⟨S, hSdef⟩ := G3a.exists_sylow_of_fusionIsSylowIn hsyl
   have hScen : Subgroup.centralizer ((S : Subgroup C₁) : Set C₁) = ⊤ := by
     rw [eq_top_iff]
@@ -138,18 +136,18 @@ theorem inf_centralizer_le_oddCent
       ?_ (not_two_dvd_card_oddCoreOf C₁)
     intro c hc
     have hcN : c ∈ Subgroup.normalizer (C₁ : Set M) := by
-      refine le_normalizer_inf (A := Subgroup.centralizer (A : Set M)) ?_ Subgroup.le_normalizer
+      refine le_normalizer_inf_of_le (N := Subgroup.centralizer (A : Set M)) ?_ Subgroup.le_normalizer
         hc.2
       intro y _
       rw [Subgroup.normalizer_eq_top_iff.mpr (h0_normal hO hS)]
       exact Subgroup.mem_top y
-    apply mem_normalizer_of_map_le
+    apply mem_normalizer_of_map_conj_le
     rintro _ ⟨d, hd, rfl⟩
     have hd' : d ∈ (pPrimeCore 2 C₁).map C₁.subtype := by
-      rw [← goldschmidtOddCore_eq_pPrimeCore]
+      rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
       exact hd
-    have := CFSG.Walter.conj_mem_map_of_characteristic hcN hd'
-    rw [← goldschmidtOddCore_eq_pPrimeCore] at this
+    have := conj_mem_map_of_characteristic' hcN hd'
+    rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local] at this
     exact this
   intro x hx
   have hxC : x ∈ C₁ := ⟨hRH hx.1, hx.2⟩
@@ -180,8 +178,8 @@ variable {X : Type*} [Group X]
 theorem IsMaxInvIn.conjSub' {Y B P : Subgroup X} {p : ℕ} (hP : IsMaxInvIn Y B p P) {n : X}
     (hnB : n ∈ Subgroup.normalizer (B : Set X)) (hnY : n ∈ Subgroup.normalizer (Y : Set X)) :
     IsMaxInvIn Y B p (conjSub n P) := by
-  have hnY' : conjSub n Y = Y := conjSub_eq_of_mem_normalizer hnY
-  have hnY'' : conjSub n⁻¹ Y = Y := conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ hnY)
+  have hnY' : conjSub n Y = Y := G2.conjSub_eq_of_mem_normalizer hnY
+  have hnY'' : conjSub n⁻¹ Y = Y := G2.conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ hnY)
   refine ⟨⟨?_, hP.prop.2.conjSub hnB⟩, fun Q hQ hle => ?_⟩
   · rw [← hnY']
     exact conjSub_mono hP.prop.1
@@ -199,7 +197,7 @@ theorem mem_sup_of_conjSub_eq {P Y : Subgroup X} {n y : X} (hy : y ∈ Y)
     (h : conjSub n P = conjSub y P) : n ∈ Y ⊔ Subgroup.normalizer (P : Set X) := by
   have h1 : conjSub (n * y⁻¹) P = P := by
     rw [conjSub_mul, h, conjSub_inv_conjSub]
-  have h2 := mem_normalizer_of_conjSub_eq h1
+  have h2 := ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq h1
   have e : n = (n * y⁻¹) * y := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left hy)
@@ -231,7 +229,7 @@ theorem h0_le_normalizer_sup
     (hO : goldschmidtOddCore M = ⊥) {A : Subgroup M}
     (hS : IsSStarIn ⊤ A) {P : Subgroup M} (hPH : P ≤ h0 A) :
     h0 A ≤ Subgroup.normalizer ((layerII A ⊔ P : Subgroup M) : Set M) := by
-  apply le_normalizer_of_conj_mem
+  apply le_normalizer_of_forall_conj
   intro h hh y hy
   have hyH : y ∈ h0 A := sup_le le_sup_left hPH hy
   have hc : ⁅y⁻¹, h⁆ ∈ layerII A :=
@@ -272,7 +270,7 @@ theorem top_le_layerII_sup_normalizer
   have hmaxY : IsMaxInvIn Y A₀ p P :=
     ⟨⟨le_sup_right, hmax.prop.2⟩, fun Q hQ hle => hmax.2 ⟨hQ.1.trans hYH, hQ.2⟩ hle⟩
   have hsylY : fusionIsSylowIn 2 A₀ Y :=
-    fusionIsSylowIn_of_le hsyl (inf_le_right.trans le_sup_left) hYH
+    Holt.H78.fusionIsSylowIn_of_le_of_le hsyl (inf_le_right.trans le_sup_left) hYH
   have hD : oddCent A ≤ layerII A ⊔ Subgroup.normalizer (P : Set M) := by
     intro d hd
     have hdA : d ∈ Subgroup.normalizer (A₀ : Set M) := by

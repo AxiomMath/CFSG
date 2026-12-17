@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Datum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Solv
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -109,8 +112,8 @@ theorem TI {a b x : G} (hxa : x ∈ conjSub a D.Z) (hxb : x ∈ conjSub b D.Z) (
   obtain ⟨x'', hx''⟩ : ∃ x'', x'' = b⁻¹ * x * b := ⟨_, rfl⟩
   rw [← hx'] at hxa
   rw [← hx''] at hxb
-  have h1 : x' ≠ 1 := by rw [hx']; exact conj_ne_one' hx1
-  have h2 : x'' ≠ 1 := by rw [hx'']; exact conj_ne_one' hx1
+  have h1 : x' ≠ 1 := by rw [hx']; exact inv_conj_ne_one hx1
+  have h2 : x'' ≠ 1 := by rw [hx'']; exact inv_conj_ne_one hx1
   obtain ⟨u, hu, huv⟩ := D.trans x' hxa h1 x'' hxb h2
   have hcomm : (a⁻¹ * b * u) * x' = x' * (a⁻¹ * b * u) := by
     calc a⁻¹ * b * u * x' = a⁻¹ * b * (u * x' * u⁻¹) * u := by group
@@ -130,7 +133,7 @@ omit [Finite G] in
 theorem cent_conj_le {a x y : G} (hx : x ∈ conjSub a D.Z) (hx1 : x ≠ 1) (hy : y * x = x * y) :
     y ∈ conjSub a (M₁ ⊓ M₂) := by
   rw [mem_conjSub] at hx ⊢
-  exact hG.cent _ hx (conj_ne_one' hx1) _ (conj_commute hy)
+  exact hG.cent _ hx (inv_conj_ne_one hx1) _ (inv_conj_comm hy)
 
 theorem two_elt_conj {a x y : G} (hx : x ∈ conjSub a D.Z) (hx1 : x ≠ 1) (hy : y * x = x * y)
     {k : ℕ} (hk : y ^ (2 ^ k) = 1) : y ∈ conjSub a D.S := by
@@ -168,8 +171,8 @@ theorem Good.inv_conj_Z (hG : D.Good) {j : G} (hj : j ^ 2 = 1) (hj1 : j ≠ 1) :
   have hord : orderOf j = 2 := orderOf_eq_prime hj hj1
   obtain ⟨m, -, hm⟩ := exists_conj_mem_of_isSylowTwoOf_involution hG.sylow_top (u := j)
     (Subgroup.mem_top j) hord
-  have hx2 : (m⁻¹ * j * m) ^ 2 = 1 := by rw [conj_sq, hj]; group
-  have hx1 : m⁻¹ * j * m ≠ 1 := conj_ne_one' hj1
+  have hx2 : (m⁻¹ * j * m) ^ 2 = 1 := by rw [CFSG.conj_sq, hj]; group
+  have hx1 : m⁻¹ * j * m ≠ 1 := inv_conj_ne_one hj1
   rcases D.frame.inv _ hm hx2 hx1 with h | h
   · obtain ⟨n, hn, hnZ⟩ := D.cov₁ _ h hx1
     exact ⟨m * n⁻¹, by simpa [mul_assoc] using hnZ⟩
@@ -184,8 +187,8 @@ theorem Good.inv_conj_in_M0 (hG : D.Good) {z : G} (hz : z ∈ D.Z) (hz1 : z ≠ 
   have hSM : D.S ≤ M₁ ⊔ M₂ := D.S_le_M₁.trans le_sup_left
   have hK := F7.isSylowTwoOf_mono_right hG.sylow_top hSM le_top
   obtain ⟨m, hmM, hm⟩ := exists_conj_mem_of_isSylowTwoOf_involution hK hx hord
-  have hy2 : (m⁻¹ * x * m) ^ 2 = 1 := by rw [conj_sq, hx2]; group
-  have hy1 : m⁻¹ * x * m ≠ 1 := conj_ne_one' hx1
+  have hy2 : (m⁻¹ * x * m) ^ 2 = 1 := by rw [CFSG.conj_sq, hx2]; group
+  have hy1 : m⁻¹ * x * m ≠ 1 := inv_conj_ne_one hx1
   have key : ∀ n ∈ M₁ ⊔ M₂, n * (m⁻¹ * x * m) * n⁻¹ ∈ D.Z →
       ∃ c ∈ M₁ ⊔ M₂, c * z * c⁻¹ = x := by
     intro n hn hnZ
@@ -337,7 +340,7 @@ variable [Finite G] {M₁ M₂ : Subgroup G} {D : L3Datum M₁ M₂}
 theorem Good.ea_le_conj_S (hG : D.Good) {c y : G} {A : Subgroup G} (hy : y ∈ conjSub c D.Z)
     (hy1 : y ≠ 1) (hyA : y ∈ A) (hA : IsElemAbelian 2 A) : A ≤ conjSub c D.S := by
   intro q hq
-  refine hG.two_elt_conj hy hy1 (F7.isElemAbelian_comm hA hq hyA) (k := 1) ?_
+  refine hG.two_elt_conj hy hy1 (StandardType.a8nr_comm_of_mem hA hq hyA) (k := 1) ?_
   simpa using F7.isElemAbelian_pow_eq_one hA hq
 
 theorem Good.Q_unique (hG : D.Good) {Q Q' : Subgroup G} (hF : Frame D.S Q Q')
@@ -351,7 +354,7 @@ theorem Good.Q_unique (hG : D.Good) {Q Q' : Subgroup G} (hF : Frame D.S Q Q')
     have hea : IsElemAbelian 2 (conjSub e Q) := F7.isElemAbelian_conjSub hF.Q₁_ea
     have hle := hG.ea_le_conj_S hy hy1 (he hy) hea
     refine hFc.maxea _ hle hea ?_
-    rw [card_conjSub, card_conjSub]
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hsub : ∀ e : G, conjSub e Q = conjSub c Q' → False := by
     intro e he
     apply hnc (c⁻¹ * e)
@@ -400,7 +403,7 @@ theorem Good.caseI_aux (hG : D.Good) {g : G} (hg : g ∉ M₁ ⊓ M₂) {Q Q' : 
   have hQP : Q ≤ conjSub g D.S := hG.ea_le_conj_S hxg hx1 hxQ hF.Q₁_ea
   have hA : conjSub g⁻¹ Q ≤ D.S := (le_conjSub_iff g).mp hQP
   have hAe := F7.isElemAbelian_conjSub (g := g⁻¹) hF.Q₁_ea
-  have hcard : Nat.card Q ≤ Nat.card (conjSub g⁻¹ Q) := by rw [card_conjSub]
+  have hcard : Nat.card Q ≤ Nat.card (conjSub g⁻¹ Q) := by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hQeq : Q = conjSub g Q ∨ Q = conjSub g Q' := by
     rcases hF.maxea _ hA hAe hcard with h | h
     · left
@@ -438,7 +441,7 @@ theorem Good.caseI' (hG : D.Good) {g : G} (hg : g ∉ M₁ ⊓ M₂) {x : G} (hx
     have : (g⁻¹)⁻¹ * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [this]; exact hxZ
   have hxS : g⁻¹ * x * g ∈ D.S := mem_conjSub.mp hxP
-  obtain ⟨Q, hQ, hS, hQc⟩ := hG.caseI hg' hx' hxS (conj_ne_one' hx1)
+  obtain ⟨Q, hQ, hS, hQc⟩ := hG.caseI hg' hx' hxS (inv_conj_ne_one hx1)
   have hSP : D.S ⊓ conjSub g D.S = conjSub g Q := by
     have : conjSub g Q = conjSub g D.S ⊓ D.S := by
       rw [← hS, conjSub_inf, conjSub_inv_conjSub]
@@ -478,13 +481,13 @@ theorem Good.caseII_aux (hG : D.Good) {g : G}
     · rw [h, D.frame.card_eq]
   have hcard2 : Nat.card D.Q₁ ≤ Nat.card Qb := by
     rcases hQb with h | h
-    · rw [h, card_conjSub]
-    · rw [h, card_conjSub, D.frame.card_eq]
+    · rw [h, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
+    · rw [h, GH74.QTGen4.DSGen4.dsa6_card_conjSub, D.frame.card_eq]
   have hFa' := D.frame.conj a
   have hA : Qa = conjSub a D.Q₁ ∨ Qa = conjSub a D.Q₂ :=
-    hFa'.maxea Qa hQa_le hFa.Q₁_ea (by rw [card_conjSub]; exact hcard1)
+    hFa'.maxea Qa hQa_le hFa.Q₁_ea (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]; exact hcard1)
   have hB : Qb = conjSub a D.Q₁ ∨ Qb = conjSub a D.Q₂ :=
-    hFa'.maxea Qb hQb_le hFb.Q₁_ea (by rw [card_conjSub]; exact hcard2)
+    hFa'.maxea Qb hQb_le hFb.Q₁_ea (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]; exact hcard2)
   have hne : Qa ≠ Qb := by
     intro heq
     obtain ⟨w, hw, hw1⟩ := Z_ne_one_mem hG g

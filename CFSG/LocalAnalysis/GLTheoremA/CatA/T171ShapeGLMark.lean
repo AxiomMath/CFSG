@@ -36,9 +36,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AGrp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CLayer
@@ -58,10 +56,8 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Blocks.Defs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Statements
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
@@ -108,7 +104,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -127,16 +122,12 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.Blueprint.LieModelAPI
 import CFSG.ClassicalGroups.UnitaryFlag.PointSylow
 import CFSG.GH74.GLS.IVK.Proofs2.OddTools
@@ -150,6 +141,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 import CFSG.LocalAnalysis.GLTheoremA.S12.Compl123
 import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3UnitaryGen
 import CFSG.Models.Transport
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public meta import Certificates.Certificate2264
 
 public section
 
@@ -253,7 +248,7 @@ private theorem label_linear {X : Type} [Group X] {lab : LargeEvenLabel} {N n : 
         obtain ⟨ht, hr, hn⟩ := RankOne.lieModel_PSL_two_two_unique_of_card_eq hX hM' rfl
         exact ⟨ht, hr, hc, hn⟩
       · have hN3 : 3 ≤ N := by
-          have := (F4Pilot.statedLieAdmissible_of_lieModel hX).2.2.1
+          have := (Blueprint.LieModel.admissible hX).2.2.1
           omega
         obtain ⟨ht, hr, hn⟩ := LinearPilot.lieModel_PSL_two_unique hN3 hX hM'
         exact ⟨ht, hr, hc, hn⟩
@@ -287,10 +282,10 @@ private theorem label_unitary {X : Type} [Group X] {lab : LargeEvenLabel} {N n :
       · subst hN3
         obtain ⟨ht, hr, hn⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.su3EvenTypeDet X n
           (markTag lab) (markRank lab) (markDeg lab) hX
-          (F4Pilot.statedLieAdmissible_of_lieModel hM') hM'
+          (Blueprint.LieModel.admissible hM') hM'
         exact ⟨ht, hr, hc, hn⟩
       · have hN4 : 4 ≤ N := by
-          have := (F4Pilot.statedLieAdmissible_of_lieModel hX).2.2.1
+          have := (Blueprint.LieModel.admissible hX).2.2.1
           omega
         obtain ⟨ht, hr, hn⟩ :=
           UnitaryPilot.lieModel_PSU_two_unique_of_card_eq hN4 hX hM' rfl

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Orth.Weights
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsOrthLow
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Orth.Lift
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -169,9 +170,9 @@ theorem eq_zero_of_forall_mem_omega_apply_eq [Finite K] {U : Type} [AddCommGroup
   have hcomm : ∀ g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup QU,
       TauCeti.QuadraticMap.orthogonalGroup QU⁆, M ∘ₗ (g : U →ₗ[K] U) = (g : U →ₗ[K] U) ∘ₗ M := by
     intro g hg
-    have hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup QU := orthDerived_le_orthogonalGroup' QU hg
+    have hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup QU := StandardType.OmMv.orthDerived_le_O QU hg
     refine LinearMap.ext fun x => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hM, map_smul, hw g hg]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hM, map_smul, hw g hg]
     congr 1
     calc polar QU (g x) w = polar QU (g x) (g w) := by rw [hw g hg]
       _ = polar QU x w := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hgO x w
@@ -285,7 +286,7 @@ theorem mem_othersSpace_of_forall_apply_eq [Finite K] (hx : OddOrderIsometry Q p
   have hw0 : (⟨w, hw⟩ : fixedSpace x) = 0 := by
     refine eq_zero_of_forall_mem_omega_apply_eq hK _ hx.polarBilin_fixed_nondegenerate hW
       fun g hg => ?_
-    obtain ⟨s, hs⟩ := restrictFixed_surjective hx g (orthDerived_le_orthogonalGroup' _ hg)
+    obtain ⟨s, hs⟩ := restrictFixed_surjective hx g (StandardType.OmMv.orthDerived_le_O _ hg)
     have hs' : restrictFixed Q x s ∈ orthDerived (Q.comp (fixedSpace x).subtype) := hs ▸ hg
     have hsS : (s : V ≃ₗ[K] V) ∈ supportedFixedDerived Q x :=
       mem_supportedFixedDerived.mpr ⟨s.2, hs'⟩
@@ -412,7 +413,7 @@ theorem exists_eq_conj_of_similitude (hQ : (polarBilin Q).Nondegenerate) (hK : r
       TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.subtype)⁆,
       M ∘ₗ (g : W →ₗ[K] W) = (g : W →ₗ[K] W) ∘ₗ M := by
     intro g hg
-    obtain ⟨s, hs⟩ := restrictFixed_surjective hy g (orthDerived_le_orthogonalGroup' _ hg)
+    obtain ⟨s, hs⟩ := restrictFixed_surjective hy g (StandardType.OmMv.orthDerived_le_O _ hg)
     have hs' : restrictFixed Q x s ∈ orthDerived (Q.comp W.subtype) := hs ▸ hg
     have hsS : (s : V ≃ₗ[K] V) ∈ supportedFixedDerived Q x :=
       mem_supportedFixedDerived.mpr ⟨s.2, hs'⟩

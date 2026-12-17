@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeACompatFarB
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCfg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGTypeABstarFarProofGlueCtx
 
 public section
 
@@ -92,12 +95,12 @@ private theorem ggFarCtx_abab_mem_range₂ {G : Type} [Group G] [Finite G] {p : 
     exact e
   have hPa : ψ.range ≤ φ₂.range.map (MulAut.conj a).toMonoidHom := by
     rintro _ ⟨s, rfl⟩
-    refine mem_map_conj_iff.2 ⟨ψ s, hψK' s, ?_⟩
+    refine conj_map_mem.2 ⟨ψ s, hψK' s, ?_⟩
     rw [ha_comm s]
     group
   have hPb : ψ.range ≤ φ₁.range.map (MulAut.conj b₁).toMonoidHom := by
     rintro _ ⟨s, rfl⟩
-    refine mem_map_conj_iff.2 ⟨ψ s, hψL s, ?_⟩
+    refine conj_map_mem.2 ⟨ψ s, hψL s, ?_⟩
     rw [hb₁_comm s]
     group
   have hperfY : Group.IsPerfect (SpecialLinearGroup (Fin m) (GaloisField 2 f)) :=
@@ -108,10 +111,10 @@ private theorem ggFarCtx_abab_mem_range₂ {G : Type} [Group G] [Finite G] {p : 
       φ₁.range.map (MulAut.conj b₁).toMonoidHom :=
     eq_map_conj_of_pComponents a b₁ hPK hPL hzw hPa hPb hY hgY hg1 hgp
   have hbM : b ∈ φ₁.range.map (MulAut.conj b₁).toMonoidHom :=
-    mem_map_conj_iff.2 ⟨b₀, hb₀L, hb₁b₀⟩
+    conj_map_mem.2 ⟨b₀, hb₀L, hb₁b₀⟩
   have haM : a * b * a⁻¹ ∈ φ₁.range.map (MulAut.conj b₁).toMonoidHom := by
     rw [← hM]
-    exact mem_map_conj_iff.2 ⟨b, hbK, rfl⟩
+    exact conj_map_mem.2 ⟨b, hbK, rfl⟩
   have huM : u ∈ φ₂.range.map (MulAut.conj a).toMonoidHom := by
     have e : u = (a * b * a⁻¹) * b := by rw [hu, ← ha, ← hb, ha']
     rw [e, hM]
@@ -123,7 +126,7 @@ private theorem ggFarCtx_abab_mem_range₂ {G : Type} [Group G] [Finite G] {p : 
       _ = b * a * (b * b) * a * b := by rw [ha2]; group
       _ = b * (a * a) * b := by rw [hb2]; group
       _ = 1 := by rw [ha2, mul_one, hb2]
-  obtain ⟨k, hkK, hk⟩ := mem_map_conj_iff.1 huM
+  obtain ⟨k, hkK, hk⟩ := conj_map_mem.1 huM
   have hk' : k = u⁻¹ := by
     calc k = a⁻¹ * (a * k * a⁻¹) * a := by group
       _ = a⁻¹ * u * a := by rw [hk]
@@ -167,34 +170,10 @@ theorem GGFarCtx.commute_weylRep_of_pComponents {G : Type} [Group G] [Finite G] 
   rw [hs] at hh'
   have hperfK : Group.IsPerfect (SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f)) :=
     slPerfect_of_four_le_card (by omega) h4
-  exact commute_of_ggDiagConj_right h2 odd_natCard_units_of_charTwo hC.three_le hC.lifts.ker₁
+  exact commute_of_ggDiagConj_right h2 odd_card_units hC.three_le hC.lifts.ker₁
     hC.lifts.ker₂ hC.lifts.compat hi hj rfl hh' (fun hcent huu =>
-      eq_one_of_mem_range_of_centralizes hperfK odd_natCard_units_of_charTwo hC.lifts.ker₂
+      eq_one_of_mem_range_of_centralizes hperfK odd_card_units hC.lifts.ker₂
         ⟨s, hs⟩ hcent huu)
-
-private theorem ggFarCfg_dvd_card_J {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {n f : ℕ} {y : G} {K : Subgroup G}
-    (h : GGTypeANbrCfg p B Bs x L D J n f y K)
-    {φ₁ φ₂ : SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f) →* G}
-    (hC : GGFarCtx p Bs φ₁ φ₂ x y)
-    (hJ : (φ₁.comp (slLowerBlockHom n (GaloisField 2 f))).range = J) :
-    p ∣ Nat.card J := by
-  have hp : p.Prime := hC.prime
-  have : Fact p.Prime := ⟨hp⟩
-  have hn : 3 ≤ n := hC.three_le
-  obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
-  obtain ⟨g, hg, hg1, hgp⟩ :=
-    exists_orderP_mem_lowerLower (F := GaloisField 2 f) (X := G) (p := p) h.dvd_natCard_units
-      (m := N) (by omega) hC.lifts.ker₁
-  have hgJ : g ∈ J := by
-    obtain ⟨s, hs⟩ := hg
-    rw [← hs, ← hJ]
-    exact ⟨slLowerBlockHom N (GaloisField 2 f) s, rfl⟩
-  have h1 : orderOf (⟨g, hgJ⟩ : J) = p := by
-    rw [Subgroup.orderOf_mk]
-    exact orderOf_eq_prime hgp hg1
-  rw [← h1]
-  exact orderOf_dvd_natCard _
 
 theorem GGTypeANbrCfg.commute_weylRep_of_diag {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {n f : ℕ} {y : G} {K : Subgroup G}
@@ -212,7 +191,7 @@ theorem GGTypeANbrCfg.commute_weylRep_of_diag {G : Type} [Group G] [Finite G] {p
   have hC : GGFarCtx p Bs φ₁ φ₂ x y := ggFarCtx_of_cfg hN hL hk₁ hK hk₂ hc hdiag
   refine hC.commute_weylRep_of_pComponents hN.dvd_natCard_units ?_ ?_ hi hj ?_
   · rw [hL]
-    exact hN.pComponent_L (ggFarCfg_dvd_card_J hN hC hJ)
+    exact hN.pComponent_L (ggGlue_dvd_card_J hN hC hJ)
   · rw [hK]
     exact hN.pComponent_K
   · exact ggTypeABstarFar_of_bstarDiag hN hL hk₁ hK hk₂ hJ hc hdiag hi hj

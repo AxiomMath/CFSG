@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.BasicBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

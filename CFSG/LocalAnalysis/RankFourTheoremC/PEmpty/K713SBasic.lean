@@ -177,7 +177,4 @@ theorem outLift_of_section_ker {p : ℕ} (hp : p.Prime) {K : Type*} [Group K] [F
     (hker : Θ.ker = inner K) : OutLift p K :=
   outLift_of_section hp Θ φ hΘφ hker.ge (by rw [hker, relIndex_self]; exact hp.not_dvd_one)
 
-theorem finite_ringAut (K : Type*) [Field K] [Finite K] : Finite (RingAut K) :=
-  Finite.of_injective (fun σ : RingAut K => (σ : K → K)) DFunLike.coe_injective
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713S

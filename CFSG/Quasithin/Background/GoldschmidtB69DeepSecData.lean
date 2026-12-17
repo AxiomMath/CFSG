@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FFC11D
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -34,13 +35,13 @@ theorem sectionFittingData (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (Mu
   have hAW := a_stab_irr hV hA hLq hLA hW
   have hAZ : ∀ b ∈ A, ∀ w ∈ W ⊓ fixV L, b w ∈ W ⊓ fixV L :=
     isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn)
-  have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
-  have hAZs : A ≤ stabSub (W ⊓ fixV L) := B1.le_stabSub_of_invariant hAZ
+  have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
+  have hAZs : A ≤ stabSub (W ⊓ fixV L) := le_stabSub_of_forall hAZ
   have hMW : L ⊔ A ≤ stabSub W := sup_le hLW hAWs
   have hMZ : L ⊔ A ≤ stabSub (W ⊓ fixV L) := sup_le hLZ hAZs
   have hsupn : ∀ y ∈ L ⊔ A, ∀ l ∈ L, y * l * y⁻¹ ∈ L := by
     intro y hy l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hy
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hy
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')
@@ -100,7 +101,7 @@ theorem sectionFittingData (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (Mu
     B5.isIrrSec_autSec hlt hirr hLW hLZ
   have hO2G : pCoreOf 2 (autSec (L ⊔ A) W (W ⊓ fixV L)) = ⊥ := n1_pCoreOf_eq_bot hS2 hLG hIrr
   have hFstar : quasithinGenFitting (autSec (L ⊔ A) W (W ⊓ fixV L)) = autSec L W (W ⊓ fixV L) :=
-    B1Red.quasithinGenFitting_eq_of_two_quot hLG hLbn (B1Red.isQuasisimple_to_open hLbq) hHb2 hO2G
+    B1Red.quasithinGenFitting_eq_of_two_quot hLG hLbn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLbq) hHb2 hO2G
   exact ⟨ℓ, hℓs, hcent, hLbq, hIrr, hFstar, hLbn, fun _ _ l => hℓa l⟩
 
 end B69

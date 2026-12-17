@@ -19,15 +19,8 @@ open CFSG.KC.Child3 (tabP)
 
 theorem hsz : szOK 360 9 = true := by decide
 
-theorem perm_head {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {D : List (List Int)}
-    (h : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at h
-  simp only [bAnd_iff] at h
-  exact h.2.2.2.2.1
-
 theorem ppS {j : Nat} (hj : j < 18) : PP 360 9 (CertificateChecks.KernelO8.AP.S j) :=
-  PP_of_permOK2 hsz (allN_spec (perm_head CertificateChecks.KernelO8.AP.head) j hj)
+  PP_of_permOK2 hsz (allN_spec (CFSG.KC.O8.perm_head CertificateChecks.KernelO8.AP.head) j hj)
 
 set_option exponentiation.threshold 3240 in
 theorem toTable_eq_tabN {X : Nat} {g : Equiv.Perm (Fin 360)} (h : Orb.PRep 360 9 X g) :
@@ -40,7 +33,7 @@ theorem toTable_eq_tabN {X : Nat} {g : Equiv.Perm (Fin 360)} (h : Orb.PRep 360 9
   exact congrArg UInt32.ofNat (h ⟨i, hi⟩).symm
 
 theorem prep_sg {X : Nat} (hX : PP 360 9 X) : Orb.PRep 360 9 X (sg 360 9 X) := fun x =>
-  (Orb.unpack_get x.isLt).symm.trans (rep_sg hX x)
+  (SporSch.unpack_getT x.isLt).symm.trans (rep_sg hX x)
 
 theorem tabP_eq_tabN {X : Nat} (hX : PP 360 9 X) : tabP 360 9 X = tabN 360 9 X := by
   rw [tabP_eq hX]
@@ -77,7 +70,7 @@ theorem prep_curtis {l : Nat} (hl : l < 8) :
   unfold permOfInv
   rw [dite_eq_left hinv]
   change _ = (curtisArr l)[x.val]!
-  rw [ht, Orb.unpack_get x.isLt]
+  rw [ht, SporSch.unpack_getT x.isLt]
 
 theorem getD_RG {l : Nat} (hl : l < 8) : RG.getD l (pidn 360 9) = CertificateChecks.KernelO8.AP.S l := by
   rw [RG, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hl]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA312AD
 public import CFSG.Sporadic.HS
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,29 +14,6 @@ open CFSG.Open CFSG.SectionRank CFSG.Quasithin CFSG.QuasithinUnique
 section General
 
 variable {G : Type} [Group G]
-
-theorem normal_of_le_center' {H : Subgroup G} (h : H ≤ Subgroup.center G) : H.Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_center_iff.mp (h hn) g, mul_inv_cancel_right]
-    exact hn⟩
-
-theorem pCore_eq_of_isSimpleGroup (W : Subgroup G) [W.Normal] (hW2 : IsPGroup 2 W)
-    (hs : IsSimpleGroup (G ⧸ W)) (hnp : ¬ IsPGroup 2 (G ⧸ W)) : CFSG.pCore 2 G = W := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm ?_ (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance hW2)
-  have hn : ((CFSG.pCore 2 G).map (QuotientGroup.mk' W)).Normal :=
-    (inferInstance : (CFSG.pCore 2 G).Normal).map _ (QuotientGroup.mk'_surjective W)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((CFSG.pCore 2 G).map
-    (QuotientGroup.mk' W)) with h | h
-  · intro x hx
-    have : QuotientGroup.mk' W x ∈ (CFSG.pCore 2 G).map (QuotientGroup.mk' W) := ⟨x, hx, rfl⟩
-    rwa [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-  · exfalso
-    apply hnp
-    have hp : IsPGroup 2 ((CFSG.pCore 2 G).map (QuotientGroup.mk' W)) :=
-      (CFSG.pCore_isPGroup (p := 2) (G := G)).map _
-    rw [h] at hp
-    exact hp.of_equiv Subgroup.topEquiv
 
 theorem mem_of_comm_of_isSimpleGroup {N : Subgroup G} [N.Normal] (hs : IsSimpleGroup (G ⧸ N))
     (hp : ¬ (Nat.card (G ⧸ N)).Prime) {z : G} (hz : ∀ b : G, z * b = b * z) : z ∈ N := by
@@ -112,15 +90,15 @@ theorem comm_of_pow_seven [Finite G] {N : Subgroup G} [N.Normal]
     refine Equiv.ext fun x => Subtype.ext ?_
     rw [hpow 7 x, hg]
     simp
-  have hmod : σ.supportᶜ.card % 7 = Fintype.card {w : G // w ∈ N ∧ w * w = 1} % 7 :=
-    Equiv.Perm.card_compl_support_modEq h7
-  have hfix : ∀ x, σ x = x → x ∈ σ.supportᶜ := fun x hx =>
-    Finset.mem_compl.mpr fun h => (Equiv.Perm.mem_support.mp h) hx
+  have hmod : σ.supportFinsetᶜ.card % 7 = Fintype.card {w : G // w ∈ N ∧ w * w = 1} % 7 :=
+    Equiv.Perm.card_compl_supportFinset_modEq h7
+  have hfix : ∀ x, σ x = x → x ∈ σ.supportFinsetᶜ := fun x hx =>
+    Finset.mem_compl.mpr fun h => (Equiv.Perm.mem_supportFinset_iff.mp h) hx
   have hne : (⟨1, N.one_mem, one_mul 1⟩ : {w : G // w ∈ N ∧ w * w = 1}) ≠ ⟨v, hvN, hv2⟩ :=
     fun h => hv1 (congrArg Subtype.val h).symm
-  have h2 : 2 ≤ σ.supportᶜ.card := by
+  have h2 : 2 ≤ σ.supportFinsetᶜ.card := by
     have hsub : ({⟨1, N.one_mem, one_mul 1⟩, ⟨v, hvN, hv2⟩} :
-        Finset {w : G // w ∈ N ∧ w * w = 1}) ⊆ σ.supportᶜ := by
+        Finset {w : G // w ∈ N ∧ w * w = 1}) ⊆ σ.supportFinsetᶜ := by
       intro x hx
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl
@@ -128,17 +106,17 @@ theorem comm_of_pow_seven [Finite G] {N : Subgroup G} [N.Normal]
       · exact hfix _ (Subtype.ext (show g * v * g⁻¹ = v by rw [hgv, mul_inv_cancel_right]))
     have := Finset.card_le_card hsub
     rwa [Finset.card_pair hne] at this
-  have hle := Finset.card_le_univ σ.supportᶜ
+  have hle := Finset.card_le_univ σ.supportFinsetᶜ
   have hS8 : Fintype.card {w : G // w ∈ N ∧ w * w = 1} ≤ 8 := by
     rw [← Nat.card_eq_fintype_card]
     exact hN
-  have huniv := Finset.eq_univ_of_card _ (by omega : σ.supportᶜ.card = _)
-  have hx : (⟨w, hwN, hw2⟩ : {w : G // w ∈ N ∧ w * w = 1}) ∈ σ.supportᶜ := by
+  have huniv := Finset.eq_univ_of_card _ (by omega : σ.supportFinsetᶜ.card = _)
+  have hx : (⟨w, hwN, hw2⟩ : {w : G // w ∈ N ∧ w * w = 1}) ∈ σ.supportFinsetᶜ := by
     rw [huniv]
     exact Finset.mem_univ _
   have hσw : σ ⟨w, hwN, hw2⟩ = ⟨w, hwN, hw2⟩ := by
     by_contra h
-    exact (Finset.mem_compl.mp hx) (Equiv.Perm.mem_support.mpr h)
+    exact (Finset.mem_compl.mp hx) (Equiv.Perm.mem_supportFinset_iff.mpr h)
   have h3 : g * w * g⁻¹ = w := congrArg Subtype.val hσw
   calc g * w = g * w * g⁻¹ * g := by group
     _ = w * g := by rw [h3]
@@ -179,17 +157,6 @@ theorem comm_of_isSimpleGroup {N : Subgroup G} [N.Normal]
 end General
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem isPGroup_of_isZ4StarExtra2 {W : Type} [Group W] (h : IsZ4StarExtra2 W) :
-    IsPGroup 2 W := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Z, E, hZ4, -, hE, hZcen, hsup, -⟩ := h
-  have : Z.Normal := normal_of_le_center' hZcen
-  have hZ2 : IsPGroup 2 ↥Z := IsPGroup.of_card (n := 2) (by rw [hZ4]; norm_num)
-  have hE2 : IsPGroup 2 ↥E := IsPGroup.of_card (n := 5) (by rw [hE.2])
-  have h := hZ2.to_sup_of_normal_left hE2
-  rw [hsup] at h
-  exact h.of_equiv Subgroup.topEquiv
 
 theorem eq_of_center_involution {W : Type} [Group W] [Finite W] (h : IsZ4StarExtra2 W)
     {v w : W} (hv : v ∈ Subgroup.center W) (hw : w ∈ Subgroup.center W) (hv2 : v * v = 1)
@@ -246,10 +213,10 @@ theorem false_of_isZ4StarExtra2 {T B V : Subgroup X} (hB : B ∈ lFamily T) (N :
     [N.Normal] (hN : IsZ4StarExtra2 ↥N) (hs : IsSimpleGroup (↥B ⧸ N)) (hVB : V ≤ B)
     (hV : IsElemAbelian 2 V) (hBV : B ≤ Subgroup.normalizer (V : Set X)) (hcomm : ⁅V, B⁆ = V)
     (hV1 : V ≠ ⊥) (hc : pCoreOf 2 B ≤ Subgroup.centralizer (V : Set X)) : False := by
-  have hN2 := isPGroup_of_isZ4StarExtra2 hN
-  have heq := pCore_eq_of_isSimpleGroup N hN2 hs (not_isPGroup_quotient hB N hN2)
+  have hN2 := Ch1Four.isPGroup_of_isZ4StarExtra2 hN
+  have heq := SBd17.pCore_eq_of_simple_quotient N hN2 hs (not_isPGroup_quotient hB N hN2)
   refine false_of_V hVB hV hBV hcomm hV1 hc fun v hv hvc hv2 b hb => ?_
-  rw [pCoreOf_eq_map, heq] at hv hvc
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore, heq] at hv hvc
   obtain ⟨v', hv'N, rfl⟩ := hv
   have hnc : (⟨v', hv'N⟩ : ↥N) ∈ Subgroup.center ↥N := by
     refine Subgroup.mem_center_iff.mpr fun u => ?_
@@ -312,7 +279,7 @@ theorem false_of_isZ4Cubed {T B V : Subgroup X} (hT : IsSylowTwoOf T ⊤) (hB : 
     (hc : pCoreOf 2 B ≤ Subgroup.centralizer (V : Set X)) : False := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨e₁⟩ := id hN
-  have hs : IsSimpleGroup (↥B ⧸ N) := isSimpleGroup_of_stated hY
+  have hs : IsSimpleGroup (↥B ⧸ N) := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hY
   have hcardQ : Nat.card (↥B ⧸ N) = 168 := by
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hY).1 rfl]
     decide
@@ -347,9 +314,9 @@ theorem false_of_isZ4Cubed {T B V : Subgroup X} (hT : IsSylowTwoOf T ⊤) (hB : 
     have h : (⟨x, hx⟩ : ↥N) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ :=
       e₁.injective (by rw [map_mul, map_mul, mul_comm])
     exact congrArg Subtype.val h
-  have heq := pCore_eq_of_isSimpleGroup N hN2 hs (not_isPGroup_quotient hB N hN2)
+  have heq := SBd17.pCore_eq_of_simple_quotient N hN2 hs (not_isPGroup_quotient hB N hN2)
   refine false_of_V hVB hV hBV hcomm hV1 hc fun v hv _ hv2 b hb => ?_
-  rw [pCoreOf_eq_map, heq] at hv
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore, heq] at hv
   obtain ⟨v', hv'N, rfl⟩ := hv
   exact congrArg Subtype.val (comm_of_isSimpleGroup hNc hs hgN hgΩ ⟨b, hb⟩ hv'N
     (Subtype.ext (by simpa using hv2)))

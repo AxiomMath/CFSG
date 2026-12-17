@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSlices
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLSlice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -137,7 +138,7 @@ theorem pairSlice_inter
     rintro ⟨y, hy⟩
     exact Subtype.ext (pairSlice_commute hpair hy hx₂)
   rw [hZ] at hxZ
-  exact eq_one_or_eq_of_mem_zpowers (by rw [pow_two]; exact hu2) hxZ
+  exact mem_zpowers_of_sq (by rw [pow_two]; exact hu2) hxZ
 
 abbrev PairBlockScalar {m : ℕ} (a b : Fin m) (M : Matrix (Fin m) (Fin m) K) : Prop :=
   M a a = M b b ∧ M a b = 0 ∧ M b a = 0

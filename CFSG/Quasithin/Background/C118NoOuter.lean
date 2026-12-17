@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C118BridgeTwo
 public import CFSG.Quasithin.Background.C118NoOuterAct
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -69,7 +71,7 @@ theorem not_commutator_thompsonJ_eq_bot (hB : IsSylowTwoOf B H) (hchar : CharTwo
     calc B = baum B := hbaum.symm
       _ = baum (pCoreOf 2 H) := h3
       _ ≤ pCoreOf 2 H := C1GN.baum_le _
-  have hQB := B6.pCoreOf_two_le_of_isSylowTwoOf hB
+  have hQB := pCoreOf_le_of_isSylowTwoOf hB
   have hBeq : B = pCoreOf 2 H := le_antisymm hBQ hQB
   exact hMP.not_normal (hBeq ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
 
@@ -112,7 +114,7 @@ theorem noOuter_of_natData (hB : IsSylowTwoOf B H) (hchar : CharTwo H)
   have hρ' : ∀ p : ↥B, ((ρ' p : Gamma d.F) : Equiv.Perm (Fin 2 → d.F)) =
       scalePerm u * ρB p * (scalePerm u)⁻¹ := fun p => rfl
   have hW1B : clW1 B H ≤ B :=
-    (clW1_le_clV B H).trans ((clV_le_core hB hchar).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hB))
+    (clW1_le_clV B H).trans ((clV_le_core hB hchar).trans (pCoreOf_le_of_isSylowTwoOf hB))
   let V' : Subgroup ↥B := (clW1 B H).subgroupOf B
   have hVn : V'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hW1B).mpr
     (fun b hb => H_le_normalizer_clW1 B H (hBH hb))

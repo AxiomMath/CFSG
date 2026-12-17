@@ -73,7 +73,7 @@ theorem wS₂_e6Six (α : Fin Tag.E6.rank → ℤ) (hα : IsRoot Tag.E6 α)
 theorem twClassData_e6Six : TwClassData TwClass.e6Six := by
   refine ⟨?_, ?_, ?_⟩
   · have h : (coxeterSystem Tag.E6).wordProd TwClass.wordE6 • highRoot Tag.E6 = highRoot Tag.E6 := by
-      rw [wordProd_smul_foldr]
+      rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact DataE6Six.hwθ
     exact h
   · intro α hα

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinPair
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SylowE6
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -59,20 +60,6 @@ theorem natCard_map_conj' (A : Subgroup (hV.minGroup k)) (g : hV.minGroup k) :
     Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
   (Nat.card_congr (A.equivMapOfInjective _ (MulAut.conj g).injective).toEquiv).symm
 
-theorem comm_of_exp_two {G : Type*} [Group G] {A : Subgroup G} (hel : ∀ a ∈ A, a ^ 2 = 1) :
-    ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hel (a * b) (mul_mem ha hb)
-  have h2 := hel a ha
-  have h3 := hel b hb
-  have : a * b = (a * b)⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← sq]; exact h1
-  rw [mul_inv_rev] at this
-  have ha' : a⁻¹ = a := by rw [inv_eq_iff_mul_eq_one, ← sq]; exact h2
-  have hb' : b⁻¹ = b := by rw [inv_eq_iff_mul_eq_one, ← sq]; exact h3
-  rw [ha', hb'] at this
-  exact this
-
 theorem bound_of_conj [Finite k] (U : Subgroup (hV.minGroup k))
     (hconj : ∀ A : Subgroup (hV.minGroup k), (∀ a ∈ A, a ^ 2 = 1) →
       ∃ g : hV.minGroup k, A.map (MulAut.conj g).toMonoidHom ≤ U)
@@ -118,7 +105,7 @@ theorem e6_27_pair_bound_all (A : Subgroup (e6Data_valid.minGroup K)) (hA : A �
       Nat.card A ^ 2 * Nat.card (fixedSub (hV := e6Data_valid) (k := K) A) ≤ Nat.card K ^ 42 := by
   have := finite_minGroup6 K
   exact bound_of_conj e6Data_valid K (posU6 K)
-    (fun B hB => e6_conj_into_posU6 K B (isPGroup_of_sq B hB)) 26 42
+    (fun B hB => e6_conj_into_posU6 K B (LocalAnalysis.GLTheoremA.kd_isPGroup_two B hB)) 26 42
     (fun B hBU hBne hBel => e6_27_pair_bound K (A := B) (by rwa [← posU6_eq K])
       (comm_of_exp_two hBel) hBne) A hA hel
 
@@ -134,3 +121,39 @@ theorem e6_27_no_offender (A : Subgroup (e6Data_valid.minGroup K)) (hA : A ≠ �
 end E6
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open FFExc
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+
+public theorem card_le_of_conj_abelian' {τ : Tag} {D : MinData τ} (hV : D.Valid) {R : List (List ℤ)}
+    (hPD : PosData τ R) (hc0 : 0 < τ.cartan.det) {k : Type*} [Field k] [Finite k]
+    (U : Subgroup (hV.minGroup k)) (hU : U = posUnip hV k)
+    (hconj : ∀ A : Subgroup (hV.minGroup k), (∀ a ∈ A, a ^ 2 = 1) →
+      ∃ g : hV.minGroup k, A.map (MulAut.conj g).toMonoidHom ≤ U) (N : ℕ)
+    (hab : ∀ X : Finset (Fin τ.rank → ℤ), (∀ γ ∈ X, IsRoot τ γ ∧ 0 < ht γ) →
+      (∀ γ ∈ X, ∀ δ ∈ X, ¬ IsRoot τ (γ + δ)) → X.card ≤ N)
+    (A : Subgroup (hV.minGroup k)) (hel : ∀ a ∈ A, a ^ 2 = 1) :
+    Nat.card A ≤ Nat.card k ^ N := by
+  obtain ⟨g, hg⟩ := hconj A hel
+  have hel' : ∀ b ∈ A.map (MulAut.conj g).toMonoidHom, b ^ 2 = 1 := by
+    rintro _ ⟨a, ha, rfl⟩
+    rw [← map_pow, hel a ha, map_one]
+  have hAU : A.map (MulAut.conj g).toMonoidHom ≤ lvlU hV k (fWt τ.rank) 1 := by
+    rw [lvlU_one_eq hV hPD k, ← hU]; exact hg
+  obtain ⟨X, Y, hXr, hXX, -, hcard, -, -⟩ := exists_leading_data (hV := hV) (k := k) hc0
+    (fun γ δ hγ hδ h => hPD.inj γ δ hγ hδ h) hAU (comm_of_exp_two hel')
+  have hXP : ∀ γ ∈ X, IsRoot τ γ ∧ 0 < ht γ := fun γ hγ =>
+    ⟨(hXr γ hγ).1, (hPD.pos γ (hXr γ hγ).1).1 (hXr γ hγ).2⟩
+  have hq : 1 ≤ Nat.card k := Nat.card_pos
+  rw [← natCard_map_conj' hV k A g]
+  exact hcard.trans (Nat.pow_le_pow_right hq (hab X hXP hXX))
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6

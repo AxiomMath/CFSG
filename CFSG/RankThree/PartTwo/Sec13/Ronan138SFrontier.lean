@@ -119,9 +119,7 @@ public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankContract
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Maximal
-public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1129
 public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1130
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSAlt
 public import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofChooseG
@@ -137,7 +135,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res2Proof
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res3ProofUPlus
 public import CFSG.RankThree.PartTwo.Sec6.Item611ResProof
 public import Certificates.Certificate260405
-public import Certificates.Certificate55101
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 import CFSG.RankThree.PartTwo.Sec18.Item184a
 import CFSG.RankThree.PartTwo.Sec18.Rem187
@@ -145,6 +142,8 @@ import CFSG.RankThree.PartTwo.Sec19.Item1912
 import CFSG.RankThree.PartTwo.Sec19.Item195
 import CFSG.RankThree.PartTwo.Sec19.Step1914E
 import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
+public import Certificates.Data.GH74.BTFinCkM12
+public meta import Certificates.Data.GH74.BTFinCkM12
 
 public section
 
@@ -162,11 +161,11 @@ theorem item138_of_frontier
     step138ENeDSeven_of (step138ENeDSevenT_of rank3II_13_1_holds sporadicModels131
       (step138ENeDHeisT_of rank3II_13_1_holds sporadicModels131))
   have hTwo : Step138ENeDTwo := step138ENeDTwo_of Ronan138W.omegaCent_holds hcore
-  have h45 : Sec4.Item4_5 := Sec11.Close.closed_sec4Item4_5
+  have h45 : Sec4.Item4_5 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
   have h48 : Sec4.Item4_8 := Sec11.Close.closed_sec4Item4_8
   have h422 : Sec4.Item4_22 :=
-    KFacts.rank3II_4_22_of_items_noItem41 h45 Sec11.Close.closed_tBLitGriessMultipliersAllModels
-      Sec11.Close.closed_sec4Item4_3
+    KFacts.rank3II_4_22_of_items_noItem41 h45 CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
+      CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
   have h131 : Item131 := rank3II_13_1_holds
   have h132 : Item132 := rank3II_13_2_of h131 h422 h45
@@ -192,8 +191,5 @@ theorem item138_of_frontier
     (item138SylHN_of hPZ)
     (item138SN_of h131 sporadicModels131 Sec4.Sporadic.rank3II_4_14_local KFacts.ks18M12
       (fun X _ hX => Toolkit.m12ThreeLocalData X hX) hKS)
-
-theorem item138N_holds
-    : Item138N := item138_of_frontier
 
 end CFSG.RankThree.PartTwo.Sec13.Ronan138S

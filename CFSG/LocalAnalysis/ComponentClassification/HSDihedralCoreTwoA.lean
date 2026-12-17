@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwo
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -24,8 +25,8 @@ theorem TwoA_conj_dz (hu : ∃ u ∈ Δ.D, u ≠ 1 ∧ φ.x⁻¹ * u * φ.x ∈ 
   have hN : ∀ s ∈ Δ.S, ∀ n ∈ N, s * n * s⁻¹ ∈ N := by
     intro s hs n hn
     obtain ⟨hnD, hnD'⟩ := mem_inf.mp hn
-    rw [mem_map_conj_iff] at hnD'
-    refine mem_inf.mpr ⟨Δ.conj_mem_D s hs n hnD, mem_map_conj_iff.mpr ?_⟩
+    rw [mem_conj_map] at hnD'
+    refine mem_inf.mpr ⟨Δ.conj_mem_D s hs n hnD, mem_conj_map.mpr ?_⟩
     have h := Δ.conj_mem_D _ (φ.conj_inv_mem hs) _ hnD'
     have he : φ.x⁻¹ * (s * n * s⁻¹) * φ.x =
         φ.x⁻¹ * s * φ.x * (φ.x⁻¹ * n * φ.x) * (φ.x⁻¹ * s * φ.x)⁻¹ := by group
@@ -33,9 +34,9 @@ theorem TwoA_conj_dz (hu : ∃ u ∈ Δ.D, u ≠ 1 ∧ φ.x⁻¹ * u * φ.x ∈ 
     exact h
   obtain ⟨u, hu, hu1, hu'⟩ := hu
   obtain ⟨v, hvN, hv1, -, hvc⟩ := exists_central_inv_of_normal Δ.sylow.isPGroup hNS hN
-    ⟨u, mem_inf.mpr ⟨hu, mem_map_conj_iff.mpr hu'⟩, hu1⟩
+    ⟨u, mem_inf.mpr ⟨hu, mem_conj_map.mpr hu'⟩, hu1⟩
   obtain ⟨hvD, hvD'⟩ := mem_inf.mp hvN
-  rw [mem_map_conj_iff] at hvD'
+  rw [mem_conj_map] at hvD'
   have hv : v = Δ.dz :=
     (Δ.eq_dz_of_central h8 hvD fun d hd => (hvc d (Δ.D_le hd)).symm).resolve_left hv1
   have hv' : φ.x⁻¹ * v * φ.x = Δ.dz := by
@@ -71,18 +72,18 @@ theorem TwoA_commute (hxz : φ.x * Δ.dz * φ.x⁻¹ = Δ.dz) {q : X} (hq : q �
   set N := Δ.D ⊓ Δ.Q.map (MulAut.conj φ.x).toMonoidHom
   have hz : Δ.dz ∈ N := by
     refine Δ.dz_mem_of_normal h8 inf_le_left (fun h => hc1 ?_) fun d' hd' n hn => ?_
-    · have : c ∈ N := mem_inf.mpr ⟨hcD, mem_map_conj_iff.mpr hcQ⟩
+    · have : c ∈ N := mem_inf.mpr ⟨hcD, mem_conj_map.mpr hcQ⟩
       rw [h] at this
       exact mem_bot.mp this
     · obtain ⟨hnD, hnQ⟩ := mem_inf.mp hn
-      rw [mem_map_conj_iff] at hnQ
-      refine mem_inf.mpr ⟨Δ.conj_mem_D d' (Δ.D_le hd') n hnD, mem_map_conj_iff.mpr ?_⟩
+      rw [mem_conj_map] at hnQ
+      refine mem_inf.mpr ⟨Δ.conj_mem_D d' (Δ.D_le hd') n hnD, mem_conj_map.mpr ?_⟩
       have he : φ.x⁻¹ * (d' * n * d'⁻¹) * φ.x =
           φ.x⁻¹ * d' * φ.x * (φ.x⁻¹ * n * φ.x) * (φ.x⁻¹ * d' * φ.x)⁻¹ := by group
       rw [he]
       exact Δ.conj_mem_Q (φ.conj_inv_mem (Δ.D_le hd')) hnQ
   have hzQ : Δ.dz ∈ Δ.Q := by
-    have h := mem_map_conj_iff.mp (mem_inf.mp hz).2
+    have h := mem_conj_map.mp (mem_inf.mp hz).2
     have he : φ.x⁻¹ * Δ.dz * φ.x = Δ.dz := by
       calc φ.x⁻¹ * Δ.dz * φ.x = φ.x⁻¹ * (φ.x * Δ.dz * φ.x⁻¹) * φ.x := by rw [hxz]
         _ = Δ.dz := by group

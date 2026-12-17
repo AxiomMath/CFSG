@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Native.ONTripleSig
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -10,8 +11,6 @@ open CFSG.ONSchreier CFSG.ONSchreier.Native Subgroup Equiv
 open CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec4.Sporadic
 
 attribute [local irreducible] dotProduct
-
-theorem zG_mem_K0' : zG ∈ K0G := zG_mem_K0
 
 theorem centralizer_base {α : ℕ} (hα : α % 3 ≠ 0) (c : ℕ) :
     centralizer {xG 0 ^ α * zG ^ c} = zpowers (xG 0 ^ α * zG ^ c) ⊔ K0G ∧
@@ -32,14 +31,14 @@ theorem centralizer_base {α : ℕ} (hα : α % 3 ≠ 0) (c : ℕ) :
           have : α % 3 = 1 ∨ α % 3 = 2 := by omega
           rcases this with h | h <;> simp [Nat.mul_mod, h]
         rw [ha, hcom.mul_pow, mul_assoc, inv_pow, mul_inv_cancel, mul_one, ← pow_mul,
-          ← pow_mod_three hcube, hs, pow_one]
+          ← pow_mod3 hcube, hs, pow_one]
       rw [hx]
-      exact mul_mem (pow_mem (mem_sup_left (mem_zpowers a)) α)
-        (pow_mem (inv_mem (mem_sup_right (pow_mem zG_mem_K0' c))) α)
+      exact mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers a)) α)
+        (pow_mem (inv_mem (Subgroup.mem_sup_right (pow_mem CFSG.RankThree.Native.ONTriple.zG_mem_K0 c))) α)
     · refine sup_le ?_ le_sup_right
       rw [zpowers_le]
-      exact mul_mem (mem_sup_left (pow_mem (mem_zpowers _) α))
-        (mem_sup_right (pow_mem zG_mem_K0' c))
+      exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) α))
+        (Subgroup.mem_sup_right (pow_mem CFSG.RankThree.Native.ONTriple.zG_mem_K0 c))
   · rw [eq_bot_iff]
     intro g hg
     rw [mem_bot]
@@ -52,7 +51,7 @@ theorem centralizer_base {α : ℕ} (hα : α % 3 ≠ 0) (c : ℕ) :
       rw [ha, hcom.mul_pow, ← pow_mul, ← pow_mul]
     rw [e] at hg2 ⊢
     have h1 : xG 0 ^ (α * k) ∈ K0G := by
-      have := mul_mem hg2 (inv_mem (pow_mem zG_mem_K0' (c * k)))
+      have := mul_mem hg2 (inv_mem (pow_mem CFSG.RankThree.Native.ONTriple.zG_mem_K0 (c * k)))
       rwa [mul_inv_cancel_right] at this
     have h3 := three_dvd_of_pow_x0 (pow_x0_mem_K0 h1)
     have h3k : 3 ∣ k := by
@@ -65,7 +64,7 @@ theorem centralizer_base {α : ℕ} (hα : α % 3 ≠ 0) (c : ℕ) :
 
 theorem map_conj_K0 (n : GM) : CFSG.RankThree.PartTwo.Sec4.IsExtOf
     (K0G.map (MulAut.conj n).toMonoidHom) (alternatingGroup (Fin 6)) (Multiplicative (ZMod 3)) :=
-  CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.isExtOf_of_mulEquiv
+  Sec19.Step1914MoreProof.isExtOf_of_mulEquiv'
     (K0G.equivMapOfInjective _ (MulAut.conj n).injective).symm isExtOf_K0
 
 theorem centralizer_conj (n : GM) {α : ℕ} (hα : α % 3 ≠ 0) (c : ℕ) :

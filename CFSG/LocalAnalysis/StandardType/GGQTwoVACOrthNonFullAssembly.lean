@@ -280,7 +280,7 @@ theorem false_of_minusFour_component
   have hcardSFD : Nat.card ↥(supportedFixedDerived Q (t : V ≃ₗ[K] V)) = 60 :=
     card_supportedFixedDerived_eq_sixty_of_minusFour hK hx hdim4 hminus
   have hJbar : Nat.card ↥((J.subgroupOf L).map ψ) = 60 := by
-    rw [hfix, natCard_subgroupOf_eq _ _ hx.supportedFixedDerived_le_orthDerived, hcardSFD]
+    rw [hfix, rankThree_card_subgroupOf_eq _ _ hx.supportedFixedDerived_le_orthDerived, hcardSFD]
   have h60 := card_quotient_center_eq_sixty_of_minusFour hS hker hJbar
   have hidx := index_centralizer_subgroupOf_le_three_of_minusFour hS h60
   exact ggQ2OrthNonFull_A5_case_impossible hS hidx

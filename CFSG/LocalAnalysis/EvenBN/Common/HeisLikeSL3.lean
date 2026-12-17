@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroLayerSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -54,23 +57,6 @@ section Prod
 
 variable {Y : Type*} [Group Y] [Finite Y] {A B : Subgroup Y}
 
-omit [Finite Y] in
-theorem eq_and_eq_of_mul_eq_mul (hinf : A ⊓ B = ⊥) {a a' b b' : Y} (ha : a ∈ A) (ha' : a' ∈ A)
-    (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-    Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha') ha, h1 ▸ mul_mem hb' (inv_mem hb)⟩
-  rw [hinf, mem_bot] at h2
-  have e1 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  refine ⟨e1, ?_⟩
-  rw [e1] at h
-  exact mul_left_cancel h
-
 theorem prod_heisLike_facts (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) {k : ℕ}
     (hA : HeisLike A k) (hB : HeisLike B k) :
     Nat.card ((A ⊔ B) ⊓ centralizer ((A ⊔ B : Subgroup Y) : Set Y) : Subgroup Y) = k ^ 2 ∧
@@ -99,7 +85,7 @@ theorem prod_heisLike_facts (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hin
     rw [e1, e2]
     constructor
     · intro h
-      exact eq_and_eq_of_mul_eq_mul hinf (mul_mem ha ha') (mul_mem ha' ha) (mul_mem hb hb')
+      exact eq_of_mul_eq_mul hinf (mul_mem ha ha') (mul_mem ha' ha) (mul_mem hb hb')
         (mul_mem hb' hb) h
     · rintro ⟨h1, h2⟩
       rw [h1, h2]
@@ -109,16 +95,16 @@ theorem prod_heisLike_facts (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hin
     · intro h
       refine ⟨⟨ha, mem_centralizer_iff.2 fun a' ha' => ?_⟩, ⟨hb, mem_centralizer_iff.2
         fun b' hb' => ?_⟩⟩
-      · have h1 := mem_centralizer_iff.1 (Subgroup.mem_inf.1 h).2 (a' * 1) (mem_sup_left
+      · have h1 := mem_centralizer_iff.1 (Subgroup.mem_inf.1 h).2 (a' * 1) (Subgroup.mem_sup_left
           (by simpa using ha'))
         have h2 := (hcomm ha' (one_mem B) ha hb).1 (by simpa using h1)
         exact h2.1
-      · have h1 := mem_centralizer_iff.1 (Subgroup.mem_inf.1 h).2 (1 * b') (mem_sup_right
+      · have h1 := mem_centralizer_iff.1 (Subgroup.mem_inf.1 h).2 (1 * b') (Subgroup.mem_sup_right
           (by simpa using hb'))
         have h2 := (hcomm (one_mem A) hb' ha hb).1 (by simpa using h1)
         exact h2.2
     · rintro ⟨hza, hzb⟩
-      refine ⟨mul_mem (mem_sup_left ha) (mem_sup_right hb), mem_centralizer_iff.2 fun x hx => ?_⟩
+      refine ⟨mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb), mem_centralizer_iff.2 fun x hx => ?_⟩
       obtain ⟨a', ha', b', hb', rfl⟩ := hdec x hx
       exact (hcomm ha' hb' ha hb).2 ⟨mem_centralizer_iff.1 (Subgroup.mem_inf.1 hza).2 a' ha',
         mem_centralizer_iff.1 (Subgroup.mem_inf.1 hzb).2 b' hb'⟩
@@ -129,7 +115,7 @@ theorem prod_heisLike_facts (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hin
       · intro z hz
         obtain ⟨a, ha, b, hb, rfl⟩ := hdec z (Subgroup.mem_inf.1 hz).1
         obtain ⟨h1, h2⟩ := (hcen ha hb).1 hz
-        exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+        exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
       · refine sup_le (fun a ha => ?_) (fun b hb => ?_)
         · have := (hcen (Subgroup.mem_inf.1 ha).1 (one_mem B)).2 ⟨ha, ⟨one_mem B, by
             exact mem_centralizer_iff.2 fun _ _ => by rw [mul_one, one_mul]⟩⟩
@@ -306,7 +292,7 @@ theorem sylowPackage_of_isSylowOf_sup {W : Type} [Group W] [Finite W] {Kc Kc' D 
       have h2 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Kc Kc' hKcc).1
       rw [hKcinf, card_bot, mul_one] at h2
       rw [h1, hV.card_eq, hAsyl.card_eq, hBsyl.card_eq, h2,
-        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
     have hAh := heisLike_of_isSylowOf_of_lieModel hg hlie hAsyl
     have hBh := heisLike_of_isSylowOf_of_lieModel hg hlie' hBsyl
     obtain ⟨h1, h2, h3, h4⟩ := prod_heisLike_facts hAB hinfAB hAh hBh
@@ -331,7 +317,7 @@ theorem sylowPackage_of_isSylowOf_of_map_eq {Y : Type} [Group Y] [Finite Y] {E V
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hπx
       exact hπx
     obtain ⟨k, hk⟩ := hV.isPGroup ⟨x, hx⟩
-    exact TrialityD4.eq_one_of_mem_oddCore_of_pow_D4 hxO (k := k) (by
+    exact ComponentClassification.UnbalancedCatalog.EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hxO (t := k) (by
       have := congrArg Subtype.val hk
       simpa using this)
   have hVsyl : IsSylowOf 2 (V.map π) (Kc ⊔ Kc') := by
@@ -344,9 +330,9 @@ theorem sylowPackage_of_isSylowOf_of_map_eq {Y : Type} [Group Y] [Finite Y] {E V
       have e : Nat.card (O.subgroupOf E) = Nat.card (O ⊓ E : Subgroup Y) := by
         rw [← subgroupOf_map_subtype, card_map_of_injective E.subtype_injective]
       rw [e]
-      exact Odd.of_dvd_nat (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y)
+      exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y)
         (card_dvd_of_le inf_le_left)
-    rw [← hk, TrialityD4.factorization_two_mul_of_odd_D4 hodd Nat.card_pos.ne']
+    rw [← hk, factorization_two_mul_of_odd_D4 hodd Nat.card_pos.ne']
   exact SylowPackage.of_map π hinj (sylowPackage_of_isSylowOf_sup hg hcase hVsyl)
 
 theorem isComponent_eq_of_le_sup_of_card_le_two {Q : Type*} [Group Q] [Finite Q]

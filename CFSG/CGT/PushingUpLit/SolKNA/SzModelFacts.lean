@@ -4,16 +4,13 @@ public import CFSG.CGT.PushingUpLit.SolKNA.SzWeightDef
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKNA
 
 open CFSG.Open CFSG.RankThree.GF2n.SzExplicit Matrix
-
-private theorem coe_rootSz (a : ℕ) (α β : F a) :
-    (((rootSz a α β : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
-      rootMat a α β := rfl
 
 private theorem frob_add (a : ℕ) (x y : F a) :
     (x + y) ^ 2 ^ (a + 1) = x ^ 2 ^ (a + 1) + y ^ 2 ^ (a + 1) :=
@@ -54,10 +51,6 @@ private theorem rootSz_zero_mul' (a : ℕ) (α β b : F a) :
 theorem rootSz_mul_zero_comm (a : ℕ) (α β b : F a) :
     rootSz a α β * rootSz a 0 b = rootSz a 0 b * rootSz a α β := by
   rw [rootSz_mul_zero, rootSz_zero_mul', add_comm β b]
-
-private theorem coe_torusSz (a : ℕ) (x : (F a)ˣ) :
-    (((torusSz a x : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
-      torusMat a x := rfl
 
 private theorem pow_theta_mul_theta (a : ℕ) (u : F a) :
     u ^ (2 ^ (a + 1) * 2 ^ (a + 1)) = u ^ 2 := by
@@ -106,11 +99,6 @@ section Sylow
 
 open CFSG.BenderSuzuki.MatrixGroups CFSG.BenderSuzuki.External
 
-private theorem sz_eq_suzukiMatrixGroup (a : ℕ) : Sz a = SuzukiMatrixGroup a := by
-  have hmodel : CFSG.Theory.Comparator.SzModel a = Sz a := CFSG.Models.benderSzModel_eq_sz a
-  rw [← hmodel]
-  exact CFSG.BenderSuzuki.szModel_eq_suzukiMatrixGroup a
-
 private noncomputable def titsPi (a : ℕ) : F a ≃+* F a := iterateFrobeniusEquiv (F a) 2 (a + 1)
 
 private theorem titsPi_apply (a : ℕ) (x : F a) : titsPi a x = x ^ 2 ^ (a + 1) :=
@@ -139,20 +127,8 @@ private theorem hb31 (a : ℕ) (ha : 1 ≤ a) :
 private theorem card_Sz (a : ℕ) (ha : 1 ≤ a) :
     Nat.card ↥(Sz a) =
       ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) := by
-  rw [sz_eq_suzukiMatrixGroup]
+  rw [SignalizerFunctorTheorem.McBride.SzModel.sz_eq_suzukiMatrixGroup]
   exact (huppert_blackburn_XI_3_3 a ha (titsPi a) (titsPi_apply a)).2.2.2.2.2.2.1
-
-private theorem factorization_two_mul_odd {e c d : ℕ} (hc : Odd c) (hd : Odd d) :
-    (c * 2 ^ e * d).factorization 2 = e := by
-  have hc0 : c ≠ 0 := hc.pos.ne'
-  have hd0 : d ≠ 0 := hd.pos.ne'
-  have h2 : (2 : ℕ) ^ e ≠ 0 := by positivity
-  rw [Nat.factorization_mul (mul_ne_zero hc0 h2) hd0, Nat.factorization_mul hc0 h2]
-  have h1 : c.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using hc.not_two_dvd_nat)
-  have h3 : d.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using hd.not_two_dvd_nat)
-  simp [h1, h3, Nat.Prime.factorization_pow Nat.prime_two]
 
 private noncomputable def rootSub (a : ℕ) : Subgroup ↥(Sz a) := (rootClosure a).subgroupOf (Sz a)
 
@@ -172,7 +148,7 @@ private theorem card_rootSub (a : ℕ) (ha : 1 ≤ a) :
   have hq : (2 ^ (2 * a + 1)) ^ 2 = 2 ^ (2 * (2 * a + 1)) := by rw [← pow_mul, mul_comm]
   obtain ⟨c, hc⟩ : ∃ c, c = (2 ^ (2 * a + 1)) ^ 2 + 1 := ⟨_, rfl⟩
   have hcodd : Odd c := hc ▸ hqodd
-  rw [h1, card_Sz a ha, ← hc, hq, factorization_two_mul_odd hcodd hq1odd]
+  rw [h1, card_Sz a ha, ← hc, hq, factorization_two_odd_mul hcodd hq1odd]
 
 private theorem exists_eq_rootSz_zero_of_sq {a : ℕ} (ha : 1 ≤ a) {y : ↥(Sz a)}
     (hy : y ∈ rootSub a) (hy2 : y * y = 1) : ∃ b : F a, y = rootSz a 0 b := by

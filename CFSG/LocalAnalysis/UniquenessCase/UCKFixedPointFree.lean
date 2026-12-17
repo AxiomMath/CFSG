@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankFrattini
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +33,7 @@ theorem orderOf_mk'_pCore_eq_of_prime {M : Type} [Group M] [Finite M] {b : M} {r
       (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 M) (x := b)).mp
         (orderOf_eq_one_iff.mp h1)
     have hodd : Odd (orderOf b) := by rw [hbr]; exact hr.odd_of_ne_two hr2
-    have hb1 : b = 1 := CFSG.Quasithin.eq_one_of_odd_orderOf_of_mem CFSG.pCore_isPGroup hmem hodd
+    have hb1 : b = 1 := eq_one_of_odd_of_mem CFSG.pCore_isPGroup hmem hodd
     rw [hb1, orderOf_one] at hbr
     exact hr.ne_one hbr.symm
   · exact hr'

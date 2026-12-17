@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S45Q4PB
 import CFSG.Quasithin.MS93.S4A42Coc
 public import CFSG.Quasithin.MS93.S45Q4PA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,10 +30,10 @@ theorem exists_isCritical_of_isStraight {x x' : Vtx (puAmalgam c.hyp.le)}
   rw [← zm_smul] at htZ
   have htx : t • x = x := (mem_stab _).mp ht
   have hM : IsMVtx (puAmalgam c.hyp.le) (t • geo _ x x' 2) := by
-    rw [isMVtx_smul, isMVtx_geo _ (by omega)]
+    rw [PU.isMVtx_smul, isMVtx_geo _ (by omega)]
     exact ⟨fun _ => even_two, fun _ => hc.1⟩
   have h1 : (puAmalgam c.hyp.le).treeGraph.dist (t • geo _ x x' 2) x = 2 := by
-    have := dist_smul (puAmalgam c.hyp.le) t (geo _ x x' 2) x
+    have := PU.dist_smul (puAmalgam c.hyp.le) t (geo _ x x' 2) x
     rw [htx, tdist_comm _ (geo _ x x' 2), dist_geo _ (by omega)] at this
     exact this
   have h2 : (puAmalgam c.hyp.le).treeGraph.dist x (geo _ x' x 2) = 6 := by
@@ -59,12 +60,12 @@ theorem false_of_zh_smul_eq {α β δ ν : Vtx (puAmalgam c.hyp.le)} (hα : IsMV
   have hU : (Usup (puAmalgam c.hyp.le) α β).map (MulAut.conj g).toMonoidHom = Usup _ α β := by
     rw [← usup_smul, hgα]
     exact (c.usup_eq_iff_zh_eq hψ hα hαgβ hαβ).mpr hZ
-  have hgT := mem_normalizer_qv_of_usup c hα hαβ hg (mem_normalizer_of_map_conj_eq hU)
+  have hgT := mem_normalizer_qv_of_usup c hα hαβ hg (mem_normalizer_of_map_conj_eq' hU)
   have hZ2 : ZM (puAmalgam c.hyp.le) (g • δ) = ZM _ δ := by
-    rw [zm_smul]; exact map_conj_eq_of_mem_normalizer (hN ⟨hg, hgT⟩)
+    rw [zm_smul]; exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN ⟨hg, hgT⟩)
   apply hc.2.2
   rw [← hZ2]
-  exact zm_le_qv_of_dist_lt _ ((isMVtx_smul _ g _).mpr hδ) (by rw [c.b8]; exact hd)
+  exact zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ g _).mpr hδ) (by rw [c.b8]; exact hd)
 
 theorem commutator_zm_le_of_smul {α μ δ ν : Vtx (puAmalgam c.hyp.le)} (hα : IsMVtx _ α)
     {S : Subgroup (puAmalgam c.hyp.le).Universal} {g : (puAmalgam c.hyp.le).Universal}
@@ -76,7 +77,7 @@ theorem commutator_zm_le_of_smul {α μ δ ν : Vtx (puAmalgam c.hyp.le)} (hα :
     ⁅ZM (puAmalgam c.hyp.le) δ, ZM _ ν⁆ ≤ S := by
   have h := c.hyp
   have hVg : (Vv (puAmalgam h.le) α).map (MulAut.conj g).toMonoidHom = Vv _ α :=
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv h _ hg)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_vv h _ hg)
   have key : ∀ y ∈ ⁅Vv (puAmalgam h.le) α, Vv _ μ⁆, g * y * g⁻¹ = y := fun y hy => by
     have hyc : y ∈ Subgroup.centralizer (stab (puAmalgam h.le) α : Set _) :=
       zloc_le_centralizer_stab h c.full hα (hK1 hy)
@@ -161,8 +162,8 @@ theorem relIndex_le_of_zh_ne {q : ℕ → Vtx (puAmalgam c.hyp.le)} (hq : IsNBPa
     (hq.isMVtx_iff (i := 2) (by omega)).mpr ⟨fun _ => even_two, fun _ => hq0⟩
   have hM4 : IsMVtx (puAmalgam h.le) (q 4) :=
     (hq.isMVtx_iff (i := 4) le_rfl).mpr ⟨fun _ => by decide, fun _ => hq0⟩
-  have hgM2 : IsMVtx (puAmalgam h.le) (g • q 2) := (isMVtx_smul _ g _).mpr hM2
-  have hgM4 : IsMVtx (puAmalgam h.le) (g • q 4) := (isMVtx_smul _ g _).mpr hM4
+  have hgM2 : IsMVtx (puAmalgam h.le) (g • q 2) := (PU.isMVtx_smul _ g _).mpr hM2
+  have hgM4 : IsMVtx (puAmalgam h.le) (g • q 4) := (PU.isMVtx_smul _ g _).mpr hM4
   have hu : IsNBPath (puAmalgam h.le) (fun i => g • q i) 4 := isNBPath_smul hq g
   have ha01 : (puAmalgam h.le).treeGraph.Adj (q 0) (q 1) := hq.adj 0 (by omega)
   have ha0g1 : (puAmalgam h.le).treeGraph.Adj (q 0) (g • q 1) := by
@@ -212,21 +213,21 @@ theorem not_usup_le_vv {q : ℕ → Vtx (puAmalgam c.hyp.le)} (hq : IsNBPath _ q
   have h20 := h.hyp20
   have hM2 : IsMVtx (puAmalgam h.le) (q 2) :=
     (hq.isMVtx_iff (i := 2) (by omega)).mpr ⟨fun _ => even_two, fun _ => hq0⟩
-  have hgM2 : IsMVtx (puAmalgam h.le) (g • q 2) := (isMVtx_smul _ g _).mpr hM2
+  have hgM2 : IsMVtx (puAmalgam h.le) (g • q 2) := (PU.isMVtx_smul _ g _).mpr hM2
   have hu : IsNBPath (puAmalgam h.le) (fun i => g • q i) 4 := isNBPath_smul hq g
   have hga12 : (puAmalgam h.le).treeGraph.Adj (g • q 1) (g • q 2) := hu.adj 1 (by omega)
   have hga23 : (puAmalgam h.le).treeGraph.Adj (g • q 2) (g • q 3) := hu.adj 2 (by omega)
   have hHg4 : Hloc c.hyp.le L (g • q 4) = Usup (puAmalgam h.le) (g • q 2) (g • q 3) := by
     rw [hloc_smul h, hH4, ← usup_smul]
   have hUν : Usup (puAmalgam h.le) (t • g • q 2) (t • g • q 3) = Usup _ (g • q 2) (g • q 3) := by
-    rw [usup_smul, ← hHg4, map_conj_eq_of_mem_normalizer (c.stab_le_normalizer_hloc _ ht)]
+    rw [usup_smul, ← hHg4, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (c.stab_le_normalizer_hloc _ ht)]
   rw [hUν] at hle
   obtain ⟨t', ht', hcν⟩ := exists_isCritical_of_isStraight c hcrit' hstr'
   rw [hB.geo'2, hB.geo2] at hcν
   have hcν' := c.isCritical_symm hcν
   have ht'4 : t' • q 4 = q 4 := (mem_stab _).mp ht'
   have d_ν4 : (puAmalgam h.le).treeGraph.dist (t' • q 2) (q 4) = 2 := by
-    have := dist_smul (puAmalgam h.le) t' (q 2) (q 4)
+    have := PU.dist_smul (puAmalgam h.le) t' (q 2) (q 4)
     rw [ht'4, hq.dist_eq' (i := 2) (j := 4) (by omega) le_rfl] at this
     exact this
   have hdν' : (puAmalgam h.le).treeGraph.dist (g • q 2) (t' • q 2) = 8 :=
@@ -290,8 +291,8 @@ theorem zm_smul_le_qv_of {q : ℕ → Vtx (puAmalgam c.hyp.le)} (hq : IsNBPath _
     (hq.isMVtx_iff (i := 2) (by omega)).mpr ⟨fun _ => even_two, fun _ => hq0⟩
   have hM4 : IsMVtx (puAmalgam h.le) (q 4) :=
     (hq.isMVtx_iff (i := 4) le_rfl).mpr ⟨fun _ => by decide, fun _ => hq0⟩
-  have hgM2 : IsMVtx (puAmalgam h.le) (g • q 2) := (isMVtx_smul _ g _).mpr hM2
-  have hgM4 : IsMVtx (puAmalgam h.le) (g • q 4) := (isMVtx_smul _ g _).mpr hM4
+  have hgM2 : IsMVtx (puAmalgam h.le) (g • q 2) := (PU.isMVtx_smul _ g _).mpr hM2
+  have hgM4 : IsMVtx (puAmalgam h.le) (g • q 4) := (PU.isMVtx_smul _ g _).mpr hM4
   have hu : IsNBPath (puAmalgam h.le) (fun i => g • q i) 4 := isNBPath_smul hq g
   have hdq : ∀ i j, i ≤ j → j ≤ 4 → (puAmalgam h.le).treeGraph.dist (q i) (q j) = j - i :=
     fun i j hij hj => hq.dist_eq' hij hj
@@ -326,7 +327,7 @@ theorem zm_smul_le_qv_of {q : ℕ → Vtx (puAmalgam c.hyp.le)} (hq : IsNBPath _
   have hc2' := c.isCritical_symm hc2
   have ht4 : t • g • q 4 = g • q 4 := (mem_stab _).mp ht
   have d_ν_g4 : (puAmalgam h.le).treeGraph.dist (t • g • q 2) (g • q 4) = 2 := by
-    have := dist_smul (puAmalgam h.le) t (g • q 2) (g • q 4)
+    have := PU.dist_smul (puAmalgam h.le) t (g • q 2) (g • q 4)
     rw [ht4, hdu 2 4 (by omega) le_rfl] at this
     exact this
   by_cases hZ1 : ZH (puAmalgam h.le) (g • q 1) = ZH _ (q 1)

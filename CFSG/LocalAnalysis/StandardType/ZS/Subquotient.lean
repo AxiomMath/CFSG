@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Kantor79.CommutatorSpace
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Shared.HardMathSupport.Kantor79.CommutatorSpace
 
 public section
 
@@ -160,16 +161,6 @@ private theorem finrank_range_subquotEquiv_sub_one_le {W₁ W₂ : Submodule (ZM
       _ ≤ 1 := hfrT
   exact ⟨hmain, Submodule.finiteDimensional_of_le hle⟩
 
-private theorem apply_eq_neg_of_mem_movedSpace {t : U ≃ₗ[ZMod p] U} (htt : t * t = 1)
-    {a : U} (ha : a ∈ HardMathSupport.Kantor79.movedSpace t) : t a = -a := by
-  obtain ⟨v, rfl⟩ := ha
-  rw [LinearMap.sub_apply, one_apply_eq_self]
-  have h1 : t ((t : U →ₗ[ZMod p] U) v) = v := by
-    have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) htt
-    simpa [mul_apply_eq_comp] using h
-  rw [map_sub, h1]
-  abel
-
 theorem isRefl_subquotEquiv_or_eq_one {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t)
     {W₁ W₂ : Submodule (ZMod p) U} (h₁ : W₁.map (t : U →ₗ[ZMod p] U) = W₁)
     (h₂ : W₂.map (t : U →ₗ[ZMod p] U) = W₂) :
@@ -278,7 +269,7 @@ private theorem isRefl_subquotEquiv_of_movedSpace_le {t : U ≃ₗ[ZMod p] U} (h
       Subquot W₁ W₂ →ₗ[ZMod p] Subquot W₁ W₂) - 1) ≠ ⊥ := by
     obtain ⟨a, ha, hna⟩ := Set.not_subset.mp hnot
     have haW₂ : a ∈ W₂ := hmove ha
-    have hneg : t a = -a := apply_eq_neg_of_mem_movedSpace ht.1 ha
+    have hneg : t a = -a := LemmaOneSixSetting.zsr8C_apply_eq_neg_of_mem_movedSpace ht.1 ha
     let a' : ↥W₂ := ⟨-a, W₂.neg_mem haW₂⟩
     have hneg' : t (-a) = a := by rw [map_neg, hneg, neg_neg]
     have hval : ((t.ofSubmodules W₂ W₂ h₂) a' : U) - (a' : U) = (2 : ZMod p) • a := by
@@ -398,7 +389,7 @@ private theorem movedSpace_comap_map_mkQ_eq_range {s : U ≃ₗ[ZMod p] U}
     have hsx : s.ofSubmodules W₂ W₂ h₂' x = -x := by
       apply Subtype.ext
       change s (x : U) = -(x : U)
-      exact apply_eq_neg_of_mem_movedSpace hss hxmv
+      exact LemmaOneSixSetting.zsr8C_apply_eq_neg_of_mem_movedSpace hss hxmv
     have hTx : (s.ofSubmodules W₂ W₂ h₂').toLinearMap (-x) - (-x) = (2 : ZMod p) • x := by
       change s.ofSubmodules W₂ W₂ h₂' (-x) - (-x) = (2 : ZMod p) • x
       rw [map_neg, hsx, neg_neg, sub_neg_eq_add, two_smul]
@@ -445,7 +436,7 @@ private theorem finrank_movedSpace_eq_finrank_map_comap_mkQ {s : U ≃ₗ[ZMod p
     obtain ⟨hxE, hxD⟩ := Submodule.mem_inf.mp hx
     have hxW₁ : (x : U) ∈ W₁ := hxD
     have hxmv : (x : U) ∈ HardMathSupport.Kantor79.movedSpace s := hxE
-    have hneg : s (x : U) = -(x : U) := apply_eq_neg_of_mem_movedSpace hss hxmv
+    have hneg : s (x : U) = -(x : U) := LemmaOneSixSetting.zsr8C_apply_eq_neg_of_mem_movedSpace hss hxmv
     have hfix : s (x : U) = (x : U) := hW₁s (x : U) hxW₁
     have h2 : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
     have haeq : (x : U) = -(x : U) := hfix.symm.trans hneg
@@ -503,7 +494,7 @@ theorem isRefl_subquotHom (hp : p ≠ 2) {H : Subgroup (U ≃ₗ[ZMod p] U)}
       exact one_ne_zero hmv.symm
     obtain ⟨a, ha, ha0⟩ := (Submodule.ne_bot_iff _).mp hne
     have hfix : (t : U ≃ₗ[ZMod p] U) a = a := hW₁ t t.2 a (hle ha)
-    have hneg : (t : U ≃ₗ[ZMod p] U) a = -a := apply_eq_neg_of_mem_movedSpace ht.1 ha
+    have hneg : (t : U ≃ₗ[ZMod p] U) a = -a := LemmaOneSixSetting.zsr8C_apply_eq_neg_of_mem_movedSpace ht.1 ha
     have h2 : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
     have haeq : a = -a := hfix.symm.trans hneg
     have hzero : (2 : ZMod p) • a = 0 := by

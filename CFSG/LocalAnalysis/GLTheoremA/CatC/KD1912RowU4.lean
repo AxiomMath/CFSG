@@ -24,13 +24,6 @@ open CFSG.LocalAnalysis.GLTheoremA.CatB.U48
 open CFSG.LieType.Universal.Unitary
 open Matrix
 
-private theorem exists_isPrimitiveRoot_three : ∃ ζ : K, IsPrimitiveRoot ζ 3 := by
-  have h3 : 3 ∣ Nat.card Kˣ := by rw [card_units_K]; norm_num
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 h3
-  refine ⟨(x : K), IsPrimitiveRoot.iff_orderOf.mpr ?_⟩
-  change orderOf ((Units.coeHom K) x) = 3
-  rw [orderOf_injective (Units.coeHom K) Units.val_injective x, hx]
-
 private noncomputable abbrev C211 (ζ : K) (hζ : IsPrimitiveRoot ζ 3) : Subgroup SU4 :=
   Subgroup.centralizer ({c211 ζ hζ} : Set SU4)
 
@@ -336,7 +329,7 @@ private theorem odd_card_gLAPPrimeCoreOf_centralizer_conj (p : ℕ) (g k : SU4) 
   have hmap : Subgroup.centralizer ({k * g * k⁻¹} : Set SU4) =
       (Subgroup.centralizer ({g} : Set SU4)).map
         (MulAut.conj k : SU4 →* SU4) := by
-    simpa using (CFSG.centralizer_singleton_map (MulAut.conj k : SU4 ≃* SU4) g).symm
+    simpa using (map_centralizer_singleton_eq (MulAut.conj k : SU4 ≃* SU4) g).symm
   rw [hmap]
   rw [card_gLAPPrimeCoreOf_map_of_injective p (MulAut.conj k : SU4 →* SU4)
     (MulAut.conj k).injective (Subgroup.centralizer ({g} : Set SU4))]
@@ -354,7 +347,7 @@ private theorem odd_card_gLAPPrimeCoreOf_centralizer_of_order_three (g : SU4)
     (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) :
     Odd (Nat.card (GLAPPrimeCoreOf 3
       (Subgroup.centralizer ({g} : Set SU4)))) := by
-  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three
+  obtain ⟨ζ, hζ⟩ := RankThree.PartTwo.Sec4.Item434SmallTwoIVU48.exists_isPrimitiveRoot_three
   obtain ⟨h, hcases⟩ := normal_form g hg3 ζ hζ
   have hodd : Odd (Nat.card (GLAPPrimeCoreOf 3
       (Subgroup.centralizer ({h * g * h⁻¹} : Set SU4)))) := by
@@ -432,7 +425,7 @@ private theorem oddCoreFact_three_SU4 : OddCoreFact 3 SU4 := by
     · obtain ⟨g, rfl⟩ := mem_range_conj_of_fieldFactor4_eq_one hff
       have hg : orderOf g = 3 := by
         rw [← orderOf_injective (MulAut.conj : SU4 →* MulAut SU4)
-          (CFSG.mulAutConj_injective_of_center_eq_bot center_SU4) g]
+          (conj_injective_of_center_bot center_SU4) g]
         exact hα
       have hg3 : g ^ 3 = 1 :=
         orderOf_dvd_iff_pow_eq_one.mp (by rw [hg])

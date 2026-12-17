@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2Setup
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2Cases
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR1Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
 open scoped commutatorElement
-
-theorem gfr2_center_eq_bot {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : a ∈ Subgroup.center G := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.1 this b).symm
 
 theorem gapFinalKType_of_pumpup_of_inputs (hR1 : GapFinalLayerON)
     (hOG : UniquenessMaximal.InputONGroup) (h183 : Lemma512Ns.Input18_3) (hP : GapFinalPumpup) :
@@ -49,13 +40,13 @@ theorem gapFinalKType_of_pumpup_of_inputs (hR1 : GapFinalLayerON)
       intro g
       have : g ∈ Cen a := by rw [h]; trivial
       exact Subgroup.mem_centralizer_singleton_iff.1 this
-    rw [gfr2_center_eq_bot hS.nonabelian] at hac
+    rw [center_eq_bot_of_nonabelian hS.nonabelian] at hac
     exact ha1 (Subgroup.mem_bot.1 hac)
   have hKtop : K ≠ ⊤ := fun h => hCa (top_le_iff.1 (h ▸ hK.1))
   have hqY : CFSG.Open.IsQuasisimple (barOf 3 K) :=
     (isQuasisimple_barX_iff hp hK.2.1).1 hK.2.2.1.2.2
   have hKg : CFSG.Open.IsKGroup (barOf 3 K) :=
-    isKGroup_quotient' (isKGroup_of_isKProper hS.kProper hKtop) _
+    Open.IsKGroup.quotient (isKGroup_of_isKProper hS.kProper hKtop) _
   have hcore : GLAPPrimeCore 3 (barOf 3 K) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   set yb : barOf 3 K := QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) ⟨b, hbK⟩ with hyb
   have hy3 : yb ^ 3 = 1 := by

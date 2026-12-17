@@ -2,6 +2,10 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Basic
 public import CFSG.LargeExtraspecial.FS77Orth
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -11,25 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1980Orth
 
 open Subgroup Module Equiv CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4 CFSG.Open
-
-theorem card_le_two_of_mul_self {T : Subgroup (Perm (Fin 3))} (hT : ∀ x ∈ T, x * x = 1) :
-    Nat.card T ≤ 2 := by
-  have hp : IsPGroup 2 T := fun x => ⟨1, Subtype.ext (by simpa [pow_two] using hT x x.2)⟩
-  obtain ⟨n, hn⟩ := hp.exists_card_eq
-  have hdvd : Nat.card T ∣ Nat.card (Perm (Fin 3)) := Subgroup.card_subgroup_dvd_card T
-  have h6 : Nat.card (Perm (Fin 3)) = 6 := by
-    rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-    rfl
-  rw [hn, h6] at hdvd
-  have hn1 : n ≤ 1 := by
-    by_contra hlt
-    push Not at hlt
-    have h4 : 2 ^ 2 ∣ 2 ^ n := pow_dvd_pow 2 hlt
-    have := dvd_trans h4 hdvd
-    norm_num at this
-  rw [hn]
-  calc 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hn1
-    _ = 2 := by norm_num
 
 theorem exists_prod_decomp {Y : Type*} [Group Y] [Finite Y] {Xs : Subgroup Y} (n : ℕ)
     (hrank : ∀ E : Subgroup Y, E ≤ Xs → (∀ x ∈ E, x * x = 1) → Nat.card E ≤ 2 ^ n)
@@ -78,9 +63,9 @@ theorem exists_prod_decomp {Y : Type*} [Group Y] [Finite Y] {Xs : Subgroup Y} (n
   have hττ : τ * τ = 1 := hT2 τ hτT
   have hTeq : zpowers τ = T := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hτT) ?_
-    rw [S7.card_zpowers_of_mul_self hττ hτ1', hT2c.1]
+    rw [card_zpowers_of_sq hττ hτ1', hT2c.1]
   refine ⟨τ, hτ1', hττ, P, hPX, hT2c.2, hP2, fun σ x => ?_⟩
-  rw [hΛeq, Subgroup.mem_prod, ← hTeq, Setting.mem_zpowers_iff_of_mul_self hττ]
+  rw [hΛeq, Subgroup.mem_prod, ← hTeq, SectionRank.mem_zpowers_iff_eq_or_of_sq hττ]
 
 section Orthogonal
 
@@ -345,7 +330,7 @@ private theorem Coord.Nbar_le (K : Coord S X) [Finite V] [FiniteDimensional (ZMo
   have hσ : (K.ι m).1 = 1 ∨ (K.ι m).1 = τ := by
     have h1 := congrArg (fun z => (K.ι z).1) hcomm
     simp only [map_mul, Prod.fst_mul, hT] at h1
-    exact S7.perm_three_eq_of_comm_inv _ _ hττ hτ1 h1
+    exact perm_three_eq_of_comm_inv _ _ hττ hτ1 h1
   have hw : (K.ι m).2 = 1 := by
     refine eq_one_of_conj_mem_normalizer hq h6 hXO hΩX hP2 hP1
       (fun C hCX hCn hC2 => K.eq_bot_of_normal hCX hCn hC2) (K.snd_mem m) ?_
@@ -465,7 +450,7 @@ private theorem Coord.exists_data (K : Coord S X) [Finite V] [FiniteDimensional 
   obtain ⟨hO3, hc⟩ := K.obar H hNo C h4 hT
   exact ⟨T, htL, ht1, K.Rbar_ne_Lbar hPX hL hT hy,
     le_antisymm (K.Nbar_le hq h6 hXO hΩX haQ hne hτ1 hττ hPX hP2 hP1 hL hT)
-      (zpowers_le.mpr (S6.self_mem_Nbar H htL)), hO3, hc⟩
+      (zpowers_le.mpr (S5.mem_Nbar_self H htL)), hO3, hc⟩
 
 end Coord
 

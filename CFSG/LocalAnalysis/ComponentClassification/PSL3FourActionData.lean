@@ -409,3 +409,80 @@ theorem action_data :
     det_cMat, det_dMat, Equiv.ext g5Fun_g5Fun, Equiv.ext g6Fun_g6Fun⟩
 
 end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.ComponentClassification.PSL3Four
+
+public theorem g₅_mul_g₅ : g₅ * g₅ = 1 := Equiv.ext g5Fun_g5Fun
+
+end CFSG.ComponentClassification.PSL3Four
+
+namespace CFSG.ComponentClassification.PSL3Four
+
+public theorem g₆_mul_g₆ : g₆ * g₆ = 1 := Equiv.ext g6Fun_g6Fun
+
+end CFSG.ComponentClassification.PSL3Four
+
+namespace CFSG.ComponentClassification.PSL3Four
+
+public theorem omega_add_self : F4.ω + F4.ω = 0 := by
+  apply F4.codeEquiv.injective
+  decide
+
+end CFSG.ComponentClassification.PSL3Four
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Out
+open CFSG.ComponentClassification.PSL3Four
+open scoped Pointwise
+
+public theorem g₄_pow_three : g₄ ^ 3 = 1 := by
+  have h : dGL ^ 3 = 1 := by
+    apply Units.ext
+    decide
+  unfold g₄
+  rw [← map_pow, h, map_one]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Out
+
+namespace CFSG.OddStandard.ChengHeld.H3
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem g₅_g₆ : g₅ * g₆ = g₆ * g₅ := by
+  refine Equiv.ext fun i => ?_
+  show g5Fun (g6Fun i) = g6Fun (g5Fun i)
+  revert i
+  decide
+
+end CFSG.OddStandard.ChengHeld.H3
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Borel
+
+public theorem exists_central_involution {V : Subgroup (Equiv.Perm (Fin 42))}
+    (hV : IsPGroup 2 V) (hne : V ≠ ⊥) :
+    ∃ z ∈ V, z ≠ 1 ∧ z ^ 2 = 1 ∧ ∀ v ∈ V, z * v = v * z := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Nontrivial V := (Subgroup.nontrivial_iff_ne_bot V).mpr hne
+  have hZ : Nontrivial (Subgroup.center V) := hV.center_nontrivial
+  have hZp : IsPGroup 2 (Subgroup.center V) := hV.to_subgroup _
+  obtain ⟨k, hk⟩ := hZp.exists_card_eq
+  have hk0 : k ≠ 0 := by
+    rintro rfl
+    have := Finite.one_lt_card (α := Subgroup.center V)
+    rw [hk, pow_zero] at this
+    exact lt_irrefl 1 this
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center V) 2
+    (by rw [hk]; exact dvd_pow_self 2 hk0)
+  refine ⟨((z : V) : Equiv.Perm (Fin 42)), (z : V).2, ?_, ?_, ?_⟩
+  · intro h1
+    have : z = 1 := Subtype.ext (Subtype.ext h1)
+    rw [this, orderOf_one] at hz
+    omega
+  · have h2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
+    have := congrArg (fun w : Subgroup.center V => ((w : V) : Equiv.Perm (Fin 42))) h2
+    simpa using this
+  · intro v hv
+    have := Subgroup.mem_center_iff.1 z.2 ⟨v, hv⟩
+    exact (congrArg Subtype.val this).symm
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Borel

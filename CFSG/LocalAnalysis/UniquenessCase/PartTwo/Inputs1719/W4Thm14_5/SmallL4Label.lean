@@ -5,6 +5,7 @@ public import CFSG.LieType.SpecialLinear.ExteriorModel.Weights
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.CaseAnalysis
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
 import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.TopRank
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem exists_single_of_movedTop_le {f s e : ℕ} (he : 3 ≤ e) (ε : Fin f �
           (by omega : 3 ≤ (ε i₁).card + 1)
         nlinarith
       · obtain ⟨j, hj⟩ := Finset.card_eq_one.mp (by
-          have := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hε₁)
+          have := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hε₁)
           omega : (ε i₁).card = 1)
         have hj1 : 1 ≤ (j : ℕ) := by
           rcases Nat.eq_zero_or_pos (j : ℕ) with h | h
@@ -116,7 +117,7 @@ theorem exists_single_of_movedTop_le {f s e : ℕ} (he : 3 ≤ e) (ε : Fin f �
     have h10 : s * 10 ≤ 4 * e + 4 := (Nat.mul_le_mul_left s (by omega)).trans hm
     omega
   · obtain ⟨j, hj⟩ := Finset.card_eq_one.mp (by
-      have := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hr₀)
+      have := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hr₀)
       omega : (ε r₀).card = 1)
     refine ⟨r₀, j, ?_, hj, hrest⟩
     rcases Nat.eq_zero_or_pos (j : ℕ) with h | h

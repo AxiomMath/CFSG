@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.D2Z6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,41 +14,11 @@ open scoped commutatorElement
 variable {V : Type*} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem mem_sup_of_forall_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, x = a * b}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', H.mul_mem ha ha', b * b', K.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hcomm a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-          _ = a⁻¹ * b⁻¹ := by
-            have h1 : b * a = a * b := (hcomm a ha b hb).symm
-            have : (b * a)⁻¹ = (a * b)⁻¹ := by rw [h1]
-            rw [mul_inv_rev, mul_inv_rev] at this
-            exact this.symm ▸ rfl }
-  have hHS : H ≤ S := fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩
-  have hKS : K ≤ S := fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩
-  exact (sup_le hHS hKS) hx
-
-omit [Finite V] in
 theorem pow_eq_one_of_mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G} {n : ℕ}
     (hcomm : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) (hH : ∀ x ∈ H, x ^ n = 1)
     (hK : ∀ x ∈ K, x ^ n = 1) {x : G} (hx : x ∈ H ⊔ K) : x ^ n = 1 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_forall_commute hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   rw [(show Commute a b from hcomm a ha b hb).mul_pow, hH a ha, hK b hb, mul_one]
-
-omit [Finite V] in
-theorem commV_bot : commV (⊥ : Subgroup (MulAut V)) = ⊥ :=
-  CFSG.Quasithin.FixVLat.commV_bot
 
 section Triple
 
@@ -80,7 +52,7 @@ theorem centR_inf_sup_eq_bot (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t 
     centR X t ⊓ (centR X u ⊔ centR X w) = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hxt, hx⟩
-  obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_forall_commute (centR_comm hV h u w) hx
+  obtain ⟨y, hy, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (centR_comm hV h u w) hx
   have e1 : t * (y * z) * t⁻¹ = y * z := by
     have : (y * z) * t = t * (y * z) := (mem_centR.mp hxt).2
     rw [← this, mul_inv_cancel_right]
@@ -104,7 +76,7 @@ theorem pCoreOf_pow_three (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) :
   refine pow_eq_one_of_mem_sup_of_commute (n := 3) (H := centR X a ⊔ centR X b)
     (K := centR X (a * b)) ?_ ?_ (fun x hx => centR_pow_three hV h k.third.symm hx) hy
   · intro x hx z hz
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_forall_commute (centR_comm hV h a b) hx
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (centR_comm hV h a b) hx
     have c1 := centR_comm hV h a (a * b) x₁ hx₁ z hz
     have c2 := centR_comm hV h b (a * b) x₂ hx₂ z hz
     calc x₁ * x₂ * z = x₁ * (x₂ * z) := by group
@@ -130,9 +102,9 @@ theorem kap_commV_pCoreOf (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) :
     kap A (commV (pCoreOf 3 X)) = rkIdx (fixV A) := by
   have hdir := isDirectSum_commV_fixV hV X
   have hAU : ∀ g ∈ A, ∀ w ∈ commV (pCoreOf 3 X), g w ∈ commV (pCoreOf 3 X) := fun g hg w hw =>
-    commV_smul_mem (fun p hp => h.conj_mem hg hp) hw
+    commV_apply_mem_of_normalizes (fun p hp => h.conj_mem hg hp) hw
   have hAW : ∀ g ∈ A, ∀ w ∈ fixV (pCoreOf 3 X), g w ∈ fixV (pCoreOf 3 X) := fun g hg w hw =>
-    fixV_smul_mem (fun p hp => by
+    B69.mem_fixV_of_conj (fun p hp => by
       have := h.conj_mem (A.inv_mem hg) hp
       simpa using this) hw
   have hkap := kap_add hdir hAU hAW

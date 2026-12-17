@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L19a
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -24,36 +31,6 @@ theorem mem_vbar {T K : Subgroup G} {α : ↥K →* alternatingGroup (Fin 5)} {x
     exact ⟨s, (Subgroup.mem_subgroupOf.mp hs).1, rfl⟩
   · rintro ⟨s, hs, rfl⟩
     exact ⟨s, Subgroup.mem_subgroupOf.mpr ⟨hs, s.2⟩, rfl⟩
-
-theorem mem_normalizer_of_conj [Finite G] {Y : Subgroup G} {x : G}
-    (h : ∀ y ∈ Y, x * y * x⁻¹ ∈ Y) : x ∈ Subgroup.normalizer (Y : Set G) := by
-  let f : ↥Y → ↥Y := fun y => ⟨x * (y : G) * x⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have h1 : x * (a : G) * x⁻¹ = x * (b : G) * x⁻¹ := congrArg Subtype.val hab
-    simpa using h1
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨s, hs⟩ := hsurj ⟨x * y * x⁻¹, hy⟩
-  have hs' : x * (s : G) * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hs
-  have : (s : G) = y := by simpa using hs'
-  rw [← this]
-  exact s.2
-
-theorem mem_sup_iff {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G)) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B hAB, Set.mem_mul]
-  rfl
-
-theorem pow_four_pow_eq {M : Type*} [Monoid M] {x : M} (h3 : x ^ 3 = 1) (a : ℕ) :
-    x ^ (4 ^ a) = x := by
-  induction a with
-  | zero => simp
-  | succ a ih =>
-    rw [pow_succ, pow_mul, ih, show (4 : ℕ) = 3 + 1 from rfl, pow_succ, h3, one_mul]
 
 theorem conj_mem_of_normKl {a b σ : Perm (Fin 5)} {D : Subgroup (Perm (Fin 5))}
     (hV : ∀ x, x ∈ D ↔ x ∈ kl a b) (hn : NormKl a b σ) {v : Perm (Fin 5)}
@@ -116,8 +93,8 @@ theorem mem_normalizer_N0_of_gam_one [Finite G] (hKH : K ≤ H)
     (hx : gam5 hHK (le_normalizer_pCoreOf 2 H) hαs hαk x = 1) :
     (x : G) ∈ Subgroup.normalizer ((T ⊓ K ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
   rw [gam5_eq_one_iff] at hx
-  refine mem_normalizer_of_conj fun y hy => ?_
-  obtain ⟨s, hs, p, hp, rfl⟩ := (mem_sup_iff (TK_le_normalizer_QH (T := T) hKH)).1 hy
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+  obtain ⟨s, hs, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer (TK_le_normalizer_QH (T := T) hKH)).1 hy
   have hq : (x : G) * s * (x : G)⁻¹ * s⁻¹ ∈ pCoreOf 2 H := hx s hs.2
   have hxp : (x : G) * p * (x : G)⁻¹ ∈ pCoreOf 2 H :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H x.2) p).mp hp
@@ -131,8 +108,8 @@ theorem mem_normalizer_N0_of_K [Finite G] (hKH : K ≤ H) {α : ↥K →* altern
     (hαk : ∀ k : ↥K, α k = 1 ↔ (k : G) ∈ pCoreOf 2 H) (k : ↥K)
     (hk : ∀ v ∈ vbar T K α, (α k : Perm (Fin 5)) * v * (α k : Perm (Fin 5))⁻¹ ∈ vbar T K α) :
     (k : G) ∈ Subgroup.normalizer ((T ⊓ K ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj fun y hy => ?_
-  obtain ⟨s, hs, p, hp, rfl⟩ := (mem_sup_iff (TK_le_normalizer_QH (T := T) hKH)).1 hy
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+  obtain ⟨s, hs, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer (TK_le_normalizer_QH (T := T) hKH)).1 hy
   set s' : ↥K := ⟨s, hs.2⟩ with hs'
   have hv : (α s' : Perm (Fin 5)) ∈ vbar T K α := mem_vbar.2 ⟨s', hs.1, rfl⟩
   obtain ⟨u, huT, hu⟩ := mem_vbar.1 (hk _ hv)
@@ -212,7 +189,7 @@ theorem exists_kl_vbar {H K : Subgroup G} (hH : H ∈ S.Hz) (hKH : K ≤ H)
     obtain ⟨s, hsT, rfl⟩ := A6L19.mem_vbar.1 hx
     obtain ⟨k, hk⟩ := S.h13.sylow.1 ⟨s, hsT⟩
     have hsk : s ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-    refine A6L19.pow_eight_of_pow (k := k) ?_
+    refine pow_eight_of_pow (k := k) ?_
     rw [← Subgroup.coe_pow, ← map_pow, hsk, map_one, Subgroup.coe_one]
   · intro x hx
     obtain ⟨s, -, rfl⟩ := A6L19.mem_vbar.1 hx
@@ -251,7 +228,7 @@ theorem gam_O2L1_mem_vbar {H K : Subgroup G} (hH : H ∈ S.Hz)
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 S.L1 ⟨o, ho⟩
   have hok : o ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
   have h8 : A6L19.gam5 hHK (le_normalizer_pCoreOf 2 H) hαs hαk o ^ 8 = 1 :=
-    A6L19.pow_eight_of_pow (k := k) (by rw [← map_pow, hok, map_one])
+    pow_eight_of_pow (k := k) (by rw [← map_pow, hok, map_one])
   have ha : a ∈ A6L19.vbar T K α := (hV a).2 (by simp [A6L19.kl])
   have hb : b ∈ A6L19.vbar T K α := (hV b).2 (by simp [A6L19.kl])
   have hnorm : A6L19.NormKl a b (A6L19.gam5 hHK (le_normalizer_pCoreOf 2 H) hαs hαk o) :=
@@ -265,9 +242,9 @@ theorem T_le_normalizer_N0 {H K : Subgroup G} (hH : H ∈ S.Hz) (hKH : K ≤ H)
     T ≤ Subgroup.normalizer ((T ⊓ K ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
   intro t ht
   have htH : t ∈ H := (le_sup_right.trans hH.1.1) ht
-  refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   obtain ⟨s, hs, p, hp, rfl⟩ :=
-    (A6L19.mem_sup_iff (A6L19.TK_le_normalizer_QH (T := T) hKH)).1 hy
+    (mem_sup_iff_mul_of_le_normalizer (A6L19.TK_le_normalizer_QH (T := T) hKH)).1 hy
   have hts : t * s * t⁻¹ ∈ T ⊓ K :=
     ⟨T.mul_mem (T.mul_mem ht hs.1) (T.inv_mem ht),
       (Subgroup.mem_normalizer_iff.mp (hHK htH) s).mp hs.2⟩
@@ -423,7 +400,7 @@ theorem R1_le_N0 (hhat : ¬ IsHatA6 L) {H K : Subgroup G}
     intro x hx
     obtain ⟨k, hk⟩ := S.h13.sylow.1 ⟨x, hx⟩
     have hxk : x ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-    exact A6L19.pow_eight_of_pow (k := k) (by rw [← map_pow, hxk, map_one])
+    exact pow_eight_of_pow (k := k) (by rw [← map_pow, hxk, map_one])
   have ha : a ∈ A6L19.vbar T K α := (hV a).2 (by simp [A6L19.kl])
   have hb : b ∈ A6L19.vbar T K α := (hV b).2 (by simp [A6L19.kl])
   have hnorm : ∀ x : ↥H, (x : G) ∈ T → A6L19.NormKl a b (Γ x) := fun x hx =>
@@ -457,7 +434,7 @@ theorem R1_le_N0 (hhat : ¬ IsHatA6 L) {H K : Subgroup G}
     have hA : ∀ x : ↥H, (x : G) ∈ T → Γ x ∈ A6L19.kl a b →
         (x : G) * c₀ * (x : G)⁻¹ * (c₀ : G)⁻¹ ∈ pCoreOf 2 H := by
       intro x hxT hx
-      obtain ⟨s, hs, p, hp, hsp⟩ := (A6L19.mem_sup_iff (A6L19.TK_le_normalizer_QH hKH)).1
+      obtain ⟨s, hs, p, hp, hsp⟩ := (mem_sup_iff_mul_of_le_normalizer (A6L19.TK_le_normalizer_QH hKH)).1
         (A6L19.mem_N0_of_gam hKH hHK hαs hαk hfT x hxT ((hV _).2 hx))
       have hsH : s ∈ H := hKH hs.2
       have hq1 : p * ((c₀ : G) * p⁻¹ * (c₀ : G)⁻¹) ∈ pCoreOf 2 H :=
@@ -543,7 +520,7 @@ theorem exists_d_normalizer_R1 (hhat : ¬ IsHatA6 L)
   obtain ⟨σ, hσ3, hσ1, hσN⟩ := A6L19.exists_normalizing_check a b hkl
   have hσ3' : σ ^ 3 = 1 := by rw [pow_three']; exact hσ3
   have hσA : σ ∈ alternatingGroup (Fin 5) :=
-    Perm.mem_alternatingGroup.mpr (A6L19.sign_eq_one_of_pow_odd (by decide) hσ3')
+    Perm.mem_alternatingGroup.mpr (sign_eq_one_of_pow (by decide) hσ3')
   obtain ⟨d₀, hd₀⟩ := hαs ⟨σ, hσA⟩
   have hs3 : (⟨σ, hσA⟩ : alternatingGroup (Fin 5)) ^ 3 = 1 := Subtype.ext (by simpa using hσ3')
   have h3P : ((d₀ ^ 3 : ↥K) : G) ∈ pCoreOf 2 H := (hαk _).1 (by rw [map_pow, hd₀, hs3])
@@ -556,11 +533,11 @@ theorem exists_d_normalizer_R1 (hhat : ¬ IsHatA6 L)
   · intro hP
     apply hσ1
     have h1 := (hαk _).2 hP
-    rw [map_pow, hd₀, A6L19.pow_four_pow_eq hs3] at h1
+    rw [map_pow, hd₀, pow_four_pow_eq hs3] at h1
     exact congrArg Subtype.val h1
   · rw [S.pCoreOf_L1T_eq hhat hH hKH hHK hαs hαk hfT]
     refine A6L19.mem_normalizer_N0_of_K hKH hαk (d₀ ^ 4 ^ k) fun v hv => ?_
-    rw [map_pow, hd₀, A6L19.pow_four_pow_eq hs3]
+    rw [map_pow, hd₀, pow_four_pow_eq hs3]
     exact A6L19.conj_mem_of_normKl hV hσN hv
 
 theorem pCoreOf_L1_le_KP {H K : Subgroup G} (hH : H ∈ S.Hz) (hKH : K ≤ H)

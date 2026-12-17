@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Yosh26900
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
 
 public section
 
@@ -22,9 +23,6 @@ theorem imW_lt {H : Type*} (enc : H → ℕ) (f : ℕ → H) {s0 ec y : ℕ} (h0
   rcases (by omega : l = 0 ∨ l = 1 ∨ l = 2) with rfl | rfl | rfl
   exacts [h0, h1, h2]
 
-theorem tree_zero {M : ℕ → ℕ → ℕ} {one : ℕ} {G : ℕ → ℕ} {nG : ℕ} {E PA : ℕ → ℕ}
-    (h : treeAt M one G nG E PA 0 = true) : E 0 = one := Nat.eq_of_beq_eq_true h
-
 theorem tree_step {M : ℕ → ℕ → ℕ} {one : ℕ} {G : ℕ → ℕ} {nG : ℕ} {E PA : ℕ → ℕ} {k : ℕ}
     (h : treeAt M one G nG E PA (k + 1) = true) :
     Nat.land (PA (k + 1)) 16777215 < k + 1 ∧
@@ -32,7 +30,7 @@ theorem tree_step {M : ℕ → ℕ → ℕ} {one : ℕ} {G : ℕ → ℕ} {nG : 
   have h' : letB (PA (k + 1)) (fun r => letB (Nat.land r 16777215) fun p =>
       letB (Nat.shiftRight r 24) fun l => andB (Nat.blt p (k + 1))
         (andB (Nat.blt l nG) (Nat.beq (E (k + 1)) (M (E p) (G l))))) = true := h
-  rw [P.letB_eq, P.letB_eq, P.letB_eq] at h'
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h'
   obtain ⟨hp, h'⟩ := andB_iff.1 h'
   obtain ⟨-, h'⟩ := andB_iff.1 h'
   exact ⟨Nat.blt_eq.mp hp, Nat.eq_of_beq_eq_true h'⟩
@@ -95,7 +93,7 @@ theorem vals_sound (φ : H →* H) {s0 ec y : ℕ} (himg : ∀ l < 3, enc (φ (w
       have h : letB (PA (k + 1)) (fun r => letB (Nat.land r 16777215) fun p =>
           andB (Nat.blt p (k + 1)) (Nat.beq (V (k + 1))
             (mul 14 (V p) (imW s0 ec y (Nat.shiftRight r 24))))) = true := hv (k + 1) hk
-      rw [P.letB_eq, P.letB_eq] at h
+      rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
       obtain ⟨hp, h⟩ := andB_iff.1 h
       have hp' := Nat.blt_eq.mp hp
       rw [Nat.eq_of_beq_eq_true h, ih _ hp' (by omega), ← himg _ (hl (k + 1) hk),
@@ -110,10 +108,10 @@ theorem ord8_iff {H : Type*} [Group H] {enc : H → ℕ} (henc : ClosEnc enc (mu
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   have e1 : ∀ a b : H, mul 14 (enc a) (enc b) = enc (a * b) := fun a b => (henc.enc_mul a b).symm
   have hiff : ∀ a : H, Nat.beq (enc a) (one 14) = true ↔ a = 1 := fun a => by
-    rw [beq_iff, ← henc.enc_one]
+    rw [beq_eq_true, ← henc.enc_one]
     exact henc.inj.eq_iff
   unfold ord8
-  rw [P.letB_eq, P.letB_eq, e1, e1, e1, andB_iff, notB_iff, hiff, hiff, h4, h8]
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', e1, e1, e1, andB_iff, notB_iff, hiff, hiff, h4, h8]
 
 theorem clsAt_cases {E PA CL SV : ℕ → ℕ} {s0 e ec g j : ℕ}
     (h : clsAt E PA CL SV s0 e ec g j = true) :
@@ -121,7 +119,7 @@ theorem clsAt_cases {E PA CL SV : ℕ → ℕ} {s0 e ec g j : ℕ}
       homAt E PA s0 e ec g (E j) (fl (CL j) 2 511) (fl (CL j) 11 3) (fl (CL j) 13 511) = true ∨
       SV (fl (CL j) 2 3) = j := by
   unfold clsAt at h
-  rw [P.letB_eq, P.letB_eq] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   revert h
   cases h0 : Nat.beq (Nat.land (CL j) 3) 0
   · cases h1 : Nat.beq (Nat.land (CL j) 3) 1

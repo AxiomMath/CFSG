@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.PermCent.L33RepTwinSound
 public import CFSG.GH74.GLS.Prop27.LocBalReps
 public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallInner
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,14 +26,14 @@ theorem oddCoreAtP_conj {P A : Subgroup G} (hnorm : ∀ g ∈ A, ∀ y ∈ P, g 
     {g r : G} (hg : g ∈ A) (h : OddCoreAtP P A r) : OddCoreAtP P A (g * r * g⁻¹) := by
   intro x hx hxτ hx1 hxodd
   have hx' : g⁻¹ * x * g ∈ A := A.mul_mem (A.mul_mem (A.inv_mem hg) hx) hg
-  have hx'r : (g⁻¹ * x * g) * r = r * (g⁻¹ * x * g) := (conj_comm_iff g x r).1 hxτ
+  have hx'r : (g⁻¹ * x * g) * r = r * (g⁻¹ * x * g) := (conj_comm_iff_TwoGame g x r).1 hxτ
   have hx'1 : g⁻¹ * x * g ≠ 1 := by
     intro e
     apply hx1
     calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
       _ = 1 := by rw [e, mul_one, mul_inv_cancel]
   have hx'odd : Odd (orderOf (g⁻¹ * x * g)) := by
-    have h1 := orderOf_conj_eq g⁻¹ x
+    have h1 := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ x
     rw [inv_inv] at h1
     rw [h1]
     exact hxodd
@@ -41,7 +44,7 @@ theorem oddCoreAtP_conj {P A : Subgroup G} (hnorm : ∀ g ∈ A, ∀ y ∈ P, g 
     rw [h1, h2, hc'r]
   · have h1 : x * (g * c' * g⁻¹) * x⁻¹ * (g * c' * g⁻¹)⁻¹ =
         g * ((g⁻¹ * x * g) * c' * (g⁻¹ * x * g)⁻¹ * c'⁻¹) * g⁻¹ := by group
-    rw [h1, orderOf_conj_eq]
+    rw [h1, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hc'even
 
 theorem oddCoreAtP_of_conj {P A : Subgroup G} (hnorm : ∀ g ∈ A, ∀ y ∈ P, g * y * g⁻¹ ∈ P)

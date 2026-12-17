@@ -21,8 +21,8 @@ namespace Dichotomy
 
 theorem isIrrOn_of_isIrrSec {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     (h : XMod.IsIrrSec ↥L (⊥ : Subgroup W) ⊤) : X1.IsIrrOn L := by
-  refine ⟨?_, TypeList.irr_of_isIrrSec h⟩
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt h.1
+  refine ⟨?_, B42Ln.irr_of_isIrrSec h⟩
+  obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt h.1
   exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
 
 theorem exists_quadratic_offender {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)

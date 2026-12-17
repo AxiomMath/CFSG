@@ -2,8 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.PropUGFree
 public import CFSG.LargeExtraspecial.S63AJ2Schur
-public import Certificates.Certificate724810
 import CFSG.RankThree.PartTwo.Sec17.J2CoverE8Lift
+import Certificates.Kernel.Misc.Perm.J2E8
+public import CFSG.RankThree.PartTwo.Sec17.J2CoverE8Inputs
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.ComponentClassification.J2Cover CFSG.Certificates.Native CFSG.Monster.
 open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 (GJ okA eltOf rep_eltOf eq_of_rep rep_mul rep_conj
   commute_of_commA okA_spec rep_one)
 open CFSG.Monster.B.Co2 (Rep eqA_iff)
-
-theorem ne_of_rep {t u : Array ℕ} {g h : GJ} (ht : Rep 315 t g.1) (hu : Rep 315 u h.1)
-    (hf : eqA 315 t u = false) : g ≠ h := fun he => by
-  have := (eqA_iff ht hu).2 (congrArg Subtype.val he)
-  rw [hf] at this
-  exact Bool.false_ne_true this
 
 theorem chk_parts :
     okA j2E8v1Arr = true ∧ okA j2E8v2Arr = true ∧ okA j2E8sArr = true ∧
@@ -43,7 +38,7 @@ theorem chk_parts :
     eqA 315 j2E8w1Arr (idA 315) = false ∧ eqA 315 j2E8w2Arr (idA 315) = false ∧
     eqA 315 j2E8w2Arr j2E8w1Arr = false ∧
     eqA 315 (compA 315 j2E8w1Arr j2E8w2Arr) (idA 315) = false := by
-  have h := Certificates.certificate724810
+  have h := CertificateChecks.KernelMisc.J2Fam.chkJ2E8_K
   simp only [chkJ2E8, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at h
   exact h
 
@@ -111,11 +106,11 @@ theorem j2CoverHasElemAbelianEight_holds : J2CoverHasElemAbelianEight := by
   · exact (commute_of_commA r2 r5 c4).eq
   · exact (commute_of_commA r1 r6 c5).eq
   · exact (commute_of_commA r2 r6 c6).eq
-  · exact ⟨ne_of_rep r1 rep_one n1, ne_of_rep r2 rep_one n2, ne_of_rep r2 r1 n3,
-      ne_of_rep r12 rep_one n4, ne_of_rep r4 rep_one n5, ne_of_rep r5 rep_one n6,
-      ne_of_rep r5 r4 n7, ne_of_rep r45 rep_one n8, ne_of_rep r4 r1 n9, ne_of_rep r4 r2 n10,
-      ne_of_rep r4 r12 n11, ne_of_rep rw1 rep_one n12, ne_of_rep rw2 rep_one n13,
-      ne_of_rep rw2 rw1 n14, ne_of_rep (rep_mul rw1 rw2) rep_one n15⟩
+  · exact ⟨AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r1 rep_one n1, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r2 rep_one n2, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r2 r1 n3,
+      AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r12 rep_one n4, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r4 rep_one n5, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r5 rep_one n6,
+      AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r5 r4 n7, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r45 rep_one n8, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r4 r1 n9, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r4 r2 n10,
+      AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false r4 r12 n11, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rw1 rep_one n12, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rw2 rep_one n13,
+      AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rw2 rw1 n14, AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false (rep_mul rw1 rw2) rep_one n15⟩
 
 end CFSG.RankThree.PartTwo.Sec17.J2CoverE8
 

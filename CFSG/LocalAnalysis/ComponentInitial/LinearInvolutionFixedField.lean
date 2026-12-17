@@ -143,7 +143,7 @@ theorem linear_field_involution_descent [Finite K] {p f : ℕ} (hp : p.Prime) (h
       funext i
       have h1 := RingHom.map_mulVec (σ : K →+* K) (B : Matrix (Fin n) (Fin n) K)
         (fun i => σ (v i)) i
-      simp only [RingEquiv.coe_toRingHom] at h1
+      simp only [RingHom.coe_coe] at h1
       rw [h1]
       congr 2
       funext j
@@ -209,7 +209,7 @@ theorem exists_fixed_perfect_even_fieldAut (hn : 3 ≤ n) (σ : K ≃+* K) :
   obtain ⟨m, rfl⟩ : ∃ m, n = 2 + m := ⟨n - 2, by omega⟩
   set K₀ : Subfield K := (σ : K →+* K).eqLocusField (RingHom.id K) with hK₀
   have : Group.IsPerfect (SpecialLinearGroup (Fin (2 + m)) K₀) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn
+    ClassicalModels.specialLinear_isPerfect_of_three_le hn
   set ρ : SpecialLinearGroup (Fin (2 + m)) K₀ →* GL (Fin (2 + m)) K :=
     SpecialLinearGroup.toGL.comp (SpecialLinearGroup.map K₀.subtype) with hρ
   refine exists_fixed_perfect_even_of_hom ρ (fieldAut (2 + m) K σ) ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL34b
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL31c
+import Certificates.Kernel.Census.Small.C22604
 
 public noncomputable section
 
@@ -91,7 +92,7 @@ theorem exists_normalizer_of_weaklyClosed {H : Subgroup G} (hHS : H ≤ (D.S : S
   have hH2 : IsPGroup 2 H := D.S.isPGroup.to_le hHS
   obtain ⟨c₁, hc₁K, hc₁⟩ := exists_conj_le_of_isSylowOf hP hHK hH2
   obtain ⟨c₂, hc₂K, hc₂⟩ := exists_conj_le_of_isSylowOf hP hHgK (hH2.map _)
-  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (isSylowOf_top D.S).of_le D.S_le_M le_top
+  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le D.S_le_M le_top
   obtain ⟨m, hmM, hm⟩ := exists_conj_le_of_isSylowOf hSM (hP.le.trans inf_le_left) hP.isPGroup
   obtain ⟨hc₁M, hc₁T⟩ := mem_inf.mp hc₁K
   obtain ⟨hc₂M, hc₂T⟩ := mem_inf.mp hc₂K
@@ -161,7 +162,7 @@ omit [Finite G] in
 theorem conj_comm_E : ∀ a ∈ D.E, ∀ b ∈ D.E,
     a * b * a⁻¹ = b ∨ a * b * a⁻¹ = b * D.z := by
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  rcases SE.commZ_E b a⁻¹ hb (SE.Esub.inv_mem ha) with h | h <;> unfold SE.comm at h
+  rcases CertificateChecks.KernelCensus.C22604.part2 b a⁻¹ hb (SE.Esub.inv_mem ha) with h | h <;> unfold SE.comm at h
   · left
     rw [← map_inv, ← map_mul, ← map_mul,
       show a * b * a⁻¹ = b * (b⁻¹ * a⁻¹⁻¹ * b * a⁻¹) by group, h, mul_one]
@@ -173,7 +174,7 @@ omit [Finite G] in
 theorem conj_comm_F : ∀ a ∈ D.F, ∀ b ∈ D.F,
     a * b * a⁻¹ = b ∨ a * b * a⁻¹ = b * D.z := by
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  rcases SE.commZ_F b a⁻¹ hb (SE.Fsub.inv_mem ha) with h | h <;> unfold SE.comm at h
+  rcases CertificateChecks.KernelCensus.C22604.part3 b a⁻¹ hb (SE.Fsub.inv_mem ha) with h | h <;> unfold SE.comm at h
   · left
     rw [← map_inv, ← map_mul, ← map_mul,
       show a * b * a⁻¹ = b * (b⁻¹ * a⁻¹⁻¹ * b * a⁻¹) by group, h, mul_one]

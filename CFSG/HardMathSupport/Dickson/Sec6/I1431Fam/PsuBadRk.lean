@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslBadRk
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -111,17 +112,6 @@ theorem suTorus_injective (h : UnitaryFieldData ℓ f K) (hdvd : 3 ∣ ℓ ^ f +
   intro w hw
   exact suTorus_normOne h hdvd hn (by rw [hw]; exact one_mem _)
 
-theorem isElemAbelian_range {W G : Type*} [CommGroup W] [Group G] (φ : W →* G) {p : ℕ}
-    (hW : ∀ w : W, w ^ p = 1) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨u, hu⟩ := x.2
-    obtain ⟨v, hv⟩ := y.2
-    apply Subtype.ext
-    show (x : G) * y = y * x
-    rw [← hu, ← hv, ← map_mul, ← map_mul, mul_comm u v]
-  · obtain ⟨u, rfl⟩ := hx
-    rw [← map_pow, hW u, map_one]
-
 theorem pow_three_eq_one_prod
     (w : rootsOfUnity 3 K × rootsOfUnity 3 K × rootsOfUnity 3 K × rootsOfUnity 3 K) :
     w ^ 3 = 1 :=
@@ -182,10 +172,6 @@ theorem coe_swapGL (i j : Fin n) :
     ((swapGL i j : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = (Equiv.swap i j).permMatrix K := by
   simp [swapGL]
 
-theorem swap_permMatrix_apply (i j a b : Fin n) :
-    (Equiv.swap i j).permMatrix K a b = if Equiv.swap i j a = b then 1 else 0 := by
-  simp [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 theorem swapGL_sq (i j : Fin n) : (swapGL i j : GL (Fin n) K) ^ 2 = 1 := by
   rw [swapGL, ← map_pow, sq, Equiv.swap_mul_self, map_one]
 
@@ -196,7 +182,7 @@ theorem swapGL_mem_gramSU [CharP K 2] (h : UnitaryFieldData ℓ f K) {i j : Fin 
   · rw [coe_swapGL]
     have hmap : ((Equiv.swap i j).permMatrix K).map h.bar = (Equiv.swap i j).permMatrix K := by
       ext a b
-      rw [Matrix.map_apply, swap_permMatrix_apply]
+      rw [Matrix.map_apply, permMatrix_swap_apply]
       split_ifs <;> simp
     have htr : ((Equiv.swap i j).permMatrix K).transpose = (Equiv.swap i j).permMatrix K := by
       rw [Matrix.transpose_permMatrix, Equiv.swap_inv]
@@ -214,7 +200,7 @@ theorem swapGL_not_scalar {i j : Fin n} (hij : i ≠ j) (c : Kˣ) :
     (swapGL i j : GL (Fin n) K) ≠ GeneralLinearGroup.scalar (Fin n) c := by
   intro h
   have h1 := congrFun (congrFun (congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) h) i) j
-  simp only [coe_swapGL, swap_permMatrix_apply, Equiv.swap_apply_left,
+  simp only [coe_swapGL, permMatrix_swap_apply, Equiv.swap_apply_left,
     GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_ne _ hij] at h1
   simp at h1
 
@@ -222,7 +208,7 @@ theorem diagonal_commute_swap (i j : Fin n) (d : Fin n → K) (hd : d i = d j) :
     (diagonal d : Matrix (Fin n) (Fin n) K) * (Equiv.swap i j).permMatrix K =
       (Equiv.swap i j).permMatrix K * diagonal d := by
   ext a b
-  rw [diagonal_mul, mul_diagonal, swap_permMatrix_apply]
+  rw [diagonal_mul, mul_diagonal, permMatrix_swap_apply]
   by_cases h : Equiv.swap i j a = b
   · subst h
     rw [ite_eq_left rfl, mul_one, one_mul]
@@ -279,7 +265,7 @@ theorem rkY_false_su {Y : Type} [Group Y] (hRk : RkY Y) [Finite K] (h : UnitaryF
     have : CharP K 2 := ringChar.of_eq h2
     refine rkY_false_of_cover hRk ρ q π hcomp hZ hE hcard hEπ
       (U₀ := Subgroup.zpowers (swapSU h h7))
-      (isElemAbelian_zpowers (swapSU_sq h h7)).isPGroup ?_ ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (swapSU_sq h h7)).isPGroup ?_ ?_
     · refine ⟨swapSU h h7, Subgroup.mem_zpowers _, fun hπu => ?_⟩
       obtain ⟨c, -, -, hc⟩ := hπ _ hπu
       exact swapGL_not_scalar (by simp [Fin.ext_iff]) c hc
@@ -290,7 +276,7 @@ theorem rkY_false_su {Y : Type} [Group Y] (hRk : RkY Y) [Finite K] (h : UnitaryF
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) k
   · refine rkY_false_of_cover hRk ρ q π hcomp hZ hE hcard hEπ
       (U₀ := Subgroup.zpowers (negSU h hn5))
-      (isElemAbelian_zpowers (negSU_sq h hn5)).isPGroup ?_ ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (negSU_sq h hn5)).isPGroup ?_ ?_
     · exact ⟨negSU h hn5, Subgroup.mem_zpowers _, fun hπu => negSU_not_normOne h hn h2 (hπ _ hπu)⟩
     · rintro _ ⟨w, rfl⟩ u hu
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu

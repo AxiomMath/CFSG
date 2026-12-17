@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,29 +22,6 @@ theorem not_mem_normalizer_pCore (hcs : ConstrainedSetting G T M H S L)
   have h1 := C5.conjSubgroup_mono (hUU0.trans hU0Q) t
   rwa [C5.conjSubgroup_eq_self htN] at h1
 
-theorem exists_mem_normalizer_of_lt {X S : Subgroup G} (hX : IsPGroup 2 ↥X) (hSX : S ≤ X)
-    (hne : ¬ X ≤ S) : ∃ g ∈ X, g ∈ normalizer (S : Set G) ∧ g ∉ S := by
-  classical
-  let IP : Subgroup ↥X := S.subgroupOf X
-  have hIPne : IP ≠ ⊤ := by
-    intro htop
-    apply hne
-    intro x hx
-    have hxIP : (⟨x, hx⟩ : ↥X) ∈ IP := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hxIP
-  have hIPlt : IP < ⊤ := lt_of_le_of_ne le_top hIPne
-  have : Group.IsNilpotent ↥X := hX.isNilpotent
-  have hnc : NormalizerCondition ↥X := Group.normalizerCondition_of_isNilpotent (G := ↥X)
-  have hlt : IP < Subgroup.normalizer (IP : Set ↥X) := hnc IP hIPlt
-  obtain ⟨x, hxN, hxnotIP⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨(x : G), x.2, ?_, fun hxS => hxnotIP (Subgroup.mem_subgroupOf.mpr hxS)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf X := by
-    rw [Subgroup.subgroupOf_normalizer_eq hSX]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
 theorem centralizer_pCore_le (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
     (hcfg : A3A3 T M H S L s) {z : G} (hzQ : z ∈ pCoreOf 2 H) (hz1 : z ≠ 1)
     (hzT : z ∈ T ⊓ Subgroup.centralizer (T : Set G)) :
@@ -53,7 +32,7 @@ theorem centralizer_pCore_le (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
   have h3 := hcfg.a3
   have hne : conjJoin S L ≠ L := hcfg.conjJoin_ne
   have hidx : S.relIndex T = 2 := hB.idx_T
-  have hTN : T ≤ normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨-, -, -, -, hQmax, -, -⟩ := hD G T M H S L hcs h3 hne T hcs.le_T le_rfl hidx
   have h30 := (lemma2_4_30_core hD h27_1 hcfg).2.2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -78,7 +57,7 @@ theorem centralizer_pCore_le (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
   have hP2 : IsPGroup 2 P := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 N
   have hNP : N ≤ normalizer (P : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 N
-  have hQP : Q ≤ P := le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hQ2
+  have hQP : Q ≤ P := GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hQ2
   have hSN : S ≤ N := hSH.trans hHN
   have hPS : P ≤ S := by
     by_contra hPS
@@ -94,7 +73,7 @@ theorem centralizer_pCore_le (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
       obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
       exact IsPGroup.of_card hk
     obtain ⟨g, hgX, hgNS, hgS⟩ :=
-      exists_mem_normalizer_of_lt hX2 le_sup_left (fun h => hPS (le_sup_right.trans h))
+      exists_mem_normalizer_of_not_le_of_isPGroup hX2 le_sup_left (fun h => hPS (le_sup_right.trans h))
     have hPN : P ≤ N := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 N
     have hgN : g ∈ N := (sup_le hSN hPN) hgX
     have hz2 : IsPGroup 2 ↥(zpowers g) := hX2.to_le ((zpowers_le).mpr hgX)
@@ -151,7 +130,7 @@ theorem centralizer_pCore_le (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
         have e : x₀⁻¹ * (x₀ * (n⁻¹ * g * n) * x₀⁻¹) * x₀⁻¹⁻¹ = n⁻¹ * g * n := by group
         rwa [e] at h1
       exact not_mem_normalizer_pCore hcs hB ht'T ht'S ht'
-  have hPQ : P ≤ Q := le_pCoreOf_of_normalizes (hPS.trans hSH) (hHN.trans hNP) hP2
+  have hPQ : P ≤ Q := GroupTheory.le_pCoreOf_of_le_normalizer' (hPS.trans hSH) (hHN.trans hNP) hP2
   have hPeq : P = Q := le_antisymm hPQ hQP
   have hct' : N ⊓ Subgroup.centralizer (P : Set G) ≤ P := hct
   intro y hy

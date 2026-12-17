@@ -18,12 +18,6 @@ section L42
 
 variable {G : Type} [Group G] [Finite G] {T M V U L : Subgroup G}
 
-theorem nonempty_equiv_alt_eight_of_psl_four_two {X : Type} [Group X]
-    (h : LowTwoRank.StatedClassicalModel X .PSL 4 2 1) :
-    Nonempty (X ≃* alternatingGroup (Fin 8)) :=
-  have hmem : (LowTwoRank.StatedLieTag.PSL) ∈ CFSG.Blueprint.classicalTags := by decide
-  CFSG.GH74.Exceptional.nonempty_mulEquiv_alternating_eight_of_lieModel (Or.inl ⟨hmem, h⟩)
-
 theorem case3_of_l42 (hInn : Ch1.EvenLieAutInner) (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     (hL : IsComponentIn L (Subgroup.centralizer (U : Set G)))
     (hQN : T ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (L : Set G))
@@ -32,8 +26,8 @@ theorem case3_of_l42 (hInn : Ch1.EvenLieAutInner) (h : HypE61 T M V) (hU : U ∈
     E68Case3 T M V U L := by
   have hq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity ↥L 4 2 1 hmodel).2
-  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_quasisimple hq hs
-  obtain ⟨e8⟩ := nonempty_equiv_alt_eight_of_psl_four_two hmodel
+  have hZ : Subgroup.center ↥L = ⊥ := RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hq hs
+  obtain ⟨e8⟩ := He4.nonempty_mulEquiv_alt8 hmodel
   have hLM := not_le_of_component h hU.1 hL
   have hle : (V ⊓ Subgroup.centralizer (L : Set G)).relIndex V ≤ 2 :=
     relIndex_le_two_of_inner_cyc (baseHyp h hU hL) hZ

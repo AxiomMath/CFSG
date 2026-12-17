@@ -22,29 +22,6 @@ private theorem mem_oResidual_of_coprime {Y : Type*} [Group Y] {x : Y}
     (hx : Nat.Coprime (orderOf x) 2) : x ∈ oResidual 2 Y :=
   Subgroup.subset_closure hx
 
-private theorem oResidual_normal_aux (Y : Type*) [Group Y] : (oResidual 2 Y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  unfold oResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    refine Subgroup.subset_closure ?_
-    have h1 : orderOf ((MulAut.conj g).toMonoidHom x) = orderOf x :=
-      orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-    have h2 : (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := rfl
-    rw [h2] at h1
-    show Nat.Coprime (orderOf (g * x * g⁻¹)) 2
-    rw [h1]
-    exact hx
-  | one => simp
-  | mul a b _ _ iha ihb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ iha ihb
-  | inv a _ iha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ iha
-
 private theorem map_oResidual_le_aux {Y Y' : Type*} [Group Y] [Group Y'] (f : Y →* Y') :
     (oResidual 2 Y).map f ≤ oResidual 2 Y' := by
   rw [Subgroup.map_le_iff_le_comap, oResidual_le_iff]
@@ -111,7 +88,7 @@ private theorem isQuasisimple_quotient_pCore
     (hq : CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X))) :
     CFSG.IsQuasisimple (↥(oResidual 2 X) ⧸ CFSG.pCore 2 ↥(oResidual 2 X)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLn : (oResidual 2 X).Normal := oResidual_normal_aux X
+  have hLn : (oResidual 2 X).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual X
   let π : X →* X ⧸ CFSG.pCore 2 X := QuotientGroup.mk' (CFSG.pCore 2 X)
   let φ : ↥(oResidual 2 X) →* ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) :=
     (π.comp (oResidual 2 X).subtype).codRestrict _ fun l => map_oResidual_le_aux π ⟨l, l.2, rfl⟩
@@ -142,7 +119,7 @@ private theorem isQuasisimple_quotient_pCore
         exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h2)
       exact CFSG.LieType.BorelTits.le_pCore 2 hN
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (oResidual 2 X))
-        ((CFSG.mem_openPCoreOf_iff l).mpr hl)
+        ((Sec17.PropU.pu_mem_pCoreOf_iff l).mpr hl)
   exact CFSG.IsQuasisimple.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)) hq
@@ -152,6 +129,6 @@ theorem oResidual_mem_cComp (hq : CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG
   CFSG.Quasithin.H13.mem_cComp_of_quasisimple_quotient no_proper_normal_of_isPGroup_quotient
     (isQuasisimple_quotient_pCore hq)
     (CFSG.Quasithin.A3.subnormal_of_normal le_top
-      (Subgroup.Normal.subgroupOf (oResidual_normal_aux X) _))
+      (Subgroup.Normal.subgroupOf (GH74.Uniqueness.SU.SU4.normal_oResidual X) _))
 
 end CFSG.RankThree.PartTwo.Sec15.SimsBaumann

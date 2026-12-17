@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918Z8Def
 public import CFSG.Quasithin.Background.F918H0
 public import CFSG.Quasithin.Background.F918P2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,23 +21,6 @@ theorem d321b_conjAutSub_mul (a b : MulAut W) (X : Subgroup (MulAut W)) :
   simp only [mem_conjAutSub_iff]
   have : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
   rw [this]
-
-theorem d321b_commV_conjAutSub (g : MulAut W) (K : Subgroup (MulAut W)) :
-    commV (conjAutSub g K) = (commV K).map g.toMonoidHom :=
-  CFSG.Quasithin.commV_map_conj_eq K g
-
-theorem d321b_fixV_conjAutSub (g : MulAut W) (A : Subgroup (MulAut W)) :
-    fixV (conjAutSub g A) = (fixV A).map g.toMonoidHom :=
-  CFSG.Quasithin.fixV_map_conj_eq A g
-
-theorem d321b_map_map_inv (g : MulAut W) (U : Subgroup W) :
-    (U.map g.toMonoidHom).map g⁻¹.toMonoidHom = U := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-    simpa using hu
-  · intro hx
-    exact ⟨g x, ⟨x, hx, rfl⟩, by simp⟩
 
 theorem d321b_isSumMod_symm {C A B Tot : Subgroup W} (h : IsSumMod C A B Tot) :
     IsSumMod C B A Tot := by
@@ -136,7 +120,7 @@ theorem d321b_two_conj (g : MulAut W) {L : Subgroup (MulAut W)} (h : D321Two L) 
     D321Two (conjAutSub g L) := by
   refine And.intro (isPSL_congr (d321b_conjEquiv g L) h.1) ?_
   have h1 := d321b_directSum_map g h.2
-  rw [d321b_commV_conjAutSub]
+  rw [SmithD321.commV_conjAutSub]
   simpa [Subgroup.map_bot] using h1
 
 theorem d321b_three_conj (g : MulAut W) {Mp L : Subgroup (MulAut W)}
@@ -146,7 +130,7 @@ theorem d321b_three_conj (g : MulAut W) {Mp L : Subgroup (MulAut W)}
   refine ⟨n, isPSL_congr (d321b_conjEquiv g L) hpsl, K, hK, hfin, hcard, ?_⟩
   have h1 := d321b_directSum_map g hds
   rw [Subgroup.map_inf _ _ _ g.injective, hg] at h1
-  rw [d321b_commV_conjAutSub]
+  rw [SmithD321.commV_conjAutSub]
   exact h1
 
 end Shapes
@@ -180,7 +164,7 @@ theorem d321b_fixV_map_inv (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈
     have e1 : conjAutSub t⁻¹ (L ⊔ conjAutSub t L) =
         conjAutSub t⁻¹ L ⊔ conjAutSub t⁻¹ (conjAutSub t L) := Subgroup.map_sup _ _ _
     rw [hMp, e1, h2, conjAutSub_inv_conjAutSub, sup_comm]
-  rw [← d321b_fixV_conjAutSub, h3]
+  rw [← RonanF918.fixV_conjAutSub_eq, h3]
 
 theorem d321_concl_symm (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈ T)
     (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W))) (hMp : Mp = L ⊔ conjAutSub t L)
@@ -191,11 +175,11 @@ theorem d321_concl_symm (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈ T)
   unfold D321Concl at h ⊢
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, ?_, ?_⟩
-  · rw [d321b_commV_conjAutSub, d321b_map_map_inv] at h1
+  · rw [SmithD321.commV_conjAutSub, map_map_inv] at h1
     exact d321b_isSumMod_symm h1
   · rw [hLL] at h2
     have h2' := Subgroup.map_mono (f := t.toMonoidHom) h2
-    rw [← d321b_commV_conjAutSub, hLt2, ← d321b_fixV_conjAutSub] at h2'
+    rw [← SmithD321.commV_conjAutSub, hLt2, ← RonanF918.fixV_conjAutSub_eq] at h2'
     exact h2'
   · rcases h3 with h3 | h3
     · left
@@ -208,3 +192,19 @@ theorem d321_concl_symm (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈ T)
 end Symmetry
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+
+public theorem s16h_e3_altNat_map {T : Type} [CommGroup T] (x : MulAut T)
+    {H : Subgroup (MulAut T)} {U : Subgroup T} {n : ℕ}
+    (h : AlternatingNatural H U ⊥ n) :
+    AlternatingNatural (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥ n := by
+  obtain ⟨π, hπ⟩ := h
+  exact ⟨_, by
+    simpa only [conjAutSub, Subgroup.map_bot] using d321b_realizes_map x hπ⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -50,7 +50,7 @@ theorem exists_sigma_z_five {p : ℕ} [Fact p.Prime] {T : Sylow p Y} {B Y₀ : S
       hweak)
     · exact le_csSup (pRank_bddAbove p hp D) ⟨D, le_rfl, hDel, hDc⟩
     · exact le_csSup (pRank_bddAbove p hp B) ⟨B, le_rfl, hBel, hBc⟩
-  obtain ⟨σ, hσD, hσB⟩ := IsConcreteLE.not_le_iff_exists.mp hDB
+  obtain ⟨σ, hσD, hσB⟩ := not_le_iff_exists_mem_notMem.mp hDB
   have hσT : σ ∈ (T : Subgroup Y) := hET (hDE hσD)
   have hDT : D ≤ (T : Subgroup Y) := hDE.trans hET
   have hTeq : (T : Subgroup Y) = B ⊔ Subgroup.zpowers σ :=

@@ -123,8 +123,8 @@ theorem L1_le_of_natSL32_F4 (h139 : Stmt13_3_9_F4) (h37 : A37ForSQTK)
       Subtype.ext ((hσcoe _).trans hf)
     rw [hφKdef, MonoidHom.comp_apply, hφapp, e]
     exact hy
-  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
-  have hsyl := S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hTs
+  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
+  have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTs
   have hP2 : IsPGroup 2 ↥(((T ⊓ K).subgroupOf K).map φK) :=
     (hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hsyl.1).symm).map φK
   have hPodd : ¬ 2 ∣ (((T ⊓ K).subgroupOf K).map φK).index := fun hd =>

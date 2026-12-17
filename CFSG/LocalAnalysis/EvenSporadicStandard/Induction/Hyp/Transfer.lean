@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem stdBare_map_of_surj [Finite A] (θ : A →* B) (hθ : Function.Surjectiv
     have ha : a ∉ normalizer (P : Set A) := by
       intro han
       apply hg
-      rw [Solomon78.mem_normalizer_iff_map_conj_eq] at han ⊢
+      rw [sz32b_mem_normalizer_iff_map] at han ⊢
       rw [map_map_conj, han]
     have hodd := hP.2 a ha
     have hker1 : θ.ker ≤ centralizer (P : Set A) :=
@@ -112,10 +113,5 @@ theorem stdBare_map_of_surj [Finite A] (θ : A →* B) (hθ : Function.Surjectiv
     exact hodd.of_dvd_nat hdvd
 
 end Transfer
-
-theorem solStd_of_stdBare_of_involution {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
-    (hstd : StdBare L) (hq : CFSG.IsQuasisimple ↥L) {t : Y} (ht2 : orderOf t = 2)
-    (htL : t ∈ centralizer (L : Set Y)) : SolStd L :=
-  hstd.solStd_of_involution hq ht2 htL
 
 end CFSG.EvenSporadicStandard.Induction.Hyp

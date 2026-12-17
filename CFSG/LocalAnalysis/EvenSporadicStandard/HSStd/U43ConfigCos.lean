@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate27273
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CountBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Model
+import Certificates.Kernel.CU43Aut.ModelFacts
+import Certificates.Kernel.U43Coset8.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigCases
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_inf_centralizer_eq_comm_of (H : Subgroup (Equiv.Perm (Fin 820)))
 
 theorem cosetCheck8_facts :
     dihedralCheck = true ∧ centCosetCounts = true := by
-  have h := Certificates.certificate27273
+  have h := CertificateChecks.KernelU43Coset8.cosetCheck8_true
   simpa only [cosetCheck8, Bool.and_eq_true] using h
 
 theorem mulIdx_lt (k k' : ℕ) : mulIdx k k' < 8 := by
@@ -37,21 +39,7 @@ theorem tP_mul_mulIdx {k k' : ℕ}
     (hk : k < 8) (hk' : k' < 8) : tP k * tP k' = tP (mulIdx k k') := by
   have h := cosetCheck8_facts.1
   simp only [dihedralCheck, List.all_eq_true, List.mem_range] at h
-  exact (eqA_iff (rep_compA (rep_tArr k) (rep_tArr k')) (rep_tArr _)).1 (h k hk k' hk')
-
-theorem card_comm_cos8
-    {k : ℕ} (hk : k < 8) :
-    Nat.card {g : P // (g : Equiv.Perm (Fin 820)) * tP k * rP 8 =
-      rP 8 * ((g : Equiv.Perm (Fin 820)) * tP k)} = 720 := by
-  have h := cosetCheck8_facts.2
-  simp only [centCosetCounts, List.all_eq_true, List.mem_range, beq_iff_eq] at h
-  rw [card_eq_countW_P (f := commW (tArr k) [reps[8]!])
-    (Pr := fun g => g * tP k * rP 8 = rP 8 * (g * tP k))]
-  · exact h k hk
-  · intro w g hw _
-    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
-    simp only [commW, List.all_cons, List.all_nil, Bool.and_true]
-    exact allLt_comm_iff hH (rep_rP (by norm_num : 8 < 9))
+  exact (eqA_iff (rep_compA (CertificateChecks.KernelCU43Aut.rep_tA k) (CertificateChecks.KernelCU43Aut.rep_tA k')) (CertificateChecks.KernelCU43Aut.rep_tA _)).1 (h k hk k' hk')
 
 open Classical in
 @[expose] noncomputable def cosSet (X' : Subgroup (Equiv.Perm (Fin 820))) : Finset ℕ :=
@@ -134,7 +122,7 @@ theorem card_inf_centralizer_rP8 (hP : P ≤ X') (hR : X' ≤ R) :
     Nat.card ↥(X' ⊓ centralizer ({rP 8} : Set (Equiv.Perm (Fin 820)))) =
       720 * (cosSet X').card := by
   rw [card_inf_centralizer_eq_comm_of, card_filter_cos hP hR (fun x => x * rP 8 = rP 8 * x)]
-  rw [Finset.sum_congr rfl fun k hk => card_comm_cos8 (mem_cosSet.1 hk).1, Finset.sum_const,
+  rw [Finset.sum_congr rfl fun k hk => CertificateChecks.KernelU43Coset8.card_comm_cos8' (mem_cosSet.1 hk).1, Finset.sum_const,
     smul_eq_mul, mul_comm]
 
 end Between

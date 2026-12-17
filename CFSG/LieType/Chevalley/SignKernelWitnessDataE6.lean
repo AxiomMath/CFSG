@@ -70,11 +70,11 @@ theorem kernelRootWitness_E6
   have hlen : e6SignReps.length = 3 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact WitCert.kernelRootWitness_of_check e6Certificate_check e6WitCert0_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e6Certificate_check e6WitCert0_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check e6Certificate_check e6WitCert1_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e6Certificate_check e6WitCert1_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check e6Certificate_check e6WitCert2_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e6Certificate_check e6WitCert2_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
 
 end CFSG.LieType.Chevalley

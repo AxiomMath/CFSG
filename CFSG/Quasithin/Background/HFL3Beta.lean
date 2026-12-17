@@ -36,7 +36,7 @@ theorem exists_linIndep_of_ne_smul {C : Matrix m m F} (hC : ∀ c : F, C ≠ c �
     (f := Matrix.mulVecLin C) h
   apply hC a
   apply Matrix.toLin'.injective
-  rw [LinearEquiv.map_smul, Matrix.toLin'_one]
+  rw [LinearEquiv.map_smul, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
   exact ha
 
 omit [DecidableEq m] in
@@ -84,9 +84,9 @@ theorem finrank_fixSub_two_le {B C : Matrix (Fin 2) (Fin 2) F} (hC : ∀ c : F, 
     have h0 : (Y : Matrix (Fin 2) (Fin 2) F) *ᵥ u = 0 := by
       rw [mulVec_eq_of_mem_fixSub Y.2, h1, Matrix.mulVec_zero]
     apply Subtype.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine b.ext fun i => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Submodule.coe_zero, Matrix.zero_mulVec, hb]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Submodule.coe_zero, Matrix.zero_mulVec, hb]
     fin_cases i
     · exact h0
     · exact h1
@@ -135,14 +135,14 @@ theorem finrank_fixSub_three_le {B C : Matrix (Fin 3) (Fin 3) F} (hB : ∀ c : F
       conv_lhs => rw [mulVec_eq_of_mem_fixSub Y.2 w]
       rw [h2, Matrix.mulVec_smul]
     refine ⟨?_, fun hw0 => ?_⟩
-    · rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    · rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
         Matrix.smul_mulVec, hΨ, evalAt_apply]
       exact sub_eq_zero.2 h3
     · have hw0' : (Y : Matrix (Fin 3) (Fin 3) F) *ᵥ w = 0 := hw0
       apply Subtype.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine b.ext fun i => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Submodule.coe_zero, Matrix.zero_mulVec, hb]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Submodule.coe_zero, Matrix.zero_mulVec, hb]
       fin_cases i
       · exact hw0'
       · exact h0
@@ -218,7 +218,7 @@ theorem card_fixV_rhoT_le (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {A : GL
   classical
   have hfix : ∀ X : HMod n K, X ∈ fixV (Subgroup.zpowers (rhoT hK A)) →
       tw n (A : Matrix (Fin 3) (Fin 3) K) (mat X) = mat X := fun X hX => by
-    rw [← mat_rhoT hK, mem_fixV_zpowers_iff.mp hX]
+    rw [← mat_rhoT hK, mem_fixV_zpowers_iff_apply.mp hX]
   by_cases hA : ∃ c : K, (A : Matrix (Fin 3) (Fin 3) K) = c • 1
   ·
     obtain ⟨c, hc⟩ := hA
@@ -323,7 +323,7 @@ theorem card_fixV_twist_sq_le (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) (A 
   set C := fixV (Subgroup.zpowers (rhoT hK A * fldAut σ)) with hC
   have hfix : ∀ X : HMod n K, X ∈ C →
       tw n (A : Matrix (Fin 3) (Fin 3) K) ((mat X).map σ) = mat X := fun X hX => by
-    have h := congrArg mat (mem_fixV_zpowers_iff.mp hX)
+    have h := congrArg mat (mem_fixV_zpowers_iff_apply.mp hX)
     rwa [MulAut.mul_apply, mat_rhoT, mat_fldAut] at h
   have hherm : ∀ X Y : HMod n K, (conjM n (mat X + c • mat Y))ᵀ = mat X + c • mat Y := by
     intro X Y

@@ -4,28 +4,21 @@ public import CFSG.Monster.GMS.ASegAmalgamTheta
 public import CFSG.Monster.GMS.ASegTitsTri
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
 public import Certificates.Certificate10042
-public import Certificates.Certificate10043
-public import Certificates.Certificate10044
 public import Certificates.Certificate10045
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
-public import Certificates.Certificate10072
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
 public import Certificates.Certificate8955
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +35,7 @@ variable {G : Type} [Group G] {d₀ : B} {a z₀ y z : G}
 
 theorem K_le_edgeStab (D : ASegData a z₀ y z) :
     C[a] ⊓ C[y] ≤ edgeStab (vertA a) (vertY D) := fun _ hk =>
-  (mem_edgeStab_iff D).2 (Or.inl ⟨conj_eq_of_mem_centralizer hk.1, conj_eq_of_mem_centralizer hk.2⟩)
+  (mem_edgeStab_iff D).2 (Or.inl ⟨conj_eq_self_of_mem_centralizer hk.1, conj_eq_self_of_mem_centralizer hk.2⟩)
 
 theorem edgeStab_le_Xt0 [Finite G] (D : ASegData a z₀ y z) (h : Comm3 a y z) :
     edgeStab (vertA a) (vertY D) ≤ Xt0 a y := fun _ hg =>
@@ -53,7 +46,7 @@ theorem edgeStab_inf_le_Xt1 [Finite G] (D : ASegData a z₀ y z) (h : Comm3 a y 
   intro g hg
   refine ⟨hg.2, ?_⟩
   have e : g * (a * y * z) * g⁻¹ = (g * a * g⁻¹) * (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-  have hgz := conj_eq_of_mem_centralizer hg.2
+  have hgz := conj_eq_self_of_mem_centralizer hg.2
   rcases (mem_edgeStab_iff D).1 hg.1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · refine mem_normalizer_triple ?_ ?_ ?_
     · rw [h1]; exact Or.inl rfl
@@ -138,8 +131,8 @@ theorem amalgamIsos_of (hG : GMSF1Type d₀ a z₀) (D : ASegData a z₀ y z)
     have hgK : g ∈ C[a] ⊓ C[y] := by
       refine ⟨hg.1, ?_⟩
       rcases (mem_edgeStab_iff D).1 hg.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact mem_centralizer_of_conj_eq h2
-      · exact absurd ((conj_eq_of_mem_centralizer hg.1).symm.trans h1) hne
+      · exact GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' h2
+      · exact absurd ((conj_eq_self_of_mem_centralizer hg.1).symm.trans h1) hne
     have := Q.theta_mul hgK (one_mem (Xt0 a y ⊓ C[z]))
     rw [mul_one, iso_map_one P.hZ, mul_one] at this
     exact this.symm

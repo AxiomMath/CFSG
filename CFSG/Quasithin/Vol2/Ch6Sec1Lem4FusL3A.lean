@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Lev
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3PGL
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

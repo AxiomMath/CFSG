@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ1M2x
 public import CFSG.Quasithin.Vol2.Ch10SecQ1G2Two
 public import CFSG.Quasithin.Vol2.Ch11SecA02Shape
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -56,12 +57,6 @@ private theorem lred3_quotient_equiv {G : Type} [Group G] (hX : A6Target X) (Z :
   have := hX.nontrivial
   exact nonempty_mulEquiv_of_surjective hGZ φ hφ
 
-private theorem lred3_scalars_comm {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) :
-    ∀ x ∈ (StatedScalars ι K).subgroupOf H, ∀ y ∈ (StatedScalars ι K).subgroupOf H,
-      x * y = y * x :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_mul_comm H
-
 private theorem lred3_two_part_360 {c m k : ℕ} (hc : Odd c) (hm : Odd m)
     (h : c * 360 = 2 ^ k * m) : k = 3 := by
   have h1 : 2 ^ 3 * (c * 45) = 2 ^ k * m := by rw [← h]; ring
@@ -78,7 +73,7 @@ theorem lred3_false_of_surjective_su3 (hX : A6Target X) {K : Type} [Field K] [Fi
       norm_num at this
     · exact h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ := lred3_scalars_comm (StatedSU 3 (2 ^ a) K)
+  have hZ := Open.StatedAPI.statedScalars_subgroupOf_mul_comm (StatedSU 3 (2 ^ a) K)
   have : ((StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 (2 ^ a) K)).Normal :=
     Subgroup.Normal.subgroupOf (StatedScalars.normal (Fin 3) K) _
   rcases Nat.lt_or_ge a 2 with ha2 | ha2
@@ -114,7 +109,7 @@ theorem lred3_false_of_surjective_su3 (hX : A6Target X) {K : Type} [Field K] [Fi
 theorem lred3_false_of_surjective_sl3 (hX : A6Target X) {K : Type} [Field K] [Finite K] {m : ℕ}
     (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m)) (π : ↥(StatedSL 3 K) →* X)
     (hπ : Function.Surjective π) : False := by
-  have hZ := lred3_scalars_comm (StatedSL 3 K)
+  have hZ := Open.StatedAPI.statedScalars_subgroupOf_mul_comm (StatedSL 3 K)
   have : ((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)).Normal :=
     Subgroup.Normal.subgroupOf (StatedScalars.normal (Fin 3) K) _
   have := (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := K) (by norm_num)
@@ -125,7 +120,7 @@ theorem lred3_false_of_surjective_sl3 (hX : A6Target X) {K : Type} [Field K] [Fi
   have hprod := Vol2.Ch11.SecA.card_statedProj_mul (StatedSL 3 K)
   obtain ⟨t, ht, hSL⟩ := Vol2.Ch11.SecA.card_SL3_eq (n := 2 * m) (by omega) hK
   have hcard : Nat.card ↥(StatedSL 3 K) = 2 ^ (3 * (2 * m)) * t := by
-    rw [card_statedSL, hSL]
+    rw [Open.StatedAPI.card_statedSL, hSL]
   have hX360 : Nat.card (StatedProj (StatedSL 3 K)) = 360 := by
     rw [Nat.card_congr e.toEquiv]
     exact hX.card

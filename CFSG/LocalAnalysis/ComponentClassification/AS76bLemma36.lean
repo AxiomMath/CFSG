@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma36Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma36Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -30,7 +35,7 @@ theorem four_le_card {A R : Subgroup G} (hA : Hyp31 A)
   obtain ⟨E, hEK, hE, hcard⟩ :=
     CFSG.SectionRank.exists_pRank one_lt_two (centralizer (A : Set G))
   have hEp : IsPGroup 2 E := fun e => ⟨1, Subtype.ext (by simpa using hE.2 e e.2)⟩
-  obtain ⟨S, hS, hES⟩ := exists_isSylowOf_le hEK hEp
+  obtain ⟨S, hS, hES⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hEK hEp
   obtain ⟨h, -, hh⟩ := Lemma22.exists_conj_eq_of_isSylowOf hR hS
   have hSR : Nat.card S = Nat.card R := by
     rw [hh]
@@ -48,7 +53,7 @@ theorem exists_conj_eq {A R T : Subgroup G} {g : G}
     (hT : IsSylowOf 2 T (rightConjugate (centralizer (A : Set G)) g)) :
     ∃ x : G, T = rightConjugate R x ∧ rightConjugate A x = rightConjugate A g := by
   obtain ⟨h, hh, hTh⟩ :=
-    Lemma22.exists_conj_eq_of_isSylowOf (AschbacherTheorem3.isSylowOf_rightConjugate hR g) hT
+    Lemma22.exists_conj_eq_of_isSylowOf (RankTwoSporadic.J2End.isSylowOf_conj hR g) hT
   refine ⟨g * h⁻¹, ?_, ?_⟩
   · rw [hTh, ← rightConjugate_mul]
     change (rightConjugate R g).map (MulAut.conj h).toMonoidHom =
@@ -64,7 +69,7 @@ theorem exists_conj_eq {A R T : Subgroup G} {g : G}
 theorem inf_eq_bot_of_not_mem {A R T : Subgroup G} {g : G} (hA : Hyp31 A)
     (hR : IsSylowOf 2 R (centralizer (A : Set G))) (hg : g ∉ normalizer (A : Set G))
     (hT : IsSylowOf 2 T (rightConjugate (centralizer (A : Set G)) g)) : R ⊓ T = ⊥ := by
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rwa [normalizer_centralizer_eq hA.standard]
   have h1 := two_subgroup_inf_conjugate_eq_bot _ T hKte hT.isPGroup g hgK hT.le
@@ -107,7 +112,7 @@ theorem conjData (h332 : Lemma33Two) {A R T : Subgroup G} (hA : Hyp31 A)
       rw [← centralizer_rightConjugate]
       exact centralizer_le_normalizer _
   have hVle : sec3V R T ≤ rightConjugate R x ⊔ rightConjugate A x :=
-    le_sup_of_isSylowOf hKxA (AschbacherTheorem3.isSylowOf_rightConjugate hR x) hx hVp hVAK
+    le_sup_of_isSylowOf hKxA (RankTwoSporadic.J2End.isSylowOf_conj hR x) hx hVp hVAK
   have hR4' : 4 ≤ Nat.card (rightConjugate R x) := by
     rw [rightConjugate_card]
     exact hR4
@@ -131,8 +136,8 @@ theorem inf_eq_bot_of_ne {A R V : Subgroup G} (hA : Hyp31 A)
     (d₁ : ConjData V (rightConjugate R x₁) (rightConjugate A x₁) y₁)
     (hx₂ : rightConjugate R x₂ ≤ V) (hne : rightConjugate R x₁ ≠ rightConjugate R x₂) :
     rightConjugate R x₁ ⊓ rightConjugate R x₂ = ⊥ := by
-  have hKte := tightlyEmbedded_centralizer hA.standard
-  have hK1te := tightlyEmbedded_rightConjugate hKte x₁
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
+  have hK1te := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hKte x₁
   have hR2p : IsPGroup 2 ↥(rightConjugate R x₂) := hR.isPGroup.map _
   have hR2K : rightConjugate R x₂ ≤ rightConjugate (centralizer (A : Set G)) x₂ := map_mono hR.le
   by_cases hu : x₁⁻¹ * x₂ ∈ normalizer (rightConjugate (centralizer (A : Set G)) x₁ : Set G)
@@ -161,7 +166,7 @@ theorem inf_eq_bot_of_ne {A R V : Subgroup G} (hA : Hyp31 A)
 theorem normalizer_le {A R : Subgroup G} (hA : Hyp31 A)
     (hR : IsSylowOf 2 R (centralizer (A : Set G))) (x : G) :
     normalizer (rightConjugate R x : Set G) ≤ normalizer (rightConjugate A x : Set G) := by
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hR1 : R ≠ ⊥ := Lemma22.ne_bot_of_isSylowOf_of_tightlyEmbedded hKte hR
   have hRx1 : rightConjugate R x ≠ ⊥ := by
     intro h
@@ -170,7 +175,7 @@ theorem normalizer_le {A R : Subgroup G} (hA : Hyp31 A)
     rw [h, card_bot] at hc
     exact card_eq_one.mp hc.symm
   intro z hz
-  have h1 := normalizer_two_subgroup_le _ _ (tightlyEmbedded_rightConjugate hKte x)
+  have h1 := normalizer_two_subgroup_le _ _ (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hKte x)
     (hR.isPGroup.map _) (map_mono hR.le) hRx1 hz
   rw [mem_normalizer_rightConjugate_iff] at h1 ⊢
   rwa [← normalizer_centralizer_eq hA.standard]
@@ -316,7 +321,7 @@ theorem main_of_data {A R T V : Subgroup G} {g xT : G} {y : G → G}
         rw [hQa, mem_bot] at hmem
         exact hq1 hmem
       have hQR : R ≠ rightConjugate R x := fun h1 =>
-        hnot 1 (one_mem _) (h1.symm.trans (G2.conjSub_one R).symm)
+        hnot 1 (one_mem _) (h1.symm.trans (Goldschmidt.conjSub_one R).symm)
       have hpRQ := hpR x hx hQR
       obtain ⟨hQ0', hR0', -⟩ := hpRQ.eq_of_normalizes (hpRQ.normalizes_of_le hQ0)
       have hQT : T ≠ rightConjugate R x := by
@@ -338,7 +343,7 @@ theorem main_of_data {A R T V : Subgroup G} {g xT : G} {y : G → G}
         obtain ⟨a, ha, hxa⟩ := hall x hx
         have hmem : v ∈ conjSub a R ⊓ (V ⊓ A) := mem_inf.mpr ⟨hxa ▸ hvx, hv0⟩
         have hbot : conjSub a R ⊓ (V ⊓ A) = ⊥ := by
-          rw [← hpRT.normalizes₁ a ha, ← G2.conjSub_inf, dR.inf_eq_bot, conjSub_bot]
+          rw [← hpRT.normalizes₁ a ha, ← Goldschmidt75.conjSub_inf, dR.inf_eq_bot, conjSub_bot]
         rw [hbot, mem_bot] at hmem
         exact hv1 hmem
     · intro x₁ x₂ x₁' x₂' h₁ h₂ h₁' h₂' hne hne'
@@ -401,13 +406,13 @@ theorem lemma36 (h32 : Lemma32) (h332 : Lemma33Two) :
   have hR4 := Lemma36.four_le_card hA hR
   have hRneT : R ≠ T := by
     intro h
-    apply Lemma22.ne_bot_of_isSylowOf_of_tightlyEmbedded (tightlyEmbedded_centralizer hA.standard) hR
+    apply Lemma22.ne_bot_of_isSylowOf_of_tightlyEmbedded (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) hR
     rw [← inf_idem R]
     nth_rewrite 2 [h]
     exact hRT
   have hcard : Nat.card R * Nat.card R ≤ Nat.card (sec3V R T) := by
     have h1 : Nat.card (R ⊔ T : Subgroup G) = Nat.card R * Nat.card T :=
-      card_sup_eq_mul (hTR.trans (centralizer_le_normalizer _)) hRT
+      inv_card_sup (hTR.trans (centralizer_le_normalizer _)) hRT
     have h2 : Nat.card T = Nat.card R := by rw [hTx, rightConjugate_card]
     calc Nat.card R * Nat.card R = Nat.card R * Nat.card T := by rw [h2]
       _ = Nat.card (R ⊔ T : Subgroup G) := h1.symm

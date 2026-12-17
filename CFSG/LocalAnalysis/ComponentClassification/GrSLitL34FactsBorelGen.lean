@@ -6,6 +6,10 @@ import all CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelGenBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelFpf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -20,7 +24,7 @@ theorem pow_four_of_ker'
     {E : Type*} [Group E] {q : E →* Equiv.Perm (Fin 42)}
     {l : Cover →* E} (h : IsQSetting q l) {z : E} (hz : z ∈ q.ker) : z ^ 4 = 1 := by
   obtain ⟨d, rfl⟩ := h.exists_psi hz
-  rw [← map_pow, D4_pow_four, map_one]
+  rw [← map_pow, psi_four, map_one]
 
 theorem l34BorelGenerationFact :
     L34BorelGenerationFact := by
@@ -42,7 +46,7 @@ theorem l34BorelGenerationFact :
   have hZ0CZ : ∀ {y : G} (hy : y ∈ P), q (jq J ⟨y, hP.1 hy⟩) ∈ Z0 → y ∈ C ⊔ P ⊓ zStarIn J :=
     fun {y} hy h => (hCZ y hy).1 ((mem_Z0_iff_comm hP hqsurj hqker hT hy).1 h)
   have hCZcomm : ∀ x ∈ C ⊔ P ⊓ zStarIn J, ∀ y ∈ C ⊔ P ⊓ zStarIn J, x * y = y * x := by
-    refine commute_sup_left (commute_sup_right hCe.1 ?_) (commute_sup_right ?_ ?_)
+    refine sup_mul_comm (commute_sup_right hCe.1 ?_) (commute_sup_right ?_ ?_)
     · intro x hx y hy
       exact (comm_of_mem_Z hP hy (hCP hx)).symm
     · intro x hx y hy
@@ -52,15 +56,15 @@ theorem l34BorelGenerationFact :
   have hinvC : ∀ v ∈ C ⊔ P ⊓ zStarIn J, v * v = 1 → v ∈ C := by
     intro v hv hv2
     by_contra hvC
-    have hvc : ∀ y ∈ C, v * y = y * v := fun y hy => hCZcomm v hv y (mem_sup_left hy)
+    have hvc : ∀ y ∈ C, v * y = y * v := fun y hy => hCZcomm v hv y (Subgroup.mem_sup_left hy)
     have hD := (isElemTwo_zpowers hv2).sup hCe (commute_zpowers_left hvc)
-    have hcard := card_zpowers_sup_eq hv2 (mem_normalizer_of_commute hvc) hvC
+    have hcard := card_zpowers_sup_eq hv2 (modelB_mem_normalizer_of_comm hvc) hvC
     rw [hC16] at hcard
     have hDle : zpowers v ⊔ C ≤ C ⊔ P ⊓ zStarIn J := sup_le (zpowers_le.2 hv) le_sup_left
     have := card_le_sixteen hQ hP (hDle.trans hCZP) hD fun hd => hCZ0 (hDle hd)
     omega
   have hK2 : ∀ z ∈ P ⊓ zStarIn J, z * z = 1 → z ∈ C ⊓ (P ⊓ zStarIn J) :=
-    fun z hz hz2 => ⟨hinvC z (mem_sup_right hz) hz2, hz⟩
+    fun z hz hz2 => ⟨hinvC z (Subgroup.mem_sup_right hz) hz2, hz⟩
   have hKe : IsElemTwo (C ⊓ (P ⊓ zStarIn J)) := hCe.mono inf_le_left
   have hKle : Nat.card ↥(C ⊓ (P ⊓ zStarIn J)) ≤ 4 := by
     refine le_trans (Nat.card_le_card_of_injective
@@ -134,7 +138,7 @@ theorem l34BorelGenerationFact :
   have hEPC : zpowers c₀ ⊔ C ⊓ (P ⊓ zStarIn J) ≤ C := sup_le (zpowers_le.2 hc₀C) inf_le_left
   have hEP8 : IsEightGroup (zpowers c₀ ⊔ C ⊓ (P ⊓ zStarIn J)) := by
     refine ⟨hCe.mono hEPC, ?_⟩
-    rw [card_zpowers_sup_eq hc₀2 (mem_normalizer_of_commute hc₀comm) hc₀K, hK4]
+    rw [card_zpowers_sup_eq hc₀2 (modelB_mem_normalizer_of_comm hc₀comm) hc₀K, hK4]
   have hconjP : ∀ p ∈ P, ∀ g ∈ zpowers c₀ ⊔ C ⊓ (P ⊓ zStarIn J),
       p * g * p⁻¹ ∈ zpowers c₀ ⊔ C ⊓ (P ⊓ zStarIn J) := by
     intro p hp
@@ -149,7 +153,7 @@ theorem l34BorelGenerationFact :
               (⟨p, hP.1 hp⟩ : J)⁻¹ * (⟨c₀, hP.1 hc₀P⟩ : J)⁻¹ := rfl
           rw [e]
           simp only [map_mul, map_inv]
-          have hc := (mem_centralizer_iff.mp (hCZ0 (mem_sup_left hc₀C)).1) _ (hTP hp)
+          have hc := (mem_centralizer_iff.mp (hCZ0 (Subgroup.mem_sup_left hc₀C)).1) _ (hTP hp)
           rw [hc]
           group
         have hwc := comm_of_mem_Z hP (mem_inf.mpr ⟨hwP, hwZ⟩) hc₀P
@@ -165,14 +169,14 @@ theorem l34BorelGenerationFact :
         have hwK := hK2 _ (mem_inf.mpr ⟨hwP, hwZ⟩) hw2
         rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
           show p * c₀ * p⁻¹ = (p * c₀ * p⁻¹ * c₀⁻¹) * c₀ by group]
-        exact mul_mem (mem_sup_right hwK) (mem_sup_left (mem_zpowers c₀))
+        exact mul_mem (Subgroup.mem_sup_right hwK) (Subgroup.mem_sup_left (mem_zpowers c₀))
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
           ← comm_of_mem_Z hP (mem_inf.mp hk).2 hp, mul_inv_cancel_right]
-        exact mem_sup_right hk
+        exact Subgroup.mem_sup_right hk
     exact fun g hg => hle hg
   have hPY : ∀ p ∈ P, p ∈ oddIn J ⊔ ⨆ (E' : Subgroup G) (_ : E' ≤ C) (_ : IsEightGroup E'),
       J ⊓ normalizer (E' : Set G) := fun p hp =>
-    hEY _ hEPC hEP8 ⟨hP.1 hp, mem_normalizer_of_conj (hconjP p hp) fun g hg => by
+    hEY _ hEPC hEP8 ⟨hP.1 hp, mem_normalizer_of_conj' (hconjP p hp) fun g hg => by
       have := hconjP p⁻¹ (P.inv_mem hp) g hg
       rwa [inv_inv] at this⟩
   intro n hn
@@ -193,7 +197,7 @@ theorem l34BorelGenerationFact :
         rfl
       rw [e, map_mul, map_inv, hpe, inv_mul_cancel]
     rw [show n = p * (p⁻¹ * n) by group]
-    exact mul_mem (hPY p hpP) (mem_sup_left ho)
+    exact mul_mem (hPY p hpP) (Subgroup.mem_sup_left ho)
   have hfp : ∀ t ∈ Z0, q (jq J ⟨n, hnJ⟩) * t = t * q (jq J ⟨n, hnJ⟩) → t = 1 := by
     intro t ht hst
     obtain ⟨k, hk, rfl⟩ := mem_Z0.1 ht
@@ -210,7 +214,7 @@ theorem l34BorelGenerationFact :
     have hmc : m * c * m⁻¹ ∈ P := (mem_normalizer_iff.mp hmP c).mp (hCP hc)
     refine hinvC _ (hZ0CZ hmc ?_) ?_
     · rw [hconjq hm (hP.1 (hCP hc))]
-      exact conj_mem_Z0 hmT (hCZ0 (mem_sup_left hc))
+      exact conj_mem_Z0 hmT (hCZ0 (Subgroup.mem_sup_left hc))
     · rw [show m * c * m⁻¹ * (m * c * m⁻¹) = m * (c * c) * m⁻¹ by group, hCe.2 c hc]
       group
   have hn' : n⁻¹ ∈ J := J.inv_mem hnJ
@@ -247,7 +251,7 @@ theorem l34BorelGenerationFact :
       generalize q (jq J ⟨c, hP.1 hcP⟩) = b at h1 ⊢
       calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
         _ = b * a := by rw [h1, one_mul]
-    have hq1 := hfp _ (hCZ0 (mem_sup_left hc)) hcomm
+    have hq1 := hfp _ (hCZ0 (Subgroup.mem_sup_left hc)) hcomm
     refine mem_inf.mpr ⟨hc, mem_inf.mpr ⟨hcP, ?_⟩⟩
     rw [mem_zStarIn_iff (hP.1 hcP), ← hqker]
     exact hq1
@@ -320,32 +324,32 @@ theorem l34BorelGenerationFact :
   have hz₀comm : ∀ y ∈ V, z₀ * y = y * z₀ := fun y hy => hCcomm z₀ hz₀C y (hVC hy)
   have hEC : zpowers z₀ ⊔ V ≤ C := sup_le (zpowers_le.2 hz₀C) hVC
   have hE8 : IsEightGroup (zpowers z₀ ⊔ V) := ⟨hCe.mono hEC, by
-    rw [card_zpowers_sup_eq hz₀2 (mem_normalizer_of_commute hz₀comm) hz₀V, hV4]⟩
+    rw [card_zpowers_sup_eq hz₀2 (modelB_mem_normalizer_of_comm hz₀comm) hz₀V, hV4]⟩
   have hz₀n : n * z₀ * n⁻¹ = z₀ := hnK z₀ hz₀K
   have hz₀n' : n⁻¹ * z₀ * n = z₀ := by
     calc n⁻¹ * z₀ * n = n⁻¹ * (n * z₀ * n⁻¹) * n := by rw [hz₀n]
       _ = z₀ := by group
   have hnE : n ∈ normalizer ((zpowers z₀ ⊔ V : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj (fun g hg => ?_) (fun g hg => ?_)
+    refine mem_normalizer_of_conj' (fun g hg => ?_) (fun g hg => ?_)
     · have hle : zpowers z₀ ⊔ V ≤ (zpowers z₀ ⊔ V).comap (MulAut.conj n).toMonoidHom := by
         refine sup_le (zpowers_le.2 ?_) fun v hv => ?_
         · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hz₀n]
-          exact mem_sup_left (mem_zpowers z₀)
+          exact Subgroup.mem_sup_left (mem_zpowers z₀)
         · obtain ⟨c, hc, rfl⟩ := hVmem v hv
           rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
             show n * (c⁻¹ * (n * c * n⁻¹)) * n⁻¹ =
               (n * c * n⁻¹)⁻¹ * (n * (n * c * n⁻¹) * n⁻¹) by group]
-          exact mem_sup_right (hδV _ (hnC1 c hc))
+          exact Subgroup.mem_sup_right (hδV _ (hnC1 c hc))
       exact hle hg
     · have hle : zpowers z₀ ⊔ V ≤ (zpowers z₀ ⊔ V).comap (MulAut.conj n⁻¹).toMonoidHom := by
         refine sup_le (zpowers_le.2 ?_) fun v hv => ?_
         · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, hz₀n']
-          exact mem_sup_left (mem_zpowers z₀)
+          exact Subgroup.mem_sup_left (mem_zpowers z₀)
         · obtain ⟨c, hc, rfl⟩ := hVmem v hv
           rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
             show n⁻¹ * (c⁻¹ * (n * c * n⁻¹)) * n =
               (n⁻¹ * c * n)⁻¹ * (n * (n⁻¹ * c * n) * n⁻¹) by group]
-          exact mem_sup_right (hδV _ (hnC2 c hc))
+          exact Subgroup.mem_sup_right (hδV _ (hnC2 c hc))
       have := hle hg
       rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at this
   exact hEY _ hEC hE8 (mem_inf.mpr ⟨hnJ, hnE⟩)

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSROrd
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableCo
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableFi
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableMonster
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

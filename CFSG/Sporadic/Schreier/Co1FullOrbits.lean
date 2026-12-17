@@ -21,13 +21,10 @@ open CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Matri
 local notation "gaOrbit" => kOrbit GA
 local notation "rootOrbit" k:max => kOrbit GA (toVecD 24 (Native.fullRoot k))
 
-theorem gaOrbit_two : gaOrbit (toVecD 24 2) = co1X :=
-  full_orbit_two
-
 theorem gaOrbit_root {k : ℕ} (hk : k = 2) :
     gaOrbit (toVecD 24 (Native.fullRoot k)) = enumSet (Native.fullOrb k) (Native.fullSize k) := by
   subst hk
-  exact gaOrbit_two.trans co1X_eq_enumSet
+  exact CFSG.Sporadic.Co1Schreier.full_orbit_two.trans co1X_eq_enumSet
 
 theorem fullOrb_two_inj {i j : ℕ} (hi : i < 98280)
     (hj : j < 98280)
@@ -44,7 +41,7 @@ theorem fullOrb_two_inj {i j : ℕ} (hi : i < 98280)
       exact ⟨i, hi, rfl⟩
   have hc : ((fun i => toVecD 24 ((Native.fullOrb 2).pts[i]!)) '' Set.Iio 98280).ncard =
       (Set.Iio 98280).ncard := by
-    rw [← himg, ← co1X_eq_enumSet, ← gaOrbit_two, ← Finset.coe_range, Set.ncard_coe_finset,
+    rw [← himg, ← co1X_eq_enumSet, ← CFSG.Sporadic.Co1Schreier.full_orbit_two, ← Finset.coe_range, Set.ncard_coe_finset,
       Finset.card_range]
     exact full_orbits_ncard (k := 2) (by norm_num)
   exact Set.injOn_of_ncard_image_eq hc (Set.finite_Iio _) (Set.mem_Iio.2 hi) (Set.mem_Iio.2 hj) h
@@ -167,7 +164,7 @@ theorem full_binary_vector_orbits :
     ∀ S : Submodule (ZMod 2) Vec24,
       (∀ g ∈ GA, ∀ v ∈ S, ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v ∈ S) →
         S = ⊥ ∨ S = ⊤ := by
-  have hX := gaOrbit_two
+  have hX := CFSG.Sporadic.Co1Schreier.full_orbit_two
   refine ⟨fun v => ?_, fun j k h => ?_, fun k => ?_, fun k c hc hck => ?_, hX, fun v hv => ?_,
     fun S hS => invariant_eq hS⟩
   · obtain ⟨k, hk, hvk⟩ := full_orbits_cover v

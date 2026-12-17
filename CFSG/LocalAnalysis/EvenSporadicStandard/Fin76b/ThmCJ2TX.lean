@@ -95,7 +95,7 @@ theorem exists_elt_TX
 theorem j2SylowCheck_parts :
     (∀ a, a < 128 → mulIdx a 4 = mulIdx 4 a) ∧
       ∀ a, a < 128 → (∀ d, d < 128 → mulIdx a d = mulIdx d a) → a = 0 ∨ a = 4 := by
-  have hchk := Certificates.certificate24590
+  have hchk := CertificateChecks.Batch24590.j2SylowCheck_0
   simp only [j2SylowCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true, Bool.not_eq_true'] at hchk
   obtain ⟨⟨hcomm, hcen⟩, -⟩ := hchk

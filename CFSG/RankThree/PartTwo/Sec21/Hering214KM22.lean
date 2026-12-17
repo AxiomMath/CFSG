@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KCover
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -57,8 +59,8 @@ theorem eInvNine_m22 : EInvNine NativeSporadic.M22 := by
   obtain ⟨hu₁, hu₂, hu, hu₁1, hu₂1, hu₁₂⟩ := KM22.rel_four
   obtain ⟨hva₁, hva₂, hvb₁, hvb₂⟩ := KM22.rel_four4
   have hconj : ∀ g t : ↥NativeSporadic.M22, g * t = (g * t * g⁻¹) * g := fun g t => by group
-  refine eInvNine_of_card_bound (N := 443520) (m22_center_eq_bot') m22_mulAut_card
-    (m22_card) (by decide +kernel) ha3 hb3 hab KM22.rel_dist hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂ hva₁ hva₂
+  refine eInvNine_of_card_bound (N := 443520) (Quasithin.H13.J4.center_M22) m22_mulAut_card
+    (CFSG.Sporadic.Mathieu.card_M22) (by decide +kernel) ha3 hb3 hab KM22.rel_dist hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂ hva₁ hva₂
     hvb₁ hvb₂ (hconj _ _) (hconj _ _) (hconj _ _) (hconj _ _) KM22.rel_move
 
 theorem eInvNine_of_mulEquiv_m22 {X : Type} [Group X] (e : X ≃* NativeSporadic.M22) :
@@ -66,12 +68,12 @@ theorem eInvNine_of_mulEquiv_m22 {X : Type} [Group X] (e : X ≃* NativeSporadic
   EInvNine.of_mulEquiv e eInvNine_m22
 
 theorem isPerfect_m22 : Group.IsPerfect NativeSporadic.M22 :=
-  isPerfect_of_simple_noncomm fam_m22_simplicity.2.2 ⟨m22a, m22b, m22_gens_not_comm⟩
+  EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple fam_m22_simplicity.2.2 ⟨m22a, m22b, Monster.B.TwoA.Fischer.m22a_mul_m22b_ne⟩
 
 theorem eInvNine_of_isTripleCover_m22 {X : Type} [Group X] [Finite X]
     (h : Sec4.IsTripleCover X NativeSporadic.M22) : EInvNine X := by
   obtain ⟨hZ3, ⟨e⟩⟩ := h
-  have hperf : Group.IsPerfect (X ⧸ Subgroup.center X) := isPerfect_of_mulEquiv e.symm isPerfect_m22
+  have hperf : Group.IsPerfect (X ⧸ Subgroup.center X) := isPerfect_of_equiv e.symm isPerfect_m22
   exact eInvNine_of_central_quotient hZ3 hperf e eInvNine_m22
 
 end CFSG.RankThree.PartTwo.Sec21.Hering214

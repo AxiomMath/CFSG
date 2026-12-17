@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aWords
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aNodes
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aDistinct
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bComp
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -284,69 +285,6 @@ open CFSG.Semidihedral.Principal
 
 variable {k G : Type} [Field k] [Group G] {V : Type} [AddCommGroup V] [Module k V]
 
-theorem exists_atom_subrep [Module.Finite k V] (ρ : Representation k G V) [Nontrivial V] :
-    ∃ U : Subrepresentation ρ, IsAtom U := by
-  have hA : IsArtinian k[G] ρ.asModule := isArtinian_of_finiteDimensional k
-  have : Nontrivial ρ.asModule :=
-    (Equiv.nontrivial_congr ρ.asModuleEquiv.toEquiv).mpr inferInstance
-  have : Nontrivial (Submodule k[G] ρ.asModule) :=
-    (Submodule.nontrivial_iff k[G]).mpr inferInstance
-  obtain ⟨N, hN, -⟩ := (IsAtomic.eq_bot_or_exists_atom_le (⊤ : Submodule k[G] ρ.asModule)).resolve_left
-    top_ne_bot
-  exact ⟨Subrepresentation.subrepresentationSubmoduleOrderIso.symm N,
-    (OrderIso.isAtom_iff _ _).mpr hN⟩
-
-theorem isIrreducible_of_atom (ρ : Representation k G V) (U : Subrepresentation ρ)
-    (hU : IsAtom U) : U.toRepresentation.IsIrreducible := by
-  refine { exists_pair_ne := ⟨⊥, ⊤, ?_⟩, eq_bot_or_eq_top := fun S => ?_ }
-  · intro h
-    apply hU.1
-    apply Subrepresentation.toSubmodule_injective
-    show U.toSubmodule = ⊥
-    rw [eq_bot_iff]
-    intro u hu
-    have h1 : (⟨u, hu⟩ : U.toSubmodule) ∈ (⊤ : Subrepresentation U.toRepresentation).toSubmodule :=
-      Submodule.mem_top
-    rw [← h] at h1
-    have h2 : (⟨u, hu⟩ : U.toSubmodule) ∈ (⊥ : Subrepresentation U.toRepresentation).toSubmodule :=
-      h1
-    have h3 : (⟨u, hu⟩ : U.toSubmodule) = 0 := (Submodule.mem_bot k).mp h2
-    have := congrArg Subtype.val h3
-    simpa using this
-  · let S' : Subrepresentation ρ :=
-      ⟨S.toSubmodule.map U.toSubmodule.subtype, fun g v hv => by
-        obtain ⟨w, hw, rfl⟩ := hv
-        exact ⟨U.toRepresentation g w, S.apply_mem_toSubmodule g hw, rfl⟩⟩
-    have hS'le : S' ≤ U := by
-      rintro _ ⟨w, -, rfl⟩
-      exact w.2
-    rcases hU.le_iff.mp hS'le with h | h
-    · left
-      apply Subrepresentation.toSubmodule_injective
-      show S.toSubmodule = ⊥
-      rw [eq_bot_iff]
-      intro w hw
-      have h1 : (w : V) ∈ S'.toSubmodule := ⟨w, hw, rfl⟩
-      rw [h] at h1
-      have h2 : (w : V) = 0 := (Submodule.mem_bot k).mp h1
-      exact (Submodule.mem_bot k).mpr (Subtype.ext h2)
-    · right
-      apply Subrepresentation.toSubmodule_injective
-      show S.toSubmodule = ⊤
-      rw [eq_top_iff]
-      intro w _
-      have h1 : (w : V) ∈ S'.toSubmodule := by
-        have h' : S'.toSubmodule = U.toSubmodule := congrArg Subrepresentation.toSubmodule h
-        have hxU : (w : V) ∈ U.toSubmodule := w.2
-        obtain ⟨x, hx⟩ : ∃ x : V, x = (w : V) := ⟨_, rfl⟩
-        rw [← hx] at hxU ⊢
-        rw [h']
-        exact hxU
-      obtain ⟨w', hw', hw'e⟩ := h1
-      have : w' = w := Subtype.ext hw'e
-      rw [← this]
-      exact hw'
-
 end Atoms
 
 section Quotient
@@ -376,7 +314,7 @@ theorem exists_iso_of_surj_onto_irred {V E : Type} [AddCommGroup V] [Module k V]
     have hv : v ∈ ⨆ j, (M j).toSubmodule := by rw [hsup]; exact Submodule.mem_top
     exact Submodule.iSup_induction (fun j => (M j).toSubmodule) (motive := fun v => π v = 0) hv
       (fun j v hv => hzero j v hv) (map_zero _) (fun x y hx hy => by rw [map_add, hx, hy, add_zero])
-  obtain ⟨hnt, -⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ).mp hσ
+  obtain ⟨hnt, -⟩ := (SL2Modules.isIrreducible_iff σ).mp hσ
   obtain ⟨e₁, e₂, he⟩ := exists_pair_ne E
   obtain ⟨v₁, rfl⟩ := hπ e₁
   obtain ⟨v₂, rfl⟩ := hπ e₂
@@ -442,12 +380,13 @@ theorem exists_dual_surjection (PF : SL(3, F) →* Matrix (Fin n) (Fin n) F)
     exact bw.equivFun.symm.injective h1
   have hBt : Function.Surjective (Matrix.mulVecLin Bᵀ) := by
     have hr : B.rank = m := by
-      rw [Matrix.rank, LinearMap.finrank_range_of_inj hBinj, Module.finrank_fintype_fun_eq_card,
+      rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hBinj, Module.finrank_fintype_fun_eq_card,
         Fintype.card_fin]
     have hrt : Bᵀ.rank = m := by rw [Matrix.rank_transpose, hr]
     rw [← LinearMap.range_eq_top]
     refine Submodule.eq_top_of_finrank_eq ?_
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+    rw [Matrix.finrank_range_mulVecLin]
     exact hrt
   have hP₃ : Function.Surjective (Matrix.mulVecLin P₃) := fun y =>
     ⟨Q₃.mulVec y, by simp [Matrix.mulVec_mulVec, h₄.mul_inv]⟩

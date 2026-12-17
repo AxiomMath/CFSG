@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X4
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DAct
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DE0
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -16,20 +18,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem not_forall_comm_of_quasisimple {Q : Type*} [Group Q] (hq : CFSG.Open.IsQuasisimple Q)
-    (h : ∀ a b : Q, a * b = b * a) : False := by
-  have := hq.2
-  obtain ⟨c, hc⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  induction c using QuotientGroup.induction_on with | H q => ?_
-  apply hc
-  exact (QuotientGroup.eq_one_iff q).2 (Subgroup.mem_center_iff.2 fun g => h g q)
-
 theorem glaPComponent_eq_of_le' {X A P : Subgroup G} (hA : GLAPComponent 3 X A)
     (hP : GLAPComponent 3 X P) (h : A ≤ P) : A = P := by
   by_contra hne
   have hlt : A < P := lt_of_le_of_ne h hne
-  have hAsnP : IsSubnormal A P := isSubnormal_of_le_of_le hA.2.1 h hP.1
+  have hAsnP : IsSubnormal A P := Quasithin.A3.subnormal_of_le_of_le hA.2.1 h hP.1
   have hsub : IsSubnormal (barX 3 X A) (barX 3 X P) := isSubnormal_barX 3 hAsnP
   rcases subnormal_eq_or_le_center hsub hP.2.2.1.2.2 with h1 | h1
   · exact hP.2.2.2 A hlt hA.2.1 h1
@@ -60,7 +53,7 @@ theorem bClosure_subnormal (hB : IsElemAbelian 3 B) (hBX : B ≤ X) (hK : GLAPCo
   have hnorm : GLAPLayer 3 X ≤ Subgroup.normalizer (bClosure B K : Set G) := by
     rw [hcl]
     intro g hg
-    exact mem_normalizer_sup (mem_normalizer_sup (layer_le_normalizer' hK hg)
+    exact mem_normalizer_sup_of (mem_normalizer_sup_of (layer_le_normalizer' hK hg)
       (layer_le_normalizer' hK2 hg)) (layer_le_normalizer' hK3 hg)
   have hΛn : X ≤ Subgroup.normalizer (GLAPLayer 3 X : Set G) := fun g hg =>
     mem_normalizer_iff_gLBConj_eq.2 (by rw [← layer_gLBConj, gLBConj_X_of_mem hg])
@@ -73,7 +66,7 @@ theorem comp_K0_inf {x : G} {K₀ : Subgroup G} (hB : IsElemAbelian 3 B) (hBX : 
     (h3 : (Subgroup.normalizer (K : Set G)).relIndex B = 3) (hk : K0Data B K x y K₀) :
     GLAPComponent 3 (X ⊓ Subgroup.centralizer ({y} : Set G)) K₀ := by
   have hsn : IsSubnormal K₀ (X ⊓ Subgroup.centralizer ({y} : Set G)) :=
-    isSubnormal_trans' hk.comp.2.1 (isSubnormal_inf (bClosure_subnormal hB hBX hK hy hyN h3) _)
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hk.comp.2.1 (IsSubnormal.inf (bClosure_subnormal hB hBX hK hy hyN h3) _)
   exact Lemma512Ns.glaPComponent_up Nat.prime_three hk.comp
     (inf_le_inf_right _ (bClosure_le_of_comp hB hBX hK hy hyN h3)) hsn
 
@@ -137,9 +130,9 @@ theorem mem_A_of_field (iL3 : InputL3U3Facts) {B : Subgroup G} {b : G} {L A : Su
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
-    exact (ea_comm hx.Bel (hx.AB ha) hf.1).symm
+    exact (LocalAnalysis.RankThreeUC.S15.tiPair_comm hx.Bel (hx.AB ha) hf.1).symm
   have hgAF : g ∈ A ⊔ (B ⊓ L) := by rw [hx.BAF]; exact hgB
-  obtain ⟨a', ha', f, hf, rfl⟩ := exists_mul_of_mem_sup hcentF hgAF
+  obtain ⟨a', ha', f, hf, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcentF hgAF
   have hfK : f ∈ K := hFK hf
   have hfN : f ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hfK
   have ha'N : a' ∈ Subgroup.normalizer (K : Set G) := hBK (hx.AB ha')
@@ -156,7 +149,7 @@ theorem mem_A_of_field (iL3 : InputL3U3Facts) {B : Subgroup G} {b : G} {L A : Su
   have hfeq : barAut 3 K ⟨f, hfN⟩ = 1 := by
     rw [hmul, hα1, one_mul] at hα
     exact hα
-  have hf_cq := (Lemma513Ns.mem_centralizerQuot_iff_barAut' 3 ⟨f, hfN⟩).2 hfeq
+  have hf_cq := (LocalBalance.mem_centralizerQuot_iff_barAut 3 ⟨f, hfN⟩).2 hfeq
   have hfO := barOf_centreless iL3 hK ht hfK hf_cq.2.2
   have hFp : IsPGroup 3 ↥(B ⊓ L) := (isPGroup_of_isElemAbelian hx.Bel).to_inf_left
   have hf1 : f ∈ (B ⊓ L) ⊓ GLAPPrimeCoreOf 3 K := ⟨hf, hfO⟩
@@ -178,10 +171,10 @@ theorem claim_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514)
   have hy : y ∈ B := e.X.AB hyA
   have hy1 : y ≠ 1 := fun h => hyN (by rw [h]; exact Subgroup.one_mem _)
   have hBX : B ≤ X := fun c hc => by
-    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.X.Bel hc hxB
+    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hc hxB
   have hx3 : x ^ 3 = 1 := e.X.Bel.2 x hxB
   have hy3 : y ^ 3 = 1 := e.X.Bel.2 y hy
-  have hxy : x * y = y * x := ea_comm e.X.Bel hxB hy
+  have hxy : x * y = y * x := LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hxB hy
   have hKy : GLAPComponent 3 (Subgroup.centralizer ({y} : Set G)) (kOf L A y) :=
     Ka_comp iL3 e.X hyA hy1
   have hKyB : B ≤ Subgroup.normalizer (kOf L A y : Set G) := Ka_B h515 e hyA hy1
@@ -298,9 +291,9 @@ theorem claim_contra (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514)
             barX_mono_le (hk.le.trans inf_le_left) hu
           rw [hcl, barX_sup (sup_le hBXK hBXK2) hBXK3, barX_sup hBXK hBXK2] at huK
           refine (commutes_sup3 (ζ := v) ?_ ?_ ?_ u huK).symm
-          · intro w hw; exact barX_comm_of_ne hL' hK hL1 v hvL w hw
-          · intro w hw; exact barX_comm_of_ne hL' hK2 hL2 v hvL w hw
-          · intro w hw; exact barX_comm_of_ne hL' hK3 hL3 v hvL w hw
+          · intro w hw; exact Lemma210Ns.k2_comm_of_ne hL' hK hL1 v hvL w hw
+          · intro w hw; exact Lemma210Ns.k2_comm_of_ne hL' hK2 hL2 v hvL w hw
+          · intro w hw; exact Lemma210Ns.k2_comm_of_ne hL' hK3 hL3 v hvL w hw
         exact K0_barX_not_comm hk hK₀X hcomm
       · have hL1P : L₁ = pumpUp L x :=
           glaPComponent_eq_of_le' h₁ hPc

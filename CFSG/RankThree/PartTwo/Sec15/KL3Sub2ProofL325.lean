@@ -211,13 +211,6 @@ theorem false_of_cyclic (hK : Nat.card K = 25) {G C : Subgroup (GL (Fin 3) K)}
   rw [hord, Nat.card_units, hcardF] at hdvd5
   norm_num at hdvd5
 
-omit [Finite K] in
-theorem translate_mul (g h : GL (Fin 3) K) (W : Submodule K (Fin 3 → K)) :
-    SubgroupLists.translate (g * h) W =
-      SubgroupLists.translate g (SubgroupLists.translate h W) := by
-  rw [SubgroupLists.translate, SubgroupLists.translate, SubgroupLists.translate,
-    Units.val_mul, Matrix.toLin'_mul, Submodule.map_comp]
-
 theorem false_of_monomial (hK : Nat.card K = 25) {G : Subgroup (GL (Fin 3) K)}
     (hmono : IsTransitiveMonomial G) {x : GL (Fin 3) K} (hxG : x ∈ G) (hx : orderOf x = 7) :
     False := by
@@ -233,7 +226,7 @@ theorem false_of_monomial (hK : Nat.card K = 25) {G : Subgroup (GL (Fin 3) K)}
     | succ k ih =>
       obtain ⟨j, hj⟩ := ih
       obtain ⟨j', hj'⟩ := hperm x hxG j
-      exact ⟨j', by rw [pow_succ', translate_mul, hj, hj']⟩
+      exact ⟨j', by rw [pow_succ', LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.translate_mul, hj, hj']⟩
   choose f hf using hstep
   obtain ⟨a, b, hab, hfab⟩ := Fintype.exists_ne_map_eq_of_card_lt
     (fun i : Fin 4 => f i) (by simp)
@@ -250,12 +243,12 @@ theorem false_of_monomial (hK : Nat.card K = 25) {G : Subgroup (GL (Fin 3) K)}
         SubgroupLists.translate g U = SubgroupLists.translate g V → U = V := by
       intro g U V h
       have := congrArg (SubgroupLists.translate g⁻¹) h
-      rwa [← translate_mul, ← translate_mul, inv_mul_cancel, SubgroupLists.translate,
+      rwa [← LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.translate_mul, ← LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.translate_mul, inv_mul_cancel, SubgroupLists.translate,
         SubgroupLists.translate,
-        Units.val_one, Matrix.toLin'_one, Submodule.map_id, Submodule.map_id] at this
+        Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, Submodule.map_id, Submodule.map_id] at this
     have hfix : SubgroupLists.translate (x ^ m) (L 0) = L 0 := by
       apply hinj (x ^ (a : ℕ))
-      rw [← translate_mul, ← pow_add, show (a : ℕ) + m = b by omega, hf a, hf b, hfeq]
+      rw [← LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.translate_mul, ← pow_add, show (a : ℕ) + m = b by omega, hf a, hf b, hfeq]
     have hW : ∀ w ∈ L 0, ((x ^ m : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ L 0 := by
       intro w hw
       rw [← hfix]

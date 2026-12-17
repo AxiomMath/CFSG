@@ -19,13 +19,6 @@ theorem finAll_iff {α : Type} {s : Finset α} {f : α → Bool} :
     finAll s f = true ↔ ∀ x ∈ s, f x = true := by
   simp [finAll]
 
-theorem eqPi_perm {x y : Wr 7} (h : eqPi x y = true) : x.perm = y.perm := by
-  simp only [eqPi, Bool.or_eq_true, decide_eq_true_eq] at h
-  rcases h with rfl | rfl
-  · rfl
-  · rw [Wr.mul_perm]
-    exact (mul_one _).symm
-
 theorem mem_aeSubOver_of_inM {x : Wr 7} (hx : inM x = true) : x ∈ aeSubOver l32 := by
   simp only [inM, evenColl, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hx
   obtain ⟨hsum, hfano, hsign⟩ := hx

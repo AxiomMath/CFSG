@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Lemma124
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,12 +27,12 @@ theorem comm_core_le {d : G} {M : Subgroup G} (hp : p.Prime)
   have hY : (⁅M, N⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p M := comm_le_primeCore hp hM
   have hMM : M ≤ Subgroup.normalizer (M : Set G) := Subgroup.le_normalizer
   have hNN : N ≤ Subgroup.normalizer (N : Set G) := Subgroup.le_normalizer
-  have hMY : M ≤ Subgroup.normalizer ((⁅M, N⁆ : Subgroup G) : Set G) := le_normalizer_commutator hMM hMN
-  have hNY : N ≤ Subgroup.normalizer ((⁅M, N⁆ : Subgroup G) : Set G) := le_normalizer_commutator hNM hNN
+  have hMY : M ≤ Subgroup.normalizer ((⁅M, N⁆ : Subgroup G) : Set G) := le_normalizer_commutator_of hMM hMN
+  have hNY : N ≤ Subgroup.normalizer ((⁅M, N⁆ : Subgroup G) : Set G) := le_normalizer_commutator_of hNM hNN
   have hMW : M ≤ Subgroup.normalizer ((⁅(⁅M, N⁆ : Subgroup G), M⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hMY hMM
+    le_normalizer_commutator_of hMY hMM
   have hNW : N ≤ Subgroup.normalizer ((⁅(⁅M, N⁆ : Subgroup G), M⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hNY hNM
+    le_normalizer_commutator_of hNY hNM
   have h3 : (⁅(⁅M, M⁆ : Subgroup G), N⁆ : Subgroup G) ≤ ⁅(⁅M, N⁆ : Subgroup G), M⁆ := by
     refine three_subgroups_mod (X := M) (Y := N) (Z := M) hMW hNW hMW le_rfl ?_
     rw [Subgroup.commutator_comm N M]
@@ -107,7 +108,7 @@ theorem prop127 (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) {d : G} (hd : 
       have hcov := cover_of_centMod h hcom hd hdx (hC1 M hM𝒞) hMeq hc
       have hKM : K ≤ M := by
         rw [← hMeq]
-        exact le_closureIn_self K _
+        exact T173S.le_closureIn_self K _
       have hBM : B ≤ Subgroup.normalizer (M : Set G) := by
         rw [← hMeq]
         exact ky_norm h hd

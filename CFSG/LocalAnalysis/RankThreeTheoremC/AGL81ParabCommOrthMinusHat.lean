@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpOTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentLinUnitParabGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusBlocks
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthMinusSemi
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,8 +16,6 @@ open Matrix CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.LeviBlock
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
   CFSG.Assembly.LowTwoRank CFSG.RankThree.Classical2 CFSG.ClassicalGroups.Orthogonal
   CFSG.RankThree.PartOne.KCOrthogonal
-open CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab
-  (not_isSolvable_of_isQuasisimple)
 open scoped commutatorElement
 
 section Blocks
@@ -43,14 +42,14 @@ theorem eq_bot_of_isPGroup_of_norm_SL {k : ℕ} (T : Subgroup (GL (Fin k) K)) (h
     have h2 : ρ g * t * (ρ g)⁻¹ * t⁻¹ ∈ T := T.mul_mem h1 (T.inv_mem ht)
     obtain ⟨g', hg'⟩ : ρ g * t * (ρ g)⁻¹ * t⁻¹ ∈ ρ.range := by
       have h3 : t * (ρ g)⁻¹ * t⁻¹ ∈ ρ.range :=
-        Sp.conj_mem_range_toGL t (ρ.range.inv_mem ⟨g, rfl⟩)
+        conj_mem_range_toGL t (ρ.range.inv_mem ⟨g, rfl⟩)
       simpa only [mul_assoc] using ρ.range.mul_mem (⟨g, rfl⟩ : ρ g ∈ ρ.range) h3
     have hg'1 : g' = 1 :=
       Subgroup.mem_bot.mp (hle (by rw [Subgroup.mem_comap, hg']; exact h2))
     rw [hg'1, map_one] at hg'
     exact ((mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hg'.symm))).symm
   obtain ⟨k₀, hk₀⟩ := hT ⟨t, ht⟩
-  exact Sp.eq_one_of_mem_center_of_pow_two_pow (Sp.mem_center_of_commute_with_range_toGL hcomm)
+  exact eq_one_of_mem_center_of_pow_two_pow (mem_center_of_commute_with_range_toGL hcomm)
     (congrArg Subtype.val hk₀)
 
 theorem eq_bot_of_isPGroup_of_norm_orthDerived {b c : K} {m : ℕ} (hm : 1 ≤ m)
@@ -91,7 +90,7 @@ theorem eq_bot_of_isPGroup_of_norm_orthDerived {b c : K} {m : ℕ} (hm : 1 ≤ m
       have : Finite ↥Ω := inferInstance
       have : Group.IsNilpotent ↥Ω := hp.isNilpotent
       have hsol : Group.IsSolvable ↥Ω := inferInstance
-      exact not_isSolvable_of_isQuasisimple (orthMinus_isQuasisimple_of_simple hnc).1 hsol
+      exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple (orthMinus_isQuasisimple_of_simple hnc).1 hsol
   rw [eq_bot_iff]
   intro x hx
   have hcomm : ∀ ω ∈ Ω, x * ω = ω * x := by

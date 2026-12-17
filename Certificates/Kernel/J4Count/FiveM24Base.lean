@@ -67,9 +67,6 @@ section Hom
 
 theorem range_eq : Stars.starHom.range = G24 := Stars.range_starHom
 
-theorem mem_cent_iff' {G : Type*} [Group G] {x y : G} :
-    x ∈ centralizer ({y} : Set G) ↔ x * y = y * x := Subgroup.mem_centralizer_singleton_iff
-
 theorem coe_comm' {G : Type*} [Group G] {K : Subgroup G} {a b : K} (h : a * b = b * a) :
     (a : G) * b = b * a := congrArg Subtype.val h
 

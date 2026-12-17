@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48LocalMain
 public import Certificates.Data.Kernel.Sp48L.Check
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -110,10 +111,6 @@ theorem ix_orbit : ∀ a < 3, ∀ b < 3, ∀ c < 3, c = 0 ∨ ∀ k < 4, ∀ l <
     decide +kernel
   simpa only [allR_iff, decide_eq_true_eq, Bool.or_eq_true] using h
 
-theorem pow_mod_of {G : Type*} [Monoid G] {x : G} {n : ℕ} (h : x ^ n = 1) (m : ℕ) :
-    x ^ m = x ^ (m % n) := by
-  conv_lhs => rw [← Nat.mod_add_div m n, pow_add, pow_mul, h, one_pow, mul_one]
-
 theorem semi_pow {G : Type*} [Monoid G] {f t : G} (h : f * t = t ^ 7 * f) (k i : ℕ) :
     f ^ k * t ^ i = t ^ (7 ^ k * i) * f ^ k := by
   have hk : ∀ k : ℕ, SemiconjBy (f ^ k) t (t ^ (7 ^ k)) := by
@@ -144,7 +141,7 @@ theorem nfElt_mul (i j k i' j' k' : ℕ) :
 
 include r in
 theorem nfElt_mod (i j k : ℕ) : nfElt i j k = nfElt (i % 9) (j % 9) (k % 3) := by
-  rw [nfElt, nfElt, pow_mod_of r.t1_9 i, pow_mod_of r.t2_9 j, pow_mod_of r.f_3 k]
+  rw [nfElt, nfElt, pow_eq_pow_mod_of_pow_eq_one r.t1_9 i, pow_eq_pow_mod_of_pow_eq_one r.t2_9 j, pow_eq_pow_mod_of_pow_eq_one r.f_3 k]
 
 theorem k_eq_of {i j k i' j' k' : ℕ} (hk : k < 3) (hk' : k' < 3)
     (h : nfElt i j k = nfElt i' j' k') : k = k' := by

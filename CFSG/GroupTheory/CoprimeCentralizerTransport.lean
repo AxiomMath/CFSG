@@ -5,6 +5,7 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.LocalAnalysis.PreuniquenessRankFour.PrimeCore
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -132,23 +133,6 @@ section Equiv
 
 variable {G' : Type*} [Group G']
 
-theorem centralizer_image_mulEquiv (e : G ≃* G') (S : Set G) :
-    Subgroup.centralizer (e '' S) = (Subgroup.centralizer S).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    have h2 := congrArg e.symm (h (e s) ⟨s, hs, rfl⟩)
-    simpa [map_mul] using h2
-  · rintro h _ ⟨s, hs, rfl⟩
-    have h2 := congrArg e (h s hs)
-    simpa [map_mul] using h2
-
-theorem centralizer_map_mulEquiv (e : G ≃* G') (E : Subgroup G) :
-    Subgroup.centralizer ((E.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.centralizer (E : Set G)).map e.toMonoidHom :=
-  centralizer_image_mulEquiv e _
-
 theorem pRank_centralizer_image_mulEquiv [Finite G] [Finite G'] [Fact p.Prime] (e : G ≃* G')
     (S : Set G) :
     CFSG.Open.pRank p (Subgroup.centralizer (e '' S)) =
@@ -161,21 +145,21 @@ theorem pRank_centralizer_map_mulEquiv [Finite G] [Finite G'] [Fact p.Prime] (e 
     (E : Subgroup G) :
     CFSG.Open.pRank p (Subgroup.centralizer ((E.map e.toMonoidHom : Subgroup G') : Set G')) =
       CFSG.Open.pRank p (Subgroup.centralizer (E : Set G)) := by
-  rw [centralizer_map_mulEquiv]
+  rw [StandardSubgroupAPI.centralizer_map_mulEquiv]
   exact CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p Fact.out e.toMonoidHom
     e.injective _
 
 theorem card_centralizer_map_mulEquiv (e : G ≃* G') (E : Subgroup G) :
     Nat.card (Subgroup.centralizer ((E.map e.toMonoidHom : Subgroup G') : Set G')) =
       Nat.card (Subgroup.centralizer (E : Set G)) := by
-  rw [centralizer_map_mulEquiv]
+  rw [StandardSubgroupAPI.centralizer_map_mulEquiv]
   exact Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective
 
 theorem exists_mem_centralizer_orderOf_eq_map_mulEquiv_iff (e : G ≃* G') (E : Subgroup G)
     (n : ℕ) :
     (∃ y ∈ Subgroup.centralizer ((E.map e.toMonoidHom : Subgroup G') : Set G'),
         orderOf y = n) ↔ ∃ x ∈ Subgroup.centralizer (E : Set G), orderOf x = n := by
-  rw [centralizer_map_mulEquiv e E]
+  rw [StandardSubgroupAPI.centralizer_map_mulEquiv e E]
   constructor
   · rintro ⟨y, ⟨x, hx, rfl⟩, hy⟩
     exact ⟨x, hx, by simpa using hy⟩
@@ -219,7 +203,7 @@ theorem exists_mem_centralizer_orderOf_eq_prime_map_quotientEquiv [Finite G] [Fa
       (((E.map (QuotientGroup.mk' N)).map e.toMonoidHom : Subgroup G') : Set G'))
     (hy : orderOf y = p) :
     ∃ x ∈ Subgroup.centralizer (E : Set G), orderOf x = p ∧ e (QuotientGroup.mk' N x) = y := by
-  rw [centralizer_map_mulEquiv e _] at hyC
+  rw [StandardSubgroupAPI.centralizer_map_mulEquiv e _] at hyC
   obtain ⟨yb, hyb, rfl⟩ := hyC
   obtain ⟨x, hx, hxo, rfl⟩ := exists_mem_centralizer_orderOf_eq_prime_mk_eq hs hp hE hyb
     (by simpa using hy)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartOne.KF.SymTorus
 public import Certificates.Certificate4951
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.End.PermFiveConjThree
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -13,11 +17,6 @@ theorem perm_three_conj : ∀ t₁ t₂ : Perm (Fin 3),
     (t₁ * t₁ = 1 ∧ t₁ ≠ 1 ∧ t₂ * t₂ = 1 ∧ t₂ ≠ 1 ∧ (t₁ * t₂) ^ 3 = 1 ∧ t₁ * t₂ ≠ 1) →
       ∃ π : Perm (Fin 3), π * swap 0 1 * π⁻¹ = t₁ ∧ π * swap 1 2 * π⁻¹ = t₂ := by
   decide
-
-theorem perm_four_conj_two : ∀ t₁ t₂ : Perm (Fin 4),
-    (t₁ * t₁ = 1 ∧ t₁ ≠ 1 ∧ t₂ * t₂ = 1 ∧ t₂ ≠ 1 ∧ (t₁ * t₂) ^ 3 = 1 ∧ t₁ * t₂ ≠ 1) →
-      ∃ π : Perm (Fin 4), π * swap 0 1 * π⁻¹ = t₁ ∧ π * swap 1 2 * π⁻¹ = t₂ :=
-  Certificates.certificate4951.1
 
 theorem perm_four_conj_three : ∀ t : Perm (Fin 4),
     (t * t = 1 ∧ t ≠ 1 ∧ (swap 1 2 * t) ^ 3 = 1 ∧ swap 1 2 * t ≠ 1 ∧ (swap 0 1 * t) ^ 2 = 1 ∧
@@ -96,26 +95,6 @@ theorem perm_four_aut_inner (α : Perm (Fin 4) →* Perm (Fin 4)) (hα : Functio
   rw [Equiv.Perm.mclosure_swap_castSucc_succ 3] at hgen
   exact hgen (Submonoid.mem_top σ)
 
-theorem perm_five_conj_two : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
-    (swap a b * swap c d) ^ 3 = 1 → swap a b * swap c d ≠ 1 →
-      ∃ π : Perm (Fin 5), π * swap 0 1 * π⁻¹ = swap a b ∧ π * swap 1 2 * π⁻¹ = swap c d :=
-  Certificates.certificate4951.2.1
-
-theorem perm_five_conj_three : ∀ a b c d e f : Fin 5,
-    (a ≠ b ∧ c ≠ d ∧ e ≠ f ∧ (swap a b * swap c d) ^ 3 = 1 ∧ swap a b * swap c d ≠ 1 ∧
-    (swap c d * swap e f) ^ 3 = 1 ∧ swap c d * swap e f ≠ 1 ∧
-    (swap a b * swap e f) ^ 2 = 1 ∧ swap a b * swap e f ≠ 1) →
-      ∃ π : Perm (Fin 5), π * swap 0 1 * π⁻¹ = swap a b ∧ π * swap 1 2 * π⁻¹ = swap c d ∧
-        π * swap 2 3 * π⁻¹ = swap e f :=
-  Certificates.certificate4951.2.2.1
-
-theorem perm_five_conj_four : ∀ (π : Perm (Fin 5)) (g h : Fin 5),
-    (g ≠ h ∧ (π * swap 2 3 * π⁻¹ * swap g h) ^ 3 = 1 ∧ π * swap 2 3 * π⁻¹ * swap g h ≠ 1 ∧
-    (π * swap 0 1 * π⁻¹ * swap g h) ^ 2 = 1 ∧ π * swap 0 1 * π⁻¹ * swap g h ≠ 1 ∧
-    (π * swap 1 2 * π⁻¹ * swap g h) ^ 2 = 1 ∧ π * swap 1 2 * π⁻¹ * swap g h ≠ 1) →
-      swap g h = π * swap 3 4 * π⁻¹ :=
-  Certificates.certificate4951.2.2.2.1
-
 theorem perm_five_aut_inner (α : Perm (Fin 5) →* Perm (Fin 5)) (hα : Function.Injective α)
     (htrans : ∀ a b : Fin 5, a ≠ b → ∃ c d : Fin 5, c ≠ d ∧ α (swap a b) = swap c d) :
     ∃ π : Perm (Fin 5), ∀ σ, α σ = π * σ * π⁻¹ := by
@@ -162,7 +141,7 @@ theorem perm_five_aut_inner (α : Perm (Fin 5) →* Perm (Fin 5)) (hα : Functio
   have n24 : swap c d * swap g h ≠ 1 := by
     rw [← h2, ← h4, ← map_mul]
     exact hne _ (by decide)
-  have hπ4 := perm_five_conj_four π g h ⟨hgh, by rw [hπ3]; exact r34, by rw [hπ3]; exact n34,
+  have hπ4 := cert4951_perm_five_conj_four π g h ⟨hgh, by rw [hπ3]; exact r34, by rw [hπ3]; exact n34,
     by rw [hπ1]; exact r14, by rw [hπ1]; exact n14, by rw [hπ2]; exact r24,
     by rw [hπ2]; exact n24⟩
   refine ⟨π, fun σ => ?_⟩
@@ -176,10 +155,6 @@ theorem perm_five_aut_inner (α : Perm (Fin 5) →* Perm (Fin 5)) (hα : Functio
       · exact h4.trans hπ4)
   rw [Equiv.Perm.mclosure_swap_castSucc_succ 4] at hgen
   exact hgen (Submonoid.mem_top σ)
-
-theorem perm_five_cycle : ∀ π : Perm (Fin 5), π ^ 5 = 1 → π = 1 ∨
-    ∃ a, π a ≠ a ∧ π (π a) ≠ a ∧ π (π (π a)) ≠ a :=
-  Certificates.certificate4951.2.2.2.2
 
 section Main
 

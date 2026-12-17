@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.McLDceWalk
 import CFSG.Certificates.Kernel.Co1DceCover
 import Mathlib.Tactic.Group
 public import CFSG.Certificates.Kernel.McLDceOrb
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +22,7 @@ set_option exponentiation.threshold 700
       nx' = nx ∧ ∃ Jf, McL.Dce.walkOK FB HB GB TB WD LT TL NL ND nH nT nW i Jf (fR FB i) = true)
 
 theorem mkS_eq {i : ℕ} (nx : ℕ) (hi : i < 2 ^ 32) : McL.Dce.mkS i nx = i + nx * 2 ^ 32 :=
-  Co1D.lor_shl hi
+  lor_shl hi
 
 private theorem sI_eq (S : ℕ) : McL.Dce.sI S = S &&& 4294967295 := rfl
 private theorem sX_eq (S : ℕ) : McL.Dce.sX S = S >>> 32 := rfl
@@ -117,7 +119,7 @@ theorem runChunk_inv : ∀ (n J S : ℕ), FInv FB HB GB TB WD LT TL NL ND NO nH 
                 (McL.Dce.bits J (nat_lit 12) L) S)
               (ih (Nat.shiftRight J (Nat.add (nat_lit 12) L))))
             (Nat.land J (nat_lit 4095))) n (Nat.shiftRight J (Nat.add 12 (Nat.land J 4095)))))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact runChunk_inv n _ _ (factStep_inv h)
 
 theorem runFacts_inv : ∀ (Cs : List ℕ) (S : ℕ), FInv FB HB GB TB WD LT TL NL ND NO nH nT nW S →
@@ -128,7 +130,7 @@ theorem runFacts_inv : ∀ (Cs : List ℕ) (S : ℕ), FInv FB HB GB TB WD LT TL 
     change FInv FB HB GB TB WD LT TL NL ND NO nH nT nW
       (Loop.strictN (McL.Dce.runChunk FB HB GB TB WD LT TL NL ND NO nH nT nW C S)
         (McL.Dce.runFacts FB HB GB TB WD LT TL NL ND NO nH nT nW Cs))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact runFacts_inv Cs _ (runChunk_inv _ _ _ h)
 
 public theorem runFacts_spec {Cf : List ℕ} {NF : ℕ} (hNF : NF < 2 ^ 20) (hND : 0 < ND)
@@ -237,7 +239,7 @@ public theorem facts_hold (hTL : TL = 3) (hNL : NL = 4)
     ∃ w : ℕ → G, w 0 = 1 ∧ ∀ i < NF, FOK φ gen HB GB ND NO w (fR FB i) := by
   classical
   obtain ⟨nxf, hf⟩ := runFacts_spec hNF hND0 hfacts
-  obtain ⟨w, hw0, hw⟩ := Co1D.exists_tree_w NF (fun i => nxf (i + 1) = nxf i + 1)
+  obtain ⟨w, hw0, hw⟩ := exists_tree_w NF (fun i => nxf (i + 1) = nxf i + 1)
     (fun i => McL.Dce.rD (fR FB i)) (fun i => McL.Dce.rDp (fR FB i))
     (fun i => tvJ φ gen HB GB (McL.Dce.rJ (fR FB i)))
     (fun i hi hT => by

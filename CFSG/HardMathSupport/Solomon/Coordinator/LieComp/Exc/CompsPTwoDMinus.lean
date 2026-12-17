@@ -15,16 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassificat
 
 set_option linter.unusedSectionVars false
 
-private theorem nonempty_ringEquiv_fixedField_genM {K : Type} [Field K] [Fintype K]
-    (d : ValidLieTypeIndex)
-    (hK : Fintype.card K = d.fieldOrder) : Nonempty (K ≃+* ↥d.fixedField) := by
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
-  let _ : Fintype d.fixedField := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card d.fixedField := by
-    rw [← Nat.card_eq_fintype_card (α := d.fixedField), ValidLieTypeIndex.card_fixedField]
-    exact hK
-  exact ⟨FiniteField.ringEquivOfCardEq hcard⟩
-
 theorem isChevSimple_statedProj_minus_gen {K : Type} [Field K] [Fintype K] (n : ℕ) (hn : 4 ≤ n)
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     IsChevSimple (ringChar K) (StatedProj (StatedOmega (StatedQuadMinus n K b c))) := by
@@ -37,10 +27,10 @@ theorem isChevSimple_statedProj_minus_gen {K : Type} [Field K] [Fintype K] (n : 
   obtain ⟨b₀, c₀, hirr₀, ⟨eT⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
       n q hv
-  obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField_genM (K := K) ⟨.twistedD n q, hv⟩ (by
+  obtain ⟨φ⟩ := OmegaAux.C.nonempty_ringEquiv_fixedField (K := K) ⟨.twistedD n q, hv⟩ (by
     simp [ValidLieTypeIndex.fieldOrder, q, hcard])
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
@@ -59,12 +49,12 @@ theorem lieModel_pominus_chev {G : Type} [Group G] {n p f : ℕ}
   have hn4 : 4 ≤ n := hadm.2.2
   have hp : p.Prime := hadm.1
   have hf : 0 < f := hadm.2.1
-  refine ⟨?_, isEmpty_alt6_of_lieModel_gen h ?_⟩
+  refine ⟨?_, isEmpty_alt6_of_lieModel_n h ?_⟩
   · rcases h with ⟨-, hmod⟩ | ⟨hn0, ht, -⟩ | ⟨hn0, ht, -⟩ | ⟨hn0, ht, -⟩
     · obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hmod
       have : Fintype K := Fintype.ofFinite K
       have hring : ringChar K = p := ringChar_eq_of_natCard_eq_pow hp hK hf
-      have := isChevSimple_congr e.symm (isChevSimple_statedProj_minus_gen (K := K) n hn4 hirr)
+      have := LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e.symm (isChevSimple_statedProj_minus_gen (K := K) n hn4 hirr)
       rwa [hring] at this
     all_goals simp [chevalleyExceptionalTags, reeTitsTags] at ht
   · simp only [lieSylowExponent]

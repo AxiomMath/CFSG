@@ -12,11 +12,6 @@ open Matrix CFSG.Open CFSG.RankThree.GF2n.Stroth80
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem s16k_charP_two_of_card {a : ℕ} (_ha : 1 ≤ a) (hK : Nat.card K = 2 ^ a) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := a) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem s16k_card_ringAut_of_card {a : ℕ} (hK : Nat.card K = 2 ^ a) :
     Nat.card (RingAut K) = a :=
   (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two K hK).1

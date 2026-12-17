@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseIBadProof
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenY
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -286,7 +287,7 @@ theorem exists_alt9
   set δ : c.D ≃* alternatingGroup (Fin 6) :=
     (MulEquiv.ofBijective (c.barOf c.D_le_H) ⟨hinj, c.map_D_surjective hA6⟩).trans θ with hδ
   have hδapp : ∀ d, δ d = θ (c.barOf c.D_le_H d) := fun d => rfl
-  have hδB : ∀ σ : A5, δ ⟨(c.ψB σ : G), mem_sup_left (c.ψB σ).2⟩ = ι56 σ := fun σ => hθ σ
+  have hδB : ∀ σ : A5, δ ⟨(c.ψB σ : G), Subgroup.mem_sup_left (c.ψB σ).2⟩ = ι56 σ := fun σ => hθ σ
   have hδx : ∀ d : c.D, δ ⟨c.x * d * c.x⁻¹, (mem_normalizer_iff.mp c.x_mem_normalizer_D d).mp
       d.2⟩ = conjPerm 6 (swap 4 5) (δ d) := fun d => label_x c hθ (c.barOf c.D_le_H d)
   set FD : alternatingGroup (Fin 6) →* G :=
@@ -306,7 +307,7 @@ theorem exists_alt9
       rw [conjPerm_apply, hD3δ, d3_conj45, Subgroup.coe_inv, hD3δ]
     exact congrArg Subtype.val (δ.injective h')
   have hyd3 : (c.ψB x0 : G) * d3 * (c.ψB x0 : G)⁻¹ = d3⁻¹ := by
-    have hy : (c.ψB x0 : G) ∈ c.D := mem_sup_left (c.ψB x0).2
+    have hy : (c.ψB x0 : G) ∈ c.D := Subgroup.mem_sup_left (c.ψB x0).2
     have h' : δ (⟨(c.ψB x0 : G), hy⟩ * D3 * ⟨(c.ψB x0 : G), hy⟩⁻¹) = δ D3⁻¹ := by
       rw [map_mul, map_mul, map_inv, map_inv, hδB x0]
       apply Subtype.ext
@@ -422,7 +423,7 @@ theorem exists_alt9
       exact kk_mem_P0 j
     have hr : (c.ψB ρ : G) ∈ centralizer (A : Set G) := c.pair.sylowR.le hrR
     refine ⟨(c.ψB ρ : G), hr, ?_⟩
-    have hy : (c.ψB ρ : G) ∈ c.D := mem_sup_left (c.ψB ρ).2
+    have hy : (c.ψB ρ : G) ∈ c.D := Subgroup.mem_sup_left (c.ψB ρ).2
     have h' : δ (⟨(c.ψB ρ : G), hy⟩ * D3 * ⟨(c.ψB ρ : G), hy⟩⁻¹) =
         conjPerm 6 piD (altThreeCycle j) := by
       rw [map_mul, map_mul, map_inv, hδB ρ]
@@ -461,7 +462,7 @@ theorem exists_alt9
     · rw [hFADl, hFADr]
       exact hcross i j
     · rw [hFADr, hFADl]
-      exact sq_mul_comm_eq_one (hcross i' j')
+      exact sq_swap_eq_one (hcross i' j')
     · rw [hFADr, hFADr, ← map_mul, ← map_pow,
         altThreeCycle_mul_sq (fun h => hij (by rw [h])), map_one]
   obtain ⟨Φ, hΦ⟩ := exists_hom_of_carmichael FAD h3 h2
@@ -509,8 +510,8 @@ theorem exists_alt9
   have hDAB : c.D ≤ A ⊔ B := by
     refine sup_le le_sup_right ?_
     rintro _ ⟨b, hb, rfl⟩
-    exact mul_mem (mul_mem (mem_sup_left c.x_mem) (mem_sup_right hb))
-      (inv_mem (mem_sup_left c.x_mem))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left c.x_mem) (Subgroup.mem_sup_right hb))
+      (inv_mem (Subgroup.mem_sup_left c.x_mem))
   have hΦA : ∀ i : Fin 3, Φ (altThreeCycle (n := 7) (Fin.castAdd 4 i)) ∈ A := fun i => by
     rw [hΦ, hFADl]
     exact (c.ψA _).2
@@ -518,7 +519,7 @@ theorem exists_alt9
       ((conjPerm 6 piD σ : alternatingGroup (Fin 6)) : Perm (Fin 6)) 5 = 5 → FD σ ∈ B := by
     intro σ h5
     obtain ⟨ρ, hρ⟩ := mem_range_ι56 h5
-    have h1 : δ.symm (conjPerm 6 piD σ) = ⟨(c.ψB ρ : G), mem_sup_left (c.ψB ρ).2⟩ := by
+    have h1 : δ.symm (conjPerm 6 piD σ) = ⟨(c.ψB ρ : G), Subgroup.mem_sup_left (c.ψB ρ).2⟩ := by
       rw [MulEquiv.symm_apply_eq, hδB, hρ]
     show ((δ.symm (conjPerm 6 piD σ) : c.D) : G) ∈ B
     rw [h1]
@@ -536,7 +537,7 @@ theorem exists_alt9
     rintro _ ⟨i, rfl⟩
     rcases fin7_cases i with ⟨i, rfl⟩ | ⟨j, rfl⟩
     · rw [hFADl]
-      exact mem_sup_left (c.ψA _).2
+      exact Subgroup.mem_sup_left (c.ψA _).2
     · rw [hFADr]
       exact hDAB (δ.symm _).2
   · rw [hrange]

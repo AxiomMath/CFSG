@@ -6,12 +6,6 @@ public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Thm54Reach
 
-private theorem coprime_two_pow (k : ℕ) {d : ℕ} (hd : d = 1 ∨ d = 5) :
-    Nat.Coprime (2 ^ k) d := by
-  rcases hd with rfl | rfl
-  · exact Nat.coprime_one_right _
-  · exact Nat.Coprime.pow_left _ (by decide)
-
 private theorem lt_of_pow_dvd {N V p : ℕ} (hV : 2 ^ V ∣ N) (hnot : ¬ 2 ^ p ∣ N) : V < p := by
   by_contra h
   exact hnot ((Nat.pow_dvd_pow 2 (by omega : p ≤ V)).trans hV)

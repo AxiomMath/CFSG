@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepC1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S5Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Steps
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -144,17 +146,6 @@ theorem dist_nbr_alpha'_of_even (hA : F53Amalgam H M S) (h27 : Hss27At H M)
   have h2 : dist γ α' ≤ bMin H M := by omega
   exact not_le_stab_alpha'_of_even hA h27 hc hv hcomm hb3 hn heven γ hγn hγβ
     (Zv_le_stab_of_dist_le' hA h2)
-
-omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h1 : b * a⁻¹ * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hB hb) _).mp (A.inv_mem ha)
-  rw [commutatorElement_def]
-  have : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
-  rw [this]
-  exact A.mul_mem ha h1
 
 theorem dist_beta_nbr_le (hA : F53Amalgam H M S) (hc : IsCritData α β α') {c' : Geo H M}
     (hc'n : c' ∈ nbrs α') : dist β c' ≤ bMin H M := by
@@ -299,7 +290,7 @@ theorem R₁_le_Zv_nbr (hA : F53Amalgam H M S) (hc : IsCritData α β α') (hb2 
     exact sup_le (le_sup_of_le_left le_sup_left)
       (sup_le (le_sup_right) (le_sup_of_le_left le_sup_right))
   obtain ⟨g, hg, hgν⟩ := stab_transitive_on_nbrs hc'n hνn
-  obtain ⟨y, hy, q, hq, hyq⟩ := exists_mul_of_mem_sup_of_le_normalizer hYN (g : G)
+  obtain ⟨y, hy, q, hq, hyq⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hYN (g : G)
     (hstab' hg)
   have hqc' : q ∈ stab c' := Qv_le_stab_of_mem_nbrs hA hc'n hq
   have hZν : Zv ν = conjSub (g : G) (Zv c') := by rw [← hgν, Zv_smul]

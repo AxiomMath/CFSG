@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelFacts
 public import CFSG.RankThree.OddKernel.OddLift
 public import CFSG.GroupTheory.PerfectCoverProduct
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNoncentralPairActionCentralQuotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -434,11 +436,11 @@ private theorem elem_inner_of_mulEquiv
     rw [Nat.card_eq_fintype_card, hFcard]
   let E_N : Subgroup (fusionN A) := E.subgroupOf (fusionN A)
   have hE_N : IsElemAbelian 2 E_N :=
-    CFSG.LocalAnalysis.EvenBN.LinearThree.isElemAbelian_comap
+    ASVolI.burnsideF429_isElemAbelian_comap
       (Subgroup.subtype_injective (fusionN A)) hE
   let Ebar : Subgroup (fusionH A) := E_N.map (fusionP A)
   have hEbar : IsElemAbelian 2 Ebar :=
-    CFSG.LocalAnalysis.EvenBN.LinearThree.isElemAbelian_map (fusionP A) hE_N
+    KC.FixBoundK.isElemAbelian_map (fusionP A) hE_N
   have hE_N_p : IsPGroup 2 E_N := by
     intro x
     refine ⟨1, Subtype.ext ?_⟩
@@ -614,7 +616,7 @@ private theorem cent_sylow_of_mulEquiv
     have hzA : z ∈ fusionAbar A := Subgroup.map_mono hVA hz.1
     exact Subgroup.mem_centralizer_iff.mp hk z hzA
   obtain ⟨zbar, hzbar, kbar, hkbar, hfactor⟩ :=
-    CFSG.OddStandard.Seitz77.mem_sup_of_commute hcomm_factor hpn_join
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm_factor hpn_join
   obtain ⟨z, hzV, hzp⟩ := hzbar.1
   let zV : fusionV A V := ⟨z, hzV⟩
   have hV_N_p : IsPGroup 2 (fusionV A V) :=
@@ -1066,7 +1068,7 @@ private theorem odd_inf_of_odd_center
     {G : Type u} [Group G] [Finite G] {A : Subgroup G}
     (hZ : Odd (Nat.card (Subgroup.center A))) :
     Odd (Nat.card ↥(A ⊓ centralizer (A : Set G))) := by
-  rw [← CFSG.OddStandard.Seitz77.map_center_subtype_eq_inf_centralizer (P := A),
+  rw [← center_map_subtype_eq_inf_centralizer (K := A),
     Subgroup.card_map_of_injective A.subtype_injective]
   exact hZ
 

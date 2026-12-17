@@ -56,7 +56,7 @@ theorem card_le_of_not_e6AdToral
     {E : Subgroup (ModGL .E6 L)} [Finite E] (hEG : E ≤ adjointGroup .E6 L)
     (hE : CFSG.Open.IsElemAbelian 3 E) (hNT : ¬ E6AdToral E) : Nat.card E ≤ 3 ^ 4 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨r, hr⟩ := (TableB.isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨r, hr⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_card_eq
   have hcard : Nat.card E < 3 ^ 5 :=
     lt_of_not_ge fun h => hNT (e6AdToral_of_card_ge hEG hE h)
   rw [hr] at hcard ⊢

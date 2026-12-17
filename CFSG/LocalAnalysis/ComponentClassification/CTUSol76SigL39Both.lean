@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39Bal
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -23,32 +24,32 @@ theorem iSup_oddCoreIn_eq_of_involutionCoreFree (hq : QuasisimpleTwoPartInput)
       ⨆ (v : G) (_ : v ∈ V) (_ : v ≠ 1), oddCoreIn (centralizer ({v} : Set G)) := by
   have hEc := comm_of_isKleinFour hE
   have hVc := comm_of_isKleinFour hV
-  have hEe : CFSG.Assembly.IsElemAbelian 2 E := isElemAbelian_of_isKleinFour hE
-  have hVe : CFSG.Assembly.IsElemAbelian 2 V := isElemAbelian_of_isKleinFour hV
+  have hEe : CFSG.Assembly.IsElemAbelian 2 E := GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hE
+  have hVe : CFSG.Assembly.IsElemAbelian 2 V := GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV
   have hE4 : 2 ^ 2 ≤ Nat.card E := by rw [hE.card_four]; norm_num
   have hV4 : 2 ^ 2 ≤ Nat.card V := by rw [hV.card_four]; norm_num
   have hcomm : ∀ e ∈ E, ∀ v ∈ V, e * v = v * e := fun e he v hv =>
     ((mem_centralizer_iff.mp (hEV he)) v hv).symm
   apply le_antisymm
   · refine iSup₂_le fun e he => iSup_le fun he1 => ?_
-    have he2 := orderOf_eq_two_of_isKleinFour hE he he1
+    have he2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
     have hVe' : V ≤ normalizer (oddCoreIn (centralizer ({e} : Set G)) : Set G) := fun v hv =>
       le_normalizer_oddCoreIn _ (mem_centralizer_singleton_iff.mpr (hcomm e he v hv).symm)
     refine CFSG.RankThree.PartTwo.Sec5.le_of_forall_inf_centralizer_le Nat.prime_two hVe hV4 hVe'
       (coprime_card_oddCoreIn _) fun v hv hv1 => ?_
-    have hv2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+    have hv2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
     have hVv : V ≤ centralizer ({v} : Set G) := fun w hw =>
       mem_centralizer_singleton_iff.mpr (hVc w hw v hv)
     refine (oddCoreIn_inf_le_of_involutionCoreFree hq hR1 hG hN hK hK' hne hfree (hVK' hv) hv2 hV
       hVK' hVv (hEK he) he2 (hcomm e he v hv)).trans ?_
     exact le_iSup₂_of_le v hv (le_iSup_of_le hv1 le_rfl)
   · refine iSup₂_le fun v hv => iSup_le fun hv1 => ?_
-    have hv2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+    have hv2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
     have hEv : E ≤ normalizer (oddCoreIn (centralizer ({v} : Set G)) : Set G) := fun e he =>
       le_normalizer_oddCoreIn _ (mem_centralizer_singleton_iff.mpr (hcomm e he v hv))
     refine CFSG.RankThree.PartTwo.Sec5.le_of_forall_inf_centralizer_le Nat.prime_two hEe hE4 hEv
       (coprime_card_oddCoreIn _) fun e he he1 => ?_
-    have he2 := orderOf_eq_two_of_isKleinFour hE he he1
+    have he2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
     have hEe' : E ≤ centralizer ({e} : Set G) := fun w hw =>
       mem_centralizer_singleton_iff.mpr (hEc w hw e he)
     refine (oddCoreIn_inf_le_of_involutionCoreFree hq hR1 hG hN hK' hK hne.symm hfree' (hEK he) he2
@@ -98,7 +99,7 @@ theorem le_normalizer_wGroup_of_involutionCoreFree_both (hq : QuasisimpleTwoPart
   · intro g hg
     rw [hW]
     exact mem_normalizer_iSup_oddCoreIn (mem_inf.mp hg).2
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 

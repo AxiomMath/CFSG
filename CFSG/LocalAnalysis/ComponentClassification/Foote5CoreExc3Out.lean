@@ -56,25 +56,18 @@ public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Co1.Module.Involutions
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
-public import Certificates.Certificate3085Base
-public import Certificates.Certificate8026Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

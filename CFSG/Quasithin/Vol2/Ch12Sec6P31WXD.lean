@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXLie
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXA
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXB
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,24 +27,6 @@ theorem exists_decomp {X₁ X₂ : Subgroup Y} (hcomm : ∀ a ∈ X₁, ∀ b �
   rw [h] at hy'
   obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hy'
   exact ⟨a, ha, b, hb, hab⟩
-
-theorem decomp_unique {X₁ X₂ : Subgroup Y} (hX : X₁ ⊓ X₂ = ⊥) {a a' b b' : Y} (ha : a ∈ X₁)
-    (ha' : a' ∈ X₁) (hb : b ∈ X₂) (hb' : b' ∈ X₂) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a ∈ X₁ ⊓ X₂ := by
-    refine ⟨X₁.mul_mem (X₁.inv_mem ha') ha, ?_⟩
-    have : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-        _ = b' * b⁻¹ := by group
-    rw [this]
-    exact X₂.mul_mem hb' (X₂.inv_mem hb)
-  rw [hX, Subgroup.mem_bot] at h1
-  have e1 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h1, mul_one]
-  refine ⟨e1, ?_⟩
-  rw [e1] at h
-  exact mul_left_cancel h
 
 theorem indep_of_not_mem_zpowers {u v : Y} (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1) (hv3 : v ^ 3 = 1)
     (hv : v ∉ Subgroup.zpowers u) {a b : ℕ} (h : u ^ a * v ^ b = 1) : 3 ∣ a ∧ 3 ∣ b := by
@@ -104,13 +90,13 @@ theorem inf_ne_bot_of_threeRank [Finite Y] (hR : P31D.ThreeRankLE2 Y) {X₁ X₂
   have hb₁3 : b₁ ^ 3 = 1 := by
     have h := hS3 u huS
     rw [hcu 3] at h
-    have := (decomp_unique hX (X₁.pow_mem ha₁ 3) X₁.one_mem (X₂.pow_mem hb₁ 3) X₂.one_mem
+    have := (CFSG.eq_of_mul_eq_of_inf_eq_bot hX (X₁.pow_mem ha₁ 3) X₁.one_mem (X₂.pow_mem hb₁ 3) X₂.one_mem
       (by rw [h, mul_one])).2
     exact this
   have hb₂3 : b₂ ^ 3 = 1 := by
     have h := hS3 v hvS
     rw [hcv 3] at h
-    have := (decomp_unique hX (X₁.pow_mem ha₂ 3) X₁.one_mem (X₂.pow_mem hb₂ 3) X₂.one_mem
+    have := (CFSG.eq_of_mul_eq_of_inf_eq_bot hX (X₁.pow_mem ha₂ 3) X₁.one_mem (X₂.pow_mem hb₂ 3) X₂.one_mem
       (by rw [h, mul_one])).2
     exact this
   have hb12 : b₁ * b₂ = b₂ * b₁ := by
@@ -124,7 +110,7 @@ theorem inf_ne_bot_of_threeRank [Finite Y] (hR : P31D.ThreeRankLE2 Y) {X₁ X₂
         _ = a₂ * (b₂ * a₁) * b₁ := by group
         _ = a₂ * (a₁ * b₂) * b₁ := by rw [hcomm a₁ ha₁ b₂ hb₂]
         _ = (a₂ * a₁) * (b₂ * b₁) := by group
-    exact (decomp_unique hX (X₁.mul_mem ha₁ ha₂) (X₁.mul_mem ha₂ ha₁) (X₂.mul_mem hb₁ hb₂)
+    exact (CFSG.eq_of_mul_eq_of_inf_eq_bot hX (X₁.mul_mem ha₁ ha₂) (X₁.mul_mem ha₂ ha₁) (X₂.mul_mem hb₁ hb₂)
       (X₂.mul_mem hb₂ hb₁) h2).2
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y', hy'⟩ := exists_prime_orderOf_dvd_card' (G := ↥X₁) 3 h₁
@@ -173,10 +159,10 @@ theorem sylow_pair (hTs : IsSylowTwoOf Ts ⊤) (hnormal : (X₁ ⊔ X₂).Normal
     (hcomm : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a) (hX : X₁ ⊓ X₂ = ⊥) :
     IsSylowTwoOf (Ts ⊓ (X₁ ⊔ X₂)) (X₁ ⊔ X₂) ∧ IsSylowTwoOf (Ts ⊓ X₁) X₁ ∧
       IsSylowTwoOf (Ts ⊓ X₂) X₂ ∧ Ts ⊓ (X₁ ⊔ X₂) = (Ts ⊓ X₁) ⊔ (Ts ⊓ X₂) := by
-  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_left hcomm
+  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_of_commute hcomm
   have hN₂ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₂ : Set Y) := by
     rw [sup_comm]
-    exact sup_le_normalizer_left (fun b hb a ha => (hcomm a ha b hb).symm)
+    exact sup_le_normalizer_of_commute (fun b hb a ha => (hcomm a ha b hb).symm)
   have h0 : IsSylowTwoOf (Ts ⊓ (X₁ ⊔ X₂)) (X₁ ⊔ X₂) :=
     A4.isSylowTwoOf_inf_normal hTs le_top Subgroup.le_normalizer_of_normal
   have h1 : IsSylowTwoOf (Ts ⊓ X₁) X₁ := by
@@ -250,16 +236,6 @@ theorem inf_eq_borel_pair [Finite Y] (hTs : IsSylowTwoOf Ts ⊤) (hnormal : (X�
 
 end Pair
 
-theorem le_of_normal_sylow [Finite Y] {B U W : Subgroup Y} (hU : IsSylowTwoOf U B)
-    (hUN : B ≤ Subgroup.normalizer (U : Set Y)) (hWB : W ≤ B) (hW : IsPGroup 2 W) : W ≤ U := by
-  obtain ⟨S, hWS, hS⟩ := exists_isSylowTwoOf_of_le hWB hW
-  obtain ⟨h, hh, hSU⟩ := hU.exists_conj hS
-  have hSU' : S = U := by
-    rw [hSU]
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.1 (hUN hh)
-  rw [← hSU']
-  exact hWS
-
 theorem mul_pow_mem {B U : Subgroup Y} (hUB : U ≤ B) (hBU : B ≤ Subgroup.normalizer (U : Set Y))
     (hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b * a⁻¹ * b⁻¹ ∈ U) {a b : Y} (ha : a ∈ B) (hb : b ∈ B)
     {p k l : ℕ} (hak : a ^ (p ^ k) ∈ U) (hbl : b ^ (p ^ l) ∈ U) :
@@ -303,17 +279,6 @@ theorem mul_pow_mem {B U : Subgroup Y} (hUB : U ≤ B) (hBU : B ≤ Subgroup.nor
     rw [inv_pow]
     exact U.inv_mem hk
 
-theorem eq_one_of_pow_three {P : Subgroup Y} (hP : IsPGroup 2 P) {x : Y} (hx : x ∈ P)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have : orderOf x ∣ Nat.gcd 3 (2 ^ k) := Nat.dvd_gcd h1 h2
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at this
-  exact this
-
 theorem normalizer_left_of_inverts {X₁ X₂ Ts : Subgroup Y} [Finite Y] (hX₁ : IsSimpleGroup ↥X₁)
     (hX₂ : IsSimpleGroup ↥X₂) (hnc₁ : ¬ ∀ a b : ↥X₁, a * b = b * a)
     (hcomm : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a) (hX : X₁ ⊓ X₂ = ⊥) {r s₁ : Y}
@@ -321,7 +286,7 @@ theorem normalizer_left_of_inverts {X₁ X₂ Ts : Subgroup Y} [Finite Y] (hX₁
     (hs₁3 : s₁ ^ 3 = 1) (hs₁ne : s₁ ≠ 1) (hTs2 : IsPGroup 2 Ts)
     (hinv : r * s₁ * r⁻¹ * s₁ ∈ (Ts ⊓ X₁) ⊔ (Ts ⊓ X₂)) :
     r ∈ Subgroup.normalizer (X₁ : Set Y) := by
-  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_left hcomm
+  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_of_commute hcomm
   by_contra hrN
   have hc : X₁.map (MulAut.conj r).toMonoidHom = X₂ := by
     rcases map_conj_pair hX₁ hX₂ hX₁ hnc₁ hcomm hr le_sup_left hN₁ with h | h
@@ -335,7 +300,7 @@ theorem normalizer_left_of_inverts {X₁ X₂ Ts : Subgroup Y} [Finite Y] (hX₁
   obtain ⟨u₁, hu₁, u₂, hu₂, hu⟩ := exists_decomp hcU hinv
   have hprod : (r * s₁ * r⁻¹) * s₁ = s₁ * (r * s₁ * r⁻¹) := (hcomm s₁ hs₁X _ hrs).symm
   have h1 : s₁ * (r * s₁ * r⁻¹) = u₁ * u₂ := by rw [← hprod, ← hu]
-  obtain ⟨hs, -⟩ := decomp_unique hX hs₁X hu₁.2 hrs hu₂.2 h1
+  obtain ⟨hs, -⟩ := CFSG.eq_of_mul_eq_of_inf_eq_bot hX hs₁X hu₁.2 hrs hu₂.2 h1
   apply hs₁ne
   exact eq_one_of_pow_three hTs2 (hs ▸ hu₁.1) hs₁3
 
@@ -421,10 +386,10 @@ theorem permData_of_pair [Finite Y] (hL : L2BorelFacts) {m : ℕ} (hm : 3 ≤ m)
   have hnorm : ∀ x : Y, x ∈ Subgroup.normalizer ((X₁ ⊔ X₂ : Subgroup Y) : Set Y) := fun x => by
     rw [Subgroup.normalizer_eq_top_iff.2 hnormal]
     exact Subgroup.mem_top x
-  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_left hcomm
+  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_of_commute hcomm
   have hN₂ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₂ : Set Y) := by
     rw [sup_comm]
-    exact sup_le_normalizer_left hcomm'
+    exact sup_le_normalizer_of_commute hcomm'
   have h8 : 8 ≤ 2 ^ m := calc 8 = 2 ^ 3 := by norm_num
     _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   have h64 : 64 ≤ 4 ^ m := calc 64 = 4 ^ 3 := by norm_num
@@ -496,7 +461,7 @@ theorem permData_of_pair [Finite Y] (hL : L2BorelFacts) {m : ℕ} (hm : 3 ≤ m)
     A4.isSylowTwoOf_mono hSylK hUsB inf_le_right
   have hLBs : Ls ≤ Ms ⊓ (X₁ ⊔ X₂) := le_inf hLM hLK
   have hO2 : pCoreOf 2 Ls ≤ Ts ⊓ (X₁ ⊔ X₂) :=
-    le_of_normal_sylow hSylBs hBsN ((pCoreOf_le 2 Ls).trans hLBs) (pCoreOf_isPGroup 2 Ls)
+    burnsideB610_le_of_isSylowTwoOf_normal hSylBs hBsN ((pCoreOf_le 2 Ls).trans hLBs) (pCoreOf_isPGroup 2 Ls)
   have hrTs : r ∈ Ts := hTlsTs hrTls
   have hinv : r * (a : Y) * r⁻¹ * (a : Y) ∈ (Ts ⊓ X₁) ⊔ (Ts ⊓ X₂) := by
     rw [← hsplit]
@@ -566,7 +531,7 @@ theorem permData_of_pair [Finite Y] (hL : L2BorelFacts) {m : ℕ} (hm : 3 ≤ m)
       hcomm x hx.1 y hy.1
     have hiB : borel X₁ Ts ⊓ borel X₂ Ts = ⊥ :=
       le_bot_iff.1 (hX ▸ inf_le_inf inf_le_left inf_le_left)
-    have hcard := L1233.card_sup_of_commute hcB hiB
+    have hcard := OddStandard.card_sup_of_commute hcB hiB
     have h81 : 81 ∣ Nat.card ↥(borel X₁ Ts ⊔ borel X₂ Ts) := by
       rw [hcard]
       exact (by norm_num : (81 : ℕ) = 9 * 9) ▸ mul_dvd_mul hB1 hB2

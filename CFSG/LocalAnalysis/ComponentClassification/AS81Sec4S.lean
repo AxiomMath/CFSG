@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Cover
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -26,7 +28,7 @@ theorem cover_sylow_geometry (c : L34Cover A) (T : Sylow 2 A) :
         (T : Subgroup A) ⊓ centralizer ({x} : Set A) = H i) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set p := QuotientGroup.mk' N
   set S : Sylow 2 (A ⧸ N) := T.mapSurjective (QuotientGroup.mk'_surjective N)
   have hS : (S : Subgroup (A ⧸ N)) = (T : Subgroup A).map p := Sylow.coe_mapSurjective _ _
@@ -89,7 +91,7 @@ theorem cover_sylow_geometry (c : L34Cover A) (T : Sylow 2 A) :
   ·
     intro U hUT hU
     have hUe : CFSG.IsElementaryAbelian 2 (U.map p) := by
-      refine isElementaryAbelian_of_sq_eq_one ?_
+      refine LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one ?_
       rintro _ ⟨u, hu, rfl⟩
       rw [← map_pow, hU u hu, map_one]
     have hUle : U.map p ≤ (projUnip c.k).comap π' := by
@@ -143,20 +145,8 @@ theorem Frame.sq_eq_one_of_mem_center (hF : Frame G A A R g E F) {z : ↥A}
       ((mem_centralizer_iff.mp (hF.sylowR.le hr)) z z.2).symm
   have hP := hF.sylowR.isPGroup.to_sup_of_normal_right' h2' hRz
   have heq := hF.sylowR.eq_of_le le_sup_left (sup_le hF.sylowR.le (zpowers_le.mpr hzC)) hP
-  have hzR : (z : G) ∈ R := heq ▸ mem_sup_right (mem_zpowers _)
+  have hzR : (z : G) ∈ R := heq ▸ Subgroup.mem_sup_right (mem_zpowers _)
   exact Subtype.ext (by simpa using hF.elemR.2 _ hzR)
-
-omit [Finite G] in
-theorem map_subtype_centralizer_singleton (x : ↥A) :
-    (centralizer ({x} : Set ↥A)).map A.subtype = A ⊓ centralizer ({(x : G)} : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy))⟩
-  · rintro ⟨hy, hyx⟩
-    exact ⟨⟨y, hy⟩, mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (mem_centralizer_singleton_iff.mp hyx)), rfl⟩
 
 theorem Frame.l34Cover (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A)) :
     Nonempty (L34Cover ↥A) :=
@@ -231,7 +221,7 @@ theorem Frame.sylow_geometry (hF : Frame G A A R g E F) (hRA : R ≤ A)
         (E ⊔ F) ⊓ centralizer ({x} : Set G) = (H i).map A.subtype := by
     intro x hx i hxi hxZ
     rw [← hcen i _ hxi hxZ, map_inf _ _ _ A.subtype_injective, hT,
-      map_subtype_centralizer_singleton, ← inf_assoc, inf_eq_left.mpr hSA]
+      LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer, ← inf_assoc, inf_eq_left.mpr hSA]
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro x hx hx2
     have := hinv _ (hmem hx) (Subtype.ext (by simpa using hx2))
@@ -252,14 +242,14 @@ theorem Frame.sylow_geometry (hF : Frame G A A R g E F) (hRA : R ≤ A)
     · exact Or.inr (key hFA h)
     · exact Or.inl (key hEA h)
   · intro x hx hxF
-    have hxS : x ∈ E ⊔ F := mem_sup_left hx
+    have hxS : x ∈ E ⊔ F := Subgroup.mem_sup_left hx
     have hxE' : (⟨x, hSA hxS⟩ : A) ∈ E.subgroupOf A := hx
     have hxF' : (⟨x, hSA hxS⟩ : A) ∉ F.subgroupOf A := hxF
     rcases hEF with ⟨h0, h1⟩ | ⟨h0, h1⟩
     · rw [hcentG hxS 0 (h0 ▸ hxE') (fun h => hxF' (h1 ▸ h.2)), h0, hmapE]
     · rw [hcentG hxS 1 (h1 ▸ hxE') (fun h => hxF' (h0 ▸ h.1)), h1, hmapE]
   · intro x hx hxE
-    have hxS : x ∈ E ⊔ F := mem_sup_right hx
+    have hxS : x ∈ E ⊔ F := Subgroup.mem_sup_right hx
     have hxF' : (⟨x, hSA hxS⟩ : A) ∈ F.subgroupOf A := hx
     have hxE' : (⟨x, hSA hxS⟩ : A) ∉ E.subgroupOf A := hxE
     rcases hEF with ⟨h0, h1⟩ | ⟨h0, h1⟩
@@ -278,19 +268,6 @@ theorem Frame.eq_or_eq_of_isElemAbelian (hF : Frame G A A R g E F) (hRA : R ≤ 
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [h64, hF.cardE]))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [h64, hF.cardF]))
 
-omit [Finite G] in
-theorem map_subtype_centralizer (T : Subgroup ↥A) :
-    (centralizer (T : Set ↥A)).map A.subtype = A ⊓ centralizer ((T.map A.subtype : Subgroup G) : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨t, ht, rfl⟩
-    exact congrArg Subtype.val (mem_centralizer_iff.mp hy t ht)
-  · rintro ⟨hy, hyc⟩
-    refine ⟨⟨y, hy⟩, mem_centralizer_iff.mpr fun t ht => Subtype.ext ?_, rfl⟩
-    exact mem_centralizer_iff.mp hyc _ ⟨t, ht, rfl⟩
-
 theorem Frame.commutator_eq (hF : Frame G A A R g E F) (hRA : R ≤ A)
     (hL : TypeL34 (rankTwoQuot A)) : ⁅E ⊔ F, E ⊔ F⁆ = E ⊓ F := by
   obtain ⟨c⟩ := hF.l34Cover hL
@@ -300,7 +277,7 @@ theorem Frame.commutator_eq (hF : Frame G A A R g E F) (hRA : R ≤ A)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hcomm⟩ := sylow_structure c T
   have h := congrArg (Subgroup.map A.subtype) (hcomm hF.quasisimple.1)
   rw [map_commutator, hT, centerIn, map_inf _ _ _ A.subtype_injective, hT,
-    map_subtype_centralizer, hT, ← inf_assoc, inf_eq_left.mpr hSA] at h
+    LocalAnalysis.GLTheoremA.Y10F.map_centralizer_subtype, hT, ← inf_assoc, inf_eq_left.mpr hSA] at h
   rw [h, hF.inf_eq_center]
   rfl
 

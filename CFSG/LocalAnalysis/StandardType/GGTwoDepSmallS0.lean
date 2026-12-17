@@ -159,3 +159,64 @@ instance (N : ℕ) (pos : GGTWPos) (c : ℕ) : Decidable (ggTWInJ N pos c) := by
   ggRowTwoNode p J X ∧ (X.rank = 6 ∨ X.rank = 9)
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma l05nDA_form_apply {p N : ℕ} (f v : GGTWE p N) :
+    ggDepAform f v = ggDepAdot f v := by
+  simp [ggDepAform, ggDepAdot, smul_eq_mul]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nS1_refl_apply {p N : ℕ} (c f w : GGTWE p N) :
+    ggTWRefl c f w = w - ggTWdot f w • c := by
+  simp [ggTWRefl, ggDepARefl, ggDepAform, ggTWdot, ggDepAdot, LinearMap.smulRight_apply,
+    smul_eq_mul]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nS1_dot_of_comp_symm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] (αa : Module.Dual (ZMod p) V) (θ : V ≃ₗ[ZMod p] GGTWE p N) :
+    ∃ αa' : GGTWE p N, ∀ v : GGTWE p N, ggTWdot αa' v = αa (θ.symm v) := by
+  classical
+  refine ⟨fun i => αa (θ.symm.toLinearMap (fun j => if i = j then (1 : ZMod p) else 0)), ?_⟩
+  intro v
+  have hlin := LinearMap.pi_apply_eq_sum_univ (αa.comp θ.symm.toLinearMap) v
+  have hcomp : αa (θ.symm v) = (αa.comp θ.symm.toLinearMap) v := rfl
+  rw [hcomp, hlin]
+  simp only [ggTWdot, ggDepAdot, LinearMap.comp_apply, smul_eq_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [mul_comm]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nLN_form_apply {p N : ℕ} (f v : GGTWE p N) : ggTWform f v = ggTWdot f v := by
+  simp [ggTWform, ggTWdot, ggDepAform, ggDepAdot]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nLN_dot_add {p N : ℕ} (a v w : GGTWE p N) :
+    ggTWdot a (v + w) = ggTWdot a v + ggTWdot a w := by
+  rw [← l05nLN_form_apply a (v + w), map_add, l05nLN_form_apply a v, l05nLN_form_apply a w]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nLN_dot_smul {p N : ℕ} (a : GGTWE p N) (k : ZMod p) (v : GGTWE p N) :
+    ggTWdot a (k • v) = k * ggTWdot a v := by
+  rw [← l05nLN_form_apply a (k • v), map_smul, l05nLN_form_apply a v]
+  simp
+
+end CFSG.StandardType

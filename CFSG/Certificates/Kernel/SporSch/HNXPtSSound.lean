@@ -5,6 +5,14 @@ public import CFSG.Certificates.Kernel.SporSch.HNXPtSound
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.Spor.PackFld
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -26,11 +34,6 @@ theorem sOnes_eq {w : Nat} (hw : 0 < w) : ∀ n, sOnes w n = ∑ i ∈ range n, 
     rw [Nat.mul_one] at e
     change _ ||| _ = _
     rw [Nat.lor_comm, ← e, Nat.add_comm]
-
-theorem sk_and {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
-    Fld w (A &&& B) (fun i => g i &&& h i) := by
-  intro i k hk
-  rw [Nat.testBit_and, hA i k hk, hB i k hk, Nat.testBit_and]
 
 theorem sk_pairs (f : Nat → Nat) (S : Nat) : ∀ N, ∑ m ∈ range (2 * N), f m * 2 ^ (S * m) =
     ∑ j ∈ range N, (f (2 * j) + f (2 * j + 1) * 2 ^ S) * 2 ^ (2 * S * j)
@@ -69,7 +72,7 @@ theorem sk_step {S w d N : Nat} (hS : 0 < S) (hd : d + w = S) {E O : Nat → Nat
       (Nat.pow_le_pow_right (by omega) (by omega))
   rw [hK]
   have hk : x &&& CFSG.KS.Ord.pk (2 * S) N (fun _ => 2 ^ w - 1) = ∑ j ∈ range N, E j * 2 ^ (2 * S * j) := by
-    refine pk_of_fld h2S (fld_congr (sk_and FX FK) fun t => ?_)
+    refine pk_of_fld h2S (fld_congr (Ord.fld_and FX FK) fun t => ?_)
       fun j hj => Nat.lt_of_lt_of_le (hE j hj) (Nat.pow_le_pow_right (by omega) (by omega))
     by_cases ht : t < N
     · simp only [ht, ↓reduceIte, Nat.and_two_pow_sub_one_eq_mod]
@@ -153,7 +156,7 @@ theorem sLeafA_eq {L RB Q LW g : Nat} (h0 : 0 < LW) (h1 : LW ≤ RB) (h2 : 3 * Q
         rfl
       rw [hM]
       change (L >>> (3 * Q * g)) &&& _ = _
-      have e := pk_of_fld (n := 64) (g := v) hRB (fld_congr (sk_and FL FM) fun t => ?_)
+      have e := pk_of_fld (n := 64) (g := v) hRB (fld_congr (Ord.fld_and FL FM) fun t => ?_)
         fun t _ => Nat.lt_of_lt_of_le (hv t) (Nat.pow_le_pow_right (by omega) h1)
       · rw [e]
         unfold CFSG.KS.Ord.pk skBlk
@@ -165,7 +168,7 @@ theorem sLeafA_eq {L RB Q LW g : Nat} (h0 : 0 < LW) (h1 : LW ≤ RB) (h2 : 3 * Q
             Nat.div_div_eq_div_mul, ← Nat.pow_add, Nat.add_comm (3 * Q * g)]
         · simp [ht]
     · intro i hi acc hacc
-      rw [loopStrictN_eq, loopStrictN_eq, hacc]
+      rw [Ord.strictN_eqO, Ord.strictN_eqO, hacc]
       obtain ⟨N, hN⟩ : ∃ N, 2 ^ (6 - i) = 2 * N := ⟨2 ^ (5 - i), by
         rw [show 6 - i = 5 - i + 1 by omega, Nat.pow_succ, Nat.mul_comm]⟩
       have hN' : 2 ^ (6 - (i + 1)) = N := by
@@ -228,7 +231,7 @@ theorem mulC_pkS {CM3 M A G : Nat} (hc : constsOK CM3 M = true) {a : Nat → Nat
     (fun t ht => Nat.lt_of_le_of_lt (hFb t ht) (by norm_num))
   unfold CFSG.KS.Ord.pk at hR hL hH
   beta_reduce at hR hL hH
-  have hrec := lanes_mulC_rec A G CM3 CFSG.KD.OrdHN.RM (nat_lit 133)
+  have hrec := HNLocal.RowPf.mulC_rec A G CM3 CFSG.KD.OrdHN.RM (nat_lit 133)
   unfold mulC
   rw [hrec, hRM, hU, hL, hH, hR]
 
@@ -305,13 +308,6 @@ theorem sk_col {LW A : Nat} (h0 : 0 < LW) {u : Nat → Nat}
     · simp [hb3]
   · simp [hi]
 
-theorem sk_rec_add (x : Nat) (F : Nat → Nat) : ∀ n,
-    Nat.rec (motive := fun _ => Nat) x (fun k acc => Nat.add acc (F k)) n = x + ∑ k ∈ range n, F k
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← Nat.add_assoc, ← sk_rec_add x F n]
-    rfl
-
 theorem sPre_eq {L RB Q LW NG W J GO : Nat} (h0 : 0 < LW) {v : Nat → Nat → Nat}
     (hA : ∀ g < NG, sLeafA L RB Q LW g = ∑ r ∈ range 64, v g r * 2 ^ (LW * r))
     (hv : ∀ g < NG, ∀ r < 64, v g r < 2 ^ LW)
@@ -328,7 +324,7 @@ theorem sPre_eq {L RB Q LW NG W J GO : Nat} (h0 : 0 < LW) {v : Nat → Nat → N
           fldW W (LW * (fldW GO (8 * g) 8 + k)) LW) * 2 ^ (LW * r)) ?_ ?_ NG le_rfl
   · simp
   · intro g hg acc hacc
-    rw [loopStrictN_eq, loopStrictN_eq]
+    rw [Ord.strictN_eqO, Ord.strictN_eqO]
     have e := sk_rec_add acc (fun k => CFSG.KC.Loop.strictN (Nat.add (fldW GO (Nat.mul 8 g) 8) k)
       (fun t => Nat.mul (Nat.land (Nat.shiftRight (sLeafA L RB Q LW g)
           (Nat.mul 3 (fldW J (Nat.mul 8 t) 8))) (Nat.mul 7 (sOnes LW 64)))
@@ -337,7 +333,7 @@ theorem sPre_eq {L RB Q LW NG W J GO : Nat} (h0 : 0 < LW) {v : Nat → Nat → N
     refine (Eq.trans ?_ e).trans ?_
     · congr 1
       funext k acc'
-      simp only [loopStrictN_eq]
+      simp only [Ord.strictN_eqO]
       rfl
     rw [hacc]
     have hk : ∀ k ∈ range (fldW GO (8 * (g + 1)) 8 - fldW GO (8 * g) 8),
@@ -348,7 +344,7 @@ theorem sPre_eq {L RB Q LW NG W J GO : Nat} (h0 : 0 < LW) {v : Nat → Nat → N
         ∑ r ∈ range 64, ((v g r / 2 ^ (3 * fldW J (8 * (fldW GO (8 * g) 8 + k)) 8) % 8) *
           fldW W (LW * (fldW GO (8 * g) 8 + k)) LW) * 2 ^ (LW * r) := by
       intro k hk
-      rw [loopStrictN_eq]
+      rw [Ord.strictN_eqO]
       change ((sLeafA L RB Q LW g >>> (3 * fldW J (8 * (fldW GO (8 * g) 8 + k)) 8)) &&&
         (7 * sOnes LW 64)) * fldW W (LW * (fldW GO (8 * g) 8 + k)) LW = _
       rw [sk_col h0 (hA g hg) (hv g hg) (hJ g hg k (Finset.mem_range.1 hk)), Finset.sum_mul]
@@ -375,7 +371,7 @@ theorem sk_rec_sum (f : Nat → Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) (
   | 0 => rfl
   | n + 1 => by
     rw [Finset.sum_range_succ, ← sk_rec_sum f n]
-    exact strictN_eq' _ _
+    exact Ord.strictN_eqO _ _
 
 theorem sk_term (y : Nat) (f : Bool) (P : Prop) [Decidable P] (h1 : f = true ↔ P)
     (h2 : P → y = 0) :
@@ -397,8 +393,8 @@ theorem fixLeafS_eq {T : Nat → Nat} {CM3 M V : Nat} (hc : constsOK CM3 M = tru
     fixLeafS T 464 CM3 M (trM V) Q LW NG CMS SL SH W J GO b c = fixLeaf T 464 CM3 M [trM V] b c := by
   rw [fixLeaf_one hc hV hc64, Finset.card_filter]
   unfold fixLeafS
-  rw [strictN_eq']
-  refine (lanes_rec_add _ c).trans (Finset.sum_congr rfl fun r hr => ?_)
+  rw [Ord.strictN_eqO]
+  refine (recSum _ c).trans (Finset.sum_congr rfl fun r hr => ?_)
   have hi : Nat.add (Nat.shiftLeft b 6) r = 64 * b + r := by
     change b <<< 6 + r = _
     rw [Nat.shiftLeft_eq]
@@ -418,7 +414,7 @@ theorem fixSumS_eq {T : Nat → Nat} {CM3 M V : Nat} (hc : constsOK CM3 M = true
   intro n
   rw [fixSum_eq]
   unfold fixSumS
-  rw [strictN_eq', strictN_eq', strictN_eq', strictN_eq', strictN_eq']
+  rw [Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO]
   exact (sk_rec_sum _ n).trans
     (Finset.sum_congr rfl fun i _ => fixLeafS_eq hc hV (hnxC_le _) (hpre _))
 
@@ -469,7 +465,7 @@ theorem pre_zero {T : Nat → Nat} {CM3 M V SC SD : Nat} (hc : constsOK CM3 M = 
 
 theorem sk_bits (x a b c : Nat) (h : b + c ≤ a) (d : Nat) :
     x / 2 ^ d % 2 ^ a / 2 ^ b % 2 ^ c = x / 2 ^ (d + b) % 2 ^ c := by
-  rw [lanes_dm _ _ _ _ h, Nat.div_div_eq_div_mul, ← Nat.pow_add]
+  rw [HNLocal.GatPf.mod_div_mod _ _ _ _ h, Nat.div_div_eq_div_mul, ← Nat.pow_add]
 
 theorem sk_bits8 (x a b : Nat) (h : b + 3 ≤ a) (d : Nat) :
     x / 2 ^ d % 2 ^ a / 2 ^ b % 8 = x / 2 ^ (d + b) % 8 :=
@@ -579,10 +575,6 @@ theorem sLane_zeroV {T : Nat → Nat} {W J GO b r LW Q NG N SL SH CMS : Nat} (hr
       show (16 * r + q / 13) % 16 = q / 13 by omega, hz _ (by omega), Nat.zero_testBit]
   · rw [decide_eq_false hq, Bool.false_and]
 
-theorem sk_nmul (a x : Nat) : Nat.mul a x = a * x := rfl
-
-theorem sk_shl (x k : Nat) : Nat.shiftLeft x k = x <<< k := rfl
-
 theorem sLane_zero {T : Nat → Nat} {W J GO b r : Nat} (hr : r < 64)
     (hJ : ∀ g < 2, ∀ k < fldW GO (8 * (g + 1)) 8 - fldW GO (8 * g) 8,
       fldW J (8 * (fldW GO (8 * g) 8 + k)) 8 < 69 ∧
@@ -598,13 +590,7 @@ theorem sLane_zero {T : Nat → Nat} {W J GO b r : Nat} (hr : r < 64)
     (N := Nat.mul 64 16) (SL := sOnes 13 (Nat.mul 64 16))
     (SH := Nat.shiftLeft (sOnes 13 (Nat.mul 64 16)) 12)
     (CMS := Nat.mul 7 (sOnes (Nat.mul 13 16) 64)) hr rfl rfl rfl rfl rfl
-    (sk_shl _ _) (sk_nmul _ _) hJ hcnt hF
-
-theorem sk_shl1 (n : Nat) : Nat.shiftLeft 1 n = 2 ^ n :=
-  (Nat.shiftLeft_eq 1 n).trans (Nat.one_mul _)
-
-theorem sk_letB (y : Nat) (k : Nat → Bool) : letB y k = k y := by
-  cases y <;> rfl
+    (r_shl _ _) (r_mul _ _) hJ hcnt hF
 
 theorem sk_rec2 (F : Nat → Nat → Nat) (c : Nat → Nat) : ∀ n,
     Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -638,16 +624,13 @@ theorem sColSum_eq (W J GO s j : Nat) : sColSum W J GO s j =
   rw [fldW_eq W]
   rfl
 
-theorem sk_and4 {a b c d : Bool} (h : Bool.rec (motive := fun _ => Bool) false
-    (Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false d c) b) a =
-      true) : a = true ∧ b = true ∧ c = true ∧ d = true := by
-  cases a <;> cases b <;> cases c <;> cases d <;> simp_all
-
+set_option shiftLeft.threshold 131072 in
 theorem sPreOK_parts {CM3 V W J GO SC SD : Nat} (h : sPreOK CM3 V W J GO SC SD = true) :
     sOKc SC = true ∧ sOKt W J GO = true ∧ sOKd W J GO SD = true ∧
       Nat.beq (mulC CM3 SC V) SD = true :=
   sk_and4 h
 
+set_option shiftLeft.threshold 131072 in
 set_option exponentiation.threshold 110656 in
 theorem sLane_of_ok {T : Nat → Nat} {CM3 M V W J GO SC SD : Nat} (hc : constsOK CM3 M = true)
     (hV : Canon 5 133 13 V) (h : sPreOK CM3 V W J GO SC SD = true) (b : Nat) :
@@ -662,11 +645,11 @@ theorem sLane_of_ok {T : Nat → Nat} {CM3 M V W J GO SC SD : Nat} (hc : constsO
   have hSD : mulC CM3 SC V = SD := Nat.eq_of_beq_eq_true h1
   have hSC : SC < 2 ^ (1729 * 64) := by
     have := Eq.mp Nat.blt_eq h2
-    rw [sk_shl1, sk_nmul] at this
+    rw [shl_one, r_mul] at this
     exact this
   have hc399 : ∀ s < 64, CFSG.KS.Ord.lane 1729 SC s < 2 ^ 399 := fun s hs => by
     have := Eq.mp Nat.blt_eq (CFSG.KS.allN_spec h3 s hs)
-    rw [sk_shl1, fldW_eq, sk_nmul] at this
+    rw [shl_one, fldW_eq, r_mul] at this
     exact this
   have hSC' : SC = ∑ s ∈ range 64, CFSG.KS.Ord.lane 1729 SC s * 2 ^ (1729 * s) :=
     CFSG.KS.Ord.pk_lane (by norm_num) hSC
@@ -681,7 +664,7 @@ theorem sLane_of_ok {T : Nat → Nat} {CM3 M V W J GO SC SD : Nat} (hc : constsO
     intro g hg k hk
     have ht := CFSG.KS.allN_spec (CFSG.KS.allN_spec h5 g hg) k hk
     unfold sTermOK at ht
-    rw [sk_letB, sk_letB] at ht
+    rw [letB_eq', letB_eq'] at ht
     obtain ⟨t1, ht⟩ := (CFSG.KS.bAnd_iff _ _).1 ht
     obtain ⟨t2, t3⟩ := (CFSG.KS.bAnd_iff _ _).1 ht
     refine ⟨Eq.mp Nat.blt_eq t1, Eq.mp Nat.blt_eq t2, fun s hs => ?_⟩

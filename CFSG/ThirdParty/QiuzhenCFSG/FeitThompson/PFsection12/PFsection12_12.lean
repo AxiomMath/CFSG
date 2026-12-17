@@ -17,6 +17,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 namespace CFSG
 end CFSG
@@ -36,53 +37,6 @@ namespace CFSG.Section12
 universe u v
 
 /-! ## (12.12) -/
-
-private theorem theorem_12_12_actor_card_dvd_group_card_sub_one
-    {A V : Type*} [Group A] [Finite A] [Group V] [Finite V]
-    [MulDistribMulAction A V]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ v : V, a • v = v → v = 1) :
-    Nat.card A ∣ Nat.card V - 1 := by
-  classical
-  let V0 := {v : V // v ≠ 1}
-  let : MulAction A V0 :=
-    { smul := fun a v => ⟨a • (v : V), by
-        intro h
-        apply v.2
-        have h' := congrArg (fun x : V => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro v
-        apply Subtype.ext
-        change (1 : A) • (v : V) = (v : V)
-        simp
-      mul_smul := by
-        intro a b v
-        apply Subtype.ext
-        change (a * b) • (v : V) = a • (b • (v : V))
-        rw [mul_smul] }
-  have hstab : ∀ v : V0, MulAction.stabilizer A v = ⊥ := by
-    intro v
-    rw [eq_bot_iff]
-    intro a ha
-    have hav : a • v = v := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha1
-    have hane : a ≠ 1 := by
-      intro h
-      apply ha1
-      simp [h]
-    exact v.2 (hfree a hane (v : V) (congrArg Subtype.val hav))
-  have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardV0 : Nat.card V0 = Nat.card V - 1 := by
-    let : Fintype V := Fintype.ofFinite V
-    let : Fintype V0 := Fintype.ofFinite V0
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {v : V // v ≠ 1} = Fintype.card V - 1
-    simp
-  rw [hcardV0, Nat.card_prod] at hcard
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A V0)), by
-    rw [mul_comm]
-    exact hcard⟩
 
 /-- The source-data package for PF `(12.12)` implies the public cyclicity and
 divisibility conclusion for a complement `E`. -/
@@ -135,7 +89,7 @@ public theorem theorem_12_12_source_leaf
     · rw [hEarly.2]
       exact section16MFSubgroup_le hH
     · rw [hLate.2]
-      exact section12_ambientDerivedSubgroup_le
+      exact section15_ambientDerived_le
   have hP0L : P0 ≤ L := hP0Ls.trans hLsL
   have hP0H : P0 ≤ H :=
     (le_inf hP0M hP0L).trans hMLleH
@@ -322,7 +276,7 @@ public theorem theorem_12_12_source_leaf
         simpa [hregularV a ha] using hvfix
       simpa using hvbot
     have hdiv : Nat.card E ∣ p - 1 := by
-      have hdiv' := theorem_12_12_actor_card_dvd_group_card_sub_one hfree
+      have hdiv' := Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
       rw [hVcardPrime] at hdiv'
       exact hdiv'
     have hVcyc : IsCyclic V := isCyclic_of_prime_card hVcardPrime
@@ -368,7 +322,7 @@ public theorem theorem_12_12_source_leaf
     have hVGP1 : VG ≤ P1 := by
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨v, hv, rfl⟩
-      apply section12_mem_omegaOneSubgroup_of_mem_pow_eq_one (p := pp)
+      apply section12_mem_omegaOneSubgroup_of_mem_pow_eq_one_pre (p := pp)
       · exact hTP0 v.property
       · have hvpow : v ^ p = 1 :=
           Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
@@ -487,7 +441,7 @@ public theorem theorem_12_12_source_leaf
         simpa [hregularV a ha] using hvfix
       simpa using hvbot
     have hEdivSq : Nat.card E ∣ p ^ 2 - 1 := by
-      have hdiv := theorem_12_12_actor_card_dvd_group_card_sub_one hfree
+      have hdiv := Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
       change Nat.card E ∣ Nat.card V - 1 at hdiv
       rw [hVcardSq] at hdiv
       exact hdiv
@@ -507,7 +461,7 @@ public theorem theorem_12_12_source_leaf
     have hcharNotDvdE : ¬ ringChar (ZMod p) ∣ Nat.card E := by
       simpa [ZMod.ringChar_zmod_n] using hpNotDvdE
     have hEodd : Odd (Nat.card E) :=
-      odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card E)
+      Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card E)
     have hEcomm : IsMulCommutative E :=
       theorem_2_6_a (F := ZMod p) hEodd hρdim hρinj hcharNotDvdE
     let : IsMulCommutative E := hEcomm
@@ -565,7 +519,7 @@ public theorem theorem_12_12_source_leaf
         Subgroup.eq_of_le_of_card_ge hconjLe (by rw [hconjCard])
       have hyNorm : (y : G) ∈
           Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-        section10_mem_normalizer_of_conjBy_eq (G := G) hconjEq
+        mem_normalizer_of_conjBy_eq_local (G := G) hconjEq
       have hyH : (y : G) ∈ H :=
         hMLleH ⟨hNxM hyNorm, hEleL y.property⟩
       exact hy (Subtype.ext (Subgroup.disjoint_def.mp hdisjHE hyH y.property))

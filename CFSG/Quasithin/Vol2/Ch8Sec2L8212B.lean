@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210B
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210E
 public import CFSG.Quasithin.Vol2.Ch8Sec2Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -33,7 +35,7 @@ theorem autOn_inf_centralizer_82 [hc : IsMulCommutative ↥V] {X : Subgroup G} (
     rw [map_zpow]
     congr 1
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+    rw [F95gens_conjAct_apply,
       Subgroup.mem_centralizer_singleton_iff.mp hg'.2, mul_inv_cancel_right]
   · rintro ⟨⟨g, hgX, rfl⟩, hg⟩
     have hgX' : (g : G) ∈ X := hgX
@@ -42,7 +44,7 @@ theorem autOn_inf_centralizer_82 [hc : IsMulCommutative ↥V] {X : Subgroup G} (
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := (mem_centSub.mp hg) z (Subgroup.mem_zpowers z)
     have h2 := congrArg Subtype.val h1
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h2
+    rw [F95gens_conjAct_apply] at h2
     calc (g : G) * z = g * z * (g : G)⁻¹ * g := by group
       _ = z * g := by rw [h2]
 
@@ -50,7 +52,7 @@ theorem autOn_pCoreOf_82 [Finite G] {X : Subgroup G} (hX : X ≤ Subgroup.normal
     (hXC : IsPGroup 2 ↥(X ⊓ Subgroup.centralizer (V : Set G))) :
     autOn (pCoreOf 2 X) V = pCoreOf 2 (autOn X V) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := finite_mulAut_82 (W := ↥V)
+  have := finite_mulAut_82 (G := ↥V)
   have hQX : pCoreOf 2 X ≤ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X
   apply le_antisymm
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -98,7 +100,7 @@ theorem autOn_pCoreOf_82 [Finite G] {X : Subgroup G} (hX : X ≤ Subgroup.normal
         exact congrArg Subtype.val ha
       have hC : ((n ^ 2 ^ a : ↥(Subgroup.normalizer (V : Set G))) : G) ∈
           X ⊓ Subgroup.centralizer (V : Set G) :=
-        ⟨X.pow_mem hnX _, (conjAct_eq_one_iff_82 _).mp ha'⟩
+        ⟨X.pow_mem hnX _, (a6br_conjAct_eq_one_iff _).mp ha'⟩
       obtain ⟨b, hb⟩ := hXC ⟨_, hC⟩
       refine ⟨a + b, Subtype.ext ?_⟩
       have hb' : ((n : G) ^ 2 ^ a) ^ 2 ^ b = 1 := by

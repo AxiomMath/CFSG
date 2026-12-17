@@ -118,7 +118,7 @@ theorem e8_eight_perx (hD4 : D4TranspositionLayer Tag.E8) (K : Type) [Field K] [
       rw [this, one_mul, mul_one]
     obtain ⟨ψ, hψinj, hψ, -, -, -, -, hψV⟩ := e8_perx_core Fr hFr n g0 hg0C hg0 hperf hp hordW hx c
       hbh' hh rfl (fun α hα => hα.1)
-      (fun α hα => ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩) hfam
+      (fun α hα => ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩) hfam
     refine ⟨ψ, hψinj, hψ, fun b' hb' => ⟨fun V hVn hVs v hv => ?_, fun hα => ?_⟩⟩
     · rw [hker b' hb']
       exact hψV V hVn hVs v hv

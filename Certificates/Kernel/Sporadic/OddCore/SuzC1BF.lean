@@ -285,7 +285,7 @@ theorem scatter_get : ∀ k, (List.foldl (fun b a => b.setIfInBounds labArr[a]! 
           exact Nat.blt_eq.mpr hx
         rw [ite_eq_left e, ite_eq_left hc]
       · have hc : ¬ (Nat.beq (labList.getD k 0) x && Nat.blt x 1782) = true := by
-          rw [beq_false e, Bool.false_and]
+          rw [CFSG.KC.SlpM.chk_beq_false e, Bool.false_and]
           exact Bool.false_ne_true
         rw [ite_eq_right e, ite_eq_right hc]
     · have hb : Nat.blt x 1782 = false := Bool.eq_false_iff.2 fun h => hx (Nat.blt_eq.mp h)
@@ -299,9 +299,6 @@ theorem labInv_get (x : Nat) : labInv[x]! = labK 42 x := by
     rfl
   rw [e]
   exact (scatter_get 42).2 x
-
-theorem unpack_getElem! {n w p i : Nat} (hi : i < n) : (unpack n w p)[i]! = pg w (mask w) p i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem labArr_get {i : Nat} : labArr[i]! = labList.getD i 0 := by
   simp [labArr, List.getD_eq_getElem?_getD]
@@ -317,8 +314,8 @@ theorem resTab_unpack {X R : Nat} {j : Nat} (hj : j < 3)
     have hb := allN_spec kLab i hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hb
     simp only [resTab, Array.getElem_ofFn, Fin.getElem!_fin]
-    rw [← getElem!_pos (unpack 42 6 R) i (by rw [CFSG.KS.PEnum.unpack_size]; exact hi),
-      unpack_getElem! hi, labArr_get, unpack_getElem! hb.1.1, labInv_get]
+    rw [← getElem!_pos (unpack 42 6 R) i (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hi),
+      SporSch.unpack_getT hi, labArr_get, SporSch.unpack_getT hb.1.1, labInv_get]
     exact Nat.eq_of_beq_eq_true (allN_spec h i hi)
 
 theorem all_filter {l : List Nat} {p C : Nat → Bool} :
@@ -328,19 +325,6 @@ theorem all_filter {l : List Nat} {p C : Nat → Bool} :
   | cons a l ih =>
     rw [List.all_cons, List.filter_cons, ih]
     cases p a <;> simp
-
-theorem all_congr' {l : List Nat} {p q : Nat → Bool} (h : ∀ k ∈ l, p k = q k) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun k hk => h k (List.mem_cons_of_mem _ hk)]
-
-theorem allBelow_of {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) : allBelow m f = true := by
-  unfold allBelow
-  rw [List.all_eq_true]
-  exact fun i hi => h i (List.mem_range.1 hi)
 
 theorem resCheck_true : resCheck = true := by
   have hres := kRes
@@ -372,10 +356,10 @@ theorem resCheck_true : resCheck = true := by
     exact h
   unfold resCheck
   simp only [Bool.and_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨rfl, allBelow_of fun i hi => ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨rfl, CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · have hb := allN_spec kLab i hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hb
-    rw [labArr_get, pw0.1, unpack_getElem! hb.1.1, labInv_get]
+    rw [labArr_get, pw0.1, SporSch.unpack_getT hb.1.1, labInv_get]
     simpa only [Bool.and_eq_true, decide_eq_true_eq] using hb
   · unfold allBelow
     rw [all_filter, hfix]
@@ -385,7 +369,7 @@ theorem resCheck_true : resCheck = true := by
     quickRfl
   · rw [beqQ q1 (wordQ qS _ fun k hk => by rw [hS]; exact hlet.1.1.2 k hk)]
     quickRfl
-  · refine allBelow_of fun k hk => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
     rw [beqQ (qS k (by rw [hS]; exact hk))
       (wordQ q2g _ fun j hj => by
         have h := allN_spec hlet.2 k hk

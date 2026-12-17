@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Tab
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Final
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec710Mod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7EndM
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -17,13 +18,9 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem z4pow4_coord (x : Multiplicative (ZMod 4)) : x ^ 4 = 1 := by
-  revert x
-  decide
-
 theorem z4Pow4_pow_four (u : Z4Pow4) : u ^ 4 = 1 := by
   funext i
-  exact z4pow4_coord (u i)
+  exact z4_pow_four (u i)
 
 theorem sec711_exp_of_equiv {U : Subgroup G} (e : ↥U ≃* Z4Pow4) : ∀ x ∈ U, x ^ 4 = 1 := by
   intro x hx

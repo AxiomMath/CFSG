@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeTwoTorus
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 import CFSG.LieType.Chevalley.OddDiagramFixedAmbientCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -59,7 +61,7 @@ theorem frameProd_inv_conj_rho {τ : Tag} {d : ℕ} (F : OrthFrame τ d) (i : Fi
     rw [frameProd,
       show (fun j : Fin (d + 1) => rho L F j A) = fun j => f j * g j from
         funext fun j => (hfg j).symm]
-    exact list_prod_ofFn_mul_of_ne f g hcomm
+    exact ofFn_prod_mul_eq f g hcomm
   have hf : (List.ofFn f).prod = rho L F i A := by
     rw [list_prod_ofFn_eq_of_ne_one f i fun j hj => by simp [f, hj]]
     simp [f]
@@ -106,15 +108,15 @@ theorem coe_frameProd_nSL_one :
     canonicalRep (coxeterSystem .E6) L (rootReflection (bE6 3))].prod =
       canonicalRep (coxeterSystem .E6) L wE6Two
   simp only [List.prod_cons, List.prod_nil, mul_one]
-  rw [wE6Two, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+  rw [wE6Two, KG87B.canonicalRep_mul_two,
+    KG87B.canonicalRep_mul_two,
+    KG87B.canonicalRep_mul_two]
   simp only [mul_assoc]
 
 theorem units_map_frameProd {τ : Tag} {d : ℕ} (σ : L →+* L) (F : OrthFrame τ d) (A : SL2 L) :
     Units.map (entrywiseHom σ) ((frameProd L F A : adjointGroup τ L) : ModGL τ L) =
       ((frameProd L F (Matrix.SpecialLinearGroup.map σ A) : adjointGroup τ L) : ModGL τ L) := by
-  rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self, ← coe_adjointMap,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← coe_adjointMap,
     adjointMap_frameProd]
 
 theorem units_map_frameProd_langP {x : L} (hx : x ^ 2 + x + 1 = 0) (σ : L →+* L)

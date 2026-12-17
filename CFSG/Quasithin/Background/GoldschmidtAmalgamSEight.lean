@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSVertex
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,11 +14,11 @@ theorem natCard_modEq_fixedPoints {α : Type*} [Finite α] (σ : Perm α) (p : �
   classical
   have : Fintype α := Fintype.ofFinite α
   have hσ : σ ^ p ^ 1 = 1 := by rwa [pow_one]
-  have key := Equiv.Perm.card_compl_support_modEq hσ
-  have h2 : Nat.card {a // σ a = a} = ((Equiv.Perm.support σ)ᶜ).card := by
+  have key := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have h2 : Nat.card {a // σ a = a} = ((Equiv.Perm.supportFinset σ)ᶜ).card := by
     rw [Nat.card_eq_fintype_card, ← Fintype.card_coe]
     exact Fintype.card_congr (Equiv.subtypeEquivRight (fun a => by
-      simp [Equiv.Perm.mem_support]))
+      simp [Equiv.Perm.mem_supportFinset_iff]))
   rw [h2, Nat.card_eq_fintype_card]
   exact key.symm
 
@@ -92,7 +93,7 @@ theorem exists_fixed_elem [Finite Q] (hQ : Nat.card Q = 8) (x : X) (hx : x ^ 3 =
   · exact Or.inl hq1
   · right
     have hqm : (⟨q, hq⟩ : Q) ∈ fixedSub Q x := (mem_fixedSub Q).2 hfix
-    have := eq_of_card_le_two (G := fixedSub Q x) (by rw [hC]) (a := ⟨⟨q, hq⟩, hqm⟩) (b := c)
+    have := eq_of_ne_one_of_card_le_two (E := fixedSub Q x) (by rw [hC]) (a := ⟨⟨q, hq⟩, hqm⟩) (b := c)
       (fun h => hq1 (congrArg (fun y : fixedSub Q x => ((y : Q) : X)) h))
       hc1
     exact congrArg (fun y : fixedSub Q x => ((y : Q) : X)) this

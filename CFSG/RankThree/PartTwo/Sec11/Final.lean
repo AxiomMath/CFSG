@@ -135,14 +135,6 @@ theorem false_of_inverts {P : Subgroup G} {a u : G} (ha1 : a ≠ 1) (ha3 : a ^ 3
   rw [ha3, h2, one_mul] at this
   exact this.symm
 
-theorem map_conj_map_conj (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem subset_mul_normalizer_of_transitive [Finite G] {P D : Subgroup G} {c d : G}
     (hND : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (D : Set G))
     (hNd : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G))
@@ -164,7 +156,7 @@ theorem subset_mul_normalizer_of_transitive [Finite G] {P D : Subgroup G} {c d :
     apply hcd
     have hyd : y⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) := inv_mem (hNd hy)
     have e1 : F.map (MulAut.conj y⁻¹).toMonoidHom = Subgroup.zpowers c := by
-      rw [hF, map_conj_map_conj, inv_mul_cancel, map_one]
+      rw [hF, Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
       ext x
       simp
     rw [← e1, h]
@@ -182,13 +174,13 @@ theorem subset_mul_normalizer_of_transitive [Finite G] {P D : Subgroup G} {c d :
   refine ⟨p, hp, p⁻¹ * y, ⟨?_, (Subgroup.normalizer (P : Set G)).mul_mem (inv_mem hpN) hy⟩,
     by group⟩
   have h1 : (Subgroup.zpowers c).map (MulAut.conj (p⁻¹ * y)).toMonoidHom = Subgroup.zpowers c := by
-    rw [← map_conj_map_conj, ← hF, hpF, map_conj_map_conj, inv_mul_cancel, map_one]
+    rw [← Subgroup.map_conj_map_conj, ← hF, hpF, Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
     ext x
     simp
   have h2 : (Subgroup.zpowers c).map (MulAut.conj (p⁻¹ * y)⁻¹).toMonoidHom =
       Subgroup.zpowers c := by
     conv_lhs => rw [← h1]
-    rw [map_conj_map_conj, inv_mul_cancel, map_one]
+    rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
     ext x
     simp
   exact Sec12.mem_normalizer_of_map_conj_eq h1 h2
@@ -369,3 +361,24 @@ theorem sec11Never_of (hex : Sec11DataExists) (h1128 : Item1128) (h1132 : Item11
   exact false_of_inverts hf.a_ne_one (hf.mem_partTwoF.1.2 a' hf.a_mem) haP hau hinv habel
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.Item1121Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G} {Y : Subgroup G} {d : G} {x : G} {s : G} {r : G} {g : G}
+
+public theorem exists_mul_zpow_of_mem_P (h : Sec11Data G A c L a R Y d x s r g) {y : G}
+    (hy : y ∈ sec11P R g) : ∃ u ∈ R, ∃ k : ℤ, y = u * g ^ k := by
+  have hle : Subgroup.zpowers g ≤ Subgroup.normalizer (R : Set G) :=
+    Subgroup.zpowers_le.mpr h.g_mem_normalizer
+  have hy' : y ∈ ((R ⊔ Subgroup.zpowers g : Subgroup G) : Set G) := hy
+  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hle] at hy'
+  obtain ⟨u, hu, w, hw, rfl⟩ := Set.mem_mul.mp hy'
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
+  exact ⟨u, hu, k, rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec11.Item1121Proof

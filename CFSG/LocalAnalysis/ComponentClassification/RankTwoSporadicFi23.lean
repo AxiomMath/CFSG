@@ -18,7 +18,7 @@ theorem factorization_two_eq {c k m : ℕ} (hk : 2 ^ k ∣ c) (hc : c ∣ 2 ^ k 
   have hc' : c' ∣ m := (Nat.mul_dvd_mul_iff_left (by positivity)).mp hc
   have ho : Odd c' := hm.of_dvd_nat hc'
   have hc0 : c' ≠ 0 := by rintro rfl; exact absurd ho (by decide)
-  rw [Nat.factorization_mul (by positivity) hc0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hc0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr h)), add_zero]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1565L16
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -80,25 +81,6 @@ theorem exists_entry_of_sq_zero {K : Type} [Field K] {N N' : Matrix (Fin 2) (Fin
   have h4 : X k l * u i = 0 := by rw [h1, h3, zero_mul]
   simpa using (mul_eq_zero.mp h4).resolve_right hi
 
-theorem sub_one_mul_self_eq_zero {K : Type} [Field K] [CharP K 2]
-    {G : Matrix (Fin 2) (Fin 2) K} (h : G * G = 1) : (G - 1) * (G - 1) = 0 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have e00 : G 0 0 * G 0 0 + G 0 1 * G 1 0 = 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun h 0) 0
-  have e01 : G 0 0 * G 0 1 + G 0 1 * G 1 1 = 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun h 0) 1
-  have e10 : G 1 0 * G 0 0 + G 1 1 * G 1 0 = 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun h 1) 0
-  have e11 : G 1 0 * G 0 1 + G 1 1 * G 1 1 = 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun h 1) 1
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.sub_apply, Matrix.one_apply]
-  · linear_combination e00 + (1 - G 0 0) * h2
-  · linear_combination e01 - (G 0 1) * h2
-  · linear_combination e10 - (G 1 0) * h2
-  · linear_combination e11 + (1 - G 1 1) * h2
-
 end Matrices
 
 section SL2
@@ -126,10 +108,6 @@ theorem statedSL2_eq_one_of_central {K : Type} [Field K] [CharP K 2] {g : ↥(St
     rw [← hrA, hr1]
     simp
   simpa using congrArg e h1
-
-theorem matrix_ne_one {K : Type} [Field K] {g : ↥(StatedSL 2 K)} (h : g ≠ 1) :
-    ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) ≠ 1 :=
-  fun h1 => h (Subtype.ext (Units.ext h1))
 
 theorem matrix_pow_eq_one {K : Type} [Field K] {g : ↥(StatedSL 2 K)} {m : ℕ} (h : g ^ m = 1) :
     ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) ^ m = 1 := by
@@ -192,7 +170,7 @@ theorem factorR2_le_of_sup [CharP K 2] {Mp L L' : Subgroup (MulAut W)} {π : Ten
   obtain ⟨h, rfl⟩ := mem_factorR2.mp hy
   have hmem : ((π (1, h) : ↥Mp) : MulAut W) ∈ L ⊔ L' := hMp ▸ (π (1, h)).2
   obtain ⟨f, hf, a, ha, hfa⟩ :=
-    (B19Aux.mem_sup_iff_of_le_normalizer (InternalSec.le_normalizer_of_commute hcomm)).1 hmem
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)).1 hmem
   obtain ⟨k, rfl⟩ := mem_factorL2.mp (hL ▸ hf)
   obtain ⟨h', rfl⟩ := mem_factorR2.mp (hL' ha)
   have h1 : π (1, h) = π (k, 1) * π (1, h') := by
@@ -241,9 +219,9 @@ theorem card_fixV_pair_le [Finite K] [CharP K 2] {Mp : Subgroup (MulAut W)}
       Subgroup.zpowers ((π (1, h) : ↥Mp) : MulAut W))) ≤ Nat.card K := by
   obtain ⟨i, j, hij⟩ := exists_entry_of_sq_zero
     (sub_ne_zero.mpr (matrix_ne_one hg1))
-    (sub_one_mul_self_eq_zero (by simpa [sq] using matrix_pow_eq_one hg2))
+    (sub_one_mul_self (by simpa [sq] using matrix_pow_eq_one hg2))
     (sub_ne_zero.mpr (matrix_ne_one hh1))
-    (sub_one_mul_self_eq_zero (by simpa [sq] using matrix_pow_eq_one hh2))
+    (sub_one_mul_self (by simpa [sq] using matrix_pow_eq_one hh2))
   have hfix : ∀ w ∈ fixV (Subgroup.zpowers ((π (g, 1) : ↥Mp) : MulAut W) ⊔
       Subgroup.zpowers ((π (1, h) : ↥Mp) : MulAut W)),
       (((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) - 1) * Multiplicative.toAdd (β w) = 0 ∧
@@ -338,7 +316,7 @@ theorem fixV_eq_bot_of_factorL2 [CharP K 2] {Mp L L' : Subgroup (MulAut W)}
       rw [Subgroup.coe_pow, hg]
       exact pow_orderOf_eq_one b₀
     simpa using congrArg Prod.fst hgr'
-  have hdet := CFSG.Quasithin.Vol2.Ch10.SecA.det_eq_one_of_mem_statedSL g.2
+  have hdet := Open.StatedAPI.det_of_mem_statedSL g.2
   have hy : ((π (1, g) : ↥Mp) : MulAut W) ∈ L' := hRL' (mem_factorR2.mpr ⟨g, rfl⟩)
   refine (Subgroup.eq_bot_iff_forall _).mpr fun c hc => ?_
   have h3 := sub_one_mul_transpose_eq_zero_of_fix_right hd g (hc _ hy)

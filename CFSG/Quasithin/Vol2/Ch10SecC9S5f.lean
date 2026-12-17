@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.A3Structure318
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.Quasithin.Vol2.Ch10SecCFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Foundations.Basic_3
 
 public section
 
@@ -14,36 +16,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC
 
 open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique CFSG.Quasithin
 open scoped commutatorElement
-
-theorem isQuasisimple_alt7 : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 7)) := by
-  have := alternatingGroup.isSimpleGroup (α := Fin 7) (by simp)
-  have ha : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 2 ∈ alternatingGroup (Fin 7) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide
-  have hb : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 3 ∈ alternatingGroup (Fin 7) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide
-  set a : ↥(alternatingGroup (Fin 7)) := ⟨_, ha⟩
-  set b : ↥(alternatingGroup (Fin 7)) := ⟨_, hb⟩
-  have hab : a * b ≠ b * a := by
-    intro h
-    have h1 : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 2 * (Equiv.swap 0 1 * Equiv.swap 0 3) =
-        Equiv.swap 0 1 * Equiv.swap 0 3 * (Equiv.swap 0 1 * Equiv.swap 0 2) :=
-      congrArg Subtype.val h
-    revert h1
-    decide
-  have hperf : Group.IsPerfect ↥(alternatingGroup (Fin 7)) := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥(alternatingGroup (Fin 7)))
-      with h | h
-    · exfalso
-      have : ⁅a, b⁆ ∈ commutator ↥(alternatingGroup (Fin 7)) :=
-        Subgroup.commutator_mem_commutator trivial trivial
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact hab this
-    · exact ⟨h⟩
-  let e : ↥(alternatingGroup (Fin 7)) ⧸ Subgroup.center ↥(alternatingGroup (Fin 7)) ≃*
-      ↥(alternatingGroup (Fin 7)) :=
-    (QuotientGroup.quotientMulEquivOfEq center_alt7).trans QuotientGroup.quotientBot
-  refine ⟨hperf, MulEquiv.isSimpleGroup e, e.symm a, e.symm b, fun h => hab ?_⟩
-  simpa using congrArg e h
 
 theorem three_dvd_card_alt7 : 3 ∣ Nat.card ↥(alternatingGroup (Fin 7)) := by
   have ha : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 2 ∈ alternatingGroup (Fin 7) := by
@@ -71,12 +43,12 @@ theorem mem_J_of_orderOf_three (h38 : QuasithinUnique.Vol2Native.A38ForSQTKCat)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
   have hS : SQTKGroup ↥(Subgroup.centralizer ({w} : Set G)) :=
-    InternalSec.sqtkGroup_of_localSQTK hK (pCoreOf_centralizer_ne_bot c.w_ne_one c.w_sq)
+    InternalSec.sqtkGroup_of_localSQTK hK (H13.kzPCoreCentralizerNeBot_kz3 c.w_ne_one c.w_sq)
   have hSQ := SQTKHyp.of_sqtkGroup _ hS
   have hJc := subgroupOf_mem_cComp c.mem
   obtain ⟨e₀⟩ := Ch11.SecA.quotPCore_subgroupOf_equiv (L := J) c.J_le
   set e := e₀.trans eJ with he
-  have hQ := CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm isQuasisimple_alt7
+  have hQ := CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm EmptyFaithfulMultiple.F618Comp.isQuasisimple_alternating_seven
   have hrank : 1 < CFSG.Open.pRank 3 (J.subgroupOf (Subgroup.centralizer ({w} : Set G))) := by
     rw [Ch11.SecA.pRank_subgroupOf_eq c.J_le Nat.prime_three (by norm_num),
       CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) eJ]

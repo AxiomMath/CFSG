@@ -18,6 +18,8 @@ import CFSG.Certificates.Kernel.Fi22Snd.RowsM
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.NativeRefine
 public import CFSG.Sporadic.Co2Rank3.Wales
+import CFSG.Certificates.Kernel.Co2R3KSnd.Lists
+import CFSG.Certificates.Kernel.Co2R3KSnd.Rec
 
 public section
 
@@ -29,9 +31,6 @@ open CFSG.KC.Enum CFSG.KC.N3153 CFSG.KC.Co2R3 CFSG.KD.Co2R3 CFSG.KS.Raw CFSG.KC.
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Sporadic.Co2Cert CFSG.Sporadic.Co2Rank3 CFSG.Sporadic.Co2Rank3.Native
 open CFSG.Sporadic.FischerOddCore.Native CertificateChecks.KernelSpor
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem of_blocks {f : Nat → Bool}
     (h : ∀ s < 36, allBlk (Nat.mul 64 s) (fun x => bIf(Nat.blt x 2300, f x, true)) 64 = true) :
@@ -59,15 +58,9 @@ theorem strong_eq {j : Nat} (hj : j < 11) : co2StrongArrs[j]! = unpack 2300 12 (
   rw [pk_strong j hj]
   exact Co2A.binds.2.2.2.2.1 j hj
 
-theorem strong_size : co2StrongArrs.size = 11 := Co2A.binds.2.2.2.1
-
 theorem orig_get {k : Nat} (hk : k < 2) : co2OrigArrs[k]! = unpack 2300 12 (PK k) := by
   rw [pk_strong k (by omega)]
   exact Co2Order.a_eq k hk
-
-theorem orig_size : co2OrigArrs.size = 2 := by
-  rw [Co2Order.orig_eq, Array.size_extract, strong_size]
-  rfl
 
 theorem hw : szOK 2300 12 = true := by decide +kernel
 
@@ -86,7 +79,7 @@ theorem imgs : ∀ k < 2, ∀ x < 2300, imgOK 2300 891 (PK k) R M x = true := by
 
 theorem inv_eq {h : Nat} (hh : h < 11) :
     (rawInvs 2300 co2StrongArrs)[h]! = unpack 2300 12 (CFSG.KS.pinvS 2300 12 (CFSG.KS.mask 12) (PK h)) := by
-  rw [CFSG.Monster.B.Mathieu.rawInvs_get _ (by rw [strong_size]; exact hh), strong_eq hh]
+  rw [CFSG.Monster.B.Mathieu.rawInvs_get _ (by rw [CFSG.Sporadic.Co2Cert.co2StrongArrs_size]; exact hh), strong_eq hh]
   exact invCand_PP (CFSG.KC.Misc.ArrEnum.pp_of_permB hw (permS h hh))
 
 theorem stabGens_get {k : Nat} (hk : k < 3) :
@@ -96,7 +89,7 @@ theorem stabGens_get {k : Nat} (hk : k < 3) :
   have hl : lettersOK 11 ((stabWords ()).getD k []) = true := by
     interval_cases k <;> decide
   rw [CFSG.KC.Misc.ArrEnum.wordA_eq hw (fun h hh => strong_eq hh) (fun h hh => inv_eq hh) permS
-    (fun h hh => CFSG.KC.Misc.ArrEnum.permB_pinvS hw (permS h hh)) _ hl]
+    (fun h hh => CFSG.KC.Wit3.permB_inv hw (permS h hh)) _ hl]
   congr 1
   exact Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec words k hk)
 
@@ -121,11 +114,6 @@ theorem lev2_get : ∀ k < 8, lev2Gens[k]! = unpack 2300 12 (G2 k) := by
 theorem stab_get : ∀ _k < 3, CFSG.Sporadic.Co2Rank3.stabGens[_k]! = unpack 2300 12 (G1 _k) :=
   fun _k hk => stabGens_get hk
 
-theorem allLt_eq_all (n : Nat) (p : Nat → Bool) : allLt n p = (List.range n).all p := by
-  apply Bool.eq_iff_iff.2
-  rw [allLt_iff, List.all_eq_true]
-  simp [List.mem_range]
-
 theorem fix_eq {i j : Nat} (hi : i ≤ 6) (hj : j < 11) :
     fixesFirst co2BaseArr co2StrongArrs[j]! i = (List.range i).all (fun k =>
       (if pg 12 (CFSG.KS.mask 12) Co2A.BP k < 2300 then pg 12 (CFSG.KS.mask 12) (PK j) (pg 12 (CFSG.KS.mask 12) Co2A.BP k)
@@ -135,14 +123,14 @@ theorem fix_eq {i j : Nat} (hi : i ≤ 6) (hj : j < 11) :
   apply Bool.eq_iff_iff.2
   simp only [List.all_eq_true, List.mem_range]
   refine forall₂_congr fun k hk => ?_
-  rw [Co2A.binds.2.2.2.2.2.2 k (by omega), unpack_getElem!]
+  rw [Co2A.binds.2.2.2.2.2.2 k (by omega), CFSG.KS.WordF.getElem!_unpack]
 
 theorem lev_eq {i : Nat} (hi : i ≤ 6) : levelIdx co2StrongArrs co2BaseArr i =
     (List.range 11).filter (fun j => (List.range i).all (fun k =>
       (if pg 12 (CFSG.KS.mask 12) Co2A.BP k < 2300 then pg 12 (CFSG.KS.mask 12) (PK j) (pg 12 (CFSG.KS.mask 12) Co2A.BP k)
         else 0) == pg 12 (CFSG.KS.mask 12) Co2A.BP k)) := by
   unfold levelIdx
-  rw [strong_size]
+  rw [CFSG.Sporadic.Co2Cert.co2StrongArrs_size]
   exact List.filter_congr fun j hj => fix_eq hi (List.mem_range.1 hj)
 
 theorem lev1 : (levelIdx co2StrongArrs co2BaseArr 1 == level1Idx) = true := by
@@ -162,7 +150,7 @@ theorem root_eq : co2DeltaList = decodeRow 891 (R 0) := by decide +kernel
 theorem graph : adjSearch 2300 co2OrigArrs co2DeltaList = rowsArr 2300 891 R ∧
     adjOK 2300 co2OrigArrs (rowsArr 2300 891 R) co2DeltaList = true :=
   graph_sound (ng := 2) (G := PK) (T := T) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    orig_size (fun k hk => orig_get hk) rows imgs (CFSG.KC.Pack.allN_spec tree)
+    CFSG.Sporadic.Co2Cert.co2OrigArrs_size (fun k hk => orig_get hk) rows imgs (CFSG.KC.Pack.allN_spec tree)
     (CFSG.KC.Pack.allN_spec sym0) root_eq
 
 theorem nbr_eq : co2Nbr = rowsArr 2300 891 R := graph.1
@@ -206,7 +194,7 @@ theorem p01_eq : p01Rec = (unpack 2300 12 (PK 27), unpack 2300 12 (PK 28),
 
 theorem lab_get {L x v : Nat} (hx : x < 2300) (h : Nat.beq (at12 L x) v = true) :
     (unpack 2300 12 L)[x]! = v := by
-  rw [unpack_getElem!, ite_eq_left hx]
+  rw [CFSG.KS.WordF.getElem!_unpack, ite_eq_left hx]
   exact Nat.eq_of_beq_eq_true h
 
 theorem l0_eq : p0Rec.1 = unpack 2300 12 (PK 15) := by rw [p0_eq]
@@ -230,15 +218,15 @@ theorem stabFix : CFSG.Sporadic.Co2Rank3.stabGens.all (fun g => g[0]! == 0 && g[
 
 theorem recP0 : recOK lev1Gens p0Rec p0Roots = true := by
   rw [p0_eq]
-  exact rec_sound lev1_size lev1_get rec0
+  exact Snd.recOK_of_recK lev1_size lev1_get rec0
 
 theorem recStab : recOK CFSG.Sporadic.Co2Rank3.stabGens stabRec stabRoots = true := by
   rw [stab_eq]
-  exact rec_sound stabGens_size stab_get rec1
+  exact Snd.recOK_of_recK stabGens_size stab_get rec1
 
 theorem recP01 : recOK lev2Gens p01Rec p01Roots = true := by
   rw [p01_eq]
-  exact rec_sound lev2_size lev2_get rec2
+  exact Snd.recOK_of_recK lev2_size lev2_get rec2
 
 theorem l0_36 : (p0Rec.1[36]! == 3) = true := by
   rw [l0_eq, lab_get (by norm_num) (by quickRfl : Nat.beq (at12 (PK 15) 36) 3 = true)]
@@ -262,22 +250,22 @@ theorem l0_8 : (p0Rec.1[8]! == 1) = true := by
 
 theorem llDelta : listLabelOK 2300 co2DeltaList p0Rec.1 [3] = true := by
   rw [l0_eq, delta_eq]
-  exact listLabel_sound (rows 0 (by norm_num)) (by norm_num) ll0
+  exact Snd.listLabelOK_of_llK (rows 0 (by norm_num)) (by norm_num) ll0
 
 theorem llNbr3 : listLabelOK 2300 co2Nbr[3]! stabRec.1 [0, 36, 4, 2] = true := by
   rw [lb_eq, nbr_eq]
-  exact listLabel_sound (rows 3 (by norm_num)) (by norm_num) ll3
+  exact Snd.listLabelOK_of_llK (rows 3 (by norm_num)) (by norm_num) ll3
 
 theorem llNbr1 : listLabelOK 2300 co2Nbr[1]! p01Rec.1 [4, 2] = true := by
   rw [lc_eq, nbr_eq]
-  exact listLabel_sound (rows 1 (by norm_num)) (by norm_num) ll1
+  exact Snd.listLabelOK_of_llK (rows 1 (by norm_num)) (by norm_num) ll1
 
 theorem colLab :
     colourLabelOK 2300 (colourT 2300 co2Nbr (idA 2300) (refineBase.take 2) 3) stabRec.1
       [0, 1, 2, 3, 4, 5, 36] = true := by
   rw [lb_eq]
   have h := clab
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   exact colourLabel_sound (d := 891) (R := R) (M := M) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) nbr_eq rows symm id_eq (by decide) h
 
@@ -287,19 +275,19 @@ theorem bounds :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) nbr_eq rows symm id_eq (by decide)
     (by decide) (fun s hs => ?_) ?_
   · have h := Cell.all s hs
-    rw [cellB, strictB_eq] at h
+    rw [cellB, CFSG.KS.PF.strictB_eqP] at h
     exact h
   · have h := inj
-    rw [strictB_eq] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     exact h
 
 theorem common3 : (commonCount co2Nbr[0]! co2Nbr[3]! == 378) = true := by
-  rw [nbr_eq, common_sound (rows 0 (by norm_num)) (rows 3 (by norm_num)) (by norm_num)
+  rw [nbr_eq, Snd.commonCount_of_ccK (rows 0 (by norm_num)) (rows 3 (by norm_num)) (by norm_num)
     (by norm_num) cc3]
   rfl
 
 theorem common1 : (commonCount co2Nbr[0]! co2Nbr[1]! == 324) = true := by
-  rw [nbr_eq, common_sound (rows 0 (by norm_num)) (rows 1 (by norm_num)) (by norm_num)
+  rw [nbr_eq, Snd.commonCount_of_ccK (rows 0 (by norm_num)) (rows 1 (by norm_num)) (by norm_num)
     (by norm_num) cc1]
   rfl
 

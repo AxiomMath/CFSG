@@ -65,6 +65,7 @@ public import CFSG.RankThree.PartOne.KE.PlaneToral
 public import CFSG.RankThree.PartOne.KE6.Phi6Decomp
 public import CFSG.RankThree.PartOne.KE6.Phi6Excl
 public import CFSG.RankThree.PartOne.KF4.KernelTools
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -77,12 +78,6 @@ open scoped Matrix
 
 namespace E6Nonsplit
 
-theorem exists_card_eq_two_pow {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hf⟩ := FiniteField.card K 2
-  exact ⟨f, f.pos, by rw [Nat.card_eq_fintype_card, hf]⟩
-
 section Rows
 
 
@@ -92,7 +87,7 @@ theorem dvd_card_of_isComponentOf_E6_ad_of_phiThree {K : Type} [Field K] [Finite
     (hx : orderOf x = p) {X : Subgroup ↥(adjointGroup .E6 K)}
     (hX : IsComponentOf X (Subgroup.centralizer ({x} : Set ↥(adjointGroup .E6 K)))) :
     p ∣ Nat.card X := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hpq : (p : ℤ) ∣ (Nat.card K : ℤ) ^ 2 + (Nat.card K : ℤ) + 1 := by
@@ -106,7 +101,7 @@ theorem dvd_card_of_isComponentOf_E6_ad_of_phiSix {K : Type} [Field K] [Finite K
     (hx : orderOf x = p) {X : Subgroup ↥(adjointGroup .E6 K)}
     (hX : IsComponentOf X (Subgroup.centralizer ({x} : Set ↥(adjointGroup .E6 K)))) :
     p ∣ Nat.card X := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hpq : (p : ℤ) ∣ (Nat.card K : ℤ) ^ 2 - (Nat.card K : ℤ) + 1 := by
@@ -120,7 +115,7 @@ theorem dvd_card_of_isComponentOf_E6_ad_of_phiFour {K : Type} [Field K] [Finite 
     (hx : orderOf x = p) {X : Subgroup ↥(adjointGroup .E6 K)}
     (hX : IsComponentOf X (Subgroup.centralizer ({x} : Set ↥(adjointGroup .E6 K)))) :
     p ∣ Nat.card X := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hpq : (p : ℤ) ∣ (Nat.card K : ℤ) ^ 2 + 1 := by

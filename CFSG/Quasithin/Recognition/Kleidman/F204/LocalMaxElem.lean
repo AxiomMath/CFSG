@@ -41,14 +41,14 @@ omit [Finite G] in
 theorem conjSub_mem_MaxElem {Q : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G))
     {A : Subgroup G} (hA : A ∈ MaxElem Q) : conjSub g A ∈ MaxElem Q := by
   obtain ⟨hAQ, hAe, hAmax⟩ := hA
-  have hgQ : conjSub g Q = Q := conjSub_eq_of_mem_normalizer hg
-  have hgiQ : conjSub g⁻¹ Q = Q := conjSub_eq_of_mem_normalizer (inv_mem hg)
+  have hgQ : conjSub g Q = Q := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hg
+  have hgiQ : conjSub g⁻¹ Q = Q := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem hg)
   refine ⟨?_, isElemAbelian_conjSub hAe g, fun B hB hBe => ?_⟩
   · rw [← hgQ]; exact conjSub_mono g hAQ
   · have h1 : conjSub g⁻¹ B ≤ Q := by rw [← hgiQ]; exact conjSub_mono g⁻¹ hB
     have h2 := hAmax _ h1 (isElemAbelian_conjSub hBe g⁻¹)
-    rw [card_conjSub] at h2
-    rw [card_conjSub]; exact h2
+    rw [Loc442Q.card_conjSub_eq] at h2
+    rw [Loc442Q.card_conjSub_eq]; exact h2
 
 omit [Finite G] in
 theorem iSup_MaxElem_normalized (Q : Subgroup G) :
@@ -63,7 +63,7 @@ theorem iSup_MaxElem_normalized (Q : Subgroup G) :
       intro y hy
       have : conjSub g A ≤ (⨆ A ∈ MaxElem Q, A : Subgroup G) :=
         le_iSup₂_of_le (conjSub g A) (conjSub_mem_MaxElem hg hA) le_rfl
-      exact this (mem_conjSub_of_mem' hy)
+      exact this (Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hy)
     exact hle hx
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
@@ -74,17 +74,9 @@ theorem iSup_MaxElem_normalized (Q : Subgroup G) :
     have := key g⁻¹ (inv_mem hg) _ hx
     simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem isElemAbelian_bot : IsElemAbelian 2 (⊥ : Subgroup G) :=
-  ⟨⟨⟨fun x y => by
-      apply Subtype.ext
-      have hx : (x : G) = 1 := Subgroup.mem_bot.mp x.2
-      have hy : (y : G) = 1 := Subgroup.mem_bot.mp y.2
-      simp [hx, hy]⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx]; simp⟩
-
 theorem MaxElem_nonempty (Q : Subgroup G) : ∃ A, A ∈ MaxElem Q := by
   have hne : ({A : Subgroup G | A ≤ Q ∧ IsElemAbelian 2 A} : Set (Subgroup G)).Nonempty :=
-    ⟨⊥, bot_le, isElemAbelian_bot⟩
+    ⟨⊥, bot_le, LocalAnalysis.RankThreeTheoremC.Generic49U3.case1_isElemAbelian_bot⟩
   obtain ⟨A, ⟨hAQ, hAe⟩, hA⟩ := Set.exists_max_image
     ({A : Subgroup G | A ≤ Q ∧ IsElemAbelian 2 A} : Set (Subgroup G)) (fun A => Nat.card A)
     (Set.toFinite _) hne

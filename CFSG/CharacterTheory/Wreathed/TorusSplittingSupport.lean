@@ -24,16 +24,11 @@ theorem ambientOddCore_conj_mem (H : Subgroup G) {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) {k : G} (hk : k ∈ ambientOddCore H) :
     g * k * g⁻¹ ∈ ambientOddCore H := by
   obtain ⟨k', hk', rfl⟩ := hk
-  have hmap := CFSG.Wreathed.ReducedInvolution.oddCore_map_mulEquiv (normalizerConj H hg)
+  have hmap := ComponentClassification.AschbacherTheorem3.map_oddCore_equiv (normalizerConj H hg)
   have h : normalizerConj H hg k' ∈ CFSG.oddCore H := by
     rw [← hmap]
     exact Subgroup.mem_map_of_mem _ hk'
   exact ⟨_, h, rfl⟩
-
-theorem map_commutator_of_surjective {P Q : Type*} [Group P] [Group Q] (f : P →* Q)
-    (hf : Function.Surjective f) : (commutator P).map f = commutator Q := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective f hf]
 
 theorem centralizes_derived_iff {K A B : Subgroup G} [(A.subgroupOf K).Normal] {P : Type*}
     [Group P] (ζ : K ⧸ A.subgroupOf K ≃* P) (Z : Subgroup P)
@@ -41,11 +36,11 @@ theorem centralizes_derived_iff {K A B : Subgroup G} [(A.subgroupOf K).Normal] {
     (hB : ∀ k : K, (k : G) ∈ B ↔ ζ (QuotientGroup.mk k) ∈ Z) :
     ∀ k ∈ K, (∀ x ∈ ⁅K, K⁆, k * x * k⁻¹ * x⁻¹ ∈ A) ↔ k ∈ B := by
   intro k hk
-  have hcomm := map_commutator_of_surjective ζ.toMonoidHom ζ.surjective
-  have hcommK := map_commutator_of_surjective (QuotientGroup.mk' (A.subgroupOf K))
+  have hcomm := map_commutator_top ζ.toMonoidHom ζ.surjective
+  have hcommK := map_commutator_top (QuotientGroup.mk' (A.subgroupOf K))
     (QuotientGroup.mk'_surjective _)
   have hK' : (commutator K).map K.subtype = ⁅K, K⁆ :=
-    CFSG.Wreathed.CompatibleFamilies.map_commutator_subtype K
+    Subgroup.map_subtype_commutator K
   have hq : ∀ x : K, (k * (x : G) * k⁻¹ * (x : G)⁻¹ ∈ A ↔
       (QuotientGroup.mk ⟨k, hk⟩ : K ⧸ A.subgroupOf K) * QuotientGroup.mk x =
         QuotientGroup.mk x * QuotientGroup.mk ⟨k, hk⟩) := by

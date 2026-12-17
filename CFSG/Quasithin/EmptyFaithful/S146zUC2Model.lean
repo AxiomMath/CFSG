@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zUC2Alg
 import CFSG.Quasithin.EmptyFaithful.S1565M7
 import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -147,17 +149,13 @@ variable {V : Type} [CommGroup V] {K₁ K₂ : Type} [Field K₁] [Field K₂] {
 
 theorem IsPairModel.card_V [Finite V] [Finite K₁] [Finite K₂] (hM : IsPairModel L₁ L₂ C Φ Θ) :
     Nat.card V = Nat.card ↥C * (Nat.card K₁ ^ 2 * Nat.card K₂ ^ 2) := by
-  rw [card_eq_card_ker_mul_card_range Θ]
+  rw [elation_count_card Θ]
   have hker : Θ.ker = C := by
     ext v
     rw [MonoidHom.mem_ker, hM.ker]
   have hrng : Θ.range = ⊤ := MonoidHom.range_eq_top.mpr hM.surj
   rw [hker, hrng, Subgroup.card_top, Nat.card_prod, card_multiplicative_fin_two_fun,
     card_multiplicative_fin_two_fun]
-
-theorem card_subgroup_prod {G H : Type} [Group G] [Group H] (A : Subgroup G) (B : Subgroup H) :
-    Nat.card ↥(A.prod B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [Nat.card_congr (Subgroup.prodEquiv A B).toEquiv, Nat.card_prod]
 
 theorem IsPairModel.map_fixV_le (hM : IsPairModel L₁ L₂ C Φ Θ)
     (B : Subgroup (↥(StatedSL 2 K₁) × ↥(StatedSL 2 K₂))) :
@@ -181,7 +179,7 @@ theorem IsPairModel.card_fixV_le [Finite V] [Finite K₁] [Finite K₂]
     Nat.card ↥(fixV (B.map Φ)) ≤ Nat.card ↥C *
       (Nat.card ↥(fixNat (B.map (MonoidHom.fst _ _))) *
         Nat.card ↥(fixNat (B.map (MonoidHom.snd _ _)))) := by
-  rw [← card_subgroup_prod]
+  rw [← LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_card_prod]
   exact card_le_of_map_le Θ hM.ker _ _ (hM.map_fixV_le B)
 
 theorem IsPairModel.exists_lift (hM : IsPairModel L₁ L₂ C Φ Θ) {A : Subgroup (MulAut V)}

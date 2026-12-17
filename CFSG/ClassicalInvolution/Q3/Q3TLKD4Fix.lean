@@ -51,7 +51,7 @@ theorem d4FixLift3 (fr' : Frame Q₄) (α : spinGroup Q₄ ≃* spinGroup Q₄)
       ∀ x, spinMatrix Q₄ (α x) = A * glFieldEquiv (Fin 4 ⊕ Fin 4) φ (spinMatrix Q₄ x) * A⁻¹ := by
   classical
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   set θ := spinAction Q₄ with hθ

@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcKernelSmall
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcCtx
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActInnerCore
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -67,20 +68,6 @@ theorem actionOnCenterQuotient_mem_innAutDerived {G : Type*} [Group G] {R : Subg
     (a := centerQuotientHom ↥R (subgroupStabRestrict R ⟨MulAut.conj g, hg⟩))
     (b := centerQuotientHom ↥R (subgroupStabRestrict R ⟨MulAut.conj y, hy⟩))
     (by simpa only [map_mul, map_inv] using h₁') (by simpa only [map_pow] using h₃')
-
-theorem exists_ne_neg_of_two_lt_ncard {X : Type*} [Neg X] {s : Set X} (h : 2 < s.ncard) :
-    ∃ α ∈ s, ∃ δ ∈ s, δ ≠ α ∧ δ ≠ -α := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨α, hα⟩ : s.Nonempty := Set.nonempty_of_ncard_ne_zero (by omega)
-  have hsub : s ⊆ {α, -α} := fun δ hδ => by
-    by_cases hδα : δ = α
-    · exact Or.inl hδα
-    · exact Or.inr (hcon α hα δ hδ hδα)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({α, -α} : Set X).ncard ≤ 2 :=
-    (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
-  omega
 
 theorem image_eq_of_mapsTo_perm {X : Type*} (ρ : Equiv.Perm X) {s : Set X} (hfin : s.Finite)
     (hρ : ∀ γ ∈ s, ρ γ ∈ s) : (ρ : X → X) '' s = s :=

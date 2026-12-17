@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR8
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.Inheritance
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -65,7 +66,7 @@ theorem neighbour_overgroup_sp2m_of_pPrimeCore_eq_bot {m : ℕ} (hcat : Sp2mCata
     have hD'c : IsComponent D' := F4Pilot.isComponent_subgroupOf_subgroupOf
       (F4Pilot.map_fixedSubgroup_normalizerMonoidHom Kc hsN) hDcomp
     have hD'm : LieModel D' .PSp m 2 f :=
-      LieType.CurtisTits.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         (F4Pilot.subgroupOfSubgroupOfEquiv hDK hDfix).symm hDm
     have hD'map : D'.map (fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩)).subtype =
         D.subgroupOf Kc := by
@@ -81,7 +82,7 @@ theorem neighbour_overgroup_sp2m_of_pPrimeCore_eq_bot {m : ℕ} (hcat : Sp2mCata
   · right
     obtain ⟨hcomm, -, -, ⟨φ⟩⟩ := hswap hKt
     have hZ : center D = ⊥ :=
-      F4Pilot.center_eq_bot_of_isQuasisimple hDq (F4Pilot.isSimpleGroup_of_lieModel_PSp hDm)
+      GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hDq (ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm)
     exact ⟨hKt, hcomm,
       ⟨φ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩⟩
 
@@ -89,11 +90,11 @@ theorem lieModel_PSp_map_oddCore {G : Type} [Group G] {H D : Subgroup G} (hDH : 
     {m f : ℕ} (hDm : LieModel D .PSp m 2 f)
     (hne : (D.subgroupOf H).map (QuotientGroup.mk' (oddCore H)) ≠ ⊥) :
     LieModel ((D.subgroupOf H).map (QuotientGroup.mk' (oddCore H))) .PSp m 2 f := by
-  have : IsSimpleGroup D := F4Pilot.isSimpleGroup_of_lieModel_PSp hDm
+  have : IsSimpleGroup D := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm
   have hsimple : IsSimpleGroup (D.subgroupOf H) := (subgroupOfEquivOfLe hDH).isSimpleGroup
   obtain ⟨φ⟩ := F4Pilot.nonempty_mulEquiv_map_of_isSimpleGroup (QuotientGroup.mk' (oddCore H))
     hsimple hne
-  exact LieType.CurtisTits.lieModel_of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hDm
+  exact LieModel.of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hDm
 
 theorem neighbour_overgroup_sp2m {m : ℕ} (hcat : Sp2mCatalogueClausesAt m) {G : Type} [Group G]
     [Finite G] (hKP : CFSG.Assembly.KProper Catalog G) {X : Subgroup G}
@@ -133,15 +134,15 @@ section Exact
 theorem sp2mOvergroupType_of_mulEquiv {S S' : Type} [Group S] [Group S'] (φ : S ≃* S') {m f : ℕ}
     (h : Sp2mOvergroupType S m f) : Sp2mOvergroupType S' m f := by
   rcases h with h | h | h | h | h | h | h
-  · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv φ h)
-  · exact Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv φ h))
-  · exact Or.inr (Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv φ h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv φ h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv φ h)))))
+  · exact Or.inl (LieModel.of_mulEquiv φ h)
+  · exact Or.inr (Or.inl (LieModel.of_mulEquiv φ h))
+  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv φ h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv φ h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv φ h)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (LieType.CurtisTits.lieModel_of_mulEquiv φ h))))))
+      (LieModel.of_mulEquiv φ h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (LieType.CurtisTits.lieModel_of_mulEquiv φ h))))))
+      (LieModel.of_mulEquiv φ h))))))
 
 theorem map_fixedSubgroup_of_apply_comm {K K' : Type*} [Group K] [Group K'] (ψ : K ≃* K')
     {σ : MulAut K} {σ' : MulAut K'} (h : ∀ x, σ' (ψ x) = ψ (σ x)) :
@@ -186,7 +187,7 @@ theorem NeighbourOvergroupSp2m.exact {Y : Type} [Group Y] [Finite Y] (hO : pPrim
     obtain ⟨ψ⟩ := nonempty_fixedSubgroup_mulEquiv_of_center_eq_bot hZ
       (Kc.normalizerMonoidHom ⟨s, hsN⟩)
     have hfix' : LieModel (fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩)) .PSp m 2 f :=
-      LieType.CurtisTits.lieModel_of_mulEquiv ψ hfix
+      LieModel.of_mulEquiv ψ hfix
     have hcard : Nat.card (Kc ⊓ centralizer ({s} : Set Y) : Subgroup Y) ≤ Nat.card D := by
       rw [← F4Pilot.map_fixedSubgroup_normalizerMonoidHom Kc hsN,
         card_map_of_injective Kc.subtype_injective,

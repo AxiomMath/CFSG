@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
 public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,3 +54,15 @@ theorem exists_twoGroup_normalized_of_coprime_even {p : ℕ} (hp : p.Prime) (_hp
   simp at h1
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S12
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem twoRank_le_top {q : ℕ} (hq : q.Prime) (X : Subgroup G) : GLATwoLocalRank q ↥X ≤ GLATwoLocalRank q G :=
+  CFSG.HardMathSupport.Solomon.LocalBalance.glaTwoLocalRank_subgroup_le hq X
+
+end CFSG.LocalAnalysis.GLTheoremA.S12

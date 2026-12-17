@@ -38,11 +38,11 @@ theorem PartnerPatternF4.of_conj {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω
     (hpair0 : ∃ W, LinearBlockStandardPair (GaloisField p f) W β (conjSub y (j 0))) :
     PartnerPatternF4 p f Ω K β t := by
   refine ⟨fun i => conjSub y (j i), hΩ y _ hj0, fun i => commutes_conjSub_of_mem_normalizer hy
-    (hjK i), le_antisymm (commutator_self_le _) (conjSub_perfect hj1.ge y),
-    le_antisymm (commutator_self_le _) (conjSub_perfect hj2.ge y), hfix1, hfix2,
+    (hjK i), le_antisymm (Subgroup.commutator_le_self _) (conjSub_perfect hj1.ge y),
+    le_antisymm (Subgroup.commutator_le_self _) (conjSub_perfect hj2.ge y), hfix1, hfix2,
     hj02.conjSub y, ?_, ?_, hpair0⟩
   · obtain ⟨W, hW⟩ := hj12
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩
   · obtain ⟨W, hW⟩ := hj01
     exact ⟨_, symplecticBlockStandardPair_map hW (MulAut.conj y).toMonoidHom
       (MulAut.conj y).injective⟩

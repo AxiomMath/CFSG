@@ -7,6 +7,7 @@ public import Certificates.Kernel.A45Cls.Checks10
 public import CFSG.LocalAnalysis.OddStandard.ONan76Sylow
 public import Certificates.Data.OmegaF1051Facts
 public import CFSG.Quasithin.H13.J4Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -146,7 +147,7 @@ theorem card_le_of_imp {p q : P45 → Prop} (h : ∀ x, p x → q x) :
 
 theorem factorization_1152 : (1152 : ℕ).factorization 2 = 7 := by
   rw [show (1152 : ℕ) = 2 ^ 7 * 9 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
+    add_apply, Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem prep_z : PRep 45 6 zP z0 := prep_cOf _
@@ -162,7 +163,7 @@ theorem z_conj : cC ∈ A ∧ PRep 45 6 czP cC ∧ PRep 45 6 cziP cC⁻¹ ∧ z0
   have hczi : PRep 45 6 cziP (wvA cziW) := (prep_wvA hlci).1
   have hci : wvA cziW = cC⁻¹ := by
     have h := zFacts.2.1
-    rw [isIdK_iff (prep_pcomp hn45 hcz hczi)] at h
+    rw [isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hcz hczi)] at h
     exact eq_inv_of_mul_eq_one_right h
   rw [hci] at hczi
   have htA : PRep 45 6 (KA.T KA.r0) tA := by
@@ -171,7 +172,7 @@ theorem z_conj : cC ∈ A ∧ PRep 45 6 czP cC ∧ PRep 45 6 cziP cC⁻¹ ∧ z0
     exact prep_cOf _
   refine ⟨(prep_wvA hlc).2, hcz, hczi, ?_⟩
   rw [mul_assoc]
-  exact eqP_sound zFacts.1 prep_z (prep_pcomp hn45 hcz (prep_pcomp hn45 htA hczi))
+  exact eqP_sound zFacts.1 prep_z (prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' htA hczi))
 
 theorem z_sq : z0 * z0 = 1 := by
   rw [z_conj.2.2.2]
@@ -244,7 +245,7 @@ theorem ctz_sound {Q W : ℕ} {q w : P45} (h : f1051ctz zP Q W = true) (hq : PRe
     rw [eq22_sound h hq hw hw hq]
     group
   · right
-    rw [eq22_sound h hq hw prep_z (prep_pcomp hn45 hw hq)]
+    rw [eq22_sound h hq hw prep_z (prep_pcomp CFSG.KC.Pk442010.hn45' hw hq)]
     group
 
 theorem ctz_of {Q W : ℕ} {q w : P45} (h : Zc z0 q w) (hq : PRep 45 6 Q q) (hw : PRep 45 6 W w) :
@@ -258,14 +259,14 @@ theorem ctz_of {Q W : ℕ} {q w : P45} (h : Zc z0 q w) (hq : PRep 45 6 Q q) (hw 
     calc q * w = q * w * q⁻¹ * w⁻¹ * (w * q) := by group
       _ = w * q := by rw [h, one_mul]
   · right
-    refine eq22_of_eq hq hw prep_z (prep_pcomp hn45 hw hq) ?_
+    refine eq22_of_eq hq hw prep_z (prep_pcomp CFSG.KC.Pk442010.hn45' hw hq) ?_
     calc q * w = q * w * q⁻¹ * w⁻¹ * (w * q) := by group
       _ = z0 * (w * q) := by rw [h]
 
 theorem q_zc : ∀ q ∈ Q0, ∀ r ∈ Q0, Zc z0 q r := by
   have h := f1051qcomm
   unfold f1051qcommK at h
-  simp only [strictB_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   have hgen : ∀ i < 4, ∀ j < 4, Zc z0 (qg i) (qg j) := fun i hi j hj =>
     ctz_sound (PK.allN_iff.1 (PK.allN_iff.1 h.2 i hi) j hj) (prep_qg i hi) (prep_qg j hj)
   have h1 : ∀ q ∈ Q0, ∀ j < 4, Zc z0 q (qg j) := by
@@ -317,7 +318,7 @@ theorem q_words {c : ℕ → P45} (hc : ∀ i < 32, PRep 45 6 (QZ.T i) (c i)) (h
       obtain ⟨-, hstep⟩ := closPtL_spec hcl
       obtain ⟨-, hT⟩ := hstep _ hlab
       rw [he] at hT
-      have hpr := prep_pcomp hn45 (prep_qg _ hlab) (hc _ hp)
+      have hpr := prep_pcomp CFSG.KC.Pk442010.hn45' (prep_qg _ hlab) (hc _ hp)
       rw [hT] at hpr
       refine ⟨qg (tLab (QZ.D i)) :: l, fun g hg => ?_, by simp; omega, ?_⟩
       · rcases List.mem_cons.1 hg with rfl | hg
@@ -325,7 +326,7 @@ theorem q_words {c : ℕ → P45} (hc : ∀ i < 32, PRep 45 6 (QZ.T i) (c i)) (h
           interval_cases k <;> simp [qg]
         · exact hl g hg
       · rw [List.prod_cons, hprod]
-        exact prep_eq hpr (hc i hi)
+        exact Suz27216.suzPrep_eq hpr (hc i hi)
 
 theorem mem_q0l {g : P45} : g ∈ Certificates.OmegaF1051.q0l () ↔ g ∈ Q0 := by
   constructor
@@ -340,7 +341,7 @@ theorem mem_q0l {g : P45} : g ∈ Certificates.OmegaF1051.q0l () ↔ g ∈ Q0 :=
   · intro hx
     obtain ⟨c, hc, hall⟩ := q_enum
     obtain ⟨i, hi, rfl⟩ := hall g hx
-    have hc0 : c 0 = 1 := prep_eq (ids3.2.1 ▸ (hc 0 (by norm_num)).1) prep_pid
+    have hc0 : c 0 = 1 := Suz27216.suzPrep_eq (ids3.2.1 ▸ (hc 0 (by norm_num)).1) prep_pid
     obtain ⟨l, hl, hlen, hprod⟩ := q_words (fun i hi => (hc i hi).1) hc0 _ i hi rfl
     rw [← hprod]
     have hdep := PK.allN_iff.1 f1051qdep i hi
@@ -354,13 +355,13 @@ theorem q_normal_of {c : P45} (hcz : PRep 45 6 czP c) (hczi : PRep 45 6 cziP c�
     ∀ y ∈ CZ, ∀ q ∈ Q0, y * q * y⁻¹ ∈ Q0 := by
   have h := f1051qnorm
   unfold f1051qnormK at h
-  simp only [strictB_eq'] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have hgen : ∀ k < 3, ∀ q ∈ Q0, (c * cg k * c⁻¹) * q * (c * cg k * c⁻¹)⁻¹ ∈ Q0 := by
     intro k hk
     have hG : PRep 45 6 (pcomp 45 6 (mask 6) czP (pcomp 45 6 (mask 6) (CA.G k) cziP))
         (c * cg k * c⁻¹) := by
       rw [mul_assoc]
-      exact prep_pcomp hn45 hcz (prep_pcomp hn45 (prep_cg k hk).1 hczi)
+      exact prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' (prep_cg k hk).1 hczi)
     obtain ⟨cq, hcq, -⟩ := q_enum
     refine conj_mem_of_gens closure_qg ?_
     rintro _ ⟨i, hi, rfl⟩
@@ -380,7 +381,7 @@ theorem q_normal_of {c : P45} (hcz : PRep 45 6 czP c) (hczi : PRep 45 6 cziP c�
   have hx : c⁻¹ * q * c ∈ {x : P45 | c * x * c⁻¹ ∈ Q0} := by
     rw [Set.mem_ofPred_eq, show c * (c⁻¹ * q * c) * c⁻¹ = q by group]
     exact hq
-  have h' := conj_closed_A hs _ (hcent y hy) _ hx
+  have h' := CFSG.conj_closed hs _ (hcent y hy) _ hx
   rw [Set.mem_ofPred_eq,
     show c * (c⁻¹ * y * c * (c⁻¹ * q * c) * (c⁻¹ * y * c)⁻¹) * c⁻¹ = y * q * y⁻¹ by group] at h'
   exact h'
@@ -394,7 +395,7 @@ theorem q_le_oTwo : Q0 ≤ closure
     {x : P45 | x ∈ QP45.originalSubgroup ⊓ centralizer ({z0} : Set P45) ∧ Odd (orderOf x)} := by
   have h := f1051otwo
   unfold f1051otwoK at h
-  simp only [strictB_eq'] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have hmem : ∀ {B : ℕ} {b : P45}, PRep 45 6 B b → b ∈ A → f1051o3 zP B = true →
       b ∈ {x : P45 | x ∈ QP45.originalSubgroup ⊓ centralizer ({z0} : Set P45) ∧
         Odd (orderOf x)} := by
@@ -402,7 +403,7 @@ theorem q_le_oTwo : Q0 ≤ closure
     unfold f1051o3 at ho
     rw [Bool.and_eq_true] at ho
     have h3 : b * (b * b) = 1 :=
-      (isIdK_iff (prep_pcomp hn45 hB (prep_pcomp hn45 hB hB))).1 ho.1
+      (isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hB (prep_pcomp CFSG.KC.Pk442010.hn45' hB hB))).1 ho.1
     have hbz : b * z0 = z0 * b := eq22_sound ho.2 hB prep_z prep_z hB
     have hbP : b ∈ QP45.originalSubgroup := by
       by_contra hn
@@ -423,7 +424,7 @@ theorem q_le_oTwo : Q0 ≤ closure
   obtain ⟨⟨hlb, hlc⟩, ⟨hob, hoc⟩, he⟩ := hk'
   obtain ⟨hb, hbA⟩ := prep_wvA hlb
   obtain ⟨hc, hcA⟩ := prep_wvA hlc
-  rw [← eqP_sound he (prep_pcomp hn45 hb hc) (prep_qg k hk)]
+  rw [← eqP_sound he (prep_pcomp CFSG.KC.Pk442010.hn45' hb hc) (prep_qg k hk)]
   exact mul_mem (subset_closure (hmem hb hbA hob)) (subset_closure (hmem hc hcA hoc))
 
 theorem prep_f : PRep 45 6 (uP 0) fU ∧ fU ∈ A := by
@@ -448,13 +449,13 @@ theorem syl_facts : (∀ k < 3, fU * t0g k * fU⁻¹ ∈ T0) ∧ fU * fU ∈ T0 
   have hf := prep_f.1
   have h := f1051syl
   unfold f1051sylK at h
-  simp only [strictB_eq', Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨hn, hsq⟩, hout⟩, hz⟩, ht⟩ := h
   refine ⟨fun k hk => ?_, ?_, ?_, eq22_sound hz hf prep_z prep_z hf, ?_⟩
   · obtain ⟨j, hj, e⟩ := exN_spec (PK.allN_iff.1 hn k hk)
     rw [eq22_sound e hf (prep_t0g k hk) (hc0 j hj).1 hf, mul_inv_cancel_right]
     exact (hc0 j hj).2
-  · obtain ⟨i, hi, e⟩ := inPts_spec (fun i hi => (hc0 i hi).1) hsq (prep_pcomp hn45 hf hf)
+  · obtain ⟨i, hi, e⟩ := inPts_spec (fun i hi => (hc0 i hi).1) hsq (prep_pcomp CFSG.KC.Pk442010.hn45' hf hf)
     exact e ▸ (hc0 i hi).2
   · intro hm
     obtain ⟨i, hi, e⟩ := hc0all _ hm
@@ -530,7 +531,7 @@ theorem f_not_P :
       rw [e]
       exact mul_mem (X11.QT0_le hx) hP
   have h := Subgroup.card_dvd_of_le hle
-  rw [card_sylF, card_P] at h
+  rw [card_sylF, CFSG.OddStandard.SmallF3.Omega.card_QP45] at h
   norm_num at h
 
 theorem card_CPZ :
@@ -615,18 +616,18 @@ theorem card_D_lt {v : P45} (hv : v ∈ sylF) (hvQ : v ∉ Q0) :
     Nat.card (DQ v) < 16 := by
   have h := f1051bounds
   unfold f1051bndK at h
-  simp only [strictB_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, -⟩ := h
   obtain ⟨r, hr, e | e | e⟩ := sylF_cosets hv hvQ <;> rw [e, card_D_coset hr]
   · exact lt_of_le_of_lt (card_D_le prep_t.1) (Nat.blt_eq.mp h1)
   · exact lt_of_le_of_lt (card_D_le prep_f.1) (Nat.blt_eq.mp h2)
-  · exact lt_of_le_of_lt (card_D_le (prep_pcomp hn45 prep_t.1 prep_f.1)) (Nat.blt_eq.mp h3)
+  · exact lt_of_le_of_lt (card_D_le (prep_pcomp CFSG.KC.Pk442010.hn45' prep_t.1 prep_f.1)) (Nat.blt_eq.mp h3)
 
 theorem card_D2_lt : Nat.card {q : P45 // q ∈ Q0 ∧ q * tT * q⁻¹ * tT⁻¹ ∈ zpowers z0 ∧
     q * fU * q⁻¹ * fU⁻¹ ∈ zpowers z0} < 8 := by
   have h := f1051bounds
   unfold f1051bndK at h
-  simp only [strictB_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   exact lt_of_le_of_lt (card_D2_le prep_t.1 prep_f.1) (Nat.blt_eq.mp h.2)
 
 theorem ext1051 (U : Subgroup P45)
@@ -639,7 +640,7 @@ theorem ext1051 (U : Subgroup P45)
     exact h.symm
   have hUC : U ≤ CZ := fun u hu => mem_inf.2 ⟨hUA hu, mem_centralizer_singleton_iff.2 (hUz u hu)⟩
   have hU2 : IsPGroup 2 U := IsPGroup.of_card (n := n + 5) (by rw [hcard]; ring)
-  obtain ⟨g, hgC, hg⟩ := CFSG.OddStandard.ONan76.exists_conj_le sylow_sylF hUC hU2
+  obtain ⟨g, hgC, hg⟩ := CFSG.GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly sylow_sylF hUC hU2
   set V := U.map (MulAut.conj g).toMonoidHom with hV
   have hVcard : Nat.card V = Nat.card U :=
     Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
@@ -711,11 +712,6 @@ theorem ext1051 (U : Subgroup P45)
       fun q hq => ⟨hq.1, et ▸ hq.2 ut hut, ef ▸ hq.2 uf huf⟩
     have hlt := card_D2_lt
     omega
-
-theorem facts1051 :
-    Certificates.OmegaF1051.Facts :=
-  ⟨z_sq, z_ne, z_T0.1, z_T0.2, card_CZ, card_CPZ, card_Q0, fun _ => mem_q0l, nodup_q0l,
-    q_le_oTwo, q_normal, fun U hUA hUz hQU _ n hn hidx => ext1051 U hUA hUz hQU n hn hidx⟩
 
 end CertificateChecks.KernelA45
 

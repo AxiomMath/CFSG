@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.A78L3.TJ
 public import CFSG.CGT.PushingUpLit.A78T2.Data
 public import CFSG.CGT.PushingUpLit.A78Sp4.F410
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,19 +36,6 @@ theorem card_le_two_mul_inf [Finite G] {E H : Subgroup G} {a : G} (ha : a ∈ E)
   have := Nat.card_le_card_of_injective f hf
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
   linarith
-
-theorem mem_normalizer_of_conj_le [Finite G] {x : G} {H : Subgroup G}
-    (h : ∀ t ∈ H, x * t * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  have hinj : Function.Injective (fun t : ↥H => (⟨x * t * x⁻¹, h t t.2⟩ : ↥H)) :=
-    fun a b hab => Subtype.ext (by simpa using congrArg Subtype.val hab)
-  obtain ⟨b, hb⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨_, hy⟩
-  have h1 : x * b * x⁻¹ = x * y * x⁻¹ := congrArg Subtype.val hb
-  have e1 : y = b := (mul_left_cancel (mul_right_cancel h1)).symm
-  rw [e1]
-  exact b.2
 
 theorem cj_injective {g : G} {H K : Subgroup G} (h : cj g H = cj g K) : H = K := by
   have h1 := congrArg (cj g⁻¹) h
@@ -303,9 +292,9 @@ theorem le_normalizer_T {S : Subgroup G} (hTS : T ≤ S) (hS : IsPGroup 2 S) :
     rw [hR, Subgroup.mem_subgroupOf]
     constructor
     · intro hx t ht
-      exact conj_mem_of_mem_normalizer hx.2 ht
+      exact conj_mem_of_mem_normalizer' hx.2 ht
     · intro hx
-      exact ⟨x.2, mem_normalizer_of_conj_le hx⟩
+      exact ⟨x.2, od_mem_normalizer_of_conj_subset hx⟩
   by_contra hcon
   push Not at hcon
   obtain ⟨s, hs, t, ht, hst⟩ := hcon
@@ -316,7 +305,7 @@ theorem le_normalizer_T {S : Subgroup G} (hTS : T ≤ S) (hS : IsPGroup 2 S) :
   have hSp : IsPGroup 2 ↥S := hS
   have : Group.IsNilpotent ↥S := hSp.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent R hRtop
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt hlt
   apply hxR
   rw [hRmem]
   refine P.mem_normalizer_T hTS hS x.2 fun r hr hrT => ?_

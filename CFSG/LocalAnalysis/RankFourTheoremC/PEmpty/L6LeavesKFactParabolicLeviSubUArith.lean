@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -9,38 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 namespace KPLeviSub
 
 open CFSG.Open
-
-theorem succ_dvd_toNat_pow_sub {q i : ℕ} (hq : 1 ≤ q) (hi : 1 ≤ i) :
-    q + 1 ∣ (((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) := by
-  have hpos : (0 : ℤ) ≤ (q : ℤ) ^ i - (-1 : ℤ) ^ i := by
-    have h1 : (1 : ℤ) ≤ (q : ℤ) ^ i := one_le_pow₀ (by exact_mod_cast hq)
-    have h2 : (-1 : ℤ) ^ i ≤ 1 := by
-      rcases neg_one_pow_eq_or ℤ i with h | h <;> rw [h]; norm_num
-    by_cases hq1 : q = 1
-    · subst hq1
-      rcases neg_one_pow_eq_or ℤ i with h | h <;> rw [h] <;> norm_num
-    · have h3 : (2 : ℤ) ≤ q := by omega
-      have h4 : (2 : ℤ) ≤ (q : ℤ) ^ i := by
-        calc (2 : ℤ) ≤ q := h3
-          _ = (q : ℤ) ^ 1 := (pow_one _).symm
-          _ ≤ (q : ℤ) ^ i := pow_le_pow_right₀ (by omega) hi
-      linarith
-  have hdvd : ((q + 1 : ℕ) : ℤ) ∣ (q : ℤ) ^ i - (-1 : ℤ) ^ i := by
-    have := sub_dvd_pow_sub_pow (q : ℤ) (-1) i
-    simpa [sub_neg_eq_add] using this
-  have h2 : ((q + 1 : ℕ) : ℤ) ∣ (((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat : ℤ) := by
-    rwa [Int.toNat_of_nonneg hpos]
-  exact_mod_cast h2
-
-theorem toNat_pow_sub_two (q : ℕ) :
-    (((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat) = q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · norm_num
-  · have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-    have h : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-      push_cast [this]
-      ring
-    rw [h, Int.toNat_natCast]
 
 theorem three_dvd_ordTwistedA {f m : ℕ} (_hf : 1 ≤ f) (hm : 2 ≤ m) :
     3 ∣ ordTwistedA (m - 1) (2 ^ f) := by
@@ -59,7 +29,7 @@ theorem three_dvd_ordTwistedA {f m : ℕ} (_hf : 1 ≤ f) (hm : 2 ≤ m) :
   set g := Nat.gcd m (q + 1) with hg
   have hgq : g ∣ q + 1 := Nat.gcd_dvd_right _ _
   have hgm : g ∣ m := Nat.gcd_dvd_left _ _
-  have hT2 : T 2 = q ^ 2 - 1 := toNat_pow_sub_two q
+  have hT2 : T 2 = q ^ 2 - 1 := toNat_sq q
   have hprod2 : T 2 ∣ ∏ i ∈ Finset.Icc 2 m, T i := Finset.dvd_prod_of_mem T h2mem
   have hgNum : g ∣ Num := by
     refine Dvd.dvd.mul_left ?_ _

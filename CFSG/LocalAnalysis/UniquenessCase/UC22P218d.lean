@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P218c
 import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 import CFSG.RankThree.PartOne.LIT.RankProjective
 import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,9 +15,8 @@ open Subgroup CFSG.Open
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.QuasithinUnique (IsSylowTwoOf)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (projUnipotent)
-open CFSG.Quasithin.H13.L32A.C.SkPf (map_congr_symm_eq congr_symm_apply mem_normalizer_of_map_conj_eq
-  isSylowTwoOf_sylow sp4T spTau sp4T_range_le)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk rhoL_mk_coe)
+open CFSG.Quasithin.H13.L32A.C.SkPf (map_congr_symm_eq isSylowTwoOf_sylow sp4T spTau sp4T_range_le)
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk)
 
 theorem uc22p218d_mul_pow_mul_inv_mem {M : Type*} [Group M] {U : Subgroup M} {a u : M}
     (ha : a ∈ normalizer (U : Set M)) (hu : u ∈ U) (k : ℕ) : (a * u) ^ k * (a ^ k)⁻¹ ∈ U := by
@@ -144,24 +145,24 @@ theorem uc22p218d_pow_action_sp4 {n : ℕ} (hX : IsSp4 X n) {U : Subgroup X} (hU
     {α : MulAut X} (hαU : U.map α.toMonoidHom = U) {m : ℕ} (hm : Odd m) (hα : α ^ m = 1) :
     ∃ k : ℕ, ∀ b ∈ normalizer (U : Set X), α b * (b ^ k)⁻¹ ∈ U := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨φ, rfl⟩ := uc22p218c_exists_mulEquiv_map e hU
   have hα' : (MulAut.congr φ).symm α ^ m = 1 := by rw [← map_pow, hα, map_one]
   obtain ⟨k, hk⟩ := uc22p218d_exists_pow_action _ (map_congr_symm_eq φ hαU) hm hα'
   refine ⟨k, fun b hb => ?_⟩
-  rw [CFSG.Quasithin.H13.L32A.C.SkPf.normalizer_map] at hb
+  rw [WeakClosure81.w183finSp44Pair_normalizer_map] at hb
   obtain ⟨b', hb', rfl⟩ := mem_map.1 hb
   have h1 := mem_map_of_mem φ.toMonoidHom (hk b' hb')
-  simp only [map_mul, map_inv, map_pow, MulEquiv.coe_toMonoidHom, congr_symm_apply,
+  simp only [map_mul, map_inv, map_pow, MulEquiv.coe_toMonoidHom, CFSG.kg_symm_apply,
     MulEquiv.apply_symm_apply] at h1 ⊢
   exact h1
 
 theorem uc22p218d_pow_sub_one_mem_sp4 {n : ℕ} (hX : IsSp4 X n) {U : Subgroup X} (hU : IsSylowTwoOf U ⊤) {b : X}
     (hb : b ∈ normalizer (U : Set X)) : b ^ (2 ^ n - 1) ∈ U := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨φ, rfl⟩ := uc22p218c_exists_mulEquiv_map e hU
-  rw [CFSG.Quasithin.H13.L32A.C.SkPf.normalizer_map] at hb
+  rw [WeakClosure81.w183finSp44Pair_normalizer_map] at hb
   obtain ⟨b', hb', rfl⟩ := mem_map.1 hb
   rw [← map_pow, ← hK]
   exact mem_map_of_mem _ (uc22p218d_pow_card_sub_one_mem hb')
@@ -169,18 +170,18 @@ theorem uc22p218d_pow_sub_one_mem_sp4 {n : ℕ} (hX : IsSp4 X n) {U : Subgroup X
 theorem uc22p218d_not_dvd_card_sylow_sp4 [Finite X] {n r : ℕ} (hX : IsSp4 X n) (hr : r.Prime)
     (hrn : r ∣ 2 ^ n - 1) : ¬ r ∣ Nat.card (Sylow 2 X) := by
   obtain ⟨⟨-, hn1, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P⟩ : Nonempty (Sylow 2 X) := inferInstance
   obtain ⟨φ, hφ⟩ := uc22p218c_exists_mulEquiv_map e (isSylowTwoOf_sylow P)
   have hc : Nat.card (Sylow 2 X) = (normalizer ((P : Subgroup X) : Set X)).index := Sylow.card_eq_index_normalizer P
-  rw [hc, ← hφ, CFSG.Quasithin.H13.L32A.C.SkPf.normalizer_map, Subgroup.index_map_of_bijective φ.bijective]
+  rw [hc, ← hφ, WeakClosure81.w183finSp44Pair_normalizer_map, Subgroup.index_map_of_bijective φ.bijective]
   exact uc22p218d_not_dvd_index hr (uc22p218c_ne_two_of_dvd hn1 hrn) (by rw [hK]; exact hrn)
 
 theorem uc22p218d_pRank_le_two_sp4 [Finite X] {n p : ℕ} (hX : IsSp4 X n) (hp : p.Prime) (hp2 : p ≠ 2) :
     CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 2 := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e,
     ← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt (CFSG.PGLModel.projSpEquivStatedProj 2 K)]
   exact CFSG.RankThree.PartOne.LIT.pRank_projSp_two_le hp hp2
@@ -195,7 +196,7 @@ theorem uc22p218d_three_le_of_odd {n : ℕ} (hX : IsSp4 X n) (hn : Odd n) : 3 �
 
 theorem uc22p218d_center_eq_bot_sp4 {n : ℕ} (hX : IsSp4 X n) : center X = ⊥ := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact CFSG.QuasithinUnique.Lin2.Five.center_eq_bot_of_equiv e
 
 end Abstract
@@ -209,7 +210,7 @@ theorem uc22p218d_mem_of_mk_mem {L : Subgroup G} (Q : Sylow 2 ↥L) {y : ↥L}
     (y : G) ∈ (Q : Subgroup ↥L).map L.subtype := by
   obtain ⟨q, hq, hqe⟩ := mem_map.1 hy
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq] at hqe
-  have h1 := mul_mem hq (CFSG.fitting_pCore_le_sylow Q hqe)
+  have h1 := mul_mem hq (BenderSuzuki.External.hkt_pCore_le_sylow Q hqe)
   rw [mul_inv_cancel_left] at h1
   exact mem_map_of_mem L.subtype h1
 
@@ -218,7 +219,7 @@ theorem uc22p218d_mk_mem_normalizer {L : Subgroup G} (Q : Sylow 2 ↥L) {x : G} 
     (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) ∈
       normalizer (((Q : Subgroup ↥L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) : Subgroup (Bar2 L)) :
         Set (Bar2 L)) := by
-  refine mem_normalizer_of_map_conj_eq (CFSG.Quasithin.H13.L32A.C.SkPf.map_eq_of_forall_mem fun u hu => ?_)
+  refine mem_normalizer_of_map_conj_eq_self (CFSG.Quasithin.H13.L32A.C.SkPf.map_eq_of_forall_mem fun u hu => ?_)
   obtain ⟨q, hq, rfl⟩ := mem_map.1 hu
   have h1 : L.subtype (⟨x, hxL⟩ * q * (⟨x, hxL⟩ : ↥L)⁻¹) ∈ (Q : Subgroup ↥L).map L.subtype :=
     (mem_normalizer_iff.1 hxS q).1 (mem_map_of_mem L.subtype hq)
@@ -233,7 +234,7 @@ theorem uc22p218d_rhoL_map_eq {L : Subgroup G} (Q : Sylow 2 ↥L) {t : G} (htL :
   refine CFSG.Quasithin.H13.L32A.C.SkPf.map_eq_of_forall_mem fun u hu => ?_
   obtain ⟨q, hq, rfl⟩ := mem_map.1 hu
   have h1 : ((Subgroup.normalizerMonoidHom L ⟨t, htL⟩ q : ↥L) : G) ∈ (Q : Subgroup ↥L).map L.subtype := by
-    rw [rhoL_mk_coe]
+    rw [actN_mk_coe]
     exact (mem_normalizer_iff.1 htS q).1 (mem_map_of_mem L.subtype hq)
   exact mem_map.2 ⟨_, (mem_map_iff_mem L.subtype_injective).1 h1, (rhoL_mk L ⟨t, htL⟩ q).symm⟩
 
@@ -252,7 +253,7 @@ theorem uc22p218d_exists_pow_conj_mem_sp4 {L S : Subgroup G} {n : ℕ} (hS : IsS
   have h1 := hk _ (uc22p218d_mk_mem_normalizer Q hhL hhS)
   rw [rhoL_mk, ← QuotientGroup.mk_pow, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul] at h1
   have h2 := uc22p218d_mem_of_mk_mem Q h1
-  rwa [Subgroup.coe_mul, rhoL_mk_coe, Subgroup.coe_inv, Subgroup.coe_pow] at h2
+  rwa [Subgroup.coe_mul, actN_mk_coe, Subgroup.coe_inv, Subgroup.coe_pow] at h2
 
 theorem uc22p218d_pow_sub_one_mem_of_bar2 {L S : Subgroup G} {n : ℕ} (hS : IsSylowOf 2 S L)
     (hX : IsSp4 (Bar2 L) n) {h : G} (hhL : h ∈ L) (hhS : h ∈ normalizer (S : Set G)) : h ^ (2 ^ n - 1) ∈ S := by
@@ -285,7 +286,7 @@ theorem uc22p218d_not_dvd_card_sylow_of_bar2 {L : Subgroup G} {n r : ℕ} (hX : 
   have hπ : Function.Surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := QuotientGroup.mk'_surjective _
   have hker : (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).ker ≤ Q := by
     rw [QuotientGroup.ker_mk']
-    exact CFSG.fitting_pCore_le_sylow Q
+    exact BenderSuzuki.External.hkt_pCore_le_sylow Q
   have h1 : (normalizer (((Q : Subgroup ↥L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) : Subgroup (Bar2 L)) :
       Set (Bar2 L))).comap (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = normalizer ((Q : Subgroup ↥L) : Set ↥L) := by
     rw [comap_normalizer_eq_of_surjective _ hπ, comap_map_eq, sup_eq_left.2 hker]

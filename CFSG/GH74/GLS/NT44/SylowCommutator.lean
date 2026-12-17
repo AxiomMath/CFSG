@@ -1,12 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.NT44.PermutationCommutator
-public import Certificates.Certificate1212003
 public import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
 public import CFSG.GH74.GLS.C3.Layer1.Defs
 public import CFSG.Mathlib.GroupTheory.Sylow.InvariantTransport
 public import CFSG.GroupTheory.AutomorphismAction.MapEqOfMapsTo
 public import TauCeti.GroupTheory.QuotientGroup.MulAut
+import Certificates.Kernel.NT44.Glue
 
 public section
 
@@ -454,10 +454,10 @@ theorem exists_involution_mem_zStar_sylow_commutator_closure
           c ∈ (P : Subgroup L) ∧ (ρ s) c = c ∧
           d = c⁻¹ * (ρ a) c} := by
   exact exists_involution_mem_zStar_sylow_commutator_closure_of_fixed
-    Certificates.certificate1212003
+    CertificateChecks.KernelNT44.Glue.nt44_bridge
     (fun B hBT hB =>
       CFSG.GH74.GLS.NT44.PermutationCommutator.exists_central_involution_mem_commutator_closure
-        Certificates.certificate1212003 B hBT hB)
+        CertificateChecks.KernelNT44.Glue.nt44_bridge B hBT hB)
     L hL hL34 h16 A hA ρ hfaithful P hP
 
 end CFSG.GH74.GLS.NT44

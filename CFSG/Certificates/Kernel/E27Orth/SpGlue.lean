@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.E27Orth.Glue
 public import Certificates.Data.Kernel.E27Orth.Sp
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.SpSpec
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.HardMathSupport.Foote.E27 TauCeti
 theorem spOK_spec {n J X : ℕ} (h : spOK n J X = true) :
     (pkMat n X)ᵀ * pkMat n J * pkMat n X = pkMat n J := by
   unfold spOK at h
-  rw [← pkMat_trF2, ← pkMat_mulF2, ← pkMat_mulF2, (beq_iff _ _).1 h]
+  rw [← pkMat_trF2, ← pkMat_mulF2, ← pkMat_mulF2, (nat_beq_iff _ _).1 h]
 
 theorem jFin_eq {r J : ℕ} (h : ∀ i < r + r, ∀ j < r + r,
     J.testBit ((r + r) * i + j) = decide (i + r = j ∨ j + r = i)) :
@@ -74,7 +76,7 @@ theorem sp_tc_glue {r J m N nF : ℕ} {G E Tr Ss Lf F Fm Pw : ℕ → ℕ} (hr :
   obtain ⟨X, hX, hinj⟩ := tab_tree (encF2 (r + r)) hρ hone hg hbase htree'
     (CFSG.KS.allN_spec hkey)
   have hsurj := tab_left (encF2 (r + r)) hρ hone hN hg hbase htree'
-    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (lt_mul_of hj hi)) hX
+    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (slj_idx hj hi)) hX
   refine ⟨gS m g, card_of_tab (fun i hi => (hX i hi).1) hinj hsurj, fun c hc h1 hcom => ?_,
     fun a ha b hb ha3 hb3 hab ha1 hbz => ?_⟩
   · rw [← fixG_eq_one_iff]
@@ -114,11 +116,11 @@ theorem sp_cover_glue {r J m mB N NB nW : ℕ}
   obtain ⟨X, hX, hinj⟩ := tab_tree (encF2 (r + r)) hρ hone hg hbase htree'
     (CFSG.KS.allN_spec hkey)
   have hsurj := tab_left (encF2 (r + r)) hρ hone hN hg hbase htree'
-    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (lt_mul_of hj hi)) hX
+    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (slj_idx hj hi)) hX
   obtain ⟨XB, hXB, hinjB⟩ := tab_tree (encF2 (r + r)) hρ hone hgb hbaseB htreeB'
     (CFSG.KS.allN_spec hkeyB)
   have hsurjB := tab_left (encF2 (r + r)) hρ hone hNB hgb hbaseB htreeB'
-    (fun j hj i hi => CFSG.KS.allN_spec hleftB _ (lt_mul_of hj hi)) hXB
+    (fun j hj i hi => CFSG.KS.allN_spec hleftB _ (slj_idx hj hi)) hXB
   refine ⟨gS m g, gS mB gb, card_of_tab (fun i hi => (hX i hi).1) hinj hsurj,
     card_of_tab (fun i hi => (hXB i hi).1) hinjB hsurjB,
     comm_sound hρ hgb (CFSG.KS.allN_spec hcomm), ?_⟩

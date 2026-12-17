@@ -48,7 +48,7 @@ theorem false_of_hs
       CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
     exact fun h => by have := Nat.le_of_dvd (Nat.card_pos : 0 < Nat.card (Outer (Carrier .HS))) h; omega
   exact false_of_aut_no_e27_model hq e a hout
-    (noE27_of_not_dvd CFSG.RankThree.Asc83Table.HS.not_dvd_card) hE hc
+    (noE27_of_not_dvd RankThree.PartTwo.Sec12.Hering129C.not_twentySeven_dvd_HS) hE hc
 
 theorem false_of_he
     {K S : Type} [Group K] [Finite K] [Group S] [Finite S]
@@ -81,7 +81,7 @@ theorem false_of_ru
   have : Finite (Carrier .Ru) := Finite.of_equiv K a.toEquiv
   have : IsSimpleGroup (Carrier .Ru) := CFSG.Sporadic.Ru.isSimpleGroup_Ru
   have hout : ¬ 3 ∣ Nat.card (Outer (Carrier .Ru)) := by
-    exact CFSG.RankThree.PartTwo.Sec4.Item434Spor.not_three_dvd_card_outer_of_le_two
+    exact RankThree.PartTwo.Sec4.not_three_dvd_card_outer_of_le_two
       CFSG.RankThree.PartTwo.Sec4.card_outer_Ru
   have hno : NoE27 (Carrier .Ru) := by
     intro D hD

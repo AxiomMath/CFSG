@@ -69,7 +69,7 @@ theorem oddCoreIn_centralizer_le (h514 : Asc82Lemma514) (h516a : Asc82Lemma516a)
     exact inf_le_left
   have hO_le_NL : oddCoreIn (centralizer ({t} : Set G)) ≤ normalizer (L : Set G) := by
     intro o ho
-    exact sec5b513_conjugate_eq_iff.mp (sec5_conj_L h52a c ((oddCoreIn_normal _).1 ho))
+    exact sec63P_conjugate_eq_iff.mp (sec5_conj_L h52a c ((oddCoreIn_normal _).1 ho))
   have hY : oddCoreIn (centralizer ({t} : Set G)) ≤
       normalizer (L : Set G) ⊓
         centralizer ((twoCoreIn (K₁ ⊔ K₂) : Subgroup G) : Set G) :=
@@ -82,7 +82,7 @@ theorem oddCoreIn_centralizer_le (h514 : Asc82Lemma514) (h516a : Asc82Lemma516a)
       (oddCoreIn (centralizer ({t} : Set G))) = 1 := by
     have hoddrel : Odd ((centralizer (L : Set G)).relIndex
         (oddCoreIn (centralizer ({t} : Set G)))) :=
-      (odd_card_oddCoreIn (centralizer ({t} : Set G))).of_dvd_nat
+      (s888GT3_odd_card_oddCoreIn (centralizer ({t} : Set G))).of_dvd_nat
         (Subgroup.relIndex_dvd_card (centralizer (L : Set G))
           (oddCoreIn (centralizer ({t} : Set G))))
     have hcop : Nat.Coprime 8 ((centralizer (L : Set G)).relIndex

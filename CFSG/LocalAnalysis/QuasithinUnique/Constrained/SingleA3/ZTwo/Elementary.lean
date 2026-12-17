@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.SetupS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,8 +18,6 @@ variable {G : Type} [Group G] [Finite G] {T S U R : Subgroup G} {y x c : G}
   (h : ZTwoConfig T S U R y x c) {z : G}
 
 include h
-
-theorem U_le_S' : U ≤ S := h.U_le
 
 theorem zpowers_y_le_S : zpowers y ≤ S := zpowers_le.mpr h.y_mem
 
@@ -32,7 +34,7 @@ theorem mem_zpowers_y {g : G} : g ∈ zpowers y ↔ g = 1 ∨ g = y :=
 theorem card_sup_zpowers_y {A : Subgroup G} (hAS : A ≤ S) (hy : y ∉ A) :
     Nat.card ↥(A ⊔ zpowers y) = 2 * Nat.card A := by
   have hle : A ≤ normalizer ((zpowers y : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_zpowers_of_comm (h.y_comm a (hAS ha))
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute (h.y_comm a (hAS ha))
   have hinf : A ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -40,7 +42,7 @@ theorem card_sup_zpowers_y {A : Subgroup G} (hAS : A ≤ S) (hy : y ∉ A) :
     rcases h.mem_zpowers_y.mp hg.2 with e | e
     · exact e
     · exact absurd (e ▸ hg.1) hy
-  have hh := A3Gen.card_sup_mul_card_inf_of_le_normalizer' hle
+  have hh := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hle
   rw [hinf, Subgroup.card_bot, h.card_zpowers_y] at hh
   omega
 
@@ -53,8 +55,8 @@ theorem card_Q' : Nat.card ↥(conjSubgroup U x ⊔ zpowers y) = 8 := by
 theorem mem_sup_zpowers_y {A : Subgroup G} (hAS : A ≤ S) {g : G} :
     g ∈ A ⊔ zpowers y ↔ ∃ a ∈ A, g = a ∨ g = a * y := by
   have hle : A ≤ normalizer ((zpowers y : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_zpowers_of_comm (h.y_comm a (hAS ha))
-  rw [A3Dich.mem_sup_iff_of_le_normalizer hle]
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute (h.y_comm a (hAS ha))
+  rw [mem_sup_iff_mul_of_le_normalizer hle]
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
     rcases h.mem_zpowers_y.mp hb with rfl | rfl
@@ -87,11 +89,11 @@ include hd
 theorem eq_Q_or_Q' {E : Subgroup G} (hES : E ≤ S) (hE8 : Nat.card E = 8)
     (hEexp : ∀ g ∈ E, g ^ 2 = 1) :
     E = U ⊔ zpowers y ∨ E = conjSubgroup U x ⊔ zpowers y := by
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => comm_of_exp_two hEexp ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hEexp ha hb
   have hyE : y ∈ E := by
     by_contra hyE
     have hy_norm : y ∈ normalizer (E : Set G) :=
-      A3Dich.mem_normalizer_of_forall_comm fun b hb => (h.y_comm b (hES hb)).symm
+      normalizer_of_commute fun b hb => (h.y_comm b (hES hb)).symm
     have hle : zpowers y ≤ normalizer (E : Set G) := zpowers_le.mpr hy_norm
     have hinf : zpowers y ⊓ E = ⊥ := by
       rw [eq_bot_iff]
@@ -100,7 +102,7 @@ theorem eq_Q_or_Q' {E : Subgroup G} (hES : E ≤ S) (hE8 : Nat.card E = 8)
       rcases h.mem_zpowers_y.mp hg.1 with e | e
       · exact e
       · exact absurd (e ▸ hg.2) hyE
-    have hprod := A3Gen.card_sup_mul_card_inf_of_le_normalizer' hle
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hle
     rw [hinf, Subgroup.card_bot, h.card_zpowers_y, hE8] at hprod
     have hSE : zpowers y ⊔ E = S := by
       refine Subgroup.eq_of_le_of_card_ge (sup_le h.zpowers_y_le_S hES) ?_
@@ -109,7 +111,7 @@ theorem eq_Q_or_Q' {E : Subgroup G} (hES : E ≤ S) (hE8 : Nat.card E = 8)
     have hRS : ∀ r ∈ R, ∃ b ∈ E, r = b ∨ r = y * b := by
       intro r hr
       have hr' : r ∈ zpowers y ⊔ E := hSE ▸ h.R_le hr
-      obtain ⟨a, ha, b, hb, rfl⟩ := (A3Dich.mem_sup_iff_of_le_normalizer hle).mp hr'
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hle).mp hr'
       rcases h.mem_zpowers_y.mp ha with rfl | rfl
       · exact ⟨b, hb, Or.inl (by simp)⟩
       · exact ⟨b, hb, Or.inr rfl⟩

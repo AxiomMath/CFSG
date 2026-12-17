@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.O1217Inputs
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.L34AutModel
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K4143Reduce
 import CFSG.Models.PGL
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -29,7 +31,7 @@ private theorem isElemAbelian_sylow_three_of_isLinThreeFour {K : Type} [Group K]
   have hmap : CFSG.Open.IsElemAbelian 3 ((T : Subgroup K).map ε₀.toMonoidHom) :=
     CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr
       (CFSG.RankThree.PartTwo.KFacts.L34.isElementaryAbelian_of_card_eq_nine
-        CFSG.AGLEmbedding.KFactProofs.UPrimeExcL34.card_galoisField_two_two hcard)
+        card_galoisField_two_two hcard)
   have h := hmap.map ε₀.symm.toMonoidHom
   rwa [Subgroup.map_map,
     show ε₀.symm.toMonoidHom.comp ε₀.toMonoidHom = MonoidHom.id K from

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfSUTv
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -55,11 +56,6 @@ private lemma suConf_center_e (hσ : IsUnitaryInvolution σ) (he : herm σ e e =
 private lemma suConf_center_f (hf : herm σ f f = 0) (hef : herm σ e f = 1)
     (hcσ : σ c = c) : herm σ (c • e + f) f = c := by
   rw [herm_add_left, herm_smul_left, hef, mul_one, hcσ, hf, add_zero]
-
-private lemma suConf_add_self_eq_zero [CharP F 2] (x : Fin m → F) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  rw [CharTwo.add_self_eq_zero]
 
 private lemma suConf_add_add_comm [CharP F 2] (x y : Fin m → F) : x + (y + x) = y := by
   funext i
@@ -119,9 +115,9 @@ theorem suConfN_apply [CharP F 2] (he : herm σ e e = 0) (hf : herm σ f f = 0)
   unfold suConfN
   constructor
   · rw [suTv_smul hσ ha hcinv e, hae, mul_one, smul_add, smul_smul,
-      inv_mul_cancel₀ hc, one_smul, ← add_assoc, suConf_add_self_eq_zero, zero_add]
+      inv_mul_cancel₀ hc, one_smul, ← add_assoc, lagVec_add_self, zero_add]
   · rw [suTv_smul hσ ha hcinv f, haf, inv_mul_cancel₀ hc, one_smul,
-      add_comm (c • e) f, ← add_assoc, suConf_add_self_eq_zero, zero_add]
+      add_comm (c • e) f, ← add_assoc, lagVec_add_self, zero_add]
 
 theorem suConfY_apply [CharP F 2] (he : herm σ e e = 0) (hf : herm σ f f = 0)
     (hef : herm σ e f = 1) (hcσ : σ c = c) (hc : c ≠ 0) :

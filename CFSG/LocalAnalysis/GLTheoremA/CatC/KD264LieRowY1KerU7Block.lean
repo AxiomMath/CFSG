@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Block
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Frame
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Sym
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -215,9 +216,6 @@ theorem blkHomU'_surjective (h : UnitaryFieldData p f K) : Function.Surjective (
     ↥(StatedSU 3 (p ^ f) K) ≃* ↥(H0U h) :=
   MulEquiv.ofBijective (blkHomU' h) ⟨blkHomU'_injective h, blkHomU'_surjective h⟩
 
-theorem hF_of (h : UnitaryFieldData p f K) : Nat.card K = (p ^ f) ^ 2 := by
-  rw [h.card, ← pow_mul, mul_comm]
-
 theorem hnq_of {p f : ℕ} (hQ : 3 ∣ p ^ f - 1) : ((3 : ℕ), p ^ f) ≠ (3, 2) := by
   intro heq
   have h2 : p ^ f = 2 := (Prod.mk.inj heq).2
@@ -229,11 +227,11 @@ theorem H0U_isQuasisimple (h : UnitaryFieldData p f K) (hQ : 3 ∣ p ^ f - 1) :
   have : Finite K := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   have hS3 := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K) (p := p)
-    (f := f) (n := 3) (hF_of h) le_rfl (hnq_of hQ)).1
+    (f := f) (n := 3) (LieType.Steinberg.card_eq_sq_of_unitaryFieldData h) le_rfl (hnq_of hQ)).1
   have hS3' : CFSG.Open.IsQuasisimple ↥(StatedSU 3 (p ^ f) K) := by
     obtain ⟨h1, h2, -⟩ := hS3
     exact ⟨h1.commutator_eq_top, h2⟩
-  exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv (blkEquivU h) hS3'
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (blkEquivU h) hS3'
 
 @[expose] def cycM : Matrix (Fin 3) (Fin 3) K := !![0, 0, 1; 1, 0, 0; 0, 1, 0]
 
@@ -281,7 +279,7 @@ theorem cycU_not_central (h : UnitaryFieldData p f K) (hQ : 3 ∣ p ^ f - 1) :
   have : Fact p.Prime := ⟨h.prime⟩
   intro hc
   rw [(CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K) (p := p)
-    (f := f) (n := 3) (hF_of h) le_rfl (hnq_of hQ)).2, Subgroup.mem_subgroupOf] at hc
+    (f := f) (n := 3) (LieType.Steinberg.card_eq_sq_of_unitaryFieldData h) le_rfl (hnq_of hQ)).2, Subgroup.mem_subgroupOf] at hc
   unfold StatedScalars at hc
   obtain ⟨c, hcs⟩ := MonoidHom.mem_range.mp hc
   have hent := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 2) hcs
@@ -291,7 +289,7 @@ theorem H0U_three_dvd (h : UnitaryFieldData p f K) (hQ : 3 ∣ p ^ f - 1) :
     3 ∣ Nat.card (↥(H0U h) ⧸ Subgroup.center ↥(H0U h)) := by
   have : Finite K := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
-  rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv (blkEquivU h)]
+  rw [← card_quot_center_congr (blkEquivU h)]
   exact CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KA7.three_dvd_quot_of_noncentral (cycU h)
     (cycU_pow_three h) (cycU_not_central h hQ)
 

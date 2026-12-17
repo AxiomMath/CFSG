@@ -21,7 +21,7 @@ theorem seven_twelve_of_ne (h : MinCex G T) {E H : Subgroup Γ} (hE : E ∈ bSta
     ⟨hH.1, (le_sup_right.trans hEH), fun hle => hE.2 (le_sup_left.trans hEH |>.trans hle)⟩
   have hT0 : tZero G T ≤ H := by
     rw [tZero_of_ne hZ]
-    exact (C1GN.omegaOneCenterOf_le_self (baum T)).trans (le_sup_right.trans hEH)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (baum T)).trans (le_sup_right.trans hEH)
   exact seven_eleven h hE.1.2 hE.2 hL (le_sup_left.trans hEH) hT0
 
 end CFSG.CGT.PushingUpLit.BHS7

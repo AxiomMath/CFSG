@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -84,29 +85,11 @@ theorem card_eq_one_or_four {N : Subgroup X} {q : X} (hq3 : q ^ 3 = 1)
   · right; rfl
 
 omit [Finite X] in
-theorem mem_normalizer_of_forall_commute {a : X} {K : Subgroup X}
-    (h : ∀ k ∈ K, a * k = k * a) : a ∈ Subgroup.normalizer (K : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    rw [show a * k * a⁻¹ = k by rw [h k hk]; group]
-    exact hk
-  · intro hk
-    have h1 : a * (a * k * a⁻¹) = a * k * a⁻¹ * a := h _ hk
-    have : a * k * a⁻¹ = k := by
-      calc a * k * a⁻¹ = a⁻¹ * (a * (a * k * a⁻¹)) := by group
-        _ = a⁻¹ * (a * k * a⁻¹ * a) := by rw [h1]
-        _ = k := by group
-    rw [← this]
-    exact hk
-
-omit [Finite X] in
 theorem le_of_isPerfect_of_le_sup {F A K : Subgroup X} (hFp : Group.IsPerfect F)
     (hF : F ≤ A ⊔ K) (hAK : ∀ a ∈ A, ∀ k ∈ K, a * k = k * a)
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : F ≤ K := by
   have hAN : A ≤ Subgroup.normalizer (K : Set X) := fun a ha =>
-    mem_normalizer_of_forall_commute (hAK a ha)
+    sec35_mem_normalizer_of_comm (hAK a ha)
   have hcomm : ⁅A ⊔ K, A ⊔ K⁆ ≤ K := by
     rw [Subgroup.commutator_le]
     intro x hx y hy
@@ -158,7 +141,7 @@ theorem mem_of_mem_sup_of_pow {q x : X} {K : Subgroup X} (hq3 : q ^ 3 = 1)
     (hqK : ∀ k ∈ K, q * k = k * q) (hI : Subgroup.zpowers q ⊓ K = ⊥)
     (hx : x ∈ Subgroup.zpowers q ⊔ K) {n : ℕ} (hn : Nat.Coprime n 3) (hxn : x ^ n = 1) : x ∈ K := by
   have hAN : Subgroup.zpowers q ≤ Subgroup.normalizer (K : Set X) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_of_forall_commute hqK)
+    Subgroup.zpowers_le.mpr (sec35_mem_normalizer_of_comm hqK)
   have hx' : x ∈ ((Subgroup.zpowers q : Set X) * (K : Set X)) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ K hAN]; exact hx
   obtain ⟨y, hy, k, hk, rfl⟩ := hx'

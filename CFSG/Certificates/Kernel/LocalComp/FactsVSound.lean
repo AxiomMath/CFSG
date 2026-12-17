@@ -12,6 +12,9 @@ import CFSG.Certificates.Kernel.OpsKSound
 import CFSG.Certificates.Kernel.Spor.OrdCanon
 import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -279,22 +282,18 @@ private theorem ksFV_wordV_bound {P : Nat → Nat} {N : Nat} {R : Nat → Nat} {
 
 
 
-private theorem ksFV_andB {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [CFSG.KC.Ord.andB]
-
 private theorem ksFV_consts {c : Lay} (hc : c.ok = true) :
     c.S = c.d * c.w ∧ c.RM = 2 ^ c.S - 1 := by
   unfold Lay.ok CFSG.KC.Ord.constsOK at hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨hS, hc⟩ := ksFV_andB hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨-, hc⟩ := ksFV_andB hc
-  obtain ⟨hRM, -⟩ := ksFV_andB hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨hS, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨-, hc⟩ := KS.OrdCanon.andB_true hc
+  obtain ⟨hRM, -⟩ := KS.OrdCanon.andB_true hc
   have hRM' : c.RM = 2 ^ c.S - 1 := by
     have h := hRM
     have hpow : Nat.shiftLeft 1 c.S = 2 ^ c.S := Nat.one_shiftLeft c.S
@@ -302,21 +301,6 @@ private theorem ksFV_consts {c : Lay} (hc : c.ok = true) :
     exact Nat.eq_of_beq_eq_true h
   exact ⟨Nat.eq_of_beq_eq_true hS, hRM'⟩
 
-
-private theorem ksFV_mod_div {a B k w : Nat} (h : k + w ≤ B) :
-    (a % 2 ^ B) / 2 ^ k % 2 ^ w = a / 2 ^ k % 2 ^ w := by
-  have hk : k ≤ B := by omega
-  conv_rhs =>
-    rw [show a = a % 2 ^ B + 2 ^ B * (a / 2 ^ B) from
-      (Nat.mod_add_div a (2 ^ B)).symm]
-  rw [show 2 ^ B * (a / 2 ^ B) = 2 ^ k * (2 ^ (B - k) * (a / 2 ^ B)) by
-    rw [← Nat.mul_assoc, ← Nat.pow_add, Nat.add_sub_cancel' hk]]
-  rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos k)]
-  rw [show 2 ^ (B - k) = 2 ^ w * 2 ^ (B - k - w) by
-    rw [← Nat.pow_add]
-    congr 1
-    omega]
-  rw [Nat.mul_assoc, Nat.add_mul_mod_self_left]
 
 private theorem ksFV_rowV_lane {c : Lay} (hc : c.ok = true) {X t j : Nat} (hj : j < c.d) :
     rowV c X t / 2 ^ (c.w * j) % 2 ^ c.w =
@@ -330,7 +314,7 @@ private theorem ksFV_rowV_lane {c : Lay} (hc : c.ok = true) {X t j : Nat} (hj : 
   rw [hmod, Nat.shiftRight_eq', Nat.shiftRight_eq_div_pow]
   change X / 2 ^ (c.S * t) % 2 ^ c.S / 2 ^ (c.w * j) % 2 ^ c.w =
     X / 2 ^ (c.S * t + c.w * j) % 2 ^ c.w
-  rw [ksFV_mod_div (a := X / 2 ^ (c.S * t)) (B := c.S) (k := c.w * j) (w := c.w) ?_]
+  rw [mod_pow_div_mod (a := X / 2 ^ (c.S * t)) (B := c.S) (k := c.w * j) (w := c.w) ?_]
   · rw [Nat.div_div_eq_div_mul, ← Nat.pow_add]
   · rw [hS]
     nlinarith [hj]
@@ -380,7 +364,7 @@ private theorem ksFV_rowV_eq_of_toVec {c : Lay} (hc : c.ok = true) (hp : c.p = 3
     simpa [hp] using hyl
   have he' : ((X / 2 ^ (c.S * t + c.w * j) % 2 ^ c.w : Nat) : ZMod 3) =
       ((Y / 2 ^ (c.S * t + c.w * j) % 2 ^ c.w : Nat) : ZMod 3) := by simpa using he
-  have e := eq_of_cast hxl' hyl' he'
+  have e := twNat_eq hxl' hyl' he'
   rw [ksFV_rowV_lane hc (X := X) (t := t) (j := j) hj,
     ksFV_rowV_lane hc (X := Y) (t := t) (j := j) hj]
   exact e
@@ -672,7 +656,7 @@ private theorem ksFV_eq_of_toMat_eq {p d : Nat} {X Y : Array (Array Nat)}
       have hbY : Y[i][j] < p := by
         rw [← getElem!_pos (Y[i]) j hYj, ← getElem!_pos Y i hYi]
         exact (hY.2 i hid).2 j hjd
-      exact eq_of_cast hbX hbY e
+      exact twNat_eq hbX hbY e
 
 private theorem ksFV_unpackL_inj {c : Lay} {p X Y : Nat} (hc : c.ok = true)
     (hX : Canon p c.d c.w X) (hY : Canon p c.d c.w Y)
@@ -684,7 +668,7 @@ private theorem ksFV_unpackL_inj {c : Lay} {p X Y : Nat} (hc : c.ok = true)
   have e := congrFun (congrFun h ⟨i, hi⟩) ⟨j, hj⟩
   rw [ksFV_toMat_unpackL, ksFV_toMat_unpackL, hS] at e
   rw [ordMat_apply, ordMat_apply] at e
-  exact eq_of_cast (canon_ent hX hi hj) (canon_ent hY hi hj) e
+  exact twNat_eq (canon_ent hX hi hj) (canon_ent hY hi hj) e
 
 private structure ksFV_PVals (c : Lay) (V P : Nat → Nat) (N : Nat) : Prop where
   hc : c.ok = true
@@ -1128,7 +1112,7 @@ private theorem ksFV_rowV_eq_of_toVecP {c : Lay} (hc : c.ok = true) {X Y : Nat}
     rwa [show c.w * (c.d * t + j) = c.S * t + c.w * j by rw [hS]; ring] at hl
   have he' : ((X / 2 ^ (c.S * t + c.w * j) % 2 ^ c.w : Nat) : ZMod c.p) =
       ((Y / 2 ^ (c.S * t + c.w * j) % 2 ^ c.w : Nat) : ZMod c.p) := by simpa using he
-  have e := eq_of_cast hxl hyl he'
+  have e := twNat_eq hxl hyl he'
   rw [ksFV_rowV_lane hc (X := X) (t := t) (j := j) hj,
     ksFV_rowV_lane hc (X := Y) (t := t) (j := j) hj]
   exact e

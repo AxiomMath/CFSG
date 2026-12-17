@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoB
 public import Certificates.Certificate15027
 public import Certificates.Certificate101705
 import CFSG.RankThree.Native.ChainCentralizer
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -25,7 +26,7 @@ open CFSG.RankThree.Native in
 private theorem commA_eq_commAtN (n : ℕ) (p x : Array ℕ) : commA n p x = commAtN n p x := by
   rw [commA, eqA, commAtN, Bool.eq_iff_iff, allLt_iff, allLt_iff]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  rw [compA_get hi, compA_get hi]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hi]
 
 open CFSG.RankThree.Native in
 private theorem commAtN_iff {n : ℕ} {p x : Array ℕ} {P X : Equiv.Perm (Fin n)} (hp : Rep n p P)

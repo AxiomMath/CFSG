@@ -10,6 +10,8 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
+import CFSG.Mathlib.Algebra.Algebra.Field
+import CFSG.Shared.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -76,16 +78,6 @@ private theorem mul_pow_eq_smul {a b : R} {c : Ω} (h : a * b = c • (b * a)) (
       _ = c ^ n • (b ^ n * (a * b)) := by rw [ih, smul_mul_assoc, mul_assoc]
       _ = c ^ (n + 1) • (b ^ (n + 1) * a) := by
         rw [h, mul_smul_comm, smul_smul, ← mul_assoc, ← pow_succ, ← pow_succ]
-
-private theorem pow_mul_eq_smul {a b : R} {c : Ω} (h : a * b = c • (b * a)) (n : ℕ) :
-    a ^ n * b = c ^ n • (b * a ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc a ^ (n + 1) * b = a * (a ^ n * b) := by rw [pow_succ', mul_assoc]
-      _ = c ^ n • (a * b * a ^ n) := by rw [ih, mul_smul_comm, mul_assoc]
-      _ = c ^ (n + 1) • (b * a ^ (n + 1)) := by
-        rw [h, smul_mul_assoc, smul_smul, mul_assoc, ← pow_succ', ← pow_succ]
 
 private def CR3 (a b : R) : Prop := ∃ c : Ω, c ^ 3 = 1 ∧ a * b = c • (b * a)
 
@@ -375,16 +367,6 @@ end Basis
 
 section Normal
 
-private theorem cube_root_cases {ω c : Ω} (hω : ω ^ 2 + ω + 1 = 0) (hc : c ^ 3 = 1) :
-    c = 1 ∨ c = ω ∨ c = ω ^ 2 := by
-  have h : (c - 1) * (c - ω) * (c - ω ^ 2) = 0 := by
-    linear_combination hc + (c - 1) * (ω - 1 - c) * hω
-  rcases mul_eq_zero.1 h with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl (sub_eq_zero.1 h)
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h))
-  · exact Or.inr (Or.inr (sub_eq_zero.1 h))
-
 private theorem exists_twist_two {ω β : Ω} (hω : ω ^ 2 + ω + 1 = 0) (hβ : β ^ 3 = 1) :
     ∃ i < 3, β * ω ^ (2 * i) = 1 := by
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
@@ -412,8 +394,8 @@ private theorem twist_comm {ω α β : Ω} (hω3 : ω ^ 3 = 1) {M : Matrix (Fin 
   set Y₀ : Matrix (Fin 6) (Fin 6) Ω := heisY
   have hXY : X₀ * Y₀ = ω • (Y₀ * X₀) := heisX_mul_heisY hω3
   have hYX : Y₀ * X₀ = ω ^ 2 • (X₀ * Y₀) := heisY_mul_heisX hω3
-  have e2 : Y₀ ^ (2 * j) * X₀ = (ω ^ 2) ^ (2 * j) • (X₀ * Y₀ ^ (2 * j)) := pow_mul_eq_smul hYX _
-  have e3 : X₀ ^ (2 * i) * Y₀ = ω ^ (2 * i) • (Y₀ * X₀ ^ (2 * i)) := pow_mul_eq_smul hXY _
+  have e2 : Y₀ ^ (2 * j) * X₀ = (ω ^ 2) ^ (2 * j) • (X₀ * Y₀ ^ (2 * j)) := pow_mul_eq_smul_mul_pow hYX _
+  have e3 : X₀ ^ (2 * i) * Y₀ = ω ^ (2 * i) • (Y₀ * X₀ ^ (2 * i)) := pow_mul_eq_smul_mul_pow hXY _
   constructor
   · calc Y₀ ^ (2 * j) * X₀ ^ (2 * i) * M * X₀
         = α • (Y₀ ^ (2 * j) * (X₀ ^ (2 * i) * X₀) * M) := by
@@ -468,7 +450,7 @@ theorem exists_heis_normal_form [IsAlgClosed Ω] (h3 : ((3 : ℕ) : Ω) ≠ 0) {
         Units.val_mul]
     refine ⟨μ, ?_, hxy⟩
     obtain ⟨ν, hν0, hν⟩ := hAcube x
-    have h1 := pow_mul_eq_smul hxy 3
+    have h1 := pow_mul_eq_smul_mul_pow hxy 3
     rw [hν, smul_mul_assoc, one_mul, mul_smul_comm, mul_one, smul_smul] at h1
     have h2 : ν = μ ^ 3 * ν := smul_left_injective Ω (hA0 y) h1
     exact mul_right_cancel₀ hν0 (by rw [one_mul]; exact h2.symm)

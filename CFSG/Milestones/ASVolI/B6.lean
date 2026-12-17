@@ -49,31 +49,6 @@ open scoped commutatorElement Pointwise
 
 section BurnsideB6a
 
-private theorem burnsideB6a_conjClosure_eq_iSup {G : Type} [Group G] (X H : Subgroup G) :
-    CFSG.Quasithin.conjClosure X H = ⨆ h ∈ H, X.map (MulAut.conj h).toMonoidHom := by
-  apply le_antisymm
-  · apply CFSG.Quasithin.conjClosure_le
-    intro h hh z hz
-    have hle : X.map (MulAut.conj h).toMonoidHom ≤
-        ⨆ g ∈ H, X.map (MulAut.conj g).toMonoidHom :=
-      le_iSup₂_of_le (f := fun g _ => X.map (MulAut.conj g).toMonoidHom) h hh le_rfl
-    exact hle (Subgroup.mem_map.mpr ⟨z, hz, rfl⟩)
-  · refine iSup₂_le fun g hg => ?_
-    intro x hx
-    obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hx
-    exact CFSG.Quasithin.mem_conjClosure hg hz
-
-private theorem burnsideB6a_Jj_zero {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    CFSG.ASVolI.ChB.Jj H 0 = CFSG.Quasithin.thompsonJ H := by
-  unfold CFSG.ASVolI.ChB.Jj
-  rw [ite_eq_left (Nat.zero_le _), CFSG.higherElemThompson_zero,
-    CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
-
-private theorem burnsideB6a_baumOf_eq {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    CFSG.ASVolI.ChB.baumOf H = CFSG.Quasithin.baum H := by
-  unfold CFSG.ASVolI.ChB.baumOf CFSG.Quasithin.baum
-  rw [burnsideB6a_Jj_zero]
-
 private theorem burnsideB6a_isTwoReduced_top {X : Type} [Group X] {V : Subgroup X}
     (hV : V ∈ CFSG.Quasithin.primeReducedFamily X 2) :
     CFSG.Quasithin.IsTwoReducedIn ⊤ V := by
@@ -234,14 +209,14 @@ theorem as_B_6_8 : B_6_8 := by
       exact key
     · have key := hT.out 1 2
       rw [CFSG.Quasithin.B6.pCoreOf_top] at key
-      simp only [burnsideB6a_Jj_zero]
+      simp only [burnsideB2a_Jj_zero]
       exact key
     · have key := hT.out 2 3
       rw [CFSG.Quasithin.B6.pCoreOf_top] at key
-      simp only [burnsideB6a_Jj_zero, burnsideB6a_baumOf_eq]
+      simp only [burnsideB2a_Jj_zero, burnsideB2a_baumOf_eq_baum]
       exact key
     · intro hJ
-      simp only [burnsideB6a_Jj_zero] at hJ ⊢
+      simp only [burnsideB2a_Jj_zero] at hJ ⊢
       exact ⟨h.thompsonJ_eq_sup hV2 hJ, hV2.2.2.1,
         h.isFFModule_autOn_of_not_commutator_eq_bot hV2 hJ⟩
   · exact h.map_kerIn_eq_frattini

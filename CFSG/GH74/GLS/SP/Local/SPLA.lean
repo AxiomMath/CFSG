@@ -227,7 +227,7 @@ theorem splLeafA_of_cartan (hP : PGL2CartanStmt) : SPLLeafA := by
     · intro x hx
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
       simpa [MulAut.conj_apply] using haY y hy
-    · rw [card_conjBy]
+    · rw [Stage4.Rest.card_conjBy']
 
 end Assembly
 

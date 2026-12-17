@@ -67,7 +67,7 @@ theorem gsp_spec {k l : ℕ}
   have h2 := List.all_eq_true.1 h l (List.mem_range.2 hl)
   rw [beq_iff_eq] at h2
   rw [h2]
-  exact gen_spec _ (chainGens_letters k hk l hl)
+  exact gen_spec _ (Certificates.certificate16039 k hk l hl)
 
 theorem tsp_spec
     {k : ℕ} (hk : k < 6) :

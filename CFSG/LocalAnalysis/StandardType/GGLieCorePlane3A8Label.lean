@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieCorePlane3Defs
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Inputs2
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.StandardType.GGFamLabelKind
 import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpRestTypeDet
@@ -14,6 +13,7 @@ import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AR
 import CFSG.Blueprint.OddStandardExact
 import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbModels
 import CFSG.RankThree.PartTwo.KFacts.K72OutL2
+public meta import Certificates.Certificate2264
 
 public section
 

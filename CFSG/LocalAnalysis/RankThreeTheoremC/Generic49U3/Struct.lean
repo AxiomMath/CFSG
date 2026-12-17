@@ -20,35 +20,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup
   {J : Subgroup G}
 
 
-private theorem struct_add_le_pRank {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite G]
-    {E₁ E₂ H : Subgroup G} (hE₁ : IsElemAbelian p E₁) (hE₂ : IsElemAbelian p E₂) {r₁ r₂ : ℕ}
-    (h₁ : Nat.card E₁ = p ^ r₁) (h₂ : Nat.card E₂ = p ^ r₂)
-    (hc : ∀ x ∈ E₁, ∀ y ∈ E₂, Commute x y) (hdisj : E₁ ⊓ E₂ = ⊥)
-    (h₁H : E₁ ≤ H) (h₂H : E₂ ≤ H) : r₁ + r₂ ≤ CFSG.Open.pRank p H := by
-  let f : E₁ × E₂ →* G := MonoidHom.noncommCoprod E₁.subtype E₂.subtype
-    (fun x y => hc x x.2 y y.2)
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have h : (x : G) * y = 1 := hxy
-    have hx : (x : G) ∈ E₁ ⊓ E₂ := Subgroup.mem_inf.2 ⟨x.2, by
-      rw [eq_inv_of_mul_eq_one_left h]
-      exact E₂.inv_mem y.2⟩
-    rw [hdisj, Subgroup.mem_bot] at hx
-    have hy : (y : G) = 1 := by rw [hx, one_mul] at h; exact h
-    rw [Subgroup.mem_bot, Prod.mk_eq_one]
-    exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-  have hc₁ := hE₁.1
-  have hc₂ := hE₂.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp.one_lt (A := E₁ × E₂) ?_ ?_ ?_ f hf ?_
-  · rintro ⟨a, b⟩ ⟨c, d⟩
-    exact Prod.ext (mul_comm' a c) (mul_comm' b d)
-  · rintro ⟨a, b⟩
-    exact Prod.ext (Subtype.ext (hE₁.2 a a.2)) (Subtype.ext (hE₂.2 b b.2))
-  · rw [Nat.card_prod, h₁, h₂, pow_add]
-  · rintro _ ⟨⟨a, b⟩, rfl⟩
-    exact H.mul_mem (h₁H a.2) (h₂H b.2)
-
 theorem u3_T_structure (hc : U3Config G p P M x J) :
     Nat.card (u3T P x J) = p ^ 3 ∧ (∀ t ∈ u3T P x J, t ^ p = 1) ∧
       ¬ IsMulCommutative (u3T P x J) ∧ x ∉ J := by
@@ -334,7 +305,7 @@ theorem u3_S_decomp (hc : U3Config G p P M x J) :
       have : g ∈ u3T P x J ⊓ Z := ⟨hETT hg.1, hE'Z hg.2⟩
       rwa [hTZ] at this
     have hST : u3T P x J ≤ u3S P x := inf_le_left
-    have h4 := struct_add_le_pRank hp hETel hE'elem hETcard hE'card hcomm hdisj
+    have h4 := add_le_pRank_local hp hETel hE'elem hETcard hE'card hcomm hdisj
       (H := u3S P x) (hETT.trans hST) (hE'Z.trans hZS)
     have h3 : CFSG.Open.pRank p (u3S P x) = 3 := hc.generic.2.2.2
     omega

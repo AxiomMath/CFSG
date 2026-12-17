@@ -40,11 +40,11 @@ theorem gen49bl_mem_of_pow_eq_one (h : Gen49BHyp p S R Γ x) {t : Y} (ht : t ∈
     exact (Commute.zpow_left (h.gen49bl_commute ht (h.le_sylow hr)) k).eq
   have hE : IsElemAbelian p (R ⊔ zpowers t) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p h.elemAbelian
-      (isElemAbelian_zpowers htp) hcomm
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one htp) hcomm
   have heq : R = R ⊔ zpowers t :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_subgroup_eq_of_rank_bound p hp hE le_sup_left 2
       h.card_eq ((CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp le_top).trans h.pRank_le)
-  have : t ∈ R ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have : t ∈ R ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   rwa [← heq] at this
 
 theorem gen49bl_center_eq_bot (h : Gen49BHyp p S R Γ x) (hR0 : CFSG.pCore p Y = ⊥)

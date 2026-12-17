@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataKParam
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -134,7 +135,7 @@ theorem exists_elemAbelian_of_pair {M K L : Subgroup G} (hK : K ∈ calC M) (hKn
     (hQA₀.trans hA₀K) (zpowers_le.2 (hMK (hL.1.le ha₂L))) hb₁K hb₁
     (fun u hu => P2251c.inv_mul_conj_mem_of_mem_centralizerMod (hBK (hQB hu)) hb₁K)
     fun v hv => P2251c.inv_mul_conj_mem_of_mem_centralizerMod (hLC (zpowers_le.2 ha₂L hv)) hb₁K
-  have hna : a₂ ∉ zpowers a₁ := fun h => P2251c.not_mem_of_orderOf_eq_three
+  have hna : a₂ ∉ zpowers a₁ := fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) ha₂
     (P2251c.mem_pCoreOf_of_mem_centralizerMod hKZ (zpowers_le.2 ha₁K h) (hLC ha₂L))
   obtain ⟨hEel, hEc⟩ := CFSG.ComponentClassification.UnbalancedGS.RankOneCenter.pair_isElementaryAbelian_card
@@ -148,8 +149,8 @@ theorem exists_elemAbelian_of_pair {M K L : Subgroup G} (hK : K ∈ calC M) (hKn
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hR.isPGroup
     rw [hn]
     exact (Nat.prime_three.odd_of_ne_two (by norm_num)).pow
-  have ha₁R : a₁ ∈ R := hER (mem_sup_left (mem_zpowers a₁))
-  have ha₂R : a₂ ∈ R := hER (mem_sup_right (mem_zpowers a₂))
+  have ha₁R : a₁ ∈ R := hER (Subgroup.mem_sup_left (mem_zpowers a₁))
+  have ha₂R : a₂ ∈ R := hER (Subgroup.mem_sup_right (mem_zpowers a₂))
   have ha₁C := P2251c.mem_centralizer_of_isCyclic hR.isPGroup (hR.le.trans hMK)
     (uc22p2251b_isCyclic_of_isPGroup hKs.layerShape Nat.prime_three (by norm_num) inf_le_right
       (hR.isPGroup.to_le inf_le_left)) ha₁R ha₁K ha₁
@@ -189,8 +190,8 @@ theorem uc22p2251d_eq (D : Data G) (hx : DataExt D) (he : 3 < CFSG.Open.evenRank
   obtain ⟨R, E, A, hR, hEZ, hEel, hEc, hA, hAel, hAc⟩ := P2251d.exists_elemAbelian_of_pair hK hKn hL
     (Ne.symm hLK) hKs hLs hM3 hpp hp5 (hx.four_le he p hp)
   have hΓ := h76 K hK p hp 3 Nat.prime_three E (hEZ.trans (inf_le_left.trans hR.le)) hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp hA hAel hAc))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp hA hAel hAc))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (hA.trans (inf_le_inf_left _ ((centralizer_le hXE).trans (centralizer_le_normalizer _)))) hAel hAc))
   exact h3 (h614 (UC6S846.sig_subset_sig1 hSg hns) 3 Nat.prime_three (by norm_num) h3σ R hR E hEZ hEel hEc hΓ)
 

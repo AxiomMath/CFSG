@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialitySpin
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -50,14 +51,10 @@ section CharTwo
 
 variable [CharP K 2]
 
-theorem repSign_cast (i j : Fin 4) (s t : Bool) : (repSign i j s t : K) = 1 :=
-  intCast_eq_one_of_natAbs (by
-    rcases repSign_eq_one_or_eq_neg_one i j s t with h | h <;> rw [h] <;> rfl)
-
 theorem xr_eq_longRoot {γ : Fin 4 → ℤ} {i j : Fin 4} (hij : i ≠ j) {s t : Bool}
     (h : toStdD 4 γ = lv i j s t) (c : K) :
     xr γ c = (plusFrame 4 K three_le_four).longRoot hij s t (.ofAdd c) := by
-  rw [xr, SpinPlus.x, h, rootElt_eq _ hij rfl, repSign_cast, one_mul]
+  rw [xr, SpinPlus.x, h, rootElt_eq _ hij rfl, SeitzReduction.F4Pilot.repSign_cast_charTwo, one_mul]
 
 theorem X8_mulVec {γ : Fin 4 → ℤ} {i j : Fin 4} (hij : i ≠ j) {s t : Bool}
     (h : toStdD 4 γ = lv i j s t) (c : K) (y : Fin (2 * 4) → K) :
@@ -108,7 +105,7 @@ variable [Finite K]
 @[expose] noncomputable def theta : MulAut (Om8 K) := MulAut.congr modelEquiv8 triSpinAut
 
 theorem theta_model (z : Sp8 K) : theta (model8 z) = model8 (triSpin z) := by
-  rw [theta, ← modelEquiv8_apply, congr_apply_apply', modelEquiv8_apply, triSpinAut_apply]
+  rw [theta, ← modelEquiv8_apply, CFSG.mulAut_congr_apply_apply, modelEquiv8_apply, triSpinAut_apply]
 
 theorem theta_X8 {γ : Fin 4 → ℤ} (hγ : γ ∈ rootsD4) (c : K) : theta (X8 γ c) = X8 (tri γ) c := by
   rw [X8, theta_model, triSpin_xr hγ]

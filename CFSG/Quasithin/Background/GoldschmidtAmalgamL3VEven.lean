@@ -97,7 +97,7 @@ theorem Vv_le_W_even {m : ℕ} {p : ℕ → CosetGeom (A ⊔ B) A B} (e : EvenCr
   have hm1t : vtype (p (m - 1)) = false :=
     e.vt_false (by omega) (by obtain ⟨k, hk⟩ := e.odd; exact ⟨k, by omega⟩)
   have hadjm : (graph (A ⊔ B) A B).Adj (p (m - 1)) (p m) := e.adj (by omega) (by omega)
-  obtain ⟨g0, hg0W, hg0n⟩ := IsConcreteLE.not_le_iff_exists.mp hbad
+  obtain ⟨g0, hg0W, hg0n⟩ := not_le_iff_exists_mem_notMem.mp hbad
   have hg0a : g0 ∈ ballStab 1 (p (m - 1)) := h.good_even e hg0W
   have hg0s : g0 ∈ stab (p (m - 1)) := ballStab_le_stab 1 _ hg0a
   have hdm : CosetGeom.dist (p (m - 1)) (p m) ≤ 1 := by
@@ -174,7 +174,7 @@ theorem exists_far_even {m : ℕ} {p : ℕ → CosetGeom (A ⊔ B) A B} (e : Eve
   have hV0 : Vv V (p 0) = V := by
     rw [e.start]
     exact Vv_γ₀ h.natural.reduced.2.1
-  obtain ⟨x, hxV, hxn⟩ := IsConcreteLE.not_le_iff_exists.mp e.not_le
+  obtain ⟨x, hxV, hxn⟩ := not_le_iff_exists_mem_notMem.mp e.not_le
   have hx0 : x ∈ Vv V (p 0) := by rw [hV0]; exact hxV
   have hxa : x ∈ stab (p (m + 1)) := by
     refine h.Vv_le_stab_A e.crit hv0 ?_ hx0

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aJ4E
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aJ4G
 public import CFSG.Quasithin.H13.J4TypeFinal
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aJ4A
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -38,12 +39,12 @@ theorem l24Unique_P0 : O11.L24Unique P0 := by
   have hP0z : P0 ≤ Subgroup.centralizer ({z0} : Set J) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr ((z0_central hM hF).2 x hx)
   intro B₁ B₂ h₁ h₂
-  exact eq_of_le_centralizer isTypeJ4Centralizer_z0 isSylowTwoOf_P0 hP0z h₁ h₂
+  exact eq_of_le_centralizer isTypeJ4Centralizer_z0 J4Loc.isSylowTwoOf_P0 hP0z h₁ h₂
     (le_centralizer_z0 h₁) (le_centralizer_z0 h₂)
 
 theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecS.factJ4UniqueL24_holds : FactJ4UniqueL24 := by
   intro Q _ _ hQ S hS
   obtain ⟨e⟩ := hQ
-  exact O11.l24Unique_of_equiv isSylowTwoOf_P0 l24Unique_P0 ⟨e.trans (seedEquiv j4Facts.mat)⟩ hS
+  exact O11.l24Unique_of_equiv J4Loc.isSylowTwoOf_P0 l24Unique_P0 ⟨e.trans (seedEquiv j4Facts.mat)⟩ hS
 
 end CFSG.Quasithin.Vol2.Ch11.SecS.J4U

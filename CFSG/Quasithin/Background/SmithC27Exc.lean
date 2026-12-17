@@ -222,8 +222,8 @@ theorem relIndex_eq_35 (h : Hyp27 H R M K) {T : Subgroup G}
     refine ⟨⟨?_, hx.1⟩, hx.2⟩
     rw [hKC] at hx
     exact hO2M hx
-  have e1 := card_eq_card_autOn_mul hKN
-  have e2 := card_eq_card_autOn_mul (inf_le_right.trans hKN : M ⊓ K ≤ _)
+  have e1 := H13.L32A.S2.card_eq_card_autOn_mul hKN
+  have e2 := H13.L32A.S2.card_eq_card_autOn_mul (inf_le_right.trans hKN : M ⊓ K ≤ _)
   rw [hMKC] at e2
   have hc1 : Nat.card ↥(autOn K (Vc R K)) = 2520 := hcardK
   have hc2 : Nat.card ↥(autOn (M ⊓ K) (Vc R K)) = 72 := hcardMK

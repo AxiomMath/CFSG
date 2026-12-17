@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.TcRes.TransSound
 public import CFSG.Certificates.Kernel.TcRes.PlaneSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -31,10 +34,10 @@ theorem tab5_lanes {U L M : ℕ → ℕ} (htab : ∀ i < 5, tabs5OK U L M i = tr
     fld (U m) 12 c = dg5 c m ∧ fld (L m) 12 c = b2n (ld5OK c m) ∧
       fld (M m) 12 c = b2n (m5Pred c m) := by
   have h := htab (c / 125) (by omega)
-  simp only [tabs5OK, Lane.allLt_iff, Lane.nadd, Lane.nmul] at h
+  simp only [tabs5OK, Lane.allLt_iff, CFSG.r_add, CFSG.r_mul] at h
   have h2 := h (c % 125) (Nat.mod_lt _ (by norm_num))
   rw [Nat.div_add_mod] at h2
-  simp only [tab5OK, Lane.allLt_iff, Lane.andB_eq_true, Lane.beq_eq_true] at h2
+  simp only [tab5OK, Lane.allLt_iff, Lane.andB_eq_true, beq_eq_true] at h2
   exact h2 m hm
 
 theorem dg5_lt (c m : ℕ) : dg5 c m < 5 := Nat.mod_lt _ (by norm_num)
@@ -90,7 +93,7 @@ theorem m5Pred_iff {c : ℕ} (hc : c < 625) (j : Fin 4) : m5Pred c j = true ↔
   have e0 : v5 c j = 0 ↔ dg5 c j = 0 := by
     have := v5_eq_nat (c := c) (m := j) (a := 0) (by norm_num)
     rwa [Nat.cast_zero] at this
-  simp only [m5Pred, Lane.andB_eq_true, Lane.anyLt_iff, Lane.blt_eq_true, Lane.beq_eq_true, e0]
+  simp only [m5Pred, Lane.andB_eq_true, Lane.anyLt_iff, blt_eq_true, beq_eq_true, e0]
   constructor
   · rintro ⟨⟨i, hi, hji, hl⟩, h0⟩
     exact ⟨⟨⟨i, hi⟩, hji, (isLead5_iff hc ⟨i, hi⟩).1 hl⟩, h0⟩
@@ -220,7 +223,7 @@ theorem sw5Walk_spec (L M LF : ℕ → ℕ) (s : ℕ) : ∀ c p prev,
         CFSG.TcRes.TK.andB (Nat.beq (Nat.land (Nat.shiftRight e 20) 1) s)
           (CFSG.TcRes.TK.andB (anyLt 4 fun j => CFSG.TcRes.TK.andB (lane1 (L j) c2) (lane1 (M j) c1))
             (CFSG.TcRes.TK.andB (Nat.blt prev key) (sw5Walk L M LF s c (Nat.succ p) key)))) = true at h
-    simp only [Lane.strictB_eq, Lane.andB_eq_true, Lane.anyLt_iff, Lane.blt_eq_true] at h
+    simp only [Lane.strictB_eq, Lane.andB_eq_true, Lane.anyLt_iff, blt_eq_true] at h
     exact ⟨h.2.1, h.2.2.1, h.2.2.2⟩
   intro c
   induction c with
@@ -257,14 +260,14 @@ theorem sweep5Raw_of_checks {U L M LF : ℕ → ℕ} (htab : ∀ i < 5, tabs5OK 
     Sweep5Raw (806 * s) (806 * s + 806) (fun p =>
       (v5 (Nat.land (prec5 LF p) 1023), v5 (Nat.land (Nat.shiftRight (prec5 LF p) 10) 1023))) := by
   classical
-  simp only [sw5OK, Lane.andB_eq_true, Lane.beq_eq_true] at hsw
+  simp only [sw5OK, Lane.andB_eq_true, beq_eq_true] at hsw
   obtain ⟨hnp, hwalk⟩ := hsw
   obtain ⟨hr, hmono⟩ := sw5Walk_spec L M LF s _ _ _ hwalk
   have hlt : ∀ {X c : ℕ}, X < 2 ^ (12 * 625) → lane1 X c = true → c < 625 := by
     intro X c hX h
     by_contra hc
     have := Lane.fld_eq_zero_of_lt 12 625 X hX (by omega : 625 ≤ c)
-    simp only [lane1, Lane.beq_eq_true, this] at h
+    simp only [lane1, beq_eq_true, this] at h
     exact absurd h (by norm_num)
   have hred : ∀ t < 806, rc1 LF (806 * s + t) < 625 ∧ rc2 LF (806 * s + t) < 625 ∧
       IsReduced (v5 (rc1 LF (806 * s + t))) (v5 (rc2 LF (806 * s + t))) := by
@@ -273,7 +276,7 @@ theorem sweep5Raw_of_checks {U L M LF : ℕ → ℕ} (htab : ∀ i < 5, tabs5OK 
     have h2 := hlt (hLM j hj).1 hL
     have h1 := hlt (hLM j hj).2 hM
     refine ⟨h1, h2, ?_⟩
-    simp only [lane1, Lane.beq_eq_true] at hL hM
+    simp only [lane1, beq_eq_true] at hL hM
     rw [(tab5_lanes htab h2 hj).2.1, b2n_eq_one] at hL
     rw [(tab5_lanes htab h1 hj).2.2, b2n_eq_one] at hM
     obtain ⟨⟨i, hji, hli⟩, h0⟩ := (m5Pred_iff h1 ⟨j, hj⟩).1 hM

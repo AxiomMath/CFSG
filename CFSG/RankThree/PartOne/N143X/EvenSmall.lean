@@ -1,33 +1,13 @@
 module
 
 public import CFSG.RankThree.PartOne.N143X.WeylMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.RankThree.PartOne.N143X
 
 open Matrix CFSG CFSG.Assembly.LowTwoRank
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {g : ℕ} (hK : Nat.card K = 2 ^ g) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := g) (by rw [Fintype.card_eq_nat_card]; exact hK)
-
-theorem natCast_ne_zero_of_card_two_pow {K : Type} [Field K] [Finite K] {g : ℕ}
-    (hK : Nat.card K = 2 ^ g) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  have hchar : CharP K 2 := charP_two_of_card hK
-  intro h
-  have := (CharP.cast_eq_zero_iff K 2 p).1 h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 this).symm
-
-theorem det_eq_one_of_mem_statedSL' {n : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (hA : A ∈ StatedSL n K) : (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
-theorem det_eq_one_of_mem_statedSU' {n q : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (hA : A ∈ StatedSU n q K) : (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hA
 
 theorem pow_eq_one_of_scalar_det {n : ℕ} {K : Type} [Field K] {c : Kˣ}
     (hdet : ((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) :
@@ -47,7 +27,7 @@ theorem factorization_three_psl_le {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 
   refine factorization_three_le_one_of_matrix_model (StatedSL n K) e hp hpK (d := n) ?_ ?_ hE
     (by simpa using hn)
   · intro c hc
-    exact pow_eq_one_of_scalar_det (det_eq_one_of_mem_statedSL' hc)
+    exact pow_eq_one_of_scalar_det (Open.StatedAPI.det_of_mem_statedSL hc)
   · intro h
     have := Nat.le_of_dvd (by omega) h
     omega
@@ -59,12 +39,12 @@ theorem factorization_three_psu_le {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn3 : 3 ≤ n := hadm.2.2.1
   have hf : 1 ≤ f := hadm.2.1
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_card_two_pow (g := 2 * f)
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_card_two_pow (f := 2 * f)
     (by rw [hK, ← pow_mul, mul_comm]) hp (by omega)
   refine factorization_three_le_one_of_matrix_model (StatedSU n (2 ^ f) K) e hp hpK (d := n) ?_ ?_
     hE (by simpa using hn)
   · intro c hc
-    exact pow_eq_one_of_scalar_det (det_eq_one_of_mem_statedSU' hc)
+    exact pow_eq_one_of_scalar_det (Open.StatedAPI.det_of_mem_statedSU hc)
   · intro h
     have := Nat.le_of_dvd (by omega) h
     omega

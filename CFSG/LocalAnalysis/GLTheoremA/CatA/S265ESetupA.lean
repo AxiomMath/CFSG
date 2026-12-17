@@ -46,11 +46,11 @@ theorem s265e_actRange {p : ℕ} {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup 
     (cfg : QSCfg p S B T x D K) [S.Normal] :
     IsElemAbelian p (B.map (S2019.actQuot S)) ∧ p ^ 3 ≤ Nat.card (B.map (S2019.actQuot S)) := by
   have hp := cfg.prime
-  have hSperf : ⁅S, S⁆ = S := S2019.commutator_self_eq_of_isQuasisimple cfg.quasi
+  have hSperf : ⁅S, S⁆ = S := QuasithinUnique.L246C127.MAbs.comm_eq_self cfg.quasi
   set φ : ↥B →* MulAut (↥S ⧸ Subgroup.center ↥S) := (S2019.actQuot S).comp B.subtype with hφ
   have hrange : φ.range = B.map (S2019.actQuot S) := by
     ext a
-    simp [hφ, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [hφ, Subgroup.mem_map]
   refine ⟨CFSG.SectionRank.isElemAbelian_map cfg.elem _, ?_⟩
   rw [← hrange]
   have hker : Nat.card φ.ker ≤ p := by
@@ -58,7 +58,7 @@ theorem s265e_actRange {p : ℕ} {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup 
       rintro _ ⟨b, hb, rfl⟩
       have h1 : S2019.actQuot S (b : Ω) = 1 := hb
       have hc : CentMod p S (b : Ω) :=
-        centMod_of_mem_centralizer (s265e_mem_centralizer_of_actQuot_eq_one S hSperf h1)
+        Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (s265e_mem_centralizer_of_actQuot_eq_one S hSperf h1)
       exact (cfg.centB b b.2).1 hc
     calc Nat.card φ.ker = Nat.card (φ.ker.map B.subtype) :=
           (Subgroup.card_map_of_injective B.subtype_injective).symm
@@ -83,7 +83,7 @@ theorem s265e_exists_d0 {p : ℕ} {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup
   have hLx : S ≤ Subgroup.centralizer ({x} : Set Ω) := fun s _ =>
     Subgroup.mem_centralizer_singleton_iff.2 (cfg.xcen s)
   obtain ⟨-, -, -, -, -, hKcomp, -⟩ := cfg.std
-  refine ⟨d₀, hdB, hdx, fun hC => hdx ((cfg.centB d₀ hdB).1 (centMod_of_mem_centralizer hC)), ?_⟩
+  refine ⟨d₀, hdB, hdx, fun hC => hdx ((cfg.centB d₀ hdB).1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hC)), ?_⟩
   rwa [S171.L_cs_eq cfg.prime cfg.x1 cfg.std hdD hdx hLx] at hKcomp
 
 end Cfg

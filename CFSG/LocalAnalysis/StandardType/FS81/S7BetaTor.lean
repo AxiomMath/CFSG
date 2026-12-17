@@ -1,13 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S7R120
 import CFSG.LocalAnalysis.StandardType.FS81.S7AutAt
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelIdent
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelCent
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.LocalAnalysis.StandardType.FS81.Realized
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -22,7 +22,7 @@ private theorem betaTor_exists_rebase
     ∃ ι' : adjointGroup .E8 (GaloisField 2 1) →* G,
       Function.Injective ι' ∧ ι'.range = Y ∧
         ι' (rootThree .E8 (GaloisField 2 1) (highRoot .E8)) = b₀ * B.b 1 := by
-  have hK2 : Nat.card (GaloisField 2 1) = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card (GaloisField 2 1) = 2 := card_galoisField_two_one
   have hA : E8AutAt Row.twD7 := e8AutAt_twD7
   obtain ⟨ι, hι_inj, hι_range⟩ := exists_injective_hom_range_eq_of_isEm_eight h.isEm
   have h120 : (normalizerLines ι.range E (b₀ * B.b 1)).ncard = 120 := by
@@ -92,7 +92,7 @@ private theorem betaTor_comap_le_centralizer_rootThree
 theorem twD7BetaTorAt_holds :
     TwD7BetaTorAt := by
   intro G _ _ b₀ K E B Y h F hF hFab hFcard
-  have hK2 : Nat.card (GaloisField 2 1) = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card (GaloisField 2 1) = 2 := card_galoisField_two_one
   obtain ⟨ι', hι'_inj, hι'_rangeY, hι'_sθ⟩ := betaTor_exists_rebase h
   have hβeq : rowRootElt Row.twD7 B b₀ =
       ι' (rootThree .E8 (GaloisField 2 1) (highRoot .E8)) := by
@@ -102,7 +102,7 @@ theorem twD7BetaTorAt_holds :
       (Subgroup.centralizer ({rootThree .E8 (GaloisField 2 1) (highRoot .E8)} :
         Set (adjointGroup .E8 (GaloisField 2 1)))).map ι' := by
     rw [hβeq]
-    exact centralizer_singleton_inf_range_eq_map ι' hι'_inj
+    exact map_cent_single ι' hι'_inj
       (rootThree .E8 (GaloisField 2 1) (highRoot .E8))
   have hFleY : F ≤ Y := hF.trans inf_le_right
   have hFle_range : F ≤ ι'.range := by

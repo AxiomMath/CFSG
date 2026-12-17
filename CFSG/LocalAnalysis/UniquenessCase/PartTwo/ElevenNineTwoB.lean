@@ -28,7 +28,7 @@ theorem commutator_mem_pCoreOf_of_mem_OInf {Y : Subgroup G} (hY : F11.O2E Y = Y)
       obtain ⟨b, rfl⟩ := hπs a
       have : b ∈ (rankThreeLayer (⊤ : Subgroup (Bar2 Y))).comap π := by rw [h1]; trivial
       exact this
-    rw [uc22p22u_layer_eq_rankThreeLayer_top, h2]
+    rw [P22y.layer_eq_rankThreeLayer_top, h2]
   have : (CFSG.solvableRadical ↥Y).Normal := CFSG.ABGLocalTools.solvableRadical_normal
   have : Group.IsSolvable (CFSG.solvableRadical ↥Y) :=
     CFSG.ABGLocalTools.solvableRadical_isSolvable

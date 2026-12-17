@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolTypeInv
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolTwoLines
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolLinesH
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolNumbers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -54,7 +55,7 @@ theorem sym1119_numbers_all (_h45 : Sec4.Item4_5) (hNum : Sym1119Numbers)
   have hac : a ∉ Subgroup.zpowers c := (sym1119_indep h).1
   have hr3ne : r ^ 3 ≠ 1 := fun hr3 =>
     hctx.rs_ne (Item1119Sym.closure_eq_of_pow_three_eq_one hrc hr3 hctx.s_eq_c ha hac)
-  obtain ⟨k, hk⟩ := sym1119_pow_R h (sym1119_r_mem_R h)
+  obtain ⟨k, hk⟩ := Item1116Proof.exists_pow_eq_one_of_mem h (sym1119_r_mem_R h)
   obtain ⟨j, -, hordj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hk)
   have hj2 : 2 ≤ j := by
     by_contra hlt
@@ -120,7 +121,7 @@ theorem sym1119_noConjInAD (h45 : Sec4.Item4_5) (hctx : Sym1119Ctx G A c L a R Y
   have hindep : a ∉ Subgroup.closure ({c, d} : Set G) := (sym1119_indep h).2.2.2.2.1
   have hzc : k * c * k⁻¹ ∉ Subgroup.closure ({c, d} : Set G) := by
     intro hzcl
-    obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair had hk
+    obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair had hk
     have hai : a ^ i ∈ Subgroup.closure ({c, d} : Set G) := by
       have e : a ^ i = (k * c * k⁻¹) * (d ^ j)⁻¹ := by rw [hij]; group
       rw [e]

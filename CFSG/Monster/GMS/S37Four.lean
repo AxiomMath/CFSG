@@ -4,6 +4,9 @@ public import CFSG.Monster.GMS.S37Three
 public import CFSG.Monster.GMS.Facts.Section4Coh
 import CFSG.Monster.GMS.Coxeter
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,9 +56,9 @@ theorem vreach_of_mem_cent
   by_cases hyx : y = x
   · subst hyx
     exact VReach.refl hy
-  have hxx := sq_eq_one_of_isConj ha hx
-  have hyy := sq_eq_one_of_isConj ha hy
-  have hxy : x * y = y * x := (mem_cent_iff.mp hc).symm
+  have hxx := S365.sq_of_isConj_a ha hx
+  have hyy := S365.sq_of_isConj_a ha hy
+  have hxy : x * y = y * x := (mem_cent_iff'.mp hc).symm
   have hxy1 : x * y ≠ 1 := fun h =>
     hyx (by rw [eq_inv_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right hxx])
   have hxysq : (x * y) * (x * y) = 1 :=
@@ -63,7 +66,7 @@ theorem vreach_of_mem_cent
       _ = x * (x * y) * y := by rw [← hxy]
       _ = (x * x) * (y * y) := by group
       _ = 1 := by rw [hxx, hyy, one_mul]
-  have hxy2 : orderOf (x * y) = 2 := orderOf_eq_two_of_mul_self hxysq hxy1
+  have hxy2 : orderOf (x * y) = 2 := orderOf_eq_two' hxysq hxy1
   rcases s31_five I.sls I.tableV I.leech hG I.leechInv hxy2 with hA | hB
   · exact VReach.of_mem_twoANbr ha hx ⟨hy, hA⟩
   · have hn := ncard_commonNbr_twoB I.sls I.tableV I.leech I.tableIII I.tableIVBaby I.threeSwap
@@ -165,11 +168,11 @@ theorem vreach_of_mem_gammaNbr
   have ha : orderOf a = 2 := hG.1.1
   have hz₀ : orderOf z₀ = 2 := hG.2.1
   have hyA : IsConj a y := isConj_of_mem_typeSet h3C
-  have hxx := sq_eq_one_of_isConj ha hx
-  have hyy := sq_eq_one_of_isConj ha hyA
+  have hxx := S365.sq_of_isConj_a ha hx
+  have hyy := S365.sq_of_isConj_a ha hyA
   obtain ⟨z, hz⟩ : (twoANbr a y).Nonempty :=
     table7_nonempty I.sls I.tableV I.leech I.tableIII I.tableIVBaby hG hyA .two_A
-  have hzz := sq_eq_one_of_isConj ha hz.1
+  have hzz := S365.sq_of_isConj_a ha hz.1
   have hzg : z ∈ gammaNbr a z₀ x := (s372_one I hG hCN hES hEC hE1 hF4 hLO hOD hx hy hz).2
   have hyz : y * z ∈ twoANbr a y :=
     ⟨hz.2, by rw [← mul_assoc, hyy, one_mul]; exact hz.1⟩
@@ -181,20 +184,20 @@ theorem vreach_of_mem_gammaNbr
     have hxz : orderOf (x * z) = 3 := orderOf_mul_of_mem_typeSet ha hz₀ h1
     have hxyz : orderOf (x * (y * z)) = 3 := orderOf_mul_of_mem_typeSet ha hz₀ h2
     have hxy : orderOf (x * y) = 3 := orderOf_mul_of_mem_typeSet ha hz₀ h3C
-    have hzx : orderOf (z * x) = 3 := (orderOf_eq_of_isConj (S57.isConj_mul_swap z x)).trans hxz
+    have hzx : orderOf (z * x) = 3 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (S57.isConj_mul_swap z x)).trans hxz
     have hzxy : orderOf (z * x * y) = 3 := by
       have e : z * x * y = z * (x * (y * z)) * z⁻¹ := by
         rw [inv_eq_of_mul_eq_one_right hzz]
         calc z * x * y = z * x * y * (z * z) := by rw [hzz, mul_one]
           _ = z * (x * (y * z)) * z := by group
-      rw [e, orderOf_conj_eq, hxyz]
+      rw [e, orderOf_conj_aux, hxyz]
     have h3 : ∀ w : G, orderOf w = 3 → w ^ 3 = 1 := fun w hw => by
       have := pow_orderOf_eq_one w
       rwa [hw] at this
     have hyz2 : (y * z) ^ 2 = 1 := by
       rw [pow_two]
-      exact sq_eq_one_of_isConj ha hz.2
-    exact ne_one_of_isConj ha hz.1
+      exact S365.sq_of_isConj_a ha hz.2
+    exact S365.ne_one_of_isConj_a ha hz.1
       (coxeter_three_three_three_collapse hzz hxx hyy (h3 _ hzx) (h3 _ hxy) hyz2 (h3 _ hzxy)).1
   rcases hnot with hn | hn
   · exact (vreach_of_mem_gammaNbr_aux I hG hCN hF5 hx hzg hn).trans
@@ -209,8 +212,8 @@ theorem exists_twoB_cent
   obtain ⟨c, hc⟩ := isConj_iff.mp hx
   refine ⟨c * z * c⁻¹, ?_, h.isConj_z.trans (isConj_iff.mpr ⟨c, rfl⟩)⟩
   rw [← hc]
-  have hza : z * a = a * z := mem_cent_iff.mp h.tableV.mem_z
-  rw [mem_cent_iff]
+  have hza : z * a = a * z := mem_cent_iff'.mp h.tableV.mem_z
+  rw [mem_cent_iff']
   calc c * z * c⁻¹ * (c * a * c⁻¹) = c * (z * a) * c⁻¹ := by group
     _ = c * (a * z) * c⁻¹ := by rw [hza]
     _ = c * a * c⁻¹ * (c * z * c⁻¹) := by group
@@ -223,13 +226,13 @@ theorem vreach_all
   have ha : orderOf a = 2 := hG.1.1
   have hz₀ : orderOf z₀ = 2 := hG.2.1
   obtain ⟨t, htx, htB⟩ := exists_twoB_cent I hG hx
-  have ht2 : orderOf t = 2 := (orderOf_eq_of_isConj htB).symm.trans hz₀
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf ht2
-  have hyy := sq_eq_one_of_isConj ha hy
+  have ht2 : orderOf t = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five htB).symm.trans hz₀
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two ht2
+  have hyy := S365.sq_of_isConj_a ha hy
   have hev : Even (orderOf (t * y)) := by
     rcases Nat.even_or_odd (orderOf (t * y)) with h | h
     · exact h
-    · exact absurd (hy.trans (htB.trans (isConj_of_involutions_of_odd_orderOf_mul htt hyy h)).symm)
+    · exact absurd (hy.trans (htB.trans (CFSG.isConj_of_odd_orderOf_mul htt hyy h)).symm)
         hG.not_isConj
   obtain ⟨m, hm⟩ := hev
   have hm0 : 0 < m := by
@@ -237,19 +240,19 @@ theorem vreach_all
     omega
   obtain ⟨hss, hs1, hst, hsy, -⟩ :=
     dihedral_data htt hyy (show orderOf (t * y) = 2 * m by omega) hm0
-  have hs2 : orderOf ((t * y) ^ m) = 2 := orderOf_eq_two_of_mul_self hss hs1
-  have htC : t ∈ Subgroup.centralizer ({(t * y) ^ m} : Set G) := mem_cent_iff.mpr hst.symm
+  have hs2 : orderOf ((t * y) ^ m) = 2 := orderOf_eq_two' hss hs1
+  have htC : t ∈ Subgroup.centralizer ({(t * y) ^ m} : Set G) := mem_cent_iff'.mpr hst.symm
   rcases s31_five I.sls I.tableV I.leech hG I.leechInv hs2 with hsA | hsB
   ·
     have hxs : (t * y) ^ m ∈ gammaNbr a z₀ x :=
       mem_gammaNbr_of_twoB I hG hx hsA ⟨t, Subgroup.mem_inf.mpr ⟨htx, htC⟩, htB⟩
     exact (vreach_of_mem_gammaNbr I hG hCN hES hEC hE1 hF4 hLO hOD hF5 hx hxs).trans
-      (vreach_of_mem_cent I hG hy hsA (mem_cent_iff.mpr hsy)).symm
+      (vreach_of_mem_cent I hG hy hsA (mem_cent_iff'.mpr hsy)).symm
   ·
     obtain ⟨w, hwC, hwt, hwA⟩ := s31_four I.sls I.tableV I.leech hG I.leechInv hsB htC ht2
-    have htw : t ∈ Subgroup.centralizer ({w} : Set G) := mem_cent_iff.mpr hwt.symm
+    have htw : t ∈ Subgroup.centralizer ({w} : Set G) := mem_cent_iff'.mpr hwt.symm
     have hsw : (t * y) ^ m ∈ Subgroup.centralizer ({w} : Set G) := cent_symm.mp hwC
-    have hsyC : (t * y) ^ m ∈ Subgroup.centralizer ({y} : Set G) := mem_cent_iff.mpr hsy
+    have hsyC : (t * y) ^ m ∈ Subgroup.centralizer ({y} : Set G) := mem_cent_iff'.mpr hsy
     have hxw : w ∈ gammaNbr a z₀ x :=
       mem_gammaNbr_of_twoB I hG hx hwA ⟨t, Subgroup.mem_inf.mpr ⟨htx, htw⟩, htB⟩
     have hyw : w ∈ gammaNbr a z₀ y :=

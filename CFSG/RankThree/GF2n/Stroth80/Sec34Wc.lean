@@ -41,7 +41,7 @@ theorem Ctx.weaklyClosed_of_3_1 (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) 
   have hZB : (conjSubgroup m B ⊔ Z : Subgroup G) = B ⊔ Z := by
     have hle1 : (B ⊔ Z : Subgroup G) ≤ conjSubgroup m B ⊔ Z := sup_le hBle' le_sup_right
     exact (Subgroup.eq_of_le_of_card_ge hle1 (by
-      rw [hc'.card_sup_Z, hc.card_sup_Z, card_conjSubgroup])).symm
+      rw [hc'.card_sup_Z, hc.card_sup_Z, natCard_conjSubgroup])).symm
   have hB'le : conjSubgroup m B ≤ Z ⊔ B := by
     rw [sup_comm, ← hZB]
     exact le_sup_left
@@ -49,7 +49,7 @@ theorem Ctx.weaklyClosed_of_3_1 (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) 
   have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
   have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
   rw [← hc.LB_conj hm, ← hpB, hc.LB_conj hpM, hLp]
 
 theorem Ctx.mem_normalizer_LB_iff' (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn : 2 < n)
@@ -68,7 +68,7 @@ theorem Ctx.mem_normalizer_LB_iff' (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z 
       (Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 haM) z).mp hz))
   · intro haV
     have hc' := hc.conj_of_mem haM
-    have hVa : conjSubgroup a (B ⊔ Z : Subgroup G) = B ⊔ Z := conjSubgroup_eq_self_iff.mpr haV
+    have hVa : conjSubgroup a (B ⊔ Z : Subgroup G) = B ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr haV
     have hle : conjSubgroup a B ≤ Z ⊔ B := by
       have h1 : conjSubgroup a B ≤ conjSubgroup a (B ⊔ Z : Subgroup G) :=
         Subgroup.map_mono le_sup_left
@@ -78,8 +78,8 @@ theorem Ctx.mem_normalizer_LB_iff' (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z 
     have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
     have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
     have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
-    refine conjSubgroup_eq_self_iff.mp ?_
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     rw [← hc.LB_conj haM, ← hpB, hc.LB_conj hpM, hLp]
 
 theorem Ctx.Spure_conj (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
@@ -88,7 +88,7 @@ theorem Ctx.Spure_conj (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
       conjSubgroup m (Q ⊓ Subgroup.centralizer (B : Set G)) := by
     rw [conjSubgroup_inf, conjSubgroup_centralizer, hc.conj_Q_eq hm]
   have hBZ : (conjSubgroup m B ⊔ Z : Subgroup G) = conjSubgroup m (B ⊔ Z) := by
-    rw [conjSubgroup_sup', hc.conj_Z_eq hm]
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hm]
   ext t
   rw [Ctx.mem_Spure, mem_conjSubgroup, Ctx.mem_Spure, hc.LB_conj hm, mem_conjSubgroup, hCQ, hBZ]
   refine and_congr_right fun _ => ⟨fun h y hy => ?_, fun h y hy => ?_⟩

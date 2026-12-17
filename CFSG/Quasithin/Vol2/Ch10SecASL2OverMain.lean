@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecASL2OverAux
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,7 +15,7 @@ theorem odd_four_pow_sub_one {m : ℕ} (hm : m ≠ 0) : Odd (4 ^ m - 1) := by
   simpa [pow_mul] using odd_two_pow_sub_one (k := 2 * m) (by omega)
 
 theorem le_two_of_dvd_60 {n N : ℕ} (h : 2 ^ n ∣ N) (hN : N ∣ 60) : n ≤ 2 :=
-  le_of_two_pow_dvd (b := 2) (c := 15) (by decide) (h.trans (by simpa using hN))
+  StandardType.ggAKFG_le_of_two_pow_dvd (b := 2) (c := 15) (by decide) (h.trans (by simpa using hN))
 
 theorem le_normalizer_or_eq_top_SL_two
     {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
@@ -82,7 +84,7 @@ theorem le_normalizer_or_eq_top_SL_two
     have hS' : Nat.card (S.subgroupOf X) = 4 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSX).toEquiv, hSc]
       norm_num
-    exact le_normalizer_of_normal_subgroupOf hSX (normal_of_mulEquiv_alt4 (eX.trans eA) hS')
+    exact normalizer_of_normal_subgroupOf hSX (normal_of_mulEquiv_alt4 (eX.trans eA) hS')
   ·
     exfalso
     obtain ⟨k, hk⟩ := odd_two_pow_sub_one (k := 2 * n) (by omega)
@@ -118,13 +120,13 @@ theorem le_normalizer_or_eq_top_SL_two
       have h1 : S''.Normal := heq ▸ hNn
       have h2 := h1.comap eX.toMonoidHom
       rwa [hS''def, Subgroup.comap_map_eq_self_of_injective eX.injective] at h2
-    exact le_normalizer_of_normal_subgroupOf hSX hN'
+    exact normalizer_of_normal_subgroupOf hSX hN'
   ·
     right
     have hc : Nat.card X = 2 ^ m * (4 ^ m - 1) := by
       rw [← hX', Nat.card_congr eP.toEquiv]
       exact card_psl_galois hm0
-    have hle : n ≤ m := le_of_two_pow_dvd (odd_four_pow_sub_one hm0) (hc ▸ hSX')
+    have hle : n ≤ m := StandardType.ggAKFG_le_of_two_pow_dvd (odd_four_pow_sub_one hm0) (hc ▸ hSX')
     have hmn' : m = n := le_antisymm (Nat.le_of_dvd (by omega) hmn) hle
     subst hmn'
     exact htop hc
@@ -133,7 +135,7 @@ theorem le_normalizer_or_eq_top_SL_two
     have hd : Nat.card X ∣ 2 ^ m * ((2 ^ m - 1) * (4 ^ m - 1)) := by
       rw [← hX', Nat.card_congr eP.toEquiv]
       exact card_pgl_galois_dvd hm0
-    have hle : n ≤ m := le_of_two_pow_dvd
+    have hle : n ≤ m := StandardType.ggAKFG_le_of_two_pow_dvd
       ((odd_two_pow_sub_one (by omega)).mul (odd_four_pow_sub_one hm0)) (hSX'.trans hd)
     have h2m : 2 * m ≤ n := Nat.le_of_dvd (by omega) hmn
     omega

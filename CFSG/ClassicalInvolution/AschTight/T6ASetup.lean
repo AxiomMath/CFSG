@@ -28,7 +28,7 @@ include ht
 
 omit [Finite G] in
 theorem le_centralizer : K ≤ Subgroup.centralizer ({z} : Set G) :=
-  isSubnormal_le ht.member.subnormal
+  IsSubnormal.le ht.member.subnormal
 
 theorem uniqueInvolutionNormal : UniqueInvolutionNormal K z := by
   let Q : Sylow 2 K := Classical.choice Sylow.nonempty

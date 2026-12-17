@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectGal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,9 +62,9 @@ theorem semi_e₁ {B : (Fin 2 → K) ≃+ (Fin 2 → K)} {σ : K ≃+* K} (hB : 
 
 theorem semi_aut_cases [Finite K] (hK : Nat.card K = 4) [CharP K 2] (σ : K ≃+* K) :
     σ = RingEquiv.refl K ∨ ∀ x : K, σ x = x ^ 2 := by
-  obtain ⟨i, hi⟩ := Direct523Gal.exists_pow_two_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   have h4 : ∀ y : K, y ^ 4 = y := fun y => by
-    have := Direct523Gal.pow_natCard y
+    have := pow_natCard y
     rwa [hK] at this
   obtain ⟨j, hj | hj⟩ := Nat.even_or_odd' i
   · left

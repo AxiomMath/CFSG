@@ -5,6 +5,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,17 +16,10 @@ open CFSG.Blueprint (LieModel)
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
-theorem exists_sylow_coe_eq [Fact p.Prime] {S : Subgroup X} (hS : IsSylowOf p S ⊤) :
-    ∃ U : Sylow p X, (U : Subgroup X) = S := by
-  rw [isSylowOf_iff] at hS
-  obtain ⟨-, hSp, hnd⟩ := hS
-  rw [Subgroup.relIndex_top_right] at hnd
-  exact ⟨hSp.toSylow hnd, rfl⟩
-
 theorem card_le_sq_of_omega [Fact p.Prime] {S B : Subgroup X} (hS : IsSylowOf p S ⊤)
     (hBcard : Nat.card B = p ^ 2) (hΩ : ∀ x ∈ S, x ^ p = 1 → x ∈ B) {E : Subgroup X}
     (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ 2 := by
-  obtain ⟨T, hT, hET⟩ := UC6.exists_isSylowOf_ge (le_top : E ≤ ⊤) hE.isPGroup
+  obtain ⟨T, hT, hET⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (le_top : E ≤ ⊤) hE.isPGroup
   obtain ⟨k, -, hk⟩ := hS.exists_mem_conj hT
   have hle : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ B := by
     rintro _ ⟨x, hx, rfl⟩
@@ -47,8 +41,8 @@ theorem false_of_lieModel_psu3 [hp : Fact p.Prime] (hp2 : p ≠ 2) {n : ℕ}
     CFSG.AGLEmbedding.UnitaryModel.exists_equiv_psu hst
   have : CharP K p := CFSG.AGLEmbedding.UnitaryModel.charP_of_card hp.out hK
   obtain ⟨S', hS'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨U, rfl⟩ := exists_sylow_coe_eq hS
-  obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_equiv_map_eq e U S'
+  obtain ⟨U, rfl⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S'
   have hU' : (U : Subgroup X).map e'.toMonoidHom =
       CFSG.UnitaryThreeRecognition.Model.rootGroup J hJ := he'.trans hS'
   have hUB : (U : Subgroup X) ≤ B := by

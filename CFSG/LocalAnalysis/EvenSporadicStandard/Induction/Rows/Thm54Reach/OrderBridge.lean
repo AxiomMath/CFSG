@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuThm54
 public import CFSG.Adapters.LieModelOrders
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -12,58 +14,19 @@ namespace CFSG.EvenSporadicStandard.Induction.Thm54Reach
 
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf CFSG.Open
 
-private theorem odd_two_pow_sub_one_aux {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have hp : 1 ≤ 2 ^ j := Nat.one_le_pow j 2 (by norm_num)
-  rw [pow_succ]
-  exact ⟨2 ^ j - 1, by omega⟩
-
-private theorem odd_two_pow_add_one_aux {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  rw [pow_succ]
-  exact ⟨2 ^ j, by ring⟩
-
-private theorem gcd_two_two_pow_sub_one (m : ℕ) (hm : 1 ≤ m) :
-    Nat.gcd 2 (2 ^ m - 1) = 1 :=
-  Nat.coprime_two_left.mpr (odd_two_pow_sub_one_aux hm)
-
 private theorem gcd_four_two_pow_sub_one (m : ℕ) (hm : 1 ≤ m) :
     Nat.gcd 4 (2 ^ m - 1) = 1 := by
-  have h : Nat.Coprime 2 (2 ^ m - 1) := Nat.coprime_two_left.mpr (odd_two_pow_sub_one_aux hm)
+  have h : Nat.Coprime 2 (2 ^ m - 1) := Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hm)
   simpa using h.pow_left 2
 
 private theorem gcd_four_two_pow_add_one (m : ℕ) (hm : 1 ≤ m) :
     Nat.gcd 4 (2 ^ m + 1) = 1 := by
-  have h : Nat.Coprime 2 (2 ^ m + 1) := Nat.coprime_two_left.mpr (odd_two_pow_add_one_aux hm)
+  have h : Nat.Coprime 2 (2 ^ m + 1) := Nat.coprime_two_left.mpr (odd_two_pow_add_one_of_pos hm)
   simpa using h.pow_left 2
 
 private theorem gcd_five_eq_one_or_five (n : ℕ) :
     Nat.gcd 5 n = 1 ∨ Nat.gcd 5 n = 5 :=
   (Nat.dvd_prime Nat.prime_five).1 (Nat.gcd_dvd_left 5 n)
-
-private theorem prod_Icc_one_two (f : ℕ → ℕ) :
-    (∏ i ∈ Finset.Icc 1 2, f i) = f 1 * f 2 := by
-  rw [show (2 : ℕ) = 1 + 1 by norm_num,
-    Finset.prod_Icc_succ_top (show 1 ≤ (1 : ℕ) + 1 by norm_num)]
-  rw [Finset.Icc_self, Finset.prod_singleton]
-
-private theorem prod_Icc_two_four (f : ℕ → ℕ) :
-    (∏ i ∈ Finset.Icc 2 4, f i) = (f 2 * f 3) * f 4 := by
-  rw [show (4 : ℕ) = 3 + 1 by norm_num,
-    Finset.prod_Icc_succ_top (show 2 ≤ (3 : ℕ) + 1 by norm_num)]
-  rw [show (3 : ℕ) = 2 + 1 by norm_num,
-    Finset.prod_Icc_succ_top (show 2 ≤ (2 : ℕ) + 1 by norm_num)]
-  rw [Finset.Icc_self, Finset.prod_singleton]
-
-private theorem prod_Icc_two_five (f : ℕ → ℕ) :
-    (∏ i ∈ Finset.Icc 2 5, f i) = ((f 2 * f 3) * f 4) * f 5 := by
-  rw [show (5 : ℕ) = 4 + 1 by norm_num,
-    Finset.prod_Icc_succ_top (show 2 ≤ (4 : ℕ) + 1 by norm_num)]
-  rw [show (4 : ℕ) = 3 + 1 by norm_num,
-    Finset.prod_Icc_succ_top (show 2 ≤ (3 : ℕ) + 1 by norm_num)]
-  rw [show (3 : ℕ) = 2 + 1 by norm_num,
-    Finset.prod_Icc_succ_top (show 2 ≤ (2 : ℕ) + 1 by norm_num)]
-  rw [Finset.Icc_self, Finset.prod_singleton]
 
 private theorem toNat_pow_even (x i : ℕ) (hi : Even i) (hx : 1 ≤ x) :
     (((x : ℤ) ^ i) - (-1 : ℤ) ^ i).toNat = x ^ i - 1 := by
@@ -72,17 +35,11 @@ private theorem toNat_pow_even (x i : ℕ) (hi : Even i) (hx : 1 ≤ x) :
     rw [hi.neg_one_pow]; push_cast [h1]; ring
   rw [hcast, Int.toNat_natCast]
 
-private theorem toNat_pow_odd (x i : ℕ) (hi : Odd i) :
-    (((x : ℤ) ^ i) - (-1 : ℤ) ^ i).toNat = x ^ i + 1 := by
-  have hcast : ((x : ℤ) ^ i - (-1 : ℤ) ^ i) = ((x ^ i + 1 : ℕ) : ℤ) := by
-    rw [hi.neg_one_pow]; push_cast; ring
-  rw [hcast, Int.toNat_natCast]
-
 private theorem ordBC_two (m : ℕ) (hm : 1 ≤ m) :
     ordBC 2 (2 ^ m) = 2 ^ (4 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) := by
-  have hg : Nat.gcd 2 (2 ^ m - 1) = 1 := gcd_two_two_pow_sub_one m hm
+  have hg : Nat.gcd 2 (2 ^ m - 1) = 1 := LocalAnalysis.UniquenessCase.PartTwo.s13_Cert13_gcd_two_pow m hm
   unfold ordBC
-  rw [hg, Nat.div_one, prod_Icc_one_two]
+  rw [hg, Nat.div_one, k335vev_prod_1_2]
   rw [show (2 ^ m) ^ (2 * 2) = 2 ^ (4 * m) by rw [← pow_mul]; congr 1; ring,
     show (2 ^ m) ^ (2 * 1) = 2 ^ (2 * m) by rw [← pow_mul]; congr 1; ring]
 
@@ -93,7 +50,7 @@ private theorem ordTwistedA_three (m : ℕ) (hm : 1 ≤ m) :
   unfold ordTwistedA
   rw [show (3 : ℕ) * (3 + 1) / 2 = 6 by norm_num,
     show (3 : ℕ) + 1 = 4 by norm_num]
-  rw [hg, Nat.div_one, prod_Icc_two_four]
+  rw [hg, Nat.div_one, k335vev_prod_2_4]
   rw [toNat_pow_even (2 ^ m) 2 (by decide) (Nat.one_le_two_pow),
     toNat_pow_odd (2 ^ m) 3 (by decide),
     toNat_pow_even (2 ^ m) 4 (by decide) (Nat.one_le_two_pow)]
@@ -110,7 +67,7 @@ private theorem ordA_three (m : ℕ) (hm : 1 ≤ m) :
   unfold ordA
   rw [show (3 : ℕ) * (3 + 1) / 2 = 6 by norm_num,
     show (3 : ℕ) + 1 = 4 by norm_num]
-  rw [hg, Nat.div_one, prod_Icc_two_four]
+  rw [hg, Nat.div_one, k335vev_prod_2_4]
   rw [show (2 ^ m) ^ 2 = 2 ^ (2 * m) by rw [← pow_mul]; congr 1; ring,
     show (2 ^ m) ^ 3 = 2 ^ (3 * m) by rw [← pow_mul]; congr 1; ring,
     show (2 ^ m) ^ 4 = 2 ^ (4 * m) by rw [← pow_mul]; congr 1; ring,

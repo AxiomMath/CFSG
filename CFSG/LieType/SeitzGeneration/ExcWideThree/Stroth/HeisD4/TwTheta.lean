@@ -30,11 +30,6 @@ variable {L : Type} [Field L] [IsAlgClosed L]
 @[expose] def twTheta (L : Type) [Field L] : ModGL Tag.E6 L :=
   canonicalRep (coxeterSystem Tag.E6) L twNeg * tw6P L
 
-omit [IsAlgClosed L] in
-theorem canonicalRep_mem_mono (w : WeylGroup Tag.E6) :
-    canonicalRep (coxeterSystem Tag.E6) L w ∈ monomialSubgroup Tag.E6 L :=
-  Subgroup.mem_sup_right (canonicalRep_mem_closure (coxeterSystem Tag.E6) L w)
-
 @[expose] def d4MaxWordE6 : List (Fin Tag.E6.rank) := [4, 3, 2, 1, 3, 4, 3, 2, 1, 3, 2, 1]
 
 theorem twNeg_tw6Wt_check : ∀ i j : Fin Tag.E6.rank,
@@ -47,7 +42,7 @@ theorem twNeg_mul_tw6Wt_eq : twNeg * tw6Wt = (coxeterSystem Tag.E6).wordProd d4M
   refine ext_single fun i => ?_
   have h1 : (coxeterSystem Tag.E6).wordProd d4MaxWordE6 •
       (Pi.single i 1 : Fin Tag.E6.rank → ℤ) =
-      d4MaxWordE6.foldr (reflect Tag.E6) (Pi.single i 1) := wordProd_smul _ _
+      d4MaxWordE6.foldr (reflect Tag.E6) (Pi.single i 1) := HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' _ _
   have h2 : tw6Wt • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) =
       (e6Word tw6WtWord).foldr (reflect Tag.E6) (Pi.single i 1) := wordProd_e6Word_smul _ _
   rw [mul_smul, h1, h2, twNeg_smul]
@@ -74,7 +69,7 @@ theorem twTheta_conj_on_Q :
   obtain ⟨m₀, hm₀M, hm₀W, hm₀P⟩ := exists_monomial_eq_diagramMap_on_d4 (Ω := L)
   set n₀ := canonicalRep (coxeterSystem Tag.E6) L twNeg with hn₀
   set g := n₀ * m₀ with hg
-  have hgmono : g ∈ monomialSubgroup Tag.E6 L := mul_mem (canonicalRep_mem_mono _) hm₀M
+  have hgmono : g ∈ monomialSubgroup Tag.E6 L := mul_mem (HardMathSupport.Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial _) hm₀M
   have hgmaps : MapsRootLines g (twNeg * tw6Wt) := by
     have := (mapsRootLines_canonicalRep (R := L) twNeg).mul
       (mapsRootLines_weylQuotientHom ⟨m₀, hm₀M⟩)
@@ -82,8 +77,8 @@ theorem twTheta_conj_on_Q :
   have hnu := canonicalRep_mem_sup_of_mem_kernelWeylGroup (L := L) twNeg_mul_tw6Wt_mem
   have hq : g * (canonicalRep (coxeterSystem Tag.E6) L (twNeg * tw6Wt))⁻¹ ∈
       torusGroup Tag.E6 L := by
-    refine E8Lift.mem_torusGroup_of_mapsRootLines_one
-      (mul_mem hgmono (inv_mem (canonicalRep_mem_mono _))) ?_
+    refine Chevalley.mem_torusGroup_of_mapsRootLines_one
+      (mul_mem hgmono (inv_mem (HardMathSupport.Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial _))) ?_
     have := hgmaps.mul (mapsRootLines_canonicalRep (R := L) (twNeg * tw6Wt)).inv
     rwa [mul_inv_cancel] at this
   have hgmem : g ∈ torusGroup Tag.E6 L ⊔ subsystemGroup Tag.E6 L d4Support := by
@@ -109,9 +104,9 @@ theorem twNeg_twistHomE6_mul_mem_torus (Fr : L →+* L) (s : WeylGroup Tag.E6) :
       canonicalRep (coxeterSystem Tag.E6) L (twDelta s) *
         (canonicalRep (coxeterSystem Tag.E6) L twNeg)⁻¹ *
           (canonicalRep (coxeterSystem Tag.E6) L s)⁻¹ ∈ monomialSubgroup Tag.E6 L :=
-    mul_mem (mul_mem (mul_mem (canonicalRep_mem_mono _) (canonicalRep_mem_mono _))
-      (inv_mem (canonicalRep_mem_mono _))) (inv_mem (canonicalRep_mem_mono _))
-  refine E8Lift.mem_torusGroup_of_mapsRootLines_one hmono ?_
+    mul_mem (mul_mem (mul_mem (HardMathSupport.Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial _) (HardMathSupport.Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial _))
+      (inv_mem (HardMathSupport.Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial _))) (inv_mem (HardMathSupport.Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial _))
+  refine Chevalley.mem_torusGroup_of_mapsRootLines_one hmono ?_
   have h := (((mapsRootLines_canonicalRep (R := L) twNeg).mul
     (mapsRootLines_canonicalRep (R := L) (twDelta s))).mul
       (mapsRootLines_canonicalRep (R := L) twNeg).inv).mul

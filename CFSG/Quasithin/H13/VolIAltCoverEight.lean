@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.VolIAltCoverEightVec
 public import CFSG.Quasithin.H13.VolIAltCoverUniversal
 public import CFSG.Quasithin.H13.VolIAltCoverSeven
 public import CFSG.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -75,11 +78,11 @@ theorem comm_mem_Y8 {σ : ↥(alternatingGroup (Fin 8))} (hσ : (σ : Perm (Fin 
   · rw [map_mul]
     exact C.comm_mul8 ha hb v
   · rw [liftAlt_a7c012]
-    exact mem_sup_left (mem_sup_left ⟨v, rfl⟩)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨v, rfl⟩)
   · rw [liftAlt_a7c234]
-    exact mem_sup_left (mem_sup_right ⟨v, rfl⟩)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨v, rfl⟩)
   · rw [liftAlt_a7c456]
-    exact mem_sup_right ⟨v, rfl⟩
+    exact Subgroup.mem_sup_right ⟨v, rfl⟩
 
 theorem card_Y8_le [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) : Nat.card C.Y8 ≤ 64 := by
   have hβk : ∀ v, C.β v = 1 ↔ v ∈ C.β.ker := fun v => MonoidHom.mem_ker.symm
@@ -97,10 +100,10 @@ theorem card_Y8_le [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) : Nat.card C.Y8 ≤ 6
   rw [evenOn_eight_567_card] at h₃
   calc Nat.card C.Y8 ≤
         Nat.card ↥((commMap (C.ρ a8c123)).range ⊔ (commMap (C.ρ a8c345)).range) *
-          Nat.card (commMap (C.ρ a8c567)).range := card_sup_le_mul _ _
+          Nat.card (commMap (C.ρ a8c567)).range := card_sup_le _ _
     _ ≤ (Nat.card (commMap (C.ρ a8c123)).range * Nat.card (commMap (C.ρ a8c345)).range) *
           Nat.card (commMap (C.ρ a8c567)).range :=
-        Nat.mul_le_mul_right _ (card_sup_le_mul _ _)
+        Nat.mul_le_mul_right _ (card_sup_le _ _)
     _ ≤ (4 * 4) * 4 := Nat.mul_le_mul (Nat.mul_le_mul h₁ h₂) h₃
 
 theorem exists_mem_Y8 (q : DnQuot 8) : ∃ y ∈ C.Y8, C.β y = q := by
@@ -110,8 +113,8 @@ theorem exists_mem_Y8 (q : DnQuot 8) : ∃ y ∈ C.Y8, C.β y = q := by
   obtain ⟨v, hv⟩ := C.surj (QuotientGroup.mk ⟨b, lifts345_mem b hb⟩)
   obtain ⟨w, hw⟩ := C.surj (QuotientGroup.mk ⟨c, lifts567_mem c hc⟩)
   refine ⟨C.ρ a8c123 u * u⁻¹ * (C.ρ a8c345 v * v⁻¹) * (C.ρ a8c567 w * w⁻¹),
-    mul_mem (mul_mem (mem_sup_left (mem_sup_left ⟨u, rfl⟩))
-      (mem_sup_left (mem_sup_right ⟨v, rfl⟩))) (mem_sup_right ⟨w, rfl⟩), ?_⟩
+    mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨u, rfl⟩))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨v, rfl⟩))) (Subgroup.mem_sup_right ⟨w, rfl⟩), ?_⟩
   rw [C.β_comm3 a8c123 a8c345 a8c567 _ _ _ hu hv hw]
   exact mk_eq_mk_iff_eight.2 hm
 
@@ -147,7 +150,7 @@ theorem sup_eq_top8 : C.Y8 ⊔ C.sY8 = ⊤ := by
   have hP : ∀ σ : ↥(alternatingGroup (Fin 8)), ∀ v, C.ρ σ v * v⁻¹ ∈ C.Y8 ⊔ C.sY8 := by
     intro σ
     by_cases h0 : (σ : Perm (Fin 8)) 0 = 0
-    · exact fun v => mem_sup_left (C.comm_mem_Y8 h0 v)
+    · exact fun v => Subgroup.mem_sup_left (C.comm_mem_Y8 h0 v)
     · have hr := rep8_spec ((σ : Perm (Fin 8)) 0) h0
       have hk : (((rep8 ((σ : Perm (Fin 8)) 0) * a8c012)⁻¹ * σ :
           ↥(alternatingGroup (Fin 8))) : Perm (Fin 8)) 0 = 0 := by
@@ -156,10 +159,10 @@ theorem sup_eq_top8 : C.Y8 ⊔ C.sY8 = ⊤ := by
       have e : σ = rep8 ((σ : Perm (Fin 8)) 0) * a8c012 *
           ((rep8 ((σ : Perm (Fin 8)) 0) * a8c012)⁻¹ * σ) := by group
       have hg : ∀ v, C.ρ a8c012 v * v⁻¹ ∈ C.Y8 ⊔ C.sY8 := fun v =>
-        mem_sup_right (C.comm_mem_sY8 a8_fix.2.2.2.2.2.2 v)
+        Subgroup.mem_sup_right (C.comm_mem_sY8 a8_fix.2.2.2.2.2.2 v)
       rw [e]
-      exact C.comm_mul8 (C.comm_mul8 (fun v => mem_sup_left (C.comm_mem_Y8 hr.1 v)) hg)
-        (fun v => mem_sup_left (C.comm_mem_Y8 hk v))
+      exact C.comm_mul8 (C.comm_mul8 (fun v => Subgroup.mem_sup_left (C.comm_mem_Y8 hr.1 v)) hg)
+        (fun v => Subgroup.mem_sup_left (C.comm_mem_Y8 hk v))
   rw [eq_top_iff]
   intro v _
   refine (closure_le _).2 ?_ (C.gen v)
@@ -199,7 +202,7 @@ theorem card_le8 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) : Nat.card V ≤ 128 :=
   have hN : C.Y8 ≤ normalizer (C.sY8 : Set V) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   have hsY : Nat.card C.sY8 = 64 := by
     show Nat.card ↥(C.Y8.map (C.ρ a8h).toMonoidHom) = 64
     rw [card_map_of_injective (f := (C.ρ a8h).toMonoidHom) (C.ρ a8h).injective, C.card_Y8 hV2]
@@ -254,9 +257,9 @@ theorem coreMod_eight_gen (m : ↥(coreMod 8)) :
   have h46 : ev8 4 6 ∈ coreMod 8 := by
     rw [mem_coreMod]
     decide
-  have h1 : (⟨allOnes 8, allOnes_eight_mem⟩ : ↥(coreMod 8)) ∈
+  have h1 : (⟨allOnes 8, S126L1a.allOnes_mem⟩ : ↥(coreMod 8)) ∈
       Subgroup.closure {x | ∃ σ y, x = act8 σ y * y⁻¹} := by
-    have e : (⟨allOnes 8, allOnes_eight_mem⟩ : ↥(coreMod 8)) =
+    have e : (⟨allOnes 8, S126L1a.allOnes_mem⟩ : ↥(coreMod 8)) =
         act8 a8d1 ⟨ev8 0 2, h02⟩ * (⟨ev8 0 2, h02⟩ : ↥(coreMod 8))⁻¹ *
           (act8 a8d2 ⟨ev8 4 6, h46⟩ * (⟨ev8 4 6, h46⟩ : ↥(coreMod 8))⁻¹) :=
       Subtype.ext allOnes_eight_eq
@@ -275,21 +278,15 @@ theorem coreMod_eight_gen (m : ↥(coreMod 8)) :
     exact mul_mem (mul_mem (hg _ _) (hg _ _)) (hg _ _)
   rcases hm with hm | hm
   · rwa [show m = c3 from Subtype.ext hm]
-  · rw [show m = c3 * ⟨allOnes 8, allOnes_eight_mem⟩ from Subtype.ext hm]
+  · rw [show m = c3 * ⟨allOnes 8, S126L1a.allOnes_mem⟩ from Subtype.ext hm]
     exact mul_mem h3 h1
 
 theorem card_ker_eight :
     Nat.card ↥((FFModel.altDn 8).ker.subgroupOf (FFModel.altDn 8).sec) = 2 := by
-  have hle : zpowers (allOnes 8) ≤ coreMod 8 := zpowers_le.2 allOnes_eight_mem
+  have hle : zpowers (allOnes 8) ≤ coreMod 8 := zpowers_le.2 S126L1a.allOnes_mem
   show Nat.card ↥((zpowers (allOnes 8) ⊓ coreMod 8).subgroupOf (coreMod 8)) = 2
   rw [Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv, inf_eq_left.2 hle,
     Nat.card_zpowers, orderOf_allOnes_eight]
-
-theorem permMod_sq {n : ℕ} (x : PermMod n) : x ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_pow, toAdd_one, Pi.smul_apply, two_nsmul, Pi.zero_apply]
-  exact zmod2_add_self _
 
 theorem altNaturalCoverEight_holds :
     ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v ^ 2 = 1) →
@@ -316,7 +313,7 @@ theorem altNaturalCoverEight_holds :
     have : Finite ↥(FFModel.altDn 8).sec := (inferInstance : Finite ↥(coreMod 8))
     obtain ⟨Φ, hΦ⟩ := ModelCover.exists_mulEquiv (D := FFModel.altDn 8) act8 (fun _ _ => rfl)
       act8_ker card_ker_eight
-      coreMod_eight_gen (fun m => Subtype.ext (permMod_sq _)) cover8_bound hV2 C
+      coreMod_eight_gen (fun m => Subtype.ext (GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod _)) cover8_bound hV2 C
       (by rw [hker, h2])
     exact realizes_of_mulEquiv (E := altCoreModel 8) rfl π hπs Φ fun γ v =>
       (congrArg (fun w => (Φ w).val)

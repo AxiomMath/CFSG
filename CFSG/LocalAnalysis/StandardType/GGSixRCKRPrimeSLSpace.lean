@@ -33,7 +33,7 @@ private lemma rckRPsl_toLin'_coe {K : Type} [Field K] {W : Type} [AddCommGroup W
     Matrix.toLin b b (M : Matrix (Fin n) (Fin n) K) (b i)
   rw [Matrix.GeneralLinearGroup.toLin'_apply, Matrix.toLin_self]
   simp [Fintype.linearCombination_apply, Module.Basis.repr_self,
-    Finsupp.single_eq_pi_single]
+    Finsupp.coe_single]
 
 private noncomputable def rckRPsl_rho {K : Type} [Field K] {W : Type} [AddCommGroup W]
     [Module K W] {q k : ℕ} (tau : GaloisField 2 q ≃+* K)

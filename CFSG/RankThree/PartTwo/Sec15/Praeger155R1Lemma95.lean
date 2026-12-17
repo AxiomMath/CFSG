@@ -70,7 +70,7 @@ theorem le_normalizer_of_mem_scriptY0Star_of_a7 {A : Subgroup G} {c : G} {L K : 
     inf_mem_scriptQPiStar_of_transOn (isNaturalFamily_lB A) hWH h1411 hSG
   have hLH : L ≤ H :=
     (le_centralizer_of_mem_thetaComponentsAt h.mem_lA.1).trans
-      (centralizer_singleton_le_normalizer_zpowers c)
+      (ggCentralizer_le_normalizer_zpowers c)
   have hVLleL : CFSG.Open.pCoreOf 2 L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
   have h3L : 3 ∣ Nat.card L := by
     obtain ⟨φ⟩ := hL7
@@ -87,7 +87,7 @@ theorem le_normalizer_of_mem_scriptY0Star_of_a7 {A : Subgroup G} {c : G} {L K : 
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (h.toSec13Data.isElemAbelian.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
-  have hAH : A ≤ H := hAc.trans (centralizer_singleton_le_normalizer_zpowers c)
+  have hAH : A ≤ H := hAc.trans (ggCentralizer_le_normalizer_zpowers c)
   have hVL2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 L) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L
   have hSH2 : IsPGroup 2 ↥(S ⊓ H) :=
@@ -99,7 +99,7 @@ theorem le_normalizer_of_mem_scriptY0Star_of_a7 {A : Subgroup G} {c : G} {L K : 
     have hAT : A ≤ Subgroup.normalizer
         ((CFSG.Open.pCoreOf 2 L ⊔ (S ⊓ H) : Subgroup G) : Set G) :=
       CFSG.GroupTheory.HuppertProduct.le_normalizer_sup hAVL
-        (Late.le_normalizer_inf hAVS (hAH.trans Subgroup.le_normalizer))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAVS (hAH.trans Subgroup.le_normalizer))
     have hT3' : IsPiSubgroup (piCompl 3) (CFSG.Open.pCoreOf 2 L ⊔ (S ⊓ H)) := by
       rw [isPiSubgroup_piCompl_iff Nat.prime_three]
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT2
@@ -301,7 +301,7 @@ theorem oTwo_le_of_mem_scriptQPiStar {A : Subgroup G} {c : G} {L K : Subgroup G}
     inf_mem_scriptQPiStar_of_transOn (isNaturalFamily_lB A) hWH h1411 hSG
   have hLH : L ≤ H :=
     (le_centralizer_of_mem_thetaComponentsAt h.mem_lA.1).trans
-      (centralizer_singleton_le_normalizer_zpowers c)
+      (ggCentralizer_le_normalizer_zpowers c)
   have hVLleL : CFSG.Open.pCoreOf 2 L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
   have hHL : H ≤ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3L
@@ -315,7 +315,7 @@ theorem oTwo_le_of_mem_scriptQPiStar {A : Subgroup G} {c : G} {L K : Subgroup G}
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (h.toSec13Data.isElemAbelian.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
-  have hAH : A ≤ H := hAc.trans (centralizer_singleton_le_normalizer_zpowers c)
+  have hAH : A ≤ H := hAc.trans (ggCentralizer_le_normalizer_zpowers c)
   have hVL2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 L) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L
   have hSH2 : IsPGroup 2 ↥(S ⊓ H) :=
@@ -327,7 +327,7 @@ theorem oTwo_le_of_mem_scriptQPiStar {A : Subgroup G} {c : G} {L K : Subgroup G}
     have hAT : A ≤ Subgroup.normalizer
         ((CFSG.Open.pCoreOf 2 L ⊔ (S ⊓ H) : Subgroup G) : Set G) :=
       CFSG.GroupTheory.HuppertProduct.le_normalizer_sup hAVL
-        (Late.le_normalizer_inf hAVS (hAH.trans Subgroup.le_normalizer))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAVS (hAH.trans Subgroup.le_normalizer))
     have hT3' : IsPiSubgroup (piCompl 3) (CFSG.Open.pCoreOf 2 L ⊔ (S ⊓ H)) := by
       rw [isPiSubgroup_piCompl_iff Nat.prime_three]
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT2

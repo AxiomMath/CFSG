@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne
 import CFSG.LocalAnalysis.RankThreeUC.Section5.TwoPowSubOneExponentDvd
 import CFSG.RankThree.PartTwo.Sec13.Item136Transfer
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.HyperplaneOrbitStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -76,17 +78,6 @@ theorem map_mem_commSpace {q : ℕ} {W : Type} [AddCommGroup W] [Module (ZMod q)
     rw [map_smul]
     exact Submodule.smul_mem _ c hx
 
-theorem conj_mul_inv_mem_of_relIndex_two {E D : Subgroup H} (hidx : D.relIndex E = 2)
-    {g : H} (hgE : g ∈ Subgroup.normalizer (E : Set H)) (hgD : g ∈ Subgroup.normalizer (D : Set H))
-    {x : H} (hx : x ∈ E) : g * x * g⁻¹ * x⁻¹ ∈ D := by
-  have hidx' : (D.subgroupOf E).index = 2 := hidx
-  have hgx : g * x * g⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hgE x).mp hx
-  have key := (Subgroup.mul_mem_iff_of_index_two hidx' (a := ⟨g * x * g⁻¹, hgx⟩)
-    (b := ⟨x⁻¹, E.inv_mem hx⟩)).mpr (by
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact ((Subgroup.mem_normalizer_iff.mp hgD x).symm.trans inv_mem_iff.symm))
-  exact key
-
 theorem map_conj_eq_map_conj_iff (x y : H) (K : Subgroup H) :
     K.map (MulAut.conj x).toMonoidHom = K.map (MulAut.conj y).toMonoidHom ↔
       y⁻¹ * x ∈ Subgroup.normalizer (K : Set H) := by
@@ -111,31 +102,6 @@ theorem map_conj_eq_map_conj_iff (x y : H) (K : Subgroup H) :
     calc K.map (MulAut.conj x).toMonoidHom = K.map (MulAut.conj (y * (y⁻¹ * x))).toMonoidHom := by
           rw [mul_inv_cancel_left]
       _ = K.map (MulAut.conj y).toMonoidHom := by rw [hmul, h]
-
-theorem mem_normalizer_of_characteristic {S U : Subgroup H} (hUS : U ≤ S)
-    (hchar : (U.subgroupOf S).Characteristic) {g : H} (hg : g ∈ Subgroup.normalizer (S : Set H)) :
-    g ∈ Subgroup.normalizer (U : Set H) := by
-  have key : ∀ k ∈ Subgroup.normalizer (S : Set H), ∀ u ∈ U, k * u * k⁻¹ ∈ U := by
-    intro k hk u hu
-    have hkS : ∀ s ∈ S, k * s * k⁻¹ ∈ S := fun s hs => (Subgroup.mem_normalizer_iff.mp hk s).mp hs
-    let φ : S ≃* S :=
-      { toFun := fun s => ⟨k * s * k⁻¹, hkS s s.2⟩
-        invFun := fun s => ⟨k⁻¹ * s * k, by
-          have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hk) s.1).mp s.2
-          simpa using this⟩
-        left_inv := fun s => by ext; simp [mul_assoc]
-        right_inv := fun s => by ext; simp [mul_assoc]
-        map_mul' := fun x y => by ext; simp [mul_assoc] }
-    have h1 : Subgroup.comap φ.toMonoidHom (U.subgroupOf S) = U.subgroupOf S := hchar.fixed φ
-    have h2 : (⟨u, hUS hu⟩ : S) ∈ Subgroup.comap φ.toMonoidHom (U.subgroupOf S) := by
-      rw [h1]
-      exact hu
-    exact h2
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
 
 end Generic
 

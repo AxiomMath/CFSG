@@ -79,20 +79,11 @@ section Generic
 
 variable (K : Type) [Field K]
 
-theorem commute_theta_pinnedX_deg0 {β : Fin Tag.F4.rank → ℤ} (hβ : IsRoot Tag.F4 β) (h0 : β 0 = 0)
-    (s t : K) : Commute (pinnedX Tag.F4 K theta s) (pinnedX Tag.F4 K β t) := by
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg β (mem_rootFinset.2 hβ) (Or.inl h0)
-  refine Heis.commute_pinnedX_of_commPairs_nil Tag.F4 K isRoot_theta hβ hne hne' ?_ s t
-  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
-  rw [mem_commPairs] at hp
-  exact commCandidates_theta_data β (mem_rootFinset.2 hβ) (Or.inl h0) p hp.1
-    (mem_rootFinset.2 hp.2)
-
 theorem pinnedX_mem_Pθ_deg0 {ρ : Fin Tag.F4.rank → ℤ} (hρ : IsRoot Tag.F4 ρ) (h0 : ρ 0 = 0)
     (c : K) : pinnedX Tag.F4 K ρ c ∈ Pθ Tag.F4 K := by
   refine Heis.centralizer_Uθ_le_Pθ Tag.F4 K (pinnedX_mem_adjointGroup ρ c) fun x hx => ?_
   obtain ⟨a, rfl⟩ := mem_rootSubgroup.1 hx
-  exact (commute_theta_pinnedX_deg0 K hρ h0 a c).eq.symm
+  exact (c3_commute_theta K hρ h0 a c).eq.symm
 
 theorem levi_conj_mem_Qθ {ρ : Fin Tag.F4.rank → ℤ} (hρ : IsRoot Tag.F4 ρ) (h0 : ρ 0 = 0) (c : K)
     {q : ModGL Tag.F4 K} (hq : q ∈ Qθ Tag.F4 K) :

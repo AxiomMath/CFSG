@@ -1,12 +1,13 @@
 module
 
 public import Certificates.Kernel.Sporadic.OddCore.HNAK
-public import Certificates.Kernel.Sporadic.OddCore.HNAG0
 public import CFSG.Certificates.Kernel.Spor.HNAOrbSound
 public import CFSG.Certificates.Kernel.LocalQTNatsXSound
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinSliceSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
+public import Certificates.Kernel.Sporadic.OddCore.HN2092
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoSporadicHNTests
 
 public section
 
@@ -22,12 +23,6 @@ theorem hsz : szOK 1100 11 = true := by
   have k := kHead
   simp only [Bool.and_eq_true] at k
   exact k.1.1.1.1
-
-theorem parse_eq {s : String} {cs : List Char} {L : List Nat} (hs : s = String.ofList cs)
-    (h : natsOK cs L = true) : parseNatsHN s = L.toArray := by
-  unfold parseNatsHN
-  rw [hs]
-  exact congrArg List.toArray (natsX_sound cs L h)
 
 theorem prog_eq : decodePairsO hnAProgStr = (List.range 2875).map fun t => (pA t, pB t) := by
   unfold decodePairsO
@@ -52,7 +47,7 @@ theorem pp_hsg {s : Nat} (hs : s < 12) : PP 1100 11 (HSG s) :=
 theorem base_get {s : Nat} (hs : s < 12) :
     HNAR.X s = HSG s ∧ HNAR.X (12 + s) = pinvS 1100 11 (mask 11) (HSG s) := by
   have h := allN_spec kBase s hs
-  simp only [bAnd_eq', Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
   exact ⟨h.1, h.2⟩
 
 theorem steps : ∀ t < 2875, stepK 1100 11 24 HNAR.X pA pB t = true :=
@@ -61,7 +56,7 @@ theorem steps : ∀ t < 2875, stepK 1100 11 24 HNAR.X pA pB t = true :=
 theorem regs_facts : (regsA 1100 om0Gens (decodePairsO hnAProgStr)).size = 2899 ∧
     ∀ i < 2899, (regsA 1100 om0Gens (decodePairsO hnAProgStr))[i]! = unpack 1100 11 (HNAR.X i) ∧
       PP 1100 11 (HNAR.X i) := by
-  obtain ⟨hgs, hg⟩ := HNAG0.g_get
+  obtain ⟨hgs, hg⟩ := CertificateChecks.KernelSpor.HN2092.g_get
   have h0 : (om0Gens ++ om0Gens.map (invCand 1100)).size = 24 + 0 := by
     rw [Array.size_append, Array.size_map, hgs]
   have hR0 : ∀ i < 24 + 0, (om0Gens ++ om0Gens.map (invCand 1100))[i]! =
@@ -97,7 +92,7 @@ theorem gs_size : gs.size = 5 := rfl
 
 theorem gens_get : ∀ k < 5, gs[k]! = unpack 1100 11 (HNAE.G k) ∧ PP 1100 11 (HNAE.G k) := by
   have k := kGens
-  simp only [bAnd_eq', Bool.and_eq_true, Nat.beq_eq] at k
+  simp only [Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at k
   obtain ⟨k0, k1, k2, k3, k4⟩ := k
   intro j hj
   interval_cases j
@@ -152,7 +147,7 @@ theorem pool_lt {f : Nat} (hf : f < 48) : HNAT.QN (2 * f) < 2899 ∧ HNAT.QN (2 
     HNAC.C f = commP 1100 11 (HNAR.X (HNAT.QN (2 * f))) (HNAR.X (HNAT.QN (2 * f + 1))) := by
   have h := allN_spec kPool f hf
   unfold poolK at h
-  simp only [bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem cms_size : cms.size = 48 := by
@@ -176,11 +171,11 @@ theorem wits_all : ∀ i < 1024,
   refine of_slices' (L := 16) (K := 64) (by decide) fun s hs => ?_
   have h := wtK.all s hs
   unfold wt witSl at h
-  rwa [strictB_app'] at h
+  rwa [CFSG.KS.PF.strictB_eqP] at h
 
 theorem hnAO_ok : hnAOCheck (decodePairsO hnAProgStr) hnAPregs (decodePairsO hnAPoolStr).toArray
     (decodeAO hnAWitStr) = true := by
-  obtain ⟨hgs, hg⟩ := HNAG0.g_get
+  obtain ⟨hgs, hg⟩ := CertificateChecks.KernelSpor.HN2092.g_get
   obtain ⟨hRs, -⟩ := regs_facts
   unfold hnAOCheck aCheck
   simp only [Bool.and_eq_true, beq_iff_eq]
@@ -194,7 +189,7 @@ theorem hnAO_ok : hnAOCheck (decodePairsO hnAProgStr) hnAPregs (decodePairsO hnA
     refine progOK_of 2875 0 24 fun t ht => ?_
     have h := steps t ht
     unfold stepK at h
-    simp only [bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.add_eq] at h
+    simp only [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.add_eq] at h
     rw [Nat.zero_add]
     exact ⟨h.1, h.2.1⟩
   · rw [hRs]

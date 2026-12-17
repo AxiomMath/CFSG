@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515eB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -97,16 +99,16 @@ theorem false_of_a6_component1515g (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A3
   have hsub : IsSubnormal (Subgroup.centralizer (V₁ : Set G)) H' :=
     A3.subnormal_of_normal hCH
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mpr
-        (normalizer_le_normalizer_centralizer V₁))
+        (normalizer_le_centralizer_normalizer V₁))
   have hKcH : K ∈ cComp H' := cComp_mem_of_subnormal hsub hKc
   have hV1V : V₁ ≤ V154 T Mc M := (hS.decomp_other h7).1
   have hV1el : IsElemAbelian 2 V₁ :=
-    isElemAbelian_mono151 hV1V (hS.V_isElemAbelian hC.qtfe hC.mf)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hV1V (hS.V_isElemAbelian hC.qtfe hC.mf)
   have hV1ne : V₁ ≠ ⊥ := fun h => hS.z1_ne (le_bot_iff.mp (h ▸ hZ1V1))
   have hpc : pCoreOf 2 H' ≠ ⊥ := by
     intro h0
     have := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      (Subgroup.le_normalizer : V₁ ≤ H') le_rfl (isPGroup_of_isElemAbelian hV1el)
+      (Subgroup.le_normalizer : V₁ ≤ H') le_rfl (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV1el)
     rw [h0] at this
     exact hV1ne (le_bot_iff.mp this)
   have hH : SQTKGroup ↥H' :=

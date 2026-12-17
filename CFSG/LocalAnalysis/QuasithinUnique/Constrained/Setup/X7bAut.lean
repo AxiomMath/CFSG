@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -107,14 +109,6 @@ theorem outer_involution_form {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
   · exact absurd (by rw [hαj, pow_zero, mul_one]; exact ⟨g, rfl⟩) hαinn
   · exact ⟨g, hαj⟩
 
-omit [Finite K] [CharP K 2] in
-theorem frobenius_pow_apply {Fr : K ≃+* K} (hFr : ∀ x, Fr x = x ^ 2) (m : ℕ) (t : K) :
-    (Fr ^ m) t = t ^ 2 ^ m := by
-  induction m generalizing t with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, RingAut.mul_apply, hFr, ih, ← pow_mul, pow_succ, mul_comm]
-
 theorem outer_involution_conj_even {n : ℕ} (hn : 2 ≤ n) (hnev : Even n)
     (hK : Nat.card K = 2 ^ n) (α : MulAut (antiSp K)) (hα : α * α = 1)
     (hαinn : α ∉ inner (antiSp K)) :
@@ -123,7 +117,7 @@ theorem outer_involution_conj_even {n : ℕ} (hn : 2 ≤ n) (hnev : Even n)
   obtain ⟨Fr, hFr, hord, hzp⟩ := exists_frobenius_data (by omega) hK
   obtain ⟨m, hm⟩ := hnev
   set σ : K ≃+* K := Fr ^ m with hσdef
-  have hσ : ∀ t, σ t = t ^ 2 ^ m := frobenius_pow_apply hFr m
+  have hσ : ∀ t, σ t = t ^ 2 ^ m := excTw_pow_sq_apply hFr m
   have hγ : exceptionalAut K ^ n = fieldAut 2 K σ := by
     rw [hm, ← two_mul, pow_mul, exceptionalAut_sq hFr, ← map_pow]
   have hαP : autCongr K α = spInner 2 K (antiSpEquiv K g) * fieldAut 2 K σ := by
@@ -143,12 +137,6 @@ theorem outer_involution_conj_even {n : ℕ} (hn : 2 ≤ n) (hnev : Even n)
     autCongr_minorAut, hγ]
   exact hh
 
-omit [Finite K] [CharP K 2] in
-theorem conj_apply_eq' {G : Type} [Group G] (e : MulAut G) (x : G) :
-    MulAut.conj (e x) = e * MulAut.conj x * e⁻¹ := by
-  refine MulEquiv.ext fun y => ?_
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_def]
-
 theorem outer_involution_conj_odd {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1))
     (α : MulAut (antiSp K)) (hα : α * α = 1) (hαinn : α ∉ inner (antiSp K)) :
     ∃ c : antiSp K, α = MulAut.conj c * minorAut K ^ (2 * m + 1) * (MulAut.conj c)⁻¹ := by
@@ -162,7 +150,7 @@ theorem outer_involution_conj_odd {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1))
   have hgg : g * η g = 1 := by
     apply conj_injective (K := K)
     have h1 : α * α = MulAut.conj (g * η g) := by
-      rw [hg, map_mul, conj_apply_eq' η g]
+      rw [hg, map_mul, StandardType.conj_apply_mulAut η g]
       calc MulAut.conj g * η * (MulAut.conj g * η) =
           MulAut.conj g * (η * MulAut.conj g * η⁻¹) * (η * η) := by group
         _ = _ := by rw [hηη, mul_one]
@@ -183,7 +171,7 @@ theorem outer_involution_conj_odd {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1))
     calc g = h⁻¹ * (h * g * (η h)⁻¹) * η h := by group
       _ = h⁻¹ * η h := by rw [this]; group
   refine ⟨h⁻¹, ?_⟩
-  rw [hg, hg', map_mul, conj_apply_eq' η h, map_inv]
+  rw [hg, hg', map_mul, StandardType.conj_apply_mulAut η h, map_inv]
   group
 
 theorem outer_involution_conj {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)

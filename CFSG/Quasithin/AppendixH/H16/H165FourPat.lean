@@ -167,11 +167,11 @@ theorem h165_pair_preserving {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ AutPerm)
     simp [beq_iff_eq] at hc
     tauto
   rcases hcheck with h1 | h2 | h3 | h4
-  · exact Or.inl (perm_eq_of_hasArr (h1 ▸ harr) hasArr_one)
-  · exact Or.inr (Or.inl (perm_eq_of_hasArr (h2 ▸ harr) hasArr_h165Z0))
-  · exact Or.inr (Or.inr (Or.inl (perm_eq_of_hasArr (h3 ▸ harr) hasArr_h165D0)))
+  · exact Or.inl (CFSG.Quasithin.H.Mathieu.eq_of_hasArr (h1 ▸ harr) hasArr_one)
+  · exact Or.inr (Or.inl (CFSG.Quasithin.H.Mathieu.eq_of_hasArr (h2 ▸ harr) hasArr_h165Z0))
+  · exact Or.inr (Or.inr (Or.inl (CFSG.Quasithin.H.Mathieu.eq_of_hasArr (h3 ▸ harr) hasArr_h165D0)))
   · refine Or.inr (Or.inr (Or.inr ?_))
     rw [h165ZD0_eq]
-    exact perm_eq_of_hasArr (h4 ▸ harr) hasArr_h165ZD0
+    exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr (h4 ▸ harr) hasArr_h165ZD0
 
 end CFSG.ASVolI.H16

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KBorelFixed
 public import CFSG.CGT.PushingUpLit.SYMB.ProdCard
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22v
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -36,51 +38,6 @@ theorem uc22s2122np_card_le_eight_of_isPGroup_two_isJ1 {A : Type} [Group A] [Fin
   calc Nat.card P = 2 ^ k := hk
     _ ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hk3
     _ = 8 := by norm_num
-
-theorem uc22s2122np_normalizer_prod_eq_of_isJ1 {A B : Type} [Group A] [Group B]
-    {P₁ : Subgroup A} {P₂ : Subgroup B} :
-    Subgroup.normalizer ((P₁.prod P₂ : Subgroup (A × B)) : Set (A × B)) =
-      (Subgroup.normalizer (P₁ : Set A)).prod (Subgroup.normalizer (P₂ : Set B)) := by
-  suffices hgoal : Subgroup.normalizer ((P₁.prod P₂ : Subgroup (A × B)) : Set (A × B)) =
-      (Subgroup.normalizer (P₁ : Set A)).prod (Subgroup.normalizer (P₂ : Set B)) from
-    Classical.byContradiction (fun h => h hgoal)
-  have hfst : Subgroup.map (MonoidHom.fst A B) (P₁.prod P₂) = P₁ := by
-    ext a
-    constructor
-    · rintro ⟨p, hp, rfl⟩
-      exact hp.1
-    · intro ha
-      exact ⟨(a, 1), ⟨ha, P₂.one_mem⟩, rfl⟩
-  have hsnd : Subgroup.map (MonoidHom.snd A B) (P₁.prod P₂) = P₂ := by
-    ext b
-    constructor
-    · rintro ⟨p, hp, rfl⟩
-      exact hp.2
-    · intro hb
-      exact ⟨(1, b), ⟨P₁.one_mem, hb⟩, rfl⟩
-  apply le_antisymm
-  · intro n hn
-    rw [Subgroup.mem_prod]
-    constructor
-    · have h := Subgroup.le_normalizer_map (H := P₁.prod P₂) (MonoidHom.fst A B)
-        (Subgroup.mem_map.mpr ⟨n, hn, rfl⟩)
-      rwa [hfst] at h
-    · have h := Subgroup.le_normalizer_map (H := P₁.prod P₂) (MonoidHom.snd A B)
-        (Subgroup.mem_map.mpr ⟨n, hn, rfl⟩)
-      rwa [hsnd] at h
-  · intro n hn
-    rw [Subgroup.mem_prod] at hn
-    rw [Subgroup.mem_normalizer_iff]
-    intro q
-    constructor
-    · intro hq
-      rw [Subgroup.mem_prod] at hq ⊢
-      exact ⟨(Subgroup.mem_normalizer_iff.mp hn.1 q.1).mp hq.1,
-        (Subgroup.mem_normalizer_iff.mp hn.2 q.2).mp hq.2⟩
-    · intro hq
-      rw [Subgroup.mem_prod] at hq ⊢
-      exact ⟨(Subgroup.mem_normalizer_iff.mp hn.1 q.1).mpr hq.1,
-        (Subgroup.mem_normalizer_iff.mp hn.2 q.2).mpr hq.2⟩
 
 theorem uc22s2122np_card_eq_eight_of_sixty_four_le {A B : Type} [Group A] [Group B]
     {P₁ : Subgroup A} {P₂ : Subgroup B} (hP₁le : Nat.card P₁ ≤ 8) (hP₂le : Nat.card P₂ ≤ 8)
@@ -218,7 +175,7 @@ theorem uc22s2122np_barImage_conjClosure_normal {M L : Subgroup G} (hL : L ∈ c
     (barImage M (conjClosure M L)).Normal := by
   have hLM : L ≤ M := CFSG.Quasithin.A3.subnormal_le hL.1
   have hclM : conjClosure M L ≤ M :=
-    uc22p22v_conjClosure_le (N := M) (E := L) (F := M) Subgroup.le_normalizer hLM
+    uc22p22v_conjClosure_le (M := M) (K := L) (W := M) Subgroup.le_normalizer hLM
   have hnorm : M ≤ normalizer (conjClosure M L : Set G) :=
     uc22p22v_le_normalizer_conjClosure M L
   have hsub : ((conjClosure M L).subgroupOf M).Normal :=
@@ -238,7 +195,7 @@ theorem uc22s2122np_card_barImage_conjClosure {M L L' : Subgroup G}
     disjoint_iff.mpr (uc22s217j_barImage_inf_eq_bot hL hL' hne
       (center_eq_bot_of_isJ1 hJ))
   have hnorm : barImage M L' ≤ normalizer (barImage M L : Set (Bar2 M)) :=
-    CFSG.CGT.PushingUpLit.SYMB.le_normalizer_of_commute
+    shift_le_normalizer_of_comm
       (fun b hb a ha => (hcomm a ha b hb).symm)
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnorm hdisj,
     uc22s2122np_card_barImage_of_isJ1 hL hJ,
@@ -372,7 +329,7 @@ theorem uc22s2122np_isComplement_barImage_pair {M L L' : Subgroup G}
     disjoint_iff.mpr (uc22s217j_barImage_inf_eq_bot hL hL' hne
       (center_eq_bot_of_isJ1 hJ))
   have hnorm : barImage M L' ≤ normalizer (barImage M L : Set (Bar2 M)) :=
-    CFSG.CGT.PushingUpLit.SYMB.le_normalizer_of_commute
+    shift_le_normalizer_of_comm
       (fun b hb a ha => (uc22p22l_barImage_commute hL hL' hne a ha b hb).symm)
   have hcardAB : Nat.card (barImage M L) * Nat.card (barImage M L') =
       Nat.card (barImage M (conjClosure M L)) := by
@@ -477,25 +434,6 @@ theorem uc22s2122np_factorization_seven_card_thirtyone_thirtysix :
     (3136 : ℕ).factorization 7 = 2 :=
   CFSG.GroupTheory.factorization_eq_of_pow_dvd (p := 7) (n := 3136) (k := 2)
     Nat.prime_seven (by norm_num) (by norm_num) (by norm_num)
-
-theorem uc22s2122np_isPGroup_zpowers_of_pow_seven {B : Type} [Group B] {b : B}
-    (hb : b ^ 7 = 1) : IsPGroup 7 (Subgroup.zpowers b : Subgroup B) := by
-  have hdvd : orderOf b ∣ 7 := orderOf_dvd_of_pow_eq_one hb
-  have hcard : Nat.card (Subgroup.zpowers b) ∣ 7 := by rwa [Nat.card_zpowers]
-  rcases (Nat.dvd_prime Nat.prime_seven).1 hcard with h | h
-  · exact IsPGroup.of_card (p := 7) (n := 0) (by rw [h, pow_zero])
-  · exact IsPGroup.of_card (p := 7) (n := 1) (by rw [h, pow_one])
-
-theorem uc22s2122np_mem_normalizer_inf {B : Type} [Group B] {A K : Subgroup B} {g : B}
-    (hA : g ∈ Subgroup.normalizer A) (hK : g ∈ Subgroup.normalizer K) :
-    g ∈ Subgroup.normalizer (A ⊓ K : Subgroup B) := by
-  by_contra hgoal
-  apply hgoal
-  rw [Subgroup.mem_normalizer_iff] at hA hK ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact ⟨fun h => ⟨(hA x).mp h.1, (hK x).mp h.2⟩,
-    fun h => ⟨(hA x).mpr h.1, (hK x).mpr h.2⟩⟩
 
 theorem uc22s2122np_normalizer_le_normalizer_normalizer {B : Type} [Group B]
     {H : Subgroup B} :

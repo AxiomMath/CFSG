@@ -16,6 +16,9 @@ public import CFSG.Quasithin.Vol2.F134M23
 public import CFSG.Quasithin.Vol2.F134M24
 public import CFSG.Quasithin.Vol2.F134Ru
 public import CFSG.Quasithin.Vol2.F134TitsE9
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Timmesfeld.Orders.Exceptional
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -56,12 +59,12 @@ theorem facts134E9_psp4EvenOrder : ∀ n : ℕ,
 theorem facts134E9_g2EvenOrder
     : ∀ n : ℕ,
     OrderThree fun (X : Type) [Group X] => ChevalleyExceptionalModel X .G2 2 n :=
-  fun _ _ _ h => F134.three_dvd_card_of_g2_two h
+  fun _ _ _ h => F918V3T3.three_dvd_card_of_G2 h
 
 theorem facts134E9_d4EvenOrder
     : ∀ n : ℕ,
     OrderThree fun (X : Type) [Group X] => ChevalleyExceptionalModel X .trialityD4 2 n :=
-  fun _ _ _ h => F134.three_dvd_card_of_trialityD4_two h
+  fun _ _ _ h => F918V3T3.three_dvd_card_of_trialityD4 h
 
 theorem facts134E9_f4EvenOrder
     : ∀ n : ℕ,
@@ -114,19 +117,11 @@ theorem facts134E9_j1 :
     rw [Nat.card_congr e.toEquiv, F134.card_carrier_J1]
     norm_num
 
-theorem card_alternating_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
 theorem facts134E9_alt6 :
     NoE9Config fun (X : Type) [Group X] => Nonempty (X ≃* alternatingGroup (Fin 6)) :=
   F134.noE9Config_of_simple_card_360 fun _ _ h =>
     ⟨alternatingGroup (Fin 6), inferInstance, inferInstance,
-      alternatingGroup.isSimpleGroup (by simp), card_alternating_six, h⟩
-
-theorem facts134E9_alt7 :
-    NoE9Config fun (X : Type) [Group X] => Nonempty (X ≃* alternatingGroup (Fin 7)) :=
-  F134.noE9Config_alt7
+      alternatingGroup.isSimpleGroup (by simp), CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, h⟩
 
 theorem facts134E9_psl2Nine :
     NoE9Config fun (X : Type) [Group X] => StatedClassicalModel X .PSL 2 3 2 := by
@@ -178,15 +173,6 @@ theorem facts134E9_ru :
     OrderThree (fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .Ru)) ∧
       NoE9Config fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .Ru) :=
   ⟨F134.orderThree_ru, F134.noE9Config_ru⟩
-
-theorem facts134E9_psu3Three :
-    NoE9Config fun (X : Type) [Group X] => StatedClassicalModel X .PSU 3 3 1 :=
-  F134.noE9Config_psu3_three
-
-theorem facts134E9_tits
-    :
-    NoE9Config fun (X : Type) [Group X] => ReeTitsModel X .Tits 2 1 :=
-  F134.noE9Config_tits
 
 theorem facts134E9_psl2EvenBorel :
     ∀ (A : Type) [Group A] [Finite A] (L B U : Subgroup A) (n : ℕ) (y : A),
@@ -246,7 +232,7 @@ theorem facts134E9He_of_rest_of_he
     (hHe : OrderThree fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .He)) :
     Facts134E9He where
   alt6 := facts134E9_alt6
-  alt7 := facts134E9_alt7
+  alt7 := F134.noE9Config_alt7
   psl2OddOrder := facts134E9_psl2OddOrder
   psl2OddCyclic := facts134E9_psl2OddCyclic
   psl2Nine := facts134E9_psl2Nine
@@ -254,7 +240,7 @@ theorem facts134E9He_of_rest_of_he
   psl3Minus := facts134E9_psl3Minus
   psl3Plus := h.psl3Plus
   psu3OddOrder := facts134E9_psu3OddOrder
-  psu3Three := facts134E9_psu3Three
+  psu3Three := F134.noE9Config_psu3_three
   psu3Plus := facts134E9_psu3Plus
   psu3Minus := h.psu3Minus
   psl2EvenOrder := facts134E9_psl2EvenOrder
@@ -273,7 +259,7 @@ theorem facts134E9He_of_rest_of_he
   f4EvenOrder := facts134E9_f4EvenOrder
   f4Even := h.f4Even
   titsOrder := facts134E9_titsOrder
-  tits := facts134E9_tits
+  tits := F134.noE9Config_tits
   szOrder := facts134E9_szOrder
   szOut := facts134E9_szOut
   psl45Order := facts134E9_psl45Order

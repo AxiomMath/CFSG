@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.RonanE111SemiMap
 public import CFSG.Quasithin.Background.RonanE111SolvConj
 public import CFSG.Quasithin.Background.RonanE111CoverSec
 public import CFSG.Quasithin.Background.RonanE111Jsub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -141,7 +145,7 @@ theorem half_two_step {X₀ T J : Subgroup G} (hR : E111Reduced G X₀ T) (hJ : 
       by_contra hc
       push Not at hc
       exact hZ₀ne ((Subgroup.eq_bot_iff_forall Z₀).mpr hc)
-    have hZ₀e := isElemAbelian_of_le hA₀ab hZ₀A
+    have hZ₀e := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA₀ab hZ₀A
     obtain ⟨C, hCZ, hCz, hCzZ⟩ := exists_compl hZ₀e (Subgroup.zpowers_le.mpr hzZ)
     have hset : DiagSetting X₀ T A₀ J C :=
       ⟨hR, hA₀T, hA₀ab, hJ, hCZ.trans hZ₀A,
@@ -150,8 +154,8 @@ theorem half_two_step {X₀ T J : Subgroup G} (hR : E111Reduced G X₀ T) (hJ : 
     have hzCV : z ∉ C ⊔ V₀ := by
       intro hzm
       have hVC : V₀ ≤ Subgroup.normalizer (C : Set G) :=
-        le_normalizer_of_comm fun a ha b hb => hset.comm ha.1 (hset.CA hb)
-      obtain ⟨c, hc, v, hv, hcv⟩ := exists_mul_of_mem_sup hVC hzm
+        CFSG.q_normalizes_of_comm fun a ha b hb => hset.comm ha.1 (hset.CA hb)
+      obtain ⟨c, hc, v, hv, hcv⟩ := SBd8.mem_sup_of_le_normalizer hVC hzm
       have hvZ : v ∈ Z₀ := by
         have : v = c⁻¹ * z := by rw [hcv]; group
         rw [this]

@@ -18,37 +18,24 @@ open scoped commutatorElement
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X}
   {S : Sylow 2 ↥(normalizer ((zpowers z : Subgroup X) : Set X))}
 
-theorem exists_conj_le_sylow' {K P E : Subgroup X} (hP : IsSylowOf 2 P K) (hEK : E ≤ K)
-    (hE : IsPGroup 2 ↥E) : ∃ k ∈ K, ∀ x ∈ E, k * x * k⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE' : IsPGroup 2 ↥(E.subgroupOf K) := hE.of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  have hQK : IsSylowOf 2 ((Q : Subgroup ↥K).map K.subtype) K := ⟨Q, rfl⟩
-  obtain ⟨k, hk, hconj⟩ := hQK.exists_mem_conj hP
-  refine ⟨k, hk, fun x hx => ?_⟩
-  rw [hconj]
-  have : k⁻¹ * (k * x * k⁻¹) * k = x := by group
-  rw [this]
-  exact ⟨⟨x, hEK hx⟩, hQ hx, rfl⟩
-
 theorem exists_four_le_sylow {H A Q : Subgroup X} (hn8 : 8 ≤ n) (hA : Sec5Comp X n H A)
     (hQ : IsSylowOf 2 Q A) :
     ∃ E : Subgroup X, E ≤ Q ∧ Open.IsElemAbelian 2 E ∧ 4 ≤ Nat.card E := by
   have hrank := two_le_pRank_comp hn8 hA
   obtain ⟨E₀, hE₀A, hE₀, hcard⟩ := SectionRank.exists_pRank (p := 2) (by norm_num) A
   have hE₀2 : IsPGroup 2 ↥E₀ := isPGroup_two_of_sq hE₀.2
-  obtain ⟨k, -, hk⟩ := exists_conj_le_sylow' hQ hE₀A hE₀2
+  obtain ⟨k, -, hk⟩ := ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hQ hE₀A hE₀2
   let E : Subgroup X := E₀.map (MulAut.conj k).toMonoidHom
   have hEQ : E ≤ Q := by
     rintro _ ⟨x, hx, rfl⟩
     exact hk x hx
   have hsq : ∀ e ∈ E, e * e = 1 := by
     rintro _ ⟨x, hx, rfl⟩
-    have := sq_of_isElemAbelian hE₀ x hx
+    have := Quasithin.elemAbelian_sq hE₀ x hx
     simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
     calc k * x * k⁻¹ * (k * x * k⁻¹) = k * (x * x) * k⁻¹ := by group
       _ = 1 := by rw [this]; group
-  refine ⟨E, hEQ, isElemAbelian_of_sq hsq, ?_⟩
+  refine ⟨E, hEQ, LocalAnalysis.EvenBN.Tits.N.node10_isElemAbelian_of_sq hsq, ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj k).injective, hcard]
   calc 4 = 2 ^ 2 := by norm_num
     _ ≤ 2 ^ Open.pRank 2 A := Nat.pow_le_pow_right (by norm_num) hrank

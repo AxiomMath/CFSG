@@ -5,6 +5,10 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralDerivedInvolut
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionTwoGroup
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -161,7 +165,7 @@ theorem false_of_fixed_central {X : Type} [Group X] [Finite X] (hX : Group.IsPer
         have hyo : orderOf y = 2 := orderOf_eq_prime hy2 hy1
         have hinv : ∀ p : (P : Subgroup X), orderOf p = 2 → p = y := by
           intro p hp
-          rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hyo (hPy p) with h1 | h1
+          rcases ProperTwoGeneratedCore.involution_zpowers_elements hyo (hPy p) with h1 | h1
           · rw [h1, orderOf_one] at hp
             omega
           · exact h1

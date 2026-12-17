@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2PGL
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6Gen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,7 +69,7 @@ private theorem odd_mem_quadY_of_centralizer {K : Type} [Field K] [Finite K]
   have hxU : x ∈ U := by
     by_contra hxU
     obtain ⟨hxx, -⟩ := inverts_of_mem_sup_not_mem hUcomm hww hwinv hxC hxU
-    exact hx1 (eq_one_of_mul_self_of_odd hxx hxodd)
+    exact hx1 (eq_one_of_odd_orderOf_of_mul_self hxx hxodd)
   obtain ⟨k, hk⟩ :=
     exists_pow_eq_self_of_coprime (n := 2) (Nat.coprime_two_left.mpr hxodd)
   have hyU : x ^ k ∈ U := U.pow_mem hxU k

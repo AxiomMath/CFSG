@@ -20,12 +20,12 @@ theorem tp_image_toTable {n : ℕ} (hn : n < 2 ^ 32) (gs : List (Equiv.Perm (Fin
   constructor
   · rintro ⟨T, hT, rfl⟩
     obtain ⟨g₀, hg₀, rfl⟩ := List.mem_map.1 (List.mem_toArray.1 hT)
-    have := rep_unique (hrep _ (List.mem_map.2 ⟨g₀, hg₀, rfl⟩)) (rep_toTable hn g₀)
+    have := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep _ (List.mem_map.2 ⟨g₀, hg₀, rfl⟩)) (rep_toTable hn g₀)
     rw [this]
     exact hg₀
   · intro hg
     refine ⟨toTable g, List.mem_toArray.2 (List.mem_map.2 ⟨g, hg, rfl⟩), ?_⟩
-    exact rep_unique (hrep _ (List.mem_map.2 ⟨g, hg, rfl⟩)) (rep_toTable hn g)
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep _ (List.mem_map.2 ⟨g, hg, rfl⟩)) (rep_toTable hn g)
 
 theorem innerT_of_mem_blockGroup {g : Equiv.Perm (Fin 24)} (hg : g ∈ blockGroup) :
     ∀ T, Rep 24 T g → innerT T = true := by
@@ -42,23 +42,12 @@ theorem innerT_of_mem_blockGroup {g : Equiv.Perm (Fin 24)} (hg : g ∈ blockGrou
   rw [h0]
   exact decide_eq_true h2
 
-theorem autModelConj_bijective' :
-    Function.Bijective autModelConj := by
-  have h : (autModelConj : ↥autModel → MulAut ↥blockGroup) =
-      (MulAut.congr m12EquivD.symm).symm ∘ autModelHom := by
-    funext δ
-    show autModelConj δ =
-      (MulAut.congr m12EquivD.symm).symm ((MulAut.congr m12EquivD.symm) (autModelConj δ))
-    rw [MulEquiv.symm_apply_apply]
-  rw [h]
-  exact (MulAut.congr m12EquivD.symm).symm.bijective.comp autModelHom_bijective
-
 theorem m12_smallAutModel :
     AutModel blockGroup autModel where
   le := blockGroup_le_autModel
   conj_mem x hx p hp := autModel_conj_mem hx p hp
   surj α := by
-    obtain ⟨δ, hδ⟩ := autModelConj_bijective'.2 α
+    obtain ⟨δ, hδ⟩ := ComponentClassification.RankTwoSporadic.M12.autModelConj_bijective.2 α
     refine ⟨(δ : Equiv.Perm (Fin 24)), δ.2, fun p => ?_⟩
     have := congrArg (fun β : MulAut ↥blockGroup => ((β p : ↥blockGroup) : Equiv.Perm (Fin 24))) hδ
     simpa [autModelConj, conjOn_apply] using this.symm
@@ -70,7 +59,7 @@ theorem m12_smallAutModel :
       calc x * (p : Equiv.Perm (Fin 24)) * x⁻¹ = (p : Equiv.Perm (Fin 24)) * x * x⁻¹ := by
             rw [hxc p p.2]
         _ = p := by group
-    exact congrArg Subtype.val (autModelConj_bijective'.1 h1)
+    exact congrArg Subtype.val (ComponentClassification.RankTwoSporadic.M12.autModelConj_bijective.1 h1)
 
 theorem card_autModel_eq :
     Nat.card autModel = 2 * Nat.card blockGroup := by

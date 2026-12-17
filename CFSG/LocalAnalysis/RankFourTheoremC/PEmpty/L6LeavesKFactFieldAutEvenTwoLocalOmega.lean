@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenTwoLocalPSL
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem twoLocalWhen_POmegaMinus (hLie : LieOrderFormulasInput) :
     have hpn' : p ≤ n := Nat.le_of_dvd (by omega) hpn
     have hp2f : ¬ p ∣ 2 ^ f := fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1
       (hp.dvd_of_dvd_pow h))
-    have hferm := prime_dvd_pow_sub_one hp hp2f
+    have hferm := dvd_pow_pred_sub_one hp hp2f
     have hodd : p % 2 = 1 := by
       rcases hp.eq_two_or_odd with h2 | h2
       · exact absurd h2 hp2

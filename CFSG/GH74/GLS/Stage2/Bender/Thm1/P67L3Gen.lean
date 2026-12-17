@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,12 +14,6 @@ open scoped commutatorElement
 section Prelim
 
 variable {K : Type} [Field K]
-
-theorem isSimpleGroup_projectiveSL_three : IsSimpleGroup (projectiveSL 3 K) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := K) (n := 3) (by omega)
-    (Or.inl le_rfl)).2.1
-  exact (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
-    3 K).symm.isSimpleGroup
 
 theorem exists_noncomm_projectiveSL_three :
     ∃ a b : projectiveSL 3 K, a * b ≠ b * a := by
@@ -34,7 +29,7 @@ theorem exists_noncomm_projectiveSL_three :
     scalars_eq_center, Matrix.SpecialLinearGroup.mem_center_iff] at h1
   obtain ⟨r, -, hr⟩ := h1
   have h2 := congrArg (fun M : Matrix (Fin 3) (Fin 3) K => M 0 2) hr
-  simp [CFSG.LinearGroups.coe_transvection, Matrix.scalar_apply] at h2
+  simp [Matrix.scalar_apply] at h2
 
 end Prelim
 
@@ -115,21 +110,6 @@ theorem conjAut_rootElt {B x : GL (Fin 3) K} {d : Fin 3 → K} (hd : ∀ k, d k 
   unfold rootElt
   rw [← MulAut.mul_apply, ← map_mul, hGL, map_mul, MulAut.mul_apply,
     conjAut_diagGLK_proj_transvection hij d hd t]
-
-theorem diag_ne_zero_of_mul_eq {B x : GL (Fin 3) K} {d : Fin 3 → K}
-    (hxd : (x : Matrix (Fin 3) (Fin 3) K) * (B : Matrix (Fin 3) (Fin 3) K) =
-      (B : Matrix (Fin 3) (Fin 3) K) * Matrix.diagonal d) : ∀ k, d k ≠ 0 := by
-  have h1 := congrArg Matrix.det hxd
-  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal] at h1
-  have hB := GeneralLinearGroup.det_ne_zero B
-  have hx := GeneralLinearGroup.det_ne_zero x
-  have h2 : (x : Matrix (Fin 3) (Fin 3) K).det = ∏ k, d k := by
-    apply mul_right_cancel₀ hB
-    rw [h1, mul_comm]
-  intro k hk
-  apply hx
-  rw [h2]
-  exact Finset.prod_eq_zero (Finset.mem_univ k) hk
 
 end Root
 
@@ -256,7 +236,7 @@ theorem false_of_toral {r : ℕ} {V Z : Subgroup (MulAut (projectiveSL 3 K))}
   obtain ⟨hr, -, hVe, hVc, -⟩ := h2'
   have : IsElementaryAbelian r ↥V := hVe
   have hVe' : ∀ v ∈ V, v ^ r = 1 := fun v hv => elemPow_eq_one_of_isElementaryAbelian v hv
-  exact false_of_generation isSimpleGroup_projectiveSL_three exists_noncomm_projectiveSL_three h2 h3
+  exact false_of_generation Generic.BProg.B3.LocBalL3Lin.simple_proj exists_noncomm_projectiveSL_three h2 h3
     (generation_of_toral hr.one_lt hVc hVe' B hV)
 
 end Main

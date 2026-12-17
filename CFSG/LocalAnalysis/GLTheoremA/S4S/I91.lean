@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.SignalizerFunctorTheorem.Inheritance.CosetFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,45 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
-
-private theorem i91_mem_O_iff {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {x : G} (hx : x ∈ L) :
-    x ∈ GLAPPrimeCoreOf p L ↔ (⟨x, hx⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    exact this ▸ hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
-private theorem i91_mem_core_iff {G : Type} [Group G] {p : ℕ} {L : Subgroup G} (u : ↥L) :
-    u ∈ GLAPPrimeCore p ↥L ↔ (u : G) ∈ GLAPPrimeCoreOf p L := by
-  constructor
-  · intro hu
-    exact Subgroup.mem_map_of_mem L.subtype hu
-  · rintro ⟨v, hv, hvu⟩
-    have : v = u := Subtype.ext hvu
-    exact this ▸ hv
-
-private theorem i91_conj_mem {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {l y : G} (hl : l ∈ L)
-    (hy : y ∈ GLAPPrimeCoreOf p L) : l * y * l⁻¹ ∈ GLAPPrimeCoreOf p L := by
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
-  exact Subgroup.mem_map.2 ⟨⟨l, hl⟩ * z * (⟨l, hl⟩ : ↥L)⁻¹,
-    Subgroup.Normal.conj_mem z hz ⟨l, hl⟩, rfl⟩
-
-private theorem i91_coe_normalizerMonoidHom {G : Type} [Group G] {L : Subgroup G}
-    (γ : ↥(Subgroup.normalizer (L : Set G))) (x : ↥L) :
-    ((L.normalizerMonoidHom γ x : ↥L) : G) = (γ : G) * (x : G) * (γ : G)⁻¹ := rfl
-
-private theorem i91_barAut_of_mem {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {l : G}
-    (hl : l ∈ L) :
-    barAut p L ⟨l, Subgroup.le_normalizer hl⟩ =
-      MulAut.conj (QuotientGroup.mk (⟨l, hl⟩ : ↥L)) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    rw [barAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv,
-      ← QuotientGroup.mk_mul]
-    rfl
 
 private theorem i91_inducesInnerMod_of_barAut {G : Type} [Group G] {p : ℕ} {L : Subgroup G}
     {a : G} (ha : a ∈ Subgroup.normalizer (L : Set G)) {k : ↥L ⧸ GLAPPrimeCore p ↥L}
@@ -66,7 +28,7 @@ private theorem i91_inducesInnerMod_of_barAut {G : Type} [Group G] {p : ℕ} {L 
   simp only [barAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv] at h1
   rw [QuotientGroup.eq] at h1
   refine Subgroup.mem_map.2 ⟨_, Subgroup.inv_mem _ h1, ?_⟩
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv, i91_coe_normalizerMonoidHom, Subgroup.coe_subtype]
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.normalizerMonoidHom_val, Subgroup.coe_subtype]
   group
 
 private theorem i91_barAut_eq_conj_of_inducesInnerMod {G : Type} [Group G] {p : ℕ}
@@ -80,14 +42,14 @@ private theorem i91_barAut_eq_conj_of_inducesInnerMod {G : Type} [Group G] {p : 
   | H x =>
     rw [barAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv,
       ← QuotientGroup.mk_mul, QuotientGroup.eq]
-    refine (i91_mem_core_iff _).2 ?_
+    refine (S8.mem_core_iff _).2 ?_
     have hu : a * (x : G) * a⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 ha (x : G)).1 x.2
     have e : (((L.normalizerMonoidHom ⟨a, ha⟩ x)⁻¹ * (⟨l, hl⟩ * x * (⟨l, hl⟩ : ↥L)⁻¹) : ↥L) : G) =
         l * ((l⁻¹ * (a * (x : G) * a⁻¹) * l)⁻¹ * (a⁻¹ * (a * (x : G) * a⁻¹) * a)) * l⁻¹ := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, i91_coe_normalizerMonoidHom]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.normalizerMonoidHom_val]
       group
     rw [e]
-    exact i91_conj_mem hl (hy _ hu)
+    exact chev_conj_mem_glaPPrimeCoreOf hl (hy _ hu)
 
 private theorem i91_coprime_O {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (L : Subgroup G) : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p L)) := by
@@ -114,9 +76,9 @@ private theorem i91_fixed_lift {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
     exact i91_coprime_O hp L
   have hc : (a * x0 * a⁻¹)⁻¹ * x0 ∈ GLAPPrimeCoreOf p L := by
     rw [barAut_mk, QuotientGroup.eq] at hfix
-    have h1 := (i91_mem_core_iff _).1 hfix
+    have h1 := (S8.mem_core_iff _).1 hfix
     convert h1 using 1
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, i91_coe_normalizerMonoidHom]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.normalizerMonoidHom_val]
   have hcoset : (⟨a, ha⟩ : ↥(Subgroup.normalizer (L : Set G))) * ⟨x0, Subgroup.le_normalizer hx0⟩ *
       (⟨a, ha⟩ : ↥(Subgroup.normalizer (L : Set G)))⁻¹ * (⟨x0, Subgroup.le_normalizer hx0⟩)⁻¹ ∈
       (GLAPPrimeCoreOf p L).subgroupOf (Subgroup.normalizer (L : Set G)) := by
@@ -124,7 +86,7 @@ private theorem i91_fixed_lift {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
     show a * x0 * a⁻¹ * x0⁻¹ ∈ GLAPPrimeCoreOf p L
     have e : a * x0 * a⁻¹ * x0⁻¹ = x0 * ((a * x0 * a⁻¹)⁻¹ * x0)⁻¹ * x0⁻¹ := by group
     rw [e]
-    exact i91_conj_mem hx0 (inv_mem hc)
+    exact chev_conj_mem_glaPPrimeCoreOf hx0 (inv_mem hc)
   have ha' : (⟨a, ha⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ p = 1 :=
     Subtype.ext (by simpa using ha3)
   obtain ⟨x, hxw, hxa⟩ := CFSG.SignalizerFunctorTheorem.exists_fixed_of_coprime hp ha' _ hcop
@@ -143,7 +105,7 @@ private theorem i91_fixed_lift {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
   · exact (mul_inv_eq_iff_eq_mul.1 hxconj).symm
   · have h2 : (x : G)⁻¹ * x0 = (x : G)⁻¹ * ((x : G) * x0⁻¹)⁻¹ * (x : G)⁻¹⁻¹ := by group
     rw [h2]
-    exact i91_conj_mem (inv_mem hx1L) (inv_mem hxO)
+    exact chev_conj_mem_glaPPrimeCoreOf (inv_mem hx1L) (inv_mem hxO)
 
 private theorem i91_quasisimple_of_simple (T : Type) [Group T] [IsSimpleGroup T]
     (hnon : ∃ a b : T, a * b ≠ b * a) : CFSG.Open.IsQuasisimple T := by
@@ -184,7 +146,7 @@ theorem i91At_of {G : Type} [Group G] [Finite G] (h : KD91) : I91At G := by
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 L) := isQuasisimple_pQuot_of_glaPComponent hp hL
   have hZ : Subgroup.center (PQuot 3 L) = ⊥ :=
-    (h (PSimple 3 L) hcat).1 (PQuot 3 L) hq (I2611.isPGroup_center_pQuot' hp L) ⟨MulEquiv.refl _⟩
+    (h (PSimple 3 L) hcat).1 (PQuot 3 L) hq (l227_isPGroup_center_pQuot hp L) ⟨MulEquiv.refl _⟩
   let e1 : PQuot 3 L ≃* PSimple 3 L :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
   have hQcat : catalogIs (PQuot 3 L) (onLie isTrialityD4Big) := by
@@ -236,7 +198,7 @@ theorem i91At_of {G : Type} [Group G] [Finite G] (h : KD91) : I91At G := by
           exact h1
         exact (mul_inv_eq_iff_eq_mul.1 h2).symm
     rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
-    exact (i91_mem_O_iff hzL).2 hcen
+    exact (chev_mem_glaPPrimeCoreOf_iff hzL).2 hcen
   obtain ⟨s, hscard⟩ : ∃ s : ℕ, Nat.card ↥(GLAPPrimeCoreOf 3 L) = s := ⟨_, rfl⟩
   have hcopS : Nat.Coprime 3 s := hscard ▸ i91_coprime_O hp L
   have hzs : ((l * b) ^ 3) ^ s = 1 := by
@@ -312,7 +274,7 @@ theorem i91At_of {G : Type} [Group G] [Finite G] (h : KD91) : I91At G := by
       obtain ⟨x, hxL, hxy, hxO⟩ := i91_fixed_lift hp hyN' hy3 hx0 hfix
       refine MonoidHom.mem_range.2 ⟨⟨x, hXsmem x hxL hxy⟩, ?_⟩
       rw [hρ]
-      exact QuotientGroup.eq.2 ((i91_mem_core_iff _).2 hxO)
+      exact QuotientGroup.eq.2 ((S8.mem_core_iff _).2 hxO)
   have hsurj : Function.Surjective ρ.rangeRestrict := MonoidHom.rangeRestrict_surjective ρ
   have hTcat : catalogIs ↥(ρ.range) (onLie isG2Big) := by
     rw [hrange]
@@ -341,7 +303,7 @@ theorem i91At_of {G : Type} [Group G] [Finite G] (h : KD91) : I91At G := by
         GLAPPrimeCore 3 ↥Xs = ρ.rangeRestrict.ker)).trans
       (QuotientGroup.quotientKerEquivOfSurjective ρ.rangeRestrict hsurj)
   have hXq : CFSG.Open.IsQuasisimple (PQuot 3 Xs) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eX.symm hTq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eX.symm hTq
   obtain ⟨hJcomp, -, hJbar⟩ := glaPLayer_of_isQuasisimple hXq
   have hJX : GLAPLayer 3 Xs ≤ Xs := hJcomp.1
   have hsup : GLAPLayer 3 Xs ⊔ GLAPPrimeCoreOf 3 Xs = Xs :=

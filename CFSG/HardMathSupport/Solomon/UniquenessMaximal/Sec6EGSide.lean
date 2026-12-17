@@ -37,10 +37,6 @@ theorem autIn_mono {X Y : Subgroup G} (h : X ≤ Y) : autIn B X ≤ autIn B Y :=
 
 theorem mem_inB {X : Subgroup G} {x : ↥B} : x ∈ inB B X ↔ (x : G) ∈ X := Iff.rfl
 
-theorem elemAbelian_comm {E : Subgroup G} (h : IsElemAbelian 3 E) :
-    ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (isMulCommutative_iff.1 h.1 ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem elemAbelian_of {E : Subgroup G} (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (he : ∀ x ∈ E, x ^ 3 = 1) : IsElemAbelian 3 E :=
   ⟨isMulCommutative_iff.2 fun a b => Subtype.ext (hc a a.2 b b.2), he⟩
@@ -103,7 +99,7 @@ theorem B_le_normalizer_kOf (h515 : Lemma515) (hS : GLStanding G m 3) (hC : GLCa
     (hw : IsExtremalWitness B b L A) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     B ≤ Subgroup.normalizer ((kOf L A a : Subgroup G) : Set G) := by
   have hAB : A ≤ B := hw.2.2.2.2.2.1.2.1.1
-  have hcomm := elemAbelian_comm hB.1.1
+  have hcomm := Timmesfeld.ComponentBalance.mt113_comm_B hB.1.1
   intro y hy
   apply normalizer_zpowers_le_kOf h515 hS hC hB hw ha ha1
   apply mem_normalizer_zpowers
@@ -122,7 +118,7 @@ theorem kKey (h30 : Input30_2) (hk : InputKType) (h515 : Lemma515)
   have hKtype := hk G m hS hC B hB b L A hw a ha ha1
   have h30K := h30 ↥(kOf L A a) hKtype
   obtain ⟨hbB, hb1, hL, hbal, hty, ⟨hF, hA, hbA, hfld, hJ, q8, hq8⟩, hx⟩ := hw
-  have hBcomm := elemAbelian_comm hB.1.1
+  have hBcomm := Timmesfeld.ComponentBalance.mt113_comm_B hB.1.1
   have hBexp : ∀ x ∈ B, x ^ 3 = 1 := hB.1.1.2
   have hFK : B ⊓ L ≤ kOf L A a := le_trans hJ (jOf_le_kOf L A a)
   have hFexp : ∀ x ∈ B ⊓ L, x ^ 3 = 1 := fun x hx => hBexp x hx.1

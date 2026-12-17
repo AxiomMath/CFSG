@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Chev
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -8,10 +9,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.HardMathSupport.Solomon.Coordinator
-
-private theorem ys08s_isQuasisimple_native {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
 
 theorem component_to_simple {Y : Type} [Group Y] [Finite Y] {α : MulAut Y} (hα : α ^ 3 = 1)
     {J : Subgroup Y} (hJ : GLAPComponent 3 (Lemma510Ns.fixSub α) J) :
@@ -24,7 +21,7 @@ theorem component_to_simple {Y : Type} [Group Y] [Finite Y] {α : MulAut Y} (hα
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker ≤ Subgroup.center Y := (QuotientGroup.ker_mk' _).le
   let β : MulAut (Y ⧸ Subgroup.center Y) :=
-    QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (map_center_mulEquiv α)
+    QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (center_map_mulEquiv α)
   have hαβ : ∀ y, π (α y) = β (π y) := fun y => rfl
   have hβk : ∀ (k : ℕ) (y : Y), (β ^ k) (π y) = π ((α ^ k) y) := by
     intro k
@@ -57,7 +54,7 @@ theorem component_to_simple {Y : Type} [Group Y] [Finite Y] {α : MulAut Y} (hα
   have hKq : CFSG.Open.IsQuasisimple (barOf 3 J) := isQuasisimple_quotient_of_glaPComponent hJ
   have hKq' : CFSG.Open.IsQuasisimple (barOf 3 (J.map π)) :=
     isQuasisimple_quotient_of_glaPComponent hJ'
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ys08s_isQuasisimple_native hKq)
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hKq)
     (inferInstance : ψ.ker.Normal) with h | h
   · exfalso
     have hsub : Subsingleton (barOf 3 (J.map π)) := by
@@ -128,6 +125,6 @@ theorem isLThreeFour_of_central_quotient {X X' : Type} [Group X] [Group X'] (hX 
       exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
   have hbot : ψ.ker = ⊥ := le_bot_iff.1 (hZ ▸ hk)
   have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).1 hbot
-  exact IsLThreeFour.of_mulEquiv (MulEquiv.ofBijective ψ ⟨hinj, hψ⟩) hX
+  exact I28_8.isLThreeFour_of_equiv (MulEquiv.ofBijective ψ ⟨hinj, hψ⟩) hX
 
 end CFSG.HardMathSupport.Solomon.Coordinator.YS08

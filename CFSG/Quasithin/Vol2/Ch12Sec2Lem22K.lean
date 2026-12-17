@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22J
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22F
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -86,7 +87,7 @@ theorem prime_eq_three_of_pre (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hV2' := sq_eq_one_of_hyp1223 hyp hred
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hOH : Q ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -96,7 +97,7 @@ theorem prime_eq_three_of_pre (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   obtain ⟨hn345, hcardV, hautL, ⟨hcommV, -⟩, -⟩ := hC
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hyp.irrPlus.2.2.1
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
-  have hTLT : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
+  have hTLT : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right
   have hS : IsSylowTwoOf (autOn T V) ⊤ := by
     have h1 := isSylowTwoOf_map_hom (isSylowTwoOf_subgroupOf_of_le hLTV hTLT) (conjAct V)
     have h2 : autOn (L ⊔ T) V = ⊤ := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionCore
 public import CFSG.LieType.Steinberg.CentralExt.SUPosLift
 public import CFSG.LieType.HighestRoot.GenUnitary
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -18,12 +19,6 @@ namespace GGRootSU
 section General
 
 variable {F : Type*} [Field F] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c) {n : ℕ}
-
-theorem mul_comm_of_sub_one_mul {A B : Matrix (Fin n) (Fin n) F}
-    (h1 : (A - 1) * (B - 1) = 0) (h2 : (B - 1) * (A - 1) = 0) : A * B = B * A := by
-  have e : A * B - B * A = (A - 1) * (B - 1) - (B - 1) * (A - 1) := by noncomm_ring
-  rw [h1, h2, sub_zero] at e
-  exact sub_eq_zero.1 e
 
 theorem exists_nsmul_of_mem_wt2' {e w : Fin (n / 2) → ℤ} (h : w ∈ wt2 e) :
     ∃ k : ℕ, 1 ≤ k ∧ k ≤ 2 ∧ w = k • e := by
@@ -114,3 +109,14 @@ end Finite
 end GGRootSU
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.RCKRP
+open CFSG.LieType.Universal
+open CFSG.StandardType
+open CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType.RootSystem
+open scoped MatrixGroups commutatorElement
+
+end CFSG.StandardType.RCKRP

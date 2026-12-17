@@ -124,12 +124,6 @@ theorem rep_wperm : ∀ w : List (Fin 45), Rep (wperm w) (wtab w)
 theorem wperm_append (v w : List (Fin 45)) : wperm (v ++ w) = wperm v * wperm w := by
   simp [wperm]
 
-theorem psi_injective' : Function.Injective psi :=
-  rho43_injective.comp psp43EquivU2.injective
-
-theorem psi_s43' (i : Fin 45) : psi (s43 i) = tauPerm i :=
-  Equiv.ext fun j => psi_s43 i j
-
 abbrev P : Subgroup (Equiv.Perm (Fin 45)) := Subgroup.closure (Set.range tauPerm)
 
 theorem tauPerm_mem (j : Fin 45) : tauPerm j ∈ P := Subgroup.subset_closure ⟨j, rfl⟩
@@ -144,24 +138,13 @@ theorem range_psi_eq : psi.range = P := by
   rw [MonoidHom.range_eq_map, ← Y43_eq_top, MonoidHom.map_closure, ← Set.range_comp]
   congr 1
   ext g
-  simp [psi_s43']
+  simp [ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq]
 
 @[expose] noncomputable def psiEquiv : PSp43 ≃* P :=
-  (MonoidHom.ofInjective psi_injective').trans (MulEquiv.subgroupCongr range_psi_eq)
-
-theorem card_PSp43_eq : Nat.card PSp43 = 25920 := by
-  have h1 : Nat.card Y43 = Nat.card sigma43.range :=
-    Nat.card_eq_of_bijective _ sigma43_rangeRestrict_bijective
-  rw [card_range_sigma43, Y43_eq_top, Subgroup.card_top] at h1
-  exact h1
+  (MonoidHom.ofInjective ComponentClassification.CatFactsSmall.PSp43.psi_injective).trans (MulEquiv.subgroupCongr range_psi_eq)
 
 theorem card_P : Nat.card P = 25920 := by
-  rw [← Nat.card_congr psiEquiv.toEquiv, card_PSp43_eq]
-
-theorem tauPerm_injective : Function.Injective tauPerm := by
-  intro i j h
-  rw [← psi_s43', ← psi_s43'] at h
-  exact s43_injective (psi_injective' h)
+  rw [← Nat.card_congr psiEquiv.toEquiv, LieType.Multipliers.U42.card_PSp43]
 
 theorem conj_tauPerm {g : Equiv.Perm (Fin 45)} (hg : g ∈ P) (j : Fin 45) :
     g * tauPerm j * g⁻¹ = tauPerm (g j) := by
@@ -169,7 +152,7 @@ theorem conj_tauPerm {g : Equiv.Perm (Fin 45)} (hg : g ∈ P) (j : Fin 45) :
   obtain ⟨h, rfl⟩ := hg
   have hY : h ∈ Y43 := Y43_eq_top ▸ Subgroup.mem_top h
   have hc := s43_s43Idx (conj_mem_range hY j).1
-  rw [← psi_s43', ← map_inv, ← map_mul, ← map_mul, ← hc, psi_s43']
+  rw [← ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq, ← map_inv, ← map_mul, ← map_mul, ← hc, ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq]
   congr 1
   exact Fin.ext (by rw [psi_apply])
 

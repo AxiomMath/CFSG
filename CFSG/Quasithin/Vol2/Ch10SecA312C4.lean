@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312C3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -10,13 +11,6 @@ theorem not_pow_succ_dvd {r k N : ℕ} (hr : r.Prime) (hN : N ≠ 0) (h : N.fact
     ¬ r ^ (k + 1) ∣ N := fun hd => by
   have := (hr.pow_dvd_iff_le_factorization hN).mp hd
   omega
-
-theorem factorization_mul_apply {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (r : ℕ) :
-    (a * b).factorization r = a.factorization r + b.factorization r := by
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
-
-theorem factorization_eq_zero_of_not_dvd' {a r : ℕ} (h : ¬ r ∣ a) : a.factorization r = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd h
 
 theorem factorization_le_of_dvd {N M : ℕ} (h : N ∣ M) (hM : M ≠ 0) (r : ℕ) :
     N.factorization r ≤ M.factorization r :=
@@ -59,20 +53,6 @@ theorem card_mul_gcd_of_isPSL2 {p : ℕ} (h : IsPSL 2 p 1 Y) :
   exact Nat.div_mul_cancel ((Nat.gcd_dvd_right 2 (p - 1)).trans
     ((Nat.sub_one_dvd_pow_sub_one p 2).mul_left p))
 
-theorem sq_sub_one_eq (p : ℕ) : p ^ 2 - 1 = (p - 1) * (p + 1) := by
-  rcases Nat.eq_zero_or_pos p with rfl | hp
-  · simp
-  · zify [Nat.one_le_pow 2 p hp, hp]; ring
-
-theorem cube_sub_one_eq (p : ℕ) : p ^ 3 - 1 = (p - 1) * (p ^ 2 + p + 1) := by
-  rcases Nat.eq_zero_or_pos p with rfl | hp
-  · simp
-  · zify [Nat.one_le_pow 3 p hp, hp]; ring
-
-theorem cube_add_one_eq (p : ℕ) : p ^ 3 + 1 = (p + 1) * (p ^ 2 - p + 1) := by
-  have h : p ≤ p ^ 2 := by nlinarith
-  zify [h]; ring
-
 theorem psl2_sq_three {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {B L : Type} [Group B] [Group L]
     [Finite L] (hB : IsPSL 2 p 1 B) (hL : IsPSL 2 p 2 L) :
     ∃ k, 1 ≤ k ∧ 3 ^ k ∣ Nat.card B ∧ ¬ 3 ^ (k + 1) ∣ Nat.card L := by
@@ -98,10 +78,10 @@ theorem psl2_sq_three {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {B L : Type} [Group
   · have hN : p ^ 2 * ((p ^ 2 - 1) * (p ^ 2 + 1)) ≠ 0 := by positivity
     refine not_pow_succ_dvd Nat.prime_three (Nat.card_pos.ne') ?_
     refine (factorization_le_of_dvd (card_dvd_of_isPSL2_sq hL) hN 3).trans ?_
-    rw [factorization_mul_apply (by positivity) (by positivity),
-      factorization_mul_apply hne (by positivity),
-      factorization_eq_zero_of_not_dvd' (fun h => h3p (Nat.prime_three.dvd_of_dvd_pow h)),
-      factorization_eq_zero_of_not_dvd' (show ¬ 3 ∣ p ^ 2 + 1 by omega)]
+    rw [fact_mul (by positivity) (by positivity),
+      fact_mul hne (by positivity),
+      Nat.factorization_eq_zero_of_not_dvd (fun h => h3p (Nat.prime_three.dvd_of_dvd_pow h)),
+      Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ p ^ 2 + 1 by omega)]
     omega
 
 end CFSG.Quasithin.Vol2.Ch10.A312C

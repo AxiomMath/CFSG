@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveEKM
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,44 +16,6 @@ open Subgroup Matrix CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 section FieldFour
 
 variable {K : Type*} [Field K]
-
-theorem unit_pow_three_of_card_eq_four (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← h]
-  exact pow_card_eq_one'
-
-theorem pow_three_of_ne_zero_of_card_four (hK : Nat.card K = 4) {a : K} (ha : a ≠ 0) :
-    a ^ 3 = 1 := by
-  have h := congrArg Units.val (unit_pow_three_of_card_eq_four hK (Units.mk0 a ha))
-  simpa using h
-
-theorem exists_isPrimitiveRoot_three_of_card_four [Finite K] (hK : Nat.card K = 4) :
-    ∃ ζ : K, IsPrimitiveRoot ζ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [h])
-  refine ⟨(x : K), IsPrimitiveRoot.coe_units_iff.2 ?_⟩
-  have := IsPrimitiveRoot.orderOf x
-  rwa [hx] at this
-
-theorem scalars_four_eq_bot_of_card_four (hK : Nat.card K = 4) : LinearFlag.scalars 4 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc4, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc3 := unit_pow_three_of_card_eq_four hK c
-  have hc1 : c = 1 := by
-    calc c = c ^ 3 * c := by rw [hc3, one_mul]
-      _ = c ^ 4 := by rw [← pow_succ]
-      _ = 1 := hc4
-  apply Subtype.ext
-  change (A : Matrix (Fin 4) (Fin 4) K) = 1
-  rw [hA, hc1, Units.val_one, map_one]
-
-theorem proj_four_injective_of_card_four (hK : Nat.card K = 4) :
-    Function.Injective (LinearFlag.proj 4 K) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  rwa [LinearFlag.proj_eq_one_iff, scalars_four_eq_bot_of_card_four hK, Subgroup.mem_bot] at hA
 
 end FieldFour
 
@@ -92,8 +58,8 @@ theorem exists_conj_rootSL2_le_centralizer_of_pow_three (hK : Nat.card K = 4)
         centralizer ({y} : Set (LinearFlag.projectiveSL 4 K)) := by
   classical
   obtain ⟨A, rfl⟩ := LinearFlag.proj_surjective 4 K y
-  have hA3 : A ^ 3 = 1 := proj_four_injective_of_card_four hK (by rw [map_pow, hy, map_one])
-  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three_of_card_four hK
+  have hA3 : A ^ 3 = 1 := OddStandard.AltStdSec.SwapPartner.proj_four_injective hK (by rw [map_pow, hy, map_one])
+  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three hK
   have hcomm : ∀ x ∈ zpowers A, ∀ x' ∈ zpowers A, x * x' = x' * x := by
     intro x hx x' hx'
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
@@ -144,7 +110,7 @@ theorem exists_conj_rootSL2_le_centralizer_of_pow_three (hK : Nat.card K = 4)
     exact zero_ne_one hdetB
   set lam : K := Bm.det⁻¹ with hlam
   have hlam0 : lam ≠ 0 := inv_ne_zero hBdet
-  have hlam3 : lam ^ 3 = 1 := pow_three_of_ne_zero_of_card_four hK hlam0
+  have hlam3 : lam ^ 3 = 1 := LinearFieldFour.pow_three_eq_one hK hlam0
   have hSdet : (lam • Bm).det = 1 := by
     rw [det_smul, Fintype.card_fin, show lam ^ 4 = lam ^ 3 * lam by ring, hlam3, one_mul, hlam,
       inv_mul_cancel₀ hBdet]

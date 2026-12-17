@@ -179,7 +179,7 @@ theorem exists_good_lt (h : Sec17Std G A c L Y₀) (hst : StellmacherKP)
     have hSQ : S ∈ scriptQ A (lB A) := hS.prop.1.1
     have hANST : A ≤ Subgroup.normalizer ((S ⊓ Subgroup.normalizer (T : Set G) :
         Subgroup G) : Set G) :=
-      le_normalizer_inf hSQ.1.2.2 (hAT.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 (hAT.trans Subgroup.le_normalizer)
     have hNSTQ : S ⊓ Subgroup.normalizer (T : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hSQ inf_le_left hANST
     set K := Subgroup.normalizer (C : Set G) with hK
@@ -187,7 +187,7 @@ theorem exists_good_lt (h : Sec17Std G A c L Y₀) (hst : StellmacherKP)
     have hK3 : delta A (lB A) K ∈ scriptY3 A (lB A) :=
       Proof165.delta_normalizer_mem_scriptY3 hsimp hnab hC1 hC2 hCQ
     have hAU : A ≤ Subgroup.normalizer (U : Set G) :=
-      Sec14.le_normalizer_sup (le_normalizer_deltaZero Z) hAT
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_deltaZero Z) hAT
     have hUQ : U ∈ scriptQ A (lB A) := mem_scriptQ_of_le hΔQ hUΔ hAU
     have hUK : U ≤ delta A (lB A) K := le_delta hUQ hUC
     have hKM : ¬ delta A (lB A) K ≤ Subgroup.normalizer (Y₀ : Set G) := fun hle =>

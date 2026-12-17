@@ -16,22 +16,10 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator (altAct altAct_mk altAct_mul
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (pairEW pairEW_apply
   exists_ne_four perm_eq_one_of_altHeart_fixed)
 
-private theorem s16e_twoAR_altHeart_add_self {n : ℕ} (a : altHeart n) : a + a = 0 := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 :=
-    Subtype.ext (funext fun _ => (show ∀ c : ZMod 2, c + c = 0 by decide) _)
-  rw [this, QuotientAddGroup.mk_zero]
-
-private theorem s16e_twoAR_altHeart_add_comm {n : ℕ} (a b : altHeart n) : a + b = b + a := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective b
-  rw [← QuotientAddGroup.mk_add, ← QuotientAddGroup.mk_add, add_comm]
-
 private noncomputable instance s16e_twoAR_altHeartAddCommGroup {n : ℕ} :
     AddCommGroup (altHeart n) :=
   { (inferInstance : AddGroup (altHeart n)) with
-    add_comm := s16e_twoAR_altHeart_add_comm }
+    add_comm := HardMathSupport.RichardWeiss.Proving.altHeart_add_comm }
 
 theorem s16e_two_alt_comm_rk_ge {W : Type} [CommGroup W] [Finite W] {H : Subgroup (MulAut W)}
     {J : Subgroup W} {n : ℕ} (hn5 : 5 ≤ n) (h : AlternatingNatural H J ⊥ n) {x : MulAut W}
@@ -113,30 +101,30 @@ theorem s16e_two_alt_comm_rk_ge {W : Type} [CommGroup W] [Finite W] {H : Subgrou
     rw [altAct_mk] at hh
     exact hh
   have hσord : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσ2) hσ1
-  have h4supp : 4 ≤ σ.support.card := CFSG.CGT.Foote82.MC2.four_le_card_support hσord hσA
+  have h4supp : 4 ≤ σ.supportFinset.card := CFSG.CGT.Foote82.MC2.four_le_card_support hσord hσA
   obtain ⟨i, hi⟩ : ∃ i, σ i ≠ i := by
-    obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < σ.support.card)
-    exact ⟨i, Equiv.Perm.mem_support.mp hi⟩
+    obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < σ.supportFinset.card)
+    exact ⟨i, Equiv.Perm.mem_supportFinset_iff.mp hi⟩
   let j : Fin n := σ i
   have hji : j ≠ i := fun h => hi h
   have hσj : σ j = i := by
     show σ (σ i) = i
     rw [← Equiv.Perm.mul_apply, hσ2, Equiv.Perm.one_apply]
-  have hjsupp : j ∈ σ.support := by
-    rw [Equiv.Perm.mem_support, hσj]
+  have hjsupp : j ∈ σ.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hσj]
     exact hji.symm
-  have hkexists : ∃ k, k ∈ σ.support ∧ k ≠ i ∧ k ≠ j := by
-    have h1 : (σ.support.erase i).card = σ.support.card - 1 :=
-      Finset.card_erase_of_mem (Equiv.Perm.mem_support.mpr hi)
-    have hjmem : j ∈ σ.support.erase i := Finset.mem_erase.mpr ⟨hji, hjsupp⟩
-    have h2 : ((σ.support.erase i).erase j).card = (σ.support.erase i).card - 1 :=
+  have hkexists : ∃ k, k ∈ σ.supportFinset ∧ k ≠ i ∧ k ≠ j := by
+    have h1 : (σ.supportFinset.erase i).card = σ.supportFinset.card - 1 :=
+      Finset.card_erase_of_mem (Equiv.Perm.mem_supportFinset_iff.mpr hi)
+    have hjmem : j ∈ σ.supportFinset.erase i := Finset.mem_erase.mpr ⟨hji, hjsupp⟩
+    have h2 : ((σ.supportFinset.erase i).erase j).card = (σ.supportFinset.erase i).card - 1 :=
       Finset.card_erase_of_mem hjmem
-    have hpos : 0 < ((σ.support.erase i).erase j).card := by omega
+    have hpos : 0 < ((σ.supportFinset.erase i).erase j).card := by omega
     obtain ⟨k, hk⟩ := Finset.card_pos.mp hpos
     exact ⟨k, (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).2,
       (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1, (Finset.mem_erase.mp hk).1⟩
   obtain ⟨k, hksupp, hki, hkj⟩ := hkexists
-  have hσkne : σ k ≠ k := Equiv.Perm.mem_support.mp hksupp
+  have hσkne : σ k ≠ k := Equiv.Perm.mem_supportFinset_iff.mp hksupp
   let l : Fin n := σ k
   have hσl : σ l = k := by
     show σ (σ k) = k

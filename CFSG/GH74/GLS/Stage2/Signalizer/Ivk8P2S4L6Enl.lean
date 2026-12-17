@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs18
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.GH74.GLS.Bg.Statements
 
 public section
 
@@ -16,17 +17,6 @@ section Lemmas
 
 variable {G : Type} [Group G]
 
-theorem ka6enl_omega1Z_le (p : ℕ) (P : Subgroup G) : omega1Z p P ≤ P := fun _ hx => hx.1
-
-theorem ka6enl_op_commute_of_ne {q p : ℕ} (hq : q.Prime) (hp : p.Prime) (hqp : q ≠ p)
-    (M : Subgroup G) {y e : G} (hy : y ∈ Op q M) (he : e ∈ Op p M) : y * e = e * y := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  obtain ⟨e', he', rfl⟩ := he
-  have hcomm := (CFSG.LocalCores.distinct_prime_cores_commute (G := ↥M) hq hp hqp).2
-  have hmem : ⁅y', e'⁆ ∈ ⁅pCore q ↥M, pCore p ↥M⁆ := Subgroup.commutator_mem_commutator hy' he'
-  rw [hcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  exact congrArg Subtype.val hmem
-
 theorem ka6enl_Op_le_centralizer {M : Subgroup G} {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
     Op q M ≤ centralizer ((omega1Z p (Op p M) : Subgroup G) : Set G) := by
   intro y hy
@@ -35,7 +25,7 @@ theorem ka6enl_Op_le_centralizer {M : Subgroup G} {p q : ℕ} (hp : p.Prime) (hq
   by_cases hqp : q = p
   · subst hqp
     exact hw.2.1 y hy
-  · exact (ka6enl_op_commute_of_ne hq hp hqp M hy hw.1).symm
+  · exact (L182.op_commute_of_ne hq hp hqp M hy hw.1).symm
 
 theorem ka6enl_isElementaryAbelian_omega1Z (p : ℕ) (P : Subgroup G) :
     IsElementaryAbelian p ↥(omega1Z p P) := by
@@ -108,7 +98,7 @@ theorem Ctx18.sup_omega1Z {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S 
   t_ord := h.t_ord
   t_rank := h.t_rank
   t_fail := h.t_fail
-  E_le := sup_le h.E_le (ka6enl_omega1Z_le p _)
+  E_le := sup_le h.E_le (P2S4.omega1Z_le p _)
   E_elem := by
     have := h.E_elem
     have := ka6enl_isElementaryAbelian_omega1Z p (Op p M)

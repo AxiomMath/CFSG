@@ -37,15 +37,6 @@ private lemma lk0xttplace_exists_subgroup_card_pow_prime
       hdvd hdvdA hDleA
   exact ⟨Y, hDY, hYA, hYcard⟩
 
-private lemma lk0xttplace_map_subgroupOf_eq {X : Type} [Group X] {A B : Subgroup X} (hBA : B ≤ A) :
-    (B.subgroupOf A).map A.subtype = B := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨⟨x, hBA hx⟩, hx, rfl⟩
-
 theorem twE6_placement (hC : TwE6TTFive) (hD : TwE6TTThreeSplit) (hE : TwE6TTThreeUnitary)
     (hR5 : TwE6RankFive) {X : Type} [Group X] [Finite X] {n f p : ℕ} (hf : 1 ≤ f)
     {ψ : (ggU .twistedE6 n f).K →* X} {G₀ B₁ D J L : Subgroup X} {x : X}
@@ -70,7 +61,7 @@ theorem twE6_placement (hC : TwE6TTFive) (hD : TwE6TTThreeSplit) (hE : TwE6TTThr
   have hE_B1_el : IsElemAbelian p E_B1 := IsElemAbelian.map hB1subEl Θ
   have hB1subCard : Nat.card (B₁.subgroupOf A) = Nat.card B₁ := by
     have h := Subgroup.card_map_of_injective (K := B₁.subgroupOf A) A.subtype_injective
-    rw [lk0xttplace_map_subgroupOf_eq hB1leA] at h
+    rw [map_subgroupOf_subtype hB1leA] at h
     exact h.symm
   have hE_B1_card : Nat.card E_B1 = Nat.card B₁ := by
     rw [Subgroup.card_map_of_injective (K := B₁.subgroupOf A) hΘinj, hB1subCard]
@@ -119,7 +110,7 @@ theorem twE6_placement (hC : TwE6TTFive) (hD : TwE6TTThreeSplit) (hE : TwE6TTThr
         exact hΘR y'
       have hYsubCard : Nat.card (Y.subgroupOf A) = Nat.card Y := by
         have h := Subgroup.card_map_of_injective (K := Y.subgroupOf A) A.subtype_injective
-        rw [lk0xttplace_map_subgroupOf_eq hYleA] at h
+        rw [map_subgroupOf_subtype hYleA] at h
         exact h.symm
       have hE_card : Nat.card E = 3 ^ 4 := by
         rw [Subgroup.card_map_of_injective (K := Y.subgroupOf A) hΘinj, hYsubCard, hYcard]
@@ -144,7 +135,7 @@ theorem twE6_placement (hC : TwE6TTFive) (hD : TwE6TTThreeSplit) (hE : TwE6TTThr
         exact hΘR y'
       have hYsubCard : Nat.card (Y.subgroupOf A) = Nat.card Y := by
         have h := Subgroup.card_map_of_injective (K := Y.subgroupOf A) A.subtype_injective
-        rw [lk0xttplace_map_subgroupOf_eq hYA] at h
+        rw [map_subgroupOf_subtype hYA] at h
         exact h.symm
       have hE_card : Nat.card E = 3 ^ 5 := by
         rw [Subgroup.card_map_of_injective (K := Y.subgroupOf A) hΘinj, hYsubCard, hYcard]
@@ -181,7 +172,7 @@ theorem twE6_placement (hC : TwE6TTFive) (hD : TwE6TTThreeSplit) (hE : TwE6TTThr
             exact hΘR y'
           have hYsubCard : Nat.card (Y.subgroupOf A) = Nat.card Y := by
             have h := Subgroup.card_map_of_injective (K := Y.subgroupOf A) A.subtype_injective
-            rw [lk0xttplace_map_subgroupOf_eq hYleA] at h
+            rw [map_subgroupOf_subtype hYleA] at h
             exact h.symm
           have hE_card : Nat.card E = 5 ^ 4 := by
             rw [Subgroup.card_map_of_injective (K := Y.subgroupOf A) hΘinj, hYsubCard, hYcard]

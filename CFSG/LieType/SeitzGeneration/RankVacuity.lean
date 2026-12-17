@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ThreeIndepSp
 public import CFSG.LieType.SeitzGeneration.InnerSymplecticThree
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem not_rankLE2_symplecticHigh_three :
   · have hq : 3 ≠ q.p := by simpa using hpd
     have hpq : 3 ∣ Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) ^ 2 - 1 := by
       rw [CFSG.RankThree.PartOne.CTP.card_fixedField_B r q hv]
-      refine three_dvd_sq_sub_one fun h => hq ?_
+      refine rest_three_dvd_sq_sub_one fun h => hq ?_
       exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_three q.prime_p).1
         (Nat.prime_three.dvd_of_dvd_pow h))
     exact not_rankLE2_psp_model (d := ⟨.B r q, hv⟩)
@@ -81,7 +82,7 @@ theorem not_rankLE2_symplecticHigh_three :
     have hr3 : 3 ≤ r := hrange.1
     have hpq : 3 ∣ Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩) ^ 2 - 1 := by
       rw [card_fixedField_C r q hv]
-      refine three_dvd_sq_sub_one fun h => hq ?_
+      refine rest_three_dvd_sq_sub_one fun h => hq ?_
       exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_three q.prime_p).1
         (Nat.prime_three.dvd_of_dvd_pow h))
     exact not_rankLE2_psp_model (d := ⟨.C r q, hv⟩)

@@ -5,6 +5,11 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.GroupTheory.ThompsonAxB
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,14 +62,6 @@ theorem centralizer_preCore_le [Finite Q] {φ : G →* Q} (hφ : Function.Surjec
   have := Subgroup.mem_centralizer_iff.1 hx z hz
   rw [← map_mul, ← map_mul, this]
 
-theorem mem_normalizer_of_normal {P : Subgroup G} [P.Normal] (t : G) :
-    t ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => Subgroup.Normal.conj_mem x hx t, fun hx => by
-    have := Subgroup.Normal.conj_mem _ hx t⁻¹
-    simpa [mul_assoc] using this⟩
-
 theorem not_mem_of_orderOf_eq_two [Fact p.Prime] {P : Subgroup G} (hP : IsPGroup p P) (hp2 : p ≠ 2) {t : G}
     (ht : orderOf t = 2) : t ∉ P := by
   intro htP
@@ -101,8 +98,8 @@ theorem isCyclic_centralizer_of_involution [Fact p.Prime] (hp2 : p ≠ 2)
     push Not at hcon
     exact htP (hC (Subgroup.mem_centralizer_iff.2 hcon))
   have hAn : Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set G) := by
-    rw [Subgroup.zpowers_le]; exact mem_normalizer_of_normal t
-  have hBn : B ≤ Subgroup.normalizer (P : Set G) := fun b _ => mem_normalizer_of_normal b
+    rw [Subgroup.zpowers_le]; exact Monster.Existence.StdOdd.mem_normalizer_of_normal t
+  have hBn : B ≤ Subgroup.normalizer (P : Set G) := fun b _ => Monster.Existence.StdOdd.mem_normalizer_of_normal b
   have hAcard : ¬ p ∣ Nat.card ↥(Subgroup.zpowers t) := by
     rw [Nat.card_zpowers, ht]
     intro h
@@ -220,7 +217,7 @@ theorem isCyclic_centralizer_of_involution [Fact p.Prime] (hp2 : p ≠ 2)
   obtain ⟨hA, hAcard'⟩ := exists_elemAbelian_sup_zpowers hE hyord
     (fun e he => hycomm e (hEB he)) hyE
   have h3 : 3 ≤ pRank p (⊤ : Subgroup G) :=
-    le_pRank (Fact.out : p.Prime) le_top hA (k := 3) (by rw [hAcard', hEcard]; ring)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (Fact.out : p.Prime) le_top hA (k := 3) (by rw [hAcard', hEcard]; ring)
   omega
 
 end InvolutionCentralizer
@@ -248,24 +245,13 @@ theorem pCore_inf_centralizer_le_map [Fact p.Prime] {φ : G →* Q} (hφ : Funct
     rw [Set.mem_singleton_iff.1 hh]
     exact htw
 
-theorem exists_orderOf_eq_two_of_isPGroup {T : Subgroup Q} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
-    ∃ q ∈ T, orderOf q = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hT
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hT1 (Subgroup.card_eq_one.1 (by simpa using hk))
-  have hdvd : 2 ∣ Nat.card T := by rw [hk]; exact dvd_pow_self 2 hk0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥T) 2 hdvd
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
-
 theorem reduced_isCyclic_centralizer [Fact p.Prime] (hp2 : p ≠ 2) {φ : G →* Q}
     (hφ : Function.Surjective φ) (hker : IsPGroup p φ.ker)
     (hrk : pRank p (⊤ : Subgroup G) ≤ 2)
     (hF : Subgroup.centralizer (pCore p Q : Set Q) ≤ pCore p Q) {T : Subgroup Q}
     (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
     IsCyclic ↥(pCore p Q ⊓ Subgroup.centralizer (T : Set Q)) := by
-  obtain ⟨q, hqT, hq⟩ := exists_orderOf_eq_two_of_isPGroup hT hT1
+  obtain ⟨q, hqT, hq⟩ := ABGTheoremB.exists_orderOf_eq_two hT hT1
   obtain ⟨t, ht, rfl⟩ := exists_involution_lift hφ hker hp2 hq
   have ht2 : t ^ 2 = 1 := ht ▸ pow_orderOf_eq_one t
   have := preCore_normal (p := p) φ
@@ -280,24 +266,15 @@ theorem reduced_isCyclic_centralizer [Fact p.Prime] (hp2 : p ≠ 2) {φ : G →*
       (pCore_inf_centralizer_le_map hφ hker hp2 ht2)
   exact Subgroup.isCyclic_of_le hle
 
-omit [Finite Q] in
-theorem isElemAbelian_of_le' {A B : Subgroup Q} (h : A ≤ B) (hB : IsElemAbelian p B) :
-    IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB h
-
-omit [Finite Q] in
-theorem isElementaryAbelian_of_isElemAbelian {A : Subgroup Q} (h : IsElemAbelian p A) :
-    CFSG.IsElementaryAbelian p ↥A :=
-  CFSG.Open.IsElemAbelian.isElementaryAbelian h
-
 theorem exists_isElemAbelian_card_pow {p : ℕ} (hp : p.Prime) {n : ℕ}
     (hn : n ≤ pRank p (⊤ : Subgroup Q)) :
     ∃ E : Subgroup Q, IsElemAbelian p E ∧ Nat.card E = p ^ n := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E₀, -, hE₀, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (⊤ : Subgroup Q)
   obtain ⟨S, hS⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card (p := p) hp
-    (isPGroup_of_isElemAbelian hE₀) (n := n) (by rw [hcard]; exact Nat.pow_le_pow_right hp.pos hn)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE₀) (n := n) (by rw [hcard]; exact Nat.pow_le_pow_right hp.pos hn)
   refine ⟨S.map E₀.subtype, ?_, ?_⟩
-  · exact isElemAbelian_of_le' (Subgroup.map_subtype_le S) hE₀
+  · exact RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (Subgroup.map_subtype_le S) hE₀
   · rw [Subgroup.card_map_of_injective E₀.subtype_injective, hS]
 
 omit [Finite G] [Finite Q] in
@@ -320,10 +297,10 @@ theorem reduced_pRank_two_le [Fact p.Prime] (hp2 : p ≠ 2) {φ : G →* Q}
   obtain ⟨A, hA, hAcard⟩ := exists_isElemAbelian_card_pow Nat.prime_two (n := 3) (by omega)
   have hPn : (pCore p Q).Normal := CFSG.pCore_normal (G := Q) (p := p)
   have hAn : A ≤ Subgroup.normalizer (pCore p Q : Set Q) := fun a _ =>
-    mem_normalizer_of_normal a
+    Monster.Existence.StdOdd.mem_normalizer_of_normal a
   let _ : MulDistribMulAction ↥A ↥(pCore p Q) :=
     MulDistribMulAction.compHom ↥(pCore p Q) (conjAut hAn)
-  have _ : CFSG.IsElementaryAbelian 2 ↥A := isElementaryAbelian_of_isElemAbelian hA
+  have _ : CFSG.IsElementaryAbelian 2 ↥A := IsElemAbelian.isElementaryAbelian hA
   have hAP : A ⊓ pCore p Q = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxA, hxP⟩

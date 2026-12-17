@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,52 +50,6 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_sylow_map_eq' {p : ℕ} {Y X : Subgroup G} (hX : IsSylowIn p Y X) :
-    ∃ S : Sylow p ↥Y, (S : Subgroup ↥Y).map Y.subtype = X := by
-  have hXY : IsPGroup p ↥(X.subgroupOf Y) :=
-    hX.2.1.comap_of_injective Y.subtype Subtype.val_injective
-  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow hXY
-  refine ⟨S, ?_⟩
-  have hmap : IsPGroup p ↥((S : Subgroup ↥Y).map Y.subtype) := S.isPGroup.map Y.subtype
-  have hle : X ≤ (S : Subgroup ↥Y).map Y.subtype := fun x hx =>
-    ⟨⟨x, hX.1 hx⟩, hS (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-  exact hX.2.2 _ (Subgroup.map_subtype_le _) hmap hle
-
-theorem exists_sylowIn_above' {p : ℕ} {X P : Subgroup G} (hPX : P ≤ X) (hP : IsPGroup p ↥P) :
-    ∃ Q : Subgroup G, IsSylowIn p X Q ∧ P ≤ Q := by
-  obtain ⟨Q, hPQ, hQmax⟩ :=
-    (Set.toFinite {R : Subgroup G | R ≤ X ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPX, hP⟩
-  exact ⟨Q, ⟨hQmax.1.1, hQmax.1.2, fun R' hR'X hR'p hQR' =>
-    le_antisymm (hQmax.2 ⟨hR'X, hR'p⟩ hQR') hQR'⟩, hPQ⟩
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers' (y : G) :
-    Subgroup.centralizer ({y} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) := by
-  intro t ht
-  have hyt : y * t = t * y := Subgroup.mem_centralizer_iff.1 ht y (Set.mem_singleton y)
-  have htc : Commute t y := hyt.symm
-  have hk : ∀ k : ℤ, t * y ^ k * t⁻¹ = y ^ k := by
-    intro k
-    rw [(htc.zpow_right k).eq, mul_assoc, mul_inv_cancel, mul_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  constructor
-  · intro hm
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hm
-    exact Subgroup.mem_zpowers_iff.2 ⟨k, (hk k).symm⟩
-  · intro hm
-    obtain ⟨k, hk'⟩ := Subgroup.mem_zpowers_iff.1 hm
-    have h1 : t * m * t⁻¹ = t * y ^ k * t⁻¹ := by rw [hk k, ← hk']
-    have h2 : m = y ^ k := by
-      calc m = t⁻¹ * (t * m * t⁻¹) * t := by group
-        _ = t⁻¹ * (t * y ^ k * t⁻¹) * t := by rw [h1]
-        _ = y ^ k := by
-          have hcomm : Commute t⁻¹ (y ^ k) := ((htc.zpow_right k)).inv_left
-          rw [hk k, hcomm.eq, mul_assoc, inv_mul_cancel, mul_one]
-    exact Subgroup.mem_zpowers_iff.2 ⟨k, h2.symm⟩
-
 theorem isSylowIn_centralizer_of_extremal {p : ℕ} [Fact p.Prime] {R : Subgroup G}
     (hR : IsSylowIn p ⊤ R) {y : G} (hyR : y ∈ R) (hext : IsExtremalIn G R y) :
     IsSylowIn p (Subgroup.centralizer ({y} : Set G)) (R ⊓ Subgroup.centralizer ({y} : Set G)) := by
@@ -101,12 +57,12 @@ theorem isSylowIn_centralizer_of_extremal {p : ℕ} [Fact p.Prime] {R : Subgroup
   have hyC : y ∈ C := Subgroup.mem_centralizer_iff.2 fun h hh => by
     rw [Set.mem_singleton_iff.1 hh]
   have hX0 : IsPGroup p ↥(R ⊓ C) := hR.2.1.to_le inf_le_left
-  obtain ⟨T, hTsyl, hX0T⟩ := exists_sylowIn_above' (inf_le_right : R ⊓ C ≤ C) hX0
+  obtain ⟨T, hTsyl, hX0T⟩ := Sec13f.sylowIn_above (inf_le_right : R ⊓ C ≤ C) hX0
   have hyT : y ∈ T := by
     have hzy : IsPGroup p ↥(Subgroup.zpowers y) :=
       hR.2.1.to_le (Subgroup.zpowers_le.2 hyR)
     have hTN : T ≤ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) :=
-      hTsyl.1.trans (centralizer_le_normalizer_zpowers' y)
+      hTsyl.1.trans (ggCentralizer_le_normalizer_zpowers y)
     have hsup : IsPGroup p ↥(Subgroup.zpowers y ⊔ T) :=
       IsPGroup.to_sup_of_normal_left' hzy hTsyl.2.1 hTN
     have hle : Subgroup.zpowers y ⊔ T ≤ C :=
@@ -356,29 +312,6 @@ variable {G : Type} [Group G] [Finite G]
       (∀ a ∈ A, (∀ t ∈ T, t * a = a * t) → a ∈ E ⊓ A)
 
 omit [Finite G] in
-theorem mem_normalizer_of_GLBConj_eq {H : Subgroup G} {x : G} (hx : GLBConj x H = H) :
-    x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have hk' : k ∈ GLBConj x H := by rw [hx]; exact hk
-    obtain ⟨h, hh, hkh⟩ := Subgroup.mem_map.1 hk'
-    have : x * k * x⁻¹ = h := by
-      rw [← hkh]
-      show x * (x⁻¹ * h * x⁻¹⁻¹) * x⁻¹ = h
-      group
-    rw [this]
-    exact hh
-  · intro hk
-    have h1 : (MulAut.conj x⁻¹) (x * k * x⁻¹) ∈ GLBConj x H := Subgroup.mem_map_of_mem _ hk
-    rw [hx] at h1
-    have h2 : (MulAut.conj x⁻¹) (x * k * x⁻¹) = k := by
-      simp only [MulAut.conj_apply]
-      group
-    rwa [h2] at h1
-
-omit [Finite G] in
 theorem GLBConj_le_of_mem_normalizer {Q H : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (Q : Set G)) (hHQ : H ≤ Q) : GLBConj x H ≤ Q := by
   rintro _ ⟨k, hk, rfl⟩
@@ -396,7 +329,7 @@ theorem lemma113_ii_pieceB_cond {m : ℕ} {B M E A : Subgroup G} {a e : G} {K Q 
   have hEQ : E ≤ Q := le_sup_left.trans h.hQ.2
   have heZ : e ∈ E ⊓ A := h.he.1
   have step1 : Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (E : Set G) := fun x hx =>
-    mem_normalizer_of_GLBConj_eq (hWC x (GLBConj_le_of_mem_normalizer hx hEQ))
+    Input183.normalizer_of_gLBConj_eq (hWC x (GLBConj_le_of_mem_normalizer hx hEQ))
   have step2 : Subgroup.normalizer (Q : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) := step1.trans hN
   have step3 : Subgroup.normalizer ((E ⊓ A : Subgroup G) : Set G) ≤
@@ -446,7 +379,7 @@ theorem lemma113_ii_pieceB_cond {m : ℕ} {B M E A : Subgroup G} {a e : G} {K Q 
     have hgN : g ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) :=
       step2 hgQ
     have hcN : c ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) := by
-      apply Lemma113b.centralizer_le_normalizer_zpowers' e
+      apply ggCentralizer_le_normalizer_zpowers e
       refine Subgroup.mem_centralizer_iff.2 ?_
       intro x hx
       rw [Set.mem_singleton_iff.1 hx]
@@ -493,27 +426,6 @@ section PieceC
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_conj_le {H : Subgroup G} {x : G} (h : ∀ k ∈ H, x * k * x⁻¹ ∈ H) :
-    x ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj x).toMonoidHom ≤ H := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have hcard : Nat.card ↥(H.map (MulAut.conj x).toMonoidHom) = Nat.card ↥H :=
-    Subgroup.card_map_of_injective (MulAut.conj x).injective
-  have heq : H.map (MulAut.conj x).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact h k hk
-  · intro hk
-    have hk2 : MulAut.conj x k ∈ H.map (MulAut.conj x).toMonoidHom := by
-      rw [heq]; exact hk
-    obtain ⟨q, hq, hqk⟩ := Subgroup.mem_map.1 hk2
-    have : q = k := (MulAut.conj x).injective hqk
-    exact this ▸ hq
-
 theorem eq_of_normalizer_inf_eq {p : ℕ} [Fact p.Prime] {P R : Subgroup G}
     (hP : IsPGroup p P) (hRP : R ≤ P) (hN : P ⊓ Subgroup.normalizer (R : Set G) = R) : R = P := by
   by_contra hne
@@ -527,9 +439,9 @@ theorem eq_of_normalizer_inf_eq {p : ℕ} [Fact p.Prime] {P R : Subgroup G}
   have hlt := (Group.normalizerCondition_of_isNilpotent (G := ↥P)) (R.subgroupOf P) hHtop
   have hnot : ¬ Subgroup.normalizer ((R.subgroupOf P : Subgroup ↥P) : Set ↥P) ≤ R.subgroupOf P :=
     fun hle => lt_irrefl _ (lt_of_lt_of_le hlt hle)
-  obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨y, hyN, hyH⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hyR : (y : G) ∈ Subgroup.normalizer (R : Set G) := by
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro k hk
     have hkP : (⟨k, hRP hk⟩ : ↥P) ∈ R.subgroupOf P := Subgroup.mem_subgroupOf.2 hk
     have hyk := (Subgroup.mem_normalizer_iff.1 hyN ⟨k, hRP hk⟩).1 hkP
@@ -555,22 +467,6 @@ theorem isSylowIn_top_of_normalizer_le {p : ℕ} [Fact p.Prime] {N R : Subgroup 
   refine ⟨le_top, hR.2.1, fun R' _ hR'p hRle => ?_⟩
   rw [hRP] at hRle ⊢
   exact (P'.maximal_isPGroup.eq_of_le hR'p hRle).symm
-
-omit [Finite G] in
-theorem isElemAbelian_GLBConj {p : ℕ} {E' : Subgroup G} (g : G) (h : IsElemAbelian p E') :
-    IsElemAbelian p (GLBConj g E') := by
-  obtain ⟨hc, hx⟩ := h
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha, ha'⟩ := Subgroup.mem_map.1 x.2
-    obtain ⟨b, hb, hb'⟩ := Subgroup.mem_map.1 y.2
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    rw [← ha', ← hb', ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  · intro x hxg
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hxg
-    show ((MulAut.conj g⁻¹).toMonoidHom a) ^ p = 1
-    rw [← map_pow, hx a ha, map_one]
 
 theorem GLBConj_thompsonJ_eq {p : ℕ} {R : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (R : Set G)) : GLBConj n (thompsonJ p R) = thompsonJ p R := by
@@ -633,7 +529,7 @@ theorem lemma113_ii_pieceC_cond {m : ℕ} {B M E A : Subgroup G} {a e : G} {K Q 
   have hEJ : E = thompsonJ 3 R := hR2 R hRN hQR hR8
   have hNR : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (E : Set G) := by
     intro n hn
-    apply mem_normalizer_of_GLBConj_eq
+    apply Input183.normalizer_of_gLBConj_eq
     have hJ := GLBConj_thompsonJ_eq (p := 3) hn
     rw [← hEJ] at hJ
     exact hJ

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Setup
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -112,7 +113,7 @@ theorem ms3_of_not_le (h331 : Stmt3_3_1) (h : Hyp11 G T L I n)
       ¬ L ⊔ ROf T L V₁ ≤ Subgroup.normalizer (C : Set G) := by
   intro C hCR hC hchar hG
   have hRC : Subgroup.normalizer (ROf T L V₁ : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (ROf T L V₁))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at this
   have hTC : T ≤ Subgroup.normalizer (C : Set G) :=

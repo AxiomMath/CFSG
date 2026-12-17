@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Img
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +28,7 @@ theorem map_commSpace_resLE {W : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     (h : W.map (g : V →ₗ[ZMod 2] V) = W) :
     (commSpace (resLE W h)).map W.subtype = W.map ((g : V →ₗ[ZMod 2] V) - 1) := by
   ext v
-  simp only [Submodule.mem_map, mem_commSpace, LinearMap.sub_apply, LinearEquiv.coe_coe,
+  simp only [Submodule.mem_map, mem_commSpace, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
     one_apply_eq_self, Submodule.subtype_apply]
   constructor
   · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
@@ -220,7 +222,7 @@ theorem resB₀_mem_omega (b : B₀) :
       ((H.ρG ⟨b, H.B₀_le_N b.2⟩ : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) = ⊥ := by
     refine eq_bot_iff.mpr ?_
     rintro _ ⟨w, hw, rfl⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, H.ρB₀_W₀ b.2 hw,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, H.ρB₀_W₀ b.2 hw,
       sub_self]
     exact Submodule.zero_mem _
   rw [h0, finrank_bot, zero_add] at hsplit
@@ -264,7 +266,7 @@ theorem tau_mem_normalizer_Q₀ : τ ∈ normalizer (Q₀ : Set G) := by
   refine H.q0.unique _ ?_ ?_ ⟨(Q₀.equivMapOfInjective _ hφinj).symm.trans e⟩ ?_
   · have h := map_mono (f := ((MulAut.conj τ : MulAut G) : G →* G)) H.q0.Q₀_le
     rwa [mem_normalizer_iff_map_conj_eq.mp hτ.normV] at h
-  · refine G2.mem_normalizer_of_conj ?_ ?_
+  · refine mem_normalizer_of_both ?_ ?_
     · rintro _ ⟨q, hq, rfl⟩
       refine ⟨x⁻¹ * q * x, by simpa using (mem_normalizer_iff.mp (inv_mem H.q0.x_Q₀) q).mp hq,
         ?_⟩
@@ -287,7 +289,7 @@ theorem tau_mem_normalizer_Q₀ : τ ∈ normalizer (Q₀ : Set G) := by
 theorem tau_mem_normalizer_B₀ : τ ∈ normalizer (B₀ : Set G) := by
   have hz : τ ∈ normalizer ((centralizer ({z} : Set G) : Subgroup G) : Set G) :=
     le_normalizer (mem_centralizer_singleton_iff.mpr hτ.comm_z)
-  have hK := mem_normalizer_inf hτ.normB hz
+  have hK := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hτ.normB hz
   rw [mem_normalizer_iff_map_conj_eq] at hK ⊢
   rw [H.q0.dData.suz.B₀_eq, Subgroup.map_commutator, hK]
 
@@ -309,7 +311,7 @@ theorem tau_mem_normalizer_Q : τ ∈ normalizer (Q : Set G) := by
     group
   have hnorm : B₀ ≤ normalizer
       ((Q.map ((MulAut.conj τ : MulAut G) : G →* G) : Subgroup G) : Set G) := fun b hb =>
-    G2.mem_normalizer_of_conj (key b hb) fun w hw => by simpa using key b⁻¹ (inv_mem hb) w hw
+    mem_normalizer_of_both (key b hb) fun w hw => by simpa using key b⁻¹ (inv_mem hb) w hw
   have hcard : Nat.card Q = Nat.card (Q.map ((MulAut.conj τ : MulAut G) : G →* G)) :=
     Nat.card_congr (Q.equivMapOfInjective _ hφinj).toEquiv
   rw [mem_normalizer_iff_map_conj_eq]
@@ -485,7 +487,7 @@ theorem card_K₁ : 155520 ≤ Nat.card (H.K₁ hτ) := by
   have hne : H.K₀.relIndex (H.K₁ hτ) ≠ 1 := by
     rw [Ne, Subgroup.relIndex_eq_one]
     intro hle
-    exact H.ρτ_not_mem_K₀ hτ (hle (mem_sup_right (mem_zpowers _)))
+    exact H.ρτ_not_mem_K₀ hτ (hle (Subgroup.mem_sup_right (mem_zpowers _)))
   have hpos : 0 < Nat.card (H.K₁ hτ) := Nat.card_pos
   omega
 

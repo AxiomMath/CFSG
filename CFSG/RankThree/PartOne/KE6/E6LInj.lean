@@ -72,20 +72,6 @@ section Torus
 variable {τ : Tag} [hτ : E6Sub τ] {K : Type} [Field K]
 
 omit hτ in
-theorem eq_one_of_torusRootChar_single' {J : Set (Fin τ.rank)} {h : ModGL τ K}
-    (hh : h ∈ supportedTorus τ K J)
-    (h1 : ∀ i : Fin τ.rank, torusRootChar h (Pi.single i 1) = 1) : h = 1 := by
-  exact KD4T.eq_one_of_torusRootChar_single hh h1
-
-omit hτ in
-theorem coeff_torus_mul_unitriangular' {h u : ModGL τ K} (hh : h ∈ torusGroup τ K)
-    (hu : IsUpperUnitriangular (u : Module.End K (RootModule τ K))) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) :
-    (((h * u : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K α))
-      (Sum.inr ⟨α, hα⟩) = torusRootChar h α := by
-  exact KD4T.coeff_torus_mul_unitriangular hh hu hα
-
-omit hτ in
 theorem exists_rootChar_eq {h : ModGL τ K} (hh : h ∈ torusGroup τ K) :
     ∃ b : Fin τ.rank → Kˣ, ∀ β, IsRoot τ β →
       torusRootChar h β = ((rootChar b β : Kˣ) : K) := by

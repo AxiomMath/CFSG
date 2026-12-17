@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -21,9 +23,9 @@ theorem factorization_three_ree (a : ℕ) :
     omega
   have hq0 : q ≠ 0 := by omega
   rw [Nat.factorization_mul (mul_ne_zero (pow_ne_zero 3 hq0) (by omega)) (by positivity),
-    Nat.factorization_mul (pow_ne_zero 3 hq0) (by omega), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero 3 hq0) (by omega), add_apply, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h2, add_zero,
-    add_zero, Nat.factorization_pow, Finsupp.smul_apply, hq,
+    add_zero, Nat.factorization_pow, smul_apply, hq,
     Nat.Prime.factorization_pow Nat.prime_three]
   simp
 
@@ -40,7 +42,7 @@ theorem card_sylow_ree {L : Type} [Group L] [Finite L]
   obtain ⟨hn, hηξ, hfaith, htrans, -, -, hreg, hcardΩ, -, hcardΓ, hP, hstab, hUn, hNU, hNUV⟩ :=
     small_Ree_Borel_coset_Sylow_action a (GaloisField 3 (2 * a + 1)) hK w₀ hw₀
   obtain ⟨P, hPU⟩ := hP
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have hU : (U : Subgroup L).map e'.toMonoidHom =
       (ReeTag.G2.reeFixedPosUnipotent (GaloisField 3 (2 * a + 1)) a).subgroupOf
         (ReeTag.G2.reeGamma (GaloisField 3 (2 * a + 1)) a) := he'.trans hPU

@@ -54,7 +54,7 @@ theorem exists_mem_inv_mul_mem_centralizer_of_odd {G : Type} [Group G] [Finite G
     (hmod : StatedClassicalModel (↥X ⧸ Subgroup.center ↥X) .PSL n 2 1) {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) {m : ℕ} (hmo : Odd m) (hgm : g ^ m = 1) :
     ∃ x ∈ X, x⁻¹ * g ∈ Subgroup.centralizer (X : Set G) := by
-  obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one hmod
+  obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one hmod
   have hn3 : 3 ≤ n := by rcases hn with h | h <;> omega
   have hσm : conjNormalizerQuot X g hg ^ m = 1 := by
     ext z

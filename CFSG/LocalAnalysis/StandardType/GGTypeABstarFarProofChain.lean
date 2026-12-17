@@ -2,8 +2,13 @@ module
 
 public import Mathlib.Algebra.Order.SuccPred
 public import Mathlib.Data.Sym.Sym2.Init
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,12 +58,6 @@ private lemma bfChain_swap_apply_eq_self {v z x : β} (hzv : z ≠ v)
   · intro hxz
     rw [hxz, Equiv.swap_apply_right] at h
     exact hzv h.symm
-
-private lemma bfChain_braid_symm {G : Type*} [Group G] {a b : G}
-    (ha : a * a = 1) (hb : b * b = 1) (h : (a * b) ^ 3 = 1) : (b * a) ^ 3 = 1 := by
-  have hba : b * a = (a * b)⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-  rw [hba, inv_pow, h, inv_one]
 
 theorem swap_fix_of_commute {u v : β} (huv : u ≠ v) {s : Equiv.Perm β} (hs : s.IsSwap)
     (hne : s ≠ Equiv.swap u v) (hc : s * Equiv.swap u v = Equiv.swap u v * s) :
@@ -142,7 +141,7 @@ theorem chain_labels_two {s₀ s₁ : Equiv.Perm β} (h₀ : s₀.IsSwap) (h₁ 
     have hσ : s₁ * s₁ = 1 := by
       obtain ⟨p, q, hpq, rfl⟩ := h₁
       exact Equiv.swap_mul_self p q
-    exact bfChain_braid_symm (Equiv.swap_mul_self c d) hσ h3
+    exact vtri_cube_swap (Equiv.swap_mul_self c d) hσ h3
   obtain ⟨z, hzc, hzd, hz | hz⟩ :=
     swap_share_of_braid hcd h₁ (Ne.symm hne) h3'
   · exact ⟨d, c, z, hcd.symm, hzd.symm, hzc.symm, Equiv.swap_comm c d, hz⟩
@@ -198,7 +197,7 @@ theorem chain_labels (s : ℕ → Equiv.Perm β) (N : ℕ) (hN : 2 ≤ N)
       rw [Nat.sub_add_cancel (by omega : 1 ≤ n), hs_prev] at h
       exact h
     have h3 : (s n * Equiv.swap (w (n - 1)) (w n)) ^ 3 = 1 :=
-      bfChain_braid_symm (Equiv.swap_mul_self (w (n - 1)) (w n)) hσ_inv h3a
+      vtri_cube_swap (Equiv.swap_mul_self (w (n - 1)) (w n)) hσ_inv h3a
     have hne_prev : s n ≠ Equiv.swap (w (n - 1)) (w n) := by
       rw [← hs_prev]
       exact (hne (n - 1) n (by omega) (by omega)).symm

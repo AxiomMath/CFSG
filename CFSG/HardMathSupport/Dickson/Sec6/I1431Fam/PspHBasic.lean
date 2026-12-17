@@ -100,18 +100,4 @@ theorem t6psph_sq_of_scalar {G A : Type*} [Group G] [CommGroup A] (D : G →* A)
   refine ⟨g ^ 2 * z⁻¹, ?_, z, hzc, by group⟩
   rw [MonoidHom.mem_ker, map_mul, map_inv, hDz, map_pow, mul_inv_cancel]
 
-theorem t6psph_commutator_eq_ker {G A : Type*} [Group G] [CommGroup A] (D : G →* A)
-    (hq : Group.IsPerfect ↥D.ker) : commutator G = D.ker := by
-  have hle : commutator G ≤ D.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
-  have hge : D.ker ≤ commutator G := by
-    have h1 := Subgroup.isPerfect_iff.mp hq
-    calc D.ker = ⁅D.ker, D.ker⁆ := h1.symm
-      _ ≤ ⁅(⊤ : Subgroup G), ⊤⁆ := Subgroup.commutator_mono le_top le_top
-      _ = commutator G := (_root_.commutator_def G).symm
-  exact le_antisymm hle hge
-
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

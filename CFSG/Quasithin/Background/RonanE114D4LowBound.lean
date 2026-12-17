@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.RonanE114D4LowE
 public import CFSG.Quasithin.Background.RonanE114D4Clause
 public import CFSG.Quasithin.Background.RonanE114O2
 public import CFSG.Quasithin.Vol2.RonanE114Lower
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,17 +15,6 @@ namespace CFSG.Quasithin.RonanE114Low
 open CFSG.GH74.BNPair CFSG.Quasithin CFSG.Quasithin.H13.F431.BN CFSG.Open
   CFSG.LieType.BorelTits CFSG.GH74.GLS.Stage4.Hex CFSG.Timmesfeld.RankTwo
   CFSG.LieType.Steinberg.TwistedD4
-
-theorem isElemAbelian_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {H : Subgroup X}
-    (hH : IsElemAbelian 2 H) : IsElemAbelian 2 (H.map f) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha, hax⟩ := x.2
-    obtain ⟨b, hb, hby⟩ := y.2
-    have h := congrArg Subtype.val (hH.1.is_comm.comm (⟨a, ha⟩ : H) ⟨b, hb⟩)
-    simp only [Subgroup.coe_mul] at h ⊢
-    rw [← hax, ← hby, ← map_mul, h, map_mul]
-  · obtain ⟨a, ha, rfl⟩ := hx
-    rw [← map_pow, hH.2 a ha, map_one]
 
 section Coords
 
@@ -194,7 +184,7 @@ theorem three_mul_le_nParam {G : Type} [Group G] [Finite G] {L T : Subgroup G} [
     rw [← hιinj hue]
     exact hu
   set A₀ : Subgroup G := (D.root 3).map (emb φ) with hA₀
-  have hA₀elem : IsElemAbelian 2 A₀ := isElemAbelian_map _ (isElemAbelian_root_three hψ)
+  have hA₀elem : IsElemAbelian 2 A₀ := KC.FixBoundK.isElemAbelian_map _ (isElemAbelian_root_three hψ)
   set Pb : Subgroup G := Subgroup.normalizer (((P D false).map (emb φ) : Subgroup G) : Set G)
     with hPb
   have hcardA : ∀ α : MulAut X,
@@ -213,7 +203,7 @@ theorem three_mul_le_nParam {G : Type} [Group G] [Finite G] {L T : Subgroup G} [
     have hx : emb φ x ∈ Pb := htop ▸ Subgroup.mem_top _
     rw [hPb, mem_normalizer_map_emb_iff, conjAut_emb] at hx
     rw [← stab_v D false, ← normalizer_stab D hU (v D false)]
-    exact mem_normalizer_of_map_conj (by rwa [stab_v])
+    exact mem_normalizer_of_map_conj_eq_self (by rwa [stab_v])
   ·
     intro g hgT Kg hKg
     set α : MulAut X := RonanE114.conjAut φ g with hα
@@ -222,7 +212,7 @@ theorem three_mul_le_nParam {G : Type} [Group G] [Finite G] {L T : Subgroup G} [
       rw [hA', map_emb_conjAut]
     have hAelem : IsElemAbelian 2 (A1b.conjSub g A₀) := by
       rw [hAeq]
-      exact isElemAbelian_map _ (isElemAbelian_map _ (isElemAbelian_root_three hψ))
+      exact KC.FixBoundK.isElemAbelian_map _ (KC.FixBoundK.isElemAbelian_map _ (isElemAbelian_root_three hψ))
     have hAcard : Nat.card (A1b.conjSub g A₀) = 2 ^ (3 * n) := by
       rw [hAeq]
       exact hcardA α
@@ -346,7 +336,7 @@ theorem three_mul_le_nParam {G : Type} [Group G] [Finite G] {L T : Subgroup G} [
         rw [← A1b.conjSub_mul, map_inv, mul_inv_cancel, A1b.conjSub_one] at h3
         exact h3
       rw [← hW₁map, mem_normalizer_map_emb_iff, conjAut_emb] at key
-      exact mem_normalizer_of_map_conj key
+      exact mem_normalizer_of_map_conj_eq_self key
     have hgW : W₁.map (RonanE114.conjAut φ g).toMonoidHom = W₁ := by
       rw [← mem_normalizer_map_emb_iff, hW₁map]
       exact hg

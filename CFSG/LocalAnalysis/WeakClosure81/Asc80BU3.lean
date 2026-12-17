@@ -15,6 +15,8 @@ import CFSG.GH74.KGroups.BalanceLift
 import CFSG.LieType.SeitzGeneration.HyperOuterFieldAut
 import CFSG.Goldschmidt75.Closure
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderExtensionData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -67,7 +69,7 @@ theorem asc80ThmBCase_u3 :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨f, hm⟩ := hP
   let L : Subgroup G := Fstar H
-  have hLH : L ≤ H := fstar_le_group H
+  have hLH : L ≤ H := GF2Reps86.fstar_le H
   have hLnorm : (L.subgroupOf H).Normal := normal_subgroupOf_fstar H
   have S := asc80BSetup hs hnab hAH hA hM
   have hf : 2 ≤ f := by
@@ -79,7 +81,7 @@ theorem asc80ThmBCase_u3 :
   have hcl : CFSG.Open.StatedClassicalModel ↥L .PSU 3 2 f :=
     (CFSG.RankTwoShapes.open_statedClassicalModel_PSU_iff ↥L 3 2 f).mpr
       (hm.statedClassicalModel (by decide))
-  obtain ⟨e⟩ := (CFSG.RankTwoShapes.open_statedClassicalModel_PSU_three_two_iff ↥L f hf).mp hcl
+  obtain ⟨e⟩ := (RankTwoShapes.statedClassicalModel_PSU_three_two_iff ↥L f hf).mp hcl
   have hBL : IsBenderGroup ↥L := IsBenderGroup.isPSU3 f hf e
   have hBp : CFSG.Blueprint.LieModel ↥L .PSU 3 2 f := hm.toBlueprint (by decide)
   have hB : CFSG.Open.fusionIsBenderGroup ↥L :=
@@ -112,7 +114,7 @@ theorem asc80ThmBCase_u3 :
     have hxN : xL ∈ Subgroup.normalizer ((Q : Subgroup ↥L) : Set ↥L) := hle hxP
     have hxN' : xL ∈ Subgroup.normalizer ((U.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
       rwa [hQco] at hxN
-    exact CFSG.Goldschmidt75.mem_normalizer_of_mem_normalizer_subgroupOf hUL hxN'
+    exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hUL hxN'
   have hEvenL : Even (Nat.card ↥L) := by
     rw [Nat.card_congr e.toEquiv]
     obtain ⟨r, hr, hcard⟩ := CFSG.CGT.T75E.exists_odd_card_psu3Model (f := f) (by omega)
@@ -130,7 +132,7 @@ theorem asc80ThmBCase_u3 :
     omega
   have hAL : A ≤ L := by
     by_contra hnot
-    rw [IsConcreteLE.not_le_iff_exists] at hnot
+    rw [not_le_iff_exists_mem_notMem] at hnot
     obtain ⟨a, haA, haL⟩ := hnot
     have haH : a ∈ H := hAH haA
     have haT : a ∈ T := hAT haA
@@ -236,7 +238,7 @@ theorem asc80ThmBCase_u3 :
         intro z
         simpa [MulAut.conj_apply] using hconj z
       have haeq : aH = (τ : ↥H) :=
-        CFSG.LieType.SeitzGeneration.conjNormal_injective (K := Lsub) hCentL (by
+        EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := Lsub) hCentL (by
           simpa [σH] using hconj_eq)
       have haL' : a ∈ L := by
         have hmem : aH ∈ Lsub := by
@@ -348,7 +350,7 @@ theorem asc80ThmBCase_u3 :
     intro htop
     exact hQnotnormal ((Subgroup.normalizer_eq_top_iff).mp htop)
   obtain ⟨g, -, hgnot⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hNne)
+    _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hNne)
   let Q' : Sylow 2 ↥L := g • Q
   have hQ'ne : Q' ≠ Q := by
     intro h

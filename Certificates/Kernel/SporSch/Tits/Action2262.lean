@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.SporSch.TitsLinesSound
 public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 meta import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -70,16 +71,10 @@ theorem k5 : allN 8775 (fun j => bAnd(Nat.blt (pg 12 (mask 12) (TMaps.F 1) j) 29
 
 theorem k6 : orderK 2925 keyK TitsLK.SO TitsLK.SOI 12 = true := by quickRfl
 
-theorem lt_of {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.blt_eq ▸ h
-
 theorem lf_eq : titsLineFlagArr = unpack 8775 14 TitsLF := by
   have e : titsLineFlagArr = lineFlags 8775 2925 titsKappaArr titsBetaArr := rfl
   rw [e, kappa_eq, beta_eq]
   exact lineFlagsK_sound kLF
-
-theorem map_get {A : Array Nat} {f : Nat → Nat} {i : Nat} (hi : i < A.size) :
-    (A.map f)[i]! = f A[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos A i hi]
 
 theorem beta_get (x : Nat) : titsBetaArr[x]! = pg 12 (mask 12) (TMaps.F 0) x := by
   rw [beta_eq, unpack_get0 hB]
@@ -147,15 +142,15 @@ theorem facts : (∀ i < 4, ∀ j < 8775, titsBetaArr[(titsFlagArrs[i]!)[j]!]! =
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec (allN_spec k3 v hv) k hk)
     have hlt : 3 * v + k < 8775 := by omega
     rw [lf_get, kappa_get, beta_get, lp_get hlt]
-    exact ⟨lt_of h1, Nat.eq_of_beq_eq_true h2, rfl⟩
+    exact ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2, rfl⟩
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec k4 v hv)
     obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h2
     rw [lp_get (by omega), lp_get (by omega), lp_get (by omega)]
-    exact ⟨lt_of h1, lt_of h2, lt_of h3⟩
+    exact ⟨CFSG.lt_of_blt h1, CFSG.lt_of_blt h2, CFSG.lt_of_blt h3⟩
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec k5 j hj)
     obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h2
-    rw [kappa_get, beta_get, pos_eq (lt_of h1), lf_get]
-    exact ⟨lt_of h2, Nat.eq_of_beq_eq_true h3⟩
+    rw [kappa_get, beta_get, pos_eq (CFSG.lt_of_blt h1), lf_get]
+    exact ⟨CFSG.lt_of_blt h2, Nat.eq_of_beq_eq_true h3⟩
   · have e : (List.range 2925).map titsLineKey = (List.range 2925).map keyK :=
       List.map_congr_left fun v hv => key_eq (List.mem_range.1 hv)
     rw [e]

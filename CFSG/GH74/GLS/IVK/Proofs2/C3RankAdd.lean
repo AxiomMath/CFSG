@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1Theta
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -117,8 +118,8 @@ theorem klein_of_hasL2Model9 {K : Type} [Group K] (h : HasL2Model K (fun r => r 
     have : (3 : ℕ) ^ f = 3 ^ 2 := by rw [hP]; norm_num
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) this
   subst hf2
-  obtain ⟨e⟩ := CFSG.QuasithinUnique.Setup.Family.alternating_six_of_model_nine
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL)
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine
+    (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)
   refine ⟨alt6V.map e.symm.toMonoidHom, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective]
     exact alt6V_card

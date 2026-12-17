@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Reduce
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.LocalAnalysis.GLTheoremA.S9.I314
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,7 +46,7 @@ theorem le_ker_of_isPGroup {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
     obtain ⟨a₀, b₀, hab₀⟩ := hnc
     have : Nontrivial F := ⟨⟨a₀, 1, fun h => hab₀ (by rw [h]; simp)⟩⟩
     exact (Subgroup.nontrivial_iff_ne_bot _).1 hFq.center_nontrivial
-      (i1021_center_eq_bot ⟨a₀, b₀, hab₀⟩)
+      (center_eq_bot_of_nonabelian ⟨a₀, b₀, hab₀⟩)
 
 section Action
 
@@ -69,16 +72,6 @@ private theorem mem_commutator_of_mem_ker {x : X} (hx : x ∈ (abelAction R).ker
   rw [← Subgroup.map_subtype_commutator R]
   refine ⟨_, h2, ?_⟩
   simp [MulAut.conjNormal_apply]
-
-private theorem commutatorElement_mul_mul {a b u v : X} (hub : Commute u b) (huv : Commute u v)
-    (hva : Commute v a) : ⁅a * u, b * v⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * u * (b * v) * (a * u)⁻¹ * (b * v)⁻¹ = a * (u * (b * v)) * u⁻¹ * a⁻¹ * (b * v)⁻¹ := by
-        group
-    _ = a * ((b * v) * u) * u⁻¹ * a⁻¹ * (b * v)⁻¹ := by rw [(hub.mul_right huv).eq]
-    _ = a * b * (v * a⁻¹) * v⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * v) * v⁻¹ * b⁻¹ := by rw [hva.inv_right.eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 private theorem conj_eq_of_mem_ker {q : ℕ} (hRexp : ∀ x ∈ R, x ^ q = 1)
     (hRZ : ⁅R, R⁆ ≤ centralizer (R : Set X)) {x : X} (hx : x ∈ (abelAction R).ker)
@@ -188,7 +181,7 @@ theorem le_pRank_caseA_crit {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
     exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right j hcop) (hj ▸ dvd_rfl)
   set K : Subgroup X := (abelAction R).ker with hKdef
   have hKq : IsPGroup q K := by
-    refine CFSG.SectionRank.Ccomm.isPGroup_of_coprime_eq_one (p := q) fun a hcop => ?_
+    refine YS08.LieQ.isPGroup_of_forall_coprime (q := q) fun a hcop => ?_
     obtain ⟨x, hx⟩ := a
     rw [Subgroup.orderOf_mk] at hcop
     exact Subtype.ext (hfix x (fun d hd => conj_eq_of_mem_ker R hRexp hRZ hx hcop hd) hcop)
@@ -204,7 +197,7 @@ theorem le_pRank_caseA_crit {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
       have hd : d ^ q = 1 := Subtype.ext (by simpa using hRexp d d.2)
       change Group.Abelianization.of d ^ q = 1
       rw [← map_pow, hd, map_one]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := q)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := q)
     (W := Group.Abelianization R) (fun a b => mul_comm a b) hpow hm
   have hdvd : Nat.card F ∣ Nat.card (GL (Fin m) (ZMod q)) := by
     rw [← CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e]
@@ -244,7 +237,7 @@ private theorem le_pRank_of_surj_crit_aux {F : Type} [Group F] [Finite F] [IsSim
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨a₀, b₀, hab₀⟩ := hnc
   have : Nontrivial F := ⟨⟨a₀, 1, fun h => hab₀ (by rw [h]; simp)⟩⟩
-  have hF1 : ⁅(⊤ : Subgroup F), (⊤ : Subgroup F)⁆ = ⊤ := i1020_commutator_top ⟨a₀, b₀, hab₀⟩
+  have hF1 : ⁅(⊤ : Subgroup F), (⊤ : Subgroup F)⁆ = ⊤ := commutator_top_eq_top ⟨a₀, b₀, hab₀⟩
   intro m
   induction m with
   | zero =>

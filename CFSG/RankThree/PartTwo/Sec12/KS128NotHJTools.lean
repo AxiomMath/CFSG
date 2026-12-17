@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Delta
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,14 +70,6 @@ end Lcbar
 
 section Inner
 
-theorem centerDescend_conj {S : Type*} [Group S] (g : S) :
-    KFacts.centerDescend S (MulAut.conj g) = MulAut.conj (g : S ⧸ Subgroup.center S) := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H x =>
-    rw [KFacts.centerDescend_mk, MulAut.conj_apply, MulAut.conj_apply, QuotientGroup.mk_mul,
-      QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-
 theorem mem_range_conj_of_congr_mem {X Y : Type*} [Group X] [Group Y]
     (hXp : Group.IsPerfect X) (e : X ⧸ Subgroup.center X ≃* Y) {σ : MulAut X}
     (hσ : MulAut.congr e (KFacts.centerDescend X σ) ∈ (MulAut.conj : Y →* MulAut Y).range) :
@@ -82,7 +78,7 @@ theorem mem_range_conj_of_congr_mem {X Y : Type*} [Group X] [Group Y]
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (e.symm y)
   have hdesc : KFacts.centerDescend X σ = KFacts.centerDescend X (MulAut.conj x) := by
     apply (MulAut.congr e).injective
-    rw [← hy, centerDescend_conj, KFacts.congr_mulAutConj, hx, MulEquiv.apply_symm_apply]
+    rw [← hy, KFacts.centerDescend_conj, congr_mulAutConj, hx, MulEquiv.apply_symm_apply]
   have : Group.IsPerfect X := hXp
   refine ⟨x, Sec4.mulAut_eq_of_inv_mul_mem_center fun s => ?_⟩
   have h1 := congrArg (fun τ : MulAut (X ⧸ Subgroup.center X) =>
@@ -106,12 +102,12 @@ theorem mem_range_conj_of_isTripleCover
       norm_num
     obtain ⟨y, hy⟩ := KFacts.KS14.exists_conj_of_card_mulAut_le
       (alternatingGroup.center_eq_bot h4)
-      (by rw [KFacts.KS14.card_mulAut_alternatingGroup_seven,
+      (by rw [EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven,
         KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]) _
       ⟨1, by rw [pow_one]; exact hpow e⟩
     exact mem_range_conj_of_congr_mem hXp e ⟨y, hy.symm⟩
   · obtain ⟨y, hy⟩ := KFacts.KS14.exists_conj_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card _
+      Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card _
       ⟨1, by rw [pow_one]; exact hpow e⟩
     exact mem_range_conj_of_congr_mem hXp e ⟨y, hy.symm⟩
 
@@ -193,12 +189,6 @@ theorem false_of_mem_normalizer
     rw [Subgroup.mem_centralizer_singleton_iff.mp (hKa hnK), mul_inv_cancel_right]
   exact hnc ((Subgroup.mem_normalizer_iff.mp (hNE hnE) c).mp (Subgroup.mem_zpowers c))
 
-theorem isPGroup_zpowers_of_pow_three {Λ : Type*} [Group Λ] {c : Λ} (hc : c ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers c) := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hc) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 theorem false_of_bar
     (h45 : Sec4.Item4_5)
     (h125 : Item125BarTC) {A L : Subgroup G} {c : G} (h : Sec12StdBar G A c L)
@@ -218,7 +208,7 @@ theorem false_of_bar
   have hFbp : IsPGroup 3 Fb := fun x => ⟨1, Subtype.ext (by simpa using hFb.2 x x.2)⟩
   obtain ⟨S, hcS, -, hS3, hSF⟩ := Sec13.exists_isPGroup_le_map_eq (M := ⊤) hFbp
     (by rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-    (isPGroup_zpowers_of_pow_three hc'3) le_top
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3) le_top
     (by rw [MonoidHom.map_zpowers]; exact Subgroup.zpowers_le.mpr hcFb)
   have hinj := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hS3
   have hSab : CFSG.Assembly.IsElemAbelian 3 S :=
@@ -229,9 +219,9 @@ theorem false_of_bar
   rw [hN] at hnb
   obtain ⟨n, hn, rfl⟩ := hnb
   refine false_of_mem_normalizer h45 h125 h hty ha3 hK haK (F := S.map K.subtype)
-    (Subgroup.map_subtype_le S) (Sec13.isElemAbelian_map hSab K.subtype)
+    (Subgroup.map_subtype_le S) (Quasithin.H.ZTrans.isElemAbelian_map_hom hSab K.subtype)
     (by rw [Subgroup.card_map_of_injective K.subtype_injective, hS9])
-    ⟨c', hcS (Subgroup.mem_zpowers c'), rfl⟩ n.2 (Sec13.mem_normalizer_map_subtype hn) ?_
+    ⟨c', hcS (Subgroup.mem_zpowers c'), rfl⟩ n.2 (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn) ?_
   intro hmem
   apply hnbc
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem

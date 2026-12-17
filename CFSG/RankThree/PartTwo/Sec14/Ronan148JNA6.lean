@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJNine
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,42 +19,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_alternatingGroup_five_eq_bot :
-    Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 5)))
-    with h | h
-  · exact h
-  · exfalso
-    have hall : ∀ a b : alternatingGroup (Fin 5), a * b = b * a := by
-      intro a b
-      have : a ∈ Subgroup.center (alternatingGroup (Fin 5)) := by rw [h]; exact Subgroup.mem_top a
-      exact ((Subgroup.mem_center_iff.mp this) b).symm
-    have hne : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by decide
-    obtain ⟨a, b, hab⟩ := hne
-    exact hab (hall a b)
-
 theorem center_alternating_five_sq_eq_bot :
     Subgroup.center (alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) = ⊥ := by
-  rw [Subgroup.center_prod, center_alternatingGroup_five_eq_bot, Subgroup.bot_prod_bot]
-
-theorem center_alternatingGroup_seven_eq_bot :
-    Subgroup.center (alternatingGroup (Fin 7)) = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 7)))
-    with h | h
-  · exact h
-  · exfalso
-    set a : alternatingGroup (Fin 7) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 0 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩
-    set b : alternatingGroup (Fin 7) :=
-      ⟨Equiv.swap 1 2 * Equiv.swap 1 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩
-    have hab : a * b ≠ b * a := fun h' => by
-      have h'' := congrArg Subtype.val h'
-      revert h''
-      decide
-    have : a ∈ Subgroup.center (alternatingGroup (Fin 7)) := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp this) b).symm
+  rw [Subgroup.center_prod, center_alt_five, Subgroup.bot_prod_bot]
 
 theorem exists_noncentral_mem_of_tripleCover {Q : Type} [Group Q] [Finite Q]
     {Aq Bq Jq : Subgroup Q} (hJ6 : Sec4.IsTripleCover ↥Jq (alternatingGroup (Fin 6)))
@@ -193,7 +162,7 @@ theorem false_of_noNine_of_inner {Q : Type} [Group Q] [Finite Q] {Aq Bq Jq Z : S
     exact Subgroup.zpowers_le.mpr hx.1 this
   have hCdB : C ⊔ Subgroup.zpowers dα = Bq := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hCB (Subgroup.zpowers_le.mpr hdB)) ?_
-    rw [card_sup_eq_mul_of_commute (fun u hu v hv => hAab u (hBA (hCB hu)) v
+    rw [card_sup_of_comm (fun u hu v hv => hAab u (hBA (hCB hu)) v
       (hBA (Subgroup.zpowers_le.mpr hdB hv))) hCd, hC3, hd3, hB9]
   have hCE : C ⊔ (Aq ⊓ Jq) = Aq := by
     have h1 : Subgroup.zpowers dα ≤ Aq ⊓ Jq :=
@@ -293,7 +262,7 @@ theorem step148HJNormalInnerA6_of_cent
     have : Group.IsPerfect J := isPerfect_of_mem_thetaComponentsIn hJ
     exact isPerfect_img148 hJM
   have hJc : IsComponent (img148 A Y J) := isComponent_img148_of_three_dvd hY.2 hJ h3J
-  have hJcard : Nat.card (img148 A Y J) = 1080 := HJRes2.card_of_isTripleCover_six hJ6
+  have hJcard : Nat.card (img148 A Y J) = 1080 := Res7DescFix.card_eq_of_isTripleCover_a6 hJ6
   have h3Jα : 3 ∣ Nat.card (img148 A Y J) := by rw [hJcard]; norm_num
   have hAE := img148_isE27 (Y := Y) hA
   have hAab : ∀ x ∈ img148 A Y A, ∀ y ∈ img148 A Y A, x * y = y * x := fun x hx y hy =>
@@ -352,14 +321,14 @@ theorem step148HJNormalInnerA6_of_cent
   have hXle := img148_deltaZero_le_sup_centPre148 (LB := lB A) hA hAJ hJc hjJ hjA hjnc hCD
   have h3YB : 3 ∣ Nat.card YB := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥YB),
-      HJRes2.card_of_isTripleCover_six hYB6]
+      Res7DescFix.card_eq_of_isTripleCover_a6 hYB6]
     exact Dvd.dvd.mul_right (by norm_num) _
   have hYBα : img148 A Y YB = img148 A Y J := by
     refine Subgroup.eq_of_le_of_card_ge (heq ▸ img148_mono hYBYd) ?_
     have h1 := card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       h3YB
-    rw [HJRes2.card_of_isTripleCover_six hYB6] at h1
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hYB6] at h1
     rw [hJcard]
     exact h1
   have hJb : img148 A Y J ≤ img148 A Y (Y ⊓ Subgroup.centralizer ({b} : Set G)) := by
@@ -602,7 +571,7 @@ theorem step148HJNormalInnerA6_of_cent
     obtain ⟨φZ⟩ := hZ5
     have hZc : Subgroup.center ↥Zα = ⊥ := by
       have hmap := Subgroup.map_center_eq φZ
-      rw [center_alternatingGroup_five_eq_bot] at hmap
+      rw [center_alt_five] at hmap
       exact (Subgroup.map_eq_bot_iff_of_injective _ φZ.injective).mp hmap
     have hint : img148 A Y J ⊓ Zα = ⊥ := by
       rw [eq_bot_iff]
@@ -647,7 +616,7 @@ theorem step148HJNormalInnerA6_of_cent
       · obtain ⟨χ⟩ := h7
         have hZc : Subgroup.center ↥Zα = ⊥ := by
           have hmap := Subgroup.map_center_eq (e.symm.trans χ)
-          rw [center_alternatingGroup_seven_eq_bot] at hmap
+          rw [center_alt7] at hmap
           exact (Subgroup.map_eq_bot_iff_of_injective _ (e.symm.trans χ).injective).mp hmap
         exact hNineExcl (noNine_congr (e.symm.trans χ).symm noNine_alternatingGroup_seven) hZc
       · exact hno (Or.inr (Or.inr (Or.inr hL37)))

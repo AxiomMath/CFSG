@@ -19,7 +19,7 @@ theorem fsuV_inf_centralizer_L_eq_bot (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39
   set P := fsuV T I ⊓ Subgroup.centralizer (L : Set G) with hPdef
   have hP2 : IsPGroup 2 ↥P := (SecA.isPGroup_fsuV h.hyp).to_le inf_le_left
   have hloc : IsTwoLocal (Subgroup.normalizer (P : Set G)) := ⟨P, hne, hP2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hCN : Subgroup.centralizer (P : Set G) ≤ Subgroup.normalizer (P : Set G) :=
     Subgroup.centralizer_le_normalizer _
   have hLN : L ≤ Subgroup.normalizer (P : Set G) :=

@@ -37,41 +37,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GroupTheory
-
-theorem pow_odd_inverts {G : Type*} [Group G] {t y : G} (h : t * y * t⁻¹ = y⁻¹) {m : ℕ}
-    (hm : Odd m) : t ^ m * y * (t ^ m)⁻¹ = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := hm
-  have h2 : t ^ 2 * y * (t ^ 2)⁻¹ = y := by
-    have : t ^ 2 * y * (t ^ 2)⁻¹ = t * (t * y * t⁻¹) * t⁻¹ := by rw [pow_two]; group
-    rw [this, h]
-    have : t * y⁻¹ * t⁻¹ = (t * y * t⁻¹)⁻¹ := by group
-    rw [this, h, inv_inv]
-  have h2' : Commute (t ^ 2) y := by
-    show t ^ 2 * y = y * t ^ 2
-    have := h2
-    calc t ^ 2 * y = t ^ 2 * y * (t ^ 2)⁻¹ * t ^ 2 := by group
-      _ = y * t ^ 2 := by rw [this]
-  have h3 : Commute (t ^ (2 * k)) y := by
-    rw [pow_mul]; exact h2'.pow_left k
-  have : t ^ (2 * k + 1) * y * (t ^ (2 * k + 1))⁻¹ =
-      t ^ (2 * k) * (t * y * t⁻¹) * (t ^ (2 * k))⁻¹ := by group
-  rw [this, h]
-  have h4 : Commute (t ^ (2 * k)) y⁻¹ := h3.inv_right
-  rw [h4.eq]
-  group
-
-private theorem commute_of_sq_commute {G : Type*} [Group G] {u a : G}
-    (hu : Odd (orderOf u)) (h : u ^ 2 * a = a * u ^ 2) : u * a = a * u := by
-  have hmem : u ∈ Subgroup.zpowers (u ^ 2) :=
-    mem_zpowers_pow_iff.mpr (Nat.coprime_two_left.mpr hu)
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hc : Commute (u ^ 2) a := h
-  have := (hc.zpow_left m).eq
-  rwa [hm] at this
 
 private theorem commute_of_inverted {G : Type*} [Group G] {t u a : G}
     (hu : Odd (orderOf u)) (hinv : t * u * t⁻¹ = u⁻¹)

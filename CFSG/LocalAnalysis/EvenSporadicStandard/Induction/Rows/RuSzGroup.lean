@@ -1,10 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzWords
-public import Certificates.Certificate27120
 public import CFSG.LieType.Multipliers.Sz8Bridge
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.RuSz.Final
+import Certificates.Kernel.SporSch.Ru.Pair
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ section Tables
 theorem eq_of_rep_tblEq {n : ℕ} {S T : Table} {g h : Equiv.Perm (Fin n)} (hg : Rep n S g)
     (hh : Rep n T h) (e : tblEq n S T = true) : g = h := by
   unfold tblEq at e
-  rw [CFSG.Sporadic.Th.allIn_eq_true] at e
+  rw [KS.PK.mth_allIn_iff] at e
   ext x
   have e1 := hg x.1 x.2
   have e2 := hh x.1 x.2
@@ -30,21 +31,10 @@ theorem eq_of_rep_tblEq {n : ℕ} {S T : Table} {g h : Equiv.Perm (Fin n)} (hg :
   simp only [beq_iff_eq] at this
   exact e1.symm.trans (this.trans e2)
 
-theorem eq_one_of_rep_tblEq {n : ℕ} (hn : n < 2 ^ 32) {S : Table} {g : Equiv.Perm (Fin n)}
-    (hg : Rep n S g) (e : tblEq n S (idT n) = true) : g = 1 :=
-  eq_of_rep_tblEq hg (CFSG.Sporadic.Th.Rep.idT hn) e
-
-theorem tblEq_of_rep {n : ℕ} {S T : Table} {g : Equiv.Perm (Fin n)} (hg : Rep n S g)
-    (hh : Rep n T g) : tblEq n S T = true := by
-  unfold tblEq
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
-  intro i _ hi
-  rw [beq_iff_eq, hg i hi, hh i hi]
-
 theorem ne_one_of_tblEq_false {n : ℕ} (hn : n < 2 ^ 32) {S : Table} {g : Equiv.Perm (Fin n)}
     (hg : Rep n S g) (e : tblEq n S (idT n) = false) : g ≠ 1 := by
   rintro rfl
-  have := tblEq_of_rep hg (CFSG.Sporadic.Th.Rep.idT (G := Equiv.Perm (Fin n)) hn)
+  have := Sporadic.Schreier.tblEq_of_rep hg (CFSG.Sporadic.Th.Rep.idT (G := Equiv.Perm (Fin n)) hn)
   rw [e] at this
   cases this
 
@@ -56,7 +46,7 @@ section Checks
 theorem szChecks :
     ruSzInvOK = true ∧ ruSzRelsOK = true ∧ ruSzNontriv = true ∧ ruSzNormOK = true ∧
       ruSzCentOK = true ∧ ruSzFixOK = true ∧ ruSzPtsOK = true := by
-  have h := Certificates.certificate27120
+  have h := CertificateChecks.KernelRuSz.ruSz_check
   simp only [ruSzCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -67,15 +57,15 @@ section Elements
 
 
 theorem sWord_ok : ∀ z ∈ sWord, z ≠ 0 ∧ z.natAbs ≤ lGens.size := by
-  rw [lGens_size]
+  rw [CertificateChecks.KernelSporSch.RuPair.lsz]
   decide
 
 theorem tWord_ok : ∀ z ∈ tWord, z ≠ 0 ∧ z.natAbs ≤ lGens.size := by
-  rw [lGens_size]
+  rw [CertificateChecks.KernelSporSch.RuPair.lsz]
   decide
 
 theorem bWord_ok : ∀ z ∈ bWord, z ≠ 0 ∧ z.natAbs ≤ lGens.size := by
-  rw [lGens_size]
+  rw [CertificateChecks.KernelSporSch.RuPair.lsz]
   decide
 
 theorem rep_s : Rep 4060 sTab sG ∧ sG ∈ ruL := rep_lTab sWord_ok
@@ -104,7 +94,7 @@ theorem wordProd_rels : ∀ v ∈ szRels, wordProd (img2 sG tG) v = 1 := by
   intro v hv
   have h := szChecks.2.1
   simp only [ruSzRelsOK, List.all_eq_true] at h
-  exact eq_one_of_rep_tblEq (by norm_num)
+  exact Sporadic.Schreier.eq_one_of_tblEq_idT (by norm_num)
     (rep_wordTab (by norm_num) rep_s.1 rep_sInv rep_t.1 rep_tInv v) (h v hv)
 
 theorem lift_eq_one :
@@ -131,11 +121,6 @@ theorem card_GF : Nat.card (GaloisField 2 3) = 2 ^ (2 * 1 + 1) :=
 theorem suzukiModel_SzB : SuzukiModel SzB 2 3 :=
   ⟨rfl, 1, le_rfl, GaloisField 2 3, inferInstance, inferInstance, rfl, card_GF,
     ⟨MulEquiv.refl _⟩⟩
-
-theorem suzukiModel_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    (h : SuzukiModel Y p f) : SuzukiModel X p f := by
-  obtain ⟨hp, a, ha, K, hK, hKf, hf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK, hKf, hf, hcard, ⟨e.trans e'⟩⟩
 
 theorem exists_equiv_tauCeti : Nonempty (SzB ≃* TauCeti.suzukiGroup 1) :=
   nonempty_mulEquiv_suzukiGroup_of_blueprint

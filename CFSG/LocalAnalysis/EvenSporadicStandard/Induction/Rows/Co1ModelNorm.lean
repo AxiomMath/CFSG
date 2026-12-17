@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.CanLoc
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1NormSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBCLocal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem co1_normal_elts
     have hcardK : Nat.card K = 2 ^ 12 * 61425 := by rw [hQ.2.2.2.2.2]; norm_num
     have hfac : (Nat.card K).factorization 2 = 12 := by
       rw [hcardK]
-      exact AutBound.factorization_two_of_odd (by decide)
+      exact factorization_two_pow_mul_odd (by decide)
     rw [hfac] at hRc
     have hRL : R ≤ L := hRK.trans hKL
     let RG : Subgroup GL24 := (R.subgroupOf L).map Ψ

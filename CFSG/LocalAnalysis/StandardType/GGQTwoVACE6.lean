@@ -25,16 +25,14 @@ public import CFSG.LocalAnalysis.StandardType.GGTorDNsFrame
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphSymCore
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley TableBExc.E6Three
-
-theorem ggQTwoE6_center_bot :
-    GGE6TwoCenterBot :=
-  ggE6TwoCenterBot_holds
 
 theorem ggQTwoE6_localRank_ge_five_of_witness {G : Type} [Group G] [Finite G] {x : G}
     {L : Subgroup G} {P E : Subgroup ↥L}
@@ -67,9 +65,9 @@ theorem ggQTwoE6_localRank_ge_five_of_witness {G : Type} [Group G] [Finite G] {x
     have hcommx : ∀ e ∈ E', e * x = x * e :=
       fun e he => (hxc e (Subgroup.map_subtype_le E he)).symm
     have hE'x_elem : IsElemAbelian 3 (E' ⊔ Subgroup.zpowers x) :=
-      (isElemAbelian_sup_zpowers_of_card Nat.prime_three hE'elem hE'card hx3 hxE' hcommx).1
+      (LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hE'elem hE'card hx3 hxE' hcommx).1
     have hE'x_card : Nat.card ↥(E' ⊔ Subgroup.zpowers x) = 3 ^ 5 := by
-      rw [(isElemAbelian_sup_zpowers_of_card Nat.prime_three hE'elem hE'card hx3 hxE'
+      rw [(LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hE'elem hE'card hx3 hxE'
         hcommx).2, hk4]
     have hE'xN : E' ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (P' : Set G) := by
       apply sup_le hE'N
@@ -129,7 +127,7 @@ theorem ggQTwoE6_localRank_ge_five
     have h : l ∈ Subgroup.centralizer ({x} : Set G) := hcomp.1 hl
     rw [Subgroup.mem_centralizer_singleton_iff] at h; exact h.symm
   have hxL : x ∉ L := by
-    have hZ : Subgroup.center ↥L = ⊥ := ggQTwoE6_center_bot L hperf hHas
+    have hZ : Subgroup.center ↥L = ⊥ := CFSG.StandardType.ggE6TwoCenterBot_holds L hperf hHas
     intro hxLmem
     have hxZ : (⟨x, hxLmem⟩ : ↥L) ∈ Subgroup.center ↥L := by
       rw [Subgroup.mem_center_iff]
@@ -574,7 +572,7 @@ theorem ggQTwoE6_exists_lift
   have hperf : commutator ↥L = ⊤ := hmark.1
   have hHas : GGHasLabel ⟨.E6, 0, 1⟩ (L ⧸ Subgroup.center L) :=
     ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark
-  have hZ : Subgroup.center ↥L = ⊥ := ggQTwoE6_center_bot L hperf hHas
+  have hZ : Subgroup.center ↥L = ⊥ := CFSG.StandardType.ggE6TwoCenterBot_holds L hperf hHas
   obtain ⟨k, hkL, hkconj', hz3, hzN⟩ :=
     ggQTwoE6_lift_exists_k hS hq2 htag hmark hzD
   have hcent := ggQTwoE6_lift_k3_centralizes hzN hz3 hkconj'
@@ -602,7 +600,7 @@ theorem ggQTwoE6_exists_z_in_D {G : Type} [Group G] [Finite G] {B Bs : Subgroup 
       rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
     have h2 : Nat.card D ≤ 3 := by rw [← h1]; exact Subgroup.card_le_of_le hle
     omega
-  exact _root_.IsConcreteLE.exists_of_lt hxlt
+  exact _root_.exists_mem_notMem_of_lt hxlt
 
 theorem ggQTwoE6_centralizer_D_eq {G : Type} [Group G] {x z : G} {D : Subgroup G}
     (hxD : x ∈ D) (hzD : z ∈ D)
@@ -702,7 +700,7 @@ theorem ggQTwoE6_A2_impossible
   have hperf : commutator ↥L = ⊤ := hmark.1
   have hL : GGHasLabel ⟨.E6, 0, 1⟩ (↥L ⧸ Subgroup.center ↥L) :=
     ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark
-  have hZ : Subgroup.center ↥L = ⊥ := ggQTwoE6_center_bot (K := ↥L) hperf hL
+  have hZ : Subgroup.center ↥L = ⊥ := CFSG.StandardType.ggE6TwoCenterBot_holds (K := ↥L) hperf hL
   have hZL : ∀ g ∈ Subgroup.center ↥L, Nat.Coprime 3 (orderOf g) := by
     intro g hg
     rw [hZ, Subgroup.mem_bot] at hg
@@ -759,7 +757,7 @@ theorem psi_delta_mem_normalizer_halfTorus {n : ℕ} {G : Type} [Group G]
       Subgroup.normalizer (((GGHalf.halfTorus n).map ψ : Subgroup G) : Set G) := by
   have hg2 : ψ (GGQ2Lin.delta n S) * ψ (GGQ2Lin.delta n S) = 1 := by
     rw [← map_mul, GGQ2Lin.delta_sq n S, map_one]
-  refine GGQ2Lin.mem_normalizer_of_conj_mem hg2 ?_
+  refine normalizer_of_stable hg2 ?_
   intro y hy
   obtain ⟨s, hsT, rfl⟩ := Subgroup.mem_map.mp hy
   have huc := GGQ2Lin.ggQ2Lin_delta_conj_mem_halfTorus n S hsT
@@ -1005,22 +1003,6 @@ theorem ggQTwoE6_D4_center_bot
   exact @HalfRowData.center_eq_bot_of_pomegaMinus_two ↥J _ (Group.isPerfect_def.2 hperf)
     4 1 hmodel
 
-theorem ggQTwoE6_conj_injective_of_center_eq_bot {G : Type} [Group G] {L : Subgroup G}
-    (hZ : Subgroup.center ↥L = ⊥) :
-    Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) := by
-  intro a b hab
-  have h : b⁻¹ * a ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun f : MulAut ↥L => f z) hab
-    rw [MulAut.conj_apply, MulAut.conj_apply] at h1
-    calc z * (b⁻¹ * a) = b⁻¹ * (b * z * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * z * a⁻¹) * a := by rw [← h1]
-      _ = (b⁻¹ * a) * z := by group
-  rw [hZ, Subgroup.mem_bot] at h
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b := by rw [h, mul_one]
-
 theorem ggQTwoE6_eq_one_of_conj_eq_one {G : Type} [Group G] {L : Subgroup G}
     (hZ : Subgroup.center ↥L = ⊥) {a : ↥L} (h : MulAut.conj a = 1) : a = 1 := by
   have hmem : a ∈ Subgroup.center ↥L := by
@@ -1043,7 +1025,7 @@ theorem ggQTwoE6_x_not_mem_L
   have hperf : commutator ↥L = ⊤ := hmark.1
   have hHas : GGHasLabel ⟨.E6, 0, 1⟩ (L ⧸ Subgroup.center L) :=
     ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark
-  have hZ : Subgroup.center ↥L = ⊥ := ggQTwoE6_center_bot L hperf hHas
+  have hZ : Subgroup.center ↥L = ⊥ := CFSG.StandardType.ggE6TwoCenterBot_holds L hperf hHas
   have hcomp : IsComponentOf L (Subgroup.centralizer ({x} : Set G)) :=
     hS.1.1.1.2.2.2.2.2.2.1.2.2.2.1
   have hxc : ∀ l ∈ L, l * x = x * l := by
@@ -1128,7 +1110,7 @@ theorem ggQTwoE6_centralizes_of_innerOn_L
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
     ggQTwoE6_Bs_le_normalizer_L htag hmark
   have hZ : Subgroup.center ↥L = ⊥ :=
-    ggQTwoE6_center_bot L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark)
+    CFSG.StandardType.ggE6TwoCenterBot_holds L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark)
   have hBelem : IsElemAbelian 3 Bs := hS.1.1.2.1.2.1
   rw [Subgroup.mem_centralizer_iff]
   intro c hc
@@ -1174,7 +1156,7 @@ theorem ggQTwoE6_pow_three_of_innerOn_L
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
     ggQTwoE6_Bs_le_normalizer_L htag hmark
   have hZ : Subgroup.center ↥L = ⊥ :=
-    ggQTwoE6_center_bot L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark)
+    CFSG.StandardType.ggE6TwoCenterBot_holds L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark)
   have hb3 : ((b : Bs) : G) ^ 3 = 1 := hS.1.1.2.1.2.1.2 (b : Bs) b.2
   let β : MulAut ↥L := L.normalizerMonoidHom ⟨(b : G), hN b.2⟩
   have hβ : β = MulAut.conj (⟨a, haL⟩ : ↥L) := by
@@ -1249,7 +1231,7 @@ theorem ggQTwoE6_disjoint_centralizer_L
     (hmark : GGInnerDiagOnLabel (fun _ lab' => lab' = lab) 3 Bs L) :
     (Bs ⊓ Subgroup.centralizer (L : Set G)) ⊓ (Bs ⊓ L) = ⊥ := by
   have hZ : Subgroup.center ↥L = ⊥ :=
-    ggQTwoE6_center_bot L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := Bs) hq2 htag hmark)
+    CFSG.StandardType.ggE6TwoCenterBot_holds L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := Bs) hq2 htag hmark)
   rw [eq_bot_iff]
   rintro y ⟨hyC, hyL⟩
   have hyZ : (⟨y, hyL.2⟩ : ↥L) ∈ Subgroup.center ↥L := by
@@ -1366,7 +1348,7 @@ theorem ggQTwoE6_exists_lift_mem_Bs
   obtain ⟨a, haBs, haL, ha⟩ :=
     ggQTwoE6_mem_inf_L_of_mem_Bs hS hq2 htag hmark ⟨z, hzBs⟩
   have hZ : Subgroup.center ↥L = ⊥ :=
-    ggQTwoE6_center_bot L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark)
+    CFSG.StandardType.ggE6TwoCenterBot_holds L hmark.1 (ggQTwoE6_hasLabel_E6 (_B := B) hq2 htag hmark)
   have hconj : MulAut.conj (⟨a, haL⟩ : ↥L) =
       MulAut.conj (⟨k⁻¹, L.inv_mem hkL⟩ : ↥L) := by
     ext l

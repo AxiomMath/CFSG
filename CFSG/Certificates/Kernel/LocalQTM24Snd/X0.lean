@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.LocalQTWordSound
 import CFSG.Certificates.Kernel.LocalQTLatKSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Invo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cert
+import CFSG.Init.Core
 
 public section
 
@@ -23,11 +24,11 @@ theorem x0_snd {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) (xW : List �
     have hev : evalWK n (gs.map codeP) xW = CFSG.KC.LQT.P.code (evalW gs xW) :=
       CFSG.KC.LQT.LK.evalWK_code hn gs xW
     unfold CFSG.KC.LQT.M24.x0K
-    rw [hev, CFSG.KC.LQT.P.letB_eq]
+    rw [hev, Misc.E6Std.letB_eq']
   rw [hX, CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.notB_iff] at h
   obtain ⟨h1, h2⟩ := h
   have h1' : evalW gs xW ^ 5 = 1 := by
-    have := CFSG.KC.LQT.P.beq_iff.1 h1
+    have := beq_eq_true.1 h1
     rw [CFSG.KC.LQT.P.code_pow hn, CFSG.KC.LQT.P.code_one] at this
     exact CFSG.KC.LQT.P.code_inj hn this
   have h2' : evalW gs xW ≠ 1 := by

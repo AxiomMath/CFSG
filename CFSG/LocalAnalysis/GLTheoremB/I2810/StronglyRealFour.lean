@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.StronglyRealAut
 import CFSG.LocalAnalysis.GLTheoremB.I2810.StronglyRealInd
 import CFSG.LocalAnalysis.GLTheoremB.I2810.StronglyRealPGL
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,41 +25,12 @@ open SRInd
 section Generic
 variable {G : Type*} [Group G]
 
-theorem ker_conj_eq_center : (MulAut.conj : G →* MulAut G).ker = Subgroup.center G := by
-  ext z
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun σ : MulAut G => σ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * z = (z * g * z⁻¹) * z := by rw [this]
-      _ = z * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
-
 theorem card_range_conj : Nat.card (MulAut.conj : G →* MulAut G).range =
     Nat.card (G ⧸ Subgroup.center G) := by
   have e : (G ⧸ Subgroup.center G) ≃* (MulAut.conj : G →* MulAut G).range :=
-    (QuotientGroup.quotientMulEquivOfEq ker_conj_eq_center.symm).trans
+    (QuotientGroup.quotientMulEquivOfEq UniquenessCase.PartOne.Section8.ker_conj.symm).trans
       (QuotientGroup.quotientKerEquivRange _)
   exact (Nat.card_congr e.toEquiv).symm
-
-theorem conj_conj_aut (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  simp
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm] at h
-  have h6 : Nat.card (Fin 6) = 6 := by simp
-  have h720 : Nat.factorial 6 = 720 := by decide
-  rw [h6, h720] at h
-  omega
 
 theorem card_centerQuot_of_hyp4 [Finite G]
     (h : Nonempty (G ≃* alternatingGroup (Fin 6)) ∨ IsHatSix G) :
@@ -62,7 +39,7 @@ theorem card_centerQuot_of_hyp4 [Finite G]
   · obtain ⟨e⟩ := h
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup G := MulEquiv.isSimpleGroup e
-    have hcard : Nat.card G = 360 := (Nat.card_congr e.toEquiv).trans card_alt_six
+    have hcard : Nat.card G = 360 := (Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have hcen : Subgroup.center G = ⊥ := by
       rcases (inferInstance : (Subgroup.center G).Normal).eq_bot_or_eq_top with h | h
       · exact h
@@ -75,7 +52,7 @@ theorem card_centerQuot_of_hyp4 [Finite G]
     exact (Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hcen).trans
       QuotientGroup.quotientBot).toEquiv).trans hcard
   · obtain ⟨e⟩ := he
-    exact (Nat.card_congr e.toEquiv).trans card_alt_six
+    exact (Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 end Generic
 
@@ -107,7 +84,7 @@ theorem P_le_sup (hSN : S ≤ Subgroup.normalizer (K : Set X)) :
     Subgroup.le_normalizer
   have hSN' : bar W S ≤ Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W)) := by
     rintro _ ⟨s, hs, rfl⟩
-    exact mk_mem_normalizer_bar (hSN hs)
+    exact Hyp3Aux.mk_mem_normalizer_bar' (hSN hs)
   have hle : (bar W K ⊔ bar W S).subgroupOf
       (Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W))) ≤
       ((MulAut.conj : ↥(bar W K) →* MulAut ↥(bar W K)).range ⊔ indAut W K S).comap
@@ -132,7 +109,7 @@ theorem P_le_sup (hSN : S ≤ Subgroup.normalizer (K : Set X)) :
 theorem hyp4_inverts_five_aux (h : Setup28 W K S) (h4 : Hyp28Four W K S) {a : X} (haS : a ∈ S)
     (hna : a ∉ kerAct W K S) : Inverts W K a (fun m => m = 5) := by
   obtain ⟨hG, hindS, ⟨φP⟩⟩ := h4
-  have : Finite (MulAut ↥(bar W K)) := SRAut.finite_mulAut _
+  have : Finite (MulAut ↥(bar W K)) := finite_mulAut_of_finite _
   have haN : a ∈ Subgroup.normalizer (K : Set X) := h.hN haS
   let aN : ↥(Subgroup.normalizer (K : Set X)) := ⟨a, haN⟩
   obtain ⟨α, hαdef⟩ : ∃ α : MulAut ↥(bar W K), α = indHom W K aN := ⟨_, rfl⟩
@@ -221,13 +198,13 @@ theorem hyp4_inverts_five_aux (h : Setup28 W K S) (h4 : Hyp28Four W K S) {a : X}
     exact congrArg Subtype.val h1
   obtain ⟨g, hg⟩ := hβI
   rw [← hg] at hrel hβord
-  rw [conj_conj_aut] at hrel
+  rw [Fischer.mul_conj_mul_inv] at hrel
   have hz : α g * g ∈ Subgroup.center ↥(bar W K) := by
-    rw [← ker_conj_eq_center, MonoidHom.mem_ker, map_mul, hrel, inv_mul_cancel]
+    rw [← UniquenessCase.PartOne.Section8.ker_conj, MonoidHom.mem_ker, map_mul, hrel, inv_mul_cancel]
   have hq5 : orderOf (QuotientGroup.mk g : ↥(bar W K) ⧸ Subgroup.center ↥(bar W K)) = 5 := by
     rw [← hβord, orderOf_eq_orderOf_iff]
     intro n
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ← ker_conj_eq_center,
+    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ← UniquenessCase.PartOne.Section8.ker_conj,
       MonoidHom.mem_ker, map_pow]
   obtain ⟨x₀, rfl⟩ := SRAut.toBar_surjective W K g
   refine ⟨x₀, ?_, hq5, ?_⟩

@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.MonsterB.Co2PermSound
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.McLCheckInputs
 public import CFSG.Certificates.Kernel.SporSch.KeySearch
 public import CFSG.Sporadic.McL.VecSpec
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -41,7 +43,7 @@ theorem rep_of_actN {T : Table} {g : Equiv.Perm (Fin 275)} (h : ∀ x < 275, ap 
     Rep 275 T g := fun x hx => by rw [h x hx, idx_eq]
 
 theorem tp_eq {T : Table} {g : Equiv.Perm (Fin 275)} (h : Rep 275 T g) : tp 275 T = g := by
-  refine CFSG.Sporadic.Schreier.rep_unique (rep_tp ?_) h
+  refine CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp ?_) h
   unfold CFSG.Sporadic.SmallOddCore.permOK
   apply CFSG.KC.Co2Mem.isInvA_invCand
   · intro i hi
@@ -57,7 +59,7 @@ theorem tp_eq {T : Table} {g : Equiv.Perm (Fin 275)} (h : Rep 275 T g) : tp 275 
 theorem actN_pf {f g : Nat → Nat} (h : ∀ x < 275, f x < 275 ∧ g (f x) = x) {x : Nat}
     (hx : x < 275) : actN (pf f) x = f x := by
   have ha : ∀ y < 275, ap (Array.ofFn (n := 275) fun x => UInt32.ofNat (f x.val)) y = f y :=
-    fun y hy => McLK.ap_ofFn hy (by have := (h y hy).1; omega)
+    fun y hy => J1K.ap_ofFn hy (by have := (h y hy).1; omega)
   rw [actN_of_lt _ hx, pf, permOfT_val (fun y hy => by rw [ha y hy]; exact (h y hy).1)
     (fun a ha' b hb e => by rw [ha a ha', ha b hb] at e; rw [← (h a ha').2, ← (h b hb).2, e])]
   exact ha x hx
@@ -541,7 +543,7 @@ theorem TT_spec {i k : Nat} (hi : i < 3) (hk : k < CNTJ i) {x : Nat} (hx : x < 2
   unfold trAll at h0
   have h := allN_spec (allN_spec h0 i hi) k hk
   unfold trOK at h
-  simp only [strictB_eq, bAnd_iff, listEqK_iff] at h
+  simp only [PackFld.strictB_eqP, bAnd_iff, listEqK_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hw := walkF_eq chain_hyp hi k k hk (Nat.le_refl _) QAll
     (fun y hy => by simpa [QAll] using hy)
@@ -675,7 +677,7 @@ theorem RP_spec {j : Nat} (hj : j < 21) {x : Nat} (hx : x < 275) :
   have h0 := repOK_ok
   unfold repOK at h0
   have h := allN_spec h0 j hj
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   refine (Nat.eq_of_beq_eq_true (allN_spec h x hx)).trans ?_
   exact foldr_wp (fun c _ y hy => GK_eq c hy) hx
 
@@ -722,10 +724,6 @@ theorem prod3_I {c0 c1 c2 : Nat} (h0 : c0 < 240) (h1 : c1 < 56) (h2 : c2 < 3) {y
   unfold X3
   simp only [mul_inv_rev, actN_mul]
 
-theorem bIf_iff (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = true ↔ (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
 theorem z0 : (0 : Nat) < 275 := by norm_num
 
 theorem z14 : (14 : Nat) < 275 := by norm_num
@@ -769,9 +767,9 @@ theorem cover_at {t : Nat} (ht : t < 40320) :
     Xt t = 1 ∨ Xt t = alP ∨ ∃ j < 21, ∃ c ∈ KK, Xt t = c * rho j * c⁻¹ := by
   have h := cover_all t ht
   unfold coverW at h
-  simp only [strictB_eq] at h
+  simp only [PackFld.strictB_eqP] at h
   generalize r32 WT t = w at h
-  rcases (bIf_iff _ _ _).1 h with ⟨-, hA⟩ | ⟨-, h⟩
+  rcases (CFSG.bIf_iff _ _ _).1 h with ⟨-, hA⟩ | ⟨-, h⟩
   · left
     simp only [bAnd_iff, Nat.beq_eq] at hA
     obtain ⟨a0, a1, a2⟩ := hA
@@ -780,7 +778,7 @@ theorem cover_at {t : Nat} (ht : t < 40320) :
     rw [prod3_X ht z2] at a2
     exact eq_of_base (Xt_mem ht) (Subgroup.one_mem _) (by rw [a0, actN_one]) (by rw [a1, actN_one])
       (by rw [a2, actN_one])
-  rcases (bIf_iff _ _ _).1 h with ⟨-, hA⟩ | ⟨-, h⟩
+  rcases (CFSG.bIf_iff _ _ _).1 h with ⟨-, hA⟩ | ⟨-, h⟩
   · right
     left
     simp only [bAnd_iff, Nat.beq_eq] at hA

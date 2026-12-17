@@ -2,15 +2,13 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.NobqAlt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TA3.Twin3
 
 open Equiv Equiv.Perm CFSG.OddStandard.Solomon75.AhatData
-
-theorem perm_apply_inv_self {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
 
 @[expose] def γ₀ : Perm (Fin 8) :=
   ⟨![1, 2, 3, 0, 5, 6, 7, 4], ![3, 0, 1, 2, 7, 4, 5, 6], by decide, by decide⟩
@@ -21,12 +19,12 @@ theorem perm_apply_inv_self {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x
 
 @[expose] def c₀ : Perm (Fin 8) := swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7
 
-@[expose] def Fpf8 (σ : Perm (Fin 8)) : Prop := σ * σ = 1 ∧ σ.support.card = 8
+@[expose] def Fpf8 (σ : Perm (Fin 8)) : Prop := σ * σ = 1 ∧ σ.supportFinset.card = 8
 
 instance (σ : Perm (Fin 8)) : Decidable (Fpf8 σ) := inferInstanceAs (Decidable (_ ∧ _))
 
 theorem fpf8_x₀ : Fpf8 x₀ := by decide
-theorem u₀_facts : u₀ * u₀ = 1 ∧ u₀.support.card = 4 := by decide
+theorem u₀_facts : u₀ * u₀ = 1 ∧ u₀.supportFinset.card = 4 := by decide
 theorem fpf8_w₀ : Fpf8 (u₀ * γ₀) := by decide
 theorem fpf8_τ₀ : Fpf8 (γ₀ * γ₀) := by decide
 theorem fpf8_c₀ : Fpf8 c₀ := by decide
@@ -50,9 +48,9 @@ noncomputable abbrev via (ι : Fin 8 ↪ Fin n) : Perm (Fin 8) →* Perm (Fin n)
   Perm.viaEmbeddingHom ι
 
 theorem card_support_via (ι : Fin 8 ↪ Fin n) (σ : Perm (Fin 8)) :
-    (via ι σ).support.card = σ.support.card := by
+    (via ι σ).supportFinset.card = σ.supportFinset.card := by
   let : DecidablePred (· ∈ Set.range ι.toFun) := fun _ => Classical.propDecidable _
-  exact Perm.card_support_extend_domain _
+  exact Perm.card_supportFinset_extend_domain _
 
 theorem sign_via (ι : Fin 8 ↪ Fin n) (σ : Perm (Fin 8)) : sign (via ι σ) = sign σ := by
   let : DecidablePred (· ∈ Set.range ι.toFun) := fun _ => Classical.propDecidable _
@@ -62,7 +60,7 @@ theorem isoI_via (ι : Fin 8 ↪ Fin n) {σ : Perm (Fin 8)} (h : Fpf8 σ) : IsoI
   ⟨by rw [← map_mul, h.1, map_one], by rw [card_support_via, h.2]⟩
 
 theorem dblI_via (ι : Fin 8 ↪ Fin n) {σ : Perm (Fin 8)}
-    (h : σ * σ = 1 ∧ σ.support.card = 4) : DblI (via ι σ) :=
+    (h : σ * σ = 1 ∧ σ.supportFinset.card = 4) : DblI (via ι σ) :=
   ⟨by rw [← map_mul, h.1, map_one], by rw [card_support_via, h.2]⟩
 
 theorem exists_e8 (ι : Fin 8 ↪ Fin n) :
@@ -88,9 +86,9 @@ theorem exists_embedding (hn : n ≤ 11) {γ τ : Perm (Fin n)} (hγ : γ * γ =
   obtain ⟨p', hp', hc⟩ : ∃ p', τ p' ≠ p' ∧ ¬ γ.SameCycle p p' := by
     by_contra h
     push Not at h
-    have hsub : τ.support ⊆ {p, γ p, γ (γ p), γ (γ (γ p))} := by
+    have hsub : τ.supportFinset ⊆ {p, γ p, γ (γ p), γ (γ (γ p))} := by
       intro x hx
-      simpa using moved_mem_orbit hγ hτ.1 h (Perm.mem_support.1 hx)
+      simpa using moved_mem_orbit hγ hτ.1 h (Perm.mem_supportFinset_iff.1 hx)
     have h1 := Finset.card_le_card hsub
     have h2 : ({p, γ p, γ (γ p), γ (γ (γ p))} : Finset (Fin n)).card ≤ 4 := Finset.card_le_four
     rw [hτ.2] at h1
@@ -108,10 +106,10 @@ theorem exists_embedding (hn : n ≤ 11) {γ τ : Perm (Fin n)} (hγ : γ * γ =
   have hτz : ∀ z, z ∉ Set.range φ → τ z = z := by
     intro z hz
     by_contra hne
-    have hsub : insert z (Finset.univ.image φ) ⊆ τ.support := by
+    have hsub : insert z (Finset.univ.image φ) ⊆ τ.supportFinset := by
       intro y hy
       rw [Finset.mem_insert] at hy
-      rw [Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff]
       rcases hy with rfl | hy
       · exact hne
       · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hy
@@ -149,11 +147,11 @@ theorem exists_embedding (hn : n ≤ 11) {γ τ : Perm (Fin n)} (hγ : γ * γ =
   have hρ1 : ρ = 1 := by
     by_contra hne
     have hc := support_card_of_involution hn hρ2 hne hρs
-    have hsub : ρ.support ⊆ (Finset.univ.image φ)ᶜ := by
+    have hsub : ρ.supportFinset ⊆ (Finset.univ.image φ)ᶜ := by
       intro z hz
       rw [Finset.mem_compl, Finset.mem_image]
       rintro ⟨i, -, rfl⟩
-      exact (Perm.mem_support.1 hz) (hρφ i)
+      exact (Perm.mem_supportFinset_iff.1 hz) (hρφ i)
     have := Finset.card_le_card hsub
     rw [Finset.card_compl, Finset.card_image_of_injective _ hinj, Finset.card_univ,
       Fintype.card_fin, Fintype.card_fin] at this

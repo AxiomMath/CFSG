@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Quot
 public import CFSG.Quasithin.MS93.S32Nat
 public import CFSG.Milestones.ASVolI.A3Aut.L2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Quasithin.MS93.S32Nat
 
 public section
 
@@ -13,88 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open Matrix
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16h_commSub_stab_normalizer {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-private theorem s16h_fixV_stab_normalizer {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (fixV L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    rw [mem_fixV] at hu ⊢
-    intro l hl
-    have h := hnorm l hl
-    have h2 : (g * l * g⁻¹) (g u) = g u := hu (g * l * g⁻¹) h
-    have h3 : g (l u) = (g * l * g⁻¹) (g u) := by simp [MulAut.mul_apply]
-    exact g.injective (h3.trans h2)
-  · intro hu
-    rw [mem_fixV] at hu ⊢
-    intro l hl
-    have h := hnorminv l hl
-    have h2 : (g⁻¹ * l * g) u = u := hu (g⁻¹ * l * g) h
-    have h3 : l (g u) = g ((g⁻¹ * l * g) u) := by simp [MulAut.mul_apply]
-    rw [h3, h2]
-
-private theorem s16h_sl2_mulVec_e0_eq_of_ne_zero {K : Type} [Field K] {u : Fin 2 → K}
-    (hu : u ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K,
-      (g : Matrix (Fin 2) (Fin 2) K).mulVec ![1, 0] = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := by
-      intro h1
-      exact hu (by ext i; fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-private theorem s16h_sl2_mulVec_eq_of_ne_zero {K : Type} [Field K] {u v : Fin 2 → K}
-    (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K,
-      (g : Matrix (Fin 2) (Fin 2) K).mulVec u = v := by
-  obtain ⟨a, ha⟩ := s16h_sl2_mulVec_e0_eq_of_ne_zero hu
-  obtain ⟨b, hb⟩ := s16h_sl2_mulVec_e0_eq_of_ne_zero hv
-  refine ⟨b * a⁻¹, ?_⟩
-  have h1 : ((a⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K).mulVec u = ![1, 0] := by
-    rw [← ha, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul,
-      inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hb]
-
-private theorem s16h_isTransNZ_statedSL_two (K : Type) [Field K] :
-    CFSG.Quasithin.MS93.S32.IsTransNZ (CFSG.Open.StatedSL 2 K) := by
-  intro x y hx hy
-  obtain ⟨g, hg⟩ := s16h_sl2_mulVec_eq_of_ne_zero (K := K) hx hy
-  refine ⟨CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K g, ?_⟩
-  rw [CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe]
-  exact hg
 
 private theorem s16h_H5_SL8_odd [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t)
@@ -116,21 +36,21 @@ private theorem s16h_H5_SL8_odd [Finite W] {A L : Subgroup (MulAut W)} {t : MulA
     fun J hJ hZJ hJU => CFSG.Quasithin.MS93.S32.natReal_inv_eq htrans hπ hJ hZJ hJU
   have hZU : Z < U :=
     lt_of_le_of_ne inf_le_left (Ne.symm (CFSG.Quasithin.MS93.S32.natReal_ne (π := π) hπ))
-  have hLU : L ≤ stabSub U := fun l hl => s16h_commSub_stab_normalizer (Subgroup.le_normalizer hl)
+  have hLU : L ≤ stabSub U := fun l hl => s16h_zresGroup_commSub_stab (Subgroup.le_normalizer hl)
   have hLZ : L ≤ stabSub Z := fun l hl =>
     centSub_le_stabSub Z (mem_centSub.mpr fun z hz => mem_fixV.mp hz.2 l hl)
-  have hNU : N ≤ stabSub U := fun g hg => s16h_commSub_stab_normalizer hg.2
+  have hNU : N ≤ stabSub U := fun g hg => s16h_zresGroup_commSub_stab hg.2
   have hNZ : N ≤ stabSub Z := by
     intro g hg
     rw [mem_stabSub]
     intro z
     constructor
     · intro hz
-      exact ⟨(mem_stabSub.mp (s16h_commSub_stab_normalizer hg.2) z).1 hz.1,
-        (mem_stabSub.mp (s16h_fixV_stab_normalizer hg.2) z).1 hz.2⟩
+      exact ⟨(mem_stabSub.mp (s16h_zresGroup_commSub_stab hg.2) z).1 hz.1,
+        (mem_stabSub.mp (Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer hg.2) z).1 hz.2⟩
     · intro hz
-      exact ⟨(mem_stabSub.mp (s16h_commSub_stab_normalizer hg.2) z).2 hz.1,
-        (mem_stabSub.mp (s16h_fixV_stab_normalizer hg.2) z).2 hz.2⟩
+      exact ⟨(mem_stabSub.mp (s16h_zresGroup_commSub_stab hg.2) z).2 hz.1,
+        (mem_stabSub.mp (Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer hg.2) z).2 hz.2⟩
   have hLN : L ≤ N := fun l hl => ⟨hc.comp.1 hl, Subgroup.le_normalizer hl⟩
   have hisec : XMod.IsIrrSec ↥(autSec L U Z) (⊥ : Subgroup (Sec U Z)) ⊤ :=
     B5.isIrrSec_autSec (L := L) (W := U) (C := Z) hZU hirr hLU hLZ
@@ -226,7 +146,7 @@ theorem s16h_H5_zcond_SL8_cube_inner [Finite W] {A L : Subgroup (MulAut W)} {t :
   have hchar : CharP K 2 :=
     charP_of_card_eq_prime_pow (by rw [Fintype.card_eq_nat_card, hKcard])
   let : CharP K 2 := hchar
-  have hcenter := CFSG.Walter.sl2_center_eq_bot_of_charTwo (K := K)
+  have hcenter := ShultStronglyClosedTI.linearCover_sl_center_eq_bot (K := K)
   let slEquiv : Matrix.SpecialLinearGroup (Fin 2) K ≃* CFSG.GorensteinWalter.PSL2 K :=
     ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).symm
   let e : ↥L ≃* CFSG.GorensteinWalter.PSL2 K :=

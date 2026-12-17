@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Api
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,30 +12,6 @@ open scoped commutatorElement
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.Hyp3Aux
 
 section Generic
-
-theorem aut_eq_one_of_trivial_modZ' {G : Type} [Group G] (hG : commutator G = ⊤) {Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) (α : MulAut G) (h : ∀ x : G, x⁻¹ * α x ∈ Z) : α = 1 := by
-  have hc : ∀ x y : G, y * (x⁻¹ * α x) = (x⁻¹ * α x) * y := fun x y =>
-    Subgroup.mem_center_iff.mp (hZ (h x)) y
-  let f : G →* G :=
-    { toFun := fun x => x⁻¹ * α x
-      map_one' := by simp
-      map_mul' := fun x y => by
-        have := hc x y⁻¹
-        simp only [mul_inv_rev, map_mul]
-        calc y⁻¹ * x⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [this]
-          _ = _ := by group }
-  have hker : commutator G ≤ f.ker := by
-    show ⁅(⊤ : Subgroup G), ⊤⁆ ≤ f.ker
-    refine Subgroup.commutator_le.mpr fun g₁ _ g₂ _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc g₂ (f g₁)
-  ext x
-  have hx : x ∈ f.ker := hker (hG ▸ Subgroup.mem_top x)
-  rw [MonoidHom.mem_ker] at hx
-  simp only [f, MonoidHom.coe_mk, OneHom.coe_mk, inv_mul_eq_one] at hx
-  simpa using hx.symm
 
 theorem normal_le_center_of_twoPower {G : Type} [Group G] [Finite G] (hperf : commutator G = ⊤)
     (hsimple : IsSimpleGroup (G ⧸ Subgroup.center G))
@@ -65,16 +42,6 @@ end Generic
 section Quotient
 variable {X : Type} [Group X] {W K : Subgroup X} [W.Normal]
 
-theorem toBar_coe' (k : ↥K) : ((toBar W K k : ↥(bar W K)) : X ⧸ W) = QuotientGroup.mk (k : X) := rfl
-
-theorem toBar_eq_iff' {k k' : ↥K} : toBar W K k = toBar W K k' ↔ (k : X)⁻¹ * k' ∈ W := by
-  rw [← Subtype.coe_inj, toBar_coe', toBar_coe', QuotientGroup.eq]
-
-theorem mk_mem_normalizer_bar' {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
-    (QuotientGroup.mk b : X ⧸ W) ∈
-      Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W)) :=
-  Subgroup.le_normalizer_map (QuotientGroup.mk' W) ⟨b, hb, rfl⟩
-
 variable (W) in
 @[expose] noncomputable def indOf {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
     MulAut ↥(bar W K) :=
@@ -87,7 +54,7 @@ theorem indOf_coe {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) (y : ↥(
 theorem indOf_toBar {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) (k k' : ↥K)
     (hk' : (k' : X) = b * k * b⁻¹) : indOf W hb (toBar W K k) = toBar W K k' := by
   apply Subtype.ext
-  rw [indOf_coe, toBar_coe', toBar_coe', hk']
+  rw [indOf_coe, A5Ind.toBar_coe, A5Ind.toBar_coe, hk']
   simp
 
 theorem indOf_mem_indAut {B : Subgroup X} (hB : B ≤ Subgroup.normalizer (K : Set X)) {b : X}
@@ -101,7 +68,7 @@ theorem indOf_eq_one_iff {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
     have hk' : b * k * b⁻¹ ∈ K := (Subgroup.mem_set_normalizer_iff.1 hb k).1 hk
     have h2 := indOf_toBar (W := W) hb ⟨k, hk⟩ ⟨b * k * b⁻¹, hk'⟩ rfl
     rw [h1, MulAut.one_apply] at h2
-    have h3 : (k : X)⁻¹ * (b * k * b⁻¹) ∈ W := (toBar_eq_iff' (W := W) (K := K)).1 h2
+    have h3 : (k : X)⁻¹ * (b * k * b⁻¹) ∈ W := (A5Ind.toBar_eq_iff (W := W) (K := K)).1 h2
     have h4 : ⁅b, k⁆ = k * ((k : X)⁻¹ * (b * k * b⁻¹)) * k⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [h4]
@@ -112,7 +79,7 @@ theorem indOf_eq_one_iff {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
     have hk' : b * (k : X) * b⁻¹ ∈ K := (Subgroup.mem_set_normalizer_iff.1 hb k).1 k.2
     rw [indOf_toBar (W := W) hb k ⟨b * k * b⁻¹, hk'⟩ rfl, MulAut.one_apply]
     symm
-    refine congrArg Subtype.val ((toBar_eq_iff' (W := W) (K := K)).2 ?_)
+    refine congrArg Subtype.val ((A5Ind.toBar_eq_iff (W := W) (K := K)).2 ?_)
     have h2 := h1 k k.2
     have h4 : (k : X)⁻¹ * (b * (k : X) * b⁻¹) = (k : X)⁻¹ * ⁅b, (k : X)⁆ * (k : X) := by
       simp only [commutatorElement_def]; group
@@ -202,7 +169,7 @@ theorem mem_zPre_of_kToKh_mem_center (hR : Red28 W K S) {k : ↥K}
   have hperf : commutator ↥(bar W K) = ⊤ := hR.quasi.1.commutator_eq_top
   refine (zPre_iff_center k).2 ?_
   have hα : (MulAut.conj (toBar W K k) : MulAut ↥(bar W K)) = 1 := by
-    refine aut_eq_one_of_trivial_modZ' hperf (le_refl _) _ fun x => ?_
+    refine mulAut_eq_one_of_central_quotient hperf (le_refl _) _ fun x => ?_
     obtain ⟨k', rfl⟩ := (toBar_props W K).1 x
     have hc : kToKh hR (k'⁻¹ * (k * k' * k⁻¹)) = 1 := by
       have hcomm := Subgroup.mem_center_iff.1 hk (kToKh hR k')
@@ -267,7 +234,7 @@ theorem pCore_khOf (h : Setup28 W K S) (hR : Red28 W K S) : CFSG.pCore 2 ↥(khO
   have hcen := normal_le_center_of_twoPower hR.quasi.1.commutator_eq_top hR.quasi.2.1 _ hQ
   have hκz : toBar W K κ ∈ Subgroup.center ↥(bar W K) := hcen ⟨κ, hx, rfl⟩
   set N := Nat.card ↥(Subgroup.center ↥(bar W K)) with hN
-  have hNodd : Odd N := BlocksChief.centre_odd_aux h
+  have hNodd : Odd N := OmegaCentre.centre_odd h
   have hpow : (toBar W K κ) ^ N = 1 := by
     have h1 : ((⟨toBar W K κ, hκz⟩ : ↥(Subgroup.center ↥(bar W K))) ^ N : ↥(Subgroup.center ↥(bar W K))) = 1 :=
       pow_card_eq_one'
@@ -369,7 +336,7 @@ theorem ehOf_faithful (h : Setup28 W K S) (hR : Red28 W K S) {A : Subgroup X} (h
     have h4 : kToKh hR k' = kToKh hR k := Subtype.ext h3
     rw [map_mul, map_inv, h4]; group
   have hα : indOf W haN = 1 := by
-    refine aut_eq_one_of_trivial_modZ' hperf (le_refl _) _ fun x => ?_
+    refine mulAut_eq_one_of_central_quotient hperf (le_refl _) _ fun x => ?_
     obtain ⟨k, rfl⟩ := (toBar_props W K).1 x
     have hk' : a * (k : X) * a⁻¹ ∈ K := (Subgroup.mem_set_normalizer_iff.1 haN k).1 k.2
     rw [indOf_toBar (W := W) haN k ⟨a * k * a⁻¹, hk'⟩ rfl, ← map_inv, ← map_mul]
@@ -379,7 +346,7 @@ theorem ehOf_faithful (h : Setup28 W K S) (hR : Red28 W K S) {A : Subgroup X} (h
     have hk' : a * k * a⁻¹ ∈ K := (Subgroup.mem_set_normalizer_iff.1 haN k).1 hk
     have h1 := indOf_toBar (W := W) haN ⟨k, hk⟩ ⟨a * k * a⁻¹, hk'⟩ rfl
     rw [hα, MulAut.one_apply] at h1
-    have h2 := (toBar_eq_iff'.1 h1)
+    have h2 := (A5Ind.toBar_eq_iff.1 h1)
     have h3 : (k : X)⁻¹ * (a * k * a⁻¹) ∈ W := h2
     have h4 : ⁅a, k⁆ = k * ((k : X)⁻¹ * (a * k * a⁻¹)) * k⁻¹ := by
       simp only [commutatorElement_def]; group
@@ -638,18 +605,12 @@ section Root
 variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
 
 omit [Finite X] in
-theorem bar_perfect (h : Setup28 W K S) : commutator ↥(bar W K) = ⊤ := by
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 h.hK.2.1
-  have : Group.IsPerfect ↥(bar W K) := Group.IsPerfect.ofSurjective (toBar_props W K).1
-  exact Group.IsPerfect.commutator_eq_top
-
-omit [Finite X] in
 theorem rootFour_of_card_aux (h : Setup28 W K S) {n : ℕ}
     {e : (↥(bar W K) ⧸ Subgroup.center ↥(bar W K)) ≃* ↥(alternatingGroup (Fin n))}
     (hact : ActsLikeSubRootFourCQ (bar W S) (bar W K) n e)
     (hge : 4 ≤ Nat.card ↥(indAut W K S)) : ActsLikeRootFourCQ (bar W S) (bar W K) n e := by
   obtain ⟨V₄, Vs, hV₄, hle, hcq⟩ := hact
-  have hperf : commutator ↥(bar W K) = ⊤ := bar_perfect h
+  have hperf : commutator ↥(bar W K) = ⊤ := A5Base.perfect_bar h
   have key : ∀ φ : ↥(indAut W K S), ∃ v : ↥Vs,
       InducesOn e (φ : MulAut ↥(bar W K)) (MulAut.conj (v : ↥(alternatingGroup (Fin n)))) := by
     intro φ
@@ -661,7 +622,7 @@ theorem rootFour_of_card_aux (h : Setup28 W K S) {n : ℕ}
     intro φ₁ φ₂ h12
     apply Subtype.ext
     have hφ : (φ₁ : MulAut ↥(bar W K)) * (φ₂ : MulAut ↥(bar W K))⁻¹ = 1 := by
-      refine aut_eq_one_of_trivial_modZ' hperf (le_refl _) _ fun x => ?_
+      refine mulAut_eq_one_of_central_quotient hperf (le_refl _) _ fun x => ?_
       set y : ↥(bar W K) := (φ₂ : MulAut ↥(bar W K))⁻¹ x with hy
       have hx : x = (φ₂ : MulAut ↥(bar W K)) y := by rw [hy]; simp
       have h1 := hf φ₁ y

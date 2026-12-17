@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5S20Set
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5S22Abs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5VMod
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem Js_inf_centralizer (h10 : Node10 d z₀) (hWab : IsElemAbelian 2 (Ws d))
     img d (Jg d) ⊓ centralizer ((Ws d : Subgroup (MulAut ↥d.s56V)) : Set (MulAut ↥d.s56V)) =
       Ws d := by
   have hWD : Ws d ≤ img d (Jg d) ⊓ centralizer ((Ws d : Subgroup (MulAut ↥d.s56V)) :
-      Set (MulAut ↥d.s56V)) := le_inf hWJ (le_centralizer_of_isElemAbelian hWab)
+      Set (MulAut ↥d.s56V)) := le_inf hWJ (Quasithin.B2F.le_centralizer_self hWab)
   refine le_antisymm ?_ hWD
   refine (eq_of_odd_free hSyl hWD (fun x hx => ⟨hx.2, Js_le_Hs hx.1⟩) ?_).le
   intro c hc p hp hp2 hcp

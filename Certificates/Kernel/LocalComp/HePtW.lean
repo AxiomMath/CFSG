@@ -13,6 +13,7 @@ open CertificateChecks.KernelLC.HeFix
 @[expose] noncomputable def ptW (G : Nat → Nat) (wd : List Nat) (x : Nat) : Nat :=
   List.rec (motive := fun _ => Nat) x (fun j _ acc => pg 14 (mask 14) (G j) acc) wd
 
+set_option maxRecDepth 100000 in
 theorem hsz : szOK 8330 14 = true := (CFSG.KS.MaxD2.band_e hid).1
 
 theorem pg_wordTabK (G : Nat → Nat) :

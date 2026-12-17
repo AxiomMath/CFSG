@@ -44,7 +44,7 @@ theorem pow_nine_eq_scalar_of_commute {N Y : Matrix (Fin 4) (Fin 4) K} (hN4 : N 
     apply hN3
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun w => ?_
-    rw [Matrix.toLin'_apply, h w, map_zero, LinearMap.zero_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h w, map_zero, LinearMap.zero_apply]
   have hNk : ∀ j : ℕ, 4 ≤ j → N ^ j *ᵥ v = 0 := fun j hj => by
     rw [show j = 4 + (j - 4) by omega, pow_add, hN4, zero_mul, zero_mulVec]
   let b : Fin 4 → (Fin 4 → K) := fun k => N ^ (k : ℕ) *ᵥ v
@@ -98,7 +98,7 @@ theorem pow_nine_eq_scalar_of_commute {N Y : Matrix (Fin 4) (Fin 4) K} (hN4 : N 
   have hYP : Y = P := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext_on_range hspan (fun k => ?_)
-    simp only [Matrix.toLin'_apply, b]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, b]
     calc Y *ᵥ (N ^ (k : ℕ) *ᵥ v) = N ^ (k : ℕ) *ᵥ (Y *ᵥ v) := by
           rw [mulVec_mulVec, hYk, ← mulVec_mulVec]
       _ = N ^ (k : ℕ) *ᵥ (P *ᵥ v) := by rw [hPv]

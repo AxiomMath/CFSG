@@ -4,50 +4,11 @@ public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.GroupTheory.IsPerfect
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec20.Res11
-
-theorem eq_neg_one_of_mul_self_eq_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
-    {M : Matrix (Fin 2) (Fin 2) F} (hM : M * M = 1) (hdet : M.det = 1) (hM1 : M ≠ 1) :
-    M = -1 := by
-  have e11 := congrFun (congrFun hM 0) 0
-  have e12 := congrFun (congrFun hM 0) 1
-  have e21 := congrFun (congrFun hM 1) 0
-  have e22 := congrFun (congrFun hM 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e11 e12 e21 e22
-  rw [Matrix.det_fin_two] at hdet
-  have hsa : M 0 0 * (M 0 0 + M 1 1) = 2 := by linear_combination e11 + hdet
-  have hs : M 0 0 + M 1 1 ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hsa
-    exact h2 hsa.symm
-  have hb : M 0 1 = 0 := by
-    have : M 0 1 * (M 0 0 + M 1 1) = 0 := by linear_combination e12
-    exact (mul_eq_zero.mp this).resolve_right hs
-  have hc : M 1 0 = 0 := by
-    have : M 1 0 * (M 0 0 + M 1 1) = 0 := by linear_combination e21
-    exact (mul_eq_zero.mp this).resolve_right hs
-  rw [hb, hc] at e11 e22 hdet
-  have ha0 : M 0 0 ≠ 0 := by
-    intro h
-    rw [h] at e11
-    simp at e11
-  have had : M 0 0 = M 1 1 := by
-    have : M 0 0 * (M 0 0 - M 1 1) = 0 := by linear_combination e11 - hdet
-    exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left ha0)
-  have ha : (M 0 0 - 1) * (M 0 0 + 1) = 0 := by linear_combination e11
-  rcases mul_eq_zero.mp ha with h | h
-  · exfalso
-    apply hM1
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, ← had, sub_eq_zero.mp h]
-  · have h' : M 0 0 = -1 := eq_neg_of_add_eq_zero_left h
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, ← had, h']
 
 theorem eq_neg_one_of_finrank_le_two {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hV : Module.finrank F V ≤ 2)
@@ -72,7 +33,7 @@ theorem eq_neg_one_of_finrank_le_two {F V : Type*} [Field F] [AddCommGroup V] [M
       ext i j
       fin_cases i; fin_cases j
       simpa using hMdet
-    · exact eq_neg_one_of_mul_self_eq_one h2 hM hMdet hM1
+    · exact eq_neg_one_of_sq_eq_one h2 hM hMdet hM1
   apply (LinearMap.toMatrix b b).injective
   rw [← hMdef, key, map_neg, LinearMap.toMatrix_one]
 

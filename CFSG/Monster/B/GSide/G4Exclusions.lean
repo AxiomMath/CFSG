@@ -42,26 +42,19 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -69,7 +62,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -78,22 +70,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -121,21 +104,15 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 
 public noncomputable section
@@ -288,7 +265,7 @@ theorem rankS_eq_1860_iff_label
   · intro h
     obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_of_rankS_eq orderOf_coe_cV0 hs (rankS_cV0.trans h.symm))
     refine ⟨cvMul cv0 g⁻¹, ?_⟩
-    rw [clabelS_cvMul, inv_inv, ← hg, coe_cV0]
+    rw [Amalgam.clabelS_cvMul, inv_inv, ← hg, coe_cV0]
   · rintro ⟨v, rfl⟩
     rw [← rankS_cV0]
     apply rankS_conj

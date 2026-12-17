@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.TotallySplit
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 

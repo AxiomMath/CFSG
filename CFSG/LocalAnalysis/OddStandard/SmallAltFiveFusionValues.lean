@@ -99,10 +99,10 @@ theorem QData.fusion_values (h : QData P S s x a) (hnot : ¬ x * s * x⁻¹ = s�
     rintro n ⟨k, rfl⟩
     rw [pow_succ, pow_mul, pow_two, htt, one_pow, one_mul]
   have hPC : ∀ p ∈ P, p ∈ centralizer ({t} : Set G) := fun p hp =>
-    hQC (mem_sup_left (mem_sup_left hp))
+    hQC (Subgroup.mem_sup_left (Subgroup.mem_sup_left hp))
   have hsC : s ∈ centralizer ({t} : Set G) :=
-    hQC (mem_sup_left (mem_sup_right (by rw [h.S_eq]; exact mem_zpowers s)))
-  have hxC : x ∈ centralizer ({t} : Set G) := hQC (mem_sup_right (mem_zpowers x))
+    hQC (Subgroup.mem_sup_left (Subgroup.mem_sup_right (by rw [h.S_eq]; exact mem_zpowers s)))
+  have hxC : x ∈ centralizer ({t} : Set G) := hQC (Subgroup.mem_sup_right (mem_zpowers x))
   obtain ⟨p, hp, j, e, he, hyq⟩ := (h.mem_group_iff _).1 hy
   have hφy : φ ⟨g * s ^ 2 ^ b * g⁻¹, hyH⟩ = Multiplicative.ofAdd (j : ZMod 2) := by
     have : (⟨g * s ^ 2 ^ b * g⁻¹, hyH⟩ : centralizer ({t} : Set G)) =

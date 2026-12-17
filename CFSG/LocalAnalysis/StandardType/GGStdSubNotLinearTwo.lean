@@ -10,10 +10,10 @@ import CFSG.LocalAnalysis.StandardType.GGNbrLangRestRank
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneRank
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -70,7 +70,7 @@ private theorem ggStdSubNotLinearTwoAux_label
       (LargeEvenProj (LargeEvenSLGroup (Fin 2) E)) .PSL 2 2 m :=
     Or.inl ⟨by decide, hSCM⟩
   have hPSLJ : CFSG.Blueprint.LieModel (J ⧸ Subgroup.center J) .PSL 2 2 m :=
-    lieModel_of_mulEquiv' σ.symm hPSL0
+    Blueprint.LieModel.of_mulEquiv σ.symm hPSL0
   by_cases hc : markChar lab_J = 2
   · have hLie := NbrInnerMore.lieModel_of_markedModel_two hc hMarked
     obtain ⟨hT, hR, hD⟩ :=

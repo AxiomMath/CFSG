@@ -275,7 +275,7 @@ private theorem exists_kStar_mem_centralizer_not_le (h : Hyp1417 G M q p E)
   have hK1app := hK1 q s.qPrime s.q_ne_two X K (s.kStar_normal h1)
     (s.kStructure h1).2.2.2 (s.two_le_pRank_top_star (F := F)) X₁
     (s.isStronglyPEmbedded_starImg (F := F)) D ⟨p, h.hp, h.hp2, h.hpq, hDcard⟩ hqD
-  obtain ⟨x, hx, hxX₁⟩ := IsConcreteLE.not_le_iff_exists.mp hK1app
+  obtain ⟨x, hx, hxX₁⟩ := not_le_iff_exists_mem_notMem.mp hK1app
   rw [Subgroup.mem_inf] at hx
   obtain ⟨hxK, hxD⟩ := hx
   obtain ⟨k, hk, hkx⟩ := Subgroup.mem_map.mp hxK

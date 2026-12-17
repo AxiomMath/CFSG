@@ -43,28 +43,6 @@ theorem oddCore_le_fusionGen {Γ : Set G} {E : Subgroup G} (hE4 : Nat.card E = 4
   rw [← hgen] at hx'
   exact hle hx'
 
-theorem exists_four_le {R : Subgroup G} (h : 1 < Open.pRank 2 R) :
-    ∃ E : Subgroup G, E ≤ R ∧ Nat.card E = 4 ∧ IsElemAbelian 2 E := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨F, hFR, hFe, hFcard⟩ := CFSG.SectionRank.exists_pRank one_lt_two R
-  have hdvd : 2 ^ 2 ∣ Nat.card F := by
-    rw [hFcard]
-    exact pow_dvd_pow 2 h
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
-  refine ⟨K.map F.subtype, (map_subtype_le K).trans hFR, ?_, ?_⟩
-  · rw [card_map_of_injective F.subtype_injective, hK]
-    norm_num
-  · have := hFe.1
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · obtain ⟨a', ha', ha⟩ := a.2
-      obtain ⟨b', hb', hb⟩ := b.2
-      apply Subtype.ext
-      change (a : G) * b = b * a
-      rw [← ha, ← hb]
-      exact congrArg Subtype.val (mul_comm' a' b')
-    · obtain ⟨x', -, rfl⟩ := hx
-      exact hFe.2 _ x'.2
-
 omit [Finite G] in
 theorem exists_orderOf_eq_four {R : Subgroup G} (hR : IsPGroup 2 R) (h : ¬ IsElemAbelian 2 R) :
     ∃ r ∈ R, orderOf r = 4 := by

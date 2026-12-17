@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.SubgroupCardMul
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrEnnola
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

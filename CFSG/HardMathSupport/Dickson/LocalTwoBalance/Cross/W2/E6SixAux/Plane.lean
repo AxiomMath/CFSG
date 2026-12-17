@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6SixAux.Nor
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TwistedE6ThreeAux.Layer
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public section
 
@@ -43,13 +45,13 @@ theorem innerPlaneBalance_adjointE6_six_R3 (K : Type) [Field K] [Finite K] {p : 
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpd
     exact hpd
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   obtain ⟨g0, hg0C, hg0, hperf, hconj⟩ := e6_six_frame K hf hK hp hp3 hpd L
   intro E hEin hE hcard H hH
   have hC : Subgroup.center (adjointGroup Tag.E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup Tag.E6 K) := E.comap
     (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup Tag.E6 K →*

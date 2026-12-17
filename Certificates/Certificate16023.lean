@@ -12,7 +12,7 @@ namespace CertificateChecks.Batch16023
 open CFSG CFSG.Monster CFSG.Monster.B CFSG.Monster.B.Fischer CFSG.Monster.Code
   CFSG.Monster.B.Classical.Mog22 CFSG.Monster.B.TwoA CFSG.Sporadic.Mathieu
 
-private theorem genBinv_spec_0 :
+public theorem genBinv_spec_0 :
     ∀ t : Fin 22, ((psiHom (m22gB⁻¹ : Equiv.Perm (Fin 22)) (coordAt t : Fin 24)) : ℕ) =
       genBinv t + 2 := by
   decide +kernel

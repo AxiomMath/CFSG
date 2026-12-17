@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront05
 import CFSG.GroupTheory.WielandtProductFinal
 import CFSG.GH74.BNPair.Lemma3013
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -14,33 +16,6 @@ open scoped Pointwise commutatorElement
 section Core
 
 variable {G : Type} [Group G]
-
-private theorem uc22p22vb_exists_mul_of_mem_sup {H K : Subgroup G}
-    (h : (H : Set G) * K = K * H) {g : G} (hg : g ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, g = a * b := by
-  let S : Subgroup G :=
-    { carrier := (H : Set G) * K
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        have hbc : b * c ∈ (K : Set G) * H := ⟨b, hb, c, hc, rfl⟩
-        rw [← h] at hbc
-        obtain ⟨c', hc', b', hb', hcb⟩ := hbc
-        have hcb : c' * b' = b * c := hcb
-        refine ⟨a * c', H.mul_mem ha hc', b' * d, K.mul_mem hb' hd, ?_⟩
-        calc a * c' * (b' * d) = a * (c' * b') * d := by group
-          _ = a * (b * c) * d := by rw [hcb]
-          _ = a * b * (c * d) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have hba : b⁻¹ * a⁻¹ ∈ (K : Set G) * H := ⟨b⁻¹, K.inv_mem hb, a⁻¹, H.inv_mem ha, rfl⟩
-        rw [← h] at hba
-        show (a * b)⁻¹ ∈ (H : Set G) * K
-        rw [_root_.mul_inv_rev]
-        exact hba }
-  have hle : H ⊔ K ≤ S := sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-    (fun x hx => ⟨1, H.one_mem, x, hx, one_mul x⟩)
-  obtain ⟨a, ha, b, hb, hab⟩ := hle hg
-  exact ⟨a, ha, b, hb, hab.symm⟩
 
 variable [Finite G]
 
@@ -69,31 +44,6 @@ private theorem uc22p22vb_pCore_le {T B : Subgroup G} (hT : IsPGroup 2 T)
     rw [hidx, ← even_iff_two_dvd]
     exact Nat.not_even_iff_odd.2 hBodd
   exact CFSG.pCore_isPGroup.le_sylow_of_normal (hT.toSylow h2)
-
-omit [Finite G] in
-private theorem uc22p22vb_pCore_quotient : CFSG.pCore 2 (G ⧸ CFSG.pCore 2 G) = ⊥ := by
-  set N : Subgroup G := CFSG.pCore 2 G
-  set K : Subgroup G := (CFSG.pCore 2 (G ⧸ N)).comap (QuotientGroup.mk' N)
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := G ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := G) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
 
 private theorem uc22p22vb_fitting_odd (hO : CFSG.pCore 2 G = ⊥) :
     Odd (Nat.card (CFSG.fittingSubgroup G)) := by
@@ -125,7 +75,7 @@ private theorem uc22p22vb_normal {T B : Subgroup G} (hT : IsPGroup 2 T)
   have : Group.IsSolvable (G ⧸ R) := inferInstance
   let π : G →* G ⧸ R := QuotientGroup.mk' R
   set Fq : Subgroup (G ⧸ R) := CFSG.fittingSubgroup (G ⧸ R)
-  have hFodd : Odd (Nat.card Fq) := uc22p22vb_fitting_odd uc22p22vb_pCore_quotient
+  have hFodd : Odd (Nat.card Fq) := uc22p22vb_fitting_odd RankThreeUC.Section5.OddActorSylowFactorization.pCore_quot_bot
   set Bb : Subgroup (G ⧸ R) := B.map π with hBb
   have hBbodd : Odd (Nat.card Bb) := Odd.of_dvd_nat hBodd (Subgroup.card_map_dvd B π)
   have hidx : Bb.index ∣ 2 ^ k := by
@@ -203,29 +153,6 @@ private theorem uc22p22vb_conj {T B : Subgroup G} (hT : IsPGroup 2 T)
     exact hconj
   exact ⟨e⁻¹, R.inv_mem he, e * t, Subgroup.mem_inf.2 ⟨T.mul_mem (hRT he) ht, hn⟩, by group⟩
 
-private theorem uc22p22vb_le_commutator_sup {P X : Subgroup G}
-    (hXP : X ≤ Subgroup.normalizer (P : Set G)) (hsolv : Group.IsSolvable ↥P)
-    (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    P ≤ ⁅P, X⁆ ⊔ (P ⊓ Subgroup.centralizer (X : Set G)) := by
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have hsup := CFSG.fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime
-    (A := ↥X) (G := ↥P) hsolv hcop
-  have hcommMap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hfixEq : CFSG.fixedPointSubgroup ↥X ↥P =
-      (P ⊓ Subgroup.centralizer (X : Set G)).subgroupOf P := by
-    simpa [CFSG.subgroupCentralizerIn] using
-      CFSG.fixedPointSubgroup_subgroup_conj_eq_subgroupCentralizerIn P X hXP
-  intro x hx
-  have htop : (⟨x, hx⟩ : ↥P) ∈ CFSG.fixedPointSubgroup ↥X ↥P ⊔
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) := by
-    rw [hsup]
-    exact Subgroup.mem_top _
-  have hmap := Subgroup.mem_map_of_mem P.subtype htop
-  rw [Subgroup.map_sup, hcommMap, hfixEq, Subgroup.map_subgroupOf_eq_of_le inf_le_left] at hmap
-  rw [sup_comm]
-  exact hmap
-
 private theorem uc22p22vb_comm_decomp {B : Subgroup G} (hBodd : Odd (Nat.card B)) :
     ∀ r ∈ CFSG.pCore 2 G, ∃ s ∈ ⁅CFSG.pCore 2 G, B⁆,
       ∃ c ∈ CFSG.pCore 2 G ⊓ Subgroup.centralizer (B : Set G), r = s * c := by
@@ -238,7 +165,7 @@ private theorem uc22p22vb_comm_decomp {B : Subgroup G} (hBodd : Odd (Nat.card B)
   obtain ⟨a, ha⟩ := hRp.exists_card_eq
   have hcop : Nat.Coprime (Nat.card B) (Nat.card R) :=
     ha ▸ (Nat.coprime_two_left.2 hBodd).symm.pow_right a
-  have h1 := uc22p22vb_le_commutator_sup (Subgroup.le_normalizer_of_normal) hsolv hcop hr
+  have h1 := Quasithin.H13.S126Cop.le_comm_sup_inf (Subgroup.le_normalizer_of_normal) hsolv hcop hr
   have h2 : R ⊓ Subgroup.centralizer (B : Set G) ≤
       Subgroup.normalizer ((⁅R, B⁆ : Subgroup G) : Set G) :=
     inf_le_left.trans (Subgroup.normalizer_commutator_ge_left R B)
@@ -281,7 +208,7 @@ theorem uc22p22vb_five_six {H : Type} [Group H] [Finite H] (T B : Subgroup H) (h
       simpa using this))⟩⟩
   have hBT' : ∀ g : X, ∃ b ∈ B.subgroupOf X, ∃ t ∈ T.subgroupOf X, g = b * t := by
     intro g
-    obtain ⟨b, hb, t, ht, hg⟩ := uc22p22vb_exists_mul_of_mem_sup hperm g.2
+    obtain ⟨b, hb, t, ht, hg⟩ := mem_sup_mul hperm g.2
     exact ⟨⟨b, hBX hb⟩, hb, ⟨t, hTX ht⟩, ht, Subtype.ext hg⟩
   obtain ⟨hnorm, hconj⟩ := uc22p22vb_core hT' hBab' hBodd' hBT'
   refine ⟨?_, fun t ht => ?_⟩

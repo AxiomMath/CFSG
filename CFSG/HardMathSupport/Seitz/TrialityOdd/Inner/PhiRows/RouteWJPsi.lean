@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWUnitaryGlue
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 set_option linter.unusedSectionVars false
 
@@ -69,7 +71,7 @@ theorem exists_sym2_hom_fixed_three [CharP L ℓ] (hℓ2 : ℓ ≠ 2) (hf : 1 �
     rw [MonoidHom.comp_apply, ← map_one ι, hι.eq_iff, sym2Hom_eq_one_iff]
   · rw [MonoidHom.range_comp, Subgroup.card_map_of_injective hι]
     have h := nat_card_range_sym2Hom (F := k) h2k
-    rw [card_SL2_field, hk] at h
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hk] at h
     omega
   · intro hq4
     have hk4 : 4 ≤ Nat.card k := by rw [hk]; exact hq4

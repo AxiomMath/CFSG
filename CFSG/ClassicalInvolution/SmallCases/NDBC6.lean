@@ -104,7 +104,7 @@ theorem twin_mem_tq (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p ≠ 2) (hq : 
   obtain ⟨D⟩ := nonempty_lieSystem hnab hp2 hq hz hBelow
   have htK : t ∈ Bootstrap.trivialOnQuot K :=
     mem_trivialOnQuot_K (toXCtx hnab hp2 hq hz hBelow D) hJ ht hJK
-  have e := conjClass_eq_of_mem hT
+  have e := RouteD.conjClass_eq_of_mem hT
   obtain ⟨D'⟩ := nonempty_lieSystem hnab hp2 hq hTt hBelow
   have hKt : K ∈ tqMembers (𝒞 T) t := ⟨e ▸ mem_conjClass_self K, htK⟩
   exact ⟨hT, mem_trivialOnQuot_K (toXCtx hnab hp2 hq hTt hBelow D') hKt hz hTK⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Coord
 public import CFSG.GF2Type.Smith1980Orth.S2Lbar
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -25,9 +28,9 @@ private theorem eq_one_or_eq_spTransvection {V : Type*} [AddCommGroup V] [Module
   obtain ⟨b, hb⟩ : ∃ b, β a b ≠ 0 := by
     by_contra! h
     exact ha (hnd.1 a h)
-  have hb1 : β a b = 1 := OrthoF2.zmod2_eq_one_of_ne_zero hb
-  have hba : β b a = 1 := by rw [OrthoF2.isAlt_symm hβ, hb1]
-  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp he.1
+  have hb1 : β a b = 1 := zmod_two_eq_one hb
+  have hba : β b a = 1 := by rw [alt_comm hβ, hb1]
+  have hiso := LinearMap.mem_isometryGroup_iff.mp he.1
   set w := e b - b with hw
   have h1 : ∀ x, β x a = 0 → β x w = 0 := by
     intro x hx
@@ -49,7 +52,7 @@ private theorem eq_one_or_eq_spTransvection {V : Type*} [AddCommGroup V] [Module
       rw [h2 x, mul_comm]
       exact sub_self _
     exact sub_eq_zero.mp h4
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one (β b w) with hc | hc
+  rcases A2Mod.zmodTwo_eq_zero_or_one (β b w) with hc | hc
   · left
     refine spPointRadical_ext hb1 he (one_mem _) ?_
     rw [hc, zero_smul] at h3
@@ -81,7 +84,7 @@ private theorem apply_sub_cl_mem {e : G} (heQ : e ∈ S.QG) (heQa : e ∈ S.Qa D
     (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl e) - S.cl e = 0 ∨
       (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl e) - S.cl e =
         ((aV D.good.ht : Vt S D.g D.t) : S.Qt) := by
-  obtain ⟨y, hyL, rfl⟩ := (mem_Lbar S).mp hℓ
+  obtain ⟨y, hyL, rfl⟩ := (Setting.mem_Lbar_iff S).mp hℓ
   rw [S.ρ_cl y heQ]
   have hc : (y : G) * e * (y : G)⁻¹ * e⁻¹ = 1 ∨
       (y : G) * e * (y : G)⁻¹ * e⁻¹ = D.g * S.z * D.g⁻¹ :=
@@ -117,10 +120,10 @@ private theorem core (hP : PGL25Case D.good.H D.good.C D.good.ht D.good.ht1 D.go
       abel
     rw [e1] at hx
     by_contra hβu
-    have h1 : D.betaV u (aV D.good.ht) = 1 := OrthoF2.zmod2_eq_one_of_ne_zero hβu
+    have h1 : D.betaV u (aV D.good.ht) = 1 := zmod_two_eq_one hβu
     apply hdn
     have hx' : (D.betaV u (aV D.good.ht) • d + D.betaV u d • aV D.good.ht) ∈
-        (ZMod 2) ∙ aV D.good.ht := OrthoF2.mem_span_singleton_iff.mpr hx
+        (ZMod 2) ∙ aV D.good.ht := mem_span_singleton_iff.mpr hx
     have h2 : d = (D.betaV u (aV D.good.ht) • d + D.betaV u d • aV D.good.ht) -
         D.betaV u d • aV D.good.ht := by
       rw [h1, one_smul]
@@ -157,7 +160,7 @@ private theorem clSub_QG_inf_Qa_eq (hw : S.width = 4)
         by_contra h
         push Not at h
         exact hβ0 (LinearMap.ext h)
-      have hy1 := OrthoF2.zmod2_eq_one_of_ne_zero hy
+      have hy1 := zmod_two_eq_one hy
       rw [LinearMap.range_eq_top]
       intro c
       exact ⟨c • y, by rw [map_smul, hy1, smul_eq_mul, mul_one]⟩
@@ -176,7 +179,7 @@ private theorem clSub_QG_inf_Qa_eq (hw : S.width = 4)
     obtain ⟨h1, h2⟩ := D.core hP heQ he.2 huv.symm
     refine ⟨(u, v), Submodule.mem_prod.mpr ⟨?_, ?_⟩, huv⟩
     · exact LinearMap.mem_ker.mpr ((D.betaV_symm _ _).trans h1)
-    · exact OrthoF2.mem_span_singleton_iff.mpr h2
+    · exact mem_span_singleton_iff.mpr h2
   exact Submodule.eq_of_le_of_finrank_eq hle
     (by rw [D.finrank_clSub_QG_inf_Qa hw, LinearEquiv.finrank_map_eq, hK])
 
@@ -189,7 +192,7 @@ theorem mem_Qa_iff_coord (hw : S.width = 4)
     rw [D.clSub_QG_inf_Qa_eq hw hP, he]
     refine ⟨(u, v), Submodule.mem_prod.mpr ⟨?_, ?_⟩, rfl⟩
     · exact LinearMap.mem_ker.mpr ((D.betaV_symm _ _).trans h1)
-    · exact OrthoF2.mem_span_singleton_iff.mpr h2
+    · exact mem_span_singleton_iff.mpr h2
   obtain ⟨e', he', he'Q, he'c⟩ := S.mem_clSub_iff.mp hmem
   rcases (S.cl_eq_cl_iff he'Q heQ).mp he'c with h | h
   · rw [h]

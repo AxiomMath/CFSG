@@ -222,7 +222,7 @@ theorem routeC_summary_perfect (n : ℕ) (hn : 2 ≤ n) (hX : Nat.card X = (2 ^ 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (k := n * 3) (by omega) (by rw [hX, pow_mul])
   have hσ3 : ∀ c, σ (σ (σ c)) = c := fun c => by
-    have h := sigma_pow_three σ n hX hσ
+    have h := nf1_sigma_pow_three σ n hX hσ
     have := congrArg (fun τ : X ≃+* X => τ c) h
     simpa [pow_succ] using this
   let L := AlgebraicClosure X

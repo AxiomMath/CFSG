@@ -20,6 +20,8 @@ public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningSemilinear
 public import CFSG.LieType.Chevalley.WeylNormalizerQuotient
 public import CFSG.LieType.Chevalley.E7SupportedBruhatTorus
 public import CFSG.LocalAnalysis.StandardType.KGLangTorusMPartDefs
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -81,41 +83,6 @@ private theorem kgLangExcTorusAux_torusGroup_comm
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
   rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
-private theorem kgLangExcTorusAux_prod_range_mul_succ {M : Type*} [Monoid M] (k : ℕ)
-    (f : ℕ → M) :
-    ((List.range k).map f).prod * f k = f 0 * ((List.range k).map (fun i => f (i + 1))).prod := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    simp only [List.range_succ, List.map_append, List.map_singleton, List.prod_append, List.prod_singleton]
-    rw [ih, mul_assoc]
-
-private theorem kgLangExcTorusAux_endPow_mul_prod {Γ : Type*} [Group Γ] (F : Γ →* Γ)
-    (x z : Γ) (hFz : F z = z * x) (k : ℕ) :
-    endPow F k z = z * ((List.range k).map fun i => endPow F i x).prod := by
-  have hFstep : ∀ i, F (endPow F i x) = endPow F (i + 1) x := by
-    intro i
-    rw [endPow_apply, endPow_apply, Function.iterate_succ_apply', ← endPow_apply]
-  induction k with
-  | zero => simp [endPow_apply]
-  | succ k ih =>
-    have hstep : endPow F (k + 1) z = F (endPow F k z) := by
-      rw [endPow_apply, Function.iterate_succ_apply', ← endPow_apply]
-    rw [hstep, ih, map_mul, hFz]
-    have hFP : F (((List.range k).map (fun i => endPow F i x)).prod) =
-        ((List.range k).map (fun i => endPow F (i + 1) x)).prod := by
-      rw [map_list_prod, List.map_map]
-      congr 1
-      apply List.map_congr_left
-      intro i _
-      exact hFstep i
-    rw [hFP]
-    simp only [List.range_succ, List.map_append, List.prod_append, List.map_singleton,
-      List.prod_singleton]
-    rw [kgLangExcTorusAux_prod_range_mul_succ k (fun i => endPow F i x)]
-    simp only [endPow_apply, Function.iterate_zero, id_eq]
-    rw [mul_assoc]
-
 theorem kgLangExcTorusInput_of_toral_conj
     (hM2 : CFSG.StandardType.LieCore.GGLieLangPosition)
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p : ℕ} (hp : p.Prime)
@@ -175,7 +142,7 @@ theorem kgLangExcTorusInput_of_toral_conj
     rw [hconj, ratPts, Subgroup.mem_inf]
     refine ⟨?_, ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hh)
-        (torusGroup_le_adjointGroup hxH)) hh
+        (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hxH)) hh
     · have hx2 := hint p (h⁻¹ * x * h)
       rw [show h * (h⁻¹ * x * h) * h⁻¹ = x from by group, hxfix] at hx2
       have h1 : h⁻¹ * x * h = endPow F₀ p (h⁻¹ * x * h) := by

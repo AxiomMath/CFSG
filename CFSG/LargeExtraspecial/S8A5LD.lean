@@ -22,7 +22,7 @@ theorem isTIIn_A [Finite Γ] : S9.TIX.IsTIIn A (A ⊔ conjSubgroup x A) := by
   intro h hX hne
   have hM := P.sup_le_M hX
   have hE := P.sup_le_normalizer_E hX
-  have htE : t ∈ Epair A x := mem_sup_left P.t_mem_F
+  have htE : t ∈ Epair A x := Subgroup.mem_sup_left P.t_mem_F
   have h1 : h * t * h⁻¹ ∈ Epair A x := (mem_normalizer_iff.mp hE _).mp htE
   have hcomm := P.comm_E h1 htE
   have hht : h * t * h⁻¹ = t := by
@@ -37,11 +37,11 @@ theorem isTIIn_A [Finite Γ] : S9.TIX.IsTIIn A (A ⊔ conjSubgroup x A) := by
     have hf' := mem_conjSubgroup.mp hf
     have e : f = h * (h⁻¹ * f * h) * h⁻¹ := by group
     rw [e]
-    exact P.E_inf_N_le P.F₁_inf_N ((mem_normalizer_iff.mp hE _).mp (mem_sup_left hf'))
+    exact P.E_inf_N_le P.F₁_inf_N ((mem_normalizer_iff.mp hE _).mp (Subgroup.mem_sup_left hf'))
       (P.hNorm h hM hht' _ (P.hAN hf'.1))
   have heq : conjSubgroup h (A ⊓ normalizer (conjSubgroup x A : Set Γ)) =
       A ⊓ normalizer (conjSubgroup x A : Set Γ) :=
-    Subgroup.eq_of_le_of_card_ge hle (S9.TIX.card_conjSubgroup h _).ge
+    Subgroup.eq_of_le_of_card_ge hle (RankThree.GF2n.Stroth80.natCard_conjSubgroup h _).ge
   obtain ⟨a, haF, hat⟩ := P.exists_not_mem_zpowers P.h2
   have haA : a ∈ A ⊓ conjSubgroup h A := by
     refine ⟨haF.1, ?_⟩
@@ -63,11 +63,11 @@ theorem mix [Finite Γ] : ∀ h ∈ A ⊔ conjSubgroup x A,
     intro hbot
     apply hne
     have h1 := congrArg (conjSubgroup h) hbot
-    rw [conjSubgroup_inf, hyA, conjSubgroup_conj_inv] at h1
+    rw [RankThree.GF2n.conjSubgroup_inf, hyA, conjSubgroup_conj_inv] at h1
     rw [h1]
     exact conjSubgroup_eq_bot_iff.mpr rfl
-  have hσE : x * t * x⁻¹ ∈ Epair A x := mem_sup_right P.σ_mem_F₁
-  have htE : t ∈ Epair A x := mem_sup_left P.t_mem_F
+  have hσE : x * t * x⁻¹ ∈ Epair A x := Subgroup.mem_sup_right P.σ_mem_F₁
+  have htE : t ∈ Epair A x := Subgroup.mem_sup_left P.t_mem_F
   have h1 : h⁻¹ * (x * t * x⁻¹) * h⁻¹⁻¹ ∈ Epair A x := (mem_normalizer_iff.mp hE _).mp hσE
   rw [show h⁻¹ * (x * t * x⁻¹) * h⁻¹⁻¹ = (h⁻¹ * x) * t * (h⁻¹ * x)⁻¹ by group] at h1
   have hcomm := P.comm_E h1 htE
@@ -87,7 +87,7 @@ theorem mix [Finite Γ] : ∀ h ∈ A ⊔ conjSubgroup x A,
       exact hf'.1
     refine ⟨?_, hfy⟩
     have hfE : f ∈ Epair A x := by
-      have := (mem_normalizer_iff.mp hE _).mp (mem_sup_right hf')
+      have := (mem_normalizer_iff.mp hE _).mp (Subgroup.mem_sup_right hf')
       rwa [show h⁻¹ * (h * f * h⁻¹) * h⁻¹⁻¹ = f by group] at this
     have hfN : f ∈ N := by
       have h2 := mem_conjSubgroup.mp hfy
@@ -96,7 +96,7 @@ theorem mix [Finite Γ] : ∀ h ∈ A ⊔ conjSubgroup x A,
       exact P.hNorm _ hyM hyt' _ (P.hAN h2)
     exact (P.E_inf_N_le P.F₁_inf_N hfE hfN).1
   have hcard : 2 < Nat.card (conjSubgroup h⁻¹ (conjSubgroup x A ⊓ normalizer (A : Set Γ))) := by
-    rw [S9.TIX.card_conjSubgroup, PairData.F₁_eq, S9.TIX.card_conjSubgroup]
+    rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, PairData.F₁_eq, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact P.h2'
   obtain ⟨a, ha, hat⟩ := P.exists_not_mem_zpowers hcard
   have hK := P.hK _ hyM hyt' a (hle ha) hat
@@ -108,14 +108,14 @@ theorem mix [Finite Γ] : ∀ h ∈ A ⊔ conjSubgroup x A,
 theorem isTIIn_A₁ [Finite Γ] :
     S9.TIX.IsTIIn (conjSubgroup x A) (A ⊔ conjSubgroup x A) := by
   have h := isTIIn_conjSubgroup P.symm.isTIIn_A x
-  rwa [conjSubgroup_sup, conjSubgroup_conj_inv, sup_comm] at h
+  rwa [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, conjSubgroup_conj_inv, sup_comm] at h
 
 theorem setup [Finite Γ] : S9.TIX.Setup A (conjSubgroup x A)
     (A ⊓ normalizer (conjSubgroup x A : Set Γ)) (conjSubgroup x A ⊓ normalizer (A : Set Γ))
     (Epair A x) where
   sqA := P.hsq
   sqAb := P.hsq₁
-  card := (S9.TIX.card_conjSubgroup x A).symm
+  card := (RankThree.GF2n.Stroth80.natCard_conjSubgroup x A).symm
   tiA := P.isTIIn_A
   tiAb := P.isTIIn_A₁
   mix := P.mix

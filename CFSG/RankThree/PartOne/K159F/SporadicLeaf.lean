@@ -46,7 +46,7 @@ theorem sporadicFiveInput_of_leTwo (hLeTwo : SporadicOuterOrderLeTwoSimple) :
           norm_num at h3'
         · rw [show Nat.card (NativeSporadic.Carrier .Suz) = _ from CFSG.Sporadic.Suz.card_Suz] at h3'
           norm_num at h3'
-        · rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from card_Th] at h3'
+        · rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from CFSG.Sporadic.Th.card_nativeTh_kernel] at h3'
           norm_num at h3'
     have hOut' := hOut s hs ↥S hnonab ⟨e'⟩ p hp hp5
     have hnd : ¬ p ∣ Nat.card (H ⧸ S) := fun h => hOut' (h.trans (card_quotient_dvd_outer S hSc))

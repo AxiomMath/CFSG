@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineLocalA
 import CFSG.LocalAnalysis.StandardType.ElementaryAbelianNineLines
 import CFSG.Open.StatedCenterThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.RingTheory.Norm.Defs
 
 public section
 
@@ -34,28 +36,6 @@ private lemma triD4Line_cyc3_mul_diag (k : Type) [Field k] (ω : k) (hω : ω ^ 
     simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two,
       Matrix.tail_cons, Fin.zero_eta, Fin.isValue, Fin.mk_one, Fin.reduceFinMk, pow_two,
       show ω * (ω * ω) = 1 by rw [show ω * (ω * ω) = ω ^ 3 by ring, hω]]
-
-private lemma triD4Line_det_mul (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g g' : GL (Fin 3) k) (c c' : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    Matrix.GeneralLinearGroup.det (g * g') =
-      Units.map (Algebra.norm k (S := K)) (c * c') := by
-  rw [map_mul, map_mul, h, h']
-
-private lemma triD4LineMk_mul_three (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g g' g'' : GL (Fin 3) k) (c c' c'' : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c')
-    (h'' : Matrix.GeneralLinearGroup.det g'' = Units.map (Algebra.norm k (S := K)) c'')
-    (h1 : Matrix.GeneralLinearGroup.det (g * g') =
-      Units.map (Algebra.norm k (S := K)) (c * c'))
-    (h2 : Matrix.GeneralLinearGroup.det (g * g' * g'') =
-      Units.map (Algebra.norm k (S := K)) (c * c' * c'')) :
-    triD4LineMk k K g c h * triD4LineMk k K g' c' h' * triD4LineMk k K g'' c'' h'' =
-      triD4LineMk k K (g * g' * g'') (c * c' * c'') h2 := by
-  rw [triD4LineMk_mul k K g g' c c' h h' h1]
-  exact triD4LineMk_mul k K (g * g') g'' (c * c') c'' h1 h'' h2
 
 theorem triD4LineX_moves_line_of_le_N0 (k K : Type) [Field k] [Field K] [Algebra k K]
     (σ : K ≃ₐ[k] K)
@@ -184,10 +164,10 @@ theorem triD4LineX_moves_line_of_le_N0 (k K : Type) [Field k] [Field K] [Algebra
     have hzo3 : (z₀ ^ j) ^ 3 = 1 := by
       rw [← pow_mul, show j * 3 = 3 * j by ring, pow_mul, hz3, one_pow]
     have heq2 : Subgroup.zpowers (z₀ ^ j) = Subgroup.zpowers (z₀ ^ i * s ^ j) :=
-      ElementaryAbelianNine.zpowers_eq_of_mem_zpowers_of_cube_eq_one (hE.2 _ he) hene hzo3
+      zpowers_eq_of_mem_zpowers_of_cube_eq_one (hE.2 _ he) hene hzo3
         hz0pow_ne heq
     have heq3 : Subgroup.zpowers (z₀ ^ j) = Subgroup.zpowers z₀ :=
-      ElementaryAbelianNine.zpowers_eq_of_mem_zpowers_of_cube_eq_one hz3 hz1 hzo3 hz0pow_ne
+      zpowers_eq_of_mem_zpowers_of_cube_eq_one hz3 hz1 hzo3 hz0pow_ne
         (Subgroup.pow_mem _ (Subgroup.mem_zpowers z₀) j)
     exact hez (by rw [← heq3, heq2]; exact Subgroup.mem_zpowers _)
   have hT' : x' * triD4LineSigma k K σ x' * triD4LineSigma k K (σ ^ 2) x' ∈

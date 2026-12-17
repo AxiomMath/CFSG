@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.SmithEKW
 public import CFSG.Certificates.Kernel.SmithL6KSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -9,24 +13,13 @@ namespace CFSG.SmithE.K
 
 open CFSG.F4.Native CFSG.SmithE
 open CFSG.SmithL6.K (maskOf maskOf_testBit lastIdx foldl_set_get lastIdx_last)
-open CFSG.SmithL6.Kernel (ofFn_get! get0)
 
 theorem getD_zero (l : List Nat) : l.getD 0 0 = l.headD 0 := by
   cases l <;> rfl
 
-theorem getD_succ (l : List Nat) (r : Nat) : l.getD (r + 1) 0 = l.tail.getD r 0 := by
-  cases l <;> simp
-
-theorem getD_drop (l : List Nat) (a r : Nat) : (l.drop a).getD r 0 = l.getD (a + r) 0 := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_drop]
-
 theorem getD_drop_take (l : List Nat) {a n r : Nat} (hr : r < n) :
     ((l.drop a).take n).getD r 0 = l.getD (a + r) 0 := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_drop, hr]
-
-theorem getD_mem {l : List Nat} {r : Nat} (hr : r < l.length) : l.getD r 0 ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
-  exact List.getElem_mem hr
 
 theorem foldl_ext_mem {f g : Nat → Nat → Nat} :
     ∀ (l : List Nat), (∀ a, ∀ d ∈ l, f a d = g a d) → ∀ a, l.foldl f a = l.foldl g a
@@ -190,11 +183,11 @@ theorem chunkK_sound {W M : List Nat} {a n : Nat} (h : chunkK W M a n = true) {r
 
 theorem wtArr_get {i : Nat} (hi : i < 891) : wtArr[i]! = wt i := by
   unfold wtArr
-  exact ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem maskArr_get {i : Nat} (hi : i < 891) : maskArr[i]! = wMask i := by
   unfold maskArr
-  exact ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem wtIdx_get {x : Nat} (hx : x < 2 ^ 20) :
     wtIdx[x]! = lastIdx (fun j => wtArr[j]!) x 891 891 := by
@@ -213,7 +206,7 @@ theorem chkW_of {W M : List Nat} (hlen : W.length = 891) (hok : wListOK W = true
     unfold pinRow at e
     simp only [Bool.and_eq_true, beq_iff_eq] at e
     obtain ⟨⟨e1, e2⟩, e3⟩ := e
-    have hw : wB i = decW (wData.toList.getD i 0) := by rw [wB_eq, get0]
+    have hw : wB i = decW (wData.toList.getD i 0) := by rw [wB_eq, get!_nat]
     have hm : wMask i = M.getD i 0 := by
       unfold wMask
       rw [vecMask_eq, hw, e2]

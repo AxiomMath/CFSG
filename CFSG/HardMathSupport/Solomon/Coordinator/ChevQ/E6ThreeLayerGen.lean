@@ -19,23 +19,6 @@ section Gen
 variable
   {K : Type} [Field K]
 
-theorem conj_e6LineElt_ne_one {ω : Kˣ} (h1 : ω ≠ 1) :
-    (MulAut.conj (e6LineElt ω) : MulAut (adjointGroup Tag.E6 K)) ≠ 1 := by
-  intro h
-  have hαr : IsRoot Tag.E6 (Pi.single e6KacNode 1 : Fin Tag.E6.rank → ℤ) :=
-    isRoot_single Tag.E6 e6KacNode
-  have e := congrArg (fun φ : MulAut (adjointGroup Tag.E6 K) =>
-    ((φ ⟨pinnedX Tag.E6 K (Pi.single e6KacNode 1) 1, pinnedX_mem_adjointGroup _ 1⟩ :
-      adjointGroup Tag.E6 K) : ModGL Tag.E6 K)) h
-  simp only [MulAut.one_apply] at e
-  have e2 : rootDiagUnit Tag.E6 (e6LineChar ω) * pinnedX Tag.E6 K (Pi.single e6KacNode 1) 1 *
-      (rootDiagUnit Tag.E6 (e6LineChar ω))⁻¹ = pinnedX Tag.E6 K (Pi.single e6KacNode 1) 1 := e
-  rw [rootDiagUnit_conj_pinnedX _ hαr, rootChar_e6LineChar, Pi.single_eq_same, zpow_one] at e2
-  have e3 := pinnedX_injective Tag.E6 K _ e2
-  apply h1
-  apply Units.ext
-  simpa using e3
-
 theorem conj_e6LineElt_apply_of_mem {ω : Kˣ} (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) (i : Fin 3)
     {x : adjointGroup Tag.E6 K} (hx : (x : ModGL Tag.E6 K) ∈ e6LineFactor K i) :
     (MulAut.conj (e6LineElt ω) : MulAut (adjointGroup Tag.E6 K)) x = x := by

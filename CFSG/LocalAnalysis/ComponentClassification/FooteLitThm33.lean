@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitComponentReduct
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneTools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTypeRank
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFix
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,56 +22,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem succ_le_open_pRank_of_commute {p : ℕ} (hp : p.Prime) {E H : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) {r : ℕ} (hEcard : Nat.card E = p ^ r) {b : G}
-    (hbc : ∀ e ∈ E, Commute e b) (hbp : b ^ p = 1) (hbE : b ∉ E) (hEH : E ≤ H)
-    (hbH : b ∈ H) : r + 1 ≤ CFSG.Open.pRank p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hb1 : b ≠ 1 := fun h => hbE (h ▸ one_mem E)
-  have hbord : orderOf b = p := orderOf_eq_prime hbp hb1
-  have hcomm : ∀ (e : E) (c : zpowers b), Commute (E.subtype e) ((zpowers b).subtype c) := by
-    rintro e ⟨c, k, rfl⟩
-    exact (hbc e e.2).zpow_right k
-  let f : E × zpowers b →* G := MonoidHom.noncommCoprod E.subtype (zpowers b).subtype hcomm
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨e, c⟩ hx
-    have hx' : (e : G) * c = 1 := hx
-    have hcE : (c : G) ∈ E := by
-      rw [eq_inv_of_mul_eq_one_right hx']
-      exact inv_mem e.2
-    have hc1 : c = 1 := by
-      by_contra hc
-      have htop := zpowers_eq_top_of_prime_card (G := zpowers b)
-        (by rw [Nat.card_zpowers, hbord]) hc
-      have hbmem : (⟨b, mem_zpowers b⟩ : zpowers b) ∈ zpowers c := htop ▸ mem_top _
-      obtain ⟨m, hm⟩ := hbmem
-      apply hbE
-      have : (c : G) ^ m = b := congrArg Subtype.val hm
-      rw [← this]
-      exact zpow_mem hcE m
-    rw [hc1, OneMemClass.coe_one, mul_one] at hx'
-    have he1 : e = 1 := Subtype.ext hx'
-    rw [he1, hc1]
-    rfl
-  have hEc := hE.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp.one_lt (A := E × zpowers b) ?_ ?_ ?_ f hf ?_
-  · rintro ⟨e₁, c₁⟩ ⟨e₂, c₂⟩
-    refine Prod.ext (mul_comm' e₁ e₂) ?_
-    obtain ⟨c₁, k₁, rfl⟩ := c₁
-    obtain ⟨c₂, k₂, rfl⟩ := c₂
-    exact Subtype.ext (Commute.zpow_zpow_self b k₁ k₂).eq
-  · rintro ⟨e, c⟩
-    refine Prod.ext (Subtype.ext (hE.2 e e.2)) ?_
-    obtain ⟨c, k, rfl⟩ := c
-    apply Subtype.ext
-    change (b ^ k) ^ p = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbp, one_zpow]
-  · rw [Nat.card_prod, hEcard, Nat.card_zpowers, hbord, pow_succ]
-  · rintro _ ⟨⟨e, c⟩, rfl⟩
-    obtain ⟨c, k, rfl⟩ := c
-    exact H.mul_mem (hEH e.2) (zpow_mem hbH k)
-
 theorem coreActionKernel_top_eq_bot [IsSimpleGroup G] (hna : ∃ g h : G, g * h ≠ h * g)
     {x : G} (hx : orderOf x = 2) : coreActionKernel (⊤ : Subgroup G) = ⊥ := by
   have : IsSimpleGroup ↥(⊤ : Subgroup G) :=
@@ -78,7 +29,7 @@ theorem coreActionKernel_top_eq_bot [IsSimpleGroup G] (hna : ∃ g h : G, g * h 
   have hx' : orderOf (⟨x, mem_top x⟩ : ↥(⊤ : Subgroup G)) = 2 := by
     rw [Subgroup.orderOf_mk]; exact hx
   have hO : pPrimeCore 2 ↥(⊤ : Subgroup G) = ⊥ := pPrimeCore_two_eq_bot_of_isSimpleGroup hx'
-  have hZ : center G = ⊥ := center_eq_bot_of_isSimpleGroup hna
+  have hZ : center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   rw [eq_bot_iff]
   intro g hg
   have hgZ : g ∈ center G := by
@@ -98,10 +49,10 @@ theorem eq_top_of_isTwoComponentIn_top [IsSimpleGroup G] (hna : ∃ g h : G, g *
     obtain ⟨-, -, h, -, -⟩ := id hJ'
     exact h
   have hGq := LocalCores.isQuasisimple_of_isSimpleGroup hna
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hGq.1 hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hGq.1 hsub with h | h
   · exact h
   · exfalso
-    rw [center_eq_bot_of_isSimpleGroup hna, le_bot_iff] at h
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, le_bot_iff] at h
     exact ne_bot_of_isPComponent hJ' h
 
 theorem solomonKStarOf_top_eq_bot [IsSimpleGroup G] (hna : ∃ g h : G, g * h ≠ h * g)
@@ -185,7 +136,7 @@ theorem foote_theorem_3_3_of_local
   have hna : ∃ g h : G, g * h ≠ h * g := by
     obtain ⟨⟨-, -, ⟨-, hLt, hLpc⟩, -, -, -⟩, -⟩ := hce
     obtain ⟨u, v, huv⟩ :=
-      exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hLt hLpc)
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent hLt hLpc)
     obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
     obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
     refine ⟨u', v', fun h => huv ?_⟩
@@ -241,7 +192,7 @@ theorem foote_theorem_3_3_of_local
         (hEM.trans ((le_twoLayerIn_of_isTwoComponentIn hMN).trans le_sup_right))
         (hEM.trans hMK)
       have haX : a ∈ X :=
-        mem_inf.mpr ⟨mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hK.2.1⟩
+        mem_inf.mpr ⟨Subgroup.mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hK.2.1⟩
       have ha2 : a ^ 2 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
       have h3 := succ_le_open_pRank_of_commute Nat.prime_two hE hEcard
         (fun x hx => hcent x (hM.2.1 (hEM hx))) ha2 (fun h => haM (hEM h)) hEX haX
@@ -251,7 +202,7 @@ theorem foote_theorem_3_3_of_local
       right; left
       have hKN' : solomonKStarOf N ≤ N := iSup₂_le fun J hJ => hJ.1.1
       have haY : a ∈ (oddTwoCoreIn N ⊔ twoLayerIn N) ⊓ coreActionKernel (solomonKStarOf N) :=
-        mem_inf.mpr ⟨mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hKN'⟩
+        mem_inf.mpr ⟨Subgroup.mem_sup_left haO, GSLit.mem_coreActionKernel_of_le_centralizer hKN'⟩
       exact FooteLit.one_le_pRank_of_orderOf_eq_two (g := ⟨a, haY⟩)
         (by rw [Subgroup.orderOf_mk]; exact ha)
   have hle := hSol N hbal

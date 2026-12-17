@@ -3,16 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.CoversAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Lift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47FldLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6
 
 open Subgroup
-
-theorem mem_centralizer_singleton_iff' {G : Type*} [Group G] {a g : G} :
-    g ∈ Subgroup.centralizer ({a} : Set G) ↔ a * g = g * a := by
-  simp [Subgroup.mem_centralizer_iff]
 
 theorem exists_perfect_cover_centralizer {G : Type} [Group G] [Finite G] {N : Subgroup G}
     [N.Normal] (hN5 : ¬ 5 ∣ Nat.card N) {a : G} (ha5 : orderOf a = 5)
@@ -43,7 +42,7 @@ theorem exists_perfect_cover_centralizer {G : Type} [Group G] [Finite G] {N : Su
         exact e
       obtain ⟨n, hn, hcn⟩ := exists_mul_comm_of_coprime hN5 h5 hmem
       have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).2 hn
-      refine ⟨g * n, ⟨mem_centralizer_singleton_iff'.2 hcn, ?_⟩, ?_⟩
+      refine ⟨g * n, ⟨zjr_mem_centralizer_singleton.2 hcn, ?_⟩, ?_⟩
       · change (QuotientGroup.mk' N) (g * n) ∈ Y
         rw [map_mul, hn1, mul_one]
         exact hy
@@ -51,7 +50,7 @@ theorem exists_perfect_cover_centralizer {G : Type} [Group G] [Finite G] {N : Su
         rw [map_mul, hn1, mul_one]
   obtain ⟨D, hDM, hDp, hDY⟩ :=
     CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P47Fld.exists_perfect_cover (QuotientGroup.mk' N) hY hM
-  exact ⟨D, hDY, hDp, fun x hx => mem_centralizer_singleton_iff'.1 (hDM hx).1⟩
+  exact ⟨D, hDY, hDp, fun x hx => zjr_mem_centralizer_singleton.1 (hDM hx).1⟩
 
 theorem trivial_on_of_perfect {V : Type} [Group V] [Finite V] {G : Type} [Group G]
     {ρ : G →* MulAut V} {a : G} (ha5 : orderOf a = 5) {Ua Ub : Subgroup V}
@@ -60,8 +59,8 @@ theorem trivial_on_of_perfect {V : Type} [Group V] [Finite V] {G : Type} [Group 
     (hD : ⁅D, D⁆ = D) (hDa : ∀ x ∈ D, a * x = x * a) : ∀ x ∈ D, ∀ u ∈ Ub, ρ x u = u := by
   have hcen : ∀ h : Subgroup.centralizer ({a} : Set G), ∀ u ∈ Ub,
       (ρ.comp (Subgroup.centralizer ({a} : Set G)).subtype) h u ∈ Ub :=
-    fun h u hu => hmem h (mem_centralizer_singleton_iff'.1 h.2) u hu
-  have hac : a ∈ Subgroup.centralizer ({a} : Set G) := mem_centralizer_singleton_iff'.2 rfl
+    fun h u hu => hmem h (zjr_mem_centralizer_singleton.1 h.2) u hu
+  have hac : a ∈ Subgroup.centralizer ({a} : Set G) := zjr_mem_centralizer_singleton.2 rfl
   let ψc := restrictAut (ρ.comp (Subgroup.centralizer ({a} : Set G)).subtype) Ub hcen
   have ha5' : a ^ 5 = 1 := by
     rw [← ha5]
@@ -82,7 +81,7 @@ theorem trivial_on_of_perfect {V : Type} [Group V] [Finite V] {G : Type} [Group 
     have := Subgroup.card_eq_one.2 hbot
     omega
   have hDcen : D ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
-    mem_centralizer_singleton_iff'.2 (hDa x hx)
+    zjr_mem_centralizer_singleton.2 (hDa x hx)
   have hDtop : commutator D = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hD)
   have key := eq_one_of_perfect_of_comm hUb hα5 hα1 hDtop (ψc.comp (Subgroup.inclusion hDcen))
     (fun h => by

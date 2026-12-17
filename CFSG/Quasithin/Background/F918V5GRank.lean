@@ -12,10 +12,6 @@ namespace F918V5G
 
 variable {G : Type*} [Group G]
 
-theorem le_pRank_of_card [Finite G] {p : ℕ} (hp : 1 < p) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : CFSG.Assembly.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.Assembly.pRank p H := CFSG.SectionRank.le_pRank hp hEH hE hk
-
 theorem two_le_pRank_of_not_cyclic [Finite G] {H Q : Subgroup G} (hQH : Q ≤ H)
     (hQ : IsPGroup 3 Q) (hnc : ¬ IsCyclic ↥Q) : 2 ≤ CFSG.Assembly.pRank 3 H := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -23,7 +19,7 @@ theorem two_le_pRank_of_not_cyclic [Finite G] {H Q : Subgroup G} (hQH : Q ≤ H)
   obtain ⟨S, -, hS9, hSel⟩ := CFSG.lemma_4_5_a (p := 3) (by norm_num) hnc
   have := hSel
   have hEel : CFSG.IsElementaryAbelian 3 ↥(S.map Q.subtype) := CFSG.IsElementaryAbelian.map_subtype
-  refine le_pRank_of_card (by norm_num) (E := S.map Q.subtype)
+  refine SectionRank.le_pRank (by norm_num) (E := S.map Q.subtype)
     ((Subgroup.map_subtype_le S).trans hQH) ⟨hEel.toIsMulCommutative, fun x hx => ?_⟩ ?_
   · exact CFSG.elemPow_eq_one_of_isElementaryAbelian x hx
   · rw [Subgroup.card_map_of_injective Q.subtype_injective, hS9]

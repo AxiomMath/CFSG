@@ -11,7 +11,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
@@ -84,7 +83,7 @@ theorem exists_pump_family_of_mem_zStar_kz {G : Type} [Group G] [Finite G] [IsSi
           group
         rw [e]
         exact K.mul_mem hk ((Subgroup.mem_normalizer_iff.mp htN k⁻¹).mp (K.inv_mem hk))
-      exact CFSG.GH74.GLS.Bg.Pu5.inf_pPrimeCoreOf_le hKP ⟨h2, h1⟩
+      exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hKP ⟨h2, h1⟩
     have htCx : t ∈ centralizer ({x} : Set G) :=
       CFSG.GH74.GLS.NT44.kz_le_centralizer (Q := fullQ) htZ.1
     have h3x : 3 ≤ pRank 2 ↥(centralizer ({x} : Set G)) := by

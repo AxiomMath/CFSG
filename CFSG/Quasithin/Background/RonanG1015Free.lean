@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanG1015Inputs
 public import CFSG.Quasithin.Background.G10FifteenMain
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,13 +35,6 @@ theorem restrictHom_conj (hI : Invariant H I) {y : GLV V} (hyI : conjSub y I = I
       restrictEquiv_mul hyI (hI.conjSub_eq h.2)]
   exact e1
 
-theorem conj_conj_comm {G : Type*} [Group G] {x y : G} (hxy : x * y = y * x) (h : G) :
-    x * (y * h * y⁻¹) * x⁻¹ = y * (x * h * x⁻¹) * y⁻¹ := by
-  have h1 : x * y * x⁻¹ = y := by rw [hxy]; group
-  calc x * (y * h * y⁻¹) * x⁻¹
-      = (x * y * x⁻¹) * (x * h * x⁻¹) * (x * y * x⁻¹)⁻¹ := by group
-    _ = y * (x * h * x⁻¹) * y⁻¹ := by rw [h1]
-
 theorem twistAut_cent {x y : GLV V} (hx2 : x * x = 1) (hxH : ∀ h ∈ H, x * h * x⁻¹ ∈ H)
     (hyH : ∀ h ∈ H, y * h * y⁻¹ ∈ H) (hxy : x * y = y * x) (hI : Invariant H I)
     (hf : FaithfulOn H I) (hyI : conjSub y I = I) (k k' : ↥(restrictRange H I hI))
@@ -52,7 +47,7 @@ theorem twistAut_cent {x y : GLV V} (hx2 : x * x = 1) (hxH : ∀ h ∈ H, x * h 
   obtain ⟨h', rfl⟩ := (faithfulEquiv hI hf).surjective k'
   have hyh : y * (h : GLV V) * y⁻¹ ∈ H := hyH h h.2
   have hh' : h' = ⟨y * (h : GLV V) * y⁻¹, hyh⟩ := by
-    apply restrictHom_injective_of_faithful hI hf
+    apply SzG11S.Tensor.restrictHom_injective hI hf
     rw [restrictHom_conj hI hyI hyH h]
     rw [coe_faithfulEquiv, coe_faithfulEquiv] at hk'
     exact hk'
@@ -260,7 +255,7 @@ theorem split_structure_free (hyp : G108Hyp B Γ v₁ W X X₀ L) (h1212 : G1212
       exact Nat.card_congr (MonoidHom.ofInjective hYinj).toEquiv
     have hKcard : Nat.card ↥(restrictRange (normalClosure Γ L) I hI.1) = 60 := by
       rw [Nat.card_congr φ.toEquiv]
-      exact G11.card_alternatingGroup_five
+      exact card_alternatingGroup_fin_five
     have hPKcard : Nat.card ↥(PK : Subgroup ↥(restrictRange (normalClosure Γ L) I hI.1)) = 4 := by
       rw [Sylow.card_eq_multiplicity PK, hKcard]
       have : (60 : ℕ).factorization 2 = 2 := by
@@ -332,7 +327,7 @@ theorem III_of_nondeg_free (hyp : G108Hyp B Γ v₁ W X X₀ L) (h1212 : G1212St
   have hLne : ∃ r ∈ centralizerOn (normalClosure Γ L) (conjSub x I), r ≠ 1 :=
     ⟨l₀, hL hl₀L, hl₀1⟩
   have hnoI : ∀ r ∈ centralizerOn (normalClosure Γ L) (conjSub x I), (∀ u ∈ I, r u = u) →
-      r = 1 := fun r hr hu => eq_one_of_centralizes_compl hc hu hr.2
+      r = 1 := fun r hr hu => G11.eq_one_of_fixes_isCompl hc hu hr.2
   have hmapL : L.map (MulAut.conj x).toMonoidHom = centralizerOn (normalClosure Γ L) I := by
     have h1 := map_conj_centralizerOn hx2 hxH (U := I)
     refine le_antisymm ?_ ?_

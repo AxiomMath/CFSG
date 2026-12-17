@@ -8,6 +8,10 @@ import all CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.LocalQTSecLemmas
 import all CFSG.Certificates.Kernel.LocalQTSecLemmas
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -66,18 +70,6 @@ section ChkW
 
 open CFSG.KC.LQT.SecS (VCanon vecR_sound vec_inj)
 
-theorem slw_sB (y : ℕ) (k : ℕ → Bool) : sB y k = k y := by cases y <;> rfl
-
-theorem slw_strictN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by cases y <;> rfl
-
-theorem slw_and {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem slw_or {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem slw_not {a : Bool} : notB a = true ↔ a = false := by cases a <;> decide
-
 theorem slw_nthD {α : Type} (d : α) : ∀ (l : List α) (i : ℕ), nthD d l i = l.getD i d
   | [], _ => rfl
   | _ :: _, 0 => rfl
@@ -99,16 +91,12 @@ theorem slw_ltUpTo {a : List ℕ} {b : ℕ} : ∀ n, ltUpTo a b n = true → ∀
     · exact slw_ltUpTo n h.2 t ht
     · exact h.1
 
-theorem slw_bitsN (x o m : ℕ) : bitsN x o m = x / 2 ^ o % 2 ^ m := by
-  have e : bitsN x o m = (x >>> o) &&& (1 <<< m - 1) := rfl
-  rw [e, Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 theorem slw_bit_lt (x m : ℕ) : bitsN x m 1 < 2 := by
-  rw [slw_bitsN, pow_one]
+  rw [KC.GMSW.bitsN_eq, pow_one]
   exact Nat.mod_lt _ (by norm_num)
 
 theorem slw_bit1 {x m : ℕ} : bitsN x m 1 = 1 ↔ x.testBit m = true := by
-  rw [slw_bitsN, pow_one, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
+  rw [KC.GMSW.bitsN_eq, pow_one, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
 
 theorem slw_bit_lor {x m k : ℕ} :
     bitsN (Nat.lor x (Nat.shiftLeft 1 k)) m 1 = 1 ↔ bitsN x m 1 = 1 ∨ k = m := by
@@ -123,7 +111,7 @@ theorem slw_maskOf : ∀ (l : List (List ℕ)) (acc m : ℕ), bitsN (maskOf l ac
   | c :: l, acc, m, h => by
     have e : maskOf (c :: l) acc = maskOf l (Nat.lor acc (Nat.shiftLeft 1 (code c))) := by
       change CFSG.KC.Loop.strictN (Nat.lor acc (Nat.shiftLeft 1 (code c))) (maskOf l) = _
-      rw [slw_strictN]
+      rw [Ord.strictN_eqO]
     rw [e] at h
     rcases slw_maskOf l _ m h with h1 | ⟨c', hc', e'⟩
     · rcases slw_bit_lor.1 h1 with h2 | h2
@@ -214,7 +202,7 @@ theorem slw_itV {vec : ℕ → ℕ → ℕ} (hvec : VecOK vec) {M u : ℕ} (hM :
   | e + 1 => by
     have eq : itV vec M u (e + 1) = vec (itV vec M u e) M := by
       change CFSG.KC.Loop.strictN (vec (itV vec M u e) M) id = _
-      rw [slw_strictN]
+      rw [Ord.strictN_eqO]
       rfl
     obtain ⟨h1, h2⟩ := slw_itV hvec hM hu e
     obtain ⟨h3, h4⟩ := hvec _ _ h1 hM
@@ -249,7 +237,7 @@ theorem slw_itA {vec : ℕ → ℕ → ℕ} (hvec : VecOK vec) {Ms a : List ℕ}
   | n + 1 => by
     have eq : itA vec Ms a u (n + 1) = actW vec Ms a (itA vec Ms a u n) := by
       change CFSG.KC.Loop.strictN (actW vec Ms a (itA vec Ms a u n)) id = _
-      rw [slw_strictN]
+      rw [Ord.strictN_eqO]
       rfl
     obtain ⟨h1, h2⟩ := slw_itA hvec hMs hu n
     obtain ⟨h3, h4⟩ := slw_actW hvec Ms a _ hMs h1
@@ -429,7 +417,7 @@ theorem slw_lp5 {vec : ℕ → ℕ → ℕ} (hvec : VecOK vec) {b0 b1 b2 : Fin 9
         have := Nat.eq_of_beq_eq_true e'
         omega
       rw [hb] at hk1
-      simp only [slw_sB] at hk1
+      simp only [KC.SlpPc.sB_eq] at hk1
       obtain ⟨hL, mask2, hI2, hk2⟩ := ihn (vec s0 M) (vec s1 M) (vec s2 M) (m + c) mask1 k
         (N * ordMat 5 9 13 117 M) (slw_rel_step hvec hM hR)
         (fun a ha X i hT => by
@@ -513,7 +501,7 @@ theorem slw_leaf {vec : ℕ → ℕ → ℕ} (hvec : VecOK vec) {Ms keyc : List 
       kV keyc (b2 ᵥ* N ᵥ* ordMat 5 9 13 117 (Ms.getD 1 0)) := by
     rw [← e2, ← hv2.2, slw_kV hv2.1]
   unfold leaf at h
-  simp only [slw_sB, slw_and, slw_nthD, hk0] at h
+  simp only [KC.SlpPc.sB_eq, slw_and, slw_nthD, hk0] at h
   obtain ⟨hnew, hd, hk⟩ := h
   refine ⟨fun X i hT => ?_, Nat.lor mask (Nat.shiftLeft 1 (kV keyc (b0 ᵥ* N))), ?_, hk⟩
   · obtain ⟨rfl, rfl⟩ := hT
@@ -602,16 +590,13 @@ section ChkJ
 
 open CFSG.KC.LQT.SecS CFSG.KS.PackFld
 
-theorem slj_beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-
 theorem slj_mapS {α : Type} (f : α → ℕ) : ∀ (l : List α) (k : List ℕ → Bool),
     mapS f l k = k (l.map f)
   | [], _ => rfl
   | a :: l, k => by
     have e : mapS f (a :: l) k = sB (f a) (fun x => mapS f l fun xs => k (x :: xs)) := rfl
     rw [e]
-    simp only [slw_sB, slj_mapS f l, List.map_cons]
+    simp only [KC.SlpPc.sB_eq, slj_mapS f l, List.map_cons]
 
 theorem slj_mapS_P {α : Type} {C : ℕ → Prop} {f : α → ℕ} (hf : ∀ a, C (f a)) (l : List α)
     (k : List ℕ → Bool) (h : mapS f l k = true) :
@@ -687,7 +672,7 @@ theorem slj_runP {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {P : ℕ → Prop} (h1 
           Bool.rec (motive := fun _ => Bool) (runP mul ONE prg bl (List.cons x cur) (Nat.succ n) k)
             (runP mul ONE prg (List.cons (List.cons x cur) bl) List.nil (Nat.succ n) k)
             (Nat.beq (Nat.land (Nat.succ n) 63) 0)) := rfl
-    rw [e, slw_sB] at h
+    rw [e, KC.SlpPc.sB_eq] at h
     have hx : P (mul (lk ONE bl cur n q.1) (lk ONE bl cur n q.2)) :=
       hm _ _ (slj_lk_P h1 hQ _ _) (slj_lk_P h1 hQ _ _)
     cases hb : Nat.beq (Nat.land (Nat.succ n) 63) 0
@@ -711,7 +696,7 @@ theorem slj_wordGo {mul : ℕ → ℕ → ℕ} {C : ℕ → Prop} (hm : ∀ a b,
   | l :: w, acc, h => by
     have e : wordGo mul R (l :: w) acc = CFSG.KC.Loop.strictN (mul acc (R l)) (wordGo mul R w) :=
       rfl
-    rw [e, slw_strictN]
+    rw [e, Ord.strictN_eqO]
     exact slj_wordGo hm hR w _ (hm _ _ h (hR l))
 
 noncomputable def sljPw (mul : ℕ → ℕ → ℕ) (ONE h : ℕ) : List ℕ :=
@@ -725,7 +710,7 @@ theorem slj_pows (mul : ℕ → ℕ → ℕ) (ONE : ℕ) : ∀ (hs : List ℕ) (
         sB (mul h3 h) fun h4 => sB (mul h4 h) fun h5 =>
           pows mul ONE hs fun ps => k ([ONE, h, h2, h3, h4, h5] :: ps) := rfl
     rw [e]
-    simp only [slw_sB, slj_pows mul ONE hs, List.map_cons]
+    simp only [KC.SlpPc.sB_eq, slj_pows mul ONE hs, List.map_cons]
     rfl
 
 theorem slj_pw {M : Type} [Monoid M] {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {OM : ℕ → M} {P : ℕ → Prop}
@@ -773,7 +758,7 @@ theorem slj_nfGo {M : Type} [Monoid M] {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {
           (Bool.rec (motive := fun _ => ℕ) (mul acc (nthD 0 (sljPw mul ONE h) (nthD 0 a 0)))
             (nthD 0 (sljPw mul ONE h) (nthD 0 a 0)) (Nat.beq acc 0))
           acc (Nat.beq (nthD 0 a 0) 0)) (nfGo mul (hl.map (sljPw mul ONE)) (tl a)) := rfl
-    rw [e, slw_strictN, slw_nthD, slw_nthD]
+    rw [e, Ord.strictN_eqO, slw_nthD, slw_nthD]
     have hpw := slj_pw hm h1 (hP h List.mem_cons_self) (a.getD 0 0) (ha 0 (by simp))
     have ih := slj_nfGo hm h1 hz hl (tl a)
     have hP' : ∀ h ∈ hl, P h := fun h' hh' => hP h' (List.mem_cons_of_mem _ hh')
@@ -788,11 +773,11 @@ theorem slj_nfGo {M : Type} [Monoid M] {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {
     · have hb : Nat.beq (a.getD 0 0) 0 = true := by rw [he]; rfl
       rw [hb, he, pow_zero, mul_one]
       exact hI
-    · rw [slj_beq_false he]
+    · rw [nbeqF he]
       rcases hI with ⟨rfl, rfl⟩ | ⟨hPa, hOa⟩
       · right
         exact ⟨hpw.1, hpw.2.trans (one_mul _).symm⟩
-      · rw [slj_beq_false (hz acc hPa)]
+      · rw [nbeqF (hz acc hPa)]
         obtain ⟨c, m⟩ := hm _ _ hPa hpw.1
         right
         exact ⟨c, m.trans (by rw [hOa, hpw.2])⟩
@@ -812,7 +797,7 @@ theorem slj_nfM {M : Type} [Monoid M] {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {O
   rcases hI with ⟨h0, hX⟩ | ⟨hPr, hOr⟩
   · rw [h0]
     exact ⟨h1.1, h1.2.trans hX.symm⟩
-  · rw [slj_beq_false (hz _ hPr)]
+  · rw [nbeqF (hz _ hPr)]
     exact ⟨hPr, hOr⟩
 
 theorem slj_relOK {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {hs : List ℕ} {pw : List (List ℕ)} {i j : ℕ}
@@ -829,7 +814,7 @@ theorem slj_relOK {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {hs : List ℕ} {pw : 
     rw [Nat.beq_refl] at h3
     have := Nat.eq_of_beq_eq_true h3
     rwa [slw_nthD, slw_nthD] at this
-  · rw [slj_beq_false hij] at h3
+  · rw [nbeqF hij] at h3
     have := Nat.eq_of_beq_eq_true h3
     rwa [slw_nthD, slw_nthD] at this
 
@@ -856,7 +841,7 @@ theorem slj_relsOK {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {hs : List ℕ} {pw :
     · rw [hj5, Nat.beq_refl] at hn
       obtain ⟨r', hr', h'⟩ := slj_relsOK rel _ _ hn i' j' h1 h2 (by omega)
       exact ⟨r', List.mem_cons_of_mem _ hr', h'⟩
-    · rw [slj_beq_false hj5] at hn
+    · rw [nbeqF hj5] at hn
       obtain ⟨r', hr', h'⟩ := slj_relsOK rel _ _ hn i' j' h1 h2 (by omega)
       exact ⟨r', List.mem_cons_of_mem _ hr', h'⟩
 
@@ -896,7 +881,7 @@ theorem slj_entOK {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {R : ℕ → ℕ} {pw 
     (∀ t < 6, e.getD t 0 < 5) ∧ mul X (R (e.getD 6 0)) = mul (R (e.getD 6 0)) (nfM mul ONE pw e) ∧
       commOK mul R (nfM mul ONE pw e) (e.drop 7) = true := by
   unfold entOK at h
-  simp only [slw_and, slw_sB, slw_nthD, slj_dropN] at h
+  simp only [slw_and, KC.SlpPc.sB_eq, slw_nthD, slj_dropN] at h
   exact ⟨slw_ltUpTo 6 h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2⟩
 
 theorem slj_ents {mul : ℕ → ℕ → ℕ} {ONE : ℕ} {R : ℕ → ℕ} {pw : List (List ℕ)} {X : ℕ} :
@@ -948,7 +933,7 @@ theorem slj_clsOK {mul : ℕ → ℕ → ℕ} {ONE A B : ℕ} {R : ℕ → ℕ} 
           (fun _ _ _ => clK mul ONE A B R pw hs X es (nthD [] lp k) (nthD [] lab k)) (nthD [] lp k))
         (clsOK mul ONE A B R pw hs wr lp lab ce (Nat.succ k)) := rfl
     rw [e] at h
-    simp only [slw_and, slw_sB, slw_nthD] at h
+    simp only [slw_and, KC.SlpPc.sB_eq, slw_nthD] at h
     obtain ⟨h1, h2⟩ := slj_clsOK ce (k + 1) h.2
     refine ⟨by rw [List.length_cons]; omega, fun m hm => ?_⟩
     cases m with
@@ -980,20 +965,6 @@ theorem slj_rowK (S k M : ℕ) : rowK S k M = (M >>> (S * k)) &&& (2 ^ S - 1) :=
   unfold rowK rowsOf
   change (M >>> (S * k)) &&& ((1 <<< (S * 1)) - 1) = _
   rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.mul_one]
-
-theorem slj_idx {r h i j : ℕ} (hi : i < h) (hj : j < r) : r * i + j < r * h := by
-  have := Nat.mul_le_mul_left r (Nat.succ_le_of_lt hi)
-  rw [Nat.mul_succ] at this
-  omega
-
-theorem slj_bound {d : ℕ} {u v : ℕ → ℕ} (hu : ∀ k < d, u k < 5) (hv : ∀ k < d, v k < 5) :
-    ∑ k ∈ Finset.range d, u k * v k ≤ 16 * d := by
-  calc _ ≤ ∑ _k ∈ Finset.range d, 16 := Finset.sum_le_sum fun k hk => by
-          have h1 := hu k (Finset.mem_range.1 hk)
-          have h2 := hv k (Finset.mem_range.1 hk)
-          have h3 : u k * v k ≤ 4 * 4 := Nat.mul_le_mul (by omega) (by omega)
-          omega
-    _ = 16 * d := by simp [Nat.mul_comm]
 
 theorem slj_lane_and {w n X l : ℕ} (hl : l < n) :
     lane w (X &&& (2 ^ (w * n) - 1)) l = lane w X l := by
@@ -1436,7 +1407,7 @@ theorem chkW_sound {L9 H9 CM9 RM9 ONE9 LV9 HV9 : Nat} {hwm : List Nat} {c0 : Nat
       pe = true) :
     ∃ D, WFacts (fun i => ordMat 5 9 13 117 (hwm.getD i.val 0)) (vOf 9 c0) D fus oth pe := by
   unfold chkW at h
-  simp only [slw_and, slw_sB] at h
+  simp only [slw_and, KC.SlpPc.sB_eq] at h
   obtain ⟨hc9, hW, hc0, hfus, hoth, hpe, hnest⟩ := h
   have hvec : VecOK (vecR 5 13 117 9 9 LV9 HV9 RM9) := fun v M hv hM =>
     CFSG.KC.LQT.SecS.vecR_sound hc9 hv hM
@@ -1526,7 +1497,7 @@ theorem chkW_sound {L9 H9 CM9 RM9 ONE9 LV9 HV9 : Nat} {hwm : List Nat} {c0 : Nat
         · rcases slw_maskOf oth _ _ hm0 with hm' | ⟨c, hc, hce⟩
           · rcases slw_maskOf fus 0 _ hm' with hm'' | ⟨c, hc, hce⟩
             · exfalso
-              rw [slw_bitsN, Nat.zero_div, Nat.zero_mod] at hm''
+              rw [KC.GMSW.bitsN_eq, Nat.zero_div, Nat.zero_mod] at hm''
               exact absurd hm'' (by norm_num)
             · exact ⟨c, List.mem_append_left _ (List.mem_append_left _ hc),
                 slw_ex_of_code ha (hfus' c hc) hce⟩

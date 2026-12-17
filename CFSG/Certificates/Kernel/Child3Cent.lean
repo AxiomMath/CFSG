@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Arr
 import CFSG.Certificates.Kernel.Spor.PrimSound
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Child3Reps
+import CFSG.Init.GetElem
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -52,12 +56,6 @@ theorem bfsForest_eq (n : Nat) (S : Array (Array Nat)) (roots : List Nat) :
     Nat.add_sub_cancel, Nat.div_one]
   rfl
 
-theorem set!_get {a : Array Nat} {i y v : Nat} (hy : y < a.size) :
-    (a.set! i v)[y]! = if i = y then v else a[y]! := by
-  rw [getElem!_pos _ y (by simpa using hy), getElem!_pos a y hy]
-  simp only [Array.set!]
-  exact Array.getElem_setIfInBounds hy
-
 theorem push_get {a : Array Nat} {x i : Nat} :
     (a.push x)[i]! = if i < a.size then a[i]! else if i = a.size then x else 0 := by
   by_cases h : i < a.size
@@ -68,19 +66,6 @@ theorem push_get {a : Array Nat} {x i : Nat} :
       rw [ite_eq_left rfl, getElem!_pos _ _ (by simp), Array.getElem_push_eq]
     · rw [ite_eq_right h', getElem!_neg _ _ (by simp; omega)]
       rfl
-
-theorem length_le_of_nodup {n : Nat} {l : List Nat} (hnd : l.Nodup) (hl : ∀ y ∈ l, y < n) :
-    l.length ≤ n := by
-  classical
-  have hs : l.toFinset ⊆ Finset.range n := fun y hy => by
-    rw [List.mem_toFinset] at hy
-    exact Finset.mem_range.2 (hl y hy)
-  have := Finset.card_le_card hs
-  rwa [List.toFinset_card_of_nodup hnd, Finset.card_range] at this
-
-theorem mem_toList_get {a : Array Nat} {i : Nat} (hi : i < a.size) : a[i]! ∈ a.toList := by
-  rw [getElem!_pos a i hi]
-  exact Array.getElem_mem_toList hi
 
 theorem forIn_list_yield {α β : Type} (f : α → β → Id (ForInStep β)) (P : List α → β → Prop)
     (h : ∀ pre a b, P pre b → ∃ b', f a b = pure (ForInStep.yield b') ∧ P (pre ++ [a]) b') :
@@ -100,7 +85,7 @@ theorem roots_spec (n : Nat) (roots : List Nat) :
       s.2.toList = pre ∧ ∀ y < n, s.1[y]! = if y ∈ pre then 0 else n + 1)
     (fun pre a b ⟨h1, h2, h3⟩ => ⟨(b.1.set! a 0, b.2.push a), rfl, by simp [h1], by simp [h2],
       fun y hy => by
-      rw [set!_get (by rw [h1]; exact hy), h3 y hy]
+      rw [LocalComp.TitsSound.get_set! (by rw [h1]; exact hy), h3 y hy]
       by_cases e : a = y
       · subst e
         simp
@@ -162,7 +147,7 @@ theorem inner_step (hS : ∀ l < S.size, ∀ x < n, (S[l]!)[x]! < n) {q0 : Array
   have hxm : q0[h]! ∈ queue.toList := hx ▸ mem_toList_get hq0
   have hxn : q0[h]! < n := I.q_lt _ hxm
   have hsz : queue.size ≤ n := by
-    have := length_le_of_nodup I.q_nd I.q_lt
+    have := length_le_of_nodupT I.q_nd I.q_lt
     simpa using this
   have hdx : dep[q0[h]!]! ≤ h := hx ▸ I.dep_le h hq0
   set x := q0[h]! with hxdef
@@ -176,11 +161,11 @@ theorem inner_step (hS : ∀ l < S.size, ∀ x < n, (S[l]!)[x]! < n) {q0 : Array
     · unfold innerBody
       rw [ite_eq_left hc]
     · have dget : ∀ z < n, (dep.set! y (dep[x]! + 1))[z]! = if y = z then dep[x]! + 1 else dep[z]! :=
-        fun z hz => set!_get (by rw [I.dep_size]; exact hz)
+        fun z hz => LocalComp.TitsSound.get_set! (by rw [I.dep_size]; exact hz)
       have pget : ∀ z < n, (par.set! y x)[z]! = if y = z then x else par[z]! :=
-        fun z hz => set!_get (by rw [I.par_size]; exact hz)
+        fun z hz => LocalComp.TitsSound.get_set! (by rw [I.par_size]; exact hz)
       have lget' : ∀ z < n, (lab.set! y l)[z]! = if y = z then l else lab[z]! :=
-        fun z hz => set!_get (by rw [I.lab_size]; exact hz)
+        fun z hz => LocalComp.TitsSound.get_set! (by rw [I.lab_size]; exact hz)
       have qmem : ∀ z, z ∈ (queue.push y).toList ↔ z ∈ queue.toList ∨ z = y := by
         intro z
         simp
@@ -271,7 +256,7 @@ theorem outer_step (hS : ∀ l < S.size, ∀ x < n, (S[l]!)[x]! < n) {t : Nat}
   · have hI : IInv n S roots queue h 0 par lab dep queue :=
       ⟨I.par_size, I.lab_size, I.dep_size, I.q_lt, I.q_nd, le_rfl, fun _ _ => rfl, hh, I.seen,
         I.dep_le, I.root_dep, I.root_mem, I.tree, I.closed, fun l hl => absurd hl (Nat.not_lt_zero l)⟩
-    have hF := CFSG.KS.KeyBfs.forIn_range'_yield S.size 0 (par, lab, dep, queue)
+    have hF := forIn_range'_yield S.size 0 (par, lab, dep, queue)
       (innerBody n S queue[h]!)
       (fun l s1 => IInv n S roots queue h l s1.1 s1.2.1 s1.2.2.1 s1.2.2.2)
       (fun l hl s1 hs1 => by
@@ -326,7 +311,7 @@ theorem main_spec (hS : ∀ l < S.size, ∀ x < n, (S[l]!)[x]! < n) (hroots : �
       exact Nat.zero_le _
     · rw [r3 r (hroots r hr), ite_eq_left hr]
   unfold mainRes
-  exact CFSG.KS.KeyBfs.forIn_range'_yield n 0 _ (outerBody n S)
+  exact forIn_range'_yield n 0 _ (outerBody n S)
     (fun t s => MInv n S roots t s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2)
     (fun t _ s hs => by
       rw [Nat.zero_add]
@@ -345,7 +330,7 @@ theorem forestOK_bfs (hS : ∀ l < S.size, ∀ x < n, (S[l]!)[x]! < n) (hroots :
   dsimp only at M ⊢
   have hhq : h = queue.size := by
     rcases M.h_eq with e | e
-    · have := length_le_of_nodup M.q_nd M.q_lt
+    · have := length_le_of_nodupT M.q_nd M.q_lt
       simp only [Array.length_toList] at this
       have := M.h_le
       omega
@@ -388,7 +373,7 @@ theorem reach_of_forestK {n w kS : Nat} {PS FP FL FD : Nat → Nat} {S : Array (
         obtain ⟨h1, h2, h3, h4⟩ := hk
         have hm := ih _ (hd ▸ h3) (FP p) h1 rfl
         have := hc _ hm (FL p) (by rw [hS.1]; exact h2)
-        rwa [hS.2 _ h2, unpack_get' h1, h4] at this
+        rwa [hS.2 _ h2, SporSch.unpack_getT h1, h4] at this
       · rw [bAnd_iff] at e
         exact hr p (by simpa using e.2)
   exact fun p hp => key _ p hp rfl
@@ -403,7 +388,7 @@ theorem centOK_of {n w kS : Nat} {PS PSI FP FL FD : Nat → Nat} {S : Array (Arr
   have hSlt : ∀ l < S.size, ∀ x < n, (S[l]!)[x]! < n := by
     intro l hl x hx
     rw [hS.1] at hl
-    rw [hS.2 l hl, unpack_get' hx]
+    rw [hS.2 l hl, SporSch.unpack_getT hx]
     exact Nat.blt_eq.mp (allN_spec (range_of_permOK (allN_spec hp l hl)) x hx)
   have hstab : ∀ r ∈ rs, stabK n w PS PSI kS r.1 r.2 = true := List.all_eq_true.1 hst
   have hroots : ∀ r ∈ rs.map Prod.fst, r < n := by
@@ -428,7 +413,7 @@ theorem centOK_of {n w kS : Nat} {PS PSI FP FL FD : Nat → Nat} {S : Array (Arr
       exact Nat.beq_refl _
     exact (wordEqK_sound hS hp hwe).1
   have hv : ∀ wd ∈ ws, ∀ q < n, (wordA n S (rawInvs n S) wd)[q]! = pg w (mask w) (wv n w PS PSI wd) q :=
-    fun wd hwd q hq => by rw [hw wd hwd, unpack_get' hq]
+    fun wd hwd q hq => by rw [hw wd hwd, SporSch.unpack_getT hq]
   unfold stabOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.all_map,
     Function.comp_apply]

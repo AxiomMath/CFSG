@@ -13,6 +13,7 @@ import CFSG.GH74.GLS.NT44.IntrinsicCore
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GH74.GLS.TwoThin.ClassCongr
 import CFSG.GH74.GLS.Bg.Pu5.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_conjugate_normalizing_not_mem_cSec_of_not_closure_le_zStar_of_eve
       simpa [P] using mem_zStar_kz_of_isConj_of_mem_cSec_of_even
         (G := G) (fullQ := fullQ) hK hEven hxZ hmax hvC hvconj hvsec
     have hW2 : IsPGroup 2 (Subgroup.zpowers v) :=
-      isPGroup_zpowers_of_pow_eq_one (exists_two_pow_eq_one_of_orderOf hv2)
+      CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers (two_power_of_orderOf hv2)
     have hWZ : Subgroup.zpowers v ≤ zStar P := Subgroup.zpowers_le.mpr hvZ
     have hWOp : Subgroup.zpowers v ≤ (CFSG.Op_p'p 2 ↥P).map P.subtype :=
       le_Op_p'p_of_le_zStar hW2 hWZ

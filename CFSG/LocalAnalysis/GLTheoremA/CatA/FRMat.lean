@@ -116,7 +116,7 @@ theorem subfield_of_matrix [Nonempty ι] [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK
       Nonempty (↥D ≃* LargeEvenProj (Hk σ₀)) := by
   intro f hf hord
   obtain ⟨σ, hσ⟩ := matField_spec H hH (hF hf)
-  have hZc := scalars_subgroupOf_le_center H
+  have hZc := Open.StatedAPI.statedScalars_subgroupOf_le_center H
   have hZo := scalars_subgroupOf_odd hm hK H
   obtain ⟨n, hn, hσ₀ord, hgn, hσn⟩ := sigma_order hm hK
     ((CFSG.Open.StatedScalars ι K).subgroupOf H) hZc hZo (matAct H hH) good hgood hu hv hordH
@@ -236,7 +236,7 @@ theorem subBody_omegaPlus (hm : 4 ≤ m) {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card
       (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))) I
       (LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus K m)))) := by
   intro f hf hord
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   have hu : 0 < m * (m - 1) := Nat.mul_pos (by omega) (by omega)
   have hordH : twoPart (Nat.card (LargeEvenOmega (LargeEvenQPlus K m))) ^ 1 =
@@ -283,7 +283,7 @@ theorem su_hiff [CharP K 2] {j : ℕ} (hj : 1 ≤ j) (hK : Nat.card K = (2 ^ j) 
   have hk : Nat.card (fixF σ) = (2 ^ j') ^ 2 := by
     rw [card_fixF, hcard, hee', pow_mul']
   have : CharP (fixF σ) 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * j')
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * j')
       (by rw [hk, ← pow_mul, mul_comm])
   rw [hj'eq]
   exact su_map_subtype_iff (j := j) (j' := j') (r := orderOf σ) (by rw [hjj', mul_comm]) hσ σ hk A
@@ -324,7 +324,7 @@ theorem subBody_unitary [CharP K 2] (hd : 3 ≤ d) {j : ℕ} (hj : 1 ≤ j)
     have hk : Nat.card (fixF σ) = (2 ^ j') ^ 2 := by
       rw [card_fixF.trans he, hee', pow_mul']
     have : CharP (fixF σ) 2 :=
-      CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * j')
+      HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * j')
         (by rw [hk, ← pow_mul, mul_comm])
     have hj'eq : j / orderOf σ = j' := by
       rw [hjj']; exact Nat.mul_div_cancel_left _ hr0

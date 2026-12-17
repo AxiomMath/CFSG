@@ -10,9 +10,6 @@ open CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem thetaOf_le_oPrimeResidualOf_three (H : Subgroup G) : thetaOf H ≤ oPrimeResidualOf 3 H :=
-  Subgroup.closure_mono fun _ hx => ⟨hx.1, 1, by simpa using hx.2⟩
-
 theorem exists_surjection_starImage {H L : Subgroup G} (hLH : L ≤ H) {X : Type*} [Group X]
     (ψ : ↥L →* X) (hψ : Function.Surjective ψ)
     (hk : ∀ x : ↥L, ψ x = 1 → (⟨x, hLH x.2⟩ : ↥H) ∈ CFSG.pPrimeCore 3 ↥H) :

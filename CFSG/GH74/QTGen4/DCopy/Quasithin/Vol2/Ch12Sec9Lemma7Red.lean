@@ -41,17 +41,17 @@ theorem centralizerMod_le_normalizer_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12
 
   have hdV : d ∈ Subgroup.normalizer (V : Set G) := by
     rcases hyp.ti_of_1222_F4 h1222 hdM with h1 | h1
-    · exact SteinbergBS.mem_normalizer_of_conjugate_eq h1
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
     · exfalso
       have h2 : V₁ ≤ V ⊓ CFSG.conjugate V d := le_inf hV₁.1 fun x hx => by
-        rw [SteinbergBS.mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact hV₁.1 ((Subgroup.mem_normalizer_iff.1 hdG₁ x).1 hx)
       rw [h1, le_bot_iff] at h2
       have h3 := hV₁.2.1
       rw [h2, Subgroup.card_bot] at h3
       norm_num at h3
 
-  have hA := lemma12_8_4_one_F4 h1222 h hV₁ (isHzOne_normalizer_F4 h12213 h hV₁)
+  have hA := lemma12_8_4_one_F4 h1222 h hV₁ (GH74.QTGen4.Leaves.isHzOne_normalizer_F4 h12213 h hV₁)
   have hK₁G₁ : K₁ ≤ Subgroup.normalizer (V₁ : Set G) := le_of_mem_cComp (show K₁ ∈ cComp _ from hK)
   have hK₁n := normalizer_le_of_lOne_le_F4 h1222 h37 h38 h hn hV₁ hLK hK
   have hO₂ : pCoreOf 2 K₁ ≤ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) :=
@@ -61,7 +61,7 @@ theorem centralizerMod_le_normalizer_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12
       (LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
   have hVQ : ∀ y ∈ pCoreOf 2 K₁, ∀ v ∈ V, y * v * y⁻¹ * v⁻¹ ∈ V₁ := by
     intro y hy v hv
-    have h1 := V₁.inv_mem (commutator_mem_of_mem_pCoreOf hA (le_conjClosure V _ hv) (hO₂ hy))
+    have h1 := V₁.inv_mem (almostSpecial_commutator_mem_of_mem_pCoreOf hA (le_conjClosure V _ hv) (hO₂ hy))
     rwa [show (v * y * v⁻¹ * y⁻¹)⁻¹ = y * v * y⁻¹ * v⁻¹ by group] at h1
 
   have hkey := commutator_mem_of_commutator_mem h hn4 hV₁ hdV hdG₁

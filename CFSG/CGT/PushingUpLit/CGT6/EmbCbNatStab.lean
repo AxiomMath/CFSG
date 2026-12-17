@@ -175,12 +175,6 @@ section Main
 
 variable {V : Type} [CommGroup V]
 
-private theorem cbs_incl_equiv {N : ℕ} (F : Finset (Fin N)) (s : ↥(altStabilizer N F)) :
-    altStabIncl F (altStabilizerEquiv F s) = (s : alternatingGroup (Fin N)) := by
-  unfold altStabilizerEquiv
-  simp only [MulEquiv.trans_apply]
-  exact MonoidHom.apply_ofInjective_symm (altStabIncl_injective F) _
-
 private theorem cbs_main {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) {X Z : Subgroup (MulAut V)}
     (θ : X ≃* alternatingGroup (Fin N)) (hnat : IsNatSectionWith (altAct N) θ (commV X) ⊥)
     (F : Finset (Fin N)) (hm3 : 3 ≤ N - F.card) (hZX : Z ≤ X)
@@ -204,7 +198,7 @@ private theorem cbs_main {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) {X Z : Subgroup 
         ((θZ z : alternatingGroup (Fin (N - F.card))) : Equiv.Perm (Fin (N - F.card)))) := by
     intro z
     have h1 := congrArg (fun g : alternatingGroup (Fin N) => (g : Equiv.Perm (Fin N)))
-      (cbs_incl_equiv F (θ' z))
+      (incl_equiv F (θ' z))
     simp only [altStabIncl_apply] at h1
     rw [← hθ' z]
     exact h1.symm
@@ -318,25 +312,25 @@ private theorem cbs_main {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) {X Z : Subgroup 
     rw [show ((σ' : alternatingGroup (Fin N)) : Equiv.Perm (Fin N)) = σ from rfl, hsing i]
     exact key _ _ _
   have hresmem : ∀ c : ↥(commV Z),
-      cbsRes F ((β (Subgroup.inclusion (commV_mono hZX) c) : ↥(G6.coreMod N)) : G6.PermMod N) ∈
+      cbsRes F ((β (Subgroup.inclusion (GroupTheory.commV_mono_g7m hZX) c) : ↥(G6.coreMod N)) : G6.PermMod N) ∈
         G6.coreMod (N - F.card) := by
     intro c
     obtain ⟨hcX, hcF⟩ := hS c.1 c.2
     exact cbsRes_mem F (β _).2 fun i hi => hcF i hi
   let f₀ : ↥(commV Z) →* G6.PermMod (N - F.card) :=
-    (cbsRes F).comp (((G6.coreMod N).subtype).comp (β.comp (Subgroup.inclusion (commV_mono hZX))))
+    (cbsRes F).comp (((G6.coreMod N).subtype).comp (β.comp (Subgroup.inclusion (GroupTheory.commV_mono_g7m hZX))))
   let βZ : ↥(commV Z) →* ↥(G6.coreMod (N - F.card)) := f₀.codRestrict _ hresmem
   have hinj : Function.Injective βZ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro c hc
     rw [MonoidHom.mem_ker] at hc
-    have h1 : cbsRes F ((β (Subgroup.inclusion (commV_mono hZX) c) : ↥(G6.coreMod N)) :
+    have h1 : cbsRes F ((β (Subgroup.inclusion (GroupTheory.commV_mono_g7m hZX) c) : ↥(G6.coreMod N)) :
         G6.PermMod N) = 1 := congrArg Subtype.val hc
     obtain ⟨hcX, hcF⟩ := hS c.1 c.2
-    have h2 : ((β (Subgroup.inclusion (commV_mono hZX) c) : ↥(G6.coreMod N)) : G6.PermMod N) = 1 :=
+    have h2 : ((β (Subgroup.inclusion (GroupTheory.commV_mono_g7m hZX) c) : ↥(G6.coreMod N)) : G6.PermMod N) = 1 :=
       cbs_eq_one_of_res F (fun i hi => hcF i hi) h1
-    have h3 : β (Subgroup.inclusion (commV_mono hZX) c) = 1 := Subtype.ext h2
-    have h4 : Subgroup.inclusion (commV_mono hZX) c = 1 := hβinj (h3.trans (map_one β).symm)
+    have h3 : β (Subgroup.inclusion (GroupTheory.commV_mono_g7m hZX) c) = 1 := Subtype.ext h2
+    have h4 : Subgroup.inclusion (GroupTheory.commV_mono_g7m hZX) c = 1 := hβinj (h3.trans (map_one β).symm)
     have h5 : (c : V) = 1 := congrArg Subtype.val h4
     rw [Subgroup.mem_bot]
     exact Subtype.ext h5
@@ -369,9 +363,9 @@ private theorem cbs_main {N : ℕ} (hN : Odd N) (hN5 : 5 ≤ N) {X Z : Subgroup 
     intro z c hc
     apply Subtype.ext
     have hzX : (z : MulAut V) ∈ X := hZX z.2
-    have hcX : (c : V) ∈ commV X := commV_mono hZX c.2
+    have hcX : (c : V) ∈ commV X := GroupTheory.commV_mono_g7m hZX c.2
     have h1 := hβe ⟨z.1, hzX⟩ ⟨c.1, hcX⟩ (hXinv _ hzX _ hcX)
-    show cbsRes F ((β ⟨(z : MulAut V) c, commV_mono hZX hc⟩ : ↥(G6.coreMod N)) : G6.PermMod N) =
+    show cbsRes F ((β ⟨(z : MulAut V) c, GroupTheory.commV_mono_g7m hZX hc⟩ : ↥(G6.coreMod N)) : G6.PermMod N) =
       G6.permAct (N - F.card) ((θZ z : alternatingGroup (Fin (N - F.card))) :
         Equiv.Perm (Fin (N - F.card))) (cbsRes F ((β ⟨c.1, hcX⟩ : ↥(G6.coreMod N)) : G6.PermMod N))
     rw [h1]

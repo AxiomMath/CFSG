@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordContrary
 public import CFSG.LocalAnalysis.StandardType.GGExcKGSFCoreAux
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6SplitEmbed
 import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TwE6Aux.Field
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,8 +43,8 @@ private theorem card_le_of_le_sylow_unique {p : ℕ} (hp : p.Prime) {G : Type} [
     exact (Nat.pow_le_pow_iff_right hp.one_lt).mp hbs_ge
   obtain ⟨X, Y, hXE, hYE, hXcard, hYcard, hXY⟩ :=
     GGSFCore.exists_two_subgroups (A := G) hE hr hs1 hsr
-  have hXel : IsElemAbelian p X := GGSFCore.isElemAbelian_of_le hE hXE
-  have hYel : IsElemAbelian p Y := GGSFCore.isElemAbelian_of_le hE hYE
+  have hXel : IsElemAbelian p X := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE hXE
+  have hYel : IsElemAbelian p Y := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE hYE
   have hXeq : X = Bs := huniq X (hXE.trans hEP) hXel (by rw [hXcard, hs])
   have hYeq : Y = Bs := huniq Y (hYE.trans hEP) hYel (by rw [hYcard, hs])
   exact hXY (hXeq.trans hYeq.symm)
@@ -56,7 +57,7 @@ private theorem card_le_card_of_sylow_unique {p : ℕ} (hp : p.Prime) {G : Type}
     {E : Subgroup G} (hEM : E ≤ M) (hE : IsElemAbelian p E) :
     Nat.card E ≤ Nat.card Bs := by
   have : Fact p.Prime := ⟨hp⟩
-  have hEp : IsPGroup p E := GGSFCore.isElemAbelian_isPGroup hE
+  have hEp : IsPGroup p E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   have hE'p : IsPGroup p (E.subgroupOf M) := hEp.comap_subtype (K := M)
   obtain ⟨S, hE'S⟩ := hE'p.exists_le_sylow
   obtain ⟨m, hm⟩ := MulAction.exists_smul_eq M P S
@@ -74,7 +75,7 @@ private theorem card_le_card_of_sylow_unique {p : ℕ} (hp : p.Prime) {G : Type}
     simpa [MulAut.smul_def, mul_assoc] using hyG
   have hbound := card_le_of_le_sylow_unique hp hBs hbs_ge huniq hEle
     (GGSFCore.isElemAbelian_map_conj hE (m : G)⁻¹)
-  rwa [GGSFCore.card_map_conj] at hbound
+  rwa [card_map_conj] at hbound
 
 private theorem card_le_card_bstar
     {G : Type} [Group G] [Finite G]

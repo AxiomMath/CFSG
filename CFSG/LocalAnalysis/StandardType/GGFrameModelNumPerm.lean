@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameModelNum
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,18 +31,6 @@ private noncomputable def frameAP_noncommFinset {d : ℕ} (a b : Fin d) :
   exact Finset.univ.filter
     (fun τ => τ.IsSwap ∧ Equiv.swap a b * τ ≠ τ * Equiv.swap a b)
 
-private lemma frameAP_swap_lt_inj {d : ℕ} {a b c e : Fin d} (hab : a < b) (hce : c < e)
-    (h : Equiv.swap a b = Equiv.swap c e) : a = c ∧ b = e := by
-  have h1 : Equiv.swap c e a = b := by rw [← h, Equiv.swap_apply_left]
-  rw [Equiv.swap_apply_def] at h1
-  split_ifs at h1 with hac hae
-  · exact ⟨hac, h1.symm⟩
-  · exfalso
-    have hlt₁ : a < c := by rwa [← h1] at hab
-    have hlt₂ : c < a := by rwa [← hae] at hce
-    exact lt_asymm hlt₁ hlt₂
-  · exact absurd h1 hab.ne
-
 private noncomputable def frameAP_equivP (d : ℕ) :
     frameAP_P d ≃ {σ : Equiv.Perm (Fin d) // σ.IsSwap} := by
   classical
@@ -50,7 +40,7 @@ private noncomputable def frameAP_equivP (d : ℕ) :
   · intro x y h
     have hswap : Equiv.swap x.1.1 x.1.2 = Equiv.swap y.1.1 y.1.2 :=
       congrArg Subtype.val h
-    obtain ⟨h1, h2⟩ := frameAP_swap_lt_inj x.2 y.2 hswap
+    obtain ⟨h1, h2⟩ := swap_eq_swap_of_lt x.2 y.2 hswap
     exact Subtype.ext (Prod.ext h1 h2)
   · intro σ
     obtain ⟨a, b, hab, hσ⟩ := σ.2
@@ -82,30 +72,18 @@ private lemma frameAP_card_transpositions (d : ℕ) :
   rw [← hcard, ← Fintype.card_congr (frameAP_equivP d)]
   exact frameAP_card_P d
 
-private lemma frameAP_swap_mul_swap_ne_comm {α : Type*} [DecidableEq α] {a b c : α}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    Equiv.swap a b * Equiv.swap a c ≠ Equiv.swap a c * Equiv.swap a b := by
-  intro h
-  have hc : b = a := by
-    have h' := congrFun (congrArg (fun f : Equiv.Perm α => (f : α → α)) h) c
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.swap_apply_right,
-      Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hac.symm hbc.symm,
-      Equiv.swap_apply_right] at h'
-    exact h'
-  exact hab hc.symm
-
 private lemma frameAP_swap_mul_swap_comm_of_ne {α : Type*} [Fintype α] [DecidableEq α]
     {a b c e : α} (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e) :
     Equiv.swap a b * Equiv.swap c e = Equiv.swap c e * Equiv.swap a b := by
   have hd : Equiv.Perm.Disjoint (Equiv.swap a b) (Equiv.swap c e) := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
     by_cases hab : a = b
     · subst b
       simp
     · by_cases hce : c = e
       · subst e
         simp
-      · rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hce]
+      · rw [Equiv.Perm.supportFinset_swap hab, Equiv.Perm.supportFinset_swap hce]
         simp [Finset.disjoint_left, hac, hae, hbc, hbe]
   exact (Equiv.Perm.Disjoint.commute hd).eq
 
@@ -136,9 +114,9 @@ private lemma frameAP_card_noncomm {d : ℕ} {a b : Fin d} (hab : a ≠ b) :
       exact ⟨Finset.mem_univ _, ⟨x.1, x.2, hne, rfl⟩, by
         rcases hx1' with hxa | hxb
         · rw [hxa]
-          exact frameAP_swap_mul_swap_ne_comm hab (Ne.symm hx2'.1) (Ne.symm hx2'.2)
+          exact swap_mul_swap_ne hab (Ne.symm hx2'.1) (Ne.symm hx2'.2)
         · rw [hxb]
-          have h := frameAP_swap_mul_swap_ne_comm (a := b) (b := a) (c := x.2)
+          have h := swap_mul_swap_ne (a := b) (b := a) (d := x.2)
             hab.symm (Ne.symm hx2'.2) (Ne.symm hx2'.1)
           simpa [Equiv.swap_comm b a] using h⟩
     · intro x hx y hy hxy
@@ -208,7 +186,7 @@ private lemma frameAP_card_noncomm {d : ℕ} {a b : Fin d} (hab : a ≠ b) :
 private lemma frameAP_edge_swap_share {d : ℕ} {a b c : Fin d} (hab : a ≠ b)
     (hac : a ≠ c) (hbc : b ≠ c) :
     frameAP_edge (Equiv.swap a b) (Equiv.swap a c) :=
-  ⟨⟨a, b, hab, rfl⟩, ⟨a, c, hac, rfl⟩, frameAP_swap_mul_swap_ne_comm hab hac hbc⟩
+  ⟨⟨a, b, hab, rfl⟩, ⟨a, c, hac, rfl⟩, swap_mul_swap_ne hab hac hbc⟩
 
 private lemma frameAP_root_path {d : ℕ} (hd : 3 ≤ d) {a b : Fin d} (hab : a ≠ b) :
     Relation.ReflTransGen (frameAP_edge (d := d)) (Equiv.swap a b)

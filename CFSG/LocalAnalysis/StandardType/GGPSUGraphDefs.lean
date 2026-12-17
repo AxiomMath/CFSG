@@ -114,3 +114,35 @@ structure PSUGraphSetting {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
       (d : K) • ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma psuKg3_comm_alg {n : ℕ} {K : Type} [Field K] {B : GL (Fin n) K}
+    (x : GL (Fin n) K)
+    (hxB : (x : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
+      (B : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K)) :
+    ∀ a ∈ psuAlg B, (x : Matrix (Fin n) (Fin n) K) * a =
+      a * (x : Matrix (Fin n) (Fin n) K) := by
+  intro a ha
+  refine Algebra.adjoin_induction (p := fun a _ =>
+    (x : Matrix (Fin n) (Fin n) K) * a = a * (x : Matrix (Fin n) (Fin n) K)) ?_ ?_ ?_ ?_ ha
+  · rintro y ⟨u, hu, rfl⟩
+    rw [Set.mem_singleton_iff] at hu
+    subst hu
+    exact hxB
+  · intro r
+    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      Matrix.one_mul]
+  · intro a b _ _ ha hb
+    rw [mul_add, add_mul, ha, hb]
+  · intro a b _ _ ha hb
+    calc (x : Matrix (Fin n) (Fin n) K) * (a * b)
+        = ((x : Matrix (Fin n) (Fin n) K) * a) * b := by rw [mul_assoc]
+      _ = (a * (x : Matrix (Fin n) (Fin n) K)) * b := by rw [ha]
+      _ = a * ((x : Matrix (Fin n) (Fin n) K) * b) := by rw [mul_assoc]
+      _ = a * (b * (x : Matrix (Fin n) (Fin n) K)) := by rw [hb]
+      _ = (a * b) * (x : Matrix (Fin n) (Fin n) K) := by rw [mul_assoc]
+
+end CFSG.StandardType

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53E
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53D
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -150,8 +154,8 @@ theorem false_of_za_inner (hD : Foote5AutData 𝕊 Lin)
       (h.zS s (mem_inf.mp hs).1)) inf_le_left
   have ht'2 : IsPGroup 2 (zpowers t') := by
     refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, pow_one, ht', orderOf_conj', h.t2]
-  obtain ⟨b₁, hb₁K, hb₁⟩ := exists_conj_le_of_isSylowOf hS₀' (zpowers_le.mpr ht'K) ht'2
+    rw [Nat.card_zpowers, pow_one, ht', ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.t2]
+  obtain ⟨b₁, hb₁K, hb₁⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS₀' (zpowers_le.mpr ht'K) ht'2
   set y₁ := b₁⁻¹ * t' * b₁ with hy₁
   have hy₁S₀ : y₁ ∈ S ⊓ centralizer ({w} : Set G) := hb₁ t' (mem_zpowers t')
   have hb₁N := h.centralizer_le_normalizer (mem_inf.mp hb₁K).2
@@ -161,7 +165,7 @@ theorem false_of_za_inner (hD : Foote5AutData 𝕊 Lin)
     rw [hy₁, actG_mul ε (mul_mem (inv_mem hb₁N) ht'N) hb₁N, actG_mul ε (inv_mem hb₁N) ht'N,
       actG_inv ε hb₁N, ← hc]
     refine ⟨(actG L ε b₁)⁻¹ c, ?_⟩
-    rw [← mulAut_mul_conj_mul_inv, inv_inv]
+    rw [← Fischer.mul_conj_mul_inv, inv_inv]
   have hy₁2 : y₁ * y₁ = 1 := by
     rw [hy₁, show b₁⁻¹ * t' * b₁ * (b₁⁻¹ * t' * b₁) = b₁⁻¹ * (a * (t * t) * a⁻¹) * b₁ by
       rw [ht']; group, ht22]; group

@@ -20,11 +20,6 @@ open scoped MatrixGroups
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
 omit [Finite K] [Fact p.Prime] [CharP K p] in
-theorem spForm_z (m n : K) : spForm m n * diagonal ![-1, -1, 1, 1] = spForm (-m) n := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [MF2L.spForm, Matrix.mul_diagonal]
-
-omit [Finite K] [Fact p.Prime] [CharP K p] in
 theorem z_spFormInv (m n : K) :
     diagonal ![-1, -1, 1, 1] * spFormInv m n = spFormInv (-m) n := by
   ext i j
@@ -111,7 +106,7 @@ theorem reflWit_std_U (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 �
   · exact absurd h hβz
   obtain ⟨c, hc⟩ := hσ.exists_norm_neg_one
   obtain ⟨t, ht0, hσt⟩ := exists_unitaryInvolution_eq_neg hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have ht : t - σ t ≠ 0 := by
     rw [hσt, sub_neg_eq_add, ← two_mul]
     exact mul_ne_zero h2 ht0

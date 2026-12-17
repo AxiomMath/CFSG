@@ -38,11 +38,11 @@ theorem lemma13618Four_of
   · rcases hE with hnat | ha5
     ·
       have hcharF : CharP F 2 :=
-        R3c.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hF4]; norm_num)
+        HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF4]; norm_num)
       have hsimp : IsSimpleGroup ↥(S.plus K) :=
-        @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo hF4.ge) e
+        @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 hF4.ge) e
       have h3 : 3 ∣ Nat.card ↥(S.plus K) := by
-        rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow (n := 2) (by rw [hF4]; norm_num)]
+        rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two (n := 2) (by rw [hF4]; norm_num)]
         norm_num
       have hNQ : K₀ ⊓ Subgroup.centralizer ((S.WK K : Subgroup G) : Set G) ≤ S.Tv := by
         rw [S.inf_centralizer_WK_eq (hK₀K.trans hKW) hK₀im hsimp h3 hn hlin]

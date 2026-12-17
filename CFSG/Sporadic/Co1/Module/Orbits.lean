@@ -11,7 +11,7 @@ public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 import CFSG.Perm.OrbitTree
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate10075Base
+import Certificates.Kernel.Co1M.O10075
 
 public section
 
@@ -19,9 +19,6 @@ namespace CFSG.Sporadic.Co1.Module
 
 open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native CFSG.Perm.Native Matrix
-
-theorem orbitCheck_v₂ : orbitCheck 2 98280 [4096, 1] = true :=
-  Certificates.certificate10075.1
 
 theorem orbitCheck_v₃ : orbitCheck 4096 8386560 [1] = true :=
   Certificates.certificate10075.2.1
@@ -32,7 +29,7 @@ theorem orbitCheck_v₄ : orbitCheck 1 8292375 [] = true :=
 theorem orbit_ncard_v₂ :
     (MulAction.orbit Jmat v₂).ncard = 98280 := by
   rw [← toVecD_v₂]
-  exact ncard_orbit_of_check orbitCheck_v₂
+  exact ncard_orbit_of_check CertificateChecks.KernelCo1M.orbitCheck_v₂_k
 
 theorem orbit_ncard_v₃ :
     (MulAction.orbit Jmat v₃).ncard = 8386560 := by
@@ -47,12 +44,12 @@ theorem orbit_ncard_v₄ :
 theorem v₃_not_mem_orbit_v₂ :
     v₃ ∉ MulAction.orbit Jmat v₂ := by
   rw [← toVecD_v₂, ← toVecD_v₃]
-  exact not_mem_orbit_of_check orbitCheck_v₂ (by simp) (by norm_num)
+  exact not_mem_orbit_of_check CertificateChecks.KernelCo1M.orbitCheck_v₂_k (by simp) (by norm_num)
 
 theorem v₄_not_mem_orbit_v₂ :
     v₄ ∉ MulAction.orbit Jmat v₂ := by
   rw [← toVecD_v₂, ← toVecD_v₄]
-  exact not_mem_orbit_of_check orbitCheck_v₂ (by simp) (by norm_num)
+  exact not_mem_orbit_of_check CertificateChecks.KernelCo1M.orbitCheck_v₂_k (by simp) (by norm_num)
 
 theorem v₄_not_mem_orbit_v₃ :
     v₄ ∉ MulAction.orbit Jmat v₃ := by

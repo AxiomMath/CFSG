@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBauma
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellUtil
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSeed
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,14 +84,6 @@ end BaumannIn
 section Sup
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem mem_normalizer_sup' {A B : Subgroup G} {y : G}
-    (hA : y ∈ Subgroup.normalizer (A : Set G)) (hB : y ∈ Subgroup.normalizer (B : Set G)) :
-    y ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_le_cj
-  rw [cj_sup]
-  exact sup_le_sup (fun x hx => mem_cj.mpr ((Subgroup.mem_normalizer_iff.mp hA x).mp hx))
-    (fun x hx => mem_cj.mpr ((Subgroup.mem_normalizer_iff.mp hB x).mp hx))
 
 end Sup
 
@@ -189,13 +186,13 @@ theorem Baumann_central_splitting_and_Sylow_transfer
   have hWEQ : Wg ≤ elemCenterIn p Q := sup_le hER' hVEQ
   have hWe : IsElementaryAbelian p Wg := isElementaryAbelian_of_le hWEQ hEQe
   have hWR : Wg ≤ R := sup_le hER hVR
-  have hcommW : ∀ a ∈ Wg, ∀ b ∈ Wg, a * b = b * a := (isElementaryAbelian_iff.mp hWe).1
+  have hcommW : ∀ a ∈ Wg, ∀ b ∈ Wg, a * b = b * a := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hWe).1
   have hVW : V ≤ Wg := le_sup_right
   have hEW : E ≤ Wg := le_sup_left
   have hIW : ∀ x ∈ I, x ∈ Subgroup.normalizer (Wg : Set G) := by
     intro x hx
     rw [hWg, sup_comm]
-    refine mem_normalizer_sup_of_commutator (mem_normalizer_of_normal V x) (fun w hw => ?_)
+    refine mem_normalizer_sup_of_commutator (A10.mem_normalizer_of_normal V x) (fun w hw => ?_)
     have h1 := hEI w (hER' hw) x hx
     have : x * w * x⁻¹ * w⁻¹ = ⁅w, x⁆⁻¹ := by simp only [commutatorElement_def]; group
     rw [this]
@@ -204,7 +201,7 @@ theorem Baumann_central_splitting_and_Sylow_transfer
     intro r hr
     have hEn : r ∈ Subgroup.normalizer (E : Set G) := by
       rw [hE]; exact le_normalizer_elemCenterIn p R hr
-    exact mem_normalizer_sup' hEn (mem_normalizer_of_normal V r)
+    exact conj_sup_mem hEn (A10.mem_normalizer_of_normal V r)
   have hWn : Wg.Normal := by
     apply Subgroup.normalizer_eq_top_iff.mp
     rw [eq_top_iff, ← hIR]
@@ -291,7 +288,7 @@ theorem Baumann_central_splitting_and_Sylow_transfer
   have hUE : U ≤ E := by
     intro u hu
     have huR : u ∈ R := hWR hu.1
-    have hup : u ^ p = 1 := (isElementaryAbelian_iff.mp hWe).2 u hu.1
+    have hup : u ^ p = 1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hWe).2 u hu.1
     have hu' : u ∈ Wg ⊓ Subgroup.centralizer ((⨆ i, X i : Subgroup G) : Set G) := by
       rw [← hWL]; exact hu
     rw [← hI] at hu'
@@ -310,7 +307,7 @@ theorem Baumann_central_splitting_and_Sylow_transfer
       refine ⟨?_, hvV⟩
       rw [hE]
       exact mem_elemCenterIn_iff_centralizer.mpr ⟨hVR hvV,
-        (isElementaryAbelian_iff.mp hV).2 v hvV,
+        (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).2 v hvV,
         fun j hj => Subgroup.mem_centralizer_iff.mp hvJ j (hJdef ▸ hj)⟩
   have hE2 : E = (E ⊓ Subgroup.centralizer (L : Set G)) ⊔ (V ⊓ Subgroup.centralizer (J : Set G)) := by
     apply le_antisymm
@@ -374,7 +371,7 @@ theorem Baumann_central_splitting_and_Sylow_transfer
     apply Subgroup.normalizer_eq_top_iff.mp
     rw [eq_top_iff, ← hLR]
     exact sup_le (fun l hl => Subgroup.le_normalizer (Subgroup.mem_sup_left hl))
-      (fun r hr => mem_normalizer_sup' (mem_normalizer_of_normal L r) (hRS r hr))
+      (fun r hr => conj_sup_mem (A10.mem_normalizer_of_normal L r) (hRS r hr))
   have h3a : IsSylowIn p (S ⊓ Subgroup.centralizer (V : Set G))
       ((L ⊔ S) ⊓ Subgroup.centralizer (V : Set G)) := by
     have hN : ((((L ⊔ S) ⊓ Subgroup.centralizer (V : Set G)) :
@@ -430,7 +427,7 @@ theorem Baumann_central_splitting_and_Sylow_transfer
   have hpos2 : Nat.card (((L ⊔ S) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G)) ≠ 0 :=
     Nat.card_pos.ne'
   refine isSylowIn_of_card_eq le_sup_right ?_
-  rw [c2, s1, s2, c1, Nat.factorization_mul hpos1 hpos2, Finsupp.add_apply, pow_add]
+  rw [c2, s1, s2, c1, Nat.factorization_mul hpos1 hpos2, add_apply, pow_add]
 
 end Main
 

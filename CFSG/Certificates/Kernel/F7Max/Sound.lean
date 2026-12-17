@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -14,8 +15,6 @@ open CFSG.KC.Misc
 
 instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
 @[expose] def matC (c : ℕ) : Matrix (Fin 2) (Fin 2) (ZMod 7) :=
   !![((c : ℕ) : ZMod 7), ((c / 7 : ℕ) : ZMod 7); ((c / 49 : ℕ) : ZMod 7), ((c / 343 : ℕ) : ZMod 7)]
 
@@ -24,7 +23,7 @@ theorem mulC_eq (x y : ℕ) : mulC x y =
       7 * ((x % 7 * (y / 7 % 7) + x / 7 % 7 * (y / 343 % 7)) % 7 +
         7 * ((x / 49 % 7 * (y % 7) + x / 343 % 7 * (y / 49 % 7)) % 7 +
           7 * ((x / 49 % 7 * (y / 7 % 7) + x / 343 % 7 * (y / 343 % 7)) % 7))) := by
-  simp only [mulC, letN_eq]
+  simp only [mulC, KS.PK.letN_val]
   rfl
 
 theorem matC_digits {r0 r1 r2 r3 : ℕ} (h0 : r0 < 7) (h1 : r1 < 7) (h2 : r2 < 7) :
@@ -118,10 +117,6 @@ theorem bitB_eq (M x : ℕ) : bitB M x = M.testBit x := by
   · simp only [ite_true]
     exact Nat.blt_eq.mpr (Nat.two_pow_pos x)
 
-theorem testBit_or_shl (m y c : ℕ) :
-    (m ||| 1 <<< y).testBit c = (m.testBit c || decide (y = c)) := by
-  rw [Nat.testBit_lor, Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
-
 theorem testBit_maskUpTo (k c : ℕ) : (maskUpTo k).testBit c = true ↔ c < k ∧ detNZ c = true := by
   induction k with
   | zero => simp [maskUpTo]
@@ -130,7 +125,7 @@ theorem testBit_maskUpTo (k c : ℕ) : (maskUpTo k).testBit c = true ↔ c < k �
         Bool.rec (motive := fun _ => ℕ) m (m ||| 1 <<< k) (detNZ k) := rfl
     have e : maskUpTo (k + 1) = Bool.rec (motive := fun _ => ℕ) (maskUpTo k)
         (maskUpTo k ||| 1 <<< k) (detNZ k) := by
-      rw [e0, letN_eq]
+      rw [e0, KS.PK.letN_val]
     rw [e]
     cases hk : detNZ k
     · rw [ih]
@@ -145,7 +140,7 @@ theorem testBit_maskUpTo (k c : ℕ) : (maskUpTo k).testBit c = true ↔ c < k �
           rw [hk] at h2
           exact absurd h2 (by decide)
     · change (maskUpTo k ||| 1 <<< k).testBit c = true ↔ _
-      rw [testBit_or_shl, Bool.or_eq_true, ih, decide_eq_true_eq]
+      rw [testBit_or_one_shiftLeft, Bool.or_eq_true, ih, decide_eq_true_eq]
       constructor
       · rintro (⟨h1, h2⟩ | rfl)
         · exact ⟨by omega, h2⟩
@@ -171,7 +166,7 @@ theorem inv_single {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {r : �
 theorem inv_or_shl {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {m y : ℕ}
     (hm : Inv S m) (hy : detNZ y = true ∧ eltC y ∈ S) : Inv S (m ||| 1 <<< y) := by
   intro c hc
-  rw [testBit_or_shl, Bool.or_eq_true, decide_eq_true_eq] at hc
+  rw [testBit_or_one_shiftLeft, Bool.or_eq_true, decide_eq_true_eq] at hc
   rcases hc with hc | rfl
   · exact hm c hc
   · exact hy
@@ -187,7 +182,7 @@ theorem passRUpTo_inv {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {g 
         Bool.rec (motive := fun _ => ℕ) m (m ||| 1 <<< mulC k g) (bitB m k) := rfl
     have e : passRUpTo g M (k + 1) = Bool.rec (motive := fun _ => ℕ) (passRUpTo g M k)
         (passRUpTo g M k ||| 1 <<< mulC k g) (bitB (passRUpTo g M k) k) := by
-      rw [e0, letN_eq]
+      rw [e0, KS.PK.letN_val]
     rw [e]
     cases hb : bitB (passRUpTo g M k) k
     · exact ih
@@ -206,7 +201,7 @@ theorem passLUpTo_inv {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {g 
         Bool.rec (motive := fun _ => ℕ) m (m ||| 1 <<< mulC g k) (bitB m k) := rfl
     have e : passLUpTo g M (k + 1) = Bool.rec (motive := fun _ => ℕ) (passLUpTo g M k)
         (passLUpTo g M k ||| 1 <<< mulC g k) (bitB (passLUpTo g M k) k) := by
-      rw [e0, letN_eq]
+      rw [e0, KS.PK.letN_val]
     rw [e]
     cases hb : bitB (passLUpTo g M k) k
     · exact ih
@@ -224,7 +219,7 @@ theorem roundsR_inv {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {gs :
       intro m hm
       have e0 : passesR (g :: gs) m = letN (passR g m) (passesR gs) := rfl
       have e : passesR (g :: gs) m = passesR gs (passR g m) := by
-        rw [e0, letN_eq]
+        rw [e0, KS.PK.letN_val]
       rw [e]
       obtain ⟨hg, hgS⟩ := hgs g (List.mem_cons_self ..)
       exact ih (fun g' hg' => hgs g' (List.mem_cons_of_mem _ hg')) _
@@ -235,7 +230,7 @@ theorem roundsR_inv {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {gs :
   | succ k ih =>
     have e0 : roundsR gs (k + 1) M = letN (roundsR gs k M) (passesR gs) := rfl
     have e : roundsR gs (k + 1) M = passesR gs (roundsR gs k M) := by
-      rw [e0, letN_eq]
+      rw [e0, KS.PK.letN_val]
     rw [e]
     exact hp _ ih
 
@@ -249,7 +244,7 @@ theorem roundsLR_inv {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {gs 
       intro m hm
       have e0 : passesLR (g :: gs) m = letN (passL g (passR g m)) (passesLR gs) := rfl
       have e : passesLR (g :: gs) m = passesLR gs (passL g (passR g m)) := by
-        rw [e0, letN_eq]
+        rw [e0, KS.PK.letN_val]
       rw [e]
       obtain ⟨hg, hR, hL⟩ := hgs g (List.mem_cons_self ..)
       exact ih (fun g' hg' => hgs g' (List.mem_cons_of_mem _ hg')) _
@@ -260,7 +255,7 @@ theorem roundsLR_inv {S : Set (Matrix.GeneralLinearGroup (Fin 2) (ZMod 7))} {gs 
   | succ k ih =>
     have e0 : roundsLR gs (k + 1) M = letN (roundsLR gs k M) (passesLR gs) := rfl
     have e : roundsLR gs (k + 1) M = passesLR gs (roundsLR gs k M) := by
-      rw [e0, letN_eq]
+      rw [e0, KS.PK.letN_val]
     rw [e]
     exact hp _ ih
 
@@ -371,7 +366,7 @@ theorem maximal_of_checks (hc : coverOK = true) (h1 : genOK 399 = true) (h2 : ge
   by_cases hHU : H ≤ U0
   · exact Or.inl (le_antisymm hHU hU)
   right
-  obtain ⟨g, hgH, hgU⟩ := IsConcreteLE.not_le_iff_exists.mp hHU
+  obtain ⟨g, hgH, hgU⟩ := not_le_iff_exists_mem_notMem.mp hHU
   obtain ⟨c, hc', hd, rfl⟩ := exists_code g
   rcases cover_cases hc hc' hd with hb | hb | hb | hb
   · exact absurd (muK_inv c hb).2 hgU

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7ResCentU
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassVBruhat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,12 +47,6 @@ theorem vLevel_nsmul' (a : ℕ) (β : Fin Tag.E7.rank → ℤ) : vLevel (a • �
 
 theorem level_of_mem_vL1 {β : Fin Tag.E7.rank → ℤ} (hβ : β ∈ vL1) : vLevel β = 1 :=
   (vL1_check.2.2 β hβ).2.2
-
-theorem conj_comm_aux {G : Type*} [Group G] {q g w : G} (h : g * q = q * g) :
-    q * (g * w * g⁻¹) * q⁻¹ = g * (q * w * q⁻¹) * g⁻¹ := by
-  calc q * (g * w * g⁻¹) * q⁻¹ = (q * g) * w * (q * g)⁻¹ := by group
-    _ = (g * q) * w * (g * q)⁻¹ := by rw [h]
-    _ = g * (q * w * q⁻¹) * g⁻¹ := by group
 
 section Roots
 
@@ -280,7 +275,7 @@ theorem vKillA [CharP K 2] {α : Fin Tag.E7.rank → ℤ} {c c₂ : (Fin Tag.E7.
         g * pinnedX .E7 K δ 1 * g⁻¹ * (pinnedX .E7 K δ 1)⁻¹ * pinnedX .E7 K δ 1 := by group
       _ = pinnedX .E7 K (α + δ) 1 * pinnedX .E7 K δ 1 := by rw [hc]
       _ = pinnedX .E7 K δ 1 * pinnedX .E7 K (α + δ) 1 := hcm.eq.symm
-  have e := conj_comm_aux (w := rootProd .E7 K vPsi (Pi.single δ 1)) hq
+  have e := conj_t_conj_of_commute (w := rootProd .E7 K vPsi (Pi.single δ 1)) hq
   rw [hg, conj_normalForm_rootProd_vPsi, conj_rootProd_vPsi hα hα0.ge] at e
   have e' : q * (rootProd .E7 K vPsi (Pi.single δ 1) * rootProd .E7 K vPsi (Pi.single (α + δ) 1)) *
       q⁻¹ = rootProd .E7 K vPsi (vFold K vL1 c (Pi.single δ 1) +
@@ -313,7 +308,7 @@ theorem vKillB [CharP K 2] {α : Fin Tag.E7.rank → ℤ} {c c₂ : (Fin Tag.E7.
       rootProd .E7 K vPsi (Pi.single δ 1) := by
     rw [E6Pilot.rootProd_single vPsi_nodup hδ, (commute_pinnedX_of_commuteB hαδ 1 1).eq,
       mul_inv_cancel_right]
-  have e := conj_comm_aux (w := rootProd .E7 K vPsi (Pi.single δ 1)) hq
+  have e := conj_t_conj_of_commute (w := rootProd .E7 K vPsi (Pi.single δ 1)) hq
   rw [hg, conj_normalForm_rootProd_vPsi, conj_rootProd_vPsi hα hα0.ge] at e
   have hρv := E6Pilot.rootProd_injective vPsi_nodup (fun _ h => pos_of_mem_vPsi h) e ρ hρ
   have hnd := vL1_check.1

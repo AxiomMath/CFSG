@@ -11,17 +11,6 @@ open QuadraticMap CliffordAlgebra CFSG.ClassicalInvolution.ModelFacts MulChar
 variable {F : Type} [Field F] [Invertible (2 : F)] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V}
 
-theorem isSquare_mul_of_not_isSquare {K : Type} [Field K] [Fintype K] [DecidableEq K] {a b : K}
-    (ha : ¬IsSquare a) (hb : ¬IsSquare b) : IsSquare (a * b) := by
-  have ha0 : a ≠ 0 := fun h => ha ⟨0, by rw [h]; ring⟩
-  have hb0 : b ≠ 0 := fun h => hb ⟨0, by rw [h]; ring⟩
-  have h1 : quadraticChar K a = -1 := quadraticChar_neg_one_iff_not_isSquare.2 ha
-  have h2 : quadraticChar K b = -1 := quadraticChar_neg_one_iff_not_isSquare.2 hb
-  have : quadraticChar K (a * b) = 1 := by
-    rw [map_mul, h1, h2]
-    norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0)).1 this
-
 omit [FiniteDimensional F V] in
 theorem nondegenerate_restrict_of_forall (P : Submodule F V)
     (h : ∀ x ∈ P, (∀ y ∈ P, polar Q x y = 0) → x = 0) : (Q.restrict P).Nondegenerate := by

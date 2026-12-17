@@ -53,7 +53,7 @@ theorem card_dS_inf_V_of_four (h4 : Nat.card ↥(u0 T V) = 4) {s : G}
     have hxV : x ∈ Subgroup.normalizer (V : Set G) :=
       C.hF.L₁T_normalizes_Vp (Subgroup.mem_sup_left hxL1)
     have hD' : dS T V (x * s * x⁻¹) = V := by
-      rw [← C.conj_dS_eq hxH hs hsQ hs' hs'Q, hD, conjSub_eq_self_iff.mpr hxV]
+      rw [← C.conj_dS_eq hxH hs hsQ hs' hs'Q, hD, ASVolI.burnsideF437_conjSub_eq_iff.mpr hxV]
     have heq := C.dS_sup_eq hs hsQ hs' hs'Q (hxs s hs hsQ)
     rw [hD, hD', sup_idem] at heq
     have hc := C.card_sup_u0
@@ -104,7 +104,7 @@ theorem mem_union_of_four (h4 : Nat.card ↥(u0 T V) = 4) {f : G} (hf : f ∈ V 
   have hU0U : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
   have hV1U0 := fsuV1_le_u0 C.hyp C.hMod
   have hV1V : fsuV1 T V ≤ V := inf_le_left
-  obtain ⟨v, hv, u₀, hu₀, rfl⟩ := mem_sup_of_comm C.hUc hVU hU0U hf
+  obtain ⟨v, hv, u₀, hu₀, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc hVU hU0U hf
   by_cases hvV1 : v ∈ fsuV1 T V
   · exact Or.inl (mul_mem (hV1U0 hvV1) hu₀)
   right
@@ -135,7 +135,7 @@ theorem mem_union_of_four (h4 : Nat.card ↥(u0 T V) = 4) {f : G} (hf : f ∈ V 
     have hw' : w ∈ dS T V s ⊔ u0 T V := by
       rw [C.dS_sup_u0 hs hsQ]
       exact Subgroup.mem_sup_left hw
-    obtain ⟨d, hd, t, ht, hdt⟩ := mem_sup_of_comm C.hUc (C.dS_le_U hs) hU0U hw'
+    obtain ⟨d, hd, t, ht, hdt⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc (C.dS_le_U hs) hU0U hw'
     exact ⟨t⁻¹, inv_mem ht, by rw [hdt]; group; exact hd⟩
   have hfin : ∀ {s : G}, s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) → s ∉ pCoreOf 2 (hz T V) →
       ∀ {t : G}, v * t ∈ dS T V s → t⁻¹ * u₀ ∈ fsuV1 T V →

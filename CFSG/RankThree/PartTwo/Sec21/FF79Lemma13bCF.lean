@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13bSyl
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,7 +73,6 @@ theorem exists_crd [Finite G] {B : Subgroup G} {ω : Fin 3 → G} (hB : IsElemAb
   · simp only [hω j, dite_true]
     have : Additive.ofMul (⟨ω j, hω j⟩ : ↥B) = bs j := by simp [bs, v]
     rw [this, Module.Basis.repr_self, Finsupp.single_apply]
-    simp [eq_comm]
   · have h' : bs.repr (Additive.ofMul ⟨x, hx⟩) = bs.repr (Additive.ofMul ⟨y, hy⟩) := by
       ext i
       simpa [hx, hy] using h i
@@ -127,9 +127,6 @@ theorem rel_unique (c : Crd B ω) (hω : ∀ i, ω i ∈ B) {n : G} {i j k : Fin
   · rw [h, h1] at h0; exact zero_ne_one h0
   · rw [h, c.co_inv j (hω k), h1] at h0; exact absurd h0 (by decide)
 
-theorem conj_mem' {n x : G} (hn : n ∈ Nor B) (hx : x ∈ B) : n * x * n⁻¹ ∈ B :=
-  ((Subgroup.mem_set_normalizer_iff.mp hn) x).mp hx
-
 structure Mono (B : Subgroup G) (ω : Fin 3 → G) where
   crd : Crd B ω
   mem : ∀ i, ω i ∈ B
@@ -182,12 +179,6 @@ theorem eq_of_sylowOf [Finite G] {H P Q : Subgroup G} (hP : IsSylowOf 3 P H) (hP
     rwa [Subgroup.card_map_of_injective (MulAut.conj k).injective] at this
   exact Subgroup.eq_of_le_of_card_ge hPQ hcard
 
-theorem isPGroup_zpowers {n : G} {k : ℕ} (hk : n ^ (3 ^ k) = 1) :
-    IsPGroup 3 (Subgroup.zpowers n) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
-
 theorem sq_fix {n : G} {i : Fin 3} (h : Rel ω n i i) : n * n * ω i * (n * n)⁻¹ = ω i := by
   have e : n * n * ω i * (n * n)⁻¹ = n * (n * ω i * n⁻¹) * n⁻¹ := by group
   rcases h with h | h
@@ -226,7 +217,7 @@ theorem mem_of_cen [Finite G] {b : G} (hb : b ∈ B) (hB : IsSylowOf 3 B (Cen b)
     (hk : n ^ (3 ^ k) = 1) : n ∈ B := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hnN : n ∈ Nor B := by
-    refine mem_nor_of_forall (fun y hy => ?_)
+    refine StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => ?_)
     have := (Subgroup.mem_centralizer_iff.mp hn) y hy
     rwa [← this, mul_inv_cancel_right]
   have hnb : n ∈ Cen b := by
@@ -243,7 +234,7 @@ theorem mem_of_cen [Finite G] {b : G} (hb : b ∈ B) (hB : IsSylowOf 3 B (Cen b)
     subst hh
     exact hcomm h hb z hz
   have hTp : IsPGroup 3 (Subgroup.zpowers n ⊔ B : Subgroup G) :=
-    (isPGroup_zpowers hk).to_sup_of_normal_right' hB.2.1 (Subgroup.zpowers_le.mpr hnN)
+    (a6vi_isPGroup_zpowers hk).to_sup_of_normal_right' hB.2.1 (Subgroup.zpowers_le.mpr hnN)
   have hTle : Subgroup.zpowers n ⊔ B ≤ Cen b := sup_le (Subgroup.zpowers_le.mpr hnb) hBle
   have heq := eq_of_sylowOf hB le_sup_right hTle hTp
   rw [heq]
@@ -297,13 +288,13 @@ theorem co_conj (M : Mono B ω) {n : G} (hn : n ∈ Nor B) (σ : Equiv.Perm (Fin
     have hx' : x ∈ B := M.cl ▸ hx
     have hy' : y ∈ B := M.cl ▸ hy
     have e : n * (x * y) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) := by group
-    rw [e, M.crd.co_mul _ _ (conj_mem' hn hx') _ (conj_mem' hn hy'), ihx hx' k, ihy hy' k,
+    rw [e, M.crd.co_mul _ _ (L13b.conj_mem_of_nor hn hx') _ (L13b.conj_mem_of_nor hn hy'), ihx hx' k, ihy hy' k,
       M.crd.co_mul _ _ hx' _ hy', mul_add]
   | inv x hx ih =>
     intro hxi k
     have hx' : x ∈ B := M.cl ▸ hx
     have e : n * x⁻¹ * n⁻¹ = (n * x * n⁻¹)⁻¹ := by group
-    rw [e, M.crd.co_inv _ (conj_mem' hn hx'), ih hx' k, M.crd.co_inv _ hx']
+    rw [e, M.crd.co_inv _ (L13b.conj_mem_of_nor hn hx'), ih hx' k, M.crd.co_inv _ hx']
     exact (by decide : ∀ a b : ZMod 3, -(a * b) = a * -b) _ _
 
 theorem card_inf_le (M : Mono B ω) {A : Subgroup G} {a : G} (haA : a ∈ A) (haN : a ∈ Nor B)
@@ -342,7 +333,7 @@ theorem cfAbelian_eq [Finite G] (M : Mono B ω) {b : G} (hb : b ∈ B) (hB : IsS
   by_cases hAB : A ≤ B
   · exact Subgroup.eq_of_le_of_card_ge hAB (by rw [M.card]; exact hcard)
   exfalso
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.mp hAB
+  obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.mp hAB
   let φ : A →* Equiv.Perm (Fin 3) := (rho M).comp (Subgroup.inclusion hAN)
   have hpow : ∀ x : A, ∃ k : ℕ, (x : G) ^ (3 ^ k) = 1 := fun x => by
     obtain ⟨k, hk⟩ := hAp x

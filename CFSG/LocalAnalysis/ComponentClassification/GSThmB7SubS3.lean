@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S3g
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypB2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58ReChoice
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S3f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -108,14 +109,14 @@ theorem exists_B2_of_eq_sub
   have hP8 : 8 ≤ Nat.card k.toHyp52.P := Sub71Aux.eight_le_card_P_sub hB7 hc k hkP.ge hkT hkT2
   have hkJL : Blueprint.LieModel (↥k.J ⧸ pPrimeCore 2 ↥k.J) .PSL 2 p f := by
     obtain ⟨eJ⟩ := hOJ hZJ'
-    exact LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hJL'
+    exact Blueprint.LieModel.of_mulEquiv eJ.symm hJL'
   obtain ⟨hF, hsimple, -, -, -⟩ := k.generalizedFitting_simple
   have : (generalizedFitting (h'.subQuot y)).Normal :=
     LocalCores.generalized_fitting_characteristic.2
   have hJF : k.J ≤ generalizedFitting (h'.subQuot y) := by
     rw [hF]
     refine le_iSup₂_of_le (1 : h'.subQuot y) (one_mem _) fun w hw => ?_
-    rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
+    rw [SolAltLit.mem_conjugate_iff_conj, one_mul, inv_one, mul_one]
     exact hw
   have hR2 : IsPGroup 2 k.toHyp52.P := k.toHyp52.isPGroup_S.to_le inf_le_left
   have hRle : k.toHyp52.P ≤ centralizer ({k.a} : Set (h'.subQuot y)) ⊓ coreActionKernel k.J :=
@@ -150,7 +151,7 @@ theorem exists_B2_of_eq_sub
     intro w hw hww hw1
     have h1 := mem_zpowers_half_of_sq_eq_one h2pp hw (by rw [pow_two]; exact hww)
     rw [hpa] at h1
-    rcases Seven.eq_one_or_of_mem_zpowers k.orderOf_a h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_two k.orderOf_a h1 with h2 | h2
     · exact absurd h2 hw1
     · exact h2
   have htp : t ∉ zpowers pp := by
@@ -174,7 +175,7 @@ theorem exists_B2_of_eq_sub
     h4 hnab hSp (fun s hs w hw => k.toHyp52.conj_mem_P hs hw) htP htp hbP hbp
   have hkQb : k.toHyp52.Q = k.S ⊓ centralizer ({b} : Set (h'.subQuot y)) := by
     show k.S ⊓ normalizer (k.B : Set (h'.subQuot y)) = _
-    rw [hBb, UnbalancedCorr.normalizer_zpowers_eq_centralizer hb]
+    rw [hBb, normalizer_zpowers_eq hb]
   rw [hkP] at htP
   obtain ⟨g, hgH, hgP, hgt, hg1, hg2⟩ := exists_lift_sub htP htt ht1
   set B₂ := B2 h' y g with hB₂

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.KDAmbSolv
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.U42
 public import CFSG.LocalAnalysis.GLTheoremA.PCompNoncomm
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +40,7 @@ theorem i1429InnerRest_holds : I1429InnerRest := by
   have hnc : ∃ a b : Q ⧸ Subgroup.center Q, a * b ≠ b * a :=
     exists_mul_ne_mul_of_glaPComponent Nat.prime_three hI'
   have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  have hZ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := chev_center_eq_bot_of_simple_nonabelian hnc
+  have hZ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hq3 : q ^ 3 ∈ Subgroup.center Q := by
     have h' : MulAut.conj (q ^ 3) = 1 := by rw [map_pow, h3]
     rw [Subgroup.mem_center_iff]

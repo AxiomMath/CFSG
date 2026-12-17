@@ -10,7 +10,6 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -43,7 +42,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Bridge
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.RonanE111Defs
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -60,6 +58,9 @@ import CFSG.RankThree.PartOne.S11d.OutUnitary
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -123,11 +124,6 @@ theorem isEG_eight_two [Finite G] {H₁ H₂ T A Γ K : Subgroup G} {i : ℕ} (h
   rw [hTK] at hSK
   exact ⟨hKH₂.trans hH, (h2.trans h3).trans (tauOf_le K (T ⊓ K) A), hSK, hrest⟩
 
-private theorem subgroupOf_le_subgroupOf_iff_print {X Y H : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
-    X.subgroupOf H ≤ Y.subgroupOf H ↔ X ≤ Y := by
-  rw [← Subgroup.map_le_map_iff_of_injective H.subtype_injective,
-    Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
-
 private theorem map_subgroupOf_subgroupOfEquivOfLe_print {K H : Subgroup G} (hK : K ≤ H)
     (B : Subgroup G) :
     ((B.subgroupOf H).subgroupOf (K.subgroupOf H)).map
@@ -136,10 +132,6 @@ private theorem map_subgroupOf_subgroupOfEquivOfLe_print {K H : Subgroup G} (hK 
   rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
     Subgroup.mem_subgroupOf]
   exact Iff.rfl
-
-private theorem subgroupOf_map_subtype_eq_print (H : Subgroup G) (X' : Subgroup ↥H) :
-    (X'.map H.subtype).subgroupOf H = X' :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective X'
 
 theorem isEG_subgroupOf [Finite G] {i : ℕ} {H T A Γ K : Subgroup G} (hT : T ≤ H) (hA : A ≤ H)
     (hK : K ≤ H) :
@@ -162,9 +154,9 @@ theorem isEG_map_subtype [Finite G] {i : ℕ} (H : Subgroup G) {T' A' Γ' K' : S
     IsEG i H (T'.map H.subtype) (A'.map H.subtype) (Γ'.map H.subtype) (K'.map H.subtype) ↔
       IsEG i ⊤ T' A' Γ' K' := by
   rw [isEG_subgroupOf (Subgroup.map_subtype_le T') (Subgroup.map_subtype_le A')
-    (Subgroup.map_subtype_le K'), subgroupOf_map_subtype_eq_print,
-    subgroupOf_map_subtype_eq_print, subgroupOf_map_subtype_eq_print,
-    subgroupOf_map_subtype_eq_print]
+    (Subgroup.map_subtype_le K'), TS16RYPG_subgroupOf_map,
+    TS16RYPG_subgroupOf_map, TS16RYPG_subgroupOf_map,
+    TS16RYPG_subgroupOf_map]
 
 theorem eTwoPrint_of_surjective {Q Q' : Type} [Group Q] [Group Q'] [Finite Q] [Finite Q']
     (φ : Q →* Q') (hφ : Function.Surjective φ)
@@ -198,7 +190,7 @@ theorem eTwoPrint_of_surjective {Q Q' : Type} [Group Q] [Group Q'] [Finite Q] [F
     refine and_congr ((CFSG.LocalCores.component_isomorphism ψ).1 L) (and_congr ?_ ?_)
     · have hb := map_biSup_conjSub ψ (Ta.map (QuotientGroup.mk' (CFSG.solvableRadical Q))) L
       unfold conjSub at hb
-      rw [← map_inj_mulEquiv ψ, layer_map_mulEquiv, hb, hτ]
+      rw [← map_inj_mulEquiv ψ, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer, hb, hτ]
     · rw [card_barRad_eq_of_surjective φ hφ hker, ← hbar, ← Subgroup.map_commutator,
         map_inj_mulEquiv, ← Subgroup.map_equiv_normalizer_eq, map_le_map_iff_mulEquiv]
 

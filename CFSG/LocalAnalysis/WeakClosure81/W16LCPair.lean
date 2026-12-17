@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16LCPairA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W3Lem71Holds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,7 +44,7 @@ private theorem w16l_comm_ne_bot [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (l 
       (w16l_mem_conjSubgroup_a1L_iff' hA l).mpr ⟨z₁, hz₁, 1, A.one_mem, by simp⟩
     have hmemVa : (SemidirectProduct.inr a : VGL ρ) ∈ a1L ρ Z A := by
       rw [a1L]
-      exact Subgroup.mem_sup_right (w16l_mem_aHatL_iff.mpr ⟨a, ha, rfl⟩)
+      exact Subgroup.mem_sup_right (w16l_mem_aHatL.mpr ⟨a, ha, rfl⟩)
     have hcz := (Subgroup.mem_centralizer_iff.mp (hcent hmemVa))
       (SemidirectProduct.inl (Multiplicative.ofAdd z₁) : VGL ρ) hmemV'
     rw [w16l_inr_mul_inl] at hcz
@@ -94,7 +96,7 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
     · intro x hx
       rw [Subgroup.mem_inf] at hx
       obtain ⟨hxV, hxN⟩ := hx
-      obtain ⟨z, hz, a, ha, rfl⟩ := (LiftHyp.mem_a1L_iff hA).mp hxV
+      obtain ⟨z, hz, a, ha, rfl⟩ := (w16l_mem_a1L_iff hA).mp hxV
       have hle : Z₁.map ((ρ a : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W) ≤ Z₁ := by
         intro w hw
         obtain ⟨w₀, hw₀, rfl⟩ := Submodule.mem_map.mp hw
@@ -116,7 +118,7 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
             SemidirectProduct.inl (Multiplicative.ofAdd z₂) := by simpa using heq
         have hzw : (ρ a : W →ₗ[ZMod 2] W) w₀ = z₂ := by
           have h := Multiplicative.ofAdd.injective (SemidirectProduct.inl_injective hleft)
-          simpa only [LinearEquiv.coe_coe] using h
+          simpa only [LinearEquiv.coe_toLinearMap] using h
         have hz₂' : z₂ ∈ Z₁ := by rw [hZ₁]; exact hz₂
         simpa only [hzw] using hz₂'
       have hsq : (ρ a : W ≃ₗ[ZMod 2] W) * ρ a = 1 := by
@@ -129,11 +131,11 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
       subst ha1
       rw [show (SemidirectProduct.inl (Multiplicative.ofAdd z) : VGL ρ) *
           SemidirectProduct.inr 1 = SemidirectProduct.inl (Multiplicative.ofAdd z) by simp]
-      exact w16l_mem_zHat_iff.mpr ⟨z, hz, rfl⟩
+      exact w16l_mem_zHat.mpr ⟨z, hz, rfl⟩
     · refine le_inf ?_ ?_
       · rw [a1L]; exact le_sup_left
-      · refine w16l_le_normalizer_of_conj_mem (fun x hx y hy => ?_)
-        obtain ⟨z, hz, rfl⟩ := w16l_mem_zHat_iff.mp hx
+      · refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun x hx y hy => ?_)
+        obtain ⟨z, hz, rfl⟩ := w16l_mem_zHat.mp hx
         obtain ⟨w, hw, a, ha, rfl⟩ := (w16l_mem_conjSubgroup_a1L_iff' hA l).mp hy
         rw [w16l_mem_conjSubgroup_a1L_iff' hA l]
         exact ⟨w - (ρ (MulAut.conj l a) z - z),
@@ -151,12 +153,12 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
         obtain ⟨w₀, hw₀, rfl⟩ := Submodule.mem_map.mp hw
         have hmemV : (SemidirectProduct.inl (Multiplicative.ofAdd w₀) : VGL ρ) ∈ a1L ρ Z A := by
           rw [a1L]
-          exact Subgroup.mem_sup_left (w16l_mem_zHat_iff.mpr ⟨w₀, hw₀, rfl⟩)
+          exact Subgroup.mem_sup_left (w16l_mem_zHat.mpr ⟨w₀, hw₀, rfl⟩)
         have hconj : (SemidirectProduct.inl
             (Multiplicative.ofAdd (ρ (MulAut.conj l a) w₀)) : VGL ρ) ∈ a1L ρ Z A := by
           have h := (Subgroup.mem_normalizer_iff.mp hxN) _ |>.mp hmemV
           rwa [w16l_conj_a1L_inl z₁ w₀ (MulAut.conj l a)] at h
-        rw [LiftHyp.mem_a1L_iff hA] at hconj
+        rw [w16l_mem_a1L_iff hA] at hconj
         obtain ⟨z', hz', a', ha', heq⟩ := hconj
         have hright : a' = 1 := by
           have h := congrArg (SemidirectProduct.rightHom : VGL ρ →* L) heq
@@ -168,7 +170,7 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
           simpa only [map_one, mul_one] using heq
         have hzw : (ρ (MulAut.conj l a) : W →ₗ[ZMod 2] W) w₀ = z' := by
           have h := Multiplicative.ofAdd.injective (SemidirectProduct.inl_injective hleft)
-          simpa only [LinearEquiv.coe_coe] using h
+          simpa only [LinearEquiv.coe_toLinearMap] using h
         simpa only [hzw] using hz'
       have hsq : (ρ (MulAut.conj l a) : W ≃ₗ[ZMod 2] W) * ρ (MulAut.conj l a) = 1 := by
         have ha2 : (MulAut.conj l a) * (MulAut.conj l a) = 1 := by
@@ -189,7 +191,7 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
             ((ρ a : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W).comp
               ((ρ l⁻¹ : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W) := by
           ext w
-          simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+          simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
           rw [MulAut.conj_apply, map_mul, map_mul, map_inv]
           simp
         rw [hcomp] at h1
@@ -199,13 +201,13 @@ theorem LiftHyp.inf_normalizer_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) (
       rw [show (SemidirectProduct.inl (Multiplicative.ofAdd z₁) : VGL ρ) *
           SemidirectProduct.inr (MulAut.conj l 1) =
           SemidirectProduct.inl (Multiplicative.ofAdd z₁) by simp]
-      exact w16l_mem_zHat_iff.mpr ⟨z₁, hz₁, rfl⟩
+      exact w16l_mem_zHat.mpr ⟨z₁, hz₁, rfl⟩
     · refine le_inf ?_ ?_
       · rw [w16l_conjSubgroup_a1L, a1L]; exact le_sup_left
-      · refine w16l_le_normalizer_of_conj_mem (fun x hx y hy => ?_)
-        obtain ⟨z₁, hz₁, rfl⟩ := w16l_mem_zHat_iff.mp hx
-        obtain ⟨w, hw, a, ha, rfl⟩ := (LiftHyp.mem_a1L_iff hA).mp hy
-        rw [LiftHyp.mem_a1L_iff hA]
+      · refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun x hx y hy => ?_)
+        obtain ⟨z₁, hz₁, rfl⟩ := w16l_mem_zHat.mp hx
+        obtain ⟨w, hw, a, ha, rfl⟩ := (w16l_mem_a1L_iff hA).mp hy
+        rw [w16l_mem_a1L_iff hA]
         exact ⟨w - (ρ a z₁ - z₁), sub_mem hw (hA.comm_le a ha z₁), a, ha,
           w16l_conj_inl_mul_inr' z₁ w a⟩
   exact ⟨hfst, hsnd⟩
@@ -241,8 +243,8 @@ private theorem w16l_pair_inf_ne_self [Finite L] [Finite W] (hA : LiftHyp ρ A Z
   by_contra ha1
   have hmem : (SemidirectProduct.inr a : VGL ρ) ∈ zHat ρ Z := by
     rw [heq, a1L]
-    exact Subgroup.mem_sup_right (w16l_mem_aHatL_iff.mpr ⟨a, ha, rfl⟩)
-  rw [w16l_mem_zHat_iff] at hmem
+    exact Subgroup.mem_sup_right (w16l_mem_aHatL.mpr ⟨a, ha, rfl⟩)
+  rw [w16l_mem_zHat] at hmem
   obtain ⟨z, hz, heq2⟩ := hmem
   exact ha1 (by
     have := congrArg (SemidirectProduct.rightHom : VGL ρ →* L) heq2

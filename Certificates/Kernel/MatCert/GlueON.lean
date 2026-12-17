@@ -24,7 +24,7 @@ theorem ks12ONMcert : mcertCheck (ops3 154) NativeSporadic.ONSeed1 NativeSporadi
 theorem k135ONMcert : mcertCheck (opsP 3 154) NativeSporadic.ONSeed1 NativeSporadic.ONSeed2
     CFSG.RankThree.PartTwo.Sec13.F135Last.K135.onCert = true := by
   have h := k135ON_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine mcertCheck_of_N (homP onConsts (by norm_num)) ?_ ?_ hA hB h

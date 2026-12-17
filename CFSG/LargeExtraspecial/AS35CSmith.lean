@@ -70,7 +70,7 @@ theorem aschbacherHyp_of_smith
   ·
     have hz1 : zX ≠ 1 := fun h => S.z_ne_one (congrArg Subtype.val h)
     have hz2 : zX * zX = 1 := Subtype.ext S.z_mul_z
-    obtain ⟨NX, hNXn, hNXodd, hNX⟩ := S10.exists_odd_normal_of_isolated zX hz1 hz2 hiso
+    obtain ⟨NX, hNXn, hNXodd, hNX⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal zX hz1 hz2 hiso
     have hNC : NX.map (centralizer ({e} : Set G)).subtype ≤ centralizer ({e} : Set G) :=
       map_subtype_le NX
     have hNn : ∀ c ∈ centralizer ({e} : Set G), ∀ k ∈ NX.map (centralizer ({e} : Set G)).subtype,

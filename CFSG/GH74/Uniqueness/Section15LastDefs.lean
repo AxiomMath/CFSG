@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -81,10 +82,6 @@ structure FinalHyp (M V R₀ Mo D K : Subgroup X) (u : X) (n : ℕ) : Prop where
   V_max : ∀ N : Subgroup X, N ≤ M → (∀ g ∈ M, ∀ x ∈ N, g * x * g⁻¹ ∈ N) → IsPGroup 2 N → N ≤ V
   oddGen : closure {y : X | y ∈ M ∧ Odd (orderOf y)} = M
 
-theorem inv_mul_mem_of_index_two {G : Type*} [Group G] {H : Subgroup G} (hH : H.index = 2)
-    {a b : G} (ha : a ∉ H) (hb : b ∉ H) : a⁻¹ * b ∈ H :=
-  (Subgroup.mul_mem_iff_of_index_two hH).mpr (iff_of_false (fun h' => ha (inv_mem_iff.mp h')) hb)
-
 namespace FinalHyp
 
 variable {M V R₀ Mo D K : Subgroup X} {u : X} {n : ℕ}
@@ -108,7 +105,7 @@ theorem index_V (h : FinalHyp M V R₀ Mo D K u n) : (R₀.subgroupOf V).index =
 
 theorem u_mul_mem (h : FinalHyp M V R₀ Mo D K u n) {x : X} (hx : x ∈ V) (hx' : x ∉ R₀) :
     u * x ∈ R₀ := by
-  have h1 := inv_mul_mem_of_index_two h.index_V (a := (⟨u, h.u_mem⟩ : V)) (b := ⟨x, hx⟩)
+  have h1 := evenb_inv_mul_mem_of_index_two h.index_V (a := (⟨u, h.u_mem⟩ : V)) (b := ⟨x, hx⟩)
     (fun hu => h.u_not_mem hu) (fun hx'' => hx' hx'')
   have h2 : u⁻¹ * x ∈ R₀ := h1
   rwa [h.u_inv_eq] at h2

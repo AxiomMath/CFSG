@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.BenesSound
 public import CFSG.Certificates.Kernel.PackSetSound
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Action.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
 
 public section
 
@@ -19,29 +21,6 @@ theorem band_true {a b : Bool} (h : band a b = true) : a = true ∧ b = true := 
   cases a
   · exact absurd h Bool.false_ne_true
   · exact ⟨rfl, h⟩
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem rec_true {c x y : Bool} (h : Bool.rec (motive := fun _ => Bool) x y c = true)
-    (hc : c = true) : y = true := by
-  subst hc
-  exact h
-
-theorem rec_false {c x y : Bool} (h : Bool.rec (motive := fun _ => Bool) x y c = true)
-    (hc : c = false) : x = true := by
-  subst hc
-  exact h
-
-theorem lt_of_shiftRight_eq_zero {S n : Nat} (h : S >>> n = 0) : S < 2 ^ n := by
-  rw [Nat.shiftRight_eq_div_pow] at h
-  rcases Nat.lt_or_ge S (2 ^ n) with hl | hl
-  · exact hl
-  · have := Nat.div_pos hl (Nat.two_pow_pos n)
-    omega
 
 theorem allBlk_true {b : Nat} {f : Nat → Bool} : ∀ {len : Nat}, allBlk b f len = true →
     ∀ l < len, f (b + l) = true
@@ -86,7 +65,7 @@ set_option exponentiation.threshold 2187 in
 theorem img_sound {N S : Nat} {σ : Perm (Fin 2187)} (hN : StagesValid 12 N)
     (hσ : ∀ p : Fin 2187, benesPerm 12 N p = (σ⁻¹ p : Nat)) (hS : S < 2 ^ 2187) :
     maskSet (img N S) = σ • maskSet S ∧ img N S < 2 ^ 2187 := by
-  refine ⟨?_, lt_of_testBit_ge fun q hq => ?_⟩
+  refine ⟨?_, D4Q2K.ck_lt_of_bits fun q hq => ?_⟩
   · ext p
     rw [Set.mem_smul_set_iff_inv_smul_mem, Perm.smul_def]
     change (img N S).testBit p = true ↔ S.testBit (σ⁻¹ p) = true
@@ -181,7 +160,7 @@ theorem testBit_idP12 {u r : Nat} (hu : u < 12) (hr : r < 4096) :
   have hpl : ∀ c < 12, idPlane (Nat.shiftLeft (nat_lit 1) (nat_lit 12)) c < 2 ^ 4096 := by
     intro c hc
     rw [e]
-    refine lt_of_testBit_ge fun q hq => ?_
+    refine D4Q2K.ck_lt_of_bits fun q hq => ?_
     rw [idPlane_testBit hc, e2]
     have : ¬ q < 4096 := by omega
     simp [this]
@@ -287,11 +266,11 @@ theorem nodeOK_sound {T NT RT : Nat → Nat} {i : Nat} (h : nodeOK T NT RT i = t
       blkF (recAt T (parF (recAt T i))) = blkF (recAt T i) ∧
       img (NT (letF (recAt T i))) (msk (recAt T (parF (recAt T i)))) = msk (recAt T i)) := by
   unfold nodeOK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨h1, h2⟩ := band_true h
   obtain ⟨h3, h4⟩ := band_true h2
   obtain ⟨h5, h6⟩ := band_true h4
-  refine ⟨lt_of_shiftRight_eq_zero (Nat.eq_of_beq_eq_true h1),
+  refine ⟨lt_of_shr (Nat.eq_of_beq_eq_true h1),
     fun hi => Nat.blt_eq.mp (rec_true h3 (Nat.blt_eq.mpr hi)), Nat.blt_eq.mp h5,
     fun hd => Nat.eq_of_beq_eq_true (rec_true h6 (Nat.beq_eq.mpr hd)), fun hd => ?_⟩
   have hb : Nat.beq (depF (recAt T i)) 0 = false := by
@@ -300,7 +279,7 @@ theorem nodeOK_sound {T NT RT : Nat → Nat} {i : Nat} (h : nodeOK T NT RT i = t
     · exact absurd (Nat.eq_of_beq_eq_true e) hd
   have h7 := rec_false h6 hb
   unfold edgeOK at h7
-  simp only [strictB_eq] at h7
+  simp only [CFSG.KC.Pack.strictB_eq] at h7
   obtain ⟨g1, g2⟩ := band_true h7
   obtain ⟨g3, g4⟩ := band_true g2
   obtain ⟨g5, g6⟩ := band_true g4
@@ -386,7 +365,7 @@ theorem wordPt_succ (fuel w p : Nat) (hw : w ≠ 0) :
   change Bool.rec (motive := fun _ => Nat)
       (strictN (gF (Nat.sub (Nat.mod w (nat_lit 8)) (nat_lit 1)) p) (wordPt fuel (Nat.div w 8)))
       p (Nat.beq w 0) = _
-  rw [hb, strictN_eq]
+  rw [hb, KS.QMdlK.strictN_q]
   rfl
 
 theorem wordPt_zero (fuel p : Nat) : wordPt fuel 0 p = p := by

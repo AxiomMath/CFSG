@@ -21,7 +21,7 @@ theorem T4Hyp.eq_or_commutes_of_mul_center {r : ℕ} (h : T4Hyp r G Δ)
     intro x hx
     refine h.tight B hB b hb (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
     rw [hab]
-    have h1 := isUniqueInvolution_comm ha hx
+    have h1 := Sec13.comm_uniqueInvolution ha hx
     refine (?_ : a * c * x = x * (a * c)).symm
     calc a * c * x = a * (c * x) := mul_assoc _ _ _
       _ = a * (x * c) := by rw [hc x]
@@ -33,11 +33,6 @@ theorem T4Hyp.eq_or_commutes_of_mul_center {r : ℕ} (h : T4Hyp r G Δ)
       ((h2 A hA).to_sup_of_normal_right' (h2 B hB) hAN) le_sup_left le_sup_right)
 
 variable {X : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem comm_of_mem_center {c : ↥X} (hc : c ∈ Subgroup.center ↥X) {g : G} (hg : g ∈ X) :
-    g * c = c * g :=
-  congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨g, hg⟩)
 
 theorem injOn_of_not_mem_center {H : Type} [Group H] (φ : ↥X →* H)
     (hk : φ.ker ≤ Subgroup.center ↥X) {L : Subgroup G} (hLX : L ≤ X) (hL2 : IsPGroup 2 L)

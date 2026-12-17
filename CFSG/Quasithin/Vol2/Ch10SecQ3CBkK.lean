@@ -12,6 +12,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CL
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CM
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CN
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,7 +52,7 @@ theorem exists_natData_K
   have hTH : T ≤ H := hHK ▸ le_sup_right
   have hKH : K ≤ H := le_of_mem_cComp hKc
   obtain ⟨h2J', I', hD⟩ := e23Data_of_concl hc
-  have h2J : oTwoUpper H ≤ thompsonJ H := SecE.twoResidual_eq_oTwoUpper H ▸ h2J'
+  have h2J : oTwoUpper H ≤ thompsonJ H := H13.twoResidual_eq_oTwoUpper' H ▸ h2J'
   obtain ⟨K₀, hK₀⟩ : ∃ K₀, K₀ ∈ I' :=
     Finset.card_pos.mp (by rcases hD.card with h | h <;> omega)
   have hbodd : Odd (orderOf b) := by
@@ -57,7 +61,7 @@ theorem exists_natData_K
   have hbH : b ∈ H := hKH hbK
   have hbW : b ∈ Subgroup.normalizer (W : Set G) := hHN hbH
   have hbR : b ∈ twoResidual H := by
-    rw [SecE.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper']
     exact mem_oTwoUpper_of_odd hbH hbodd
   have hbZ : b ∉ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     intro hbZ
@@ -103,7 +107,7 @@ theorem exists_natData_K
           exact isSolvable_conjAut (isSolvable_of_isL2Natural_one hj) t
         have hS := isSolvable_iSup hD.card hsol hD.comm
         rw [← hD.jeq] at hS
-        exact hAne (eq_bot_of_perfect_of_le hS (autI_mono hel hKJ) hAperf)
+        exact hAne (rtd_eq_bot_of_perfect_of_solvable hS (autI_mono hel hKJ) hAperf)
       · exact ⟨j, hj, hj2⟩
     · exfalso
       have hall := isA5Module_of_isA5Module hD hK₀ h5
@@ -129,7 +133,7 @@ theorem exists_natData_K
     refine le_trans ?_ (SecF.C10P4F.le_normalizer_oTwoUpper K₀)
     by_cases h : L' = K₀
     · rw [h]; exact Subgroup.le_normalizer
-    · exact SecE.le_normalizer_of_commute fun a ha b hb => hD.comm L' hL' K₀ hK₀ h a ha b hb
+    · exact shift_le_normalizer_of_comm fun a ha b hb => hD.comm L' hL' K₀ hK₀ h a ha b hb
   have hK'J : K' ≤ thompsonJ H := by
     have h1 := oTwoUpper_mono hK'H
     rw [← eq_oTwoUpper_of_perfect (perfect_of_mem_cComp hK'c)] at h1
@@ -140,7 +144,7 @@ theorem exists_natData_K
     (C10P34.conjQuot K K' t rfl).symm.trans eK
   have hK'q : CFSG.Open.IsQuasisimple (↥K' ⧸ CFSG.Open.pCore 2 ↥K') := by
     have hq := Ch11.SecA.isQuasisimple_of_mulEquiv_SL2 hn hFn
-      ((QuotientGroup.quotientMulEquivOfEq (Lin2.openPCore_eq_pCore 2 ↥K')).trans eK')
+      ((QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K')).trans eK')
     exact ⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩
   have hOK' : pCoreOf 2 K' ≤ Subgroup.centralizer (W : Set G) :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_subnormal 2
@@ -149,14 +153,14 @@ theorem exists_natData_K
     eq_autI_of_normal hel (hK'H.trans hHN) hK'q hOK' hle hAtN hnc
   have hK₀eq : oTwoUpper K₀ = K₀ := by
     obtain ⟨-, F₀, _, _, hF₀, e₀, -⟩ := hj
-    have h4' := Ch11.SecA.exists_finset_card_four (K := F₀) hj2
+    have h4' := NQCat.exists_finset_card_four_of_card (F := F₀) hj2
       (by rw [Nat.card_eq_fintype_card, hF₀])
     have := CFSG.LinearGroups.special_linear_isPerfect (K := F₀) (n := 2) le_rfl (Or.inr h4')
     have hp : Group.IsPerfect ↥K₀ :=
       Group.IsPerfect.ofSurjective (f := e₀.symm.toMonoidHom) e₀.symm.surjective
     exact (eq_oTwoUpper_of_perfect (Subgroup.isPerfect_iff.mp hp)).symm
   have hKR : K ≤ twoResidual H := by
-    rw [SecE.twoResidual_eq_oTwoUpper, eq_oTwoUpper_of_perfect hKperf]
+    rw [H13.twoResidual_eq_oTwoUpper', eq_oTwoUpper_of_perfect hKperf]
     exact oTwoUpper_mono hKH
   have hC : fixV (autI hel (twoResidual H)) = ⊥ := by
     have hRN : twoResidual H ≤ Subgroup.normalizer (W : Set G) := (twoResidual_le H).trans hHN
@@ -169,14 +173,14 @@ theorem exists_natData_K
       intro x hx
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hHN (hTH hx), ?_⟩
       have hxR : x ∈ Subgroup.normalizer (twoResidual H : Set G) := by
-        rw [SecE.twoResidual_eq_oTwoUpper]
+        rw [H13.twoResidual_eq_oTwoUpper']
         exact le_normalizer_oTwoUpper H (hTH hx)
       exact SecA.le_normalizer_centralizer (X := Subgroup.normalizer (twoResidual H : Set G))
         le_rfl hxR
     have hC'1 : C' = ⊥ := by
       by_contra hne
       obtain ⟨v, hv, hv1, hvT⟩ :=
-        SecA.exists_ne_one_mem_centralizer hyp.fsu.sylow.1 hC'T hTC' hne
+        exists_ne_one_mem_centralizer hyp.fsu.sylow.1 hC'T hTC' hne
       have hv2 : v ^ 2 = 1 := hel.2 v hv.1
       have hvZ : v ∈ quasithinOmegaOneCenter T :=
         Subgroup.subset_closure ⟨⟨hC'T hv, hvT⟩, hv2⟩
@@ -202,7 +206,7 @@ theorem exists_natData_K
     exact IntMod.val_injective h2
   have hWs : Group.IsSolvable ↥W := Group.isSolvable_of_comm fun a b => hel.1.is_comm.comm a b
   have hWK' : W ≤ Subgroup.normalizer (K' : Set G) := by
-    have h1 := (cComp_commutator_perfectCore hK'c (hWO.trans (C1.blockQ_le H)) hWs
+    have h1 := (cComp_commutator_perfectCore hK'c (hWO.trans (Setup.Campbell.blockQ_le_self H)) hWs
       (hK'H.trans hHN)).1
     rw [Subgroup.commutator_comm] at h1
     exact Subgroup.le_normalizer_iff_commutator_le_right.mpr h1

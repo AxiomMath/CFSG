@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionRep
 public import CFSG.RankThree.PartOne.S9.QD32.RigidityMain
 public import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 public import CFSG.RankThree.OddKernel.SimpleQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -50,7 +53,7 @@ theorem five_star_core {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) 
     le_bot_iff.mp ((inf_le_inf_right _ hWR).trans hfaith.le)
   have hfix' : ∀ u ∈ ⁅T, zpowers w⁆, u ≠ 1 →
       CFSG.Assembly.pRank p (D ⊓ centralizer ({u} : Set G)) ≤ 2 := fun u hu hu1 => by
-    rw [r116_assembly_pRank_eq]
+    rw [LocalAnalysis.RankThreeUC.AGL81C.open_pRank_eq]
     exact hfix u (hWR hu) hu1
   obtain ⟨U₀, hU₀W, hxU₀, hU₀X, hU₀1, hU₀ext, hU₀card, hU₀fpf⟩ :=
     exists_extraspecial_below hp hp2 (q := 5) h5pr (by norm_num) rfl (P := D) (U := ⁅T, zpowers w⁆)
@@ -182,7 +185,7 @@ theorem five_star_core_hom {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
     intro d hd
     have h1 : φ m ⟨d, hd⟩ = ⟨d, hd⟩ := by simp [hm]
     have h2 : (m : G) * d * (m : G)⁻¹ = d :=
-      (e1c_phi_apply D m ⟨d, hd⟩).symm.trans (congrArg Subtype.val h1)
+      (nmh_coe D m ⟨d, hd⟩).symm.trans (congrArg Subtype.val h1)
     exact (mul_inv_eq_iff_eq_mul.mp h2).symm
   obtain ⟨Rh, hRh⟩ : ∃ Rh : Subgroup (↥D ⋊[MonoidHom.id (MulAut ↥D)] MulAut ↥D),
       Rh = (R.subgroupOf (normalizer (D : Set G))).map f := ⟨_, rfl⟩
@@ -254,7 +257,7 @@ theorem five_star_core_hom {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
     rw [hRh, Subgroup.zpowers_le]
     exact Subgroup.le_normalizer_map f (Subgroup.mem_map_of_mem f hxN)
   have hRhne : Rh ≠ ⊥ := by
-    obtain ⟨r, hr, hrC⟩ := IsConcreteLE.not_le_iff_exists.mp hR1
+    obtain ⟨r, hr, hrC⟩ := not_le_iff_exists_mem_notMem.mp hR1
     intro h0
     have hfr : f ⟨r, hRD hr⟩ ≠ 1 := fun h1 => hrC (hcent ⟨r, hRD hr⟩ (hfφ _ h1))
     apply hfr
@@ -298,7 +301,7 @@ theorem five_star_core_hom {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
     have hle2 := SectionRank.pRank_mono hp.one_lt hmapD
     have hE : CFSG.Assembly.pRank p (MonoidHom.eqLocus (φ m).toMonoidHom (MonoidHom.id ↥D)) ≤ 2 :=
       (hle1.trans hle2).trans hloc
-    rw [hDh, ← r116_assembly_pRank_eq]
+    rw [hDh, ← LocalAnalysis.RankThreeUC.AGL81C.open_pRank_eq]
     exact (r116_pRank_le p hp.one_lt (φ m)).trans hE
   obtain ⟨hNe, hfpfĜ, hrelĜ, hrankĜ⟩ := five_star_core hp hp2 (D := Dh) (R := Rh) (w := f xN)
     hŴ5 hDhp hDexpĜ hDclĜ hRh2 hRwN hRw' hRhne hfaithĜ hfixĜ
@@ -308,7 +311,7 @@ theorem five_star_core_hom {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
     SemidirectProduct.inl_injective
   let eD : ↥D ≃* ↥Dh := (MonoidHom.ofInjective hinl).trans (MulEquiv.subgroupCongr hDh.symm)
   have hrankD : 3 ≤ CFSG.pRank p ↥D :=
-    hrankĜ.trans (CFSG.RankThree.OddKernel.pRank_le_of_injective hp.one_lt eD.symm.toMonoidHom
+    hrankĜ.trans (ComponentClassification.FooteLit.pRank_le_pRank_of_injective hp.one_lt eD.symm.toMonoidHom
       eD.symm.injective)
   have hrelD : (inSubgroup frattini D).relIndex D = p ^ 4 := by
     rw [CFSG.RankThree.PartOne.Torsion37.relIndex_inSubgroup_frattini_eq_card] at hrelĜ ⊢
@@ -398,7 +401,7 @@ namespace CFSG.RankThree.PartTwo.Sec11
 
 theorem isExtraspecial_of_qd32 {R : Type*} [Group R] (e : R ≃* QD32) :
     IsExtraspecialPGroup 2 R ∧ Nat.card R = 32 := by
-  refine ⟨CFSG.RankThree.PartOne.Lifting36.isExtraspecialPGroup_of_mulEquiv e.symm
+  refine ⟨FixedRank36.isExtraspecialPGroup_of_equiv e.symm
     (CFSG.RankThree.GroupTheory.SteinbergBY.quaternion_dihedral_extraspecial_involution_generation
       |>.2.1), ?_⟩
   rw [Nat.card_congr e.toEquiv]

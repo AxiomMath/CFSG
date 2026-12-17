@@ -23,7 +23,7 @@ local notation "⟪" x "⟫" => tabT (unpack 315 9 x)
 theorem permOK_of_pK {x : Table} (h : pK x = true) :
     CFSG.Sporadic.SmallOddCore.permOK 5 x = true := by
   unfold CFSG.Sporadic.SmallOddCore.permOK CFSG.Monster.B.Co2.Native.isInvA
-  rw [CFSG.KC.Misc.RuInv.P.invCand_eq_foldl, allLt_iff']
+  rw [CFSG.KC.YModel.Sem.invCand_eq_foldl, allLt_iff']
   intro i hi
   unfold pK invL5 at h
   rw [List.all_eq_true] at h
@@ -49,11 +49,6 @@ theorem base : szOK 315 9 = true ∧ S16J2.cK (pidn 315 9) = true ∧
   simpa only [bAnd_iff] using base_ok
 
 theorem hcnt : J2BA.cnt = 60 := Nat.eq_of_beq_eq_true base.2.2.2.2.2.2.2.2.2.1
-
-theorem hidc : canonK 315 9 (mask 9) (315 * 9) (pidn 315 9) = true := base.2.1
-
-theorem hid : idT 315 = ⟪pidn 315 9⟫ := by
-  rw [idT_tabT, idK_sound base.2.2.1]
 
 theorem gen {j : ℕ} (hj : j < 2) : S16J2.cK (J2BA.GI j) = true ∧ S16J2.cK (J2BAI j) = true ∧
     invEqK 315 9 (mask 9) (315 * 9) (J2BA.GI j) (J2BAI j) = true ∧
@@ -228,7 +223,7 @@ theorem facts24604a : j2A5OK = true := by
   · rw [LK_size, List.all_eq_true]
     intro k hk
     have hk' := List.mem_range.1 hk
-    rw [tblEq5_eq, LK_get hk', hid, tblEq_unpack (hT hk') hidc]
+    rw [tblEq5_eq, LK_get hk', CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack (hT hk') CertificateChecks.KernelSpor.J2Loc.hidc]
     exact c5 k hk'
 
 theorem facts24604b : j2A5MemOK = true := by

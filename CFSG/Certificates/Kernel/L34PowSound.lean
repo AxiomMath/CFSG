@@ -32,15 +32,12 @@ theorem ppowK_mul {x : Nat} (hx : Cn x) (a : Nat) : ∀ b, ppowK x (a * b) = ppo
   | b + 1 => by
     rw [Nat.mul_succ, ppowK_add hx, ppowK_mul hx a b, ppowK_succ]
 
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem with945_eq {x : Nat} (hx : Cn x) (k : Nat → Bool) : with945 x k = k (ppowK x 945) := by
   have e : ppowK (ppowK (ppowK (ppowK (ppowK x 3) 3) 3) 5) 7 = ppowK x (3 * 3 * 3 * 5 * 7) := by
     rw [← ppowK_mul hx 3 3, ← ppowK_mul hx (3 * 3) 3, ← ppowK_mul hx (3 * 3 * 3) 5,
       ← ppowK_mul hx (3 * 3 * 3 * 5) 7]
   unfold with945
-  simp only [strictB_app']
+  simp only [CFSG.KS.PF.strictB_eqP]
   rw [e, (by norm_num : (3 * 3 * 3 * 5 * 7 : Nat) = 945)]
 
 theorem with944_eq {x : Nat} (hx : Cn x) (k : Nat → Bool) : with944 x k = k (ppowK x 944) := by
@@ -48,7 +45,7 @@ theorem with944_eq {x : Nat} (hx : Cn x) (k : Nat → Bool) : with944 x k = k (p
     rw [← ppowK_mul hx 2 2, ← ppowK_mul hx (2 * 2) 2, ← ppowK_mul hx (2 * 2 * 2) 2,
       ← ppowK_mul hx (2 * 2 * 2 * 2) 59]
   unfold with944
-  simp only [strictB_app']
+  simp only [CFSG.KS.PF.strictB_eqP]
   rw [e, (by norm_num : (2 * 2 * 2 * 2 * 59 : Nat) = 944)]
 
 end CFSG.KC.L34Pow

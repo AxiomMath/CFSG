@@ -13,7 +13,7 @@ namespace FiveTransitive.ThreeCycleSemiregularDegree
 private theorem exists_even_three_cycle
     (X : Type) [Fintype X] [DecidableEq X] (hcard : 3 ≤ Fintype.card X) :
     ∃ g : Equiv.Perm X, g ∈ alternatingGroup X ∧ orderOf g = 3 ∧
-      g.support.card = 3 ∧
+      g.supportFinset.card = 3 ∧
       Fintype.card (Function.fixedPoints g) = Fintype.card X - 3 := by
   classical
   obtain ⟨e⟩ : Nonempty (Fin 3 ↪ X) := Function.Embedding.nonempty_of_card_le (by simpa using hcard)
@@ -37,8 +37,8 @@ private theorem exists_even_three_cycle
     · exact h
     · rw [h] at hsign3
       norm_num at hsign3
-  have hs : g.support.card = 3 := by
-    change (c.viaEmbedding e).support.card = 3
+  have hs : g.supportFinset.card = 3 := by
+    change (c.viaEmbedding e).supportFinset.card = 3
     rw [SmallSupportSeven.support_card_viaEmbedding]
     decide
   refine ⟨g,Equiv.Perm.mem_alternatingGroup.mpr hsign,hg,hs,?_⟩

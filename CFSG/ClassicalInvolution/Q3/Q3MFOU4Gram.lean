@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem twist_Mmat (σ : K ≃+* K) {ζ ι m n : K} (hιb : σ ι = -ι) (hζ : 
 
 theorem det_Mmat (ζ ι m n : K) :
     (Mmat ζ ι m n).det = (2 * ζ * m * ι) * (2 * ζ * n * ι) := by
-  rw [Mmat, det_blockDiag4]
+  rw [Mmat, det_bdiag]
   ring
 
 theorem det_Mmat_ne_zero (h2 : (2 : K) ≠ 0) {ζ ι m n : K} (hζ : ζ ≠ 0) (hι : ι ≠ 0) (hm : m ≠ 0)

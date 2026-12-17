@@ -8,6 +8,7 @@ public import Certificates.Kernel.Co2Smith.NJFixK2
 public import Certificates.Kernel.Co2Smith.NJFixK3
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Co2Smith.GlNJInputs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem njFixR_eq (A : Nat) : glNJFixR (unpackR 22 A) = fixVK A := by
   by_cases e : CFSG.KC.M1F2.vmF 22 (trK 22 A) (CFSG.KS.Co2M.VG (PV 0) i) = CFSG.KS.Co2M.VG (PV 0) i
   · rw [e, Nat.beq_refl]
     exact beq_self_eq_true _
-  · rw [beq_eq_false_iff_ne.2 e, beq_false e]
+  · rw [beq_eq_false_iff_ne.2 e, CFSG.nbeqF e]
 
 theorem njFix_chunk {lo m : Nat} (h : njFixK lo 256 = true) (h1 : lo ≤ m) (h2 : m < lo + 256) :
     (m == 0 || glNJOm.contains m || glNJFixR (glJcR m) != 284) = true := by

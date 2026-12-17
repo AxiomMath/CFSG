@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.E8FiveArith
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -8,12 +9,6 @@ namespace CFSG.RankThree.PartOne.KE
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
 open CFSG.RankThree.Lattice
-
-theorem e8T12_odd (q : ℕ) : Odd (q ^ 4 - q ^ 2 + 1) := by
-  have h : q ^ 4 - q ^ 2 = q ^ 2 * (q ^ 2 - 1) := by
-    rw [Nat.mul_sub_one, ← pow_add]
-  rw [h]
-  exact (Nat.even_mul_pred_self (q ^ 2)).add_one
 
 theorem e8T12_ordProj {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpq : ¬ p ∣ Nat.card K) (hord : orderOf ((Nat.card K : ℕ) : ZMod p) = 12) :
@@ -49,7 +44,7 @@ theorem e8T12_ordProj {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (
         push_cast
         linear_combination h2
       have : Fact p.Prime := ⟨hp⟩
-      exact (CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega) : ((2 : ℕ) : ZMod p) ≠ 0) h3
+      exact (natCast_zmod_ne_zero (by norm_num) (by omega) : ((2 : ℕ) : ZMod p) ≠ 0) h3
   have hrest : ∀ d ∈ ([2, 8, 12, 14, 18, 20, 24, 30] : List ℕ), d ≠ 12 → d ≠ 24 → ¬ 12 ∣ d := by
     decide
   have key := ordProj_card_adjointGroup_E8_two (K := K) (p := p) (m := 12) (d₁ := 12) (d₂ := 24)

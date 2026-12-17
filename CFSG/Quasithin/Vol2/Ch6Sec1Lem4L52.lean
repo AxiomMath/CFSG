@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4V7
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4V3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -179,7 +181,7 @@ theorem false_of_stab_one614 [CharP K 2] (hK : Nat.card K = 2)
   have hkerU : ∀ x : ↥Q, ψ x = 1 → (x : SpecialLinearGroup (Fin 5) K) ∈ unitriangular 5 K := by
     intro x hx
     have h00 : ((x : SpecialLinearGroup (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) 0 0 = 1 := by
-      rcases eq_zero_or_eq_one_of_card_two hK
+      rcases eq_zero_or_eq_one_of_natCard_two hK
           (((x : SpecialLinearGroup (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) 0 0) with h | h
       · exfalso
         have hdet : ((x : SpecialLinearGroup (Fin 5) K) : Matrix (Fin 5) (Fin 5) K).det = 0 := by
@@ -243,7 +245,7 @@ theorem false_of_stab_four614 [CharP K 2] (hK : Nat.card K = 2)
   have hkerU : ∀ x : ↥Q, ψ x = 1 → (x : SpecialLinearGroup (Fin 5) K) ∈ unitriangular 5 K := by
     intro x hx
     have h44 : ((x : SpecialLinearGroup (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) 4 4 = 1 := by
-      rcases eq_zero_or_eq_one_of_card_two hK
+      rcases eq_zero_or_eq_one_of_natCard_two hK
           (((x : SpecialLinearGroup (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) 4 4) with h | h
       · exfalso
         have hdet : ((x : SpecialLinearGroup (Fin 5) K) : Matrix (Fin 5) (Fin 5) K).det = 0 := by

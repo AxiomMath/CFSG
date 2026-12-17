@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112K
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
+import TauCeti.LinearAlgebra.Reflection
 
 public section
 
@@ -93,3 +94,15 @@ end Defs2
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open Module
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+
+public lemma ggWAutO_det_refl [Module.Finite (ZMod 3) V] {t : V ≃ₗ[ZMod 3] V} (h : IsReflLin t) :
+    LinearEquiv.det t = -1 := by
+  obtain ⟨c, φ, hc, rfl⟩ := h
+  exact Module.det_reflection hc
+
+end CFSG.StandardType

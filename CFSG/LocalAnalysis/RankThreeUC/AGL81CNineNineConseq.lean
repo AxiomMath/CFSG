@@ -23,30 +23,6 @@ theorem NineNineOne.normalizer_le {M : Subgroup G} {p : ℕ} (hM : rankThreeIsMa
     normalizer (Y : Set G) ≤ M :=
   normalizer_le_of_mem_uniqueSet hM (mem_uniqueSet_of_le (h E hEM hE hEc hΓ) hEY hYM)
 
-private theorem exists_conj_le_of_isSylowOf' {p : ℕ} [Fact p.Prime] {P K U : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hU : IsPGroup p U) (hUK : U ≤ K) :
-    ∃ x ∈ K, U.map (MulAut.conj x).toMonoidHom ≤ P := by
-  classical
-  obtain ⟨S, hSP⟩ := hP
-  obtain ⟨S', hS'⟩ := (hU.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨((m⁻¹ : K) : G), (m⁻¹).2, ?_⟩
-  rintro _ ⟨t, ht, rfl⟩
-  have h1 : (⟨t, hUK ht⟩ : K) ∈ (S' : Subgroup K) := hS' (Subgroup.mem_subgroupOf.mpr ht)
-  rw [← hm, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at h1
-  obtain ⟨y, hy, hyt⟩ := h1
-  have hyt' : (m : G) * (y : G) * (m : G)⁻¹ = t := by
-    have := congrArg Subtype.val hyt
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  have hyP : (y : G) ∈ P := by
-    rw [← hSP]
-    exact ⟨y, hy, rfl⟩
-  have : (MulAut.conj ((m⁻¹ : K) : G)).toMonoidHom t = (y : G) := by
-    rw [← hyt']
-    simp [mul_assoc]
-  rw [this]
-  exact hyP
-
 theorem QSet.exists_isElemAbelian_card_sq {M Q : Subgroup G} {p : ℕ} (hQ : Q ∈ QSet M p)
     (hp : p ∉ sigmaM G M) :
     ∃ E₀ : Subgroup G, E₀ ≤ Q ∧ IsElemAbelian p E₀ ∧ Nat.card E₀ = p ^ 2 ∧
@@ -63,7 +39,7 @@ theorem isSylowOf_of_NineNineOne {M Q H : Subgroup G} {p : ℕ} (hM : rankThreeI
   have hpp : p.Prime := QSet.prime_of_mem hQ
   have : Fact p.Prime := ⟨hpp⟩
   obtain ⟨E₀, hE₀Q, hE₀, hE₀c, hE₀Γ⟩ := QSet.exists_isElemAbelian_card_sq hQ hp
-  obtain ⟨x, hx, hQx⟩ := exists_conj_le_of_isSylowOf' hP (QSet.isPGroup_of_mem hQ)
+  obtain ⟨x, hx, hQx⟩ := RankThree.PartTwo.Sec15.Proof158Inner.exists_conj_le_of_isSylowOf hP (QSet.isPGroup_of_mem hQ)
     (le_inf hQH (QSet.le_of_mem hQ))
   have hxM : x ∈ M := hx.2
   have hconj : ∀ {Y : Subgroup G}, Y ≤ M → Y.map (MulAut.conj x).toMonoidHom ≤ M := by

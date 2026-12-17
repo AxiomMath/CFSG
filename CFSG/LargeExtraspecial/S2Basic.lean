@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -217,7 +220,7 @@ theorem fixSpace_mul_eq_bot {x y : M ≃ₗ[ZMod 2] M} (hx : x * x = 1) (hy : y 
     have : u ∈ fixSpace x ⊓ fixSpace y := ⟨mem_fixSpace.mpr hxu, mem_fixSpace.mpr hyu⟩
     rwa [hxy, Submodule.mem_bot] at this
   have hxv' : x v = v := by
-    rw [hu, add_eq_zero_iff_eq_neg, vec_neg] at hu0
+    rw [hu, add_eq_zero_iff_eq_neg, neg_eq_self'] at hu0
     exact hu0
   have : v ∈ fixSpace x ⊓ fixSpace y :=
     ⟨mem_fixSpace.mpr hxv', mem_fixSpace.mpr (by rw [hyv, hxv'])⟩
@@ -278,7 +281,7 @@ theorem inf_fixSpace_mul_eq_bot {x y : M ≃ₗ[ZMod 2] M} (hx : x * x = 1) (hy 
       ⟨⟨N.add_mem (hxN v hvN) hvN, mem_fixSpace.mpr hxu⟩, mem_fixSpace.mpr hyu⟩
     rwa [hxy, Submodule.mem_bot] at this
   have hxv' : x v = v := by
-    rw [hu, add_eq_zero_iff_eq_neg, vec_neg] at hu0
+    rw [hu, add_eq_zero_iff_eq_neg, neg_eq_self'] at hu0
     exact hu0
   have : v ∈ N ⊓ fixSpace x ⊓ fixSpace y :=
     ⟨⟨hvN, mem_fixSpace.mpr hxv'⟩, mem_fixSpace.mpr (by rw [hyv, hxv'])⟩
@@ -316,21 +319,6 @@ theorem natDegree_dvd_finrank_of_aeval_eq_zero [FiniteDimensional (ZMod 2) M]
   have : Module.Finite (AdjoinRoot P) M := Module.Finite.of_restrictScalars_finite (ZMod 2) _ _
   rw [← Module.finrank_mul_finrank (ZMod 2) (AdjoinRoot P) M, hpb]
   exact dvd_mul_right _ _
-
-theorem irreducible_cyclotomic_five : Irreducible (cyclotomic 5 (ZMod 2)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ZMod.irreducible_of_dvd_cyclotomic_of_natDegree (p := 2) (n := 5) (by norm_num)
-    dvd_rfl ?_
-  rw [natDegree_cyclotomic, show Nat.totient 5 = 4 by decide]
-  symm
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨?_, ?_⟩
-  · ext
-    simp only [Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime, Nat.cast_ofNat, Units.val_one]
-    decide
-  · intro m hm hm0
-    interval_cases m <;>
-      (intro h; have := congrArg Units.val h; simp at this; revert this; decide)
 
 theorem four_dvd_finrank_of_pow_five [FiniteDimensional (ZMod 2) M] {r : M ≃ₗ[ZMod 2] M}
     (h5 : r ^ 5 = 1) (hfix : fixSpace r = ⊥) : 4 ∣ finrank (ZMod 2) M := by

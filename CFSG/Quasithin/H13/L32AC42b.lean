@@ -6,15 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.A5
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A.C
-
-theorem eq_one_of_cube_of_sq {X : Type*} [Group X] {y : X} (h3 : y ^ 3 = 1) (h2 : y * y = 1) :
-    y = 1 := by
-  calc y = y ^ 3 * (y * y)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
 
 theorem perm_three_gen : ∀ c d : Equiv.Perm (Fin 3), c ^ 3 = 1 → c ≠ 1 → d ^ 2 = 1 → d ≠ 1 →
     ∀ σ : Equiv.Perm (Fin 3), ∃ a < 3, ∃ b < 2, σ = c ^ a * d ^ b := by
@@ -24,13 +20,10 @@ section Inv
 
 variable {X : Type*} [Group X] {x t : X}
 
-theorem conj_pow_eq_inv (htx : t * x * t⁻¹ = x⁻¹) (i : ℕ) : t * x ^ i * t⁻¹ = (x ^ i)⁻¹ := by
-  rw [← conj_pow, htx, inv_pow]
-
 theorem not_comm_of_inv (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (htx : t * x * t⁻¹ = x⁻¹) (i : ℕ) :
     t * x ^ i * x ≠ x * (t * x ^ i) := by
   intro h
-  have hxx : x * x ≠ 1 := fun h => hx1 (eq_one_of_cube_of_sq hx3 h)
+  have hxx : x * x ≠ 1 := fun h => hx1 (eq_one_of_pow_three_of_mul_self hx3 h)
   apply hxx
   have h1 : t * x * t⁻¹ = x := by
     calc t * x * t⁻¹ = t * x ^ i * x * (x ^ i)⁻¹ * t⁻¹ := by group
@@ -47,12 +40,12 @@ theorem sq_eq_one_of_inv (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (htx : t * x * t⁻¹
   · have h1 : t * x ^ i * t⁻¹ = x ^ i := by
       rw [← hi]
       group
-    rw [conj_pow_eq_inv htx] at h1
+    rw [conj_pow_of_conj_eq_inv htx] at h1
     have h2 : x ^ i * x ^ i = 1 := by
       calc x ^ i * x ^ i = (x ^ i)⁻¹ * x ^ i := by rw [h1]
         _ = 1 := inv_mul_cancel _
     have h3 : (x ^ i) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hx3, one_pow]
-    rw [hi, eq_one_of_cube_of_sq h3 h2]
+    rw [hi, eq_one_of_pow_three_of_mul_self h3 h2]
   · exfalso
     have htt : t = x ^ i := mul_left_cancel hi
     apply not_comm_of_inv hx3 hx1 htx 0
@@ -71,8 +64,8 @@ theorem exists_bijective_s5s3 {X : Type*} [Group X] [Finite X] {K : Subgroup X} 
   set R := Subgroup.centralizer (K : Set X) with hRdef
   have hRn : R.Normal := Subgroup.normal_centralizer
   have hox : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  have hconj := conj_pow_eq_inv htx
-  have hxx : x * x ≠ 1 := fun h => hx1 (eq_one_of_cube_of_sq hx3 h)
+  have hconj := conj_pow_of_conj_eq_inv htx
+  have hxx : x * x ≠ 1 := fun h => hx1 (eq_one_of_pow_three_of_mul_self hx3 h)
   have hcx := not_comm_of_inv hx3 hx1 htx
   have ht2 : t * t = 1 := sq_eq_one_of_inv hx3 hx1 htx ht hR
   have htinv : t⁻¹ = t := (eq_inv_of_mul_eq_one_left ht2).symm
@@ -148,7 +141,7 @@ theorem exists_bijective_s5s3 {X : Type*} [Group X] [Finite X] {K : Subgroup X} 
       · exfalso
         apply y.2.2.2
         have h3 : (y : X) ^ 3 = 1 := by rw [hi, ← pow_mul, mul_comm, pow_mul, hx3, one_pow]
-        exact eq_one_of_cube_of_sq h3 y.2.2.1
+        exact eq_one_of_pow_three_of_mul_self h3 y.2.2.1
       · refine ⟨⟨i % 3, Nat.mod_lt _ (by norm_num)⟩, Subtype.ext ?_⟩
         show t * x ^ (i % 3) = y
         rw [hi, ← hox, pow_mod_orderOf]
@@ -225,7 +218,7 @@ theorem exists_bijective_s5s3 {X : Type*} [Group X] [Finite X] {K : Subgroup X} 
       have h3 : x ^ i * x ^ i = 1 := by
         calc x ^ i * x ^ i = (x ^ i)⁻¹ * x ^ i := by rw [h2]
           _ = 1 := inv_mul_cancel _
-      exact eq_one_of_cube_of_sq (by rw [← pow_mul, mul_comm, pow_mul, hx3, one_pow]) h3
+      exact eq_one_of_pow_three_of_mul_self (by rw [← pow_mul, mul_comm, pow_mul, hx3, one_pow]) h3
     · exact absurd (hi ▸ hrx) (hcx i)
   have hτodd : ρ₁ τ ∉ alternatingGroup (Fin 5) := by
     intro h

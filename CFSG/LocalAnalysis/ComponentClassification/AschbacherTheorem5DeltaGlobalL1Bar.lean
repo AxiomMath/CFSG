@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalAFrame
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndBar
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveFrame
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -79,7 +81,7 @@ theorem hyp43_bar_U (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatum
   have hHgN : Hg ≤ Subgroup.normalizer (rightConjugate (zStar D Abar) d.g : Set G) :=
     AschbacherTheorem3.rightConjugate_le_normalizer (normalizer_le_normalizer_zStar hC.hyp) d.g
   have hPE : P ⊓ E = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ P (hE2.to_le inf_le_right) hodd inf_le_left
+    two_in_odd_eq_bot _ P (hE2.to_le inf_le_right) hodd inf_le_left
   have hEP : E ≤ Subgroup.normalizer (P : Set G) := fun e he =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hUZ he), hEA he⟩
   have hQH : P ⊔ E ≤ (A ⊓ Hg) ⊔ E :=
@@ -88,7 +90,7 @@ theorem hyp43_bar_U (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatum
     refine sup_le (fun x hx => ?_) (le_sup_right.trans Subgroup.le_normalizer)
     have hxA : x ∈ A := hx.1
     have hxHg : x ∈ Hg := hx.2
-    apply AschbacherToolkit.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     have hle : P ⊔ E ≤ (P ⊔ E).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun p hp => ?_) (fun e he => ?_)
       · rw [Subgroup.mem_comap]

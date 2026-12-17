@@ -14,7 +14,6 @@ open TauCeti CFSG.Open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unita
   CFSG.LieType.BorelTits
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 open CFSG.LieType.SeitzGeneration (Cat)
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls (statedClassical_of_lieModel)
 
 theorem three_le_pRank_centralizer_psu_of_six_le {q : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = q ^ 2) (h3q : ¬ 3 ∣ q) (h3q1 : ¬ 3 ∣ q + 1) {n : ℕ} (hn : 6 ≤ n)
@@ -53,14 +52,14 @@ theorem three_le_pRank_centralizer_psu_of_six_le {q : ℕ} {K : Type} [Field K] 
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hs
     simpa using this
   have hSp : (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ^ 3 = 1 := by
-    rw [← Matrix.toLin'_pow, hspow, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hspow, Matrix.mulVecLin_one]
     rfl
   have hS : ∀ x y, herm (unitaryInvolution K r f)
       (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) x)
       (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) y) =
       herm (unitaryInvolution K r f) x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
   obtain ⟨u, w, hpairs⟩ := CrossUni.exists_hypPairs hσ hζ hσζ hSp hS 3 (by omega)
   obtain ⟨F, hFi, hFc, hFs⟩ := CrossUni.exists_torusHom_pairs hσ.invol hζ hnorm
     (g : GL (Fin n) K) hsiso hs hpairs
@@ -89,7 +88,7 @@ theorem k331Idx_twistedA_of_five_le {r : ℕ} {q : PrimePower}
   have hff : ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA r q
   have hmodel : StatedClassicalModel L .PSU (r + 1) q.p q.exponent := by
-    have := statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedA r q hv e')
+    have := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedA r q hv e')
     rwa [hcc, hff] at this
   obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := hmodel
   obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) (⊤ : Subgroup L)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM17
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -64,8 +67,8 @@ theorem hasBigFix_of_plus [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F
     rw [← Matrix.mul_assoc (nPlus (mu M)), ← phiM_mul_nPlus, Matrix.mul_assoc]
   · have : Finite (QuadraticAlgebra F (mu M) 0) := finite_quadAlg _
     have hc := card_range_phiSL (mu M) hodd φ hφ
-    rw [natCard_sl2, card_quadAlg] at hc
-    rw [natCard_sl2]
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, card_quadAlg] at hc
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
     have hq : 2 ≤ Nat.card F := by omega
     have := card_ineq (Nat.card F) hq
     omega

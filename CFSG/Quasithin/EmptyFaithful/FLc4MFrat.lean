@@ -55,7 +55,7 @@ theorem input15129MFrattini_of (h159 : StageLemma1519) : Input15129MFrattini := 
       (hF.flag.2 1 le_rfl (by rcases hF.n_eq with h | h <;> omega)).2.2.1
     exact (eq_oTwoUpper_sup_of_isSylowTwoOf (hPSyl 1)).le.trans (sup_le hYN hSN)
   have hT2 : IsPGroup 2 T := hq.sylow.1
-  have hZT : quasithinOmegaOneCenter T ≤ T := (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+  have hZT : quasithinOmegaOneCenter T ≤ T := (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hT1 : T ≠ ⊥ := fun hbot => hq.omegaOneCenter_ne_bot (le_bot_iff.mp (hZT.trans hbot.le))
   have hJM : Subgroup.normalizer (thompsonJ T : Set G) ≤ M :=
     (S1414.normalizer_thompsonJ_le_CGS hT2 hT1).trans h19'.one_cgs
@@ -70,7 +70,7 @@ theorem input15129MFrattini_of (h159 : StageLemma1519) : Input15129MFrattini := 
   have hQS : pCoreOf 2 (pPar15129 T Z₁ L n W 1) ≤ s1516 T Z₁ := by
     rw [hP1b]; exact inf_le_left
   have hJQ : thompsonJ (pCoreOf 2 (pPar15129 T Z₁ L n W 1)) = thompsonJ (s1516 T Z₁) :=
-    B6.thompsonJ_eq_of_le hJle hQS
+    GammaExtra.thompsonJ_eq_of_le hJle hQS
   have hP1J : pPar15129 T Z₁ L n W 1 ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
     intro x hx
     have h1 : x ∈ Subgroup.normalizer (pCoreOf 2 (pPar15129 T Z₁ L n W 1) : Set G) :=
@@ -80,9 +80,9 @@ theorem input15129MFrattini_of (h159 : StageLemma1519) : Input15129MFrattini := 
     exact h2
   have hP1M : pPar15129 T Z₁ L n W 1 ≤ M := fun x hx => hJM (hP1J hx)
   have hY₀Y : oTwoUpper (pPar15129 T Z₁ L n W 1) ≤ oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) :=
-    hP1c.trans (oPrimeResidualOf_mono1516 3 (le_inf hP1M (hPG 1)))
+    hP1c.trans (S152U.oPrimeResidualOf_mono_aux 3 (le_inf hP1M (hPG 1)))
   have hY₀V : ⁅V₂, oTwoUpper (pPar15129 T Z₁ L n W 1)⁆ = V₂ :=
-    (h24.three _ (oTwoUpper_idem _) hY₀Y hP1d).1
+    (h24.three _ (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _) hY₀Y hP1d).1
   have hTM : T ≤ M := hM.1.1.2
   have hMV : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans hMV
@@ -106,7 +106,7 @@ theorem input15129MFrattini_of (h159 : StageLemma1519) : Input15129MFrattini := 
       intro v hv
       have h1 := congrArg (fun a : MulAut ↥(V154 T Mc M) =>
         ((a (⟨v, hS.v2_le hv⟩ : ↥(V154 T Mc M)) : ↥(V154 T Mc M)) : G)) hmem
-      simp only [FLc.conjAct_coe (hY₀V' hy)] at h1
+      simp only [SimsF5.tr_conjAct_apply (hY₀V' hy)] at h1
       have h2 : y * v * y⁻¹ = v := h1
       calc v * y = (y * v * y⁻¹) * y := by rw [h2]
         _ = y * v := by group
@@ -142,13 +142,13 @@ theorem input15129MFrattini_of (h159 : StageLemma1519) : Input15129MFrattini := 
     have e1 : autOn (M ⊓ g1_1516 Z₁) (V154 T Mc M) =
         autOn (oTwoUpper (M ⊓ g1_1516 Z₁) ⊔ s1516 T Z₁) (V154 T Mc M) :=
       congrArg (fun X => autOn X (V154 T Mc M)) hHeq
-    rw [e1, autOn_sup ((oTwoUpper_le _).trans hHV) ((hSM.trans hTV))]
+    rw [e1, H13.S127.Mod.autOn_sup ((oTwoUpper_le _).trans hHV) ((hSM.trans hTV))]
     exact sup_le (hO.trans (A4.autOn_mono le_sup_right)) (A4.autOn_mono (hSM.trans le_sup_left))
   have hautM : autOn M (V154 T Mc M) ≤
       autOn (T ⊔ oTwoUpper (pPar15129 T Z₁ L n W 1)) (V154 T Mc M) := by
     have e2 : autOn M (V154 T Mc M) = autOn ((M ⊓ g1_1516 Z₁) ⊔ T) (V154 T Mc M) :=
       congrArg (fun X => autOn X (V154 T Mc M)) (hS.caseI_small (Or.inl hF.four)).symm
-    rw [e2, autOn_sup hHV hTV]
+    rw [e2, H13.S127.Mod.autOn_sup hHV hTV]
     exact sup_le hautH (A4.autOn_mono le_sup_left)
   intro m hm
   have hmN : m ∈ Subgroup.normalizer (V154 T Mc M : Set G) := hMV hm
@@ -161,7 +161,7 @@ theorem input15129MFrattini_of (h159 : StageLemma1519) : Input15129MFrattini := 
   rw [← hS.hV, Subgroup.mem_centralizer_iff]
   intro v hv
   have h1 := congrArg (fun a : MulAut ↥(V154 T Mc M) => ((a ⟨v, hv⟩ : ↥(V154 T Mc M)) : G)) hxeq
-  simp only [FLc.conjAct_coe hxN, FLc.conjAct_coe hmN] at h1
+  simp only [SimsF5.tr_conjAct_apply hxN, SimsF5.tr_conjAct_apply hmN] at h1
   calc v * (x⁻¹ * m) = x⁻¹ * ((x * v * x⁻¹) * m) := by group
     _ = x⁻¹ * ((m * v * m⁻¹) * m) := by rw [h1]
     _ = (x⁻¹ * m) * v := by group

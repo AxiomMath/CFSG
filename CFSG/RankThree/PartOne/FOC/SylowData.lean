@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11d.PSLRank
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.RankThree.PartOne.FOCD.Bridge
 public import CFSG.RankThree.PartOne.K1214.SylowShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,13 +18,6 @@ open Subgroup CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.FOCD
 section Generic
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-theorem commute_of_isCyclic {S : Subgroup G} (hS : IsCyclic S) :
-    ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := by
-  intro x hx y hy
-  have h := (IsCyclic.commGroup (α := S)).mul_comm ⟨x, hx⟩ ⟨y, hy⟩
-  simpa using congrArg Subtype.val h
 
 theorem sylowAbelian_of_shape (hp : p.Prime) {r e : ℕ} (h : K1214.SylowShape p r e G) :
     SylowAbelian p G := by

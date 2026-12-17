@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.OddOrder.ChiefFactorFaithfulLinearImage
 public import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.OddOrder.ChiefFactorAboveCoprimeCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson
 
@@ -16,15 +17,6 @@ open Subgroup ChiefFactorFaithfulImage ChiefFactorFixedLine ChiefFactorLinearAct
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {M : Type*} [Group M]
-
-theorem zpowers_eq_of_mem_of_ne_one {B : Subgroup M} (hB : (Nat.card ↥B).Prime) {b : M}
-    (hb : b ∈ B) (hb1 : b ≠ 1) : zpowers b = B := by
-  have := Fact.mk hB
-  refine le_antisymm (zpowers_le.2 hb) fun x hx => ?_
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp
-    (mem_zpowers_of_prime_card (p := Nat.card ↥B) rfl (g := ⟨b, hb⟩)
-      (by simpa [Subtype.ext_iff] using hb1) (g' := ⟨x, hx⟩))
-  exact Subgroup.mem_zpowers_iff.mpr ⟨n, by simpa using congrArg (Subgroup.subtype B) hn⟩
 
 section Kernel
 
@@ -87,7 +79,7 @@ theorem IsPTypeConfig.isFaithfulImageSetup (hc : IsPTypeConfig H J U B F W2)
   isChiefFactor := hchief
   centralizer_U_le := hCU
   isCyclic_centralizer_B := hc.inf_centralizer_B_eq_W2 ▸ hc.isCyclic_W2
-  eq_zpowers := (zpowers_eq_of_mem_of_ne_one hc.prime_natCard_B hb hb1).symm
+  eq_zpowers := (zpowers_eq_of_prime_natCard hc.prime_natCard_B hb hb1).symm
   commutator_centralizes := hc.commutator_U_le_centralizer_H
 
 section Model

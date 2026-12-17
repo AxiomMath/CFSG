@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslBlocks
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +30,7 @@ theorem goodBlocks_derived {g : GL (Fin n) K}
       (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   have : Group.IsSolvable ((b : {b : primaryFactors (glA g : Module.End K (Fin n → K)) //
       ¬ IsGoodFactor g b}) → blockGL (glA g : Module.End K (Fin n → K)) b.1.1) :=
-    t6psl_isSolvable_pi
+    isSolvable_pi_of_finite
   obtain ⟨k, hk⟩ := t6psl_derived_le_ker (blockDetHom hsq)
   refine ⟨k, fun x hx => ?_⟩
   have hg1 : blockDetHom hsq x = 1 := MonoidHom.mem_ker.1 (hk hx)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFixedTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,123 +95,18 @@ theorem stdTheta_right {i j : Fin D.rank} (hij : i < j)
     hmbFam_suToSL_embSUid_zero L κ A]
   exact DFunLike.congr_fun (L.ε₂_right i j hij h3) (suToSL (f := f) κ 2 A)
 
-private theorem hmbFam_root_apply_mul_apply_nonneg {ε : Fin D.rank → ℤ} (hε : ε ∈ D.roots)
-    (i j : Fin D.rank) : 0 ≤ ε i * ε j := by
-  rcases (RootSystem.ofCartan D.isFiniteType D.divisible).sign ε hε with h | h
-  · exact mul_nonneg (h i) (h j)
-  · nlinarith [h i, h j]
-
-private theorem hmbFam_pair_apply_left {i j : Fin D.rank} (hij : i ≠ j) (z : ℤ × ℤ) :
-    pair i j z i = z.1 := by
-  simp [pair_apply, hij]
-
-private theorem hmbFam_pair_apply_right {i j : Fin D.rank} (hij : i ≠ j) (z : ℤ × ℤ) :
-    pair i j z j = z.2 := by
-  simp [pair_apply, hij.symm]
-
-private theorem hmbFam_pair_reflection_mem_roots {i j : Fin D.rank} {z : ℤ × ℤ}
-    (hz : pair i j z ∈ D.roots) :
-    pair i j (-z.1 - D.cartan i j * z.2, z.2) ∈ D.roots := by
-  have := (RootSystem.ofCartan D.isFiniteType D.divisible).refl_mem i _ hz
-  rwa [RootSystem.ofCartan_refl_apply,
-    reflection_pair_left j (D.isFiniteType.apply_self i)] at this
-
-private theorem hmbFam_nsmul_add_nsmul_eq_pair (i j : Fin D.rank) (σ τ : ℤ) (a b : ℕ) :
-    a • (σ • (Pi.single i 1 : Fin D.rank → ℤ)) + b • (τ • (Pi.single j 1 : Fin D.rank → ℤ)) =
-      pair i j ((a : ℤ) * σ, (b : ℤ) * τ) := by
-  rw [pair_apply, ← natCast_zsmul, ← natCast_zsmul, smul_smul, smul_smul]
-
-private theorem hmbFam_openCone_eq_empty_of_cartan_eq_zero {i j : Fin D.rank} (hij : i ≠ j)
-    (hA : D.cartan i j = 0) {σ τ : ℤ} (hσ : σ = 1 ∨ σ = -1) (hτ : τ = 1 ∨ τ = -1) :
-    openCone D.roots (σ • Pi.single i 1) (τ • Pi.single j 1) = ∅ := by
-  refine Set.eq_empty_iff_forall_notMem.2 ?_
-  rintro ε ⟨hε, a, b, ha, hb, rfl⟩
-  rw [hmbFam_nsmul_add_nsmul_eq_pair] at hε
-  have h1 := hmbFam_root_apply_mul_apply_nonneg hε i j
-  have h2 := hmbFam_root_apply_mul_apply_nonneg (hmbFam_pair_reflection_mem_roots hε) i j
-  rw [hmbFam_pair_apply_left hij, hmbFam_pair_apply_right hij] at h1 h2
-  simp only [hA, zero_mul, sub_zero] at h2
-  have ha' : (0 : ℤ) < a := by exact_mod_cast ha
-  have hb' : (0 : ℤ) < b := by exact_mod_cast hb
-  rcases hσ with rfl | rfl <;> rcases hτ with rfl | rfl <;> nlinarith
-
-private theorem hmbFam_linIndepPair_single {i j : Fin D.rank} (hij : i ≠ j) {σ τ : ℤ}
-    (hσ : σ = 1 ∨ σ = -1) (hτ : τ = 1 ∨ τ = -1) :
-    LinIndepPair (σ • (Pi.single i 1 : Fin D.rank → ℤ))
-      (τ • (Pi.single j 1 : Fin D.rank → ℤ)) := by
-  intro a b h
-  have h1 := congrFun h i
-  have h2 := congrFun h j
-  simp [hij, hij.symm] at h1 h2
-  rcases hσ with rfl | rfl <;> rcases hτ with rfl | rfl <;> simp_all
-
-private theorem hmbFam_commutes_rootGroup_of_cartan_eq_zero (hext : SteinbergExtras D n H)
-    {i j : Fin D.rank} (hij : i ≠ j) (hA : D.cartan i j = 0) {σ τ : ℤ}
-    (hσ : σ = 1 ∨ σ = -1) (hτ : τ = 1 ∨ τ = -1) :
-    ∀ x ∈ D.rootGroup (σ • Pi.single i 1), ∀ y ∈ D.rootGroup (τ • Pi.single j 1),
-      x * y = y * x := by
-  have hroot : ∀ (k : Fin D.rank) (s : ℤ), (s = 1 ∨ s = -1) →
-      s • (Pi.single k 1 : Fin D.rank → ℤ) ∈ D.roots := by
-    intro k s hs
-    have h1 : (Pi.single k 1 : Fin D.rank → ℤ) ∈ D.roots :=
-      (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem k
-    rcases hs with rfl | rfl
-    · simpa using h1
-    · simpa using (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ h1
-  intro x hx y hy
-  have h := hext.commutator_mem _ (hroot i σ hσ) _ (hroot j τ hτ)
-    (hmbFam_linIndepPair_single hij hσ hτ) x hx y hy
-  rw [hmbFam_openCone_eq_empty_of_cartan_eq_zero hij hA hσ hτ] at h
-  simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, Subgroup.mem_bot] at h
-  exact commutatorElement_eq_one_iff_mul_comm.1 h
-
-private theorem hmbFam_commutes_sup_left {A A' B : Subgroup K}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    (h' : ∀ x ∈ A', ∀ y ∈ B, x * y = y * x) :
-    ∀ x ∈ A ⊔ A', ∀ y ∈ B, x * y = y * x := by
-  have hA : A ≤ Subgroup.centralizer (B : Set K) := fun z hz => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact (h z hz w hw).symm
-  have hA' : A' ≤ Subgroup.centralizer (B : Set K) := fun z hz => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact (h' z hz w hw).symm
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.1 ((sup_le hA hA') hx) y hy).symm
-
-private theorem hmbFam_commutes_sup_right {A B B' : Subgroup K}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    (h' : ∀ x ∈ A, ∀ y ∈ B', x * y = y * x) :
-    ∀ x ∈ A, ∀ y ∈ B ⊔ B', x * y = y * x := by
-  intro x hx
-  have hB : B ≤ Subgroup.centralizer ({x} : Set K) := fun y hy => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    rw [hw]
-    exact h x hx y hy
-  have hB' : B' ≤ Subgroup.centralizer ({x} : Set K) := fun y hy => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    rw [hw]
-    exact h' x hx y hy
-  intro y hy
-  exact Subgroup.mem_centralizer_iff.1 ((sup_le hB hB') hy) x (Set.mem_singleton x)
-
 private theorem hmbFam_commutes_rankOne (hext : SteinbergExtras D n H) {i j : Fin D.rank}
     (hij : i ≠ j) (hA : D.cartan i j = 0) :
     ∀ x ∈ rankOne D.rootGroup i, ∀ y ∈ rankOne D.rootGroup j, x * y = y * x := by
   have hroot : ∀ σ τ : ℤ, (σ = 1 ∨ σ = -1) → (τ = 1 ∨ τ = -1) →
       ∀ x ∈ D.rootGroup (σ • Pi.single i 1), ∀ y ∈ D.rootGroup (τ • Pi.single j 1),
         x * y = y * x :=
-    fun σ τ hσ hτ => hmbFam_commutes_rootGroup_of_cartan_eq_zero hext hij hA hσ hτ
+    fun σ τ hσ hτ => Res.hmbSP_commutes_rootGroup_of_cartan_eq_zero hext hij hA hσ hτ
   have h1 : ∀ σ : ℤ, (σ = 1 ∨ σ = -1) →
       ∀ x ∈ D.rootGroup (σ • Pi.single i 1), ∀ y ∈ rankOne D.rootGroup j, x * y = y * x :=
-    fun σ hσ => hmbFam_commutes_sup_right (by simpa using hroot σ 1 hσ (Or.inl rfl))
+    fun σ hσ => hmbSP_commutes_sup_right (by simpa using hroot σ 1 hσ (Or.inl rfl))
       (by simpa using hroot σ (-1) hσ (Or.inr rfl))
-  exact hmbFam_commutes_sup_left (by simpa using h1 1 (Or.inl rfl))
+  exact comm_sup_left (by simpa using h1 1 (Or.inl rfl))
     (by simpa using h1 (-1) (Or.inr rfl))
 
 private theorem hmbFam_mem_rankOne (i : Fin D.rank) (A : SL(2, L.Fld)) :
@@ -232,14 +128,14 @@ theorem StdLevi.ε_commute (hext : SteinbergExtras D n H) {i j : Fin D.rank}
     rintro rfl
     have h1 : coxeterMatrix D.isFiniteType i i = 1 := by
       unfold CFSG.LieType.RootSystem.coxeterMatrix
-      rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, D.isFiniteType.apply_self]
+      rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, D.isFiniteType.isGeneralizedCartan.diag]
       norm_num [TauCeti.coxeterOrder_four]
     rw [h1] at h2
     omega
   have hsymm : ∀ i j : Fin D.rank, D.cartan i j = 0 → D.cartan j i = 0 :=
-    fun i j h => (D.isFiniteType.apply_eq_zero_iff).1 h
+    fun i j h => (D.isFiniteType.isGeneralizedCartan.zero_comm _ _).1 h
   have hA : D.cartan i j = 0 :=
-    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff D.cartan D.isFiniteType.apply_self
+    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff D.cartan D.isFiniteType.isGeneralizedCartan.diag
       (fun _ _ h => D.isFiniteType.apply_mul_apply_mem_of_ne h) hsymm).1 h2
   exact (commute_iff_eq _ _).2
     (hmbFam_commutes_rankOne hext hij hA _ (hmbFam_mem_rankOne L i A) _
@@ -269,7 +165,7 @@ theorem map_range_stdFamily_ι (hext : SteinbergExtras D n H) (i : Fin D.rank) :
   rw [← MonoidHom.range_comp (g := ρ) (f := stdIota L hρ hρr κ hκ i), hcomp,
     MonoidHom.range_comp, range_suToSL L.θ κ hκ 2]
 
-private theorem hmbFam_suToSL_torusTwo (u : normOne (unitaryInvolution Kf 2 f)) :
+public theorem hmbFam_suToSL_torusTwo (u : normOne (unitaryInvolution Kf 2 f)) :
     suToSL (f := f) κ 2 (torusTwo (unitaryInvolution Kf 2 f) u) =
       WeakCT.torusHom L.Fld (Units.map κ.toMonoidHom (u : Kfˣ)) := by
   apply Subtype.ext
@@ -289,7 +185,7 @@ private theorem hmbFam_theta_map_mul (u : normOne (unitaryInvolution Kf 2 f)) :
     _ = 1 := by rw [hu, map_one]
 
 omit [Finite Kf] [CharP Kf 2] in
-private theorem hmbFam_units_map_symm_apply (a : L.Fldˣ) :
+public theorem hmbFam_units_map_symm_apply (a : L.Fldˣ) :
     Units.map κ.toMonoidHom (Units.map κ.symm.toMonoidHom a) = a := by
   ext
   simp

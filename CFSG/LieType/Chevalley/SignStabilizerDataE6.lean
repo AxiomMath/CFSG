@@ -131,11 +131,11 @@ theorem card_kernelPosStabilizer_le_E6
   have hlen : e6SignReps.length = 3 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact (StabCert.card_kernelPosStabilizer_le e6Certificate_check e6SignStab0_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check e6SignStab0_check).trans
       e6SignStab0_passing
-  · exact (StabCert.card_kernelPosStabilizer_le e6Certificate_check e6SignStab1_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check e6SignStab1_check).trans
       e6SignStab1_passing
-  · exact (StabCert.card_kernelPosStabilizer_le e6Certificate_check e6SignStab2_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.e6Certificate_check e6SignStab2_check).trans
       e6SignStab2_passing
 
 end CFSG.LieType.Chevalley

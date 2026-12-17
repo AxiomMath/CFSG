@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6Three
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidAssembly
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodGraph
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -87,7 +88,7 @@ theorem triD4Three_planeBalance_at_torus (hcp : LangComponentPieces) (hAK : AnyK
     mulAut_conj_injective_of_center_eq_bot (exceptional_fixed_center_trivial TwistTag.D4 K σ)
   have hι : Function.Injective (triEmb K σ (AlgebraicClosure K)) := triEmb_injective
   have hinj : Function.Injective (MulAut.conj : ↥S.Γ →* MulAut ↥S.Γ) :=
-    CFSG.HardMathSupport.Timmesfeld.LocalTwo.conj_injective_of_mulEquiv (hd.mulEquiv' hι) hC
+    ComponentClassification.Burgoyne.D4.conj_injective_of_equiv (hd.mulEquiv' hι) hC
   have hbal : FrameBalanced 3 S.Γ S.E :=
     frameBalanced_of_langSetup S hrig hcp.subnormal hcp.inner hcp.suN hcp.twoD hcp.exc hinj
   refine localDeltaIn_eq_bot_of_frameBalanced_mulEquiv hbal (hd.mulEquiv' hι) D₀ hpow hcard

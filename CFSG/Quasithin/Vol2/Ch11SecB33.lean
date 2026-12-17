@@ -30,7 +30,7 @@ theorem concl11_3_2_of_wClos_le (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h1103 :
   have h3 := inf_centralizer_eq_bot h331 hyp hV₁ h2
   have h4 : ¬ IsMulCommutative ↥(conjClosure (fsuV T I)
       (Subgroup.centralizer (V₁ : Set G))) := fun hab =>
-    hnab (isMulCommutative_of_le (conjClosure_normalizer_le h1103 h1123 hyp hV₁ h3) hab)
+    hnab (ComponentClassification.AschbacherTheorem3.isMulCommutative_of_le (conjClosure_normalizer_le h1103 h1123 hyp hV₁ h3) hab)
   refine ⟨?_, h2, h3, fun _ => h4⟩
   rcases SecA.kind_cases h1102 hyp with hk | hk | hk
   · exact absurd (h31.sl3 hk) h2

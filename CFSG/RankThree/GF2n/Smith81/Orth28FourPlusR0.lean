@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Orth28FourPlusAct
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.RankThree.GF2n.Smith81.FourPlus
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank CFSG.RankThree.GF2n
   CFSG.RankThree.GF2n.Stroth80 QuadraticMap
 open scoped commutatorElement
-
-theorem perm_three_key : ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → b * b = 1 → a * b = b * a →
-    a = 1 ∨ b = 1 ∨ a = b := by decide
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
@@ -29,7 +27,7 @@ theorem exists_mem_Lgen_of_data (F : Data M Q Z B) {X : Subgroup G} {x : G} (hs 
     rw [e, h1]; group
   have hXcard : 4 ≤ Nat.card X := by
     obtain ⟨g, hg⟩ := hs.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, Stroth80.natCard_conjSubgroup]
     exact H.q4
   obtain ⟨y, hyX, hy1, hyx⟩ : ∃ y ∈ X, y ≠ 1 ∧ y ≠ x := by
     by_contra hcon
@@ -60,7 +58,7 @@ theorem exists_mem_Lgen_of_data (F : Data M Q Z B) {X : Subgroup G} {x : G} (hs 
   have hy2 : hy' * hy' = 1 := Subtype.ext (hX2 y hyX)
   have hxy2 : (hx' * hy') * (hx' * hy') = 1 := Subtype.ext (hX2 _ hxyX)
   have hcomm' : hx' * hy' = hy' * hx' := Subtype.ext hcomm
-  have key := perm_three_key (permHom F hx') (permHom F hy')
+  have key := s3_comm_sq (permHom F hx') (permHom F hy')
     (by rw [← map_mul, hx2, map_one]) (by rw [← map_mul, hy2, map_one])
     (by rw [← map_mul, ← map_mul, hcomm'])
   rcases key with h | h | h

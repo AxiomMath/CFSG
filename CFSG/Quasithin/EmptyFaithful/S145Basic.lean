@@ -63,3 +63,17 @@ theorem lemma_14_5_14 (S : Setting146 G T M) {H : Subgroup G} (hH : IsHz T M (yO
 end Setting146
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S146zU.UA
+open CFSG.Quasithin
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G}
+
+public theorem hypG (S : Setting146 G T M) :
+    HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) (mcOf T) :=
+  (S.lemma_14_5_14 (S.isHz_iff.mpr S.isHTM_mcOf)).2.toHypF91
+
+end CFSG.Quasithin.S146zU.UA

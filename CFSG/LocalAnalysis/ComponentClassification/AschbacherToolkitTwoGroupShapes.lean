@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,14 +59,6 @@ section Suzuki
 
 variable {P : Type*} [Group P] [Finite P]
 
-theorem commute_of_sq_eq_one {G : Type*} [Group G] (h : ∀ g : G, g ^ 2 = 1) (a b : G) :
-    a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h b)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h (a * b))
-  rw [mul_inv_rev, ha, hb] at hab
-  exact hab.symm
-
 theorem suzuki_two_group (hP : IsPGroup 2 P) {t : P}
     (hcard : Nat.card (Subgroup.centralizer ({t} : Set P)) = 4)
     (hexp : ∀ x ∈ Subgroup.centralizer ({t} : Set P), x ^ 2 = 1) :
@@ -72,7 +67,7 @@ theorem suzuki_two_group (hP : IsPGroup 2 P) {t : P}
   set V := Subgroup.centralizer ({t} : Set P) with hV
   have htV : t ∈ V := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hVab : IsMulCommutative V := ⟨⟨fun a b =>
-    commute_of_sq_eq_one (G := V) (fun g => Subtype.ext (by
+    gold_comm_of_sq_eq_one (V := V) (fun g => Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hexp g g.2)) a b⟩⟩
   have hcent : Subgroup.centralizer (V : Set P) = V := by
     apply le_antisymm
@@ -292,7 +287,7 @@ theorem atMostOneInvolution_of_card_le_two {P : Type*} [Group P] [Finite P]
     exact h
   have htop : Subgroup.zpowers s = ⊤ := Subgroup.eq_top_of_le_card _ hle
   have htmem : t ∈ Subgroup.zpowers s := htop ▸ Subgroup.mem_top t
-  rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hs htmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hs htmem with h1 | h1
   · rw [h1, orderOf_one] at ht
     omega
   · exact h1.symm
@@ -335,7 +330,7 @@ theorem index_two_small_centralizer_shape (hR : IsPGroup 2 R) (P : Subgroup R)
     have hzCb : z ∈ Cb := Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_center_iff.mp hz b).symm
     rw [← hbz] at hzCb
-    rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hb hzCb with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hb hzCb with h | h
     · exact absurd h hz1'
     · have hbc : b ∈ Subgroup.center R := h ▸ hz
       have htop : Cb = ⊤ := by

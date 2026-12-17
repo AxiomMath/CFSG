@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeStd
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieGamma
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,18 +28,6 @@ open scoped commutatorElement Pointwise
 namespace HeOdd
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_one_of_mem_odd_of_pow {Y : Subgroup X} (hY : Odd (Nat.card Y)) {x : X} (hx : x ∈ Y)
-    {n : ℕ} (hn : x ^ (2 ^ n) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : Odd (orderOf x) := hY.of_dvd_nat (Subgroup.orderOf_dvd_natCard Y hx)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases k with _ | k
-  · rwa [pow_zero, orderOf_eq_one_iff] at hk
-  · exfalso
-    rw [hk] at h2
-    exact (Nat.not_even_iff_odd.mpr h2) (even_iff_two_dvd.mpr (dvd_pow_self 2 (Nat.succ_ne_zero k)))
 
 omit [Finite X] in
 theorem commute_of_le_pCore {U Y : Subgroup X} {u v y : X} (hYodd : Odd (Nat.card Y))
@@ -218,7 +211,7 @@ theorem heldOddCoreStep_of_central
   obtain ⟨hsimp, hnab, hK, hU, -, ⟨a, ha2, hLa, hLc⟩, ⟨e⟩⟩ := id hset
   have hmax : GSWeakMaximalComponent L :=
     gsWeakMaximalComponent_of_held hS hHN hnab hK ha2 hLa hLc (nonempty_fusionZStar_equiv_held e)
-  have haN : a ∈ normalizer (L : Set X) := mem_normalizer_of_commute fun x hx =>
+  have haN : a ∈ normalizer (L : Set X) := normalizer_of_commute fun x hx =>
     (mem_centralizer_singleton_iff.mp (hLa hx)).symm
   obtain ⟨S, hSyl, -⟩ := exists_isSylowTwoIn_mem haN ha2
   obtain ⟨E, hET, -, hEe, hE64⟩ := exists_elem_sixtyFour e h64 inf_le_right
@@ -255,10 +248,10 @@ theorem heldOddCoreStep_of_central
     have hle : M ≤ M.comap (MulAut.conj c).toMonoidHom := by
       refine iSup₂_le fun c' hc' => ?_
       intro y hy
-      rw [UnbalancedLayer.mem_conjugate_iff] at hy
+      rw [SolAltLit.mem_conjugate_iff_conj] at hy
       rw [mem_comap]
       have hz : (MulAut.conj c).toMonoidHom y ∈ conjugate L (c' * c⁻¹) := by
-        rw [UnbalancedLayer.mem_conjugate_iff]
+        rw [SolAltLit.mem_conjugate_iff_conj]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [show c' * c⁻¹ * (c * y * c⁻¹) * (c' * c⁻¹)⁻¹ = c' * y * c'⁻¹ by group]
         exact hy
@@ -275,10 +268,10 @@ theorem heldOddCoreStep_of_central
     intro c hc
     have := pPrimeCore_characteristic (p := 2) (G := ↥M)
     refine mem_normalizer_iff.mpr fun x =>
-      ⟨fun hx => Walter.conj_mem_map_of_characteristic (hCM hc) hx, fun hx => ?_⟩
-    have h := Walter.conj_mem_map_of_characteristic (hCM (inv_mem hc)) hx
+      ⟨fun hx => conj_mem_map_of_characteristic' (hCM hc) hx, fun hx => ?_⟩
+    have h := conj_mem_map_of_characteristic' (hCM (inv_mem hc)) hx
     rwa [show c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x by group] at h
-  have hYodd := odd_card_map_pPrimeCore M
+  have hYodd := UnbalancedGS.odd_card_map_pPrimeCore_two M
   obtain ⟨U, hUL, hU4, hUO⟩ := hUc X L hset hW
   have hUY := HeOdd.commute_of_four hU4 hYodd (fun v hv => hCY (hMC (hLM (hUL hv)))) hUO
   obtain ⟨u, huU, hu⟩ : ∃ u ∈ U, orderOf u = 2 := by
@@ -292,7 +285,7 @@ theorem heldOddCoreStep_of_central
     have hle : M ≤ centralizer ((((pPrimeCore 2 ↥M).map M.subtype : Subgroup X)) : Set X) := by
       refine iSup₂_le fun c hc => ?_
       intro x hx
-      rw [UnbalancedLayer.mem_conjugate_iff] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx
       rw [mem_centralizer_iff]
       intro y hy
       have hy' := (mem_normalizer_iff.mp (hCY hc) y).mp hy
@@ -306,7 +299,7 @@ theorem heldOddCoreStep_of_central
     refine le_map_pPrimeCore inf_le_left (fun h hh d hd => mem_inf.mpr
       ⟨mul_mem (mul_mem hh (mem_inf.mp hd).1) (inv_mem hh), ?_⟩) ?_
     · exact (mem_normalizer_iff.mp (hCO (hMC hh)) d).mp (mem_inf.mp hd).2
-    · have hOodd : Odd (Nat.card O) := odd_card_map_pPrimeCore C
+    · have hOodd : Odd (Nat.card O) := UnbalancedGS.odd_card_map_pPrimeCore_two C
       exact hOodd.of_dvd_nat (card_dvd_of_le inf_le_right)
   have hdec : ∀ m ∈ M, ∃ y ∈ (pPrimeCore 2 ↥M).map M.subtype, ∃ l ∈ L, m = y * l := by
     intro m hm

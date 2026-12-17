@@ -21,7 +21,7 @@ theorem y4_sylow_of_norm {P K : Subgroup G} (hP : IsSylowIn 2 (normalizer (K : S
     have hlt : P.subgroupOf Q < (⊤ : Subgroup ↥Q) := lt_of_le_of_ne le_top hPq_ne_top
     have : Group.IsNilpotent ↥Q := IsPGroup.isNilpotent (p := 2) Q.isPGroup
     have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥Q)
-    obtain ⟨g, hgN, hg_notin⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp (hnc _ hlt)).2
+    obtain ⟨g, hgN, hg_notin⟩ := (lt_iff_le_and_exists_mem_notMem.mp (hnc _ hlt)).2
     have hgN' : (g : G) ∈ normalizer (P : Set G) := by
       refine Subgroup.mem_subgroupOf.mp ?_
       rwa [Subgroup.subgroupOf_normalizer_eq hPQ]

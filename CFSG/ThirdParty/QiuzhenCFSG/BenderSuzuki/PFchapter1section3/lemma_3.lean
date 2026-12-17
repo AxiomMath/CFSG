@@ -18,49 +18,10 @@ open PFchapter1section1 PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 3, Lemma 3
 -/
 
-private theorem lemma_3_exists_involution_of_even_card
-    {G : Type*} [Group G] [Finite G] (L : Subgroup G)
-    (hL_even : Even (Nat.card L)) :
-    ∃ u : G, u ∈ L ∧ IsInvolution u := by
-  classical
-  have hL_even_card : Even (Nat.card L) := hL_even
-  have htwo_dvd_card : 2 ∣ Nat.card L := even_iff_two_dvd.mp hL_even_card
-  obtain ⟨u, hu_order⟩ := exists_prime_orderOf_dvd_card' (G := L) 2 htwo_dvd_card
-  refine ⟨u, u.property, ?_⟩
-  constructor
-  · intro hu_one
-    have horder_one : orderOf u = 1 := by
-      have : u = 1 := by
-        ext
-        exact hu_one
-      simp [this]
-    omega
-  · have hpow : u ^ 2 = 1 := by
-      simpa [hu_order] using pow_orderOf_eq_one u
-    exact congrArg Subtype.val hpow
-
-private theorem lemma_3_rightConjugateElem_mul
-    {G : Type*} [Group G] (x y g : G) :
-    rightConjugateElem (x * y) g =
-      rightConjugateElem x g * rightConjugateElem y g := by
-  simp [rightConjugateElem, mul_assoc]
-
 private theorem lemma_3_rightConjugateElem_right_inv
     {G : Type*} [Group G] (x g : G) :
     rightConjugateElem (rightConjugateElem x g) g⁻¹ = x := by
   simp [rightConjugateElem, mul_assoc]
-
-private theorem lemma_3_rightConjugateElem_eq_one_iff
-    {G : Type*} [Group G] (x g : G) :
-    rightConjugateElem x g = 1 ↔ x = 1 := by
-  constructor
-  · intro h
-    calc
-      x = g * rightConjugateElem x g * g⁻¹ := by
-        simp [rightConjugateElem, mul_assoc]
-      _ = 1 := by simp [h]
-  · intro h
-    simp [rightConjugateElem, h]
 
 private theorem lemma_3_sq_ne_one_of_rightConjugateElem_eq
     {G : Type*} [Group G] {x z g : G}
@@ -73,7 +34,7 @@ private theorem lemma_3_sq_ne_one_of_rightConjugateElem_eq
       rightConjugateElem (x ^ 2) g = rightConjugateElem (x * x) g := by
         rw [pow_two]
       _ = rightConjugateElem x g * rightConjugateElem x g :=
-        lemma_3_rightConjugateElem_mul x x g
+        PFchapter1section1.rightConjugateElem_mul x x g
       _ = z * z := by rw [hxg]
       _ = z ^ 2 := by rw [pow_two]
   have hx2_conj_one : rightConjugateElem (x ^ 2) g = 1 := by
@@ -96,10 +57,10 @@ private theorem lemma_3_rightConjugateElem_mem_centralizer_singleton
   calc
     rightConjugateElem x g * rightConjugateElem y g =
         rightConjugateElem (x * y) g := by
-      rw [lemma_3_rightConjugateElem_mul]
+      rw [PFchapter1section1.rightConjugateElem_mul]
     _ = rightConjugateElem (y * x) g := by rw [hcomm]
     _ = rightConjugateElem y g * rightConjugateElem x g :=
-      lemma_3_rightConjugateElem_mul y x g
+      PFchapter1section1.rightConjugateElem_mul y x g
 
 
 private theorem lemma_3_mem_rightConjugate_Q0_of_mem_rightConjugate_H
@@ -267,7 +228,7 @@ private theorem lemma_3_involution_fix_t_to_rightConjugate_H_obligation
       exact congrArg Subtype.val hsq
     have hprod_conj :
         rightConjugateElem (u * t) a⁻¹ = u₀ * t₀ := by
-      exact lemma_3_rightConjugateElem_mul u t a⁻¹
+      exact PFchapter1section1.rightConjugateElem_mul u t a⁻¹
     exact
       (lemma_3_sq_ne_one_of_rightConjugateElem_eq hut2 hprod_conj)
         hprod_sq
@@ -570,7 +531,7 @@ private theorem lemma_3_distinct_involution_standard_pair_obligation
     calc
       rightConjugateElem (u * v) g0 =
           rightConjugateElem u g0 * rightConjugateElem v g0 :=
-        lemma_3_rightConjugateElem_mul u v g0
+        PFchapter1section1.rightConjugateElem_mul u v g0
       _ = u0 * t := by
         dsimp [u0]
         rw [hvg0]
@@ -621,7 +582,7 @@ private theorem lemma_3_distinct_involution_product_conjugate_obligation
   calc
     rightConjugateElem (u * v) g =
         rightConjugateElem u g * rightConjugateElem v g :=
-      lemma_3_rightConjugateElem_mul u v g
+      PFchapter1section1.rightConjugateElem_mul u v g
     _ = q * t := by rw [hu_eq, hv_eq]
 
 private theorem lemma_3_strongly_real_conjugate_obligation
@@ -697,7 +658,7 @@ private theorem lemma_3_strongly_real_conjugate_Q0_sharp
         rw [rightConjugateElem_comp]
       _ = rightConjugateElem (q * t) t := by rw [hxg]
       _ = rightConjugateElem q t * rightConjugateElem t t :=
-        lemma_3_rightConjugateElem_mul q t t
+        PFchapter1section1.rightConjugateElem_mul q t t
       _ = u * t := by rw [hq_back, ht_back]
   refine ⟨u, g * t, huQ0, ?_, hxgt⟩
   intro hu_one
@@ -986,7 +947,7 @@ private theorem lemma_3_standard_product_endpoint_centralizer_obligation
     calc
       rightConjugateElem (q * t) t =
           rightConjugateElem q t * rightConjugateElem t t :=
-        lemma_3_rightConjugateElem_mul q t t
+        PFchapter1section1.rightConjugateElem_mul q t t
       _ = u * t := by rw [hq_back, ht_back]
   have hut2 : (u * t) ^ 2 ≠ 1 :=
     lemma_3_sq_ne_one_of_rightConjugateElem_eq hqt2 hprod
@@ -1102,7 +1063,7 @@ private theorem lemma_3_centralizer_odd_of_no_involutions
       Even (Nat.card (Subgroup.centralizer ({x} : Set G))) :=
     Nat.not_odd_iff_even.mp hodd
   obtain ⟨y, hyC, hyInv⟩ :=
-    lemma_3_exists_involution_of_even_card
+    PFchapter1section1.proposition_6_c_exists_involution_of_even_card
       (Subgroup.centralizer ({x} : Set G)) heven
   exact hno y hyInv hyC
 

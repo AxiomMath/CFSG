@@ -1,11 +1,15 @@
 module
 
 public import CFSG.RankThree.PartTwo.J2Residue.KFacts
-public import Certificates.Certificate111604
 import CFSG.LocalAnalysis.ComponentClassification.J2CoverLift
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
 import CFSG.RankThree.PartTwo.J2Residue.KFactsCommon
 public import CFSG.Monster.B.Co2.PermArr
+import Certificates.Kernel.J2Cover.C16K
+public import Certificates.Data.J2KJCoverC16
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,7 +27,7 @@ theorem c16_spec :
         (compA 315 (wordArr x0Word) eltArrs[a]!) = true) ∧
       maskBit lamMaskD0 0 = false ∧
       ∀ a ∈ d0, ∀ b ∈ d0, bitAt fRows a b = cobBit lamMaskD0 a b := by
-  have h := Certificates.certificate111604
+  have h := CertificateChecks.KernelJ2Cover.C16K.c16_true
   simp only [c16Check, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem,
     Bool.not_eq_true', beq_iff_eq] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -53,24 +57,9 @@ private theorem cP_mul_z0P : cP * z0P = x0P * cP := by
 private theorem x0P_eq : x0P = cP * z0P * cP⁻¹ :=
   eq_mul_inv_of_mul_eq cP_mul_z0P.symm
 
-private theorem card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (g : G) :
-    Nat.card (Subgroup.centralizer ({e g} : Set H)) =
-      Nat.card (Subgroup.centralizer ({g} : Set G)) := by
-  symm
-  refine Nat.card_congr
-    { toFun := fun x => ⟨e x, ?_⟩
-      invFun := fun y => ⟨e.symm y, ?_⟩
-      left_inv := fun x => Subtype.ext (e.symm_apply_apply _)
-      right_inv := fun y => Subtype.ext (e.apply_symm_apply _) }
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_singleton_iff.1 x.2).map e
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using (Subgroup.mem_centralizer_singleton_iff.1 y.2).map e.symm
-
 private theorem card_centralizer_x0P :
     Nat.card (Subgroup.centralizer ({x0P} : Set P)) = 1080 := by
-  rw [x0P_eq, ← MulAut.conj_apply, card_centralizer_mulEquiv, z0P, card_centralizer_mulEquiv]
+  rw [x0P_eq, ← MulAut.conj_apply, card_centralizer_equiv, z0P, card_centralizer_equiv]
   exact Sec4.Sporadic.J2.card_centralizer_z
 
 
@@ -299,28 +288,6 @@ end Main
 section Normalize
 
 
-private theorem exists_sylow_zJ :
-    ∃ S : Sylow 3 Sec4.Sporadic.J2.GJ, Sec4.Sporadic.J2.zJ ∈ (S : Subgroup Sec4.Sporadic.J2.GJ) ∧
-      (S : Subgroup Sec4.Sporadic.J2.GJ) ≤ Subgroup.centralizer {Sec4.Sporadic.J2.zJ} := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card Sec4.Sporadic.J2.P3 =
-      3 ^ (Nat.card Sec4.Sporadic.J2.GJ).factorization 3 := by
-    rw [Sec4.Sporadic.J2.card_P3, Sec4.Sporadic.J2.card_GJ,
-      CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
-        (show 604800 = 3 ^ 3 * 22400 by norm_num) (by norm_num)]
-    norm_num
-  have hz : Sec4.Sporadic.J2.zJ ∈ Sec4.Sporadic.J2.P3 ⊓
-      Subgroup.centralizer (Sec4.Sporadic.J2.P3 : Set Sec4.Sporadic.J2.GJ) := by
-    rw [Sec4.Sporadic.J2.inf_centralizer_P3, ← Sec4.Sporadic.J2.z_eq]
-    exact Subgroup.mem_zpowers _
-  refine ⟨Sylow.ofCard _ hcard, ?_, ?_⟩
-  · rw [Sylow.coe_ofCard]
-    exact hz.1
-  · rw [Sylow.coe_ofCard]
-    intro p hp
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.1 hz.2 p hp
-
 private noncomputable def eJ : J2 ≃* P :=
   CFSG.ComponentClassification.J2Cover.nativeEquivP.trans
     CFSG.ComponentClassification.J2Cover.Lift.toModels
@@ -342,25 +309,9 @@ private theorem exists_sylow_x0 :
     simp only [f, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [x0P_eq, z0P]
   rw [← hfz]
-  exact exists_sylow_mem_le_centralizer_map f hf exists_sylow_zJ
+  exact exists_sylow_mem_le_centralizer_map f hf threeCentral_zJ
 
 end Normalize
-
-private theorem centralizer_inv_singleton {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext k
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor <;> intro h
-  · calc k * x = x * (x⁻¹ * k) * x := by group
-      _ = x * (k * x⁻¹) * x := by rw [← h]
-      _ = x * k := by group
-  · calc k * x⁻¹ = x⁻¹ * (x * k) * x⁻¹ := by group
-      _ = x⁻¹ * (k * x) * x⁻¹ := by rw [← h]
-      _ = x⁻¹ * k := by group
-
-private theorem perfectResidual_le_commutator' (Q : Type*) [Group Q] :
-    perfectResidual Q ≤ commutator Q :=
-  (iInf_le (fun n : ℕ => Subgroup.derivedSeries Q n) 1).trans (Subgroup.derivedSeries_one Q).le
 
 theorem kJCover_holds :
     KJCover := by
@@ -412,7 +363,7 @@ theorem kJCover_holds :
   · exfalso
     rw [h1, zpow_one] at hxR
     obtain ⟨y, hy, hyz⟩ := Subgroup.mem_map.1 hxR
-    have hyT := Group.Abelianization.commutator_le_ker T (perfectResidual_le_commutator' _ hy)
+    have hyT := Group.Abelianization.commutator_le_ker T (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator _ hy)
     have hy' : y = ⟨z, by rw [← hyz]; exact y.2⟩ := Subtype.ext hyz
     rw [MonoidHom.mem_ker, hy'] at hyT
     exact hT _ hyT

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7Defs
 public import CFSG.GH74.KGroups.CoverL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.KGroupsE.K5112
 
 public section
 
@@ -15,7 +18,7 @@ theorem exists_elem_preimage
     (hJ : LieModel J .PSL 3 2 2) :
     ∃ A : Subgroup K, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card A = 16 * Nat.card π.ker := by
   obtain ⟨e⟩ := KGroups.L34.equiv_of_lieModel hJ
-  have hind := KGroups.indepCheck_sound KGroups.L34.indep_ok
+  have hind := KGroups.indepCheck_sound CertificateChecks.KernelKGroupsE.indep_5112K
   have hA := KGroups.preimage_elementary_model π hπ π.ker rfl hZc hZ2
     KGroups.L34.QP.originalSubgroup e KGroups.L34.QE.originalSubgroup KGroups.L34.QE_le
     (KGroups.sqOneCheck_sound _ KGroups.L34.QE_ok KGroups.L34.QE_sq) KGroups.L34.eg0
@@ -29,13 +32,13 @@ theorem exists_elem_preimage
     rw [KGroups.card_group _ KGroups.L34.QE_ok, KGroups.L34.QE_valid.2]
   have hcardE : Nat.card ((KGroups.L34.QE.originalSubgroup.subgroupOf
       KGroups.L34.QP.originalSubgroup).comap e.toMonoidHom) = 16 := by
-    rw [KGroups.card_comap_of_surjective e.toMonoidHom e.surjective]
+    rw [card_comap_surj e.toMonoidHom e.surjective]
     have h1 : Nat.card e.toMonoidHom.ker = 1 := by
       rw [(MonoidHom.ker_eq_bot_iff _).2 e.injective]
       simp
     rw [h1, mul_one, ← hQE]
     exact Nat.card_congr (subgroupOfEquivOfLe KGroups.L34.QE_le).toEquiv
-  rw [KGroups.card_comap_of_surjective π hπ, hcardE]
+  rw [card_comap_surj π hπ, hcardE]
 
 theorem false_of_center
     {J : Type} [Group J] [Finite J] (hJ : SectionalTwoRankLE J 4)
@@ -97,22 +100,6 @@ theorem false_of_center
   have hle := (hJ.quotient Q).card_le_of_elementary A hA
   omega
 
-theorem eq_one_or_eq_of_mem_zpowers {Y : Type} [Group Y] {z c : Y} (hz2 : z ^ 2 = 1)
-    (hc : c ∈ zpowers z) : c = 1 ∨ c = z := by
-  have hzz : z * z = 1 := by rw [← sq]; exact hz2
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hzz, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hzz, one_zpow, one_mul]
-
-theorem sq_eq_one_of_mem_zpowers {Y : Type} [Group Y] {z c : Y} (hz2 : z ^ 2 = 1)
-    (hc : c ∈ zpowers z) : c ^ 2 = 1 := by
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hc with rfl | rfl
-  · exact one_pow 2
-  · exact hz2
-
 theorem false_of_not_mem
     {Y : Type} [Group Y] [Finite Y] (hY : SectionalTwoRankLE Y 4) (L : Subgroup Y)
     (hL : LieModel (↥L ⧸ center ↥L) .PSL 3 2 2) {z : Y} (hzc : z ∈ center Y)
@@ -125,7 +112,7 @@ theorem false_of_not_mem
     rw [injective_iff_map_eq_one]
     rintro ⟨l, c⟩ h
     have h' : (l : Y) * c = 1 := h
-    rcases eq_one_or_eq_of_mem_zpowers hz2 c.2 with hc | hc
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 c.2 with hc | hc
     · rw [hc, mul_one] at h'
       exact Prod.ext (Subtype.ext h') (Subtype.ext hc)
     · exfalso
@@ -152,7 +139,7 @@ theorem false_of_not_mem
     intro w hw
     refine Prod.ext ?_ (Subtype.ext ?_)
     · simp [hmem w hw]
-    · simpa using sq_eq_one_of_mem_zpowers hz2 w.2.2
+    · simpa using conclC_sq_one hz2 w.2.2
   have hker1 : 1 < Nat.card π.ker := by
     rw [one_lt_card_iff_ne_bot]
     intro hbot

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructBasic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Model
 
 public section
 
@@ -82,7 +85,7 @@ theorem ggRCSLayer_of_derivedAt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G₀ M
     · rintro S rfl
       left
       refine ⟨CFSG.Assembly.pCoreOf 2 (ggRCSXd G₀ r), hXdV, ?_, hperf, hpXd,
-        Subgroup.map_subtype_le _, ggIsPGroup_pCoreOf 2 _,
+        Subgroup.map_subtype_le _, RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 _,
         hVXd.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _), ?_⟩
       · exact ggIsSubnormal_of_normal hXdV
           ((Subgroup.normal_subgroupOf_iff_le_normalizer hXdV).mpr hVXd)
@@ -121,7 +124,7 @@ theorem ggRCSLayer_of_derivedAt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G₀ M
           exact one_mem _
         · have h1 : Nat.card S = Nat.card ((alternatingGroup (Fin 3)).comap f) :=
             Nat.card_congr (Subgroup.equivMapOfInjective _ _ X.subtype_injective).symm.toEquiv
-          rw [h1, ggRCSS_card_comap_of_surjective f hfs, ggRCSS_card_alternating_three, hfker]
+          rw [h1, ggRCSS_card_comap_of_surjective f hfs, QuasithinUnique.L246.card_alt3, hfker]
           congr 1
           exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ₁).toEquiv
         · intro _
@@ -129,7 +132,7 @@ theorem ggRCSLayer_of_derivedAt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G₀ M
       · rw [sSup_singleton]
         refine ⟨⟨y, hy⟩, ?_, rfl⟩
         rw [SetLike.mem_coe, Subgroup.mem_comap, Equiv.Perm.mem_alternatingGroup]
-        refine ggRCSS_sign_of_pow_three _ ?_
+        refine sign_eq_one_of_pow_three _ ?_
         rw [← map_pow]
         have : (⟨y, hy⟩ : ↥X) ^ 3 = 1 := Subtype.ext (by simpa using hyp)
         rw [this, map_one]

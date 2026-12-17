@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5HaradaE16
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56H
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56I
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -19,7 +22,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem conjugate_sq_eq_one {H : Subgroup G} {s c : G} (hHsq : ∀ q ∈ H, q * q = 1)
     (hc : c ∈ conjugate H s) : c * c = 1 := by
-  rw [mem_conjugate_iff] at hc
+  rw [SolAltLit.mem_conjugate_iff_conj] at hc
   have h1 := hHsq _ hc
   calc c * c = s⁻¹ * (s * c * s⁻¹ * (s * c * s⁻¹)) * s := by group
     _ = 1 := by rw [h1]; group
@@ -40,7 +43,7 @@ theorem exists_s_of_lt (hSlt : S < T) :
 
 theorem conj_mem_Q_of_mem_conjugate {s c : G} (hss : s * s ∈ S) (hc : c ∈ conjugate Q s) :
     s⁻¹ * c * s ∈ Q := by
-  rw [mem_conjugate_iff] at hc
+  rw [SolAltLit.mem_conjugate_iff_conj] at hc
   have h1 := h.conj_mem_Q (inv_mem hss) hc
   rwa [show (s * s)⁻¹ * (s * c * s⁻¹) * (s * s)⁻¹⁻¹ = s⁻¹ * c * s by group] at h1
 
@@ -68,7 +71,7 @@ theorem false_of_card_Q_eight (hGH : GH74.GH74Statement) (hKG : Foote5KnownGroup
   obtain ⟨a, haE, ha1, haz⟩ : ∃ a ∈ E, a ≠ 1 ∧ a ≠ z := by
     by_contra hno
     push Not at hno
-    have h1 := SmallLocal.card_le_of_forall_mem_finset ({1, z} : Finset G) fun e he => by
+    have h1 := card_le_of_forall_mem_finset ({1, z} : Finset G) fun e he => by
       by_cases he1 : e = 1
       · rw [he1]
         exact Finset.mem_insert_self _ _
@@ -87,7 +90,7 @@ theorem false_of_card_Q_eight (hGH : GH74.GH74Statement) (hKG : Foote5KnownGroup
     · exact ha1 h1
     · exact haz h1
   obtain ⟨c₁, hc₁, hinv, hsw, hsw'⟩ := exists_involution_swap hcomm hbot
-    (fun c hc => by rw [mem_conjugate_iff, show s * (s⁻¹ * c * s) * s⁻¹ = c by group]; exact hc)
+    (fun c hc => by rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * c * s) * s⁻¹ = c by group]; exact hc)
     (fun c hc => h.conj_mem_Q_of_mem_conjugate hss hc) (by rw [hSeq]; exact hss)
   have hW : WreathCfg T Q (conjugate Q s) z a (c₁⁻¹ * s) :=
     { isPGroup := h.sylT.isPGroup
@@ -119,18 +122,18 @@ theorem false_of_card_S_thirtytwo {𝕊 : Type} [Group 𝕊] [Finite 𝕊]
   have hz1 : z ≠ 1 := fun h1 => by have := h.z2; rw [h1, orderOf_one] at this; omega
   have hQsS := h.conjugate_Q_le hsN
   have hAS : Q ⊔ conjugate Q s ≤ S := sup_le h.QS hQsS
-  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [card_conjugate_eq_card, hQ4]
+  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4]
   have hQsq' : ∀ c ∈ conjugate Q s, c * c = 1 := fun c hc => conjugate_sq_eq_one hQsq hc
   have hA16 : Nat.card ↥(Q ⊔ conjugate Q s) = 16 := by
     rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer Q (conjugate Q s)
-      (le_normalizer_of_commute hcomm) (disjoint_iff.mpr hbot), hQ4, hQs4]
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm) (disjoint_iff.mpr hbot), hQ4, hQs4]
   have hidx : Nat.card S = 2 * Nat.card ↥(Q ⊔ conjugate Q s) := by rw [hS32, hA16]
   have hnotboth : ¬ ((∀ g ∈ S, ∀ c ∈ Q, g * c = c * g) ∧
       ∀ g ∈ S, ∀ c ∈ conjugate Q s, g * c = c * g) := by
     rintro ⟨hall, hall'⟩
     have hAZ : ∀ g ∈ S, ∀ c ∈ Q ⊔ conjugate Q s, g * c = c * g := by
       intro g hg c hc
-      obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup_commute hcomm hc
+      obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hc
       rw [← mul_assoc, hall g hg c₁ hc₁, mul_assoc, hall' g hg c₂ hc₂, mul_assoc]
     have hSab : ∀ y ∈ S, ∀ y' ∈ S, y * y' = y' * y := by
       intro y hy y' hy'
@@ -138,7 +141,7 @@ theorem false_of_card_S_thirtytwo {𝕊 : Type} [Group 𝕊] [Finite 𝕊]
       · exact (hAZ y' hy' y hyA).symm
       by_cases hy'A : y' ∈ Q ⊔ conjugate Q s
       · exact hAZ y hy y' hy'A
-      have h1 := mul_mem_of_card_eq_two_mul hAS hidx (inv_mem hy) hy'
+      have h1 := mul_mem_of_index_two hAS hidx (inv_mem hy) hy'
         (fun h2 => hyA (by have h3 := inv_mem h2; rwa [inv_inv] at h3)) hy'A
       calc y * y' = y * (y * (y⁻¹ * y')) := by group
         _ = y * ((y⁻¹ * y') * y) := by rw [hAZ y hy _ h1]
@@ -149,7 +152,7 @@ theorem false_of_card_S_thirtytwo {𝕊 : Type} [Group 𝕊] [Finite 𝕊]
     by_contra hno
     push Not at hno
     refine hnotboth ⟨hno, fun g hg c hc => ?_⟩
-    have h1 := hno _ ((mem_normalizer_iff.mp hsN g).mp hg) _ (mem_conjugate_iff.mp hc)
+    have h1 := hno _ ((mem_normalizer_iff.mp hsN g).mp hg) _ (SolAltLit.mem_conjugate_iff_conj.mp hc)
     calc g * c = s⁻¹ * ((s * g * s⁻¹) * (s * c * s⁻¹)) * s := by group
       _ = s⁻¹ * ((s * c * s⁻¹) * (s * g * s⁻¹)) * s := by rw [h1]
       _ = c * g := by group
@@ -157,16 +160,16 @@ theorem false_of_card_S_thirtytwo {𝕊 : Type} [Group 𝕊] [Finite 𝕊]
     by_contra hno
     push Not at hno
     refine hnotboth ⟨fun g hg c hc => ?_, hno⟩
-    have hgs : s⁻¹ * g * s ∈ S := conj_mem_of_mem_normalizer hsN hg
+    have hgs : s⁻¹ * g * s ∈ S := conj_inv_mem_of_mem_normalizer hsN hg
     have hcs : s⁻¹ * c * s ∈ conjugate Q s := by
-      rw [mem_conjugate_iff, show s * (s⁻¹ * c * s) * s⁻¹ = c by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * c * s) * s⁻¹ = c by group]
       exact hc
     have h1 := hno _ hgs _ hcs
     calc g * c = s * ((s⁻¹ * g * s) * (s⁻¹ * c * s)) * s⁻¹ := by group
       _ = s * ((s⁻¹ * c * s) * (s⁻¹ * g * s)) * s⁻¹ := by rw [h1]
       _ = c * g := by group
   have hx'Q : s⁻¹ * z * s ∈ conjugate Q s := by
-    rw [mem_conjugate_iff, show s * (s⁻¹ * z * s) * s⁻¹ = z by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * z * s) * s⁻¹ = z by group]
     exact h.zQ
   have hx'1 : s⁻¹ * z * s ≠ 1 := fun h1 => hz1 (by
     calc z = s * (s⁻¹ * z * s) * s⁻¹ := by group
@@ -193,7 +196,7 @@ theorem nonabelian_R_of_not_sylow (hGH : GH74.GH74Statement) (hKG : Foote5KnownG
   have hAS : Q ⊔ conjugate Q s ≤ S := sup_le h.QS hQsS
   have hcardA : Nat.card ↥(Q ⊔ conjugate Q s) = Nat.card Q * Nat.card Q := by
     rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer Q (conjugate Q s)
-      (le_normalizer_of_commute hcomm) (disjoint_iff.mpr hbot), card_conjugate_eq_card]
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm) (disjoint_iff.mpr hbot), GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
   have hS8 := h.card_S_le_of_abelian ε hD hab
   have hAcard := card_le_of_le hAS
   rw [hcardA] at hAcard
@@ -227,7 +230,7 @@ theorem nonabelian_R_of_not_sylow (hGH : GH74.GH74Statement) (hKG : Foote5KnownG
       rw [← sq]
       exact hE.2 q (hEeq ▸ hq)
     have hQsq' : ∀ c ∈ conjugate Q s, c * c = 1 := fun c hc => conjugate_sq_eq_one hQsq hc
-    have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [card_conjugate_eq_card, hQ4']
+    have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4']
     obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp h.isPGroup_S
     have hS16 : 16 ≤ Nat.card S := by rw [hQ4'] at hAcard; omega
     have hS32 : Nat.card S ≤ 32 := by rw [hQ4'] at hS8; omega
@@ -260,8 +263,8 @@ theorem nonabelian_R_of_not_sylow (hGH : GH74.GH74Statement) (hKG : Foote5KnownG
       have hSab : ∀ y ∈ S, ∀ y' ∈ S, y * y' = y' * y := by
         intro y hy y' hy'
         rw [← hSeq] at hy hy'
-        exact commute_of_mem_sup_abelian hcomm (fun c hc d hd => commute_of_sq_eq_one hQsq hc hd)
-          (fun c hc d hd => commute_of_sq_eq_one hQsq' hc hd) hy hy'
+        exact commute_of_mem_sup_abelian hcomm (fun c hc d hd => four_comm hQsq hc hd)
+          (fun c hc d hd => four_comm hQsq' hc hd) hy hy'
       have hsyl : ∀ u ∈ Q, u ≠ 1 → IsSylowOf 2 S (centralizer ({u} : Set G)) :=
         fun u hu hu1 => h.isSylowOf_centralizer_of_center hu
           (orderOf_eq_prime (by rw [sq]; exact hQsq u hu) hu1) fun g hg => hSab g hg u (h.QS hu)
@@ -280,7 +283,7 @@ theorem nonabelian_R_of_not_sylow (hGH : GH74.GH74Statement) (hKG : Foote5KnownG
         intro y hy y' hy'
         rw [← hSeq] at hy hy'
         refine commute_of_mem_sup_abelian hcomm hQab (fun c hc d hd => ?_) hy hy'
-        have h2 := hQab _ (mem_conjugate_iff.mp hc) _ (mem_conjugate_iff.mp hd)
+        have h2 := hQab _ (SolAltLit.mem_conjugate_iff_conj.mp hc) _ (SolAltLit.mem_conjugate_iff_conj.mp hd)
         calc c * d = s⁻¹ * ((s * c * s⁻¹) * (s * d * s⁻¹)) * s := by group
           _ = s⁻¹ * ((s * d * s⁻¹) * (s * c * s⁻¹)) * s := by rw [h2]
           _ = d * c := by group

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralityTw
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TriD4
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidDescent
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -54,7 +56,7 @@ theorem planesToralBar_of_not_dvd_weyl {τ : Tag} {p : ℕ} (hp : p.Prime)
   have : Finite A := Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero 2 hp.ne_zero)
   have hAfin : (A : Set (ModGL τ (AlgebraicClosure K))).Finite := Set.toFinite _
   obtain ⟨C, hC, hCN⟩ := exists_conj_le_monomial_bar hℓ
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) hA hAfin hexp
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) hA hAfin hexp
   refine ⟨C⁻¹, inv_mem hC, fun x hx => ?_⟩
   rw [inv_inv]
   exact mem_torusGroup_of_monomial_pow_eq_one hp hW (hCN x hx) (conj_pow_eq_one' C (hexp x hx))
@@ -146,7 +148,7 @@ theorem exists_langSetup_of_plane {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hp : p.Pri
     LangDatum.ofTwist TwistTag.D4 Fr (ℓ ^ f) hFr v hg0C hg0
   have hΦ : D.Φ = twistHom TwistTag.D4 (AlgebraicClosure K) Fr := rfl
   have hd : LangDescent D p (triEmb K σ (AlgebraicClosure K)) :=
-    langDescent_triD4_inner hℓ hf hK σ hσ hFr D hΦ
+    HardMathSupport.Timmesfeld.LangTorus.langDescent_triD4 hℓ hf hK σ hσ hFr D hΦ
   have hfin : Finite D.model := hd.finite_model
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved TwistTag.D4.tag (AlgebraicClosure K) D
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : AlgebraicClosure K) = 0 := by

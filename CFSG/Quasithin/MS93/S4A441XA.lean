@@ -10,6 +10,10 @@ import CFSG.Quasithin.MS93.S4A42Coc
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.Background.HConj
 import CFSG.Quasithin.Background.SmithB51SL3A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.MS93.S4A432F
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -25,75 +29,12 @@ section Lin
 
 variable {F : Type} [Field F]
 
-private theorem mem_span_of_le_orthN {P : Submodule F (Fin 3 → F)}
-    (hP : Module.finrank F P = 2) {y₀ y : Fin 3 → F} (hy₀ : y₀ ≠ 0) (h₀ : P ≤ orthN y₀)
-    (h : P ≤ orthN y) : y ∈ Submodule.span F {y₀} := by
-  have hP0 : orthN y₀ = P := eq_of_le_of_finrank_eq_two h₀ hP (orthN_ne_top hy₀)
-  obtain ⟨i, hi⟩ : ∃ i, y₀ i ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hy₀ (funext hcon)
-  have key : ∀ x : Fin 3 → F, y ⬝ᵥ x = (y i / y₀ i) * (y₀ ⬝ᵥ x) := by
-    intro x
-    set t := (y₀ ⬝ᵥ x) / y₀ i with ht
-    have hx : x - t • Pi.single i 1 ∈ orthN y₀ := by
-      show y₀ ⬝ᵥ (x - t • Pi.single i 1) = 0
-      rw [dotProduct_sub, dotProduct_smul, dotProduct_single, mul_one, smul_eq_mul, ht,
-        div_mul_cancel₀ _ hi, sub_self]
-    have hx' : y ⬝ᵥ (x - t • Pi.single i 1) = 0 := h (hP0 ▸ hx)
-    rw [dotProduct_sub, dotProduct_smul, dotProduct_single, mul_one, smul_eq_mul,
-      sub_eq_zero] at hx'
-    rw [hx', ht]
-    ring
-  rw [Submodule.mem_span_singleton]
-  refine ⟨y i / y₀ i, funext fun j => ?_⟩
-  have := key (Pi.single j 1)
-  rw [dotProduct_single, mul_one, dotProduct_single, mul_one] at this
-  rw [Pi.smul_apply, smul_eq_mul, this]
-
-private theorem card_dual_fix_le [Finite F] {A : Subgroup (SL3 F)}
-    (hA : 2 ≤ Module.finrank F (commN A)) (S : Set (Fin 3 → F))
-    (hS : ∀ y ∈ S, ∀ g ∈ A, dualMat g *ᵥ y = y) : Nat.card S ≤ Nat.card F := by
-  by_cases h0 : ∀ y ∈ S, y = 0
-  · have hsub : S ⊆ {0} := fun y hy => h0 y hy
-    calc Nat.card S ≤ Nat.card ({0} : Set (Fin 3 → F)) :=
-          Nat.card_mono (Set.finite_singleton 0) hsub
-      _ = 1 := Nat.card_unique
-      _ ≤ Nat.card F := Nat.card_pos
-  push Not at h0
-  obtain ⟨y₀, hy₀S, hy₀⟩ := h0
-  have h₀ : commN A ≤ orthN y₀ := commN_le_orthN (hS y₀ hy₀S)
-  have hP : Module.finrank F (commN A) = 2 := by
-    have h1 := Submodule.finrank_mono h₀
-    have h2 : Module.finrank F (orthN y₀) < 3 := by
-      have := Submodule.finrank_lt (orthN_ne_top hy₀)
-      rwa [Module.finrank_fin_fun] at this
-    omega
-  have hsub : S ⊆ (Submodule.span F {y₀} : Set (Fin 3 → F)) := fun y hy =>
-    mem_span_of_le_orthN hP hy₀ h₀ (commN_le_orthN (hS y hy))
-  calc Nat.card S ≤ Nat.card (Submodule.span F {y₀} : Set (Fin 3 → F)) :=
-        Nat.card_mono (Set.toFinite _) hsub
-    _ = Nat.card F := by
-        change Nat.card ↥(Submodule.span F {y₀}) = Nat.card F
-        rw [Module.natCard_eq_pow_finrank (K := F), finrank_span_singleton hy₀, pow_one]
-
 end Lin
 
 section Count
 
 variable {Γ : Type} [Group Γ] {F : Type} [Field F] {L V K : Subgroup Γ}
   {α : ↥L →* ↥(StatedSL 3 F)} {dual : Bool}
-
-private theorem card_eq_of_natSec [Finite F] (N : NatSec L V K α dual) :
-    Nat.card ↥V = Nat.card ↥K * Nat.card F ^ 3 := by
-  have h1 := Subgroup.card_mul_index N.β.ker
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr N.surj, Subgroup.card_top] at h1
-  have hker : N.β.ker = K.subgroupOf V := by
-    ext v
-    rw [MonoidHom.mem_ker, N.ker v, Subgroup.mem_subgroupOf]
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe N.le).toEquiv] at h1
-  rw [← h1, show Nat.card (Multiplicative (Fin 3 → F)) = Nat.card (Fin 3 → F) from rfl,
-    Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
 
 private theorem card_le_of_coord_mem (N : NatSec L V K α dual) {H : Subgroup Γ}
     (hKH : K ≤ H) (hHV : H ≤ V) {S : Set (Fin 3 → F)} [Finite S]
@@ -202,7 +143,7 @@ theorem vcirc_le_of_good (hb : 4 < critDist 𝔛)
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   have hq : 1 < Fintype.card F := by
     rw [← Nat.card_eq_fintype_card]
     exact Finite.one_lt_card
@@ -227,7 +168,7 @@ theorem vcirc_le_of_good (hb : 4 < critDist 𝔛)
       rw [← hgγ]
       exact (adj_smul _ g γ₀ β₀).mpr hβγ₀.symm
     have hρδ : 𝔄 (g • β₀) (g • α₀) := (adj_smul _ g β₀ α₀).mpr hαβ₀.symm
-    have hδ : IsMVtx 𝔛 (g • α₀) := (isMVtx_smul _ g α₀).mpr hα₀
+    have hδ : IsMVtx 𝔛 (g • α₀) := (PU.isMVtx_smul _ g α₀).mpr hα₀
     have hdδν : (puAmalgam h.le).treeGraph.dist (g • α₀) ν = critDist 𝔛 := by
       have t := dist_triangle 𝔛 (g • α₀) μ' ν
       have t1 : (puAmalgam h.le).treeGraph.dist (g • α₀) μ' ≤ 2 := by
@@ -247,7 +188,7 @@ theorem vcirc_le_of_good (hb : 4 < critDist 𝔛)
   have hZ₂s := hZs g₂ hcδ₂
   set A := ZM 𝔛 (g₁ • α₀) ⊔ ZM 𝔛 (g₂ • α₀)
   have hAs : A ≤ stab 𝔛 ν := sup_le hZ₁s hZ₂s
-  have hνs := finite_stab h hν
+  have hνs := S310.finite_stab_of_isMVtx h hν
   have hQs : Qv 𝔛 ν ≤ stab 𝔛 ν := qv_le_stab _ ν
   have hUs : Uloc h.le L ν ≤ stab 𝔛 ν :=
     (uloc_le_zm h hfull hν).trans ((zm_le_qv_self _ hν hb0).trans hQs)
@@ -400,7 +341,7 @@ theorem vcirc_le_of_good (hb : 4 < critDist 𝔛)
   have hWXc : Nat.card ↥(W ⊓ X) ≤ Nat.card ↥C * Fintype.card F :=
     (card_le_of_coord_mem NC (le_inf hCW hCX) inf_le_left hWXS).trans
       (Nat.mul_le_mul_left _ hSq)
-  have hsup := L441.card_sup_mul_card_inf (A := W) (B := X) ((hXV.trans hVs).trans hWn)
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := W) (B := X) ((hXV.trans hVs).trans hWn)
   have hle : Nat.card ↥(Vv 𝔛 ν) ≤ Nat.card ↥(W ⊔ X) := by
     have hCpos : 0 < Nat.card ↥C := Nat.card_pos
     have key : Nat.card ↥C * Fintype.card F * (Fintype.card F ^ 2 * Nat.card ↥X) ≤

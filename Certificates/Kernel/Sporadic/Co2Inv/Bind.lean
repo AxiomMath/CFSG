@@ -12,6 +12,9 @@ import all Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Cover
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 set_option maxRecDepth 400000
 set_option exponentiation.threshold 600
@@ -81,8 +84,8 @@ theorem seedRows_eq (l : Nat) : seedRows l = unpackR 22 (seedK l) := by
   unfold seedRows seedK
   rw [selN_eq]
   by_cases h : l = 0
-  · rw [iteT h, h, Nat.beq_refl, iteT rfl, seedA]
-  · rw [iteF h, beq_false h, iteF Bool.false_ne_true, seedB]
+  · rw [CFSG.KS.PF.iteT h, h, Nat.beq_refl, CFSG.KS.PF.iteT rfl, seedA]
+  · rw [CFSG.KS.PF.iteF h, CFSG.nbeqF h, CFSG.KS.PF.iteF Bool.false_ne_true, seedB]
 
 theorem wordRowsSeed_eq : ∀ w : List Nat, wordRowsSeed w = unpackR 22 (wordK w)
   | [] => idRows_eq
@@ -113,7 +116,7 @@ theorem cand_facts {c : Nat} (hc : c < 54) : (co2InvCands[c]!).1 < 3 ∧
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hw : candW c = unpackR 22 (WT c) := by
     rw [candW, wordRowsSeed_eq, Nat.eq_of_beq_eq_true h2]
-  refine ⟨blt_iff.1 h1, hw, ?_, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
+  refine ⟨CFSG.blt_eq_true.1 h1, hw, ?_, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
   rw [hw, inv22_unpack, Nat.eq_of_beq_eq_true (inv_ok c hc)]
   rfl
 

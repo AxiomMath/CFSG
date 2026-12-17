@@ -4,6 +4,9 @@ public import Certificates.Kernel.AE6FW.Checks
 public import Certificates.Kernel.AE6Core.Final
 public import CFSG.Certificates.Kernel.AE6FWSound
 public import Certificates.Data.AE6ModelFW
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.AE6Q8.Facts
 
 public section
 
@@ -19,12 +22,8 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.YoshQ CFSG.KC.KGC31P 
 open CFSG.KC.Child3 (tabP)
 open CertificateChecks.KernelAE6F (RG WL gensRG allTables_wQ hsz tabP_eq_tabN toTable_eq_tabN
   prep_curtis imageList_of_tabN)
-open CertificateChecks.KernelAE6Core (cPerms_eq tab_conj hn32)
+open CertificateChecks.KernelAE6Core (cPerms_eq tab_conj)
 open CertificateChecks.KernelAE6Q8
-
-theorem sc_gen : ∀ l < 4, SC.S l = CertificateChecks.KernelO8.AP.S (2 * l) := by
-  intro l hl
-  interval_cases l <;> decide
 
 theorem sGens_img : ∀ j < (sGens ()).length,
     imageList ((sGens ()).getD j 1) = (unpack 360 9 (SC.S j)).toList := by
@@ -38,7 +37,7 @@ theorem sGens_img : ∀ j < (sGens ()).length,
     rw [List.getD_eq_getElem _ _ hj]
     unfold sGens
     interval_cases j <;> rfl
-  rw [e, sc_gen j hj4]
+  rw [e, KernelAE6Q8.gen_eq_AP j hj4]
   exact imageList_of_tabN (toTable_eq_tabN (prep_curtis (by omega)))
 
 theorem chainS : ChainK 360 9 (sGens ()) sDerive (#v[0, 2, 4, 24, 8] : Vector (Fin 360) 5)
@@ -80,7 +79,7 @@ theorem getD_map_tab {γ : Type} (L : List γ)
   cases L[k]? with
   | none =>
     simp only [Option.map_none, Option.getD_none]
-    exact ⟨(toTable_one hn32).trans (idT_tabN' dims), (toTable_one hn32).trans (idT_tabN' dims)⟩
+    exact ⟨(toTable_one CFSG.n360_lt).trans (idT_tabN' dims), (toTable_one CFSG.n360_lt).trans (idT_tabN' dims)⟩
   | some c =>
     simp only [Option.map_some, Option.getD_some]
     exact h c
@@ -95,8 +94,8 @@ theorem tp_getD (k : Nat) :
 theorem q8Span_tab {i j : Equiv.Perm (Fin 360)} {a b : Nat} (hi : toTable i = tabN 360 9 a)
     (hj : toTable j = tabN 360 9 b) :
     (q8Span i j).map toTable = (q8SpanN a b).map (tabN 360 9) := by
-  simp only [q8Span, q8SpanN, List.map_cons, List.map_nil, pow_two, toTable_mul hn32,
-    toTable_inv hn32, toTable_one hn32, hi, hj, compT_tabN' dims, invT_tabN' dims,
+  simp only [q8Span, q8SpanN, List.map_cons, List.map_nil, pow_two, toTable_mul CFSG.n360_lt,
+    toTable_inv CFSG.n360_lt, toTable_one CFSG.n360_lt, hi, hj, compT_tabN' dims, invT_tabN' dims,
     idT_tabN' dims]
 
 theorem filter_tab (L : List Nat) :
@@ -126,7 +125,7 @@ theorem fwInS_eq : fwInS () = fwInSN SL WL := by
 theorem fwNorm_eq : fwNorm () = fwNormN TPN WL := by
   unfold fwNorm fwNormN TPN twinPairsN
   simp only [allTables_wQ, twinPairs_eq, List.all_map, Function.comp_def, q8Span, q8SpanN,
-    List.all_cons, List.all_nil, pow_two, toTable_mul hn32, toTable_inv hn32, toTable_one hn32,
+    List.all_cons, List.all_nil, pow_two, toTable_mul CFSG.n360_lt, toTable_inv CFSG.n360_lt, toTable_one CFSG.n360_lt,
     toTable_aeWord gensRG.get, conjT, conjN, memT_tabN, compT_tabN' dims, invT_tabN' dims,
     idT_tabN' dims]
 
@@ -134,7 +133,7 @@ theorem fwMeet_eq : fwMeet () = fwMeetN TPN WL := by
   unfold fwMeet fwMeetN TPN twinPairsN sqOneN
   simp only [allTables_wQ, twinPairs_eq, List.all_map, List.any_map, Function.comp_def, q8Span,
     q8SpanN, List.all_cons, List.all_nil, List.any_cons, List.any_nil, pow_two,
-    toTable_mul hn32, toTable_inv hn32, toTable_one hn32, toTable_aeWord gensRG.get, memT,
+    toTable_mul CFSG.n360_lt, toTable_inv CFSG.n360_lt, toTable_one CFSG.n360_lt, toTable_aeWord gensRG.get, memT,
     CFSG.KC.AE6F.memN,
     sqOneT, compT_tabN' dims, invT_tabN' dims, idT_tabN' dims, tblEq_tabN' dims]
 
@@ -147,7 +146,7 @@ theorem fwFrames_tab : fwFrames () = framesG (SL.map (tabN 360 9))
     (fun X => (WL.map (tabN 360 9)).all fun T => commT 360 T X)
     (fun X => (WL.map (tabN 360 9)).all fun T => commT 360 T X) := by
   unfold fwFrames framesG
-  simp only [allTables_sQ, allTables_wQ, frameCands_eq, all_and2]
+  simp only [allTables_sQ, allTables_wQ, frameCands_eq, CFSG.tmList_all_and]
 
 theorem KA_length : KA.length = (frameCandsN TPN 0).length + (frameCandsN TPN 1).length +
     (frameCandsN TPN 2).length + (frameCandsN TPN 3).length := by

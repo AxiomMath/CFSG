@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.NQCatLieOverRank2
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22f
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -41,7 +43,7 @@ theorem uc22s2114_map_eq_of_solvable {L X : Subgroup G} (hX : Group.IsSolvable �
     show rhoInf L ⟨b, hbL⟩ (piInf L q) ∈ ψ.range
     rw [rhoInf_mk]
     refine hmem _ ?_
-    rw [rhoInf_mk_coe]
+    rw [actN_mk_coe]
     exact (mem_normalizer_iff.1 hbX _).1 (hQX ⟨q, hq, rfl⟩)
   let S : Sylow 2 (BarInf L) :=
     Q.mapSurjective (QuotientGroup.mk'_surjective (CFSG.solvableRadical ↥L))
@@ -66,7 +68,7 @@ theorem uc22s2114_exists_map_eq_of_permutes {L T B : Subgroup G} (hTL : IsSylowO
   obtain ⟨Q, hQ⟩ := hTL
   refine ⟨(Q : Subgroup ↥L).map (piInf L), isSylowTwoOf_map_piInf L Q,
     uc22s2114_map_eq_of_solvable (uc22p2214_isSolvable_sup hBodd hBc hT hperm) Q ?_
-      (hSO _ (isSylowTwoOf_map_piInf L Q)) (le_normalizer (mem_sup_left hb)) hbL⟩
+      (hSO _ (isSylowTwoOf_map_piInf L Q)) (le_normalizer (Subgroup.mem_sup_left hb)) hbL⟩
   rw [hQ]
   exact inf_le_left.trans le_sup_right
 
@@ -78,7 +80,7 @@ theorem uc22s2114_exists_map_eq_of_solvOver {D : Data G} {Ch : Choice2011 G} (c 
       U.map (inducedBarInfAutHom L ⟨b, hbL⟩).toMonoidHom = U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hB0c, -, -, -, -, -, -, -, hperm, -⟩ := c.hB0
-  exact uc22s2114_exists_map_eq_of_permutes (uc22p2214_isSylowOf_inf D.sylowM hL.1)
+  exact uc22s2114_exists_map_eq_of_permutes (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1)
     (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM).2.1
     (uc22p22f_odd_card_B { c with B := c.B0, hB := c.hB0, hle := le_rfl }) hB0c hperm hSO hb hbL
 

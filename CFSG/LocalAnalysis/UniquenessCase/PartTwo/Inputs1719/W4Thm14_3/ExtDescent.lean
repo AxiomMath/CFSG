@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_3.ExtCoboundary
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Small
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -21,15 +22,6 @@ private theorem map_mulVec_matRep {G : Type*} [Group G] {W : Type*} [AddCommGrou
   funext i
   rw [matRepE_apply]
   exact RingHom.map_mulVec ιD (matRep b g) x i
-
-private theorem n_dvd_of_shift_card_one {n d : ℕ} {J : Finset ℕ} (hJ : J.card = 1)
-    (hJn : ∀ i ∈ J, i < n) (hshift : J.image (fun i => (i + d) % n) = J) : n ∣ d := by
-  classical
-  obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hJ
-  have hj : j < n := hJn j (Finset.mem_singleton_self j)
-  have hjd : (j + d) % n = j := by simpa using hshift
-  have h1 : (j + d) % n = (j + 0) % n := by rw [hjd, add_zero, Nat.mod_eq_of_lt hj]
-  exact Nat.modEq_zero_iff_dvd.mp (Nat.ModEq.add_left_cancel' j h1)
 
 theorem mem_B1_of_matRepE {G : Type} [Group G] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     [Finite W] (ρ : Representation (ZMod 2) G W) [Fact ρ.IsIrreducible] {m : ℕ}
@@ -108,7 +100,7 @@ theorem isNaturalModule_of_cocycle {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F]
   rcases Nat.lt_or_ge J.card 2 with hlt | hge
   · have hk : J.card = 1 := by omega
     have hdim2 : Module.finrank (EndRing ρ) W = 2 := by rw [hdimJ, hk]; norm_num
-    have hnd : n ∣ d := n_dvd_of_shift_card_one hk hJn hshift
+    have hnd : n ∣ d := dvd_of_shift_card_one hk hJn hshift
     exact CFSG.RankThree.GF2n.Tim81.Sec2.isNaturalModule_of_dvd hn1 hF ρ hnt hDcard hdim2 hnd
   · exfalso
     let c' : SL(2, F) → (J → Fin 2) → E :=

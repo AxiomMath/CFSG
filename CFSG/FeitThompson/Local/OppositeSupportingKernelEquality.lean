@@ -51,7 +51,7 @@ theorem main
     · exact h.symm
     · exfalso
       obtain ⟨hk, -, -⟩ := hgrowth hlt
-      have hnb := _root_.CFSG.FeitThompson.Proofs.FBG_opposite_supporting_kernel_norm_bound
+      have hnb := CFSG.FeitThompson.OppositeSupportingKernelNormBound.main
         h₂ h₃ h₄ h₅ h₆ G hG S T U V W₁ W₂ p q hpair M hM hVM hlt
       have hu0 : (0 : ℝ) < (Nat.card ↥U : ℝ) := by
         exact_mod_cast Nat.card_pos (α := ↥U)
@@ -151,16 +151,6 @@ namespace CFSG.FeitThompson.Proofs
 public section
 
 universe u
-
-theorem FBG_opposite_supporting_kernel_equality
-    (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_five_type_local_classification.{u})
-    (h₂ : _root_.CFSG.FeitThompson.Statements.FBG_type_II_supporting_maximal_configuration.{u})
-    (h₃ : _root_.CFSG.FeitThompson.Statements.FCH_actual_paired_support_saturation.{u})
-    (h₄ : _root_.CFSG.FeitThompson.Statements.FCH_type_I_frobenius_coherent_family.{u})
-    (h₅ : _root_.CFSG.FeitThompson.Statements.FCH_type_p_action_kernel_ratio.{u})
-    (h₆ : _root_.CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u}) :
-    _root_.CFSG.FeitThompson.Statements.FBG_opposite_supporting_kernel_equality.{u} :=
-  CFSG.FeitThompson.OppositeSupportingKernelEquality.main.{u} h₁ h₂ h₃ h₄ h₅ h₆
 
 end
 

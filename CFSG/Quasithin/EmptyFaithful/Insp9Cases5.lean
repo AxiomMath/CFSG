@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases3
 public import CFSG.Quasithin.EmptyFaithful.Insp9P7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -77,7 +78,7 @@ theorem inspCase5 : InspCase fun {_} _ H₁ H₂ => F6.IsF618CaseFive H₁ H₂ 
     intro H₁ H₂ hHH hc
     obtain ⟨⟨q, hq, hmod, hPGL⟩, ⟨eT⟩, -⟩ := hc
     have hT : Nat.card ↥(D₁ ⊓ D₂) = 8 := by
-      rw [← hHH, Nat.card_congr eT.toEquiv, card_D8]
+      rw [← hHH, Nat.card_congr eT.toEquiv, card_dihedral_four]
     exact (prime_dvd_card_false h hs hT hq (by omega) (prime_dvd_card_pgl2 hq hPGL)).elim
   rcases hP with hP | hP
   · exact key D₁ D₂ rfl hP
@@ -90,7 +91,7 @@ theorem inspCase3 : InspCase fun {_} _ H₁ H₂ => F6.IsF618CaseThree H₁ H₂
     intro H₁ H₂ hHH hc
     obtain ⟨p, K, Z, hp, hmod, hK, -, -, -, -, ⟨eT⟩, -⟩ := hc
     have hT : Nat.card ↥(D₁ ⊓ D₂) = 8 := by
-      rw [← hHH, Nat.card_congr eT.toEquiv, card_D8]
+      rw [← hHH, Nat.card_congr eT.toEquiv, card_dihedral_four]
     have hp2 : p ≠ 2 := by omega
     have hKcard := two_mul_card_psl_two_pow hp2 hK
     have hpK : p ∣ Nat.card ↥K := by

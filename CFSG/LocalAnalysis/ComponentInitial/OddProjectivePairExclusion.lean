@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -13,38 +15,6 @@ open scoped MatrixGroups
 namespace OddProjectivePair
 
 variable {K : Type*} [Field K] {n : ℕ}
-
-theorem fin_two_eq_one_or_eq_neg_one (htwo : (2 : K) ≠ 0) {M : Matrix (Fin 2) (Fin 2) K}
-    (hM : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  have h00 := congrFun (congrFun hM 0) 0
-  have h01 := congrFun (congrFun hM 0) 1
-  have h10 := congrFun (congrFun hM 1) 0
-  have h11 := congrFun (congrFun hM 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at h00 h01 h10 h11
-  rw [Matrix.det_fin_two] at hdet
-  have hs : M 0 0 + M 1 1 ≠ 0 := by
-    intro hs
-    apply htwo
-    linear_combination M 0 0 * hs - h00 - hdet
-  have hb : M 0 1 = 0 := by
-    have : M 0 1 * (M 0 0 + M 1 1) = 0 := by linear_combination h01
-    exact (mul_eq_zero.1 this).resolve_right hs
-  have hc : M 1 0 = 0 := by
-    have : M 1 0 * (M 0 0 + M 1 1) = 0 := by linear_combination h10
-    exact (mul_eq_zero.1 this).resolve_right hs
-  have had : M 1 1 = M 0 0 := by
-    have : (M 0 0 - M 1 1) * (M 0 0 + M 1 1) = 0 := by linear_combination h00 - h11
-    exact (sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hs)).symm
-  have ha : M 0 0 * M 0 0 = 1 := by linear_combination h00 - M 1 0 * hb
-  rcases mul_self_eq_one_iff.1 ha with h | h
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, had, h]
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, had, h]
 
 theorem restrict_eq_one_or_neg_one (htwo : (2 : K) ≠ 0) {A W : Submodule K (Fin n → K)}
     (hA2 : Module.finrank K A = 2) {x : GL (Fin n) K} (hx : x ∈ summandSpecialLinear A W)
@@ -127,7 +97,7 @@ theorem summandDiagonalMap_involutive (d : Fin r → K) (hd : ∀ i, d i * d i =
       show (fun i => d i * d i) = fun _ => (1 : K) from funext hd, Matrix.diagonal_one,
       Matrix.toLin_one, LinearMap.id_apply]
   intro v
-  simp only [summandDiagonalMap, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [summandDiagonalMap, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     LinearEquiv.symm_apply_apply, LinearMap.prodMap_apply, LinearMap.id_apply, hDD]
   exact (Submodule.prodEquivOfIsCompl A W hAW).apply_symm_apply v
 
@@ -190,27 +160,6 @@ theorem signs_right {r : ℕ} {p q : Fin r} (hpq : p ≠ q) : (signs p q q : K) 
 theorem signs_of_ne {r : ℕ} {p q i : Fin r} (hp : i ≠ p) (hq : i ≠ q) : (signs p q i : K) = 1 := by
   simp [signs, hp, hq]
 
-theorem commutator_eq_self_of_isQuasisimple {G : Type*} [Group G] {B : Subgroup G}
-    (hB : CFSG.Assembly.IsQuasisimple B) : ⁅B, B⁆ = B := by
-  have h := congrArg (Subgroup.map B.subtype) hB.1
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-
-theorem exists_ne_one_ne_one_ne {G : Type*} [Group G] {V : Subgroup G} (hV : Nat.card V = 4) :
-    ∃ v ∈ V, ∃ v' ∈ V, v ≠ 1 ∧ v' ≠ 1 ∧ v ≠ v' := by
-  have : Finite V := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite V
-  have h3 : 2 < Fintype.card V := by rw [← Nat.card_eq_fintype_card, hV]; norm_num
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.1 h3
-  have hne : ∀ x y : V, x ≠ y → (x : G) ≠ y := fun x y h h' => h (Subtype.ext h')
-  by_cases ha : a = 1
-  · subst ha
-    exact ⟨b, b.2, c, c.2, (hne _ _ hab).symm, (hne _ _ hac).symm, hne _ _ hbc⟩
-  by_cases hb : b = 1
-  · subst hb
-    exact ⟨a, a.2, c, c.2, hne _ _ ha, (hne _ _ hbc).symm, hne _ _ hac⟩
-  exact ⟨a, a.2, b, b.2, hne _ _ ha, hne _ _ hb, hne _ _ hab⟩
-
 theorem ne_bot_of_card_eq_four {G : Type*} [Group G] {V B : Subgroup G} (hVB : V ≤ B)
     (hV : Nat.card V = 4) : B ≠ ⊥ := by
   rintro rfl
@@ -235,8 +184,8 @@ theorem odd_projective_linear_commuting_universal_pair_exclusion
         (centralizer ({s} : Set (ProjGenLinGroup (Fin n) K)))) := by
   rintro ⟨B₁, B₂, hq₁, hq₂, hcomm, ⟨V₁, hV₁, hV₁e, hV₁c⟩, ⟨V₂, hV₂, hV₂e, hV₂c⟩, h₁, h₂⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hB₁p := commutator_eq_self_of_isQuasisimple hq₁
-  have hB₂p := commutator_eq_self_of_isQuasisimple hq₂
+  have hB₁p := StandardType.commutator_self_eq_of_isQuasisimple hq₁
+  have hB₂p := StandardType.commutator_self_eq_of_isQuasisimple hq₂
   have hB₁ne := ne_bot_of_card_eq_four hV₁ hV₁c
   have hB₂ne := ne_bot_of_card_eq_four hV₂ hV₂c
   have hB₁B₂ : B₁ ≤ centralizer (B₂ : Set (ProjGenLinGroup (Fin n) K)) :=
@@ -247,7 +196,7 @@ theorem odd_projective_linear_commuting_universal_pair_exclusion
     B₁.comap (ProjGenLinGroup.mk : GL (Fin n) K →* ProjGenLinGroup (Fin n) K)⁆
   have hmk₁ : ∀ g ∈ B₁hat, ProjGenLinGroup.mk g ∈ B₁ := fun g hg =>
     commutator_le_self (B₁.comap ProjGenLinGroup.mk) hg
-  obtain ⟨t, htV, -, -, ht1, -, -⟩ := exists_ne_one_ne_one_ne hV₂c
+  obtain ⟨t, htV, -, -, ht1, -, -⟩ := exists_two_nonid hV₂c
   have ht2 : t ^ 2 = 1 := by
     have := hV₂e
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := V₂) t htV
@@ -273,7 +222,7 @@ theorem odd_projective_linear_commuting_universal_pair_exclusion
     exact hg
   have hr2 : Module.finrank K A ≠ 2 := by
     intro hr
-    obtain ⟨v, hv, v', hv', hv1, hv'1, hvv'⟩ := exists_ne_one_ne_one_ne hV₁c
+    obtain ⟨v, hv, v', hv', hv1, hv'1, hvv'⟩ := exists_two_nonid hV₁c
     have hsq : ∀ w ∈ V₁, w * w = 1 := fun w hw => by
       have := hV₁e
       rw [← sq]

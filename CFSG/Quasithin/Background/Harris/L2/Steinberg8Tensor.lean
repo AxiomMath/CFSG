@@ -8,20 +8,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -123,7 +122,7 @@ def idx3 : (Fin 3 → Fin 2) ≃ Fin 2 × (Fin 2 × Fin 2) where
 theorem toLin'_basisFun (M : Matrix (Fin 2) (Fin 2) K8) (a : Fin 2) :
     Matrix.toLin' M (Pi.basisFun K8 (Fin 2) a) = ∑ i, M i a • Pi.basisFun K8 (Fin 2) i := by
   funext j
-  simp [Matrix.toLin'_apply, Pi.single_apply, Matrix.mulVec, dotProduct]
+  simp [Matrix.toLin'_apply', Pi.single_apply, Matrix.mulVec, dotProduct]
 
 theorem sum_comm3 {M : Type*} [AddCommMonoid M] (f : Fin 2 → Fin 2 → Fin 2 → M) :
     ∑ k, ∑ j, ∑ i, f i j k = ∑ i, ∑ j, ∑ k, f i j k := by
@@ -153,7 +152,7 @@ theorem exists_tensorN3_equiv :
     refine (Pi.basisFun K8 (Fin 3 → Fin 2)).ext fun y => ?_
     have hy : θ ((Pi.basisFun K8 (Fin 3 → Fin 2)) y) = B3 (idx3 y) :=
       Module.Basis.equiv_apply _ _ _ _
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hy]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hy]
     have hT : tensorRep K8 K8 (fun i : Fin 3 => (i : ℕ)) g
         ((Pi.basisFun K8 (Fin 3 → Fin 2)) y) = fun x' => tmatE K8 (fun i : Fin 3 => (i : ℕ)) g x' y := by
       funext x'

@@ -5,6 +5,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtN
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtF1
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NoncentralPoint
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixMaximalElementaryRadicals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -80,15 +87,15 @@ theorem eq_of_isElementaryAbelian_of_le {G : Type} [Group G] {L : Subgroup G} {V
   have helem : ∀ Y : Subgroup G, IsElementaryAbelian 2 Y →
       IsElementaryAbelian 2 ((Y.subgroupOf L).map φ.toMonoidHom) := by
     intro Y hY
-    refine isElementaryAbelian_of_forall ?_ ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul]
-      exact congrArg _ (Subtype.ext (mul_comm_of_isElementaryAbelian hY (mem_subgroupOf.1 hx)
+      exact congrArg _ (Subtype.ext (Sporadic.LySchreier.ea_comm hY (mem_subgroupOf.1 hx)
         (mem_subgroupOf.1 hy)))
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_mul]
       have hxx : x * x = 1 :=
-        Subtype.ext (mul_self_of_isElementaryAbelian hY (mem_subgroupOf.1 hx))
+        Subtype.ext (Sporadic.LySchreier.ea_sq hY (mem_subgroupOf.1 hx))
       rw [hxx, map_one]
   have hle : ∀ Y : Subgroup G, Y ≤ Q →
       (Y.subgroupOf L).map φ.toMonoidHom ≤ (Q.subgroupOf L).map φ.toMonoidHom := fun Y hY =>
@@ -102,9 +109,6 @@ theorem eq_of_isElementaryAbelian_of_le {G : Type} [Group G] {L : Subgroup G} {V
   have h3 : Y₁.subgroupOf L = Y₂.subgroupOf L := map_injective hinj (e₁.trans e₂.symm)
   rw [subgroupOf_inj, inf_of_le_left (h₁.trans hQL), inf_of_le_left (h₂.trans hQL)] at h3
   exact h3
-
-theorem zmod_two_mul_self : ∀ a : ZMod 2, a * a = a := by
-  decide
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V}
   {e : Basis (Fin 3 ⊕ Fin 3) (ZMod 2) V} {he : IsSymplecticBasis b e} {hb : b.IsAlt}
@@ -174,7 +178,7 @@ theorem PtFull.B_inf_L_le : 𝔅 ⊓ L ≤ 𝒜₁ ⊔ 𝒜₂ := by
   obtain ⟨hxB, hxL⟩ := mem_inf.1 hx
   have hxH : x ∈ centralizer ({z} : Set G) := by
     rw [← h.hsup]
-    exact mem_sup_left hxL
+    exact Subgroup.mem_sup_left hxL
   have h1 : x ∈ zpowers z ⊔ (𝒜₁ ⊔ 𝒜₂) := by
     rw [← h.B_inf_H]
     exact mem_inf.2 ⟨hxB, hxH⟩
@@ -188,7 +192,7 @@ theorem PtFull.map_conj_A₂ {x : G} (hxB : x ∈ normalizer ((𝔅 : Subgroup G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hA₂B : 𝒜₂ ≤ 𝔅 := (le_sup_left.trans le_sup_right).trans le_sup_right
   have hA₂c : Nat.card (𝒜₂ : Subgroup G) = 64 := card_pullSub_radA he φ
-  have hA₂e : IsElementaryAbelian 2 (𝒜₂ : Subgroup G) := isElementaryAbelian_of_forall
+  have hA₂e : IsElementaryAbelian 2 (𝒜₂ : Subgroup G) := IsElementaryAbelian.two_of_forall_mul_self
     (fun a ha a' ha' => congrArg Subtype.val
       (h.hE₂c.is_comm.comm ⟨a, h.hA₂E₂ ha⟩ ⟨a', h.hA₂E₂ ha'⟩))
     (fun a ha => (sq a).symm.trans (h.hE₂sq a (h.hA₂E₂ ha)))
@@ -198,19 +202,19 @@ theorem PtFull.map_conj_A₂ {x : G} (hxB : x ∈ normalizer ((𝔅 : Subgroup G
     change x * a * x⁻¹ ∈ 𝒜₁ ⊔ 𝒜₂
     refine h.B_inf_L_le (mem_inf.2 ⟨(mem_normalizer_iff.1 hxB a).1 (hA₂B ha), ?_⟩)
     exact conj_mem_L_of_mem_H hzC h.hsup hxH (pullSub_le φ _ ha)
-  · refine isElementaryAbelian_of_forall ?_ ?_
+  · refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨a', ha', rfl⟩
-      rw [← map_mul, ← map_mul, mul_comm_of_isElementaryAbelian hA₂e ha ha']
+      rw [← map_mul, ← map_mul, Sporadic.LySchreier.ea_comm hA₂e ha ha']
     · rintro _ ⟨a, ha, rfl⟩
-      rw [← map_mul, mul_self_of_isElementaryAbelian hA₂e ha, map_one]
+      rw [← map_mul, Sporadic.LySchreier.ea_sq hA₂e ha, map_one]
   · rw [card_map_of_injective (MulAut.conj x).injective, hA₂c]
 
 theorem PtFull.mem_N₂_of_normalizer_B {x : G} (hxB : x ∈ normalizer ((𝔅 : Subgroup G) : Set G))
     (hxH : x ∈ centralizer ({z} : Set G)) : x ∈ 𝒩₂ := by
   have hA := h.map_conj_A₂ hxB hxH
   have hxz : Commute x z := mem_centralizer_singleton_iff.1 hxH
-  refine mem_normalizer_of_conj_mem fun r hr => ?_
-  refine conj_mem_sup (P := 𝒜₂) (Q := zpowers z) (fun a ha => ?_) (fun t ht => ?_) hr
+  refine mem_normalizer_of_forall fun r hr => ?_
+  refine conj_mem_sup_of_forall (H₁ := 𝒜₂) (H₂ := zpowers z) (fun a ha => ?_) (fun t ht => ?_) hr
   · rw [← hA]
     exact ⟨a, ha, rfl⟩
   · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ht
@@ -231,7 +235,7 @@ theorem PtFull.mem_N₁_of_commute {x : G} (hx₂ : x ∈ 𝒩₂) (hxH : x ∈ 
   have e00 := congrFun (congrFun h3 0) 0
   have e11 := congrFun (congrFun h3 1) 1
   have e22 := congrFun (congrFun h3 2) 2
-  simp [symThreeCongr, Matrix.mul_apply, Fin.sum_univ_three, jMat, zmod_two_mul_self] at e00 e11 e22
+  simp [symThreeCongr, Matrix.mul_apply, Fin.sum_univ_three, jMat, zmod2_mul_self] at e00 e11 e22
   refine (mem_normalizer_ptSub_iff_sigma he hb h.hnd φ hzC h.hsup h.hinf hz σ h.hσcol h.hσker
     n).2 ?_
   rw [mem_vecStabGL]
@@ -246,7 +250,7 @@ theorem PtFull.N_inf_H : 𝔑 ⊓ centralizer ({z} : Set G) = 𝒴₀ := by
       hx₂⟩, hxH⟩
   · obtain ⟨hy₁₂, hyH⟩ := mem_inf.1 hy
     obtain ⟨hy₁, hy₂⟩ := mem_inf.1 hy₁₂
-    exact mem_inf.2 ⟨mem_inf.2 ⟨mem_normalizer_of_conj_mem fun w hw => h.conj_B_mem hy₁ hy₂ hw,
+    exact mem_inf.2 ⟨mem_inf.2 ⟨mem_normalizer_of_forall fun w hw => h.conj_B_mem hy₁ hy₂ hw,
       mem_centralizer_singleton_iff.2 (h.hb₁c y hy₁)⟩, hyH⟩
 
 theorem PtFull.D₁_le_N : D₁ ≤ 𝔑 := le_sup_left.trans h.S₁_le_N
@@ -267,7 +271,7 @@ theorem PtFull.N_inf_N₁ : 𝔑 ⊓ 𝒩₁ = D₁ ⊔ 𝒴₀ := by
     rwa [inv_mul_cancel_left] at h1
   have hcY : c ∈ 𝔑 ⊓ centralizer ({z} : Set G) := mem_inf.2 ⟨hcN, (mem_inf.1 hc).2⟩
   rw [h.N_inf_H] at hcY
-  exact mul_mem (mem_sup_left hd) (mem_sup_right hcY)
+  exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right hcY)
 
 theorem PtFull.N_inf_N₂ : 𝔑 ⊓ 𝒩₂ = D₂ ⊔ 𝒴₀ := by
   refine le_antisymm (fun x hx => ?_) (sup_le (le_inf h.D₂_le_N h.hD₂N)
@@ -279,7 +283,7 @@ theorem PtFull.N_inf_N₂ : 𝔑 ⊓ 𝒩₂ = D₂ ⊔ 𝒴₀ := by
     rwa [inv_mul_cancel_left] at h1
   have hcY : c ∈ 𝔑 ⊓ centralizer ({z} : Set G) := mem_inf.2 ⟨hcN, (mem_inf.1 hc).2⟩
   rw [h.N_inf_H] at hcY
-  exact mul_mem (mem_sup_left hd) (mem_sup_right hcY)
+  exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right hcY)
 
 omit [Finite G] in
 theorem PtFull.card_Y₀ : Nat.card (𝒴₀ : Subgroup G) = 3072 :=
@@ -288,8 +292,8 @@ theorem PtFull.card_Y₀ : Nat.card (𝒴₀ : Subgroup G) = 3072 :=
 theorem PtFull.card_N_inf_N₁ : Nat.card (𝔑 ⊓ 𝒩₁ : Subgroup G) = 3 * 2 ^ 15 := by
   rw [h.N_inf_N₁]
   have hle : (𝒴₀ : Subgroup G) ≤ normalizer (D₁ : Set G) := fun y hy =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₁n y (mem_inf.1 (mem_inf.1 hy).1).1 d hd
-  have h1 := natCard_sup_mul_inf hle
+    mem_normalizer_of_forall fun d hd => h.hD₁n y (mem_inf.1 (mem_inf.1 hy).1).1 d hd
+  have h1 := card_sup_mul_card_inf_of_normalizes hle
   have hinf' : (𝒴₀ : Subgroup G) ⊓ D₁ = ℬ₁ := by
     refine le_antisymm (fun x hx => ?_) (le_inf (le_inf (le_inf le_normalizer
       (ptSub_le_normalizer_radSub he hb φ hzC hz)) (ptSub_le_centralizer he hb h.hnd φ h.hsup))
@@ -303,8 +307,8 @@ theorem PtFull.card_N_inf_N₁ : Nat.card (𝔑 ⊓ 𝒩₁ : Subgroup G) = 3 * 
 theorem PtFull.card_N_inf_N₂ : Nat.card (𝔑 ⊓ 𝒩₂ : Subgroup G) = 3 * 2 ^ 16 := by
   rw [h.N_inf_N₂]
   have hle : (𝒴₀ : Subgroup G) ≤ normalizer (D₂ : Set G) := fun y hy =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₂n y (mem_inf.1 (mem_inf.1 hy).1).2 d hd
-  have h1 := natCard_sup_mul_inf hle
+    mem_normalizer_of_forall fun d hd => h.hD₂n y (mem_inf.1 (mem_inf.1 hy).1).2 d hd
+  have h1 := card_sup_mul_card_inf_of_normalizes hle
   have hinf' : (𝒴₀ : Subgroup G) ⊓ D₂ = ℛ := by
     refine le_antisymm (fun x hx => ?_) (le_inf (le_inf (le_inf
       (radSub_le_normalizer_ptSub he hb h.hnd φ hzC) le_normalizer)
@@ -317,14 +321,14 @@ theorem PtFull.card_N_inf_N₂ : Nat.card (𝔑 ⊓ 𝒩₂ : Subgroup G) = 3 * 
 theorem PtFull.N_inf_N₁_le : 𝔑 ⊓ 𝒩₁ ≤ 𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G) := by
   intro x hx
   obtain ⟨hxN, hx₁⟩ := mem_inf.1 hx
-  exact mem_inf.2 ⟨hxN, mem_normalizer_of_conj_mem fun y hy => mem_inf.2
+  exact mem_inf.2 ⟨hxN, mem_normalizer_of_forall fun y hy => mem_inf.2
     ⟨(mem_normalizer_iff.1 (mem_inf.1 hxN).1 y).1 (mem_inf.1 hy).1,
       h.hD₁n x hx₁ y (mem_inf.1 hy).2⟩⟩
 
 theorem PtFull.N_inf_N₂_le : 𝔑 ⊓ 𝒩₂ ≤ 𝔑 ⊓ normalizer ((𝔅 ⊓ D₂ : Subgroup G) : Set G) := by
   intro x hx
   obtain ⟨hxN, hx₂⟩ := mem_inf.1 hx
-  exact mem_inf.2 ⟨hxN, mem_normalizer_of_conj_mem fun y hy => mem_inf.2
+  exact mem_inf.2 ⟨hxN, mem_normalizer_of_forall fun y hy => mem_inf.2
     ⟨(mem_normalizer_iff.1 (mem_inf.1 hxN).1 y).1 (mem_inf.1 hy).1,
       h.hD₂n x hx₂ y (mem_inf.1 hy).2⟩⟩
 
@@ -335,14 +339,14 @@ theorem PtFull.z_not_mem_A : z ∉ 𝔄 := by
   norm_num at h1
 
 theorem PtFull.conj_mem_A {m : G} (hm : m ∈ 𝔑) {a : G} (ha : a ∈ 𝔄) : m * a * m⁻¹ ∈ 𝔄 :=
-  conj_mem_sup (fun _ hp => h.conj_mem_P₁ hm hp) (fun _ hp => h.conj_mem_P₂ hm hp) ha
+  conj_mem_sup_of_forall (fun _ hp => h.conj_mem_P₁ hm hp) (fun _ hp => h.conj_mem_P₂ hm hp) ha
 
 theorem PtFull.conj_z_mem_A {m : G} (hm : m ∈ 𝔑) : z⁻¹ * (m * z * m⁻¹) ∈ 𝔄 := by
   have hzN : zpowers z ≤ normalizer ((𝔄 : Subgroup G) : Set G) := zpowers_le.2
-    (mem_normalizer_of_conj_mem fun a ha => h.conj_mem_A (h.B_le_N (mem_sup_left
+    (mem_normalizer_of_forall fun a ha => h.conj_mem_A (h.B_le_N (Subgroup.mem_sup_left
       (mem_zpowers z))) ha)
   have hw : m * z * m⁻¹ ∈ 𝔅 :=
-    (mem_normalizer_iff.1 (mem_inf.1 hm).1 z).1 (mem_sup_left (mem_zpowers z))
+    (mem_normalizer_iff.1 (mem_inf.1 hm).1 z).1 (Subgroup.mem_sup_left (mem_zpowers z))
   have hw' : m * z * m⁻¹ ∈ ((zpowers z ⊔ 𝔄 : Subgroup G) : Set G) := hw
   rw [coe_mul_of_left_le_normalizer_right _ _ hzN] at hw'
   obtain ⟨t, ht, a, ha, hta⟩ := hw'
@@ -394,16 +398,16 @@ omit [Finite G] h in
 theorem mem_normalizer_zP [Finite G] {P : Subgroup G} (hPn : ∀ m ∈ 𝔑, ∀ p ∈ P, m * p * m⁻¹ ∈ P)
     {k : G} (hk : k ∈ 𝔑) {p : G} (hp : p ∈ P) (hkz : k * z * k⁻¹ = z * p) :
     k ∈ normalizer ((zpowers z ⊔ P : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun u hu => ?_
+  refine mem_normalizer_of_forall fun u hu => ?_
   have hle : (zpowers z ⊔ P).map (MulAut.conj k).toMonoidHom ≤ zpowers z ⊔ P := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [MonoidHom.map_zpowers, zpowers_le]
       change k * z * k⁻¹ ∈ zpowers z ⊔ P
       rw [hkz]
-      exact mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right hp)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right hp)
     · rintro _ ⟨q, hq, rfl⟩
-      exact mem_sup_right (hPn k hk q hq)
+      exact Subgroup.mem_sup_right (hPn k hk q hq)
   exact hle ⟨u, hu, rfl⟩
 
 theorem PtFull.exists_mem_K₂ {n : G} (hn : n ∈ 𝔑) :
@@ -411,7 +415,7 @@ theorem PtFull.exists_mem_K₂ {n : G} (hn : n ∈ 𝔑) :
   have hw := h.conj_z_mem_A hn
   have hA₁B : 𝒜₁ ≤ 𝔅 := (le_sup_left.trans le_sup_left).trans le_sup_right
   have hA₁P₂ : 𝒜₁ ≤ normalizer ((𝒫₂ : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun p hp => h.conj_mem_P₂ (h.B_le_N (hA₁B ha)) hp
+    mem_normalizer_of_forall fun p hp => h.conj_mem_P₂ (h.B_le_N (hA₁B ha)) hp
   have hw' : z⁻¹ * (n * z * n⁻¹) ∈ ((𝒜₁ ⊔ 𝒫₂ : Subgroup G) : Set G) := by
     rw [← A_eq]
     exact hw
@@ -440,7 +444,7 @@ theorem PtFull.exists_mem_K₁ {n : G} (hn : n ∈ 𝔑) :
   have hw := h.conj_z_mem_A hn
   have hA₂B : 𝒜₂ ≤ 𝔅 := (le_sup_left.trans le_sup_right).trans le_sup_right
   have hA₂P₁ : 𝒜₂ ≤ normalizer ((𝒫₁ : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun p hp => h.conj_mem_P₁ (h.B_le_N (hA₂B ha)) hp
+    mem_normalizer_of_forall fun p hp => h.conj_mem_P₁ (h.B_le_N (hA₂B ha)) hp
   have hw' : z⁻¹ * (n * z * n⁻¹) ∈ ((𝒜₂ ⊔ 𝒫₁ : Subgroup G) : Set G) := by
     rw [← A_eq']
     exact hw
@@ -483,7 +487,7 @@ theorem PtFull.card_D₁_inf_K₂ :
     · rintro _ ⟨d, hd, rfl⟩
       obtain ⟨hd₁, hdK⟩ := mem_inf.1 hd
       have h1 : z⁻¹ * (d * z * d⁻¹) ∈ 𝒜₁ := h.conj_z_mem (h.hD₁N hd₁)
-      have hzU : z ∈ 𝔅 ⊓ D₂ := mem_inf.2 ⟨mem_sup_left (mem_zpowers z), h.zD₂⟩
+      have hzU : z ∈ 𝔅 ⊓ D₂ := mem_inf.2 ⟨Subgroup.mem_sup_left (mem_zpowers z), h.zD₂⟩
       have h2 : d * z * d⁻¹ ∈ 𝔅 ⊓ D₂ := (mem_normalizer_iff.1 (mem_inf.1 hdK).2 z).1 hzU
       have h3 : z⁻¹ * (d * z * d⁻¹) ∈ D₂ := mul_mem (inv_mem h.zD₂) (mem_inf.1 h2).2
       have h4 : z⁻¹ * (d * z * d⁻¹) ∈ 𝒜₁ ⊓ 𝒜₂ := by
@@ -522,7 +526,7 @@ theorem PtFull.card_D₂_inf_K₁ :
         rw [inv_inv] at h0
         rw [← h0]
         exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
-      have hzU : z ∈ 𝔅 ⊓ D₁ := mem_inf.2 ⟨mem_sup_left (mem_zpowers z), h.zD₁⟩
+      have hzU : z ∈ 𝔅 ⊓ D₁ := mem_inf.2 ⟨Subgroup.mem_sup_left (mem_zpowers z), h.zD₁⟩
       have h2 : d * z * d⁻¹ ∈ 𝔅 ⊓ D₁ := (mem_normalizer_iff.1 (mem_inf.1 hdK).2 z).1 hzU
       have h3 : z⁻¹ * (d * z * d⁻¹) ∈ D₁ := mul_mem (inv_mem h.zD₁) (mem_inf.1 h2).2
       have h4 : z⁻¹ * (d * z * d⁻¹) ∈ 𝒜₁ ⊓ 𝒜₂ := by
@@ -568,7 +572,7 @@ theorem PtFull.S₁_inf_K₂ : (D₁ ⊔ 𝒮_H) ⊓ (𝔑 ⊓ normalizer ((𝔅
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [h.card_S₁_inf_S₂]
   have h1 := card_mul_card_inf_of_mul_eq h.S₁_le_N inf_le_left (fun n hn =>
-    let ⟨d, hd, hk⟩ := h.exists_mem_K₂ hn; ⟨d, mem_sup_left hd, hk⟩)
+    let ⟨d, hd, hk⟩ := h.exists_mem_K₂ hn; ⟨d, Subgroup.mem_sup_left hd, hk⟩)
   rw [h.card_S₁, h.card_N_eq_K₂] at h1
   have hpos : 0 < Nat.card (𝔑 ⊓ normalizer ((𝔅 ⊓ D₂ : Subgroup G) : Set G) : Subgroup G) :=
     Nat.card_pos
@@ -589,7 +593,7 @@ theorem PtFull.S₂_inf_K₁ : (D₂ ⊔ 𝒮_H) ⊓ (𝔑 ⊓ normalizer ((𝔅
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [h.card_S₁_inf_S₂]
   have h1 := card_mul_card_inf_of_mul_eq h.S₂_le_N inf_le_left (fun n hn =>
-    let ⟨d, hd, hk⟩ := h.exists_mem_K₁ hn; ⟨d, mem_sup_left hd, hk⟩)
+    let ⟨d, hd, hk⟩ := h.exists_mem_K₁ hn; ⟨d, Subgroup.mem_sup_left hd, hk⟩)
   rw [h.card_S₂, h.card_N_eq_K₁] at h1
   have hpos : 0 < Nat.card (𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G) : Subgroup G) :=
     Nat.card_pos
@@ -607,7 +611,7 @@ theorem PtFull.coe_N_eq_S₁K₂ : (𝔑 : Set G) = ((D₁ ⊔ 𝒮_H : Subgroup
   constructor
   · intro hn
     obtain ⟨d, hd, hk⟩ := h.exists_mem_K₂ hn
-    exact ⟨d, mem_sup_left hd, d⁻¹ * n, hk, mul_inv_cancel_left d n⟩
+    exact ⟨d, Subgroup.mem_sup_left hd, d⁻¹ * n, hk, mul_inv_cancel_left d n⟩
   · rintro ⟨s, hs, k, hk, rfl⟩
     exact mul_mem (h.S₁_le_N hs) (mem_inf.1 hk).1
 
@@ -617,15 +621,15 @@ theorem PtFull.coe_N_eq_S₂K₁ : (𝔑 : Set G) = ((D₂ ⊔ 𝒮_H : Subgroup
   constructor
   · intro hn
     obtain ⟨d, hd, hk⟩ := h.exists_mem_K₁ hn
-    exact ⟨d, mem_sup_left hd, d⁻¹ * n, hk, mul_inv_cancel_left d n⟩
+    exact ⟨d, Subgroup.mem_sup_left hd, d⁻¹ * n, hk, mul_inv_cancel_left d n⟩
   · rintro ⟨s, hs, k, hk, rfl⟩
     exact mul_mem (h.S₂_le_N hs) (mem_inf.1 hk).1
 
 theorem PtFull.relIndex_K₁_eq :
     (𝔑 ⊓ 𝒩₁).relIndex (𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G)) =
       (𝔑 ⊓ 𝒩₂).relIndex (𝔑 ⊓ normalizer ((𝔅 ⊓ D₂ : Subgroup G) : Set G)) := by
-  have h1 := relIndex_mul_card_of_le h.N_inf_N₁_le
-  have h2 := relIndex_mul_card_of_le h.N_inf_N₂_le
+  have h1 := relIndex_mul_natCard h.N_inf_N₁_le
+  have h2 := relIndex_mul_natCard h.N_inf_N₂_le
   rw [h.card_N_inf_N₁] at h1
   rw [h.card_N_inf_N₂] at h2
   have h3 := h.card_N_eq_K₁
@@ -638,7 +642,7 @@ theorem PtFull.relIndex_K₁_le_two :
   have hK₁D : 𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G) ≤ normalizer (D₁ : Set G) := by
     rw [hDF]
     exact h.K₁_le_normalizer_F₁
-  have h1 := relIndex_mul_card_of_le h.N_inf_N₁_le
+  have h1 := relIndex_mul_natCard h.N_inf_N₁_le
   have h2 := Subgroup.relIndex_mul_card (H := 𝒩₁)
     (K := 𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G))
   have h3 : 𝒩₁ ⊓ (𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G)) = 𝔑 ⊓ 𝒩₁ :=

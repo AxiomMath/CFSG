@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section166C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,22 +50,6 @@ theorem exists_conj_mem_of_isSylowOf_pow {T K : Subgroup X} (hT : ABGLocalTools.
   have hyR : y ∈ (R : Subgroup ↥K).map K.subtype := ⟨⟨y, hyK⟩, hR (mem_zpowers _), rfl⟩
   have := mem_map_smul R g hyR
   rwa [hg] at this
-
-omit [Finite X] in
-theorem eq_of_mem_zpowers_of_ne_one {u x : X} (hu2 : orderOf u = 2) (hx : x ∈ zpowers u)
-    (hx1 : x ≠ 1) : x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hu2] at hx1 ⊢
-  have h : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h
-  · rw [h, zpow_zero] at hx1
-    exact absurd rfl hx1
-  · rw [h, zpow_one]
-
-omit [Finite X] in
-theorem orderOf_conj_inv (g y : X) : orderOf (g⁻¹ * y * g) = orderOf y := by
-  have := orderOf_conj' g⁻¹ y
-  rwa [inv_inv] at this
 
 section Conf
 
@@ -139,7 +127,7 @@ theorem exists_normalizer_conj_uz (c : Conf16 Z M) (h163 : Lemma163Stmt Z M)
   have hT1C : c.T1 ≤ C := T1_le_centralizer_uz c
   have hT1'C : conjugate c.T1 h⁻¹ ≤ C := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
     have hxu := comm_u_of_mem_B c (T1_le_B c hx)
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff, ← hh]
     symm
@@ -150,33 +138,33 @@ theorem exists_normalizer_conj_uz (c : Conf16 Z M) (h163 : Lemma163Stmt Z M)
     apply le_antisymm
     · have hle : conjugate C h ≤ c.B := by
         intro x hx
-        rw [mem_conjugate_iff, hCdef, Subgroup.mem_centralizer_singleton_iff, ← hh] at hx
+        rw [Bender.mem_conjugate_iff_mul_inv, hCdef, Subgroup.mem_centralizer_singleton_iff, ← hh] at hx
         rw [Subgroup.mem_centralizer_singleton_iff]
         symm
         calc c.u * x = h⁻¹ * (h * c.u * h⁻¹ * (h * x * h⁻¹)) * h := by group
           _ = h⁻¹ * (h * x * h⁻¹ * (h * c.u * h⁻¹)) * h := by rw [hx]
           _ = x * c.u := by group
-      calc Nat.card C = Nat.card (conjugate C h) := (card_conjugate C h).symm
+      calc Nat.card C = Nat.card (conjugate C h) := (GLS.Stage1.Thm3.Sec8.conjugate_card C h).symm
         _ ≤ Nat.card c.B := Subgroup.card_le_of_le hle
     · have hle : conjugate c.B h⁻¹ ≤ C := by
         intro x hx
-        rw [mem_conjugate_iff, inv_inv, Subgroup.mem_centralizer_singleton_iff] at hx
+        rw [Bender.mem_conjugate_iff_mul_inv, inv_inv, Subgroup.mem_centralizer_singleton_iff] at hx
         rw [hCdef, Subgroup.mem_centralizer_singleton_iff, ← hh]
         symm
         calc h * c.u * h⁻¹ * x = h * (c.u * (h⁻¹ * x * h)) * h⁻¹ := by group
           _ = h * ((h⁻¹ * x * h) * c.u) * h⁻¹ := by rw [hx]
           _ = x * (h * c.u * h⁻¹) := by group
-      calc Nat.card c.B = Nat.card (conjugate c.B h⁻¹) := (card_conjugate c.B h⁻¹).symm
+      calc Nat.card c.B = Nat.card (conjugate c.B h⁻¹) := (GLS.Stage1.Thm3.Sec8.conjugate_card c.B h⁻¹).symm
         _ ≤ Nat.card C := Subgroup.card_le_of_le hle
   have hT1syl : ABGLocalTools.IsSylowOf 2 c.T1 C := by
     apply ABGLocalTools.isSylowOf_of_card hT1C
     rw [(h163 c).2.2.1.card_eq, hCB]
   have hT1'syl : ABGLocalTools.IsSylowOf 2 (conjugate c.T1 h⁻¹) C := by
     apply ABGLocalTools.isSylowOf_of_card hT1'C
-    rw [card_conjugate, (h163 c).2.2.1.card_eq, hCB]
+    rw [GLS.Stage1.Thm3.Sec8.conjugate_card, (h163 c).2.2.1.card_eq, hCB]
   obtain ⟨w, hwC, hw⟩ := exists_conj_of_isSylowOf hT1'syl hT1syl
-  rw [conjugate_conjugate] at hw
-  have hN : h⁻¹ * w ∈ normalizer (c.T1 : Set X) := conjugate_eq_iff_mem_normalizer.mp hw
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hw
+  have hN : h⁻¹ * w ∈ normalizer (c.T1 : Set X) := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hw
   refine ⟨(h⁻¹ * w)⁻¹, (normalizer (c.T1 : Set X)).inv_mem hN, ?_⟩
   rw [hCdef, Subgroup.mem_centralizer_singleton_iff] at hwC
   calc (h⁻¹ * w)⁻¹ * c.u * (h⁻¹ * w)⁻¹⁻¹ = w⁻¹ * (h * c.u * h⁻¹) * w := by group
@@ -223,7 +211,7 @@ theorem inf_J_le_zpowers
     · exact Subgroup.closure_mono (Set.inter_subset_inter_right Z
         (fun y hy => (Subgroup.mem_inf.mp hy).1)) hx
     · rw [Set.mem_singleton_iff.mp hx]
-      exact t_mem_B0 c
+      exact Sec164.t_mem_B0 c
   have hUinv : ∀ y ∈ U, orderOf y = 2 → y = c.u := by
     intro y hy hy2
     refine (h164 c n i e hB).1.2 y (Subgroup.mem_inf.mpr ⟨T1_le_B c hy.1, ?_⟩) hy2
@@ -233,14 +221,14 @@ theorem inf_J_le_zpowers
     fun ha hy => (Subgroup.mem_normalizer_iff.mp ha _).mp hy
   set V := conjugate U g⁻¹ with hVdef
   have hmemV : ∀ x : X, x ∈ V ↔ g⁻¹ * x * g ∈ U := fun x => by
-    rw [hVdef, mem_conjugate_iff, inv_inv]
+    rw [hVdef, Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have hVT1 : V ≤ c.T1 := by
     intro x hx
     have h1 := hT1N hgN ((hmemV x).mp hx).1
     simpa [mul_assoc] using h1
   have hVinv : ∀ x ∈ V, orderOf x = 2 → x = c.u * c.z := by
     intro x hx hx2
-    have h1 := hUinv _ ((hmemV x).mp hx) (by rw [orderOf_conj_inv]; exact hx2)
+    have h1 := hUinv _ ((hmemV x).mp hx) (by rw [orderOf_kconj]; exact hx2)
     rw [← hgu, ← h1]
     group
   have hU2 : IsPGroup 2 U := c.hT1.isPGroup.to_le inf_le_left
@@ -319,7 +307,7 @@ theorem mem_zpowers_of_mem_J_B
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsyl : ABGLocalTools.IsSylowOf 2 (c.T1 ⊓ (c.J ⊓ c.B)) (c.J ⊓ c.B) := by
     refine (h163 c).2.2.1.inf_of_le_normalizer inf_le_right fun x hx => ?_
-    exact mem_normalizer_inf (mem_normalizer_J S c hx) (Subgroup.le_normalizer hx)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_J S c hx) (Subgroup.le_normalizer hx)
   obtain ⟨a, haJB, ha⟩ := exists_conj_mem_of_isSylowOf_pow hsyl ⟨hsJ, hsB⟩ hs
   have hle := inf_J_le_zpowers S c h163 h164 h165 hB
   have h1 : a * s * a⁻¹ ∈ zpowers c.u := hle ⟨ha.1, ha.2.1⟩
@@ -338,8 +326,8 @@ theorem cor166b
     (h164 : Lemma164Stmt Z M) (h165 : Prop165Stmt Z M) {n i e : ℕ}
     (hB : BenderSub Z M c.B0 n i e) : ABGLocalTools.IsSylowOf 2 (zpowers c.u) c.J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S₀, hS₀, huS₀⟩ := exists_isSylowOf_ge_of_le (Subgroup.zpowers_le.mpr (u_mem_J c))
-    (isPGroup_zpowers_of_mul_self (u_mul_self c))
+  obtain ⟨S₀, hS₀, huS₀⟩ := stage2_exists_isSylowOf_ge (Subgroup.zpowers_le.mpr (u_mem_J c))
+    (isPGroup_two_zpowers_of_mul_self (Conf16.u_mul_self c))
   have hS₀2 := hS₀.isPGroup
   have hpow : ∀ x ∈ S₀, ∃ k : ℕ, x ^ 2 ^ k = 1 := by
     intro x hx
@@ -353,7 +341,7 @@ theorem cor166b
   have hc₀u : c₀ = c.u := by
     obtain ⟨k, hk⟩ := hpow c₀ hc₀S
     have h1 := mem_zpowers_of_mem_J_B S c h163 h164 h165 hB (hS₀.le hc₀S) hc₀B hk
-    refine eq_of_mem_zpowers_of_ne_one c.hu2 h1 fun h => ?_
+    refine OddTranspositions.PartFour.ListFive.eq_of_mem_zpowers_of_ne_one c.hu2 h1 fun h => ?_
     rw [h, orderOf_one] at hc₀2
     exact absurd hc₀2 (by norm_num)
   have hle : S₀ ≤ zpowers c.u := by

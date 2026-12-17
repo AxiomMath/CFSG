@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGL45TorusHDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearSub
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearDescent
 public import CFSG.LocalAnalysis.StandardType.GGL45TACyclic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -152,12 +153,6 @@ theorem SemilinImpl.conj {γ : MulAut K} {g : GL (Fin d) k} {σ : k ≃+* k}
   rw [MulAut.mul_apply, MulAut.mul_apply, ← hh₁, MulAut.inv_apply, MulEquiv.symm_apply_apply,
     hm, hγm]
 
-theorem coe_scalar_mul (c : kˣ) (x : GL (Fin d) k) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) c * x : GL (Fin d) k) : Matrix (Fin d) (Fin d) k) =
-      (c : k) • (x : Matrix (Fin d) (Fin d) k) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.smul_eq_diagonal_mul]
-
 theorem map_scalar (σ : k ≃+* k) (c : kˣ) :
     Matrix.GeneralLinearGroup.map σ.toRingHom (Matrix.GeneralLinearGroup.scalar (Fin d) c) =
       Matrix.GeneralLinearGroup.scalar (Fin d) (Units.map σ.toRingHom.toMonoidHom c) := by
@@ -165,14 +160,6 @@ theorem map_scalar (σ : k ≃+* k) (c : kˣ) :
   simp only [YS09Field.coe_glMap, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     Matrix.map_apply, Matrix.diagonal_apply]
   split_ifs <;> simp
-
-theorem scalar_injective (hd : 1 ≤ d) :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin d) (R := k)) := by
-  intro a b h
-  have := congrArg (fun g : GL (Fin d) k => (g : Matrix (Fin d) (Fin d) k) ⟨0, hd⟩ ⟨0, hd⟩) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq] at this
-  exact Units.ext this
 
 structure LinSetting (p q₀ d : ℕ) (k : Type) [Field k] [Finite k] (K : Type) [Group K]
     (ψ : MulAut K) (E : Subgroup (MulAut K)) where
@@ -242,10 +229,10 @@ theorem exists_lift (S : LinSetting p q₀ d k K ψ E) {e : MulAut K} (he : e �
   obtain ⟨c, hc⟩ := S.exists_map_tau_eq he hx
   have hd1 : 1 ≤ d := le_trans (by norm_num) S.three_le
   have : Nonempty (Fin d) := ⟨⟨0, hd1⟩⟩
-  obtain ⟨μ, B, hB⟩ := exists_descend_of_map_eq_smul S.τ x c (by rw [hc, coe_scalar_mul])
+  obtain ⟨μ, B, hB⟩ := exists_descend_of_map_eq_smul S.τ x c (by rw [hc, scalarGL_mul_coe])
   set x' : GL (Fin d) k := Matrix.GeneralLinearGroup.map (FQ.fixF S.τ).subtype B with hx'def
   have hx'eq : x' = Matrix.GeneralLinearGroup.scalar (Fin d) μ * x :=
-    Units.ext (by rw [coe_scalar_mul]; exact hB)
+    Units.ext (by rw [scalarGL_mul_coe]; exact hB)
   have hx'impl : Implements S.π e x' := by rw [hx'eq]; exact hx.scalar_mul ⟨μ, rfl⟩
   have hx'fix : Matrix.GeneralLinearGroup.map S.τ.toRingHom x' = x' := FQ.glMap_subtype_fixed S.τ B
   have hpow : Implements S.π 1 (x' ^ p) := by
@@ -253,13 +240,13 @@ theorem exists_lift (S : LinSetting p q₀ d k K ψ E) {e : MulAut K} (he : e �
     rwa [S.elem.2 e he] at h
   obtain ⟨ν, hν⟩ := mem_scalars_of_implements_one S.three_le S.ker_le hpow
   have hντ : Units.map S.τ.toRingHom.toMonoidHom ν = ν := by
-    apply scalar_injective hd1
+    apply scalar_injective_of_pos hd1
     rw [← map_scalar, hν, map_pow, hx'fix]
   have hνq : ν ^ ((1 : ℤ) * q₀) = ν := by
     apply Units.ext
     have h := congrArg Units.val hντ
     simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, S.τ_apply] at h
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, S.τ_apply] at h
     rw [one_mul, zpow_natCast, Units.val_pow_eq_pow_val]
     exact h
   obtain ⟨ν', hν'⟩ := ggL45TA_exists_pow_eq_of_fixed (C := kˣ) S.hp S.hp2 (Or.inl rfl)

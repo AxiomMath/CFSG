@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -29,14 +30,6 @@ theorem mem_normalizer_of_le_cj [Finite G] {Y : Subgroup G} {y : G} (h : Y ≤ c
     have : x ∈ cj Y y := mem_cj.mpr hx
     rwa [← heq] at this
 
-theorem mem_sup_of_commute [Finite G] {P C : Subgroup G} (hc : ∀ x ∈ P, ∀ y ∈ C, x * y = y * x)
-    {u : G} (hu : u ∈ P ⊔ C) : ∃ p ∈ P, ∃ c ∈ C, p * c = u := by
-  have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute P C hc).2
-  have hu' : u ∈ ((P ⊔ C : Subgroup G) : Set G) := hu
-  rw [h1] at hu'
-  obtain ⟨p, hp, c, hc', hpc⟩ := hu'
-  exact ⟨p, hp, c, hc', hpc⟩
-
 open scoped commutatorElement in
 theorem commutator_sup_of_commute [Finite G] {P C X : Subgroup G}
     (hPC : ∀ x ∈ P, ∀ y ∈ C, x * y = y * x) (hCX : ∀ y ∈ C, ∀ w ∈ X, y * w = w * y) :
@@ -57,7 +50,7 @@ theorem maxElem_le_of_commute [Finite G] {H A Y : Subgroup G} (hA : IsMaxElemAbe
     Y ≤ A := fun y hy =>
   maxElem_mem_of_centralizer hA (hYH hy)
     (Subgroup.mem_centralizer_iff.mpr fun a ha => (hc y hy a ha).symm)
-    ((isElemAbelian_iff.mp hY).2 y hy)
+    ((B6.isElemAbelian_iff.mp hY).2 y hy)
 
 theorem mem_normalizer_of_cj_cj_eq {Y : Subgroup G} {g x : G} (hY : cj (cj Y g) x = cj Y g) :
     g * x * g⁻¹ ∈ Subgroup.normalizer (Y : Set G) := by
@@ -87,25 +80,6 @@ theorem isMaxElemAbelian_core_of_le_cj [Finite G] {S₀ Q B : Subgroup G} {g : G
     rwa [cj_eq_self_of_normal] at this
   exact ⟨hBQ, hB.2.1, fun B'' hB''Q hB''e => maxElem_card_le hB (hB''Q.trans hQcj) hB''e⟩
 
-open scoped commutatorElement in
-theorem mul_comm_of_commutator_eq_bot {P P' : Subgroup G} (h : ⁅P, P'⁆ = ⊥) {w y : G}
-    (hw : w ∈ P) (hy : y ∈ P') : w * y = y * w := by
-  have h1 : ⁅w, y⁆ ∈ (⁅P, P'⁆ : Subgroup G) := Subgroup.commutator_mem_commutator hw hy
-  rw [h, Subgroup.mem_bot] at h1
-  simp only [commutatorElement_def] at h1
-  calc w * y = (w * y * w⁻¹ * y⁻¹) * (y * w) := by group
-    _ = y * w := by rw [h1, one_mul]
-
-open scoped commutatorElement in
-theorem commutator_eq_bot_of_commute {P P' : Subgroup G}
-    (h : ∀ w ∈ P, ∀ y ∈ P', w * y = y * w) : ⁅P, P'⁆ = ⊥ := by
-  rw [eq_bot_iff, Subgroup.commutator_le]
-  intro w hw y hy
-  rw [Subgroup.mem_bot]
-  simp only [commutatorElement_def]
-  rw [h w hw y hy]
-  group
-
 theorem mem_normalizer_sup_of_commutator [Finite G] {F₁ F₂ : Subgroup G} {y : G}
     (h1 : y ∈ Subgroup.normalizer (F₁ : Set G)) (h2 : ∀ w ∈ F₂, y * w * y⁻¹ * w⁻¹ ∈ F₁) :
     y ∈ Subgroup.normalizer ((F₁ ⊔ F₂ : Subgroup G) : Set G) := by
@@ -115,17 +89,6 @@ theorem mem_normalizer_sup_of_commutator [Finite G] {F₁ F₂ : Subgroup G} {y 
   · have : y * w * y⁻¹ = (y * w * y⁻¹ * w⁻¹) * w := by group
     rw [this]
     exact mul_mem (Subgroup.mem_sup_left (h2 w hw)) (Subgroup.mem_sup_right hw)
-
-theorem mem_normalizer_of_normal (N : Subgroup G) [N.Normal] (y : G) :
-    y ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact (inferInstance : N.Normal).conj_mem x hx y
-  · intro hx
-    have := (inferInstance : N.Normal).conj_mem _ hx y⁻¹
-    simpa [mul_assoc] using this
 
 theorem cj_eq_of_le [Finite G] {Y : Subgroup G} {g : G} (h : cj Y g ≤ Y) : cj Y g = Y :=
   Subgroup.eq_of_le_of_card_ge h card_cj.ge
@@ -160,14 +123,6 @@ theorem iSup_cj_eq_normalClosure (S₀ : Subgroup G) :
     refine Subgroup.normalClosure_le_normal fun x hx => ?_
     have : x ∈ cj S₀ (1 : G) := by simpa using hx
     exact Subgroup.mem_iSup_of_mem 1 this
-
-theorem commutator_le_of_le {S₀ A B : Subgroup G} (hA : A ≤ S₀) (hB : B ≤ S₀) : ⁅A, B⁆ ≤ S₀ :=
-  Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    S₀.mul_mem (S₀.mul_mem (S₀.mul_mem (hA ha) (hB hb)) (S₀.inv_mem (hA ha))) (S₀.inv_mem (hB hb))
-
-theorem mul_comm_of_comm_eq_one {a b : G} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  have : a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-  rw [this, h, one_mul]
 
 end Util
 

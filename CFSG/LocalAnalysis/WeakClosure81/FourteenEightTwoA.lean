@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 public import CFSG.LocalAnalysis.WeakClosure81.FiveSylow
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -86,10 +87,10 @@ theorem isSylowIn_of_forall_inv_mul_mem {p : ℕ} [Fact p.Prime] {X C N S R : Su
     obtain ⟨c, hc, hcx⟩ := hX x hx
     have : x = c * (c⁻¹ * x) := by group
     rw [this]
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hcx)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hcx)
   have h1 := relIndex_mul_relIndex (N ⊓ C) N X inf_le_left hNX
   have h2 := relIndex_mul_relIndex (N ⊓ C) C X inf_le_right hCX
-  have h3 := CFSG.QuasithinUnique.C5.relIndex_inf_eq_of_le_normalizer hNC
+  have h3 := relIndex_inf_eq_of_le_normalizer hNC
   rw [← hXeq] at h3
   have hne : (N ⊓ C).relIndex N ≠ 0 := by
     have := isFiniteRelIndex_of_finiteIndex (H := N ⊓ C) (K := N)
@@ -106,13 +107,5 @@ theorem isSylowIn_of_forall_inv_mul_mem {p : ℕ} [Fact p.Prime] {X C N S R : Su
   rcases (Nat.Prime.dvd_mul Fact.out).1 hdvd with h | h
   · exact hR.not_dvd_relIndex h
   · exact h6 h
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer_of_mem_normalizer {V Q : Subgroup G} {w : G}
-    (hwV : w ∈ normalizer (V : Set G)) (hwQ : w ∈ normalizer (Q : Set G)) :
-    w ∈ normalizer ((V ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  have hQ : normalizer (Q : Set G) ≤ normalizer (centralizer (Q : Set G) : Set G) :=
-    (normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer _)).1 inferInstance
-  exact inf_normalizer_le_normalizer_inf ⟨hwV, hQ hwQ⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

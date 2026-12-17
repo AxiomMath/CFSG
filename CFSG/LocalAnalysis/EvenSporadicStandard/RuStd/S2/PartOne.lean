@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.ThreeLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Contra
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.PartOneD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Stages
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -48,14 +50,14 @@ theorem cent_pair_eq {L D : Subgroup G} {t f : G} (hc : Config G L t) (hDL : D �
   · rintro x ⟨hxf, hxt⟩
     rcases hc.mem_cases hxt with h1 | ⟨l, hl, rfl⟩
     · have : x ∈ zpowers f ⊔ D := hDeq ▸ ⟨h1, hxf⟩
-      exact mem_sup_right this
+      exact Subgroup.mem_sup_right this
     · have hlf : l ∈ centralizer ({f} : Set G) := by
         have := mul_mem (inv_mem htf) hxf
         simpa using this
       have : l ∈ zpowers f ⊔ D := hDeq ▸ ⟨hl, hlf⟩
-      exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right this)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right this)
   · have hDf : D ≤ centralizer ({f} : Set G) := fun d hd =>
-      (hDeq ▸ (mem_sup_right hd : d ∈ zpowers f ⊔ D) : d ∈ L ⊓ centralizer ({f} : Set G)).2
+      (hDeq ▸ (Subgroup.mem_sup_right hd : d ∈ zpowers f ⊔ D) : d ∈ L ⊓ centralizer ({f} : Set G)).2
     exact sup_le (zpowers_le.2 ⟨htf, htt⟩) (sup_le
       (zpowers_le.2 ⟨mem_centralizer_singleton_iff.2 rfl, mem_centralizer_singleton_iff.2 hft⟩)
       fun d hd => ⟨hDf hd, hc.le_centralizer (hDL hd)⟩)
@@ -90,8 +92,8 @@ theorem partThreeData_of_stage2 (hA5 : A5Lemma) (hFano : FanoLemma)
   have hne : u ≠ u' := fun h => hu₁ne (Subtype.ext h.symm)
   have hu1 : u ≠ 1 := fun h => by rw [h, orderOf_one] at hu2; omega
   have hu'1 : u' ≠ 1 := fun h => by rw [h, orderOf_one] at hu'2o; omega
-  have hu2s : u * u = 1 := sq_eq_one_of_orderOf_two hu2
-  have hu'2s : u' * u' = 1 := sq_eq_one_of_orderOf_two hu'2o
+  have hu2s : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+  have hu'2s : u' * u' = 1 := mul_self_eq_one_of_orderOf_eq_two hu'2o
   have hftE : f * t = t * f := hc.comm f hfL
   have ht2 : orderOf t = 2 := hc.orderOf_z
   obtain ⟨hU4, hU2⟩ := klein_facts hu2s hu'2s huu' hne hu1 hu'1
@@ -154,7 +156,7 @@ theorem partThreeData_of_stage2 (hA5 : A5Lemma) (hFano : FanoLemma)
     exact ((Commute.zpow_right (haf : Commute a f) k).eq).symm
   have hF₁disj : Disjoint (zpowers f) (zpowers a) := hDdisj.mono_right (zpowers_le.2 haD')
   have hF₁card : Nat.card ↥(zpowers f ⊔ zpowers a : Subgroup G) = 25 := by
-    rw [card_sup_of_commute hF₁le hF₁disj, Nat.card_zpowers, Nat.card_zpowers, hf5, ha5]
+    rw [M23Std.natCard_sup_eq_mul hF₁le hF₁disj, Nat.card_zpowers, Nat.card_zpowers, hf5, ha5]
   have hclos : closure ({r, r₁} : Set G) ≤ centralizer ({f} : Set G) :=
     (closure_le _).2 (Set.insert_subset_iff.2 ⟨hrC, Set.singleton_subset_iff.2 hr₁C⟩)
   refine ⟨{

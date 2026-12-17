@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.CaseIDefs
 import CFSG.LargeExtraspecial.O62Normalizer
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -52,12 +53,10 @@ private theorem qMinus_apply' (x : V₀) : qMinus x = fMinus x := qMinus_apply x
 
 private theorem base_ne_zero : base ≠ 0 := by decide
 
-private theorem finrank_V₀ : finrank (ZMod 2) V₀ = 6 := by simp
-
 private theorem exists_isometry_base {q : QuadraticForm (ZMod 2) V₀}
     (hq : q.polarBilin.Nondegenerate) (hqb : q base = 0) {a : V₀} (ha : a ≠ 0) (haq : q a = 0) :
     ∃ g : V₀ ≃ₗ[ZMod 2] V₀, (∀ v, q (g v) = q v) ∧ g a = base := by
-  obtain ⟨g, hg, hga⟩ := exists_mem_omegaGroup_apply_eq hq (by rw [finrank_V₀]; norm_num) ha
+  obtain ⟨g, hg, hga⟩ := exists_mem_omegaGroup_apply_eq hq (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀]; norm_num) ha
     base_ne_zero (haq.trans hqb.symm)
   exact ⟨g, fun v => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
     (CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup.mp hg).1 v, hga⟩
@@ -75,14 +74,14 @@ private structure ModelFacts (q : QuadraticForm (ZMod 2) V₀) : Prop where
     {x : V₀ | polar q base x = 0 ∧ q x = 0 ∧ x ≠ 0 ∧ x ≠ base}.ncard = 10
 
 private theorem ncard_sing_qPlus : {v : V₀ | v ≠ 0 ∧ qPlus v = 0}.ncard = 35 := by
-  rcases ncard_singular_nonsingular finrank_V₀ qPlus_nondegenerate with h | h
+  rcases ncard_singular_nonsingular LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀ qPlus_nondegenerate with h | h
   · exact h.1
   · have h2 := h.2
     rw [ncard_qPlus] at h2
     omega
 
 private theorem ncard_sing_qMinus : {v : V₀ | v ≠ 0 ∧ qMinus v = 0}.ncard = 27 := by
-  rcases ncard_singular_nonsingular finrank_V₀ qMinus_nondegenerate with h | h
+  rcases ncard_singular_nonsingular LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀ qMinus_nondegenerate with h | h
   · have h2 := h.2
     rw [ncard_qMinus] at h2
     omega
@@ -121,7 +120,7 @@ private theorem exists_hyperplane {W : Type} [AddCommGroup W] [Module (ZMod 2) W
   set f : W →ₗ[ZMod 2] ZMod 2 := Q.polarBilin a with hf
   have hfx : ∀ x, f x = polar Q a x := fun x => by simp [hf]
   have hf0 : f ≠ 0 := fun h =>
-    ha (forall_polar_of_nondegenerate hnd a fun y => by rw [← hfx, h]; rfl)
+    ha (polar_eq_zero_imp hnd a fun y => by rw [← hfx, h]; rfl)
   have hker := Module.Dual.finrank_ker_add_one_of_ne_zero hf0
   rw [hdim] at hker
   by_cases hDP : D = LinearMap.ker f

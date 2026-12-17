@@ -6,6 +6,8 @@ import CFSG.RankThree.GF2n.Smith81.Sec220TvLemmas
 import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 import CFSG.LargeExtraspecial.DWFldLinear
 public import CFSG.RankThree.GF2n.Smith81.OrthE2Layer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -84,18 +86,18 @@ end GenericLayer
 theorem layer_eq_top_of_isOmegaPlus_two {q k : ℕ} (hq : 4 ≤ q) (hk : q = 2 ^ k) {X : Type}
     [Group X] (h : IsOmegaPlus 2 q X) : layer X = ⊤ := by
   obtain ⟨K, _, _, hK, ⟨eB⟩⟩ := h
-  have : CharP K 2 := charP_two_of_natCard_pow_two (hK.trans hk)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hk)
   have hK4 : 4 ≤ Nat.card K := hK ▸ hq
   obtain ⟨e4⟩ := statedOmega_plus_four_nonempty_equiv K hK4
   have hSL : layer ↥(StatedSL 2 K) = ⊤ :=
     CFSG.WholeGroup.layer_eq_top_of_isQuasisimple (statedSL_quasisimple_of_card 2 K le_rfl hK4)
-  exact layer_eq_top_of_mulEquiv (eB.trans e4).symm (layer_prod_eq_top hSL hSL)
+  exact ComponentClassification.Sol78.layer_eq_top_of_mulEquiv (eB.trans e4).symm (layer_prod_eq_top hSL hSL)
 
 theorem layer_eq_top_of_isOmegaMinus_two {q k : ℕ} (_hq : 4 ≤ q) (hk : q = 2 ^ k) {X : Type}
     [Group X] (h : IsOmegaMinus 2 q X) : layer X = ⊤ := by
   obtain ⟨K, _, _, hK, b, c, hirr, ⟨eB⟩⟩ := h
-  have : CharP K 2 := charP_two_of_natCard_pow_two (hK.trans hk)
-  exact layer_eq_top_of_mulEquiv eB.symm
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hk)
+  exact ComponentClassification.Sol78.layer_eq_top_of_mulEquiv eB.symm
     (CFSG.WholeGroup.layer_eq_top_of_isQuasisimple
       (statedOmega_minus_quasisimple_of_two_le K (le_refl 2) hirr))
 
@@ -133,7 +135,7 @@ theorem thY_le_Lgen (hc : Ctx M Q Z B) : thY hc t ≤ Lgen M (LB M Q B) := fun _
 
 theorem Q_le_thY (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) : Q ≤ thY hc t := by
   intro q hq
-  refine ⟨(le_sup_left.trans (le_Lgen_self M (LB M Q B))) hq, fun x hx => ?_⟩
+  refine ⟨(le_sup_left.trans (le_Lgen_aux M (LB M Q B))) hq, fun x hx => ?_⟩
   have hxM : x ∈ M := (Lgen_le_H0 hc (E1Xpre_le_Lgen hc ht hx)).1
   have hid : ⁅q, x⁆ = q * (x * q⁻¹ * x⁻¹) := by
     simp only [commutatorElement_def]; group
@@ -163,37 +165,9 @@ theorem phi_comm_iff_mem (AM : ActionModel M Q Z) {g h : G} (hg : g ∈ H0 M Z)
 
 end Ysub
 
-theorem center_statedSL_two_bot (K : Type) [Field K] [CharP K 2] :
-    Subgroup.center ↥(StatedSL 2 K) = ⊥ := by
-  rw [CFSG.GH74.L5U5.center_statedSL_eq 2, eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_subgroupOf] at hg
-  obtain ⟨c, hc⟩ := CFSG.LargeExtraspecial.DW.mem_statedScalars_iff.mp hg
-  have hdet : Matrix.det ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 :=
-    CFSG.Open.StatedAPI.mem_statedSL_iff.mp g.2
-  rw [hc, Matrix.det_smul, Matrix.det_one, Fintype.card_fin] at hdet
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hsq : (c + 1) ^ 2 = 0 := by linear_combination hdet + (c + 1) * h2
-  have hc1' : c + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp hsq
-  have hc1 : c = 1 := by linear_combination hc1' - h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  apply Units.ext
-  rw [hc, hc1]
-  simp
-
 section Phi
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem E1Xpre_le_Rt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) :
-    E1Xpre M Q B t ≤ Rt M (LB M Q B) t := by
-  refine sup_le (Subgroup.commutator_le.mpr fun a ha b hb => ?_) (hc.Q_le_Rt ht)
-  rw [commutatorElement_def]
-  exact (Rt M (LB M Q B) t).mul_mem
-    ((Rt M (LB M Q B) t).mul_mem ((Rt M (LB M Q B) t).mul_mem ha hb)
-      ((Rt M (LB M Q B) t).inv_mem ha)) ((Rt M (LB M Q B) t).inv_mem hb)
 
 theorem comm_of_beta {K E : Type*} [Field K] [AddCommGroup E] [Module K E] (β : E →ₗ[K] E)
     (f ν : E ≃ₗ[K] E) (c : K) (hν : ∀ e, ν e = e + c • β e) (hf : ∀ e, β (f e) = f (β e)) :
@@ -207,11 +181,11 @@ theorem Nt_le_thY (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) (hNL : Nt M (LB M Q B
     (hβn : ∀ x : ↥(H0 M Z), (x : G) ∈ Nt M (LB M Q B) t → ∃ c : AM.K, ∀ e, AM.φ x e = e + c • β e) :
     Nt M (LB M Q B) t ≤ thY hc t := by
   intro n hn
-  have hnlg : n ∈ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B) (hNL hn)
+  have hnlg : n ∈ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B) (hNL hn)
   have hn0 : n ∈ H0 M Z := Lgen_le_H0 hc hnlg
   refine ⟨hnlg, fun x hx => ?_⟩
   have hx0 : x ∈ H0 M Z := Lgen_le_H0 hc (E1Xpre_le_Lgen hc ht hx)
-  have hxR : x ∈ Rt M (LB M Q B) t := E1Xpre_le_Rt hc ht hx
+  have hxR : x ∈ Rt M (LB M Q B) t := NtLine.xpre_le_rt hc ht hx
   obtain ⟨c, hc'⟩ := hβn ⟨n, hn0⟩ hn
   have hcomm : AM.φ ⟨n, hn0⟩ * AM.φ ⟨x, hx0⟩ = AM.φ ⟨x, hx0⟩ * AM.φ ⟨n, hn0⟩ :=
     comm_of_beta β _ _ c hc' (fun e => (hβr ⟨x, hx0⟩ hxR e).symm)
@@ -261,7 +235,7 @@ theorem card_actImage_nt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) (hH : E1Hyp M 
     (hNL : Nt M (LB M Q B) t ≤ LB M Q B) (AM : ActionModel M Q Z) :
     Nat.card (AM.actImage (Nt M (LB M Q B) t)) = Nat.card Z := by
   have hNH : Nt M (LB M Q B) t ≤ H0 M Z := fun n hn =>
-    Lgen_le_H0 hc (le_Lgen_self M (LB M Q B) (hNL hn))
+    Lgen_le_H0 hc (le_Lgen_aux M (LB M Q B) (hNL hn))
   have h := card_actImage_mul AM hNH (smith23E1_Q_le_Nt hc ht)
   rw [hH.case.2.1] at h
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h.trans (mul_comm _ _))
@@ -453,14 +427,14 @@ theorem exists_conj_ne (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) (hH : E1Hyp M Q 
   by_contra hcon
   push Not at hcon
   have hNH : Nt M (LB M Q B) t ≤ H0 M Z := fun n hn =>
-    Lgen_le_H0 hc (le_Lgen_self M (LB M Q B) (hNL hn))
+    Lgen_le_H0 hc (le_Lgen_aux M (LB M Q B) (hNL hn))
   have hββ : ∀ e, β (β e) = 0 := fun e => hβ.kills _ (hβ.range e)
   have hquot : QuotSat (Nt M (LB M Q B) t) Q (fun W _ => Group.IsNilpotent W) :=
     quotSat_nilpotent_of_line hc AM hNH (smith23E1_Q_le_Nt hc ht) hββ
       (fun a ha => hβn ⟨a, hNH ha⟩ ha)
   have hNQ : Nt M (LB M Q B) t = Q :=
     hF _ M Q Z B t hH _ (smith23E1_Q_le_Nt hc ht)
-      (hNL.trans (le_Lgen_self M (LB M Q B))) hcon hquot
+      (hNL.trans (le_Lgen_aux M (LB M Q B))) hcon hquot
   have hcard := hH.case.2.1
   rw [hNQ] at hcard
   have hQpos : 0 < Nat.card Q := Nat.card_pos
@@ -516,7 +490,7 @@ theorem actImage_thY_eq_of_alt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) (hH : E1
     AM.actImage (thY hc t) = Cgrp AM (E1Xpre M Q B t) := by
   have hH'C : AM.actImage (thY hc t) ≤ Cgrp AM (E1Xpre M Q B t) := actImage_thY_le_Cgrp hc AM
   have hNH0 : Nt M (LB M Q B) t ≤ H0 M Z := fun n hn =>
-    Lgen_le_H0 hc (le_Lgen_self M (LB M Q B) (hNL hn))
+    Lgen_le_H0 hc (le_Lgen_aux M (LB M Q B) (hNL hn))
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc ht
   have hUCg : AM.actImage (Nt M (LB M Q B) t) ≤ Cgrp AM (E1Xpre M Q B t) :=
     (actImage_mono AM hNY).trans hH'C
@@ -666,23 +640,8 @@ section LayerSetup
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-theorem H0_normal_conj (hc : Ctx M Q Z B) {s a : G} (hs : s ∈ M) (ha : a ∈ H0 M Z) :
-    s * a * s⁻¹ ∈ H0 M Z := by
-  have ha2 : a ∈ Subgroup.centralizer (Z : Set G) := ha.2
-  refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hs ha.1) (inv_mem hs), ?_⟩
-  show s * a * s⁻¹ ∈ Subgroup.centralizer (Z : Set G)
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hz' : s⁻¹ * z * s⁻¹⁻¹ ∈ Z :=
-    (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (inv_mem hs)) z).mp hz
-  have hc1 := (Subgroup.mem_centralizer_iff.mp ha2) _ hz'
-  calc z * (s * a * s⁻¹) = s * ((s⁻¹ * z * s⁻¹⁻¹) * a) * s⁻¹ := by group
-    _ = s * (a * (s⁻¹ * z * s⁻¹⁻¹)) * s⁻¹ := by rw [hc1]
-    _ = s * a * s⁻¹ * z := by group
-
-omit [Finite G] in
 theorem conj_H0_eq (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) : conjSubgroup m (H0 M Z) = H0 M Z :=
-  conjSubgroup_eq_of_normal (fun _s hs _a ha => H0_normal_conj hc hs ha) hm
+  conjSubgroup_eq_of_normal (fun _s hs _a ha => Ctx.conj_mem_H0 hc hs ha) hm
 
 end LayerSetup
 
@@ -793,14 +752,14 @@ theorem layer_barA_of_quot [(Q.subgroupOf (H0 M Z)).Normal] {S : Subgroup G} (hS
   have hr := quotIncl_range (Q := Q) hS
   let e : (↥S ⧸ Q.subgroupOf S) ≃* ↥(barA M Q Z S) :=
     (MonoidHom.ofInjective (quotIncl_injective (Q := Q) hS)).trans (MulEquiv.subgroupCongr hr)
-  exact layer_eq_top_of_mulEquiv e hq
+  exact ComponentClassification.Sol78.layer_eq_top_of_mulEquiv e hq
 
 omit [Finite G] in
 theorem layer_barA_sub [(Q.subgroupOf (H0 M Z)).Normal] {S : Subgroup G} (hS : S ≤ H0 M Z)
     [(Q.subgroupOf S).Normal] (hq : CFSG.layer (↥S ⧸ Q.subgroupOf S) = ⊤)
     {N : Subgroup (↥(H0 M Z) ⧸ Q.subgroupOf (H0 M Z))} (hle : barA M Q Z S ≤ N) :
     CFSG.layer ↥((barA M Q Z S).subgroupOf N) = ⊤ :=
-  layer_eq_top_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle).symm
+  ComponentClassification.Sol78.layer_eq_top_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle).symm
     (layer_barA_of_quot hS hq)
 
 theorem centralizer_barA_eq_bot [(Q.subgroupOf (H0 M Z)).Normal] (hc : Ctx M Q Z B)
@@ -885,7 +844,7 @@ theorem barA_Lgen_le_autA [(Q.subgroupOf (H0 M Z)).Normal] (hc : Ctx M Q Z B) :
     have hxH0 : x ∈ H0 M Z := Lgen_le_H0 hc hxLg
     refine ⟨hxH0, ?_⟩
     rw [mem_conjSubgroup] at hx
-    have hy0 : m⁻¹ * x * m ∈ H0 M Z := Lgen_le_H0 hc (le_Lgen_self M (LB M Q B) hx)
+    have hy0 : m⁻¹ * x * m ∈ H0 M Z := Lgen_le_H0 hc (le_Lgen_aux M (LB M Q B) hx)
     have hyL : (⟨m⁻¹ * x * m, hy0⟩ : ↥(H0 M Z)) ∈ (LB M Q B).subgroupOf (H0 M Z) := by
       rw [Subgroup.mem_subgroupOf]
       exact hx
@@ -1070,11 +1029,11 @@ theorem thY_sup_eq (hc : Ctx M Q Z B) [(Q.subgroupOf (H0 M Z)).Normal]
   have hLXY : barA M Q Z (LB M Q B) ≤ barA M Q Z (E1Xpre M Q B t) ⊔ barA M Q Z (thY hc t) := by
     intro a ha
     obtain ⟨l, hl, rfl⟩ := (mem_barA M Q Z).mp ha
-    obtain ⟨y, hy, x, hx, hlyx⟩ := exists_mul_of_sup_of_le_normalizer' hYn (hLB hl)
+    obtain ⟨y, hy, x, hx, hlyx⟩ := mem_sup_decomp hYn (hLB hl)
     have hyH : y ∈ H0 M Z := Lgen_le_H0 hc (thY_le_Lgen hc hy)
     have hxH : x ∈ H0 M Z := Lgen_le_H0 hc (E1Xpre_le_Lgen hc ht hx)
     have e : (QuotientGroup.mk' (Q.subgroupOf (H0 M Z))
-        ⟨l, Lgen_le_H0 hc (le_Lgen_self M (LB M Q B) hl)⟩ :
+        ⟨l, Lgen_le_H0 hc (le_Lgen_aux M (LB M Q B) hl)⟩ :
         ↥(H0 M Z) ⧸ Q.subgroupOf (H0 M Z)) =
         QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨y, hyH⟩ *
           QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨x, hxH⟩ := by
@@ -1095,7 +1054,7 @@ theorem thY_sup_eq (hc : Ctx M Q Z B) [(Q.subgroupOf (H0 M Z)).Normal]
       ↥(H0 M Z) ⧸ Q.subgroupOf (H0 M Z)) ∈ barA M Q Z (Lgen M (LB M Q B)) :=
     (mem_barA M Q Z).mpr ⟨⟨g, Lgen_le_H0 hc hg⟩, hg, rfl⟩
   rw [hsup, sup_comm] at hgN
-  obtain ⟨yb, hyb, xb, hxb, hgeq⟩ := exists_mul_of_sup_of_le_normalizer' hYnorm hgN
+  obtain ⟨yb, hyb, xb, hxb, hgeq⟩ := mem_sup_decomp hYnorm hgN
   obtain ⟨y, hy, rfl⟩ := (mem_barA M Q Z).mp hyb
   obtain ⟨x, hx, rfl⟩ := (mem_barA M Q Z).mp hxb
   have e : (QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) (y * x : ↥(H0 M Z))) =
@@ -1118,13 +1077,13 @@ end Assembly2
 theorem centreTriv_of_isOmegaPlus_two {q k : ℕ} (hq : 4 ≤ q) (hk : q = 2 ^ k) {W : Type}
     [Group W] (h : IsOmegaPlus 2 q W) : CentreTriv W := by
   obtain ⟨K, _, _, hK, ⟨eB⟩⟩ := h
-  have : CharP K 2 := charP_two_of_natCard_pow_two (hK.trans hk)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hk)
   exact centreTriv_of_mulEquiv eB (centreTriv_statedOmega_plus_two (hK ▸ hq))
 
 theorem centreTriv_of_isOmegaMinus_two {q k : ℕ} (_hq : 4 ≤ q) (hk : q = 2 ^ k) {W : Type}
     [Group W] (h : IsOmegaMinus 2 q W) : CentreTriv W := by
   obtain ⟨K, _, _, hK, b, c, hirr, ⟨eB⟩⟩ := h
-  have : CharP K 2 := charP_two_of_natCard_pow_two (hK.trans hk)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hk)
   exact centreTriv_of_mulEquiv eB (centreTriv_statedOmega_minus_two hirr)
 
 theorem theoremR_of (hLC : LemmaCStatement) (hKF6 : SL2RootStatement)

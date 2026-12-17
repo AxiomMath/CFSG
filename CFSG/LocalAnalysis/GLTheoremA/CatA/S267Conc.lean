@@ -37,8 +37,8 @@ theorem conc268cov_of_quot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgrou
   obtain ⟨B', E', D', hBel, hBc, hEB, hEc, hDE, hDc, ⟨T', hT0, hT2, hTn⟩, ⟨U', hU0, hU2, hDU, hJU⟩,
     hcomp, hBJ, hcm, hlay⟩ := h
   obtain ⟨B₁, hB₁el, hB₁map, hB₁card⟩ := exists_elemAbelian_lift N hN hBel
-  have hB₁p : IsPGroup p B₁ := isPGroup_of_isElemAbelian hB₁el
-  have hB₁c : ∀ x ∈ B₁, ∀ y ∈ B₁, x * y = y * x := fun x hx y hy => isElemAbelian_commute hB₁el hx hy
+  have hB₁p : IsPGroup p B₁ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₁el
+  have hB₁c : ∀ x ∈ B₁, ∀ y ∈ B₁, x * y = y * x := fun x hx y hy => RankThreeUC.S15.tiPair_comm hB₁el hx hy
   have hB₁K : B₁ ≤ Subgroup.normalizer (K₀ : Set A) := by
     intro g _; rw [Subgroup.normalizer_eq_top_iff.2 hKn]; exact Subgroup.mem_top _
   set D₁ : Subgroup A := B₁ ⊓ D'.comap π with hD₁

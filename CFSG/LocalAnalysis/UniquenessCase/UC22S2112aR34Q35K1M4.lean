@@ -594,7 +594,7 @@ theorem uc22s2112r34q35_eq_one_of_normalizes_embed {K : Type} [Field K] [Finite 
     Matrix (Fin 5) (Fin 5) K :=
   Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks A 0 0 (Matrix.scalar (Fin 1) c))
 
-private theorem uc22s2112r34q35_blk5_mul {K : Type} [Field K]
+public theorem uc22s2112r34q35_blk5_mul {K : Type} [Field K]
     (A A' : Matrix (Fin 4) (Fin 4) K) (c c' : K) :
     uc22s2112r34q35_blk5 A c * uc22s2112r34q35_blk5 A' c' =
       uc22s2112r34q35_blk5 (A * A') (c * c') := by
@@ -605,12 +605,12 @@ private theorem uc22s2112r34q35_blk5_mul {K : Type} [Field K]
   rw [show Matrix.scalar (Fin 1) c * Matrix.scalar (Fin 1) c' =
       Matrix.scalar (Fin 1) (c * c') from (map_mul _ _ _).symm]
 
-private theorem uc22s2112r34q35_blk5_one {K : Type} [Field K] :
+public theorem uc22s2112r34q35_blk5_one {K : Type} [Field K] :
     uc22s2112r34q35_blk5 (1 : Matrix (Fin 4) (Fin 4) K) 1 = 1 := by
   rw [uc22s2112r34q35_blk5, show Matrix.scalar (Fin 1) (1 : K) = 1 from map_one _,
     Matrix.fromBlocks_one, Matrix.reindex_apply, Matrix.submatrix_one_equiv]
 
-private theorem uc22s2112r34q35_det_blk5 {K : Type} [Field K]
+public theorem uc22s2112r34q35_det_blk5 {K : Type} [Field K]
     (A : Matrix (Fin 4) (Fin 4) K) (c : K) :
     (uc22s2112r34q35_blk5 A c).det = A.det * c := by
   rw [uc22s2112r34q35_blk5, Matrix.det_reindex_self, Matrix.det_fromBlocks_zero₂₁,
@@ -625,7 +625,7 @@ private theorem uc22s2112r34q35_blk5_pow {K : Type} [Field K]
   | zero => rw [pow_zero, pow_zero, pow_zero, uc22s2112r34q35_blk5_one]
   | succ k ih => rw [pow_succ, ih, uc22s2112r34q35_blk5_mul, pow_succ, pow_succ]
 
-private theorem uc22s2112r34q35_blk5_castAdd_castAdd {K : Type} [Field K]
+public theorem uc22s2112r34q35_blk5_castAdd_castAdd {K : Type} [Field K]
     (A : Matrix (Fin 4) (Fin 4) K) (c : K) (i j : Fin 4) :
     uc22s2112r34q35_blk5 A c (Fin.castAdd 1 i) (Fin.castAdd 1 j) = A i j := by
   rw [uc22s2112r34q35_blk5, Matrix.reindex_apply, Matrix.submatrix_apply,

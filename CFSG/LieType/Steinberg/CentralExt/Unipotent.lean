@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.PartBHalfSpace
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -34,7 +36,7 @@ theorem isPGroup_iSup_of_commutator_mem (A : V → Subgroup G) (h : V → ℤ) :
       hdrop (le_min (hah b hb) (hah c hc''))
         (hc b (List.mem_cons_of_mem a hb) c (List.mem_cons_of_mem a hc'') hbc x hx y hy)
     have hnorm : A a ≤ Subgroup.normalizer ((⨆ b ∈ L, A b : Subgroup G) : Set G) := by
-      refine le_normalizer_of_map_conj_le fun x hx => ?_
+      refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
       simp only [Subgroup.map_iSup]
       refine iSup₂_le fun b hb => map_conj_le_iff.2 fun y hy => ?_
       have hab : a ≠ b := fun hab => haL (hab ▸ hb)
@@ -202,7 +204,7 @@ theorem isPGroup_iSup_posSet {K : Type*} [Group K] {X : (ι → ℤ) → Subgrou
     (hX : ∀ γ ∈ Φ.roots, IsPGroup p (X γ)) (f : (ι → ℤ) →+ ℤ) :
     IsPGroup p ↥(⨆ γ ∈ posSet Φ.roots f, X γ) := by
   obtain ⟨M, hM⟩ := Φ.exists_abs_ht_le
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted
     (Φ.finite_roots.subset (t := {γ | γ ∈ posSet Φ.roots f ∧ Φ.IsIndiv γ})
       fun γ (hγ : γ ∈ posSet Φ.roots f ∧ Φ.IsIndiv γ) => hγ.1.1)
     (fun γ => (2 * M + 1) * f γ + ht γ)

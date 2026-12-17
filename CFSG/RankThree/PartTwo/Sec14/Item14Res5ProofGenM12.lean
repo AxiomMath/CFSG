@@ -19,10 +19,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.LocalAnalysis.ComponentInitial.FourGroupCommuting
 import CFSG.Sporadic.Mathieu.Simple
 import CFSG.RankThree.Asc83Table.PermWords
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.RankThree.PartTwo.Sec11.Data
@@ -33,11 +31,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item169HJ
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
@@ -46,6 +40,18 @@ import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.H13.J4Data
+public import Certificates.Data.CFSGNative.ON.Certificate
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -229,7 +235,7 @@ theorem iSup_W_eq_top : ⨆ i, W i = ⊤ := by
     rw [he]
     exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (hw 0 0)
       (hw 1 0)) (hw 2 1)) (hw 1 1)) (hw 0 1)) (hw 1 0)) (hw 0 1)) (hw 2 1)) (hw 1 0)
-  rw [eq_top_iff, ← closure_pair_eq_top m12_eq m12a.2 m12b.2, Subgroup.closure_le]
+  rw [eq_top_iff, ← closure_pair_top m12_eq m12a.2 m12b.2, Subgroup.closure_le]
   rintro _ (rfl | rfl)
   · exact ha
   · exact hb
@@ -248,7 +254,7 @@ theorem autIn_perm_three_of_M12
     Nonempty (Sec4.autIn L A ≃* Equiv.Perm (Fin 3)) := by
   have hspor := Sec13.sporadicModels131
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ hspor.2.1.2
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.1.2
   have hnL3 := not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M12
   rcases cases131 h131 hspor slTwoCenter h.toSec13Data with ⟨-, -, -, hcase⟩ | ⟨-, -, -, hS3⟩ |
       ⟨-, hPGL, -⟩ | ⟨hcL, -⟩
@@ -478,7 +484,7 @@ theorem step142LowerGenM12_of
   intro G _ _ A c L h ⟨φ⟩
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ hspor.2.1.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M12)
   obtain ⟨g, hg⟩ := exists_conj_mem_A h hAc h9 (autIn_perm_three_of_M12 h131 h φ) φ
   exact sSup_autThetaQuot_eq_top_of_inner h hAc (sSup_eq_top_of_conj_mem_A φ hg)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E215MP4
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WPkgDefs
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WPair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +60,7 @@ theorem pkgBenderL2Sz215W :
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P4.card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   refine ⟨(g : G)⁻¹, H.inv_mem g.2, hpair, hc2, hne, ?_⟩
   rcases hK with ⟨-, hKL⟩ | hKS
   ·
@@ -71,7 +72,7 @@ theorem pkgBenderL2Sz215W :
     have h9 : m = 3 → ∃ c ∈ Ch3n.pairI V (g : G)⁻¹, orderOf c = 9 := fun hm3 => by
       subst hm3
       obtain ⟨c, hc9⟩ := exists_orderOf_nine_projectiveSL hk'
-      obtain ⟨x, hx, hx9⟩ := P4.exists_orderOf_nine_of_surjective hψs
+      obtain ⟨x, hx, hx9⟩ := exists_orderOf_nine_of_surjective hψs
         (c := e.symm c) (by rw [MulEquiv.orderOf_eq, hc9])
       exact ⟨x, hIX ▸ hx, hx9⟩
     have hVM : V.subgroupOf H ≤ M.subgroupOf H :=
@@ -104,7 +105,7 @@ theorem pkgBenderL2Sz215W :
     have hle : V ⊓ pCoreOf 2 H ≤
         kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹) ⊓ V := by
       rw [hker]
-      exact le_inf ((inf_le_inf_right _ hVX).trans (Ch3E215M.inf_pCoreOf_le hXH)) inf_le_left
+      exact le_inf ((inf_le_inf_right _ hVX).trans (H13.U3.inf_pCoreOf_le_pCoreOf_of_le hXH)) inf_le_left
     have hpos : 0 < (V ⊓ pCoreOf 2 H).relIndex V :=
       Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
     have hvq : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹) ⊓ V).relIndex V ≤

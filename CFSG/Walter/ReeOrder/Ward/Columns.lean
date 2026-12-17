@@ -29,21 +29,21 @@ theorem dS_sbar (χ : G → ℂ) {θ : L → ℂ} (hθ : θ ∈ S.W.SFam) :
 
 theorem inner_Φ1 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     BlocksInnerProduct (S.σ χ) S.W.Φ1 = S.d1 χ := by
-  rw [WardL.Φ1, blocksInnerProduct_sub_right, blocksInnerProduct_smul_right, WardL.conj_e,
+  rw [WardL.Φ1, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, blocksInnerProduct_smul_right, WardL.conj_e,
     S.inner_σ hχ S.W.one_mem, S.inner_σ hχ S.W.θ4_mem, d1]
   push_cast
   ring
 
 theorem inner_Φ2 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     BlocksInnerProduct (S.σ χ) S.W.Φ2 = S.d2 χ := by
-  rw [WardL.Φ2, blocksInnerProduct_smul_right, blocksInnerProduct_add_right, map_neg,
+  rw [WardL.Φ2, blocksInnerProduct_smul_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, map_neg,
     WardL.conj_e, S.inner_σ hχ S.W.θ2_mem, S.inner_σ hχ S.W.θ4_mem, d2]
   push_cast
   ring
 
 theorem inner_Φ3 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     BlocksInnerProduct (S.σ χ) S.W.Φ3 = S.d3 χ := by
-  rw [WardL.Φ3, blocksInnerProduct_smul_right, blocksInnerProduct_add_right, map_neg,
+  rw [WardL.Φ3, blocksInnerProduct_smul_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, map_neg,
     WardL.conj_e, S.inner_σ hχ S.W.θ3_mem, S.inner_σ hχ S.W.θ4_mem, d3]
   push_cast
   ring
@@ -53,7 +53,7 @@ theorem inner_ΦR {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) {θ : L → ℂ} (
 
 theorem inner_ΦS {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) {θ : L → ℂ} (hθ : θ ∈ S.W.SFam) :
     BlocksInnerProduct (S.σ χ) (S.W.ΦS θ) = S.dS χ θ := by
-  rw [WardL.ΦS, blocksInnerProduct_add_right, S.inner_σ hχ (S.W.S_mem hθ),
+  rw [WardL.ΦS, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, S.inner_σ hχ (S.W.S_mem hθ),
     S.inner_σ hχ (S.W.S_mem (S.W.sbar_mem θ hθ)), dS]
   push_cast
   ring

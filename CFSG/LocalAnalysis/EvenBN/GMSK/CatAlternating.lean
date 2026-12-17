@@ -10,51 +10,26 @@ public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.SteinbergCDEvenOrderFourTools
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_4
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.GMSK.Alternating
 
 open Equiv Subgroup
-open CFSG.LocalAnalysis.SteinbergBT (swap_mul_swap_comm_of_ne exists_even_orderOf_eq_four_fin_six
-  three_le_card_of_ne mul_comm_of_conj_eq)
+open CFSG.LocalAnalysis.SteinbergBT (exists_even_orderOf_eq_four_fin_six three_le_card_of_ne)
 
 section TwoGroups
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_zpowers_of_mul_self {a : G} (ha : a * a = 1) : IsPGroup 2 (zpowers a) := by
-  have h : orderOf a ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq]; exact ha)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
-
-theorem exists_isPGroup_two_le_of_commute [Finite G] {H : Subgroup G} {a b : G} (haH : a ∈ H)
-    (hbH : b ∈ H) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) (ha1 : a ≠ 1)
-    (hb1 : b ≠ 1) (hne : a ≠ b) :
-    ∃ Q : Subgroup G, Q ≤ H ∧ IsPGroup 2 Q ∧ 3 ≤ Nat.card Q := by
-  refine ⟨zpowers a ⊔ zpowers b, sup_le ((zpowers_le).mpr haH) ((zpowers_le).mpr hbH),
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self ha)
-      (isPGroup_zpowers_of_mul_self hb) ?_,
-    three_le_card_of_ne _ (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers b)) ha1 hb1
-      hne⟩
-  rw [zpowers_le, mem_normalizer_iff]
-  have hc : ∀ k : ℤ, a * b ^ k * a⁻¹ = b ^ k := fun k => by
-    rw [(Commute.zpow_right hab k).eq, mul_inv_cancel_right]
-  intro x
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, (hc k).symm⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have h1 : a * x * a⁻¹ = a * b ^ k * a⁻¹ := by rw [hc k]; exact hk.symm
-    simpa using h1.symm
-
-theorem mul_mul_self_of_commute {p q : G} (hpq : p * q = q * p) (hp : p * p = 1)
-    (hq : q * q = 1) : (p * q) * (p * q) = 1 := by
-  calc (p * q) * (p * q) = p * (q * p) * q := by group
-    _ = p * (p * q) * q := by rw [hpq]
-    _ = (p * p) * (q * q) := by group
-    _ = 1 := by rw [hp, hq, one_mul]
 
 end TwoGroups
 
@@ -259,8 +234,7 @@ end CFSG.LocalAnalysis.EvenBN.GMSK.Alternating
 namespace CFSG.LocalAnalysis.EvenBN.GMSK
 
 open Equiv Subgroup Alternating
-open CFSG.LocalAnalysis.SteinbergBT (swap_mul_swap_comm_of_ne exists_even_orderOf_eq_four_fin_six
-  three_le_card_of_ne mul_comm_of_conj_eq)
+open CFSG.LocalAnalysis.SteinbergBT (exists_even_orderOf_eq_four_fin_six three_le_card_of_ne)
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification in
 theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n m : ℕ} (hn : 2 ≤ n)
@@ -289,7 +263,7 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
     exact φ.isSimpleGroup
   have hSnab : ∃ a b : S, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨φ.symm a, φ.symm b, fun h => hab (by
       have h1 := congrArg φ h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h1)⟩
@@ -297,7 +271,7 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
   have hmemC : ∀ d, d ∈ α.toMonoidHom.eqLocus (MonoidHom.id D) ↔ α d = d := fun d => Iff.rfl
   let β : MulAut (alternatingGroup (Fin m)) := η.symm.trans (α.trans η)
   have hβ : ∀ g, β g = η (α (η.symm g)) := fun g => rfl
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm' β
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm' β
   have hσ' : ∀ g : alternatingGroup (Fin m), (η (α (η.symm g)) : Perm (Fin m)) = σ * g * σ⁻¹ :=
     fun g => hσ g
   have hinj := Quasithin.SteinbergCB.conjPerm_injective (n := m) (by omega)
@@ -346,7 +320,7 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
     constructor
     · intro hd
       rw [hd] at h
-      exact (mul_comm_of_conj_eq h.symm)
+      exact (commute_of_conj_eq h.symm)
     · intro hd
       apply η.injective
       apply Subtype.ext
@@ -396,17 +370,17 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
       (CFSG.Assembly.IsSubnormal.step inf_le_right hMN (CFSG.Assembly.IsSubnormal.refl _)),
       hS'q⟩
   obtain ⟨hF5', hS'eq⟩ := ordinary_permutation_local_component_fixed_support (T := ⊤) le_top
-    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_eq_two hσ2) hcomp
+    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_two hσ2) hcomp
   have hS'mem : ∀ g, g ∈ S' ↔ (∀ x, ¬ σ x = x → g x = x) ∧ Perm.sign g = 1 := by
     intro g
     classical
     rw [hS'eq, SymmetricLocal.mem_map_ofSubtype_alternatingGroup_iff]
-    simp only [mem_fixedPoints_zpowers_iff]
+    simp only [mem_fixedPoints_zpowers]
   have hS'alt : S' = (alternatingGroup {x // σ x = x}).map Perm.ofSubtype := by
     ext g
     rw [hS'mem, SymmetricLocal.mem_map_ofSubtype_alternatingGroup_iff]
   have hF5 : 5 ≤ Nat.card {x // σ x = x} := by
-    rwa [← Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixedPoints_zpowers_iff)]
+    rwa [← Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixedPoints_zpowers)]
   have hF : Nat.card {x // σ x = x} = 5 := by
     by_contra hne
     obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Fin 6) (β := {x // σ x = x})
@@ -416,7 +390,7 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
     have hghom : g₀.viaFintypeEmbedding ι6 = Perm.extendDomainHom ι6.toEquivRange g₀ := rfl
     have hgord : orderOf (g₀.viaFintypeEmbedding ι6) = 4 := by
       rw [hghom, orderOf_injective _ (Perm.extendDomainHom_injective _) g₀]
-      exact SteinbergCD.orderOf_eq_four hg₀4 hg₀2
+      exact OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hg₀4 hg₀2
     have hgS' : g₀.viaFintypeEmbedding ι6 ∈ S' := by
       rw [hS'mem]
       refine ⟨fun x hx => ?_, ?_⟩
@@ -468,16 +442,16 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
       rw [Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hca.symm, Perm.sign_swap hdb.symm]
       decide
     have hxσ : σ * (swap a (σ a) * swap c (σ c)) = swap a (σ a) * swap c (σ c) * σ := by
-      refine mul_comm_of_conj_eq ?_
+      refine commute_of_conj_eq ?_
       rw [show σ * (swap a (σ a) * swap c (σ c)) * σ⁻¹ =
           (σ * swap a (σ a) * σ⁻¹) * (σ * swap c (σ c) * σ⁻¹) by group,
         ← swap_apply_apply, ← swap_apply_apply, hσinv, hσinv, swap_comm (σ a), swap_comm (σ c)]
     have hyσ : σ * (swap a c * swap (σ a) (σ c)) = swap a c * swap (σ a) (σ c) * σ := by
-      refine mul_comm_of_conj_eq ?_
+      refine commute_of_conj_eq ?_
       rw [show σ * (swap a c * swap (σ a) (σ c)) * σ⁻¹ =
           (σ * swap a c * σ⁻¹) * (σ * swap (σ a) (σ c) * σ⁻¹) by group,
         ← swap_apply_apply, ← swap_apply_apply, hσinv, hσinv]
-      exact swap_mul_swap_comm_of_ne ha hcb.symm hda hdc
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm ha hcb.symm hda hdc
     have hfixF : ∀ z, σ z = z → z ≠ a ∧ z ≠ σ a ∧ z ≠ c ∧ z ≠ σ c := by
       intro z hz
       refine ⟨fun h => ha (h ▸ hz), fun h => ?_, fun h => hc (h ▸ hz), fun h => ?_⟩
@@ -530,10 +504,10 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
         swap_apply_of_ne_of_ne hab hda.symm, swap_apply_left] at h1
       exact hcb h1.symm
     have hxx : (swap a (σ a) * swap c (σ c)) * (swap a (σ a) * swap c (σ c)) = 1 :=
-      mul_mul_self_of_commute (swap_mul_swap_comm_of_ne hca.symm hda.symm hcb.symm hdb.symm)
+      z4j_mul_sq_of_comm (Permutation.SymmetricCoxeter.swap_mul_swap_comm hca.symm hda.symm hcb.symm hdb.symm)
         (swap_mul_self _ _) (swap_mul_self _ _)
     have hyy : (swap a c * swap (σ a) (σ c)) * (swap a c * swap (σ a) (σ c)) = 1 :=
-      mul_mul_self_of_commute (swap_mul_swap_comm_of_ne hab hda.symm hcb hdc.symm)
+      z4j_mul_sq_of_comm (Permutation.SymmetricCoxeter.swap_mul_swap_comm hab hda.symm hcb hdc.symm)
         (swap_mul_self _ _) (swap_mul_self _ _)
     have hxa : (swap a (σ a) * swap c (σ c)) a = σ a := by
       rw [Perm.mul_apply, swap_apply_of_ne_of_ne hca.symm hda.symm, swap_apply_left]
@@ -545,17 +519,17 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
       rw [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne hca hcb]
     have hxyc : (swap a (σ a) * swap c (σ c)) * (swap a c * swap (σ a) (σ c)) =
         (swap a c * swap (σ a) (σ c)) * (swap a (σ a) * swap c (σ c)) := by
-      refine mul_comm_of_conj_eq ?_
+      refine commute_of_conj_eq ?_
       rw [show (swap a (σ a) * swap c (σ c)) * (swap a c * swap (σ a) (σ c)) *
           (swap a (σ a) * swap c (σ c))⁻¹ =
           ((swap a (σ a) * swap c (σ c)) * swap a c * (swap a (σ a) * swap c (σ c))⁻¹) *
           ((swap a (σ a) * swap c (σ c)) * swap (σ a) (σ c) * (swap a (σ a) * swap c (σ c))⁻¹)
           by group, ← swap_apply_apply, ← swap_apply_apply, hxa, hxc, hxb, hxd]
-      exact swap_mul_swap_comm_of_ne ha hcb.symm hda hdc
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm ha hcb.symm hda hdc
     have hιpre : ∀ w (hw : w ∈ alternatingGroup (Fin m)), ι (η.symm ⟨w, hw⟩) = w := fun w hw => by
       change ((η (η.symm ⟨w, hw⟩) : alternatingGroup (Fin m)) : Perm (Fin m)) = w
       rw [MulEquiv.apply_symm_apply]
-    obtain ⟨Q, hQ, hQp, hQ3⟩ := exists_isPGroup_two_le_of_commute (hpre _ hxA hxσ hxF)
+    obtain ⟨Q, hQ, hQp, hQ3⟩ := OddSymplectic.exists_isPGroup_two_le_of_commute (hpre _ hxA hxσ hxF)
       (hpre _ hyA hyσ hyF)
       (hι (by rw [map_mul, hιpre, map_one, hxx]))
       (hι (by rw [map_mul, hιpre, map_one, hyy]))
@@ -581,14 +555,14 @@ theorem alternating_involution_normal_even_SL2_fixed_support_rankOne_selector {n
   have hm7 : m = 7 := by
     have h1 := Perm.card_fixedPoints σ
     rw [Perm.sum_cycleType, Fintype.card_fin] at h1
-    have h2 : σ.support.card = 2 := by
+    have h2 : σ.supportFinset.card = 2 := by
       rw [hσswap]
-      exact Perm.card_support_swap hab
+      exact Perm.card_supportFinset_swap hab
     have h3 : Fintype.card (Function.fixedPoints σ) = 5 := by
       rw [← hF, Nat.card_eq_fintype_card]
       exact Fintype.card_congr (Equiv.subtypeEquivRight fun _ => Iff.rfl)
-    have h4 : σ.support.card ≤ m := by
-      have := Finset.card_le_univ σ.support
+    have h4 : σ.supportFinset.card ≤ m := by
+      have := Finset.card_le_univ σ.supportFinset
       rwa [Fintype.card_fin] at this
     omega
   have hout : α ∉ (MulAut.conj : D →* MulAut D).range := by

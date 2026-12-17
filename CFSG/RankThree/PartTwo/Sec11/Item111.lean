@@ -104,7 +104,7 @@ theorem item111First_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) : Item111First
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy c hcA)
   have hC4 : SectionFourHyp (Subgroup.centralizer ({c} : Set G)) :=
-    hG.sectionFourHyp (centralizer_ne_top_of_simple hG.nonabelian hc1)
+    hG.sectionFourHyp (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hG.nonabelian hc1)
   have hA' : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf (Subgroup.centralizer ({c} : Set G))) := by
     refine ⟨⟨⟨fun y z => Subtype.ext (Subtype.ext ?_)⟩⟩, fun y hy => ?_⟩
     · exact hcomm _ (Subgroup.mem_subgroupOf.mp y.2) _ (Subgroup.mem_subgroupOf.mp z.2)
@@ -160,7 +160,7 @@ theorem item111First_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) : Item111First
     intro huc
     have huC : u ∈ Sec4.thetaQuotCentralizer Lg := (Subgroup.zpowers_le.mpr hcLg) huc
     have h1 := mem_theta_of_mem_thetaQuotCentralizer hZg huLg huC
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (Subtype.ext (by simpa using hu3'))
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (Subtype.ext (by simpa using hu3'))
     exact hu1 (congrArg Subtype.val h2)
   have hAL : A ≤ Subgroup.normalizer (L : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hG hAe hcA hc1 L h.mem_thetaComponentsAt
@@ -251,3 +251,22 @@ theorem item113_of (h97 : Sec9.Item97) (h112 : Item112) (h45 : Sec4.Item4_5)
   item113_of_item111First h97 h112 h45 (item111First_of h45 h48)
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.ChooseG
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem sec11K_map_conj {L : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer (L : Set G))
+    (a : G) : sec11K L (MulAut.conj n a) = (sec11K L a).map (MulAut.conj n).toMonoidHom := by
+  unfold sec11K
+  rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _
+    (MulAut.conj n).injective]
+  congr 1
+  have hL : L.map (MulAut.conj n).toMonoidHom = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
+  rw [Subgroup.map_inf _ _ _ (MulAut.conj n).injective, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hL]
+
+end CFSG.RankThree.PartTwo.Sec11.ChooseG

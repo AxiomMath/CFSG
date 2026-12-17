@@ -753,7 +753,7 @@ public theorem CFSG.proposition_4_11_aux
           lemma_4_5_b (R := S1) (p := p) hpodd hS1_not_cyc hindex1
         let Ω1R : Subgroup R := (omega₁ (G := S1) (p := p)).map S1.subtype
         have hΩ1R_le_ΩR : Ω1R ≤ omega₁ (G := R) (p := p) := by
-          simpa [Ω1R] using omega₁_map_subtype_le (G := R) (p := p) S1
+          simpa [Ω1R] using CFSG.omega₁_subgroup_map_le_global (G := R) (p := p) S1
         have hΩ1R_card : Nat.card Ω1R = p ^ 2 := by
           calc
             Nat.card Ω1R = Nat.card (omega₁ (G := S1) (p := p)) :=

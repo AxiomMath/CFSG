@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremB.Prop95IvBlock
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvChevLeaves
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvGamma7
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvGammaApp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -28,8 +30,8 @@ theorem a7Facts_holds : A7Facts := ⟨a7Fact1_holds, a7Fact2_holds, a7Fact3_hold
 
 theorem notCovered_of_lemma96 (h96 : Lemma96) (h : IvSetting m p M D L) : NotCovered M D L := by
   intro T₀ hT₀ hch
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   exact (h96 G m p h.standing M D h.hyp (tl M L) (isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ)
     (tl_commutator_gammaD hp h.hyp h.hL h.hn h.hnc)).1 T₀ hT₀ hch
 
@@ -58,7 +60,7 @@ theorem chev_beta_action {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → 
         ((MulEquiv.ofBijective (psiL h) hψ).symm.trans e) := by
   have hWM : gammaD D ≤ M := gammaD_le h.hyp
   have hWN : gammaD D ≤ Subgroup.normalizer (L : Set G) :=
-    gammaD_le_normalizer (prime_of_standing h.standing) h.hyp h.hL h.hn
+    gammaD_le_normalizer (GLStanding.prime h.standing) h.hyp h.hL h.hn
   refine ⟨(card_inducedAutGroup_tl_eq_bar h hWM hWN).symm.trans hc.1, ?_⟩
   obtain ⟨t, ht, hQt, htr, hact⟩ := hc.2
   refine ⟨t, ht, hQt, htr, ?_⟩
@@ -86,7 +88,7 @@ theorem concl28aWith_module {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι �
     unfold pCoreOf
     exact Subgroup.map_subtype_le _
   have hU : U ≤ M := (hVU.2.1.trans hpL).trans h.hL.1
-  have h2 := chiefFactorIso_of_subgroupOf h.hL.1 V U hU _ _ h1
+  have h2 := blk_chiefFactorIso_of_le h.hL.1 V U hU _ _ h1
   have h3 : (e.toMonoidHom.comp (toBar (CFSG.pCore 2 ↥M) (L.subgroupOf M))).comp
       (Subgroup.subgroupOfEquivOfLe h.hL.1).symm.toMonoidHom =
         e.toMonoidHom.comp (toTl M L h.hL.1) := by
@@ -152,7 +154,7 @@ theorem alt_cases (h : IvSetting m p M D L) (h2 : Input19_21_2)
   obtain ⟨hfam, hcinv⟩ := hbar_family h
   obtain ⟨hsig, hle, hinv⟩ := sigmaFam_hbar h
   have hle' : barX p M (gammaD D) ≤ pCoreOf 2 (sigmaFam (barX p M D) (Hbar p M D)) := hle
-  rcases h2 (↥M ⧸ GLAPPrimeCore p ↥M) p (prime_of_standing h.standing) (ne_two_of_standing h.standing)
+  rcases h2 (↥M ⧸ GLAPPrimeCore p ↥M) p (GLStanding.prime h.standing) (GLStanding.ne_two h.standing)
     (barX p M L) hcomp ho hA (barX p M D) (Hbar p M D) hfam hcinv (barX p M (gammaD D)) hle' hinv with
     hc | hb | hC | hd
   · exact absurd hc h.hnc
@@ -164,7 +166,7 @@ theorem alt_hyp28Two (hI : HatSevenOddInverts) (h : IvSetting m p M D L)
     (hT : ActsAsTransposition p (barX p M (gammaD D)) (barX p M L)) :
     Hyp28Two (CFSG.pCore 2 ↥M) (L.subgroupOf M) ((gammaD D).subgroupOf M) := by
   obtain ⟨hAlt, k, e, hk, hact⟩ := alt_transposition_tl h hT
-  obtain ⟨h6, h6'⟩ := not_A6_of_degree (prime_of_standing h.standing) (ne_two_of_standing h.standing) hk e
+  obtain ⟨h6, h6'⟩ := not_A6_of_degree (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) hk e
   exact ⟨hAlt, h6, h6', not_isHatSeven_tl_of_transposition hI h hT, k * p + 2, e, hact⟩
 
 theorem alt_prop95Alpha (h : IvSetting m p M D L)
@@ -207,7 +209,7 @@ theorem gamma_second (hcov : NotCovered M D L) (h3 : Input28_10) (hAC : AltNotCh
     have hUL : U ≤ L := hVU.2.1.trans (Subgroup.map_subtype_le _)
     have hVL : V ≤ L := (hVU.1.1.le).trans hUL
     have := hchief (V.subgroupOf M) (U.subgroupOf M) (isNoncentralChiefFactor_subgroupOf h.hL.1 hVU)
-    rwa [card_subgroupOf_eq (hUL.trans h.hL.1), card_subgroupOf_eq (hVL.trans h.hL.1)] at this
+    rwa [toAConfig_aux_card (hUL.trans h.hL.1), toAConfig_aux_card (hVL.trans h.hL.1)] at this
 
 theorem prop95Gamma_of_concl28c (hcov : NotCovered M D L) (h3 : Input28_10) (hAC : AltNotChevTwo)
     (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1) (h : IvSetting m p M D L)
@@ -216,7 +218,7 @@ theorem prop95Gamma_of_concl28c (hcov : NotCovered M D L) (h3 : Input28_10) (hAC
     IsGLBlock M L ∧ Prop95Gamma p M D L := by
   obtain ⟨e, hR, -⟩ := hc
   obtain ⟨hb, ⟨eA⟩, hchief⟩ := gamma_second hcov h3 hAC hA hM h1 h hp3 e
-  have hZ : Subgroup.center ↥(tl M L) = ⊥ := center_eq_bot_of_equiv_alt7 eA
+  have hZ : Subgroup.center ↥(tl M L) = ⊥ := center_eq_bot_of_equiv_A7 eA
   have hψ := psiL_bijective_of_center_eq_bot h hZ
   obtain ⟨e_bar, hcard, hact⟩ := gamma_action h hψ hZ e hR
   exact ⟨hb, hp3, e_bar, hcard, hact, hchief⟩

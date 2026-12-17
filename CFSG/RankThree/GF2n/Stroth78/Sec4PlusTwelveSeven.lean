@@ -10,6 +10,7 @@ public import CFSG.RankThree.GF2n.Stroth78.Sec2QaAbelian
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Comp
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Lbar
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Setup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -78,7 +79,7 @@ theorem false_of_card_Lbar_le_eight_mul_of_seven_dvd (S : Setting z E F) {a : G}
   have hIdim := finrank_QaInterImage_le S hcommB h.card_F
   have hIcard : Nat.card ↥(QaInterImage S (QaOf a ⊓ Q z)) =
       2 ^ finrank (ZMod 2) ↥(QaInterImage S (QaOf a ⊓ Q z)) :=
-    CFSG.LargeExtraspecial.AS35QCo.natCard_submodule _
+    natCard_submodule _
   have hIle : Nat.card ↥(QaInterImage S (QaOf a ⊓ Q z)) ≤ 2 ^ w := by
     rw [hIcard]
     exact Nat.pow_le_pow_right (by norm_num) hIdim

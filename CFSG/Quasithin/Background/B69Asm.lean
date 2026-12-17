@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B69Blk
 public import CFSG.Quasithin.Background.B69SolvStruct
 public import CFSG.Quasithin.Background.B69Conj
 public import CFSG.Quasithin.Background.B69Stab
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -64,7 +65,7 @@ theorem vSigma_invariant (X : Subgroup (MulAut V)) : ∀ g ∈ X, ∀ u ∈ vSig
   have : vSigma X ≤ (vSigma X).comap g.toMonoidHom := by
     refine iSup₂_le fun L hL w hw => ?_
     have h1 := map_mem_commV_conj (H := L) g w hw
-    have hLg : CFSG.Open.IsComponentOf (B6.conjSub g L) X := B113.isComponentOf_conj hL hg
+    have hLg : CFSG.Open.IsComponentOf (B6.conjSub g L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hg
     exact commV_le_vSigma hLg h1
   exact this hu
 

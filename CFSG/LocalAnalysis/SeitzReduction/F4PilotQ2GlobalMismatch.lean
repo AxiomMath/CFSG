@@ -29,7 +29,7 @@ theorem coreCentCard_map_conj [Finite G] (e : L ≃* adjointGroup .F4 K)
       coreCentCard e W U := by
   unfold coreCentCard
   rw [subgroupToG_map_conj, subgroupToG_map_conj, ← map_centralizerPerfectCore,
-    ← map_centralizer_mulEquiv, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective]
+    ← map_centralizer_tri, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective]
   exact Subgroup.card_map_of_injective (MulAut.conj _).injective
 
 theorem coreCentCard_trans_symm (e : L ≃* adjointGroup .F4 K) (ψ : MulAut (adjointGroup .F4 K))

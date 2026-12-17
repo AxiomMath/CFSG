@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.Phi3Arith
 public import CFSG.RankThree.PartOne.KE6.Phi6Arith
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -84,9 +86,9 @@ theorem e7T3_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) {ε : ℤ} (hε : ε 
     push_cast at this
     linear_combination this + (q : ZMod p) ^ 2 * hε2
   have h2 : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 2) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 2) (by norm_num) (by omega)
   have h3 : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 3) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 3) (by norm_num) (by omega)
   obtain ⟨hρ1, hord, hordq, h1, h2', h3', h4'⟩ := cube_root_data hε h2 h3 hx
   have hρ0 : (ε : ZMod p) * q ≠ 0 := fun h0 => by
     rw [h0] at hx
@@ -169,7 +171,7 @@ theorem e7T3_ordProj (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h
   have hρ : ((Q : ℤ) : ZMod p) = (ε : ZMod p) * q := by rw [hQ]; push_cast; rfl
   have hρ3' : ((ε : ZMod p) * q) ^ 3 = 1 := by linear_combination ((ε : ZMod p) * q - 1) * hx
   have h3 : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 3) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 3) (by norm_num) (by omega)
   have hc1 : ¬ (p : ℤ) ∣ Q - 1 := hnd _ (by
     push_cast
     rw [hρ]
@@ -223,7 +225,7 @@ theorem e7T3_ordProj (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h
     exact Int.natAbs_ne_zero.2 this
   have hnp : ¬ p ∣ ((q : ℤ) - ε).natAbs := fun hd => hnq (Int.natCast_dvd.2 hd)
   have hordN : ordProj[p] (e7T3Order q ε) = ordProj[p] n₀ * ordProj[p] n₀ * ordProj[p] n₀ := by
-    rw [e7T3Order, Nat.ordProj_mul p hna (pow_ne_zero 3 hn₀), CTE6.ordProj_eq_one_of_not_dvd hnp,
+    rw [e7T3Order, Nat.ordProj_mul p hna (pow_ne_zero 3 hn₀), ordProj_eq_one hnp,
       one_mul, pow_succ, pow_succ, pow_one, Nat.ordProj_mul p (mul_ne_zero hn₀ hn₀) hn₀,
       Nat.ordProj_mul p hn₀ hn₀]
   rw [hmain, ← hordN]

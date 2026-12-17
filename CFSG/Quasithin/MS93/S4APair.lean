@@ -36,7 +36,7 @@ theorem card_natImage_zm {α α' : Vtx (puAmalgam h.le)} (hc : IsCritical (puAma
     · rintro ⟨hx, hxc⟩
       exact ⟨hx, (mem_centralizer_zm_iff h hfull hα' (hZs hx)).mp hxc⟩
   rw [hinf] at h1
-  have h2 := relIndex_mul_card_inf (Qv (puAmalgam h.le) α') (ZM _ α)
+  have h2 := Subgroup.relIndex_mul_card (Qv (puAmalgam h.le) α') (ZM _ α)
   have hβ := adj_geo_one_of_isCritical _ hb hc
   have hfin : Finite ↥(Qv (puAmalgam h.le) (geo _ α α' 1)) :=
     finite_qv _ h.hyp20 (by rw [← isMVtx_iff_of_adj _ hβ]; exact hc.1)
@@ -70,7 +70,7 @@ theorem relIndex_mul_card_fixN [Finite F] {α α' : Vtx (puAmalgam h.le)}
         key.symm ▸ ⟨uloc_le_zm h hfull hc.1 hxU, hxQ⟩
       exact ⟨hxU, this.2⟩
   rw [hinf]
-  exact relIndex_mul_card_inf _ _
+  exact Subgroup.relIndex_mul_card _ _
 
 omit hC in
 theorem card_commN_eq_card_critR {α α' : Vtx (puAmalgam h.le)}

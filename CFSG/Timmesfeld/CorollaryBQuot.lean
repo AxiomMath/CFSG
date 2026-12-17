@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.CorollaryBOpp
 public import CFSG.Timmesfeld.CorollaryBClass
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -51,11 +53,11 @@ theorem commute_of_commute_mk {d e : G} (hd : d ∈ D) (he : e ∈ D) (hde : Com
   have he2 := hD.mul_self_eq_one he
   have hsq2 : (d * e) ^ 2 ∈ center G := by
     have h1 : π ((d * e) ^ 2) = 1 := by
-      rw [map_pow, map_mul, ← (commute_iff_mul_sq_eq_one (by rw [← map_mul, hd2, map_one])
+      rw [map_pow, map_mul, ← (commute_iff_sq_eq_one (by rw [← map_mul, hd2, map_one])
         (by rw [← map_mul, he2, map_one])).mp hde]
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   rcases hD.orderOf_mul hd he with h2 | h4 | hodd
-  · exact (commute_iff_mul_sq_eq_one hd2 he2).mpr (by rw [← h2, pow_orderOf_eq_one])
+  · exact (commute_iff_sq_eq_one hd2 he2).mpr (by rw [← h2, pow_orderOf_eq_one])
   · exact absurd hsq2 (not_mem_center hclass hopp (hD.sq_mem hd he h4))
   ·
     obtain ⟨k, hk⟩ := hodd
@@ -75,7 +77,7 @@ theorem center_quotient_eq_bot : center (G ⧸ center G) = ⊥ := by
   intro y hy
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center G) y
   rw [mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  refine mem_center_of_forall_commute hgen fun d hd => ?_
+  refine mem_center_of_commute_gen hgen fun d hd => ?_
   have hxd : x * d * x⁻¹ ∈ D := by
     obtain ⟨d₀, rfl⟩ := hclass
     exact hd.trans (isConj_iff.mpr ⟨x, rfl⟩)
@@ -212,7 +214,7 @@ theorem hyp_quotient_center [Finite G] (hpair : ∃ d ∈ D, ∃ e ∈ D, d ≠ 
         rcases hroot.orderOf_mul ⟨d, hd, rfl⟩ ⟨_, he', rfl⟩ with ho | ho | ho
         ·
           have hc : Commute (π d) (π (e'⁻¹ * d * e'⁻¹⁻¹)) :=
-            (commute_iff_mul_sq_eq_one (by rw [← map_mul, hD.mul_self_eq_one hd, map_one])
+            (commute_iff_sq_eq_one (by rw [← map_mul, hD.mul_self_eq_one hd, map_one])
               (by rw [← map_mul, hD.mul_self_eq_one he', map_one])).mpr
               (by rw [← ho, pow_orderOf_eq_one])
           have hne : π d ≠ π (e'⁻¹ * d * e'⁻¹⁻¹) := fun h => h1 (by
@@ -297,9 +299,9 @@ theorem hyp_quotient (hpair : ∃ τ ∈ conjCent t, τ ≠ t)
     h.isRootInvolutionSet_clsIn (closure_clsIn t)
     (fun d hd e he hde hne => h.mul_mem_clsIn hd he hde hne)
     ⟨⟨d, cls_subset t hd⟩, hd, ⟨e, cls_subset t he⟩, he,
-      fun hc => hde (commute_coe_iff.mpr hc), by rw [← Subgroup.orderOf_coe]; exact hodd⟩
+      fun hc => hde (commute_subtype_coe_iff.mpr hc), by rw [← Subgroup.orderOf_coe]; exact hodd⟩
     ⟨tIn t, tIn_mem_clsIn t, ⟨τ, cls_subset t hτ⟩, hτ,
-      fun heq => hτne (congrArg Subtype.val heq).symm, commute_coe_iff.mp hτt.symm⟩
+      fun heq => hτne (congrArg Subtype.val heq).symm, commute_subtype_coe_iff.mp hτt.symm⟩
     ⟨⟨a, cls_subset t ha⟩, ha, ⟨b, cls_subset t hb⟩, hb, by
       rw [← Subgroup.orderOf_coe]; exact hab⟩
 
@@ -309,7 +311,7 @@ theorem noOddCent_quotient (h4 : ∃ d ∈ cls t, ∃ e ∈ cls t, orderOf (d * 
   exact noOddCent_quotient_center ⟨tIn t, h.clsIn_eq ⟨d, hd, e, he, hde, hodd⟩⟩
     h.isRootInvolutionSet_clsIn
     ⟨⟨d, cls_subset t hd⟩, hd, ⟨e, cls_subset t he⟩, he,
-      fun hc => hde (commute_coe_iff.mpr hc), by rw [← Subgroup.orderOf_coe]; exact hodd⟩
+      fun hc => hde (commute_subtype_coe_iff.mpr hc), by rw [← Subgroup.orderOf_coe]; exact hodd⟩
     (fun x hx y hy z hz hxy hxz => h.exists_orderOf_eq_two_pow_clsIn hx hy hz hxy hxz)
 
 end Setup

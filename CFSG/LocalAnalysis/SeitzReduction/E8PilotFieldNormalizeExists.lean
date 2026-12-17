@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotFieldNormalizeE7
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignFieldTriangle
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +93,7 @@ theorem nonempty_fieldNeighbourIso (N : E8Neighbour)
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       ((neighbourCore e N).normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id _)) := by
     apply map_injective (neighbourCore e N).subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, F4Pilot.map_eqLocus_normalizerMonoidHom hN, hfix,
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq hN, hfix,
       hεrange]
   obtain ⟨ψ', hψ'⟩ := exists_mulEquiv_e7LeviBaseChange_eq (fixSubfield σ).subtype hσ
     (F4Pilot.apply_eq_iff_mem_range_fixSubfield_subtype σ) ((neighbourLeviEquiv K N).trans ψ₀)

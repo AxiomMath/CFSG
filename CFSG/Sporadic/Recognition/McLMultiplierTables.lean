@@ -84,13 +84,6 @@ theorem rep_mclLL (h : mclTabCheck = true) {z : ℤ}
     simp only [mclLL, mclL, mclImgG, hp, ite_false]
     exact Rep.inv_of_invOK (rep_mclTt _) (hinv _ hk)
 
-theorem eq_of_rep_eq {g h : J} {X : Table} (hg : Rep 275 X g)
-    (hh : Rep 275 X h) : g = h := by
-  refine FaithfulSMul.eq_of_smul_eq_smul (M := J) (α := Fin 275) fun i => ?_
-  apply Fin.ext
-  have e := (hg i.val i.isLt).symm.trans (hh i.val i.isLt)
-  rwa [idx_of_lt g i.isLt, idx_of_lt h i.isLt] at e
-
 theorem rep_wordG_mclImgG (h : mclTabCheck = true)
     (w : List (Fin 6 × Bool)) :
     Rep 275 (wordT 275 mclLL (w.map letterZ)) (wordG mclImgG (w.map letterZ)) := by
@@ -109,7 +102,7 @@ theorem lift_mclGen_eq_one (h : mclTabCheck = true)
   have hr := rep_wordG_mclImgG h w
   rw [h1] at hr
   rw [← wordG_mclImgG_map_letterZ]
-  exact eq_of_rep_eq hr (Rep.idT (by norm_num))
+  exact JankoWong.eq_of_rep_eq hr (Rep.idT (by norm_num))
 
 theorem lift_mclGen_rels (h : mclTabCheck = true) :
     ∀ r ∈ wordSet mclRels, FreeGroup.lift mclGen r = 1 := by
@@ -145,12 +138,12 @@ theorem closure_mclGen (h : mclTabCheck = true) :
     rw [← wordG_mclImgG_map_letterZ]
     have hr := rep_wordG_mclImgG h mclSurjA
     rw [(tab_facts h).2.2.1] at hr
-    exact eq_of_rep_eq rep_alpha hr
+    exact JankoWong.eq_of_rep_eq rep_alpha hr
   have hB : b = FreeGroup.lift mclGen (FreeGroup.mk mclSurjB) := by
     rw [← wordG_mclImgG_map_letterZ]
     have hr := rep_wordG_mclImgG h mclSurjB
     rw [(tab_facts h).2.2.2] at hr
-    exact eq_of_rep_eq rep_beta hr
+    exact JankoWong.eq_of_rep_eq rep_beta hr
   rintro _ (rfl | rfl)
   · rw [hA]; exact lift_mclGen_mem_closure _
   · rw [hB]; exact lift_mclGen_mem_closure _

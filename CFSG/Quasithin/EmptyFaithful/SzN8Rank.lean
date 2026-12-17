@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN8Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,26 +16,6 @@ open scoped Pointwise
 section Rank
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem szN8_le_normalizer_of_commute {X N : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ N, x * y = y * x) :
-    X ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have := hc x hx h hh
-    have e : x * h * x⁻¹ = h := by rw [this]; group
-    rwa [e]
-  · intro hh
-    have h1 := hc x⁻¹ (X.inv_mem hx) _ hh
-    have e : x⁻¹ * (x * h * x⁻¹) * x = h := by group
-    have e2 : x⁻¹ * (x * h * x⁻¹) = (x * h * x⁻¹) * x⁻¹ := h1
-    rw [e2] at e
-    have e3 : (x * h * x⁻¹) * x⁻¹ * x = x * h * x⁻¹ := by group
-    rw [e3] at e
-    rwa [← e]
 
 theorem szN8_card_le_three_of_pRank {L E : Subgroup G} (hEL : E ≤ L) (hE3 : IsPGroup 3 E)
     (hEe : ∀ x ∈ E, x ^ 3 = 1) (hr : pRank 3 L = 1) : Nat.card E ≤ 3 := by
@@ -79,7 +62,7 @@ theorem szN8_card_le_three_of_pRank {L E : Subgroup G} (hEL : E ≤ L) (hE3 : Is
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact ((Commute.zpow_zpow ((hxz : Commute x' z')) i j)).eq
-  have hXN : X ≤ Subgroup.normalizer (N : Set G) := szN8_le_normalizer_of_commute hcXN
+  have hXN : X ≤ Subgroup.normalizer (N : Set G) := CFSG.q_normalizes_of_comm hcXN
   have hXNbot : X ⊓ N = ⊥ := by
     have hd : Nat.card ↥(X ⊓ N) ∣ 3 := by
       rw [← hXcard]
@@ -93,7 +76,7 @@ theorem szN8_card_le_three_of_pRank {L E : Subgroup G} (hEL : E ≤ L) (hE3 : Is
       apply hx
       refine Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext ?_⟩
       simpa [z'] using hk
-  have hcard := szN8_card_sup_mul_card_inf hXN
+  have hcard := nfCard_sup_mul_card_inf hXN
   rw [hXNbot, Subgroup.card_bot, mul_one, hXcard, hNcard] at hcard
   have hFE : X ⊔ N ≤ E := by
     refine sup_le ?_ ?_

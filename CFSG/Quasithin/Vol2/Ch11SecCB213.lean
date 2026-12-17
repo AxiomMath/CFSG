@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,29 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecC
 open CFSG.Open
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_le_normalizer {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have h : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A B hB] at h
-  obtain ⟨a, ha, b, hb, rfl⟩ := h
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [← h a ha b hb, mul_inv_cancel_right]
-    exact ha
-  · intro ha
-    have h1 := h _ ha b hb
-    rw [show b * a * b⁻¹ * b = b * a by group] at h1
-    have h2 : a = b * a * b⁻¹ := mul_left_cancel h1
-    rw [h2]
-    exact ha
 
 variable [Finite G]
 
@@ -63,7 +43,7 @@ theorem exists_compl_of_elem {E U : Subgroup G} (hE : IsElemAbelian 2 E) (hUE : 
     intro x hx
     have hcm : ∀ a ∈ C, ∀ b ∈ Subgroup.zpowers e, a * b = b * a := fun a ha b hb =>
       hcomm a (hCE ha) b ((Subgroup.zpowers_le.mpr heE) hb)
-    obtain ⟨c, hc, b, hb, rfl⟩ := mem_sup_of_le_normalizer (le_normalizer_of_commute hcm) hx
+    obtain ⟨c, hc, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcm) hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
     · refine ⟨c, hc, Or.inl ?_⟩
@@ -163,8 +143,8 @@ theorem exists_invariant_compl {X T W N C₀ : Subgroup G} (hodd : ¬ 2 ∣ T.re
     · intro y hy
       have hyT : (y.right : G) ∈ T := hy
       have hyW : (y.left : G) ∈ C₀ ⊔ N := hsup ▸ y.left.2
-      obtain ⟨c, hc, m, hm, hcm⟩ := mem_sup_of_le_normalizer
-        (le_normalizer_of_commute fun a ha b hb => congrArg Subtype.val
+      obtain ⟨c, hc, m, hm, hcm⟩ := SBd8.mem_sup_of_le_normalizer
+        (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => congrArg Subtype.val
           (hWc ⟨a, hC₀W ha⟩ ⟨b, hNW hb⟩)) hyW
       have hy' : y = (SemidirectProduct.inl ⟨m, hNW hm⟩ : ↥W ⋊[φ] ↥X) *
           (SemidirectProduct.inl ⟨c, hC₀W hc⟩ * SemidirectProduct.inr y.right) := by
@@ -184,7 +164,7 @@ theorem exists_invariant_compl {X T W N C₀ : Subgroup G} (hodd : ¬ 2 ∣ T.re
   have hcop : Nat.Coprime H.index (Nat.card N') := by
     have hHi : H.index = T.relIndex X :=
       Subgroup.index_comap_of_surjective (T.subgroupOf X) SemidirectProduct.rightHom_surjective
-    have hNp : IsPGroup 2 ↥N := (B6.isPGroup_of_isElemAbelian hW).to_le hNW
+    have hNp : IsPGroup 2 ↥N := (G92.isPGroup_two_of_elem hW).to_le hNW
     obtain ⟨k, hk⟩ := hNp.exists_card_eq
     have hcN : Nat.card ↥N' = Nat.card ↥N :=
       (Nat.card_congr ((N.subgroupOf W).equivMapOfInjective _
@@ -195,7 +175,7 @@ theorem exists_invariant_compl {X T W N C₀ : Subgroup G} (hodd : ¬ 2 ∣ T.re
   obtain ⟨D, -, hND, hNDt⟩ :=
     CFSG.GroupTheory.abelian_normal_coprime_index_complement_lifting N' H K hcop hNK hNKH
   have hdec : ∀ y : ↥W ⋊[φ] ↥X, ∃ m ∈ N', ∃ d ∈ D, y = m * d := fun y =>
-    mem_sup_of_le_normalizer (fun d _ => by
+    SBd8.mem_sup_of_le_normalizer (fun d _ => by
       rw [Subgroup.normalizer_eq_top_iff.mpr hN'n]; exact Subgroup.mem_top d)
       (hNDt ▸ Subgroup.mem_top y)
   have hconjN' : ∀ m ∈ N', ∀ w : ↥W,
@@ -259,7 +239,7 @@ theorem conjClosure_eq_commutator_sup {X T Z : Subgroup G} (hodd : ¬ 2 ∣ T.re
     rw [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc x]
     exact (conjClosure Z X).mul_mem hw this
   have hXN : X ≤ Subgroup.normalizer ((⁅conjClosure Z X, X⁆ : Subgroup G) : Set G) :=
-    le_sup_right.trans (A3.sup_le_normalizer_commutator _ X)
+    le_sup_right.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized _ X)
   have hZW : Z ≤ conjClosure Z X := le_conjClosure Z X
   have hZel : IsElemAbelian 2 Z :=
     ⟨IsMulCommutative.of_comm fun a b => Subtype.ext

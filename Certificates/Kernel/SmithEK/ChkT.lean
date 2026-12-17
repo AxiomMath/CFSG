@@ -7,13 +7,13 @@ public import Certificates.Kernel.SmithEK.TvEq
 public import CFSG.Certificates.Kernel.SmithEK.TSound
 import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
 namespace CertificateChecks.KernelSmithEK
 
 open CFSG.SmithE CFSG.SmithE.K
-open CFSG.SmithL6.Kernel (get0)
 
 #kc_forall_tree rows_allT (fun c => chunkT tp.C wd.W pts.L (64 * c) 64 = true) 14
   CertificateChecks.KernelSmithEK.c21105row_
@@ -30,7 +30,7 @@ theorem wtArr_wd {i : Nat} (hi : i < 891) : wtArr[i]! = wd.W.getD i 0 := by
   simp only [Bool.and_eq_true, beq_iff_eq] at e
   rw [wtArr_get hi]
   unfold wt
-  rw [wB_eq, get0, e.1.1]
+  rw [wB_eq, CFSG.get!_nat, e.1.1]
 
 theorem chkT_eq : chkT = true := by
   refine chkT_of chkW_eq (fun k hk i hi => ?_)

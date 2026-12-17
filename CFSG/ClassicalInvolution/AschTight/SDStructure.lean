@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.TzConj
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -65,13 +68,13 @@ theorem conj_zpow (i : ℤ) : b * a ^ i * b⁻¹ = a ^ (i * (4 * M - 1)) := by
   rw [← _root_.conj_zpow, h.conj, ← zpow_mul, mul_comm]
 
 theorem b_mem_normalizer : b ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_mul_self_eq_one h.b2 fun x hx => ?_
+  refine normalizer_of_stable h.b2 fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [h.conj_zpow]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) _
 
 theorem mem_or {x : G} (hx : x ∈ P) : (∃ i : ℤ, a ^ i = x) ∨ ∃ i : ℤ, a ^ i * b = x := by
-  rcases mem_or_mul_mem_of_mem_sup_zpowers h.b2 h.b_mem_normalizer (h.eq ▸ hx) with hx' | hx'
+  rcases mem_or_mul_mem_of_mem_sup h.b2 h.b_mem_normalizer (h.eq ▸ hx) with hx' | hx'
   · exact Or.inl (Subgroup.mem_zpowers_iff.mp hx')
   · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hx'
     refine Or.inr ⟨i, ?_⟩
@@ -274,8 +277,8 @@ theorem conj_of_not_mem_of_isSemidihedral [Finite G] {R : Subgroup G} {z t : G}
   have hidx : ∀ y ∈ R ⊔ Subgroup.zpowers t, ∀ w ∈ R ⊔ Subgroup.zpowers t, y ∉ R → w ∉ R →
       y * w ∈ R := by
     intro y hy w hw hyR hwR
-    have hyt := (mem_or_mul_mem_of_mem_sup_zpowers ht htN hy).resolve_left hyR
-    have hwt := (mem_or_mul_mem_of_mem_sup_zpowers ht htN hw).resolve_left hwR
+    have hyt := (mem_or_mul_mem_of_mem_sup ht htN hy).resolve_left hyR
+    have hwt := (mem_or_mul_mem_of_mem_sup ht htN hw).resolve_left hwR
     have htw : t * (w * t) * t⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp htN _).mp hwt
     have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
     have e : y * w = y * t * (t * (w * t) * t⁻¹) := by

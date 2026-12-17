@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveSetOrbit
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110fb
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110k2
 public import Certificates.Certificate13502
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -26,25 +28,6 @@ open CFSG.Open
 section Transport
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
-
-theorem statedScalars_eq_bot_of_card_two_d4cls {F : Type} [Field F] (hF : Nat.card F = 2) :
-    StatedScalars ι F = ⊥ := by
-  classical
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F
-  have hc : Fintype.card Fˣ = 1 := by rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hF]
-  have : Subsingleton Fˣ := Fintype.card_le_one_iff_subsingleton.mp hc.le
-  unfold StatedScalars
-  rw [eq_bot_iff]
-  rintro _ ⟨u, rfl⟩
-  rw [Subsingleton.elim u 1, map_one]
-  exact Subgroup.one_mem _
-
-theorem nonempty_statedProj_equiv_of_card_two_d4cls {F : Type} [Field F] (hF : Nat.card F = 2)
-    (H : Subgroup (GL ι F)) : Nonempty (StatedProj H ≃* H) := by
-  have h : (StatedScalars ι F).subgroupOf H = ⊥ := by
-    rw [statedScalars_eq_bot_of_card_two_d4cls hF, Subgroup.bot_subgroupOf]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot⟩
 
 theorem glMap_injective_d4cls {F F' : Type} [Field F] [Field F'] (e : F ≃+* F') :
     Function.Injective (Matrix.GeneralLinearGroup.map (n := ι) (e : F →+* F')) := by
@@ -75,28 +58,15 @@ theorem nonempty_statedOmega_minus_equiv_d4cls {F F' : Type} [Field F] [Field F'
   rw [CFSG.Quasithin.G11.Harris.L2.statedOmega_map_eq e _ _ hQ]
   exact ⟨Subgroup.equivMapOfInjective _ _ (glMap_injective_d4cls e)⟩
 
-theorem nonempty_ringEquiv_zmod_two_d4cls {F : Type} [Field F] (hF : Nat.card F = 2) :
-    Nonempty (F ≃+* ZMod 2) := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F
-  exact ⟨FiniteField.ringEquivOfCardEq (K := F) (K' := ZMod 2) (by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, hF])⟩
-
 theorem nonempty_equiv_omegaPlus_of_model_d4cls {G : Type} [Group G] {n : ℕ}
     (h : StatedClassicalModel G .POmegaPlus n 2 1) :
     Nonempty (G ≃* ↥(StatedOmega (StatedQuadPlus n (ZMod 2)))) := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
   have hF2 : Nat.card F = 2 := by rw [hF]; norm_num
   obtain ⟨f⟩ := nonempty_statedProj_equiv_of_card_two_d4cls hF2 (StatedOmega (StatedQuadPlus n F))
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_two_d4cls hF2
+  obtain ⟨σ⟩ := exists_ringEquiv_zmod_two hF2
   obtain ⟨g⟩ := nonempty_statedOmega_plus_equiv_d4cls σ n
   exact ⟨(e.trans f).trans g⟩
-
-theorem eq_one_of_irreducible_zmod_two_d4cls (b c : ZMod 2) (h : ∀ s : ZMod 2, s ^ 2 + b * s + c ≠ 0) :
-    b = 1 ∧ c = 1 := by
-  revert h
-  revert b c
-  decide
 
 theorem nonempty_equiv_omegaMinus_of_model_d4cls {G : Type} [Group G] {n : ℕ}
     (h : StatedClassicalModel G .POmegaMinus n 2 1) :
@@ -105,7 +75,7 @@ theorem nonempty_equiv_omegaMinus_of_model_d4cls {G : Type} [Group G] {n : ℕ}
   have hF2 : Nat.card F = 2 := by rw [hF]; norm_num
   obtain ⟨f⟩ := nonempty_statedProj_equiv_of_card_two_d4cls hF2
     (StatedOmega (StatedQuadMinus n F b c))
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_two_d4cls hF2
+  obtain ⟨σ⟩ := exists_ringEquiv_zmod_two hF2
   obtain ⟨g⟩ := nonempty_statedOmega_minus_equiv_d4cls σ n b c
   have hbc' : ∀ s : ZMod 2, s ^ 2 + σ b * s + σ c ≠ 0 := by
     intro s hs
@@ -113,7 +83,7 @@ theorem nonempty_equiv_omegaMinus_of_model_d4cls {G : Type} [Group G] {n : ℕ}
     apply σ.injective
     rw [map_add, map_add, map_mul, map_pow, RingEquiv.apply_symm_apply, map_zero]
     exact hs
-  obtain ⟨hb, hc⟩ := eq_one_of_irreducible_zmod_two_d4cls _ _ hbc'
+  obtain ⟨hb, hc⟩ := zmod_two_no_root _ _ hbc'
   rw [hb, hc] at g
   exact ⟨(e.trans f).trans g⟩
 
@@ -208,7 +178,7 @@ theorem dvd_card_quot_of_pumpup_d4cls {D : Type} [Group D]
     (hO : GLAPPrimeCore 5 K = ⊥) {x : MulAut K} (hx : Lemma1314.PumpupVia 5 D K x) :
     2 ^ 12 * 3 ^ 5 * 7 ∣ Nat.card (K ⧸ Subgroup.center K) := by
   have h1 := dvd_card_of_pumpup_d4cls hD hx
-  have hZ := SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_five hO
+  have hZ := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_five hO
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨k, hk⟩ := hZ.exists_card_eq
   have h2 : Nat.card K = Nat.card (K ⧸ Subgroup.center K) * 5 ^ k := by
@@ -241,7 +211,7 @@ theorem false_of_crow_d4cls (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOr
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hK.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK
   have hcen : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hβ5 : MulAut.conj t ^ 5 = 1 := by rw [← map_pow, ← ht, pow_orderOf_eq_one, map_one]
   have hβ1 : MulAut.conj t ≠ 1 := by
     intro h1
@@ -263,7 +233,7 @@ theorem false_of_crow_d4cls (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOr
   have hT := hrow (K ⧸ Subgroup.center K) ⟨f⟩ Nat.prime_five (by norm_num) _ hβ5 hβ1 I hI'
   let eID : PSimple 5 I ≃* D := eI.symm.trans e1
   have hchev : IsChevSimple 2 (PSimple 5 I) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr eID.symm
+    GLTheoremA.I141F.isChevSimple_congr' eID.symm
       (isChevSimple_two_of_lieModel_D4_d4cls hD)
   have hc := card_le_of_catalogIs_chev2Spor_d4cls hb (hT hchev)
   rw [Nat.card_congr eID.toEquiv, Claims1110l.card_of_lieModel_D4_two hD] at hc
@@ -293,7 +263,7 @@ theorem isOmegaTwo_of_catalog_D_two_d4cls (hGA : GriessAllModelsStatement) {K : 
     {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.D m q).Valid) (hq : q.card = 2)
     (e : (K ⧸ Subgroup.center K) ≃* (TauCeti.CFSGIndex.lie ⟨.D m q, hv⟩).Group) :
     4 ≤ m ∧ IsOmegaTwo true m K := by
-  obtain ⟨hp, hf⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 1)
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card_pow (r := 2) (s := 1)
     Nat.prime_two (by norm_num) (hq.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D m q hv e
   rw [hp, hf] at hm
@@ -311,7 +281,7 @@ theorem isOmegaTwo_of_catalog_twistedD_two_d4cls (hGA : GriessAllModelsStatement
     {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.twistedD m q).Valid) (hq : q.card = 2)
     (e : (K ⧸ Subgroup.center K) ≃* (TauCeti.CFSGIndex.lie ⟨.twistedD m q, hv⟩).Group) :
     4 ≤ m ∧ IsOmegaTwo false m K := by
-  obtain ⟨hp, hf⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 1)
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card_pow (r := 2) (s := 1)
     Nat.prime_two (by norm_num) (hq.trans (by norm_num))
   have hm := CFSG.Models.lieModel_twistedD m q hv e
   rw [hp, hf] at hm
@@ -329,7 +299,7 @@ theorem lieModel_of_catalog_D4_32_d4cls (hGA : GriessAllModelsStatement) {K : Ty
     (hv : (TauCeti.LieTypeIndex.D 4 q).Valid) (hq : q.card = 32)
     (e : (K ⧸ Subgroup.center K) ≃* (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) :
     CFSG.Models.LieModel K .POmegaPlus 4 2 5 := by
-  obtain ⟨hp, hf⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 5)
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card_pow (r := 2) (s := 5)
     Nat.prime_two (by norm_num) (hq.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [hp, hf] at hm
@@ -351,19 +321,6 @@ theorem lieModel_of_catalog_D4_32_d4cls (hGA : GriessAllModelsStatement) {K : Ty
 end Free
 
 section Small
-
-theorem not_three_dvd_orderSuzuki_d4cls (m : ℕ) :
-    ¬ 3 ∣ CFSG.Open.orderSuzuki (2 ^ (2 * m + 1)) := by
-  intro h
-  have h1 : ((CFSG.Open.orderSuzuki (2 ^ (2 * m + 1)) : ℕ) : ZMod 3) = 0 :=
-    (CharP.cast_eq_zero_iff (ZMod 3) 3 _).2 h
-  have hq1 : 1 ≤ 2 ^ (2 * m + 1) := Nat.one_le_two_pow
-  have h2 : (2 : ZMod 3) ^ (2 * m + 1) = 2 := by
-    rw [pow_succ, pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow, one_mul]
-  unfold CFSG.Open.orderSuzuki at h1
-  push_cast [Nat.cast_sub hq1] at h1
-  rw [h2] at h1
-  exact absurd h1 (by decide)
 
 theorem false_of_suzuki_tits_d4cls (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge)
     {K : Type} [Group K] [Finite K] (hO : GLAPPrimeCore 5 K = ⊥) {d : TauCeti.ValidLieTypeIndex}

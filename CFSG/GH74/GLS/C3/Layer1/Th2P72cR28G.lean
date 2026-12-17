@@ -55,7 +55,7 @@ theorem two_le_pRank_Q : 2 ≤ pRank 2 ↥Q := by
   obtain ⟨a, b, haQ, hbQ, ha2, hb2, hab, ha1, hb1, hab', hya, hyb⟩ := S.Klein
   obtain ⟨hVcard, hVel⟩ := klein_facts ha2 hb2 hab ha1 hb1 hab'
   have hel : ∀ {z : G}, orderOf z = 2 → CFSG.IsElementaryAbelian 2 ↥(zpowers z) := fun h =>
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two h
+    isElementaryAbelian_zpowers_of_orderOf_two h
   have ha2' : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha2) ha1
   have hb2' : orderOf b = 2 := orderOf_eq_prime (by rw [sq]; exact hb2) hb1
   have hVel' : CFSG.IsElementaryAbelian 2 ↥(zpowers a ⊔ zpowers b) :=
@@ -199,7 +199,7 @@ theorem false_of_transfer (hIG : Stage1.Thm3.Sec5.IG_15_16_ext)
         rintro _ ⟨g, hg, rfl⟩
         exact congrArg Subtype.val (hsq g hg)
       have hC'c : ∀ e ∈ C', ∀ e' ∈ C', e * e' = e' * e := fun e he e' he' =>
-        Stage1.Thm3.Sec6.B.comm_of_forall_sq hC's he he'
+        comm_of_sq hC's he he'
       have := S.Qrank C' hC'Q hC'c hC's
       omega
     have hNQ : (Q.subgroupOf T).Normal := ⟨fun n hn g => by

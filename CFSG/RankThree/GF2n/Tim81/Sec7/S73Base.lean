@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec7.Stmts
 import CFSG.RankThree.GF2n.Tim81.Sec6.M0Basic
 import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ private theorem mem_centralizer_V_of_commutator_mem (hS : Sec6Hyp M V) {x : G}
     have hxp' : x * p * x⁻¹ = ⁅x, p⁆ * p := by rw [commutatorElement_def]; group
     have hxq' : x * q * x⁻¹ = ⁅x, q⁆ * q := by rw [commutatorElement_def]; group
     rw [conjugate_commutatorElement, hxp', hxq',
-      CFSG.GroupTheory.commutatorElement_mul_of_commute hcomm hxp hxq hp hq, htriv, one_mul]
+      commutatorElement_mul_ch615 hcomm hxp hxq hp hq, htriv, one_mul]
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
   rw [← hPP, Subgroup.commutator_def] at hv

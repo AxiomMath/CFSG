@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecABasicCent
 public import CFSG.Quasithin.Vol2.Ch10SecC8Mod
 public import CFSG.Quasithin.Vol2.Ch10SecCBasic
 public import CFSG.Quasithin.Vol2.Ch10StatementsC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -19,10 +23,6 @@ theorem isPa_of_isU {γ : L3.Γ} (h : IsU γ) : IsPa γ := ⟨h.1, h.2.1⟩
 
 theorem act_e0_of_isU {γ : L3.Γ} (h : IsU γ) : L3.act γ e0 = e0 :=
   (act_e0_iff γ).mpr (isPa_of_isU h)
-
-omit [Finite G] in
-theorem autOn_mono {X K W : Subgroup G} (h : X ≤ K) : autOn X W ≤ autOn K W :=
-  CFSG.Quasithin.AutOn.autOn_mono h
 
 theorem mem_pCoreOf_iff_of_equiv {M Γ' : Type*} [Group M] [Group Γ'] [Finite M]
     {H : Subgroup M} {P E : Subgroup Γ'} (e : ↥H ≃* ↥P)
@@ -75,11 +75,11 @@ theorem mem_U_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
     v ∈ U ↔ (⟨v, hv⟩ : ↥(Vi T L I K)) ∈ secSub D e0 := by
   rw [hU.2 v hv]
   have hWN : ∀ k ∈ K, k ∈ Subgroup.normalizer (Vi T L I K : Set G) := fun k hk =>
-    SecA.le_normalizer_commutator hKN Subgroup.le_normalizer hk
+    A5.le_normalizer_commutator hKN Subgroup.le_normalizer hk
   constructor
   · intro h
     refine fix_U3 _ fun γ hγ => ?_
-    obtain ⟨⟨d, hdN⟩, hdTK, hdγ⟩ := SecB.mem_autOn_iff.mp ((hD γ).mpr hγ)
+    obtain ⟨⟨d, hdN⟩, hdTK, hdγ⟩ := SecA.mem_autOn_iff'.mp ((hD γ).mpr hγ)
     have hdv : d * v * d⁻¹ ∈ Vi T L I K := (Subgroup.mem_normalizer_iff.mp hdN v).mp hv
     have h1 := h d (hTK hdTK)
     have h2 : coordOf D ⟨d * v * d⁻¹, hdv⟩ = coordOf D ⟨v, hv⟩ := by
@@ -95,10 +95,10 @@ theorem mem_U_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
     obtain ⟨d, hdTK, hds⟩ := hact s hs
     have hdN := hWN d hdTK.2
     obtain ⟨γ, hγ⟩ := D.π_surj ⟨conjAct (Vi T L I K) ⟨d, hdN⟩,
-      SecB.mem_autOn_iff.mpr ⟨⟨d, hdN⟩, hdTK.2, rfl⟩⟩
+      SecA.mem_autOn_iff'.mpr ⟨⟨d, hdN⟩, hdTK.2, rfl⟩⟩
     have hγU : γ ∈ U3 := by
       rw [← hD, hγ]
-      exact SecB.mem_autOn_iff.mpr ⟨⟨d, hdN⟩, hdTK, rfl⟩
+      exact SecA.mem_autOn_iff'.mpr ⟨⟨d, hdN⟩, hdTK, rfl⟩
     have hdv : d * v * d⁻¹ ∈ Vi T L I K := (Subgroup.mem_normalizer_iff.mp hdN v).mp hv
     have h2 : coordOf D ⟨d * v * d⁻¹, hdv⟩ = coordOf D ⟨v, hv⟩ := by
       rw [coord_conj D hdN (congrArg Subtype.val hγ).symm hv hdv]
@@ -182,7 +182,7 @@ theorem mem_centralizerSection_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I
           have h2 := congrArg (L3.act γ⁻¹) hfix
           rw [L3.act_inv_act] at h2
           exact h2.symm
-    · exact le_normalizer_inf' ((hKL0.trans (SecA.fsuL0_le_normalizer_fsuVM T L I)))
+    · exact le_normalizer_inf_of_le ((hKL0.trans (SecA.fsuL0_le_normalizer_fsuVM T L I)))
         (SecA.le_normalizer_centralizer (hKL0.trans Subgroup.le_normalizer)) hk
     · have hxW := hUW hx
       obtain ⟨hx', hcx⟩ := hc x hxW
@@ -218,7 +218,7 @@ theorem mem_R_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
         conjAct (Vi T L I K) ⟨k, hkN⟩ = (D.π γ : MulAut ↥(Vi T L I K)) := by
   have hXK : centralizerSection K U (fsuCVM T L I) ≤ K := centralizerSection_le_left _ _ _
   have hWN : K ≤ Subgroup.normalizer (Vi T L I K : Set G) := fun k hk =>
-    SecA.le_normalizer_commutator hKN Subgroup.le_normalizer hk
+    A5.le_normalizer_commutator hKN Subgroup.le_normalizer hk
   have hXV := hXK.trans hKN
   have hXW := hXK.trans hWN
   have hWV : Vi T L I K ≤ fsuVM T L I := commutator_le_left_of_le_normalizer hKN
@@ -234,14 +234,14 @@ theorem mem_R_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
   let πe : ↥(autOn K (Vi T L I K)) ≃* L3.Γ :=
     (MulEquiv.ofBijective D.π ⟨D.π_injective, D.π_surj⟩).symm
   let ρ : ↥(autOn (centralizerSection K U (fsuCVM T L I)) (fsuVM T L I)) →* L3.Γ :=
-    πe.toMonoidHom.comp ((Subgroup.inclusion (autOn_mono hXK)).comp ψ.toMonoidHom)
+    πe.toMonoidHom.comp ((Subgroup.inclusion (SBc17.autOn_mono_left hXK)).comp ψ.toMonoidHom)
   have hρinj : Function.Injective ρ := πe.injective.comp
-    ((Subgroup.inclusion_injective (autOn_mono hXK)).comp ψ.injective)
+    ((Subgroup.inclusion_injective (SBc17.autOn_mono_left hXK)).comp ψ.injective)
   have hρ : ∀ (m : G) (hm : m ∈ centralizerSection K U (fsuCVM T L I)) (γ : L3.Γ),
-      ρ ⟨conjAct (fsuVM T L I) ⟨m, hXV hm⟩, SecB.mem_autOn_iff.mpr ⟨⟨m, hXV hm⟩, hm, rfl⟩⟩ = γ ↔
+      ρ ⟨conjAct (fsuVM T L I) ⟨m, hXV hm⟩, SecA.mem_autOn_iff'.mpr ⟨⟨m, hXV hm⟩, hm, rfl⟩⟩ = γ ↔
         conjAct (Vi T L I K) ⟨m, hXW hm⟩ = (D.π γ : MulAut ↥(Vi T L I K)) := by
     intro m hm γ
-    change πe (Subgroup.inclusion (autOn_mono hXK) (ψ _)) = γ ↔ _
+    change πe (Subgroup.inclusion (SBc17.autOn_mono_left hXK) (ψ _)) = γ ↔ _
     rw [hψ m hm]
     constructor
     · intro h
@@ -257,11 +257,11 @@ theorem mem_R_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
     ext γ
     constructor
     · rintro ⟨⟨a, ha⟩, rfl⟩
-      obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecB.mem_autOn_iff.mp ha
+      obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecA.mem_autOn_iff'.mp ha
       have h1 := (hρ m hm (ρ ⟨_, ha⟩)).mp rfl
       exact (mem_centralizerSection_iff D hKN hKL0 hD hTK hact hU (hXK hm) (hXW hm) h1).mp hm
     · intro hγ
-      obtain ⟨⟨m, hmN⟩, hmK, hmγ⟩ := SecB.mem_autOn_iff.mp (D.π γ).2
+      obtain ⟨⟨m, hmN⟩, hmK, hmγ⟩ := SecA.mem_autOn_iff'.mp (D.π γ).2
       have hm : m ∈ centralizerSection K U (fsuCVM T L I) :=
         (mem_centralizerSection_iff D hKN hKL0 hD hTK hact hU hmK hmN hmγ).mpr hγ
       exact ⟨_, (hρ m hm γ).mpr hmγ⟩
@@ -272,7 +272,7 @@ theorem mem_R_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
   constructor
   · rintro ⟨hxN, hx⟩
     obtain ⟨ha, hE⟩ := (mem_pCoreOf_iff_of_equiv e' pCore_pa).mp hx
-    obtain ⟨⟨m, hmN⟩, hm, hmx⟩ := SecB.mem_autOn_iff.mp ha
+    obtain ⟨⟨m, hmN⟩, hm, hmx⟩ := SecA.mem_autOn_iff'.mp ha
     refine ⟨m, hXK hm, fun v hv => ?_, ρ ⟨_, ha⟩, ?_, hXW hm, ?_⟩
     · have := congrArg (fun f : MulAut ↥(fsuVM T L I) => ((f ⟨v, hv⟩ : ↥(fsuVM T L I)) : G)) hmx
       exact this.symm
@@ -280,7 +280,7 @@ theorem mem_R_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
       exact hE
     · have hsub : (⟨conjAct (fsuVM T L I) ⟨x, hxN⟩, ha⟩ :
           ↥(autOn (centralizerSection K U (fsuCVM T L I)) (fsuVM T L I))) =
-          ⟨conjAct (fsuVM T L I) ⟨m, hXV hm⟩, SecB.mem_autOn_iff.mpr ⟨⟨m, hXV hm⟩, hm, rfl⟩⟩ :=
+          ⟨conjAct (fsuVM T L I) ⟨m, hXV hm⟩, SecA.mem_autOn_iff'.mpr ⟨⟨m, hXV hm⟩, hm, rfl⟩⟩ :=
         Subtype.ext hmx.symm
       rw [hsub]
       exact (hρ m hm _).mp rfl
@@ -294,12 +294,12 @@ theorem mem_R_iff (hKN : K ≤ Subgroup.normalizer (fsuVM T L I : Set G))
     have ha : conjAct (fsuVM T L I) ⟨x, hxN⟩ ∈
         autOn (centralizerSection K U (fsuCVM T L I)) (fsuVM T L I) := by
       rw [hxk]
-      exact SecB.mem_autOn_iff.mpr ⟨⟨k, hXV hkX⟩, hkX, rfl⟩
+      exact SecA.mem_autOn_iff'.mpr ⟨⟨k, hXV hkX⟩, hkX, rfl⟩
     refine ⟨hxN, (mem_pCoreOf_iff_of_equiv e' pCore_pa).mpr ⟨ha, ?_⟩⟩
     have hsub : (⟨conjAct (fsuVM T L I) ⟨x, hxN⟩, ha⟩ :
         ↥(autOn (centralizerSection K U (fsuCVM T L I)) (fsuVM T L I))) =
         ⟨conjAct (fsuVM T L I) ⟨k, hXV hkX⟩,
-          SecB.mem_autOn_iff.mpr ⟨⟨k, hXV hkX⟩, hkX, rfl⟩⟩ := Subtype.ext hxk
+          SecA.mem_autOn_iff'.mpr ⟨⟨k, hXV hkX⟩, hkX, rfl⟩⟩ := Subtype.ext hxk
     rw [he', hsub, (hρ k hkX γ).mpr hkγ]
     exact hγE
 

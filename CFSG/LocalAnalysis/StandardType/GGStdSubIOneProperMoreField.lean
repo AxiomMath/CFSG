@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreOrth
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreE6
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreTypeA
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestExc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem recipeLinear_normAbove_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p ∣ 2 ^
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -51,7 +52,7 @@ theorem recipeLinear_normAbove_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p ∣ 2 ^
   rcases (show d = 3 ∨ d = 4 ∨ 5 ≤ d by omega) with h3 | h4 | h5
   · subst h3
     have hlift : GGTorusLift p 0 (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) :=
-      TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+      TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num)))
     exact ⟨0, hlift, ggINormAbove_of_mulEquiv (TypeA.recipeEquiv 3 K) hI
       (ggINormAbove_dvd hp hp2 hpK hpd (by norm_num) (by norm_num))⟩
@@ -60,7 +61,7 @@ theorem recipeLinear_normAbove_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p ∣ 2 ^
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact hpd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
   · have hsec : TypeA.SLHasSections d K := TypeA.slHasSections_of_five_le h5
-    exact ⟨d - 2, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+    exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
       (TypeA.ggTorusLift_sub_two hp hpK hd hsec), ggINormAbove_of_mulEquiv
         (TypeA.recipeEquiv d K) hI (ggINormAbove_dvd hp hp2 hpK hpd hd (by omega))⟩
 
@@ -168,6 +169,6 @@ theorem ggStdSubIOneProperInputOn_field
     (ha₀ : GGLNoncyclicInput) (hC : GGIOneMoreFieldCorFourTwoInput) :
     GGStdSubIOneProperInputOn GGIOneMoreFieldLabel :=
   ggStdSubIOneProperInputOn_of_bstarEqNorm ha₀ fun p lab hp hlab h _ =>
-    largeEvenLabelAll_and_iOne (hC p lab hp hlab h) (largeEvenLabelAll_normAbove_field hp hlab h)
+    largeEvenLabelAll_and (hC p lab hp hlab h) (largeEvenLabelAll_normAbove_field hp hlab h)
 
 end CFSG.StandardType

@@ -5,6 +5,7 @@ import CFSG.RankThree.GF2n.Stroth80.Conj
 import CFSG.RankThree.GF2n.Smith81.Sec1Model
 import CFSG.GH74.GLS.IVK.L2.BorelField
 public import CFSG.RankThree.GF2n.Stroth80.Ctx
+import CFSG.Mathlib.Algebra.Order.Star.Conjneg
 
 public section
 
@@ -30,7 +31,7 @@ private theorem ringAut_eq_one_of_iterate {K : Type} [Field K] [Finite K] (σ : 
   have ha : a ≠ 0 := by
     intro ha0
     have h0 : (fun x => a * σ x)^[Nat.card K - 1] x₁ = 0 := by
-      rw [CFSG.GH74.GLS.IVK.L2Borel.iterate_semilinear]
+      rw [iterate_mul_apply]
       have hmem : (0 : ℕ) ∈ Finset.range (Nat.card K - 1) :=
         Finset.mem_range.mpr (by have := Finite.one_lt_card (α := K); omega)
       rw [Finset.prod_eq_zero hmem (by simp [ha0]), zero_mul]
@@ -162,7 +163,7 @@ theorem exists_frame (hc : Ctx M Q Z C) :
       exact congrArg (fun x : ↥(Z ⊔ conjSubgroup g Z) => (x : G)) (hext ⟨a, hUW a.2⟩
         ⟨b, hUW b.2⟩ (hC0 _ a.2) (hC0 _ b.2) hab)
     have hcard : Nat.card (conjSubgroup g Z) = Nat.card (GaloisField 2 n) := by
-      rw [card_conjSubgroup, hZn, GaloisField.card 2 n hn]
+      rw [Stroth80.natCard_conjSubgroup, hZn, GaloisField.card 2 n hn]
     obtain ⟨u, hu⟩ := (hf_inj.bijective_of_nat_card_le hcard.ge).2
       (Multiplicative.toAdd (N.ψ w) 1)
     have h1 : (⟨u, hUW u.2⟩ : ↥(Z ⊔ conjSubgroup g Z)) = w :=
@@ -464,7 +465,7 @@ theorem exists_torus_full {K : Type} [Field K] [Finite K] [CharP K 2] {γ : G �
     have hCne : C ≠ ⊥ := by
       intro hbot
       obtain ⟨g, hg⟩ := hc.conj
-      have h1 : Nat.card C = Nat.card Z := by rw [hg, card_conjSubgroup]
+      have h1 : Nat.card C = Nat.card Z := by rw [hg, Stroth80.natCard_conjSubgroup]
       rw [hbot, Subgroup.card_bot] at h1
       have := hc.hyp.q4
       omega

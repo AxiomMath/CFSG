@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6A6Cent
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -141,7 +142,7 @@ theorem IsPair.mem_commutator_left [Group.IsPerfect Γ] {U V : Subgroup Γ} (hP 
     {z : Γ} (hzU : z ∈ U) {k : ℕ} (hzk : z ^ k = 1) (hk3 : Nat.Coprime k 3) : z ∈ ⁅U, U⁆ := by
   have := hP.normal_left
   have := hP.normal_right
-  exact mem_commutator_of_mem (U := V) (V := U) hP.symm.sup_eq hP.symm.comm_eq hP.symm.card_inf
+  exact CFSG.RankThree.PartTwo.Sec14.Item148PtRes.mem_commutator_of_mem (U := V) (V := U) hP.symm.sup_eq hP.symm.comm_eq hP.symm.card_inf
     hzU hzk hk3
 
 theorem IsPair.commutator_le_of_le_left {U V Λ : Subgroup Γ} (hP : IsPair U V) (hΛU : Λ ≤ U)
@@ -160,7 +161,7 @@ theorem IsPair.commutator_le_of_le_left {U V Λ : Subgroup Γ} (hP : IsPair U V)
   intro u₁ hu₁ u₂ hu₂
   obtain ⟨l₁, hl₁, z₁, hz₁, rfl⟩ := hdec u₁ hu₁
   obtain ⟨l₂, hl₂, z₂, hz₂, rfl⟩ := hdec u₂ hu₂
-  rw [Item148HJ.commutatorElement_mul_central hz₁ hz₂]
+  rw [commutatorElement_mul_center hz₁ hz₂]
   exact Subgroup.commutator_mem_commutator hl₁ hl₂ |> fun h => Subgroup.commutator_le_self Λ h
 
 theorem IsPair.commutator_le_of_trivOn_right [Group.IsPerfect Γ] {U V Λ : Subgroup Γ}
@@ -180,7 +181,7 @@ theorem IsPair.commutator_le_of_trivOn_right [Group.IsPerfect Γ] {U V Λ : Subg
     obtain ⟨v, hv, l, hl, rfl⟩ := hΓ u
     have hlw : l * w * l⁻¹ ∈ U := hP.normal_left.conj_mem w (Subgroup.mem_inf.mp hw).2 l
     have hvc : v * (l * w * l⁻¹) = (l * w * l⁻¹) * v :=
-      (commute_of_commutator_eq_bot hP.comm_eq hlw hv).symm
+      (CFSG.RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hP.comm_eq hlw hv).symm
     have e : v * l * w * (v * l)⁻¹ = l * w * l⁻¹ := by
       calc v * l * w * (v * l)⁻¹ = v * (l * w * l⁻¹) * v⁻¹ := by group
         _ = l * w * l⁻¹ := by rw [hvc]; group
@@ -207,7 +208,7 @@ theorem IsPair.commutator_le_of_trivOn_right [Group.IsPerfect Γ] {U V Λ : Subg
     have hσu : σ (v * l) ∈ U := hσUU ▸ Subgroup.mem_map_of_mem σ.toMonoidHom hu₀
     have hd : σ (v * l) * (v * l)⁻¹ ∈ U := mul_mem hσu (inv_mem hu₀)
     have hvd : v * (σ (v * l) * (v * l)⁻¹) = (σ (v * l) * (v * l)⁻¹) * v :=
-      (commute_of_commutator_eq_bot hP.comm_eq hd hv).symm
+      (CFSG.RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hP.comm_eq hd hv).symm
     have hσv : σ v = c * v := by rw [hc]; group
     set d := σ (v * l) * (v * l)⁻¹ with hd'
     have e : σ l * l⁻¹ = d * c⁻¹ := by
@@ -243,7 +244,7 @@ theorem IsPair.commutator_le_of_trivOn_right [Group.IsPerfect Γ] {U V Λ : Subg
     intro u₁ hu₁ u₂ hu₂
     obtain ⟨l₁, hl₁, z₁, hz₁, rfl⟩ := hdec u₁ hu₁
     obtain ⟨l₂, hl₂, z₂, hz₂, rfl⟩ := hdec u₂ hu₂
-    rw [Item148HJ.commutatorElement_mul_central hz₁ hz₂]
+    rw [commutatorElement_mul_center hz₁ hz₂]
     exact Subgroup.commutator_le_self Λ (Subgroup.commutator_mem_commutator hl₁ hl₂)
 
 omit [Finite Γ] in
@@ -286,3 +287,45 @@ end Pair
 end Res9Pair
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck1515
+
+public theorem exists_hom_ker_eq {Γ : Type*} [Group Γ] [Finite Γ] {U V : Subgroup Γ}
+    (hP : Sec14.Res9Pair.IsPair U V) : ∃ π : Γ →* alternatingGroup (Fin 6), π.ker = V := by
+  have := hP.normal_left
+  have := hP.normal_right
+  obtain ⟨-, ⟨e⟩⟩ := hP.cover_left
+  let φ : ↥U →* Γ ⧸ V := (QuotientGroup.mk' V).comp U.subtype
+  have hker : φ.ker = Subgroup.center ↥U := by
+    ext u
+    rw [MonoidHom.mem_ker]
+    change QuotientGroup.mk' V (u : Γ) = 1 ↔ u ∈ Subgroup.center ↥U
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+    have h1 : (u : Γ) ∈ V ↔ (u : Γ) ∈ U ⊓ V := ⟨fun h => ⟨u.2, h⟩, fun h => h.2⟩
+    rw [h1, hP.inf_eq]
+    constructor
+    · intro h
+      obtain ⟨_, h'⟩ := Sec14.Item148PtRes.mem_centerIn_iff.mp h
+      exact h'
+    · intro h
+      exact Sec14.Item148PtRes.mem_centerIn_iff.mpr ⟨u.2, h⟩
+  have hsurj : Function.Surjective φ := by
+    intro x
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective V x
+    obtain ⟨y, hy, v, hv, rfl⟩ := Sec14.Item148PtRes.exists_mul_eq hP.sup_eq g
+    refine ⟨⟨y, hy⟩, ?_⟩
+    change QuotientGroup.mk' V y = QuotientGroup.mk' V (y * v)
+    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
+    simpa using hv
+  let χ : Γ ⧸ V ≃* alternatingGroup (Fin 6) :=
+    ((QuotientGroup.quotientKerEquivOfSurjective φ hsurj).symm.trans
+      (QuotientGroup.quotientMulEquivOfEq hker)).trans e
+  refine ⟨χ.toMonoidHom.comp (QuotientGroup.mk' V), ?_⟩
+  ext x
+  rw [MonoidHom.mem_ker]
+  change χ (QuotientGroup.mk' V x) = 1 ↔ x ∈ V
+  rw [χ.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck1515

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Lift
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Data
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,13 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 open CFSG.Open Subgroup Matrix
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem prime_ne_two_of_dvd_two_pow_add_one {n p : ℕ} (hn : 1 ≤ n) (hpq : p ∣ 2 ^ n + 1) :
-    p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have : 2 ∣ 1 := (Nat.dvd_add_right h2).mp hpq
-  omega
 
 theorem U4NatData.exists_lift_fixing {n p : ℕ} {M L V : Subgroup G} (d : U4NatData G n L V)
     (hp : p.Prime) (hp2 : p ≠ 2) (hLM : L ≤ M) (hMV : M ≤ normalizer (V : Set G)) {v : G}

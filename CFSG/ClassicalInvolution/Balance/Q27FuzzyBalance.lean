@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Balance.Q27FuzzyModel
 public import CFSG.ClassicalInvolution.Balance.Q27Layers
 public import CFSG.ClassicalInvolution.Balance.Theorem5Fuzzy
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

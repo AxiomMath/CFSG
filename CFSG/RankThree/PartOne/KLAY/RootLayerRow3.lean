@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KLAY.D4Outer
 public import CFSG.RankThree.PartOne.KLAY.RootLayer
 public import CFSG.RankThree.PartOne.KF.G2Dih
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.RankThree.PartOne.KLAY
 
 open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU CFSG.LieType.Chevalley
   CFSG.Blueprint.Chevalley
-
-theorem eq_one_of_sq_eq_one_of_pow_eq_one {G : Type*} [Group G] {x : G} {p : ℕ} (hp : Odd p)
-    (h2 : x ^ 2 = 1) (hp1 : x ^ p = 1) : x = 1 := by
-  obtain ⟨m, rfl⟩ := hp
-  have : x ^ (2 * m + 1) = x := by rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← this]
-  exact hp1
 
 theorem rootLayer_row3_s0
     {p f : ℕ} {K : Type} [Field K] {σ : K →+* K} (hP : D4Param p f K σ) (v : G2V p K)
@@ -36,7 +30,7 @@ theorem rootLayer_row3_s0
       rw [sq]
       exact mul_eq_one_iff_inv_eq.2 h
     have hp1 : v 0 ^ p = 1 := Subtype.ext (by simpa using (mem_rootsOfUnity p _).1 (v 0).2)
-    exact eq_one_of_sq_eq_one_of_pow_eq_one hodd h2 hp1
+    exact eq_one_of_sq_of_pow_odd hodd h2 hp1
   have hvz : v = ![1, v 1] := by
     funext i
     fin_cases i
@@ -83,7 +77,7 @@ theorem rootLayer_row3_s1
       rw [sq]
       exact mul_eq_one_iff_inv_eq.2 h
     have hp1 : v 1 ^ p = 1 := Subtype.ext (by simpa using (mem_rootsOfUnity p _).1 (v 1).2)
-    exact eq_one_of_sq_eq_one_of_pow_eq_one hodd h2 hp1
+    exact eq_one_of_sq_of_pow_odd hodd h2 hp1
   have hvz : v = ![v 0, 1] := by
     funext i
     fin_cases i

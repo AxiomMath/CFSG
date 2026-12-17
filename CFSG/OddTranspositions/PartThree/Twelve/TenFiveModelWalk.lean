@@ -13,7 +13,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -26,7 +25,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -39,8 +37,7 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -123,7 +120,7 @@ theorem fiveReflOf_mul_mem_closure_of_pairing_ne {k : ℕ} (_hk : 4 ≤ k) (ε �
     have husign : IsSquare (fiveForm k ε (x + y) (x + y)) ↔ π = true := by
       rw [huQ]; exact husq.trans hsign
     have huc : fiveForm k ε (x + y) c = 0 := by
-      rw [fiveForm_add_left, hxc, hyc]; ring
+      rw [fiveForm_add_left', hxc, hyc]; ring
     have ht_mem : fiveReflOf k ε (x + y) ∈ fiveReflectionsFixing k ε π c := by
       refine ⟨fiveReflOf_mem (by rw [huQ]; exact hu_ne) husign, ?_⟩
       rw [fiveReflOf_mulVec, fiveForm_comm k ε c (x + y), huc, mul_zero, zero_mul, zero_smul]
@@ -175,9 +172,9 @@ theorem exists_fiveForm_orth_eq {k : ℕ} (hk : 4 ≤ k) (ε : Bool) {a : Fin (k
     exists_two_aniso_perp hk ε ha (b := b)
   obtain ⟨α, β, hαβ⟩ := five_exists_sq_comb (fiveForm k ε w₁ w₁) (fiveForm k ε w₂ w₂) d h1n h2n
   refine ⟨α • w₁ + β • w₂, ?_, ?_, ?_⟩
-  · rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, h1a, h2a, mul_zero, mul_zero,
+  · rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, h1a, h2a, mul_zero, mul_zero,
       add_zero]
-  · rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, h1b, h2b, mul_zero, mul_zero,
+  · rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, h1b, h2b, mul_zero, mul_zero,
       add_zero]
   · rw [fiveNorm_add_smul, h12, mul_zero, add_zero]
     exact hαβ
@@ -199,9 +196,9 @@ theorem fiveReflOf_mul_mem_closure_of_pairing_eq {k : ℕ} (hk : 4 ≤ k) (ε π
         by rw [fiveForm_sub_left, hyc, hxc, sub_self],
         Or.inl (by abel)⟩
     · exact ⟨y + x, by rw [fiveNorm_add, hQ, fiveForm_comm k ε y x, hb]; ring,
-        by rw [fiveForm_add_left, fiveForm_comm k ε y x, hb]; ring,
-        by rw [fiveForm_add_left, hQ, hb]; ring,
-        by rw [fiveForm_add_left, hyc, hxc, add_zero],
+        by rw [fiveForm_add_left', fiveForm_comm k ε y x, hb]; ring,
+        by rw [fiveForm_add_left', hQ, hb]; ring,
+        by rw [fiveForm_add_left', hyc, hxc, add_zero],
         Or.inr (by abel)⟩
   by_cases hs0 : s = 0
   · have hyx : y = x ∨ y = -x := by
@@ -248,13 +245,13 @@ theorem fiveReflOf_mul_mem_closure_of_pairing_eq {k : ℕ} (hk : 4 ≤ k) (ε π
         have hzy_val : fiveForm k ε z y = 2 * fiveForm k ε x x := by
           have hyt' : fiveForm k ε y t' = 1 := by
             rcases hy_eq with h | h
-            · rw [h, fiveForm_add_left, hst', ht'x']; ring
+            · rw [h, fiveForm_add_left', hst', ht'x']; ring
             · rw [h, fiveForm_sub_left, hst', ht'x']; ring
           have ht'y : fiveForm k ε t' y = 1 := by rw [fiveForm_comm k ε t' y]; exact hyt'
-          rw [hzdef, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hsy, ht'y,
+          rw [hzdef, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hsy, ht'y,
             mul_zero, mul_one]; ring
         have hzc : fiveForm k ε z c = 0 := by
-          rw [hzdef, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hsc, ht'c,
+          rw [hzdef, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hsc, ht'c,
             mul_zero, mul_zero]; ring
         exact ⟨z, hzQ, hzx, by rw [hzy_val]; exact (five_two_mul_ne (fiveForm k ε x x) hx).1,
           by rw [hzy_val]; exact (five_two_mul_ne (fiveForm k ε x x) hx).2, hzc⟩

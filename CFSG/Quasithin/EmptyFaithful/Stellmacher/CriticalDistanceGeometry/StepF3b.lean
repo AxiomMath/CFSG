@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepF3
 import all CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepF1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -74,19 +78,11 @@ section Algebra
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_le_centerOf {R X : Subgroup G} (h : R ≤ centerOf X) :
-    X ≤ Subgroup.normalizer (R : Set G) := by
-  intro x hx
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro r hr
-  exact ((Subgroup.mem_centralizer_iff.mp (h hr).2) x hx).symm
-
 theorem le_sup_of_le_sup_not_le {L N R : Subgroup G}
     (hLN : L ≤ Subgroup.normalizer (N : Set G)) (hL : Nat.card L = 2) (hR : R ≤ L ⊔ N)
     (hRN : ¬ R ≤ N) : L ≤ R ⊔ N := by
-  obtain ⟨r, hr, hrN⟩ := IsConcreteLE.not_le_iff_exists.mp hRN
-  obtain ⟨l, hl, n, hn, hrln⟩ := exists_mul_of_mem_sup_of_le_normalizer hLN r (hR hr)
+  obtain ⟨r, hr, hrN⟩ := not_le_iff_exists_mem_notMem.mp hRN
+  obtain ⟨l, hl, n, hn, hrln⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hLN r (hR hr)
   have hl1 : l ≠ 1 := by
     rintro rfl
     apply hrN
@@ -99,7 +95,7 @@ theorem le_sup_of_le_sup_not_le {L N R : Subgroup G}
     have : l ∈ Subgroup.zpowers l := Subgroup.mem_zpowers l
     rw [h] at this
     exact this
-  have heq := eq_of_le_of_ne_bot_of_card_eq_two hzl hL hzne
+  have heq := eq_of_le_of_card_two hzl hL hzne
   rw [← heq, Subgroup.zpowers_le]
   have : l = r * n⁻¹ := by rw [hrln]; group
   rw [this]
@@ -293,7 +289,7 @@ theorem D1_final
         ((Zv c ⊔ Zv ν).mul_mem (Subgroup.mem_sup_left ((Zv c).inv_mem ha)) (Subgroup.mem_sup_right hb))
       exact (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Zv hA c (hZuc hz)) a).mp ha
   have hN2 : stab c ⊓ stab ν ≤ Subgroup.normalizer ((Zv c ⊔ Zv ν : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer (inf_le_left.trans (stab_le_normalizer_Zv hA c))
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (inf_le_left.trans (stab_le_normalizer_Zv hA c))
       (inf_le_right.trans (stab_le_normalizer_Zv hA ν))
   have hN : stab c ≤ Subgroup.normalizer ((Zv c ⊔ Zv ν : Subgroup G) : Set G) :=
     hsup.symm.le.trans (sup_le hZuN hN2)
@@ -347,7 +343,7 @@ theorem stepF_D1 (hR : ⁅Zv α, Zv α'⁆ ≤ centerOf (stab u)) : False := by
     have hidx2 : (fixSecIn (Bball α) (Nu u) (Zv u)).relIndex (Zv u) ≤ 2 :=
       le_trans (Subgroup.relIndex_le_of_le_left hW' Subgroup.index_ne_zero_of_finite) hW
     have h2 := D1_two_elements V hM inf_le_left hBu hidx2
-    obtain ⟨z0, hz0, hz0Q⟩ := IsConcreteLE.not_le_iff_exists.mp P.cu_pair.1
+    obtain ⟨z0, hz0, hz0Q⟩ := not_le_iff_exists_mem_notMem.mp P.cu_pair.1
     have hz0B : z0 ∈ Bball α := hZc hz0
     have hΨz0 : V.Ψ ⟨z0, hBu hz0B⟩ ≠ 1 := fun h => hz0Q ((V.ker _).mp h)
     have hdec : ∀ b ∈ Bball α, ∃ a ∈ Zv c, ∃ q ∈ Qv u, b = a * q := by

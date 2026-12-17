@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdPosAutCent
 public import CFSG.LocalAnalysis.StandardType.GGStdPosWeylNorm
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,25 +12,13 @@ namespace CFSG.StandardType
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
   CFSG.LieType.CurtisTits
 
-private theorem ggStdPosAut_conj_mem_centralizer {G : Type*} [Group G] {Bs : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) {y : G}
-    (hy : y ∈ Subgroup.centralizer (Bs : Set G)) :
-    g * y * g⁻¹ ∈ Subgroup.centralizer (Bs : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro b hb
-  have hb' := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) b).mp hb
-  rw [inv_inv] at hb'
-  calc b * (g * y * g⁻¹) = g * ((g⁻¹ * b * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * b * g)) * g⁻¹ := by rw [hy _ hb']
-    _ = g * y * g⁻¹ * b := by group
-
 private theorem ggStdPosAut_mem_normalizer_comap {K G : Type*} [Group K] [Group G] (ψ : K →* G)
     {Bs : Subgroup G} {k : K} (hk : ψ k ∈ Subgroup.normalizer (Bs : Set G)) :
     k ∈ Subgroup.normalizer ((Subgroup.centralizer (Bs : Set G)).comap ψ : Set K) := by
   refine Subgroup.mem_normalizer_iff.mpr fun c => ⟨fun hc => ?_, fun hc => ?_⟩
   · rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
-    exact ggStdPosAut_conj_mem_centralizer hk (Subgroup.mem_comap.mp hc)
-  · have h1 := ggStdPosAut_conj_mem_centralizer (inv_mem hk) (Subgroup.mem_comap.mp hc)
+    exact centralizer_normalized hk (Subgroup.mem_comap.mp hc)
+  · have h1 := centralizer_normalized (inv_mem hk) (Subgroup.mem_comap.mp hc)
     rw [map_mul, map_mul, map_inv, show (ψ k)⁻¹ * (ψ k * ψ c * (ψ k)⁻¹) * (ψ k)⁻¹⁻¹ = ψ c by
       group] at h1
     exact Subgroup.mem_comap.mpr h1

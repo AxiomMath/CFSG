@@ -12,7 +12,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 @[expose] def GGResIINonegType {ι : Type} (C : Matrix ι ι ℤ) : Prop :=
   (∃ (n : ℕ) (e : Fin n ≃ ι), 2 ≤ n ∧ ∀ i j, C (e i) (e j) = CartanMatrix.A n i j) ∨
-    (∃ (n : ℕ) (e : Fin n ≃ ι), 5 ≤ n ∧ Odd n ∧ ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) ∨
+    (∃ (n : ℕ) (e : Fin n ≃ ι), 5 ≤ n ∧ Odd n ∧ ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix
+        Fin.rev Fin.rev i j) ∨
     (∃ e : Fin 6 ≃ ι, ∀ i j, C (e i) (e j) = CartanMatrix.E 6 i j)
 
 @[expose] def GGResIILinNonegInput : Prop :=

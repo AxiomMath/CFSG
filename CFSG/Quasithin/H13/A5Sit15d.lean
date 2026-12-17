@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5Sit15c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,8 +9,7 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.H13.A5.Orth
-open CFSG.Quasithin.H13.A5 (eq_one_of_conj_eq_mul normalizer_le_normalizer_centralizer' piQ
-  piQ_eq_one_iff)
+open CFSG.Quasithin.H13.A5 (eq_one_of_conj_eq_mul piQ piQ_eq_one_iff)
 
 namespace A5SitPf15
 
@@ -163,7 +163,7 @@ theorem centralizer_T_L (hM : IsUniqueM (S.L ⊔ T) (Subgroup.normalizer (S.L : 
   by_contra hD
   have hDp : IsPGroup 2 D := S.isPGroup_T.to_le inf_le_left
   have hloc : IsTwoLocal (Subgroup.normalizer (D : Set G)) := ⟨D, hD, hDp, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hLTD : S.L ⊔ T ≤ Subgroup.normalizer (D : Set G) := by
     refine sup_le ?_ ?_
     · intro l hl
@@ -182,8 +182,8 @@ theorem centralizer_T_L (hM : IsUniqueM (S.L ⊔ T) (Subgroup.normalizer (S.L : 
             _ = l * x * l⁻¹ := by group
         rw [e]
         exact hx
-    · exact F7.le_normalizer_inf Subgroup.le_normalizer
-        (S.hF.normalizes_L.trans (normalizer_le_normalizer_centralizer' S.L))
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (S.hF.normalizes_L.trans (normalizer_le_normalizer_CE S.L))
   have hM'eq := hM.2 M' ⟨hM', hLTD.trans hle⟩
   have hyND : y ∈ Subgroup.normalizer (D : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

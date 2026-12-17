@@ -33,7 +33,7 @@ theorem e6CoverRank_proved : E6CoverRank := by
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     exact card_radicalZ
   have hVE : IsElementaryAbelian 2 V := by
-    refine isElementaryAbelian_of_sq_eq_one V ?_ ?_
+    refine GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq V ?_ ?_
     · rintro _ ⟨z₁, hz₁, rfl⟩ _ ⟨z₂, hz₂, rfl⟩
       have := mul_comm_of_mem_radicalZ hz₁ hz₂
       show e.symm z₁ * e.symm z₂ = e.symm z₂ * e.symm z₁
@@ -48,7 +48,7 @@ theorem e6CoverRank_proved : E6CoverRank := by
   obtain ⟨A, hA, k, hk3, hAk⟩ := exists_elementaryAbelian_of_quotient (QuotientGroup.mk' (center X))
     (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk']) hr V hVcard.ge
     (r := 2) (n := 7) (t := 3) (by intro k hk; omega)
-  exact hk3.trans (CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) A hA hAk)
+  exact hk3.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) A hA hAk)
 
 end Rank
 

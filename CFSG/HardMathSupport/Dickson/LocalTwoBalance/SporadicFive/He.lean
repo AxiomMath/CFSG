@@ -18,7 +18,7 @@ theorem sporadicTwoBalanceFive_He :
   let θ : S ≃* ↥heP := e.trans (bH.symm.trans heEquivP)
   have hM := heAutModel
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := by
     rw [Nat.card_congr (equivalence θ).toEquiv]
     exact (ctbh_full_automorphism_permutation_model).2.2.2.2.1.le

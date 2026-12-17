@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.N143.ExistsZ
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.N143.GroupLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem JGood.card_inf_Ps {c : G} {J : Subgroup G} (h : JGood p A c J) {Ps : Sub
     {zs : MulAut A} (hspec : HessianSpec p A Ps zs) : Nat.card (torusImage A J ⊓ Ps : Subgroup _) = 3 := by
   obtain ⟨e⟩ := h.weyl
   have hle : (torusImage A J ⊓ Ps : Subgroup (MulAut A)) ≤ torusImage A J := inf_le_left
-  rw [← card_subgroupOf_of_le hle]
+  rw [← natCard_subgroupOf hle]
   have heq : Nat.card ((torusImage A J ⊓ Ps : Subgroup (MulAut A)).subgroupOf (torusImage A J)) =
       Nat.card {σ : Equiv.Perm (Fin 3) // σ ^ 3 = 1} := by
     refine Nat.card_congr ((e.toEquiv.subtypeEquiv fun a => ?_))
@@ -88,7 +90,7 @@ theorem mem_Aline {J : Subgroup G} {Ps : Subgroup (MulAut A)} {zs : MulAut A}
     intro k _ l hl
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
     exact (Commute.zpow_left (hspec.z_central k : Commute zs k) i).eq.symm
-  obtain ⟨j, hj, l, hl, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcomm hy
+  obtain ⟨j, hj, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
   refine ⟨j, hj, (i % 3).toNat, ?_⟩
   have hord : orderOf zs = 3 := by

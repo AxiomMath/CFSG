@@ -19,7 +19,7 @@ private theorem card_inf_centralizer_eq
   have hCE : (E ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) ≤ E := inf_le_left
   have hcyc : IsCyclic (E ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) :=
     h5 _ (hCE.trans le_sup_left) inf_le_right
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEA hCE))
+      (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEA hCE))
   obtain ⟨g, hg⟩ := hcyc.exists_generator
   have hgp : g ^ p = 1 := Subtype.ext (by simpa using hEA.2 g (hCE g.2))
   have horder : orderOf g = Nat.card (E ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) :=

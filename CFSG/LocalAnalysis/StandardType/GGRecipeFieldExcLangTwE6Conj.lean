@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwE6Lang
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_conj_eq_twInndiagFieldAut {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.ca
   set x' := ((List.range r).map fun i => (twInndiagFieldAut K σ δ ^ i) x).prod with hx'
   have hβr : (MulAut.conj x * twInndiagFieldAut K σ δ) ^ r =
       MulAut.conj x' * twInndiagFieldAut K σ τ₀ := by
-    rw [CFSG.RankThree.PartOne.KE.conj_mul_pow_aut, ← map_pow, hr]
+    rw [conj_mul_pow_aut, ← map_pow, hr]
   have hβrp : (MulAut.conj x' * twInndiagFieldAut K σ τ₀) ^ p = 1 := by
     rw [← hβr, ← pow_mul, mul_comm, pow_mul, hx, one_pow]
   obtain ⟨g, hg⟩ := exists_conj_eq_twInndiagFieldAut_frob hn hK σ hσ φ hφ hp.one_lt.le hpodd he1

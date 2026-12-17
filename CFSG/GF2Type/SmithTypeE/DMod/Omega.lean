@@ -46,7 +46,7 @@ theorem eichler_eq_siegelEquiv {u w : V12} (h : TsPair u w) :
 theorem siegelEquiv_mem_omega {u w : V12} (h : TsPair u w) (hu : u ≠ 0) :
     siegelEquiv u w ∈ CFSG.Open.timmesfeldOmegaPlus 6 := by
   rw [omegaPlus_eq_omegaGroup, ← eichler_eq_siegelEquiv h]
-  exact S4.pointRadical_le_omegaGroup Q12_polarBilin_nondegenerate hu (by rw [Q12_apply]; exact h.1)
+  exact S2.pointRadical_le_omegaGroup Q12_polarBilin_nondegenerate hu (by rw [Q12_apply]; exact h.1)
     (eichler_mem_pointRadical (by rw [Q12_apply]; exact h.1) (by rw [polar_Q12]; exact h.2.2))
 
 end CFSG.GF2Type.SmithTypeE.DMod

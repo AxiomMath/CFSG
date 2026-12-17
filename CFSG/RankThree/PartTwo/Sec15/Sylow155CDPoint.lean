@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofPoint
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 import CFSG.RankThree.PartTwo.Sec13.Ronan138SMain
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Shared.RankThree.PartTwo.Sec4.Sporadic.Item415
 
 public section
 
@@ -23,16 +24,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Point
 
-
-private theorem isZCentral_of_isThreeCentralIn {L : Subgroup G}
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
-    {d : G} (hd1 : d ≠ 1) (hd : IsThreeCentralIn L d) : IsZCentral L d := by
-  have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
-  obtain ⟨hdL, S, hS1, hS2⟩ := hd
-  obtain ⟨-, -, hθ3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
-  obtain ⟨hSy, hZ⟩ := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hS1 hS2
-  exact ⟨_, hSy, hZ⟩
 
 private theorem orbitIn_subset_omegaA {A : Subgroup G} {b : G}
     (hbΩ : Subgroup.zpowers b ∈ omegaA A) :
@@ -102,7 +93,7 @@ theorem zpowers_eq_of_ncard_six (h134 : Item134) (h48 : Sec4.Item4_8) {A L : Sub
     omega
   have hdata : Sec13Data G A b Lb :=
     { h.toSec13Data with zpowers_mem_omegaA := hbΩ, mem_lA := hLb }
-  have hdZ : IsZCentral Lb d := isZCentral_of_isThreeCentralIn hJb hd1 hdc
+  have hdZ : IsZCentral Lb d := Liebeck1515.isZCentral_of_isThreeCentralIn hJb hd1 hdc
   obtain ⟨-, hpts⟩ := Proof15Res11.omega_facts h134 h48 hdata hJb hΩb hdA hd1 hdZ
   exact hd'Ω (hkeq ▸ hpts k hk)
 
@@ -117,7 +108,7 @@ theorem mem_of_forall_not_mem_omegaA (h134 : Item134) (h48 : Sec4.Item4_8)
     Ronan152SL25.lbConfig_facts hA hB hc
   have hdata : Sec13Data G A b Lb :=
     { h.toSec13Data with zpowers_mem_omegaA := hbΩ, mem_lA := hLb }
-  have hdZ : IsZCentral Lb d := isZCentral_of_isThreeCentralIn hJb hd1 hdc
+  have hdZ : IsZCentral Lb d := Liebeck1515.isZCentral_of_isThreeCentralIn hJb hd1 hdc
   obtain ⟨-, hpts⟩ := Proof15Res11.omega_facts h134 h48 hdata hJb hΩ hdA hd1 hdZ
   have hbd : b ∉ Subgroup.zpowers d := Proof152ResW.not_mem_zpowers_symm hA hb1 hdA hdb
   have hAeq : F ⊔ Subgroup.zpowers d = A :=

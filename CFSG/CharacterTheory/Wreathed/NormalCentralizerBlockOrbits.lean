@@ -452,7 +452,7 @@ theorem embeddedResidueMatch_mem_orbit {χ : basis.index} {θ₀ θ : localBasis
   rw [ite_eq_left hself, h₀ a, ← h a, hvalue θ] at h1
   by_contra hnot
   rw [ite_eq_right hnot] at h1
-  exact zero_ne_one h1
+  exact isUnit_one.ne_zero h1.symm
 
 include hconj in
 theorem embeddedResidueMatch_of_mem_orbit {χ : basis.index} {θ₀ θ : localBasis.index}
@@ -859,3 +859,21 @@ theorem external_brauer_apply_of_match (ideal : Ideal ComplexAlgebraicIntegers) 
 end External
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Semidihedral.Principal.FreeSix
+open scoped Classical
+open CFSG.TwoRankLowerBound.Helpers
+variable {G : Type*} [Group G]
+
+omit [Group G] in
+public theorem labelTransport_symm {X Y : Type*} [Group X] [Fintype X] [Group Y] [Fintype Y]
+    {bX : FiniteIrreducibleCharacterBasis X} {bY : FiniteIrreducibleCharacterBasis Y}
+    {f : X ≃* Y} {n : bX.index} {n' : bY.index}
+    (h : CFSG.Wreathed.BlockOrbits.LabelTransport bX bY f n n') :
+    CFSG.Wreathed.BlockOrbits.LabelTransport bY bX f.symm n' n := by
+  intro y
+  rw [← h (f.symm y), MulEquiv.apply_symm_apply]
+
+end CFSG.Semidihedral.Principal.FreeSix

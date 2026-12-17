@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigLift
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,8 +19,8 @@ variable {G : Type} [Group G] [Finite G] {N K K' : Subgroup G}
 
 theorem isKleinFour_zpowers_sup_zpowers {x y : G} (hx2 : orderOf x = 2) (hy2 : orderOf y = 2)
     (hxy : x ≠ y) (hc : x * y = y * x) : IsKleinFour (zpowers x ⊔ zpowers y : Subgroup G) := by
-  have hxsq : x ^ 2 = 1 := Sig.sq_eq_one_of_orderOf_eq_two hx2
-  have hysq : y ^ 2 = 1 := Sig.sq_eq_one_of_orderOf_eq_two hy2
+  have hxsq : x ^ 2 = 1 := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hx2
+  have hysq : y ^ 2 = 1 := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hy2
   have hyx : y ∉ zpowers x := by
     intro h
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
@@ -33,8 +38,8 @@ theorem isKleinFour_zpowers_sup_zpowers {x y : G} (hx2 : orderOf x = 2) (hy2 : o
     exact (Commute.zpow_left hc k).eq
   refine FooteLit.isKleinFour_of_card_eq_four ?_ ?_
   · rw [hcard, Nat.card_zpowers, hx2]
-  · exact FooteLit.sq_eq_one_of_mem_sup (fun g hg => FooteLit.sq_eq_one_of_mem_zpowers hxsq hg)
-      (fun g hg => FooteLit.sq_eq_one_of_mem_zpowers hysq hg) fun g hg h hh => by
+  · exact FooteLit.sq_eq_one_of_mem_sup (fun g hg => Asc75T4.sq_eq_one_of_mem_zpowers hxsq hg)
+      (fun g hg => Asc75T4.sq_eq_one_of_mem_zpowers hysq hg) fun g hg h hh => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hg
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hh
         exact (Commute.zpow_zpow hc i j).eq
@@ -52,17 +57,17 @@ theorem le_normalizer_wGroup_of_hub (hq : QuasisimpleTwoPartInput)
     K ≤ normalizer (wGroup B V : Set G) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hbsq : b ^ 2 = 1 := Sig.sq_eq_one_of_orderOf_eq_two hb2
+  have hbsq : b ^ 2 = 1 := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hb2
   have hKQ' : K ≤ coreActionKernel K' := le_coreActionKernel_of_ne hK' hK hne.symm
   have hWE : wGroup E V = wGroup B V :=
     wGroup_eq_of_le_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hE hEB hEK hE hEB
   set S := V ⊔ zpowers b with hSdef
   have hSsq : ∀ s ∈ S, s ^ 2 = 1 :=
     FooteLit.sq_eq_one_of_mem_sup (fun v hv => Sig.sq_eq_one_of_isKleinFour hV hv)
-      (fun g hg => FooteLit.sq_eq_one_of_mem_zpowers hbsq hg) fun v hv g hg => by
+      (fun g hg => Asc75T4.sq_eq_one_of_mem_zpowers hbsq hg) fun v hv g hg => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
         exact (Commute.zpow_right (mem_centralizer_iff.mp hbV v hv) k).eq
-  have hS2 : IsPGroup 2 S := isPGroup_of_sq_eq_one hSsq
+  have hS2 : IsPGroup 2 S := OddStandard.Solomon75.isPGroup_two_of_sq hSsq
   have hSQ : S ≤ coreActionKernel K :=
     sup_le (hVK'.trans (le_coreActionKernel_of_ne hK hK' hne)) (zpowers_le.mpr hbQ)
   set Y := K ⊓ centralizer (S : Set G) with hYdef
@@ -70,7 +75,7 @@ theorem le_normalizer_wGroup_of_hub (hq : QuasisimpleTwoPartInput)
   have hYV : ∀ y ∈ Y, y ∈ centralizer (V : Set G) := fun y hy =>
     centralizer_le (le_sup_left : V ≤ S) hy.2
   have hYb : ∀ y ∈ Y, y * b = b * y := fun y hy =>
-    ((mem_centralizer_iff.mp hy.2) b (mem_sup_right (mem_zpowers b))).symm
+    ((mem_centralizer_iff.mp hy.2) b (Subgroup.mem_sup_right (mem_zpowers b))).symm
   have hyb : ∀ y ∈ Y, orderOf y = 2 → IsKleinFour (zpowers y ⊔ zpowers b : Subgroup G) :=
     fun y hy hy2 =>
     isKleinFour_zpowers_sup_zpowers hy2 hb2 (fun h => hbK (h ▸ hy.1)) (hYb y hy)
@@ -80,7 +85,7 @@ theorem le_normalizer_wGroup_of_hub (hq : QuasisimpleTwoPartInput)
     have hbF : b ∉ F := fun h => hbK (hFY h).1
     obtain ⟨hB'2, hB'8⟩ := FooteLit.sup_zpowers_spec hF hbF hbsq fun w hw => hYb w (hFY hw)
     have hB'e : CFSG.Open.IsElemAbelian 2 (F ⊔ zpowers b) :=
-      ⟨FooteLit.isMulCommutative_of_sq_eq_one hB'2, hB'2⟩
+      ⟨isMulCommutative_of_sq_eq_one hB'2, hB'2⟩
     have hB'Q : F ⊔ zpowers b ≤ coreActionKernel K' :=
       sup_le ((show F ≤ K from fun x hx => (hFY hx).1).trans hKQ') (zpowers_le.mpr hbQ')
     have hB'V : F ⊔ zpowers b ≤ centralizer (V : Set G) :=
@@ -108,8 +113,8 @@ theorem le_normalizer_wGroup_of_hub (hq : QuasisimpleTwoPartInput)
     have hne'' : y ≠ y' := fun h => hne' (Subtype.ext (Subtype.ext h))
     have hF := isKleinFour_zpowers_sup_zpowers hy2 hy'2 hne'' hyy'
     have hFY : zpowers y ⊔ zpowers y' ≤ Y := sup_le (zpowers_le.mpr t.1.2) (zpowers_le.mpr t'.1.2)
-    rw [← hhub _ hF hFY y (mem_sup_left (mem_zpowers y)) hy2,
-      hhub _ hF hFY y' (mem_sup_right (mem_zpowers y')) hy'2]
+    rw [← hhub _ hF hFY y (Subgroup.mem_sup_left (mem_zpowers y)) hy2,
+      hhub _ hF hFY y' (Subgroup.mem_sup_right (mem_zpowers y')) hy'2]
   have hwalk : ∀ (u v : {y : ↥Y // orderOf y = 2})
       (p : (CFSG.Assembly.involutionGraph ↥Y).Walk u v), wGroup (T u) V = wGroup (T v) V := by
     intro u v p
@@ -118,8 +123,8 @@ theorem le_normalizer_wGroup_of_hub (hq : QuasisimpleTwoPartInput)
     | cons h _ ih => exact (hadj _ _ h).trans ih
   have hEY : E ≤ Y := le_inf hEK (le_centralizer_iff.mp (sup_le
     (le_centralizer_iff.mp (hEB.trans hBV)) (zpowers_le.mpr hbE)))
-  obtain ⟨e, heE, he1⟩ := exists_mem_ne_one_of_isKleinFour hE
-  have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE heE he1
+  obtain ⟨e, heE, he1⟩ := exists_ne_one_of_isKleinFour hE
+  have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE heE he1
   set te : {y : ↥Y // orderOf y = 2} := ⟨⟨e, hEY heE⟩, by rw [Subgroup.orderOf_mk]; exact he2⟩
   have hTe : wGroup (T te) V = wGroup B V := by
     rw [← hWE]
@@ -152,15 +157,15 @@ theorem le_normalizer_wGroup_of_hub (hq : QuasisimpleTwoPartInput)
     have hEgY : Eg ≤ Y := by
       rintro _ ⟨x, hx, rfl⟩
       exact mul_mem (mul_mem hg (hEY hx)) (inv_mem hg)
-    obtain ⟨e', he'E, he'1⟩ := exists_mem_ne_one_of_isKleinFour hEg4
-    have he'2 : orderOf e' = 2 := orderOf_eq_two_of_isKleinFour hEg4 he'E he'1
+    obtain ⟨e', he'E, he'1⟩ := exists_ne_one_of_isKleinFour hEg4
+    have he'2 : orderOf e' = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hEg4 he'E he'1
     have h1 : (wGroup B V).map (MulAut.conj g).toMonoidHom = wGroup Eg V := by
       rw [← hWE, map_wGroup, hVg]
     have key : (wGroup B V).map (MulAut.conj g).toMonoidHom = wGroup B V := by
       rw [h1, hhub Eg hEg4 hEgY e' he'E he'2]
       exact hT ⟨⟨e', hEgY he'E⟩, by rw [Subgroup.orderOf_mk]; exact he'2⟩
     exact mem_normalizer_iff_map_conj_eq.mpr key
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 

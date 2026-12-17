@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10F166
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 public import CFSG.Quasithin.Background.SmithC27RTypeGen
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem lift_perfect_trivialMult (π : K →* C) (hπ : Function.Surjective π)
     obtain ⟨d₂, hd₂, z₂, hz₂, rfl⟩ := hmem h₂ hh₂
     rw [show d₁ * z₁ = z₁ * d₁ from Subgroup.mem_center_iff.mp (hker hz₁) d₁,
       show d₂ * z₂ = z₂ * d₂ from Subgroup.mem_center_iff.mp (hker hz₂) d₂,
-      CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hker hz₁) (hker hz₂)]
+      commutatorElement_mul_central' (hker hz₁) (hker hz₂)]
     exact Subgroup.commutator_mem_commutator hd₁ hd₂
   have hDD : ⁅D, D⁆ = D := le_antisymm (Subgroup.commutator_le_self D) hle
   have hDperf : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hDD
@@ -316,9 +317,9 @@ theorem quotient_centralizer_pair_isMulCommutative (π : K →* C)
     pairCommutatorHom_ker π hker he hf hH
   have : Φ.ker.Normal := MonoidHom.normal_ker Φ
   have hcomm : IsMulCommutative (↥(Subgroup.comap π Hbar) ⧸ Φ.ker) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+    WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
       (QuotientGroup.quotientKerEquivRange Φ).symm inferInstance
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq hker) hcomm
 
 
@@ -417,7 +418,7 @@ theorem lift_layer (π : K →* C) (hπ : Function.Surjective π)
   have hHsnHh : IsSubnormal H Hh := by
     rw [hHdef, hHhdef]
     exact hLsn.comap π
-  have hDsnHh : IsSubnormal D Hh := CFSG.Quasithin.A3.subnormal_trans hDsnH hHsnHh
+  have hDsnHh : IsSubnormal D Hh := I142N.isSubnormal_trans' hDsnH hHsnHh
   have hDsnCK : IsSubnormal D CK := by
     have h := CFSG.Quasithin.A3.subnormal_inf_right hDsnHh hCKleHh
     rwa [inf_eq_left.mpr hDCK] at h

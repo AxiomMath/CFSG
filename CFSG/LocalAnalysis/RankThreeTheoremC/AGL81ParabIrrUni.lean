@@ -22,7 +22,7 @@ theorem parabIrrOn_idxTwistedA_of :
     ParabIrrOn (CFSG.AGLEmbedding.IsLieOf CFSG.AGLEmbedding.IdxTwistedA) := by
   intro A _ _ Y P B N p hp hp2 hY h2 hF hpar hne hna hBp hcyc hBY hBP hW hNY hNP hNB hirr
   have hodd : Odd (Nat.card (Subgroup.center ↥Y)) :=
-    Lin.odd_card_center_of_pCore_eq_bot (pCore_eq_bot_of_pCoreOf h2)
+    GroupTheory.odd_card_center_of_pCore (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2)
   obtain ⟨K, _, f, t, s, ε, h, I, hε, hI, ⟨C⟩⟩ := exists_uniCover hY hodd hF hpar hne
   have hPY : P ≤ Y := hpar.1
   have hbig := C.exists_big_block hε hI hPY hna

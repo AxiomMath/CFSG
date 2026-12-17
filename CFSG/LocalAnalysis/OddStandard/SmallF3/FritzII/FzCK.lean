@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.FixedPointFreeThree
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzCDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRS3C
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem fzc_core42_of {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
   have hr3 : rho ^ 3 = 1 := by
     have h1 := pow_orderOf_eq_one rho
     rwa [hctx.ord_rho] at h1
-  have ht2 : t * t = 1 := S4A.t_mul_self hctx.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq hctx.hyp
   have htne : t ≠ 1 := S4A.t_ne_one hctx.hyp
   have hlN : lam ∈ normalizer (X : Set G) := by
     rw [mem_normalizer_iff]
@@ -49,7 +50,7 @@ theorem fzc_core42_of {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
       _ = 1 := by rw [ht2]; group
   have hpne : g * t * g⁻¹ ≠ 1 := fun h1 => htne (by simpa using h1)
   have hzz : ((x₁ * x₂) ^ 2) * ((x₁ * x₂) ^ 2) = 1 := (S4A.z_mul_self_ne_one hctx).1
-  rcases CFSG.ComponentClassification.M12Cover.CyclicKernel.mem_or_mul_mem_of_mem_sup_zpowers
+  rcases mem_or_mul_mem_of_mem_sup_zpowers
       hlN hlam2 hmem with hpX | hpl
   ·
     have hρN : rho ∈ normalizer (X : Set G) := by

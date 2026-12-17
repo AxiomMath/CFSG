@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J4Q.KOrbA
 public import Certificates.Kernel.J4Q.KOrbB
 public import Certificates.Kernel.J4Q.X0OrbOk
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -54,11 +55,11 @@ theorem kAt_dec {k : Nat} (hk : k < 15360) :
   unfold kAtK at h
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2, h3⟩, h4, ⟨h5, h6, h7⟩, h9⟩ := h
-  refine ⟨h1, h2, h3, fun g hg => ?_, ⟨lt_of_blt h5, lt_of_blt h6, Nat.eq_of_beq_eq_true h7⟩, h9⟩
+  refine ⟨h1, h2, h3, fun g hg => ?_, ⟨CFSG.lt_of_blt h5, CFSG.lt_of_blt h6, Nat.eq_of_beq_eq_true h7⟩, h9⟩
   have hg' := allR_spec h4 g hg
   simp only [orB_eq'', Bool.and_eq_true, Bool.or_eq_true] at hg'
   obtain ⟨⟨a1, a2⟩, a3⟩ := hg'
-  refine ⟨lt_of_blt a1, ?_, Nat.eq_of_beq_eq_true a3⟩
+  refine ⟨CFSG.lt_of_blt a1, ?_, Nat.eq_of_beq_eq_true a3⟩
   rcases a2 with a2 | a2
   · exact Or.inl (Nat.eq_of_beq_eq_true a2)
   · exact Or.inr (Nat.le_of_ble_eq_true a2)
@@ -80,10 +81,10 @@ theorem kOrb_ok : oOrbOK kStep 12 idRows kOrb 15360 = true ∧
     (SIGI := kSigI) hroot
     (fun k hk0 hk => by
       have h := (kAt_dec hk).1
-      rw [nbeq_false (Nat.pos_iff_ne_zero.1 hk0)] at h
+      rw [CFSG.KC.SlpM.chk_beq_false (Nat.pos_iff_ne_zero.1 hk0)] at h
       change andB _ _ = true at h
       simp only [andB_eq, Bool.and_eq_true] at h
-      exact ⟨lt_of_blt h.1, lt_of_blt h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩)
+      exact ⟨CFSG.lt_of_blt h.1, CFSG.lt_of_blt h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩)
     (fun k hk g hg => by
       have h := (kAt_dec hk).2.2.2.1 g hg
       exact ⟨h.1, h.2.2⟩)
@@ -91,13 +92,13 @@ theorem kOrb_ok : oOrbOK kStep 12 idRows kOrb 15360 = true ∧
     (fun k hk => (kAt_dec hk).2.2.2.2.1.2)
     (fun i hi => by
       have h := (kAt_dec (k := i) (by omega)).2.2.2.2.2
-      rw [nbeq_false (by omega : Nat.succ i ≠ 15360)] at h
-      exact lt_of_blt h)
+      rw [CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ i ≠ 15360)] at h
+      exact CFSG.lt_of_blt h)
     (fun k hk0 hk => by
       have h := (kAt_dec (k := k) (by omega)).2.1
-      rw [nbeq_false (Nat.pos_iff_ne_zero.1 hk0), nbeq_false (by omega : Nat.succ k ≠ 15360)] at h
+      rw [CFSG.KC.SlpM.chk_beq_false (Nat.pos_iff_ne_zero.1 hk0), CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ k ≠ 15360)] at h
       rw [kPL_split, kPL_split]
-      exact lt_of_blt h)
+      exact CFSG.lt_of_blt h)
     (fun k hk g hg => by
       have h := ((kAt_dec hk).2.2.2.1 g hg).2.1
       rcases h with h | h

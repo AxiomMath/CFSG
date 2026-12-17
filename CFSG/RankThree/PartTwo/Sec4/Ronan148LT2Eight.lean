@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEU6
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEO8Inner
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFOm8
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFF4
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +34,7 @@ theorem not_mem_commutator_centralizer_of_mulEquiv {S T : Type} [Group S] [Group
     s ∉ ⁅Subgroup.centralizer ({s} : Set S), Subgroup.centralizer ({s} : Set S)⁆ := by
   intro hs
   apply h
-  rw [← Ronan148S.map_centralizer_singleton_equiv φ s, ← Subgroup.map_commutator]
+  rw [← t1428_map_centralizer φ s, ← Subgroup.map_commutator]
   exact ⟨s, hs, rfl⟩
 
 theorem not_dvd_or_not_mem_commutator {G : Type} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
@@ -138,7 +140,7 @@ theorem card_theta_quot_dvd_three_mul {K : Type} [Group K] [Finite K] (hK : IsQu
     Nat.card (K ⧸ Subgroup.center K) ∣ Nat.card (K ⧸ aschbacherSolvableCore 3 K) ∧
       Nat.card (K ⧸ aschbacherSolvableCore 3 K) ∣ 3 * Nat.card (K ⧸ Subgroup.center K) := by
   have hθ : aschbacherSolvableCore 3 K ≤ Subgroup.center K :=
-    Sec4.aschbacherSolvableCore_le_center hK
+    Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hK
   have hcard : Nat.card (K ⧸ aschbacherSolvableCore 3 K) =
       Nat.card ((Subgroup.center K).map (QuotientGroup.mk' (aschbacherSolvableCore 3 K))) *
         Nat.card (K ⧸ Subgroup.center K) := by
@@ -190,7 +192,7 @@ theorem kT2_eight_SU6 : RowOf425 (projSU 6 2 1) := by
   refine noCC425_of_lie_at' hs hna ⟨_, hv⟩
     ⟨e.trans (Census.typeTwistedAGroupEquivProjSU 5 ⟨2, 1, Fact.out, Nat.one_pos⟩ hv).symm⟩
     fun s hs3 => Or.inl ⟨27590492160, 3100, ?_, by norm_num, by norm_num, ?_⟩
-  · rw [← RonanK429H.card_centralizer_mulEquiv φ s]
+  · rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s]
     exact (Subgroup.card_subgroup_dvd_card _).trans RonanK429E.U6.card_P6_dvd
   · have hlist : typeOrders425 27590492160 3100 = [1080, 7560, 1330560, 60480] := by
       decide +kernel
@@ -199,7 +201,7 @@ theorem kT2_eight_SU6 : RowOf425 (projSU 6 2 1) := by
     have h57 : ¬ (5 ∣ Nat.card (Subgroup.centralizer ({s} : Set S)) ∧
         7 ∣ Nat.card (Subgroup.centralizer ({s} : Set S))) := by
       rintro ⟨h5, h7⟩
-      rw [← RonanK429H.card_centralizer_mulEquiv φ s] at h5 h7
+      rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s] at h5 h7
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
       obtain ⟨g5, hg5⟩ := exists_prime_orderOf_dvd_card' 5 h5
@@ -245,12 +247,12 @@ theorem kT2_eight_Sp6 : RowOf425 (projSp 3 (GaloisField 2 1)) := by
     e.trans Item434SmallTwoIII.sp62Equiv
   refine noCC425_of_lie_at' hs hna _ ⟨e.trans eB.symm⟩
     fun s hs3 => Or.inl ⟨1451520, 114, ?_, by norm_num, by norm_num, ?_⟩
-  · rw [← RonanK429H.card_centralizer_mulEquiv φ s,
+  · rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s,
       ← CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.card_H6]
     exact Subgroup.card_subgroup_dvd_card _
   · obtain ⟨hx3, hx1⟩ := pow_three_and_ne_one φ hs3
     refine typeOrders_of_not_dvd (r := 7) (by decide +kernel) ?_
-    rw [← RonanK429H.card_centralizer_mulEquiv φ s]
+    rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s]
     exact RonanK429E.not_dvd_card_centralizer_of_sylow (by norm_num) RonanK429E.Sp6.orderOf_y0
       RonanK429E.Sp6.not_sq_seven_dvd RonanK429E.Sp6.eq_one_of_commute_y0 hx3 hx1
 
@@ -264,11 +266,11 @@ theorem kT2_eight_OmegaPlus : RowOf425 (projOmegaPlus 4 (GaloisField 2 1)) := by
   let φ : S ≃* RonanK429E.O8.OM := e.trans RonanK429E.O8.projEquiv
   refine noCC425_of_lie_at' hs hna _ ⟨e.trans eB.symm⟩
     fun s hs3 => Or.inl ⟨174182400, 559, ?_, by norm_num, by norm_num, ?_⟩
-  · rw [← RonanK429H.card_centralizer_mulEquiv φ s, ← RonanK429E.O8.card_OM]
+  · rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s, ← RonanK429E.O8.card_OM]
     exact Subgroup.card_subgroup_dvd_card _
   · obtain ⟨hx3, hx1⟩ := pow_three_and_ne_one φ hs3
     refine typeOrders_of_not_dvd (r := 7) (by decide +kernel) ?_
-    rw [← RonanK429H.card_centralizer_mulEquiv φ s]
+    rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s]
     exact RonanK429E.not_dvd_card_centralizer_of_sylow (by norm_num) RonanK429E.O8.orderOf_y0
       RonanK429E.O8.not_sq_seven_dvd RonanK429E.O8.eq_one_of_commute_y0 hx3 hx1
 
@@ -281,10 +283,10 @@ theorem kT2_eight_Sp8 : RowOf425 (projSp 4 (GaloisField 2 1)) := by
   rcases not_dvd_or_not_mem_commutator (by norm_num) RonanK429F.Sp8.orderOf_y0
       RonanK429F.Sp8.not_sq_seven_dvd sp8_not_mem_commutator hx3 hx1 with h7 | hc
   · refine Or.inl ⟨47377612800, 3620, ?_, by norm_num, by norm_num, ?_⟩
-    · rw [← RonanK429H.card_centralizer_mulEquiv φ s, ← RonanK429F.Sp8.card_H8]
+    · rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s, ← RonanK429F.Sp8.card_H8]
       exact Subgroup.card_subgroup_dvd_card _
     · refine typeOrders_of_not_dvd (r := 7) (by decide +kernel) ?_
-      rwa [← RonanK429H.card_centralizer_mulEquiv φ s]
+      rwa [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s]
   · exact Or.inr (not_mem_commutator_centralizer_of_mulEquiv φ hc)
 
 theorem kT2_eight_OmegaMinus : ∀ b c : GaloisField 2 1,
@@ -306,10 +308,10 @@ theorem kT2_eight_OmegaMinus : ∀ b c : GaloisField 2 1,
   rcases not_dvd_or_not_mem_commutator (by norm_num) RonanK429F.Om8.orderOf_y7
       (RonanK429F.Om8.not_sq_seven_dvd hbc) om8_not_mem_commutator hx3 hx1 with h7 | hc
   · refine Or.inl ⟨197406720, 583, ?_, by norm_num, by norm_num, ?_⟩
-    · rw [← RonanK429H.card_centralizer_mulEquiv φ s, ← RonanK429F.Om8.card_Om8 hbc]
+    · rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s, ← RonanK429F.Om8.card_Om8 hbc]
       exact Subgroup.card_subgroup_dvd_card _
     · refine typeOrders_of_not_dvd (r := 7) (by decide +kernel) ?_
-      rwa [← RonanK429H.card_centralizer_mulEquiv φ s]
+      rwa [← OddTranspositions.PartThree.card_centralizer_mulEquiv φ s]
   · exact Or.inr (not_mem_commutator_centralizer_of_mulEquiv φ hc)
 
 end Eight
@@ -332,7 +334,7 @@ theorem kT2_eight_F4 : RowOf425 (TauCeti.CFSGIndex.lie f4TwoIndex).Group := by
     CompShape.of_congr FamF42.isoInvariant_f42CompType e''
       (by rw [hcongr]; exact FamF42.compShape_conj_F4_two hF (e'' s) hx)
   have hcomp : CFSG.Open.IsComponentOf K (fixSubgroup (MulAut.conj s)) := by
-    rw [RonanK429F.F4.fixSubgroup_conj s]
+    rw [LocalAnalysis.GLTheoremA.u42_fix_conj s]
     exact ⟨hcc.le_centralizer,
       (CFSG.Open.IsSubnormal.iff_subgroupOf hcc.le_centralizer).2 hcc.isSubnormal,
       (Group.isPerfect_def (G := K)).1 hcc.isQuasisimple.1, hcc.isQuasisimple.2.1⟩

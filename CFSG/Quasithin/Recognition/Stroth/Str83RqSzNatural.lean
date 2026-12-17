@@ -26,7 +26,7 @@ theorem exists_mulEquiv_suzukiGroup_map_eq_suzukiU
   let e0 : oTwoQuot ↥H ≃* suzukiGroup a K :=
     (Classical.choice hSz).trans (suzukiGroupEquivSz a K hK).symm
   have hSylTop : IsSylowTwoOf (T.subgroupOf H) ⊤ :=
-    CFSG.Quasithin.H13.NQCat.A314D.isSylowTwoOf_top_subgroupOf hT
+    isSylowTwoOf_top_subgroupOf hT
   have hP0 : IsSylowTwoOf ((T.subgroupOf H).map (QuotientGroup.mk' (pCore 2 ↥H))) ⊤ :=
     CFSG.Quasithin.isSylowTwoOf_top_map_of_surjective hSylTop
       (QuotientGroup.mk' (pCore 2 ↥H)) (QuotientGroup.mk'_surjective _)
@@ -74,7 +74,7 @@ theorem exists_mem_of_mem_suzukiZ0
       apply e.injective
       rw [hqm, map_mul, hyz', hz2, map_one]
     have hmem : s * s ∈ pCore 2 ↥H := (QuotientGroup.eq_one_iff (s * s)).mp hsq
-    have hmemG : ((s * s : ↥H) : G) ∈ pCoreOf 2 H := (F1.mem_pCore_iff_coe (s * s)).mp hmem
+    have hmemG : ((s * s : ↥H) : G) ∈ pCoreOf 2 H := (A38c8.mem_pCore_iff_coe' (s * s)).mp hmem
     simpa using hmemG
   have hsmem : (s : G) ∈ C ⊔ pCoreOf 2 H := hC (s : G) hsT hs2
   have hsmem' : s ∈ (C ⊔ pCoreOf 2 H).subgroupOf H := Subgroup.mem_subgroupOf.mpr hsmem
@@ -87,7 +87,7 @@ theorem exists_mem_of_mem_suzukiZ0
       obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hx
       change QuotientGroup.mk q = 1
       rw [QuotientGroup.eq_one_iff]
-      exact (F1.mem_pCore_iff_coe q).mpr (Subgroup.mem_subgroupOf.mp hq)
+      exact (A38c8.mem_pCore_iff_coe' q).mpr (Subgroup.mem_subgroupOf.mp hq)
     rw [hbot, sup_bot_eq]
   have hπs : QuotientGroup.mk' (pCore 2 ↥H) s ∈
       (C.subgroupOf H).map (QuotientGroup.mk' (pCore 2 ↥H)) := by

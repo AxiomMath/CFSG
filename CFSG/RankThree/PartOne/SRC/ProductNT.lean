@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SRC.RankOneAux
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.RankThree.PartOne.SRC
 
 theorem pow_sub_pow_eq_mul (p i d : ℕ) : p ^ (i + d + 1) - p ^ i = p ^ i * (p ^ (d + 1) - 1) := by
   rw [Nat.mul_sub, mul_one, ← pow_add, add_assoc]
-
-theorem sq_sub_one_eq (x : ℕ) : x ^ 2 - 1 = (x + 1) * (x - 1) := by
-  rcases Nat.eq_zero_or_pos x with rfl | hx
-  · simp
-  · obtain ⟨y, rfl⟩ : ∃ y, x = y + 1 := ⟨x - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
-    have h1 : (y + 1) ^ 2 = y ^ 2 + 2 * y + 1 := by ring
-    have h2 : (y + 1 + 1) * y = y ^ 2 + 2 * y := by ring
-    omega
 
 theorem not_prime_dvd_card_GL {p r n : ℕ} [Fact p.Prime] (hr : r.Prime) (hrp : ¬ r ∣ p)
     (h1 : ¬ r ∣ p - 1) (h2 : ¬ r ∣ p ^ 2 - 1) (h3 : ¬ r ∣ p ^ 3 - 1) (hn : n ≤ 3) :
@@ -193,14 +185,14 @@ theorem bigAt_of_card {p e : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (he : 2 ≤ e) 
       · exact (Nat.coprime_primes hr Nat.prime_two).mpr hr2
       · rw [hSL]
         refine Dvd.dvd.mul_left ?_ _
-        rw [sq_sub_one_eq (p ^ 2)]
+        rw [lv_sq_sub_one (p ^ 2)]
         exact Dvd.dvd.mul_right hrd _
     · obtain ⟨r, hr, hr2, hrd, h1, h2, h3, h4⟩ := exists_big_prime_three hp hp2
       refine ⟨r, ?_, ?_, fun n hn => not_prime_dvd_card_GL hr h1 h2 h3 h4 hn⟩
       · exact (Nat.coprime_primes hr Nat.prime_two).mpr hr2
       · rw [hSL]
         refine Dvd.dvd.mul_left ?_ _
-        rw [sq_sub_one_eq (p ^ 3)]
+        rw [lv_sq_sub_one (p ^ 3)]
         exact Dvd.dvd.mul_right hrd _
 
 end CFSG.RankThree.PartOne.SRC

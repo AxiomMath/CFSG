@@ -63,6 +63,7 @@ public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -132,7 +133,7 @@ theorem exists_isSylowTwoOf_one_le_pRank_three_of_isAlt_five {Q : Type} [Group Q
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime hx3 hx1
   have hEel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 3) hx3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hx3
   exact CFSG.SectionRank.le_pRank (p := 3) (H := ⊤) (E := Subgroup.zpowers x)
     (by norm_num) le_top hEel (k := 1) (by simpa using hxcard)
 
@@ -141,7 +142,7 @@ theorem cIsChevOver_barInf_of_isAlt_five {M L : Subgroup G}
   have hL2 : IsL2 (Bar2 L) 2 := isL2_PSL2_two_of_isAlt_five hAlt
   obtain ⟨e⟩ := hAlt
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-    CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+    GorensteinWalter.center_eq_bot_of_mulEquiv e
       (alternatingGroup.center_eq_bot (by simp))
   obtain ⟨einf⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hZ
   have hLie : LieModel (BarInf L) .PSL 2 2 2 := hL2.of_mulEquiv einf.symm
@@ -164,7 +165,7 @@ theorem k_eq_two_of_conj_pair {D : Data G} {V₀ V : Subgroup G}
   have hZ : ¬ 3 ∣ Nat.card (Subgroup.center (Bar2 L)) := by
     obtain ⟨e⟩ := hAlt
     have hcenter : Subgroup.center (Bar2 L) = ⊥ :=
-      CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+      GorensteinWalter.center_eq_bot_of_mulEquiv e
         (alternatingGroup.center_eq_bot (by simp))
     rw [hcenter]
     have hbot : Nat.card (⊥ : Subgroup (Bar2 L)) = 1 := by simp

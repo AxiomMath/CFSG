@@ -27,6 +27,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Mult
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Glob
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Residual
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

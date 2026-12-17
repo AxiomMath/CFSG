@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KRoot
 import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofSL2
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -15,12 +17,10 @@ section SL2
 
 variable {F : Type} [Field F] [CharP F 2]
 
-private theorem two_eq_zero' : (2 : F) = 0 := CharTwo.two_eq_zero
-
 private def gt (ω t : F) : Matrix.SpecialLinearGroup (Fin 2) F :=
   ⟨!![1 + t * ω, t; t * ω ^ 2, 1 + t * ω], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (t * ω) * (two_eq_zero' (F := F))⟩
+    linear_combination (t * ω) * (GF2n.Smith81.seg_two (K := F))⟩
 
 private theorem gt_val (ω t : F) :
     ((gt ω t : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
@@ -29,7 +29,7 @@ private theorem gt_val (ω t : F) :
 private theorem gt_add (ω s t : F) : gt ω (s + t) = gt ω s * gt ω t := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, gt_val, gt_val, gt_val, Matrix.mul_fin_two]
-  have h2 := two_eq_zero' (F := F)
+  have h2 := GF2n.Smith81.seg_two (K := F)
   ext i j
   fin_cases i <;> fin_cases j
   · simp
@@ -49,7 +49,7 @@ private theorem gt_inj (ω : F) {s t : F} (h : gt ω s = gt ω t) : s = t := by
 private def sEl : Matrix.SpecialLinearGroup (Fin 2) F :=
   ⟨!![0, 1; 1, 1], by
     rw [Matrix.det_fin_two_of]
-    linear_combination (-1 : F) * (two_eq_zero' (F := F))⟩
+    linear_combination (-1 : F) * (GF2n.Smith81.seg_two (K := F))⟩
 
 private theorem sEl_val :
     ((sEl : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
@@ -57,7 +57,7 @@ private theorem sEl_val :
 
 private theorem sEl_pow_three : (sEl : Matrix.SpecialLinearGroup (Fin 2) F) ^ 3 = 1 := by
   apply Subtype.ext
-  have h2 := two_eq_zero' (F := F)
+  have h2 := GF2n.Smith81.seg_two (K := F)
   rw [pow_succ, pow_two, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     sEl_val, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_fin_two, Matrix.mul_fin_two]
   ext i j
@@ -73,7 +73,7 @@ private theorem sEl_ne_one : (sEl : Matrix.SpecialLinearGroup (Fin 2) F) ≠ 1 :
 private theorem sEl_conj_gt {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (t : F) :
     sEl * gt ω t * sEl⁻¹ = gt ω (ω ^ 2 * t) := by
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-  have h2 := two_eq_zero' (F := F)
+  have h2 := GF2n.Smith81.seg_two (K := F)
   rw [mul_inv_eq_iff_eq_mul]
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, sEl_val, gt_val,
@@ -93,7 +93,7 @@ theorem exists_four_sl2 [Finite F] {ω : F} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : 
     (ζ : Matrix.SpecialLinearGroup (Fin 2) F) (hζ3 : ζ ^ 3 = 1) (hζ1 : ζ ≠ 1) :
     ∃ W : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F), IsElemAbelian 2 W ∧ Nat.card W = 4 ∧
       (∀ w ∈ W, ζ * w * ζ⁻¹ ∈ W) ∧ ∃ w ∈ W, ζ * w * ζ⁻¹ ≠ w := by
-  have h2 := two_eq_zero' (F := F)
+  have h2 := GF2n.Smith81.seg_two (K := F)
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   have h3 : (3 : F) ≠ 0 := by
     intro h

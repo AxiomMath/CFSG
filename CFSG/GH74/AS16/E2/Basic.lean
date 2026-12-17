@@ -31,16 +31,6 @@ structure Cfg (G : Type) [Group G] [Finite G] (T : Sylow 2 G) (z : G) (L : Subgr
   shape : ∀ y : G, orderOf y = 2 → ∀ K : Subgroup G, IsCompCen y K → K0Shape ↥K
   uniq : ∀ y : G, orderOf y = 2 → ∀ K K' : Subgroup G, IsCompCen y K → IsCompCen y K' → K = K'
 
-theorem lieModel_of_shapeA5
-    {K : Type} [Group K] (h : ShapeA5 K) : LieModel K .PSL 2 5 1 := by
-  rcases h with h | h | h
-  · exact Or.inl ⟨by decide,
-      CFSG.LocalAnalysis.ComponentInitial.statedClassicalModel_psl_two_five_of_alternating_five K h⟩
-  · exact Or.inl ⟨by decide,
-      CFSG.LocalAnalysis.ComponentInitial.statedClassicalModel_psl_two_five_of_alternating_five K
-        (CFSG.LocalAnalysis.ComponentInitial.PSL2_four_alternating_five_model K h)⟩
-  · exact h
-
 variable {G : Type} [Group G] [Finite G] {T : Sylow 2 G} {z : G} {L : Subgroup G}
 
 theorem Cfg.isCentralInvolution (h : Cfg G T z L) : IsCentralInvolution z :=

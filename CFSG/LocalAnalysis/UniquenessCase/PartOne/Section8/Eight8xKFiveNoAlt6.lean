@@ -21,6 +21,13 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6TitsAut
 import CFSG.Quasithin.Vol2.Ch8Sec2L827F
 import CFSG.RankThree.PartTwo.Sec21.Hering214KGen
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzExcModels
 
 public section
 
@@ -71,7 +78,7 @@ private theorem not_isSection_alt6_of_stronglyEmbedded_psl2GF (p n : ℕ) [Fact 
     by_contra hne
     exact hH.1 (hco.2 H (lt_of_le_of_ne hNH hne))
   have hsol : Group.IsSolvable ↥H := hEq ▸ isSolvable_normalizer_sylow_psl2GF p n hp2 hn T
-  exact CFSG.Quasithin.H13.not_isSolvable_alt6_827 (hsec.isSolvable hsol)
+  exact not_isSolvable_alt_six (hsec.isSolvable hsol)
 
 private theorem noA6_psl2 {K : Type} [Group K] {n : ℕ} (h : LieModel K .PSL 2 5 n) (H : Subgroup K)
     (hH : IsStronglyPEmbedded 5 H) : ¬ IsSection (alternatingGroup (Fin 6)) ↥H := by
@@ -139,7 +146,7 @@ private theorem isSection_inf_of_solvable {Y : Type} [Group Y] {S K : Subgroup Y
     (hsol : Group.IsSolvable (↥S ⧸ (K.subgroupOf S)))
     (h : IsSection (alternatingGroup (Fin 6)) ↥S) :
     IsSection (alternatingGroup (Fin 6)) ↥((K ⊓ S).subgroupOf K) := by
-  have := CFSG.LargeExtraspecial.S45Q.isSimpleGroup_alternatingGroup_six
+  have := isSimpleGroup_alt6
   have : (K.subgroupOf S).Normal := Subgroup.normal_subgroupOf
   rcases h.dichotomy (K.subgroupOf S) with h1 | h2
   · have e1 : ↥(K.subgroupOf S) ≃* ↥(K ⊓ S) :=
@@ -148,7 +155,7 @@ private theorem isSection_inf_of_solvable {Y : Type} [Group Y] {S K : Subgroup Y
     have e2 : ↥((K ⊓ S).subgroupOf K) ≃* ↥(K ⊓ S) :=
       Subgroup.subgroupOfEquivOfLe (inf_le_left : K ⊓ S ≤ K)
     exact h1.of_equiv (e2.trans e1.symm)
-  · exact absurd (h2.isSolvable hsol) CFSG.Quasithin.H13.not_isSolvable_alt6_827
+  · exact absurd (h2.isSolvable hsol) not_isSolvable_alt_six
 
 open CFSG.Open in
 private theorem centralizer_eq_bot_of_genFittingFStar_le {Y : Type} [Group Y] [Finite Y]
@@ -220,28 +227,6 @@ private theorem inner_le_commutator {S : Type} [Group S] (hS : commutator S = �
   rw [_root_.commutator_def]
   exact Subgroup.commutator_mono le_top le_top h1
 
-private theorem conj_injective {S : Type} [Group S] (hZ : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro y
-  have hy := DFunLike.congr_fun (MonoidHom.mem_ker.mp hx) y
-  simp only [MulAut.conj_apply, MulAut.one_apply] at hy
-  calc y * x = x * y * x⁻¹ * x := by rw [hy]
-    _ = x * y := by group
-
-private theorem eq_one_of_commute_conj {S : Type} [Group S] (hZ : center S = ⊥) {α : MulAut S}
-    (h : ∀ s : S, α * MulAut.conj s = MulAut.conj s * α) : α = 1 := by
-  ext s
-  rw [MulAut.one_apply]
-  have h2 : MulAut.conj (α s) = MulAut.conj s := by
-    have h3 : MulAut.conj (α s) = α * MulAut.conj s * α⁻¹ := by
-      ext y
-      simp [MulAut.conj_apply, MulAut.mul_apply]
-    rw [h3, h s, mul_inv_cancel_right]
-  exact conj_injective hZ h2
-
 private theorem comm_of_card_dvd_prime {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
     (h : Nat.card G ∣ p) (a b : G) : a * b = b * a := by
   have hne : Nat.card G ≠ 0 := fun h0 => hp.ne_zero (Nat.eq_zero_of_zero_dvd (h0 ▸ h))
@@ -286,7 +271,7 @@ private theorem not_three_dvd_card_of_isAutSz
     · intro hy
       exact ⟨e ⟨y, hy⟩, by simp [ψ]⟩
   let φ : S →* Y := ψ.comp MulAut.conj
-  have hφ : Function.Injective φ := hψ.comp (conj_injective hZ)
+  have hφ : Function.Injective φ := hψ.comp (conj_inj_of_center_bot hZ)
   have hK : ⁅N, N⁆ = φ.range := by
     rw [← hNψ, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def, hcomm,
       MonoidHom.range_comp]
@@ -300,7 +285,7 @@ private theorem not_three_dvd_card_of_isAutSz
     rw [Subgroup.mem_bot]
     have hy : y = ψ (e ⟨y, hyN⟩) := by simp [ψ]
     have hα : e ⟨y, hyN⟩ = 1 := by
-      apply eq_one_of_commute_conj hZ
+      apply eq_one_of_forall_commute_conj hZ
       intro s
       apply hψ
       have hmem : φ s ∈ (⁅N, N⁆ : Subgroup Y) := hK ▸ ⟨s, rfl⟩
@@ -370,8 +355,6 @@ private theorem isSolvable_quotient_of_centralizer_eq_bot {Y : Type} [Group Y] {
 
 end
 
-private instance : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-
 section
 
 open Equiv
@@ -394,22 +377,10 @@ private theorem card_alt (α : Type) [Fintype α] [DecidableEq α] [Nontrivial �
     2 * Nat.card (alternatingGroup α) = (Nat.card α).factorial := by
   rw [two_mul_nat_card_alternatingGroup, Nat.card_perm]
 
-private theorem card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := card_alt (Fin 5)
-  rw [Nat.card_eq_fintype_card (α := Fin 5), Fintype.card_fin] at h
-  have : (5 : ℕ).factorial = 120 := rfl
-  omega
-
 private theorem card_A10 : Nat.card (alternatingGroup (Fin 5 ⊕ Fin 5)) = 1814400 := by
   have h := card_alt (Fin 5 ⊕ Fin 5)
   rw [Nat.card_eq_fintype_card (α := Fin 5 ⊕ Fin 5), Fintype.card_sum, Fintype.card_fin] at h
   have : (5 + 5 : ℕ).factorial = 3628800 := rfl
-  omega
-
-private theorem card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := card_alt (Fin 6)
-  rw [Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin] at h
-  have : (6 : ℕ).factorial = 720 := rfl
   omega
 
 private def ι : A5 × A5 →* A10 where
@@ -456,28 +427,6 @@ private theorem x₀_mem : x₀ ∈ P₀ := ⟨(c5, 1), ⟨mem_zpowers c5, one_m
 
 private theorem y₀_mem : y₀ ∈ P₀ := ⟨(1, c5), ⟨one_mem _, mem_zpowers c5⟩, rfl⟩
 
-private theorem mem_normalizer_zpowers_of_commute {G : Type} [Group G] {g z : G} (h : g * z = z * g) :
-    g ∈ normalizer (zpowers z : Set G) := by
-  have hc : Commute g z := h
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-    rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-    exact zpow_mem (mem_zpowers z) k
-  · intro hw
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hw
-    have : w = z ^ k := by
-      calc w = g⁻¹ * (g * w * g⁻¹) * g := by group
-        _ = g⁻¹ * (z ^ k * g) := by rw [← hk, mul_assoc]
-        _ = z ^ k := by rw [← (hc.zpow_right k).eq, inv_mul_cancel_left]
-    rw [this]
-    exact zpow_mem (mem_zpowers z) k
-
-private theorem ne_bot_zpowers {G : Type} [Group G] {z : G} (h : z ≠ 1) : zpowers z ≠ ⊥ := by
-  rwa [Ne, Subgroup.zpowers_eq_bot]
-
 private theorem x₀_ne : x₀ ≠ 1 := fun h =>
   c5_ne (congrArg Prod.fst (ι_injective (h.trans (map_one ι).symm)))
 
@@ -494,14 +443,14 @@ private theorem noA6_of_le {H : Subgroup A10} (hH : IsStronglyPEmbedded 5 H) (hP
     rintro _ ⟨⟨a, b⟩, rfl⟩
     have hab : ((a, b) : A5 × A5) = (a, 1) * (1, b) := by simp
     rw [hab, map_mul]
-    refine mul_mem (hNy (mem_normalizer_zpowers_of_commute ?_))
-      (hNx (mem_normalizer_zpowers_of_commute ?_))
+    refine mul_mem (hNy (CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_))
+      (hNx (CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_))
     · rw [y₀, ← map_mul, ← map_mul]
       congr 1
     · rw [x₀, ← map_mul, ← map_mul]
       congr 1
   have hcardE : Nat.card ι.range = 3600 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective ι_injective).toEquiv, Nat.card_prod, card_A5]
+    rw [← Nat.card_congr (MonoidHom.ofInjective ι_injective).toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have hidx := hH.index_modEq_card isPGroup_P₀ hP
   rw [card_P₀] at hidx
   have hne : H.index ≠ 1 := fun h1 => hH.1 (Subgroup.index_eq_one.mp h1)
@@ -536,7 +485,7 @@ private theorem noA6_of_le {H : Subgroup A10} (hH : IsStronglyPEmbedded 5 H) (hP
       congrArg (fun σ : Perm (↥H ⧸ E) => σ (QuotientGroup.mk 1)) (MonoidHom.mem_ker.mp hh)
     rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.eq, mul_one, inv_mem_iff] at h1
     exact h1
-  have := CFSG.LargeExtraspecial.S45Q.isSimpleGroup_alternatingGroup_six
+  have := isSimpleGroup_alt6
   intro hS
   rcases hS.dichotomy ρ.ker with h1 | h2
   ·
@@ -546,15 +495,15 @@ private theorem noA6_of_le {H : Subgroup A10} (hH : IsStronglyPEmbedded 5 H) (hP
     have hsurj : Function.Surjective (MonoidHom.fst A5 A5) := Prod.fst_surjective
     rcases h3.dichotomy (MonoidHom.fst A5 A5).ker with h4 | h4
     · have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (MonoidHom.fst A5 A5).ker
-      rw [Nat.card_prod, card_A5, Nat.card_congr
-        (QuotientGroup.quotientKerEquivOfSurjective _ hsurj).toEquiv, card_A5] at hc
+      rw [Nat.card_prod, card_alternatingGroup_fin_five, Nat.card_congr
+        (QuotientGroup.quotientKerEquivOfSurjective _ hsurj).toEquiv, card_alternatingGroup_fin_five] at hc
       have := h4.card_dvd
-      rw [card_A6] at this
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
       have := Nat.le_of_dvd (by omega) this
       omega
     · have := h4.card_dvd
-      rw [card_A6, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hsurj).toEquiv,
-        card_A5] at this
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hsurj).toEquiv,
+        card_alternatingGroup_fin_five] at this
       exact absurd this (by norm_num)
   ·
     have hle : Nat.card (↥H ⧸ ρ.ker) ≤ 24 := by
@@ -562,7 +511,7 @@ private theorem noA6_of_le {H : Subgroup A10} (hH : IsStronglyPEmbedded 5 H) (hP
       calc Nat.card ρ.range ≤ Nat.card (Perm (↥H ⧸ E)) := Subgroup.card_le_card_group _
         _ = 24 := by rw [Nat.card_perm, hEidx]; rfl
     have := h2.card_dvd
-    rw [card_A6] at this
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     have := Nat.le_of_dvd (Nat.card_pos) this
     omega
 
@@ -648,12 +597,12 @@ private theorem noA6_of_card_sylow {K : Type} [Group K] [Finite K]
     have := h1.trans h2.symm
     exact (Nat.eq_of_mul_eq_mul_left (by omega) this).ge
   subst hHN
-  have := CFSG.LargeExtraspecial.S45Q.isSimpleGroup_alternatingGroup_six
+  have := isSimpleGroup_alt6
   have : ((T : Subgroup K).subgroupOf N).Normal := Subgroup.normal_in_normalizer
   rcases hS.dichotomy ((T : Subgroup K).subgroupOf N) with h1 | h2
   ·
     have hd := h1.card_dvd
-    rw [card_A6] at hd
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd
     have hp : IsPGroup 5 ((T : Subgroup K).subgroupOf N) :=
       hTp.comap_of_injective N.subtype Subtype.val_injective
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hp
@@ -662,7 +611,7 @@ private theorem noA6_of_card_sylow {K : Type} [Group K] [Finite K]
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_two h2) (by norm_num)
   ·
     have hd := h2.card_dvd
-    rw [card_A6] at hd
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd
     have hrel : ((T : Subgroup K).subgroupOf N).index ∣ (T : Subgroup K).index :=
       Subgroup.relIndex_dvd_index_of_le Subgroup.le_normalizer
     have h5 : 5 ∣ (T : Subgroup K).index :=
@@ -695,12 +644,12 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 private theorem not_isSection_normalizer {K : Type} [Group K] [Finite K] (T : Sylow 5 K) :
     ¬ IsSection (alternatingGroup (Fin 6)) ↥(normalizer ((T : Subgroup K) : Set K)) := by
   intro hS
-  have := CFSG.LargeExtraspecial.S45Q.isSimpleGroup_alternatingGroup_six
+  have := isSimpleGroup_alt6
   let N := normalizer ((T : Subgroup K) : Set K)
   have : ((T : Subgroup K).subgroupOf N).Normal := Subgroup.normal_in_normalizer
   rcases hS.dichotomy ((T : Subgroup K).subgroupOf N) with h1 | h2
   · have hd := h1.card_dvd
-    rw [card_A6] at hd
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd
     have hp : IsPGroup 5 ((T : Subgroup K).subgroupOf N) :=
       T.isPGroup.comap_of_injective N.subtype Subtype.val_injective
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hp
@@ -708,7 +657,7 @@ private theorem not_isSection_normalizer {K : Type} [Group K] [Finite K] (T : Sy
     have h2 : 2 ∣ 5 ^ k := (by norm_num : 2 ∣ 360).trans hd
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_two h2) (by norm_num)
   · have hd := h2.card_dvd
-    rw [card_A6] at hd
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd
     have hrel : ((T : Subgroup K).subgroupOf N).index ∣ (T : Subgroup K).index :=
       Subgroup.relIndex_dvd_index_of_le Subgroup.le_normalizer
     exact T.not_dvd_index (((by norm_num : 5 ∣ 360).trans hd).trans hrel)
@@ -737,7 +686,7 @@ private theorem noA6_tits
 private theorem noA6_mcl
     {K : Type} [Group K] (h : IsSpor K .McL) : NoA6InStronglyFiveEmbedded K := by
   obtain ⟨e⟩ := h
-  have hcard := CFSG.EvenSporadicStandard.McLStd.card_eq_of_isSporadic_mcl ⟨e⟩
+  have hcard := EvenSporadicStandard.HSStd.Zassenhaus.Outer.card_of_mcl ⟨e⟩
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨eC⟩ := CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
   exact noA6_of_normalizerMaximal (mcl_maximal K ⟨rfl, ⟨e.trans eC⟩⟩)
@@ -754,18 +703,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsSpor IsAlt)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (IsAutSz)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence center_map_equiv)
 
-private theorem center_eq_bot_of_noncomm {G : Type} [Group G] [IsSimpleGroup G] {a b : G}
-    (hab : a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
-
-private theorem center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : center H = ⊥) : center G = ⊥ := by
-  have := center_map_equiv e
-  rw [h] at this
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp this
-
 private theorem isSolvable_of_two_group {G : Type} [Group G] [Finite G]
     (h : ∀ p : ℕ, p.Prime → p ∣ Nat.card G → p = 2) : Group.IsSolvable G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -780,11 +717,11 @@ private theorem center_eq_bot_of_isAutSz {X : Type} [Group X] (h : IsAutSz X 5) 
   have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hS'
   obtain ⟨a, b, hab⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_twistedB2 hS'
   have hZ := center_eq_bot_of_noncomm hab
-  refine center_eq_bot_of_mulEquiv e ?_
+  refine center_bot_of_mulEquiv e ?_
   rw [eq_bot_iff]
   intro α hα
   rw [Subgroup.mem_bot]
-  exact eq_one_of_commute_conj hZ fun s =>
+  exact eq_one_of_forall_commute_conj hZ fun s =>
     (Subgroup.mem_center_iff.mp hα (MulAut.conj s)).symm
 
 private theorem not_isSection_of_socle {Y : Type} [Group Y] [Finite Y] {N S : Subgroup Y}
@@ -798,13 +735,13 @@ private theorem not_isSection_of_socle {Y : Type} [Group Y] [Finite Y] {N S : Su
   have h' := isSection_inf_of_solvable hNn (isSolvable_quotient_subgroupOf hsol) h
   have h5 : 5 ∣ Nat.card N := by
     have hd := h'.card_dvd
-    rw [card_A6] at hd
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd
     exact ((by norm_num : 5 ∣ 360).trans hd).trans (Subgroup.card_subgroup_dvd_card _)
   exact not_isSection_alt6_of_normal hS hNn h5 hsol hA h
 
 private theorem good_psl2 {K : Type} [Group K] {n : ℕ} (h : LieModel K .PSL 2 5 n) :
     center K = ⊥ ∧ Group.IsSolvable (Outer K) ∧ NoA6InStronglyFiveEmbedded K := by
-  have := CFSG.ComponentClassification.HarrisLit.isSimpleGroup_of_lieModel_psl2 h
+  have := Blueprint.LieModel.isSimpleGroup_psl_two h
   obtain ⟨a, b, hab⟩ := CFSG.ComponentClassification.HarrisLit.nonabelian_of_lieModel_psl2 h
   exact ⟨center_eq_bot_of_noncomm hab,
     CFSG.ComponentClassification.CatalogueSchreierAssembly.classical_model_outer_solvable
@@ -846,7 +783,7 @@ private theorem good_mcl
   have hZ : center CFSG.Blueprint.NativeSporadic.McL = ⊥ :=
     CFSG.RankThree.PartTwo.Sec21.Hering214.center_eq_bot_of_simple_of_not_prime
       CFSG.Sporadic.McL.isSimpleGroup_McL (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
-  refine ⟨center_eq_bot_of_mulEquiv e hZ, ?_, noA6_mcl ⟨e⟩⟩
+  refine ⟨center_bot_of_mulEquiv e hZ, ?_, noA6_mcl ⟨e⟩⟩
   have h2 : Nat.card (Outer K) = 2 :=
     (Nat.card_congr (equivalence e).toEquiv).trans CFSG.Sporadic.Recognition.McLAS.card_outer_mcl
   have : Finite (Outer K) := Nat.finite_of_card_ne_zero (by omega)
@@ -857,7 +794,7 @@ private theorem good_mcl
 private theorem good_alt10 {K : Type} [Group K] (h : IsAlt K 10) :
     center K = ⊥ ∧ Group.IsSolvable (Outer K) ∧ NoA6InStronglyFiveEmbedded K := by
   obtain ⟨e⟩ := h
-  refine ⟨center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot
+  refine ⟨center_bot_of_mulEquiv e (alternatingGroup.center_eq_bot
     (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)), ?_, noA6_alt10 ⟨e⟩⟩
   have h4 : Nat.card (Outer K) ∣ 4 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
@@ -882,7 +819,7 @@ theorem fiveEmbeddedNoAlt6 :
     have hC := centralizer_eq_bot_of_genFittingFStar_le hF (center_eq_bot_of_isAutSz h)
     apply not_three_dvd_card_of_isAutSz hNn hC h
     have hd := hsec.card_dvd
-    rw [card_A6] at hd
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd
     exact ((by norm_num : 3 ∣ 360).trans hd).trans (Subgroup.card_subgroup_dvd_card S)
   · exact key (good_tits h)
   · exact key (good_mcl h)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.BalADiag
 public import CFSG.GH74.GLS.Bg.Pu5.ZStructBasic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +58,7 @@ theorem pRank_img {C K : Subgroup G} (hK : IsPCompIn 2 C K) :
     pRank 2 ↥((K.subgroupOf C).map (TwoThin.barMk ↥C)) = pRank 2 ↥K := by
   have hKC := hK.1
   have hsub : (K.subgroupOf C).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hK).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hK).2.1
       Subgroup.IsSubnormal.top
   obtain ⟨e⟩ := TwoThin.hat_equiv_map hsub
   rw [← pRank_eq_of_mulEquiv' e, pRank_hat, pRank_eq_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKC)]
@@ -64,7 +67,7 @@ theorem card_center_img {C K : Subgroup G} (hK : IsPCompIn 2 C K) (hr : pRank 2 
     Nat.card (Subgroup.center ↥((K.subgroupOf C).map (TwoThin.barMk ↥C))) = 2 := by
   have hKC := hK.1
   have hsub : (K.subgroupOf C).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hK).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hK).2.1
       Subgroup.IsSubnormal.top
   have hO : CFSG.oddCore ↥(K.subgroupOf C) = CFSG.pPrimeCore 2 ↥(K.subgroupOf C) :=
     (CFSG.oddCore_eq_piCore _).trans (CFSG.pPrimeCore_eq_piCore _ 2).symm
@@ -82,21 +85,12 @@ theorem card_center_img {C K : Subgroup G} (hK : IsPCompIn 2 C K) (hr : pRank 2 
   rw [natCard_center_congr e3]
   exact h2
 
-theorem pPrimeCoreOf_le_of_isPCompIn' {X M : Subgroup G} (hM : IsPCompIn 2 X M) :
-    pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 X := by
-  have hsub : (M.subgroupOf X).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hM).2.1
-      Subgroup.IsSubnormal.top
-  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hsub
-  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hM.1]
-  exact Subgroup.map_mono h1
-
 theorem barMk_comm_of_mem_cSec {C K : Subgroup G} (hK : IsPCompIn 2 C K) {z k : G} (hzK : z ∈ K)
     (hz : z ∈ cSec K) (hkK : k ∈ K) :
     TwoThin.barMk ↥C ⟨k, hK.1 hkK⟩ * TwoThin.barMk ↥C ⟨z, hK.1 hzK⟩ =
       TwoThin.barMk ↥C ⟨z, hK.1 hzK⟩ * TwoThin.barMk ↥C ⟨k, hK.1 hkK⟩ := by
   have h1 : ⁅k, z⁆ ∈ pPrimeCoreOf 2 K := hz.2.2 k hkK
-  have h2 : ⁅k, z⁆ ∈ pPrimeCoreOf 2 C := pPrimeCoreOf_le_of_isPCompIn' hK h1
+  have h2 : ⁅k, z⁆ ∈ pPrimeCoreOf 2 C := Th2.Bal.pPrimeCoreOf_le_of_pCompIn hK h1
   have h3 : TwoThin.barMk ↥C ⁅(⟨k, hK.1 hkK⟩ : ↥C), ⟨z, hK.1 hzK⟩⁆ = 1 :=
     (barMk_eq_one_iff' _).2 h2
   rw [map_commutatorElement] at h3
@@ -132,7 +126,7 @@ theorem swapDiag_injective_of {C K : Subgroup G} (hK : IsPCompIn 2 C K) (hr : pR
     intro h
     have h1 : TwoThin.barMk ↥C ⟨z, hzC⟩ = 1 := congrArg Subtype.val h
     have h2 : z ∈ pPrimeCoreOf 2 C := (barMk_eq_one_iff' _).1 h1
-    have h3 := odd_orderOf_of_mem_pPrimeCoreOf h2
+    have h3 := LU.Local.odd_orderOf_pPrimeCoreOf h2
     rw [hz2] at h3
     exact absurd h3 (by decide)
   have hxe := eq_of_mem_center_of_card_two hcard hxc hec hx1 he1
@@ -156,11 +150,11 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.GH74.GL
 
 theorem balSwap_of (hBL : BLS) (hDL : DiagLayerS) (h44 : II4_44) : BalSwapS := by
   intro G _ _ hG a b ha hb hab K₁ K₂ hK₁ hK₂ hne hcm T hT hbT z₁ z₂ hz₁ hz₂ hz₁2 hz₂2 hz12 L hL
-  have hbb : b * b = 1 := mul_self_eq_one_of_orderOf_eq_two hb
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two hb
   have hinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hab' : a * b = b * a := comm_of_mem_centralizer hab
-  have hKC₁ := rr_pcomp hK₁
-  have hKC₂ := rr_pcomp hK₂
+  have hKC₁ := IVK.Lifted.rigid_isPCompIn hK₁
+  have hKC₂ := IVK.Lifted.rigid_isPCompIn hK₂
   have hbK₁ : b ∉ normalizer (K₁ : Set G) := by
     intro hbn
     apply hne
@@ -176,7 +170,7 @@ theorem balSwap_of (hBL : BLS) (hDL : DiagLayerS) (h44 : II4_44) : BalSwapS := b
     have hwK : b * z₁ * b⁻¹ ∈ K₂ := by
       have := conj_mem_cmap' hz₁K b
       rwa [hcm] at this
-    have hw2 : orderOf (b * z₁ * b⁻¹) = 2 := by rw [orderOf_conj_eq', hz₁2]
+    have hw2 : orderOf (b * z₁ * b⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hz₁2]
     have hS2 : IsPGroup 2 ↥(T ⊓ K₂) := hT.isPGroup.to_inf_left
     have hQ := h44 G hG a ha K₂ hKC₂ hK₂.2
     refine eq_of_hatMk_eq (K := K₂) (S := T ⊓ K₂) inf_le_right hS2 ⟨hwT, hwK⟩ ⟨hz₂T, hz₂K⟩ ?_
@@ -184,8 +178,8 @@ theorem balSwap_of (hBL : BLS) (hDL : DiagLayerS) (h44 : II4_44) : BalSwapS := b
       ((orderOf_hatMk inf_le_right hS2 ⟨hwT, hwK⟩).trans hw2)
       ((orderOf_hatMk inf_le_right hS2 ⟨hz₂T, hz₂K⟩).trans hz₂2)
   have hcomm : z₁ * z₂ = z₂ * z₁ := rr_sylow_comm hK₁ hK₂ hne hT z₁ hz₁ z₂ hz₂
-  have hz₁sq : z₁ * z₁ = 1 := mul_self_eq_one_of_orderOf_eq_two hz₁2
-  have hz₂sq : z₂ * z₂ = 1 := mul_self_eq_one_of_orderOf_eq_two hz₂2
+  have hz₁sq : z₁ * z₁ = 1 := mul_self_of_orderOf_eq_two hz₁2
+  have hz₂sq : z₂ * z₂ = 1 := mul_self_of_orderOf_eq_two hz₂2
   have hysq : (z₁ * z₂) * (z₁ * z₂) = 1 := by
     calc z₁ * z₂ * (z₁ * z₂) = z₁ * (z₂ * z₁) * z₂ := by group
       _ = z₁ * (z₁ * z₂) * z₂ := by rw [← hcomm]

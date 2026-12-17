@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5E6Nodes
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5F4Defs
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC6Defs
 public import Certificates.Certificate13657
-public import Certificates.Certificate830101
 import CFSG.LocalAnalysis.StandardType.GGE6InnerDiagBoundThreeProof
 import CFSG.LocalAnalysis.StandardType.GGE7TwoRootAsProof
 import CFSG.LocalAnalysis.StandardType.GGE8TwoRootAsProof
@@ -47,6 +46,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6EltSmallFive
 import CFSG.LocalAnalysis.StandardType.GGTwE6OuterRankFourHolds
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5E6D4
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5Final
+public import Certificates.Data.TwE6WKMatrix
 
 public section
 

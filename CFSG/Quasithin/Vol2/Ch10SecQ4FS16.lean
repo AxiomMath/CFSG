@@ -16,24 +16,10 @@ theorem mem_normalizer_conjugate {X : Subgroup G} {g y : G}
     y ∈ Subgroup.normalizer (CFSG.conjugate X g : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [SecA.mem_conjugate_iff, SecA.mem_conjugate_iff,
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
     Subgroup.mem_normalizer_iff.mp h (g * x * g⁻¹)]
   have e : g * y * g⁻¹ * (g * x * g⁻¹) * (g * y * g⁻¹)⁻¹ = g * (y * x * y⁻¹) * g⁻¹ := by group
   rw [e]
-
-theorem conjugate_ne_bot {X : Subgroup G} (hX : X ≠ ⊥) (g : G) : CFSG.conjugate X g ≠ ⊥ := by
-  obtain ⟨⟨x, hx⟩, hx1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hX
-  have hx1 : x ≠ 1 := fun h => hx1' (Subtype.ext h)
-  intro hb
-  have h1 : g⁻¹ * x * g ∈ CFSG.conjugate X g := SecA.conj_mem_conjugate g hx
-  rw [hb, Subgroup.mem_bot] at h1
-  apply hx1
-  calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    _ = 1 := by rw [h1]; group
-
-theorem T1_le_normalizer_fsuUL (T L I : Subgroup G) :
-    Ch10.T1 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-  SecA.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I)) inf_le_right
 
 variable [Finite G]
 
@@ -68,9 +54,9 @@ theorem fsuUL_le_T1 : fsuUL T L I ≤ Ch10.T1 T L := by
 theorem R_le_T1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) :
     CFSG.conjugate (fsuUL T L I ⊓ K) t ≤ Ch10.T1 T L := by
   intro x hx
-  have h1 : t * x * t⁻¹ ∈ Ch10.T1 T L := D.fsuUL_le_T1 (SecA.mem_conjugate_iff.mp hx).1
+  have h1 : t * x * t⁻¹ ∈ Ch10.T1 T L := D.fsuUL_le_T1 (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx).1
   have h2 := (Subgroup.mem_normalizer_iff.mp
-    (SecE.le_normalizer_T1 h37 h38 D.hyp (T.inv_mem D.ht))
+    (SecB.T1_normal h37 h38 D.hyp (T.inv_mem D.ht))
     (t * x * t⁻¹)).mp h1
   have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
   rwa [e] at h2
@@ -79,16 +65,16 @@ theorem T1_le_normalizer_R (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
     Ch10.T1 T L ≤ Subgroup.normalizer (CFSG.conjugate (fsuUL T L I ⊓ K) t : Set G) := by
   intro y hy
   have hy' : t * y * t⁻¹ ∈ Ch10.T1 T L :=
-    (Subgroup.mem_normalizer_iff.mp (SecE.le_normalizer_T1 h37 h38 D.hyp D.ht) y).mp hy
+    (Subgroup.mem_normalizer_iff.mp (SecB.T1_normal h37 h38 D.hyp D.ht) y).mp hy
   exact mem_normalizer_conjugate (Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨T1_le_normalizer_fsuUL T L I hy', D.hT1K hy'⟩)
+    ⟨SecC.T1_le_normalizer_fsuUL T L I hy', D.hT1K hy'⟩)
 
 theorem L_le_centralizer_R (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) :
     L ≤ Subgroup.centralizer (CFSG.conjugate (fsuUL T L I ⊓ K) t : Set G) := by
   rw [Subgroup.le_centralizer_iff]
   intro x hx
   refine SecA.conjugate_fsuUL_le_centralizer h37 h38 D.hyp D.ht D.htn ?_
-  rw [SecA.mem_conjugate_iff] at hx ⊢
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx ⊢
   exact hx.1
 
 theorem q2_mem_normalizer_R :
@@ -125,7 +111,7 @@ theorem exists_moved : ∃ w ∈ CFSG.conjugate (fsuUL T L I ⊓ K) t,
     rw [← pow_two]
     exact (SecA.isElemAbelian_fsuVM D.hyp).2 _ (hVV huV)
   refine ⟨t⁻¹ * (q * v * q⁻¹ * v⁻¹) * t, ?_, fun h => hvq' ?_⟩
-  · rw [SecA.mem_conjugate_iff]
+  · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : t * (t⁻¹ * (q * v * q⁻¹ * v⁻¹) * t) * t⁻¹ = q * v * q⁻¹ * v⁻¹ := by group
     rw [e]
     exact ⟨huV, huK⟩
@@ -154,7 +140,7 @@ theorem isSylowTwoOf_of_le_normalizer
     IsSylowTwoOf (Ch10.T1 T L) X := by
   by_contra hns
   obtain ⟨m, hmN, hTm⟩ := exists_conj_of_not_isSylowTwoOf D.hyp.fsu.sylow inf_le_left
-    (SecA.index_T1 h37 h38 D.hyp) (SecE.le_normalizer_T1 h37 h38 D.hyp) hT1X hns
+    (SecA.index_T1 h37 h38 D.hyp) (SecB.T1_normal h37 h38 D.hyp) hT1X hns
   have hmM : m ∈ fsuM T L :=
     SecE.normalizer_T1_le h311 h331 h37 h38 hshape D.hyp (Or.inr D.two) hmN
   have hTR' : T ≤ Subgroup.normalizer
@@ -163,9 +149,9 @@ theorem isSylowTwoOf_of_le_normalizer
   have hR'V : ∀ y ∈ CFSG.conjugate (CFSG.conjugate (fsuUL T L I ⊓ K) t) m⁻¹,
       y ∈ fsuUL T L I ∨ y ∈ CFSG.conjugate (fsuUL T L I) t := by
     intro y hy
-    have h1 := (SecA.mem_conjugate_iff.mp (SecA.mem_conjugate_iff.mp hy)).1
+    have h1 := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)).1
     have hmem : y ∈ CFSG.conjugate (fsuUL T L I) (t * m⁻¹) := by
-      rw [SecA.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : t * m⁻¹ * y * (t * m⁻¹)⁻¹ = t * (m⁻¹ * y * m⁻¹⁻¹) * t⁻¹ := by group
       rw [e]
       exact h1
@@ -178,12 +164,12 @@ theorem isSylowTwoOf_of_le_normalizer
     intro y hy
     rcases hR'V y hy with h | h
     · exact (D.fsuUL_le_T1 h).1
-    · have h1 := (D.fsuUL_le_T1 (SecA.mem_conjugate_iff.mp h)).1
+    · have h1 := (D.fsuUL_le_T1 (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp h)).1
       have e : y = t⁻¹ * (t * y * t⁻¹) * t := by group
       rw [e]
       exact T.mul_mem (T.mul_mem (T.inv_mem D.ht) h1) D.ht
   obtain ⟨z, hzR', hz1, hzc⟩ := exists_ne_one_mem_center_of_normalized D.hyp.fsu.sylow.1 hR'T
-    (conjugate_ne_bot D.R_ne_bot m⁻¹) hTR'
+    (RankThree.PartTwo.Sec14.conjugate_ne_bot_of_ne_bot D.R_ne_bot m⁻¹) hTR'
   have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzc y hy)
   exact hz1 (eq_one_of_le_centralizer h37 h38 D.hyp D.two D.ht D.htn (hR'V z hzR') hTc)

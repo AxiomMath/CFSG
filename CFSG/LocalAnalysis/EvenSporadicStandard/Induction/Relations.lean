@@ -48,3 +48,54 @@ theorem InL.isQuasisimple {K : Subgroup H} (h : InL K) : CFSG.IsQuasisimple ↥K
   exact ht.isQuasisimple
 
 end CFSG.EvenSporadicStandard.Induction
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.ThmU
+open Subgroup
+open CFSG.EvenSporadicStandard.Solomon78
+open CFSG.EvenSporadicStandard.Induction
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem layerIn_le_normalizer [Finite G] {L X : Subgroup G} (h : IsCompIn L X) :
+    layerIn X ≤ normalizer (L : Set G) := by
+  refine sSup_le fun K hK => ?_
+  by_cases hKL : K = L
+  · rw [hKL]
+    exact Subgroup.le_normalizer
+  · intro x hx
+    refine Subgroup.centralizer_le_normalizer (L : Set G)
+      (mem_centralizer_iff.2 fun b hb => ?_)
+    exact (hK.commute_of_ne h hKL x hx b hb).symm
+
+end CFSG.EvenSporadicStandard.Induction.ThmU
+
+namespace CFSG.EvenSporadicStandard.Induction.ThmU
+open Subgroup
+open CFSG.EvenSporadicStandard.Solomon78
+open CFSG.EvenSporadicStandard.Induction
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem IsCompIn.le_layerIn {M X : Subgroup G} (h : IsCompIn M X) : M ≤ layerIn X :=
+  le_sSup h
+
+end CFSG.EvenSporadicStandard.Induction.ThmU
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+open Subgroup
+open CFSG.EvenSporadicStandard
+open CFSG.EvenSporadicStandard.Induction
+open CFSG.EvenSporadicStandard.Solomon78
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem layerIn_le_map_layer (X : Subgroup G) :
+    layerIn X ≤ (CFSG.layer ↥X).map X.subtype := by
+  refine sSup_le fun M hM => ?_
+  have h1 : (M.subgroupOf X).map X.subtype = M := map_subgroupOf_eq_of_le hM.1
+  rw [← h1]
+  exact map_mono (CFSG.LocalCores.component_le_layer hM.2)
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer

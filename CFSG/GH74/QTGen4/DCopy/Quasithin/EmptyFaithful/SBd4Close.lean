@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd4Close
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S153G23
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem l3Closing_of_named_inputs_F4 (h37 : A37ForSQTK)
       have := (Subgroup.mem_normalizer_iff.mp (hTS (inv_mem ht'T)) s).mp hs
       simpa using this
     rw [← hc1]
-    exact mem_normalizer_conjSub (hSV₁ h1)
+    exact S153F.mem_normalizer_conjSub_of_conj (hSV₁ h1)
 
   have hSYL : Sgp153 T V₁ ≤ Subgroup.normalizer (YL153 Yp L : Set G) := by
     rcases hlab with ⟨h1, -⟩ | ⟨h1, -⟩
@@ -95,12 +96,12 @@ theorem l3Closing_of_named_inputs_F4 (h37 : A37ForSQTK)
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
   have hQ0 : Q ≠ ⊥ := fun h => hU0 (eq_bot_iff.mpr (h ▸ hUQ))
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := fun l hl =>
-    mem_normalizer_commutator' (hOL hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hOL hl) (Subgroup.le_normalizer hl)
   have hSQ : Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := fun s hs =>
-    mem_normalizer_commutator' (hNO s (hSL hs) (hSR hs)) (hSL hs)
+    mem_normalizer_commutator_of_mem (hNO s (hSL hs) (hSR hs)) (hSL hs)
   have hYQ : Y153 Mc M ≤ Subgroup.normalizer (Q : Set G) := fun y hy => by
     have hy' : y ∈ Yp := hYY ▸ hy
-    exact mem_normalizer_commutator' (hNO y (hYpL hy') (hYpR hy')) (hYpL hy')
+    exact mem_normalizer_commutator_of_mem (hNO y (hYpL hy') (hYpR hy')) (hYpL hy')
   have hTY : T ≤ Subgroup.normalizer (Y153 Mc M : Set G) := fun x hx =>
     le_normalizer_Y153 Mc M (hyp.T_le hx)
   have hidx : (Sgp153 T V₁).relIndex T = 2 := hh.decomp.relIndex_nS hyp

@@ -11,11 +11,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 
 variable {r : ℕ} {G : Type} [Group G]
 
-theorem conjInvariant_conjClass (K : Subgroup G) :
-    ConjInvariant (CoreAssembly.conjClass K) := by
-  rintro n _ ⟨g, rfl⟩
-  exact ⟨n * g, conjSub_mul n g K⟩
-
 theorem conjInvariant_union {Δ₁ Δ₂ : Set (Subgroup G)} (h₁ : ConjInvariant Δ₁)
     (h₂ : ConjInvariant Δ₂) : ConjInvariant (Δ₁ ∪ Δ₂) := by
   rintro n K (hK | hK)
@@ -42,8 +37,8 @@ theorem T4Min.two (h : T4Min r G Δ J L) :
     T4Min r G (CoreAssembly.conjClass J ∪ CoreAssembly.conjClass L) J L where
   ih := h.ih
   hyp := by
-    refine h.hyp.sub ?_ (conjInvariant_union (conjInvariant_conjClass J)
-      (conjInvariant_conjClass L))
+    refine h.hyp.sub ?_ (conjInvariant_union (Asc77.conjInvariant_conjClass J)
+      (Asc77.conjInvariant_conjClass L))
     rintro K (⟨g, rfl⟩ | ⟨g, rfl⟩)
     · exact h.hyp.hyp.conjInvariant g J h.memJ
     · exact h.hyp.hyp.conjInvariant g L h.memL

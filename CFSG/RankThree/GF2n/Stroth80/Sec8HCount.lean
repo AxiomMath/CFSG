@@ -197,7 +197,7 @@ theorem sec8_card_index {hc : Ctx M Q Z B} {t r : G} {m : ℕ} {K : Type} [Field
     have e : Nat.card ↥D'' = Nat.card ↥(secSub κ D) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun a => hD'' a)
     rw [e]
-    exact natCard_secSub_mul (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hκ hZD hDV
+    exact natCard_secSub_mul (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hκ hZD hDV
   have hLNS : LB M Q B ⊓ hc.CN t ≤ S := by
     intro n hn
     obtain ⟨hnL, hnN⟩ := Subgroup.mem_inf.mp hn
@@ -292,7 +292,7 @@ theorem sec8_card_comm {hc : Ctx M Q Z B} {t r : G} {m : ℕ} {K : Type} [Field 
     exact hmem
   have key := card_le_of_comm_mem_LspGL hpts.u_ne_zero (secSub κ D) hD'
   have e1 : Nat.card ↥(secSub κ D) * Nat.card ↥Z = Nat.card ↥D :=
-    natCard_secSub_mul (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hκ hZD hDV
+    natCard_secSub_mul (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hκ hZD hDV
   have hm := hpts.two_le
   have e2 : Nat.card Z ^ (2 * m) = Nat.card Z ^ (2 * m - 1) * Nat.card Z := by
     rw [← pow_succ]

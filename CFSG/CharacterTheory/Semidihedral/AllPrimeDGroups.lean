@@ -3,6 +3,12 @@ module
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeLayerFacts
 public import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizerSplit
 public import CFSG.GroupTheory.QuasiDihedralFusion.Classes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.QuasiDihedralFusion.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -15,29 +21,6 @@ section KleinFourActions
 
 variable {G : Type*} [Group G]
 
-private theorem qdd_conj_mem {V : Subgroup G} {g v : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) : g * v * g⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hg v).mp hv
-
-private theorem qdd_conj_ne_one {g v : G} (hv : v ≠ 1) : g * v * g⁻¹ ≠ 1 := by
-  intro h
-  apply hv
-  calc v = g⁻¹ * (g * v * g⁻¹) * g := by group
-    _ = 1 := by rw [h]; group
-
-private theorem qdd_conj_injective {g v w : G} (h : g * v * g⁻¹ = g * w * g⁻¹) : v = w := by
-  simpa using h
-
-private theorem qdd_mul_self (V : Subgroup G) [IsKleinFour V] {a : G} (ha : a ∈ V) :
-    a * a = 1 := by
-  have h := Monoid.pow_exponent_eq_one (⟨a, ha⟩ : V)
-  rw [IsKleinFour.exponent_two, pow_two] at h
-  exact congrArg Subtype.val h
-
-private theorem qdd_mul_comm (V : Subgroup G) [IsKleinFour V] {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a :=
-  Local.kleinFour_mul_comm V ha hb
-
 private theorem qdd_cube_mem_centralizer (V : Subgroup G) [IsKleinFour V] {y : G}
     (hy : y ∈ Subgroup.normalizer (V : Set G)) (hfree : ∀ v ∈ V, v ≠ 1 → y * v * y⁻¹ ≠ v) :
     y ^ 3 ∈ Subgroup.centralizer (V : Set G) := by
@@ -46,12 +29,12 @@ private theorem qdd_cube_mem_centralizer (V : Subgroup G) [IsKleinFour V] {y : G
   by_cases hv1 : v = 1
   · rw [hv1, one_mul, mul_one]
   obtain ⟨w, hw⟩ : ∃ w, w = y * v * y⁻¹ := ⟨_, rfl⟩
-  have hwV : w ∈ V := hw ▸ qdd_conj_mem hy hv
-  have hw1 : w ≠ 1 := hw ▸ qdd_conj_ne_one hv1
+  have hwV : w ∈ V := hw ▸ uq_conj_mem hy hv
+  have hw1 : w ≠ 1 := hw ▸ LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hv1
   have hwv : w ≠ v := hw ▸ hfree v hv hv1
   obtain ⟨u, hu⟩ : ∃ u, u = y * w * y⁻¹ := ⟨_, rfl⟩
-  have huV : u ∈ V := hu ▸ qdd_conj_mem hy hwV
-  have hu1 : u ≠ 1 := hu ▸ qdd_conj_ne_one hw1
+  have huV : u ∈ V := hu ▸ uq_conj_mem hy hwV
+  have hu1 : u ≠ 1 := hu ▸ LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hw1
   have huw : u ≠ w := hu ▸ hfree w hwV hw1
   have huv : u ≠ v := by
     intro huv
@@ -64,7 +47,7 @@ private theorem qdd_cube_mem_centralizer (V : Subgroup G) [IsKleinFour V] {y : G
     apply hfree (v * w) (V.mul_mem hv hwV) hvw1
     calc y * (v * w) * y⁻¹ = (y * v * y⁻¹) * (y * w * y⁻¹) := by group
       _ = w * v := by rw [← hw, ← hu, huv]
-      _ = v * w := qdd_mul_comm V hwV hv
+      _ = v * w := Local.kleinFour_mul_comm V hwV hv
   have huvw : u = v * w := by
     rcases Local.kleinFour_mem_cases V hv hwV hv1 hw1 hwv.symm huV with h | h | h | h
     · exact h
@@ -74,7 +57,7 @@ private theorem qdd_cube_mem_centralizer (V : Subgroup G) [IsKleinFour V] {y : G
   have h3 : y * u * y⁻¹ = v := by
     calc y * u * y⁻¹ = (y * v * y⁻¹) * (y * w * y⁻¹) := by rw [huvw]; group
       _ = w * (v * w) := by rw [← hw, ← hu, huvw]
-      _ = (w * w) * v := by rw [qdd_mul_comm V hv hwV]; group
+      _ = (w * w) * v := by rw [Local.kleinFour_mul_comm V hv hwV]; group
       _ = v := by rw [qdd_mul_self V hwV, one_mul]
   have h4 : y ^ 3 * v * (y ^ 3)⁻¹ = v := by
     calc y ^ 3 * v * (y ^ 3)⁻¹ = y * (y * (y * v * y⁻¹) * y⁻¹) * y⁻¹ := by
@@ -103,8 +86,8 @@ private theorem qdd_fixedPointFree_of_cube (V : Subgroup G) [IsKleinFour V] {g :
     rintro rfl
     exact hmove hfix
   obtain ⟨c, hc⟩ : ∃ c, c = g * b * g⁻¹ := ⟨_, rfl⟩
-  have hcV : c ∈ V := hc ▸ qdd_conj_mem hg hb
-  have hc1 : c ≠ 1 := hc ▸ qdd_conj_ne_one hb1
+  have hcV : c ∈ V := hc ▸ uq_conj_mem hg hb
+  have hc1 : c ≠ 1 := hc ▸ LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hb1
   have hcb : c ≠ b := hc ▸ hmove
   have hca : c ≠ a := by
     intro h
@@ -155,8 +138,8 @@ private theorem qdd_exists_fixedPointFree (V : Subgroup G) [IsKleinFour V] {g x 
     calc w * x = (x * w * x⁻¹) * x := by rw [hxw]
       _ = x * w := by group
   obtain ⟨a', ha'⟩ : ∃ a', a' = g * a * g⁻¹ := ⟨_, rfl⟩
-  have ha'V : a' ∈ V := ha' ▸ qdd_conj_mem hg ha
-  have ha'1 : a' ≠ 1 := ha' ▸ qdd_conj_ne_one ha1
+  have ha'V : a' ∈ V := ha' ▸ uq_conj_mem hg ha
+  have ha'1 : a' ≠ 1 := ha' ▸ LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1
   have ha'a : a' ≠ a := ha' ▸ hgfree a ha ha1
   obtain ⟨x', hx'⟩ : ∃ x', x' = g * x * g⁻¹ := ⟨_, rfl⟩
   have hx'a' : x' * a' * x'⁻¹ = a' := by
@@ -166,10 +149,10 @@ private theorem qdd_exists_fixedPointFree (V : Subgroup G) [IsKleinFour V] {g x 
   have hginv : g⁻¹ ∈ Subgroup.normalizer (V : Set G) := Subgroup.inv_mem _ hg
   have hx'move : ∀ v ∈ V, v ≠ 1 → v ≠ a' → x' * v * x'⁻¹ ≠ v := by
     intro v hv hv1 hva' h
-    have hv' : g⁻¹ * v * g⁻¹⁻¹ ∈ V := qdd_conj_mem hginv hv
+    have hv' : g⁻¹ * v * g⁻¹⁻¹ ∈ V := uq_conj_mem hginv hv
     rw [inv_inv] at hv'
     have hv'1 : g⁻¹ * v * g ≠ 1 := by
-      have := qdd_conj_ne_one (g := g⁻¹) hv1
+      have := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := g⁻¹) hv1
       rwa [inv_inv] at this
     have hv'a : g⁻¹ * v * g ≠ a := by
       intro h'
@@ -181,10 +164,10 @@ private theorem qdd_exists_fixedPointFree (V : Subgroup G) [IsKleinFour V] {g x 
       _ = g⁻¹ * v * g := by rw [h]
   have hx'aV : x' * a * x'⁻¹ ∈ V := by
     rw [hx']
-    exact qdd_conj_mem (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx) hginv) ha
+    exact uq_conj_mem (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx) hginv) ha
   have hx'a : x' * a * x'⁻¹ = a * a' := by
     have hm := hx'move a ha ha1 (Ne.symm ha'a)
-    have hm1 : x' * a * x'⁻¹ ≠ 1 := qdd_conj_ne_one ha1
+    have hm1 : x' * a * x'⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1
     have hma' : x' * a * x'⁻¹ ≠ a' := by
       intro h
       exact ha'a (qdd_conj_injective (h.trans hx'a'.symm)).symm
@@ -211,7 +194,7 @@ private theorem qdd_exists_fixedPointFree (V : Subgroup G) [IsKleinFour V] {g x 
         _ = (x * a * x⁻¹) * (x * a' * x⁻¹) := by rw [hx'a]; group
         _ = a * (x * a' * x⁻¹) := by rw [hxa]
     rw [hfix, h] at hy
-    exact qdd_conj_ne_one (g := x) ha'1 (by simpa using hy.symm)
+    exact LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x) ha'1 (by simpa using hy.symm)
   · intro hfix
     apply hxmove a' ha'V ha'1 ha'a
     calc x * a' * x⁻¹ = x * (x' * a' * x'⁻¹) * x⁻¹ := by rw [hx'a']
@@ -225,76 +208,6 @@ end KleinFourActions
 section Automizers
 
 variable {G : Type*} [Group G]
-
-private theorem qdd_centralizer_subgroupOf_normal {K : Type*} [Group K] (T : Subgroup K) :
-    ((Subgroup.centralizer (T : Set K)).subgroupOf (Subgroup.normalizer (T : Set K))).Normal := by
-  rw [← Subgroup.normalizerMonoidHom_ker]
-  exact MonoidHom.normal_ker _
-
-private theorem qdd_exists_of_three_dvd_automizerIndex {K : Type*} [Group K] [Finite K]
-    {T : Subgroup K} (h : 3 ∣ automizerIndex T) :
-    ∃ g ∈ Subgroup.normalizer (T : Set K), g ^ 3 ∈ Subgroup.centralizer (T : Set K) ∧
-      g ∉ Subgroup.centralizer (T : Set K) := by
-  set Nt := Subgroup.normalizer (T : Set K)
-  set Ct := Subgroup.centralizer (T : Set K)
-  have : (Ct.subgroupOf Nt).Normal := qdd_centralizer_subgroupOf_normal T
-  have h3 : 3 ∣ Nat.card (Nt ⧸ Ct.subgroupOf Nt) := by
-    rw [← Subgroup.index_eq_card]
-    exact h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-  refine ⟨g, g.2, ?_, ?_⟩
-  · have : ((g ^ 3 : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := by
-      rw [QuotientGroup.mk_pow, ← hq, pow_orderOf_eq_one]
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at this
-    simpa using this
-  · intro hg
-    have : ((g : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := (QuotientGroup.eq_one_iff _).mpr hg
-    rw [this, orderOf_one] at hq
-    exact absurd hq (by norm_num)
-
-private theorem qdd_three_dvd_automizerIndex_of {K : Type*} [Group K] [Finite K]
-    {T : Subgroup K} {g : K} (hg : g ∈ Subgroup.normalizer (T : Set K))
-    (h3 : g ^ 3 ∈ Subgroup.centralizer (T : Set K))
-    (h1 : g ∉ Subgroup.centralizer (T : Set K)) : 3 ∣ automizerIndex T := by
-  set Nt := Subgroup.normalizer (T : Set K)
-  set Ct := Subgroup.centralizer (T : Set K)
-  have : (Ct.subgroupOf Nt).Normal := qdd_centralizer_subgroupOf_normal T
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf ((⟨g, hg⟩ : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 3 := by
-    apply orderOf_eq_prime
-    · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using h3
-    · rw [Ne, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      exact h1
-  have := orderOf_dvd_natCard ((⟨g, hg⟩ : Nt) : Nt ⧸ Ct.subgroupOf Nt)
-  rw [hord, ← Subgroup.index_eq_card] at this
-  exact this
-
-private theorem qdd_mem_normalizer_subgroupOf_iff {T H : Subgroup G} (hTH : T ≤ H) {g : H} :
-    g ∈ Subgroup.normalizer (T.subgroupOf H : Set H) ↔
-      (g : G) ∈ Subgroup.normalizer (T : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hTH, Subgroup.mem_subgroupOf]
-
-private theorem qdd_mem_centralizer_subgroupOf_iff {T H : Subgroup G} (hTH : T ≤ H) {g : H} :
-    g ∈ Subgroup.centralizer (T.subgroupOf H : Set H) ↔
-      (g : G) ∈ Subgroup.centralizer (T : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h t ht
-    exact congrArg Subtype.val (h ⟨t, hTH ht⟩ ht)
-  · intro h t ht
-    exact Subtype.ext (h _ ht)
-
-private theorem qdd_exists_of_three_dvd_automizerIndex_subgroupOf [Finite G] {T H : Subgroup G}
-    (hTH : T ≤ H) (h : 3 ∣ automizerIndex (T.subgroupOf H)) :
-    ∃ g ∈ H, g ∈ Subgroup.normalizer (T : Set G) ∧ g ^ 3 ∈ Subgroup.centralizer (T : Set G) ∧
-      g ∉ Subgroup.centralizer (T : Set G) := by
-  obtain ⟨g, hgN, hg3, hg1⟩ := qdd_exists_of_three_dvd_automizerIndex h
-  refine ⟨g, g.2, (qdd_mem_normalizer_subgroupOf_iff hTH).mp hgN, ?_, ?_⟩
-  · simpa using (qdd_mem_centralizer_subgroupOf_iff hTH).mp hg3
-  · exact fun h' => hg1 ((qdd_mem_centralizer_subgroupOf_iff hTH).mpr h')
 
 private theorem qdd_three_dvd_automizerIndex_subgroupOf_of [Finite G] {T H : Subgroup G}
     (hTH : T ≤ H) {g : G} (hgH : g ∈ H) (hg : g ∈ Subgroup.normalizer (T : Set G))
@@ -322,7 +235,7 @@ private theorem qdd_three_dvd_of_normal [Finite G] {H X V : Subgroup G} [IsKlein
   have hyX : y ∈ X := by
     rcases hy with rfl | rfl
     · exact hxX
-    · exact X.mul_mem hxX (qdd_conj_mem (hHX hgH) hxX)
+    · exact X.mul_mem hxX (uq_conj_mem (hHX hgH) hxX)
   have hyN : y ∈ Subgroup.normalizer (V : Set G) := by
     rcases hy with rfl | rfl
     · exact hxN
@@ -379,7 +292,7 @@ private theorem qdd_isSolvable_normalizer (hn : 4 ≤ n) (S : Sylow 2 G)
   have : Group.IsSolvable N := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hNodd
   have : Group.IsSolvable (V.subgroupOf (Subgroup.centralizer (V : Set G))) :=
     Group.isSolvable_of_comm fun a b => Subtype.ext (Subtype.ext
-      (qdd_mul_comm V (Subgroup.mem_subgroupOf.mp a.2) (Subgroup.mem_subgroupOf.mp b.2)))
+      (Local.kleinFour_mul_comm V (Subgroup.mem_subgroupOf.mp a.2) (Subgroup.mem_subgroupOf.mp b.2)))
   have : Group.IsSolvable (Subgroup.centralizer (V : Set G)) :=
     Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
   have : Group.IsSolvable (MulAut V) := by
@@ -419,7 +332,7 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
     (h3 : 3 ∣ automizerIndex (V.subgroupOf H)) (hsolv : Group.IsSolvable H) {X : Subgroup G}
     (hXH : X ≤ H) (hX : Odd (Nat.card X)) (hVX : V ≤ Subgroup.normalizer (X : Set G)) :
     X ≤ oddCoreIn H := by
-  obtain ⟨g, hgH, hgN, hg3, hg1⟩ := qdd_exists_of_three_dvd_automizerIndex_subgroupOf hVH h3
+  obtain ⟨g, hgH, hgN, hg3, hg1⟩ := ABGTheoremB.exists_of_three_dvd_automizerIndex_subgroupOf hVH h3
   have hgfree := qdd_fixedPointFree_of_cube V hgN hg3 hg1
   obtain ⟨k, hk, hk1⟩ : ∃ k, ¬ Subgroup.derivedSeries H k ≤ pPrimeCore 2 H ∧
       Subgroup.derivedSeries H (k + 1) ≤ pPrimeCore 2 H := by
@@ -485,9 +398,9 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
       exact Subtype.ext (Subtype.ext h)
   have hVA : V ≤ A := by
     intro v hv
-    have hb'V := qdd_conj_mem hgN hbV
-    have hb'A := qdd_conj_mem (hHA hgH) hbA
-    have hb'1 : g * b * g⁻¹ ≠ 1 := qdd_conj_ne_one hb1
+    have hb'V := uq_conj_mem hgN hbV
+    have hb'A := uq_conj_mem (hHA hgH) hbA
+    have hb'1 : g * b * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hb1
     have hbb' : b ≠ g * b * g⁻¹ := fun h => hgfree b hbV hb1 h.symm
     rcases Local.kleinFour_mem_cases V hbV hb'V hb1 hb'1 hbb' hv with h | h | h | h
     · rw [h]
@@ -503,7 +416,7 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
       rw [hAdef, ← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
       exact Subgroup.map_mono hk1
     have hOn : H ≤ Subgroup.normalizer (((pPrimeCore 2 H).map H.subtype : Subgroup G) : Set G) :=
-      ABGTheoremB.le_normalizer_map_subtype H (pPrimeCore 2 H)
+      le_normalizer_map_subtype' H (pPrimeCore 2 H)
     have h2 : (pPrimeCore 2 H).map H.subtype ⊓ A ≤ (pPrimeCore 2 A).map A.subtype := by
       refine Local.le_map_pPrimeCore_of_le_normalizer 2 inf_le_right
         (fun a ha => Subgroup.inf_normalizer_le_normalizer_inf ⟨hOn (hAH ha),
@@ -536,7 +449,7 @@ private theorem qdd_le_oddCoreIn_of_isSolvable (hn : 4 ≤ n) (S : Sylow 2 G)
   obtain ⟨-, -, -, -, -, -, -, hctrl⟩ :=
     Local.four_group_cycling_normal_subgroup_controls_invariant_odd_subgroups n hn S f H A V hAH
       hAn hVA b hbV hb1 htc g hgH hgN hgfree
-  rw [oddCoreIn, QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+  rw [oddCoreIn, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   exact hctrl X hXH hX hVX
 
 end Solvable
@@ -544,16 +457,6 @@ end Solvable
 section NormalSubgroups
 
 variable {G : Type*} [Group G] [Finite G] {n : ℕ}
-
-private theorem qdd_exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {V P : Subgroup G}
-    (hP : IsPGroup p P) (hVP : V < P) :
-    ∃ x ∈ P, x ∈ Subgroup.normalizer (V : Set G) ∧ x ∉ V := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : V.subgroupOf P < ⊤ :=
-    lt_top_iff_ne_top.mpr fun h => hVP.not_ge (Subgroup.subgroupOf_eq_top.mp h)
-  obtain ⟨x, hxN, hxV⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  exact ⟨x, x.2, (qdd_mem_normalizer_subgroupOf_iff hVP.le).mp hxN,
-    fun h => hxV (Subgroup.mem_subgroupOf.mpr h)⟩
 
 private theorem qdd_sylow_of_normalizer_le (hn : 4 ≤ n) (S : Sylow 2 G)
     (f : SemidihedralGroup n ≃* S) {X V : Subgroup G} [IsKleinFour V] (hVX : V ≤ X)
@@ -576,7 +479,7 @@ private theorem qdd_sylow_of_normalizer_le (hn : 4 ≤ n) (S : Sylow 2 G)
       rw [heq]
       exact ⟨x, hx, rfl⟩
     exact hx'
-  obtain ⟨y, hyP, hyN, hyV⟩ := qdd_exists_mem_normalizer_not_mem hP2 hVP'
+  obtain ⟨y, hyP, hyN, hyV⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hP2 hVP'
   have hyC := hcon y (Subgroup.map_subtype_le _ hyP) hyN
   have hy2 : IsPGroup 2 (Subgroup.zpowers y) := hP2.to_le (Subgroup.zpowers_le.mpr hyP)
   exact hyV (qdd_le_of_le_centralizer hn S f V hy2 (Subgroup.zpowers_le.mpr hyC)
@@ -807,7 +710,7 @@ theorem frontier_normal_contains_three {G : Type} [Group G] [Finite G] [IsSimple
     rcases hH with hQD | ⟨hDW, -⟩
     · exact qdd_three_dvd_automizerIndex_of_isQDGroup hn S fS hTH hQD
     · exact hDW.2.2
-  obtain ⟨g, hgH, hgN, hg3, hg1⟩ := qdd_exists_of_three_dvd_automizerIndex_subgroupOf hTH h3H
+  obtain ⟨g, hgH, hgN, hg3, hg1⟩ := ABGTheoremB.exists_of_three_dvd_automizerIndex_subgroupOf hTH h3H
   have hgfree := qdd_fixedPointFree_of_cube _ hgN hg3 hg1
   obtain ⟨x, hxX, hxN, hx1⟩ : ∃ x ∈ X, x ∈ Subgroup.normalizer
       ((frontierSetting S fS t p f).T : Set G) ∧

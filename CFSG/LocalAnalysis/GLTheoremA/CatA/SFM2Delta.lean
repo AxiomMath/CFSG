@@ -10,20 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I2015
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10
 
-theorem canonMarking_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {P : CFSG.Assembly.LargeEvenMarkProp X} {P' : CFSG.Assembly.LargeEvenMarkProp Y}
-    (hPP' : ∀ (lab : CFSG.Assembly.LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
-      (θ : Y ⧸ Subgroup.center Y ≃* R), P' lab R I F θ →
-        P lab R I F ((CFSG.StandardType.centerQuotCongr e).trans θ))
-    (h : CFSG.Assembly.LargeEvenMarking Y P') : CFSG.Assembly.LargeEvenMarking X P := by
-  obtain ⟨hY, lab, hlab, hraw⟩ := h
-  have hperf : Group.IsPerfect Y := ⟨hY⟩
-  have hX : commutator X = ⊤ :=
-    (Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective).commutator_eq_top
-  refine ⟨hX, lab, hlab, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
-  rintro R _ I F ⟨hs, hna, θ, hθ⟩
-  exact ⟨hs, hna, (CFSG.StandardType.centerQuotCongr e).trans θ, hPP' lab R I F θ hθ⟩
-
 abbrev DeltaSD (H : Type) [Group H] (δ : MulAut H) : Type :=
   SemidirectProduct H ↥(Subgroup.zpowers δ) (Subgroup.zpowers δ).subtype
 

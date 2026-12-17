@@ -171,11 +171,11 @@ theorem eq_centralZ_of_commute
   have ew : sylowV m K 0 0 0 0 0 0 g 0 i 0 0 0 = fam m K 6 g * fam m K 8 i := by
     show _ = sylowF m K 0 g * sylowH m K 0 i
     simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowJ_zero, sylowK_zero,
-      sylowL_zero', one_mul, mul_one]
+      Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
   have ew' : sylowV m K 0 0 0 0 g 0 0 0 i 0 0 0 = fam m K 4 g * fam m K 8 i := by
     show _ = sylowD m K 0 g * sylowH m K 0 i
     simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowF_zero_zero, sylowJ_zero, sylowK_zero,
-      sylowL_zero', one_mul, mul_one]
+      Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
   have hconj : weylTwo K * sylowV m K 0 0 0 0 0 0 g 0 i 0 0 0 * (weylTwo K)⁻¹ =
       sylowV m K 0 0 0 0 g 0 0 0 i 0 0 0 := by
     rw [ew, ew']
@@ -225,7 +225,7 @@ theorem eq_sylowL_of_commute
   have ew' : sylowV m K 0 0 e 0 0 0 i 0 0 k 0 l =
       fam m K 2 e * fam m K 6 i * fam m K 9 k * fam m K 11 l := by
     show _ = sylowB m K 0 e * sylowF m K 0 i * sylowJ m K k * sylowL m K l
-    simp only [sylowV, sylowA_zero, sylowD_zero_zero, sylowH_zero_zero', sylowK_zero, one_mul,
+    simp only [sylowV, sylowA_zero, sylowD_zero_zero, Quasithin.B42F4.sylowH_zero_zero, sylowK_zero, one_mul,
       mul_one]
   have hconj : weylOne K * sylowV m K 0 0 0 0 e 0 0 0 i 0 k l * (weylOne K)⁻¹ =
       sylowV m K 0 0 e 0 0 0 i 0 0 k 0 l := by

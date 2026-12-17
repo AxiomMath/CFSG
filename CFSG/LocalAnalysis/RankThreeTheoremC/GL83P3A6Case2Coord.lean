@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Mod
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -30,14 +32,10 @@ structure Frame3 (x e₂ e₃ t ρ : H) (s : ℤ) : Prop where
 
 def gp (g : H) (a : ZMod 3) : H := g ^ a.val
 
-theorem pow_mod3 {g : H} (hg : g ^ 3 = 1) (m : ℕ) : g ^ m = g ^ (m % 3) := by
-  calc g ^ m = g ^ (3 * (m / 3) + m % 3) := by rw [Nat.div_add_mod]
-    _ = g ^ (m % 3) := by rw [pow_add, pow_mul, hg, one_pow, one_mul]
-
 theorem gp_add {g : H} (hg : g ^ 3 = 1) (a b : ZMod 3) : gp g (a + b) = gp g a * gp g b := by
   unfold gp
   rw [ZMod.val_add, ← pow_add]
-  exact (pow_mod3 hg _).symm
+  exact (y_pow_eq hg _).symm
 
 theorem gp_zero (g : H) : gp g 0 = 1 := by simp [gp]
 
@@ -59,7 +57,7 @@ theorem conj_gp (c g : H) (a : ZMod 3) : c * gp g a * c⁻¹ = gp (c * g * c⁻�
 theorem gp_gp {g : H} (hg : g ^ 3 = 1) (a b : ZMod 3) : gp (gp g a) b = gp g (a * b) := by
   unfold gp
   rw [← pow_mul, ZMod.val_mul]
-  exact pow_mod3 hg _
+  exact y_pow_eq hg _
 
 def qel (x e₂ e₃ : H) (v : Vec) : H := gp x v.1 * gp e₂ v.2.1 * gp e₃ v.2.2
 
@@ -67,9 +65,6 @@ theorem mul3 {A₁ B₁ C₁ A₂ B₂ C₂ : H} (hBA : Commute B₁ A₂) (hCA 
     (hCB : Commute C₁ B₂) :
     A₁ * B₁ * C₁ * (A₂ * B₂ * C₂) = A₁ * A₂ * (B₁ * B₂) * (C₁ * C₂) := by
   rw [(hCA.mul_right hCB).mul_mul_mul_comm (A₁ * B₁) C₂, hBA.mul_mul_mul_comm A₁ B₂]
-
-theorem conj_mul3 (c X Y Z : H) :
-    c * (X * Y * Z) * c⁻¹ = (c * X * c⁻¹) * (c * Y * c⁻¹) * (c * Z * c⁻¹) := by group
 
 namespace Frame3
 
@@ -99,7 +94,7 @@ theorem qel_zero : qel x e₂ e₃ 0 = 1 := by
 theorem conj_t (a b c : ZMod 3) :
     t * qel x e₂ e₃ (a, b, c) * t⁻¹ = qel x e₂ e₃ (c, a, b) := by
   simp only [qel]
-  rw [conj_mul3, conj_gp, conj_gp, conj_gp, h.tx, h.te₂, h.te₃]
+  rw [fzrAux_conj3, conj_gp, conj_gp, conj_gp, h.tx, h.te₂, h.te₃]
   have hc : Commute (gp x c) (gp e₂ a * gp e₃ b) := (h.comm_xe₂ c a).mul_right (h.comm_xe₃ c b)
   rw [mul_assoc (gp x c)]
   exact hc.eq.symm
@@ -111,7 +106,7 @@ theorem conj_ρ (a b c : ZMod 3) :
     ρ * qel x e₂ e₃ (a, b, c) * ρ⁻¹ =
       qel x e₂ e₃ (a, -((s : ZMod 3) * c), (s : ZMod 3) * b) := by
   simp only [qel]
-  rw [conj_mul3, conj_gp, conj_gp, conj_gp, h.ρx, h.ρe₂, h.ρe₃, zpow_eq_gp h.e₃3 s,
+  rw [fzrAux_conj3, conj_gp, conj_gp, conj_gp, h.ρx, h.ρe₂, h.ρe₃, zpow_eq_gp h.e₃3 s,
     zpow_eq_gp h.e₂3 (-s), gp_gp h.e₃3, gp_gp h.e₂3]
   have e1 : (((-s : ℤ) : ZMod 3)) * c = -((s : ZMod 3) * c) := by
     rcases h.s_cases with rfl | rfl <;> revert c <;> decide

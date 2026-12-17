@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKGC27b
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 

@@ -80,7 +80,7 @@ theorem not_le_normalizer_of_data1523Y4 {A L Y : Subgroup G}
   set N := CFSG.pCore 2 ↥K with hN
   set V := (Y ⊓ K).subgroupOf K with hV
   have hVn : V.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-    (Late.le_normalizer_inf hKY Subgroup.le_normalizer)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hKY Subgroup.le_normalizer)
   have hVmap : (V.map (QuotientGroup.mk' N)).Normal := hVn.map _ (QuotientGroup.mk'_surjective N)
   set X := oPrimeResidualOf 3 (Y ⊓ K) with hX
   have hXK : X ≤ K := (oPrimeResidualOf_le_self 3 _).trans inf_le_right
@@ -166,11 +166,11 @@ theorem rank3II_15_23_of_y4 {A : Subgroup G} {c : G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (congrArg Subtype.val (hAab.is_comm.comm ⟨d, D.mem_d⟩ ⟨a, ha⟩)).symm
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
-    Late.le_normalizer_inf
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       (hAY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y))
       (hAC.trans Subgroup.le_normalizer)
   have hXR : X ≤ Subgroup.normalizer (R : Set G) :=
-    Late.le_normalizer_inf (hXY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
       ((hXK.trans hKC).trans Subgroup.le_normalizer)
   have hRK : ⁅R, K⁆ ≤ CFSG.Open.pCoreOf 2 K :=
     commutator_le_of_ks1523ONCent hON D hR2 (hRC.trans hCK) hXR
@@ -184,7 +184,7 @@ theorem rank3II_15_23_of_y4 {A : Subgroup G} {c : G}
     have hΔY : X ⊔ R = delta A (lB A) (X ⊔ R) := hΔ h hJ Y hY hm d D hR1 hRK
     have hRX : R ≤ Subgroup.normalizer (X : Set G) := by
       have h1 : R ≤ Subgroup.normalizer ((Y ⊓ K : Subgroup G) : Set G) :=
-        Late.le_normalizer_inf (hRY.trans Subgroup.le_normalizer) (hRC.trans hCK)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hRY.trans Subgroup.le_normalizer) (hRC.trans hCK)
       exact le_normalizer_oPrimeResidualOf h1
     have hcop : Nat.Coprime 3 (Nat.card R) := by
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hR2
@@ -197,7 +197,7 @@ theorem rank3II_15_23_of_y4 {A : Subgroup G} {c : G}
       exact hX3.symm
     have hXRY : X ⊔ R ≤ Y := sup_le hXY hRY
     have hAXR : A ≤ Subgroup.normalizer ((X ⊔ R : Subgroup G) : Set G) :=
-      le_normalizer_sup D.mem_x.1.2 hAR
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 D.mem_x.1.2 hAR
     have hXRR : X ⊔ R ≤ Subgroup.normalizer (R : Set G) := sup_le hXR Subgroup.le_normalizer
     have hRO : R ≤ CFSG.Open.pCoreOf 2 (X ⊔ R) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hXRR hR2
@@ -235,10 +235,10 @@ theorem rank3II_15_23_of_y4 {A : Subgroup G} {c : G}
       have h2 : R ⊔ CFSG.Open.pCoreOf 2 K = (R ⊔ ⁅R, K⁆) ⊔ CFSG.Open.pCoreOf 2 K := by
         rw [sup_assoc, sup_eq_right.mpr hRK]
       rw [h2]
-      exact le_normalizer_sup (le_normalizer_sup_commutator R K)
+      exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_sup_commutator R K)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
     have hAP : A ≤ Subgroup.normalizer ((R ⊔ CFSG.Open.pCoreOf 2 K : Subgroup G) : Set G) :=
-      le_normalizer_sup hAR
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAR
         (D.mem_k.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
     have hXRP : X ⊔ R ≤
         Subgroup.normalizer ((R ⊔ CFSG.Open.pCoreOf 2 K : Subgroup G) : Set G) :=

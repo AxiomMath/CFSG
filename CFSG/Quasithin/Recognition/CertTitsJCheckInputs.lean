@@ -1,25 +1,19 @@
 module
 
 public import Std.Data.HashMap
-public import CFSG.Sporadic.Schreier.TitsStabCheck
 public import CFSG.Quasithin.Recognition.CertTitsEnum4
 public import CFSG.Quasithin.Recognition.CertVertexTable
 public meta import Std.Data.HashMap
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
-public meta import CFSG.Sporadic.Schreier.TitsStabCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import CFSG.Quasithin.Recognition.CertTitsEnum4
 public meta import CFSG.Quasithin.Recognition.CertVertexTable
-public import CFSG.Foundations
-public meta import CFSG.Foundations
 public meta import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -52,6 +46,8 @@ public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public meta import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Sporadic.Schreier.TitsChain
 public meta import CFSG.Sporadic.Schreier.TitsChain
+public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
+public meta import CFSG.Sporadic.Schreier.TitsStabCheckInputs
 
 public section
 

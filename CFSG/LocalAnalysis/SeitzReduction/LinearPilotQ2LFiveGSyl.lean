@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGSix
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveHRoot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +78,7 @@ theorem sup_zpowers_eq_top_of_normal (hO : oddCore Y = ⊥) {s : Y} (hs : orderO
     exact ha
   have hAodd : Odd (Nat.card A) := by
     rw [hA, card_map_of_injective C.subtype_injective]
-    exact F4Pilot.odd_card_pPrimeCore_two
+    exact ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
   have hAbot : A = ⊥ := by
     rw [eq_bot_iff, ← hO]
     exact le_sSup ⟨hAn, hAodd⟩
@@ -97,7 +102,7 @@ theorem sup_zpowers_eq_top_of_normal (hO : oddCore Y = ⊥) {s : Y} (hs : orderO
       refine mem_zpowers_iff.2 ⟨k, ?_⟩
       have := congrArg Subtype.val hk
       simpa [hs'] using this
-    rcases F4Pilot.eq_one_or_eq_of_mem_zpowers hs hmem' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hs hmem' with h | h
     · exfalso
       apply hs1
       have : s = y⁻¹ * (y * s * y⁻¹) * y := by group
@@ -147,7 +152,7 @@ theorem card_dvd_of_isPGroup_of_normal_map {s : N} (hs : orderOf s = 2) {Lb : Su
   obtain ⟨-, hsyl, -⟩ := inheritance_of_centralizer_le_sup hs hLs hLq hLZ hCs
   have htop := sup_zpowers_eq_top_of_normal hO hs' hnorm hLs' hCs' hsyl
   set φ := mapOddCoreMulEquivOfCenter hLq hLZ with hφ
-  have hLZ' : center (Lb.map π) = ⊥ := F4Pilot.center_eq_bot_congr φ hLZ
+  have hLZ' : center (Lb.map π) = ⊥ := center_eq_bot_congr φ hLZ
   have hsL : π s ∉ Lb.map π := fun h =>
     hs1 (cKind_eq_one_of_mem_centralizer hLZ' h (cKind_mem_centralizer hLs'))
   have hcardY : Nat.card (N ⧸ oddCore N) = 2 * Nat.card Lb := by
@@ -275,10 +280,6 @@ theorem not_normal_leviHat_five_of_lt_card (hset : SeitzSetting G L) {K : Type} 
       modelToG e (blockSL (K := K) ({c}ᶜ : Finset (Fin 6))) ≤ normalizer (W₁ : Set G) →
       ∃ P : Subgroup G, IsPGroup 2 P ∧ P ≤ normalizer (W₁ : Set G) ∧ 2 ^ 21 < Nat.card P
 
-theorem card_specialLinearGroup_five_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 5) K) = 9999360 :=
-  CFSG.SeitzReduction.LinearPilot.card_specialLinearGroup_fin_five_eq hK
-
 theorem not_normal_seitzLeviHat_six_of_lt_card (hset : SeitzSetting G L) {K : Type} [Field K]
     [CharP K 2] (hK : Nat.card K = 2) (e : L ≃* LinearFlag.projectiveSL 6 K) {t : G}
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
@@ -300,7 +301,7 @@ theorem not_normal_seitzLeviHat_six_of_lt_card (hset : SeitzSetting G L) {K : Ty
     rw [hW₁t] at h'
     exact not_mem_of_mem_centralizer hset.center_eq_bot htC ht1 (modelToG_le e _ h')
   have hWc : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 hv hw
+    comm_of_sq hW₁2 hv hw
   set s : seitzBar W₁ := QuotientGroup.mk' (W₁.subgroupOf (normalizer (W₁ : Set G))) ⟨t, htN⟩
     with hs_def
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -321,8 +322,8 @@ theorem not_normal_seitzLeviHat_six_of_lt_card (hset : SeitzSetting G L) {K : Ty
     apply Subtype.ext
     exact (mem_centralizer_iff.1 htC) _ (modelToG_le e _ (mem_subgroupOf.1 hl))
   obtain ⟨hsimp, hnonab⟩ := isSimpleGroup_seitzLeviBar hK e c hWc hLN
-  obtain ⟨hLq, hLZ⟩ := open_isQuasisimple_and_center_of_isSimpleGroup
-    (X := seitzLeviBar e c W₁) hnonab
+  obtain ⟨hLq, hLZ⟩ := RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup
+    (B := seitzLeviBar e c W₁) hnonab
   have hCs := lSixNOneCentralizerInput G L hset K hK e t ht hKt c W₁ hW₁c hW₁2 hW₁t htN hLN
   have hmap : (seitzLeviBar e c W₁).map (QuotientGroup.mk' (oddCore (seitzBar W₁))) =
       seitzLeviHat e c W₁ := by
@@ -340,7 +341,7 @@ theorem not_normal_seitzLeviHat_six_of_lt_card (hset : SeitzSetting G L) {K : Ty
       ((modelToG e (blockSL (K := K) ({c}ᶜ : Finset (Fin 6)))).subgroupOf
         (normalizer (W₁ : Set G))) (QuotientGroup.mk' (W₁.subgroupOf (normalizer (W₁ : Set G))))
     rw [Nat.card_congr (subgroupOfEquivOfLe hLN).toEquiv, Nat.card_congr φ.toEquiv,
-      card_specialLinearGroup_five_of_card_two hK] at h1
+      RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_five hK] at h1
     exact h1
   rw [hW₁c] at hdvd
   have hdvd' : Nat.card P ∣ 2 ^ 21 * 9765 := by

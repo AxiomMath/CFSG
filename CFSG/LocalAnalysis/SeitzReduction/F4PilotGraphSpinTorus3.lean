@@ -177,7 +177,7 @@ theorem commute_spinEquivD4_symm_one {y : e6Data_valid.minGroup K}
     · intro g hg
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hg
       refine ⟨SpinPlus.x 4 K three_le_rank_D4 (Pi.single 0 1) c, hmem _ (Or.inl rfl) c, ?_⟩
-      rw [spinToE6Sc_x hsingle, d4Embed_single]
+      rw [spinToE6Sc_x hsingle, CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
       rfl
     · intro g hg
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hg

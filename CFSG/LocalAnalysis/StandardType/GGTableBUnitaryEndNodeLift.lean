@@ -160,7 +160,7 @@ theorem exists_lift_of_noTorsion (hπ : Function.Surjective π) {p : ℕ} (hp : 
     rw [← Subgroup.card_ker_mul_card_range f, hfr, hfk, ha, mul_comm]
   have hQcard : Nat.card (Q : Subgroup ↥P) = p ^ a := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero)
-      (Nat.card_pos (α := π.ker)).ne', Finsupp.add_apply, Nat.Prime.factorization_pow hp,
+      (Nat.card_pos (α := π.ker)).ne', add_apply, Nat.Prime.factorization_pow hp,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hkerp, add_zero]
   have hAcard : Nat.card A = p ^ a := by
     rw [hA, Nat.card_congr
@@ -343,5 +343,22 @@ theorem exists_conj_diag {p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
 end Unitary
 
 end TableBUE
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open Matrix
+
+public theorem cuq2b_projMk_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
+    (H : Subgroup (GL ι K)) (x y : ↥H) :
+    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
+      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c = (x : GL ι K)⁻¹ * (y : GL ι K) := by
+  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
+    Subgroup.mem_subgroupOf]
+  exact MonoidHom.mem_range
 
 end CFSG.StandardType

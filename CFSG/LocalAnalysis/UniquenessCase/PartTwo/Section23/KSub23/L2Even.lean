@@ -17,6 +17,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -29,7 +32,7 @@ private theorem card_galoisField_two_le_three_of_le_one {m : ℕ} (hm : m ≤ 1)
     Nat.card (GaloisField 2 m) ≤ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   interval_cases m
-  · rw [CFSG.CGT.PushingUpLit.BHS.natCard_galoisField_two_zero]
+  · rw [card_galoisField_two_zero]
     norm_num
   · rw [GaloisField.card 2 1 one_ne_zero, pow_one]
     norm_num
@@ -48,7 +51,7 @@ private theorem nonsolvable_alt_or_isL2 {F : Type} [Field F]
     · have : Group.IsSolvable (PSL2MatrixGroup (GaloisField 2 m)) :=
         CFSG.SignalizerFunctorTheorem.CatalogBridge.isSolvable_psl2_of_card_le_three
           (card_galoisField_two_le_three_of_le_one (by omega))
-      exact absurd (CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_mulEquiv_lifted e) hns
+      exact absurd (isSolvable_of_mulEquiv_lifted e) hns
     · refine Or.inr ⟨m, hm2, hm, ?_⟩
       exact CFSG.Walter.blueprintLieModel_psl_two_of_mulEquiv 2 m (by
         calc 4 = 2 ^ 2 := by norm_num
@@ -57,7 +60,7 @@ private theorem nonsolvable_alt_or_isL2 {F : Type} [Field F]
     · have : Group.IsSolvable (Matrix.ProjGenLinGroup (Fin 2) (GaloisField 2 m)) :=
         CFSG.SignalizerFunctorTheorem.CatalogBridge.isSolvable_pgl2_of_card_le_three
           (card_galoisField_two_le_three_of_le_one (by omega))
-      exact absurd (CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_mulEquiv_lifted e) hns
+      exact absurd (isSolvable_of_mulEquiv_lifted e) hns
     · obtain ⟨ePGL⟩ := CFSG.GH74.Uniqueness.Bender.nonempty_pgl2_mulEquiv_psl2 m (by omega)
       have hm_dvd : m ∣ a := by
         obtain ⟨c, hc⟩ := hm
@@ -213,7 +216,7 @@ theorem eq_top_of_sylow_le_normalizer_of_isL2 {S : Type} [Group S]
       2 ^ a * ((2 ^ a) ^ 2 - 1) := by
     rw [← Nat.card_congr eS.toEquiv, hScard]
   have hHbarTop : Hbar = ⊤ :=
-    eq_top_of_nonsolvable ha1 (CFSG.Quasithin.H13.two_le_of_lieModel_psl_two hS)
+    eq_top_of_nonsolvable ha1 (InS3.two_le_of_lieModel_psl2 hS)
       hF Hbar hHbarNs hdiv hMcard
   have hHtop : H = ⊤ := by
     apply Subgroup.map_injective (f := eS.toMonoidHom) eS.injective

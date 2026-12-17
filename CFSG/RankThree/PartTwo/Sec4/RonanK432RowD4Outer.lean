@@ -21,15 +21,10 @@ theorem ordTrialityD4_eq (q : ℕ) (hq : 1 ≤ q) :
   zify [h2, h6]
   ring
 
-theorem three_dvd_ordTrialityD4_quotient (q : ℕ) : 3 ∣ q ^ 6 * (q ^ 8 + q ^ 4 + 1) := by
-  have hr : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
-  apply Nat.dvd_of_mod_eq_zero
-  rcases hr with hr | hr | hr <;> simp [Nat.pow_mod, Nat.add_mod, Nat.mul_mod, hr]
-
 theorem three_mul_ordG2_dvd_ordTrialityD4 (q : ℕ) : 3 * ordG2 q ∣ ordTrialityD4 q := by
   by_cases hq : 1 ≤ q
   · rw [ordTrialityD4_eq q hq, mul_comm 3 (ordG2 q)]
-    exact Nat.mul_dvd_mul_left (ordG2 q) (three_dvd_ordTrialityD4_quotient q)
+    exact Nat.mul_dvd_mul_left (ordG2 q) (CFSG.AGLEmbedding.OuterSylow.three_dvd_sixth_mul q)
   · have : q = 0 := by omega
     subst this
     simp [ordTrialityD4]

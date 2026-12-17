@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Wreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,12 +13,6 @@ variable {G : Type} [Group G]
 
 private theorem closure_swap12 (x y z : G) : closure {x, y, z} = closure {y, x, z} := by
   rw [show ({x, y, z} : Set G) = {y, x, z} from Set.insert_comm x y ({z} : Set G)]
-
-private theorem closure_swap23 (x y z : G) : closure {x, y, z} = closure {x, z, y} := by
-  congr 1
-  ext w
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  tauto
 
 private theorem closure_eq_of_odd_zpow {x y z c : G} (hx4 : x ^ 4 = 1)
     {i j k : ℤ} (hi : Odd i) (hc : c = x ^ i * y ^ j * z ^ k) :
@@ -129,6 +124,6 @@ theorem fzc_sy2_exchange {B : Subgroup G} (hBc : ∀ a ∈ B, ∀ b ∈ B, a * b
     have h1 : closure {b₃, b₁, b₂} = closure {c, b₁, b₂} :=
       closure_eq_of_odd_zpow (hB4 b₃ hb3) hk hcjk'
     exact ⟨b₁, b₂,
-      by rw [← h1, closure_swap12 b₃ b₁ b₂, closure_swap23 b₁ b₃ b₂, hgen]⟩
+      by rw [← h1, closure_swap12 b₃ b₁ b₂, closure_triple_swap b₁ b₃ b₂, hgen]⟩
 
 end CFSG.OddStandard.SmallF3.FritzII

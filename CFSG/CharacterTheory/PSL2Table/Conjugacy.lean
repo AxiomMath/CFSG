@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.PSL2Table.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,23 +20,7 @@ theorem conj_apply_SL (M A : SL(2, F)) (i j : Fin 2) :
       ((M : Matrix (Fin 2) (Fin 2) F) i 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 1 +
           (M : Matrix (Fin 2) (Fin 2) F) i 1 * (A : Matrix (Fin 2) (Fin 2) F) 1 1) *
         ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 j := by
-  rw [mul_apply_SL, mul_apply_SL, mul_apply_SL]
-
-theorem inv_apply_00 (M : SL(2, F)) :
-    ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 = (M : Matrix (Fin 2) (Fin 2) F) 1 1 := by
-  simp [Matrix.adjugate_fin_two]
-
-theorem inv_apply_01 (M : SL(2, F)) :
-    ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 1 = -(M : Matrix (Fin 2) (Fin 2) F) 0 1 := by
-  simp [Matrix.adjugate_fin_two]
-
-theorem inv_apply_10 (M : SL(2, F)) :
-    ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = -(M : Matrix (Fin 2) (Fin 2) F) 1 0 := by
-  simp [Matrix.adjugate_fin_two]
-
-theorem inv_apply_11 (M : SL(2, F)) :
-    ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 1 = (M : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-  simp [Matrix.adjugate_fin_two]
+  rw [sl_mul_apply, sl_mul_apply, sl_mul_apply]
 
 theorem sq_ne_one_of_ne {a : Fˣ} (h1 : a ≠ 1) (hm1 : a ≠ -1) : (a : F) ^ 2 ≠ 1 := by
   intro h
@@ -68,7 +53,7 @@ theorem conj_diag_mem_splitSL_iff {a : Fˣ} (ha : (a : F) ^ 2 ≠ 1) (M : SL(2, 
     rw [conj_apply_SL, inv_apply_00, inv_apply_10]
     simp
     ring
-  have hdet := det_entries M
+  have hdet := det_two M
   rw [mem_splitSL_iff, mem_splitSL_iff, h01, h10, neg_eq_zero, mul_eq_zero, mul_eq_zero,
     mul_eq_zero, mul_eq_zero]
   simp only [hd, or_false]
@@ -86,12 +71,12 @@ theorem conj_diag_mem_splitSL_iff {a : Fˣ} (ha : (a : F) ^ 2 ≠ 1) (M : SL(2, 
 
 theorem weyl_inv_mul_mem_splitSL {M : SL(2, F)} (h0 : (M : Matrix (Fin 2) (Fin 2) F) 0 0 = 0)
     (h1 : (M : Matrix (Fin 2) (Fin 2) F) 1 1 = 0) : weyl⁻¹ * M ∈ splitSL F := by
-  rw [mem_splitSL_iff, mul_apply_SL, mul_apply_SL]
+  rw [mem_splitSL_iff, sl_mul_apply, sl_mul_apply]
   simp [Matrix.adjugate_fin_two, h0, h1]
 
 theorem mem_splitSL_of_weyl_inv_mul {M : SL(2, F)} (h : weyl⁻¹ * M ∈ splitSL F) :
     (M : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 ∧ (M : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
-  rw [mem_splitSL_iff, mul_apply_SL, mul_apply_SL] at h
+  rw [mem_splitSL_iff, sl_mul_apply, sl_mul_apply] at h
   simp [Matrix.adjugate_fin_two] at h
   exact ⟨h.2, h.1⟩
 
@@ -102,11 +87,11 @@ theorem weyl_not_mem_splitSL : (weyl : SL(2, F)) ∉ splitSL F := by
 theorem exists_diag_of_mem_splitSL {A : SL(2, F)} (hA : A ∈ splitSL F) :
     ∃ a : Fˣ, A = diag a := by
   obtain ⟨h01, h10⟩ := hA
-  have hdet := det_entries A
+  have hdet := det_two A
   rw [h01, zero_mul, sub_zero] at hdet
   have h0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
   refine ⟨Units.mk0 _ h0, ?_⟩
-  apply SL_ext
+  apply SL_ext_entries
   · simp
   · simp [h01]
   · simp [h10]
@@ -128,9 +113,9 @@ theorem diag_eq_one_or_neg_one_iff (a : Fˣ) : (diag a = 1 ∨ diag a = -1) ↔ 
     rw [sq] at h
     rcases mul_self_eq_one_iff.mp h with h | h
     · left
-      apply SL_ext <;> simp [h]
+      apply SL_ext_entries <;> simp [h]
     · right
-      apply SL_ext <;> simp [neg_apply_SL, h]
+      apply SL_ext_entries <;> simp [neg_apply_SL, h]
 
 @[expose] def IsAntiNS (ν : F) (M : SL(2, F)) : Prop :=
   (M : Matrix (Fin 2) (Fin 2) F) 1 1 = -(M : Matrix (Fin 2) (Fin 2) F) 0 0 ∧
@@ -141,7 +126,7 @@ theorem conj_mem_nonsplitSL_iff (h2 : (2 : F) ≠ 0) {ν : F} (hν : ¬ IsSquare
     (M : SL(2, F)) :
     M * C * M⁻¹ ∈ nonsplitSL ν ↔ M ∈ nonsplitSL ν ∨ IsAntiNS ν M := by
   obtain ⟨hC1, hC2⟩ := hC
-  have hdet := det_entries M
+  have hdet := det_two M
   set α := (M : Matrix (Fin 2) (Fin 2) F) 0 0
   set β := (M : Matrix (Fin 2) (Fin 2) F) 0 1
   set γ := (M : Matrix (Fin 2) (Fin 2) F) 1 0
@@ -238,9 +223,9 @@ theorem antiNS_mul_mem {ν : F} {W M : SL(2, F)} (hW : IsAntiNS ν W) (hM : M �
   obtain ⟨hW1, hW2⟩ := hW
   obtain ⟨hM1, hM2⟩ := hM
   constructor
-  · rw [mul_apply_SL, mul_apply_SL, hW1, hW2, hM1, hM2]
+  · rw [sl_mul_apply, sl_mul_apply, hW1, hW2, hM1, hM2]
     ring
-  · rw [mul_apply_SL, mul_apply_SL, hW1, hW2, hM1, hM2]
+  · rw [sl_mul_apply, sl_mul_apply, hW1, hW2, hM1, hM2]
     ring
 
 theorem inv_mul_mem_of_antiNS {ν : F} {W W' : SL(2, F)} (hW : IsAntiNS ν W)
@@ -248,10 +233,10 @@ theorem inv_mul_mem_of_antiNS {ν : F} {W W' : SL(2, F)} (hW : IsAntiNS ν W)
   obtain ⟨hW1, hW2⟩ := hW
   obtain ⟨hW1', hW2'⟩ := hW'
   constructor
-  · rw [mul_apply_SL, mul_apply_SL, inv_apply_00, inv_apply_01, inv_apply_10, inv_apply_11,
+  · rw [sl_mul_apply, sl_mul_apply, inv_apply_00, inv_apply_01, inv_apply_10, inv_apply_11,
       hW1, hW2, hW1', hW2']
     ring
-  · rw [mul_apply_SL, mul_apply_SL, inv_apply_00, inv_apply_01, inv_apply_10, inv_apply_11,
+  · rw [sl_mul_apply, sl_mul_apply, inv_apply_00, inv_apply_01, inv_apply_10, inv_apply_11,
       hW1, hW2, hW1', hW2']
     ring
 
@@ -259,9 +244,9 @@ theorem antiNS_conj {ν : F} {W C : SL(2, F)} (hW : IsAntiNS ν W) (hC : C ∈ n
     W * C * W⁻¹ = C⁻¹ := by
   obtain ⟨hW1, hW2⟩ := hW
   obtain ⟨hC1, hC2⟩ := hC
-  have hdet := det_entries W
+  have hdet := det_two W
   rw [hW1, hW2] at hdet
-  apply SL_ext <;>
+  apply SL_ext_entries <;>
     simp only [conj_apply_SL, inv_apply_00, inv_apply_01, inv_apply_10, inv_apply_11, hW1, hW2,
       hC1, hC2]
   · linear_combination ((C : Matrix (Fin 2) (Fin 2) F) 0 0) * hdet
@@ -273,7 +258,7 @@ theorem antiNS_not_mem (h2 : (2 : F) ≠ 0) {ν : F} {W : SL(2, F)} (hW : IsAnti
     (hν0 : ν ≠ 0) : W ∉ nonsplitSL ν := by
   rintro ⟨h1, h2'⟩
   obtain ⟨hW1, hW2⟩ := hW
-  have hdet := det_entries W
+  have hdet := det_two W
   have ha : (W : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 := by
     have : 2 * (W : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 := by linear_combination hW1 - h1
     exact (mul_eq_zero.mp this).resolve_left h2
@@ -295,18 +280,18 @@ theorem exists_antiNS [Fintype F] (hF : ringChar F ≠ 2) {ν : F} (hν0 : ν �
 theorem eq_one_or_neg_one_of_mem_nonsplitSL {ν : F} {C : SL(2, F)} (hC : C ∈ nonsplitSL ν)
     (hy : (C : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) : C = 1 ∨ C = -1 := by
   obtain ⟨h1, h2⟩ := hC
-  have hdet := det_entries C
+  have hdet := det_two C
   simp only [h1, h2, hy, mul_zero, sub_zero] at hdet
   rcases mul_self_eq_one_iff.mp hdet with h | h
   · left
-    apply SL_ext <;> simp [h, h1, h2, hy]
+    apply SL_ext_entries <;> simp [h, h1, h2, hy]
   · right
-    apply SL_ext <;> simp [neg_apply_SL, h, h1, h2, hy]
+    apply SL_ext_entries <;> simp [neg_apply_SL, h, h1, h2, hy]
 
 theorem conj_unip_apply_00 (M : SL(2, F)) (t : F) :
     ((M * unip t * M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
       1 - (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 1 0 * t := by
-  have hdet := det_entries M
+  have hdet := det_two M
   rw [conj_apply_SL, inv_apply_00, inv_apply_10]
   simp
   linear_combination hdet
@@ -328,14 +313,14 @@ theorem conj_unip_apply_10 (M : SL(2, F)) (t : F) :
 theorem conj_unip_apply_11 (M : SL(2, F)) (t : F) :
     ((M * unip t * M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 1 =
       1 + (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 1 0 * t := by
-  have hdet := det_entries M
+  have hdet := det_two M
   rw [conj_apply_SL, inv_apply_01, inv_apply_11]
   simp
   linear_combination hdet
 
 theorem conj_unip_of_borel {M : SL(2, F)} (hM : (M : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
     (t : F) : M * unip t * M⁻¹ = unip ((M : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * t) := by
-  apply SL_ext
+  apply SL_ext_entries
   · rw [conj_unip_apply_00, hM]; simp
   · rw [conj_unip_apply_01]; simp
   · rw [conj_unip_apply_10, hM]; simp

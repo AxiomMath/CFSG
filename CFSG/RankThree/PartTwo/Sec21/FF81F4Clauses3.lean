@@ -29,7 +29,7 @@ theorem isElemAb_toC (e : ↥Y ≃* F42C) [Finite X] {B : Subgroup X} (hBY : B �
   · intro c₁ h₁ c₂ h₂
     apply ιY_injective e
     rw [map_mul, map_mul]
-    exact elemAb_comm hB _ h₁ _ h₂
+    exact S59.comm_elemAb hB _ h₁ _ h₂
   · intro c hc
     apply ιY_injective e
     rw [map_pow, map_one]

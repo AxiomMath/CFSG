@@ -2,6 +2,9 @@
 module
 
 public import Certificates.Kernel.Sporadic.L2.G1
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -24,7 +27,7 @@ theorem sort_mono {n : Nat} {f ord : Nat → Nat}
   induction b with
   | zero => omega
   | succ b ih =>
-    have hs := nblt.1 (allN_get h (show b < Nat.pred n by rw [Nat.pred_eq_sub_one]; omega))
+    have hs := CFSG.blt_eq_true.1 (CertificateChecks.KernelSpor.Q3AG.allN_get h (show b < Nat.pred n by rw [Nat.pred_eq_sub_one]; omega))
     rcases Nat.lt_succ_iff_lt_or_eq.1 hab with h1 | h1
     · exact (ih h1 (by omega)).trans hs
     · subst h1
@@ -33,11 +36,11 @@ theorem sort_mono {n : Nat} {f ord : Nat → Nat}
 theorem sort_inj {n : Nat} {f ord pos : Nat → Nat} (h : sortK n f ord pos = true) :
     ∀ i < n, ∀ j < n, f i = f j → i = j := by
   unfold sortK at h
-  rw [band] at h
+  rw [CFSG.KS.bAnd_iff] at h
   obtain ⟨hm, hp⟩ := h
   have hpos : ∀ i < n, pos i < n ∧ ord (pos i) = i := fun i hi => by
-    have := allN_get hp hi
-    rw [sB, band, nblt, nbeq] at this
+    have := CertificateChecks.KernelSpor.Q3AG.allN_get hp hi
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at this
     exact this
   intro i hi j hj he
   obtain ⟨hi1, hi2⟩ := hpos i hi
@@ -100,12 +103,6 @@ theorem fpConj_unpack {G GI A : Nat} (_hG : cn G = true) (hGI : cn GI = true) (h
     e 1234 (by norm_num), e 77 (by norm_num)]
   rfl
 
-theorem fpConj_eq (g gi a : Array Nat) : fpConj g gi a = fp (conjA g gi a) := by
-  unfold fpConj fp conjA
-  simp only [compA_get (by norm_num : 17 < 1782), compA_get (by norm_num : 333 < 1782),
-    compA_get (by norm_num : 901 < 1782), compA_get (by norm_num : 1500 < 1782),
-    compA_get (by norm_num : 1234 < 1782), compA_get (by norm_num : 77 < 1782)]
-
 theorem aIdx_get (hv : ∀ i < 2835, aVt i = true) (hs : sortK 2835 fA ordA posA = true)
     {j : Nat} (hj : j < 2835) : aIdx.getD (fA j) 2835 = j := by
   unfold aIdx
@@ -157,7 +154,7 @@ theorem vtab_at {s v : Nat} (hs : s < 2) (hv : v < 2997) :
 theorem vtab_getA (hv : ∀ i < 2835, aVt i = true) (hsA : sortK 2835 fA ordA posA = true)
     {s v : Nat} (hs : s < 2) (hvl : v < 2835) (h : vtA s v = true) : (vtab s)[v]! = VK s v := by
   unfold vtA at h
-  rw [sB, band, band, nblt, nbeq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at h
   obtain ⟨hlt, hf, -⟩ := h
   rw [vtab_at hs (by omega)]
   unfold actV
@@ -170,25 +167,25 @@ theorem vtab_getW (hw : ∀ j < 162, tVt j = true) (hsT : sortK 486 fT ordT posT
     (vtab s)[2835 + j]! = VK s (2835 + j) := by
   unfold vtW at h
   simp only [show Nat.add 2835 j = 2835 + j from rfl] at h
-  rw [sB, band, band, nble, nblt, sB, sB] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.ble_gl, CFSG.blt_eq_true, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2, h3⟩ := h
   set C := pc (XG s) (pc (TK j 0) (XGI s))
   have hC : P (conjA gens[s]! gensInv[s]! wPts[j]!) C := p_conj (pG hs) (pGI hs) (pW hw hj)
   have hj' : VK s (2835 + j) - 2835 < 162 := by omega
   have key : ∃ k < 3, fp (conjA gens[s]! gensInv[s]! wPts[j]!) =
       fT (3 * (VK s (2835 + j) - 2835) + k) := by
-    simp only [bif_true, nbeq] at h3
+    simp only [CFSG.bif_iff, CFSG.beq_eq_true] at h3
     by_cases e0 : TK (VK s (2835 + j) - 2835) 0 = C
     · exact ⟨0, by norm_num, by rw [hC.1, fp_unpack, ← e0]; rfl⟩
-    · have h3' := h3.2 (Q3AG.nbeq_false e0)
+    · have h3' := h3.2 (CFSG.KC.SlpM.chk_beq_false e0)
       by_cases e1 : TK (VK s (2835 + j) - 2835) 1 = C
       · exact ⟨1, by norm_num, by rw [hC.1, fp_unpack, ← e1]; rfl⟩
-      · exact ⟨2, by norm_num, by rw [hC.1, fp_unpack, ← h3'.2 (Q3AG.nbeq_false e1)]; rfl⟩
+      · exact ⟨2, by norm_num, by rw [hC.1, fp_unpack, ← h3'.2 (CFSG.KC.SlpM.chk_beq_false e1)]; rfl⟩
   obtain ⟨k, hk, hfk⟩ := key
   rw [vtab_at hs (by omega)]
   unfold actV
   rw [ite_eq_right (by omega), show 2835 + j - 2835 = j by omega]
-  rw [fpConj_eq, hfk, vIdx_get hw hsT hj' hk]
+  rw [CFSG.KS.FpBfs.fpConj_eq, hfk, vIdx_get hw hsT hj' hk]
   omega
 
 theorem conjEq_P {g gi a b : Array Nat} {G GI A B : Nat} (hg : P g G) (hgi : P gi GI)
@@ -201,32 +198,32 @@ theorem sendsB_eq (hv : ∀ i < 2835, aVt i = true) (hw : ∀ j < 162, tVt j = t
     sendsB g gi v v' = sendsK G GI v v' := by
   unfold sendsB sendsK
   by_cases ha : v < 2835
-  · rw [ite_eq_left ha, show Nat.blt v 2835 = true from nblt.2 ha]
+  · rw [ite_eq_left ha, show Nat.blt v 2835 = true from CFSG.blt_eq_true.2 ha]
     by_cases hb : v' < 2835
-    · rw [decide_eq_true hb, show Nat.blt v' 2835 = true from nblt.2 hb,
+    · rw [decide_eq_true hb, show Nat.blt v' 2835 = true from CFSG.blt_eq_true.2 hb,
         conjEq_P hg hgi (pA hv ha) (pA hv hb)]
       rfl
     · rw [decide_eq_false hb,
-        nblt_f hb]
+        CFSG.blt_false hb]
       rfl
-  · rw [ite_eq_right ha, nblt_f (b := 2835) ha]
+  · rw [ite_eq_right ha, CFSG.blt_false (b := 2835) ha]
     have hj : v - 2835 < 162 := by omega
     by_cases hb : 2835 ≤ v' ∧ v' < 2997
     · have hj' : v' - 2835 < 162 := Nat.sub_lt_left_of_lt_add hb.1 hb.2
       rw [decide_eq_true hb.1,
         decide_eq_true hb.2,
-        show Nat.ble 2835 v' = true from nble.2 hb.1, show Nat.blt v' 2997 = true from nblt.2 hb.2,
-        sB, sB, conjEq_P hg hgi (pW hw hj) (pT hw hj' (by norm_num : 0 < 3)),
+        show Nat.ble 2835 v' = true from CFSG.ble_gl.2 hb.1, show Nat.blt v' 2997 = true from CFSG.blt_eq_true.2 hb.2,
+        CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, conjEq_P hg hgi (pW hw hj) (pT hw hj' (by norm_num : 0 < 3)),
         conjEq_P hg hgi (pW hw hj) (pT hw hj' (by norm_num : 1 < 3)),
         conjEq_P hg hgi (pW hw hj) (pT hw hj' (by norm_num : 2 < 3))]
       cases Nat.beq (TK (v' - 2835) 0) (pc G (pc (TK (v - 2835) 0) GI)) <;>
         cases Nat.beq (TK (v' - 2835) 1) (pc G (pc (TK (v - 2835) 0) GI)) <;> rfl
     · rcases not_and_or.1 hb with hb | hb
       · rw [decide_eq_false hb,
-          nble_f hb]
+          CFSG.ble_ne hb]
         rfl
       · rw [decide_eq_false hb,
-          nblt_f hb]
+          CFSG.blt_false hb]
         cases decide (2835 ≤ v') <;> cases Nat.ble 2835 v' <;> rfl
 
 end CertificateChecks.KernelSpor.L2G

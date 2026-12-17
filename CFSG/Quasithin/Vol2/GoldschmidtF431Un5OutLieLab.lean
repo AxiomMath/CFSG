@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431AGLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLift
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieF
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModU5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -14,24 +15,6 @@ set_option linter.unusedSectionVars false
 open Matrix Subgroup CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartOne.U5K.Hyp CFSG.Quasithin.H13.Sec53F.Unit CFSG.Quasithin.H13.F431.Un
   CFSG.Quasithin.H13.F431 CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem lab5_isCoatom_map {Y : Type*} [Group Y] (e : Y ≃* Y) {B : Subgroup Y} (hB : IsCoatom B) :
-    IsCoatom (B.map e.toMonoidHom) := by
-  have c1 : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id Y := by ext x; simp
-  have c2 : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Y := by ext x; simp
-  refine ⟨fun htop => hB.1 ?_, fun C hC => ?_⟩
-  · have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rwa [Subgroup.map_map, c1, Subgroup.map_id,
-      Subgroup.map_top_of_surjective _ e.symm.surjective] at this
-  · have h1 : B < C.map e.symm.toMonoidHom := by
-      refine lt_of_le_of_ne ?_ fun hEq => hC.ne ?_
-      · have := Subgroup.map_mono (f := e.symm.toMonoidHom) hC.le
-        rwa [Subgroup.map_map, c1, Subgroup.map_id] at this
-      · rw [hEq, Subgroup.map_map, c2, Subgroup.map_id]
-    have h2 := hB.2 _ h1
-    have := congrArg (Subgroup.map e.toMonoidHom) h2
-    rwa [Subgroup.map_map, c2, Subgroup.map_id,
-      Subgroup.map_top_of_surjective _ e.surjective] at this
 
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
@@ -52,7 +35,7 @@ theorem lab5_map_eq {g : MulAut (hypPSU h 2 1)} (hg : g ∈ autStab (hypProjUnit
       obtain ⟨y, hy, rfl⟩ := hx
       simpa [hU] using hy
     exact ⟨g⁻¹ x, hBN hx', by simp⟩
-  have hco := lab5_isCoatom_map g hB
+  have hco := isCoatom_map_equiv g hB
   rcases hY.above _ hNB hco.1 with h1 | h1
   · rcases hco.le_iff.1 h1 with h2 | h2
     · exact absurd h2 hY.coatom₀.1
@@ -74,7 +57,7 @@ theorem autStab_U_le_Pt (hf : 2 ≤ f) {g : MulAut (hypPSU h 2 1)}
     have hz := z5Y_mem_centerOf (h := h) hf
     have h2 : g (z5Y h) ∈ centerOf (perfectCore (u5LnP h)) := by
       rw [← h1, perfectCore_map_of_injective g.toMonoidHom g.injective,
-        centerOf_map_of_injective g.toMonoidHom g.injective]
+        ASVolI.burnsideB46_centerOf_map g.toMonoidHom g.injective]
       exact Subgroup.mem_map_of_mem _ hz
     rw [centerOf_u5LnP_eq_bot hf, Subgroup.mem_bot] at h2
     exact z5Y_ne_one (g.injective (h2.trans (map_one g).symm))
@@ -97,5 +80,36 @@ theorem autStab_U_le_Ln (hf : 2 ≤ f) {g : MulAut (hypPSU h 2 1)}
     rw [h1, h3] at h4
     exact hY.ne h4
   · exact h1
+
+end CFSG.Quasithin.H13.F431.Un.OL5
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL5
+open Matrix
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Quasithin.H13.Sec53F.Unit
+open CFSG.Quasithin.H13.F431.Un
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.F431
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+include h in
+public theorem burnsideF4m_lab5_perm {g : MulAut (hypPSU h 2 1)}
+    (hg : g ∈ autStab (hypProjUnitriangular h 2 1)) :
+    ((u5PtP h).map g.toMonoidHom = u5PtP h ∧ (u5LnP h).map g.toMonoidHom = u5LnP h) ∨
+      ((u5PtP h).map g.toMonoidHom = u5LnP h ∧ (u5LnP h).map g.toMonoidHom = u5PtP h) := by
+  have hY := u5_yamStd (h := h)
+  have hne : (u5PtP h).map g.toMonoidHom ≠ (u5LnP h).map g.toMonoidHom := fun e =>
+    hY.ne (Subgroup.map_injective g.injective e)
+  rcases lab5_map_eq h hg hY.coatom₀ hY.le₀ with h1 | h1 <;>
+    rcases lab5_map_eq h hg hY.coatom₁ hY.le₁ with h2 | h2
+  · exact absurd (h1.trans h2.symm) hne
+  · exact Or.inl ⟨h1, h2⟩
+  · exact Or.inr ⟨h1, h2⟩
+  · exact absurd (h1.trans h2.symm) hne
 
 end CFSG.Quasithin.H13.F431.Un.OL5

@@ -58,7 +58,7 @@ theorem seventeen_fiftyfive (D : Data G)
   have h3n : 3 ≤ n := by
     have hnpos : 0 < n := by
       rcases hshape with h | h
-      · exact lt_of_lt_of_le (by norm_num) (s13_two_le_of_isL2 h)
+      · exact lt_of_lt_of_le (by norm_num) (UC22.two_le_of_isL2 h)
       · exact lt_of_lt_of_le (by norm_num) (s13_odd_three_le_of_isSz h).2
     exact hs3.trans (Nat.le_of_dvd hnpos hsn)
   have hn4 : n ≠ 4 := by

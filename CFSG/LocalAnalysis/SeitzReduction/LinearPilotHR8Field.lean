@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8RootTorus
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSL
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -11,27 +14,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem forall_isPComponent_lieModel_of_not_inner {m : ℕ} (hm : 3 ≤ m)
-    (hdet : SLmEvenTypeDetAt m) {S : Type} [Group S] [Finite S] {f : ℕ}
-    (hS : LieModel S .PSL m 2 (2 * f)) {σ : MulAut S} (hσ : orderOf σ = 2)
-    (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {D : Subgroup (fixedSubgroup σ)}
-    (hD : IsComponent D) (hDm : LieModel (D ⧸ center D) .PSL m 2 f) :
-    ∀ P : Subgroup (fixedSubgroup σ), IsPComponent 2 P → LieModel P .PSL m 2 f := by
-  have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL m 2 (2 * f) :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hS).1
-  have hDp : IsPComponent 2 D := isPComponent_two_of_isComponent hD
-  rcases psl_outer_fixed_exact hadm hS σ hσ hout with
-    h | h | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
-  · intro P hP
-    obtain ⟨-, hmP, -⟩ := h P hP
-    rwa [Nat.mul_div_cancel_left f (by norm_num : 0 < 2)] at hmP
-  · obtain ⟨hadm', hmD⟩ := h D hDp
-    obtain ⟨htt, -, -⟩ := typeDet_of_simple hdet hD.1 (isSimpleGroup_of_lieModel_PSU hmD) hDm
-      hadm' hmD
-    exact absurd htt (by decide)
-  · exact (no_component_statedSp hdet hk hr Φ hD hm hDm).elim
-  · exact (h D hDp).elim
 
 @[expose] def NeighbourOvergroupSLmField {Y : Type} [Group Y] (s : Y) (D : Subgroup Y)
     (m f : ℕ) : Prop :=
@@ -67,11 +49,11 @@ theorem NeighbourOvergroupSLm.field {Y : Type} [Group Y] [Finite Y] (hO : pPrime
       apply hov.1
       rw [h1]
       exact one_mem _
-    have hall := forall_isPComponent_lieModel_of_not_inner hm hdet hmodel hτ2 hov.1 hD'c hD'm
+    have hall := E6Pilot.forall_isPComponent_lieModel_of_not_inner hm hdet hmodel hτ2 hov.1 hD'c hD'm
     have hD'Z : center ((D.subgroupOf Kc).subgroupOf
         (fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩))) = ⊥ :=
-      F4Pilot.center_eq_bot_of_isQuasisimple hD'c.1
-        (isSimpleGroup_of_lieModel_PSL (hall _ (isPComponent_two_of_isComponent hD'c)))
+      GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD'c.1
+        (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL (hall _ (GH74.E2.isPComponent_two_of_component hD'c)))
     have hDfix : D.subgroupOf Kc ≤ fixedSubgroup (Kc.normalizerMonoidHom ⟨s, hsN⟩) := by
       rw [F4Pilot.fixedSubgroup_normalizerMonoidHom]
       intro x hx

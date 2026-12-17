@@ -2,16 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.HNFStab
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.HNFMax
-public import Certificates.Certificate26720
-public import Certificates.Certificate26721
-public import Certificates.Certificate26722
-public import Certificates.Certificate26723
-public import Certificates.Certificate26724
 public import Certificates.Certificate26725
 public import Certificates.Certificate26726
-public import Certificates.Certificate26727
 public import Certificates.Certificate26728
-public import Certificates.Certificate26729
+import Certificates.Kernel.HNF26720.Facts
+import Certificates.Kernel.HNF26729.Facts
+import Certificates.Kernel.HNFO4.Facts
+import Certificates.Kernel.HNFOrb.Facts
+import Certificates.Kernel.HNFSub.Facts
 
 public section
 
@@ -33,43 +31,7 @@ theorem hnfSetup_facts :
     ∀ i j : Fin 9, i ≠ j →
       Disjoint (conjOrb (centralizer ({aJ} : Set ↥JH)) (hnfBeta i))
         (conjOrb (centralizer ({aJ} : Set ↥JH)) (hnfBeta j)) :=
-  Certificates.certificate26720
-
-theorem hnfOrbit1_lower :
-    1408 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[1]!)).ncard :=
-  Certificates.certificate26721
-
-theorem hnfOrbit2_lower :
-    2200 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[2]!)).ncard :=
-  Certificates.certificate26722
-
-theorem hnfOrbit3_lower :
-    5775 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[3]!)).ncard :=
-  Certificates.certificate26723
-
-theorem hnfOrbit4_lower :
-    35200 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[4]!)).ncard :=
-  Certificates.certificate26724
-
-theorem hnfOrbit5_lower :
-    123200 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[5]!)).ncard :=
-  Certificates.certificate26725
-
-theorem hnfOrbit6_lower :
-    277200 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[6]!)).ncard :=
-  Certificates.certificate26726
-
-theorem hnfOrbit7_lower :
-    354816 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[7]!)).ncard :=
-  Certificates.certificate26727
-
-theorem hnfOrbit8_lower :
-    739200 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[8]!)).ncard :=
-  Certificates.certificate26728
-
-theorem hnfStab_card :
-    240 ≤ Nat.card ↥(hnfC0 ⊓ centralizer ({hnfRep hnfRepWords[8]!} : Set ↥JH)) :=
-  Certificates.certificate26729
+  CertificateChecks.KernelHNF26720.facts
 
 section Orbits
 
@@ -79,14 +41,14 @@ theorem hnf_orbit_lower (i : Fin 9) : hnfS i ≤ (conjOrb hnfC0 (hnfBeta i)).nca
   · show 1 ≤ _
     exact Nat.one_le_iff_ne_zero.2 ((Set.ncard_pos (Set.toFinite _)).2
       ⟨_, mem_conjOrb_self _ _⟩).ne'
-  · exact hnfOrbit1_lower
-  · exact hnfOrbit2_lower
-  · exact hnfOrbit3_lower
-  · exact hnfOrbit4_lower
-  · exact hnfOrbit5_lower
-  · exact hnfOrbit6_lower
-  · exact hnfOrbit7_lower
-  · exact hnfOrbit8_lower
+  · exact CertificateChecks.KernelHNFOrb.bound1
+  · exact CertificateChecks.KernelHNFOrb.bound2
+  · exact CertificateChecks.KernelHNFOrb.bound3
+  · exact CertificateChecks.KernelHNFO4.bound4
+  · exact Certificates.certificate26725
+  · exact Certificates.certificate26726
+  · exact CertificateChecks.KernelHNFSub.bound7
+  · exact Certificates.certificate26728
 
 end Orbits
 
@@ -111,7 +73,7 @@ section Equality
 theorem hnf_card_C0 : 177408000 ≤ Nat.card ↥hnfC0 := by
   have hfin := finite_JH
   have h8 : 739200 ≤ (conjOrb hnfC0 (hnfRep hnfRepWords[8]!)).ncard := hnf_orbit_lower 8
-  have hs := hnfStab_card
+  have hs := CertificateChecks.KernelHNF26729.bound
   have hmul := ncard_conjOrb_mul hnfC0 (hnfRep hnfRepWords[8]!)
   rw [← hmul]
   calc 177408000 = 739200 * 240 := by norm_num

@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Base.IncidenceBase
 public import CFSG.Monster.B.TwoA.Base.GeomLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 @[expose] public noncomputable section
 
@@ -27,7 +28,7 @@ theorem subOf_conjSub
   constructor
   · intro hx
     have hy : (k : G)⁻¹ * ((Additive.toMul x : E) : G) * (k : G)⁻¹⁻¹ ∈ E :=
-      conj_mem_of_normalizer (Subgroup.inv_mem _ k.2) (Additive.toMul x).2
+      conj_mem_of_norm (Subgroup.inv_mem _ k.2) (Additive.toMul x).2
     rw [inv_inv] at hy
     refine ⟨Additive.ofMul ⟨_, hy⟩, hx, ?_⟩
     apply (Additive.toMul).injective

@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.G24Rigid
 public import CFSG.Certificates.Kernel.G24KeySound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -9,20 +12,10 @@ namespace CFSG.KC.G24Rigid
 
 open CFSG.KC.Enum CFSG.KC.Pack CFSG.KC.G24Key
 
-theorem nif_beq' (c k t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t (Nat.beq c k) = if c = k then t else e := by
-  cases h : Nat.beq c k
-  · rw [ite_eq_right fun e => by rw [e, Nat.beq_refl] at h; exact Bool.noConfusion h]
-  · rw [ite_eq_left (Nat.eq_of_beq_eq_true h)]
-
-theorem bif_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c =
-    (if c = true then t else e) := by
-  cases c <;> rfl
-
 theorem tlet_eq (Z B : ℕ → ℕ) (c q : ℕ) :
     tlet Z B c q = if c = 0 then Z q else ap (B (c - 1)) q := by
   unfold tlet
-  rw [nif_beq']
+  rw [nIf_beq]
   rfl
 
 variable {F : ℕ → ℕ → ℕ} {g : ℕ → Pm}
@@ -32,7 +25,7 @@ theorem wG_eq : ∀ (w : List ℕ), (∀ c ∈ w, ∀ x : Fin 1365, F c x = (g c
   | [], _, _ => rfl
   | c :: w, h, x => by
     change strictN (wG F w x) (F c) = _
-    rw [strictN_eq, wG_eq w (fun c' hc' => h c' (List.mem_cons_of_mem _ hc')) x,
+    rw [KS.QMdlK.strictN_q, wG_eq w (fun c' hc' => h c' (List.mem_cons_of_mem _ hc')) x,
       h c List.mem_cons_self, List.map_cons, List.prod_cons, Equiv.Perm.mul_apply]
 
 theorem itN_eq {f : ℕ → ℕ} {u : Pm} (hf : ∀ x : Fin 1365, f x = (u x : ℕ)) :
@@ -42,7 +35,7 @@ theorem itN_eq {f : ℕ → ℕ} {u : Pm} (hf : ∀ x : Fin 1365, f x = (u x : �
     simp
   | e + 1, x => by
     change strictN (itN f e x) f = _
-    rw [strictN_eq, itN_eq hf e x, hf, pow_succ', Equiv.Perm.mul_apply]
+    rw [KS.QMdlK.strictN_q, itN_eq hf e x, hf, pow_succ', Equiv.Perm.mul_apply]
 
 theorem fixN_iff {f : ℕ → ℕ} {u : Pm} (hf : ∀ x : Fin 1365, f x = (u x : ℕ)) (e : ℕ) :
     fixN f e = true ↔ ∀ x : Fin 1365, (x : ℕ) < 3 → (u ^ e) x = x := by
@@ -81,11 +74,11 @@ theorem ordK_spec {w : List ℕ} {v : ℕ} (hF : ∀ c ∈ w, ∀ x : Fin 1365, 
     (hsep : ∀ u ∈ H, (∀ x : Fin 1365, (x : ℕ) < 3 → u x = x) → u = 1) (hv : 0 < v)
     (h : ordK F w v = true) : orderOf (w.map g).prod = v := by
   unfold ordK at h
-  obtain ⟨h1, h2⟩ := band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   rw [orderOf_eq_iff hv]
   refine ⟨pow_eq_one_of_fixN hF hg hsep h1, fun m hm hm0 e => ?_⟩
   have := allN_spec h2 m hm
-  simp only [bif_eq] at this
+  simp only [KS.Raw.Orb.bIf_eq] at this
   rw [ite_eq_right (by rw [Nat.beq_eq]; omega)] at this
   have hfx : fixN (wG F w) m = true := (fixN_iff (wG_eq w hF) m).2 fun x _ => by rw [e]; rfl
   rw [ite_eq_left hfx] at this
@@ -95,7 +88,7 @@ theorem ownK_spec : ∀ {T : List (List ℕ × ℕ)}, ownK F T = true → ∀ t 
   | [], _, t, ht => absurd ht List.not_mem_nil
   | s :: T, h, t, ht => by
     change bAnd(ordK F s.1 s.2, ownK F T) = true at h
-    obtain ⟨h1, h2⟩ := band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rcases List.mem_cons.1 ht with rfl | ht
     · exact h1
     · exact ownK_spec h2 t ht
@@ -109,7 +102,7 @@ theorem refK_spec {T : List (List ℕ × ℕ)} {r : ℕ}
   simp only [strictB_eq] at h
   generalize Nat.land (Nat.sub r (nat_lit 1)) (nat_lit 31) = t at h
   generalize Nat.shiftRight (Nat.sub r (nat_lit 1)) (nat_lit 5) = m at h
-  obtain ⟨hlt, h⟩ := band_iff.1 h
+  obtain ⟨hlt, h⟩ := band_true.1 h
   have hlt' : t < T.length := Nat.le_of_ble_eq_true hlt
   have hget : T.getD t ([], 0) = T[t] := by
     rw [List.getD_eq_getElem _ _ hlt']
@@ -117,9 +110,9 @@ theorem refK_spec {T : List (List ℕ × ℕ)} {r : ℕ}
   refine ⟨T[t], List.getElem_mem hlt', fun ho => ?_⟩
   have hFt := hF _ (List.getElem_mem hlt')
   have hgt := hg _ (List.getElem_mem hlt')
-  rw [bif_eq] at h
+  rw [KS.Raw.Orb.bIf_eq] at h
   by_cases hm : Nat.blt m 3 = true
-  · rw [ite_eq_left hm, bif_eq] at h
+  · rw [ite_eq_left hm, KS.Raw.Orb.bIf_eq] at h
     have hm3 : m < 3 := Nat.le_of_ble_eq_true hm
     by_cases hb : Nat.beq (itN (wG F T[t].1) T[t].2 m) m = true
     · rw [ite_eq_left hb] at h
@@ -135,7 +128,7 @@ theorem refK_spec {T : List (List ℕ × ℕ)} {r : ℕ}
       rw [e2]
       exact Nat.beq_refl _
   · rw [ite_eq_right hm] at h
-    obtain ⟨hd, hfx⟩ := band_iff.1 h
+    obtain ⟨hd, hfx⟩ := band_true.1 h
     have hd' : Nat.sub m 2 < T[t].2 := Nat.le_of_ble_eq_true hd
     have hm3 : 3 ≤ m := by
       by_contra hc
@@ -152,7 +145,7 @@ theorem levK_spec {G : ℕ → ℕ → ℕ → ℕ} {T : List (List ℕ × ℕ)}
     ∀ k < n, R k ≠ 0 → SK k = 0 → refK (G k) T (R k) = true := by
   intro k hk hr hs
   have := allN_spec h k hk
-  simp only [strictB_eq, bif_eq] at this
+  simp only [strictB_eq, KS.Raw.Orb.bIf_eq] at this
   rw [ite_eq_right (by rw [Nat.beq_eq]; exact hr), ite_eq_left (by rw [Nat.beq_eq]; exact hs)] at this
   exact this
 
@@ -166,10 +159,10 @@ theorem cntK_eq (R SK : ℕ → ℕ) (n : ℕ) :
   | cons k l ih =>
     rw [List.foldr_cons, ih, List.countP_cons]
     by_cases hp : R k = 0 ∧ SK k = 0
-    · rw [nif_true (by rw [band_iff, Nat.beq_eq, Nat.beq_eq]; exact hp)]
+    · rw [nIf_true (by rw [band_true, Nat.beq_eq, Nat.beq_eq]; exact hp)]
       simp [hp]
-    · rw [nif_false (Bool.eq_false_iff.2 fun e => hp (by
-        rw [band_iff, Nat.beq_eq, Nat.beq_eq] at e
+    · rw [nIf_false (Bool.eq_false_iff.2 fun e => hp (by
+        rw [band_true, Nat.beq_eq, Nat.beq_eq] at e
         exact e))]
       simp [hp]
 
@@ -181,8 +174,8 @@ theorem slpK_spec {S A : ℕ → ℕ} {n : ℕ} (h : slpK S A n = true) :
   simp only [strictB_eq] at this
   have ej : Nat.add (j - 2) 2 = j := by change j - 2 + 2 = j; omega
   rw [ej] at this
-  obtain ⟨ha, this⟩ := band_iff.1 this
-  obtain ⟨hb, this⟩ := band_iff.1 this
+  obtain ⟨ha, this⟩ := band_true.1 this
+  obtain ⟨hb, this⟩ := band_true.1 this
   exact ⟨Nat.le_of_ble_eq_true ha, Nat.le_of_ble_eq_true hb, fun p hp =>
     Nat.eq_of_beq_eq_true (allN_spec this p hp)⟩
 
@@ -197,24 +190,19 @@ theorem ptEqK_spec {P : ℕ} {f : ℕ → ℕ} (h : ptEqK P f = true) : ∀ p < 
   | 0 => 1
   | i + 1 => b (Nat.land (tw 4 15 W i) 3) * wordB b W i
 
-theorem land3_lt (l : ℕ) : Nat.land l 3 < 4 := by
-  change l &&& (2 ^ 2 - 1) < 4
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by norm_num)
-
 theorem wpB_eq {B W : ℕ → ℕ} {b : ℕ → Pm} (hB : ∀ j < 4, PtRep (B j) (b j)) :
     ∀ (L : ℕ) (x : Fin 1365), wpB B W L x = (wordB b W L x : ℕ)
   | 0, _ => rfl
   | L + 1, x => by
     change strictN (wpB B W L x) (ap (B (Nat.land (tw 4 15 W L) 3))) = _
-    rw [strictN_eq, wpB_eq hB L x]
+    rw [KS.QMdlK.strictN_q, wpB_eq hB L x]
     simp only [wordB, Equiv.Perm.mul_apply]
-    exact hB _ (land3_lt _) _
+    exact hB _ (aux_isetg_land3 _) _
 
 theorem wordB_mem {G : Type*} [SetLike G Pm] [SubgroupClass G Pm] {K : G} {b : ℕ → Pm}
     (hb : ∀ j < 4, b j ∈ K) (W : ℕ → ℕ) : ∀ L, wordB b W L ∈ K
   | 0 => one_mem K
-  | L + 1 => mul_mem (hb _ (land3_lt _)) (wordB_mem hb W L)
+  | L + 1 => mul_mem (hb _ (aux_isetg_land3 _)) (wordB_mem hb W L)
 
 end CFSG.KC.G24Rigid
 

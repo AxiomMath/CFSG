@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45SL3Fix
 public import CFSG.Quasithin.Background.SmithB42SL3Field
 public import CFSG.Quasithin.Background.SmithB42SL3Aut
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -231,7 +232,7 @@ theorem card_innerPart_le_of_outer (hf : 1 ≤ f) (hNat : Nat.card F = 2 ^ f)
     funext i
     have := RingHom.map_mulVec (σ.symm : F →+* F) (((t : Matrix (Fin 3) (Fin 3) F)ᵀ).map σ)
       (((M⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) i
-    simp only [RingEquiv.coe_toRingHom] at this
+    simp only [RingHom.coe_coe] at this
     rw [this]
     congr 1
     ext r s
@@ -367,7 +368,7 @@ theorem isRootPair_of_comm {t₁ t₂ : SL(3, F)}
       obtain ⟨x, y, hx1, hx2, hy1, hy2⟩ := exists_dual_pair hindw
       have hX := congrArg (fun M => M *ᵥ x) hsum
       have hY := congrArg (fun M => M *ᵥ y) hsum
-      simp only [Matrix.add_mulVec, B42SL3.vecMulVec_mulVec_eq, hx1, hx2, hy1, hy2, one_smul,
+      simp only [Matrix.add_mulVec, vecMulVec_mulVec', hx1, hx2, hy1, hy2, one_smul,
         zero_smul, add_zero, zero_add] at hX hY
       have hwx : w ⬝ᵥ x ≠ 0 := by
         intro h0

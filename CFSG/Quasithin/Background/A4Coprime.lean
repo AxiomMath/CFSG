@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.GroupTheory.ThompsonAxB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,10 +36,6 @@ theorem eq_one_of_odd_conj {Γ : Type*} [Group Γ] {a d β : Γ} {m j : ℕ} (hm
   exact orderOf_eq_one_iff.mp h4
 
 variable {G : Type*} [Group G]
-
-theorem card_lt_of_lt [Finite G] {H K : Subgroup G} (h : H < K) : Nat.card H < Nat.card K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h.le)
-    fun heq => h.ne (Subgroup.eq_of_le_of_card_ge h.le heq.ge)
 
 theorem commutator_mem_of_series {N B D : Subgroup G} {a : G} (ha : Odd (orderOf a))
     (haN : a ∈ Subgroup.normalizer (N : Set G)) (hDN : D ≤ Subgroup.normalizer (N : Set G))
@@ -116,7 +114,7 @@ theorem exists_pow_mem_sup_of_pow_mem {D N : Subgroup G}
   obtain ⟨j, hj⟩ := hD d hd
   have hdn : d * n = (d * n * d⁻¹) * d := by group
   have hmem : d * n * d⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hDN hd) n).mp hn
-  obtain ⟨x', hx', h⟩ := exists_pow_mul_eq hmem (hDN hd) (2 ^ j)
+  obtain ⟨x', hx', h⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hmem (hDN hd) (2 ^ j)
   refine ⟨j, ?_⟩
   show (d * n) ^ 2 ^ j ∈ N
   rw [hdn, h]
@@ -159,7 +157,7 @@ theorem commutator_le_of_chief_central {X N D : Subgroup G} (hX : X = oTwoUpper 
       · obtain ⟨B, hNB, hB⟩ := exists_chief_factor hO h hD'X hXD' hXN hD'N
         have hDB : ⁅D', X⁆ ≤ B := hchief D' B hB
         have hBlt : B < D' := hB.2.1
-        have hcard : Nat.card B < n := hn ▸ card_lt_of_lt hBlt
+        have hcard : Nat.card B < n := hn ▸ SignalizerFunctor.Helpers.subgroup_card_strict_mono hBlt
         have hBX : ⁅B, X⁆ ≤ N :=
           ih _ hcard B rfl hNB (hBlt.le.trans hD'X) hB.2.2.2.2.1 (fun b hb => hD'N b (hBlt.le hb))
         have := commutator_le_of_oTwoUpper (A := X) (N := N) (B := B) (D := D')

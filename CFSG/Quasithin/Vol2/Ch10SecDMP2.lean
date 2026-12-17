@@ -21,7 +21,7 @@ theorem factMaxP (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCa
   have hfix : ∀ a ∈ L, a ∈ Subgroup.centralizer ({v₁ * v₂} : Set G) → a * v₁ * a⁻¹ = v₁ := by
     intro a haL haz
     have hav2 : a * v₂ = v₂ * a :=
-      (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hv2.1)) a haL
+      (Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hv2.1)) a haL
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp haz
     have hav2' : a * v₂ * a⁻¹ = v₂ := by rw [hav2, mul_inv_cancel_right]
     calc a * v₁ * a⁻¹ = a * (v₁ * v₂) * a⁻¹ * (a * v₂ * a⁻¹)⁻¹ := by group
@@ -32,7 +32,7 @@ theorem factMaxP (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCa
       rw [heq]
       exact Subgroup.mem_sup_left (SecA.le_fsuL0 T L haL)
     exact hav (hfix a haL haP.2)
-  obtain ⟨k, hkK, hkP⟩ := IsConcreteLE.exists_of_lt hPK
+  obtain ⟨k, hkK, hkP⟩ := exists_mem_notMem_of_lt hPK
   have hk : k ∈ ((T : Set G) * (fsuL0 T L : Set G)) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right T (fsuL0 T L) (SecA.le_fsuM T L),
       sup_comm]

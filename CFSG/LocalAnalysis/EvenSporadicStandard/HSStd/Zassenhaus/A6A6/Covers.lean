@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.CoversHalf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Gl8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -16,9 +22,9 @@ theorem nonempty_config {V : Type} [Group V] (hc : ∀ x y : V, x * y = y * x)
     (d : Decomp ρ e) : Nonempty (Config ρ) := by
   classical
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [hV]; norm_num)
-  have hNodd := odd_card_fusionOddCore G
+  have hNodd := CGT.Timmesfeld75.odd_card_fusionOddCore G
   have hE : Nat.card (egaLayer (G ⧸ fusionOddCore G)) = 129600 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hN5 : ¬ 5 ∣ Nat.card (fusionOddCore G) := by
     intro h5
     have hgl := CFSG.EvenSporadicStandard.M22Std.card_dvd_gl8 hc hs hV ρ hρ
@@ -53,10 +59,10 @@ theorem nonempty_config {V : Type} [Group V] (hc : ∀ x y : V, x * y = y * x)
   have hY2perf : ⁅Y₂, Y₂⁆ = Y₂ := by rw [hY₂]; exact commutator_range_eq_self hperf _
   have hY1card : Nat.card Y₁ = 360 := by
     rw [hY₁, Nat.card_congr (MonoidHom.ofInjective hinj1).toEquiv.symm]
-    exact card_alternatingGroup_six
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hY2card : Nat.card Y₂ = 360 := by
     rw [hY₂, Nat.card_congr (MonoidHom.ofInjective hinj2).toEquiv.symm]
-    exact card_alternatingGroup_six
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hmka : QuotientGroup.mk' (fusionOddCore G) d.a = ι (c5, 1) := d.mk_a.trans (hι _).symm
   have hmkb : QuotientGroup.mk' (fusionOddCore G) d.b = ι (1, c5) := d.mk_b.trans (hι _).symm
   have hY1comm : ∀ y ∈ Y₁, y * QuotientGroup.mk' (fusionOddCore G) d.b =
@@ -125,7 +131,7 @@ theorem nonempty_config {V : Type} [Group V] (hc : ∀ x y : V, x * y = y * x)
       eq_one_of_fix_both hρ hdec (hDtriv x hx.2) (hCtriv x hx.1)
   have hcardX : Nat.card ↥(C ⊔ D) = 129600 := by
     rw [card_sup_of_comm hcomm hinfCD, Nat.card_congr eC.toEquiv, Nat.card_congr eD.toEquiv,
-      card_alternatingGroup_six]
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hmapX : (C ⊔ D).map (QuotientGroup.mk' (fusionOddCore G)) =
       egaLayer (G ⧸ fusionOddCore G) := by
     rw [Subgroup.map_sup, hCY, hDY, hYsup]

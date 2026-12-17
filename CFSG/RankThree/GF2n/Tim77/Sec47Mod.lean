@@ -6,6 +6,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.SignalizerFunctorTheorem.NearModels.Main
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3_2
 
 public section
 
@@ -90,7 +92,7 @@ theorem sec47_module_bound {K V : Type} [Group K] [Finite K] [Group V] [Finite V
   obtain ⟨X, hX, hXf, ψ, θ, hψ, hθ⟩ := sec47_quotient_data ρ hnt inferInstance inferInstance
   have hLcard : Nat.card (K ⧸ Subgroup.center K) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even hf0
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0
   have hdvd : 2 ^ f * ((2 ^ f) ^ 2 - 1) ∣ Nat.card X := by
     rw [← hLcard]
     exact Subgroup.card_dvd_of_surjective hθ
@@ -131,7 +133,7 @@ theorem sec47_module_bound_sz {K V : Type} [Group K] [Finite K]
     rw [Subgroup.mem_bot.mp (hbot hy), map_one]
   · have : IsSimpleGroup (Sz k) :=
       CFSG.SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup (n := k) (by omega)
-    have hpS := CFSG.SectionRank.suzukiMatrixGroup_isPerfect k (by omega)
+    have hpS := BenderSuzuki.External.suzukiMatrixGroup_isPerfect k (by omega)
     have : Group.IsPerfect (Sz k) :=
       Group.IsPerfect.ofSurjective
         (f := (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv k).symm.toMonoidHom)

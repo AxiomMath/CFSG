@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section6Basic
 public import CFSG.GH74.Uniqueness.Section5Prop52
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_t4Cand_of_inverted (hZ : IsInvariantInvolutionSet Z) {z : X} (hzZ
   have : Fact p.Prime := ⟨hpp⟩
   set κ := k ^ (orderOf k / p) with hκ
   have hκord : orderOf κ = p := orderOf_pow_orderOf_div hn0 hpn
-  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two (hZ.1 z hzZ)
+  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two (hZ.1 z hzZ)
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
   have hzκ : z * κ * z⁻¹ = κ⁻¹ := by rw [hκ, ← conj_pow, hzk, inv_pow]
   have hκM : κ ∈ M := M.pow_mem hkM _
@@ -96,7 +98,7 @@ theorem ZDSetup.theorem4b_of_noCand (S : ZDSetup X Z M)
     Odd.of_dvd_nat hWodd (Subgroup.orderOf_dvd_natCard W hkI.1)
   have hMW : M ∈ omegaFix M (W : Set X) :=
     ⟨self_mem_omega M, fun g hg =>
-      conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer (hWM hg))⟩
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer (hWM hg))⟩
   have hkW : zpowers (z * w * z⁻¹ * w⁻¹) ≤ W := (zpowers_le).mpr hkI.1
   have hsub : ({M, β} : Set (Subgroup X)) ⊆ omegaFix M (zpowers (z * w * z⁻¹ * w⁻¹) : Set X) := by
     intro y hy
@@ -128,22 +130,22 @@ theorem ZDSetup.exists_t4Cand_of_not_doublyTransitive (S : ZDSetup X Z M) (h57 :
   obtain ⟨g, hg⟩ := hlamΩ
   have hsl : s ∈ lam := (h.conjugate_eq_iff_mem ⟨g, hg⟩).mp hlams
   have hzM : g * s * g⁻¹ ∈ M := by
-    rw [← hg, mem_conjugate_iff] at hsl
+    rw [← hg, Bender.mem_conjugate_iff_mul_inv] at hsl
     exact hsl
   have hzZ : g * s * g⁻¹ ∈ Z := by
     have := hZ.2 s hs g⁻¹
     rwa [inv_inv] at this
   have hQM : conjugate Q g⁻¹ ≤ M := by
     have h1 : Q ≤ lam := hQfix lam ⟨g, hg⟩ hlams
-    have h2 : conjugate Q g⁻¹ ≤ conjugate lam g⁻¹ := conjugate_mono h1 g⁻¹
-    rwa [← hg, conjugate_conjugate_inv] at h2
+    have h2 : conjugate Q g⁻¹ ≤ conjugate lam g⁻¹ := GLS.C3.Layer1.Back.conjugate_le_conjugate' h1 g⁻¹
+    rwa [← hg, Quasithin.H13.conjugate_conjugate_inv'] at h2
   have hzQ : g * s * g⁻¹ ∈ normalizer ((conjugate Q g⁻¹ : Subgroup X) : Set X) := by
-    rw [normalizer_conjugate, mem_conjugate_iff]
+    rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
     have : g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s := by group
     rw [this]
     exact hsQ
-  have hQ'p : IsPGroup p (conjugate Q g⁻¹) := isPGroup_conjugate hQp g⁻¹
-  have hQ'odd : Odd (Nat.card (conjugate Q g⁻¹)) := odd_card_of_isPGroup hp hp2 hQ'p
+  have hQ'p : IsPGroup p (conjugate Q g⁻¹) := GLS.C3.Layer1.Back.isPGroup_conjugate' hQp g⁻¹
+  have hQ'odd : Odd (Nat.card (conjugate Q g⁻¹)) := odd_card_of_pgroup_ne_two hp hp2 hQ'p
   have hQ'3 : 3 ≤ (omegaFix M ((conjugate Q g⁻¹ : Subgroup X) : Set X)).ncard := by
     rwa [ncard_omegaFix_conjugate]
   have hcnt' : zCosetNum Z (conjugate Q g⁻¹) (g * s * g⁻¹) = zNumShare Z M p := by

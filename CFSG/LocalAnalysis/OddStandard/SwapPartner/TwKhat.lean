@@ -5,6 +5,8 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,20 +48,6 @@ theorem le_hatSub_of_perfect {P : Subgroup H} (hP : ⁅P, P⁆ = P)
   rw [← hP]
   exact Subgroup.commutator_mono hPK hPK
 
-private theorem tw_commutator_mul_central {c d : H} (hc : c ∈ center H) (hd : d ∈ center H)
-    (a b : H) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hca : a * c = c * a := Subgroup.mem_center_iff.mp hc a
-  have hdb : b * d = d * b := Subgroup.mem_center_iff.mp hd b
-  rw [hca, hdb]
-  have hc' : ∀ g : H, g * c = c * g := Subgroup.mem_center_iff.mp hc
-  have hd' : ∀ g : H, g * d = d * g := Subgroup.mem_center_iff.mp hd
-  have e1 : ⁅c * a, d * b⁆ = c * (a * (d * b) * a⁻¹) * c⁻¹ * (d * b)⁻¹ := by
-    rw [commutatorElement_def]; group
-  rw [e1, ← hc' (a * (d * b) * a⁻¹), mul_inv_cancel_right]
-  have e2 : a * (d * b) * a⁻¹ * (d * b)⁻¹ = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by
-    rw [← mul_assoc a d b, hd' a]; group
-  rw [e2, ← hd' (a * b * a⁻¹ * b⁻¹), mul_inv_cancel_right, commutatorElement_def]
-
 theorem hatSub_perfect (hxc : ∀ h : H, h * x = x * h) (hK : ⁅K, K⁆ = K) :
     ⁅hatSub x K, hatSub x K⁆ = hatSub x K := by
   have hcent : zpowers x ≤ center H :=
@@ -71,7 +59,7 @@ theorem hatSub_perfect (hxc : ∀ h : H, h * x = x * h) (hK : ⁅K, K⁆ = K) :
   rw [comap_eq_hatSub_sup hK] at ha hb
   obtain ⟨a', ha', c, hc, hac⟩ := Subgroup.mem_sup_of_normal_right.mp ha
   obtain ⟨b', hb', d, hd, hbd⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-  rw [← hac, ← hbd, tw_commutator_mul_central (hcent hc) (hcent hd) a' b']
+  rw [← hac, ← hbd, commutator_mul_central_gc (hcent hc) (hcent hd) a' b']
   exact Subgroup.commutator_mem_commutator ha' hb'
 
 private theorem tw_map_comm_of_comm (hK : ⁅K, K⁆ = K) {h : H}

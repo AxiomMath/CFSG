@@ -29,12 +29,12 @@ theorem finrank_eigenspace_eq_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {t :
     rw [← Units.val_mul, ht2, Units.val_one]
   have hinv : Function.Involutive a := by
     intro v
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, htt,
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, htt,
       Matrix.one_mulVec]
   have hsum := involution_finrank_sum h2 a hinv
   rw [Module.finrank_fin_fun] at hsum
   have hpow : (-1 : K) ^ Module.finrank K (minusSpace a) = 1 := by
-    rw [← involution_det_eq h2 a hinv, ha, LinearMap.det_toLin', hdet]
+    rw [← involution_det_eq h2 a hinv, ha, Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
   have hneq : (-1 : K) ≠ 1 := by
     intro h
     apply h2
@@ -45,8 +45,8 @@ theorem finrank_eigenspace_eq_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {t :
     apply ht1
     have hid := involution_eq_id_of_minus_bot h2 a hinv (Submodule.finrank_eq_zero.mp hz)
     apply Units.ext
-    apply Matrix.toLin'.injective
-    rw [Units.val_one, Matrix.toLin'_one, ← ha]
+    apply Matrix.mulVecLin_injective
+    rw [Units.val_one, Matrix.mulVecLin_one, ← Matrix.toLin'_apply', ← ha]
     exact hid
   have hp0 : Module.finrank K (plusSpace a) ≠ 0 := by
     intro hz
@@ -59,7 +59,7 @@ theorem finrank_eigenspace_eq_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {t :
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ minusSpace a := hminus ▸ Submodule.mem_top
     rw [← ha, Module.End.mem_eigenspace_iff.mp hv, Units.val_neg, Units.val_one,
-      Matrix.toLin'_apply, Matrix.neg_mulVec, Matrix.one_mulVec, neg_one_smul]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.neg_mulVec, Matrix.one_mulVec, neg_one_smul]
   change Module.finrank K (plusSpace a) = 2 ∧ Module.finrank K (minusSpace a) = 2
   omega
 
@@ -159,7 +159,7 @@ theorem normal_of_commute_involution {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     rw [← Units.val_mul, ht2, Units.val_one]
   have hinv : Function.Involutive a := by
     intro v
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, htt,
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, htt,
       Matrix.one_mulVec]
   have hsup : a.eigenspace 1 ⊔ a.eigenspace (-1) = ⊤ := by
     rw [sup_comm]
@@ -167,7 +167,7 @@ theorem normal_of_commute_involution {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
       hinv).sup_eq_top
   have hW : ∀ μ : ZMod p, SubgroupLists.IsInvariant H (a.eigenspace μ) := by
     intro μ x hx v hv
-    rw [Module.End.mem_eigenspace_iff, ha, Matrix.toLin'_apply] at hv ⊢
+    rw [Module.End.mem_eigenspace_iff, ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
     have hxt : (x : Matrix (Fin 4) (Fin 4) (ZMod p)) * t = t * x := by
       rw [← Units.val_mul, ← Units.val_mul, htH x hx]
     rw [Matrix.mulVec_mulVec, ← hxt, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
@@ -321,7 +321,7 @@ theorem eq_scalar_of_commute_d8d8 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     exact Fin.ext hij'
   have hli : LinearIndependent (ZMod p) xs := by
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' F) μs hinj xs fun i => ?_
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact ⟨heig i, hne i⟩
   have hcard : Fintype.card (Fin 4) = Module.finrank (ZMod p) (Fin 4 → ZMod p) := by simp
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod p)).mp
@@ -360,8 +360,8 @@ theorem eq_scalar_of_commute_d8d8 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
       rw [mulVec_mulVec_of_commute hc₂, mulVec_mulVec_of_commute hc₄, hcx', Matrix.mulVec_smul,
         Matrix.mulVec_smul]
   let b := basisOfLinearIndependentOfCardEqFinrank hli hcard
-  refine ⟨a 0, Matrix.toLin'.injective (b.ext fun i => ?_)⟩
-  rw [coe_basisOfLinearIndependentOfCardEqFinrank, Matrix.toLin'_apply, Matrix.toLin'_apply,
+  refine ⟨a 0, Matrix.mulVecLin_injective (b.ext fun i => ?_)⟩
+  rw [coe_basisOfLinearIndependentOfCardEqFinrank, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
     hcb i]
   funext j
   rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]

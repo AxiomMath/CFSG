@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC8Q
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -109,7 +112,7 @@ theorem mem_centralizer_fsuUL_of (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
     group
   have hx₀ : x₀ ∈ pCoreOf 2 L := by
     refine mem_pCoreOf_of_commutator_mem hx₀L hsimp
-      (nonabelian_of_isQuasisimple hyp.fsu.quasisimple) fun y hy => ?_
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hyp.fsu.quasisimple) fun y hy => ?_
     have ha := hA y hy
     have hb := hsy y hy
     have : ⁅x₀, y⁆ = (s * y * s⁻¹ * (x₀ * y * x₀⁻¹)⁻¹)⁻¹ * (s * y * s⁻¹ * y⁻¹) := by
@@ -180,7 +183,7 @@ theorem eq_commutator_thompsonJ (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
     rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)]
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    have hx : t * x * t⁻¹ ∈ fsuUL T L I := SecA.mem_conjugate_iff.mp hx
+    have hx : t * x * t⁻¹ ∈ fsuUL T L I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
     have hts : t * s * t⁻¹ ∈ thompsonJ T := (Subgroup.mem_normalizer_iff.mp (hTJ ht) s).mp hs
     have hc := Subgroup.mem_centralizer_iff.mp (hV1 _ hts) _ hx
     have e1 : x * s = t⁻¹ * ((t * x * t⁻¹) * (t * s * t⁻¹)) * t := by group

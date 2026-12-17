@@ -36,7 +36,7 @@ theorem hcen_of_cover {G₁ T K₁ : Subgroup G} {s : G} (hT : IsPGroup 2 T) (hK
   obtain ⟨eimg⟩ := q_oTwoQuot_equiv_image (subnormal_of_mem_cComp hK₁)
   have : IsSimpleGroup SBc16.L216 := SBc16.isSimpleGroup_L216
   have hs : IsSimpleGroup ↥(imageOTwoQuot G₁ K₁) := (eimg.symm.trans e').isSimpleGroup
-  have hne : K₁ ≠ conjSub s K₁ := fun h => hsN (CosetGeom.mem_normalizer_of_conjSub_eq h.symm)
+  have hne : K₁ ≠ conjSub s K₁ := fun h => hsN (SBc13.mem_normalizer_of_conjSub_eq_self h.symm)
   have h12 : conjSub s K₁ ≤ Subgroup.normalizer (K₁ : Set G) :=
     le_sup_right.trans (SBc16.sup_le_normalizer_of_mem_cComp hK₁ hK₂)
   have h21 : K₁ ≤ Subgroup.normalizer (conjSub s K₁ : Set G) :=
@@ -54,11 +54,11 @@ theorem hcen_of_cover {G₁ T K₁ : Subgroup G} {s : G} (hT : IsPGroup 2 T) (hK
   have hZ := q_centreless_sup hcomm hZ₁ hZ₂
   set N := imageOTwoQuot G₁ (conjClosure K₁ T) with hNdef
   have hN : N = imageOTwoQuot G₁ K₁ ⊔ imageOTwoQuot G₁ (conjSub s K₁) := by
-    rw [hNdef, hKz, q_image_sup hK₁G hK₂G]
+    rw [hNdef, hKz, imageOTwoQuot_sup hK₁G hK₂G]
   have hZN : ∀ n ∈ N, (∀ m ∈ N, n * m = m * n) → n = 1 := by
     rw [hN]
     exact hZ
-  have hNn : N.Normal := q_normal_image_of_normal hK₀G hK₀n
+  have hNn : N.Normal := normal_image_of_normalizes hK₀G hK₀n
   have hpow : ∀ x : OTwoQuot G₁, ∃ k : ℕ, x ^ 2 ^ k ∈ N := by
     intro x
     obtain ⟨y, rfl⟩ := qPi_surjective G₁ x
@@ -80,14 +80,14 @@ theorem hcen_of_cover {G₁ T K₁ : Subgroup G} {s : G} (hT : IsPGroup 2 T) (hK
     rw [hC, Subgroup.mem_centralizer_iff]
     rintro _ ⟨κ, hκ, rfl⟩
     have hmem : (⟨g, hg⟩ : ↥G₁) * κ * (⟨g, hg⟩ : ↥G₁)⁻¹ * κ⁻¹ ∈ CFSG.Open.pCore 2 ↥G₁ :=
-      (mem_openPCore_iff_mem_pCoreOf _).mpr (hcg (κ : G) (Subgroup.mem_subgroupOf.mp hκ))
+      (szN4_mem_pCore_iff _).mpr (hcg (κ : G) (Subgroup.mem_subgroupOf.mp hκ))
     have h1 : qPi G₁ ((⟨g, hg⟩ : ↥G₁) * κ * (⟨g, hg⟩ : ↥G₁)⁻¹ * κ⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr hmem
     simp only [map_mul, map_inv] at h1
     have h2 := mul_inv_eq_one.mp h1
     exact (mul_inv_eq_iff_eq_mul.mp h2).symm
   rw [hCle, Subgroup.mem_bot] at hĝ
-  exact (mem_openPCore_iff_mem_pCoreOf (⟨g, hg⟩ : ↥G₁)).mp
+  exact (szN4_mem_pCore_iff (⟨g, hg⟩ : ↥G₁)).mp
     ((QuotientGroup.eq_one_iff _).mp hĝ)
 
 end Cover

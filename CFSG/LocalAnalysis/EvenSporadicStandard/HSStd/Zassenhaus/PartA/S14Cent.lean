@@ -49,7 +49,7 @@ theorem Phi0_mem_sup (p : Multiplicative (ZMod 3) × Equiv.Perm (Fin 5)) :
     c.Phi0 p ∈ zpowers c.xt ⊔ c.Btsub := by
   obtain ⟨ζ, σ⟩ := p
   rw [Phi0_apply]
-  exact mul_mem (mem_sup_left (c.cE ζ).2) (mem_sup_right (c.eBt σ).2)
+  exact mul_mem (Subgroup.mem_sup_left (c.cE ζ).2) (Subgroup.mem_sup_right (c.eBt σ).2)
 
 theorem Phi0_mem_Zc {p : Multiplicative (ZMod 3) × Equiv.Perm (Fin 5)} (h : c.Phi0 p ∈ c.Zc) :
     p = 1 := by
@@ -61,7 +61,7 @@ theorem Phi0_mem_Zc {p : Multiplicative (ZMod 3) × Equiv.Perm (Fin 5)} (h : c.P
         (((c.cE ζ : ↥(zpowers c.xt)) : G))⁻¹ *
           (((c.cE ζ : ↥(zpowers c.xt)) : G) * (c.eBt σ : G)) := by group
     rw [e]
-    exact mul_mem (inv_mem (mem_sup_left (mem_sup_right hw))) (c.Zc_le_AB h)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hw))) (c.Zc_le_AB h)
   have hσ : σ = 1 := by
     apply CFSG.perm_eq_one_of_forall_commute (by simp)
     intro g
@@ -169,7 +169,7 @@ theorem centralizer_xbar_eq (hA : AutFacts ↥c.L₁) :
     congr 1
     have hR : c.Phi0 p ∈ c.Rc := by
       rw [c.Rc_eq]
-      exact mem_sup_right ⟨p, rfl⟩
+      exact Subgroup.mem_sup_right ⟨p, rfl⟩
     exact Subtype.ext (mem_centralizer_singleton_iff.1 hR.2)
 
 theorem centralizer_xbar_equiv (hA : AutFacts ↥c.L₁) :

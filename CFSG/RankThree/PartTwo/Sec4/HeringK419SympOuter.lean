@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419SympModel
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -110,10 +111,6 @@ section Aut
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-theorem conj_apply_conj {P : Type*} [Group P] (c f : MulAut P) (x : P) :
-    (c * f * c⁻¹) (c x) = c (f x) := by
-  simp [MulAut.mul_apply]
-
 theorem exists_two_subgroup_of_field (σ : F ≃+* F) (hσ : σ ≠ 1) (H : gsp 2 F) :
     ∃ T : Subgroup (StatedProj (StatedSp 2 F)), IsPGroup 2 T ∧
       (∀ y ∈ T, (conjAut 2 F H * fieldAut 2 F σ * (conjAut 2 F H)⁻¹) y ∈ T) ∧
@@ -133,7 +130,7 @@ theorem exists_two_subgroup_of_field (σ : F ≃+* F) (hσ : σ ≠ 1) (H : gsp 
     refine ⟨φ (tr d), ⟨tr d, ⟨Multiplicative.ofAdd d, rfl⟩, rfl⟩, fun h => ?_⟩
     change (c * fieldAut 2 F σ * c⁻¹) (c (proj 2 F (tr d))) = c (proj 2 F (tr d)) at h
     rw [conj_apply_conj, fieldAut_proj, fieldSp_tr] at h
-    exact hd (tr_injective (proj_injective_of_charTwo (c.injective h)))
+    exact hd (tr_injective (Quasithin.Sp4.proj_injective (c.injective h)))
 
 theorem exists_two_subgroup_outer {X : Type*} [Group X]
     (E : StatedProj (StatedSp 2 F) ≃* X) (β : MulAut X) (hβ3 : β ^ 3 = 1)

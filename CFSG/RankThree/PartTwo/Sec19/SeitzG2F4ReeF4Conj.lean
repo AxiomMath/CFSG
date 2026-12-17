@@ -113,9 +113,9 @@ theorem reeGamma_planes_conj_three
   refine ⟨g'⁻¹ * (t : ReeTag.F4.reeGamma K a) * g, ?_⟩
   calc cj E (g'⁻¹ * (t : ReeTag.F4.reeGamma K a) * g)
       = cj (cj E ((t : ReeTag.F4.reeGamma K a) * g)) g'⁻¹ := by
-        rw [su3_cj_mul_cj, mul_assoc]
+        rw [SEITZQ3.cj_cj_mul, mul_assoc]
     _ = cj (cj (cj E g) (t : ReeTag.F4.reeGamma K a)) g'⁻¹ := by
-        rw [su3_cj_mul_cj E g (t : ReeTag.F4.reeGamma K a)]
+        rw [SEITZQ3.cj_cj_mul E g (t : ReeTag.F4.reeGamma K a)]
     _ = cj (cj E' g') g'⁻¹ := by rw [hFF]
     _ = E' := cj_cj
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneCollineation
 public import CFSG.Monster.B.Classical.HyperovalOrbits
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -25,8 +26,8 @@ theorem card_filter_fixed_mod_two {σ : Equiv.Perm P} (hσ : σ * σ = 1) {X : F
     rw [sq, Equiv.Perm.subtypePerm_mul]
     ext x
     simp [hσ]
-  have h2 := Equiv.Perm.two_dvd_card_support hτ
-  rw [Equiv.Perm.support_subtypePerm] at h2
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hτ
+  rw [Equiv.Perm.supportFinset_subtypePerm] at h2
   have hcard : (Finset.univ.filter fun x : {x // x ∈ X} => σ x ≠ x).card =
       (X.filter fun x => ¬σ x = x).card := by
     rw [← Finset.card_map (Function.Embedding.subtype _)]
@@ -214,7 +215,7 @@ theorem mem_blockAut_of_mem_lineAut {σ : Equiv.Perm (Fin 21)} (hσ : σ ∈ lin
   · rintro ⟨b, hb⟩
     obtain ⟨c, hc⟩ := (inv_mem hσ) b
     refine ⟨c, ?_⟩
-    rw [← hc, hb, ← map_perm_mul', inv_mul_cancel]
+    rw [← hc, hb, ← map_perm_mul, inv_mul_cancel]
     exact Finset.map_refl
   · rintro ⟨a, rfl⟩
     obtain ⟨b, hb⟩ := hσ a

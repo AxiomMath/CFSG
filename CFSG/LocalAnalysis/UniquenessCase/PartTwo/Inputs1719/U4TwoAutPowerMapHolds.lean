@@ -100,7 +100,7 @@ theorem hypSU_four_powerMap (θ : MulAut (hypSU h 2 0)) {S : Subgroup (hypSU h 2
   have : CharP K 2 := h.charP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (hypSU h 2 0) := CFSG.Quasithin.H13.U4Par.finite_hypSU h
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.H13.A5.exists_conj_of_isSylowTwoOf_top
+  obtain ⟨g, hg⟩ := Quasithin.H13.F431.U42.exists_conj_isSylowTwoOf_top
     (CFSG.Quasithin.H13.U4Par.isSylowTwoOf_hypUnitriangular h) hS
   obtain ⟨a, σ, hθ⟩ := burnsideF4m_U4_normalForm h θ
   obtain ⟨k, hk⟩ := CFSG.ASVolI.burnsideF411a_ringEquiv_pow (p := 2) σ

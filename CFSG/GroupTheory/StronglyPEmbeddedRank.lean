@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.InputsSec15
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

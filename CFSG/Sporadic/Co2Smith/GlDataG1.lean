@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlDataC0Coset
 public import CFSG.Sporadic.Co2Rank3.Extension
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,7 +69,7 @@ theorem psiK_mem_co2P (g : K) : psiK g ∈ co2P :=
   co2P.mul_mem (co2P.mul_mem cPerm_mem (co2PermHom_mem g)) (co2P.inv_mem cPerm_mem)
 
 theorem psiK_apply_cPerm (g : K) (x : Fin 2300) : psiK g (cPerm x) = cPerm (co2PermHom g x) := by
-  rw [psiK_apply, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply_self]
+  rw [psiK_apply, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
 
 theorem psiK_fix_iff {g : K} {x : Fin 2300} :
     psiK g (cPerm x) = cPerm x ↔ co2PermHom g x = x := by
@@ -94,7 +95,7 @@ theorem map_psiK_G1c :
     refine ⟨g, ?_, ?_⟩
     · show co2PermHom g glP0 = glP0
       rw [hg, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, cPerm_p0, hσ0', ← cPerm_p0,
-        perm_inv_apply_self]
+        ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     · rw [psiK_apply, hg]
       group
 

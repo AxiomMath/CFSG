@@ -19,7 +19,7 @@ namespace S126T2
 variable {G : Type} [Group G]
 
 theorem isElemAbelian_Usec (Kv S : Subgroup G) : IsElemAbelian 2 (Usec Kv S) :=
-  B2F.isElemAbelian_closure (fun _ ha _ hb => (Subgroup.mem_centralizer_iff.1 ha.1.2 _ hb.1.1).symm)
+  Sporadic.Th.Max3.Rank.isElemAbelian_closure (fun _ ha _ hb => (Subgroup.mem_centralizer_iff.1 ha.1.2 _ hb.1.1).symm)
     fun _ ha => ha.2
 
 theorem Usec_le (Kv S : Subgroup G) : Usec Kv S ≤ pCoreOf 2 (Kv ⊔ S) :=
@@ -74,7 +74,7 @@ theorem lemma12_6_15_of (h1222 : Stmt12_2_2) (hD3 : Lemma12_6_6_9) (hD7 : Lemma1
   refine ⟨hU, ?_⟩
   obtain ⟨hJT, hLvJ⟩ := (hD3 G T L V F v Kv S hC).2.2.2.2 (hD8 G T L V F v Kv S hC)
   obtain ⟨A₁, hA₁, hA₁Tv⟩ := exists_max_le_Tv h1222 F hH hv hβ hJT
-  have hTsyl := isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
+  have hTsyl := isSylowTwoOf_of_isSylowTwo hH.hyp.sylow (le_top : T ≤ ⊤)
   have hA₁top := B6.isMaxElemAbelian_of_sylow hTsyl hA₁
   have hsubS : ∀ A : Subgroup G, IsMaxElemAbelian (Tv T v) A → IsMaxElemAbelian S A :=
     fun A hA => ⟨hA.1.trans hTvS, hA.2.1, fun B _ hBe =>
@@ -82,7 +82,7 @@ theorem lemma12_6_15_of (h1222 : Stmt12_2_2) (hD3 : Lemma12_6_6_9) (hD7 : Lemma1
   have hKG : Kv ≤ Gv v := by
     rw [hC.kv_eq]
     exact (Subgroup.closure_le _).2 fun x hx => perfectCore_le _ hx.1
-  have hSKS := isSylowTwoOf_of_le_of_le hS (le_sup_right : S ≤ Kv ⊔ S) (sup_le hKG hS.1)
+  have hSKS := isSylowTwoOf_of_le_of_le' hS (le_sup_right : S ≤ Kv ⊔ S) (sup_le hKG hS.1)
   have hKSP : Kv ⊔ S ≤ Subgroup.normalizer (P : Set G) := le_normalizer_pCoreOf 2 _
   have hPS : P ≤ S := hSKS.le_of_normalizes (pCoreOf_le 2 _) hKSP (pCoreOf_isPGroup 2 _)
   have hUS : Usec Kv S ≤ S := (Usec_le Kv S).trans hPS

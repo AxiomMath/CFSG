@@ -1,8 +1,6 @@
 module
 
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13722
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignLevi
 public import CFSG.LieType.Chevalley.SignKernelSimpleWeyl
 public import CFSG.LieType.AlgebraicGroups.ToralRootCover
@@ -226,7 +224,7 @@ theorem ggTBJE8Levi_mem_closure_of_fix
           simpa using hpair j k
         rw [hmat, ← Int.cast_det, CartanMatrix.E₈_det]
         simp
-      exact linearIndependent_of_det_ne_zero h α hdet
+      exact alg_linearIndependent_of_det_ne_zero h α hdet
     have hli : LinearIndependent (ZMod p) (fun j : Fin Tag.E8.rank => h j) := hli8
     have hH : (∑ j, (((w • c) j : ZMod p)) • h j) =
         ∑ j, ((c j : ZMod p)) • h j := by

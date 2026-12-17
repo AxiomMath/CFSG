@@ -128,21 +128,6 @@ private theorem item1923Two_barQ_commute {M X Y : Subgroup G}
     _ = QuotientGroup.mk' (CFSG.pCore 2 M) n * QuotientGroup.mk' (CFSG.pCore 2 M) m := by
         rw [h1, one_mul]
 
-private theorem item1923Two_comm_of_isElemAbelian {Γ : Type*} [Group Γ] {p : ℕ} {E : Subgroup Γ}
-    (hE : CFSG.Open.IsElemAbelian p E) {a b : Γ} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨a, ha⟩ : E) ⟨b, hb⟩)
-
-private theorem item1923Two_isElemAbelian_mono {Γ : Type*} [Group Γ] {p : ℕ}
-    {E F : Subgroup Γ} (hEF : E ≤ F) (hF : CFSG.Open.IsElemAbelian p F) :
-    CFSG.Open.IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (item1923Two_comm_of_isElemAbelian hF (hEF a.2) (hEF b.2))⟩⟩,
-    fun x hx => hF.2 x (hEF hx)⟩
-
-private theorem item1923Two_isElemAbelian_of {Γ : Type*} [Group Γ] {p : ℕ} {E : Subgroup Γ}
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hp : ∀ x ∈ E, x ^ p = 1) :
-    CFSG.Open.IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a.1 a.2 b.1 b.2)⟩⟩, hp⟩
-
 omit [Finite G] in
 private theorem item1923Two_barQ_isElemAbelian {M E : Subgroup G} (hEM : E ≤ M)
     (hE : CFSG.Open.IsElemAbelian 3 E) :
@@ -170,10 +155,10 @@ private theorem item1923Two_barQ_isElemAbelian {M E : Subgroup G} (hEM : E ≤ M
     rw [show Nat.gcd 3 (2 ^ k) = 1 from hcop, pow_one] at hg
     exact Subtype.ext hg
   constructor
-  · refine item1923Two_isElemAbelian_of (p := 3) ?_ ?_
+  · refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (p := 3) ?_ ?_
     · intro a ha b hb
       refine item1923Two_barQ_commute (fun x hx y hy => ?_) ha hb
-      rw [show x * y * x⁻¹ * y⁻¹ = 1 by rw [item1923Two_comm_of_isElemAbelian hE hx hy]; group]
+      rw [show x * y * x⁻¹ * y⁻¹ = 1 by rw [StandardType.a8nr_comm_of_mem hE hx hy]; group]
       exact one_mem _
     · intro x hx
       obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hx
@@ -236,8 +221,8 @@ private theorem item1923Two_sup_elemAbelian {Γ : Type*} [Group Γ] {H₁ H₂ :
     intro x hx y hy
     obtain ⟨a, ha, b, hb, rfl⟩ := hdec x hx
     obtain ⟨a', ha', b', hb', rfl⟩ := hdec y hy
-    have h1 : a * a' = a' * a := item1923Two_comm_of_isElemAbelian h₁ ha ha'
-    have h2 : b * b' = b' * b := item1923Two_comm_of_isElemAbelian h₂ hb hb'
+    have h1 : a * a' = a' * a := StandardType.a8nr_comm_of_mem h₁ ha ha'
+    have h2 : b * b' = b' * b := StandardType.a8nr_comm_of_mem h₂ hb hb'
     have h3 : b * a' = a' * b := (hc a' ha' b hb).symm
     have h4 : b' * a = a * b' := (hc a ha b' hb').symm
     calc a * b * (a' * b') = (a * a') * (b * b') := by
@@ -253,13 +238,13 @@ private theorem item1923Two_sup_elemAbelian {Γ : Type*} [Group Γ] {H₁ H₂ :
     obtain ⟨a, ha, b, hb, rfl⟩ := hdec x hx
     have hab : Commute a b := hc a ha b hb
     rw [hab.mul_pow, h₁.2 a ha, h₂.2 b hb, one_mul]
-  exact ⟨item1923Two_isElemAbelian_of hcomm hexp, hcard, hdec⟩
+  exact ⟨HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow hcomm hexp, hcard, hdec⟩
 
 omit [Finite G] in
 private theorem item1923Two_zpowers {r : G} (hr : orderOf r = 3) :
     CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers r) ∧ Nat.card ↥(Subgroup.zpowers r) = 3 := by
   have hr3 : r ^ 3 = 1 := by rw [← hr]; exact pow_orderOf_eq_one r
-  refine ⟨item1923Two_isElemAbelian_of (fun a ha b hb => ?_) (fun x hx => ?_), ?_⟩
+  refine ⟨HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun x hx => ?_), ?_⟩
   · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rw [← zpow_add, ← zpow_add, add_comm]
@@ -270,27 +255,12 @@ private theorem item1923Two_zpowers {r : G} (hr : orderOf r = 3) :
 private theorem item1923Two_isElemAbelian_map {Γ Δ : Type*} [Group Γ] [Group Δ] {D : Subgroup Γ}
     (f : Γ →* Δ) (_hf : Function.Injective f) (hD : CFSG.Open.IsElemAbelian 3 D) :
     CFSG.Open.IsElemAbelian 3 (D.map f) := by
-  refine item1923Two_isElemAbelian_of (fun a ha b hb => ?_) (fun x hx => ?_)
+  refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun x hx => ?_)
   · obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
     obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hb
-    rw [← map_mul, ← map_mul, item1923Two_comm_of_isElemAbelian hD ha' hb']
+    rw [← map_mul, ← map_mul, StandardType.a8nr_comm_of_mem hD ha' hb']
   · obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp hx
     rw [← map_pow, hD.2 a' ha', map_one]
-
-private theorem item1923Two_isElemAbelian_of_mulEquiv {Γ Δ : Type*} [Group Γ] [Group Δ]
-    {D : Subgroup Γ} {F : Subgroup Δ} (e : D ≃* F) (hF : CFSG.Open.IsElemAbelian 3 F) :
-    CFSG.Open.IsElemAbelian 3 D := by
-  refine item1923Two_isElemAbelian_of (fun a ha b hb => ?_) (fun x hx => ?_)
-  · have hab : (⟨a, ha⟩ : D) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
-      apply e.injective
-      apply Subtype.ext
-      simp only [map_mul, Subgroup.coe_mul]
-      exact item1923Two_comm_of_isElemAbelian hF (e ⟨a, ha⟩).2 (e ⟨b, hb⟩).2
-    exact congrArg Subtype.val hab
-  · have h1 : e ⟨x, hx⟩ ^ 3 = 1 := Subtype.ext (by
-      simpa using hF.2 _ (e ⟨x, hx⟩).2)
-    have h2 : (⟨x, hx⟩ : D) ^ 3 = 1 := e.injective (by rw [map_pow, h1, map_one])
-    exact congrArg Subtype.val h2
 
 omit [Finite G] in
 private theorem item1923Two_iota_mem {M K : Subgroup G} (hK : K ∈ oTwoComponentsIn M)
@@ -385,7 +355,7 @@ private theorem item1923Two_inf_eq_bot (kf2 : KF2) (h194 : Item194UsedWide3)
     intro φ hφ x hx
     obtain ⟨g, hgN, hgH, rfl⟩ := Sec4.mem_autIn_iff.mp hφ
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    rw [Sec4.normalizerMonoidHom_apply_coe hgN x]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom hgN x]
     exact hconj g hgH x hx
   have hinv : ∀ φ ∈ Sec4.autIn (planeGroup A L c ⊓ Subgroup.normalizer (K : Set G)) (A ⊓ L),
       Subgroup.map φ.toMonoidHom (((A ⊓ L) ⊓ (K ⊔ CFSG.Open.pCoreOf 2 M)).subgroupOf (A ⊓ L)) =
@@ -439,14 +409,6 @@ private theorem item1923Two_barQ_inf_eq_bot (kf2 : KF2) (h194 : Item194UsedWide3
   have hb1' : b = 1 := Subtype.ext (by simpa using hb1)
   rw [Subgroup.mem_bot, hb1', map_one]
 
-private theorem item1923Two_bot_isElemAbelian {Γ : Type*} [Group Γ] (p : ℕ) :
-    CFSG.Open.IsElemAbelian p (⊥ : Subgroup Γ) :=
-  item1923Two_isElemAbelian_of (fun a ha b hb => by
-      rw [Subgroup.mem_bot] at ha hb
-      simp [ha, hb]) (fun x hx => by
-      rw [Subgroup.mem_bot] at hx
-      simp [hx])
-
 private theorem item1923Two_pRank_le_one (kf2 : KF2) (h194 : Item194UsedWide3)
     (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c) {K : Subgroup G}
     (hK : K ∈ scriptJ M N)
@@ -457,8 +419,8 @@ private theorem item1923Two_pRank_le_one (kf2 : KF2) (h194 : Item194UsedWide3)
   have hAM : A ⊓ L ≤ M := inf_le_left.trans h.le_M
   have hmem : CFSG.Open.pRank 3 K ∈ {k : ℕ | ∃ E : Subgroup G, E ≤ K ∧
       CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} :=
-    Nat.sSup_mem ⟨0, ⊥, bot_le, item1923Two_bot_isElemAbelian 3, by simp⟩
-      (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three K)
+    Nat.sSup_mem ⟨0, ⊥, bot_le, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3, by simp⟩
+      (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three K)
   obtain ⟨E, hEK, hE, hEcard⟩ := hmem
   have hEM : E ≤ M := hEK.trans hKM
   obtain ⟨hEQ, hEQcard⟩ := item1923Two_barQ_isElemAbelian hEM hE
@@ -523,8 +485,8 @@ private theorem item1923Two_isL3odd (kf3a : KF3a) (kf2 : KF2) (h194 : Item194Use
   have hmem : CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ CFSG.pCore 2 K)) ∈
       {k : ℕ | ∃ F : Subgroup (K ⧸ CFSG.pCore 2 K), F ≤ ⊤ ∧
         CFSG.Open.IsElemAbelian 3 F ∧ Nat.card F = 3 ^ k} :=
-    Nat.sSup_mem ⟨0, ⊥, bot_le, item1923Two_bot_isElemAbelian 3, by simp⟩
-      (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three ⊤)
+    Nat.sSup_mem ⟨0, ⊥, bot_le, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3, by simp⟩
+      (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three ⊤)
   obtain ⟨F, -, hF3, hFcard⟩ := hmem
   have hcop : Nat.Coprime 3 (Nat.card ↥(CFSG.pCore 2 K)) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (CFSG.pCore_isPGroup (p := 2) (G := K))
@@ -539,7 +501,7 @@ private theorem item1923Two_isL3odd (kf3a : KF3a) (kf2 : KF2) (h194 : Item194Use
       3 ^ CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ CFSG.pCore 2 K)) := by
     rw [Subgroup.card_map_of_injective K.subtype_injective, Nat.card_congr eD.toEquiv, hFcard]
   have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ CFSG.pCore 2 K)) ≤ CFSG.Open.pRank 3 K :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three K)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three K)
       ⟨D.map K.subtype, Subgroup.map_subtype_le D, hEab, hEcard⟩
   have h1 := item1923Two_pRank_le_one kf2 h194 h hF hK hone
   omega
@@ -561,7 +523,7 @@ private theorem item1923Two_exists_order_three {M K : Subgroup G} (_hK : K ∈ o
       CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} :=
     ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2,
       (item1923Two_zpowers hr).1, by rw [(item1923Two_zpowers hr).2, pow_one]⟩
-  exact le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three K)
+  exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three K)
     hmem
 
 private theorem item1923Two_false_of_two (kf2 : KF2) (kf3a : KF3a) (h194 : Item194UsedWide3)

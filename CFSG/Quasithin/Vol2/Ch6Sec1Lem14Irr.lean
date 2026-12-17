@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Fld
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -124,8 +127,8 @@ theorem exists_sl2_basis {u₁ u₂ x y : Fin 2 → F} (hd : det2 u₁ u₂ ≠ 
     funext i
     fin_cases i <;> simp [X, Matrix.mulVec, dotProduct, Fin.sum_univ_two, div_mul_cancel₀ _ hd]
   refine ⟨X * P⁻¹, ?_, ?_⟩
-  · rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← hP1, inv_mulVec_mulVec, hX1]
-  · rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← hP2, inv_mulVec_mulVec, hX2]
+  · rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← hP1, sl2_inv_mulVec_mulVec, hX1]
+  · rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← hP2, sl2_inv_mulVec_mulVec, hX2]
 
 omit [Finite F] in
 theorem sl2_pow_succ_mulVec (B : Matrix.SpecialLinearGroup (Fin 2) F) (k : ℕ) (w : Fin 2 → F) :
@@ -152,7 +155,7 @@ theorem mem_addSub_fix_iff (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T)
   · intro hvU
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have := Subgroup.mem_centralizer_iff.mp hvU.2 t rfl
     show t * (v : G) * t⁻¹ = v
     rw [this]
@@ -161,7 +164,7 @@ theorem mem_addSub_fix_iff (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T)
     refine ⟨v.2, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     rw [Set.mem_singleton_iff.mp hx]
     have h2 := congrArg Subtype.val (h.data.E.injective (Multiplicative.toAdd.injective hfix))
-    rw [conjAct_apply_coe] at h2
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h2
     have h3 : t * (v : G) * t⁻¹ = v := h2
     calc t * (v : G) = (t * (v : G) * t⁻¹) * t := by group
       _ = v * t := by rw [h3]
@@ -173,7 +176,7 @@ theorem conj_mem_addSub (h : Hyp611Nat G T M L V n) (x : Subgroup.normalizer (V 
   have hEv : Multiplicative.toAdd (h.data.E v) = y := by simp [hv]
   rw [← hEv] at hy ⊢
   rw [h.data.toAdd_mem_addSub] at hy
-  rw [h.data.conj_apply, h.data.toAdd_mem_addSub, conjAct_apply_coe]
+  rw [h.data.conj_apply, h.data.toAdd_mem_addSub, Ch4.G2Ru.conjAct_apply_coe]
   exact (Subgroup.mem_normalizer_iff.mp hxW _).mp hy
 
 theorem mem_normalizer_fix_of_comm (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T)
@@ -201,7 +204,7 @@ theorem mem_normalizer_fix_of_comm (h : Hyp611Nat G T M L V n) {t : G} (htT : t 
     rw [h.mem_addSub_fix_iff htT] at h1
     have h2 : h.data.conj z (Multiplicative.toAdd (h.data.E ⟨u, hu.1⟩)) ∈ h.data.addSub U := by
       rw [h.mem_addSub_fix_iff htT, ← hz, h1]
-    rw [h.data.conj_apply, h.data.toAdd_mem_addSub, conjAct_apply_coe] at h2
+    rw [h.data.conj_apply, h.data.toAdd_mem_addSub, Ch4.G2Ru.conjAct_apply_coe] at h2
     exact h2
   rw [Subgroup.mem_normalizer_iff]
   intro u
@@ -312,7 +315,7 @@ theorem irred_fix (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T)
       (B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec u₂ = u₂ → B = 1 := by
     intro B h1 h2
     apply Subtype.ext
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro w
     rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec, eq_add_of_det2_ne_zero hdet w]
     simp only [Matrix.mulVec_add, Matrix.mulVec_smul]

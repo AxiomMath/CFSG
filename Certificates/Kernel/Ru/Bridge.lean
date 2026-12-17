@@ -7,6 +7,7 @@ import Certificates.Kernel.Ru.Facts
 import CFSG.Certificates.Kernel.LceSHeRuSound
 import CFSG.Certificates.Kernel.McLLabSound
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -14,12 +15,6 @@ namespace CertificateChecks.KernelRu
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop CFSG.Certificates CFSG.Certificates.LCE TauCeti
 open CertificateChecks.KernelHe
-
-theorem gens_eq : Sporadic.ruPresentation.generatorCount = 3 := by
-  simp [Sporadic.ruPresentation_generatorCount]
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem mlab_append (FB WT SL : Nat → Nat) (INV rw d lw lm nC L : Nat) :
     ∀ (l1 l2 : List Nat) (x : Nat),
@@ -33,7 +28,7 @@ theorem mlab_append (FB WT SL : Nat → Nat) (INV rw d lw lm nC L : Nat) :
       McL.Lab.runFacts FB WT SL INV rw d lw lm nC L l2
         (strictN (McL.Lab.runChunk FB WT SL INV rw d lw lm nC L C x)
           (McL.Lab.runFacts FB WT SL INV rw d lw lm nC L l1))
-    rw [strictN_eq, strictN_eq]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
     exact mlab_append FB WT SL INV rw d lw lm nC L l1 l2 _
 
 theorem mlab_join {FB WT SL : Nat → Nat} {INV rw d lw lm nC L : Nat} {l1 l2 : List Nat}
@@ -43,16 +38,9 @@ theorem mlab_join {FB WT SL : Nat → Nat} {INV rw d lw lm nC L : Nat} {l1 l2 : 
   rw [Nat.beq_eq] at h1 h2 ⊢
   rw [mlab_append, h1, h2]
 
-theorem bval_one {G : Type*} [Group G] (g : ℕ → G) (c : ℕ) (hc : c < 256) :
-    bval g c 1 = letV g c := by
-  rw [bval_succ, bval_zero, mul_one]
-  congr 1
-  have h := wLet_zero (W := 0) hc
-  rwa [Nat.mul_zero, Nat.add_zero] at h
-
 theorem bval_two {G : Type*} [Group G] (g : ℕ → G) (c c' : ℕ) (hc : c < 256) (hc' : c' < 256) :
     bval g (c + 256 * c') 2 = letV g c * letV g c' := by
-  rw [bval_succ, wLet_zero hc, bval_one g _ (by omega)]
+  rw [bval_succ, wLet_zero hc, KernelHe.bval_one g _ (by omega)]
   congr 2
   omega
 
@@ -65,11 +53,11 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
   have hS0 : RuB.sub 0 = 4 := rfl
   have hS1 : RuB.sub 1 = 16388 := rfl
   have hsu : bval gen (wWord (RuB.sub 0)) (wLen (RuB.sub 0)) = u 0 := by
-    rw [hS0, (by decide : wWord 4 = 0), (by decide : wLen 4 = 1), bval_one gen 0 (by norm_num)]
+    rw [hS0, (by decide : wWord 4 = 0), (by decide : wLen 4 = 1), KernelHe.bval_one gen 0 (by norm_num)]
     simp [letV, u]
   have hst : bval gen (wWord (RuB.sub 1)) (wLen (RuB.sub 1)) = u 1 := by
     rw [hS1, (by decide : wWord 16388 = 4), (by decide : wLen 16388 = 1),
-      bval_one gen 4 (by norm_num)]
+      KernelHe.bval_one gen 4 (by norm_num)]
     simp [letV, u]
   have htt : gen 2 * gen 2 = 1 := by
     have h := (rel_ok 1).2
@@ -119,7 +107,7 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
       · exact CFSG.KC.RuBA.Route.derived_8
     have hd' : andB (Nat.beq (CFSG.KC.RuBA.qToP (CFSG.KD.RuBAM.selRT (Nat.add 7 k)))
         (CFSG.KD.RuBA.TW k)) (Nat.beq (CFSG.KD.RuBA.TL k) (McL.pid CFSG.KD.RuBA.d)) = true := hd
-    rw [andB_true_iff, Nat.beq_eq, Nat.beq_eq] at hd'
+    rw [Co1D.andB_iff, Nat.beq_eq, Nat.beq_eq] at hd'
     have hT := hA k (by
       rw [Nat.eq_of_beq_eq_true CFSG.KC.RuBA.Route.a_nT]
       exact hk) hd'.2
@@ -127,7 +115,7 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
         (wLen (CFSG.KD.RuBAM.selRT (Nat.add 7 k))))
         (qlet (wWord (CFSG.KD.RuBA.TW k)) (wWord (CFSG.KD.RuBAM.selRT (Nat.add 7 k)))
           (wLen (CFSG.KD.RuBAM.selRT (Nat.add 7 k)))) = true := hq
-    rw [andB_true_iff, Nat.beq_eq] at hq'
+    rw [Co1D.andB_iff, Nat.beq_eq] at hq'
     rw [hq'.1] at hT
     rw [← hT]
     symm
@@ -266,7 +254,7 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
     rw [e, Set.image_pair, Nat.eq_of_beq_eq_true CFSG.KC.RuBA.Route.bot_sub0,
       Nat.eq_of_beq_eq_true CFSG.KC.RuBA.Route.bot_sub1, (by decide : wWord 4 = 0),
       (by decide : wLen 4 = 1), (by decide : wWord 8196 = 2), (by decide : wLen 8196 = 1),
-      bval_one w 0 (by norm_num), bval_one w 2 (by norm_num)]
+      KernelHe.bval_one w 0 (by norm_num), KernelHe.bval_one w 2 (by norm_num)]
     simp [letV]
   rw [hBsub] at hB
   have hw00 : w 0 * w 0 = 1 := by
@@ -285,11 +273,11 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
     rw [Nat.eq_of_beq_eq_true CFSG.KC.RuBA.Route.bot_p0p1sq,
       (by decide : wWord 137441050640 = 0 + 256 * (2 + 256 * (0 + 256 * (2 + 256 * 0)))),
       (by decide : wLen 137441050640 = 4), bval_succ, bval_succ, bval_succ,
-      bval_one w _ (by norm_num), wLet_zero (by norm_num)] at h
-    simp only [wLet_eq] at h
+      KernelHe.bval_one w _ (by norm_num), wLet_zero (by norm_num)] at h
+    simp only [KernelCo2.wLet_eq] at h
     norm_num [letV] at h
     simpa [mul_assoc] using h
-  have cB := card_le_step' hB (card_klein_le hw00 hw11 hw01)
+  have cB := KernelCo1.card_le_step' hB (card_klein_le hw00 hw11 hw01)
   have eW : w '' {g | 2 * g < 20} =
       (fun j => bval u (wWord (CFSG.KD.RuBAM.selST j)) (wLen (CFSG.KD.RuBAM.selST j))) ''
         {j | j < 10} := by
@@ -299,7 +287,7 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
       omega
     rw [e]
   rw [eW] at cB
-  have cM := card_le_step' hM cB
+  have cM := KernelCo1.card_le_step' hM cB
   have hP : (Subgroup.closure ((fun j => bval gen (wWord (CFSG.KD.RuBP.selST j))
         (wLen (CFSG.KD.RuBP.selST j))) '' {j | j < 2})).relIndex
         (Subgroup.closure (gen '' {g | 2 * g < 6})) ≠ 0 ∧
@@ -309,7 +297,7 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
     lceOk_sound P.ok gen (fun r _ => (rel_ok r).2)
   have e26 : {g : ℕ | 2 * g < 6} = {g | g < Sporadic.ruPresentation.generatorCount} := by
     ext g
-    simp only [Set.mem_ofPred_eq, gens_eq]
+    simp only [Set.mem_ofPred_eq, TauCeti.Sporadic.ruPresentation_generatorCount]
     omega
   have htop : Subgroup.closure (gen '' {g | 2 * g < 6}) = ⊤ := by
     rw [e26]
@@ -330,7 +318,7 @@ theorem ru : Finite SporadicName.Ru.Group ∧ Nat.card SporadicName.Ru.Group ≤
     · exact hsu
     · exact hst
   rw [htop, hPsub] at hP
-  have cP := card_le_step' hP cM
+  have cP := KernelCo1.card_le_step' hP cM
   have hord : CFSG.KD.RuBP.nLive * (CFSG.KD.RuBAM.nLive * (CFSG.KD.RuBAB.nLive * 4)) =
       145926144000 := by
     rw [← Nat.mul_assoc, ← Nat.mul_assoc]

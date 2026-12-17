@@ -217,3 +217,17 @@ theorem exists_sign_gauge_E8 (c : Fin Tag.E8.rank → Fin Tag.E8.rank → ℤ)
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem perm_eq_one_of_cartan_F4 (π : Equiv.Perm (Fin Tag.F4.rank))
+    (h : ∀ i j, Tag.F4.cartan (π i) (π j) = Tag.F4.cartan i j) : π = 1 := by
+  have key : ∀ π : Equiv.Perm (Fin Tag.F4.rank),
+      (∀ i j, tagCartanEntry .F4 (π i) (π j) = tagCartanEntry .F4 i j) → π = 1 := by
+    decide +kernel
+  exact key π h
+
+end CFSG.StandardType.LangRat

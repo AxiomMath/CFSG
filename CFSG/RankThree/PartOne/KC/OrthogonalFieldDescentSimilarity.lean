@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataQuotient
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,24 +57,6 @@ theorem quotientSubgroupOfEquiv_mk (φ : G ≃* G') {H Z : Subgroup G} {H' Z' : 
   refine h.trans ?_
   congr 1
   exact Subtype.ext hy.symm
-
-theorem map_center_equiv (φ : G ≃* G) : (Subgroup.center G).map φ.toMonoidHom = Subgroup.center G
-    := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  constructor
-  · intro hx
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    have := hx (φ.symm g)
-    have h2 := congrArg φ this
-    simpa using h2
-  · intro hx
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    have := hx (φ g)
-    apply φ.injective
-    simpa using this
 
 end Quotient
 

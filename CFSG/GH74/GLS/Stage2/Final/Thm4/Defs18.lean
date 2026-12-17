@@ -80,3 +80,19 @@ structure Ctx19 (G : Type) [Group G] [Finite G] (z : G) (k : Kind) (S M : Subgro
   t_ne : t ≠ z
 
 end CFSG.GH74.GLS.Stage2.Final.Thm4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S4
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Final.Thm4
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem omega1Z_le (p : ℕ) (P : Subgroup G) : omega1Z p P ≤ P := fun _ hx => hx.1
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S4

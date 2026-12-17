@@ -7,6 +7,9 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,11 +31,11 @@ omit [Finite H] in
 theorem big_sup (hKc : ∀ k ∈ K, (∀ y ∈ K, y * k = k * y) → k = 1) (hB : IsElemAbelian 3 B)
     {E : Subgroup H} (hEK : E ≤ K) (hE : IsElemAbelian 3 E) :
     IsElemAbelian 3 (E ⊔ Bo K B) ∧ Nat.card ↥(E ⊔ Bo K B) = Nat.card E * Nat.card (Bo K B) := by
-  have hBoel : IsElemAbelian 3 (Bo K B) := isElemAbelian_mono hB inf_le_left
+  have hBoel : IsElemAbelian 3 (Bo K B) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   refine ⟨hE.sup_of_commute hBoel fun e he s hs => (Bo_cent hs e (hEK he)).symm, ?_⟩
   have hnorm : Bo K B ≤ Subgroup.normalizer (E : Set H) :=
-    fun s hs => mem_normalizer_of_centralizes fun w hw => Bo_cent hs w (hEK hw)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    fun s hs => normalizer_of_commute fun w hw => Bo_cent hs w (hEK hw)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hinf : E ⊓ Bo K B = ⊥ := by
     rw [eq_bot_iff]
     intro z hz

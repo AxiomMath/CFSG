@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Cert690.SqA8Sound
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -57,17 +59,6 @@ variable {K K0 : List ℕ} {P P0 : List (ℕ × ℕ)} {T W1 W2 : IT} {M1 M2 : �
   (h : PglHyp K K0 P P0 T W1 W2 M1 M2)
 include h
 
-omit h in
-theorem getE {i : ℕ} (hi : i < K.length) : K.toArray[i]! = K[i] := by
-  rw [List.getElem!_toArray, getElem!_pos K i hi]
-
-omit h in
-theorem getI {i : ℕ} (hi : i < K.length) :
-    (invsL K).toArray[i]! = invGo K[i] K.length K[i] := by
-  have hi' : i < (invsL K).length := by simpa [invsL] using hi
-  rw [List.getElem!_toArray, getElem!_pos (invsL K) i hi']
-  simp [invsL]
-
 theorem mulInv {x : ℕ} (hx : x ∈ K) : Code.mul x (invGo x K.length x) = Code.one := by
   rw [mul_eq_mulF, one_eq_oneF]
   exact invOKL_spec _ _ h.inv x hx
@@ -99,15 +90,10 @@ theorem cm_contains (y : ℕ) :
   rw [contains_eq_isSome_get?, classMapOfReps_two_get?, h.fc1, h.fc2]
   split <;> split <;> simp_all
 
-omit h in
-theorem mem_involL {y : ℕ} : y ∈ involL K ↔ y ∈ K ∧ isInvF y = true := by
-  unfold involL
-  rw [List.mem_filter]
-
 theorem cm_contains_iff (y : ℕ) :
     (classMapOfReps K.toArray (invsL K).toArray #[2166376464, 1108378656]).contains y = true ↔
       y ∈ involL K := by
-  rw [h.cm_contains, h.ix, mem_involL]
+  rw [h.cm_contains, h.ix, A8Hyp.mem_involL]
   by_cases hy : y ∈ K
   · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hy
     rw [h.nd.idxOf_getElem i hi, ← h.bit hi]
@@ -143,15 +129,15 @@ theorem cm_get {g : ℕ} (hg : g ∈ involL K) : ∃ i k,
     rw [hik] at h0
     obtain ⟨rfl, j, hj, hk, hcj⟩ := firstConj_some h0
     rw [List.size_toArray] at hj
-    rw [CFSG.KC.C690.PglHyp.getE hj] at hk
-    rw [CFSG.KC.C690.PglHyp.getE hj, CFSG.KC.C690.PglHyp.getI hj] at hcj
+    rw [GL33.toArray_getElem! hj] at hk
+    rw [GL33.toArray_getElem! hj, A8Hyp.getI hj] at hcj
     exact ⟨by norm_num, j, hj, hk, hcj⟩
   | none =>
     rw [h0, Option.none_or] at hik
     obtain ⟨rfl, j, hj, hk, hcj⟩ := firstConj_some hik
     rw [List.size_toArray] at hj
-    rw [CFSG.KC.C690.PglHyp.getE hj] at hk
-    rw [CFSG.KC.C690.PglHyp.getE hj, CFSG.KC.C690.PglHyp.getI hj] at hcj
+    rw [GL33.toArray_getElem! hj] at hk
+    rw [GL33.toArray_getElem! hj, A8Hyp.getI hj] at hcj
     exact ⟨by norm_num, j, hj, hk, hcj⟩
 
 theorem invMap_getD {j : ℕ} (hj : j < K.length) :
@@ -256,7 +242,7 @@ theorem s3 : pglS3Of (pglSquareData ()) = true := by
     intro f _
     apply isHomTab_liftTab
     rw [List.mem_toArray] at hg
-    exact h.iso g (mem_involL.1 hg).1
+    exact h.iso g (A8Hyp.mem_involL.1 hg).1
   · rw [h.involutions, h.elems, h.invs]
     unfold sqWitData
     rw [List.map_toArray, List.all_toArray, List.all_eq_true]

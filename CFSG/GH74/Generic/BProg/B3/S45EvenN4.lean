@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S45EvenN4Fix
 public import CFSG.GH74.Generic.BProg.B3.S45EvenDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,7 +16,7 @@ theorem N4_sl4 {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Finite F]
     (hab : ∀ T : Subgroup X, IsPGroup 2 ↥T → (∀ t ∈ T, y t = t) → ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
     (hEA : EvenEA X y) : False := by
   classical
-  have h2 : (2 : F) ≠ 0 := S45EvenN4Lin.two_ne_zero_of_card_mod hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_field hF
   let φ : X ≃* Matrix.SpecialLinearGroup (Fin 4) F := e.trans (specialLinearGroupEquivStatedSL 4 F).symm
   have hy2 : y * y = 1 := by
     have h := pow_orderOf_eq_one y

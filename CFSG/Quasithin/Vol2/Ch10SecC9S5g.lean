@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -33,14 +37,14 @@ theorem inf_centralizer_le_pCoreOf {V₁ : Subgroup G}
   have hNn : N.Normal := ⟨fun x hx g => by
     rw [hNdef, Subgroup.mem_subgroupOf] at hx ⊢
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
-    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer' (hLN g.2)) _).mp hx⟩
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hLN g.2)) _).mp hx⟩
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hmk
   have hNm : (N.map mk).Normal := hNn.map mk (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map mk) with h | h
   · rintro x ⟨hxL, hxC⟩
     have hx : mk ⟨x, hxL⟩ ∈ N.map mk := ⟨⟨x, hxL⟩, Subgroup.mem_subgroupOf.mpr hxC, rfl⟩
     rw [h, Subgroup.mem_bot, hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-    exact (C1Pack.coe_mem_pCoreOf_iff L _).mpr hx
+    exact (U3.GC137.mem_pCoreOf_iff_gc L _).mpr hx
   · exfalso
     apply hne
     have hLC : L ≤ Subgroup.centralizer (V₁ : Set G) := by
@@ -50,7 +54,7 @@ theorem inf_centralizer_le_pCoreOf {V₁ : Subgroup G}
       have h1 : n⁻¹ * ⟨x, hx⟩ ∈ CFSG.pCore 2 ↥L := by
         rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hnx
         exact hnx
-      have h2 := hO ((C1Pack.coe_mem_pCoreOf_iff L _).mpr h1)
+      have h2 := hO ((U3.GC137.mem_pCoreOf_iff_gc L _).mpr h1)
       have e1 : x = (n : G) * ((n⁻¹ * ⟨x, hx⟩ : ↥L) : G) := by
         rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
       rw [e1]
@@ -90,7 +94,7 @@ theorem false_of_b2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hwt : t * w * t⁻¹ ∈ ⁅VI T L I J w, L⁆ := by
     have h1 := c.claim.1
     rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L c.ht),
-      SecA.mem_conjugate_iff] at h1
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     have h2 : fsuUL T L I ≤ ⁅VI T L I J w, L⁆ :=
       calc fsuUL T L I = ⁅fsuUL T L I, L⁆ := (commutator_fsuUL_eq hyp).symm
         _ ≤ ⁅VI T L I J w, L⁆ := Subgroup.commutator_mono hV1 le_rfl
@@ -98,7 +102,7 @@ theorem false_of_b2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   obtain ⟨l, hl, hl3, hlc⟩ := h3v _ hwt
   set y := t⁻¹ * l * t with hy
   have hyLt : y ∈ CFSG.conjugate L t := by
-    rw [SecA.mem_conjugate_iff, hy]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hy]
     simpa [mul_assoc] using hl
   have hy3 : orderOf y = 3 := by
     have := orderOf_injective (MulAut.conj t⁻¹).toMonoidHom (MulAut.conj t⁻¹).injective l
@@ -115,8 +119,8 @@ theorem false_of_b2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     le_sup_left.trans (le_normalizer_VI T L I J w)
   have hKN : L ≤ Subgroup.normalizer
       ((J ⊓ Subgroup.centralizer (VI T L I J w : Set G) : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf' (Subgroup.le_normalizer (c.le hx))
-      (mem_normalizer_centralizer' (hJN (c.le hx)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (c.le hx))
+      (mem_normalizer_centralizer_of_mem_normalizer (hJN (c.le hx)))
   have hyLC := h3N y ⟨hyJ, hyN⟩ hy3
   rw [sup_comm] at hyLC
   have hyLC' : y ∈ (↑((J ⊓ Subgroup.centralizer (VI T L I J w : Set G)) ⊔ L) : Set G) := hyLC

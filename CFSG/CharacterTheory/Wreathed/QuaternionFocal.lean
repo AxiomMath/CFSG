@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ActualLocalActions
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public noncomputable section
 
@@ -9,21 +10,6 @@ namespace CFSG.Wreathed
 open scoped Classical IsKleinFour commutatorElement
 
 universe u v
-
-theorem quaternionEight_mem_intrinsic_center (q : QuaternionGroup 2) :
-    q ∈ Subgroup.center (QuaternionGroup 2) ↔ q = 1 ∨ q = QuaternionGroup.a 2 := by
-  rw [Subgroup.mem_center_iff]
-  exact (show ∀ q : QuaternionGroup 2,
-    (∀ r : QuaternionGroup 2, r * q = q * r) ↔ q = 1 ∨ q = QuaternionGroup.a 2
-      by decide) q
-
-theorem quaternionEight_intrinsic_center_card :
-    Nat.card (Subgroup.center (QuaternionGroup 2)) = 2 := by
-  let e : Subgroup.center (QuaternionGroup 2) ≃
-      {q : QuaternionGroup 2 // q = 1 ∨ q = QuaternionGroup.a 2} :=
-    Equiv.subtypeEquivRight quaternionEight_mem_intrinsic_center
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card]
-  decide
 
 theorem quaternionEight_center_quotient_isKleinFour :
     IsKleinFour (QuaternionGroup 2 ⧸ Subgroup.center (QuaternionGroup 2)) := by

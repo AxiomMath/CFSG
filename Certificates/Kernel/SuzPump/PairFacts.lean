@@ -9,8 +9,8 @@ import CFSG.Certificates.Kernel.Spor.BfsReplay
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -58,7 +58,7 @@ theorem reb_ok (B : Nat → Nat) (h : (rebK 1782 11 SuzC.LR SuzC.TR SuzC.TRI B 6
 theorem rebuild_eq {beta : Array Nat} (h : (reb beta).2.2 = true) :
     rebuild (levels ()) beta = unpack 1782 11 (reb beta).1 := by
   have hok := reb_ok _ h
-  have key := CFSG.KS.BfsReplay.forIn_range'_yield 6 0 (idA 1782, idA 1782)
+  have key := CFSG.forIn_range'_yield 6 0 (idA 1782, idA 1782)
     (fun i (s : Array Nat × Array Nat) =>
       (pure (ForInStep.yield (compA 1782 s.1 (levels ())[i]!.tr[(levels ())[i]!.pos[s.2[beta[i]!]!]!]!,
         compA 1782 (levels ())[i]!.trInv[(levels ())[i]!.pos[s.2[beta[i]!]!]!]! s.2)) :
@@ -120,7 +120,7 @@ theorem pair_ok : pairEqCheck () = true := by
     unfold okP inP commA CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.levels
     rw [validA_of hp, siftA_of Suz2306.binds Suz2306.perm SuzC.hl (siftG k hk),
       comp_unpack' hw hp pX, comp_unpack' hw pX hp,
-      eqA_unpack' hw (permB_pcomp hw hp pX) (permB_pcomp hw pX hp), powEq_id hw hp, eqA_id hw hp]
+      eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp pX) (CFSG.KC.Wit3.permB_mul hw pX hp), powEq_id hw hp, eqA_id hw hp]
     change (true && true && Nat.beq (cm 1782 11 (E.G k) XA) (cm 1782 11 XA (E.G k)) &&
       Nat.beq (pw 1782 11 (E.G k) 5) (pidn 1782 11) && !Nat.beq (E.G k) (pidn 1782 11)) = true
     rw [hc, h5, h1]
@@ -138,3 +138,22 @@ theorem pair_ok : pairEqCheck () = true := by
 end CertificateChecks.KernelSuzPump
 
 end
+
+namespace CertificateChecks.KernelSuzC17323
+open CFSG.KS hiding levels
+open CFSG.KC.Enum
+open CFSG.KS.Raw
+open CFSG.KC.B3S3K
+open CertificateChecks.KernelSpor
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
+open CFSG.Monster.B.Co2.Native
+set_option maxRecDepth 400000
+
+public theorem inP_of {G : Nat} (h : Nat.beq (Nat.shiftRight G (1782 * 11)) 0 = true ∧
+    allN 1782 (fun t => Nat.blt (pg 11 (mask 11) G t) 1782) = true ∧
+    siftK 1782 11 (mask 11) (1782 * 11) (pidn 1782 11) SuzC.LR SuzC.TRI SuzC.BP 6 0 G = true) :
+    inP (levels ()) (unpack 1782 11 G) = true := by
+  unfold inP CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.levels
+  exact siftA_of Suz2306.binds Suz2306.perm SuzC.hl h
+
+end CertificateChecks.KernelSuzC17323

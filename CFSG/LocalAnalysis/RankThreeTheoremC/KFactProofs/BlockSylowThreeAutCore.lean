@@ -23,7 +23,7 @@ theorem exists_conj_le_of_not_dvd_index {J U : Subgroup W} (hJ : ¬ 3 ∣ J.inde
   have hmul : Nat.card J * J.index = Nat.card W := Subgroup.card_mul_index J
   have hfac : Nat.card Q' = 3 ^ (Nat.card W).factorization 3 := by
     rw [hcardQ', Q.card_eq_multiplicity, ← hmul, Nat.factorization_mul Nat.card_pos.ne'
-      (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply,
+      (Subgroup.index_ne_zero_of_finite), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hJ, add_zero]
   let S : Sylow 3 W := Sylow.ofCard Q' hfac
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq W S P
@@ -82,26 +82,6 @@ end Sylow
 section Map
 
 variable {W W₁ : Type*} [Group W] [Group W₁] {ρ : W →* W₁}
-
-theorem isElemAbelian_of_map (hcop : Nat.Coprime 3 (Nat.card ρ.ker)) {J : Subgroup W}
-    (hE : ∀ U : Subgroup W₁, U ≤ J.map ρ → IsPGroup 3 U → IsElemAbelian 3 U) :
-    ∀ U : Subgroup W, U ≤ J → IsPGroup 3 U → IsElemAbelian 3 U := by
-  have hk1 : ∀ x : W, ρ x = 1 → ∀ e : ℕ, x ^ 3 ^ e = 1 → x = 1 := fun x hx e he =>
-    eq_one_of_mem_of_coprime_three hcop hx he
-  intro U hUJ hU
-  have hU1 := hE (U.map ρ) (Subgroup.map_mono hUJ) (hU.map ρ)
-  have hinj : ∀ x ∈ U, ρ x = 1 → x = 1 := fun x hx h1 => by
-    obtain ⟨e, he⟩ := hU ⟨x, hx⟩
-    exact hk1 x h1 e (by simpa using congrArg Subtype.val he)
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hc := hU1.1.is_comm.comm ⟨ρ x, x, x.2, rfl⟩ ⟨ρ y, y, y.2, rfl⟩
-    have hc' : ρ ((x : W) * (y : W) * ((y : W) * (x : W))⁻¹) = 1 := by
-      have := congrArg Subtype.val hc
-      simp only [Subgroup.coe_mul] at this
-      rw [map_mul, map_inv, map_mul, map_mul, this, mul_inv_cancel]
-    have := hinj _ (mul_mem (mul_mem x.2 y.2) (inv_mem (mul_mem y.2 x.2))) hc'
-    simpa using mul_inv_eq_one.1 this
-  · exact hinj _ (pow_mem hx 3) (by rw [map_pow]; exact hU1.2 _ ⟨x, hx, rfl⟩)
 
 end Map
 

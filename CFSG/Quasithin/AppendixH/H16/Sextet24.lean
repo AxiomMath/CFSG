@@ -44,7 +44,7 @@ private theorem synd_cls_union : ∀ i j : Fin 6, i ≠ j →
 private theorem isOctad_cls (i j : Fin 6) (hij : i ≠ j) : IsOctad (cls i ∪ cls j) := by
   refine ⟨?_, ?_⟩
   · rw [Finset.card_union_of_disjoint (cls_disj i j hij), cls_card i, cls_card j]
-  · rw [CFSG.Quasithin.H.Mathieu.mem_golayC_iff,
+  · rw [H158N.mem_golay_iff',
       ← CFSG.Quasithin.H.Mathieu.synd_eq_zero_iff]
     exact synd_cls_union i j hij
 

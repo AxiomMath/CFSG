@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.J4.Simple
 public import CFSG.Sporadic.J4.QTAbstract
 public import CFSG.Sporadic.J4.QTCheck
+import CFSG.Sporadic.Schreier.J4SNative
+import Certificates.Kernel.J4Q.C4017Mat
 
 public section
 
@@ -96,7 +98,7 @@ theorem Mx_eta : ∀ n ≤ 11, ∀ c, Mx (eta uJ n c) =
     · rw [map_one, Mx_eta n (by omega) c, mul_one]
 
 theorem elem_uJ : Elem uJ 11 := by
-  have h := chkU_true
+  have h := CertificateChecks.KernelJ4Q.chkU_ok
   unfold chkU at h
   simp only [List.all_eq_true, Bool.and_eq_true, List.mem_range] at h
   refine ⟨fun j hj => ?_, fun i hi j hj => ?_⟩
@@ -113,7 +115,7 @@ theorem elem_uJ : Elem uJ 11 := by
 
 theorem conj_uJ {ℓ : ℤ} (hℓ : ℓ ∈ letters) {j : ℕ} (hj : j < 11) :
     XJ ℓ * uJ j * (XJ ℓ)⁻¹ = eta uJ 11 (letterRow ℓ j) := by
-  have h := chkConj_true
+  have h := CertificateChecks.KernelJ4Q.chkConj_ok
   unfold chkConj at h
   simp only [List.all_eq_true, List.mem_range] at h
   have := congrArg rowsMatrix (eqRows_iff.1 (h ℓ hℓ j hj))
@@ -163,7 +165,7 @@ theorem etaVec_toVec : ∀ n ≤ 11, ∀ c,
 
 theorem eta_ne_one {c : ℕ} (hc0 : c ≠ 0) (hc : c < 2 ^ 11) : eta uJ 11 c ≠ 1 := by
   intro h1
-  have h := chkFree_true
+  have h := CertificateChecks.KernelJ4Q.chkFree_ok
   unfold chkFree at h
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at h
   rcases h c (by omega) with h0 | h0
@@ -188,26 +190,20 @@ include hM
 theorem Mx_a : Mx a = rowsMatrix rowsA := by
   rw [Mx_apply, a_coe, gA_val hM, rowsMatrix_rowsA]
 
-theorem a_mul_a : a * a = 1 := by
-  apply Mx_injective
-  rw [map_mul, map_one, Mx_a hM, ← sq, rowsMatrix_rowsA, matA_sq hM]
-
-theorem a_inv_eq : a⁻¹ = a := inv_eq_of_mul_eq_one_right (a_mul_a hM)
-
 theorem Mx_xpJ : Mx xpJ = rowsMatrix (xpRows (locMats ()) (locInvs ())) :=
   Mx_wordProd hM xpWord
 
 theorem xpJ_not_mem : xpJ ∉ Eg uJ 11 := by
   intro hx
   obtain ⟨c, hc, hxc⟩ := (mem_Eg_iff (elem_uJ hM)).1 hx
-  have h := chkOut_true
+  have h := CertificateChecks.KernelJ4Q.chkOut_ok
   unfold chkOut at h
   simp only [List.all_eq_true, List.mem_range] at h
   apply differs_toVec (h c hc)
   rw [etaVec_toVec hM 11 le_rfl, ← hxc, frApply_toVec_eq_vecMul, Mx_xpJ hM]
 
 theorem xpJ_sq : xpJ * xpJ = 1 := by
-  have h := chkFus_true
+  have h := CertificateChecks.KernelJ4Q.chkFus_ok
   unfold chkFus at h
   simp only [Bool.and_eq_true] at h
   apply Mx_injective
@@ -217,14 +213,14 @@ theorem xpJ_sq : xpJ * xpJ = 1 := by
   exact this
 
 theorem sxp_pow : ((a * uJ 0 * a⁻¹) * xpJ) ^ 33 = 1 := by
-  have h := chkFus_true
+  have h := CertificateChecks.KernelJ4Q.chkFus_ok
   unfold chkFus at h
   simp only [Bool.and_eq_true] at h
   apply Mx_injective
   have := congrArg rowsMatrix (eqRows_iff.1 h.2)
   rw [rowsMatrix_powRows, rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_mulRows,
     rowsMatrix_idRows, ← Mx_a hM, ← Mx_uJ hM (j := 0) (by norm_num)] at this
-  rw [map_pow, map_one, map_mul, map_mul, map_mul, a_inv_eq hM, Mx_xpJ hM]
+  rw [map_pow, map_one, map_mul, map_mul, map_mul, J4Schreier.a_inv' hM, Mx_xpJ hM]
   exact this
 
 end Fus
@@ -379,7 +375,7 @@ theorem centralizer_Hj (hF : J4Facts) :
   refine centralizer_le_of_chain (elem_uJ hM) Hj Eg_le_Hj (card_Eg_uJ hM) bJ
     (fun i => eta_mem_Eg 11 le_rfl _) cntJ tJ 5 (fun j hj k hk => tJ_mem_Kc hM hj hk)
     (fun j hj k hk k' hk' h => tJ_distinct hM hj hk hk' h) ?_
-  rw [card_Hj hF]
+  rw [J4Facts.cardHj hF]
   simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
   unfold cntJ
   rw [chain_card]
@@ -389,7 +385,7 @@ end Chain
 
 theorem index_Hj_odd (hF : J4Facts) : ¬ 2 ∣ Hj.index := by
   have h := Subgroup.card_mul_index Hj
-  rw [card_Hj hF, card_J hF] at h
+  rw [J4Facts.cardHj hF, J4Facts.cardJ hF] at h
   have : Hj.index = 173067389 := by omega
   rw [this]
   decide
@@ -425,3 +421,62 @@ theorem selfCentralizingFusion_J (hF : J4Facts) :
       exact xpJ_not_mem hM
 
 end CFSG.Sporadic.J4.QT
+
+end
+
+namespace CFSG.Sporadic.J4.QT
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.Native
+
+public theorem comm_of_rows {g h : J} {R S : Array V2} (hg : Mx g = rowsMatrix R)
+    (hh : Mx h = rowsMatrix S) (hc : eqRows (mulRows R S) (mulRows S R) = true) :
+    g * h = h * g := by
+  apply Mx_injective
+  have := congrArg rowsMatrix (eqRows_iff.1 hc)
+  rw [rowsMatrix_mulRows, rowsMatrix_mulRows] at this
+  rw [map_mul, map_mul, hg, hh]
+  exact this
+
+end CFSG.Sporadic.J4.QT
+
+namespace CFSG.QuasithinUnique.A5.B7
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.Native
+open CFSG.Sporadic.J4.QT
+open Matrix
+
+public theorem smul_toRow_rows {x : J} {Xi : Array V2} (hx : Mx x⁻¹ = rowsMatrix Xi) (v : V2) :
+    x • toRow v.toVec = toRow (frApply (frTable Xi) v).toVec := by
+  rw [← ofRow_inj, smul_row, frApply_toVec_eq_vecMul, ← hx]
+  rfl
+
+end CFSG.QuasithinUnique.A5.B7
+
+namespace CFSG.Quasithin.J4Seven
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+open Matrix
+
+public theorem eta_mul_eta' (hM : MatFacts) (c d : ℕ) :
+    eta uJ 11 c * eta uJ 11 d = eta uJ 11 (c ^^^ d) :=
+  (eta_xor (elem_uJ hM) le_rfl c d).symm
+
+end CFSG.Quasithin.J4Seven
+
+namespace CFSG.QuasithinUnique.A5.B7
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.Native
+open CFSG.Sporadic.J4.QT
+open Matrix
+
+public theorem Mx_inv_rows {x : J} {X Xi : Array V2} (hx : Mx x = rowsMatrix X)
+    (h : eqRows (mulRows X Xi) idRows = true) : Mx x⁻¹ = rowsMatrix Xi := by
+  have h1 : rowsMatrix X * rowsMatrix Xi = 1 := by
+    have := congrArg rowsMatrix (eqRows_iff.1 h)
+    rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at this
+  have h2 : Mx x⁻¹ * Mx x = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
+  calc Mx x⁻¹ = Mx x⁻¹ * (rowsMatrix X * rowsMatrix Xi) := by rw [h1, mul_one]
+    _ = (Mx x⁻¹ * Mx x) * rowsMatrix Xi := by rw [hx, mul_assoc]
+    _ = rowsMatrix Xi := by rw [h2, one_mul]
+
+end CFSG.QuasithinUnique.A5.B7

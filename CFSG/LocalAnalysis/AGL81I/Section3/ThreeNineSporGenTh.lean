@@ -1,7 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGen
-public import Certificates.Certificate1322002
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.MatCert.GlueSporGen3
+public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenThData
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -79,9 +84,6 @@ end Heis
 section Model
 
 variable {G : Type*} [Group G] {x y z : G}
-
-theorem pow_mod_five {g : G} (hg : g ^ 5 = 1) (n : ℕ) : g ^ n = g ^ (n % 5) := by
-  conv_lhs => rw [← Nat.div_add_mod n 5, pow_add, pow_mul, hg, one_pow, one_mul]
 
 theorem pow_eq_pow_of_cast {g : G} (hg : g ^ 5 = 1) {m n : ℕ} (h : (m : ZMod 5) = n) :
     g ^ m = g ^ n := by
@@ -177,14 +179,6 @@ variable {G : Type*} [Group G] {x y z : G}
   toFun := nf x y z
   map_one' := by simp [nf]
   map_mul' := nf_mul hx hy hz hzx hzy hxy
-
-include hxy in
-theorem z_mem_closure : z ∈ Subgroup.closure ({x, y} : Set G) := by
-  have hz' : z = y⁻¹ * (x * y) * x⁻¹ := by rw [hxy]; group
-  rw [hz']
-  have hx' : x ∈ Subgroup.closure ({x, y} : Set G) := Subgroup.subset_closure (by simp)
-  have hy' : y ∈ Subgroup.closure ({x, y} : Set G) := Subgroup.subset_closure (by simp)
-  exact mul_mem (mul_mem (inv_mem hy') (mul_mem hx' hy')) (inv_mem hx')
 
 theorem range_nfHom :
     (nfHom hx hy hz hzx hzy hxy).range = Subgroup.closure ({x, y} : Set G) := by
@@ -326,17 +320,6 @@ theorem centGen_eq_top_of_map {A : Subgroup K} (φ : K ≃* K') (h : centGen A =
     centGen (A.map φ.toMonoidHom) = ⊤ := by
   refine top_le_iff.mp (le_trans ?_ (map_centGen_le φ A))
   rw [h, Subgroup.map_top_of_surjective _ φ.surjective]
-
-omit [Finite K] [Finite K'] in
-theorem isElemAbelian_map {p : ℕ} {A : Subgroup K} (hA : IsElemAbelian p A) (φ : K ≃* K') :
-    IsElemAbelian p (A.map φ.toMonoidHom) := by
-  refine ⟨⟨⟨fun ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩ => Subtype.ext ?_⟩⟩, ?_⟩
-  · simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hA.2 a ha, map_one]
 
 omit [Finite K] [Finite K'] in
 theorem card_map (A : Subgroup K) (φ : K ≃* K') :
@@ -482,7 +465,7 @@ theorem centGen_eq_top_of_le_closure
       have hv' : nf x y z v ∈ (nfHom hx hy hz hzx hzy hxy).range := ⟨v, rfl⟩
       rwa [range_nfHom] at hv'
   have hBab : IsElemAbelian 5 B := by
-    refine isElemAbelian_map ⟨isMulCommutative_closure_zy hzy, fun t ht => ?_⟩ (MulAut.conj w)
+    refine UniquenessCase.PartTwo.s16e_core_isElemAbelian_map ⟨isMulCommutative_closure_zy hzy, fun t ht => ?_⟩ (MulAut.conj w)
     obtain ⟨⟨a, b, c⟩, rfl⟩ : t ∈ (nfHom hx hy hz hzx hzy hxy).range := by
       rw [range_nfHom]; exact closure_zy_le hxy ht
     rw [← map_pow]
@@ -513,34 +496,6 @@ section Final
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_eq_of_mul_eq {w g t : G} (h : w * g = t * w) : w * g * w⁻¹ = t := by
-  rw [h]; group
-
-theorem mem_normalizer_of_conj_mem {s : Set G} {h : G}
-    (hs : ∀ t ∈ s, h * t * h⁻¹ ∈ Subgroup.closure s) :
-    h ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  set A := Subgroup.closure s
-  have hle : A.map (MulAut.conj h).toMonoidHom ≤ A := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
-    intro t ht
-    exact hs t ht
-  have heq : A.map (MulAut.conj h).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_map])
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact hle ⟨n, hn, rfl⟩
-  · intro hn
-    rw [← heq] at hn
-    obtain ⟨m, hm, hmn⟩ := hn
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hmn
-    have : m = n := by
-      have := congrArg (fun t => h⁻¹ * t * h) hmn
-      simpa [mul_assoc] using this
-    rwa [← this]
-
 variable {x y z h₁ h₂ g₂ : G}
   (hx : x ^ 5 = 1) (hy : y ^ 5 = 1) (hz : z ^ 5 = 1) (hzx : z * x = x * z)
   (hzy : z * y = y * z) (hxy : x * y = y * z * x) (hz1 : z ≠ 1)
@@ -555,8 +510,8 @@ theorem centGen_eq_top_of_heisData [IsSimpleGroup G] (hcard : ¬ 5 ^ 4 ∣ Nat.c
     (hgen : Subgroup.closure ({h₁, h₂, g₂} : Set G) = ⊤)
     (A : Subgroup G) (hA : IsElemAbelian 5 A) (hAc : Nat.card A = 25) : centGen A = ⊤ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hA₁ := centGen_closure_zy_eq_top hz1 (mem_normalizer_of_conj_mem hN₁)
-    (mem_normalizer_of_conj_mem hN₂) hF1 hgen
+  have hA₁ := centGen_closure_zy_eq_top hz1 (mem_normalizer_closure hN₁)
+    (mem_normalizer_closure hN₂) hF1 hgen
   set P := Subgroup.closure ({x, y} : Set G)
   have hPc : Nat.card P = 125 := card_closure hx hy hz hzx hzy hxy hz1
   have hG0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
@@ -582,7 +537,7 @@ theorem centGen_eq_top_of_heisData [IsSimpleGroup G] (hcard : ¬ 5 ^ 4 ∣ Nat.c
     simpa [MulAut.smul_def, MulAut.conj_apply] using haT
   have hA' : centGen A' = ⊤ :=
     centGen_eq_top_of_le_closure hx hy hz hzx hzy hxy hz1 hF2 hA₁ A' hA'P
-      (isElemAbelian_map hA (MulAut.conj g⁻¹)) (by rw [card_map, hAc])
+      (UniquenessCase.PartTwo.s16e_core_isElemAbelian_map hA (MulAut.conj g⁻¹)) (by rw [card_map, hAc])
   have hAA : A'.map (MulAut.conj g).toMonoidHom = A := by
     rw [Subgroup.map_map]
     convert Subgroup.map_id A
@@ -784,17 +739,17 @@ theorem sporadicCentGen_Th_five_of_check
     (by decide)
   have : Finite (NativeSporadic.Carrier .Th) := hf.1
   have : IsSimpleGroup (NativeSporadic.Carrier .Th) := hf.2.1
-  obtain ⟨f⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Th
+  obtain ⟨f⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Th
   let ψ : L ≃* NativeSporadic.Carrier .Th := e.trans f.symm
   have hcard : ¬ 5 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .Th) := by
     rw [CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder .Th (by decide)]
     norm_num [CFSG.AGLEmbeddingD2.d2SporadicOrder]
   refine centGen_eq_top_of_equiv ψ ?_
-  exact centGen_Th_five_of_check hC hcard _ (isElemAbelian_map hA ψ)
+  exact centGen_Th_five_of_check hC hcard _ (UniquenessCase.PartTwo.s16e_core_isElemAbelian_map hA ψ)
     (by rw [card_map, hAc]; norm_num)
 
 theorem sporadicCentGen_Th_five : SporadicCentGen 5 .Th :=
-  sporadicCentGen_Th_five_of_check Certificates.certificate1322002
+  sporadicCentGen_Th_five_of_check CertificateChecks.KernelMC.sg3ThCheck
 
 end Wrapper
 

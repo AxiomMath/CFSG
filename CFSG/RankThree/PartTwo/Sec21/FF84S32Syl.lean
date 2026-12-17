@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S32Base
 public import CFSG.GH74.GLS.Balance.Bender.AuxSylow
 public import CFSG.Quasithin.Background.F6SolvableQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,10 +65,6 @@ theorem isSylowOf_inf_of_normal {P K N : Subgroup G} (hP : IsSylowOf 3 P K) (hNK
   rw [isSylowOf_iff_abg] at hP ⊢
   exact hP.inf_of_le_normalizer hNK hn
 
-omit [Finite G] in
-theorem inv_eq_sq {x : G} (hx : x ^ 3 = 1) : x⁻¹ = x ^ 2 :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hx)
-
 end Helpers
 
 section Main
@@ -103,8 +100,8 @@ theorem S2_B_sylow (h : FF84Sec3 b L B b₁ b₂) : IsSylowOf 3 B (Cen (b₁ * b
   have hTeq : T = B := by
     by_contra hne
     have hlt : B < T := lt_of_le_of_ne hBT (Ne.symm hne)
-    obtain ⟨q, hqT, hqN, hqB⟩ := CFSG.GH74.GLS.Balance.exists_mem_normalizer_not_mem
-      (p := 3) hT.2.1 hBT (fun hTB => hne (le_antisymm hTB hBT))
+    obtain ⟨q, hqT, hqN, hqB⟩ := uc22p22f_normalizer_grows
+      (q := 3) hT.2.1 hBT (fun hTB => hne (le_antisymm hTB hBT))
     have hqc : q * (b₁ * b₂) * q⁻¹ = b₁ * b₂ := mem_Cen_iff.1 (hT.1 hqT)
     obtain ⟨k, hk⟩ := hT.2.1 ⟨q, hqT⟩
     have hk' : q ^ 3 ^ k = 1 := by
@@ -143,7 +140,7 @@ theorem mem_O3_of_inv (h : FF84Sec3 b L B b₁ b₂) {x n : G} (hxB : x ∈ B) (
   have hx3 : x ^ 3 = 1 := pow3_of_mem_B h hxB
   have hxx : x = b' * (x * b'⁻¹ * x⁻¹) := by
     calc x = x⁻¹ * x⁻¹ := by
-          rw [inv_eq_sq hx3]
+          rw [Sec4.RonanK432.inv_eq_sq_of_pow_three hx3]
           calc x = x ^ 3 * x := by rw [hx3, one_mul]
             _ = x ^ 2 * x ^ 2 := by group
       _ = (b' * x * b'⁻¹) * x⁻¹ := by rw [hb'x]
@@ -180,7 +177,7 @@ theorem S2_mem_H (h : FF84Sec3 b L B b₁ b₂) :
     have hb₁3 := pow3_of_mem_B h (mem_B_b₁ h)
     have e3 : n * b₂ ^ 2 * n⁻¹ = b₁ ^ 2 := by rw [← conj_pow, e2]
     rw [show n * (b₁ * b₂ ^ 2) * n⁻¹ = (n * b₁ * n⁻¹) * (n * b₂ ^ 2 * n⁻¹) by group, e1, e3,
-      mul_inv_rev, inv_eq_sq hb₁3]
+      mul_inv_rev, Sec4.RonanK432.inv_eq_sq_of_pow_three hb₁3]
     congr 1
     exact (inv_eq_of_mul_eq_one_right (by
       calc b₂ ^ 2 * b₂ = b₂ ^ 3 := by group

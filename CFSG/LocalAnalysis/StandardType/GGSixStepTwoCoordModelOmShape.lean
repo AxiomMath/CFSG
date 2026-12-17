@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmComp
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordShapeAlign
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -101,9 +102,9 @@ theorem exists_le_supportedBlock_of_comm (hx : OddOrderIsometry Q p x)
     obtain ⟨hle, hsn, hq⟩ := hJ
     have hle' : orthDerived Q ⊓ Subgroup.centralizer (E : Set (V ≃ₗ[K] V)) ≤ H :=
       inf_le_inf_right _ orthDerived_le_orthogonalGroup
-    refine ⟨hle.trans hle', ggIsSubnormal_trans hsn (LayerCores.ggSubnormal_of_normal hle' ?_), hq⟩
+    refine ⟨hle.trans hle', Assembly.IsSubnormal.trans hsn (LayerCores.ggSubnormal_of_normal hle' ?_), hq⟩
     intro u hu s hs
-    exact Subgroup.mem_inf.mpr ⟨LayerPDiv.conj_mem_commutator_self _ (Subgroup.mem_inf.mp hu).1
+    exact Subgroup.mem_inf.mpr ⟨layer_conj_mem _ (Subgroup.mem_inf.mp hu).1
       (Subgroup.mem_inf.mp hs).1, Subgroup.mul_mem _ (Subgroup.mul_mem _
         (Subgroup.mem_inf.mp hu).2 (Subgroup.mem_inf.mp hs).2) (Subgroup.inv_mem _
         (Subgroup.mem_inf.mp hu).2)⟩

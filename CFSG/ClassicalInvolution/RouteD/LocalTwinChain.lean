@@ -71,7 +71,7 @@ theorem partner_involution_commutes (hp2 : p ≠ 2) {K β : Subgroup G} {z t : G
     (hz : IsClassicalMember p f K z) (ht : IsClassicalMember p f β t)
     (hKβ : ∃ W, LinearBlockStandardPair (GaloisField p f) W K β) : t * z * t⁻¹ = z := by
   obtain ⟨W, hW⟩ := hKβ
-  have := Gaps.standardPair_involutions_commute (two_ne_zero_galoisField hp2) hW hz.mem ht.mem
+  have := Gaps.standardPair_involutions_commute (Q3.two_ne_zero_of_ne_two hp2) hW hz.mem ht.mem
     hz.orderOf_eq_two ht.orderOf_eq_two
   rw [mul_inv_eq_iff_eq_mul]
   exact this.symm

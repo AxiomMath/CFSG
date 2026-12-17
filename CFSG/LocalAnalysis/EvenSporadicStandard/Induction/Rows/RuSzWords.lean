@@ -26,9 +26,6 @@ open CFSG.EvenSporadicStandard.TwoRu.HypOne (lGens lGensInv letterG)
 
 @[expose] def kG (w : String) : Equiv.Perm (Fin 4060) := wordProd (img2 sG tG) (parseW w)
 
-theorem lGens_size : lGens.size = 3 := by
-  simp [CFSG.EvenSporadicStandard.TwoRu.HypOne.lGens, ruLGensA_size]
-
 section Reps
 
 

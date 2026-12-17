@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard
 public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.Sporadic.Schreier.PairJ2Cert
 public import CFSG.Sporadic.Schreier.PairJ3Cert
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,47 +25,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.ABGLocalTools
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem mem_center_of_card_ker_two {E S : Type*} [Group E] [Group S] (π : E →* S)
-    (hk : Nat.card π.ker = 2) {z : E} (hz : z ∈ π.ker) : z ∈ center E := by
-  classical
-  rw [Subgroup.mem_center_iff]
-  intro g
-  by_cases hz1 : z = 1
-  · rw [hz1]
-    simp
-  have hfin : (π.ker : Set E).Finite := by
-    have : Finite π.ker := Nat.finite_of_card_ne_zero (by rw [hk]; norm_num)
-    exact Set.toFinite _
-  have hncard : (π.ker : Set E).ncard = 2 := by
-    rw [← Nat.card_coe_set_eq]
-    exact hk
-  have h2 : ∀ w ∈ π.ker, w = 1 ∨ w = z := by
-    intro w hw
-    by_contra hcon
-    push Not at hcon
-    have h3 : ({1, z, w} : Set E).ncard = 3 := by
-      rw [Set.ncard_eq_three]
-      exact ⟨1, z, w, fun h => hz1 h.symm, fun h => hcon.1 h.symm, fun h => hcon.2 h.symm, rfl⟩
-    have hle : ({1, z, w} : Set E).ncard ≤ (π.ker : Set E).ncard := by
-      refine Set.ncard_le_ncard ?_ hfin
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact π.ker.one_mem
-      · exact hz
-      · exact hw
-    omega
-  have hconj : g * z * g⁻¹ ∈ π.ker := π.normal_ker.conj_mem z hz g
-  have hne : g * z * g⁻¹ ≠ 1 := by
-    intro h1
-    apply hz1
-    calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
-      _ = 1 := by rw [h1]; group
-  rcases h2 _ hconj with h | h
-  · exact absurd h hne
-  · calc g * z = g * z * g⁻¹ * g := by group
-      _ = z * g := by rw [h]
 
 theorem noPerfectDoubleCover_of_noTwoCover {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hc : center S = ⊥) (h : CFSG.GH74.Generic.NoTwoCover S) :
@@ -74,7 +37,7 @@ theorem noPerfectDoubleCover_of_noTwoCover {S : Type} [Group S] [Finite S] (hS :
     rw [h1]
     have : 0 < Nat.card S := Nat.card_pos
     omega
-  have hker : π.ker ≤ center E := fun z hz => mem_center_of_card_ker_two π hk hz
+  have hker : π.ker ≤ center E := fun z hz => mem_center_of_mem_ker π hk hz
   have hZ : center E = π.ker := by
     refine le_antisymm (fun z hz => ?_) hker
     rw [MonoidHom.mem_ker]
@@ -97,22 +60,9 @@ theorem noPerfectDoubleCover_of_noTwoCover {S : Type} [Group S] [Finite S] (hS :
   rw [h0, Subgroup.card_bot] at hk
   omega
 
-theorem center_eq_bot_of_equiv {Y G : Type*} [Group Y] [Group G] (e : Y ≃* G)
-    (hc : center G = ⊥) : center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hz' : e z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    have := congrArg e (hz (e.symm g))
-    simpa using this
-  rw [hc, Subgroup.mem_bot] at hz'
-  exact e.injective (by simpa using hz')
-
 theorem mem_innSub_of_card_le {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥)
     (hcard : Nat.card (MulAut Y) ≤ Nat.card Y) (b : MulAut Y) : b ∈ innSub Y := by
-  have hfin : Finite (MulAut Y) := finite_mulAut' Y
+  have hfin : Finite (MulAut Y) := finite_mulAut_of_finite Y
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) := conj_injective_of_center_bot hc
   have hcardI : Nat.card ↥(innSub Y) = Nat.card Y := by
     have hrange : innSub Y = (MulAut.conj : Y →* MulAut Y).range := rfl
@@ -133,7 +83,7 @@ theorem noR_two_M11
   have : IsSimpleGroup NativeSporadic.M11 := fam_m11_simplicity.2.2
   have hsimple : IsSimpleGroup Y := MulEquiv.isSimpleGroup e0
   have : Finite Y := Finite.of_equiv _ e0.symm.toEquiv
-  have hc : center Y = ⊥ := center_eq_bot_of_equiv e0 m11_center_eq_bot'
+  have hc : center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e0 ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have hnp := noPerfectDoubleCover_of_noTwoCover hsimple hc hnt
   intro K _ _ hK ⟨f⟩ h2
   have hodd := CFSG.ComponentClassification.RankTwoSporadic.oddMultiplier_of_noPerfectDoubleCover
@@ -147,7 +97,7 @@ theorem n1_M11
   have hNoR := noR_two_M11 hY
   obtain ⟨e⟩ := hY
   let e' : Y ≃* ↥NativeSporadic.M11 := e
-  have hc : Subgroup.center ↥NativeSporadic.M11 = ⊥ := m11_center_eq_bot'
+  have hc : Subgroup.center ↥NativeSporadic.M11 = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have hAut : Nat.card (MulAut ↥NativeSporadic.M11) ≤ Nat.card ↥NativeSporadic.M11 :=
     m11_mulAut_card
   have hcard : Nat.card (MulAut ↥NativeSporadic.M11) ≤ 2 * Nat.card ↥NativeSporadic.M11 := by
@@ -159,10 +109,10 @@ theorem n1_M11
   have hp3 : p = 3 := by
     by_contra hp3
     rw [← Subgroup.subgroupOf_self] at hpc
-    exact not_pCfg_of_noP le_rfl (k := 4) (by rw [m11_card]; norm_num)
-      (by rw [m11_card]; norm_num)
+    exact not_pCfg_of_noP le_rfl (k := 4) (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
+      (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
       (Certificates.certificate5253.2.2.2.2.2.2.2.2.2.1 p hp hp2 hp3) hpc
-  have hcY : center Y = ⊥ := center_eq_bot_of_equiv e' hc
+  have hcY : center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e' hc
   have hYfin : Finite Y := Finite.of_equiv _ e'.symm.toEquiv
   have hbY : Nat.card (MulAut Y) ≤ Nat.card Y := by
     rw [Nat.card_congr (MulAut.congr e').toEquiv, Nat.card_congr e'.toEquiv]

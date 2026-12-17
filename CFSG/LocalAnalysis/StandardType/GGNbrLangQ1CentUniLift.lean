@@ -31,7 +31,7 @@ theorem q1CentUni_pow_mem_scalars (hK : Nat.card K = (2 ^ m) ^ 2) (hm : 1 ≤ m)
     (hsp : TableB.projConj (LargeEvenSUGroup (Fin d) K (2 ^ m)) ⟨s, hsN⟩ ^ p = 1) :
     s ^ p ∈ LargeEvenScalars (Fin d) K := by
   have hF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m K :=
-    unitaryFieldData_of_card hm hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   obtain ⟨p', hp', hp'dvd⟩ := Nat.exists_prime_and_dvd (n := 2 ^ m + 1)
     (Nat.lt_of_lt_of_le (by norm_num : 1 < 2) (Nat.add_le_add_right Nat.one_le_two_pow 1)).ne'
   have hM : TableB.projConj (LargeEvenSUGroup (Fin d) K (2 ^ m)) (⟨s, hsN⟩ ^ p) = 1 := by
@@ -135,7 +135,7 @@ theorem q1CentUni_commute_of_projConj (hK : Nat.card K = (2 ^ m) ^ 2) (hm : 1 �
     dsimp only [X]
     simp only [map_mul, map_inv, hcomm, inv_mul_cancel]
   have hF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m K :=
-    unitaryFieldData_of_card hm hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   obtain ⟨p', hp', hp'dvd⟩ := Nat.exists_prime_and_dvd (n := 2 ^ m + 1)
     (Nat.lt_of_lt_of_le (by norm_num : 1 < 2) (Nat.add_le_add_right Nat.one_le_two_pow 1)).ne'
   have hXscalar : (X : GL (Fin d) K) ∈ LargeEvenScalars (Fin d) K :=
@@ -157,7 +157,7 @@ theorem q1CentUni_exists_lift (hK : Nat.card K = (2 ^ m) ^ 2) (hm : 1 ≤ m)
       s ∈ Held.heldGU d K τ hτ ∧
         u = TableB.projConj (LargeEvenSUGroup (Fin d) K (2 ^ m)) ⟨s, hsN⟩ := by
   have hF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m K :=
-    unitaryFieldData_of_card hm hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   obtain ⟨M, hM, rfl⟩ :=
     TableB.exists_eq_projConj (TableBUE.gu_subset_normalizer (d := d) hF) hu
   obtain ⟨c, hc⟩ := exists_heldGU_scalar_mul (d := d) hK hm τ hτ hτQ hM

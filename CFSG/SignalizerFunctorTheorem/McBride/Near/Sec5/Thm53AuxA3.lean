@@ -5,6 +5,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxSmear
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Subdirect
 public import CFSG.LocalAnalysis.SignalizerFunctor.Helpers
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KHat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +103,7 @@ theorem exists_smear_elem (hp : p.Prime) (hsol : sol X = ⊥) {b : Γ}
   have hAS : ∀ a ∈ A, ∀ K ∈ S', K.map (MulAut.conj a).toMonoidHom ∈ S' := by
     rintro a ha _ ⟨a', ha', rfl⟩
     refine ⟨a * a', mul_mem ha ha', ?_⟩
-    rw [Thm52Aux.map_conj_map_conj]
+    rw [szz_map_conj_mul]
   have hJS : J ∈ S' := ⟨1, one_mem A, by ext x; simp⟩
   have hN : A ⊓ Subgroup.normalizer (J : Set Γ) = ⊥ :=
     Thm52Aux.zpowers_inf_normalizer_eq_bot hp hbp hbJ
@@ -115,7 +118,7 @@ theorem exists_smear_elem (hp : p.Prime) (hsol : sol X = ⊥) {b : Γ}
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hΔle : smear J A ≤ cenIn (kOf X) {b} := by
     refine le_inf ((smear_le_orbitClosure J A).trans (Thm52Aux.orbitClosure_le_kOf hsol hAX hJ)) ?_
-    rw [← Thm52Aux.centralizer_zpowers_eq]
+    rw [← centralizer_zpowers_om]
     exact smear_le_centralizer J A
   have hxproj : x ∈ projIn S' J (orbitClosure J A ⊓ Subgroup.centralizer (A : Set Γ)) := by
     rw [projIn_centralizer_eq hL hAS hJS, hN]
@@ -137,7 +140,7 @@ theorem exists_smear_elem (hp : p.Prime) (hsol : sol X = ⊥) {b : Γ}
     have hyJ : (y : Γ) ∈ J ⊔ sSup (S' \ {J}) := by
       rw [(hL.isDirectPair hJS).sup_eq]
       exact y.2
-    obtain ⟨j, hj, l, hl, hjl⟩ := (mem_sup_iff_of_commute (hL.commute_sSup_diff hJS)).mp hyJ
+    obtain ⟨j, hj, l, hl, hjl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hL.commute_sSup_diff hJS)).mp hyJ
     have h1 := hL.coord_mul hJS hj hl
     have hy' : (⟨j * l, mul_mem (hL.le hJS hj) (hL.sSup_diff_le _ Set.sdiff_subset hl)⟩ :
         orbitClosure J A) = y := Subtype.ext hjl
@@ -149,7 +152,7 @@ theorem exists_smear_elem (hp : p.Prime) (hsol : sol X = ⊥) {b : Γ}
     have hjK : j ∈ kOf X := hdp.le hJ hj
     rw [← hjl, crd_mul hdp hJ hjK hlK, crd_of_mem hdp hJ hj, (crd_eq_one_iff hdp hJ hlK).mpr hl',
       mul_one, hjx]
-  refine ⟨y, le_perfRes_of_isPerfect hΔperf hΔle hyΔ, hcrdJ, ?_, ?_⟩
+  refine ⟨y, Sec6S33.le_perfRes_of_isPerfect hΔperf hΔle hyΔ, hcrdJ, ?_, ?_⟩
   · intro a ha
     have h1 := crd_conj hdp (a := a) (hperm a ha) hJ hyK
     rw [hyC a ha, hcrdJ] at h1
@@ -217,7 +220,7 @@ theorem exists_tie (hsol : sol X = ⊥) {H : Subgroup Γ} (hHK : H ≤ kOf X)
     have huH : u ∈ (H ⊓ sSup T) ⊔ sSup (((fun T' => H ⊓ sSup T') '' P) \ {H ⊓ sSup T}) := by
       rw [hpair.sup_eq]
       exact hu
-    obtain ⟨d, hd, r, hr, hdr⟩ := (mem_sup_iff_of_commute hpair.commute).mp huH
+    obtain ⟨d, hd, r, hr, hdr⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hpair.commute).mp huH
     refine ⟨d, hd, fun J'' hJ'' => ?_⟩
     have hrH : r ∈ H := hPdp.sSup_diff_le _ Set.sdiff_subset hr
     have hrK : r ∈ kOf X := hHK hrH
@@ -250,7 +253,7 @@ theorem exists_tie (hsol : sol X = ⊥) {H : Subgroup Γ} (hHK : H ≤ kOf X)
       rw [sSup_insert]
     have hsubT : T \ {J₀} ⊆ lcal X \ {J₀} := Set.sdiff_subset_sdiff_left hTsub
     rw [hsupT] at hdT
-    obtain ⟨j, hj, l, hl, hjl⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+    obtain ⟨j, hj, l, hl, hjl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
       hdp.commute_sSup_diff (hTsub hJ₀) x hx y (sSup_le_sSup hsubT hy)).mp hdT
     have hlK : l ∈ kOf X := hdp.sSup_diff_le _ Set.sdiff_subset (sSup_le_sSup hsubT hl)
     have hjK : j ∈ kOf X := hdp.le (hTsub hJ₀) hj
@@ -313,7 +316,7 @@ theorem exists_ne_one_le_centralizer (hp : p.Prime) {B J : Subgroup Γ} (hB : Is
     calc t * (b : Γ) = ((b : Γ) * t * (b : Γ)⁻¹) * b := by rw [← h2]
       _ = (b : Γ) * t := by group
   have hP : IsPGroup p ↥f.range :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B hB).of_surjective
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B hB).of_surjective
       f.rangeRestrict f.rangeRestrict_surjective
   have h1 := hAut f.range hP
   have h2 : Nat.card ↥f.range = Nat.card ↥B :=
@@ -346,7 +349,7 @@ theorem kOf_le_iSup_perfRes_cenIn (hp : p.Prime) (hsol : sol X = ⊥) {B : Subgr
   have hgen : ∀ b ∈ B, b ≠ 1 → perfRes (cenIn (kOf X) {b}) ≤ U := fun b hb hb1 =>
     le_iSup₂_of_le b hb (le_iSup_of_le hb1 le_rfl)
   have hUK : U ≤ kOf X :=
-    iSup₂_le fun b _ => iSup_le fun _ => (perfRes_le _).trans inf_le_left
+    iSup₂_le fun b _ => iSup_le fun _ => (Sec6S33.perfRes_le _).trans inf_le_left
   have hBp : ∀ b ∈ B, b ^ p = 1 := hB.2
   have hcomm : ∀ b ∈ B, ∀ c ∈ B, b * c = c * b := fun b hb c hc => by
     have := hB.1
@@ -361,7 +364,7 @@ theorem kOf_le_iSup_perfRes_cenIn (hp : p.Prime) (hsol : sol X = ⊥) {B : Subgr
   have hcaseA : ∀ J ∈ lcal X, ∀ b ∈ B, b ≠ 1 → J ≤ Subgroup.centralizer {b} → J ≤ U := by
     intro J hJ b hb hb1 hJb
     obtain ⟨-, hperf, hJK⟩ := hJinfo J hJ
-    exact (le_perfRes_of_isPerfect hperf (le_inf hJK hJb)).trans (hgen b hb hb1)
+    exact (Sec6S33.le_perfRes_of_isPerfect hperf (le_inf hJK hJb)).trans (hgen b hb hb1)
   have houtside : ∀ J ∈ lcal X, (¬ ∃ b ∈ B, b ≠ 1 ∧ J ≤ Subgroup.centralizer {b}) →
       ∃ b ∈ B, b ≠ 1 ∧ b ∉ Subgroup.normalizer (J : Set Γ) := by
     intro J hJ hnc
@@ -438,7 +441,7 @@ theorem kOf_le_iSup_perfRes_cenIn (hp : p.Prime) (hsol : sol X = ⊥) {B : Subgr
         have hbn : J.map (MulAut.conj (b₀ ^ k)).toMonoidHom = J :=
           Subgroup.mem_normalizer_iff_map_conj_eq.mp (zpow_mem hb₀N k)
         have hJ'a' : J.map (MulAut.conj ((b * b₀) ^ k)).toMonoidHom = J' := by
-          rw [hcomm'.mul_zpow, ← Thm52Aux.map_conj_map_conj, hbn]
+          rw [hcomm'.mul_zpow, ← szz_map_conj_mul, hbn]
           exact hJ'a.symm
         have hu1 := hconju (b ^ k) haA
         have hu2 := hconju' ((b * b₀) ^ k) ha'
@@ -458,7 +461,7 @@ theorem kOf_le_iSup_perfRes_cenIn (hp : p.Prime) (hsol : sol X = ⊥) {B : Subgr
           rw [hb₀_ord, ← hb_ord] at hdvd
           exact hbk (orderOf_dvd_iff_zpow_eq_one.mp hdvd)
         · have hmem : b₀ ^ k ∈ Subgroup.zpowers b₀ := Subgroup.zpow_mem_zpowers _ _
-          have heq := Thm52Aux.zpowers_eq_of_mem_zpowers hp (hBp b₀ hb₀) hb₀1 hmem hb₀k
+          have heq := zpowers_eq_of_mem_zpowers hp (hBp b₀ hb₀) hb₀1 hmem hb₀k
           have hb₀mem : b₀ ∈ Subgroup.zpowers (b₀ ^ k) := by
             rw [heq]
             exact Subgroup.mem_zpowers b₀
@@ -496,7 +499,7 @@ theorem kOf_le_iSup_perfRes_cenIn (hp : p.Prime) (hsol : sol X = ⊥) {B : Subgr
         have ha'B : a' ∈ B := Subgroup.zpowers_le.mpr hb'B ha'A
         have hN2 : a'⁻¹ * a ∈ Subgroup.normalizer (J : Set Γ) := by
           have hmap : J.map (MulAut.conj (a'⁻¹ * a)).toMonoidHom = J := by
-            rw [← Thm52Aux.map_conj_map_conj, ← hJ'a, hJ'a', Thm52Aux.map_conj_map_conj,
+            rw [← szz_map_conj_mul, ← hJ'a, hJ'a', szz_map_conj_mul,
               inv_mul_cancel, hconj1]
           exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap
         have hdiff : a'⁻¹ * a = 1 := by
@@ -507,8 +510,8 @@ theorem kOf_le_iSup_perfRes_cenIn (hp : p.Prime) (hsol : sol X = ⊥) {B : Subgr
           exact this.symm
         by_cases ha1 : a = 1
         · exact hJ'ne (by rw [hJ'a, ha1, hconj1])
-        · have e1 := Thm52Aux.zpowers_eq_of_mem_zpowers hp (hBp b hb) hb1 haA ha1
-          have e2 := Thm52Aux.zpowers_eq_of_mem_zpowers hp (hBp b' hb'B) hb'1
+        · have e1 := zpowers_eq_of_mem_zpowers hp (hBp b hb) hb1 haA ha1
+          have e2 := zpowers_eq_of_mem_zpowers hp (hBp b' hb'B) hb'1
             (haa' ▸ ha'A : a ∈ Subgroup.zpowers b') ha1
           refine hb'not ?_
           rw [← e1, e2]

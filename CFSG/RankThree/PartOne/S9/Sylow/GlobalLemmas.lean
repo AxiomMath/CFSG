@@ -4,6 +4,9 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,48 +16,6 @@ open CFSG Subgroup CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_forall_conj_mem {K : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ K, g * x * g⁻¹ ∈ K) (h2 : ∀ x ∈ K, g⁻¹ * x * g ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_iSup {ι : Sort*} {M : ι → Subgroup G} {g : G}
-    (h : ∀ i, g ∈ Subgroup.normalizer (M i : Set G)) :
-    g ∈ Subgroup.normalizer ((⨆ i, M i : Subgroup G) : Set G) := by
-  apply SteinbergBY.mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_iSup]
-  exact iSup_congr fun i => SteinbergBY.map_conj_eq_of_mem_normalizer (h i)
-
-theorem conj_mem_centralizer_of_mem_normalizer {S : Subgroup G} {g h : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hh : h ∈ Subgroup.centralizer (S : Set G)) :
-    g * h * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) s).mp hs
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hh _ hs'
-  calc s * (g * h * g⁻¹) = g * ((g⁻¹ * s * g) * h) * g⁻¹ := by group
-    _ = g * (h * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-    _ = g * h * g⁻¹ * s := by group
-
-theorem mem_normalizer_centralizer_of_mem_normalizer {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) :=
-  mem_normalizer_of_forall_conj_mem (fun _ hx => conj_mem_centralizer_of_mem_normalizer hg hx)
-    (fun _ hx => by simpa using conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hx)
-
-theorem normalizer_zpowers_le_normalizer_centralizer (b : G) :
-    Subgroup.normalizer (Subgroup.zpowers b : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) := by
-  intro g hg
-  rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
-  exact mem_normalizer_centralizer_of_mem_normalizer hg
 
 theorem commutator_le_centralizer_of_centralizes {M X Y : Subgroup G}
     (hY : Y ≤ Subgroup.normalizer (M : Set G))
@@ -115,7 +76,7 @@ theorem conj_mem_conjClosure_of_mem {L E : Subgroup G} {g : G} (hg : g ∈ L) {x
 
 theorem le_normalizer_conjClosure (L E : Subgroup G) :
     L ≤ Subgroup.normalizer (conjClosure L E : Set G) := fun g hg =>
-  mem_normalizer_of_forall_conj_mem (fun _ hx => conj_mem_conjClosure_of_mem hg hx)
+  mem_normalizer_of_both (fun _ hx => conj_mem_conjClosure_of_mem hg hx)
     (fun _ hx => by simpa using conj_mem_conjClosure_of_mem (L.inv_mem hg) hx)
 
 theorem mem_normalizer_conjClosure_of_normalizes {L E : Subgroup G} {g : G}
@@ -133,7 +94,7 @@ theorem mem_normalizer_conjClosure_of_normalizes {L E : Subgroup G} {g : G}
         (Subgroup.mem_normalizer_iff.mp hgE e).mp he, ?_⟩)
       simp [mul_assoc]
     exact this hx
-  exact mem_normalizer_of_forall_conj_mem (key hgL hgE) (fun x hx => by
+  exact mem_normalizer_of_both (key hgL hgE) (fun x hx => by
     simpa using key (inv_mem hgL) (inv_mem hgE) x hx)
 
 section PPrimeCore
@@ -148,9 +109,9 @@ theorem map_inSubgroup_pPrimeCore_of_injective {H : Type*} [Group H] (r : ℕ) (
 theorem normalizer_le_normalizer_inSubgroup_pPrimeCore (r : ℕ) (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤
       Subgroup.normalizer (inSubgroup (pPrimeCore r) X : Set G) := fun _ hg =>
-  SteinbergBY.mem_normalizer_of_map_conj_eq (by
+  mem_normalizer_of_map_conj_eq' (by
     rw [map_inSubgroup_pPrimeCore_of_injective r (MulAut.conj _).toMonoidHom
-      (MulAut.conj _).injective, SteinbergBY.map_conj_eq_of_mem_normalizer hg])
+      (MulAut.conj _).injective, map_conj_eq_of_mem_normalizer' hg])
 
 theorem inSubgroup_pPrimeCore_le (r : ℕ) (X : Subgroup G) : inSubgroup (pPrimeCore r) X ≤ X :=
   Subgroup.map_subtype_le _
@@ -217,14 +178,5 @@ theorem eq_one_of_mem_isPGroup_of_ne {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (
     Nat.Coprime.pow _ _ ((Nat.coprime_primes hp hq).mpr hpq)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h1)
     (orderOf_dvd_of_pow_eq_one h2))
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup G) (hnon : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnon
-    have ha : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 end CFSG.RankThree.PartOne.Sec9B

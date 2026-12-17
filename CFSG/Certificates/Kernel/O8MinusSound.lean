@@ -32,11 +32,6 @@ theorem all_range_of_blocks {m s nb : ℕ} {f : ℕ → Bool} (hm : m ≤ nb * 2
     exact absurd hi h1
   · rwa [Nat.div_add_mod' i (2 ^ s)] at h1
 
-theorem commCount_eq (E : Enum) (s : ℕ) : commCount E s =
-    ((List.range E.keys.size).filter fun i =>
-      mulK (E.keys.getD i 0) s == mulK s (E.keys.getD i 0)).length := by
-  apply commCount_eq_proved
-
 end CFSG.KC.O8
 
 end

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35WL43Q
 public import CFSG.LargeExtraspecial.Timmesfeld.FStar
+import CFSG.Mathlib.Logic.Equiv.Fin.Basic
 
 public section
 
@@ -234,7 +235,7 @@ theorem card_ker_proj : Nat.card (((proj 4 (ZMod 3)).comp Qt.subtype).ker) = 2 :
 theorem map_eq_range : ((proj 4 (ZMod 3)).comp Qt.subtype).range =
     Qt.map (proj 4 (ZMod 3)) := by
   ext x
-  simp [Subgroup.mem_map, MonoidHom.mem_range]
+  simp [Subgroup.mem_map]
 
 theorem card_Qt_map : Nat.card (Qt.map (proj 4 (ZMod 3))) = 32 := by
   have h := Subgroup.card_ker_mul_card_range ((proj 4 (ZMod 3)).comp Qt.subtype)
@@ -352,7 +353,7 @@ theorem Qt_map_subgroupOf_normal :
   obtain ⟨h', hh'⟩ := proj_surjective (n := 4) (K := ZMod 3) (g : projectiveSL 4 (ZMod 3))
   have hbranch := branch_of_comm (h' := h') (by rw [hh']; exact hg')
   have hconj : h' * q * h'⁻¹ ∈ AS35W.Qt :=
-    AS35W.conj_mem_Qt_of_comm_or_anticomm hbranch hq
+    CFSG.LargeExtraspecial.AS35W.conj_mem_Qt hbranch hq
   refine Subgroup.mem_subgroupOf.mpr ?_
   have hcoe : ((g * n * g⁻¹ : ↥CentralizerZ) : projectiveSL 4 (ZMod 3)) =
       proj 4 (ZMod 3) (h' * q * h'⁻¹) := by
@@ -443,22 +444,6 @@ theorem q8SL_inv (a : {a : Matrix (Fin 2) (Fin 2) (ZMod 3) // a ∈ q8List}) :
     (q8SL a)⁻¹ = q8SL a * q8SL a * q8SL a := by
   apply Subtype.ext
   exact q8_inv (a := (q8SL a : SpecialLinearGroup (Fin 2) (ZMod 3))) a.2
-
-theorem finSumFinEquiv_symm_zero :
-    (finSumFinEquiv (m := 2) (n := 2)).symm (0 : Fin 4) = Sum.inl 0 := by
-  decide
-
-theorem finSumFinEquiv_symm_one :
-    (finSumFinEquiv (m := 2) (n := 2)).symm (1 : Fin 4) = Sum.inl 1 := by
-  decide
-
-theorem finSumFinEquiv_symm_two :
-    (finSumFinEquiv (m := 2) (n := 2)).symm (2 : Fin 4) = Sum.inr 0 := by
-  decide
-
-theorem finSumFinEquiv_symm_three :
-    (finSumFinEquiv (m := 2) (n := 2)).symm (3 : Fin 4) = Sum.inr 1 := by
-  decide
 
 theorem blkDiag_eq_fromBlocks (a b : Matrix (Fin 2) (Fin 2) (ZMod 3)) :
     blkDiag a b = Matrix.reindex finSumFinEquiv finSumFinEquiv
@@ -1041,7 +1026,7 @@ theorem W_mem_Ct : W ∈ Ct := by
 
 theorem conj_mem_Qt_of_mem_Ct {g : SpecialLinearGroup (Fin 4) (ZMod 3)} (hg : g ∈ Ct)
     {m : SpecialLinearGroup (Fin 4) (ZMod 3)} (hm : m ∈ Qt) : g * m * g⁻¹ ∈ Qt :=
-  AS35W.conj_mem_Qt_of_comm_or_anticomm (branch_of_comm (comm_of_mem_Ct hg)) hm
+  CFSG.LargeExtraspecial.AS35W.conj_mem_Qt (branch_of_comm (comm_of_mem_Ct hg)) hm
 
 @[expose] def conjOn (g : Ct) (m : Qt) : Qt :=
   ⟨(g : SpecialLinearGroup (Fin 4) (ZMod 3)) * (m : SpecialLinearGroup (Fin 4) (ZMod 3)) *

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abOPrime
 public import CFSG.GH74.GLS.Stage4.T2Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,26 +35,13 @@ theorem actsAsConj_map {Y G : Type} [Group Y] [Group G] (ι : Y →* G) (hι : F
     rw [this]
     exact hmat
 
-theorem map_centralizer_singleton {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (z : G) :
-    (centralizer ({z} : Set G)).map φ.toMonoidHom = centralizer ({φ z} : Set G') := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hx.map φ.toMonoidHom
-  · intro hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    apply φ.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
 theorem Ch6Rem.map {G G' : Type} [Group G] [Group G'] (φ : G ≃* G') {z : G} {K₁ K₂ : Subgroup G}
     {F₁ F₂ : Type} [Field F₁] [Field F₂] {t : G} (h : Ch6Rem z K₁ K₂ F₁ F₂ t) :
     Ch6Rem (φ z) (K₁.map φ.toMonoidHom) (K₂.map φ.toMonoidHom) F₁ F₂ (φ t) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [← map_mul, ← map_mul, h.comm_z]
   · rw [← map_mul, h.sq, map_one]
-  · rw [← map_centralizer_singleton, ← map_oPrimeResidualOf, ← h.gen, Subgroup.map_sup,
+  · rw [← map_centralizer_singleton_eq, ← map_oPrimeResidualOf, ← h.gen, Subgroup.map_sup,
       Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
   · obtain ⟨e, g, hns, hact⟩ := h.diag₁

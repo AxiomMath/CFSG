@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34LFDefs
 import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -48,17 +49,17 @@ theorem s21_12_dataOfSetup_of_l3PTwo_f2 (hS : Standing G) (hUC : rankThreeUC G)
     S21_12 (PartTwo.Three.dataOfSetup hS S) Ch := by
   suffices h : S21_12 (PartTwo.Three.dataOfSetup hS S) (fun _ _ => True) from
     fun h1930 c => h h1930 (c.mono (fun _ _ _ => trivial))
-  have hgr := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hgr := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSEZ := PartOne.Section7.stronglyEmbeddedFiveZ_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hSg := UC6S846.sigmaStd_dataOfSetup hS S
   have hn3 := uc22p20g_hn3_of uc22p20g_excFacts _ (fun _ _ => True) h207

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.RegularWreathProduct
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,17 +16,12 @@ private instance : DecidableEq S3Wr :=
 
 def oddSub : Subgroup S3Wr := Subgroup.closure {w : S3Wr | Odd (orderOf w)}
 
-private lemma perm3_pow_six : ∀ σ : Equiv.Perm (Fin 3), σ ^ 6 = 1 := by decide
-
-private lemma perm3_mul_cube : ∀ σ τ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → τ ^ 3 = 1 → (σ * τ) ^ 3 = 1 := by
-  decide
-
 private lemma perm3_cube_of_odd_pow {σ : Equiv.Perm (Fin 3)} {n : ℕ} (hn : n % 2 = 1)
     (h : σ ^ n = 1) : σ ^ 3 = 1 := by
   have key : ∀ τ : Equiv.Perm (Fin 3), ∀ r : ℕ, r < 6 → r % 2 = 1 → τ ^ r = 1 → τ ^ 3 = 1 := by
     decide
   exact key σ (n % 6) (Nat.mod_lt _ (by norm_num)) (by omega)
-    ((pow_eq_pow_mod n (perm3_pow_six σ)).symm.trans h)
+    ((pow_eq_pow_mod n (perm_three_pow_six σ)).symm.trans h)
 
 private lemma zmod2_eq_one_of_pow {x : Multiplicative (ZMod 2)} {n : ℕ} (hn : n % 2 = 1)
     (h : x ^ n = 1) : x = 1 := by
@@ -58,7 +54,7 @@ private def cubeSub : Subgroup S3Wr where
   mul_mem' := by
     rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
     refine ⟨by simp [ha1, hb1], fun x => ?_⟩
-    simpa [ha1] using perm3_mul_cube _ _ (ha2 x) (hb2 x)
+    simpa [ha1] using perm_three_mul_cube _ _ (ha2 x) (hb2 x)
   inv_mem' := by
     rintro a ⟨ha1, ha2⟩
     exact ⟨by simp [ha1], fun x => by simp [ha1, inv_pow, ha2 x]⟩

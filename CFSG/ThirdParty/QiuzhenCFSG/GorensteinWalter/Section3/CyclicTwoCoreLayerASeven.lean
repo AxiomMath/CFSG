@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourSelfCent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DGroupQuotientNotTwoGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourQuotientOddKernel
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG
 end CFSG

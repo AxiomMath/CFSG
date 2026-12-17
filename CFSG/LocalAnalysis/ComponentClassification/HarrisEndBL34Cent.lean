@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Center
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBSub1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndL34Facts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -135,13 +136,6 @@ theorem isL34Unitary (hL : LLayer hs π)
     change Nat.card ↥Y = _
     rw [hcardY, hYs72, mul_comm]
 
-theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.isPGroup_zpowers_of_sq {G : Type*}
-    [Group G] {g : G} (hg2 : g ^ 2 = 1) : IsPGroup 2 ↥(zpowers g) := by
-  rintro ⟨_, k, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg2, one_zpow]
-
 theorem exists_sylow_of_sq (_hL : LLayer hs π) {g : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)}
     (hg2 : g ^ 2 = 1) :
     ∃ P : Subgroup (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)),
@@ -170,8 +164,8 @@ theorem exists_sylow_of_sq (_hL : LLayer hs π) {g : MBar (w ^ (orderOf w / 2) *
     rw [h1]
     exact hk
   have hB : IsPGroup 2 ↥(B₀ ⊔ zpowers g) :=
-    IsPGroup.to_sup_of_normal_left' hB₀.isPGroup (isPGroup_zpowers_of_sq hg2) hgN
-  obtain ⟨A, hA, hBA⟩ := exists_isSylowOf_ge hB (le_top : B₀ ⊔ zpowers g ≤ ⊤)
+    IsPGroup.to_sup_of_normal_left' hB₀.isPGroup (GroupTheory.isPGroup_zpowers_of_sq_eq_one hg2) hgN
+  obtain ⟨A, hA, hBA⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hB (le_top : B₀ ⊔ zpowers g ≤ ⊤)
   have hPE := hA.inf_of_le_normalizer (le_top :
     layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ≤ ⊤) (fun x _ => by
       rw [mem_normalizer_iff]
@@ -180,7 +174,7 @@ theorem exists_sylow_of_sq (_hL : LLayer hs π) {g : MBar (w ^ (orderOf w / 2) *
       have := hn.conj_mem _ he x⁻¹
       rwa [show x⁻¹ * (x * e * x⁻¹) * x⁻¹⁻¹ = e by group] at this)
   obtain ⟨Q, hQ⟩ := hPE.exists_sylow_eq_subgroupOf
-  have hgA : g ∈ A := hBA (mem_sup_right (mem_zpowers g))
+  have hgA : g ∈ A := hBA (Subgroup.mem_sup_right (mem_zpowers g))
   refine ⟨A ⊓ layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)), ⟨inf_le_right, Q, hQ⟩, ?_, ?_⟩
   · rw [mem_normalizer_iff]
     intro k
@@ -202,7 +196,7 @@ theorem exists_sylow_of_sq (_hL : LLayer hs π) {g : MBar (w ^ (orderOf w / 2) *
           centralizer {g}) := card_le_twoPart hB2 hBle
       _ = Nat.card B₀ := hB₀.card_eq.symm
       _ ≤ _ := Subgroup.card_le_of_le (fun k hk => mem_inf.mpr
-          ⟨mem_inf.mpr ⟨hBA (mem_sup_left hk), (mem_inf.mp (hB₀.le hk)).1⟩,
+          ⟨mem_inf.mpr ⟨hBA (Subgroup.mem_sup_left hk), (mem_inf.mp (hB₀.le hk)).1⟩,
             (mem_inf.mp (hB₀.le hk)).2⟩)
 
 theorem card_le_eight_of_unitary
@@ -316,8 +310,8 @@ theorem exists_card_ge_four_mul (_hL : LLayer hs π)
     rw [hF]
     infer_instance
   have hab2 : IsPGroup 2 ↥(zpowers a ⊔ zpowers b) := by
-    refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_sq ha2)
-      (isPGroup_zpowers_of_sq hb2) ?_
+    refine IsPGroup.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one ha2)
+      (GroupTheory.isPGroup_zpowers_of_sq_eq_one hb2) ?_
     rw [zpowers_le, mem_normalizer_iff]
     intro k
     have hcomm : ∀ k ∈ zpowers a, b * k * b⁻¹ = k := by
@@ -332,9 +326,9 @@ theorem exists_card_ge_four_mul (_hL : LLayer hs π)
         _ = b⁻¹ * (b * (b * k * b⁻¹) * b⁻¹) * b := by rw [this]
         _ = b * k * b⁻¹ := by group]
     exact hk
-  obtain ⟨U, hU, hUab⟩ := exists_isSylowOf_ge hab2 (sup_le (zpowers_le.mpr ha) (zpowers_le.mpr hb))
-  have haU : a ∈ U := hUab (mem_sup_left (mem_zpowers a))
-  have hbU : b ∈ U := hUab (mem_sup_right (mem_zpowers b))
+  obtain ⟨U, hU, hUab⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hab2 (sup_le (zpowers_le.mpr ha) (zpowers_le.mpr hb))
+  have haU : a ∈ U := hUab (Subgroup.mem_sup_left (mem_zpowers a))
+  have hbU : b ∈ U := hUab (Subgroup.mem_sup_right (mem_zpowers b))
   have hB₁ := hU.inf_of_le_normalizer (inf_le_left : centralizer {g} ⊓ F ≤ centralizer {g})
     (fun x hx => by
       rw [mem_normalizer_iff]
@@ -370,9 +364,9 @@ theorem exists_card_ge_four_mul (_hL : LLayer hs π)
   have hnK₁ : ∀ k ∈ B₁ ⊔ zpowers a, b * k * b⁻¹ ∈ B₁ ⊔ zpowers a := by
     intro k hk
     rcases (mem_sup_zpowers_iff (hconjB a haU ha) ha2').mp hk with h | h
-    · exact mem_sup_left (hconjB b hbU hb k h)
+    · exact Subgroup.mem_sup_left (hconjB b hbU hb k h)
     · rw [show b * k * b⁻¹ = (b * (k * a⁻¹) * b⁻¹) * (b * a * b⁻¹) by group, hba]
-      exact mul_mem (mem_sup_left (hconjB b hbU hb _ h)) (mem_sup_right (mem_zpowers a))
+      exact mul_mem (Subgroup.mem_sup_left (hconjB b hbU hb _ h)) (Subgroup.mem_sup_right (mem_zpowers a))
   have hb2' : b ^ 2 ∈ B₁ ⊔ zpowers a := by rw [hb2]; exact one_mem _
   have hbK : b ∉ B₁ ⊔ zpowers a := by
     intro h
@@ -407,7 +401,7 @@ theorem exists_card_ge_32
   obtain ⟨P, hPE, h8, -⟩ := hL.card_le_eight_of_unitary hUC hg2 hc hgc
   have hP2 : IsPGroup 2 ↥(P ⊓ centralizer {g}) := IsPGroup.of_card (n := 3) (by rw [h8]; norm_num)
   obtain ⟨U, hU, hU2, hcard⟩ := hL.exists_card_ge_four_mul (A₀ := P ⊓ centralizer {g})
-    (fun x hx => mem_inf.mpr ⟨(mem_inf.mp hx).2, mem_sup_left (hPE (mem_inf.mp hx).1)⟩) hP2
+    (fun x hx => mem_inf.mpr ⟨(mem_inf.mp hx).2, Subgroup.mem_sup_left (hPE (mem_inf.mp hx).1)⟩) hP2
     ha hb ha2 hb2 hab haE hbE habE
   exact ⟨U, hU, hU2, by rw [h8] at hcard; omega⟩
 

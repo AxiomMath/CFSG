@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscR10E1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf29Kbar
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -79,15 +80,6 @@ theorem le_of_index_eq_two_of_psiK_fpf {K : Subgroup G}
   rw [Idx2.act_apply]
   show (rhoK K y).symm q ∈ I ↔ q ∈ I
   rw [← Subgroup.mem_map_equiv, hmap]
-
-theorem eq_one_or_eq_of_mem_zpowers_sq {X : Type*} [Group X] {u v : X} (hv : v * v = 1)
-    (h : u ∈ Subgroup.zpowers v) : u = 1 ∨ u = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hv, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hv, one_zpow, one_mul]
 
 omit [Finite G] in
 theorem two_group_cases_of_twoTot (L : Subgroup G) [L.Normal]

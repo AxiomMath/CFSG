@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactInspOutDer
 public import CFSG.RankThree.CentralCover.LinearUnitaryFourGroupWitness
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineLin
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,7 +15,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.LocalAnalysis.ComponentInitial.OuterDerived
   (linear_perfect_cover_outer_derived_diagonal_bound
     unitary_perfect_cover_outer_derived_diagonal_bound)
-open CFSG.Quasithin.H13.KGInsp4316 (center_eq_bot_of_simple quotCenterEquiv)
+open CFSG.Quasithin.H13.KGInsp4316 (quotCenterEquiv)
 open scoped commutatorElement
 
 theorem inner_of_outer_comm {X : Type*} [Group X] (h : ∀ a b : Outer X, a * b = b * a) :
@@ -35,18 +37,12 @@ theorem outer_comm_of_dvd_one {X : Type*} [Group X] (h : Nat.card (commutator (O
   rw [hb, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
   exact this
 
-theorem exists_noncomm {X : Type*} [Group X] [Nontrivial X] [Group.IsPerfect X] :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isMulCommutative X ⟨⟨h⟩⟩
-
 theorem outer_comm_psl {X : Type} [Group X] [Group.IsPerfect X] (hs : IsSimpleGroup X)
     {n p f : ℕ} (hm : StatedClassicalModel X .PSL n p f) (hg : Nat.gcd n (p ^ f - 1) = 1) :
     ∀ a b : Outer X, a * b = b * a := by
   have : Nontrivial X := hs.toNontrivial
-  have hm' := CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
-    (quotCenterEquiv (center_eq_bot_of_simple hs exists_noncomm)).symm hm
+  have hm' := Open.StatedAPI.statedClassicalModel_of_mulEquiv
+    (quotCenterEquiv (center_eq_bot_of_simple' hs exists_mul_ne_of_isPerfect)).symm hm
   obtain ⟨-, hdvd, -⟩ := linear_perfect_cover_outer_derived_diagonal_bound X n p f hm'
   exact outer_comm_of_dvd_one (hg ▸ hdvd)
 
@@ -54,8 +50,8 @@ theorem outer_comm_psu {X : Type} [Group X] [Group.IsPerfect X] (hs : IsSimpleGr
     {n p f : ℕ} (hm : StatedClassicalModel X .PSU n p f) (hg : Nat.gcd n (p ^ f + 1) = 1) :
     ∀ a b : Outer X, a * b = b * a := by
   have : Nontrivial X := hs.toNontrivial
-  have hm' := CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
-    (quotCenterEquiv (center_eq_bot_of_simple hs exists_noncomm)).symm hm
+  have hm' := Open.StatedAPI.statedClassicalModel_of_mulEquiv
+    (quotCenterEquiv (center_eq_bot_of_simple' hs exists_mul_ne_of_isPerfect)).symm hm
   obtain ⟨-, hdvd, -⟩ := unitary_perfect_cover_outer_derived_diagonal_bound X n p f hm'
   exact outer_comm_of_dvd_one (hg ▸ hdvd)
 
@@ -84,19 +80,6 @@ theorem isPerfect_of_psu {X : Type} [Group X] {n p f : ℕ}
   have : Group.IsPerfect (StatedProj (StatedSU n (p ^ f) K)) :=
     Group.IsPerfect.ofSurjective (CFSG.RankThree.CentralCover.statedProjMk_surjective _)
   exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-
-theorem two_pow_mod_three_of_even {f : ℕ} (hf : Even f) : 2 ^ f % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {f : ℕ} (hf : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem gcd_three_eq_one {m : ℕ} (h : m % 3 ≠ 0) : Nat.gcd 3 m = 1 :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun hd => h (Nat.mod_eq_zero_of_dvd hd)
 
 open CFSG.QuasithinUnique.Id2519 in
 theorem hasElemAb_nine_psu3 {K : Type} [Field K] [Finite K] {q : ℕ} (hq : 1 ≤ q)

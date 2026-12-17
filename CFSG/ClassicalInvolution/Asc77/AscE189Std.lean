@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE189Model
 public import CFSG.ClassicalInvolution.Asc77.AscSixBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,14 +17,6 @@ variable {X : Type} [Group X]
   ∀ F₁ ∈ 𝓕, ∀ z₁ : X, IsUniqueInvolution F₁ z₁ → ∀ ζ ∈ Subgroup.center X, ζ ≠ 1 →
     ζ * ζ = 1 → ∀ a : X, a * a = ζ → a * z₁ * a⁻¹ = ζ * z₁ →
       ∃ y α β : X, α ∈ F₁ ∧ β ∈ conjSub a F₁ ∧ α ^ 4 = 1 ∧ β ^ 4 = 1 ∧ y * a * y⁻¹ = α * β
-
-theorem isPGroup_zpowers_of_pow_four {α : X} (h : α ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers α) := by
-  have hdvd : orderOf α ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (by simpa using h)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hcard : Nat.card (Subgroup.zpowers α) = 2 ^ k := by
-    rw [Nat.card_zpowers, hk]
-  exact IsPGroup.of_card hcard
 
 theorem commutator_eq_of_involutions {z t : X} (hz : z * z = 1) (ht : t * t = 1) :
     ⁅z, t⁆ = z * t * z * t := by
@@ -78,9 +71,9 @@ theorem e189AtFam_of_std [Finite X] {𝓕 : Set (Subgroup X)}
     rw [ha_def, conjSub_mul]
     exact conjSub_eq_of_mem_of_commutes hz₁.mem h4
   rw [hconjF] at hβ
-  obtain ⟨R₁, hR₁, hR₁α⟩ := IsSylow2In.exists_ge (isPGroup_zpowers_of_pow_four hα4)
+  obtain ⟨R₁, hR₁, hR₁α⟩ := IsSylow2In.exists_ge (burnsideA315y_isPGroup_zpowers hα4)
     (Subgroup.zpowers_le.mpr hα)
-  obtain ⟨R₃, hR₃, hR₃β⟩ := IsSylow2In.exists_ge (isPGroup_zpowers_of_pow_four hβ4)
+  obtain ⟨R₃, hR₃, hR₃β⟩ := IsSylow2In.exists_ge (burnsideA315y_isPGroup_zpowers hβ4)
     (Subgroup.zpowers_le.mpr hβ)
   left
   refine ⟨conjSub t F₁, hconj F₁ hF₁ t, h3, h4, ⟨t, rfl⟩, t * z₁ * t⁻¹, hz₁.conj t, ?_, R₁, R₃,

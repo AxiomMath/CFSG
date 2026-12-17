@@ -5,6 +5,9 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -21,12 +24,6 @@ section Table
   (t = .PSL ∧ n = 2 ∧ p = 3 ∧ f = 2) ∨ (t = .POmegaOdd ∧ n = 3 ∧ p = 3 ∧ f = 1) ∨
   (t = .G2 ∧ n = 0 ∧ p = 3 ∧ f = 1) ∨ (t = .PSU ∧ n = 4 ∧ p = 3 ∧ f = 1)
 
-theorem not_three_dvd_gcd_two (x : ℕ) : ¬ 3 ∣ Nat.gcd 2 x := fun h =>
-  absurd (Nat.le_of_dvd (by norm_num) (h.trans (Nat.gcd_dvd_left 2 x))) (by norm_num)
-
-theorem not_three_dvd_gcd_four (x : ℕ) : ¬ 3 ∣ Nat.gcd 4 x := fun h =>
-  absurd (h.trans (Nat.gcd_dvd_left 4 x)) (by norm_num)
-
 theorem tagThree_of_dvd_orders (t : StatedLieTag) (n p f : ℕ)
     (h : 3 ∣ ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
       ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2)) : TagThree t n p f := by
@@ -40,16 +37,13 @@ theorem tagThree_of_dvd_orders (t : StatedLieTag) (n p f : ℕ)
   · unfold exceptionalOrders at he
     split at he <;> simp_all [TagThree]
 
-theorem card_mult_zmod (a : ℕ) : Nat.card (Multiplicative (ZMod a)) = a :=
-  (Nat.card_congr Multiplicative.toAdd).trans (Nat.card_zmod a)
-
 theorem tagThree_of_lieModel (hGA : GriessAllModelsStatement) {K : Type} [Group K]
     {t : StatedLieTag} {n p f : ℕ} (hm : CFSG.Models.LieModel K t n p f)
     (h3 : 3 ∣ Nat.card (griessHopfMultiplier K)) : TagThree t n p f := by
   obtain ⟨-, ⟨φ⟩⟩ := hGA K t n p f hm
   rw [Nat.card_congr φ.toEquiv] at h3
   apply tagThree_of_dvd_orders
-  simpa only [generic, exceptional, Nat.card_prod, card_mult_zmod] using h3
+  simpa only [generic, exceptional, Nat.card_prod, card_multiplicative_zmod] using h3
 
 end Table
 
@@ -81,7 +75,7 @@ theorem lieThree_of_index (hGA : GriessAllModelsStatement) (d : ValidLieTypeInde
   obtain ⟨d, hv⟩ := d
   cases d with
   | A r q =>
-    have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     have key := tagThree_of_lieModel hGA ⟨hm.1, Or.inl hm⟩ h3
     unfold TagThree at key
     rcases key with ⟨-, hg⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hn, hp, hf⟩ | ⟨h, -⟩ | ⟨h, -⟩ |

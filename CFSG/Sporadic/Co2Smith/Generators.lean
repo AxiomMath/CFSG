@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Co2Smith.Res
 public import CFSG.Certificates.ExtraspecialNormalForm
 public import CFSG.Sporadic.Co2Smith.ClassSize
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co2SmithS.Smith
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -31,7 +34,7 @@ theorem elements_spec :
           else mulRows 22 hR[j]! hR[i]!)) ∧
     (∀ s < 2, ∀ v < 255,
       Native.colAct (Native.nfRows seedRowsArr hR s (v + 1)) Native.wFix ≠ Native.wFix) := by
-  have h := elements_check
+  have h := CertificateChecks.KernelCo2SmithS.elements_ok
   simp only [Native.elementsOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     and_assoc, bne_iff_ne, ne_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, -, -, h9⟩ := h
@@ -80,10 +83,6 @@ theorem bE_fix :
     (i : Fin 8) : K := mWord Native.hWords[(i : ℕ)]!
 
 theorem hWords_lt : ∀ i < 8, ∀ k ∈ Native.hWords[i]!, k < 4 := by decide +kernel
-
-theorem getElem!_map_of_lt {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), getElem!_pos a i hi, Array.getElem_map]
 
 theorem hWords_size : Native.hWords.size = 8 := rfl
 

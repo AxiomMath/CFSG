@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.AE.Group
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -242,7 +243,7 @@ instance vecSub_normal : (vecSub n).Normal where
 theorem vecSub_mul_self {a : Wr n} (ha : a ∈ vecSub n) : a * a = 1 := by
   refine Wr.ext (funext fun i => ?_) ?_
   · rw [mul_vec, show a.perm = 1 from ha]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · rw [mul_perm, show a.perm = 1 from ha, mul_one]
     rfl
 
@@ -253,3 +254,99 @@ theorem memAt_mul_vec (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
   · exact (memK_mul_vec _).1
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThin
+
+public theorem comm_memBar_twin {n : ℕ} (α : Finset (Fin n)) (h : α.card = 4) :
+    ∀ x ∈ AE.memBar α h true, ∀ y ∈ AE.memBar α h false, x * y = y * x := by
+  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+  rw [← map_mul, ← map_mul]
+  congr 1
+  exact AE.comm_memK_memKStar (AE.emb α h) a ha b hb
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThin
+
+namespace CFSG.ClassicalInvolution.Q3.AE
+open Wr
+variable {k : ℕ}
+
+public theorem memAt_le_aeSub (α : Finset (Fin k)) (hα : α.card = 4) (b : Bool) :
+    memAt α hα b ≤ aeSub k := by
+  cases b
+  · exact memKStar_le_aeSub _
+  · exact memK_le_aeSub _
+
+end CFSG.ClassicalInvolution.Q3.AE
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+
+public theorem pc_memBar_ne (α : Finset (Fin 5)) (hα : α.card = 4) (b : Bool) :
+    AE.memBar α hα b ≠ AE.memBar α hα (!b) := by
+  cases b
+  · exact fun h => AE.memBar_true_ne_false (by norm_num) α hα h.symm
+  · exact AE.memBar_true_ne_false (by norm_num) α hα
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3
+set_option linter.unusedSectionVars false
+variable {n : ℕ}
+
+public theorem memBar_le (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
+    AE.memBar α h b ≤ (AE.aeSub n).map (AE.mkQ n) := by
+  unfold AE.memBar
+  apply Subgroup.map_mono
+  unfold AE.memAt
+  cases b
+  · exact AE.memKStar_le_aeSub _
+  · exact AE.memK_le_aeSub _
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.AE5
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+variable {n : ℕ}
+
+public theorem mem_memBar_true {α : Finset (Fin n)} {h : α.card = 4} {x : AEQ n} :
+    x ∈ memBar α h true ↔ ∃ k ∈ kList, x = mkQ n (embed (emb α h) k) := by
+  constructor
+  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
+    exact ⟨k, hk, rfl⟩
+  · rintro ⟨k, hk, rfl⟩
+    exact ⟨_, ⟨k, hk, rfl⟩, rfl⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.AE5
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.AE5
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+variable {n : ℕ}
+
+public theorem mem_memBar_false {α : Finset (Fin n)} {h : α.card = 4} {x : AEQ n} :
+    x ∈ memBar α h false ↔ ∃ k ∈ kStarList, x = mkQ n (embed (emb α h) k) := by
+  constructor
+  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
+    exact ⟨k, hk, rfl⟩
+  · rintro ⟨k, hk, rfl⟩
+    exact ⟨_, ⟨k, hk, rfl⟩, rfl⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.AE5
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+variable {n : ℕ}
+
+public theorem zBar_congr {α β : Finset (Fin n)} (e : α = β) (h : α.card = 4) (h' : β.card = 4) :
+    zBar α h = zBar β h' := by
+  subst e
+  rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c

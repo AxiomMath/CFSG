@@ -50,7 +50,7 @@ theorem a6CentreForm_glCentralizer
     exact a6CentreForm_of_mulEquiv
       (CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A lambda hsq)
       (a6CentreForm_GL hp hp2 (j := 2 * f) (by omega)
-        (by rw [OddInner.card_extension, hK, ← pow_mul, mul_comm]) hm)
+        (by rw [HarrisLit.T1.P51Q.card_quadExt, hK, ← pow_mul, mul_comm]) hm)
 end GeneralLinear
 
 section Unitary

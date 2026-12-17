@@ -127,7 +127,7 @@ theorem block_unique_D (h : FreeBlockData V f₀) (basisD : FiniteIrreducibleCha
   have hLT := labelTransport_conj_of_affords basisD hn₀ hm hfm hℓ
   obtain ⟨ℓ₂, hℓ₂⟩ := labelTransport_exists basisD basisD (centralizerConjugation V m hm).symm ℓ'
   have hLT2 : LabelTransport basisD basisD (centralizerConjugation V m hm) ℓ₂ ℓ' :=
-    labelTransport_symm' hℓ₂
+    FreeSix.labelTransport_symm hℓ₂
   have hsame2 : sameCoefficientBlock basisD (localizedComplexIntegerRing ideal) n₀ ℓ₂ :=
     sameCoefficientBlock_symm _ _
       ((sameCoefficientBlock_labelTransport_iff basisD basisD ideal _ hLT2 hLT).mpr
@@ -196,7 +196,7 @@ theorem defect_of_affords (basisD : FiniteIrreducibleCharacterBasis (dV V))
   have hℓaff : AffordsFun basisD (fun x => (x : G)) f ℓ :=
     (affordsFun_iff_of_labelTransport wb basisD φ ι (fun x => (x : G)) hφ f hℓ).mp hn
   have hdefℓ := coefficientBlockDefect_of_affords_D basisD ideal hn₀ hdef₀ hf hℓaff
-  have hℓ' : LabelTransport basisD wb φ.symm ℓ n := labelTransport_symm' hℓ
+  have hℓ' : LabelTransport basisD wb φ.symm ℓ n := FreeSix.labelTransport_symm hℓ
   have hres : ∀ z, centralCharacterResidueHom wb ideal n
       (centralCoefficientTransport _ φ.symm z) = centralCharacterResidueHom basisD ideal ℓ z :=
     fun z => centralCharacterResidueHom_labelTransport basisD wb ideal φ.symm hℓ' z

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Act
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitStruct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +36,7 @@ theorem s16c1G_mapsTo_add {g : V₀ ≃ₗ[ZMod 2] V₀} {z x y : V₀}
   · left
     rw [hx, hy]
     calc x + z + (y + z) = x + y + (z + z) := by abel
-      _ = x + y := by rw [s16c1G_add_self, add_zero]
+      _ = x + y := by rw [add_self_V, add_zero]
 
 theorem s16c1G_all_of_basis {g : V₀ ≃ₗ[ZMod 2] V₀} {z : V₀} (S : Finset (Fin 6))
     (h : ∀ i ∈ S, g (Pi.single i 1) = Pi.single i 1 ∨ g (Pi.single i 1) = Pi.single i 1 + z)
@@ -45,7 +48,7 @@ theorem s16c1G_all_of_basis {g : V₀ ≃ₗ[ZMod 2] V₀} {z : V₀} (S : Finse
   refine Finset.sum_induction _ (fun v : V₀ => g v = v ∨ g v = v + z)
     (fun a b ha hb => s16c1G_mapsTo_add ha hb) (Or.inl (by simp)) fun i _ => ?_
   by_cases hi : i ∈ S
-  · rcases zmod2_eq_zero_or_eq_one (x i) with h0 | h1
+  · rcases zmod2_cases (x i) with h0 | h1
     · rw [h0, zero_smul]
       exact Or.inl (by simp)
     · rw [h1, one_smul]
@@ -53,12 +56,8 @@ theorem s16c1G_all_of_basis {g : V₀ ≃ₗ[ZMod 2] V₀} {z : V₀} (S : Finse
   · rw [hx i hi, zero_smul]
     exact Or.inl (by simp)
 
-private theorem s16c1G_finrank_V₀ : finrank (ZMod 2) V₀ = 6 := by
-  show finrank (ZMod 2) (Fin 6 → ZMod 2) = 6
-  exact Module.finrank_fin_fun (ZMod 2)
-
 theorem s16c1G_ncard_singular : {v : V₀ | v ≠ 0 ∧ qModel true v = 0}.ncard = 27 := by
-  rcases ncard_singular_nonsingular (V := V₀) (Q := qModel true) s16c1G_finrank_V₀
+  rcases ncard_singular_nonsingular (V := V₀) (Q := qModel true) s16c1_finrank_V₀
       (qModel_nondegenerate true) with h | h
   · exfalso
     have h2 := h.2
@@ -68,7 +67,7 @@ theorem s16c1G_ncard_singular : {v : V₀ | v ≠ 0 ∧ qModel true v = 0}.ncard
 
 theorem s16c1G_orbit_singular {z : V₀} (hz : z ≠ 0) (hq : qModel true z = 0) :
     MulAction.orbit (Ω₀ true) z = {v : V₀ | v ≠ 0 ∧ qModel true v = 0} := by
-  have h5 : 5 ≤ finrank (ZMod 2) V₀ := by rw [s16c1G_finrank_V₀]; norm_num
+  have h5 : 5 ≤ finrank (ZMod 2) V₀ := by rw [s16c1_finrank_V₀]; norm_num
   ext v
   rw [MulAction.mem_orbit_iff]
   constructor

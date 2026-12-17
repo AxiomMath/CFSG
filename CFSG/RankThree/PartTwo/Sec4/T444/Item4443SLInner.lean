@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeisCore
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec4.Item4442Proof
 import CFSG.RankThree.PartTwo.Sec18.Item184a
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,16 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_perfectResidual_of_commutator_eq {Y : Type*} [Group Y] {K : Subgroup Y}
-    (hK : ⁅K, K⁆ = K) : K ≤ CFSG.perfectResidual Y := by
-  refine le_iInf fun n => ?_
-  induction n with
-  | zero => exact le_top
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, ← hK]
-    exact commutator_mono ih ih
 
 section Ctx
 
@@ -44,7 +38,7 @@ theorem Ctx4443.commutator_zpowers_eq {A M H : Subgroup G} {s : G} (h : Ctx4443 
   have hθ : CFSG.pCore 2 I ≤ aschbacherSolvableCore 3 I :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.2.2.1 _ CFSG.pCore_normal
       (isSolvable_of_isPGroup CFSG.pCore_isPGroup)
-      (not_three_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup)
+      (not_three_dvd_of_isPGroup_two CFSG.pCore_isPGroup)
   apply hnot
   refine ⟨1, ?_⟩
   ext q
@@ -53,7 +47,7 @@ theorem Ctx4443.commutator_zpowers_eq {A M H : Subgroup G} {s : G} (h : Ctx4443 
     rw [map_one, MulAut.one_apply, thetaQuotMulAut_mk, QuotientGroup.eq]
     have hc : ((compAction I ⟨s, hsN⟩ y : I) : G) = s * y * s⁻¹ := rfl
     have h1 : compAction I ⟨s, hsN⟩ y * y⁻¹ ∈ CFSG.pCore 2 I := by
-      rw [Sec18.mem_pCore_iff_mem_pCoreOf, Subgroup.coe_mul, hc, Subgroup.coe_inv]
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf, Subgroup.coe_mul, hc, Subgroup.coe_inv]
       exact hcen y y.2
     have h2 := (CFSG.pCore_normal (p := 2) (G := I)).conj_mem _ h1 y⁻¹
     rw [show y⁻¹ * (compAction I ⟨s, hsN⟩ y * y⁻¹) * y⁻¹⁻¹ = y⁻¹ * compAction I ⟨s, hsN⟩ y by
@@ -92,7 +86,7 @@ theorem Ctx4443.exists_inner {A M H : Subgroup G} {s : G} (h : Ctx4443 G A M H s
       Subtype.ext (by simpa using congrArg Subtype.val he)
     have h3 : (q (φ ⟨a, hAH ha⟩)) ^ (3 ^ e) = 1 := by
       rw [← map_pow, ← map_pow, he', map_one, map_one]
-    have h1 := KFacts.KS18.eq_one_of_pow_two_of_pow_three (hq2 _) h3
+    have h1 := Quasithin.He9.WrH.eq_one_of_pow_two_three (hq2 _) h3
     rwa [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   set R := CFSG.perfectResidual H with hR
   have hRc := CFSG.perfect_residual_characterization (G := H)
@@ -132,11 +126,11 @@ theorem Ctx4443.exists_inner {A M H : Subgroup G} {s : G} (h : Ctx4443 G A M H s
     rw [← hxXe]
     exact h1
   rw [hφ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Sec18.mem_pCore_iff_mem_pCoreOf] at h2
+    Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h2
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h2
   have hIH : I ≤ H := map_subtype_le _
   have hAI : A ≤ normalizer (I : Set G) :=
-    hAH.trans (Sec18.le_normalizer_inSubgroup_perfectResidual H)
+    hAH.trans (Sec6.le_normalizer_residual H)
   have hmemI : (a * (x' : G) * a⁻¹)⁻¹ * ((r : G) * x' * (r : G)⁻¹) ∈ I := by
     refine I.mul_mem (I.inv_mem ((mem_normalizer_iff.mp (hAI ha) _).mp ⟨x', hx', rfl⟩))
       (I.mul_mem (I.mul_mem ⟨r, hr, rfl⟩ ⟨x', hx', rfl⟩) (I.inv_mem ⟨r, hr, rfl⟩))
@@ -144,7 +138,7 @@ theorem Ctx4443.exists_inner {A M H : Subgroup G} {s : G} (h : Ctx4443 G A M H s
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left)
     exact fun y hy => inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_pCoreOf H (hIH hy), le_normalizer hy⟩
+      ⟨AGLEmbeddingD2.le_normalizer_twoCore H (hIH hy), le_normalizer hy⟩
   exact hle ⟨h2, hmemI⟩
 
 end Ctx

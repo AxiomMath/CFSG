@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -23,7 +24,7 @@ theorem le_centralizer_of_mem_gammaSet (hV : IsElemAbelian 2 V) {H S U A : Subgr
     A ≤ Subgroup.centralizer (U : Set G) := by
   obtain ⟨hAS, g, hAg, hm⟩ := hA
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   have hAN : A ≤ Subgroup.normalizer (U : Set G) := hAS.trans (hSH.trans hUn)
   by_contra hAc
   have hA1 : autI hU A ≠ ⊥ := fun h => hAc ((autI_eq_bot_iff hU hAN).1 h)
@@ -38,7 +39,7 @@ theorem le_centralizer_of_mem_gammaSet (hV : IsElemAbelian 2 V) {H S U A : Subgr
     have hlt2 : mQuot (conjSubgroup V g) (preI hU A hAN B') < sParam hVg := by
       rw [sParam_conj hV g hVg]
       omega
-    have hCB := (e3_6 hVg hBA hAg hlt2 (B2F.isPGroup_of_isElemAbelian hU)).1
+    have hCB := (e3_6 hVg hBA hAg hlt2 (G92.isPGroup_two_of_elem hU)).1
     have hpre : autI hU (preI hU A hAN B') = B' := autI_preI hU hB'
     have hBN : preI hU A hAN B' ≤ Subgroup.normalizer (U : Set G) := hBA.trans hAN
     ext v

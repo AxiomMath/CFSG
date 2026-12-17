@@ -73,7 +73,7 @@ theorem centralizes_of_critDist_two (h : GoldHyp G₁ G₂) {z : D} {V : Subgrou
       Subgroup.centralizer_le h.pCoreOf_right_le hn.z_mem.2⟩
   have hxQ : x⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 G₂ : Set D) :=
     le_normalizer_pCoreOf 2 G₂ (G₂.inv_mem hxG₂)
-  have hconj := conj_mem_centerOf' hxQ hzZ₂
+  have hconj := F112R.St84.conj_mem_centerOf_tor hxQ hzZ₂
   rw [inv_inv] at hconj
   have hcases := hn.eq_one_or_eq_of_centralizes h hxz fun q hq =>
     Subgroup.mem_centralizer_iff.mp hconj.2 q hq
@@ -87,7 +87,7 @@ theorem centralizes_of_critDist_two (h : GoldHyp G₁ G₂) {z : D} {V : Subgrou
   have hxT : x ∉ G₁ ⊓ G₂ := by
     intro hxT
     have hN : x ∈ Subgroup.normalizer (V : Set D) := hn.reduced.2.1 hxT.1
-    rw [F7.conjSub_eq_of_mem_normalizer hN, inf_idem, hn.card_eq] at hc2
+    rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN, inf_idem, hn.card_eq] at hc2
     omega
   have hzx : z * x = x * z := by
     calc z * x = x * (x⁻¹ * z * x) := by group

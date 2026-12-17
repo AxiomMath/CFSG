@@ -34,13 +34,14 @@ theorem toMat_toEnd_apply (M : ℕ) (i j : Fin d) :
   rw [toMat, LinearMap.toMatrix_apply, Finsupp.coe_basisSingleOne, Finsupp.basisSingleOne_repr,
     LinearEquiv.refl_apply, toEnd_single, entryZ]
   by_cases hc : 2 ≤ dig M j ∧ dig M j / 2 - 1 < d
-  · rw [digVec_of_le hc.1 hc.2, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul,
+  · rw [digVec_of_le hc.1 hc.2, smul_apply, Finsupp.single_apply, smul_eq_mul,
       neg_one_pow_eq_ite]
     by_cases hi : dig M j / 2 - 1 = (i : ℕ)
     · simp only [↓reduceIte, mul_one, hc.1, hi, and_self]
       split_ifs <;> simp
-    · have hji : (⟨dig M j / 2 - 1, hc.2⟩ : Fin d) ≠ i := fun h => hi (congrArg Fin.val h)
-      simp [hji, hi]
+    · have hji : i ≠ (⟨dig M j / 2 - 1, hc.2⟩ : Fin d) := fun h => hi (congrArg Fin.val h).symm
+      rw [ite_eq_right hji]
+      simp [hi]
   · have hc' : ¬ (2 ≤ dig M j ∧ dig M j / 2 - 1 = i) := fun h => hc ⟨h.1, h.2 ▸ i.2⟩
     rw [digVec, dite_eq_right hc]
     simp [hc']

@@ -14,7 +14,6 @@ import CFSG.Fischer.Classification.Defs
 import CFSG.GF2Type.Aschbacher1976
 import CFSG.GF2Type.CenterFour.Setting
 import CFSG.LargeExtraspecial.BridgeSetting
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S5Three
 import CFSG.LargeExtraspecial.S6Four
 import CFSG.LargeExtraspecial.S6SevenC
@@ -39,6 +38,8 @@ import CFSG.Sporadic.Th.F2Spec
 import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -75,10 +76,6 @@ theorem le_cenS_sup {A C D : Subgroup G} (h₁ : A ≤ CenS C) (h₂ : A ≤ Cen
     (sup_le (Subgroup.le_centralizer_iff.mp h₁) (Subgroup.le_centralizer_iff.mp h₂))
 
 omit [Finite G] in
-theorem cenS_symm {A C : Subgroup G} (h : A ≤ CenS C) : C ≤ CenS A :=
-  Subgroup.le_centralizer_iff.mp h
-
-omit [Finite G] in
 theorem comm_of_le_cenS {A C : Subgroup G} (h : A ≤ CenS C) : ∀ _x ∈ A, ∀ y ∈ C, _x * y = y * _x :=
   fun _x hx y hy => (Subgroup.mem_centralizer_iff.mp (h hx) y hy).symm
 
@@ -107,16 +104,6 @@ theorem sup_comm_sq {A B : Subgroup G} (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y
       _ = a * (a * b) * b := by rw [hc a ha b hb]
       _ = (a * a) * (b * b) := by group
       _ = 1 := by rw [hA2 a ha, hB2 b hb, one_mul]
-
-theorem nor_sup {A B : Subgroup G} {a : G} (hA : a ∈ Nor A) (hB : a ∈ Nor B) : a ∈ Nor (A ⊔ B) := by
-  have key : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj a).toMonoidHom := sup_le
-    (fun x hx => by
-      change a * x * a⁻¹ ∈ A ⊔ B
-      exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA x).mp hx))
-    (fun x hx => by
-      change a * x * a⁻¹ ∈ A ⊔ B
-      exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB x).mp hx))
-  exact Subgroup.mem_normalizer_fintype fun y hy => key hy
 
 end S55
 
@@ -277,7 +264,7 @@ theorem FF81Sec5.conc5_5_of_big (hS : Nat.card (Op 2 (Cen s₀)) = 2 ^ 15)
   have hA' : IsElemAb 2 3 (conjBy f A) := isElemAb_conjBy hA f
   have hA'Y : conjBy f A ≤ Y := hYeq ▸ Subgroup.map_mono hAX
   have hsA' : s₀ ∈ conjBy f A := by
-    rw [mem_conjBy_iff, show f⁻¹ * s₀ * f = s₀ by
+    rw [StandardType.GGFF.mem_conjBy, show f⁻¹ * s₀ * f = s₀ by
       calc f⁻¹ * s₀ * f = f⁻¹ * (f * s₀ * f⁻¹) * f := by rw [hfs]
         _ = s₀ := by group]
     exact hsA

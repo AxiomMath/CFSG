@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem aux_TypeInv_conj_mpr {G : Type} [Group G] [Finite G] (c : G) (L : Subgro
     rw [MulAut.conj_apply] at h1
     exact h1
   have hK : sec11K L (u * e * u⁻¹) ≤ Ye.map (MulAut.conj u).toMonoidHom := by
-    have h2 := CFSG.RankThree.PartTwo.Sec11.Item1115Proof.sec11K_map_conj' hu e
+    have h2 := ChooseG.sec11K_map_conj hu e
     rw [MulAut.conj_apply] at h2
     rw [h2]
     exact Subgroup.map_mono hKe
@@ -52,8 +53,8 @@ theorem yNotField_inv {G : Type} [Group G] [Finite G] (c : G) (L : Subgroup G) (
     YNotField c L e⁻¹ ↔ YNotField c L e := by
   have hzp : Subgroup.zpowers e⁻¹ = Subgroup.zpowers e := Subgroup.zpowers_inv
   have hcent : Subgroup.centralizer ({e⁻¹} : Set G) = Subgroup.centralizer ({e} : Set G) := by
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hzp,
-      ← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers, hzp,
+      ← centralizer_singleton_eq_centralizer_zpowers]
   have hK : sec11K L e⁻¹ = sec11K L e := by
     unfold sec11K
     rw [hcent]

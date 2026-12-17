@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Defs
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,18 +13,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open
 open scoped commutatorElement Pointwise
 
 variable {α : Type} [Fintype α] [DecidableEq α]
-
-theorem quasisimple_comm_eq {G : Type} [Group G] {E : Subgroup G}
-    (h : CFSG.Open.IsQuasisimple ↥E) : ⁅E, E⁆ = E := by
-  rw [← Subgroup.map_subtype_commutator, h.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem quasisimple_ne_bot {G : Type} [Group G] {E : Subgroup G}
-    (h : CFSG.Open.IsQuasisimple ↥E) : E ≠ ⊥ := by
-  have hq : Nontrivial (↥E ⧸ Subgroup.center ↥E) := h.2.toNontrivial
-  have hsurj : Function.Surjective (QuotientGroup.mk : ↥E → ↥E ⧸ Subgroup.center ↥E) :=
-    QuotientGroup.mk_surjective
-  have hE : Nontrivial ↥E := hsurj.nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot E).mp hE
 
 theorem even_card_of_closed (p : FpfInv α) (S : Set α) (hS : ∀ x ∈ S, p.μ x ∈ S) :
     Even (Nat.card S) := by
@@ -41,12 +30,12 @@ theorem even_card_of_closed (p : FpfInv α) (S : Set α) (hS : ∀ x ∈ S, p.μ
     have h := congrArg Subtype.val hx
     rw [hσ] at h
     exact h
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     rw [Finset.eq_univ_iff_forall]
     intro x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact hfix x
-  have h2 := Equiv.Perm.two_dvd_card_support hσ2
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ2
   rw [hsupp, Finset.card_univ] at h2
   rw [Nat.card_eq_fintype_card]
   exact even_iff_two_dvd.mpr h2
@@ -370,13 +359,6 @@ theorem exists_bad_pair (p : FpfInv α) (h3 : 3 ≤ Fintype.card α) {Y : Subgro
         | exact hac (h1.trans h4.symm)
         | exact hbc (h2.trans h4.symm)
 
-omit [Fintype α] in
-theorem th3_swap_commute {a b c d : α} (h1 : a ≠ c) (h2 : a ≠ d) (h3 : b ≠ c) (h4 : b ≠ d) :
-    swap a b * swap c d = swap c d * swap a b := by
-  ext z
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
-
 theorem th3_core {G : Type*} [Group G] {a1 a2 a3 a4 : G}
     (h23 : a2 * a3 = a3 * a2) (h21 : a2 * a1 = a1 * a2) (h41 : a4 * a1 = a1 * a4)
     (h43 : a4 * a3 = a3 * a4) (h24 : a2 * a4 = a4 * a2) (h22 : a2 * a2 = 1)
@@ -525,24 +507,6 @@ theorem three_cycle_of_bad (p : FpfInv α) (h10 : 10 ≤ Fintype.card α) {Y : S
     dsimp only [FpfInv.Contained] at hB
     exact hB
   exact th3_main p h10 hB2 hn hx
-
-theorem open_isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, ?_⟩
-  · have h3 : (commutator A).map e.toMonoidHom = commutator B := by
-      rw [commutator_def, commutator_def, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective _ e.surjective]
-    rw [← h3, h1, Subgroup.map_top_of_surjective _ e.surjective]
-  · have hc : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-      ext b
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact MulEquivClass.apply_mem_center e ha
-      · intro hb
-        refine ⟨e.symm b, MulEquivClass.apply_mem_center e.symm hb, by simp⟩
-    exact (MulEquiv.isSimpleGroup_congr (QuotientGroup.congr (Subgroup.center A)
-      (Subgroup.center B) e hc)).1 h2
 
 theorem coe_swap_subtype {β : Type} [DecidableEq β] {S : Set β} (a b t : ↥S) :
     (((swap a b) t : ↥S) : β) = swap (a : β) (b : β) (t : β) := by

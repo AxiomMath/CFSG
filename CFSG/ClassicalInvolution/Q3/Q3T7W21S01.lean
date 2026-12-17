@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Z01
 public import CFSG.ClassicalInvolution.Asc77.AscT7PA
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21B01
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,8 +38,8 @@ theorem exists_conj_tqMembers_of_dconn (hΩ : Q3T7M.HM Ω) {c : G} (hc2 : c * c 
     {B : Subgroup G} (hB : B ∈ ExactLayer.tqMembers Ω c) (hconn : SectionDConnected Ω c) :
     ∀ M ∈ ExactLayer.tqMembers Ω c, ∃ n ∈ oddCoreOf (Subgroup.centralizer ({c} : Set G)),
       ∃ J' ∈ ExactLayer.tqMembers Ω c, J' ∈ dComp Ω B ∧ M = conjSub n J' := by
-  have hcA : IsPGroup 2 (Subgroup.zpowers c) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
-  have hΩg : HypOmegaGen Ω := Q3T7.modU_toGen3 hΩ
+  have hcA : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_two_zpowers_of_sq hc2
+  have hΩg : HypOmegaGen Ω := Q3T6D.hypGen_of_modU hΩ
   set Y := ExactLayer.exactLayer Ω c with hYdef
   set Λ : Set (Subgroup ↥Y) := ExactLayer.exactPair Ω c with hΛdef
   set N₀ : Subgroup ↥Y := classicalInvolutionOddCore ↥Y with hN₀def
@@ -101,7 +102,7 @@ theorem exists_conj_tqMembers_of_dconn (hΩ : Q3T7M.HM Ω) {c : G} (hc2 : c * c 
   rw [Subgroup.map_subgroupOf_eq_of_le hle1, Subgroup.map_subgroupOf_eq_of_le hle2] at h4
   have h5 : ExactLayer.exactCore c M = ExactLayer.exactCore c (conjSub (n : G) J) := by
     have h6 := ExactLayer.exactCore_conjSub (n : G) c J
-    rw [conj_eq_of_mem_centralizer_singleton hnC] at h6
+    rw [t_conj_of_mem_C hnC] at h6
     rw [h4, h6]
   exact Q3T7.eq_of_exactCore3_eq hΩg hcA hM
     (ExactLayer.conjSub_mem_tqMembers hΩ.conjInvariant hnC hJ) h5

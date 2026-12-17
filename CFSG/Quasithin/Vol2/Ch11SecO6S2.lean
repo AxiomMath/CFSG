@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6S1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,20 +18,13 @@ open SecG.Bar CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G] {K L₁ : Subgroup G} {p : ℕ} [Fact p.Prime]
 
-omit [Finite G] in
-theorem two_ne_zero_zmod (hp5 : 5 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have := Nat.le_of_dvd (by norm_num) ((ZMod.natCast_eq_zero_iff 2 p).mp h')
-  omega
-
 theorem range_spec (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
     (hφk : φ.ker = CFSG.oddCore (KBar K)) (hL : L₁ ≤ K) (hperf : ⁅L₁, L₁⁆ = L₁)
     (h60 : (CFSG.pCore 2 ↥L₁).index = 60) :
     (-1 : SL(2, ZMod p)) ∈ (φ.comp (l1Map hL)).range ∧
       Nat.card (φ.comp (l1Map hL)).range = 120 := by
   obtain ⟨-, hcard⟩ := chi_spec hp5 hφk hL hperf h60
-  have h2 := two_ne_zero_zmod hp5
+  have h2 := two_ne_zero_of_five_le hp5
   set Z := Subgroup.center SL(2, ZMod p) with hZ
   set Bm := (φ.comp (l1Map hL)).range with hBm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -50,7 +46,7 @@ theorem range_spec (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
   have hneg : (-1 : SL(2, ZMod p)) ∈ Bm := by
     rcases (mem_center_iff h2).mp hb2 with h | h
     · exfalso
-      rcases ABGLocalTools.sl2_eq_one_or_neg_one_of_sq_eq_one h2 h with h' | h'
+      rcases specialLinear_two_eq_one_or_neg_one h2 h with h' | h'
       · exact hbZ (h' ▸ Z.one_mem)
       · exact hbZ (h' ▸ (mem_center_iff h2).mpr (Or.inr rfl))
     · rw [← h]
@@ -74,7 +70,7 @@ theorem range_spec (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
     exact QuotientGroup.eq_one_iff _
   have h1 := Subgroup.card_mul_index f.ker
   rw [Subgroup.index_ker, hfr, hcard, hfk,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZB).toEquiv, card_center h2] at h1
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZB).toEquiv, natCard_center_sl2_eq_two h2] at h1
   rw [← h1]
 
 theorem l1Bar_inf_oddCore (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
@@ -100,7 +96,7 @@ theorem l1Bar_inf_oddCore (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
     have h3 := congrArg Subtype.val this
     rwa [Subgroup.coe_pow, Subgroup.coe_one] at h3
   have hcop : Nat.Coprime (2 ^ n) (Nat.card (CFSG.oddCore (KBar K))) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr (Quasithin.A312.odd_card_oddCore _))
+    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _))
   have := pow_gcd_eq_one.mpr ⟨h1, h2⟩
   rw [hcop.gcd_eq_one, pow_one] at this
   exact Subgroup.mem_bot.mpr this
@@ -122,7 +118,7 @@ theorem exists_s (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
       ∀ l : ↥L₁, l ∈ CFSG.pCore 2 ↥L₁ → l1Map hL l = 1 ∨ l1Map hL l = s := by
   obtain ⟨hker, -⟩ := chi_spec hp5 hφk hL hperf h60
   obtain ⟨hneg, -⟩ := range_spec hp5 hφk hL hperf h60
-  have h2 := two_ne_zero_zmod hp5
+  have h2 := two_ne_zero_of_five_le hp5
   obtain ⟨l₀, hl₀⟩ := hneg
   have hl₀' : φ (l1Map hL l₀) = -1 := hl₀
   refine ⟨l1Map hL l₀, l1Map_mem hL l₀, hl₀', fun x hx => ?_, fun l hl => ?_⟩
@@ -182,7 +178,7 @@ theorem aut_eq_self_of_comm (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
     rwa [range_l1Map hL] at h
   have : Group.IsPerfect ↥(l1Bar K L₁) := Subgroup.isPerfect_iff.mpr hperfL
   have hβ1 : β = 1 := by
-    refine O5.eq_one_of_mul_inv_mem_center β fun y => ?_
+    refine aut_eq_one_of_central β fun y => ?_
     obtain ⟨x, hx⟩ := y
     have hx' := hx
     rw [← range_l1Map hL] at hx'

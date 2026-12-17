@@ -17,6 +17,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -27,20 +28,16 @@ open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier CFSG.Sporadic.
 open CFSG.Sporadic.Co2Schreier CFSG.EvenSporadicStandard.HypOne
 open CertificateChecks.KernelCo2Smith (permK prep_of_permOK mem_P_of_sift comm_of_pcomp)
 
-theorem band (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
 theorem prep_c {P Q : ℕ} {g h : Equiv.Perm (Fin 2300)} (hP : PRep 2300 12 P g)
     (hQ : PRep 2300 12 Q h) : PRep 2300 12 (Co2H.c P Q) (g * h) :=
   prep_pcomp (by norm_num) hP hQ
-
-theorem prep_one : PRep 2300 12 (pidn 2300 12) 1 := prep_pidn (by norm_num) (by norm_num)
 
 theorem pow5_eq_one {P : ℕ} {g : Equiv.Perm (Fin 2300)} (hP : PRep 2300 12 P g)
     (h : Co2H.pow5 P = pidn 2300 12) : g ^ 5 = 1 := by
   have h5 : PRep 2300 12 (Co2H.pow5 P) (g * (g * (g * (g * g)))) :=
     prep_c hP (prep_c hP (prep_c hP (prep_c hP hP)))
   rw [h] at h5
-  have e := CFSG.KC.CommBase.prep_unique h5 prep_one
+  have e := Suz27216.suzPrep_eq h5 KernelCo2Cent.prep_one
   rw [← e]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -48,7 +45,7 @@ theorem letOK_facts {L : ℕ → ℕ} {R m : ℕ} (h : Co2H.letOK L R m = true) 
     Co2H.perm (L z) (L (m + 1 + z)) = true ∧ Co2H.siftP (L z) = true ∧
       Nat.beq (Co2H.c (L z) R) (Co2H.c R (L z)) = true ∧ Co2H.pow5 (L z) = pidn 2300 12 := by
   have h1 := CFSG.KS.allN_spec h z hz
-  simp only [band, Bool.and_eq_true] at h1
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨a, b, c, d⟩ := h1
   exact ⟨a, b, c, Nat.eq_of_beq_eq_true d⟩
 
@@ -76,7 +73,7 @@ theorem fourClassesLarge_of_letters
       exact hx
     · have hi : z - (m + 1) < m := by omega
       have e : m + 1 + (z - (m + 1)) = z := by omega
-      have h := CFSG.KC.CommBase.prep_inv_of_permOK (hP _ hi) (letOK_facts hl hi).1
+      have h := SporSch.MOC.prep_inv_of_permOK (hP _ hi) (letOK_facts hl hi).1
       rw [e] at h
       exact h
   · unfold ell
@@ -147,8 +144,8 @@ theorem ne_of_neqP {P Q : ℕ} {g h : Equiv.Perm (Fin 2300)} (hg : PRep 2300 12 
 
 theorem sq_of_perm {P : ℕ} (h : Co2H.perm P P = true) : permK P * permK P = 1 := by
   have h1 := prep_of_permOK h
-  have hi := CFSG.KC.CommBase.prep_inv_of_permOK h1 h
-  exact mul_eq_one_iff_eq_inv.2 (CFSG.KC.CommBase.prep_unique h1 hi)
+  have hi := SporSch.MOC.prep_inv_of_permOK h1 h
+  exact mul_eq_one_iff_eq_inv.2 (Suz27216.suzPrep_eq h1 hi)
 
 theorem orderOf_two {g : Equiv.Perm (Fin 2300)} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact h) h1
@@ -156,7 +153,7 @@ theorem orderOf_two {g : Equiv.Perm (Fin 2300)} (h : g * g = 1) (h1 : g ≠ 1) :
 theorem hasElemAbelianEight_co2P :
     HasElemAbelianEight ↥co2P := by
   have h := Co2HE.e8All
-  simp only [Co2H.e8OK, band, Bool.and_eq_true] at h
+  simp only [Co2H.e8OK, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨pa, pb, pd, sa, sb, sd, cab, cad, cbd, na, nb, nd, nab, nad, nbd, ndab⟩ := h
   have ra := prep_of_permOK pa
   have rb := prep_of_permOK pb
@@ -170,9 +167,9 @@ theorem hasElemAbelianEight_co2P :
     comm_of_pcomp ra rd cad
   have hbd : Commute (permK (Co2HE.E.getD 1 0)) (permK (Co2HE.E.getD 2 0)) :=
     comm_of_pcomp rb rd cbd
-  have a1 := ne_of_neqP ra prep_one na
-  have b1 := ne_of_neqP rb prep_one nb
-  have d1 := ne_of_neqP rd prep_one nd
+  have a1 := ne_of_neqP ra KernelCo2Cent.prep_one na
+  have b1 := ne_of_neqP rb KernelCo2Cent.prep_one nb
+  have d1 := ne_of_neqP rd KernelCo2Cent.prep_one nd
   have eab := ne_of_neqP ra rb nab
   have ead := ne_of_neqP ra rd nad
   have ebd := ne_of_neqP rb rd nbd

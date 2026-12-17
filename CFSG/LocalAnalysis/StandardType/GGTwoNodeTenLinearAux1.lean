@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRCWeylCard
 public import Mathlib.LinearAlgebra.RootSystem.CartanMatrix
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleReflRestrict
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -17,13 +18,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem tenLinAux_reflTransGen_symm {α : Type} {r : α → α → Prop}
-    (hsym : ∀ a b, r a b → r b a) {a b : α} (h : Relation.ReflTransGen r a b) :
-    Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact Relation.ReflTransGen.head (hsym _ _ hbc) ih
 
 theorem tenLinAux_tree_conn {ι : Type} [DecidableEq ι] (C : Matrix ι ι ℤ)
     (hT : SecFiveRootRefl.CartanTree C) :
@@ -76,13 +70,6 @@ theorem tenLinAux_closure_comm {G : Type} [Group G] {ι κ : Type}
     exact ((h1 hb) (f i) ⟨i, rfl⟩).symm
   intro a ha b hb
   exact ((h2 ha) b hb).symm
-
-theorem tenLinAux_reflTransGen_lift {α β : Type} {r : α → α → Prop} {p : β → β → Prop}
-    (F : α → β) (h : ∀ a b, r a b → p (F a) (F b)) {a b : α}
-    (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p (F a) (F b) := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact ih.tail (h _ _ hbc)
 
 private theorem tenLinAux_A9_ne_six (a b : Fin 9) : (CoxeterMatrix.A 9).M a b ≠ 6 := by
   fin_cases a <;> fin_cases b <;> decide +kernel
@@ -202,13 +189,6 @@ theorem tenLinAux_orbit_le {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Fini
       Subtype.val_injective
   rwa [← FiniteField.pow_finrank_eq_natCard 3 V, hdim] at h1
 
-
-theorem tenLinAux_reflTransGen_imp {α : Type} {r s : α → α → Prop}
-    (h : ∀ a b, r a b → s a b) {a b : α} (hab : Relation.ReflTransGen r a b) :
-    Relation.ReflTransGen s a b := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact ih.tail (h _ _ hbc)
 
 private theorem tenLinAux_cast_ne_zero_iff_bond
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {σ : Type}

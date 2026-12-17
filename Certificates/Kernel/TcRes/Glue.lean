@@ -12,12 +12,6 @@ namespace CFSG.KD.TcRes.ch715750glue
 open CFSG.KD.TcRes CFSG.KC.TcRes CFSG.TcRes.TK CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint
 
-theorem e6_sym : ∀ i j : Fin Tag.E6.rank, Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j :=
-  fun i j => by simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
-theorem e8_sym : ∀ i j : Fin Tag.E8.rank, Tag.E8.symmetrizedCartan i j = Tag.E8.cartan i j :=
-  fun i j => by simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
 theorem e6_yc' : ∀ m (hm : m < 6) k (hk : k < 6), (fld (E6.yc m) 16 (6 - 1 - k) : ℤ) -
     fld (E6.yc m) 16 (2 * 6 - 1 - k) = Tag.cartanE 6 ⟨m, hm⟩ ⟨k, hk⟩ := by
   decide +kernel
@@ -29,13 +23,13 @@ theorem e8_yc' : ∀ m (hm : m < 8) k (hk : k < 8), (fld (E8.yc m) 16 (8 - 1 - k
 theorem e6_yc : ∀ m k : Fin Tag.E6.rank, (fld (E6.yc m) 16 (Tag.E6.rank - 1 - k) : ℤ) -
     fld (E6.yc m) 16 (2 * Tag.E6.rank - 1 - k) = Tag.E6.symmetrizedCartan m k := by
   intro m k
-  rw [e6_sym]
+  rw [CFSG.KC.TcRes.e6_sym]
   exact e6_yc' m.1 m.2 k.1 k.2
 
 theorem e8_yc : ∀ m k : Fin Tag.E8.rank, (fld (E8.yc m) 16 (Tag.E8.rank - 1 - k) : ℤ) -
     fld (E8.yc m) 16 (2 * Tag.E8.rank - 1 - k) = Tag.E8.symmetrizedCartan m k := by
   intro m k
-  rw [e8_sym]
+  rw [CFSG.KC.TcRes.e8_sym]
   exact e8_yc' m.1 m.2 k.1 k.2
 
 theorem e6_ycb' : ∀ m < 6, E6.yc m < 2 ^ (32 * 6) := by
@@ -53,13 +47,13 @@ theorem e8_ycb : ∀ m : Fin Tag.E8.rank, E8.yc m < 2 ^ (32 * Tag.E8.rank) :=
 theorem e6D : DatumRaw Tag.E6 72 (vecOf Tag.E6.rank E6.V) (fun g v => fld (E6.rt g) 7 v)
     (fun g v => Nat.beq (fld (fld E6.ADJ 72 g) 1 v) 1) (fun i => fld E6.NEG 7 i) :=
   datumRaw_of_checks Tag.E6 (W := 7) (yc := E6.yc) (rtR := E6.rt) (V := E6.V) (X := E6.X)
-    (Y := E6.Y) (NEG := E6.NEG) (PAR := E6.PAR) (SRT := E6.SRT) (ADJ := E6.ADJ) e6_sym e6_yc
+    (Y := E6.Y) (NEG := E6.NEG) (PAR := E6.PAR) (SRT := E6.SRT) (ADJ := E6.ADJ) CFSG.KC.TcRes.e6_sym e6_yc
     e6_ycb (by decide) ch715750all.e6_root ch715750all.e6_row ch715750e6.srt
 
 theorem e8D : DatumRaw Tag.E8 240 (vecOf Tag.E8.rank E8.V) (fun g v => fld (E8.RTs g) 8 v)
     (fun g v => Nat.beq (fld (fld E8.ADJ 240 g) 1 v) 1) (fun i => fld E8.NEG 8 i) :=
   datumRaw_of_checks Tag.E8 (W := 8) (yc := E8.yc) (rtR := E8.RTs) (V := E8.V) (X := E8.X)
-    (Y := E8.Y) (NEG := E8.NEG) (PAR := E8.PAR) (SRT := E8.SRT) (ADJ := E8.ADJ) e8_sym e8_yc
+    (Y := E8.Y) (NEG := E8.NEG) (PAR := E8.PAR) (SRT := E8.SRT) (ADJ := E8.ADJ) CFSG.KC.TcRes.e8_sym e8_yc
     e8_ycb (by decide) ch715750all.e8_root ch715750all.e8_row ch715750e8.srt
 
 theorem e6F : ForestRaw (vecOf Tag.E6.rank E6.V) 72 51840 25 (fun p => keyOf (ent C1.LF p))

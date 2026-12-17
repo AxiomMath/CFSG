@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering611S3KBase
 public import CFSG.RankThree.PartTwo.Sec12.Item125Act
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SImg2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering611
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem not_three_dvd_card_of_two {H : Type*} [Group H] [Finite H] {W : Subgroup H}
-    (hW : IsPGroup 2 W) : ¬ 3 ∣ Nat.card W := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hW
-  rw [hk]
-  intro h
-  have h3 : 3 ∣ 2 := Nat.prime_three.dvd_of_dvd_pow h
-  omega
 
 private theorem conj_mem_preimageSub {K : Subgroup G} {x : G}
     (hxN : x ∈ Subgroup.normalizer (K : Set G))
@@ -39,7 +33,7 @@ private theorem le_normalizer_preimageSub_of_inv {K E' : Subgroup G}
     (hWinv : ∀ (x : G) (hx : x ∈ E'), ∀ w ∈ W, Sec12.thetaBarAct K ⟨x, hE'K hx⟩ w ∈ W) :
     E' ≤ Subgroup.normalizer ((preimageSub K W : Subgroup G) : Set G) := by
   intro x hx
-  exact mem_normalizer_of_conj_mem fun y hy => conj_mem_preimageSub (hE'K hx) (hWinv x hx) hy
+  exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_preimageSub (hE'K hx) (hWinv x hx) hy
 
 theorem exists_two_lift {K E' : Subgroup G}
     (hθ : ¬ 2 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) K)) (hE3 : IsPGroup 3 E')
@@ -53,7 +47,7 @@ theorem exists_two_lift {K E' : Subgroup G}
     intro h
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h1 | h1
     · exact Sec11.not_three_dvd_card_inSubgroup_theta K h1
-    · exact not_three_dvd_card_of_two hW2 h1
+    · exact not_three_dvd_of_isPGroup_two hW2 h1
   obtain ⟨S, hAS⟩ := CFSG.GroupTheory.exists_sylow_le_normalizer_of_isPGroup
     Nat.prime_three Nat.prime_two hE3 (le_normalizer_preimageSub_of_inv hE'K hWinv) hM3
   set P : Subgroup G := (S : Subgroup (preimageSub K W)).map (preimageSub K W).subtype
@@ -67,7 +61,7 @@ theorem exists_two_lift {K E' : Subgroup G}
   have hW0 : Nat.card W ≠ 0 := Nat.card_pos.ne'
   have hfac : Nat.factorization
       (Nat.card (inSubgroup (aschbacherSolvableCore 3) K) * Nat.card W) 2 = k := by
-    rw [Nat.factorization_mul hθ0 hW0, Finsupp.add_apply,
+    rw [Nat.factorization_mul hθ0 hW0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ, hk, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hPcard : Nat.card P = Nat.card W := by
@@ -86,7 +80,7 @@ theorem sub_lift {K E' P : Subgroup G}
     P ⊓ preimageSub K V ≤ P ∧ imageSub K (P ⊓ preimageSub K V) = V ∧
       E' ≤ Subgroup.normalizer ((P ⊓ preimageSub K V : Subgroup G) : Set G) := by
   have hEV := le_normalizer_preimageSub_of_inv hE'K hVinv
-  refine ⟨inf_le_left, ?_, fun x hx => mem_normalizer_inf' (hE'P hx) (hEV hx)⟩
+  refine ⟨inf_le_left, ?_, fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hE'P hx) (hEV hx)⟩
   apply le_antisymm
   · exact (imageSub_mono (K := K) inf_le_right).trans (imageSub_preimageSub K V).le
   · intro v hv

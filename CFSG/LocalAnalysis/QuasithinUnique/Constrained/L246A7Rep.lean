@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Perm
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.GroupTheory.Fitting.CharacteristicP
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -11,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -220,7 +220,7 @@ theorem exists_rhoN [Finite G] (D : Alt7Data L) :
         ((D.α ℓ' : A₇) : S₇) = π y * D.α ℓ * (π y)⁻¹) := by
   set N := Subgroup.normalizer (L : Set G) with hN
   have hLN : L ≤ N := Subgroup.le_normalizer
-  have hQL : blockQ L ≤ N := (C1.blockQ_le L).trans hLN
+  have hQL : blockQ L ≤ N := (Setup.Campbell.blockQ_le_self L).trans hLN
   have hNQ : N ≤ Subgroup.normalizer (blockQ L : Set G) := fun g hg => C1.mem_normalizer_blockQ hg
   have hLn : (L.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).mpr le_rfl

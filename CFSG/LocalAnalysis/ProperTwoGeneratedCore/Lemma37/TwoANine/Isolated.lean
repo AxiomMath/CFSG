@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.BalanceConstancy
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,22 +22,6 @@ theorem isConj_of_mem_centralizer {t : X} (ht : orderOf t = 2)
   exact escaping_isConj_of_isConj_mk t hu hv (hJ.isConj_of_orderOf_eq_two
     (escaping_orderOf_mk t hu) (escaping_orderOf_mk t hv) (hne hu hut) (hne hv hvt))
 
-omit [Finite X] in
-theorem orderOf_conj_eq (g a : X) : orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq a
-
-theorem exists_conj_mem_sylow (S : Sylow 2 X) {a : X} (ha : orderOf a = 2) :
-    ∃ x : X, x * a * x⁻¹ ∈ (S : Subgroup X) := by
-  have hP : IsPGroup 2 (zpowers a) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq X Q S
-  refine ⟨x, ?_⟩
-  have h := Subgroup.smul_mem_pointwise_smul a (MulAut.conj x) (Q : Subgroup X)
-    (hQ (Subgroup.mem_zpowers a))
-  rw [← Sylow.coe_subgroup_smul, hx] at h
-  exact h
-
 theorem isConj_of_orderOf_eq_two_of_conj_ne (S : Sylow 2 X) {t : X}
     (ht : IsCentralInvolution (S : Subgroup X) t) (hJ : IsTwoANine (EscapingQuotient t)) {g : X}
     (hgS : g⁻¹ * t * g ∈ (S : Subgroup X)) (hgt : g⁻¹ * t * g ≠ t) {a : X} (ha : orderOf a = 2) :
@@ -47,12 +33,12 @@ theorem isConj_of_orderOf_eq_two_of_conj_ne (S : Sylow 2 X) {t : X}
   · rw [← hxt]
     exact hab.symm
   have hu : orderOf (g⁻¹ * t * g) = 2 := by
-    have h := orderOf_conj_eq g⁻¹ t
+    have h := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ t
     rw [inv_inv] at h
     rw [h, ht.2.1]
   have hconj := isConj_of_mem_centralizer ht.2.1 hJ (u := ⟨g⁻¹ * t * g, hSt hgS⟩)
     (v := ⟨x * a * x⁻¹, hSt hx⟩) (by rw [Subgroup.orderOf_mk, hu])
-    (by rw [Subgroup.orderOf_mk, orderOf_conj_eq, ha]) hgt hxt
+    (by rw [Subgroup.orderOf_mk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ha]) hgt hxt
   have h1 : IsConj t (g⁻¹ * t * g) := isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩
   exact h1.trans (((centralizer ({t} : Set X)).subtype.map_isConj hconj).trans hab.symm)
 

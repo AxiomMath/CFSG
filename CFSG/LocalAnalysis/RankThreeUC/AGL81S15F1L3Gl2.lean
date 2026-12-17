@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -18,22 +20,6 @@ theorem trace_mul_self_fin_two (X : Matrix (Fin 2) (Fin 2) F) :
     (X * X).trace = X.trace ^ 2 - 2 * X.det := by
   simp only [Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   ring
-
-theorem mul_self_fin_two (X : Matrix (Fin 2) (Fin 2) F) :
-    X * X = X.trace • X - X.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.trace_fin_two, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
-theorem one_add_pow_of_mul_self_eq_zero {R : Type*} [Ring R] {N : R} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + k • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih]
-    have h1 : (k • N) * N = 0 := by rw [smul_mul_assoc, hN, smul_zero]
-    rw [add_mul, one_mul, mul_add, mul_one, h1, add_zero, succ_nsmul]
-    abel
 
 theorem false_of_conj_pow_two (h7 : (7 : F) ≠ 0) {x y : GL (Fin 2) F} (hx7 : x ^ 7 = 1)
     (hx1 : x ≠ 1) (hxy : y * x * y⁻¹ = x ^ 2) : False := by
@@ -55,7 +41,7 @@ theorem false_of_conj_pow_two (h7 : (7 : F) ≠ 0) {x y : GL (Fin 2) F} (hx7 : x
     rw [← h, Matrix.trace_mul_cycle, Units.inv_mul, one_mul]
   rw [trace_mul_self_fin_two, hdet] at htr
   have hfac : (X.trace - 2) * (X.trace + 1) = 0 := by linear_combination -htr
-  have hsq := mul_self_fin_two X
+  have hsq := fin_two_mul_self X
   rw [hdet, one_smul] at hsq
   rcases mul_eq_zero.mp hfac with ht | ht
   ·
@@ -70,7 +56,7 @@ theorem false_of_conj_pow_two (h7 : (7 : F) ≠ 0) {x y : GL (Fin 2) F} (hx7 : x
       have := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hx7
       simpa [hX] using this
     have hXN : X = 1 + N := by rw [hN]; abel
-    rw [hXN, one_add_pow_of_mul_self_eq_zero hNN] at hX7
+    rw [hXN, one_add_pow_of_mul_self hNN] at hX7
     have h7N : ((7 : ℕ) : F) • N = 0 := by
       rw [Nat.cast_smul_eq_nsmul]
       exact add_eq_left.mp hX7
@@ -125,13 +111,6 @@ theorem card_GL_two [Finite F] :
   have h2 : q ≤ q ^ 2 := by nlinarith
   zify [h1, h2, hq1.le]
   ring
-
-theorem polarize (A B : Matrix (Fin 2) (Fin 2) F) :
-    A * B + B * A = A.trace • B + B.trace • A +
-      ((A * B).trace - A.trace * B.trace) • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 theorem mul_eq_trace_smul {e g : Matrix (Fin 2) (Fin 2) F} (hee : e * e = e) (htr : e.trace = 1)
     (hc : g * e = e * g) : e * g = (e * g).trace • e := by

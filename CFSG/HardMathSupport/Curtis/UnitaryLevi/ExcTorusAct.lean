@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcTits
 public import CFSG.RankThree.CentralCover.SteinbergBNChevalleySplitTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -13,9 +14,9 @@ variable (τ : Tag) (K : Type) [Field K] [Finite K]
 
 @[expose] noncomputable def torusN : (Fin τ.rank → Kˣ) →* ↥(monomialSub τ K) :=
   MonoidHom.codRestrict
-    ((Subgroup.inclusion (torusGroup_le_adjointGroup (τ := τ) (K := K))).comp
+    ((Subgroup.inclusion (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (τ := τ) (K := K))).comp
       (torusCoordHom τ K)) (monomialSub τ K) (fun t => by
-    have h1 : (Subgroup.inclusion (torusGroup_le_adjointGroup (τ := τ) (K := K))
+    have h1 : (Subgroup.inclusion (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (τ := τ) (K := K))
         (torusCoordHom τ K t)) ∈ torusSub τ K := by
       rw [Subgroup.mem_subgroupOf]
       exact (torusCoordHom τ K t).2
@@ -25,13 +26,6 @@ variable (τ : Tag) (K : Type) [Field K] [Finite K]
 omit [Finite K] in
 theorem monoι_torusN (t : Fin τ.rank → Kˣ) :
     monoι τ K (torusN τ K t) = (torusCoordHom τ K t : ModGL τ K) := rfl
-
-theorem prod_zpow_sum_aux {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (a : G) (c : ι → ℤ) :
-    ∏ j ∈ s, a ^ c j = a ^ ∑ j ∈ s, c j := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, zpow_add, ih]
 
 @[expose] def mact {r : ℕ} (M : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → Kˣ) : Fin r → Kˣ :=
   fun k => ∏ j, t j ^ M k j
@@ -50,7 +44,7 @@ theorem mact_mul {r : ℕ} (M N : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → Kˣ
   simp only [mact, Matrix.mul_apply, ← Finset.prod_zpow, ← zpow_mul]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun l _ => ?_
-  rw [← prod_zpow_sum_aux]
+  rw [← prod_zpow_eq_zpow_finsetSum]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [mul_comm]
 

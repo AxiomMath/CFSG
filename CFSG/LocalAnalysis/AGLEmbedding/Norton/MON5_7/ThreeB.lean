@@ -1,20 +1,9 @@
 module
 
-public import Certificates.Certificate125360
-public import Certificates.Certificate125361
-public import Certificates.Certificate125362
-public import Certificates.Certificate125363
-public import Certificates.Certificate125364
-public import Certificates.Certificate125365
-public import Certificates.Certificate125366
-public import Certificates.Certificate125367
-public import Certificates.Certificate125368
-public import Certificates.Certificate125369
-public import Certificates.Certificate125370
-public import Certificates.Certificate125371
-public import Certificates.Certificate125372
-public import Certificates.Certificate125373
-public import Certificates.Certificate125374
+import Certificates.Kernel.KDenseP.Norton
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.ThreeBInputs
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.WordCheck
+public import CFSG.YGroups.Y443.Native.EdgeNoncomm
 
 public section
 
@@ -43,85 +32,36 @@ theorem tbMat_val (R : List (List ℕ)) (hR : ∀ i j : Fin 12, tbEntry R i j < 
   show (((R.getD i []).getD j 0 : ℕ) : ZMod 3).val = _
   exact ZMod.val_natCast_of_lt h
 
-theorem tbOrder_check :
-    agreeAll tbOrderPairs = true ∧ agreeAll tbWOrderPairs = true ∧
-      (EdgeNoncomm.moveCheck tbW (aV ()) || EdgeNoncomm.moveCheck tbW (bV ()) ||
-        EdgeNoncomm.moveCheck tbW (wV ())) = true := Certificates.certificate125360
-
-theorem tbCentral_check : agreeAll tbCentralPairs = true := Certificates.certificate125361
-
-theorem tbChain_check0 : agreeAll (tbChainPairs [0]) = true :=
-  Certificates.certificate125362
-
-theorem tbChain_check1 : agreeAll (tbChainPairs [1, 10]) = true :=
-  Certificates.certificate125363
-
-theorem tbChain_check2 : agreeAll (tbChainPairs [2, 9]) = true :=
-  Certificates.certificate125364
-
-theorem tbChain_check3 : agreeAll (tbChainPairs [3, 8]) = true :=
-  Certificates.certificate125365
-
-theorem tbChain_check4 : agreeAll (tbChainPairs [4, 7]) = true :=
-  Certificates.certificate125366
-
-theorem tbChain_check5 : agreeAll (tbChainPairs [5, 6]) = true :=
-  Certificates.certificate125367
-
 theorem tbChain_check : ∀ g ∈ ([[0], [1, 10], [2, 9], [3, 8], [4, 7], [5, 6]] : List (List ℕ)),
     agreeAll (tbChainPairs g) = true := by
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact tbChain_check0
-  · exact tbChain_check1
-  · exact tbChain_check2
-  · exact tbChain_check3
-  · exact tbChain_check4
-  · exact tbChain_check5
-
-theorem tbAct1_check0 : agreeAll (tbTreePairs tbB1 tbXTree tbXTreeC [0, 1, 2]) = true :=
-  Certificates.certificate125368
-
-theorem tbAct1_check1 : agreeAll (tbTreePairs tbB1 tbXTree tbXTreeC [3, 4, 5]) = true :=
-  Certificates.certificate125369
-
-theorem tbAct1_check2 : agreeAll (tbTreePairs tbB1 tbXTree tbXTreeC [6, 7, 8]) = true :=
-  Certificates.certificate125370
-
-theorem tbAct1_check3 : agreeAll (tbTreePairs tbB1 tbXTree tbXTreeC [9, 10, 11]) = true :=
-  Certificates.certificate125371
+  · exact CertificateChecks.KernelKDenseP.Norton.c125362
+  · exact CertificateChecks.KernelKDenseP.Norton.c125363
+  · exact CertificateChecks.KernelKDenseP.Norton.c125364
+  · exact CertificateChecks.KernelKDenseP.Norton.c125365
+  · exact CertificateChecks.KernelKDenseP.Norton.c125366
+  · exact CertificateChecks.KernelKDenseP.Norton.c125367
 
 theorem tbAct1_check : ∀ g ∈ ([[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]] : List (List ℕ)),
     agreeAll (tbTreePairs tbB1 tbXTree tbXTreeC g) = true := by
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl
-  · exact tbAct1_check0
-  · exact tbAct1_check1
-  · exact tbAct1_check2
-  · exact tbAct1_check3
-
-theorem tbAct2_check0 : agreeAll (tbTreePairs tbB2 tbYTree tbYTreeC [0, 1, 2, 3]) = true :=
-  Certificates.certificate125372
-
-theorem tbAct2_check1 : agreeAll (tbTreePairs tbB2 tbYTree tbYTreeC [4, 5, 6, 7]) = true :=
-  Certificates.certificate125373
-
-theorem tbAct2_check2 : agreeAll (tbTreePairs tbB2 tbYTree tbYTreeC [8, 9, 10, 11]) = true :=
-  Certificates.certificate125374
+  · exact CertificateChecks.KernelKDenseP.Norton.c125368
+  · exact CertificateChecks.KernelKDenseP.Norton.c125369
+  · exact CertificateChecks.KernelKDenseP.Norton.c125370
+  · exact CertificateChecks.KernelKDenseP.Norton.c125371
 
 theorem tbAct2_check : ∀ g ∈ ([[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]] : List (List ℕ)),
     agreeAll (tbTreePairs tbB2 tbYTree tbYTreeC g) = true := by
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl
-  · exact tbAct2_check0
-  · exact tbAct2_check1
-  · exact tbAct2_check2
-
-theorem tb_gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (wordLin_powL k w)
+  · exact CertificateChecks.KernelKDenseP.Norton.c125372
+  · exact CertificateChecks.KernelKDenseP.Norton.c125373
+  · exact CertificateChecks.KernelKDenseP.Norton.c125374
 
 @[expose] noncomputable def tbq (i : Fin 12) : Gmat := gw (tbQ i)
 
@@ -136,16 +76,16 @@ theorem tb_gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
 @[expose] def tbc₂ (i : Fin 12) : ℕ := tbC2.getD i 0
 
 theorem tbq_pow_three (i : Fin 12) : tbq i ^ 3 = 1 := by
-  have h := agreeAll_sound tbOrder_check.1 (powL 3 (tbQ i), [])
+  have h := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125360.1 (powL 3 (tbQ i), [])
     (List.mem_map.2 ⟨i, List.mem_range.2 i.2, rfl⟩)
-  simpa [tb_gw_powL, gw_nil, tbq] using h
+  simpa [MON11_13.gw_powL, gw_nil, tbq] using h
 
 theorem tbw_pow_three : tbw ^ 3 = 1 := by
-  have h := agreeAll_sound tbOrder_check.2.1 (powL 3 tbW, []) (by simp [tbWOrderPairs])
-  simpa [tb_gw_powL, gw_nil, tbw] using h
+  have h := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125360.2.1 (powL 3 tbW, []) (by simp [tbWOrderPairs])
+  simpa [MON11_13.gw_powL, gw_nil, tbw] using h
 
 theorem tbw_ne_one : tbw ≠ 1 := by
-  have h := tbOrder_check.2.2
+  have h := CertificateChecks.KernelKDenseP.Norton.c125360.2.2
   simp only [Bool.or_eq_true] at h
   rcases h with (h | h) | h
   · exact gw_ne_one_of_moveCheck h
@@ -153,7 +93,7 @@ theorem tbw_ne_one : tbw ≠ 1 := by
   · exact gw_ne_one_of_moveCheck h
 
 theorem tbq_mul_tbw (i : Fin 12) : tbq i * tbw = tbw * tbq i := by
-  have h := agreeAll_sound tbCentral_check (tbW ++ tbQ i, tbQ i ++ tbW)
+  have h := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125361 (tbW ++ tbQ i, tbQ i ++ tbW)
     (List.mem_map.2 ⟨i, List.mem_range.2 i.2, rfl⟩)
   simpa [gw_append, tbq, tbw] using h
 
@@ -177,7 +117,7 @@ theorem tbq_chain_aux {i j : Fin 12} (hij : i < j) :
   have hij' : (i : ℕ) < j := Fin.lt_def.1 hij
   obtain ⟨g, hg, hig⟩ := tbChain_group (i := i) (by have := j.2; omega)
   have h := agreeAll_sound (tbChain_check g hg) _ (tbChain_mem hij' j.2 hig)
-  simpa [gw_append, tb_gw_powL, tbq, tbw, mul_assoc] using h
+  simpa [gw_append, MON11_13.gw_powL, tbq, tbw, mul_assoc] using h
 
 theorem tbq_chain (i j : Fin 12) (hij : i < j) :
     tbq i * tbq j * (tbq i)⁻¹ = tbq j * tbw ^ (tbM i j).val := by
@@ -198,7 +138,7 @@ theorem tbRowWord_gw (R : List (List ℕ)) (i : ℕ) :
   apply List.ext_getElem
   · simp
   · intro n h1 h2
-    simp only [List.getElem_map, List.getElem_range, List.getElem_ofFn, tb_gw_powL, tbq]
+    simp only [List.getElem_map, List.getElem_range, List.getElem_ofFn, MON11_13.gw_powL, tbq]
 
 theorem tbAct_aux (b : List Native.Gen) (R : List (List ℕ)) (c : List ℕ) (gs : List ℕ)
     (hall : agreeAll (tbActPairs b R c gs) = true) {i : ℕ} (hi : i ∈ gs) :
@@ -206,7 +146,7 @@ theorem tbAct_aux (b : List Native.Gen) (R : List (List ℕ)) (c : List ℕ) (gs
       gw b * (List.ofFn fun j : Fin 12 => tbq j ^ tbEntry R i j).prod * tbw ^ c.getD i 0 := by
   have h := agreeAll_sound hall (b ++ tbQ i, powL (c.getD i 0) tbW ++ tbRowWord R i ++ b)
     (List.mem_map.2 ⟨i, hi, rfl⟩)
-  simp only [gw_append, tb_gw_powL, tbRowWord_gw] at h
+  simp only [gw_append, MON11_13.gw_powL, tbRowWord_gw] at h
   rw [show tbw = gw tbW from rfl]
   simpa [mul_assoc] using h
 
@@ -390,7 +330,7 @@ theorem tbTree_aux (b : List Native.Gen) (R : List (List ℕ)) (c : List ℕ) (T
   simp only [tbTreeOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, List.mem_range,
     beq_iff_eq] at hok
   obtain ⟨⟨hL, hE⟩, hZ⟩ := hok
-  simp only [gw_append, tb_gw_powL] at h
+  simp only [gw_append, MON11_13.gw_powL] at h
   have ew : gw tbW = tbw := rfl
   have hw : gw (tbTreeWord (T.getD i [])) =
       (List.ofFn fun j : Fin 12 => tbq j ^ tbEntry R i j).prod * tbw ^ (tbNF (T.getD i [])).2 := by

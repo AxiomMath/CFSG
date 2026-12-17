@@ -149,49 +149,6 @@ private theorem rhoTwo_ker {f : ℕ} (hC : HypothesisC D) (Ψ : G ≃* L2Wreath 
     rw [hΨu]
     exact SemidirectProduct.ext hleft hr
 
-private theorem card_le_two_of_subset {A : Type*} [Group A] [Finite A] {K : Subgroup A} {d : A}
-    (h : ∀ x ∈ K, x = 1 ∨ x = d) : Nat.card K ≤ 2 := by
-  classical
-  by_cases hdK : d ∈ K
-  · have h' : ∀ x : K, x = 1 ∨ x = ⟨d, hdK⟩ := by
-      intro x
-      rcases h x x.2 with h1 | h1
-      · exact Or.inl (Subtype.ext h1)
-      · exact Or.inr (Subtype.ext h1)
-    let f : K → Fin 2 := fun x => if x = 1 then 0 else 1
-    have hf : Function.Injective f := by
-      intro x y hxy
-      by_cases hx : x = 1
-      · have hfx : f x = 0 := by simp [f, hx]
-        have hfy : f y = 0 := by rw [← hxy, hfx]
-        by_cases hy : y = 1
-        · rw [hx, hy]
-        · have h1 : f y = 1 := by simp [f, hy]
-          rw [hfy] at h1
-          exact absurd h1 (by decide)
-      · have hfx : f x = 1 := by simp [f, hx]
-        have hfy : f y = 1 := by rw [← hxy, hfx]
-        by_cases hy : y = 1
-        · have h1 : f y = 0 := by simp [f, hy]
-          rw [hfy] at h1
-          exact absurd h1 (by decide)
-        · rcases h' x with h1 | h1 <;> rcases h' y with h2 | h2
-          · rw [h1, h2]
-          · exact absurd h1 hx
-          · exact absurd h2 hy
-          · rw [h1, h2]
-    calc Nat.card K ≤ Nat.card (Fin 2) := Nat.card_le_card_of_injective f hf
-      _ = 2 := by simp
-  · have hbot : K = ⊥ := by
-      rw [eq_bot_iff]
-      intro x hx
-      rcases h x hx with h1 | h1
-      · rw [h1]
-        exact Subgroup.one_mem _
-      · exact absurd hx (h1 ▸ hdK)
-    rw [hbot, Subgroup.card_bot]
-    omega
-
 private theorem solvableRadical_psl2Model_eq_bot {f : ℕ} (hf : 2 ≤ f) :
     CFSG.solvableRadical (PSL2Model f) = ⊥ := by
   have hB : IsBenderGroup (PSL2Model f) := .isPSL2 f hf (MulEquiv.refl _)
@@ -229,7 +186,7 @@ private theorem card_Halpha_le_of_wreath_two (hC : HypothesisC D) {f : ℕ}
   have hdC : hC.d ∈ Subgroup.centralizer ({hC.d} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl hC.d)
   have hkerC : Nat.card (rhoTwo hC Ψ hΨu).ker ≤ 2 := by
-    refine card_le_two_of_subset (d := (⟨hC.d, hdC⟩ :
+    refine ComponentClassification.CatFactsSp4.card_le_two_of_forall (u := (⟨hC.d, hdC⟩ :
       Subgroup.centralizer ({hC.d} : Set G))) ?_
     intro x hx
     have hx1 : (Ψ ((x : Subgroup.centralizer ({hC.d} : Set G)) : G)).left 0 = 1 := hx

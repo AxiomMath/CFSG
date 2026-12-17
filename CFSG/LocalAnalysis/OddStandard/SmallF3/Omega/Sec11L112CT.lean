@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L112Cls
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,7 +101,7 @@ theorem cent_ker (hm : Sec11Model t L S z K1 K2 T Alt φ) (hTM : T ≤ secM t S 
 
 theorem conj_t (hm : Sec11Model t L S z K1 K2 T Alt φ) {r : G}
     (hr : ∀ v, r * φ v * r⁻¹ = φ (permVec (Equiv.swap 0 1) v)) : r * t * r⁻¹ = t * z := by
-  rw [hm.t_eq, hr, sec11_permVec_single]
+  rw [hm.t_eq, hr, sec5c_permVec_single]
   simp only [Equiv.swap_apply_left]
   rw [← hm.tz_eq, hm.t_eq]
 

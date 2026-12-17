@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseOneL4
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseOneLieChar
 import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -229,28 +230,10 @@ theorem factorization_card_centralizer_a2 :
 private noncomputable def pointFactor (X : Subgroup G) : ℕ :=
   (Nat.card (Subgroup.centralizer (X : Set G))).factorization t.r
 
-omit [Finite G] in
-private theorem map_conj_centralizer (X : Subgroup G) (n : G) :
-    (Subgroup.centralizer (X : Set G)).map (MulAut.conj n).toMonoidHom =
-      Subgroup.centralizer ((X.map (MulAut.conj n).toMonoidHom : Subgroup G) : Set G) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image (X : Set G) (MulAut.conj n).toMonoidHom
-  · intro y hy
-    rw [Subgroup.mem_centralizer_iff] at hy
-    refine Subgroup.mem_map.mpr ⟨n⁻¹ * y * n, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff]
-      intro x hx
-      have h := hy (n * x * n⁻¹) (Subgroup.mem_map_of_mem _ hx)
-      calc x * (n⁻¹ * y * n) = n⁻¹ * ((n * x * n⁻¹) * y) * n := by group
-        _ = n⁻¹ * (y * (n * x * n⁻¹)) * n := by rw [h]
-        _ = (n⁻¹ * y * n) * x := by group
-    · show n * (n⁻¹ * y * n) * n⁻¹ = y
-      group
-
 private theorem pointFactor_map_conj (X : Subgroup G) (n : G) :
     t.pointFactor (X.map (MulAut.conj n).toMonoidHom) = t.pointFactor X := by
   unfold pointFactor
-  rw [← map_conj_centralizer]
+  rw [← shapeConj_map_centralizer]
   exact congrArg (fun m => m.factorization t.r)
     (Subgroup.card_map_of_injective (K := Subgroup.centralizer (X : Set G))
       (f := (MulAut.conj n).toMonoidHom) (MulAut.conj n).injective)
@@ -269,7 +252,7 @@ private theorem pointFactor_zpowers_a1
     t.pointFactor (Subgroup.zpowers t.a1) = 2 := by
   rw [pointFactor_zpowers]
   have hle : Subgroup.centralizer ({t.a1} : Set G) ≤ c.S.M :=
-    (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers t.a1).trans hN1
+    (ggSix_centralizer_le_normalizer_zpowers t.a1).trans hN1
   rw [← inf_eq_right.mpr hle]
   simpa [Case811L4.a1] using t.factorization_a1
 
@@ -283,7 +266,7 @@ private theorem pointFactor_zpowers_a3
     t.pointFactor (Subgroup.zpowers t.a3) = 3 := by
   rw [pointFactor_zpowers]
   have hle : Subgroup.centralizer ({t.a3} : Set G) ≤ c.S.M :=
-    (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers t.a3).trans hN3
+    (ggSix_centralizer_le_normalizer_zpowers t.a3).trans hN3
   rw [← inf_eq_right.mpr hle]
   simpa [Case811L4.a3] using t.factorization_a3
 

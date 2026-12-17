@@ -6,21 +6,13 @@ import CFSG.LocalAnalysis.WeakClosure81.SU3RankModel
 import CFSG.LocalAnalysis.WeakClosure81.SU3RankRoots
 import CFSG.LocalAnalysis.WeakClosure81.SU3RankTorusModel
 import CFSG.LocalAnalysis.WeakClosure81.SU3RankEightModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open CFSG.SignalizerFunctorTheorem.Quadratic
-
-private theorem orderOf_two_zmod_nine : orderOf (2 : ZMod (3 ^ 2)) = 6 := by
-  have h : orderOf (2 : ZMod 9) = 6 := by
-    rw [orderOf_eq_iff (by norm_num : 0 < 6)]
-    constructor
-    · decide
-    · intro m hm hm0
-      interval_cases m <;> decide
-  simpa using h
 
 private theorem exists_pow_eq_of_cube_eq_one {F₀ : Type} [Field F₀] [Finite F₀] {a b : F₀ˣ}
     (ha : a ^ 3 = 1) (ha1 : a ≠ 1) (hb : b ^ 3 = 1) : ∃ j : ℕ, a ^ j = b := by

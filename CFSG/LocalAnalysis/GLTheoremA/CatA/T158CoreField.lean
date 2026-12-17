@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158CoreTri
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighDiagField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner mem_innAutDerived_congr
-  inner_le_innAutDerived congr_mem_inner_iff)
+  inner_le_innAutDerived)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
 
 section FieldModel
@@ -31,13 +33,6 @@ theorem t158Core_glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
   · subst hij
     simp [Matrix.scalar_apply]
   · simp [Matrix.scalar_apply, hij]
-
-theorem t158Core_eq_one_of_scalar_eq_one {c : Kˣ} (h : GeneralLinearGroup.scalar (Fin 3) c = 1) :
-    c = 1 := by
-  have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp only [GeneralLinearGroup.coe_scalar, Units.val_one, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h1
-  exact Units.ext h1
 
 theorem t158Core_subfield_restrict (h : UnitaryFieldData 2 9 K) {σ : K ≃+* K} (hσ : orderOf σ = 3)
     {γ : MulAut (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))} (hγ3 : γ ^ 3 = 1)
@@ -117,7 +112,7 @@ theorem t158Core_subfield_restrict (h : UnitaryFieldData 2 9 K) {σ : K ≃+* K}
             GeneralLinearGroup.scalar (Fin 3) (Units.map σ.toMonoidHom (Units.map σ.toMonoidHom c))) := by
             group
         _ = 1 := by rw [h3, inv_mul_cancel]
-    exact t158Core_eq_one_of_scalar_eq_one h4
+    exact eq_one_of_scalar_eq_one h4
   have hKq : Nat.card K = (2 ^ 9) ^ 2 := by rw [h.card]; norm_num
   have hcq : ((c⁻¹ : Kˣ) : K) ^ (2 ^ 9 + 1) = 1 := by
     have h1 : (c : K) ^ (2 ^ 9 + 1) = 1 := by
@@ -210,10 +205,6 @@ theorem t158Core_subfield_restrict (h : UnitaryFieldData 2 9 K) {σ : K ≃+* K}
     (by norm_num) ⟨_, rfl⟩ hx₀3, hact⟩
 
 end FieldModel
-
-theorem t158Core_congr_apply_apply {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) (g : G) :
-    MulAut.congr e α (e g) = e (α g) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
 
 theorem t158Core_eq_commutator_of_glaPComponent {G : Type} [Group G] [Finite G] {X T : Subgroup G}
     (hT : GLAPComponent 3 X T) (hs : IsSimpleGroup ↥(⁅X, X⁆ : Subgroup G)) (hne : T ≠ ⊥) :
@@ -321,7 +312,7 @@ theorem t158FieldCoreU_holds : T158Inn.T158FieldCoreU := by
   have hCC : ⁅fixSubgroup fσ, fixSubgroup fσ⁆ = j.range :=
     le_antisymm hCJ (hJperf ▸ Subgroup.commutator_mono hJC hJC)
   have hfixΦ : (fixSubgroup β).map (Φ : PSimple 3 S →* _) = fixSubgroup fσ := by
-    rw [← hΦβ, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [← hΦβ, MovingAround.Inputs256k.fixSubgroup_congr_k]
   have hCCmap : (⁅fixSubgroup β, fixSubgroup β⁆ : Subgroup (PSimple 3 S)).map (Φ : PSimple 3 S →* _) =
       j.range := by
     rw [Subgroup.map_commutator, hfixΦ, hCC]
@@ -377,7 +368,7 @@ theorem t158FieldCoreU_holds : T158Inn.T158FieldCoreU := by
     apply hjinj
     rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
       hεj, CFSG.GroupActions.subgroupStabRestrict_apply, ← hact', hεj]
-    exact (t158Core_congr_apply_apply Φ x t).symm
+    exact (congr_apply_mk Φ x t).symm
   have hmem : CFSG.GroupActions.subgroupStabRestrict (chevTransfer 3 S L₁) ⟨x, hstab⟩ ∈
       innAutDerived ↥(chevTransfer 3 S L₁) := by
     rw [← mem_innAutDerived_congr ε, hres]

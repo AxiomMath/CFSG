@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.F918C1
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Background.B4L3Fin
 public import CFSG.Quasithin.EmptyFaithful.S153D26
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -68,7 +70,7 @@ theorem starHom_vecOf (h : HypF91 T V L V₁ Vp H) (x : ↥H) {a : G} (ha : a �
   apply Subtype.ext
   show ((conjAct (tildeOf V₁ (conjClosure Vp H)) (S1549C.tildeHom h x) (vecOf h a ha) :
     ↥(tildeOf V₁ (conjClosure Vp H))) : SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁) = _
-  rw [conjAct_apply_coe']
+  rw [AutOn.coe_conjAct_apply]
   have hx : (((S1549C.tildeHom h x : ↥(Subgroup.normalizer (tildeOf V₁ (conjClosure Vp H) :
       Set (SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁)))) :
       SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁)) =
@@ -160,7 +162,7 @@ theorem pCoreOf_starOfSub_H (h : HypF91 T V L V₁ Vp H) : pCoreOf 2 (starOfSub 
     simpa [pow_add, pow_mul] using h3
   have hle : R'.map H.subtype ≤ pCoreOf 2 H := by
     refine le_pCoreOf 2 (Subgroup.map_subtype_le _) ?_ (hp.map _)
-    rw [map_subtype_subgroupOf']
+    rw [map_subtype_subgroupOf_eq]
     exact hnorm
   refine eq_bot_iff.mpr (fun r hr => ?_)
   obtain ⟨x, hx⟩ := hRle hr
@@ -485,7 +487,7 @@ theorem starOfSub_le_ffJ (cx : Ctx49 G T Mc M V₁ V₂ t) {H : Subgroup G} (hb 
     rwa [starOf_eq_starOfSub cx hb le_rfl] at this
   refine conjClosure_le ?_ h1
   intro g hg b hb'
-  have hbJ : b ∈ ffJ (V := UTil T M V₁ H) (starOfSub h H) := B6.le_ffJ hoff hb'
+  have hbJ : b ∈ ffJ (V := UTil T M V₁ H) (starOfSub h H) := B19.le_ffJ hoff hb'
   exact (Subgroup.mem_normalizer_iff.mp
     (B6.le_normalizer_ffJ (V := UTil T M V₁ H) (starOfSub h H) hg) b).mp hbJ
 

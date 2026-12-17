@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSubspaceCount
 import CFSG.Timmesfeld.Transvection.AssembleModelSU
 import CFSG.Timmesfeld.Transvection.ModelSUGeometry
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherOrthogonality
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_eq_map_of_mem (hm : 2 ≤ m) {Δ : Set (Subgroup K)}
       IsUTransGroup σ v T ∧ U = T.map Φ := by
   obtain ⟨x, rfl⟩ := (hΔ U).1 hU
   set e : Fin m → F := Pi.single (lowIdx (⟨m / 2 - 1, by omega⟩ : Fin (m / 2))) 1
-  exact ⟨suMat σ m x *ᵥ e, _, suMat_mulVec_ne_zero σ x (single_one_ne_zero _),
+  exact ⟨suMat σ m x *ᵥ e, _, suMat_mulVec_ne_zero σ x (ProjectiveGeometry.single_ne_zero _),
     (uForm_mulVec σ x e e).trans (uForm_single_self (lowIdx_ne_rev _ _)),
     (ModelRank.isUTransGroup_rootGroup_unitaryLongRoot hσ hm).conjSub x, rfl⟩
 
@@ -89,7 +90,7 @@ theorem map_mem [CharP F 2] (htr : ∀ a, σ a = a → ∃ c, c + σ c = a) (hm 
     ModelRank.isUTransGroup_rootGroup_unitaryLongRoot hσ hm
   obtain ⟨g, l, hl, hg, -⟩ := ModelRank.exists_suMat_mulVec_eq_smul_of_perp hσ htr one_ne_zero h1
     (j := 0) (w := e) (fun i hi => absurd hi (Nat.not_lt_zero _))
-    (fun i hi => absurd hi (Nat.not_lt_zero _)) (single_one_ne_zero _) hv
+    (fun i hi => absurd hi (Nat.not_lt_zero _)) (ProjectiveGeometry.single_ne_zero _) hv
     (uForm_single_self (lowIdx_ne_rev _ _)) hvv
   have hTg : IsUTransGroup σ v (conjSub (Unitary.rootGroup σ hσ m (unitaryLongRoot m hm)) g) :=
     IsUTransGroup.of_smul hσ hl (by rw [← hg]; exact hR.conjSub g)
@@ -148,33 +149,15 @@ section Form
 
 variable {f : ℕ}
 
-private theorem fieldData (hf : 1 ≤ f) : UnitaryFieldData 2 f (GaloisField 2 (2 * f)) :=
-  ⟨Nat.prime_two, hf, GaloisField.card 2 (2 * f) (by omega)⟩
-
 private theorem gramForm_antidiag_apply (hf : 1 ≤ f) {m : ℕ}
     (x y : Fin m → GaloisField 2 (2 * f)) :
-    gramForm (fieldData hf) (antidiag m) x y =
+    gramForm (GH74.Uniqueness.Bender.unitaryFieldData_gf hf) (antidiag m) x y =
       uForm (unitaryInvolution (GaloisField 2 (2 * f)) 2 f) x y := by
   rw [gramForm_apply, uForm]
   congr 1
 
-private theorem antidiag_mul_antidiag {F : Type*} [Field F] (m : ℕ) :
-    (antidiag m : Matrix (Fin m) (Fin m) F) * antidiag m = 1 := by
-  ext i j
-  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev i)]
-  · by_cases h : i = j
-    · subst h
-      simp [antidiag]
-    · have h' : j ≠ Fin.rev (Fin.rev i) := by
-        rw [Fin.rev_rev]
-        exact Ne.symm h
-      simp [antidiag, Matrix.one_apply_ne h, Ne.symm h]
-  · intro b _ hb
-    simp [antidiag, hb]
-  · simp
-
 private theorem gramForm_antidiag_isSymm (hf : 1 ≤ f) (m : ℕ) :
-    (gramForm (fieldData hf)
+    (gramForm (GH74.Uniqueness.Bender.unitaryFieldData_gf hf)
       (antidiag m : Matrix (Fin m) (Fin m) (GaloisField 2 (2 * f)))).IsSymm := by
   refine gramForm_isSymm _ ?_
   ext i j
@@ -184,10 +167,10 @@ private theorem gramForm_antidiag_isSymm (hf : 1 ≤ f) (m : ℕ) :
   split_ifs <;> simp
 
 private theorem gramForm_antidiag_separatingLeft (hf : 1 ≤ f) (m : ℕ) :
-    (gramForm (fieldData hf)
+    (gramForm (GH74.Uniqueness.Bender.unitaryFieldData_gf hf)
       (antidiag m : Matrix (Fin m) (Fin m) (GaloisField 2 (2 * f)))).SeparatingLeft :=
   gramForm_separatingLeft _ fun h0 => by
-    have h := congrArg det (antidiag_mul_antidiag (F := GaloisField 2 (2 * f)) m)
+    have h := congrArg det (Unitary.antidiag_mul_self (F := GaloisField 2 (2 * f)) m)
     rw [det_mul, h0, zero_mul, det_one] at h
     exact zero_ne_one h
 
@@ -225,7 +208,7 @@ theorem IsSUImage.natCard_mul_eq {K : Type} [Group K] {X : Subgroup K} {Δ : Set
     (fun a ha => exists_add_unitaryInvolution_eq hF ha) hker hm hΔ
     (gramForm_antidiag_apply hf (m := m))
   rw [← Nat.card_congr e]
-  exact card_isoLines_mul (fieldData hf) (gramForm_antidiag_isSymm hf m)
+  exact card_isoLines_mul (GH74.Uniqueness.Bender.unitaryFieldData_gf hf) (gramForm_antidiag_isSymm hf m)
     (gramForm_antidiag_separatingLeft hf m) (Module.finrank_fin_fun _) hm
 
 theorem IsSUImage.natCard_perp_mul_eq {K : Type} [Group K] {X : Subgroup K} {Δ : Set (Subgroup K)}
@@ -237,7 +220,7 @@ theorem IsSUImage.natCard_perp_mul_eq {K : Type} [Group K] {X : Subgroup K} {Δ 
   obtain ⟨Φ, hker, -, hΔ⟩ := hX
   have hF := card_galoisField_two_mul hf
   have hσ := unitaryInvolution_involutive hF
-  set h := fieldData hf
+  set h := GH74.Uniqueness.Bender.unitaryFieldData_gf hf
   set B := gramForm h (antidiag m : Matrix (Fin m) (Fin m) (GaloisField 2 (2 * f)))
   have hBu : ∀ x y, B x y = uForm (unitaryInvolution (GaloisField 2 (2 * f)) 2 f) x y :=
     gramForm_antidiag_apply hf

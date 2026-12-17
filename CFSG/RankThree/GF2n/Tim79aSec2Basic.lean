@@ -21,7 +21,7 @@ theorem tim79a_1_1 [Finite G] {M V Q P : Subgroup G} (hM : IsMaximalTwoLocal M)
     (hQ : Q = inSubgroup (pCore 2) M) (hP : P = Q ⊓ Subgroup.centralizer (V : Set G)) :
     Subgroup.centralizer (P : Set G) = V ∧ inSubgroup frattini P ≤ V := by
   obtain ⟨hVM, hMV, hVc⟩ := hmax.prop
-  have hV2 : IsPGroup 2 V := CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hel
+  have hV2 : IsPGroup 2 V := Quasithin.G92.isPGroup_two_of_elem hel
   have hVne : V ≠ ⊥ := by
     rintro rfl
     simp at h2
@@ -55,7 +55,7 @@ theorem V_ne_bot : V ≠ ⊥ := by
   simp at h4
 
 omit [Finite G] in
-theorem isPGroup_V : IsPGroup 2 V := CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.elemAb
+theorem isPGroup_V : IsPGroup 2 V := Quasithin.G92.isPGroup_two_of_elem hc.elemAb
 
 omit [Finite G] in
 theorem normalizer_eq : Subgroup.normalizer (V : Set G) = M := by
@@ -84,7 +84,7 @@ theorem isPGroup_P : IsPGroup 2 P := by
 omit [Finite G] in
 theorem M_le_normalizer_P : M ≤ Subgroup.normalizer (P : Set G) := fun m hm => by
   rw [hc.hP, hc.hQ]
-  exact mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
+  exact ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
     (mem_normalizer_centralizer (hc.maxAb.prop.2.1 hm))
 
 theorem V_le_H : V ≤ H := hc.V_le_P.trans hc.PleH
@@ -101,5 +101,21 @@ theorem centralizer_P_eq : Subgroup.centralizer (P : Set G) = V := hc.centralize
 theorem frattini_P_le : inSubgroup frattini P ≤ V := hc.centralizer_P_eq_and.2
 
 end MinCex
+
+end CFSG.RankThree.GF2n.Tim79a
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem bigAlpha_P_le_M [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q P H) : P ≤ M := by
+  intro p hp
+  have h : p ∈ inSubgroup (pCore 2) M := by
+    rw [← hc.hQ]
+    exact hc.P_le_Q hp
+  exact (inSubgroup_pCore_two M).2.1 h
 
 end CFSG.RankThree.GF2n.Tim79a

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.S11d.OrthSplitFixed
 import CFSG.RankThree.PartOne.S11d.OrthCaseN
 import CFSG.HardMathSupport.Dickson.Bal207.OrthEightFixed
 import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -327,7 +328,7 @@ theorem exists_perfect_of_twoElement_projOrthDerived (hK : Nat.card K = 4)
   have hyP₀ : (y : V ≃ₗ[K] V) ∈ P₀ := by
     rw [← ht]
     exact blockProduct_mem hx hRep P₀ t fun r => le_iSup P r (htP r)
-  have hP₀perf : ⁅P₀, P₀⁆ = P₀ := Inputs256p.commutator_iSup_eq_self_of_perfect P hPperf
+  have hP₀perf : ⁅P₀, P₀⁆ = P₀ := Quasithin.A3.commutator_iSup_eq_of_perfect P hPperf
   have hP₀M : P₀ ≤ isometryCentralizer Q x :=
     iSup_le fun r => (hPB r).trans (supportedBlock_le_isometryCentralizer _)
   have hP₀O : P₀ ≤ TauCeti.QuadraticMap.orthogonalGroup Q := fun g hg =>
@@ -401,14 +402,14 @@ theorem twoElement_mem_glaLayer_inner_omega_gf4 {G : Type} [Group G] {t : Stated
     ext y
     simp [MulAut.congr_apply, MulAut.conj_apply]
   have hEb : orderOf (E b) = 3 := by
-    rw [← orderOf_injective _ (CFSG.mulAutConj_injective_of_center_eq_bot hZ) (E b), hconj,
+    rw [← orderOf_injective _ (conj_injective_of_center_bot hZ) (E b), hconj,
       MulEquiv.orderOf_eq, hβ]
   have hb3 : b ^ 3 = 1 := by
     have h3 : orderOf b = 3 := by rw [← MulEquiv.orderOf_eq E b, hEb]
     rw [← h3]
     exact pow_orderOf_eq_one b
   have hsc : s ∈ Subgroup.centralizer ({b} : Set G) := by
-    rw [← Inputs256p.fixSubgroup_conj_eq_centralizer_gf4]
+    rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup.mpr hs
   have hEs : E s ∈ Subgroup.centralizer ({E b} : Set (ProjOrthDerived Q)) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hsc ⊢
@@ -418,7 +419,7 @@ theorem twoElement_mem_glaLayer_inner_omega_gf4 {G : Type} [Group G] {t : Stated
     exists_perfect_of_twoElement_projOrthDerived hK hQ hT hEb hEs hEsm
   have hle : P.map E.symm.toMonoidHom ≤
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj b) := by
-    rw [Inputs256p.fixSubgroup_conj_eq_centralizer_gf4]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     rintro _ ⟨z, hz, rfl⟩
     have hzc := hPc hz
     rw [Subgroup.mem_centralizer_singleton_iff] at hzc ⊢

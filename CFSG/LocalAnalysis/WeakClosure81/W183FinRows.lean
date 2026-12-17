@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183FinPairGenSz8
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44Noncyc5
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G2Y
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44G45
+import CFSG.LocalAnalysis.WeakClosure81.W183FinA6Aux2
 
 public section
 
@@ -23,7 +24,7 @@ theorem w183FinBr1Rows
   a5 := finA5_holds
   u34 := finU34_holds
   l32 := finL32_holds
-  a6 := finA6_holds
+  a6 := w183fin_finA6
   sp := finG2Y_holds
   g1 := finG1_holds
   g3 := finG3_holds

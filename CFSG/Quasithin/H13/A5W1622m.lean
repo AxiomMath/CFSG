@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C41PfCorr
 public import CFSG.Quasithin.H13.A5W1622a
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem c134Q_facts (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     exact K₀.mul_mem h1 (K₀.inv_mem hk)
   have hO2 : IsPGroup 2 ↥(pCoreOf 2 G₀) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₀
   have hQK₀ : c134Q G₀ K₀ ≤ pCoreOf 2 K₀ :=
-    le_pCoreOf_of_normalizes hQK hKQ (hO2.to_le hQO)
+    GroupTheory.le_pCoreOf_of_le_normalizer' hQK hKQ (hO2.to_le hQO)
   refine ⟨hQK₀, hQO.trans hOT, hKQ, ?_⟩
   have hnorm : (K₀.subgroupOf G₀).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hK₀N

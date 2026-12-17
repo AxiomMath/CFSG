@@ -11,25 +11,9 @@ public import CFSG.Monster.B.TwoA.Par3.Main
 public import CFSG.Monster.B.TwoA.Par3.MainBase
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHom
 public import CFSG.Monster.Existence.ELevelBasic
-public import CFSG.Monster.Existence.TwoPoint.Fi23ConjBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23MiscBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels0Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels1Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels2Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels3Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels4Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels5Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongADBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongJBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongMBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongPBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4CommBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4ConjBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4CubeBase
 public import CFSG.Monster.Existence.TwoPoint.GammaExclCheckBase
 public import CFSG.Monster.Existence.TwoPoint.ThetaTrace
 public import CFSG.Sporadic.Bridge.Fi23Surj
-public import CFSG.Sporadic.Co1Base
 
 @[expose] public section
 
@@ -38,31 +22,21 @@ namespace CertificateChecks.KernelKDenseP.TwoPoint
 open CFSG.KC CFSG.KC.KDense CFSG.KC.KDenseP CFSG.KC.KDenseP.TwoPoint CFSG.Monster
   CFSG.Monster.AxisCount CFSG.Monster.B.Short CFSG.Monster.Griess
 
-theorem resPN_four (S x p : ℕ) : (resPN 4 S x p : ZMod (2 ^ 4 - 1)) = (resP S x p : ZMod 15) := by
-  unfold resPN resP
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
-  congr 1
-  ring_nf
-
-theorem resN_four (v : Native.DVec) (k : ℕ) : (resN 4 v k : ZMod (2 ^ 4 - 1)) = (res15 v k : ZMod 15) := by
-  unfold resN res15
-  norm_num
-
 theorem repN_four {v : Native.DVec} {s : St} (h : Rep v s) : RepN 4 v s := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
   refine ⟨fun q hq => ?_, fun p hp hq => ?_, h3, fun i hi j hj => ?_, fun p hp hq => ?_, h6,
     fun r hr j hj => ?_, fun p hp hq => ?_, h9⟩
-  · rw [resPN_four, resN_four]
+  · rw [CFSG.KC.KStep.resPN_four', CFSG.KC.KStep.resN_four']
     exact h1 q hq
-  · rw [resPN_four]
+  · rw [CFSG.KC.KStep.resPN_four']
     exact h2 p hp hq
-  · rw [resPN_four, resN_four]
+  · rw [CFSG.KC.KStep.resPN_four', CFSG.KC.KStep.resN_four']
     exact h4 i hi j hj
-  · rw [resPN_four]
+  · rw [CFSG.KC.KStep.resPN_four']
     exact h5 p hp hq
-  · rw [resPN_four, resN_four]
+  · rw [CFSG.KC.KStep.resPN_four', CFSG.KC.KStep.resN_four']
     exact h7 r hr j hj
-  · rw [resPN_four]
+  · rw [CFSG.KC.KStep.resPN_four']
     exact h8 p hp hq
 
 theorem five_dvd : 5 ∣ 2 ^ 4 - 1 := by norm_num

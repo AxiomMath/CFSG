@@ -108,7 +108,7 @@ theorem Ctx23L.cartan_conclusion_of_isL2_four {D : Data G} {Ch : Choice2011 G}
     CFSG.ComponentClassification.CatLeafProof.X10CNE.lieModel_psl_two_five_of_four hK4
   have : IsSimpleGroup (Bar2 K) :=
     uc22p22r_lieModel_isSimple_classical (Or.inl rfl) hK4
-  have hcenter : Subgroup.center (Bar2 K) = ⊥ := uc22p21k_center_eq_bot hK.2.2
+  have hcenter : Subgroup.center (Bar2 K) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hK.2.2
   obtain ⟨e⟩ : Nonempty (BarInf K ≃* Bar2 K) :=
     uc22p21k_barInf_equiv_of_center_bot hK.2.2 hcenter
   have h5' : CFSG.Blueprint.LieModel (BarInf K) .PSL 2 5 1 :=

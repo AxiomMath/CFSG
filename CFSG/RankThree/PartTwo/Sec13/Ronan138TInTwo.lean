@@ -68,6 +68,7 @@ import Certificates.Certificate43
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -286,7 +287,7 @@ theorem typeTwo_frame {G : Type} [Group G] [Finite G] {A L E F : Subgroup G} {c 
   have hĪq : IsQuasisimple (Sec8.imageModTheta L I) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eĪ.symm
       (Sec11.KS11LieProof.isQuasisimple_slPi_two hK hq hq2)
-  have hIL : I ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hIL : I ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   let ρ : I →* Sec8.imageModTheta L I :=
     ((QuotientGroup.mk' (aschbacherSolvableCore 3 L)).comp (Subgroup.inclusion hIL)).codRestrict
       _ (fun i => ⟨Subgroup.inclusion hIL i, Subgroup.mem_subgroupOf.mpr i.2, rfl⟩)
@@ -295,8 +296,8 @@ theorem typeTwo_frame {G : Type} [Group G] [Finite G] {A L E F : Subgroup G} {c 
     refine ⟨⟨l, Subgroup.mem_subgroupOf.mp hl⟩, ?_⟩
     apply Subtype.ext
     rfl
-  obtain ⟨hθs, hθ3⟩ := Sec6.theta_solvable_and_not_dvd L
-  obtain ⟨hks, hk3⟩ := Sec13.ker_facts_of_injective ρ I.subtype I.subtype_injective
+  obtain ⟨hθs, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L
+  obtain ⟨hks, hk3⟩ := ker_facts_of_injective ρ I.subtype I.subtype_injective
     (inSubgroup (aschbacherSolvableCore 3) L) (fun i hi => by
       have h1 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) (Subgroup.inclusion hIL i) = 1 :=
         congrArg Subtype.val hi

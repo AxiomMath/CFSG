@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
 public import CFSG.Quasithin.H13.U3S1349A
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -51,11 +52,11 @@ theorem le_M_of_index_three_F4 (h331 : Stmt3_3_1_F4) (hThm : Thm14_5_3_F4) (h122
       rw [Subgroup.relIndex_eq_one.mpr hY₁O] at h3
       exact absurd h3 (by norm_num)
     · exact h
-  have hT3 : T.relIndex (Y₁ ⊔ T) = 3 := by rw [U3.relIndex_sup_eq hTY₁, hinf]
+  have hT3 : T.relIndex (Y₁ ⊔ T) = 3 := by rw [burnsideF429_relIndex_sup hTY₁, hinf]
   by_cases hN : Y₁ ⊔ T ≤ Subgroup.normalizer (T : Set G)
   · exact (le_sup_left.trans hN).trans (normalizer_T_le_F4 h331 h1332 S)
   · have hsyl : IsSylowTwoOf T (Y₁ ⊔ T) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow le_sup_right
+      isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow le_sup_right
     have hS3 := U3.quot_S3_of_index_three hsyl hT3 hN
     have hMod := stmtL32NModule_of_inputs_F4 h1332 h1334
     obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2_F4 S.hyp (stmt13_3_2_two_of_F4 h1332) hMod h1222

@@ -50,7 +50,7 @@ theorem s16c167_cfg2_rk_noncent [Finite W] {X L : Subgroup (MulAut W)} {J₀ J�
     intro J hJfix
     by_contra h
     refine hJfix fun u hu => ?_
-    rw [mem_fixV_zpowers t u]
+    rw [ASVolI.ChH.mem_fixV_zpowers t u]
     by_contra htu
     exact h ⟨u, hu, htu⟩
   have hmain : 2 ≤ rk ↥(commSub ⊤ (Subgroup.zpowers t)) := by
@@ -117,7 +117,7 @@ theorem s16c167_cfg2_rk_noncent [Finite W] {X L : Subgroup (MulAut W)} {J₀ J�
           rw [eq_bot_iff]
           intro w hw
           obtain ⟨hwJ, hwF⟩ := Subgroup.mem_inf.mp hw
-          have htw : t w = w := (mem_fixV_zpowers t w).mp hwF
+          have htw : t w = w := (ASVolI.ChH.mem_fixV_zpowers t w).mp hwF
           have hwmap : w ∈ J₀.map t.toMonoidHom := ⟨w, hwJ, by simpa using htw⟩
           have hmem : w ∈ J₀ ⊓ J₀.map t.toMonoidHom := ⟨hwJ, hwmap⟩
           rw [hdisj] at hmem
@@ -138,7 +138,7 @@ theorem s16c167_cfg2_rk_noncent [Finite W] {X L : Subgroup (MulAut W)} {J₀ J�
           rw [eq_bot_iff]
           intro w hw
           obtain ⟨hwJ, hwF⟩ := Subgroup.mem_inf.mp hw
-          have htw : t w = w := (mem_fixV_zpowers t w).mp hwF
+          have htw : t w = w := (ASVolI.ChH.mem_fixV_zpowers t w).mp hwF
           have hwmap : w ∈ J₁.map t.toMonoidHom := ⟨w, hwJ, by simpa using htw⟩
           have hmem : w ∈ J₁ ⊓ J₁.map t.toMonoidHom := ⟨hwJ, hwmap⟩
           rw [hdisj] at hmem

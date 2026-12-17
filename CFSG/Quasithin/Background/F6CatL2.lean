@@ -5,6 +5,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Center
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,10 +48,6 @@ theorem alternating_four_center : ∀ σ : Equiv.Perm (Fin 4),
       σ = 1 := by
   decide +kernel
 
-theorem perm_four_center : ∀ σ : Equiv.Perm (Fin 4),
-    (∀ ρ : Equiv.Perm (Fin 4), σ * ρ = ρ * σ) → σ = 1 := by
-  decide +kernel
-
 theorem alternating_four_noncomm : ¬ ∀ σ ρ : Equiv.Perm (Fin 4),
     (Equiv.Perm.sign σ = 1 ∧ Equiv.Perm.sign ρ = 1) → σ * ρ = ρ * σ := by
   decide +kernel
@@ -69,17 +68,6 @@ theorem dihedral_twelve_facts :
 theorem z3_e4_pow_six : ∀ x : Multiplicative (ZMod 3) × (Multiplicative (ZMod 2) ×
     Multiplicative (ZMod 2)), x ^ 6 = 1 := by
   decide +kernel
-
-theorem center_eq_bot_of_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hez : e z ∈ Subgroup.center H := Subgroup.mem_center_iff.mpr fun h => by
-    obtain ⟨g, rfl⟩ := e.surjective h
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz g]
-  rw [hH, Subgroup.mem_bot] at hez
-  rw [Subgroup.mem_bot]
-  exact e.injective (hez.trans (map_one e).symm)
 
 theorem center_alternating_four : Subgroup.center ↥(alternatingGroup (Fin 4)) = ⊥ := by
   rw [eq_bot_iff]
@@ -131,8 +119,8 @@ theorem dihedral_of_dickson (hD : DicksonPSL2) {p f : ℕ} [hp : Fact p.Prime] (
       (Nat.prime_two.dvd_of_dvd_pow h2)).symm
   · exact absurd hc hcyc
   · exact h3
-  · exact absurd (center_eq_bot_of_mulEquiv' e center_alternating_four) hZ
-  · exact absurd (center_eq_bot_of_mulEquiv' e center_perm_four) hZ
+  · exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e center_alternating_four) hZ
+  · exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e center_perm_four) hZ
   · exfalso
     have h60 : Nat.card ↥H = 60 := by
       rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
@@ -147,9 +135,9 @@ theorem dihedral_of_dickson (hD : DicksonPSL2) {p f : ℕ} [hp : Fact p.Prime] (
     subst hPbot
     exact hcyc (isCyclic_of_surjective (QuotientGroup.quotientBot.toMonoidHom)
       QuotientGroup.quotientBot.surjective)
-  · exact absurd (center_eq_bot_of_mulEquiv' e
+  · exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.GorensteinWalter.psl2_center_eq_bot (GaloisField p m))) hZ
-  · exact absurd (center_eq_bot_of_mulEquiv' e
+  · exact absurd (GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.GorensteinWalter.pgl2_center_eq_bot (GaloisField p m))) hZ
 
 theorem eq_of_mulEquiv_dihedral {z n : ℕ} (e : DihedralGroup z ≃* DihedralGroup n) :
@@ -183,7 +171,7 @@ theorem dvd_of_dihedral_le (hD : DicksonPSL2) {p f : ℕ} [hp : Fact p.Prime] (h
     exact hnc (IsCyclic.isMulCommutative.is_comm.comm _ _)
   have hZ : Subgroup.center ↥H ≠ ⊥ := by
     intro hbot
-    have := center_eq_bot_of_mulEquiv' φ.symm hbot
+    have := GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm hbot
     have hmem : r6 ∈ Subgroup.center (DihedralGroup n) :=
       Subgroup.mem_center_iff.mpr fun x => (hr6 x).symm
     rw [this, Subgroup.mem_bot] at hmem
@@ -242,7 +230,7 @@ theorem l2DicksonFacts_of_dickson (hD : DicksonPSL2) : L2DicksonFacts := by
       simp at h6
     have hZ : Subgroup.center ↥H' ≠ ⊥ := by
       intro hbot
-      have hc := center_eq_bot_of_mulEquiv' φ'.symm hbot
+      have hc := GorensteinWalter.center_eq_bot_of_mulEquiv φ'.symm hbot
       have htop : Subgroup.center (Multiplicative (ZMod 3) × (Multiplicative (ZMod 2) ×
           Multiplicative (ZMod 2))) = ⊤ := Subgroup.center_eq_top
       rw [htop] at hc

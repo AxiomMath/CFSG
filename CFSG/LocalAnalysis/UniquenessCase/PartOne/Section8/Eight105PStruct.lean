@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInne
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.FrattiniSylow
 import CFSG.RankThree.PartTwo.Sec21.FF84S4PreD0
 import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -231,13 +233,6 @@ theorem not_dvd_card_relPPrimeCore {D : Data G} {L P B B' D₀ H N : Subgroup G}
   · rw [c.card_D₀] at h
     exact (c.prime.odd_of_ne_two hp2).not_two_dvd_nat h
 
-
-private theorem derInf8_map_conj (X : Subgroup G) (g : G) :
-    F08.DerInf8 (X.map (MulAut.conj g).toMonoidHom) =
-      (F08.DerInf8 X).map (MulAut.conj g).toMonoidHom := by
-  have h := CFSG.SignalizerFunctorTheorem.Nonsolvable.map_perfectResidual_map
-    (MulAut.conj g).toMonoidHom X
-  simpa only [F08.DerInf8, CFSG.perfectResidual] using h.symm
 
 private theorem KOf8103_map_conj {L Z : Subgroup G} {w : G}
     (hw : w ∈ normalizer (L : Set G)) :

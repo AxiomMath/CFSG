@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.TwoSubgroup
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_6
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,17 +20,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inputFT : InputFeitThompson := fun _ _ _ h => CFSG.FeitThompson.isSolvable_of_odd_natCard _ h
-
-theorem barX_comm_of_ne {X A C : Subgroup G} (hA : GLAPComponent 3 X A) (hC : GLAPComponent 3 X C)
-    (hne : A ≠ C) : ∀ u ∈ barX 3 X A, ∀ v ∈ barX 3 X C, u * v = v * u := by
-  intro u hu v hv
-  have hb : barX 3 X A ≠ barX 3 X C := fun h => hne (glaPComponent_unique hA hC h)
-  have hcomm : ⁅barX 3 X A, barX 3 X C⁆ = ⊥ :=
-    CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hA.2.2.1 hC.2.2.1 hb
-  have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
-  exact (Subgroup.mem_centralizer_iff.1 (hcen hu) v hv).symm
 
 theorem barCenterX_eq_bot (iL3 : InputL3U3Facts) {X K : Subgroup G} (hK : GLAPComponent 3 X K)
     (ht : IsLThreeEps (barOf 3 K)) : barCenterX 3 X K = ⊥ := by
@@ -61,13 +54,13 @@ theorem exists_elem_nine {Q : Type*} [Group Q] {R : Subgroup Q} (h : IsThreeOneP
     exact (Commute.zpow_right (show Commute z r from hz'.2 r hr) k).eq
   have hN : Subgroup.zpowers r ≤ Subgroup.normalizer (Zc R : Set Q) :=
     hcent.trans (Subgroup.centralizer_le_normalizer _)
-  have hsup := card_sup_mul_card_inf hN
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hI, Subgroup.card_bot, hZc, cr] at hsup
   have hZel : IsElemAbelian 3 (Zc R) := by
     refine ⟨isMulCommutative_iff.2 fun a b => Subtype.ext ?_, fun z hz => hexp z (Zc_le R hz)⟩
     exact (mem_Zc.1 a.2).2 b (Zc_le R b.2)
   refine ⟨Zc R ⊔ Subgroup.zpowers r, sup_le (Zc_le R) (Subgroup.zpowers_le.2 hr),
-    isElemAbelian_sup_of_commute hZel (isElemAbelian_zpowers hr3) ?_, by omega, le_sup_left⟩
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hZel (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hr3) ?_, by omega, le_sup_left⟩
   intro z hz
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
@@ -81,7 +74,7 @@ theorem not_normalizer_conj {B K : Subgroup G} (hB : IsElemAbelian 3 B) {c : G} 
   intro g hg
   have h1 := mem_normalizer_iff_gLBConj_eq.1 (h hg)
   rw [mem_normalizer_iff_gLBConj_eq]
-  have hcg : g * c = c * g := ea_comm hB hg hc
+  have hcg : g * c = c * g := LocalAnalysis.RankThreeUC.S15.tiPair_comm hB hg hc
   have e1 : GLBConj c (GLBConj g K) = GLBConj g (GLBConj c K) := by
     rw [gLBConj_gLBConj, gLBConj_gLBConj, hcg]
   have h2 : GLBConj c (GLBConj g K) = GLBConj c K := by rw [e1, h1]
@@ -90,17 +83,6 @@ theorem not_normalizer_conj {B K : Subgroup G} (hB : IsElemAbelian 3 B) {c : G} 
 
 theorem barX_mono_le {X A C : Subgroup G} (h : A ≤ C) : barX 3 X A ≤ barX 3 X C :=
   Subgroup.map_mono fun _z hz => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hz))
-
-omit [Finite G] in
-theorem commutes_sup2 {Q : Type*} [Group Q] {A C : Subgroup Q} {ζ : Q}
-    (hA : ∀ u ∈ A, ζ * u = u * ζ) (hC : ∀ u ∈ C, ζ * u = u * ζ) :
-    ∀ u ∈ A ⊔ C, ζ * u = u * ζ := by
-  have : A ⊔ C ≤ Subgroup.centralizer ({ζ} : Set Q) := by
-    refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff]; exact (hA u hu).symm
-    · rw [Subgroup.mem_centralizer_singleton_iff]; exact (hC u hu).symm
-  intro u hu
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (this hu)).symm
 
 theorem not_mem_A_x (iL3 : InputL3U3Facts) (iK : InputKType) (h515 : Lemma515) {m : ℕ}
     {B : Subgroup G} {b : G} {L A : Subgroup G} (e : Env m B b L A) {x y : G}
@@ -114,7 +96,7 @@ theorem not_mem_A_x (iL3 : InputL3U3Facts) (iK : InputKType) (h515 : Lemma515) {
   set X := Subgroup.centralizer ({x} : Set G) with hX
   have hxB : x ∈ B := e.X.AB hxA
   have hBX : B ≤ X := fun c hc => by
-    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.X.Bel hc hxB
+    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hc hxB
   set Kx := kOf L A x with hKxdef
   have hKx : GLAPComponent 3 X Kx := Ka_comp iL3 e.X hxA hx1
   have hKxB : B ≤ Subgroup.normalizer (Kx : Set G) := Ka_B h515 e hxA hx1
@@ -148,20 +130,20 @@ theorem not_mem_A_x (iL3 : InputL3U3Facts) (iK : InputKType) (h515 : Lemma515) {
   have hcinf : Nat.card ↥(E₁ ⊓ E₂) ≤ 3 :=
     (Subgroup.card_le_of_le hinfZ).trans hR.heis.card_Zc.le
   have hE₀el : IsElemAbelian 3 (E₁ ⊔ E₂) :=
-    isElemAbelian_sup_of_commute hE₁el hE₂el (fun a ha =>
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hE₁el hE₂el (fun a ha =>
       Subgroup.mem_centralizer_iff.2 fun h hh => (hcomm12 a ha h hh).symm)
   have hE₀card : 27 ≤ Nat.card ↥(E₁ ⊔ E₂) := by
     have hN : E₂ ≤ Subgroup.normalizer (E₁ : Set G) := by
       refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
       intro h hh
       exact Subgroup.mem_centralizer_iff.2 fun a ha => hcomm12 a ha h hh
-    have h := card_sup_mul_card_inf hN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hE₁c, hE₂c] at h
     have h1 : Nat.card ↥(E₁ ⊔ E₂) * Nat.card ↥(E₁ ⊓ E₂) ≤ Nat.card ↥(E₁ ⊔ E₂) * 3 :=
       Nat.mul_le_mul_left _ hcinf
     omega
   have hFel : IsElemAbelian 3 (B ⊓ L) :=
-    ⟨isMulCommutative_iff.2 fun a b => Subtype.ext (ea_comm e.X.Bel a.2.1 b.2.1),
+    ⟨isMulCommutative_iff.2 fun a b => Subtype.ext (LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel a.2.1 b.2.1),
       fun z hz => e.X.Bel.2 z hz.1⟩
   have hFp : IsPGroup 3 ↥(B ⊓ L) := isPGroup_of_isElemAbelian hFel
   have hFX : B ⊓ L ≤ X := hFKx.trans hKx.1
@@ -173,9 +155,9 @@ theorem not_mem_A_x (iL3 : InputL3U3Facts) (iK : InputKType) (h515 : Lemma515) {
       ∀ u ∈ barX 3 X P, ∀ v ∈ barX 3 X (E₁ ⊔ E₂), u * v = v * u := by
     intro P hP hPK hPK2 u hu v hv
     rw [barX_sup hE₁X hE₂X] at hv
-    refine commutes_sup2 (A := barX 3 X E₁) (C := barX 3 X E₂) (ζ := u) ?_ ?_ v hv
-    · intro w hw; exact barX_comm_of_ne hP hK hPK u hu w (barX_mono_le hE₁K hw)
-    · intro w hw; exact barX_comm_of_ne hP hK2 hPK2 u hu w (barX_mono_le hE₂K hw)
+    refine commutes_sup (A := barX 3 X E₁) (B := barX 3 X E₂) (x := u) ?_ ?_ v hv
+    · intro w hw; exact Lemma210Ns.k2_comm_of_ne hP hK hPK u hu w (barX_mono_le hE₁K hw)
+    · intro w hw; exact Lemma210Ns.k2_comm_of_ne hP hK2 hPK2 u hu w (barX_mono_le hE₂K hw)
   set Fb := barX 3 X (B ⊓ L) with hFb
   set E0b := barX 3 X (E₁ ⊔ E₂) with hE0b
   have hFb_el : IsElemAbelian 3 Fb := isElemAbelian_barX hFel
@@ -193,13 +175,13 @@ theorem not_mem_A_x (iL3 : InputL3U3Facts) (iK : InputKType) (h515 : Lemma515) {
     exact Subgroup.mem_bot.2 hmem
   set E' := Fb ⊔ E0b with hE'
   have hE'el : IsElemAbelian 3 E' :=
-    isElemAbelian_sup_of_commute hFb_el hE0b_el (fun a ha =>
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hFb_el hE0b_el (fun a ha =>
       Subgroup.mem_centralizer_iff.2 fun h hh => (hcomm_FE a ha h hh).symm)
   have hNE : E0b ≤ Subgroup.normalizer (Fb : Set _) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     intro h hh
     exact Subgroup.mem_centralizer_iff.2 fun a ha => hcomm_FE a ha h hh
-  have hcard := card_sup_mul_card_inf hNE
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hNE
   rw [hinfbot, Subgroup.card_bot, mul_one] at hcard
   have hcFb : Nat.card Fb = 9 :=
     (card_barX_of_isPGroup Nat.prime_three hFX hFp).trans e.X.Fc
@@ -228,10 +210,10 @@ theorem not_mem_A_x (iL3 : InputL3U3Facts) (iK : InputKType) (h515 : Lemma515) {
         QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) s0 =
         QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) s0 *
           QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨k, hkX⟩ := by
-      refine commutes_sup2 (A := Fb) (C := E0b) (ζ := QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨k, hkX⟩)
+      refine commutes_sup (A := Fb) (B := E0b) (x := QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨k, hkX⟩)
         ?_ ?_ _ hmemE
       · intro w hw
-        exact barX_comm_of_ne hK3 hKx hKx3'.symm _ hku w (barX_mono_le hFKx hw)
+        exact Lemma210Ns.k2_comm_of_ne hK3 hKx hKx3'.symm _ hku w (barX_mono_le hFKx hw)
       · intro w hw
         exact key _ hK3 hne2.symm hne3.symm _ hku w hw
     have hone : QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) (⟨k, hkX⟩ * s0 * ⟨k, hkX⟩⁻¹ * s0⁻¹) = 1 := by

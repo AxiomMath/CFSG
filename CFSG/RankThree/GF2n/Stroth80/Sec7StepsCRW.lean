@@ -118,7 +118,7 @@ theorem sec7CRW_of_centre (h310chi : Stroth310ChiStatement) (hA : Sec7AExistsSta
   have hKN : ∀ y ∈ K, y ∈ hc.CN t := fun y hy =>
     Ctx.mem_CN.mpr ⟨(mem_centW.mp hy).1, fun v hv => (mem_centW.mp hy).2 v (hVW hv)⟩
   have hBV : B ≤ Vt M (LB M Q B) B Z t := by
-    have := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) (m := 1)
+    have := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) (m := 1)
       M.one_mem (by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at this
   have hNL : ∀ k ∈ hc.CN t, ∀ l ∈ LB M Q B, k * l * k⁻¹ ∈ LB M Q B := by

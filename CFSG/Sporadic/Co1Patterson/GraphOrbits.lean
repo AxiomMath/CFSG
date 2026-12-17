@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.NativeSetting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,14 +94,10 @@ theorem aNC_mul_smul {k : NativeSporadic.Co1}
     aNC * (k • v).1 = k * (aNC * v.1) * k⁻¹ :=
   aNC_mul_conj hk v.1
 
-theorem orderOf_conj_eq {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) x
-  rwa [MulAut.conj_apply] at this
-
 theorem ordA_smul {k : NativeSporadic.Co1} (hk : k ∈ centralizer ({aNC} : Set NativeSporadic.Co1))
     (v : Vt) : ordA (k • v) = ordA v := by
   unfold ordA
-  rw [aNC_mul_smul hk, orderOf_conj_eq]
+  rw [aNC_mul_smul hk, Monster.GMS.orderOf_conj_aux]
 
 theorem conj_mem_twoAQNC
     {k q : NativeSporadic.Co1}

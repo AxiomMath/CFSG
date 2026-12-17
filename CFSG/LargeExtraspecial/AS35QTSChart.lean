@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35QTSEnc
 public import CFSG.LargeExtraspecial.AS35QTSCheck
 public import CFSG.LargeExtraspecial.AS35EFiveOne
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Certificates.Kernel.AS35QTS.CountSound
 
 public section
 
@@ -49,13 +50,6 @@ theorem mm_I3_right (B : M3) : mm B I3 = B := by
   obtain ⟨⟨a, b, c⟩, ⟨d, e, f⟩, ⟨g, h, i⟩⟩ := B
   simp [mm, rowMul, dot, col0, col1, col2, I3]
 
-theorem conj_ne_one {x : G} (hxz : IsConj S.z x) : x ≠ 1 := by
-  obtain ⟨g, rfl⟩ := isConj_iff.mp hxz
-  intro h
-  apply S.z_ne_one
-  calc S.z = g⁻¹ * (g * S.z * g⁻¹) * g := by group
-    _ = 1 := by rw [h]; group
-
 namespace Chart
 
 variable {S} (T : Chart S)
@@ -67,13 +61,13 @@ theorem th_comm {x y : G} (hx : x ∈ S.M) (hy : y ∈ S.M) :
 
 section
 
-theorem e0_mem : e0 ∈ codes := mem_codes.mpr qts_small.1
+theorem e0_mem : e0 ∈ codes := mem_codes.mpr KC.AS35QTS.small_spec.1
 
-theorem tau0_mem : tau0 ∈ codes := mem_codes.mpr qts_small.1
+theorem tau0_mem : tau0 ∈ codes := mem_codes.mpr KC.AS35QTS.small_spec.1
 
 theorem th_one : T.th 1 = e0 := by
   obtain ⟨x, hx, hxe⟩ := T.th_surj e0 e0_mem
-  have h1 : T.th (x * x) = T.th x := by rw [T.th_mul x hx x hx, hxe, qts_small.2.1]
+  have h1 : T.th (x * x) = T.th x := by rw [T.th_mul x hx x hx, hxe, KC.AS35QTS.small_spec.2.1]
   have h2 : x * x = x := T.th_injOn _ (S.M.mul_mem hx hx) x hx h1
   have h3 : x = 1 := by
     calc x = x * x * x⁻¹ := by group
@@ -107,7 +101,7 @@ theorem th_z : T.th S.z = tau0 := by
   have hz : S.z ∈ S.M := S.zM.2
   have hg : ∀ g ∈ cgens, mulC (T.th S.z) g = mulC g (T.th S.z) := by
     intro g hg
-    obtain ⟨y, hy, rfl⟩ := T.th_surj g (mem_codes.mpr (qts_small.2.2 g hg))
+    obtain ⟨y, hy, rfl⟩ := T.th_surj g (mem_codes.mpr (KC.AS35QTS.small_spec.2.2 g hg))
     exact (T.th_comm hz hy).mp (S.mem_M_iff.mp hy).symm
   rcases qts_center _ (T.th_mem _ hz) hg with h | h
   · exact absurd ((T.th_eq_e0_iff hz).mp h) S.z_ne_one
@@ -168,7 +162,7 @@ theorem th_mem_sl (hW : ∀ g : G, g * S.z * g⁻¹ ∈ S.QG → g * S.z * g⁻�
     (hx : x ∈ S.M) (hxz : IsConj S.z x) (hne : x ≠ S.z) : T.th x ∈ sl := by
   obtain ⟨g, rfl⟩ := isConj_iff.mp hxz
   have hxx := S.mul_self_of_isConj hxz
-  have hil := T.th_mem_il hx hxx (conj_ne_one S hxz)
+  have hil := T.th_mem_il hx hxx (S14.SME.ne_one_of_isConj S hxz)
   refine mem_sl.mpr ⟨hil, fun hm => hne (T.eq_z_of_m hW hxz hx hm), ?_⟩
   set y := g⁻¹ * S.z * g with hy
   have hyz : IsConj S.z y := isConj_iff.mpr ⟨g⁻¹, by rw [hy, inv_inv]⟩
@@ -183,7 +177,7 @@ theorem th_mem_sl (hW : ∀ g : G, g * S.z * g⁻¹ ∈ S.QG → g * S.z * g⁻�
     apply hne
     calc g * S.z * g⁻¹ = g * y * g⁻¹ := by rw [h]
       _ = S.z := by rw [hy]; group
-  have hyil := T.th_mem_il hyM (S.mul_self_of_isConj hyz) (conj_ne_one S hyz)
+  have hyil := T.th_mem_il hyM (S.mul_self_of_isConj hyz) (S14.SME.ne_one_of_isConj S hyz)
   obtain ⟨q', hq', -, hq2, hqc⟩ :=
     qts_root _ hyil (fun hm => hyne (T.eq_z_of_m hW hyz hyM hm))
   obtain ⟨q, hqM, rfl⟩ := T.th_surj q' hq'

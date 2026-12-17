@@ -39,28 +39,6 @@ theorem isQuasisimple_statedSU (hperf : Group.IsPerfect (StatedSU n q F))
       hsimple hnc,
     center_eq_of_isSimpleGroup_quotient _ (statedScalars_subgroupOf_le_center n q) hsimple hnc⟩
 
-theorem isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : IsQuasisimple G) : IsQuasisimple H :=
-  hG.of_mulEquiv e.symm
-
-theorem map_center_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hy
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hy w]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hx
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro z
-    apply e.injective
-    simp [map_mul, hx (e z)]
-
 section Finite
 
 variable [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
@@ -70,9 +48,57 @@ noncomputable def centerQuotientEquivStatedProj (hF : Nat.card F = (p ^ f) ^ 2)
       (StatedScalars (Fin n) F).subgroupOf (StatedSU n (p ^ f) F)) :
     SU (unitaryInvolution F p f) n ⧸ Subgroup.center (SU (unitaryInvolution F p f) n) ≃*
       StatedProj (StatedSU n (p ^ f) F) :=
-  (QuotientGroup.congr _ _ (equivStatedSU hF n) (map_center_mulEquiv _)).trans
+  (QuotientGroup.congr _ _ (equivStatedSU hF n) (ComponentClassification.OuterAutomorphisms.center_map_equiv _)).trans
     (QuotientGroup.quotientMulEquivOfEq hZ)
 
 end Finite
 
 end CFSG.LieType.Universal.Unitary
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcHigh.E8Layer
+
+public theorem openQuasi_of_cfs {G : Type} [Group G] (h : CFSG.IsQuasisimple G) :
+    CFSG.Open.IsQuasisimple G :=
+  ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
+
+end CFSG.LieType.SeitzGeneration.ExcHigh.E8Layer
+
+namespace CFSG.Quasithin.H13.I51
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf (X : Subgroup G) : IsPGroup 2 (pCoreOf 2 X) := by
+  have h := CFSG.pCore_isPGroup (p := 2) (G := ↥X)
+  exact h.map X.subtype
+
+end CFSG.Quasithin.H13.I51
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item189O3Proof
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem normalizer_le_normalizer_inSubgroup_pPrimeCore (p : ℕ) (X : Subgroup G) :
+    Subgroup.normalizer (X : Set G) ≤
+      Subgroup.normalizer (inSubgroup (CFSG.pPrimeCore p) X : Set G) := by
+  have : (CFSG.pPrimeCore p X).Characteristic :=
+    Subgroup.characteristic_iff_map_eq.mpr fun φ => CFSG.pPrimeCore_map_iso p φ
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
+
+end CFSG.RankThree.PartTwo.Sec18.Item189O3Proof
+
+namespace CFSG.RankThree.PartTwo.Late
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_normalizer_inSubgroup_pPrimeCore (p : ℕ) (X : Subgroup G) :
+    X ≤ Subgroup.normalizer (inSubgroup (CFSG.pPrimeCore p) X : Set G) := by
+  have : (CFSG.pPrimeCore p X).Characteristic :=
+    Subgroup.characteristic_iff_map_eq.mpr fun φ => CFSG.pPrimeCore_map_iso p φ
+  exact Subgroup.le_normalizer.trans
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
+
+end CFSG.RankThree.PartTwo.Late

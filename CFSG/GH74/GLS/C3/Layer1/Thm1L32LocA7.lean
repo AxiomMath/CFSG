@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1L32LocBase
 public import CFSG.GH74.GLS.IVK.A7.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndSix
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -88,13 +89,13 @@ theorem a7_fixed_classification {Z : Type} [Group Z] [Finite Z] (L : Subgroup Z)
     exact ⟨eP.trans ((MonoidHom.ofInjective hβ).trans (MulEquiv.subgroupCongr hR))⟩
   · exfalso
     have hcard := IVK.A7.card_centralizer_A7_two_two hct hτ2 hτ1
-    have hsolv : Group.IsSolvable ↥C := isSolvable_of_card_two_pow_mul_three_pow
+    have hsolv : Group.IsSolvable ↥C := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three
       (a := 3) (b := 1) (by rw [show C = _ from rfl, hcard]; norm_num)
     have : Group.IsSolvable ↥P' := Group.isSolvable_of_isSolvable_injective (f := αC) hαCinj
     exact Group.IsPerfect.not_isSolvable ↥P' inferInstance
   · exfalso
     have hcard := IVK.A7.card_centralizer_A7_two_two_two hct hτ2 hτ1
-    have hsolv : Group.IsSolvable ↥C := isSolvable_of_card_two_pow_mul_three_pow
+    have hsolv : Group.IsSolvable ↥C := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three
       (a := 3) (b := 1) (by rw [show C = _ from rfl, hcard]; norm_num)
     have : Group.IsSolvable ↥P' := Group.isSolvable_of_isSolvable_injective (f := αC) hαCinj
     exact Group.IsPerfect.not_isSolvable ↥P' inferInstance

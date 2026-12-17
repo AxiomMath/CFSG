@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
 public import CFSG.Walter.AStar.Subnormal
 public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -171,13 +172,6 @@ section Counting
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem card_finset_le_card {K : Subgroup G} {s : Finset G} (h : ∀ p ∈ s, p ∈ K) :
-    s.card ≤ Nat.card K := by
-  have hinj : Function.Injective (fun p : ↥s => (⟨p.1, h p.1 p.2⟩ : K)) := fun a b hab =>
-    Subtype.ext (Subtype.mk.inj hab)
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_eq_fintype_card, Fintype.card_coe] at this
-
 end Counting
 
 section SL23Facts
@@ -198,10 +192,6 @@ def wordsSL : List (List Bool) :=
     [false, true, false, true, true]]
 
 theorem exists_word_sl23 : ∀ A : SL23, ∃ w ∈ wordsSL, evalSL w = A := by decide +kernel
-
-theorem card_sl23 : Nat.card SL23 = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 theorem closure_cube_sl23 : Subgroup.closure {x : SL23 | x ^ 3 = 1} = ⊤ := by
   have hT : slT ∈ Subgroup.closure {x : SL23 | x ^ 3 = 1} :=
@@ -231,7 +221,7 @@ theorem sl23_facts {P : Type} [Group P] {K : Subgroup P} (hK : IsSL23Mod K)
   obtain ⟨f⟩ := hK
   let e : K ≃* SL23 :=
     ((QuotientGroup.quotientMulEquivOfEq hodd).trans QuotientGroup.quotientBot).symm.trans f
-  refine ⟨by rw [Nat.card_congr e.toEquiv]; exact card_sl23, fun H hH k hk => ?_⟩
+  refine ⟨by rw [Nat.card_congr e.toEquiv]; exact CFSG.sl23_card, fun H hH k hk => ?_⟩
   let H₂ : Subgroup SL23 := (H.comap K.subtype).comap e.symm.toMonoidHom
   have hle : Subgroup.closure {x : SL23 | x ^ 3 = 1} ≤ H₂ := by
     refine (Subgroup.closure_le H₂).2 fun y hy => ?_

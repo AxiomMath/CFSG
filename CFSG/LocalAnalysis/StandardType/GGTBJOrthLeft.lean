@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOrthLeftGlue
 public import CFSG.LocalAnalysis.StandardType.GGTBJOrthLeftD
 public import CFSG.LocalAnalysis.StandardType.GGOrthWeakFrameCenter
 public import CFSG.LocalAnalysis.StandardType.MarkingClassical
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem ggTBJOrthLeft_rowR5O1_with_fixed_centralizer
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ GGTBRowR5O1 p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggO1Row_labelAll_adjoint hp hlab hs.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggO1Row_labelAll_adjoint hp hlab hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r0, m, n, K, _, _, _, b, c, e, hlift, hm, hn, hK,
     hbc, hpq, hIc⟩ := largeEvenRawDatum_exists hraw
@@ -366,7 +367,7 @@ theorem ggTBJOrthLeft_rowR5O2_with_fixed_centralizer
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, -, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ GGTBRowR5O2 p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggO2Row_labelAll_adjoint hs.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggO2Row_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r0, m, n, K, _, _, b, c, e, hlift, hK, hn, hbc,
     hm, hme, hpn, hI⟩ := largeEvenRawDatum_exists hraw

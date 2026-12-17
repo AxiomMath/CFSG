@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH14
 public import CFSG.RankThree.CentralLift.DefiningUnitary
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 

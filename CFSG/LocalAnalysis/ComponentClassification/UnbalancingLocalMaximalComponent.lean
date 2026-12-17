@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrFusionBridge
 public import CFSG.Foundations.GilmanSolomonGrammarChains
 public import CFSG.LocalAnalysis.ComponentInitial.ThreeFactorConfiguration
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,49 +12,6 @@ namespace CFSG.ComponentClassification.UnbalancingLocal
 open Subgroup CFSG.ComponentClassification.UnbalancedGS
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_zpowers_eq_centralizer {b : G} (hb : orderOf b = 2) :
-    normalizer (zpowers b : Set G) = centralizer ({b} : Set G) := by
-  have hbb : b * b = 1 := by rw [← sq, ← hb, pow_orderOf_eq_one]
-  have hb1 : b ≠ 1 := fun h => by rw [h, orderOf_one] at hb; exact absurd hb (by decide)
-  have hzp : ∀ c ∈ zpowers b, c = 1 ∨ c = b := by
-    intro c hc
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-    rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-    · left
-      rw [zpow_mul, zpow_two, hbb, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hbb, one_zpow, one_mul, zpow_one]
-  ext g
-  rw [mem_normalizer_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    have hconj : g * b * g⁻¹ = b := by
-      rcases hzp _ ((hg b).1 (mem_zpowers b)) with h | h
-      · exfalso
-        apply hb1
-        calc b = g⁻¹ * (g * b * g⁻¹) * g := by group
-          _ = 1 := by rw [h]; group
-      · exact h
-    exact mul_inv_eq_iff_eq_mul.mp hconj
-  · intro hg h
-    have hconj : g * b * g⁻¹ = b := by rw [hg, mul_inv_cancel_right]
-    have hgh : ∀ k : ℤ, g * b ^ k * g⁻¹ = b ^ k := fun k => by
-      rw [← conj_zpow, hconj]
-    constructor
-    · intro hh
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
-      rw [hgh]
-      exact zpow_mem (mem_zpowers b) k
-    · intro hh
-      obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hh
-      have : h = b ^ k := by
-        calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-          _ = g⁻¹ * b ^ k * g := by rw [hk]
-          _ = g⁻¹ * (g * b ^ k * g⁻¹) * g := by rw [hgh]
-          _ = b ^ k := by group
-      rw [this]
-      exact zpow_mem (mem_zpowers b) k
 
 theorem isComponentOf_of_pComponent [Finite G] (hB : CFSG.Assembly.ComponentType.LocalBProperty G)
     {b : G} (hb : orderOf b = 2) {L : Subgroup G} (hLb : L ≤ centralizer ({b} : Set G))

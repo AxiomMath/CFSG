@@ -14,6 +14,14 @@ import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Quasithin.Background.BlueprintB2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -61,15 +69,15 @@ theorem map_map_center_subtype {f : G →* G'} {X : Subgroup G}
     (hf : Function.Injective (f.comp X.subtype)) :
     ((center X).map X.subtype).map f = (center (X.map f)).map (X.map f).subtype := by
   ext y
-  rw [mem_map_center_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    obtain ⟨hzX, hzc⟩ := mem_map_center_iff.mp hz
+    obtain ⟨hzX, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
     refine ⟨mem_map_of_mem f hzX, ?_⟩
     rintro _ ⟨l, hl, rfl⟩
     rw [← map_mul, ← map_mul, hzc l hl]
   · rintro ⟨⟨x, hxX, rfl⟩, hcomm⟩
-    refine ⟨x, mem_map_center_iff.mpr ⟨hxX, fun l hl => ?_⟩, rfl⟩
+    refine ⟨x, Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hxX, fun l hl => ?_⟩, rfl⟩
     have h := hcomm (f l) (mem_map_of_mem f hl)
     rw [← map_mul, ← map_mul] at h
     have h' : (f.comp X.subtype) ⟨l * x, X.mul_mem hl hxX⟩ =
@@ -77,38 +85,8 @@ theorem map_map_center_subtype {f : G →* G'} {X : Subgroup G}
     exact congrArg Subtype.val (hf h')
 
 omit [Group G] [Group G'] in
-theorem exists_elementary_card_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (p r : ℕ) (h : ∃ A : Subgroup X, IsElementaryAbelian p A ∧ Nat.card A = p ^ r) :
-    ∃ A : Subgroup Y, IsElementaryAbelian p A ∧ Nat.card A = p ^ r := by
-  obtain ⟨A, hA, hc⟩ := h
-  exact ⟨A.map e.toMonoidHom, Quasithin.BlueprintB2.isElementaryAbelian_map hA e.toMonoidHom,
-    by rw [Subgroup.card_map_of_injective e.injective, hc]⟩
-
-omit [Group G] [Group G'] in
 theorem pRank_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) :
     pRank p X = pRank p Y := CFSG.pRank_congr_of_mulEquiv e p
-
-omit [Group G] [Group G'] in
-theorem mem_elemThompsonFamily_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (p : ℕ) {A : Subgroup X} (hA : A ∈ elemThompsonFamily X p) :
-    A.map e.toMonoidHom ∈ elemThompsonFamily Y p :=
-  ⟨Quasithin.BlueprintB2.isElementaryAbelian_map hA.1 e.toMonoidHom, by
-    rw [Subgroup.card_map_of_injective e.injective, hA.2, pRank_eq_of_mulEquiv e p]⟩
-
-omit [Group G] [Group G'] in
-theorem elemThompson_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) :
-    (elemThompson X p).map e.toMonoidHom = elemThompson Y p := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun A hA => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (mem_elemThompsonFamily_map_mulEquiv e p hA)
-  · refine sSup_le fun B hB => ?_
-    have hB' : B.map e.symm.toMonoidHom ∈ elemThompsonFamily X p :=
-      mem_elemThompsonFamily_map_mulEquiv e.symm p hB
-    intro y hy
-    have : e.symm y ∈ elemThompson X p := le_sSup hB' ⟨y, hy, rfl⟩
-    exact ⟨e.symm y, this, e.apply_symm_apply y⟩
 
 theorem map_map_elemThompson_subtype {f : G →* G'} {X : Subgroup G}
     (hf : Function.Injective (f.comp X.subtype)) (p : ℕ) :
@@ -121,31 +99,6 @@ theorem map_map_elemThompson_subtype {f : G →* G'} {X : Subgroup G}
     ext x
     rfl
   rw [← elemThompson_map_mulEquiv e p, Subgroup.map_map, Subgroup.map_map, hcomp]
-
-omit [Group G'] in
-theorem map_subtype_centralizer (L : Subgroup G) (K : Subgroup L) :
-    (centralizer (K : Set L)).map L.subtype =
-      L ⊓ centralizer ((K.map L.subtype : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨k, hk, rfl⟩
-    exact congrArg Subtype.val (mem_centralizer_iff.mp hy k hk)
-  · intro hx
-    obtain ⟨hxL, hx⟩ := Subgroup.mem_inf.mp hx
-    refine ⟨⟨x, hxL⟩, mem_centralizer_iff.mpr fun k hk => ?_, rfl⟩
-    exact Subtype.ext (mem_centralizer_iff.mp hx _ ⟨k, hk, rfl⟩)
-
-omit [Group G'] in
-theorem map_subtype_normalizer (L : Subgroup G) (K : Subgroup L) :
-    (normalizer (K : Set L)).map L.subtype =
-      L ⊓ normalizer ((K.map L.subtype : Subgroup G) : Set G) := by
-  have hK : (K.map L.subtype).subgroupOf L = K :=
-    comap_map_eq_self_of_injective L.subtype_injective K
-  have h := subgroupOf_normalizer_eq (map_subtype_le K)
-  rw [hK] at h
-  rw [← h, subgroupOf_map_subtype, inf_comm]
 
 omit [Group G'] in
 theorem hyp_subgroup (p : ℕ) (L : Subgroup G) (S' : Subgroup L)
@@ -161,10 +114,10 @@ theorem hyp_subgroup (p : ℕ) (L : Subgroup G) (S' : Subgroup L)
     L.subtype_injective.comp S'.subtype_injective
   constructor
   · apply hasNormalPComplement_of_map_subtype p L
-    rw [map_subtype_centralizer, map_map_center_subtype hinj]
+    rw [map_subtype_centralizer_eq_inf, map_map_center_subtype hinj]
     exact hC
   · apply hasNormalPComplement_of_map_subtype p L
-    rw [map_subtype_normalizer, map_map_elemThompson_subtype hinj]
+    rw [subgroup_normalizer_map, map_map_elemThompson_subtype hinj]
     exact hN
 
 end Transport
@@ -188,7 +141,7 @@ theorem elemThompson_ne_bot {S : Type*} [Group S] [Finite S] [Nontrivial S] (hS 
     exact dvd_pow_self p (by rintro rfl; simp at h1)
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hE : IsElementaryAbelian p (zpowers x) :=
-    Quasithin.BlueprintB2.isElementaryAbelian_iff.mpr
+    PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
       ⟨fun a ha b hb => by
           obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
           obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
@@ -234,8 +187,8 @@ theorem centralizer_center_le {P S : Subgroup G} (hSP : S ≤ P)
       centralizer (((center P).map P.subtype : Subgroup G) : Set G) := by
   apply centralizer_le
   intro z hz
-  obtain ⟨hzP, hzc⟩ := mem_map_center_iff.mp hz
-  exact mem_map_center_iff.mpr ⟨hZS hz, fun l hl => hzc l (hSP hl)⟩
+  obtain ⟨hzP, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
+  exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hZS hz, fun l hl => hzc l (hSP hl)⟩
 
 omit hp in
 theorem hasNormalPComplement_normalizer_map_conj (g : G) (T : Subgroup G) :
@@ -245,22 +198,6 @@ theorem hasNormalPComplement_normalizer_map_conj (g : G) (T : Subgroup G) :
   let e := (normalizer (T : Set G)).equivMapOfInjective (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective
   exact ⟨hasNormalPComplement_of_equiv p e.symm, hasNormalPComplement_of_equiv p e⟩
-
-omit hp in
-theorem lt_inf_normalizer {P S : Subgroup G} [Group.IsNilpotent P] (hSP : S < P) :
-    S < P ⊓ normalizer (S : Set G) := by
-  have hlt : S.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hSP.ne
-    apply le_antisymm hSP.le
-    intro x hx
-    have : (⟨x, hx⟩ : P) ∈ S.subgroupOf P := h ▸ mem_top _
-    exact this
-  have h := Group.normalizerCondition_of_isNilpotent (S.subgroupOf P) hlt
-  rw [← subgroupOf_normalizer_eq hSP.le] at h
-  have h2 := (map_lt_map_iff_of_injective P.subtype_injective).mpr h
-  rwa [subgroupOf_map_subtype, subgroupOf_map_subtype, inf_of_le_left hSP.le, inf_comm] at h2
 
 end Helpers
 
@@ -319,16 +256,6 @@ section QuotientStructure
 open scoped Pointwise
 
 variable {p : ℕ} [hp : Fact p.Prime] {X : Type*} [Group X] [Finite X]
-
-omit hp [Finite X] in
-theorem le_normalizer_of_forall_conj_mem {B K : Subgroup X}
-    (h : ∀ x ∈ B, ∀ k ∈ K, x * k * x⁻¹ ∈ K) : B ≤ normalizer (K : Set X) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨h x hx k, fun hk => ?_⟩
-  have h1 := h x⁻¹ (B.inv_mem hx) _ hk
-  rwa [show x⁻¹ * (x * k * x⁻¹) * x⁻¹⁻¹ = k by group] at h1
 
 theorem card_mul_card_le (Pb : Sylow p X) {H : Subgroup X} (hH : ¬ p ∣ Nat.card H) :
     Nat.card H * Nat.card (Pb : Subgroup X) ≤ Nat.card X := by
@@ -423,7 +350,7 @@ theorem exists_isElementaryAbelian_of_max (Pb : Sylow p X) {H : Subgroup X} [hHn
     exact hdvd.trans ((default : Sylow q H).card_dvd_index.trans (Subgroup.index_dvd_card _))
   set R' : Subgroup X := (R : Subgroup H).map H.subtype with hR'
   have hR'P : (Pb : Subgroup X) ≤ normalizer (R' : Set X) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     rintro x hx _ ⟨r, hr, rfl⟩
     have hxR : (⟨x, hx⟩ : (Pb : Subgroup X)) • (R : Subgroup H) = R := by
       rw [← Sylow.pointwise_smul_def, hR]
@@ -442,7 +369,7 @@ theorem exists_isElementaryAbelian_of_max (Pb : Sylow p X) {H : Subgroup X} [hHn
     exact h
   set E := Quasithin.BlueprintB2.centerTorsion q H with hE
   have hEP : (Pb : Subgroup X) ≤ normalizer (E : Set X) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     intro x _ z hz
     obtain ⟨hzH, hzc, hzq⟩ := Quasithin.BlueprintB2.mem_centerTorsion_iff.mp hz
     refine Quasithin.BlueprintB2.mem_centerTorsion_iff.mpr
@@ -478,7 +405,7 @@ theorem exists_isElementaryAbelian_of_max (Pb : Sylow p X) {H : Subgroup X} [hHn
     exact hq.one_lt.ne hz
   have hEH : E = H := (eq_bot_or_eq_of_le_normalizer Pb hH hmax
     (Quasithin.BlueprintB2.centerTorsion_le q H) hEP).resolve_left hE1
-  refine Quasithin.BlueprintB2.isElementaryAbelian_iff.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+  refine PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
   · have hb' : b ∈ E := hEH ▸ hb
     exact (Quasithin.BlueprintB2.mem_centerTorsion_iff.mp hb').2.1 a ha
   · have ha' : a ∈ E := hEH ▸ ha
@@ -514,7 +441,7 @@ theorem card_eq_prime_of_irreducible {B H : Subgroup X} [hHn : H.Normal]
     exact iSup₂_eq_bot.mpr fun b hb => hall b hb
   set K := (fixedPointSubgroup (zpowers b) H).map H.subtype with hK
   have hKB : B ≤ normalizer (K : Set X) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     rintro x hx _ ⟨y, hy, rfl⟩
     refine ⟨(⟨x, hx⟩ : B) • y, ?_, hsmul _ y⟩
     have hy' := (SolvableHall.mem_fixedPointSubgroup_zpowers_iff b y).mp hy
@@ -652,7 +579,7 @@ theorem exists_bad (M : ThompsonMinimal p G P) : ∃ T : Subgroup G, T ≤ P ∧
   have hQN : ¬ HasNormalPComplement p ↥(normalizer (Q : Set G)) := fun hc => hQnot
     (BenderSuzuki.External.hkt_normalizer_quotient_centralizer_isPGroup_of_hasNormalPComplement
       Q hQ hc)
-  obtain ⟨c, -, hc⟩ := QuasiDihedralFusion.exists_conj_le_sylow ⊤ P le_top Q le_top hQ
+  obtain ⟨c, -, hc⟩ := Asc75.exists_conj_le_sylow ⊤ P le_top Q le_top hQ
   refine ⟨Q.map (MulAut.conj c).toMonoidHom, hc, ?_, ?_⟩
   · rwa [Ne, map_eq_bot_iff_of_injective _ (MulAut.conj c).injective]
   · rwa [hasNormalPComplement_normalizer_map_conj]
@@ -684,7 +611,7 @@ theorem pCore_ne_bot (M : ThompsonMinimal p G P) : pCore p G ≠ ⊥ := by
     have hle := hTp.le_sylow_of_normal S₁
     intro x hx
     exact ⟨⟨x, le_normalizer hx⟩, hle hx, rfl⟩
-  obtain ⟨c, -, hc⟩ := QuasiDihedralFusion.exists_conj_le_sylow ⊤ P le_top S₂ le_top hS₂p
+  obtain ⟨c, -, hc⟩ := Asc75.exists_conj_le_sylow ⊤ P le_top S₂ le_top hS₂p
   have hT' : T.map (MulAut.conj c).toMonoidHom ∈ 𝒯 := by
     refine ⟨(map_mono hTS₂).trans hc, ?_, ?_⟩
     · rwa [Ne, map_eq_bot_iff_of_injective _ (MulAut.conj c).injective]
@@ -722,7 +649,7 @@ theorem pCore_ne_bot (M : ThompsonMinimal p G P) : pCore p G ≠ ⊥ := by
       rw [hS, h, inf_top_eq]
     have hZS : 𝒵[(P : Subgroup G)] ≤ S := by
       intro z hz
-      obtain ⟨hzP, hzc⟩ := mem_map_center_iff.mp hz
+      obtain ⟨hzP, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
       refine Subgroup.mem_inf.mpr ⟨hzP, centralizer_le_normalizer _
         (mem_centralizer_iff.mpr fun t ht => ?_)⟩
       exact hzc t (hTP ht)
@@ -906,7 +833,7 @@ theorem false_of_minimal (hp2 : p ≠ 2) (M : ThompsonMinimal p G P) : False := 
     rw [hA₀, card_map_of_injective (P : Subgroup G).subtype_injective, hAfam.2]
     have h := Quasithin.BlueprintB2.card_le_pow_pRank (R := (P : Subgroup G))
       (Quasithin.BlueprintB2.isElementaryAbelian_subgroupOf (Y := (P : Subgroup G)) hB)
-    rwa [Quasithin.BlueprintB2.card_subgroupOf_eq hBP] at h
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBP] at h
   set B := A₀.map π with hB
   have hBP : B ≤ Pb := by
     rw [hPb]
@@ -929,7 +856,7 @@ theorem false_of_minimal (hp2 : p ≠ 2) (M : ThompsonMinimal p G P) : False := 
     rw [eq_bot_iff, ← hfaith]
     exact le_inf hBP (commutator_eq_bot_iff_le_centralizer.mp h)
   have hHab : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x :=
-    (Quasithin.BlueprintB2.isElementaryAbelian_iff.mp hHea).1
+    (PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hHea).1
   have hcopBH : Nat.Coprime (Nat.card B) (Nat.card H) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hBp
     rw [hk]
@@ -997,7 +924,7 @@ theorem false_of_minimal (hp2 : p ≠ 2) (M : ThompsonMinimal p G P) : False := 
     have hmem : A₀.subgroupOf S ∈ elemThompsonFamily S p := by
       rw [Quasithin.BlueprintB2.mem_elemThompsonFamily_iff]
       refine ⟨Quasithin.BlueprintB2.isElementaryAbelian_subgroupOf hA₀ea, fun B' hB' => ?_⟩
-      rw [Quasithin.BlueprintB2.card_subgroupOf_eq hA₀S]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA₀S]
       have h := hAmax (B'.map S.subtype) ((map_subtype_le _).trans hSP)
         (Quasithin.BlueprintB2.isElementaryAbelian_map hB' _)
       rwa [card_map_of_injective S.subtype_injective] at h
@@ -1015,7 +942,7 @@ theorem false_of_minimal (hp2 : p ≠ 2) (M : ThompsonMinimal p G P) : False := 
     by_contra hLne
     have hZS : 𝒵[(P : Subgroup G)] ≤ S := by
       intro z hz
-      obtain ⟨-, hzc⟩ := mem_map_center_iff.mp hz
+      obtain ⟨-, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
       exact (le_sup_left : Q ≤ S) (hCQ (mem_centralizer_iff.mpr fun y hy => hzc y (hQP hy)))
     have hC' : HasNormalPComplement p
         ↥(L ⊓ centralizer (𝒵[(S₁ : Subgroup L).map L.subtype] : Set G)) := by

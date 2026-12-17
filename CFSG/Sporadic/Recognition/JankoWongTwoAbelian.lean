@@ -52,7 +52,7 @@ theorem eq_of_abelian_of_card_eighty_one {G : Type*} [Group G] {W N N' : Subgrou
   have hfW : Finite W := Nat.finite_of_card_ne_zero (by rw [hW]; norm_num)
   have hN'N : ¬ N' ≤ N := fun h =>
     hne (Subgroup.eq_of_le_of_card_ge h (by rw [hN, hN'])).symm
-  obtain ⟨x, hxN', hxN⟩ := IsConcreteLE.not_le_iff_exists.mp hN'N
+  obtain ⟨x, hxN', hxN⟩ := not_le_iff_exists_mem_notMem.mp hN'N
   have hSW : N ⊔ N' ≤ W := sup_le hNW hN'W
   have hSdvd : Nat.card ↥(N ⊔ N') ∣ 3 ^ 6 := by
     rw [← hW]

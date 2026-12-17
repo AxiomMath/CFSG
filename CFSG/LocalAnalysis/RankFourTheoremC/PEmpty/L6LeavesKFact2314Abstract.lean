@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.ClassicalInvolution.ModelFacts.RootLength
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Statements
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -37,20 +38,6 @@ theorem not_isCyclic_of_inf_eq_bot {G : Type*} [Group G] [Finite G] {p : ℕ} (h
   rcases le_total (Nat.card X) (Nat.card Y) with h | h
   · exact hX (by rw [← inf_eq_left.2 (key X Y hXR hYR h), hXY])
   · exact hY (by rw [← inf_eq_right.2 (key Y X hYR hXR h), hXY])
-
-theorem two_le_pRank_of_not_isCyclic {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {R : Subgroup G} (hR : IsPGroup p R) (hnc : ¬ IsCyclic R) :
-    2 ≤ CFSG.Open.pRank p R := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (IsPGroup p R) := ⟨hR⟩
-  obtain ⟨E, -, hcard, hel⟩ := CFSG.lemma_4_5_a hp2 hnc
-  have hE : CFSG.Open.IsElemAbelian p E :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p E).mp hel
-  have hE' : CFSG.Open.IsElemAbelian p (E.map R.subtype) :=
-    CFSG.SectionRank.isElemAbelian_map hE R.subtype
-  have hcard' : Nat.card (E.map R.subtype) = p ^ 2 := by
-    rw [Subgroup.card_map_of_injective R.subtype_injective, hcard]
-  exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.map_subtype_le E) hE' hcard'
 
 section Abstract
 

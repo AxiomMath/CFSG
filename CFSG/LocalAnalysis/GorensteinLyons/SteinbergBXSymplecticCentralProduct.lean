@@ -5,6 +5,10 @@ public import CFSG.GroupTheory.SteinbergBKFrattiniElementaryKernel
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXPointwiseAutModule
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCBExponentFourLayer
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,14 +56,10 @@ theorem pair_inv {x : P} (hx : x = 1 ∨ x = z) : x⁻¹ = x := by
 theorem zlog_one : zlog z 1 = 0 := by
   rw [zlog, ite_eq_right (Ne.symm H.z_ne_one)]
 
-omit [Group P] H in
-theorem zlog_self : zlog z z = 1 := by
-  rw [zlog, ite_eq_left rfl]
-
 theorem eq_zpow_zlog {x : P} (hx : x = 1 ∨ x = z) : x = z ^ (zlog z x).val := by
   rcases hx with h | h <;> rw [h]
   · rw [H.zlog_one, ZMod.val_zero, pow_zero]
-  · rw [zlog_self]; exact (pow_one z).symm
+  · rw [CFSG.LocalAnalysis.GorensteinLyons.PtwHyp.zlog_self]; exact (pow_one z).symm
 
 theorem zlog_mul {x y : P} (hx : x = 1 ∨ x = z) (hy : y = 1 ∨ y = z) :
     zlog z (x * y) = zlog z x + zlog z y := by
@@ -67,17 +67,17 @@ theorem zlog_mul {x y : P} (hx : x = 1 ∨ x = z) (hy : y = 1 ∨ y = z) :
   · rw [mul_one, H.zlog_one, add_zero]
   · rw [one_mul, H.zlog_one, zero_add]
   · rw [mul_one, H.zlog_one, add_zero]
-  · rw [H.z_mul_z, H.zlog_one, zlog_self]; decide
+  · rw [H.z_mul_z, H.zlog_one, CFSG.LocalAnalysis.GorensteinLyons.PtwHyp.zlog_self]; decide
 
 theorem zlog_eq_zero_iff {x : P} (hx : x = 1 ∨ x = z) : zlog z x = 0 ↔ x = 1 := by
   rcases hx with h | h <;> rw [h]
   · simp [H.zlog_one]
-  · rw [zlog_self]; simp [H.z_ne_one]
+  · rw [CFSG.LocalAnalysis.GorensteinLyons.PtwHyp.zlog_self]; simp [H.z_ne_one]
 
 theorem zlog_eq_one_iff {x : P} (hx : x = 1 ∨ x = z) : zlog z x = 1 ↔ x = z := by
   rcases hx with h | h <;> rw [h]
   · rw [H.zlog_one]; simp [Ne.symm H.z_ne_one]
-  · rw [zlog_self]; simp
+  · rw [CFSG.LocalAnalysis.GorensteinLyons.PtwHyp.zlog_self]; simp
 
 theorem comm_center (a b : P) : ⁅a, b⁆ ∈ center P := by
   rcases H.comm_pair a b with h | h <;> rw [h]
@@ -85,7 +85,7 @@ theorem comm_center (a b : P) : ⁅a, b⁆ ∈ center P := by
   · exact H.mem_center
 
 theorem comm_mul_left (a a' b : P) : ⁅a * a', b⁆ = ⁅a, b⁆ * ⁅a', b⁆ := by
-  rw [commutatorElement_mul_left_of_mem_center (H.comm_center a' b)]
+  rw [GLTheoremA.H301.commutatorElement_mul_left_of_central (H.comm_center a' b)]
   exact (mem_center_iff.mp (H.comm_center a' b) _).symm
 
 theorem comm_mul_right (a b b' : P) : ⁅a, b * b'⁆ = ⁅a, b⁆ * ⁅a, b'⁆ := by
@@ -107,15 +107,11 @@ theorem inv_comm_eq (a b : P) : a⁻¹ * b⁻¹ * a * b = ⁅a, b⁆ := by
     rw [commutatorElement_def, inv_inv, inv_inv]
   rw [this, H.comm_inv_left, H.comm_inv_right]
 
-omit H in
-theorem comm_of_mem_center_right (a : P) {t : P} (ht : t ∈ center P) : ⁅a, t⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp ht a)
-
 theorem comm_mul_center_left (a b : P) {t : P} (ht : t ∈ center P) : ⁅a * t, b⁆ = ⁅a, b⁆ := by
-  rw [H.comm_mul_left, H.comm_symm b t, comm_of_mem_center_right b ht, mul_one]
+  rw [H.comm_mul_left, H.comm_symm b t, ecp_comm_center_right b ht, mul_one]
 
 theorem comm_mul_center_right (a b : P) {t : P} (ht : t ∈ center P) : ⁅a, b * t⁆ = ⁅a, b⁆ := by
-  rw [H.comm_mul_right, comm_of_mem_center_right a ht, mul_one]
+  rw [H.comm_mul_right, ecp_comm_center_right a ht, mul_one]
 
 theorem sq_mul (a b : P) : (a * b) ^ 2 = ⁅b, a⁆ * a ^ 2 * b ^ 2 := by
   have hc := mem_center_iff.mp (H.comm_center b a) a
@@ -166,7 +162,7 @@ theorem isExtraspecialPGroup_two_of_forall {E : Subgroup G} [Finite E] (hE : IsP
       exact h1
     · obtain ⟨x, hx, y, hy, hxy⟩ := hnab
       have hxy' : ⁅x, y⁆ = z := by
-        rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz (hcomm x hx y hy) with h | h
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements hz (hcomm x hx y hy) with h | h
         · exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h) hxy
         · exact h
       rw [zpowers_le]
@@ -374,7 +370,7 @@ theorem exists_commPairHyp [Finite P] [Nontrivial P] (hP : IsPGroup 2 P)
   have huniq : ∀ y ∈ center P, y ^ 2 = 1 → y ∈ zpowers z := fun y hyc hy =>
     mem_zpowers_of_sq_eq_one hcyc hzc hz hyc hy
   refine ⟨z, ⟨hzc, hz, fun a b => ?_, hsq⟩, huniq⟩
-  apply eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz
+  apply ProperTwoGeneratedCore.involution_zpowers_elements hz
   apply huniq _ (hcomm a b)
   rw [← commutatorElement_pow_left_of_mem_center (hcomm a b)]
   exact commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp (hsq a) b).symm
@@ -410,7 +406,7 @@ theorem isCentralFactor_of [Finite P] (hP : IsPGroup 2 P) {z : P} (H : CommPairH
     rw [← relIndex_sup_right, hsup, relIndex_top_right, index_eq_card, hV, inf_comm, hinf,
       Nat.card_zpowers, H.orderOf_eq] at h1
     rw [← h1, pow_add, pow_one, mul_comm]
-  · rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two H.orderOf_eq (hsq e he) with h | h
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_eq (hsq e he) with h | h
     · rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h, one_pow]
     · rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h, ← H.orderOf_eq, pow_orderOf_eq_one]
 
@@ -508,7 +504,7 @@ theorem mem_centerSq_of_four_le [Finite P] (hP : IsPGroup 2 P) (hcyc : IsCyclic 
   have hsq1 : ((c : P) ^ 2) ^ 2 = 1 := by
     simpa only [Subgroup.coe_pow, OneMemClass.coe_one] using congrArg Subtype.val h1
   have hmem := mem_zpowers_of_sq_eq_one hcyc hzc hz (pow_mem c.2 2) hsq1
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
   · exfalso
     have h' : c ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, h, OneMemClass.coe_one])
     rw [h', orderOf_one] at hc2
@@ -782,7 +778,7 @@ theorem exists_central_factor_generators [Finite P] [CFSG.IsElementaryAbelian 2 
   have hzE : z ∈ E := hac ▸ hmemc (hℓE _) (hℓE _)
   set q := quadZero H.commForm bs with hq
   have hpair2 : ∀ {x : P}, x ^ 2 ∈ zpowers z → x ^ 2 = 1 ∨ x ^ 2 = z := fun h =>
-    eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two H.orderOf_eq h
+    ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_eq h
   have hpairmem : ∀ {y : P}, y = 1 ∨ y = z → y ∈ zpowers z := by
     intro y hy
     rcases hy with h | h <;> rw [h]
@@ -905,7 +901,7 @@ theorem symplectic_central_frattini_aux [Finite P] [Nontrivial P] (hP : IsPGroup
   refine ⟨hcyc, z, H.mem_center, H.orderOf_eq, fun x hx hx2 => ?_,
     fun hab => eq_top_iff.mpr fun x _ => mem_center_iff.mpr fun g => hab g x, fun hnab => ?_⟩
   · have hx' := huniq x hx (by rw [← hx2]; exact pow_orderOf_eq_one x)
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two H.orderOf_eq hx' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_eq hx' with h | h
     · rw [h, orderOf_one] at hx2
       exact absurd hx2 (by norm_num)
     · exact h
@@ -945,20 +941,6 @@ section Ambient
 
 variable {G : Type*} [Group G]
 
-theorem isExtraspecialPGroup_congr_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : IsExtraspecialPGroup p A) : IsExtraspecialPGroup p B := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [_root_.commutator_def, _root_.commutator_def, map_commutator,
-      map_top_of_surjective _ e.surjective]
-  have hf : (frattini A).map e.toMonoidHom = frattini B :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  have hz : (center A).map e.toMonoidHom = center B := map_center_eq e
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, hz]
-  · rw [← hf, hfrat, hz]
-  · rw [← hz, card_map_of_injective e.injective, hcard]
-
 @[expose] def IsExtraspecialCentralFactor (D E : Subgroup G) (z : G) (w : ℕ) : Prop :=
   E ≤ D ∧ IsExtraspecialPGroup 2 E ∧ Nat.card E = 2 ^ (1 + 2 * w) ∧
     E ⊔ (center D).map D.subtype = D ∧ ⁅E, (center D).map D.subtype⁆ = ⊥ ∧
@@ -975,7 +957,7 @@ theorem IsCentralFactor.map_subtype {D : Subgroup G} {E : Subgroup D} {z : D} {w
     rw [mem_centralizer_iff]
     intro t ht
     exact (mem_center_iff.mp ht e).symm
-  refine ⟨map_subtype_le E, isExtraspecialPGroup_congr_mulEquiv φ h.extraspecial, ?_, ?_, ?_,
+  refine ⟨map_subtype_le E, RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv φ h.extraspecial, ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   · rw [card_map_of_injective D.subtype_injective, h.card]
   · rw [← Subgroup.map_sup, h.sup_center, ← MonoidHom.range_eq_map, range_subtype]

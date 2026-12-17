@@ -7,6 +7,8 @@ public import Batteries.Data.ByteArray
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -23,13 +25,6 @@ private theorem u32get_eq (b : ByteArray) (x : ℕ) :
       16777216 * b[4 * x + 3]!.toNat := by
   unfold u32get
   simp only [get!_eq_getElem!]
-
-private theorem getElem!_push4_lt (b : ByteArray) (a₀ a₁ a₂ a₃ : UInt8) {i : ℕ}
-    (hi : i < b.size) : ((((b.push a₀).push a₁).push a₂).push a₃)[i]! = b[i]! := by
-  rw [ByteArray.getElem!_push_lt _ _ _ (by simp only [ByteArray.size_push]; omega),
-    ByteArray.getElem!_push_lt _ _ _ (by simp only [ByteArray.size_push]; omega),
-    ByteArray.getElem!_push_lt _ _ _ (by simp only [ByteArray.size_push]; omega),
-    ByteArray.getElem!_push_lt _ _ _ hi]
 
 private theorem u32get_push4_of_lt (b : ByteArray) (a₀ a₁ a₂ a₃ : UInt8) {x : ℕ}
     (hx : 4 * x + 4 ≤ b.size) :
@@ -106,18 +101,6 @@ private theorem u32chunk_spec (f : ℕ → ℕ) (lo hi : ℕ) :
   rw [u32chunk_eq_foldl]
   exact u32fold_spec f lo (hi - lo)
 
-private theorem getElem!_append_left (a b : ByteArray) {i : ℕ} (hi : i < a.size) :
-    (a ++ b)[i]! = a[i]! := by
-  have h : i < (a ++ b).size := by rw [ByteArray.size_append]; omega
-  rw [getElem!_pos (a ++ b) i h, getElem!_pos a i hi]
-  exact ByteArray.getElem_append_left hi
-
-private theorem getElem!_append_right (a b : ByteArray) {i : ℕ} (hi : a.size ≤ i)
-    (hi' : i < a.size + b.size) : (a ++ b)[i]! = b[i - a.size]! := by
-  have h : i < (a ++ b).size := by rw [ByteArray.size_append]; exact hi'
-  rw [getElem!_pos (a ++ b) i h, getElem!_pos b (i - a.size) (by omega)]
-  exact ByteArray.getElem_append_right hi
-
 private theorem u32get_append_left (a b : ByteArray) {x : ℕ} (hx : 4 * x + 4 ≤ a.size) :
     u32get (a ++ b) x = u32get a x := by
   rw [u32get_eq, u32get_eq, getElem!_append_left _ _ (by omega),
@@ -183,15 +166,6 @@ theorem u32get_u32ofFn {N T : ℕ} (hT : 0 < T) (f : ℕ → ℕ) {x : ℕ} (hx 
 theorem u32get_u32ofFn_of_lt {N T : ℕ} (hT : 0 < T) (f : ℕ → ℕ) {x : ℕ} (hx : x < N)
     (hf : f x < 2 ^ 32) : u32get (u32ofFn N T f) x = f x := by
   rw [u32get_u32ofFn hT f hx, Nat.mod_eq_of_lt hf]
-
-private theorem foldl_add_range (f : ℕ → ℕ) (m init : ℕ) :
-    (List.range m).foldl (fun a j => a + f j) init = init + ∑ j ∈ Finset.range m, f j := by
-  induction m generalizing init with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.foldl_append, ih, List.foldl_cons, List.foldl_nil,
-      Finset.sum_range_succ]
-    ring
 
 private theorem foldl_mul_range (f : ℕ → ℕ) (m init : ℕ) :
     (List.range m).foldl (fun a j => a * f j) init = init * ∏ j ∈ Finset.range m, f j := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesInvol
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,23 +42,13 @@ theorem aux_isSimilitude_inv {σ : V ≃ₗ[ZMod 3] V} {c : (ZMod 3)ˣ}
   simp only [LinearEquiv.coe_inv]
   rw [h, ← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
 
-theorem aux_conj_mul {G : Type*} [Group G] (a b c : G) :
-    a * (b * c) * a⁻¹ = (a * b * a⁻¹) * (a * c * a⁻¹) := by
-  group
-
-theorem aux_unit_eq_one_or_neg_one (c : (ZMod 3)ˣ) : c = 1 ∨ c = -1 := by
-  revert c
-  decide
-
-theorem aux_toSign_neg_one : toSign (-1 : (ZMod 3)ˣ) = -1 := by decide
-
 theorem aux_quadSign_map_of_similitude {σ : V ≃ₗ[ZMod 3] V} {c : (ZMod 3)ˣ}
     (hσ : IsSimilitude Q σ c) {N : Submodule (ZMod 3) V}
     (hN : (Q.restrict N).Nondegenerate) :
     quadSign (Q.restrict (N.map (σ : V →ₗ[ZMod 3] V))) =
       toSign c ^ Module.finrank (ZMod 3) N * quadSign (Q.restrict N) := by
   let M : Submodule (ZMod 3) V := N.map (σ : V →ₗ[ZMod 3] V)
-  rcases aux_unit_eq_one_or_neg_one c with hc | hc
+  rcases units_three c with hc | hc
   · have hiso : (Q.restrict N).Equivalent (Q.restrict M) :=
       ⟨{ toLinearEquiv := (σ : V ≃ₗ[ZMod 3] V).ofSubmodules N M rfl
          map_app' := by
@@ -81,7 +73,7 @@ theorem aux_quadSign_map_of_similitude {σ : V ≃ₗ[ZMod 3] V} {c : (ZMod 3)ˣ
            change Q (σ (x : V)) = -(Q.restrict N) x
            rw [hσ (x : V), hc]
            simp }⟩
-    rw [hc, aux_toSign_neg_one]
+    rw [hc, toSign_neg_one]
     rw [← quadSign_congr hnegnd hiso, quadSign_neg hN]
 
 @[expose] def simGroup (Q : QuadraticForm (ZMod 3) V) : Subgroup (V ≃ₗ[ZMod 3] V) where
@@ -193,7 +185,7 @@ theorem invType_simConj_neg_one_of_odd (hQ : Q.Nondegenerate) {σ : V ≃ₗ[ZMo
     invType (simConj hσ t) = (invDim t, -invSign t) := by
   have h := (invType_simConj hQ hσ htt).2
   rw [h]
-  exact Prod.ext rfl (by rw [aux_toSign_neg_one, Odd.neg_one_pow hr, neg_one_mul])
+  exact Prod.ext rfl (by rw [toSign_neg_one, Odd.neg_one_pow hr, neg_one_mul])
 
 theorem exists_isSimilitude_neg_one_iff (hQ : Q.Nondegenerate) :
     (∃ σ : V ≃ₗ[ZMod 3] V, IsSimilitude Q σ (-1)) ↔ Even (Module.finrank (ZMod 3) V) := by
@@ -246,14 +238,14 @@ theorem index_orthogonalGroup_subgroupOf_simGroup (hQ : Q.Nondegenerate)
       rw [Subgroup.coe_mul]
       exact aux_isSimilitude_mul hc hσ₀
     rw [xor_iff_iff_not, hba, hb]
-    rcases aux_unit_eq_one_or_neg_one c with hc1 | hc1 <;> rw [hc1] <;> decide
+    rcases units_three c with hc1 | hc1 <;> rw [hc1] <;> decide
   · rw [ite_eq_right hn]
     rw [Subgroup.index_eq_one]
     rw [eq_top_iff]
     intro σ _
     rw [Subgroup.mem_subgroupOf, ← isSimilitude_one_iff]
     obtain ⟨c, hc⟩ := σ.2
-    rcases aux_unit_eq_one_or_neg_one c with hc1 | hc1
+    rcases units_three c with hc1 | hc1
     · rw [← hc1]
       exact hc
     · exfalso

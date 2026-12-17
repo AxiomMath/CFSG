@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,38 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
-
-theorem r4d_card_sup {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hHK : H ⊓ K = ⊥) :
-    Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  let f : H × K →* G := H.subtype.noncommCoprod K.subtype (fun x y => hc x x.2 y y.2)
-  have hf : ∀ (x : H) (y : K), f (x, y) = (x : G) * y := fun x y =>
-    MonoidHom.noncommCoprod_apply _ _ _ _
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ h
-    rw [hf] at h
-    have hx : (x : G) = (y : G)⁻¹ := eq_inv_of_mul_eq_one_left h
-    have hxK : (x : G) ∈ H ⊓ K := ⟨x.2, by rw [hx]; exact K.inv_mem y.2⟩
-    rw [hHK, Subgroup.mem_bot] at hxK
-    have hy : (y : G) = 1 := by rw [hxK, one_mul] at h; exact h
-    exact Prod.ext (Subtype.ext hxK) (Subtype.ext hy)
-  have hrange : f.range = H ⊔ K := by
-    apply le_antisymm
-    · rintro _ ⟨⟨x, y⟩, rfl⟩
-      rw [hf]
-      exact mul_mem ((le_sup_left : H ≤ H ⊔ K) x.2) ((le_sup_right : K ≤ H ⊔ K) y.2)
-    · apply sup_le
-      · intro x hx
-        refine MonoidHom.mem_range.2 ⟨(⟨x, hx⟩, 1), ?_⟩
-        rw [hf]
-        simp
-      · intro y hy
-        refine MonoidHom.mem_range.2 ⟨(1, ⟨y, hy⟩), ?_⟩
-        rw [hf]
-        simp
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem r4d_exists_coatom_not_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hG : IsPGroup p G) (hexp : ∀ x : G, x ^ p = 1) {Y : Subgroup G} (hY : Y ≠ ⊥)
@@ -106,7 +75,7 @@ theorem r4_exists_cube {M : Type*} [Group M] [Finite M] {p : ℕ} [Fact p.Prime]
         Subgroup.eq_of_le_of_card_ge inf_le_right (by omega)
       exact hHZ (heq.symm.le.trans inf_le_left)
   have hcardG : Nat.card X = Nat.card H * p := by
-    have h5 := r4d_card_sup (H := H) (K := Y.subgroupOf X)
+    have h5 := reduce_card_sup (A := H) (B := Y.subgroupOf X)
       (fun x _ y hy => (hZcen y hy x).symm) hHZinf
     rw [hsup, Subgroup.card_top, hZcard] at h5
     exact h5
@@ -134,7 +103,7 @@ theorem r4_exists_cube {M : Type*} [Group M] [Finite M] {p : ℕ} [Fact p.Prime]
   have hAel : CFSG.Open.IsElemAbelian p (Y.subgroupOf X ⊔ K) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hZel hKel hZcomm
   have hcardA : Nat.card (Y.subgroupOf X ⊔ K : Subgroup ↥X) = p ^ 3 := by
-    have h7 := r4d_card_sup hZcomm hZK
+    have h7 := reduce_card_sup hZcomm hZK
     rw [hZcard, hKcard] at h7
     rw [h7, show p * p ^ 2 = p ^ 3 by ring]
   refine ⟨(Y.subgroupOf X ⊔ K).map X.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩

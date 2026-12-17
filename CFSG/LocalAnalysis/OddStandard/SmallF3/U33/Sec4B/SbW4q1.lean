@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4q0
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -77,11 +78,6 @@ theorem w4q_exists_psi
   exact w4_mem_X_of_mem_R hc.toCtx10.toCtx4
     (w4_O_le_R (w4q_toW4Ctxc hc).toW4Ctxb g.2) hgt hgtau
 
-omit [Finite G] in
-theorem w4q_comm_of_comm_eq_one {a b : G} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  have h1 : a * b * a⁻¹ = b := mul_inv_eq_one.mp h
-  exact mul_inv_eq_iff_eq_mul.mp h1
-
 theorem w4q_psi_surj
     (hc : Ctx4C t L S x₁ x₂ lam rho tau) {v v' : G}
     (hv : v ∈ fourGrp x₁ x₂) (hv' : v' ∈ fourGrp x₁ x₂) :
@@ -106,7 +102,7 @@ theorem w4q_exists_L
     (hv : v ∈ fourGrp x₁ x₂) :
     ∃ l ∈ ctxO t tau x₁ x₂, l * tau = tau * l ∧ l * t * l⁻¹ * t⁻¹ = v := by
   obtain ⟨g, hg, h1, h2⟩ := w4q_psi_surj hc hv (one_mem _)
-  exact ⟨g, hg, w4q_comm_of_comm_eq_one h2, h1⟩
+  exact ⟨g, hg, Harada75.caseIa_comm_of_eq_one h2, h1⟩
 
 theorem w4q_decomp
     (hc : Ctx4C t L S x₁ x₂ lam rho tau) {g : G}

@@ -17,7 +17,6 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralize
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 import CFSG.OddTranspositions.CommutatorSize
 import CFSG.OddTranspositions.WidthOne
-import CFSG.Permutation.BurnsideSchur
 
 public section
 
@@ -51,7 +50,7 @@ theorem exists_pCore_conj_ne_of_not_le_center {z u : G}
   rw [Subgroup.mem_center_iff]
   intro g
   have hg : Commute (q : G) (g : G) :=
-    commute_of_mem_closure (S := {(q : G)}) (S' := centSet D z)
+    ComponentClassification.CatLeafProof.commute_of_mem_closure (S := {(q : G)}) (T := centSet D z)
       (fun s hs x hx => by rw [Set.mem_singleton_iff] at hs; rw [hs]; exact hcomm x hx)
       (Subgroup.subset_closure rfl) g.2
   exact Subtype.ext hg.eq.symm

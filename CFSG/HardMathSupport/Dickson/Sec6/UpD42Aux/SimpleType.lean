@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.Descent
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416L
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110m
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,7 +19,7 @@ theorem isD42_pSimple {G : Type} [Group G] {I : Subgroup G}
     IsCatalogLieIso (PSimple 3 I) IsD42Index := by
   obtain ⟨hs, hnab⟩ := isSimpleGroup_of_isD42Type h
   have := hs
-  have hcen : Subgroup.center (barOf 3 I) = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hcen : Subgroup.center (barOf 3 I) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   exact IsCatalogLieIso.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).symm h
 

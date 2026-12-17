@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS2a
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 
 public section
 
@@ -10,81 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sl23_centralizer_Q8 (a : SL23)
-    (ha : ∀ q : SL23, q ^ 4 = 1 → a * q = q * a) : a = 1 ∨ a = -1 :=
-  (by decide : ∀ a : SL23, (∀ q : SL23, q ^ 4 = 1 → a * q = q * a) → a = 1 ∨ a = -1) a ha
-
-private theorem oddCoreIn_le_X (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
-
-private theorem odd_card_oddCoreIn_X [Finite G] (X : Subgroup G) :
-    Odd (Nat.card (oddCoreIn X)) :=
-  CFSG.ClassicalInvolution.Balance.odd_card_oddCoreIn X
-
-private theorem twoCoreIn_le_X (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem conj_mem_twoCoreIn {X : Subgroup G} {x y : G} (hx : x ∈ X)
-    (hy : y ∈ twoCoreIn X) : x * y * x⁻¹ ∈ twoCoreIn X := by
-  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hy
-  refine Subgroup.mem_map.mpr ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, ?_, ?_⟩
-  · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem m hm ⟨x, hx⟩
-  · simp
-
-theorem sec10KS_cent_Qi [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5) {t : G}
-    {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hpsp : IsPSp43 L)
-    (hctx : Sec10Ctx G t L S z K1 K2) :
-    ∀ a ∈ K1, (∀ b ∈ twoCoreIn K1, a * b = b * a) → a ∈ zpowers z := by
-  obtain ⟨e⟩ := (sec10KS_equiv hP5 hC5 hpsp hctx).1
-  intro a ha hacentral
-  have hz2 : orderOf z = 2 := hctx.toSec10Z.pocket.1
-  have hzK1 : z ∈ K1 := hctx.pocket1.1
-  let eps : ↥K1 := ⟨z, hzK1⟩
-  let al : ↥K1 := ⟨a, ha⟩
-  have hzsq : eps * eps = 1 := by
-    apply Subtype.ext
-    change z * z = 1
-    have h := pow_orderOf_eq_one z
-    rw [hz2] at h
-    simpa [pow_two] using h
-  have heps : e eps * e eps = 1 := by rw [← map_mul, hzsq, map_one]
-  have heps_ne : e eps ≠ 1 := by
-    intro h
-    have h1 : eps = 1 := e.injective (by rw [h, map_one])
-    have hz1 : z = 1 := congrArg Subtype.val h1
-    rw [hz1, orderOf_one] at hz2
-    norm_num at hz2
-  have hcomm_pcore : ∀ q ∈ CFSG.pCore 2 SL23, e al * q = q * e al := by
-    intro q hq
-    rw [← CFSG.pCore_map_iso 2 e] at hq
-    obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hq
-    have hm_two : K1.subtype m ∈ twoCoreIn K1 := Subgroup.mem_map.mpr ⟨m, hm, rfl⟩
-    have hcomm := hacentral (K1.subtype m) hm_two
-    have hcomm' : al * m = m * al := by
-      apply Subtype.ext
-      change a * (m : G) = (m : G) * a
-      exact hcomm
-    calc e al * e m = e (al * m) := (map_mul e al m).symm
-      _ = e (m * al) := by rw [hcomm']
-      _ = e m * e al := map_mul e m al
-  have hcommQ8 : ∀ q : SL23, q ^ 4 = 1 → e al * q = q * e al := by
-    intro q hq
-    exact hcomm_pcore q (by rw [sl23_pCore_eq_Q8, mem_sl23Q8]; exact hq)
-  rcases sl23_centralizer_Q8 (e al) hcommQ8 with h1 | hneg
-  · have hal : al = 1 := e.injective (by rw [h1, map_one])
-    have ha1 : a = 1 := congrArg Subtype.val hal
-    rw [ha1]
-    exact Subgroup.one_mem _
-  · have heps_neg : e eps = -1 := by
-      rcases sl23_unique_involution (e eps) heps with h | h
-      · exact absurd h heps_ne
-      · exact h
-    have hal_eps : al = eps := e.injective (hneg.trans heps_neg.symm)
-    have haz : a = z := congrArg Subtype.val hal_eps
-    rw [haz]
-    exact Subgroup.mem_zpowers z
 
 private theorem sec10_oddCore_sup_fst [Finite G] (hP5 : Asc82FactPockets5)
     (hC5 : Asc82FactCentZ5) {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G}
@@ -96,7 +22,7 @@ private theorem sec10_oddCore_sup_fst [Finite G] (hP5 : Asc82FactPockets5)
   have hQ2 : IsPGroup 2 (twoCoreIn K1) := by
     unfold twoCoreIn CFSG.inSubgroup
     exact (CFSG.pCore_isPGroup (G := ↥K1) (p := 2)).map K1.subtype
-  have hKle : twoCoreIn K1 ≤ K1 := twoCoreIn_le_X K1
+  have hKle : twoCoreIn K1 ≤ K1 := twoCoreIn_le K1
   have hnc : ∀ q ∈ twoCoreIn K1, n * q = q * n := by
     intro q hq
     have hqK : q ∈ K1 := hKle hq
@@ -120,7 +46,7 @@ private theorem sec10_oddCore_sup_fst [Finite G] (hP5 : Asc82FactPockets5)
         (CFSG.ClassicalInvolution.Balance.conj_mem_oddCoreIn hqK' hin)
       simpa only [mul_assoc] using hconj
     have hodd : Odd (orderOf (n * q * n⁻¹ * q⁻¹)) :=
-      Odd.of_dvd_nat (odd_card_oddCoreIn_X (K1 ⊔ K2))
+      Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn (K1 ⊔ K2))
         (Subgroup.orderOf_dvd_natCard _ hcN)
     have h2n : ¬ (2 ∣ orderOf (n * q * n⁻¹ * q⁻¹)) := fun h =>
       (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr h)) hodd
@@ -167,7 +93,7 @@ theorem sec10_oddCoreIn_sup_pockets [Finite G] (hP5 : Asc82FactPockets5)
   intro n hn
   rw [Subgroup.mem_bot]
   have hnK : n ∈ K1 ⊔ K2 := oddCoreIn_le_X (K1 ⊔ K2) hn
-  obtain ⟨a1, ha1, a2, ha2, hna⟩ := exists_mul_of_mem_sup_of_commute hcomm12 hnK
+  obtain ⟨a1, ha1, a2, ha2, hna⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm12 hnK
   have hq1 : a1 ∈ zpowers z := sec10_oddCore_sup_fst hP5 hC5 hpsp hctx hn ha1 ha2 hna
   have hna' : n = a2 * a1 := by rw [hna]; exact hcomm12 a1 ha1 a2 ha2
   have hnswap : n ∈ oddCoreIn (K2 ⊔ K1) := by rwa [sup_comm]
@@ -187,7 +113,7 @@ theorem sec10_oddCoreIn_sup_pockets [Finite G] (hP5 : Asc82FactPockets5)
       have h2dvd : 2 ∣ Nat.card (oddCoreIn (K1 ⊔ K2)) :=
         h ▸ Subgroup.orderOf_dvd_natCard _ hmemN
       exact (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr h2dvd))
-        (odd_card_oddCoreIn_X (K1 ⊔ K2))
+        (s888GT3_odd_card_oddCoreIn (K1 ⊔ K2))
   exact orderOf_eq_one_iff.mp hone
 
 end CFSG.OddStandard.SmallF3.Omega

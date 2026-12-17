@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneTorusNormalizerSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicTorusNormalizerQuotients
 public import CFSG.CharacterTheory.Semidihedral.Local.PerfectFullLocalFusion
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

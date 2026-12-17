@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHS
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -87,7 +89,7 @@ theorem hs_outer_card_quotient {S : Type} [Group S] [Finite S] (e : S ≃* Nativ
     set B : Subgroup outerC := D.map ψ.toMonoidHom with hBdef
     have hB : IsComponent B := LocalCores.isComponent_map_mulEquiv ψ hD
     have hcD : Nat.card (D ⧸ center D) = Nat.card (B ⧸ center B) :=
-      SeitzReduction.TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv
+      card_quotient_center_congr
         (D.equivMapOfInjective ψ.toMonoidHom ψ.injective)
     left
     rw [hcD]
@@ -106,8 +108,8 @@ theorem hs_outer_card_quotient {S : Type} [Group S] [Finite S] (e : S ≃* Nativ
       rw [hB1] at hnt
       exact (not_nontrivial_iff_subsingleton.2 inferInstance) hnt
     · have hBeq : B = commutator ↥outerC := le_antisymm hBle (Subgroup.subgroupOf_eq_top.1 h1)
-      rw [hBeq, card_quotient_center_of_simple
-        (nonabelian_of_simple_of_card_ne_prime (by rw [card_commutator']; norm_num)),
+      rw [hBeq, Sol76.Sig.card_quot_center_eq_of_isSimpleGroup
+        (exists_noncomm_of_simple_of_not_prime (by rw [card_commutator']; norm_num)),
         card_commutator']
   · right
     rw [h] at hdvd
@@ -124,9 +126,9 @@ theorem sporadic_rows_hs {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   refine ⟨fun hin => inner_row_of_centralizer hS hna hσ hD hin
       (P := fun c => c = 360) (fun u hu B hB => ?_), fun hout => ?_⟩
   · obtain ⟨hs, hna', hc⟩ := cti_hs_involution_local_components_simple_order_360 ⟨e⟩ hu
-      (isComponentOf_map_centralizer hB)
+      (HarrisLit.T1.SporRow.isComponentOf_map hB)
     have : IsSimpleGroup ↥(B.map (centralizer ({u} : Set S)).subtype) := hs
-    rw [← card_quotient_center_map_centralizer B, card_quotient_center_of_simple hna', hc]
+    rw [← card_quotient_center_map_centralizer B, Sol76.Sig.card_quot_center_eq_of_isSimpleGroup hna', hc]
   · exact hs_outer_card_quotient e hσ hout hD
 
 end HSRow

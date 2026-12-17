@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem20
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -10,22 +14,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem relIndex_sup_eq_relIndex_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-
-omit [Finite G] in
-theorem relIndex_inf_of_le {X Y K : Subgroup G} (h : X ≤ Y) :
-    (Y ⊓ K).relIndex X = K.relIndex X := by
-  unfold Subgroup.relIndex
-  congr 1
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  exact ⟨fun hx => hx.2, fun hx => ⟨h x.2, hx⟩⟩
 
 section SL2
 
@@ -45,7 +33,7 @@ theorem sl2X_zero : sl2X (0 : F) = 1 := by
 theorem sl2Stab_comm_sq [CharP F 2] {v : Fin 2 → F} (hv : v ≠ 0)
     {A A' : Matrix.SpecialLinearGroup (Fin 2) F} (hA : A ∈ sl2Stab v) (hA' : A' ∈ sl2Stab v) :
     A * A' = A' * A ∧ A * A = 1 := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   obtain ⟨b, rfl⟩ := (mem_sl2Stab_iff hB A).mp hA
   obtain ⟨c, rfl⟩ := (mem_sl2Stab_iff hB A').mp hA'
   constructor
@@ -78,7 +66,7 @@ noncomputable def stabHom : ↥(ch6S T L V) →* ↥(sl2Stab v) where
   map_one' := by
     apply Subtype.ext
     apply Subtype.ext
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro w
     rw [← h.stabMat_spec hv hle 1 w, h.data.conj_eq_of_mem_centralizer _ (Subgroup.one_mem _) w]
     simp
@@ -87,7 +75,7 @@ noncomputable def stabHom : ↥(ch6S T L V) →* ↥(sl2Stab v) where
     rw [Subgroup.coe_mul]
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul]
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro w
     rw [← Matrix.mulVec_mulVec, ← h.stabMat_spec hv hle, ← h.stabMat_spec hv hle,
       ← h.stabMat_spec hv hle, ← h.data.conj_mul]
@@ -105,7 +93,7 @@ theorem stabHom_eq_one_iff (s : ↥(ch6S T L V)) :
   · intro hs
     apply Subtype.ext
     apply Subtype.ext
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro w
     have e := h.stabMat_spec hv hle s w
     rw [h.data.conj_eq_of_mem_centralizer _ hs w] at e
@@ -203,7 +191,7 @@ theorem le_sup_inf_centralizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h : Hyp6
   have hUS := h.conjClosure_le_S h432
   have hUN : U ≤ Subgroup.normalizer (V : Set G) :=
     hUS.trans (inf_le_left.trans h.toHyp611.T_le_normalizer)
-  have hWU : conjSub x V ≤ U := Hyp6116.conjSub_le_conjClosure hx
+  have hWU : conjSub x V ≤ U := Vol2.Ch11.SecG.conjSub_le_conjClosure hx
   have hWN : conjSub x V ≤ Subgroup.normalizer (V : Set G) := hWU.trans hUN
   have hWC : ¬ conjSub x V ≤ Subgroup.centralizer (V : Set G) := by
     intro hle
@@ -215,7 +203,7 @@ theorem le_sup_inf_centralizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h : Hyp6
   have h3 := (h6110 G T M L V n h.toHyp611Nat).2.2 x⁻¹ (heq ▸ hWN) (heq ▸ hWC)
   rw [heq] at h3
   have hW2 : IsPGroup 2 (conjSub x V) :=
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).map _
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).map _
   have hidx : (conjSub x V ⊓ Subgroup.centralizer (V : Set G)).relIndex (conjSub x V) = 2 ^ n := by
     rw [relIndex_eq_two_pow hW2, h3]
   refine ⟨?_, hidx⟩
@@ -226,7 +214,7 @@ theorem le_sup_inf_centralizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h : Hyp6
       ⟨Subgroup.le_normalizer (hWU hw), F7.normalizer_le_normalizer_centralizer V (hWN hw)⟩
   have h1 : (U ⊓ Subgroup.centralizer (V : Set G)).relIndex
       (conjSub x V ⊔ (U ⊓ Subgroup.centralizer (V : Set G))) = 2 ^ n := by
-    rw [relIndex_sup_eq_relIndex_of_le_normalizer hBN, relIndex_inf_of_le hWU,
+    rw [relIndex_sup_right_of_le_normalizer hBN, s1_relIndex_inf_left_of_le hWU,
       ← Subgroup.inf_relIndex_left]
     exact hidx
   have h2 : (U ⊓ Subgroup.centralizer (V : Set G)).relIndex U ≤ 2 ^ n :=

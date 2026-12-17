@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Fixed
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Suzuki.Torus
 public import CFSG.Blueprint.Catalog
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,7 +18,7 @@ theorem suzukiD_eq_torusMatrix (m : ℕ) (l : (GaloisField 2 (2 * m + 1))ˣ) :
       TauCeti.Suzuki.torusMatrix m (l ^ (1 + 2 ^ m)) := by
   have hqfull : (↑l : GaloisField 2 (2 * m + 1)) ^ 2 ^ (2 * m + 1) =
       ↑l :=
-    CFSG.SignalizerFunctorTheorem.NearModels.UnitaryAut.Fixed.galoisField_pow_card
+    galoisField_pow_card
       (p := 2) (n := 2 * m + 1) (by omega) (↑l : GaloisField 2 (2 * m + 1))
   have hx : (↑l : GaloisField 2 (2 * m + 1)) ≠ 0 := l.ne_zero
   have hq : (↑l : GaloisField 2 (2 * m + 1)) ^ (2 ^ (2 * m + 1) - 1) = 1 := by

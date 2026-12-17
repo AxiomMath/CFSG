@@ -71,8 +71,8 @@ theorem isAdm_image_muSet_six (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
   rintro _ ⟨f₀, hf₀, rfl⟩
   have hf₀d : f₀ ∈ LocalClass D d := hf₀.1
   have hf₀D : f₀ ∈ D := hf₀d.1
-  have hdf₀ : d ∈ LocalClass D f₀ := mem_localClass_symm hd hf₀d
-  have hxf₀ : x ∈ LocalClass D f₀ := mem_localClass_symm hx hf₀.2
+  have hdf₀ : d ∈ LocalClass D f₀ := LocalR3.mem_localClass_symm hd hf₀d
+  have hxf₀ : x ∈ LocalClass D f₀ := LocalR3.mem_localClass_symm hx hf₀.2
   obtain ⟨w, hw, hwg⟩ := mem_D3_iff.1 (hι.mem hf₀d)
   obtain ⟨fw, Ψw, ew, hfw, hew, hΨw, hΨwτ, -, hΨw2⟩ := exists_starChart_six hf hw
   obtain ⟨φ₀, hφ₀⟩ := exists_localQuotientEquiv_of_mem hP hd hf₀D φ hφ

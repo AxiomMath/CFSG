@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Index
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -38,29 +39,6 @@ theorem exists_sylow_normalized_of_not_dvd {p q : ℕ} [Fact p.Prime] [Fact q.Pr
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
     rfl
 
-theorem centralizes_of_card_three {D Q : Subgroup G} (hD : Nat.card D = 3) (hQ : Nat.card Q = 5)
-    (hN : D ≤ normalizer (Q : Set G)) : D ≤ centralizer (Q : Set G) := by
-  have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hcyc : IsCyclic Q := isCyclic_of_prime_card (p := 5) hQ
-  let ψ : D →* MulAut Q := Q.normalizerMonoidHom.comp (Subgroup.inclusion hN)
-  have hAut : Nat.card (MulAut Q) = 4 := by
-    rw [IsCyclic.card_mulAut, hQ]
-    decide
-  intro d hd q hq
-  have h3 : orderOf (ψ ⟨d, hd⟩) ∣ 3 :=
-    (orderOf_map_dvd ψ _).trans (hD ▸ orderOf_dvd_natCard _)
-  have h4 : orderOf (ψ ⟨d, hd⟩) ∣ 4 := hAut ▸ orderOf_dvd_natCard _
-  have h1 : orderOf (ψ ⟨d, hd⟩) = 1 := by
-    have := Nat.dvd_gcd h3 h4
-    simpa using this
-  have hid : ψ ⟨d, hd⟩ = 1 := orderOf_eq_one_iff.mp h1
-  have h := congrArg (fun a : MulAut Q => (a ⟨q, hq⟩ : G)) hid
-  change ((Q.normalizerMonoidHom (Subgroup.inclusion hN ⟨d, hd⟩)) ⟨q, hq⟩ : G) = q at h
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe] at h
-  have h' : d * q * d⁻¹ = q := h
-  calc q * d = d * q * d⁻¹ * d := by rw [h']
-    _ = d * q := by group
-
 namespace Pair
 
 variable {L1 L2 S : Subgroup G} (h : Pair L1 L2 S)
@@ -89,7 +67,7 @@ theorem exists_five {D : Subgroup G} (hD : D ≤ normalizer (L1 : Set G)) (hD3 :
   obtain ⟨b, hb⟩ := h.card_left
   have hf : (Nat.card L1).factorization 5 = 1 := by
     rw [hb, Nat.factorization_mul (by positivity) (by norm_num)]
-    simp [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2),
+    simp [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2),
       Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
   have hSyl : ¬ 3 ∣ Nat.card (Sylow 5 L1) := by
     obtain ⟨P⟩ : Nonempty (Sylow 5 L1) := inferInstance

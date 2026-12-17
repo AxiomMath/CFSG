@@ -34,18 +34,6 @@ theorem card_barSub_eq_relIndex {M V₀ V B : Subgroup G} (hV : IsElemAbelian 2 
   rw [← hrange, ← Subgroup.index_ker, hker]
   rfl
 
-omit [Finite G] in
-theorem imgTil_sup_V₀ {V₀ V N : Subgroup G} (hV : IsElemAbelian 2 V) (hN : N ≤ V)
-    (hV₀ : V₀ ≤ V) : imgTil V₀ V hV (N ⊔ V₀) = imgTil V₀ V hV N := by
-  have h1 : intSub V hV (N ⊔ V₀) = intSub V hV N ⊔ intSub V hV V₀ :=
-    Subgroup.subgroupOf_sup hN hV₀
-  have h2 : (intSub V hV V₀).map (mkTil V₀ V hV) = ⊥ := by
-    rw [Subgroup.map_eq_bot_iff]
-    intro x hx
-    exact (QuotientGroup.eq_one_iff (N := modNull V₀ V hV) x).2 hx
-  unfold imgTil
-  rw [h1, Subgroup.map_sup, h2, sup_bot_eq]
-
 theorem card_barSub_mul_index_eq {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : Hyp64 n M V₀ V g)
     (hgen : GenHyp M V g) :
     Nat.card (barSub V₀ V h.elemAbelian (BOf M V g)) *
@@ -85,7 +73,7 @@ theorem imgTil_NOf_le_fixV_barSub {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h :
   rw [show (d : G) * x.val * (d : G)⁻¹ * x.val⁻¹ = 1 by rw [hcomm]; group]
   exact V₀.one_mem
 
-private theorem fixV_barSub_BOf_eq_imgTil_NOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
+public theorem fixV_barSub_BOf_eq_imgTil_NOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     (h : Hyp64 n M V₀ V g) (hgen : GenHyp M V g) :
     fixV (barSub V₀ V h.elemAbelian (BOf M V g)) = imgTil V₀ V h.elemAbelian (NOf M V g) := by
   have hNV : NOf M V g ≤ V := inf_le_left.trans inf_le_left

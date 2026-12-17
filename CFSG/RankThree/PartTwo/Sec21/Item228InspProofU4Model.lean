@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU4Gen
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -49,34 +51,13 @@ theorem torusD_block_det (v : D8Mod 3 F) :
   rw [coe_torusD]
   simp
 
-theorem map_conj_self {G : Type} [Group G] {Y : Subgroup G} {w : G}
-    (hw : w ∈ Subgroup.normalizer (Y : Set G)) : Y.map (MulAut.conj w).toMonoidHom = Y := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hw y).mp hy
-  · intro hx
-    refine ⟨w⁻¹ * x * w, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hw) x).mp hx
-    simpa [mul_assoc] using this
-
 theorem sup_perfCent_conj {G : Type} [Group G] [Finite G] {Y : Subgroup G} {w : G} (hw : w ∈ Y)
     {Z₁ Z₂ : Subgroup G} (h : perfCent Y Z₁ ⊔ perfCent Y Z₂ = Y) :
     perfCent Y (Z₁.map (MulAut.conj w).toMonoidHom) ⊔
       perfCent Y (Z₂.map (MulAut.conj w).toMonoidHom) = Y := by
   rw [perfCent, perfCent, perfectResidual_conj hw, perfectResidual_conj hw, ← Subgroup.map_sup]
   change (perfCent Y Z₁ ⊔ perfCent Y Z₂).map _ = Y
-  rw [h, map_conj_self (Subgroup.le_normalizer hw)]
-
-theorem mem_normalizer_of_conj_le {G : Type} [Group G] {T : Subgroup G} {w : G} (hw : w * w = 1)
-    (h : ∀ x ∈ T, w * x * w⁻¹ ∈ T) : w ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  have := h _ hx
-  rwa [hwinv, show w * (w * x * w) * w = (w * w) * x * (w * w) by group, hw, one_mul,
-    mul_one] at this
+  rw [h, map_conj_eq_self (Subgroup.le_normalizer hw)]
 
 omit [Finite F] [CharP F 2] in
 theorem weyl_mul_self :
@@ -321,7 +302,7 @@ theorem model_U4 (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2) :
     rw [hS₁, hS₂]
     exact commutator_longSL_weyl₁ σ
   have hN₂ : weyl₂ ∈ Subgroup.normalizer (d8Tor 3 F 4 : Set (GL (Fin 4) F)) := by
-    refine mem_normalizer_of_conj_le hww₂ ?_
+    refine normalizer_of_stable hww₂ ?_
     rintro _ ⟨v, rfl⟩
     exact ⟨(v.1, v.2⁻¹), (conj_weyl₂ v).symm⟩
   refine ⟨fun ℓ hℓ h3 => ?_, fun ℓ₁ ℓ₂ c₁ c₂ h₁ h₂ hc₁ hc₂ h₁3 h₂3 hc₁3 hc₂3 hne hc₁S hc₂S => ?_⟩

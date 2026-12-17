@@ -16,63 +16,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TWT4
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
-theorem exists_iota (hK : Nat.card K = (p ^ f) ^ 2) (hmod : (p ^ f) % 4 = 3) :
-    ∃ ι : K, ι * ι = -1 ∧ unitaryInvolution K p f ι = -ι := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hcard : Fintype.card Kˣ = (p ^ f) ^ 2 - 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have hord : orderOf g = (p ^ f) ^ 2 - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, hcard]
-  obtain ⟨m, hm⟩ : ∃ m, p ^ f = 4 * m + 3 := ⟨(p ^ f) / 4, by omega⟩
-  set n₀ : ℕ := 2 * (2 * m + 1) * (m + 1) with hn₀
-  have hN : (p ^ f) ^ 2 - 1 = 4 * n₀ := by
-    rw [hm, hn₀]
-    have : (4 * m + 3) ^ 2 = 16 * m ^ 2 + 24 * m + 9 := by ring
-    rw [this]
-    have h2 : 4 * (2 * (2 * m + 1) * (m + 1)) = 16 * m ^ 2 + 24 * m + 8 := by ring
-    omega
-  have hn0 : 0 < n₀ := by rw [hn₀]; positivity
-  have h4 : (g ^ n₀) ^ 4 = 1 := by
-    rw [← pow_mul, mul_comm, ← hN, ← hord]
-    exact pow_orderOf_eq_one g
-  have h2ne : (g ^ n₀) ^ 2 ≠ 1 := by
-    intro h
-    rw [← pow_mul, ← orderOf_dvd_iff_pow_eq_one, hord, hN] at h
-    have := Nat.le_of_dvd (by omega) h
-    omega
-  have hi : (((g ^ n₀ : Kˣ) : K)) * ((g ^ n₀ : Kˣ) : K) = -1 := by
-    have hsq : (((g ^ n₀ : Kˣ) : K)) * ((g ^ n₀ : Kˣ) : K) = 1 ∨
-        (((g ^ n₀ : Kˣ) : K)) * ((g ^ n₀ : Kˣ) : K) = -1 := by
-      have h1 : ((((g ^ n₀ : Kˣ) : K)) * ((g ^ n₀ : Kˣ) : K)) *
-          ((((g ^ n₀ : Kˣ) : K)) * ((g ^ n₀ : Kˣ) : K)) = 1 := by
-        have := congrArg (fun x : Kˣ => (x : K)) h4
-        simp only [Units.val_pow_eq_pow_val, Units.val_one] at this
-        calc _ = (((g ^ n₀ : Kˣ) : K)) ^ 4 := by ring
-          _ = 1 := by simpa using this
-      exact mul_self_eq_one_iff.mp h1
-    rcases hsq with h | h
-    · exfalso
-      apply h2ne
-      apply Units.ext
-      simpa [pow_two, Units.val_mul] using h
-    · exact h
-  refine ⟨((g ^ n₀ : Kˣ) : K), hi, ?_⟩
-  rw [unitaryInvolution_apply, hm]
-  set ι : K := ((g ^ n₀ : Kˣ) : K) with hι
-  have hι4 : ι ^ 4 = 1 := by
-    calc ι ^ 4 = (ι * ι) * (ι * ι) := by ring
-      _ = 1 := by rw [hi]; ring
-  calc ι ^ (4 * m + 3) = (ι ^ 4) ^ m * (ι * ι * ι) := by ring
-    _ = -ι := by rw [hι4, hi]; ring
-
-
-omit [Finite K] [CharP K p] in
-theorem conjTr_smul' (σ : K ≃+* K) {n : ℕ} (c : K) (A : Matrix (Fin n) (Fin n) K) :
-    conjTr σ (c • A) = σ c • conjTr σ A := by
-  ext i j
-  simp [conjTr]
 
 @[expose] noncomputable def jEl (u : Su K p f 4) (ε : K) (hε2 : ε * ε = -1)
     (hσε : unitaryInvolution K p f ε = -ε) : Su K p f 4 :=
@@ -82,7 +25,7 @@ theorem conjTr_smul' (σ : K ≃+* K) {n : ℕ} (c : K) (A : Matrix (Fin n) (Fin
       calc ε ^ 4 = (ε * ε) * (ε * ε) := by ring
         _ = 1 := by rw [hε2]; ring)
     (by
-      rw [conjTr_smul', Matrix.smul_mul, Matrix.mul_smul, smul_smul, hσε]
+      rw [ModelFacts.conjTr_smul_eq, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hσε]
       have : -ε * ε = 1 := by linear_combination -hε2
       rw [this, one_smul]
       exact u.2.2)
@@ -102,14 +45,14 @@ theorem finrank_eigSpace_neg_one_of_trace {K : Type} [Field K] {p : ℕ} [Fact p
   have hproj : LinearMap.IsProj (eigSpace I (-1)) (Matrix.toLin' P) := by
     constructor
     · intro x
-      rw [mem_eigSpace_neg_one, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hIP, ← Matrix.neg_mulVec]
+      rw [mem_eigSpace_neg_one, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hIP, ← Matrix.neg_mulVec]
     · intro x hx
       rw [mem_eigSpace_neg_one] at hx
-      rw [Matrix.toLin'_apply, hP, Matrix.smul_mulVec, Matrix.sub_mulVec, hx, Matrix.one_mulVec,
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hP, Matrix.smul_mulVec, Matrix.sub_mulVec, hx, Matrix.one_mulVec,
         sub_neg_eq_add, ← two_smul K x, smul_smul, inv_mul_cancel₀ h2, one_smul]
   have htrP : LinearMap.trace K _ (Matrix.toLin' P) = (finrank K (eigSpace I (-1)) : K) :=
     hproj.trace
-  rw [Matrix.trace_toLin'_eq, hP, Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_one, htr,
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, hP, Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_one, htr,
     Fintype.card_fin, sub_zero, smul_eq_mul] at htrP
   have hd4 : finrank K (eigSpace I (-1)) ≤ 4 := by
     have := Submodule.finrank_le (eigSpace I (-1))
@@ -153,10 +96,6 @@ theorem jEl_mul_self' {u : Su K p f 4} (hu2 : suMat u * suMat u = -1) (ε : K) (
   rw [← suMat_mul, jEl_mul_self hu2, suMat_one]
 
 
-theorem exists_norm_one_ne (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
-    ∃ c : K, unitaryInvolution K p f c * c = 1 ∧ c * c ≠ 1 :=
-  CFSG.ClassicalInvolution.RouteD.SCRSu4.exists_norm_one_ne hK hq
-
 theorem su4_block0_shape (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
     (w : Su K p f 4)
     (hc : ∀ B : Su K p f 2, blockEmb K p f 4 2 0 (by norm_num) B * w =
@@ -165,7 +104,7 @@ theorem su4_block0_shape (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
       suMat w 1 3 = 0 ∧ suMat w 2 0 = 0 ∧ suMat w 2 1 = 0 ∧ suMat w 3 0 = 0 ∧
       suMat w 3 1 = 0 ∧ suMat w 0 0 = suMat w 1 1 := by
   have hσσ := (isUnitaryInvolution_unitaryInvolution hK).invol
-  obtain ⟨c, hcσ, hc2⟩ := exists_norm_one_ne hK hq
+  obtain ⟨c, hcσ, hc2⟩ := SCRSu4.exists_norm_one_ne hK hq
   have hab : unitaryInvolution K p f c * c + unitaryInvolution K p f 0 * 0 = 1 := by
     rw [map_zero, mul_zero, add_zero]
     exact hcσ

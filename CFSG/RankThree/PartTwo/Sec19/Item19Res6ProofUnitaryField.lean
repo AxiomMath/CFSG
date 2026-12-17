@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryMat
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithField
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryGen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -149,8 +152,8 @@ theorem closure_fix_eq_top_toral (h : UnitaryFieldData p f K)
     exact h2
   have hdx3 := hcube _ dx α hdx hx3
   have hdy3 := hcube _ dy β hdy hy3
-  have hαN : h₀.norm (α : k) = 1 := norm_eq_one_of_scalar_mem (hx3 ▸ pow_mem x.2 3)
-  have hβN : h₀.norm (β : k) = 1 := norm_eq_one_of_scalar_mem (hy3 ▸ pow_mem y.2 3)
+  have hαN : h₀.norm (α : k) = 1 := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_norm_eq_one_of_scalar_mem (hx3 ▸ pow_mem x.2 3)
+  have hβN : h₀.norm (β : k) = 1 := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_norm_eq_one_of_scalar_mem (hy3 ▸ pow_mem y.2 3)
   have hdxN : ∀ i, h₀.norm (dx i) = 1 := fun i => norm_eq_one_of_pow_three h₀ hq hαN (hdx3 i)
   have hdyN : ∀ i, h₀.norm (dy i) = 1 := fun i => norm_eq_one_of_pow_three h₀ hq hβN (hdy3 i)
   have hG : ∀ i j, i ≠ j →
@@ -266,7 +269,7 @@ theorem closure_fix_eq_top_heis (h : UnitaryFieldData p f K)
   have := h.finite
   have hw3 : w ^ 3 = 1 := hw.pow_eq_one
   have hμN : h₀.norm μ = 1 := by
-    refine norm_eq_one_of_pow_three h₀ hq (norm_det_eq_one Wy.2) ?_
+    refine norm_eq_one_of_pow_three h₀ hq (KFacts.norm_det_of_mem_unitaryIsom3 Wy.2) ?_
     have h1 := congrArg Matrix.det hWyP
     rw [det_mul, det_mul, det_diagonal, Fin.prod_univ_three] at h1
     have hdetP : (P : Matrix (Fin 3) (Fin 3) k).det ≠ 0 :=
@@ -426,7 +429,7 @@ theorem closure_fix_eq_top_field_unitary
     bar_coe_fixedField h hfe h₀
   have hk : ∀ x, x ∈ fixedField σ ↔ σ x = x := mem_fixedField_iff σ
   have hq : p ^ e' % 3 = 2 := by
-    have h1 : (p ^ e') ^ 3 % 3 = p ^ e' % 3 := pow_three_mod_three148 _
+    have h1 : (p ^ e') ^ 3 % 3 = p ^ e' % 3 := pow_three_mod_three _
     rw [← h1, ← pow_mul, mul_comm, ← hfe]
     exact hQ
   have hqne : p ^ e' ≠ 2 := by omega
@@ -436,7 +439,7 @@ theorem closure_fix_eq_top_field_unitary
     have h1 : p ^ (2 * e') % 3 = 1 := by rw [pow_mul', Nat.pow_mod, hq]
     have h2 : 1 ≤ p ^ (2 * e') := Nat.one_le_pow _ _ h.prime.pos
     omega
-  have hζ := Item19Res5Proof.exists_isPrimitiveRoot_three hkF3
+  have hζ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hkF3
   have hfσ3 : psuField h σ ^ 3 = 1 := by rw [← map_pow, hσ3, map_one]
   have hfσin : ¬ IsInnerAut (psuField h σ) := not_isInnerAut_psuField hσ1
   have hfσD : psuField h σ ∉ (psuConj h).range := psuField_not_mem_psuConj_range hσ1
@@ -450,7 +453,7 @@ theorem closure_fix_eq_top_field_unitary
     refine ⟨j % 3, Nat.mod_lt _ (by norm_num), ?_⟩
     rw [hA]
     refine ⟨B.mul_mem hβ (B.pow_mem hσB _), ?_⟩
-    rw [Item19Res5Proof.pow_mod_three_eq hfσ3]
+    rw [pow_mod3 hfσ3]
     exact hj
   have hA9 : 9 ≤ Nat.card A := by
     have hsurj : Function.Surjective (fun x : A × Fin 3 =>
@@ -500,12 +503,12 @@ theorem closure_fix_eq_top_field_unitary
       exact ((mem_unitarySU_iff h).1 g₀.2).1
     have hc3 : c ^ 3 = 1 := by
       have h1 := congrArg GeneralLinearGroup.det hc
-      rw [det_glAut148, map_mul, det_scalar_three148, hdet, map_one, mul_one] at h1
+      rw [det_glAut148, map_mul, det_scalar_units, hdet, map_one, mul_one] at h1
       exact h1.symm
     obtain ⟨μ, hμ0, hμN, hμσ⟩ := exists_norm_one_twist h hQ hσ (c := ((c⁻¹ : Kˣ) : K))
       (by rw [← Units.val_pow_eq_pow_val, inv_pow, hc3, inv_one, Units.val_one])
     have hμmem : GeneralLinearGroup.scalar (Fin 3) (Units.mk0 μ hμ0) ∈ unitaryIsom3 h :=
-      scalar_mem_unitaryIsom3 (by rw [Units.val_mk0]; exact hμN)
+      KFacts.scalar_mem_unitaryIsom3_of_norm (by rw [Units.val_mk0]; exact hμN)
     refine ⟨⟨_, hμmem⟩ * G₀, ?_, ?_⟩
     · rw [map_mul, psuConj_scalar hμmem, one_mul, ha]
     · have hσμ : Units.map (σ : K →* K) (Units.mk0 μ hμ0) = c⁻¹ * Units.mk0 μ hμ0 := by

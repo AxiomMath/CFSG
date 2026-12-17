@@ -13,10 +13,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Certificates.CF67
 
 variable {n w : Nat}
 
-private theorem sylK_allN {k : Nat} {f : Nat → Bool} : allN k f = true ↔ ∀ i < k, f i = true := by
-  rw [allN_eq, List.all_eq_true]
-  simp only [List.mem_range]
-
 private theorem sylK_tblEq {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g)
     (hT : Rep n T h) : CFSG.Sporadic.Schreier.Native.tblEq n S T = decide (g = h) := by
   by_cases e : g = h
@@ -26,7 +22,7 @@ private theorem sylK_tblEq {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n 
   · rw [decide_eq_false e]
     cases hb : CFSG.Sporadic.Schreier.Native.tblEq n S T
     · rfl
-    · exact absurd (rep_unique hS (rep_of_tblEq hT hb)) e
+    · exact absurd (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hS (rep_of_tblEq hT hb)) e
 
 private theorem sylK_powT (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)}
     (hT : Rep n T g) : ∀ k : ℕ, Rep n (cf67PowT n T k) (g ^ k)
@@ -48,14 +44,14 @@ private theorem sylK_isPair (hsz : szOK n w = true) {A B : Nat} {a b : Equiv.Per
   have pI := prep_pidn hf.1 hf.2
   have sI := PF.pidn_shr hf.1 hf.2
   have e1 : Nat.beq (powK n w (mask w) (pidn n w) A r) (pidn n w) = decide (a ^ r = 1) :=
-    OddWit.beq_eq_decide hw (prep_powK hsz hA r).1 pI (prep_powK hsz hA r).2 sI
+    CFSG.KS.SporSch.MOC.beq_prep hw (prep_powK hsz hA r).1 pI (prep_powK hsz hA r).2 sI
   have e2 : Nat.beq (powK n w (mask w) (pidn n w) B r) (pidn n w) = decide (b ^ r = 1) :=
-    OddWit.beq_eq_decide hw (prep_powK hsz hB r).1 pI (prep_powK hsz hB r).2 sI
-  have e3 : Nat.beq A (pidn n w) = decide (a = 1) := OddWit.beq_eq_decide hw hA pI sA sI
+    CFSG.KS.SporSch.MOC.beq_prep hw (prep_powK hsz hB r).1 pI (prep_powK hsz hB r).2 sI
+  have e3 : Nat.beq A (pidn n w) = decide (a = 1) := CFSG.KS.SporSch.MOC.beq_prep hw hA pI sA sI
   have e4 : ∀ k, Nat.beq B (powK n w (mask w) (pidn n w) A k) = decide (b = a ^ k) := fun k =>
-    OddWit.beq_eq_decide hw hB (prep_powK hsz hA k).1 sB (prep_powK hsz hA k).2
+    CFSG.KS.SporSch.MOC.beq_prep hw hB (prep_powK hsz hA k).1 sB (prep_powK hsz hA k).2
   have e5 : Nat.beq (pcomp n w (mask w) A B) (pcomp n w (mask w) B A) = decide (a * b = b * a) :=
-    OddWit.beq_eq_decide hw (prep_pcomp hn hA hB) (prep_pcomp hn hB hA) (PF.pcomp_shr _ _ hn hw)
+    CFSG.KS.SporSch.MOC.beq_prep hw (prep_pcomp hn hA hB) (prep_pcomp hn hB hA) (PF.pcomp_shr _ _ hn hw)
       (PF.pcomp_shr _ _ hn hw)
   have t3 : CFSG.Sporadic.Schreier.Native.tblEq n (toTable a) (idT n) = decide (a = 1) :=
     sylK_tblEq (rep_toTable hn a) (Rep.idT hn)
@@ -77,7 +73,7 @@ private theorem sylK_inGen (hsz : szOK n w = true) {A B C : Nat} {a b c : Equiv.
   have hw := PF.w_pos hf.2
   have e : ∀ i j, Nat.beq C (pcomp n w (mask w) (powK n w (mask w) (pidn n w) A i)
       (powK n w (mask w) (pidn n w) B j)) = decide (c = a ^ i * b ^ j) := fun i j =>
-    OddWit.beq_eq_decide hw hC (prep_pcomp hn (prep_powK hsz hA i).1 (prep_powK hsz hB j).1) sC
+    CFSG.KS.SporSch.MOC.beq_prep hw hC (prep_pcomp hn (prep_powK hsz hA i).1 (prep_powK hsz hB j).1) sC
       (PF.pcomp_shr _ _ hn hw)
   rw [inGenK] at h
   simp only [e, allN_eq] at h
@@ -105,16 +101,6 @@ private theorem sylK_nodupT (hn : n < 2 ^ 32) :
     refine ⟨fun b hb => ?_, sylK_nodupT hn hL.2⟩
     rw [Function.comp_apply, sylK_tblEq (rep_toTable hn a) (rep_toTable hn b)]
     simpa using hL.1 b hb
-
-private theorem sylK_exists {k : Nat} {f : Nat → Bool} (h : (!allN k fun i => !f i) = true) :
-    ∃ i < k, f i = true := by
-  by_contra hc
-  have hall : allN k (fun i => !f i) = true := sylK_allN.2 fun i hi => by
-    cases hfi : f i
-    · rfl
-    · exact (hc ⟨i, hi, hfi⟩).elim
-  rw [hall] at h
-  exact absurd h (by decide)
 
 private theorem sylK_all_map {L : List (Equiv.Perm (Fin n))} {p : Table → Bool}
     (h : ∀ x ∈ L, p (toTable x) = true) : (L.map toTable).all p = true :=
@@ -157,8 +143,8 @@ theorem sylK_sound {n w r m c : Nat} (hsz : szOK n w = true) {P E₁ E₂ : Nat 
     rw [List.pairwise_iff_getElem]
     intro i j hi hj hij
     have hjm : j < m := by omega
-    have hne := (sylK_allN.1 ((sylK_allN.1 h1) j hjm)) i hij
-    rw [OddWit.beq_eq_decide hw (hP j hjm).1 (hP i (by omega)).1 (hP j hjm).2
+    have hne := (Orb.allN_iff.1 ((Orb.allN_iff.1 h1) j hjm)) i hij
+    rw [CFSG.KS.SporSch.MOC.beq_prep hw (hP j hjm).1 (hP i (by omega)).1 (hP j hjm).2
       (hP i (by omega)).2, hget j hj, hget i hi] at hne
     have hne' : ps[j] ≠ ps[i] := by simpa using hne
     exact fun e => hne' e.symm
@@ -166,15 +152,15 @@ theorem sylK_sound {n w r m c : Nat} (hsz : szOK n w = true) {P E₁ E₂ : Nat 
     refine ⟨⟨?_, ?_⟩, ?_⟩
     ·
       obtain ⟨i, hi, he⟩ := sylK_exists h2
-      rw [OddWit.beq_eq_decide hw pI (hP i hi).1 sI (hP i hi).2] at he
+      rw [CFSG.KS.SporSch.MOC.beq_prep hw pI (hP i hi).1 sI (hP i hi).2] at he
       refine sylK_any_map (mem i hi) ?_
       rw [sylK_tblEq (Rep.idT hn) (rep_toTable hn _)]
       exact he
     ·
       refine sylK_all_map fun x hx => ?_
       obtain ⟨i, hi, rfl⟩ := idx x hx
-      obtain ⟨j, hj, he⟩ := sylK_exists ((sylK_allN.1 h3) i hi)
-      rw [OddWit.beq_eq_decide hw (prep_pcomp hn (hP i hi).1 (hP j hj).1) pI
+      obtain ⟨j, hj, he⟩ := sylK_exists ((Orb.allN_iff.1 h3) i hi)
+      rw [CFSG.KS.SporSch.MOC.beq_prep hw (prep_pcomp hn (hP i hi).1 (hP j hj).1) pI
         (PF.pcomp_shr _ _ hn hw) sI] at he
       refine sylK_any_map (mem j hj) ?_
       rw [sylK_tblEq (Rep.compT (rep_toTable hn _) (rep_toTable hn _)) (Rep.idT hn)]
@@ -183,10 +169,10 @@ theorem sylK_sound {n w r m c : Nat} (hsz : szOK n w = true) {P E₁ E₂ : Nat 
       refine sylK_all_map fun x hx => sylK_all_map fun y hy => ?_
       obtain ⟨i, hi, rfl⟩ := idx x hx
       obtain ⟨j, hj, rfl⟩ := idx y hy
-      have hk := (sylK_allN.1 ((sylK_allN.1 h4) i hi)) j hj
+      have hk := (Orb.allN_iff.1 ((Orb.allN_iff.1 h4) i hi)) j hj
       rw [Orb.strictB_eq] at hk
       obtain ⟨k, hk, he⟩ := sylK_exists hk
-      rw [OddWit.beq_eq_decide hw (prep_pcomp hn (hP i hi).1 (hP j hj).1) (hP k hk).1
+      rw [CFSG.KS.SporSch.MOC.beq_prep hw (prep_pcomp hn (hP i hi).1 (hP j hj).1) (hP k hk).1
         (PF.pcomp_shr _ _ hn hw) (hP k hk).2] at he
       refine sylK_any_map (mem k hk) ?_
       rw [sylK_tblEq (Rep.compT (rep_toTable hn _) (rep_toTable hn _)) (rep_toTable hn _)]
@@ -197,7 +183,7 @@ theorem sylK_sound {n w r m c : Nat} (hsz : szOK n w = true) {P E₁ E₂ : Nat 
     obtain ⟨i, hi, rfl⟩ := idx x hx
     obtain ⟨j, hj, rfl⟩ := idx y hy
     rw [← sylK_isPair hsz (hP i hi).1 (hP i hi).2 (hP j hj).1 (hP j hj).2]
-    have h5' := (sylK_allN.1 ((sylK_allN.1 h5) i hi)) j hj
+    have h5' := (Orb.allN_iff.1 ((Orb.allN_iff.1 h5) i hi)) j hj
     cases hpk : isPairK n w r (P i) (P j)
     · rfl
     · rw [hpk, Bool.not_true, Bool.false_or] at h5'

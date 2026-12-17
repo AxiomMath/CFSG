@@ -18,9 +18,6 @@ theorem altNat_evenWeightPerm_mul (σ τ : Perm (Fin n)) (x : evenWeight n) :
   Subtype.ext (funext fun i => by
     simp only [evenWeightPerm, mul_inv_rev, Perm.mul_apply])
 
-theorem altNat_evenWeightPerm_one (x : evenWeight n) : evenWeightPerm 1 x = x :=
-  Subtype.ext (funext fun i => by simp [evenWeightPerm])
-
 theorem altNat_evenWeightPerm_add (σ : Perm (Fin n)) (x y : evenWeight n) :
     evenWeightPerm σ (x + y) = evenWeightPerm σ x + evenWeightPerm σ y :=
   Subtype.ext rfl
@@ -33,7 +30,7 @@ theorem altNat_endo_eq (hn : Odd n) (h5 : 5 ≤ n) (φ : evenWeight n →+ evenW
     refine eq_zero_or_eq_altBaumY_of_fixed hn (by omega) fun σ hσ hσx => ?_
     rw [← hφ σ hσ, evenWeightPerm_altBaumY, hσx]
   have htrans : ∀ x x' : Fin n, ∃ σ ∈ alternatingGroup (Fin n), σ x = x' := fun x x' => by
-    obtain ⟨g, hg⟩ := EightFive.exists_alt_apply_eq (by omega : 3 ≤ n) x x'
+    obtain ⟨g, hg⟩ := exists_alt_apply_eq (by omega : 3 ≤ n) x x'
     exact ⟨g, g.2, hg⟩
   have hspan : ∀ (ψ ψ' : evenWeight n →+ evenWeight n),
       (∀ x, ψ (altBaumY hn x) = ψ' (altBaumY hn x)) → ψ = ψ' := by
@@ -86,7 +83,7 @@ theorem altNat_eq_perm_of_twisted (hn : Odd n) (h7 : 7 ≤ n) {θ : evenWeight n
         simp only [AddMonoidHom.zero_apply] at this
         have e1 : evenWeightPerm σ (φ v) = θ v := by
           show evenWeightPerm σ (evenWeightPerm σ⁻¹ (θ v)) = θ v
-          rw [← altNat_evenWeightPerm_mul, mul_inv_cancel, altNat_evenWeightPerm_one]
+          rw [← altNat_evenWeightPerm_mul, mul_inv_cancel, CGT.Foote82.BranchAAux.evenWeightPerm_one]
         rw [← e1, this]
         exact Subtype.ext rfl
       have hy0 := altBaumY_ne_zero hn (by omega : 2 ≤ n) ⟨0, by omega⟩
@@ -96,7 +93,7 @@ theorem altNat_eq_perm_of_twisted (hn : Odd n) (h7 : 7 ≤ n) {θ : evenWeight n
   have := DFunLike.congr_fun hφ1 v
   have e1 : evenWeightPerm σ (φ v) = θ v := by
     show evenWeightPerm σ (evenWeightPerm σ⁻¹ (θ v)) = θ v
-    rw [← altNat_evenWeightPerm_mul, mul_inv_cancel, altNat_evenWeightPerm_one]
+    rw [← altNat_evenWeightPerm_mul, mul_inv_cancel, CGT.Foote82.BranchAAux.evenWeightPerm_one]
   rw [← e1, this]
   rfl
 

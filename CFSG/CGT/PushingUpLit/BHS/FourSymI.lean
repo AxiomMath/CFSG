@@ -26,7 +26,7 @@ theorem compOf_card (h : Hyp41 P D) {n : ℕ} (hA2 : Nat.card A = n) :
       obtain ⟨a, ha, b, hb, hne⟩ := hbc.2.2
       exact hne (hcomm a ha b hb)
     · rw [hg]
-      exact (card_conjSub _ _).trans ih
+      exact (BHS7.OMS.card_conjSub_eq _ _).trans ih
 
 omit [Finite V] in
 theorem connD_compOf : ConnD (compOf P D M A) := by
@@ -55,7 +55,7 @@ theorem dOut_conj (h : Hyp41 P D) {X : Subgroup (MulAut V)} (hX : X ∈ dOut P D
     (hg : g ∈ P) : conjSub g X ∈ dOut P D M := by
   refine ⟨h.conj_mem X hX.1 g hg, fun hcore => hX.2 ?_⟩
   have := h.conjSub_mem_dCore hcore (P.inv_mem hg)
-  rwa [FourTwoTools.conjSub_inv_conjSub] at this
+  rwa [E1.conjSub_inv_left_cancel] at this
 
 theorem compOf_comm_of_not_mem (h : Hyp41 P D) (hA : A ∈ dOut P D M) {X : Subgroup (MulAut V)}
     (hX : X ∈ D) (hXc : X ∉ compOf P D M A) :
@@ -102,7 +102,7 @@ theorem compOf_normalizes (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1) (hA : A �
   · exact hgen X hX g hg A'
   · intro hc
     have := hgen X hX g⁻¹ (X.inv_mem hg) _ hc
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
 
 theorem hyp43_compOf {T : Subgroup (MulAut V)} (h : Hyp43 P D T M) (hV : ∀ v : V, v ^ 2 = 1)
     (hP : P = ⨆ X ∈ D, X) (hA : A ∈ dOut P D M) (hA2 : Nat.card A = 2) :
@@ -158,13 +158,13 @@ theorem hyp43_compOf {T : Subgroup (MulAut V)} (h : Hyp43 P D T M) (hV : ∀ v :
           have hgE : conjSub g E = E := by rw [hE₀]; exact conjSub_self_of_mem he₀
           have hginvE : conjSub g⁻¹ E = E := by
             conv_lhs => rw [← hgE]
-            exact FourTwoTools.conjSub_inv_conjSub g E
+            exact E1.conjSub_inv_left_cancel g E
           have hY : conjSub g⁻¹ X ≤ E := (conjSub_mono g⁻¹ hX).trans hginvE.le
           obtain ⟨e, he, h1⟩ := hg _ hY
-          rw [FourTwoTools.conjSub_conjSub_inv] at h1
+          rw [E1.conjSub_inv_right_cancel] at h1
           refine ⟨e⁻¹, E.inv_mem he, ?_⟩
           calc conjSub g⁻¹ X = conjSub e⁻¹ (conjSub e (conjSub g⁻¹ X)) :=
-                (FourTwoTools.conjSub_inv_conjSub e _).symm
+                (E1.conjSub_inv_left_cancel e _).symm
             _ = conjSub e⁻¹ X := by rw [← h1] }
     have hPS : P ≤ S := by
       rw [hP]
@@ -187,11 +187,11 @@ theorem hyp43_compOf {T : Subgroup (MulAut V)} (h : Hyp43 P D T M) (hV : ∀ v :
     obtain ⟨e, he, h1⟩ := hexE g⁻¹ (P.inv_mem hg) A (hleE A mem_compOf_self)
     have h2 : conjSub e A ≤ M := by
       have := conjSub_mono e (hAc.2 e⁻¹ (E.inv_mem he))
-      rw [FourTwoTools.conjSub_conjSub_inv] at this
+      rw [E1.conjSub_inv_right_cancel] at this
       exact this.trans inf_le_left
     have h3 : conjSub g⁻¹ A ≤ M := h1 ▸ h2
     have h4 := conjSub_mono g h3
-    rwa [FourTwoTools.conjSub_conjSub_inv] at h4
+    rwa [E1.conjSub_inv_right_cancel] at h4
   ·
     intro n hn
     have key : ∀ m ∈ setNormalizer E (dInter D' (E ⊓ T₀)), ∀ A', A' ∈ dInter Dt T₀ →
@@ -209,7 +209,7 @@ theorem hyp43_compOf {T : Subgroup (MulAut V)} (h : Hyp43 P D T M) (hV : ∀ v :
     have hnP₀ : n ∈ setNormalizer P₀ (dInter Dt T₀) := by
       refine ⟨hEP₀ hn.1, fun A' => ⟨key n hn A', fun hA' => ?_⟩⟩
       have := key n⁻¹ ((setNormalizer E (dInter D' (E ⊓ T₀))).inv_mem hn) _ hA'
-      rwa [FourTwoTools.conjSub_inv_conjSub] at this
+      rwa [E1.conjSub_inv_left_cancel] at this
     exact ⟨(hH42.normSet_le hnP₀).1, hn.1⟩
   ·
     intro n hn

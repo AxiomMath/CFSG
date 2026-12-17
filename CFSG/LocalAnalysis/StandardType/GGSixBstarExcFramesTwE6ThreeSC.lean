@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwE6ThreeHolds
 public import CFSG.GroupTheory.GL52.Basic
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public noncomputable section
 
@@ -31,16 +32,6 @@ private abbrev TwE6N (f : ℕ) : Subgroup (TwE6GL f) :=
   graphFixedRootMonomial TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)
 
 end GraphFixed
-
-private theorem two_pow_mod_three_of_not_dvd_add_one {f : ℕ} (h3 : ¬ 3 ∣ 2 ^ f + 1) :
-    2 ^ f % 3 = 1 := by
-  have h := CFSG.Timmesfeld.ExceptionalOrders.two_pow_mod_three f
-  by_cases hf : Even f
-  · simpa [hf] using h
-  · exfalso
-    have hp : 2 ^ f % 3 = 2 := by simpa [hf] using h
-    apply h3
-    rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hp]
 
 local instance threePrime : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
@@ -84,10 +75,10 @@ private theorem exists_conj_map_le_monomial {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 
     {A : Subgroup (TwE6C f)} (hA : IsPGroup 3 A) :
     ∃ c : TwE6C f, A.map (MulAut.conj c).toMonoidHom ≤ (TwE6N f).subgroupOf (TwE6G f) := by
   obtain ⟨P₀, hP₀⟩ := exists_sylow_three_le_graphFixedRootMonomial_E6
-    (ℓ := 2) (f := f) Nat.prime_two hf (TwE6Toral.card_galoisField_two_mul f hf)
+    (ℓ := 2) (f := f) Nat.prime_two hf (LieKnownR2.ExcPos.excU7Cover_card_field f hf)
     (frobQ 2 f) (frobQ_apply 2 f) (two_pow_mod_three_of_not_dvd_add_one h3)
-  obtain ⟨c, -, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow (p := 3)
-    (H := TwE6C f) ⊤ P₀ le_top A le_top hA
+  obtain ⟨c, -, hc⟩ := Asc75.exists_conj_le_sylow (p := 3)
+    (G := TwE6C f) ⊤ P₀ le_top A le_top hA
   exact ⟨c, hc.trans hP₀⟩
 
 end Sylow

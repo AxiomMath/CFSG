@@ -247,7 +247,7 @@ theorem not_normal_of_data
       calc v = n * x * n⁻¹ := by rw [hx]; group
         _ = z * t := by rw [h, hnt]
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_left hzL) (mem_sup_right (mem_zpowers t))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hzL) (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨u, huC, hu5, hu1, hux⟩ := hfive x hxS hx2 hx1 hxt
   set u' : G := n * u * n⁻¹ with hu'
   have hu'v : u' * v = v * u' := by
@@ -328,7 +328,7 @@ theorem not_normal_mul_of_data
     apply hvN
     have : v = t * (t * v) := by rw [← mul_assoc, ht2, one_mul]
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right (mem_zpowers t)) h
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (mem_zpowers t)) h
   · calc s * (t * v) * s⁻¹ = (s * t * s⁻¹) * (s * v * s⁻¹) := by group
       _ = t * (v * z) := by rw [hst, mul_inv_cancel_right, hv]
       _ = (t * v) * z := by rw [mul_assoc]

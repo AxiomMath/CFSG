@@ -98,7 +98,7 @@ theorem exists_three_cycles (M : D2AltModel p A X₀ K e) (hp : 5 ≤ p) :
     ∃ c : Fin 3 → alternatingGroup (Fin (2 * p)),
       (∀ i, (c i : Perm (Fin (2 * p))).IsThreeCycle) ∧
       (∀ i j, i ≠ j →
-        Disjoint (c i : Perm (Fin (2 * p))).support (c j : Perm (Fin (2 * p))).support) ∧
+        Disjoint (c i : Perm (Fin (2 * p))).supportFinset (c j : Perm (Fin (2 * p))).supportFinset) ∧
       (c 0 : Perm (Fin (2 * p))) ∈ X₀.map M.ι ∧ (c 1 : Perm (Fin (2 * p))) ∈ X₀.map M.ι := by
   obtain ⟨t₁, ht₁, hc₁⟩ := Finset.exists_subset_card_eq (s := M.O₁) (n := 3)
     (by rw [M.card₁]; omega)
@@ -111,16 +111,16 @@ theorem exists_three_cycles (M : D2AltModel p A X₀ K e) (hp : 5 ≤ p) :
   obtain ⟨x, hx, hxs⟩ := CFSG.AlternatingAutomorphism.exists_isThreeCycle_support_eq hc₁
   obtain ⟨y, hy, hys⟩ := CFSG.AlternatingAutomorphism.exists_isThreeCycle_support_eq hc₂
   obtain ⟨z, hz, hzs⟩ := CFSG.AlternatingAutomorphism.exists_isThreeCycle_support_eq hc₃
-  have hxO : x.support ⊆ M.O₁ := by rw [hxs]; exact ht₁
-  have hyO : y.support ⊆ M.O₂ := by rw [hys]; exact ht₂
-  have hxy : Disjoint x.support y.support := by
+  have hxO : x.supportFinset ⊆ M.O₁ := by rw [hxs]; exact ht₁
+  have hyO : y.supportFinset ⊆ M.O₂ := by rw [hys]; exact ht₂
+  have hxy : Disjoint x.supportFinset y.supportFinset := by
     rw [hxs, hys]
     exact M.disjoint.mono ht₁ ht₂
-  have hxz : Disjoint x.support z.support := by
+  have hxz : Disjoint x.supportFinset z.supportFinset := by
     rw [hxs, hzs]
     exact Finset.disjoint_left.2 fun a ha hb =>
       Finset.mem_compl.1 (ht₃ hb) (Finset.mem_union_left _ ha)
-  have hyz : Disjoint y.support z.support := by
+  have hyz : Disjoint y.supportFinset z.supportFinset := by
     rw [hys, hzs]
     exact Finset.disjoint_left.2 fun a ha hb =>
       Finset.mem_compl.1 (ht₃ hb) (Finset.mem_union_right _ ha)
@@ -129,7 +129,7 @@ theorem exists_three_cycles (M : D2AltModel p A X₀ K e) (hp : 5 ≤ p) :
     intro i
     fin_cases i
     exacts [hx, hy, hz]
-  have hPd : ∀ i j, i ≠ j → Disjoint (P i).support (P j).support := by
+  have hPd : ∀ i j, i ≠ j → Disjoint (P i).supportFinset (P j).supportFinset := by
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first
@@ -137,9 +137,9 @@ theorem exists_three_cycles (M : D2AltModel p A X₀ K e) (hp : 5 ≤ p) :
       | exact hxy | exact hxy.symm | exact hxz | exact hxz.symm | exact hyz | exact hyz.symm
   exact ⟨fun i => ⟨P i, Perm.mem_alternatingGroup.2 (hP i).sign⟩, hP, hPd,
     M.altOn₁ (AltSurvivor.mem_altOn.2
-      ⟨hx.sign, fun w hw => Perm.notMem_support.1 fun h => hw (hxO h)⟩),
+      ⟨hx.sign, fun w hw => Perm.notMem_supportFinset_iff.1 fun h => hw (hxO h)⟩),
     M.altOn₂ (AltSurvivor.mem_altOn.2
-      ⟨hy.sign, fun w hw => Perm.notMem_support.1 fun h => hw (hyO h)⟩)⟩
+      ⟨hy.sign, fun w hw => Perm.notMem_supportFinset_iff.1 fun h => hw (hyO h)⟩)⟩
 
 theorem forall_mem_iff_of_perfect (M : D2AltModel p A X₀ K e) {J : Subgroup X} (hJX : J ≤ X₀)
     (hJ : ⁅J, J⁆ = J) {j : X} (hj : j ∈ J) (y : Fin (2 * p)) : y ∈ M.O₁ ↔ M.ι j y ∈ M.O₁ := by

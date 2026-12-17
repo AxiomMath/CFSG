@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResLeaves
 public import CFSG.LocalAnalysis.StandardType.GGHL58NbrFrom
 public import CFSG.LocalAnalysis.StandardType.GGTWTwA5Datum
 public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepLarge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -26,14 +27,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nS3_not_dvd_succ {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ∣ r + 3) : ¬ p ∣ r + 1 := by
-  intro hd
-  have hsub : p ∣ (r + 3) - (r + 1) := Nat.dvd_sub h hd
-  have he : (r + 3) - (r + 1) = 2 := by omega
-  rw [he] at hsub
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hsub)
 
 theorem ggTWSmallA_K
     (hRig : GGLabelRigidInput) (hT : GGTBTorAFrom 4) (hLift : GGTBTorLiftAFrom 4)
@@ -93,8 +86,8 @@ theorem ggTWSmallA_K
       refine hMult ↥J p labJ hp2 hJΛ hJperf hJl ?_
       rcases hrow2 with ⟨hA', hq, hpJ, _⟩ | ⟨htw, hq, hpJ, _⟩ | ⟨hD, -, -, -⟩ |
         ⟨htwD, -, -, -⟩
-      · exact Or.inl ⟨hA', l05nS3_not_dvd_succ hp hp2 hpJ⟩
-      · exact Or.inr (Or.inl ⟨htw, l05nS3_not_dvd_succ hp hp2 hpJ, hq⟩)
+      · exact Or.inl ⟨hA', pzm_not_dvd_succ hp hp2 hpJ⟩
+      · exact Or.inr (Or.inl ⟨htw, pzm_not_dvd_succ hp hp2 hpJ, hq⟩)
       · exfalso
         have htagD : labJ.tag = .D := by simpa using congrArg LargeEvenLabel.tag hD
         rcases hJtag with h | h <;> rw [htagD] at h <;> exact absurd h (by decide)

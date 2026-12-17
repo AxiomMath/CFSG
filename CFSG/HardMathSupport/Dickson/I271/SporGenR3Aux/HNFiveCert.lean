@@ -6,7 +6,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveCertBase
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveCertInputs
 public import CFSG.Sporadic.HNSchreier.ThreeCent
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveKer
-public import Certificates.Certificate17381
+public import Certificates.Kernel.SporSch.HN.C17381
 
 public section
 
@@ -20,7 +20,7 @@ open CFSG.HardMathSupport.Dickson.I271.HNFive.Native
 section Facts
 
 theorem hn5_spec_J : Hn5Spec (matJ g3J) (matJ hn5C) := by
-  have h := Certificates.certificate17381
+  have h := CertificateChecks.KernelSporSch.HN17381.check17381
   unfold hn5CheckO at h
   dsimp only at h
   rw [← hRegs_eq, ← hStrongArr_eq, ← g3Arr_eq] at h
@@ -34,23 +34,23 @@ theorem hn5_facts :
     ActsTrivM2 (g3J ^ 6) hn5Q ∧ ¬ ActsTrivM2 (g3J ^ 6) (g3J ^ 10) := by
   obtain ⟨h30, h6, h10, hcomm, hncomm, A, Lam, R, W, Phi, hTA, hAL, hqA, hPT, hPs⟩ := hn5_spec_J
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact matJ_injective (by rw [matJ_pow, matJ_one]; exact h30)
-  · exact fun h => h6 (by rw [← matJ_pow, h, matJ_one])
-  · exact fun h => h10 (by rw [← matJ_pow, h, matJ_one])
+  · exact matJ_injective (by rw [CFSG.Sporadic.HNSchreier.matJ_pow, CFSG.Sporadic.HNSchreier.matJ_one]; exact h30)
+  · exact fun h => h6 (by rw [← CFSG.Sporadic.HNSchreier.matJ_pow, h, CFSG.Sporadic.HNSchreier.matJ_one])
+  · exact fun h => h10 (by rw [← CFSG.Sporadic.HNSchreier.matJ_pow, h, CFSG.Sporadic.HNSchreier.matJ_one])
   · apply matJ_injective
-    rw [matJ_mul, matJ_mul, matJ_hn5Q, matJ_pow]
+    rw [CFSG.Sporadic.HNSchreier.matJ_mul, CFSG.Sporadic.HNSchreier.matJ_mul, matJ_hn5Q, CFSG.Sporadic.HNSchreier.matJ_pow]
     exact hcomm
   · intro h
     apply hncomm
     have := congrArg matJ h
-    rw [matJ_mul, matJ_mul, matJ_hn5Q, matJ_pow] at this
+    rw [CFSG.Sporadic.HNSchreier.matJ_mul, CFSG.Sporadic.HNSchreier.matJ_mul, matJ_hn5Q, CFSG.Sporadic.HNSchreier.matJ_pow] at this
     exact this
   · unfold ActsTrivM2
-    rw [matJ_hn5Q, matJ_pow]
+    rw [matJ_hn5Q, CFSG.Sporadic.HNSchreier.matJ_pow]
     exact vec_fact_q hAL hqA
   · intro hall
     unfold ActsTrivM2 at hall
-    rw [matJ_pow, matJ_pow] at hall
+    rw [CFSG.Sporadic.HNSchreier.matJ_pow, CFSG.Sporadic.HNSchreier.matJ_pow] at hall
     obtain ⟨v, hv, hn⟩ := vec_fact_s hTA hPT hPs
     obtain ⟨w, hw⟩ := hall v hv
     exact hn w hw

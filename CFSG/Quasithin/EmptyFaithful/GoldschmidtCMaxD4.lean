@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxD4Cen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxD4Lat
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,17 +34,6 @@ theorem exists_zpowers_of_card_two {Γ : Type*} [Group Γ] {A : Subgroup Γ}
   refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr a.2) ?_
   rw [h, Nat.card_zpowers, hz2]
 
-theorem eq_gen_of_mem_zpowers_two {G : Type*} [Group G] {z x : G} (hz : orderOf z = 2)
-    (hx : x ∈ Subgroup.zpowers z) (hx1 : x ≠ 1) : x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h := zpow_mod_orderOf z k
-  rw [hz, Nat.cast_ofNat] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · rw [h0, zpow_zero] at h
-    exact absurd h.symm hx1
-  · rw [h1, zpow_one] at h
-    exact h.symm
-
 theorem normalizer_le_centralizer_of_two {G : Type*} [Group G] {z : G} (hz : orderOf z = 2) :
     Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) ≤
       Subgroup.centralizer ({z} : Set G) := by
@@ -54,7 +45,7 @@ theorem normalizer_le_centralizer_of_two {G : Type*} [Group G] {z : G} (hz : ord
     have : z = 1 := by simpa using h
     rw [this, orderOf_one] at hz
     omega
-  have h := eq_gen_of_mem_zpowers_two hz hzA hne
+  have h := eq_of_mem_zpowers_of_ne_one hz hzA hne
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc g * z = g * z * g⁻¹ * g := by group
     _ = z * g := by rw [h]
@@ -111,7 +102,7 @@ theorem centMaxProp_d4_of_cent3Data (K : Type) [Field K] [Finite K] (hK : Nat.ca
     intro h
     have h3B : 3 ∣ Nat.card ((graphFixedRootBorel TwistTag.D4 K σ.toRingHom).subgroupOf
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
-      rw [← h, ← centralizer_zpowers_eq, ← hcen]
+      rw [← h, ← centralizer_zpowers', ← hcen]
       exact h3dvd
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (graphFixedRootBorel_le TwistTag.D4 K σ.toRingHom)).toEquiv] at h3B

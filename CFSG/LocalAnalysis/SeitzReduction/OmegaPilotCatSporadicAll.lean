@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicSix
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -107,7 +108,7 @@ theorem omegaSporadicResidual_of_dvd {t : StatedLieTag} (ht : t = .POmegaPlus âˆ
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide) (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide) (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide) (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide) (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide) (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide) (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide) (by decide)
@@ -115,8 +116,8 @@ theorem omegaSporadicResidual_of_dvd {t : StatedLieTag} (ht : t = .POmegaPlus âˆ
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide) (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide) (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide) (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide) (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide) (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide) (by decide)
   case B => exact gen _ Monster.Existence.card_nativeB (by decide) (by decide)
   case M => exact absurd rfl hs
 

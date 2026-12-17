@@ -39,8 +39,6 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartOne.S11d.OutSymplectic
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Schreier.TitsOther
 
 public section

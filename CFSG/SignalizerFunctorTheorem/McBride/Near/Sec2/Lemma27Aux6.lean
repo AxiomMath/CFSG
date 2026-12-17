@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux5
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.PrimeTwo
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

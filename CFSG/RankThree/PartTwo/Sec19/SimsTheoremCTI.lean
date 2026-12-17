@@ -3,6 +3,8 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.Assembly.Defs
 import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -11,30 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.SimsTheoremC
 open CFSG
 
 variable {G : Type} [Group G]
-
-theorem normalizer_le_normalizer_pCoreOf (J : Subgroup G) :
-    Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 J : Set G) := by
-  have hmap : ∀ g ∈ Subgroup.normalizer (J : Set G), ∀ x ∈ CFSG.Open.pCoreOf 2 J,
-      g * x * g⁻¹ ∈ CFSG.Open.pCoreOf 2 J := by
-    intro g hg x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    let φ : J ≃* J := (MulAut.conj g).subgroupMap J |>.trans
-      (MulEquiv.subgroupCongr (Subgroup.mem_normalizer_iff_map_conj_eq.mp hg))
-    have hfix := (inferInstance : (pCore 2 ↥J).Characteristic).fixed φ
-    have hy' : φ y ∈ pCore 2 ↥J := by
-      have : y ∈ (pCore 2 ↥J).comap φ.toMonoidHom := by rw [hfix]; exact hy
-      exact Subgroup.mem_comap.mp this
-    exact ⟨φ y, hy', rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hmap g hg x hx, fun hx => ?_⟩
-  have := hmap g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_pCoreOf (M : Subgroup G) :
-    M ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G) := fun _ hm =>
-  normalizer_le_normalizer_pCoreOf M (Subgroup.le_normalizer hm)
 
 theorem isPGroup_pCoreOf (M : Subgroup G) : IsPGroup 2 (CFSG.Open.pCoreOf 2 M) := by
   have h : IsPGroup 2 (pCore 2 ↥M) := pCore_isPGroup
@@ -53,7 +31,7 @@ theorem normalizer_eq_of_isMaximalTwoLocal [Finite G] {M : Subgroup G}
     exact (Subgroup.mem_bot).mpr (Subtype.ext this)
   have hloc : IsPLocal 2 (Subgroup.normalizer (Q : Set G)) :=
     CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup (isPGroup_pCoreOf M) hQ1
-  have hMQ : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf M
+  have hMQ : M ≤ Subgroup.normalizer (Q : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hNQ : Subgroup.normalizer (Q : Set G) = M := by
     by_contra hne
     exact hM.2 _ (lt_of_le_of_ne hMQ (Ne.symm hne)) hloc

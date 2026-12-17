@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BStruct
 public import CFSG.Quasithin.H13.GoldschmidtU43BCard
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,7 +45,7 @@ theorem card_N1 [Finite G] (d : Swap z t w) : Nat.card ↥(N1g z t) = 16 := by
         _ = z := by group
     have hgt : g * t * g⁻¹ = t ∨ g * t * g⁻¹ = z * t := by
       have := h.comm_eq ⟨g, hg⟩ ⟨t, d.ht.1⟩
-      rcases zmod_two_cases (bq (Multiplicative.toAdd (h.θ ⟨g, hg⟩))
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (bq (Multiplicative.toAdd (h.θ ⟨g, hg⟩))
           (Multiplicative.toAdd (h.θ ⟨t, d.ht.1⟩))) with e | e
       · left
         rw [e, zp_zero] at this
@@ -77,7 +78,7 @@ theorem card_N1 [Finite G] (d : Swap z t w) : Nat.card ↥(N1g z t) = 16 := by
   omega
 
 theorem card_N2 [Finite G] (d : Swap z t w) : Nat.card ↥(N2g z t w) = 16 := by
-  rw [card_conj, d.card_N1]
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, d.card_N1]
 
 theorem N1_inf_N2 (d : Swap z t w) : N1g z t ⊓ N2g z t w = Vg z t :=
   Subgroup.ext fun x => d.mem_N1_inf_N2 x
@@ -148,12 +149,12 @@ theorem V_central (d : Swap z t w) {b v : G} (hb : b ∈ Bg z t) (hv : v ∈ Vg 
   obtain ⟨a, c, rfl⟩ := (d.cm.mem_Vg_iff v).1 hv
   have hz : ∀ a : ZMod 2, b * zp z a = zp z a * b := by
     intro a
-    rcases zmod_two_cases a with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · simp [zp_zero]
     · rw [zp_one]; exact Subgroup.mem_centralizer_singleton_iff.mp hb.1
   have ht : ∀ a : ZMod 2, b * zp t a = zp t a * b := by
     intro a
-    rcases zmod_two_cases a with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · simp [zp_zero]
     · rw [zp_one]; exact Subgroup.mem_centralizer_singleton_iff.mp hb.2
   calc b * (zp z a * zp t c) = (b * zp z a) * zp t c := by group
@@ -163,7 +164,7 @@ theorem V_central (d : Swap z t w) {b v : G} (hb : b ∈ Bg z t) (hv : v ∈ Vg 
     _ = zp z a * zp t c * b := by group
 
 theorem zp_z_mem (z t : G) (a : ZMod 2) : zp z a ∈ Vg z t := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · rw [zp_zero]; exact one_mem _
   · rw [zp_one]; exact z_mem_Vg z t
 

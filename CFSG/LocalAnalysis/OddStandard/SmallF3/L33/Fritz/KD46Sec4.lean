@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46L45
+import CFSG.Mathlib.Data.Fintype.Prod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG Subgroup Equiv SD SDKD
 
 namespace KD46
 
-theorem card_filter_k : ((Finset.univ : Finset (Fin 2 × Fin 2 × Fin 2)).filter fun v =>
-    (v.2.1 = 1 ∧ v.2.2 = 0) ∨ (v.2.1 = 0 ∧ v.2.2 = 1)).card = 4 := by decide
-
-theorem card_filter_tk : ((Finset.univ : Finset (Fin 2 × Fin 2 × Fin 2)).filter fun v =>
-    (v.2.1 = 1 ∧ v.2.2 = 0) ∨ (v.2.1 = 1 ∧ v.2.2 = 1)).card = 4 := by decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} (S : KDBase A C)
 
@@ -25,8 +21,8 @@ theorem tk_mem_T : t * C.k ∈ A.T := mul_mem A.t_mem_T C.k_mem
 
 omit [Finite X] in
 theorem tk_sq : (t * C.k) ^ 2 = 1 := by
-  rw [Commute.mul_pow (SD.commute_t_of_mem_C (A.T_le_centralizer C.k_mem)).symm,
-    t_sq' (A := A), C.k_sq, one_mul]
+  rw [Commute.mul_pow (commute_t_of_mem_C (A.T_le_centralizer C.k_mem)).symm,
+    SD.t_sq (A := A), C.k_sq, one_mul]
 
 @[expose] def caseTk (C : A.CaseKD) : A.CaseKD where
   k := t * C.k
@@ -92,7 +88,7 @@ theorem closure_tk' (a b : X) :
   card_conj_k := ncard_cls_tk S
   not_conj_k_tk := by
     intro g hg h
-    have e : t * (t * C.k) = C.k := by rw [← mul_assoc, ← pow_two, t_sq' (A := A), one_mul]
+    have e : t * (t * C.k) = C.k := by rw [← mul_assoc, ← pow_two, SD.t_sq (A := A), one_mul]
     apply S.not_conj_k_tk g hg
     have h' : g * (t * C.k) * g⁻¹ = C.k := by
       have h2 : g * (t * C.k) * g⁻¹ = t * (t * C.k) := h
@@ -104,7 +100,7 @@ theorem closure_tk' (a b : X) :
     intro i hi hi2 hi1
     obtain ⟨g, hg, h⟩ := S.inv_classes i hi hi2 hi1
     refine ⟨g, hg, ?_⟩
-    have e : t * (t * C.k) = C.k := by rw [← mul_assoc, ← pow_two, t_sq' (A := A), one_mul]
+    have e : t * (t * C.k) = C.k := by rw [← mul_assoc, ← pow_two, SD.t_sq (A := A), one_mul]
     rw [caseTk_k, e]
     tauto
 
@@ -140,7 +136,7 @@ theorem fusion_cases [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     ConjTo t (t * S.z) ∧ ((ConjTo t S.k ∧ ¬ ConjTo t (t * S.k)) ∨
       (¬ ConjTo t S.k ∧ ConjTo t (t * S.k))) := by
   classical
-  have hmod := (card_Om_modEq_index hnab (t_sq' (A := A))).symm.trans (card_Om_modEq S)
+  have hmod := (card_Om_modEq_index hnab (SD.t_sq (A := A))).symm.trans (card_Om_modEq S)
   have h4 := four_dvd_index S hnab hnot
   have h0 : (centralizer ({t} : Set X)).index ≡ 0 [MOD 4] := Nat.modEq_zero_iff_dvd.mpr h4
   have h := h0.symm.trans hmod
@@ -254,12 +250,12 @@ theorem fritzKDSection4 : FritzKDSection4 := by
     rw [withTk_B] at hb
     refine (hfus b hb).trans ?_
     rw [withTk_z, withTk_k]
-    have e1 : t * (t * S.k) = S.k := by rw [← mul_assoc, ← pow_two, t_sq' (A := A), one_mul]
+    have e1 : t * (t * S.k) = S.k := by rw [← mul_assoc, ← pow_two, SD.t_sq (A := A), one_mul]
     have e2 : t * S.z * (t * S.k) = S.z * S.k := by
       calc t * S.z * (t * S.k) = t * (S.z * t) * S.k := by group
         _ = t * (t * S.z) * S.k := by rw [z_comm_t S]
         _ = t * t * S.z * S.k := by group
-        _ = S.z * S.k := by rw [← pow_two, t_sq' (A := A), one_mul]
+        _ = S.z * S.k := by rw [← pow_two, SD.t_sq (A := A), one_mul]
     rw [e1, e2]
     tauto
   · refine ⟨C, S, T₁, ⟨hT₁p, hTT₁, hT₁N, hmax, hcard4, ?_⟩⟩

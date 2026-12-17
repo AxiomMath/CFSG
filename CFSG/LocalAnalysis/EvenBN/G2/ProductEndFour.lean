@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.ProductEnd
 import CFSG.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -18,21 +21,6 @@ namespace ProductEndFourAux
 theorem ordG2_four : ordG2 4 = 251596800 := by
   unfold ordG2
   norm_num
-
-theorem isPerfect_of_isSimpleGroup_of_not_prime {H : Type} [Group H] [Finite H] [IsSimpleGroup H]
-    (hp : ¬ (Nat.card H).Prime) : Group.IsPerfect H := by
-  refine ⟨?_⟩
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup H) ⊤).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    have hcomm : ∀ a b : H, a * b = b * a := fun a b => by
-      have hm : ⁅a, b⁆ ∈ _root_.commutator H :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [_root_.commutator_def, hb, Subgroup.mem_bot] at hm
-      exact commutatorElement_eq_one_iff_mul_comm.1 hm
-    let : CommGroup H := { (inferInstance : Group H) with mul_comm := hcomm }
-    exact hp (IsSimpleGroup.prime_card (α := H))
-  · rw [_root_.commutator_def]
-    exact ht
 
 theorem commutator_g2Two {k : Type} [Field k] [Finite k]
     (hk : Nat.card k = 2) :
@@ -60,7 +48,7 @@ theorem commutator_g2Two {k : Type} [Field k] [Finite k]
     rw [Nat.card_congr eD.toEquiv, hcard]
   have : Finite ↥(_root_.commutator ↥(adjointGroup .G2 k)) :=
     Nat.finite_of_card_ne_zero (by rw [hcardD]; norm_num)
-  refine ⟨Subgroup.isPerfect_iff.1 (isPerfect_of_isSimpleGroup_of_not_prime ?_), hcardD⟩
+  refine ⟨Subgroup.isPerfect_iff.1 (isPerfect_of_isSimpleGroup_card_not_prime ?_), hcardD⟩
   rw [hcardD]
   norm_num
 
@@ -125,7 +113,7 @@ theorem exists_fixedGroup_of_outer_four (hK : Nat.card K = 4)
     fixedGroup_mulEquiv_of_outer (e := 1) (by rw [hK]; norm_num) le_rfl hβo hβ
   have hk2 : Nat.card k = 2 := by rw [hk]; norm_num
   have hkfin : Finite k := Nat.finite_of_card_ne_zero (by rw [hk2]; norm_num)
-  have : CharP k 2 := ProductEndAux.charP_two_of_card_two_pow (by norm_num) hk
+  have : CharP k 2 := UniquenessCase.UC22.KTabD.charP_two_of_card_D21 (by norm_num) hk
   set Dg : Subgroup (adjointGroup .G2 K) := β.toMonoidHom.eqLocus (MonoidHom.id _)
   obtain ⟨hJperf, hJcard⟩ := commutator_g2Two hk2
   obtain ⟨Ek, hEk, -, hEkcard⟩ := ProductEndAux.exists_isElemAbelian_of_mul_self (K := k)
@@ -151,7 +139,7 @@ theorem inner_or_outer_aux_four (hK : Nat.card K = 4) {β : MulAut (adjointGroup
   by_cases hin : β ∈ inner (adjointGroup .G2 K)
   · left
     obtain ⟨a, rfl⟩ := hin
-    have ha : a * a = 1 := Model.conj_injective (by rw [map_mul, hβ2, map_one])
+    have ha : a * a = 1 := Quasithin.G11.Harris.G2.conj_injective_adjoint (by rw [map_mul, hβ2, map_one])
     obtain ⟨E, hE, haE, hcard⟩ := ProductEndAux.exists_isElemAbelian_of_mul_self ha
     refine ⟨E, hE, by rw [hcard, hK], fun g hg => ?_⟩
     have := hE.1
@@ -351,7 +339,7 @@ theorem false_of_productConfig_four (h : Setup G L f t) (d : G2Data L K)
   have hLG : L ≤ G₀ ⊔ G₀.map (MulAut.conj t).toMonoidHom := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   have hR : IsSylowOf 2 (yamadaR d t) (L ⊔ zpowers t) := by
     have := h.isSylowOf_yamadaR d
     rwa [h.centralizer_L_inf] at this

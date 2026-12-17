@@ -13,6 +13,7 @@ import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.Lemma25
 import CFSG.CGT.Timmesfeld75.SimpleCase
 import CFSG.CGT.Timmesfeld75.Targets
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -68,7 +69,7 @@ theorem solvableRadical_eq_pCore_of_oddCore_eq_bot {X : Type} [Group X] [Finite 
       rw [Subgroup.card_map_of_injective Subtype.val_injective]
       exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := R))
     have hle : (CFSG.pPrimeCore 2 R).map R.subtype ≤ CFSG.oddCore X :=
-      CFSG.ABGLocalTools.le_oddCore_of_normal hnorm hodd
+      ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm hodd
     rw [hO] at hle
     have hbot : (CFSG.pPrimeCore 2 R).map R.subtype = ⊥ := le_bot_iff.mp hle
     exact (Subgroup.map_eq_bot_iff_of_injective (H := CFSG.pPrimeCore 2 R)
@@ -585,7 +586,7 @@ private theorem pCore_sq_pg_facts (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC 
     by_contra hne
     obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
     have hxt : (x : G) = t := by
-      rcases (mem_zpowers_of_mul_self ht_sq).mp (hcommCpu_le_t x.2) with h | h
+      rcases (mem_zpowers_sq ht_sq).mp (hcommCpu_le_t x.2) with h | h
       · exact absurd (Subtype.ext h) hx1
       · exact h
     have ht_mem : t ∈ Cpu := hxt ▸ hcommCpu_le_Cpu x.2
@@ -718,9 +719,9 @@ private theorem pCore_Cpu_le_zpowers_e (_h : ElevenTwoHyp hC) (hF : ElevenTwoFra
       rw [← hab]
       exact Subgroup.mul_mem_sup ha hb_t
     have hxP : x ∈ PG := hx.2
-    have ha_cases : a = 1 ∨ a = u := (mem_zpowers_of_mul_self hu_sq).mp ha
+    have ha_cases : a = 1 ∨ a = u := (mem_zpowers_sq hu_sq).mp ha
     have hb_cases : (b : G) = 1 ∨ (b : G) = t := by
-      rcases (mem_zpowers_of_mul_self ht_sq).mp hb_t with _h | _h
+      rcases (mem_zpowers_sq ht_sq).mp hb_t with _h | _h
       · exact Or.inl _h
       · exact Or.inr _h
     rcases ha_cases with ha1 | ha1
@@ -785,7 +786,7 @@ private theorem pCore_PG_le_zpowers_e (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame
       by_contra hnc
       have hodd : Odd (orderOf (a * u)) := hC.setup.oddT.odd_of_not_commute haD hC.hd hnc
       have h1 : a * u = 1 :=
-        CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_isPGroup_of_odd hPGp haPG hodd
+        Quasithin.F53Push.eq_one_of_odd_of_mem hPGp haPG hodd
       have hau : a = u := by
         have h := congrArg (fun z : G => z * u) h1
         simpa [mul_assoc, hu_sq] using h
@@ -808,7 +809,7 @@ private theorem pCore_PG_le_zpowers_e (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame
           _ = u * u * (t * t) := by group
           _ = 1 := by rw [hu_sq, ht_sq, mul_one]
       have h1 : a * u = e := by
-        rcases (mem_zpowers_of_mul_self he_sq').mp (hCpu_le_zpowers_e ha_mem_Cpu) with h | h
+        rcases (mem_zpowers_sq he_sq').mp (hCpu_le_zpowers_e ha_mem_Cpu) with h | h
         · exfalso
           apply hau
           have h2 := congrArg (fun z : G => z * u) h
@@ -872,8 +873,8 @@ theorem pCore_localGroup (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
     intro x
     apply Subtype.ext
     show (x : Halpha D hC.alpha) * tH = tH * (x : Halpha D hC.alpha)
-    exact (CFSG.Timmesfeld.commute_of_mem_closure (S := ({tH} : Set _))
-      (S' := centSet (DstarH hC) tH)
+    exact (ComponentClassification.CatLeafProof.commute_of_mem_closure (S := ({tH} : Set _))
+      (T := centSet (DstarH hC) tH)
       (fun a ha b hb => by rw [Set.mem_singleton_iff.mp ha]; exact hb.2.symm)
       (Subgroup.subset_closure (Set.mem_singleton tH)) x.2).eq.symm
   have hcenter_eq : Subgroup.center L = Subgroup.zpowers (⟨tH, htH_mem⟩ : L) := by
@@ -910,7 +911,7 @@ theorem pCore_localGroup (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
     have hle : n ≤ 5 := by
       by_contra hcon
       push Not at hcon
-      have h6 : 2 ^ 6 ≤ 2 ^ n := pow_le_pow_right' (by norm_num) (by omega)
+      have h6 : 2 ^ 6 ≤ 2 ^ n := pow_le_pow_right (by norm_num) (by omega)
       omega
     interval_cases n <;> norm_num at hn
   let P : PCoreFacts hC r :=

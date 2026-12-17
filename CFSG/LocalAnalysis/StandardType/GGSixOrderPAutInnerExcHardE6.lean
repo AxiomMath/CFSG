@@ -14,6 +14,8 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Three
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE6Six
 
 public section
 
@@ -82,7 +84,7 @@ theorem sylowTorus_or_card_lt_adjointE6 {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime
     by_cases h2 : 5 ∣ Nat.card (GaloisField 2 f) + 1
     · have he : orderOf ((Nat.card (GaloisField 2 f) : ℕ) : ZMod 5) = 2 := by
         rw [hK] at h2 ⊢
-        exact OrdPInnerExc.orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2
+        exact orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2
       exact Or.inl ⟨_, PRankBounds.sylowTorus_of_blocks_of_lt 3 (Or.inl ⟨rfl, rfl⟩)
         (GaloisField 2 f) hp (by norm_num) (IsWeylMatrix.of_word Tag.E6 e6TwoWord)
         [1, 1, 2, 2, 2, 2] e6Two_charpoly e6Two_pow he (by norm_num) (by decide) (by decide)

@@ -14,6 +14,8 @@ public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
+import Certificates.Kernel.SporSch.Co2M.Chains2049
+public import Certificates.Kernel.SporSch.Co2M.Words
 
 public noncomputable section
 
@@ -26,7 +28,7 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.Monster.B.Mathieu CFSG.Sporadic.Co2Cert
 
 theorem wordFacts : WordFacts := by
-  have h := words_check
+  have h := CertificateChecks.KernelSporSch.Co2M.words_check
   simp only [wordsCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', allLt_iff,
     and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
@@ -34,64 +36,22 @@ theorem wordFacts : WordFacts := by
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33, h34⟩
 
-theorem repTuple_a :
-    RepTuple 2300 aArrs aSeeds := by
-  refine ⟨wordFacts.sizeA, fun h hh => ?_⟩
-  have hh2 : h < 2 := hh
-  have ea : aArrs = co2OrigArrs := rfl
-  have e0 : aSeeds.getD 0 1 = co2Gen 0 := List.getD_cons_zero
-  have e1 : aSeeds.getD 1 1 = co2Gen 1 := List.getD_cons_succ.trans List.getD_cons_zero
-  rw [ea]
-  interval_cases h
-  · rw [e0]
-    exact rep_co2Gen (by norm_num)
-  · rw [e1]
-    exact rep_co2Gen (by norm_num)
-
-theorem repTuple_cInit :
-    RepTuple 2300 cInitArrs cInitTuple :=
-  repTuple_a.mapWords wordFacts.invA localShape.cInit_letters
-
 theorem repTuple_d :
     RepTuple 2300 dArrs dTuple :=
-  repTuple_a.mapWords wordFacts.invA localShape.dWords_letters
-
-theorem repTuple_dStar :
-    RepTuple 2300 dStarArrs dStarTuple :=
-  repTuple_d.extend (by rw [dTuple_length]; exact localShape.dDeriv_letters) wordFacts.invDStar
+  CertificateChecks.KernelSporSch.Co2M.repTupleK_a.mapWords wordFacts.invA localShape.dWords_letters
 
 theorem repTuple_r :
     RepTuple 2300 rArrs rTuple :=
-  repTuple_dStar.mapWords wordFacts.invDStar (by rw [dStarTuple_length]; exact
+  CertificateChecks.KernelSporSch.Co2M.repTupleK_dStar.mapWords wordFacts.invDStar (by rw [dStarTuple_length]; exact
     localShape.rWords_letters)
-
-theorem rep_z0 :
-    Rep 2300 z0Arr locZ0 :=
-  repTuple_cInit.word wordFacts.invCInit (by rw [cInitTuple_length]; exact localShape.z0_letters)
-
-theorem rep_t :
-    Rep 2300 tArr locT :=
-  repTuple_d.word wordFacts.invD (by rw [dTuple_length]; exact localShape.t_letters)
 
 theorem rep_z :
     Rep 2300 zArr locZ :=
   repTuple_r.word wordFacts.invR (by rw [rTuple_length]; exact localShape.z_letters)
 
-theorem rep_w :
-    Rep 2300 wArr locW :=
-  repTuple_a.word wordFacts.invA localShape.w_letters
-
-theorem rep_x :
-    Rep 2300 xArr locX :=
-  rep_compA (rep_compA rep_w rep_z0) (rep_inv_of_isInvA rep_w wordFacts.invW)
-
-theorem rep_h :
-    Rep 2300 hArr locH :=
-  rep_compA (rep_powArr (rep_compA rep_x rep_z) _) (rep_powArr (rep_compA rep_z0 rep_x) _)
-
 theorem repTuple_c :
     RepTuple 2300 cArrs cTuple :=
-  repTuple_cInit.conj rep_h wordFacts.invH
+  CertificateChecks.KernelSporSch.Co2M.repTupleK_cInit.conj CertificateChecks.KernelSporSch.Co2M.repK_h wordFacts.invH
 
 theorem repTuple_cStar :
     RepTuple 2300 cStarArrs cStarTuple :=
@@ -110,11 +70,11 @@ theorem repTuple_s :
 
 theorem chainC_valid :
     ValidSchreier chainC :=
-  (validSchreier_of_chainOK chainC_arrays (by norm_num) chainC_check.1).1
+  (validSchreier_of_chainOK chainC_arrays (by norm_num) CertificateChecks.KernelSporSch.Co2M.chainC_ok.1).1
 
 theorem chainD_valid :
     ValidSchreier chainD :=
-  (validSchreier_of_chainOK chainD_arrays (by norm_num) chainD_check.1).1
+  (validSchreier_of_chainOK chainD_arrays (by norm_num) CertificateChecks.KernelSporSch.Co2M.chainD_ok.1).1
 
 theorem chainS_valid :
     ValidSchreier chainS :=
@@ -122,7 +82,7 @@ theorem chainS_valid :
 
 theorem chainJoin_valid :
     ValidSchreier chainJoin :=
-  (validSchreier_of_chainOK chainJoin_arrays (by norm_num) chainJoin_check.1).1
+  (validSchreier_of_chainOK chainJoin_arrays (by norm_num) CertificateChecks.KernelSporSch.Co2M.chainJ_ok.1).1
 
 theorem chainC_original :
     chainC.originalSubgroup = locC := by
@@ -172,17 +132,17 @@ theorem chainJoin_original :
 theorem card_locC :
     Nat.card locC = 743178240 := by
   rw [← chainC_original, card_originalSubgroup_of_chainOK chainC_arrays (by norm_num)
-    chainC_check.1]
+    CertificateChecks.KernelSporSch.Co2M.chainC_ok.1]
   change (recordOrbits 2300 localRec.chains.C).prod = _
-  rw [chainC_check.2]
+  rw [CertificateChecks.KernelSporSch.Co2M.chainC_ok.2]
   rfl
 
 theorem card_locD :
     Nat.card locD = 41287680 := by
   rw [← chainD_original, card_originalSubgroup_of_chainOK chainD_arrays (by norm_num)
-    chainD_check.1]
+    CertificateChecks.KernelSporSch.Co2M.chainD_ok.1]
   change (recordOrbits 2300 localRec.chains.D).prod = _
-  rw [chainD_check.2]
+  rw [CertificateChecks.KernelSporSch.Co2M.chainD_ok.2]
   rfl
 
 theorem card_locS :
@@ -196,9 +156,9 @@ theorem card_locS :
 theorem card_locC_sup_locD :
     Nat.card ↥(locC ⊔ locD) = 42305421312000 := by
   rw [← chainJoin_original, card_originalSubgroup_of_chainOK chainJoin_arrays (by norm_num)
-    chainJoin_check.1]
+    CertificateChecks.KernelSporSch.Co2M.chainJ_ok.1]
   change (recordOrbits 2300 localRec.chains.join).prod = _
-  rw [chainJoin_check.2]
+  rw [CertificateChecks.KernelSporSch.Co2M.chainJ_ok.2]
   rfl
 
 theorem locC_sup_locD :
@@ -252,7 +212,7 @@ theorem locZ_mem_S :
     locZ ∈ locS := mem_locS_of_sift rep_z wordFacts.siftZ
 
 theorem locT_mem_S :
-    locT ∈ locS := mem_locS_of_sift rep_t wordFacts.siftT
+    locT ∈ locS := mem_locS_of_sift CertificateChecks.KernelSporSch.Co2M.repK_t wordFacts.siftT
 
 theorem locZ_sq :
     locZ ^ 2 = 1 := by
@@ -262,7 +222,7 @@ theorem locZ_sq :
 theorem locT_sq :
     locT ^ 2 = 1 := by
   rw [pow_two]
-  exact eq_of_eqA (rep_compA rep_t rep_t) rep_idA wordFacts.tSq
+  exact eq_of_eqA (rep_compA CertificateChecks.KernelSporSch.Co2M.repK_t CertificateChecks.KernelSporSch.Co2M.repK_t) rep_idA wordFacts.tSq
 
 theorem locZ_ne_one :
     locZ ≠ 1 := by
@@ -275,7 +235,7 @@ theorem locT_ne_one :
     locT ≠ 1 := by
   intro h
   have := wordFacts.tNe
-  rw [(eqA_iff rep_t rep_idA).2 h] at this
+  rw [(eqA_iff CertificateChecks.KernelSporSch.Co2M.repK_t rep_idA).2 h] at this
   exact Bool.noConfusion this
 
 theorem locC_le_centralizer :
@@ -292,7 +252,7 @@ theorem locD_le_centralizer :
   intro g hg
   obtain ⟨k, hk, rfl⟩ := (mem_iff_exists_getD (d := 1)).1 hg
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-  exact (commA_iff (repTuple_d.rep hk) rep_t).1 (wordFacts.commT k (dTuple_length ▸ hk))
+  exact (commA_iff (repTuple_d.rep hk) CertificateChecks.KernelSporSch.Co2M.repK_t).1 (wordFacts.commT k (dTuple_length ▸ hk))
 
 theorem AT_Co2_local_chain_orders :
     ValidSchreier chainC ∧ ValidSchreier chainD ∧ ValidSchreier chainS ∧

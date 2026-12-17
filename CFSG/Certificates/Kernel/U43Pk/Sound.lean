@@ -5,6 +5,9 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocU43Check
 public import CFSG.Certificates.Kernel.ArrBfsSim
 import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Core
+import CFSG.Init.GetElem
 
 public section
 
@@ -89,7 +92,7 @@ theorem shl_eq (a k : ℕ) : Nat.shiftLeft a (Nat.shiftLeft k 2) = 16 ^ k * a :=
 
 theorem packN_succ (f : ℕ → ℕ) (n : ℕ) : packN f (n + 1) = packN f n + 16 ^ n * f n := by
   change strictN (packN f n) (fun a => Nat.add a (Nat.shiftLeft (f n) (Nat.shiftLeft n 2))) = _
-  rw [CFSG.KC.Pack.strictN_eq, Nat.add_eq, shl_eq]
+  rw [QMdlK.strictN_q, Nat.add_eq, shl_eq]
 
 theorem packK_go {f : ℕ → ℕ} (hf : ∀ k, f k < 16) : ∀ n,
     packN f n < 16 ^ n ∧ ∀ j, dg (packN f n) j = if j < n then f j else 0
@@ -129,13 +132,6 @@ theorem dg_pack16 {f : ℕ → ℕ} (hf : ∀ k, f k < 16) {e : ℕ} (he : e < 1
     simp [dg_eq, Nat.mod_eq_of_lt he]
   · exact dg_of_lt (m := 1) (by simpa using he) (by omega)
 
-theorem ofFn_get {n : ℕ} (f : Fin n → ℕ) {k : ℕ} (hk : k < n) : (Array.ofFn f)[k]! = f ⟨k, hk⟩ := by
-  rw [getElem!_pos (Array.ofFn f) k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
-
-theorem push_get_lt (A : Array ℕ) (v : ℕ) {k : ℕ} (hk : k < A.size) : (A.push v)[k]! = A[k]! := by
-  rw [getElem!_pos (A.push v) k (by rw [Array.size_push]; omega), getElem!_pos A k hk,
-    Array.getElem_push_lt]
-
 theorem push_get_eq (A : Array ℕ) (v : ℕ) {k : ℕ} (hk : k = A.size) : (A.push v)[k]! = v := by
   subst hk
   rw [getElem!_pos (A.push v) A.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
@@ -144,7 +140,7 @@ theorem dec_size (P : ℕ) : (dec P).size = 17 := by simp [dec]
 
 theorem dec_get (P : ℕ) {k : ℕ} (hk : k < 17) : (dec P)[k]! = dg P k := by
   unfold dec
-  rw [ofFn_get _ hk]
+  rw [getElem!_ofFn_nat _ hk]
 
 theorem eq_dec {x : Array ℕ} {P : ℕ} (hs : x.size = 17) (h : ∀ k < 17, x[k]! = dg P k) :
     x = dec P := by
@@ -231,7 +227,7 @@ theorem mulK_eq (G P : ℕ) : mulK G P =
     Nat.add (matK G (if dg G 16 = 1 then mapK BT P else P))
       (Nat.shiftLeft (Nat.mod (Nat.add (dg G 16) (dg P 16)) 2) 64) := by
   unfold mulK
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
   by_cases h : dg G 16 = 1
   · rw [ite_eq_left h, h]
     rfl
@@ -266,7 +262,7 @@ theorem mulRaw_dec {G P : ℕ} (hG : Dig G) (hP : Dig P) :
   unfold mulRaw
   rw [hm, hmul, hdg]
   by_cases h16 : k < 16
-  · rw [push_get_lt _ _ (by simpa using h16), ofFn_get _ h16, ite_eq_left h16]
+  · rw [get_push _ _ (by simpa using h16), getElem!_ofFn_nat _ h16, ite_eq_left h16]
     have := dg_matK hG hY h16
     unfold matK at this
     rw [dg_packK (fun k => entK_lt _ _ _ _), ite_eq_left h16] at this
@@ -281,9 +277,9 @@ theorem mulK_dig {G P : ℕ} (hG : Dig G) (hP : Dig P) : Dig (mulK G P) := fun j
   rw [dec_get _ (by omega)] at h
   rw [← h]
   unfold mulRaw
-  rw [push_get_lt _ _ (by simp [mulMat]; omega)]
+  rw [get_push _ _ (by simp [mulMat]; omega)]
   unfold mulMat
-  rw [ofFn_get _ hj]
+  rw [getElem!_ofFn_nat _ hj]
   unfold mulEntry
   exact addC_lt _ _
 
@@ -295,7 +291,7 @@ theorem fnz_go (R : ℕ) : ∀ m ≤ 16,
   | 0, _ => rfl
   | m + 1, hm => by
     change strictN _ _ = _
-    rw [CFSG.KC.Pack.strictN_eq, fnz_go R m (by omega)]
+    rw [QMdlK.strictN_q, fnz_go R m (by omega)]
     have e : 16 - (m + 1) = 15 - m := by omega
     have e' : 15 - m + 1 = 16 - m := by omega
     rw [e, List.range'_succ, e', List.map_cons, Nat.sub_eq]
@@ -337,7 +333,7 @@ theorem normalize_dec {R : ℕ} (hR : Dig R) : normalize (dec R) = dec (nrmK R) 
   have hn : nrmK R = Nat.add (mapK (Nat.shiftRight MT (Nat.shiftLeft (Nat.mul 9 c) 2)) R)
       (Nat.shiftLeft (dg R 16) 64) := by
     unfold nrmK
-    rw [CFSG.KC.Pack.strictN_eq, mcT_eq _ hc]
+    rw [QMdlK.strictN_q, mcT_eq _ hc]
   unfold normalize
   rw [← fnzK_eq, hn]
   apply eq_dec (by simp [smulCode])
@@ -345,7 +341,7 @@ theorem normalize_dec {R : ℕ} (hR : Dig R) : normalize (dec R) = dec (nrmK R) 
   unfold mapK
   rw [dg_pack16 (fun k => dg_lt _ _) (dg_lt _ _)]
   unfold smulCode
-  rw [ofFn_get _ hk]
+  rw [getElem!_ofFn_nat _ hk]
   by_cases h16 : k < 16
   · simp only [h16, ↓reduceIte, ← hcd]
     rw [dg_shr, dec_get R hk, ← mT_eq _ hc9 _ (hR k h16)]
@@ -358,13 +354,13 @@ theorem act_dec {G P : ℕ} (hG : Dig G) (hP : Dig P) :
     normalize (mulRaw (dec G) (dec P)) = dec (actK G P) := by
   rw [mulRaw_dec hG hP, normalize_dec (mulK_dig hG hP)]
   unfold actK
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem conjT_dec {P : ℕ} (hP : Dig P) : conjT (dec P) = dec (conjTK P) := by
   apply eq_dec (by simp [conjT])
   intro k hk
   unfold conjT conjTK
-  rw [ofFn_get _ hk, dg_packK (fun k => dg_lt _ _)]
+  rw [getElem!_ofFn_nat _ hk, dg_packK (fun k => dg_lt _ _)]
   dsimp only
   have e : Nat.add (Nat.mul 4 (Nat.mod k 4)) (Nat.div k 4) = 4 * (k % 4) + k / 4 := rfl
   rw [e]
@@ -379,15 +375,12 @@ theorem conjTK_dig (P : ℕ) (hP : Dig P) : Dig (conjTK P) := fun j hj => by
   rw [e, bT_eq _ (hP _ (by omega))]
   exact barC_lt _
 
-theorem bAnd_spec {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := CFSG.KC.Pack.band_iff.1 h
-
 theorem rawValidK_spec {P : ℕ} (h : rawValidK P = true) :
     P < 16 ^ 17 ∧ Dig P ∧ dg P 16 < 2 ∧ matK (conjTK P) P = IDK := by
   unfold rawValidK at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
-  obtain ⟨h2, h⟩ := bAnd_spec h
-  obtain ⟨h3, h4⟩ := bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨?_, fun j hj => ?_, Eq.mp Nat.blt_eq h3, Nat.eq_of_beq_eq_true h4⟩
   · have e := Nat.eq_of_beq_eq_true h1
     change P >>> 68 = 0 at e
@@ -417,7 +410,7 @@ theorem rawValid_dec {P : ℕ} (h : rawValidK P = true) : rawValid (dec P) = tru
 theorem validK_spec {P : ℕ} (h : validK P = true) :
     rawValidK P = true ∧ nrmK P = P := by
   unfold validK at h
-  obtain ⟨h1, h2⟩ := bAnd_spec h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   exact ⟨h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem valid_dec {P : ℕ} (h : validK P = true) : valid (dec P) = true := by
@@ -449,9 +442,6 @@ theorem keyOf_dec_inj {P Q : ℕ} (hP : rawValidK P = true) (hQ : rawValidK Q = 
   refine digits_eq 17 P Q (rawValidK_spec hP).1 (rawValidK_spec hQ).1 fun j hj => ?_
   rw [← dec_get P hj, ← dec_get Q hj, ha]
 
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem ptK_spec {n N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PA LA SO SOI : ℕ → ℕ} {i : ℕ}
     (h : ptK n N G T E PA LA SO SOI i = true) :
     validK (T i) = true ∧ CFSG.KS.SporSch.LyM.sortB T SO SOI N i = true ∧
@@ -462,16 +452,16 @@ theorem ptK_spec {n N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PA L
         (i + 1 ≠ N → posK n PA LA i < posK n PA LA (i + 1))) := by
   unfold ptK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
-  obtain ⟨h2, h⟩ := bAnd_spec h
-  obtain ⟨h3, h4⟩ := bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, fun k hk => ?_, fun hi => ?_, fun hi => ?_⟩
   · have e := CFSG.KC.Pack.allBlk_spec h3 k hk
     rw [Nat.add_eq, Nat.zero_add, CFSG.KC.Pack.strictB_eq] at e
-    obtain ⟨e1, e⟩ := bAnd_spec e
-    obtain ⟨e2, e3⟩ := bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Nat.eq_of_beq_eq_true e2, ?_⟩
-    rw [bIf_eq] at e3
+    rw [ON.bIfE] at e3
     by_cases h0 : E i k = 0
     · exact Or.inl h0
     · have hb : Nat.beq (E i k) 0 = false :=
@@ -480,19 +470,19 @@ theorem ptK_spec {n N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PA L
       simp only [Bool.false_eq_true, ↓reduceIte] at e3
       exact Or.inr (Nat.le_of_ble_eq_true e3)
   · subst hi
-    rw [bIf_eq] at h4
+    rw [ON.bIfE] at h4
     simp only [Nat.beq_refl, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := bAnd_spec h4
-    obtain ⟨e2, e3⟩ := bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3⟩
   · have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h => hi (Nat.eq_of_beq_eq_true h)
-    rw [bIf_eq, hb] at h4
+    rw [ON.bIfE, hb] at h4
     simp only [Bool.false_eq_true, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := bAnd_spec h4
-    obtain ⟨e2, e⟩ := bAnd_spec e
-    obtain ⟨e3, e4⟩ := bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e3, e4⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Eq.mp Nat.blt_eq e2, Nat.eq_of_beq_eq_true e3, fun hi' => ?_⟩
-    rw [bIf_eq] at e4
+    rw [ON.bIfE] at e4
     have hb' : Nat.beq (Nat.succ i) N = false :=
       Bool.eq_false_iff.2 fun h => hi' (Nat.eq_of_beq_eq_true h)
     rw [hb'] at e4

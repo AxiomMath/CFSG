@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Census.Criteria
 import CFSG.RankThree.PartTwo.Census.LinearRank
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -50,7 +54,7 @@ theorem trace_eq_zero_of_pow_eq_zero {N : Matrix (Fin 2) (Fin 2) K} {n : ℕ} (h
     have : N.det ^ n = 0 := by rw [← Matrix.det_pow, h, Matrix.det_zero]
     exact (pow_eq_zero_iff (by omega)).mp this
   have hsq : N * N = N.trace • N := by
-    rw [mul_self_eq_trace_smul_sub_det, hdet, zero_smul, sub_zero]
+    rw [fin_two_mul_self, hdet, zero_smul, sub_zero]
   have hpow : ∀ k : ℕ, N ^ (k + 1) = N.trace ^ k • N := by
     intro k
     induction k with
@@ -96,7 +100,7 @@ theorem false_of_char_odd (hr2 : r ≠ 2) {A B : SL(2, K)}
       exact this
   have hBdet : (B : Matrix (Fin 2) (Fin 2) K).det = 1 := B.2
   have htrB : (B : Matrix (Fin 2) (Fin 2) K).trace = 0 := by
-    have hch := mul_self_eq_trace_smul_sub_det (B : Matrix (Fin 2) (Fin 2) K)
+    have hch := fin_two_mul_self (B : Matrix (Fin 2) (Fin 2) K)
     rw [hBB, hBdet, one_smul, eq_sub_iff_add_eq, neg_add_cancel] at hch
     rcases smul_eq_zero.mp hch.symm with h | h
     · exact h
@@ -124,7 +128,7 @@ theorem false_of_char_odd (hr2 : r ≠ 2) {A B : SL(2, K)}
   have hN0 : N ≠ 0 := by
     intro h0
     apply hA'
-    refine mem_center_of_coe_eq_smul (c := 1) ?_
+    refine ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul (r := 1) ?_
     rw [one_smul, ← sub_eq_zero]
     exact h0
   have hpol := mul_add_mul_eq_trace_smul hNtr htrB
@@ -167,7 +171,7 @@ theorem false_of_char_odd (hr2 : r ≠ 2) {A B : SL(2, K)}
       abel
     rw [hNB] at hpol
     apply hB
-    refine mem_center_of_coe_eq_smul (c := (-2 : K)⁻¹ * (N * B).trace) ?_
+    refine ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul (r := (-2 : K)⁻¹ * (N * B).trace) ?_
     rw [mul_smul, ← hpol, smul_smul, inv_mul_cancel₀ (neg_ne_zero.mpr h2), one_smul]
 
 theorem not_commute_PSL_two_char_odd (hr2 : r ≠ 2) (a t : PSL(2, K)) (ha : orderOf a = r)
@@ -210,7 +214,7 @@ theorem localRank_le_one_of_forall_ne {H : Type} [Group H] [Finite H] {r : ℕ} 
   change Assembly.pRank r L = localRank r H at hLr
   obtain ⟨E, hEL, hE, hEc⟩ : ∃ E : Subgroup H, E ≤ L ∧ IsElemAbelian r E ∧
       Nat.card E = r ^ Assembly.pRank r L :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained r hr L
+    PreuniquenessRankFour.Helpers.pRank_attained r hr L
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨A', hA'⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) r (n := 2)
     (by rw [hEc]; exact pow_dvd_pow r (by omega))

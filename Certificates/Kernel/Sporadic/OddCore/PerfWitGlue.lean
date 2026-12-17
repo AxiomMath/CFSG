@@ -13,14 +13,6 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.GH74.Generic.S45
 theorem size_tabT_unpack (n w q : Nat) : (tabT (unpack n w q)).size = n := by
   simp [tabT, unpack]
 
-theorem map_compT {n : Nat} (P Q : Table) (hQ : Q.size = n) :
-    Q.map (fun t => P[t.toNat]!) = compT n P Q := by
-  unfold compT
-  apply Array.ext (by simp [hQ])
-  intro i h1 h2
-  simp only [Array.getElem_map, Array.getElem_ofFn]
-  rw [getElem!_pos Q i (by simpa using h1)]
-
 theorem range_toArray_get {k i : Nat} (T : Nat → Table) (hi : i < k) :
     ((List.range k).map T).toArray[i]! = T i := by
   rw [getElem!_pos _ i (by simpa using hi)]
@@ -94,7 +86,7 @@ theorem word_unpack (hT : ∀ j < k, T j = tabT (unpack n w (G j)))
         (wordT n (pwLetter n ((List.range k).map T).toArray) rest).map
           (fun t => (pwLetter n ((List.range k).map T).toArray l)[t.toNat]!) := rfl
     have e2 : wK n w G GI (l :: rest) = pcomp n w (mask w) (letK G GI l) (wK n w G GI rest) := rfl
-    rw [e1, e2, ih1, L1, map_compT _ _ (size_tabT_unpack n w _), compT_unpack L2 ih2]
+    rw [e1, e2, ih1, L1, KC.S97RYK.map_eq_compT _ _ (size_tabT_unpack n w _), compT_unpack L2 ih2]
     exact ⟨rfl, canonK_pcomp L2 ih2⟩
 
 theorem perfWitOK_of {W : PerfWit}

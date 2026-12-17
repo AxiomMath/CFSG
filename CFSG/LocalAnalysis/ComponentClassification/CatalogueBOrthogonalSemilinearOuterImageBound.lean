@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearOuterImageTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataCompatibility
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearFiltrationQuotient
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -52,7 +53,7 @@ theorem matrixImageInnerQuotient_thirdDerived [Finite K]
     Subgroup.derivedSeries (MatrixImageInnerQuotient Q) 3 = ⊥ :=
   matrixInnerQuotientAction_derivedSeries_bot_of_quotient Q 2
     (CatalogueBOrthogonalSemilinearFiltration.similarityIsometryQuotient_secondDerived Q
-      (CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value Q hQ))
+      (exists_nonzero_value Q hQ))
 
 theorem matrixOuterAction_range_thirdDerived [Finite K]
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0) :

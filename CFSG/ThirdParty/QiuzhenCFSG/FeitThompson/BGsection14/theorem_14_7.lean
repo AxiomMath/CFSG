@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection14.lemma_14_6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -373,36 +376,6 @@ private theorem CFSG.section14_7_z_le_of_kstar_prime
       exact hKi_le_NX (hKstarKi hyKstar)
   exact hZleNX.trans (by rw [hNXeqZ])
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section14_7_normalizer_le_normalizer_centralizer
-    (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hxn : n⁻¹ * x * n ∈ X := by
-      simpa using
-        (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (X : Set G)).inv_mem hn) x).1 hx
-    have hcomm : (n⁻¹ * x * n) * c = c * (n⁻¹ * x * n) := hc _ hxn
-    have hcomm' := congrArg (fun y : G => n * y * n⁻¹) hcomm
-    simpa [mul_assoc] using hcomm'
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hxn : n * x * n⁻¹ ∈ X :=
-      (Subgroup.mem_normalizer_iff.mp hn x).1 hx
-    have hcomm :
-        (n * x * n⁻¹) * (n * c * n⁻¹) =
-          (n * c * n⁻¹) * (n * x * n⁻¹) :=
-      hc _ hxn
-    have hcomm' := congrArg (fun y : G => n⁻¹ * y * n) hcomm
-    simpa [mul_assoc] using hcomm'
-
 public theorem CFSG.section14_7_normalizer_le_of_unique_centralizer_primeOrder
     {M A X : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -440,8 +413,8 @@ public theorem CFSG.section14_7_normalizer_le_of_unique_centralizer_primeOrder
         rcases Subgroup.mem_zpowers_iff.mp hySub with ⟨n, hn⟩
         exact Subgroup.mem_zpowers_iff.mpr ⟨n, congrArg Subtype.val hn⟩
       let : IsMulCommutative X :=
-        section14_isMulCommutative_of_le
-          (H := Subgroup.zpowers x) (K := X) (Subgroup.zpowers_isMulCommutative x)
+        CFSG.section15_isMulCommutative_of_le
+          (A := Subgroup.zpowers x) (U := X) (Subgroup.zpowers_isMulCommutative x)
           hXle_zpow
       have hXle_CX : X ≤ Subgroup.centralizer (X : Set G) :=
         Subgroup.le_centralizer X
@@ -465,29 +438,7 @@ public theorem CFSG.section14_7_normalizer_le_of_unique_centralizer_primeOrder
       simpa using hNmem
     exact hNeqM ▸ hN.2
   exact
-    (section14_7_normalizer_le_normalizer_centralizer (G := G) X).trans hNCX_le_M
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_7_subgroup_le_of_subgroupOf_quotient_map_eq_bot
-    {N L C : Subgroup G} [hN : (N.subgroupOf L).Normal]
-    (hCL : C ≤ L)
-    (hmap : (C.subgroupOf L).map (QuotientGroup.mk' (N.subgroupOf L)) = ⊥) :
-    C ≤ N := by
-  intro x hxC
-  have hxsub : (⟨x, hCL hxC⟩ : L) ∈ C.subgroupOf L := by
-    simpa [Subgroup.mem_subgroupOf] using hxC
-  have hxmap :
-      QuotientGroup.mk' (N.subgroupOf L) (⟨x, hCL hxC⟩ : L) ∈
-        (C.subgroupOf L).map (QuotientGroup.mk' (N.subgroupOf L)) :=
-    Subgroup.mem_map_of_mem (QuotientGroup.mk' (N.subgroupOf L)) hxsub
-  have hxbot :
-      QuotientGroup.mk' (N.subgroupOf L) (⟨x, hCL hxC⟩ : L) = 1 := by
-    simpa [hmap] using hxmap
-  have hxker : (⟨x, hCL hxC⟩ : L) ∈ (QuotientGroup.mk' (N.subgroupOf L)).ker := by
-    simpa [MonoidHom.mem_ker] using hxbot
-  have hxNsub : (⟨x, hCL hxC⟩ : L) ∈ N.subgroupOf L := by
-    simpa [QuotientGroup.ker_mk'] using hxker
-  simpa [Subgroup.mem_subgroupOf] using hxNsub
+    (CFSG.normalizer_le_centralizer_normalizer (G := G) X).trans hNCX_le_M
 
 private theorem CFSG.section14_7_xi_le_kstar_of_xstar
     {M K Xi Mi Ki Xstar : Subgroup G}
@@ -538,7 +489,7 @@ private theorem CFSG.section14_7_xi_le_kstar_of_xstar
       ((section14KStar Mi Ki).subgroupOf (Ki ⊔ section14KStar Mi Ki)).IsComplement'
         (Ki.subgroupOf (Ki ⊔ section14KStar Mi Ki))
     exact
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := section14KStar Mi Ki) (R := Ki) hKi_norm_Kistar
         (by simpa [disjoint_iff, Kistar, inf_comm] using hZdp.2.2.2.1)
   have hcompKi :
@@ -554,7 +505,7 @@ private theorem CFSG.section14_7_xi_le_kstar_of_xstar
   have hXiMap_dvd_card :
       Nat.card ((Xi.subgroupOf Zi).map q) ∣ Nat.card Xi := by
     have hcard_sub : Nat.card (Xi.subgroupOf Zi) = Nat.card Xi :=
-      natCard_subgroupOf_eq Xi Zi hXiZ
+      CFSG.rankThree_card_subgroupOf_eq Xi Zi hXiZ
     exact (Subgroup.card_map_dvd (H := Xi.subgroupOf Zi) q).trans (by simp [hcard_sub])
   have hQuot_card :
       Nat.card (Zi ⧸ (Kistar.subgroupOf Zi)) = Nat.card Ki := by
@@ -562,14 +513,14 @@ private theorem CFSG.section14_7_xi_le_kstar_of_xstar
       Nat.card (Zi ⧸ (Kistar.subgroupOf Zi)) =
           Nat.card (Ki.subgroupOf Zi) := by
             exact Nat.card_congr hcompKi.QuotientMulEquiv.toEquiv
-      _ = Nat.card Ki := natCard_subgroupOf_eq Ki Zi le_sup_left
+      _ = Nat.card Ki := CFSG.rankThree_card_subgroupOf_eq Ki Zi le_sup_left
   have hXiMap_dvd_quot :
       Nat.card ((Xi.subgroupOf Zi).map q) ∣ Nat.card (Zi ⧸ (Kistar.subgroupOf Zi)) :=
     (Subgroup.card_subgroup_dvd_card ((Xi.subgroupOf Zi).map q))
   have hp_not_Ki : ¬ p.val ∣ Nat.card Ki := by
     intro hpKi
     have hpKiSub : p.val ∣ Nat.card (Ki.subgroupOf Mi) := by
-      simpa [natCard_subgroupOf_eq Ki Mi hKi.1] using hpKi
+      simpa [CFSG.rankThree_card_subgroupOf_eq Ki Mi hKi.1] using hpKi
     have hpκMi : p ∈ section14KappaPrimes Mi :=
       hKi.2.p_in_pi_of_p_dvd_card p hpKiSub
     exact section14_kappa_subset_not_sigma (M := Mi) hpκMi hpσMi
@@ -583,7 +534,7 @@ private theorem CFSG.section14_7_xi_le_kstar_of_xstar
     apply (Subgroup.eq_bot_iff_card (H := (Xi.subgroupOf Zi).map q)).2
     exact hXiMap_card_one
   exact
-    section14_7_subgroup_le_of_subgroupOf_quotient_map_eq_bot
+    CFSG.section12_subgroup_le_of_subgroupOf_quotient_map_eq_bot_pre
       (G := G) (N := Kistar) (L := Zi) (C := Xi) hXiZ (by simpa [q] using hXiMap_bot)
 
 private theorem CFSG.section14_7_z_le_M_of_kstar_prime
@@ -871,7 +822,7 @@ private theorem CFSG.section14_7_kistar_le_k_of_xstar
       change (H.subgroupOf M).map (MulAut.conj m⁻¹).toMonoidHom ≤ K.subgroupOf M
       simpa [hHsub_eq] using hHsub_conj_inv_le
     exact
-      section14_conjBy_le_of_subgroupOf_conjBy_le
+      CFSG.section12_conjBy_le_of_subgroupOf_conjBy_le_local
         (G := G) (H := H) (K := K) (M := M) (g := (m : G)⁻¹)
         hmInvM hHLeM hsub
   have hH_le_Kconj : H ≤ K.conjBy (m : G) := by
@@ -902,7 +853,7 @@ private theorem CFSG.section14_7_kistar_le_k_of_xstar
   have hmNormK : (m : G) ∈ Subgroup.normalizer (K : Set G) :=
     (mem_subgroupNormalizerIn.mp hmNK).1
   have hKconj : K.conjBy (m : G) = K :=
-    section11_conjBy_eq_of_mem_normalizer hmNormK
+    CFSG.conjBy_eq_of_mem_normalizer_local hmNormK
   exact hKistarLeH.trans (by simpa [hKconj] using hH_le_Kconj)
 
 private theorem CFSG.section14_7_single_overgroup_data_of_xstar
@@ -1280,7 +1231,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
         ((section14KStar M K).subgroupOf (K ⊔ section14KStar M K)).IsComplement'
           (K.subgroupOf (K ⊔ section14KStar M K))
       exact
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := section14KStar M K) (R := K) hK_norm_Kstar
           (by simpa [disjoint_iff, inf_comm] using hZdp.2.2.2.1)
     have hcompK :
@@ -1296,7 +1247,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
       QuotientGroup.mk' ((section14KStar M K).subgroupOf Z)
     have hXMap_dvd_card : Nat.card ((X.subgroupOf Z).map φ) ∣ Nat.card X := by
       have hcard_sub : Nat.card (X.subgroupOf Z) = Nat.card X :=
-        natCard_subgroupOf_eq X Z (by simpa [Z] using hXZ)
+        CFSG.rankThree_card_subgroupOf_eq X Z (by simpa [Z] using hXZ)
       exact (Subgroup.card_map_dvd (H := X.subgroupOf Z) φ).trans (by
         simp [hcard_sub])
     have hQuot_card :
@@ -1305,7 +1256,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
         Nat.card (Z ⧸ ((section14KStar M K).subgroupOf Z)) =
             Nat.card (K.subgroupOf Z) := by
               exact Nat.card_congr hcompK.QuotientMulEquiv.toEquiv
-        _ = Nat.card K := natCard_subgroupOf_eq K Z le_sup_left
+        _ = Nat.card K := CFSG.rankThree_card_subgroupOf_eq K Z le_sup_left
     have hXMap_dvd_quot :
         Nat.card ((X.subgroupOf Z).map φ) ∣
           Nat.card (Z ⧸ ((section14KStar M K).subgroupOf Z)) :=
@@ -1327,7 +1278,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
     have hXMap_bot : (X.subgroupOf Z).map φ = ⊥ := by
       exact (Subgroup.eq_bot_iff_card (H := (X.subgroupOf Z).map φ)).2 hXMap_card_one
     exact
-      section14_7_subgroup_le_of_subgroupOf_quotient_map_eq_bot
+      CFSG.section12_subgroup_le_of_subgroupOf_quotient_map_eq_bot_pre
         (G := G) (N := section14KStar M K) (L := Z) (C := X)
         (by simpa [Z] using hXZ) (by simpa [φ] using hXMap_bot)
   · left
@@ -1341,7 +1292,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
     have hcompK :
         (K.subgroupOf Z).IsComplement' ((section14KStar M K).subgroupOf Z) := by
       simpa [Z] using
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := K) (R := section14KStar M K) hKstar_norm_K
           (by simpa [disjoint_iff] using hZdp.2.2.2.1)
     have hcompKstar :
@@ -1355,7 +1306,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
     let φ : Z →* Z ⧸ (K.subgroupOf Z) := QuotientGroup.mk' (K.subgroupOf Z)
     have hXMap_dvd_card : Nat.card ((X.subgroupOf Z).map φ) ∣ Nat.card X := by
       have hcard_sub : Nat.card (X.subgroupOf Z) = Nat.card X :=
-        natCard_subgroupOf_eq X Z (by simpa [Z, section14Z, sup_comm] using hXZ)
+        CFSG.rankThree_card_subgroupOf_eq X Z (by simpa [Z, section14Z, sup_comm] using hXZ)
       exact (Subgroup.card_map_dvd (H := X.subgroupOf Z) φ).trans (by
         simp [hcard_sub])
     have hQuot_card :
@@ -1365,7 +1316,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
             Nat.card ((section14KStar M K).subgroupOf Z) := by
               exact Nat.card_congr hcompKstar.QuotientMulEquiv.toEquiv
         _ = Nat.card (section14KStar M K) :=
-          natCard_subgroupOf_eq (section14KStar M K) Z le_sup_left
+          CFSG.rankThree_card_subgroupOf_eq (section14KStar M K) Z le_sup_left
     have hXMap_dvd_quot :
         Nat.card ((X.subgroupOf Z).map φ) ∣ Nat.card (Z ⧸ (K.subgroupOf Z)) :=
       Subgroup.card_subgroup_dvd_card ((X.subgroupOf Z).map φ)
@@ -1376,8 +1327,8 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
       have hpMsigmaSub : p.val ∣ Nat.card (section10MsigmaSubgroup M) := by
         have hcardMsigma :
             Nat.card (section10MsigmaSubgroup M) = Nat.card (section10Msigma M) := by
-          simpa [section14_msigma_subgroupOf_eq (M := M)] using
-            (section12_card_subgroupOf_eq (section14_msigma_le M))
+          simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using
+            (section12_card_subgroupOf_eq (CFSG.section11_msigma_le M))
         rw [hcardMsigma]
         exact hpMsigma
       have hpσ' : p ∈ section10SigmaPrimes M :=
@@ -1392,7 +1343,7 @@ public theorem CFSG.section14_7_primeOrder_le_k_or_kstar_of_z
     have hXMap_bot : (X.subgroupOf Z).map φ = ⊥ := by
       exact (Subgroup.eq_bot_iff_card (H := (X.subgroupOf Z).map φ)).2 hXMap_card_one
     exact
-      section14_7_subgroup_le_of_subgroupOf_quotient_map_eq_bot
+      CFSG.section12_subgroup_le_of_subgroupOf_quotient_map_eq_bot_pre
         (G := G) (N := K) (L := Z) (C := X)
         (by simpa [Z, section14Z, sup_comm] using hXZ) (by simpa [φ] using hXMap_bot)
 
@@ -1526,15 +1477,15 @@ private theorem CFSG.section14_7_base_kstar_hall_sigma_in_z
   · intro p hpKstar
     have hpMsigma : p.val ∣ Nat.card (section10Msigma M) := by
       have hpKstar' : p.val ∣ Nat.card (section14KStar M K) := by
-        simpa [natCard_subgroupOf_eq (section14KStar M K) Z le_sup_right] using hpKstar
+        simpa [CFSG.rankThree_card_subgroupOf_eq (section14KStar M K) Z le_sup_right] using hpKstar
       exact hpKstar'.trans <| Subgroup.card_dvd_of_le (by
         intro x hx
         exact hx.1)
     have hpMsigmaSub : p.val ∣ Nat.card (section10MsigmaSubgroup M) := by
       have hcardMsigma :
           Nat.card (section10MsigmaSubgroup M) = Nat.card (section10Msigma M) := by
-        simpa [section14_msigma_subgroupOf_eq (M := M)] using
-          (section12_card_subgroupOf_eq (section14_msigma_le M))
+        simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using
+          (section12_card_subgroupOf_eq (CFSG.section11_msigma_le M))
       rw [hcardMsigma]
       exact hpMsigma
     exact ((theorem_10_2_b hM.1).2).p_in_pi_of_p_dvd_card p hpMsigmaSub
@@ -1548,14 +1499,14 @@ private theorem CFSG.section14_7_base_kstar_hall_sigma_in_z
         ((section14KStar M K).subgroupOf (K ⊔ section14KStar M K)).IsComplement'
           (K.subgroupOf (K ⊔ section14KStar M K))
       exact
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := section14KStar M K) (R := K) hK_norm_Kstar
           (by simpa [disjoint_iff, inf_comm] using hZdp.2.2.2.1)
     have hidx : ((section14KStar M K).subgroupOf Z).index = Nat.card K := by
       calc
         ((section14KStar M K).subgroupOf Z).index = Nat.card (K.subgroupOf Z) := by
           exact hcompKstar.symm.index_eq_card
-        _ = Nat.card K := natCard_subgroupOf_eq K Z le_sup_left
+        _ = Nat.card K := CFSG.rankThree_card_subgroupOf_eq K Z le_sup_left
     have hpK : p.val ∣ Nat.card K := by
       simpa [hidx] using hpidx
     have hpKsub : p.val ∣ Nat.card (K.subgroupOf M) := by
@@ -1614,7 +1565,7 @@ private theorem CFSG.section14_7_kstarOfOvergroupFamily_hall_sigma_in_z
   · intro p hpKistar
     have hpMsigma : p.val ∣ Nat.card (section10Msigma Mi) := by
       have hpKistar' : p.val ∣ Nat.card Kistar := by
-        simpa [Kistar, natCard_subgroupOf_eq Kistar (section14Z M K) (hKistarLeK.trans le_sup_left)]
+        simpa [Kistar, CFSG.rankThree_card_subgroupOf_eq Kistar (section14Z M K) (hKistarLeK.trans le_sup_left)]
           using hpKistar
       exact hpKistar'.trans <| Subgroup.card_dvd_of_le (by
         intro x hx
@@ -1622,8 +1573,8 @@ private theorem CFSG.section14_7_kstarOfOvergroupFamily_hall_sigma_in_z
     have hpMsigmaSub : p.val ∣ Nat.card (section10MsigmaSubgroup Mi) := by
       have hcardMsigma :
           Nat.card (section10MsigmaSubgroup Mi) = Nat.card (section10Msigma Mi) := by
-        simpa [section14_msigma_subgroupOf_eq (M := Mi)] using
-          (section12_card_subgroupOf_eq (section14_msigma_le Mi))
+        simpa [CFSG.section12Msigma_subgroupOf_eq (M := Mi)] using
+          (section12_card_subgroupOf_eq (CFSG.section11_msigma_le Mi))
       rw [hcardMsigma]
       exact hpMsigma
     exact ((theorem_10_2_b hMiP.1).2).p_in_pi_of_p_dvd_card p hpMsigmaSub
@@ -1637,7 +1588,7 @@ private theorem CFSG.section14_7_kstarOfOvergroupFamily_hall_sigma_in_z
         ((section14KStar Mi Ki).subgroupOf (Ki ⊔ section14KStar Mi Ki)).IsComplement'
           (Ki.subgroupOf (Ki ⊔ section14KStar Mi Ki))
       exact
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := section14KStar Mi Ki) (R := Ki) hKi_norm_Kistar
           (by simpa [disjoint_iff, Kistar, inf_comm] using hZdp.2.2.2.1)
     have hcompKistar' :
@@ -1648,7 +1599,7 @@ private theorem CFSG.section14_7_kstarOfOvergroupFamily_hall_sigma_in_z
         (Kistar.subgroupOf (section14Z M K)).index =
             Nat.card (Ki.subgroupOf (section14Z M K)) := by
               exact hcompKistar'.symm.index_eq_card
-        _ = Nat.card Ki := natCard_subgroupOf_eq Ki (section14Z M K) hKiLeZ
+        _ = Nat.card Ki := CFSG.rankThree_card_subgroupOf_eq Ki (section14Z M K) hKiLeZ
     have hpKi : p.val ∣ Nat.card Ki := by
       simpa [hidx] using hpidx
     have hpKiSub : p.val ∣ Nat.card (Ki.subgroupOf Mi) := by
@@ -1721,7 +1672,7 @@ private theorem CFSG.section14_7_totalKstarJoin_eq_z
       have hpBaseCard : q.val ∣ Nat.card (section14KStar M K) := by
         exact hpXcard.trans (Subgroup.card_dvd_of_le hXBase)
       have hpBaseSubCard : q.val ∣ Nat.card ((section14KStar M K).subgroupOf Z) := by
-        simpa [natCard_subgroupOf_eq (section14KStar M K) Z hBaseLeZ] using hpBaseCard
+        simpa [CFSG.rankThree_card_subgroupOf_eq (section14KStar M K) Z hBaseLeZ] using hpBaseCard
       have hpSigma : q ∈ section10SigmaPrimes M :=
         hBaseHall.p_in_pi_of_p_dvd_card q hpBaseSubCard
       exact (hBaseHall.p_in_pi_of_p_dvd_index q hpBaseIdx) hpSigma
@@ -1769,7 +1720,7 @@ private theorem CFSG.section14_7_totalKstarJoin_eq_z
       have hpKistarCard : q.val ∣ Nat.card Kistar := by
         exact hpXcard.trans (Subgroup.card_dvd_of_le hXKistar)
       have hpKistarSubCard : q.val ∣ Nat.card (Kistar.subgroupOf Z) := by
-        simpa [Kistar, natCard_subgroupOf_eq Kistar Z hKistarLeZ] using hpKistarCard
+        simpa [Kistar, CFSG.rankThree_card_subgroupOf_eq Kistar Z hKistarLeZ] using hpKistarCard
       have hpSigma : q ∈ section10SigmaPrimes Mi :=
         hKistarHall.p_in_pi_of_p_dvd_card q hpKistarSubCard
       exact (hKistarHall.p_in_pi_of_p_dvd_index q hpKistarIdx) hpSigma
@@ -1831,7 +1782,7 @@ private theorem CFSG.section14_7_overgroupFamilyKstarJoin_eq_k
       ((section14KStar M K).subgroupOf (Jfam ⊔ section14KStar M K)).IsComplement'
         (Jfam.subgroupOf (Jfam ⊔ section14KStar M K)) := by
     simpa [Jfam] using
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := section14KStar M K) (R := Jfam) hJfam_norm_Kstar
         (by simpa [disjoint_iff, Jfam] using hdisjFam)
   have hcompFam :
@@ -1843,7 +1794,7 @@ private theorem CFSG.section14_7_overgroupFamilyKstarJoin_eq_k
       ((section14KStar M K).subgroupOf (K ⊔ section14KStar M K)).IsComplement'
         (K.subgroupOf (K ⊔ section14KStar M K))
     exact
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := section14KStar M K) (R := K) hK_norm_Kstar
         (by simpa [disjoint_iff, inf_comm] using hZdp.2.2.2.1)
   have hcardJfam : Nat.card Jfam = Nat.card K := by
@@ -1852,7 +1803,7 @@ private theorem CFSG.section14_7_overgroupFamilyKstarJoin_eq_k
     calc
       Nat.card Jfam = Nat.card (Jfam.subgroupOf Z) := by
         symm
-        exact natCard_subgroupOf_eq Jfam Z (show Jfam ≤ Z from by
+        exact CFSG.rankThree_card_subgroupOf_eq Jfam Z (show Jfam ≤ Z from by
           rw [← htop]
           exact le_sup_right)
       _ = ((section14KStar M K).subgroupOf Z).index := hidxFam.symm
@@ -1860,37 +1811,11 @@ private theorem CFSG.section14_7_overgroupFamilyKstarJoin_eq_k
         calc
           ((section14KStar M K).subgroupOf Z).index = Nat.card (K.subgroupOf Z) := by
             exact hcompK.symm.index_eq_card
-          _ = Nat.card K := natCard_subgroupOf_eq K Z le_sup_left
+          _ = Nat.card K := CFSG.rankThree_card_subgroupOf_eq K Z le_sup_left
   exact Subgroup.eq_of_le_of_card_ge hJfamLeK hcardJfam.ge
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section14_centralizer_conjBy
-    (X : Subgroup G) (a : G) :
-    (Subgroup.centralizer (X : Set G)).conjBy a =
-      Subgroup.centralizer (X.conjBy a : Set G) := by
-  ext y
-  constructor
-  · intro hy
-    rcases Subgroup.mem_map.mp hy with ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    intro x hxX
-    rcases Subgroup.mem_map.mp hxX with ⟨x0, hx0, rfl⟩
-    have hcomm := hz x0 hx0
-    have hcomm' := congrArg (fun t : G => a * t * a⁻¹) hcomm
-    simpa [mul_assoc] using hcomm'
-  · intro hy
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    refine ⟨a⁻¹ * y * a, ?_, by simp [mul_assoc, MulAut.conj_apply]⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro x hxX
-    have hxX' : a * x * a⁻¹ ∈ X.conjBy a := by
-      exact Subgroup.mem_map.mpr ⟨x, hxX, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have hcomm := hy (a * x * a⁻¹) hxX'
-    have hcomm' := congrArg (fun t : G => a⁻¹ * t * a) hcomm
-    simpa [mul_assoc] using hcomm'
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section14_maximalSubgroupsContaining_centralizer_conjBy
+public theorem CFSG.section14_maximalSubgroupsContaining_centralizer_conjBy
     {X M : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
     (g : G)
@@ -1903,7 +1828,7 @@ private theorem CFSG.section14_maximalSubgroupsContaining_centralizer_conjBy
     have hHinv :
         H.conjBy g⁻¹ ∈
           section9MaximalSubgroupsContaining (Subgroup.centralizer (X : Set G)) := by
-      refine ⟨section14_maximal_conjBy (G := G) hH.1 g⁻¹, ?_⟩
+      refine ⟨CFSG.section10_maximal_conjBy (G := G) hH.1 g⁻¹, ?_⟩
       intro x hxC
       have hxCgMap :
           g * x * g⁻¹ ∈ (Subgroup.centralizer (X : Set G)).conjBy g := by
@@ -1918,7 +1843,7 @@ private theorem CFSG.section14_maximalSubgroupsContaining_centralizer_conjBy
       simpa using hmem
     have hHeq : H = M.conjBy g := by
       calc
-        H = (H.conjBy g⁻¹).conjBy g := (section11_conjBy_inv' (G := G) H g).symm
+        H = (H.conjBy g⁻¹).conjBy g := (Subgroup.conjBy_inv' (G := G) H g).symm
         _ = M.conjBy g := by rw [hHinv_eq]
     simp [hHeq]
   · intro hH
@@ -1927,7 +1852,7 @@ private theorem CFSG.section14_maximalSubgroupsContaining_centralizer_conjBy
     have hMcent :
         M ∈ section9MaximalSubgroupsContaining (Subgroup.centralizer (X : Set G)) := by
       simp [huniq]
-    refine ⟨section14_maximal_conjBy (G := G) hM g, ?_⟩
+    refine ⟨CFSG.section10_maximal_conjBy (G := G) hM g, ?_⟩
     intro x hxC
     have hxBackMap :
         g⁻¹ * x * g ∈ (Subgroup.centralizer (X.conjBy g : Set G)).conjBy g⁻¹ := by
@@ -1935,7 +1860,7 @@ private theorem CFSG.section14_maximalSubgroupsContaining_centralizer_conjBy
     have hxBack : g⁻¹ * x * g ∈ Subgroup.centralizer (X : Set G) := by
       have hxBack' :
           g⁻¹ * x * g ∈ Subgroup.centralizer (((X.conjBy g).conjBy g⁻¹) : Set G) := by
-        simpa [section14_centralizer_conjBy (G := G) (X := X.conjBy g) (a := g⁻¹)] using
+        simpa [section14_centralizer_conjBy (G := G) (H := X.conjBy g) (g := g⁻¹)] using
           hxBackMap
       simpa [section11_conjBy_inv] using hxBack'
     exact Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, hMcent.2 hxBack, by
@@ -2010,7 +1935,7 @@ private theorem CFSG.section14_7_not_conjugate_of_distinct_overgroupFamily
     change section14Z M K ≤ Mi
     rw [hZeqZi]
     exact sup_le hKi.1 <|
-      (inf_le_left : section14KStar Mi Ki ≤ section10Msigma Mi).trans (section14_msigma_le Mi)
+      (inf_le_left : section14KStar Mi Ki ≤ section10Msigma Mi).trans (CFSG.section11_msigma_le Mi)
   have hZneTop : Z ≠ ⊤ := by
     intro hZtop
     have htop_le : (⊤ : Subgroup G) ≤ Mi := by simpa [Z, hZtop] using hZleMi
@@ -2036,13 +1961,13 @@ private theorem CFSG.section14_7_not_conjugate_of_distinct_overgroupFamily
         exact hz.symm
   have hXiConjLeKjstar : Xi.conjBy (z : G) ≤ Kjstar := by
     exact
-      section14_conjBy_le_of_subgroupOf_conjBy_le
+      CFSG.section12_conjBy_le_of_subgroupOf_conjBy_le_local
         (G := G) (H := Xi) (K := Kjstar) (M := Z) (g := (z : G))
         z.property hXiLeZ hXiSubConjLe
   have hXiConjPrimeJ : Xi.conjBy (z : G) ∈ section12PrimeOrderSubgroups Kjstar := by
     rcases hXi.2 with ⟨q, hXiCard⟩
     refine ⟨hXiConjLeKjstar, ⟨q, ?_⟩⟩
-    simpa [section14_card_conjBy (G := G) Xi (z : G)] using hXiCard
+    simpa [CFSG.section10_conjBy_card (G := G) Xi (z : G)] using hXiCard
   have huniqI0 :
       section9MaximalSubgroupsContaining (Subgroup.centralizer (Xi : Set G)) = {Mi} := by
     simpa [Kistar] using
@@ -2050,7 +1975,7 @@ private theorem CFSG.section14_7_not_conjugate_of_distinct_overgroupFamily
   have hzMi : (z : G) ∈ Mi := hZleMi z.property
   have hMiConj : Mi.conjBy (z : G) = Mi := by
     exact
-      section11_conjBy_eq_of_mem_normalizer
+      CFSG.conjBy_eq_of_mem_normalizer_local
         (H := Mi) (Subgroup.le_normalizer hzMi)
   have huniqI :
       section9MaximalSubgroupsContaining
@@ -2172,7 +2097,7 @@ private theorem CFSG.section14_7_kstarOfOvergroupFamily_le_ki_of_distinct
       ((section14KStar Mi Ki).subgroupOf (Ki ⊔ section14KStar Mi Ki)).IsComplement'
         (Ki.subgroupOf (Ki ⊔ section14KStar Mi Ki))
     exact
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := section14KStar Mi Ki) (R := Ki) hKi_norm_Kistar
         (by simpa [disjoint_iff, Kistar, inf_comm] using hZdp.2.2.2.1)
   have hcompKistar' :
@@ -2218,7 +2143,7 @@ private theorem CFSG.section14_7_kstarOfOvergroupFamily_le_ki_of_distinct
   have hMap_bot : (Kjstar.subgroupOf Z).map φ = ⊥ := by
     exact (Subgroup.eq_bot_iff_card (H := (Kjstar.subgroupOf Z).map φ)).2 hMap_card_one
   exact
-    section14_7_subgroup_le_of_subgroupOf_quotient_map_eq_bot
+    CFSG.section12_subgroup_le_of_subgroupOf_quotient_map_eq_bot_pre
       (G := G) (N := Ki) (L := Z) (C := Kjstar)
       hKjstarLeZ (by simpa [φ] using hMap_bot)
 
@@ -2418,7 +2343,7 @@ private theorem CFSG.section14_7_otherKstarJoinOfOvergroupFamily_eq_ki
   have hcompJ0 :
       (Kistar.subgroupOf (J ⊔ Kistar)).IsComplement' (J.subgroupOf (J ⊔ Kistar)) := by
     simpa [J, inf_comm] using
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := Kistar) (R := J) hJ_norm_Kistar
         (by simpa [disjoint_iff, J, inf_comm] using hdisjJ)
   have hcompJ :
@@ -2434,7 +2359,7 @@ private theorem CFSG.section14_7_otherKstarJoinOfOvergroupFamily_eq_ki
         ((section14KStar Mi Ki).subgroupOf (Ki ⊔ section14KStar Mi Ki)).IsComplement'
           (Ki.subgroupOf (Ki ⊔ section14KStar Mi Ki))
       exact
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := section14KStar Mi Ki) (R := Ki) hKi_norm_Kistar
           (by simpa [disjoint_iff, Kistar, inf_comm] using hZdp.2.2.2.1)
     simpa using (hZeqZi.symm ▸ hcomp)
@@ -2442,13 +2367,13 @@ private theorem CFSG.section14_7_otherKstarJoinOfOvergroupFamily_eq_ki
     calc
       Nat.card J = Nat.card (J.subgroupOf Z) := by
         symm
-        exact natCard_subgroupOf_eq J Z (hJleKi.trans hKiLeZ)
+        exact CFSG.rankThree_card_subgroupOf_eq J Z (hJleKi.trans hKiLeZ)
       _ = (Kistar.subgroupOf Z).index := hcompJ.symm.index_eq_card.symm
       _ = Nat.card Ki := by
         calc
           (Kistar.subgroupOf Z).index = Nat.card (Ki.subgroupOf Z) := by
             exact hcompKistar.symm.index_eq_card
-          _ = Nat.card Ki := natCard_subgroupOf_eq Ki Z hKiLeZ
+          _ = Nat.card Ki := CFSG.rankThree_card_subgroupOf_eq Ki Z hKiLeZ
   exact Subgroup.eq_of_le_of_card_ge hJleKi hcardJ.ge
 
 private noncomputable def CFSG.section14_7_factorUnion
@@ -2467,7 +2392,7 @@ public noncomputable def CFSG.section14_7_TSet
   (section14Z M K : Set G) \ section14_7_factorUnion (G := G) (M := M) (K := K) hM hK
 
 omit [IsMinCE G] in
-private theorem CFSG.section14_isPiElement_of_mem_hall
+public theorem CFSG.section14_isPiElement_of_mem_hall
     {M K : Subgroup G} {π : Set Nat.Primes}
     (hK : section12HallSubgroupIn π K M)
     {x : G} (hx : x ∈ K) :
@@ -2516,7 +2441,7 @@ private theorem CFSG.section14_7_exists_alt2_of_mem_TSet
     intro ht1
     exact htNotBase (by simp [ht1])
   obtain ⟨q, z, hz_zpowt, _hzZ, hzne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G)
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
       (B := section14Z M K) htZ htne
   let X : Subgroup G := Subgroup.zpowers z
   have hX :
@@ -2754,7 +2679,7 @@ public theorem CFSG.section14_isPiElement_conjBy_inv
     have hcard :
         Nat.card (Subgroup.zpowers (g⁻¹ * x * g)) = Nat.card (Subgroup.zpowers x) := by
       rw [section14_zpowers_conjBy_inv (G := G) x g]
-      simpa using section14_card_conjBy (G := G) (Subgroup.zpowers x) g⁻¹
+      simpa using CFSG.section10_conjBy_card (G := G) (Subgroup.zpowers x) g⁻¹
     simpa [section14ElementPrimeSupport, subgroupPrimeSet, hcard] using hp
   exact hx hp'
 
@@ -2893,7 +2818,7 @@ private theorem CFSG.section14_7_mem_z_of_mem_TSet_of_conj_mem_z
     apply hy'ne
     have hconj := congrArg (fun z : G => g * z * g⁻¹) hy1
     simpa [mul_assoc] using hconj
-  have hyM0 : y ∈ M0 := section14_msigma_le M0 (hM0y.2 (by simp))
+  have hyM0 : y ∈ M0 := CFSG.section11_msigma_le M0 (hM0y.2 (by simp))
   have hgM0 : g ∈ M0 := by
     by_contra hgNotM0
     have hgInvNotM0 : g⁻¹ ∉ M0 := by
@@ -3192,7 +3117,7 @@ public theorem CFSG.section14_7_conjClosure_TSet_disjoint_conjClosure_tilde
     simpa [htEq, g] using
       (section14_mem_tilde_conjBy (G := G) (M := H) (g := u) (a := g) huTilde)
   have hHg : H.conjBy g⁻¹ ∈ section9MaximalSubgroups G :=
-    section14_maximal_conjBy (G := G) hH g⁻¹
+    CFSG.section10_maximal_conjBy (G := G) hH g⁻¹
   exact
     (Set.eq_empty_iff_forall_notMem.mp
       (section14_7_TSet_disjoint_tilde (G := G) (M := M) (K := K) (H := H.conjBy g⁻¹)
@@ -3585,7 +3510,7 @@ private theorem CFSG.section14_z_le_of_hall_kappa
     section14Z M K ≤ M := by
   rw [section14Z]
   exact sup_le hK.1
-    ((inf_le_left : section14KStar M K ≤ section10Msigma M).trans (section14_msigma_le M))
+    ((inf_le_left : section14KStar M K ≤ section10Msigma M).trans (CFSG.section11_msigma_le M))
 
 private theorem CFSG.section14_7_normalizer_primeOrderSubgroup_not_le_M
     {M K X : Subgroup G}
@@ -3684,42 +3609,14 @@ private theorem CFSG.section14_7_z_lt_overgroupFamily
     exact hNX_not_le_M hNX_le_M
   exact lt_of_le_of_ne hZleMi hZne
 
-omit [IsMinCE G] in
-private theorem CFSG.section14_two_mul_card_of_lt
-    {H L : Subgroup G}
-    (hHL : H < L) :
-    2 * Nat.card H ≤ Nat.card L := by
-  let Hsub : Subgroup L := H.subgroupOf L
-  have hcardHsub : Nat.card Hsub = Nat.card H :=
-    section12_card_subgroupOf_eq hHL.1
-  have hidx_ne_one : Hsub.index ≠ 1 := by
-    intro hidx
-    have hHsub_top : Hsub = ⊤ := Subgroup.index_eq_one.mp hidx
-    have hLleH : L ≤ H := (Subgroup.subgroupOf_eq_top).1 hHsub_top
-    exact hHL.2 hLleH
-  have hidx_pos : 0 < Hsub.index := by
-    exact Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := Hsub))
-  have htwo_le_idx : 2 ≤ Hsub.index := by
-    omega
-  have hmul : Nat.card H * Hsub.index = Nat.card L := by
-    calc
-      Nat.card H * Hsub.index = Nat.card Hsub * Hsub.index := by rw [hcardHsub]
-      _ = Nat.card L := by
-            exact Subgroup.card_mul_index (H := Hsub)
-  have htwo_mul : 2 * Nat.card H ≤ Nat.card H * Hsub.index := by
-    calc
-      2 * Nat.card H = Nat.card H * 2 := by simp [Nat.mul_comm]
-      _ ≤ Nat.card H * Hsub.index := Nat.mul_le_mul_left _ htwo_le_idx
-  exact htwo_mul.trans_eq hmul
-
 private theorem CFSG.section14_7_two_mul_card_z_le_card_self
     {M K : Subgroup G}
     (hM : M ∈ section14MFamilyP G)
     (hK : section12HallSubgroupIn (section14KappaPrimes M) K M) :
     2 * Nat.card (section14Z M K) ≤ Nat.card M := by
   exact
-    section14_two_mul_card_of_lt
-      (G := G) (H := section14Z M K) (L := M)
+    CFSG.two_mul_card_le_of_lt
+      (G := G) (H := section14Z M K) (K := M)
       (section14_7_z_lt_self (G := G) (M := M) (K := K) hM hK)
 
 private theorem CFSG.section14_7_two_mul_card_z_le_card_overgroupFamily
@@ -3729,8 +3626,8 @@ private theorem CFSG.section14_7_two_mul_card_z_le_card_overgroupFamily
     (hMiFam : Mi ∈ section14_7_overgroupFamily K) :
     2 * Nat.card (section14Z M K) ≤ Nat.card Mi := by
   exact
-    section14_two_mul_card_of_lt
-      (G := G) (H := section14Z M K) (L := Mi)
+    CFSG.two_mul_card_le_of_lt
+      (G := G) (H := section14Z M K) (K := Mi)
       (section14_7_z_lt_overgroupFamily
         (G := G) (M := M) (K := K) (Mi := Mi) hM hK hMiFam)
 
@@ -3775,7 +3672,7 @@ private theorem CFSG.section14_card_conjClosure_tilde_eq_q_of_complement
         (Nat.card G : ℚ) := by
   have hcomp' :
       (K.subgroupOf M).IsComplement' (section10MsigmaSubgroup M) :=
-    section14_complement_to_msigma_isComplement' (M := M) (E := K) hcomp
+    CFSG.section12_complement_to_msigma_isComplement' (M := M) (E := K) hcomp
   have hkm :
       Nat.card K * Nat.card (section10Msigma M) = Nat.card M := by
     calc
@@ -3784,8 +3681,8 @@ private theorem CFSG.section14_card_conjClosure_tilde_eq_q_of_complement
             have hKsub : Nat.card (K.subgroupOf M) = Nat.card K :=
               section12_card_subgroupOf_eq hcomp.2.1
             have hσsub : Nat.card (section10MsigmaSubgroup M) = Nat.card (section10Msigma M) := by
-              simpa [section14_msigma_subgroupOf_eq (M := M)] using
-                (section12_card_subgroupOf_eq (section14_msigma_le M))
+              simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using
+                (section12_card_subgroupOf_eq (CFSG.section11_msigma_le M))
             rw [← hKsub, ← hσsub]
       _ = Nat.card M := by
             simpa using hcomp'.card_mul_card
@@ -4141,14 +4038,14 @@ private theorem CFSG.section14_7_card_k_mul_card_kstar_eq_z
       ((section14KStar M K).subgroupOf (K ⊔ section14KStar M K)).IsComplement'
         (K.subgroupOf (K ⊔ section14KStar M K))
     exact
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := section14KStar M K) (R := K) hK_norm_Kstar
         (by simpa [disjoint_iff, inf_comm] using hZdp.2.2.2.1)
   calc
     Nat.card K * Nat.card (section14KStar M K) =
         Nat.card (K.subgroupOf Z) * Nat.card ((section14KStar M K).subgroupOf Z) := by
-          rw [← natCard_subgroupOf_eq K Z le_sup_left,
-            ← natCard_subgroupOf_eq (section14KStar M K) Z le_sup_right]
+          rw [← CFSG.rankThree_card_subgroupOf_eq K Z le_sup_left,
+            ← CFSG.rankThree_card_subgroupOf_eq (section14KStar M K) Z le_sup_right]
     _ = Nat.card Z := by
           simpa [Nat.mul_comm] using hcomp.symm.card_mul_card
     _ = Nat.card (section14Z M K) := rfl
@@ -4208,7 +4105,7 @@ private theorem CFSG.section14_7_card_ki_mul_card_kistar_eq_z
       ((section14KStar Mi Ki).subgroupOf (Ki ⊔ section14KStar Mi Ki)).IsComplement'
         (Ki.subgroupOf (Ki ⊔ section14KStar Mi Ki))
     exact
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := section14KStar Mi Ki) (R := Ki) hKi_norm_Kistar
         (by
           simpa [disjoint_iff, Ki, Kistar, section14_7_KstarOfOvergroupFamily, inf_comm]
@@ -4217,8 +4114,8 @@ private theorem CFSG.section14_7_card_ki_mul_card_kistar_eq_z
     Nat.card Ki * Nat.card Kistar =
         Nat.card (Ki.subgroupOf (section14Z Mi Ki)) *
           Nat.card (Kistar.subgroupOf (section14Z Mi Ki)) := by
-          rw [← natCard_subgroupOf_eq Ki (section14Z Mi Ki) (show Ki ≤ section14Z Mi Ki from le_sup_left),
-            ← natCard_subgroupOf_eq Kistar (section14Z Mi Ki) le_sup_right]
+          rw [← CFSG.rankThree_card_subgroupOf_eq Ki (section14Z Mi Ki) (show Ki ≤ section14Z Mi Ki from le_sup_left),
+            ← CFSG.rankThree_card_subgroupOf_eq Kistar (section14Z Mi Ki) le_sup_right]
     _ = Nat.card (section14Z Mi Ki) := by
           simpa [Nat.mul_comm] using hcomp.symm.card_mul_card
     _ = Nat.card (section14Z M K) := by rw [← hZeqZi]
@@ -5299,8 +5196,8 @@ private theorem CFSG.section14_7_card_coprime_k_kstar
   have hpMsigmaSub : p.val ∣ Nat.card (section10MsigmaSubgroup M) := by
     have hcardMsigma :
         Nat.card (section10MsigmaSubgroup M) = Nat.card (section10Msigma M) := by
-      simpa [section14_msigma_subgroupOf_eq (M := M)] using
-        (section12_card_subgroupOf_eq (section14_msigma_le M))
+      simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using
+        (section12_card_subgroupOf_eq (CFSG.section11_msigma_le M))
     rw [hcardMsigma]
     exact hpMsigma
   have hpσ : p ∈ section10SigmaPrimes M :=
@@ -5340,8 +5237,8 @@ private theorem CFSG.section14_7_z_cyclic_of_partner
         (H := section14KStar M K) (K := Z) le_sup_right).isCyclic.2 hKstarcyc
   have hcop :
       Nat.Coprime (Nat.card Ksub) (Nat.card Kstarsub) := by
-    simpa [Ksub, Kstarsub, natCard_subgroupOf_eq K Z le_sup_left,
-      natCard_subgroupOf_eq (section14KStar M K) Z le_sup_right] using
+    simpa [Ksub, Kstarsub, CFSG.rankThree_card_subgroupOf_eq K Z le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq (section14KStar M K) Z le_sup_right] using
       section14_7_card_coprime_k_kstar (G := G) (M := M) (K := K) hM hK
   have hK_norm_Kstar : K ≤ Subgroup.normalizer (section14KStar M K : Set G) := by
     intro x hxK
@@ -5354,7 +5251,7 @@ private theorem CFSG.section14_7_z_cyclic_of_partner
         ((section14KStar M K).subgroupOf (K ⊔ section14KStar M K)).IsComplement'
           (K.subgroupOf (K ⊔ section14KStar M K))
       exact
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := section14KStar M K) (R := K) hK_norm_Kstar
           (by simpa [disjoint_iff, inf_comm] using hZdp.2.2.2.1)
     exact hcompKstar.symm
@@ -5417,7 +5314,7 @@ private theorem CFSG.section14_7_u_le_ambientDerived
         (by simpa [section12_card_subgroupOf_eq hUM, q'] using hqU)
     exact hqπ (Or.inl hqκ)
   have hsolvU : Group.IsSolvable U :=
-    section14_solvable_of_le_maximal hM.1 hUM
+    CFSG.section11_solvable_of_le_maximal hM.1 hUM
   have hUleComm : U ≤ ⁅U, K⁆ :=
     section8_le_commutator_of_subgroupCentralizerIn_eq_bot
       (Y := U) (R := K) hsolvU hUreg.1 hcop hfix
@@ -5427,7 +5324,7 @@ private theorem CFSG.section14_7_u_le_ambientDerived
     simpa [section12_ambientDerivedSubgroup_eq_commutator] using hcommLe
   exact hUleComm.trans hcommLeDer
 
-private theorem CFSG.section14_7_msigma_le_ambientDerived
+public theorem CFSG.section14_7_msigma_le_ambientDerived
     {M : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G) :
     section10Msigma M ≤ ambientDerivedSubgroup M := by
@@ -5435,11 +5332,11 @@ private theorem CFSG.section14_7_msigma_le_ambientDerived
     (theorem_10_2_c (G := G) hM).2
   intro x hx
   refine Subgroup.mem_map.mpr ?_
-  refine ⟨⟨x, section14_msigma_le M hx⟩, ?_, rfl⟩
-  have hxsub0 : (⟨x, section14_msigma_le M hx⟩ : M) ∈ (section10Msigma M).subgroupOf M := by
+  refine ⟨⟨x, CFSG.section11_msigma_le M hx⟩, ?_, rfl⟩
+  have hxsub0 : (⟨x, CFSG.section11_msigma_le M hx⟩ : M) ∈ (section10Msigma M).subgroupOf M := by
     exact hx
-  have hxsub : (⟨x, section14_msigma_le M hx⟩ : M) ∈ section10MsigmaSubgroup M := by
-    simpa [section14_msigma_subgroupOf_eq (G := G) (M := M)] using hxsub0
+  have hxsub : (⟨x, CFSG.section11_msigma_le M hx⟩ : M) ∈ section10MsigmaSubgroup M := by
+    simpa [CFSG.section12Msigma_subgroupOf_eq (G := G) (M := M)] using hxsub0
   exact hσsubLe hxsub
 
 private theorem CFSG.section14_7_complement_ambientDerived_of_k_cyclic
@@ -5472,7 +5369,7 @@ private theorem CFSG.section14_7_complement_ambientDerived_of_k_cyclic
       have hcomp0 :
           (N.subgroupOf (K ⊔ N)).IsComplement' (K.subgroupOf (K ⊔ N)) := by
         simpa [inf_comm] using
-          section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+          CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
             (G := G) (H := N) (R := K) hKNnorm
             (by simpa [disjoint_iff, inf_comm] using hdisj)
       change (K.subgroupOf M).IsComplement' (N.subgroupOf M)
@@ -5509,7 +5406,7 @@ private theorem CFSG.section14_7_kappa_eq_tau1_of_complement_ambientDerived
   let Dsub : Subgroup M := (ambientDerivedSubgroup M).subgroupOf M
   have hMnormD : M ≤ Subgroup.normalizer (ambientDerivedSubgroup M : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (section12_ambientDerivedSubgroup_le (G := G) (E := M))).1
+      (CFSG.section15_ambientDerived_le (G := G) (M := M))).1
       (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
   have hKDnorm : K ≤ Subgroup.normalizer (ambientDerivedSubgroup M : Set G) := hKM.trans hMnormD
   let S : Subgroup G := K ⊔ ambientDerivedSubgroup M
@@ -5518,7 +5415,7 @@ private theorem CFSG.section14_7_kappa_eq_tau1_of_complement_ambientDerived
         ((ambientDerivedSubgroup M).subgroupOf S).IsComplement'
           (K.subgroupOf S) := by
       simpa [S, inf_comm] using
-        section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+        CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
           (G := G) (H := ambientDerivedSubgroup M) (R := K) hKDnorm
           (by simpa [disjoint_iff, inf_comm] using hdisj)
     have hMeq' : S = M := by
@@ -5535,8 +5432,8 @@ private theorem CFSG.section14_7_kappa_eq_tau1_of_complement_ambientDerived
         Nat.card K * Nat.card (ambientDerivedSubgroup M) =
             Nat.card (K.subgroupOf S) *
               Nat.card ((ambientDerivedSubgroup M).subgroupOf S) := by
-                rw [natCard_subgroupOf_eq K S le_sup_left,
-                  natCard_subgroupOf_eq (ambientDerivedSubgroup M) S le_sup_right]
+                rw [CFSG.rankThree_card_subgroupOf_eq K S le_sup_left,
+                  CFSG.rankThree_card_subgroupOf_eq (ambientDerivedSubgroup M) S le_sup_right]
         _ = Nat.card S := hcomp0.symm.card_mul_card
     have hcardMul :
         Nat.card Ksub * Nat.card Dsub = Nat.card M := by
@@ -5556,7 +5453,7 @@ private theorem CFSG.section14_7_kappa_eq_tau1_of_complement_ambientDerived
             Nat.card Dsub = Nat.card (ambientDerivedSubgroup M) := by
           simpa [Dsub] using
             (section12_card_subgroupOf_eq
-              (section12_ambientDerivedSubgroup_le (G := G) (E := M)))
+              (CFSG.section15_ambientDerived_le (G := G) (M := M)))
         have hpAmbD : p.val ∣ Nat.card (ambientDerivedSubgroup M) := by
           have hcardMap :
               Nat.card (ambientDerivedSubgroup M) = Nat.card (derivedSubgroup M) := by
@@ -5581,7 +5478,7 @@ private theorem CFSG.section14_7_kappa_eq_tau1_of_complement_ambientDerived
     have hcardD : Nat.card Dsub = Nat.card (ambientDerivedSubgroup M) := by
       simpa [Dsub] using
         (section12_card_subgroupOf_eq
-          (section12_ambientDerivedSubgroup_le (G := G) (E := M)))
+          (CFSG.section15_ambientDerived_le (G := G) (M := M)))
     have hcardMap :
         Nat.card (ambientDerivedSubgroup M) = Nat.card (derivedSubgroup M) := by
       simpa [ambientDerivedSubgroup] using
@@ -5682,14 +5579,14 @@ private theorem CFSG.section14_7_inter_partner_eq_z
       hM hK hXi hMi hMiP hMi_not_conj hHallKappaBase hHallSigmaBase hP2Mi
   have hKstarLeInf : section14KStar M K ≤ M ⊓ Mi := by
     intro y hy
-    exact ⟨section14_msigma_le M hy.1, hHallSigmaBase.1 hy⟩
+    exact ⟨CFSG.section11_msigma_le M hy.1, hHallSigmaBase.1 hy⟩
   have hKLeInf : K ≤ M ⊓ Mi := by
     intro y hy
     refine ⟨hK.1 hy, ?_⟩
     have hyPartner : y ∈ section14KStar Mi (section14KStar M K) := by
       rw [← hKEqPartnerKstar]
       exact hy
-    exact section14_msigma_le Mi hyPartner.1
+    exact CFSG.section11_msigma_le Mi hyPartner.1
   have hZLeInf : section14Z M K ≤ M ⊓ Mi := sup_le hKLeInf hKstarLeInf
   have hKstarNormalInInf :
       M ⊓ Mi ≤ Subgroup.normalizer (section14KStar M K : Set G) := by
@@ -5752,7 +5649,7 @@ private theorem CFSG.section14_7_elementCentralizer_eq_z_of_mem_k
     (hxne : x ≠ 1) :
     elementCentralizerIn M x = section14Z M K := by
   obtain ⟨q, z, hz_zpowx, hzK, _hzne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G) (B := K) hxK hxne
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G) (B := K) hxK hxne
   let X : Subgroup G := Subgroup.zpowers z
   have hX : X ∈ section12PrimeOrderSubgroups K := by
     simpa [X] using section14_primeOrderSubgroups_of_primeOrderSubgroupsIn hzprime
@@ -5779,7 +5676,7 @@ private theorem CFSG.section14_7_elementCentralizer_eq_z_of_mem_k
       have hgx : g * x = x * g := congrArg Subtype.val (mul_comm (⟨g, hgK⟩ : K) ⟨x, hxK⟩)
       exact Subgroup.mem_centralizer_singleton_iff.mpr hgx
     · intro g hgKstar
-      refine ⟨section14_msigma_le M hgKstar.1, ?_⟩
+      refine ⟨CFSG.section11_msigma_le M hgKstar.1, ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr <|
         (Subgroup.mem_centralizer_iff.mp hgKstar.2 x hxK).symm
 
@@ -5796,7 +5693,7 @@ private theorem CFSG.section14_7_elementCentralizer_partner_eq_z
     (hyne : y ≠ 1) :
     elementCentralizerIn Mi y = section14Z M K := by
   obtain ⟨q, z, hz_zpowy, hzKstar, _hzne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in
+    CFSG.section12_exists_primeOrder_zpowers_in_pre
       (G := G) (B := section14KStar M K) hyKstar hyne
   let Y : Subgroup G := Subgroup.zpowers z
   have hY :
@@ -5833,7 +5730,7 @@ private theorem CFSG.section14_7_elementCentralizer_partner_eq_z
       have hgPartner :
           g ∈ section14KStar Mi (section14KStar M K) := by
         exact hKEqPartnerKstar ▸ hgK
-      refine ⟨section14_msigma_le Mi hgPartner.1, ?_⟩
+      refine ⟨CFSG.section11_msigma_le Mi hgPartner.1, ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr <|
         (Subgroup.mem_centralizer_iff.mp hgPartner.2 y hyKstar).symm
     · let : CommGroup (section14KStar M K) := hKstarcyc.commGroup
@@ -5883,12 +5780,12 @@ private theorem CFSG.section14_7_centralizer_mul_eq_z
         hxyComm.symm (by simpa [Nat.coprime_comm] using hcop)
     simpa [hxyComm.eq] using hyZpow0
   obtain ⟨q, zx, hzx_zpowx, _hzxK, _hzxne, hzxprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G) (B := K) hxK hxne
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G) (B := K) hxK hxne
   let X : Subgroup G := Subgroup.zpowers zx
   have hX : X ∈ section12PrimeOrderSubgroups K := by
     simpa [X] using section14_primeOrderSubgroups_of_primeOrderSubgroupsIn hzxprime
   obtain ⟨r, zy, hzy_zpowy, _hzyKstar, _hzyne, hzyprime⟩ :=
-    section14_exists_primeOrder_zpowers_in
+    CFSG.section12_exists_primeOrder_zpowers_in_pre
       (G := G) (B := section14KStar M K) hyKstar hyne
   let Y : Subgroup G := Subgroup.zpowers zy
   have hY :
@@ -6086,9 +5983,9 @@ private theorem CFSG.section14_7_half_lt_card_conjClosure_widehat
       exact hKstarNe ((Subgroup.card_eq_one (H := section14KStar M K)).1 hkstar1)
     exact Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨Nat.ne_of_gt hkstarpos, hkstarne1⟩
   have hkOdd : Odd (Nat.card K) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card K)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card K)
   have hkstarOdd : Odd (Nat.card (section14KStar M K)) :=
-    odd_of_card_dvd IsMinCE.odd_order
+    Odd.of_dvd_nat IsMinCE.odd_order
       (Subgroup.card_subgroup_dvd_card (section14KStar M K))
   have hkGe3 : 3 ≤ Nat.card K := by
     rcases hkOdd with ⟨m, hm⟩
@@ -6465,7 +6362,7 @@ public theorem CFSG.theorem_14_7_exists
         section14_mem_zpowers_mul_of_commute_of_coprime_order hxx'Comm hcop
       simpa [hsEq] using hxZpow0
     obtain ⟨q, z, hz_zpowx, _hzLstar, _hzne, hzprime⟩ :=
-      section14_exists_primeOrder_zpowers_in (G := G) (B := section14KStar H L) hxLstar hxne
+      CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G) (B := section14KStar H L) hxLstar hxne
     let Y : Subgroup G := Subgroup.zpowers z
     have hY : Y ∈ section12PrimeOrderSubgroups (section14KStar H L) := by
       simpa [Y] using section14_primeOrderSubgroups_of_primeOrderSubgroupsIn hzprime
@@ -6488,7 +6385,7 @@ public theorem CFSG.theorem_14_7_exists
       simp [Y, hqcard]
     have hYcCard : Nat.card (Y.conjBy c⁻¹) = q.val := by
       calc
-        Nat.card (Y.conjBy c⁻¹) = Nat.card Y := section14_card_conjBy (G := G) Y c⁻¹
+        Nat.card (Y.conjBy c⁻¹) = Nat.card Y := CFSG.section10_conjBy_card (G := G) Y c⁻¹
         _ = q.val := hYcard
     have hYc : Y.conjBy c⁻¹ ∈ section12PrimeOrderSubgroups (section14Z M K) := by
       exact ⟨hYcLeZ, ⟨q, hYcCard⟩⟩
@@ -6524,7 +6421,7 @@ public theorem CFSG.theorem_14_7_exists
       left
       exact ⟨c, by
         calc
-          H = (H.conjBy c⁻¹).conjBy c := (section11_conjBy_inv' (G := G) H c).symm
+          H = (H.conjBy c⁻¹).conjBy c := (Subgroup.conjBy_inv' (G := G) H c).symm
           _ = M.conjBy c := by rw [hHcEqM]⟩
     · let Kj : Subgroup G :=
         section14_7_KiOfOvergroupFamily (G := G) (M := M) (K := K) (Mi := Mj) hM hK hMjFam
@@ -6563,7 +6460,7 @@ public theorem CFSG.theorem_14_7_exists
       right
       exact ⟨c, by
         calc
-          H = (H.conjBy c⁻¹).conjBy c := (section11_conjBy_inv' (G := G) H c).symm
+          H = (H.conjBy c⁻¹).conjBy c := (Subgroup.conjBy_inv' (G := G) H c).symm
           _ = Mi.conjBy c := by rw [hHcEqMi]⟩
   refine ⟨Mi, ?_⟩
   refine ⟨hMiP, hMi_not_conj, hPrimeOrderUnique, hHallKappaBase, hHallSigmaBase,
@@ -6643,7 +6540,7 @@ public theorem CFSG.proposition_14_2_a_of_fixed_sigma_complement
     exact (theorem_14_7_c (G := G) (M := M) (K := K) hM
       ⟨hKM, hKHallM⟩).2 ▸ hpκ
   have hsolvE : Group.IsSolvable E :=
-    section14_solvable_of_le_maximal hM.1 hEcomp.2.1
+    CFSG.section11_solvable_of_le_maximal hM.1 hEcomp.2.1
   let : MulDistribMulAction Unit E := {
     smul := fun _ x => x
     one_smul := fun _ => rfl
@@ -6684,7 +6581,7 @@ public theorem CFSG.proposition_14_2_a_of_fixed_sigma_complement
         hKsubE_E₁₂sub (show (⟨x, hKE hxK⟩ : E) ∈ KsubE from hxK), rfl⟩
   have hE₁₂M : E₁₂ ≤ M := hE₁₂.1.trans hEcomp.2.1
   have hsolvE₁₂ : Group.IsSolvable E₁₂ :=
-    section14_solvable_of_le_maximal hM.1 hE₁₂M
+    CFSG.section11_solvable_of_le_maximal hM.1 hE₁₂M
   let : MulDistribMulAction Unit E₁₂ := {
     smul := fun _ x => x
     one_smul := fun _ => rfl

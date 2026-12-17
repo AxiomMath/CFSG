@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartner
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6TwoBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,15 +14,9 @@ section Abstract
 
 variable {X : Type*} [Group X]
 
-theorem conj_mul_mulAut_mul_conj_inv (η : MulAut X) (g : X) :
-    MulAut.conj g * η * (MulAut.conj g)⁻¹ = MulAut.conj (g * (η g)⁻¹) * η := by
-  have h1 : η * MulAut.conj g⁻¹ = MulAut.conj (η g⁻¹) * η := by
-    rw [← mulAut_conj_conj_eq η g⁻¹, inv_mul_cancel_right]
-  rw [← map_inv, mul_assoc, h1, ← mul_assoc, ← map_mul, map_inv]
-
 theorem conj_conj_mul_eta {η : MulAut X} {j : X} (hj : η j = j) (x : X) :
     MulAut.conj (j * x * j⁻¹) * η = MulAut.conj j * (MulAut.conj x * η) * (MulAut.conj j)⁻¹ := by
-  have h := mulAut_mul_conj_of_apply_eq hj
+  have h := mul_conj_eq_of_apply hj
   rw [map_mul, map_mul, map_inv]
   calc MulAut.conj j * MulAut.conj x * (MulAut.conj j)⁻¹ * η =
         MulAut.conj j * MulAut.conj x * ((MulAut.conj j)⁻¹ * η * MulAut.conj j) *
@@ -67,7 +62,7 @@ theorem conj_pinnedX_mul_eta_E6 (h2 : (2 : K) = 0) {η : MulAut (adjointGroup Tw
       rw [neg_eq_iff_add_eq_zero, ← two_mul, h2, zero_mul]
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hη, ← twistHom_id_eq, twistHom_id_pinnedX h2 hβ,
       pinnedX_neg, hneg]
-  rw [conj_mul_mulAut_mul_conj_inv, key]
+  rw [conj_mul_mul_conj_inv, key]
 
 theorem conj_twistedE6PairX_mul_eta [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x)
     {η : MulAut (graphFixedRootGroup TwistTag.E6 K σ)}
@@ -87,12 +82,12 @@ theorem conj_twistedE6PairX_mul_eta [CharP K 2] {σ : K →+* K} (hσσ : ∀ x,
       graphFixedRootGroup TwistTag.E6 K σ) *
         (η ⟨twistedE6PairX σ β d, twistedE6PairX_mem_graphFixedRootGroup hσσ hβ d⟩)⁻¹ =
       ⟨twistedE6PairX σ β (d + σ d), twistedE6PairX_mem_graphFixedRootGroup hσσ hβ (d + σ d)⟩ by
-    rw [conj_mul_mulAut_mul_conj_inv, key]
+    rw [conj_mul_mul_conj_inv, key]
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_inv, hη, ← twistHom_id_eq]
   simp only [twistedE6PairX]
   rw [map_mul, twistHom_id_pinnedX h2 hβ, twistHom_id_pinnedX h2 hρβ,
-    permLattice_twistedE6_perm_perm, map_add, hσσ]
+    HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, map_add, hσσ]
   have hc : ∀ a b : K, Commute (pinnedX TwistTag.E6.tag K β a)
       (pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm β) b) := fun a b =>
     commute_pinnedX_permLattice_twistedE6 hβ a b

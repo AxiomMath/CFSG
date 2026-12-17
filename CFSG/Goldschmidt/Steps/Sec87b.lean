@@ -7,6 +7,9 @@ import CFSG.Goldschmidt.Steps.Sec87a
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -107,7 +110,7 @@ theorem key87 (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a b : G} (hb : b
   have hPab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := fun x hx y hy => comm_of_inv hbP hx hy
   obtain ⟨V, hVP, hVab, hVp, hVc, hVall⟩ := exists_omega1 hp hPab hrank
   have hSV : (S : Subgroup G) ≤ Subgroup.normalizer (V : Set G) := fun s hs =>
-    mem_normalizer_of_conj_le fun v hv => by
+    uc611_fus_mem_normalizer_of_conj_le fun v hv => by
       have h1 : s⁻¹ * v * s ∈ P := by
         simpa using (Subgroup.mem_normalizer_iff.mp (hSP (S.inv_mem hs)) v).mp (hVP hv)
       refine hVall _ h1 ?_
@@ -118,7 +121,7 @@ theorem key87 (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a b : G} (hb : b
   obtain ⟨δ, hδ⟩ := exists_det hp2 hVab hVp hVc
   have hSA := le_centralizer hset h4
   have hbS : b ∈ (S : Subgroup G) := hset.le hb
-  have hb2 : b * b = 1 := mul_self_eq_one hset.elem hb
+  have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hb
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   have hbV : ∀ v ∈ V, b * v * b⁻¹ = v⁻¹ := fun v hv => by
     have h := hbP v (hVP hv)
@@ -195,10 +198,10 @@ theorem key87 (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a b : G} (hb : b
         ⟨u, hSV hu⟩ * ⟨v, hSV hv⟩ := rfl
     rw [e, map_mul, hneg u hu hu2 huA, hneg v hv hv2 hvA]
     exact (neg_one_mul (-1 : ZMod p)).trans (neg_neg 1)
-  · have huS : u ∈ (S : Subgroup G) := commutator_self_le _ hu
+  · have huS : u ∈ (S : Subgroup G) := sd_commutator_self_le _ hu
     exact hinvA u huS hu2 (hδ ⟨u, hSV huS⟩ (hsq u huS (by rw [hu2]; exact Subgroup.one_mem _))
       (det_eq_one_of_mem_commutator δ hSV hu _))
-  · have hyS : y ∈ (S : Subgroup G) := commutator_self_le _ hy
+  · have hyS : y ∈ (S : Subgroup G) := sd_commutator_self_le _ hy
     exact hpm y hyS hy2 (hδ ⟨y, hSV hyS⟩ (hsq y hyS hy2)
       (det_eq_one_of_mem_commutator δ hSV hy _))
 

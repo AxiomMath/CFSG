@@ -30,7 +30,7 @@ theorem y7b_L_inf_P {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
       exact absurd (by simpa using hyL) (s3_t_not_mem_L s hH.h31)
   have hB_norm : s.fr.B ≤ normalizer (zpowers s.t : Set G) := by
     intro b hbB
-    exact mem_normalizer_zpowers (by
+    exact RankThree.PartTwo.Sec11.TheoremO.mem_normalizer_zpowers_of_conj_eq (by
       have hbL : b ∈ L := f3_B_le_L s hbB
       have hc : b * s.t = s.t * b := s3_comm_t_of_mem_L s hbL
       calc b * s.t * b⁻¹ = (s.t * b) * b⁻¹ := by rw [hc]
@@ -39,7 +39,7 @@ theorem y7b_L_inf_P {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   · intro x hx
     obtain ⟨hxL, hxW⟩ := Subgroup.mem_inf.mp hx
     obtain ⟨b, hbB, a, ha, hxba⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer (H := s.fr.B) (K := zpowers s.t) hB_norm).mp hxW
+      (mem_sup_exists_mul_of_le_normalizer_aux (H := s.fr.B) (K := zpowers s.t) hB_norm).mp hxW
     have haL : a ∈ L := by
       have : a = b⁻¹ * x := by rw [hxba]; group
       rw [this]
@@ -77,7 +77,7 @@ private lemma y7b_mem_normalizer_B_of_comm_t (c : Ctx7 G L) (hb : B5Std c) {a : 
   have hB_eq : L ⊓ (c.s.H ⊓ y7bW c.s) = c.s.fr.B := by
     rw [y7b_H_inf_W c hb, y7b_L_inf_P (s := c.s) (e := c.e) hb.hH]
   have hmem : a ∈ normalizer ((L ⊓ (c.s.H ⊓ y7bW c.s) : Subgroup G) : Set G) :=
-    mem_normalizer_inf haL (mem_normalizer_inf haH haW)
+    mem_normalizer_inf_of haL (mem_normalizer_inf_of haH haW)
   rwa [hB_eq] at hmem
 
 theorem y7b_N_le_NM3 (c : Ctx7 G L) (hb : B5Std c) :
@@ -92,8 +92,8 @@ theorem y7b_N_le_NC3 (c : Ctx7 G L) (hb : B5Std c) :
     normIn c.s.H c.s.fr.B ≤ normalizer (C3 c.s : Set G) := by
   intro n hn
   rw [y54_C3_eq_M3 c.toCtx5 hb.hH]
-  refine mem_normalizer_sup (y7b_N_le_NM3 c hb hn) ?_
-  apply mem_normalizer_zpowers
+  refine b5_mem_normalizer_sup (y7b_N_le_NM3 c hb hn) ?_
+  apply RankThree.PartTwo.Sec11.TheoremO.mem_normalizer_zpowers_of_conj_eq
   have hnH : n ∈ c.s.H := (Subgroup.mem_inf.mp hn).1
   have hcomm : n * c.s.t = c.s.t * n := Subgroup.mem_centralizer_singleton_iff.mp hnH
   calc n * c.s.t * n⁻¹ = (c.s.t * n) * n⁻¹ := by rw [hcomm]
@@ -102,7 +102,7 @@ theorem y7b_N_le_NC3 (c : Ctx7 G L) (hb : B5Std c) :
 theorem y7b_N_le_X (c : Ctx7 G L) (hb : B5Std c) : normIn c.s.H c.s.fr.B ≤ y7bX c.s := by
   intro n hn
   refine Subgroup.mem_inf.mpr ⟨?_, y7b_N_le_NM3 c hb hn⟩
-  exact mem_normalizer_sup (Subgroup.mem_inf.mp hn).2 (y7b_N_le_NC3 c hb hn)
+  exact b5_mem_normalizer_sup (Subgroup.mem_inf.mp hn).2 (y7b_N_le_NC3 c hb hn)
 
 theorem y7b_W_le_X (c : Ctx7 G L) (hb : B5Std c) : y7bW c.s ≤ y7bX c.s := by
   intro x hx
@@ -117,7 +117,7 @@ theorem y7b_C_le_X (c : Ctx7 G L) (hb : B5Std c) : y7bC c.s ≤ y7bX c.s := by
 
 theorem y7b_mem_C (c : Ctx7 G L) (hb : B5Std c) {x : G} :
     x ∈ y7bC c.s ↔ ∃ n ∈ normIn c.s.H c.s.fr.B, ∃ m ∈ M3 c.s, x = n * m :=
-  mem_sup_iff_exists_mul_of_le_normalizer (H := normIn c.s.H c.s.fr.B) (K := M3 c.s)
+  mem_sup_exists_mul_of_le_normalizer_aux (H := normIn c.s.H c.s.fr.B) (K := M3 c.s)
     (y7b_N_le_NM3 c hb)
 
 theorem y7b_comm_t_of_mem_C (c : Ctx7 G L) (hb : B5Std c) :

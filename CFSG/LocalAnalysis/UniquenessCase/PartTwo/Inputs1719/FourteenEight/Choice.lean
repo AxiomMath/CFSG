@@ -52,8 +52,8 @@ theorem normalizer_le_of_lt {M L R R' : Subgroup G} (hR : IsPGroup 2 R) (hRne : 
       le_inf hLR' h1
     exact h2.trans (Subgroup.inf_normalizer_le_normalizer_inf (H := R')
       (K := normalizer (R : Set G)))
-  obtain ⟨N', hN'max, hN'ge⟩ := exists_rankThreeIsMaxTwoLocal_ge
-    (N := normalizer (R : Set G)) ⟨R, hRne, hR, rfl⟩
+  obtain ⟨N', hN'max, hN'ge⟩ := RankThreeUC.Section12.NonTI.exists_max_above
+    (H0 := normalizer (R : Set G)) ⟨R, hRne, hR, rfl⟩
   have hN'mem : N' ∈ calMOf L := ⟨hN'max, hLR.trans hN'ge⟩
   by_cases hN'M : N' = M
   · simpa [hN'M] using hN'ge

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Fischer.Classification.Symplectic.Config
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +52,7 @@ theorem exists_mem_b_eq_one {v : V} (hv : v ≠ 0) : ∃ p ∈ P.D, P.b p v = 1 
   apply hv
   have hlin : P.b v = 0 := LinearMap.ext_on P.span_eq fun p hp => by
     rw [LinearMap.zero_apply, P.comm]
-    exact zmod_two_eq_zero_of_ne_one fun h1 => h ⟨p, hp, h1⟩
+    exact eq_zero_of_ne_one fun h1 => h ⟨p, hp, h1⟩
   exact P.nondeg v fun w => by rw [hlin, LinearMap.zero_apply]
 
 theorem exists_common {x y : V} (hx : x ∈ P.D) (hy : y ∈ P.D) (hxy : x ≠ y)
@@ -215,7 +218,7 @@ theorem exists_perp_b_eq_one {x p : V} (hx : x ∈ P.D) (hp : p ∈ P.D) (hpx : 
       · rw [hrx, P.comm]
         exact hpx
       · rw [P.comm]
-        exact zmod_two_eq_zero_of_ne_one fun h1 => hno ⟨r, hr.1, hr.2, hrx, h1⟩
+        exact eq_zero_of_ne_one fun h1 => hno ⟨r, hr.1, hr.2, hrx, h1⟩
     | zero => simp
     | add u w _ _ hu hw => rw [P.b_add_left, hu, hw, add_zero]
     | smul a u _ hu => rw [map_smul, LinearMap.smul_apply, hu, smul_zero]
@@ -230,7 +233,7 @@ theorem mem_of_closed_perp {x : V} (hx : x ∈ P.D) {ℓ : Set V}
   by_contra hmℓ
   have horth : ∀ p ∈ ℓ, ∀ q ∈ P.D, P.b q x = 0 → q ≠ x → q ∉ ℓ → P.b p q = 0 := by
     intro p hp q hq hqx hqx' hqℓ
-    refine zmod_two_eq_zero_of_ne_one fun h1 => hqℓ ?_
+    refine eq_zero_of_ne_one fun h1 => hqℓ ?_
     obtain ⟨hpD, hpx, hpx'⟩ := hℓR p hp
     have hpq : p + q ∈ ℓ := hcl q hq hqx hqx' p hp h1
     have := hcl p hpD hpx hpx' (p + q) hpq (by
@@ -266,7 +269,7 @@ theorem mem_of_closed_perp {x : V} (hx : x ∈ P.D) {ℓ : Set V}
     have hwx' : p + q + x ≠ x := by
       intro h
       have hpq0 : p + q = 0 := by simpa using congrArg (· + x) h
-      exact hqℓ (zmod_two_eq_of_add_eq_zero hpq0 ▸ hp)
+      exact hqℓ (eq_of_add_eq_zero_V hpq0 ▸ hp)
     obtain ⟨p', hp'D, hp'x, hp'x', hpp'⟩ := P.exists_perp_b_eq_one hx hpD hpx hpx'
     have hp'ℓ : p' ∈ ℓ := by
       by_contra h
@@ -355,7 +358,7 @@ theorem mem_of_closed_perp {x : V} (hx : x ∈ P.D) {ℓ : Set V}
       have huu : u = u' := by
         have : u + u' = 0 := by
           rw [show u + u' = u + x + u' + x by zmod_two_abel, h, zmod_two_add_self]
-        exact zmod_two_eq_of_add_eq_zero this
+        exact eq_of_add_eq_zero_V this
       rw [huu, hu'q] at huq
       exact zero_ne_one huq.symm
     · rw [P.b_add_left, P.b_add_left, hup, P.comm x p, hpx, hu'p, add_zero, add_zero]

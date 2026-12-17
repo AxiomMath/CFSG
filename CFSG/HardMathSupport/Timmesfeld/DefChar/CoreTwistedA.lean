@@ -5,6 +5,11 @@ public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -85,11 +90,6 @@ theorem bar_hf_self (x : Fin n → K) : h.bar (hf h x x) = hf h x x := bar_hf h 
 theorem st_vecMulVec (a b : Fin n → K) : st h (vecMulVec a b) = vecMulVec (sv h b) (sv h a) := by
   ext i j
   simp [st, vecMulVec_apply, sv, mul_comm]
-
-theorem vecMulVec_mulVec_apply (a b x : Fin n → K) : vecMulVec a b *ᵥ x = (b ⬝ᵥ x) • a := by
-  ext i
-  simp only [vecMulVec_apply, Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
 
 end CFSG.HardMathSupport.Timmesfeld.DefChar.TwA
 
@@ -278,9 +278,6 @@ theorem Tm_isUni (hU : IsUni h N) {w : Fin n → K} (hw : w ∈ Wsp N) {t : K} (
   unfold Tm
   rw [Matrix.smul_mul, Matrix.mul_smul, hZ, smul_zero, smul_zero, add_zero, ht, neg_smul,
     add_neg_cancel]
-
-theorem bar_two_inv : h.bar (2 : K)⁻¹ = (2 : K)⁻¹ := by
-  rw [map_inv₀]; congr 1; exact map_ofNat h.bar 2
 
 theorem Em_isUni (h2 : (2 : K) ≠ 0) (hU : IsUni h N) {v w : Fin n → K} (hw : w ∈ Wsp N)
     (hv : N *ᵥ v = 0) :
@@ -525,11 +522,6 @@ set_option linter.unusedSimpArgs false
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ} {h : UnitaryFieldData p f K}
 
-theorem exists_traceZero_ne_zero (h : UnitaryFieldData p f K) : ∃ t : K, t ≠ 0 ∧ h.bar t = -t := by
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  refine ⟨c - h.bar c, sub_ne_zero.2 (Ne.symm hc), ?_⟩
-  rw [map_sub, h.bar_bar]; abel
-
 theorem exists_hf_eq_one (h : UnitaryFieldData p f K) {w : Fin n → K} (hw : w ≠ 0) :
     ∃ x : Fin n → K, hf h w x = 1 := by
   classical
@@ -564,7 +556,7 @@ variable {N A : Matrix (Fin n) (Fin n) K} {σ : K ≃+* K}
 theorem KData.th_eigen (hK : KData h N A σ) {w : Fin n → K} (hw : w ∈ Wsp N)
     (hw0 : w ≠ 0) :
     ∃ c : K, c ≠ 0 ∧ th A σ w = c • w ∧ ∀ t : K, h.bar t = -t → σ t * (c * h.bar c) = t := by
-  obtain ⟨t0, ht0, ht0b⟩ := exists_traceZero_ne_zero h
+  obtain ⟨t0, ht0, ht0b⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
   have hθ : th A σ w ≠ 0 := th_ne_zero (inj_of_unitary hK.hA) hw0
   have e0 := hK.fixT w hw t0 ht0b
   rw [cj_Tm] at e0
@@ -634,7 +626,7 @@ theorem KData.sigma_of_exists (hK : KData h N A σ) {w0 : Fin n → K} (hw : w0 
 
 theorem sigma_id_of_traceZero (h2 : (2 : K) ≠ 0)
     (hσ : ∀ a : K, h.bar a = -a → σ a = a) (x : K) : σ x = x := by
-  obtain ⟨t0, ht0, ht0b⟩ := exists_traceZero_ne_zero h
+  obtain ⟨t0, ht0, ht0b⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
   set r : K := (x + h.bar x) / 2 with hr
   set s : K := (x - h.bar x) / 2 with hs
   have hbar2 : h.bar (2 : K)⁻¹ = (2 : K)⁻¹ := bar_two_inv
@@ -765,7 +757,7 @@ theorem KData.nil_of_id [NeZero n] (hK : KData h N A σ) (hσ : ∀ x, σ x = x)
       _ = N * A := by rw [e]
   obtain ⟨w0, hw0, hw0W⟩ := exists_ne_zero_mem_Wsp hN hN0
   obtain ⟨c, hc0, hcw, hct⟩ := hK.th_eigen hw0W hw0
-  obtain ⟨t0, ht0, ht0b⟩ := exists_traceZero_ne_zero h
+  obtain ⟨t0, ht0, ht0b⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
   have hcc : c * h.bar c = 1 := by
     have := hct t0 ht0b
     rw [hσ] at this
@@ -1248,13 +1240,6 @@ set_option linter.unusedSimpArgs false
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ} {h : UnitaryFieldData p f K}
   {N : Matrix (Fin n) (Fin n) K}
 
-theorem two_ne_zero_of_char (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have : CharP K p := h.charP
-  intro h0
-  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
-  rw [CharP.cast_eq_zero_iff K p] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 this)
-
 theorem cj_of_commute {A X : Matrix (Fin n) (Fin n) K} (hA' : A * st h A = 1)
     (hAX : A * X = X * A) : cj h A (1 : K ≃+* K) X = X := by
   unfold cj
@@ -1281,7 +1266,7 @@ theorem uniq_inner [NeZero n] (_hn : 3 ≤ n) (hp2 : p ≠ 2) {u : gramSU h (Cm 
     (σ : primeFormP h (Cm n K)) = 1 := by
   have : Fact p.Prime := ⟨h.prime⟩
   have := h.charP
-  have h2 := two_ne_zero_of_char h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hσN : N * smat σ = smat σ * N := commute_lift hN hu hσu
   have hK : KData h N (smat σ) (1 : K ≃+* K) := by
     refine ⟨SU_st_mul σ, SU_mul_st σ, cj_of_commute (SU_mul_st σ) hσN.symm, ?_, ?_⟩
@@ -1415,7 +1400,7 @@ theorem uniq_out [NeZero n] (hn : 3 ≤ n) (hp2 : p ≠ 2) {u : gramSU h (Cm n K
     α = 1 := by
   have : Fact p.Prime := ⟨h.prime⟩
   have := h.charP
-  have h2 := two_ne_zero_of_char h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
   have hq : ¬(n = 3 ∧ p ^ f = 2) := by
     rintro ⟨-, h2'⟩
@@ -1500,7 +1485,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework' (hZ : Subgroup.center G = ⊥) {p :
     (huniq : ∀ α : MulAut G, (orderOf α).Coprime p → (∀ q, q * g = g * q → α q = q) → α = 1)
     (H : Subgroup (MulAut G)) (hH : innerAut G ≤ H) (x : MulAut G) (hx : x = MulAut.conj g) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut G))) = ⊥ := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set X := H ⊓ Subgroup.centralizer ({x} : Set (MulAut G)) with hX
   have hmemX : ∀ q, q * g = g * q → (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
@@ -1524,7 +1509,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework' (hZ : Subgroup.center G = ⊥) {p :
       have hcq := hmemX q (h1 q hq).symm
       have h2 : (MulAut.conj q : MulAut G) * (MulAut.conj s)⁻¹ * (MulAut.conj q)⁻¹ ∈
           GLAPPrimeCoreOf p X := by
-        have := conj_mem_gLAPPrimeCoreOf (inv_mem hs) hcq
+        have := LocalAnalysis.GLTheoremB.mem_gLAPPrimeCoreOf_conj (inv_mem hs) hcq
         simpa [mul_assoc] using this
       have h3 := mul_mem hs h2
       have he : (MulAut.conj s : MulAut G) * ((MulAut.conj q : MulAut G) *
@@ -1554,12 +1539,12 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework' (hZ : Subgroup.center G = ⊥) {p :
   intro q hq
   have hcq := hmemX q hq
   have h2 : (MulAut.conj q : MulAut G) * α⁻¹ * (MulAut.conj q)⁻¹ ∈ GLAPPrimeCoreOf p X := by
-    have := conj_mem_gLAPPrimeCoreOf (inv_mem hα) hcq
+    have := LocalAnalysis.GLTheoremB.mem_gLAPPrimeCoreOf_conj (inv_mem hα) hcq
     simpa [mul_assoc] using this
   have h3 := mul_mem hα h2
   have he : α * ((MulAut.conj q : MulAut G) * α⁻¹ * (MulAut.conj q)⁻¹) =
       MulAut.conj (α q * q⁻¹) := by
-    have := mul_conj_mul_inv_eq α q
+    have := Fischer.mul_conj_mul_inv α q
     rw [map_mul, map_inv, ← this]
     group
   rw [he] at h3
@@ -1597,10 +1582,10 @@ theorem defCharInnerCoreFreeFamTwistedA : DefCharInnerCoreFreeFam .twistedA := b
   let e : S ≃* primeFormP h (Cm (r + 1) K) :=
     (eT.trans (unitaryPSUEquiv h (by omega)).symm).trans eP.symm
   subst hpq
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = q.p := by
-    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (e g) = q.p := by rw [MulEquiv.orderOf_eq e g]; exact hord
   have hn3 : 3 ≤ r + 1 := by omega

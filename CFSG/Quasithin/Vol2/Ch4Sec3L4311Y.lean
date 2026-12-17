@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311Set
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -16,30 +19,6 @@ variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G} {n : ℕ} {I H K :
   {t : G} {m : ℕ} {F : Type} [Field F] [Fintype F] {α : ↥K →* ↥(StatedSL 3 F)}
   {β : ↥(u4311 I K) →* Multiplicative (Fin 3 → F)} {W' : Submodule F (Fin 3 → F)}
   {ZS K₂ R₂ : Subgroup G} {μ : Fˣ} {y : G}
-
-omit [Fintype F] in
-theorem le_commutator_sup_centralizer' {P X : Subgroup G}
-    (hXP : X ≤ Subgroup.normalizer (P : Set G)) (hsolv : Group.IsSolvable ↥P)
-    (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    P ≤ ⁅P, X⁆ ⊔ (P ⊓ Subgroup.centralizer (X : Set G)) := by
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have hsup := CFSG.fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime
-    (A := ↥X) (G := ↥P) hsolv hcop
-  have hcommMap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hfixEq : CFSG.fixedPointSubgroup ↥X ↥P =
-      (P ⊓ Subgroup.centralizer (X : Set G)).subgroupOf P := by
-    simpa [CFSG.subgroupCentralizerIn] using
-      CFSG.fixedPointSubgroup_subgroup_conj_eq_subgroupCentralizerIn P X hXP
-  intro x hx
-  have htop : (⟨x, hx⟩ : ↥P) ∈ CFSG.fixedPointSubgroup ↥X ↥P ⊔
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) := by
-    rw [hsup]
-    exact Subgroup.mem_top _
-  have hmap := Subgroup.mem_map_of_mem P.subtype htop
-  rw [Subgroup.map_sup, hcommMap, hfixEq, Subgroup.map_subgroupOf_eq_of_le inf_le_left] at hmap
-  rw [sup_comm]
-  exact hmap
 
 omit [Finite G] [Fintype F] in
 theorem eq_one_of_sq_eq_one {ν : Fˣ} (hν : Odd (orderOf ν)) (h : ν ^ 2 = 1) : ν = 1 := by
@@ -79,13 +58,13 @@ theorem T_le_normalizer_ZS : T ≤ Subgroup.normalizer (ZS : Set G) := by
   rw [s.ZS_eq]
   refine mem_normalizer_inf (s.sk.T_le_normalizer_v432 hx) ?_
   rw [hxH]
-  exact A4.mem_normalizer_centralizer (mem_normalizer_inf (Subgroup.le_normalizer hx) hxL)
+  exact RankThree.GF2n.mem_normalizer_centralizer (mem_normalizer_inf (Subgroup.le_normalizer hx) hxL)
 
 theorem S_le_normalizer_K₂ : T ⊓ H ≤ Subgroup.normalizer (K₂ : Set G) := by
   intro x hx
   rw [s.K₂_eq]
   exact normalizer_le_normalizer_perfectCore _ (mem_normalizer_inf (s.sk.S_le_normalizer hx)
-    (A4.mem_normalizer_centralizer (s.T_le_normalizer_ZS hx.1)))
+    (RankThree.GF2n.mem_normalizer_centralizer (s.T_le_normalizer_ZS hx.1)))
 
 theorem α_zpow (j : ℤ) :
     α ⟨y ^ j, Subgroup.zpow_mem _ s.y_mem j⟩ =
@@ -163,7 +142,7 @@ theorem β_conj_zpow (j : ℤ) (u v : ↥(u4311 I K)) (huv : (v : G) = y ^ j * u
 
 theorem Y_le_normalizer_ZS : Subgroup.zpowers y ≤ Subgroup.normalizer (ZS : Set G) := by
   rw [Subgroup.zpowers_le]
-  apply mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   rintro _ ⟨z, hz, rfl⟩
   have hzU := s.ZS_le_U hz
   have hyU := s.K_U s.y_mem
@@ -180,7 +159,7 @@ theorem Y_le_normalizer_K₂ : Subgroup.zpowers y ≤ Subgroup.normalizer (K₂ 
   rw [s.K₂_eq]
   exact normalizer_le_normalizer_perfectCore _ (mem_normalizer_inf
     (Subgroup.le_normalizer (s.Y_le_K hx))
-    (A4.mem_normalizer_centralizer (s.Y_le_normalizer_ZS hx)))
+    (RankThree.GF2n.mem_normalizer_centralizer (s.Y_le_normalizer_ZS hx)))
 
 theorem Y_faithful {y' : G} (hy' : y' ∈ Subgroup.zpowers y)
     (hc : ∀ z ∈ ZS, y' * z * y'⁻¹ = z) : y' = 1 := by
@@ -338,7 +317,7 @@ theorem commutator_Y_mem {k y' : G} (hk : k ∈ K₂) (hy' : y' ∈ Subgroup.zpo
         ⟨y ^ j * k * (y ^ j)⁻¹, hck⟩ * (⟨k, hk⟩ : ↥K₂)⁻¹ := rfl
     rw [e2, map_mul, map_inv, hlev, mul_inv_cancel]
   rw [s.ker_levi] at h1
-  exact (mem_pCoreOf_iff' _).mpr h1
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
 
 theorem y_ne_one : y ≠ 1 := by
   intro h
@@ -376,7 +355,7 @@ theorem q4311_eq_commutator : q4311 I K = ⁅q4311 I K, Subgroup.zpowers y⁆ :=
     refine Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr ?_)
     exact Nat.Even.sub_odd Nat.one_le_two_pow
       (Nat.even_pow.mpr ⟨even_two, by have := s.two_le; omega⟩) odd_one
-  have h1 := le_commutator_sup_centralizer' hYQ hsolv hcop
+  have h1 := S126Cop.le_comm_sup_inf hYQ hsolv hcop
   rw [s.q4311_inf_centralizer_Y, sup_bot_eq] at h1
   refine le_antisymm h1 ?_
   rw [Subgroup.commutator_le]

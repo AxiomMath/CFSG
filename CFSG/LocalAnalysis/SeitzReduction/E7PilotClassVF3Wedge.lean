@@ -431,7 +431,7 @@ theorem rootSpan_inf_centralizer_le_range_spToAdjointE7 :
       (spToAdjointE7 K).range.map (adjointGroup .E7 K).subtype := by
   intro x hx
   obtain ⟨hxA, hxv⟩ := mem_inf.1 hx
-  have hxC : x ∈ adjointGroup .E7 K := EPilot.rootSpan_le_adjointGroup' _ hxA
+  have hxC : x ∈ adjointGroup .E7 K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hxA
   have hmem : (⟨x, hxC⟩ : adjointGroup .E7 K) ∈ (slToAdjointE7 K).range := by
     rw [range_slToAdjointE7]
     exact mem_subgroupOf.2 hxA

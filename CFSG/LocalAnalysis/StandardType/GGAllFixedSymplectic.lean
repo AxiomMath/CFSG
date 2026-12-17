@@ -24,7 +24,7 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_symplectic
   classical
   let R := LargeEvenProj (LargeEvenSpGroup K n)
   have hconj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot TableBSymp.center_spProj_eq_bot
+    conj_injective_of_center_bot TableBSymp.center_spProj_eq_bot
   have hErange : E ≤ (MulAut.conj : R →* MulAut R).range :=
     fun a ha => TableBSymp.sp_I_subset_inn (hEI ha)
   let A0 : Subgroup R := E.comap (MulAut.conj : R →* MulAut R)

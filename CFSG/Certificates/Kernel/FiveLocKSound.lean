@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.FiveLocK
 public import CFSG.Certificates.Kernel.K426KSound
 public import CFSG.RankThree.Native.HSMcLFiveCheckInputs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -36,11 +37,6 @@ theorem derivedOK_eq (n : ℕ) (gC gD : Array (Array ℕ)) (ps : List ℕ) (cC c
     (c d x : Array ℕ) (PL : Array Level) (Pb : Array ℕ) :
     derivedOK n gC gD ps cC cD c d x PL Pb = derivedOKP 5 60 n gC gD ps cC cD c d x PL Pb := rfl
 
-theorem allLt_eq_allN {m : ℕ} {f g : ℕ → Bool} (h : ∀ i < m, f i = g i) : allLt m f = allN m g := by
-  apply Bool.eq_iff_iff.2
-  rw [allLt_iff, Orb.allN_iff]
-  exact ⟨fun H i hi => (h i hi) ▸ H i hi, fun H i hi => (h i hi).symm ▸ H i hi⟩
-
 section Codes
 
 variable {n w : ℕ} (hw : szOK n w = true)
@@ -49,7 +45,7 @@ include hw
 theorem commA_unpack {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
     commA n (unpack n w p) (unpack n w q) = commK n w p q := by
   rw [commA, comp_unpack' hw hp hq, comp_unpack' hw hq hp,
-    eqA_unpack' hw (permB_pcomp hw hp hq) (permB_pcomp hw hq hp)]
+    eqA_unpack' hw (Wit3.permB_mul hw hp hq) (Wit3.permB_mul hw hq hp)]
   rfl
 
 theorem linesOK_of {gs xs : Array (Array ℕ)} {ps : List ℕ} {c : ArrCert} {T S LX : ℕ → ℕ}
@@ -68,10 +64,10 @@ theorem linesOK_of {gs xs : Array (Array ℕ)} {ps : List ℕ} {c : ArrCert} {T 
     exact h1 k hk
   · rw [hT k hk, eqA_id hw (hTp k hk), ← h2 k hk, anyNP_eq]
     congr 1
-    apply any_range_congr
+    apply CertificateChecks.KernelS63.P4237.any_congr'
     intro j hj
     rw [anyNP_eq, hx.2 j hj]
-    apply any_range_congr
+    apply CertificateChecks.KernelS63.P4237.any_congr'
     intro e _
     rw [pow_unpack' hw (hLp j hj), eqA_unpack' hw (hTp k hk) (permB_ppow hw (hLp j hj) e)]
     rfl
@@ -104,7 +100,7 @@ theorem transOK_of {H L : Array (Array ℕ)} {rec : List ℕ} {RL : Array Level}
   rw [Bool.and_eq_true] at hj'
   have hm : rec.getD j 0 % 31 < 31 := Nat.mod_lt _ (by norm_num)
   have hc : permB n w (cj n w (HC j) (LC (rec.getD j 0 % 31))) = true :=
-    permB_pcomp hw hj'.1 (permB_pcomp hw (hLp _ hm) (permB_pinvS hw hj'.1))
+    Wit3.permB_mul hw hj'.1 (Wit3.permB_mul hw (hLp _ hm) (Wit3.permB_inv hw hj'.1))
   rw [hsift j hj, hH.2 j hj, validA_of hj'.1, hL.2 _ hm, hL.2 j hj,
     conj_unpack' hw hj'.1 (hLp _ hm)]
   change (true && true && eqA n (unpack n w (cj n w (HC j) (LC (rec.getD j 0 % 31))))
@@ -127,10 +123,10 @@ theorem zPart_of {g : Array (Array ℕ)} {cC : ArrCert} {NC ng X : ℕ} {TC G : 
   rw [← h k hk, hg.1, hTC k hk, anyNP_eq]
   congr 1
   · congr 1
-    apply allLt_eq_allN
+    apply CertificateChecks.KernelU6.Sec3.allLt_congrN
     intro l hl
     rw [hg.2 l hl, commA_unpack hw (hTCp k hk) (hGp l hl)]
-  · apply any_range_congr
+  · apply CertificateChecks.KernelS63.P4237.any_congr'
     intro e _
     rw [pow_unpack' hw hX, eqA_unpack' hw (hTCp k hk) (permB_ppow hw hX e)]
     rfl
@@ -161,7 +157,7 @@ theorem selfCentOK_of {gA : Array (Array ℕ)} {cC cA : ArrCert} {NC NA ngA : �
   rw [Bool.and_eq_true, allLt_iff, allLt_iff]
   refine ⟨fun l hl => ?_, fun k hk => ?_⟩
   · rw [hgA.1] at hl
-    rw [hgA.1, allLt_eq_allN (g := fun l' => commK n w (GA l) (GA l')) fun l' hl' => by
+    rw [hgA.1, CertificateChecks.KernelU6.Sec3.allLt_congrN (g := fun l' => commK n w (GA l) (GA l')) fun l' hl' => by
       rw [hgA.2 l hl, hgA.2 l' hl', commA_unpack hw (hGAp l hl) (hGAp l' hl')]]
     exact h1 l hl
   · rw [hNC] at hk
@@ -169,7 +165,7 @@ theorem selfCentOK_of {gA : Array (Array ℕ)} {cC cA : ArrCert} {NC NA ngA : �
     rw [Bool.or_eq_true] at hk' ⊢
     rcases hk' with hk' | hk'
     · left
-      rw [hgA.1, hTC k hk, allLt_eq_allN (g := fun l => commK n w (TC k) (GA l)) fun l hl => by
+      rw [hgA.1, hTC k hk, CertificateChecks.KernelU6.Sec3.allLt_congrN (g := fun l => commK n w (TC k) (GA l)) fun l hl => by
         rw [hgA.2 l hl, commA_unpack hw (hTCp k hk) (hGAp l hl)]]
       exact hk'
     · right

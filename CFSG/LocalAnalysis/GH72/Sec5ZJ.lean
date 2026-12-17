@@ -6,6 +6,13 @@ import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontrivial
 import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.LocalAnalysis.GH72.RelativeZJAmbient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Foundations.MaxOrderThompson
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,13 +27,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem ambientMaxCardZJ_ne_bot [Finite G] {p : ℕ} (hp : p.Prime) {P : Subgroup G}
-    (hP : IsPGroup p P) (hP1 : P ≠ ⊥) : ambientMaxCardZJ P ≠ ⊥ := by
-  have : Nontrivial P := (nontrivial_iff_ne_bot P).mpr hP1
-  rw [ambientMaxCardZJ_eq_map, maxCardZJ_eq_orderZJ, Ne,
-    map_eq_bot_iff_of_injective _ P.subtype_injective]
-  exact orderZJ_ne_bot_of_isPGroup hp hP
-
 theorem isPLocal_normalizer_ambientMaxCardZJ [Finite G] {p : ℕ} (hp : p.Prime)
     {P : Subgroup G} (hP : IsPGroup p P) (hP1 : P ≠ ⊥) :
     CFSG.IsPLocal p (normalizer (ambientMaxCardZJ P : Set G)) :=
@@ -39,7 +39,7 @@ section Choice
 variable {G : Type} [Group G] [Finite G]
 
 theorem exists_isMaxInvIn_top (p : ℕ) (A : Subgroup G) : ∃ P : Subgroup G, IsMaxInvIn p A ⊤ P := by
-  obtain ⟨P, hP, -⟩ := G5d.exists_isMaxInvIn_ge (p := p) (A := A) (H := ⊤) le_top
+  obtain ⟨P, hP, -⟩ := exists_isMaxInvIn_le (p := p) (A := A) (H := ⊤) le_top
     IsPGroup.of_bot le_normalizer_of_normal
   exact ⟨P, hP⟩
 
@@ -60,7 +60,7 @@ theorem not_le_centralizer_of_pConstrainedWrt {p : ℕ} (hp : p.Prime) {A H Z P 
     (hP : IsSylowOf p P (O H)) (hAP : A ≤ normalizer (P : Set G)) :
     ¬ Z ≤ centralizer (P : Set G) := by
   obtain ⟨P₀, hP₀, hAP₀, hZP₀⟩ := hc
-  have hAO : A ≤ normalizer (O H : Set G) := hAH.trans (le_normalizer_O H)
+  have hAO : A ≤ normalizer (O H : Set G) := hAH.trans (G4c.le_normalizer_O H)
   have hO2 : ¬ 2 ∣ Nat.card (O H) := fun h =>
     Nat.not_even_iff_odd.mpr (card_O_odd H) (even_iff_two_dvd.mpr h)
   obtain ⟨c, ⟨-, hcA⟩, hc⟩ := ABGTheoremB.exists_conj_eq_of_isSylowOf_normalized_of_coprime
@@ -70,7 +70,7 @@ theorem not_le_centralizer_of_pConstrainedWrt {p : ℕ} (hp : p.Prime) {A H Z P 
   intro z hz
   rw [mem_centralizer_iff]
   intro x hx
-  have hcx : c * x * c⁻¹ ∈ P := hc ▸ G4b.conj_mem_map_conj hx
+  have hcx : c * x * c⁻¹ ∈ P := hc ▸ conj_mem_map hx
   have h1 : c * x * c⁻¹ * z = z * (c * x * c⁻¹) := mem_centralizer_iff.mp (hZP hz) _ hcx
   have hcz : c * z = z * c := (mem_centralizer_iff.mp hcA z (hZA hz)).symm
   have hzc : c⁻¹ * z = z * c⁻¹ := by
@@ -90,7 +90,7 @@ theorem pConstrainedWrt_map_conj {p : ℕ} [Fact p.Prime] {A H Z : Subgroup G} {
     (hZ : Z.map (MulAut.conj u).toMonoidHom = Z) :
     Sec4Setting.PConstrainedWrt p A (H.map (MulAut.conj u).toMonoidHom) Z := by
   obtain ⟨R, hR, hAR, hZR⟩ := hc
-  have hA : A.map (MulAut.conj u).toMonoidHom = A := G4b.mem_normalizer_iff_map_conj_eq'.mp hu
+  have hA : A.map (MulAut.conj u).toMonoidHom = A := mem_normalizer_iff_map.mp hu
   refine ⟨R.map (MulAut.conj u).toMonoidHom, ?_, ?_, ?_⟩
   · rw [← G4b.map_O]
     exact isSylowOf_map_hom hR _
@@ -98,7 +98,7 @@ theorem pConstrainedWrt_map_conj {p : ℕ} [Fact p.Prime] {A H Z : Subgroup G} {
     exact map_mono hAR
   · intro hZR'
     apply hZR
-    rw [← G4b.map_centralizer, ← hZ] at hZR'
+    rw [← map_centralizer_of_equiv, ← hZ] at hZR'
     exact (map_le_map_iff_of_injective (MulAut.conj u).injective).mp hZR'
 
 end Choice
@@ -168,7 +168,7 @@ theorem eq_O_sup_inf_normalizer_zj_of_covers {p : ℕ} (hp : p.Prime) (hp2 : p �
   have hQ : IsSylowOf p (P ⊓ O K₁) (O K₁) :=
     isSylowOf_inf_O_of_isMaxInvIn hp hA2 hAK₁ (hmax.of_le hPK₁ hK₁H)
   have hOHK₁ : O H ≤ O K₁ :=
-    G5d.le_O_of_le_normalizer hOHK₁' (hK₁H.trans (le_normalizer_O H)) (card_O_odd H)
+    G5d.le_O_of_le_normalizer hOHK₁' (hK₁H.trans (G4c.le_normalizer_O H)) (card_O_odd H)
   have hK₀OK : K₀ ≤ normalizer (OK : Set G) :=
     (normal_subgroupOf_iff_le_normalizer hOKK₀).mp (hker ▸ f.normal_ker)
   have hWO : W ⊓ OK ≤ O H := by
@@ -184,7 +184,7 @@ theorem eq_O_sup_inf_normalizer_zj_of_covers {p : ℕ} (hp : p.Prime) (hp2 : p �
     have hK₁Lz : K₁ ≤ normalizer ((W ⊔ O K₁ : Subgroup G) : Set G) := by
       rw [hLz']
       exact fun k hk => inf_normalizer_le_normalizer_sup _ (O K₁)
-        ⟨hHL₀ (hK₁H hk), le_normalizer_O K₁ hk⟩
+        ⟨hHL₀ (hK₁H hk), G4c.le_normalizer_O K₁ hk⟩
     have hLzn : ((W ⊔ O K₁).subgroupOf K₁).Normal :=
       (normal_subgroupOf_iff_le_normalizer hLzK₁).mpr hK₁Lz
     have hLzP : W ⊔ O K₁ ⊔ P = K₁ :=
@@ -200,18 +200,18 @@ theorem eq_O_sup_inf_normalizer_zj_of_covers {p : ℕ} (hp : p.Prime) (hp2 : p �
         (hWO.trans hOHK₁) (hWK₁.trans hK₁N) hON hNL
     have hD : GorensteinWalter.HasDihedralSylowTwo K₁ := by
       refine hasDihedralSylowTwo_of_odd_relIndex hSs hSd hWK hWK₁ ?_ ?_
-      · have h := relIndex_sup_left_of_le_normalizer (hWK.trans hK₀OK)
+      · have h := relIndex_sup_eq_relIndex (hWK.trans hK₀OK)
         rw [← le_antisymm hWcov (sup_le hWK hOKK₀)] at h
         rw [h]
         exact hOK.of_dvd_nat (relIndex_dvd_card _ _)
       · have h₁ : Odd (W.relIndex (W ⊔ O H)) := by
-          rw [relIndex_sup_left_of_le_normalizer (hWH.trans (le_normalizer_O H))]
+          rw [relIndex_sup_eq_relIndex (hWH.trans (G4c.le_normalizer_O H))]
           exact (card_O_odd H).of_dvd_nat (relIndex_dvd_card _ _)
         have h₂ : Odd ((W ⊔ O H).relIndex K₁) := by
-          have h := relIndex_sup_of_le_normalizer (hPH.trans hHL₀)
+          have h := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hPH.trans hHL₀)
           rw [sup_comm P, ← hK₁] at h
           rw [h]
-          exact (odd_card_of_isPGroup hp hp2 hPp).of_dvd_nat (relIndex_dvd_card _ _)
+          exact (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPp).of_dvd_nat (relIndex_dvd_card _ _)
         rw [← relIndex_mul_relIndex W (W ⊔ O H) K₁ le_sup_left (le_sup_left.trans hK₁.ge)]
         exact h₁.mul h₂
     exact eq_O_sup_inf_normalizer_zj hp2 hPp hPK₁ hQ hZ2 (hZA.trans hAP) hZQ hLzn le_sup_right
@@ -226,11 +226,11 @@ theorem eq_O_sup_inf_normalizer_zj_of_covers {p : ℕ} (hp : p.Prime) (hp2 : p �
         (le_sup_left.trans le_sup_right))
     have hPOH : P ⊔ O H ≤ O K₁ := by
       refine G5d.le_O_of_le_normalizer (sup_le hPK₁ hOHK₁') ?_
-        (odd_card_sup_of_le_normalizer (hPH.trans (le_normalizer_O H))
-          (odd_card_of_isPGroup hp hp2 hPp) (card_O_odd H))
+        (odd_card_sup_of_le_normalizer (hPH.trans (G4c.le_normalizer_O H))
+          (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPp) (card_O_odd H))
       refine hK₁le.trans (sup_le (fun z hz => ?_) le_normalizer)
       exact inf_normalizer_le_normalizer_sup P (O H)
-        ⟨hAP (hZA hz), le_normalizer_O H (hAH (hZA hz))⟩
+        ⟨hAP (hZA hz), G4c.le_normalizer_O H (hAH (hZA hz))⟩
     exact eq_O_sup_inf_normalizer_zj_of_le_O hQ (le_sup_left.trans hPOH)
 
 end EqTwo
@@ -239,24 +239,12 @@ section Core
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_pair_ne_of_isKleinFour' {V : Type*} [Group V] [IsKleinFour V] :
-    ∃ x y : V, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have : Finite V := Nat.finite_of_card_ne_zero (by rw [IsKleinFour.card_four]; norm_num)
-  have : Nontrivial V :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [IsKleinFour.card_four]; norm_num)
-  obtain ⟨x, hx⟩ := exists_ne (1 : V)
-  obtain ⟨y, hy⟩ : ∃ y : V, y ∉ Subgroup.zpowers x := by
-    by_contra h
-    exact IsKleinFour.not_isCyclic
-      ⟨⟨x, fun y => Subgroup.mem_zpowers_iff.mp (not_not.mp (not_exists.mp h y))⟩⟩
-  exact ⟨x, y, hx, fun h => hy (h ▸ Subgroup.one_mem _), fun h => hy (h ▸ Subgroup.mem_zpowers x)⟩
-
 theorem le_centralizer_of_forall_inf_centralizer {Q V Z : Subgroup G} (hV : IsKleinFour V)
     (hQ : Odd (Nat.card Q)) (hVQ : V ≤ normalizer (Q : Set G))
     (h : ∀ v ∈ V, v ≠ 1 → Z ≤ centralizer ((Q ⊓ C v : Subgroup G) : Set G)) :
     Z ≤ centralizer (Q : Set G) := by
   have := hV
-  obtain ⟨x, y, hx, hy, hxy⟩ := exists_pair_ne_of_isKleinFour' (V := V)
+  obtain ⟨x, y, hx, hy, hxy⟩ := exists_pair_ne_of_isKleinFour (H := V)
   have hx1 : (x : G) ≠ 1 := fun h => hx (Subtype.ext h)
   have hy1 : (y : G) ≠ 1 := fun h => hy (Subtype.ext h)
   have hxy' : (x : G) ≠ y := fun h => hxy (Subtype.ext h)
@@ -318,12 +306,12 @@ theorem prop_5_2_cover_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A K₀ OK 
     inf_normalizer_le_normalizer_sup _ P ⟨hHL₀ (hAH ha), hAP ha⟩
   have hOHK₁ : O H ≤ O K₁ :=
     G5d.le_O_of_le_normalizer ((le_sup_right.trans le_sup_left : O H ≤ K₁))
-      (hK₁H.trans (le_normalizer_O H)) (card_O_odd H)
+      (hK₁H.trans (G4c.le_normalizer_O H)) (card_O_odd H)
   have hZQ : ¬ Z ≤ centralizer ((P ⊓ O K₁ : Subgroup G) : Set G) := by
     have hPOH : IsSylowOf p (P ⊓ O H) (O H) :=
       isSylowOf_inf_O_of_isMaxInvIn hp hA2 (hAH.trans le_normalizer) hmaxH
     have hAPOH : A ≤ normalizer ((P ⊓ O H : Subgroup G) : Set G) := fun a ha =>
-      inf_normalizer_le_normalizer_inf ⟨hAP ha, le_normalizer_O H (hAH ha)⟩
+      inf_normalizer_le_normalizer_inf ⟨hAP ha, G4c.le_normalizer_O H (hAH ha)⟩
     have h0 := not_le_centralizer_of_pConstrainedWrt hp hA2 hAH hZA hpc hPOH hAPOH
     exact fun hZ => h0 (hZ.trans (centralizer_le (inf_le_inf_left P hOHK₁)))
   have heq2 : K₁ = O K₁ ⊔ (K₁ ⊓ normalizer (ambientMaxCardZJ P : Set G)) :=
@@ -337,7 +325,7 @@ theorem prop_5_2_cover_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A K₀ OK 
   have hKwtop : Kw ≠ ⊤ := fun h => hHtop (eq_top_iff.mpr (h ▸ hKwH))
   have hOK₁Kw : O K₁ ≤ O Kw := by
     refine G5d.le_O_of_le_normalizer ((map_subtype_le _).trans le_sup_left) (sup_le
-      (le_normalizer_O K₁) ?_) (card_O_odd K₁)
+      (G4c.le_normalizer_O K₁) ?_) (card_O_odd K₁)
     exact fun v hv =>
       ProperTwoGeneratedCore.LocalCriterionDenominator.normalizer_normalizes_oddCore_image
         K₁ (hAK₁ (hVA hv))
@@ -350,7 +338,7 @@ theorem prop_5_2_cover_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A K₀ OK 
     hWcov.trans (sup_le_sup_right (le_inf (hWK₁.trans le_sup_left) hWK) _)
   have hV1 : ∃ v ∈ V, v ≠ 1 := by
     have := hV
-    obtain ⟨x, -, hx, -, -⟩ := exists_pair_ne_of_isKleinFour' (V := V)
+    obtain ⟨x, -, hx, -, -⟩ := exists_pair_ne_of_isKleinFour (H := V)
     exact ⟨x, x.2, fun h => hx (Subtype.ext h)⟩
   have hOKM : O Kw ⊓ centralizer (V : Set G) ≤ O (centralizer (V : Set G)) := by
     obtain ⟨v, hv, hv1⟩ := hV1
@@ -371,7 +359,7 @@ theorem prop_5_2_cover_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A K₀ OK 
       ¬ Z ≤ centralizer ((P ⊓ O K₁ ⊓ C v : Subgroup G) : Set G) := by
     by_contra hall
     push Not at hall
-    exact hZQ (le_centralizer_of_forall_inf_centralizer hV (odd_card_of_isPGroup hp hp2 hQp)
+    exact hZQ (le_centralizer_of_forall_inf_centralizer hV (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hQp)
       (hVA.trans hAQ) hall)
   obtain ⟨v, hvV, hv1, hvZ⟩ := hexv
   refine ⟨v, hvV, hv1, P ⊓ O K₁ ⊓ C v, inf_le_left.trans inf_le_left, hQp.to_le inf_le_left,
@@ -450,11 +438,11 @@ theorem prop_5_2_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A K₀ OK V Z : 
     rw [← hPu, Ne, map_eq_bot_iff_of_injective _ (MulAut.conj u).injective]
     exact hP1
   have huK₀ : K₀.map (MulAut.conj u).toMonoidHom = K₀ :=
-    G4b.mem_normalizer_iff_map_conj_eq'.mp (hinv hu).1.1
+    mem_normalizer_iff_map.mp (hinv hu).1.1
   have huOK : OK.map (MulAut.conj u).toMonoidHom = OK :=
-    G4b.mem_normalizer_iff_map_conj_eq'.mp (hinv hu).1.2
+    mem_normalizer_iff_map.mp (hinv hu).1.2
   have huZ : Z.map (MulAut.conj u).toMonoidHom = Z :=
-    G4b.mem_normalizer_iff_map_conj_eq'.mp (hinv hu).2
+    mem_normalizer_iff_map.mp (hinv hu).2
   refine ⟨⟨isPLocal_normalizer_ambientMaxCardZJ hp hP₁.2.1 hP₁1,
     hP₁.2.2.1.trans (normalizer_le_normalizer_ambientMaxCardZJ P₁), P₁, hP₁,
     le_normalizer.trans (normalizer_le_normalizer_ambientMaxCardZJ P₁)⟩, ?_, ?_⟩

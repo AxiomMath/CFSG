@@ -127,7 +127,7 @@ theorem toPerm_injective :
 theorem near_iff (z : Pt twoF4Setting.ι) :
     Near 8 twoF4Setting.ι z ↔ octGraph.dist (Sum.inl 0) (Sum.inl (twoF4Kappa z)) ≤ 6 := by
   let iso : twoF4Setting.ι.graph ≃g octGraph := ⟨twoF4E, fun {a b} => (twoF4E_adj a b).symm⟩
-  have hd := iso_dist iso twoF4Setting.ι.xv (Sum.inl z)
+  have hd := SimpleGraph.Iso.dist_eq iso twoF4Setting.ι.xv (Sum.inl z)
   have hd' : twoF4Setting.ι.graph.dist twoF4Setting.ι.xv (Sum.inl z) =
       octGraph.dist (Sum.inl 0) (Sum.inl (twoF4Kappa z)) := by
     rw [← hd]

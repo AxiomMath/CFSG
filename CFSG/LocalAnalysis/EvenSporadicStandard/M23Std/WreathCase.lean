@@ -88,8 +88,8 @@ theorem exists_sylow_X [Finite G] (hL2 : ¬ 256 ∣ Nat.card L) :
     · intro g hg
       obtain ⟨l, hl, hcases⟩ := S.one.centralizer_z g (mem_centralizer_singleton_iff.1 hg).symm
       rcases hcases with rfl | rfl
-      · exact mem_sup_right hl
-      · exact mul_mem (mem_sup_right hl) (mem_sup_left (mem_zpowers z))
+      · exact Subgroup.mem_sup_right hl
+      · exact mul_mem (Subgroup.mem_sup_right hl) (Subgroup.mem_sup_left (mem_zpowers z))
     · exact sup_le (zpowers_le.2 hzC) hLC
   have hcardsup : ∀ H : Subgroup G, H ≤ L → Nat.card ↥(zpowers z ⊔ H) = 2 * Nat.card H := by
     intro H hHL
@@ -134,7 +134,7 @@ theorem exists_sylow_X [Finite G] (hL2 : ¬ 256 ∣ Nat.card L) :
     have := hQ.eq_of_le (le_sup_left : Q ≤ Q ⊔ zpowers z)
       (sup_le hQ.le (zpowers_le.2 hzCz)) hpg
     rw [← this]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hQX : IsPGroup 2 (Q.subgroupOf (normalizer (L1 : Set G))) := hQ.isPGroup.comap_subtype
   obtain ⟨P', hP'⟩ := hQX.exists_le_sylow
   have hPsyl : IsSylowOf 2 ((P' : Subgroup ↥(normalizer (L1 : Set G))).map

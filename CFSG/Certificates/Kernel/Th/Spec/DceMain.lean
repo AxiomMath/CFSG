@@ -18,7 +18,7 @@ theorem litOK_spec {RT : ℕ → ℕ} : ∀ {R : ℕ}, TcS.litOK RT R = true →
   | 0, _, r, hr => absurd hr (Nat.not_lt_zero _)
   | R + 1, h, r, hr => by
     change CFSG.KC.andB (TcS.litOK RT R) (Nat.beq (RT R) (Hsw.sel R)) = true at h
-    obtain ⟨h1, h2⟩ := andBK_iff.1 h
+    obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 h
     rcases Nat.lt_succ_iff_lt_or_eq.mp hr with hr | rfl
     · exact litOK_spec h1 r hr
     · exact Nat.eq_of_beq_eq_true h2
@@ -82,9 +82,9 @@ theorem impOK_spec {FA : ℕ → ℕ} {shA wdA NFA f : ℕ} (h : impOK FA shA wd
       rDp (rec FA shA wdA f) = 1 := by
   unfold impOK at h
   beta_reduce at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, e4⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, e4⟩ := stAndB.1 r
   exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3,
     Nat.eq_of_beq_eq_true e4⟩
 

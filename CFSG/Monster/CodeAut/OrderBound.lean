@@ -4,6 +4,7 @@ public import CFSG.Monster.CodeAut.Affine
 public import CFSG.Monster.CodeAut.Perm
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,9 +83,6 @@ private theorem duad_sep : ∀ j m : Fin 24, B 0 j ≠ 0 → B 0 m ≠ 0 →
     (∀ t, duadWord t m = duadWord t j) → m = j := by
   decide
 
-private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  fin_cases a <;> rfl
-
 theorem eq_one_of_fix_compl {r : Equiv.Perm (Fin 24)} (hr : r ∈ AutPerm)
     (hfix : ∀ i, B 0 i = 0 → r i = i) : r = 1 := by
   have hduad : ∀ t, duadWord t ∘ ⇑r = duadWord t := by
@@ -94,7 +92,7 @@ theorem eq_one_of_fix_compl {r : Equiv.Perm (Fin 24)} (hr : r ∈ AutPerm)
     have hs : ∀ i, (duadWord t + duadWord t ∘ ⇑r) i ≠ 0 → B 0 i ≠ 0 := by
       intro i hi h0
       apply hi
-      simp only [Pi.add_apply, Function.comp_apply, hfix i h0, zmod2_add_self]
+      simp only [Pi.add_apply, Function.comp_apply, hfix i h0, two_add_self]
     rcases eq_zero_or_eq_of_supp_subset (wt_B 0) he hs with h | h
     · funext i
       have := congrFun h i

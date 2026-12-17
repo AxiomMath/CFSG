@@ -112,7 +112,7 @@ theorem nonempty_plusFieldCover_of_neighbourCoreField {m f : ℕ} {K : Type} [Fi
     SymplecticPilot.natCard_eq_two_pow_two_mul_of_fix ι hKc hσ hfix
   have hLie : LieModel D .POmegaPlus m 2 f := by
     rw [hDe]
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (modelToGEquiv e (pairPerp (K := K) k))
+    exact LieModel.of_mulEquiv (modelToGEquiv e (pairPerp (K := K) k))
       (lieModel_pairPerp hKc (by omega : 5 ≤ m + 1) k)
   obtain ⟨hsN, hout, -, hmodel, -, q, hqs, hqker, -, -, -, hDE, hqinj, hqrange⟩ := hNC
   have hDs := hcomp.1
@@ -135,7 +135,7 @@ theorem nonempty_plusFieldCover_of_neighbourCoreField {m f : ℕ} {K : Type} [Fi
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).subgroupOf Kc := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]
   have hεr := hqrange.trans hD'map.symm
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     ((MonoidHom.ofInjective hqinj).trans ((MulEquiv.subgroupCongr hεr).trans
       ((((((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).subgroupOf Kc).subgroupOf

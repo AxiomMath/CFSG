@@ -42,17 +42,6 @@ private lemma hdRo7DSmExistAux_coord_dStd {n : ℕ} (h : DV n) :
     (dStd n).coord 0 h = h 0 := by
   rw [Module.Basis.coord_apply, Pi.basisFun_repr]
 
-private lemma hdRo7DSmExistAux_dAct_dE {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
-    (c : Fin (n + 1) → ZMod 3) (i : Fin (n + 1)) :
-    dAct σ c (dE n i) = c i • dE n (σ i) := by
-  ext j
-  simp only [dAct, dE, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
-  by_cases hj : j = σ i
-  · subst hj
-    simp
-  · have hji : σ.symm j ≠ i := fun h => hj ((Equiv.symm_apply_eq σ).mp h)
-    rw [ite_eq_right hj, ite_eq_right hji, mul_zero, mul_zero]
-
 private lemma hdRo7DSmExistAux_move_le {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n}
     (hr : DRefl ρ r h) (h0 : h 0 = 0) :
     ggLinMove r ≤ LinearMap.ker ((dStd n).coord 0) := by
@@ -187,10 +176,10 @@ private theorem hdRo7DSmExistAux_main (hNorm : DSmNormLeaf) (hN : DNormalizerLea
   have hτH : dActL σ c hdsp.2.2.1 ∈ H := hD.hPH _ hτDSP
   have hτcases : dActL σ c hdsp.2.2.1 = 1 ∨ dActL σ c hdsp.2.2.1 = r0 := hHT hτH
   have hτe0 : dActL σ c hdsp.2.2.1 (dE n 0) = dE n 0 := by
-    rw [dActL_apply, hdRo7DSmExistAux_dAct_dE σ c 0, hdsp.1]
+    rw [dActL_apply, hdRo7DSmBasicAux_dAct_dE σ c 0, hdsp.1]
     simp [c]
   have hτei : dActL σ c hdsp.2.2.1 (dE n i) = dE n j := by
-    rw [dActL_apply, hdRo7DSmExistAux_dAct_dE σ c i]
+    rw [dActL_apply, hdRo7DSmBasicAux_dAct_dE σ c i]
     simp [σ, c]
   have hτne1 : dActL σ c hdsp.2.2.1 ≠ 1 := by
     intro h

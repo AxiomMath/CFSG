@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.OpsLayKSndP
 public import CFSG.Certificates.Kernel.OpsLayMcertSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -131,7 +132,7 @@ theorem seedsLCP_sound {c : Lay} {p d A B : Nat} {LA LB : List Char} {sA sB : St
     exact runL_of_chunks hm hch
   refine seeds_of_runLP hc hp hd hA hB hsA hsB hprog hrA hrB ?_ (by rw [hrun]; exact he)
   rw [hrun]
-  exact all_of_chunks hmf hf
+  exact all_of_groups hmf hf
 
 end CFSG.KC.OpsLayK
 

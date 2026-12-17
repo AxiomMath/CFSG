@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HS3850.Ns27201
 public import Certificates.Kernel.TwoHS.HarGlue
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem nsWordsB_ok : ∀ r : Fin 4, (hnsWordB r).all (fun l => decide (l.1.val 
 
 theorem nsG_parts (r i : Fin 4) :
     hnsGen r i = tabT (unpack 3850 12 (nsG r i.val)) ∧ Cn (nsG r i.val) :=
-  ⟨cent_tab (ns_lt r i), cent_cn (ns_lt r i)⟩
+  ⟨LQT.TB.cent_tab (ns_lt r i), cent_cn (ns_lt r i)⟩
 
 theorem ck27201_parts {r : Fin 4} (h : ck27201 r = true) :
     (∀ i < 4, canonK 3850 12 (mask 12) (3850 * 12) (nsGI r i) = true ∧
@@ -32,7 +33,7 @@ theorem ck27201_parts {r : Fin 4} (h : ck27201 r = true) :
     ordK (nsEV r (hnsWordA r)) 2 = true ∧ ordK (nsEV r (hnsWordB r)) 3 = true ∧
     ordK (pc (nsEV r (hnsWordA r)) (nsEV r (hnsWordB r))) 5 = true := by
   unfold ck27201 at h
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff, CFSG.KS.Raw.Orb.allN_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff, CFSG.KS.Raw.Orb.allN_iff] at h
   exact h
 
 theorem nsGI_parts {r : Fin 4} (h : ck27201 r = true) (i : Fin 4) :

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.F151Defs
 public import CFSG.LieType.SemisimpleCentralizers.HeldUnitaryComponents
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniCore
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInUniTransPow
+import CFSG.Mathlib.Algebra.Group.Pi.Lemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -147,18 +149,6 @@ private theorem shapeModelNormAt_of_not_dvd_card {R : Type} [Group R] [Finite R]
   · exact hx1 (orderOf_eq_one_iff.1 h2)
   · exact h (h2 ▸ orderOf_dvd_natCard x)
 
-private theorem fixSubgroup_conj {R : Type} [Group R] (x : R) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) := by
-  ext z
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro hz
-    calc z * x = (x * z * x⁻¹) * x := by rw [hz]
-      _ = x * z := by group
-  · intro hz
-    calc x * z * x⁻¹ = (z * x) * x⁻¹ := by rw [hz]
-      _ = z := by group
-
 theorem uniNormModel_holds : UniNormModel := by
   intro N n K _ _ hdata hN p hp hp2 hnot
   have hK : Nat.card K = (2 ^ n) ^ 2 := by
@@ -255,7 +245,7 @@ theorem uniNormModel_holds : UniNormModel := by
     have hc' : (A : GL (Fin N) K) ^ p = Matrix.GeneralLinearGroup.scalar (Fin N) c := hc.symm
     have hmat : (((A : GL (Fin N) K) ^ p : GL (Fin N) K) :
         Matrix (Fin N) (Fin N) K) = (c : K) • 1 := by
-      rw [hc', val_scalar_gl']
+      rw [hc', T173A.coe_scalar_eq_smul_one]
     have hodd : Odd (orderOf (A : GL (Fin N) K)) :=
       CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.odd_orderOf_of_pow_scalar h2 (by omega)
         (A : GL (Fin N) K) (hp.odd_of_ne_two hp2) hmat
@@ -283,7 +273,7 @@ theorem uniNormModel_holds : UniNormModel := by
             hAconj k k.2⟩ : ↥H) = (A : ↥H) * k * (A : ↥H)⁻¹ from Subtype.ext rfl]
       rw [map_mul, map_mul, map_inv, hA, MulAut.conj_apply]
     have hfix : fixSubgroup β = Subgroup.centralizer ({x} : Set (CFSG.Assembly.LargeEvenProj H)) :=
-      fixSubgroup_conj x
+      u42_fix_conj x
     have hJ' : GLAPComponent p (fixSubgroup β) J := by rw [hfix]; exact hJ
     obtain ⟨J₀, hJ₀, hJ₀map⟩ :=
       exists_glaPComponent_map_fixSubgroup (CFSG.Assembly.LargeEvenProjMk H)

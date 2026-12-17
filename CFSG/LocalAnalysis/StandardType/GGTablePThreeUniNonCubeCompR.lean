@@ -39,6 +39,7 @@ import Certificates.Certificate8156
 import Certificates.Certificate8157
 import Certificates.Certificate8160
 import Certificates.Certificate8171
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -70,60 +71,6 @@ private noncomputable def uniNCComp_quotientCenterMapEquiv {G H : Type*} [Group 
     (e : G ≃* H) (K : Subgroup G) :
     (K.map e.toMonoidHom) ⧸ Subgroup.center (K.map e.toMonoidHom) ≃* K ⧸ Subgroup.center K :=
   uniNCComp_quotientCenterMulEquiv (e.subgroupMap K).symm
-
-private theorem uniNCComp_nonempty_quotient_center_equiv_of_surjective
-    {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (φ : G →* H) (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center G) :
-    Nonempty (G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H) := by
-  let ψ : G →* H ⧸ Subgroup.center H := (QuotientGroup.mk' _).comp φ
-  have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hφ
-  have hkerψ : ψ.ker = Subgroup.center G := by
-    refine le_antisymm ?_ ?_
-    · intro x hx
-      have hx1 : ψ x = 1 := MonoidHom.mem_ker.mp hx
-      have hxH : φ x ∈ Subgroup.center H := by
-        change (QuotientGroup.mk (φ x) : H ⧸ Subgroup.center H) = 1 at hx1
-        exact (QuotientGroup.eq_one_iff (φ x)).mp hx1
-      have hmem : ∀ y : G, ⁅x, y⁆ ∈ Subgroup.center G := by
-        intro y
-        apply hker
-        rw [MonoidHom.mem_ker, map_commutatorElement]
-        exact commutatorElement_eq_one_iff_mul_comm.mpr
-          ((Subgroup.mem_center_iff.mp hxH) (φ y)).symm
-      have hZ2 : Subgroup.upperCentralSeries G 2 = Subgroup.center G := by
-        rw [show (2 : ℕ) = 1 + 1 from rfl,
-          ← Subgroup.comap_upperCentralSeries_quotient_center (G := G) 1,
-          Subgroup.upperCentralSeries_one, Group.IsPerfect.center_quotient_center_eq_bot,
-          MonoidHom.comap_bot, QuotientGroup.ker_mk']
-      have hxZ2 : x ∈ Subgroup.upperCentralSeries G 2 := by
-        rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.mem_upperCentralSeries_succ_iff,
-          Subgroup.upperCentralSeries_one]
-        exact hmem
-      rwa [hZ2] at hxZ2
-    · intro x hx
-      rw [MonoidHom.mem_ker]
-      change (QuotientGroup.mk (φ x) : H ⧸ Subgroup.center H) = 1
-      rw [QuotientGroup.eq_one_iff]
-      exact Subgroup.map_center_le_center hφ (Subgroup.mem_map_of_mem φ hx)
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerψ.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
-
-private theorem uniNCComp_isPerfectSL (m : ℕ) (E : Type) [Field E] (hm : 2 ≤ m)
-    (hmE : m = 2 → 4 ≤ Nat.card E) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin m) E) := by
-  rcases lt_or_eq_of_le hm with h3 | h2
-  · exact CFSG.LinearGroups.special_linear_isPerfect (by omega) (Or.inl (by omega))
-  · subst m
-    have hcard : 4 ≤ Nat.card E := hmE rfl
-    have : Finite E := Nat.finite_of_card_ne_zero (by omega)
-    let : Fintype E := Fintype.ofFinite E
-    have h4 : ∃ s : Finset E, s.card = 4 := by
-      have h : 4 ≤ (Finset.univ : Finset E).card := by
-        rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-        exact hcard
-      obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq h
-      exact ⟨t, ht⟩
-    exact CFSG.LinearGroups.special_linear_isPerfect le_rfl (Or.inr h4)
 
 private theorem uniNCComp_nonempty_SL_centerQuot_equiv_PSLg (m : ℕ) (E : Type) [Field E] :
     Nonempty (Matrix.SpecialLinearGroup (Fin m) E ⧸
@@ -192,7 +139,7 @@ theorem uniR_noncube_comp {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ
     rw [h1, uni_cube_fixSubgroup_projEquiv h hn1 hδ hdU (e.symm y),
       MulEquiv.apply_symm_apply]
   have hT : CFSG.Open.IsComponentOf T (fixSubgroup (primeFormConjHom h (idGram K N) A)) := by
-    have h1 := CFSG.StandardType.isComponentOf_map_mulEquiv' e hR.comp
+    have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv e hR.comp
     rw [show J'.map e.toMonoidHom = T from rfl] at h1
     rw [hfixmap] at h1
     exact CFSG.Assembly.isComponentOf_iff_open.mp h1
@@ -239,7 +186,7 @@ theorem uniR_noncube_comp {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ
       uniNCComp_isPerfectSL 2 F le_rfl (fun _ => h4)
     have eJS : J' ⧸ Subgroup.center J' ≃* T ⧸ Subgroup.center T :=
       (uniNCComp_quotientCenterMapEquiv e J').symm
-    obtain ⟨eST⟩ := uniNCComp_nonempty_quotient_center_equiv_of_surjective g hgsurj hgker
+    obtain ⟨eST⟩ := cqEquiv_of_cover g hgsurj hgker
     obtain ⟨eSL⟩ := uniNCComp_nonempty_SL_centerQuot_equiv_PSLg 2 F
     left
     refine ⟨hN6, F, inferInstance, inferInstance, ?_, ?_⟩
@@ -263,7 +210,7 @@ theorem uniR_noncube_comp {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ
       CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (K := E) hcardE'' hm3 hne
     have eJS : J' ⧸ Subgroup.center J' ≃* T ⧸ Subgroup.center T :=
       (uniNCComp_quotientCenterMapEquiv e J').symm
-    obtain ⟨eST⟩ := uniNCComp_nonempty_quotient_center_equiv_of_surjective g hgsurj hgker
+    obtain ⟨eST⟩ := cqEquiv_of_cover g hgsurj hgker
     obtain ⟨eSU⟩ := uniNCComp_nonempty_statedSU_centerQuot_equiv_PSUg (E := E) (f := f * 3) (m := N / 3)
       hcardE'' hm3 hne
     right

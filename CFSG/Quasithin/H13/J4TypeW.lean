@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.J4AutM22
 public import CFSG.Quasithin.H13.J4TwoCore
 public import CFSG.Quasithin.H13.J4PlusType
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Sporadic.J4.QT2AMod
+import Certificates.Kernel.J4F2.H13
 
 public noncomputable section
 
@@ -90,7 +93,7 @@ theorem w0Check_spec :
     (wordProd uvGen ntWord ^ 11) * rConjN 0 * (wordProd uvGen ntWord ^ 11)⁻¹ * (rConjN 0)⁻¹ ≠ 1 ∧
     (wordProd uvGen ntWord ^ 11) * rConjN 0 * (wordProd uvGen ntWord ^ 11)⁻¹ * (rConjN 0)⁻¹ ≠
       t := by
-  have h := w0Check_eq
+  have h := CertificateChecks.KernelJ4F2.w0Check_ok
   simp only [w0Check, Bool.and_eq_true] at h
   have pw : PrRep (wordProd uvGen ntWord ^ 11) w0Pair := (famRep_uv.word ntWord).pow 11
   have pr := prRep_rConjN 0
@@ -105,7 +108,7 @@ theorem w0Check_spec :
 
 theorem weakChecks_spec
     : hWeak⁻¹ * t * hWeak = hypElt 0 ∧ hypElt 0 ≠ t := by
-  have h := weakChecks_eq
+  have h := CertificateChecks.KernelJ4F2.weakChecks_ok
   simp only [weakChecks, Bool.and_eq_true] at h
   have pg : PrRep gWeak (prWord basePairs weakWord) := famRep_base.word weakWord
   have ph : PrRep hWeak weakPair :=
@@ -180,23 +183,6 @@ theorem nonempty_mulEquiv_P
   · have h := plusChecks_spec.2 i i.2 j j.2 (fun e => hij (Fin.ext e))
     exact ⟨Subtype.ext h.1, Subtype.ext h.2.1, Subtype.ext h.2.2⟩
 
-theorem center_M22
-    : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M22 = ⊥ := by
-  obtain ⟨-, hnt, hsimple⟩ := CFSG.Sporadic.Mathieu.fam_m22_simplicity
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M22)
-    with h | h
-  · exact h
-  · exfalso
-    have hc : commutator ↥CFSG.Blueprint.NativeSporadic.M22 = ⊥ := by
-      rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      have := Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top x) y
-      exact this
-    rw [commutator_M22] at hc
-    exact (top_ne_bot (α := Subgroup ↥CFSG.Blueprint.NativeSporadic.M22)) hc
-
 theorem normal_mulAut_M22
     (X : Subgroup (MulAut ↥CFSG.Blueprint.NativeSporadic.M22))
     (hX : X.Normal) : X = ⊥ ∨ inner ↥CFSG.Blueprint.NativeSporadic.M22 ≤ X := by
@@ -253,19 +239,6 @@ theorem mem_Zq_of_prime
     have : (⟨x, hx⟩ : Zq) ∈ L.subgroupOf Zq := by rw [h1]; exact Subgroup.mem_top _
     exact this
 
-theorem commutator_eq_of_commute {G : Type*} [Group G] {z₁ z₂ a b : G} (h1a : Commute z₁ a)
-    (h1b : Commute z₁ b) (h2a : Commute z₂ a) (h2b : Commute z₂ b) (h12 : Commute z₁ z₂) :
-    z₁ * a * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have k1 : Commute z₁ (z₂ * b * a⁻¹) := (h12.mul_right h1b).mul_right h1a.inv_right
-  have k2 : Commute z₂ (a * b * a⁻¹ * b⁻¹) :=
-    ((h2a.mul_right h2b).mul_right h2a.inv_right).mul_right h2b.inv_right
-  calc z₁ * a * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹
-      = (z₁ * a) * (z₂ * b * a⁻¹) * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by group
-    _ = a * (z₁ * (z₂ * b * a⁻¹)) * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by rw [h1a.eq]; group
-    _ = (a * z₂) * (b * a⁻¹ * b⁻¹) * z₂⁻¹ := by rw [k1.eq]; group
-    _ = z₂ * (a * b * a⁻¹ * b⁻¹) * z₂⁻¹ := by rw [← h2a.eq]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [k2.eq, mul_inv_cancel_right]
-
 theorem Zq_le_of_normal
     (L : Subgroup QW) (hL : L.Normal) (hne : L ≠ ⊥) : Zq ≤ L := by
   rcases normal_mulAut_M22 (L.map qToAut) (hL.map _ qToAut_surjective) with h | h
@@ -320,7 +293,7 @@ theorem mk_uvW
 @[expose] def w0W : W := wordProd uvW ntWord ^ 11
 
 theorem coe_w0W : (w0W : GL (Fin 112) (ZMod 2)) = wordProd uvGen ntWord ^ 11 := by
-  have h := map_wordProd' W.subtype uvW ntWord
+  have h := QT2A.wordProd_map W.subtype uvW ntWord
   have e : (fun i => W.subtype (uvW i)) = uvGen := funext coe_uvW
   rw [e] at h
   rw [w0W, Subgroup.coe_pow]
@@ -329,7 +302,7 @@ theorem coe_w0W : (w0W : GL (Fin 112) (ZMod 2)) = wordProd uvGen ntWord ^ 11 := 
 theorem mk_w0W
     : (QuotientGroup.mk w0W : QW) = zq := by
   show QuotientGroup.mk' (P.subgroupOf W) (wordProd uvW ntWord ^ 11) = wq ^ 11
-  rw [map_pow, map_wordProd']
+  rw [map_pow, QT2A.wordProd_map]
   congr 2
   funext i
   exact mk_uvW i
@@ -426,7 +399,7 @@ theorem isCharacteristicP_W
 
 theorem generalizedFitting_W
     : CFSG.generalizedFitting W = CFSG.pCore 2 W := by
-  have : Finite W := Nat.finite_of_card_ne_zero (by rw [card_W]; norm_num)
+  have : Finite W := Nat.finite_of_card_ne_zero (by rw [Certificates.certificate7014]; norm_num)
   exact (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore W 2).1 isCharacteristicP_W
 
 end CFSG.Quasithin.H13.J4

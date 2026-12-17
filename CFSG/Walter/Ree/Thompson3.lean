@@ -8,6 +8,7 @@ import CFSG.Walter.Ree.Hopkins.Thm26
 import CFSG.Walter.Ree.Bombieri
 import CFSG.Walter.Ree.Thompson1
 import CFSG.Walter.Ree.Model.JTHyp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -79,15 +80,6 @@ theorem reeType_unique_of_thompson2
     [Group G₂] [Finite G₂] (h₁ : ReeTypeHyp G₁) (h₂ : ReeTypeHyp G₂) (hq : h₁.q = h₂.q) :
     Nonempty (G₁ ≃* G₂) :=
   reeType_unique T2.base h₁ h₂ hq
-
-theorem ree_order_lt {x y : ℕ} (hx : 2 ≤ x) (hxy : x < y) :
-    x ^ 3 * (x ^ 3 + 1) * (x - 1) < y ^ 3 * (y ^ 3 + 1) * (y - 1) := by
-  have h1 : x ^ 3 ≤ y ^ 3 := Nat.pow_le_pow_left hxy.le 3
-  have h2 : x ^ 3 * (x ^ 3 + 1) ≤ y ^ 3 * (y ^ 3 + 1) := Nat.mul_le_mul h1 (by omega)
-  have h3 : 0 < y ^ 3 * (y ^ 3 + 1) := Nat.mul_pos (Nat.pow_pos (by omega)) (by omega)
-  calc x ^ 3 * (x ^ 3 + 1) * (x - 1) ≤ y ^ 3 * (y ^ 3 + 1) * (x - 1) :=
-        Nat.mul_le_mul_right _ h2
-    _ < y ^ 3 * (y ^ 3 + 1) * (y - 1) := (Nat.mul_lt_mul_left h3).2 (by omega)
 
 theorem q_eq_of_card
     {G : Type} [Group G] [Finite G] (h : ReeTypeHyp G) {q : ℕ}

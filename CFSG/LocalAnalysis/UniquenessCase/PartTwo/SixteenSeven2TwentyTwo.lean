@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoCa
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoUniq
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenLemmaP
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem s16c167_twenty_two (D : Data G) (hk : D.k = 1)
       (∀ I ∈ Δ, Nat.card ↥(I ⊓ centralizer (B : Set G)) = 2) ∧
       barSub ⊥ V hV B ∈ calABar 2 D.M ⊥ V hV := by
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   obtain ⟨I₀, I₁, a, hS₀, hchar, hfix, htrans⟩ :=
     s16c167_twenty_two_swap D hC hA hAel hΔ hS
   obtain ⟨B₀, hB₀, hB₀hyp⟩ := s16c167_twenty_hyper hS₀ hAel hV
@@ -73,7 +74,7 @@ theorem s16c167_twenty_two (D : Data G) (hk : D.k = 1)
   have hBM : B₀ ≤ D.M := hBA.trans (hAT.trans D.sylowM.le)
   have hM : D.M ≤ normalizer (V : Set G) := hC.setting.hyp16.hyp125.normalizer_eq.ge
   have hBst : B₀ ≤ stabTil ⊥ V := fun x hx => s16c167_mem_stabTil_bot (hM (hBM hx))
-  have hBel : IsElemAbelian 2 B₀ := B2F.isElemAbelian_mono hBA hAel
+  have hBel : IsElemAbelian 2 B₀ := Fan86.Sigma3.elem_mono hBA hAel
   have hA1 : barSub ⊥ V hV B₀ ≠ ⊥ := by
     intro hbot
     obtain ⟨I, hIΔ⟩ := Set.nonempty_of_ncard_ne_zero (by rw [hΔ.1]; norm_num)

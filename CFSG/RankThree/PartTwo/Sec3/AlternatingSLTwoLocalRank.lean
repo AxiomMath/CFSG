@@ -8,6 +8,11 @@ import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -326,7 +331,7 @@ theorem finrank_eigenspace_le_two_of_pRank_le_two {p : ℕ} [hp : Fact p.Prime] 
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       have hb' : (⟨σ ^ k, hb⟩ : Z) = ⟨σ, Subgroup.mem_zpowers σ⟩ ^ k := Subtype.ext (by simp)
       rw [hb', map_zpow]
-      exact zpow_apply_eq_self_of_apply_eq_self hfixa k
+      exact zpow_apply_eq_self hfixa k
     rw [hset] at hmem
     obtain ⟨c, hc, hcx⟩ := hmem
     refine ⟨c, hc ⟨σ, Subgroup.mem_zpowers σ⟩, ?_⟩
@@ -353,7 +358,7 @@ theorem finrank_eigenspace_le_two_of_pRank_le_two {p : ℕ} [hp : Fact p.Prime] 
   have hCC : Nat.card (C ⧸ commutator C) ≤ p ^ 2 := by
     have hC : IsPGroup p C := hP.to_subgroup C
     have hrank' := (class_two_small_rank_order_bounds hC (subgroup_pow_eq_one hexp C)
-      (subgroup_commutator_le_center hclass C)).1 hrank
+      (commutator_le_center_of_le hclass C)).1 hrank
     obtain ⟨k, hk⟩ := (hC.to_quotient (commutator C)).exists_card_eq
     have hk2 := (quotient_commutator_rank hp' (subgroup_pow_eq_one hexp C) hk).2
     rw [hk]

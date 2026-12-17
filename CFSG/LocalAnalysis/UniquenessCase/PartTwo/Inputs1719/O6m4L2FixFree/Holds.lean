@@ -36,7 +36,7 @@ theorem k_O6m4_L2FixFree_holds : K_O6m4_L2FixFree := by
     lt_card_pCore hSJ hS.isPGroup hS12 h60
   have hJns : ¬ Group.IsSolvable ↥J := not_isSolvable_of_isL2 hL2
   have : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (K := F) (f := 2)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := F) (f := 2)
       (by rw [hF4]; norm_num)
   obtain ⟨T, hT⟩ := exists_sylow_of_isSylowIn hS ε
   let R₀ : Subgroup ↥J := CFSG.pCore 2 ↥J

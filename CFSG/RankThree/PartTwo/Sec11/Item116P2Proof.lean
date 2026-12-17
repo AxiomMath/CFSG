@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec11.Item116TheoremOCor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,8 +72,8 @@ theorem mul_self_eq_one_of_mem_autIn {A Y : Subgroup G} {c a d : G}
     calc y * (h * h) = ((h * h) * y * (h * h)⁻¹) * (h * h) := by rw [key]
       _ = (h * h) * y := by group
   refine MulEquiv.ext fun x => Subtype.ext ?_
-  rw [MulAut.mul_apply, MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe,
-    Sec4.normalizerMonoidHom_apply_coe]
+  rw [MulAut.mul_apply, MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom,
+    StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hx : (x : G) * (h * h) = (h * h) * x := Subgroup.mem_centralizer_singleton_iff.mp (hAC x.2)
   calc h * (h * (x : G) * h⁻¹) * h⁻¹ = (h * h) * x * (h * h)⁻¹ := by group
     _ = x * (h * h) * (h * h)⁻¹ := by rw [hx]
@@ -99,7 +100,7 @@ theorem eq_sec11K_sup_theta_of_ne (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       _ = 1 := by rw [h1]; group)
   have hYnL : Y.map (MulAut.conj n).toMonoidHom ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, TheoremO.thetaComponentsAt_eq_of_zpowers_eq
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna hna1)] at h1
   have hcomm := Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt
     h.mem_thetaComponentsAt_Y hYnL (Ne.symm hYn)
@@ -117,11 +118,11 @@ theorem eq_sec11K_sup_theta_of_ne (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       group
     rw [e]
     exact h1
-  have hD3 := Sec6.isPGroup_zpowers_of_pow_three (hexp c h.mem_A)
+  have hD3 := isPGroup_three_zpowers (hexp c h.mem_A)
   have hDC : Subgroup.zpowers c ≤ Sec4.thetaQuotCentralizer Y := Subgroup.zpowers_le.mpr hcC
   have hcov := Sec6.le_residual_inf_centralizer_sup_theta
     (Sec6.isPerfect_of_mem_thetaComponentsAt h.mem_thetaComponentsAt_Y) hD3 hDC
-  rw [Sec6.centralizer_zpowers_eq] at hcov
+  rw [centralizer_zpowers'] at hcov
   set X := inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({c} : Set G)) with hX
   obtain ⟨J, hJ, hXJ⟩ := Sec6.exists_mem_thetaComponentsAt_residual_le h48 h.toPartTwoStanding
     h.mem_partTwoF haA h.a_ne_one h.mem_A h.ne_one h.mem_thetaComponentsAt_Y hcC
@@ -129,16 +130,16 @@ theorem eq_sec11K_sup_theta_of_ne (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
   have hdK := TheoremO.mem_sec11K_d h45 h hdL hdc
   have hd1 : d ≠ 1 := fun h1 => hdc (by rw [h1]; exact Subgroup.one_mem _)
   have hK1 : sec11K L a ≠ ⊥ := fun hK0 => hd1 (by rwa [hK0, Subgroup.mem_bot] at hdK)
-  have hKp : Group.IsPerfect (sec11K L a) := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hKp : Group.IsPerfect (sec11K L a) := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hKX : sec11K L a ≤ X := Sec6.le_inSubgroup_perfectResidual_of_isPerfect hKp
     (le_inf h.sec11K_le ((sec11K_le L a).trans hLc))
   have hJL : J = L := Sec6.eq_of_mem_thetaComponentsIn_of_le hJ h.mem_thetaComponentsAt hKp hK1
     (hKX.trans hXJ') (sec11K_le L a)
   have hYa := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt_Y
-  have hXY : X ≤ Y := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hXY : X ≤ Y := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hXK : X ≤ sec11K L a := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
-    (Sec6.isPerfect_inSubgroup_perfectResidual _) (le_inf (hXJ'.trans hJL.le) (hXY.trans hYa))
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) (le_inf (hXJ'.trans hJL.le) (hXY.trans hYa))
   exact le_antisymm (hcov.trans (sup_le_sup_right hXK _)) (sup_le h.sec11K_le (Sec6.theta_le Y))
 
 end Certified

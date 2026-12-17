@@ -7,15 +7,6 @@ import CFSG.LocalAnalysis.StandardType.FF81.LocalSetupCen
 
 namespace CFSG.StandardType.FF81.PropOne
 
-private theorem conjAut_pow_apply {G : Type} [Group G] [Finite G] {K : Subgroup G} {n : G}
-    (hn : ∀ k ∈ K, n * k * n⁻¹ ∈ K) (m : ℕ) (k : K) :
-    (((GGFF.conjAut hn) ^ m) k : G) = n ^ m * (k : G) * (n ^ m)⁻¹ := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', MulAut.mul_apply, GGFF.conjAut_apply, ih, pow_succ']
-    group
-
 theorem mem_Bt_of_isPGroup_cen {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) :
     ∀ x ∈ cB b z, IsPGroup 3 (Subgroup.zpowers x) → x ∈ GGFF.Bt b z := by

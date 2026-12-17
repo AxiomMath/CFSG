@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.RootGroupSL.UCasesParts
 import CFSG.LinearAlgebra.RootGroupSL.FpfArith
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LinearAlgebra.RootGroupSL.FpfArith
 
 public section
 
@@ -10,40 +12,11 @@ namespace CFSG.LinearAlgebra.RootGroupSL.UCasesStep
 variable {k E X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Module k X]
   [Finite k] [Finite E] [Module.Finite k X] [CharP k 2]
 
-lemma add_self_eq_zero_mod (K : Type*) [Field K] [CharP K 2]
-    {A : Type*} [AddCommGroup A] [Module K A] (x : A) : x + x = 0 := by
-  calc x + x = (1 : K) • x + (1 : K) • x := by rw [one_smul]
-    _ = ((1 : K) + 1) • x := (add_smul _ _ _).symm
-    _ = 0 := by rw [CharTwo.add_self_eq_zero (1 : K), zero_smul]
-
-lemma neg_eq_self_mod (K : Type*) [Field K] [CharP K 2]
-    {A : Type*} [AddCommGroup A] [Module K A] (x : A) : -x = x := by
-  rw [← neg_one_smul K x, CharTwo.neg_eq (1 : K), one_smul]
-
 omit [Finite k] [Finite E] [CharP k 2] in
 lemma symm_one_E : (1 : E ≃ₗ[k] E).symm = 1 := inv_one
 
 omit [Finite k] [Module.Finite k X] [CharP k 2] in
 lemma symm_one_X : (1 : X ≃ₗ[k] X).symm = 1 := inv_one
-
-omit [Finite k] [Finite E] [CharP k 2] in
-lemma mulLeftEquiv_toLinearMap (s : Eˣ) :
-    (mulLeftEquiv k s : E →ₗ[k] E) = LinearMap.mulLeft k (s : E) := by
-  ext x
-  simp [mulLeftEquiv_apply]
-
-omit [Finite k] [Finite E] [CharP k 2] in
-lemma mulLeftEquiv_symm_toLinearMap (s : Eˣ) :
-    ((mulLeftEquiv k s).symm : E →ₗ[k] E) = LinearMap.mulLeft k ((s⁻¹ : Eˣ) : E) := by
-  rw [show (mulLeftEquiv k s).symm = mulLeftEquiv k (s⁻¹) from rfl]
-  exact mulLeftEquiv_toLinearMap (s⁻¹)
-
-omit [Finite k] [Finite E] [CharP k 2] in
-lemma det_mulLeftEquiv_eq_one (s : Eˣ) (hs : Algebra.norm k (s : E) = 1) :
-    LinearEquiv.det (mulLeftEquiv k s) = 1 := by
-  apply Units.ext
-  simpa using (det_mulLeft_eq_norm (mulLeftEquiv k s) (s : E)
-    (mulLeftEquiv_toLinearMap s)).trans hs
 
 omit [Finite k] [Module.Finite k X] [CharP k 2] in
 lemma stable_mulLeft_of_generator {ν : Eˣ}

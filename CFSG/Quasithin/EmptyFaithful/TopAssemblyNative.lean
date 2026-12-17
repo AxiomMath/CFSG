@@ -16,18 +16,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open.QuasithinSixModelsTauCeti
 
-theorem exists_lieModel_trialityD4_two :
-    ∃ (X : Type) (_ : Group X), LieModel X .trialityD4 0 2 1 := by
-  refine ⟨DerivedCentralQuotient
-    (twistedFixedGroup .D4 (GaloisField 2 3) (frobenius (GaloisField 2 3) 2)), inferInstance, ?_⟩
-  refine Or.inr (Or.inl ⟨rfl, by decide, ⟨⟨Nat.prime_two, le_rfl, rfl⟩, ?_⟩⟩)
-  refine ⟨GaloisField 2 3, inferInstance, inferInstance, ?_, frobenius (GaloisField 2 3) 2, ?_,
-    ⟨MulEquiv.refl _⟩⟩
-  · rw [GaloisField.card 2 3 (by norm_num)]
-    rfl
-  · intro c
-    exact frobenius_def 2 c
-
 theorem exists_lieModel_tits : ∃ (X : Type) (_ : Group X), LieModel X .Tits 0 2 1 := by
   refine ⟨DerivedCentralQuotient (reeFixedGroup .F4 (ZMod 2) reeF4Perm
       fun i => if i ∈ reeF4Long then 2 ^ 0 else 2 ^ (0 + 1)), inferInstance, ?_⟩
@@ -37,17 +25,17 @@ theorem exists_lieModel_tits : ∃ (X : Type) (_ : Group X), LieModel X .Tits 0 
 
 theorem lieModel_trialityD4_of_bridge (hD4 : TrialityD4ModelBridge) {G : Type} [Group G]
     (h : Nonempty (G ≃* CFSG.Open.quasithinTrialityD4Two)) : LieModel G .trialityD4 0 2 1 := by
-  obtain ⟨X, _, hX⟩ := exists_lieModel_trialityD4_two
+  obtain ⟨X, _, hX⟩ := Background.Harris.R1.D4Vert.exists_lieModel_d4
   obtain ⟨e⟩ := h
   obtain ⟨f⟩ := hD4 X hX
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (f.trans e.symm) hX
+  exact LieModel.of_mulEquiv (f.trans e.symm) hX
 
 theorem lieModel_tits_of_bridge (hTits : TitsModelBridge) {G : Type} [Group G]
     (h : Nonempty (G ≃* CFSG.Open.quasithinTits)) : LieModel G .Tits 0 2 1 := by
   obtain ⟨X, _, hX⟩ := exists_lieModel_tits
   obtain ⟨e⟩ := h
   obtain ⟨f⟩ := hTits X hX
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (f.trans e.symm) hX
+  exact LieModel.of_mulEquiv (f.trans e.symm) hX
 
 @[expose] def NativeSixModels (G : Type) [Group G] : Prop :=
   Nonempty (G ≃* NativeSporadic.J2) ∨

@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGF4LabelH1
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCompatJoinF4
 public import CFSG.LocalAnalysis.StandardType.GGStdPosLocalDefs
 public import CFSG.LocalAnalysis.StandardType.GGTypeACompatFar
-public import Certificates.Certificate2012
-public import Certificates.Certificate26122
 import CFSG.LocalAnalysis.StandardType.GGF4QGeFourEndsA3Uni
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPerm
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPermAux4
@@ -21,6 +19,8 @@ import CFSG.LocalAnalysis.StandardType.GGStdPosACore
 import CFSG.LocalAnalysis.StandardType.GGSixBstarUniqueToralA
 import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdAssembly
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42Check
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -84,7 +84,7 @@ theorem ggKGPosStdPos_of_actsDiag {m : ℕ} {F : Type} [Field F] (hm : 2 ≤ m) 
   obtain ⟨h', hh', hz⟩ := StdPosA.conjSL_isDiag_eq_torus hm hdiag hγ
   refine ⟨h', hh', fun z hzγ => ?_⟩
   rw [ht z, ← hz z hzγ]
-  exact congrArg ψ (RootPlaneA.slConjugation_eq_conjSL (ggDiagUnit t) z)
+  exact congrArg ψ (LinModel.slConjugation_eq_conjSL (ggDiagUnit t) z)
 
 theorem ggF4A3_exists_reflPair_linear {G : Type} [Group G] [Finite G] {p f : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {ks : Finset (Subgroup G)}
@@ -115,10 +115,10 @@ theorem ggF4A3_exists_reflPair_linear {G : Type} [Group G] [Finite G] {p f : ℕ
     exact ⟨y, by simpa [hy] using IsPrimitiveRoot.orderOf y⟩
   obtain ⟨-, hxB, hx1, hLx, hcyc⟩ := hc.1.2.2.2.2.2.2.1
   have hE : IsElemAbelian p (Bs ⊓ Subgroup.centralizer (ψ.range : Set G)) :=
-    TableB.isElemAbelian_mono hBs inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs inf_le_left
   have hC : Nat.card ↥(Bs ⊓ Subgroup.centralizer (ψ.range : Set G)) ≤ p :=
     TableB.card_le_of_isCyclic hp.pos (hcyc _ (by rw [← hX]; exact inf_le_right)
-      (TableB.isPGroup_of_isElemAbelian hE)) hE.2
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)) hE.2
   obtain ⟨δ, hδ, hδp, hδC, hfull⟩ :=
     ggDk_exists_diagFrame (F := GaloisField 2 f) (by norm_num : 2 ≤ 3) hker hp hBs hstd hcard hC
   obtain ⟨-, -, hDcard, hxD, -, hJ, hDJ⟩ := hc.2.2.1

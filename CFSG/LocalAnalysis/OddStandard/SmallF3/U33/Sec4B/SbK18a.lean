@@ -57,7 +57,7 @@ theorem k18_card_OK (hc : Ctx18S t L S x₁ x₂ lam rho tau om 𝒮) :
   have hj11 : j ≤ 11 := by omega
   have hOKle : Nat.card ↥(ctxOK t tau x₁ x₂ rho) ≤ 2 ^ 11 := by
     rw [hj]
-    exact pow_le_pow_right' (a := 2) (by norm_num) hj11
+    exact pow_le_pow_right (a := 2) (by norm_num) hj11
   set T : Subgroup G := closure ({rho, lam} : Set G) with hT
   have hK_eq : ctxK t tau x₁ x₂ rho = ctxOK t tau x₁ x₂ rho ⊔ T := by
     rw [hT]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntRankData
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,10 +73,6 @@ theorem rep_ap {t : Table} {g : Equiv.Perm (Fin 22)} (h : Rep 22 t g) (i : Fin 2
     ap t i = (g i : ℕ) := by
   rw [h i i.2, idx_of_lt g i.2]
   rfl
-
-theorem rep_unique {t : Table} {g g' : Equiv.Perm (Fin 22)} (h : Rep 22 t g)
-    (h' : Rep 22 t g') : g = g' :=
-  Equiv.ext fun i => Fin.ext ((rep_ap h i).symm.trans (rep_ap h' i))
 
 theorem rep_tableF (g : Equiv.Perm (Fin 22)) : Rep 22 (tableF ⇑g) g :=
   CFSG.Sporadic.Schreier.rep_toTable (by norm_num) g
@@ -155,7 +153,7 @@ theorem theta_injOn {m m' : ℕ} (hm : m < 1024) (hm' : m' < 1024) (h : theta m 
     rw [theta, theta, Submodule.Quotient.eq] at h
     rw [vecOfMask_xor]
     have e : vecOfMask m - vecOfMask m' = vecOfMask m + vecOfMask m' := by
-      rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (two_smul_eq_zero (vecOfMask m'))]
+      rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (f2_add_self (vecOfMask m'))]
     rwa [e] at h
   have h0 : vecOfMask (m ^^^ m') = 0 := by
     rw [mem_toddKernel_iff.1 hK]
@@ -230,7 +228,7 @@ theorem card_le_length {X : Subgroup (Equiv.Perm (Fin 22))} {span : List Table}
   have hinj : Function.Injective f := fun a b hab => by
     have hb := hf b
     rw [← hab] at hb
-    exact Subtype.ext (rep_unique (hf a) hb)
+    exact Subtype.ext (CertificateChecks.KernelKGC31M22.rep_eq (hf a) hb)
   simpa using Nat.card_le_card_of_injective f hinj
 
 theorem card_fixV_le
@@ -247,30 +245,12 @@ theorem card_fixV_le
     Subtype.ext (by rw [← hf a, ← hf b, hab])
   simpa using Nat.card_le_card_of_injective f hinj
 
-theorem exists_first {α : Type*} (p : α → Prop) :
-    ∀ l : List α, (∃ a ∈ l, p a) →
-      ∃ pre a post, l = pre ++ a :: post ∧ p a ∧ ∀ b ∈ pre, ¬ p b
-  | [], h => by simp at h
-  | a :: l, h => by
-    by_cases ha : p a
-    · exact ⟨[], a, l, rfl, ha, by simp⟩
-    · obtain ⟨b, hb, hpb⟩ := h
-      have hb' : b ∈ l := by
-        rcases List.mem_cons.1 hb with rfl | hb
-        · exact absurd hpb ha
-        · exact hb
-      obtain ⟨pre, c, post, rfl, hc, hpre⟩ := exists_first p l ⟨b, hb', hpb⟩
-      refine ⟨a :: pre, c, post, rfl, hc, fun d hd => ?_⟩
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact ha
-      · exact hpre d hd
-
 theorem repSet_le {X : Subgroup (Equiv.Perm (Fin 22))} {span : List Table}
     (h : ∀ t ∈ span, ∃ g ∈ X, Rep 22 t g) {g : Equiv.Perm (Fin 22)} (hg : g ∈ repSet span) :
     g ∈ X := by
   obtain ⟨t, ht, hr⟩ := hg
   obtain ⟨g', hg', hr'⟩ := h t ht
-  rwa [rep_unique hr hr']
+  rwa [CertificateChecks.KernelKGC31M22.rep_eq hr hr']
 
 theorem mem_repSet_extend {span : List Table} {y : Table} {gy : Equiv.Perm (Fin 22)}
     (hy : Rep 22 y gy) (hspan : ∀ t ∈ span, ∃ g : Equiv.Perm (Fin 22), Rep 22 t g)
@@ -283,7 +263,7 @@ theorem mem_repSet_extend {span : List Table} {y : Table} {gy : Equiv.Perm (Fin 
     · exact Or.inl ⟨t, ht, hr⟩
     · obtain ⟨s, hs, rfl⟩ := List.mem_map.1 ht
       obtain ⟨h, hh⟩ := hspan s hs
-      exact Or.inr ⟨h, ⟨s, hs, hh⟩, rep_unique hr (hy.compT hh)⟩
+      exact Or.inr ⟨h, ⟨s, hs, hh⟩, CertificateChecks.KernelKGC31M22.rep_eq hr (hy.compT hh)⟩
   · rintro (⟨t, ht, hr⟩ | ⟨h, ⟨s, hs, hh⟩, rfl⟩)
     · exact ⟨t, List.mem_append_left _ ht, hr⟩
     · exact ⟨_, List.mem_append_right _ (List.mem_map_of_mem hs), hy.compT hh⟩
@@ -362,7 +342,7 @@ theorem nodeInv_step
     · exact Or.inl ((mem_repSet_extend hy hspan).2 (Or.inl hzs))
     · obtain ⟨t, ht, hrt⟩ := (hI.cover z hz).resolve_left hzs
       rcases List.mem_cons.1 (mem_tail_of_first hpre hz hzs ht hrt) with rfl | ht'
-      · rw [rep_unique hrt hy]
+      · rw [CertificateChecks.KernelKGC31M22.rep_eq hrt hy]
         exact Or.inl ((mem_repSet_extend hy hspan).2 (Or.inr ⟨1, hI.one_mem, (mul_one _).symm⟩))
       · refine Or.inr ⟨t, List.mem_filter.2 ⟨ht', ?_⟩, hrt⟩
         rw [compT_comm hy hrt (hcomm hgyX hz), beq_self_eq_true]
@@ -410,8 +390,8 @@ theorem bound_of_rootCheck
     · rintro ⟨t, ht, hg⟩
       simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
       rcases ht with rfl | rfl
-      · exact Or.inl (rep_unique hg h1)
-      · exact Or.inr (rep_unique hg hT)
+      · exact Or.inl (CertificateChecks.KernelKGC31M22.rep_eq hg h1)
+      · exact Or.inr (CertificateChecks.KernelKGC31M22.rep_eq hg hT)
     · rintro (rfl | rfl)
       · exact ⟨_, List.mem_cons_self, h1⟩
       · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, hT⟩

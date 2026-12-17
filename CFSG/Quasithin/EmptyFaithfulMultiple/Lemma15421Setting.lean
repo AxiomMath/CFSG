@@ -6,6 +6,13 @@ public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.F6Solvable
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,14 +25,6 @@ namespace L15421
 section GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem mem_of_odd_of_mem_mul [Finite G] {K N : Subgroup G} (hK : IsPGroup 2 K)
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ K ⊔ N)
@@ -47,17 +46,6 @@ end GroupTheory
 section Factors
 
 variable {G : Type} [Group G] [Finite G] {T M X X₁ X₂ : Subgroup G}
-
-theorem pCoreOf_le_centralizer_vZ (hyp : MultipleCentralizerHypothesis G T) (hM : InM T M) :
-    pCoreOf 2 M ≤ Subgroup.centralizer (VZ T M : Set G) := by
-  obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo hyp.sylow
-  have hSM : (S : Subgroup G) ≤ M := hS ▸ hM.2
-  have hF : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M :=
-    hyp.qtke.2.1 M hM.1.1 ⟨S, hSM⟩
-  have h1 := (conjClosure_le_centerOf_pCoreOf M S hSM hF (Z := quasithinOmegaOneCenter T)
-    (by rw [hS])).1
-  have h2 : VZ T M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) := fun v hv => (h1 hv).2
-  exact Subgroup.le_centralizer_iff.mp h2
 
 theorem sixTwo_inf_centralizer_eq_pCoreOf (hyp : MultipleCentralizerHypothesis G T)
     (h12 : Stmt15412 G T) (hM : InM T M) (hX : IsYFamily T X) (hXM : X ≤ M)
@@ -128,13 +116,13 @@ theorem sixTwo_normalizer_le (hyp : MultipleCentralizerHypothesis G T) (h12 : St
   have htV : t ∈ Subgroup.normalizer (VZ T M : Set G) := le_normalizer_conjClosure _ _ htM
   have htV₁ : t ∈ Subgroup.normalizer
       (Subgroup.centralizer ((⁅VZ T M, X₁⁆ : Subgroup G) : Set G) : Set G) :=
-    B2F.normalizer_le_normalizer_centralizer _ (A4.mem_normalizer_commutator htV htN)
+    B2F.normalizer_le_normalizer_centralizer _ (mem_normalizer_commutator' htV htN)
   have hXV : X ≤ Subgroup.normalizer (VZ T M : Set G) :=
     hXM.trans (le_normalizer_conjClosure _ _)
   have hC₂ : X₂ ≤ Subgroup.centralizer ((⁅VZ T M, X₁⁆ : Subgroup G) : Set G) :=
     Subgroup.le_centralizer_iff.mp (commutator_le_centralizer_of_sixTwoData h.symm hXV)
   have hX₂X : X₂ ≤ X := h.1 ▸ le_sup_right
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hx' : x ∈ oTwoUpper X₂ := h.2.2.1 ▸ hx
   clear hx
   induction hx' using Subgroup.closure_induction with
@@ -143,7 +131,7 @@ theorem sixTwo_normalizer_le (hyp : MultipleCentralizerHypothesis G T) (h12 : St
     refine sixTwo_mem_of_odd hyp h12 hM hX hXM h ?_ ?_ ?_
     · exact (Subgroup.mem_normalizer_iff.mp htX y).mp (hX₂X hy₂)
     · exact (Subgroup.mem_normalizer_iff.mp htV₁ y).mp (hC₂ hy₂)
-    · rw [gold_orderOf_conj]
+    · rw [Monster.GMS.orderOf_conj_aux]
       exact hyo
   | one => simp
   | mul y z _ _ ihy ihz =>
@@ -161,12 +149,6 @@ section Three
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem eq_one_of_mul_eq_three {a b : ℕ} (h : a * b = 3) (hb : b ≠ 1) : a = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (Dvd.intro_left a h) with h1 | h1
-  · exact absurd h1 hb
-  · rw [h1] at h
-    omega
-
 theorem inf_eq_pCoreOf_of_le {L T₀ : Subgroup G} (hT₀ : IsPGroup 2 T₀) (hO : pCoreOf 2 L ≤ T₀)
     (h3 : (pCoreOf 2 L).relIndex L = 3) : L ⊓ T₀ = pCoreOf 2 L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -183,39 +165,6 @@ theorem inf_eq_pCoreOf_of_le {L T₀ : Subgroup G} (hT₀ : IsPGroup 2 T₀) (hO
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3k
     omega
   exact le_antisymm (Subgroup.relIndex_eq_one.mp (eq_one_of_mul_eq_three htower hne)) hle
-
-theorem relIndex_sup_eq_three {L T₀ : Subgroup G} (hTN : T₀ ≤ Subgroup.normalizer (L : Set G))
-    (hinf : L ⊓ T₀ = pCoreOf 2 L) (h3 : (pCoreOf 2 L).relIndex L = 3) :
-    T₀.relIndex (L ⊔ T₀) = 3 := by
-  rw [sup_comm]
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hTN
-  have h2 := Subgroup.relIndex_mul_card L (T₀ ⊔ L)
-  have h4 := Subgroup.relIndex_mul_card L T₀
-  have h5 := Subgroup.relIndex_mul_card (pCoreOf 2 L) L
-  have h6 := Subgroup.relIndex_mul_card T₀ (T₀ ⊔ L)
-  rw [inf_eq_left.mpr le_sup_right, h1] at h2
-  rw [hinf] at h4
-  rw [inf_eq_left.mpr (CFSG.LieType.BorelTits.pCoreOf_le 2 L), h3] at h5
-  rw [inf_eq_left.mpr le_sup_left] at h6
-  have hpos : 0 < Nat.card T₀ := Nat.card_pos
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [h6, ← h2, ← h5, ← h4]
-  ring
-
-omit [Finite G] in
-theorem commutator_le_inf_of_le_normalizer {L K : Subgroup G}
-    (hKL : K ≤ Subgroup.normalizer (L : Set G)) (hLK : L ≤ Subgroup.normalizer (K : Set G)) :
-    ⁅L, K⁆ ≤ L ⊓ K := by
-  rw [Subgroup.commutator_le]
-  intro l hl k hk
-  rw [commutatorElement_def]
-  constructor
-  · have h : k * l⁻¹ * k⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hKL hk) l⁻¹).mp (L.inv_mem hl)
-    have e : l * k * l⁻¹ * k⁻¹ = l * (k * l⁻¹ * k⁻¹) := by group
-    rw [e]
-    exact L.mul_mem hl h
-  · have h : l * k * l⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hLK hl) k).mp hk
-    exact K.mul_mem h (K.inv_mem hk)
 
 theorem quotient_pCore_iso {L T₀ R : Subgroup G} (hT₀ : IsPGroup 2 T₀)
     (hTN : T₀ ≤ Subgroup.normalizer (L : Set G)) (hinf : L ⊓ T₀ = pCoreOf 2 L)
@@ -245,12 +194,12 @@ theorem quotient_pCore_iso {L T₀ R : Subgroup G} (hT₀ : IsPGroup 2 T₀)
       exact Subgroup.relIndex_eq_one.mp (by omega)
     have hLN : L ≤ Subgroup.normalizer (T₀ : Set G) := by
       intro l hl
-      refine mem_normalizer_of_conj_mem fun t ht => ?_
+      refine mem_normalizer_of_forall fun t ht => ?_
       have hlK : l ∈ K := (le_sup_left : L ≤ K) hl
       have ht' : (⟨t, hT₀K ht⟩ : ↥K) ∈ H.normalCore := hHn ht
       have := (Subgroup.normalCore_normal H).conj_mem _ ht' ⟨l, hlK⟩
       exact H.normalCore_le this
-    have hc := commutator_le_inf_of_le_normalizer hTN hLN
+    have hc := SignalizerFunctorTheorem.Nonsolvable.commutator_le_inf_of_le_normalizer hTN hLN
     have hLO : L ≤ pCoreOf 2 L := by
       rw [← hinf]
       calc L = ⁅L, R⁆ := hLR.symm
@@ -287,39 +236,12 @@ theorem sixTwoFactor_pCoreOf_le_baum [Finite G] {M W L : Subgroup G} (h12 : Stmt
 
 variable (s : Setting15419 G T)
 
-theorem factor_L₁ : IsSixTwoFactor T s.M₁ s.X s.L₁ := by
-  rcases s.choice₁ with h | h <;> rw [h]
-  · exact s.dataX.factor_left
-  · exact s.dataX.factor_right
-
-theorem factor_L₂ : IsSixTwoFactor T s.M₂ s.Y s.L₂ := by
-  rcases s.choice₂ with h | h <;> rw [h]
-  · exact s.dataY.factor_left
-  · exact s.dataY.factor_right
-
-theorem commutator_L₁ : ⁅s.L₁, thompsonJ T⁆ = s.L₁ := by
-  rcases s.choice₁ with h | h <;> rw [h]
-  · exact s.dataX.2.2.2.2.2.2.2.2.2.1
-  · exact s.dataX.2.2.2.2.2.2.2.2.2.2.1
-
-theorem commutator_L₂ : ⁅s.L₂, thompsonJ T⁆ = s.L₂ := by
-  rcases s.choice₂ with h | h <;> rw [h]
-  · exact s.dataY.2.2.2.2.2.2.2.2.2.1
-  · exact s.dataY.2.2.2.2.2.2.2.2.2.2.1
-
-theorem T₀_le : s.T₀ ≤ T := inf_le_left.trans inf_le_left
-
-theorem baum_le_T₀ : baum T ≤ s.T₀ :=
-  le_inf (le_inf inf_le_left s.dataY.2.2.2.2.2.2.2.2.2.2.2.1) s.dataX.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem thompsonJ_le_T₀ : thompsonJ T ≤ s.T₀ := (B2F.thompsonJ_le_baum T).trans (baum_le_T₀ s)
-
 theorem T₀_le_normalizer_L₁ [Finite G] (hyp : MultipleCentralizerHypothesis G T)
     (h12 : Stmt15412 G T) :
     s.T₀ ≤ Subgroup.normalizer (s.L₁ : Set G) := by
   rcases s.choice₁ with h | h <;> rw [h]
   · exact inf_le_right
-  · exact (le_inf (T₀_le s) inf_le_right).trans
+  · exact (le_inf (Setting15419.T₀_le s) inf_le_right).trans
       (sixTwo_normalizer_le hyp h12 s.inM₁ s.famX s.le_X s.dataX)
 
 theorem T₀_le_normalizer_L₂ [Finite G] (hyp : MultipleCentralizerHypothesis G T)
@@ -327,22 +249,19 @@ theorem T₀_le_normalizer_L₂ [Finite G] (hyp : MultipleCentralizerHypothesis 
     s.T₀ ≤ Subgroup.normalizer (s.L₂ : Set G) := by
   rcases s.choice₂ with h | h <;> rw [h]
   · exact inf_le_left.trans inf_le_right
-  · exact (le_inf (T₀_le s) (inf_le_left.trans inf_le_right)).trans
+  · exact (le_inf (Setting15419.T₀_le s) (inf_le_left.trans inf_le_right)).trans
       (sixTwo_normalizer_le hyp h12 s.inM₂ s.famY s.le_Y s.dataY)
-
-theorem isPGroup_T₀ [Finite G] (hyp : MultipleCentralizerHypothesis G T) : IsPGroup 2 s.T₀ :=
-  hyp.sylow.1.to_le (T₀_le s)
 
 theorem inf_T₀_L₁ [Finite G] (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T) :
     s.L₁ ⊓ s.T₀ = pCoreOf 2 s.L₁ :=
   inf_eq_pCoreOf_of_le (isPGroup_T₀ s hyp)
-    ((sixTwoFactor_pCoreOf_le_baum h12 s.inM₁ s.famX s.le_X (factor_L₁ s)).trans (baum_le_T₀ s))
+    ((sixTwoFactor_pCoreOf_le_baum h12 s.inM₁ s.famX s.le_X (factor_L₁ s)).trans (Setting15419.baum_le_T₀ s))
     (factor_L₁ s).relIndex_eq
 
 theorem inf_T₀_L₂ [Finite G] (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T) :
     s.L₂ ⊓ s.T₀ = pCoreOf 2 s.L₂ :=
   inf_eq_pCoreOf_of_le (isPGroup_T₀ s hyp)
-    ((sixTwoFactor_pCoreOf_le_baum h12 s.inM₂ s.famY s.le_Y (factor_L₂ s)).trans (baum_le_T₀ s))
+    ((sixTwoFactor_pCoreOf_le_baum h12 s.inM₂ s.famY s.le_Y (factor_L₂ s)).trans (Setting15419.baum_le_T₀ s))
     (factor_L₂ s).relIndex_eq
 
 theorem relIndex_T₀_G₁ [Finite G] (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T) :
@@ -359,7 +278,7 @@ theorem G₁_inf_G₂ [Finite G] (hyp : MultipleCentralizerHypothesis G T) (h12 
     intro h1
     have hG : s.G₁ ≤ s.G₂ := (Subgroup.relIndex_eq_one.mp h1).trans inf_le_right
     have hG₂M : s.G₂ ≤ s.M₂ :=
-      sup_le ((factor_L₂ s).le.trans s.le_Y) ((T₀_le s).trans s.inM₂.2)
+      sup_le ((factor_L₂ s).le.trans s.le_Y) ((Setting15419.T₀_le s).trans s.inM₂.2)
     exact (h19 s).2.2.2.2.1 ((le_sup_left.trans hG).trans hG₂M)
   exact le_antisymm (Subgroup.relIndex_eq_one.mp (eq_one_of_mul_eq_three htower hne)) hle
 

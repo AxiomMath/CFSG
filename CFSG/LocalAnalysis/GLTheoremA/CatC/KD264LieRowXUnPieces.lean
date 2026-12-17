@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,16 +41,6 @@ theorem mem_map_mulAut_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
     ext t
     simp [MulAut.congr_apply]
 
-theorem mulAut_congr_congr_symm {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (x : MulAut T) : MulAut.congr e (MulAut.congr e.symm x) = x := by
-  ext t
-  simp [MulAut.congr_apply]
-
-theorem mulAut_congr_eq_conj {S : Type} [Group S] (ϕ f : MulAut S) :
-    MulAut.congr ϕ f = ϕ * f * ϕ⁻¹ := by
-  ext s
-  rfl
-
 theorem kd264XUnRow_of_pieces (hS : KD264XUnTorusStruct) (hG : KD264XUnTorusGood) :
     KD264XUnRow := by
   unfold KD264XUnRow
@@ -79,7 +70,7 @@ theorem kd264XUnRow_of_pieces (hS : KD264XUnTorusStruct) (hG : KD264XUnTorusGood
     have hg' : xunConj (n + 1) (by omega) (c⁻¹ * g * c) ∈ A' := by
       have heq : xunConj (n + 1) (by omega) (c⁻¹ * g * c) =
           MulAut.congr γ.symm (xunConj (n + 1) (by omega) g) := by
-        rw [mulAut_congr_eq_conj, map_mul, map_mul, map_inv, hγ]
+        rw [congr_self_eq, map_mul, map_mul, map_inv, hγ]
         rfl
       rw [heq]
       exact hg
@@ -93,7 +84,7 @@ theorem kd264XUnRow_of_pieces (hS : KD264XUnTorusStruct) (hG : KD264XUnTorusGood
     intro x hx
     rw [mem_map_mulAut_congr] at hx
     have hx' := hF''A'' hx
-    rw [hA''def, mem_map_mulAut_congr, mulAut_congr_congr_symm] at hx'
+    rw [hA''def, mem_map_mulAut_congr, OddStandard.SmallF3.Omega.fk_congr_congr_symm] at hx'
     exact hx'
   have hF'el : IsElemAbelian 3 (F''.map (MulAut.congr γ.symm).toMonoidHom) :=
     isElemAbelian_map_of_injective (MulAut.congr γ.symm).injective hF''el
@@ -107,7 +98,7 @@ theorem kd264XUnRow_of_pieces (hS : KD264XUnTorusStruct) (hG : KD264XUnTorusGood
     intro x hx
     rw [mem_map_mulAut_congr] at hx
     have hx' := hF'A' hx
-    rw [hA'def, mem_map_mulAut_congr, mulAut_congr_congr_symm] at hx'
+    rw [hA'def, mem_map_mulAut_congr, OddStandard.SmallF3.Omega.fk_congr_congr_symm] at hx'
     exact hx'
   refine ⟨(F''.map (MulAut.congr γ.symm).toMonoidHom).map (MulAut.congr e0.symm).toMonoidHom,
     hFA, ?_, ?_, ?_⟩

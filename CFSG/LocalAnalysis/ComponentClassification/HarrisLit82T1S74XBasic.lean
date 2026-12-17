@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74ADefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F1Rad
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Coprime
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public noncomputable section
 
@@ -94,43 +99,6 @@ theorem injective_upperHom {K : Type} [Field K] : Function.Injective (upperHom K
   have := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h
   simpa [upperHom_apply, coe_upperSL2] using this
 
-theorem exists_mul_of_mem_sup {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hBN : B ≤ normalizer (A : Set G) := le_normalizer_of_conj_mem (fun b hb a ha => by
-    rw [← h a ha b hb, mul_inv_cancel_right]
-    exact ha) le_rfl
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_right_le_normalizer_left A B hBN] at hx'
-  obtain ⟨a, ha, b, hb, hab⟩ := hx'
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : y = x := by simpa using hyx
-    rw [← this]
-    exact hy
-
-theorem card_sup_of_commute {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hBN : B ≤ normalizer (A : Set G) := le_normalizer_of_conj_mem (fun b hb a ha => by
-    rw [← h a ha b hb, mul_inv_cancel_right]
-    exact ha) le_rfl
-  have e := card_sup_mul_card_inf_of_le_normalizer' hBN
-  rw [hAB, card_bot, mul_one] at e
-  exact e
-
 section Model
 
 variable {K : Type} [Field K] {p f : ℕ}
@@ -188,7 +156,7 @@ theorem spinZ_not_mem_uThree [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat
     spinZ K ∉ uThree K := by
   intro hz
   obtain ⟨c, hc⟩ := mem_uThree.mp hz
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have h1 : upperSL2 c = -1 := injective_shortSeven
     (hc.trans (shortSeven_neg_one (nondegenerate_quadOdd 3 K).ne_zero).symm)
   have h00 := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h1
@@ -225,13 +193,13 @@ theorem spinZ_mem_sup [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K
   have e : spinZ K = tSeven K * (spinZ K * tSeven K) := by
     rw [← mul_assoc, mem_center_iff.mp hzc (tSeven K), mul_assoc, htt, mul_one]
   rw [e]
-  exact mul_mem (mem_sup_left ht2J) (mem_sup_right hzt3J)
+  exact mul_mem (Subgroup.mem_sup_left ht2J) (Subgroup.mem_sup_right hzt3J)
 
 theorem eq_one_or_eq_spinZ_of_mem_sup [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) {x : spinGroup (quadOdd 3 K)}
     (hx1 : x ∈ spinJ₁ K) (hx : x ∈ spinJ₂ K ⊔ spinJ₃ K) : x = 1 ∨ x = spinZ K := by
   have h4 := four_le_card_spin hK h5
-  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup (commute_spinJ₂_spinJ₃' hK h5) hx
+  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm (commute_spinJ₂_spinJ₃' hK h5) hx
   have hker : (((⟨(b * c)⁻¹, inv_mem hx1⟩, ⟨b, hb⟩), ⟨c, hc⟩) :
       (spinJ₁ K × spinJ₂ K) × spinJ₃ K) ∈ (spinMul h4).ker := by
     rw [MonoidHom.mem_ker, spinMul_apply]
@@ -270,7 +238,7 @@ theorem card_spinJ₃ [Finite K] : Nat.card ↥(spinJ₃ K) = Nat.card K * (Nat.
 theorem card_spinJ₂_sup_spinJ₃ [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) :
     Nat.card ↥(spinJ₂ K ⊔ spinJ₃ K) = Nat.card ↥(spinJ₂ K) * Nat.card ↥(spinJ₃ K) :=
-  card_sup_of_commute (commute_spinJ₂_spinJ₃' hK h5) (spinJ₂_inf_spinJ₃ hp hp2 hK h5)
+  card_sup_eq_mul (commute_spinJ₂_spinJ₃' hK h5) (spinJ₂_inf_spinJ₃ hp hp2 hK h5)
 
 theorem sup_inf_uThree [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h5 : 5 ≤ p ^ f) : (spinJ₂ K ⊔ spinJ₃ K) ⊓ uThree K = ⊥ := by
@@ -290,7 +258,7 @@ theorem centralizer_inf_eq [Finite K] (hA2 : A2) (hp : p.Prime) (hp2 : p ≠ 2)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨hJ₁C, hJ₂C, hJ₃C⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
   have hzS : spinZ K ∈ (spinJ₂ K ⊔ spinJ₃ K) ⊔ uThree K :=
-    mem_sup_left (spinZ_mem_sup hp hp2 hK)
+    Subgroup.mem_sup_left (spinZ_mem_sup hp hp2 hK)
   apply le_antisymm
   · intro x hx
     have hxE : x ∈ spinE K := hA2 K hodd hx
@@ -308,13 +276,13 @@ theorem centralizer_inf_eq [Finite K] (hA2 : A2) (hp : p.Prime) (hp2 : p ≠ 2)
       comm_left_of_comm hbq hcq (mem_centralizer_singleton_iff.mp hxq)
     have haS : (a : spinGroup (quadOdd 3 K)) ∈ (spinJ₂ K ⊔ spinJ₃ K) ⊔ uThree K := by
       rcases mem_J₁_centralizer_qThree a.2 haq with ha | ha
-      · exact mem_sup_right ha
+      · exact Subgroup.mem_sup_right ha
       · have e : (a : spinGroup (quadOdd 3 K)) = (spinZ K)⁻¹ * (spinZ K * a) :=
           (inv_mul_cancel_left _ _).symm
         rw [e]
-        exact mul_mem (inv_mem hzS) (mem_sup_right ha)
-    exact mul_mem (mul_mem haS (mem_sup_left (mem_sup_left b.2)))
-      (mem_sup_left (mem_sup_right c.2))
+        exact mul_mem (inv_mem hzS) (Subgroup.mem_sup_right ha)
+    exact mul_mem (mul_mem haS (Subgroup.mem_sup_left (Subgroup.mem_sup_left b.2)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right c.2))
   · refine sup_le (sup_le (le_inf hJ₂C fun b hb => mem_centralizer_singleton_iff.mpr
       (commute_spinJ₁_spinJ₂ qThree_mem_spinJ₁ hb).symm) (le_inf hJ₃C fun c hc =>
         mem_centralizer_singleton_iff.mpr (commute_spinJ₁_spinJ₃ qThree_mem_spinJ₁ hc).symm))
@@ -325,7 +293,7 @@ theorem card_centralizer_inf [Finite K] (hA2 : A2) (hp : p.Prime) (hp2 : p ≠ 2
     Nat.card ↥(centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))) ⊓
       centralizer ({qThree K} : Set (spinGroup (quadOdd 3 K)))) =
         Nat.card ↥(spinJ₂ K) * Nat.card ↥(spinJ₃ K) * Nat.card K := by
-  rw [centralizer_inf_eq hA2 hp hp2 hK h5, card_sup_of_commute
+  rw [centralizer_inf_eq hA2 hp hp2 hK h5, card_sup_eq_mul
     (fun x hx u hu => (commute_spinJ₁_sup (uThree_le_spinJ₁ hu) hx).symm)
     (sup_inf_uThree hp hp2 hK h5), card_spinJ₂_sup_spinJ₃ hp hp2 hK h5, card_uThree]
 
@@ -374,7 +342,7 @@ theorem mem_normalizer_fourT_of_conj [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f)
     {g : spinGroup (quadOdd 3 K)} (ht : g * tSeven K * g⁻¹ ∈ fourT K) :
     g ∈ normalizer (fourT K : Set (spinGroup (quadOdd 3 K))) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨-, -, hzc, -⟩ := spinZ_facts hp hp2 hK
   have hz : g * spinZ K * g⁻¹ ∈ fourT K := by
     rw [mem_center_iff.mp hzc g, mul_inv_cancel_right]
@@ -388,7 +356,7 @@ theorem mem_normalizer_fourT_of_conj [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     · exact ht
   have heq : (fourT K).map (MulAut.conj g).toMonoidHom = fourT K :=
     eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge
-  exact mem_normalizer_of_map_conj_eq heq
+  exact mem_normalizer_of_map_conj_eq' heq
 
 theorem conj_t_of_mem_normalizer_fourT [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) {m : spinGroup (quadOdd 3 K)}

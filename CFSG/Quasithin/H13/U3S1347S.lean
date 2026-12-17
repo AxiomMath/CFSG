@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347M
 public import CFSG.Quasithin.H13.U3S1347P
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +33,7 @@ theorem le_pCoreOf_of_normal {K M : Subgroup G} (hMK : M ≤ K)
         (M.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) :=
       mem_map_of_mem _ (mem_subgroupOf.2 hm)
     rw [hb, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf] at h1
+      ← subgroupOf_pCoreOf_eq, mem_subgroupOf] at h1
     exact h1
   · exfalso
     apply hne
@@ -39,10 +44,10 @@ theorem le_pCoreOf_of_normal {K M : Subgroup G} (hMK : M ≤ K)
       exact mem_top _
     obtain ⟨m, hm, hmk⟩ := h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf] at hmk
+      ← subgroupOf_pCoreOf_eq, mem_subgroupOf] at hmk
     have e : k = (m : G) * ((m : G)⁻¹ * k) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.1 hm)) (mem_sup_right hmk)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.1 hm)) (Subgroup.mem_sup_right hmk)
 
 theorem s1347_inf_centralizer_I (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     (hH₀ : InH T (H₁ ⊔ H₂)) {K₀ I : Subgroup G} (hKH : K₀ ≤ H₁ ⊔ H₂)
@@ -59,19 +64,14 @@ theorem s1347_inf_centralizer_I (S : A6.Setting134 G T L V) {H₁ H₂ : Subgrou
     centralizer_le (SetLike.coe_subset_coe.2 hIV)
   have hKC : K₀ ⊓ centralizer (I : Set G) ≤ pCoreOf 2 K₀ := by
     refine le_pCoreOf_of_normal inf_le_left (fun k hk => mem_normalizer_inf_of
-      (le_normalizer hk) (mem_normalizer_centralizer_of_mem (hH₀I (hKH hk)))) hs fun hle => ?_
+      (le_normalizer hk) (mem_normalizer_centralizer_of_mem_normalizer (hH₀I (hKH hk)))) hs fun hle => ?_
     exact hKI (hle.trans (sup_le inf_le_right (hO.trans hCI)))
   have hT2 : IsPGroup 2 T := S.h13.sylow.1
   have hTN : T ≤ normalizer (K₀ : Set G) := (hsup ▸ le_sup_right : T ≤ H₁ ⊔ H₂).trans hN
   refine hred.2.2.2 _ inf_le_left (fun g hg => mem_normalizer_inf_of (le_normalizer hg)
-    (mem_normalizer_centralizer_of_mem (hH₀I hg))) fun d hd => ?_
+    (mem_normalizer_centralizer_of_mem_normalizer (hH₀I hg))) fun d hd => ?_
   obtain ⟨a, ha⟩ := pow_two_mem_of_sup hTN hT2 (show d ∈ K₀ ⊔ T from hsup ▸ (mem_inf.1 hd).1)
   exact ⟨a, hO (hKC (mem_inf.2 ⟨ha, pow_mem (mem_inf.1 hd).2 _⟩))⟩
-
-omit [Finite G] in
-theorem conjAct_val {I : Subgroup G} {x : G} (hx : x ∈ normalizer (I : Set G)) (v : ↥I) :
-    ((conjAct I ⟨x, hx⟩ v : ↥I) : G) = x * v * x⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe I _ v
 
 omit [Finite G] in
 theorem s1347_rho_eq_one_iff {H₀ I : Subgroup G} (hH₀I : H₀ ≤ normalizer (I : Set G))
@@ -84,7 +84,7 @@ theorem s1347_rho_eq_one_iff {H₀ I : Subgroup G} (hH₀I : H₀ ≤ normalizer
     have h2 := hψ h ⟨v, hv⟩
     rw [h1, map_one, MulAut.one_apply] at h2
     have h3 := congrArg Subtype.val (ψ.injective h2)
-    rw [conjAct_val] at h3
+    rw [SimsF5.tr_conjAct_apply] at h3
     have := congrArg (· * (h : G)) h3
     simp only [inv_mul_cancel_right] at this
     exact this.symm
@@ -97,7 +97,7 @@ theorem s1347_rho_eq_one_iff {H₀ I : Subgroup G} (hH₀I : H₀ ≤ normalizer
     rw [← hψ]
     congr 1
     apply Subtype.ext
-    rw [conjAct_val, ← h1 v v.2, mul_inv_cancel_right]
+    rw [SimsF5.tr_conjAct_apply, ← h1 v v.2, mul_inv_cancel_right]
 
 theorem s1347_centralizer_eq_A6 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     (h : Hyp1347 T H₁ H₂) (hH₀ : InH T (H₁ ⊔ H₂)) {K₀ : Subgroup G}
@@ -109,7 +109,7 @@ theorem s1347_centralizer_eq_A6 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgrou
     ((s1347_T_inf_centralizer S h hH₀).ge.trans inf_le_right))
   have hT2 : IsPGroup 2 T := S.h13.sylow.1
   have hTN : T ≤ normalizer (K₀ : Set G) := (hsup ▸ le_sup_right : T ≤ H₁ ⊔ H₂).trans hN
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ inf_le_left
+  refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ inf_le_left
     ((normal_subgroupOf_iff_le_normalizer inf_le_left).2 (s1347_normalizer_centralizer S hH₀))
     ?_
   rintro ⟨d, hd⟩
@@ -136,13 +136,6 @@ theorem phi_inv_P1_gens : S6Out.phi (S6Out.cc⁻¹ * (swap 2 3 * swap 4 5) * S6O
 
 theorem pow_four_of_inD6 : ∀ σ : Perm (Fin 6), InD6 σ → σ ^ 4 = 1 := by
   decide +kernel
-
-omit [Finite G] in
-theorem sup_subgroupOf_eq {A B H : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    (A ⊔ B).subgroupOf H = A.subgroupOf H ⊔ B.subgroupOf H := by
-  apply map_injective H.subtype_injective
-  rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hA hB), map_subgroupOf_eq_of_le hA,
-    map_subgroupOf_eq_of_le hB]
 
 theorem s1347_A6_parabolic {H₀ K₀ Hi : Subgroup G} (hT2 : IsPGroup 2 T) (hTH : T ≤ H₀)
     (hKH : K₀ ≤ H₀) {ρ : ↥H₀ →* Perm (Fin 6)}
@@ -196,7 +189,7 @@ theorem s1347_A6_parabolic {H₀ K₀ Hi : Subgroup G} (hT2 : IsPGroup 2 T) (hTH
       rw [← map_pow]
       have : (⟨x, hHi hxH⟩ : ↥H₀) ^ m = 1 := Subtype.ext (by simpa using hxm)
       rw [this, map_one]
-    have h1 := A5.eq_one_of_pow_coprime (m := 2 ^ 2) h4 hm'
+    have h1 := eq_one_of_pow_coprime (m := 2 ^ 2) h4 hm'
       (Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hm))
     exact (hkerρ _).1 h1
   · exact Or.inl (hform _ hY)

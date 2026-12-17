@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,17 +17,6 @@ private theorem mem_center_map_of_mem_centralizer {D : Subgroup G} {c : G} (hcD 
     (hc : c ∈ centralizer (D : Set G)) : c ∈ (center D).map D.subtype :=
   ⟨⟨c, hcD⟩, mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_iff.mp hc g g.2), rfl⟩
 
-omit [Finite G] in
-private theorem mul_mul_inv_mul_inv_aux {g h x : G}
-    (hgb : g * (h * x * h⁻¹ * x⁻¹) = (h * x * h⁻¹ * x⁻¹) * g)
-    (hab : (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) = (h * x * h⁻¹ * x⁻¹) * (g * x * g⁻¹ * x⁻¹)) :
-    g * h * x * (g * h)⁻¹ * x⁻¹ = (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) :=
-  calc g * h * x * (g * h)⁻¹ * x⁻¹
-      = g * (h * x * h⁻¹ * x⁻¹) * x * g⁻¹ * x⁻¹ := by group
-    _ = (h * x * h⁻¹ * x⁻¹) * g * x * g⁻¹ * x⁻¹ := by rw [hgb]
-    _ = (h * x * h⁻¹ * x⁻¹) * (g * x * g⁻¹ * x⁻¹) := by group
-    _ = (g * x * g⁻¹ * x⁻¹) * (h * x * h⁻¹ * x⁻¹) := hab.symm
-
 private theorem card_le_mul_card_of_commutator_mem {D Z C : Subgroup G} {x : G}
     (hZD : Z ≤ D) (hZc : ∀ z ∈ Z, ∀ d ∈ D, d * z = z * d)
     (hcomm : ∀ g ∈ D, g * x * g⁻¹ * x⁻¹ ∈ Z) (hC : ∀ g ∈ D, g * x = x * g → g ∈ C) :
@@ -37,7 +28,7 @@ private theorem card_le_mul_card_of_commutator_mem {D Z C : Subgroup G} {x : G}
         have hb := hcomm h h.2
         change (g : G) * h * x * ((g : G) * h)⁻¹ * x⁻¹ =
           ((g : G) * x * (g : G)⁻¹ * x⁻¹) * ((h : G) * x * (h : G)⁻¹ * x⁻¹)
-        exact mul_mul_inv_mul_inv_aux (hZc _ hb g g.2) (hZc _ (hcomm g g.2) _ (hZD hb)).symm) }
+        exact commutator_mul_aux_7 (hZc _ hb g g.2) (hZc _ (hcomm g g.2) _ (hZD hb)).symm) }
   have hker : φ.ker.map D.subtype ≤ C := by
     rintro _ ⟨g, hg, rfl⟩
     refine hC g g.2 ?_
@@ -60,7 +51,7 @@ theorem ExtremalObstruction.card_eq_of_not_isMulCommutative {p : ℕ} {P : Sylow
   have hZD : Z ≤ D := map_subtype_le _
   have hZc : Nat.card Z = p := hext.card_center_eq hp hp2 hD
   have hZcomm : ∀ z ∈ Z, ∀ d ∈ D, d * z = z * d := fun z hz d hd =>
-    mul_comm_of_mem_center_map hz hd
+    commute_of_mem_center_map hz hd
   have hZe : CFSG.IsElementaryAbelian p Z :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p Z).2
       ⟨⟨⟨fun a b => Subtype.ext (hZcomm b b.2 a (hZD a.2))⟩⟩, fun z hz => hpow z (hZD hz)⟩

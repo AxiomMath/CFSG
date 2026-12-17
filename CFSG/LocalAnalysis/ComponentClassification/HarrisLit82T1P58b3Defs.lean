@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L57
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Frame
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOZ
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Residual
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
 
 public noncomputable section
 
@@ -57,7 +60,7 @@ theorem ne_zero_of_isCoverOf {Y : Type} [Group Y] {m p r : ℕ}
 theorem ordProj_card_multiplier_POmegaOdd (hGA : TBLit.GriessMultipliersAllModels)
     {S : Type} [Group S] {m : ℕ} (hm : Blueprint.LieModel S .POmegaOdd m 3 1) (hm0 : m ≠ 0) :
     ordProj[2] (Nat.card (Open.griessHopfMultiplier S)) = 2 := by
-  rw [card_griessHopfMultiplier_eq hGA (models_lieModel_of_lieModel_of_ne_zero hm0 hm)]
+  rw [card_griessHopfMultiplier_eq hGA (Models.LieModel.of_blueprint_of_ne_zero hm0 hm)]
   have hg : Blueprint.Multiplier.genericOrders .POmegaOdd m 3 1 = (2, 1) := rfl
   rw [hg, factorization_two_mul_odd (by norm_num) (P58b.odd_exceptionalOrders_POmegaOdd m 3 1)]
   norm_num
@@ -74,7 +77,7 @@ theorem isMTypeSchur_of_cover (hGA : TBLit.GriessMultipliersAllModels) {K : Type
   · rw [Frame.ordProj_card_fusionZStar, hcov.2.1]
     obtain ⟨e⟩ := L35.nonempty_fusionZStar_quotient_equiv K
     exact (ordProj_card_multiplier_POmegaOdd hGA
-      (GSThmB.OddQuot.lieModel_of_equiv e.symm hcov.2.2) (ne_zero_of_isCoverOf hcov)).symm
+      (Blueprint.LieModel.of_mulEquiv e.symm hcov.2.2) (ne_zero_of_isCoverOf hcov)).symm
 
 theorem not_isQuasisimple_of_isSolvableTwoComponentIn {G : Type} [Group G] {L A : Subgroup G}
     (hL : IsSolvableTwoComponentIn L A) : ¬ IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L) := by
@@ -110,13 +113,13 @@ theorem not_isCoverOf_seven (h51e : Harris82Lemma51eOdd) {G : Type} [Group G] [F
     have hle : K ⊓ centralizer {z₂} ≤ centralizer {z₁} ⊓ centralizer {z₂} :=
       inf_le_inf_right _ hKc.1
     have hJ : IsTwoComponentIn L₂ (K ⊓ centralizer {z₂}) :=
-      ⟨le_inf hL₂K (hL₂.1.trans inf_le_right), F3L57.isSubnormal_subgroupOf_of_le hle hL₂.2.1,
+      ⟨le_inf hL₂K (hL₂.1.trans inf_le_right), isSubnormal_subgroupOf_mono hle hL₂.2.1,
         hL₂.2.2⟩
     let eJ : ↥(L₂.subgroupOf K) ≃* ↥L₂ := subgroupOfEquivOfLe hL₂K
     exact F3S7.false_of_lemma51eOdd h51e hKc.2.2 Nat.prime_three (by norm_num) hch
       (by rw [Subgroup.orderOf_mk]; exact hz₂) hz₂Z (isTwoComponentIn_subgroupOf_inf hz₂K hJ)
       (mem_subgroupOf.mpr hz₂L) (one_le_of_isCoverOf hcov)
-      (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm))
+      (S74.isCoverOf_congr (QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm))
         hcov)
   · exact not_isQuasisimple_of_isSolvableTwoComponentIn hL₂ hcov.1
 

@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Recognition.JankoWongCentralizerC
 public import CFSG.Sporadic.Recognition.JankoWongPGL
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
 public import CFSG.Sporadic.Recognition.JankoWongInvolutionData
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -263,7 +266,7 @@ theorem card_sylow_ng (T : Sylow 2 ↥c.Ng) : Nat.card T = 8 := by
     have : (2 : ℕ) ^ ((Nat.card c.Cg).factorization 2) = 2 ^ 2 := by rw [h4]; norm_num
     exact Nat.pow_right_injective (le_refl 2) this
   rw [T.card_eq_multiplicity, c.card_ng,
-    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, hf]
+    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, hf]
   rw [Nat.Prime.factorization_self Nat.prime_two]
   norm_num
 
@@ -313,7 +316,7 @@ theorem mem_cg_of_odd {g : G} (hg : g ∈ c.Ng) (hodd : Odd (orderOf g)) : g ∈
 theorem odd_card_OG : Odd (Nat.card c.OG) := by
   unfold OG
   rw [Subgroup.card_map_of_injective c.Ng.subtype_injective]
-  exact CFSG.ABGDGroups.odd_card_oddCore ↥c.Ng
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥c.Ng
 
 theorem OG_le_Cg : c.OG ≤ c.Cg := by
   rintro _ ⟨o, ho, rfl⟩
@@ -323,7 +326,7 @@ theorem OG_le_Cg : c.OG ≤ c.Cg := by
   have h2 : orderOf o = orderOf (⟨o, ho⟩ : CFSG.oddCore ↥c.Ng) := (Subgroup.orderOf_mk o ho).symm
   have h3 : orderOf (o : G) = orderOf o := Subgroup.orderOf_coe o
   rw [h3, h2]
-  exact Odd.of_dvd_nat (CFSG.ABGDGroups.odd_card_oddCore ↥c.Ng) h1
+  exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥c.Ng) h1
 
 theorem OG_normalized : ∀ g ∈ c.Ng, ∀ y ∈ c.OG, g * y * g⁻¹ ∈ c.OG := by
   rintro g hg _ ⟨o, ho, rfl⟩
@@ -394,7 +397,7 @@ theorem card_OG_eq_three (h27 : ¬ 27 ∣ Nat.card G) : Nat.card c.OG = 3 := by
           _ = c.s := by group)
     obtain ⟨Q_P, hQ_P⟩ := exists_sylow_of_card_nine hPGp hPGC hPG9 hbound
     obtain ⟨Q_O, hQ_O⟩ := exists_sylow_of_card_nine c.isPGroup_three_OG c.OG_le_Cg hOG9 hbound
-    obtain ⟨g, hg⟩ := sylow_conj_mem Q_P Q_O
+    obtain ⟨g, hg⟩ := exists_conj_sylow Q_P Q_O
     have hPleOG : PG ≤ c.OG := by
       intro p hp
       have hpC : p ∈ c.Cg := hPGC hp
@@ -462,7 +465,7 @@ theorem factorization_ng : (Nat.card c.Ng).factorization 2 = 3 := by
 theorem factorization_Kq (h3 : Nat.card c.OG = 3) : (Nat.card c.Kq).factorization 2 = 3 := by
   have h := c.card_Kq_mul h3
   have hf := c.factorization_ng
-  rw [← h, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply] at hf
+  rw [← h, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply] at hf
   have h3 : (3 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   rw [h3] at hf
   simpa using hf
@@ -543,7 +546,7 @@ theorem oddCore_le_centralizer_zN (h3 : Nat.card c.OG = 3) :
 theorem card_centralizer_zN : Nat.card (centralizer ({c.zN} : Set ↥c.Ng)) = 72 := by
   have hz2 : S.z ^ 2 = 1 := by rw [← S.order_z]; exact pow_orderOf_eq_one S.z
   have hz1 : S.z ≠ 1 := fun e => S.cover.ne_one (Subtype.ext e)
-  rw [card_centralizer_subtype c.zN]
+  rw [card_centralizer_singleton c.zN]
   exact c.card_ng_inf_H hz2 hz1
 
 theorem centralizer_piK_of_sq {w : ↥c.Ng} (hw : w ^ 2 = 1) :
@@ -568,7 +571,7 @@ theorem centralizer_piK_of_sq {w : ↥c.Ng} (hw : w ^ 2 = 1) :
           left_inv := fun m => by apply Subtype.ext; simp
           right_inv := fun k => by apply Subtype.ext; simp }
     have hodd : Odd (Nat.card α) := by
-      rw [hcard]; exact CFSG.ABGDGroups.odd_card_oddCore ↥c.Ng
+      rw [hcard]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥c.Ng
     let f : α → α := fun m => ⟨w * m.1 * w⁻¹, by
       have h1 : c.piK (w * m.1 * w⁻¹) = c.piK w * c.piK m.1 * (c.piK w)⁻¹ := by simp
       rw [h1, m.2]
@@ -642,7 +645,7 @@ theorem not_hasNormalPComplement_Kq (h3 : Nat.card c.OG = 3)
     rw [← hidx2]; exact (Subgroup.card_mul_index X).symm
   have hj3 : j = 3 := by
     have hf := c.factorization_ng
-    rw [hNg, Nat.factorization_mul Nat.card_pos.ne' (by positivity), Finsupp.add_apply,
+    rw [hNg, Nat.factorization_mul Nat.card_pos.ne' (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two] at hf
     have h0 : (Nat.card X).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h =>

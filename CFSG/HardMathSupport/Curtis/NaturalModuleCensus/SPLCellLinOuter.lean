@@ -48,16 +48,12 @@ theorem mem_semilinearAutGroup_of_pow_eq_one (hn : 3 ≤ n) {α : MulAut (projec
     {m : ℕ} (hm : Odd m) (hα : α ^ m = 1) : α ∈ semilinearAutGroup n K :=
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_semilinearAutGroup_of_pow_odd hn hm hα
 
-theorem exists_scalar_of_conjAut_eq_one (hn : 3 ≤ n) {B : GL (Fin n) K}
-    (h : conjAut n K B = 1) : ∃ c : Kˣ, GeneralLinearGroup.scalar (Fin n) c = B :=
-  (eq_one_of_conjAut_mul_fieldAut_eq_one hn B 1 (by rw [map_one, mul_one, h])).2
-
 theorem exists_conjAut_of_mem_linearAutGroup (hn : 3 ≤ n) {ζ : MulAut (projectiveSL n K)}
     (hζD : ζ ∈ linearAutGroup n K) {p : ℕ} (hζp : ζ ^ p = 1) :
     ∃ y : GL (Fin n) K, conjAut n K y = ζ ∧
       ∃ c : Kˣ, GeneralLinearGroup.scalar (Fin n) c = y ^ p := by
   obtain ⟨y, rfl⟩ := mem_linearAutGroup_iff.1 hζD
-  refine ⟨y, rfl, exists_scalar_of_conjAut_eq_one hn ?_⟩
+  refine ⟨y, rfl, Timmesfeld.LocalTwo.Heis.eq_scalar_of_conjAut_eq_one hn ?_⟩
   rw [map_pow]
   exact hζp
 
@@ -86,7 +82,7 @@ theorem exists_scalar_of_comm (hn : 3 ≤ n) {A y : GL (Fin n) K} {σ : K ≃+* 
   have h3 := mul_right_cancel h
   have h4 : conjAut n K ((A * GeneralLinearGroup.map (σ : K →+* K) y) * (y * A)⁻¹) = 1 := by
     rw [map_mul, h3, map_inv, mul_inv_cancel]
-  obtain ⟨c, hc⟩ := exists_scalar_of_conjAut_eq_one hn h4
+  obtain ⟨c, hc⟩ := Timmesfeld.LocalTwo.Heis.eq_scalar_of_conjAut_eq_one hn h4
   refine ⟨c, ?_⟩
   have h5 : A * GeneralLinearGroup.map (σ : K →+* K) y =
       GeneralLinearGroup.scalar (Fin n) c * (y * A) := by

@@ -106,7 +106,7 @@ theorem ggSixSeventeenE8SevenCentInput_of_comp (h : GGSixSeventeenE8SevenCompInp
       rw [ha1, eq_comm, Subgroup.coe_inv, inv_eq_one] at hae'
       exact hae'
     exact Prod.ext (Subtype.ext ha1) (Subtype.ext he1)
-  obtain ⟨k, hk⟩ := (TableB.isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).exists_card_eq
   have hcardR : Nat.card (MonoidHom.noncommCoprod _ _ hcomm).range =
       Nat.card (A × (E₀.map L.subtype)) :=
     Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv.symm

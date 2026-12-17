@@ -12,11 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open Polynomial
 
-instance labelFinite (τ : Tag) : Finite (Label τ) := by
-  have : Finite {v : Fin τ.rank → ℤ // IsRoot τ v} :=
-    (CFSG.Blueprint.Chevalley.finite_setOf_isRoot τ).to_subtype
-  infer_instance
-
 instance labelFintype (τ : Tag) : Fintype (Label τ) := Fintype.ofFinite _
 
 section Charpoly

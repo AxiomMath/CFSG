@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -69,9 +70,6 @@ theorem entrywise_rootDiag_of_isRigidTuple {b : Fin τ.rank → Kˣ} (hb : IsRig
 theorem rootDiag_mul_comm (a b : Fin τ.rank → Kˣ) :
     rootDiag a * rootDiag b = rootDiag b * (rootDiag a : Module.End K (RootModule τ K)) := by
   rw [rootDiag_mul_rootDiag, rootDiag_mul_rootDiag, mul_comm]
-
-theorem units_neg_one_ne_one (hK : ringChar K ≠ 2) : (-1 : Kˣ) ≠ 1 := fun h =>
-  Ring.neg_one_ne_one_of_char_ne_two hK (by simpa using congrArg Units.val h)
 
 end Signs
 

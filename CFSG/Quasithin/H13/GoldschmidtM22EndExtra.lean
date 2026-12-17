@@ -67,7 +67,7 @@ theorem exists_mul_centralizer_of_acts_trivially {D : Subgroup G} [CFSG.IsExtras
     ∃ d ∈ D, d⁻¹ * x ∈ Subgroup.centralizer (D : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let α : MulAut ↥D := conjAct D ⟨x, hx⟩
-  have hα : ∀ y : ↥D, ((α y : ↥D) : G) = x * y * x⁻¹ := fun y => conjAct_apply_coe ⟨x, hx⟩ y
+  have hα : ∀ y : ↥D, ((α y : ↥D) : G) = x * y * x⁻¹ := fun y => Ch4.G2Ru.conjAct_apply_coe ⟨x, hx⟩ y
   have hker : α ∈ (autQuotient (frattini ↥D)).ker := by
     rw [mem_ker_autQuotient]
     intro y

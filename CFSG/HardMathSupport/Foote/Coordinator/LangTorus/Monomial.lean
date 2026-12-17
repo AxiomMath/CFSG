@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Lang.TwE6Step3.LangTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -19,18 +20,6 @@ variable {τ : Tag}
 section Form
 
 
-theorem iform_eq_sum_single' (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ i, x i * iform (Pi.single i 1 : Fin τ.rank → ℤ) y := by
-  unfold iform
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h : (∑ i', ∑ j, (Pi.single i (1 : ℤ) : Fin τ.rank → ℤ) i' * τ.symmetrizedCartan i' j * y j) =
-      ∑ j, τ.symmetrizedCartan i j * y j := by
-    simp only [Pi.single_apply, ite_mul, one_mul, zero_mul]
-    rw [Finset.sum_eq_single i (fun b _ hb => by simp [hb]) (by simp)]
-    simp
-  rw [h, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
 end Form
 
 section Torus
@@ -39,10 +28,6 @@ variable {Ω : Type} [Field Ω]
 
 @[expose] def cartanTJ (τ : Tag) (J : Set (Fin τ.rank)) : Matrix (Fin τ.rank) J ℤ :=
   Matrix.of fun l j => τ.cartan j l
-
-theorem rootChar_single' (b : Fin τ.rank → Ωˣ) (i : Fin τ.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  simp [rootChar, Pi.single_apply]
 
 theorem rootChar_rectMono' (J : Set (Fin τ.rank)) [Fintype J] (a : J → Ωˣ)
     (w : Fin τ.rank → ℤ) :
@@ -55,7 +40,7 @@ theorem rootChar_rectMono' (J : Set (Fin τ.rank)) [Fintype J] (a : J → Ωˣ)
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [← zpow_finsetSum]
+  rw [← zpow_finset_sum]
   congr 1
   exact Finset.sum_congr rfl fun l _ => mul_comm _ _
 
@@ -98,12 +83,6 @@ theorem rootChar_tupd (J : Set (Fin τ.rank)) [Fintype J] (c : J → Ωˣ) (v : 
   congr 1
   congr 1
   exact Finset.sum_congr rfl fun l _ => by simp [cartanTJ, mul_comm]
-
-theorem rootChar_pow_tuple' (c : Fin τ.rank → Ωˣ) (m : ℕ) (v : Fin τ.rank → ℤ) :
-    rootChar (c ^ m) v = rootChar c v ^ m := by
-  rw [rootChar, rootChar, ← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Pi.pow_apply, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast]
 
 theorem entrywise_frob_rootDiagUnit' {Fr : Ω →+* Ω} {q : ℕ} (hF : ∀ c, Fr c = c ^ q)
     (c : Fin τ.rank → Ωˣ) :
@@ -159,7 +138,7 @@ include hJ in
 theorem cartan_inv_smul [Fintype J] (j : J) (v : Fin τ.rank → ℤ) :
     τ.symmetrizer j j * ∑ l, τ.cartan j l * (w⁻¹ • v) l =
       ∑ m : J, blockP w J m j * (τ.symmetrizer m m * ∑ l, τ.cartan m l * v l) := by
-  rw [← iform_single_left, ← iform_smul w, smul_inv_smul, iform_eq_sum_single']
+  rw [← iform_single_left, ← iform_smul w, smul_inv_smul, StandardType.iform_eq_sum_single_basis]
   rw [sum_fin_eq_sum_J' J]
   · refine Finset.sum_congr rfl fun m _ => ?_
     rw [iform_single_left]
@@ -261,7 +240,7 @@ theorem prod_zpow_sum_pow {ι : Type*} [Fintype ι] {G : Type*} [CommGroup G] (P
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [← _root_.zpow_mul, ← zpow_finsetSum]
+  rw [← _root_.zpow_mul, ← zpow_finset_sum]
   congr 1
   rw [Finset.sum_mul]
   exact Finset.sum_congr rfl fun m _ => by ring
@@ -293,12 +272,12 @@ theorem weylTuple_pow_tupd {w : WeylGroup τ} {J : Set (Fin τ.rank)} [Fintype J
       rectMono (cartanTJ τ J)
         (fun m => (monoHom ((q : ℤ) • blockP w J) c m) ^ τ.symmetrizer m m) := by
   funext i
-  have hR := rootChar_single'
+  have hR := RankThree.PartOne.KE.CTTorus.rootChar_single
     (rectMono (cartanTJ τ J)
       (fun m => (monoHom ((q : ℤ) • blockP w J) c m) ^ τ.symmetrizer m m)) i
   rw [← hR, rootChar_tupd]
   simp only [weylTuple]
-  rw [rootChar_pow_tuple', rootChar_tupd]
+  rw [LieType.Chevalley.rootChar_pow, rootChar_tupd]
   simp only [cartan_inv_smul hJ]
   exact prod_zpow_sum_pow (blockP w J) c _ q
 

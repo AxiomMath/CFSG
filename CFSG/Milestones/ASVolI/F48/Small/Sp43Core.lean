@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F48.Small.Sp43Base
 public import Certificates.Certificate7536
 public import Certificates.Certificate7537
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Lat2
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -15,14 +16,9 @@ open CFSG.Quasithin CFSG.Quasithin.H13.F431.U42 CFSG.CosetTable
 section Facts
 
 
-theorem burnsideF48s_sp43_checks : burnsideF48s_sp43CheckGens () = true ∧
-    burnsideF48s_sp43CheckRels () = true ∧ burnsideF48s_sp43CheckLetters () = true ∧
-    burnsideF48s_sp43CheckClosed () = true ∧ burnsideF48s_sp43CheckCand () = true :=
-  Certificates.certificate7537
-
 theorem burnsideF48s_sp43_rep :
     burnsideF48s_eRec burnsideF48s_sp43G burnsideF48s_sp43LS burnsideF48s_sp43LSi := by
-  have hg := burnsideF48s_sp43_checks.1
+  have hg := Certificates.certificate7537.1
   simp only [burnsideF48s_sp43CheckGens, Bool.and_eq_true, decide_eq_true_eq] at hg
   intro i
   have hi : (i : ℕ) < burnsideF48s_sp43XY.length := by
@@ -65,7 +61,7 @@ theorem burnsideF48s_sp43_letters :
     (∀ w ∈ burnsideF48s_sp43P2W ++ burnsideF48s_sp43R2 ++ burnsideF48s_sp43V, ∀ l ∈ w, l.1 ≠ 2) ∧
     (∀ w ∈ burnsideF48s_sp43KW ++ burnsideF48s_sp43TW ++ burnsideF48s_sp43W, ∀ l ∈ w,
       l.1 ≠ 2 ∧ l.1 ≠ 3) := by
-  have hl := burnsideF48s_sp43_checks.2.2.1
+  have hl := Certificates.certificate7537.2.2.1
   simp only [burnsideF48s_sp43CheckLetters, Bool.and_eq_true, List.all_eq_true,
     decide_eq_true_eq] at hl
   exact ⟨hl.1.1, hl.1.2, hl.2⟩
@@ -79,7 +75,7 @@ theorem burnsideF48s_sp43_closed :
       [0, 1, 2] = true ∧
     burnsideF48s_eClosed (burnsideF48s_sp43P2W.map burnsideF48s_sp43EvL) burnsideF48s_sp43LS
       [0, 1, 3] = true := by
-  have hc := burnsideF48s_sp43_checks.2.2.2.1
+  have hc := Certificates.certificate7537.2.2.2.1
   simp only [burnsideF48s_sp43CheckClosed, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := hc
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
@@ -92,7 +88,7 @@ theorem burnsideF48s_sp43_rels :
     burnsideF48s_sp43G 0 ^ 6 = 1 ∧ burnsideF48s_sp43G 0 ^ 3 ≠ 1 ∧
     burnsideF48s_ev burnsideF48s_sp43G (burnsideF48s_sp43Word "pbpBp") = xY ∧
     burnsideF48s_ev burnsideF48s_sp43G (burnsideF48s_sp43Word "aQABpBp") = yY := by
-  have hr := burnsideF48s_sp43_checks.2.1
+  have hr := Certificates.certificate7537.2.1
   simp only [burnsideF48s_sp43CheckRels, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
     Bool.not_eq_true', decide_eq_false_iff_not] at hr
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := hr
@@ -238,7 +234,7 @@ theorem burnsideF48s_sp43_cands : burnsideF48s_ECands burnsideF48s_sp43G burnsid
       (burnsideF48s_e_getD_mem _ (by rw [c7]; rw [c6] at hk; exact hk) []))),
     fun k hk => hB (hl3 _ (List.mem_append_right _
       (burnsideF48s_e_getD_mem _ (by rw [c8]; rw [c6] at hk; exact hk) []))),
-    burnsideF48s_sp43_checks.2.2.2.2, fun k hk => ?_⟩
+    Certificates.certificate7537.2.2.2.2, fun k hk => ?_⟩
   rw [c6] at hk
   obtain ⟨hfin, hcard⟩ := burnsideF48s_sp43_tc hk
   refine ⟨hfin, ?_⟩

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -11,40 +13,6 @@ namespace CFSG.HardMathSupport.Lang.Triality
 open MulAut
 
 variable {C : Type*} [Group C]
-
-theorem mulAut_mul_conj_mul_inv (δ : MulAut C) (u : C) :
-    δ * MulAut.conj u * δ⁻¹ = MulAut.conj (δ u) := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.conj_apply]
-
-theorem mulAut_mul_conj (δ : MulAut C) (u : C) :
-    δ * MulAut.conj u = MulAut.conj (δ u) * δ := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.conj_apply]
-
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut G => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = (g * x * g⁻¹) * g := by rw [this]
-      _ = g * x := by group
-  rw [h] at hc
-  exact hc
-
-theorem card_fixed_conj (ε β : MulAut C) :
-    Nat.card {x : C // (ε * β * ε⁻¹) x = x} = Nat.card {x : C // β x = x} := by
-  refine Nat.card_congr ⟨fun x => ⟨ε.symm x, ?_⟩, fun y => ⟨ε y, ?_⟩, ?_, ?_⟩
-  · have h : ε (β (ε.symm x)) = x := by simpa using x.2
-    exact ε.injective (by rw [h, ε.apply_symm_apply])
-  · have h : β y = y := y.2
-    simp [h]
-  · intro x; ext; simp
-  · intro y; ext; simp
 
 section Ext
 
@@ -70,12 +38,12 @@ def innExt : Subgroup (MulAut C) where
   mul_mem' := by
     rintro _ _ ⟨u, hu, i, rfl⟩ ⟨u', hu', j, rfl⟩
     refine ⟨u * (δ ^ i) u', U.mul_mem hu (pow_apply_mem U δ hδU i u' hu'), i + j, ?_⟩
-    rw [map_mul, pow_add, mul_assoc, ← mul_assoc (δ ^ i), mulAut_mul_conj]
+    rw [map_mul, pow_add, mul_assoc, ← mul_assoc (δ ^ i), aut_mul_conj]
     group
   inv_mem' := by
     rintro _ ⟨u, hu, i, rfl⟩
     refine ⟨(δ ^ (2 * i)) u⁻¹, pow_apply_mem U δ hδU _ _ (U.inv_mem hu), 2 * i, ?_⟩
-    rw [mul_inv_rev, pow_inv_eq δ hδ3, ← map_inv, mulAut_mul_conj]
+    rw [mul_inv_rev, pow_inv_eq δ hδ3, ← map_inv, aut_mul_conj]
 
 include hδ3 in
 theorem pow_eq_pow_mod (i : ℕ) : δ ^ i = δ ^ (i % 3) := by
@@ -192,7 +160,7 @@ theorem exists_conj_mem_innExt [Finite C] (P : Sylow 3 C)
   have hβne : ε * (MulAut.conj g * δ) * ε⁻¹ ∉ (MulAut.conj : C →* MulAut C).range := by
     rintro ⟨x, hx⟩
     refine hαne ⟨(ε⁻¹ x : C), ?_⟩
-    rw [← mulAut_mul_conj_mul_inv ε⁻¹ x, hx]
+    rw [← Fischer.mul_conj_mul_inv ε⁻¹ x, hx]
     group
   have hi : i % 3 ≠ 0 := by
     intro h0
@@ -207,7 +175,7 @@ theorem exists_conj_mem_innExt [Finite C] (P : Sylow 3 C)
       group
     rw [hinv, hβ, pow_eq_pow_mod δ hδ3 i, h2, mul_inv_rev, pow_inv_eq δ hδ3 2,
       show 2 * 2 = 3 + 1 by norm_num, pow_add, hδ3, one_mul, pow_one, ← map_inv,
-      mulAut_mul_conj]
+      aut_mul_conj]
 
 end Ext
 

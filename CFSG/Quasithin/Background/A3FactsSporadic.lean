@@ -3,12 +3,19 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsLocal
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Quasithin.Background.A3FactsRank
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+public import Certificates.Certificate8019
+public import Certificates.Data.CFSGNative.SectionRank.HeLocal
+public meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -30,22 +37,22 @@ theorem oddRankTwo_M24 : OddRankTwo NativeSporadic.M24 := by
   exact ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_cubic (by norm_num) hxy hcard⟩
 
 theorem oddRankTwo_J2 : OddRankTwo NativeSporadic.J2 := by
-  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := J2_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   have := Fact.mk Nat.prime_three
   exact ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_cubic (by norm_num) hxy hcard⟩
 
 theorem oddRankTwo_HS : OddRankTwo NativeSporadic.HS := by
-  obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := HS_sylow3_square_witness
+  obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
   have := Fact.mk Nat.prime_three
   exact ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_square hx hy hxy hcard⟩
 
 theorem oddRankTwo_He : OddRankTwo NativeSporadic.He := by
-  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := He_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   have := Fact.mk Nat.prime_three
   exact ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_cubic (by norm_num) hxy hcard⟩
 
 theorem oddRankTwo_Ru : OddRankTwo NativeSporadic.Ru := by
-  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := Ru_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
   have := Fact.mk Nat.prime_three
   exact ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_cubic (by norm_num) hxy hcard⟩
 
@@ -114,7 +121,7 @@ theorem oddRankTwo_M11 : OddRankTwo NativeSporadic.M11 := by
   have hyx : y ≠ x := by decide +kernel
   have hyx2 : y ≠ x ^ 2 := by decide +kernel
   have := Fact.mk Nat.prime_three
-  refine ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_gens hx hy hxy hx1 fun n h => ?_⟩
+  refine ⟨3, Nat.prime_three, by norm_num, SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n h => ?_⟩
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h1 | h2
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h0, pow_zero] at h
     exact hy1 h.symm
@@ -134,7 +141,7 @@ theorem oddRankTwo_M22 : OddRankTwo NativeSporadic.M22 := by
   have hyx : y ≠ x := by decide +kernel
   have hyx2 : y ≠ x ^ 2 := by decide +kernel
   have := Fact.mk Nat.prime_three
-  refine ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_gens hx hy hxy hx1 fun n h => ?_⟩
+  refine ⟨3, Nat.prime_three, by norm_num, SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n h => ?_⟩
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h1 | h2
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h0, pow_zero] at h
     exact hy1 h.symm
@@ -154,7 +161,7 @@ theorem oddRankTwo_M23 : OddRankTwo NativeSporadic.M23 := by
   have hyx : y ≠ x := by decide +kernel
   have hyx2 : y ≠ x ^ 2 := by decide +kernel
   have := Fact.mk Nat.prime_three
-  refine ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_gens hx hy hxy hx1 fun n h => ?_⟩
+  refine ⟨3, Nat.prime_three, by norm_num, SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n h => ?_⟩
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h1 | h2
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h0, pow_zero] at h
     exact hy1 h.symm

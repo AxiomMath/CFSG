@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -99,15 +101,6 @@ theorem inv_of_involution {τ : MulAut X} (hτ : ∀ x, τ (τ x) = x) (W : Subg
   have hz' : (z : X)⁻¹ * τ z = w := congrArg Subtype.val hz
   rw [← hz', map_mul, map_inv, hτ, mul_inv_rev, inv_inv]
 
-theorem commute_of_inv {τ : MulAut X} {W : Subgroup X} (hinv : ∀ w ∈ W, τ w = w⁻¹) :
-    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hinv (a * b) (W.mul_mem ha hb)
-  rw [map_mul, hinv a ha, hinv b hb, mul_inv_rev] at h1
-  have h2 := congrArg Inv.inv h1
-  simp only [mul_inv_rev, inv_inv] at h2
-  exact h2.symm
-
 theorem exists_normal_zpowers [Finite X] (hℓ : OddPrime ℓ) {C : Subgroup X}
     (hcard : Nat.card C = ℓ * (ℓ - 1)) :
     ∃ c ∈ C, orderOf c = ℓ ∧ ∀ y ∈ C, y * c * y⁻¹ ∈ Subgroup.zpowers c := by
@@ -116,7 +109,7 @@ theorem exists_normal_zpowers [Finite X] (hℓ : OddPrime ℓ) {C : Subgroup X}
   have h3 := hℓ.three_le
   have hS : Nat.card S = ℓ := by
     rw [Sylow.card_eq_multiplicity, hcard,
-      Nat.factorization_mul hℓ.prime.ne_zero (by omega : ℓ - 1 ≠ 0), Finsupp.add_apply,
+      Nat.factorization_mul hℓ.prime.ne_zero (by omega : ℓ - 1 ≠ 0), add_apply,
       hℓ.prime.factorization_self, Nat.factorization_eq_zero_of_not_dvd hℓ.not_dvd, add_zero,
       pow_one]
   have hidx : (S : Subgroup C).index = ℓ - 1 := by
@@ -161,20 +154,6 @@ theorem eq_one_of_commute_of_odd {u v : X}
     exact (Nat.not_even_iff_odd.mpr hv) (even_two.pow_of_ne_zero hne)
   rw [hj0, pow_zero] at hj
   exact orderOf_eq_one_iff.mp hj
-
-theorem odd_orderOf_of_odd_card [Finite X] {W : Subgroup X} (hodd : Odd (Nat.card W)) {w : X}
-    (hw : w ∈ W) : Odd (orderOf w) := by
-  have h := orderOf_dvd_natCard (⟨w, hw⟩ : W)
-  rw [Subgroup.orderOf_mk] at h
-  exact hodd.of_dvd_nat h
-
-theorem odd_card_of_no_involution [Finite X] {W : Subgroup X}
-    (h : ∀ w ∈ W, orderOf w ≠ 2) : Odd (Nat.card W) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card W := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hne)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := W) 2 h2
-  exact h g g.2 (by rw [Subgroup.orderOf_coe, hg])
 
 structure Core (ℓ : ℕ) (C : Subgroup X) (c t : X) : Prop where
   odd : OddPrime ℓ
@@ -275,7 +254,7 @@ theorem Core.conj_inv_of_odd [Finite X] (h : Core ℓ C c t) {W : Subgroup X}
   · simp only [MulAut.conj_apply, hti]
     rw [← mul_assoc, ← mul_assoc, htt, one_mul, mul_assoc, htt, mul_one]
   · intro w hw hfix
-    refine eq_one_of_commute_of_odd (h.invCent t h.ord_t) (odd_orderOf_of_odd_card hodd hw) ?_
+    refine eq_one_of_commute_of_odd (h.invCent t h.ord_t) (ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hodd hw) ?_
     have hfix' : t * w * t⁻¹ = w := hfix
     calc t * w = (t * w * t⁻¹) * t := by group
       _ = w * t := by rw [hfix']
@@ -302,7 +281,7 @@ theorem Core.odd_card_Z [Finite X] (h : Core ℓ C c t) : Odd (Nat.card (Core.Z 
 
 theorem Core.odd_orderOf_of_mem_Z [Finite X] (h : Core ℓ C c t) {z : X} (hz : z ∈ Core.Z c) :
     Odd (orderOf z) :=
-  odd_orderOf_of_odd_card h.odd_card_Z hz
+  ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd h.odd_card_Z hz
 
 theorem Core.commute_zpowers {c z x : X} (hz : z ∈ Core.Z c) (hx : x ∈ Subgroup.zpowers c) :
     z * x = x * z := by
@@ -355,7 +334,7 @@ theorem Core.conj_inv_Z [Finite X] (h : Core ℓ C c t) {z : X} (hz : z ∈ Core
 
 theorem Core.comm_Z [Finite X] (h : Core ℓ C c t) {a b : X} (ha : a ∈ Core.Z c)
     (hb : b ∈ Core.Z c) : a * b = b * a :=
-  commute_of_inv (τ := MulAut.conj t) (W := Core.Z c) (fun _ hw => h.conj_inv_Z hw) a ha b hb
+  commute_of_aut_inv (τ := MulAut.conj t) (W := Core.Z c) (fun _ hw => h.conj_inv_Z hw) a ha b hb
 
 theorem Core.zpowers_isPGroup (h : Core ℓ C c t) : IsPGroup ℓ (Subgroup.zpowers c) := by
   have := Fact.mk h.odd.prime
@@ -608,7 +587,7 @@ theorem Core.commute_c_of_commute [Finite X] (h : Core ℓ C c t) {n y : X} (hn 
         _ = n⁻¹ * (t * w * t⁻¹) := by rw [hnt]
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Commute.inv_right_iff.mp (show Commute (t * w * t⁻¹) n⁻¹ from h1))
-  have hcomm := commute_of_inv (τ := MulAut.conj t) (W := Subgroup.centralizer ({n} : Set X))
+  have hcomm := commute_of_aut_inv (τ := MulAut.conj t) (W := Subgroup.centralizer ({n} : Set X))
     (fun w hw => h.conj_inv_of_odd hodd hW w hw)
   have hyY : y ∈ Subgroup.centralizer ({n} : Set X) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hy
@@ -622,9 +601,6 @@ theorem Core.sylow_max [Finite X] (h : Core ℓ C c t) (hℓ2 : ¬ ℓ ^ 2 ∣ N
   have := Fact.mk h.odd.prime
   have hle := card_le_of_pgroup hQ (Subgroup.card_subgroup_dvd_card Q) hℓ2
   exact (Subgroup.eq_of_le_of_card_ge hcQ (by rw [h.zpowers_card]; exact hle)).symm
-
-theorem orderOf_conj_eq (y c : X) : orderOf (y * c * y⁻¹) = orderOf c :=
-  orderOf_injective (MulAut.conj y).toMonoidHom (MulAut.conj y).injective c
 
 theorem Core.overgroup [Finite X] (h : Core ℓ C c t)
     (hB : ∀ S : Subgroup X, S ≠ ⊥ → IsPGroup 2 S →
@@ -674,7 +650,7 @@ theorem Core.overgroup [Finite X] (h : Core ℓ C c t)
   have hdZ : y * c * y⁻¹ ∈ Core.Z c := hHZ y hy c (Core.mem_Z.mpr rfl)
   have := Fact.mk h.odd.prime
   have hdp : IsPGroup ℓ (Subgroup.zpowers (y * c * y⁻¹)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_conj_eq, h.ord_c, pow_one])
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Monster.GMS.orderOf_conj_aux, h.ord_c, pow_one])
   have hdnorm : y * c * y⁻¹ ∈ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup X) : Set X) :=
     Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun x hx => (Core.commute_zpowers hdZ hx).symm)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75N.L29Lift
 public import CFSG.LieType.Steinberg.CentralExt.SLMilnor
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.CGT.T75N
 open Matrix MatrixGroups
 open CFSG.LieType.Steinberg.CentralExt
 open scoped commutatorElement
-
-theorem not_perfect_of_card_six {Q : Type*} [Group Q] (h : Nat.card Q = 6) :
-    ¬ Group.IsPerfect Q := by
-  intro hperf
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Q) 3 (by rw [h]; norm_num)
-  have hN : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hx]
-  have hidx : (Subgroup.zpowers x).index = 2 := by
-    have := Subgroup.card_mul_index (Subgroup.zpowers x)
-    rw [hN, h] at this
-    omega
-  have hle : commutator Q ≤ Subgroup.zpowers x := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have key : ⁅a, b⁆ = a * b * (a⁻¹ * b⁻¹) := by
-      simp [commutatorElement_def, mul_assoc]
-    rw [key, Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff, inv_mem_iff]
-  have htop : Subgroup.zpowers x = ⊤ := top_le_iff.mp (hperf.commutator_eq_top ▸ hle)
-  have hcard := congrArg (fun H : Subgroup Q => Nat.card H) htop
-  simp only [Subgroup.card_top, hN, h] at hcard
-  omega
 
 theorem false_of_perfect_sl_two_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     {Y : Type} [Group Y] [Group.IsPerfect Y] (π : Y →* SpecialLinearGroup (Fin 2) F)
@@ -43,7 +21,7 @@ theorem false_of_perfect_sl_two_two {F : Type} [Field F] [Finite F] (hF : Nat.ca
   have hcard : Nat.card (SpecialLinearGroup (Fin 2) F) = 6 := by
     rw [Matrix.card_SL_field 2, ← Nat.card_eq_fintype_card, hF]
     simp [Fin.prod_univ_two]
-  exact not_perfect_of_card_six hcard hperf
+  exact not_isPerfect_of_card_eq_six hcard hperf
 
 theorem ker_eq_bot_of_generic
     {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}

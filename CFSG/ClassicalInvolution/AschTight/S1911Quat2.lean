@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911Quat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -20,7 +22,7 @@ theorem inv_mul_conj_mem_of_normalizer {b : G} (hbR : b ∈ R) (hbV : b ∉ V) {
     b⁻¹ * (a * b * a⁻¹) ∈ V := by
   have h1 : a * b * a⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp haR b).mp hbR
   have h2 : a * b * a⁻¹ ∉ V := fun h => hbV ((Subgroup.mem_normalizer_iff.mp haV b).mpr h)
-  exact inv_mul_mem_of_not_mem_of_card_two_mul hVR hcard hbR h1 hbV h2
+  exact OddStandard.Harada75.inv_mul_mem_of_card hVR hcard hbR h1 hbV h2
 
 theorem conj_eq_of_defect (hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) {b : G} (hbR : b ∈ R)
     (hbV : b ∉ V) {a : G} (haR : a ∈ Subgroup.normalizer (R : Set G))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,14 +34,14 @@ theorem sec122_theta {φ : (Fin 5 → ZMod 2) → G} {B X : Subgroup G}
       (∀ v, IsEvenVec v → φ (permVec σ v) = φ (permVec σ' v)) → σ = σ' := by
     intro σ σ' h
     refine permVec_injective_five fun v hv => ?_
-    exact hinj _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec σ' hv) (h v hv)
+    exact hinj _ _ (permVec_even σ hv) (permVec_even σ' hv) (h v hv)
   have hθ_mul : ∀ x y : ↥X, θ (x * y) = θ x * θ y := by
     intro x y
     apply huniq
     intro v hv
-    rw [permVec_mul]
+    rw [sec4F_permVec_mul]
     have hxy := hθact (x * y) v hv
-    have hx := hθact x (permVec (θ y) v) (isEvenVec_permVec (θ y) hv)
+    have hx := hθact x (permVec (θ y) v) (permVec_even (θ y) hv)
     have hy := hθact y v hv
     rw [Subgroup.coe_mul] at hxy
     rw [← hxy]
@@ -70,7 +71,7 @@ theorem sec122_theta {φ : (Fin 5 → ZMod 2) → G} {B X : Subgroup G}
     intro v hv
     change φ (permVec (θ ⟨x, hxX⟩) v) = φ (permVec σ v)
     rw [← hθact ⟨x, hxX⟩ v hv, hactn v hv]
-  rcases eq_alt_or_top_five (X := Θ.range) halt_le with hrange | hrange
+  rcases range_eq_or_top (X := Θ.range) halt_le with hrange | hrange
   · left
     refine ⟨⟨(MonoidHom.ofInjective hΘinj).trans (MulEquiv.subgroupCongr hrange)⟩, ?_⟩
     intro x hxX

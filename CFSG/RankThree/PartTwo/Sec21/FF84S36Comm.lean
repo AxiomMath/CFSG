@@ -16,12 +16,6 @@ theorem S36_z_comm {t z u : G} (hz : z ∈ Subgroup.zpowers t) (hu : u ∈ Cen t
   have hc : Commute t u := hu'
   exact (hc.zpow_left m).eq
 
-omit [Finite G] in
-theorem S36_z_mul_self {t z : G} (ht : orderOf t = 2) (hz : z ∈ Subgroup.zpowers t) :
-    z * z = 1 := by
-  have := S36_sq_zpowers ht hz
-  rwa [sq] at this
-
 theorem F6_commute {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂ t)
     (h31 : FF84_3_1) (h33 : FF84_3_3) :
     ∀ x ∈ Op 2 (Cen t) ⊓ Cen b₁, ∀ y ∈ Op 2 (Cen t) ⊓ Cen b₂, x * y = y * x := by
@@ -67,7 +61,7 @@ theorem F6_commute {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁
       _ = b₂ * (u * y * u⁻¹ * y⁻¹) * b₂⁻¹ := by group
       _ = u * y * u⁻¹ * y⁻¹ := hZb2 _ (hcZ u hu)
   have hσT : ∀ u ∈ Op 2 (Cen t), b₂ * u * b₂⁻¹ ∈ Op 2 (Cen t) :=
-    fun u hu => S36_op2_conj hb2Ct hu
+    fun u hu => FF79.op2_conj hb2Ct hu
   obtain ⟨x₁, hx₁⟩ : ∃ g : G, g = b₂ * x * b₂⁻¹ := ⟨_, rfl⟩
   obtain ⟨x₂, hx₂⟩ : ∃ g : G, g = b₂ * x₁ * b₂⁻¹ := ⟨_, rfl⟩
   have hxT1 : x₁ ∈ Op 2 (Cen t) := by rw [hx₁]; exact hσT x hxT

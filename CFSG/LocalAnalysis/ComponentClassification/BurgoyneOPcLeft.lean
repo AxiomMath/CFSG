@@ -27,33 +27,33 @@ theorem qLeftMat_mulVec (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (P : Matrix 
 
 theorem qLeftMat_mul (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (P P' : Matrix (Fin 2) (Fin 2) K) :
     qLeftMat h2 ha (P * P') = qLeftMat h2 ha P * qLeftMat h2 ha P' := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply,
-    Matrix.toLin'_apply, qLeftMat_mulVec, qLeftMat_mulVec, qLeftMat_mulVec,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply,
+    Matrix.mulVecLin_apply, qLeftMat_mulVec, qLeftMat_mulVec, qLeftMat_mulVec,
     LinearEquiv.apply_symm_apply, Matrix.mul_assoc]
 
 theorem qLeftMat_one (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) : qLeftMat h2 ha 1 = 1 := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, qLeftMat_mulVec, Matrix.one_mul, LinearEquiv.symm_apply_apply,
-    Matrix.toLin'_one]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, qLeftMat_mulVec, Matrix.one_mul, LinearEquiv.symm_apply_apply,
+    Matrix.mulVecLin_one]
   rfl
 
 theorem qLeftMat_add (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (P P' : Matrix (Fin 2) (Fin 2) K) :
     qLeftMat h2 ha (P + P') = qLeftMat h2 ha P + qLeftMat h2 ha P' := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, map_add, LinearMap.add_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_add, LinearMap.add_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
     qLeftMat_mulVec, qLeftMat_mulVec, qLeftMat_mulVec, Matrix.add_mul, map_add]
 
 theorem qLeftMat_smul (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (r : K)
     (P : Matrix (Fin 2) (Fin 2) K) : qLeftMat h2 ha (r • P) = r • qLeftMat h2 ha P := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, map_smul, LinearMap.smul_apply, Matrix.toLin'_apply,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec,
     qLeftMat_mulVec, qLeftMat_mulVec, Matrix.smul_mul, map_smul]
 
 theorem qLamMat_eq_qLeftMat (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (g : SL(2, K)) :
     qLamMat h2 ha g = qLeftMat h2 ha g := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, qLamMat_mulVec, qLeftMat_mulVec]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, qLamMat_mulVec, qLeftMat_mulVec]
 
 theorem qLeftMat_conj (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (P : GL (Fin 2) K) (g : SL(2, K)) :
     qLeftMat h2 ha P * qLamMat h2 ha g * qLeftMat h2 ha ((P⁻¹ : GL (Fin 2) K) :

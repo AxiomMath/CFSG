@@ -115,7 +115,7 @@ theorem commutator_zpowers_d_le_pCoreOf
     have hpY : p ∈ Y₀ := CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀ hpP
     have hpq : (⟨p, hpY⟩ : ↥Y₀) ∈ Q := by
       rw [hQ]
-      exact (CFSG.mem_openPCoreOf_iff (⟨p, hpY⟩ : ↥Y₀)).mp hpP
+      exact (PropU.pu_mem_pCoreOf_iff (⟨p, hpY⟩ : ↥Y₀)).mp hpP
     have hπp : π ⟨p, hpY⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr hpq
     refine ⟨⟨l, hlL⟩, ?_⟩
     have hyl : (y : ↥Y₀) = (⟨l, h.le_y0 hlL⟩ : ↥Y₀) * ⟨p, hpY⟩ := Subtype.ext hlp.symm
@@ -160,7 +160,7 @@ theorem commutator_zpowers_d_le_pCoreOf
       simpa [v] using hcommu
     have hmemQ : ⁅u, v⁆ ∈ Q := (QuotientGroup.eq_one_iff _).mp hπcomm
     have hmemP : ((⁅u, v⁆ : ↥Y₀) : G) ∈ CFSG.Open.pCoreOf 2 Y₀ :=
-      (CFSG.mem_openPCoreOf_iff (⁅u, v⁆)).mpr hmemQ
+      (PropU.pu_mem_pCoreOf_iff (⁅u, v⁆)).mpr hmemQ
     have hcoe : ((⁅u, v⁆ : ↥Y₀) : G) = ⁅j, d⁆ := by
       simp [u, v, commutatorElement_def]
     have hmemPY : ⁅j, d⁆ ∈ CFSG.Open.pCoreOf 2 Y₀ := hcoe ▸ hmemP
@@ -398,7 +398,7 @@ theorem residual_facts
   have hJb : ⁅J, Subgroup.zpowers b⁆ ≤ CFSG.Open.pCoreOf 2 J :=
     commutator_zpowers_b_le_pCoreOf h hJ h1523 hK3 hJY hJperf hJA5 hAJ hdA hdc hb
   refine ⟨?_, ?_, ?_⟩
-  · exact CFSG.RankThree.PartTwo.Sec6.isPerfect_inSubgroup_perfectResidual
+  · exact PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual
       (J ⊓ Subgroup.centralizer ({b} : Set G))
   · exact nonempty_residual_quot_a5 hJA5 hbJ hbodd hJb
   · have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun a ha =>

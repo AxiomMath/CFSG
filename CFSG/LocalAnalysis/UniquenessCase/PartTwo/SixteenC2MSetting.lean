@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKAbsIrr
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NatRank2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MJoin
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -27,18 +28,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
       NatOmegaMinus L J₀ ⊥ 8 1 ∧ NatOmegaMinus L J₁ ⊥ 8 1)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c2m_center_of_isSym_three {A : Type} [Group A] (h : IsSym A 3) :
-    ∀ κ : A, (∀ y : A, y * κ = κ * y) → κ = 1 := by
-  obtain ⟨e⟩ := h
-  intro κ hκ
-  have hc : ∀ y : Equiv.Perm (Fin 3), y * e κ = e κ * y := by
-    intro y
-    have h1 := congrArg e (hκ (e.symm y))
-    simpa using h1
-  have hs : ∀ σ : Equiv.Perm (Fin 3), (∀ y : Equiv.Perm (Fin 3), y * σ = σ * y) → σ = 1 := by
-    decide
-  exact e.injective (by rw [hs _ hc, map_one])
 
 theorem s16c2m_setting (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D V₀ V L hV) (h2 : Case168_2 D V₀ V hV L) :
@@ -101,7 +90,7 @@ theorem s16c2m_setting (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 
         s15k_abs_endUnits_omegaMinus (by norm_num) hN₁,
         Or.inr (Or.inr (Or.inr (Or.inr ⟨hL₀, hL, hrk, hN₀, hN₁⟩)))⟩
   obtain ⟨J₀, J₁, hJ0, hJ1, hinf, hsup, hE₀, hE₁, hfamJ⟩ := key
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) := s16c167_cfg2_simple D h2
   have hfix : fixV (lBar V₀ V hV L) = ⊥ := s16c167_cfg2_fix D h2
   have hLbot : lBar V₀ V hV L ≠ ⊥ := by
@@ -142,7 +131,7 @@ theorem s16c2m_setting (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 
   have hle : lBar V₀ V hV L ≤ L₀ := by
     intro x hx
     have hxsup : x ∈ kBar D.M V₀ V hV L ⊔ L₀ := hI.2.2.symm ▸ hLX hx
-    obtain ⟨κ, hκ, l, hl, hκl⟩ := s16c2m_exists_mul_of_mem_sup hKL0 hxsup
+    obtain ⟨κ, hκ, l, hl, hκl⟩ := GroupTheory.exists_mul_of_mem_sup_of_commute hKL0 hxsup
     have hκc : ∀ y ∈ kBar D.M V₀ V hV L, y * κ = κ * y := by
       intro y hy
       have hyx : y * x = x * y := hKL y hy x hx

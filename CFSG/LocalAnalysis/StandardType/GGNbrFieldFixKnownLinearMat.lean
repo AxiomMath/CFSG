@@ -12,22 +12,6 @@ namespace CFSG.StandardType.LinearFieldFix
 open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.FQ
 open scoped commutatorElement
 
-private theorem commutator_mul_central_left {G : Type*} [Group G] {g h c : G}
-    (hc : c ∈ Subgroup.center G) : ⁅c * g, h⁆ = ⁅g, h⁆ := by
-  have hcg : c * g = g * c := (Subgroup.mem_center_iff.mp hc g).symm
-  have h1 : ⁅c, h⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hc h).symm
-  rw [hcg, commutatorElement_mul_left_eq_conj_mul, h1, mul_one]
-  simp
-
-private theorem commutator_mul_central_right {G : Type*} [Group G] {g h c : G}
-    (hc : c ∈ Subgroup.center G) : ⁅g, c * h⁆ = ⁅g, h⁆ := by
-  have hch : c * h = h * c := (Subgroup.mem_center_iff.mp hc h).symm
-  have h1 : ⁅g, c⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hc g)
-  rw [hch, commutatorElement_mul_right_eq_mul_conj, h1, mul_one]
-  simp
-
 private theorem coe_glMap {ι : Type} [Fintype ι] [DecidableEq ι] {R S : Type} [CommRing R]
     [CommRing S] (f : R →+* S) (g : GL ι R) :
     ((Matrix.GeneralLinearGroup.map f g : GL ι S) : Matrix ι ι S) =

@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.Pair
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,26 +15,6 @@ open scoped commutatorElement
 namespace CFSG.SignalizerFunctorTheorem.McBride.UnitaryAut
 
 variable {K : Type} [Field K]
-
-theorem glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
-    glAut σ (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_glAut]
-  ext i j
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.map_apply,
-    Matrix.diagonal_apply, Units.coe_map, MonoidHom.coe_ofClass]
-  split_ifs <;> simp
-
-theorem commutator_mul_central {G : Type*} [Group G] {a b z₁ z₂ : G} (h1 : Commute z₁ (b * z₂))
-    (h2 : Commute a z₂) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_iff_commute.mpr h1,
-    mul_one, mul_inv_cancel, one_mul, commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_eq_one_iff_commute.mpr h2, mul_one, mul_inv_cancel_right]
-
-theorem commute_scalar_left (c : Kˣ) (g : GL (Fin 3) K) :
-    Commute (GeneralLinearGroup.scalar (Fin 3) c) g :=
-  (commute_scalar c g).symm
 
 variable {ω : K}
 
@@ -85,10 +67,10 @@ theorem fix_of_mk_eq (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) (O : GL (Fin 3) K) (σ
     (isHeisPair_GL hω hω1).conj O
   have h1 : ⁅B * glAut σ (O * aGL hω * O⁻¹) * B⁻¹, B * glAut σ (O * bGL * O⁻¹) * B⁻¹⁆ =
       ζGL hω := by
-    rw [hu, hv, commutator_mul_central (commute_scalar_left _ _) (commute_scalar_left _ _).symm,
+    rw [hu, hv, commutator_mul_of_commute (commute_scalar_left _ _) (commute_scalar_left _ _).symm,
       ← H.ζ_eq_commutator]
   have hζσ : glAut σ (ζGL hω) = GeneralLinearGroup.scalar (Fin 3)
-      (Units.map (σ : K →* K) (Units.mk0 ω (ne_zero_of_pow_three hω))) := glAut_scalar σ _
+      (Units.map (σ : K →* K) (Units.mk0 ω (ne_zero_of_pow_three hω))) := RankThree.PartTwo.Sec14.Item148Rank.glAut_scalar148 σ _
   have h2 : ⁅B * glAut σ (O * aGL hω * O⁻¹) * B⁻¹, B * glAut σ (O * bGL * O⁻¹) * B⁻¹⁆ =
       glAut σ (ζGL hω) := by
     rw [← conjugate_commutatorElement, ← map_commutatorElement, ← H.ζ_eq_commutator, hζσ,

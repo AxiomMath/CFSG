@@ -81,7 +81,7 @@ variable {K} {P : Module.End K ((Fin 3 ⊕ Fin 3) → K)}
 theorem Phi_matrix_symp (D : PlaneData K P) (A : Matrix (Fin 2) (Fin 2) K) (hdet : A.det = 1) :
     (LinearMap.toMatrix' (Phi D.S A))ᵀ * Jm K * LinearMap.toMatrix' (Phi D.S A) = Jm K := by
   have key := Matrix.toBilin'_comp (Jm K) (LinearMap.toMatrix' (Phi D.S A)) (LinearMap.toMatrix' (Phi D.S A))
-  simp only [Matrix.toLin'_toMatrix'] at key
+  simp only [LinearMap.mulVecLin_toMatrix'] at key
   have h2 : (Matrix.toBilin' (Jm K)).comp (Phi D.S A) (Phi D.S A) = Matrix.toBilin' (Jm K) := by
     apply LinearMap.ext₂
     intro u v

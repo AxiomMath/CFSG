@@ -1,22 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.QuadraticEigenvectorSpan
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v
-
-theorem linear_invariant_submodule_map_eq {field : Type u} {space : Type v}
-    [Field field] [AddCommGroup space] [Module field space] [FiniteDimensional field space]
-    (automorphism : space ≃ₗ[field] space) (subspace : Submodule field space)
-    (hinvariant : ∀ member ∈ subspace, automorphism member ∈ subspace) :
-    subspace.map (automorphism : Module.End field space) = subspace := by
-  apply Submodule.eq_of_le_of_finrank_le
-  · rintro member ⟨preimage, hpreimage, rfl⟩
-    exact hinvariant preimage hpreimage
-  · rw [LinearEquiv.finrank_map_eq]
 
 theorem quadratic_pair_irreducible_dimension {field : Type u} {space : Type v}
     [Field field] [AddCommGroup space] [Module field space] [IsAlgClosed field]
@@ -32,9 +23,9 @@ theorem quadratic_pair_irreducible_dimension {field : Type u} {space : Type v}
   obtain ⟨member, hmemberNe, hinvariant⟩ :=
     quadratic_pair_has_nonzero_invariant_span first second hfirst hsecond
   let span := Submodule.span field {member, first member}
-  have hfirstMap := linear_invariant_submodule_map_eq first span
+  have hfirstMap := map_eq_of_forall first span
     (fun element helement => (hinvariant element helement).1)
-  have hsecondMap := linear_invariant_submodule_map_eq second span
+  have hsecondMap := map_eq_of_forall second span
     (fun element helement => (hinvariant element helement).2)
   have hspanNe : span ≠ ⊥ := by
     intro heq

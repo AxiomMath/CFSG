@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreWords
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveOrbit
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveStar
-public import Certificates.Certificate9556
+import Certificates.Kernel.Sporadic.Fi22.Cent9552
+import Certificates.Kernel.Sporadic.Fi22.FiveK
 
 public section
 
@@ -13,16 +14,13 @@ namespace CFSG.AGLEmbedding.KFactProofs.Fi22Five
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.Sporadic.FischerOddCore CFSG.Certificates CFSG.Open
 
-theorem gen_check : genCheck = true :=
-  Certificates.certificate9556
-
 theorem normalizer_gens
     {x y : fi22P} (hx : Rep 3510 xA x.1) (hy : Rep 3510 yA y.1) :
     ∃ N₁ N₂ : fi22P, Rep 3510 n1A N₁.1 ∧ Rep 3510 n2A N₂.1 ∧
       N₁ ∈ Subgroup.normalizer ((Subgroup.closure ({x, y} : Set fi22P) : Subgroup fi22P) : Set _) ∧
       N₂ ∈ Subgroup.normalizer
         ((Subgroup.closure ({x, y} : Set fi22P) : Subgroup fi22P) : Set _) := by
-  have h := orb_check
+  have h := CertificateChecks.KernelSpor.Fi22FiveK.orb
   unfold orbCheck at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨-, -, hl1, hl2, -, -, -, -, c1x, c1y, c2x, c2y, -⟩ := h
@@ -59,7 +57,7 @@ theorem normalizer_gens
 theorem centralizing_H
     {x : fi22P} (hx : Rep 3510 xA x.1) :
     ∃ H : fi22P, Rep 3510 hA H.1 ∧ H * x = x * H := by
-  have hC := cent_check
+  have hC := CertificateChecks.KernelSpor.Fi22Cent8.cent
   unfold centCheck centGensOK centClosureOK centStarOK at hC
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq] at hC
   obtain ⟨hlh, -, hcomH, -⟩ := hC
@@ -69,7 +67,7 @@ theorem centralizing_H
 
 theorem z_gen {x : fi22P}
     (hx : Rep 3510 xA x.1) : ∃ Z : fi22P, Rep 3510 zA Z.1 ∧ Z * x = x ^ 2 * Z := by
-  have h := gen_check
+  have h := CertificateChecks.KernelSpor.Fi22FiveK.gen
   unfold genCheck at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨hlz, hzx, -⟩ := h
@@ -85,7 +83,7 @@ theorem gen_part
   obtain ⟨n1, n2, hn1, hn2, hn1N, hn2N⟩ := normalizer_gens hx hy
   obtain ⟨H, hH, hHx⟩ := centralizing_H hx
   obtain ⟨Z, hZ, hZx⟩ := z_gen hx
-  have hg := gen_check
+  have hg := CertificateChecks.KernelSpor.Fi22FiveK.gen
   unfold genCheck at hg
   simp only [Bool.and_eq_true, and_assoc] at hg
   obtain ⟨-, -, hl1, hl2, hinv⟩ := hg

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3Fusion
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -102,7 +103,7 @@ theorem Hyp.perfect_le_L (hd : d.Hyp) (hP : PerfectLeInn h) {D : Subgroup G}
     intro x hx
     have hxP : d.act ⟨x, hDN hx⟩ ∈ Pi h := hPi ((d.mem_actImage).2 ⟨x, hx, hDN hx, rfl⟩)
     have hxLC := (d.act_mem_Pi_iff (hDN hx)).1 hxP
-    obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute d.L_commute_centralizer hxLC
+    obtain ⟨l, hl, c, hc, rfl⟩ := y_mem_sup_of_commute d.L_commute_centralizer hxLC
     have hcT : c ∈ centralizer ({d.t} : Set G) := by
       have h1 : l⁻¹ * (l * c) ∈ centralizer ({d.t} : Set G) :=
         mul_mem (inv_mem (hd.L_le_centralizer hl)) (hDC hx)
@@ -113,8 +114,8 @@ theorem Hyp.perfect_le_L (hd : d.Hyp) (hP : PerfectLeInn h) {D : Subgroup G}
       d.L_commute_centralizer x hx y hy.1
     rw [Subgroup.commutator_le]
     intro x hx y hy
-    obtain ⟨l, hl, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hLS hx
-    obtain ⟨l', hl', s', hs', rfl⟩ := exists_mul_of_mem_sup_of_commute hLS hy
+    obtain ⟨l, hl, s, hs, rfl⟩ := y_mem_sup_of_commute hLS hx
+    obtain ⟨l', hl', s', hs', rfl⟩ := y_mem_sup_of_commute hLS hy
     have h1 : Commute s l' := (hLS l' hl' s hs).symm
     have h2 : Commute s' l := (hLS l hl s' hs').symm
     have h3 : Commute s s' := hd.kernel_comm s hs s' hs'
@@ -139,7 +140,7 @@ theorem Hyp.exists_conj_mem_B₁_of_inner (hd : d.Hyp) (hI : InvolutionsConjInto
     (hxC : x ∈ centralizer ({d.t} : Set G)) (hxLC : x ∈ d.L ⊔ centralizer (d.L : Set G))
     (hx2 : x * x = 1) (hx1 : x ≠ 1) (hxt : x ≠ d.t) :
     ∃ m ∈ d.L, m⁻¹ * x * m ∈ d.B₁ ∧ m⁻¹ * x * m ≠ d.t := by
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute d.L_commute_centralizer hxLC
+  obtain ⟨l, hl, c, hc, rfl⟩ := y_mem_sup_of_commute d.L_commute_centralizer hxLC
   have hlc : l * c = c * l := d.L_commute_centralizer l hl c hc
   have hcT : c ∈ centralizer ({d.t} : Set G) := by
     have h1 : l⁻¹ * (l * c) ∈ centralizer ({d.t} : Set G) :=
@@ -183,7 +184,7 @@ theorem Hyp.exists_conj_mem_B₁_of_inner (hd : d.Hyp) (hI : InvolutionsConjInto
     rw [show m⁻¹ * (l * c) * m = (m⁻¹ * l * m) * (m⁻¹ * c * m) by group, hcm]
   refine ⟨m, hm, ?_, ?_⟩
   · rw [heq]
-    exact mul_mem (mem_sup_right hmA) (mem_sup_left hct)
+    exact mul_mem (Subgroup.mem_sup_right hmA) (Subgroup.mem_sup_left hct)
   · rw [heq]
     intro hEq
     have hmem : m⁻¹ * l * m ∈ d.L ⊓ centralizer (d.L : Set G) := by
@@ -321,7 +322,7 @@ theorem Hyp.exists_conj_mem_B₁ (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
       show (d.t * y) * d.t = d.t * (d.t * y)
       rw [mul_assoc, hyt]
     · rw [hg']
-      exact mul_mem (mem_sup_right hd.t_mem) (mem_sup_left hyL)
+      exact mul_mem (Subgroup.mem_sup_right hd.t_mem) (Subgroup.mem_sup_left hyL)
     · rw [hg']
       intro h1
       apply hy1
@@ -459,7 +460,7 @@ theorem Hyp.R_le (hd : d.Hyp) (hC : TwoCentralizerV h) :
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact (mem_centralizer_iff.1 hr.2 a (mem_sup_right haA)).symm
+    exact (mem_centralizer_iff.1 hr.2 a (Subgroup.mem_sup_right haA)).symm
   have hS := hC hd.two_le hd.center_hypPSU _ h2 hcomm
   rw [← d.actImage_A₃, mem_actImage] at hS
   obtain ⟨y, hyA, hyN, hy⟩ := hS
@@ -481,7 +482,7 @@ theorem Hyp.center_R_le (hd : d.Hyp) (hC : TwoCentralizerV h) {z : G}
   have hLS : ∀ x ∈ d.A₃, ∀ y ∈ centralizer (d.L : Set G) ⊓ centralizer ({d.t} : Set G),
       x * y = y * x := fun x hx y hy =>
     d.L_commute_centralizer x (d.A₃_le_P.trans d.P_le_L hx) y hy.1
-  obtain ⟨y, hy, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hLS (hd.R_le hC hz)
+  obtain ⟨y, hy, s, hs, rfl⟩ := y_mem_sup_of_commute hLS (hd.R_le hC hz)
   refine mul_mem_sup (d.mem_A₁_of_commute hy fun b hb => ?_) hs
   have h1 := hzc b (hd.A₃_le_R hb)
   have h2 : b * s = s * b := hLS b hb s hs
@@ -536,7 +537,7 @@ theorem Hyp.sec3_1_two (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
     d.L_commute_centralizer x (d.A₁_le_P.trans d.P_le_L hx) y hy.1
   have hpow : ∀ z ∈ d.A₁ ⊔ S, z ^ k = 1 ∨ z ^ k = d.t := by
     intro z hz
-    obtain ⟨a, ha, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hA₁S hz
+    obtain ⟨a, ha, s, hs, rfl⟩ := y_mem_sup_of_commute hA₁S hz
     rw [Commute.mul_pow (hA₁S a ha s hs) k]
     have hak : a ^ k = 1 := by
       obtain ⟨j, hj⟩ := hkeven
@@ -558,7 +559,7 @@ theorem Hyp.sec3_1_two (hd : d.Hyp) (hI : InvolutionsConjIntoV h)
     d.L_commute_centralizer x (d.A₃_le_P.trans d.P_le_L hx) y hy.1
   have hs₀Z : ∀ r ∈ R, r * s₀ = s₀ * r := by
     intro r hr
-    obtain ⟨a, ha, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hLS (hd.R_le hC hr)
+    obtain ⟨a, ha, s, hs, rfl⟩ := y_mem_sup_of_commute hLS (hd.R_le hC hr)
     have h1 : a * s₀ = s₀ * a := hLS a ha s₀ hs₀
     have h2 : s * s₀ = s₀ * s := hd.kernel_comm s hs s₀ hs₀
     calc a * s * s₀ = a * (s * s₀) := by group

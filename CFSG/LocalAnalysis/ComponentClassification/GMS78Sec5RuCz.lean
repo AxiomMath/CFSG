@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzLift
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzGamma
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzSigma
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -61,7 +63,7 @@ theorem czImg_p12 :
   rw [← h]
   refine evalC_congr fun c hc => ?_
   have hc' : c / 2 < 10 := by have := hlt c hc; omega
-  rw [ofNat_eq_mk hc']
+  rw [yFinOfNat_eq hc']
 
 theorem closure_czL :
     closure (Set.range fun i : Fin 9 => czL i.val) = ⊤ := by
@@ -187,7 +189,7 @@ theorem isLetters
     apply Subtype.ext
     rw [coe_evalC_czL fun c h => by have := hW i hi c h; omega, coe_mul, coe_mul, coe_inv,
       coe_czL hy, coe_czL (by omega), hc i hi]
-  refine ⟨fun r hr => hone (fun c hc => by have := Lift.czRelsJ_lt r hr c hc; omega)
+  refine ⟨fun r hr => hone (fun c hc => by have := czRelsJ_lt r hr c hc; omega)
     (hM.rels r hr), card_closure_edge e he hM, hker,
     hconj (by norm_num) (fun i hi => (Lift.czW_lt i hi).1) hM.conjQ,
     hconj (by norm_num) (fun i hi => (Lift.czW_lt i hi).2.1) hM.conjV,

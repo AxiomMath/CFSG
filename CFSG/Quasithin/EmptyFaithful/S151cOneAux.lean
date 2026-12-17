@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cY36
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -75,7 +77,7 @@ theorem card_J_nine (hE : IsElemAbelian 3 (fittingOf J)) (hF9 : Nat.card (fittin
         _ = 1 := by rw [hsq, one_zpow]
     calc t ^ n = (t ^ n) ^ 3 * ((t ^ n) ^ 2)⁻¹ := by group
       _ = 1 := by rw [h3, h2]; group
-  have hcard := card_sup_of_normalizes (Subgroup.zpowers_le.mpr htn) hinf
+  have hcard := inv_card_sup (Subgroup.zpowers_le.mpr htn) hinf
   have : Nat.card J = Nat.card ↥(fittingOf J ⊔ Subgroup.zpowers t) := by rw [← hJ]
   rw [this, hcard, hF9, Nat.card_zpowers, ht2]
 
@@ -116,7 +118,7 @@ theorem card_J_E27 (hF27 : Nat.card (fittingOf J) = 27) (hexp : ∀ f ∈ fittin
         _ = 1 := by rw [hsq, one_zpow]
     calc t ^ n = (t ^ n) ^ 3 * ((t ^ n) ^ 2)⁻¹ := by group
       _ = 1 := by rw [h3, h2]; group
-  have hcard := card_sup_of_normalizes (Subgroup.zpowers_le.mpr htn) hinf
+  have hcard := inv_card_sup (Subgroup.zpowers_le.mpr htn) hinf
   have : Nat.card J = Nat.card ↥(fittingOf J ⊔ Subgroup.zpowers t) := by rw [← hJ]
   rw [this, hcard, hF27, Nat.card_zpowers, ht2]
 
@@ -131,7 +133,7 @@ theorem ne_bot (B : OneBlock151c X Tb Xc J r) : J ≠ ⊥ := by
 
 theorem fix_tb_ne_bot (B : OneBlock151c X Tb Xc J r) : fixV Tb ≠ ⊥ := by
   have hU0 : (⊤ : Subgroup V) ≠ ⊥ := fun e =>
-    B.ne_bot (eq_bot_of_commV_eq_bot (B.commV_top.trans e))
+    B.ne_bot (FixVLat.eq_bot_of_commV_eq_bot (B.commV_top.trans e))
   have hpos := rk_inf_fixV_pos_of_isPGroup_two B.sq B.syl.2.1
     (fun _ _ u _ => Subgroup.mem_top _) hU0
   intro hbot

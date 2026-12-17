@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S118D2PCyc
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,7 +89,7 @@ theorem sec11d2_setup [Finite G] {C D Y : Subgroup G} {z : G} (hD2 : IsPGroup 2 
     exact congrArg Subtype.val h
   refine ⟨c, hcC, hcY, hc4, hcz, (e.symm y : G), (e.symm y).2, ?_, hconj⟩
   intro ht0Y
-  have hcomm := sec11d2_mul_comm_of_isCyclic hY ht0Y hcY
+  have hcomm := mul_comm_of_isCyclic hY ht0Y hcY
   have h1 : (e.symm y : G) * c * (e.symm y : G)⁻¹ = c := by rw [hcomm]; group
   rw [h1] at hconj
   apply hcc1
@@ -101,14 +105,14 @@ theorem sec11d2_comm_mod_z [Finite G] {D Y : Subgroup G} {z c t0 a : G} (hD2 : I
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hY2 : IsPGroup 2 Y := hD2.to_le hYD
   have hYcomm : ∀ x ∈ Y, ∀ y ∈ Y, x * y = y * x :=
-    fun x hx y hy => sec11d2_mul_comm_of_isCyclic hY hx hy
+    fun x hx y hy => mul_comm_of_isCyclic hY hx hy
   have hcc1 : c * c ≠ 1 := by
     intro h
     have h2 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h])
     rw [hc4] at h2
     exact absurd h2 (by decide)
   have hcoset : ∀ x ∈ D, x ∉ Y → t0⁻¹ * x ∈ Y := fun x hx hxY =>
-    sec11d2_mul_mem_of_nmem hYi (D.inv_mem ht0D) hx
+    sa_mul_mem_of_index_two hYi (D.inv_mem ht0D) hx
       (fun h => ht0Y (by simpa using Y.inv_mem h)) hxY
   have hac' : a⁻¹ * c = c * a⁻¹ := (Commute.inv_left (show Commute a c from hac)).eq
   have haY : ∀ y ∈ Y, a * y * a⁻¹ ∈ Y := by
@@ -184,7 +188,7 @@ theorem sec11d2_exists_X [Finite G] {D Y : Subgroup G} {z c d : G} (hYD : Y ≤ 
     rw [MulAut.conj_apply] at h
     rw [h, hc4]
   have hcase : d * c * d⁻¹ = c ∨ d * c * d⁻¹ = c⁻¹ :=
-    sec11d2_eq_or_eq_inv_of_orderOf_eq_four hY hcY hdedY hc4 hded4
+    eq_or_inv_of_orderOf_four hY hcY hdedY hc4 hded4
   have hzz : c⁻¹ * c⁻¹ = z := by
     rw [← mul_inv_rev, hcc, inv_eq_of_mul_eq_one_left hz2]
   have hcomm1 : d * c * d⁻¹ * c⁻¹ ∈ zpowers z := by

@@ -30,13 +30,6 @@ theorem seq_odd (j : ℤ) : seq s t x l (2 * j + 1) = (t * s) ^ j • l := by
 
 variable {s t x l}
 
-theorem rot_smul (j : ℤ) (y : V) : (t * s) • (t * s) ^ j • y = (t * s) ^ (j + 1) • y := by
-  rw [← mul_smul, ← zpow_one_add, add_comm]
-
-theorem zpow_smul_comm (hs : s * s = 1) (ht : t * t = 1) (j : ℤ) (y : V) :
-    s • (t * s) ^ j • y = (t * s) ^ (-j) • s • y := by
-  rw [← mul_smul, s_mul_zpow hs ht, mul_smul]
-
 variable (hs : s * s = 1) (ht : t * t = 1) (hxl : Γ.Adj x l) (hsx : s • x = x) (htl : t • l = l)
   (hsl : s • l ≠ l) (htx : t • x ≠ x)
 

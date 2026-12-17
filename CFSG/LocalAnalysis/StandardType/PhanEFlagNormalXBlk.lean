@@ -85,30 +85,6 @@ private theorem q2cFNX_map_sup_i1 {g : GL (Fin 4) K} (hg : StabV 4 [0, 2, 4] g)
   map_sup_map_blkIn isCut_22 (b := 1) (by decide) hg
     (U : Submodule K (Fin (blockSize [0, 2, 4] 1) → K))
 
-omit [Finite K] [CharP K 2] in
-private theorem q2cFNX_glLin_inv {n : ℕ} (g : GL (Fin n) K) :
-    glLin g⁻¹ = (glLin g).symm := by
-  have hmul : ∀ a b : GL (Fin n) K, glLin (a * b) = (glLin b).trans (glLin a) := by
-    intro a b
-    ext v
-    rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply,
-      Matrix.GeneralLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-  have hone : glLin (1 : GL (Fin n) K) = LinearEquiv.refl K (Fin n → K) := by
-    ext v
-    rw [glLin_apply]
-    simp
-  have h : (glLin g).trans (glLin g⁻¹) = LinearEquiv.refl K (Fin n → K) := by
-    rw [← hmul, inv_mul_cancel, hone]
-  have hv : ∀ w, glLin g⁻¹ (glLin g w) = w := by
-    intro w
-    simpa [LinearEquiv.trans_apply] using
-      congrArg (fun e : (Fin n → K) ≃ₗ[K] (Fin n → K) => e w) h
-  apply LinearEquiv.ext
-  intro v
-  calc glLin g⁻¹ v = glLin g⁻¹ (glLin g ((glLin g).symm v)) := by
-        rw [(glLin g).apply_symm_apply]
-    _ = (glLin g).symm v := hv _
-
 theorem q2cFNX_span_sgv (hK : Nat.card K = (2 ^ f) ^ 2) {n : ℕ}
     (U : Submodule K (Fin n → K)) :
     Submodule.span K (sgv K f n '' (U : Set (Fin n → K))) = sgS K f n U := by
@@ -296,7 +272,7 @@ theorem q2cFNX_blockDiag_inv_act {n : ℕ} {d : List ℕ} (_hd : IsCut n d)
     (heAct : ∀ b, b + 1 < d.length → ∀ w, glLin e (blkIn n d b w) = blkIn n d b (E b w))
     {b : ℕ} (hb : b + 1 < d.length) (w : Fin (blockSize d b) → K) :
     glLin e⁻¹ (blkIn n d b w) = blkIn n d b ((E b).symm w) := by
-  rw [q2cFNX_glLin_inv]
+  rw [Res.hmbSM_glLin_inv]
   apply (glLin e).injective
   rw [LinearEquiv.apply_symm_apply, heAct b hb ((E b).symm w), LinearEquiv.apply_symm_apply]
 

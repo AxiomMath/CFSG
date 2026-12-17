@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151TBBridge
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem card_lStar_of_isSp4Block {K : Subgroup G} (h : IsSp4Block K) :
 
 theorem card_lStar_of_isG2Block {K : Subgroup G} (h : IsG2Block K) :
     Nat.card (LStar K) = 6048 :=
-  CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three h.2.1
+  StatedAPI.card_of_statedClassicalModel_psu_three_three h.2.1
 
 theorem card_lStar_of_isHatA6Block {K : Subgroup G} (h : IsHatA6Block K) :
     Nat.card (LStar K) = 1080 := by
@@ -164,13 +166,13 @@ theorem c27_g_of_card168 {G : Type} [Group G] [Finite G] (hC27 : ASC27Statement 
   · exfalso
     rcases hh with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · have hd := card_dvd_lStar_of_autOn hRN h1 e
-      rw [hcard, CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-        CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_four_of_two (Nat.card_zmod 2)] at hd
+      rw [hcard, StatedAPI.card_statedSL,
+        card_sl_four (Nat.card_zmod 2)] at hd
       revert hd
       decide
     · have hd := card_dvd_lStar_of_autOn hRN h1 e
-      rw [hcard, CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-        CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_five_of_two (Nat.card_zmod 2)] at hd
+      rw [hcard, StatedAPI.card_statedSL,
+        card_sl_five (Nat.card_zmod 2)] at hd
       revert hd
       decide
 
@@ -229,19 +231,19 @@ theorem c27_c_of_card1080 {G : Type} [Group G] [Finite G] (hC27 : ASC27Statement
   · exfalso
     have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
     have hd := card_dvd_lStar_of_autOn hRN h1 e
-    rw [hcard, CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-      CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_three_pow hFn] at hd
+    rw [hcard, StatedAPI.card_statedSL,
+      Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFn] at hd
     exact sl3_card_not_dvd_1080 hn1 hd
   · exfalso
     rcases hh with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · have hd := card_dvd_lStar_of_autOn hRN h1 e
-      rw [hcard, CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-        CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_four_of_two (Nat.card_zmod 2)] at hd
+      rw [hcard, StatedAPI.card_statedSL,
+        card_sl_four (Nat.card_zmod 2)] at hd
       revert hd
       decide
     · have hd := card_dvd_lStar_of_autOn hRN h1 e
-      rw [hcard, CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-        CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_five_of_two (Nat.card_zmod 2)] at hd
+      rw [hcard, StatedAPI.card_statedSL,
+        card_sl_five (Nat.card_zmod 2)] at hd
       revert hd
       decide
 

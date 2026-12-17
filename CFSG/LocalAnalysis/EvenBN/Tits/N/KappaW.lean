@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56StepKappa
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P09K
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -166,9 +167,6 @@ section Abstract
 
 variable {P : Type*} [Group P]
 
-theorem conj_eq_of_mul_eq' {a y y' : P} (h : a * y = y' * a) : a * y * a⁻¹ = y' := by
-  rw [h, mul_inv_cancel_right]
-
 theorem kapS_conj {x1 x4 x7 x9 x10 x11 x12 : P}
     (s10 : x10 * x10 = 1) (s11 : x11 * x11 = 1) (s12 : x12 * x12 = 1)
     (z1 : x12 * x1 = x1 * x12) (z4 : x12 * x4 = x4 * x12) (z10 : x12 * x10 = x10 * x12)
@@ -203,19 +201,19 @@ theorem kapS_conj {x1 x4 x7 x9 x10 x11 x12 : P}
   have B11 : x1 * x11 = x11 * x1 := c111.symm
   have B12 : x1 * x12 = x12 * x1 := z1.symm
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · apply conj_eq_of_mul_eq'
+  · apply conj_eq_of_mul_eq
     calc x1 * x4 * x12 = x1 * (x4 * x12) := by group
       _ = x1 * (x12 * x4) := by rw [z4]
       _ = (x1 * x12) * x4 := by group
       _ = (x12 * x1) * x4 := by rw [B12]
       _ = x12 * (x1 * x4) := by group
-  · apply conj_eq_of_mul_eq'
+  · apply conj_eq_of_mul_eq
     calc x1 * x4 * x11 = x1 * (x4 * x11) := by group
       _ = x1 * (x11 * x4) := by rw [c114]
       _ = (x1 * x11) * x4 := by group
       _ = (x11 * x1) * x4 := by rw [B11]
       _ = x11 * (x1 * x4) := by group
-  · apply conj_eq_of_mul_eq'
+  · apply conj_eq_of_mul_eq
     calc x1 * x4 * x10 = x1 * (x4 * x10) := by group
       _ = x1 * (x10 * x12 * x4) := by rw [A1]
       _ = (x1 * x10) * x12 * x4 := by group
@@ -233,7 +231,7 @@ theorem kapS_conj {x1 x4 x7 x9 x10 x11 x12 : P}
         _ = x10 * (x1 * x12) := by group
         _ = x10 * (x12 * x1) := by rw [B12]
         _ = (x10 * x12) * x1 := by group
-    have hw' : x1 * (x10 * (x11 * x12)) * x1⁻¹ = x10 * x12 := conj_eq_of_mul_eq' hw
+    have hw' : x1 * (x10 * (x11 * x12)) * x1⁻¹ = x10 * x12 := conj_eq_of_mul_eq hw
     have h1 : x1 * x9 = x9 * x1 * (x10 * (x11 * x12))⁻¹ := by
       rw [c91]; group
     have h2 : x1 * x9 = x9 * (x10 * x12)⁻¹ * x1 := by
@@ -244,7 +242,7 @@ theorem kapS_conj {x1 x4 x7 x9 x10 x11 x12 : P}
       calc (x10 * x12)⁻¹ = x12⁻¹ * x10⁻¹ := by group
         _ = x12 * x10 := by rw [i12, i10]
         _ = x10 * x12 := z10
-    apply conj_eq_of_mul_eq'
+    apply conj_eq_of_mul_eq
     calc x1 * x4 * x9 = x1 * (x4 * x9) := by group
       _ = x1 * (x9 * x4) := by rw [c94]
       _ = (x1 * x9) * x4 := by group
@@ -492,7 +490,7 @@ theorem Hyp.kappaT_comm_pv7 (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz
   obtain ⟨x₉, hx₉V, hx₉ε⟩ := hd.s56_V_eps_surj h49 hz (d.pv 9) (N.node09K_pv9_mem_E d)
   have hx₉Q0 : x₉ ∈ d.s56Q0 := hd.s56_Q_le_Q0 hx₉V.1
   have hx₉N : x₉ ∈ d.N :=
-    (hd.s56_mem_N_iff_eps h49 hx₉Q0).2 (by rw [hx₉ε]; exact N.node09K_pv9_mem_F d)
+    (hd.s56_mem_N_iff_eps h49 hx₉Q0).2 (by rw [hx₉ε]; exact N.KappaA.pv9_mem_F d)
   have hx₉P0 : x₉ ∈ d.s56P0 := hd.s56_Q2_inf_N_le_P0 h49 hx₉V.2 hx₉N
   have hτ₉U10 : d.kTau x₉ ∈ d.s56U10 := hd.s56_P0_comm_F_le_U10 h49 hx₉P0 hv7F
   have hτ₉U11 : d.kTau x₉ ∉ d.s56U11 := fun h =>

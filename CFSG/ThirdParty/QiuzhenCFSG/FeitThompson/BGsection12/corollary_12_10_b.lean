@@ -24,7 +24,7 @@ public theorem CFSG.section12_ambientDerivedSubgroup_sigma_compl
   classical
   intro p hpD
   rw [Set.mem_compl_iff]
-  have hD_le_E : ambientDerivedSubgroup E ≤ E := section12_ambientDerivedSubgroup_le
+  have hD_le_E : ambientDerivedSubgroup E ≤ E := CFSG.section15_ambientDerived_le
   have hpE : p ∈ subgroupPrimeSet E :=
     by
       have hcard :
@@ -52,7 +52,7 @@ private theorem CFSG.section12_ambientDerivedSubgroup_commutative
   classical
   exact corollary_12_10_a
     (G := G) (M := M) (K := ambientDerivedSubgroup E) hM
-    (section12_ambientDerivedSubgroup_le.trans hE.1.2.1)
+    (CFSG.section15_ambientDerived_le.trans hE.1.2.1)
     (section12_ambientDerivedSubgroup_sigma_compl hM hE.1)
     (lemma_12_1_a (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂)
       (E₃ := E₃) hM hE)
@@ -80,7 +80,7 @@ private theorem CFSG.section12_E2_commutative
     subst E₂
     infer_instance
   · have hτ2nonempty : (section12Tau2Primes M).Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr hτ2empty
+      Set.ne_empty_iff_nonempty.mp hτ2empty
     rcases hτ2nonempty with ⟨p, hp⟩
     obtain ⟨A, hA⟩ := section12_exists_rankTwo_in_E_of_tau2 hM hE hp
     have hA_M : A ∈ section12RankTwoElementaryAbelianIn p M :=
@@ -103,7 +103,7 @@ private theorem CFSG.section12_E2_commutative
         section12_E2_hall_in_E hE.2.1 hE.2.2.2.1
       rcases hE2HallIn with ⟨hE2E, hHallE2⟩
       have hE2_p : IsPGroup p.val E₂ := by
-        apply section12_isPGroup_of_isPiSubgroup_singleton
+        apply CFSG.isPGroup_of_isPiSubgroup_singleton
         intro q hqdiv
         have hqdiv_sub : q.val ∣ Nat.card (E₂.subgroupOf E) := by
           simpa [section12_card_subgroupOf_eq hE2E] using hqdiv

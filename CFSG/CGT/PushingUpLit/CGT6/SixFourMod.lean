@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourIdent
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourE9
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 

@@ -6,6 +6,17 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuMain
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.SporadicHeJ4
 public import CFSG.Sporadic.Schreier.M23Base
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
 
 public section
 
@@ -74,7 +85,7 @@ theorem ten_le_of_sporadic
     (hirr : IsIrr L ⊤) (h : ∃ s : TauCeti.SporadicName, IsSporadic s (↥L ⧸ Subgroup.center ↥L)) :
     10 ≤ Module.finrank (ZMod 2) V := by
   obtain ⟨s, ⟨e⟩⟩ := h
-  have hodd := odd_card_center hirr
+  have hodd := Background.Harris.CaseClassificationAndDescent.odd_card_center_of_irr hirr
   have hnt : Nontrivial (↥L ⧸ Subgroup.center ↥L) := hq.2.1.toNontrivial
   cases s with
   | M11 => exact ten_le_of_eleven_dvd e (by
@@ -127,30 +138,30 @@ theorem ten_le_of_sporadic
   | M => exact ((CFSG.SectionRank.M_nontrivial_central_quotient_exclusion hSQT _ le_rfl hnt).false
       e).elim
   | McL => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.McL_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.mcl_elem).false e).elim
   | Suz => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Suz_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.suz_elem).false e).elim
   | ONan => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.ON_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.on_elem).false e).elim
   | Co1 => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Co1_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.co1_elem).false e).elim
   | Co2 => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Co2_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.co2_elem).false e).elim
   | Co3 => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Co3_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.co3_elem).false e).elim
   | Fi22 => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Fi22_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.fi22_elem).false e).elim
   | Fi23 => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Fi23_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.fi23_elem).false e).elim
   | Fi24Prime => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _
       le_rfl CFSG.SectionRank.Fi24prime_elementary_three_rank_four).false e).elim
   | HN => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.HN_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.hn_elem).false e).elim
   | Ly => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Ly_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.ly_elem).false e).elim
   | Th => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.Th_elementary_three_rank_four).false e).elim
+      CertificateChecks.KernelLocalQT.th_elem).false e).elim
   | B => exact ((CFSG.SectionRank.central_quotient_exclusion_of_three_rank_four hSQT _ le_rfl
-      CFSG.SectionRank.B_elementary_three_rank_four).false e).elim
+      CFSG.KC.BM.E35Group.elemAbelian_three_four_B).false e).elim
 
 end CFSG.Quasithin.RonanG72

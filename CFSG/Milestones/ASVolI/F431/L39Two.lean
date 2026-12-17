@@ -102,7 +102,7 @@ theorem burnsideF4m_F439Sp2_of (hfacts : burnsideF4m_Sp2Facts) (htop : burnsideF
       rw [burnsideF4d_GiOne_eq, top_inf_eq, subImg_pCoreOf hb1 le_rfl]
       show centerOf _ = _
       rw [subImg_centerOf hb1 (hQ1S.trans hSM1),
-        centerOf_eq_of_abelian (X := pCoreOf 2 M₁) (hsh.Q_abel 0)]
+        Un.centerOf_eq_of_ab (H := pCoreOf 2 M₁) (hsh.Q_abel 0)]
     rw [← e]
     exact (hyp.ha (Or.inl rfl)).1
   have hag : ∀ g (h1 : g ∈ M₁) (h2 : g ∈ M₂),
@@ -114,7 +114,7 @@ theorem burnsideF4m_F439Sp2_of (hfacts : burnsideF4m_Sp2Facts) (htop : burnsideF
       rw [burnsideF4d_GiTwo_eq, top_inf_eq, subImg_pCoreOf hb2 le_rfl]
       show centerOf _ = _
       rw [subImg_centerOf hb2 (CFSG.LieType.BorelTits.pCoreOf_le 2 _),
-        centerOf_eq_of_abelian (X := pCoreOf 2 M₂) (hsh.Q_abel 1)]
+        Un.centerOf_eq_of_ab (H := pCoreOf 2 M₂) (hsh.Q_abel 1)]
       exact (subImg_eq_of_agree hag (hQ2S.trans hSM1) (CFSG.LieType.BorelTits.pCoreOf_le 2 _)).symm
     rw [← e]
     exact (hyp.ha (Or.inl rfl)).2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.U44DataComp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.U44DataModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -46,7 +47,7 @@ theorem u44_u2_aux {K : Type} [Group K] [Finite K] {Q : Subgroup K} (M : TorusMo
       rw [← hl]
       exact ((Commute.zpow_right (show Commute g (φ x) from h) l).eq)
   have h9a : 9 ∣ Nat.card ↥(Subgroup.centralizer ({a} : Set K)) := by
-    rw [hCa, card_centralizer_singleton_mulEquiv φ x]
+    rw [hCa, card_centralizer_equiv φ x]
     exact h9
   have hle := M.inf_centralizer_le hxQ haQ hx1 ha1 h9 h9a hzx
   have h125 : Nat.card ↥(Subgroup.centralizer ({x} : Set K) ⊓ Subgroup.centralizer ({a} : Set K)) ∣

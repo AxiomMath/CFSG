@@ -8,6 +8,7 @@ import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 import CFSG.LieType.Chevalley.SignKernelComponentBorel
 import CFSG.Blueprint.ChevalleyPinnedLemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -141,7 +142,7 @@ theorem lq_span_s3
       exact ⟨hT_le_rootSpan hw, hT_le_Γ hw⟩
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom a) i =
       (rootSL2 τ (fixSubfield σ) x.1).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβroot]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβroot]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom a) i) = _
     rw [hΨeq]
     simp only [rootSpan, iSup_insert, iSup_singleton]

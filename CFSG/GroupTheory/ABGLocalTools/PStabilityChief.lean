@@ -195,3 +195,42 @@ theorem le_normalizerPCoreModCentralizer_of_chief {P A : Subgroup H} (hP : IsPGr
   exact ⟨hAN ha, himg ⟨⟨a, hAN ha⟩, haK, rfl⟩⟩
 
 end CFSG.ABGLocalTools
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.ABGLocalTools (IsChiefFactorUnder IsSylowOf)
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_chief_factor_under_of_le_normalizer {r : ℕ} {X Y U W : Subgroup G}
+    (hXY : X ≤ Y) (hUW : IsChiefFactorUnder r Y U W) :
+    ∃ U₁ : Subgroup G, W ≤ U₁ ∧ U₁ ≤ U ∧ X ≤ normalizer (U₁ : Set G) ∧ U₁ ≠ W ∧
+      IsChiefFactorUnder r X U₁ W := by
+  classical
+  have hWU : W ≤ U := hUW.1.le
+  have hXU : X ≤ normalizer (U : Set G) := hXY.trans hUW.2.1
+  have hex : ∃ m : ℕ, ∃ U₁ : Subgroup G, W ≤ U₁ ∧ U₁ ≤ U ∧
+      X ≤ normalizer (U₁ : Set G) ∧ U₁ ≠ W ∧ m = Nat.card U₁ :=
+    ⟨Nat.card U, U, hWU, le_rfl, hXU, (ne_of_lt hUW.1).symm, rfl⟩
+  obtain ⟨U₁, hWU₁, hU₁U, hXU₁, hU₁ne, hU₁card⟩ := Nat.find_spec hex
+  have hmin : ∀ V : Subgroup G, W ≤ V → V ≤ U → X ≤ normalizer (V : Set G) → V ≠ W →
+      Nat.card U₁ ≤ Nat.card V := by
+    intro V hWV hVU hXV hVne
+    rw [← hU₁card]
+    exact Nat.find_min' hex ⟨V, hWV, hVU, hXV, hVne, rfl⟩
+  refine ⟨U₁, hWU₁, hU₁U, hXU₁, hU₁ne, ?_⟩
+  refine ⟨lt_of_le_of_ne hWU₁ (Ne.symm hU₁ne), hXU₁, hXY.trans hUW.2.2.1, ?_, ?_, ?_, ?_⟩
+  · intro x hx y hy
+    exact hUW.2.2.2.1 x (hU₁U hx) y hy
+  · intro x hx y hy
+    exact hUW.2.2.2.2.1 x (hU₁U hx) y (hU₁U hy)
+  · intro x hx
+    exact hUW.2.2.2.2.2.1 x (hU₁U hx)
+  · intro X' hWX' hX'U₁ hNX'
+    by_cases hX'W : X' = W
+    · exact Or.inl hX'W
+    · exact Or.inr (Subgroup.eq_of_le_of_card_ge hX'U₁
+        (hmin X' hWX' (hX'U₁.trans hU₁U) hNX' hX'W))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

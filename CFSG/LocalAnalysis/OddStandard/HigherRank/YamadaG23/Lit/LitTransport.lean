@@ -20,20 +20,10 @@ theorem lit_isQuotIso_subgroupOf {Γ : Type} [Group Γ] {K N C : Subgroup Γ} (h
   simp only [Subgroup.mem_subgroupOf]
   rfl
 
-theorem lit_isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv e h
-
 theorem lit_psl4_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
     (h : LitPSLU4All S) : LitPSLU4All S' := by
   rcases h with ⟨p, f, hp, hf, hmod, hmodel⟩ | ⟨p, f, hp, hf, hmod, hmodel⟩
   · exact Or.inl ⟨p, f, hp, hf, hmod, CFSG.Blueprint.LieModel.of_mulEquiv e hmodel⟩
   · exact Or.inr ⟨p, f, hp, hf, hmod, CFSG.Blueprint.LieModel.of_mulEquiv e hmodel⟩
-
-theorem lit_isSporadic_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    {s : TauCeti.SporadicName} (h : CFSG.Blueprint.NativeSporadic.IsSporadic S' s) :
-    CFSG.Blueprint.NativeSporadic.IsSporadic S s := by
-  obtain ⟨f⟩ := h
-  exact ⟨e.trans f⟩
 
 end CFSG.OddStandard.HigherRank.YamadaG23

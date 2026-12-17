@@ -53,7 +53,7 @@ theorem resolved_R_core (h2 : (2 : K) ≠ 0) (hq2 : 2 ≤ Nat.card F)
   have hyd : B8 y d = ρd := by
     rw [B8_W2_of_coord hyW ρd hd, hyr, mul_one]
   refine resolved_of_move D h2 hq2 hq5 Fr (t := t0 + y) ?_ ?_ ?_ ?_ hG ?_
-  · rw [Q8_add', hQt0, hyQ, hBty]
+  · rw [Q8_add_B8, hQt0, hyQ, hBty]
     ring
   · rw [B8_add_right, B8_comm c t0, hBt0c, B8_comm c y, hyc]
     ring

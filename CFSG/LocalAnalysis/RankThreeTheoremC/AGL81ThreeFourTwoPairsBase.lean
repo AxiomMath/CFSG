@@ -10,15 +10,6 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem eq_bot_of_perfect_of_le_isSolvable {J S : Subgroup G} (hJS : J ≤ S)
-    (hS : Group.IsSolvable S) (hJ : ⁅J, J⁆ = J) : J = ⊥ := by
-  have : Group.IsSolvable J :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJS)
-  have : Group.IsPerfect J := Subgroup.isPerfect_iff.mpr hJ
-  by_contra hne
-  have : Nontrivial J := (Subgroup.nontrivial_iff_ne_bot J).mpr hne
-  exact Group.IsPerfect.not_isSolvable J inferInstance
-
 theorem le_of_perfect_of_card_eq_two_mul [Finite G] {J L M : Subgroup G} (hLM : L ≤ M)
     (hcard : Nat.card M = 2 * Nat.card L) (hJM : J ≤ M) (hJ : ⁅J, J⁆ = J) : J ≤ L := by
   set L' : Subgroup M := L.subgroupOf M

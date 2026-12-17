@@ -61,7 +61,7 @@ private theorem s16k_star_exists (h : S16kBase D V₀ V L hV)
   have h125 : Hyp125 D V₀ V := h.setting.hyp151.hyp125
   have hM : D.M ≤ normalizer (V : Set G) := h125.pairFacts.le_normalizer
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h125 hV
+    s15_LP_le_normalizer_v1Sub h125 hV
   have hLM : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV :=
     barSub_mono V₀ V hV h.setting.hyp151.le
   have hmemθ : ∀ l : ↥(lBar V₀ V hV L),

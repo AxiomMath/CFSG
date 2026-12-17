@@ -33,8 +33,6 @@ public import Certificates.Certificate38
 public import Certificates.Certificate39
 public import Certificates.Certificate40
 public import Certificates.Certificate41
-public import Certificates.Certificate3029
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.Alternating
@@ -54,14 +52,11 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.QTK.Section
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -69,7 +64,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
-import CFSG.Foundations
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.LieType.SeitzGeneration.NonabHeisThreeCore
 import CFSG.LieType.SeitzGeneration.NonabHeisThreeUnitary
@@ -78,6 +72,11 @@ import CFSG.LieType.SeitzGeneration.UnitaryHyperScope
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.QTK.CentreFact.Defs
 
 public section
 
@@ -88,18 +87,6 @@ open Subgroup CFSG.Open
 theorem small_oddBound_of_pRank_top {S : Type} [Group S] [Finite S] {r : ℕ} (hr : 1 < r)
     (h : CFSG.Open.pRank r (⊤ : Subgroup S) ≤ 2) : OddBound r S :=
   fun _ _ _ => (CFSG.SectionRank.pRank_mono hr le_top).trans h
-
-theorem small_oddBound_of_mulEquiv {S T : Type} [Group S] [Group T] [Finite S] [Finite T] {r : ℕ}
-    (hr : 1 < r) (e : S ≃* T) (h : OddBound r T) : OddBound r S := by
-  intro R hR hR2
-  have hR' : R.map e.toMonoidHom ≠ ⊥ := fun hb =>
-    hR ((Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hb)
-  calc CFSG.Open.pRank r (normalizer (R : Set S))
-      ≤ CFSG.Open.pRank r ((normalizer (R : Set S)).map e.toMonoidHom) :=
-        CFSG.SectionRank.pRank_le_map hr e.toMonoidHom e.injective _
-    _ ≤ CFSG.Open.pRank r (normalizer ((R.map e.toMonoidHom : Subgroup T) : Set T)) :=
-        CFSG.SectionRank.pRank_mono hr (Subgroup.le_normalizer_map _)
-    _ ≤ 2 := h _ hR' (hR2.map _)
 
 theorem small_oddBound_of_localRank {S : Type} [Group S] [Finite S] {r : ℕ} (hr : 1 < r)
     (h : CFSG.Assembly.RankThreeEven.localRank r S ≤ 2) : OddBound r S := by
@@ -137,7 +124,7 @@ theorem small_oddBound_of_not_dvd {S : Type} [Group S] [Finite S] {r : ℕ} (hr 
 
 theorem oddBound_of_alternating {S : Type} [Group S] [Finite S] {n : ℕ} (hn : n ≤ 8)
     (e : S ≃* alternatingGroup (Fin n)) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : OddBound r S :=
-  small_oddBound_of_mulEquiv hr.one_lt e
+  OddBound.of_mulEquiv hr.one_lt e
     (small_oddBound_of_pRank_top hr.one_lt (CFSG.SectionRank.pRank_alternating_le_two hn hr hr2))
 
 theorem oddBound_of_psl_two_nine {S : Type} [Group S] [Finite S]
@@ -163,36 +150,6 @@ section ThreeRank
 
 open CFSG.SectionRank.OddCover Matrix
 
-theorem small_card_scalars_statedSL_three {K : Type} [Field K] [Finite K]
-    (h3 : 3 ∣ Nat.card K - 1) :
-    Nat.card ((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)) = 3 := by
-  set D := (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)
-  have hdvd : Nat.card D ∣ 3 := card_scalars_dvd (by norm_num) _ fun x c hc => by
-    have hdet := det_of_mem_statedSL x.1.2
-    rw [hc, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_eq]; exact h3)
-  have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
-  have hcS : (GeneralLinearGroup.scalar (Fin 3) c) ∈ StatedSL 3 K := by
-    refine Subgroup.subset_closure ?_
-    change ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1
-    rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Units.val_pow_eq_pow_val, hc3,
-      Units.val_one]
-  have hx : (⟨GeneralLinearGroup.scalar (Fin 3) c, hcS⟩ : StatedSL 3 K) ∈ D :=
-    Subgroup.mem_subgroupOf.2 ⟨c, rfl⟩
-  have hne : D ≠ ⊥ := by
-    intro hbot
-    have h1 := (Subgroup.mem_bot.1 (hbot ▸ hx))
-    have h2 := scalar_injective (K := K) (n := 3) (by norm_num)
-      (congrArg (fun g : StatedSL 3 K => (g : GL (Fin 3) K)) h1 |>.trans (map_one _).symm)
-    rw [h2, orderOf_one] at hc
-    omega
-  have hcard : Nat.card D ≠ 1 := fun h => hne (Subgroup.eq_bot_of_card_eq D h)
-  exact (Nat.dvd_prime Nat.prime_three).1 hdvd |>.resolve_left hcard
-
 theorem small_pRank_three_statedSL_le_two {K : Type} [Field K] [Finite K] {p f : ℕ}
     (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (h3 : 3 ∣ p ^ f - 1) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (StatedProj (StatedSL 3 K))) ≤ 2 := by
@@ -205,10 +162,10 @@ theorem small_pRank_three_statedSL_le_two {K : Type} [Field K] [Finite K] {p f :
     rintro rfl
     exact (not_three_dvd_pow_add_sub hf).2 h3
   refine three_pRank_statedProj_le_two monomialData_statedSL ?_
-    (small_card_scalars_statedSL_three (by rwa [hK]))
+    (LocalAnalysis.RankThreeUC.S15.ACore.card_scalars_statedSL_three_of_dvd (by rwa [hK]))
   have hM : Nat.card (⊤ : Subgroup Kˣ) = p ^ f - 1 := by
     rw [Subgroup.card_top, card_units_eq, hK]
-  rw [card_statedSL_three, hK, hM, ← factorization_six_mul_three (by
+  rw [card_statedSL_three, hK, hM, ← factorization_six_mul_eq (by
     have : 0 < p ^ f - 1 := by omega
     positivity)]
   have e1 : (p ^ f) ^ 2 - 1 = (p ^ f - 1) * (p ^ f + 1) := by
@@ -227,7 +184,7 @@ end ThreeRank
 theorem oddBound_three_of_psl_three {S : Type} [Group S] [Finite S] {p f : ℕ}
     (h : StatedClassicalModel S .PSL 3 p f) (h3 : 3 ∣ p ^ f - 1) : OddBound 3 S := by
   obtain ⟨⟨hp, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
-  exact small_oddBound_of_mulEquiv (by norm_num) e
+  exact OddBound.of_mulEquiv (by norm_num) e
     (small_oddBound_of_pRank_top (by norm_num) (small_pRank_three_statedSL_le_two hp hf hK h3))
 
 theorem oddBound_three_of_psu_three {S : Type} [Group S] [Finite S] {p f : ℕ}
@@ -235,7 +192,7 @@ theorem oddBound_three_of_psu_three {S : Type} [Group S] [Finite S] {p f : ℕ}
   obtain ⟨⟨hp, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f K :=
     ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  exact small_oddBound_of_mulEquiv (by norm_num) e
+  exact OddBound.of_mulEquiv (by norm_num) e
     (small_oddBound_of_pRank_top (by norm_num)
       (CFSG.LieType.SeitzGeneration.pRank_three_projSU_three_le hU h3))
 

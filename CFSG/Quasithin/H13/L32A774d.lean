@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.L32A774a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -11,10 +16,6 @@ open scoped MatrixGroups IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem sl24_transitive : ∀ v w : Fin 2 → F4, v ≠ 0 → w ≠ 0 →
-    ∃ A : SL(2, F4), (A : Matrix (Fin 2) (Fin 2) F4).mulVec v = w := by
-  decide +kernel
-
 namespace Ctx73
 
 variable {T L V : Subgroup G} {l₀ : G} (C : Ctx73 G T L V l₀)
@@ -23,7 +24,7 @@ include C
 theorem hz_le_normalizer_fsuU : hz T V ≤ Subgroup.normalizer (fsuU T V : Set G) := by
   intro h hh
   refine le_normalizer_conjClosure V _ ?_
-  rw [normalizer_eq_centralizer_of_card_two (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1]
+  rw [CFSG.normalizer_eq_centralizer_of_card_two (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1]
   exact hh
 
 theorem eq_fsuU_of {X : Subgroup G} (hVX : fsuV1 T V ≤ X) (hXU : X ≤ fsuU T V)
@@ -42,7 +43,7 @@ theorem eq_fsuU_of {X : Subgroup G} (hVX : fsuV1 T V ≤ X) (hXU : X ≤ fsuU T 
   refine le_antisymm hXU fun u hu => ?_
   by_cases hβu : Multiplicative.toAdd (β ⟨u, hu⟩) = 0
   · exact hVX ((hβ1 _).mp (by rw [← ofAdd_toAdd (β ⟨u, hu⟩), hβu]; rfl))
-  obtain ⟨A, hA⟩ := sl24_transitive _ _ hβw hβu
+  obtain ⟨A, hA⟩ := L14333.sl2_exists_mulVec_eq _ _ hβw hβu
   obtain ⟨k, rfl⟩ := hπs A
   have hkw : (k : G) * w * (k : G)⁻¹ ∈ fsuU T V :=
     (Subgroup.mem_normalizer_iff.mp (C.hz_le_normalizer_fsuU ((oTwoUpper_le (hz T V)) k.2)) w).mp
@@ -65,16 +66,16 @@ theorem comm_mem_fsuV1 {q u : G} (hq : q ∈ pCoreOf 2 (hz T V)) (hu : u ∈ fsu
   have hQH : pCoreOf 2 (hz T V) ≤ hz T V := pCoreOf_le 2 _
   have hHU := C.hz_le_normalizer_fsuU
   have hHV1 : hz T V ≤ Subgroup.normalizer (fsuV1 T V : Set G) := by
-    rw [normalizer_eq_centralizer_of_card_two hV1]
-  have hV1U : fsuV1 T V ≤ fsuU T V := fun w hw => v_le_fsuU (Subgroup.mem_inf.mp hw).1
+    rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
+  have hV1U : fsuV1 T V ≤ fsuU T V := fun w hw => L1447.V_le_U (Subgroup.mem_inf.mp hw).1
   have hV1ne : fsuV1 T V ≠ fsuU T V := by
     obtain ⟨u, hu, huV⟩ := C.exists_mem_fsuU C.u0_eq
     exact fun h => huV (Subgroup.mem_inf.mp (h ▸ hu : u ∈ fsuV1 T V)).1
   have hUp : IsPGroup 2 ↥(fsuU T V) := fun u => ⟨1, Subtype.ext (by
     simpa using F7.isElemAbelian_pow_eq_one hUe u.2)⟩
   have hUV1 : fsuU T V ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
-    le_normalizer_of_conj_mem' fun a ha b hb => by
-      rw [F7.isElemAbelian_comm hUe ha (hV1U hb), mul_inv_cancel_right]
+    le_normalizer_of_conj fun a ha b hb => by
+      rw [StandardType.a8nr_comm_of_mem hUe ha (hV1U hb), mul_inv_cancel_right]
       exact hb
   obtain ⟨m, hmU, hmV, hmQ⟩ := exists_mem_fix_mod hV1U hV1ne
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hUp (hQH.trans hHU) (hQH.trans hHV1) hUV1
@@ -87,7 +88,7 @@ theorem comm_mem_fsuV1 {q u : G} (hq : q ∈ pCoreOf 2 (hz T V)) (hu : u ∈ fsu
         rw [show q * (a * b) * q⁻¹ * (a * b)⁻¹ =
           (q * a * q⁻¹ * a⁻¹) * (a * (q * b * q⁻¹ * b⁻¹) * a⁻¹) by group]
         refine mul_mem (ha.2 q hq) ?_
-        rw [F7.isElemAbelian_comm hUe ha.1 (hV1U (hb.2 q hq)), mul_inv_cancel_right]
+        rw [StandardType.a8nr_comm_of_mem hUe ha.1 (hV1U (hb.2 q hq)), mul_inv_cancel_right]
         exact hb.2 q hq⟩
       inv_mem' := fun {a} ha => ⟨inv_mem ha.1, fun q hq => by
         have h1 := ha.2 q hq
@@ -95,7 +96,7 @@ theorem comm_mem_fsuV1 {q u : G} (hq : q ∈ pCoreOf 2 (hz T V)) (hu : u ∈ fsu
           (Subgroup.mem_normalizer_iff.mp (hHU (hQH hq)) a).mp ha.1
         have e : q * a⁻¹ * q⁻¹ * a⁻¹⁻¹ = (q * a * q⁻¹ * a⁻¹)⁻¹ := by
           rw [show q * a⁻¹ * q⁻¹ * a⁻¹⁻¹ = (q * a * q⁻¹)⁻¹ * a by group,
-            F7.isElemAbelian_comm hUe (inv_mem hqa) ha.1]
+            StandardType.a8nr_comm_of_mem hUe (inv_mem hqa) ha.1]
           group
         rw [e]
         exact inv_mem h1⟩ }
@@ -105,7 +106,7 @@ theorem comm_mem_fsuV1 {q u : G} (hq : q ∈ pCoreOf 2 (hz T V)) (hu : u ∈ fsu
       mul_inv_cancel]
     exact one_mem _⟩
   have hXK : kz T V ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_conj_mem' fun k hk a ha => ⟨
+    le_normalizer_of_conj fun k hk a ha => ⟨
       (Subgroup.mem_normalizer_iff.mp (C.hz_le_normalizer_fsuU ((oTwoUpper_le (hz T V)) hk)) a).mp
         ha.1,
       fun q hq => by
@@ -144,7 +145,7 @@ theorem mem_fsuV1_of_comm {x : G} (hxL1 : x ∈ L₁Of L (fsuV1 T V)) (hx3 : x ^
     obtain ⟨hcard, hsq, -⟩ := h1281.card_sq
     have : IsMulCommutative ↥V := (C.hMod G T L V C.hyp.hyp C.hyp.fsu).1.1
     obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-      Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+      nonempty_mulEquiv_vec
         (fun y => Subtype.ext (by simpa using hsq y y.2)) hcard
     have hxV : x ∉ Subgroup.centralizer (V : Set G) := by
       intro hxC
@@ -191,7 +192,7 @@ theorem mem_fsuV1_of_comm {x : G} (hxL1 : x ∈ L₁Of L (fsuV1 T V)) (hx3 : x ^
     have hz2 : z * z = 1 := by
       rw [← pow_two]
       exact F7.isElemAbelian_pow_eq_one (isElemAbelian_fsuU_of C.hyp C.hMod)
-        (v_le_fsuU (Subgroup.mem_inf.mp hzV1).1)
+        (L1447.V_le_U (Subgroup.mem_inf.mp hzV1).1)
     apply hz1
     calc z = z * (z * (z * u)) * u⁻¹ := by rw [← mul_assoc z z, hz2, one_mul]; group
       _ = 1 * u * 1⁻¹ * u⁻¹ := by rw [← h3]

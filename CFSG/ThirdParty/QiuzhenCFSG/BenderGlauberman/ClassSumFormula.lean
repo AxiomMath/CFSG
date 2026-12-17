@@ -1,6 +1,12 @@
 module
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerPermutation
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerSuzuki
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CharacterValues
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CrossCharBrauer
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.DegreeBounds
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Integrality
 
-public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character
 
 namespace CFSG
 end CFSG
@@ -55,7 +61,7 @@ private lemma classSumComplex_coeff [DecidableEq (ConjClasses G)] (c : ConjClass
       if ConjClasses.mk x = c then 1 else 0 := by
   rw [classSumComplex]
   simp only [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single]
-  rw [Finset.sum_apply']
+  rw [_root_.sum_apply]
   by_cases hx : ConjClasses.mk x = c
   · rw [ite_eq_left hx]
     have hxmem : x ∈ classSet (G := G) c := (mem_classSet_iff (G := G)).2 hx

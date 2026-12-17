@@ -2,8 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256b
 public import Certificates.Certificate256301
-public import Certificates.Certificate256302
 public import CFSG.Sporadic.Recognition.HSMultiplierCert
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.B3S3.HSFacts
+import Certificates.Kernel.Misc.Perm.HS100.G5Glue
 
 public section
 
@@ -29,27 +33,6 @@ theorem fixedSub_conj (g : K) :
     rw [← h]
     group
 
-theorem centralizer_sq_eq {e : K} (he : e ^ 3 = 1) :
-    Subgroup.centralizer ({e ^ 2} : Set K) = Subgroup.centralizer ({e} : Set K) := by
-  have h4 : (e ^ 2) ^ 2 = e := by
-    calc (e ^ 2) ^ 2 = e ^ 3 * e := by group
-      _ = e := by rw [he, one_mul]
-  ext k
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h2 := Commute.pow_right (show Commute k (e ^ 2) from h) 2
-    rw [h4] at h2
-    exact h2.eq
-  · intro h
-    exact (Commute.pow_right (show Commute k e from h) 2).eq
-
-theorem centralizer_conj_eq (c e : K) :
-    Subgroup.centralizer ({c * e * c⁻¹} : Set K) =
-      GLBConj c⁻¹ (Subgroup.centralizer ({e} : Set K)) := by
-  have h := centralizer_singleton_gLBConj c⁻¹ e
-  rwa [inv_inv] at h
-
 noncomputable def barConj (g : K) (J : Subgroup K) : barOf 3 (GLBConj g J) ≃* barOf 3 J :=
   (QuotientGroup.congr (GLAPPrimeCore 3 ↥J) (GLAPPrimeCore 3 ↥(GLBConj g J)) (conjEquiv g J)
     (glaPPrimeCore_map_iso 3 (conjEquiv g J))).symm
@@ -58,17 +41,6 @@ theorem isAltType_barOf_gLBConj (g : K) {J : Subgroup K} (h : IsAltType 5 (barOf
     IsAltType 5 (barOf 3 (GLBConj g J)) := by
   obtain ⟨e⟩ := h
   exact ⟨(barConj g J).trans e⟩
-
-theorem conj_injective (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro k
-  have h := congrArg (fun φ : MulAut K => φ k) (MonoidHom.mem_ker.1 hg)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc k * g = g * k * g⁻¹ * g := by rw [h]
-    _ = g * k := by group
 
 theorem le_kstar {A : Subgroup (MulAut K)} {S : MulAut K → Set (Subgroup K)} {a : MulAut K} (ha : a ∈ A)
     (ha1 : a ≠ 1) {J : Subgroup K} (hJ : J ∈ S a) : J ≤ Prop1310a5b.Kstar A S :=
@@ -82,7 +54,7 @@ theorem factorization_five_eq_one {m : ℕ} (hm : m ∣ 360) (h5 : 5 ∣ m) : m.
   have h1 := (Nat.factorization_le_iff_dvd hm0 (by norm_num)).2 hm 5
   have h2 : (360 : ℕ).factorization 5 = 1 := by
     rw [show (360 : ℕ) = 5 ^ 1 * 72 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hpos := Nat.Prime.factorization_pos_of_dvd Nat.prime_five hm0 h5
   omega
@@ -157,13 +129,13 @@ theorem exists_comp_of_orderOf_three {e₁ : K} (he₁ : e₁ ^ 3 = 1)
       Subgroup.centralizer ({e₁ ^ s} : Set K) = Subgroup.centralizer ({e₁} : Set K) := by
     rintro s (rfl | rfl)
     · rw [pow_one]
-    · exact centralizer_sq_eq he₁
+    · exact cen_sq_eq he₁
   have hCg : Subgroup.centralizer ({g} : Set K) =
       GLBConj c₁⁻¹ (Subgroup.centralizer ({e₁} : Set K)) := by
-    rw [← hc₁, centralizer_conj_eq, hC s₁ hs₁]
+    rw [← hc₁, centralizer_singleton_conj_eq, hC s₁ hs₁]
   have hCz : Subgroup.centralizer ({z} : Set K) =
       GLBConj c₂⁻¹ (Subgroup.centralizer ({e₁} : Set K)) := by
-    rw [← hc₂, centralizer_conj_eq, hC s₂ hs₂]
+    rw [← hc₂, centralizer_singleton_conj_eq, hC s₂ hs₂]
   refine ⟨GLBConj (c₁ * c₂⁻¹) L, ?_, isAltType_barOf_gLBConj _ hL5⟩
   have h := glaPComponent_gLBConj hL (c₁ * c₂⁻¹)
   have e : GLBConj (c₁ * c₂⁻¹) (Subgroup.centralizer ({g} : Set K)) =
@@ -186,7 +158,7 @@ theorem exists_comp_mem_of_pow_five {z : K}
   have h60 : 60 ∣ Nat.card J := by
     obtain ⟨eJ⟩ := hJ5
     have h1 : Nat.card (barOf 3 J) ∣ Nat.card J := Subgroup.index_dvd_card (H := GLAPPrimeCore 3 ↥J)
-    rwa [Nat.card_congr eJ.toEquiv, Inputs256b.card_alt5] at h1
+    rwa [Nat.card_congr eJ.toEquiv, card_alternatingGroup_fin_five] at h1
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' (G := ↥J) 5 (dvd_trans (by norm_num) h60)
   set w' : ↥C := ⟨w, hwC⟩ with hw'
@@ -271,7 +243,7 @@ theorem kstar_a5Comps_eq_top (hZ : Subgroup.center K = ⊥)
     {y : K} (hyL : y ∈ L) (hy : orderOf y = 3) :
     Prop1310a5b.Kstar (Prop1310a5b.Agrp x y) Inputs256b.a5Comps = ⊤ := by
   obtain ⟨e₁, e₂, he₁, he₂, he, hE9, hcls, hW⟩ := hM
-  have hinj := conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨g, rfl⟩ := hinn x (by rw [← hx]; exact pow_orderOf_eq_one x)
   have hg : orderOf g = 3 := by rw [← orderOf_injective _ hinj g]; exact hx
   rw [fixedSub_conj] at hL
@@ -513,7 +485,7 @@ theorem gen5Model_m23 : Gen5Model ↥CFSG.Blueprint.NativeSporadic.M23 :=
   gen5Model_of_check rep_m23A rep_m23B rfl Certificates.certificate256301
 
 theorem gen5Model_hs : Gen5Model ↥CFSG.RankThree.Native.hs100P := by
-  have h : hsGen5Check = true := Certificates.certificate256302
+  have h : hsGen5Check = true := CertificateChecks.KernelMisc.HS100.G5.hsGen5Check_true
   obtain ⟨hA, hB⟩ := isInvA_of_gen5Check h
   exact gen5Model_of_check (rep_permOfArr hA).1 (rep_permOfArr hB).1 rfl h
 
@@ -529,7 +501,7 @@ theorem card_centralizer_dvd_of_check (D : B3S3.Data) (hD : B3S3.check D = true)
   obtain ⟨c, hc, hcc⟩ := hcls _ (φ z).2 hx3
   have h1 : Nat.card (Subgroup.centralizer ({z} : Set Q)) =
       Nat.card (Subgroup.centralizer ({φ z} : Set ↥(Subgroup.closure ({A, B} : Set (Equiv.Perm (Fin D.n)))))) := by
-    rw [← map_centralizer_mulEquiv φ z, Subgroup.card_map_of_injective φ.injective]
+    rw [← map_centralizer_singleton_eq φ z, Subgroup.card_map_of_injective φ.injective]
   have h2 : Nat.card (Subgroup.centralizer
       ({φ z} : Set ↥(Subgroup.closure ({A, B} : Set (Equiv.Perm (Fin D.n)))))) =
       Nat.card ↥(Subgroup.centralizer ({((φ z : ↥(Subgroup.closure ({A, B} : Set (Equiv.Perm (Fin D.n))))) :
@@ -589,7 +561,7 @@ theorem kstar_a5Comps_eq_top_hs
   have hZ : Subgroup.center K = ⊥ := by
     have h2 := CFSG.Sporadic.Recognition.HSMultiplier.card_center_le_two_of_certificate inferInstance e
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    obtain ⟨k, hk⟩ := (SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_three hcore).exists_card_eq
+    obtain ⟨k, hk⟩ := (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hcore).exists_card_eq
     rw [hk] at h2
     have hk0 : k = 0 := by
       by_contra hk0
@@ -601,7 +573,7 @@ theorem kstar_a5Comps_eq_top_hs
   have hout : Nat.card (Outer K) ≤ 2 :=
     CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.SmallOddCore.hs_outer_card_le
       (φ₀.trans CFSG.Sporadic.Schreier.hsPermEquiv)
-  have hD := Certificates.certificate13514
+  have hD := CertificateChecks.KernelB3S3.HS.hs_ok
   obtain ⟨hvA, hvB⟩ := B3S3.check_valid hD
   have h360 : ∀ z : K, orderOf z = 3 → Nat.card (Subgroup.centralizer ({z} : Set K)) ∣ 360 :=
     fun z hz => card_centralizer_dvd_of_check B3S3.hsS3Data hD (CFSG.RankThree.Native.rep_of_validA hvA)

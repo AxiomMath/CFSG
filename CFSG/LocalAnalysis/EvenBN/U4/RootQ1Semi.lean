@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootP1Weights
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.SemilinearPlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_4
 
 public section
 
@@ -14,14 +17,6 @@ open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
 section ModSubgroup
 
 variable {Γ : Type*} [Group Γ] {E : Subgroup Γ}
-
-theorem mul_inv_mem_trans {x y z : Γ} (h₁ : x * y⁻¹ ∈ E) (h₂ : y * z⁻¹ ∈ E) : x * z⁻¹ ∈ E := by
-  have := mul_mem h₁ h₂
-  rwa [mul_assoc, inv_mul_cancel_left] at this
-
-theorem mul_inv_mem_symm {x y : Γ} (h₁ : x * y⁻¹ ∈ E) : y * x⁻¹ ∈ E := by
-  have := inv_mem h₁
-  rwa [mul_inv_rev, inv_inv] at this
 
 theorem mul_inv_mem_conj {n x y : Γ} (hn : n ∈ normalizer (E : Set Γ)) (h₁ : x * y⁻¹ ∈ E) :
     (n * x * n⁻¹) * (n * y * n⁻¹)⁻¹ ∈ E := by
@@ -109,8 +104,8 @@ theorem mem_F1_of_commutator_mem_E (hS : Setting h L η t Q T) {x : G}
     (hc : ∀ y ∈ miyamotoF1G h L η t, x * y * x⁻¹ * y⁻¹ ∈ miyamotoEG h L η Q) :
     x ∈ miyamotoF1G h L η t := by
   obtain ⟨f₀, hf₀, p, hp, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' hS.PG_le_normalizer_F1 hx
-  have hpP1 : p ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η := mem_sup_right hp
+    exists_mul_of_sup hS.PG_le_normalizer_F1 hx
+  have hpP1 : p ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η := Subgroup.mem_sup_right hp
   have hpA : p ∈ miyamotoA1G h L η := by
     refine hS.mem_A1_of_commutator_mem_ZP hp fun a ha => ?_
     have haF := hS.A1_le_F1 ha
@@ -199,7 +194,7 @@ theorem IsBalanced.eq_mul (hS : Setting h L η t Q T) {φ : K → K} (hφ : hS.I
           miyamotoEG h L η Q := by
       have := mul_inv_mem_conj (inv_mem hiE) (mul_inv_mem_symm (hbal κ y hy))
       simpa only [inv_inv] using this
-    exact mul_inv_mem_trans (mul_inv_mem_trans (mul_inv_mem_trans (hbal (lam * κ) y hy) h1) h3)
+    exact UniquenessCase.UC22.Q35Natural.class_trans (UniquenessCase.UC22.Q35Natural.class_trans (UniquenessCase.UC22.Q35Natural.class_trans (hbal (lam * κ) y hy) h1) h3)
       h2
   have hab : hS.rootElt (a + b) ∈ miyamotoF1G h L η t := by
     refine hS.mem_F1_of_commutator_mem_E (hS.rootElt_mem_P1 _) fun y hy => ?_
@@ -314,7 +309,7 @@ theorem isBalanced_mul (hS : Setting h L η t Q T) {c : K} (hc : c ∈ h.fixedFi
       hS.rootElt κ * (i₂⁻¹ * y * i₂) * (hS.rootElt κ)⁻¹ * (i₂⁻¹ * y * i₂)⁻¹ := by
     conv_rhs => rw [← hconj₂]
     exact (commutator_conj _ _ _).symm
-  have := mul_inv_mem_trans h1 h2
+  have := UniquenessCase.UC22.Q35Natural.class_trans h1 h2
   rwa [e3] at this
 
 theorem conjAct_conjAct_inv (hS : Setting h L η t Q T)

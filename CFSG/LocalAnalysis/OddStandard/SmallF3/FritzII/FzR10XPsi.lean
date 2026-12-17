@@ -2,18 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10XInd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10XBas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.FritzII
 
 variable {G : Type} [Group G] {t tau lam rho : G} {Z E W Q R T : Subgroup G}
-
-private lemma fzrAux_zmod2_eq_one (a : ZMod 2) (h : a ≠ 0) : a = 1 := by
-  have key : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  rcases key a with h0 | h1
-  · exact absurd h0 h
-  · exact h1
 
 private lemma fzrAux_zmod4_two (a : ZMod 4) (h : a + a = 0) : a = 0 ∨ a = 2 := by
   have key : ∀ a : ZMod 4, a + a = 0 → a = 0 ∨ a = 2 := by decide
@@ -55,7 +51,7 @@ private lemma fzrAux_E_iff (h : FzStr t tau lam rho Z E W Q R T) {x1 x2 : G}
   constructor
   · intro hv
     by_contra hne
-    have h1 : v.1 = 1 := fzrAux_zmod2_eq_one v.1 hne
+    have h1 : v.1 = 1 := zmod2_eq_one v.1 hne
     have hv1 : v.1.val = 1 := by rw [h1]; rfl
     have he : x1 ^ v.2.1.val * x2 ^ v.2.2.val ∈ E :=
       E.mul_mem (E.pow_mem hx1 _) (E.pow_mem hx2 _)

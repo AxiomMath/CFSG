@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1XBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1Basic
 import CFSG.LocalAnalysis.GLTheoremB.BaseCase
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_3
 
 public section
 
@@ -29,7 +30,7 @@ theorem k631a_lift (h : k631aHyp f X Q) {J : Subgroup G} (hJ : GLAPComponent f X
     ∃ (s : G) (hs : s ∈ X), s ∈ Q ∧ s ∈ J ∧ k631aMk f X s hs = z := by
   have := Fact.mk h.prime
   have hB := k631a_bhyp_barX h
-  have hJc := k631a_isComponent_barX hJ
+  have hJc := HardMathSupport.Solomon.Coordinator.InDelta.barX_isComponent hJ
   obtain ⟨P, hP⟩ := k631a_sylow_comp h hJ
   obtain ⟨P', hP'⟩ := k631a_sylow_inf hB hJc.2
   have hθ := k631a_barHom_surjective (f := f) hJ.1
@@ -60,7 +61,7 @@ theorem k631a_comp_inner (hInn : KFactInnerAction) (h : k631aHyp f X Q) {J : Sub
     (hJ : GLAPComponent f X J) {q : G} (hq : q ∈ Q) :
     ∃ s ∈ Q ⊓ J, q * s⁻¹ ∈ k631Triv (GLAPPrimeCoreOf f X) J := by
   have hqX : q ∈ X := h.le hq
-  obtain ⟨z, hzQJ, hz⟩ := k631a_inner hInn (k631a_bhyp_barX h) (k631a_isComponent_barX hJ)
+  obtain ⟨z, hzQJ, hz⟩ := k631a_inner hInn (k631a_bhyp_barX h) (HardMathSupport.Solomon.Coordinator.InDelta.barX_isComponent hJ)
     (k631a_mk_mem_barX (K := Q) hqX hq)
   obtain ⟨s, hsX, hsQ, hsJ, rfl⟩ := k631a_lift h hJ hzQJ.1 hzQJ.2
   refine ⟨s, ⟨hsQ, hsJ⟩, ?_⟩
@@ -92,7 +93,7 @@ theorem k631a_triv_inf (h : k631aHyp f X Q) {J : Subgroup G} (hJ : GLAPComponent
       ∀ j ∈ J, ⁅g, j⁆ ∈ GLAPPrimeCoreOf f X := hgT
   have hc := (k631a_mem_triv_iff hJ.1 hgX hgT'.2.1).1 hgT
   have h1 : k631aMk f X g hgX = 1 :=
-    k631a_eq_one_of_central (k631a_bhyp_barX h) (k631a_isComponent_barX hJ)
+    k631a_eq_one_of_central (k631a_bhyp_barX h) (HardMathSupport.Solomon.Coordinator.InDelta.barX_isComponent hJ)
       (k631a_mk_mem_barX hgX hgJ) hc
   have hgO : g ∈ GLAPPrimeCoreOf f X := (k631a_mem_core_iff hgX).2 h1
   have hcop : Nat.Coprime f (Nat.card (GLAPPrimeCoreOf f X)) :=

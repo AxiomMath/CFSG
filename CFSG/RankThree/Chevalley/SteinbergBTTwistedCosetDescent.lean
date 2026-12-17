@@ -77,7 +77,7 @@ theorem exists_conj_eq_of_pow_eq_twisted_frobenius (t : TwistTag) {ℓ f n : ℕ
   have hmap : ((graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL t.tag L)).toMonoidHom =
         (graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml ⟨h.2, hhF⟩)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml ⟨h.2, hhF⟩)
   let eH : graphFixedRootGroup t K σ ≃*
       (graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (graphFixedRootGroup t K σ) (baseChangeGL (algebraMap K L))

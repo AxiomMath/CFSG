@@ -12,24 +12,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542
 
 open Module Matrix Polynomial CFSG.QuasithinUnique.Setup.Family
 
-theorem isSimpleGroup_gl32 : IsSimpleGroup GL32 := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
-
 @[expose] def x0Mat : Matrix (Fin 3) (Fin 3) (ZMod 2) := !![0, 0, 1; 1, 0, 1; 0, 1, 0]
 
 @[expose] def x0InvMat : Matrix (Fin 3) (Fin 3) (ZMod 2) := !![1, 1, 0; 0, 0, 1; 1, 0, 0]
@@ -98,16 +80,16 @@ theorem finrank_ker_aeval_eq_of_equiv (e : E ≃ₗ[K] E') {T : Module.End K E}
     finrank K ↥(LinearMap.ker (aeval T' p)) = finrank K ↥(LinearMap.ker (aeval T p)) := by
   have hmap : (LinearMap.ker (aeval T p)).map (e : E →ₗ[K] E') = LinearMap.ker (aeval T' p) := by
     ext w
-    simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_coe]
+    simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_toLinearMap]
     constructor
     · rintro ⟨v, hv, rfl⟩
       have h1 := apply_aeval_of_intertwine (e : E →ₗ[K] E') h p v
-      simp only [LinearEquiv.coe_coe] at h1
+      simp only [LinearEquiv.coe_toLinearMap] at h1
       rw [← h1, hv, map_zero]
     · intro hw
       refine ⟨e.symm w, ?_, e.apply_symm_apply w⟩
       have h1 := apply_aeval_of_intertwine (e : E →ₗ[K] E') h p (e.symm w)
-      simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h1
+      simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h1
       rw [hw] at h1
       exact e.injective (by rw [h1, map_zero])
   rw [← hmap]
@@ -124,7 +106,7 @@ theorem finrank_ker_fL_repV_x0 :
     intro v hv
     clear hv
     rw [LinearMap.mem_ker, aeval_fL_apply]
-    simp only [LinearEquiv.coe_coe, repV_apply, x0_val]
+    simp only [LinearEquiv.coe_toLinearMap, repV_apply, x0_val]
     revert v
     decide
   rw [h, finrank_top]
@@ -138,7 +120,7 @@ theorem finrank_ker_fL_repV_x0_inv :
     rw [eq_bot_iff]
     intro v hv
     rw [LinearMap.mem_ker, aeval_fL_apply] at hv
-    simp only [LinearEquiv.coe_coe, repV_apply, x0_inv_val] at hv
+    simp only [LinearEquiv.coe_toLinearMap, repV_apply, x0_inv_val] at hv
     rw [Submodule.mem_bot]
     revert v
     decide
@@ -152,7 +134,7 @@ theorem finrank_ker_fL_repDual_x0 :
     rw [eq_bot_iff]
     intro v hv
     rw [LinearMap.mem_ker, aeval_fL_apply] at hv
-    simp only [LinearEquiv.coe_coe, repDual_apply, x0_inv_val] at hv
+    simp only [LinearEquiv.coe_toLinearMap, repDual_apply, x0_inv_val] at hv
     rw [Submodule.mem_bot]
     revert v
     decide
@@ -167,7 +149,7 @@ theorem finrank_ker_fL_repDual_x0_inv :
     intro v hv
     clear hv
     rw [LinearMap.mem_ker, aeval_fL_apply]
-    simp only [LinearEquiv.coe_coe, repDual_apply, inv_inv, x0_val]
+    simp only [LinearEquiv.coe_toLinearMap, repDual_apply, inv_inv, x0_val]
     revert v
     decide
   rw [h, finrank_top]

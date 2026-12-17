@@ -26,11 +26,11 @@ section Diagonal
 
 variable (K n) in
 @[expose] noncomputable def diagSp : (Fin n → Kˣ) →* StatedSp n K :=
-  (leviEmbedGL K n).comp TauCeti.diagGL
+  (leviEmbedGL K n).comp Matrix.GeneralLinearGroup.diagonal
 
 theorem mat_diagSp (t : Fin n → Kˣ) : mat n K (diagSp K n t) = diagonal (diagSpEntry t) := by
-  rw [diagSp, MonoidHom.comp_apply, mat_leviEmbedGL, ← map_inv, TauCeti.diagGL_coe,
-    TauCeti.diagGL_coe, diagonal_transpose, fromBlocks_diagonal]
+  rw [diagSp, MonoidHom.comp_apply, mat_leviEmbedGL, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply,
+    Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose, fromBlocks_diagonal]
   rfl
 
 theorem mat_diagSp_apply (t : Fin n → Kˣ) (a b : Fin n ⊕ Fin n) :
@@ -81,7 +81,7 @@ theorem rootTorusHom_injective (k : Fin n) : Function.Injective (rootTorusHom K 
   rw [rootTorusHom_apply, rootTorusHom_apply] at h
   exact Pi.mulSingle_injective k (diagSp_injective h)
 
-theorem diagSp_apply (t : Fin n → Kˣ) : diagSp K n t = leviEmbedGL K n (TauCeti.diagGL t) := rfl
+theorem diagSp_apply (t : Fin n → Kˣ) : diagSp K n t = leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal t) := rfl
 
 theorem det_diag_units (κ : Kˣ) : (!![(κ : K), 0; 0, ((κ⁻¹ : Kˣ) : K)]).det = 1 := by
   simp [Matrix.det_fin_two]
@@ -517,5 +517,68 @@ theorem exists_conj_longRootSp2 (k l : Fin n) :
   · rw [map_conj_permSp_complSp, Equiv.swap_apply_left]
 
 end Perm
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+end
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
+variable {K : Type} [Field K] {N : ℕ}
+
+public theorem permSp_mul (π ρ : Equiv.Perm (Fin N)) :
+    permSp K (π * ρ) = permSp K π * permSp K ρ := by
+  apply mat_injective
+  rw [map_mul, mat_permSp, mat_permSp, mat_permSp]
+  ext a b
+  rw [spIncl_apply, Matrix.mul_apply, Finset.sum_eq_single (Sum.map ρ ρ b)]
+  · rw [spIncl_apply, spIncl_apply, ite_eq_left rfl, mul_one]
+    rcases b with j | j <;> rfl
+  · intro c _ hc
+    rw [spIncl_apply (σ := (ρ : Fin N → Fin N)) c b, ite_eq_right hc, mul_zero]
+  · simp
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
+variable {K : Type} [Field K] {N : ℕ}
+
+public theorem permSp_one : permSp K (1 : Equiv.Perm (Fin N)) = 1 := by
+  apply mat_injective
+  rw [mat_permSp, map_one]
+  ext a b
+  rw [spIncl_apply, Matrix.one_apply]
+  rcases b with j | j <;> rfl
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+namespace CFSG.StandardType
+
+public theorem ggSecFiveBPermSpK_equivStatedSp_diagonal {F : Type} [Field F] {n : ℕ}
+    (s : Fin n → Fˣ) :
+    CFSG.LieType.Universal.Symplectic.equivStatedSp n F
+        (TauCeti.GLSymplecticFin.diagonal s) =
+      CFSG.SeitzReduction.SymplecticPilot.diagSp F n s := by
+  apply CFSG.LieType.Universal.Symplectic.SpExtras.mat_injective
+  rw [CFSG.SeitzReduction.SymplecticPilot.mat_diagSp,
+    CFSG.LieType.Universal.Symplectic.SpExtras.mat_equiv_diagonal]
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Matrix
+variable {K : Type} [Field K] {N : ℕ}
+
+public theorem permSp_inv (π : Equiv.Perm (Fin N)) : permSp K π⁻¹ = (permSp K π)⁻¹ := by
+  rw [eq_inv_iff_mul_eq_one, ← permSp_mul, inv_mul_cancel, permSp_one]
 
 end CFSG.SeitzReduction.SymplecticPilot

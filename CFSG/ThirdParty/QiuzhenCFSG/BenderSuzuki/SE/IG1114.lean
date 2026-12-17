@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.CoprimeAction
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.theorem_8_14
 
 namespace CFSG
 end CFSG
@@ -288,36 +289,6 @@ public theorem ig1114_commutator_idempotent_of_coprime
       _ = ⁅A0, P⁆ := hAmap
   simpa [A0] using hAeq
 
-/-- A prime-order subgroup acting fixed-point-freely by conjugation makes the
-target subgroup nilpotent. -/
-public theorem ig1114_nilpotent_of_prime_fixedPointFree
-    {X : Type*} [Group X] [Finite X]
-    (K P : Subgroup X)
-    (hPnormK : P ≤ Subgroup.normalizer (K : Set X))
-    (hPprime : Nat.Prime (Nat.card P))
-    (hfix : subgroupCentralizerIn K P = ⊥) :
-    Group.IsNilpotent K := by
-  have hPne : P ≠ ⊥ := by
-    intro hPbot
-    exact hPprime.ne_one (by simp [hPbot])
-  obtain ⟨x, hxne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hPne
-  have hxneX : (x : X) ≠ 1 := by
-    intro hx
-    apply hxne
-    exact Subtype.ext hx
-  have hfixed : ∀ y : X, y ∈ P → y ≠ 1 →
-      Subgroup.centralizer ({y} : Set X) ⊓ K = ⊥ := by
-    intro y hyP hyne
-    have hyneP : (⟨y, hyP⟩ : P) ≠ 1 := by
-      intro h
-      exact hyne (congrArg Subtype.val h)
-    have hcent := theorem_3_7_elementCentralizer_eq_bot
-      K P hPprime hfix ⟨y, hyP⟩ hyneP
-    simpa [elementCentralizerIn, inf_comm] using hcent
-  exact
-    External.huppert_V_8_14_thompson_fixedPointFree_conjugation_nilpotent_subgroup
-      K P hPnormK ⟨x, x.property, hxneX⟩ hfixed
-
 /-- The subgroup-conjugation adapter for `[IG; 11.14(i)]`.
 
 For `A₀ = [R,P]` the coprime-action identity gives `[A₀,P] = A₀`.
@@ -362,7 +333,7 @@ public theorem ig1114_i_commutator_le_centralizer_of_fixedPointFree
   have hPnormK : P ≤ Subgroup.normalizer (K : Set X) :=
     le_sup_right.trans hRPnormK
   have hKnil : Group.IsNilpotent K :=
-    ig1114_nilpotent_of_prime_fixedPointFree K P hPnormK hPprime hfix
+    proposition102_nilpotent_of_prime_fixedPointFree K P hPnormK hPprime hfix
   have hSleRP : S ≤ R ⊔ P :=
     sup_le (hA0leR.trans le_sup_left) le_sup_right
   have hoddS : Odd (Nat.card S) :=
@@ -400,11 +371,11 @@ public theorem ig1114_i_commutator_le_centralizer_of_fixedPointFree
       _ = ((⊤ : Subgroup S) : Set S) := by rw [hsup]
       _ = Set.univ := by simp
   have hBcard : Nat.card BS = Nat.card P := by
-    simpa [BS] using natCard_subgroupOf_eq P S le_sup_right
+    simpa [BS] using rankThree_card_subgroupOf_eq P S le_sup_right
   have hBprime : Nat.Prime (Nat.card BS) := by simpa [hBcard] using hPprime
   have hcopASK : Nat.Coprime (Nat.card AS) (Nat.card K) := by
     rw [show Nat.card AS = Nat.card A0 by
-      simpa [AS] using natCard_subgroupOf_eq A0 S le_sup_left]
+      simpa [AS] using rankThree_card_subgroupOf_eq A0 S le_sup_left]
     exact Nat.Coprime.of_dvd_left (Subgroup.card_dvd_of_le hA0leR) hcopRK
   have hcopBSK : Nat.Coprime (Nat.card BS) (Nat.card K) := by
     rw [hBcard]

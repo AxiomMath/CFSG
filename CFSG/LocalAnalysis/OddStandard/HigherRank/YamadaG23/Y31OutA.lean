@@ -12,12 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {Q : Type} [Group Q] [Finite Q] (fr : Frame (MulAut Q))
 
-private lemma innerAut_normal (Q : Type) [Group Q] : (innerAut Q).Normal := by
-  change ((MulAut.conj : Q →* MulAut Q).range).Normal
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨q, rfl⟩ := MonoidHom.mem_range.mp hn
-  exact ⟨g q, by ext x; simp [mul_assoc]⟩
-
 theorem frame_outer_invol_conj (h : fr.Facts (innerAut Q)) (hOut : (innerAut Q).index = 2)
     {α : MulAut Q} (hα2 : α ^ 2 = 1) (hα : α ∉ innerAut Q) :
     ∃ i ∈ innerAut Q, i * α * i⁻¹ = fr.σ := by

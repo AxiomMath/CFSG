@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupA7
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsAutPSL2Involution
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -10,38 +14,6 @@ namespace CFSG.ComponentClassification.AutL2Facts
 
 open CFSG GorensteinWalter Subgroup Equiv
 open scoped commutatorElement
-
-theorem dihedral_center_le_commutator {n : ℕ} (hn : 4 ∣ n) :
-    center (DihedralGroup n) ≤ ⁅(⊤ : Subgroup (DihedralGroup n)), ⊤⁆ := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two ⟨2 * k, by ring⟩ (by omega), zpowers_le]
-  have h1 : ⁅(DihedralGroup.r 1 : DihedralGroup (4 * k)), (DihedralGroup.sr 0 : DihedralGroup
-      (4 * k))⁆ = DihedralGroup.r 2 := by
-    rw [commutatorElement_def, DihedralGroup.inv_r, DihedralGroup.inv_sr, DihedralGroup.r_mul_sr,
-      DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr]
-    congr 1
-    ring
-  have h2 : DihedralGroup.r (((4 * k / 2 : ℕ)) : ZMod (4 * k)) = DihedralGroup.r 2 ^ k := by
-    rw [DihedralGroup.r_pow, show 4 * k / 2 = 2 * k by omega, Nat.cast_mul, Nat.cast_ofNat]
-  rw [h2, ← h1]
-  exact pow_mem (commutator_mem_commutator (mem_top _) (mem_top _)) k
-
-theorem mem_commutator_of_dihedral {S : Type*} [Group S] {R : Subgroup S} {n : ℕ} (hn : 4 ∣ n)
-    (ρ : R ≃* DihedralGroup n) {c : S} (hc : c ∈ R) (hcZ : ∀ r ∈ R, c * r = r * c) :
-    c ∈ ⁅R, R⁆ := by
-  have hcen : ρ ⟨c, hc⟩ ∈ center (DihedralGroup n) := by
-    rw [mem_center_iff]
-    intro d
-    obtain ⟨d', rfl⟩ := ρ.surjective d
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (hcZ d' d'.2).symm
-  have hmap : Subgroup.map (R.subtype.comp ρ.symm.toMonoidHom)
-      ⁅(⊤ : Subgroup (DihedralGroup n)), ⊤⁆ ≤ ⁅R, R⁆ := by
-    rw [map_commutator]
-    apply commutator_mono <;> rintro _ ⟨x, -, rfl⟩ <;> exact (ρ.symm x).2
-  have := hmap ⟨_, dihedral_center_le_commutator hn hcen, rfl⟩
-  simpa using this
 
 theorem exists_dihedral_eight_a7 :
     ∃ H : Subgroup (alternatingGroup (Fin 7)), Nonempty (H ≃* DihedralGroup 4) := by
@@ -85,7 +57,7 @@ theorem sylow_two_dihedral_a7 {S : Type} [Group S] [Finite S] (e : S ≃* altern
   have hH'2 : IsPGroup 2 H' := IsPGroup.of_card (n := 3) (by rw [hH'card]; norm_num)
   have hidx : ¬ 2 ∣ H'.index := by
     have h1 := H'.card_mul_index
-    rw [hH'card, Nat.card_congr e.toEquiv, card_alternatingGroup_seven] at h1
+    rw [hH'card, Nat.card_congr e.toEquiv, card_alt7] at h1
     omega
   exact ⟨(Sylow.equiv R (hH'2.toSylow hidx)).trans ((MulEquiv.subgroupCongr
     (IsPGroup.toSylow_coe hH'2 hidx)).trans ((H.equivMapOfInjective _ e.symm.injective).symm.trans
@@ -112,7 +84,7 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem autEquiv_commute_of_fix {Y : Type} [Group Y] (e : Y ≃* PSL2 F) {τ : MulAut Y} {r : Y}
     (hr : τ r = r) : autEquiv e τ * incl F (e r) = incl F (e r) * autEquiv e τ := by
-  have h1 : τ * MulAut.conj r * τ⁻¹ = MulAut.conj r := by rw [mulAut_conj_conj, hr]
+  have h1 : τ * MulAut.conj r * τ⁻¹ = MulAut.conj r := by rw [Fischer.mul_conj_mul_inv, hr]
   have h2 : τ * MulAut.conj r = MulAut.conj r * τ := by
     calc τ * MulAut.conj r = τ * MulAut.conj r * τ⁻¹ * τ := by group
       _ = MulAut.conj r * τ := by rw [h1]
@@ -231,10 +203,10 @@ theorem cfFoote47CentralInvolution : Foote47.Foote47CentralInvolution := by
     rw [commutatorElement_def, map_inv, inv_inv]
     calc (MulAut.conj a)⁻¹ * τ * MulAut.conj a * τ⁻¹
         = (MulAut.conj a)⁻¹ * (τ * MulAut.conj a * τ⁻¹) := by group
-      _ = (MulAut.conj a)⁻¹ * MulAut.conj (τ a) := by rw [mulAut_conj_conj]
+      _ = (MulAut.conj a)⁻¹ * MulAut.conj (τ a) := by rw [Fischer.mul_conj_mul_inv]
       _ = MulAut.conj c := by rw [hτa', map_mul, ← mul_assoc, inv_mul_cancel, one_mul]
   rw [← hcomm]
-  exact commutator_mem_commutator (mem_sup_left (mem_map_of_mem _ (inv_mem haR)))
-    (mem_sup_right (mem_zpowers τ))
+  exact commutator_mem_commutator (Subgroup.mem_sup_left (mem_map_of_mem _ (inv_mem haR)))
+    (Subgroup.mem_sup_right (mem_zpowers τ))
 
 end CFSG.ComponentClassification.AutL2Facts

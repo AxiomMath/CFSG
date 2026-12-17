@@ -43,17 +43,6 @@ theorem isPGroup_inf_centralizer_of_normal_index {p : ℕ} {C : Subgroup Q} (E :
 
 variable [Finite Q]
 
-theorem glaPPrimeCore_eq_bot_of_simple {p : ℕ} (hp : p.Prime) {J : Type} [Group J] [Finite J]
-    [IsSimpleGroup J] (hpJ : p ∣ Nat.card J) : GLAPPrimeCore p J = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCore p J)) :=
-    CFSG.pPrimeCore_coprime_card (p := p) (G := J)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p J) with h | h
-  · exact h
-  · exfalso
-    rw [h, Subgroup.card_top] at hcop
-    exact hp.ne_one (hcop.eq_one_of_dvd hpJ)
-
 noncomputable def pQuotEquivSelf {p : ℕ} (L : Subgroup Q) (hcore : GLAPPrimeCore p ↥L = ⊥) :
     PQuot p L ≃* ↥L :=
   (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
@@ -62,14 +51,6 @@ noncomputable def pSimpleEquivSelf {p : ℕ} (L : Subgroup Q) (hcore : GLAPPrime
     (hZ : Subgroup.center ↥L = ⊥) : PSimple p L ≃* ↥L :=
   (pSimpleEquivCenterQuot L hcore).trans
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
-
-theorem center_eq_bot_of_simple_nonab {J : Type} [Group J] [IsSimpleGroup J]
-    (hnab : ∃ a b : J, a * b ≠ b * a) : Subgroup.center J = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
 
 theorem shapeRkAt_of_normal_pindex {p : ℕ} (hp : p.Prime)
     {Good Rk : ∀ (T : Type) [Group T], Prop} {t : Q}
@@ -86,7 +67,7 @@ theorem shapeRkAt_of_normal_pindex {p : ℕ} (hp : p.Prime)
   have hLn : ∀ g ∈ Subgroup.centralizer ({t} : Set Q), ∀ l ∈ L, g * l * g⁻¹ ∈ L := by
     rintro g hg _ ⟨e, he, rfl⟩
     exact ⟨⟨g, hg⟩ * e * ⟨g, hg⟩⁻¹, ‹E.Normal›.conj_mem e he ⟨g, hg⟩, rfl⟩
-  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_nonabelian hnab
   have hLq : CFSG.Open.IsQuasisimple ↥L := by
     refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).isSimpleGroup⟩
@@ -106,18 +87,6 @@ end Simple
 section Subtype
 
 variable {G : Type} [Group G]
-
-theorem map_centralizer_subtype' (P : Subgroup G) (x : ↥P) :
-    (Subgroup.centralizer ({x} : Set ↥P)).map P.subtype =
-      Subgroup.centralizer ({(x : G)} : Set G) ⊓ P := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨congrArg Subtype.val hz, z.2⟩
-  · rintro ⟨hy, hyP⟩
-    exact ⟨⟨y, hyP⟩, Subtype.ext hy, rfl⟩
 
 theorem shapeRkAt_of_subgroup_data {p : ℕ} (hp : p.Prime)
     {Good Rk : ∀ (T : Type) [Group T], Prop}
@@ -174,10 +143,10 @@ theorem shapeRkAt_of_subgroup_data {p : ℕ} (hp : p.Prime)
     exact Nat.eq_of_mul_eq_mul_left hpos (by rw [mul_comm (Nat.card ↥L) _, ← h1])
   have hZE : Subgroup.center ↥(E.map C'.subtype) = ⊥ := by
     have := hsE
-    exact center_eq_bot_of_simple_nonab hnabE
+    exact center_eq_bot_of_nonabelian hnabE
   have hcoreE : GLAPPrimeCore p ↥(E.map C'.subtype) = ⊥ := by
     have := hsE
-    exact glaPPrimeCore_eq_bot_of_simple hp hpE
+    exact MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpE
   refine shapeRkAt_of_normal_pindex hp E hsE hnabE hpE hq ?_ ?_
   · exact hGood ↥L _ ((pSimpleEquivSelf (E.map C'.subtype) hcoreE hZE).trans eE).symm hG
   · exact hRk ↥L _ ((pQuotEquivSelf (E.map C'.subtype) hcoreE).trans eE).symm hR

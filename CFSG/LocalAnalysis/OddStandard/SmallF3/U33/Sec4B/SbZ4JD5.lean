@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD3A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,25 +16,6 @@ variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y 
 
 @[expose] def ZJBound (t : H) : Prop :=
   ∀ P : Subgroup H, P ≤ centralizer ({t} : Set H) → IsPGroup 2 P → Nat.card P ≤ 128
-
-private theorem mem_zpowers_of_sq_eq_one {G : Type*} [Group G] {g x : G} (hg : g * g = 1)
-    (hx : x ∈ zpowers g) : x = 1 ∨ x = g := by
-  rw [Subgroup.mem_zpowers_iff] at hx
-  obtain ⟨k, rfl⟩ := hx
-  have hg2 : g ^ (2 : ℤ) = 1 := by
-    have h2 : (2 : ℤ) = ((2 : ℕ) : ℤ) := by norm_num
-    rw [h2, zpow_natCast, pow_two]
-    exact hg
-  rw [zpow_eq_zpow_emod k hg2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
-
-private theorem card_zpowers_of_sq_eq_one {G : Type*} [Group G] {g : G} (hg : g * g = 1)
-    (hg1 : g ≠ 1) : Nat.card (zpowers g) = 2 := by
-  rw [Nat.card_zpowers]
-  have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [pow_two])
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hg1
-  · exact h
 
 namespace ZJData
 
@@ -51,13 +35,6 @@ theorem card_Y : Nat.card Y = 16 := by
       exact ⟨⟨n, hn⟩, Subtype.ext hnu⟩
   calc Nat.card Y = Nat.card (Fin 16) := (Nat.card_eq_of_bijective f hf).symm
     _ = 16 := Nat.card_fin 16
-
-omit [Finite H] in
-private theorem tau_ne_one : τ ≠ 1 := by
-  intro hτ
-  apply h.tau_not_mem_Q
-  rw [hτ]
-  exact Subgroup.one_mem Q
 
 omit [Finite H] in
 private theorem zpowers_tau_le_normalizer_B : zpowers τ ≤ Subgroup.normalizer (B : Set H) := by
@@ -90,10 +67,10 @@ private theorem card_sup_B_zpowers_tau : Nat.card ↥(B ⊔ zpowers τ) = 32 := 
     intro x hx
     rw [Subgroup.mem_bot]
     obtain ⟨hxB, hxτ⟩ := Subgroup.mem_inf.mp hx
-    rcases mem_zpowers_of_sq_eq_one h.tau_sq hxτ with rfl | rfl
+    rcases mem_zpowers_involution h.tau_sq hxτ with rfl | rfl
     · rfl
     · exact absurd (h.B_le_Q hxB) h.tau_not_mem_Q
-  have hcardτ : Nat.card (zpowers τ) = 2 := card_zpowers_of_sq_eq_one h.tau_sq (tau_ne_one h)
+  have hcardτ : Nat.card (zpowers τ) = 2 := card_zpowers_of_sq h.tau_sq (tau_ne_one h)
   let φ : B × zpowers τ → ↥(B ⊔ zpowers τ) := fun p =>
     ⟨(p.1 : H) * (p.2 : H),
       mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
@@ -160,8 +137,8 @@ omit [Finite H] in
 private theorem eq_one_of_mem_sup_zpowers_of_mem_Mh {x : H}
     (hx : x ∈ zpowers l ⊔ zpowers t) (hxM : x ∈ Mh) : x = 1 := by
   obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_zpowers_iff h).mp hx
-  rcases mem_zpowers_of_sq_eq_one h.l_sq ha with rfl | rfl <;>
-    rcases mem_zpowers_of_sq_eq_one h.t_sq hb with rfl | rfl
+  rcases mem_zpowers_involution h.l_sq ha with rfl | rfl <;>
+    rcases mem_zpowers_involution h.t_sq hb with rfl | rfl
   · simp
   · exact absurd (by simpa using hxM) (t_not_mem_Mh h hMh)
   · exact absurd (by simpa using hxM) (l_not_mem_Mh h hMh)
@@ -173,9 +150,9 @@ private theorem inf_zpowers_l_t_eq_bot : zpowers l ⊓ zpowers t = ⊥ := by
   intro x hx
   rw [Subgroup.mem_bot]
   obtain ⟨hxl, hxt⟩ := Subgroup.mem_inf.mp hx
-  rcases mem_zpowers_of_sq_eq_one h.l_sq hxl with rfl | rfl
+  rcases mem_zpowers_involution h.l_sq hxl with rfl | rfl
   · rfl
-  · rcases mem_zpowers_of_sq_eq_one h.t_sq hxt with ht | ht
+  · rcases mem_zpowers_involution h.t_sq hxt with ht | ht
     · exact ht
     · exact absurd ht (l_ne_t h hMh)
 
@@ -233,8 +210,8 @@ theorem card_cent_Mh_t_le (hb : ZJBound t) :
   change Nat.card K ≤ 32
   have hKp : IsPGroup 2 K := (Mh_isPGroup h hMh).to_le inf_le_left
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card (p := 2) (G := ↥K)).mp hKp
-  have hcard_l : Nat.card (zpowers l) = 2 := card_zpowers_of_sq_eq_one h.l_sq (l_ne_one h hMh)
-  have hcard_t : Nat.card (zpowers t) = 2 := card_zpowers_of_sq_eq_one h.t_sq h.t_ne_one
+  have hcard_l : Nat.card (zpowers l) = 2 := card_zpowers_of_sq h.l_sq (l_ne_one h hMh)
+  have hcard_t : Nat.card (zpowers t) = 2 := card_zpowers_of_sq h.t_sq h.t_ne_one
   have hWnorm : W ≤ Subgroup.normalizer (K : Set H) := sup_zpowers_le_normalizer_K h hMh
   have hPcoe : (↑(W ⊔ K) : Set H) = (W : Set H) * (K : Set H) :=
     Subgroup.coe_mul_of_left_le_normalizer_right W K hWnorm

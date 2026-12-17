@@ -24,7 +24,7 @@ theorem a312For_m23
   have hM23 : IsSporadic .M23 ↥(⊤ : Subgroup ↥CFSG.Blueprint.NativeSporadic.M23) :=
     ⟨Subgroup.topEquiv⟩
   have hsolv : ∀ {a b : ℕ}, Nat.card (m23Ctx.Y j) = 2 ^ a * 3 ^ b → False := fun h =>
-    CFSG.Quasithin.A312S.not_isSolvable_sup hB
+    A312Ru.not_isSolvable_join hB
       (hY ▸ CFSG.Quasithin.A312S.isSolvable_of_card_pq Nat.prime_two Nat.prime_three
         (by norm_num) h)
   have hS : IsPGroup 2 m23Ctx.S := m23Ctx.S_isPGroup

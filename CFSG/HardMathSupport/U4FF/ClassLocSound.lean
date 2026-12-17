@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.U4FF.ClassLocCheck
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -263,13 +264,6 @@ theorem toMat_foldl_add {n : ℕ} (f : ℕ → MCols) (hf : ∀ r, (f r).size = 
     simp only [List.foldl_cons, List.map_cons, List.sum_cons]
     rw [h2, toMat_add _ _ _ _ hacc (hf r), add_assoc]
 
-theorem list_range_map_sum {α : Type*} [AddCommMonoid α] (g : ℕ → α) (m : ℕ) :
-    ((List.range m).map g).sum = ∑ r ∈ Finset.range m, g r := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [List.range_succ, List.map_append, List.sum_append, ih,
-      Finset.sum_range_succ]; simp
-
 theorem elemMasks_size (fs : List FK) (i j : Fin 4) : (elemMasks fs i j).size = ambDim fs :=
   (toMat_foldl_add (fun _r => tabD fs i j _r) (fun _r => tab_size _) (List.range (fs.length + 1))
     (MCols.zero (ambDim fs)) (size_zero _)).1
@@ -279,7 +273,7 @@ theorem toMat_elemMasks (fs : List FK) (i j : Fin 4) :
       ∑ r ∈ Finset.range (fs.length + 1), ambDF fs i j r := by
   have h := (toMat_foldl_add (fun r => tabD fs i j r) (fun r => tab_size _)
     (List.range (fs.length + 1)) (MCols.zero (ambDim fs)) (size_zero _)).2
-  rw [toMat_zero, zero_add, list_range_map_sum] at h
+  rw [toMat_zero, zero_add, sum_map_range] at h
   have e : ∀ r, (tabD fs i j r).toMat (ambDim fs) (ambDim fs) = ambDF fs i j r :=
     fun r => toMat_tab _
   simp only [e] at h

@@ -22,7 +22,7 @@ theorem idSzL2W_of_moufang (hM : Str83Moufang) (hO : Str83Orders) (hK : Str83Ker
     have := CFSG.SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup ha
     exact e.isSimpleGroup
   have hsimp2 : IsSimpleGroup (oTwoQuot ↥L2) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot (by omega) hm
+    Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot (by omega) hm
   have hN1 : HasNormalCopy (Subconst (L1 ⊔ bigB L1 L2 S) (L2 ⊔ bigB L1 L2 S)) ↥(Sz a) := by
     obtain ⟨N, hN, ⟨f⟩⟩ := f112_exists_normal_iso_oTwoQuot_left hF hsimp1
     exact ⟨N, hN, ⟨f.trans e⟩⟩

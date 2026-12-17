@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -42,9 +43,9 @@ theorem isPGroup_closure_pair_of_mem_normalizer {V : Subgroup G} (hV : IsElemAbe
     (hdN : d ∈ normalizer (conjSubgroup V b : Set G)) :
     IsPGroup 2 (Subgroup.closure ({d, e} : Set G)) := by
   have hAp : IsPGroup 2 (conjSubgroup V a) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup' hV a)
+    G92.isPGroup_two_of_elem (Quasithin.conjSubgroup_isElemAbelian hV a)
   have hBp : IsPGroup 2 (conjSubgroup V b) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup' hV b)
+    G92.isPGroup_two_of_elem (Quasithin.conjSubgroup_isElemAbelian hV b)
   have hdp : IsPGroup 2 (Subgroup.zpowers d) := hAp.to_le (Subgroup.zpowers_le.mpr hd)
   have hnorm : Subgroup.zpowers d ≤ normalizer (conjSubgroup V b : Set G) :=
     Subgroup.zpowers_le.mpr hdN
@@ -68,7 +69,7 @@ theorem commutator_conj_mem_nVSub {V : Subgroup G} (hV : IsElemAbelian 2 V) (hTI
   have hy' : y ∈ bSub (conjSubgroup V a) (a⁻¹ * b) := by
     rw [bSub, hconj]
     exact hy
-  have h := commutator_mem_nVSub (isElemAbelian_conjSubgroup' hV a) (isTI_conj hTI a) hv hy'
+  have h := commutator_mem_nVSub (Quasithin.conjSubgroup_isElemAbelian hV a) (isTI_conj hTI a) hv hy'
   rwa [nVSub, hconj] at h
 
 theorem commutator_conj_mem_bSub {V : Subgroup G} (hV : IsElemAbelian 2 V) (hTI : IsTI V)
@@ -81,7 +82,7 @@ theorem commutator_conj_mem_bSub {V : Subgroup G} (hV : IsElemAbelian 2 V) (hTI 
   have hu' : u ∈ nVSub (conjSubgroup V a) (a⁻¹ * b) := by
     rw [nVSub, hconj]
     exact hu
-  have h := commutator_mem_bSub (isElemAbelian_conjSubgroup' hV a) (isTI_conj hTI a) hw' hu'
+  have h := commutator_mem_bSub (Quasithin.conjSubgroup_isElemAbelian hV a) (isTI_conj hTI a) hw' hu'
   rwa [bSub, hconj] at h
 
 theorem odd_orderOf_mul_of_conj {V : Subgroup G} (hV : IsElemAbelian 2 V) (hTI : IsTI V)
@@ -102,7 +103,7 @@ theorem odd_orderOf_mul_of_conj {V : Subgroup G} (hV : IsElemAbelian 2 V) (hTI :
   have hyN' : y ∉ bSub (conjSubgroup V a) (a⁻¹ * b) := by
     rw [bSub, hconj]
     exact hyN
-  exact odd_orderOf_mul (isElemAbelian_conjSubgroup' hV a) (isTI_conj hTI a) hN' hv hvN'
+  exact odd_orderOf_mul (Quasithin.conjSubgroup_isElemAbelian hV a) (isTI_conj hTI a) hN' hv hvN'
     (by rwa [hconj]) hyN'
 
 theorem seven_three_A {V H E U U' : Subgroup G}
@@ -211,7 +212,7 @@ theorem seven_two_iSub_isElemAbelian {V H E : Subgroup G}
     have hyO : y ∈ pCoreOf 2 H := (Subgroup.mem_inf.mp hy).2
     by_cases heq : conjSubgroup V a = conjSubgroup V b
     · rw [← heq] at hyU
-      exact CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (isElemAbelian_conjSubgroup' hV a) hxU hyU
+      exact CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (Quasithin.conjSubgroup_isElemAbelian hV a) hxU hyU
     · by_cases hcomm : ∀ u ∈ conjSubgroup V a, ∀ v ∈ conjSubgroup V b, u * v = v * u
       · exact hcomm x hxU y hyU
       · have hxO2 : x ∈ pCoreOf 2 (conjSubgroup V a ⊔ conjSubgroup V b) :=
@@ -250,7 +251,7 @@ theorem seven_two_iSub_isElemAbelian {V H E : Subgroup G}
         rw [mem_omegaSet] at hUmem
         obtain ⟨a, hUa, -, -⟩ := hUmem
         rw [hUa] at hxU
-        exact CFSG.CGT.Timmesfeld75.elemAbelian_mul_self (isElemAbelian_conjSubgroup' hV a)
+        exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian (Quasithin.conjSubgroup_isElemAbelian hV a)
           (Subgroup.mem_inf.mp hxU).1)
       (by rw [mul_one])
       (fun x y hx hy ihx ihy => by

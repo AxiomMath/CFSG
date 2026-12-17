@@ -221,7 +221,7 @@ theorem Hgrp_x0_mul (z : Amb n) : Hgrp n (x0 n * z) = Hgrp n z := by
   constructor
   · rintro ⟨hgF, hg⟩
     refine ⟨hgF, ?_⟩
-    have hc : g * x0 n = x0 n * g := x0_central n hgF
+    have hc : g * x0 n = x0 n * g := CFSG.GH74.GLS.C3.Layer2.Model.x0_central_aux n hgF
     have h1 : x0 n * (g * z) = x0 n * (z * g) := by
       calc x0 n * (g * z) = g * (x0 n * z) := by rw [← mul_assoc, ← hc, mul_assoc]
         _ = (x0 n * z) * g := hg
@@ -229,7 +229,7 @@ theorem Hgrp_x0_mul (z : Amb n) : Hgrp n (x0 n * z) = Hgrp n z := by
     exact mul_left_cancel h1
   · rintro ⟨hgF, hg⟩
     refine ⟨hgF, ?_⟩
-    have hc : g * x0 n = x0 n * g := x0_central n hgF
+    have hc : g * x0 n = x0 n * g := CFSG.GH74.GLS.C3.Layer2.Model.x0_central_aux n hgF
     calc g * (x0 n * z) = (g * x0 n) * z := by rw [mul_assoc]
       _ = x0 n * (g * z) := by rw [hc, mul_assoc]
       _ = x0 n * (z * g) := by rw [hg]
@@ -322,7 +322,7 @@ theorem exists_mulEquiv_W_Cv
     rw [← isSylowOf_map_subtype_iff Cv, Subgroup.subgroupOf_map_subtype, Subgroup.map_top,
       Subgroup.range_subtype, inf_eq_left.2 hSCv]
     exact h.sylowS.of_le hSCv le_top
-  obtain ⟨P, hP⟩ := PartB6.exists_sylow_eq_of_isSylowOf_top hSyl
+  obtain ⟨P, hP⟩ := GroupTheory.isSylowOf_top_exists hSyl
   have hv1 : v' ≠ 1 := fun h1 => v_ne_one h (congrArg Subtype.val h1)
   have hEn : E'.Normal :=
     ⟨fun e he g => hnorm (g : G) (mem_centralizer_singleton_iff.1 g.2) (e : G) he⟩

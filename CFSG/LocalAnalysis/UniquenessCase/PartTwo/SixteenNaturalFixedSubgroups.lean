@@ -89,7 +89,7 @@ theorem s168e3_false_of_natural_fixNc
   have hp : p.Prime := (D.sig_prime p hpσ).1
   have hp2 : p ≠ 2 := (D.sig_prime p hpσ).2
   have hR' := s16g_realizes_top c.conc hs Γ hR
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hZ : ∀ h ∈ lBar V₀ V hV L, ∀ z ∈ fixV (lBar V₀ V hV L), h z = z :=
     fun h hh z hz => (mem_fixV.1 hz) h hh
   have hle : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV :=

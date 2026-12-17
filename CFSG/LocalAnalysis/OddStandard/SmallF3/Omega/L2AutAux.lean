@@ -4,6 +4,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearRingEquiv
 import CFSG.Walter.PSL2Facts.FieldAut
 import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,12 +43,6 @@ theorem l2aut_reduce {M : Type*} [Group M] {F : Type u} [Field F] [Finite F] (e 
   rw [hcard] at h5 h8
   exact H (ringChar F) n hodd n.pos h5 h8 (e.trans (psl2RingEquiv φ))
 
-theorem l2aut_pow_apply_eq {H : Type*} [Group H] (α : MulAut H) {x : H} (hx : α x = x) (k : ℕ) :
-    (α ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, hx, ih]
-
 theorem l2aut_gf_odd_eq_one
     {p f : ℕ} [Fact p.Prime] (hp : Odd p) (hf : 0 < f) (h5 : 5 ≤ p ^ f)
     (h8 : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) {α : MulAut PSL(2, GaloisField p f)}
@@ -81,10 +76,10 @@ theorem l2aut_gf_odd_eq_one
     subst hy
     exact congrArg Subtype.val (mul_comm' (⟨y, huS⟩ : S) ⟨x, hx⟩)
   obtain ⟨-, hrf, ⟨eqv⟩⟩ := psl2_mulAut_of_centralizes_sylow_two hp hf h5 h8 hr hr2
-    (α ^ (orderOf α / r)) hβ S fun x hx => l2aut_pow_apply_eq α (hfix x (hSc x hx)) _
+    (α ^ (orderOf α / r)) hβ S fun x hx => szh2_pow_apply_eq α (hfix x (hSc x hx)) _
   have hle : Subgroup.centralizer ({u} : Set PSL(2, GaloisField p f)) ≤
       (α ^ (orderOf α / r)).toMonoidHom.eqLocus (MonoidHom.id _) :=
-    fun x hx => l2aut_pow_apply_eq α (hfix x hx) _
+    fun x hx => szh2_pow_apply_eq α (hfix x hx) _
   have hcard1 := Subgroup.card_le_of_le hle
   rw [Nat.card_congr eqv.toEquiv] at hcard1
   have hfr : 0 < f / r := Nat.div_pos (Nat.le_of_dvd hf hrf) hr.pos

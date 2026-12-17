@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -33,7 +34,7 @@ theorem a312For_of_rank2_levi_gen {S : Type} [Group S] [Finite S] (hq : CFSG.IsQ
         (Subgroup.inclusion_injective _))
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 (B ⊔ U) le_sup_right hne hns
   have hN' : perfectCore (B ⊔ U) = perfectCore (P j) := by
-    rw [← dInf_eq_perfectCore, ← dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   have hnb : perfectCore (P j) ≠ ⊥ := fun h =>
     hns ((isSolvable_iff_perfectCore_eq_bot _).mpr (hN'.trans h))
   rcases hLevi j with h | ⟨K, _, _, _, n, hn, hn2, g, hg, hker⟩

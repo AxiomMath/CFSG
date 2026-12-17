@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.GMS.BabyCover
 public import CFSG.Monster.GMS.Facts.TableIV
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,8 +33,8 @@ theorem IsBabyCover.babyInv_zero_of_isTwoACls [Finite G] {a : G}
 
 private theorem orderOf_mul_dvd_two {H : Type*} [Group H] {r s : H} (hr : orderOf r = 2)
     (hs : orderOf s = 2) (hrs : r * s = s * r) : orderOf (r * s) ∣ 2 := by
-  have hr' : r * r = 1 := mul_self_eq_one_of_orderOf hr
-  have hs' : s * s = 1 := mul_self_eq_one_of_orderOf hs
+  have hr' : r * r = 1 := mul_self_of_orderOf_eq_two hr
+  have hs' : s * s = 1 := mul_self_of_orderOf_eq_two hs
   apply orderOf_dvd_of_pow_eq_one
   rw [pow_two]
   calc r * s * (r * s) = r * r * (s * s) := by

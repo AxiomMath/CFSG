@@ -1,8 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlC0Sift
-public import CFSG.Sporadic.Co2Smith.GlC0MarkCheck
 public import CFSG.Sporadic.Co2Smith.Valid
+import Certificates.Kernel.Co2Smith.Mark
 
 public section
 
@@ -35,19 +35,13 @@ theorem val_one_rows : (1 : K).val.val = rowsMatrix 22 (idRows 22) := by
   rw [rowsMatrix_idRows]
   rfl
 
-theorem comm_iff_rows {u v : K} {R S : Array ℕ} (hu : u.val.val = rowsMatrix 22 R)
-    (hv : v.val.val = rowsMatrix 22 S) (hR : Native.validM R = true)
-    (hS : Native.validM S = true) : u * v = v * u ↔ Native.commRows R S = true := by
-  rw [eq_iff_rows (val_mul_rows hu hv) (val_mul_rows hv hu) (validM_mulRows hR hS)
-    (validM_mulRows hS hR), Native.commRows, beq_iff_eq]
-
 theorem validM_glZ : Native.validM Native.glZ = true :=
   validM_glR (by decide)
 
 theorem glMark_parts :
     Native.glMkLetOK = true ∧ Native.glMkROK = true ∧ Native.glMkOrbOK = true ∧
       Native.glMkC0OK = true ∧ Native.glMkGenOK = true := by
-  have h := glMark_check
+  have h := CertificateChecks.KernelCo2Smith.mark_ok
   simp only [Native.glMarkOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -147,7 +141,7 @@ theorem reflK_conj {i : ℕ} (hi : i < 36) : rconjK i * z0 * (rconjK i)⁻¹ = r
     (rconjK_val hi)) (glMkR_spec.1 i hi).1.symm)
 
 theorem reflK_comm_z0_iff {i : ℕ} (hi : i < 36) : reflK i * z0 = z0 * reflK i ↔ i < 16 := by
-  rw [comm_iff_rows (reflK_val hi) z0_val' (validM_glMkR hi) validM_glZ]
+  rw [commute_iff_commRows (reflK_val hi) z0_val' (validM_glMkR hi) validM_glZ]
   exact (glMkR_spec.1 i hi).2
 
 theorem tK_comm_z0 {j : ℕ} (hj : j < 15) : tK j * z0 = z0 * tK j := by

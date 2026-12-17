@@ -122,7 +122,7 @@ theorem l34_stepK (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
     norm_num
   have hEA : IsElemAbelian 3 (Eb ⊔ zpowers xb) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hEbe
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hxb3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxb3)
       (le_centralizer_iff.mpr (zpowers_le.mpr (mem_centralizer_iff.mpr fun e he => hxbc e he)))
   have h3 := l34fin_le_pRank_of_le_map (primeComplementCore_coprime 3) hEA hcard
     (sup_le (hEbJ.trans hbar)

@@ -70,14 +70,6 @@ theorem isSpTwoFactor_of_wBlock {X : Type} [Group X] (hW : IsWBlock X) (hz : cen
   Or.inr (Or.inl ⟨hW, hz, hn⟩)
 
 
-theorem pCore_two_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : CFSG.pCore 2 H = ⊥) : CFSG.pCore 2 G = ⊥ := by
-  have hmap := CFSG.pCore_map_iso (G := G) (G' := H) 2 e
-  rw [h] at hmap
-  rw [Subgroup.map_eq_bot_iff] at hmap
-  rw [(MonoidHom.ker_eq_bot_iff e.toMonoidHom).mpr e.injective] at hmap
-  exact le_bot_iff.mp hmap
-
 theorem pCore_two_gl_zmod_two_eq_bot (n : ℕ) :
     CFSG.pCore 2 (GL (Fin n) (ZMod 2)) = ⊥ :=
   CFSG.LargeExtraspecial.DW.D73.eq_bot_of_normal_of_isPGroup n _
@@ -85,17 +77,7 @@ theorem pCore_two_gl_zmod_two_eq_bot (n : ℕ) :
 
 theorem pCore_two_slt_eq_bot (n : ℕ) :
     CFSG.pCore 2 (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ :=
-  pCore_two_eq_bot_of_mulEquiv (CFSG.Quasithin.FLc.slEquivGLt n) (pCore_two_gl_zmod_two_eq_bot n)
-
-theorem borelSubgroup_eq_unipotent_of_card_two {r : ℕ} {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) :
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.borelSubgroup r K =
-      CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.unipotent r K := by
-  refine (Subgroup.eq_of_le_of_card_ge
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.unipotent_le_borelSubgroup ?_).symm
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_borelSubgroup,
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_unipotent, hK]
-  simp
+  CGT.PushingUpLit.CGT6.pCore_eq_bot_of_equiv (CFSG.Quasithin.FLc.slEquivGLt n) (pCore_two_gl_zmod_two_eq_bot n)
 
 theorem normalizer_sylow_statedSp_eq_self {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) (_hm : 1 ≤ m) (T : Sylow 2 (StatedSp m K)) :
@@ -173,7 +155,7 @@ theorem statedSp_isSpTwoFactor {m : ℕ} {K : Type} [Field K] [Finite K] [CharP 
       normalizer_sylow_statedSp_eq_self hK (by norm_num) T, ?_⟩
     obtain ⟨e₃⟩ :=
       CFSG.HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_one_mulEquiv_perm_three
-    exact pCore_two_eq_bot_of_mulEquiv
+    exact CGT.PushingUpLit.CGT6.pCore_eq_bot_of_equiv
       ((CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.statedSpCongr
         (CFSG.LargeExtraspecial.A2Mod.ringEquivZModTwo K hK) 1).trans e₃)
       CFSG.AGLEmbedding.pCore_perm_three_eq_bot
@@ -183,7 +165,7 @@ theorem statedSp_isSpTwoFactor {m : ℕ} {K : Type} [Field K] [Finite K] [CharP 
       (CFSG.Quasithin.B5FinSp.theta
         (CFSG.LargeExtraspecial.A2Mod.ringEquivZModTwo K hK).symm).symm
     refine ⟨isSpTwoFactor_of_perm_six htheta, ?_⟩
-    exact pCore_two_eq_bot_of_mulEquiv htheta CFSG.AGLEmbedding.pCore_perm_six_eq_bot
+    exact CGT.PushingUpLit.CGT6.pCore_eq_bot_of_equiv htheta CFSG.AGLEmbedding.pCore_perm_six_eq_bot
   ·
     have hm : 1 ≤ m + 3 := by omega
     have hZ : Subgroup.center (StatedSp (m + 3) K) = ⊥ :=
@@ -294,14 +276,14 @@ noncomputable def piSubgroupEquiv {ι : Type} {G : ι → Type} [∀ i, Group (G
 theorem pCore_spFlagResEmb_range_eq_bot [Finite K] [CharP K 2] {t : ℕ}
     (hK : Nat.card K = 2) :
     CFSG.pCore 2 ↥(spFlagResEmb (r := r) (K := K) t).range = ⊥ :=
-  pCore_two_eq_bot_of_mulEquiv
+  CGT.PushingUpLit.CGT6.pCore_eq_bot_of_equiv
     (MonoidHom.ofInjective (f := spFlagResEmb (r := r) (K := K) t)
       (spFlagResEmb_injective t)).symm (statedSp_isSpTwoFactor hK).2
 
 theorem pCore_spFlagCutEmb_range_eq_bot [Finite K] [CharP K 2] {a b : ℕ} (hb : b ≤ r)
     (hK : Nat.card K = 2) :
     CFSG.pCore 2 ↥(spFlagCutEmb (K := K) a b hb).range = ⊥ := by
-  refine pCore_two_eq_bot_of_mulEquiv ?_ (slt_isSpTwoFactor (b - a)).2
+  refine CGT.PushingUpLit.CGT6.pCore_eq_bot_of_equiv ?_ (slt_isSpTwoFactor (b - a)).2
   exact (MonoidHom.ofInjective (f := spFlagCutEmb (K := K) a b hb)
     (spFlagCutEmb_injective a b hb)).symm.trans
     ((CFSG.GH74.Exceptional.glEquivZModTwoOfCardTwo hK (b - a)).trans

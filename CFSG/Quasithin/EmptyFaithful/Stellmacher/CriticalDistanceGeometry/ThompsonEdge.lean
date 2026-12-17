@@ -13,34 +13,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 open CosetGeom
 
-omit [Finite G] in
-private theorem isElemAbelian_map_conj {A : Subgroup G} (g : G) (hA : CFSG.Open.IsElemAbelian 2 A) :
-    CFSG.Open.IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.Open.IsElemAbelian.map hA _
-
-omit [Finite G] in
-private theorem card_map_conj (g : G) (A : Subgroup G) :
-    Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-  (Nat.card_congr
-    (A.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).toEquiv).symm
-
-omit [Finite G] in
-private theorem isMaxElemAbelian_map_conj {P A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (P : Set G)) (hA : IsMaxElemAbelian P A) :
-    IsMaxElemAbelian P (A.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hAP, hAe, hmax⟩ := hA
-  have hg' : g⁻¹ ∈ Subgroup.normalizer (P : Set G) := inv_mem hg
-  refine ⟨?_, isElemAbelian_map_conj g hAe, fun B hBP hBe => ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg a).mp (hAP ha)
-  · have hB' : B.map (MulAut.conj g⁻¹).toMonoidHom ≤ P := by
-      rintro _ ⟨b, hb, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hg' b).mp (hBP hb)
-    have h1 := hmax _ hB' (isElemAbelian_map_conj g⁻¹ hBe)
-    rw [card_map_conj] at h1
-    rw [card_map_conj]
-    exact h1
-
 theorem thompsonJ_eq_of_le_of_le {P P' : Subgroup G} (_hP : IsPGroup 2 P) (hPP' : P' ≤ P)
     (hJ : thompsonJ P ≤ P') : thompsonJ P' = thompsonJ P := by
   apply le_antisymm
@@ -55,23 +27,6 @@ theorem thompsonJ_eq_of_le_of_le {P P' : Subgroup G} (_hP : IsPGroup 2 P) (hPP' 
     exact le_iSup₂_of_le A
       ⟨(le_iSup₂_of_le A hA le_rfl).trans hJ, hA.2.1,
         fun B hB hBe => hA.2.2 B (hB.trans hPP') hBe⟩ le_rfl
-
-omit [Finite G] in
-theorem thompsonJ_mem_normalizer {P : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (P : Set G)) :
-    g ∈ Subgroup.normalizer ((thompsonJ P : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (P : Set G), ∀ x ∈ thompsonJ P, g * x * g⁻¹ ∈ thompsonJ P := by
-    intro g hg x hx
-    have hle : thompsonJ P ≤ (thompsonJ P).comap (MulAut.conj g).toMonoidHom := by
-      refine iSup_le fun A => iSup_le fun hA => ?_
-      rw [← Subgroup.map_le_iff_le_comap]
-      exact le_iSup₂_of_le _ (isMaxElemAbelian_map_conj hg hA) le_rfl
-    exact hle hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hh
-  simpa [mul_assoc] using this
 
 theorem thompsonJ_ne_bot {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
     thompsonJ P ≠ ⊥ := by
@@ -124,11 +79,11 @@ theorem not_thompsonJ_le_of_normalized (hA : F53Amalgam H M S) {δ ν : Geo H M}
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (stab ν)
   have hJeq := thompsonJ_eq_of_le_of_le hQ hN hJN
   have hνN : stab ν ≤ Subgroup.normalizer ((thompsonJ (Qv ν) : Subgroup G) : Set G) :=
-    fun g hg => thompsonJ_mem_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab ν) hg)
+    fun g hg => H13.mem_normalizer_thompsonJ_of_mem_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab ν) hg)
   have hδN : stab δ ≤ Subgroup.normalizer ((thompsonJ (Qv ν) : Subgroup G) : Set G) := by
     intro g hg
     rw [← hJeq]
-    exact thompsonJ_mem_normalizer (hNδ hg)
+    exact H13.mem_normalizer_thompsonJ_of_mem_normalizer (hNδ hg)
   have hJle : thompsonJ (Qv ν) ≤ stab δ ⊓ stab ν := by
     have hQle : Qv ν ≤ stab δ ⊓ stab ν := by
       refine le_inf ?_ (CFSG.LieType.BorelTits.pCoreOf_le 2 (stab ν))

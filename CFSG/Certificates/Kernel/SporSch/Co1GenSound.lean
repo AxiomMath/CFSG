@@ -6,6 +6,12 @@ public import Certificates.Data.Kernel.SporSch.Co1Elem
 public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
 import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_6
 
 public section
 
@@ -59,18 +65,6 @@ namespace GenL
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.M24 CFSG.KS.Mathieu
 
-private theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem orRec (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = (c || e) := by
-  cases c <;> rfl
-
-private theorem foldr_range_add (f : Nat → Nat → Nat) (a b s : Nat) :
-    (List.range (a + b)).foldr f s =
-      (List.range a).foldr f ((List.range b).foldr (fun l s => f (a + l) s) s) := by
-  rw [List.range_add, List.foldr_append, List.foldr_map]
-
 private theorem foldN_rec_eq (f : Nat → Nat → Nat) (h : Nat) : ∀ x : Nat,
     Nat.rec (motive := fun _ => Nat → Nat) (fun s => s)
       (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih) h x
@@ -88,8 +82,8 @@ private theorem foldN_rec_eq (f : Nat → Nat → Nat) (h : Nat) : ∀ x : Nat,
               h) :=
       rfl
     have e : (h + 1) * 64 = h * 64 + 64 := by omega
-    rw [hs, MatL.strictN_eq, ih, MatL.foldBlk_eq, MatL.shiftLeft_six h, e,
-      foldr_range_add f (h * 64) 64 x]
+    rw [hs, QMdlK.strictN_q, ih, LyK.foldBlk_eqL, shiftLeft_six h, e,
+      PK.foldr_range_add f (h * 64) 64 x]
 
 private theorem foldN_eq' (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldN n f s = (List.range n).foldr f s := by
@@ -99,63 +93,20 @@ private theorem foldN_eq' (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
   have e : n / 64 * 64 + n % 64 = n := by omega
   have e6 : Nat.shiftRight n (nat_lit 6) = n / 64 := Nat.shiftRight_eq_div_pow n 6
   have e63 : Nat.land n (nat_lit 63) = n % 64 := Nat.and_two_pow_sub_one_eq_mod n 6
-  rw [MatL.foldBlk_eq, MatL.shiftLeft_six, e63, e6,
-    ← foldr_range_add f (n / 64 * 64) (n % 64) s, e]
-
-private theorem foldr_range_succ (h : Nat → Nat → Nat) (k s : Nat) :
-    (List.range (k + 1)).foldr h s =
-      h 0 ((List.range k).foldr (fun x y => h (Nat.succ x) y) s) := by
-  rw [List.range_succ_eq_map, List.foldr_cons, List.foldr_map]
-
-private theorem foldr_rev_eq_foldl (g : Nat → Nat → Nat) (n : Nat) : ∀ s : Nat,
-    (List.range n).foldr (fun i s => g (n - 1 - i) s) s
-      = (List.range n).foldl (fun s i => g i s) s := by
-  induction n with
-  | zero => intro s; rfl
-  | succ n ih =>
-    intro s
-    have hf : (fun (x : Nat) (y : Nat) => g (n + 1 - 1 - Nat.succ x) y)
-        = (fun (x : Nat) (y : Nat) => g (n - 1 - x) y) := by
-      funext x y
-      congr 1
-      omega
-    rw [foldr_range_succ, hf, List.range_succ, List.foldl_append, List.foldl_cons,
-      List.foldl_nil, ih s, Nat.sub_zero, Nat.add_sub_cancel]
+  rw [LyK.foldBlk_eqL, shiftLeft_six, e63, e6,
+    ← PK.foldr_range_add f (n / 64 * 64) (n % 64) s, e]
 
 private theorem foldUp_eq (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldUp n f s = (List.range n).foldl (fun s i => f i s) s :=
   (foldN_eq' n (fun i s => f (Nat.sub (Nat.sub n (nat_lit 1)) i) s) s).trans
-    (foldr_rev_eq_foldl f n s)
-
-private theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change nget l i = _
-      rw [ih]
-      simp
-
-private theorem allLtN_iff (K : Nat) (l : List Nat) : allLtN K l = true ↔ ∀ x ∈ l, x < K := by
-  induction l with
-  | nil => simp [allLtN]
-  | cons x l ih =>
-    have e : allLtN K (x :: l) = (Nat.blt x K && allLtN K l) := MatL.bAnd_eq _ _
-    simp [e, ih, Nat.blt_eq]
-
-private theorem ptK_lt (T : Nat → Nat) (k : Nat) : ptK T k < 2 ^ 24 := by
-  have e : ptK T k = recK T k &&& 16777215 := rfl
-  rw [e]
-  exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+    (PK.foldr_rev_eq_foldl f n s)
 
 private theorem ptK_lt' (T : Nat → Nat) (k : Nat) : ptK T k < 16777216 := ptK_lt T k
 
 private theorem canonK_eq (q v : Nat) : canonK q v = canon q v := by
   have ex : Nat.xor v q = v ^^^ q := rfl
   unfold canonK canon
-  rw [MatL.strictN_eq, MatL.nIf_eq, ex, Nat.min_def]
+  rw [QMdlK.strictN_q, nIf_eq, ex, Nat.min_def]
   by_cases h : v ≤ v ^^^ q
   · rw [ite_eq_left (by simpa using h), ite_eq_left h]
   · rw [ite_eq_right (by simpa using h), ite_eq_right h]
@@ -165,7 +116,7 @@ private theorem unpack_powK (X : Nat) : ∀ e, unpack 24 24 (powK X e) = pow (un
   | e + 1 => by
     change unpack 24 24 (strictN (powK X e) (fun Y => mulK Y X)) =
       mul (pow (unpack 24 24 X) e) (unpack 24 24 X)
-    rw [MatL.strictN_eq, MatL.unpack_mulK, unpack_powK X e]
+    rw [QMdlK.strictN_q, MatL.unpack_mulK, unpack_powK X e]
 
 private theorem fixQK_spec {M : Nat → Nat} {qs bs : List Nat} {i : Nat} : ∀ {gens : List Nat},
     fixQK M gens qs bs i = true → ∀ j ∈ gens, actK (M j) (qs.getD i 0) = qs.getD i 0 ∧
@@ -178,11 +129,11 @@ private theorem fixQK_spec {M : Nat → Nat} {qs bs : List Nat} {i : Nat} : ∀ 
         (allN i (fun l => strictB (nget qs l) (fun q => strictB (nget bs l) (fun b =>
           strictB (actK (M j) b) (fun w => bAnd(Nat.beq (actK (M j) q) q,
             bIf(Nat.beq w b, true, Nat.beq w (Nat.xor b q))))))) && fixQK M gs qs bs i)) := by
-      rw [← MatL.bAnd_eq, ← MatL.bAnd_eq]
+      rw [← KC.C690.gcBA, ← KC.C690.gcBA]
       rfl
     rw [e] at h
-    simp only [Bool.and_eq_true, MatL.allN_iff, MatL.strictB_eq, MatL.bAnd_eq, orRec,
-      Bool.or_eq_true, Nat.beq_eq, nget_eq] at h
+    simp only [Bool.and_eq_true, MatL.allN_iff, KC.C690.gcSB, KC.C690.gcBA, KC.B3M.mmBOr,
+      Bool.or_eq_true, Nat.beq_eq, PK.nget_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     intro j' hj'
     rcases List.mem_cons.1 hj' with rfl | hj'
@@ -199,21 +150,10 @@ private def innerQ (cols : Array Rows) (q i v : Nat) (s : St) (g : Nat) : St :=
 private def outerQ (cols : Array Rows) (q : Nat) (gens : List Nat) (s : St) (i : Nat) : St :=
   if h : i < s.2.size then gens.foldl (innerQ cols q i s.2[i].1) (s.1, s.2) else (s.1, s.2)
 
-private theorem ite_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
-private theorem dite_yield {β : Type} (c : Prop) [Decidable c] (a : c → β) (b : ¬c → β) :
-    (if h : c then (pure (ForInStep.yield (a h)) : Id (ForInStep β))
-      else pure (ForInStep.yield (b h))) =
-      pure (ForInStep.yield (if h : c then a h else b h)) := by
-  split <;> rfl
-
 private theorem bfsP_eq (cols : Array Rows) (q : Nat) (gens : List Nat) (root bound : Nat) :
     bfsP cols q gens root bound = ((List.range bound).foldl (outerQ cols q gens)
       ((Std.HashSet.emptyWithCapacity 200000).insert root, #[(root, 0, 0)])).2 := by
-  simp only [bfsP, Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_yield,
+  simp only [bfsP, Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, pure_bind, dite_yield]
   have hsz : [:bound].size = bound := by simp [Std.Legacy.Range.size]
   rw [hsz, ← List.range_eq_range']
@@ -251,7 +191,7 @@ private theorem lvlQ_cons (M T E : Nat → Nat) (q G h v g p c : Nat) (gs : List
               lvlGensQ M T E q G h v gs (Nat.succ p) (Nat.succ c), failC),
             lvlGensQ M T E q G h v gs (Nat.succ p) c),
           failC))), failC) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq,
+  simp only [QMdlK.strictN_q, nIf_eq, KC.C690.gcBA, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq,
     Bool.and_eq_true, Nat.add_eq, Nat.mul_eq, Nat.succ_eq_add_one]
 
 private theorem lvlQ_cons_ok {M T E : Nat → Nat} {q G h v g p c r : Nat} {gs : List Nat}
@@ -304,10 +244,10 @@ private theorem levelSlQ_iff (M : Nat → Nat) (q : Nat) (gens : List Nat) (n : 
       (List.range len).foldl (fun c d => gstepQ M q gens n T E (lenN gens) (lo + d) c) c₀ = c₁ := by
   have e : levelSlQ M q gens n T E lo len c₀ c₁ = Nat.beq (foldUp len (fun d c =>
       strictN (Nat.add lo d) (fun h => gstepQ M q gens n T E (lenN gens) h c)) c₀) c₁ := by
-    rw [levelSlQ, MatL.strictB_eq]
+    rw [levelSlQ, KC.C690.gcSB]
     rfl
   rw [e, Nat.beq_eq, foldUp_eq]
-  simp only [MatL.strictN_eq, Nat.add_eq]
+  simp only [QMdlK.strictN_q, Nat.add_eq]
 
 section Level
 
@@ -317,7 +257,7 @@ private theorem gstepQ_eq (h c : Nat) : gstepQ M q gens n T E G h c =
     if c < failC then (if h < n then (if h < c then
       (if canonK q (ptK T h) = ptK T h then lvlGensQ M T E q G h (ptK T h) gens 0 c else failC)
       else failC) else c) else failC := by
-  simp only [gstepQ, MatL.nIf_eq, Nat.blt_eq, Nat.beq_eq, MatL.strictN_eq]
+  simp only [gstepQ, nIf_eq, Nat.blt_eq, Nat.beq_eq, QMdlK.strictN_q]
 
 private theorem gstepQ_ok {h c : Nat} (hr : gstepQ M q gens n T E G h c < failC) : c < failC ∧
     ((h < n ∧ h < c ∧ canonK q (ptK T h) = ptK T h ∧
@@ -562,40 +502,13 @@ private theorem perm_pos {S T : Nat → Nat} {n NS L : Nat} (hNL : n ≤ NS * L)
   rw [permSl, MatL.allN_iff] at H0
   have H := H0 (k % L) (Nat.mod_lt k hL)
   have e : Nat.add (k / L * L) (k % L) = k := Nat.div_add_mod' k L
-  simp only [MatL.strictB_eq, e] at H
-  simp only [MatL.bAnd_eq] at H
-  simp only [bIf_eq] at H
+  simp only [KC.C690.gcSB, e] at H
+  simp only [KC.C690.gcBA] at H
+  simp only [ON.bIfE] at H
   simp only [Nat.blt_eq, Nat.beq_eq, hk, ↓reduceIte, Bool.and_eq_true, Nat.succ_eq_add_one] at H
   obtain ⟨h1, h2, h3, h4, h5⟩ := H
   refine ⟨h1, h2, h3, h4, fun hk1 => ?_⟩
   simpa [hk1] using h5
-
-private theorem perm_dist {S T : Nat → Nat} {n : Nat}
-    (hP : ∀ k < n, msK S k < n ∧ invK S k < n ∧ invK S (msK S k) = k ∧ msK S (invK S k) = k ∧
-      (k + 1 < n → ptK T (msK S k) < ptK T (msK S (k + 1)))) :
-    ∀ a < n, ∀ b < n, ptK T a = ptK T b → a = b := by
-  have hinc : ∀ j, j < n → ∀ i, i < j → ptK T (msK S i) < ptK T (msK S j) := by
-    intro j
-    induction j with
-    | zero => intro _ i hi; omega
-    | succ j ih =>
-      intro hj i hij
-      have h5 := (hP j (by omega)).2.2.2.2 hj
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hij) with h | h
-      · exact Nat.lt_trans (ih (by omega) i h) h5
-      · subst h
-        exact h5
-  intro a ha b hb hab
-  obtain ⟨-, hra, -, hma, -⟩ := hP a ha
-  obtain ⟨-, hrb, -, hmb, -⟩ := hP b hb
-  rcases Nat.lt_trichotomy (invK S a) (invK S b) with h | h | h
-  · have := hinc _ hrb _ h
-    rw [hma, hmb] at this
-    omega
-  · rw [← hma, ← hmb, h]
-  · have := hinc _ hra _ h
-    rw [hma, hmb] at this
-    omega
 
 private theorem strictSorted_of : ∀ l : List Nat, l.Pairwise (· < ·) → strictSorted l = true
   | [], _ => rfl
@@ -605,15 +518,6 @@ private theorem strictSorted_of : ∀ l : List Nat, l.Pairwise (· < ·) → str
     rw [List.pairwise_cons] at h
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨h.1 b (List.mem_cons_self ..), strictSorted_of (b :: r) h.2⟩
-
-private theorem mergeSort_lt {l : List Nat} (hl : l.Nodup) :
-    (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· < ·) := by
-  have h1 := List.pairwise_mergeSort (le := fun a b : Nat => decide (a ≤ b))
-    (by intro a b c h1 h2; simp only [decide_eq_true_eq] at *; omega)
-    (by intro a b; simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l
-  have h2 : (l.mergeSort fun a b => decide (a ≤ b)).Nodup :=
-    (List.mergeSort_perm l _).nodup_iff.2 hl
-  exact (h1.and h2).imp fun ⟨h3, h4⟩ => Nat.lt_of_le_of_ne (by simpa using h3) h4
 
 private theorem qtree_of_rel {M : Nat → Nat} {q : Nat} {gens : List Nat} {n : Nat}
     {T : Nat → Nat} {cols : Array Rows} {root : Nat} {s : St}
@@ -650,7 +554,7 @@ private theorem qtree_of_rel {M : Nat → Nat} {q : Nat} {gens : List Nat} {n : 
       rw [hget _ (by omega)]
       simp [entT, ptK_lt', hc, hp, hg, hcols _ hg, ← hpt, -Array.getD_eq_getD_getElem?]
   · rw [hmap]
-    exact strictSorted_of _ (mergeSort_lt hnd)
+    exact strictSorted_of _ (TowerLib.mergeSort_lt hnd)
 
 private theorem level_okQ {M : Nat → Nat} {q : Nat} {gens : List Nat} {cols : Array Rows}
     {root n : Nat} {T E S C : Nat → Nat} {NS L : Nat}
@@ -731,8 +635,8 @@ theorem gen_sound {M : Nat → Nat} {qs bs ns : List Nat} {gs : List (List Nat)}
   have hhd' : (∀ x ∈ gs.getD i [], x < 93) ∧ ptK T 0 = bs.getD i 0 := by
     have e : levelHd 93 (gs.getD i []) (bs.getD i 0) T =
         (CFSG.KS.Mathieu.allLtN 93 (gs.getD i []) && Nat.beq (ptK T 0) (bs.getD i 0)) :=
-      CFSG.KS.SporSch.M24.MatL.bAnd_eq _ _
-    rw [e, Bool.and_eq_true, GenL.allLtN_iff, Nat.beq_eq] at hhd
+      KC.C690.gcBA _ _
+    rw [e, Bool.and_eq_true, TowerLib.allLtN_iff, Nat.beq_eq] at hhd
     exact hhd
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨⟨hb, hq⟩, ?_⟩, ?_⟩

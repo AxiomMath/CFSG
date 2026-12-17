@@ -169,7 +169,7 @@ theorem s17_45_case_two
   have hc2 : (conjSetOf D.M L).ncard = 2 := ncard_eq_two_of_p42 hL hxM hXsup' hne
   have hn1 : 1 ≤ n := by
     rcases hshape with h | h
-    · have := s13_two_le_of_isL2 h
+    · have := UC22.two_le_of_isL2 h
       omega
     · have := (s13_odd_three_le_of_isSz h).2
       omega

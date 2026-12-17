@@ -29,10 +29,6 @@ theorem exists_points (c : Sit16 Ω K K' W z u e g)
     exists_points_sigma c h h9 h13
   exact ⟨pt, hinj, hD, h0, hconj, hprod, hspan, fun x i => ⟨σ x i, hperm x i⟩⟩
 
-theorem natCard_eq (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω)
-    (h9 : Perp9 Ω) (h13 : zGroup Ω ≠ eGroup Ω K) : Nat.card G = 161280 :=
-  natCard_eq_of_frame c h h9 h13
-
 end Sit16
 
 end CFSG.ClassicalInvolution.Q3.Sec13

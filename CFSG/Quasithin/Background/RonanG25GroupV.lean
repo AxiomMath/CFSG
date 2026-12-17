@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.RonanG25GroupDefs
 public import CFSG.Quasithin.Background.RonanG25Chains
 public import CFSG.Quasithin.Background.RonanG25Transport
 public import CFSG.Quasithin.Background.RonanG25Central
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -76,7 +78,7 @@ theorem exists_l1_torus (St : L3Setting n V V₁ L T H) {c : GaloisField 2 n} (h
 
 theorem l1Rep (St : L3Setting n V V₁ L T H) : L1Rep (rho St.D) :=
   { stab := fun x =>
-      St.theta_mem_Pt_of_normalizer ⟨(x : G), lOne_le_L x.2⟩ (lOne_le_normalizer x.2)
+      St.theta_mem_Pt_of_normalizer ⟨(x : G), lOne_le_L x.2⟩ (H13.VolI.G248.Setting.lOne_le_N x.2)
     blk := fun M hM => by
       obtain ⟨a, ha, haθ⟩ := St.exists_l1_blk M hM
       exact ⟨⟨(a : G), ha⟩, haθ⟩
@@ -118,7 +120,7 @@ theorem chain_V_group (St : L3Setting n V V₁ L T H) {ord : Bool} :
       equiv := fun x y y' h => by
         have hxL : (x : G) ∈ L := lOne_le_L x.2
         have h2 : conjAct V ⟨(x : G), St.D.hnorm hxL⟩ y = y' :=
-          Subtype.ext (by rw [conjAct_coe_apply]; exact h)
+          Subtype.ext (by rw [AutOn.coe_conjAct_apply]; exact h)
         have h1 : St.D.ψ y' = natAct3 (St.D.θ ⟨(x : G), hxL⟩) (St.D.ψ y) := by
           rw [← h2]
           exact St.D.equiv ⟨(x : G), hxL⟩ y
@@ -161,7 +163,7 @@ theorem chain_V_S₂_group (St : L3Setting n V V₁ L T H) {g h : G} (hsub : Sub
     intro y hy
     have hyU : y ∈ conjClosure V H :=
       (inf_le_left.trans inf_le_left : gS₂ V H g h ≤ conjClosure V H) hy
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem St.isPGroup_U hyU
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one St.isPGroup_U hyU
     exact ⟨k, by rw [hk]; exact V.one_mem⟩
   exact exists_chain_central hsub.V_le_S₂ hA hB hnorm hcen h2
 

@@ -20,7 +20,7 @@ theorem mListEq_sound {As Bs : List (M3 ℕ)} (h : mListEq As Bs = true) : As = 
     | nil => exact absurd h (by simp [mListEq])
     | cons B Bs =>
       simp only [mListEq, Bool.and_eq_true] at h
-      rw [FK.mEq_sound h.1, ih h.2]
+      rw [F4T.mEq_eq h.1, ih h.2]
 
 namespace FK
 
@@ -57,8 +57,8 @@ theorem genOkLN_sound (q : ℕ) (lines : List (M3 ℕ)) (G : M3 ℕ) (h : K.genO
   refine ⟨?_, ?_, toL K d M, List.mem_map_of_mem hM,
     dec K d (K.cGuess (K.mMul G M) (K.mMul M G)), ?_⟩
   · rw [← toL_mDet hK, hdet, dec_one hK]
-  · rw [← toL_mPowTr hK, ← toL_mMul hK, mEq_sound hu, toL_mOne hK]
-  · have e := congrArg (toL K d) (mEq_sound hc)
+  · rw [← toL_mPowTr hK, ← toL_mMul hK, F4T.mEq_eq hu, toL_mOne hK]
+  · have e := congrArg (toL K d) (F4T.mEq_eq hc)
     rw [toL_mMul hK, toL_mSmul hK, toL_mMul hK] at e
     exact e
 

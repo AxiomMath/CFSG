@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenAb
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenRed
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -98,15 +100,6 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-theorem normalizer_mem_of_conj {K : Subgroup G} {y : G}
-    (h1 : ∀ z ∈ K, y * z * y⁻¹ ∈ K) (h2 : ∀ z ∈ K, y⁻¹ * z * y ∈ K) :
-    y ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h1 z, fun hz => ?_⟩
-  have := h2 _ hz
-  simpa [mul_assoc] using this
-
 theorem pow_eq_one_of_abelian_minimal [Finite G] {Y P : Subgroup G} (hY : ⁅Y, Y⁆ = Y) {p : ℕ}
     (hp : p.Prime) (hP : IsPGroup p P) (hcomm : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a)
     (hYP : Y ≤ Subgroup.normalizer (P : Set G))
@@ -142,7 +135,7 @@ theorem pow_eq_one_of_abelian_minimal [Finite G] {Y P : Subgroup G} (hY : ⁅Y, 
   have hYE : Y ≤ Subgroup.normalizer (E : Set G) := by
     intro y hy
     have hyP := hYP hy
-    refine normalizer_mem_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
     · exact ⟨(Subgroup.mem_normalizer_iff.mp hyP z).mp hz.1, by rw [conj_pow, hz.2]; group⟩
     · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hyP) z).mp hz.1
       exact ⟨by simpa using this, by
@@ -150,7 +143,7 @@ theorem pow_eq_one_of_abelian_minimal [Finite G] {Y P : Subgroup G} (hY : ⁅Y, 
   have hYPp : Y ≤ Subgroup.normalizer (Pp : Set G) := by
     intro y hy
     have hyP := hYP hy
-    refine normalizer_mem_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
     · obtain ⟨x, hx, rfl⟩ := hz
       exact ⟨y * x * y⁻¹, (Subgroup.mem_normalizer_iff.mp hyP x).mp hx, by rw [conj_pow]⟩
     · obtain ⟨x, hx, rfl⟩ := hz
@@ -182,7 +175,7 @@ theorem pow_eq_one_of_abelian_minimal [Finite G] {Y P : Subgroup G} (hY : ⁅Y, 
     exact hx₀p (by rw [this, one_pow])
   refine hne (le_centralizer_of_stable hY (N := E) (X := P) ?_ hEC ?_)
   · intro x hx
-    refine normalizer_mem_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
     · have : x * z * x⁻¹ = z := by rw [hcomm x hx z hz.1, mul_inv_cancel_right]
       rw [this]; exact hz
     · have : x⁻¹ * z * x = z := by
@@ -249,7 +242,7 @@ theorem false_of_abelian_minimal [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Y P : S
   have hd := stable_of_index_prime hperf hcomm hHP hp hHc hYP hYH
   refine hne (le_centralizer_of_stable hperf (N := H) (X := P) ?_ hHC hd)
   intro x hx
-  refine normalizer_mem_of_conj (fun z hz => ?_) (fun z hz => ?_)
+  refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
   · have : x * z * x⁻¹ = z := by rw [hcomm x hx z (hHP hz), mul_inv_cancel_right]
     rw [this]; exact hz
   · have : x⁻¹ * z * x = z := by

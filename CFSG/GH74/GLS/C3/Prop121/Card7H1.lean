@@ -73,23 +73,9 @@ theorem card_subtype_eq_countP {M N : Type*} (e : M → N) (he : Function.Inject
       exact ⟨⟨m, hP⟩, Subtype.ext hm⟩
   rw [h5, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hnd']
 
-theorem HL_len_true :
-    decide (HL.length = 1152) = true :=
-  Certificates.certificate5080.1
+theorem HL_length : HL.length = 1152 := of_decide_eq_true CertificateChecks.Batch5080.HL_len_true_0
 
-theorem HL_length : HL.length = 1152 := of_decide_eq_true HL_len_true
-
-theorem HL_nodup_true : decide HL.Nodup = true :=
-  Certificates.certificate5080.2.1
-
-theorem HL_nodup : HL.Nodup := of_decide_eq_true HL_nodup_true
-
-theorem HL_hp_true :
-    (HL.all fun σ => decide (Hp σ)) = true :=
-  Certificates.certificate5080.2.2
-
-theorem HL_hp (σ : P11) (h : σ ∈ HL) : Hp σ :=
-  of_decide_eq_true (List.all_eq_true.1 HL_hp_true σ h)
+theorem HL_nodup : HL.Nodup := of_decide_eq_true CertificateChecks.Batch5080.HL_nodup_true_1
 
 theorem HL_complete (h : H11) : ev h ∈ HL := by
   classical
@@ -101,7 +87,7 @@ theorem HL_complete (h : H11) : ev h ∈ HL := by
   have hsub : HL.toFinset ⊆ Finset.univ.image ev := by
     intro σ hσ
     rw [List.mem_toFinset] at hσ
-    exact Finset.mem_image.2 ⟨mkH σ (HL_hp σ hσ), Finset.mem_univ _, rfl⟩
+    exact Finset.mem_image.2 ⟨mkH σ (CertificateChecks.Batch5080.hp_of_mem_HL σ hσ), Finset.mem_univ _, rfl⟩
   have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hT, hU])
   have : ev h ∈ Finset.univ.image ev := Finset.mem_image_of_mem _ (Finset.mem_univ h)
   rw [← heq] at this
@@ -113,7 +99,7 @@ theorem card_H_subtype
   refine card_subtype_eq_countP ev ev_injective HL HL_nodup P Q (fun h _ => HL_complete h)
     (fun h hh => (hPQ h).1 hh) ?_
   intro n hn hQ
-  exact ⟨mkH n (HL_hp n hn), rfl, (hPQ _).2 (by rw [ev_mkH]; exact hQ)⟩
+  exact ⟨mkH n (CertificateChecks.Batch5080.hp_of_mem_HL n hn), rfl, (hPQ _).2 (by rw [ev_mkH]; exact hQ)⟩
 
 theorem ev_comm_iff (a b : H11) : a * b = b * a ↔ ev a * ev b = ev b * ev a := by
   constructor

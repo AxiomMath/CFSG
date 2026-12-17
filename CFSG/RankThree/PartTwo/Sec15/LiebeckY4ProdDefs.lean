@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofPGL
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
 public import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofDefs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_noncomm_of_fac {X : Type*} [Group X] (h : FacA5 X ∨ FacA6 X) :
   · obtain ⟨e⟩ := h5
     obtain ⟨a, b, hab⟩ := Sec15.Y4Core.alternatingGroup_five_nonabelian
     exact ⟨e.symm a, e.symm b, fun hc => hab (by simpa using congrArg e hc)⟩
-  · obtain ⟨a, b, hab⟩ := Sec15.Y4Core.alternatingGroup_six_nonabelian
+  · obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (φ.symm a)
     obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective (φ.symm b)
     refine ⟨x, y, fun hc => hab ?_⟩
@@ -172,7 +173,7 @@ theorem isInvQ_img148 {Q : Subgroup G} (hQ : Q ∈ collectionIn (scriptQZero A (
   have h3 : ¬ 3 ∣ Nat.card Q := (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hpi
   refine ⟨⟨img148_mono (le_deltaZero hQ0 hQM), img148_le_normalizer hAQ,
     Item148PtRes.not_three_dvd_card_img148 h3⟩, ?_⟩
-  rw [← HJRes2.img148_commutator_eq (hQM.trans le_sup_left) le_sup_right, ← hQ0.2]
+  rw [← Item148PtRes.img148_commutator (hQM.trans le_sup_left) le_sup_right, ← hQ0.2]
 
 theorem gen_img148 :
     img148 A M (deltaZero A (lB A) M) ≤

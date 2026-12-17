@@ -137,11 +137,11 @@ theorem cbS_level {n w nh nl : Nat} {H L : Nat → Nat} {h : Nat → Equiv.Perm 
     unfold tmaskK
     rw [Orb.foldUp_eq]
     refine congrArg (fun f => List.foldl f 0 (List.range c)) (funext fun M => funext fun k => ?_)
-    rw [Orb.strictN_eq, Orb.nIf_eq, Orb.hasBit_eq]
+    rw [QMdlK.strictN_q, KC.SlpM.chk_nIf, PK.hasBit_eq]
     change (if M.testBit _ = true then M ||| 1 <<< n else M ||| 1 <<< _) = _
     rw [Nat.one_shiftLeft, Nat.one_shiftLeft]
   have hm : (tmaskK n w (mask w) (L t)).testBit n = false := by
-    rw [← Orb.hasBit_eq]
+    rw [← PK.hasBit_eq]
     cases hb : hasBit (tmaskK n w (mask w) (L t)) n
     · rfl
     · rw [hb] at hmask
@@ -202,10 +202,10 @@ theorem towerProdK_sound {n w nh nl : Nat} {H L : Nat → Nat} {h : Nat → Equi
   have hat : ∀ t < nl, tstAt w (mask w) nh nl L t = tst w (mask w) (L t) := by
     intro t ht
     unfold tstAt
-    rw [Orb.nIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact ht)]
+    rw [KC.SlpM.chk_nIf, ite_eq_left (by rw [Nat.blt_eq]; exact ht)]
   have hatn : tstAt w (mask w) nh nl L nl = nh := by
     unfold tstAt
-    rw [Orb.nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)]
+    rw [KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.blt_eq]; omega)]
   have key : ∀ d t, t + d = nl → ∏ u ∈ Finset.Ico t nl, tcnt w (mask w) (L u) ≤
       Nat.card ↥(Subgroup.closure (h '' {l | tstAt w (mask w) nh nl L t ≤ l ∧ l < nh})) := by
     intro d

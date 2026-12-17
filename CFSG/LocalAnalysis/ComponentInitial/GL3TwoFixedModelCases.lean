@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLSemi
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleForms
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -91,9 +93,6 @@ end Normal
 
 section GL3Two
 
-theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
 @[expose] def unipotentThree : GL (Fin 3) (ZMod 2) :=
   ⟨!![1, 1, 0; 0, 1, 1; 0, 0, 1], !![1, 1, 1; 0, 1, 1; 0, 0, 1], by decide, by decide⟩
 
@@ -112,51 +111,9 @@ section LinearTwo
 
 variable {K : Type*} [Field K] [CharP K 2]
 
-theorem sq_eq_trace_smul_add_one (g : SpecialLinearGroup (Fin 2) K) :
-    (g : Matrix (Fin 2) (Fin 2) K) * g =
-      ((g : Matrix (Fin 2) (Fin 2) K) 0 0 + (g : Matrix (Fin 2) (Fin 2) K) 1 1) • g + 1 := by
-  have hdet := g.2
-  rw [Matrix.det_fin_two] at hdet
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply,
-      smul_eq_mul, Matrix.one_apply, Fin.isValue, Fin.zero_eta, Fin.mk_one] <;>
-    simp <;> first | ring1 | linear_combination (-1 : K) * hdet - h2
-
-theorem sq_eq_one_of_sq_eq_smul_add_one {A : Matrix (Fin 2) (Fin 2) K} {t : K}
-    (hsq : A * A = t • A + 1) (h4 : A * A * (A * A) = 1) : A * A = 1 := by
-  have htt : t + t = 0 := CharTwo.add_self_eq_zero t
-  have hexp : A * A * (A * A) = t ^ 2 • (A * A) + 1 := by
-    calc A * A * (A * A) = (t • A + 1) * (t • A + 1) := by rw [hsq]
-      _ = t ^ 2 • (A * A) + (t + t) • A + 1 := by
-          simp only [add_mul, mul_add, smul_mul_smul_comm, one_mul, mul_one]
-          module
-      _ = t ^ 2 • (A * A) + 1 := by rw [htt, zero_smul, add_zero]
-  have hz : t ^ 2 • (A * A) = 0 := add_eq_right.1 (hexp.symm.trans h4)
-  have hAA : A * A ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h4
-    exact zero_ne_one h4
-  have ht0 : t = 0 := by
-    rcases smul_eq_zero.1 hz with h | h
-    · exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h
-    · exact absurd h hAA
-  rw [hsq, ht0, zero_smul, zero_add]
-
-theorem sl_two_sq_eq_one_of_pow_four (g : SpecialLinearGroup (Fin 2) K) (hg : g ^ 4 = 1) :
-    g ^ 2 = 1 := by
-  have hg' : g * g * (g * g) = 1 := by
-    rw [← hg]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have h4 : (g : Matrix (Fin 2) (Fin 2) K) * g * (g * g) = 1 := congrArg Subtype.val hg'
-  have h2 := sq_eq_one_of_sq_eq_smul_add_one (sq_eq_trace_smul_add_one g) h4
-  rw [pow_two]
-  exact Subtype.ext h2
-
 theorem sq_eq_one_of_pow_four_eq_one (x : projectiveSL 2 K) (hx : x ^ 4 = 1) : x ^ 2 = 1 := by
   set e := LinearCover.projectiveSLTwoEquivSL K
-  have h := sl_two_sq_eq_one_of_pow_four (e x) (by rw [← map_pow, hx, map_one])
+  have h := sl2_sq_eq_one_of_pow_four (e x) (by rw [← map_pow, hx, map_one])
   have := congrArg e.symm h
   rwa [map_pow, MulEquiv.symm_apply_apply, map_one] at this
 
@@ -168,12 +125,6 @@ theorem le_three_of_two_pow_dvd {m : ℕ} (h : 2 ^ m ∣ 168) : m ≤ 3 := by
   by_contra hm
   have h16 : 2 ^ 4 ∣ 168 := (Nat.pow_dvd_pow 2 (by omega)).trans h
   norm_num at h16
-
-theorem three_le_choose_two {n : ℕ} (hn : 3 ≤ n) : 3 ≤ n * (n - 1) / 2 := by
-  have h6 : 6 ≤ n * (n - 1) :=
-    calc 6 = 3 * 2 := by norm_num
-      _ ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
-  omega
 
 theorem eq_three_of_choose_two_le {n : ℕ} (hn : 3 ≤ n) (h : n * (n - 1) / 2 ≤ 3) : n = 3 := by
   by_contra h3
@@ -198,10 +149,6 @@ end Arith
 section Transport
 
 variable {M : Type*} [Group M]
-
-theorem mem_map_conj_inv {g x : M} {T : Subgroup M} :
-    x ∈ T.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ T := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
 
 theorem conj_transport {I : Subgroup M} [hI : I.Normal] {α β g : M} (hαβ : α = g * β * g⁻¹)
     {T : Subgroup M} (hT : T ≤ I ⊓ centralizer {α})
@@ -326,7 +273,7 @@ theorem field_case [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     rw [← card_projUnitriangular n, ← hcardP]
     exact Subgroup.card_subgroup_dvd_card _
   rw [hk] at hdvd
-  obtain ⟨h1, h3⟩ := eq_of_pow_pow_dvd he (three_le_choose_two hn) hdvd
+  obtain ⟨h1, h3⟩ := eq_of_pow_pow_dvd he (tri_ge_three hn) hdvd
   exact ⟨eq_three_of_choose_two_le hn h3.le, by omega⟩
 
 theorem graph_field_case {e : ℕ} (h : UnitaryFieldData 2 e K) (hn : 3 ≤ n) {σ : K ≃+* K}
@@ -368,7 +315,7 @@ theorem graph_field_case {e : ℕ} (h : UnitaryFieldData 2 e K) (hn : 3 ≤ n) {
     have heq := eq_of_le_of_normal hle hNF hTn (ne_bot_of_isSimpleGroup T)
     have hdvd := pow_dvd_card_unitaryPSU h (n := n) (by omega)
     rw [← hcardN, ← heq, hcard] at hdvd
-    obtain ⟨h1, h3⟩ := eq_of_pow_pow_dvd h.one_le (three_le_choose_two hn) hdvd
+    obtain ⟨h1, h3⟩ := eq_of_pow_pow_dvd h.one_le (tri_ge_three hn) hdvd
     exact hq ⟨eq_three_of_choose_two_le hn h3.le, h1⟩
 
 theorem symplectic_case {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 3 ≤ n)

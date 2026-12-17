@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupFacts
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -91,7 +92,7 @@ theorem isL2Over17_of_thin (hO : LieOrderFormulasInput) (hThin : ThinList13)
   have : IsSimpleGroup (Bar2 L) := hsimple
   have : Finite (Bar2 L) := inferInstance
   have hcenter : Subgroup.center (Bar2 L) = ⊥ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21k_center_eq_bot hC.memL.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hC.memL.2.2
   obtain ⟨e⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21k_barInf_equiv_of_center_bot hC.memL.2.2 hcenter
   obtain ⟨hr, hr2, t, n, f, hadm, -, hm⟩ := hC.lie
@@ -118,7 +119,7 @@ theorem isL2Over17_of_thin (hO : LieOrderFormulasInput) (hThin : ThinList13)
         exact hK (Bar2 L) t n r f pL hr2 (by tauto) hadm hm' hp17
       obtain ⟨rfl, rfl⟩ := htn
       have hpeq : r ^ f = pL := by
-        have h := CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hr hr2 hpL hpL2 hm' hmL
+        have h := ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hr hr2 hpL hpL2 hm' hmL
         rwa [pow_one] at h
       have hf0 : f ≠ 0 := by
         rintro rfl
@@ -232,7 +233,7 @@ theorem pRank_three_eq_one_of_thin_of_dvd {L : Subgroup G} (hthin : F08.Thin8 L)
     have hx3 : ((x : ↥L) : G) ^ 3 = 1 := by rw [← hxG]; exact pow_orderOf_eq_one _
     refine CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (H := L)
       (E := Subgroup.zpowers ((x : ↥L) : G)) (k := 1) (Subgroup.zpowers_le.mpr x.2) ?_ ?_
-    · exact isElemAbelian_zpowers hx3
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
     · rw [Nat.card_zpowers, hxG, pow_one]
   omega
 
@@ -240,7 +241,7 @@ theorem not_isL2Over17_five_of_isL2Over17 {X : Type} [Group X] [Finite X] {r : �
     (hr : IsL2Over17 X r) (h5 : 5 < r) : ¬ IsL2Over17 X 5 := by
   rintro ⟨q, g, hq, hq2, hq5, hg, hm5⟩
   obtain ⟨p, f, hp, hp2, hp5, hf, hmr⟩ := hr
-  have h := CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hp hp2 hq hq2 hmr hm5
+  have h := ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hq hq2 hmr hm5
   have hr5 : r = 5 := by rw [hp5, h, ← hq5]
   omega
 

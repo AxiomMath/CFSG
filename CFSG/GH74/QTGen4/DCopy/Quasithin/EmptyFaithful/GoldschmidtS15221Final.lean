@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Final
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.GoldschmidtS15221Hstar
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152He12E
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152U21
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -61,11 +62,11 @@ theorem input15221Three_of_F4 (h5 : StageLemma15205_F4) (h159 : StageLemma1519)
     exact h2
   have hSylD : IsSylowTwoOf (sOf152 T Mc M B₀ ⊓ conjClosure (oTwoUpper H) Mc)
       (conjClosure (oTwoUpper H) Mc) := by
-    refine isSylowTwoOf_inf_of_le_normalizer hSylP le_sup_left (sup_le Subgroup.le_normalizer ?_)
+    refine A4.isSylowTwoOf_inf_normal hSylP le_sup_left (sup_le Subgroup.le_normalizer ?_)
     exact (S_le_T152.trans hTMc).trans (le_normalizer_conjClosure _ _)
   have hTD : T ≤ Subgroup.normalizer
       ((sOf152 T Mc M B₀ ⊓ conjClosure (oTwoUpper H) Mc : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf_of (hTS hg) (hTKc hg)
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTS hg) (hTKc hg)
 
   obtain ⟨Y₀, hY₀K, hY₀eq, hY₀n, hY₀3, hY₀ne, d, hdD, hd⟩ :=
     exists_Y0_eq (K := conjClosure (oTwoUpper H) Mc)

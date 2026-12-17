@@ -59,10 +59,10 @@ theorem octH_eq_reeTorusPart {K : Type} [Field K] [Finite K] [CharP K F4.prime] 
         obtain ⟨μ, hμ⟩ :=
           CFSG.LieType.Simplicity.exists_apply_single_eq_smul_of_mem_H
             (τ := F4.tag) hh y
-        rw [hμ, Finsupp.smul_apply, Finsupp.single_eq_of_ne]
+        rw [hμ, smul_apply, Finsupp.single_eq_of_ne]
         · simp
         · intro hEq
-          exact CFSG.Blueprint.Chevalley.Label.Precedes.irrefl y (hEq ▸ hxy)
+          exact Label.not_precedes_self y (hEq ▸ hxy)
       exact Subgroup.mem_subgroupOf.2
         (CFSG.LieType.Chevalley.mem_torusGroup_of_isUpperTriangular hmono' hup)
     · intro h hh
@@ -389,16 +389,6 @@ theorem xElement_mul_xElement_mem_Uminus_blockGen_zero (c : K) :
     (mem_Uminus_of_mem_X (height_simpleRoot_pos _) height_blockElt_zero_smul_three
       (xElement_mem_X _ _))
 
-omit [Finite K] [CharP K F4.prime] in
-theorem sl2Upper_eq_componentInitial (c : K) :
-    sl2Upper c = CFSG.LocalAnalysis.ComponentInitial.sl2Upper K c :=
-  Subtype.ext rfl
-
-omit [Finite K] [CharP K F4.prime] in
-theorem sl2Lower_eq_componentInitial (c : K) :
-    sl2Lower c = CFSG.LocalAnalysis.ComponentInitial.sl2Lower K c :=
-  Subtype.ext rfl
-
 omit [IsSimpleGroup (Gm K a)] in
 theorem mem_blockX_zero_of_sl2Upper
     (ψ : SpecialLinearGroup (Fin 2) K →* reeFixed ReeTag.F4 K a)
@@ -424,8 +414,8 @@ theorem sl2Lower_eq_sl2Weyl_mul_sl2Upper_mul_inv (c : K) :
   rw [inv_eq_of_mul_eq_one_right hww]
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    CFSG.SectionRank.LargeRee.coe_sl2Weyl, CFSG.LieType.Steinberg.coe_sl2Upper,
-    CFSG.LieType.Steinberg.coe_sl2Lower]
+    CFSG.SectionRank.LargeRee.coe_sl2Weyl, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+    HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 
@@ -490,9 +480,9 @@ theorem sl2_image_le_P2
     rw [← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := K),
       Subgroup.closure_le]
     rintro x (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · rw [← sl2Upper_eq_componentInitial (K := K) c]
+    · rw [← ClassicalInvolution.Phan.PhanE.hmbMat_sl2Upper_eq_componentInitial (Fld := K) c]
       exact hU c
-    · rw [← sl2Lower_eq_componentInitial (K := K) c]
+    · rw [← ClassicalInvolution.Phan.PhanE.hmbMat_sl2Lower_eq_componentInitial (Fld := K) c]
       change ρ (ψ (sl2Lower c)) ∈ (octSystemOf hR).P₂
       rw [sl2Lower_eq_sl2Weyl_mul_sl2Upper_mul_inv c, map_mul, map_mul, map_inv,
         map_mul, map_mul, map_inv]

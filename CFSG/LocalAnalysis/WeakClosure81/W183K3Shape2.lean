@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,17 +19,6 @@ open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL3 IsAlt)
 open CFSG.Blueprint.Multiplier (genericOrders exceptionalOrders)
 open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder)
-
-private lemma w183K3Shape2_isQuasisimple_of_open {J : Type} [Group J]
-    (hq : CFSG.Open.IsQuasisimple J) : CFSG.IsQuasisimple J := by
-  have : Group.IsPerfect J := ⟨hq.1⟩
-  exact CFSG.RankThree.PartTwo.Sec4.Census.isQuasisimple_of_isPerfect hq.2
-
-private lemma w183K3Shape2_models_of_blueprint {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (h : CFSG.Blueprint.LieModel X t n p f)
-    (ht : t ∈ CFSG.Blueprint.classicalTags) : CFSG.Models.LieModel X t n p f := by
-  have hc : StatedClassicalModel X t n p f := CFSG.Blueprint.LieModel.statedClassicalModel h ht
-  exact ⟨hc.1, Or.inl hc⟩
 
 private lemma w183K3Shape2_eq_three_of_dvd_two_pow_mul_three {N k : ℕ} (hodd : Odd N)
     (hne : N ≠ 1) (hdiv : N ∣ 2 ^ k * 3) : N = 3 := by
@@ -50,13 +40,13 @@ theorem kstar_card_center_three
   have hZ' : Nat.card ↥(Subgroup.center J) ≠ 1 := by
     have : Nontrivial ↥(Subgroup.center J) := hZ
     exact (Finite.one_lt_card (α := ↥(Subgroup.center J))).ne'
-  have hq' : CFSG.IsQuasisimple J := w183K3Shape2_isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple J := Quasithin.E2.isQuasisimple_of_open hq
   rcases hX with hAlt | hL3
   ·
     have hmB : CFSG.Blueprint.LieModel X .PSL 2 3 2 :=
       CFSG.GH74.E2.lieModel_psl_two_nine_of_alt_six hAlt
     have hm : CFSG.Models.LieModel X .PSL 2 3 2 :=
-      w183K3Shape2_models_of_blueprint hmB (by decide)
+      w183K3Shape_models_of_blueprint hmB (by decide)
     have hdiv := CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA hq' e hm
     have htab : tableOrder .PSL 2 3 2 = 6 := by
       simp only [tableOrder, genericOrders, exceptionalOrders]
@@ -66,7 +56,7 @@ theorem kstar_card_center_three
     rwa [show (6 : ℕ) = 2 ^ 1 * 3 by norm_num] at hdiv
   ·
     have hm : CFSG.Models.LieModel X .PSL 3 2 2 :=
-      w183K3Shape2_models_of_blueprint hL3 (by decide)
+      w183K3Shape_models_of_blueprint hL3 (by decide)
     have hdiv := CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA hq' e hm
     have htab : tableOrder .PSL 3 2 2 = 48 := by
       simp only [tableOrder, genericOrders, exceptionalOrders]

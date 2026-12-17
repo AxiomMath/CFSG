@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEight
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_swapParam_minusPairTorus_four (hset : SeitzSetting G L) {f : ℕ}
       Kc.map (MulAut.conj
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)).toMonoidHom ≠ Kc) :
     ∃ P : SwapParam t D, Function.Injective P.Ψ ∧ P.Ψ.range = centralizerPerfectCore X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hLt, hD, hDq, hXo⟩ :=
     bLift_inputs_minusPairTorus_of_four_le hset hKc hq le_rfl hirr k e htC ht hX hDe

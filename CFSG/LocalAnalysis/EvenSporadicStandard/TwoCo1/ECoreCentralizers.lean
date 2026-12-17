@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ECoreExtra
-public import Certificates.Certificate24531
 public import CFSG.Sporadic.Co1Block.TwoCCent
+import Certificates.Kernel.Co1B.C24531
 
 public section
 
@@ -29,7 +29,7 @@ theorem card_centralizer_epsA :
 
 theorem card_centralizer_epsC :
     Nat.card (Subgroup.centralizer ({epsMask eMaskC} : Set NativeSporadic.Co1)) = 389283840 := by
-  obtain ⟨-, hfixC⟩ := Certificates.certificate24531
+  obtain ⟨-, hfixC⟩ := CertificateChecks.KernelCo1B.C24531.c24531
   obtain ⟨g, hg⟩ : ∃ g : GA, g = co1MatEquiv (epsMask eMaskC) := ⟨_, rfl⟩
   have hg2 : orderOf g = 2 := by
     rw [hg, orderOf_co1MatEquiv]

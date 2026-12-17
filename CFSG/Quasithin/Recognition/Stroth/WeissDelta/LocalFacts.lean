@@ -98,27 +98,6 @@ theorem socTorus_comm (z w y : V) : socTorus H Γ z w y = socTorus H Γ z y w :=
   unfold socTorus
   ac_rfl
 
-theorem exists_odd_pow_map_eq {G K : Type*} [Group G] [Group K] [Finite G] (φ : G →* K) (g : G)
-    (hg : Odd (orderOf (φ g))) : ∃ k : ℕ, Odd (orderOf (g ^ k)) ∧ φ (g ^ k) = φ g := by
-  have hn0 : orderOf g ≠ 0 := orderOf_ne_zero_iff.mpr (isOfFinOrder_of_finite g)
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd hn0
-  have hb0 : b ≠ 0 := by rintro rfl; rw [mul_zero] at hab; exact hn0 hab
-  have hcop : Nat.Coprime (2 ^ a) b := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hb)
-  obtain ⟨c, -, hc⟩ := Nat.exists_mul_mod_eq_of_coprime 1 hcop hb0
-  refine ⟨2 ^ a * c, ?_, ?_⟩
-  · have h1 : (g ^ (2 ^ a * c)) ^ b = 1 := by
-      rw [← pow_mul, show 2 ^ a * c * b = 2 ^ a * b * c by ring, pow_mul, ← hab,
-        pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat hb (orderOf_dvd_of_pow_eq_one h1)
-  · have hdvd : orderOf (φ g) ∣ 2 ^ a * b := hab ▸ orderOf_map_dvd φ g
-    have hcop' : Nat.Coprime (orderOf (φ g)) (2 ^ a) :=
-      Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hg)
-    have hdb : orderOf (φ g) ∣ b := hcop'.dvd_of_dvd_mul_left hdvd
-    have hmod : 2 ^ a * c ≡ 1 [MOD orderOf (φ g)] :=
-      Nat.ModEq.of_dvd hdb (show 2 ^ a * c ≡ 1 [MOD b] from hc)
-    rw [map_pow]
-    exact (pow_eq_pow_of_modEq hmod (pow_orderOf_eq_one _)).trans (pow_one _)
-
 theorem twinFree_of_egirth (hg : (4 : ℕ∞) < Γ.egirth)
     (h2 : ∀ v : V, ∃ w w' : V, Γ.Adj v w ∧ Γ.Adj v w' ∧ w ≠ w') :
     ∀ x y : V, (∀ z : V, Γ.Adj x z ↔ Γ.Adj y z) → x = y := by

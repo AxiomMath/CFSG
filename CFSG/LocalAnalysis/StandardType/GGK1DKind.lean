@@ -22,6 +22,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -40,10 +41,6 @@ private lemma ggK1Dk_hasOrbit_sl (m : ℕ) :
 
 private lemma ggK1Dk_hasOrbit_su (m : ℕ) :
     ggK1DCo_Kind.hasOrbit (ggK1DCo_Kind.su m) = decide (2 ≤ m) := rfl
-
-private lemma ggK1Dk_decide_and (a b : Prop) [Decidable a] [Decidable b] :
-    decide (a ∧ b) = (decide a && decide b) := by
-  by_cases ha : a <;> by_cases hb : b <;> simp_all
 
 private lemma ggK1Dk_bool_aux (j t : ℕ) :
     (decide (2 ≤ t) && decide (1 ≤ j ∧ 1 ≤ t)) = decide (1 ≤ j ∧ 2 ≤ t) := by
@@ -140,16 +137,6 @@ theorem ggK1DCo_kindOrbit_multiset (p nf d : ℕ) (tw : Bool) (m : List ℕ) :
   simp only [ggK1DCo_expectedOrbits, ggK1DCo_expectedKindList, ggMultDatumD]
   rw [List.filter_append, List.map_append, List.flatten_append]
   rw [ggK1Dk_om_part, ggK1Dk_filter_map_kindOrbit]
-
-private lemma ggK1Dk_lambda2_A (n r : ℕ) (hn : 1 ≤ n) (hr : 1 ≤ r) (h : r = 1 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, r, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hr, h⟩
-
-private lemma ggK1Dk_lambda2_twA (n r : ℕ) (hn : 1 ≤ n) (hr : 2 ≤ r) (h : r = 2 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.twA, r, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hr, h⟩
 
 private lemma ggK1Dk_lambda2_D (n r : ℕ) (hn : 1 ≤ n) (hr : 3 ≤ r) :
     LargeEvenInLambda2 (⟨.D, r, n⟩ : LargeEvenLabel) := by
@@ -261,7 +248,7 @@ private theorem ggK1Dk_projSU {a m : ℕ} {E : Type} [Field E] [Finite E] {X : T
   obtain ⟨τ, hτm, hτ⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.exists_frob_equiv (n := m) hE
   obtain ⟨eC⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv e
+    psimple_equiv e
   obtain ⟨eP⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.nonempty_quot_heldSU_equiv_statedProj
       CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.uniScalar_holds τ hτ hτm hE ha ham
@@ -302,7 +289,7 @@ private theorem ggK1Dk_not_su3_2 {E : Type} [Field E] [Finite E] {X : Type} [Gro
   rw [CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU
     (a := 3) (Q := 2) hτ2] at hsol
   obtain ⟨eC⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv e
+    psimple_equiv e
   have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
   have hsol' : Group.IsSolvable (X ⧸ Subgroup.center X) :=
     Group.isSolvable_of_surjective (f := eC.symm.toMonoidHom) eC.symm.surjective
@@ -312,7 +299,7 @@ private theorem ggK1Dk_projOmegaPlus {r : ℕ} (hr : 3 ≤ r) {K : Type} [Field 
     [CharP K 2] {X : Type} [Group X] (e : X ≃* StatedOmega (StatedQuadPlus r K)) :
     Nonempty (X ⧸ Subgroup.center X ≃* LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K r))) := by
   obtain ⟨eC⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv e
+    psimple_equiv e
   have hcen : Subgroup.center (↥(StatedOmega (StatedQuadPlus r K))) =
       (LargeEvenScalars (Fin r ⊕ Fin r) K).subgroupOf
         (LargeEvenOmega (LargeEvenQPlus K r)) :=
@@ -336,7 +323,7 @@ private theorem ggK1Dk_projOmegaMinus {r : ℕ} (hr : 4 ≤ r) {K : Type} [Field
     Nonempty (X ⧸ Subgroup.center X ≃*
       LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (r - 1) b c))) := by
   obtain ⟨eC⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv e
+    psimple_equiv e
   have hcen : Subgroup.center (↥(StatedOmega (StatedQuadMinus r K b c))) =
       (LargeEvenScalars (Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2) K).subgroupOf
         (StatedOmega (StatedQuadMinus r K b c)) :=

@@ -6,14 +6,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporG
 public meta import CFSG.Sporadic.SmallOddCore.HSData
 public meta import CFSG.Sporadic.SmallOddCore.LocalCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHSTwoBInputs
-public import Certificates.Certificate4150
 public import CFSG.Assembly.OrderReductions.CharacterInflation
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
@@ -44,20 +42,18 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+import Certificates.Kernel.LocalQT.TwoB.F4150
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -66,9 +62,6 @@ namespace CFSG.QuasithinUnique.Id2519.SporHS
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open scoped commutatorElement
-
-theorem twoB_check : twoBCheck = true :=
-  Certificates.certificate4150
 
 theorem commOK_spec {n : ℕ} (hn : n < 2 ^ 32) {cap m : ℕ} {gs cs : List Table}
     (hg : ∀ g ∈ gs, permOK n g = true) (hK : enumOK n cap m gs = true)
@@ -111,29 +104,29 @@ theorem commutator_genOf_le {n : ℕ} (hn : n < 2 ^ 32) {cap m : ℕ} {gs cs : L
 
 theorem twoB_gens_ok :
     ∀ c ∈ twoBGens, permOK 3850 c = true ∧ invOK 3850 c (invT 3850 c) = true := by
-  have h := twoB_check
+  have h := KD.LQT.TB.twoB_check
   simp only [twoBCheck, Bool.and_eq_true, List.all_eq_true] at h
   intro c hc
   have := h.1.1.1.1 c hc
   simpa [Bool.and_eq_true] using this
 
 theorem twoB_y_ok : ∀ g ∈ twoBY, permOK 3850 g = true := by
-  have h := twoB_check
+  have h := KD.LQT.TB.twoB_check
   simp only [twoBCheck, Bool.and_eq_true, List.all_eq_true] at h
   exact h.1.1.1.2
 
 theorem twoB_enum : enumOK 3850 400 360 twoBY = true := by
-  have h := twoB_check
+  have h := KD.LQT.TB.twoB_check
   simp only [twoBCheck, Bool.and_eq_true] at h
   exact h.1.1.2
 
 theorem twoB_norm : normOK 3850 400 twoBY twoBGens = true := by
-  have h := twoB_check
+  have h := KD.LQT.TB.twoB_check
   simp only [twoBCheck, Bool.and_eq_true] at h
   exact h.1.2
 
 theorem twoB_comm : commOK 3850 400 twoBY twoBGens = true := by
-  have h := twoB_check
+  have h := KD.LQT.TB.twoB_check
   simp only [twoBCheck, Bool.and_eq_true] at h
   exact h.2
 

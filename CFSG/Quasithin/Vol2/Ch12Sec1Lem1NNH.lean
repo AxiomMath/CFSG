@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NQs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.B6Sections
+import CFSG.Shared.Quasithin.Background.C2Defs
+import CFSG.Shared.Quasithin.Background.C2Defs_2
 
 public section
 
@@ -31,56 +36,6 @@ theorem seven_dvd_card_of_surjective {D : Type*} [Group D] [Finite D] {m : ℕ} 
     7 ∣ Nat.card D :=
   (seven_dvd_card_SL hm).trans (Subgroup.card_dvd_of_surjective (f := π) hπ)
 
-theorem mem_oTwoZIn {L : Subgroup G} {x : G} :
-    x ∈ oTwoZIn L ↔ ∃ hx : x ∈ L,
-      (QuotientGroup.mk ⟨x, hx⟩ : ↥L ⧸ CFSG.pCore 2 ↥L) ∈
-        Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  unfold oTwoZIn preimageModTwoCore
-  constructor
-  · intro h
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp h
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, h⟩
-    exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩, h, rfl⟩
-
-theorem mem_oTwoZIn_iff_comm {K : Subgroup G} {x : G} :
-    x ∈ oTwoZIn K ↔ x ∈ K ∧ ∀ w ∈ K, x * w * x⁻¹ * w⁻¹ ∈ pCoreOf 2 K := by
-  rw [mem_oTwoZIn]
-  constructor
-  · rintro ⟨hx, hc⟩
-    refine ⟨hx, fun w hw => ?_⟩
-    set a : ↥K := ⟨x, hx⟩
-    set b : ↥K := ⟨w, hw⟩
-    have h1 := Subgroup.mem_center_iff.mp hc (QuotientGroup.mk b)
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h1
-    have h3 := (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem _ h1 (a * b)
-    have e : a * b * ((b * a)⁻¹ * (a * b)) * (a * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by group
-    rw [e] at h3
-    exact ⟨_, h3, rfl⟩
-  · rintro ⟨hx, hc⟩
-    refine ⟨hx, Subgroup.mem_center_iff.mpr fun g => ?_⟩
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective g
-    set a : ↥K := ⟨x, hx⟩
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-    obtain ⟨y, hy, hyx⟩ := hc b b.2
-    have hy' : y ∈ CFSG.pCore 2 ↥K := by exact hy
-    have hyab : y = a * b * a⁻¹ * b⁻¹ := Subtype.ext (by
-      simp only [Subgroup.coe_subtype] at hyx
-      simp only [Subgroup.coe_mul, InvMemClass.coe_inv, hyx, a])
-    have h3 := (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem _ hy' (a * b)⁻¹
-    have e : (a * b)⁻¹ * (a * b * a⁻¹ * b⁻¹) * (a * b)⁻¹⁻¹ = (b * a)⁻¹ * (a * b) := by group
-    rw [hyab, e] at h3
-    exact h3
-
-theorem pCoreOf_le_oTwoZIn (K : Subgroup G) : pCoreOf 2 K ≤ oTwoZIn K := fun x hx => by
-  refine mem_oTwoZIn_iff_comm.mpr ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 K hx, fun w hw => ?_⟩
-  have h1 : w * x⁻¹ * w⁻¹ ∈ pCoreOf 2 K :=
-    (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hw) _).mp
-      ((pCoreOf 2 K).inv_mem hx)
-  have e : x * w * x⁻¹ * w⁻¹ = x * (w * x⁻¹ * w⁻¹) := by group
-  rw [e]
-  exact (pCoreOf 2 K).mul_mem hx h1
-
 theorem le_normalizer_oTwoZIn {K X : Subgroup G} (hX : X ≤ Subgroup.normalizer (K : Set G)) :
     X ≤ Subgroup.normalizer (oTwoZIn K : Set G) := by
   intro g hg
@@ -89,7 +44,7 @@ theorem le_normalizer_oTwoZIn {K X : Subgroup G} (hX : X ≤ Subgroup.normalizer
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K hgK
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [mem_oTwoZIn_iff_comm, mem_oTwoZIn_iff_comm]
+  rw [SmithC27.mem_oTwoZIn_iff, SmithC27.mem_oTwoZIn_iff]
   constructor
   · rintro ⟨hx, hc⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp hgK x).mp hx, fun w hw => ?_⟩
@@ -116,7 +71,7 @@ theorem pCoreOf_sup_inf_le [Finite G] (K Q : Subgroup G) : pCoreOf 2 (K ⊔ Q) �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right (fun k hk => ?_)
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
-  exact Sec1216Gen.mem_normalizer_inf
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ Q) ((le_sup_left : K ≤ K ⊔ Q) hk))
     (Subgroup.le_normalizer hk)
 
@@ -131,11 +86,11 @@ theorem mem_oTwoZIn_of_mem_sup [Finite G] {K Q : Subgroup G}
   have h2 : k ∈ ((oTwoZIn K ⊔ pCoreOf 2 (K ⊔ Q) : Subgroup G) : Set G) := h
   rw [hset] at h2
   obtain ⟨b, hb, a, ha, rfl⟩ := h2
-  have hbK : b ∈ K := (mem_oTwoZIn_iff_comm.mp hb).1
+  have hbK : b ∈ K := (SmithC27.mem_oTwoZIn_iff.mp hb).1
   have haK : a ∈ K := by
     have : b⁻¹ * (b * a) ∈ K := K.mul_mem (K.inv_mem hbK) hk
     simpa using this
-  exact (oTwoZIn K).mul_mem hb (pCoreOf_le_oTwoZIn K (pCoreOf_sup_inf_le K Q ⟨ha, haK⟩))
+  exact (oTwoZIn K).mul_mem hb (SmithC27.pCore_le_oTwoZIn' K (pCoreOf_sup_inf_le K Q ⟨ha, haK⟩))
 
 theorem alt_eq_one_of_mem_oTwoZIn {K : Subgroup G} {r : ℕ} (hr : 4 ≤ r)
     (α : ↥K →* alternatingGroup (Fin r)) (hα : Function.Surjective α)
@@ -287,41 +242,13 @@ theorem false_of_orderOf_seven_commute_swap {n : ℕ} (hn : n ≤ 8) {σ τ : Eq
   rw [h1, orderOf_one] at hσ
   omega
 
-theorem isSolvable_of_isBorelIn {Γ : Type} [Group Γ] [Finite Γ] {X B : Subgroup Γ}
-    (h : CFSG.Quasithin.IsBorelIn X B) : Group.IsSolvable ↥B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, rfl⟩ := h
-  set B := X ⊓ Subgroup.normalizer (S : Set Γ) with hB
-  have hSB : S ≤ B := le_inf hS.1 Subgroup.le_normalizer
-  have hN : (S.subgroupOf B).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSB).mpr inf_le_right
-  have hodd : Odd (Nat.card (↥B ⧸ S.subgroupOf B)) := by
-    rw [← Subgroup.index_eq_card]
-    have h1 := Subgroup.relIndex_mul_relIndex S B X hSB inf_le_left
-    have h2 : ¬ 2 ∣ S.relIndex B := fun h2 =>
-      hS.2.2 (show 2 ∣ S.relIndex X by rw [← h1]; exact dvd_mul_of_dvd_left h2 _)
-    exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
-  have : Group.IsSolvable (↥B ⧸ S.subgroupOf B) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : Group.IsNilpotent ↥(S.subgroupOf B) := (hS.2.1.comap_subtype).isNilpotent
-  exact Group.isSolvable_of_subgroup_quotient (S.subgroupOf B)
-
 theorem false_of_perfect_le_solvable {Γ : Type*} [Group Γ] {D B : Subgroup Γ}
     (hD : ⁅D, D⁆ = D) (hDB : D ≤ B) [Group.IsSolvable ↥B] (h7 : 7 ∣ Nat.card ↥D) : False := by
   have : Group.IsSolvable ↥D :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hDB)
-  have h := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hD
+  have h := eq_bot_of_perfect_of_isSolvable hD
   rw [h, Subgroup.card_bot] at h7
   norm_num at h7
-
-theorem autOn_perfect {A U : Subgroup G} (hA : ⁅A, A⁆ = A)
-    (hAU : A ≤ Subgroup.normalizer (U : Set G)) : ⁅autOn A U, autOn A U⁆ = autOn A U := by
-  have h1 : ⁅A.subgroupOf (Subgroup.normalizer (U : Set G)),
-      A.subgroupOf (Subgroup.normalizer (U : Set G))⁆ =
-        A.subgroupOf (Subgroup.normalizer (U : Set G)) := by
-    apply Subgroup.map_injective (Subgroup.normalizer (U : Set G)).subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hAU, hA]
-  unfold autOn
-  rw [← Subgroup.map_commutator, h1]
 
 theorem exists_orderOf_seven {Γ : Type*} [Group Γ] [Finite Γ] {D : Subgroup Γ}
     (h7 : 7 ∣ Nat.card ↥D) : ∃ x ∈ D, orderOf x = 7 := by
@@ -475,7 +402,7 @@ theorem le_normalizer_Q {R : Subgroup G}
       (hR.2.1.to_le inf_le_left) (le_inf hQR inf_le_right)
   intro r hr
   rw [← hRQ]
-  exact Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer hr)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hr)
     (normalizer_le_normalizer_centralizer V (S.le_normalizer (hRM hr)))
 
 theorem seven_dvd_card_lv (F : Frame S m) (hm : 3 ≤ m) :
@@ -564,7 +491,7 @@ theorem false_of_autOn_eq (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m) {K :
   have hCV : Subgroup.centralizer (V : Set G) ≤ H :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.v_mem)
   have hQMv : Q ≤ Mv := le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hyp0 := S.hypC23_of_le h331 F hm le_rfl (Sec1216Lv.lv_le_centralizer L _) hR
     (hR.1.trans inf_le_right) hQR
   have hOH : pCoreOf 2 H ≤ Q := c2_1_pCore_le hyp0.radical

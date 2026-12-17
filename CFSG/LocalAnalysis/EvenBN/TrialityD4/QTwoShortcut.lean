@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.QTwoEndgame
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

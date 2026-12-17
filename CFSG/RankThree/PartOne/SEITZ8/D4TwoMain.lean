@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.SEITZ8.D4Main
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoCase
 import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoNF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -273,7 +275,7 @@ theorem pair_two {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
       hσq := hσq
       stab := stab_of_bridge σ δ hC0 }
   have hg : eGamma hC0 g ∉ Rg σ.toRingHom δ.toRingHom := fun h =>
-    hne (map_conj_eq_of_mem ((mem_fixedSubgroup_iff σ δ hC0 g).2 h))
+    hne (map_conj_self_of_mem ((mem_fixedSubgroup_iff σ δ hC0 g).2 h))
   exact closure_transport (eGamma hC0) _ _ (mem_fixedSubgroup_iff σ δ hC0) g
     (closure_eq_top_low S (eGamma hC0 g) hg)
 
@@ -297,7 +299,7 @@ theorem subfieldPairD4Two_holds : SubfieldPairD4Two := by
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * 1) = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ 2 ^ (3 * 1) := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord]; exact ⟨p, by ring⟩), hφord]
     omega

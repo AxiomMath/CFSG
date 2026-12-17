@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Lang.E6Descent.MaxClassRank
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

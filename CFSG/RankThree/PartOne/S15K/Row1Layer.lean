@@ -9,6 +9,8 @@ import CFSG.RankThree.PartOne.KC.LinearCommutantSetting
 import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 import CFSG.RankThree.PartOne.S15K.LayerTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -27,7 +29,7 @@ theorem eq_one_of_scalar_det_one {K : Type} [Field K] [CharP K 2] {u : GL (Fin 4
   have h4 : (c : K) ^ 4 = 1 := by
     rw [← det_scalar_gl, ← hu]
     exact hdet
-  have hc : c = 1 := Units.ext (CFSG.RankThree.PartOne.S15K.eq_one_of_pow_four_eq_one h4)
+  have hc : c = 1 := Units.ext (eq_one_of_pow_four_eq_one h4)
   rw [hu, hc, map_one]
 
 theorem layerData_of_lifts {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {E I : Subgroup G}
@@ -67,7 +69,7 @@ theorem layerData_of_lifts {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {E I : Subgro
       ((CharP.cast_eq_zero_iff K 2 p).1 h0)).symm
   have hsq : Squarefree (minpoly K (Matrix.toLin' (a : Matrix (Fin 4) (Fin 4) K))) := by
     refine squarefree_minpoly_of_pow_eq_one hpK ?_
-    rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hap, Units.val_one, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hap, Units.val_one, Matrix.mulVecLin_one]
     rfl
   have hZp : ∀ c : Kˣ, c ^ p = 1 → c ^ 4 = 1 → c = 1 := fun c _ h4 =>
     Units.ext (eq_one_of_pow_four_eq_one (by simpa using congrArg Units.val h4))

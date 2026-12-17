@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 import CFSG.Adapters.TauCetiLieModels
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOrthOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -59,7 +61,7 @@ theorem h81Choice_minus_four_model {F : Type} [Field F] [Finite F] {p : ℕ} (hp
     have hρQ : ∀ (a : ↥Pt) (v : Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → F),
         quadMinus 4 F b c (ρ a v) = quadMinus 4 F b c v :=
       fun a v => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
-        (orthDerived_le_orthogonalGroup' _ (a : ↥(orthDerived (quadMinus 4 F b c))).2) v
+        (StandardType.OmMv.orthDerived_le_O _ (a : ↥(orthDerived (quadMinus 4 F b c))).2) v
     have hcard : Nat.card ↥Pt = p ^ 3 := by rw [hPtc, hPc]
     obtain ⟨yy, zz, h1, h2', h3, h4, h5, h6, hd0⟩ :=
       exists_planes_eight_three_of_not_isPlusType ρ hp hA hpK _ hQnd h2 hρQ hp2 hρinj hcard hV
@@ -99,7 +101,7 @@ theorem h81FactTwD4_holds : H81FactTwD4 := by
   change d = .twistedD 4 Q at hi
   subst hi
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 Q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hFcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 Q, hv⟩) =
       Q.p ^ Q.exponent :=
     CFSG.Models.card_fixedField_of (TauCeti.LieTypeIndex.characteristic_twistedD 4 Q)
@@ -114,11 +116,11 @@ theorem h81FactTwD4_holds : H81FactTwD4 := by
       (quadMinus 4 ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 Q, hv⟩) b c)) :=
     Finite.of_equiv H e.toEquiv
   have hch := h81Choice_minus_four_model hp hp2 Q hQ2 hFcard hdiv hirr
-    ((CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff (f := e.toMonoidHom) e.injective p
+    ((ASVolI.burnsideC56_tr_isElemAbelian (f := e.toMonoidHom) e.injective p
       P).2 hPel)
     (by rw [Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hPcard])
   have h := CFSG.LocalAnalysis.GLTheoremA.H81.h81Choice_map_mulEquiv hp e.symm
     (fun J hJ => CFSG.LocalAnalysis.GLTheoremA.H81.isOmegaType_map_mulEquiv e.symm hJ) hch
-  rwa [map_map_symm_mulEquiv] at h
+  rwa [map_symm_map_mulEquiv] at h
 
 end CFSG.LocalAnalysis.GLTheoremA.H81Orth

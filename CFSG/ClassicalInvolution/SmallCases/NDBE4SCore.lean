@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBE3SCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +46,7 @@ theorem top_le_commutators (hrange : (spinAction Q).range = elementaryGroup Q)
   intro x _ y _
   obtain ⟨m, hm, z, hz, rfl⟩ := hdec x
   obtain ⟨m', hm', z', hz', rfl⟩ := hdec y
-  rw [Orth15.commutatorElement_mul_central hz hz', commutatorElement_def]
+  rw [commutator_mul_central_gc hz hz', commutatorElement_def]
   exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
 
 theorem exists_lift (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
@@ -59,7 +62,7 @@ theorem exists_lift (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       w ∈ TauCeti.QuadraticMap.orthogonalGroup Q ∧ (∀ y ∈ fr.span, w y = y) ∧
       (∀ s, spinAction Q (α s) = w * spinAction Q s * w⁻¹) ∧ w * w = 1 := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   have hker : θ.ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   set vI := toInducedAutOn ψ.range ⟨v, hv⟩ with hvI
@@ -170,7 +173,7 @@ theorem top_le_comap (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (Subgroup.centralizer ({v} : Set H)).comap ψ ⊔
       (Subgroup.centralizer ({v * ψ x} : Set H)).comap ψ = ⊤ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   have hker : θ.ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   have hzO : fr.La (-1) ∈ TauCeti.QuadraticMap.orthogonalGroup Q := fr.La_mem_orthogonalGroup (-1)
@@ -179,7 +182,7 @@ theorem top_le_comap (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr y
     have hwt : w t ∈ fr.perp := map_mem_perp_of_fix fr hwiso hwspan ht
     simp only [mul_apply_eq_comp, map_add, La_neg_one_of_mem_span fr hs,
-      La_neg_one_of_mem_perp fr ht, map_neg, hwspan s hs, La_neg_one_of_mem_perp fr hwt]
+      Balance.Bootstrap.La_neg_one_of_mem_perp fr ht, map_neg, hwspan s hs, Balance.Bootstrap.La_neg_one_of_mem_perp fr hwt]
   have huu : w * fr.La (-1) * (w * fr.La (-1)) = 1 := by
     calc w * fr.La (-1) * (w * fr.La (-1)) = w * (fr.La (-1) * w) * fr.La (-1) := by group
       _ = w * (w * fr.La (-1)) * fr.La (-1) := by rw [← hwz]
@@ -198,7 +201,7 @@ theorem top_le_comap (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     rw [hu, mul_apply_eq_comp, La_neg_one_of_mem_span fr hy, map_neg, hwspan y hy])
   have hU₁ : minusSp w ≤ minusSp u := fun r hr => mem_minusSp.mpr (by
     rw [hu, mul_apply_eq_comp,
-      La_neg_one_of_mem_perp fr (minusSp_le_perp fr h2 hwiso hwspan hr), mem_minusSp.mp hr])
+      Balance.Bootstrap.La_neg_one_of_mem_perp fr (minusSp_le_perp fr h2 hwiso hwspan hr), mem_minusSp.mp hr])
   have htop : minusSp w ⊔ (plusSp w ⊓ fr.perp) ⊔ fr.span = ⊤ := by
     rw [eq_top_iff]
     intro y _
@@ -221,7 +224,7 @@ theorem top_le_comap (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       (elemOn_mono (sup_le hU₁ hspan₂)))
   have hperf : ∀ S : Submodule F (ι → F), PolarNondegOn Q S →
       ⁅elemOn Q S, elemOn Q S⁆ = elemOn Q S := fun S hS =>
-    le_antisymm (commutator_le_self' _)
+    le_antisymm (Subgroup.commutator_le_self _)
       (le_commutator_of_layerGenOn (layerGenOn_of_regular hodd h5 hS))
   have htop' := top_le_commutators hrange elemOn_le_elementaryGroup elemOn_le_elementaryGroup
     (hperf _ hnd₁) (hperf _ hnd₂) hgen

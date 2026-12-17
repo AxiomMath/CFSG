@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Four
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,12 +33,12 @@ theorem vec4_injective : Function.Injective (vec4 (F := F)) := by
   exact Prod.ext (congrFun h 0) (congrFun h 1)
 
 theorem diagGL_vec4_mem (σ : F ≃+* F) {x : Fˣ × Fˣ} (h1 : σ (x.1 : F) = x.1)
-    (h2 : σ (x.2 : F) = x.2) : TauCeti.diagGL (vec4 x) ∈ SU σ 4 := by
+    (h2 : σ (x.2 : F) = x.2) : Matrix.GeneralLinearGroup.diagonal (vec4 x) ∈ SU σ 4 := by
   rw [CFSG.LieType.Universal.Unitary.mem_SU]
   refine ⟨?_, ?_⟩
-  · rw [TauCeti.diagGL_coe, det_diagonal, Fin.prod_univ_four]
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal, Fin.prod_univ_four]
     simp [vec4]
-  · rw [TauCeti.diagGL_coe, conjTr, diagonal_map (map_zero σ), diagonal_transpose]
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, conjTr, diagonal_map (map_zero σ), diagonal_transpose]
     ext i j
     rw [mul_diagonal, diagonal_mul]
     fin_cases i <;> fin_cases j <;> simp [antidiag, vec4, h1, h2, Fin.rev]
@@ -45,10 +47,10 @@ variable {N : ℕ} [NeZero N] {ζ : Fˣ} (hζ : ζ ^ N = 1)
 
 @[expose] noncomputable def splitHom :
     Multiplicative (ZMod N) × Multiplicative (ZMod N) →* GL (Fin 4) F :=
-  TauCeti.diagGL.comp (vec4.comp (MonoidHom.prodMap (expHom ζ hζ) (expHom ζ hζ)))
+  Matrix.GeneralLinearGroup.diagonal.comp (vec4.comp (MonoidHom.prodMap (expHom ζ hζ) (expHom ζ hζ)))
 
 theorem splitHom_injective (hζo : orderOf ζ = N) : Function.Injective (splitHom hζ) :=
-  TauCeti.diagGL_injective.comp (vec4_injective.comp
+  Matrix.GeneralLinearGroup.diagonal_injective.comp (vec4_injective.comp
     (Function.Injective.prodMap (expHom_injective hζ hζo) (expHom_injective hζ hζo)))
 
 end Split
@@ -94,7 +96,7 @@ theorem comm_of_isPGroup_SU4_mod_one (hp : p % 3 = 1) (P : Subgroup (SU4 p))
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
   obtain ⟨a, m, hm, hpm⟩ := exists_three_pow_succ (n := p - 1) (by omega) (by omega)
-  obtain ⟨ζ, hζo⟩ := exists_orderOf_eq_of_dvd (F := FU p) (d := 3 ^ (a + 1)) (by
+  obtain ⟨ζ, hζo⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := FU p) (d := 3 ^ (a + 1)) (by
     rw [card_FU, show p ^ 2 - 1 = (p - 1) * (p + 1) by
       zify [(by omega : 1 ≤ p), Nat.one_le_pow 2 p (by omega)]
       ring, hpm]
@@ -133,7 +135,7 @@ theorem comm_of_isPGroup_SU4_mod_one (hp : p % 3 = 1) (P : Subgroup (SU4 p))
     have hmul := Subgroup.card_mul_index T
     rw [hTcard, hcard] at hmul
     rwa [Nat.eq_of_mul_eq_mul_left (by positivity) hmul]
-  have hc := CFSG.AGLEmbeddingD2.AbelianSylowGL.isMulCommutative_of_isPGroup_of_not_dvd_index
+  have hc := isMulCommutative_of_isPGroup_of_not_dvd_index
     T hindex hP
   intro x hx y hy
   exact congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)

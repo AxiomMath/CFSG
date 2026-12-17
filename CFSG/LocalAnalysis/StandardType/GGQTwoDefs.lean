@@ -48,3 +48,16 @@ open CFSG CFSG.Assembly
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ggQ2gc_gamma_of_normalizer_le {G : Type} [Group G] [Finite G] {p : ℕ}
+    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (u : ↥Bs)
+    (h : Subgroup.normalizer (Bs : Set G) ≤ Subgroup.normalizer (ggG0 p B x L D J : Set G)) :
+    GGGammaAt p B Bs x L D J u := by
+  intro φ hφ _
+  rw [mem_ggAutomizer_iff] at hφ ⊢
+  obtain ⟨g, -, hgN, hg⟩ := hφ
+  exact ⟨g, h hgN, hgN, hg⟩
+
+end CFSG.StandardType

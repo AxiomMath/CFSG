@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdOrder
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTarget
 public import CFSG.GroupTheory.SylowNormalizedByPGroup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -125,7 +127,7 @@ theorem exists_onan_pump (hS : SchreierFor Blueprint.Catalog)
     rw [h, orderOf_one] at hv
     omega
   have hvZ : v ∉ center G := by
-    rw [CatLeaf.center_eq_bot_of_simple hbase.2.1]
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hbase.2.1]
     simp only [mem_bot]
     exact hv1
   have hvC : v ∈ centralizer ({t} : Set G) :=

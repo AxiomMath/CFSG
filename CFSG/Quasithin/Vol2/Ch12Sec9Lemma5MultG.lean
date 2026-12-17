@@ -66,7 +66,7 @@ theorem toSub_map (c : MulAut W) (K : Subgroup W) :
   rw [mem_toSub, Subgroup.mem_map, Submodule.mem_map]
   constructor
   · rintro ⟨y, hy, hyx⟩
-    exact ⟨Additive.ofMul y, hy, by rw [LinearEquiv.coe_coe, linEquiv_apply]; exact congrArg _ hyx⟩
+    exact ⟨Additive.ofMul y, hy, by rw [LinearEquiv.coe_toLinearMap, linEquiv_apply]; exact congrArg _ hyx⟩
   · rintro ⟨z, hz, hzx⟩
     refine ⟨z.toMul, hz, ?_⟩
     rw [← hzx]

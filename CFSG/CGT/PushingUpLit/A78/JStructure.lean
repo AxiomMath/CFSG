@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -115,16 +116,6 @@ theorem mem_sup_iff {x : G} : x ∈ J ↔ ∃ v ∈ V, ∃ w ∈ V₂, x = v * w
   rw [← h.sup_eq]
   exact mem_sup_iff_of_normalizes (fun w hw v hv => h.conj_V w (h.V₂_le hw) v hv)
 
-omit h in
-theorem eq_one_or_eq_of_mem_zpowers {w y : G} (hw : w * w = 1) (hy : y ∈ Subgroup.zpowers w) :
-    y = 1 ∨ y = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hw, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hw, one_zpow, one_mul]
-
 theorem card_V_eq : Nat.card V = 2 ^ e * Nat.card ↥(V ⊓ V₂) := by
   have := Subgroup.relIndex_mul_card (V ⊓ V₂) V
   rw [inf_eq_left.2 (inf_le_left : V ⊓ V₂ ≤ V), h.index_V] at this
@@ -164,7 +155,7 @@ theorem inf_centralizer_eq {w : G} (hw : w ∈ V₂) (hwV : w ∉ V) :
     have hle : ⁅V, Subgroup.zpowers w⁆ ≤ φ.range.map N.subtype := by
       rw [Subgroup.commutator_le]
       intro v hv y hy
-      rcases eq_one_or_eq_of_mem_zpowers (h.sq_V₂ w hw) hy with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (h.sq_V₂ w hw) hy with rfl | rfl
       · rw [commutatorElement_one_right]
         exact Subgroup.one_mem _
       · exact ⟨φ ⟨v, hv⟩, ⟨⟨v, hv⟩, rfl⟩, rfl⟩
@@ -395,12 +386,12 @@ theorem exists_complement : ∃ C : Subgroup G, C ≤ V₂ ∧ C ⊓ V = ⊥ ∧
   refine ⟨C, hCV₂, hCV, ?_⟩
   have hV₂le : V₂ ≤ V ⊔ C := by
     by_contra hnle
-    obtain ⟨x, hx₂, hxVC⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨x, hx₂, hxVC⟩ := not_le_iff_exists_mem_notMem.1 hnle
     set C' : Subgroup G := C ⊔ Subgroup.zpowers x with hC'
     have hC'V₂ : C' ≤ V₂ := sup_le hCV₂ ((Subgroup.zpowers_le).2 hx₂)
     have hnorm : ∀ z ∈ Subgroup.zpowers x, ∀ c ∈ C, z * c * z⁻¹ ∈ C := by
       intro z hz c hc
-      rcases eq_one_or_eq_of_mem_zpowers (h.sq_V₂ x hx₂) hz with hz1 | hzx
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (h.sq_V₂ x hx₂) hz with hz1 | hzx
       · simpa [hz1] using hc
       · rw [hzx, (h.abelian_V₂ _ hx₂ _ (hCV₂ hc)).mul_inv_cancel]
         exact hc
@@ -408,7 +399,7 @@ theorem exists_complement : ∃ C : Subgroup G, C ≤ V₂ ∧ C ⊓ V = ⊥ ∧
       rw [eq_bot_iff]
       rintro y ⟨hyC', hyV⟩
       obtain ⟨c, hc, z, hz, rfl⟩ := (mem_sup_iff_of_normalizes hnorm).1 hyC'
-      rcases eq_one_or_eq_of_mem_zpowers (h.sq_V₂ x hx₂) hz with hz1 | hzx
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (h.sq_V₂ x hx₂) hz with hz1 | hzx
       · rw [hz1, mul_one] at hyV ⊢
         have : c ∈ C ⊓ V := ⟨hc, hyV⟩
         rw [hCV] at this

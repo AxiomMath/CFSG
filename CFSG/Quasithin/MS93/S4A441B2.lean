@@ -20,12 +20,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 open scoped commutatorElement
 
-theorem exists_lift_of_ker_le {A B C : Type*} [Group A] [Group B] [Group C] {f : A →* B}
-    (hf : Function.Surjective f) {g : A →* C} (hker : f.ker ≤ g.ker) :
-    ∃ g' : B →* C, ∀ a, g' (f a) = g a :=
-  ⟨f.liftOfRightInverse (Function.surjInv hf) (Function.rightInverse_surjInv hf) ⟨g, hker⟩,
-    fun a => MonoidHom.liftOfRightInverse_comp_apply f _ _ ⟨g, hker⟩ a⟩
-
 section Perfect
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)

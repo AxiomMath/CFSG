@@ -77,3 +77,143 @@ structure Ctx {G : Type} [Group G] [Finite G] (t : G) (L S : Subgroup G)
     (invCent t ⊓ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G))
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G}
+
+public theorem pt_wreath_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : wreathGrp x₁ x₂ lam ≤ L := by
+  rw [← h.inf_eq]
+  exact inf_le_right
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public theorem _root_.CFSG.OddStandard.SmallF3.FritzII.fzrAux_wreath_le_L (h : Ctx t L S x₁ x₂ lam rho tau) :
+    wreathGrp x₁ x₂ lam ≤ L := by
+  rw [← h.toCtx0.inf_eq]
+  exact inf_le_right
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G}
+
+public theorem n4_lam_sq (h : Ctx0 t L S x₁ x₂ lam rho) : lam * lam = 1 := by
+  have := pow_orderOf_eq_one lam
+  rw [h.wreath.ord_lam, pow_two] at this
+  exact this
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Subgroup
+open CFSG.OddStandard.SmallF3.HarrisU33
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma fzb_twoCore_le_invCent (h : Ctx t L S x₁ x₂ lam rho tau) :
+    twoCore t ≤ invCent t := by
+  rw [← h.hyp.centralizer_eq]
+  exact inf_le_right
+
+end CFSG.OddStandard.SmallF3.FritzII
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G}
+
+public theorem p2_commW (h : Ctx0 t L S x₁ x₂ lam rho) :
+    ∀ a ∈ ctxW t x₁ x₂, ∀ b ∈ ctxW t x₁ x₂, a * b = b * a := by
+  have : IsMulCommutative (ctxW t x₁ x₂) := h.abelian_W
+  intro a ha b hb
+  simpa using congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ctxW t x₁ x₂) ⟨b, hb⟩)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public theorem p0b_tau_inv_mul (h : Ctx t L S x₁ x₂ lam rho tau) :
+    tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := by
+  have h12 : x₁⁻¹ * x₂⁻¹ = x₂⁻¹ * x₁⁻¹ := by
+    have h := congrArg Inv.inv h.wreath.comm
+    simpa only [mul_inv_rev] using h.symm
+  calc tau * (x₁ * x₂) * tau⁻¹ = (tau * x₁ * tau⁻¹) * (tau * x₂ * tau⁻¹) := by group
+    _ = x₁⁻¹ * x₂⁻¹ := by rw [h.tau_x₁, h.tau_x₂]
+    _ = (x₁ * x₂)⁻¹ := by rw [mul_inv_rev, h12]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G}
+
+public theorem n4_rho_cube (h : Ctx0 t L S x₁ x₂ lam rho) : rho ^ 3 = 1 := by
+  have := pow_orderOf_eq_one rho
+  rwa [h.ord_rho] at this
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma ctxW_mul_comm (h : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
+    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
+  have : IsMulCommutative (ctxW t x₁ x₂) := h.toCtx0.abelian_W
+  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥(ctxW t x₁ x₂)) ⟨b, hb⟩)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public theorem _root_.CFSG.OddStandard.SmallF3.HarrisU33.S4A.tau_ne_one_of (h : Ctx t L S x₁ x₂ lam rho tau) : tau ≠ 1 := by
+  intro h1
+  apply h.tau_not_mem
+  rw [h1]
+  exact Subgroup.mem_sup_left (twoCore t).one_mem
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma twoCore_eq_one_or_eq_t (h : Ctx t L S x₁ x₂ lam rho tau)
+    (h43 : twoCore t = zpowers t) {a : G} (ha : a ∈ twoCore t) : a = 1 ∨ a = t := by
+  have ha' : a ∈ zpowers t := h43 ▸ ha
+  have hdvd : orderOf a ∣ orderOf t := orderOf_dvd_of_mem_zpowers ha'
+  have ha2 : a ^ 2 = 1 := by
+    have h2 : orderOf a ∣ 2 := by rw [← h.hyp.ord_t]; exact hdvd
+    exact orderOf_dvd_iff_pow_eq_one.mp h2
+  exact h.hyp.eq_one_or_eq a ha ha2
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma x1x2_tau_sq (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) :
+    (tau * (x₁ * x₂)) * (tau * (x₁ * x₂)) = 1 := by
+  have hconj := S4B.p0b_tau_inv_mul h
+  have hτ2 : tau * tau = 1 := by rw [← pow_two]; exact h44
+  calc (tau * (x₁ * x₂)) * (tau * (x₁ * x₂))
+      = (tau * (x₁ * x₂) * tau⁻¹) * (tau * tau) * (x₁ * x₂) := by group
+    _ = (x₁ * x₂)⁻¹ * 1 * (x₁ * x₂) := by rw [hconj, hτ2]
+    _ = 1 := by group
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A

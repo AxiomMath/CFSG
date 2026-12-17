@@ -10,27 +10,17 @@ import CFSG.Open.StatedAPI
 import CFSG.LocalAnalysis.StandardType.FF81.PropOne.JSylow
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
 namespace CFSG.StandardType.FF81.PropOne
 
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
-
-private theorem mem_map_subtype_iff {G : Type*} [Group G] {H : Subgroup G}
-    {M : Subgroup ↥H} {m : ↥H} : (m : G) ∈ M.map H.subtype ↔ m ∈ M := by
-  constructor
-  · intro h
-    obtain ⟨m', hm', hm'eq⟩ := Subgroup.mem_map.mp h
-    have : m' = m := Subtype.ext hm'eq
-    rwa [this] at hm'
-  · intro h
-    exact Subgroup.mem_map_of_mem H.subtype h
-
-private theorem card_subgroupOf_eq {G : Type*} [Group G] {H K : Subgroup G} (h : K ≤ H) :
-    Nat.card (K.subgroupOf H) = Nat.card K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem exists_kfixData {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {J B₂ A R : Subgroup G}
@@ -73,7 +63,7 @@ theorem exists_kfixData {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : S
     exact hR.cenJ r hr y hy
   have hO₀_le_H : O₀ ≤ H := hO₀_le.trans inf_le_right
   have hJsimple : IsSimpleGroup ↥J :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hJ.model
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hJ.model
   have h9dvd : 3 ∣ Nat.card J := by
     have h9 : Nat.card (bOne z ⊓ J : Subgroup G) = 9 := (sylow_B₁_inf_J h hJ).2.1
     have hdvd : Nat.card (bOne z ⊓ J : Subgroup G) ∣ Nat.card J :=
@@ -170,7 +160,7 @@ theorem exists_kfixData {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : S
     have hx₀x₁_G : (x₀ : G)⁻¹ * (b * (x₀ : G) * b⁻¹) ∈ Mg := by
       have hmem : (x₀ : G)⁻¹ * (x₁ : G) ∈ Mg := by
         change ((x₀⁻¹ * x₁ : ↥H) : G) ∈ Mg
-        exact mem_map_subtype_iff.mpr hx₀x₁
+        exact coe_mem_map_subtype_iff_D4.mpr hx₀x₁
       rwa [hx₁val] at hmem
     obtain ⟨m, hmMg, hmfix⟩ :=
       CFSG.CoprimeFixedLift.exists_fixed_mul_mem hb3 hMg_cop hb_nor_Mg hx₀x₁_G
@@ -294,7 +284,7 @@ theorem exists_kfixData {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : S
     · intro h3
       have hdvd : 3 ∣ Nat.card (O₀.subgroupOf H) :=
         h3.trans (Subgroup.card_map_dvd (O₀.subgroupOf H) π)
-      rw [card_subgroupOf_eq hO₀_le_H] at hdvd
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hO₀_le_H] at hdvd
       exact hO₀_cop hdvd
     · intro o ho y hy
       obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp ho

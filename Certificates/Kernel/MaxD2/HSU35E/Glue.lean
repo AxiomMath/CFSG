@@ -174,19 +174,19 @@ theorem hsU35E_cu : ∀ r ∈ hsOR0, hsOW * (r * hsOT) * hsOW⁻¹ * hsOT⁻¹ �
   rw [hsU35_Rsub] at hR'
   obtain ⟨k, hk, hkr⟩ := hR'.exists_pos hr
   obtain ⟨eR, -⟩ := h_rEnum_eq HSU.hypsH
-  rw [eR, rec_size] at hk
-  rw [eR, rec_get hk] at hkr
+  rw [eR, CFSG.KD.LQT.TL.penumRec_size] at hk
+  rw [eR, CFSG.KD.LQT.TL.penumRec_get hk] at hkr
   have hkr' : TabRep (unpack 100 7 (HSU.RE.T k)) r := hkr
   have hcr : Cn 100 7 (HSU.RE.T k) := h_rt_canon HSU.hypsH hk
   have hcw := c_rep_perm HSU.hypsH.toHypsC (by decide : 1 < HSU.KH.nr)
   have hcw1 : Cn 100 7 (HSU.REP 1) := hcw.1
   have hcw2 : Cn 100 7 (HSU.REPI 1) := hcw.2
-  have hct := perm_canon HSU.k_tp HSU.k_sz
+  have hct := perm_canon HSU.k_tp CertificateChecks.KernelMaxD2.HSP.k_sz
   have q1 := tab_pcomp hcw1 hcr tab_w hkr'
   have q2 := tab_pcomp (cc hcw1 hcr) hct.1 q1 tab_t
   have q3 := tab_pcomp (cc (cc hcw1 hcr) hct.1) hcw2 q2 tab_wi
   have q4 := tab_pcomp (cc (cc (cc hcw1 hcr) hct.1) hcw2) hct.2 q3 tab_ti
-  have hne := powNe_perm HSU.k_sz (cc (cc (cc (cc hcw1 hcr) hct.1) hcw2) hct.2) q4
+  have hne := powNe_perm CertificateChecks.KernelMaxD2.HSP.k_sz (cc (cc (cc (cc hcw1 hcr) hct.1) hcw2) hct.2) q4
     ((PK.allN_iff.1 ch19850_cu) k hk)
   apply hne
   have e : hsOW * r * hsOT * hsOW⁻¹ * hsOT⁻¹ = hsOW * (r * hsOT) * hsOW⁻¹ * hsOT⁻¹ := by group

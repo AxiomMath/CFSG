@@ -14,19 +14,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem conjSub_eq_of_mem_normalizer {g : G} {H : Subgroup G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjSub g H = H := by
-  rw [Subgroup.mem_normalizer_iff''] at hg
-  ext x
-  rw [mem_conjSub_iff]
-  exact (hg x).symm
-
-theorem mem_normalizer_of_conjSub_eq {g : G} {H : Subgroup G} (h : conjSub g H = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff'']
-  intro x
-  rw [← mem_conjSub_iff, h]
-
 @[expose] def eGenRes (j : ℕ) (H T : Subgroup G) (Ω : Set (Subgroup G)) : Subgroup G :=
   ⨆ A ∈ Ω, ⨆ (_ : A ≤ T), ⨆ K ∈ {K : Subgroup G | IsE j H T A K}, twoResidual K
 
@@ -35,7 +22,7 @@ theorem twoResidual_le_of_normal_two {H Y K : Subgroup G} (hKH : K ≤ H)
     twoResidual K ≤ Y := by
   have h1 : twoResidual K ≤ K ⊓ Y := by
     refine twoResidual_le_of_isTwoQuotient inf_le_left
-      (le_normalizer_inf_of_le_normalizer (hKH.trans hHY)) ?_
+      (le_normalizer_inf_self (hKH.trans hHY)) ?_
     intro y hy
     obtain ⟨k, hk⟩ := h2 y (hKH hy)
     exact ⟨k, Subgroup.mem_inf.mpr ⟨K.pow_mem hy _, hk⟩⟩
@@ -79,14 +66,14 @@ theorem le_normalizer_weakClosure_of_inv {H T : Subgroup G} {Ω : Set (Subgroup 
   have h1 : ∀ A ∈ Ω, conjSub t A ∈ Ω := fun A hA => hΩ A hA t (hTH ht)
   have h2 : ∀ A ∈ Ω, conjSub t⁻¹ A ∈ Ω := fun A hA => hΩ A hA t⁻¹ (hTH (T.inv_mem ht))
   have h := weakClosure_conj t T h1 h2
-  rw [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht)] at h
-  exact mem_normalizer_of_conjSub_eq h.symm
+  rw [CGT.PushingUpLit.BHS.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht)] at h
+  exact CGT.PushingUpLit.BHS.FourOneTools.mem_normalizer_of_conjSub_eq h.symm
 
 theorem isE_conj_of_mem [Finite G] {j : ℕ} {H T A K : Subgroup G} (hTH : T ≤ H) {t : G} (ht : t ∈ T)
     (hK : IsE j H T A K) : IsE j H T (conjSub t A) (conjSub t K) := by
   have h := (isE_conj t).2 hK
-  rwa [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer (hTH ht)),
-    conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht)] at h
+  rwa [CGT.PushingUpLit.BHS.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer (hTH ht)),
+    CGT.PushingUpLit.BHS.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht)] at h
 
 theorem conjSub_eGenRes_le [Finite G] {j : ℕ} {H T : Subgroup G} {Ω : Set (Subgroup G)}
     (hTH : T ≤ H) (hΩ : ∀ A ∈ Ω, ∀ h ∈ H, conjSub h A ∈ Ω) {t : G} (ht : t ∈ T) :
@@ -106,7 +93,7 @@ theorem conjSub_eGenRes_le [Finite G] {j : ℕ} {H T : Subgroup G} {Ω : Set (Su
   rw [map_twoResidual]
   have hAt : conjSub t A ≤ T := by
     have := conjSub_mono t hAT
-    rwa [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht)] at this
+    rwa [CGT.PushingUpLit.BHS.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht)] at this
   exact le_iSup₂_of_le (conjSub t A) (hΩ A hA t (hTH ht))
     (le_iSup_of_le hAt (le_iSup₂_of_le (conjSub t K) (isE_conj_of_mem hTH ht hK) le_rfl))
 

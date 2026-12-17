@@ -13,6 +13,7 @@ public import CFSG.Sporadic.ThSchreier.NodeGFExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseOddCoreB
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRu
 public import CFSG.Sporadic.Co2Schreier.Components
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -32,7 +33,7 @@ theorem rowFor_spor_M11 :
       m11_centralizerIn_comps e t ht).mono fun Y _ h => not_small_of_card_dvd
         not_isSmallOrder_dvd_48 h
   · change α ∈ inner NativeSporadic.M11
-    rw [inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card]
+    rw [inner_eq_top_of_card_le RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card]
     trivial
 
 end
@@ -69,7 +70,7 @@ theorem rowFor_spor_M23 :
   · exact (compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd
       m23_centralizerIn_comps e t ht).mono fun Y _ h => not_small_of_not_three h
   · change α ∈ inner NativeSporadic.M23
-    rw [inner_eq_top_of_card_le m23_center_eq_bot' m23_mulAut_card]
+    rw [inner_eq_top_of_card_le RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card]
     trivial
 
 end
@@ -87,7 +88,7 @@ theorem rowFor_spor_M24 :
   · exact (compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd
       m24_centralizerIn_comps e t ht).mono fun Y _ h => not_small_of_not_three h
   · change α ∈ inner NativeSporadic.M24
-    rw [inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card]
+    rw [inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card]
     trivial
 
 end

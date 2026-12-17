@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 public import CFSG.Open.FusionDefs
 public import CFSG.Assembly.Subnormal
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,29 +23,6 @@ variable {G : Type*} [Group G]
 section Sylow
 
 variable [Finite G]
-
-theorem odd_card_of_forall_orderOf_ne_two {X : Subgroup G} (h : ∀ x ∈ X, orderOf x ≠ 2) :
-    Odd (Nat.card X) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card X := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) 2 h2
-  exact h x x.2 (by rwa [Subgroup.orderOf_coe])
-
-theorem exists_orderOf_eq_two {X : Subgroup G} (h : ¬ Odd (Nat.card X)) :
-    ∃ x ∈ X, orderOf x = 2 := by
-  by_contra hne
-  push Not at hne
-  exact h (odd_card_of_forall_orderOf_ne_two hne)
-
-omit [Finite G] in
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa using (MulAut.conj g).orderOf_eq x
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
 
 theorem exists_conj_mem_of_isSylowOf {S H : Subgroup G} (hS : IsSylowOf 2 S H) {x : G}
     (hx : x ∈ H) (h2 : IsPGroup 2 (zpowers x)) : ∃ h ∈ H, h⁻¹ * x * h ∈ S := by
@@ -109,13 +89,13 @@ theorem tightlyEmbedded_of_isSylowOf {K H R : Subgroup G} (hK : TightlyEmbedded 
       rw [← hn]
       exact card_dvd_of_le hRH.le
   · by_contra hodd
-    obtain ⟨s, hs, hs2⟩ := exists_orderOf_eq_two hodd
+    obtain ⟨s, hs, hs2⟩ := Goldschmidt.LemmaX.exists_mem_orderOf_eq_two hodd
     have hsH : s ∈ H := (mem_inf.mp hs).1
     have hsg : g * s * g⁻¹ ∈ H := (mem_rightConjugate_iff H g s).mp (mem_inf.mp hs).2
-    have hps := isPGroup_zpowers_of_orderOf_eq_two hs2
+    have hps := isPGroup_zpowers_of_orderOf_two hs2
     have hps' : IsPGroup 2 (zpowers (g * s * g⁻¹)) := by
-      apply isPGroup_zpowers_of_orderOf_eq_two
-      rw [orderOf_conj_eq, hs2]
+      apply isPGroup_zpowers_of_orderOf_two
+      rw [Monster.GMS.orderOf_conj_aux, hs2]
     obtain ⟨m₁, hm₁, hr₁⟩ := exists_conj_mem_of_isSylowOf hRH hsH hps
     obtain ⟨m₂, hm₂, hr₂⟩ := exists_conj_mem_of_isSylowOf hRH hsg hps'
     set y := m₂⁻¹ * g * m₁ with hy
@@ -130,7 +110,7 @@ theorem tightlyEmbedded_of_isSylowOf {K H R : Subgroup G} (hK : TightlyEmbedded 
       by_contra hyN
       have hoddK := hK.2 y hyN
       have hord : orderOf (m₁⁻¹ * s * m₁) = 2 := by
-        rw [show m₁⁻¹ * s * m₁ = m₁⁻¹ * s * m₁⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, hs2]
+        rw [show m₁⁻¹ * s * m₁ = m₁⁻¹ * s * m₁⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, hs2]
       have hdvd : 2 ∣ Nat.card (K ⊓ rightConjugate K y : Subgroup G) := by
         rw [← hord, ← Subgroup.orderOf_mk (m₁⁻¹ * s * m₁) (mem_inf.mpr ⟨hr₁K, hr₁y⟩)]
         exact orderOf_dvd_natCard _
@@ -222,13 +202,9 @@ theorem tightlyEmbedded_conj {K : Subgroup G} (hK : TightlyEmbedded K) (g : G) :
   have h := StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g⁻¹
   rwa [rightConjugate, inv_inv] at h
 
-theorem isQuasisimple_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (h : CFSG.Open.IsQuasisimple H) : CFSG.Open.IsQuasisimple K :=
-  h.of_mulEquiv e.symm
-
 theorem isQuasisimple_conj {L : Subgroup G} (hL : CFSG.Open.IsQuasisimple ↥L) (g : G) :
     CFSG.Open.IsQuasisimple ↥(conj L g) :=
-  isQuasisimple_of_mulEquiv
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     (L.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective) hL
 
 end Conj
@@ -271,7 +247,7 @@ theorem four_dvd_card_of_isQuasisimple {A : Subgroup G} (hA : CFSG.Open.IsQuasis
     4 ∣ Nat.card A := by
   have : Group.IsPerfect ↥A := ⟨hA.1⟩
   have : Nontrivial ↥A := by
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_not_commute hA
+    obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm hA
     refine ⟨⟨⟨a, ha⟩, 1, fun h => hab ?_⟩⟩
     have : a = 1 := congrArg Subtype.val h
     rw [this, one_mul, mul_one]
@@ -334,7 +310,7 @@ theorem fusionStronglyEmbedded_of_tightlyEmbedded {K A S : Subgroup G} (hK : Tig
       exact card_dvd_of_le hSM
   ·
     by_contra hodd
-    obtain ⟨s, hs, hs2⟩ := exists_orderOf_eq_two hodd
+    obtain ⟨s, hs, hs2⟩ := Goldschmidt.LemmaX.exists_mem_orderOf_eq_two hodd
     have hsM : (s : G) ∈ M := (mem_inf.mp hs).1
     have hsa : (a : G) * s * (a : G)⁻¹ ∈ M := by
       obtain ⟨t, ht, hts⟩ := (mem_inf.mp hs).2
@@ -347,9 +323,9 @@ theorem fusionStronglyEmbedded_of_tightlyEmbedded {K A S : Subgroup G} (hK : Tig
       exact ht'
     have hs2' : orderOf (s : G) = 2 := by rwa [Subgroup.orderOf_coe]
     obtain ⟨m₁, hm₁, hr₁⟩ := exists_conj_mem_of_isSylowOf hSyl hsM
-      (isPGroup_zpowers_of_orderOf_eq_two hs2')
+      (isPGroup_zpowers_of_orderOf_two hs2')
     obtain ⟨m₂, hm₂, hr₂⟩ := exists_conj_mem_of_isSylowOf hSyl hsa
-      (isPGroup_zpowers_of_orderOf_eq_two (by rw [orderOf_conj_eq, hs2']))
+      (isPGroup_zpowers_of_orderOf_two (by rw [Monster.GMS.orderOf_conj_aux, hs2']))
     set y := m₂⁻¹ * (a : G) * m₁ with hy
     have hconj : y * (m₁⁻¹ * s * m₁) * y⁻¹ = m₂⁻¹ * ((a : G) * s * (a : G)⁻¹) * m₂ := by
       rw [hy]
@@ -362,7 +338,7 @@ theorem fusionStronglyEmbedded_of_tightlyEmbedded {K A S : Subgroup G} (hK : Tig
       by_contra hyN
       have hoddK := hK.2 y hyN
       have hord : orderOf (m₁⁻¹ * s * m₁) = 2 := by
-        rw [show m₁⁻¹ * (s : G) * m₁ = m₁⁻¹ * s * m₁⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, hs2']
+        rw [show m₁⁻¹ * (s : G) * m₁ = m₁⁻¹ * s * m₁⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, hs2']
       have hdvd : 2 ∣ Nat.card (K ⊓ rightConjugate K y : Subgroup G) := by
         rw [← hord, ← Subgroup.orderOf_mk (m₁⁻¹ * s * m₁) (mem_inf.mpr ⟨hr₁K, hr₁y⟩)]
         exact orderOf_dvd_natCard _

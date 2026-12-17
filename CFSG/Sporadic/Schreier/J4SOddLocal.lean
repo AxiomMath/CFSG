@@ -11,6 +11,8 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import Certificates.Kernel.J4Count.HOrder
 
 public noncomputable section
 
@@ -24,7 +26,7 @@ theorem conjOrbit_H_eq
   ext m
   constructor
   · rintro ⟨h, hh, rfl⟩
-    obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_H hh
+    obtain ⟨a, ha, k, hk, rfl⟩ := CertificateChecks.KernelJ4Count.exists_mul_of_mem_H' hh
     refine ⟨k, hk, ?_⟩
     have h1 : k * n * k⁻¹ ∈ N := conj_mem_N_of_mem_H k (K_le_H hk) n hn
     calc a * k * n * (a * k)⁻¹ = a * (k * n * k⁻¹) * a⁻¹ := by group

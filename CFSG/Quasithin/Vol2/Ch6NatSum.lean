@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6SL2Aut
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,41 +73,13 @@ theorem exists_mulEquiv_ch6 (D₁ : NatL2Data L W₁ n) (D₂ : NatL2Data L W₂
 
 end NatL2Data
 
-theorem le_normalizer_map_conj_ch6 {L X : Subgroup G} {t : G}
-    (hLX : L ≤ Subgroup.normalizer (X : Set G)) (htL : t ∈ Subgroup.normalizer (L : Set G)) :
-    L ≤ Subgroup.normalizer ((X.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  intro ℓ hℓ
-  refine ⟨t⁻¹ * ℓ * t, hLX ?_, ?_⟩
-  · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ htL) ℓ).mp hℓ
-    simpa using this
-  · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem mem_normalizer_of_map_conj_eq_natSum {X : Subgroup G} {t : G}
-    (h : X.map (MulAut.conj t).toMonoidHom = X) : t ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : t * y * t⁻¹ ∈ X.map (MulAut.conj t).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨y', hy', e⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at e
-    have : y' = y := by
-      have := congrArg (fun z => t⁻¹ * z * t) e
-      simpa [mul_assoc] using this
-    rwa [← this]
-
 theorem normalizer_le_of_isNatModCh5_ch6 [Finite G] {L M W U : Subgroup G} {n : ℕ}
     (hW : IsNatModCh5 L W n) (hML : M ≤ Subgroup.normalizer (L : Set G)) (hU : U ≠ ⊥)
     (hUW : U ≤ W) :
     M ⊓ Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (W : Set G) := by
   rintro m ⟨hm, hmU⟩
   set W' := W.map (MulAut.conj m).toMonoidHom with hW'
-  have hLW' := le_normalizer_map_conj_ch6 hW.1 (hML hm)
+  have hLW' := le_normalizer_map_conj_of_mem hW.1 (hML hm)
   have hN : L ≤ Subgroup.normalizer ((W ⊓ W' : Subgroup G) : Set G) := fun _ hl =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hW.1 hl, hLW' hl⟩
   have hUW' : U ≤ W' := by
@@ -122,7 +97,7 @@ theorem normalizer_le_of_isNatModCh5_ch6 [Finite G] {L M W U : Subgroup G} {n : 
   · have hle : W ≤ W' := (le_of_eq h0.symm).trans inf_le_right
     have hcard : Nat.card W' = Nat.card W :=
       Subgroup.card_map_of_injective (MulAut.conj m).injective
-    exact mem_normalizer_of_map_conj_eq_natSum (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
+    exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
 
 section Invariant
 
@@ -140,7 +115,7 @@ theorem exists_natural_invariant_ch6 (hT : IsPGroup 2 T)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hW₁V : W₁ ≤ V := hsup ▸ le_sup_left
   have hW₂V : W₂ ≤ V := hsup ▸ le_sup_right
   have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
@@ -152,12 +127,12 @@ theorem exists_natural_invariant_ch6 (hT : IsPGroup 2 T)
     intro ℓ hℓ w hw
     have h := hf ⟨ℓ, hℓ⟩ w
     have e : (⟨ℓ * w * ℓ⁻¹, hw⟩ : ↥W₂) = conjAct W₂ ⟨ℓ, h₂.data.le_normalizer hℓ⟩ w :=
-      Subtype.ext (conjAct_apply_coe ⟨ℓ, h₂.data.le_normalizer hℓ⟩ w).symm
-    rw [e, h, conjAct_apply_coe]
-  choose a ha b hb hab using fun v : ↥V => exists_mul_of_mem_sup hcomm (hsup.ge v.2)
+      Subtype.ext (Ch4.G2Ru.conjAct_apply_coe ⟨ℓ, h₂.data.le_normalizer hℓ⟩ w).symm
+    rw [e, h, Ch4.G2Ru.conjAct_apply_coe]
+  choose a ha b hb hab using fun v : ↥V => exists_mul_of_mem_sup' hcomm (hsup.ge v.2)
   have huniq : ∀ (v : ↥V) {a' b' : G}, a' ∈ W₁ → b' ∈ W₂ → a' * b' = v →
       a v = a' ∧ b v = b' := fun v a' b' ha' hb' h' =>
-    eq_of_mul_eq hdisj (ha v) ha' (hb v) hb' ((hab v).trans h'.symm)
+    CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj (ha v) ha' (hb v) hb' ((hab v).trans h'.symm)
   have hb_mul : ∀ v w : ↥V, b (v * w) = b v * b w := fun v w =>
     (huniq (v * w) (W₁.mul_mem (ha v) (ha w)) (W₂.mul_mem (hb v) (hb w)) (by
       show a v * a w * (b v * b w) = (v : G) * w
@@ -396,7 +371,7 @@ theorem exists_natural_invariant_ch6 (hT : IsPGroup 2 T)
     omega
   have hactP : ∀ (t : ↥T) (X : N), P (X.1.map (MulAut.conj (t : G)).toMonoidHom) := by
     rintro ⟨t, ht⟩ ⟨X, hXV, hLX, hX1, hXV'⟩
-    refine ⟨?_, le_normalizer_map_conj_ch6 hLX (hTL ht), ?_, ?_⟩
+    refine ⟨?_, le_normalizer_map_conj_of_mem hLX (hTL ht), ?_, ?_⟩
     · rintro _ ⟨x, hx, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp (hTV ht) x).mp (hXV hx)
     · exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj t).injective).not.mpr hX1
@@ -429,7 +404,7 @@ theorem exists_natural_invariant_ch6 (hT : IsPGroup 2 T)
   have hTX : T ≤ Subgroup.normalizer (X.1 : Set G) := by
     intro t ht
     have := congrArg Subtype.val (hX ⟨t, ht⟩)
-    exact mem_normalizer_of_map_conj_eq_natSum this
+    exact mem_normalizer_of_map_conj_eq_self this
   refine ⟨X.1, X.2.1, hTX, ?_⟩
   exact (eq_or_isNatModCh5_of_le_sum ⟨W₁, W₂, hL₁, hL₂, hdisj, hsup, h₁, h₂⟩ hVc X.2.1
     X.2.2.1 X.2.2.2.1).resolve_left X.2.2.2.2
@@ -475,7 +450,7 @@ theorem card_fixed_le_of_sum_ch6 (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
     intro c1 c2
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.ge hv)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.ge hv)
     have e1 := Subgroup.mem_centralizer_iff.mp c1 a ha
     have e2 := Subgroup.mem_centralizer_iff.mp c2 b hb
     calc a * b * x = a * (b * x) := by group
@@ -503,11 +478,11 @@ theorem card_fixed_le_of_sum_ch6 (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
     have hle₁ := h₁.data.card_fixed_le_two_pow ⟨x, hx₁⟩ hxL hx₁C
     have hle₂ := h₂.data.card_fixed_le_two_pow ⟨x, hx₂⟩ hxL hx₂C
     choose a ha b hb hab using fun v : ↥(V ⊓ Subgroup.centralizer ({x} : Set G)) =>
-      exists_mul_of_mem_sup hcomm (hsup.ge v.2.1)
+      exists_mul_of_mem_sup' hcomm (hsup.ge v.2.1)
     have hfix : ∀ v : ↥(V ⊓ Subgroup.centralizer ({x} : Set G)),
         x * a v * x⁻¹ = a v ∧ x * b v * x⁻¹ = b v := by
       intro v
-      refine conj_eq_of_conj_mul_eq hdisj hx₁ hx₂ (ha v) (hb v) ?_
+      refine fix_of_mul_fix hdisj hx₁ hx₂ (ha v) (hb v) ?_
       have hv := Subgroup.mem_centralizer_iff.mp v.2.2 x (Set.mem_singleton x)
       rw [hab v, hv, mul_inv_cancel_right]
     have hcent : ∀ {y : G}, x * y * x⁻¹ = y → y ∈ Subgroup.centralizer ({x} : Set G) := by
@@ -536,7 +511,7 @@ theorem card_fixed_le_of_sum_ch6 (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
   ·
     set W₂' := W₂.map (MulAut.conj x).toMonoidHom with hW₂'
     have hN : L ≤ Subgroup.normalizer ((W₂ ⊓ W₂' : Subgroup G) : Set G) := fun _ hl =>
-      Subgroup.inf_normalizer_le_normalizer_inf ⟨hL₂ hl, le_normalizer_map_conj_ch6 hL₂ hxL hl⟩
+      Subgroup.inf_normalizer_le_normalizer_inf ⟨hL₂ hl, le_normalizer_map_conj_of_mem hL₂ hxL hl⟩
     have h0 : W₂ ⊓ W₂' = ⊥ := by
       rcases h₂.irreducible (W₂ ⊓ W₂') inf_le_left hN with h0 | h0
       · exact h0
@@ -545,7 +520,7 @@ theorem card_fixed_le_of_sum_ch6 (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
         have hle : W₂ ≤ W₂' := (le_of_eq h0.symm).trans inf_le_right
         have hcard : Nat.card W₂' = Nat.card W₂ :=
           Subgroup.card_map_of_injective (MulAut.conj x).injective
-        exact mem_normalizer_of_map_conj_eq_natSum (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
+        exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
     have hdisj' : (V ⊓ Subgroup.centralizer ({x} : Set G)) ⊓ W₂ = ⊥ := by
       rw [eq_bot_iff, ← h0]
       rintro y ⟨⟨-, hyx⟩, hy⟩

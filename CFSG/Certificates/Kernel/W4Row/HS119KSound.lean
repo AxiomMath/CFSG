@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,11 +25,6 @@ theorem fd_eq_pg (w P x : ℕ) : fd w P x = CFSG.KC.Enum.pg w (CFSG.KS.mask w) P
 theorem fun_fd_eq_pg (w P : ℕ) :
     (fun x => fd w P x) = fun x => CFSG.KC.Enum.pg w (CFSG.KS.mask w) P x :=
   funext fun x => fd_eq_pg w P x
-
-theorem beq_zero_false {k : ℕ} (hk : k ≠ 0) : Nat.beq k 0 = false := by
-  cases h : Nat.beq k 0
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true h) hk
 
 @[expose] def eF {G : Type*} [Group G] (PA : ℕ → ℕ) (g : ℕ → G) : ℕ → ℕ → G
   | 0, _ => 1
@@ -43,26 +43,22 @@ theorem treeAt_spec {M : ℕ → ℕ → ℕ} {one : ℕ} {G : ℕ → ℕ} {nG 
   change letB (PA (k + 1)) (fun r => letB (Nat.land r 16777215) fun p =>
     letB (Nat.shiftRight r 24) fun l => andB (Nat.blt p (k + 1))
       (andB (Nat.blt l nG) (Nat.beq (E (k + 1)) (M (E p) (G l))))) = true at h
-  rw [letB_eq, letB_eq, letB_eq, andB_iff, andB_iff, blt_iff, blt_iff, beq_iff] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', andB_iff, andB_iff, blt_eq_true, blt_eq_true, beq_eq_true] at h
   exact h
-
-theorem treeAt_zero {M : ℕ → ℕ → ℕ} {one : ℕ} {G : ℕ → ℕ} {nG : ℕ} {E PA : ℕ → ℕ}
-    (h : CFSG.KC.Misc.Clos.treeAt M one G nG E PA 0 = true) : E 0 = one :=
-  Nat.eq_of_beq_eq_true h
 
 theorem evS_succ (PA G : ℕ → ℕ) (f k x : ℕ) (hk : k ≠ 0) :
     evS PA G (f + 1) k x =
       evS PA G f (Nat.land (PA k) 16777215) (fd 12 (G (Nat.shiftRight (PA k) 24)) x) := by
   change Bool.rec (motive := fun _ => ℕ) (letN (PA k) fun r => evS PA G f (Nat.land r 16777215)
     (fd 12 (G (Nat.shiftRight r 24)) x)) x (Nat.beq k 0) = _
-  rw [beq_zero_false hk, letN_eq]
+  rw [beq_ne hk, letN_eq]
 
 theorem evSI_succ (PA GI : ℕ → ℕ) (f k x : ℕ) (hk : k ≠ 0) :
     evSI PA GI (f + 1) k x =
       fd 12 (GI (Nat.shiftRight (PA k) 24)) (evSI PA GI f (Nat.land (PA k) 16777215) x) := by
   change Bool.rec (motive := fun _ => ℕ) (letN (PA k) fun r => fd 12 (GI (Nat.shiftRight r 24))
     (evSI PA GI f (Nat.land r 16777215) x)) x (Nat.beq k 0) = _
-  rw [beq_zero_false hk, letN_eq]
+  rw [beq_ne hk, letN_eq]
 
 theorem parK_succ (PA : ℕ → ℕ) (gout f k : ℕ) (hk : k ≠ 0) :
     parK PA gout (f + 1) k = Nat.xor (parK PA gout f (Nat.land (PA k) 16777215))
@@ -70,7 +66,7 @@ theorem parK_succ (PA : ℕ → ℕ) (gout f k : ℕ) (hk : k ≠ 0) :
   change Bool.rec (motive := fun _ => ℕ) (letN (PA k) fun r =>
     Nat.xor (parK PA gout f (Nat.land r 16777215))
       (Nat.land (Nat.shiftRight gout (Nat.shiftRight r 24)) 1)) 0 (Nat.beq k 0) = _
-  rw [beq_zero_false hk, letN_eq]
+  rw [beq_ne hk, letN_eq]
 
 theorem parK_zero (PA : ℕ → ℕ) (gout f : ℕ) : parK PA gout (f + 1) 0 = 0 := rfl
 
@@ -130,13 +126,9 @@ theorem eF_mem {G : Type*} [Group G] {g : ℕ → G} {H : Subgroup G}
     · obtain ⟨hp, hl⟩ := ht k hk h0
       exact H.mul_mem (ih _ (lt_trans hp hk)) (hg _ hl)
 
-theorem img_lt (s i : ℕ) : img s i < 32 := by
-  rw [img_eq]
-  exact Nat.mod_lt _ (by norm_num)
-
 theorem img_mul32 {s t i : ℕ} (hi : i < 32) : img (mul 32 s t) i = img s (img t i) := by
   unfold mul
-  rw [img_eq, ofFn_eq, E_digit (fun j _ => img_lt _ _) hi]
+  rw [img_eq, ofFn_eq, E_digit (fun j _ => LQT.M.GrpP.img_lt32 _ _) hi]
 
 theorem img_one32 {i : ℕ} (hi : i < 32) : img (one 32) i = i := by
   unfold one
@@ -165,7 +157,7 @@ theorem evS_om {G SEc Gc Om : ℕ → ℕ} (h0 : SEc 0 = one 32)
         rw [e] at hd
         change (_ ^^^ 0) < 2 at hd
         rwa [Nat.xor_zero] at hd
-      rw [evS_succ PA G f k _ hk0, hrho _ hl i hi, ih _ (lt_trans hp hk) hd' _ (img_lt _ _), he,
+      rw [evS_succ PA G f k _ hk0, hrho _ hl i hi, ih _ (lt_trans hp hk) hd' _ (LQT.M.GrpP.img_lt32 _ _), he,
         img_mul32 hi]
 
 theorem code_of_tree {SEc Gc : ℕ → ℕ} (h0 : SEc 0 = one 32)
@@ -223,9 +215,6 @@ theorem lt_two_of_xor {x b : ℕ} (h : Nat.xor x b < 2) (hb : b < 2) : x < 2 := 
   rw [e]
   exact xor_lt_two h hb
 
-theorem bit_lt_two (gout l : ℕ) : Nat.land (Nat.shiftRight gout l) 1 < 2 :=
-  Nat.lt_succ_of_le Nat.and_le_right
-
 theorem parK_par {gout f k : ℕ} (h : parK PA gout (f + 1) k < 2) (hk : k ≠ 0) :
     parK PA gout f (Nat.land (PA k) 16777215) < 2 := by
   rw [parK_succ PA gout f k hk] at h
@@ -272,7 +261,7 @@ theorem conjP_succ (CG : ℕ → ℕ) (f c a : ℕ) (hc : c ≠ 0) :
       conjP PA CG f (Nat.land (PA c) 16777215) (fd 8 (CG (Nat.shiftRight (PA c) 24)) a) := by
   change Bool.rec (motive := fun _ => ℕ) (letN (PA c) fun r => conjP PA CG f (Nat.land r 16777215)
     (fd 8 (CG (Nat.shiftRight r 24)) a)) a (Nat.beq c 0) = _
-  rw [beq_zero_false hc, letN_eq]
+  rw [beq_ne hc, letN_eq]
 
 theorem conjP_spec {G : Type*} [Group G] {g ι : ℕ → G} {CG : ℕ → ℕ}
     (ht : ∀ k < N, k ≠ 0 → Nat.land (PA k) 16777215 < k ∧ Nat.shiftRight (PA k) 24 < nG)
@@ -299,9 +288,6 @@ theorem conjP_spec {G : Type*} [Group G] {g ι : ℕ → G} {CG : ℕ → ℕ}
   if Nat.shiftRight c 10 = 0 then e (Nat.land c 1023)
   else if Nat.shiftRight c 10 = 1 then (e (Nat.land c 1023))⁻¹
   else if Nat.shiftRight c 10 = 2 then a (Nat.land c 1023) else (a (Nat.land c 1023))⁻¹
-
-theorem land1023_lt (c : ℕ) : Nat.land c 1023 < 1024 :=
-  Nat.lt_succ_of_le Nat.and_le_right
 
 theorem evL_rep {G GI A AI : ℕ → ℕ} {e a : ℕ → Equiv.Perm (Fin n)}
     (he : ∀ v < 1024, RepF n (evS PA G 9 v) (e v) ∧ RepF n (evSI PA GI 9 v) (e v)⁻¹)
@@ -376,7 +362,7 @@ theorem evWI_rep {Le : ℕ → ℕ → ℕ} {lt : ℕ → Equiv.Perm (Fin n)} {W
 
 theorem bitB_iff (x i : ℕ) : bitB x i = true ↔ x.testBit i := by
   unfold bitB
-  rw [beq_iff, Nat.testBit_eq_decide_div_mod_eq]
+  rw [beq_eq_true, Nat.testBit_eq_decide_div_mod_eq]
   change (x >>> i) &&& 1 = 1 ↔ _
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, decide_eq_true_iff]
 
@@ -390,7 +376,7 @@ theorem testBit_fold2 (u v : ℕ → ℕ) (b : ℕ) : ∀ m, (Nat.rec (motive :=
     change (Nat.lor (Nat.lor (Nat.rec (motive := fun _ => ℕ) 0
       (fun i acc => Nat.lor (Nat.lor acc (Nat.shiftLeft 1 (u i))) (Nat.shiftLeft 1 (v i))) m)
         (Nat.shiftLeft 1 (u m))) (Nat.shiftLeft 1 (v m))).testBit b = true ↔ _
-    rw [lor_eq, lor_eq, Nat.testBit_or, Nat.testBit_or, Bool.or_eq_true, Bool.or_eq_true, ih,
+    rw [cctOr_eq, cctOr_eq, Nat.testBit_or, Nat.testBit_or, Bool.or_eq_true, Bool.or_eq_true, ih,
       Nat.testBit_two_pow, Nat.testBit_two_pow, decide_eq_true_iff, decide_eq_true_iff]
     constructor
     · rintro ((⟨i, hi, h⟩ | h) | h)
@@ -401,7 +387,7 @@ theorem testBit_fold2 (u v : ℕ → ℕ) (b : ℕ) : ∀ m, (Nat.rec (motive :=
 
 theorem lMask_testBit (L b : ℕ) :
     (lMask L).testBit b = true ↔ ∃ i < fd 8 L 0, fd 8 L (i + 1) = b :=
-  testBit_fold (fun i => fd 8 L (i + 1)) b _
+  mem_orRec (fun i => fd 8 L (i + 1)) b _
 
 theorem cMask_testBit (CG PT IX : ℕ → ℕ) (c t L b : ℕ) :
     (cMask PA CG PT IX c t L).testBit b = true ↔ ∃ i < fd 8 L 0,
@@ -421,7 +407,7 @@ theorem eq5_spec {b5 : ℕ} {f g : ℕ → ℕ} (h : eq5 b5 f g = true) :
   have h' := (allN_iff _ _).1 h
   have hq : ∀ q < 5, f (bp b5 q) = g (bp b5 q) := fun q hq => by
     have := h' q hq
-    rw [letB_eq, beq_iff] at this
+    rw [Misc.E6Std.letB_eq', beq_eq_true] at this
     exact this
   exact ⟨hq 0 (by norm_num), hq 1 (by norm_num), hq 2 (by norm_num), hq 3 (by norm_num),
     hq 4 (by norm_num)⟩

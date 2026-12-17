@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLPumpX
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.KGroups.TwoA7Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,27 +12,6 @@ namespace CFSG.GH74.GLS.SP.Local
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS
 open scoped commutatorElement
-
-theorem mem_normalizer_of_conj {G : Type} [Group G] {I : Subgroup G} {c : G}
-    (h1 : ∀ i ∈ I, c * i * c⁻¹ ∈ I) (h2 : ∀ i ∈ I, c⁻¹ * i * c ∈ I) :
-    c ∈ normalizer (I : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hh => ?_⟩
-  have := h2 _ hh
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_of_comm {G : Type} [Group G] {I : Subgroup G} {c : G}
-    (hc : ∀ i ∈ I, c * i = i * c) : c ∈ normalizer (I : Set G) := by
-  refine mem_normalizer_of_conj (fun i hi => ?_) (fun i hi => ?_)
-  · have : c * i * c⁻¹ = i := by rw [hc i hi]; group
-    rw [this]; exact hi
-  · have : c⁻¹ * i * c = i := by
-      have h := hc i hi
-      calc c⁻¹ * i * c = c⁻¹ * (i * c) := by group
-        _ = c⁻¹ * (c * i) := by rw [h]
-        _ = i := by group
-    rw [this]; exact hi
 
 theorem two_mem_sup_of_odd {G : Type} [Group G] [Finite G] {N F : Subgroup G}
     (hF : Odd (Nat.card ↥F)) (hnorm : F ≤ normalizer (N : Set G)) :
@@ -141,10 +122,10 @@ theorem W_le_normalizer_I :
   have ht : ∀ i ∈ I, t * i = i * t := fun i hi =>
     (mem_centralizer_singleton_iff.mp (S.I_le_W hi).2).symm
   refine sup_le (sup_le ?_ ?_) (sup_le le_normalizer ?_)
-  · rw [zpowers_le]; exact mem_normalizer_of_comm hz
-  · rw [zpowers_le]; exact mem_normalizer_of_comm ht
+  · rw [zpowers_le]; exact CFSG.normalizer_of_commute hz
+  · rw [zpowers_le]; exact CFSG.normalizer_of_commute ht
   · intro f hf
-    exact mem_normalizer_of_conj (S.F₀_norm f hf)
+    exact mem_normalizer_of_conj' (S.F₀_norm f hf)
       (fun i hi => by simpa using S.F₀_norm f⁻¹ (inv_mem hf) i hi)
 
 theorem W_normalizes_I : ∀ g ∈ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G),
@@ -211,7 +192,7 @@ theorem I_quasisimple : IsQuasisimple ↥I ∧ center ↥I = ⊥ := by
   exact CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (Q := ↥I) S.I_noncomm
 
 theorem F₀_le_normalizer_I : F₀ ≤ normalizer (I : Set G) := fun f hf =>
-  mem_normalizer_of_conj (S.F₀_norm f hf)
+  mem_normalizer_of_conj' (S.F₀_norm f hf)
     (fun i hi => by simpa using S.F₀_norm f⁻¹ (inv_mem hf) i hi)
 
 theorem W_cen_mem : ∀ w ∈ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G),
@@ -303,7 +284,7 @@ theorem W_cen_mem : ∀ w ∈ centralizer ({z} : Set G) ⊓ centralizer ({t} : S
 theorem pPrimeCore_W :
     pPrimeCore 2 ↥(centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G)) = ⊥ := by
   set W := centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) with hW
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥W)) := TwoThin.odd_card_pPrimeCore ↥W
+  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥W)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥W
   have hNW : (pPrimeCore 2 ↥W).map W.subtype ≤ W := by
     rintro _ ⟨a, -, rfl⟩
     exact a.2

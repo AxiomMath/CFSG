@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderUnitaryCoord
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -55,33 +56,6 @@ theorem card_fix_sq [CharP K 2] (θ : K →+* K) (hθ : ∀ x, θ (θ x) = x) {e
   rw [Nat.card_prod] at h1 h2
   rw [sq]
   exact le_antisymm h1 h2
-
-theorem pow_card_fix (θ : K →+* K) {x : K} (hx : θ x = x) :
-    x ^ Nat.card {y : K // θ y = y} = x := by
-  let F : Subfield K :=
-    { carrier := {y | θ y = y}
-      mul_mem' := fun {a b} ha hb => by
-        change θ (a * b) = a * b
-        rw [map_mul, show θ a = a from ha, show θ b = b from hb]
-      one_mem' := map_one θ
-      add_mem' := fun {a b} ha hb => by
-        change θ (a + b) = a + b
-        rw [map_add, show θ a = a from ha, show θ b = b from hb]
-      zero_mem' := map_zero θ
-      neg_mem' := fun {a} ha => by
-        change θ (-a) = -a
-        rw [map_neg, show θ a = a from ha]
-      inv_mem' := fun a ha => by
-        change θ a⁻¹ = a⁻¹
-        rw [map_inv₀, show θ a = a from ha] }
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.pow_card (⟨x, hx⟩ : F)
-  have hcard : Fintype.card F = Nat.card {y : K // θ y = y} := by
-    rw [← Nat.card_eq_fintype_card]
-    rfl
-  rw [hcard] at h
-  have h2 := congrArg (fun y : F => (y : K)) h
-  simpa only [SubmonoidClass.coe_pow] using h2
 
 omit [Finite K] in
 theorem card_pow_eq_self_le {n : ℕ} (hn : 2 ≤ n) : Nat.card {x : K // x ^ n = x} ≤ n := by

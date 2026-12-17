@@ -73,7 +73,7 @@ theorem Vt_le_of_not_inf_CN_le_Q (h34 : Stroth34Statement) (h311a : Stroth311aSt
     (hA : ¬ Z0 ⊓ hc.CN x ≤ Q) :
     Vt M (LB M Q B) B Z t ≤ Vt M (LB M Q B) B Z x := by
   classical
-  obtain ⟨s, hs0, hsQ⟩ := IsConcreteLE.not_le_iff_exists.mp hA
+  obtain ⟨s, hs0, hsQ⟩ := not_le_iff_exists_mem_notMem.mp hA
   obtain ⟨hsZ, hsN⟩ := Subgroup.mem_inf.mp hs0
   have hcommS := comm_CN_mem_Q_of_mem_inf h34 h311a h311bComm h311bCard cfg hxK hxQ hP4 hsZ hsN
   have hs := cfg.hs
@@ -105,7 +105,7 @@ theorem Vt_le_of_not_inf_CN_le_Q (h34 : Stroth34Statement) (h311a : Stroth311aSt
   obtain ⟨hZQ, hZc, hcomm, hsq⟩ := n12Q_holds G M Q Z B hc
   obtain ⟨lam, hlam⟩ := n12Lam_holds G M Q Z B hc
   have hnd := n12Lemma1_holds G M Q Z B hc lam hlam
-  have hZV : Z ≤ Vt M (LB M Q B) B Z x := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z x := aux_Z_le_Vt
   have hstrong := propAGroup_strong Q Z (Vt M (LB M Q B) B Z x)
     (Wt Q (Vt M (LB M Q B) B Z x)) (QB B ⊓ Wt Q (Vt M (LB M Q B) B Z x))
     (QB (conjSubgroup r' B) ⊓ Wt Q (Vt M (LB M Q B) B Z x)) (B ⊔ Z)
@@ -118,7 +118,7 @@ theorem Vt_le_of_not_inf_CN_le_Q (h34 : Stroth34Statement) (h311a : Stroth311aSt
   obtain ⟨g, hgmem, q₀, hq₀, hsg⟩ := exists_mul_of_mem_sup_of_le_normalizer
     (H := QB B ⊓ M) (K := Q) (fun g hg => hc.hyp.Q_normal.2 hg.2)
     (show s ∈ (QB B ⊓ M) ⊔ Q by rw [sup_comm]; exact hsL)
-  have hq₀CN : q₀ ∈ hc.CN x := sec8_Q_le_CN hc hxL hq₀
+  have hq₀CN : q₀ ∈ hc.CN x := endgO_Q_le_CN hc hxL hq₀
   have hgeq : g = s * q₀⁻¹ := by rw [← hsg]; group
   have hgCN : g ∈ hc.CN x := by
     rw [hgeq]
@@ -161,7 +161,7 @@ theorem Vt_le_of_not_inf_CN_le_Q (h34 : Stroth34Statement) (h311a : Stroth311aSt
     rw [← commutatorElement_inv]
     exact (Vt M (LB M Q B) B Z x).inv_mem h3
   have hUle : ⁅Q, Subgroup.zpowers s⁆ ≤ Vt M (LB M Q B) B Z x :=
-    commutator_zpowers_le hnormV hsV
+    ggQ2x_commutator_zpowers_le hnormV hsV
   rw [← hcen.2.2 s hsZ hsQ]
   exact sup_le hUle hZV
 
@@ -184,8 +184,8 @@ theorem false_of_not_inf_CN_le_Q_free (h34 : Stroth34Statement) (h311a : Stroth3
     Subgroup.eq_of_le_of_card_ge hVle (le_of_eq (hsx.card_V.trans hs.card_V.symm))
   have hBh : conjSubgroup h B ≤ Vt M (LB M Q B) B Z t := by
     rw [hVeq]
-    exact sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := x) cfg.hh hxL'
-  have hmV : conjSubgroup h B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hBh sec39_Z_le_Vt
+    exact aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := x) cfg.hh hxL'
+  have hmV : conjSubgroup h B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hBh aux_Z_le_Vt
   obtain ⟨ρ, hρR, hρ⟩ := step93One_of h34 h311a h311bComm h312b G M Q Z B hc n t hs r cfg.hr Z0
     cfg.hZ0 cfg.hsc h cfg.hh hmV
   have hρM : ρ ∈ M := hc.Rt_le_M t hρR

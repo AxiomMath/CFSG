@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.A2ModPLc
 public import CFSG.LargeExtraspecial.A2ModSLModel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,14 +26,10 @@ theorem elemTv_eq_transvection {i j : Fin k} (hij : i ≠ j) :
     elemTv i j = SpecialLinearGroup.transvection hij 1 :=
   (transvection_eq_tv hij 1).symm
 
-theorem single_dotProduct_single_of_ne {i j : Fin k} (hij : i ≠ j) :
-    (Pi.single j (1 : ZMod 2) : Fin k → ZMod 2) ⬝ᵥ Pi.single i 1 = 0 := by
-  rw [single_dotProduct, one_mul, Pi.single_eq_of_ne hij.symm]
-
 theorem elemTv_mem_transvectionSet {i j : Fin k} (hij : i ≠ j) :
     elemTv i j ∈ transvectionSet k (ZMod 2) :=
   tv_mem_transvectionSet (Pi.single_ne_zero_iff.mpr one_ne_zero)
-    (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dotProduct_single_of_ne hij)
+    (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dot_single_ne hij)
 
 theorem elemTv_eq_commutator {i l j : Fin k} (hil : i ≠ l) (hlj : l ≠ j) (hij : i ≠ j) :
     elemTv i j = ⁅elemTv i l, elemTv l j⁆ := by
@@ -40,11 +39,6 @@ theorem elemTv_eq_commutator {i l j : Fin k} (hil : i ≠ l) (hlj : l ≠ j) (hi
 section Commute
 
 variable {X : Type*} [Group X] (Ψ : SpecialLinearGroup (Fin k) (ZMod 2) →* X) {a : X}
-
-theorem commute_commutatorElement {x y : X} (hx : Commute a x) (hy : Commute a y) :
-    Commute a ⁅x, y⁆ := by
-  rw [commutatorElement_def]
-  exact ((hx.mul_right hy).mul_right hx.inv_right).mul_right hy.inv_right
 
 theorem commute_elemTv_of_lt
     (h : ∀ i j : Fin k, j.val + 1 = i.val → Commute a (Ψ (elemTv i j))) :
@@ -60,7 +54,7 @@ theorem commute_elemTv_of_lt
       have hlj : l ≠ j := fun e => by have := congrArg Fin.val e; simp [hl] at this
       have hij' : i ≠ j := fun e => by have := congrArg Fin.val e; omega
       rw [elemTv_eq_commutator hil hlj hij', map_commutatorElement]
-      exact commute_commutatorElement (ih i l (by simp [hl]; omega)) (h l j (by simp [hl]))
+      exact LieType.Chevalley.G2FieldFour.commute_commutatorElement (ih i l (by simp [hl]; omega)) (h l j (by simp [hl]))
   intro i j hij
   rw [Fin.lt_def] at hij
   exact key (i.val - j.val - 1) i j (by omega)
@@ -79,7 +73,7 @@ theorem commute_elemTv_of_lt'
       have hlj : l ≠ j := fun e => by have := congrArg Fin.val e; simp [hl] at this; omega
       have hij' : i ≠ j := fun e => by have := congrArg Fin.val e; omega
       rw [elemTv_eq_commutator hil hlj hij', map_commutatorElement]
-      exact commute_commutatorElement (h i l (by simp [hl])) (ih l j (by simp [hl]; omega))
+      exact LieType.Chevalley.G2FieldFour.commute_commutatorElement (h i l (by simp [hl])) (ih l j (by simp [hl]; omega))
   intro i j hij
   rw [Fin.lt_def] at hij
   exact key (j.val - i.val - 1) i j (by omega)

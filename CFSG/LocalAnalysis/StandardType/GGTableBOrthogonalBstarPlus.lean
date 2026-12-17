@@ -64,18 +64,18 @@ theorem ggBstarElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨g, hgO, χ, hχ, hsurj⟩ := exists_orth_conj_plus hp2 hζo hAGO hAGe (hAGc ▸ hr)
   have hcA : ∀ (a : LargeEvenOmega (LargeEvenQPlus K m)) (ha : a ∈ E₀),
       ((conjOmega hgO a : LargeEvenOmega (LargeEvenQPlus K m)) : GL (Fin m ⊕ Fin m) K) =
-      TauCeti.diagGL (pairedUnits fun j => χ j ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩) := by
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits fun j => χ j ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩) := by
     intro a ha
     have h1 := hχ ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩
     rw [coe_conjOmega]
     rw [← h1]
   have hE₁diag : ∀ e ∈ E₀.map (conjOmega hgO).toMonoidHom,
-      ∃ δ, (e : GL (Fin m ⊕ Fin m) K) = TauCeti.diagGL δ := by
+      ∃ δ, (e : GL (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal δ := by
     rintro _ ⟨a, ha, rfl⟩
     exact ⟨_, hcA a ha⟩
   have hE₁surj : ∀ u : Fin m → Kˣ, (∀ k, u k ^ p = 1) →
       ∃ e ∈ E₀.map (conjOmega hgO).toMonoidHom,
-        (e : GL (Fin m ⊕ Fin m) K) = TauCeti.diagGL (pairedUnits u) := by
+        (e : GL (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal (pairedUnits u) := by
     intro u hu
     obtain ⟨x, hx⟩ := hsurj u hu
     obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.mp x.2
@@ -108,13 +108,13 @@ theorem ggBstarElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hu₁, Pi.mul_apply, Pi.mulSingle_eq_of_ne h0, Pi.mulSingle_eq_of_ne h1, one_mul]
   set E₁ := E₀.map (conjOmega hgO).toMonoidHom with hE₁
   set H : Set (LargeEvenOmega (LargeEvenQPlus K m)) := {h | h ∈ E₁ ∧
-    ((h : GL (Fin m ⊕ Fin m) K) = TauCeti.diagGL (pairedUnits u₁) ∨
+    ((h : GL (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal (pairedUnits u₁) ∨
       ∃ j : Fin m, j ≠ i₀ ∧ j ≠ i₁ ∧
-        (h : GL (Fin m ⊕ Fin m) K) = TauCeti.diagGL (pairedUnits (Pi.mulSingle j ζ)))} with hH
+        (h : GL (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle j ζ)))} with hH
   have hHE : H ⊆ E₁ := fun h hh => hh.1
   obtain ⟨h₁, h₁E, hh₁⟩ := hE₁surj u₁ hu₁p
   have hHsiegel : ∀ h ∈ H, ∃ u : Fin m → Kˣ, (h : GL (Fin m ⊕ Fin m) K) =
-      TauCeti.diagGL (pairedUnits u) ∧ (u i₀ : K) * (u i₁ : K) = 1 := by
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits u) ∧ (u i₀ : K) * (u i₁ : K) = 1 := by
     rintro h ⟨-, hh | ⟨j, hj0, hj1, hh⟩⟩
     · refine ⟨u₁, hh, ?_⟩
       rw [hu₁0, hu₁1]
@@ -172,11 +172,11 @@ theorem ggBstarElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, ht₀]
         have h1 := diagGL_pairedUnits_conj_siegelGL (Pi.mulSingle i₀ ζ) i₀ i₁ (-c')
         rw [Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne h01, Units.val_one, mul_one] at h1
-        calc (y' : GL (Fin m ⊕ Fin m) K) * TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ)) *
+        calc (y' : GL (Fin m ⊕ Fin m) K) * Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ)) *
               (y' : GL (Fin m ⊕ Fin m) K)⁻¹ *
-              (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ)))⁻¹ =
-            siegelGL i₀ i₁ c' * (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ)) *
-              siegelGL i₀ i₁ (-c') * (TauCeti.diagGL (pairedUnits (Pi.mulSingle i₀ ζ)))⁻¹) := by
+              (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ)))⁻¹ =
+            siegelGL i₀ i₁ c' * (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ)) *
+              siegelGL i₀ i₁ (-c') * (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle i₀ ζ)))⁻¹) := by
               rw [hy', siegelGL_inv]
               group
           _ = siegelGL i₀ i₁ (c' + (ζ : K) * -c') := by rw [h1, siegelGL_mul]
@@ -211,8 +211,8 @@ theorem ggBstarElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     simp [hφ₁, hφE a ha]
   obtain ⟨t₀, ht₀E, ht₀⟩ := hE₁surj (Pi.mulSingle i₀ ζ) (hpow1 i₀ ζ hζ)
   have hsep : ∀ i, i ≠ Sum.inl i₀ → i ≠ Sum.inr i₀ → i ≠ Sum.inl i₁ → i ≠ Sum.inr i₁ → ∀ k,
-      (∀ h ∈ H, ∀ δ, (h : GL (Fin m ⊕ Fin m) K) = TauCeti.diagGL δ → δ k = δ i) →
-      ∀ e ∈ E₁, ∀ δ, (e : GL (Fin m ⊕ Fin m) K) = TauCeti.diagGL δ → δ k = δ i := by
+      (∀ h ∈ H, ∀ δ, (h : GL (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal δ → δ k = δ i) →
+      ∀ e ∈ E₁, ∀ δ, (e : GL (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal δ → δ k = δ i := by
     intro i hi0 hi0' hi1 hi1' k hk e _ δ _
     obtain ⟨j, hj0, hj1, hij⟩ : ∃ j : Fin m, j ≠ i₀ ∧ j ≠ i₁ ∧ (i = Sum.inl j ∨ i = Sum.inr j) := by
       rcases i with j | j

@@ -38,7 +38,7 @@ theorem s16c167_not_le_M_of_choice (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
       intro B hBA hlt
       have hlt' : E3.mQuot (conjSubgroup V g) B < E3.sParam hVel := by
         rw [E3.sParam_conj hV g hVel]; omega
-      exact (E3.e3_6 hVel hBA le_rfl hlt' (B2F.isPGroup_of_isElemAbelian hV)).1.symm
+      exact (E3.e3_6 hVel hBA le_rfl hlt' (G92.isPGroup_two_of_elem hV)).1.symm
     have hmem : barSub V₀ V hV (conjSubgroup V g) ∈ calABar 2 D.M V₀ V hV :=
       s16c167_barSub_mem_calABar_of_le hV h0 hVgM hVgst hVel hbot hhyp
     rcases hA.2 with hcomm | ⟨hc9, hnst⟩
@@ -50,7 +50,7 @@ theorem s16c167_not_le_M_of_choice (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
           (relPPrimeCore_le (Mbar D.M V₀ V hV))).1
           (relPPrimeCore_normal Nat.prime_two (Mbar D.M V₀ V hV))
       have hcomm0 : ⁅oddBar D.M V₀ V hV, barSub V₀ V hV (conjSubgroup V g)⁆ = ⊥ :=
-        thin_four_twentySix_commutator_eq_bot (s15_Infra_vtil_sq_eq_one V₀ V hV) hmem hXodd
+        thin_four_twentySix_commutator_eq_bot (s15_LP_vtil_sq_eq_one V₀ V hV) hmem hXodd
           ((barSub_mono V₀ V hV hVgM).trans hMbarNorm)
       exact hcomm (le_bot_iff.1
         ((Subgroup.commutator_mono le_rfl (barSub_mono V₀ V hV hAg)).trans hcomm0.le))

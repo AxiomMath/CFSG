@@ -3,13 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117F
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeV4InputsLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open Matrix CFSG.Open CFSG.Assembly.LowTwoRank CFSG.SectionRank.ClassicalOdd
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance
 open CFSG.LieType.Universal.Spin
@@ -398,9 +398,9 @@ theorem exists_four_centralizing_involution_char3 {K : Type} [Field K] [Finite K
     (inf_le_left : Hc ≤ StatedOmega (StatedQuadPlus 4 K))
   let ū : StatedProj (StatedOmega (StatedQuadPlus 4 K)) := QuotientGroup.mk ⟨u, d3uZ_mem⟩
   refine ⟨E.map ι₀, ū, ?_, ?_, ?_, ?_, ?_⟩
-  · refine isElemAbelian_of_forall ?_ ?_
+  · refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      rw [← map_mul, ← map_mul, isElemAbelian_commute hE ha hb]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE ha hb]
     · rintro _ ⟨a, ha, rfl⟩
       rw [← map_pow, hE.2 a ha, map_one]
   · rw [Subgroup.card_map_of_injective hι₀, hEcard]
@@ -427,12 +427,12 @@ theorem exists_four_centralizing_involution_char3 {K : Type} [Field K] [Finite K
 theorem d3TwoLocalFour_holds : D3TwoLocalFour := by
   intro K _ _ n hK
   have : CharP K 3 :=
-    CFSG.Wreathed.OriginalAllPrime.V4InputsW.charP_of_card_eq_pow Nat.prime_three hK
+    UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_three hK
   let e0 : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=
     (statedProjectiveReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
   obtain ⟨F, ū, hF, hFc, hū2, hū1, hFū⟩ := exists_four_centralizing_involution_char3 hK
   let e : StatedProj (StatedOmega (StatedQuadPlus 4 K)) ≃* D4Model K := e0.symm
-  refine ⟨F.map e.toMonoidHom, e ū, isElemAbelian_map_equiv e hF, ?_, ?_, ?_, ?_⟩
+  refine ⟨F.map e.toMonoidHom, e ū, T123CB.isElemAbelian_map e hF, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hFc
   · rw [← map_pow, hū2, map_one]

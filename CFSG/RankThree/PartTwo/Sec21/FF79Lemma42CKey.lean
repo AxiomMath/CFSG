@@ -12,11 +12,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G]
 
-theorem cen_inv (x : G) : Cen x⁻¹ = Cen x := by
-  ext z
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => Commute.inv_right_iff.mp h, fun h => Commute.inv_right h⟩
-
 theorem conjBy_cen_inf (n x y : G) :
     conjBy n (Cen x ⊓ Cen y) = Cen (n * x * n⁻¹) ⊓ Cen (n * y * n⁻¹) := by
   ext z

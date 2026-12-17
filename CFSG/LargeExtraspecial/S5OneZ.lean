@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOddCor
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LargeExtraspecial.S5Lay
 public import CFSG.LargeExtraspecial.S5One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,23 +21,11 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem exists_mul_of_mem_sup {X : Type*} [Group X] {A B : Subgroup X}
-    (hAB : A ≤ normalizer (B : Set X)) {y : X} (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have h : y ∈ ((A ⊔ B : Subgroup X) : Set X) := hy
-  rw [coe_mul_of_left_le_normalizer_right A B hAB] at h
-  obtain ⟨a, ha, b, hb, rfl⟩ := h
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem conj_mem_map_oddCore {X : Type*} [Group X] {K : Subgroup X} {a o : X} (ha : a ∈ K)
     (ho : o ∈ (CFSG.oddCore K).map K.subtype) :
     a * o * a⁻¹ ∈ (CFSG.oddCore K).map K.subtype := by
   obtain ⟨o', ho', rfl⟩ := ho
   exact ⟨⟨a, ha⟩ * o' * ⟨a, ha⟩⁻¹, (CFSG.oddCore_normal K).conj_mem o' ho' ⟨a, ha⟩, rfl⟩
-
-theorem odd_card_map_oddCore {X : Type*} [Group X] [Finite X] (K : Subgroup X) :
-    Odd (Nat.card ((CFSG.oddCore K).map K.subtype)) := by
-  rw [card_map_of_injective K.subtype_injective]
-  exact CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
 
 theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Subgroup S.O}
     (hX : IsComponentOf X S.Mbar)
@@ -44,7 +35,7 @@ theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Sub
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have haQ := H.conj_mem
   have hq := hX.2.2
-  have hXne : X ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hXne : X ≠ ⊥ := CGT.Foote82.BranchB.ne_bot_of_isQuasisimple hq
   have hnormL : S.Lbar g ≤ normalizer (X : Set S.O) := by simpa using hnorm 1
   have hmemL0 : ∀ y, y ∈ S.Lbar g → y ∈ X → y = 1 := by
     intro y hyL hyX
@@ -67,17 +58,17 @@ theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Sub
   have hss : s * s = 1 := S4.mul_self_of_mem_Lbar S haQ hs
   have hs1 : s ≠ 1 := fun h => hsx₀ (by rw [h, one_mul, mul_one])
   have hsM : s ∈ S.Mbar := S.Lbar_le_Mbar g hs
-  have hsC : ∀ l ∈ S.Lbar g, s * l = l * s := fun l hl => S4.Lbar_comm S haQ hs hl
+  have hsC : ∀ l ∈ S.Lbar g, s * l = l * s := fun l hl => Setting.Lbar_comm S haQ hs hl
   obtain ⟨K, hK⟩ : ∃ K : Subgroup S.O, K = zpowers s ⊔ X := ⟨_, rfl⟩
   have hsN : zpowers s ≤ normalizer (X : Set S.O) := zpowers_le.mpr (hnormL hs)
   have hKM : K ≤ S.Mbar := hK ▸ sup_le (zpowers_le.mpr hsM) hX.1
   have hXK : X ≤ K := hK ▸ le_sup_right
-  have hsK : s ∈ K := hK ▸ mem_sup_left (mem_zpowers s)
+  have hsK : s ∈ K := hK ▸ Subgroup.mem_sup_left (mem_zpowers s)
   have hKdec : ∀ y ∈ K, ∃ a ∈ zpowers s, ∃ b ∈ X, y = a * b := fun y hy =>
-    exists_mul_of_mem_sup hsN (hK ▸ hy)
+    mem_sup_of_normalizer hsN (hK ▸ hy)
   set P := T ⊓ X with hPdef
   have hsP : zpowers s ≤ normalizer (P : Set S.O) := zpowers_le.mpr
-    (mem_normalizer_of_forall_commute fun x hx => hLP s hs x hx)
+    (mem_normalizer_of_commutes fun x hx => hLP s hs x hx)
   obtain ⟨P', hP'⟩ : ∃ P' : Subgroup S.O, P' = zpowers s ⊔ P := ⟨_, rfl⟩
   have hs2 : IsPGroup 2 (zpowers s) := by
     have hss' : s ^ (2 ^ 1) = 1 := by rw [pow_one, pow_two]; exact hss
@@ -87,12 +78,12 @@ theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Sub
   have hP'K : P' ≤ K := by
     rw [hP', hK]
     exact sup_le_sup_left inf_le_right _
-  have hsP' : s ∈ P' := hP' ▸ mem_sup_left (mem_zpowers s)
+  have hsP' : s ∈ P' := hP' ▸ Subgroup.mem_sup_left (mem_zpowers s)
   have hPP' : P ≤ P' := hP' ▸ le_sup_right
   have hP'dec : ∀ y ∈ P', ∃ a ∈ zpowers s, ∃ b ∈ P, y = a * b := fun y hy =>
-    exists_mul_of_mem_sup hsP (hP' ▸ hy)
+    mem_sup_of_normalizer hsP (hP' ▸ hy)
   have hP'mem : ∀ a ∈ zpowers s, ∀ b ∈ P, a * b ∈ P' := fun a ha b hb =>
-    P'.mul_mem (hP' ▸ mem_sup_left ha) (hPP' hb)
+    P'.mul_mem (hP' ▸ Subgroup.mem_sup_left ha) (hPP' hb)
   have hPK : IsSylowTwoIn P' K := by
     obtain ⟨T'', hT'', hP'T''⟩ := exists_isSylowTwoIn_ge hP'K hP'2
     have hT''X : T'' ⊓ X = P :=
@@ -155,7 +146,7 @@ theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Sub
     rw [hb1, mul_one] at hab
     apply Subtype.ext
     change (k : S.O)⁻¹ * s * k = s
-    rcases (Setting.mem_zpowers_iff_of_mul_self hss).mp ha with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hss).mp ha with h1 | h1
     · exfalso
       rw [h1] at hab
       apply hs1
@@ -165,7 +156,7 @@ theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Sub
   have hZ := CFSG.ShultStronglyClosedTI.minimalLocalFailure_isolated_commutators_mem_oddCore hzo
     (fun k hcomm => CFSG.Adapters.isolated_of_weakClosure Q hzC hzz hwc k hcomm)
   obtain ⟨O, hO⟩ : ∃ O : Subgroup S.O, O = (CFSG.oddCore K).map K.subtype := ⟨_, rfl⟩
-  have hOodd : Odd (Nat.card O) := hO ▸ odd_card_map_oddCore K
+  have hOodd : Odd (Nat.card O) := hO ▸ ShultStronglyClosedTI.odd_card_oddCore_map K
   have hcomX : ∀ x ∈ X, x * s * x⁻¹ * s⁻¹ ∈ O ⊓ X := by
     intro x hx
     have hxK : x ∈ K := hXK hx
@@ -176,12 +167,12 @@ theorem Lbar_inf_ne_bot (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) {X : Sub
   have hOXnorm : ∀ a ∈ X, ∀ o ∈ O ⊓ X, a * o * a⁻¹ ∈ O ⊓ X := fun a ha o ho =>
     ⟨hO ▸ conj_mem_map_oddCore (hXK ha) (hO ▸ ho.1),
       X.mul_mem (X.mul_mem ha ho.2) (X.inv_mem ha)⟩
-  rcases commute_or_eq_of_normalized hq inf_le_right hOXnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hq inf_le_right hOXnorm with hcen | heq
   · have : Group.IsPerfect X := ⟨hq.1⟩
     have h1 : ⁅X, zpowers s⁆ ≤ O ⊓ X := by
       rw [commutator_le]
       intro x hx y hy
-      rcases (Setting.mem_zpowers_iff_of_mul_self hss).mp hy with rfl | rfl
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hss).mp hy with rfl | rfl
       · rw [commutatorElement_one_right]
         exact one_mem _
       · exact hcomX x hx

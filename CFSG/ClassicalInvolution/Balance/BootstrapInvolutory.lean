@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapFrameCore
 public import CFSG.ClassicalInvolution.Balance.BootstrapBootTripleNine
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationInner
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +41,7 @@ theorem generation_of_involutoryModel (hmodel : LayerGenerationInvolutoryModel)
   have hFbJ : modOdd a F' ≤ memberJoin Ω a := modOdd_le_memberJoin (hF'A.trans hAY)
   have hFbN : modOdd a F' ≤
       Subgroup.normalizer ((D.Q i : Subgroup (OddQuot a)) : Set (OddQuot a)) :=
-    hFbJ.trans (le_normalizer_of_normal_subgroupOf (D.le_join i) (D.normal_subgroupOf i))
+    hFbJ.trans (normalizer_of_normal_subgroupOf (D.le_join i) (D.normal_subgroupOf i))
   obtain ⟨T, hTL, hT2, hT⟩ := memberFamily_exists_involution_action_modOdd hM ha D i hF'A
   exact kg8_generation_involutory hmodel (D.le_join i) (D.normal_subgroupOf i) (D.quasisimple i)
     hbig hFbJ hFb4 (modOdd_sq_eq_one hA2 hF'A) hFbN hfaith ⟨T, hTL, hT2, hT⟩

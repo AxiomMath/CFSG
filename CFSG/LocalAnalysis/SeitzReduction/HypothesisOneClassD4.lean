@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4Torus
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneOddDerivation
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 
 public section
 
@@ -66,22 +67,15 @@ variable {τ : Tag}
 theorem classD4_noG2 (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) : NoG2 τ := fun i =>
   Or.inl (by rcases hτ with rfl | rfl | rfl | rfl <;> simp [Tag.symmetrizer])
 
-theorem classD4_iform_self
-    (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
-    iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj]
-  rcases hτ with rfl | rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-
 theorem classD4_isRoot_add
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (hδ : IsRoot τ δ) (h : iform γ δ = -1) :
     IsRoot τ (γ + δ) ∧ γ ≠ δ ∧ γ ≠ -δ := by
   have hne : γ ≠ δ := fun e => by
-    rw [e, classD4_iform_self hτ hδ] at h
+    rw [e, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδ] at h
     omega
   have hne' : γ ≠ -δ := fun e => by
-    rw [e, ← neg_one_smul ℤ δ, iform_smul_left, classD4_iform_self hτ hδ] at h
+    rw [e, ← neg_one_smul ℤ δ, iform_smul_left, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδ] at h
     omega
   exact ⟨isRoot_add_of_iform_neg hγ hδ hne' (by omega), hne, hne'⟩
 
@@ -90,11 +84,11 @@ theorem classD4_not_isRoot_add
     (hδ : IsRoot τ δ) (h : 0 ≤ iform γ δ) :
     ¬IsRoot τ (γ + δ) ∧ γ ≠ -δ := by
   refine ⟨fun hr => ?_, fun e => ?_⟩
-  · have h' := classD4_iform_self hτ hr
-    rw [iform_add_left, iform_add_right, iform_add_right, classD4_iform_self hτ hγ,
-      classD4_iform_self hτ hδ, iform_comm δ γ] at h'
+  · have h' := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hr
+    rw [iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγ,
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδ, iform_comm δ γ] at h'
     omega
-  · rw [e, ← neg_one_smul ℤ δ, iform_smul_left, classD4_iform_self hτ hδ] at h
+  · rw [e, ← neg_one_smul ℤ δ, iform_smul_left, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδ] at h
     omega
 
 theorem classD4_pinnedX_mul_self
@@ -156,7 +150,7 @@ theorem IsD4Pattern.isRoot_add
       IsRoot τ (a + c + d) ∧ IsRoot τ (b + c + d) ∧ IsRoot τ (a + b + c + d) ∧
       IsRoot τ (a + b + 2 • c + d) := by
   obtain ⟨ra, rb, rc, rd, hac, hbc, hdc, hab, had, hbd⟩ := hp
-  have hcc := classD4_iform_self hτ rc
+  have hcc := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ rc
   have hcb : iform c b = -1 := by rw [iform_comm]; exact hbc
   have hcd : iform c d = -1 := by rw [iform_comm]; exact hdc
   have rac := (classD4_isRoot_add hτ ra rc hac).1
@@ -185,8 +179,8 @@ theorem IsD4Pattern.iform_highest
   have hba : iform b a = 0 := by rw [iform_comm]; exact hab
   have hda : iform d a = 0 := by rw [iform_comm]; exact had
   have hdb : iform d b = 0 := by rw [iform_comm]; exact hbd
-  simp only [iform_add_right, two_nsmul, classD4_iform_self hτ ra, classD4_iform_self hτ rb,
-    classD4_iform_self hτ rd, hab, hac, had, hba, hbc, hbd, hda, hdb, hdc]
+  simp only [iform_add_right, two_nsmul, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ ra, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ rb,
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ rd, hab, hac, had, hba, hbc, hbd, hda, hdb, hdc]
   norm_num
 
 section Sound
@@ -220,10 +214,10 @@ theorem classD4_conj_eq (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) 
           pinnedX τ R (b + c + d) 1)⁻¹ =
       pinnedX τ R a 1 * pinnedX τ R b 1 * pinnedX τ R d 1 := by
   obtain ⟨ra, rb, rc, rd, hac, hbc, hdc, hab, had, hbd⟩ := hp
-  have haa := classD4_iform_self hτ ra
-  have hbb := classD4_iform_self hτ rb
-  have hcc := classD4_iform_self hτ rc
-  have hdd := classD4_iform_self hτ rd
+  have haa := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ ra
+  have hbb := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ rb
+  have hcc := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ rc
+  have hdd := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ rd
   have hca : iform c a = -1 := by rw [iform_comm]; exact hac
   have hcb : iform c b = -1 := by rw [iform_comm]; exact hbc
   have hcd : iform c d = -1 := by rw [iform_comm]; exact hdc

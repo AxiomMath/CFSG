@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3Orth
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3LinModel
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -81,13 +84,13 @@ theorem orderOf_ωU : orderOf (ωU (ω_ne_zero hω3)) = 3 :=
 
 include hω3 in
 theorem isElemAbelian_torusDom : IsElemAbelian 3 (torusDom (ωU (ω_ne_zero hω3))) :=
-  Lin.isElemAbelian_prod (Lin.isElemAbelian_zpowers (ωU_pow_three hω3))
-    (Lin.isElemAbelian_prod (Lin.isElemAbelian_zpowers (ωU_pow_three hω3))
-      (Lin.isElemAbelian_zpowers (ωU_pow_three hω3)))
+  Lin.isElemAbelian_prod (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube (ωU_pow_three hω3))
+    (Lin.isElemAbelian_prod (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube (ωU_pow_three hω3))
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube (ωU_pow_three hω3)))
 
 include hω hω3 in
 theorem card_torusDom : Nat.card (torusDom (ωU (ω_ne_zero hω3))) = 3 ^ 3 := by
-  rw [torusDom, Lin.card_prod_subgroup, Lin.card_prod_subgroup, Nat.card_zpowers,
+  rw [torusDom, card_subgroup_prod, card_subgroup_prod, Nat.card_zpowers,
     orderOf_ωU hω hω3]
   norm_num
 
@@ -155,7 +158,7 @@ theorem three_le_twoLocalRank [Finite F] : 3 ≤ GLATwoLocalRank 3 (projectiveSL
     (torusDom (ωU (ω_ne_zero hω3))).map ((proj 4 F).comp torusHom) with hE
   set T : Subgroup (projectiveSL 4 F) := Subgroup.zpowers (proj 4 F tTorus) with hT
   have hEc : Nat.card E = 3 ^ 3 := by
-    rw [hE, card_map_eq_of_ker _ _ (ker_torus hω3), card_torusDom hω hω3]
+    rw [hE, card_map_of_forall_eq_one _ _ (ker_torus hω3), card_torusDom hω hω3]
   have hEl : IsElemAbelian 3 E :=
     CFSG.SectionRank.isElemAbelian_map (isElemAbelian_torusDom hω3) _
   have ht2 : proj 4 F (tTorus (F := F)) ^ 2 = 1 := by rw [← map_pow, tTorus_sq, map_one]
@@ -272,11 +275,6 @@ theorem fix_cube_root {K : Type} [Field K] {σ : K ≃+* K} (hσ : orderOf σ = 
     · exact hω0 h0
     · exact hω (sub_eq_zero.1 h0)
 
-theorem congr_conj {G G' : Type*} [Group G] [Group G'] (ε : G ≃* G') (g : G) :
-    MulAut.congr ε (MulAut.conj g) = MulAut.conj (ε g) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem concC_of_A3
     {q : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω}
     (H : P3Hyp q S B) {Q : TauCeti.PrimePower} (hQq : Q.p = q)
@@ -344,7 +342,7 @@ theorem concC_of_A3
         (by norm_num : Nat.Coprime 3 4) hα3
       apply hβout (ε.symm x)
       apply (MulAut.congr ε).injective
-      rw [congr_conj, MulEquiv.apply_symm_apply, hx]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply, hx]
     obtain ⟨σ, hσ, Hm, hαeq⟩ := CFSG.RankThree.PartTwo.KFacts.linear_order_three_field_descent
       (by norm_num) α hα3 hαD
     have hσω : σ (u : K) = u := fix_cube_root hσ hω hω3
@@ -355,7 +353,7 @@ theorem concC_of_A3
     have h2L : (2 : ↥L) ≠ 0 := fun h => h2K (by rw [← map_ofNat L.subtype 2, h, map_zero])
     refine ⟨projectiveSL 4 ↥L, inferInstance, inferInstance,
       three_le_twoLocalRank hωL1 hωL' h2L,
-      CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num),
+      SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num),
       (ε.symm.toMonoidHom.comp (conjAut 4 K Hm).toMonoidHom).comp (incl 4 L), ?_, ?_⟩
     · exact ε.symm.injective.comp ((conjAut 4 K Hm).injective.comp (incl_injective 4 L))
     · intro m

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHalfGlueRel
 public import CFSG.LocalAnalysis.StandardType.GGHalfGlueDet
 public import CFSG.LocalAnalysis.StandardType.GGHalfNoTwist
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,35 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
 
 namespace GGHalfCtx
-
-private theorem zpowers_zpow_eq_of_three {G : Type} [Group G] {g : G} (hg : g ^ 3 = 1) {k : ℤ}
-    (hk : ¬ (3 : ℤ) ∣ k) : Subgroup.zpowers (g ^ k) = Subgroup.zpowers g := by
-  have hg3 : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, _root_.zpow_natCast]
-    exact hg
-  have hk3 : k % 3 = 1 ∨ k % 3 = 2 := by
-    have h0 : k % 3 ≠ 0 := fun h0 => hk (Int.dvd_of_emod_eq_zero h0)
-    omega
-  have hred : g ^ k = g ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [_root_.zpow_add, _root_.zpow_mul, hg3, _root_.one_zpow, mul_one]
-  rcases hk3 with h | h
-  · have hk1 : g ^ k = g := by rw [hred, h, _root_.zpow_one]
-    rw [hk1]
-  · have hk2 : g ^ k = g⁻¹ := by
-      rw [hred, h]
-      apply eq_inv_of_mul_eq_one_left
-      rw [← hg]
-      group
-    rw [hk2, Subgroup.zpowers_inv]
-
-private theorem zpow_eq_one_of_three_dvd {G : Type} [Group G] {g : G} (hg : g ^ 3 = 1) {k : ℤ}
-    (hk : (3 : ℤ) ∣ k) : g ^ k = 1 := by
-  have hg3 : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, _root_.zpow_natCast]
-    exact hg
-  obtain ⟨t, ht⟩ := hk
-  rw [ht, _root_.zpow_mul, hg3, _root_.one_zpow]
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J K : Subgroup G} {m : ℕ} {y : G}
@@ -90,7 +62,7 @@ theorem zpowers_y :
     Subgroup.zpowers y = Subgroup.zpowers (φ₁ (omegaBlock (m + 1 + 1) ⟨0, by omega⟩)) := by
   obtain ⟨i, j, -, -, hy, -, h3i, -, hj, -⟩ := zpowers_data h
   obtain ⟨-, hexp, hxB, -, -, -, -, -, -, -⟩ := h.basic
-  have hxipow : x ^ i = 1 := zpow_eq_one_of_three_dvd (hexp x hxB) h3i
+  have hxipow : x ^ i = 1 := zpow_eq_one_of_cube (hexp x hxB) h3i
   have hyv : y = vElt φ₁ ^ j := by rw [hy, hxipow, one_mul]
   show Subgroup.zpowers y = Subgroup.zpowers (vElt φ₁)
   rw [hyv]
@@ -100,7 +72,7 @@ theorem zpowers_x :
     Subgroup.zpowers x = Subgroup.zpowers (φ₂ (omegaBlock (m + 1 + 1) ⟨m + 1, by omega⟩)) := by
   obtain ⟨i, j, a, b, hy, hw, h3i, h3b, hj, h3a⟩ := zpowers_data h
   obtain ⟨-, hexp, hxB, -, -, -, -, -, -, -⟩ := h.basic
-  have hvb : vElt φ₁ ^ b = 1 := zpow_eq_one_of_three_dvd (hexp _ h.vElt_mem) h3b
+  have hvb : vElt φ₁ ^ b = 1 := zpow_eq_one_of_cube (hexp _ h.vElt_mem) h3b
   have hwx : wElt φ₂ = x ^ a := by rw [hw, hvb, mul_one]
   show Subgroup.zpowers x = Subgroup.zpowers (wElt φ₂)
   rw [hwx]

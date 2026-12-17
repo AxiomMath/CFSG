@@ -3,6 +3,8 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.RootBasic
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentT
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.OddTranspositions.PartThree.Eleven.Wong.RootBasic
 
 public section
 
@@ -83,7 +85,7 @@ private theorem card_inf_zpowers_h1_h2 [Finite G] :
     rw [h] at hdvd; norm_num at hdvd
   · exact absurd h hne4
 
-private theorem card_H [Finite G] : Nat.card D.H = 8 := by
+public theorem card_H [Finite G] : Nat.card D.H = 8 := by
   have hsup : D.H = zpowers D.h1 ⊔ zpowers D.h2 := by
     rw [show D.H = closure {D.h1, D.h2} from rfl, Set.insert_eq, Subgroup.closure_union,
       ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure]
@@ -124,7 +126,7 @@ private theorem inf_P1_P2 : D.P1 ⊓ D.P2 = ⊥ := by
   rw [Subgroup.card_eq_one] at hone
   exact hone
 
-private theorem card_R [Finite G] : Nat.card D.R = 25 := by
+public theorem card_R [Finite G] : Nat.card D.R = 25 := by
   have hcent : D.P2 ≤ centralizer (D.P1 : Set G) := by
     intro g hg
     rw [Subgroup.mem_centralizer_iff]
@@ -276,7 +278,7 @@ private theorem closure_t_u_le_centralizer_A :
   · exact t_mem_centralizer_A D
   · exact u_mem_centralizer_A D
 
-private theorem closure_t_u_le_centralizer_D1 :
+public theorem closure_t_u_le_centralizer_D1 :
     closure {D.t, D.u} ≤ centralizer (D.D1 : Set G) := by
   refine (Subgroup.closure_le _).mpr ?_
   rintro x (rfl | rfl)
@@ -562,21 +564,6 @@ private theorem centralizer_D1_inf_centralizer_u [Finite G] :
   · exact (false_of_conj_s_d_theta_eq D
       (conj_s_d_theta_eq_of_mem_centralizer_D1 D hc'K hcomm)).elim
 
-private theorem map_conj_centralizer (c x : G) :
-    (centralizer {x}).map (MulAut.conj c).toMonoidHom = centralizer {c * x * c⁻¹} := by
-  ext g
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    calc c * k * c⁻¹ * (c * x * c⁻¹) = c * (k * x) * c⁻¹ := by group
-      _ = c * (x * k) * c⁻¹ := by rw [hk]
-      _ = c * x * c⁻¹ * (c * k * c⁻¹) := by group
-  · intro hg
-    refine ⟨c⁻¹ * g * c, ?_, by group⟩
-    calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * g) * c := by rw [hg]
-      _ = x * (c⁻¹ * g * c) := by group
-
 private theorem y_inv_conj_t : D.y⁻¹ * D.t * D.y = D.t * D.u := by
   simpa only [RootData.y] using D.outer.y_conj_t
 
@@ -649,7 +636,7 @@ private theorem centralizer_D1_inf_centralizer_tu [Finite G] :
     have hy : D.y⁻¹ * D.t * (D.y⁻¹)⁻¹ = D.t * D.u := by
       rw [inv_inv]
       exact y_inv_conj_t D
-    rw [map_conj_centralizer, hy]
+    rw [map_centralizer_conj, hy]
   rw [← hmain, centralizer_D1_inf_centralizer_t D, Subgroup.map_sup, map_closure_t_u_y]
 
 private theorem P1_eq_map : D.P1 = thetaHom.range.map D.i1 := by
@@ -885,7 +872,7 @@ private theorem h2_mem_normalizer_R [Finite G] :
   rw [show D.R = D.P1 ⊔ D.P2 from rfl]
   rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, h1, h2]
 
-private theorem H_le_normalizer_R [Finite G] :
+public theorem H_le_normalizer_R [Finite G] :
     D.H ≤ Subgroup.normalizer (D.R : Set G) := by
   change closure {D.h1, D.h2} ≤ Subgroup.normalizer (D.R : Set G)
   refine (Subgroup.closure_le _).mpr ?_
@@ -939,14 +926,7 @@ private theorem map_P2_u : D.P2.map (↑(MulAut.conj D.u)) = D.P1 := by
     rw [D.u_inv]
     exact h
 
-private theorem u_mem_normalizer_R :
-    D.u ∈ Subgroup.normalizer (D.R : Set G) := by
-  have h1 : Subgroup.map (↑(MulAut.conj D.u)) D.P1 = D.P2 := map_P1_u D
-  have h2 : Subgroup.map (↑(MulAut.conj D.u)) D.P2 = D.P1 := map_P2_u D
-  rw [show D.R = D.P1 ⊔ D.P2 from rfl, Subgroup.mem_normalizer_iff_map_conj_eq,
-    Subgroup.map_sup, h1, h2, sup_comm]
-
-private theorem normalizer_R_inf_centralizer_t [Finite G] :
+public theorem normalizer_R_inf_centralizer_t [Finite G] :
     normalizer (D.R : Set G) ⊓ centralizer {D.t} = D.R ⊔ D.H ⊔ zpowers D.u := by
   apply le_antisymm
   · intro g hg
@@ -1010,7 +990,7 @@ private theorem map_R_le_centralizer_tu :
     _ = (D.y⁻¹ * D.t * D.y) * (D.y⁻¹ * r * D.y) := by group
     _ = (D.t * D.u) * (D.y⁻¹ * r * D.y) := by rw [y_inv_conj_t D]
 
-private theorem D1_le_R : D.D1 ≤ D.R := by
+public theorem D1_le_R : D.D1 ≤ D.R := by
   rw [D.D1_eq_range]
   rintro _ ⟨a, rfl⟩
   change D.q1 a * D.q2 a ∈ D.P1 ⊔ D.P2
@@ -1056,7 +1036,7 @@ private theorem false_of_R_le_map_R_y [Finite G]
   rw [inf_P1_P2 D] at hmem
   exact (D.q1_injective.ne ha1) (by simpa using hmem)
 
-private theorem R_inf_map_D1 [Finite G] :
+public theorem R_inf_map_D1 [Finite G] :
     D.R ⊓ D.R.map (MulAut.conj D.y⁻¹).toMonoidHom = D.D1 := by
   obtain ⟨hge, hdvd⟩ := card_R_inf_map_R_y_bounds D
   obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow Nat.prime_five).mp (show

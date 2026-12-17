@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.PSpCyclic
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.LieType.SeitzGeneration.SpHyperRad
 
 public section
 
@@ -41,17 +42,11 @@ theorem two_mem_spFixedFactor [Finite K] [CharP K 2] {a : StatedSp r K} (hodd : 
     (hap : a ^ p = 1) (hcyc : IsCyclicOn (spEnd a) (LinearMap.range (spEnd a - 1)))
     {g : StatedSp r K}
     (hg : g ∈ Subgroup.centralizer {a}) {k : ℕ} (hgk : g ^ 2 ^ k = 1) : g ∈ spFixedFactor a := by
-  have hÂp : spEnd a ^ p = 1 := by rw [← spEnd_pow', hap, spEnd_one]
+  have hÂp : spEnd a ^ p = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, hap, spEnd_one]
   have hga : g * a = a * g := Subgroup.mem_centralizer_singleton_iff.mp hg
   have hcomm : spEnd g * spEnd a = spEnd a * spEnd g := spEnd_comm_iff.mp hga
-  have hgk' : spEnd g ^ (2 ^ k) = 1 := by rw [← spEnd_pow', hgk, spEnd_one]
+  have hgk' : spEnd g ^ (2 ^ k) = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, hgk, spEnd_one]
   exact mem_spFixedFactor_of_fix hga (eq_id_on_range_of_two_pow hodd hÂp hcyc hcomm hgk')
-
-theorem spEnd_injective' (g : StatedSp r K) : Function.Injective (spEnd g) := by
-  intro x y h
-  have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    one_apply_eq_self, one_apply_eq_self] at h1
 
 theorem scalar_on_fix_of_centralizes {a g : StatedSp r K}
     (hgD : g ∈ Subgroup.centralizer (spFixedFactor a : Set (StatedSp r K))) :
@@ -63,7 +58,7 @@ theorem scalar_on_fix_of_centralizes {a g : StatedSp r K}
   have hua : spEnd a u = u := mem_ker_sub_one_iff.mp hu
   obtain ⟨-, c, -, hc⟩ := eq_refl_of_commute_transvections (B := spForm r K)
     spForm_nondegenerate (σ := RingEquiv.refl K) (F := spEnd g) (map_add _)
-    (fun c v => by simp) (spEnd_injective' g) hu0 (fun t y => by
+    (fun c v => by simp) (LocalAnalysis.WeakClosure81.spUCited_spEnd_injective g) hu0 (fun t y => by
       have hmem := spTransvection_mem_spFixedFactor hua t
       have h1 := (Subgroup.mem_centralizer_iff.mp hgD) _ hmem
       have h2 := congrArg (fun f : Module.End K _ => f y) (spEnd_comm_iff.mp h1.symm)

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -221,15 +222,9 @@ theorem kfO8G5_orderOf : orderOf kfO8G5 = 5 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact orderOf_eq_prime kfO8G5_pow_five kfO8G5_ne_one
 
-theorem kfO8_hirr : ∀ s : 𝔽₂, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  intro s
-  rcases gf2_eq_zero_or_one s with rfl | rfl
-  · simp
-  · rw [one_pow, one_mul, gf2_one_add_one, zero_add]; exact one_ne_zero
+theorem kfO8_hani : kfO8Tail.Anisotropic := anisotropic_minusTailForm Sec4.Ronan148R.gf2_hbc
 
-theorem kfO8_hani : kfO8Tail.Anisotropic := anisotropic_minusTailForm kfO8_hirr
-
-theorem kfO8_hreg : (polarBilin kfO8Tail).Nondegenerate := nondegenerate_minusTailForm kfO8_hirr
+theorem kfO8_hreg : (polarBilin kfO8Tail).Nondegenerate := nondegenerate_minusTailForm Sec4.Ronan148R.gf2_hbc
 
 theorem kfO8a0_ne_zero : kfO8a0 ≠ 0 := by
   intro h
@@ -294,11 +289,8 @@ theorem kfO8_sylow : IsSylowOf 2 kfO8U ⊤ ∧ Subgroup.normalizer (kfO8U : Set 
     have := S.not_dvd_index
     rwa [hS] at this
 
-theorem kfO8_card_gf2 : Nat.card 𝔽₂ = 2 := by
-  rw [GaloisField.card 2 1 one_ne_zero]; simp
-
 theorem kfO8_card_U : Nat.card (tailUnipotent 3 kfO8Tail) = 2 ^ 12 := by
-  rw [card_tailUnipotent kfO8_hani, kfO8_card_gf2, finrank_fin_two_fun]
+  rw [card_tailUnipotent kfO8_hani, card_galoisField_two_one, finrank_fin_two_fun]
 
 theorem kfO8_tailDiag_one :
     tailDiag 3 (1 : Fin 3 → 𝔽₂ˣ) (1 : (Fin 2 → 𝔽₂) ≃ₗ[𝔽₂] (Fin 2 → 𝔽₂)) = 1 :=

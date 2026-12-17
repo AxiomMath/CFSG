@@ -100,11 +100,6 @@ theorem listRec_append {α β : Type} (b : β) (f : α → β → β) : ∀ u v 
   | [], _ => rfl
   | z :: u, v => congrArg (f z) (listRec_append b f u v)
 
-theorem wordK_append (n w m base : Nat) (S SI : Nat → Nat) (u v : List Int) :
-    wordK n w m base S SI (u ++ v) = wordK n w m (wordK n w m base S SI v) S SI u := by
-  unfold wordK
-  exact listRec_append _ _ u v
-
 theorem codesZ_append : ∀ a b : List Nat, codesZ (a ++ b) = codesZ a ++ codesZ b
   | [], _ => rfl
   | c :: a, b => (congrArg (List.cons (zc c)) (codesZ_append a b) :)

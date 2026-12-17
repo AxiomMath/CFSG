@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -68,13 +69,13 @@ theorem exists_card_eq_of_le {X : Type*} [Group X] [Finite X] {E : Subgroup X}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) {n : ℕ} (hn : 3 ^ n ≤ Nat.card E) :
     ∃ D : Subgroup X, CFSG.Assembly.IsElemAbelian 3 D ∧ Nat.card D = 3 ^ n := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_card_eq
   have hkn : n ≤ k := by
     rw [hk] at hn
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hn
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := E) (n := n)
     (by rw [hk]; exact pow_dvd_pow 3 hkn)
-  refine ⟨K.map E.subtype, Source.isElemAbelian_of_le hE (Subgroup.map_subtype_le K), ?_⟩
+  refine ⟨K.map E.subtype, Open.IsElemAbelian.mono hE (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
 
 theorem exists_e81_projSp_four_two (hfin : Finite (projSp 4 (GaloisField 2 1))) :

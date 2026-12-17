@@ -63,3 +63,27 @@ structure OtherL {X : Type} [Group X] (z : X) (A K : Subgroup X) : Prop where
       A ≤ (CFSG.LocalAnalysis.ComponentInitial.swapDiag hAB).range → False
 
 end CFSG.GH74.GLS.SP.Local
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local.XCtx
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {z : X} {t : X} {A : Subgroup X} {T₁ : Subgroup X}
+
+public theorem pow_dvd_le (hX : XCtx X z t A T₁) (L : Subgroup X) {n : ℕ} (hn : 2 ^ n ∣ Nat.card ↥L) :
+    2 ^ n ≤ 2 * Nat.card ↥T₁ ^ 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥L) 2 hn
+  have hKp : IsPGroup 2 ↥K := IsPGroup.of_card hK
+  have hP2 : IsPGroup 2 ↥(K.map L.subtype) :=
+    hKp.of_equiv (Subgroup.equivMapOfInjective K L.subtype L.subtype_injective)
+  have hPc : Nat.card ↥(K.map L.subtype) = 2 ^ n := by
+    rw [Subgroup.card_map_of_injective L.subtype_injective, hK]
+  have := hX.bound _ hP2
+  rwa [hPc] at this
+
+end CFSG.GH74.GLS.SP.Local.XCtx

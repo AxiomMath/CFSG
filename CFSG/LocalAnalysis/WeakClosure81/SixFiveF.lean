@@ -32,7 +32,6 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.StronglyEmbedded
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -59,13 +58,10 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.BurnsideSchur
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B2FactorizationResidual
 import CFSG.Quasithin.Background.B4Statement
@@ -74,11 +70,11 @@ import CFSG.Quasithin.Vol2.Ch10StatementsE
 import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Timmesfeld.Moufang.Three
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Special.TwoCore
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -90,32 +86,6 @@ open CFSG.RankThree.GF2n (QuotPair pairConj)
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X] {T T₁ : Subgroup X}
-
-private theorem s65_SixFiveF_twoRank_dihedral {m : ℕ} [NeZero m] (hm : Odd m) :
-    twoRank (DihedralGroup m) = 1 := by
-  apply IsGreatest.csSup_eq
-  refine ⟨⟨Subgroup.zpowers (DihedralGroup.sr 0), le_top,
-    ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩, ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have h2 : (DihedralGroup.sr (0 : ZMod m)) ^ 2 = 1 := by
-      rw [sq]; exact DihedralGroup.sr_mul_self 0
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h2, one_zpow]
-  · rw [Nat.card_zpowers, DihedralGroup.orderOf_sr, pow_one]
-  · rintro k ⟨E, -, -, hEcard⟩
-    have hdvd : 2 ^ k ∣ 2 * m := by
-      rw [← hEcard, ← DihedralGroup.nat_card]
-      exact Subgroup.card_subgroup_dvd_card E
-    by_contra hk
-    push Not at hk
-    have h4 : 2 ^ 2 ∣ 2 ^ k := pow_dvd_pow 2 hk
-    have : 4 ∣ 2 * m := (by simpa using h4 : 4 ∣ 2 ^ k).trans hdvd
-    have h2 : 2 ∣ m := by omega
-    exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h2)
 
 omit [Finite X] in
 private theorem s65_SixFiveF_center_eq_bot_of_isSimple (P : QuotPair T T₁)
@@ -228,7 +198,7 @@ theorem _root_.CFSG.RankThree.GF2n.QuotPair.quotShape (P : QuotPair T T₁) :
       rw [hcard, twoRank_eq_of_mulEquiv_sz ha e]⟩
   · have : NeZero m := ⟨by omega⟩
     exact ⟨Or.inr (Or.inr ⟨m, hm, ⟨e⟩⟩), by
-      rw [hcard, CFSG.GH74.twoRank_eq_of_mulEquiv e, s65_SixFiveF_twoRank_dihedral hm]
+      rw [hcard, CFSG.GH74.twoRank_eq_of_mulEquiv e, ASVolI.burnsideI62_twoRank_dihedral hm]
       norm_num⟩
 
 theorem _root_.CFSG.RankThree.GF2n.QuotPair.center_eq_bot (P : QuotPair T T₁) :
@@ -285,7 +255,7 @@ theorem _root_.CFSG.RankThree.GF2n.QuotPair.sup_zpowers_eq_top (P : QuotPair T T
     exact s65_SixFiveF_sup_zpowers_of_sup_conj htop
   · obtain ⟨y, hy⟩ := P.exists_conj_eq
     have hcard₁ : Nat.card T₁ = 2 := by
-      rw [hy, card_conjSubgroup]; exact hcard
+      rw [hy, RankThree.GF2n.Stroth80.natCard_conjSubgroup]; exact hcard
     have hx2 : x * x = 1 := P.sq_eq_one QuotPair.mem_pairConj_right hx
     have hxord : orderOf x = 2 := orderOf_eq_prime (by simpa [sq] using hx2) hx1
     have hzx : Nat.card (Subgroup.zpowers x) = 2 := by

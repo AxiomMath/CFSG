@@ -17,7 +17,7 @@ open CFSG.RankThree.PartOne CFSG.RankThree.Native CFSG.Monster.B.Co2.Native
 theorem comm_eq {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true) :
     commA 315 (unpack 315 9 p) (unpack 315 9 q) = Nat.beq (cm p q) (cm q p) := by
   rw [commA, comp_unpack' hw hp hq, comp_unpack' hw hq hp,
-    eqA_unpack' hw (permB_pcomp hw hp hq) (permB_pcomp hw hq hp)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp hq) (CFSG.KC.Wit3.permB_mul hw hq hp)]
   rfl
 
 theorem conj_eq {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true) :
@@ -26,10 +26,10 @@ theorem conj_eq {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = tr
 
 theorem pCj {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true) :
     permB 315 9 (cj p q) = true :=
-  permB_pcomp hw hp (permB_pcomp hw hq (permB_pinvS hw hp))
+  CFSG.KC.Wit3.permB_mul hw hp (CFSG.KC.Wit3.permB_mul hw hq (CFSG.KC.Wit3.permB_inv hw hp))
 
 theorem pInv {p : ℕ} (hp : permB 315 9 p = true) : permB 315 9 (pinvS 315 9 (mask 9) p) = true :=
-  permB_pinvS hw hp
+  CFSG.KC.Wit3.permB_inv hw hp
 
 @[expose] noncomputable def selC (F : ℕ → ℕ) (k : ℕ) (sel : List ℕ) (h : ℕ) : ℕ :=
   cj (F (sel.getD h 0)) (F k)

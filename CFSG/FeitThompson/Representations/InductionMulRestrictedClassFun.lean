@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Definitions.CoherentExtensionOfACharacterFamilyM
 import CFSG.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.VirtualCharacterNormCyclicGenerators
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 
 public section
 
@@ -102,17 +103,6 @@ theorem indClassFun_star [Fintype G] (f : S → ℂ) :
 theorem indClassFun_conj_apply [Fintype G] (f : S → ℂ) (g : G) :
     indClassFun S (fun s => conj (f s)) g = conj (indClassFun S f g) :=
   congrFun (indClassFun_star f) g
-
-open CFSG.FeitThompson in
-theorem fdRepCharacter_mem_span_Irr {H : Type*} [Group H] [Finite H] (W : FDRep ℂ H) :
-    FDRep.character W ∈ Submodule.span ℤ (Irr H) := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  obtain ⟨m, hm⟩ := exists_character_eq_sum_nsmul (show Representation ℂ H W.V from W.ρ)
-  rw [show FDRep.character W = (show Representation ℂ H W.V from W.ρ).character from rfl, hm]
-  refine Submodule.sum_mem _ fun ψ _ => ?_
-  rw [Nat.cast_smul_eq_nsmul ℂ]
-  exact nsmul_mem (Submodule.subset_span (mem_irrFinset.1 ψ.2)) _
 
 open CFSG.FeitThompson in
 theorem indClassFun_mem_span_Irr [Fintype G] {f : S → ℂ}

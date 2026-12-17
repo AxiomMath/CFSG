@@ -29,10 +29,6 @@ structure TwistData (z : G) (ι ι₁ : Perm (Fin 10) →* G) (ε χ : Perm (Fin
 
 variable [Finite G] {ι : Perm (Fin 10) →* G}
 
-private theorem liftS8_mul_self_of_mul_self {ρ : Perm (Fin 8)} (hρ : ρ * ρ = 1) :
-    liftS8 ρ * liftS8 ρ = 1 := by
-  rw [← map_mul, hρ, map_one]
-
 theorem exists_twistData (hC : CentData z ι) (hx : IsConj z (ι τ₀)) :
     ∃ (ι₁ : Perm (Fin 10) →* G) (ε χ : Perm (Fin 8) →* ℤˣ), TwistData z ι ι₁ ε χ := by
   obtain ⟨ι₁, hC₁, h1τ, e0, e1⟩ := exists_frame_at_x hC hx
@@ -58,7 +54,7 @@ theorem exists_twistData (hC : CentData z ι) (hx : IsConj z (ι τ₀)) :
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_one]
       show ι (liftS8 ρ) * ι (liftS8 ρ) = 1
-      rw [← map_mul, liftS8_mul_self_of_mul_self hρ, map_one]
+      rw [← map_mul, SwapPattern.liftS8_mul_self_of_mul_self hρ, map_one]
     have hπc : π ⟨ι (liftS8 ρ), hρx⟩ * π ⟨ι (liftS8 ρ), hρx⟩ = 1 := by
       rw [← map_mul, hcc, map_one]
     refine ⟨π ⟨ι (liftS8 ρ), hρx⟩, hπc, (hcyc hρ).1, ?_⟩
@@ -95,7 +91,7 @@ theorem exists_twistData (hC : CentData z ι) (hx : IsConj z (ι τ₀)) :
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_one]
       show ι (liftS8 ρ) * ι (liftS8 ρ) = 1
-      rw [← map_mul, liftS8_mul_self_of_mul_self hρ, map_one]
+      rw [← map_mul, SwapPattern.liftS8_mul_self_of_mul_self hρ, map_one]
     have hπc : π ⟨ι (liftS8 ρ), hρx⟩ * π ⟨ι (liftS8 ρ), hρx⟩ = 1 := by
       rw [← map_mul, hcc, map_one]
     have hpair := SymSec.card_inf_centralizer hS hκ hx2 hx1
@@ -117,7 +113,7 @@ theorem exists_twistData (hC : CentData z ι) (hx : IsConj z (ι τ₀)) :
         _ = (z * z) * (ι (liftS8 ρ) * ι (liftS8 ρ)) := by group
         _ = ι (liftS8 ρ) * ι (liftS8 ρ) := by rw [hC.mul_self, one_mul]
         _ = ι (liftS8 ρ * liftS8 ρ) := by rw [map_mul]
-        _ = 1 := by rw [liftS8_mul_self_of_mul_self hρ, map_one]
+        _ = 1 := by rw [SwapPattern.liftS8_mul_self_of_mul_self hρ, map_one]
     have hπz : π ⟨z * ι (liftS8 ρ), hzρ⟩ * π ⟨z * ι (liftS8 ρ), hzρ⟩ = 1 := by
       rw [← map_mul, hzρ2, map_one]
     have hpair := SymSec.card_inf_centralizer hS hκ hx2 hx1

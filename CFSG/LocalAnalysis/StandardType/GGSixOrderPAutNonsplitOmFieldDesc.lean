@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitOmFieldRank
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitFieldFix
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaLang
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaOrder
+import CFSG.Shared.Mathlib.FieldTheory.Fixed
 
 public section
 
@@ -33,14 +34,14 @@ theorem mem_isometries_comp_iff {Q : QuadraticForm K (Fin d → K)} (H B : GL (F
   constructor
   · intro h v
     have h1 := h ((H⁻¹ : GL (Fin d) K).val *ᵥ v)
-    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply, matrixLinearEquiv_apply] at h1
+    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, matrixLinearEquiv_apply] at h1
     rw [matrixLinearEquiv_apply, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, h1, hHH]
   · intro h v
     have h1 := h (H.val *ᵥ v)
     have e : (H⁻¹ : GL (Fin d) K).val *ᵥ (H.val *ᵥ v) = v := by
       rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply, matrixLinearEquiv_apply]
+    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, matrixLinearEquiv_apply]
     rw [matrixLinearEquiv_apply, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, e] at h1
     exact h1
@@ -62,7 +63,7 @@ theorem mem_isometries_descForm_iff {Q' : QuadraticForm K (Fin d → K)}
   · intro h
     have hQ : Q'.comp (Matrix.toLin' (Matrix.GeneralLinearGroup.map K₀.subtype g₀).val) = Q' :=
       RecipeFieldOmega.eq_of_forall_inclVec K₀ fun w => by
-        rw [QuadraticMap.comp_apply, Matrix.toLin'_apply, ← inclVec_mulVec,
+        rw [QuadraticMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← inclVec_mulVec,
           ← RecipeFieldOmega.descForm_apply Q' hQ', ← RecipeFieldOmega.descForm_apply Q' hQ']
         congr 1
         exact h w

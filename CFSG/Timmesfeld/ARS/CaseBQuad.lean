@@ -189,10 +189,6 @@ theorem add_self_shortField [CharP F 2] (x : ShortField b c) : x + x = 0 := by
   nth_rw 1 [← neg_eq_shortField x]
   exact neg_add_cancel x
 
-theorem starCoord_eq_fieldCoord (t : ShortField b c) : starCoord t = fieldCoord (-star t) := by
-  ext k
-  fin_cases k <;> simp [starCoord, fieldCoord]
-
 theorem fieldCoord_star_inv [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] (t : ShortField b c) :
     fieldCoord ((star t)⁻¹) = (planeNorm b c (fieldCoord t))⁻¹ • fieldCoord t := by
   rw [← starCoord_neg_inv, starCoord_eq_fieldCoord, star_neg, star_inv₀, neg_neg]

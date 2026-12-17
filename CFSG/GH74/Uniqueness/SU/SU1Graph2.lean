@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Graph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,9 +29,9 @@ theorem isolated_absorbs (hp : p.Prime) {P : Subgroup G} {A : Ep2Vertex p P}
     exact hWF
   by_contra hFA
   have hlt : A.1 < F := lt_of_le_of_ne hAF (Ne.symm hFA)
-  have hc := card_lt_of_lt hlt
+  have hc := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [A.2.2.2] at hc
-  obtain ⟨k, hk⟩ := IsElemAbelian.exists_card hp hF
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hF
   rw [hk] at hc
   have hk3 : 3 ≤ k := by
     by_contra hcon
@@ -47,9 +52,9 @@ theorem not_le_of_isIsolated (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P)
   · exact not_isIsolated_of_isNormalEp2 hp hP hrk (U := A.1) ⟨A.2.1, hEA ▸ hEn, A.2.2.1, A.2.2.2⟩
       A rfl hA
   · have hlt : A.1 < E := lt_of_le_of_ne hAE (Ne.symm hEA)
-    have hc := card_lt_of_lt hlt
+    have hc := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
     rw [A.2.2.2] at hc
-    obtain ⟨k, hk⟩ := IsElemAbelian.exists_card hp hE
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
     rw [hk] at hc
     have hk3 : 3 ≤ k := by
       by_contra hcon
@@ -61,7 +66,7 @@ theorem not_le_of_isIsolated (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P)
     refine hA ⟨W, ?_, hW, hWcard⟩ ⟨fun h => hWne (congrArg Subtype.val h).symm, ?_⟩
     · exact hWE.trans hEP
     · intro a ha b hb
-      exact (isElemAbelian_iff.mp hE).1 a (hAE ha) b (hWE hb)
+      exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1 a (hAE ha) b (hWE hb)
 
 theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3 ≤ Open.pRank p P)
     (hU : ∃ U, IsNormalEp2 p P U) (A : Ep2Vertex p P) (hA : IsIsolated p A) {E : Subgroup G}
@@ -78,8 +83,8 @@ theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3
   intro a haA haE
   obtain ⟨U, hU⟩ := hU
   have := Fact.mk hp
-  have hAel := isElemAbelian_iff.mp A.2.2.1
-  have hEel := isElemAbelian_iff.mp hE
+  have hAel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp A.2.2.1
+  have hEel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE
   have haP : a ∈ P := A.2.1 haA
   have ha1 : a ≠ 1 := fun h => haE (h ▸ E.one_mem)
   have hap : a ^ p = 1 := hAel.2 a haA
@@ -128,9 +133,9 @@ theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3
     have : a ∈ A.1 ⊓ E := by rw [h]; exact haA
     exact this.2
   have hAEcard : Nat.card ↥(A.1 ⊓ E) = p := by
-    have hc := card_lt_of_lt hAE_lt
+    have hc := SignalizerFunctor.Helpers.subgroup_card_strict_mono hAE_lt
     rw [A.2.2.2] at hc
-    obtain ⟨s, hs⟩ := IsElemAbelian.exists_card hp (IsElemAbelian.mono (inf_le_left.trans le_rfl)
+    obtain ⟨s, hs⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (inf_le_left.trans le_rfl)
       A.2.2.1 : Open.IsElemAbelian p (A.1 ⊓ E))
     have hle := Subgroup.card_le_of_le hze
     rw [Nat.card_zpowers, hoe, hs] at hle
@@ -157,13 +162,13 @@ theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3
       have hxcomm : ∀ h ∈ A.1, h * x = x * h := fun h hh =>
         Subgroup.mem_centralizer_iff.mp hxC h hh
       have hel3 : Open.IsElemAbelian p (A.1 ⊔ zpowers x) :=
-        IsElemAbelian.sup A.2.2.1 (isElemAbelian_zpowers hxp)
+        Open.IsElemAbelian.sup_of_commute A.2.2.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp)
           (by
             rintro h hh s ⟨m, rfl⟩
             exact (Commute.zpow_right (show Commute h x from hxcomm h hh) m).eq)
       have hF3 : A.1 ⊔ zpowers x = A.1 :=
         isolated_absorbs hp hA (sup_le A.2.1 (Subgroup.zpowers_le.mpr (hEP hxE))) hel3
-          (fun f hf y hy => (isElemAbelian_iff.mp hel3).1 f hf y (Subgroup.mem_sup_left hy))
+          (fun f hf y hy => (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel3).1 f hf y (Subgroup.mem_sup_left hy))
           (by
             have h := Subgroup.card_le_of_le (le_sup_left : A.1 ≤ A.1 ⊔ zpowers x)
             rwa [A.2.2.2] at h)
@@ -212,7 +217,7 @@ theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3
     have hKC : K ≤ C := inf_le_right
     have hCpg : IsPGroup p C := hP.to_le hCP
     have hrelC : (centralizer (U : Set G)).relIndex C ≤ p :=
-      (Subgroup.relIndex_le_of_le_right hCP (relIndex_ne_zero_of_finite _ _)).trans hrel
+      (Subgroup.relIndex_le_of_le_right hCP (relIndex_ne_zero_of_finite' _ _)).trans hrel
     have hrelC1 : (centralizer (U : Set G)).relIndex C ≠ 1 := by
       rw [Ne, Subgroup.relIndex_eq_one]
       intro h
@@ -241,7 +246,7 @@ theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3
       exact (Nat.mul_dvd_mul_iff_left hKpos).mp this
     have hm1 : m ≠ 1 := by
       intro h
-      have := card_lt_of_lt hKlt
+      have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hKlt
       rw [hm, h, mul_one] at this
       exact lt_irrefl _ this
     have hmp' : m = p := ((Nat.dvd_prime hp).mp hmp).resolve_left hm1
@@ -282,7 +287,7 @@ theorem ig10_21_iii (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P) (hrk : 3
             · exact Subgroup.mem_centralizer_singleton_iff.mp (hWK hw).2.1
             · exact hec w (hWP hw)
           exact Subgroup.mem_centralizer_iff.mp hwC x hx
-      · exact le_pRank hp.one_lt (Subgroup.zpowers_le.mpr heK) (isElemAbelian_zpowers hep)
+      · exact le_pRank hp.one_lt (Subgroup.zpowers_le.mpr heK) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep)
           (by rw [Nat.card_zpowers, hoe, pow_one])
 
 end CFSG.GH74.Uniqueness.SU.SU1

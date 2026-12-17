@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.NKeyBfs
 public import CFSG.Certificates.Kernel.Spor.NFDecode
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -41,10 +43,6 @@ theorem mem_base_lt {n nb : Nat} {base : Array Nat} (hbs : base.size = nb)
   have := hbl t (by rw [← hbs]; exact ht')
   rw [Array.getElem_toList]
   rwa [getElem!_pos base t ht'] at this
-
-theorem getElem!_ofFn_gen {β : Type} [Inhabited β] {m : Nat} (f : Fin m → β) {i : Nat}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem conjClosureNF_eq (n : Nat) (L : Array Level) (bs : List Nat)
     (gens gensInv : Array (Array Nat)) (nf₀ : Array Nat) (cap : Nat) :
@@ -125,11 +123,11 @@ theorem closure_replay {n : Nat} {L : Array Level} {bs : List Nat}
     · exact hinj a ha b hb' (by rw [← hκ a ha, ← hκ b hb']; exact e)
   rw [conjClosureNF_eq, nkbfs_rec R hcap]
   have hTa : ∀ i < c, (Array.ofFn (n := c) fun i => T i.val)[i]! = T i :=
-    fun i hi => getElem!_ofFn_gen _ hi
+    fun i hi => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
   have hPa : ∀ i < c, (Array.ofFn (n := c) fun i => P i.val)[i]! = P i :=
-    fun i hi => getElem!_ofFn_gen _ hi
+    fun i hi => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
   have hLa : ∀ i < c, (Array.ofFn (n := c) fun i => Lb i.val)[i]! = Lb i :=
-    fun i hi => getElem!_ofFn_gen _ hi
+    fun i hi => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
   refine ⟨?_, Array.size_ofFn, ?_⟩
   · unfold closureOK allFrom
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allLt_iff, Array.size_ofFn,

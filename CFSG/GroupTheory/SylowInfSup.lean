@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ComponentCovering
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.GroupTheory.WielandtProductAux
 public import CFSG.Assembly.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 

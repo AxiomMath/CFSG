@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.Symplectic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,15 +19,6 @@ theorem dvd_pow_sub_one_of_orderOf {p q : ℕ} (hp : p.Prime) (hq : 0 < q) :
   rw [← (Nat.modEq_iff_dvd' hq1), ← ZMod.natCast_eq_natCast_iff]
   push_cast
   exact h1.symm
-
-theorem orderOf_natCast_pos {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q) :
-    0 < orderOf (q : ZMod p) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hp2 := hp.two_le
-  have hq : (q : ZMod p) ≠ 0 := by
-    rwa [Ne, ZMod.natCast_eq_zero_iff]
-  exact orderOf_pos_iff.mpr (isOfFinOrder_iff_pow_eq_one.mpr
-    ⟨p - 1, by omega, ZMod.pow_card_sub_one_eq_one hq⟩)
 
 theorem exists_block (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
     (hpF : ¬ p ∣ Nat.card F) :

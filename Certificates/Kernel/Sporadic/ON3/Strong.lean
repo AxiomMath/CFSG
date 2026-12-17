@@ -2,6 +2,8 @@
 module
 
 public import Certificates.Kernel.Sporadic.ON3.Elements
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -131,12 +133,12 @@ theorem tG_pair : InvPair 245520 6 tG tGI := by
 theorem tG7_lo {i : Nat} (hi : i < 6) : tG7 i = tG i := by
   funext x
   unfold tG7
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem tGI7_lo {i : Nat} (hi : i < 6) : tGI7 i = tGI i := by
   funext x
   unfold tGI7
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem tS6_eq (x : Nat) : tS6 x = (wordL.getD 17 []).foldr (GZ tG tGI) x := by
   unfold tS6
@@ -162,12 +164,12 @@ theorem tG7_pair : InvPair 245520 7 tG7 tGI7 := by
 theorem tF_lo {i : Nat} (hi : i < 7) : tF i = tG7 i := by
   funext x
   unfold tF
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem tFI_lo {i : Nat} (hi : i < 7) : tFI i = tGI7 i := by
   funext x
   unfold tFI
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem tS7_eq (x : Nat) : tS7 x = (wordL.getD 18 []).foldr (GZ tG7 tGI7) x := by
   unfold tS7
@@ -261,22 +263,22 @@ theorem mG_pair : InvPair 245520 3 mG mGI := by
 theorem mG4_lo {i : Nat} (hi : i < 3) : mG4 i = mG i := by
   funext x
   unfold mG4
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem mGI4_lo {i : Nat} (hi : i < 3) : mGI4 i = mGI i := by
   funext x
   unfold mGI4
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem mF_lo {i : Nat} (hi : i < 4) : mF i = mG4 i := by
   funext x
   unfold mF
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem mFI_lo {i : Nat} (hi : i < 4) : mFI i = mGI4 i := by
   funext x
   unfold mFI
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem mS3_eq (x : Nat) : mS3 x = (wordL.getD 19 []).foldr (GZ mG mGI) x := by
   unfold mS3
@@ -364,22 +366,22 @@ theorem lG_pair : InvPair 245520 2 lG lGI := by
 theorem lG3_lo {i : Nat} (hi : i < 2) : lG3 i = lG i := by
   funext x
   unfold lG3
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem lGI3_lo {i : Nat} (hi : i < 2) : lGI3 i = lGI i := by
   funext x
   unfold lGI3
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem lF_lo {i : Nat} (hi : i < 3) : lF i = lG3 i := by
   funext x
   unfold lF
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem lFI_lo {i : Nat} (hi : i < 3) : lFI i = lGI3 i := by
   funext x
   unfold lFI
-  rw [blt_of hi]
+  rw [CFSG.blt_t hi]
 
 theorem lS2_eq (x : Nat) : lS2 x = (wordL.getD 21 []).foldr (GZ lG lGI) x := by
   unfold lS2

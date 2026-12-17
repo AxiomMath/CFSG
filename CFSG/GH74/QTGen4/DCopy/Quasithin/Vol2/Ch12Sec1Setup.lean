@@ -52,7 +52,7 @@ theorem stmt12_1_setup_of_F4
         (h ▸ le_conjClosure V₀ T))
       have hV2 : IsPGroup 2 ↥(fsuV T V₀) := fun x => ⟨1, Subtype.ext (by
         simpa using hVel.2 x x.2)⟩
-      obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+      obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (⟨fsuV T V₀, hVne, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (fsuV T V₀ : Set G)))
       have hM'eq := huniq M' hM' (hN.trans hle)
       rw [hM'eq] at hle

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.E23.SymBaumComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,13 +13,6 @@ open Equiv CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Quasithin.G6 CFSG.CGT.PushingU
   CFSG.CGT.PushingUpLit.BHS CFSG.CGT.PushingUpLit.BHS5
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, g = a * b := by
-  rw [sup_comm, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K H hK] at hg
-  obtain ⟨y, hy, x, hx, rfl⟩ := hg
-  exact ⟨y * x * y⁻¹, (Subgroup.mem_normalizer_iff.1 (hK hy) x).1 hx, y, hy, by group⟩
 
 @[expose] def offGen (P K : Subgroup (MulAut V)) : Subgroup (MulAut V) :=
   ⨆ B ∈ {B | B ∈ Hyp51.offSet P ∧ B ≤ K}, B
@@ -70,7 +64,7 @@ theorem inf_le_offGen (hF : FiveFive P T M ℰ) (hXgen : X ≤ offGen P X) {E : 
         ((le_iSup₂_of_le (f := fun (E'' : Subgroup (MulAut V)) (_ : E'' ∈ {E'' | E'' ∈ ℰ ∧ E'' ≠ E})
           => E'') E' ⟨hE', hEE⟩ le_rfl).trans le_sup_right)
   intro x hx
-  obtain ⟨a, ha, f, hf, hxaf⟩ := exists_mul_of_mem_sup_of_le_normalizer hFnorm (hX' hx.2)
+  obtain ⟨a, ha, f, hf, hxaf⟩ := exists_mul_of_sup hFnorm (hX' hx.2)
   have hfE : f ∈ E := by
     have : f = a⁻¹ * x := by rw [hxaf]; group
     rw [this]

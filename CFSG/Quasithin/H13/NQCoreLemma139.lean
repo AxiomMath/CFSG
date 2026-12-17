@@ -18,11 +18,11 @@ theorem lemma139Two : Lemma139Two := by
   have hLK : L ≤ K := fun z hz => by simpa using mem_conjClosure (T.one_mem) hz
   have hKLT : K ≤ L ⊔ T := (Subgroup.closure_le _).mpr (by
     rintro _ ⟨t, ht, z, hz, rfl⟩
-    exact mul_mem (mul_mem (mem_sup_right ht) (mem_sup_left hz)) (inv_mem (mem_sup_right ht)))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hz)) (inv_mem (Subgroup.mem_sup_right ht)))
   have hTN : T ≤ normalizer (K : Set G) := le_normalizer_conjClosure L T
   have hLTN : L ⊔ T ≤ normalizer (K : Set G) := sup_le (hLK.trans le_normalizer) hTN
   have hKsub : IsSubnormal K (L ⊔ T) :=
-    A4.subnormal_of_normal hKLT (Subgroup.normal_subgroupOf_of_le_normalizer hLTN)
+    A3.subnormal_of_normal hKLT (Subgroup.normal_subgroupOf_of_le_normalizer hLTN)
   have hchar : CharTwo (L ⊔ T) := by
     obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo hT
     have hH : InH (S : Subgroup G) (L ⊔ T) := ⟨hS ▸ le_sup_right, hL.2.2.2⟩
@@ -49,7 +49,7 @@ theorem lemma139Two : Lemma139Two := by
     ⟨fun hb => ne_bot_of_mem_cComp hLc (le_bot_iff.mp (hb ▸ hLK)),
       eq_oTwoUpper_of_perfect hKperf, hKchar⟩
   have hTsyl : IsSylowTwoOf T (L ⊔ T) := ⟨le_sup_right, hL.1, hL.2.2.1⟩
-  have hTKsyl : IsSylowTwoOf (T ⊓ K) K := A312.isSylowTwoOf_inf_of_subnormal hKsub hTsyl
+  have hTKsyl : IsSylowTwoOf (T ⊓ K) K := L246C127.isSylowTwoOf_inf_of_isSubnormal' hKsub hTsyl
   have hKTK : K ⊔ (T ⊓ K) = K := sup_eq_left.mpr inf_le_right
   have hTKN : T ⊓ K ≤ normalizer (X : Set G) := inf_le_left.trans hXi.2.1
   have hA : A410Hyp X K (T ⊓ K) :=
@@ -69,7 +69,7 @@ theorem lemma139Two : Lemma139Two := by
   rw [hKTK] at h2
   have hKf := a4_10_3 hA hXf
   refine ⟨h2, isFaithfulLocal_iff_isXf.mpr ⟨hL, isXClass_of_isLocal hQ hT hL, ?_⟩⟩
-  have hLsub : IsSubnormal L K := A4.subnormal_of_le_of_le (subnormal_of_mem_cComp hLc) hLK hKLT
+  have hLsub : IsSubnormal L K := A3.subnormal_of_le_of_le (subnormal_of_mem_cComp hLc) hLK hKLT
   refine (a4_9 (isXClass_of_isLocal hQ hT hL) hLsub).mp fun hbot => hKf.2 ?_
   set Z₀ : Subgroup G := omegaOneCenterOf (pCoreOf 2 K) with hZ₀
   have hTZ : T ≤ normalizer (Z₀ : Set G) :=

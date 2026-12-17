@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdCent
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenTypeABlock
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -22,7 +25,7 @@ private theorem offDiag_eq_zero_of_mul_diagonal_pairVec_block
       s * diagonal (ggPairVec k l ζ) = c • (diagonal (ggPairVec k l ζ) * s)) :
     ∀ a b : Fin d, a ≠ b → ({a, b} : Finset (Fin d)) ≠ {i, j} → s a b = 0 := by
   classical
-  obtain ⟨π, hπ⟩ := TypeANbrDvd.exists_perm_forall_ne_zero hs
+  obtain ⟨π, hπ⟩ := exists_perm_ne_zero hs
   have hζ0 : ζ ≠ 0 := fun h0 => hζ (by rw [h0, _root_.inv_zero])
   have hζ1 : ζ ≠ 1 := fun h0 => hζ (by rw [h0, _root_.inv_one])
   have key : ∀ (k l : Fin d) (_ : k ≠ l) (c : K),
@@ -38,7 +41,7 @@ private theorem offDiag_eq_zero_of_mul_diagonal_pairVec_block
       apply mul_right_cancel₀ hxy
       linear_combination h1
     refine ⟨?_, hrel⟩
-    obtain ⟨x, hxk, hxl, hxpk, hxpl⟩ := TypeANbrDvd.exists_ne_of_four hd k l
+    obtain ⟨x, hxk, hxl, hxpk, hxpl⟩ := exists_ne_four hd k l
       (π.symm k) (π.symm l)
     have hπk : π x ≠ k := fun h' => hxpk (by rw [← h', Equiv.symm_apply_apply])
     have hπl : π x ≠ l := fun h' => hxpl (by rw [← h', Equiv.symm_apply_apply])
@@ -60,7 +63,7 @@ private theorem offDiag_eq_zero_of_mul_diagonal_pairVec_block
         · exact hb
       · rw [Finset.card_pair hij, Finset.card_pair hab]
     ·
-      obtain ⟨m, hmb, hmi, hmj, -⟩ := TypeANbrDvd.exists_ne_of_four hd b i j i
+      obtain ⟨m, hmb, hmi, hmj, -⟩ := exists_ne_four hd b i j i
       have hm : m ∉ ({i, j} : Finset (Fin d)) := by
         simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
         exact ⟨hmi, hmj⟩
@@ -76,7 +79,7 @@ private theorem offDiag_eq_zero_of_mul_diagonal_pairVec_block
       exact hζ1 (inv_eq_one.mp h1)
   · by_cases hb : b ∈ ({i, j} : Finset (Fin d))
     ·
-      obtain ⟨m, hma, hmi, hmj, -⟩ := TypeANbrDvd.exists_ne_of_four hd a i j i
+      obtain ⟨m, hma, hmi, hmj, -⟩ := exists_ne_four hd a i j i
       have hm : m ∉ ({i, j} : Finset (Fin d)) := by
         simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
         exact ⟨hmi, hmj⟩
@@ -109,7 +112,7 @@ theorem ggHypCent_permSL_eq (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card
     (hij : i ≠ j) :
     ggHypCent A (φ' (TypeA.permSL (Equiv.swap i j))) = (TypeA.pairCent p K i j).map φ' := by
   obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot (K := K) hp hpK
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   ext l
   obtain ⟨s, rfl⟩ := hφ's l
   constructor
@@ -234,7 +237,7 @@ theorem ggHypCent_permSL_eq (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card
     have hat' : TypeANbrDvd.ActsDiag φ' a (t ∘ Equiv.swap i j) := by
       have h := hat.conj_perm (Equiv.swap i j)
       rwa [hfixa] at h
-    obtain ⟨m, hmi, hmj⟩ := TypeANbrDvd.exists_ne_of_two (by omega : 3 ≤ d) i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne (by omega : 3 ≤ d) i j
     have hti : t i = t j := by
       have hratio := hat.ratio hφker hat' (k := i) (l := m) hmi.symm
       simp only [Function.comp_apply, Equiv.swap_apply_left,

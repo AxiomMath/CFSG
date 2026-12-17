@@ -3,8 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1FiveBase
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import Certificates.Data.TabCo1Census
-public import Certificates.Certificate17327
 public import Certificates.Kernel.Co1B.Tri2045
+import Certificates.Kernel.Co1ThreeK.GlueCensus
+public meta import Certificates.Data.TabCo1Census
 
 public section
 
@@ -92,7 +93,7 @@ section Census
 
 theorem census_all (hG : GOK) {k : ℕ} (hk : k < 125) (hk0 : k ≠ 0) :
     Fused (φ hG (Multiplicative.ofAdd (vec3 k))) := by
-  have h := (Certificates.certificate17327 : censusCheck () = true)
+  have h := (CertificateChecks.KernelCo1ThreeK.c17327 : censusCheck () = true)
   simp only [censusCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, List.any_eq_true, and_assoc] at h
   obtain ⟨hD, -, hr1, hr5, hr6, hchain, hcover⟩ := h

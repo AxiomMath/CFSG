@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Census.CosetEnumGroup
 public import CFSG.Monster.Schur.GmatStructurePhi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,12 +13,6 @@ namespace CFSG.Monster.VisQuot
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.B.Rep4371 CFSG.Monster.B.TwoA.Census CFSG.Monster.B.Model
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem add_self_zmod2 (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
 
 theorem A_smul_right (d e f : Fin 24 → ZMod 2) (c : ZMod 2) :
     A d e (c • f) = c * A d e f := by
@@ -56,9 +51,9 @@ theorem Ymat_mul_self {a : C} (h : θ (π₀ a : C) a = 0) : Ymat ⟨a, 0⟩ * Y
   · simp only [yPerm_zero, ySign_zero, zero_add]
     rw [θ_shift_add c a a, A_pi0_pi0 c a a, A_self_right (c : C).2 ((π₀ a : C)).2, add_zero, h,
       add_zero]
-    exact add_self_zmod2 _
+    exact two_add_self _
   · simp only [yPerm_one, ySign_one]
-    exact add_self_zmod2 _
+    exact two_add_self _
 
 theorem Ymat_mul_comm {a b : C} (h : θ (π₀ a : C) b = θ (π₀ b : C) a) :
     Ymat ⟨a, 0⟩ * Ymat ⟨b, 0⟩ = Ymat ⟨b, 0⟩ * Ymat ⟨a, 0⟩ := by

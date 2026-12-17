@@ -45,13 +45,6 @@ private theorem glueSixAux_labP_all
           (largeEvenLabelAll_imp fun hn1 => largeEvenLabelAll_imp fun htag =>
             hb1.2 lab hΛ hn1 htag))))
 
-omit [Finite G] in
-private theorem glueSixAux_card {Bs : Subgroup G} {n : ℕ} (M : GGFrameModelData Bs n) :
-    Nat.card Bs = 3 ^ n := by
-  calc Nat.card Bs = Nat.card (Additive ↥Bs) := (Nat.card_congr Additive.toMul).symm
-    _ = Nat.card (Fin n → ZMod 3) := Nat.card_congr M.ψ.toEquiv
-    _ = 3 ^ n := by rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 private theorem glueSixAux_marking_of_tag {X : Type} [Group X]
     {t : LargeEvenLieTag} {r m : ℕ}
     (h : LargeEvenMarking X (fun lab _ _ _ _ _ => lab.tag = t ∧ lab.rank = r ∧ lab.n = m)) :
@@ -89,7 +82,7 @@ theorem subgroupOf_centralizer_normal_E7
   have hS : LargeEvenSStar 3 B x L := hR.1.1.2.2.2.2.2.2.1
   have hx1 : x ≠ 1 := hS.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   obtain ⟨𝒦, h𝒦, hne, e, he⟩ := hJ
   have hBs : Nat.card Bs = 3 ^ 7 :=
     card_bstar_of_weylAtJoin (Fintype.card_fin 7) exists_elemAbelian_two_coxeterE7
@@ -157,7 +150,7 @@ theorem exists_component_of_isRoot
     (facts_of_closure_pair hP5.cfg.1 hP5.cfg.2.2 hP5.plane).1
   have hBs : IsElemAbelian 3 Bs := hR.1.tableB_facts.2.1
   have hirr := GGFrameModelData.irreducible_of_isRoot 𝔐 hn hBs hz
-  have hcard : Nat.card Bs = 3 ^ n := glueSixAux_card 𝔐
+  have hcard : Nat.card Bs = 3 ^ n := glueZeroAux_card_of_frame 𝔐
   have hn4 : 4 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   obtain ⟨lab', hΛ', hhas', R, _, I, F, θ, hEq⟩ :=
     largeEvenMarking_exists_hasLabel hmJ
@@ -204,9 +197,9 @@ theorem fsPoint_unitarySeven
   have hBs : IsElemAbelian 3 Bs := hR.1.tableB_facts.2.1
   have hxBs : x ∈ Bs := hR.1.tableB_facts.2.2.1
   have hx1 : x ≠ 1 := hS.2.2.1
-  have hcard7 : Nat.card Bs = 3 ^ 7 := glueSixAux_card 𝔐
+  have hcard7 : Nat.card Bs = 3 ^ 7 := glueZeroAux_card_of_frame 𝔐
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hR.1.tableB_facts.2.2.2.1
   have hNL : Subgroup.normalizer (Bs : Set G) ⊓
       Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (L : Set G) := by
@@ -271,9 +264,9 @@ theorem fsPoint_twE6
   have hBs : IsElemAbelian 3 Bs := hR.1.tableB_facts.2.1
   have hxBs : x ∈ Bs := hR.1.tableB_facts.2.2.1
   have hx1 : x ≠ 1 := hS.2.2.1
-  have hcard7 : Nat.card Bs = 3 ^ 7 := glueSixAux_card 𝔐
+  have hcard7 : Nat.card Bs = 3 ^ 7 := glueZeroAux_card_of_frame 𝔐
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hR.1.tableB_facts.2.2.2.1
   have hNL : Subgroup.normalizer (Bs : Set G) ⊓
       Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (L : Set G) := by
@@ -332,7 +325,7 @@ theorem fsPoint_unitaryNine
     glueZero_unitaryNine hTBF hWI hb1 hb1' hrig hR hW hq hJ hm
   have hS : LargeEvenSStar 3 B x L := hR.1.1.2.2.2.2.2.2.1
   have hBs : IsElemAbelian 3 Bs := hR.1.tableB_facts.2.1
-  have hcard8 : Nat.card Bs = 3 ^ 8 := glueSixAux_card 𝔐
+  have hcard8 : Nat.card Bs = 3 ^ 8 := glueZeroAux_card_of_frame 𝔐
   have hlab : GGFrameJTag ⟨.twA, 6, 1⟩ := Or.inr (Or.inr (Or.inl rfl))
   obtain ⟨hzB, K, hKcomp, hBsK, hkerK, hlabK⟩ :=
     exists_component_of_isRoot hPU hO hTCJ hrig hR 𝔐 (Or.inr rfl) hcardA hgen

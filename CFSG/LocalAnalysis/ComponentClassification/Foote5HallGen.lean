@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallDih
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -180,7 +182,7 @@ theorem le_normalizer_of_sic (hcard : Nat.card D = 2 * orderOf c)
   by_contra hle
   set H := S ⊓ normalizer (D : Set G) with hH
   have hlt : H < S := lt_of_le_of_ne inf_le_left fun h => hle (h ▸ inf_le_right)
-  obtain ⟨y, hyS, hyH, hyN⟩ := FooteLit.exists_mem_normalizer_of_lt hS hlt
+  obtain ⟨y, hyS, hyH, hyN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hS hlt
   apply hyH
   refine mem_inf.mpr ⟨hyS, ?_⟩
   have hHN : H ≤ normalizer (D : Set G) := inf_le_right

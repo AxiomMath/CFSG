@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.HStdSchur
 public import CFSG.Assembly.InCatalogConverse
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAutRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeAsmBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,16 +13,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T171S
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
-open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (finite_mulAut_of_finite)
 open scoped commutatorElement
 
-
-private theorem three_le_of_cfg
-    {Ω : Type} [Group Ω] [Finite Ω] {B : Subgroup Ω} {x : Ω} {L : Subgroup Ω}
-    (hcfg : CFSG.LocalAnalysis.GLTheoremA.S171.Cfg Ω 3 B x L)
-    (hO : GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L) :
-    3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (PSimple 3 L))) :=
-  three_le_pRank_mulAut_pSimple hcfg hO
 
 private theorem center_of_glaPPrimeCore_of_nontrivial
     {Ω : Type} [Group Ω] [Finite Ω] {B : Subgroup Ω} {x : Ω} {L : Subgroup Ω}
@@ -49,10 +42,10 @@ theorem false_of_ambiguousChev_two
         exact alternatingGroup.nontrivial_of_three_le_card (by rw [Nat.card_fin]; omega)
       · subst n
         exact alternatingGroup.nontrivial_of_three_le_card (by rw [Nat.card_fin]; omega)
-    have : Finite (MulAut (alternatingGroup (Fin n))) := finite_mulAut_of_finite _
+    have : Finite (MulAut (alternatingGroup (Fin n))) := quotFiniteMulAut _
     have hO : GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L :=
       center_of_glaPPrimeCore_of_nontrivial hcfg (f.toEquiv.nontrivial)
-    have h3 := three_le_of_cfg hcfg hO
+    have h3 := three_le_pRank_mulAut_pSimple hcfg hO
     have hEq : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (PSimple 3 L))) =
         CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (alternatingGroup (Fin n)))) :=
       CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) (MulAut.congr f)
@@ -85,12 +78,12 @@ theorem false_of_ambiguousChev_two
           have : Nontrivial (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group :=
             ((CFSG.Assembly.lie_finite_simple ⟨.A 1 q, hv⟩).2).toNontrivial
           have : Finite (MulAut (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group) :=
-            finite_mulAut_of_finite _
+            quotFiniteMulAut _
           have : Nontrivial (PSimple 3 L) :=
             f.toEquiv.nontrivial
           have hO : GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L :=
             center_of_glaPPrimeCore_of_nontrivial hcfg inferInstance
-          have h3 := three_le_of_cfg hcfg hO
+          have h3 := three_le_pRank_mulAut_pSimple hcfg hO
           have hEq : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (PSimple 3 L))) =
               CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut
                 (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group)) :=
@@ -121,12 +114,12 @@ theorem false_of_ambiguousChev_two
             have : Nontrivial (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group :=
               ((CFSG.Assembly.lie_finite_simple ⟨.twistedA 2 q, hv⟩).2).toNontrivial
             have : Finite (MulAut (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group) :=
-              finite_mulAut_of_finite _
+              quotFiniteMulAut _
             have : Nontrivial (PSimple 3 L) :=
               f.toEquiv.nontrivial
             have hO : GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L :=
               center_of_glaPPrimeCore_of_nontrivial hcfg inferInstance
-            have h3 := three_le_of_cfg hcfg hO
+            have h3 := three_le_pRank_mulAut_pSimple hcfg hO
             have hEq : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (PSimple 3 L))) =
                 CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut
                   (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group)) :=

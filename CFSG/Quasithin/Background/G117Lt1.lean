@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E11Stmt
 public import CFSG.Quasithin.Background.G10Clifford
 public import CFSG.Quasithin.Background.G93ApplyRestrict
 public import CFSG.Quasithin.Background.G9StmtsModels
+import CFSG.Shared.Quasithin.Background.G93ApplyRestrict
 
 public section
 
@@ -133,19 +134,6 @@ theorem card_eq_three_mul_card_stabilizer (hcard : Nat.card (IrrSet Γ L) = 3)
   have h4 := Subgroup.card_mul_index (MulAction.stabilizer ↥Γ I₀)
   rw [h1, h2, h3] at h4
   rw [← h4, mul_comm]
-
-omit h108 [Finite V] in
-theorem endOn_eq_endCommutant {H : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
-    (hH : Invariant H I) : endOn H I = endCommutant (restrictRange H I hH) := by
-  unfold endOn endCommutant
-  congr 1
-  ext f
-  constructor
-  · rintro ⟨h, hh, hmem, rfl⟩
-    exact ⟨restrictEquiv h I hh, restrictEquiv_mem_restrictRange hH hmem, rfl⟩
-  · rintro ⟨h', hh', rfl⟩
-    obtain ⟨k, hk, rfl⟩ := (mem_restrictRange_iff' hH).1 hh'
-    exact ⟨k, hH.conjSub_eq hk, hk, rfl⟩
 
 theorem card_irrSet_eq_three (hE11 : E11Stmt) {I : Submodule (ZMod 2) V}
     (hI : IrrPlus (normalClosure Γ L) I) (hhom : Homogeneous (normalClosure Γ L))

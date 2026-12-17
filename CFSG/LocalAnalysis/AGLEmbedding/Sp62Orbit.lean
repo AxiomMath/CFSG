@@ -97,7 +97,7 @@ theorem D1PhaseThree.barM_Pi_le' {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
   have hx' := Subgroup.mem_subgroupOf.mp hx
   have hxL := (mem_preM hxM).mp (hBC hx'.2)
   have hxS : x ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) := (hKeq ▸ hx'.1).2
-  have hxN := mem_normalizer_barM hxM hxS
+  have hxN := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS
   refine hb h3 h84 h86 hD2 hL _ hxL fun s hs => ⟨_ * s * _⁻¹,
     (Subgroup.mem_normalizer_iff.mp hxN s).mp hs, fun w hw => rfl⟩
 

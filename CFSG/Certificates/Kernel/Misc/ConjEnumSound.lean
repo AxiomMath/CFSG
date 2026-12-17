@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.BfsEnumSound
 public import Certificates.Data.Foote82OmegaSixCent
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -87,7 +88,7 @@ theorem inner_stepC (hd : ∀ t < n, ∀ t' < n, T t = T t' → t = t') {h s : �
       · subst ht
         have p0 : (E.elems.push (T (POS i)))[C i]! = T (POS i) := by
           rw [← e1]
-          exact push_eq
+          exact KS.BfsReplay.push_eq
         rw [p0, heq]
     · rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | ht
       · rw [push_lt (by omega), push_lt (by omega)]
@@ -95,10 +96,10 @@ theorem inner_stepC (hd : ∀ t < n, ∀ t' < n, T t = T t' → t = t') {h s : �
       · subst ht
         have p1 : (E.parent.push h)[C i]! = h := by
           rw [← e2]
-          exact push_eq
+          exact KS.BfsReplay.push_eq
         have p2 : (E.gen.push s)[C i]! = s := by
           rw [← e3]
-          exact push_eq
+          exact KS.BfsReplay.push_eq
         rw [p1, p2, hc2, hc3]
         exact ⟨rfl, rfl⟩
     · simp only [Std.HashMap.contains_insert, Bool.or_eq_true, beq_iff_eq]

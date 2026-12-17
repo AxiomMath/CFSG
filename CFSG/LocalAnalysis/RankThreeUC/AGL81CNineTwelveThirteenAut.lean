@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveIrred
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem card_mulAut_of_card_eq_27 {D : Type} [Group D] [Finite D]
-    (hDc : IsMulCommutative D) (hD3 : ∀ x : D, x ^ 3 = 1) (hD : Nat.card D = 27) :
-    Nat.card (MulAut D) = 11232 := by
-  have hcard3 : Nat.card D = 3 ^ 3 := by rw [hD]; norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
-    (p := 3) (W := D) (n := 3) (fun a b => hDc.is_comm.comm a b) hD3 hcard3
-  rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL (p := 3) e,
-      CFSG.SectionRank.Ccomm.card_GL_zmod (p := 3) 3, Fin.prod_univ_three]
-  norm_num
 
 theorem card_range_eq_thirteen_or_isSLType (h67 : SixSeven) {D : Subgroup G}
     (hDab : CFSG.Open.IsElemAbelian 3 D) (hD27 : Nat.card D = 27) {S : Set G}

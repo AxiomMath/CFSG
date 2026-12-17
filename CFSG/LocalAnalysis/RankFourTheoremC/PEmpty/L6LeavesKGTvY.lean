@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.OmegaFacts
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -8,22 +11,13 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGTv
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 
-theorem sign_eq_one_of_odd_orderOf {n : ℕ} {σ : Equiv.Perm (Fin n)} (h : Odd (orderOf σ)) :
-    Equiv.Perm.sign σ = 1 := by
-  have h1 : (Equiv.Perm.sign σ) ^ orderOf σ = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, Odd.neg_one_pow h] at h1
-    exact absurd h1 (by decide)
-
 theorem exists_derived_of_statedSp {C : Type} [Group C] {m : ℕ} (hm : 2 ≤ m)
     (e : C ≃* ↥(StatedSp m (ZMod 2))) :
     Lemma137b.GoodDer C ∧ 3 ∣ Nat.card ↥(commutator C) ∧
       ∀ c : C, Odd (orderOf c) → c ∈ commutator C := by
   rcases Nat.lt_or_ge m 3 with h3 | h3
   · obtain rfl : m = 2 := by omega
-    obtain ⟨f⟩ := OmegaFacts.nonempty_statedSp_two_mulEquiv_perm_six
+    obtain ⟨f⟩ := HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
     let g : C ≃* Equiv.Perm (Fin 6) := e.trans f
     have h5 : 5 ≤ Nat.card (Fin 6) := by simp
     have hmap : (commutator C).map g.toMonoidHom = alternatingGroup (Fin 6) := by
@@ -41,7 +35,7 @@ theorem exists_derived_of_statedSp {C : Type} [Group C] {m : ℕ} (hm : 2 ≤ m)
       omega
     · intro c hc
       have hsign : Equiv.Perm.sign (g c) = 1 :=
-        sign_eq_one_of_odd_orderOf (by rwa [MulEquiv.orderOf_eq])
+        sign_eq_one_of_odd (by rwa [MulEquiv.orderOf_eq])
       have : g c ∈ (commutator C).map g.toMonoidHom := by
         rw [hmap]
         exact Equiv.Perm.mem_alternatingGroup.2 hsign
@@ -59,8 +53,8 @@ theorem exists_derived_of_statedSp {C : Type} [Group C] {m : ℕ} (hm : 2 ≤ m)
         · omega
         · rw [← h] at hprime
           exact absurd hprime (by norm_num))
-    have hZ : Subgroup.center C = ⊥ := CatalogInputs.center_eq_bot_of_simple_not_prime hnp
-    have htop : commutator C = ⊤ := OmegaFacts.commutator_eq_top_of_simple_of_center_bot hZ
+    have hZ : Subgroup.center C = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime hnp
+    have htop : commutator C = ⊤ := commutator_eq_top_of_center_eq_bot hZ
     refine ⟨Lemma137b.goodDer_of_simple (Lemma137b.not_comm_of_simple_center_bot hZ), ?_,
       fun c _ => htop ▸ Subgroup.mem_top c⟩
     rw [htop, Subgroup.card_top, Nat.card_congr e.toEquiv, OmegaFacts.card_statedSp_zmod_two]

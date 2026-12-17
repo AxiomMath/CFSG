@@ -1,6 +1,7 @@
 module
 
 public import TauCeti.RepresentationTheory.Induction.Clifford.Equivalence
+import TauCeti.RepresentationTheory.Semisimple.Restriction
 
 public section
 
@@ -131,7 +132,7 @@ theorem normal_abelian_scalar_of_small_permutation
     simpa only [map_smul, LinearEquiv.apply_symm_apply] using h'
   have hss : IsSemisimpleModule k[A] (Representation.asModule rhoA) := by
     rw [← Representation.isSemisimpleRepresentation_iff_isSemisimpleModule_asModule]
-    exact Representation.isSemisimpleRepresentation_comp_subtype rho
+    exact Representation.isSemisimpleRepresentation_comp_subtype rho _
   have : Module.Finite k[A] (Representation.asModule rhoA) :=
     Module.Finite.of_restrictScalars_finite k k[A] _
   obtain ⟨n, ⟨eM⟩⟩ := hisoType.linearEquiv_fun

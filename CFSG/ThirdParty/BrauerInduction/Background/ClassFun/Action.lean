@@ -300,7 +300,7 @@ lemma eq_zero_of_action_leftRegular_eq_zero
   let coeff : R →ₗ[k] k := by
     change MonoidAlgebra k G →ₗ[k] k
     exact
-      (Finsupp.lapply g⁻¹).comp
+      (FunLike.evalLinearMap k (G →₀ k) g⁻¹).comp
         (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
   have h_apply :
@@ -324,7 +324,8 @@ lemma eq_zero_of_action_leftRegular_eq_zero
           =
         if y = g⁻¹ then 1 else 0 := by
       dsimp only [coeff, R]
-      exact Finsupp.single_apply
+      exact (Finsupp.single_apply (a := y) (a' := g⁻¹) (b := (1 : k))).trans
+        (if_congr eq_comm rfl rfl)
 
     have h_term :
         ∀ x : G,

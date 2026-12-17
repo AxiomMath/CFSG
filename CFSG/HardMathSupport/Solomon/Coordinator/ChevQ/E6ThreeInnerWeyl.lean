@@ -117,10 +117,11 @@ private theorem e6InW_trace_nonneg {g : WeylGroup Tag.E6} (hg : g ^ 3 = 1)
         abel
   set f := Matrix.toLin' Qᵀ with hf
   have hff : f * f = (3 : ℚ) • f := by
-    rw [hf, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.transpose_mul, hQQ,
-      Matrix.transpose_smul, map_smul]
+    rw [hf, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.transpose_mul, hQQ,
+      Matrix.transpose_smul]
+    simp
   have htr := TauCeti.LinearMap.trace_eq_mul_finrank_range hff
-  rw [hf, Matrix.trace_toLin'_eq, Matrix.trace_transpose, hQ, Matrix.trace_add,
+  rw [hf, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, Matrix.trace_transpose, hQ, Matrix.trace_add,
     Matrix.trace_add, htr2, Matrix.trace_one, Fintype.card_fin, hN, e6InW_trace_cast] at htr
   obtain ⟨lq, hlq⟩ : ∃ lq : Fin Tag.E6.rank → ℚ, lq = fun i => (l i : ℚ) := ⟨_, rfl⟩
   have hlN : lq ᵥ* N = lq := by
@@ -130,7 +131,7 @@ private theorem e6InW_trace_nonneg {g : WeylGroup Tag.E6} (hg : g ^ 3 = 1)
     simp only [hlq, hN, RingHom.mapMatrix_apply, Matrix.map_apply, eq_intCast]
     exact_mod_cast this
   have hfl : f lq = (3 : ℚ) • lq := by
-    rw [hf, Matrix.toLin'_apply, Matrix.mulVec_transpose, hQ, Matrix.vecMul_add,
+    rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_transpose, hQ, Matrix.vecMul_add,
       Matrix.vecMul_add, Matrix.vecMul_one, sq, ← Matrix.vecMul_vecMul, hlN, hlN,
       ofNat_smul_eq_nsmul (R := ℚ)]
     abel

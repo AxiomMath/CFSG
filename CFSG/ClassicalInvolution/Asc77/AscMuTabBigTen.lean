@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabEdge
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabKind
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -170,13 +173,13 @@ theorem shapeBig10_psl5 (M : Ih8Model p f Ω .PSL 5 e) (hΩ : HypOmegaMod p f Ω
   have he := M.exp_eq_f hD4
   have hf1 : 1 ≤ e := M.admissible.2.1
   have h2 : (2 : GaloisField p e) ≠ 0 := ModelFacts.two_ne_zero_galoisField e hp2
-  have hcardF : Nat.card (GaloisField p e) = p ^ e := natCard_galoisField_eq' hf1
+  have hcardF : Nat.card (GaloisField p e) = p ^ e := natCard_galoisField_eq hf1
   obtain ⟨a₀, ha₀⟩ := exists_orderOf_two_part (GaloisField p e)ˣ
   have hcard : 2 * 2 ^ (Nat.card (GaloisField p e)ˣ).factorization 2 =
       2 ^ (Nat.card SL(2, GaloisField p f)).factorization 2 := by
     subst he
     rw [two_pow_sl2_one_mod_four (GaloisField p e) (by rw [hcardF]; exact hq1),
-      natCard_units_eq']
+      natCard_units_eq]
   let T : Fin 10 → Pair 5 := fun k =>
     ⟨{(pairs5 k).1, (pairs5 k).2}, Finset.card_pair (ne_of_lt (pairs5_lt k))⟩
   have hLmem : ∀ k, Lc (GaloisField p e) (T k) ∈ M.cls := by

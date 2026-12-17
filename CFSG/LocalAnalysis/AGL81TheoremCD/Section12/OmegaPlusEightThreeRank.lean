@@ -24,6 +24,6 @@ theorem exists_not_isCyclic_of_statedClassicalModel_pOmegaPlus_four_two {W : Typ
   obtain ⟨E, k, hEel, hk, hk2⟩ := OmegaFacts.exists_elemAbelian_three_pow_of_rank2 hR'
   refine ⟨E, CFSG.Open.IsElemAbelian.isPGroup hEel, ?_⟩
   have hle : 3 ^ 2 ≤ Nat.card E := by rw [hk]; exact Nat.pow_le_pow_right (by norm_num) hk2
-  exact CFSG.LocalAnalysis.GLTheoremA.S3.not_isCyclic_of_card Nat.prime_three hEel hle
+  exact UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian Nat.prime_three hEel hle
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

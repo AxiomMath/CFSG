@@ -33,10 +33,6 @@ theorem realizes_of_autSub_eq_top {D : FFModel} {Mp : Subgroup (MulAut W)} {U : 
   subst hU
   exact realizes_of_autSub_top h
 
-theorem lieModel_of_isPSL {X : Type} [Group X] {n p e : ℕ} (h : IsPSL n p e X) :
-    CFSG.Blueprint.LieModel X .PSL n p e :=
-  Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], h⟩
-
 end Models
 
 namespace Ctx
@@ -61,7 +57,7 @@ theorem autOn_L₀_eq (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38Fo
     (Vol2.Ch10.SecA.conjugate_le_fsuL0 hs).trans c.L₀_le_NVM
   have e : autOn (conjClosure L T) VM = autOn (L ⊔ CFSG.conjugate L s) VM :=
     congrArg (fun X => autOn X VM) (c.L₀_eq hA37 hA38 hs hsn)
-  rw [e, H13.autOn_sup c.L_le_NVM hLs]
+  rw [e, autOn_sup_eq_sup_autOn c.L_le_NVM hLs]
   exact congrArg (autOn L VM ⊔ ·) (autOn_conjugate c.L_le_NVM (c.T_le_NVM (T.inv_mem hs)))
 
 theorem not_mem_normalizer (hA37 : Vol2Native.A37ForSQTKCat)

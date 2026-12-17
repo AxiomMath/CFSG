@@ -118,3 +118,46 @@ structure KGTwFrame (n : ℕ) {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {
 end CFSG.StandardType.KGL
 
 end
+
+namespace CFSG.StandardType.KGL
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem tw_conjAut_apply {n : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
+    {R : Type} [Group R] {Θ : R ≃* ↥(twistedE6RootGroup K σ)}
+    {Fr : AlgebraicClosure K →+* AlgebraicClosure K} {ζ : (AlgebraicClosure K)ˣ}
+    {hζ : ζ ^ 3 = 1} {L' : Type} [Group L'] {ψ : L' →* R}
+    {A : Subgroup (MulAut L')} {v : WeylGroup TwistTag.E6.tag}
+    {g : ModGL TwistTag.E6.tag (AlgebraicClosure K)} {κ : A →* Multiplicative (Fin 6 → ZMod 3)}
+    {t : (Fin 6 → ZMod 3) → ModGL TwistTag.E6.tag K}
+    (hF : KGTwFrame n σ Θ Fr ζ hζ ψ A v g κ t) {l₀ : L'}
+    {j : ↥(twistedE6RootGroup K σ)} (hl₀ : Θ (ψ l₀) = j) (a' : A) (l : L') :
+    ((Θ (ψ ((MulAut.conj l₀ * (a' : MulAut L') * (MulAut.conj l₀)⁻¹) l)) :
+        ↥(twistedE6RootGroup K σ)) : ModGL TwistTag.E6.tag K) =
+      (((j : ModGL TwistTag.E6.tag K) * t (Multiplicative.toAdd (κ a')) *
+          (j : ModGL TwistTag.E6.tag K)⁻¹) *
+        ((Θ (ψ l) : ↥(twistedE6RootGroup K σ)) : ModGL TwistTag.E6.tag K) *
+        ((j : ModGL TwistTag.E6.tag K) * t (Multiplicative.toAdd (κ a')) *
+          (j : ModGL TwistTag.E6.tag K)⁻¹)⁻¹) := by
+  have harg : (MulAut.conj l₀ * (a' : MulAut L') * (MulAut.conj l₀)⁻¹) l =
+      MulAut.conj l₀ ((a' : MulAut L') ((MulAut.conj l₀)⁻¹ l)) := by
+    rw [MulAut.mul_apply, MulAut.mul_apply]
+  have hinv : (MulAut.conj l₀)⁻¹ = MulAut.conj l₀⁻¹ := by
+    ext y
+    rw [MulAut.conj_inv_apply, MulAut.conj_apply, inv_inv]
+  have hw : ((Θ (ψ ((MulAut.conj l₀)⁻¹ l)) : ↥(twistedE6RootGroup K σ)) :
+        ModGL TwistTag.E6.tag K) =
+      (j : ModGL TwistTag.E6.tag K)⁻¹ *
+        ((Θ (ψ l) : ↥(twistedE6RootGroup K σ)) : ModGL TwistTag.E6.tag K) *
+        (j : ModGL TwistTag.E6.tag K) := by
+    rw [hinv, MulAut.conj_apply]
+    simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hl₀]
+    group
+  rw [harg, kgMap_conj_eq ψ, mulEquiv_conj_apply Θ]
+  simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, hl₀]
+  rw [hF.conj a' ((MulAut.conj l₀)⁻¹ l), hw]
+  group
+
+end CFSG.StandardType.KGL

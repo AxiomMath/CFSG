@@ -20,7 +20,7 @@ variable {G : Type*} [Group G] [Finite G] {S : Setting G} (D : Decomp S)
 
 omit [Finite G] in
 theorem mem_normalizer_B {m : G} (hm : m ∈ S.M) : m ∈ normalizer (D.B : Set G) :=
-  mem_normalizer_of_conj_mem (fun x hx => D.conj_B m hm x hx)
+  Quasithin.F134.LieOdd.mem_normalizer_of_conj (fun x hx => D.conj_B m hm x hx)
     (fun x hx => D.conj_B m⁻¹ (S.M.inv_mem hm) x hx)
 
 theorem conj_z_mem_conj_B (g : G) : g * S.z * g⁻¹ ∈ (D.conj g).B := (D.conj g).z_mem_B
@@ -100,7 +100,7 @@ theorem commute_of_conj_x {g : G} (hle : (D.conj g).B ≤ S.M) {F : Subgroup G}
   change t₂ ∈ (D.conj g).B at ht₂
   change t₁ * t₂ * t₁⁻¹ * t₂⁻¹ = x at ht
   have hn : ∀ t ∈ (D.conj g).B, t ∈ normalizer (F : Set G) := fun t ht =>
-    mem_normalizer_of_conj_mem (hFB t ht) (fun y hy => by
+    Quasithin.F134.LieOdd.mem_normalizer_of_conj (hFB t ht) (fun y hy => by
       simpa using hFB t⁻¹ ((D.conj g).B.inv_mem ht) y hy)
   have hfix := conj_commutator_eq_of_fix (F := F) (X := X) inf_le_left hf hcov (hn t₁ ht₁)
     (hn t₂ ht₂) (fun y hy => (hcomm y hy.1 (mem_centralizer_singleton_iff.mp hy.2) t₁ ht₁).symm)

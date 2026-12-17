@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.E81K
 public import CFSG.Certificates.Kernel.PGrpMul
 import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -28,8 +31,6 @@ section Cov
 
 variable {n w : ℕ}
 
-theorem eq_of_beq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem cov_of {nh nd : ℕ} {H ND : ℕ → ℕ} {DT : ℕ → ℕ → ℕ} {Z Z2 : ℕ} {ZW : ℕ → ℕ}
     (hZ2 : pcomp n w (mask w) Z Z = Z2) (hzw : ∀ x < nh * nd, zwK n w nh H ND DT Z ZW x = true)
     {c s : ℕ} (h : covK n w nh nd H ND DT Z Z2 ZW c s = true) :
@@ -47,10 +48,10 @@ theorem cov_of {nh nd : ℕ} {H ND : ℕ → ℕ} {DT : ℕ → ℕ → ℕ} {Z 
       intro e
       rw [e, Nat.beq_refl] at h
       exact absurd h (by decide)
-    · exact Or.inr (Or.inl (eq_of_beq h))
-    · exact Or.inr (Or.inr (Or.inl (eq_of_beq h)))
+    · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true h))
+    · exact Or.inr (Or.inr (Or.inl (Nat.eq_of_beq_eq_true h)))
     · rw [hZ2]
-      exact Or.inr (Or.inr (Or.inr (eq_of_beq h)))
+      exact Or.inr (Or.inr (Or.inr (Nat.eq_of_beq_eq_true h)))
   · right
     unfold covW at h
     simp only [Bool.and_eq_true] at h
@@ -64,10 +65,10 @@ theorem cov_of {nh nd : ℕ} {H ND : ℕ → ℕ} {DT : ℕ → ℕ → ℕ} {Z 
     simp only [Bool.or_eq_true, Bool.and_eq_true] at hzx
     have hz0 : 0 < ZW x := Nat.blt_eq.mp hz
     rcases hzx with hzx | ⟨hle, hzx⟩
-    · rw [eq_of_beq hzx] at hz0
+    · rw [Nat.eq_of_beq_eq_true hzx] at hz0
       exact absurd hz0 (by decide)
-    refine ⟨x % nh, Nat.mod_lt _ hnh, x / nh, ?_, j, Nat.blt_eq.mp hj, ZW x - 1, ?_, eq_of_beq he,
-      eq_of_beq hzx⟩
+    refine ⟨x % nh, Nat.mod_lt _ hnh, x / nh, ?_, j, Nat.blt_eq.mp hj, ZW x - 1, ?_, Nat.eq_of_beq_eq_true he,
+      Nat.eq_of_beq_eq_true hzx⟩
     · rw [Nat.div_lt_iff_lt_mul hnh, Nat.mul_comm]
       exact hx'
     · have := Nat.le_of_ble_eq_true hle
@@ -81,11 +82,6 @@ variable {n w : ℕ} (hw : szOK n w = true)
 include hw
 
 omit hw in
-theorem getMap {α β : Type} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β) {k : ℕ}
-    (hk : k < A.size) : (A.map f)[k]! = f A[k]! := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_map, getElem!_pos A k hk]
-
-omit hw in
 theorem map_get {W : Array (List ℕ)} {f : List ℕ → ℕ} {G : ℕ → ℕ} {m : ℕ}
     (h : W.toList.map f = (List.range m).map G) : W.size = m ∧ ∀ k < m, f W[k]! = G k := by
   have hs : W.size = m := by simpa using congrArg List.length h
@@ -95,15 +91,6 @@ theorem map_get {W : Array (List ℕ)} {f : List ℕ → ℕ} {G : ℕ → ℕ} 
   rw [List.getElem_map, List.getElem_map, List.getElem_range, Array.getElem_toList] at e
   rw [getElem!_pos W k (by omega)]
   exact e
-
-omit hw in
-theorem letters_of_toList {W : Array (List ℕ)} {m : ℕ}
-    (h : (W.toList.all fun w => w.all fun l => decide (l < m)) = true) :
-    ∀ k < W.size, ∀ l ∈ W[k]!, l < m := by
-  intro k hk l hl
-  rw [List.all_eq_true] at h
-  have h1 := h W[k]! (by rw [getElem!_pos W k hk]; exact Array.getElem_mem_toList hk)
-  simpa using List.all_eq_true.1 h1 l hl
 
 theorem words {gs : Array (Array ℕ)} {ng : ℕ} {G : ℕ → ℕ}
     (hg : ∀ l < ng, gs[l]! = unpack n w (G l)) (hp : ∀ l < ng, permB n w (G l) = true)
@@ -117,7 +104,7 @@ theorem words {gs : Array (Array ℕ)} {ng : ℕ} {G : ℕ → ℕ}
   have hk' : k < W.size := by rw [hs]; exact hk
   obtain ⟨e, p⟩ := posWord_unpack hw hg hp (letters_of_toList hl k hk')
   rw [he k hk] at e p
-  rw [getMap W _ hk']
+  rw [getElem!_map_lt W _ hk']
   exact ⟨e, p⟩
 
 omit hw in
@@ -154,12 +141,6 @@ theorem conj_eq {p q d : ℕ} (hp : permB n w p = true) (hq : permB n w q = true
   have e4 := r1.unique r2
   refine (eqA_iff (rep_conjA vH (rep_of_validA vQ)) (rep_of_validA vD)).2 ?_
   rw [e4, mul_inv_cancel_right]
-
-omit hw in
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem e81Check_of_pins (X : E81Data) (hn : X.n = n) {mp : ℕ} (PG : ℕ → ℕ)
     (hpg : X.pg.size = mp) (hpgE : ∀ j < mp, X.pg[j]! = unpack n w (PG j))
@@ -246,17 +227,17 @@ theorem e81Check_of_pins (X : E81Data) (hn : X.n = n) {mp : ℕ} (PG : ℕ → �
     exact beq_self_eq_true _
   · rw [hzE]
     exact BfsPin.validA_unpack hZp
-  · rw [hzE, comp_unpack' hw hZp hZp, comp_unpack' hw hZp (PGrp.permB_pcomp hw hZp hZp),
-      idA_eq hw, eqA_unpack' hw (PGrp.permB_pcomp hw hZp (PGrp.permB_pcomp hw hZp hZp)) permId,
+  · rw [hzE, comp_unpack' hw hZp hZp, comp_unpack' hw hZp (Wit3.permB_mul hw hZp hZp),
+      idA_eq hw, eqA_unpack' hw (Wit3.permB_mul hw hZp (Wit3.permB_mul hw hZp hZp)) permId,
       hZ3]
     exact Nat.beq_refl _
-  · rw [hzE, idA_eq hw, eqA_unpack' hw hZp permId, beq_false hZ1]
+  · rw [hzE, idA_eq hw, eqA_unpack' hw hZp permId, nbeqF hZ1]
     rfl
   · rw [allLt_iff, hq.1]
     intro k hk
     obtain ⟨e, p⟩ := hq.2 k hk
     rw [hzE, e, comp_unpack' hw hZp p, comp_unpack' hw p hZp,
-      eqA_unpack' hw (PGrp.permB_pcomp hw hZp p) (PGrp.permB_pcomp hw p hZp), hZc k hk]
+      eqA_unpack' hw (Wit3.permB_mul hw hZp p) (Wit3.permB_mul hw p hZp), hZc k hk]
     exact Nat.beq_refl _
   · rw [hrE.1, Array.size_ofFn, hRN]
     exact beq_self_eq_true _
@@ -281,15 +262,15 @@ theorem e81Check_of_pins (X : E81Data) (hn : X.n = n) {mp : ℕ} (PG : ℕ → �
       obtain ⟨ea, pa⟩ := (hd t ht').2 a ha
       rw [Bool.and_eq_true]
       refine ⟨?_, ?_⟩
-      · rw [ea, comp_unpack' hw pa pa, comp_unpack' hw pa (PGrp.permB_pcomp hw pa pa), idA_eq hw,
-          eqA_unpack' hw (PGrp.permB_pcomp hw pa (PGrp.permB_pcomp hw pa pa)) permId,
+      · rw [ea, comp_unpack' hw pa pa, comp_unpack' hw pa (Wit3.permB_mul hw pa pa), idA_eq hw,
+          eqA_unpack' hw (Wit3.permB_mul hw pa (Wit3.permB_mul hw pa pa)) permId,
           (hDe t ht' a ha).1]
         exact Nat.beq_refl _
       · rw [allLt_iff]
         intro b hb
         obtain ⟨eb, pb⟩ := (hd t ht').2 b hb
         rw [ea, eb, comp_unpack' hw pa pb, comp_unpack' hw pb pa,
-          eqA_unpack' hw (PGrp.permB_pcomp hw pa pb) (PGrp.permB_pcomp hw pb pa),
+          eqA_unpack' hw (Wit3.permB_mul hw pa pb) (Wit3.permB_mul hw pb pa),
           (hDe t ht' a ha).2 b hb]
         exact Nat.beq_refl _
   · rw [allLt_iff, hh.1]
@@ -305,13 +286,13 @@ theorem e81Check_of_pins (X : E81Data) (hn : X.n = n) {mp : ℕ} (PG : ℕ → �
     rw [getElem!_pos _ k hk1, Array.getElem_ofFn, hzE]
     dsimp only
     unfold coverOK
-    rw [comp_unpack' hw pk pk, comp_unpack' hw pk (PGrp.permB_pcomp hw pk pk), idA_eq hw,
-      eqA_unpack' hw (PGrp.permB_pcomp hw pk (PGrp.permB_pcomp hw pk pk)) permId,
+    rw [comp_unpack' hw pk pk, comp_unpack' hw pk (Wit3.permB_mul hw pk pk), idA_eq hw,
+      eqA_unpack' hw (Wit3.permB_mul hw pk (Wit3.permB_mul hw pk pk)) permId,
       eqA_unpack' hw pk permId, eqA_unpack' hw pk hZp, comp_unpack' hw hZp hZp,
-      eqA_unpack' hw pk (PGrp.permB_pcomp hw hZp hZp)]
+      eqA_unpack' hw pk (Wit3.permB_mul hw hZp hZp)]
     simp only [Bool.or_eq_true]
     rcases hcov k hk with (h | h | h | h) | h
-    · rw [beq_false h]
+    · rw [nbeqF h]
       exact Or.inl (Or.inl (Or.inl (Or.inl rfl)))
     · rw [h]
       exact Or.inl (Or.inl (Or.inl (Or.inr (Nat.beq_refl _))))

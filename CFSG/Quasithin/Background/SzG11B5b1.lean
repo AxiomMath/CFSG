@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -8,15 +9,12 @@ namespace CFSG.Quasithin.G11.SzG11S.B5b
 
 open CFSG.Open
 
-theorem fstar_normal (Y : Type*) [Group Y] : (genFittingFStar Y).Normal :=
-  CFSG.ComponentClassification.GeneralizedFitting.normal Y
-
 theorem isComponentOf_map_subtype {G : Type*} [Group G] (H : Subgroup G) {L : Subgroup ↥H}
     (hL : IsComponentOf L ⊤) : IsComponentOf (L.map H.subtype) H := by
   refine ⟨Subgroup.map_subtype_le L, ?_, ?_⟩
-  · have h := CFSG.ComponentClassification.Components.chain_map H.subtype hL.2.1
+  · have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map H.subtype hL.2.1
     rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective H.subtype H.subtype_injective).symm hL.2.2
 
 theorem exists_normal_two_subgroup {Y : Type} [Group Y] [Finite Y] {y : Y} (hy : y * y = 1)

@@ -1,26 +1,11 @@
 module
 
 public import Mathlib.RingTheory.Trace.Basic
+import CFSG.Mathlib.RingTheory.Trace.Basic
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition
-
-private lemma ttAux_trace_ext {K A : Type} [Field K] [Field A] [Algebra K A]
-    [FiniteDimensional K A] [Algebra.IsSeparable K A] {z z' : A}
-    (h : ∀ c : A, Algebra.trace K A (c * z) = Algebra.trace K A (c * z')) : z = z' := by
-  have hzero : ∀ c : A, Algebra.trace K A (c * (z - z')) = 0 := by
-    intro c
-    rw [mul_sub, map_sub, h c, sub_self]
-  have hz : z - z' = 0 := by
-    let D : A ≃ₗ[K] Module.Dual K A :=
-      (Algebra.traceForm K A).toDual (traceForm_nondegenerate K A)
-    have hD : D (z - z') = 0 := by
-      ext c
-      rw [LinearMap.BilinForm.toDual_def, Algebra.traceForm_apply, mul_comm]
-      exact hzero c
-    exact D.injective (by rw [hD, map_zero])
-  exact sub_eq_zero.mp hz
 
 private lemma ttAux_trace_ringEquiv {K A : Type} [Field K] [Field A] [Algebra K A]
     (σ : K ≃+* K) (τ : A ≃+* A)

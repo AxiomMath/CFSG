@@ -28,7 +28,7 @@ theorem one_lt_card_su_two {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
     simp at hK
     omega
   have hq2 : 2 ≤ 2 ^ f := by
-    have h1 : 1 < 2 ^ f := one_lt_pow' (show (1 : ℕ) < 2 by norm_num) hf0
+    have h1 : 1 < 2 ^ f := one_lt_pow (show (1 : ℕ) < 2 by norm_num) hf0
     omega
   obtain ⟨P, hP⟩ := CFSG.LieType.Universal.Unitary.exists_wittMatrix hK 2
   rw [← Nat.card_congr (CFSG.LieType.Universal.Unitary.conjEquiv P hP).toEquiv,

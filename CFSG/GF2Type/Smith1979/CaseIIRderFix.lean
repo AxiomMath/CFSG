@@ -1,24 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
 namespace CFSG.GF2Type.Smith1979.Case2
 
 variable {α : Type*}
-
-theorem card_fixed_modEq [Finite α] (f : α → α) {p : ℕ} [hp : Fact p.Prime]
-    (hf : f^[p] = id) :
-    Nat.card α ≡ (Function.fixedPoints f).ncard [MOD p] := by
-  classical
-  have := Fintype.ofFinite α
-  have hE : (show Function.End α from f) ^ (p ^ 1) = 1 := by
-    rw [pow_one]
-    exact hf
-  have h := Equiv.Perm.card_fixedPoints_modEq hE
-  rw [Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
-  convert h using 2
 
 theorem unique_fixed_of_seven [Finite α] (hα : Nat.card α = 8) (f : α → α)
     (hf : f^[7] = id) {x₀ : α} (hx₀ : f x₀ = x₀) (hne : ∃ x, f x ≠ x) :

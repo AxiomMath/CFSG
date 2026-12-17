@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -120,7 +121,7 @@ theorem triality_split_prime_toral_Sylow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
       FiniteField.pow_card]
   obtain ⟨-, ⟨e, he⟩, -, -, -⟩ := triality_all_characteristic_faithful_torus_coordinates K σ hσ3
   have : IsCyclic (trialityFixedField K σ.toRingHom)ˣ := inferInstance
-  refine ⟨fun P hP => exists_conj_map_le_of_not_dvd_index
+  refine ⟨fun P hP => exists_conj_map_le
       (not_dvd_index_graphFixedRootTorus_D4 hℓ hf hK σ.toRingHom hσ hp hp3 hpq) hP,
     ⟨e, he⟩, fun S => comm_and_two_generated_of_injective_prod
       (e.symm.toMonoidHom.comp

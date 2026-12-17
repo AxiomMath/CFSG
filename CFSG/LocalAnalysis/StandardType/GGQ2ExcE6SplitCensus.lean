@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusTabs
 import CFSG.LocalAnalysis.StandardType.GGSixTCWP4TwistOuter
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE6Data
 import CFSG.LieType.Chevalley.CorootCoordinates
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,22 +15,18 @@ namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem mem_cent_iff {m : Fin 6} {c : Finset (ExcRaw.Root m)} {v : ExcRaw.V m} :
-    v ∈ ExcRaw.cent m c ↔ ∀ i, i ∈ c → ExcRaw.root m i v = 0 := by
-  simp only [ExcRaw.cent, Submodule.mem_iInf, LinearMap.mem_ker]
-
 theorem _root_.CFSG.StandardType.GGQ2Frame.ExcRaw.occurs_cent_of_occurs {m : Fin 6}
     {U : Submodule (ZMod 3) (ExcRaw.V m)} {c : Finset (ExcRaw.Root m)} (hc : ExcRaw.occurs m U c) :
     ExcRaw.occurs m (ExcRaw.cent m c) c := by
   rcases hc with ⟨hne, hsub, hclosed, hmax⟩
   have hUle : U ≤ ExcRaw.cent m c := by
     intro u hu
-    rw [mem_cent_iff]
+    rw [ExcRaw.mem_cent_iff]
     intro i hi
     exact hsub i hi u hu
   refine ⟨hne, ?_, ?_, hmax⟩
   · intro i hi u hu
-    rw [mem_cent_iff] at hu
+    rw [ExcRaw.mem_cent_iff] at hu
     exact hu i hi
   · intro i hi j hj hadj
     exact hclosed i hi j (fun u hu => hj u (hUle hu)) hadj
@@ -68,7 +65,7 @@ private theorem vanish_cent_iff_mem_span (c : Finset (ExcRaw.Root 1)) (t : ExcRa
     have hcent : (⨅ i : ↥c, LinearMap.ker (ExcRaw.root 1 (i : ExcRaw.Root 1))) =
         ExcRaw.cent 1 c := by
       ext v
-      rw [Submodule.mem_iInf, mem_cent_iff]
+      rw [Submodule.mem_iInf, ExcRaw.mem_cent_iff]
       exact ⟨fun h i hi => h ⟨i, hi⟩, fun h i => h i i.2⟩
     have hle : (⨅ i : ↥c, LinearMap.ker (ExcRaw.root 1 (i : ExcRaw.Root 1))) ≤
         LinearMap.ker (ExcRaw.root 1 t) := by
@@ -88,7 +85,7 @@ private theorem vanish_cent_iff_mem_span (c : Finset (ExcRaw.Root 1)) (t : ExcRa
     rw [hrange] at hspan
     exact hspan
   · rintro hspan v hv
-    rw [mem_cent_iff] at hv
+    rw [ExcRaw.mem_cent_iff] at hv
     have hzero : ∀ i ∈ c, ExcRaw.root 1 i v = 0 := fun i hi => hv i hi
     have hle : Submodule.span (ZMod 3)
         ((fun i : ExcRaw.Root 1 => ExcRaw.root 1 i) '' (c : Set (ExcRaw.Root 1))) ≤
@@ -385,18 +382,6 @@ private theorem clMaskN_testBit (M t : ℕ) :
   · rw [ite_eq_right (fun h => ht (List.mem_range.mp h))]
     simp [ht]
 
-private theorem land_eq_iff_testBit {M N : ℕ} :
-    M &&& N = M ↔ ∀ j, M.testBit j = true → N.testBit j = true := by
-  constructor
-  · intro h j hj
-    have := congrArg (fun z => z.testBit j) h
-    rw [Nat.testBit_land] at this
-    simpa [hj] using this
-  · intro h
-    apply Nat.eq_of_testBit_eq
-    intro j
-    cases hMj : M.testBit j <;> simp_all
-
 private theorem land_eq_vanish (b1 b2 b3 t : ExcRaw.Root 1) :
     (K b1 &&& K b2 &&& K b3) &&& K t = (K b1 &&& K b2 &&& K b3) ↔
       ExcRaw.Vanish 1 (ExcRaw.cent 1 ({b1, b2, b3} : Finset (ExcRaw.Root 1))) t := by
@@ -404,10 +389,10 @@ private theorem land_eq_vanish (b1 b2 b3 t : ExcRaw.Root 1) :
   have h1 := (kerOK_spec kerOK_eq b1).1
   have hM : M < 2 ^ 81 := by
     exact lt_of_le_of_lt (le_trans Nat.and_le_left Nat.and_le_left) h1
-  rw [land_eq_iff_testBit]
+  rw [and_eq_self_iff]
   constructor
   · intro hbits v hv
-    rw [mem_cent_iff] at hv
+    rw [ExcRaw.mem_cent_iff] at hv
     have hcode : ExcRaw.code 1 v < 81 := by
       have h := ExcRaw.code_lt 1 v
       rw [show ExcRaw.dim 1 = 4 from rfl] at h
@@ -454,7 +439,7 @@ private theorem land_eq_vanish (b1 b2 b3 t : ExcRaw.Root 1) :
         · exact hb3'
       exact ((kerOK_spec kerOK_eq b).2 u hu81).mp hbit
     have hmem : ExcRaw.vec 1 u ∈ ExcRaw.cent 1 ({b1, b2, b3} : Finset (ExcRaw.Root 1)) := by
-      rw [mem_cent_iff]
+      rw [ExcRaw.mem_cent_iff]
       exact hbi
     have ht := hv (ExcRaw.vec 1 u) hmem
     exact ((kerOK_spec kerOK_eq t).2 u hu81).2 ht
@@ -472,7 +457,7 @@ private theorem clMaskN_spec (b1 b2 b3 t : ExcRaw.Root 1) :
 private theorem cent_le_cent_of_subset {B B' : Finset (ExcRaw.Root 1)} (h : B ⊆ B') :
     ExcRaw.cent 1 B' ≤ ExcRaw.cent 1 B := by
   intro v hv
-  rw [mem_cent_iff] at hv ⊢
+  rw [ExcRaw.mem_cent_iff] at hv ⊢
   exact fun i hi => hv i (h hi)
 
 private theorem subset_one {a : ExcRaw.Root 1} {c : Finset (ExcRaw.Root 1)} (h : a ∈ c) :
@@ -519,7 +504,7 @@ private theorem cent_insert_lt {B : Finset (ExcRaw.Root 1)} {b : ExcRaw.Root 1}
   apply hb
   intro v hv
   have hv' : v ∈ ExcRaw.cent 1 (insert b B) := by rw [heq]; exact hv
-  rw [mem_cent_iff] at hv'
+  rw [ExcRaw.mem_cent_iff] at hv'
   exact hv' b (Finset.mem_insert_self b B)
 
 private theorem cent_singleton_lt_top (b : ExcRaw.Root 1) :
@@ -529,7 +514,7 @@ private theorem cent_singleton_lt_top (b : ExcRaw.Root 1) :
   have hmem : ExcRaw.coroot 1 b ∈ ExcRaw.cent 1 ({b} : Finset (ExcRaw.Root 1)) := by
     rw [heq]
     exact Submodule.mem_top
-  rw [mem_cent_iff] at hmem
+  rw [ExcRaw.mem_cent_iff] at hmem
   have h0 := hmem b (Finset.mem_singleton_self b)
   rw [ExcRaw.root_coroot] at h0
   exact (by decide : (2 : ZMod 3) ≠ 0) h0
@@ -722,7 +707,7 @@ private theorem closedN_sound {F S : ℕ} (h : closedN F S = true) (P : ExcRaw.R
     have hX : (adjTab.getD i.val 0 &&& F).testBit j.val = true := by
       rw [Nat.testBit_land, hadjbit, hjF']
       rfl
-    have hSj : S.testBit j.val = true := (land_eq_iff_testBit.mp heq) j.val hX
+    have hSj : S.testBit j.val = true := (and_eq_self_iff.mp heq) j.val hX
     change j ∈ ExcRaw.ofMask 1 S
     rw [ExcRaw.mem_ofMask]
     exact hSj
@@ -906,17 +891,6 @@ private theorem sum_E6 {M : Type*} [AddCommMonoid M] (f : ℕ → M) :
   rw [show Tag.E6.rank = 6 from rfl]
   simp [Finset.sum_range_succ]
 
-private theorem sum_E6_fin {M : Type*} [AddCommMonoid M] (g : Fin Tag.E6.rank → M) :
-    (∑ i, g i) = g 0 + g 1 + g 2 + g 3 + g 4 + g 5 := by
-  have h := sum_E6 (fun n => if hn : n < Tag.E6.rank then g ⟨n, hn⟩ else 0)
-  rw [show (∑ i : Fin Tag.E6.rank, g i) =
-      ∑ i : Fin Tag.E6.rank, (if hn : i.val < Tag.E6.rank then g ⟨i.val, hn⟩ else 0) from by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [dite_eq_left i.isLt]]
-  rw [h]
-  simp [Tag.rank]
-  rfl
-
 theorem iform_eq_iformE6 (x y : Fin Tag.E6.rank → ℤ) :
     iform x y = iformE6 x y := by
   have hsym : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
@@ -936,7 +910,7 @@ theorem iform_eq_iformE6 (x y : Fin Tag.E6.rank → ℤ) :
       xF 5 * yF 5) - (xF 0 * yF 2 + xF 2 * yF 0) - (xF 1 * yF 3 + xF 3 * yF 1) -
       (xF 2 * yF 3 + xF 3 * yF 2) - (xF 3 * yF 4 + xF 4 * yF 3) -
       (xF 4 * yF 5 + xF 5 * yF 4)
-  simp only [sum_E6_fin]
+  simp only [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.bm_sum_six]
   simp [xF, yF, cF, cartanE6, Tag.rank, dite_eq_left]
   ring
 
@@ -1110,7 +1084,7 @@ private def rhoHom : (Fin Tag.E6.rank → ℤ) →+ (Fin Tag.E6.rank → ℤ) wh
 private theorem corootPair_eq_iformE6 {b x : Fin Tag.E6.rank → ℤ} (hb : IsRoot .E6 b) :
     corootPair b x = iformE6 b x := by
   have hbb : iform b b = 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.Levi.iform_self_isRoot_E6 hb
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hb
   unfold corootPair
   rw [hbb, iform_eq_iformE6]
   simp
@@ -1168,7 +1142,7 @@ private theorem outerOK_sound {n : ℕ} (h : outerOK n = true) :
   have hroot : ∀ γ ∈ e6SplitCodeRoots (ExcRaw.ofMask 1 n), IsRoot .E6 γ :=
     fun γ hγ => isRoot_of_mem_e6SplitCodeRoots hγ
   have hsl : ∀ γ ∈ e6SplitCodeRoots (ExcRaw.ofMask 1 n), iform γ γ = 2 :=
-    fun γ hγ => CFSG.ClassicalInvolution.ModelFacts.Levi.iform_self_isRoot_E6 (hroot γ hγ)
+    fun γ hγ => HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (hroot γ hγ)
   rcases Bool.or_eq_true_iff.mp hdisc with h3 | h2
   · rw [discOKd, Bool.and_eq_true] at h3
     obtain ⟨hdiv, hnd⟩ := h3

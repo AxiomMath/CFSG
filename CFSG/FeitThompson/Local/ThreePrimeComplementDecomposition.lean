@@ -7,6 +7,9 @@ import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Local.CyclicSylowDerivedNormal
 import CFSG.FeitThompson.Local.PiCoreLargestNormalSubgroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 namespace CFSG.FeitThompson
 
@@ -46,7 +49,7 @@ theorem isHallSubgroup_of_factorization_eq [Finite X] {π : Set ℕ} {H : Subgro
     have h1 : 1 ≤ H.index.factorization q :=
       hqp.factorization_pos_of_dvd Subgroup.index_ne_zero_of_finite hdvd
     have h2 := congrArg (fun f => f q) h0
-    simp only [Finsupp.coe_add, Pi.add_apply] at h2
+    simp only [FunLike.coe_add, Pi.add_apply] at h2
     rw [hfull q hq' hqp] at h2
     omega
 
@@ -68,7 +71,7 @@ theorem IsHallSubgroup.natCard_mul_natCard [Finite X] {π ρ : Set ℕ} {H K : S
   refine Nat.eq_of_factorization_eq (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
     Nat.card_pos.ne' fun q => ?_
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-  simp only [Finsupp.coe_add, Pi.add_apply]
+  simp only [FunLike.coe_add, Pi.add_apply]
   by_cases hqp : q.Prime
   · by_cases hqd : q ∣ Nat.card X
     · rcases hcov q (Nat.mem_primeFactors.2 ⟨hqp, hqd, Nat.card_pos.ne'⟩) with hq | hq
@@ -104,7 +107,7 @@ theorem IsHallSubgroup.sup [Finite X] {π ρ : Set ℕ} {H K : Subgroup X} [K.No
     (hH : IsHallSubgroup π H) (hK : IsHallSubgroup ρ K) (hd : ∀ q ∈ π, q ∉ ρ) :
     IsHallSubgroup (π ∪ ρ) (H ⊔ K) := by
   have hcard : Nat.card (H ⊔ K : Subgroup X) = Nat.card H * Nat.card K := by
-    have h := natCard_mul_mul_natCard_inf H K
+    have h := card_setMul_mul_card_inf H K
     rw [← Subgroup.mul_normal H K, hH.inf_eq_bot hK hd] at h
     simpa using h
   refine isHallSubgroup_of_factorization_eq ?_ ?_
@@ -112,7 +115,7 @@ theorem IsHallSubgroup.sup [Finite X] {π ρ : Set ℕ} {H K : Subgroup X} [K.No
     exact (hH.natCard.mono Set.subset_union_left).mul (hK.natCard.mono Set.subset_union_right)
   · intro q hq hqp
     rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-    simp only [Finsupp.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     rcases hq with hq | hq
     · have h2 : ¬ q ∣ Nat.card K := fun hd' =>
         hd q hq (isPiNumber_iff.1 hK.natCard q
@@ -136,12 +139,6 @@ theorem eq_one_of_isPiNumber_of_isPiNumber {π ρ : Set ℕ} {n : ℕ} (hn : n �
 theorem isCyclic_of_mulEquiv {A B : Type*} [Group A] [Group B] [IsCyclic A] (e : A ≃* B) :
     IsCyclic B := isCyclic_of_surjective e e.surjective
 
-theorem isNilpotent_of_isMulCommutative (A : Type*) [Group A] [IsMulCommutative A] :
-    Group.IsNilpotent A :=
-  ⟨1, by
-    rw [Subgroup.upperCentralSeries_one]
-    exact (Subgroup.eq_top_iff' _).2 fun x => Subgroup.mem_center_iff.2 fun y => mul_comm' y x⟩
-
 theorem isZGroup_of_isHallSubgroup [Finite X] {π : Set ℕ} {H : Subgroup X}
     (hH : IsHallSubgroup π H)
     (hcyc : ∀ q ∈ π, ∀ Q : Sylow q X, IsCyclic (Q : Subgroup X)) : IsZGroup H := by
@@ -162,11 +159,6 @@ theorem isZGroup_of_isHallSubgroup [Finite X] {π : Set ℕ} {H : Subgroup X}
       rw [S.card_eq_multiplicity, Nat.factorization_eq_zero_of_not_dvd hnd, pow_zero]
     have : Subsingleton (S : Subgroup H) := (Nat.card_eq_one_iff_unique.1 h1).1
     exact isCyclic_of_subsingleton
-
-theorem natCard_commutator_dvd (H : Subgroup X) :
-    Nat.card (commutator H) ∣ Nat.card (commutator X) := by
-  rw [← Subgroup.card_subtype H (commutator H), Subgroup.map_subtype_commutator]
-  exact Subgroup.card_dvd_of_le (Subgroup.commutator_mono le_top le_top)
 
 theorem exists_mem_orderOf_eq_of_dvd [Finite X] {H : Subgroup X} (hq : q.Prime)
     (hd : q ∣ Nat.card H) : ∃ x ∈ H, orderOf x = q := by

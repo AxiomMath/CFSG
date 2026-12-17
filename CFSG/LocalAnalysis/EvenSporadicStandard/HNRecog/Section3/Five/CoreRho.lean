@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Vert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Klein
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_core_of_orb5E (hI : TwoHSInterface) {G : Type} [Group G] [Finite 
       have hzcopy := hz
       rw [← h1] at hzcopy
       exact hzcopy
-    exact not_isConj_of_isF5Type hI h (hs.trans hzs.symm)
+    exact not_isConj_of_isF5Type' hI h (hs.trans hzs.symm)
   have hcard : Nat.card ↥(Subgroup.closure ({s, z'} : Set G)) = 4 :=
     card_closure_pair_of_involutions hs2 hz'2 hscomm hs1 hz'1 hsne
   have hKlein : Nonempty (↥(Subgroup.closure ({s, z'} : Set G)) ≃* Elem2 2) :=

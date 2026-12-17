@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.Orders.ExceptionalTwistedOrder
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedWeylData
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public noncomputable section
 
@@ -106,24 +108,10 @@ section Count
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem two_pow_mod_three (f : ℕ) : 2 ^ f % 3 = if Even f then 1 else 2 := by
-  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' f
-  · rw [ite_eq_left (even_two_mul k), pow_mul, Nat.pow_mod]
-    norm_num
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 (odd_two_mul_add_one k)), pow_succ, pow_mul,
-      Nat.mul_mod, Nat.pow_mod]
-    norm_num
-
 theorem gcd_three_two_pow_add_one (f : ℕ) :
     Nat.gcd 3 (2 ^ f + 1) = if Even f then 1 else 3 := by
-  rw [Nat.gcd_rec, Nat.add_mod, two_pow_mod_three]
+  rw [Nat.gcd_rec, Nat.add_mod, ltrsm6_two_pow_mod_three]
   split_ifs <;> norm_num
-
-theorem zpow_eq_zpow_of_dvd {G : Type*} [Group G] {ζ : G} (h3 : ζ ^ 3 = 1) {m n : ℤ}
-    (h : (3 : ℤ) ∣ m - n) : ζ ^ m = ζ ^ n := by
-  obtain ⟨k, hk⟩ := h
-  rw [show m = n + 3 * k by omega, zpow_add, zpow_mul, show (ζ ^ (3 : ℤ)) = 1 by
-    rw [zpow_ofNat, h3], one_zpow, mul_one]
 
 theorem card_ker_zpowMatrix_D4_eq_one (hodd : Odd (Nat.card K - 1)) :
     Nat.card (zpowMatrix (G := Kˣ) Tag.D4.cartan).ker = 1 := by
@@ -194,7 +182,7 @@ theorem card_compat_inf_ker_E6 {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K
       refine ⟨⟨ζ, hζ, (hcompat ζ).1 (hcζ ▸ hc)⟩, Subtype.ext ?_⟩
       exact hcζ.symm
   rw [hcard, gcd_three_two_pow_add_one]
-  have hq3 := two_pow_mod_three f
+  have hq3 := ltrsm6_two_pow_mod_three f
   split_ifs with hf
   ·
     rw [ite_eq_left hf] at hq3
@@ -362,3 +350,19 @@ theorem card_of_twistedChevalleyModel_D4_two {f : ℕ} (hf : 1 ≤ f)
 end Models
 
 end CFSG.Timmesfeld.ExceptionalOrders
+
+end
+
+namespace CFSG.StandardType.ExcFrames
+
+public theorem two_pow_mod_three_of_not_dvd_add_one {f : ℕ} (h3 : ¬ 3 ∣ 2 ^ f + 1) :
+    2 ^ f % 3 = 1 := by
+  have h := ltrsm6_two_pow_mod_three f
+  by_cases hf : Even f
+  · simpa [hf] using h
+  · exfalso
+    have hp : 2 ^ f % 3 = 2 := by simpa [hf] using h
+    apply h3
+    rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hp]
+
+end CFSG.StandardType.ExcFrames

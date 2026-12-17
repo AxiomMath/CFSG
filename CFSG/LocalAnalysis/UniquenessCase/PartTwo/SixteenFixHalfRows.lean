@@ -16,14 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16fh_rk_le_of_card_le {Z : Subgroup W} {m : ℕ} (h : Nat.card ↥Z ≤ 2 ^ m) :
-    rk ↥Z ≤ m := by
-  change padicValNat 2 (Nat.card ↥Z) ≤ m
-  calc padicValNat 2 (Nat.card ↥Z) = multiplicity 2 (Nat.card ↥Z) := Nat.padicValNat_def
-    _ ≤ Nat.log 2 (Nat.card ↥Z) := multiplicity_le_nat_log _
-    _ ≤ Nat.log 2 (2 ^ m) := Nat.log_mono_right h
-    _ = m := Nat.log_pow (by norm_num) m
-
 private theorem s16fh_isPerfect_of_alt {G : Type*} [Group G] {n : ℕ} (hn : 5 ≤ n)
     (e : G ≃* ↥(alternatingGroup (Fin n))) : Group.IsPerfect G := by
   have h : Group.IsPerfect ↥(alternatingGroup (Fin n)) :=
@@ -57,7 +49,7 @@ theorem s16fh_row_L3 [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1)
         let := hKfin
         exact ⟨FFModel.nat (StatedSL 3 K), s16fh_cover_sl_three (by simpa using hKcard),
           hreal, s16fh_commSub_sup_nat (by norm_num) hreal⟩) hsum
-  have hZk : rk ↥(commSub ⊤ L ⊓ fixV L) ≤ k := s16fh_rk_le_of_card_le (by simpa using hcard)
+  have hZk : rk ↥(commSub ⊤ L ⊓ fixV L) ≤ k := s16nt_rk_le_of_card_le (by simpa using hcard)
   have hdim : rk ↥(commSub ⊤ L ⊓ fixV L) + k * 3 ≤ rk ↥(commSub ⊤ L) :=
     s16fh_rk_sumOfNat_ge (N := fun H U Z => BinaryNaturalSL H U Z 3 1) hsum
       (fun I hI => by
@@ -88,7 +80,7 @@ theorem s16fh_row_SL2_three [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgrou
   have hcard : Nat.card ↥(commSub ⊤ L ⊓ fixV L) ≤ 2 ^ 3 :=
     s16fh_cover_restrict (s16fh_cover_sl_two (n := 3) (by norm_num) hKcard)
       hW2 hUinv hUc inf_le_right ⟨π, hπ⟩
-  have hZk : rk ↥(commSub ⊤ L ⊓ fixV L) ≤ 3 := s16fh_rk_le_of_card_le hcard
+  have hZk : rk ↥(commSub ⊤ L ⊓ fixV L) ≤ 3 := s16nt_rk_le_of_card_le hcard
   have hdim : rk ↥(commSub ⊤ L) = rk ↥(commSub ⊤ L ⊓ fixV L) + 2 * 3 :=
     s16fh_rk_of_realizes_nat (d := 2) (a := 3) hKcard ⟨π, hπ⟩
   omega
@@ -118,7 +110,7 @@ theorem s16fh_row_alt [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
         (N := fun H U Z => AlternatingNatural H U Z 6) (k := 2) (c := 1)
         (fun I hI => ⟨FFModel.altDn 6, s16fh_cover_alt_six, hI,
           s16fh_commSub_sup_alt (by norm_num) hI⟩) hsum
-    exact s16fh_rk_le_of_card_le (by simpa using hcard)
+    exact s16nt_rk_le_of_card_le (by simpa using hcard)
   · have hperf : Group.IsPerfect ↥L := by
       obtain ⟨e⟩ := hAlt
       exact s16fh_isPerfect_of_alt (by norm_num) e
@@ -127,7 +119,7 @@ theorem s16fh_row_alt [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
         (N := fun H U Z => AlternatingNatural H U Z 7) (k := 2) (c := 0)
         (fun I hI => ⟨FFModel.altDn 7, s16fh_cover_alt_seven, hI,
           s16fh_commSub_sup_alt (by norm_num) hI⟩) hsum
-    refine s16fh_rk_le_of_card_le ?_
+    refine s16nt_rk_le_of_card_le ?_
     calc Nat.card ↥Z ≤ 2 ^ (0 * 2) := hcard
       _ = 1 := by norm_num
       _ ≤ 2 ^ 2 := by norm_num
@@ -139,7 +131,7 @@ theorem s16fh_row_alt [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
         (N := fun H U Z => AlternatingNatural H U Z 8) (k := 2) (c := 1)
         (fun I hI => ⟨FFModel.altDn 8, s16fh_cover_alt_eight, hI,
           s16fh_commSub_sup_alt (by norm_num) hI⟩) hsum
-    exact s16fh_rk_le_of_card_le (by simpa using hcard)
+    exact s16nt_rk_le_of_card_le (by simpa using hcard)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
 

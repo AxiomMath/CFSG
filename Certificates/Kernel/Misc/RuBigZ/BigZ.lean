@@ -32,10 +32,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KC.Misc.
 #kc_forall_tree e4All (fun q => ch7233e4_ q = true) 2 CertificateChecks.KernelMisc.RuBigZ.ch7233e4_
 #kc_forall_tree e5All (fun q => ch7233e5_ q = true) 8 CertificateChecks.KernelMisc.RuBigZ.ch7233e5_
 
-theorem c0R : rcnt (RuCS.LR 0) = 1920 := Nat.eq_of_beq_eq_true RuCNF.cC0
-theorem c1R : rcnt (RuCS.LR 1) = 64 := Nat.eq_of_beq_eq_true RuCNF.cC1
-theorem c2R : rcnt (RuCS.LR 2) = 2 := Nat.eq_of_beq_eq_true RuCNF.cC2
-
 theorem ptR_y3 {t0 t1 t2 : Nat} {g₀ g₁ g₂ : Equiv.Perm (Fin 4060)} (P0 : PRep 4060 12 t0 g₀)
     (P1 : PRep 4060 12 t1 g₁) (P2 : PRep 4060 12 t2 g₂) :
     PtR (yAp [t0, t1, t2]) (g₀ * g₁ * g₂) := fun x => by
@@ -88,9 +84,9 @@ theorem ruC_decomp {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruC) :
       PRep 4060 12 (RuCS.TR (roff 4060 48720 (RuCS.LR 1) + j / 2)) g₁ ∧
       PRep 4060 12 (RuCS.TR (roff 4060 48720 (RuCS.LR 2) + j % 2)) g₂ ∧ g = g₀ * g₁ * g₂ := by
   have hA : ChainArrays ruChainC ((ruField4060 1).extract 0 2) (ruField4060 1)
-      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays ruChainC_check.1
+      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays RuCNF.factsC.1
   have hcC : g ∈ ruChainC.originalSubgroup := by rw [ruChainC_sub]; exact hg
-  have hm := mem_products_of_mem hA (by norm_num) ruChainC_check.1 hcC
+  have hm := mem_products_of_mem hA (by norm_num) RuCNF.factsC.1 hcC
   rw [show ruChainC.baseCount = 3 from rfl] at hm
   obtain ⟨i, hi, g₀, g₁, g₂, P0, P1, P2, rfl⟩ := enum3 RuCNF.bindsC RuCNF.pC RuCS.hl hm
   rw [c0R, c1R, c2R] at hi
@@ -174,7 +170,7 @@ theorem mem_of_mAp {o r : Nat} {P : Nat → Nat} {ws : List (List Int)}
     (hP : ∀ i < r, PtR (apP (P (o + i))) (wG (ws.getD i []))) (hv : EBasis (vOf ws r))
     {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP) (hf : PtR f g) {m : Nat}
     (h : ∀ b < 4, f b = mAp P o r m b) : g ∈ refSub (vOf ws r) := by
-  have e := eq_of_pts bF hbsJ hg (mProd_mem (wGv_mem ws) m r) hf (ptR_mAp m hP) h
+  have e := eq_of_pts CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ hg (mProd_mem (wGv_mem ws) m r) hf (ptR_mAp m hP) h
   rw [refSub_eq hv, e, mProd_eq_eElt m (comm_of_eb (v := fun i => wG (ws.getD i [])) hv)]
   exact eElt_mem hv _
 
@@ -203,7 +199,7 @@ theorem mem_of_orbC {x xi J o : Nat} {P : Nat → Nat} {ws : List (List Int)}
 
 theorem pow_of_twoC {ys : List Nat} {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP)
     (hf : PtR (yAp ys) g) {E : Nat} (h : TwoC ys E) : g ^ 2 ^ E = 1 := by
-  refine bF _ (Subgroup.pow_mem _ hg _) fun x hx => ?_
+  refine CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful _ (Subgroup.pow_mem _ hg _) fun x hx => ?_
   obtain ⟨e, he, hb⟩ := h x.val (hbsJ x hx)
   have hfix : (g ^ 2 ^ e) x = x := Fin.ext ((ptR_yPow hf (2 ^ e) x).symm.trans hb)
   have e2 : 2 ^ E = 2 ^ e * 2 ^ (E - e) := by rw [← pow_add, Nat.add_sub_cancel' he]
@@ -219,7 +215,7 @@ theorem cent_of_g16C {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hg : g ∈ r
     ptR_comp (f := fun y => apP (Q 16) (f y)) (f' := apP (Q (16 + 1)))
       (ptR_comp (f := apP (Q 16)) (f' := f) hG.1 hf) hG.2
   have hm : g16 * g * g16⁻¹ ∈ ruP := ruP.mul_mem (ruP.mul_mem (wG_mem _) hg) (ruP.inv_mem (wG_mem _))
-  exact eq_of_pts bF hbsJ (ruP.mul_mem hm (wG_mem _)) (ruP.mul_mem (wG_mem _) hm)
+  exact eq_of_pts CFSG.Quasithin.KGC31.Ru.ruJoin_baseFaithful hbsJ (ruP.mul_mem hm (wG_mem _)) (ruP.mul_mem (wG_mem _) hm)
     (ptR_comp hF (p16 i i.2)) (ptR_comp (p16 i i.2) hF) fun b hb => h i i.2 b hb
 
 theorem alive {AL EL : Nat → Nat} {X n : Nat} (hal : alChk RuCS.LR L AL X n = true)
@@ -259,13 +255,13 @@ theorem l0_of {a : Nat} (ha : a < 1920) :
   have h : allN 480 (fun d => l0OK RuCS.LR RuCS.TR R L (Nat.add (Nat.mul 480 (a / 480)) d)) =
       true := l0All (a / 480) (by change a / 480 < 4; omega)
   have h' : l0OK RuCS.LR RuCS.TR R L (Nat.add (Nat.mul 480 (a / 480)) (a % 480)) = true :=
-    CFSG.KC.Misc.RuBase.allN_iff.1 h (a % 480) (Nat.mod_lt _ (by norm_num))
+    CFSG.KS.Raw.Orb.allN_iff.1 h (a % 480) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul 480 (a / 480)) (a % 480) = a := by
     change 480 * (a / 480) + a % 480 = a
     omega
   rw [e] at h'
   have hk : allN 1920 (fun i => l0kOK L i) = true := ch7233lk
-  exact ⟨h', CFSG.KC.Misc.RuBase.allN_iff.1 hk a ha⟩
+  exact ⟨h', CFSG.KS.Raw.Orb.allN_iff.1 hk a ha⟩
 
 theorem bigZ_elt {a j : Nat} (ha : a < 1920) (hj : j < 128) {g₀ g₁ g₂ : Equiv.Perm (Fin 4060)}
     (P0 : PRep 4060 12 (RuCS.TR (roff 4060 48720 (RuCS.LR 0) + a)) g₀)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop127
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -14,16 +15,6 @@ open scoped commutatorElement
 @[expose] def Exc16Label (p : ℕ) (lab : GLALabel) (c : Prop) : Prop :=
   (lab.tag = .triD4 ∧ p ∣ 2 ^ lab.n + 1) ∨ lab.tag = .twB2 ∨ lab.tag = .twF4 ∨
     (lab.tag = .E6 ∧ lab.n = 2 ∧ c ∧ p = 5)
-
-theorem not_three_dvd_two_pow_add_one_of_even {n : ℕ} (h : Even n) : ¬ 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := h
-  intro hd
-  have h1 : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [h1] at hd
-  have h2 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
 
 theorem halfSplit_of_16 {p : ℕ} {lab : GLALabel} {c : Prop} (h : GLAHalfSplit16 p lab c)
     (hne : ¬ Exc16Label p lab c) : GLAHalfSplit p lab c := by
@@ -157,7 +148,7 @@ theorem prop122_marking_canon (hc : S12Ctx G m p) (hS : IsSStarMax p B x L) (hsp
   have hnbc : NbrCfg G m p B x L D K y J := ⟨hcfg, hnb'.shat, hnb'.nb⟩
   have hKJ : K ≤ J := by
     rw [← ky_eq_J hnbc hin]
-    exact le_closureIn_self K _
+    exact T173S.le_closureIn_self K _
   have h122 := prop122 hnbc hin
   refine ⟨h122.norm, ?_⟩
   have hhalf : ∀ lab : GLALabel, LabelOf J lab → GLAHalfSplit p lab (Subgroup.center ↥J = ⊥) →
@@ -205,7 +196,7 @@ theorem prop122_marking_canon (hc : S12Ctx G m p) (hS : IsSStarMax p B x L) (hsp
 theorem odd_canon (h : Cfg12 G m p B x L D K) (hin : Inputs124 G p) {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) :
     Odd (Nat.card ↥(⁅K, GLAPPrimeCoreOf p (Subgroup.centralizer ({d} : Set G))⁆ : Subgroup G)) :=
   Odd.of_dvd_nat (prop127 h hin hd hd1) (Subgroup.card_dvd_of_le
-    (Subgroup.commutator_mono (le_closureIn_self K _) le_rfl))
+    (Subgroup.commutator_mono (T173S.le_closureIn_self K _) le_rfl))
 
 end S12
 

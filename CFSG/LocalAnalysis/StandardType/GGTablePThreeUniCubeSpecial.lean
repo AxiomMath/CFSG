@@ -71,24 +71,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Models.Transport
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.A3Structure314
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -165,43 +155,35 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.Fi22Schreier
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -238,12 +220,6 @@ private lemma X_sub_C_injective {K : Type} [Field K] {p q : K} :
   intro hc
   have hp := congrArg (fun r : Polynomial K => r.coeff 0) hc
   exact neg_injective (by simpa using hp)
-
-private lemma bar_mul_self_of_three_dvd {K : Type} [Field K] {f : ℕ}
-    (h : UnitaryFieldData 2 f K) (hq3 : 3 ∣ 2 ^ f + 1) {μ : K} (hμ : μ ^ 3 = 1) :
-    h.bar μ * μ = 1 := by
-  obtain ⟨m, hm⟩ := hq3
-  rw [UnitaryFieldData.bar_apply, ← pow_succ, hm, pow_mul, hμ, one_pow]
 
 private lemma dualPoly_X_sub_C_of_cube {K : Type} [Field K] {f : ℕ}
     (h : UnitaryFieldData 2 f K) (hq3 : 3 ∣ 2 ^ f + 1) {ν : K} (hν : ν ^ 3 = 1) :
@@ -461,7 +437,7 @@ private lemma gramSU_to_sesqUnitary {K : Type} [Field K] {n f : ℕ} {h : Unitar
 private lemma gramSU_det {K : Type} [Field K] {n f : ℕ} {h : UnitaryFieldData 2 f K}
     (g : ↥(gramSU h (idGram K n))) : LinearMap.det (toEnd (g : GL (Fin n) K)) = 1 := by
   change LinearMap.det (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) = 1
-  rw [LinearMap.det_toLin']
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
   simpa using g.2.2
 
 private lemma mem_specialBlock_of_cubeSupp {K : Type} [Field K] {n f : ℕ}
@@ -560,7 +536,7 @@ private lemma mem_comap_toLinSU_specialBlock_iff {K : Type} [Field K] {n f : ℕ
       rw [hyg, map_one]
       exact Subgroup.one_mem _
 
-private lemma uni_cube_specialBlock_eq_eigBlock_aux {K : Type} [Field K] {n f : ℕ}
+public lemma uni_cube_specialBlock_eq_eigBlock_aux {K : Type} [Field K] {n f : ℕ}
     (h : UnitaryFieldData 2 f K) (hn : 1 ≤ n)
     {d : GL (Fin n) K} (hd : d ∈ primeFormUnitary h (idGram K n))
     (hd3 : (d : GL (Fin n) K) ^ 3 = 1) (hq3 : 3 ∣ 2 ^ f + 1)
@@ -610,20 +586,6 @@ private lemma uni_cube_specialBlock_eq_eigBlock_aux {K : Type} [Field K] {n f : 
           (Polynomial.X - Polynomial.C μ)).comap
         (CFSG.HardMathSupport.Dickson.Sec6.I1431.t6psuh_toLinSU h n)).map
         (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n)) := by rw [hSB]
-
-theorem uni_cube_specialBlock_eq_eigBlock {K : Type} [Field K] {n f : ℕ}
-    (h : UnitaryFieldData 2 f K) (hn : 1 ≤ n)
-    {d : GL (Fin n) K} (hd : d ∈ primeFormUnitary h (idGram K n))
-    (hd3 : (d : GL (Fin n) K) ^ 3 = 1) (hq3 : 3 ∣ 2 ^ f + 1)
-    (H : UnitaryPrimaryData h.bar (idForm h n) (Matrix.GeneralLinearGroup.toLin d))
-    {μ : K} (hμ : μ ^ 3 = 1) :
-    (eigBlock (2 ^ f) d μ).map
-        (CFSG.StandardType.InndiagSU.projEquiv h hn).toMonoidHom =
-      ((specialBlock (idForm h n) (Matrix.GeneralLinearGroup.toLin d)
-          (Polynomial.X - Polynomial.C μ)).comap
-        (CFSG.HardMathSupport.Dickson.Sec6.I1431.t6psuh_toLinSU h n)).map
-        (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n)) := by
-  exact uni_cube_specialBlock_eq_eigBlock_aux h hn hd hd3 hq3 H hμ
 
 end UniCubeModel
 

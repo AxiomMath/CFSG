@@ -2,33 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4X11Ord
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB.X11
 
 open CFSG Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
-
-theorem card_inf_centralizer_conj {M : Type*} [Group M] {P : Subgroup M} {g : M} (hg : g ∈ P)
-    (x : M) : Nat.card ↥(P ⊓ centralizer ({g * x * g⁻¹} : Set M)) =
-      Nat.card ↥(P ⊓ centralizer ({x} : Set M)) := by
-  have e : (P ⊓ centralizer ({x} : Set M)).map (MulAut.conj g).toMonoidHom =
-      P ⊓ centralizer ({g * x * g⁻¹} : Set M) := by
-    ext y
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨z, ⟨hzP, hz⟩, rfl⟩
-      refine ⟨P.mul_mem (P.mul_mem hg hzP) (P.inv_mem hg), ?_⟩
-      calc g * z * g⁻¹ * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-        _ = g * (x * z) * g⁻¹ := by rw [hz]
-        _ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
-    · rintro ⟨hyP, hy⟩
-      refine ⟨g⁻¹ * y * g, ⟨P.mul_mem (P.mul_mem (P.inv_mem hg) hyP) hg, ?_⟩, by group⟩
-      calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * (g * x * g⁻¹ * y) * g := by rw [hy]
-        _ = x * (g⁻¹ * y * g) := by group
-  rw [← e, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem KConf.not_j3
     {G : Type} [Group G] [Finite G]
@@ -56,9 +37,9 @@ theorem KConf.not_j3
     rcases hm with ⟨-, -, h1⟩ | ⟨-, -, h1⟩
     · exact Or.inl h1
     · exact Or.inr h1
-  rw [hgt, card_inf_centralizer_conj hg, hcr] at hcard
+  rw [hgt, ru_card_inf_centralizer_conj hg, hcr] at hcard
   have h1 : 25920 ∣ Nat.card K := by
-    rw [← card_of_lieModel_psp_four_three hKm]
+    rw [← OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm]
     exact Subgroup.card_quotient_dvd_card _
   have h2 := h1.trans (Subgroup.card_dvd_of_le (le_inf hKN hKb))
   rw [hcard] at h2

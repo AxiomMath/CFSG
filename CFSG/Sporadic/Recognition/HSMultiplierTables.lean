@@ -22,22 +22,22 @@ section Tables
 
 theorem lift_hsAb_eq_one (h : hsTabCheck = true) {w : List (Fin 2 × Bool)}
     (hw : w ∈ hsCheckWords) : FreeGroup.lift hsAb (FreeGroup.mk w) = 1 := by
-  have := faithful CFSG.Sporadic.Bridge.HS.baseFacts
-  have hA := rep_a CFSG.Sporadic.Bridge.HS.baseFacts
-  have hB := rep_b CFSG.Sporadic.Bridge.HS.baseFacts
+  have := faithful Schreier.hsBase
+  have hA := rep_a Schreier.hsBase
+  have hB := rep_b Schreier.hsBase
   exact lift_eq_one_of_relCheck (n := hsData.n) (n_lt_two_pow CFSG.Sporadic.HS.hsFacts) hA
-    (Rep.inv_of_invOK hA CFSG.Sporadic.Bridge.HS.baseFacts.invA) hB
-    (Rep.inv_of_invOK hB CFSG.Sporadic.Bridge.HS.baseFacts.invB) h hw
+    (Rep.inv_of_invOK hA Schreier.hsBase.invA) hB
+    (Rep.inv_of_invOK hB Schreier.hsBase.invB) h hw
 
 theorem lift_hsAb_eq_of_inv_mem (h : hsTabCheck = true) {u : List (Fin 2 × Bool)} {i : Fin 2}
     (hu : u ++ [(i, false)] ∈ hsCheckWords) :
     FreeGroup.lift hsAb (FreeGroup.mk u) = hsAb i := by
-  have := faithful CFSG.Sporadic.Bridge.HS.baseFacts
-  have hA := rep_a CFSG.Sporadic.Bridge.HS.baseFacts
-  have hB := rep_b CFSG.Sporadic.Bridge.HS.baseFacts
+  have := faithful Schreier.hsBase
+  have hA := rep_a Schreier.hsBase
+  have hB := rep_b Schreier.hsBase
   exact lift_eq_of_inv_mem (n := hsData.n) (n_lt_two_pow CFSG.Sporadic.HS.hsFacts) hA
-    (Rep.inv_of_invOK hA CFSG.Sporadic.Bridge.HS.baseFacts.invA) hB
-    (Rep.inv_of_invOK hB CFSG.Sporadic.Bridge.HS.baseFacts.invB) h hu
+    (Rep.inv_of_invOK hA Schreier.hsBase.invA) hB
+    (Rep.inv_of_invOK hB Schreier.hsBase.invB) h hu
 
 end Tables
 

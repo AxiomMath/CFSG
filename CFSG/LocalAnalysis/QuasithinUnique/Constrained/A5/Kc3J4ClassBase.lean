@@ -3,6 +3,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadX0Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -77,7 +80,7 @@ theorem classRad_map_cm {Y : Type*} [Group Y] (m : Y) {V : Subgroup Y} (h : Clas
     ClassRad (V.map (cm m)) := by
   obtain ⟨y, hy, hy5, hR⟩ := h
   refine ⟨cm m y, ?_, ?_, radV_map_cm m y hR⟩
-  · have e := normalizer_map_equiv_eq (MulAut.conj m) V
+  · have e := CFSG.normalizer_map_equiv (MulAut.conj m) V
     change cm m y ∈ Subgroup.normalizer ((V.map (MulAut.conj m).toMonoidHom : Subgroup Y) : Set Y)
     rw [e]
     exact ⟨y, hy, rfl⟩
@@ -180,7 +183,7 @@ theorem noNonHBlockAt_of_index {Y : Type} [Group Y] [Finite Y] (Hy : Subgroup Y)
       (Subgroup.normalizer (V : Set Y))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hCN]
     intro c n hc hn
-    exact conj_mem_centralizer_of_normalizer hn hc
+    exact conj_mem_centralizer_of_mem_normalizer hn hc
   let h : ↥L →* ↥(Subgroup.normalizer (V : Set Y)) ⧸
       (Subgroup.centralizer (V : Set Y)).subgroupOf (Subgroup.normalizer (V : Set Y)) :=
     (QuotientGroup.mk' ((Subgroup.centralizer (V : Set Y)).subgroupOf
@@ -252,7 +255,7 @@ theorem fpfV_map_cm {Y : Type} [Group Y] (m : Y) {V : Subgroup Y} (h : FpfV V) :
     show m * a * m⁻¹ * (m * a * m⁻¹) = 1
     calc m * a * m⁻¹ * (m * a * m⁻¹) = m * (a * a) * m⁻¹ := by group
       _ = 1 := by rw [hsq a ha]; group
-  · have e := normalizer_map_equiv_eq (MulAut.conj m) V
+  · have e := CFSG.normalizer_map_equiv (MulAut.conj m) V
     change cm m x ∈ Subgroup.normalizer ((V.map (MulAut.conj m).toMonoidHom : Subgroup Y) : Set Y)
     rw [e]
     exact ⟨x, hx, rfl⟩
@@ -301,7 +304,7 @@ theorem fpfV_of_d5Core {G : Type} [Group G] [Finite G] {L : Subgroup G} (hD : D5
       generalize Multiplicative.toAdd (β ⟨a, ha⟩) = u
       apply Subtype.ext
       funext i
-      exact zmod_two_self_add (u.1 i)
+      exact two_add_self (u.1 i)
     have h' : (⟨a, ha⟩ : ↥V) * ⟨a, ha⟩ = 1 := β.injective (by rw [map_mul, h, map_one])
     exact congrArg Subtype.val h'
   have hfixvec : ∀ (l : ↥L) (v : ↥V), (l : G) * v = v * l →

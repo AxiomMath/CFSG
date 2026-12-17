@@ -14,35 +14,6 @@ section Pair
 
 variable {K : Type} [Field K] {X : Type} [Group X]
 
-theorem linearBlockStandardPair_eq_sup {W U V : Subgroup X}
-    (h : LinearBlockStandardPair K W U V) : W = U ⊔ V := by
-  obtain ⟨θ, hrange, -, hU, hV⟩ := pair_normalize h
-  rw [← hrange, MonoidHom.range_eq_map, ← B12_sup_B23 (K := K), Subgroup.map_sup, hU, hV]
-
-theorem linearBlockStandardPair_subgroupOf {W U V : Subgroup X} (H : Subgroup X) (hW : W ≤ H)
-    (h : LinearBlockStandardPair K W U V) :
-    LinearBlockStandardPair K (W.subgroupOf H) (U.subgroupOf H) (V.subgroupOf H) := by
-  obtain ⟨θ, c, hrange, hker, hor⟩ := h
-  let θ' : Matrix.SpecialLinearGroup (Fin 3) K →* ↥H :=
-    θ.codRestrict H (fun x => hW (hrange ▸ (⟨x, rfl⟩ : θ x ∈ θ.range)))
-  have hcomp : H.subtype.comp θ' = θ := by ext x; rfl
-  have hmap : ∀ A : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K),
-      A.map θ' = (A.map θ).subgroupOf H := by
-    intro A
-    apply Subgroup.map_injective (f := H.subtype) Subtype.coe_injective
-    rw [Subgroup.map_map, hcomp, Subgroup.subgroupOf_map_subtype]
-    exact (inf_eq_left.mpr (le_trans (Subgroup.map_le_range (f := θ) A)
-      (by rw [hrange]; exact hW))).symm
-  have hker' : θ'.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) := by
-    have hθ' : θ'.ker = θ.ker := MonoidHom.ker_codRestrict θ H _
-    rw [hθ']
-    exact hker
-  refine ⟨θ', c, ?_, hker', ?_⟩
-  · rw [MonoidHom.range_eq_map, hmap, ← MonoidHom.range_eq_map, hrange]
-  · rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨by rw [hmap, h1], by rw [hmap, h2]⟩
-    · exact Or.inr ⟨by rw [hmap, h1], by rw [hmap, h2]⟩
-
 end Pair
 
 section System
@@ -81,9 +52,9 @@ theorem tier1_subtype_system {ι : Type} (S : ι → Subgroup X) (H : Subgroup X
   · intro i j hij
     obtain ⟨W, hW⟩ := hpair i j hij
     have hle : W ≤ H := by
-      rw [linearBlockStandardPair_eq_sup hW]
+      rw [ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup hW]
       exact sup_le (hS i) (hS j)
-    exact ⟨W.subgroupOf H, linearBlockStandardPair_subgroupOf H hle hW⟩
+    exact ⟨W.subgroupOf H, ClassicalInvolution.Models.OrthogonalPairs.linearBlockStandardPair_subgroupOf H hle hW⟩
 
 end System
 

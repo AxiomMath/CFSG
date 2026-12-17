@@ -289,7 +289,7 @@ theorem gramRealize_r3Hom_mem_torusGroup {f p : ℕ} {K : Type} [Field K] [Finit
     (x : Multiplicative (ZMod p × ZMod p × ZMod p)) :
     gramRealize h (r3Hom h p ζ hζ hζbar x) ∈
       (torusGroup TwistTag.E6.tag K : Subgroup (ModGL TwistTag.E6.tag K)) := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_unitaryFieldData h
+  have h2 : (2 : K) = 0 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   let b : Fin 6 → Kˣ := fun i => ![
     ζ ^ (x.toAdd.1).val, ζ ^ (x.toAdd.2.1).val, ζ ^ (x.toAdd.2.2).val,
     (ζ ^ (x.toAdd.2.2).val)⁻¹, (ζ ^ (x.toAdd.2.1).val)⁻¹, (ζ ^ (x.toAdd.1).val)⁻¹] i

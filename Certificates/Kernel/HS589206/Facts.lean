@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.HS589206.KChk
 public import Certificates.Kernel.HS589207.Final
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Data.Kernel.DcHSOutK
+import CFSG.Shared.Init.Data.Nat.Package
 
 set_option maxRecDepth 100000
 
@@ -68,36 +71,6 @@ theorem pairwise_of_incB : ∀ {l : List Nat}, incB l = true → l.Pairwise (· 
     · exact h.1
     · exact Nat.lt_trans h.1 (List.rel_of_pairwise_cons hp hx)
 
-theorem eq_of_pairwise_mem : ∀ {l m : List Nat}, l.Pairwise (· < ·) → m.Pairwise (· < ·) →
-    (∀ x, x ∈ l ↔ x ∈ m) → l = m
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => absurd ((h b).2 List.mem_cons_self) (List.not_mem_nil)
-  | a :: _, [], _, _, h => absurd ((h a).1 List.mem_cons_self) (List.not_mem_nil)
-  | a :: l, b :: m, hl, hm, h => by
-    have ha := (h a).1 List.mem_cons_self
-    have hb := (h b).2 List.mem_cons_self
-    have hab : a = b := by
-      rcases List.mem_cons.1 ha with e | e
-      · exact e
-      rcases List.mem_cons.1 hb with e' | e'
-      · exact e'.symm
-      have := List.rel_of_pairwise_cons hm e
-      have := List.rel_of_pairwise_cons hl e'
-      omega
-    subst hab
-    congr 1
-    refine eq_of_pairwise_mem hl.of_cons hm.of_cons fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-    · have hlt := List.rel_of_pairwise_cons hl hx
-      rcases List.mem_cons.1 ((h x).1 (List.mem_cons_of_mem _ hx)) with e | e
-      · omega
-      · exact e
-    · have hlt := List.rel_of_pairwise_cons hm hx
-      rcases List.mem_cons.1 ((h x).2 (List.mem_cons_of_mem _ hx)) with e | e
-      · omega
-      · exact e
-
-theorem F0_lt : ∀ f ∈ F0, f < 100 := by decide
-
 theorem good_k {i : Nat} (hi : i < 2) : Good 100 (kTabs.getD i #[]) (K i) := by
   have e : kTabs.getD i #[] = tabW 100 AB (kWords.getD i []) := by
     rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl <;> rfl
@@ -106,8 +79,6 @@ theorem good_k {i : Nat} (hi : i < 2) : Good 100 (kTabs.getD i #[]) (K i) := by
   rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl <;> revert l <;> decide
 
 theorem kTabs_size : kTabs.size = 2 := by simp [kTabs, tabsOf, kWords]
-
-theorem mTabs_size : mTabs.size = 2 := rfl
 
 theorem array_all {a : Array (Array Nat)} {p : Array Nat → Bool}
     (h : ∀ i < a.size, p (a.getD i #[]) = true) : a.all p = true := by
@@ -169,7 +140,7 @@ theorem k_count : kCount = true := by
     · rename_i hk
       simp only [Function.comp, fix01]
       rw [good_img (good_mElems k hk) (by norm_num : 0 < 100),
-        good_img (good_mElems k hk) (by norm_num : 1 < 100), nbeq, nbeq]
+        good_img (good_mElems k hk) (by norm_num : 1 < 100), KC.NatBuckets.beqN, KC.NatBuckets.beqN]
     · rfl
   have e2 : (List.range 11520).filter ((fun t => img t 0 == 0 && img t 1 == 1) ∘ tab) =
       (List.range 11520).filter fun k => fix01 (mF k) := by
@@ -208,8 +179,8 @@ theorem m_pres : mPres = true := by
   unfold mPres
   apply array_all
   intro t ht
-  rw [mTabs_size] at ht
-  have hg := good_mTabs t (by rw [mTabs_size]; exact ht)
+  rw [E16Tabs.mTabs_size] at ht
+  have hg := good_mTabs t (by rw [E16Tabs.mTabs_size]; exact ht)
   have h := CFSG.KS.allN_spec KChk.pres t ht
   simp only [Bool.and_eq_true] at h ⊢
   refine ⟨?_, ?_⟩
@@ -220,8 +191,8 @@ theorem m_pres : mPres = true := by
     intro f hf
     rw [good_img hg (F0_lt f hf)]
     exact e f hf
-  · rw [good_img hg (by norm_num : 0 < 100), good_img hg (by norm_num : 1 < 100), nbeq, nbeq,
-      nbeq, nbeq]
+  · rw [good_img hg (by norm_num : 0 < 100), good_img hg (by norm_num : 1 < 100), KC.NatBuckets.beqN, KC.NatBuckets.beqN,
+      KC.NatBuckets.beqN, KC.NatBuckets.beqN]
     exact h.2
 
 theorem orbRows_getD {N k : Nat} (PA : List (Array Nat)) (hk : k < N) :
@@ -246,7 +217,7 @@ theorem orbF_getD {k : Nat} (hk : k < 3850) :
   refine ptsArr_spec f (fun t ht => good_AB t (by rw [AB_size] at ht; exact ht)) (ePath_zero _ f)
     (fun k hk0 hk => ?_)
     (fun k hk => ePath_lt (fun l hl q hq => A_lt hl hq) FL_lt FP_lt 3850 k hk f (F0_lt f hf)) k hk
-  rw [getD_toArray_map _ hk, getD_toArray_map _ hk]
+  rw [getD_range_map _ hk, getD_range_map _ hk]
   exact ⟨FP_lt k hk0 hk, by rw [AB_size]; exact FL_lt k hk0 hk, ePath_step FP_lt (by omega) hk f⟩
 
 theorem orbF_eq : orbF = (List.range 3850).map fun k => maskOf (F0.map (ePath FP FL A 3850 k)) := by
@@ -311,7 +282,7 @@ theorem tree_ok : treeOK = true := by
     by_cases h0 : k = 0
     · exact Or.inl h0
     · right
-      rw [getD_toArray_map _ hk', getD_toArray_map _ hk', AB_size]
+      rw [getD_range_map _ hk', getD_range_map _ hk', AB_size]
       exact ⟨FP_lt k (by omega) hk', FL_lt k (by omega) hk'⟩
   · rw [decide_eq_true_iff, orbF_eq]
     refine List.Nodup.map_on (fun a ha b hb h => ?_) List.nodup_range
@@ -319,7 +290,7 @@ theorem tree_ok : treeOK = true := by
     have hb' := List.mem_range.1 hb
     have hm := maskOf_mem (setT_lt ha') (setT_lt hb') h
     have e : setT FR.TF a = setT FR.TF b :=
-      eq_of_pairwise_mem (pairwise_of_incB (CFSG.KS.allN_spec KChk.fsort a ha'))
+      eq_of_pairwise_lt (pairwise_of_incB (CFSG.KS.allN_spec KChk.fsort a ha'))
         (pairwise_of_incB (CFSG.KS.allN_spec KChk.fsort b hb'))
         fun x => by rw [mem_setT a ha' x, mem_setT b hb' x]; exact hm x
     exact frec.inj a ha' b hb' (by rw [e])

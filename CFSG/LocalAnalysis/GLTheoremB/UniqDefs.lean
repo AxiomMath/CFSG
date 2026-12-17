@@ -113,3 +113,34 @@ structure IsUniquenessTwoLocal [Finite G] (p : ℕ) (A N : Subgroup G) : Prop wh
       IsTwoPrimeComp (Subgroup.centralizer ({a} : Set G)) J
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped Pointwise
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
+    (h : IsLThreeFour X) : IsLThreeFour Y := by
+  obtain ⟨F, _, _, hc, ⟨f⟩⟩ := h
+  exact ⟨F, inferInstance, inferInstance, hc, ⟨e.symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+public theorem sec9_isSLThreeFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
+    (h : IsSLThreeFour X) : IsSLThreeFour Y := by
+  obtain ⟨K, hK, hf, hcard, ⟨f⟩⟩ := h
+  exact ⟨K, hK, hf, hcard, ⟨e.symm.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts
+
+public theorem finite_of_isLThreeFour {X : Type} [Group X] (hX : IsLThreeFour X) : Finite X := by
+  obtain ⟨F, _, _, _, ⟨e⟩⟩ := hX
+  exact Finite.of_equiv _ e.symm.toEquiv
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts

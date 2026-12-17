@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,16 +14,6 @@ open scoped Matrix
 section Natural
 
 variable {n : ℕ} {F : Type} [Field F]
-
-theorem one_add_vecMulVec_mulVec (u φ v : Fin n → F) :
-    (1 + Matrix.vecMulVec u φ) *ᵥ v = v + (φ ⬝ᵥ v) • u := by
-  rw [Matrix.add_mulVec, Matrix.one_mulVec]
-  congr 1
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 theorem single_dotProduct_smul_single {i j : Fin n} (hij : i ≠ j) (c : F) :
     Pi.single j (1 : F) ⬝ᵥ (c • Pi.single i (1 : F)) = 0 := by
@@ -45,22 +37,11 @@ theorem mulVec_slElTrans {i j : Fin n} (hij : i ≠ j) (c : F) (v : Fin n → F)
       v + Pi.single i (c * v j) := by
   show (1 + Matrix.vecMulVec (c • Pi.single i (1 : F)) (Pi.single j (1 : F)) :
     Matrix (Fin n) (Fin n) F) *ᵥ v = _
-  rw [one_add_vecMulVec_mulVec, single_dotProduct, one_mul]
+  rw [mulVec_one_add_vecMulVec, single_dotProduct, one_mul]
   congr 1
   ext k
   simp only [Pi.smul_apply, smul_eq_mul, Pi.single_apply]
   split_ifs <;> ring
-
-theorem exists_fin_ne_of_two_le (hn : 2 ≤ n) (k : Fin n) : ∃ j : Fin n, j ≠ k := by
-  by_cases h0 : (k : ℕ) = 0
-  · exact ⟨⟨1, by omega⟩, fun h => by
-      have := congrArg Fin.val h
-      simp only at this
-      omega⟩
-  · exact ⟨⟨0, by omega⟩, fun h => by
-      have := congrArg Fin.val h
-      simp only at this
-      omega⟩
 
 theorem eq_top_of_slMulVec_mem (hn : 2 ≤ n) {S : AddSubgroup (Fin n → F)}
     (hS : ∀ g : ↥(StatedSL n F), ∀ v ∈ S,
@@ -79,7 +60,7 @@ theorem eq_top_of_slMulVec_mem (hn : 2 ≤ n) {S : AddSubgroup (Fin n → F)}
     intro k t
     by_cases hk : k = i
     · subst hk
-      obtain ⟨j, hj⟩ := exists_fin_ne_of_two_le hn k
+      obtain ⟨j, hj⟩ := exists_ne_of_two_le hn k
       have h1 := hne' j hj 1
       have h := S.sub_mem (hS (slElTrans (Ne.symm hj) t) _ h1) h1
       rwa [mulVec_slElTrans, add_sub_cancel_left, Pi.single_eq_same, mul_one] at h
@@ -102,7 +83,7 @@ theorem exists_smul_of_comm_sl (hn : 2 ≤ n) (φ : (Fin n → F) →+ (Fin n �
     rwa [mulVec_slElTrans, mulVec_slElTrans] at h
   have hdiag : ∀ k (c : F), ∀ j, j ≠ k → φ (Pi.single k c) j = 0 := by
     intro k c j hjk
-    obtain ⟨i, hij⟩ := exists_fin_ne_of_two_le hn j
+    obtain ⟨i, hij⟩ := exists_ne_of_two_le hn j
     have h := ht hij 1 (Pi.single k c)
     rw [Pi.single_eq_of_ne hjk, mul_zero, Pi.single_zero, add_zero, one_mul] at h
     have h2 := congrArg (fun w => w i) h
@@ -121,13 +102,13 @@ theorem exists_smul_of_comm_sl (hn : 2 ≤ n) (φ : (Fin n → F) →+ (Fin n �
     have h := ht hij c (Pi.single j 1)
     rw [Pi.single_eq_same, mul_one, map_add, add_right_inj] at h
     exact h
-  obtain ⟨j₀, -⟩ := exists_fin_ne_of_two_le hn ⟨0, by omega⟩
+  obtain ⟨j₀, -⟩ := exists_ne_of_two_le hn ⟨0, by omega⟩
   set q := φ (Pi.single j₀ 1) j₀ with hq
   have hall : ∀ k (c : F), φ (Pi.single k c) = Pi.single k (c * q) := by
     intro k c
     by_cases hk : k = j₀
     · subst hk
-      obtain ⟨i, hi⟩ := exists_fin_ne_of_two_le hn k
+      obtain ⟨i, hi⟩ := exists_ne_of_two_le hn k
       have h1 := hcross i k hi 1
       rw [one_mul] at h1
       have h2 := hcross k i (Ne.symm hi) c
@@ -287,8 +268,8 @@ theorem IsNatEigSection.not_centralized {a : F} (h : IsNatEigSection K x α₀ C
     ¬ ∀ k ∈ K, ∀ s ∈ C₂, k * s * k⁻¹ * s⁻¹ ∈ C₁ := by
   intro hc
   obtain ⟨β, hβs, hβk, hβK, -⟩ := h
-  obtain ⟨j, -⟩ := exists_fin_ne_of_two_le hn ⟨0, by omega⟩
-  obtain ⟨i, hij⟩ := exists_fin_ne_of_two_le hn j
+  obtain ⟨j, -⟩ := exists_ne_of_two_le hn ⟨0, by omega⟩
+  obtain ⟨i, hij⟩ := exists_ne_of_two_le hn j
   obtain ⟨c, hc'⟩ := hβs (Multiplicative.ofAdd (Pi.single j 1))
   obtain ⟨k, hk⟩ := hα (slElTrans hij 1)
   have hkc : (k : G) * c * (k : G)⁻¹ ∈ C₂ :=
@@ -334,7 +315,7 @@ theorem IsNatEigSection.eig_unique {a b : F} (ha : IsNatEigSection K x α₀ C�
       (Subgroup.mem_normalizer_iff.mp (hKC k.2) _).mp c.2
     rw [hv, ← hβ₁K k c ⟨_, hkc⟩ rfl, hφβ, hφβ, hβ₂K k c ⟨_, hkc⟩ rfl]
   obtain ⟨q, hq⟩ := exists_smul_of_comm_sl hn φ hφcomm
-  obtain ⟨j, -⟩ := exists_fin_ne_of_two_le hn ⟨0, by omega⟩
+  obtain ⟨j, -⟩ := exists_ne_of_two_le hn ⟨0, by omega⟩
   obtain ⟨c, hc⟩ := hβ₁s (Multiplicative.ofAdd (Pi.single j 1))
   have hxc : x * c * x⁻¹ ∈ C₂ := (Subgroup.mem_normalizer_iff.mp hxC _).mp c.2
   have h1 := hφβ ⟨_, hxc⟩

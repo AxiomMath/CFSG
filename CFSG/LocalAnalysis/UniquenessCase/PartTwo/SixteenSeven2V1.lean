@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.Quasithin.Background.HSL
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -65,26 +66,6 @@ theorem s16c167_inf_fixV_eq_bot_of_binaryNaturalSL {W : Type} [CommGroup W]
       congrArg β (Subtype.ext hfix)
     exact he.symm.trans hsub
   exact (hβk ⟨w, hwU⟩).1 hbeta
-
-private theorem stable_of_binaryNaturalSL {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
-    {U Z : Subgroup W} {n a : ℕ} (h : BinaryNaturalSL H U Z n a) :
-    ∀ x : ↥H, ∀ u ∈ U, (x : MulAut W) u ∈ U := by
-  obtain ⟨K, hK, hKf, hK2, π, hπ⟩ := h
-  exact (CFSG.Quasithin.SzN15.NatReal.of_realizesVia hπ).U_inv
-
-private theorem iSup_stable_of_stable {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
-    {ι : Sort*} {f : ι → Subgroup W}
-    (hf : ∀ i, ∀ x : ↥H, ∀ u ∈ f i, (x : MulAut W) u ∈ f i) :
-    ∀ x : ↥H, ∀ u ∈ (⨆ i, f i), (x : MulAut W) u ∈ (⨆ i, f i) := by
-  intro x u hu
-  refine Subgroup.iSup_induction f hu (C := fun z => (x : MulAut W) z ∈ ⨆ i, f i) ?_ ?_ ?_
-  · intro i z hz
-    exact le_iSup f i (hf i x z hz)
-  · rw [map_one]
-    exact Subgroup.one_mem (⨆ i, f i)
-  · intro a b ha hb
-    rw [map_mul]
-    exact Subgroup.mul_mem (⨆ i, f i) ha hb
 
 theorem s16c167_inf_fixV_eq_bot_of_sumOfNat {W : Type} [CommGroup W]
     {H : Subgroup (MulAut W)} {U : Subgroup W} {n k : ℕ} (hn : 2 ≤ n)
@@ -202,6 +183,6 @@ theorem s16c167_v1Sub_eq_bot_of_case9 (D : Data G) {V₀ V L : Subgroup G}
     have h2 := (mkTil_eq_iff (⊥ : Subgroup G) V hV x 1).1 h1
     simpa using h2
   rw [v1Sub_of_eq_bot D.M (⊥ : Subgroup G) V hV L rfl]
-  exact iSup_eq_bot.2 fun m => conjSubgroup_eq_bot_iff.2 hwSub
+  exact iSup_eq_bot.2 fun m => Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.2 hwSub
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

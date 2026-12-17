@@ -71,14 +71,6 @@ theorem not_oddCube_of_pair {S E : Type*} [Group S] [Group E] (θ : S →* E)
   intro hdvd
   rcases (Nat.dvd_prime hp).1 hdvd with h | h <;> omega
 
-theorem pow_eq_one_of_pow_three_eq_zero {R : Type*} [Ring R] {p : ℕ} [Fact p.Prime] [CharP R p]
-    (hp3 : 3 ≤ p) {N : R} (hN : N ^ 3 = 0) : (1 + N) ^ p = 1 := by
-  rw [add_pow_char_of_commute p (Commute.one_left N), one_pow]
-  have : N ^ p = 0 := by
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hp3
-    rw [hk, pow_add, hN, zero_mul]
-  rw [this, add_zero]
-
 end E217R3
 
 end CFSG.Quasithin

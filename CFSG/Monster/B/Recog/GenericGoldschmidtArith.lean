@@ -3,6 +3,10 @@ module
 public import CFSG.Open.GoldschmidtStronglyClosedAbelianMilestoneDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -16,27 +20,15 @@ open scoped MatrixGroups
 
 namespace GoldschmidtArith
 
-theorem factorization_two_pow_mul_odd (f : ℕ) {m : ℕ} (hm : Odd m) :
-    (2 ^ f * m).factorization 2 = f := by
-  rw [Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, smul_eq_mul, mul_one, add_zero]
-
-theorem odd_two_pow_sub_one {k : ℕ} (hk : k ≠ 0) : Odd (2 ^ k - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, hk⟩) odd_one
-
-theorem odd_two_pow_add_one {k : ℕ} (hk : k ≠ 0) : Odd (2 ^ k + 1) :=
-  (Nat.even_pow.2 ⟨even_two, hk⟩).add_one
-
 theorem psl2_even_case {f : ℕ} (hf : 3 ≤ f) {L : Type} [Group L]
     (e : L ≃* PSL(2, GaloisField 2 f)) (h40 : (Nat.card L).factorization 2 = 40) :
     ¬ 23 ∣ Nat.card L := by
   have hcard : Nat.card L = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-    (Nat.card_congr e.toEquiv).trans (NearSolvable.card_psl2_even (by omega))
+    (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega))
   have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one (by omega)
-  rw [hcard, factorization_two_pow_mul_odd f hodd] at h40
+    exact osg_odd_two_pow_sub_one (by omega)
+  rw [hcard, two_val_pow_mul_odd f hodd] at h40
   subst h40
   rw [hcard]
   norm_num
@@ -44,8 +36,8 @@ theorem psl2_even_case {f : ℕ} (hf : 3 ≤ f) {L : Type} [Group L]
 theorem sz_case {n : ℕ} {L : Type} [Group L] (e : L ≃* Sz n) :
     (Nat.card L).factorization 2 ≠ 40 := by
   rw [Nat.card_congr e.toEquiv, NearSolvable.card_sz n, mul_assoc, ← pow_mul,
-    factorization_two_pow_mul_odd _
-      ((odd_two_pow_add_one (by omega)).mul (odd_two_pow_sub_one (by omega)))]
+    two_val_pow_mul_odd _
+      ((odd_two_pow_add_one (by omega)).mul (osg_odd_two_pow_sub_one (by omega)))]
   omega
 
 theorem psu3_case {f : ℕ} (hf : 2 ≤ f) {L : Type} [Group L] [Finite L] (e : L ≃* PSU3 2 f) :
@@ -55,20 +47,15 @@ theorem psu3_case {f : ℕ} (hf : 2 ≤ f) {L : Type} [Group L] [Finite L] (e : 
   have hg : Odd (Nat.gcd 3 (2 ^ f + 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
   have hodd : Odd (((2 ^ f) ^ 2 - 1) * (2 ^ (f * 3) + 1)) := by
     rw [← pow_mul]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
+    exact (osg_odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
   have hfac : (Nat.card L * Nat.gcd 3 (2 ^ f + 1)).factorization 2 =
       ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 := by
     rw [h]
-  rw [Nat.factorization_mul Nat.card_pos.ne' hg.pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul Nat.card_pos.ne' hg.pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hg.not_two_dvd_nat, add_zero, ← pow_mul,
-    factorization_two_pow_mul_odd _ hodd] at hfac
+    two_val_pow_mul_odd _ hodd] at hfac
   rw [hfac]
   omega
-
-theorem sq_mod_sixteen {q : ℕ} (hq : q % 8 = 3 ∨ q % 8 = 5) : q ^ 2 % 16 = 9 := by
-  have h : q % 16 = 3 ∨ q % 16 = 11 ∨ q % 16 = 5 ∨ q % 16 = 13 := by omega
-  rw [Nat.pow_mod]
-  rcases h with h | h | h | h <;> rw [h]
 
 theorem psl2_odd_case {p f : ℕ} [hp : Fact p.Prime] (hpo : Odd p) (hf : 0 < f)
     (hq : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) {L : Type} [Group L]
@@ -86,11 +73,7 @@ theorem psl2_odd_case {p f : ℕ} [hp : Fact p.Prime] (hpo : Odd p) (hf : 0 < f)
       Nat.mul_div_cancel_left _ (by norm_num)]
   rw [Nat.card_congr e.toEquiv, show Nat.card (PSL(2, GaloisField p f)) =
     Nat.card (CFSG.GorensteinWalter.PSL2 (GaloisField p f)) from rfl, hcard, e2,
-    factorization_two_pow_mul_odd 2 hodd]
-  norm_num
-
-theorem three_pow_odd_mod_eight (m : ℕ) : 3 ^ (2 * m + 1) % 8 = 3 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
+    two_val_pow_mul_odd 2 hodd]
   norm_num
 
 theorem ree_case {m : ℕ} {L : Type} [Group L] (h : Nat.card L = ordRee (3 ^ (2 * m + 1))) :
@@ -106,7 +89,7 @@ theorem ree_case {m : ℕ} {L : Type} [Group L] (h : Nat.card L = ordRee (3 ^ (2
     ((Odd.pow (by decide)).pow.mul (odd_two_mul_add_one a)).mul (odd_two_mul_add_one b)
   rw [h, ordRee, ha, hb, show (3 ^ (2 * m + 1)) ^ 3 * (4 * (2 * a + 1)) * (2 * (2 * b + 1)) =
     2 ^ 3 * ((3 ^ (2 * m + 1)) ^ 3 * (2 * a + 1) * (2 * b + 1)) by ring,
-    factorization_two_pow_mul_odd 3 hodd]
+    two_val_pow_mul_odd 3 hodd]
   norm_num
 
 theorem not_dvd_card_GL_seven : ¬ 2 ^ 15 ∣ Nat.card (GL (Fin 7) (ZMod 11)) := by

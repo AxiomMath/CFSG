@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigRoExit
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigATest
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigABound
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08DatumCoxeter
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoTransport
 
 public section
 
@@ -16,19 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Matrix TestLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggQ2s08as_linRefl_conj {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V')
-    {T : V ≃ₗ[ZMod 3] V} (h : GGLinRefl T) : GGLinRefl (ggLinConj κ T) := by
-  rw [ggDepA_linRefl_iff (p := 3) (by norm_num : (3 : ℕ) ≠ 2)] at h ⊢
-  obtain ⟨c, f, hcf, hT⟩ := h
-  refine ⟨κ c, f.comp κ.symm.toLinearMap, ?_, fun v => ?_⟩
-  · change f (κ.symm (κ c)) = 2
-    rw [LinearEquiv.symm_apply_apply]
-    exact hcf
-  · rw [ggLinConj_apply, hT (κ.symm v)]
-    change κ (κ.symm v - f (κ.symm v) • c) = v - f (κ.symm v) • κ c
-    simp only [map_sub, map_smul, LinearEquiv.apply_symm_apply]
 
 theorem ggQ2s08_bigA_input_of_components (hB : GGQ2S08ROComponentsThreeInput)
     (hKG : GGReflClassLargeThree)
@@ -73,7 +61,7 @@ theorem ggQ2s08_bigA_input_of_components (hB : GGQ2S08ROComponentsThreeInput)
     show ggLinConj κ (T i) * ggLinConj κ (T j) = ggLinConj κ (T i * T j)
     rw [← map_mul]
   have hsrefl : ∀ i, GGLinRefl (s i) := fun i =>
-    ggQ2s08as_linRefl_conj κ (ggQ2s08d_simple_refl M (e i)).2.1
+    ggQ2s08at_linRefl_conj κ (ggQ2s08d_simple_refl M (e i)).2.1
   have hdist : ∀ i j, i ≠ j → s i ≠ s j := by
     intro i j hij h
     have hij' : e i ≠ e j := fun hh => hij (e.injective hh)

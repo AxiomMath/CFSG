@@ -88,23 +88,15 @@ theorem isFFStarOffender_map {ρ : Representation (ZMod 2) X W} (hρ : Function.
       (A.map (repMulAut ρ)) :=
   (isFFStarOffender_map_iff hρ (map_repMulAut_le_range ρ A)).2 ⟨hne, hA, h⟩
 
-theorem isSubnormal_map {G K : Type*} [Group G] [Group K] (f : G →* K) {L M : Subgroup G}
-    (h : CFSG.Open.IsSubnormal L M) : CFSG.Open.IsSubnormal (L.map f) (M.map f) :=
-  CFSG.Open.IsSubnormal.map f h
-
-theorem isQuasisimple_of_mulEquiv {G K : Type*} [Group G] [Group K] (e : G ≃* K)
-    (hG : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple K :=
-  hG.of_mulEquiv e.symm
-
 theorem isComponentOf_map {Y : Type*} [Group Y] (f : X →* Y) (hf : Function.Injective f)
     {K : Subgroup X} (h : CFSG.Open.IsComponentOf K ⊤) :
     CFSG.Open.IsComponentOf (K.map f) f.range := by
   obtain ⟨_, hsn, hqs⟩ := h
-  refine ⟨?_, ?_, isQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective K f hf) hqs⟩
+  refine ⟨?_, ?_, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.equivMapOfInjective K f hf) hqs⟩
   · intro y hy
     obtain ⟨x, _, rfl⟩ := Subgroup.mem_map.mp hy
     exact MonoidHom.mem_range.mpr ⟨x, rfl⟩
-  · have hs' := isSubnormal_map f hsn
+  · have hs' := Open.IsSubnormal.map f hsn
     rw [← MonoidHom.range_eq_map] at hs'
     exact hs'
 

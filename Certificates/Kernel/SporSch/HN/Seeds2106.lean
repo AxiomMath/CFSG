@@ -116,15 +116,12 @@ theorem rowsB_eq : rowsB = rows5 (sl 1) := by
   rw [rowsB, HNSeedB.eq]
   exact pay5_sound payB
 
-theorem bnot {b : Bool} (h : Bool.not b = true) : b = false := by
-  cases b <;> simp_all
-
 theorem notId {k : Nat} (hk : k < 54)
     (h : anyN 133 (fun i => Bool.not (Nat.beq (sl k i) (idRow5 i))) = true) :
     notIdM 133 (rows5 (sl k)) = true := by
   obtain ⟨i, hi, hn⟩ := anyN_spec h
   refine notId5_sound (canon k hk) ⟨i, hi, fun he => ?_⟩
-  have := bnot hn
+  have := Bool.eq_false_of_not_eq_true' hn
   rw [he, Nat.beq_refl] at this
   exact absurd this (by decide)
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35FnA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Shared.Quasithin.EmptyFaithful.Stellmacher.S35Std4
 
 public section
 
@@ -19,11 +20,6 @@ open CosetGeom F53
 namespace S35.II
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem back_of_PD (hS : Sit H M S) {β α' : Geo H M} (hp : S34.PD β α') :
-    ∃ m γ' : Geo H M, Back H M β α' m γ' := by
-  obtain ⟨m, γ', hm, hγ, h1, h2, -⟩ := Std.PD_geodesic hS hp
-  exact ⟨m, γ', hm, hγ, h1, h2⟩
 
 omit [Finite G] in
 theorem noTransvII_of_lem (h81 : Lem81II H M) (h191 : Lem191 H M) : NoTransvII H M := by
@@ -154,8 +150,8 @@ theorem thmB_false (hS : Sit H M S) (hb5 : bMin H M = 5) (hZb : ZvBlock H M)
     hRC β α' lb γ hp hB hT r hr q hq.2
   have hrTa : ∀ q ∈ Qv la ⊓ That2 β la, ⁅q, r⁆ ∈ Zv β := fun q hq =>
     hRC α' β la γ hL'.1 hB' hT' r (by rw [Subgroup.commutator_comm]; exact hr) q hq.2
-  have vla : vtype la = true := Std.vtype_nbr_S5 hp.vδ hla
-  have vγ : vtype γ = false := Std.vtype_nbr_S3 vla hγla
+  have vla : vtype la = true := S34.cii_vtype_true hp.vδ hla
+  have vγ : vtype γ = false := Kleidman.F204.vtype_nbr_false vla hγla
   have hla' : la ∈ nbrs γ := Std.mem_nbrs_symm.mp hγla
   have hlb' : lb ∈ nbrs γ := Std.mem_nbrs_symm.mp hγlb
   have hβla : β ∈ nbrs la := Std.mem_nbrs_symm.mp hla
@@ -173,7 +169,7 @@ theorem thmB_false (hS : Sit H M S) (hb5 : bMin H M = 5) (hZb : ZvBlock H M)
   by_cases hsb : S34.SameBlock γ la lb
   · have hZ := (hZb γ la lb vγ hla' hlb').mpr hsb
     exact hL.2 ((Std.Zv_le_Zv_of_nbr hS hp.vδ hla).trans
-      (hZ.le.trans (Std.Zv_le_Vn hlb)))
+      (hZ.le.trans (S34.Zv_le_Vn_nbr hlb)))
   · rcases hNd with hF | hT4
     · exact hc23 h6b γ la lb β α' vγ hla' hlb' hβla hβγ hα'lb hα'γ hsb (Or.inl hF) r hrV hrlb
         hcomm hrTb hrTa

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLInner
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -68,7 +70,7 @@ theorem isQuasisimple_fixedSL (hn : 3 ≤ n) (σ : K ≃+* K) :
 theorem pslFieldAut_conj (σ : K ≃+* K) (y : SL(n, K)) :
     pslFieldAut (Fin n) K σ * psi n K y * (pslFieldAut (Fin n) K σ)⁻¹ =
       psi n K (slFieldAut (Fin n) K σ y) := by
-  rw [psi_apply, psi_apply, ← conj_apply_eq]
+  rw [psi_apply, psi_apply, ← StandardType.conj_apply_mulAut]
   rfl
 
 theorem transvection_mem_fixedSL {σ : K ≃+* K} {i j : Fin n} (hij : i ≠ j) {t : K}
@@ -114,8 +116,8 @@ theorem eq_one_field [Finite K] (hn : 3 ≤ n)
     intro x hx
     have h1 := commute_of_isComponentOf (L := (psi n K).range) hRodd hRi hRconj hQ hr
       ⟨x, hx, rfl⟩
-    apply conj_injective hZ
-    rw [conj_apply_eq, ← psi_apply]
+    apply conj_inj_of_center_bot hZ
+    rw [StandardType.conj_apply_mulAut, ← psi_apply]
     calc r * psi n K x * r⁻¹ = psi n K x * r * r⁻¹ := by rw [h1]
       _ = psi n K x := by group
   have hodd : Odd (orderOf r) := by

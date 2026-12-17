@@ -6,6 +6,8 @@ public import CFSG.LieType.Universal.RootData
 public import CFSG.LieType.Steinberg.Presentation
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import CFSG.LargeExtraspecial.A2ModSLModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -130,7 +132,7 @@ private theorem ggHalfGraphAmalgam_rootGroup_le_theta
     (k := GaloisField 2 1) (γ := γ)).mp hx
   have hF2 : Nat.card F2 = 2 := by
     rw [GaloisField.card 2 1 (by norm_num), pow_one]
-  rcases CFSG.LargeExtraspecial.A2Mod.eq_zero_or_eq_one_of_card_two hF2 c with hc | hc
+  rcases eq_zero_or_eq_one_of_natCard_two hF2 c with hc | hc
   · rw [hc, Minuscule.MinData.Valid.xm_zero (hV := e6Data_valid) (k := GaloisField 2 1) γ]
     exact Subgroup.one_mem _
   · rw [hc]
@@ -162,7 +164,7 @@ private theorem ggHalfGraphAmalgam_rootGroup_eq_closure
       (k := GaloisField 2 1) (γ := γ)).mp hx
     have hF2 : Nat.card F2 = 2 := by
       rw [GaloisField.card 2 1 (by norm_num), pow_one]
-    rcases CFSG.LargeExtraspecial.A2Mod.eq_zero_or_eq_one_of_card_two hF2 c with hc | hc
+    rcases eq_zero_or_eq_one_of_natCard_two hF2 c with hc | hc
     · rw [hc, Minuscule.MinData.Valid.xm_zero (hV := e6Data_valid) (k := GaloisField 2 1) γ]
       exact Subgroup.one_mem _
     · rw [hc]
@@ -369,7 +371,7 @@ private theorem ggHalfGraphAmalgam_slInjective {X : Type} [Group X]
     CFSG.LieType.Universal.SpecialLinear.isQuasisimple 5 F2 (by norm_num)
   have hZ : Subgroup.center (SpecialLinearGroup (Fin 6) F2) = ⊥ :=
     CFSG.LargeExtraspecial.A2Mod.sl_center_eq_bot_of_card_two (n := 6) hF2
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq Ψ.ker with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq Ψ.ker with h | h
   · exact (MonoidHom.ker_eq_bot_iff Ψ).mp (le_bot_iff.mp (h.trans (le_of_eq hZ)))
   · obtain ⟨g, hg⟩ := hnt
     exact absurd (Ψ.mem_ker.mp (h ▸ Subgroup.mem_top g)) hg
@@ -397,12 +399,6 @@ private theorem ggHalfGraphAmalgam_Lab_L {a : Fin 8} (h : a.val < 6) : GGHalfBlk
 private theorem ggHalfGraphAmalgam_Lab_K {a : Fin 8} (h : 2 ≤ a.val) : GGHalfBlk.Lab .K a := h
 
 private theorem ggHalfGraphAmalgam_Lab_M {a : Fin 8} (h : 2 ≤ a.val) : GGHalfBlk.Lab .M a := h
-
-private theorem ggHalfGraphAmalgam_lab_mem (b : GGHalfBlk) (c : Fin 6) : b.Lab (b.lab c) := by
-  cases b with
-  | L => exact ggHalfGraphAmalgam_Lab_L (by simp [GGHalfBlk.lab, GGHalfBlk.off])
-  | K => exact ggHalfGraphAmalgam_Lab_K (by simp [GGHalfBlk.lab, GGHalfBlk.off])
-  | M => exact ggHalfGraphAmalgam_Lab_M (by simp [GGHalfBlk.lab, GGHalfBlk.off])
 
 private theorem ggHalfGraphAmalgam_lab_ne (b : GGHalfBlk) {c d : Fin 6} (hcd : c ≠ d) :
     b.lab c ≠ b.lab d := by
@@ -508,7 +504,7 @@ theorem exists_e6_hom_of_frames
     rw [GaloisField.card 2 1 (by norm_num), pow_one] at h1
     exact Subgroup.eq_bot_of_card_eq _ (by simpa using h1)
   have hker : ψ.ker = ⊥ := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq ψ.ker with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq ψ.ker with h | h
     · exact le_bot_iff.mp (h.trans (le_of_eq hcenter))
     · obtain ⟨k, hk⟩ := hntψ
       exact absurd (ψ.mem_ker.mp (h ▸ Subgroup.mem_top k)) hk
@@ -517,7 +513,7 @@ theorem exists_e6_hom_of_frames
   set γ : GGE6Root := m.frame b (b.lab c) (b.lab d) with hγdef
   let K0 : {J : Finset (Fin (Tag.rank .E6)) // J.card ≤ 2} := ⟨{i}, by simp⟩
   have hγb : γ ∈ m.Y b :=
-    ⟨b.lab c, b.lab d, ggHalfGraphAmalgam_lab_mem b c, ggHalfGraphAmalgam_lab_mem b d,
+    ⟨b.lab c, b.lab d, ggHalfGraphTheta_lab_mem b c, ggHalfGraphTheta_lab_mem b d,
       ggHalfGraphAmalgam_lab_ne b hcd, rfl⟩
   have hbase := ggHalfGraphAmalgam_block_spec m hmG K0.1 K0.2 i (Finset.mem_singleton_self i)
   have hγi : γ ∈ m.Y (ggHalfGraphAmalgam_block m hmG K0.1 K0.2) := by

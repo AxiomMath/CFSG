@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -8,32 +12,11 @@ namespace CFSG.Quasithin.ModH
 
 open Equiv
 
-theorem a6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem a6_card : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem a6_not_solvable : ¬ Group.IsSolvable (alternatingGroup (Fin 6)) := by
-  intro h
-  have := a6_simple
-  have hcomm := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 6))).2 h
-  have c1 : (swap (0 : Fin 6) 1 * swap 1 2 : Perm (Fin 6)) ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide
-  have c2 : (swap (0 : Fin 6) 1 * swap 1 3 : Perm (Fin 6)) ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide
-  have h2 : (swap (0 : Fin 6) 1 * swap 1 2) * (swap 0 1 * swap 1 3) =
-      (swap 0 1 * swap 1 3) * (swap 0 1 * swap 1 2) :=
-    congrArg Subtype.val (hcomm ⟨_, c1⟩ ⟨_, c2⟩)
-  revert h2
-  decide
-
 theorem a6_no_solvable_72 (H : Subgroup (alternatingGroup (Fin 6))) (hs : Group.IsSolvable ↥H)
     (h72 : 72 ∣ Nat.card ↥H) : False := by
-  have := a6_simple
+  have := isSimpleGroup_alt6
   have hmul := Subgroup.card_mul_index H
-  rw [a6_card] at hmul
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hmul
   obtain ⟨m, hm⟩ := h72
   have h1 : 72 * (m * H.index) = 72 * 5 := by
     rw [hm] at hmul
@@ -51,7 +34,7 @@ theorem a6_no_solvable_72 (H : Subgroup (alternatingGroup (Fin 6))) (hs : Group.
   rcases hi with h1 | h5
   ·
     have htop : H = ⊤ := Subgroup.index_eq_one.1 h1
-    apply a6_not_solvable
+    apply not_isSolvable_alt_six
     subst htop
     exact Group.isSolvable_of_surjective (f := (⊤ : Subgroup (alternatingGroup (Fin 6))).subtype)
       (by intro x; exact ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
@@ -65,7 +48,7 @@ theorem a6_no_solvable_72 (H : Subgroup (alternatingGroup (Fin 6))) (hs : Group.
       have h2 : Nat.card (Perm (alternatingGroup (Fin 6) ⧸ H)) = 120 := by
         rw [Nat.card_perm, ← Subgroup.index_eq_card, h5]
         decide
-      rw [a6_card, h2] at h1
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, h2] at h1
       omega
     · apply absurd h5
       have htop : H = ⊤ := by

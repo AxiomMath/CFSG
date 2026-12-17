@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecB36Setup
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Quasithin.Vol2.Ch11SecB35
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts36
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

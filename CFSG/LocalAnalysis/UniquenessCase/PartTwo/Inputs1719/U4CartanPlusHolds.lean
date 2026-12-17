@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanQuotien
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yg
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem k_U4CartanPlus_of_center :
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hY
   have hQ : CFSG.Open.IsQuasisimple Y :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.P22y.isQuasisimple_of_isSimpleGroup hZ
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hZ
+  obtain ⟨e⟩ := nonempty_mulEquiv_quot_center hZ
   have hL : LieModel (Y ⧸ Subgroup.center Y) .PSU (2 * 2 + 0) 2 n :=
     CFSG.Blueprint.LieModel.of_mulEquiv e hY
   have hn : 2 ≤ n := by

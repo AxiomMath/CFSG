@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R1KBase
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R38Gen
+import CFSG.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -26,15 +27,10 @@ theorem odd_Opp_of_mem_B (h : FS79Hyp b t b₁ b₂ J) {β : H}
   exact IsElementaryAbelian.isPGroup 3 _
 
 omit [Finite H] in
-theorem conj_eq_of_comm' {g x : H} (hg : g * x = x * g) : g * x * g⁻¹ = x := by
-  rw [hg]
-  group
-
-omit [Finite H] in
 theorem conj_mul_of_comm {g x : H} (hg : g * b = b * g) :
     g * (b * x) * g⁻¹ = b * (g * x * g⁻¹) := by
   calc g * (b * x) * g⁻¹ = (g * b * g⁻¹) * (g * x * g⁻¹) := by group
-    _ = b * (g * x * g⁻¹) := by rw [conj_eq_of_comm' hg]
+    _ = b * (g * x * g⁻¹) := by rw [conj_of_comm hg]
 
 theorem ctl_odd_of_conj {β target g : H} (hg : g * b = b * g) (hC : CtlEq b β)
     (hO : Odd (Nat.card (Opp 3 (Nor (Subgroup.zpowers β))))) (e : g * β * g⁻¹ = target) :

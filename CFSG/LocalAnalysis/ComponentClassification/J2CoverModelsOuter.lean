@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsTransfer
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.J2Cover.EncM22
+import Certificates.Kernel.J2Cover.M22Lam
 
 public section
 
@@ -126,7 +129,7 @@ theorem outerCheck_parts :
     (∀ i < 4725, i = 0 ∨ i = 17 ∨ i = 20 ∨ iTab i 1 ≠ i ∨ iTab i 2 ≠ i ∨ iTab i 3 ≠ i) ∧
     (∀ i ∈ [0, 17, 20], ∀ k < 128,
       eqA 315 bArr (compA 315 eltArrs[k]! repArrs[i]!) = false) := by
-  have h := outerCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.outCE
   simp only [outerCheck, Bool.and_eq_true, allLt_iff, decide_eq_true_eq, beq_iff_eq,
     Bool.or_eq_true, bne_iff_ne, ne_eq, List.all_eq_true, Bool.not_eq_true', or_assoc,
     and_assoc] at h
@@ -295,18 +298,18 @@ theorem lambdaCheck_parts :
       (bitAt fRows a d ^^ bitAt fRows betaTab[a]! betaTab[d]!) = cobBit lamMask a d) ∧
     (∀ a < 128, (lamBit a ^^ lamBit betaTab[a]!) = false) ∧
     (∀ a < 128, (xorFold 4725 (fun i => cBit i a) ^^ muBit a ^^ muBit betaTab[a]!) = lamBit a) := by
-  have h := lambdaCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.lamC22
   simp only [lambdaCheck, Bool.and_eq_true, allLt_iff, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem betaTab_get {a : ℕ} (ha : a < 128) : betaTab[a]! = betaIdx a := by
   unfold betaTab
-  exact ofFn_getElem! _ ha
+  exact getElem!_ofFn_lt _ ha
 
 theorem invTab_get {a : ℕ} (ha : a < 128) : invTab[a]! = invIdx a := by
   unfold invTab
-  exact ofFn_getElem! _ ha
+  exact getElem!_ofFn_lt _ ha
 
 theorem lamCoch_one : lamCoch 1 = 0 := by
   rw [lamCoch, ← elt_zero, mk1_elt _ (by norm_num)]
@@ -412,7 +415,7 @@ theorem cMul_e_elt (i : Fin 4725) {a : ℕ} (ha : a < 128) :
       maskBit lamMask (pTab i a) ^^
       bitAt fRows (invIdx aCoefT[(i : ℕ)]!) (betaIdx (pTab i a)) ^^
       bitAt fRows (mulIdx (invIdx aCoefT[(i : ℕ)]!) (betaIdx (pTab i a))) aCoefT[iTab i a]!) := by
-    rw [cBit, invTab_get hs, betaTab_get h1, mulTab_get hsi' hbp]
+    simp only [cBit, invTab_get hs, betaTab_get h1, mulTab_get hsi' hbp]
     rfl
   rw [hc]
   cases bitAt fRows (invIdx aCoefT[(i : ℕ)]!) aCoefT[(i : ℕ)]! <;>

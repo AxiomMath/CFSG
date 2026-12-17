@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUDefs
 import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermAut
+import CFSG.Mathlib.LinearAlgebra.Alternating.DomCoprod
 
 public section
 
@@ -11,31 +12,13 @@ open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem hdRo7SUNormAux_coord_equiv {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (σ : Equiv.Perm (Fin m)) (w : V) (j : Fin m) :
-    b.coord j ((b.equiv b σ) w) = b.coord (σ.symm j) w := by
-  have h : (b.coord j).comp ((b.equiv b σ).toLinearMap) = b.coord (σ.symm j) := by
-    refine b.ext (fun i => ?_)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
-      Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-    by_cases hij : σ i = j
-    · have hji : i = σ.symm j := by
-        rw [← hij, Equiv.symm_apply_apply]
-      simp [hji]
-    · have hji : i ≠ σ.symm j := by
-        intro h'
-        exact hij (by rw [h', Equiv.apply_symm_apply])
-      simp [hij, hji]
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe] using
-    congrArg (fun φ : V →ₗ[ZMod p] (ZMod p) => φ w) h
-
 private theorem hdRo7SUNormAux_equiv_mul {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (σ τ : Equiv.Perm (Fin m)) :
     b.equiv b σ * b.equiv b τ = b.equiv b (σ * τ) := by
   have h : ((b.equiv b σ * b.equiv b τ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) =
       ((b.equiv b (σ * τ) : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) := by
     refine b.ext (fun i => ?_)
-    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply,
       Equiv.Perm.mul_apply]
   exact LinearEquiv.toLinearMap_injective h
 
@@ -57,14 +40,6 @@ private theorem hdRo7SUNormAux_equiv_ones {p : ℕ} {V : Type} [AddCommGroup V] 
   simp_rw [Module.Basis.equiv_apply]
   exact Equiv.sum_comp σ (fun i => b i)
 
-
-private theorem hdRo7SUNormAux_coord_ones {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k : Fin m) :
-    b.coord k (SUOnes p b) = 1 := by
-  unfold SUOnes
-  rw [map_sum]
-  simp only [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-  simp
 
 private theorem hdRo7SUNormAux_repr_ones {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k : Fin m) :
@@ -165,7 +140,7 @@ private theorem hdRo7SUNormAux_inner {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
     have h : ((b.equiv b τ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) =
         ((a * (b.equiv b σ) * a⁻¹ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) := by
       refine b.ext (fun i => ?_)
-      simp only [LinearEquiv.coe_coe, Module.Basis.equiv_apply]
+      simp only [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply]
       exact (hτ i).symm
     exact LinearEquiv.toLinearMap_injective h
   let τ : Equiv.Perm (Fin m) → Equiv.Perm (Fin m) := fun σ => Classical.choose (hchoice σ)

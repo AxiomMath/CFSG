@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtNat
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitL52Rep
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtUI
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +59,7 @@ theorem unitriangular_le_wedgeStab : unitriangular 5 (ZMod 2) ≤ wedgeStab := b
   exact hu.2 a
 
 theorem wedgeStab_eq : wedgeStab = stabilizer (flagSpace 5 (ZMod 2) 2) := by
-  have hK : Nat.card (ZMod 2) = 2 := SL.card_zmod_two
+  have hK : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have hU : upperTriangular 5 (ZMod 2) ≤ wedgeStab :=
     (upperTriangular_le_unitriangular hK).trans unitriangular_le_wedgeStab
   obtain ⟨hQ, -⟩ := borel_overgroups wedgeStab hU
@@ -75,39 +81,6 @@ theorem wedgeStab_eq : wedgeStab = stabilizer (flagSpace 5 (ZMod 2) 2) := by
       revert h'
       decide +kernel
   rw [hQ, hcuts, flagStabilizer_singleton]
-
-theorem exists_mulEquiv_of_ker_eq {A B C : Type*} [Group A] [Group B] [Group C] (f : A →* B)
-    (g : A →* C) (hf : Function.Surjective f) (hg : Function.Surjective g)
-    (hker : ∀ a, f a = 1 ↔ g a = 1) : ∃ γ : B ≃* C, ∀ a, γ (f a) = g a := by
-  have hk : f.ker = g.ker := by
-    ext a
-    exact hker a
-  refine ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq hk).trans
-      (QuotientGroup.quotientKerEquivOfSurjective g hg)), fun a => ?_⟩
-  have h1 : (QuotientGroup.quotientKerEquivOfSurjective f hf).symm (f a) =
-      (QuotientGroup.mk a : A ⧸ f.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  simp only [MulEquiv.trans_apply, h1]
-  rfl
-
-theorem exists_conj_sylow {X : Type*} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hp₁, hi₁⟩ := isSylowTwoOf_top_iff'.mp h₁
-  obtain ⟨hp₂, hi₂⟩ := isSylowTwoOf_top_iff'.mp h₂
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (hp₁.toSylow hi₁) (hp₂.toSylow hi₂)
-  exact ⟨g, (congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg)⟩
-
-theorem wedgeRep_inv_apply (g : G5) (x : Fin 10 → ZMod 2) : wedgeRep g⁻¹ (wedgeRep g x) = x := by
-  rw [act_act, inv_mul_cancel, map_one]
-  rfl
-
-theorem wedgeRep_apply_inv (g : G5) (x : Fin 10 → ZMod 2) : wedgeRep g (wedgeRep g⁻¹ x) = x := by
-  rw [act_act, mul_inv_cancel, map_one]
-  rfl
 
 theorem adjust_coords {V' : Type*} [CommGroup V'] {H' : Subgroup (MulAut V')}
     (e₁ : V' ≃ (Fin 10 → ZMod 2)) (γ₁ : ↥H' ≃* G5) (he1 : e₁ 1 = 0)
@@ -145,9 +118,9 @@ theorem false_of_ten
   have hYV : Y ≤ Subgroup.normalizer (V : Set G) := h1223.irrPlus.2.2.1
   have hsimple : IsSimpleGroup G5 := isSimpleGroup_sl_zmodTwo (n := 5) (by norm_num)
   have hnonab : ∃ a b : G5, a * b ≠ b * a :=
-    sl_nonabelian_of_card_two SL.card_zmod_two (by norm_num)
+    sl_nonabelian_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two (by norm_num)
   have hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ :=
-    Lem8.center_eq_bot_of_mulEquiv e (center_eq_bot_of_simple hnonab)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab)
   let ρ' : ↥Y →* ↥(autOn Y V) := (A4.actionOn V Y hYV).codRestrict (autOn Y V)
     (fun y => (A4.mem_autOn_iff hYV).2 ⟨y, rfl⟩)
   have hρs : Function.Surjective ρ' := by
@@ -191,8 +164,8 @@ theorem false_of_ten
   obtain ⟨e₁, γ₁, he₁1, hγ₁⟩ := Orbit.exists_wedge_coords hV2 hcard γ₀ hirr
   let φ₂ : ↥Y →* G5 := γ₁.toMonoidHom.comp ρ'
   have hφ₂s : Function.Surjective φ₂ := γ₁.surjective.comp hρs
-  obtain ⟨g₀, hg₀⟩ := exists_conj_sylow (isSylow_imgS h φ₂ hφ₂s)
-    (SL.isSylowTwoOf_unitriangular (by norm_num : 1 ≤ 5))
+  obtain ⟨g₀, hg₀⟩ := F431.U42.exists_conj_isSylowTwoOf_top (isSylow_imgS h φ₂ hφ₂s)
+    (E9P2.FinInst.isSylowTwoOf_unitriangular (by norm_num : 1 ≤ 5))
   obtain ⟨e', he'1, hγ'⟩ := adjust_coords e₁ γ₁ he₁1 hγ₁ g₀
   let γ : ↥(autOn Y V) ≃* G5 := γ₁.trans (MulAut.conj g₀)
   let φ : ↥Y →* G5 := γ.toMonoidHom.comp ρ'

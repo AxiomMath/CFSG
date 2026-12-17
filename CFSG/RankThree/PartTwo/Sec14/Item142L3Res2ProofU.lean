@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofDefs
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofNorm
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofLinear
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldFour
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -96,18 +98,7 @@ theorem conj_diagUnits_heisC {β : K} {cβ : GL (Fin 3) K}
     cβ * diagUnits a b c * cβ⁻¹ = diagUnits c a b := by
   rw [mul_inv_eq_iff_eq_mul]
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagUnits, coe_diagUnits, hcβm, heisC_mul_diagonal]
-
-theorem diagUnits_pow (a b c : Kˣ) (n : ℕ) :
-    diagUnits a b c ^ n = diagUnits (a ^ n) (b ^ n) (c ^ n) := by
-  induction n with
-  | zero =>
-    apply Units.ext
-    rw [pow_zero, pow_zero, pow_zero, pow_zero, Units.val_one, coe_diagUnits, ← diagonal_one]
-    congr 1
-    funext i
-    fin_cases i <;> rfl
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, pow_succ, pow_succ, pow_succ]
+  rw [Units.val_mul, Units.val_mul, coe_diagUnits, coe_diagUnits, hcβm, L3PGL.heisC_mul_diagonal]
 
 theorem three_mul_mU {q : ℕ} (hq : q % 3 = 2) (h9 : q % 9 ≠ 8) : q + 1 = 3 * mU q := by
   have hn : q + 1 ≠ 0 := Nat.succ_ne_zero q
@@ -171,7 +162,7 @@ theorem diagUnits_mem_normGU {x : Kˣ} (hx : x ^ (3 * mU (p ^ f)) = 1) :
     have hk' : x ^ (v * mU (p ^ f)) = τu ^ k :=
       Units.ext (by rw [hk, Units.val_pow_eq_pow_val, hτu'])
     rw [hk', show diagUnits (1 : Kˣ) 1 (τu ^ k) = diagUnits 1 1 τu ^ k by
-      rw [diagUnits_pow, one_pow]]
+      rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, one_pow]]
     exact Q.pow_mem hE k
   have hm3 : ∀ y : Kˣ, y ^ (3 * mU (p ^ f)) = 1 → (y ^ (u * 3)) ^ mU (p ^ f) = 1 := by
     intro y hy
@@ -270,7 +261,7 @@ theorem genStdU_of_not_nine
     intro h2
     have hsolv := Sec13.isSolvable_projImage_slPi_two hK h2
     have hρD : ρ D ≠ 1 := fun e =>
-      diagTau_not_mem_statedScalars hτ hτ1 ((projOf_eq_one_iff D).mp e)
+      Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1 ((projOf_eq_one_iff D).mp e)
     have : Nontrivial (projImage (slPi false 3 (p ^ f) K)) := ⟨⟨ρ D, 1, hρD⟩⟩
     exact Group.IsPerfect.not_isSolvable _ hsolv
   have hdL : ∀ n : ℕ, ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *

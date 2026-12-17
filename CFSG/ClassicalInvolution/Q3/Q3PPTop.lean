@@ -48,8 +48,8 @@ theorem twinP1R3Central3_of_edgesAtSetup (hE : AlphaCent3EdgesAtSetup) :
   have hnab := routeD3Setup_nonabelian hR
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, isSubnormal_le hR.cls.subnormal⟩
-  have hTz : T ∈ centralizingMembers (conjClass3 K) {z} := ⟨hTΩ, isSubnormal_le clsT.subnormal⟩
+    ⟨hKΩ, IsSubnormal.le hR.cls.subnormal⟩
+  have hTz : T ∈ centralizingMembers (conjClass3 K) {z} := ⟨hTΩ, IsSubnormal.le clsT.subnormal⟩
   have hKiso := Q3TIY.isolated_of_involution_eq h3 hR hKz hR.cls
   have hTiso := Q3TIY.isolated_of_involution_eq h3 hR hTz clsT
   have htwin : IsTwinAt (conjClass3 K) K T z :=

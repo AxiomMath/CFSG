@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.He42P427A
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,13 +13,6 @@ variable {G : Type} [Group G] [Finite G]
 
 private theorem p427_vecMulVec_zero : ∀ v w : HeJ.V2, Matrix.vecMulVec v w = 0 → v = 0 ∨ w = 0 := by
   decide
-
-theorem p427_isPGroup_zpowers {H : Type} [Group H] [Finite H] {x : H} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hord : orderOf x ∣ 2 ^ 1 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two]; exact hx)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
 
 theorem p427_invol_J (T : HeSetup G) (hB : T.BaseFacts) {j : G} (hj : j ∈ T.J) (hj2 : j * j = 1) :
     j ∈ T.A ∨ j ∈ T.A' := by
@@ -75,7 +69,7 @@ theorem p427_conj_L_J (T : HeSetup G) (hB : T.BaseFacts) (hLcard : Nat.card T.L 
     rw [h, p427_J_relIndex_L T hB hLcard]
     decide
   have hQ : IsPGroup 2 (Subgroup.zpowers (⟨w, hwL⟩ : T.L)) :=
-    p427_isPGroup_zpowers (x := (⟨w, hwL⟩ : T.L)) (Subtype.ext (by simpa using hw2))
+    isPGroup_two_zpowers_of_sq (x := (⟨w, hwL⟩ : T.L)) (Subtype.ext (by simpa using hw2))
   obtain ⟨g, hg⟩ := p427_conj_into hP hQ hodd
   refine ⟨(g : G), g.2, ?_⟩
   have h1 := hg ⟨w, hwL⟩ (Subgroup.mem_zpowers _)

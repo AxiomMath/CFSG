@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263GCase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bLoc
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +74,7 @@ theorem t263_false_of_not_sq_dvd (hp : p.Prime) {S B : Subgroup Ω} (h : T263VHy
   have hBK : B ≤ Subgroup.normalizer (S : Set Ω) := fun g _ => t263_normalizer_of_normal h.normal
   set ψ := actionHom S B hBK p with hψ
   have hcard := t263_card_actionHom hp h hBK
-  have hBp : IsPGroup p ↥B := isPGroup_of_isElemAbelian h.elem
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.elem
   have hrp : IsPGroup p ↥ψ.range := hBp.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
   obtain ⟨j, hj⟩ := hrp.exists_card_eq
   let eS : PSimple p S ≃* S' := (pSimpleEquiv h.core).trans e
@@ -132,7 +133,7 @@ theorem t263_false_of_rank_bound' (hp : p.Prime) (hp2 : p ≠ 2) {S B : Subgroup
   set ψ := actionHom S B hBK p with hψ
   have hcardψ := t263_card_actionHom hp h hBK
   have hCp : IsPGroup p ↥(B ⊓ Subgroup.centralizer (S : Set Ω)) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono h.elem inf_le_left)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le h.elem inf_le_left)
   obtain ⟨j, hj⟩ := hCp.exists_card_eq
   have hj2 : j ≤ 2 := by
     by_contra hj3
@@ -160,11 +161,11 @@ theorem t263_false_of_rank_bound' (hp : p.Prime) (hp2 : p ≠ 2) {S B : Subgroup
     rw [this, map_one]
   have hBhcomm : ∀ α ∈ Bh, ∀ β ∈ Bh, α * β = β * α := by
     rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    have hxy : x * y = y * x := Subtype.ext (isElemAbelian_commute h.elem x.2 y.2)
+    have hxy : x * y = y * x := Subtype.ext (RankThreeUC.S15.tiPair_comm h.elem x.2 y.2)
     rw [← map_mul, ← map_mul, hxy]
   have hBhel : IsElemAbelian p Bh := ⟨⟨⟨fun a b => Subtype.ext (hBhcomm _ a.2 _ b.2)⟩⟩, hBhexp⟩
   have hcjinj : Function.Injective (MulAut.conj : S' →* MulAut S') :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   set Eb : Subgroup S' := Bh.comap (MulAut.conj : S' →* MulAut S') with hEb
   have hEbcard : Nat.card Eb = Nat.card ↥(Bh ⊓ inner S') := by
     refine Nat.card_congr (Equiv.ofBijective
@@ -187,7 +188,7 @@ theorem t263_false_of_rank_bound' (hp : p.Prime) (hp2 : p ≠ 2) {S B : Subgroup
   set Tb : Subgroup S' := (T.subgroupOf S).map πK with hTb
   have hTb2 : IsPGroup 2 Tb := (hT2.comap_subtype).map πK
   have hTbne : Tb ≠ ⊥ := by
-    obtain ⟨t, htT, ht2⟩ := exists_orderOf_two_of_isPGroup hT2 hTne
+    obtain ⟨t, htT, ht2⟩ := exists_orderOf_eq_two_of_isPGroup hT2 hTne
     set k : ↥S := ⟨t, hTK htT⟩ with hk
     have hk2 : orderOf k = 2 := by
       rw [← ht2, ← Subgroup.orderOf_coe]

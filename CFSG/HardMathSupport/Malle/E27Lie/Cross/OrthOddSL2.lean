@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentOrthPlane
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -102,7 +104,7 @@ theorem perfectThreeIn_of_hypPairs_any [Finite K] {W : Type*} [AddCommGroup W] [
     {Q : QuadraticForm K W} {P : Fin 2 → HypPair Q} (hP : ∀ i j, i ≠ j → (P i).Orth (P j))
     (hK : 4 ≤ Nat.card K) :
     PerfectThreeIn (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have := isPerfect_specialLinearGroup_two hK
+  have := isPerfect_sl2 hK
   refine ⟨_, pairLmulOdd_range_le hP, range_perfect _, _, ⟨sl2Three, rfl⟩, ?_, ?_⟩
   · rw [← map_pow, sl2Three_pow_three, map_one]
   · exact fun h => sl2Three_ne_one (pairLmulOdd_injective hP (h.trans (map_one _).symm))

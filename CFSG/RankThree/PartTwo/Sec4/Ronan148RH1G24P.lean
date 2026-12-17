@@ -3,7 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E9Bad
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A8
 public import CFSG.LieType.Multipliers.G24Bridge
-public import Certificates.Certificate148012
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Ronan148.G24P0Facts
+public import CFSG.RankThree.PartTwo.Sec4.Ronan148RG24Data
 
 public section
 
@@ -35,7 +37,7 @@ theorem e9MoveBad_of_sylow {P₀ : Subgroup S} (hP : IsPGroup 3 P₀) (hidx : ¬
     exact h
   have hB'P : B.map (MulAut.conj g).toMonoidHom ≤ P₀ := hQP ▸ Subgroup.map_mono hBQ
   have hB'e : CFSG.Assembly.IsElemAbelian 3 (B.map (MulAut.conj g).toMonoidHom) :=
-    isElemAbelian_map _ hB
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB
   have hB'9 : Nat.card (B.map (MulAut.conj g).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hB9]
   have hs' : (MulAut.conj g) s ∈ B.map (MulAut.conj g).toMonoidHom := ⟨s, hs, rfl⟩
@@ -66,9 +68,6 @@ structure HeisRel (x y z : S) : Prop where
   hzx : z * x = x * z
   hzy : z * y = y * z
   hz : z ≠ 1
-
-theorem heis_pow_mod_three {w : S} (hw : w ^ 3 = 1) (n : ℕ) : w ^ n = w ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hw, one_pow, mul_one]
 
 namespace HeisRel
 
@@ -176,7 +175,7 @@ theorem mem_closure_nf3 {g : S} (hg : g ∈ Subgroup.closure ({x, y} : Set S)) :
   obtain ⟨a, b, c, rfl⟩ := h.mem_closure_nf hg
   exact ⟨a % 3, b % 3, c % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num),
     Nat.mod_lt _ (by norm_num), by
-      rw [← heis_pow_mod_three h.hx, ← heis_pow_mod_three h.hy, ← heis_pow_mod_three h.z_cube]⟩
+      rw [← y_pow_eq h.hx, ← y_pow_eq h.hy, ← y_pow_eq h.z_cube]⟩
 
 theorem z_mem : z ∈ Subgroup.closure ({x, y} : Set S) := by
   have hxm : x ∈ Subgroup.closure ({x, y} : Set S) := Subgroup.subset_closure (by simp)
@@ -234,7 +233,7 @@ theorem moved {n s : S} {k : ℕ} (hs3 : s ^ 3 = 1) (hsz : s ∉ Subgroup.zpower
     (hk : z ^ k ≠ 1) (e : n * s * n⁻¹ = s * z ^ k) :
     n ∉ Subgroup.normalizer (Subgroup.zpowers s : Set S) := by
   have hzk : z ^ k ∈ Subgroup.zpowers z := pow_mem (Subgroup.mem_zpowers z) k
-  refine not_mem_normalizer_of_conj (not_mem_zpowers_of_ne hs3 ?_ ?_ ?_) <;> rw [e]
+  refine not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers hs3 ?_ ?_ ?_) <;> rw [e]
   · intro e1
     exact hsz (by rw [eq_inv_of_mul_eq_one_left e1]; exact inv_mem hzk)
   · intro e1
@@ -326,7 +325,7 @@ end Rows
 section Cert
 
 theorem heis : HeisRel p1 p2 z0 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := Certificates.certificate148012
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := KD.Ronan148.G24P0.facts
   have m1 := matHom_eq rowsOf_p1
   have m2 := matHom_eq rowsOf_p2
   have mz := matHom_eq rowsOf_z0

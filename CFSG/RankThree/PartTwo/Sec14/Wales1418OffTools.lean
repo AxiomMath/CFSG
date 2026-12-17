@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +126,7 @@ theorem mem_lStar_of_inf_le_zpowers {A K : Subgroup G} {e : G} (heA : e ∈ A) (
   obtain ⟨e', he'A, he'1, hK'e'⟩ := mem_thetaComponentFamily_iff.mp hK'
   set θK := inSubgroup (aschbacherSolvableCore 3) K with hθK
   set J := inSubgroup perfectResidual (K ⊓ K') with hJ
-  have hJle : J ≤ K ⊓ K' := Sec6.inSubgroup_perfectResidual_le _
+  have hJle : J ≤ K ⊓ K' := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hJK' : J ≤ Subgroup.centralizer ({e'} : Set G) :=
     (hJle.trans inf_le_right).trans (le_centralizer_of_mem_thetaComponentsAt hK'e')
   have he'C : e' ∈ thetaQuotCentralizer K := by
@@ -161,7 +162,7 @@ theorem mem_lStar_of_inf_le_zpowers {A K : Subgroup G} {e : G} (heA : e ∈ A) (
       rw [Sec13.card_zpowers_of_pow_three (hA3 e heA) he1,
         Sec13.card_zpowers_of_pow_three (hA3 e' he'A) he'1])
   have hcent : Subgroup.centralizer ({e'} : Set G) = Subgroup.centralizer ({e} : Set G) := by
-    rw [Sec13.centralizer_singleton_eq_zpowers, Sec13.centralizer_singleton_eq_zpowers, heq]
+    rw [y10xA_centralizer_singleton_eq, y10xA_centralizer_singleton_eq, heq]
   have hK'e : K' ∈ thetaComponentsAt 3 e := by
     unfold thetaComponentsAt at hK'e' ⊢
     rw [hcent] at hK'e'
@@ -170,20 +171,20 @@ theorem mem_lStar_of_inf_le_zpowers {A K : Subgroup G} {e : G} (heA : e ∈ A) (
     intro hle
     have hKC : K ≤ Subgroup.centralizer ({e} : Set G) := le_centralizer_of_mem_thetaComponentsAt hK
     have hJθK : J ≤ θK :=
-      le_inf hle (hJle.trans inf_le_left) |>.trans (Res611Res7.theta_inf_le_theta hKC)
+      le_inf hle (hJle.trans inf_le_left) |>.trans (Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le hKC)
     have hKθ : K ≤ θK := by
       have hKeq : K = J ⊔ θK := hKK'
       rw [hKeq]
       exact sup_le hJθK le_rfl
     exact Sec15.Proof1423.not_le_thetaQuotCentralizer_self hK
       (hKθ.trans (theta_le_thetaQuotCentralizer K))
-  have hJp : Group.IsPerfect J := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hJp : Group.IsPerfect J := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hKK : K = K' := eq_of_le_inf hK hK'e hJp hJle hJθ
   subst hKK
   show K = inSubgroup perfectResidual (K ⊓ K) ⊔ inSubgroup (aschbacherSolvableCore 3) K
   rw [inf_idem]
   have hKp : Group.IsPerfect K := isPerfect_of_mem_thetaComponentsIn hK
-  rw [show inSubgroup perfectResidual K = K from le_antisymm (Sec6.inSubgroup_perfectResidual_le K)
+  rw [show inSubgroup perfectResidual K = K from le_antisymm (PartOne.FieldFix.inSubgroup_perfectResidual_le_self K)
     (Sec6.le_inSubgroup_perfectResidual_of_isPerfect hKp le_rfl)]
   exact (sup_eq_left.mpr (theta_le K)).symm
 

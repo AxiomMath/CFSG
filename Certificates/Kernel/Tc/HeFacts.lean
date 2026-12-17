@@ -9,6 +9,10 @@ public import CFSG.Certificates.Kernel.HeLoc.TreeSound
 public import CFSG.Certificates.Kernel.B3S3KSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeCore
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.HeT.Out2116
+import CFSG.Shared.Certificates.Kernel.B3S3KSound_2
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.Out2116
 
 public section
 
@@ -43,15 +47,6 @@ theorem arr {k : Nat} (hk : k < 15) :
     heThreeArr (wd k) = unpack 8330 14 (HT k) ∧ lettersOK 2 (wd k) = true :=
   wordEqK_sound CertificateChecks.KernelCo2Chain.He12635.hS kPL2 (wOK_k hk).1
 
-theorem unpackGet {p x : Nat} (hx : x < 8330) :
-    (unpack 8330 14 p)[x]! = pg 14 (mask 14) p x := by
-  rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
-theorem repF_of_rep {p : Nat} {u : Equiv.Perm (Fin 8330)} (h : Rep 8330 (unpack 8330 14 p) u) :
-    RepF 8330 (pg 14 (mask 14) p) u := fun x hx => by
-  rw [← unpackGet hx]
-  exact h ⟨x, hx⟩
-
 section He
 
 
@@ -76,16 +71,14 @@ theorem valid {k : Nat} (hk : k < 15) : validA 8330 (unpack 8330 14 (HT k)) = tr
 theorem pOf {k : Nat} (hk : k < 15) : permOfArr 8330 (unpack 8330 14 (HT k)) = gp k :=
   CFSG.RankThree.Native.permOfArr_eq_of_rep (rep hk)
 
-theorem repF {k : Nat} (hk : k < 15) : RepF 8330 (t k) (gp k) := repF_of_rep (rep hk)
+theorem repF {k : Nat} (hk : k < 15) : RepF 8330 (t k) (gp k) := KernelHeLoc.Five.repF_of_rep (rep hk)
 
 theorem repFi {k : Nat} (hk : k < 15) : RepF 8330 (ti k) (gp k)⁻¹ := by
   have h := (rep_permOfArr (inv hk).2).2
   rw [pOf hk] at h
-  exact repF_of_rep h
+  exact KernelHeLoc.Five.repF_of_rep h
 
 theorem bs_lt : ∀ b ∈ bs, b < 8330 := by decide
-
-theorem keys_lt : ∀ p ∈ heBase, p < 8330 := by decide
 
 theorem faithful : BaseFaithful heP bs := by
   intro h hh hfix
@@ -101,9 +94,6 @@ theorem hF2 : ∀ x ∈ heP, ∀ y ∈ heP, (x ∈ heP ↔ y ∈ heP) →
     rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq]
     exact Fin.ext (h z hz)
   exact (inv_mul_eq_one.1 h1).symm
-
-theorem hmul : ∀ a ∈ heP, ∀ b ∈ heP, (a * b ∈ heP ↔ (a ∈ heP ↔ b ∈ heP)) :=
-  fun _a ha _b hb => iff_of_true (heP.mul_mem ha hb) (iff_of_true ha hb)
 
 theorem q0_iff {gpk : Nat → Equiv.Perm (Fin 8330)} {m : Nat} (h : ∀ k < m, gpk k ∈ heP) :
     ∀ k < m, (gpk k ∈ heP ↔ q0 k = 0) := fun k hk => iff_of_true (h k hk) rfl
@@ -230,15 +220,15 @@ theorem memY : ∀ k < 2, gpy k ∈ heP := fun _ _ => mem
 
 theorem treeQ : TreeOK 2 7560 TQ.P TQ.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeQ i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem treeK : TreeOK 3 1080 TK.P TK.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeK i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem treeY : TreeOK 2 27 TY.P TY.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeY i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem edgeQB_all : ∀ j < 18, edgeQB j = true
   | 0, _ => edgeQB0 | 1, _ => edgeQB1 | 2, _ => edgeQB2 | 3, _ => edgeQB3 | 4, _ => edgeQB4
@@ -269,39 +259,39 @@ theorem kSortQ : ∀ i < 7560, sortAtK kq TQ.SK TQ.SKI 7560 i = true := by
 theorem edgesQ : ∀ i < 7560, ∀ k < 2, EQ i k < 7560 ∧
     treeArr 8330 heTcD.gQ TQ.P TQ.L (EQ i k) =
       compA 8330 heTcD.gQ[k]! (treeArr 8330 heTcD.gQ TQ.P TQ.L i) :=
-  edges_of_edgeAtK treeQ hgQ hgsQ hmul memQ (q0_iff memQ) q0_lt bs_lt hF2 kEdgeQ
+  edges_of_edgeAtK treeQ hgQ hgsQ KernelHeLoc.Seven.hmulP memQ (q0_iff memQ) q0_lt bs_lt hF2 kEdgeQ
 
 theorem edgesK : ∀ i < 1080, ∀ k < 3, EK i k < 1080 ∧
     treeArr 8330 heTcD.gK TK.P TK.L (EK i k) =
       compA 8330 heTcD.gK[k]! (treeArr 8330 heTcD.gK TK.P TK.L i) :=
-  edges_of_edgeAtK treeK hgK hgsK hmul memK (q0_iff memK) q0_lt bs_lt hF2
+  edges_of_edgeAtK treeK hgK hgsK KernelHeLoc.Seven.hmulP memK (q0_iff memK) q0_lt bs_lt hF2
     fun i hi => Orb.allN_iff.1 kEdgeK i hi
 
 theorem edgesY : ∀ i < 27, ∀ k < 2, EY i k < 27 ∧
     treeArr 8330 heSylA TY.P TY.L (EY i k) =
       compA 8330 heSylA[k]! (treeArr 8330 heSylA TY.P TY.L i) :=
-  edges_of_edgeAtK treeY hgY hgsY hmul memY (q0_iff memY) q0_lt bs_lt hF2
+  edges_of_edgeAtK treeY hgY hgsY KernelHeLoc.Seven.hmulP memY (q0_iff memY) q0_lt bs_lt hF2
     fun i hi => Orb.allN_iff.1 kEdgeY i hi
 
 theorem keyQ : ∀ a < 7560, ∀ b < 7560, keyA 8330 heBase (treeArr 8330 heTcD.gQ TQ.P TQ.L a) =
     keyA 8330 heBase (treeArr 8330 heTcD.gQ TQ.P TQ.L b) → a = b := by
   have hk := keys_inj_of_sortAtK (key := kq) kSortQ
   intro a ha b hb e
-  rw [keyA_treeArr treeQ hgQ hgsQ keys_lt ha, keyA_treeArr treeQ hgQ hgsQ keys_lt hb] at e
+  rw [keyA_treeArr treeQ hgQ hgsQ CFSG.Sporadic.HeldB.heBase_lt ha, keyA_treeArr treeQ hgQ hgsQ CFSG.Sporadic.HeldB.heBase_lt hb] at e
   exact hk a ha b hb e
 
 theorem keyK : ∀ a < 1080, ∀ b < 1080, keyA 8330 heBase (treeArr 8330 heTcD.gK TK.P TK.L a) =
     keyA 8330 heBase (treeArr 8330 heTcD.gK TK.P TK.L b) → a = b := by
   have hk := keys_inj_of_sortAtK (key := kk) fun j hj => Orb.allN_iff.1 kSortK j hj
   intro a ha b hb e
-  rw [keyA_treeArr treeK hgK hgsK keys_lt ha, keyA_treeArr treeK hgK hgsK keys_lt hb] at e
+  rw [keyA_treeArr treeK hgK hgsK CFSG.Sporadic.HeldB.heBase_lt ha, keyA_treeArr treeK hgK hgsK CFSG.Sporadic.HeldB.heBase_lt hb] at e
   exact hk a ha b hb e
 
 theorem keyY : ∀ a < 27, ∀ b < 27, keyA 8330 heBase (treeArr 8330 heSylA TY.P TY.L a) =
     keyA 8330 heBase (treeArr 8330 heSylA TY.P TY.L b) → a = b := by
   have hk := keys_inj_of_sortAtK (key := ky) fun j hj => Orb.allN_iff.1 kSortY j hj
   intro a ha b hb e
-  rw [keyA_treeArr treeY hgY hgsY keys_lt ha, keyA_treeArr treeY hgY hgsY keys_lt hb] at e
+  rw [keyA_treeArr treeY hgY hgsY CFSG.Sporadic.HeldB.heBase_lt ha, keyA_treeArr treeY hgY hgsY CFSG.Sporadic.HeldB.heBase_lt hb] at e
   exact hk a ha b hb e
 
 theorem ptsQ : (heTcCQ ()).pts =
@@ -340,7 +330,7 @@ theorem el_tree {ng N : Nat} {gs : Array (Array Nat)} {gpt : Nat → Equiv.Perm 
   unfold ElF
   rw [CFSG.RankThree.Native.permOfArr_eq_of_rep hr]
   exact ⟨CFSG.RankThree.Native.F2.validA_of_rep hr, repF_trV ht hg N i hi.le hi,
-    (trQ_spec ht hmul hm (q0_iff hm) q0_lt N i hi.le hi).1⟩
+    (trQ_spec ht KernelHeLoc.Seven.hmulP hm (q0_iff hm) q0_lt N i hi.le hi).1⟩
 
 theorem elQ : ∀ i < 7560, ElF heP (heTcCQ ()).pts[i]! (tq i) := fun i hi => by
   rw [ptsQ, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
@@ -349,17 +339,6 @@ theorem elQ : ∀ i < 7560, ElF heP (heTcCQ ()).pts[i]! (tq i) := fun i hi => by
 theorem elK : ∀ i < 1080, ElF heP (heTcCK ()).pts[i]! (tk i) := fun i hi => by
   rw [ptsK, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   exact el_tree treeK hgK hgsK memK hi
-
-theorem bind_of {a : Array (Array Nat)} {m n w : Nat} {F : Nat → Nat} {g : Nat}
-    (hs : a.size = m) (hg : g = m) (h : ∀ j < m, arrBind a[j]! n w (F j) = true) :
-    BindA n w a g F := by
-  subst hg
-  exact ⟨hs, fun j hj => arrBind_sound (h j hj)⟩
-
-theorem perm_of {m n w g : Nat} {F : Nat → Nat} (hg : g = m)
-    (h : allN m (fun k => permB n w (F k)) = true) : ∀ k < g, permB n w (F k) = true := by
-  subst hg
-  exact allN_spec h
 
 theorem hkeys7 : keys7.toList = List.range 7 := by decide +kernel
 
@@ -447,7 +426,7 @@ theorem cube_ok : allLt (heTcCY ()).pts.size
   rw [ptsY, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
   have hr := rep_treeArr treeY hgsY k hk
   have hf := repF_trV treeY hgY 27 k hk.le hk
-  have hm := (trQ_spec treeY hmul memY (q0_iff memY) q0_lt 27 k hk.le hk).1
+  have hm := (trQ_spec treeY KernelHeLoc.Seven.hmulP memY (q0_iff memY) q0_lt 27 k hk.le hk).1
   exact eqA_P (rep_powArr hr 3) rep_idA (RepF.powF hf 3) RepF.one (heP.pow_mem hm 3) heP.one_mem
     (Orb.allN_iff.1 cubeY k hk)
 

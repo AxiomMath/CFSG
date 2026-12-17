@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.CommVZ4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,7 +20,7 @@ theorem commV_zpowers_le_fixV_of_involution (hV : ∀ v : V, v ^ 2 = 1) {x : Mul
   have hz : ∀ y ∈ Subgroup.zpowers x, y = 1 ∨ y = x := by
     intro y hy
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact CommVZ4.zpow_eq_one_or_self_of_sq hx n
+    exact zpow_sq_eq hx n
   have key : ∀ w ∈ commV (Subgroup.zpowers x), x w = w := by
     intro w hw
     induction hw using Subgroup.closure_induction with

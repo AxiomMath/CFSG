@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

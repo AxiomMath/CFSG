@@ -13,46 +13,14 @@ public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
 namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.AGLEmbeddingD2 CFSG.RankThree.Native
-
-private theorem sporKRest_sylow_normalizer_le_of_controls {K : Type} [Group K] [Finite K] {p : ℕ}
-    [Fact p.Prime] {E Y : Subgroup K} (hEp : IsPGroup p E) (hE1 : E ≠ ⊥)
-    (S : Sylow p K) (hSY : (S : Subgroup K) ≤ Y) (hctl : SporKRestControls E Y) :
-    ∃ S₁ : Sylow p K, E ≤ S₁ ∧ (S₁ : Subgroup K) ≤ Y ∧
-      Subgroup.normalizer ((S₁ : Subgroup K) : Set K) ≤ Y := by
-  obtain ⟨P, hEP⟩ := hEp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P S
-  obtain ⟨⟨e₀, he₀⟩, he₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hE1
-  replace he₀1 : e₀ ≠ 1 := fun h => he₀1 (Subtype.ext h)
-  have hconj : ∀ x ∈ (P : Subgroup K), g * x * g⁻¹ ∈ Y := by
-    intro x hx
-    have h := Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) (P : Subgroup K) hx
-    rw [← Sylow.coe_subgroup_smul, hg, MulAut.smul_def, MulAut.conj_apply] at h
-    exact hSY h
-  have hgY : g⁻¹ ∈ Y := hctl e₀ he₀ he₀1 g⁻¹ (by simpa using hconj e₀ (hEP he₀))
-  have hPY : (P : Subgroup K) ≤ Y := fun x hx => by
-    have := Y.mul_mem (Y.mul_mem hgY (hconj x hx)) (Y.inv_mem hgY)
-    simpa [mul_assoc] using this
-  refine ⟨P, hEP, hPY, fun n hn => ?_⟩
-  have hn' := (Subgroup.mem_normalizer_iff''.1 hn e₀).1 (hEP he₀)
-  exact hctl e₀ he₀ he₀1 n (hPY hn')
-
-private theorem sporKRest_center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (h : ¬ (Nat.card T).Prime) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with hc | hc
-  · exact hc
-  · exfalso
-    have : IsMulCommutative T := ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center T := hc ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm⟩⟩
-    exact h (Group.is_simple_iff_prime_card.mp inferInstance)
 
 private theorem sporKRest_unmarked_of_simple_index_two
     (hmk : ∀ {L : Type} [Group L], Nat.card (L ⧸ Subgroup.center L) = 126000 →
@@ -91,15 +59,11 @@ private theorem sporKRest_unmarked_of_simple_index_two
     e.trans (((MulEquiv.subgroupCongr hCtop).trans Subgroup.topEquiv).trans φ)
   have : IsSimpleGroup ↥C := e2.isSimpleGroup
   have hZ : Subgroup.center ↥C = ⊥ :=
-    sporKRest_center_eq_bot_of_simple (by rw [Nat.card_congr e2.toEquiv, hU]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [Nat.card_congr e2.toEquiv, hU]; norm_num)
   have hq : Nat.card (↥C ⧸ Subgroup.center ↥C) = 126000 := by
     rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).toEquiv, Nat.card_congr e2.toEquiv, hU]
   exact hmk hq hmark
-
-private theorem sporKRest_hsOR0_le_hs100P :
-    hsOR0 ≤ hs100P :=
-  hsOR0_le_UA.trans (hsOUA_le_UA2.trans hsOUA2_le)
 
 private theorem sporKRest_unmarked_of_hs_overgroup
     (hmk : ∀ {L : Type} [Group L], Nat.card (L ⧸ Subgroup.center L) = 126000 →
@@ -174,7 +138,7 @@ private theorem sporKRest_coverOrUnmarked_hs100P
     rintro rfl
     rw [Subgroup.card_bot] at hcard
     norm_num at hcard
-  obtain ⟨S₁, -, -, hN⟩ := sporKRest_sylow_normalizer_le_of_controls hEp hE1 S hSY hctl
+  obtain ⟨S₁, -, -, hN⟩ := ggSporKRestOverP_sylow_normalizer_le hEp hE1 S hSY hctl
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq ↥hs100P R S₁
   have hNk : ∀ n ∈ Subgroup.normalizer ((R : Subgroup ↥hs100P) : Set ↥hs100P),
       k * n * k⁻¹ ∈ Subgroup.normalizer ((S₁ : Subgroup ↥hs100P) : Set ↥hs100P) := by

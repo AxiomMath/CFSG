@@ -18,7 +18,7 @@ theorem y7c_k7abs (c : Ctx7 G L) (hb : B7Std c) :
     K7Abs (y7cRhoC c hb) (y7cTC c hb) (y7cJC c) (y7cQC c) (y7cPC c) (y7cM6C c) (y7cM7C c) where
   kgroup := y7c_B_kgroup c hb
   M_E := y7c_B_M3_isE c hb
-  t_sq := y7c_B_t_sq c hb
+  t_sq := y7cTC_sq' c hb
   t_ne := y7c_B_t_ne c hb
   J_iso := y7c_B_J_iso c hb
   J_cent := y7c_B_J_cent c hb

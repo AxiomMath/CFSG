@@ -132,7 +132,7 @@ private theorem count_contra {G : Type} [Group G] [Finite G] {X L T : Subgroup G
   have hALQ : A ≤ L ⊔ CFSG.Open.pCoreOf 2 X := hAX.trans hX.ge
   obtain ⟨hVc, hV2, hVQ, hQV⟩ := omegaZOf_facts (CFSG.Open.pCoreOf 2 X)
   have hXV := le_normalizer_omegaZOf X
-  have hVT := hVQ.trans (pCoreOf_le_of_sylow hT)
+  have hVT := hVQ.trans (LocalAnalysis.UniquenessCase.PartTwo.s16c7_pCoreOf_le_of_isSylowOf hT)
   set V := omegaZOf (CFSG.Open.pCoreOf 2 X)
   have hoff := relIndex_le_of_famG hVT hVc hV2 (hTX.trans hXV) hA
   have hoff' : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A ≤

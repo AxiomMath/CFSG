@@ -16,11 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo (IsSLn)
       IsSLn ↥X 2 m ∧ t ∈ Subgroup.normalizer (X : Set G) ∧
         ∃ d ∈ X, orderOf d = r ∧ ∀ x ∈ X, t * x * t⁻¹ = d * x * d⁻¹
 
-private lemma isSLn_of_mulEquiv_A01 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSLn X n a) : IsSLn Y n a := by
-  obtain ⟨K, hKf, hKfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hKf, hKfin, hcard, ⟨e.symm.trans e'⟩⟩
-
 private lemma closure_map_A01 {G G' : Type} [Group G] [Group G'] (φ : G ≃* G')
     {Kstar X₁ X₂ : Subgroup G}
     (hN : ∀ N : Subgroup G, N ≤ Kstar → Kstar ≤ Subgroup.normalizer (N : Set G) →

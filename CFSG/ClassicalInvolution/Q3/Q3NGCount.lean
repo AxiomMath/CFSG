@@ -37,9 +37,9 @@ theorem tag3_ne_of_commuting_triple (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     rintro c rfl φ hr₁ hr₂ hr₃
     exact G2D4.false_of_three_commuting_sl2 (p := 3) (by norm_num) ht hadm (Or.inl rfl) φ hr₁
       hr₂ hr₃ (commutes_locImg_of_commutes c₁₂) (commutes_locImg_of_commutes c₁₃)
-      (commutes_locImg_of_commutes c₂₃) ((card_locImg3 hΩ hex h₁.1).trans card_sl2_gf3.symm)
-      ((card_locImg3 hΩ hex h₂.1).trans card_sl2_gf3.symm)
-      ((card_locImg3 hΩ hex h₃.1).trans card_sl2_gf3.symm)
+      (commutes_locImg_of_commutes c₂₃) ((card_locImg3 hΩ hex h₁.1).trans Q3Z.card_sl2_three.symm)
+      ((card_locImg3 hΩ hex h₂.1).trans Q3Z.card_sl2_three.symm)
+      ((card_locImg3 hΩ hex h₃.1).trans Q3Z.card_sl2_three.symm)
       (card_center_locImg3_dvd_two hΩ hex h₁.1) (card_center_locImg3_dvd_two hΩ hex h₂.1)
   exact key _ hk (D.hom i) h₁.2 h₂.2 h₃.2
 

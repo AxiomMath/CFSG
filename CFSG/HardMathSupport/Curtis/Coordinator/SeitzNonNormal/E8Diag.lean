@@ -11,23 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
 
-theorem ringEquiv_mul_comm_of_finite (K : Type) [Field K] [Finite K] (σ τ : K ≃+* K) :
-    σ * τ = τ * σ := by
-  have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K (ringChar K)⟩
-  let : Algebra (ZMod (ringChar K)) K := ZMod.algebra K (ringChar K)
-  let toAlg : (K ≃+* K) → (K ≃ₐ[ZMod (ringChar K)] K) := fun σ =>
-    AlgEquiv.ofRingEquiv (f := σ) fun x => by
-      have h := RingHom.congr_fun
-        (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod (ringChar K)) K))
-          (algebraMap (ZMod (ringChar K)) K)) x
-      exact h
-  have hmul : ∀ a b : K ≃+* K, toAlg (a * b) = toAlg a * toAlg b :=
-    fun a b => AlgEquiv.ext fun x => rfl
-  let : CommGroup (K ≃ₐ[ZMod (ringChar K)] K) := IsCyclic.commGroup
-  have hc := mul_comm (toAlg σ) (toAlg τ)
-  rw [← hmul σ τ, ← hmul τ σ] at hc
-  exact RingEquiv.ext fun x => congrArg (fun f : K ≃ₐ[ZMod (ringChar K)] K => f x) hc
-
 section E8Normal
 
 theorem exists_E8_normal_form (K : Type) [Field K] [Finite K]

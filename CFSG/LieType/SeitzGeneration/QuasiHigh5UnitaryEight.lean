@@ -49,7 +49,7 @@ theorem seitzHyperGamma_eq_top_unitary_field_three
     have hpow : E.subtype (αE ^ k) = α ^ k := by rw [map_pow]; rfl
     rw [hpow]
     exact hfield k
-  have hB : IsElemAbelian 3 (⊤ : Subgroup ↥E) := isElemAbelian_top_subgroup hE
+  have hB : IsElemAbelian 3 (⊤ : Subgroup ↥E) := LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hE
   have hgen := CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.input23_16Three_holds
     K hK hT ↥E E.subtype hB ⟨Subgroup.zpowers αE, hHcard, hHfield⟩
   have hrk : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥E) :=

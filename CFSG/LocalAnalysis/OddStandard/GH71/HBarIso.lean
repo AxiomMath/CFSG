@@ -28,10 +28,10 @@ theorem cover_centralizer_bar (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S �
     intro x
     obtain ⟨⟨m, hm⟩, rfl⟩ := QuotientGroup.mk'_surjective _ x
     have hOM : H ⊓ Cen z ≤ normalizer (pPrimeCoreOf 2 (Cen z) : Set G) := fun y hy =>
-      le_normalizer_pPrimeCoreOf' _ hy.2
+      Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ hy.2
     obtain ⟨a, ha, c, hc, hac⟩ := (covers_iff hOM).mp hcov m hm
     refine ⟨⟨a, ha⟩, ?_⟩
-    have hcM : c ∈ Cen z := pPrimeCoreOf_le' _ hc
+    have hcM : c ∈ Cen z := L128.pPrimeCoreOf_le _ hc
     have e : (⟨m, hm⟩ : ↥(Cen z)) = ⟨a, ha.2⟩ * ⟨c, hcM⟩ := Subtype.ext hac
     show πM ⟨a, ha.2⟩ = πM ⟨m, hm⟩
     rw [e, map_mul]
@@ -57,10 +57,10 @@ theorem cover_centralizer_bar (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S �
       have hxO : (x : G) ∈ pPrimeCoreOf 2 H ⊓ Cen z := ⟨⟨_, hx', rfl⟩, x.2.2⟩
       have hle : pPrimeCoreOf 2 H ⊓ Cen z ≤ pPrimeCoreOf 2 (Cen z) := by
         refine le_pPrimeCoreOf_of_covers hcov inf_le_right
-          (odd_card_of_le inf_le_left (odd_card_pPrimeCoreOf' H)) ?_
+          (odd_card_of_le inf_le_left (L52Two.odd_card_O H)) ?_
         intro y hy
         exact inf_normalizer_le_normalizer_inf
-          ⟨le_normalizer_pPrimeCoreOf' H hy.1, le_normalizer hy.2⟩
+          ⟨Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H hy.1, le_normalizer hy.2⟩
       obtain ⟨y, hy, hye⟩ := hle hxO
       have : (⟨x, x.2.2⟩ : ↥(Cen z)) = y := Subtype.ext hye.symm
       rw [this]
@@ -80,7 +80,7 @@ theorem cover_centralizer_bar (h : Ctx71 G z S U u) {H : Subgroup G} (hSH : S �
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq hker).trans
         ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange)))
-  exact L121.isDoubleCoverOfAlt_of_mulEquiv e h.cover
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e h.cover
 
 end Ctx71
 

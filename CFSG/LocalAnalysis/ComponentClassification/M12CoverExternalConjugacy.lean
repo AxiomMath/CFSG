@@ -3,29 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalOuter
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLift
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBActionKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.M12Cover
 
 open Subgroup CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.ComponentClassification.OuterAutomorphisms
-
-private theorem eq_one_or_eq_of_mem_zpowers_two {G : Type*} [Group G] {x y : G}
-    (hx : orderOf x = 2) (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hx]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_one]
-
-private theorem mul_self_central_mul {G : Type*} [Group G] {c x : G} (hc : c ∈ center G)
-    (hc2 : c * c = 1) (hx2 : x * x = 1) : c * x * (c * x) = 1 := by
-  calc c * x * (c * x) = c * (x * c) * x := by group
-    _ = c * (c * x) * x := by rw [mem_center_iff.mp hc x]
-    _ = (c * c) * (x * x) := by group
-    _ = 1 := by rw [hc2, hx2, one_mul]
 
 section Action
 
@@ -40,7 +25,7 @@ theorem eq_or_eq_mul_of_fullAction_eq [Group.IsPerfect L] (ht : orderOf t = 2)
     rw [MonoidHom.mem_ker, map_mul, map_inv, hab, mul_inv_cancel]
   rw [CentralCover.ker_fullAction, hCL] at hmem
   have ht' : orderOf (t : H) = 2 := by rw [Subgroup.orderOf_coe, ht]
-  rcases eq_one_or_eq_of_mem_zpowers_two ht' hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht' hmem with h | h
   · exact Or.inl (mul_inv_eq_one.mp h)
   · right
     rw [← h]

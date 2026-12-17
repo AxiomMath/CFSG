@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3OCLE03
 public import CFSG.ClassicalInvolution.Q3.Q3OCLExact
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23Chain
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,15 +21,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Algebra
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_conj_mem {C N : Subgroup G} (h : ∀ c ∈ C, ∀ m ∈ N, c * m * c⁻¹ ∈ N) :
-    C ≤ Subgroup.normalizer (N : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  refine ⟨fun hm => h c hc m hm, fun hm => ?_⟩
-  have := h c⁻¹ (C.inv_mem hc) _ hm
-  simpa [mul_assoc] using this
 
 end Algebra
 
@@ -108,7 +101,7 @@ theorem oddCore_e_centralizes (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
   have hKΩ : K ∈ Ω := hst.mem
   have hK'Ω : K' ∈ Ω := hs.hK'.1
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hs.hz hs.hK'
-  have hodd := odd_orderOf_of_mem_oddCoreOf hx
+  have hodd := PhilipHall.Frame.TwinExact.odd_orderOf_of_mem_oddCoreOf hx
   have hcA : e ∈ Subgroup.closure ({e, u} : Set G) := Subgroup.subset_closure (by simp)
   have huA : u ∈ Subgroup.closure ({e, u} : Set G) := Subgroup.subset_closure (by simp)
   have hxu : x * u = u * x :=
@@ -198,7 +191,7 @@ theorem oddCore_centralizer_u_eq_bot_of_thmE (hE : Q3T7E.ThmEWithSylow3)
   have hMK' : IsClassicalMember3 K' z :=
     (Q3T8.Asc77.isClassicalMember_of_twin hΩ hK'Ω hzK').toQ3 (by norm_num)
   exact oddCore_centralizer_eq_bot_of_twins hΩ.conjInvariant hex hKΩ hK'Ω hs.hz hzK' hs.hne.symm
-    hV (hR.1 haR) (hR'.1 hbR') haa hbb hu hd.hu1 (Q3T7S23.twins_commute_of_exact hs hex) hMK hMK'
+    hV (hR.1 haR) (hR'.1 hbR') haa hbb hu hd.hu1 (Q3T8.Asc77.T7Z.twin_commutes hs hex) hMK hMK'
     hα hGen
 
 theorem layer_u_type_of_thmE (hE : Q3T7E.ThmEWithSylow3)
@@ -239,14 +232,14 @@ theorem oddCoreLayer23Neg3_of_thmE (hE : Q3T7E.ThmEWithSylow3) : Q3T7S23.OddCore
   have hNle : N ≤ Balance.oddCoreIn (Subgroup.centralizer ({e} : Set G)) :=
     Balance.le_oddCoreIn_of_normalizes
       (hNE.trans (Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω e))
-      (le_normalizer_of_conj_mem hNnorm) hNodd
+      (le_normalizer_of_conj hNnorm) hNodd
   have hNY : ∀ n ∈ N, n ∈ Subgroup.centralizer ({u} : Set G) ∧
       ∀ y ∈ Q3T8.Asc77.ExactLayer.exactLayer Ω u, n * y = y * n := by
     intro n hn
     obtain ⟨hxu, hJ, hJ'⟩ := oddCore_e_centralizes hs hd hα.1 hex (hNle hn)
     have hnu : n ∈ Subgroup.centralizer ({u} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hxu
-    have hodd : Odd (orderOf n) := odd_orderOf_of_mem_oddCoreOf hn
+    have hodd : Odd (orderOf n) := PhilipHall.Frame.TwinExact.odd_orderOf_of_mem_oddCoreOf hn
     refine ⟨hnu, ?_⟩
     rcases hYt with h5 | h6
     · exact oddCentralizes_layer_sp hs hd hex hOY h5 hnu hodd hJ hJ'
@@ -271,7 +264,7 @@ theorem oddCoreLayer23Neg3_of_thmE (hE : Q3T7E.ThmEWithSylow3) : Q3T7S23.OddCore
     exact h1
   have hNu : N ≤ Balance.oddCoreIn (Subgroup.centralizer ({u} : Set G)) :=
     Balance.le_oddCoreIn_of_normalizes (fun n hn => (hNY n hn).1)
-      (le_normalizer_of_conj_mem hNnormU) hNodd
+      (le_normalizer_of_conj hNnormU) hNodd
   have h0 : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set G)) = ⊥ := by
     show (classicalInvolutionOddCore ↥(Subgroup.centralizer ({u} : Set G))).map
       (Subgroup.centralizer ({u} : Set G)).subtype = ⊥

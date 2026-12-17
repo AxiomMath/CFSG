@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceSix
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,33 +16,9 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-theorem ggIsSubnormal_le {H K : Subgroup G} (h : IsSubnormal H K) : H ≤ K :=
-  h.le
-
-theorem ggIsSubnormal_trans {A B C : Subgroup G} (h₁ : IsSubnormal A B)
-    (h₂ : IsSubnormal B C) : IsSubnormal A C :=
-  h₁.trans h₂
-
 theorem ggIsSubnormal_of_normal {A B : Subgroup G} (hle : A ≤ B)
     (hN : (A.subgroupOf B).Normal) : IsSubnormal A B :=
   IsSubnormal.step hle hN (IsSubnormal.refl B)
-
-theorem ggIsSubnormal_inf {A X : Subgroup G} (h : IsSubnormal A X) (Y : Subgroup G) :
-    IsSubnormal (A ⊓ Y) (X ⊓ Y) :=
-  h.inf Y
-
-theorem ggIsSubnormal_of_le_of_le {A X Y : Subgroup G} (h : IsSubnormal A X) (hAY : A ≤ Y)
-    (hYX : Y ≤ X) : IsSubnormal A Y := by
-  have h' := ggIsSubnormal_inf h Y
-  rwa [inf_eq_left.mpr hAY, inf_eq_right.mpr hYX] at h'
-
-theorem ggMem_normalizer_of_normal {H M : Subgroup G} (hle : H ≤ M)
-    (hN : (H.subgroupOf M).Normal) {m : G} (hm : m ∈ M) :
-    m ∈ Subgroup.normalizer (H : Set G) := by
-  have hN' := (Subgroup.normal_subgroupOf_iff hle).mp hN
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => hN' h m hh hm, fun hh => ?_⟩
-  have h' := hN' _ m⁻¹ hh (M.inv_mem hm)
-  simpa [mul_assoc] using h'
 
 theorem ggIsSubnormal_sup_zpowers {A X : Subgroup G} (h : IsSubnormal A X) {z : G}
     (hz : z ∈ Subgroup.centralizer (X : Set G)) :
@@ -50,13 +28,13 @@ theorem ggIsSubnormal_sup_zpowers {A X : Subgroup G} (h : IsSubnormal A X) {z : 
   | @step H M K hle hN hMK ih =>
     refine IsSubnormal.step (sup_le_sup_left hle _) ?_ (ih hz)
     have hzM : ∀ m ∈ M, m * z = z * m := fun m hm =>
-      (Subgroup.mem_centralizer_iff.mp hz m (ggIsSubnormal_le hMK hm))
+      (Subgroup.mem_centralizer_iff.mp hz m (IsSubnormal.le hMK hm))
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (sup_le_sup_left hle _)]
     refine sup_le ?_ fun m hm => ?_
     · rw [Subgroup.zpowers_le]
       exact Subgroup.le_normalizer (le_sup_left (a := Subgroup.zpowers z) (Subgroup.mem_zpowers z))
-    · apply mem_normalizer_of_map_conj_eq
-      have hmH := ggMem_normalizer_of_normal hle hN hm
+    · apply mem_normalizer_of_map_conj_eq'
+      have hmH := mem_normalizer_of_normal_subgroupOf hle hN hm
       have hHm : H.map (MulAut.conj m).toMonoidHom = H := by
         refine le_antisymm ?_ fun h hh => ?_
         · rintro _ ⟨h, hh, rfl⟩
@@ -85,11 +63,6 @@ theorem GGControlsStrongFusion.inf_in {H E N : Subgroup G} (h : GGControlsStrong
   apply hne
   rw [eq_bot_iff] at hbot ⊢
   exact le_trans (inf_le_inf_left _ inf_le_left) hbot
-
-theorem GGControlsStrongFusion.mono_stepTwo {H E R : Subgroup G} (h : GGControlsStrongFusion H E)
-    (hRE : R ≤ E) : GGControlsStrongFusion H R :=
-  ggControlsStrongFusion_iff.mpr ⟨hRE.trans h.1, fun _ hr hr1 _ hg =>
-    h.mem_of_conj_mem (hRE hr) hr1 hg⟩
 
 theorem GGControlsStrongFusion.of_map_conj_le {H E R : Subgroup G}
     (h : GGControlsStrongFusion H E) {n : G} (hn : n ∈ H)
@@ -152,7 +125,7 @@ theorem isComponentOf_inf (h : GGStepTwoPair p B Bs x L D J b L₁) :
   have hle' : ggG0 p B x L D J ⊓ Subgroup.centralizer {b} ≤
       ggM p B x L D J ⊓ Subgroup.centralizer {b} :=
     inf_le_inf_right _ Subgroup.le_normalizer
-  exact ⟨hle.trans hle', ggIsSubnormal_trans hsn
+  exact ⟨hle.trans hle', IsSubnormal.trans hsn
     (ggIsSubnormal_of_normal hle' (ggStepTwo_inf_normal _ b)), hq⟩
 
 theorem le_ggM (h : GGStepTwoPair p B Bs x L D J b L₁) : L₁ ≤ ggM p B x L D J :=

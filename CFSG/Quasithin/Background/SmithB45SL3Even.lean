@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F9Tilde
 public import CFSG.Quasithin.Background.D2Misc
 public import CFSG.Quasithin.Background.SmithB42L2Alt5
 public import CFSG.Quasithin.Background.SmithB42SL3Nat
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -129,7 +130,7 @@ theorem rk_rkIdx_of_binary (θ : V ≃* Multiplicative W) (A : Subgroup (MulAut 
       2 ^ Module.finrank (ZMod 2) (fixOf (A.map (binPsi θ).toMonoidHom)) := by
     rw [← B42SL3.card_fix_map θ A, card_fix_eq]
   have hV : Nat.card V = 2 ^ Module.finrank (ZMod 2) W := by
-    rw [natCard_eq θ, CFSG.QuasithinUnique.Setup.X7.natCard_eq_two_pow_finrank]
+    rw [natCard_eq θ, SL3Rep.natCard_eq_two_pow]
   refine ⟨by unfold rk; rw [hcardA, Nat.padicValNat_def, Nat.multiplicity_prime_pow], ?_⟩
   have h := rk_add_rkIdx (fixV A)
   have hrkF : rk ↥(fixV A) = Module.finrank (ZMod 2) (fixOf (A.map (binPsi θ).toMonoidHom)) := by
@@ -163,9 +164,9 @@ theorem asB45L3Even_holds :
   have hchar : CharP F 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hFcard
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := exists_binModel_of_binary hV'
-  have hirrV := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirrV := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -335,7 +336,7 @@ theorem asB45L3Even_holds :
       intro B hB hB2
       have hBquad : IsQuadratic B := (isQuadratic_iff_commSeries_two B).2 hB2
       obtain ⟨hBel, hBne, hBn⟩ := htrW hB
-      have hquadW := B42SL3.quad_map θ hBquad
+      have hquadW := B42L2.quad_map θ hBquad
       obtain ⟨mB, hmB⟩ := IsPGroup.iff_card.mp (isPGroup_two (B.map (binPsi θ).toMonoidHom))
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp
         ((isPGroup_two (B.map (binPsi θ).toMonoidHom)).to_subgroup (innerPart ρ hker _ hBn))
@@ -382,7 +383,7 @@ theorem asB45L3Even_holds :
         have hW9 : Module.finrank (ZMod 2) W = 9 * m := by
           have h1 := H.L3Nine.card_HMod hm hK
           rw [← Nat.card_congr eV.toEquiv, natCard_eq θ,
-            CFSG.QuasithinUnique.Setup.X7.natCard_eq_two_pow_finrank] at h1
+            SL3Rep.natCard_eq_two_pow] at h1
           exact (Nat.pow_right_injective le_rfl h1)
         omega
       ·

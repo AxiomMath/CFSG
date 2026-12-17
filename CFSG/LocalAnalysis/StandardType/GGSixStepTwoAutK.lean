@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoKGroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,9 +19,6 @@ variable {A B : Type*} [Group A] [Group B] {p : ℕ}
 
 theorem ggIsElemAbelian_map {E : Subgroup A} (hE : IsElemAbelian p E) (f : A →* B) :
     IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
-theorem ggIsElemAbelian_subgroupOf {E : Subgroup A} (hE : IsElemAbelian p E) (W : Subgroup A) :
-    IsElemAbelian p (E.subgroupOf W) := CFSG.Open.IsElemAbelian.subgroupOf hE W
 
 end Elem
 
@@ -57,7 +55,7 @@ theorem ggAutK_hypOne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M E₀ K : Subgr
     rw [hmap, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : E₀ ≤ E₀ ⊔ K)).toEquiv,
       hE₀card]
-  refine ⟨hp, hp2, ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hE₀el _) π, hcard,
+  refine ⟨hp, hp2, ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hE₀el _) π, hcard,
     ggControlsStrongFusion_iff.mpr ⟨Subgroup.map_mono fun w hw =>
       Subgroup.mem_subgroupOf.mpr
         ((le_sup_left : E₀ ≤ E₀ ⊔ (K ⊓ M)) (Subgroup.mem_subgroupOf.mp hw)), ?_⟩⟩
@@ -146,7 +144,7 @@ theorem ggStepTwoAutKInput_of_rest (h313 : GGLemmaThreeThirteenInput)
     rw [Subgroup.card_map_of_injective (MulAut.conj m⁻¹).injective, hDcard]
   have hnorm : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     h313 G p hp hp2 (Subgroup.centralizer {b}) (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
-      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   refine ⟨m, hm, hEC, W', inferInstance, inferInstance, π, hπ, fun w hw =>
     Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp (hker hw))).1,

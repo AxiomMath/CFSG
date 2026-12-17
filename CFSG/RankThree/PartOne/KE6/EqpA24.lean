@@ -58,7 +58,7 @@ theorem eqpV_image :
 
 theorem e6Delta_eq_foldr (m : Fin 15) (x : Fin Tag.E6.rank → ℤ) :
     e6Delta (e6QpSupport m) x = -((e6QpWord m).foldr (reflect Tag.E6) (permLattice e6Rho x)) := by
-  rw [e6Delta, e6Longest_qp, wordProd_smul]
+  rw [e6Delta, e6Longest_qp, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem eqpV_delta_chain {m : Fin 15} (hm : m = 12 ∨ m = 13) (i j : Fin 3) (hij : i ≠ j) :
     eqpV • e6Delta (e6QpSupport m) (eqpV⁻¹ • chainRoot chain13 i j) =
@@ -81,7 +81,7 @@ theorem eqpV_delta_chain {m : Fin 15} (hm : m = 12 ∨ m = 13) (i j : Fin 3) (hi
   have hw13 : e6QpWord 13 = e6Word [0, 1, 3, 1, 5] := by decide
   rw [e6Delta_eq_foldr, hinv]
   simp only [eqpV, wordProd_e6Word_smul]
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rcases hm with rfl | rfl
   · rw [hw12]
     exact key12 i j hij
@@ -112,7 +112,7 @@ theorem e6P24_finite_isQuasisimple {K : Type} [Field K] [Finite K] [Algebra K Ω
     obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq y (pow_pos (show 0 < 2 by norm_num) f)
     exact ⟨z, by rw [hFr, hz]⟩
   set n := canonicalRep (coxeterSystem Tag.E6) Ω eqpV with hn
-  have hm := CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul (τ := Tag.E6) (K := Ω)
+  have hm := StandardType.KG87B.canonicalRep_mul_two (τ := Tag.E6) (K := Ω)
   have hrep : canonicalRep (coxeterSystem Tag.E6) Ω eqpV⁻¹ = n⁻¹ := by
     refine eq_inv_of_mul_eq_one_right ?_
     rw [← hm, mul_inv_cancel, canonicalRep_one]
@@ -143,7 +143,7 @@ theorem e6P24_finite_isQuasisimple {K : Type} [Field K] [Finite K] [Algebra K Ω
         pinnedX Tag.E6 Ω (eqpV • e6Delta J (eqpV⁻¹ • chainRoot chain13 i j)) (c ^ 2 ^ f) := by
       rw [h1, e6Psi_pinnedX J f hβ']
       exact E6EvenFixedRootDatum.canonicalRep_conj_pinnedX eqpV
-        (isRoot_e6Delta J hβ') _
+        (Lattice.isRoot_e6Delta J hβ') _
     change n * e6Psi Ω J f (n⁻¹ * pinnedX Tag.E6 Ω (chainRoot chain13 i j) c * n⁻¹⁻¹) * n⁻¹ = _
     rw [inv_inv, h2, one_mul, hFr]
     congr 2
@@ -163,7 +163,7 @@ theorem e6P24_finite_isQuasisimple {K : Type} [Field K] [Finite K] [Algebra K Ω
       rw [hn]
       group) hQ hmaps Φ hΦ₀
   exact ⟨Finite.of_equiv _ e.symm.toEquiv,
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm (hq h2f).1⟩
+    LocalCores.isQuasisimple_of_mulEquiv e.symm (hq h2f).1⟩
 
 end Main
 

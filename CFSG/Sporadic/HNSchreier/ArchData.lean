@@ -19,13 +19,13 @@ theorem arch_parts : archBytes.size = 12 + 8 * 1140000 ∧
     le32 archBytes 8 = 1140000 ∧
     ∀ i < 1140000, le32 archBytes (12 + 8 * i) < 1140000 ∧
       le32 archBytes (12 + 8 * i + 4) < 1140000 := by
-  have h := arch_data_cert
+  have h := CertificateChecks.Batch2095.arch_data_cert_0
   unfold archDataChecks at h
   rw [← archBytes_eq] at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_⟩
-  have := (allIn_eq_true.1 h4) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq] at this
   exact this
 

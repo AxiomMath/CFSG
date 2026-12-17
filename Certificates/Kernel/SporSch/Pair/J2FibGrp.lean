@@ -2,6 +2,10 @@ module
 
 public import Certificates.Kernel.SporSch.Pair.J2Fib
 public import Certificates.Kernel.SporSch.Pair.J2FibData
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.RawSlSound
 
 public section
 
@@ -150,18 +154,6 @@ theorem rq1_rep : RepW 315 (RQ1.map (unpack 315 9)) (spW ZM) := by
   rw [zm_eq] at h
   exact repW_ofK (zm_eq ▸ rangeS ZM (by decide)) canonQ1 agQ1 h
 
-theorem bIf_t {c t e : Bool} (hc : c = true)
-    (h : Bool.rec (motive := fun _ => Bool) e t c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bIf_f {c t e : Bool} (hc : c = false)
-    (h : Bool.rec (motive := fun _ => Bool) e t c = true) : e = true := by
-  subst hc
-  exact h
-
-theorem blt_t {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
 theorem forest_at {a : Nat} (ha : a < 315) : pg 9 (mask 9) OJP a < 33 ∧
     (pg 9 (mask 9) DEP a = 0 → pg 9 (mask 9) RTP (pg 9 (mask 9) OJP a) = a) ∧
     (pg 9 (mask 9) DEP a ≠ 0 → pg 9 (mask 9) PAR a < 315 ∧
@@ -170,15 +162,15 @@ theorem forest_at {a : Nat} (ha : a < 315) : pg 9 (mask 9) OJP a < 33 ∧
       pg 9 (mask 9) GIP a < 4 ∧
       evRK 9 [HL.getD (pg 9 (mask 9) GIP a) 0] (pg 9 (mask 9) PAR a) = a) := by
   have h := allN_spec forest a ha
-  simp only [Cnt3P.bAnd_and, Bool.and_eq_true] at h
-  refine ⟨blt_t h.1, fun hd => ?_, fun hd => ?_⟩
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
+  refine ⟨CFSG.lt_of_blt h.1, fun hd => ?_, fun hd => ?_⟩
   · have hb : Nat.beq (pg 9 (mask 9) DEP a) 0 = true := by rw [hd]; rfl
-    exact Nat.eq_of_beq_eq_true (bIf_t hb h.2)
-  · have hb : Nat.beq (pg 9 (mask 9) DEP a) 0 = false := Cnt3P.beq_false_iff.2 hd
-    have h2 := bIf_f hb h.2
+    exact Nat.eq_of_beq_eq_true (Raw.bIf_of_true hb h.2)
+  · have hb : Nat.beq (pg 9 (mask 9) DEP a) 0 = false := CFSG.nbeq_false.2 hd
+    have h2 := CFSG.bif_f hb h.2
     simp only [Bool.and_eq_true] at h2
     obtain ⟨p1, p2, p3, p4, p5⟩ := h2
-    exact ⟨blt_t p1, Nat.eq_of_beq_eq_true p2, Nat.eq_of_beq_eq_true p3, blt_t p4,
+    exact ⟨CFSG.lt_of_blt p1, Nat.eq_of_beq_eq_true p2, Nat.eq_of_beq_eq_true p3, CFSG.lt_of_blt p4,
       Nat.eq_of_beq_eq_true p5⟩
 
 theorem hs_edge {a i p : Nat} (ha : a < 315) (hi : i < 4) (hp : p < 315)
@@ -199,7 +191,7 @@ theorem img_surj {r : Nat} (hr : r < 315) : ∃ k < 315, img k = r := by
   rpos 9 (mask 9) (Nat.mul 315 9) (PJ2.LR 0) (pg 9 (mask 9) RTP j)
 
 theorem KJ_spec {j : Nat} (hj : j < 33) : KJ j < 315 ∧ img (KJ j) = pg 9 (mask 9) RTP j := by
-  obtain ⟨k, hk, e⟩ := img_surj (blt_t (allN_spec rtlt j hj))
+  obtain ⟨k, hk, e⟩ := img_surj (CFSG.lt_of_blt (allN_spec rtlt j hj))
   have e' : KJ j = k := by
     rw [KJ, ← e, img_eq k hk]
     exact Nat.eq_of_beq_eq_true (allN_spec img0 k hk)

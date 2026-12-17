@@ -2,19 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CReflSteps
 import CFSG.RankThree.PartOne.S12.Sec138LocLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem hdRo7CNormRAux_two_eq_neg_one : (2 : ZMod 3) = -1 := by decide
-
-private theorem hdRo7CNormRAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private theorem hdRo7CNormRAux_zmod3_ne_zero_cases :
-    ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by decide
 
 private noncomputable def hdRo7CNormRAux_T {p : ℕ} [Fact p.Prime] {n : ℕ} {V : Type}
     [AddCommGroup V] [Module (ZMod p) V]
@@ -149,7 +144,7 @@ private theorem hdRo7CNormRAux_coord_ne
         add_smul, smul_neg]
       abel
     rw [h1]
-    have h2 := hdRo7CNormRAux_two_eq_neg_one
+    have h2 := pkF_two
     have h3 : (2 : ZMod 3) * b.coord 0 v = -(b.coord 0 v) := by rw [h2, neg_one_mul]
     rw [h3, neg_smul, sub_neg_eq_add]
   have ht_transv : C2Transv 3 t := by
@@ -191,7 +186,7 @@ theorem c2_reflNorm_holds : C2ReflNormLeaf := by
     exact hrefl.2
   have : Module.Finite (ZMod 3) V := Module.Finite.of_basis b
   obtain ⟨u, φ, hd⟩ := CFSG.RankThree.PartOne.Sec138Loc.exists_reflData_field
-    (K := ZMod 3) hdRo7CNormRAux_two_ne_zero r hrefl.1 hrankNop
+    (K := ZMod 3) two_ne_zero_z3 r hrefl.1 hrankNop
   have hu : u ≠ 0 := hd.ne
   have hform : ∀ v, r v = v - φ v • u := hd.apply
   have hφu : φ u = 2 := hd.pair
@@ -199,7 +194,7 @@ theorem c2_reflNorm_holds : C2ReflNormLeaf := by
     intro h
     exact hr0 (by rw [hform (b 0), h, zero_smul, sub_zero])
   have hφ0_cases : φ (b 0) = 1 ∨ φ (b 0) = -1 :=
-    hdRo7CNormRAux_zmod3_ne_zero_cases _ hφ0_ne
+    omm_sign_eq _ hφ0_ne
   rcases hφ0_cases with h1 | hneg
   · have hc := hdRo7CNormRAux_coord_ne (p := 3) (hp := rfl) (n := n) b A hP hNoT r hr u φ
       hform hφu h1 hu

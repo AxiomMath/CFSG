@@ -69,8 +69,8 @@ theorem mem_closure_t_u {g : G} (hg : g ∈ closure {D.t, D.u}) :
     ← Subgroup.zpowers_eq_closure, ← SetLike.mem_coe,
     coe_mul_of_left_le_normalizer_right _ _ hle, Set.mem_mul] at hg
   obtain ⟨a, ha, b, hb, rfl⟩ := hg
-  rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp ha with rfl | rfl <;>
-    rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_u).mp hb with rfl | rfl
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp ha with rfl | rfl <;>
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_u).mp hb with rfl | rfl
   · exact Or.inl (one_mul 1)
   · exact Or.inr (Or.inr (Or.inl (one_mul _)))
   · exact Or.inr (Or.inl (mul_one _))
@@ -101,8 +101,8 @@ private theorem prod_mem_of_commute_u {x y : SL5}
   have h' : D.i1 y * D.i2 x = D.i1 x * D.i2 y := by
     rw [← D.u_conj_prod, mul_assoc, h, inv_mul_cancel_left]
   rcases D.swap_prod_eq h' with h1 | h1 <;> rw [h1]
-  · exact mem_sup_right ⟨x, rfl⟩
-  · exact mul_mem (mem_sup_left (subset_closure (Set.mem_insert _ _))) (mem_sup_right ⟨x, rfl⟩)
+  · exact Subgroup.mem_sup_right ⟨x, rfl⟩
+  · exact mul_mem (Subgroup.mem_sup_left (subset_closure (Set.mem_insert _ _))) (Subgroup.mem_sup_right ⟨x, rfl⟩)
 
 theorem centralizer_t_inf_centralizer_u [Finite G] :
     centralizer {D.t} ⊓ centralizer {D.u} = closure {D.t, D.u} ⊔ D.A := by
@@ -115,7 +115,7 @@ theorem centralizer_t_inf_centralizer_u [Finite G] :
     · have h : D.i1 x * D.i2 y * D.u = D.u * (D.i1 x * D.i2 y) :=
         mul_right_cancel (b := D.u) (by simpa only [mul_assoc] using hgu.eq)
       exact mul_mem (D.prod_mem_of_commute_u h)
-        (mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl)))
+        (Subgroup.mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl)))
   · refine sup_le ((closure_le _).mpr ?_) ?_
     · rintro g (rfl | rfl)
       · exact mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr rfl,

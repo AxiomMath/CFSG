@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoFrameH0Defs
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

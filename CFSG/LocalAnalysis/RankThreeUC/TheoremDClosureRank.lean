@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -11,45 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 open CFSG.Open Subgroup CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem isCyclic_sylow_three_of_pRank_le_one {N : Subgroup G}
-    (hrank : CFSG.Open.pRank 3 N ≤ 1) (S₁ : Sylow 3 N) : IsCyclic (S₁ : Subgroup N) := by
-  by_contra hnc
-  have : Fact (IsPGroup 3 (S₁ : Subgroup N)) := ⟨S₁.isPGroup⟩
-  obtain ⟨T, -, hTcard, hTel⟩ :=
-    CFSG.lemma_4_5_a (R := (S₁ : Subgroup N)) (p := 3) (by norm_num) hnc
-  let f : (S₁ : Subgroup N) →* G := N.subtype.comp (S₁ : Subgroup N).subtype
-  have hf : Function.Injective f := N.subtype_injective.comp (S₁ : Subgroup N).subtype_injective
-  have hEl : CFSG.IsElementaryAbelian 3 (T.map f) := hTel.map f
-  have hEN : T.map f ≤ N := by
-    rintro _ ⟨t, -, rfl⟩
-    exact (t : N).2
-  have hcard : Nat.card (T.map f) = 3 ^ 2 := by
-    rw [Subgroup.card_map_of_injective hf, hTcard]
-  have hElem : CFSG.Open.IsElemAbelian 3 (T.map f) :=
-    ⟨hEl.toIsMulCommutative, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx⟩
-  have := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) hEN hElem hcard
-  omega
-
-private theorem pow_three_eq_one_of_mem_closure_pair {Ω : Type*} [Group Ω] {c₁ c₂ : Ω}
-    (h12 : c₁ * c₂ = c₂ * c₁) (h1 : c₁ ^ 3 = 1) (h2 : c₂ ^ 3 = 1) {x : Ω}
-    (hx : x ∈ Subgroup.closure {c₁, c₂}) : x ^ 3 = 1 := by
-  have hpair : ({c₁, c₂} : Set Ω).Pairwise Commute := by
-    intro x hx y hy hxy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact absurd rfl hxy
-    · exact h12
-    · exact h12.symm
-    · exact absurd rfl hxy
-  have : IsMulCommutative (Subgroup.closure {c₁, c₂}) := Subgroup.isMulCommutative_closure hpair
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => rcases hy with rfl | rfl <;> assumption
-  | one => simp
-  | mul y z hy hz ihy ihz =>
-    have hyz : Commute y z :=
-      congrArg Subtype.val (mul_comm' (⟨y, hy⟩ : Subgroup.closure {c₁, c₂}) ⟨z, hz⟩)
-    rw [hyz.mul_pow, ihy, ihz, one_mul]
-  | inv y hy ihy => rw [inv_pow, ihy, inv_one]
 
 private theorem false_of_four_cubes {B : Type*} [Group B] [Finite B] [IsCyclic B]
     {a b c d : B} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hc : c ^ 3 = 1) (hd : d ^ 3 = 1)
@@ -77,7 +40,7 @@ theorem two_le_pRank_of_range_eq_closure {H : Subgroup G} {Ω : Type*} [Group Ω
   have hrank : CFSG.Open.pRank 3 H ≤ 1 := by omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcube : ∀ x ∈ f.range, x ^ 3 = 1 := fun x hx =>
-    pow_three_eq_one_of_mem_closure_pair h12 h1 h2 (hc ▸ hx)
+    pow_three_of_mem_closure_pair h12 h1 h2 (hc ▸ hx)
   have hsurj : Function.Surjective f.rangeRestrict := f.rangeRestrict_surjective
   have : Finite f.range := Finite.of_surjective _ hsurj
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 3 H))

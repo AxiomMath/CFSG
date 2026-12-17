@@ -33,13 +33,13 @@ theorem conjSubgroup_Pc_eq_of_conjSubgroup_eq (h : Hyp M V) {a b : G}
         congr 1
         group
     _ = conjSubgroup b (Pc M V) := by
-        rw [conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc hb)]
+        rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc hb)]
 
 theorem hOf_eq_of_conjSubgroup_eq_conj (h : Hyp M V) {g g' p : G} (hp : p ∈ Pc M V)
     (he : conjSubgroup g V = conjSubgroup p (conjSubgroup g' V)) :
     hOf M V g = hOf M V g' := by
   have hPp : conjSubgroup p (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc (h.Pc_le_M hp))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc (h.Pc_le_M hp))
   have he' : conjSubgroup g V = conjSubgroup (p * g') V := by
     rw [he, CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
   have hP : conjSubgroup g (Pc M V) = conjSubgroup p (conjSubgroup g' (Pc M V)) := by
@@ -48,10 +48,10 @@ theorem hOf_eq_of_conjSubgroup_eq_conj (h : Hyp M V) {g g' p : G} (hp : p ∈ Pc
   calc hOf M V g = Pc M V ⊔ conjSubgroup p (conjSubgroup g' (Pc M V)) := by
         rw [hOf, hP]
     _ = conjSubgroup p (Pc M V ⊔ conjSubgroup g' (Pc M V)) := by
-        rw [CGT.Timmesfeld75.conjSubgroup_sup, hPp]
+        rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hPp]
     _ = hOf M V g' := by
         have hp' : p ∈ hOf M V g' := Subgroup.mem_sup_left hp
-        rw [conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hp')]
+        rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hp')]
 
 end Hyp
 
@@ -83,7 +83,7 @@ theorem map_imgK_conj_sylow (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     rw [haeq, show g * (g⁻¹ * a * g) * g⁻¹ * (g * (g⁻¹ * a * g) * g⁻¹) =
       g * ((g⁻¹ * a * g) * (g⁻¹ * a * g)) * g⁻¹ by group, h]
     group
-  · rw [card_conjSubgroup, hAcard]
+  · rw [Stroth80.natCard_conjSubgroup, hAcard]
 
 theorem imgK_conj_eq_iff (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {x x' : G}
     (hx : x ∈ H) (hx' : x' ∈ H) :
@@ -154,7 +154,7 @@ theorem isHMember_sup_conj (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {y : G
     have hBL : B ≤ L := inf_le_right
     have hLNB : L ≤ Subgroup.normalizer (B : Set G) := by
       intro l hl
-      exact mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H (hLH hl))
+      exact ABGLocalTools.mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H (hLH hl))
         (Subgroup.le_normalizer hl)
     have hB2 : IsPGroup 2 B := (hS.isElemAbelian h).isPGroup.to_le inf_le_left
     have hBle : B ≤ inSubgroup (pCore 2) L := Tim78.le_inSubgroup_pCore hBL hLNB hB2
@@ -174,7 +174,7 @@ theorem isHMember_sup_conj (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {y : G
       have hxH : (x : G) ∈ H := hLH (Subgroup.mem_sup_right hxPy)
       have hxM : (x : G) ∈ M := hLM (Subgroup.mem_sup_right hxPy)
       have hconjP : conjSubgroup (x : G) (Pc M V) = Pc M V :=
-        conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hxM)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hxM)
       rw [← imgK_conjSubgroup hxH hS.Pc_le, hconjP]
     exact hS.imgK_conj_ne h hy hyV
       (h.weaklyClosed_imgK hS.Pc_le hy hnorm)
@@ -280,7 +280,7 @@ private theorem hBarConjAut_fixes_sylow {M V H : Subgroup G} {A : Subgroup G} {x
           (hBarConjAut ψ hNH hNK a ha).toMonoidHom
         = (((imgK V H (conjSubgroup x₁ (Pc M V))).map (hBarConj
             (hNH a ha) (hNK a ha)).toMonoidHom).map ψ.toMonoidHom) := by
-          rw [hbar, CFSG.map_mulAut_congr]
+          rw [hbar, burnsideF411a_map_map_congr]
       _ = (imgK V H (conjSubgroup a (conjSubgroup x₁ (Pc M V)))).map ψ.toMonoidHom := by
           rw [hBarConj_map_imgK (hNH a ha) (hNK a ha)
             (conjSubgroup_le_of_le_of_mem hPc hx₁)]
@@ -293,7 +293,7 @@ private theorem hBarConjAut_fixes_sylow {M V H : Subgroup G} {A : Subgroup G} {x
           (hBarConjAut ψ hNH hNK a ha).toMonoidHom
         = (((imgK V H (conjSubgroup x₂ (Pc M V))).map (hBarConj
             (hNH a ha) (hNK a ha)).toMonoidHom).map ψ.toMonoidHom) := by
-          rw [hbar, CFSG.map_mulAut_congr]
+          rw [hbar, burnsideF411a_map_map_congr]
       _ = (imgK V H (conjSubgroup a (conjSubgroup x₂ (Pc M V)))).map ψ.toMonoidHom := by
           rw [hBarConj_map_imgK (hNH a ha) (hNK a ha)
             (conjSubgroup_le_of_le_of_mem hPc hx₂)]
@@ -514,7 +514,7 @@ private theorem mem_normalizer_conj_Pc_of_centralizer (h : RootHyp M V) {c u : G
     (huCc : u ∈ Subgroup.centralizer (conjSubgroup c V : Set G)) :
     u ∈ Subgroup.normalizer (conjSubgroup c (Pc M V) : Set G) := by
   have huVc : conjSubgroup u (conjSubgroup c V) = conjSubgroup c V :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ huCc)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ huCc)
   have hcuc : conjSubgroup (c⁻¹ * u * c) V = V := by
     calc conjSubgroup (c⁻¹ * u * c) V
         = conjSubgroup c⁻¹ (conjSubgroup u (conjSubgroup c V)) := by
@@ -529,8 +529,8 @@ private theorem mem_normalizer_conj_Pc_of_centralizer (h : RootHyp M V) {c u : G
     rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
       show u * c = c * (c⁻¹ * u * c) by group,
       ← CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
-      conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcucM)]
-  exact conjSubgroup_eq_self_iff.mp hPu
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcucM)]
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hPu
 
 private theorem commutator_mem_kOf_of_mem_sigmaSet (h : RootHyp M V) {c : G}
     (hSc : Sec45Shape M V (hOf M V c) c) {y : G} (hyH : y ∈ hOf M V c)
@@ -800,7 +800,7 @@ theorem fixedSub_repSec_Pc (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     have hh₀ : conjSubgroup h₀ V = V := hVy.trans hc
     have hh₀M : h₀ ∈ M := h.toHyp.normalizer_eq ▸ mem_normalizer_iff_conjSubgroup_eq.mpr hh₀
     have hP : conjSubgroup h₀ (Pc M V) = Pc M V :=
-      conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hh₀M)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hh₀M)
     exact hS.not_le (by rw [hS.hH, hP]; exact sup_le h.toHyp.Pc_le_M h.toHyp.Pc_le_M)
   have hX₁le := subSec_le_fixedSub_repSec_Pc (ψ := ψ) hs h hS
   have hX₂le := subSec_le_fixedSub_repSec_conj (ψ := ψ) hs h hS hyH

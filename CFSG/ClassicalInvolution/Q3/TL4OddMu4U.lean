@@ -67,7 +67,7 @@ theorem exists_e4FrameAt (hL : TightLargeHypR 3 n Y R S t) (hcase : LinkE4 R t)
       _ = t * b₀ := by rw [h1]
   have hb₀u : b₀ * u = u * b₀ := c01 b₀ hb₀T u hu₁.mem
   have hb₀s : b₀ * (x * y * x') = x * y * x' * b₀ := by
-    rcases T3CII.closure_pair_cases ht.sq hu.sq ctu hs with e | e | e | e <;> rw [e]
+    rcases TypeCSetup.mem_closure_pair ht.sq hu.sq ctu hs with e | e | e | e <;> rw [e]
     · group
     · exact hb₀t
     · exact hb₀u

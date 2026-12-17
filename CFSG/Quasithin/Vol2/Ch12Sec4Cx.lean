@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4Orbit
 public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.Quasithin.Vol2.Ch12Sec4Mod
 public import CFSG.Quasithin.Vol2.Ch12Sec4Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -82,7 +85,7 @@ theorem isElemAbelian (hf : CxFacts G T L V z) : IsElemAbelian 2 V := ⟨hf.comm
 
 theorem eq_of_mem_zV (hf : CxFacts G T L V z) {v : G}
     (hv : v ∈ V ⊓ Subgroup.centralizer (L : Set G)) (hv1 : v ≠ 1) : v = z :=
-  eq_of_mem_of_card_eq_two hf.card_zV hv hf.mem_zV hv1 hf.ne_one
+  LieType.Multipliers.L34Upper.eq_of_card_two hf.card_zV hv hf.mem_zV hv1 hf.ne_one
 
 theorem T_le_centralizer (hf : CxFacts G T L V z) (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ≤ Subgroup.centralizer ({z} : Set G) :=
@@ -125,10 +128,10 @@ theorem cx_l3_module (h1222 : Stmt12_2_2) [Finite G] {T L V : Subgroup G} {z : G
     rw [show (2 : ℕ) ^ 4 = 16 by norm_num] at hle ⊢
     omega
   have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hf.normalizes, card_subgroupOf_eq_card_inf, hZ2]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes, uc22p22w_card_subgroupOf, hZ2]
   exact ⟨hV16, hGrs, hGr, binaryNaturalSL_of_card_sixteen
     (fun w : ↥V => Subtype.ext (by simpa using hf.sq w w.2)) hV16 hGrs hGr
-    (commV_autOn_eq_top hf.normalizes hf.commutator) hfixGr⟩
+    (Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator) hfixGr⟩
 
 theorem cx_g2_module
     (h1222 : Stmt12_2_2) [Finite G] {T L V : Subgroup G} {z : G}
@@ -137,10 +140,10 @@ theorem cx_g2_module
     IsSimpleGroup (autOn L V) ∧ G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
   obtain ⟨_, hcases⟩ := modules_cases_of_hyp1223 h1222 hcx.hyp
   have hsU : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+    Evidence.isSimpleGroup_of_lieModel hU
   obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hf.normalizes hf.pCore hsU hf.notCent
   refine ⟨eA.isSimpleGroup, ?_⟩
-  rw [fixV_autOn_eq hf.normalizes]
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
   exact hcases.2.1 hU
 
 end CFSG.Quasithin.H13

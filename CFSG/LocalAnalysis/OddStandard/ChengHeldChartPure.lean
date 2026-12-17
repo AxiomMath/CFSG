@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChartPos
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldFrameKer
 public import CFSG.LocalAnalysis.OddStandard.Glue
+public import CFSG.Certificates.Kernel.L34Cov.SigmaSound
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34 CFSG.CosetTable
 open CFSG.ComponentClassification.GrSLit CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.ComponentClassification.GrSLit.L34Facts.Real
 open CFSG.ComponentClassification.UnbalancedLayer
-
-theorem repPerm_zero : repPerm 0 = 1 := rfl
-
-theorem repPerm_one : repPerm 1 = r₂ := by simp [repPerm, rPerm, realRepWords, genR, r₂]
 
 theorem repPerm_two : repPerm 2 = r₃ := by simp [repPerm, rPerm, realRepWords, genR, r₃]
 
@@ -38,8 +35,8 @@ theorem decomp_sigma0
   obtain ⟨i, rfl⟩ := exists_vFourEl hv
   refine ⟨t, ht, i.val, i.2, ?_⟩
   fin_cases i
-  · simp [vFourEl, repPerm_zero]
-  · simp [vFourEl, repPerm_one]
+  · simp [vFourEl, CFSG.KC.L34Cov.repPerm_zero]
+  · simp [vFourEl, ComponentClassification.TBLit.L34P.repPerm_one]
   · simp [vFourEl, repPerm_two]
   · simp [vFourEl, repPerm_three]
 
@@ -85,7 +82,7 @@ theorem mem_centralizer_of_pure_zero (h : Hyp G A) {q : Jhat A →* Equiv.Perm (
     have hid : α = MonoidHom.id Cover := by
       refine hom_ext_of_central commutator_cover sigma ker_sigma_le_center ?_
       refine MonoidHom.ext fun c => ?_
-      simp [hσα, repPerm_zero]
+      simp [hσα, CFSG.KC.L34Cov.repPerm_zero]
     intro w
     rw [← hα, hid]
     rfl
@@ -143,7 +140,7 @@ theorem not_mem_QS_of_pure (h : Hyp G A) {q : Jhat A →* Equiv.Perm (Fin 42)}
   have hρ : repPerm k = (q e₀)⁻¹ := eq_inv_of_mul_eq_one_right hu
   have hρS : repPerm k ∈ S := by rw [hρ]; exact S.inv_mem (hQ.qS e₀)
   interval_cases k
-  · exact not_mem_S_r₂ (repPerm_one ▸ hρS)
+  · exact not_mem_S_r₂ (ComponentClassification.TBLit.L34P.repPerm_one ▸ hρS)
   · exact not_mem_S_r₃ (repPerm_two ▸ hρS)
   · exact not_mem_S_r₄ (repPerm_three ▸ hρS)
 

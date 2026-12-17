@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveFrame
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveIsometry
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -40,24 +41,6 @@ theorem opm_comm_of_comm {a b : E ≃ₗ[K] E} (h : a * b = b * a) (w : E) :
     exact h'
   simp only [opm_apply, map_sub, hab]
   abel
-
-omit [FiniteDimensional K E] in
-theorem phi_apply_inv_apply (φ : X →* (E ≃ₗ[K] E)) (g : X) (w : E) :
-    φ g (φ g⁻¹ w) = w := by
-  have hmul : φ g * φ g⁻¹ = 1 := by
-    rw [← map_mul, mul_inv_cancel, map_one]
-  have h' := DFunLike.congr_fun hmul w
-  rw [mul_apply_eq_comp] at h'
-  exact h'
-
-omit [FiniteDimensional K E] in
-theorem phi_inv_apply_phi (φ : X →* (E ≃ₗ[K] E)) (g : X) (w : E) :
-    φ g⁻¹ (φ g w) = w := by
-  have hmul : φ g⁻¹ * φ g = 1 := by
-    rw [← map_mul, inv_mul_cancel, map_one]
-  have h' := DFunLike.congr_fun hmul w
-  rw [mul_apply_eq_comp] at h'
-  exact h'
 
 omit [FiniteDimensional K E] in
 theorem opm_conj (φ : X →* (E ≃ₗ[K] E)) (g a : X) (w : E) :

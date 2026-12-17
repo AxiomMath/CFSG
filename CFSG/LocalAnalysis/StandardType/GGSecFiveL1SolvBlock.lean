@@ -75,56 +75,6 @@ section TheoremOKernel
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
 
-theorem false_of_two_subgroup_le_centralizer_ggG0
-    (ha₀ : GGLNoncyclicInput) (hL : GGLBalanceInput)
-    (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
-    (hpJ : p ∣ Nat.card J)
-    {T : Subgroup G} (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥)
-    (hT : T ≤ Subgroup.centralizer (D : Set G) ⊓ Subgroup.centralizer (J : Set G))
-    (hT0 : T ≤ Subgroup.centralizer (ggG0 p B x L D J : Set G)) :
-    False := by
-  have hI : GGThmIHyp p B x L := hcfg.1.1.1
-  have hDJ : LargeEvenStdSub p B x L D J := hcfg.1.1.2.2
-  have hS : LargeEvenSStar p B x L := hI.2.2.2.2.2.2.1
-  have hst : LargeEvenStandardType p B x L := hI.2.2.2.2.2.2.2
-  have hp : p.Prime := hI.2.2.2.2.2.1.1
-  have : Fact p.Prime := ⟨hp⟩
-  have hPU : GGPumpupInput := ggPumpupInput_of_lBalance hL
-  have hG0T : ggG0 p B x L D J ≤ Subgroup.centralizer (T : Set G) :=
-    Subgroup.le_centralizer_iff.mp hT0
-  obtain ⟨d, hdD, hd1, hne⟩ := exists_commutator_ne_bot hcfg hT2 hT1 hT
-  apply hne
-  by_cases hdx : d ∈ Subgroup.zpowers x
-  ·
-    have hx1 : x ≠ 1 := hS.2.2.1
-    have hxp : x ^ p = 1 := hS.1.1.2 x hS.2.1
-    have hox : orderOf x = p := orderOf_eq_prime hxp hx1
-    have hod : orderOf d = p := by
-      have hdvd : orderOf d ∣ p := hox ▸ orderOf_dvd_of_mem_zpowers hdx
-      rcases (Nat.dvd_prime hp).mp hdvd with h | h
-      · exact absurd (orderOf_eq_one_iff.mp h) hd1
-      · exact h
-    have hzeq : Subgroup.zpowers d = Subgroup.zpowers x :=
-      Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hdx)
-        (by rw [Nat.card_zpowers, Nat.card_zpowers, hod, hox])
-    have hCd : Subgroup.centralizer ({d} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-      rw [← Subgroup.centralizer_closure ({d} : Set G),
-        ← Subgroup.centralizer_closure ({x} : Set G),
-        ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure, hzeq]
-    have hLc : CFSG.Assembly.IsComponentOf L (Subgroup.centralizer ({d} : Set G)) :=
-      hCd ▸ hS.2.2.2.1
-    exact commutator_eq_bot_of_component hT2 hLc (J_le hL hcfg hpJ (Or.inl rfl))
-      ((le_sup_left : L ≤ ggG0 p B x L D J).trans hG0T)
-  ·
-    have hD := eq_closure_pair_of_mem hI hDJ hdD hdx
-    rcases ggNbr_or_eq_sup_of_stdSub hPU hI hDJ hpJ hD with hN | hcov
-    ·
-      have hKc := (isComponentOf_of_isNeighborOf hst (isNeighborOf_of_ggNbr hDJ hN)).1
-      exact commutator_eq_bot_of_component hT2 hKc (le_of_ggNbr hL hI hDJ hpJ hN)
-        ((le_ggG0_of_ggNbr hN).trans hG0T)
-    ·
-      exact commutator_eq_bot_of_cover ha₀ hL hcfg hpJ hD hcov hT2 hT
-
 theorem eq_bot_of_perfect_le_centralizer_ggG0
     (ha₀ : GGLNoncyclicInput) (hL : GGLBalanceInput)
     (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
@@ -156,7 +106,7 @@ theorem eq_bot_of_perfect_le_centralizer_ggG0
     (Subgroup.zpowers_le).mpr (hR t.2)
   have hT0 : T ≤ Subgroup.centralizer (ggG0 p B x L D J : Set G) :=
     (Subgroup.zpowers_le).mpr (hR0 t.2)
-  exact false_of_two_subgroup_le_centralizer_ggG0 ha₀ hL hcfg hpJ hT2 hT1 hT hT0
+  exact SecFiveL1Odd.false_of_le_centralizer_ggG0 ha₀ hL hcfg hpJ hT2 hT1 hT hT0
 
 end TheoremOKernel
 
@@ -181,8 +131,8 @@ theorem bstar_solvable_of_all_fixed_solvable
       Bs ≤ Subgroup.normalizer (X : Set G) := by
     intro X hX
     rcases hX with rfl | ⟨y, hy⟩
-    · exact GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
-    · exact GGDichotomy.le_normalizer_of_innerDiagOn (hcfg.1.2.2.1.2 y X hy)
+    · exact ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
+    · exact ggInnerDiagOn_le_normalizer (hcfg.1.2.2.1.2 y X hy)
   have hCDNorm : ∀ X : Subgroup G, (X = L ∨ ∃ y : G, GGNbr p B x D J y X) →
       Subgroup.centralizer (D : Set G) ≤ Subgroup.normalizer (X : Set G) := by
     intro X hX

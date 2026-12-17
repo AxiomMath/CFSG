@@ -90,7 +90,7 @@ theorem rckNC_comp_eq_of_centralizes {X : Type} [Group X] (K J : Subgroup X) (d 
     (CFSG.Assembly.IsSubnormal.iff_subgroupOf hJK).mp hsn
   have hKq' : CFSG.IsQuasisimple ↥K :=
     ((CFSG.Foundations.SteinbergCA.quasisimple_iff ↥K).2.1).mpr hKqs
-  rcases CFSG.CGT.PushingUpLit.CGT6.isSubnormal_le_center_or_eq_top_of_quasisimple hKq' hsn' with
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hKq' hsn' with
     hle | htop
   · exfalso
     have hcomm : ∀ x y : ↥J, y * x = x * y := fun x y => by
@@ -134,14 +134,6 @@ theorem rckNC_irg_ade
       · exact hnf h
   · obtain ⟨β, u, hβ, hl, hR, -⟩ := h2 F σ g φ hT hφr hφk
     exact ⟨β, u, hβ, hl, hR⟩
-
-theorem rckNC_map_conj_conj {Y : Type*} [Group Y] (P : Subgroup Y) (k y : Y) :
-    (P.map (MulAut.conj k).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      P.map (MulAut.conj (y * k)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem rckNC_orbit_one {τ τK : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
     {ρK : Equiv.Perm (Fin τK.rank → ℤ)} {Ψ ΨJ : Set (Fin τ.rank → ℤ)}
@@ -195,7 +187,7 @@ theorem rckNonclassicalArm_of_pieces
   have := hMfin
   obtain ⟨ηK, hηKs, hηKv, hηKk⟩ := rckNC_etaK G₀ K hKG η _ hK hker
   set cK : ↥K →* ModGL τK GGL := κ.comp ηK with hcKdef
-  have hcKker : cK.ker ≤ Subgroup.center ↥K := rck_ker_comp_le_center ηK κ hηKk hκker.le
+  have hcKker : cK.ker ≤ Subgroup.center ↥K := EvenSporadicStandard.Induction.Hyp.cover_comp ηK κ hηKk hκker.le
   have hcKrange : cK.range = SK.Γ := by
     rw [hcKdef, MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hηKs, Subgroup.map_top]
     exact hκrange
@@ -344,7 +336,7 @@ theorem rckNonclassicalArm_of_pieces
   set TK : Subgroup ↥K := ((M.D.rootGroup βK).map (MulAut.conj uK).toMonoidHom).map αK with hTK
   have hTJc : TJ.map cK = ((rootSubgroup τK GGL γ₀).map (MulAut.conj z₀).toMonoidHom ⊓
       SK.D.step.eqLocus (MonoidHom.id _)).map (MulAut.conj (φJ u * k)).toMonoidHom := by
-    rw [hTJ, Subgroup.map_map, hψJ, rck_map_conj_map, hpU, hkU, rckNC_map_conj_conj]
+    rw [hTJ, Subgroup.map_map, hψJ, rck_map_conj_map, hpU, hkU, Subgroup.map_conj_map_conj]
   have hTKc : TK.map cK = ((rootSubgroup τK GGL γ₀).map (MulAut.conj z₀).toMonoidHom ⊓
       SK.D.step.eqLocus (MonoidHom.id _)).map (MulAut.conj (φJ u * k)).toMonoidHom := by
     rw [hTK, Subgroup.map_map, hαK', rck_map_conj_map, hposK, huK]
@@ -371,7 +363,7 @@ theorem rckNonclassicalArm_of_pieces
         rw [MonoidHom.mem_ker, ← hαK']
         show cK (αK x) = 1
         rw [h1, map_one]
-      exact rck_ker_comp_le_center φ κ hφker hκker.le h2
+      exact EvenSporadicStandard.Induction.Hyp.cover_comp φ κ hφker hκker.le h2
     · rw [hRT, hTeq, hTK, Subgroup.map_map]
       rfl
   exact rckNC_rootPosNbr_of_via K R M _ hstd βK hβK hlongK hvia

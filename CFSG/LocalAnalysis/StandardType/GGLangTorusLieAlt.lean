@@ -106,7 +106,7 @@ theorem langComp_lieModel_alternative
       (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))
       (markTag lab) (markRank lab) 2 (markDeg lab) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv θ.symm hR2
+    LieModel.of_mulEquiv θ.symm hR2
   refine ⟨markTag lab, markRank lab, markDeg lab, hLM, ?_, ?_⟩
   ·
     exact langComp_ade_of_componentLabel (compRank (componentRoots (famCharHom a') i'))

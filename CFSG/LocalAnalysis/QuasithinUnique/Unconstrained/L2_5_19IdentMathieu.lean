@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSocleQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -25,7 +31,7 @@ theorem noK_of_card {M : Type*} [Group M] {K : Subgroup M} [Finite K] {N : ℕ}
 
 theorem m23_cent1_noK :
     NoK m23CentQ1.originalSubgroup := by
-  obtain ⟨hc, -, -, -⟩ := m23_oddcore_cent1
+  obtain ⟨hc, -, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cent1
   exact noK_of_check (by norm_num) m23CentQ1 hc _ m23_noLayer_check
 
 theorem m23_involution_centralizer_noK
@@ -33,7 +39,7 @@ theorem m23_involution_centralizer_noK
     NoK (centralizerIn NativeSporadic.M23 u) := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -63,7 +69,7 @@ theorem m24_cent1_noK : NoK m24CentQ1.originalSubgroup := by
 
 theorem m24_cent2_noK :
     NoK m24CentQ2.originalSubgroup := by
-  obtain ⟨hc, -, -, -⟩ := m24_oddcore_cent2
+  obtain ⟨hc, -, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cent2
   exact noK_of_check (by norm_num) m24CentQ2 hc _ m24_noLayer_check
 
 theorem m24_involution_centralizer_noK
@@ -71,7 +77,7 @@ theorem m24_involution_centralizer_noK
     NoK (centralizerIn NativeSporadic.M24 u) := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
@@ -93,9 +99,9 @@ theorem m24_involution_centralizer_noK
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
     · refine ⟨hK1, ?_, m24_cent1_noK⟩
-      rw [hsz.1, hKc1, m24Certificate_originalSubgroup, m24_card]
+      rw [hsz.1, hKc1, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
     · refine ⟨hK2, ?_, m24_cent2_noK⟩
-      rw [hsz.2, hKc2, m24Certificate_originalSubgroup, m24_card]
+      rw [hsz.2, hKc2, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem m22_cent1_noK : NoK m22CentQ1.originalSubgroup := by
   obtain ⟨-, -, -, hKc1, -⟩ := m22_rep_data1
@@ -109,7 +115,7 @@ theorem m22_involution_centralizer_noK
     NoK (centralizerIn NativeSporadic.M22 u) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -129,7 +135,7 @@ theorem m22_involution_centralizer_noK
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     subst hd
     refine ⟨hK1, ?_, m22_cent1_noK⟩
-    rw [hsz, hKc1, m22Certificate_originalSubgroup, m22_card]
+    rw [hsz, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
 
 theorem m22_outCent1_noK
     : NoK m22OutCentQ1.originalSubgroup := by
@@ -141,7 +147,7 @@ theorem m22_outCent1_noK
 
 theorem m22_outCent2_noK :
     NoK m22OutCentQ2.originalSubgroup := by
-  obtain ⟨hc, -, -, -⟩ := m22_outer_cent2
+  obtain ⟨hc, -, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocent2
   exact noK_of_check (by norm_num) m22OutCentQ2 hc _ m22o_noLayer_check
 
 theorem m22_outer_centralizer_noK
@@ -149,7 +155,7 @@ theorem m22_outer_centralizer_noK
     NoK (centralizerIn NativeSporadic.M22 u) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_outer_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -174,9 +180,9 @@ theorem m22_outer_centralizer_noK
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
     · refine ⟨hK1, ?_, m22_outCent1_noK⟩
-      rw [hsz.1, hKc1, m22Certificate_originalSubgroup, m22_card]
+      rw [hsz.1, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
     · refine ⟨hK2, ?_, m22_outCent2_noK⟩
-      rw [hsz.2, hKc2, m22Certificate_originalSubgroup, m22_card]
+      rw [hsz.2, hKc2, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
 
 section Rows
 
@@ -228,7 +234,7 @@ theorem fix_of_inner {M : Type*} [Group M] (H : Subgroup M) (hZ : Subgroup.cente
 theorem m23_fix_noK
     (α : MulAut NativeSporadic.M23) (hα2 : α * α = 1) (hα1 : α ≠ 1) :
     ¬ HasKComponent ↥(fixSubgroup α) := by
-  obtain ⟨y, hy, ⟨e⟩⟩ := fix_of_inner NativeSporadic.M23 m23_center_eq_bot' α
+  obtain ⟨y, hy, ⟨e⟩⟩ := fix_of_inner NativeSporadic.M23 ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot α
     (CFSG.QuasithinUnique.Ch1.m23_all_inner α) hα2 hα1
   exact fun hk => m23_involution_centralizer_noK _ y.2 hy (hk.of_mulEquiv e)
 
@@ -240,7 +246,7 @@ theorem m24_fix_noK
     (α : MulAut NativeSporadic.M24) (hα2 : α * α = 1) (hα1 : α ≠ 1) :
     ¬ HasKComponent ↥(fixSubgroup α) := by
   obtain ⟨y, hy, ⟨e⟩⟩ :=
-    fix_of_inner NativeSporadic.M24 m24_center_eq_bot' α (CFSG.QuasithinUnique.Ch1.m24_all_inner α)
+    fix_of_inner NativeSporadic.M24 RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot α (CFSG.QuasithinUnique.Ch1.m24_all_inner α)
       hα2 hα1
   exact fun hk => m24_involution_centralizer_noK _ y.2 hy (hk.of_mulEquiv e)
 
@@ -252,15 +258,15 @@ theorem m22_fix_noK
     (α : MulAut NativeSporadic.M22) (hα2 : α * α = 1) (hα1 : α ≠ 1) :
     ¬ HasKComponent ↥(fixSubgroup α) := by
   by_cases hin : α ∈ inner NativeSporadic.M22
-  · obtain ⟨y, hy, ⟨e⟩⟩ := fix_of_inner NativeSporadic.M22 m22_center_eq_bot' α hin hα2 hα1
+  · obtain ⟨y, hy, ⟨e⟩⟩ := fix_of_inner NativeSporadic.M22 H13.J4.center_M22 α hin hα2 hα1
     exact fun hk => m22_involution_centralizer_noK _ y.2 hy (hk.of_mulEquiv e)
   · rw [fixSubgroup_eq_fixSub]
     exact outer_noK_of_witness NativeSporadic.M22 m22Delta m22_delta_normalizes m22_delta_sq
-      m22_center_eq_bot' m22_delta_outer m22_mulAut_card m22_outer_centralizer_noK α hα2 hin
+      H13.J4.center_M22 m22_delta_outer m22_mulAut_card m22_outer_centralizer_noK α hα2 hin
 
 theorem tabIdentFor_m22
     : TabIdentFor (@Ident.FamSporadic .M22) :=
-  tabIdentFor_of_fix fam_m22_simplicity.2.2 ⟨m22a, m22b, m22_gens_not_comm⟩ m22_fix_noK
+  tabIdentFor_of_fix fam_m22_simplicity.2.2 ⟨m22a, m22b, Monster.B.TwoA.Fischer.m22a_mul_m22b_ne⟩ m22_fix_noK
 
 end Rows
 

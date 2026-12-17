@@ -24,7 +24,7 @@ theorem mem_thetaComponentsIn_sec11K_inf' {L Y : Subgroup G} {c e : G}
   set T := K.subgroupOf Z with hT
   set eT : T ≃* K := Subgroup.subgroupOfEquivOfLe hKZ with heT
   refine mem_thetaComponentsIn_iff.mpr ⟨hKZ, ?_, ?_, ?_⟩
-  · have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+  · have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := eT.symm.toMonoidHom) eT.symm.surjective
   · set ι : Z →* Subgroup.centralizer ({c} : Set G) :=
       Z.subtype.codRestrict _ (fun z => z.2.2) with hι

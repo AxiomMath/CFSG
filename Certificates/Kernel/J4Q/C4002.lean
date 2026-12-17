@@ -45,7 +45,7 @@ theorem chkD_ok : chkD (locMats ()) (locInvs ()) = true := by
     rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hj']
   rw [dK] at h2
   beta_reduce at h2
-  rw [hdiv, hmod, hjm, strictB_eq] at h2
+  rw [hdiv, hmod, hjm, CFSG.KC.J4NPV.vj_strictB_eq] at h2
   refine List.all_eq_true.2 fun u hu => ?_
   obtain ⟨hwu, hmu⟩ := evs_mem hu
   obtain ⟨hwv, hvv⟩ := conjVec_enc hi m

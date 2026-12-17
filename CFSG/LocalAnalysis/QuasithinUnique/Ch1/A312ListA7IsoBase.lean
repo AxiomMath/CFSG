@@ -9,7 +9,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Enc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoInputs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
@@ -27,17 +26,15 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 @[expose] public section
 
@@ -171,10 +168,6 @@ theorem enc_rho9 (g : SpecialLinearGroup (Fin 3) (ZMod 2)) :
   rw [R7.enc_def]
   simp only [rhoRaw, rho9_apply]
 
-theorem card_slThree : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
-
 theorem scalars_three_eq_bot : scalars 3 (ZMod 2) = ⊥ := by
   rw [eq_bot_iff]
   rintro A ⟨c, -, hA⟩
@@ -192,21 +185,50 @@ noncomputable def slThree_equiv_statedProj :
     SpecialLinearGroup (Fin 3) (ZMod 2) ≃* StatedProj (StatedSL 3 (ZMod 2)) :=
   slThreeEquivProj.trans (statedSLEquivProjectiveSL 3 (ZMod 2)).symm
 
-theorem slThree_isSimple : IsSimpleGroup (SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-  obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3)
-    (by norm_num) (Or.inl le_rfl)
-  exact (slThreeEquivProj.trans
-    (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 (ZMod 2)).symm).isSimpleGroup
-
 theorem slThree_nonabelian : ∃ a b : SpecialLinearGroup (Fin 3) (ZMod 2), a * b ≠ b * a := by
-  have := slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   by_contra h
   push Not at h
   have hsolv : Group.IsSolvable (SpecialLinearGroup (Fin 3) (ZMod 2)) :=
     IsSimpleGroup.comm_iff_isSolvable.mp h
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le
     (K := ZMod 2) (n := 3) le_rfl
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial
     (G := SpecialLinearGroup (Fin 3) (ZMod 2))).ne (Group.isPerfect_def.mp hperf)
 
 end CFSG.QuasithinUnique.Vol2Native.A312L.Seven
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KH
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Vol2Native.A312L
+open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
+
+public theorem a7s_quasisimple : CFSG.IsQuasisimple ↥A7s := by
+  have : IsSimpleGroup ↥A7s := alternatingGroup.isSimpleGroup (by simp)
+  have ha : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) ∈ A7s :=
+    Equiv.Perm.mem_alternatingGroup.mpr (by decide)
+  have hb : (Equiv.swap (1 : Fin 7) 2 * Equiv.swap 2 3) ∈ A7s :=
+    Equiv.Perm.mem_alternatingGroup.mpr (by decide)
+  have hne : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) * (Equiv.swap 1 2 * Equiv.swap 2 3) ≠
+      (Equiv.swap 1 2 * Equiv.swap 2 3) * (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) := by
+    decide
+  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
+    ⟨⟨_, ha⟩, ⟨_, hb⟩, fun h => hne (congrArg Subtype.val h)⟩).1
+
+end CFSG.Quasithin.Vol2.Ch10.SecB.C10KH
+
+namespace CFSG.Quasithin.SBd8
+open CFSG.QuasithinUnique
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Setup.X6
+variable {F : Type} [Field F]
+
+public theorem g2Std_isSylowTwoOf [Finite F] [CharP F 2] :
+    IsSylowTwoOf ((posUnipotent Tag.G2 F).subgroupOf (adjointGroup Tag.G2 F)) ⊤ := by
+  have : Finite (ModGL Tag.G2 F) := finite_modGL
+  exact isSylowTwoOf_subgroupOf_top (isSylowTwoOf_iff_isSylowOf.2
+    (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := F) 2).1)
+
+end CFSG.Quasithin.SBd8

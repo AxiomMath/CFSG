@@ -46,7 +46,7 @@ theorem residual_or_kDatum_of_vertical (hI : Phase1Inputs) (hL : Leaves1) {K : T
       have hne : center K ≠ ⊥ := by
         intro hc
         apply hKFS
-        have hO : pPrimeCore 2 K = ⊥ := pPrimeCore_eq_bot_of_isQuasisimple hK hZ
+        have hO : pPrimeCore 2 K = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hK hZ
         have eK : K ⧸ center K ≃* K :=
           (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
         exact isFStar_of_fStarSimple hO ((fStarSimple_congr eK).1 hFS)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HL3WrOff
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -47,18 +48,6 @@ theorem s16c7_exists_seven_fix :
       rw [show mat (a, b).1 = s7m from ha, show (mat (a, b).2)ᵀ = s7i from hbT]
       decide +kernel
     exact le_of_le_of_eq hcard.ge (card_fixV_rho (a, b)).symm
-
-private theorem s16c7_exists_conj_le_sylow_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (Q : Sylow p G) (E : Subgroup G) (hE : IsPGroup p E) :
-    ∃ y : G, E.map (MulAut.conj y).toMonoidHom ≤ Q := by
-  obtain ⟨T, hET⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T Q
-  refine ⟨g, ?_⟩
-  have hgT : (g • T : Sylow p G).toSubgroup = T.toSubgroup.map
-      (MulAut.conj g).toMonoidHom := rfl
-  rw [hg] at hgT
-  rw [hgT]
-  exact Subgroup.map_mono hET
 
 theorem exists_sub_of_isPGroup_seven_norm {S : Subgroup (MulAut WMod)} (hS : S ≤ L3Wr.norm)
     (h7 : IsPGroup 7 S) :
@@ -112,7 +101,7 @@ theorem exists_sub_of_isPGroup_seven_norm {S : Subgroup (MulAut WMod)} (hS : S �
     have hE : IsPGroup 7 ↥(Q₀.subgroupOf L3Wr.norm) :=
       IsPGroup.of_card (n := 1) (by rw [hEcard]; norm_num)
     let P : Sylow 7 ↥L3Wr.norm := h7₁.toSylow hidx
-    obtain ⟨y, hy⟩ := s16c7_exists_conj_le_sylow_of_isPGroup P
+    obtain ⟨y, hy⟩ := exists_conj_le_sylow_of_isPGroup P
       (Q₀.subgroupOf L3Wr.norm) hE
     set n : MulAut WMod := (y : MulAut WMod) with hn
     refine ⟨Q₀.map (MulAut.conj n).toMonoidHom, ?_, ?_, ?_⟩

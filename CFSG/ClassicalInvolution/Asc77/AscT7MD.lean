@@ -48,7 +48,7 @@ theorem twinSqAlpha_psl4_of_three (hp2 : p ≠ 2) (hq : p ^ e % 4 = 3)
     (ker_proj (n := 4) (K := GaloisField p e)).trans (scalars_eq_center 4 (GaloisField p e))
   refine twinSqAlphaOn_of_autSq (t := .PSL) (modelUniv .PSL 4 p e Fact.out)
     (proj 4 (GaloisField p e)) (proj_surjective 4 (GaloisField p e)) hπk
-    (fund_noncentral_modelUniv trivial hadm (by simp)) ?_
+    (S28.fund_noncentral_center trivial hadm (by simp)) ?_
   intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc φ hφ hφ' hφ2
   exact absurd (OuterL4.psl4_autSq h2
     (CFSG.ClassicalInvolution.RouteD.fundamentalSubgroups_psl_subset (m := 3) (by norm_num) hR)

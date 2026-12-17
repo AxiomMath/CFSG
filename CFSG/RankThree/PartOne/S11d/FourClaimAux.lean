@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.Sec11Common
 public import CFSG.RankThree.PartOne.S11d.FixedRes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.RankThree.PartOne
 open Subgroup CFSG CFSG.Assembly CFSG.Blueprint CFSG.RankThree CFSG.RankThree.LocalRank
   CFSG.RankThree.GroupTheory
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {Q : Type*} [Group Q] {z w : Q}
-    (hz : z ∈ Subgroup.center Q) (hw : w ∈ Subgroup.center Q) (x y : Q) :
-    ⁅z * x, w * y⁆ = ⁅x, y⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * x * (w * y) * (z * x)⁻¹ * (w * y)⁻¹
-      = z * (x * w * y * x⁻¹) * z⁻¹ * y⁻¹ * w⁻¹ := by group
-    _ = (x * w * y * x⁻¹) * z * z⁻¹ * y⁻¹ * w⁻¹ := by rw [← hz' (x * w * y * x⁻¹)]
-    _ = (w * x * y * x⁻¹ * y⁻¹) * w⁻¹ := by rw [hw' x]; group
-    _ = w * (x * y * x⁻¹ * y⁻¹) * w⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * w * w⁻¹ := by rw [← hw' (x * y * x⁻¹ * y⁻¹)]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem mulAut_eq_id_of_perfect_central {Q : Type*} [Group Q] (hQ : Group.IsPerfect Q)
     (σ : MulAut Q) (h : ∀ x : Q, σ x * x⁻¹ ∈ Subgroup.center Q) : ∀ x : Q, σ x = x := by
@@ -35,7 +23,7 @@ theorem mulAut_eq_id_of_perfect_central {Q : Type*} [Group Q] (hQ : Group.IsPerf
     show σ ⁅x, y⁆ = ⁅x, y⁆
     rw [commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv, hzx, hwy,
       ← commutatorElement_def]
-    exact commutatorElement_mul_central hz hw x y
+    exact commutatorElement_mul_central' hz hw x y
   intro x
   have hle : commutator Q ≤ H := by
     rw [_root_.commutator_def, Subgroup.commutator_le]
@@ -44,41 +32,6 @@ theorem mulAut_eq_id_of_perfect_central {Q : Type*} [Group Q] (hQ : Group.IsPerf
   have htop : commutator Q = ⊤ := hQ.commutator_eq_top
   have hx : x ∈ H := hle (htop ▸ Subgroup.mem_top x)
   exact hx
-
-theorem eq_top_of_isSubnormal_perfect_of_quasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) {N : Subgroup Q} (hN : N.IsSubnormal)
-    (hNp : Group.IsPerfect N) (hN1 : N ≠ ⊥) : N = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have h1 : (N.map (QuotientGroup.mk' (Subgroup.center Q))).IsSubnormal :=
-    hN.map (QuotientGroup.mk'_surjective _)
-  rcases h1.eq_bot_or_top_of_isSimpleGroup hsimple with hbot | htop
-  · exfalso
-    have hle : N ≤ Subgroup.center Q := by
-      rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-    apply hN1
-    have hcomm : ⁅N, N⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro n hn m hm
-      exact (Subgroup.mem_center_iff.mp (hle hn) m)
-    rw [← Subgroup.isPerfect_iff.mp hNp, hcomm]
-  · have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have h2 := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h2
-      exact h2.symm
-    have hle : commutator Q ≤ N := by
-      rw [_root_.commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      have hx : x ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top x
-      have hy : y ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top y
-      obtain ⟨n, hn, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-      obtain ⟨n', hn', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-      have e : ⁅n * z, n' * z'⁆ = ⁅n, n'⁆ := by
-        rw [Subgroup.mem_center_iff.mp hz n, Subgroup.mem_center_iff.mp hz' n']
-        exact commutatorElement_mul_central hz hz' n n'
-      rw [e, commutatorElement_def]
-      exact N.mul_mem (N.mul_mem (N.mul_mem hn hn') (N.inv_mem hn)) (N.inv_mem hn')
-    rw [hperf.commutator_eq_top] at hle
-    exact top_le_iff.mp hle
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -132,7 +85,7 @@ theorem fixedRes_subnormal {p : ℕ} {J : Subgroup G} {c f : G} (hJ : J ∈ thet
   have h1 : (J.subgroupOf X').IsSubnormal := by
     have := hJsn.comap (Subgroup.inclusion hX'c)
     rwa [Subgroup.comap_inclusion_subgroupOf] at this
-  have hEJ : E ≤ J := (inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hEJ : E ≤ J := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hle : E.subgroupOf X' ≤ J.subgroupOf X' := Subgroup.subgroupOf_mono X' hEJ
   refine Subgroup.IsSubnormal.trans hle ?_ h1
   refine Subgroup.Normal.isSubnormal ⟨fun n hn g => ?_⟩
@@ -314,7 +267,7 @@ theorem kernel_le_zpowers (sit : Sit p A c L a d) (hCent : FieldFixedCentralizer
         D * e * D⁻¹ * e⁻¹ ∈ inSubgroup (aschbacherSolvableCore p) K₀ := by
       intro e he
       have h1 := htr' e (hEK₀ he)
-      have heL : e ∈ L := (inSubgroup_perfectResidual_le _ he).1
+      have heL : e ∈ L := (FieldFix.inSubgroup_perfectResidual_le_self _ he).1
       have hXL : D * e * D⁻¹ ∈ L := L.mul_mem (L.mul_mem hDL heL) (L.inv_mem hDL)
       have hct : (c ^ t) * (D * e * D⁻¹) = (D * e * D⁻¹) * c ^ t :=
         ((Subgroup.mem_centralizer_iff.mp (sit.zpow_c_mem_centralizer t)) _ hXL).symm

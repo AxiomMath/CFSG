@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.RankThree.SteinbergCBONOuterPrimes
 import CFSG.LieType.SteinbergBRSmallAltSylow
 import CFSG.Sporadic.ON
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,7 +25,7 @@ theorem noSzSection_mulAut_of_outer {S : Type} [Group S]
     [Finite S] (hS : NoSzSection S) (h5 : ¬ 5 ∣ Nat.card (Outer S)) :
     NoSzSection (MulAut S) := by
   intro X N _ p f hSz
-  have : Finite (MulAut S) := KFacts.KP7.finite_mulAut S
+  have : Finite (MulAut S) := finite_mulAut_of_finite S
   have hsimp : IsSimpleGroup (↥X ⧸ N) := Sec16.isSimpleGroup_of_suzukiModel hSz
   set XI : Subgroup ↥X := (inner S).comap X.subtype with hXI
   have hXIn : XI.Normal := Subgroup.Normal.comap (inner_normal S) X.subtype
@@ -67,12 +70,12 @@ theorem noSzSection_mulAut_of_outer {S : Type} [Group S]
 
 theorem noSzSection_alt6 :
     NoSzSection (alternatingGroup (Fin 6)) := by
-  have h := Item148HJ.card_alternatingGroup_six
+  have h := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   refine noSzSection_of_card ?_ ?_ <;> rw [h] <;> norm_num
 
 theorem noSzSection_mulAut_alt6 :
     NoSzSection (MulAut (alternatingGroup (Fin 6))) := by
-  have : Finite (MulAut (alternatingGroup (Fin 6))) := KFacts.KP7.finite_mulAut _
+  have : Finite (MulAut (alternatingGroup (Fin 6))) := finite_mulAut_of_finite _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h5 : ¬ 5 ∣ Nat.card (Outer (alternatingGroup (Fin 6))) := by
     intro h5
@@ -86,7 +89,7 @@ theorem noSzSection_mulAut_alt6 :
 theorem noSzSection_on :
     NoSzSection CFSG.Blueprint.NativeSporadic.ON := by
   have : Finite CFSG.Blueprint.NativeSporadic.ON := CFSG.Sporadic.ON.fam_on_simplicity.1
-  have h := CFSG.Sporadic.ON.card_ON
+  have h := CFSG.Sporadic.ON.card_ON_eq
   refine noSzSection_of_card ?_ ?_ <;> rw [h]
   · omega
   · rw [Nat.dvd_iff_mod_eq_zero]

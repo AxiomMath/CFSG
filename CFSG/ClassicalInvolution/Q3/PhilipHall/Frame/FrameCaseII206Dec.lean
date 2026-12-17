@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII206Mem
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII2010Final
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,18 +42,12 @@ theorem Std20Frame.card_RSet : ∀ P ∈ RSet (CoreAssembly.conjClass K), Nat.ca
   exact d.card8
 
 theorem Std20Frame.nonempty_R_equiv : Nonempty (↥R ≃* Q8) :=
-  nonempty_equiv_q8' (Sec6Gen.isQuatSub_of_mem_RSet d.late_hΩ
+  Sec13.perpB_q8_iso (Sec6Gen.isQuatSub_of_mem_RSet d.late_hΩ
     (mem_RSet_of_isSylow2In d.late_mem_K d.hR)) d.card8
 
 theorem Std20Frame.nonempty_R'_equiv : Nonempty (↥R' ≃* Q8) := by
   have hR'Ω := mem_RSet_of_isSylow2In d.late_mem_K' d.hR'
-  exact nonempty_equiv_q8' (Sec6Gen.isQuatSub_of_mem_RSet d.late_hΩ hR'Ω) (d.card_RSet _ hR'Ω)
-
-theorem Std20Frame.V_le_X : V ≤ sec20X (CoreAssembly.conjClass K) z K K' := by
-  have hV2 : IsPGroup 2 V := Sec6Gen.isPGroup_of_mem_USet d.late_hΩ d.hV
-  have tw : Twin20 (CoreAssembly.conjClass K) K K' z (S : Subgroup G) V :=
-    ⟨d.hyp.conjInvariant, d.viol.hzK, d.twins, d.ne, d.hSz, d.hV, d.hVS, hV2⟩
-  exact tw.hVX
+  exact Sec13.perpB_q8_iso (Sec6Gen.isQuatSub_of_mem_RSet d.late_hΩ hR'Ω) (d.card_RSet _ hR'Ω)
 
 theorem Std20Frame.mul_self_eq_t {v : G} (hv : v ∈ V) (hv1 : v * v ≠ 1) : v * v = t := by
   have hcR := Q3T6.Gen612.natCard_eq_two_mul_of_mem_USet d.late_hΩ d.hV d.late_mem_K d.hR
@@ -107,7 +102,7 @@ theorem Std20Frame.mem_X_of_conj (c8 : Concl20_8 S K' R) {c g : G}
     rw [← hg]
     calc g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [d.viol.hzK.sq]; group
-  obtain ⟨y, hy, hyS⟩ := d.exists_conj_le_S (isPGroup_zpowers_of_mul_self hc2)
+  obtain ⟨y, hy, hyS⟩ := d.exists_conj_le_S (isPGroup_two_zpowers_of_sq hc2)
     (Subgroup.zpowers_le.mpr hc)
   have h1 : y * c * y⁻¹ ∈ (S : Subgroup G) := hyS (conj_mem_conjSub (Subgroup.mem_zpowers c))
   have h2 : (y * g) * z * (y * g)⁻¹ = y * c * y⁻¹ := by rw [← hg]; group
@@ -115,11 +110,6 @@ theorem Std20Frame.mem_X_of_conj (c8 : Concl20_8 S K' R) {c g : G}
     ((Subgroup.centralizer _).inv_mem hy) (conj_mem_conjSub (n := y⁻¹) (d.P1 c8 h1 h2))
   have e1 : y⁻¹ * (y * c * y⁻¹) * y⁻¹⁻¹ = c := by group
   rwa [e1] at h4
-
-theorem Std20Frame.M_le_kerG :
-    oddCoreOf (sec20X (CoreAssembly.conjClass K) z K K') ⊔ (K ⊔ K') ≤ kerG K :=
-  sup_le (fun _ hy => oddCoreX_le_kerG d hy)
-    (sup_le (fun _ hy => K_le_kerG d hy) (fun _ hy => K'_le_kerG d hy))
 
 theorem Std20Frame.M_le_kerG' :
     oddCoreOf (sec20X (CoreAssembly.conjClass K) z K K') ⊔ (K ⊔ K') ≤ kerG K' := by
@@ -144,7 +134,7 @@ theorem Std20Frame.exists_mul_of_mem_X (c3 : Concl20_3 K K' V z) {c : G}
     intro v hv
     have hvX : v ∈ X := d.V_le_X hv
     have hvN := (sec20X_le_normalizers_frame d) hvX
-    rw [mem_normalizer_iff_conjSub_eq, conjSub_sup', conjSub_sup',
+    rw [mem_normalizer_iff_conjSub_eq, Sec7.conjSub_sup_eq, Sec7.conjSub_sup_eq,
       ← Thompson.oddCoreOf_conjSub_eq, conjSub_eq_self_of_mem hvX,
       mem_normalizer_iff_conjSub_eq.mp hvN.1, mem_normalizer_iff_conjSub_eq.mp hvN.2]
   have hc' : c ∈ (((oddCoreOf X ⊔ (K ⊔ K')) ⊔ V : Subgroup G) : Set G) := by

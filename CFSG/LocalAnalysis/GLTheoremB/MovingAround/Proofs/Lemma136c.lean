@@ -56,25 +56,6 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem l136c_centralizer_ne_top [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {d : G}
-    (hd : d ≠ 1) : Subgroup.centralizer ({d} : Set G) ≠ ⊤ := by
-  intro htop
-  have hdz : d ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ Subgroup.centralizer ({d} : Set G) := by rw [htop]; exact Subgroup.mem_top g
-    rw [Subgroup.mem_centralizer_iff] at hg
-    exact (hg d (Set.mem_singleton d)).symm
-  have hZ : Subgroup.center G = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact absurd (h ▸ hdz) (by simpa using hd)
-    · exact h
-  obtain ⟨a, b, hab⟩ := hnab
-  apply hab
-  have ha : a ∈ Subgroup.center G := by rw [hZ]; exact Subgroup.mem_top a
-  exact (Subgroup.mem_center_iff.1 ha b).symm
-
-omit [Finite G] in
 theorem l136c_isEkIn_autBar {p k : ℕ} {X B K : Subgroup G} (hB : IsEkIn p k X B)
     (hBK : B ≤ Subgroup.normalizer (K : Set G)) (hcent : centBar p B K = ⊥) :
     IsEkIn p k ⊤ (autBar p B K) := by

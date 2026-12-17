@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneModuleLines
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,26 +16,6 @@ open scoped IsMulCommutative commutatorElement
 section ecp
 
 variable {D : Type*} [Group D]
-
-lemma ecp_comm_mul_left (hcl : ∀ a b : D, ⁅a, b⁆ ∈ Subgroup.center D) (a b c : D) :
-    ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, Subgroup.mem_center_iff.mp (hcl b c) a,
-    mul_inv_cancel_right]
-  exact Subgroup.mem_center_iff.mp (hcl a c) _
-
-lemma ecp_comm_mul_right (hcl : ∀ a b : D, ⁅a, b⁆ ∈ Subgroup.center D) (a b c : D) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have h := Subgroup.mem_center_iff.mp (hcl a c) b
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  calc ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ = ⁅a, b⁆ * (b * ⁅a, c⁆) * b⁻¹ := by simp only [mul_assoc]
-    _ = ⁅a, b⁆ * (⁅a, c⁆ * b) * b⁻¹ := by rw [h]
-    _ = ⁅a, b⁆ * ⁅a, c⁆ := by simp only [mul_assoc, mul_inv_cancel, mul_one]
-
-lemma ecp_comm_center_left {z : D} (hz : z ∈ Subgroup.center D) (b : D) : ⁅z, b⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz b).symm
-
-lemma ecp_comm_center_right (a : D) {z : D} (hz : z ∈ Subgroup.center D) : ⁅a, z⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz a)
 
 lemma ecp_exists_pairing (hcl : ∀ a b : D, ⁅a, b⁆ ∈ Subgroup.center D) :
     ∃ B : D ⧸ Subgroup.center D → D ⧸ Subgroup.center D → Subgroup.center D,
@@ -49,21 +31,21 @@ lemma ecp_exists_pairing (hcl : ∀ a b : D, ⁅a, b⁆ ∈ Subgroup.center D) :
       have e2 : b' = b * (b⁻¹ * b') := by rw [mul_inv_cancel_left]
       apply Subtype.ext
       show ⁅a, b⁆ = ⁅a', b'⁆
-      rw [e1, e2, ecp_comm_mul_left hcl, ecp_comm_center_left ha', mul_one,
-        ecp_comm_mul_right hcl, ecp_comm_center_right _ hb', mul_one])
+      rw [e1, e2, cm_left hcl, commutatorElement_eq_one_of_mem_center_left ha', mul_one,
+        cm_right hcl, ecp_comm_center_right _ hb', mul_one])
   refine ⟨B, fun x y => rfl, ?_, ?_⟩
   · intro u u' v
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
     obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective u'
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
     apply Subtype.ext
-    exact ecp_comm_mul_left hcl x x' y
+    exact cm_left hcl x x' y
   · intro u v v'
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
     obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective v'
     apply Subtype.ext
-    exact ecp_comm_mul_right hcl x y y'
+    exact cm_right hcl x y y'
 
 end ecp
 

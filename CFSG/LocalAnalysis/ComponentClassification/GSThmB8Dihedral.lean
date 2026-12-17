@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -49,21 +52,6 @@ theorem involutions_of_dihedral {D : Subgroup Y} (e : ↥D ≃* DihedralGroup 4)
   · refine Or.inr (Or.inr (key (⟨x, hx⟩⁻¹ * ⟨y, hy⟩) ?_))
     simpa only [map_mul, map_inv] using h1
 
-theorem eq_of_mul_eq_mul {D₁ D₂ : Subgroup Y} (hD : D₁ ⊓ D₂ = ⊥) {a a' b b' : Y} (ha : a ∈ D₁)
-    (ha' : a' ∈ D₁) (hb : b ∈ D₂) (hb' : b' ∈ D₂) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ D₁ ⊓ D₂ :=
-    Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem ha') ha, h1 ▸ mul_mem hb' (inv_mem hb)⟩
-  rw [hD, mem_bot] at h2
-  have h3 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  subst h3
-  exact ⟨rfl, mul_left_cancel h⟩
-
 theorem components_mul_self {D₁ D₂ : Subgroup Y} (hD : D₁ ⊓ D₂ = ⊥)
     (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a) {a b : Y} (ha : a ∈ D₁) (hb : b ∈ D₂)
     (h : (a * b) * (a * b) = 1) : a * a = 1 ∧ b * b = 1 := by
@@ -88,26 +76,6 @@ theorem components_comm {D₁ D₂ : Subgroup Y} (hD : D₁ ⊓ D₂ = ⊥)
       _ = a' * a * (b' * b) := by group
   exact eq_of_mul_eq_mul hD (mul_mem ha ha') (mul_mem ha' ha) (mul_mem hb hb')
     (mul_mem hb' hb) h1
-
-theorem exists_mul_of_mem_sup_comm {D₁ D₂ : Subgroup Y}
-    (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a) {g : Y} (hg : g ∈ D₁ ⊔ D₂) :
-    ∃ a ∈ D₁, ∃ b ∈ D₂, g = a * b := by
-  let S : Subgroup Y :=
-    { carrier := {g | ∃ a ∈ D₁, ∃ b ∈ D₂, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hcomm a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, hcomm a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : D₁ ⊔ D₂ ≤ S := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, (one_mul b).symm⟩)
-  exact hle hg
 
 theorem exists_noncentral_commutator_le [Finite Y] {D₁ D₂ : Subgroup Y}
     (hD : D₁ ⊓ D₂ = ⊥) (hc : D₁ ≤ centralizer (D₂ : Set Y))
@@ -142,8 +110,8 @@ theorem exists_noncentral_commutator_le [Finite Y] {D₁ D₂ : Subgroup Y}
       inv_eq_of_mul_eq_one_right h3]
   have key : ∀ y ∈ A, y ∉ A' → ∀ y' ∈ A, y' ∉ A' → y * y' ∈ A' := by
     intro y hy hyA' y' hy' hyA''
-    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup_comm hcomm (hA hy)
-    obtain ⟨y₁', hy₁', y₂', hy₂', rfl⟩ := exists_mul_of_mem_sup_comm hcomm (hA hy')
+    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hA hy)
+    obtain ⟨y₁', hy₁', y₂', hy₂', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hA hy')
     have hnc : ∀ {u v : Y}, u ∈ D₁ → v ∈ D₂ → u * v ∈ A → u * v ∉ A' →
         ¬ ∀ g ∈ D₂, g * v = v * g := by
       intro u v hu hv huv huvA hcen
@@ -199,8 +167,8 @@ theorem exists_noncentral_commutator_le [Finite Y] {D₁ D₂ : Subgroup Y}
     omega
   obtain ⟨y, hy, hyr⟩ := hex
   refine ⟨y, hy.1, hyr, fun r hr => ?_⟩
-  obtain ⟨y₁, hy₁, c, hc', rfl⟩ := exists_mul_of_mem_sup_comm hcomm' hy.2
-  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := exists_mul_of_mem_sup_comm hcomm hr
+  obtain ⟨y₁, hy₁, c, hc', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' hy.2
+  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hr
   have hk : y₁⁻¹ * r₁⁻¹ * y₁ * r₁ ∈ D₁ :=
     mul_mem (mul_mem (mul_mem (inv_mem hy₁) (inv_mem hr₁)) hy₁) hr₁
   have e1 : r₂ * y₁ = y₁ * r₂ := (hcomm y₁ hy₁ r₂ hr₂).symm

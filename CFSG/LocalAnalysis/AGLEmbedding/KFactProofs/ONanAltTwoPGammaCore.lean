@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGammaBlock
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem exists_injective_hom_of_perfect (h : TwoCycles p a₁ a₂ O₁ O₂) (�
   have hφinj : Function.Injective φ := hψ.comp Subtype.val_injective
   have hker₁ : ∀ v x, x ∈ O₁ ↔ φ v x ∈ O₁ := by
     intro v
-    have := eq_one_of_perfect hV
+    have := eq_one_of_commutator_eq_self hV
       ((blockChar ψ hpres x₀).comp V.subtype) v
     exact (blockChar_eq_one_iff ψ hpres x₀ v).1 this
   have hker₂ : ∀ v x, x ∈ O₂ ↔ φ v x ∈ O₂ := fun v x => by
@@ -136,11 +137,11 @@ theorem exists_injective_hom_of_perfect (h : TwoCycles p a₁ a₂ O₁ O₂) (�
   have hs₁ : ∀ v, Perm.sign (e₁.permCongr (restrBlock φ O₁ hker₁ v)) = 1 := by
     intro v
     rw [Perm.sign_permCongr]
-    exact eq_one_of_perfect hV (Perm.sign.comp (restrBlock φ O₁ hker₁)) v
+    exact eq_one_of_commutator_eq_self hV (Perm.sign.comp (restrBlock φ O₁ hker₁)) v
   have hs₂ : ∀ v, Perm.sign (e₂.permCongr (restrBlock φ O₂ hker₂ v)) = 1 := by
     intro v
     rw [Perm.sign_permCongr]
-    exact eq_one_of_perfect hV (Perm.sign.comp (restrBlock φ O₂ hker₂)) v
+    exact eq_one_of_commutator_eq_self hV (Perm.sign.comp (restrBlock φ O₂ hker₂)) v
   let g₁ : ↥V →* Perm (Fin p) := e₁.permCongrHom.toMonoidHom.comp (restrBlock φ O₁ hker₁)
   let g₂ : ↥V →* Perm (Fin p) := e₂.permCongrHom.toMonoidHom.comp (restrBlock φ O₂ hker₂)
   let f₁ : ↥V →* alternatingGroup (Fin p) :=

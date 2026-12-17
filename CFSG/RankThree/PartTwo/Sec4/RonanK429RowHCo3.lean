@@ -46,7 +46,7 @@ theorem noCfgS429_co3 :
     rw [show Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Co3)) = 1 from
       CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1]
     norm_num
-  exact noCfgS429_of_subgroupModel (e.trans co3PermEquiv) (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_subgroupModel (e.trans co3PermEquiv) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) good429_co3
 
 theorem rowSOf429_co3 :

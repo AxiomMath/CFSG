@@ -13,6 +13,11 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CStrongEmb
 import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma96C
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K3Holds
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -125,55 +130,8 @@ theorem normalizer_sylow_le_M_of_onan (c : Ctx82E3 D)
   have hNPM : Subgroup.normalizer (P : Set G) ≤
       Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) :=
     (CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic inf_le_left hQchar).trans
-      (CFSG.LocalAnalysis.GLTheoremA.S9.L96.normalizer_le_normalizer_center (P ⊓ c.L))
+      (normalizer_le_normalizer_inf_centralizer (P ⊓ c.L))
   exact hNPM.trans hNZ
-
-theorem isHatON_lbar_of_onan_wPH2 (c : Ctx82E3 D)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
-  obtain ⟨hq, hZ, ⟨e⟩⟩ := hON
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  have b' : CFSG.Blueprint.NativeSporadic.Carrier .ONan ≃*
-      (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
-  exact ⟨hq.1, hZ, ⟨e.trans b'⟩⟩
-
-theorem map_zSub_le_center_of_onan (c : Ctx82E3 D)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    ((zSub P c.L).subgroupOf c.L).map
-        (QuotientGroup.mk' (CFSG.pCore 2 ↥c.L)) ≤ Subgroup.center c.Lbar := by
-  classical
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let N : Subgroup ↥c.L := CFSG.pCore 2 ↥c.L
-  let π : ↥c.L →* c.Lbar := QuotientGroup.mk' N
-  let Q : Subgroup G := P ⊓ c.L
-  have hQsyl : CFSG.ABGLocalTools.IsSylowOf 3 Q c.L :=
-    hP.inf_of_le_normalizer c.hyp81.1 c.le_normalizer_L
-  obtain ⟨Q', hQ'⟩ := hQsyl.exists_sylow_eq_subgroupOf
-  let S : Sylow 3 c.Lbar := Q'.mapSurjective (QuotientGroup.mk'_surjective N)
-  have hScoe : (S : Subgroup c.Lbar) = (Q.subgroupOf c.L).map π := by
-    rw [Sylow.coe_mapSurjective, hQ']
-  have hHat := isHatON_lbar_of_onan_wPH2 c hON
-  have hcen :=
-    (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds c.Lbar hHat S).2.2.2
-  rintro w ⟨z, hz, rfl⟩
-  have hzZ : (z : G) ∈ zSub P c.L := Subgroup.mem_subgroupOf.mp hz
-  have hzQ : (z : G) ∈ Q := hzZ.1
-  have hzcent := hzZ.2
-  have hzY : z ∈ Q.subgroupOf c.L := by
-    rw [Subgroup.mem_subgroupOf]; exact hzQ
-  have hzS : π z ∈ (S : Subgroup c.Lbar) := by
-    rw [hScoe]
-    exact Subgroup.mem_map_of_mem π hzY
-  refine hcen (π z) hzS ?_
-  intro s hs
-  rw [hScoe] at hs
-  obtain ⟨q, hqY, rfl⟩ := Subgroup.mem_map.mp hs
-  rw [← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  have hqQ : (q : G) ∈ Q := Subgroup.mem_subgroupOf.mp hqY
-  exact Subgroup.mem_centralizer_iff.mp hzcent (q : G) hqQ
 
 theorem exists_seven_mem_centralizer_inf_L_of_onan (c : Ctx82E3 D)
     (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) (h7 : 7 ∈ D.sig)
@@ -393,7 +351,7 @@ theorem zSub_conj_le_centerPreimage_of_onan (c : Ctx82E3 D)
   have hzcenter : πL ⟨z, hzL⟩ ∈ Subgroup.center c.Lbar := by
     have hzsub : ⟨z, hzL⟩ ∈ (zSub P c.L).subgroupOf c.L :=
       Subgroup.mem_subgroupOf.mpr hz
-    exact map_zSub_le_center_of_onan c hON hP (Subgroup.mem_map_of_mem πL hzsub)
+    exact zSub_map_le_center c hON hP (Subgroup.mem_map_of_mem πL hzsub)
   have hwL : g * z * g⁻¹ ∈ c.L :=
     (Subgroup.mem_normalizer_iff.mp (c.le_normalizer_L hg) z).mp hzL
   refine Subgroup.mem_map.mpr ⟨⟨g * z * g⁻¹, hwL⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
@@ -607,7 +565,7 @@ theorem exists_sylow_centralizer_of_gamma' (hK6 : K6ONanClasses) (c : Ctx82E3 D)
       (CFSG.ABGLocalTools.isSylowOf_iff.mp hPtop).2.2
   let P₀ : Sylow 3 G := hPtop.isPGroup.toSylow hPidx
   have hP₀coe : (P₀ : Subgroup G) = P := hPtop.isPGroup.toSylow_coe hPidx
-  obtain ⟨g, hgT⟩ := CFSG.GroupTheory.exists_map_conj_le_sylow P₀ hTsyl.isPGroup
+  obtain ⟨g, hgT⟩ := exists_map_conj_le_sylow P₀ hTsyl.isPGroup
   have hgTP : T.map (MulAut.conj g).toMonoidHom ≤ P := by
     rwa [hP₀coe] at hgT
   let y : G := g * x * g⁻¹
@@ -820,4 +778,56 @@ theorem exists_sylow_centralizer_of_gamma' (hK6 : K6ONanClasses) (c : Ctx82E3 D)
     exact D.M.mul_mem (D.M.mul_mem hl'M hzM) (D.M.inv_mem hl'M)
 
 end
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Opp IsSpor IsAlt)
+open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G}
+
+public theorem card_inf_L_of_onan_wPH7 (c : Ctx82E3 D)
+    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
+    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
+    Nat.card ↥(P ⊓ c.L) = 3 ^ 5 := by
+  classical
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let N : Subgroup ↥c.L := CFSG.Open.pCore 2 ↥c.L
+  let π : ↥c.L →* c.Lbar := QuotientGroup.mk' N
+  let Q : Subgroup G := P ⊓ c.L
+  let Y : Subgroup ↥c.L := Q.subgroupOf c.L
+  have hQsyl : CFSG.ABGLocalTools.IsSylowOf 3 Q c.L :=
+    hP.inf_of_le_normalizer c.hyp81.1 c.le_normalizer_L
+  obtain ⟨Q', hQ'⟩ := hQsyl.exists_sylow_eq_subgroupOf
+  let S : Sylow 3 c.Lbar := Q'.mapSurjective (QuotientGroup.mk'_surjective N)
+  have hScoe : (S : Subgroup c.Lbar) = Y.map π := by
+    rw [Sylow.coe_mapSurjective, hQ']
+  have hQ3 : IsPGroup 3 Q := hQsyl.isPGroup
+  have hQsub3 : IsPGroup 3 Y := hQ3.comap_subtype
+  have hN2 : IsPGroup 2 N := CFSG.pCore_isPGroup
+  have hYdisj : Y ⊓ N = ⊥ :=
+    (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y N hQsub3 hN2).eq_bot
+  have hHat : CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
+    obtain ⟨hq, hZ, ⟨e⟩⟩ := hON
+    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
+    have b' : CFSG.Blueprint.NativeSporadic.Carrier .ONan ≃*
+        (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
+    exact ⟨hq.1, hZ, ⟨e.trans b'⟩⟩
+  have hcardS : Nat.card (S : Subgroup c.Lbar) = 3 ^ 5 :=
+    (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds c.Lbar hHat S).1
+  have h1 : Nat.card ↥Q = Nat.card ↥Y :=
+    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQsyl.le).toEquiv).symm
+  have h2 : Nat.card ↥(Y.map π) = Nat.card ↥Y := by
+    apply CFSG.Walter.Suzuki.card_map_of_inf_ker_eq_bot
+    rw [QuotientGroup.ker_mk']
+    exact hYdisj
+  have h3 : Nat.card (S : Subgroup c.Lbar) = Nat.card ↥(Y.map π) := by rw [hScoe]
+  calc Nat.card ↥Q = Nat.card ↥Y := h1
+    _ = Nat.card ↥(Y.map π) := h2.symm
+    _ = Nat.card (S : Subgroup c.Lbar) := h3.symm
+    _ = 3 ^ 5 := hcardS
+
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

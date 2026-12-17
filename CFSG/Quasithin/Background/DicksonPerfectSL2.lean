@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.DicksonPerfectPSL2
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.LieType.CentralExt.SL2Lift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -17,7 +20,7 @@ theorem nonempty_mulEquiv_alt_five_of_simple {G : Type*} [Group G] [Finite G] [I
   obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
   have hP : Nat.card P = 5 := by
     rw [Sylow.card_eq_multiplicity, hG, show (60 : ℕ) = 5 * 12 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -57,14 +60,6 @@ theorem nonempty_mulEquiv_alt_five_of_simple {G : Type*} [Group G] [Finite G] [I
   exact CFSG.Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
     (Ω := Sylow 5 G) inferInstance hcard hG
 
-theorem card_psl2_five :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) = 60 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hF : Nat.card (ZMod 5) = 5 ^ 1 := by rw [Nat.card_zmod, pow_one]
-  rw [CFSG.GorensteinWalter.psl2_card_formula (ZMod 5) ⟨5, 1, by norm_num, by decide, le_rfl, hF⟩,
-    Nat.card_zmod]
-  norm_num
-
 theorem nonempty_psl2_five_equiv_alt :
     Nonempty (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5) ≃*
       alternatingGroup (Fin 5)) := by
@@ -103,7 +98,7 @@ theorem sl2_eq_one_or_negOne_of_mul_self (hp2 : p ≠ 2) {g : SL(2, ZMod p)} (hg
       ((ZMod.natCast_eq_zero_iff 2 p).1 h'))
   have hM : (g : Matrix (Fin 2) (Fin 2) (ZMod p)) * g = 1 := by
     simpa using congrArg Subtype.val hg
-  rcases matrix_eq_one_or_neg_one_of_sq_eq_one h2 hM g.2 with h | h
+  rcases fin_two_eq_one_or_eq_neg_one h2 hM g.2 with h | h
   · exact Or.inl (Subtype.ext h)
   · right
     apply Subtype.ext
@@ -227,10 +222,6 @@ theorem card_ker_pslMapOn (hp2 : p ≠ 2) {K : Subgroup (SL(2, ZMod p))} (hneg :
     rcases (mem_ker_pslMapOn y.1).1 y.2 with h | h
     · exact absurd (Subtype.ext (Subtype.ext h)) hy
     · exact Subtype.ext (Subtype.ext h)
-
-theorem card_sl2_five : Nat.card (SL(2, ZMod 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 theorem nonempty_equiv_sl2_five_of_equiv_alt_five (hp2 : p ≠ 2) {K : Subgroup (SL(2, ZMod p))}
     (hK : ⁅K, K⁆ = K) (e : K.map (pslMap p) ≃* alternatingGroup (Fin 5)) :

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryUnipotentCentralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -47,7 +48,7 @@ theorem u3_sylow_data {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {K : Type} [Group
     CFSG.AGLEmbedding.UnitaryModel.exists_equiv_psu
       (CFSG.AGLEmbedding.UnitaryModel.statedClassicalModel hd he)
   obtain ⟨S, hS⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_sylow_eq_rootGroup J hJ hK' hfix hf
-  obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_equiv_map_eq e T S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T S
   have hU : (T : Subgroup K).map e'.toMonoidHom =
       CFSG.UnitaryThreeRecognition.Model.rootGroup J hJ :=
     he'.trans hS

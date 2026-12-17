@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1NA
 public import CFSG.ClassicalInvolution.Sp62Rec.Pkg
 public import Certificates.Certificate550823
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Certificates.Kernel.Misc.YamakiCESound
+import Certificates.Kernel.Misc.YamakiCE.Final
+import CFSG.Shared.ClassicalInvolution.Solomon73.YamakiEnum
 
 public section
 
@@ -14,22 +18,10 @@ open scoped commutatorElement
 section Checks
 
 
-theorem ceEnumCheck_holds : ceEnumCheck () = true := Certificates.certificate550823.1
-
-theorem v0Check_holds : v0Check () = true := Certificates.certificate550823.2.1
-
-theorem centE0Check_holds : centE0Check () = true := Certificates.certificate550823.2.2.1
-
-theorem e64Check_holds : e64Check () = true := Certificates.certificate550823.2.2.2.1
-
-theorem a6Check_holds : a6Check () = true := Certificates.certificate550823.2.2.2.2.1
-
-theorem commCheck_holds : commCheck () = true := Certificates.certificate550823.2.2.2.2.2
-
 theorem ceEnumCheck_spec :
     enumOK (enumE ()) (gE ()) = true ∧ (enumE ()).elems.size = 11520 ∧
       enumOK (enumV0 ()) (gV0 ()) = true ∧ (enumV0 ()).elems.size = 32 := by
-  have h := ceEnumCheck_holds
+  have h := KD.YamakiCE.ceEnumCheck_holds
   simp only [ceEnumCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2⟩
 
@@ -40,18 +32,11 @@ theorem v0Check_spec :
       ∀ s ∈ idxHhat, ∀ j < (gV0 ()).size,
         ((enumV0 ()).lookup (compA (compA (genA ())[s]! (gV0 ())[j]!) (genA ())[s]!)).isSome =
           true := by
-  have h := v0Check_holds
+  have h := KD.YamakiCE.v0Check_holds
   simp only [v0Check, Bool.and_eq_true, allLt_iff, decide_eq_true_eq, List.all_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 end Checks
-
-theorem commutator_mem_of_index_two {G : Type*} [Group G] {K : Subgroup G} (hK : K.index = 2)
-    (a b : G) : ⁅a, b⁆ ∈ K := by
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hK,
-    Subgroup.mul_mem_iff_of_index_two hK, Subgroup.mul_mem_iff_of_index_two hK,
-    Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-  tauto
 
 theorem card_le_length_of_code_mem {B : Subgroup (StatedSp 3 (ZMod 2))} {M : List (Array ℕ)}
     (h : ∀ y ∈ B, code y ∈ M) : Nat.card B ≤ M.length := by
@@ -77,9 +62,6 @@ section Gens
 
 theorem size_gE : (gE ()).size = 2 := size_wordsA _ _
 
-theorem size_gV0 : (gV0 ()).size = 5 := by
-  simp only [gV0, Array.size_ofFn]
-
 theorem e0Words_letters : ∀ w ∈ e0Words, ∀ i ∈ w, i ∈ idxHhat := by
   decide
 
@@ -92,7 +74,7 @@ theorem gE_get : ∀ j < (gE ()).size, (gE ())[j]! = code (e0Gen j) := by
 
 theorem gV0_get : ∀ j < (gV0 ()).size, (gV0 ())[j]! = code (v0Gen j) := by
   intro j hj
-  rw [size_gV0] at hj
+  rw [KC.YamakiCE.size_gV0] at hj
   have hlt : v0Idx.getD j 0 < 12 := by
     interval_cases j <;> decide
   rw [v0Gen, code_ysp hlt]
@@ -130,7 +112,7 @@ theorem e0Gen_mem_E0 (j : ℕ) : e0Gen j ∈ E0 := by
     exact E0.one_mem
 
 theorem V0_eq_closure : V0 = Subgroup.closure (v0Gen '' Set.Iio (gV0 ()).size) := by
-  rw [size_gV0]
+  rw [KC.YamakiCE.size_gV0]
   have h1 : ∀ n < 12, (n ≤ 1 ∨ (3 ≤ n ∧ n ≤ 5)) → ∃ j < 5, v0Idx.getD j 0 = n := by
     decide
   have h2 : ∀ j < 5, v0Idx.getD j 0 < 12 ∧
@@ -168,7 +150,7 @@ theorem E0_eq_closure : E0 = Subgroup.closure (e0Gen '' Set.Iio (gE ()).size) :=
     omega
   rw [E0, Subgroup.commutator_le]
   intro g₁ h₁ g₂ h₂
-  have h := commutator_mem_of_index_two hidx ⟨g₁, h₁⟩ ⟨g₂, h₂⟩
+  have h := RankThree.GF2n.Parrott.commutator_mem_of_index_two hidx ⟨g₁, h₁⟩ ⟨g₂, h₂⟩
   rw [Subgroup.mem_subgroupOf, commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_mul,
     Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inv] at h
   rw [commutatorElement_def]
@@ -197,7 +179,7 @@ theorem card_V0 : Nat.card V0 = 32 := by
 
 theorem V0_mul_self : ∀ v ∈ V0, v * v = 1 := by
   intro v hv
-  obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_V0_iff_isSome v).mp hv)
+  obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_V0_iff_isSome v).mp hv)
   apply code_injective
   rw [code_mul, ← hie, code_one]
   exact v0Check_spec.2.1 i hi
@@ -269,8 +251,8 @@ instance V0_subgroupOf_E0_normal : (V0.subgroupOf E0).Normal :=
 
 theorem eq_of_commute_E0 : ∀ x ∈ Hhat, (∀ y ∈ E0, x * y = y * x) → x = 1 ∨ x = alpha := by
   intro x hxH hx
-  obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_Hhat_iff_isSome x).mp hxH)
-  have h := centE0Check_holds
+  obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_Hhat_iff_isSome x).mp hxH)
+  have h := KD.YamakiCE.centE0Check_holds
   simp only [centE0Check, allLt_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_true_eq] at h
   have hc : commOK (gE ()) (code x) = true := by
@@ -285,7 +267,7 @@ theorem eq_of_commute_E0 : ∀ x ∈ Hhat, (∀ y ∈ E0, x * y = y * x) → x =
     rw [code_one, ← hie, h1]
   · right
     apply code_injective
-    rw [code_alpha, ← hie, h1]
+    rw [Yamaki.code_alpha, ← hie, h1]
 
 end V0E0
 
@@ -306,12 +288,12 @@ theorem eq_A0_of_isE64 :
   intro B hBS hB
   obtain ⟨hcomm, hsq, hcard⟩ := hB
   suffices hle : B ≤ A0 from Subgroup.eq_of_le_of_card_ge hle (by rw [card_A0, hcard])
-  rw [_root_.IsConcreteLE.le_iff]
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem]
   by_contra hnot
   push Not at hnot
   obtain ⟨b, hbB, hbA⟩ := hnot
   obtain ⟨i, hi, hie⟩ := exists_lt_of_mem_S0 (hBS hbB)
-  have h := e64Check_holds
+  have h := KD.YamakiCE.e64Check_holds
   simp only [e64Check, allLt_iff, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
     decide_eq_true_eq] at h
   rcases h i hi with (h1 | h1) | h1
@@ -400,7 +382,7 @@ theorem a6Check_spec :
         (decide ((a6Table ())[i]! = 1) == ((enumV0 ()).lookup (enumE ()).elems[i]!).isSome) =
           true) ∧
       Equiv.Perm.sign a6Sigma1 = 1 ∧ Equiv.Perm.sign a6Sigma2 = 1 := by
-  have h := a6Check_holds
+  have h := KD.YamakiCE.a6Check_holds
   simp only [a6Check, Bool.and_eq_true, allLt_iff, decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -447,7 +429,7 @@ theorem exists_a6Hom_surjective : ∃ ψ : ↥E0 →* alternatingGroup (Fin 6),
       rw [← Subtype.coe_inj]
       rfl
     rw [hψ, hφ]
-    obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_E0_iff_isSome _).mp x.2)
+    obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_E0_iff_isSome _).mp x.2)
     have hk := a6Check_spec.2.1 i hi
     have hl : (enumE ()).lookup (code (x : StatedSp 3 (ZMod 2))) = some i := by
       have hnd : nodupOK (enumE ()) = true := by
@@ -516,7 +498,7 @@ theorem commMemCheck_spec :
     (∀ w ∈ commFixers ++ commConjs ++ commTriple,
       ((enumE ()).lookup (wordA (genA ()) w)).isSome = true) ∧
       ∀ k < (commGk ()).size, ((enumV0 ()).lookup (commGk ())[k]!).isSome = true := by
-  have h := commCheck_holds
+  have h := KD.YamakiCE.commCheck_holds
   simp only [commCheck, Bool.and_eq_true] at h
   have h1 := h.1.1.1
   simp only [commMemCheck, Bool.and_eq_true, List.all_eq_true, allLt_iff] at h1
@@ -524,7 +506,7 @@ theorem commMemCheck_spec :
 
 theorem commExprCheck_spec : ∀ i ∈ List.range 5, (∀ k ∈ commExpr.getD i [], k < 5) ∧
     wordA (commGk ()) (commExpr.getD i []) = (genA ())[v0Idx.getD i 0]! := by
-  have h := commCheck_holds
+  have h := KD.YamakiCE.commCheck_holds
   simp only [commCheck, Bool.and_eq_true] at h
   have h1 := h.2
   simp only [commExprCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h1
@@ -573,12 +555,12 @@ theorem commWords_E0 {w : List ℕ} (hw : w ∈ commFixers ++ commConjs ++ commT
 
 theorem commConj_mem_E0 {k : ℕ} (hk : k < 5) : yword (commConjs.getD k []) ∈ E0 := by
   have hmem : commConjs.getD k [] ∈ commConjs :=
-    getD_mem (by rw [show commConjs.length = 5 from rfl]; exact hk)
+    KS.Fi22Gen.getD_mem (by rw [show commConjs.length = 5 from rfl]; exact hk)
   exact commWords_E0 (List.mem_append_left _ (List.mem_append_right _ hmem))
 
 theorem commTriple_mem_E0 {k : ℕ} (hk : k < 3) : yword (commTriple.getD k []) ∈ E0 := by
   have hmem : commTriple.getD k [] ∈ commTriple :=
-    getD_mem (by rw [show commTriple.length = 3 from rfl]; exact hk)
+    KS.Fi22Gen.getD_mem (by rw [show commTriple.length = 3 from rfl]; exact hk)
   exact commWords_E0 (List.mem_append_right _ hmem)
 
 theorem closure_commG_le_V0 : Subgroup.closure (commG '' Set.Iio 5) ≤ V0 := by
@@ -589,7 +571,7 @@ theorem closure_commG_le_V0 : Subgroup.closure (commG '' Set.Iio 5) ≤ V0 := by
   exact commMemCheck_spec.2 k (by rw [size_commGk]; exact hk5)
 
 theorem V0_le_closure_commG : V0 ≤ Subgroup.closure (commG '' Set.Iio 5) := by
-  rw [V0_eq_closure, Subgroup.closure_le, size_gV0]
+  rw [V0_eq_closure, Subgroup.closure_le, KC.YamakiCE.size_gV0]
   rintro _ ⟨j, hj, rfl⟩
   have hj5 : j < 5 := Set.mem_Iio.mp hj
   obtain ⟨hks, hprod⟩ := commExprCheck_spec j (List.mem_range.mpr hj5)
@@ -656,7 +638,7 @@ theorem commutant_V0 : ∀ f : MulAut ↥(V0.subgroupOf E0),
     rw [this, mul_inv_cancel_right]
   have hαp : pi12 * alpha = alpha * pi12 :=
     Subgroup.mem_centralizer_singleton_iff.mp (Hhat_le_centralizer_alpha (S0_le_Hhat pi12_mem_S0))
-  have h := commCheck_holds
+  have h := KD.YamakiCE.commCheck_holds
   simp only [commCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨-, hfix⟩, htrip⟩, -⟩ := h
   simp only [commFixCheck, Bool.and_eq_true, allLt_iff, Bool.or_eq_true, Bool.not_eq_true',
@@ -691,7 +673,7 @@ theorem commutant_V0 : ∀ f : MulAut ↥(V0.subgroupOf E0),
     calc yword d * w = yword d * w * (yword d)⁻¹ * yword d := by group
       _ = w * yword d := by rw [← h1]
   have hw4 : w = 1 ∨ w = pi12 ∨ w = alpha ∨ w = pi12 * alpha := by
-    obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_V0_iff_isSome w).mp hwV)
+    obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_V0_iff_isSome w).mp hwV)
     have hfb : fixedBy (commFixers.map (wordA (genA ()))) (enumV0 ()).elems[i]! = true := by
       simp only [fixedBy, List.all_eq_true, List.mem_map, decide_eq_true_eq]
       rintro _ ⟨d, hd, rfl⟩
@@ -703,15 +685,15 @@ theorem commutant_V0 : ∀ f : MulAut ↥(V0.subgroupOf E0),
       cases h1
     · exact Or.inl (code_injective (by rw [← hie, h1, code_one]))
     · exact Or.inr (Or.inl (code_injective (by rw [← hie, h1, hcv])))
-    · exact Or.inr (Or.inr (Or.inl (code_injective (by rw [← hie, h1, code_alpha]))))
+    · exact Or.inr (Or.inr (Or.inl (code_injective (by rw [← hie, h1, Yamaki.code_alpha]))))
     · exact Or.inr (Or.inr (Or.inr
-        (code_injective (by rw [← hie, h1, code_mul, hcv, code_alpha]))))
+        (code_injective (by rw [← hie, h1, code_mul, hcv, Yamaki.code_alpha]))))
   have hct : ∀ k < 3, code (yword (commTriple.getD k []) * pi12 *
       (yword (commTriple.getD k []))⁻¹) =
         wordA (genA ()) (conjWord (commTriple.getD k []) commV1) := by
     intro k hk
     have hmem : commTriple.getD k [] ∈ commTriple :=
-      getD_mem (by rw [show commTriple.length = 3 from rfl]; exact hk)
+      KS.Fi22Gen.getD_mem (by rw [show commTriple.length = 3 from rfl]; exact hk)
     rw [← yword_pi12, show [4] = commV1 from rfl, ← yword_conjWord,
       code_yword (lt_of_mem_conjWord (commWords_lt (List.mem_append_right _ hmem)) (by decide))]
   obtain ⟨c0, hc0⟩ : ∃ c, yword (commTriple.getD 0 []) = c := ⟨_, rfl⟩
@@ -793,7 +775,7 @@ theorem commutant_V0 : ∀ f : MulAut ↥(V0.subgroupOf E0),
         _ = c0 * pi12 * c0⁻¹ * pi12 * alpha * alpha := by group
         _ = c2 * pi12 * c2⁻¹ * alpha * alpha := by rw [hxyz']
     have hα : alpha = 1 := (left_eq_mul.mp key)
-    rw [← code_alpha, hα, code_one]
+    rw [← Yamaki.code_alpha, hα, code_one]
 
 end Commutant
 

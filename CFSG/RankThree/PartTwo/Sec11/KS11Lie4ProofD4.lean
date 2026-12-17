@@ -10,7 +10,6 @@ import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 import CFSG.RankThree.SteinbergR3EEvenQuadraticSL2Fixed
 import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
@@ -18,10 +17,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -37,16 +34,16 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Statements
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import Certificates.Certificate43
-public import Certificates.Certificate7233Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -199,7 +196,7 @@ variable {K : Type} [Field K]
 theorem mem_orbitField_d4Outer {σ : K ≃+* K} (hσ : σ ^ 3 = 1) (c : K) :
     c ∈ orbitField TwistTag.D4 K σ.toRingHom d4Outer := by
   have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-    rw [← ringEquiv_pow_three_apply, hσ]
+    rw [← iter_three, hσ]
     rfl
   rw [orbitField_D4_zero_eq_top σ h3]
   exact Subfield.mem_top c
@@ -372,7 +369,7 @@ theorem threeBAt_d4 (hA : D4ThreeACent) (hB : D4ThreeBCent) {q : ℕ} {σ : K �
       have hf : Function.Injective f := fun a b h =>
         Subtype.ext (e.injective (congrArg Subtype.val h))
       have hJs : Group.IsSolvable J := Group.isSolvable_of_isSolvable_injective hf
-      exact ne_bot_of_mem_thetaComponentsIn hJ'
+      exact Sec21.Item2119End3Proof.ne_bot_of_mem_thetaComponentsIn' hJ'
         (eq_bot_of_isPerfect_of_isSolvable (isPerfect_of_mem_thetaComponentsIn hJ') hJs)
     · have e' : (N.comap e.toMonoidHom : Subgroup Z) ≃* N :=
         (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
@@ -443,7 +440,7 @@ theorem exists_d4_threeB (hC : D4ThreeConj) (hA : D4ThreeACent) (hB : D4ThreeBCe
     exact ⟨X, inferInstance, ⟨q, hq, hf⟩, he⟩
   obtain ⟨K, _, _, q, σ, hK, hσ, h3, hσ3, hsimple, ⟨E⟩⟩ := exists_d4_model hZ
   have hz3' : z ^ 3 = 1 := by
-    have h1 := KS11Lie3Proof.mem_center_of_conj_eq_one (x := z ^ 3) (by rw [map_pow, hz3])
+    have h1 := ii4_mem_center_of_conj_eq_one (c := z ^ 3) (by rw [map_pow, hz3])
     rwa [KS11Lie3Proof.center_eq_bot_d4 Z hZ', Subgroup.mem_bot] at h1
   have hz1 : z ≠ 1 := by
     rintro rfl

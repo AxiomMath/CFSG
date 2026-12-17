@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectGal
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,22 +15,13 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {T M L V H B D D₃ Z₁ : Subgroup G} {n : ℕ}
 
 omit [Finite G] in
-theorem conj_one_apply {L N : Subgroup G} {m : ℕ} (D : NatL2Data L N m) (w : Fin 2 → D.K) :
-    D.conj 1 w = w := by
-  obtain ⟨v, rfl⟩ : ∃ v : ↥N, Multiplicative.toAdd (D.E v) = w :=
-    ⟨D.E.symm (Multiplicative.ofAdd w), by simp⟩
-  have h1 : conjAct N (1 : Subgroup.normalizer (N : Set G)) v = v :=
-    Subtype.ext (by simp)
-  rw [NatL2Data.conj_apply, h1]
-
-omit [Finite G] in
 theorem conj_cube_apply {L N : Subgroup G} {m : ℕ} (D : NatL2Data L N m)
     {g : Subgroup.normalizer (N : Set G)} (hg : g * g * g = 1) (w : Fin 2 → D.K) :
     D.conj g (D.conj g (D.conj g w)) = w := by
   calc D.conj g (D.conj g (D.conj g w)) = D.conj (g * g * g) w := by
         rw [NatL2Data.conj_mul, NatL2Data.conj_mul]
     _ = D.conj 1 w := by rw [hg]
-    _ = w := conj_one_apply D w
+    _ = w := GH74.QTGen4.Ku.conjD_one D w
 
 omit [Finite G] in
 theorem normalizer_cube_eq_one {N : Subgroup G} {d : G} (hdN : d ∈ Subgroup.normalizer (N : Set G))
@@ -64,7 +57,7 @@ theorem conj_linear_of_pow_three {L N : Subgroup G} {m : ℕ} (D : NatL2Data L N
     exact smul_left_injective D.K hw h
   have ha : 1 ≤ m := by rcases hm with rfl | rfl <;> norm_num
   have hco : Nat.Coprime 3 m := by rcases hm with rfl | rfl <;> norm_num
-  have : CharP D.K 2 := CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D.card
+  have : CharP D.K 2 := char_two_of_card D.card
   have hσid : ∀ x, σ x = x :=
     Direct523Gal.eq_id_of_pow_three ha D.card hco σ hσ3
   intro a w
@@ -98,11 +91,11 @@ theorem step1_coord (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_
           coordN D v hv = μ • coordN D z hzN) := by
   obtain ⟨d, hd, hd1⟩ := s.exists_d
   have hdL : d ∈ L := s.D₃_le_L hd
-  have hd3 : d ^ 3 = 1 := pow_three_of_mem_of_card_three s.card_D₃ hd
+  have hd3 : d ^ 3 = 1 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ hd
   obtain ⟨hdN, hlin⟩ := conj_linear_of_pow_three D hm hdL hd3
   set g : Subgroup.normalizer (N : Set G) := ⟨d, hdN⟩ with hg
   have hzC : z ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
-    Subgroup.centralizer_le inf_le_left (quasithinOmegaOneCenter_le_inf T (s.Z₁_le_Z hz)).2
+    Subgroup.centralizer_le inf_le_left (SzF53B2.B2Base.zb_le_S T (s.Z₁_le_Z hz)).2
   have hzdN : d * z * d⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hLN hdL) z).mp hzN
   have hzdC : d * z * d⁻¹ ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -191,7 +184,7 @@ theorem step1_coord (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_
       rw [NatL2Data.conj_apply]
       congr 2
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       simp only [hg, Subgroup.coe_mul, pow_two]
     rw [← hgg, NatL2Data.conj_mul, hg2]
   have hcc : (1 + c) = c * c := by

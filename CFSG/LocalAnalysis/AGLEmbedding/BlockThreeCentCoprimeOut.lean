@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -24,10 +26,6 @@ theorem not_dvd_of_dvd_of_five_le {p m k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (
 theorem not_dvd_card_outer_of_mulEquiv_of_not_dvd {X X' : Type*} [Group X] [Group X']
     (e : X ≃* X') {p : ℕ} (h : ¬ p ∣ Nat.card (Outer X')) : ¬ p ∣ Nat.card (Outer X) := by
   rwa [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-
-theorem not_dvd_card_outer_of_centerQuotient {X : Type*} [Group X] [Group.IsPerfect X] {p : ℕ}
-    (h : ¬ p ∣ Nat.card (Outer (X ⧸ Subgroup.center X))) : ¬ p ∣ Nat.card (Outer X) :=
-  fun hp => h (hp.trans (card_outer_dvd_card_outer_centerQuotient X))
 
 open CFSG.LocalAnalysis.ComponentInitial in
 theorem card_outer_dvd_two_of_psl_two {X : Type} [Group X] {n : ℕ}
@@ -98,19 +96,19 @@ theorem not_dvd_card_outer_lie_two {X : Type} [Group X] (d : TauCeti.ValidLieTyp
   · cases d with
     | A r q =>
       change q.card = 2 at hd
-      obtain ⟨hp2, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hd
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp2, hf] at h
       exact not_dvd_card_outer_of_psl_two_of_five_le h hp hp5
     | twistedA r q =>
       change q.card = 2 at hd
-      obtain ⟨hp2, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
       rw [hp2, hf] at h
       exact not_dvd_card_outer_of_psu_prime_of_five_le h (Or.inl rfl) hp hp5
     | B r q =>
       change q.card = 2 at hd
-      obtain ⟨hp2, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have hr := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
         ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
       by_cases h2 : r = 2
@@ -137,13 +135,13 @@ theorem not_dvd_card_outer_lie_two {X : Type} [Group X] (d : TauCeti.ValidLieTyp
     | _ => exact hd.elim
   · simp only at hd
     subst hd
-    obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq7
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq7
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp7, hf] at h
     exact not_dvd_card_outer_of_psl_seven_of_five_le h hp hp5
   · simp only at hd
     subst hd
-    obtain ⟨hp3, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq3
+    obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
     rw [hp3, hf] at h
     exact not_dvd_card_outer_of_psu_prime_of_five_le h (Or.inr rfl) hp hp5

@@ -76,7 +76,7 @@ theorem card_commV_zpowers_eq_four [Finite V] (hV : ∀ v : V, v * v = 1)
   set c := x v * v⁻¹ with hc
   have hcU : c ∈ U := Subgroup.subset_closure ⟨x, Subgroup.mem_zpowers x, v, rfl⟩
   have hc1 : c ≠ 1 := fun h => hv (mul_inv_eq_one.1 h)
-  have hxc : x c ∈ U := apply_mem_commV_zpowers hcU
+  have hxc : x c ∈ U := PushingUpLit.BHS.apply_mem_commV_zpowers hcU
   have hxc1 : x c ≠ c := by
     intro h
     have hcfix : c ∈ fixV (Subgroup.zpowers x) := mem_fixV_zpowers_iff_apply.2 h

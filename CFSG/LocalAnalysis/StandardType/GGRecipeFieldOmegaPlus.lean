@@ -21,7 +21,7 @@ theorem commute_fieldAutP_of_mem_plusCompl (hm : 1 ≤ m) (σ : K ≃+* K)
     Commute (AutOm.fieldAutP m σ) c := by
   have hφ : ∀ τ : K ≃+* K, Commute (AutOm.fieldAutP m σ) (AutOm.fieldAutP m τ) := fun τ => by
     change _ * _ = _ * _
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute]
   obtain ⟨τ, rfl | rfl⟩ := hc
   · exact hφ τ
   · exact Commute.mul_right (AutOm.plusRefl_mul_fieldAutP hm σ).symm (hφ τ)

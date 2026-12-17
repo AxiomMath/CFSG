@@ -183,7 +183,7 @@ theorem card_sq_le_aux {z : G} (hzz : z * z = 1) :
           Nat.mul_le_mul h2 h1
         _ ≤ 2 * Nat.card H * Nat.card (H ⊓ centralizer (H : Set G) : Subgroup G) :=
           Nat.mul_le_mul_right _ (by omega)
-    · obtain ⟨a, haA, haZ⟩ := IsConcreteLE.not_le_iff_exists.1 hAZ
+    · obtain ⟨a, haA, haZ⟩ := not_le_iff_exists_mem_notMem.1 hAZ
       have haH : a ∈ H := hAH haA
       obtain ⟨y₀, hy₀, hne⟩ : ∃ y₀ ∈ H, ¬ a * y₀ = y₀ * a := by
         by_contra hcon

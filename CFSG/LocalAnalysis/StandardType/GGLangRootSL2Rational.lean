@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleSplit
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleField
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnGenAsm
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -21,7 +22,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 open scoped MatrixGroups
 
-private theorem conjSLn_WSL_uSL_of_charTwo {L : Type} [Field L] [CharP L 2] (c : L) :
+public theorem conjSLn_WSL_uSL_of_charTwo {L : Type} [Field L] [CharP L 2] (c : L) :
     CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL) (uSL c) = vSL c := by
   rw [CFSG.RankThree.Classical2.conjSLn_toGL]
   ext i j
@@ -30,7 +31,7 @@ private theorem conjSLn_WSL_uSL_of_charTwo {L : Type} [Field L] [CharP L 2] (c :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two, CharTwo.neg_eq]
 
-private theorem conjSLn_WSL_vSL_of_charTwo {L : Type} [Field L] [CharP L 2] (c : L) :
+public theorem conjSLn_WSL_vSL_of_charTwo {L : Type} [Field L] [CharP L 2] (c : L) :
     CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL) (vSL c) = uSL c := by
   rw [CFSG.RankThree.Classical2.conjSLn_toGL]
   ext i j
@@ -260,10 +261,6 @@ theorem rootSL2_WSL_mem_rationalComponent_of_neg_two
   exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.map_fix_le_rationalComponent
     S i hstab ψ hψS hψA (MonoidHom.id _) hψF ⊤ (fun _ _ => rfl) hKperf _ trivial
 
-private theorem charP_algebraicClosure_two' {K : Type} [Field K] [CharP K 2] :
-    CharP (AlgebraicClosure K) 2 :=
-  (Algebra.charP_iff (K := K) (L := AlgebraicClosure K) 2).symm.mpr inferInstance
-
 theorem realizes_rootReflection_of_mem
     {τ : Tag} {K : Type} [Field K] [Finite K] {p p₀ : ℕ} [NeZero p]
     (S : LangSetup τ (AlgebraicClosure K) p₀)
@@ -311,7 +308,7 @@ theorem rationalComponent_realizes_rootReflection
       g * ι₀ (Multiplicative.ofAdd s) * g⁻¹ =
         ι₀ (Multiplicative.ofAdd (TableBExc.torusAct τ p (rootReflection c) s)) := by
   classical
-  have : CharP (AlgebraicClosure K) 2 := charP_algebraicClosure_two'
+  have : CharP (AlgebraicClosure K) 2 := CFSG.charP_algebraicClosure_two
   intro c hc
   have hcr : IsRoot τ c := (isRootComponent_componentRoots (χ := rootCharHom a) i).isRoot c hc
   exact realizes_rootReflection_of_mem S ι hι hιι₀ i hY hcr

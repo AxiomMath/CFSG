@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecO5E
 public import CFSG.GroupTheory.NormalizerQuotientProduct
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddKernelSylowEquiv
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_6
 
 public noncomputable section
 
@@ -125,7 +127,7 @@ theorem properTwoGenCoreGamma_eq_top_of_oddKer_prod
       rw [map_mul, map_mul]
       exact hCcomm _ hxr _ hyr
     simpa using congrArg Subtype.val hcomm
-  obtain ⟨g, hg⟩ := CFSG.GroupTheory.exists_map_conj_le_sylow T hE0p
+  obtain ⟨g, hg⟩ := exists_map_conj_le_sylow T hE0p
   let E : Subgroup Y := E0.map (MulAut.conj g).toMonoidHom
   have hET : E ≤ T := hg
   have hEcard : Nat.card E = 16 := by

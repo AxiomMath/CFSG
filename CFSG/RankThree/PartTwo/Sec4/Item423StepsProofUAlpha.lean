@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item462Proof
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInnerBar
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,26 +43,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_centralizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (H : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have key : ∀ g' ∈ Subgroup.normalizer (H : Set G), ∀ z' ∈ Subgroup.centralizer (H : Set G),
-      g' * z' * g'⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
-    intro g' hg' z' hz'
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have hh' : g'⁻¹ * h * g'⁻¹⁻¹ ∈ H :=
-      (Subgroup.mem_normalizer_iff.mp (inv_mem hg') h).mp hh
-    have hc := Subgroup.mem_centralizer_iff.mp hz' _ hh'
-    calc h * (g' * z' * g'⁻¹) = g' * ((g'⁻¹ * h * g'⁻¹⁻¹) * z') * g'⁻¹ := by group
-      _ = g' * (z' * (g'⁻¹ * h * g'⁻¹⁻¹)) * g'⁻¹ := by rw [hc]
-      _ = g' * z' * g'⁻¹ * h := by group
-  refine ⟨fun hz => key g hg z hz, fun hz => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hz
-  rwa [show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at this
-
 theorem mem_normalizer_inSubgroup_pCore {H : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     g ∈ Subgroup.normalizer ((inSubgroup (CFSG.pCore 2) H : Subgroup G) : Set G) := by
@@ -74,31 +56,6 @@ theorem mem_normalizer_inSubgroup_pCore {H : Subgroup G} {g : G}
     rfl
   change (inSubgroup (CFSG.pCore 2) H).map (MulAut.conj g).toMonoidHom = _
   rw [key, hg']
-
-theorem mem_normalizer_centralizer_singleton {y g : G}
-    (hg : g ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) := by
-  have h := mem_normalizer_centralizer hg
-  have he : Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) =
-      Subgroup.centralizer ({y} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rwa [he] at h
-
-theorem mem_normalizer_subgroupOf {H K : Subgroup G} {g : K}
-    (hg : (g : G) ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((H.subgroupOf K : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp hg h
-
-theorem card_map_of_injOn {H K : Type*} [Group H] [Group K] (f : H →* K) (P : Subgroup H)
-    (hinj : Set.InjOn f (P : Set H)) : Nat.card (P.map f) = Nat.card P := by
-  have h1 : Nat.card (f '' (P : Set H)) = Nat.card (P : Set H) := Nat.card_image_of_injOn hinj
-  have e1 : Nat.card (P.map f) = Nat.card (f '' (P : Set H)) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun _ => Iff.rfl)
-  rw [e1, h1]
-  rfl
 
 theorem inf_eq_bot_of_kleinFour [Finite G] {U T A : Subgroup G} (hU : IsKleinFour U)
     (hUA : ⁅U, A⁆ = U) (hAU : A ≤ Subgroup.normalizer (U : Set G))
@@ -179,7 +136,7 @@ theorem thetaAct_mem_normalizer {L X : Subgroup G} {g : G}
     thetaQuotMulAut L (compAction L ⟨g, hg⟩) ∈
       Subgroup.normalizer (((X.subgroupOf (Subgroup.normalizer (L : Set G))).map
         ((thetaQuotMulAut L).comp (compAction L)) : Subgroup _) : Set _) :=
-  Subgroup.le_normalizer_map _ ⟨⟨g, hg⟩, mem_normalizer_subgroupOf hgX, rfl⟩
+  Subgroup.le_normalizer_map _ ⟨⟨g, hg⟩, Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer hgX, rfl⟩
 
 omit [Finite G] in
 theorem not_le_theta {L : Subgroup G} (hL : L ∈ thetaComponents 3 G) :
@@ -199,36 +156,10 @@ theorem not_le_theta {L : Subgroup G} (hL : L ∈ thetaComponents 3 G) :
   obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
   rw [h1 x', h1 y']
 
-theorem eq_one_of_mem_of_mem_thetaQuotCentralizer {L : Subgroup G}
-    (hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥) {x : G} (hxL : x ∈ L)
-    (hxC : x ∈ thetaQuotCentralizer L) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨n, hn, hne⟩ := hxC
-  rw [SetLike.mem_coe, MonoidHom.mem_ker, MonoidHom.comp_apply] at hn
-  have hn' : n = ⟨x, Subgroup.le_normalizer hxL⟩ := Subtype.ext hne
-  rw [hn'] at hn
-  change thetaQuotMulAut L (compAction L ⟨x, Subgroup.le_normalizer hxL⟩) = 1 at hn
-  rw [KFacts.thetaQuotMulAut_compAction_of_mem hxL] at hn
-  have hcen : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨x, hxL⟩ ∈
-      Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun σ : MulAut (L ⧸ aschbacherSolvableCore 3 L) => σ g) hn
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨x, hxL⟩
-        = (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨x, hxL⟩ * g *
-            (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨x, hxL⟩)⁻¹) *
-          QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨x, hxL⟩ := by rw [h]
-      _ = QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨x, hxL⟩ * g := by group
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
-  have hx3' : (⟨x, hxL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
-  have h1 := Item424Proof.eq_one_of_pow_three_of_not_dvd
-    (KFacts.not_three_dvd_card_aschbacherSolvableCore L) hcen hx3'
-  exact congrArg Subtype.val h1
-
 theorem eq_one_of_mk_eq_one {L : Subgroup G} {x : L}
     (hx : QuotientGroup.mk' (aschbacherSolvableCore 3 L) x = 1) (hx3 : x ^ 3 = 1) : x = 1 := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-  exact Item424Proof.eq_one_of_pow_three_of_not_dvd
+  exact StandardType.GGQ2Frame.UnitPlacement.ura_eq_one_of_pow_three
     (KFacts.not_three_dvd_card_aschbacherSolvableCore L) hx hx3
 
 end Action
@@ -252,7 +183,7 @@ omit [Finite G] in
 theorem mem_normalizer_X {U : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (U : Set G)) :
     g ∈ Subgroup.normalizer
       ((inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (U : Set G)) : Subgroup G) : Set G) :=
-  mem_normalizer_inSubgroup_pCore (mem_normalizer_centralizer hg)
+  mem_normalizer_inSubgroup_pCore (mem_normalizer_centralizer_of_mem_normalizer hg)
 
 theorem card_map_U {A U L : Subgroup G} (hU : IsKleinFour U) (hUA : ⁅U, A⁆ = U)
     (hAU : A ≤ Subgroup.normalizer (U : Set G)) (hL : L ∈ thetaComponents 3 G)
@@ -277,7 +208,7 @@ theorem card_map_U {A U L : Subgroup G} (hU : IsKleinFour U) (hUA : ⁅U, A⁆ =
     rw [hUinf, Subgroup.mem_bot] at h2
     have h3 : u⁻¹ * v = 1 := Subtype.ext h2
     exact (inv_mul_eq_one.mp h3)
-  rw [card_map_of_injOn _ _ hinj, ← @IsKleinFour.card_four _ _ hU]
+  rw [card_subgroup_map_eq_of_injOn _ _ hinj, ← @IsKleinFour.card_four _ _ hU]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUL).toEquiv
 
 theorem isPGroup_map_X {L X : Subgroup G} (hX : IsPGroup 2 X) :
@@ -388,7 +319,7 @@ theorem le_sup_of_inner {A B U L : Subgroup G} {a : G}
       g ∈ Subgroup.normalizer (X : Set G) := fun g hg => by
     apply mem_normalizer_X
     rw [hUO']
-    exact mem_normalizer_inSubgroup_pCore (mem_normalizer_centralizer_singleton hg)
+    exact mem_normalizer_inSubgroup_pCore (mem_normalizer_centralizer_of_mem_normalizer_zpowers hg)
   have hAU := le_normalizer_U hAe hBA hUO
   have hAX : ∀ x ∈ A, x ∈ Subgroup.normalizer (X : Set G) := fun x hx => mem_normalizer_X (hAU hx)
   have haL : a ∉ L := fun haL => ha1 (eq_one_of_mem_of_mem_thetaQuotCentralizer hZ haL
@@ -420,7 +351,7 @@ theorem le_sup_of_inner {A B U L : Subgroup G} {a : G}
       exact congrArg Subtype.val (hAe.1.is_comm.comm ⟨_, (Subgroup.mem_subgroupOf.mp x.2).1⟩
         ⟨_, (Subgroup.mem_subgroupOf.mp z.2).1⟩)
     · exact Subtype.ext (by simpa using hAe.2 _ (Subgroup.mem_subgroupOf.mp hz).1)
-  have hDe : CFSG.Assembly.IsElemAbelian 3 D := Item462Proof.isElemAbelian_map' π hALe
+  have hDe : CFSG.Assembly.IsElemAbelian 3 D := StandardType.ExcFrames.isElemAbelian_map_frame π hALe
   have hD9 : Nat.card D = 9 := by
     rw [hD, Sec8.imageModTheta, Item424Proof.card_map_mk_of_isPGroup hALp, ← hAL9]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
@@ -459,12 +390,12 @@ theorem le_sup_of_inner {A B U L : Subgroup G} {a : G}
     have hℓU : (ℓ : G) ∈ Subgroup.normalizer (U : Set G) := by
       rw [hUO]
       exact Item462Proof.le_normalizer_inSubgroup_pCore _ hℓC
-    exact Subgroup.le_normalizer_map π ⟨ℓ, mem_normalizer_subgroupOf hℓU, rfl⟩
+    exact Subgroup.le_normalizer_map π ⟨ℓ, Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer hℓU, rfl⟩
   have hDV : D ≤ Subgroup.normalizer (V : Set (L ⧸ aschbacherSolvableCore 3 L)) := by
     rintro _ ⟨ℓ, hℓ, rfl⟩
     have hℓU : (ℓ : G) ∈ Subgroup.normalizer (U : Set G) :=
       hAU (Subgroup.mem_subgroupOf.mp hℓ).1
-    exact Subgroup.le_normalizer_map π ⟨ℓ, mem_normalizer_subgroupOf hℓU, rfl⟩
+    exact Subgroup.le_normalizer_map π ⟨ℓ, Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer hℓU, rfl⟩
   have hX2 : IsPGroup 2 X := CFSG.pCore_isPGroup.map _
   have hR2 : IsPGroup 2 R := isPGroup_map_X hX2
   have hXU : X ≤ Subgroup.centralizer (U : Set G) := Subgroup.map_subtype_le _
@@ -536,7 +467,7 @@ theorem le_sup_of_l27 {A U L : Subgroup G} (hU : IsKleinFour U) (hUA : ⁅U, A�
     congr 1
     apply Subtype.ext
     change (L.normalizerMonoidHom ⟨x, hxN⟩ u : G) = u
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hc : (u : G) * x = x * u :=
       Subgroup.mem_centralizer_iff.mp (hXU hxX) _ (Subgroup.mem_subgroupOf.mp hu)
     rw [← hc, mul_inv_cancel_right]

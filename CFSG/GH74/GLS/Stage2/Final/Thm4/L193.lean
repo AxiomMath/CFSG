@@ -54,7 +54,7 @@ theorem ab_of_ctx19 (h1813 : Prop18_13) {G : Type} [Group G] [Finite G] {z : G} 
           conjugate (Cen z) g' = Cen z := by
     intro U' hle hn hel hc g' V hVQ hVel hVc hZV
     exact h1813 G z k S (Cen z) p h.base U' hle hn hel hc (conjugate (Cen z) g')
-      (isCoatom_conjugate' hcoat g') (Or.inr ⟨g', rfl, V, hVQ, hVel, hVc, hZV⟩)
+      (Bender.Thm1.isCoatom_conjugate hcoat g') (Or.inr ⟨g', rfl, V, hVQ, hVel, hVc, hZV⟩)
   refine ⟨c⁻¹, ?_⟩
   refine ⟨h.base.prime, h.base.odd, h.base.rank, hcoat, hsimple, hz2, ht2, ?_, ?_, h.t_ne, ⟨hnG, hb⟩⟩
   · exact (Subgroup.mem_centralizer_singleton_iff.mp htM).symm

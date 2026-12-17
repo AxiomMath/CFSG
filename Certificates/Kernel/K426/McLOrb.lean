@@ -73,8 +73,6 @@ open CFSG.KC.B3S3K CFSG.KC.K426K CFSG.RankThree.PartTwo.KFacts.K426
   relOKK 9 (mask 9) MB.BP (pw 275 9 (F 5)) mcl3RelsB 0 (pidn 275 9) (rpt 9 (mask 9) (MB.LR 0) q) &&
     ptailBranchIdxK 275 9 MB.LR MB.TR MB.BP (F 5) (pw 275 9 (F 5)) mcl3RelsB EB.N EB.T EB.S 10 q
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem ptail_succ (n w : Nat) (LR TR : Nat → Nat) (BP X : Nat) (XP : Nat → Nat)
     (rels : List (Nat × Nat × Nat)) (NE : Nat) (EP ES : Nat → Nat) (m i acc : Nat) :
     ptailIdxK n w LR TR BP X XP rels NE EP ES (Nat.succ m) i acc =
@@ -85,7 +83,7 @@ theorem ptail_succ (n w : Nat) (LR TR : Nat → Nat) (BP X : Nat) (XP : Nat → 
     !(relOKK w (mask w) BP XP rels i acc (rpt w (mask w) R k)) ||
       ptailIdxK n w LR TR BP X XP rels NE EP ES m (Nat.succ i)
         (pcomp n w (mask w) acc (TR (Nat.add (roff n (Nat.mul n w) R) k)))) = _
-  rw [strictB_eq']
+  rw [CFSG.KS.PF.strictB_eqP]
 
 theorem allN_guard_blocks {N : Nat} {f : Nat → Bool} (B K : Nat) (hN : Nat.ble N (B * K) = true)
     (h : ∀ s < K, allN B (fun j => !(Nat.blt (Nat.add (Nat.mul B s) j) N) ||

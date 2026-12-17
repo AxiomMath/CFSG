@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.Spin
 public import CFSG.ClassicalInvolution.Phan.Main
 public import CFSG.ClassicalInvolution.Phan.Standard
+import CFSG.Shared.ClassicalInvolution.Generic.LineModelUnitary
 
 public section
 
@@ -20,11 +21,6 @@ section Pairs
 
 variable {G : Type} [Group G]
 
-theorem linearBlockStandardPair_symm {F : Type} [Field F] {W K L : Subgroup G}
-    (h : LinearBlockStandardPair F W K L) : LinearBlockStandardPair F W L K := by
-  obtain ⟨θ, c, hrange, hker, hcases⟩ := h
-  exact ⟨θ, c, hrange, hker, hcases.symm⟩
-
 theorem exists_linearBlockStandardPair {F : Type} [Field F] {A K L : Subgroup G}
     (h : Commutes K L ∨ LinearA2Pair F A K L ∨ LinearA2Pair F A L K) (hnc : ¬ Commutes K L) :
     ∃ W, LinearBlockStandardPair F W K L := by
@@ -32,28 +28,9 @@ theorem exists_linearBlockStandardPair {F : Type} [Field F] {A K L : Subgroup G}
   · exact absurd h hnc
   · exact h.linearBlockStandardPair
   · obtain ⟨W, hW⟩ := h.linearBlockStandardPair
-    exact ⟨W, linearBlockStandardPair_symm hW⟩
+    exact ⟨W, Generic.linearBlockStandardPair_symm hW⟩
 
 variable {K₀ : Type} [Field K₀] [Finite K₀] {p f : ℕ} [Fact p.Prime] [CharP K₀ p]
-
-theorem unitaryBlockStandardPair_symm {W K L : Subgroup G}
-    (h : UnitaryBlockStandardPair K₀ p f W K L) : UnitaryBlockStandardPair K₀ p f W L K := by
-  obtain ⟨θ, c, hrange, hker, hcases⟩ := h
-  exact ⟨θ, c, hrange, hker, hcases.symm⟩
-
-theorem unitaryBlockStandardPair_sup_of_a2Pair (hK : Nat.card K₀ = (p ^ f) ^ 2)
-    (hq : p ^ f ≠ 2) {E P Q : Subgroup G} (h : UnitaryA2Pair K₀ p f E P Q) :
-    UnitaryBlockStandardPair K₀ p f (P ⊔ Q) P Q := by
-  obtain ⟨θ, hker, hP, hQ, -, -⟩ := h
-  have e : ∀ B : Subgroup (Su K₀ p f 3),
-      B.map (MulAut.conj (1 : Su K₀ p f 3)⁻¹).toMonoidHom = B := fun B => by
-    rw [inv_one]
-    exact conjSub_one B
-  refine ⟨θ, 1, ?_, hker, Or.inl ⟨?_, ?_⟩⟩
-  · rw [MonoidHom.range_eq_map, ← CFSG.ClassicalInvolution.Phan.B12_sup_B23 hK hq,
-      Subgroup.map_sup, hP, hQ]
-  · rw [e, hP]
-  · rw [e, hQ]
 
 theorem exists_unitaryBlockStandardPair_sup (hK : Nat.card K₀ = (p ^ f) ^ 2) (hq : p ^ f ≠ 2)
     {A P Q : Subgroup G}
@@ -61,31 +38,9 @@ theorem exists_unitaryBlockStandardPair_sup (hK : Nat.card K₀ = (p ^ f) ^ 2) (
     (hnc : ¬ Commutes P Q) : UnitaryBlockStandardPair K₀ p f (P ⊔ Q) P Q := by
   rcases h with h | h | h
   · exact absurd h hnc
-  · exact unitaryBlockStandardPair_sup_of_a2Pair hK hq h
+  · exact UnitaryA2Pair.unitaryBlockStandardPair_sup hK hq h
   · rw [sup_comm]
-    exact unitaryBlockStandardPair_symm (unitaryBlockStandardPair_sup_of_a2Pair hK hq h)
-
-theorem nonempty_equiv_left_of_a2Pair (hK : Nat.card K₀ = (p ^ f) ^ 2) {E P Q : Subgroup G}
-    (h : UnitaryA2Pair K₀ p f E P Q) : Nonempty (Su K₀ p f 2 ≃* P) := by
-  obtain ⟨θ, hker, hP, -, -, -⟩ := h
-  have hinj : Function.Injective (θ.comp (embSUid (unitaryInvolution K₀ p f) 2)) := by
-    rw [injective_iff_map_eq_one]
-    intro g hg
-    exact eq_one_of_embSUid_mem_center hK 2 (hker hg)
-  refine ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr ?_)⟩
-  rw [← hP]
-  exact MonoidHom.range_comp _ _
-
-theorem nonempty_equiv_right_of_a2Pair (hK : Nat.card K₀ = (p ^ f) ^ 2) {E P Q : Subgroup G}
-    (h : UnitaryA2Pair K₀ p f E P Q) : Nonempty (Su K₀ p f 2 ≃* Q) := by
-  obtain ⟨θ, hker, -, hQ, -, -⟩ := h
-  have hinj : Function.Injective (θ.comp (embSUid (unitaryInvolution K₀ p f) 0)) := by
-    rw [injective_iff_map_eq_one]
-    intro g hg
-    exact eq_one_of_embSUid_mem_center hK 0 (hker hg)
-  refine ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr ?_)⟩
-  rw [← hQ]
-  exact MonoidHom.range_comp _ _
+    exact Generic.unitaryBlockStandardPair_symm (UnitaryA2Pair.unitaryBlockStandardPair_sup hK hq h)
 
 end Pairs
 
@@ -229,8 +184,8 @@ theorem weakPhan_recognition_of_frame_three_of_unitary {K₀ : Type} [Field K₀
   obtain ⟨L, hL, hne, hnc⟩ := Fr.exists_not_commutes hconn hP
   rcases hlin P hP L hL hne with h | h | h
   · exact absurd h hnc
-  · exact nonempty_equiv_left_of_a2Pair hK h
-  · exact nonempty_equiv_right_of_a2Pair hK h
+  · exact UnitaryA2Pair.nonempty_equiv_left hK h
+  · exact UnitaryA2Pair.nonempty_equiv_right hK h
 
 end Three
 

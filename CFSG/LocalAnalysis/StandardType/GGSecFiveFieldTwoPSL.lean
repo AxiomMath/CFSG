@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.CompPSL
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDPSL
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeIRGTyLabelAux
 public import CFSG.LocalAnalysis.StandardType.GGSixTCLiftGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -133,21 +134,6 @@ theorem exists_lift_component {X : Type} [Group X] [Finite X] (m f : ℕ) (hf : 
   rw [hcentT]
   exact hL'comp
 
-private theorem isSolvable_SL_two_of_card_two {F : Type} [Field F] [Finite F]
-    (hcard : Nat.card F = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF : Fintype.card F = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hcard
-  obtain ⟨e⟩ := TauCeti.nonempty_mulEquiv_permFinThree hF
-  have : Group.IsSolvable (Equiv.Perm (Fin 3)) :=
-    Equiv.Perm.isSolvable (by norm_num)
-  have hGL : Group.IsSolvable (GL (Fin 2) F) :=
-    Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := Matrix.SpecialLinearGroup.toGL) Matrix.SpecialLinearGroup.toGL_injective
-
 section Cert
 
 
@@ -204,7 +190,7 @@ theorem block_of_component {X : Type} [Group X] [Finite X] (m f : ℕ) (hf : 1 �
     have hcard : Nat.card (GaloisField 2 1) = 2 := by
       rw [GaloisField.card 2 1 one_ne_zero]
       norm_num
-    have := isSolvable_SL_two_of_card_two hcard
+    have := isSolvable_SL_two hcard
     have : Group.IsSolvable (bmPSL_embedHom eidx P Pinv hPP hPinvP).range :=
       Group.isSolvable_of_surjective (f := (bmPSL_embedHom eidx P Pinv hPP hPinvP).rangeRestrict)
         (bmPSL_embedHom eidx P Pinv hPP hPinvP).rangeRestrict_surjective

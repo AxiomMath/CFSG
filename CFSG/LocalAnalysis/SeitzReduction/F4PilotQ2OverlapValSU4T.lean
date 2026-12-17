@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -97,11 +99,6 @@ theorem su4Mid_mul_of_mem {g h : SU f4Frob 4} (hg : g ∈ Subgroup.centralizer {
 theorem coe_su4RhoT (g : Subgroup.centralizer {su4T}) :
     ((su4RhoT g : GL (Fin 2) F4c) : Matrix (Fin 2) (Fin 2) F4c) = su4Mid (su4M g) := rfl
 
-theorem fin4_rev0 : Fin.rev (0 : Fin 4) = 3 := rfl
-theorem fin4_rev1 : Fin.rev (1 : Fin 4) = 2 := rfl
-theorem fin4_rev2 : Fin.rev (2 : Fin 4) = 1 := rfl
-theorem fin4_rev3 : Fin.rev (3 : Fin 4) = 0 := rfl
-theorem fin2_rev0 : Fin.rev (0 : Fin 2) = 1 := rfl
 theorem fin2_rev1 : Fin.rev (1 : Fin 2) = 0 := rfl
 
 @[expose] def mk2 (p : F4c × F4c × F4c × F4c) : Matrix (Fin 2) (Fin 2) F4c :=
@@ -154,7 +151,7 @@ theorem su4_mid_unitary {g : M4c} (hU : conjTr f4Frob g * (antidiag 4 : M4c) * g
   have e := congrFun (congrFun hU a.castSucc.succ) b.castSucc.succ
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_four] at e
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_two]
-  simp only [fin4_rev0, fin4_rev1, fin4_rev2, fin4_rev3, fin2_rev0, fin2_rev1] at e ⊢
+  simp only [CFSG.fin4_rev0, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3, fin2_rev0, fin2_rev1] at e ⊢
   fin_cases a <;> fin_cases b <;> simp_all [su4Mid, antidiag]
 
 @[expose] def par2 (A : Matrix (Fin 2) (Fin 2) F4c) : F4c × F4c × F4c × F4c :=
@@ -279,6 +276,6 @@ theorem su4_card_ker_rhoT : Nat.card su4RhoT.ker = 32 := by
 
 theorem su4_card_centralizer_t : Nat.card (Subgroup.centralizer ({su4T} : Set (SU f4Frob 4))) =
     576 := by
-  rw [card_eq_card_ker_mul_card_range su4RhoT, su4_card_ker_rhoT, su4_card_range_rhoT]
+  rw [orth_card_eq_ker_mul_range su4RhoT, su4_card_ker_rhoT, su4_card_range_rhoT]
 
 end CFSG.SeitzReduction.F4Pilot

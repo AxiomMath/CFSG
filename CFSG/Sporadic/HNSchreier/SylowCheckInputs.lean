@@ -1,12 +1,12 @@
 
 module
 
-public import CFSG.Sporadic.HNSchreier.ThreeCheckBase
-public import CFSG.Sporadic.HNSchreier.FALocalCheckBase
 public import CFSG.Sporadic.HNSchreier.SylowData
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheckBase
-public meta import CFSG.Sporadic.HNSchreier.FALocalCheckBase
 public meta import CFSG.Sporadic.HNSchreier.SylowData
+public import CFSG.Sporadic.HNSchreier.FALocalCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.FALocalCheckInputs
+public import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
 
 public section
 

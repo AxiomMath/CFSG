@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataSplitGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataSplitCheck
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.J4.QTOutNorm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem eps_conj (k : Fin 6) (c : Fin 11 → F2) :
     rw [vecOfMask_rowsXor, vecOfMask_maskOf]
     rfl
   have key : eta uJ 11 (act (letterOf k) (maskOf c)) = eta uJ 11 (maskOf (c ᵥ* Amat k)) := by
-    apply eta_congr_testBit
+    apply ASVolI.burnsideJ4NP_col_eta_congr
     intro j hj
     have := congrFun h3 ⟨j, hj⟩
     simp only [vecOfMask] at this
@@ -84,11 +85,6 @@ theorem exists_letterOf_eq {ℓ : ℤ} (hℓ : ℓ ∈ letters) : ∃ k : Fin 6,
   · exact ⟨4, by decide⟩
   · exact ⟨5, by decide⟩
 
-theorem comm_of_conj_eq {H : Type*} [Group H] {x y : H} (h : x * y * x⁻¹ = y) :
-    x * y = y * x :=
-  calc x * y = (x * y * x⁻¹) * x := by group
-    _ = y * x := by rw [h]
-
 theorem word_prod_mem_Eg (hM : MatFacts) (hF : J4Facts) {w : List ℤ}
     (hwl : ∀ ℓ ∈ w, ℓ ∈ letters) (htriv : ∀ j < 11, w.foldr act (2 ^ j) = 2 ^ j) :
     (w.map XJ).prod ∈ Eg uJ 11 := by
@@ -101,7 +97,7 @@ theorem word_prod_mem_Eg (hM : MatFacts) (hF : J4Facts) {w : List ℤ}
     have h1 := word_conj XJ act w (fun ℓ hℓ c => hX_all hM (hwl ℓ hℓ) c) (2 ^ j)
     rw [htriv j hj, eta_two_pow hj] at h1
     have h2 : (w.map XJ).prod * uJ j * ((w.map XJ).prod)⁻¹ = uJ j := h1
-    exact comm_of_conj_eq (x := (w.map XJ).prod) (y := uJ j) h2
+    exact commute_of_conj_eq (g := (w.map XJ).prod) (a := uJ j) h2
   generalize (w.map XJ).prod = x at hxH hu ⊢
   have hcomm : ∀ y ∈ Eg uJ 11, x * y = y * x := by
     intro y hy
@@ -173,10 +169,5 @@ end Main
 end CFSG.EvenSporadicStandard.J4Std.DataSplit
 
 namespace CFSG.EvenSporadicStandard.J4Std
-
-theorem splitData_J4
-    {G : Type} [Group G] (ι : CFSG.Sporadic.J4.J →* G) (hι : Function.Injective ι) :
-    SplitData ι.range ((CFSG.Sporadic.J4.QT.Eg CFSG.Sporadic.J4.QT.uJ 11).map ι) :=
-  DataSplit.splitData_J4' ι hι
 
 end CFSG.EvenSporadicStandard.J4Std

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSUNorm
 public import CFSG.Timmesfeld.LieEmbed.UnitaryWittN
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -132,15 +133,6 @@ private lemma mem_planePerp_iff {F : Type} [Field F] [Finite F] [CharP F 2] {f :
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hx
     rw [(suH hc n).add_left, (suH hc n).smul_left, (suH hc n).smul_left, h1, h2, mul_zero,
       mul_zero, add_zero]
-
-private lemma span_plane_le_span_frame {F : Type} [Field F] {n : ℕ} {v w v' w' : Fin n → F} :
-    Submodule.span F {v, w} ≤ Submodule.span F {v, w, v', w'} := by
-  refine Submodule.span_mono ?_
-  intro z hz
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢
-  rcases hz with rfl | rfl
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
 
 private lemma frame_proj_mem_W {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     {hc : Nat.card F = (2 ^ f) ^ 2} {n : ℕ} {v w v' w' : Fin n → F}
@@ -534,41 +526,6 @@ private lemma suRadTheta_transv_apply {F : Type} [Field F] [Finite F] [CharP F 2
   rw [hgt, map_add, htz, htA _ (suRadTheta hfr g ⟨natRep (SU (unitaryInvolution F 2 f) n) t z,
     htW z z.2⟩).2]
   abel
-
-private lemma su_exists_fixed_ne_zero_ne_one {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
-    ∃ t : F, unitaryInvolution F 2 f t = t ∧ t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hord : orderOf g = Nat.card Fˣ := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hcard : Nat.card Fˣ = (2 ^ f) ^ 2 - 1 := by
-    have : Fintype F := Fintype.ofFinite F
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hc]
-  set q := 2 ^ f with hq
-  have hq4 : 4 ≤ q := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have hqord : q ^ 2 - 1 = orderOf g := by
-    rw [hord, hcard, hq]
-  have hpow : g ^ (q ^ 2 - 1) = 1 := by
-    rw [hqord]
-    exact pow_orderOf_eq_one g
-  have hexp : (q + 1) * q = (q ^ 2 - 1) + (q + 1) := by
-    have ha : 1 ≤ q ^ 2 := one_le_pow₀ (show 1 ≤ q by omega)
-    have h1 : (q + 1) * q = q ^ 2 + q := by ring
-    have h2 : (q ^ 2 - 1) + (q + 1) = q ^ 2 + q := by omega
-    rw [h1, h2]
-  have hu : (g ^ (q + 1) : Fˣ) ^ q = g ^ (q + 1) := by
-    rw [← pow_mul, hexp, pow_add, hpow, one_mul]
-  refine ⟨((g ^ (q + 1) : Fˣ) : F), ?_, ?_, ?_⟩
-  · rw [unitaryInvolution_apply, ← hq, ← Units.val_pow_eq_pow_val]
-    exact congrArg (fun u : Fˣ => (u : F)) hu
-  · exact Units.ne_zero _
-  · intro h1
-    have hlt : q + 1 < orderOf g := by
-      rw [← hqord, Nat.lt_sub_iff_add_lt]
-      nlinarith [hq4]
-    exact (pow_ne_one_of_lt_orderOf (by omega : q + 1 ≠ 0) hlt) (Units.ext h1)
 
 private lemma compV_tv {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     {hc : Nat.card F = (2 ^ f) ^ 2} {n : ℕ} {v w v' w' : Fin n → F}

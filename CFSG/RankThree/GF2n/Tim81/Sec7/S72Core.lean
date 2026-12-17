@@ -15,6 +15,8 @@ import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.LocalAnalysis.EvenBN.Common.RadicalRank
 public import CFSG.RankThree.GF2n.Tim81.Recog.L2Gen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -35,8 +37,8 @@ private theorem L2Datum.exists_sylow_pair (hS : Sec7Hyp M V n f) (hD : L2Datum M
   have hBM : B ≤ M := (hS.sec5.le_M_of_mem_sigmaSet hD.memB).1
   have hXM : A ⊔ B ≤ M := _root_.sup_le hAM hBM
   have : IsMulCommutative ↥A := hD.l2.isElemAbelian.1
-  obtain ⟨S₁, hS₁⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self_eq_one ha2)
-  obtain ⟨S₂, hS₂⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self_eq_one hb2)
+  obtain ⟨S₁, hS₁⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self ha2)
+  obtain ⟨S₂, hS₂⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self hb2)
   have hne : S₁ ≠ S₂ := by
     intro hEq
     have haS : a ∈ (S₁ : Subgroup ↥(A ⊔ B)) := hS₁ (Subgroup.mem_zpowers a)
@@ -50,12 +52,12 @@ private theorem L2Datum.exists_sylow_pair (hS : Sec7Hyp M V n f) (hD : L2Datum M
   set T₂ : Subgroup G := (S₂ : Subgroup ↥(A ⊔ B)).map (A ⊔ B).subtype with hT₂
   have hT₁eq : T₁ = conjSubgroup (g₁ : G) A := by
     have hmap := congrArg (Subgroup.map (A ⊔ B).subtype) hg₁
-    rw [← CFSG.GroupTheory.map_conjSubgroup,
+    rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75,
       Subgroup.map_subgroupOf_eq_of_le (le_sup_left : A ≤ A ⊔ B)] at hmap
     exact hT₁.trans hmap.symm
   have hT₂eq : T₂ = conjSubgroup (g₂ : G) A := by
     have hmap := congrArg (Subgroup.map (A ⊔ B).subtype) hg₂
-    rw [← CFSG.GroupTheory.map_conjSubgroup,
+    rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75,
       Subgroup.map_subgroupOf_eq_of_le (le_sup_left : A ≤ A ⊔ B)] at hmap
     exact hT₂.trans hmap.symm
   have hT₁sig : T₁ ∈ sigmaSet M V := by
@@ -763,7 +765,7 @@ private theorem Sec5Hyp.card_inf_centralizer_commutator_le (hS : Sec5Hyp M V) {C
     _ ≤ Nat.card V * Nat.card C := hcardSet
     _ = Nat.card V ^ 2 := by
         obtain ⟨g, rfl, -⟩ := hC
-        rw [card_conjSubgroup, pow_two]
+        rw [Stroth80.natCard_conjSubgroup, pow_two]
 
 private theorem Sec5Hyp.exists_commutator_eq (hS : Sec5Hyp M V) {C : Subgroup G}
     (hC : C ∈ sigmaSet M V) {y : G} (hy : y ∈ Pc M V) (hyC : y ∉ cenOf C) {v : G}

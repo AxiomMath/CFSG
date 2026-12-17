@@ -10,16 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P54
 open CFSG Subgroup Assembly.LowTwoRank
 open scoped commutatorElement
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {w x : G} (hw : orderOf w = 2)
-    (hx : x ∈ zpowers w) : x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, hw]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_one]
-
 theorem pPrimeCore_eq_bot_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q]
     (hQ : IsQuasisimple Q) (hZ : IsPGroup 2 (center Q)) (h2 : 2 ∣ Nat.card Q) :
     pPrimeCore 2 Q = ⊥ := by
@@ -117,17 +107,11 @@ theorem exists_mulEquiv_of_card_ker_two {U S Y : Type} [Group U] [Group S] [Grou
     (MonoidHom.ker_eq_bot_iff α).1 (Subgroup.eq_bot_of_card_eq _ h1)
   exact ⟨MulEquiv.ofBijective α ⟨hinj, hαs⟩, hker.symm.trans hηker⟩
 
-theorem isTwoComponentIn_of_normal {G : Type*} [Group G] {J A : Subgroup G} (hJA : J ≤ A)
-    (hn : (J.subgroupOf A).Normal) (hq : IsQuasisimple J) (hO : pPrimeCore 2 J = ⊥) :
-    IsTwoComponentIn J A :=
-  ⟨hJA, Subgroup.Normal.isSubnormal hn, hq.1, LocalCores.isQuasisimple_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).symm hq⟩
-
 theorem isSLTwoOver_quot {J : Type} [Group J] [Finite J] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ f) (hJ : IsSLTwoOver (p ^ f) J) : IsSLTwoOver (p ^ f) (J ⧸ pPrimeCore 2 J) := by
   have hf : 1 ≤ f := Nat.one_le_iff_ne_zero.mpr fun h => by rw [h, pow_zero] at h5; omega
   obtain ⟨-, -, -, hO⟩ := Lemma47.sl2_facts hp hp2 hf h5 hJ
-  exact isSLTwoOver_of_mulEquiv
+  exact OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso
     ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).symm hJ
 
 theorem lieModel_psl_of_isSLTwoOver {J : Type} [Group J] [Finite J] {p f : ℕ} (hp : p.Prime)
@@ -135,8 +119,8 @@ theorem lieModel_psl_of_isSLTwoOver {J : Type} [Group J] [Finite J] {p f : ℕ} 
     Blueprint.LieModel (J ⧸ Open.fusionZStar J) .PSL 2 p f := by
   have hf : 1 ≤ f := Nat.one_le_iff_ne_zero.mpr fun h => by rw [h, pow_zero] at h5; omega
   obtain ⟨-, -, hlie, hO⟩ := Lemma47.sl2_facts hp hp2 hf h5 hJ
-  exact GSThmB.OddQuot.lieModel_of_equiv
-    (QuotientGroup.quotientMulEquivOfEq (Frame.fusionZStar_eq_center hO)).symm hlie
+  exact Blueprint.LieModel.of_mulEquiv
+    (QuotientGroup.quotientMulEquivOfEq (N36.fusionZStar_eq_center hO)).symm hlie
 
 theorem isQuasisimple_of_isSLTwoOver {J : Type} [Group J] [Finite J] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (hJ : IsSLTwoOver (p ^ f) J) :

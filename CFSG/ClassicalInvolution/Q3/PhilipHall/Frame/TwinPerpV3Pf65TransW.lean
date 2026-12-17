@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpWz
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2208
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -46,9 +47,9 @@ theorem exists_conj_of_farW (hP : Q3CL.PartIHypG Ω)
   have hz : IsUniqueInvolution K z := hd.hz
   have hz' : IsUniqueInvolution K' z := hd.hzK'
   have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
-  obtain ⟨ρ₀, hρ₀⟩ := Q3.TL4.exists_rep_of_involution_mem_gen c hP.cls hK hz hzW
-  obtain ⟨ρ₁, hρ₁⟩ := Q3.TL4.exists_rep_of_involution_mem_gen c hP.cls hK' hz' hzW
-  obtain ⟨σ, hσ⟩ := Q3.TL4.exists_rep_of_involution_mem_gen c hP.cls hJ hw hwW
+  obtain ⟨ρ₀, hρ₀⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hK hz hzW
+  obtain ⟨ρ₁, hρ₁⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hK' hz' hzW
+  obtain ⟨σ, hσ⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hJ hw hwW
   have hKtw : K ∈ twinSet Ω K := mem_twinSet_self hK hz
   have hJK : J ≠ K := fun h => hJt (h ▸ hKtw)
   have hJK' : J ≠ K' := fun h => hJt (h ▸ hd.hK')

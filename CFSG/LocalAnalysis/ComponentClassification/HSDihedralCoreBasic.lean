@@ -10,25 +10,6 @@ open CFSG Subgroup CFSG.ABGLocalTools
 
 variable {X : Type} [Group X] {A : Type} [Group A]
 
-theorem mem_of_isSylowOf_centralizer [Finite X] {t : X} (ht : orderOf t = 2) {S : Subgroup X}
-    (hS : IsSylowOf 2 S (centralizer ({t} : Set X))) : t ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have ht2 : IsPGroup 2 (zpowers t) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, ht, pow_one]
-  have hle : zpowers t ≤ normalizer (S : Set X) := by
-    rw [zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun s hs => ?_)
-    exact mem_centralizer_singleton_iff.mp (hS.le hs)
-  have hsup : IsPGroup 2 (S ⊔ zpowers t : Subgroup X) :=
-    hS.isPGroup.to_sup_of_normal_left' ht2 hle
-  have htH : zpowers t ≤ centralizer ({t} : Set X) := by
-    rw [zpowers_le]
-    exact mem_centralizer_singleton_iff.mpr rfl
-  have heq := hS.eq_of_le le_sup_left (sup_le hS.le htH) hsup
-  rw [← heq]
-  exact mem_sup_right (mem_zpowers t)
-
 namespace LocalDatum
 
 variable (Δ : LocalDatum X A)

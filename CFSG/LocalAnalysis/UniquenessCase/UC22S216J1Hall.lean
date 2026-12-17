@@ -7,6 +7,7 @@ import CFSG.Walter.J1Props.Facts
 import CFSG.Walter.Models
 import CFSG.Adapters.Certificate43Check
 import TauCeti.GroupTheory.Sylow.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,7 +22,7 @@ private theorem uc22s216_not_dvd_of_permutes_J1 {X : Type} [Group X] [Finite X]
     (hq2 : q ≠ 2) (hsq : ¬ q ^ 2 ∣ 175560) (h8 : ∀ n : ℕ, n ∣ 8 → n % q = 1 → n = 1) :
     ¬ q ∣ Nat.card ↥B := by
   intro hqB
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact q.Prime := ⟨hq⟩
   have hX : Nat.card X = 175560 := by

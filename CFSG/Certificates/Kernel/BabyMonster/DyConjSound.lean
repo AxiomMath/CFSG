@@ -28,8 +28,6 @@ open scoped Matrix
 @[expose] def MonoOK (Ms : List ℕ) (T NM : ℕ) : Prop :=
   netOK Ms T NM = true ∧ netV Ms T = true ∧ allAligned Ms = true
 
-theorem shifts_dyDs : shifts16 dyDs = true := by decide
-
 theorem xor_8192 {v : ℕ} (hv : v < 16384) :
     (v ^^^ 8192) % 8192 = v % 8192 ∧ (v ^^^ 8192) / 8192 = 1 - v / 8192 ∧ v ^^^ 8192 < 16384 := by
   obtain ⟨h, l, hl, hh, rfl⟩ : ∃ h l, l < 2 ^ 13 ∧ h < 2 ∧ v = 2 ^ 13 * h + l :=
@@ -148,7 +146,7 @@ theorem labMat_word : ∀ (L : List (List ℕ × ℕ × ℕ)), (∀ l ∈ L, Mon
     have e : cjWord ((l :: L).map (·.1)) ((l :: L).map (·.2.1)) x =
         cjWord (L.map (·.1)) (L.map (·.2.1)) (cjLetter l.1 l.2.1 x) := by
       change forceB (cjLetter l.1 l.2.1 x) (fun x' => cjWord (L.map (·.1)) (L.map (·.2.1)) x') = _
-      rw [forceB_apply]
+      rw [BenesW.forceB_eq]
     obtain ⟨h3, h4⟩ := labMat_word L (fun l' hl' => hL l' (List.mem_cons_of_mem _ hl')) _ h1
     rw [e, h4, h2, List.map_cons, List.prod_cons, Matrix.mul_assoc]
     exact ⟨h3, rfl⟩

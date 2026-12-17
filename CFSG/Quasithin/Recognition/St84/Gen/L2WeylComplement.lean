@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.L2SectionBorel
 import CFSG.CGT.Timmesfeld75.L2Swap
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,7 +14,7 @@ open scoped MatrixGroups
 
 theorem wElt_conj_torusElt_inv {F : Type} [Field F] [CharP F 2] (a : Fˣ) :
     (wElt : SL(2, F)) * torusElt a * wElt⁻¹ = (torusElt a)⁻¹ := by
-  apply sl2_ext
+  apply SL_ext_entries
   all_goals
     sl2_simp
     simp only [CharTwo.neg_eq]

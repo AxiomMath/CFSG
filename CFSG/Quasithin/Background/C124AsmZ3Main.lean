@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C124AsmFrattini
 public import CFSG.Quasithin.Background.C124AsmZ3Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -60,7 +61,7 @@ theorem Q_le_normalizer_Y0 :
     rw [← h1]
     exact hgA
   intro q hq
-  exact mem_normalizer_of_conj (key q hq) (fun g hg => by
+  exact mem_normalizer_of_conj' (key q hq) (fun g hg => by
     simpa using key q⁻¹ ((pCoreOf 2 X).inv_mem hq) g hg)
 
 theorem S_le_normalizer_Y0
@@ -75,7 +76,7 @@ theorem S_le_normalizer_Y0
     rw [← E.pi_conj B hsX (E.hLX hgL)]
     exact hA s hs _ hgA
   intro s hs
-  exact mem_normalizer_of_conj (key s hs) (fun g hg => by
+  exact mem_normalizer_of_conj' (key s hs) (fun g hg => by
     simpa using key s⁻¹ ((baum R).inv_mem hs) g hg)
 
 end EntryPlus

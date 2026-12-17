@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldParam
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaNeighbour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -147,7 +148,7 @@ theorem nsCore_omega_facts_two {m : ℕ} (hset : SeitzSetting G L) (hK : Nat.car
   ·
     have h1 := hov.2.2.2
     rw [← hθη] at h1
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ηe _).symm h1
+    exact LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ηe _).symm h1
 
 theorem nsCore_inf_centralizer_eq_of_omega_two {m : ℕ} (hset : SeitzSetting G L)
     (hK : Nat.card K = 2) (hm : 3 ≤ m) (e : L ≃* StatedSp (m + 1) K) {t : G}

@@ -16,18 +16,6 @@ section Generic
 
 variable {G : Type*} [Group G] {C : Subgroup G} {c l : G}
 
-theorem comm_mem_perfectCore_right (hc : c ∈ C) (hl : l ∈ perfectCore C) :
-    ⁅c, l⁆ ∈ perfectCore C := by
-  have h := (perfectCore_normal C).conj_mem ⟨l, perfectCore_le C hl⟩
-    (Subgroup.mem_subgroupOf.2 hl) ⟨c, hc⟩
-  rw [commutatorElement_def]
-  exact mul_mem (Subgroup.mem_subgroupOf.1 h) (inv_mem hl)
-
-theorem comm_mem_perfectCore_left (hc : c ∈ C) (hl : l ∈ perfectCore C) :
-    ⁅l, c⁆ ∈ perfectCore C := by
-  rw [← commutatorElement_inv]
-  exact inv_mem (comm_mem_perfectCore_right hc hl)
-
 end Generic
 
 section L3

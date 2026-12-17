@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Transport
 public import CFSG.GH74.Generic.BProg.B2.GenLocPsl2Full
 public import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -105,7 +106,7 @@ private lemma t0_ne_u0 : t0 ≠ u0 := by
 private def V0 : Subgroup (PSL2 (ZMod 11)) := Subgroup.closure ({t0, u0} : Set (PSL2 (ZMod 11)))
 
 private lemma V0_card : Nat.card V0 = 4 :=
-  CFSG.GroupTheory.card_closure_pair_eq_four t0_mul_self u0_mul_self t0_comm_u0
+  w183k3_card_closure_pair t0_mul_self u0_mul_self t0_comm_u0
     t0_ne_one u0_ne_one t0_ne_u0
 
 private lemma V0_coe :
@@ -448,7 +449,7 @@ private lemma parrottGen_of_involutions {t u : PSL2 (ZMod 11)}
   let H : Subgroup (PSL2 (ZMod 11)) :=
     Subgroup.closure ({t, u} : Set (PSL2 (ZMod 11)))
   have hHcard : Nat.card H = 4 :=
-    CFSG.GroupTheory.card_closure_pair_eq_four ht hu hcomm ht1 hu1 hne
+    w183k3_card_closure_pair ht hu hcomm ht1 hu1 hne
   have hHp : IsPGroup 2 H :=
     IsPGroup.of_card (p := 2) (n := 2) (by rw [hHcard]; norm_num)
   have hV0p : IsPGroup 2 V0 :=

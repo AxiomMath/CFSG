@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Tor
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVU58Blk
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Tor
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -136,13 +140,13 @@ theorem emb4G_injective : Function.Injective (emb4G (K := K)) := by
   simpa [blk4G, reindex_apply] using this
 
 theorem blk4G_diagGL (t : Fin 3 → Kˣ) :
-    blk4G (TauCeti.diagGL t) = diagonal ![(t 0 : K), (t 1 : K), (t 2 : K),
+    blk4G (Matrix.GeneralLinearGroup.diagonal t) = diagonal ![(t 0 : K), (t 1 : K), (t 2 : K),
       (((t 0 * t 1 * t 2)⁻¹ : Kˣ) : K)] := by
-  have hdet : GeneralLinearGroup.det (TauCeti.diagGL t) = t 0 * t 1 * t 2 := by
+  have hdet : GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal t) = t 0 * t 1 * t 2 := by
     apply Units.ext
-    rw [GeneralLinearGroup.val_det_apply, TauCeti.diagGL_coe, det_diagonal, Fin.prod_univ_three]
+    rw [GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal, Fin.prod_univ_three]
     simp
-  rw [blk4G, hdet, TauCeti.diagGL_coe, fromBlocks_diagonal]
+  rw [blk4G, hdet, Matrix.GeneralLinearGroup.coe_diagonal_apply, fromBlocks_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -210,7 +214,7 @@ theorem unitary_tau3_25 {ω : F25ˣ} (hω3 : ω ^ 3 = 1) (v : Fin 3 → ZMod 3) 
     (((tau3 hω3 (.ofAdd v) : GL (Fin 3) F25) : Matrix (Fin 3) (Fin 3) F25).map
       (· ^ (5 ^ 1)))ᵀ * (tau3 hω3 (.ofAdd v) : GL (Fin 3) F25) = 1 := by
   have h0 : ((0 : F25) ^ (5 ^ 1)) = 0 := by norm_num
-  rw [tau3_apply, TauCeti.diagGL_coe, diagonal_map (f := fun x : F25 => x ^ (5 ^ 1)) h0,
+  rw [tau3_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (f := fun x : F25 => x ^ (5 ^ 1)) h0,
     diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext i
@@ -226,7 +230,7 @@ theorem unitary_permGL3_25 :
   fin_cases i <;> fin_cases j <;> simp [permMat3, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem card_SU45 : Nat.card SU45 = 3 ^ (3 + 1) * 364000000 := by
-  have h := CFSG.RankThree.PartTwo.Sec4.RonanK429.RowV.card_statedSU_eq_int
+  have h := GH74.GLS.Stage2.Final.ModelOrd.card_statedSU_int
     (unitaryFieldData_galoisField 5 1 le_rfl) (n := 4) (by norm_num)
   have h' : ((Nat.card SU45 : ℕ) : ℤ) = ((3 ^ (3 + 1) * 364000000 : ℕ) : ℤ) := by
     rw [h]
@@ -284,7 +288,7 @@ theorem exists_conj_eq_torusU (hω : orderOf ω = 3) (E : Subgroup SU45) (hE : L
     ∃ x : SU45, E.map (MulAut.conj x).toMonoidHom = torusOmega (τU hω3) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P₀, hP₀⟩ := exists_sylow_torusExt (τU_injective hω3 hω) wU_pow_three (wU_mul_τU hω3)
-    rot3_ne KFacts.KS21.L44.card_V3 card_SU45 (by norm_num)
+    rot3_ne card_V3 card_SU45 (by norm_num)
   have hEp : IsPGroup 3 E := IsPGroup.of_card (n := 3) (by rw [hE.2]; norm_num)
   obtain ⟨Q, hEQ⟩ := hEp.exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq SU45 P₀ Q
@@ -295,7 +299,7 @@ theorem exists_conj_eq_torusU (hω : orderOf ω = 3) (E : Subgroup SU45) (hE : L
     rw [card_torusOmega (τU_injective hω3 hω)]
     exact card_fix3_lt
   obtain ⟨-, heq⟩ := card_le_of_le_torusExt (τU_injective hω3 hω) wU_pow_three (wU_mul_τU hω3)
-    rot3_norm' hfix (isElemAbelian_map _ hE.1) hle
+    rot3_norm' hfix (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1) hle
   refine ⟨h⁻¹, heq ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective, hE.2,
     card_torusOmega (τU_injective hω3 hω), card_V3_three]
@@ -368,7 +372,7 @@ theorem moves_torusU (hω : orderOf ω = 3) :
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨_, ⟨b, -, rfl⟩, rfl⟩
       refine ⟨Sec21.TablesL44.res (Sec21.TablesL44.ext b ∘ σ),
-        KFacts.KS21.L44.three_smul_V3 _, ?_⟩
+        three_smul_V3 _, ?_⟩
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, conj_permMat_τU hω3 hn b]
     · rw [Subgroup.card_map_of_injective (MulAut.conj n).injective]
   have hns : n * τU hω3 (.ofAdd a) * n⁻¹ ∉ Subgroup.zpowers (τU hω3 (.ofAdd a)) := by
@@ -391,7 +395,7 @@ theorem e27Move_SU45 : E27Move SU45 := by
 @[expose] noncomputable def projEquivU : CFSG.Open.StatedProj SU45 ≃*
     CFSG.Assembly.RankThreeEven.projSU 4 5 1 :=
   (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage SU45).trans
-    (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 5 1))
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 5 1))
 
 @[expose] noncomputable def piU : SU45 →* CFSG.Assembly.RankThreeEven.projSU 4 5 1 :=
   projEquivU.toMonoidHom.comp
@@ -459,10 +463,10 @@ theorem incl2_injective : Function.Injective incl2 := by
   fin_cases i <;> simpa [incl2] using h'
 
 theorem unitary_diagGL_neg :
-    (((TauCeti.diagGL ![-1, -1, 1] : GL (Fin 3) F25) : Matrix (Fin 3) (Fin 3) F25).map
-      (· ^ (5 ^ 1)))ᵀ * (TauCeti.diagGL ![-1, -1, 1] : GL (Fin 3) F25) = 1 := by
+    (((Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1] : GL (Fin 3) F25) : Matrix (Fin 3) (Fin 3) F25).map
+      (· ^ (5 ^ 1)))ᵀ * (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1] : GL (Fin 3) F25) = 1 := by
   have h0 : ((0 : F25) ^ (5 ^ 1)) = 0 := by norm_num
-  rw [TauCeti.diagGL_coe, diagonal_map (f := fun x : F25 => x ^ (5 ^ 1)) h0,
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (f := fun x : F25 => x ^ (5 ^ 1)) h0,
     diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext i
@@ -475,12 +479,12 @@ theorem unitary_diagGL_neg :
   · simp
 
 @[expose] noncomputable def tU : SU45 :=
-  ⟨emb4G (TauCeti.diagGL ![-1, -1, 1]), emb4G_mem unitary_diagGL_neg⟩
+  ⟨emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]), emb4G_mem unitary_diagGL_neg⟩
 
 theorem tU_sq : tU ^ 2 = 1 := by
   apply Subtype.ext
   rw [Subgroup.coe_pow]
-  change emb4G (TauCeti.diagGL ![-1, -1, 1]) ^ 2 = 1
+  change emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) ^ 2 = 1
   rw [← map_pow, ← map_pow]
   have : (![-1, -1, 1] : Fin 3 → F25ˣ) ^ 2 = 1 := by
     funext i
@@ -491,12 +495,12 @@ theorem tU_comm {ω : F25ˣ} (hω3 : ω ^ 3 = 1) (v : Multiplicative (Fin 3 → 
     tU * τU hω3 v = τU hω3 v * tU := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul]
-  change emb4G (TauCeti.diagGL ![-1, -1, 1]) * emb4G (tau3 hω3 v) =
-    emb4G (tau3 hω3 v) * emb4G (TauCeti.diagGL ![-1, -1, 1])
+  change emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) * emb4G (tau3 hω3 v) =
+    emb4G (tau3 hω3 v) * emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1])
   rw [← map_mul, ← map_mul]
   congr 1
-  change TauCeti.diagGL ![-1, -1, 1] * TauCeti.diagGL (powVec ω hω3 v) =
-    TauCeti.diagGL (powVec ω hω3 v) * TauCeti.diagGL ![-1, -1, 1]
+  change Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1] * Matrix.GeneralLinearGroup.diagonal (powVec ω hω3 v) =
+    Matrix.GeneralLinearGroup.diagonal (powVec ω hω3 v) * Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]
   rw [← map_mul, ← map_mul, mul_comm (![-1, -1, 1] : Fin 3 → F25ˣ)]
 
 theorem tU_ne_one : piU tU ≠ 1 := by
@@ -506,8 +510,8 @@ theorem tU_ne_one : piU tU ≠ 1 := by
   obtain ⟨c, hc⟩ := hS
   have h0 := congrArg (fun g : GL (Fin 4) F25 => (g : Matrix (Fin 4) (Fin 4) F25) 0 0) hc
   have h3 := congrArg (fun g : GL (Fin 4) F25 => (g : Matrix (Fin 4) (Fin 4) F25) 3 3) hc
-  change _ = blk4G (TauCeti.diagGL ![-1, -1, 1]) 0 0 at h0
-  change _ = blk4G (TauCeti.diagGL ![-1, -1, 1]) 3 3 at h3
+  change _ = blk4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) 0 0 at h0
+  change _ = blk4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) 3 3 at h3
   rw [blk4G_diagGL] at h0 h3
   simp [GeneralLinearGroup.scalar] at h0 h3
   have hm : ((-1 : F25ˣ) : F25) = 1 := by rw [← h0, h3, Units.val_one]
@@ -527,10 +531,10 @@ theorem invE9_projSU45 : InvE9 (CFSG.Assembly.RankThreeEven.projSU 4 5 1) := by
   set F₀ : Subgroup SU45 := ((τU hω3).comp incl2).range with hF₀
   have hF₀T : F₀ ≤ T := by
     rintro _ ⟨v, rfl⟩
-    exact ⟨Multiplicative.toAdd (incl2 v), KFacts.KS21.L44.three_smul_V3 _, rfl⟩
+    exact ⟨Multiplicative.toAdd (incl2 v), three_smul_V3 _, rfl⟩
   have hTe : CFSG.Assembly.IsElemAbelian 3 T := isElemAbelian_torusOmega _
   have hT3 : ∀ x ∈ T, x ^ 3 = 1 := fun x hx => hTe.2 x hx
-  have hF₀e : CFSG.Assembly.IsElemAbelian 3 F₀ := isElemAbelian_mono hF₀T hTe
+  have hF₀e : CFSG.Assembly.IsElemAbelian 3 F₀ := Sec19.SimsC198.isElemAbelian_of_le hF₀T hTe
   have hTc : Nat.card T = 27 := by
     rw [hT, card_torusOmega (τU_injective hω3 hω), card_V3_three]
     norm_num
@@ -546,8 +550,8 @@ theorem invE9_projSU45 : InvE9 (CFSG.Assembly.RankThreeEven.projSU 4 5 1) := by
     have hr : (piU.comp B.subtype).range = B.map piU := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [← hr, ← Nat.card_congr (MonoidHom.ofInjective hi).toEquiv]
-  refine ⟨F₀.map piU, T.map piU, Subgroup.map_mono hF₀T, isElemAbelian_map _ hF₀e,
-    by rw [hcardmap F₀ hF₀T, hF₀c], ⟨isElemAbelian_map _ hTe, by rw [hcardmap T le_rfl, hTc]⟩,
+  refine ⟨F₀.map piU, T.map piU, Subgroup.map_mono hF₀T, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF₀e,
+    by rw [hcardmap F₀ hF₀T, hF₀c], ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hTe, by rw [hcardmap T le_rfl, hTc]⟩,
     piU tU, tU_ne_one, by rw [← map_pow, tU_sq, map_one], ?_⟩
   rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
   rw [← map_mul, ← map_mul]
@@ -582,7 +586,7 @@ theorem center_eq_bot_of_noThreeCover' {X : Type} [Group X]
   intro L _ _ _ hL hp ⟨e⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := hp.exists_card_eq
-  have hn3 := h3 L (HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hL) ⟨e⟩
+  have hn3 := h3 L (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL) ⟨e⟩
   rcases k with _ | k
   · exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, pow_zero])
   · exact absurd (hk ▸ dvd_pow_self 3 (Nat.succ_ne_zero k)) hn3

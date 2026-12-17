@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim78Lemma218
 public import CFSG.Timmesfeld.RankOne.SL2
 import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,15 +28,8 @@ theorem eq_upperElt_of_mulVec_eq {A : Matrix.SpecialLinearGroup (Fin 2) F}
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
   refine ⟨(A : Matrix (Fin 2) (Fin 2) F) 0 1, ?_⟩
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_upperElt, h0, h1]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, h0, h1]
   rw [h1, h0] at hdet
-  simpa using hdet
-
-theorem diag_mul_diag {D : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hD : (D : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
-    (D : Matrix (Fin 2) (Fin 2) F) 0 0 * (D : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-  have hdet := D.2
-  rw [Matrix.det_fin_two, hD] at hdet
   simpa using hdet
 
 theorem mul_upperElt_eq {D : Matrix.SpecialLinearGroup (Fin 2) F}
@@ -44,7 +38,7 @@ theorem mul_upperElt_eq {D : Matrix.SpecialLinearGroup (Fin 2) F}
   have hdd := diag_mul_diag hD
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, coe_upperElt, hD]
+    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, hD]
   linear_combination (-(((D : Matrix (Fin 2) (Fin 2) F) 0 0) * ρ)) * hdd
 
 theorem commutator_upperElt {D : Matrix.SpecialLinearGroup (Fin 2) F}
@@ -89,25 +83,13 @@ theorem exists_diag_eq [Finite F] {H : Type*} [Group H]
   obtain ⟨x, hx⟩ := hbij.2 μ
   exact ⟨x, by simpa [a] using congrArg Units.val hx⟩
 
-theorem mulVec_mulVec_inv (P : Matrix.SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F) :
-    (P : Matrix (Fin 2) (Fin 2) F) *ᵥ ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) :
-      Matrix (Fin 2) (Fin 2) F) *ᵥ v = v := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-theorem mulVec_inv_mulVec (P : Matrix.SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F) :
-    ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ
-      (P : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
 @[expose] def mulVecEquiv (P : Matrix.SpecialLinearGroup (Fin 2) F) :
     Multiplicative (Fin 2 → F) ≃* Multiplicative (Fin 2 → F) where
   toFun v := Multiplicative.ofAdd ((P : Matrix (Fin 2) (Fin 2) F) *ᵥ Multiplicative.toAdd v)
   invFun v := Multiplicative.ofAdd (((P⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) :
     Matrix (Fin 2) (Fin 2) F) *ᵥ Multiplicative.toAdd v)
-  left_inv v := by simp only [toAdd_ofAdd, mulVec_inv_mulVec, ofAdd_toAdd]
-  right_inv v := by simp only [toAdd_ofAdd, mulVec_mulVec_inv, ofAdd_toAdd]
+  left_inv v := by simp only [toAdd_ofAdd, sl_mulVec_inv, ofAdd_toAdd]
+  right_inv v := by simp only [toAdd_ofAdd, sl_mulVec_inv', ofAdd_toAdd]
   map_mul' v w := by simp only [toAdd_mul, Matrix.mulVec_add, ofAdd_add]
 
 theorem toAdd_mulVecEquiv (P : Matrix.SpecialLinearGroup (Fin 2) F)
@@ -146,8 +128,8 @@ theorem exists_normalized {n : ℕ} {X W : Subgroup G} (h : InducesNaturalSL2 n 
     have h1 := hφψ z w w' hww
     simp only [MulEquiv.trans_apply, toAdd_mulVecEquiv, h1, MonoidHom.comp_apply,
       MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, Matrix.SpecialLinearGroup.coe_mul,
-      ← Matrix.mulVec_mulVec, mulVec_mulVec_inv]
-  · simp only [MulEquiv.trans_apply, toAdd_mulVecEquiv, ← hP, mulVec_inv_mulVec]
+      ← Matrix.mulVec_mulVec, sl_mulVec_inv']
+  · simp only [MulEquiv.trans_apply, toAdd_mulVecEquiv, ← hP, sl_mulVec_inv]
 
 end Bor
 

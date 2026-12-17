@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611H
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,7 +33,7 @@ theorem cent_z_Qs_le_E {α : G} (hα : AlphaSpec S z t α) {q : G}
     exact ⟨hq.1, mem_centralizer_singleton_iff.2 hqz⟩
   obtain ⟨e', he', a, ha, hge⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (zpowers_le.2 (h.SC h.zS)) hmem
-  rcases mem_zpowers_sq_eq_one h.z_sq ha with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq ha with h1 | h1
   · rw [hge, h1, mul_one]; exact he'
   · exfalso
     apply h.z_not_mem_Qs hα
@@ -81,7 +83,7 @@ theorem cent_z_conj_mem_U {α : G} (hα : AlphaSpec S z t α) (hF : EFacts611 E 
   obtain ⟨s, hs, e, he, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer h.E_le_cent_S hu
   have e2 : g * (s * e) * g⁻¹ = (g * s * g⁻¹) * (g * e * g⁻¹) := by group
   rw [e2]
-  exact mul_mem (mem_sup_left (hgS s hs)) (mem_sup_right (hgE e he))
+  exact mul_mem (Subgroup.mem_sup_left (hgS s hs)) (Subgroup.mem_sup_right (hgE e he))
 
 theorem cent_z_mem_normalizer {α : G} (hα : AlphaSpec S z t α) (hF : EFacts611 E t)
     (hWr : ∃ hz : z ∈ centralizer ({β} : Set G),

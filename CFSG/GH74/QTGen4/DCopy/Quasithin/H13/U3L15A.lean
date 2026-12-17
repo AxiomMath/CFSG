@@ -29,7 +29,7 @@ theorem setting4_of_case_b_F4 (h1332 : Stmt13_3_2_F4) {T L V : Subgroup G} [IsMu
     ⟨⟨hMmax, sup_le le_normalizer hTN⟩, fun M' hM' => huniq M' hM'.1 hM'.2⟩
   obtain ⟨hVT, hTV, hfsu, -, -⟩ := hall V hV
   have hLV : L ≤ normalizer (V : Set G) := hV.2.2.1
-  have ha6 : IsA6On L V := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) hnat
+  have ha6 : IsA6On L V := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat
   have hVf := fun v (hv : v ∈ V) => mem_reducedAggregate' (hV.1 hv)
   have hO : pCoreOf 2 L ≤ centralizer (V : Set G) := by
     refine (pCoreOf_le_pCoreOf_sup hTN).trans ?_
@@ -45,7 +45,7 @@ theorem setting4_of_case_b_F4 (h1332 : Stmt13_3_2_F4) {T L V : Subgroup G} [IsMu
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hLTV : L ⊔ T ≤ normalizer (V : Set G) := sup_le hLV hTV
   have hNL : normalizer (V : Set G) ≤ normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le

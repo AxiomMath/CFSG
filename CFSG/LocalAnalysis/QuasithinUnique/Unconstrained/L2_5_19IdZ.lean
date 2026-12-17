@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,9 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section ZCtx
 
 variable {G : Type} [Group G]
-
-theorem pow_four_eq (a : G) : a ^ 4 = (a * a) * (a * a) := by
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 structure ZCtx (K Ki : Subgroup G) (t i : G) : Prop where
   t_sq : t * t = 1
@@ -57,7 +57,7 @@ theorem z_cK {z : G} (hz : z ∈ centerOf Ki) : z ∈ Subgroup.centralizer (K : 
 
 theorem mem_closure_cases {x : G} (hx : x ∈ Subgroup.closure ({t, i} : Set G)) :
     x = 1 ∨ x = t ∨ x = i ∨ x = t * i :=
-  mem_closure_pair_of_involutions c.t_sq c.i_sq c.ti hx
+  closure_pair_subset c.t_sq c.i_sq c.ti hx
 
 theorem tconj_mem {z : G} (hz : z ∈ centerOf Ki) : t⁻¹ * z * t ∈ centerOf Ki := by
   have hN : ∀ y ∈ Ki, t⁻¹ * y * t ∈ Ki := fun y hy => by
@@ -131,7 +131,7 @@ theorem bound_w {w : G} (hwt : w * t = t * w) (hwi : w * i = i * w)
 theorem inv_fixed {z : G} (hz : z ∈ centerOf Ki) (hz2 : z * z = 1) (hzt : z * t = t * z)
     (hz1 : z ≠ 1) (hzi : z ≠ i) : False := by
   refine c.bound_w hzt (c.z_comm_i hz) (c.z_cK hz) ?_ ?_
-  · rw [pow_four_eq, hz2, one_mul]
+  · rw [pow_four_eq_mul, hz2, one_mul]
   · intro hmem
     rcases c.mem_closure_cases hmem with h | h | h | h
     · exact hz1 h
@@ -203,7 +203,7 @@ theorem inv_invol {z : G} (hz : z ∈ centerOf Ki) (hz2 : z * z = 1) (hz1 : z �
 
 theorem ord4 {z : G} (hz : z ∈ centerOf Ki) (hz2 : z * z = i) : False := by
   have hz4 : z ^ 4 = 1 := by
-    rw [pow_four_eq, hz2, c.i_sq]
+    rw [pow_four_eq_mul, hz2, c.i_sq]
   have hzi : z * i = i * z := c.z_comm_i hz
   have hztZ : t⁻¹ * z * t ∈ centerOf Ki := c.tconj_mem hz
   have hit : t⁻¹ * i * t = i := by
@@ -349,7 +349,7 @@ theorem mem_of_inner (hiKi : i ∈ Ki) {l : G} (hl : l ∈ Ki)
       rcases c.center_sub hsqZ with h | h
       · rw [h, one_mul]
       · rw [h]; exact c.i_sq
-    rw [pow_four_eq]
+    rw [pow_four_eq_mul]
     exact hsq
   by_cases hmem : t * l⁻¹ ∈ Subgroup.closure ({t, i} : Set G)
   · have ht : t = (t * l⁻¹) * l := by group

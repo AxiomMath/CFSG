@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.LieType.SteinbergBRMulEquivCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,28 +40,13 @@ theorem map_inSubgroup_perfectResidual {G G' : Type*} [Group G] [Group G'] (e : 
     rfl
   rw [inSubgroup, inSubgroup, ← h1, Subgroup.map_map, Subgroup.map_map, h2]
 
-theorem map_centralizer_singleton {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set G') := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg e h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
 noncomputable def perfectResidualCentralizerEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (z : G) :
     inSubgroup perfectResidual (Subgroup.centralizer ({z} : Set G)) ≃*
       inSubgroup perfectResidual (Subgroup.centralizer ({e z} : Set G')) :=
   ((inSubgroup perfectResidual (Subgroup.centralizer ({z} : Set G))).equivMapOfInjective
     e.toMonoidHom e.injective).trans (MulEquiv.subgroupCongr (by
-      rw [map_inSubgroup_perfectResidual, map_centralizer_singleton]))
+      rw [map_inSubgroup_perfectResidual, map_centralizer_singleton_eq]))
 
 end Item228Census3Proof
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpD
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -115,7 +118,7 @@ theorem acts_via_L {f : V ≃ₗ[k] V} (hf : f ∈ Fn) (i : ι) :
     map_mem_commSub_top_of_commute (MonoidHom.id (V ≃ₗ[k] V)) (natL N A g i)
       (fun l hl => hcomm l hl) hw
   have hmap : (natI N A g i).map (f : V →ₗ[k] V) = natI N A g i := by
-    refine submodule_eq_of_le_of_card_ge ?_ (natCard_map_linearEquiv f (natI N A g i)).ge
+    refine submodule_eq_of_le_of_card_ge ?_ (natCard_map_equiv f (natI N A g i)).ge
     rintro _ ⟨w, hw, rfl⟩
     exact hinv w hw
   let m : ↥(natI N A g i) ≃ₗ[k] ↥(natI N A g i) :=
@@ -128,7 +131,7 @@ theorem acts_via_L {f : V ≃ₗ[k] V} (hf : f ∈ Fn) (i : ι) :
     rw [hs] at e1
     exact e1.symm
   have hsS : (s : V ≃ₗ[k] V) ∈ natS N A g i := s.2
-  obtain ⟨l', hl', a', ha', hs'⟩ := mem_sup_mul pd.A_norm hsS
+  obtain ⟨l', hl', a', ha', hs'⟩ := exists_mul_of_sup pd.A_norm hsS
   have hsx : ∀ x ∈ natL N A g i, (s : V ≃ₗ[k] V) * x = x * s := by
     intro x hx
     have hxS : x ∈ natS N A g i := (le_sup_left : natL N A g i ≤ natS N A g i) hx
@@ -140,7 +143,7 @@ theorem acts_via_L {f : V ≃ₗ[k] V} (hf : f ∈ Fn) (i : ι) :
     exact congrArg (fun e : V ≃ₗ[k] V => e w) (hcomm x hx)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hLc : ∀ x ∈ natL N A g i, ∀ y ∈ natL N A g i, x * y = y * x :=
-    cyclic_comm (isCyclic_of_prime_card (p := 3) pd.card_L)
+    commute_of_isCyclic (isCyclic_of_prime_card (p := 3) pd.card_L)
   have ha'1 : a' = 1 := by
     by_contra ha1
     refine h.not_centralizes_A F i ha' ha1 (fun x hx => ?_)

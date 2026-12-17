@@ -99,3 +99,39 @@ theorem T5_sign_of_snd {v : Amb 5} (hv : v ∈ T5) (h2 : v.2 = 1) : sign v.1 = 1
   exact this
 
 end CFSG.GH74.GLS.C3.Prop121
+
+namespace CFSG.GH74.GLS.C3.Prop121
+open Subgroup
+open Equiv
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG.GH74.GLS.C3.Layer2.Model
+
+public theorem exists_aut_of_rel (Rel : Amb 5 → Amb 5 → Prop)
+    (hdom : ∀ p r, Rel p r → p ∈ T5 ∧ r ∈ T5)
+    (R1 : ∀ p ∈ T5, ∃ r, Rel p r)
+    (R2 : ∀ p r r', Rel p r → Rel p r' → r = r')
+    (R3 : ∀ p q r r', Rel p r → Rel q r' → Rel (p * q) (r * r'))
+    (R4 : ∀ p q r, Rel p r → Rel q r → p = q)
+    (R5 : ∀ r ∈ T5, ∃ p, Rel p r) :
+    ∃ b : Amb 5 → Amb 5, IsAutOn b ∧ ∀ p ∈ T5, Rel p (b p) := by
+  have hex : ∀ p : Amb 5, ∃ r : Amb 5, p ∈ T5 → Rel p r := by
+    intro p
+    by_cases hp : p ∈ T5
+    · obtain ⟨r, hr⟩ := R1 p hp
+      exact ⟨r, fun _ => hr⟩
+    · exact ⟨1, fun h => absurd h hp⟩
+  choose b hb using hex
+  refine ⟨b, ⟨?_, ?_, ?_, ?_⟩, hb⟩
+  · intro p hp
+    exact (hdom _ _ (hb p hp)).2
+  · intro p hp q hq
+    exact R2 _ _ _ (hb _ (mul_mem hp hq)) (R3 _ _ _ _ (hb p hp) (hb q hq))
+  · intro p hp q hq h
+    exact R4 _ _ (b p) (hb p hp) (h ▸ hb q hq)
+  · intro r hr
+    obtain ⟨p, hp⟩ := R5 r hr
+    have hpT : p ∈ T5 := (hdom _ _ hp).1
+    exact ⟨p, hpT, R2 _ _ _ (hb p hpT) hp⟩
+
+end CFSG.GH74.GLS.C3.Prop121

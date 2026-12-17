@@ -77,7 +77,7 @@ theorem exists_decomp (h : PairCtx X n z s A A' M M') (hP : h.swap.RCore) :
     exact Subgroup.zpow_mem _ hs₂P k
   have huz : u ∈ zpowers z := h.swap.R2_of_RCore hP (hmemP u hu) hj
   have huu : u * u = 1 := by
-    rcases (mem_zpowers_iff_of_orderOf_two h.hz).1 huz with h1 | h1
+    rcases (gzNo_mem_zpowers_iff h.hz).1 huz with h1 | h1
     · rw [h1, one_mul]
     · rw [h1]; exact h.sq_z
   have huv' : u * v = v * u := by
@@ -169,7 +169,7 @@ theorem mem_normalizer_Qz (h : PairCtx X n z s A A' M M') {c : X}
     · intro hy
       have := conj_mem_QOf (Subgroup.inv_mem _ (h.hNz hc)) hy
       simpa [mul_assoc] using this
-  exact mem_normalizer_inf (Subgroup.le_normalizer hc) hQ
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc) hQ
 
 theorem comm_s_mem_O (h : PairCtx X n z s A A' M M') (hP : h.swap.RCore) {q : X}
     (hq : q ∈ h.Qz) : ⁅q, s⁆ ∈ oddCoreOf (centralizer ({z} : Set X)) := by
@@ -179,11 +179,11 @@ theorem comm_s_mem_O (h : PairCtx X n z s A A' M M') (hP : h.swap.RCore) {q : X}
   have hqz' : q * z = z * q := Subgroup.mem_centralizer_singleton_iff.1 hqz
   have hzC : z ∈ centralizer ({z} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hqu : q * u = u * q := by
-    rcases (mem_zpowers_iff_of_orderOf_two h.hz).1 huz with rfl | rfl
+    rcases (gzNo_mem_zpowers_iff h.hz).1 huz with rfl | rfl
     · simp
     · exact hqz'
   have huC : u ∈ centralizer ({z} : Set X) := by
-    rcases (mem_zpowers_iff_of_orderOf_two h.hz).1 huz with rfl | rfl
+    rcases (gzNo_mem_zpowers_iff h.hz).1 huz with rfl | rfl
     · exact one_mem _
     · exact hzC
   have hqu' : q⁻¹ * u * q = u := by

@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.IndexThreeCosets
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -110,7 +112,7 @@ theorem exists_elemAbelian_card_eightyOne_of_commuting_pair
           (fun e f hef => Subtype.ext (congrArg (fun z : ↥D => (z : H)) hef))
       rw [hE₂c, hDcard'] at hcard
       norm_num at hcard
-    obtain ⟨e₂, he₂E, he₂D⟩ := IsConcreteLE.not_le_iff_exists.mp hE₂notle
+    obtain ⟨e₂, he₂E, he₂D⟩ := not_le_iff_exists_mem_notMem.mp hE₂notle
     have he₂3 : e₂ ^ 3 = 1 := hE₂el.2 e₂ he₂E
     have he₂1 : e₂ ≠ 1 := fun h => he₂D (h ▸ D.one_mem)
     have he₂o : orderOf e₂ = 3 := by
@@ -152,8 +154,8 @@ theorem exists_elemAbelian_card_eightyOne_of_commuting_pair
       · have hyinv : y⁻¹ ∈ C₂ := h' ▸ h ▸ C₂.inv_mem (hE₂ he₂E)
         exact hyC₂ (by rw [← inv_inv y]; exact C₂.inv_mem hyinv)
     have hF₂ea : IsElemAbelian 3 (Subgroup.zpowers e₂ ⊔ Subgroup.zpowers y) :=
-      (CFSG.Open.isElemAbelian_zpowers he₂3).sup_of_commute
-        (CFSG.Open.isElemAbelian_zpowers hy3) hcomm_zp
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he₂3).sup_of_commute
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcomm_zp
     have hF₂card : Nat.card ↥(Subgroup.zpowers e₂ ⊔ Subgroup.zpowers y) = 9 := by
       have hcent : Subgroup.zpowers y ≤ Subgroup.centralizer (Subgroup.zpowers e₂ : Set H) := by
         intro b hb

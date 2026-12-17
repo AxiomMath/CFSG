@@ -116,16 +116,6 @@ theorem natCard_visMod : Nat.card VisMod = 2 ^ 24 := by
 theorem finrank_visMod : Module.finrank (ZMod 2) (Additive VisMod) = 24 :=
   visModLinearEquiv.finrank_eq.trans finrank_C_prod_cocode
 
-theorem thetaEquiv_conj_rhoEquiv (p : Pvis) (t : Q) :
-    thetaEquiv p * rhoEquiv t * (thetaEquiv p)⁻¹ = rhoEquiv (conjQ p t) := by
-  have hpair : p⁻¹ * rhoPair t * p = rhoPair (conjQ p t) :=
-    Subtype.ext (Prod.ext rfl (by
-      show p.1.2⁻¹ * 1 * p.1.2 = 1
-      rw [mul_one, inv_mul_cancel]))
-  rw [← thetaEquiv_inv]
-  show thetaEquiv p * thetaEquiv (rhoPair t) * thetaEquiv p⁻¹ = thetaEquiv (rhoPair (conjQ p t))
-  rw [← hpair, thetaEquiv_mul (p⁻¹ * rhoPair t) p, thetaEquiv_mul p⁻¹ (rhoPair t), mul_assoc]
-
 theorem conjNormal_thetaEquiv_rhoN (p : Pvis) (t : Q) :
     MulAut.conjNormal (⟨thetaEquiv p, thetaEquiv_mem_Gvis p⟩ : Gvis) (rhoN t) =
       rhoN (conjQ p t) :=

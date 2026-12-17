@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLUDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLLModel
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -174,7 +175,7 @@ theorem three_dvd_card_primeFormP_one :
     have h00 : ((unitaryPermGL (finRotate 3) : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) 0 0 =
         ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) 0 0 :=
       congrArg (fun g : GL (Fin 3) L => (g : Matrix (Fin 3) (Fin 3) L) 0 0) hc
-    rw [coe_unitaryPermGL, CFSG.RankThree.Classical.permMatrix_apply', ite_eq_right h0,
+    rw [coe_unitaryPermGL, permMatrix_apply, ite_eq_right h0,
       GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h00
     exact c.ne_zero h00.symm
   have hord : orderOf ((⟨unitaryPermGL (finRotate 3), hmem⟩ :

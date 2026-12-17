@@ -4,7 +4,9 @@ public import Certificates.Data.FoxCodes
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.Tactic.Abel
 public import Mathlib.Algebra.BigOperators.Group.List.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 
 public section
 

@@ -61,7 +61,7 @@ theorem famF_twoGroup (h : FBase Ω b K t)
     (Subgroup.centralizer ({b} : Set Y)) h1
   have h2X := isPGroup_two_quotient_subgroupOf
     ((coreAt b (conjSub c K)).subgroupOf (Subgroup.centralizer ({b} : Set Y))) X h2C
-  exact TwinDisc.isPGroup_two_quotient_map (CFSG.ComponentClassification.OddCore.odd_card ↥X) h2X
+  exact TL4.twoGroup_map (CFSG.ComponentClassification.OddCore.odd_card ↥X) h2X
 
 theorem restrictF_quat (_h : FBase Ω b K t) {k : ℕ}
     (hq : ∃ Q : Subgroup Y, IsSylow2In Q (coreAt b K) ∧ Nonempty (↥Q ≃* QuaternionGroup k))

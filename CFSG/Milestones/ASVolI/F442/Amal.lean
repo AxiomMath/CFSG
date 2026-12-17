@@ -246,7 +246,7 @@ theorem burnsideF42g_setup (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hGp : Gp
       ∃ k ∈ Subgroup.centralizer ({t} : Set M), k⁻¹ * w * k ∈ ψ₂.range := by
     rintro w hw ⟨n, hn⟩
     have hp : IsPGroup 2 (Subgroup.zpowers w) :=
-      CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow (k := n) hn
+      ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := n) hn
     obtain ⟨k, hk, hle⟩ := F7.isSylowTwoOf_exists_conj_le h40 (Subgroup.zpowers_le.mpr hw) hp
     refine ⟨k, hk, ?_⟩
     obtain ⟨hwS, hwC⟩ := mem_conjSub.mp (hle (Subgroup.mem_zpowers w))

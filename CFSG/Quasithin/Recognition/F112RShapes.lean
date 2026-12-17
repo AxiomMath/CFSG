@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Extra
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,43 +41,11 @@ theorem IsZ4StarQ8.of_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) 
   · exact (Nat.card_congr (e.subgroupMap A).toEquiv).symm.trans hA4
   · exact ((e.subgroupMap A).isCyclic).mp hAc
 
-private theorem map_center_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    (Subgroup.center P).map e.toMonoidHom = Subgroup.center Q := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have ha' := Subgroup.mem_center_iff.mp ha
-    refine Subgroup.mem_center_iff.mpr fun g => ?_
-    have := ha' (e.symm g)
-    have h2 := congrArg e this
-    simpa using h2
-  · intro hx
-    have hx' := Subgroup.mem_center_iff.mp hx
-    refine ⟨e.symm x, Subgroup.mem_center_iff.mpr fun g => ?_, by simp⟩
-    have := hx' (e g)
-    have h2 := congrArg e.symm this
-    simpa using h2
-
-private theorem map_frattini_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    (frattini P).map e.toMonoidHom = frattini Q := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective (φ := e.toMonoidHom) e.surjective
-  · intro x hx
-    have h1 : frattini Q ≤ (frattini P).comap e.symm.toMonoidHom :=
-      frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective
-    exact ⟨e.symm x, h1 hx, by simp⟩
-
-private theorem map_commutator_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    (commutator P).map e.toMonoidHom = commutator Q := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top.mpr e.surjective]
-  rfl
-
 theorem IsSpecialPow.of_mulEquiv {p q w : ℕ} {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q)
     (h : IsSpecialPow p q w P) : IsSpecialPow p q w Q := by
   obtain ⟨⟨hp, hs⟩, hcard, hcen⟩ := h
   have hcenQ : Nat.card (Subgroup.center Q) = q := by
-    rw [← map_center_mulEquiv e, ← hcen]
+    rw [← center_map_mulEquiv e, ← hcen]
     exact (Nat.card_congr (e.subgroupMap (Subgroup.center P)).toEquiv).symm
   refine ⟨⟨hp.of_equiv e, ?_⟩, by rw [← Nat.card_congr e.toEquiv, hcard], hcenQ⟩
   rcases hs with ⟨hcomm, hexp⟩ | ⟨hc, hf, hz⟩
@@ -84,20 +57,13 @@ theorem IsSpecialPow.of_mulEquiv {p q w : ℕ} {P Q : Type*} [Group P] [Group Q]
       have h2 := congrArg e this
       simpa [← map_pow] using h2
   · refine Or.inr ⟨?_, ?_, fun z hz' => ?_⟩
-    · rw [← map_commutator_mulEquiv e, hc, map_center_mulEquiv e]
-    · rw [← map_frattini_mulEquiv e, hf, map_center_mulEquiv e]
-    · rw [← map_center_mulEquiv e] at hz'
+    · rw [← sk_map_commutator e, hc, center_map_mulEquiv e]
+    · rw [← map_frattini_mulEquiv e, hf, center_map_mulEquiv e]
+    · rw [← center_map_mulEquiv e] at hz'
       obtain ⟨a, ha, rfl⟩ := hz'
       have := hz a ha
       have h2 := congrArg e this
       simpa [← map_pow] using h2
-
-private theorem le_centralizer_of_commute {R : Type*} [Group R] {X Y : Subgroup R}
-    (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) : X ≤ Subgroup.centralizer (Y : Set R) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (h x hx y hy).symm
 
 theorem isSpecialPow_of_isSpecialTwoOnePlusFour {R : Type*} [Group R]
     (h : F6.IsSpecialTwoOnePlusFour R) : IsSpecialPow 2 2 2 R := by
@@ -116,7 +82,7 @@ theorem isZ4StarQ8_of_centralProduct₂ {R : Type*} [Group R] [Finite R]
     (h : F6.IsCentralProduct₂ R (Multiplicative (ZMod 4)) (QuaternionGroup 2)) :
     IsZ4StarQ8 R := by
   obtain ⟨A, B, hgen, hcomm, ⟨eA⟩, ⟨eB⟩, hAB2⟩ := h
-  have hAB := le_centralizer_of_commute hcomm
+  have hAB := le_centralizer_of_forall_commute hcomm
   have hA4 : Nat.card A = 4 := by
     rw [Nat.card_congr eA.toEquiv]
     simp
@@ -129,7 +95,7 @@ theorem isZ4StarQ8_of_centralProduct₂ {R : Type*} [Group R] [Finite R]
 theorem isQ8Sq_of_centralProduct₂ {R : Type*} [Group R] [Finite R]
     (h : F6.IsCentralProduct₂ R (QuaternionGroup 2) (QuaternionGroup 2)) : IsQ8Sq R := by
   obtain ⟨A, B, hgen, hcomm, ⟨eA⟩, ⟨eB⟩, hAB2⟩ := h
-  have hAB := le_centralizer_of_commute hcomm
+  have hAB := le_centralizer_of_forall_commute hcomm
   have hA8 : Nat.card A = 8 := by rw [Nat.card_congr eA.toEquiv, card_quaternion_two]
   have hB8 : Nat.card B = 8 := by rw [Nat.card_congr eB.toEquiv, card_quaternion_two]
   have hprod := card_sup_mul_card_inf_of_le_centralizer hAB

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43Cent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

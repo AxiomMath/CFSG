@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadEdge
 public import CFSG.ClassicalInvolution.Q3.Q3AMSyl
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,13 +51,13 @@ theorem exists_quaternion_pair_of_isSylow2In (h : IsClassicalMember3 L z) (hR : 
   have hfac : (Nat.card L).factorization 2 = 3 := by
     have h24 : (24 : ℕ).factorization 2 = 3 := by
       have : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.Prime.factorization Nat.prime_three]
     have hm : (Nat.card (classicalInvolutionOddCore L)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd fun hd =>
         (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr hd)
-    rw [hLcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, h24, hm]
+    rw [hLcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, h24, hm]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let Q : Sylow 2 ↥L := AscL62.sylowOfIsSylow2In'' hR
   have hQR : (Q : Subgroup ↥L) = R.subgroupOf L := rfl
@@ -73,7 +77,7 @@ theorem exists_quaternion_pair_of_isSylow2In (h : IsClassicalMember3 L z) (hR : 
     exact orderOf_eq_one_iff.mp hk
   have hQsub : (Q : Subgroup L).map ρ ≤ sl2ThreeQ := by
     rintro _ ⟨q, hq, rfl⟩
-    refine mem_sl2ThreeQ_iff.mpr (sl2Three_pow_four_of_pow_eight _ ?_)
+    refine mem_sl2ThreeQ_iff.mpr (Q3T6.exponent_aux _ ?_)
     have h1 : q ^ 8 = 1 := by
       have h2 : (⟨q, hq⟩ : (Q : Subgroup L)) ^ Nat.card (Q : Subgroup L) = 1 := pow_card_eq_one'
       have h3 : q ^ Nat.card (Q : Subgroup L) = 1 := congrArg Subtype.val h2
@@ -131,40 +135,6 @@ theorem mem_normalizer_oddCoreOf_of_conjSub_eq [Finite G] {x : G} {M : Subgroup 
 theorem conjSub_eq_of_mem_self {x : G} {M : Subgroup G} (hx : x ∈ M) : conjSub x M = M :=
   mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer hx)
 
-theorem conj_comm_of_comm {x h c : G} (hx : x * c = c * x) (hh : h * c = c * h) :
-    (x * h * x⁻¹) * c = c * (x * h * x⁻¹) := by
-  have hxc' : x⁻¹ * c = c * x⁻¹ := by
-    calc x⁻¹ * c = x⁻¹ * (c * x) * x⁻¹ := by group
-      _ = x⁻¹ * (x * c) * x⁻¹ := by rw [hx]
-      _ = c * x⁻¹ := by group
-  calc x * h * x⁻¹ * c = x * h * (x⁻¹ * c) := by group
-    _ = x * h * (c * x⁻¹) := by rw [hxc']
-    _ = x * (h * c) * x⁻¹ := by group
-    _ = x * (c * h) * x⁻¹ := by rw [hh]
-    _ = (x * c) * h * x⁻¹ := by group
-    _ = (c * x) * h * x⁻¹ := by rw [hx]
-    _ = c * (x * h * x⁻¹) := by group
-
-theorem mem_normalizer_inf_centralizer {H : Subgroup G} {x c : G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G)) (hc : x * c = c * x) :
-    x ∈ Subgroup.normalizer ((H ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hH' := Subgroup.mem_normalizer_iff.mp hH h
-  have hc' : x⁻¹ * c = c * x⁻¹ := by
-    calc x⁻¹ * c = x⁻¹ * (c * x) * x⁻¹ := by group
-      _ = x⁻¹ * (x * c) * x⁻¹ := by rw [hc]
-      _ = c * x⁻¹ := by group
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨hH'.mp h1, Subgroup.mem_centralizer_singleton_iff.mpr
-      (conj_comm_of_comm hc (Subgroup.mem_centralizer_singleton_iff.mp h2))⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨hH'.mpr h1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have := conj_comm_of_comm hc' (Subgroup.mem_centralizer_singleton_iff.mp h2)
-    have e : x⁻¹ * (x * h * x⁻¹) * x⁻¹⁻¹ = h := by group
-    rwa [e] at this
-
 @[expose] def oddCentPart (M : Subgroup G) (c : G) : Subgroup G :=
   oddCoreOf M ⊓ Subgroup.centralizer ({c} : Set G)
 
@@ -182,7 +152,7 @@ theorem oddCentPart_odd [Finite G] (M : Subgroup G) (c : G) :
 theorem mem_normalizer_oddCentPart [Finite G] {M : Subgroup G} {x c : G}
     (hx : conjSub x M = M) (hc : x * c = c * x) :
     x ∈ Subgroup.normalizer (oddCentPart M c : Set G) :=
-  mem_normalizer_inf_centralizer (mem_normalizer_oddCoreOf_of_conjSub_eq hx) hc
+  fiveCard_normalizer_inf (mem_normalizer_oddCoreOf_of_conjSub_eq hx) hc
 
 theorem commutator_mem_centralizer_singleton {x y c : G} (hx : x * c = c * x)
     (hy : y * c = c * y) : ⁅x, y⁆ ∈ Subgroup.centralizer ({c} : Set G) := by
@@ -211,11 +181,11 @@ theorem exists_commuting_sylow_triple
   obtain ⟨R₂, R₁, hp⟩ := h12.exists_sylowPair
   obtain ⟨R₁', R₃₀, hq⟩ := h13.symm.exists_sylowPair
   have hK₁c : ∀ x ∈ K₁, x * z₁ = z₁ * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h12.invM.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h12.invM.subnormal hx)
   have hK₂c : ∀ x ∈ K₂, x * z₂ = z₂ * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h12.invN.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h12.invN.subnormal hx)
   have hK₃c : ∀ x ∈ K₃, x * z₃ = z₃ * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h13.invN.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h13.invN.subnormal hx)
   have hz₂R₁ : ∀ x ∈ R₁, x * z₂ = z₂ * x := fun x hx => (hp.commutes z₂ hp.mem_t x hx).symm
   have hz₁R₂ : ∀ x ∈ R₂, x * z₁ = z₁ * x := fun x hx => hp.commutes x hx z₁ hp.mem_a
   have hz₁R₃ : ∀ b ∈ R₃₀, b * z₁ = z₁ * b := fun b hb => (hq.commutes z₁ hq.mem_t b hb).symm
@@ -260,7 +230,7 @@ theorem exists_commuting_sylow_triple
           (commutator_mem_centralizer_singleton (hz₁R₂ x hx) (hz₁R₃ b hb))⟩
   have hAB : ∀ a ∈ R₂ ⊔ R₁, ∀ b ∈ R₃₀, ⁅a, b⁆ ∈ oddCentPart K₃ z₁ := by
     intro a ha b hb
-    obtain ⟨r₂, hr₂, r₁, hr₁, rfl⟩ := badEdge_exists_mul_of_mem_sup hp.commutes ha
+    obtain ⟨r₂, hr₂, r₁, hr₁, rfl⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hp.commutes ha
     have e : ⁅r₂ * r₁, b⁆ = r₂ * ⁅r₁, b⁆ * r₂⁻¹ * ⁅r₂, b⁆ := by
       simp only [commutatorElement_def]
       group
@@ -329,21 +299,6 @@ structure BadAxis (K₁ K₂ K₃ : Subgroup G) (z₁ z₂ t₁ t₂ t₃ : G) (
   noncomm₁ : ∃ u ∈ R₁, t₁ * u ≠ u * t₁
   noncomm₂ : ∃ u ∈ R₂, t₂ * u ≠ u * t₂
   noncomm₃ : ∃ u ∈ R₃, t₃ * u ≠ u * t₃
-
-theorem isUniqueInvolution_comm {K : Subgroup G} {z u : G} (h : IsUniqueInvolution K z)
-    (hu : u ∈ K) : u * z = z * u := by
-  have hy : u * z * u⁻¹ ∈ K := K.mul_mem (K.mul_mem hu h.mem) (K.inv_mem hu)
-  have hy2 : (u * z * u⁻¹) * (u * z * u⁻¹) = 1 := by
-    calc (u * z * u⁻¹) * (u * z * u⁻¹) = u * (z * z) * u⁻¹ := by group
-      _ = 1 := by rw [h.sq]; group
-  rcases h.unique _ hy hy2 with h1 | h1
-  · exfalso
-    apply h.ne_one
-    have e : z = u⁻¹ * (u * z * u⁻¹) * u := by group
-    rw [e, h1]
-    group
-  · calc u * z = (u * z * u⁻¹) * u := by group
-      _ = z * u := by rw [h1]
 
 namespace BadAxis
 
@@ -487,7 +442,7 @@ theorem flip₁ : BadAxis K₁ K₂ K₃ z₁ z₂ (t₁ * z₁) t₂ t₃ R₁ 
     noncomm₁ := by
       obtain ⟨u, hu, hne⟩ := h.noncomm₁
       refine ⟨u, hu, fun heq => hne ?_⟩
-      have hc : u * z₁ = z₁ * u := isUniqueInvolution_comm h.uniq₁ (h.syl₁.1 hu)
+      have hc : u * z₁ = z₁ * u := Sec13.e15i_central h.uniq₁ (h.syl₁.1 hu)
       have e1 : t₁ * u * z₁ = u * t₁ * z₁ := by
         calc t₁ * u * z₁ = t₁ * (u * z₁) := by group
           _ = t₁ * (z₁ * u) := by rw [hc]
@@ -510,7 +465,7 @@ theorem flip₂ : BadAxis K₁ K₂ K₃ z₁ z₂ t₁ (t₂ * z₂) t₃ R₁ 
     noncomm₂ := by
       obtain ⟨u, hu, hne⟩ := h.noncomm₂
       refine ⟨u, hu, fun heq => hne ?_⟩
-      have hc : u * z₂ = z₂ * u := isUniqueInvolution_comm h.uniq₂ (h.syl₂.1 hu)
+      have hc : u * z₂ = z₂ * u := Sec13.e15i_central h.uniq₂ (h.syl₂.1 hu)
       have e1 : t₂ * u * z₂ = u * t₂ * z₂ := by
         calc t₂ * u * z₂ = t₂ * (u * z₂) := by group
           _ = t₂ * (z₂ * u) := by rw [hc]
@@ -533,7 +488,7 @@ theorem flip₃ : BadAxis K₁ K₂ K₃ z₁ z₂ t₁ t₂ (t₃ * (z₁ * z�
     noncomm₃ := by
       obtain ⟨u, hu, hne⟩ := h.noncomm₃
       refine ⟨u, hu, fun heq => hne ?_⟩
-      have hc : u * (z₁ * z₂) = (z₁ * z₂) * u := isUniqueInvolution_comm h.uniq₃ (h.syl₃.1 hu)
+      have hc : u * (z₁ * z₂) = (z₁ * z₂) * u := Sec13.e15i_central h.uniq₃ (h.syl₃.1 hu)
       have e1 : t₃ * u * (z₁ * z₂) = u * t₃ * (z₁ * z₂) := by
         calc t₃ * u * (z₁ * z₂) = t₃ * (u * (z₁ * z₂)) := by group
           _ = t₃ * ((z₁ * z₂) * u) := by rw [hc]

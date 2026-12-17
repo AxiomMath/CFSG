@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item45Closed
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 public import CFSG.RankThree.PartTwo.Sec12.Item128Bar125
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_mem_normalizer_not_mem {R M : Subgroup G} (hR : IsPGroup 3 R) (hM
       rw [htop]
       exact Subgroup.mem_top _
     exact h1
-  obtain ⟨r, hrN, hrM⟩ := IsConcreteLE.exists_of_lt (hcond M' hlt)
+  obtain ⟨r, hrN, hrM⟩ := exists_mem_notMem_of_lt (hcond M' hlt)
   refine ⟨r, r.2, hrM, Subgroup.mem_normalizer_fintype fun m hm => ?_⟩
   have h1 : (⟨m, hMR hm⟩ : R) ∈ M' := hm
   exact (Subgroup.mem_normalizer_iff.mp hrN _).mp h1
@@ -52,7 +54,7 @@ theorem exists_sylow (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMoves)
   have hX := isQuasisimple_thetaQuot_of_mem hL
   have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases hty with hSL | hA6 | hA7 | hM22
-    · exact card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA6.1
     · exact hA7.1
     · exact hM22.1
@@ -157,7 +159,7 @@ theorem exists_sylow (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMoves)
       (inf_zpowers_eq_bot_of_not_mem hxo hxBE)
     exact false_of_E27_le_thetaQuotCentralizer h.partTwoF_eq hperf hZ hev ⟨hc, he⟩
       (by rw [hcard, hB9]) (sup_le inf_le_right (Subgroup.zpowers_le.mpr hxD.1))
-  obtain ⟨R, hR, hBER⟩ := exists_isSylowOf_le hBED hBE3
+  obtain ⟨R, hR, hBER⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hBED hBE3
   by_cases hmove : ∃ r ∈ R, r ∈ Subgroup.normalizer (BE : Set G) ∧ ∃ b₁ ∈ BE, r * b₁ * r⁻¹ ≠ b₁
   ·
     obtain ⟨r, hrR, hrN, b₁, hb₁, hrb⟩ := hmove
@@ -171,13 +173,13 @@ theorem exists_sylow (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMoves)
       have h2 := Subgroup.mem_normalizer_iff_map_conj_eq.mp hrTN
       rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← hEsup, Subgroup.map_sup, h1, h2]
     have hrH : r ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-      refine mem_normalizer_zpowers_of_commute ?_
+      refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
       have h1 := hrT c hcT
       calc r * c = (r * c * r⁻¹) * r := by group
         _ = c * r := by rw [h1]
     have hr3 : IsPGroup 3 (Subgroup.zpowers r) :=
       hR.isPGroup.to_le (Subgroup.zpowers_le.mpr hrR)
-    obtain ⟨P, hP, hrP⟩ := exists_isSylowOf_le
+    obtain ⟨P, hP, hrP⟩ := Sec14.Ronan148D.exists_isSylowOf_ge
       (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hrE, hrH⟩)) hr3
     refine ⟨P, hP, fun hle => hrb ?_⟩
     obtain ⟨zb, hzb, hzbe⟩ := hle hb₁
@@ -213,7 +215,7 @@ theorem exists_sylow (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMoves)
         have h2 := hmove x hx (hRN hx) b' hb'
         calc b' * x = x * b' * x⁻¹ * x := by rw [h2]
           _ = x * b' := by group) hx3
-    obtain ⟨R', hR', hBR'⟩ := exists_isSylowOf_le hBD hB3
+    obtain ⟨R', hR', hBR'⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hBD hB3
     obtain ⟨d, hdD, hd⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hR hR'
     have hBBE : ∀ x ∈ B, d⁻¹ * x * d ∈ BE := fun x hx => h3R _ ((hd x).mp (hBR' hx)) (by
       have h0 := conj_pow (a := d⁻¹) (b := x) (i := 3)
@@ -231,7 +233,7 @@ theorem exists_sylow (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12NormalizerMoves)
         exact ⟨t, ht.1, hdT t ht⟩
       · rw [Subgroup.card_map_of_injective (MulAut.conj d).injective, hE.2, hA'.isE27.2]
     have hdH : d ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-      refine mem_normalizer_zpowers_of_commute ?_
+      refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
       have h1 := hdT c hcT
       calc d * c = (d * c * d⁻¹) * d := by group
         _ = c * d := by rw [h1]

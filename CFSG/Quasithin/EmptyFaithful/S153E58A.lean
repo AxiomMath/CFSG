@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,9 +13,6 @@ open scoped commutatorElement
 namespace S153E58
 
 open S153E57
-
-theorem finite_mulAut_of_finite (W : Type*) [Group W] [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun f : MulAut W => (f : W → W)) (fun _ _ h => MulEquiv.ext (congrFun h))
 
 section Inverting
 
@@ -149,36 +147,6 @@ end Inverting
 section Involution
 
 variable {Γ : Type*} [Group Γ]
-
-theorem eq_inv_of_forall_ne [Finite Γ] {K : Subgroup Γ} {a : Γ} (ha : a * a = 1)
-    (hK : ∀ k ∈ K, a * k * a⁻¹ ∈ K) (hfix : ∀ k ∈ K, a * k * a⁻¹ = k → k = 1) :
-    ∀ k ∈ K, a * k * a⁻¹ = k⁻¹ := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  let ψ : ↥K → ↥K := fun k => ⟨(k : Γ)⁻¹ * (a * k * a⁻¹), K.mul_mem (K.inv_mem k.2) (hK k k.2)⟩
-  have hinj : Function.Injective ψ := by
-    intro k l hkl
-    have h1 : (k : Γ)⁻¹ * (a * k * a⁻¹) = (l : Γ)⁻¹ * (a * l * a⁻¹) := congrArg Subtype.val hkl
-    have h2 : a * ((l : Γ) * (k : Γ)⁻¹) * a⁻¹ = (l : Γ) * (k : Γ)⁻¹ := by
-      calc a * ((l : Γ) * (k : Γ)⁻¹) * a⁻¹ = (a * l * a⁻¹) * (a * k * a⁻¹)⁻¹ := by group
-        _ = (l : Γ) * (k : Γ)⁻¹ := by
-          have e1 : a * (l : Γ) * a⁻¹ = (l : Γ) * ((k : Γ)⁻¹ * (a * k * a⁻¹)) := by
-            calc a * (l : Γ) * a⁻¹ = (l : Γ) * ((l : Γ)⁻¹ * (a * l * a⁻¹)) := by group
-              _ = _ := by rw [← h1]
-          rw [e1]
-          group
-    have h3 : (l : Γ) * (k : Γ)⁻¹ = 1 := hfix _ (K.mul_mem l.2 (K.inv_mem k.2)) h2
-    exact Subtype.ext (mul_inv_eq_one.1 h3).symm
-  have hsurj : Function.Surjective ψ := Finite.injective_iff_surjective.1 hinj
-  intro k hk
-  obtain ⟨j, hj⟩ := hsurj ⟨k, hk⟩
-  have hjk : (j : Γ)⁻¹ * (a * j * a⁻¹) = k := congrArg Subtype.val hj
-  rw [← hjk]
-  set j' : Γ := (j : Γ) with hj'
-  have ha2' : a⁻¹ * a⁻¹ = 1 := by rw [← mul_inv_rev, ha, inv_one]
-  have : a * (j'⁻¹ * (a * j' * a⁻¹)) * a⁻¹ = (a * j'⁻¹ * a⁻¹) * ((a * a) * j' * (a⁻¹ * a⁻¹)) := by
-    group
-  rw [this, ha, ha2']
-  group
 
 end Involution
 

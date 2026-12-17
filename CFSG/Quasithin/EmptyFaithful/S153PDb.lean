@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PDa
+import CFSG.Mathlib.Algebra.Group.Hom.End
 
 public section
 
@@ -21,12 +22,12 @@ theorem fpf_core (h2 : ∀ v : V, v + v = 0)
     (hδ1 : ∀ x ∈ Xb, ρ d x ∈ Fb) (hδ2 : ∀ f ∈ Fb, ρ d⁻¹ f ∈ Xb) :
     ∀ m : V, ρ d m = m → m = 0 := by
   have hδε : ∀ v, ρ d (ρ d⁻¹ v) = v := fun v => by
-    rw [← Om4Model.rep_mul_apply, mul_inv_cancel, Om4Model.rep_one_apply]
+    rw [← rep_mul_apply, mul_inv_cancel, rep_one_apply]
   have hεδ : ∀ v, ρ d⁻¹ (ρ d v) = v := fun v => by
-    rw [← Om4Model.rep_mul_apply, inv_mul_cancel, Om4Model.rep_one_apply]
+    rw [← rep_mul_apply, inv_mul_cancel, rep_one_apply]
   have hr : ∀ v, ρ a (ρ d⁻¹ (ρ a (ρ d v))) = ρ d⁻¹ v := fun v => by
     have := congrArg (fun A => ρ A v) hrel
-    simpa only [Om4Model.rep_mul_apply] using this
+    simpa only [rep_mul_apply] using this
   intro m hm
   have hεm : ρ d⁻¹ m = m := by
     have := hεδ m

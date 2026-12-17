@@ -12,6 +12,8 @@ public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.Walter.J1Props.Hyp
 public import CFSG.Walter.Models
 public import Certificates.Data.A5
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -37,7 +39,7 @@ private theorem factorization_two_card_alt5 :
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
   rw [h]
-  exact CFSG.GH74.SmallRanks.factorization_two_pow_mul_odd (by decide)
+  exact factorization_two_pow_mul_odd (by decide)
 
 private theorem twoRank_alternatingGroup_five_le_two :
     CFSG.Open.twoRank (alternatingGroup (Fin 5)) ≤ 2 :=
@@ -54,14 +56,6 @@ private theorem orderOf_alt6Elt : orderOf alt6Elt = 2 ^ 2 := by
   apply orderOf_eq_prime_pow (n := 1)
   · decide
   · decide
-
-private theorem factorization_two_card_alt6 :
-    (Nat.card (alternatingGroup (Fin 6))).factorization 2 = 3 := by
-  have h : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [h]
-  exact CFSG.GH74.SmallRanks.factorization_two_pow_mul_odd (by decide)
 
 private theorem twoRank_alternatingGroup_six_le_two :
     CFSG.Open.twoRank (alternatingGroup (Fin 6)) ≤ 2 :=
@@ -114,7 +108,7 @@ theorem for_bender :
     exact perfCentral_of_mulEquiv e
       (perfCentral_of_fusionBenderBorel (CFSG.Open.bender_psl2_borel_full f hf))
   · obtain ⟨hf, h⟩ := hPSU3
-    obtain ⟨e⟩ := (CFSG.RankTwoShapes.open_statedClassicalModel_PSU_three_two_iff S f hf).mp h
+    obtain ⟨e⟩ := (RankTwoShapes.statedClassicalModel_PSU_three_two_iff S f hf).mp h
     let e2 : S ≃* CFSG.Open.PSU3 2 f :=
       e.trans (MulEquiv.subgroupCongr (CFSG.Models.benderPSU3Model_eq_psu3 f))
     have : Finite (CFSG.Open.PSU3 2 f) := Finite.of_equiv S e2.toEquiv

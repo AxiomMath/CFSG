@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsModelArr
 public import CFSG.Sporadic.Recognition.LyonsModelCount
 public import CFSG.Sporadic.Recognition.LyonsModelCP3Fact
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -303,7 +304,7 @@ theorem conj_y0G_of_mem_normalizer (h : tabCheck = true) (hs : structCheck = tru
   have hfin : IsOfFinOrder y0G := isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, h3⟩
   have hmem := (mem_normalizer_zpowers_iff_of_isOfFinOrder hfin).1 hn
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-  rcases zpow_cases h3 k with e | e | e
+  rcases zpow_eq_of_pow_three h3 k with e | e | e
   · exfalso
     apply h1
     have : n * y0G * n⁻¹ = 1 := by rw [← hk, e]

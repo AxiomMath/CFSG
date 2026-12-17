@@ -62,7 +62,7 @@ theorem isQuasisimple_autSub {L : Subgroup (MulAut V)} {U : Subgroup V} (hL : L 
 theorem isFFStarOffender_autSub [Finite V] {H A : Subgroup (MulAut V)} {U : Subgroup V}
     (hA : IsFFStarOffender H A) (hAU : ∀ a ∈ A, ∀ w ∈ U, a w ∈ U) (hnt : ¬ A ≤ centSub U) :
     IsFFStarOffender (autSub H U) (autSub A U) := by
-  refine B1_5_1 hA hAU ?_
+  refine B7_1_1 hA hAU ?_
   intro h
   apply hnt
   intro a ha u hu

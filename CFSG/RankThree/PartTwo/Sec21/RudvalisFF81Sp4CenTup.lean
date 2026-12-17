@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp4CenMax
+import Certificates.Kernel.Misc.Sp4Cen.Facts
 
 public section
 
@@ -26,7 +27,7 @@ section Cert
 
 theorem exists_conj_range {ψ : Equiv.Perm (Fin 6) →* GL4} (hψ : ψ (adj 0 * adj 1) ≠ 1) :
     ∃ c : GL4, ψ.range = Sbar.map (MulAut.conj c).toMonoidHom :=
-  Certificates.certificate899110.2.2.2.1 ψ (by rwa [adj01_eq] at hψ)
+  CertificateChecks.KernelMisc.Sp4Cen.sp4CenFacts_kernel.2.2.2.1 ψ (by rwa [adj01_eq] at hψ)
 
 theorem max_of_ne {ψ : Equiv.Perm (Fin 6) →* GL4} (hψ : ψ (adj 0 * adj 1) ≠ 1)
     {H : Subgroup GL4} (hH : ψ.range ≤ H) : H = ψ.range ∨ H = ⊤ := by

@@ -7,6 +7,7 @@ import CFSG.Timmesfeld.Bridge.OddRootL2Assembly
 import CFSG.Timmesfeld.Bridge.OddRootSzMainFinal
 import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Sec5
 public import CFSG.RankThree.GF2n.Tim77Prop24TwoL2
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 

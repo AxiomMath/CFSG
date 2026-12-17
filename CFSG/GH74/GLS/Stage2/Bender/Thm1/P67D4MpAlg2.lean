@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MpLA
 public import CFSG.GH74.GLS.Stage2.OddAut.LangR
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -18,19 +19,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
   CFSG.RankThree.PartOne.KGD CFSG.RankThree.Lattice
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.GH74.GLS.Stage2.OddAut
 open scoped Matrix MatrixGroups
-
-theorem mp_perm_values (p : Equiv.Perm (Fin 3)) :
-    (p 0 = 0 ∧ p 1 = 1 ∧ p 2 = 2) ∨ (p 0 = 1 ∧ p 1 = 0 ∧ p 2 = 2) ∨
-    (p 0 = 0 ∧ p 1 = 2 ∧ p 2 = 1) ∨ (p 0 = 1 ∧ p 1 = 2 ∧ p 2 = 0) ∨
-    (p 0 = 2 ∧ p 1 = 0 ∧ p 2 = 1) ∨ (p 0 = 2 ∧ p 1 = 1 ∧ p 2 = 0) := by
-  have h01 : p 0 ≠ p 1 := fun h => absurd (p.injective h) (by decide)
-  have h02 : p 0 ≠ p 2 := fun h => absurd (p.injective h) (by decide)
-  have h12 : p 1 ≠ p 2 := fun h => absurd (p.injective h) (by decide)
-  generalize p 0 = a at h01 h02 ⊢
-  generalize p 1 = b at h01 h12 ⊢
-  generalize p 2 = c at h02 h12 ⊢
-  revert a b c
-  decide
 
 theorem mp_la5 {L : Type} [Field L] (da db : Fin 3 → L) (ha0 : ∀ i, da i ≠ 0)
     (hb0 : ∀ i, db i ≠ 0)
@@ -259,7 +247,7 @@ theorem mp_rot_A (x : Fin TwistTag.D4.tag.rank → ℤ) :
     group
   rw [e]
   refine weyl_smul_eq_mulVec (fun j => ?_) x
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert j
   decide +kernel
 
@@ -279,7 +267,7 @@ theorem mp_rot_B (x : Fin TwistTag.D4.tag.rank → ℤ) :
     group
   rw [e]
   refine weyl_smul_eq_mulVec (fun j => ?_) x
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert j
   decide +kernel
 
@@ -308,12 +296,12 @@ theorem mp_ratio (L : Type) [Field L] (b : Fin TwistTag.D4.tag.rank → Lˣ) (i 
 
 theorem mp_v0_smul0 :
     mpV0 • (Pi.single 0 1 : Fin TwistTag.D4.tag.rank → ℤ) = d4LongVec 0 1 := by
-  rw [mpV0, wordProd_smul]
+  rw [mpV0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact d4LongA2_wordValues.1
 
 theorem mp_v0_smul2 :
     mpV0 • (Pi.single 2 1 : Fin TwistTag.D4.tag.rank → ℤ) = d4LongVec 1 1 := by
-  rw [mpV0, wordProd_smul]
+  rw [mpV0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact d4LongA2_wordValues.2
 
 theorem mp_sigma0_set : {r | ∃ i j : Fin 3, i ≠ j ∧ r = mpSigma0 i j} = d4LongA2 := by

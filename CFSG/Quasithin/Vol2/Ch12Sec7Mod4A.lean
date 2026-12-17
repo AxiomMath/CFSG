@@ -5,6 +5,7 @@ import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModL
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModS
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,8 +30,6 @@ theorem mem_pt1_iff : ∀ c < 64, c ∈ pt1 ↔ c = 0 ∨ c = 1 ∨ c = 2 ∨ c 
 
 theorem one_xor_two : (1 : ℕ) ^^^ 2 = 3 := by decide
 
-theorem p1c_lt' : ∀ c ∈ p1c, c < 64 := by decide
-
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
 theorem mem_autOn_inf_normalizer {C : Coding ↥V}
@@ -53,7 +52,7 @@ theorem mem_autOn_inf_normalizer {C : Coding ↥V}
   · rintro ⟨hgm, hpres⟩
     obtain ⟨y, hyN, hyL, rfl⟩ := mem_autOn'.1 ((hC.1 _).2 hgm)
     refine conjAct_mem_autOn (Subgroup.mem_inf.2 ⟨hyL, ?_⟩) hyN
-    apply normalizer_of_maps
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     obtain ⟨hwV, hwl⟩ := hw
     have hm := (Subgroup.mem_normalizer_iff.1 hyN w).1 hwV

@@ -304,7 +304,7 @@ theorem isTripleCover_yd_of_core (Φ : ∀ (T : Type) [Group T], Prop)
   set X := K'.map ρ with hX
   have eK : ↥K' ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKC
   have hONX : Sec4.IsTripleCover ↥X CFSG.Blueprint.NativeSporadic.ON :=
-    Sec13.isTripleCover_of_mulEquiv ((thetaQuotEquiv eK).symm.trans η) hON
+    KFacts.KS14.isTripleCover_congr ((thetaQuotEquiv eK).symm.trans η) hON
   have hXp : Group.IsPerfect ↥X := by
     have : Group.IsPerfect ↥K' := hK'.1
     exact Group.IsPerfect.ofSurjective (f := ρ.subgroupMap K') (ρ.subgroupMap_surjective K')
@@ -461,7 +461,7 @@ theorem isTripleCover_yd_of_core (Φ : ∀ (T : Type) [Group T], Prop)
   have e : ↥Yd ⧸ aschbacherSolvableCore 3 ↥Yd ≃* ↥X :=
     (eM.trans (thetaQuotEquiv eMX)).trans
       ((QuotientGroup.quotientMulEquivOfEq hθX).trans QuotientGroup.quotientBot)
-  refine ⟨Sec13.isTripleCover_of_mulEquiv e.symm hONX, fun k hk => ?_⟩
+  refine ⟨KFacts.KS14.isTripleCover_congr e.symm hONX, fun k hk => ?_⟩
   have hkX : ρ ⟨k, hKC hk⟩ ∈ X := ⟨⟨k, hKC hk⟩, Subgroup.mem_subgroupOf.mpr hk, rfl⟩
   have hkM : (⟨_, hkX⟩ : X) ∈ M := by rw [hMtop]; exact Subgroup.mem_top _
   obtain ⟨y, hy⟩ := hkM

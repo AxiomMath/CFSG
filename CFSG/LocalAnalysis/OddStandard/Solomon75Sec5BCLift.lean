@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QSide
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracSw
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneAlt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Frac
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,17 +38,9 @@ structure QuatPiece {X : Type} [Group X] (z : X) (D : Subgroup X) where
   x_three : IsPGroup 3 ↥(zpowers x)
   x_nontriv : ∃ q ∈ Qt, z ∈ zpowers ⁅x, q⁆
 
-theorem perm_sq_eq_one {X : Type} [Group X] {n : ℕ} {A : Subgroup X} (hn : 8 ≤ n)
-    (M : AhatModel X n A) {c : X} (hc : c ∈ normalizer (A : Set X)) (h : c * c = 1) :
-    M.perm c hc * M.perm c hc = 1 := by
-  have h1 : (⟨c, hc⟩ : ↥(normalizer (A : Set X))) * ⟨c, hc⟩ = 1 := Subtype.ext h
-  have h2 := congrArg (M.permHom hn) h1
-  rw [map_mul, map_one] at h2
-  exact h2
-
 section Helpers
 
-private theorem exists_sq_eq_of_card_eight {K : Type*} [Group K] {Qb : Subgroup K} {c : K}
+public theorem exists_sq_eq_of_card_eight {K : Type*} [Group K] {Qb : Subgroup K} {c : K}
     (_hc2 : c * c = 1) (hc1 : c ≠ 1) (hQ : Nat.card Qb = 8)
     (hpow : ∀ q ∈ Qb, q ≠ 1 → ∃ k : ℕ, q ^ k = c) : ∃ y ∈ Qb, y * y = c := by
   classical
@@ -181,19 +175,6 @@ private theorem piA_eq_one_iff (M : AhatModel X n A) (a : ↥A) :
   rw [eq_comm]
   simpa using this
 
-omit [Finite X] in
-private theorem eq_one_of_mem_odd_of_pow {O : Subgroup X} (hodd : Odd (Nat.card O)) {x : X}
-    (hx : x ∈ O) {k : ℕ} (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : O) ∣ Nat.card O := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨x, hx⟩ : O) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa using hk
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
-  have h4 : orderOf (⟨x, hx⟩ : O) = 1 := Nat.eq_one_of_dvd_coprimes h3 h2 h1
-  exact congrArg (fun w : O => (w : X)) (orderOf_eq_one_iff.1 h4)
-
 private theorem exists_odd_pow_eq {z : X} (M : AhatModel X n A) (hzA : z ∈ A)
     (hzc : ∀ g ∈ A, z * g = g * z) (hzz : z * z = 1) {g : X} (hg : g ∈ A) {k : ℕ}
     (hk : piA M ⟨g, hg⟩ ^ k = piA M ⟨z, hzA⟩) : ∃ r : ℕ, Odd r ∧ g ^ (k * r) = z := by
@@ -234,7 +215,7 @@ private theorem exists_quatPiece_of_model (M : AhatModel X n A) (hn : 8 ≤ n) {
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite M.K := Finite.of_equiv _ M.e.toEquiv
   have hα := M.induces_perm hn s hsA
-  have hσ2 := perm_sq_eq_one hn M hsA hss
+  have hσ2 := AhatModel.perm_mul_self_eq_one hn M hsA hss
   obtain ⟨Qb, xb, ab, hQbfix, hQbcard, hQbpow, hxbfix, habfix, habc, habne, hxbab, hxb3, hxbQ,
     hxbnt, hinv⟩ := exists_quat_model M.C hn hα hσ2 hfix
   have hc2 : (ab * ab) * (ab * ab) = 1 := M.C.sq_of_mem_center habc
@@ -256,7 +237,7 @@ private theorem exists_quatPiece_of_model (M : AhatModel X n A) (hn : 8 ≤ n) {
     exact congrArg (piA M) (Subtype.ext (hzc b b.2).symm)
   have hzK1 : piA M ⟨z, hzA⟩ ≠ 1 := by
     intro h1
-    exact hz1 (eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A)
+    exact hz1 (eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A)
       ((piA_eq_one_iff M ⟨z, hzA⟩).1 h1) hzz)
   have hpz : piA M ⟨z, hzA⟩ = ab * ab := M.C.center_eq_of_ne_one hzK habc hzK1 habne
   have hpow' : ∀ q ∈ Qb, q ≠ 1 → ∃ k : ℕ, q ^ k = ab * ab := by
@@ -329,7 +310,7 @@ private theorem exists_quatPiece_of_model (M : AhatModel X n A) (hn : 8 ≤ n) {
       have := Nat.odd_iff.1 hkerOdd
       omega
     have hfac : (8 * Nat.card φ.ker).factorization 2 = 3 := by
-      rw [Nat.factorization_mul (by norm_num) hk0, Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) hk0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd h2, add_zero]
       have : (8 : ℕ) = 2 ^ 3 := by norm_num
       rw [this, Nat.Prime.factorization_pow Nat.prime_two]
@@ -358,7 +339,7 @@ private theorem exists_quatPiece_of_model (M : AhatModel X n A) (hn : 8 ≤ n) {
     have hφ1' : piA M ⟨((p₁⁻¹ * p₂ : ↥Qt) : X), hQtA (p₁⁻¹ * p₂).2⟩ = 1 := hφ1
     have hX : ((p₁⁻¹ * p₂ : ↥Qt) : X) ∈ oddCoreOf A := (piA_eq_one_iff M _).1 hφ1'
     have hX1 : ((p₁⁻¹ * p₂ : ↥Qt) : X) = 1 :=
-      eq_one_of_mem_odd_of_pow (odd_card_oddCoreOf A) hX (k := k)
+      eq_one_of_mem_odd_of_pow (odd_card_oddCoreOf A) hX (n := k)
         (by have := congrArg (fun w : ↥Qt => (w : X)) hk'; simpa using this)
     exact inv_mul_eq_one.1 (Subtype.ext hX1)
   let ψ : ↥(P : Subgroup ↥Qt) →* ↥Qb :=
@@ -525,23 +506,6 @@ variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))}
 
 omit [Finite X] in
-private theorem sec5Comp_map {H A : Subgroup X} (hA : Sec5Comp X n H A) (φ : X ≃* X) :
-    Sec5Comp X n (H.map φ.toMonoidHom) (A.map φ.toMonoidHom) := by
-  obtain ⟨⟨u, hu⟩, hcov⟩ := hA
-  refine ⟨⟨_, hu.map_mulEquiv φ⟩, ?_⟩
-  let ψ : ↥A ≃* ↥(A.map φ.toMonoidHom) := Subgroup.equivMapOfInjective A _ φ.injective
-  exact isDoubleCoverOfAlt_congr' (QuotientGroup.congr _ _ ψ (pPrimeCore_map_iso 2 ψ)) hcov
-
-omit [Finite X] in
-private theorem map_symm_map_mulEquiv (φ : X ≃* X) (H : Subgroup X) :
-    (H.map φ.toMonoidHom).map φ.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
-omit [Finite X] in
 theorem sec5One_map_conj (h1 : Sec5One X n Z) (g : X) :
     Sec5One X n (Z.map (MulAut.conj g).toMonoidHom) := by
   intro A A' hA hA'
@@ -570,7 +534,7 @@ theorem sign_perm_eq_one_of_sec5One (h : Sec5Data X n z Z S) (h1 : Sec5One X n Z
   obtain ⟨g, hgZ, hg1⟩ := hs.conj
   have hgz : g⁻¹ * s * g = z := by
     rw [hZ] at hgZ
-    rcases (mem_zpowers_iff_of_orderOf_two hz2).1 hgZ with h0 | h0
+    rcases (gzNo_mem_zpowers_iff hz2).1 hgZ with h0 | h0
     · exact absurd h0 hg1
     · exact h0
   have hgs : (g⁻¹)⁻¹ * z * g⁻¹ = s := by
@@ -642,7 +606,7 @@ theorem exists_lift_alt_cycles (hn : 8 ≤ n) {B : Subgroup X} (MB : AhatModel X
   intro π hπ
   have : Finite MB.K := Finite.of_equiv _ MB.e.toEquiv
   have hind := MB.induces_perm hn w hwB
-  have hσ2 : MB.perm w hwB * MB.perm w hwB = 1 := perm_sq_eq_one hn MB hwB hw2
+  have hσ2 : MB.perm w hwB * MB.perm w hwB = 1 := AhatModel.perm_mul_self_eq_one hn MB hwB hw2
   obtain ⟨k, hk⟩ := involution_support_even hσ2
   obtain ⟨⟨x, hx⟩, hxπ⟩ := alt_le_range_actC hind hσ2 hk hπ
   obtain ⟨u, hu, hwu, hux⟩ := MB.exists_lift_cent hwB hw2 (mem_fixSub.1 hx)

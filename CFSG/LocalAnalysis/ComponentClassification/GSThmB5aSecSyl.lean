@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,14 +75,6 @@ theorem exists_mul_of_mem_sup_oddCoreIn {A W : Subgroup G} (hAW : A ≤ W) {x : 
   rw [mul_normal] at h2
   obtain ⟨a, ha, o, ho, hao⟩ := h2
   exact ⟨a, ha, o, mem_map_of_mem _ ho, congrArg Subtype.val hao⟩
-
-theorem mem_normalizer_of_map_le {U : Subgroup G} {g : G}
-    (hle : U.map (MulAut.conj g).toMonoidHom ≤ U) : g ∈ normalizer (U : Set G) := by
-  have heq : U.map (MulAut.conj g).toMonoidHom = U := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [mem_normalizer_iff_map_conj_eq]
-  exact heq
 
 end B5a
 
@@ -156,7 +150,7 @@ theorem secMk_mem_normalizer_JO (hc : h.SecCond y) {g : X} (hgW : g ∈ h.W) (hg
     rintro _ ⟨j, hj, rfl⟩
     have hj' : (j : X) ∈ Jb := hj
     have h1 : (g : X) * j * g⁻¹ ∈ Jb ⊔ oddCoreIn h.W :=
-      (mem_normalizer_iff.mp hgN j).mp (mem_sup_left hj')
+      (mem_normalizer_iff.mp hgN j).mp (Subgroup.mem_sup_left hj')
     obtain ⟨j', hj', o, ho, hjo⟩ := B5a.exists_mul_of_mem_sup_oddCoreIn hJbW h1
     have hoG : o ∈ h.secG0 y := by
       have h2 : o = j'⁻¹ * (g * j * g⁻¹) := by rw [← hjo]; group
@@ -169,11 +163,11 @@ theorem secMk_mem_normalizer_JO (hc : h.SecCond y) {g : X} (hgW : g ∈ h.W) (hg
       simp only [coe_mul, coe_inv]
       exact hjo.symm
     rw [h3]
-    exact mul_mem (mem_sup_left (mem_map_of_mem _ (show (⟨j', hJbG hj'⟩ : ↥(h.secG0 y)) ∈
-      Jb.subgroupOf (h.secG0 y) from hj'))) (mem_sup_right (secMk_mem_oddCoreIn hc ho hoG))
+    exact mul_mem (Subgroup.mem_sup_left (mem_map_of_mem _ (show (⟨j', hJbG hj'⟩ : ↥(h.secG0 y)) ∈
+      Jb.subgroupOf (h.secG0 y) from hj'))) (Subgroup.mem_sup_right (secMk_mem_oddCoreIn hc ho hoG))
   have hO : ∀ z ∈ oddCoreIn Wp, q * z * q⁻¹ ∈ h.secImage y Jb ⊔ oddCoreIn Wp := by
     intro z hz
-    exact mem_sup_right ((mem_normalizer_iff.mp
+    exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp
       (B5a.mem_normalizer_oddCoreIn (le_normalizer hqW)) z).mp hz)
   set U := h.secImage y Jb ⊔ oddCoreIn Wp with hU
   have hle : U.map (MulAut.conj q).toMonoidHom ≤ U := by
@@ -286,7 +280,7 @@ theorem sylow_layer_secBar (hc : h.SecCond y) :
       intro r hr
       have hrW := (mem_inf.mp (hRsK hr)).1
       have hrK := (mem_inf.mp (hRsK hr)).2
-      apply B5a.mem_normalizer_of_map_le
+      apply mem_normalizer_of_map_conj_le
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
       · rintro _ ⟨j, hj, rfl⟩
@@ -295,15 +289,15 @@ theorem sylow_layer_secBar (hc : h.SecCond y) :
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
           group
         rw [h2]
-        exact mul_mem (mem_sup_left hj) (mem_sup_right (hOVW h1))
+        exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right (hOVW h1))
       · rintro _ ⟨o, ho, rfl⟩
-        exact mem_sup_right ((mem_normalizer_iff.mp
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp
           (B5a.mem_normalizer_oddCoreIn (le_normalizer hrW)) o).mp ho)
     have hvO : v ∈ normalizer (oddCoreIn h.W : Set X) :=
       B5a.mem_normalizer_oddCoreIn (le_normalizer hvW)
     have hvH : v ∈ normalizer ((((GSLit.fixedLayer h.J h.B) ⊔ Rs) ⊔ oddCoreIn h.W :
         Subgroup X) : Set X) :=
-      B5a.mem_normalizer_sup hvN hvO
+      mem_normalizer_sup' hvN hvO
     have hJbp : Group.IsPerfect (GSLit.fixedLayer h.J h.B) :=
       B5a.isPerfect_of_isPComponent_subgroupOf
         ((GSLit.fixedLayer_le_inf h.J h.B).trans (inf_le_inf_right _ h.J_le))
@@ -322,7 +316,7 @@ theorem sylow_layer_secBar (hc : h.SecCond y) :
       rw [h2] at h1
       refine h1.trans (sup_le (sup_le (le_sup_left.trans le_sup_left) le_sup_right)
         (le_sup_right.trans le_sup_left))
-    refine mem_inf.mpr ⟨hvV, B5a.mem_normalizer_of_map_le ?_⟩
+    refine mem_inf.mpr ⟨hvV, mem_normalizer_of_map_conj_le ?_⟩
     have h3 : (oddCoreIn h.W).map (MulAut.conj v).toMonoidHom = oddCoreIn h.W :=
       mem_normalizer_iff_map_conj_eq.mp hvO
     rw [Subgroup.map_sup, h3]
@@ -333,7 +327,7 @@ theorem sylow_layer_secBar (hc : h.SecCond y) :
         Set X) := by
       intro b hb
       obtain ⟨hbV, hbB⟩ := mem_inf.mp hb
-      refine mem_inf.mpr ⟨hbV, B5a.mem_normalizer_of_map_le ?_⟩
+      refine mem_inf.mpr ⟨hbV, mem_normalizer_of_map_conj_le ?_⟩
       have hbW : b ∈ h.W := V_le_W hbV
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
@@ -344,9 +338,9 @@ theorem sylow_layer_secBar (hc : h.SecCond y) :
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           rw [← h1, mul_inv_cancel_right]
         rw [h2]
-        exact mem_sup_left hj
+        exact Subgroup.mem_sup_left hj
       · rintro _ ⟨o, ho, rfl⟩
-        exact mem_sup_right ((mem_normalizer_iff.mp
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp
           (B5a.mem_normalizer_oddCoreIn (le_normalizer hbW)) o).mp ho)
     have hp : IsPGroup 2 ((h.V ⊓ h.secB0 y).subgroupOf (h.V ⊓ normalizer
         (((GSLit.fixedLayer h.J h.B) ⊔
@@ -398,7 +392,7 @@ theorem sylow_layer_secBar (hc : h.SecCond y) :
       _ = Nat.card (h.secImage y R) * Nat.card ↥(R ⊓ h.secB0 y) * R.relIndex Y := by
           rw [← hc1]; ring
   have hR2 : IsPGroup 2 (h.secImage y R) :=
-    (((B5a.isPGroup_S h).to_le (hRQ.trans inf_le_left)).comap_subtype
+    (((isPGroup_S_aux h).to_le (hRQ.trans inf_le_left)).comap_subtype
       (K := h.secG0 y)).map (h.secMk y)
   have hodd'' : ¬ 2 ∣ ((h.secImage y R).subgroupOf Mp).index := by
     rw [hidx]

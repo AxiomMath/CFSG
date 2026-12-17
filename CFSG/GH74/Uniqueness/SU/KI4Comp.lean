@@ -10,17 +10,6 @@ open Subgroup CFSG CFSG.Open
 open CFSG.Goldschmidt (Omega1)
 open CFSG.ComponentClassification.AschbacherToolkit.Bender (mem_sylowCenter sylowCenter_le)
 
-theorem omega1_sq_eq_one_of_comm {Q : Type*} [Group Q] {T : Subgroup Q}
-    (hT : IsMulCommutative (Omega1 T)) {u : Q} (hu : u ∈ Omega1 T) : u ^ 2 = 1 := by
-  induction hu using Subgroup.closure_induction with
-  | mem x hx => exact hx.2
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    have hxy : x * y = y * x := congrArg Subtype.val (hT.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    have hcomm : Commute x y := hxy
-    rw [hcomm.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
 theorem omega1_comm_of_bender
     {X : Type} [Group X] [Finite X] (hX : fusionIsBenderGroup X)
     (T : Sylow 2 X) : IsMulCommutative (Omega1 (T : Subgroup X)) := by
@@ -79,7 +68,7 @@ theorem goldschmidt_component_data
   · rw [← hT]
     exact CFSG.Goldschmidt.GoldType.omega1_le _
   · rw [← hT] at hx
-    exact CFSG.Goldschmidt.GoldType.mem_omega1 hx (by rw [sq]; exact hx2)
+    exact Goldschmidt.G310.mem_omega1 hx (by rw [sq]; exact hx2)
   · obtain ⟨n₀, hn₀, hn₀uv⟩ := htrans u hu v hv hu1 hv1
     obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective n₀
     exact ⟨n, mem_normalizer_comap_of_mem_normalizer hn₀, hn₀uv⟩

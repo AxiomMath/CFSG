@@ -46,7 +46,7 @@ theorem step1517Y0_holds
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hL4 := mem_scriptY4_L item135Simple_holds
     (Sec14.concl142R_of_S14 Ronan148M.concl142S14_holds) item1510R_holds
-    step169TwoBridge_holds Ronan138S.item138N_holds
+    step169TwoBridge_holds CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier
     (ks1517Gen_of (ks1517CentGen_of Sec14.ks1517SeitzU)) h hctx
   set M := Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) with hM
   have hM2 : M ∈ scriptY2 A :=
@@ -86,7 +86,7 @@ theorem step1517Con_of_item316
   have hwL : w ∈ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3 (normalizer_le_of_omegaA_eq hΩ hw)
   have hLY₁ : L ≤ Y₁ := by
-    rw [← Late.map_conj_eq_of_mem_normalizer hwL, hY₁def]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwL, hY₁def]
     exact Subgroup.map_mono hLY₀
   have hYN : Y ≤ Subgroup.normalizer (Y₁ : Set G) := by
     rw [hYL]
@@ -104,8 +104,8 @@ theorem step1517R_of_item316
 theorem step1518R_of_item316
     (h316 : Sec19.Item316) : Step1518R :=
   step1518R_of_norm (step1516R_of_item316 h316) (step1517R_of_item316 h316)
-    (step1518TL_of (Sec14.item142R_of_wired item142AllS14_holds)
-      Ronan138S.item138N_holds)
+    (CFSG.RankThree.PartTwo.Sec15.step1518TL_of_hessTorus (Sec14.item142R_of_wired item142AllS14_holds)
+      CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier)
     KL3Sub2Proof.ks1518Norm
 
 theorem step1519R_of_item316
@@ -113,11 +113,11 @@ theorem step1519R_of_item316
   step1519R_of_named (step1518R_of_item316 h316) (step1517R_of_item316 h316)
     item135Simple_holds
     (Sec14.concl142R_of_S14 Ronan148M.concl142S14_holds) item1510R_holds
-    step169TwoBridge_holds Ronan138S.item138N_holds
+    step169TwoBridge_holds CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier
     (step1519CentAut_of_y0E9'
       (step1519Y0E9_of (Res1H1.item1511R_of_item316 h316)
         (Sec16.step1513MeetsPoint_of_steps148 Ronan148C.step148Core_holds
           Ronan148M.step148Point_holds Ronan148M.step148KType_holds)
-        Ronan148M.item148R_holds Ronan149.item145BotS14_holds Ronan138S.item138N_holds))
+        Ronan148M.item148R_holds Ronan149.item145BotS14_holds CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier))
 
 end CFSG.RankThree.PartTwo.Sec15.Res1Cover

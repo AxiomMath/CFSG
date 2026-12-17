@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitIsoTarget
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -15,22 +20,15 @@ variable {G : Type*} [Group G]
 theorem conjugate_le_normalizer {X Y : Subgroup G} (h : X ≤ normalizer (Y : Set G)) (g : G) :
     conjugate X g ≤ normalizer (conjugate Y g : Set G) := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
-  apply mem_normalizer_of_conjugate_eq
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   have hgx : g * x = (g * x * g⁻¹) * g := by group
-  rw [conjugate_conjugate, hgx, ← conjugate_conjugate, conjugate_eq_of_mem_normalizer (h hx)]
-
-theorem card_conjugate (X : Subgroup G) (g : G) : Nat.card (conjugate X g) = Nat.card X :=
-  card_map_of_injective (MulAut.conj g⁻¹).injective
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hgx, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer (h hx)]
 
 theorem conjugate_map_pPrimeCore (K : Subgroup G) (g : G) :
     conjugate ((pPrimeCore 2 K).map K.subtype) g =
       (pPrimeCore 2 (conjugate K g)).map (conjugate K g).subtype :=
   map_map_pPrimeCore (MulAut.conj g⁻¹) K
-
-theorem conjugate_centralizer (F : Subgroup G) (g : G) :
-    conjugate (centralizer (F : Set G)) g = centralizer (conjugate F g : Set G) :=
-  map_centralizer_subgroup (MulAut.conj g⁻¹) F
 
 theorem isPComponent_conjugate_centralizer {F K : Subgroup G}
     (hKF : K ≤ centralizer (F : Set G))
@@ -62,31 +60,7 @@ theorem conjugate_sup_pPrimeCore {A K : Subgroup G}
   unfold conjugate
   rw [← Subgroup.map_sup, h]
 
-theorem mem_normalizer_centralizer {S : Subgroup G} {g : G} (hg : g ∈ normalizer (S : Set G)) :
-    g ∈ normalizer (centralizer (S : Set G) : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
-  have h1 := conjugate_centralizer S g
-  rw [conjugate_eq_of_mem_normalizer hg] at h1
-  exact h1
-
 variable [Finite G]
-
-theorem exists_mem_normalizer_not_mem {H U : Subgroup G} (hU : IsPGroup 2 U) (hHU : H < U) :
-    ∃ u ∈ U, u ∉ H ∧ u ∈ normalizer (H : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent U := hU.isNilpotent
-  have hlt : H.subgroupOf U < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hHU.ne
-    apply le_antisymm hHU.le
-    intro x hx
-    have h1 : (⟨x, hx⟩ : U) ∈ H.subgroupOf U := htop ▸ mem_top _
-    exact mem_subgroupOf.mp h1
-  obtain ⟨u, hu, hnot⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  exact ⟨u, u.2, fun h => hnot (mem_subgroupOf.mpr h),
-    mem_normalizer_of_subgroupOf hHU.le hu⟩
 
 omit [Finite G] in
 theorem exists_lt_of_not_sylow {Q Y : Subgroup G} (hQY : Q ≤ Y) (hQ : IsPGroup 2 Q)
@@ -107,14 +81,6 @@ namespace B2Setting
 
 variable {a : G} {J S : Subgroup G}
 
-omit [Finite G] in
-theorem conjugate_ne_bot {F : Subgroup G} (hF : F ≠ ⊥) (g : G) : conjugate F g ≠ ⊥ := by
-  intro h
-  apply hF
-  rw [← conjugate_conjugate_inv F g, h]
-  unfold conjugate
-  exact Subgroup.map_bot _
-
 theorem le_normalizer_cover (h : B2Setting a J S) {F K : Subgroup G}
     (hF : F ≤ S ⊓ coreActionKernel J) (hne : F ≠ ⊥) (hK : IsCover J F K) :
     S ⊓ normalizer (F : Set G) ≤ normalizer (F : Set G) ⊓ normalizer (K : Set G) := fun _s hs =>
@@ -124,7 +90,7 @@ theorem le_normalizer_cover (h : B2Setting a J S) {F K : Subgroup G}
 omit [Finite G] in
 theorem le_normalizer_P (h : B2Setting a J S) :
     S ≤ normalizer ((S ⊓ coreActionKernel J : Subgroup G) : Set G) := fun _s hs =>
-  normalizer_inf_mem (le_normalizer hs)
+  mem_normalizer_inf_of_mem (le_normalizer hs)
     (normalizer_le_normalizer_coreActionKernel J (mem_inf.mp (h.le_H hs)).2)
 
 end B2Setting
@@ -160,7 +126,7 @@ theorem not_lt_of_eq_P (h : B2Setting a J S) {F K Q₁ : Subgroup G}
   have hZne : Z₀ ≠ ⊥ := fun hb => ha1 (by rw [hb, mem_bot] at haZ; exact haZ)
   have hZQ₁ : Z₀ ≤ Q₁ := (inf_le_left.trans inf_le_left).trans hQQ₁.le
   have hQ₁Z : Q₁ ≤ normalizer (Z₀ : Set G) := fun q hq =>
-    normalizer_inf_mem (hQ₁Y hq).1 (mem_normalizer_centralizer (hQ₁N hq))
+    mem_normalizer_inf_of_mem (hQ₁Y hq).1 (mem_normalizer_centralizer_of_mem (hQ₁N hq))
   obtain ⟨b, hbZ, hb, hbc⟩ := exists_involution_mem_center hQ₁2 hZQ₁ hQ₁Z hZne
   have hbP : b ∈ P := (mem_inf.mp hbZ).1
   have hbS : b ∈ S := (mem_inf.mp hbP).1
@@ -186,7 +152,7 @@ theorem not_lt_of_eq_P (h : B2Setting a J S) {F K Q₁ : Subgroup G}
     intro q hq
     have hqb : q * b = b * q := hbc q hq
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hqb, ?_⟩
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have hφb : (MulAut.conj q⁻¹) b = b := by
       rw [MulAut.conj_apply, inv_inv]
       calc q⁻¹ * b * q = q⁻¹ * (b * q) := by group
@@ -236,7 +202,7 @@ theorem exists_conjugate_of_lt_P (h : B2Setting a J S) {F KF Q₁ : Subgroup G}
   have hFT : F ≤ T := fun f hf => mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp (hF hf)).1,
     le_normalizer hf⟩, mem_coreActionKernel_of_le_centralizer
       (hKF.1.trans (centralizer_le (Set.singleton_subset_iff.mpr hf)))⟩
-  obtain ⟨p, hpP, hpF, hpN⟩ := exists_mem_normalizer_not_mem hP2 (lt_of_le_of_ne hF hFP)
+  obtain ⟨p, hpP, hpF, hpN⟩ := exists_mem_normalizer_of_lt' hP2 (lt_of_le_of_ne hF hFP)
   have hpT : p ∈ T := mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp hpP).1, hpN⟩,
     ((h.mem_coreActionKernel_cover_iff hF hne hKF (mem_inf.mp hpP).1 hpN).2).mp
       (mem_inf.mp hpP).2⟩
@@ -247,7 +213,7 @@ theorem exists_conjugate_of_lt_P (h : B2Setting a J S) {F KF Q₁ : Subgroup G}
   obtain ⟨y, hyP, hyK, P₀, hP₀⟩ :=
     ih T (fixedLayer KF T) hTP hTne (Subgroup.card_lt_of_lt hFT') hcovT
   have hQ₁T : Q₁ ≤ normalizer (T : Set G) := fun q hq =>
-    normalizer_inf_mem (hQ₁Q hq) (normalizer_le_normalizer_coreActionKernel KF (hQ₁K hq))
+    mem_normalizer_inf_of_mem (hQ₁Q hq) (normalizer_le_normalizer_coreActionKernel KF (hQ₁K hq))
   have hQ₁KT : Q₁ ≤ normalizer (fixedLayer KF T : Set G) := fun q hq =>
     mem_normalizer_fixedLayer (hQ₁K hq) (hQ₁T hq)
   have hQ₁yH : conjugate Q₁ y ≤ normalizer (conjugate T y : Set G) ⊓
@@ -264,7 +230,7 @@ theorem exists_conjugate_of_lt_P (h : B2Setting a J S) {F KF Q₁ : Subgroup G}
     rw [hF', ← hwT]
     exact map_mono (map_mono hFT)
   have hF'P : F' ≤ S ⊓ coreActionKernel J := hF'T.trans hyP
-  have hF'ne : F' ≠ ⊥ := conjugate_ne_bot (conjugate_ne_bot hne y) w
+  have hF'ne : F' ≠ ⊥ := Quasithin.H13.QRC.conjugate_ne_bot (Quasithin.H13.QRC.conjugate_ne_bot hne y) w
   have hT'F' : conjugate T y ≤ normalizer (F' : Set G) := by
     have h1 := conjugate_le_normalizer (conjugate_le_normalizer hTF y) w
     rwa [hwT] at h1
@@ -279,16 +245,16 @@ theorem exists_conjugate_of_lt_P (h : B2Setting a J S) {F KF Q₁ : Subgroup G}
   rw [hwKT] at hcovKF''
   have hKeq := eq_of_isPComponent_cover hK'.1 hK'.2.1 hKF1' hKF2' hcovK' hcovKF''
   refine ⟨y * w, ?_, ?_, ?_⟩
-  · rw [← conjugate_conjugate]
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hF'P
-  · rw [← conjugate_conjugate, ← conjugate_conjugate, ← hKeq]
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hKeq]
     exact hK'
-  · rw [← conjugate_conjugate]
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have hle : conjugate (conjugate Q₁ y) w ≤ S ⊓ normalizer (F' : Set G) :=
       le_inf (hw.trans inf_le_left)
         (conjugate_le_normalizer (conjugate_le_normalizer hQ₁F y) w)
     calc Nat.card Q₁ = Nat.card ↥(conjugate (conjugate Q₁ y) w) := by
-          rw [card_conjugate, card_conjugate]
+          rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
       _ ≤ Nat.card ↥(S ⊓ normalizer (F' : Set G)) := card_le_of_le hle
 
 theorem exists_sylowGood (h : B2Setting a J S) {E K : Subgroup G}
@@ -308,17 +274,17 @@ theorem exists_sylowGood (h : B2Setting a J S) {E K : Subgroup G}
   intro E K hn hE hne hK
   let Γ := {g : G // conjugate E g ≤ S ⊓ coreActionKernel J ∧
     IsCover J (conjugate E g) (conjugate K g)}
-  have : Nonempty Γ := ⟨⟨1, by rw [conjugate_one]; exact hE,
-    by rw [conjugate_one, conjugate_one]; exact hK⟩⟩
+  have : Nonempty Γ := ⟨⟨1, by rw [LiteratureLocal.conjugate_one']; exact hE,
+    by rw [LiteratureLocal.conjugate_one', LiteratureLocal.conjugate_one']; exact hK⟩⟩
   obtain ⟨⟨g, hgP, hgK⟩, hmax⟩ :=
     Finite.exists_max (fun γ : Γ => Nat.card ↥(S ⊓ normalizer (conjugate E γ.1 : Set G)))
   refine ⟨g, hgP, hgK, ?_⟩
   by_contra hnot
-  have hFne := conjugate_ne_bot hne g
+  have hFne := Quasithin.H13.QRC.conjugate_ne_bot hne g
   have hQY := h.le_normalizer_cover hgP hFne hgK
   have hQ2 : IsPGroup 2 ↥(S ⊓ normalizer (conjugate E g : Set G)) := h.isPGroup.to_le inf_le_left
   obtain ⟨U, hUY, hU2, hQU⟩ := exists_lt_of_not_sylow hQY hQ2 hnot
-  obtain ⟨u, huU, huQ, huN⟩ := exists_mem_normalizer_not_mem hU2 hQU
+  obtain ⟨u, huU, huQ, huN⟩ := exists_mem_normalizer_of_lt' hU2 hQU
   have hQ₁Y : S ⊓ normalizer (conjugate E g : Set G) ⊔ zpowers u ≤
       normalizer (conjugate E g : Set G) ⊓ normalizer (conjugate K g : Set G) :=
     sup_le hQY (zpowers_le.mpr (hUY huU))
@@ -326,7 +292,7 @@ theorem exists_sylowGood (h : B2Setting a J S) {E K : Subgroup G}
     hU2.to_le (sup_le hQU.le (zpowers_le.mpr huU))
   have hQQ₁ : S ⊓ normalizer (conjugate E g : Set G) <
       S ⊓ normalizer (conjugate E g : Set G) ⊔ zpowers u :=
-    lt_of_le_of_ne le_sup_left fun heq => huQ (heq ▸ mem_sup_right (mem_zpowers u))
+    lt_of_le_of_ne le_sup_left fun heq => huQ (heq ▸ Subgroup.mem_sup_right (mem_zpowers u))
   have hQ₁N : S ⊓ normalizer (conjugate E g : Set G) ⊔ zpowers u ≤
       normalizer ((S ⊓ normalizer (conjugate E g : Set G) : Subgroup G) : Set G) :=
     sup_le le_normalizer (zpowers_le.mpr huN)
@@ -335,12 +301,12 @@ theorem exists_sylowGood (h : B2Setting a J S) {E K : Subgroup G}
   · obtain ⟨g', hg'P, hg'K, hcard⟩ := h.exists_conjugate_of_lt_P hgP hFP hFne hgK hQ₁2 hQ₁N
       (hQ₁Y.trans inf_le_left) (hQ₁Y.trans inf_le_right) fun T KT hTP hTne hlt hKT => by
         have hTle : Nat.card T ≤ Nat.card ↥(S ⊓ coreActionKernel J) := card_le_of_le hTP
-        have hEg : Nat.card ↥(conjugate E g) = Nat.card E := card_conjugate E g
+        have hEg : Nat.card ↥(conjugate E g) = Nat.card E := LocalAnalysis.GorensteinLyons.card_conjugate_wc E g
         exact ih _ (by omega) T KT rfl hTP hTne hKT
-    have hm := hmax ⟨g * g', by rw [← conjugate_conjugate]; exact hg'P,
-      by rw [← conjugate_conjugate, ← conjugate_conjugate]; exact hg'K⟩
+    have hm := hmax ⟨g * g', by rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]; exact hg'P,
+      by rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]; exact hg'K⟩
     dsimp only at hm
-    rw [← conjugate_conjugate] at hm
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hm
     have hlt := Subgroup.card_lt_of_lt hQQ₁
     omega
 

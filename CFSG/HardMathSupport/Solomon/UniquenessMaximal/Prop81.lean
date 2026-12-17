@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma82
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma85
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

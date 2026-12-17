@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSurjCore
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -81,26 +84,10 @@ theorem kappa_sq_eq_one_of_diag (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀
     exact hsq x
   rw [e, map_one]
 
-theorem eq_one_of_odd_of_sq {G : Type*} [Group G] {y : G} (hodd : Odd (orderOf y))
-    (hy : y ^ 2 = 1) : y = 1 := by
-  have h2 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one hy
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with e | e
-  · exact orderOf_eq_one_iff.1 e
-  · rw [e] at hodd
-    exact absurd hodd (by decide)
-
 variable (K) in
 @[expose] def BlockOK (w : Fin d → K) (I : Finset (Fin d)) : Prop :=
   3 ≤ I.card ∧ ¬ (Nat.card K = 3 ∧ I.card ≤ 4) ∧ ∃ I₀ ⊆ I, 3 ≤ I₀.card ∧
     (∀ i ∈ I₀, ∀ j ∈ I₀, w i = w j) ∧ ∀ x ∈ I, ∀ y ∈ I, x ∉ I₀ → y ∉ I₀ → x = y
-
-theorem pow_apply_diag_of_col {D : Matrix (Fin d) (Fin d) K} {x : Fin d}
-    (hc : ∀ k, k ≠ x → D k x = 0) (m : ℕ) : (D ^ m) x x = D x x ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, Matrix.mul_apply, Finset.sum_eq_single x (fun k _ hk => by rw [hc k hk,
-      mul_zero]) (by simp), ih, pow_succ]
 
 variable [Finite K]
 
@@ -158,7 +145,7 @@ theorem split_oddCoreIn_eq_bot (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : �
     by_cases hx : x ∈ J
     · exact (hisoI J (Or.inl rfl) hJ x hx y (Ne.symm hxy)).1
     · exact (hisoI Jᶜ (Or.inr rfl) hJc x (Finset.mem_compl.2 hx) y (Ne.symm hxy)).1
-  exact eq_one_of_odd_of_sq (odd_orderOf_of_mem_oddCoreIn hy)
+  exact OddStandard.AltStdSec.eq_one_of_odd_of_sq (odd_orderOf_of_mem_oddCoreIn hy)
     (kappa_sq_eq_one_of_diag h2 hw hτ hdiag)
 
 theorem split_two_oddCoreIn (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
@@ -248,3 +235,30 @@ theorem split_two_oddCoreIn (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ 
     rw [linPair_left, hRdef, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
 
 end CFSG.ComponentClassification.Burgoyne.O
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne.DX
+open Matrix
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.Burgoyne.O
+open CFSG.ComponentClassification.Burgoyne.C (signGL_empty)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat)
+variable {K : Type} [Field K]
+
+public theorem oκ_sgnPair_eq_one {d : ℕ} (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
+    {J : Finset (Fin d)} (hJ : J = ∅ ∨ J = Finset.univ) : oκ _ (sgnPair h2 hw J) = 1 := by
+  rw [← map_one (oκ (oQ (diagGL hw)))]
+  rcases hJ with rfl | rfl
+  · refine oκ_eq_of_left_eq (c := 1) rfl ?_
+    rw [map_one, one_mul]
+    exact signGL_empty
+  · refine oκ_eq_of_left_eq (c := -1) rfl ?_
+    apply Units.ext
+    change signMat K Finset.univ = _
+    ext i j
+    simp [signMat, Matrix.diagonal_apply]
+
+end CFSG.ComponentClassification.Burgoyne.DX

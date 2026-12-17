@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.G2FieldFourCoverRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -50,31 +52,6 @@ theorem lift_comm
   LinearCover.lift_mul_comm_of_torus η hker hη (x := rootX d) (y := rootX d') (rootX_add d)
     (fun a b => hcomm a b) ht (fun a => torusX_conj_rootX hd t a)
     (fun b => by rw [torusX_conj_rootX hd' t b, ht', Units.val_one, one_mul]) he he'
-
-theorem commute_commutatorElement {G : Type*} [Group G] {g h k : G} (hh : Commute g h)
-    (hk : Commute g k) : Commute g ⁅h, k⁆ := by
-  rw [commutatorElement_def]
-  exact ((hh.mul_right hk).mul_right hh.inv_right).mul_right hk.inv_right
-
-theorem commutatorElement_mul_of_commute {G : Type*} [Group G] {a a' b : G}
-    (h : Commute a' b) : ⁅a * a', b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-    show a * a' * b = a * b * a' by rw [mul_assoc, h.eq, ← mul_assoc]]
-  group
-
-theorem conj_eq_of_commute {G : Type*} [Group G] {g k : G} (h : Commute g k) :
-    g * k * g⁻¹ = k := by
-  rw [h.eq, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_left' {G : Type*} [Group G] (a a' b : G) :
-    ⁅a * a', b⁆ = a * ⁅a', b⁆ * a⁻¹ * ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_commutatorElement_mul' {G : Type*} [Group G] (g h : G) :
-    g * h * g⁻¹ = ⁅g, h⁆ * h := by
-  simp only [commutatorElement_def]
-  group
 
 theorem add_sq_of_charTwo {R : Type*} [CommRing R] [CharP R 2] (a b : R) :
     (a + b) ^ 2 = a ^ 2 + b ^ 2 := by
@@ -271,12 +248,12 @@ theorem commutator_A_ab
       · exact (comm_vb hω hη hker (L.map_A _ rootV_mem y) (L.map_A _ rootB_mem x)).symm
       · exact (comm_vc hω hη hker (L.map_A _ rootV_mem y) (L.map_A _ rootC_mem _)).symm
       · exact (Subgroup.mem_center_iff.1 hz _).symm
-    rw [hm, hW, mul_assoc, commutatorElement_mul_of_commute hR,
+    rw [hm, hW, mul_assoc, Walter.commutatorElement_mul_left_of_commute hR,
       commutator_A_uv hω hη hker hab L]
   have hcb : Commute (L.A rootC (x * y)) (L.A rootB y) :=
     (comm_bc hω hη hker hab (L.map_A _ rootB_mem y) (L.map_A _ rootC_mem _)).symm
   rw [hbk, LinearCover.commutatorElement_commutatorElement_right_of_commute hgk.eq, ← hbk,
-    conj_eq_of_commute hbm.symm, hmk, hcb.symm.eq, mul_inv_cancel_right]
+    twDec_conj_eq_of_commute hbm.symm, hmk, hcb.symm.eq, mul_inv_cancel_right]
 
 theorem commutator_A_ru
     (s t : K) :
@@ -304,7 +281,7 @@ theorem commutator_A_ru
     exact Subgroup.mem_center_iff.1 (hcen b) _
   have hp1 : ∀ a b : K, ⁅L.A rootR (a + b), L.A rootU t⁆ =
       ⁅L.A rootR b, L.A rootU t⁆ * ⁅L.A rootR a, L.A rootU t⁆ := fun a b => by
-    rw [L.A_add _ rootR_mem, commutatorElement_mul_left', conj_eq_of_commute (hpr a b)]
+    rw [L.A_add _ rootR_mem, commutatorElement_mul_left_eq_conj_mul, twDec_conj_eq_of_commute (hpr a b)]
   refine LinearCover.eq_of_conj_eq_smul η hker (p := fun s => ⁅L.A rootR s, L.A rootU t⁆)
     (q := fun s => L.A rootC (s * t ^ 2) * L.A rootB (s ^ 2 * t)) (g := g) (fun a b => ?_)
     (fun a b => ?_) (fun a => ?_) hr (fun a => ?_) (fun a => ?_) s
@@ -317,7 +294,7 @@ theorem commutator_A_ru
   · change η ⁅L.A rootR a, L.A rootU t⁆ = η (L.A rootC (a * t ^ 2) * L.A rootB (a ^ 2 * t))
     rw [map_commutatorElement, map_mul, L.map_A _ rootR_mem, L.map_A _ rootU_mem,
       L.map_A _ rootC_mem, L.map_A _ rootB_mem, commutator_rootX_ru]
-  · rw [LinearCover.conj_commutatorElement_eq, L.A_conj _ rootR_mem _ g hg,
+  · rw [conj_commutatorElement_eq, L.A_conj _ rootR_mem _ g hg,
       L.A_conj _ rootU_mem _ g hg, hu, Units.val_one, one_mul]
   · rw [show g * (L.A rootC (a * t ^ 2) * L.A rootB (a ^ 2 * t)) * g⁻¹ =
         g * L.A rootC (a * t ^ 2) * g⁻¹ * (g * L.A rootB (a ^ 2 * t) * g⁻¹) by group,

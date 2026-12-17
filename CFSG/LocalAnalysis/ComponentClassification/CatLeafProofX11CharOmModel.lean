@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Model
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ theorem exists_model_of_normal {H : Type} [Group H] [Finite H] {N : Subgroup H} 
       (Θ : N ≃* projectiveDerived (coordinateQuadMinus 4 K (by norm_num) b c)),
       Nat.card K = r ^ e ∧ ∀ t : H, orderOf t = 2 →
         Nonempty (InvData N (coordinateQuadMinus 4 K (by norm_num) b c) Θ t) := by
-  have hstated := GH74.statedClassicalModel_of_lieModel (by norm_num) hm
+  have hstated := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm
   obtain ⟨hadm, K, _, _, hK, b, c, hirr, ⟨φ⟩⟩ := id hstated
   have hn : 1 ≤ 4 := by norm_num
   set Q := coordinateQuadMinus 4 K hn b c with hQdef
@@ -45,7 +46,7 @@ theorem exists_model_of_normal {H : Type} [Group H] [Finite H] {N : Subgroup H} 
     rw [hg, hαdef]
     have h1 := orderOf_injective (MulAut.congr ψc).toMonoidHom (MulAut.congr ψc).injective
       (MulAut.conjNormal t)
-    have h2 := orderOf_injective _ (conjNormal_injective N hC) t
+    have h2 := orderOf_injective _ (conjNormal_injective_of_centralizer_eq_bot N hC) t
     exact h1.trans (h2.trans ht)
   have hgg : matrixProjectiveConjugationHom Q (g * g) = 1 := by
     rw [map_mul, ← pow_two]

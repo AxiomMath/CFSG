@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.CentralKernelTorusSplit
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorModel
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorSupport
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -155,7 +157,7 @@ theorem fixed_factor_ambient_data
       exact h.symm
     have hVamb' : (KleinFourOddKernel.fourSubgroup (tInC t) sC).map ι = V := by
       rw [show V = Subgroup.zpowers t ⊔ Subgroup.zpowers s from
-        StationaryOddLocalization.closure_pair_eq_zpowers_sup t s]
+        closure_pair_eq t s]
       exact hVamb
     rw [centralizer_closure_pair, show C t ⊓ Subgroup.centralizer ({s} : Set G) = D from rfl,
       ← hDmap, hDint, Subgroup.map_sup, hVamb', hRmap]

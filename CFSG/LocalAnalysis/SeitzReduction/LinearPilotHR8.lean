@@ -21,12 +21,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
       (Kc.map (MulAut.conj s).toMonoidHom ≠ Kc ∧
         ⁅Kc, Kc.map (MulAut.conj s).toMonoidHom⁆ = ⊥ ∧ center Kc = ⊥ ∧ Nonempty (Kc ≃* D)))
 
-theorem lieModel_quotient_center_congr {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : LieModel (A ⧸ center A) t n p f) : LieModel (B ⧸ center B) t n p f :=
-  LieType.CurtisTits.lieModel_of_mulEquiv
-    (QuotientGroup.congr (center A) (center B) e (map_center_eq e)) h
-
 theorem lieModel_quotient_center_map_oddCore {G : Type} [Group G] {H D : Subgroup G}
     (hDH : D ≤ H) (hDq : CFSG.IsQuasisimple D) {m f : ℕ}
     (hDm : LieModel (D ⧸ center D) .PSL m 2 f)
@@ -46,7 +40,7 @@ theorem lieModel_quotient_center_map_oddCore {G : Type} [Group G] {H D : Subgrou
     ((QuotientGroup.mk' (oddCore H)).subgroupMap (D.subgroupOf H))
     ((QuotientGroup.mk' (oddCore H)).subgroupMap_surjective _)
     (LieType.CurtisTits.ker_le_center_of_isQuasisimple hD₁ hnt)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e₂
+  exact LieModel.of_mulEquiv e₂
     (lieModel_quotient_center_congr (subgroupOfEquivOfLe hDH).symm hDm)
 
 theorem isComponent_fixedSubgroup_of_le_of_quotient {Y : Type} [Group Y] {s : Y}
@@ -74,14 +68,6 @@ theorem isComponent_fixedSubgroup_of_le_of_quotient {Y : Type} [Group Y] {s : Y}
 section Swap
 
 variable {Y : Type*} [Group Y]
-
-private theorem eq_one_or_eq_of_mem_zpowers [Finite Y] {s y : Y} (hs : orderOf s = 2)
-    (hy : y ∈ zpowers s) : y = 1 ∨ y = s := by
-  obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hy)
-  rw [← pow_mod_orderOf, hs]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> rw [h]
-  · exact Or.inl (pow_zero s)
-  · exact Or.inr (pow_one s)
 
 theorem mem_normalizer_sup_map_conj {s : Y} (hs2 : s ^ 2 = 1) (H : Subgroup Y) :
     s ∈ normalizer ((H ⊔ H.map (MulAut.conj s).toMonoidHom : Subgroup Y) : Set Y) := by
@@ -156,7 +142,7 @@ theorem center_eq_bot_and_nonempty_mulEquiv_of_swap [Finite Y] (hO : pPrimeCore 
   have hZ : center Kc = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
-    have hzs : (z : Y) ∈ zpowers s := hUeq ▸ mem_sup_left (mem_sup_left ⟨z, hz, rfl⟩)
+    have hzs : (z : Y) ∈ zpowers s := hUeq ▸ Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨z, hz, rfl⟩)
     rcases eq_one_or_eq_of_mem_zpowers hs hzs with h | h
     · exact (mem_bot).mpr (Subtype.ext h)
     · exact absurd (h ▸ z.2) hsK

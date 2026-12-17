@@ -62,19 +62,6 @@ theorem QuotShape.map {f : A →* G} (hf : Function.Injective f) {M N : Subgroup
   exact ⟨hNnorm, ⟨(QuotientGroup.congr (N.subgroupOf M)
     ((N.map f).subgroupOf (M.map f)) e hclaim).symm.trans φ⟩⟩
 
-private theorem isPlusExtraspecial_map_mulEquiv {m : ℕ} {Γ Γ' : Type*} [Group Γ] [Group Γ']
-    (e : Γ ≃* Γ') {D : Subgroup Γ} (h : IsPlusExtraspecial m D) :
-    IsPlusExtraspecial m (D.map e.toMonoidHom) := by
-  obtain ⟨hExt, hcard, E, hED, hEel, hEcard⟩ := h
-  refine ⟨TwoHSData.isExtraspecial_of_mulEquiv (e.subgroupMap D) hExt, ?_,
-    E.map e.toMonoidHom, Subgroup.map_mono hED, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective e.injective, hcard]
-  · have : IsMulCommutative ↥E := hEel.1
-    exact ⟨inferInstance, fun x hx => by
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      rw [← map_pow, hEel.2 y hy, map_one]⟩
-  · rw [Subgroup.card_map_of_injective e.injective, hEcard]
-
 theorem IsShapeZ2Z4StarExtra.of_mulEquiv {N N' : Type*} [Group N] [Group N'] (e : N ≃* N')
     (h : IsShapeZ2Z4StarExtra N) : IsShapeZ2Z4StarExtra N' := by
   obtain ⟨hp, hcard, ⟨hcen⟩, Q, hQ, hQsup, hQcard⟩ := h
@@ -92,7 +79,7 @@ theorem IsShapeZ2Z4StarExtra.of_mulEquiv {N N' : Type*} [Group N] [Group N'] (e 
       exact hx (e z)
   refine ⟨hp.of_equiv e, (Nat.card_congr e.toEquiv).symm.trans hcard,
     ⟨(Subgroup.centerCongr e).symm.trans hcen⟩, Q',
-    isPlusExtraspecial_map_mulEquiv e hQ, ?_, ?_⟩
+    IsPlusExtraspecial.map_mulEquiv e hQ, ?_, ?_⟩
   · have hh := congrArg (Subgroup.map e.toMonoidHom) hQsup
     rw [Subgroup.map_sup, hmap_center,
       Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hh

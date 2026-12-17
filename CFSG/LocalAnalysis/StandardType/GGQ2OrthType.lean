@@ -196,7 +196,7 @@ private noncomputable def onePlaneIso :
       LinearEquiv.sumArrowLequivProdArrow_apply_snd, LinearEquiv.funUnique_apply]
     ring
 
-private theorem isometry_even (s : ℕ) (δ : Fin 2) (hs : Even s) :
+public theorem isometry_even (s : ℕ) (δ : Fin 2) (hs : Even s) :
     Nonempty ((planeQForm K s δ).IsometryEquiv
       (CFSG.LieType.Universal.Spin.quadPlus (s + δ.val) K)) := by
   let _ : Fintype K := Fintype.ofFinite K
@@ -207,7 +207,7 @@ private theorem isometry_even (s : ℕ) (δ : Fin 2) (hs : Even s) :
     ring
   exact nonempty_isometry_quadPlus hnd hdim (isPlusType_even s δ hs)
 
-private theorem isometry_odd (s : ℕ) (δ : Fin 2) (hs : Odd s) :
+public theorem isometry_odd (s : ℕ) (δ : Fin 2) (hs : Odd s) :
     Nonempty ((planeQForm K s δ).IsometryEquiv
       (CFSG.LieType.Universal.Spin.quadMinus (s + δ.val) K 1 1)) := by
   obtain ⟨k, rfl⟩ := hs
@@ -223,15 +223,5 @@ private theorem isometry_odd (s : ℕ) (δ : Fin 2) (hs : Odd s) :
   refine ⟨e.trans ?_⟩
   rw [show 1 + 2 * k + δ.val = (2 * k + δ.val) + 1 from by omega]
   simpa using (quadMinusIsometry (2 * k + δ.val + 1) (1 : K) (1 : K)).symm
-
-theorem nonempty_isometryEquiv_planeQForm_quadPlus (s : ℕ) (δ : Fin 2) (hs : Even s) :
-    Nonempty ((planeQForm K s δ).IsometryEquiv
-      (CFSG.LieType.Universal.Spin.quadPlus (s + δ.val) K)) :=
-  isometry_even s δ hs
-
-theorem nonempty_isometryEquiv_planeQForm_quadMinus (s : ℕ) (δ : Fin 2) (hs : Odd s) :
-    Nonempty ((planeQForm K s δ).IsometryEquiv
-      (CFSG.LieType.Universal.Spin.quadMinus (s + δ.val) K 1 1)) :=
-  isometry_odd s δ hs
 
 end CFSG.StandardType.GGQ2Frame.OrthBlocks

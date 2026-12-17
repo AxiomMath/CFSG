@@ -86,3 +86,75 @@ public theorem secondCase_M_eq_component_sup_centralizer
   · exact sup_le d.E_component.1 inf_le_right
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- The quotient image of `K₀` lies in the reflected torus `T`: `K₀` is
+cyclic of odd order and lies in `U ⊆ C_G(t)`, so its image is an odd cyclic
+subgroup of `E/Z(E)` centralized by the image of `t`, hence contained in `T`
+by the torus-maximality clause. -/
+public theorem eq7prime_K0_image_le_torus
+    {G : Type u} [Group G] [Finite G]
+    (c : CentralizerSetup G) (w : SecondCaseWitness c)
+    (d : SecondCaseComponentData w)
+    (s : d.E) (Kinv K0 : Subgroup G)
+    (_hKinv_carrier : (Kinv : Set G) = invertedElements (c.U ⊓ w.M) (s : G))
+    (hK0_def : K0 = fittingSubgroupOf c.U ⊓ Kinv)
+    (_hK0leE : K0 ≤ d.E)
+    (T : Subgroup (d.E ⧸ Subgroup.center d.E))
+    (hTcontain : ∀ X : Subgroup (d.E ⧸ Subgroup.center d.E),
+      (∀ x : d.E ⧸ Subgroup.center d.E, x ∈ X → Odd (orderOf x)) →
+        X ≤ Subgroup.centralizer
+          ({QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩} :
+            Set (d.E ⧸ Subgroup.center d.E)) → X ≤ T) :
+    (K0.subgroupOf d.E).map (QuotientGroup.mk' (Subgroup.center d.E)) ≤ T := by
+  classical
+  let q : d.E →* d.E ⧸ Subgroup.center d.E :=
+    QuotientGroup.mk' (Subgroup.center d.E)
+  apply hTcontain
+  · intro x hx
+    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+    have hyK0 : (y : G) ∈ K0 := Subgroup.mem_subgroupOf.mp hy
+    have hUodd : Odd (Nat.card c.U) := by
+      change Odd (Nat.card (oddCoreOf c.H))
+      exact odd_card_oddCoreOf c.H
+    have hleU : K0 ≤ c.U := by
+      intro a ha
+      rw [hK0_def] at ha
+      exact fittingSubgroupOf_le c.U ha.1
+    have hK0odd : Odd (Nat.card K0) :=
+      Odd.of_dvd_nat hUodd (Subgroup.card_dvd_of_le hleU)
+    have hdvd : orderOf (y : G) ∣ Nat.card K0 :=
+      Subgroup.orderOf_dvd_natCard K0 hyK0
+    have hoddY : Odd (orderOf y) := by
+      simpa [Subgroup.orderOf_coe] using Odd.of_dvd_nat hK0odd hdvd
+    have hqdvd : orderOf (q y) ∣ orderOf y := by
+      exact orderOf_dvd_of_pow_eq_one (by
+        calc
+          (q y) ^ orderOf y = q (y ^ orderOf y) := (map_pow q y (orderOf y)).symm
+          _ = q 1 := by rw [pow_orderOf_eq_one y]
+          _ = 1 := map_one q)
+    exact Odd.of_dvd_nat hoddY hqdvd
+  · intro x hx
+    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+    have hyK0 : (y : G) ∈ K0 := Subgroup.mem_subgroupOf.mp hy
+    have hyU : (y : G) ∈ c.U := by
+      rw [hK0_def] at hyK0
+      exact fittingSubgroupOf_le c.U hyK0.1
+    have hyC : (y : G) ∈ c.H :=
+      (Subgroup.map_subtype_le (pPrimeCore 2 c.H)) hyU
+    have hyT : (y : G) ∈ Subgroup.centralizer ({c.t} : Set G) := by
+      rw [← c.H_eq_centralizer]
+      exact hyC
+    have hcomm : (y : G) * c.t = c.t * (y : G) :=
+      Subgroup.mem_centralizer_singleton_iff.mp hyT
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    have hcommE : y * (⟨c.t, d.t_mem_E⟩ : d.E) =
+        (⟨c.t, d.t_mem_E⟩ : d.E) * y := Subtype.ext hcomm
+    exact (map_mul q y (⟨c.t, d.t_mem_E⟩ : d.E)).symm.trans
+      ((congrArg q hcommE).trans (map_mul q (⟨c.t, d.t_mem_E⟩ : d.E) y))
+
+end CFSG.GorensteinWalter

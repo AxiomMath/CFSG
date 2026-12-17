@@ -107,16 +107,6 @@ theorem coreMod_of {σ τ υ ω : Perm (Fin 10)} {L1 L2 L3 L4 : List (PermMod 10
   · exact absurd (core_of_xor hke hcm hm) odd_not_core.1
   · exact absurd (core_of_xor hke hcm hm) odd_not_core.2
 
-theorem toW_inv (k : ℕ) : (toW 10 k)⁻¹ = toW 10 k := by
-  have h := toW_xor 10 k k
-  rw [Nat.xor_self, toW_zero] at h
-  exact inv_eq_of_mul_eq_one_right h.symm
-
-theorem xorLin_comm (cs : List ℕ) : XorLin fun k => actM cs k ^^^ k := fun a b => by
-  change actM cs (a ^^^ b) ^^^ (a ^^^ b) = (actM cs a ^^^ a) ^^^ (actM cs b ^^^ b)
-  rw [actM_xor cs a b, Nat.xor_assoc, ← Nat.xor_assoc (actM cs b) a b,
-    Nat.xor_comm (actM cs b) a, Nat.xor_assoc a (actM cs b) b, ← Nat.xor_assoc (actM cs a) a]
-
 theorem comm_mem_of {σ : Perm (Fin 10)} {cs B : List ℕ} {S : Finset (PermMod 10)}
     (hlen : cs.length = 10)
     (hcol : ∀ j < 10, permAct 10 σ (toW 10 (2 ^ j)) = toW 10 (cs.getD j 0))
@@ -128,9 +118,9 @@ theorem comm_mem_of {σ : Perm (Fin 10)} {cs B : List ℕ} {S : Finset (PermMod 
     congrArg Multiplicative.ofAdd (addHom_bvec (MonoidHom.toAdditive (permAct 10 σ).toMonoidHom)
       cs hlen (fun j hj => congrArg Multiplicative.toAdd (hcol j hj)) k)
   have he : permAct 10 σ (toW 10 k) * (toW 10 k)⁻¹ = toW 10 (actM cs k ^^^ k) := by
-    rw [hact, toW_inv]
+    rw [hact, RonanH154.ftc_inv_self]
     exact (toW_xor 10 _ _).symm
   rw [he]
-  exact hS _ (mem_combos_of_xorLin (xorLin_comm cs) hB k hk)
+  exact hS _ (mem_combos_of_xorLin (H13.Mat.xorLin_actM_id cs) hB k hk)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S16V1K

@@ -9,10 +9,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacEAll
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.RecogE
 import CFSG.LocalAnalysis.StandardType.GGExclNoIso
-import CFSG.RankThree.PartOne.KD4T.Certs
 import Certificates.Certificate115
 import Certificates.Certificate116
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUFrame
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -87,10 +85,6 @@ open scoped MatrixGroups Matrix
 private def RecogT (p Q : ℕ) (C : Type) [Group C] (t : CFSG.Open.StatedLieTag) (r : ℕ) : Prop :=
   commutator C = ⊤ ∧ ∃ f : ℕ, LieModel (C ⧸ Subgroup.center C) t r p f ∧ p ^ f = Q
 
-private theorem recogT_isQuasisimple {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-
 private theorem recogT_of_range {p Q : ℕ} {t : CFSG.Open.StatedLieTag} {r : ℕ}
     {X G : Type} [Group X] [Group G]
     (h : RecogT p Q X t r) (Ψ : X →* G) (hker : Ψ.ker ≤ Subgroup.center X)
@@ -108,7 +102,7 @@ private theorem recogT_of_range {p Q : ℕ} {t : CFSG.Open.StatedLieTag} {r : �
     rw [MonoidHom.mem_ker] at hx ⊢
     exact congrArg Subtype.val hx
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hperf g hg hgk
-  exact ⟨commutator_eq_top_of_surjective_innerRecog hperf g hg,
+  exact ⟨orth_commutator_eq_top_of_surjective hperf g hg,
     f, LieModel.of_mulEquiv e hmodel, hpow⟩
 
 private theorem recogT_innerRecogOver_D
@@ -482,8 +476,8 @@ private theorem recogD_to_label
   obtain ⟨-, f, hmodel, hpow⟩ := h
   rw [hchar] at hmodel hpow
   have hZ : Subgroup.center (C ⧸ Subgroup.center C) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot
-      (recogT_isQuasisimple hq)
+    LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot
+      (SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq)
   obtain ⟨lab, hlab, htag, hrank, -, hdeg, hraw⟩ :=
     exists_label_rawDatum_of_lieModel hZ hmodel
   obtain ⟨htagD, hrank_ne⟩ := tag_eq_D_of_markTag_eq_POmegaPlus htag
@@ -514,8 +508,8 @@ private theorem recogT_to_label_tag
   obtain ⟨-, f, hmodel, hpow⟩ := h
   rw [hchar] at hmodel hpow
   have hZ : Subgroup.center (C ⧸ Subgroup.center C) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot
-      (recogT_isQuasisimple hq)
+    LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot
+      (SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq)
   obtain ⟨lab, hlab, hmk, -, -, hdeg', hraw⟩ :=
     exists_label_rawDatum_of_lieModel hZ hmodel
   have htag' : lab.tag = tg := htag hmk

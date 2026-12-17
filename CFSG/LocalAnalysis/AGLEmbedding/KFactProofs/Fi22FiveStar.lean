@@ -3,8 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveWords
 public import CFSG.Sporadic.FischerOddCore.Fi22RelBound
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
+import Certificates.Kernel.Sporadic.Fi22.B9551Final
+import Certificates.Kernel.Sporadic.Fi22.Cent9552
+import Certificates.Kernel.Sporadic.Fi22.Cent9553
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.Fi22Five
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.Sporadic.FischerOddCore CFSG.Certificates
-
-theorem bound_check : boundCheck = true :=
-  Certificates.certificate9551
-
-theorem cent_check : centCheck = true :=
-  Certificates.certificate9552
-
-theorem gens3_size : gens3.size = 3 := by simp [gens3]
 
 theorem gens3_zero : gens3[0]! = xA := by simp [gens3]
 
@@ -73,8 +66,8 @@ theorem star_part
     {x y : fi22P}
     (hx : Rep 3510 xA x.1) (hy : Rep 3510 yA y.1) (hD : PlaneData x y) : StarData x y := by
   intro V hV2 hVx hVy
-  have hB := bound_check
-  have hC := cent_check
+  have hB := CertificateChecks.KernelSpor.B9551.bound
+  have hC := CertificateChecks.KernelSpor.Fi22Cent8.cent
   unfold boundCheck at hB
   unfold centCheck centGensOK centClosureOK centStarOK at hC
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq] at hB hC
@@ -109,7 +102,7 @@ theorem star_part
   let Gs : ℕ → Equiv.Perm (Fin 3510) := fun k => [x.1, y.1, H].getD k 1
   have hgens : ∀ k < gens3.size, Rep 3510 gens3[k]! (Gs k) := by
     intro k hk
-    have hk3 : k < 3 := by rwa [gens3_size] at hk
+    have hk3 : k < 3 := by rwa [CertificateChecks.KernelSpor.Fi22Cent.gens3_size] at hk
     interval_cases k
     · rw [gens3_zero]
       exact hx
@@ -119,7 +112,7 @@ theorem star_part
       exact hH
   have hgenK : ∀ k < gens3.size, Gs k ∈ nbrCent x.1 ⊓ fi22P := by
     intro k hk
-    have hk3 : k < 3 := by rwa [gens3_size] at hk
+    have hk3 : k < 3 := by rwa [CertificateChecks.KernelSpor.Fi22Cent.gens3_size] at hk
     interval_cases k
     · exact ⟨⟨hnbrP _ hXP, rfl⟩, hXP⟩
     · exact ⟨⟨hnbrP _ hYP, congrArg Subtype.val hD.comm.symm⟩, hYP⟩

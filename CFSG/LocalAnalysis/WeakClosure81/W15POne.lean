@@ -112,7 +112,7 @@ end Cex15
 theorem w15Eight1_of_namedInputs (hI : NamedInputs15 G) :
     W15Eight1 G := by
   intro M V₀ V U S hS h
-  obtain ⟨g, hg, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 h.not_le
+  obtain ⟨g, hg, hgM⟩ := not_le_iff_exists_mem_notMem.1 h.not_le
   rw [← h.inf_conjSubgroup_eq_v1Sub15 hI hS hg hgM]
   unfold E3.mQuot
   rw [h.relIndex_inf_conjSubgroup_eq_two hI hS hg hgM]

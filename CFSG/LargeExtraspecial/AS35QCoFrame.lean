@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QCoLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -73,7 +77,7 @@ theorem conj_eq {P g h : V ≃ₗ[ZMod 2] V} (e : P * g = h * P) : P * g * P⁻�
 omit [FiniteDimensional (ZMod 2) V] in
 theorem commSpace_eq_map {P g h : V ≃ₗ[ZMod 2] V} (e : P * g = h * P) :
     commSpace h = (commSpace g).map (P : V →ₗ[ZMod 2] V) := by
-  rw [← conj_eq e, commSpace_conj]
+  rw [← conj_eq e, DW.Insp.commSpace_conj]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem fixSpace_eq_map {P g h : V ≃ₗ[ZMod 2] V} (e : P * g = h * P) :
@@ -113,7 +117,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem fixSpace_sq {Y : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1) : fixSpace (Y * Y) = fixSpace Y := by
   have : Y * Y = Y⁻¹ := by
     rw [eq_inv_iff_mul_eq_one, ← pow_three', hY]
-  rw [this, fixSpace_inv]
+  rw [this, DW.Insp.fixSpace_inv]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem apply_mem_commSpace_of_inv {S Y : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
@@ -129,9 +133,6 @@ theorem apply_mem_fixSpace_of_inv {S Y : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem odd_five : Odd 5 := ⟨2, rfl⟩
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem odd_three : Odd 3 := ⟨1, rfl⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem fixSpace_eq_top_iff {g : V ≃ₗ[ZMod 2] V} : fixSpace g = ⊤ ↔ g = 1 := by
@@ -179,9 +180,9 @@ theorem eq_of_le_commSpace_X (hV : finrank (ZMod 2) V = 8) (hX : F.X ≠ 1)
 theorem commSpace_X_le (hV : finrank (ZMod 2) V = 8) (hX : F.X ≠ 1)
     (hfix : fixSpace F.X ≠ ⊥) : commSpace F.X ≤ fixSpace F.Y₁ ⊓ fixSpace F.S₁ := by
   let U := commSpace F.X
-  have hUS : ∀ u ∈ U, F.S₁ u ∈ U := fun u hu => apply_mem_commSpace F.xs₁.symm hu
-  have hUY : ∀ u ∈ U, F.Y₁ u ∈ U := fun u hu => apply_mem_commSpace F.xy₁.symm hu
-  have hUX : ∀ u ∈ U, F.X u ∈ U := fun u hu => apply_mem_commSpace rfl hu
+  have hUS : ∀ u ∈ U, F.S₁ u ∈ U := fun u hu => DW.apply_mem_commSpace_of_commute F.xs₁.symm hu
+  have hUY : ∀ u ∈ U, F.Y₁ u ∈ U := fun u hu => DW.apply_mem_commSpace_of_commute F.xy₁.symm hu
+  have hUX : ∀ u ∈ U, F.X u ∈ U := fun u hu => DW.apply_mem_commSpace_of_commute rfl hu
   have hc : finrank (ZMod 2) (commSpace F.X) = 4 := by
     have := finrank_commSpace_add_finrank_fixSpace F.X
     rw [F.finrank_fixSpace_X hV hX hfix, hV] at this
@@ -194,7 +195,7 @@ theorem commSpace_X_le (hV : finrank (ZMod 2) V = 8) (hX : F.X ≠ 1)
     · intro u hu
       have hmem : F.S₁ u - u ∈ U ⊓ fixSpace F.S₁ := by
         refine Submodule.mem_inf.mpr ⟨U.sub_mem (hUS u hu) hu, mem_fixSpace.mpr ?_⟩
-        rw [map_sub, ← mul_apply_eq_comp, F.s₁, one_apply', ← neg_sub, neg_eq_self']
+        rw [map_sub, ← mul_apply_eq_comp, F.s₁, one_apply_two, ← neg_sub, neg_eq_self']
       rw [hK, Submodule.mem_bot, sub_eq_zero] at hmem
       exact hmem
     · have hKU := F.eq_of_le_commSpace_X hV hX hfix inf_le_left hKX hK
@@ -261,18 +262,18 @@ theorem finrank_W₁₂ :
       Even (finrank (ZMod 2) ↥((commSpace F.Y₁ ⊓ commSpace F.Y₂) ⊓ fixSpace (F.Y₁ * F.Y₂))) := by
   apply finrank_split F.y₁ F.y₂ F.y₁₂
   · intro u hu
-    exact Submodule.mem_inf.mpr ⟨apply_mem_commSpace rfl (Submodule.mem_inf.mp hu).1,
-      apply_mem_commSpace F.y₁₂ (Submodule.mem_inf.mp hu).2⟩
+    exact Submodule.mem_inf.mpr ⟨DW.apply_mem_commSpace_of_commute rfl (Submodule.mem_inf.mp hu).1,
+      DW.apply_mem_commSpace_of_commute F.y₁₂ (Submodule.mem_inf.mp hu).2⟩
   · intro u hu
-    exact Submodule.mem_inf.mpr ⟨apply_mem_commSpace F.y₁₂.symm (Submodule.mem_inf.mp hu).1,
-      apply_mem_commSpace rfl (Submodule.mem_inf.mp hu).2⟩
+    exact Submodule.mem_inf.mpr ⟨DW.apply_mem_commSpace_of_commute F.y₁₂.symm (Submodule.mem_inf.mp hu).1,
+      DW.apply_mem_commSpace_of_commute rfl (Submodule.mem_inf.mp hu).2⟩
   · exact inf_fixSpace_of_le_commSpace F.y₁ inf_le_left
   · exact inf_fixSpace_of_le_commSpace F.y₂ inf_le_right
   · exact F.s₂y₁
   · exact s_mul_y F.s₂ F.sy₂
   · exact F.s₂
   · intro u hu
-    exact Submodule.mem_inf.mpr ⟨apply_mem_commSpace F.s₂y₁ (Submodule.mem_inf.mp hu).1,
+    exact Submodule.mem_inf.mpr ⟨DW.apply_mem_commSpace_of_commute F.s₂y₁ (Submodule.mem_inf.mp hu).1,
       apply_mem_commSpace_of_inv F.y₂ (s_mul_y F.s₂ F.sy₂) (Submodule.mem_inf.mp hu).2⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -300,7 +301,7 @@ theorem le_fixSpace_of_W₁₂ (h : commSpace F.Y₁ ⊓ commSpace F.Y₂ = ⊥)
   have h23 : commSpace F.Y₂ ⊓ commSpace F.Y₃ = ⊥ := by rw [F.W₂₃_eq, h13, Submodule.map_bot]
   have key : ∀ {A B : V ≃ₗ[ZMod 2] V}, A ^ 3 = 1 → B * A = A * B →
       commSpace B ⊓ commSpace A = ⊥ → commSpace B ≤ fixSpace A := fun hA hBA hBA' =>
-    le_fixSpace_of_inf_commSpace hA (fun u hu => apply_mem_commSpace hBA.symm hu) hBA'
+    le_fixSpace_of_inf_commSpace hA (fun u hu => DW.apply_mem_commSpace_of_commute hBA.symm hu) hBA'
   refine ⟨le_inf (key F.y₂ F.y₁₂ h) (key F.y₃ F.y₁₃ h13), le_inf ?_ (key F.y₃ F.y₂₃ h23),
     le_inf ?_ ?_⟩
   · exact key F.y₁ F.y₁₂.symm (by rw [inf_comm]; exact h)
@@ -320,7 +321,7 @@ theorem natural (hq : q.polarBilin.Nondegenerate) (hV : finrank (ZMod 2) V = 8)
     (Submodule.finrank_mono (F.commSpace_le_fixSpace_X hq hV hX hfix).1).trans
       (F.finrank_fixSpace_X hV hX hfix).le
   have hceven : Even (finrank (ZMod 2) (commSpace F.Y₁)) :=
-    even_finrank_of_free F.y₁ (fun u hu => apply_mem_commSpace rfl hu)
+    even_finrank_of_free F.y₁ (fun u hu => DW.apply_mem_commSpace_of_commute rfl hu)
       (commSpace_inf_fixSpace F.y₁)
   have hc0 := one_le_finrank_commSpace hY
   obtain ⟨hW, hWeven⟩ := F.finrank_W₁₂
@@ -379,33 +380,20 @@ theorem natural (hq : q.polarBilin.Nondegenerate) (hV : finrank (ZMod 2) V = 8)
       rw [hA]
       omega
     obtain ⟨h2, h2even⟩ := finrank_split (U := A) F.y₁ F.y₃ F.y₁₃
-      (fun u hu => Submodule.mem_inf.mpr ⟨apply_mem_commSpace rfl (Submodule.mem_inf.mp hu).1,
+      (fun u hu => Submodule.mem_inf.mpr ⟨DW.apply_mem_commSpace_of_commute rfl (Submodule.mem_inf.mp hu).1,
         apply_mem_fixSpace (mul_comm_of rfl F.y₁₂.symm).symm (Submodule.mem_inf.mp hu).2⟩)
       (fun u hu => Submodule.mem_inf.mpr
-        ⟨apply_mem_commSpace F.y₁₃.symm (Submodule.mem_inf.mp hu).1,
+        ⟨DW.apply_mem_commSpace_of_commute F.y₁₃.symm (Submodule.mem_inf.mp hu).1,
           apply_mem_fixSpace (mul_comm_of F.y₁₃ F.y₂₃).symm (Submodule.mem_inf.mp hu).2⟩)
       (inf_fixSpace_of_le_commSpace F.y₁ inf_le_left)
       (inf_fixSpace_of_le_commSpace F.y₃ (inf_le_left.trans h13.ge))
       F.s₃y₁ (s_mul_y F.s₃ F.sy₃) F.s₃
       (fun u hu => Submodule.mem_inf.mpr
-        ⟨apply_mem_commSpace F.s₃y₁ (Submodule.mem_inf.mp hu).1,
+        ⟨DW.apply_mem_commSpace_of_commute F.s₃y₁ (Submodule.mem_inf.mp hu).1,
           apply_mem_fixSpace (mul_comm_of F.s₃y₁.symm F.s₃y₂.symm).symm
             (Submodule.mem_inf.mp hu).2⟩)
     obtain ⟨k, hk⟩ := h2even
     omega
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem eq_of_finrank_eq_one {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 1)
-    {a b : V} (ha : a ∈ W) (hb : b ∈ W) (ha0 : a ≠ 0) (hb0 : b ≠ 0) : a = b := by
-  have hb' : (⟨b, hb⟩ : W) ≠ 0 := fun h => hb0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨b, hb⟩ : W) hb').mp hW ⟨a, ha⟩
-  have hc' : c • b = a := congrArg Subtype.val hc
-  have hc1 : c = 1 := by
-    have h01 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-    rcases h01 c with rfl | rfl
-    · rw [zero_smul] at hc'; exact absurd hc'.symm ha0
-    · rfl
-  rw [← hc', hc1, one_smul]
 
 end Frame
 

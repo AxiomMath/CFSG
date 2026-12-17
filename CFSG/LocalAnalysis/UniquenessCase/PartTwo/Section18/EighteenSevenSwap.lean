@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSevenDiag
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SwapSp4InF
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

@@ -4,6 +4,10 @@ public import CFSG.GH74.Generic.BProg.B3.DictS1Adm
 public import CFSG.GH74.Generic.BProg.B3.DictS1Model
 public import CFSG.GH74.Generic.BProg.B3.DictRepair
 public import CFSG.GH74.Generic.BProg.B3.DictCommon
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -129,7 +133,7 @@ theorem exists_e8_lin (hF : Nat.card F % 4 = 3) :
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hone0 := hone_of_model (ModelData.lin F) (mem_center_lin_iff hF)
     (fun t hT h1 hm1 => hmat_lin h2 t hT h1 hm1)
   have hone : ∀ t : ↥(StatedSL 4 F), t * t = 1 → t ≠ 1 → t ∉ Subgroup.center ↥(StatedSL 4 F) →
@@ -176,9 +180,6 @@ theorem zblkMat_zero_one_eq_yGL :
   funext i
   fin_cases i <;> simp
 
-theorem two_ne_zero_of_mod_four (hF : Nat.card F % 4 = 3) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
-
 structure FrameModel (S : Subgroup (GL (Fin 4) F)) (F' : Type) [Field F'] [Finite F'] where
   x0 : ↥S
   y0 : ↥S
@@ -204,7 +205,7 @@ structure FrameModel (S : Subgroup (GL (Fin 4) F)) (F' : Type) [Field F'] [Finit
     · exact absurd (Subtype.ext h) hs1
     · exact Subtype.ext h
   inv := fun z hz hzz hz1 => by
-    have h2 := two_ne_zero_of_mod_four hF
+    have h2 := two_ne_zero_field hF
     have hx1 : xS F ≠ 1 := by
       intro h
       have := orderOf_xS h2
@@ -215,9 +216,9 @@ structure FrameModel (S : Subgroup (GL (Fin 4) F)) (F' : Type) [Field F'] [Finit
     apply Units.ext
     rw [hmat, zblkMat_zero_one_eq_yGL]
     rfl
-  x0_ord := orderOf_xS (two_ne_zero_of_mod_four hF)
-  y0_ne_one := yS_ne_one (two_ne_zero_of_mod_four hF)
-  y0_ne_x0 := yS_ne_xS (two_ne_zero_of_mod_four hF)
+  x0_ord := orderOf_xS (two_ne_zero_field hF)
+  y0_ne_one := yS_ne_one (two_ne_zero_field hF)
+  y0_ne_x0 := yS_ne_xS (two_ne_zero_field hF)
   e8 := exists_e8_lin hF
   grp := B1.PilotS1.grpS1_lin hF
 
@@ -269,7 +270,7 @@ theorem frame_split_gen {S : Subgroup (GL (Fin 4) F)} {F' : Type} [Field F'] [Fi
     have hxo : orderOf (ιbar D M.x0) = 2 := by
       rw [orderOf_injective _ (ιbar_injective D) M.x0]
       exact M.x0_ord
-    rcases B1.PilotS5.mem_zpowers_of_two hxo hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hxo hmem with h | h
     · rw [← map_one (ιbar D)] at h
       exact M.y0_ne_one (ιbar_injective D h)
     · exact M.y0_ne_x0 (ιbar_injective D h)
@@ -303,7 +304,7 @@ theorem dictS1ThreeJ_proved : DictS1ThreeJ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx : orderOf x = 2 := hset.inv
   have hF4 : Nat.card F % 4 = 3 := by rw [hF3]
-  have h2 : (2 : F) ≠ 0 := S1.q3_two_ne_zero hF3
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF3
   have hg2 : GLS.InG2 ↥K := hmax.1.2.2
   have hmin : ∀ (z : G) (L : Subgroup (CentralizerBar z)), G2Pair z L → d2 ↥K ≤ d2 ↥L :=
     fun z L hp => (hmax.2 z L hp).1
@@ -345,7 +346,7 @@ theorem dictS1ThreeJ_proved : DictS1ThreeJ := by
   have hOnly : S3.OnlyInvX x K := by
     intro w hw' hw2
     rw [hfront.cent_eq] at hw'
-    rcases B1.PilotS5.mem_zpowers_of_two (B1.PilotS5.orderOf_xbar hx) hw' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) hw' with h | h
     · rw [h, orderOf_one] at hw2
       omega
     · exact h

@@ -24,7 +24,7 @@ theorem triangulable_twoAGraph_tGriess
     Existence.monster_existence_clauses_one_two_of_stroth hSLS
   have I : GMSInterfaces (Existence.phiB Existence.uBar) Existence.MGriess :=
     (aSegLiterature_of twoBabyUnique babyTwoAAutInner hSLS).interfaces
-      (hSLS _ orderOf_phiB_uBar' Existence.rank_phiB_uBar_sub_one) Existence.MGriess
+      (hSLS _ CFSG.Monster.Existence.orderOf_phiB_uBar Existence.rank_phiB_uBar_sub_one) Existence.MGriess
   have hex := Existence.oddExhaustive_MGriess I
   have hCa := Existence.natCard_cent_tGriess_of (hA _ (IsConj.refl _))
   exact triangulable_twoAGraph_tGriess_of babyTwoAAutInner hSLS

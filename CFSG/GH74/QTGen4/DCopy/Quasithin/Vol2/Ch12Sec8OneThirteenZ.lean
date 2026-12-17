@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteenZ
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneTwelve
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -122,7 +124,7 @@ theorem lOne_le_centralizer_centerOf_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12
   have hYn : L ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_conjClosure _ L
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := by
     intro l hl
-    refine mem_normalizer_of_conj_mem_of_finite fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     obtain ⟨-, haV, hay⟩ := ha
     refine ⟨Subgroup.mem_top _, Subgroup.mul_mem _ (Subgroup.mul_mem _ (hLV hl) haV)
       (Subgroup.inv_mem _ (hLV hl)), fun y hy => ?_⟩
@@ -238,7 +240,7 @@ theorem sup_le_normalizer_centerOf_i128_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stm
   have hZ' : zU128 V V₁ = J ⊔ V₁ := hZ
   have hJZ : J ≤ zU128 V V₁ := hZ' ▸ le_sup_left
   have hCN : Subgroup.centralizer (J : Set G) ≤ Subgroup.normalizer (J : Set G) := fun c hc =>
-    mem_normalizer_of_conj_mem_of_finite fun w hw => by
+    mem_normalizer_of_forall_conj_mem fun w hw => by
       rw [← Subgroup.mem_centralizer_iff.1 hc w hw, mul_inv_cancel_right]
       exact hw
   have hL₁J : lOne L V₁ ≤ Subgroup.normalizer (J : Set G) :=

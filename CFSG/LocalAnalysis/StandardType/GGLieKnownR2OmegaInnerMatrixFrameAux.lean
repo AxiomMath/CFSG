@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaInnerFieldFrame
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaInnerSimilarity
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalFlag
 public import CFSG.ClassicalGroups.Orthogonal.EichlerCentralizerScalar
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -93,7 +96,7 @@ theorem imat_pow_two_eq_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F
     hS.nondeg P ⟨w₀, hw₀Pperp, hw₀Q⟩ Z he hf
   have hμ1 : μ = 1 := by
     have hQw : Q (Z w₀) = Q w₀ := by rw [hZ]; exact hA'pow (2 ^ k) w₀
-    rw [hμ w₀, map_smul_eq_sq] at hQw
+    rw [hμ w₀, ClassicalGroups.Orthogonal.map_smul_eq_sq] at hQw
     have h2 : (μ ^ 2 - 1) * Q w₀ = 0 := by linear_combination hQw
     rcases mul_eq_zero.mp h2 with h3 | h3
     · have h4 : μ ^ 2 = 1 := sub_eq_zero.mp h3
@@ -139,38 +142,12 @@ theorem imat_pow_two_eq_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F
       simp
     rw [hxy]; exact hy
 
-theorem imat_polar_eq_zero_of_mem_siegelY {F V : Type} [Field F] [AddCommGroup V]
-    [Module F V] {Q : QuadraticForm F V} {P P' : HypPair Q} (h : P.Orth P')
-    {x y : V} (hx : x ∈ siegelY F P.e P'.e) (hy : y ∈ siegelY F P.e P'.e) :
-    polar Q x y = 0 := by
-  obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hx
-  obtain ⟨d₁, d₂, rfl⟩ := Submodule.mem_span_pair.mp hy
-  simp only [polar_add_left, polar_add_right, polar_smul_left_eq, polar_smul_right_eq,
-    P.polar_ee, P'.polar_ee, h.ee, polar_comm Q P'.e P.e]
-  ring
-
-private theorem imat_eq_of_mem_siegelY {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    {Q : QuadraticForm F V} {P P' : HypPair Q} (h : P.Orth P') {x : V}
-    (hx : x ∈ siegelY F P.e P'.e) :
-    x = polar Q P.f x • P.e + polar Q P'.f x • P'.e := by
-  obtain ⟨c₁, c₂, hc⟩ := Submodule.mem_span_pair.mp hx
-  have h1 : polar Q P.f x = c₁ := by
-    rw [← hc]
-    simp only [polar_add_right, polar_smul_right_eq, P.polar_fe, h.fe, mul_one, mul_zero,
-      add_zero]
-  have h2 : polar Q P'.f x = c₂ := by
-    rw [← hc]
-    simp only [polar_add_right, polar_smul_right_eq, polar_comm Q P'.f P.e, h.ef, P'.polar_fe,
-      mul_one, mul_zero, zero_add]
-  rw [h1, h2]
-  exact hc.symm
-
 theorem imat_tau1_sub {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     {Q : QuadraticForm F V} {P P' : HypPair Q} (h : P.Orth P') {x : V}
     (hx : x ∈ siegelY F P.e P'.e) :
     x - eichler Q P.e P'.f x = polar Q x P'.f • P.e := by
   have hxP : polar Q x P.e = 0 :=
-    imat_polar_eq_zero_of_mem_siegelY h hx (Submodule.subset_span (by simp))
+    Radical.core_polar_eq_zero_of_mem_siegelY h hx (Submodule.subset_span (by simp))
   rw [eichler_apply P.Q_e h.ef, hxP, P'.Q_f]
   simp
 
@@ -179,7 +156,7 @@ theorem imat_tau2_sub {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     (hx : x ∈ siegelY F P.e P'.e) :
     x - eichler Q P'.e P.f x = polar Q x P.f • P'.e := by
   have hxP' : polar Q x P'.e = 0 :=
-    imat_polar_eq_zero_of_mem_siegelY h hx (Submodule.subset_span (by simp))
+    Radical.core_polar_eq_zero_of_mem_siegelY h hx (Submodule.subset_span (by simp))
   rw [eichler_apply P'.Q_e (by rw [polar_comm]; exact h.fe), hxP', P.Q_f]
   simp
 
@@ -207,7 +184,7 @@ theorem imat_submodule_eq_bot_or_siegelY {F V : Type} [Field F] [AddCommGroup V]
   have hPe' : P'.e ∈ Submodule.span F {P.e, P'.e} := Submodule.subset_span (by simp)
   have hzero : polar Q x P.f = 0 ∧ polar Q x P'.f = 0 → x = 0 := by
     rintro ⟨h1', h2'⟩
-    rw [imat_eq_of_mem_siegelY (Q := Q) h hxY, polar_comm Q P.f x, h1',
+    rw [Radical.flag_eq_of_mem_siegelY (Q := Q) h hxY, polar_comm Q P.f x, h1',
       polar_comm Q P'.f x, h2']
     simp
   by_cases hc1 : polar Q x P'.f = 0
@@ -396,25 +373,11 @@ theorem imat_mem_ker_eq_zero {F V : Type} [Field F] [AddCommGroup V] [Module F V
     {f : V →ₗ[F] V} {x : V} (h : x ∈ LinearMap.ker f) : f x = 0 := by
   simpa only [LinearMap.mem_ker] using h
 
-theorem imat_Q_eq_zero_of_mem_siegelY {F V : Type} [Field F] [AddCommGroup V]
-    [Module F V] {Q : QuadraticForm F V} {P P' : HypPair Q} (h : P.Orth P') {x : V}
-    (hx : x ∈ siegelY F P.e P'.e) : Q x = 0 := by
-  obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hx
-  rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, P.Q_e, P'.Q_e, polar_smul_left_eq,
-    polar_smul_right_eq, h.ee]
-  ring
-
 theorem imat_mem_comap_apply {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     {f : V →ₗ[F] V} {p : Submodule F V} {x : V} (h : x ∈ Submodule.comap f p) : f x ∈ p := by
   simpa only [Submodule.mem_comap] using h
 
 theorem imat_mem_bot_eq_zero {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     {x : V} (h : x ∈ (⊥ : Submodule F V)) : x = 0 := by simpa using h
-
-theorem imat_apply_symm_apply {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    (e : V ≃ₗ[F] V) (x : V) : e (e⁻¹ x) = x := LinearEquiv.apply_symm_apply e x
-
-theorem imat_symm_apply_apply {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    (e : V ≃ₗ[F] V) (x : V) : e⁻¹ (e x) = x := LinearEquiv.symm_apply_apply e x
 
 end CFSG.StandardType.LieKnownR2.POmega.Inner

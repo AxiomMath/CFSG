@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Sp62Rec.Pkg
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.WrModel
 import CFSG.ClassicalInvolution.Sp62Rec.I1.IndexTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,12 +13,6 @@ open Equiv CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
   CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamaki
   CFSG.ClassicalInvolution.Balance CFSG.Open
 open scoped commutatorElement
-
-theorem subgroupOf_commutator_self {G : Type*} [Group G] (H : Subgroup G) :
-    ⁅H, H⁆.subgroupOf H = commutator ↥H := by
-  have h1 : (commutator ↥H).map H.subtype = ⁅H, H⁆ := Subgroup.map_subtype_commutator H
-  rw [← h1]
-  exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
 
 theorem hat_of_data' {G : Type} [Group G] [Finite G]
     {E B : Subgroup G}

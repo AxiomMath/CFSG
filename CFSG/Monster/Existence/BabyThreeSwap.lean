@@ -24,7 +24,7 @@ theorem mem_rankFiveOrbit_comm
   · exact ⟨fun h => (show w = v from h).symm ▸ rfl, fun h => (show v = w from h).symm ▸ rfl⟩
   · exact ⟨fun h => cgraph.adj_symm h, fun h => cgraph.adj_symm h⟩
   · exact mem_sphereThree_comm
-  · exact mem_sphereFour_comm
+  · exact Amalgam.mem_sphereFour_symm
   · exact ⟨fun h => show cgraph.dist w v = 3 by rw [SimpleGraph.dist_comm]; exact h,
       fun h => show cgraph.dist v w = 3 by rw [SimpleGraph.dist_comm]; exact h⟩
 

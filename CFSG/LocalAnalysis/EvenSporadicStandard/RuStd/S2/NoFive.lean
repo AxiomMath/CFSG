@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueCenFive
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.InvertingInvolution
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.PartOneAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.ThreeLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,14 +19,6 @@ open Subgroup
 section Inverting
 
 variable {G : Type} [Group G]
-
-private theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h₁ : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h₂ : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  simpa [mul_assoc] using h₂ _ hx
 
 private theorem inv_conj_eq_inv {r g : G} (hg : g * r * g⁻¹ = r⁻¹) : g⁻¹ * r * g = r⁻¹ := by
   have h : g * r⁻¹ * g⁻¹ = r := by
@@ -43,12 +39,6 @@ private theorem conj_mem_centralizer_of_inv {r g : G} (hg : g * r * g⁻¹ = r�
     _ = g * (r⁻¹ * n) * g⁻¹ := by rw [hn']
     _ = (g * r⁻¹ * g⁻¹) * (g * n * g⁻¹) := by group
     _ = r * (g * n * g⁻¹) := by rw [h]
-
-theorem mem_normalizer_centralizer_of_inv {r g : G} (hg : g * r * g⁻¹ = r⁻¹) :
-    g ∈ normalizer (centralizer ({r} : Set G) : Set G) :=
-  mem_normalizer_of_conj_mem (fun _ hn => conj_mem_centralizer_of_inv hg hn) fun n hn => by
-    simpa using
-      conj_mem_centralizer_of_inv (g := g⁻¹) (by rw [inv_inv]; exact inv_conj_eq_inv hg) hn
 
 theorem exists_involutory_aut_of_inv {r e : G} (hee : e * e = 1) (her : e * r * e⁻¹ = r⁻¹) :
     ∃ α : MulAut (CenG r), α * α = 1 ∧ ∀ x : CenG r, ((α x : CenG r) : G) = e * (x : G) * e⁻¹ := by
@@ -77,7 +67,7 @@ theorem mem_normalizer_oddCoreCen_of_inv [Finite G] {r g : G} (hg : g * r * g⁻
       · rw [Subgroup.card_map_of_injective (MulEquiv.injective _)]
         exact odd_card_oddCoreCen r
     exact hle ⟨n, hn, rfl⟩
-  exact mem_normalizer_of_conj_mem (key g hg) fun n hn => by
+  exact mem_normalizer_of_conj' (key g hg) fun n hn => by
     simpa using key g⁻¹ (by rw [inv_inv]; exact inv_conj_eq_inv hg) n hn
 
 end Inverting
@@ -108,7 +98,7 @@ theorem exists_involution_centralizing_five (d : PartThreeData G L t) (h3 : RuTh
   have hV2 : ∀ x ∈ zpowers t ⊔ zpowers δ, x * x = 1 :=
     sq_one_sup (A := zpowers t) (B := zpowers δ)
       (by rw [zpowers_le]; exact mem_centralizer_iff.2 fun z hz => (comm_zpowers hc hδL hz).symm)
-      (sq_one_zpowers hc.z_sq) (sq_one_zpowers hδ2)
+      (zpowers_sq_one hc.z_sq) (zpowers_sq_one hδ2)
   have hVp : IsPGroup 2 ↥(zpowers t ⊔ zpowers δ) := fun x =>
     ⟨1, Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_one, pow_one, pow_two]
@@ -116,7 +106,7 @@ theorem exists_involution_centralizing_five (d : PartThreeData G L t) (h3 : RuTh
   have htc : t ∈ centralizer ({d.r} : Set G) :=
     mem_centralizer_singleton_iff.2 (hc.comm d.r d.r_mem).symm
   have htN : t ∈ normalizer (oddCoreCen d.r : Set G) :=
-    mem_normalizer_of_conj_mem (fun n hn => oddCoreCen_norm d.r htc hn) fun n hn => by
+    mem_normalizer_of_conj' (fun n hn => oddCoreCen_norm d.r htc hn) fun n hn => by
       simpa using oddCoreCen_norm d.r (inv_mem htc) hn
   have hδN : δ ∈ normalizer (oddCoreCen d.r : Set G) := mem_normalizer_oddCoreCen_of_inv hδr'
   have hVO : zpowers t ⊔ zpowers δ ≤ normalizer (oddCoreCen d.r : Set G) :=
@@ -129,8 +119,8 @@ theorem exists_involution_centralizing_five (d : PartThreeData G L t) (h3 : RuTh
     rw [d.r_ord] at h1
     exact orderOf_dvd_iff_pow_eq_one.1 h1
   obtain ⟨e, he, h, hhO, hh5, heh⟩ := exists_fixed_five (oddCoreCen d.r) (zpowers t ⊔ zpowers δ)
-    t δ hVp hVO (odd_card_oddCoreCen d.r) (mem_sup_left (mem_zpowers t))
-    (mem_sup_right (mem_zpowers δ)) hc.z_sq hδ2 hC h5O
+    t δ hVp hVO (odd_card_oddCoreCen d.r) (Subgroup.mem_sup_left (mem_zpowers t))
+    (Subgroup.mem_sup_right (mem_zpowers δ)) hc.z_sq hδ2 hC h5O
   refine ⟨e, ?_, ?_, ?_, h, hhO, hh5, heh⟩ <;> rcases he with rfl | rfl
   · exact mem_centralizer_singleton_iff.2 hδf
   · exact mul_mem (mem_centralizer_singleton_iff.2 (hc.comm d.f d.f_mem).symm)

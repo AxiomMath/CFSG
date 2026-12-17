@@ -3,18 +3,23 @@ module
 public import CFSG.Sporadic.SmallOddCore.McL
 public import CFSG.Sporadic.SmallOddCore.AutCount
 public import CFSG.Sporadic.SmallOddCore.CountSplit
-public import CFSG.Sporadic.SmallOddCore.McLCountA
 public import CFSG.Sporadic.Schreier.PairMcLPairs
 public meta import CFSG.Sporadic.SmallOddCore.McLWords
 public meta import CFSG.Sporadic.Schreier.PairMcLCheck
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2245
-public import Certificates.Certificate2288
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.PairBT.McL2285K
+import Certificates.Kernel.Sporadic.OddCore.P2288
+public import CFSG.GroupTheory.Fitting.CharacteristicP
+public import CFSG.GroupTheory.LocalCores.Components
+public import CFSG.GroupTheory.LocalCores.Fitting
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Sporadic.SmallOddCore.McLWords
 
 public section
 
@@ -22,14 +27,6 @@ namespace CFSG.Sporadic.SmallOddCore
 
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
-
-theorem mcl_wOrderOK :
-    ordB PairMcL.bs (patW PairMcL.wA PairMcL.wB [false, true, true]) 12 = true ∧
-      ordB PairMcL.bs (patW PairMcL.wA PairMcL.wB mclWPat) 7 = true :=
-  Certificates.certificate2288
-
-theorem mcl_wCountOK : countPair PairMcL.bs 5 PairMcL.wA mclWConds PairMcL.blocks = 80640 :=
-  mcl_wCountA
 
 theorem mcl_word_orders' :
     orderOf (mclGen 0 * mclGen 1 ^ 2) = 12 ∧
@@ -39,12 +36,12 @@ theorem mcl_word_orders' :
   have ha := mclGen_mem 0 (by norm_num)
   have hb := mclGen_mem 1 (by norm_num)
   have h1 := (ordB_iff mcl_baseFaithful mcl_bs_lt (repW_patW repW_mclwA repW_mclwB
-    [false, true, true]) (patProd_mem _ ha hb _) (by norm_num)).1 mcl_wOrderOK.1
+    [false, true, true]) (patProd_mem _ ha hb _) (by norm_num)).1 CertificateChecks.KernelSpor.P2288.facts2288.1
   have h2 := (ordB_iff mcl_baseFaithful mcl_bs_lt (repW_patW repW_mclwA repW_mclwB mclWPat)
-    (patProd_mem _ ha hb _) (by norm_num)).1 mcl_wOrderOK.2
+    (patProd_mem _ ha hb _) (by norm_num)).1 CertificateChecks.KernelSpor.P2288.facts2288.2
   rw [mclWPat_prod] at h2
   refine ⟨?_, h2⟩
-  simpa [pow_two, mul_assoc] using h1
+  simpa -implicitDefEqProofs [pow_two, mul_assoc] using h1
 
 theorem mcl_card_wordConds : Nat.card {y : mclP // McLWordConds mcla0 y} = 80640 := by
   classical
@@ -57,7 +54,7 @@ theorem mcl_card_wordConds : Nat.card {y : mclP // McLWordConds mcla0 y} = 80640
           (by decide)]
       exact mclWordConds_iff ha)
   rw [show blocksOf 275 (rawLevels 275 mclStrongArrs PairMcL.baseArr) PairMcL.groups =
-    PairMcL.blocks from rfl, ← countPair_eq, mcl_wCountOK, ← mclP_eq_original] at h
+    PairMcL.blocks from rfl, ← countPair_eq, CertificateChecks.KernelSporSch.McL2285K.facts2285, ← mclP_eq_original] at h
   rw [← h]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun y =>
     (mclWordConds_map mclP.subtype mclP.subtype_injective mcla0 y).symm)
@@ -93,7 +90,7 @@ theorem mcl_involution_conj_a {t : mclP} (ht : orderOf t = 2) :
 theorem mcl_card_mulAut_le : Nat.card (MulAut mclP) ≤ 1796256000 := by
   classical
   have hgen : closure ({mcla0, mcla1} : Set mclP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   obtain ⟨ha, hb, hab, hc, h2, -, -⟩ := AT_McL_image_pair_count
   have hab' : McLWordConds mcla0 mcla1 := by
     refine (mclWordConds_map mclP.subtype mclP.subtype_injective mcla0 mcla1).1 ?_

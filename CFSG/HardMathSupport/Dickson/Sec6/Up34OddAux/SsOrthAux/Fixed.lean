@@ -12,10 +12,7 @@ open Polynomial Module CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.K
   CFSG.RankThree.Classical2 CFSG.ClassicalGroups.Orthogonal
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatLeafProof (OddLieCentralQuotient
-  oddLieCentralQuotient_of_centerQuotient_equiv exists_component_of_quotientFixed)
-
-theorem mem_fixedSubgroup_iff' {G : Type*} [Group G] {φ : MulAut G} {g : G} :
-    g ∈ fixedSubgroup φ ↔ φ g = g := Iff.rfl
+  exists_component_of_quotientFixed)
 
 section Transfer
 
@@ -41,7 +38,7 @@ theorem exists_component_of_isComponentOf_centralizer {X : Type*} [Group X] (Z :
       Z ψ hinv) = Subgroup.centralizer ({(x₀ : X ⧸ Z)} : Set (X ⧸ Z)) := by
     ext y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-    rw [mem_fixedSubgroup_iff', Subgroup.mem_centralizer_singleton_iff]
+    rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup, Subgroup.mem_centralizer_singleton_iff]
     change CFSG.ComponentClassification.CatalogueBFixedCentralQuotient.onQuotient Z ψ hinv
       ((QuotientGroup.mk' Z) y) = (QuotientGroup.mk' Z) y ↔ _
     rw [CFSG.ComponentClassification.CatalogueBFixedCentralQuotient.onQuotient_mk]
@@ -127,7 +124,7 @@ theorem oddLie_of_component_fixed {x : ↥(orthDerived Q)}
   have hOdd : OddLieCentralQuotient ℓ ↥L :=
     oddLie_isometryCentralizer hx hp2 hℓ hℓ2 hf hK hLM hLc
   let eM := M₀.equivMapOfInjective eH.toMonoidHom eH.injective
-  exact oddLieCentralQuotient_of_centerQuotient_equiv
+  exact ComponentClassification.CatLeafProof.OddInner.oddLieCentralQuotient_of_centerQuotient_equiv
     ((QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans e) hOdd
 
 theorem oddLie_component_projOrth (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -151,7 +148,7 @@ theorem oddLie_component_projOrth (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
     exact hI
   obtain ⟨M₀, hM₀, ⟨e⟩⟩ := exists_component_of_isComponentOf_centralizer
     ((scalars K V).subgroupOf (orthDerived Q)) hcentral x hI'
-  exact oddLieCentralQuotient_of_centerQuotient_equiv e
+  exact ComponentClassification.CatLeafProof.OddInner.oddLieCentralQuotient_of_centerQuotient_equiv e
     (oddLie_of_component_fixed hx (by decide : Odd 3) hℓ hℓ2 hf hK hM₀)
 
 end Orthogonal

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma33
 public import CFSG.Quasithin.EmptyFaithful.S152He12D
 public import CFSG.Quasithin.EmptyFaithful.S152L27
 public import CFSG.Quasithin.EmptyFaithful.S152VKc
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -35,13 +36,6 @@ variable {G : Type} [Group G] [Finite G]
           Case15212iii T Mc (conjClosure K Mc) ∨ Case15212He T Mc (conjClosure K Mc))) ∨
         ThreeComplement152 Mc) →
       I ⊓ Subgroup.normalizer (K : Set G) ≤ Mi → False
-
-theorem pCoreOf_le_pCoreOf_of_normalizer {K Mc : Subgroup G} (hKMc : K ≤ Mc)
-    (hn : Mc ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 Mc :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKMc)
-    (hn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
 
 theorem three_dvd_card_M22 :
     3 ∣ Nat.card (NativeSporadic.Carrier .M22) := by
@@ -80,7 +74,7 @@ theorem tail15215CoreW_of_four (hL2p : Tail15215L2p)
         rw [hO3]
         exact S152U.oPrimeResidualOf_mono_aux 3 hLzMc
       exact hKc G T Mc K hxi hcases (hsec.mono hle)
-    · have := S152V.isSimpleGroup_M22
+    · have := KGC31.KG443.isSimpleGroup_m22
       exact not_hasSectionIso_of_threeComplement h3c hLzMc three_dvd_card_M22 not_isPGroup_three_M22 hsec
 
 theorem stage15215TailW_of_core (hlist : Lemma115_3_List)
@@ -141,7 +135,7 @@ theorem stage15215TailW_of_core (hlist : Lemma115_3_List)
   obtain ⟨L, hL, hLMi⟩ : ∃ L : Subgroup G, IsComponentIn L I ∧ ¬ L ≤ Mc ⊓ I := by
     by_contra hcon
     push Not at hcon
-    refine hnot (DoubleA3.charTwo_of_no_component (fun K hK => ?_) c20.oddCore)
+    refine hnot (H13.Sec1216Gen.charTwo_of_no_component (fun K hK => ?_) c20.oddCore)
     exact DoubleA3.not_isComponentIn_of_charTwo c20.charTwo K
       (BenderBranch.isComponentIn_of_le hK (hcon K hK) inf_le_right)
   have hLnot : ¬ L ≤ Mc := fun h => hLMi (le_inf h hL.1)
@@ -220,7 +214,7 @@ theorem stage15215TailW_of_core (hlist : Lemma115_3_List)
         (fun x hx hx3 => mem_of_orderOf_three h15208 h15209 hs hH hI hx hx3)
         (fun x hx hxa z hz => ?_)
       obtain ⟨a, ha⟩ := hxa
-      exact pCoreOf_le_pCoreOf_of_normalizer hKMc hKn
+      exact S1549D.pCoreOf_le_pCoreOf_of_normalizes hKMc hKn
         (He8.commutator_mem_of_three hsylH hsylMc hHMc φ hKn hx ha z hz)
     · left
       exact ⟨c12.eq_oThreePrime_of_ne hI, c12.cases⟩

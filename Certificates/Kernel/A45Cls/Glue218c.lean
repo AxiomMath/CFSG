@@ -156,9 +156,9 @@ theorem f_at_rep {N R : ℕ} {T : ℕ → ℕ} {r : P45} {k : ℕ}
   obtain ⟨i, hi, hp⟩ := hpts u' (mem_inf.2 ⟨hu'A, mem_centralizer_singleton_iff.2
     (by show Commute u' (yv k); exact hcomm 0 (by norm_num))⟩)
   have h := allN_spec hchk i hi
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hinv : isInvK 45 6 (T i) = true := by
-    rw [isInvK_iff hn45 hp, orderOf_eq_prime_iff, sq]
+    rw [isInvK_iff CFSG.KC.Pk442010.hn45' hp, orderOf_eq_prime_iff, sq]
     exact ⟨hu'2, hu'1⟩
   have hy2 := (prep_y (k + 1) hk).1
   have hpid := prep_pidn (n := 45) (w := 6) (by norm_num) (by norm_num)
@@ -187,7 +187,7 @@ theorem f_at_rep {N R : ℕ} {T : ℕ → ℕ} {r : P45} {k : ℕ}
 theorem y_cube {k : ℕ} (hk : k < 4) : yv k ^ 3 = 1 := by
   have h := allN_spec yFacts.1 k hk
   have hp := (prep_y k hk).1
-  rw [isIdK_iff (prep_pcomp hn45 hp (prep_pcomp hn45 hp hp))] at h
+  rw [isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hp (prep_pcomp CFSG.KC.Pk442010.hn45' hp hp))] at h
   rw [← h, pow_succ, pow_two]
   group
 

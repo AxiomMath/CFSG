@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPZMultA
 public import CFSG.LocalAnalysis.StandardType.GGPZMultTwA
 public import CFSG.LocalAnalysis.StandardType.GGPZMultD4
 public import CFSG.LocalAnalysis.StandardType.GGPZRankTwo
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pzm_not_dvd_succ {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h3 : p ∣ r + 3) :
-    ¬ p ∣ r + 1 := by
-  intro h1
-  have h := Nat.dvd_sub h3 h1
-  have hsub : r + 3 - (r + 1) = 2 := by omega
-  rw [hsub] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
 
 theorem ggPZMultInput_holds :
     GGPZMultInput := by

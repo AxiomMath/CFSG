@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddFrNbr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -71,12 +72,6 @@ theorem reflTransGen_shareFour_map {𝒯 : Set (Subgroup G)}
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hbc ih =>
     exact ih.tail ⟨hinv _ hbc.1 g, hinv _ hbc.2.1 g, Theorem5.shareFour_map hbc.2.2 g⟩
-
-theorem map_conj_map_conj_inv (g : G) (B : Subgroup G) :
-    (B.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = B := by
-  rw [Subgroup.map_map]
-  ext y
-  simp [Subgroup.mem_map, mul_assoc]
 
 variable [Finite G] in
 theorem vtxAdjFn_of_dConnected (hΩ : HypOmegaGen Ω) (hconn : Disconnected.DConnected Ω)
@@ -347,7 +342,7 @@ theorem link_at_vertex (hL : TightLargeHypR r n Y R S t)
   rw [hta] at h1 h2
   have hc := reflTransGen_shareFour_map (fun B hB g => triFrameSet_conj hΩ.conjInvariant hB g)
     (link_at_core hL hgl h1 h2) g
-  rwa [map_conj_map_conj_inv, map_conj_map_conj_inv] at hc
+  rwa [pairMap_conj_conj_inv, pairMap_conj_conj_inv] at hc
 
 theorem framesV_of_triNbrAll (hL : TightLargeHypR r n Y R S t) (hA : TriNbrAll R t) :
     ∀ M ∈ CoreAssembly.conjClass (tightCore R), ∀ a : Y, IsUniqueInvolution M a →

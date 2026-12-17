@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ABGTheoremB.Basic
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.GroupTheory.QuasiDihedralFusion.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -128,8 +129,8 @@ theorem odd_card_ker_mk' : Odd (Nat.card (QuotientGroup.mk' (CFSG.oddCore H)).ke
 
 theorem odd_card_quotPreimage {M : Subgroup (H ⧸ CFSG.oddCore H)} (hM : Odd (Nat.card M)) :
     Odd (Nat.card (quotPreimage H M)) := by
-  rw [quotPreimage, Subgroup.card_map_of_injective H.subtype_injective, card_comap_mk']
-  exact (CFSG.ABGLocalTools.odd_card_oddCore (H := H)).mul hM
+  rw [quotPreimage, Subgroup.card_map_of_injective H.subtype_injective, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
+  exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)).mul hM
 
 @[expose] noncomputable def quotImageEquiv (hX : X ≤ H) (h2 : IsPGroup 2 X) :
     X ≃* quotImage H X :=

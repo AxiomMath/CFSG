@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -207,10 +208,10 @@ theorem wreath_elem_four_cases (hw : WreathRel x₁ x₂ lam) {D : Subgroup G}
     intro x hx
     obtain ⟨hxa, hxb⟩ := Subgroup.mem_inf.mp hx
     rw [Subgroup.mem_bot]
-    rcases pt_eq_one_or_of_mem_zpowers ha2 hxa with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two ha2 hxa with h1 | h1
     · exact h1
     · exfalso
-      rcases pt_eq_one_or_of_mem_zpowers hb2 hxb with h2 | h2
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hxb with h2 | h2
       · exact ha1 (h1.symm.trans h2)
       · apply hbA
         rw [← h2, h1]

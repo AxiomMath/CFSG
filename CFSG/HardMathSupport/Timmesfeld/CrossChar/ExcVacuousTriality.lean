@@ -6,7 +6,6 @@ public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.RankThree.PartOne.K128.D4Syl
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
@@ -23,10 +22,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -37,7 +34,12 @@ public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -58,25 +60,6 @@ open CFSG.RankThree.Chevalley
 @[expose] def regimeTrialityD4Vac (idx : TauCeti.ValidLieTypeIndex) (p : ℕ) : Prop :=
   regimeTrialityD4 idx p ∨ regimeTrialityD4Inner idx p
 
-theorem card_le_sq_of_pow_eq_one {p a : ℕ} (hp : p.Prime)
-    (H : Subgroup (Fin 2 → Multiplicative (ZMod (p ^ a)))) (hH : ∀ h ∈ H, h ^ p = 1) :
-    Nat.card H ≤ p ^ 2 := by
-  classical
-  have : NeZero (p ^ a) := ⟨pow_ne_zero a hp.ne_zero⟩
-  let _ : Fintype (Multiplicative (ZMod (p ^ a))) := Fintype.ofFinite _
-  have hcyc : Nat.card {x : Multiplicative (ZMod (p ^ a)) // x ^ p = 1} ≤ p := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact IsCyclic.card_pow_eq_one_le hp.pos
-  let ι : H → (Fin 2 → {x : Multiplicative (ZMod (p ^ a)) // x ^ p = 1}) := fun h i =>
-    ⟨(h : Fin 2 → Multiplicative (ZMod (p ^ a))) i, by simpa using congrFun (hH h h.2) i⟩
-  have hι : Function.Injective ι := fun x y hxy =>
-    Subtype.ext (funext fun i => congrArg Subtype.val (congrFun hxy i))
-  calc Nat.card H ≤ Nat.card (Fin 2 → {x : Multiplicative (ZMod (p ^ a)) // x ^ p = 1}) :=
-        Nat.card_le_card_of_injective ι hι
-    _ = Nat.card {x : Multiplicative (ZMod (p ^ a)) // x ^ p = 1} ^ 2 := by
-        rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
-    _ ≤ p ^ 2 := Nat.pow_le_pow_left hcyc 2
-
 theorem rankLE2_of_sylowShape {T : Type} [Group T] [Finite T] {p a : ℕ} (hp : p.Prime)
     (h : CFSG.RankThree.PartOne.K1214.SylowShape p 2 a T) : RankLE2 p T := by
   intro F hF
@@ -88,7 +71,7 @@ theorem rankLE2_of_sylowShape {T : Type} [Group T] [Finite T] {p a : ℕ} (hp : 
     rw [Subgroup.card_map_of_injective φ.injective]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFS).toEquiv
   rw [← hcard]
-  refine card_le_sq_of_pow_eq_one hp _ ?_
+  refine card_le_sq_of_exponent hp _ ?_
   rintro _ ⟨r, hr, rfl⟩
   rw [← map_pow, show r ^ p = 1 from Subtype.ext (by simpa using hF.2 r.1 hr), map_one]
 
@@ -99,10 +82,6 @@ theorem rankLE2_of_pRank_le_one {T : Type} [Group T] [Finite T] {p : ℕ} (hp : 
 theorem rankLE2_of_not_dvd {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime)
     (h : ¬ p ∣ Nat.card T) : RankLE2 p T :=
   (rankLE1_of_pRank hp fun hd => absurd hd h).rankLE2
-
-theorem sq_sub_one_dvd_pow_six_sub_one (n : ℕ) : n ^ 2 - 1 ∣ n ^ 6 - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow (n ^ 2) 1 3
-  rwa [one_pow, ← pow_mul] at h
 
 theorem dvd_phi12_of_exhaustion {p a m : ℕ} (ha : 1 ≤ a) (hnd : ¬ p ∣ a ^ 6 - 1)
     (hm : m ∈ ({1, 2, 3, 6, 12} : Finset ℕ))
@@ -179,7 +158,7 @@ theorem rankLE1_cat_trialityD4 (q : TauCeti.PrimePower)
     (hpq : p ≠ q.p) (hnd : ¬ p ∣ q.card ^ 6 - 1) : RankLE1 p (Cat ⟨.trialityD4 q, hv⟩) := by
   have hpq' : ¬ p ∣ q.card := not_dvd_card_of_ne hp hpq
   have hp5 : 5 ≤ p := five_le_of_not_dvd_sq_sub_one hp hp2 hpq'
-    fun h => hnd (h.trans (sq_sub_one_dvd_pow_six_sub_one _))
+    fun h => hnd (h.trans (sq_sub_one_dvd_sixth _))
   obtain ⟨K, _, _, σ, hK, hσ, -, ⟨e⟩⟩ := exists_catEquiv_trialityD4 q hv
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   have : Finite (Cat ⟨.trialityD4 q, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
@@ -198,7 +177,7 @@ theorem conj_injective_cat_trialityD4 (q : TauCeti.PrimePower)
     Function.Injective
       (MulAut.conj : Cat ⟨.trialityD4 q, hv⟩ →* MulAut (Cat ⟨.trialityD4 q, hv⟩)) := by
   obtain ⟨K, _, _, σ, -, -, -, ⟨e⟩⟩ := exists_catEquiv_trialityD4 q hv
-  exact conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
     (exceptional_fixed_center_trivial TwistTag.D4 K σ))
 
 theorem crossCharFamAt_trialityD4 : CrossCharFamAt .trialityD4 regimeTrialityD4 := by
@@ -208,7 +187,7 @@ theorem crossCharFamAt_trialityD4 : CrossCharFamAt .trialityD4 regimeTrialityD4 
   have hpq : p ≠ q.p := fun h => hc (by simp [h])
   obtain ⟨K, _, _, σ, -, -, ⟨Θ, hker⟩, ⟨e⟩⟩ := exists_catEquiv_trialityD4 q hv
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   exact isLocallyBalancedAbs_of_rankLE1 e Θ hp (fun x hx _ => hker ▸ hx)
     (conj_injective_cat_trialityD4 q hv) (rankLE1_cat_trialityD4 q hv hp hp2 hpq hnd)
 

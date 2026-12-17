@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypesModel
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,7 +53,7 @@ theorem bar_inf_centralizer (W : Subgroup (↥(kA142 A (lB A) c) ⧸ ker142 A (l
         Set (↥L ⧸ aschbacherSolvableCore 3 ↥L)) := by
   rw [d.bar_inf]
   congr 1
-  rw [bar, centralizer_subgroupOf hx, CFSG.RankThree.PartTwo.map_centralizer_singleton]
+  rw [bar, subgroupOf_centralizer_singleton hx, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
 
 theorem bar_zpowers {x : ↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c}
     (hx : x ∈ img142 A (lB A) c L) :
@@ -79,7 +82,7 @@ theorem isThreeCentralIn_of_bar {x : ↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c
     exact ⟨_, hxS, hψx⟩
   · change (S : Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L)).map ψ.toMonoidHom ≤ _
     refine (Subgroup.map_mono hSC).trans ?_
-    rw [CFSG.RankThree.PartTwo.map_centralizer_singleton, hψx]
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hψx]
 
 end Inner142
 
@@ -95,7 +98,7 @@ theorem step142TypesHJ_of
   have hspor := Sec13.sporadicModels131
   have hD := h.toSec13Data
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor hD
-    (center_eq_bot_of_mulEquiv φ hspor.2.2.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.2.2)
     (not_isLThreePi_of_mulEquiv φ Item148PtRes2.not_isoLThreePi_J2)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set Eb := ((A ⊓ L).subgroupOf L).map (QuotientGroup.mk' θ) with hEb

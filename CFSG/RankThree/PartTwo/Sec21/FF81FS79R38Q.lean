@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R38Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 @[expose] public section
 
@@ -252,7 +255,7 @@ theorem q_struct_b (Fr : Frame A₁ c₀ J₁) (hcop : Nat.Coprime 3 (Nat.card (
   · intro g hg w hw
     obtain ⟨z', hz', n, hn, rfl⟩ := nor_sup_decomp_rel h.ord_b (b_mem_Nor Fr) (Zsub_le_Nor Fr)
       (fun _ hg' _ hz => Zsub_norm hg' hz) (Zsub_cop Fr hcop) hg.1 hg.2
-    have hw' : n * w * n⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers b)) := L14.Opp_conj_mem hn.2 hw
+    have hw' : n * w * n⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers b)) := FF79.m42_Opp_conj_mem hn.2 hw
     refine ⟨n * w * n⁻¹, hw', ((n * w * n⁻¹)⁻¹ * z' * (n * w * n⁻¹)) * 1 * z'⁻¹,
       comm_aux Fr 1 (hKN _ hw') hz' (Asub S A₁).one_mem, ?_⟩
     group
@@ -281,7 +284,7 @@ theorem J_inf_Q_eq_one (Fr : Frame A₁ c₀ J₁) {x : H} (hxJ : x ∈ J)
     (Subgroup.mem_normalizer_iff.mp hxN c).mp (Subgroup.mem_zpowers c)
   have hxc : x * c * x⁻¹ = c :=
     conj_eq_of_coprime_normal (X := Nor (Subgroup.zpowers c))
-      (Q := Opp 3 (Nor (Subgroup.zpowers c))) (fun g hg q hq => L14.Opp_conj_mem hg hq)
+      (Q := Opp 3 (Nor (Subgroup.zpowers c))) (fun g hg q hq => FF79.m42_Opp_conj_mem hg hq)
       (L14.Opp_coprime 3 _) (mem_Nor_self c) hc3 hc1 hxQ hxcmem
   obtain ⟨ξ, rfl⟩ := S.exists_ι hxJ
   have hξc : ξ * c₀ = c₀ * ξ := by
@@ -302,7 +305,7 @@ theorem J_inf_Q_eq_one (Fr : Frame A₁ c₀ J₁) {x : H} (hxJ : x ∈ J)
     · rw [h1, map_inv]
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _)
   have hxu : S.ι j₀ * S.ι ξ * (S.ι j₀)⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers c)) :=
-    L14.Opp_conj_mem hu hxQ
+    FF79.m42_Opp_conj_mem hu hxQ
   have hy : S.ι ξ * (S.ι j₀ * S.ι ξ * (S.ι j₀)⁻¹) ∈ Opp 3 (Nor (Subgroup.zpowers c)) :=
     (Opp 3 (Nor (Subgroup.zpowers c))).mul_mem hxQ hxu
   have hyeq : S.ι ξ * (S.ι j₀ * S.ι ξ * (S.ι j₀)⁻¹) = S.ι (ξ * (j₀ * ξ * j₀⁻¹)) := by
@@ -338,7 +341,7 @@ theorem key_nor (Fr : Frame A₁ c₀ J₁) {n₀ q n₁ : H} (hn₀ : n₀ ∈ 
         _ = 1 := by rw [h1']; group
     have e1 : S.ι σ * c * (S.ι σ)⁻¹ = S.ι (σ * c₀ * σ⁻¹) := by
       rw [map_mul, map_mul, map_inv]
-    rcases eq_or_inv_of_mem_zpowers_of_pow_three hc3 hc1 h1 h2 with h3 | h3
+    rcases zpowers_three_cases hc3 hc1 h1 h2 with h3 | h3
     · left
       exact S.ι_injective (by rw [← e1, h3])
     · right
@@ -378,7 +381,7 @@ theorem key_nor (Fr : Frame A₁ c₀ J₁) {n₀ q n₁ : H} (hn₀ : n₀ ∈ 
       have : (q * e'' * q⁻¹) * e''⁻¹ = q * (e'' * q⁻¹ * e''⁻¹) := by group
       rw [this]
       exact (Opp 3 (Nor (Subgroup.zpowers c))).mul_mem hq
-        (L14.Opp_conj_mem he''N ((Opp 3 (Nor (Subgroup.zpowers c))).inv_mem hq))
+        (FF79.m42_Opp_conj_mem he''N ((Opp 3 (Nor (Subgroup.zpowers c))).inv_mem hq))
     have hX1 := J_inf_Q_eq_one Fr hXJ hXQ
     have hqe : q * e'' * q⁻¹ = e'' := mul_inv_eq_one.mp hX1
     rw [hqe] at h1
@@ -420,7 +423,7 @@ theorem q_struct_c (Fr : Frame A₁ c₀ J₁) (hcop : Nat.Coprime 3 (Nat.card (
   · intro g hg w hw
     obtain ⟨z₀, hz₀, n₀, hn₀, rfl⟩ := hfr g hg
     have hw' : n₀ * w * n₀⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers (S.ι c₀))) ⊓ Nor (Asub S A₁) :=
-      ⟨L14.Opp_conj_mem hn₀.2 hw.1,
+      ⟨FF79.m42_Opp_conj_mem hn₀.2 hw.1,
         (Nor _).mul_mem ((Nor _).mul_mem hn₀.1 hw.2) ((Nor _).inv_mem hn₀.1)⟩
     refine ⟨n₀ * w * n₀⁻¹, hw', ((n₀ * w * n₀⁻¹)⁻¹ * z₀ * (n₀ * w * n₀⁻¹)) * 1 * z₀⁻¹,
       comm_aux Fr 1 hw'.2 hz₀ (Asub S A₁).one_mem, ?_⟩
@@ -448,18 +451,6 @@ theorem q_struct_c (Fr : Frame A₁ c₀ J₁) (hcop : Nat.Coprime 3 (Nat.card (
     rw [e]
     group
 
-theorem perm3_two_pow (X : Perm (Fin 3)) (h : ∃ k : ℕ, X ^ (2 ^ k) = 1) : X ^ 2 = 1 := by
-  obtain ⟨k, hk⟩ := h
-  have hcases : ∀ Y : Perm (Fin 3), Y ^ 2 = 1 ∨ Y ^ 3 = 1 := by decide
-  rcases hcases X with h2 | h3
-  · exact h2
-  · have h1 : orderOf X ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-    have h2 : orderOf X ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-    have : orderOf X = 1 :=
-      Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_right k (by norm_num)) h1 h2
-    have hX1 : X = 1 := orderOf_eq_one_iff.mp this
-    rw [hX1, one_pow]
-
 theorem perm3_prod_ne : ∀ G X : Perm (Fin 3), G ^ 3 = 1 → G ≠ 1 → X ^ 2 = 1 → X ≠ 1 →
     ((G * X * G⁻¹) * X) ^ 2 ≠ 1 := by decide +kernel
 
@@ -486,7 +477,7 @@ theorem Jp_two_trivial (Fr : Frame A₁ c₀ J₁) {P : Subgroup H} (hPJ : P ≤
     have : (⟨x, hPJ hx⟩ : ↥(Jp S J₁)) = 1 := e.injective (h1.trans (map_one e).symm)
     exact hx1 (congrArg Subtype.val this)
   have hX2 : X ^ 2 = 1 := by
-    apply perm3_two_pow
+    apply perm3_order
     obtain ⟨k, hk⟩ := hP2 ⟨x, hx⟩
     refine ⟨k, ?_⟩
     rw [hX, ← map_pow]
@@ -501,7 +492,7 @@ theorem Jp_two_trivial (Fr : Frame A₁ c₀ J₁) {P : Subgroup H} (hPJ : P ≤
     rw [this, map_mul, map_mul, map_mul, map_inv]
   have hY2 : ((G * X * G⁻¹) * X) ^ 2 = 1 := by
     rw [← hYe]
-    apply perm3_two_pow
+    apply perm3_order
     obtain ⟨k, hk⟩ := hP2 ⟨_, hy⟩
     refine ⟨k, ?_⟩
     rw [← map_pow]

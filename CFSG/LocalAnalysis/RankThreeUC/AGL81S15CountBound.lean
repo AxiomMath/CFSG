@@ -205,3 +205,90 @@ end Main
 
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open CFSG.RankThree.FFModules
+open Module
+
+public theorem sum_factorCodim_lt_le {K : Type} [Group K] {V : Type} [AddCommGroup V]
+    [Module (ZMod 2) V] [Finite V] {ρ : Representation (ZMod 2) K V} {r : ℕ}
+    (Vs : Fin (r + 1) → Subrepresentation ρ) (hmono : ∀ i : Fin r, Vs i.castSucc ≤ Vs i.succ)
+    (h0 : Vs 0 = ⊥) (a : Fin (r + 1)) (A : Subgroup K) :
+    ∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < a.val), factorCodim Vs A i ≤
+      finrank (ZMod 2) (Vs a).toSubmodule -
+        finrank (ZMod 2) ↥((Vs a).toSubmodule ⊓ fixSub ρ A) := by
+  let c : Fin (r + 1) → ℕ := fun j =>
+    finrank (ZMod 2) (Vs j).toSubmodule - finrank (ZMod 2) ↥((Vs j).toSubmodule ⊓ fixSub ρ A)
+  have hstep : ∀ i : Fin r, c i.castSucc + factorCodim Vs A i ≤ c i.succ := by
+    intro i
+    have hle := hmono i
+    have e1 := finrank_factor_add hle
+    have e2 := finrank_inf_fixSub_le A hle
+    have e3 : finrank (ZMod 2) ↥((Vs i.castSucc).toSubmodule ⊓ fixSub ρ A) ≤
+        finrank (ZMod 2) (Vs i.castSucc).toSubmodule := Submodule.finrank_mono inf_le_left
+    have e4 : finrank (ZMod 2) ↥((Vs i.succ).toSubmodule ⊓ fixSub ρ A) ≤
+        finrank (ZMod 2) (Vs i.succ).toSubmodule := Submodule.finrank_mono inf_le_left
+    have e5 : finrank (ZMod 2) ↥(fixSub (factorRep (Vs i.castSucc) (Vs i.succ)) A) ≤
+        finrank (ZMod 2) ((Vs i.succ).toSubmodule ⧸ factorSub (Vs i.castSucc) (Vs i.succ)) :=
+      Submodule.finrank_le _
+    unfold factorCodim
+    simp only [c]
+    omega
+  have hc0 : c 0 = 0 := by
+    have hb : (Vs 0).toSubmodule = ⊥ := by rw [h0]; rfl
+    have key : ∀ S : Submodule (ZMod 2) V, S = ⊥ →
+        finrank (ZMod 2) ↥S - finrank (ZMod 2) ↥(S ⊓ fixSub ρ A) = 0 := by
+      rintro S rfl
+      simp
+    exact key _ hb
+  have key : ∀ m (hm : m ≤ r),
+      ∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < m), factorCodim Vs A i + c 0 ≤
+        c ⟨m, Nat.lt_succ_of_le hm⟩ := by
+    intro m
+    induction m with
+    | zero =>
+      intro hm
+      have hempty : Finset.univ.filter (fun i : Fin r => i.val < 0) = ∅ := by
+        ext i; simp
+      rw [hempty, Finset.sum_empty, zero_add]
+      have h0eq : (⟨0, Nat.lt_succ_of_le hm⟩ : Fin (r + 1)) = 0 := Fin.ext rfl
+      rw [h0eq, hc0]
+    | succ m ih =>
+      intro hm
+      have hmr : m < r := Nat.lt_of_succ_le hm
+      have ih' := ih (Nat.le_of_succ_le hm)
+      have hfilter : Finset.univ.filter (fun i : Fin r => i.val < m + 1) =
+          insert ⟨m, hmr⟩ (Finset.univ.filter (fun i : Fin r => i.val < m)) := by
+        ext i
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+        constructor
+        · intro hi
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
+          · exact Or.inr h
+          · exact Or.inl (Fin.ext h)
+        · rintro (h | h)
+          · rw [h]; exact Nat.lt_succ_self m
+          · exact Nat.lt_succ_of_lt h
+      have hnot : ⟨m, hmr⟩ ∉ Finset.univ.filter (fun i : Fin r => i.val < m) := by simp
+      rw [hfilter, Finset.sum_insert hnot]
+      have hcast : Fin.castSucc (⟨m, hmr⟩ : Fin r) =
+          (⟨m, Nat.lt_succ_of_le (Nat.le_of_succ_le hm)⟩ : Fin (r + 1)) := Fin.ext rfl
+      have hsucc : Fin.succ (⟨m, hmr⟩ : Fin r) =
+          (⟨m + 1, Nat.lt_succ_of_le hm⟩ : Fin (r + 1)) := Fin.ext rfl
+      have hs := hstep ⟨m, hmr⟩
+      rw [hcast, hsucc] at hs
+      rw [show factorCodim Vs A ⟨m, hmr⟩ +
+            (∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < m), factorCodim Vs A i) + c 0 =
+          (∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < m), factorCodim Vs A i) + c 0 +
+            factorCodim Vs A ⟨m, hmr⟩ from by ring]
+      exact le_trans (Nat.add_le_add_right ih' _) hs
+  have hfin := key a.val (Nat.lt_succ_iff.mp a.isLt)
+  rw [hc0, add_zero] at hfin
+  have haeq : (⟨a.val, Nat.lt_succ_of_le (Nat.lt_succ_iff.mp a.isLt)⟩ : Fin (r + 1)) = a :=
+    Fin.ext rfl
+  rw [haeq] at hfin
+  exact hfin
+
+end CFSG.LocalAnalysis.RankThreeUC.S15

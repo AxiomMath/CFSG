@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder720
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder120
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -38,15 +44,15 @@ theorem typeOK_three_of_card_dvd_720
     interval_cases c <;> omega
   rcases hcases with h | h | h | h | hrest
   · exfalso
-    obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
+    obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
     obtain ⟨e'⟩ := CFSG.GH74.KGroups.A5.equiv_of_alt fA
     rw [CFSG.GH74.KGroups.A5.card_mulAut e'] at h9
     norm_num at h9
-  · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+  · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
       Nat.prime_three (by norm_num) (a := 3) (b := 2) (by rw [h]; norm_num))).elim
-  · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+  · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
       Nat.prime_five (by norm_num) (a := 4) (b := 1) (by rw [h]; norm_num))).elim
-  · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+  · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
       Nat.prime_three (by norm_num) (a := 4) (b := 2) (by rw [h]; norm_num))).elim
   · have hlie : ∀ d : TauCeti.ValidLieTypeIndex, d.1.characteristic = 2 →
         Nonempty (T ≃* (TauCeti.CFSGIndex.lie d).Group) → False := by
@@ -86,7 +92,7 @@ theorem typeOK_three_of_card_dvd_720
       | alternating n hn5 =>
         have hcn : Nat.card T = n.factorial / 2 :=
           (Nat.card_congr e.toEquiv).trans
-            (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+            (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
         have hn6 : n = 6 := by
           rcases Nat.lt_or_ge n 7 with hlt | hge
           · interval_cases n <;> simp [Nat.factorial] at hcn <;> omega
@@ -105,7 +111,7 @@ theorem compOK_three_of_card_dvd_2160
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 2160) : CompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 2160 :=
     (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -130,7 +136,7 @@ theorem row_Ru_three
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
   have hpr : ¬ (Nat.card ↥ruP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥ruP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥ruP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥ruP _ hfin hs hpr
   have b : ↥ruP ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group := e.symm.trans (hbr .Ru).some
   obtain ⟨hC0eq, hC0card⟩ := ruThreeC0_spec
   have hcard0 : Nat.card (Subgroup.centralizer ({ruThreeX0} : Set ↥ruP)) = 2160 := by
@@ -146,7 +152,7 @@ theorem row_Ru_three
     (CFSG.HardMathSupport.Solomon.Coordinator.centralizer_singleton_eq_of_zpowers hcz).symm
   refine CompOK.of_centralizer_eq hcent.symm ?_
   refine compOK_three_of_card_dvd_2160 hb hk' ?_
-  rw [CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_conj c ruThreeX0,
+  rw [centralizer_conj_eq c ruThreeX0,
     Subgroup.card_map_of_injective (MulAut.conj c).injective, hcard0]
 
 end Ru

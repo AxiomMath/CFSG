@@ -220,7 +220,7 @@ theorem exists_conj_mem_Pw {w : WeylGroup Tag.E6} (hw : w ^ 3 = 1) :
   have hP : IsPGroup 3 Pw := IsPGroup.of_card (n := 4) (by rw [card_Pw]; norm_num)
   have hidx : ¬ 3 ∣ Pw.index := by
     have h := Subgroup.card_mul_index Pw
-    rw [card_Pw, card_weylGroup_E6] at h
+    rw [card_Pw, Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
     have : Pw.index = 640 := by omega
     rw [this]
     norm_num

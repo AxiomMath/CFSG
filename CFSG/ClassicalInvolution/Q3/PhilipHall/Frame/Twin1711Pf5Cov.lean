@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5CovChk
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Words
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Sp6CoverCheck
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711PfCover
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Sp6Cover.Glue
 
 public section
 
@@ -128,8 +130,8 @@ theorem hIL : ∀ l, LGl (invL l) = (LGl l)⁻¹ := by
 theorem GBase_mem (l : ℕ) : GBase l ∈ ySub := by
   unfold GBase
   split_ifs with h1 h2
-  · exact dP_mem h1
-  · exact ySub.inv_mem (dP_mem (by omega))
+  · exact CertificateChecks.KernelSp6Cover.dP_mem' h1
+  · exact ySub.inv_mem (CertificateChecks.KernelSp6Cover.dP_mem' (by omega))
   · exact ySub.one_mem
 
 theorem LGl_mem (l : ℕ) : LGl l ∈ ySub := permW_mem GBase GBase_mem _
@@ -341,7 +343,7 @@ theorem card_P : Finite (PresentedCover (wordSet rels)
 
 theorem psi_bij : Function.Bijective psi := by
   have := card_P.1
-  exact psi_surj.bijective_of_nat_card_le (by rw [card_ySub]; exact card_P.2)
+  exact psi_surj.bijective_of_nat_card_le (by rw [CertificateChecks.KernelSp6Cover.card_Y]; exact card_P.2)
 
 theorem hPres : IsPresentation sympGenX (wordSet rels) := isPresentation_co3X36
 

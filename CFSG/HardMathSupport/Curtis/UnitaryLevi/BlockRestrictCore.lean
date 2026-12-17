@@ -144,7 +144,7 @@ theorem hBR_core {K : Type} [Field K] [Finite K] [CharP K 2] {r ε f : ℕ}
       have : LinearMap.det ((glToLin (2 * r + ε) K A :
           LinearMap.GeneralLinearGroup K (Fin (2 * r + ε) → K)) :
           Module.End K (Fin (2 * r + ε) → K)) = (A : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K).det :=
-        LinearMap.det_toLin' (A : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K)
+        Matrix.det_mulVecLin (A : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K)
       rw [this, ← Matrix.GeneralLinearGroup.val_det_apply, h1]
       rfl
     · omega

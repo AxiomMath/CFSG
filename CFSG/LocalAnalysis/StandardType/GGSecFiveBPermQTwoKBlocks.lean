@@ -18,6 +18,7 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -344,7 +345,7 @@ theorem commutator_mem_coordBlockSL (hprim : IsPrimitiveRoot (AdjoinRoot.root g)
           (0 : Fin d → F)).1 k' = 0 :=
         Pi.single_eq_of_ne hk'i _
       simp only [Sum.elim_inl]
-      rw [hpresc k' hk' _ hv, map_zero, Finsupp.zero_apply,
+      rw [hpresc k' hk' _ hv, map_zero, zero_apply,
         ite_eq_right (fun h => by rw [h, hεq] at hεp; simp at hεp; exact hk'i hεp.2.symm)]
     · rw [hentry, hq, hcol, hfixblk i hi, ← hq, Pi.single_apply]
   ·
@@ -374,41 +375,17 @@ theorem commutator_mem_coordBlockSL (hprim : IsPrimitiveRoot (AdjoinRoot.root g)
           rw [Pi.single_eq_of_ne hne, Pi.single_eq_of_ne hjj]
     rw [hentry, hq, hcol, frameCoords_apply, hεp]
     simp only [Sum.elim_inl]
-    rw [hpresc k' hk' _ rfl, map_zero, Finsupp.zero_apply,
+    rw [hpresc k' hk' _ rfl, map_zero, zero_apply,
       ite_eq_right (fun h => by rw [h, hεq] at hεp; simp at hεp)]
 
 end Commutator
 
 section Simple
 
-private theorem commutator_top_normal {X : Type*} [Group X] (A : Subgroup X) :
-    (⁅(⊤ : Subgroup X), A⁆).Normal := by
-  constructor
-  intro x hx c
-  rw [Subgroup.commutator_def] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem z hz =>
-    obtain ⟨a, -, h, hh, rfl⟩ := hz
-    have e : c * ⁅a, h⁆ * c⁻¹ = ⁅c * a, h⁆ * ⁅c, h⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨c * a, trivial, h, hh, rfl⟩)
-      (Subgroup.inv_mem _ (Subgroup.subset_closure ⟨c, trivial, h, hh, rfl⟩))
-  | one => simp
-  | mul z w _ _ hz hw =>
-    have e : c * (z * w) * c⁻¹ = (c * z * c⁻¹) * (c * w * c⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hz hw
-  | inv z _ hz =>
-    have e : c * z⁻¹ * c⁻¹ = (c * z * c⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hz
-
 theorem commutator_zpowers_eq_top {c : ℕ} (hc : 3 ≤ c) {z : SpecialLinearGroup (Fin c) (ZMod 2)}
     (hz : z ≠ 1) : ⁅(⊤ : Subgroup (SpecialLinearGroup (Fin c) (ZMod 2))), Subgroup.zpowers z⁆ = ⊤ := by
   have := CFSG.RankThree.PartTwo.Sec4.RonanK429F.isSimpleGroup_SL_zmod_two hc
-  have := commutator_top_normal (Subgroup.zpowers z)
+  have := FeitThompson.normal_commutator_top_left (Subgroup.zpowers z)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (⁅(⊤ : Subgroup (SpecialLinearGroup (Fin c) (ZMod 2))), Subgroup.zpowers z⁆) with h | h
   · exfalso

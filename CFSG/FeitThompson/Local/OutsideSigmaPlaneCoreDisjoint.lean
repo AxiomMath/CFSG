@@ -20,6 +20,9 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -42,9 +45,9 @@ theorem commutator_le_of_le_normalizer_sup_of_coprime [Finite G] {p n : ℕ} (hp
     (hN : (Nat.card ↥N).Coprime p) (hA : Nat.card ↥A = p ^ n)
     (hY : (Nat.card ↥Y).Coprime p) (hAY : A ≤ normalizer ((Y : Subgroup G) : Set G)) :
     ⁅Y, A⁆ ≤ N := by
-  have hnorm : (N.subgroupOf L).Normal := normal_subgroupOf_of_le_normalizer hNL hLN
+  have hnorm : (N.subgroupOf L).Normal := resX_normal hNL hLN
   have hnorm2 : ((N ⊔ A).subgroupOf L).Normal :=
-    normal_subgroupOf_of_le_normalizer (sup_le hNL hAL) hLNA
+    resX_normal (sup_le hNL hAL) hLNA
   rw [Subgroup.subgroupOf_sup hNL hAL] at hnorm2
   have hcardN : Nat.card ↥(N.subgroupOf L) = Nat.card ↥N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNL).toEquiv
@@ -55,9 +58,9 @@ theorem commutator_le_of_le_normalizer_sup_of_coprime [Finite G] {p n : ℕ} (hp
   have hcomm := commutator_le_of_sup_normal_of_coprime (X := ↥L) hp
     (N := N.subgroupOf L) (A := A.subgroupOf L) (Y := Y.subgroupOf L)
     (by rw [hcardN]; exact hN) (by rw [hcardA]; exact hA) hnorm2
-    (by rw [hcardY]; exact hY) (le_normalizer_subgroupOf hAY)
-  rw [commutator_subgroupOf hYL hAL] at hcomm
-  exact le_of_subgroupOf_le
+    (by rw [hcardY]; exact hY) (normalizer_subgroupOf_of_le hAY)
+  rw [rcs_commutator_subgroupOf hYL hAL] at hcomm
+  exact LocalCores.le_of_subgroupOf_le
     ((Subgroup.le_normalizer_iff_commutator_le_left.1 hAY).trans hYL) hcomm
 
 theorem coprime_natCard_sigmaCore [Finite G] {p : ℕ} (hp : p.Prime) {M : Subgroup G}

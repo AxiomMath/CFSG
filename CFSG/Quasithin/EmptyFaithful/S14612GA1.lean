@@ -6,6 +6,11 @@ public import CFSG.Quasithin.EmptyFaithful.S151cOrbI
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeE27
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeNine
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -35,7 +40,7 @@ private theorem inf_eq_bot_GA1 {G : Type*} [Group G] {A B : Subgroup G} (hA : Na
 
 private theorem card_X_GA1 (h : PStr14612 X Tb P p) (hP : Nat.card P = 9)
     (hTb : Nat.card Tb = 4) : Nat.card X = 36 := by
-  have := card_sup_of_normalizes h.tb_le_normalizer (inf_eq_bot_GA1 hP hTb)
+  have := inv_card_sup h.tb_le_normalizer (inf_eq_bot_GA1 hP hTb)
   rw [← h.eq, hP, hTb] at this
   exact this
 
@@ -65,17 +70,6 @@ private theorem Jhat_eq_of_card_GA1 (h : PStr14612 X Tb P 3) (hTb : Nat.card Tb 
   have hdvd : Nat.card P ∣ 36 := hJ ▸ Subgroup.card_dvd_of_le h.P_le_Jhat
   have hX := card_X_GA1 h (card_P_eq_nine_GA1 h hdvd) hTb
   exact Subgroup.eq_of_le_of_card_ge (Jhat_le X) (by rw [hX, hJ])
-
-omit [Finite V] in
-private theorem le_normalizer_of_comm_GA1 {A B : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ Subgroup.normalizer (A : Set (MulAut V)) :=
-  fun b hb => Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun a ha => hcomm a ha b hb)
-
-omit [Finite V] in
-private theorem sup_le_normalizer_GA1 {A B : Subgroup (MulAut V)}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ⊔ B ≤ Subgroup.normalizer (A : Set (MulAut V)) :=
-  sup_le Subgroup.le_normalizer (le_normalizer_of_comm_GA1 hcomm)
 
 omit [Finite V] in
 private theorem exists_orderOf_dihedral_GA1 {A : Subgroup (MulAut V)} {n : ℕ} [NeZero n]
@@ -146,19 +140,6 @@ private def rotSnd_GA1 : Subgroup (DihedralGroup 3 × DihedralGroup 3) where
   inv_mem' := by
     rintro _ ⟨i, rfl⟩
     exact ⟨-i, rfl⟩
-
-private theorem rotFst_GA1_normal :
-    ∀ (g : DihedralGroup 3 × DihedralGroup 3) (i : ZMod 3),
-      ∃ j : ZMod 3, g * (DihedralGroup.r i, 1) * g⁻¹ = (DihedralGroup.r j, 1) := by
-  decide +kernel
-
-private theorem rotSnd_GA1_normal :
-    ∀ (g : DihedralGroup 3 × DihedralGroup 3) (i : ZMod 3),
-      ∃ j : ZMod 3, g * (1, DihedralGroup.r i) * g⁻¹ = (1, DihedralGroup.r j) := by
-  decide +kernel
-
-private theorem rot_cube_GA1 : ∀ i : ZMod 3, (DihedralGroup.r i : DihedralGroup 3) ^ 3 = 1 := by
-  decide +kernel
 
 private theorem false_of_d33_GA1 (h : PStr14612 X Tb P p) (hXJ : X = Jhat X)
     (e : ↥(Jhat X) ≃* DihedralGroup 3 × DihedralGroup 3) : False := by
@@ -346,7 +327,7 @@ private theorem class_aut_shape_not_O4 (h : PStr14612 X Tb P 3) (hfix : fixV P =
         omega
     subst hp3
     have hJ36 : Nat.card (Jhat X) = 36 := by
-      rw [hJA, card_sup_of_normalizes (le_normalizer_of_comm_GA1 hAc) hA12,
+      rw [hJA, inv_card_sup (le_normalizer_of_comm_GA1 hAc) hA12,
         card_of_dihedral ⟨eA₁⟩, card_of_dihedral ⟨eA₂⟩]
     have hJX : Jhat X = X := Jhat_eq_of_card_GA1 h hTb hJ36
     have hx₂' : x₂ ∈ L₁ ⊔ L₂ := by rw [← hJ', hJX]; exact hx₂

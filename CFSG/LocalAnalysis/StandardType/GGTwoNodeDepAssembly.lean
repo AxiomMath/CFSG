@@ -149,7 +149,7 @@ theorem ggTwoNode_shape_L (hJ : GGTBJInput) (hJ2 : GGTBJTwoNodeInput)
   exact l05nAS_shape_L hJ hX h6c h6d h6e h6f h6g hH hF hS hE
     (fun hXL h2 => (hJ2 G p B Bs x L D J y K hH).1 hXL h2)
 
-private lemma l05nAL_ggTorM_A {n rank : ℕ} :
+public lemma l05nAL_ggTorM_A {n rank : ℕ} :
     ggTorM (⟨.A, rank, n⟩ : LargeEvenLabel) = 2 ^ n - 1 := by
   have htag : (⟨.A, rank, n⟩ : LargeEvenLabel).tag = .A := rfl
   unfold ggTorM
@@ -157,7 +157,7 @@ private lemma l05nAL_ggTorM_A {n rank : ℕ} :
   rw [ite_eq_right (by decide : ¬ ((.A : LargeEvenLieTag) = .twA ∨
     (.A : LargeEvenLieTag) = .twE6))]
 
-private lemma l05nAL_ggTorM_twA {n rank : ℕ} :
+public lemma l05nAL_ggTorM_twA {n rank : ℕ} :
     ggTorM (⟨.twA, rank, n⟩ : LargeEvenLabel) = 2 ^ n + 1 := by
   have htag : (⟨.twA, rank, n⟩ : LargeEvenLabel).tag = .twA := rfl
   unfold ggTorM

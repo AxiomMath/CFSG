@@ -65,9 +65,9 @@ theorem y7b_EFV2_le_M5 (c : Ctx7 G L) (hb : B5Std c) : EFV2 c.e ≤ M5 c.e := by
     (hV23.trans le_sup_left)
 
 theorem y7b_card_EFV2 (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(EFV2 c.e) = 2 ^ 6 := by
-  have hcard := card_sup_mul_card_inf_of_le_normalizer
-    (H := c.s.fr.A ⊓ c.s.fr.B) (K := V2 c.e) (y7b_AB_le_NV2 c hb)
-  rw [y7b_AB_inf_V2 c hb, y7b_card_AB hb.hH, hb.h72.1.2.2.2.1, y7b_card_V hb.hH] at hcard
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf
+    (X := c.s.fr.A ⊓ c.s.fr.B) (N := V2 c.e) (y7b_AB_le_NV2 c hb)
+  rw [y7b_AB_inf_V2 c hb, y7a_card_AB hb.hH, hb.h72.1.2.2.2.1, y4_card_V hb.hH] at hcard
   rw [y7b_EFV2_eq_sup c hb]
   norm_num at hcard ⊢
   omega
@@ -77,7 +77,7 @@ theorem y7b_EFV2_comm_t (c : Ctx7 G L) (hb : B5Std c) :
   intro y hy
   rw [y7b_EFV2_eq_sup c hb] at hy
   obtain ⟨w, hw, v, hv, rfl⟩ :=
-    (mem_sup_iff_exists_mul_of_le_normalizer (y7b_AB_le_NV2 c hb)).mp hy
+    (mem_sup_exists_mul_of_le_normalizer_aux (y7b_AB_le_NV2 c hb)).mp hy
   have hwH : w ∈ c.s.H := y7b_AB_le_H c hb hw
   have htw : c.s.t * w = w * c.s.t :=
     Subgroup.mem_centralizer_iff.mp hwH c.s.t (by simp)
@@ -95,7 +95,7 @@ theorem y7b_EFV2_onto (c : Ctx7 G L) (hb : B5Std c) :
   intro y hy
   rw [y7b_EFV2_eq_sup c hb] at hy
   obtain ⟨w, hw, v, hv, rfl⟩ :=
-    (mem_sup_iff_exists_mul_of_le_normalizer (y7b_AB_le_NV2 c hb)).mp hy
+    (mem_sup_exists_mul_of_le_normalizer_aux (y7b_AB_le_NV2 c hb)).mp hy
   obtain ⟨e, he, f, hf, rfl⟩ := (y7b_mem_EF hb.hH).mp hw
   obtain ⟨m₁, hm₁, hφ₁⟩ := y7b_phi_M4 c hb e he
   obtain ⟨m₂, hm₂, hφ₂⟩ := y7b_phi_M3 c hb f hf

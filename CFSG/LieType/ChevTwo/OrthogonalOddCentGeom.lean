@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,17 +20,6 @@ open CFSG.ClassicalGroups.Orthogonal
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U] {q : QuadraticForm (ZMod 2) U}
-
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem polar_self_eq_zero (x : U) : polar q x x = 0 := by
-  rw [polar_self, two_nsmul]
-  exact ZModModule.add_self _
-
-theorem ne_zero_of_map_eq_one {a : U} (ha : q a = 1) : a ≠ 0 := by
-  rintro rfl
-  rw [QuadraticMap.map_zero] at ha
-  exact zero_ne_one ha
 
 theorem exists_polar_eq_one_polar_eq_zero (hq : ∀ v, (∀ w, polar q v w = 0) → v = 0) {a b : U}
     (ha : a ≠ 0) (hab : a ≠ b) : ∃ c, polar q c a = 1 ∧ polar q c b = 0 := by
@@ -51,11 +44,11 @@ theorem reflect_mul_reflect_pow_three (hx : q x = 1) (hy : q y = 1) (hxy : polar
     (reflect q x * reflect q y) ^ 3 = 1 := by
   have e1 : reflect q x * reflect q y * reflect q x = reflect q (x + y) := by
     have h := reflect_conj (reflect_mem_orthogonalGroup q x) y
-    rwa [reflect_inv, reflect_apply_of_map_eq_one hx, polar_comm, hxy, one_smul, add_comm y x]
+    rwa [reflect_inv, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hx, polar_comm, hxy, one_smul, add_comm y x]
       at h
   have e2 : reflect q y * reflect q x * reflect q y = reflect q (x + y) := by
     have h := reflect_conj (reflect_mem_orthogonalGroup q y) x
-    rwa [reflect_inv, reflect_apply_of_map_eq_one hy, hxy, one_smul] at h
+    rwa [reflect_inv, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hy, hxy, one_smul] at h
   calc (reflect q x * reflect q y) ^ 3
       = (reflect q x * reflect q y * reflect q x) * (reflect q y * reflect q x * reflect q y) := by
         rw [pow_three]
@@ -69,7 +62,7 @@ theorem reflect_mul_reflect_ne_one (hx : q x = 1) (hy : q y = 1) (hxy : polar q 
     have := eq_inv_of_mul_eq_one_left h
     rwa [reflect_inv] at this
   have hxx := LinearEquiv.congr_fun h' x
-  rw [reflect_apply_of_map_eq_one hx, reflect_apply_of_map_eq_one hy, polar_self_eq_zero, hxy,
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hx, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hy, polar_self_YU, hxy,
     zero_smul, one_smul, add_zero] at hxx
   have hy0 : y = 0 := by simpa using hxx
   exact ne_zero_of_map_eq_one hy hy0
@@ -106,28 +99,28 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
           (φ * reflect q a * φ⁻¹) * (reflect q a)⁻¹ := by group
       rwa [e, reflect_conj hφO, reflect_inv] at h1
     have hab : polar q (φ a) a = 0 := by
-      rcases zmod_two_cases (polar q (φ a) a) with h | h
+      rcases zmod2_cases (polar q (φ a) a) with h | h
       · exact h
       · exact absurd hmem (hthree _ _ hb ha h)
     by_contra hne
     obtain ⟨c₀, hc₀a, hc₀b⟩ :=
       exists_polar_eq_one_polar_eq_zero hq (ne_zero_of_map_eq_one ha) (Ne.symm hne)
     obtain ⟨c, hc, hca, hcb⟩ : ∃ c, q c = 1 ∧ polar q c a = 1 ∧ polar q c (φ a) = 0 := by
-      rcases zmod_two_cases (q c₀) with h | h
+      rcases zmod2_cases (q c₀) with h | h
       · refine ⟨c₀ + φ a, ?_, ?_, ?_⟩
         · rw [QuadraticMap.map_add q, h, hb, hc₀b]
           decide
         · rw [polar_add_left, hc₀a, hab]
           decide
-        · rw [polar_add_left, hc₀b, polar_self_eq_zero]
+        · rw [polar_add_left, hc₀b, polar_self_YU]
           decide
       · exact ⟨c₀, h, hc₀a, hc₀b⟩
     have hmem2 : reflect q (φ a) * reflect q (a + c) ∈ N := by
       have h1 := hconj _ (hO c) _ hmem
       have e1 := reflect_conj (hO c) (φ a)
       have e2 := reflect_conj (hO c) a
-      rw [reflect_apply_of_map_eq_one hc, polar_comm, hcb, zero_smul, add_zero] at e1
-      rw [reflect_apply_of_map_eq_one hc, polar_comm, hca, one_smul] at e2
+      rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hc, polar_comm, hcb, zero_smul, add_zero] at e1
+      rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hc, polar_comm, hca, one_smul] at e2
       have e : reflect q c * (reflect q (φ a) * reflect q a) * (reflect q c)⁻¹ =
           (reflect q c * reflect q (φ a) * (reflect q c)⁻¹) *
             (reflect q c * reflect q a * (reflect q c)⁻¹) := by group
@@ -139,7 +132,7 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
       rw [QuadraticMap.map_add q, ha, hc, polar_comm, hca]
       decide
     have hpac : polar q a (a + c) = 1 := by
-      rw [polar_add_right, polar_self_eq_zero, polar_comm, hca]
+      rw [polar_add_right, polar_self_YU, polar_comm, hca]
       decide
     exact hthree _ _ ha hac hpac hmem3
   set S := Submodule.span (ZMod 2) {a : U | q a = 1}
@@ -159,12 +152,12 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
     rintro rfl
     exact hv S.zero_mem
   have hqv : q v = 0 := by
-    rcases zmod_two_cases (q v) with h | h
+    rcases zmod2_cases (q v) with h | h
     · exact h
     · exact absurd (hmemS v h) hv
   have hvT : ∀ t, q t = 1 → polar q v t = 1 := by
     intro t ht
-    rcases zmod_two_cases (polar q v t) with h | h
+    rcases zmod2_cases (polar q v t) with h | h
     · refine absurd ?_ hv
       have h1 : q (v + t) = 1 := by
         rw [QuadraticMap.map_add q, hqv, ht, h]
@@ -174,7 +167,7 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
     · exact h
   have hTT : ∀ t t', q t = 1 → q t' = 1 → polar q t t' = 0 := by
     intro t t' ht ht'
-    rcases zmod_two_cases (polar q t t') with h | h
+    rcases zmod2_cases (polar q t t') with h | h
     · exact h
     · have h1 : q (t + t') = 1 := by
         rw [QuadraticMap.map_add q, ht, ht', h]
@@ -186,16 +179,16 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
     obtain ⟨w, hw⟩ : ∃ w, polar q v w ≠ 0 := by
       by_contra! h
       exact hv0 (hq v h)
-    rcases zmod_two_cases (q w) with h | h
+    rcases zmod2_cases (q w) with h | h
     · refine ⟨v + w, ?_⟩
-      rw [QuadraticMap.map_add q, hqv, h, zmod_two_eq_one_of_ne_zero hw]
+      rw [QuadraticMap.map_add q, hqv, h, zmod_two_eq_one hw]
       decide
     · exact ⟨w, h⟩
   have huniq : ∀ y, q y = 1 → y = a := by
     intro y hy
     by_contra hya
     obtain ⟨c, hcy, hca⟩ := exists_polar_eq_one_polar_eq_zero hq (ne_zero_of_map_eq_one hy) hya
-    rcases zmod_two_cases (q c) with h | h
+    rcases zmod2_cases (q c) with h | h
     · have h1 : q (c + a) = 1 := by
         rw [QuadraticMap.map_add q, h, ha, hca]
         decide
@@ -207,7 +200,7 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
       exact absurd h2 (by decide)
   have hperp : ∀ z, polar q z a = 0 → z = 0 ∨ z = a := by
     intro z hz
-    rcases zmod_two_cases (q z) with h | h
+    rcases zmod2_cases (q z) with h | h
     · left
       have h1 : q (z + a) = 1 := by
         rw [QuadraticMap.map_add q, h, ha, hz]
@@ -216,7 +209,7 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
     · exact Or.inr (huniq z h)
   have hfour : ∀ y, y = 0 ∨ y = a ∨ y = v ∨ y = v + a := by
     intro y
-    rcases zmod_two_cases (polar q y a) with h | h
+    rcases zmod2_cases (polar q y a) with h | h
     · rcases hperp y h with h' | h'
       · exact Or.inl h'
       · exact Or.inr (Or.inl h')
@@ -232,7 +225,7 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
     have hli : LinearIndependent (ZMod 2) ![a, v] := by
       rw [LinearIndependent.pair_iff]
       intro s t hst
-      rcases zmod_two_cases s with rfl | rfl <;> rcases zmod_two_cases t with rfl | rfl
+      rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
       · exact ⟨rfl, rfl⟩
       · rw [zero_smul, one_smul, zero_add] at hst
         exact absurd hst hv0
@@ -274,9 +267,9 @@ theorem orthogonal_normal_two_subgroup_aux [FiniteDimensional (ZMod 2) U]
     intro y
     rcases hfour y with rfl | rfl | rfl | rfl
     · rw [map_zero, polar_zero_left, zero_smul, add_zero]
-    · rw [hφa, polar_self_eq_zero, zero_smul, add_zero]
+    · rw [hφa, polar_self_YU, zero_smul, add_zero]
     · rw [h, hvT a ha, one_smul]
-    · rw [map_add, h, hφa, polar_add_left, hvT a ha, polar_self_eq_zero, add_zero, one_smul]
+    · rw [map_add, h, hφa, polar_add_left, hvT a ha, polar_self_YU, add_zero, one_smul]
 
 end OrthOddCentGeom
 

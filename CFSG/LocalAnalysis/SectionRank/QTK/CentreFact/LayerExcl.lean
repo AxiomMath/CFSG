@@ -54,13 +54,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -78,7 +75,6 @@ import CFSG.LieType.Chevalley.LangRootArithmetic
 import CFSG.LieType.Multipliers.U42Bridge
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -90,7 +86,6 @@ import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.SectionRank.QTK.EvenOrth
@@ -98,14 +93,6 @@ import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 import CFSG.Milestones.CL_LIT_SQTK_simple_list
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Monster.B.Classical.PlaneAut
 import CFSG.Monster.B.TwoA.Amalgam.Data
@@ -120,79 +107,38 @@ import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Bridge.VecSurj
 import CFSG.Sporadic.Co3
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.PrimitiveBase
-import CFSG.Sporadic.LyBase
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.Co3
-import CFSG.Sporadic.Presentation.Ly
-import CFSG.Sporadic.Presentation.ThBase
 import CFSG.Sporadic.Schreier.Co1SplitLocalSubgroup
 import CFSG.Sporadic.Schreier.Co1TernaryM12Cover
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.SmallOddCore.CheckSpec
 import CFSG.Sporadic.Suz.Setup
 import CFSG.Sporadic.Suz.W64Spec
-import CFSG.Sporadic.Th
-import CFSG.Sporadic.Th.CertificateBase
 import CFSG.Sporadic.Th.KernelPlanesBase
-import CFSG.Sporadic.Th.KernelSimpleBase
 import CFSG.Sporadic.ThSchreier.FullAutCoreBase
-import CFSG.Sporadic.ThSchreier.KernelAutBase
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import Certificates.Certificate10005
 import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
-import Certificates.Certificate10016
 import Certificates.Certificate10018
 import Certificates.Certificate10027
 import Certificates.Certificate1004
 import Certificates.Certificate1005
 import Certificates.Certificate10095
-import Certificates.Certificate10095Base
 import Certificates.Certificate10100
 import Certificates.Certificate10101
 import Certificates.Certificate10102
-import Certificates.Certificate10104
-import Certificates.Certificate10107
-import Certificates.Certificate10108
 import Certificates.Certificate1011
-import Certificates.Certificate10110
-import Certificates.Certificate10111
-import Certificates.Certificate10115
-import Certificates.Certificate10115Base
-import Certificates.Certificate10116
-import Certificates.Certificate10116Base
-import Certificates.Certificate10117
-import Certificates.Certificate10117Base
-import Certificates.Certificate10118
-import Certificates.Certificate10118Base
-import Certificates.Certificate10119
-import Certificates.Certificate10119Base
-import Certificates.Certificate10123
-import Certificates.Certificate10123Base
-import Certificates.Certificate1016
-import Certificates.Certificate1016Base
-import Certificates.Certificate1018
-import Certificates.Certificate1018Base
 import Certificates.Certificate1021
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16018
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -202,14 +148,12 @@ import Certificates.Certificate3077
 import Certificates.Certificate3082
 import Certificates.Certificate3083
 import Certificates.Certificate3085
-import Certificates.Certificate3085Base
 import Certificates.Certificate3166
 import Certificates.Certificate3951
 import Certificates.Certificate6006
 import Certificates.Certificate6950
 import Certificates.Certificate7261
 import Certificates.Certificate8006
-import Certificates.Certificate8026Base
 import Certificates.Certificate8086
 import Certificates.Certificate8087
 import Certificates.Certificate8088
@@ -220,21 +164,39 @@ import Certificates.Certificate8092
 import Certificates.Certificate8097
 import Certificates.Certificate8098
 import Certificates.Certificate8126
-import Certificates.Certificate9101
 import Certificates.Certificate9102
 import Certificates.Certificate9103
-import Certificates.Certificate9104
 import Certificates.Certificate9130
 import Certificates.Certificate9131
-import Certificates.Certificate9131Base
 import Certificates.Certificate9201
 import Certificates.Certificate9203
-import Certificates.Certificate9204
-import Certificates.Certificate9208
-import Certificates.Certificate9213
-import Certificates.Certificate9213Base
 import Certificates.Certificate9219
 import Certificates.Certificate9220
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.YGroups.Y433.TwoCentral
+import CFSG.YGroups.Y443.Native.BrayWords
+import CFSG.Sporadic.HNBase
+import CFSG.Sporadic.Presentation.Co3Inputs
+import CFSG.Sporadic.Presentation.HNInputs
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Sporadic.Presentation.ThInputs
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import CFSG.YGroups.Y443.Native.OrderRelInputs
+import CFSG.YGroups.Y443.Native.PairRelAInputs
+import CFSG.YGroups.Y443.Native.PairRelBInputs
+import CFSG.YGroups.Y443.Native.PairRelCInputs
+import CFSG.YGroups.Y443.Native.PairRelDInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+import Certificates.Kernel.Sporadic.Fi24OrbL.FactsPrelude
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -267,7 +229,7 @@ theorem layer_realLocalElement_of_involution {S : Type} [Group S] {t x d : S} (h
     (hd : d * x * d⁻¹ = x⁻¹) : RealLocalElement S 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ⟨zpowers t, fun h => ht1 (Subgroup.mem_bot.mp (h ▸ mem_zpowers t)),
-    isPGroup_zpowers_of_sq ht2, x, mem_normalizer_zpowers hxt, orderOf_eq_prime hx3 hx1, d, hd⟩
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2, x, zElement_mem_normalizer_zpowers_of_commute hxt, orderOf_eq_prime hx3 hx1, d, hd⟩
 
 theorem layer_realLocalElement_of_six {S : Type} [Group S] {g d : S} (h6 : g ^ 6 = 1)
     (h2 : g ^ 2 ≠ 1) (h3 : g ^ 3 ≠ 1) (hd : d * g * d⁻¹ = g⁻¹) : RealLocalElement S 3 := by
@@ -313,26 +275,16 @@ theorem layer_realLocalElement_alt_eight : RealLocalElement (alternatingGroup (F
     (fun h => hr5 (by simpa using congrArg Subtype.val h))
     (Subtype.ext (by simpa using hr6))
 
-private theorem m11_real_rels : (abWord m11a m11b [0, 1, 1]) ^ 6 = 1 ∧
-    (abWord m11a m11b [0, 1, 1]) ^ 2 ≠ 1 ∧ (abWord m11a m11b [0, 1, 1]) ^ 3 ≠ 1 ∧
-    m11a * abWord m11a m11b [0, 1, 1] * m11a⁻¹ = (abWord m11a m11b [0, 1, 1])⁻¹ := by
-  decide +kernel
-
-private theorem m23_real_rels : (abWord m23a m23b [0, 1, 1]) ^ 6 = 1 ∧
-    (abWord m23a m23b [0, 1, 1]) ^ 2 ≠ 1 ∧ (abWord m23a m23b [0, 1, 1]) ^ 3 ≠ 1 ∧
-    m23a * abWord m23a m23b [0, 1, 1] * m23a⁻¹ = (abWord m23a m23b [0, 1, 1])⁻¹ := by
-  decide +kernel
-
 theorem layer_realLocalElement_M11 : RealLocalElement (NativeSporadic.Carrier .M11) 3 := by
   have ha : m11a ∈ NativeSporadic.M11 := Subgroup.subset_closure (Set.mem_insert _ _)
   have hb : m11b ∈ NativeSporadic.M11 := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  obtain ⟨h6, h2, h3, hd⟩ := m11_real_rels
+  obtain ⟨h6, h2, h3, hd⟩ := LayerPair.m11_rels
   exact layer_realLocalElement_subgroup_of_six (abWord_mem ha hb [0, 1, 1]) ha h6 h2 h3 hd
 
 theorem layer_realLocalElement_M23 : RealLocalElement (NativeSporadic.Carrier .M23) 3 := by
   have ha : m23a ∈ NativeSporadic.M23 := Subgroup.subset_closure (Set.mem_insert _ _)
   have hb : m23b ∈ NativeSporadic.M23 := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  obtain ⟨h6, h2, h3, hd⟩ := m23_real_rels
+  obtain ⟨h6, h2, h3, hd⟩ := LayerPair.m23_rels
   exact layer_realLocalElement_subgroup_of_six (abWord_mem ha hb [0, 1, 1]) ha h6 h2 h3 hd
 
 end Real
@@ -356,7 +308,7 @@ theorem layer_false_of_u4_three {H : Type} [Group H] [Finite H] (he : CFSG.Open.
     (hrZ : 3 ∣ Nat.card (center ↥L₁)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨eX⟩ := CFSG.LieType.Multipliers.U43.nonempty_mulEquiv_X₀
-    (lieModel_of_statedClassicalModel hm)
+    (HardMathSupport.Foote.FamilyReduction.lieModel_of_classical hm)
   let φ : ↥L₁ →* CFSG.LieType.Multipliers.U43.X₀ :=
     eX.toMonoidHom.comp (QuotientGroup.mk' (center ↥L₁))
   have hφ : Function.Surjective φ := eX.surjective.comp (QuotientGroup.mk'_surjective _)

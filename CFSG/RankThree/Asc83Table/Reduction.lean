@@ -4,6 +4,8 @@ public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.RankThree.Asc83Table.Extraspecial
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,19 +15,6 @@ open Subgroup CFSG.SectionRank.LocalWitness
 open scoped commutatorElement
 
 variable {L : Type*} [Group L]
-
-theorem isElementaryAbelian_iff {p : ℕ} {A : Subgroup L} :
-    IsElementaryAbelian p A ↔ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ ∀ a ∈ A, a ^ p = 1 := by
-  constructor
-  · intro h
-    refine ⟨fun a ha b hb => ?_, fun a ha => elemPow_eq_one_of_isElementaryAbelian a ha⟩
-    have := mul_comm' (⟨a, ha⟩ : A) ⟨b, hb⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨h₁, h₂⟩
-    exact
-      { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (h₁ a a.2 b b.2)⟩⟩
-        exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
-          Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact h₂ a a.2) }
 
 theorem IsElementaryAbelian.map_hom {L' : Type*} [Group L'] (f : L →* L') {p : ℕ}
     {A : Subgroup L} (h : IsElementaryAbelian p A) : IsElementaryAbelian p (A.map f) :=
@@ -63,10 +52,6 @@ theorem exists_map_conj_le [Finite L] {p : ℕ} [Fact p.Prime] {P : Subgroup L}
   rw [← h, h']
   exact Subgroup.map_mono hBQ
 
-theorem card_map_conj (g : L) (B : Subgroup L) :
-    Nat.card (B.map (MulAut.conj g).toMonoidHom) = Nat.card B :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 @[expose] def automizerOfEq {B₁ B₂ : Subgroup L} (h : B₁ = B₂) : Automizer B₁ ≃* Automizer B₂ :=
   h ▸ MulEquiv.refl _
 
@@ -84,7 +69,7 @@ variable [Finite L]
 
 omit [Finite L] in
 theorem E9Basis.isElementaryAbelian (E : E9Basis L) : IsElementaryAbelian 3 E.sub := by
-  rw [isElementaryAbelian_iff]
+  rw [PartOne.Sec9B.isElementaryAbelian_iff_forall]
   have hcomm : IsMulCommutative E.sub := isMulCommutative_closure (by
     rintro u (rfl | rfl) v (rfl | rfl) -
     · exact Commute.refl _
@@ -121,7 +106,7 @@ theorem e9_pRank (E : E9Basis L) (hL : (Nat.card L).factorization 3 = 2) :
   refine pRank_eq (by norm_num) E.isElementaryAbelian (by rw [E.card]; norm_num) fun A hA => ?_
   obtain ⟨g, hg⟩ := exists_map_conj_le (e9_card_sylow E hL) (isPGroup_of_isElementaryAbelian hA)
   have := Subgroup.card_le_of_le hg
-  rw [card_map_conj, E.card] at this
+  rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, E.card] at this
   norm_num
   exact this
 
@@ -132,7 +117,7 @@ theorem e9_automizer (E : E9Basis L) (hL : (Nat.card L).factorization 3 = 2) (B 
   have hp : IsPGroup 3 B := IsPGroup.of_card (n := 2) (by rw [hB]; norm_num)
   obtain ⟨g, hg⟩ := exists_map_conj_le (e9_card_sylow E hL) hp
   have heq : B.map (MulAut.conj g).toMonoidHom = E.sub :=
-    Subgroup.eq_of_le_of_card_ge hg (by rw [card_map_conj, hB, E.card])
+    Subgroup.eq_of_le_of_card_ge hg (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, hB, E.card])
   exact ⟨(automizerCongr (MulAut.conj g) B).trans (automizerOfEq heq)⟩
 
 end E9
@@ -252,7 +237,7 @@ theorem ex27_pRank : CFSG.pRank 3 L = 2 := by
   obtain ⟨g, hg⟩ := exists_map_conj_le (ex27_card_sylow hx hy hzx hzy hz1 hL)
     (isPGroup_of_isElementaryAbelian hA)
   have hdvd := Subgroup.card_dvd_of_le hg
-  rw [card_map_conj, ex27_card hx hy hzx hzy hz1] at hdvd
+  rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, ex27_card hx hy hzx hzy hz1] at hdvd
   have hmem : Nat.card A ∈ Nat.divisors 27 := Nat.mem_divisors.2 ⟨hdvd, by norm_num⟩
   rw [show Nat.divisors 27 = {1, 3, 9, 27} by decide] at hmem
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
@@ -262,8 +247,8 @@ theorem ex27_pRank : CFSG.pRank 3 L = 2 := by
   · rw [h]; norm_num
   · exfalso
     have heq : A.map (MulAut.conj g).toMonoidHom = closure {x, y} :=
-      Subgroup.eq_of_le_of_card_ge hg (by rw [card_map_conj, h, ex27_card hx hy hzx hzy hz1])
-    have hAc := (isElementaryAbelian_iff.1 (IsElementaryAbelian.map_hom
+      Subgroup.eq_of_le_of_card_ge hg (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, h, ex27_card hx hy hzx hzy hz1])
+    have hAc := (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 (IsElementaryAbelian.map_hom
       (MulAut.conj g).toMonoidHom hA)).1
     rw [heq] at hAc
     apply hz1
@@ -275,7 +260,7 @@ theorem ex27_automizer (B : Subgroup L) (h9 : Nat.card B = 9) :
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hp : IsPGroup 3 B := IsPGroup.of_card (n := 2) (by rw [h9]; norm_num)
   obtain ⟨g, hg⟩ := exists_map_conj_le (ex27_card_sylow hx hy hzx hzy hz1 hL) hp
-  have h9' : Nat.card (B.map (MulAut.conj g).toMonoidHom) = 9 := by rw [card_map_conj, h9]
+  have h9' : Nat.card (B.map (MulAut.conj g).toMonoidHom) = 9 := by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, h9]
   have hcases := eq_of_le_of_card_eq_nine hx hy hzx hzy (ex27_card hx hy hzx hzy hz1) hg h9'
   have key : ∀ i : Fin 4, B.map (MulAut.conj g).toMonoidHom =
       closure {⁅x, y⁆, ex27Rep x y i} →
@@ -294,7 +279,7 @@ theorem factorization_eq_of_eq {n m k p : ℕ} (hp : p.Prime) (h : n = p ^ k * m
     n.factorization p = k := by
   have hm0 : m ≠ 0 := fun h0 => hm (h0 ▸ dvd_zero p)
   subst h
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, add_apply,
     hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
     add_zero]
 

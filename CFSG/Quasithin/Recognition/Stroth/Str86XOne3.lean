@@ -206,7 +206,7 @@ theorem u3MQuotAct_conj_commutator_mem {L1 L2 S : Subgroup G}
         u3MQuotAct (k := k) (F := F) hF hSB hU3 hX1Q1
           (QuotientGroup.mk ⟨l, (le_sup_left : L1 ≤ u3LS L1 L2 S) hl⟩ *
             QuotientGroup.mk ⟨z, (le_sup_right : S ≤ u3LS L1 L2 S)
-              ((omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+              ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
                 (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le
                   (f112_isSylowTwoOf_P2 hF.toW)) hz)⟩ *
             (QuotientGroup.mk ⟨l, (le_sup_left : L1 ≤ u3LS L1 L2 S) hl⟩)⁻¹)
@@ -214,7 +214,7 @@ theorem u3MQuotAct_conj_commutator_mem {L1 L2 S : Subgroup G}
   let lH : ↥(u3LS L1 L2 S) := ⟨l, (le_sup_left : L1 ≤ u3LS L1 L2 S) hl⟩
   let zH : ↥(u3LS L1 L2 S) :=
     ⟨z, (le_sup_right : S ≤ u3LS L1 L2 S)
-      ((omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
         (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)) hz)⟩
   obtain ⟨u3, hu3val, hu3act⟩ :=
     u3MQuotAct_conj_mk_apply_exists (L1 := L1) (L2 := L2) (S := S) (k := k) (F := F)
@@ -237,7 +237,7 @@ theorem u3MQuotAct_conj_commutator_mem {L1 L2 S : Subgroup G}
       exact le_conjClosure _ _
     calc conjSub l (u3Y L1 L2 S) ≤ conjSub l (u3X1 L1 L2 S) := conjSub_mono l hYle
       _ = u3X1 L1 L2 S :=
-          F1.conjSub_eq_of_mem_normalizer
+          SzVB.OddAux.conjSub_eq_of_mem_normalizer'
             (le_normalizer_u3X1_sup hF ((le_sup_left : L1 ≤ u3LS L1 L2 S) hl))
   have hmemY : ((u⁻¹ * u3 : ↥(u3X1 L1 L2 S)) : G) ∈ conjSub l (u3Y L1 L2 S) := by
     change ((u⁻¹ : ↥(u3X1 L1 L2 S)) : G) * (u3 : G) ∈ conjSub l (u3Y L1 L2 S)

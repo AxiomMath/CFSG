@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEO8Inner
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEO8Outer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,17 +24,12 @@ theorem nonempty_mulEquiv_omegaT_projOmegaPlus :
     Or.inl ⟨by decide, hmodel⟩
   exact nonempty_mulEquiv_omegaT hlm
 
-theorem congr_conj {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem noCfgS429_o8p {S : Type} [Group S] [Finite S] (hna : ∃ a b : S, a * b ≠ b * a)
     [IsSimpleGroup S] (e : S ≃* projOmegaPlus 4 (GaloisField 2 1)) : NoCfgS429 S := by
   obtain ⟨eT⟩ := nonempty_mulEquiv_omegaT_projOmegaPlus
   let φT : S ≃* omegaT := e.trans eT
   let φM : S ≃* O8.OM := e.trans O8.projEquiv
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hna
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_nonabelian hna
   refine noCfgS429_of_good fun σ h3 h1 => ?_
   by_cases hin : σ ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨s, rfl⟩ := hin
@@ -62,7 +58,7 @@ theorem noCfgS429_o8p {S : Type} [Group S] [Finite S] (hna : ∃ a b : S, a * b 
       apply hin
       refine ⟨φT.symm y, ?_⟩
       have h2 : MulAut.congr φT (MulAut.conj (φT.symm y)) = MulAut.congr φT σ := by
-        rw [congr_conj, MulEquiv.apply_symm_apply]
+        rw [congr_conj', MulEquiv.apply_symm_apply]
         exact hy
       exact (MulAut.congr φT).injective h2
     have hg := O8Out.good429_outer τ hτ3 hτout

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofBCD
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.ForkedDoubleEdge
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.AffineD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -57,7 +58,7 @@ private theorem ggDoubleForkEmb_injective {k : ℕ} (e : Fin (k + 2 + 3) ≃ Λ)
 
 omit [Fintype Λ] in
 theorem not_isFiniteType_ggAttachCartan_shapeD (e : Fin (n + 3) ≃ Λ) (hn : 1 ≤ n)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D (n + 3) i j) :
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev i j) :
     ¬ TauCeti.IsFiniteType (ggAttachCartan C (e ⟨1, by omega⟩)) := by
   rcases Nat.lt_or_ge n 2 with h1 | h2
   · obtain rfl : n = 1 := by omega
@@ -77,7 +78,7 @@ theorem not_isFiniteType_ggAttachCartan_shapeD (e : Fin (n + 3) ≃ Λ) (hn : 1 
           else 0 := by
       intro a b ha hb
       rw [hC]
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+      simp only [D_apply']
       split_ifs <;> omega
     intro h
     refine TauCeti.not_isFiniteType_doubleForkCartanMatrix k ?_
@@ -103,7 +104,7 @@ theorem eq_of_forkShapeBCD {Λ : Type*} {C : Matrix Λ Λ ℤ} {b c : Λ} {n : �
     {e : Fin (n + 3) ≃ Λ} (he0 : e 0 = b) (hbc : C b c = -1)
     (hS : (∀ i j, C (e i) (e j) = CartanMatrix.B (n + 3) i j) ∨
       (∀ i j, C (e i) (e j) = CartanMatrix.C (n + 3) i j) ∨
-      (1 ≤ n ∧ ∀ i j, C (e i) (e j) = CartanMatrix.D (n + 3) i j)) :
+      (1 ≤ n ∧ ∀ i j, C (e i) (e j) = (CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev i j)) :
     c = e ⟨1, by omega⟩ := by
   have he0' : e ⟨0, by omega⟩ = b := he0
   have hk := (e.symm c).isLt
@@ -119,7 +120,7 @@ theorem eq_of_forkShapeBCD {Λ : Type*} {C : Matrix Λ Λ ℤ} {b c : Λ} {n : �
       split_ifs at h1 <;> first | omega | simp_all
     · have h1 := hBC ⟨0, by omega⟩ (e.symm c)
       rw [he0', e.apply_symm_apply, hbc] at h1
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h1
+      simp only [D_apply'] at h1
       split_ifs at h1 <;> first | omega | simp_all
   rw [← e.apply_symm_apply c]
   exact congrArg e (Fin.ext hval)

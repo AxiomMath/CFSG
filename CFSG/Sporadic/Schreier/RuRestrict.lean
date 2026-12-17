@@ -3,7 +3,7 @@ module
 
 public import CFSG.Sporadic.Schreier.RuRestrictBase
 
-public import CFSG.Sporadic.Schreier.RuCheckOrbits
+import Certificates.Kernel.SporSch.Ru.O2256P
 
 public noncomputable section
 
@@ -14,32 +14,32 @@ open scoped Pointwise
 
 theorem ruC_orbit_lab (x : Fin 4060) :
     MulAction.orbit ruC x = {y : Fin 4060 | ruCLab[(y : ℕ)]! = ruCLab[(x : ℕ)]!} := by
-  have h := orbit_eq_label rep_ruCPair ruOrbits_check.2.2.2.2.2.2.2.2.1 x
+  have h := orbit_eq_label rep_ruCPair CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.2.2.2.1 x
   rw [show (#[ruC0A, ruC1A].size) = 2 from rfl, genSubgroup_pair] at h
   exact h
 
 theorem ruN_orbit_lab (x : Fin 4060) :
     MulAction.orbit ruN x = {y : Fin 4060 | ruNLab[(y : ℕ)]! = ruNLab[(x : ℕ)]!} := by
-  have h := orbit_eq_label rep_ruNsPair' ruOrbits_check.2.2.2.2.2.2.2.2.2 x
+  have h := orbit_eq_label rep_ruNsPair' CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.2.2.2.2 x
   rw [show (#[ruNs0A, ruNs1A].size) = 2 from rfl, genSubgroup_pair] at h
   exact h
 
 theorem ruCOrbit_iff {k : ℕ} (hk : k < 4) (x : Fin 4060) :
     x ∈ ptSet 4060 (ruCOrbit k) ↔ ruCLab[(x : ℕ)]! = k := by
   rw [← ruCOrbits_getD hk]
-  exact (labListsOK_spec ruOrbits_check.2.2.2.2.2.2.1).2 k (by simpa [ruCOrbits] using hk) x
+  exact (labListsOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.2.1).2 k (by simpa [ruCOrbits] using hk) x
 
 theorem ruNOrbit_iff {k : ℕ} (hk : k < 3) (x : Fin 4060) :
     x ∈ ptSet 4060 (ruNOrbit k) ↔ ruNLab[(x : ℕ)]! = k := by
   rw [← ruNOrbits_getD hk]
-  exact (labListsOK_spec ruOrbits_check.2.2.2.2.2.2.2.1).2 k (by simpa [ruNOrbits] using hk) x
+  exact (labListsOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.2.2.1).2 k (by simpa [ruNOrbits] using hk) x
 
 theorem ruCLab_lt (x : Fin 4060) : ruCLab[(x : ℕ)]! < 4 := by
-  have := (labListsOK_spec ruOrbits_check.2.2.2.2.2.2.1).1 x
+  have := (labListsOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.2.1).1 x
   simpa [ruCOrbits] using this
 
 theorem ruNLab_lt (x : Fin 4060) : ruNLab[(x : ℕ)]! < 3 := by
-  have := (labListsOK_spec ruOrbits_check.2.2.2.2.2.2.2.1).1 x
+  have := (labListsOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.2.2.1).1 x
   simpa [ruNOrbits] using this
 
 theorem ruC_orbit
@@ -74,20 +74,20 @@ theorem ruC_mapsTo
 theorem ruC_le_stabF :
     ruC ≤ MulAction.stabilizer (Equiv.Perm (Fin 4060)) (ptSet 4060 ruF) := by
   intro g hg
-  rw [ruOrbits_check.2.2.1]
+  rw [CertificateChecks.KernelSporSch.RuOr.facts.2.2.1]
   exact mem_stabilizer_ptSet (ruC_mapsTo (by norm_num) hg)
 
 theorem ruC_le_stabY :
     ruC ≤ MulAction.stabilizer (Equiv.Perm (Fin 4060)) (ptSet 4060 ruY) := by
   intro g hg
-  rw [ruOrbits_check.2.2.2.1]
+  rw [CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.1]
   exact mem_stabilizer_ptSet (ruC_mapsTo (by norm_num) hg)
 
 theorem ruF_ptList :
-    PtList 4060 ruF := (ptPosOK_spec ruOrbits_check.1).1
+    PtList 4060 ruF := (ptPosOK_spec CertificateChecks.KernelSporSch.RuOr.facts.1).1
 
 theorem ruY_ptList :
-    PtList 4060 ruY := (ptPosOK_spec ruOrbits_check.2.1).1
+    PtList 4060 ruY := (ptPosOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.1).1
 
 @[expose] def ruResF :
     ruC →* Equiv.Perm (Fin 1920) :=
@@ -124,13 +124,13 @@ theorem rep_ruResF
     (hg : g ∈ ruC) : Rep 1920 (resA ruF ruFPos t) (ruResFPerm g) := by
   rw [ruResFPerm_of_mem hg]
   exact rep_finCongr ruF_size
-    (rep_resA ruF_ptList (ptPosOK_spec ruOrbits_check.1).2 ht (ruC_le_stabF hg))
+    (rep_resA ruF_ptList (ptPosOK_spec CertificateChecks.KernelSporSch.RuOr.facts.1).2 ht (ruC_le_stabF hg))
 
 theorem rep_ruResY
     {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g)
     (hg : g ∈ ruC) : Rep 80 (resA ruY ruYPos t) (ruResYPerm g) := by
   rw [ruResYPerm_of_mem hg]
   exact rep_finCongr ruY_size
-    (rep_resA ruY_ptList (ptPosOK_spec ruOrbits_check.2.1).2 ht (ruC_le_stabY hg))
+    (rep_resA ruY_ptList (ptPosOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.1).2 ht (ruC_le_stabY hg))
 
 end CFSG.Sporadic.RuSchreier

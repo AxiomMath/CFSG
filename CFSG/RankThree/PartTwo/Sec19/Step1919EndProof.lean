@@ -13,6 +13,14 @@ import CFSG.RankThree.PartTwo.Census.OddClassical.SmallThree
 import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.Sec19.Step1919O2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -32,16 +40,8 @@ theorem eq_one_of_mem_pCoreOf {K : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
     (hx : x ∈ CFSG.Open.pCoreOf 2 K) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨j, hj⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨x, hx⟩
-  exact eq_one_of_pow_two_pow_of_pow_three_pow (j := j) (k := 1)
+  exact Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (m := j) (n := 1)
     (by simpa using congrArg Subtype.val hj) (by rw [pow_one]; exact hx3)
-
-theorem not_three_dvd_card_pCore (K : Subgroup G) : ¬ 3 ∣ Nat.card (CFSG.pCore 2 K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := K)).exists_card_eq
-  rw [hk]
-  intro h
-  have := Nat.prime_three.dvd_of_dvd_pow h
-  norm_num at this
 
 omit [Finite G] in
 theorem mk_mem_center_of {K : Subgroup G} (x : K)
@@ -52,7 +52,7 @@ theorem mk_mem_center_of {K : Subgroup G} (x : K)
   induction g using QuotientGroup.induction_on with
   | H k =>
     have h1 : x * k * x⁻¹ * k⁻¹ ∈ CFSG.pCore 2 K := by
-      rw [Step1911EndProof.mem_pCore_iff]
+      rw [Quasithin.szN4_mem_pCore_iff]
       exact h k
     have h2 : ((x * k * x⁻¹ * k⁻¹ : K) : K ⧸ CFSG.pCore 2 K) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr h1
@@ -64,14 +64,14 @@ theorem mk_mem_center_of {K : Subgroup G} (x : K)
 theorem card_starIm {K E : Subgroup G} (hE3 : IsPGroup 3 E) (hEK : E ≤ K) :
     Nat.card (starIm K E) = Nat.card E := by
   have h3 : IsPGroup 3 (E.subgroupOf K) := hE3.comap_subtype
-  rw [starIm, Step198DProof.card_map_of_injOn _
+  rw [starIm, Sec13.card_map_eq_of_injOn _
       (Sec12.injOn_mk_of_coprime _ (not_three_dvd_card_pCore K) h3),
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv]
 
 omit [Finite G] in
 theorem isElemAbelian_starIm {K E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E) :
     CFSG.Open.IsElemAbelian 3 (starIm K E) :=
-  CFSG.SectionRank.isElemAbelian_map (Step198DProof.isElemAbelian_subgroupOf hE K) _
+  CFSG.SectionRank.isElemAbelian_map (Open.IsElemAbelian.subgroupOf hE K) _
 
 end Quotient
 
@@ -108,11 +108,6 @@ theorem pRank_three_SL_le {F : Type} [Field F] [Finite F] (h3 : (3 : F) ≠ 0) :
     (fun x hx y hy => congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
     (fun x hx => hB.2 x hx)
 
-theorem three_ne_zero_of_charTwo {F : Type} [Field F] [CharP F 2] : (3 : F) ≠ 0 := by
-  have h := CFSG.RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := F) Nat.prime_three
-    (by norm_num)
-  exact_mod_cast h
-
 theorem center_eq_bot_of_isList194
     {X : Type} [Group X] [Finite X] (hX : IsList194 X) (hperf : Group.IsPerfect X)
     (h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)) : Subgroup.center X = ⊥ := by
@@ -121,7 +116,7 @@ theorem center_eq_bot_of_isList194
   rw [Subgroup.mem_bot]
   by_contra hz1
   obtain ⟨n, -, ⟨e⟩⟩ := Step1911EndProof.exists_mulEquiv_SL_of_isList194 hX hperf hz hz1
-  have h2 := pRank_three_SL_le (F := GaloisField 2 n) three_ne_zero_of_charTwo
+  have h2 := pRank_three_SL_le (F := GaloisField 2 n) three_ne_zero_char_two
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e] at h2
   omega
 
@@ -200,7 +195,7 @@ theorem mem_normalizer_of_mem {M K E : Subgroup G} (hK : K ∈ oTwoComponentsIn 
     have h2 : e * k * e⁻¹ * (k : G)⁻¹ ∈ K :=
       K.mul_mem (K.mul_mem (K.mul_mem (hEK he) k.2) (K.inv_mem (hEK he))) (K.inv_mem k.2)
     exact Step1910Proof.inf_pCoreOf_le hK ⟨h2, h1⟩
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Step1911EndProof.mem_pCore_iff] at hc
+  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at hc
   exact he1' (eq_one_of_mem_pCoreOf (hE3 e he) hc)
 
 theorem card_mul_card_range_dvd {K E Y : Subgroup G} (hEK : E ≤ K) (hEY : E ≤ Y)
@@ -220,7 +215,7 @@ theorem card_mul_card_range_dvd {K E Y : Subgroup G} (hEK : E ≤ K) (hEY : E �
     obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hYK y ⟨e, hEK e.2⟩
     rw [hy, MulAut.one_apply] at hact
     have h1 : j'⁻¹ * ⟨e, hEK e.2⟩ ∈ CFSG.pCore 2 K := QuotientGroup.eq.mp hact.symm
-    rw [Step1911EndProof.mem_pCore_iff] at h1
+    rw [Quasithin.szN4_mem_pCore_iff] at h1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hj'] at h1
     have hyeE : (y : G) * e * (y : G)⁻¹ ∈ E :=
       (Subgroup.mem_normalizer_iff.mp (hYE y.2) e).mp e.2
@@ -254,11 +249,11 @@ theorem card_mul_card_range_dvd {K E Y : Subgroup G} (hEK : E ≤ K) (hEY : E �
         rw [hj'eq, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
           eq_mul_inv_iff_mul_eq] at hact
         exact hact
-    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Step1911EndProof.mem_pCore_iff] at hc
+    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at hc
     rw [Subgroup.mem_bot]
     exact Subtype.ext (eq_one_of_mem_pCoreOf (hE3 _ hyE') hc)
-  have hsup := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer
-    (N := ρ.ker) (H := E.subgroupOf Y)
+  have hsup := inv_card_sup
+    (R := ρ.ker) (V := E.subgroupOf Y)
     (by rw [Subgroup.normalizer_eq_top_iff.mpr (MonoidHom.normal_ker ρ)]; exact le_top) hdisj
   have hEY' : Nat.card (E.subgroupOf Y) = Nat.card E :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEY).toEquiv
@@ -282,7 +277,7 @@ theorem not_pow_six_dvd_mul {a b : ℕ} (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha : ¬
     (hb : ¬ 3 ^ 5 ∣ b) : ¬ 3 ^ 6 ∣ a * b := by
   intro h
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three (mul_ne_zero ha0 hb0),
-    Nat.factorization_mul ha0 hb0, Finsupp.add_apply] at h
+    Nat.factorization_mul ha0 hb0, add_apply] at h
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three ha0] at ha
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hb0] at hb
   omega
@@ -335,23 +330,6 @@ theorem card_ringEquiv_le (K : Type) [Field K] [Finite K] :
       rw [← Units.val_zpow_eq_zpow_val, hk, Units.val_mk0]
     have h' : φ (g : K) = ψ (g : K) := h
     rw [hxk, map_zpow₀, map_zpow₀, h']
-
-theorem finite_ringEquiv (K : Type) [Field K] [Finite K] : Finite (K ≃+* K) :=
-  Finite.of_injective (fun φ : K ≃+* K => (φ : K → K)) fun _ _ h => RingEquiv.ext (congrFun h)
-
-theorem conjAut_scalar {n : ℕ} {K : Type} [Field K] (u : Kˣ) :
-    LinearFlag.conjAut n K (Matrix.GeneralLinearGroup.scalar (Fin n) u) = 1 := by
-  have hc : Matrix.GeneralLinearGroup.scalar (Fin n) u ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨u, rfl⟩
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective n K x
-  rw [LinearFlag.conjAut_proj, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  have hcomm := Subgroup.mem_center_iff.mp hc (Matrix.SpecialLinearGroup.toGL g)
-  rw [LinearFlag.coe_slConjugation, ← Matrix.SpecialLinearGroup.coe_GL_coe_matrix g,
-    ← Units.val_mul, ← Units.val_mul, ← hcomm, mul_inv_cancel_right]
 
 theorem conjAut_mem_inner {n : ℕ} {K : Type} [Field K] [Finite K]
     (hn : (Nat.card Kˣ).Coprime n) (A : GL (Fin n) K) :
@@ -490,19 +468,6 @@ theorem card_outer_psp_two_le {K : Type} [Field K] [Finite K] (hodd : ringChar K
         Nat.card_le_card_of_surjective _ hsurj
     _ = Nat.card Kˣ * Nat.card (K ≃+* K) := Nat.card_prod _ _
 
-theorem ringChar_ne_two_of_card_eq_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    ringChar K ≠ 2 := by
-  intro h2
-  have h0 : ((2 : ℕ) : K) = 0 := (ringChar.spec K 2).mpr (by rw [h2])
-  have h1 : addOrderOf (1 : K) ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero (by
-    rw [nsmul_eq_mul, mul_one]
-    exact_mod_cast h0)
-  have h3 : addOrderOf (1 : K) ∣ 3 := hK ▸ addOrderOf_dvd_natCard (1 : K)
-  have h4 : addOrderOf (1 : K) = 1 := Nat.dvd_one.mp (by
-    have := Nat.dvd_gcd h1 h3
-    rwa [show Nat.gcd 2 3 = 1 by norm_num] at this)
-  exact one_ne_zero (AddMonoid.addOrderOf_eq_one_iff.mp h4)
-
 theorem not_nine_dvd_card_outer_projSU_four_two :
     ¬ 9 ∣ Nat.card (Outer (projSU 4 2 1)) := by
   have e₀ : projSU 4 2 1 ≃* StatedProj (StatedSU 4 (2 ^ 1) (GaloisField 2 (2 * 1))) :=
@@ -515,7 +480,7 @@ theorem not_nine_dvd_card_outer_projSU_four_two :
     CFSG.GH74.Exceptional.statedClassicalModel_PSp_two_three_of_PSU_four_two hSU
   have hK3 : Nat.card K = 3 := by rw [hK, pow_one]
   rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e₁).toEquiv]
-  have h1 := card_outer_psp_two_le (ringChar_ne_two_of_card_eq_three hK3)
+  have h1 := card_outer_psp_two_le (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3)
   have h2 := card_ringEquiv_le K
   rw [Nat.card_units, hK3] at h1
   rw [hK3] at h2
@@ -546,7 +511,7 @@ theorem not_nine_dvd_card_outer_projOmegaMinus {b c : GaloisField 2 1}
       StatedProj (StatedOmega (StatedQuadMinus 4 (GaloisField 2 1) b c)) :=
     ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c))).symm
+        (PGLModel.projImage_statedOmegaMinus 4 _ b c))).symm
   have hmod : StatedClassicalModel (projOmegaMinus 3 (GaloisField 2 1) b c) .POmegaMinus 4 2 1 :=
     ⟨⟨Nat.prime_two, le_rfl, le_rfl⟩, GaloisField 2 1, inferInstance, inferInstance, hK, b, c, hbc,
       ⟨e₀⟩⟩

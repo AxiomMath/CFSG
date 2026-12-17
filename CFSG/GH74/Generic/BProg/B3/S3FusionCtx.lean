@@ -9,9 +9,6 @@ public import CFSG.GH74.Generic.S45.GLevel1
 public import CFSG.GH74.Generic.S1.RNormalizer
 public import CFSG.GH74.Generic.BProg.Vocab
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
 public import CFSG.GH74.Generic.BProg.Assembly
@@ -25,7 +22,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -38,7 +34,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -47,7 +42,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -62,6 +56,11 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -76,10 +75,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isComponent_imgBar {x : G} {K : Subgroup G}
-    (hK : GLS.IsPCompIn 2 (centralizer ({x} : Set G)) K) : IsComponent (S3.imgBar x K) :=
-  TwoThin.isComponent_map_barMk (TwoThin.isPCompIn_two_iff.mp hK).2
-
 theorem barShape_of_ctx {x : G} {K : Subgroup G} (hG4 : Gen4 G) (hx : orderOf x = 2)
     (hK : GLS.IsPCompIn 2 (centralizer ({x} : Set G)) K) (h3 : QShape3 (↥K ⧸ pPrimeCore 2 ↥K))
     (hC : pRank 2 ↥(CxK x K) ≤ 1) :
@@ -87,10 +82,10 @@ theorem barShape_of_ctx {x : G} {K : Subgroup G} (hG4 : Gen4 G) (hx : orderOf x 
   obtain ⟨eK⟩ := hat_equiv_imgBar hK
   have hcomp := isComponent_imgBar hK
   have hKnab : ∃ a b : ↥(S3.imgBar x K), a * b ≠ b * a :=
-    S45.exists_noncomm_of_isQuasisimple hcomp.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hcomp.1
   have hsimple : IsSimpleGroup ↥(S3.imgBar x K) :=
     (MulEquiv.isSimpleGroup_congr eK).mp (isSimpleGroup_of_qShape3 h3)
-  have hcen : center ↥(S3.imgBar x K) = ⊥ := center_eq_bot_of_isSimpleGroup hsimple hKnab
+  have hcen : center ↥(S3.imgBar x K) = ⊥ := sd_center_eq_bot_of_simple hsimple hKnab
   obtain ⟨p, f, hp, hp2, hq, hmod⟩ := h3
   have hpodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h5 : 5 ≤ p ^ f := by
@@ -98,8 +93,8 @@ theorem barShape_of_ctx {x : G} {K : Subgroup G} (hG4 : Gen4 G) (hx : orderOf x 
     omega
   have hmodK : ∃ t : StatedLieTag, (t = .PSL ∨ t = .PSU) ∧ LieModel ↥(S3.imgBar x K) t 3 p f := by
     rcases hmod with hm | hm
-    · exact ⟨.PSL, Or.inl rfl, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eK hm⟩
-    · exact ⟨.PSU, Or.inr rfl, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eK hm⟩
+    · exact ⟨.PSL, Or.inl rfl, LieModel.of_mulEquiv eK hm⟩
+    · exact ⟨.PSU, Or.inr rfl, LieModel.of_mulEquiv eK hm⟩
   obtain ⟨t, ht, hmK⟩ := hmodK
   have hKc : ∀ k : ↥(S3.imgBar x K), (∀ k' : ↥(S3.imgBar x K), k' * k = k * k') → k = 1 :=
     centerless_of_model ht hmK hKnab
@@ -145,7 +140,7 @@ theorem x_mem_sylow {x : G} (hx2 : x * x = 1) {T : Subgroup G}
     rw [this]
     exact Subgroup.zpow_mem_zpowers _ _
   have hle : Subgroup.zpowers xC ≤ (S : Subgroup ↥(centralizer ({x} : Set G))) :=
-    IsPGroup.le_sylow_of_normal (isPGroup_zpowers_of_involution hxx) S
+    IsPGroup.le_sylow_of_normal (isPGroup_zpowers_of_mul_self hxx) S
   have hmem : xC ∈ (S : Subgroup ↥(centralizer ({x} : Set G))) := hle (Subgroup.mem_zpowers xC)
   rw [hS] at hmem
   exact hmem

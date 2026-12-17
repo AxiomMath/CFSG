@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Rest.U52Inputs
 import Certificates.Kernel.U52.GlueX
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic
 
 set_option maxRecDepth 400000
 
@@ -54,7 +55,7 @@ private theorem relOK : burnsideF48t_u52RelOK () = true := by
 
 private theorem candOK : burnsideF48t_u52CandOK () = true := by
   unfold burnsideF48t_u52CandOK
-  simp (disch := u52d) only [ev_eq, pidE, pcE, peqE, allBelowN_eq_allN]
+  simp (disch := u52d) only [ev_eq, pidE, pcE, peqE, KernelSpor.ON5K.allBelowN_eq]
   decide +kernel
 
 private theorem s0_eq : burnsideF48t_u52S0Arr () = (burnsideF48t_u52SW.map fun w =>
@@ -63,7 +64,7 @@ private theorem s0_eq : burnsideF48t_u52S0Arr () = (burnsideF48t_u52SW.map fun w
 
 private theorem fixOK : burnsideF48t_u52FixOK () = true := by
   unfold burnsideF48t_u52FixOK
-  simp only [s0_eq, allBelowN_eq_allN, l_eq 0 (by norm_num), l_eq 1 (by norm_num),
+  simp only [s0_eq, KernelSpor.ON5K.allBelowN_eq, l_eq 0 (by norm_num), l_eq 1 (by norm_num),
     l_eq 2 (by norm_num), l_eq 3 (by norm_num), getElem!_unpack, List.all_toArray,
     List.any_toArray, List.all_map, List.any_map, Function.comp_def]
   decide +kernel

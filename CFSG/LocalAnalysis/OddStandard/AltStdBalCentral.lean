@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalCaseE
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalPermCentral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -103,7 +105,7 @@ theorem card_eq_two_of_central (h : Setting G L n) (d : Cyc L Q z)
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [hq4]; norm_num), hq4]
     norm_num
   have hqz : q ^ 2 = z :=
-    eq_of_orderOf_eq_two_of_isCyclic d.cyclic (pow_mem hqQ 2) d.mem hq2 d.order
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d.cyclic (pow_mem hqQ 2) d.mem hq2 d.order
   exact false_of_central_sq h d hqz (fun c hc => hQc c hc q hqQ)
 
 theorem mem_sup_or_inv_mul_mem_sup (h : Setting G L n) (d : Cyc L Q z) {u c : G}

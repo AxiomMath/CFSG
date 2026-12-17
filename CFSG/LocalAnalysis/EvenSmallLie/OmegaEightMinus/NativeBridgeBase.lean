@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelCoordinates
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridgeBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 @[expose] public noncomputable section
 
@@ -14,8 +17,7 @@ open QuadraticMap CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.Universal.Spi
 open CFSG.ClassicalGroups.Orthogonal
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail (quadTail minusTailForm quadTail_apply
   polar_quadTail minusTailForm_apply minusTailIsometry)
-open CFSG.EvenSmallLie.OmegaEight (ind ind_and ind_xor ind_injective charP_two_of_card_eq_two
-  one_add_one_eq_zero)
+open CFSG.EvenSmallLie.OmegaEight (ind ind_and ind_xor ind_injective one_add_one_eq_zero)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointIsometry (elementaryIsometryEquiv)
 
 abbrev qM (K : Type) [Field K] : QuadraticForm K ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K)) :=
@@ -55,7 +57,7 @@ theorem quad_vecK (v : ℕ) : qM K (vecK K v) = ind K (qNat v) := by
 
 theorem polar_minusTail (a b : Fin 2 → K) :
     polar (minusTailForm K 1 1) a b = a 0 * b 1 + b 0 * a 1 := by
-  have := charP_two_of_card_eq_two hK
+  have := charP_two_of_card_two hK
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [polar, minusTailForm_apply, minusTailForm_apply, minusTailForm_apply]
   simp only [Pi.add_apply]
@@ -70,7 +72,7 @@ theorem eichler_vecK {a b : ℕ} (ha : qNat a = false) (hab : bNat a b = false) 
     eichler (qM K) (vecK K a) (vecK K b) (vecK K x) = vecK K (eichNat a b x) := by
   have hu : qM K (vecK K a) = 0 := by rw [quad_vecK hK, ha]; rfl
   have hw : polar (qM K) (vecK K a) (vecK K b) = 0 := by rw [polar_vecK hK, hab]; rfl
-  have := charP_two_of_card_eq_two hK
+  have := charP_two_of_card_two hK
   rw [eichler_apply hu hw, polar_vecK hK, polar_vecK hK, quad_vecK hK, ← ind_and,
     CharTwo.sub_eq_add, add_smul, ind_smul_vecK, ind_smul_vecK, ind_smul_vecK, eichNat,
     vecK_xor hK, vecK_xor hK, vecK_xor hK]
@@ -171,10 +173,10 @@ def eichGen (K : Type) [Field K] (i : ℕ) : orthElementaryGroup (qM K) :=
     eichler_mem_elementaryGroup _ _ _⟩
 
 theorem card_elementaryGroup_qM : Nat.card (orthElementaryGroup (qM K)) = 197406720 := by
-  have := charP_two_of_card_eq_two hK
+  have := charP_two_of_card_two hK
   have hirr : ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0 := by
     intro s
-    rcases OmegaEight.eq_zero_or_eq_one_of_card_eq_two hK s with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK s with rfl | rfl
     · simp
     · rw [one_pow, one_mul, one_add_one_eq_zero hK, zero_add]
       exact one_ne_zero

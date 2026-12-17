@@ -11,6 +11,7 @@ public import CFSG.Quasithin.H13.NQCatKG68U33
 public import CFSG.Quasithin.H13.KGFact68CSL2
 public import CFSG.Quasithin.H13.KGFact68Lie
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6LargeRee
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,14 +22,14 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Blueprint CFSG.Quasithin
 theorem cartanSingerCover_of_stated_psl_three {X : Type} [Group X] [Finite X] {f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 f) : CartanSingerCover X := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F 2 := NQCat.LieMult.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   exact CartanSingerCover.of_mulEquiv (e.trans (Setup.X7a.statedSLEquivProjectiveSL 3 F))
     Singer.L3.cartanSingerCover_l3
 
 theorem cartanSinger_of_stated_psp {X : Type} [Group X] [Finite X] {f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSp 2 2 f) : CartanSinger X := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := NQCat.LieMult.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact CartanSinger.of_mulEquiv (e.trans (QuasithinUnique.Lin2.Five.projEquiv K).symm)
     Singer.Sp4.cartanSinger_sp4
 

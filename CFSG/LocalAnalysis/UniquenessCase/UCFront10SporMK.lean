@@ -20,11 +20,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem not_two_dvd_index {T : Subgroup G} (hT : IsSylowTwoOf T ⊤) : ¬ 2 ∣ T.index := by
-  have h := hT.2.2
-  rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at h
-
 private theorem monsterOrder_eq : CFSG.Open.monsterOrder =
     2 ^ 46 * (3 ^ 20 * (5 ^ 9 * (7 ^ 6 * (11 ^ 2 * (13 ^ 3 * (17 * (19 * (23 * (29 *
       (31 * (41 * (47 * (59 * 71))))))))))))) := by
@@ -37,7 +32,7 @@ private theorem monsterOrder_eq : CFSG.Open.monsterOrder =
 theorem pCore_map_le {z : G} {T : Subgroup G} (hT : IsSylowTwoOf T ⊤)
     (hTz : T ≤ centralizer {z}) : (pCore 2 (cent z)).map (cent z).subtype ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTidx := not_two_dvd_index hT
+  have hTidx := Quasithin.H13.NQCore.index_odd_of_isSylowTwoOf_top hT
   let P : Sylow 2 G := hT.2.1.toSylow hTidx
   have hP : (P : Subgroup G) = T := IsPGroup.toSylow_coe hT.2.1 hTidx
   have h := CFSG.GroupTheory.inSubgroup_pCore_le_of_isSylow (p := 2) (T := P) (M := cent z)
@@ -101,7 +96,7 @@ theorem oddLocal_of_isTwoBCentralizer {z : G} (hz2 : orderOf z = 2) (hz : IsTwoB
   have hmul : Nat.card T * T.index = CFSG.Open.monsterOrder := by
     rw [← hG]
     exact Subgroup.card_mul_index T
-  have hTidx := not_two_dvd_index hT
+  have hTidx := Quasithin.H13.NQCore.index_odd_of_isSylowTwoOf_top hT
   have h246T : 2 ^ 46 ∣ Nat.card T := by
     have hcop : Nat.Coprime (2 ^ 46) T.index :=
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hTidx).pow_left 46

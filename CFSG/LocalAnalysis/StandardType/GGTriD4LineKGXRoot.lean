@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.KE.SigmaPerX
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -105,10 +106,10 @@ private lemma longVec_neg (a b c d : ℤ) :
 private lemma triD4LineV_image_d4A2Sigma :
     (fun α : Fin Tag.D4.rank → ℤ => triD4LineV • α) '' d4A2Sigma = d4LongA2Set := by
   have h0 : triD4LineV • (Pi.single (0 : Fin Tag.D4.rank) 1) = longVec 0 0 1 0 := by
-    rw [triD4LineV, wordProd_smul]
+    rw [triD4LineV, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel
   have h2 : triD4LineV • (Pi.single (2 : Fin Tag.D4.rank) 1) = longVec 1 1 1 1 := by
-    rw [triD4LineV, wordProd_smul]
+    rw [triD4LineV, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel
   apply Set.ext
   intro α
@@ -211,7 +212,7 @@ theorem triD4Line_toralCentralizer_z0
 private lemma sigma_omega_eq {K : Type} [Field K] (σ : K ≃+* K)
     (hσ3 : σ ^ 3 = 1) (ω : K) (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : σ ω = ω := by
   have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-    rw [← ringEquiv_pow_three_apply, hσ3]; rfl
+    rw [← iter_three, hσ3]; rfl
   have hω_quad : ω ^ 2 + ω + 1 = 0 := by
     have h0 : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
       calc (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
@@ -278,7 +279,7 @@ theorem triD4Line_trialityOuterTorus_z0
               Units.map (algebraMap K L).toMonoidHom (ω ^ 2), 1,
               Units.map (algebraMap K L).toMonoidHom (ω ^ 2)] := by
   have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-    rw [← ringEquiv_pow_three_apply, hσ3]; rfl
+    rw [← iter_three, hσ3]; rfl
   have hω3' : (ω : K) ^ 3 = 1 := by
     have := congrArg Units.val hω3
     simpa using this
@@ -360,7 +361,7 @@ theorem triD4Line_trialityOuterTorus_z0
         (d4Tuple (Units.map (algebraMap K L).toMonoidHom (ω ^ 2))
           (Units.map (algebraMap K L).toMonoidHom (ω ^ 2)) 1
           (Units.map (algebraMap K L).toMonoidHom (ω ^ 2)))
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     fin_cases i

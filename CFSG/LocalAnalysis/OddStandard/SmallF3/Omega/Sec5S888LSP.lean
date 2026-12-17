@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSO
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Main
 public import CFSG.GH74.GLS.Stage2.Final.ClassicalClosed
 public import CFSG.RankThree.OddKernel.OddLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +36,7 @@ theorem l515S_core (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h514 : Asc82Lemma5
   have hq : Sec5B517Quad (Kfam5 K₁ K₂ h) z := sec5b517_quad h514 c
   obtain ⟨hij, -, -, hi'j', -, -⟩ := l515S_idx hi hj
   obtain ⟨hd2', hd1, -⟩ := hq.mul_invol hij hα hβ hα2 hβ2
-  have hd2 : orderOf (α * β) = 2 := l515S_orderOf_eq_two hd2' hd1
+  have hd2 : orderOf (α * β) = 2 := Solomon75.sca_orderOf_two hd2' hd1
   have hIq : IsQuasisimple I := hI.isQuasisimple
   have hdvd : 6048 ∣ ctrQ I := by
     have := ctrQ_dvd_of_le hE₁I
@@ -78,13 +79,13 @@ theorem l515S_core (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h514 : Asc82Lemma5
       obtain ⟨he2, he1, -⟩ := hq.mul_invol hi'j' ha' hb' ha'2 hb'2
       have hzI : z ∈ I := hi'I (hq.z_mem i')
       have heI : a' * b' ∈ I := I.mul_mem (hi'I ha') (hj'I hb')
-      have hz2 : orderOf z = 2 := l515S_orderOf_eq_two hq.z_sq hq.z_ne
-      have he2' : orderOf (a' * b') = 2 := l515S_orderOf_eq_two he2 he1
+      have hz2 : orderOf z = 2 := Solomon75.sca_orderOf_two hq.z_sq hq.z_ne
+      have he2' : orderOf (a' * b') = 2 := Solomon75.sca_orderOf_two he2 he1
       have hone := hOne (↥I ⧸ oddCore ↥I) 3 1 Nat.prime_three (by norm_num)
         (Or.inr ⟨by norm_num, hu43⟩)
       have hconj : IsConj (⟨z, hzI⟩ : ↥I) ⟨a' * b', heI⟩ :=
         CFSG.RankThree.OddKernel.isConj_of_isConj_quotient (oddCore ↥I)
-          (CFSG.ABGLocalTools.odd_card_oddCore (H := ↥I)) hone
+          (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := ↥I)) hone
           (by rw [Subgroup.orderOf_mk]; exact hz2) (by rw [Subgroup.orderOf_mk]; exact he2')
       obtain ⟨u, hu⟩ := isConj_iff.mp hconj
       have hu' : (u : G) * z * (u : G)⁻¹ = a' * b' := by

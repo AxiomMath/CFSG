@@ -66,12 +66,6 @@ theorem WreathCfg.exists_data {H R J : Subgroup G} (hOrb : A3Orbits G) (h : Wrea
       exact hint
 
 omit [Finite G] in
-theorem conjByElt_mul_W (x y : G) (K : Subgroup G) :
-    conjByElt (x * y) K = conjByElt x (conjByElt y K) := by
-  ext z
-  simp only [mem_conjByElt, mul_inv_rev, mul_assoc]
-
-omit [Finite G] in
 theorem conjByElt_injective_W (x : G) {A B : Subgroup G} (h : conjByElt x A = conjByElt x B) :
     A = B := by
   ext z
@@ -114,7 +108,7 @@ theorem J'_le_H : J' ≤ H := le_of_mem_cComp d.comp_J'
 
 theorem orb' : ∀ x ∈ H, conjByElt x J' = J ∨ conjByElt x J' = J' := by
   intro x hx
-  rw [d.eq, ← conjByElt_mul_W]
+  rw [d.eq, ← GoldMLA.conjByElt_mul']
   rcases d.orb (x * ρ) (H.mul_mem hx d.mem_H) with h | h
   · exact Or.inl h
   · exact Or.inr (h.trans d.eq)

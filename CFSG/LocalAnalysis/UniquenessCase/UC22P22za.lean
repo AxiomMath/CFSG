@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qg
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qo
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -32,9 +36,9 @@ theorem uc22p22za_rank_le {p n : ℕ} [Fact p.Prime] {M P₀ P₁ : Subgroup G} 
     (hP₀ : Nat.card P₀ = p) (hP₁el : IsElemAbelian p P₁) (hP₁ : Nat.card P₁ = p ^ n) (hnle : ¬ P₀ ≤ P₁)
     (hcomm : ∀ z ∈ P₀, ∀ y ∈ P₁, z * y = y * z) (hr3 : CFSG.Open.pRank p M ≤ 3) : n ≤ 2 := by
   have hp : p.Prime := Fact.out
-  have hP₀el : IsElemAbelian p P₀ := UC6.isElemAbelian_of_card_prime hp hP₀
+  have hP₀el : IsElemAbelian p P₀ := PartTwo.s16h_isElemAbelian_of_card_eq_prime hp hP₀
   have hEel : IsElemAbelian p (P₀ ⊔ P₁) := CFSG.Open.IsElemAbelian.sup_of_commute hP₀el hP₁el hcomm
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := p)).1 (uc22p22e_isPGroup_of_elem hEel)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := p)).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
   have hlt : P₁ < P₀ ⊔ P₁ := lt_of_le_of_ne le_sup_right (fun h => hnle (le_sup_left.trans h.ge))
   have hcl := Subgroup.card_lt_of_lt hlt
   rw [hP₁, hk] at hcl
@@ -113,7 +117,7 @@ theorem uc22p22za_cent_pair (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 D
   have hodd : Odd (Nat.card F) := by
     rw [hFq]
     exact (hpP.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
@@ -139,10 +143,10 @@ theorem uc22p22za_cent_pair (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 D
       simpa [mul_assoc] using h1
     · intro hk
       exact ⟨P.mul_mem (P.mul_mem ha hk.1) (P.inv_mem ha), (α k).2⟩
-  obtain ⟨j, hj⟩ := uc22p22qz_exists_pow hH.sylow.isPGroup ha
+  obtain ⟨j, hj⟩ := pgroup_elt hH.sylow.isPGroup ha
   have hα1 : α ^ p ^ j = 1 := by
     refine MulEquiv.ext fun k => Subtype.ext ?_
-    rw [uc22p22qz_pow_apply hαapp, hj]
+    rw [exists_centralizing_pGroup_aux_conjAut_pow hαapp, hj]
     simp
   have htriv := fun t : F =>
     uc22p22qz_action_trivial hstd' h2 hpP hFq (by omega : 1 ≤ n) hpn hstab hα1 t

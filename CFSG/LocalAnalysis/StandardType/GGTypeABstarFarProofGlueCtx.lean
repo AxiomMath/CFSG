@@ -149,3 +149,29 @@ theorem GGFarCtx.abab_mem_centralizer (hC : GGFarCtx p Bs φ₁ φ₂ x y) {i j 
 end Ctx
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggGlue_mem_ggInduced_J {G : Type} [Group G] {p : ℕ}
+    {Bs J : Subgroup G} {n f : ℕ} {x y : G}
+    {φ₁ φ₂ : Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f) →* G}
+    (hC : GGFarCtx p Bs φ₁ φ₂ x y)
+    (hJ : (φ₁.comp (slLowerBlockHom n (GaloisField 2 f))).range = J)
+    (j : Fin n) (hj : j.val + 1 = n) :
+    hC.permAut₁ (Equiv.swap j.castSucc j.succ) ∈ ggInduced J Bs := by
+  have hn : 3 ≤ n := hC.three_le
+  let j' : Fin n := ⟨n - 2, by omega⟩
+  have hjs : j'.succ = j.castSucc := by
+    apply Fin.ext
+    change (j' : Fin n).val + 1 = j.val
+    have h1 : (j' : Fin n).val = n - 2 := rfl
+    omega
+  have hmem : φ₁ (slPerm hC.two (Equiv.swap j.castSucc j.succ)) ∈ J := by
+    rw [← hJ]
+    refine ⟨slPerm hC.two (Equiv.swap j' j), ?_⟩
+    rw [MonoidHom.comp_apply, slLowerBlockHom_slPerm_swap hC.two j' j, hjs]
+  exact ggConjAut_mem_ggInduced (H := J) hmem (hC.perm_mem_normalizer₁ _)
+
+end CFSG.StandardType

@@ -9,10 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecH
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
-theorem det_eq_one_of_mem_statedSL {F : Type} [Field F] {n : ℕ} {B : GL (Fin n) F}
-    (hB : B ∈ StatedSL n F) : (B : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hB
-
 theorem exists_coords {W : Type*} [CommGroup W] {F : Type} [Field F] {Hs : Subgroup (MulAut W)}
     {π : ↥(StatedSL 3 F) →* ↥Hs} (hπ : (FFModel.nat (StatedSL 3 F)).RealizesVia Hs ⊤ ⊥ π) :
     ∃ φ : W → (Fin 3 → F), (∀ a b, φ (a * b) = φ a + φ b) ∧ Function.Bijective φ ∧
@@ -64,7 +60,7 @@ theorem conjAct_P_mem (i : Inp32) [IsMulCommutative ↥(fsuV T I)] {F : Type} [F
     rw [← map_mul]
     rfl
   have hb1 : conjAct (fsuV T I) ⟨b, hbN⟩ = 1 :=
-    (conjAct_eq_one_iff _ _).mpr (d.B_le_centralizer_V hb)
+    (U3.GC137.conjAct_eq_one_iff_gc _ _).mpr (d.B_le_centralizer_V hb)
   rw [hsplit, hb1, one_mul]
   have hσB : conjAct (fsuV T I) ⟨b', hb'N⟩ ∈ autOn (conjSubgroup (bOf T I H) h) (fsuV T I) :=
     ⟨⟨b', hb'N⟩, Subgroup.mem_subgroupOf.mpr hb', rfl⟩

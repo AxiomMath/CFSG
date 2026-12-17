@@ -70,3 +70,15 @@ open CFSG.Sporadic.Schreier.Co3.Native
 @[expose] def co3C12Arr : Array Nat := (co3Field12 1)[0]!
 
 end CFSG.Sporadic.Schreier.Co3
+
+end
+
+namespace CFSG.KS.SporSch.KeySearch
+
+public theorem allLt_true {m : Nat} {p : Nat → Bool} (h : ∀ i < m, p i = true) :
+    CFSG.Monster.B.Co2.Native.allLt m p = true := by
+  unfold CFSG.Monster.B.Co2.Native.allLt
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  exact fun i _ => h i i.isLt
+
+end CFSG.KS.SporSch.KeySearch

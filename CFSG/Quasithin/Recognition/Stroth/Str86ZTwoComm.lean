@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth2
 public import CFSG.GroupTheory.GroupAction.CoprimeSeriesTrivial
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -169,7 +170,7 @@ theorem str86_chiefStep_central
     (Subgroup.relIndex_mul_relIndex (H := W) (K := M) (L := L) hWM hML).symm
   have h1 : M.relIndex L ≤ W.relIndex L := by
     rw [hrel]
-    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero W M))
+    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' W M))
   have hge : (2 ^ n) ^ 4 ≤ Nat.card L := by
     calc (2 ^ n) ^ 4 = (2 ^ n) ^ 2 * (2 ^ n) ^ 2 := by ring
       _ ≤ Nat.card W * M.relIndex L := Nat.mul_le_mul hWcard hMrel
@@ -225,7 +226,7 @@ theorem str86_commutator_z2_u3H_le
       ∀ x ∈ Z2 L1 L2 S, a * x * a⁻¹ * x⁻¹ ∈ W :=
     fun a ha haodd =>
       commutator_mem_of_odd_of_central_chief (q2_le_u3H L1 L2 S)
-        (omegaOneCenterOf_le (Q2 L1 L2 S)) hWZ2 hZ2 (str86_z2_normal_u3H L1 L2 S) hWN
+        (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)) hWZ2 hZ2 (str86_z2_normal_u3H L1 L2 S) hWN
         hstepW.1 hcen ha haodd
   let K : Subgroup G :=
     { carrier := {h | h ∈ u3H L1 L2 S ∧ ∀ x ∈ Z2 L1 L2 S, h * x * h⁻¹ * x⁻¹ ∈ W}

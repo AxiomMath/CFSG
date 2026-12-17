@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Comp
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Defs
 import CFSG.LocalAnalysis.WeakClosure81.Twelve
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,19 +16,7 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Quasithin C
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem w183_hasQuotShape_of_mulEquiv {K L L' : Subgroup G} (e : ↥L ≃* ↥L')
-    (hK : ∀ l : ↥L, (l : G) ∈ K ↔ (e l : G) ∈ K) {P : ∀ (X : Type) [Group X], Prop}
-    (hQ : HasQuotShape L K P) : HasQuotShape L' K P := by
-  obtain ⟨X, hX, φ, hφs, hφk, hPX⟩ := hQ
-  refine ⟨X, hX, φ.comp e.symm.toMonoidHom, hφs.comp e.symm.surjective, ?_, hPX⟩
-  intro k
-  change φ (e.symm k) = 1 ↔ (k : G) ∈ K
-  rw [hφk (e.symm k)]
-  have h := hK (e.symm k)
-  rwa [show e (e.symm k) = k from e.apply_symm_apply k] at h
-
-omit [Finite G] in
-private theorem w183_isComponentModN_map_mulEquiv {K H L : Subgroup G} (e : G ≃* G)
+public theorem w183_isComponentModN_map_mulEquiv {K H L : Subgroup G} (e : G ≃* G)
     (hK : K.map e.toMonoidHom = K) (hH : H.map e.toMonoidHom = H)
     (h : IsComponentModN K H L) :
     IsComponentModN K H (L.map e.toMonoidHom) := by
@@ -62,7 +51,7 @@ private theorem w183_isComponentModN_map_mulEquiv {K H L : Subgroup G} (e : G �
       rwa [hkl] at hkK
 
 omit [Finite G] in
-private theorem w183_isQuasisimple_image_quotient {K H L : Subgroup G}
+public theorem w183_isQuasisimple_image_quotient {K H L : Subgroup G}
     (hKn : (K.subgroupOf H).Normal) (hLH : L ≤ H)
     (hQ : HasQuotShape L (K : Set G) (fun X _ => IsQuasisimple X)) :
     IsQuasisimple ((L.subgroupOf H).map (QuotientGroup.mk' (K.subgroupOf H))) := by
@@ -104,10 +93,6 @@ private theorem w183_isQuasisimple_image_quotient {K H L : Subgroup G}
         (QuotientGroup.quotientKerEquivOfSurjective ψ hψs))
   exact CFSG.IsQuasisimple.of_mulEquiv e.symm hXq
 
-private theorem w183_open_isQuasisimple_of_native {Q : Type} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 private theorem w183_isSimpleGroup_cj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {A : Subgroup (LGL 2 V)} (h : IsSimpleGroup ↥A) (y : LGL 2 V) :
     IsSimpleGroup ↥(cj y A) := by
@@ -128,20 +113,6 @@ private theorem w183_nonab_cj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     rw [map_mul, map_mul]
     exact hconj
   exact (MulAut.conj y).injective h1
-
-private theorem w183_center_eq_bot_of_mulEquiv {X Z : Type*} [Group X] [Group Z] (e : X ≃* Z)
-    (h : Subgroup.center Z = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hz' : e z ∈ Subgroup.center Z := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro w
-    obtain ⟨x, rfl⟩ := e.surjective w
-    show e x * e z = e z * e x
-    rw [← map_mul, ← map_mul, hz x]
-  rw [h, Subgroup.mem_bot] at hz'
-  exact e.injective (by rw [hz', map_one])
 
 private theorem w183_center_sup_eq_bot {Y : Type*} [Group Y] {A B : Subgroup Y}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
@@ -234,13 +205,13 @@ theorem w183_components_commute {H K L₁ L₂ : Subgroup G} (h₁ : IsComponent
     refine ⟨le_top, ?_, ?_⟩
     · have hsub : CFSG.Open.IsSubnormal L₁ H := h₁.2.2.2.1
       exact CFSG.Open.IsSubnormal.of_mathlib (hsub.subgroupOf.quotient)
-    · exact w183_open_isQuasisimple_of_native
+    · exact LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs
         (w183_isQuasisimple_image_quotient h₁.1 h₁.2.2.1 h₁.2.2.2.2)
   have hBcomp : IsComponentOf B ⊤ := by
     refine ⟨le_top, ?_, ?_⟩
     · have hsub : CFSG.Open.IsSubnormal L₂ H := h₂.2.2.2.1
       exact CFSG.Open.IsSubnormal.of_mathlib (hsub.subgroupOf.quotient)
-    · exact w183_open_isQuasisimple_of_native
+    · exact LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs
         (w183_isQuasisimple_image_quotient h₂.1 h₂.2.2.1 h₂.2.2.2.2)
   have hAneB : A ≠ B := by
     intro hAB
@@ -520,10 +491,10 @@ theorem br1_twoComp (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
     apply Subtype.ext
     exact hcommImg a (Subgroup.mem_subgroupOf.mp ha) b (Subgroup.mem_subgroupOf.mp hb)
   have hcenterA : Subgroup.center ↥((M.img L).subgroupOf (M.img H)) = ⊥ :=
-    w183_center_eq_bot_of_mulEquiv
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (M.img_mono hLc.2.2.1)) hcenterL
   have hcenterB : Subgroup.center ↥((M.img L₂).subgroupOf (M.img H)) = ⊥ :=
-    w183_center_eq_bot_of_mulEquiv
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (M.img_mono hL₂H)) hcenterL₂
   have hZ : Subgroup.center ↥((M.img L ⊔ M.img L₂).subgroupOf (M.img H)) = ⊥ := by
     have h := w183_center_sup_eq_bot hcommSub hcenterA hcenterB

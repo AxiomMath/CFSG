@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.D1Statement
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -26,53 +29,6 @@ theorem comap_le_of_le_map (f : A →* B) (hf : Function.Injective f) {H : Subgr
     {K : Subgroup B} (h : K ≤ H.map f) : K.comap f ≤ H := by
   have := Subgroup.comap_mono (f := f) h
   rwa [Subgroup.comap_map_eq_self_of_injective hf] at this
-
-theorem mem_centralizer_map_iff (f : A →* B) (hf : Function.Injective f) (X : Subgroup A)
-    (a : A) :
-    f a ∈ Subgroup.centralizer ((X.map f : Subgroup B) : Set B) ↔
-      a ∈ Subgroup.centralizer (X : Set A) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    apply hf
-    rw [map_mul, map_mul]
-    exact h (f x) ⟨x, hx, rfl⟩
-  · rintro h _ ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, h x hx]
-
-theorem mem_normalizer_map_iff (f : A →* B) (hf : Function.Injective f) (X : Subgroup A)
-    (a : A) :
-    f a ∈ Subgroup.normalizer ((X.map f : Subgroup B) : Set B) ↔
-      a ∈ Subgroup.normalizer (X : Set A) := by
-  have h := Subgroup.comap_normalizer_eq_of_le_range (H := X.map f) (f := f)
-    (Subgroup.map_le_range f X)
-  rw [Subgroup.comap_map_eq_self_of_injective hf] at h
-  rw [← Subgroup.mem_comap, h]
-
-theorem map_inf_centralizer_eq (f : A →* B) (hf : Function.Injective f) (K X : Subgroup A) :
-    (K ⊓ Subgroup.centralizer (X : Set A)).map f =
-      K.map f ⊓ Subgroup.centralizer ((X.map f : Subgroup B) : Set B) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨a, ⟨haK, haC⟩, rfl⟩
-    exact ⟨⟨a, haK, rfl⟩, (mem_centralizer_map_iff f hf X a).2 haC⟩
-  · rintro ⟨⟨a, haK, rfl⟩, hC⟩
-    exact ⟨a, ⟨haK, (mem_centralizer_map_iff f hf X a).1 hC⟩, rfl⟩
-
-theorem le_normalizer_map_iff (f : A →* B) (hf : Function.Injective f) (H X : Subgroup A) :
-    H.map f ≤ Subgroup.normalizer ((X.map f : Subgroup B) : Set B) ↔
-      H ≤ Subgroup.normalizer (X : Set A) := by
-  rw [Subgroup.map_le_iff_le_comap]
-  exact ⟨fun h a ha => (mem_normalizer_map_iff f hf X a).1 (h ha),
-    fun h a ha => (mem_normalizer_map_iff f hf X a).2 (h ha)⟩
-
-theorem le_centralizer_map_iff (f : A →* B) (hf : Function.Injective f) (H X : Subgroup A) :
-    H.map f ≤ Subgroup.centralizer ((X.map f : Subgroup B) : Set B) ↔
-      H ≤ Subgroup.centralizer (X : Set A) := by
-  rw [Subgroup.map_le_iff_le_comap]
-  exact ⟨fun h a ha => (mem_centralizer_map_iff f hf X a).1 (h ha),
-    fun h a ha => (mem_centralizer_map_iff f hf X a).2 (h ha)⟩
 
 theorem normal_subgroupOf_map_iff (f : A →* B) (hf : Function.Injective f) {X H : Subgroup A}
     (hXH : X ≤ H) :
@@ -158,7 +114,7 @@ theorem conjClosure_map_eq (f : A →* B) (V H : Subgroup A) :
 
 theorem centerOf_map_eq (f : A →* B) (hf : Function.Injective f) (K : Subgroup A) :
     centerOf (K.map f) = (centerOf K).map f :=
-  (map_inf_centralizer_eq f hf K K).symm
+  (OddStandard.SmallF3.Omega.map_inf_centralizer_eq f hf K K).symm
 
 theorem relIndex_map_eq (f : A →* B) (hf : Function.Injective f) (K L : Subgroup A) :
     (K.map f).relIndex (L.map f) = K.relIndex L :=
@@ -299,19 +255,11 @@ theorem isChiefSeriesFrom_map_iff (f : A →* B) (hf : Function.Injective f)
       exact IsChiefSeriesFrom.noncentral ((isChiefStep_map_iff f hf H U L N).2 hstep)
         (fun hc => hcen ((isCentralStep_map_iff f hf H L N).1 hc)) ih
 
-theorem isSylowTwoOf_map_iff (f : A →* B) (hf : Function.Injective f) (S H : Subgroup A) :
-    IsSylowTwoOf (S.map f) (H.map f) ↔ IsSylowTwoOf S H := by
-  unfold IsSylowTwoOf
-  rw [Subgroup.map_le_map_iff_of_injective hf, isPGroup_map_iff f hf]
-  have h : ((S.map f).subgroupOf (H.map f)).index = (S.subgroupOf H).index :=
-    relIndex_map_eq f hf S H
-  rw [h]
-
 theorem exists_isSylowTwoOf_of_map (f : A →* B) (hf : Function.Injective f) (H : Subgroup A)
     {S' : Subgroup B} (h : IsSylowTwoOf S' (H.map f)) :
     ∃ S : Subgroup A, S.map f = S' ∧ IsSylowTwoOf S H := by
   obtain ⟨S, rfl⟩ := exists_map_eq_of_le_map f h.1
-  exact ⟨S, rfl, (isSylowTwoOf_map_iff f hf S H).1 h⟩
+  exact ⟨S, rfl, (A38c5.isSylowTwoOf_map_iff f hf S H).1 h⟩
 
 theorem isMaxSubgroupIn_map_iff (f : A →* B) (hf : Function.Injective f) (H N : Subgroup A) :
     IsMaxSubgroupIn (H.map f) (N.map f) ↔ IsMaxSubgroupIn H N := by
@@ -362,22 +310,13 @@ theorem isMinParabolicOf_map_iff (f : A →* B) (hf : Function.Injective f) (H P
     obtain ⟨T, rfl, hT⟩ := exists_isSylowTwoOf_of_map f hf H hT'
     exact ⟨T, hT, (mem_uFamHat_map_iff f hf H P T).1 hP⟩
   · rintro ⟨T, hT, hP⟩
-    exact ⟨T.map f, (isSylowTwoOf_map_iff f hf T H).2 hT, (mem_uFamHat_map_iff f hf H P T).2 hP⟩
+    exact ⟨T.map f, (A38c5.isSylowTwoOf_map_iff f hf T H).2 hT, (mem_uFamHat_map_iff f hf H P T).2 hP⟩
 
 theorem charTwo_map_iff (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
     CharTwo (H.map f) ↔ CharTwo H := by
   unfold CharTwo
-  rw [pCoreOf_map_eq f hf, ← map_inf_centralizer_eq f hf,
+  rw [pCoreOf_map_eq f hf, ← OddStandard.SmallF3.Omega.map_inf_centralizer_eq f hf,
     Subgroup.map_le_map_iff_of_injective hf]
-
-theorem isSolvable_map_iff (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
-    Group.IsSolvable ↥(H.map f) ↔ Group.IsSolvable ↥H := by
-  let e : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-  constructor
-  · intro h
-    exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  · intro h
-    exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
 
 end General
 

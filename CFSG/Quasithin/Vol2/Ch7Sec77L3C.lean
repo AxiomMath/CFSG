@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Quasithin.EmptyFaithful.S146D1
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Vol2.Ch7Sec77Cases1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,42 +19,6 @@ open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H.S77
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_pow_two_pow {z : G} (hz : Odd (orderOf z)) {k : ℕ} (hk : z ^ 2 ^ k = 1) :
-    z = 1 := by
-  have h1 : orderOf z ∣ Nat.gcd (2 ^ k) (orderOf z) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk) dvd_rfl
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hz)),
-    Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
-
-omit [Finite G] in
-theorem relIndex_centralizer_eq_ncard (X : Subgroup G) (θ : G) :
-    (Subgroup.centralizer ({θ} : Set G)).relIndex X =
-      {g : G | ∃ x ∈ X, x * θ * x⁻¹ = g}.ncard := by
-  classical
-  let _ : MulAction ↥X G := MulAction.compHom G ((MulAut.conj).comp X.subtype)
-  have hsmul : ∀ (x : ↥X) (g : G), x • g = (x : G) * g * (x : G)⁻¹ := fun x g => rfl
-  have hstab : MulAction.stabilizer ↥X θ =
-      (Subgroup.centralizer ({θ} : Set G)).subgroupOf X := by
-    ext x
-    rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      calc (x : G) * θ = (x : G) * θ * (x : G)⁻¹ * x := by group
-        _ = θ * x := by rw [h]
-    · intro h
-      rw [h, mul_inv_cancel_right]
-  have horb : MulAction.orbit ↥X θ = {g : G | ∃ x ∈ X, x * θ * x⁻¹ = g} := by
-    ext g
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, x.2, (hsmul x θ).symm⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, hsmul _ θ⟩
-  rw [Subgroup.relIndex, ← hstab, MulAction.index_stabilizer, horb]
 
 theorem relIndex_le_of_forall_conj {X Y : Subgroup G} {θ : G}
     (h : ∀ x ∈ X, ∃ y ∈ Y, x * θ * x⁻¹ = y * θ * y⁻¹) :
@@ -88,7 +55,7 @@ theorem exists_conj_eq_of_comm_mem {N : Subgroup G} {θ g : G} (hN2 : IsPGroup 2
     obtain ⟨k, hk⟩ := hN2 ⟨_, h2⟩
     have hk' : (z * g * θ * (z * g)⁻¹ * θ⁻¹) ^ 2 ^ k = 1 := by
       simpa using congrArg Subtype.val hk
-    refine eq_one_of_odd_of_pow_two_pow ?_ hk'
+    refine KG4413.eq_one_of_odd_of_pow_two_pow ?_ hk'
     have hmem : z * g * θ * (z * g)⁻¹ * θ⁻¹ ∈ Subgroup.zpowers θ :=
       Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ (Subgroup.mem_zpowers θ))
     exact Odd.of_dvd_nat hθo (orderOf_dvd_of_mem_zpowers hmem)
@@ -98,27 +65,6 @@ theorem exists_conj_eq_of_comm_mem {N : Subgroup G} {θ g : G} (hN2 : IsPGroup 2
       _ = θ := by rw [h4, one_mul]
   calc g * θ * g⁻¹ = z⁻¹ * (z * g * θ * (z * g)⁻¹) * z := by group
     _ = z⁻¹ * θ * z⁻¹⁻¹ := by rw [e5, inv_inv]
-
-theorem card_mul_card_le_of_inf_eq_bot {A B C : Subgroup G} (hA : A ≤ C) (hB : B ≤ C)
-    (hAB : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card C := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => ⟨(p.1 : G) * p.2, C.mul_mem (hA p.1.2) (hB p.2.2)⟩) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ h
-  have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-  have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B := by
-    refine ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-    have e : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-        _ = b' * (b : G)⁻¹ := by group
-    rw [e]
-    exact B.mul_mem b'.2 (B.inv_mem b.2)
-  rw [hAB, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  have ha : a' = a := Subtype.ext h2
-  subst ha
-  have hb : b = b' := Subtype.ext (mul_left_cancel h1)
-  rw [hb]
 
 omit [Finite G] in
 theorem card_eq_of_surjective_ker {U Z : Subgroup G} {X : Type*} [Group X] (hZU : Z ≤ U)
@@ -147,10 +93,6 @@ theorem card_eq_two_of_card_statedSL {F : Type} [Field F] [Finite F]
   have : 27 * (8 * 26) ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
     Nat.mul_le_mul h27 (Nat.mul_le_mul h8 h26)
   omega
-
-theorem card_statedSL_three_two :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
 
 theorem eq_one_of_pow_two_pow_of_commute {t g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)}
     {k : ℕ} (ht : t ^ 2 ^ k = 1) (hg : g ^ 3 = 1) (hg1 : g ≠ 1) (hc : t * g = g * t) : t = 1 := by
@@ -184,14 +126,6 @@ theorem c134Q_le_pCoreOf {K X : Subgroup G} (hKX : K ≤ X) : c134Q X K ≤ pCor
   have e : a * k * a⁻¹ * k⁻¹ = a * (k * a⁻¹ * k⁻¹) := by group
   rw [e]
   exact (pCoreOf 2 X).mul_mem ha h1
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [← CFSG.Quasithin.A1b.conjSub_eq_iff_mem_normalizer] at hA hB ⊢
-  unfold CFSG.Quasithin.A1b.conjSub at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
 
 theorem relIndex_le_of_c134Two {K R : Subgroup G} {θ : G} (hθK : θ ∈ K) (hθ3 : θ ^ 3 = 1)
     (hθO : θ ∉ pCoreOf 2 K) (hθR : θ ∈ Subgroup.normalizer (R : Set G)) (hR2 : IsPGroup 2 R)
@@ -254,9 +188,9 @@ theorem relIndex_le_of_c134Two {K R : Subgroup G} {θ : G} (hθK : θ ∈ K) (h�
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer hRN)
     exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2
-      (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hKn)
+      (A3.subnormal_of_normal le_sup_left hKn)
   have hKQK : ∀ k ∈ K, k ∈ Subgroup.normalizer (QK : Set G) := fun k hk =>
-    mem_normalizer_commutator (le_normalizer_pCoreOf 2 (K ⊔ R) ((le_sup_left : K ≤ K ⊔ R) hk))
+    mem_normalizer_commutator_of_mem (le_normalizer_pCoreOf 2 (K ⊔ R) ((le_sup_left : K ≤ K ⊔ R) hk))
       (Subgroup.le_normalizer hk)
   have h3 : C.relIndex (pCoreOf 2 K) ≤ C.relIndex QK := by
     refine relIndex_le_of_forall_conj fun x hx => exists_conj_eq_of_comm_mem
@@ -293,7 +227,7 @@ theorem relIndex_le_of_c134Two {K R : Subgroup G} {θ : G} (hθK : θ ∈ K) (h�
       have h6 : (⟨θ, hθK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
         rw [← hα.2]
         exact h5
-      exact coe_mem_pCoreOf h6
+      exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h6
     obtain ⟨σ⟩ : Nonempty (F ≃+* ZMod 2) := by
       let _ : Fintype F := Fintype.ofFinite F
       exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hF2]; simp)⟩

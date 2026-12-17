@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ZStar
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CGT.Timmesfeld75.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,28 +16,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.ComponentClassification.AschbacherKnownGrou
 open CFSG.Assembly (pCoreOf)
 
 section PCore
-
-theorem map_pCore_le {X Y : Type*} [Group X] [Group Y] (p : ℕ) (f : X →* Y)
-    (hf : Function.Surjective f) :
-    (CFSG.Assembly.pCore p X).map f ≤ CFSG.Assembly.pCore p Y := by
-  rw [CFSG.pCore_eq_iSup p X, CFSG.pCore_eq_iSup p Y]
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun N => ?_
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun hN => ?_
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun hp => ?_
-  exact le_iSup_of_le (N.map f) (le_iSup_of_le (hN.map f hf) (le_iSup_of_le (hp.map f) le_rfl))
-
-theorem map_pCore_mulEquiv {X Y : Type*} [Group X] [Group Y] (p : ℕ) (e : X ≃* Y) :
-    (CFSG.Assembly.pCore p X).map e.toMonoidHom = CFSG.Assembly.pCore p Y := by
-  refine le_antisymm (map_pCore_le p e.toMonoidHom e.surjective) ?_
-  have h := Subgroup.map_mono (f := e.toMonoidHom)
-    (map_pCore_le p e.symm.toMonoidHom e.symm.surjective (X := Y) (Y := X))
-  rw [Subgroup.map_map] at h
-  have hid : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Y := by
-    ext x; simp
-  rwa [hid, Subgroup.map_id] at h
 
 def conjOnK {G : Type*} [Group G] (K : Subgroup G) (g : G)
     (hg : g ∈ Subgroup.normalizer (K : Set G)) : K ≃* K where
@@ -52,7 +31,7 @@ def conjOnK {G : Type*} [Group G] (K : Subgroup G) (g : G)
 theorem conjSubgroup_pCoreOf {G : Type*} [Group G] (K : Subgroup G) {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     conjSubgroup g (pCoreOf 2 K) = pCoreOf 2 K := by
-  have h1 := map_pCore_mulEquiv 2 (conjOnK K g hg)
+  have h1 := pCore_map_iso 2 (conjOnK K g hg)
   unfold conjSubgroup pCoreOf
   rw [Subgroup.map_map]
   have hcomp : ((MulAut.conj g).toMonoidHom).comp K.subtype =
@@ -115,18 +94,6 @@ end ZStar
 
 section Dihedral
 
-theorem hasDihedralSylowTwo_transfer {X Y : Type*} [Group X] [Group Y] [Finite X] (e : X ≃* Y)
-    (h : HasDihedralSylowTwo X) : HasDihedralSylowTwo Y := by
-  obtain ⟨S, n, hn, ⟨eS⟩⟩ := h
-  refine ⟨S.mapSurjective (f := e.toMonoidHom) e.surjective, n, hn, ⟨?_⟩⟩
-  exact ((S : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eS
-
-theorem hasSemidihedralSylowTwo_transfer {X Y : Type*} [Group X] [Group Y] [Finite X] (e : X ≃* Y)
-    (h : HasSemidihedralSylowTwo X) : HasSemidihedralSylowTwo Y := by
-  obtain ⟨S, n, hn, ⟨eS⟩⟩ := h
-  refine ⟨S.mapSurjective (f := e.toMonoidHom) e.surjective, n, hn, ⟨?_⟩⟩
-  exact ((S : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eS
-
 end Dihedral
 
 section Tight
@@ -151,7 +118,7 @@ theorem isTI_of_tight {K Rg : Subgroup G} (htight : TightlyEmbedded K) (hRK : Rg
     have hg' : g⁻¹ ∉ Subgroup.normalizer (K : Set G) := fun h =>
       hg ((Subgroup.normalizer (K : Set G)).inv_mem_iff.mp h)
     have hT : IsPGroup 2 (Rg ⊓ conjSubgroup g Rg : Subgroup G) := h2.to_le inf_le_left
-    refine two_subgroup_of_odd_eq_bot (Rg ⊓ conjSubgroup g Rg) (K ⊓ rightConjugate K g⁻¹) hT
+    refine two_in_odd_eq_bot (Rg ⊓ conjSubgroup g Rg) (K ⊓ rightConjugate K g⁻¹) hT
       (htight.2 g⁻¹ hg') (le_inf (inf_le_left.trans hRK) ?_)
     rw [← conjSubgroup_eq_rightConjugate]
     exact inf_le_right.trans (Subgroup.map_mono hRK)

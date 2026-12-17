@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S111SIMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +47,7 @@ theorem eq_one_of_mem_centralizer_fstar {v : S.Mbar} (hv2 : v * v = 1)
   have hΩn := normal_invCentre (GeneralizedFitting.normal S.Mbar)
   have hsub : IsSubnormal ((invCentre (GeneralizedFitting.subgroup S.Mbar)).map S.Mbar.subtype)
       S.Mbar := by
-    refine CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf (map_subtype_le _) ?_
+    refine Quasithin.A3.subnormal_of_normal (map_subtype_le _) ?_
     have e : ((invCentre (GeneralizedFitting.subgroup S.Mbar)).map S.Mbar.subtype).subgroupOf
         S.Mbar = invCentre (GeneralizedFitting.subgroup S.Mbar) :=
       comap_map_eq_self_of_injective S.Mbar.subtype_injective _
@@ -135,7 +136,7 @@ theorem not_centralizes_layer_aux {H : Type*} [Group H] [Finite H] {O E F : Subg
         rw [Nat.card_zpowers, hyo, h1]
       have hcases : ∀ x : H, x * y * x⁻¹ = y ∨ x * y * x⁻¹ = y⁻¹ := by
         intro x
-        rcases eq_one_or_eq_or_eq_inv_of_orderOf_eq_three hyo
+        rcases eq_of_mem_zpowers_three hyo
           (hNy ▸ hON.conj_mem y hyN x) with h | h | h
         · exfalso
           apply hy1'
@@ -164,7 +165,7 @@ theorem not_centralizes_layer (h3 : Nat.card (timmesfeldOddCore S.Mbar) ∣ 3)
     (hF : timmesfeldFStar S.Mbar = timmesfeldOddCore S.Mbar ⊔ timmesfeldLayer S.Mbar)
     {t : S.Mbar} (ht2 : t * t = 1) (ht1 : t ≠ 1) (hni : ∃ s ∈ wclSet t, s ≠ t) :
     ¬ ∀ e ∈ timmesfeldLayer S.Mbar, e * t = t * e :=
-  not_centralizes_layer_aux (S5.timmesfeldOddCore_normal S.Mbar) (Layer.normal S.Mbar) h3 hF
+  not_centralizes_layer_aux (GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar) (Layer.normal S.Mbar) h3 hF
     (fun _ hv2 hv => eq_one_of_mem_centralizer_fstar hv2 hv) ht2 ht1 hni
 
 @[expose] def ShultF6ResidualE : Prop :=

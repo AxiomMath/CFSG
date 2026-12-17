@@ -12,14 +12,6 @@ universe u
 
 variable {K : Type u} [Field K] {d : ℕ}
 
-theorem exists_nonzero_value (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0) :
-    ∃ v, Q v ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hQ
-  ext v
-  exact h v
-
 instance linearPairsNormal (Q : QuadraticForm K (Fin d → K)) :
     (linearSimilarityPairs Q).Normal := by
   change (fieldProjection Q).ker.Normal

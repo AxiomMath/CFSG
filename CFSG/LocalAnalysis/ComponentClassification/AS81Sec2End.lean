@@ -19,22 +19,6 @@ namespace Sec2
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_map_subtype {K : Subgroup G} {P : Subgroup K} (hP : P.Normal) :
-    K ≤ normalizer ((P.map K.subtype : Subgroup G) : Set G) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨⟨c, hc⟩ * w * ⟨c, hc⟩⁻¹, hP.conj_mem w hw _, rfl⟩
-  · rintro ⟨w, hw, hwx⟩
-    refine ⟨⟨c, hc⟩⁻¹ * w * ⟨c, hc⟩, ?_, ?_⟩
-    · have := hP.conj_mem w hw ⟨c, hc⟩⁻¹
-      rwa [inv_inv] at this
-    · change c⁻¹ * (w : G) * c = x
-      rw [show (w : G) = c * x * c⁻¹ from hwx]
-      group
-
 variable [Finite G] [IsSimpleGroup G]
 
 theorem Mbar_map_eq_of_dvd (S : LargeExtraspecial.Setting G) (hn : 3 ≤ S.width) {V' : Type*}

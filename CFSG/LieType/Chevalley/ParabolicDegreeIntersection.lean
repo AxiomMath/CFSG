@@ -59,27 +59,6 @@ theorem rootLevi_preserves
     rw [Units.val_mul, mul_apply_eq_comp]
     exact hg (hh hx)
 
-theorem eq_one_of_mem_parabolicRadical_of_preserves
-    {J : Set (Fin τ.rank)} {g : ModGL τ K}
-    (hgQ : g ∈ parabolicRadical τ K J)
-    (hgV : ∀ (d : ℤ) (x : RootModule τ K), x ∈ parabolicGraded τ K J d →
-      (g : Module.End K (RootModule τ K)) x ∈ parabolicGraded τ K J d) : g = 1 := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  set d := parabolicDegree τ J (labelWt τ b)
-  have hbV : (Finsupp.single b 1 : RootModule τ K) ∈ parabolicGraded τ K J d := by
-    rw [parabolicGraded_eq_supported]
-    exact Finsupp.single_mem_supported K 1 rfl
-  have hbF : (Finsupp.single b 1 : RootModule τ K) ∈ parabolicFiltration τ K J d := by
-    rw [parabolicFiltration_eq_supported]
-    exact Finsupp.single_mem_supported K 1 (show d ≤ d from le_rfl)
-  have h1 := hgV d _ hbV
-  have h2 := (parabolicRadical_unipotent hgQ d hbF).2
-  have h3 : (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) - Finsupp.single b 1 ∈
-      parabolicGraded τ K J d ⊓ parabolicFiltration τ K J (d + 1) :=
-    Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
-  rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
-  rw [h3, Units.val_one, one_apply_eq_self]
-
 theorem large_Ree_parabolic_degree_intersection
     (τ : Tag) (K : Type) [Field K]
     (J : Set (Fin τ.rank)) :

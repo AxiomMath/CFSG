@@ -59,7 +59,7 @@ theorem matAct_intertwine {Ψ X X₀ : IntMat} (hΨ : Compat k Ψ) (hX : Compat 
 
 theorem val_intCast_mod_two_of_one_le {e : ℕ} (he : 1 ≤ e) (X : ℤ) :
     (((X : ZMod (2 ^ e)).val % 2 : ℕ) : ℤ) = X % 2 := by
-  rw [Int.natCast_mod, ZMod.val_intCast]
+  rw [Int.natCast_emod, ZMod.val_intCast]
   push_cast
   exact Int.emod_emod_of_dvd X (dvd_pow_self 2 (by omega))
 

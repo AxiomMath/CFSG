@@ -427,26 +427,19 @@ section FieldTwo
 
 open MatrixExtension
 
-theorem bar_eq_sq (h : UnitaryFieldData 2 1 K) (c : K) : h.bar c = c ^ 2 := by
-  rw [h.bar_apply, pow_one]
-
-theorem card_eq_four (h : UnitaryFieldData 2 1 K) : Nat.card K = 4 := by
-  rw [h.card]
-  norm_num
-
 theorem map_bar_transpose (h : UnitaryFieldData 2 1 K) (A : Matrix (Fin r) (Fin r) K) :
     (A.map h.bar)ᵀ = hconj A := by
   ext i j
-  rw [transpose_apply, map_apply, bar_eq_sq, hconj_apply]
+  rw [transpose_apply, map_apply, UnitaryFourCover.bar_apply_two, hconj_apply]
 
 theorem vecMulVec_bar (h : UnitaryFieldData 2 1 K) (x y : Fin r → K) :
     (vecMulVec x fun j => h.bar (y j)) = vecMulVec x fun j => y j ^ 2 := by
   ext i j
-  rw [vecMulVec_apply, vecMulVec_apply, bar_eq_sq]
+  rw [vecMulVec_apply, vecMulVec_apply, UnitaryFourCover.bar_apply_two]
 
 theorem dval_eq_det (h : UnitaryFieldData 2 1 K) (A : Matrix (Fin r) (Fin r) K) :
     dval h A = A.det := by
-  rw [dval, bar_eq_sq]
+  rw [dval, UnitaryFourCover.bar_apply_two]
   rcases eq_or_ne A.det 0 with h0 | h0
   · rw [h0]
     simp

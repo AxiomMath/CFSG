@@ -10,6 +10,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -50,19 +51,6 @@ theorem bar_zero : bar 0 = 0 := by decide
 
 theorem bar_one : bar 1 = 1 := by decide
 
-theorem irreducible_omega_poly :
-    Irreducible (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2)) := by
-  apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot
-  · have : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2)).natDegree = 2 := by
-      compute_degree!
-    rw [this]
-    decide
-  · intro x hx
-    rw [Polynomial.IsRoot.def, Polynomial.eval_add, Polynomial.eval_add, Polynomial.eval_pow,
-      Polynomial.eval_X, Polynomial.eval_one] at hx
-    revert x
-    decide
-
 theorem eval₂_omega_poly :
     Polynomial.eval₂ (algebraMap (ZMod 2) K) ω
       (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2)) = 0 := by
@@ -97,7 +85,7 @@ theorem t0_coe (c : ZMod 2) : t0 (algebraMap (ZMod 2) K c) = c := by revert c; d
 noncomputable def adjoinRootEquiv :
     AdjoinRoot (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2)) ≃+* K :=
   haveI : Fact (Irreducible (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2))) :=
-    ⟨irreducible_omega_poly⟩
+    ⟨irreducible_quad⟩
   RingEquiv.ofBijective (AdjoinRoot.lift (algebraMap (ZMod 2) K) ω eval₂_omega_poly)
     ⟨RingHom.injective _, fun a => ⟨AdjoinRoot.of _ (t0 a) + AdjoinRoot.of _ (t1 a) *
       AdjoinRoot.root _, by
@@ -330,3 +318,28 @@ abbrev UVertex : Type :=
   finrank K x.1
 
 end CFSG.LieType.Chevalley.C2E6Overlap
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem bar_eq_zero_iff {a : K} : bar a = 0 ↔ a = 0 := by
+  revert a
+  decide
+
+end CFSG.LieType.Chevalley.C2E6Overlap
+
+namespace CFSG.Monster.B.E6.StdF4
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
+
+end CFSG.Monster.B.E6.StdF4
+
+namespace CFSG.Monster.Existence.StdOdd.Cert
+open CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem omega_cube : ω ^ 3 = 1 := by decide
+
+end CFSG.Monster.Existence.StdOdd.Cert

@@ -7,6 +7,7 @@ import all CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKyNormal
 import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -174,7 +175,7 @@ theorem not_isPSolvable_of_ker_le (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.
     have h3 : 3 ∣ 1 := by rwa [h1] at h3dvd
     norm_num at h3
   have hsimple : IsSimpleGroup (↥t.Ky ⧸ T) :=
-    CFSG.HallHigman.isSimpleGroup_quotient_of_maximal hT_ne_top hmax
+    isSimpleGroup_quotient_of_maximal hT_ne_top hmax
   have hPerfKy : Group.IsPerfect ↥t.Ky :=
     Subgroup.isPerfect_iff.mpr t.commutator_Ky
   have hPerfKyT : Group.IsPerfect (↥t.Ky ⧸ T) :=

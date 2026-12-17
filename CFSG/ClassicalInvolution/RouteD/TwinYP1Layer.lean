@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticShapes
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -101,7 +102,7 @@ theorem not_isolated_of_fund (hΩ : InClass p f Ω) (hP1 : LocalOddCentral Ω {z
     ∃ L' ∈ centralizingMembers Ω {z}, L' ≠ L ∧ ¬ Commutes L L' := by
   obtain ⟨S', hS', hne, hnc⟩ := rf.nc R hR
   obtain ⟨L', hL', hL'S⟩ := mem_locFamily_iff.mp (d.mem_fam S' hS')
-  refine ⟨L', hL', ?_, fun hc => hnc (commutes_symm ?_)⟩
+  refine ⟨L', hL', ?_, fun hc => hnc (Commutes.symm ?_)⟩
   · rintro rfl
     exact hne (eq_of_map_eq_of_central d.ψ d.ker_le (rf.perf S' hS') (rf.perf R hR)
       (hL'S.symm.trans h))
@@ -120,7 +121,7 @@ theorem not_fund_of_isolated (hΩ : InClass p f Ω) (hP1 : LocalOddCentral Ω {z
     rintro rfl
     exact hne (eq_of_map_eq_of_central d.ψ d.ker_le (rf.perf S' hS') (rf.perf R hR)
       (hL'S.symm.trans h))
-  exact hnc (commutes_symm ((commutes_iff_fund hΩ hP1 rf d hL hL' hR h hL'S).mp
+  exact hnc (Commutes.symm ((commutes_iff_fund hΩ hP1 rf d hL hL' hR h hL'S).mp
     (hiso L' hL' hLL')))
 
 theorem big_of_ne (hΩ : InClass p f Ω) (hex : ExactMembers Ω) (hP1 : LocalOddCentral Ω {z})

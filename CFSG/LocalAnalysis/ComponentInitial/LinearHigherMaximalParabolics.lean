@@ -108,7 +108,7 @@ theorem eq_projStabilizer_of_isCoatom {M : Subgroup (projectiveSL n K)} (hM : Is
   have hMA : M = A.map (proj n K) := (map_comap_eq_self_of_surjective (proj_surjective n K) M).symm
   obtain ⟨hAI, -⟩ := borel_overgroups A hBA
   obtain ⟨d, hdmem⟩ : (borelOvergroupCuts A).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     apply hM.1
     rw [hMA, hAI, h, flagStabilizer_empty, map_top_of_surjective _ (proj_surjective n K)]

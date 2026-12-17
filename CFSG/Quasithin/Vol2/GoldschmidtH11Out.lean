@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtH11OutAux
 public import CFSG.Quasithin.Vol2.GoldschmidtH11Hilb
 public import CFSG.Quasithin.Vol2.GoldschmidtH11Schur
 public import CFSG.Quasithin.Vol2.GoldschmidtH11TauL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,14 +13,6 @@ open scoped Matrix MatrixGroups
 namespace CFSG.Quasithin.H11
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {a : ℕ} {h : Nat.card F = 2 ^ (2 * a)}
-
-omit [Finite F] [CharP F 2] in
-theorem sl_map_map (ψ χ : F ≃+* F) (γ : SL(2, F)) :
-    Matrix.SpecialLinearGroup.map ψ.toRingHom (Matrix.SpecialLinearGroup.map χ.toRingHom γ) =
-      Matrix.SpecialLinearGroup.map (ψ * χ).toRingHom γ := by
-  apply Subtype.ext
-  ext i j
-  simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem outer_involution (ha : 0 < a) (h : Nat.card F = 2 ^ (2 * a)) (t : MulAut (HV F a))
     (ht2 : t * t = 1) (htn : t ∈ Subgroup.normalizer (Lh a h : Set (MulAut (HV F a))))

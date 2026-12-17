@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Model
+import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aKernel
 
 public section
 
@@ -45,7 +46,7 @@ theorem card_JB_quotient :
     Nat.card (h.JB ⧸ pPrimeCore 2 h.JB) = Nat.card (h.J ⧸ pPrimeCore 2 h.J) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hB2 : IsPGroup 2 h.B := (Six.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (isPGroup_S_aux h).to_le (h.B_le.trans inf_le_left)
   have hsup := (GSLit.fixedLayer_sup_pPrimeCore h.sec8_quasisimple_Jbar hBJ hB2).1
   have hJBJ : h.JB ≤ h.J := (GSLit.fixedLayer_le_inf h.J h.B).trans inf_le_left
   obtain ⟨-, e1, -⟩ := restriction_quotient_mulEquiv hJBJ hsup
@@ -53,7 +54,7 @@ theorem card_JB_quotient :
 
 theorem sec8_B_le_kernel_J : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
 
-theorem sec8_isPGroup_B : IsPGroup 2 h.B := (Six.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+theorem sec8_isPGroup_B : IsPGroup 2 h.B := (isPGroup_S_aux h).to_le (h.B_le.trans inf_le_left)
 
 theorem sec8_D_le_centralizer_B : h.D ≤ centralizer (h.B : Set X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -66,7 +67,7 @@ theorem sec8_D_le_centralizer_B : h.D ≤ centralizer (h.B : Set X) := by
   have h1 : d⁻¹ * b⁻¹ * d * b ∈ (pPrimeCore 2 h.J).map h.J.subtype := hbc d hd.2
   have h2 : d⁻¹ * b⁻¹ * d * b ∈ h.S :=
     mul_mem (mul_mem (mul_mem (inv_mem hd.1) (inv_mem hbS)) hd.1) hbS
-  have hS2 : IsPGroup 2 h.S := Six.isPGroup_S h
+  have hS2 : IsPGroup 2 h.S := isPGroup_S_aux h
   have hO : Odd (Nat.card ((pPrimeCore 2 h.J).map h.J.subtype)) := by
     rw [card_map_of_injective h.J.subtype_injective]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
@@ -88,7 +89,7 @@ theorem D_le_JB : h.D ≤ h.JB := by
     h.sec8_isPGroup_B]
   intro d hd
   refine subset_closure ⟨⟨hd.2, h.sec8_D_le_centralizer_B hd⟩, ?_⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 ((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 ((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D)
     ⟨d, hd⟩
   exact ⟨k, (Subgroup.orderOf_coe (⟨d, hd⟩ : h.D)).trans hk⟩
 
@@ -134,7 +135,7 @@ theorem sec8_D_le_Q : h.D ≤ h.Q :=
 theorem exists_z (hq : h.IsQ3) :
     ∃ z ∈ h.D, z * z = 1 ∧ z ≠ 1 ∧ ∀ d ∈ h.D, z * d = d * z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hD2 : IsPGroup 2 h.D := (Six.isPGroup_S h).to_le inf_le_left
+  have hD2 : IsPGroup 2 h.D := (isPGroup_S_aux h).to_le inf_le_left
   have hnt : Nontrivial h.D := by
     rw [← Finite.one_lt_card_iff_nontrivial]
     have := Nat.le_of_dvd Nat.card_pos (h.eight_dvd_card_D hq)
@@ -169,7 +170,7 @@ theorem JB_le_M3 : h.JB ≤ h.M3 := H.fixedLayer_le_K.trans le_sup_left
 
 theorem rho_mem_inn_of_mem_K {m : ↥h.M3} (hm : (m : X) ∈ h.K) :
     H.rho m ∈ Cat8.Inn (h.K ⧸ pPrimeCore 2 h.K) := by
-  have : m = ⟨(m : X), mem_sup_left hm⟩ := rfl
+  have : m = ⟨(m : X), Subgroup.mem_sup_left hm⟩ := rfl
   rw [this, H.rho_of_mem_K hm]
   exact ⟨_, rfl⟩
 
@@ -219,7 +220,7 @@ theorem map_D_eq (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentrali
       (h.Q.subgroupOf h.M3).map H.rho ⊓ Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) H.rhoA := by
   have hker := H.not_two_dvd_card_ker_modelHom hCF1 hCF2
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.M3) :=
-    ((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   have hle : (h.D.subgroupOf h.M3).map H.rho ≤
       (h.Q.subgroupOf h.M3).map H.rho ⊓ Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) H.rhoA := by
     refine le_inf (map_mono fun m hm => h.sec8_D_le_Q hm) ?_
@@ -274,13 +275,13 @@ theorem exists_conf (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentr
     g_inn := H.rho_mem_inn_of_mem_K hgK
     g_norm := le_normalizer_map H.rho (mem_map_of_mem _ hgN)
     g_not_mem := fun hg => hgQ (Eight.mem_of_map_mem hker hT₂ le_sup_left
-      (mem_sup_right (mem_zpowers g)) hg)
+      (Subgroup.mem_sup_right (mem_zpowers g)) hg)
     g_sq := by rw [← map_mul]; exact mem_map_of_mem _ hgsq
     tau_inn := by
       rw [← H.rho_aM, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
       exact H.rho_mem_inn_of_mem_K htau
     Q_le_R := map_mono (le_sup_left.trans hRM)
-    g_mem_R := mem_map_of_mem _ (hRM (mem_sup_right (mem_zpowers g)))
+    g_mem_R := mem_map_of_mem _ (hRM (Subgroup.mem_sup_right (mem_zpowers g)))
     R_sylow := ⟨RM.mapSurjective hsurj, Sylow.coe_mapSurjective _ _⟩
     z_mem := hzQ
     z_comm := by
@@ -297,7 +298,7 @@ theorem exists_conf (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentr
       apply hz1
       have hzz : (⟨z, hzM⟩ : ↥h.M3) ∈ h.D.subgroupOf h.M3 := hzD
       have := Eight.injOn_of_isPGroup hker
-        (((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype (K := h.M3)) hzz
+        (((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype (K := h.M3)) hzz
         (one_mem _) (h1.trans (map_one _).symm)
       exact congrArg Subtype.val this }, hgK, hgN, hgQ, hgsq, htau, hz2, hz1, hzc, hRM, ⟨RM, rfl⟩,
     rfl, rfl, rfl, rfl, rfl⟩

@@ -72,26 +72,6 @@ theorem exists_gen_perm_std {X : Subgroup (Perm (Fin 5))} (hle : X ≤ S5Syl)
   · exact ⟨_, h ▸ gen_cyclic⟩
   · exact ⟨_, h ▸ gen_syl⟩
 
-theorem cj_mul (g h : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) :
-    cj (g * h) B = cj g (cj h B) := by
-  ext x
-  rw [mem_cj, mem_cj, mem_cj]
-  simp [mul_assoc]
-
-theorem cj_top (g : Perm (Fin 5)) : cj g (⊤ : Subgroup (Perm (Fin 5))) = ⊤ := by
-  ext x
-  rw [mem_cj]
-  simp
-
-theorem cj_sup (g : Perm (Fin 5)) (B C : Subgroup (Perm (Fin 5))) :
-    cj g (B ⊔ C) = cj g B ⊔ cj g C := Subgroup.map_sup _ _ _
-
-theorem cj_alt (g : Perm (Fin 5)) : cj g (alternatingGroup (Fin 5)) = alternatingGroup (Fin 5) := by
-  ext x
-  rw [mem_cj]
-  simp only [Perm.mem_alternatingGroup, Perm.sign_mul]
-  rcases Int.units_eq_one_or (Perm.sign g) with h | h <;> simp [h]
-
 theorem exists_gen_perm {D X : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) (hXD : X ≤ D)
     (hn : ∀ d ∈ D, ∀ x ∈ X, d * x * d⁻¹ ∈ X) (hA : ¬ X ≤ alternatingGroup (Fin 5)) :
     ∃ g : Perm (Fin 5), X ⊔ cj g X = ⊤ := by
@@ -107,7 +87,7 @@ theorem exists_gen_perm {D X : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) (h
     apply hA
     have := Subgroup.map_mono (f := (MulAut.conj g0).toMonoidHom) h
     rw [← cj_cj_inv g0 X]
-    exact (cj_alt g0 ▸ this)
+    exact (CFSG.Quasithin.F53.Stellmacher.S35.Fin.cj_alternatingGroup g0 ▸ this)
   obtain ⟨g1, hg1⟩ := exists_gen_perm_std hle hn' hA'
   refine ⟨g0 * g1 * g0⁻¹, ?_⟩
   have h2 : cj (g0 * g1 * g0⁻¹) X = cj g0 (cj g1 (cj g0⁻¹ X)) := by

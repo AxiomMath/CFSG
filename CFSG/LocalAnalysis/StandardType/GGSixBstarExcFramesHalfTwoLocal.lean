@@ -9,6 +9,7 @@ public import CFSG.LieType.SeitzGeneration.OrthExLift
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

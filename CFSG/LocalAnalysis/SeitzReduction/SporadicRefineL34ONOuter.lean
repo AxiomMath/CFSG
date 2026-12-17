@@ -41,7 +41,7 @@ theorem onPv_outer_exists_of_fix_card_sixtyfour {α : MulAut Pv}
     · exact ⟨_, .inl rfl, h⟩
     · exact ⟨_, .inr rfl, h⟩
   have hk4 : Nat.card ComponentClassification.PSL3Four.F4 = 4 := by
-    rw [card_F4]
+    rw [CFSG.ComponentClassification.PSL3Four.natCard_F4']
     norm_num
   have hγ2 : γ * γ = 1 := induced_sq hα2 hL hc
   have hγout : γ ∉ (MulAut.conj : LinearFlag.projectiveSL 3 ComponentClassification.PSL3Four.F4 →*
@@ -55,7 +55,7 @@ theorem onPv_outer_exists_of_fix_card_sixtyfour {α : MulAut Pv}
     · have := RankThree.PartTwo.KFacts.L34.eq_of_conjAut_mul_mem_range hk4
         ComponentClassification.PSL3Four.frob_apply A ComponentClassification.PSL3Four.frob
         (ε := 0) (by norm_num) (by rwa [pow_zero, mul_one])
-      exact frob_ne_one this.1
+      exact ComponentClassification.HarrisLit.Hin.SporX.frob_ne_one this.1
   have hcardγ : Nat.card (autFixed γ) = 168 ∨ Nat.card (autFixed γ) = 60 ∨
       Nat.card (autFixed γ) = 72 := by
     rcases RankThree.PartTwo.KFacts.L34.involution_cases_card hk4
@@ -183,7 +183,7 @@ theorem on_outer_exists_of_fix_card_sixtyfour {S : Type} [Group S] [Finite S]
   set α₀ := MulAut.congr f σ with hα₀
   have hα₀2 : α₀ * α₀ = 1 := Sporadic.FischerOddCore.congr_mul_self f σ hσ2
   have hα₀out : α₀ ∉ (MulAut.conj : Pv →* MulAut Pv).range :=
-    fun h => hout ((Sporadic.FischerOddCore.congr_mem_inner_iff f σ).1 h)
+    fun h => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv f σ).1 h)
   set T₁ : Subgroup Pv := T₀.map f.toMonoidHom with hT₁def
   have hT₁ : Nat.card T₁ = 64 := by
     rw [hT₁def, Subgroup.card_map_of_injective f.injective, hT₀]

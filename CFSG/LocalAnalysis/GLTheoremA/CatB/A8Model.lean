@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09A8Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign_2
 
 public section
 
@@ -19,11 +21,6 @@ abbrev A8 : Type := ↥(alternatingGroup (Fin 8))
 @[expose] def a8w2 : Perm (Fin 8) := swap 0 2 * swap 1 7
 @[expose] def a8w3 : Perm (Fin 8) := swap 3 4 * swap 5 6
 @[expose] def a8w4 : Perm (Fin 8) := swap 3 5 * swap 4 6
-
-theorem sign_swap_mul_swap {a b c d : Fin 8} (h1 : a ≠ b) (h2 : c ≠ d) :
-    Equiv.Perm.sign (swap a b * swap c d) = 1 := by
-  rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap h1, Equiv.Perm.sign_swap h2]
-  rfl
 
 theorem a8c_sign : Equiv.Perm.sign a8c = 1 :=
   sign_swap_mul_swap (a := 0) (b := 1) (c := 1) (d := 2) (by decide) (by decide)
@@ -196,9 +193,6 @@ theorem a8P0_le_normalizer : a8P0 ≤ Subgroup.normalizer (a8V0 : Set A8) := by
 theorem a8_normalizes {p v : A8} (hp : p ∈ a8P0) (hv : v ∈ a8V0) : p * v * p⁻¹ ∈ a8V0 :=
   (Subgroup.mem_normalizer_iff.1 (a8P0_le_normalizer hp) v).1 hv
 
-theorem isPGroup_three_of_pow {H : Type*} [Group H] (h : ∀ x : H, x ^ 3 = 1) : IsPGroup 3 H :=
-  fun g => ⟨1, by simpa using h g⟩
-
 theorem isPGroup_closure_three {H : Type*} [Group H] (S : Set H) (hpow : ∀ s ∈ S, s ^ 3 = 1)
     (hc : ∀ s ∈ S, ∀ u ∈ S, s * u = u * s) : IsPGroup 3 (closure S) := by
   have h1 : ∀ x ∈ closure S, ∀ s ∈ S, x * s = s * x := by
@@ -285,14 +279,12 @@ theorem nine_le_V0 : 9 ≤ Nat.card a8V0 := by
     _ ≤ Nat.card a8V0 := Nat.card_le_card_of_injective _ hinj
 
 theorem a8V0_two : IsPGroup 2 a8V0 := by
-  refine a8_pair2 _ (fun s hs => ?_) (fun s hs u hu => ?_)
+  refine isPGroup_two_closure_of_comm _ (fun s hs => ?_) (fun s hs u hu => ?_)
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl | rfl <;> exact Subtype.ext (Equiv.ext (by decide))
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs hu
     rcases hs with rfl | rfl | rfl | rfl <;> rcases hu with rfl | rfl | rfl | rfl <;>
       exact Subtype.ext (Equiv.ext (by decide))
-
-theorem a8V0_big : 9 ≤ Nat.card a8V0 := nine_le_V0
 
 @[expose] def fin5e : Fin 5 ≃ {x : Fin 8 // 3 ≤ x.val} where
   toFun i := ⟨⟨i.val + 3, by have := i.isLt; omega⟩, by simp⟩

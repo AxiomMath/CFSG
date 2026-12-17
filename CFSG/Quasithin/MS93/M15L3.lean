@@ -26,15 +26,6 @@ theorem fixV_zpowers_anti {y z : MulAut V} (hz : z ∈ Subgroup.zpowers y) :
     fixV (Subgroup.zpowers y) ≤ fixV (Subgroup.zpowers z) :=
   fun _ hv g hg => hv g ((Subgroup.zpowers_le).2 hz hg)
 
-omit [Finite V] in
-theorem fixV_le_zpowers {K : Subgroup (MulAut V)} {y : MulAut V} (hy : y ∈ K) :
-    fixV K ≤ fixV (Subgroup.zpowers y) :=
-  fun _ hv g hg => hv g ((Subgroup.zpowers_le).2 hy hg)
-
-omit [Finite V] in
-theorem mem_fixV_zpowers {y : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers y) ↔ y v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 @[expose] def commHom (y : MulAut V) : V →* V where
   toFun v := y v * v⁻¹
   map_one' := by simp
@@ -46,7 +37,7 @@ theorem commHom_apply (y : MulAut V) (v : V) : commHom y v = y v * v⁻¹ := rfl
 omit [Finite V] in
 theorem ker_commHom (y : MulAut V) : (commHom y).ker = fixV (Subgroup.zpowers y) := by
   ext v
-  rw [MonoidHom.mem_ker, commHom_apply, mul_inv_eq_one, mem_fixV_zpowers]
+  rw [MonoidHom.mem_ker, commHom_apply, mul_inv_eq_one, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
 
 omit [Finite V] in
 theorem range_commHom_eq (y : MulAut V) :
@@ -156,7 +147,7 @@ theorem invol_facts {t : MulAut V} (htK : t ∈ K) (ht1 : t ≠ 1)
 
 theorem fixV_order_four {y : MulAut V} (hyK : y ∈ K)
     (hy4 : orderOf y = 4) : fixV (Subgroup.zpowers y) = fixV K := by
-  refine le_antisymm ?_ (fixV_le_zpowers hyK)
+  refine le_antisymm ?_ (HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le hyK)
   by_contra hne
   set t := y ^ 2 with htdef
   have htK : t ∈ K := K.pow_mem hyK 2
@@ -177,7 +168,7 @@ theorem fixV_order_four {y : MulAut V} (hyK : y ∈ K)
   have hrt : (commHom t).range = fixV (Subgroup.zpowers t) := by
     rw [range_commHom_eq t, heq]
   have hC2 := card_fixV_eq_two hV h hnat
-  have hC : fixV K ≤ (commHom y).ker := hker ▸ fixV_le_zpowers hyK
+  have hC : fixV K ≤ (commHom y).ker := hker ▸ HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le hyK
   have hkt : (commHom y).ker ≤ fixV (Subgroup.zpowers t) :=
     hker ▸ fixV_zpowers_anti (Subgroup.pow_mem _ (Subgroup.mem_zpowers y) 2)
   have hc4 : Nat.card ↥(fixV (Subgroup.zpowers t)) = 4 := by rw [← heq]; exact h4
@@ -201,7 +192,7 @@ theorem fixV_order_four {y : MulAut V} (hyK : y ∈ K)
   have hkr : (commHom y).ker ≤ (commHom y).range := by
     rw [hkeq, ← hrt, ← hmap]
     exact Subgroup.map_le_range _ _
-  have h2 := B1More.card_map_mul_card_inf_ker (commHom y).range (commHom y)
+  have h2 := S143.card_map_mul_card_inf_ker_of_hom (commHom y).range (commHom y)
   rw [inf_eq_right.2 hkr, hk4, hr4, hmap, hrt, hc4] at h2
   omega
 
@@ -215,7 +206,7 @@ theorem fixV_two_invol {t₁ t₂ : MulAut V} (h1K : t₁ ∈ K)
   rw [e2] at c2 hne
   have hC2 := card_fixV_eq_two hV h hnat
   have hCle : fixV K ≤ fixV (Subgroup.zpowers t₁) ⊓ fixV (Subgroup.zpowers t₂) :=
-    le_inf (fixV_le_zpowers h1K) (fixV_le_zpowers h2K)
+    le_inf (HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le h1K) (HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le h2K)
   have hdvd : Nat.card ↥(fixV (Subgroup.zpowers t₁) ⊓ fixV (Subgroup.zpowers t₂)) ∣ 4 :=
     c1 ▸ Subgroup.card_dvd_of_le inf_le_left
   have hne4 : Nat.card ↥(fixV (Subgroup.zpowers t₁) ⊓ fixV (Subgroup.zpowers t₂)) ≠ 4 := by
@@ -255,7 +246,7 @@ theorem caseL3 : MS15CaseL3 X K := by
     obtain ⟨m, hm1, hm2⟩ := exists_pow_invol hS.2.1 ht ht1
     obtain ⟨-, heq⟩ := invol_facts hV h hnat (htK (S.pow_mem ht m)) hm1 hm2
     rw [hXK, commV_eq_commSub]
-    calc fixV K ≤ fixV (Subgroup.zpowers (t ^ m)) := fixV_le_zpowers (htK (S.pow_mem ht m))
+    calc fixV K ≤ fixV (Subgroup.zpowers (t ^ m)) := HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le (htK (S.pow_mem ht m))
       _ = commSub ⊤ (Subgroup.zpowers (t ^ m)) := heq.symm
       _ ≤ commSub ⊤ (Subgroup.zpowers t) :=
         commSub_zpowers_mono (Subgroup.pow_mem _ (Subgroup.mem_zpowers t) m)
@@ -285,7 +276,7 @@ theorem caseL3 : MS15CaseL3 X K := by
         · obtain ⟨t₀, ht₀, ht₀1⟩ := hY1
           obtain ⟨c4, heq⟩ := invol_facts hV h hnat (hYK ht₀) ht₀1 (h4 t₀ ht₀)
           have hle : commV Y ⊔ fixV K ≤ commSub ⊤ (Subgroup.zpowers t₀) := by
-            refine sup_le ?_ (heq ▸ fixV_le_zpowers (hYK ht₀))
+            refine sup_le ?_ (heq ▸ HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le (hYK ht₀))
             rw [commV, Subgroup.closure_le]
             rintro _ ⟨y, hy, v, rfl⟩
             by_cases hy1 : y = 1

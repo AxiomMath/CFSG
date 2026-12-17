@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmAlign
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmGlue
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRModel
 public import Certificates.Certificate15106
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -168,7 +169,7 @@ theorem card_ruA0 : Nat.card ruA0 = 8 := by
     intro e e' h
     by_contra hne
     have hne' : e.val ^^^ e'.val ≠ 0 := fun h0 => hne (Fin.ext (xor_eq_zero_iff.mp h0))
-    apply ruA0Elt_ne_one (xor_lt_eight e.isLt e'.isLt) hne'
+    apply ruA0Elt_ne_one (xor_lt8 e.isLt e'.isLt) hne'
     rw [← ruA0Elt_mul e.isLt e'.isLt]
     simp only at h
     rw [h, ruA0Elt_mul e'.isLt e'.isLt, Nat.xor_self, ruA0Elt_zero]

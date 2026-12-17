@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualTri
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Aux
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -27,9 +26,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -40,7 +37,6 @@ public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -58,6 +54,9 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsE
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -94,7 +93,7 @@ theorem le_normalizer_map {T : Subgroup G} {X : Subgroup C}
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
     exact coe_symm_conjAut φ t y
   intro t ht
-  refine B6.mem_normalizer_of_forall_mem (key t ht) (fun x hx => ?_)
+  refine r5e_mem_normalizer_of_conj (key t ht) (fun x hx => ?_)
   simpa using key t⁻¹ (T.inv_mem ht) x hx
 
 theorem mem_iff_conjAut_mem {T : Subgroup G} {U : Subgroup C}
@@ -102,7 +101,7 @@ theorem mem_iff_conjAut_mem {T : Subgroup G} {U : Subgroup C}
     y ∈ U ↔ conjAut φ t y ∈ U := by
   rw [← hU, Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf,
     Subgroup.mem_subgroupOf, coe_symm_conjAut]
-  exact Subgroup.mem_normalizer_iff.mp (CFSG.Quasithin.Vol2.Ch11.SecE3.le_normalizer_inf ht) _
+  exact Subgroup.mem_normalizer_iff.mp (LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal ht) _
 
 theorem map_conjAut_eq {T : Subgroup G} {U : Subgroup C}
     (hU : ((T ⊓ L).subgroupOf L).map φ.toMonoidHom = U) {t : G} (ht : t ∈ T) :
@@ -360,7 +359,7 @@ theorem exists_parabolic_data {G : Type} [Group G] [Finite G] {L T : Subgroup G}
   have hS : IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hTsyl le_top (by rw [Subgroup.normalizer_eq_top_iff.mpr hLn])
   have hU : IsSylowTwoOf ((T ⊓ L).subgroupOf L) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_subgroupOf_top hS
+    isSylowTwoOf_top_subgroupOf hS
   obtain ⟨K, hF, hFin, σ, φ, hK, hσ, hφU, -, -⟩ := even_rank_two_residual_triality hL hU
   have hK3 : Nat.card K = 2 ^ (3 * f) := by rw [hK, ← pow_mul, mul_comm]
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK3

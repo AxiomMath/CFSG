@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryOmegaRegular
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,11 +18,6 @@ theorem map_sum_add_card_nsmul_eq {Ω E : Type*} [Fintype Ω] [AddCommGroup E] (
     _ = ∑ X, κ (s X) := by simp only [hs]
     _ = ∑ X, κ X := Equiv.sum_comp s κ
 
-theorem odd_nsmul_eq_self_of_add_self {E : Type*} [AddCommGroup E] (h2 : ∀ a : E, a + a = 0)
-    {n : ℕ} (hn : Odd n) (c : E) : n • c = c := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, two_mul, add_nsmul, ← nsmul_add, h2, nsmul_zero, zero_add, one_nsmul]
-
 theorem U3RootCoords.exists_addMonoidHom_conj_sup {G : Type*} [Group G] {E : Type*} [Field E]
     {T₁ R₂ A₁ : Subgroup G} {σ : E →+* E} {u v : G → E} (hc : U3RootCoords T₁ σ u v)
     (hA : ∀ y ∈ T₁, y ∈ A₁ ↔ u y = 0) (hinf : T₁ ⊓ R₂ ≤ A₁) (hAR : A₁ ≤ R₂)
@@ -32,7 +29,7 @@ theorem U3RootCoords.exists_addMonoidHom_conj_sup {G : Type*} [Group G] {E : Typ
   classical
   choose s hsT hsu using hc.u_surj
   have hdec : ∀ a : E, ∃ w' ∈ T₁, ∃ r' ∈ R₂, w' * r' = y * s a * y⁻¹ := fun a =>
-    hmem _ ((mem_normalizer_iff.mp hyH _).mp (mem_sup_left (hsT a)))
+    hmem _ ((mem_normalizer_iff.mp hyH _).mp (Subgroup.mem_sup_left (hsT a)))
   choose w' hw'T r' hr'R hw'r' using hdec
   have key : ∀ w ∈ T₁, ∀ w₁ ∈ T₁, ∀ r₁ ∈ R₂, y * w * y⁻¹ = w₁ * r₁ →
       u w₁ = u (w' (u w)) := by
@@ -171,7 +168,7 @@ theorem conj_mem_of_odd_ncard_u3Omega_of_card_sylow (h : U3Start G L f t T)
       h.exists_mul_of_mem_normalizer_szR_of_card_sylow hS2 hR y.2
     refine ⟨φ, hφ, wy, hwy, ry, hry, hyt, fun X => ?_⟩
     obtain ⟨w₁, hw₁, r₁, hr₁, he₁⟩ :=
-      hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (mem_sup_left (hwXT X)))
+      hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (Subgroup.mem_sup_left (hwXT X)))
     have hpoint : ((u3OmegaAction L T R₂ t y X : u3Omega L T R₂ t) : Subgroup G) =
         R₂ ⊔ zpowers ((w₁ * wy) * t) := by
       rw [u3OmegaAction_apply, hwX X, map_conj_sup_zpowers hyR]
@@ -198,14 +195,14 @@ theorem conj_mem_of_odd_ncard_u3Omega_of_card_sylow (h : U3Start G L f t T)
       φ (∑ X, u (wX X)) + c = ∑ X, u (wX X) := by
     intro y φ c hyc
     have := map_sum_add_card_nsmul_eq (fun X => u (wX X)) (u3OmegaAction L T R₂ t y) φ c hyc
-    rwa [odd_nsmul_eq_self_of_add_self (fun a => CharTwo.add_self_eq_zero a) hoddc c] at this
+    rwa [nsmul_odd_eq (fun a => CharTwo.add_self_eq_zero a) hoddc c] at this
   obtain ⟨d, hdt, hdR, hdT, hdA⟩ := hR.torus
   have hdtN : d ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx => ?_)
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
     exact ((Commute.zpow_right hdt k).eq).symm
   have hdY : d ∈ normalizer ((szT₁ L T ⊔ R₂ ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of_mem_inf (mem_normalizer_sup_of_mem_inf hdT hdR) hdtN
+    mem_normalizer_sup' (mem_normalizer_sup' hdT hdR) hdtN
   obtain ⟨φd, hφd, wd, hwd, rd, hrd, hdt', hdX⟩ := haff ⟨d, hdY⟩
   have hwd0 : u wd = 0 := by
     have e : wd = rd⁻¹ := by
@@ -236,7 +233,7 @@ theorem conj_mem_of_odd_ncard_u3Omega_of_card_sylow (h : U3Start G L f t T)
   rw [hb, map_zero, zero_add] at h1
   have hwyA : wy ∈ szA₁ (szT₁ L T) := (hA₁u wy hwy).mpr h1
   rw [hyt]
-  exact mul_mem (mem_sup_left (mul_mem (hR.le hwyA) hry)) (mem_sup_right (mem_zpowers t))
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem (hR.le hwyA) hry)) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem even_ncard_u3Omega_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {R₂ : Subgroup G}

@@ -165,7 +165,7 @@ theorem uc22s2112r34_noswap_outer_of_not_mem {X : Type*} [Group X] {K₁ K₂ : 
         _ = k⁻¹ * w * y := by group
     have hw' : w = k * (k⁻¹ * w) := by group
     rw [hw']
-    exact mul_mem (mem_sup_left hk) (mem_sup_right (hAB hc))
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (hAB hc))
   intro K hK
   obtain rfl | rfl := hK
   · exact hout _ _ hC₁ hw
@@ -291,10 +291,10 @@ theorem uc22s2112r34_noswap_exists_inverter {X : Type*} [Group X] [Finite X] {p 
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
       · change (MulAut.conj b⁻¹) y ∈ K₁ ⊔ K₂
         rw [MulAut.conj_apply, inv_inv]
-        exact mem_sup_left (hconj (hBN₁ hb) y hy)
+        exact Subgroup.mem_sup_left (hconj (hBN₁ hb) y hy)
       · change (MulAut.conj b⁻¹) y ∈ K₁ ⊔ K₂
         rw [MulAut.conj_apply, inv_inv]
-        exact mem_sup_right (hconj (hBN₂ hb) y hy)
+        exact Subgroup.mem_sup_right (hconj (hBN₂ hb) y hy)
     have h := hle hk
     change (MulAut.conj b⁻¹) k ∈ K₁ ⊔ K₂ at h
     rwa [MulAut.conj_apply, inv_inv] at h

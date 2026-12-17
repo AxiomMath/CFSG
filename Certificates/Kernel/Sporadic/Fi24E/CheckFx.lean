@@ -43,7 +43,7 @@ theorem testBit_fxAgr {cs : List Nat} {x : Nat} (hx : x < 524288) (hc : cP NW NT
     have e : fxAgr cs (k :: ks) a =
         fxAgr cs ks (a ^^^ (a &&& (wkC NW NT cs (idPl19 k) ^^^ idPl19 k))) := by
       change strictN _ (fun d => strictN (Nat.xor a (Nat.land a d)) (fxAgr cs ks)) = _
-      rw [CFSG.KS.Fi24NetPt.strictN_eq, CFSG.KS.Fi24NetPt.strictN_eq]
+      rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
       rfl
     rw [e, testBit_fxAgr hx hc ks, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor,
       testBit_wkC vn cs _ hx, hc, Bool.xor_self, Bool.and_false, Bool.xor_false]
@@ -51,12 +51,12 @@ theorem testBit_fxAgr {cs : List Nat} {x : Nat} (hx : x < 524288) (hc : cP NW NT
 theorem testBit_fxAgrL {x : Nat} (hx : x < 306936) :
     ∀ (css kss : List (List Nat)), (∀ cs ∈ css, cP NW NT cs x = x) →
       (fxAgrL css kss).testBit x = true
-  | [], _, _ => ptsM_bit hx
+  | [], _, _ => CFSG.KS.Fi24Kit.ptsM_testBit hx
   | cs :: css, [], h => testBit_fxAgrL hx css [] fun c hc => h c (List.mem_cons_of_mem cs hc)
   | cs :: css, ks :: t, h => by
     have e : fxAgrL (cs :: css) (ks :: t) = fxAgr cs ks (fxAgrL css t) := by
       change strictN (fxAgrL css t) (fxAgr cs ks) = _
-      rw [CFSG.KS.Fi24NetPt.strictN_eq]
+      rw [KS.Ord.strictN_eqO]
     rw [e, testBit_fxAgr (by omega) (h cs List.mem_cons_self) ks]
     exact testBit_fxAgrL hx css t fun c hc => h c (List.mem_cons_of_mem cs hc)
 
@@ -96,7 +96,7 @@ theorem zA5_t : Nat.beq (popcount (fxAgr zc [16, 17, 18] zR4) 524288) z = true :
 theorem fxAgr_cons (cs : List Nat) (k : Nat) (ks : List Nat) (a : Nat) :
     fxAgr cs (k :: ks) a = fxAgr cs ks (a ^^^ (a &&& (wkC NW NT cs (idPl19 k) ^^^ idPl19 k))) := by
   change strictN _ (fun d => strictN (Nat.xor a (Nat.land a d)) (fxAgr cs ks)) = _
-  rw [CFSG.KS.Fi24NetPt.strictN_eq, CFSG.KS.Fi24NetPt.strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   rfl
 
 theorem fxAgr_append (cs : List Nat) : ∀ (ks ls : List Nat) (a : Nat),
@@ -171,7 +171,10 @@ theorem zz_t : zz = true := by
       Nat.eq_of_beq_eq_true zA4_t]
   unfold zz Fi24FixP.fixOK
   rw [e]
-  exact zA5_t
+  have h5 := zA5_t
+  have e5 : (nat_lit 524288) = 524288 := rfl
+  rw [e5]
+  exact h5
 
 end CFSG.KD.Fi24E.Ck
 

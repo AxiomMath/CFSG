@@ -1,42 +1,16 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.F126
 
 variable {W : Type*} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem inv_eq_self (hW : ∀ w : W, w ^ 2 = 1) (w : W) : w⁻¹ = w := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_two, hW]
-
-omit [Finite W] in
-theorem card_sup_eq_mul {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun p : ↥A × ↥B => (⟨p.1 * p.2,
-    Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) ⟨?_, ?_⟩)
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ he
-    have e : a * b = a' * b' := congrArg Subtype.val he
-    have hm : a'⁻¹ * a ∈ A ⊓ B := by
-      refine ⟨A.mul_mem (A.inv_mem ha') ha, ?_⟩
-      have : a'⁻¹ * a = b' * b⁻¹ := by
-        calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-          _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [e]
-          _ = b' * b⁻¹ := by group
-      rw [this]
-      exact B.mul_mem hb' (B.inv_mem hb)
-    rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hm
-    subst hm
-    have hbb : b = b' := mul_left_cancel e
-    subst hbb
-    rfl
-  · rintro ⟨x, hx⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hx
-    exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
 
 section Doubling
 
@@ -47,7 +21,7 @@ theorem apply_of_mem_cm (hW : ∀ w : W, w ^ 2 = 1) {f : MulAut W} (hf2 : f ^ 2 
     (hw : w ∈ cm f) : f w = w := by
   obtain ⟨v, -, rfl⟩ := hw
   have hff : f (f v) = v := by rw [← MulAut.mul_apply, ← pow_two, hf2, MulAut.one_apply]
-  rw [cmHom_apply, map_mul, map_inv, hff, inv_eq_self hW (f v), inv_eq_self hW v, mul_comm]
+  rw [cmHom_apply, map_mul, map_inv, hff, inv_eq_self_of hW (f v), inv_eq_self_of hW v, mul_comm]
 
 theorem cmHom_surjective (hxfix : ∀ w, x w = w → w = 1) : Function.Surjective (cmHom x) := by
   refine Finite.surjective_of_injective ?_
@@ -65,10 +39,6 @@ theorem cm_invariant {f b : MulAut W} (hbf : b * f = f * b) : ∀ s ∈ cm f, b 
 
 variable (hW : ∀ w : W, w ^ 2 = 1) (hx3 : x ^ 3 = 1) (hxfix : ∀ w, x w = w → w = 1)
   (ht2 : t ^ 2 = 1) (htx : t * x * t⁻¹ = x ^ 2)
-
-include ht2 in
-omit [Finite W] in
-theorem inv_t : t⁻¹ = t := by rw [inv_eq_iff_mul_eq_one, ← pow_two, ht2]
 
 include ht2 htx in
 omit [Finite W] in
@@ -129,7 +99,7 @@ theorem sup_cm : cm t ⊔ cm (t * x) = ⊤ := by
     have ha := hW (t (x v))
     rw [pow_two] at ha
     calc x v * v⁻¹ = (t (x v) * t (x v)) * (x v)⁻¹ * v⁻¹ := by
-          rw [ha, one_mul, inv_eq_self hW (x v)]
+          rw [ha, one_mul, inv_eq_self_of hW (x v)]
       _ = t (x v) * (x v)⁻¹ * (t (x v) * v⁻¹) := by
           simp only [mul_comm, mul_left_comm, mul_assoc]
   rw [e]
@@ -179,7 +149,7 @@ theorem card_cm_eq_sq {b : MulAut W} (hbx : b * x = x * b) (hbt : b * t = t * b)
   have h2 : Nat.card (cmOn b (cm (t * x))) = Nat.card (cmOn b (cm t)) := by
     have := card_cmOn_conj b (t * x ^ 2) (cm t)
     rwa [hb3, map_cm hx3 ht2 htx] at this
-  rw [hsup, card_sup_eq_mul hinf, h2, pow_two]
+  rw [hsup, card_sup_of_inf hinf, h2, pow_two]
 
 include hW hx3 hxfix ht2 htx in
 theorem sixteen_le_card_cm_of_a5 (ρ : ↥(alternatingGroup (Fin 5)) →* MulAut W)

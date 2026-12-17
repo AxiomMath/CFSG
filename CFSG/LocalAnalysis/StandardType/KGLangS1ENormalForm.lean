@@ -96,7 +96,7 @@ theorem kgLangS1E_normalForm_toral_E7
     have hcomp : Units.map (entrywiseHom σ.toRingHom)
         (baseChangeGL (τ := .E7) φ₀ (z : ModGL .E7 K₀)) =
         baseChangeGL (τ := .E7) β (z : ModGL .E7 K₀) := by
-      rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL]
       rfl
     rw [hcomp] at h
     exact h

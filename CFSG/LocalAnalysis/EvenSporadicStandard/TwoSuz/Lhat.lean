@@ -30,10 +30,6 @@ theorem GenSys.letterU_odd (G : GenSys) (h : G.valid = true) (i : ℕ) :
 theorem GenSys.vm_letterU (G : GenSys) (h : G.valid = true) (c : ℕ) :
     vm (G.letterU h c) = ofMt (G.letter c) := G.val_letterU h c
 
-theorem GenSys.evalU_append (G : GenSys) (h : G.valid = true) (v w : List ℕ) :
-    G.evalU h (v ++ w) = G.evalU h v * G.evalU h w := by
-  simp [GenSys.evalU, List.map_append, List.prod_append]
-
 theorem GenSys.evalU_cons (G : GenSys) (h : G.valid = true) (c : ℕ) (w : List ℕ) :
     G.evalU h (c :: w) = G.letterU h c * G.evalU h w := by
   simp [GenSys.evalU]
@@ -64,9 +60,6 @@ theorem canonB_foldl (G : GenSys) (w : List ℕ) (acc : Mt) (h : canonB acc = tr
   | cons c w ih =>
     rw [List.foldl_cons]
     exact ih _ (canonB_mulM _ _)
-
-theorem canonB_eval (G : GenSys) (w : List ℕ) : canonB (G.eval w) = true :=
-  canonB_foldl G w oneM canonB_oneM
 
 theorem GenSys.letterU_one (G : GenSys) (h : G.valid = true) {c : ℕ}
     (hc : G.mats.getD (c / 2) oneM = oneM) (hi : G.invs.getD (c / 2) oneM = oneM) :

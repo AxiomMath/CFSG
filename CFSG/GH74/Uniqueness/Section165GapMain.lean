@@ -5,6 +5,8 @@ public import CFSG.GH74.Uniqueness.Section165GapOdd
 public import CFSG.GH74.Uniqueness.Section165GapConj
 public import CFSG.GH74.Uniqueness.Section165GapOrder
 public import CFSG.GH74.Uniqueness.Section17Lemma311
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -117,16 +119,9 @@ theorem mem_cenHull_of_inverted (hZ : IsInvariantInvolutionSet Z) {t y x : X} (h
     have e : t * x * t⁻¹ * x⁻¹ = t * (x * t⁻¹ * x⁻¹) := by group
     rw [e]
     exact mul_mem htC h1
-  refine Sec165.mem_of_mul_self_mem hodd ?_
+  refine mem_of_sq_mem_of_odd hodd ?_
   have : (x⁻¹ * x⁻¹)⁻¹ ∈ cenHull Z y := inv_mem (hcomm ▸ hcC)
   simpa [mul_inv_rev] using this
-
-theorem odd_card_of_forall_orderOf_ne_two {A : Subgroup X}
-    (h : ∀ e ∈ A, orderOf e ≠ 2) : Odd (Nat.card A) := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hne
-  obtain ⟨e, he⟩ := exists_prime_orderOf_dvd_card' 2 hne
-  exact h e e.2 (by rw [Subgroup.orderOf_coe]; exact he)
 
 omit [Finite X] in
 theorem false_of_zpow {u x x' : X} {m : ℕ} (hm : 3 ≤ m) (hx'o : orderOf x' = m)
@@ -241,7 +236,7 @@ theorem endgame
   have htF : c.t ∈ cenHull Z y :=
     subset_closure ⟨c.ht, mem_centralizer_singleton_iff.mpr hty⟩
   obtain ⟨g, hgB, hgw⟩ := exists_conj_tw hB0T (Sec164.t_mem_B0 c) hwN ht2 hw2 hwt.symm hniw
-  have hgu : g * c.u = c.u * g := mem_centralizer_singleton_iff.mp (Sec164.B0_le_B c hgB)
+  have hgu : g * c.u = c.u * g := mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c hgB)
   have hgy : g * (c.u * w) * g⁻¹ = y := by
     have hgu' : g * c.u * g⁻¹ = c.u := by rw [hgu]; group
     calc g * (c.u * w) * g⁻¹ = (g * c.u * g⁻¹) * (g * w * g⁻¹) := by group
@@ -302,19 +297,19 @@ theorem endgame
       simpa [mul_assoc] using this
     have heM : e ∈ M := (mem_inf.mp heD).1
     have heMt : c.t⁻¹ * e * c.t ∈ M := by
-      have h1 := mem_conjugate_iff.mp (mem_inf.mp heD).2
+      have h1 := Bender.mem_conjugate_iff_mul_inv.mp (mem_inf.mp heD).2
       rw [hti] at h1 ⊢
       exact h1
     exact c.htM (S.prodDisc.mem_of_conj_mem hZe heM heMt)
-  have hAodd : Odd (Nat.card A) := odd_card_of_forall_orderOf_ne_two hnoinv
+  have hAodd : Odd (Nat.card A) := Simple.odd_card_of_forall_orderOf_ne_two hnoinv
   have htA : ∀ a ∈ A, c.t * a * c.t⁻¹ ∈ A := by
     intro a ha
     obtain ⟨haD, haF⟩ := mem_inf.mp ha
     refine mem_inf.mpr ⟨?_, ?_⟩
     · have haM : a ∈ M := (mem_inf.mp haD).1
-      have haMt : c.t * a * c.t⁻¹ ∈ M := mem_conjugate_iff.mp (mem_inf.mp haD).2
+      have haMt : c.t * a * c.t⁻¹ ∈ M := Bender.mem_conjugate_iff_mul_inv.mp (mem_inf.mp haD).2
       refine mem_inf.mpr ⟨haMt, ?_⟩
-      rw [mem_conjugate_iff]
+      rw [Bender.mem_conjugate_iff_mul_inv]
       have e : c.t * (c.t * a * c.t⁻¹) * c.t⁻¹ = a := by
         calc c.t * (c.t * a * c.t⁻¹) * c.t⁻¹ = (c.t * c.t) * a * (c.t⁻¹ * c.t⁻¹) := by group
           _ = a := by rw [ht2, hti, ht2, one_mul, mul_one]
@@ -491,7 +486,7 @@ theorem SecGap.false_of_four_gap
   have hxB := (mem_inf.mp hxDB).2
   have hx'D := (mem_inf.mp hx'DF).1
   have hx'F := (mem_inf.mp hx'DF).2
-  have hxu : x * c.u = c.u * x := mem_centralizer_singleton_iff.mp (Sec164.B0_le_B c hxB)
+  have hxu : x * c.u = c.u * x := mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c hxB)
   have hx'w : x' * w = w * x' := mem_centralizer_singleton_iff.mp (Cor713.zHull_le _ hx'F)
   exact SecGap.endgame S h162 h163 lemma311BenderStmt c hwD hw2 hwu huw hwt hwz hk hwN hB0T
     hniw hisow hxD hx'D hxo hx'o hxu hxt hxw hx't hx'u hx'w

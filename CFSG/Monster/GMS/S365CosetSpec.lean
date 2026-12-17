@@ -17,22 +17,12 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Pairs CFSG.Sporadic.Co1.S365Native CFSG.Sporadic.Co1.InvNative
   CFSG.Sporadic.Co1.S365CentNative
 
-theorem cosetFacts_ok :
-    (cosetRowsT.all fun Mt => isFixedN Mt 2 && isFixedN Mt 4) = true ∧
-    pat4 qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 2 4 cosetBase =
-      true ∧
-    countBelow (pat4 qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 2 4)
-      16777216 0 = 1995840 ∧
-    ∃ R : Finset ℕ, R.card = 498960 ∧ ∀ r ∈ R, r < 2 ^ 24 ∧ ∃ w : List ℕ, (∀ l ∈ w, l < 3) ∧
-      canon4 2 4 (applyPath cosetRowsT w cosetBase) = r :=
-  Certificates.certificate10042
-
 theorem co1FourT_ref :
     ∀ v v' : Fin 24 → ZMod 2,
     FourPattern (toVecD 24 2) (toVecD 24 4) v → FourPattern (toVecD 24 2) (toVecD 24 4) v' →
       ∃ g : Co1, g • toVecD 24 2 = toVecD 24 2 ∧ g • toVecD 24 4 = toVecD 24 4 ∧
         CosetEq (toVecD 24 2) (toVecD 24 4) (g • v) v' := by
-  obtain ⟨hfix, h40, hcnt, R, hR, hRm⟩ := cosetFacts_ok
+  obtain ⟨hfix, h40, hcnt, R, hR, hRm⟩ := Certificates.certificate10042
   obtain ⟨gl, hgl⟩ := exists_cosetElems
   have h3 : cosetRowsT.size = 3 := by decide
   have hstab : ∀ l < cosetRowsT.size, gl l • toVecD 24 2 = toVecD 24 2 ∧
@@ -89,7 +79,7 @@ theorem co1FourT_ref :
         CosetEq (toVecD 24 2) (toVecD 24 4) (g • toVecD 24 cosetBase) v := by
     intro v hv
     obtain ⟨u, hu, rfl⟩ : v ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-      rw [toVecD_image_Iio]; trivial
+      rw [Odd.toVecD_image_Iio]; trivial
     have hu' : u < 2 ^ 24 := hu
     have hcu : canon4 2 4 u < 2 ^ 24 := lt_of_le_of_lt (canon4_le u) hu'
     have hmem : canon4 2 4 u ∈ canonPatSet (pat4 qRows (orbitOf 2 98280).pts

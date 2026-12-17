@@ -73,16 +73,11 @@ private lemma l6m5_M_gram (c b) (hgram : l6m5_Gram c b) :
   rw [Finset.sum_comm]
   exact l6m5_gram_sum c b hgram k l
 
-private lemma l6m5_cartan_det : (Tag.cartan .E8).det = 1 := by
-  change (Tag.cartanE 8).det = 1
-  rw [cartanE_eq, CartanMatrix.E_det (by norm_num)]
-  norm_num
-
 private lemma l6m5_M_det_unit (c b) (hgram : l6m5_Gram c b) : IsUnit (l6m5_M c b).det := by
   have hM := l6m5_M_gram c b hgram
   have hdet : (l6m5_M c b).det * (l6m5_M c b).det = 1 := by
     have h := congrArg Matrix.det hM
-    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, l6m5_cartan_det] at h
+    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, LieType.Chevalley.det_cartan_E8] at h
     simpa using h
   exact isUnit_iff_dvd_one.mpr ⟨_, by rw [mul_comm, hdet]⟩
 
@@ -104,19 +99,6 @@ private lemma l6m5_iso (c b) (hgram : l6m5_Gram c b) (x y : Fin Tag.E8.rank → 
   rw [l6m5_dot_mulVec c b (Matrix.mulVec (Tag.cartan .E8) (Matrix.mulVec (l6m5_M c b) y)) x]
   simp only [Matrix.mulVec_mulVec]
   rw [← Matrix.mul_assoc, l6m5_M_gram c b hgram]
-
-private lemma l6m5_iform_smul
-    (w : WeylGroup .E8) (u v : Fin Tag.E8.rank → ℤ) :
-    iform (τ := .E8) (w • u) (w • v) = iform (τ := .E8) u v := by
-  induction w using (coxeterSystem .E8).simple_induction_left generalizing u v with
-  | one => simp
-  | mul_simple_left w i ih =>
-    rw [mul_smul, mul_smul, simple_smul, simple_smul, iform_reflect, ih]
-
-private lemma l6m5_smul_int (w : WeylGroup .E8) (m : ℤ) (v : Fin Tag.E8.rank → ℤ) :
-    w • (m • v) = m • (w • v) := by
-  rw [smul_def, smul_def]
-  exact LinearMap.map_smul (weylAction (isFiniteType_cartan .E8) w) m v
 
 private noncomputable def l6m5_U (c b) (hgram : l6m5_Gram c b) :
     (Module.End ℤ (Fin Tag.E8.rank → ℤ))ˣ where
@@ -151,7 +133,7 @@ private lemma l6m5_reflRoot_apply
         ∑ l, Tag.cartan .E8 j l * ((w⁻¹) • x) l := by
       rw [iform_single_right]
       simp [Tag.symmetrizer]
-    rw [← h1, ← l6m5_iform_smul w ((w⁻¹) • x) (Pi.single j 1), smul_inv_smul]
+    rw [← h1, ← l6m7_iform_smul w ((w⁻¹) • x) (Pi.single j 1), smul_inv_smul]
   rw [reflect, smul_sub, l6m5_smul_int, smul_inv_smul, hc]
 
 private lemma l6m5_U_conj_apply

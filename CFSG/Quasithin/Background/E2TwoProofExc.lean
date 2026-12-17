@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E2TwoProofFam
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Cov
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 public section
 
@@ -16,12 +18,6 @@ namespace E2P
 theorem subgroupOf_ne_top_of_ne {G : Type} [Group G] {P C : Subgroup G} (hP : P ≤ C)
     (hne : P ≠ C) : P.subgroupOf C ≠ ⊤ := fun h =>
   hne (le_antisymm hP (Subgroup.subgroupOf_eq_top.mp h))
-
-theorem subgroupOf_sup_eq_top {G : Type} [Group G] {P₀ P₁ C : Subgroup G} (h₀ : P₀ ≤ C)
-    (h₁ : P₁ ≤ C) (hgen : P₀ ⊔ P₁ = C) : P₀.subgroupOf C ⊔ P₁.subgroupOf C = ⊤ := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le h₀,
-    Subgroup.map_subgroupOf_eq_of_le h₁, hgen, Subgroup.map_top, Subgroup.range_subtype]
 
 variable {X : Type} [Group X] [Finite X] {K T M : Subgroup X}
 
@@ -46,7 +42,7 @@ theorem ASHyp.not_g2
     (Subgroup.subgroupOf_mono _ (posUnipotent_le_parabolicSubgroup _))
     (Subgroup.subgroupOf_mono _ (posUnipotent_le_parabolicSubgroup _))
     (subgroupOf_ne_top_of_ne hP₀C h0ne) (subgroupOf_ne_top_of_ne hP₁C h1ne)
-    (subgroupOf_sup_eq_top hP₀C hP₁C hgen)
+    (OddStandard.HigherRank.YamadaG23.sup_subgroupOf_eq hP₀C hP₁C hgen)
     fun α hα => ⟨Setup.X6.G2_invariant_parabolic hK4 hα _,
       Setup.X6.G2_invariant_parabolic hK4 hα _⟩
 
@@ -100,11 +96,11 @@ theorem ASHyp.not_tits
     Setup.X6.TitsLat.titsFlagStab_le_point Setup.X6.TitsLat.titsFlagStab_le_line hHt hNt
     (Setup.X6.generation_of_overgroup_lattice Sporadic.Schreier.Tits.card_titsPointStab
       Sporadic.Schreier.Tits.card_titsLineStab Setup.X6.TitsLat.titsFlagStab_le_point
-      Sporadic.Schreier.Tits.card_titsFlagStab Setup.X6.TitsLat.tits_overgroups)
+      Sporadic.Schreier.Tits.card_titsFlagStab CertificateChecks.KernelLocalQT.Tits4139.overgroups)
     fun α hα => Setup.X6.invariant_of_overgroup_lattice Sporadic.Schreier.Tits.card_titsFlagStab
       Sporadic.Schreier.Tits.card_titsPointStab Sporadic.Schreier.Tits.card_titsLineStab
       Setup.X6.TitsLat.titsFlagStab_le_point Setup.X6.TitsLat.titsFlagStab_le_line
-      Setup.X6.TitsLat.tits_overgroups hα
+      CertificateChecks.KernelLocalQT.Tits4139.overgroups hα
 
 theorem e22Char2ExcFam
     : E22Char2ExcFam := by

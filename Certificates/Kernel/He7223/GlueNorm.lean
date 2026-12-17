@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.He7223.GlueCent
+import CFSG.Certificates.Kernel.VecKSound
 
 public section
 
@@ -43,14 +44,11 @@ theorem LG_letters : ∀ j < 3, lettersOK 2 (lg j) = true := by decide +kernel
 
 theorem GW_letters2 : ∀ j < 7, lettersOK 2 (gw j) = true := by decide +kernel
 
-theorem andB_true {a b : Bool} (h : CFSG.KLie.CT.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
-
 theorem orderOf_y5 :
     orderOf (elt y5W) = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   rw [y5W_eq]
-  obtain ⟨h5, h1⟩ := andB_true ch7223y5
+  obtain ⟨h5, h1⟩ := CFSG.KC.VecK.andB_true ch7223y5
   have hm : elt (gw 6) ∈ heP := elt_mem_heP (GW_letters2 6 (by norm_num))
   have hl : ∀ wd ∈ [gw 6, gw 6, gw 6, gw 6, gw 6], lettersOK gens3.length wd = true := by
     intro wd hw

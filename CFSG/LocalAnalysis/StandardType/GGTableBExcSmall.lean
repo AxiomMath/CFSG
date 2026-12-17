@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowCyclic
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwDThree
 public import CFSG.LocalAnalysis.StandardType.MarkingSmall
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -80,15 +84,15 @@ theorem largeEvenLabelAll_card_lt_twB2 {p : ℕ} {lab : LargeEvenLabel}
   have : Finite (LargeEvenSzGroup ((n - 1) / 2) K) := Subtype.finite
   have : Finite (LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K)) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  have := TableBSymp.finite_mulAut (R := LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K))
+  have := finite_mulAut_82 (G := LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K))
   have hXle : X ≤ (MulAut.conj : LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K) →*
       MulAut (LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K))).range :=
     fun x hx => hXI hx
   have hdvd : Nat.card X ∣ (2 ^ n) ^ 2 * (2 ^ n - 1) * ((2 ^ n) ^ 2 + 1) := by
     refine dvd_trans (Subgroup.card_dvd_of_le hXle) (dvd_trans (Subgroup.card_range_dvd _) ?_)
     refine dvd_trans (Subgroup.card_quotient_dvd_card _) ?_
-    rw [largeEvenSzGroup_eq _ K, CFSG.LieType.Ree.suzuki_order hK, hna]
-  rw [card_eq_one_of_dvd_of_not_dvd (TableB.isPGroup_of_isElemAbelian hX) hdvd
+    rw [Assembly.largeEvenSzGroup_eq_suzukiGroup _ K, CFSG.LieType.Ree.suzuki_order hK, hna]
+  rw [card_eq_one_of_dvd_of_not_dvd (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX) hdvd
     (not_dvd_card_suzuki hp hp2 hpn)]
   exact Nat.one_lt_pow (by norm_num) hp.one_lt
 
@@ -168,7 +172,7 @@ theorem card_lt_cube_G2 [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p
       simp only [hq1, hm2, geomSum_cast hq1, one_pow]
       decide
     obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hidx
-      (TableB.isPGroup_of_isElemAbelian hE)
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     have hcard : Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
       Subgroup.card_map_of_injective (MulAut.conj g).injective
     rcases le_torusPow_or_card_lt_of_le_weylX (B := 3 ^ 3) Nat.prime_three hpq

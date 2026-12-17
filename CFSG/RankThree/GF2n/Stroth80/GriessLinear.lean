@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.GriessCover
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -30,10 +32,6 @@ section Models
 
 variable {K : Type} [Field K]
 
-theorem two_pow_ge_four {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
 theorem card_statedScalars_subgroupOf_statedSL [Finite K] {m : ℕ} (hm : 1 ≤ m) :
     Nat.card ((StatedScalars (Fin m) K).subgroupOf (StatedSL m K)) =
       Nat.gcd m (Nat.card K - 1) := by
@@ -43,13 +41,13 @@ theorem card_statedScalars_subgroupOf_statedSL [Finite K] {m : ℕ} (hm : 1 ≤ 
       (specialLinearGroupEquivStatedSL m K : Matrix.SpecialLinearGroup (Fin m) K →* StatedSL m K)
       (specialLinearGroupEquivStatedSL m K).injective).toEquiv]
   rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity'
-    (⟨0, hm⟩ : Fin m)).toEquiv, CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd,
+    (⟨0, hm⟩ : Fin m)).toEquiv, natCard_rootsOfUnity_eq_gcd,
     Fintype.card_fin, Nat.gcd_comm]
 
 theorem lieModel_statedProj_sl [Finite K] {m f : ℕ} (hm : 2 ≤ m) (hf : 2 ≤ f)
     (hK : Nat.card K = 2 ^ f) :
     Models.LieModel (StatedProj (StatedSL m K)) .PSL m 2 f := by
-  have h4 := two_pow_ge_four hf
+  have h4 := four_le_two_pow hf
   have hadm : StatedLieAdmissible .PSL m 2 f :=
     ⟨Nat.prime_two, by omega, hm, fun h => by simp at h; omega, fun h => by simp at h; omega⟩
   exact ⟨hadm, Or.inl ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩⟩
@@ -57,7 +55,7 @@ theorem lieModel_statedProj_sl [Finite K] {m f : ℕ} (hm : 2 ≤ m) (hf : 2 ≤
 theorem lieModel_statedProj_sp [Finite K] {m f : ℕ} (hm : 2 ≤ m) (hf : 2 ≤ f)
     (hK : Nat.card K = 2 ^ f) :
     Models.LieModel (StatedProj (StatedSp m K)) .PSp m 2 f := by
-  have h4 := two_pow_ge_four hf
+  have h4 := four_le_two_pow hf
   have hadm : StatedLieAdmissible .PSp m 2 f :=
     ⟨Nat.prime_two, by omega, hm, fun h => by simp at h; omega⟩
   exact ⟨hadm, Or.inl ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩⟩
@@ -80,16 +78,6 @@ section Orders
 
 theorem genericOrders_psl (m f : ℕ) : genericOrders .PSL m 2 f = (Nat.gcd m (2 ^ f - 1), 1) := by
   simp [genericOrders]
-
-theorem odd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : ¬ 2 ∣ 2 ^ f - 1 := by
-  have h1 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  have h2 : 0 < 2 ^ f := by positivity
-  omega
-
-theorem genericOrders_psp_eq_one {m f : ℕ} (hf : 1 ≤ f) : genericOrders .PSp m 2 f = (1, 1) := by
-  have h : Nat.gcd 2 (2 ^ f - 1) = 1 :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (odd_two_pow_sub_one hf)
-  simp [genericOrders, h]
 
 theorem exceptionalOrders_psp_eq_one {m f : ℕ} (hf : 2 ≤ f) :
     exceptionalOrders .PSp m 2 f = (1, 1) := by
@@ -141,7 +129,7 @@ theorem statedSL_ker_card_dvd (hGA : GriessAllModelsStatement) {m f : ℕ} (hm :
     (S := (StatedScalars (Fin m) K).subgroupOf (StatedSL m K))
     (CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _)
     (lieModel_statedProj_sl hm hf hK) hE π₁ hπ₁ (hk₁ ▸ hker)
-  rw [card_generic_prod_exceptional, genericOrders_psl,
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', genericOrders_psl,
     card_statedScalars_subgroupOf_statedSL (by omega), hk₁, hK] at h
   have hg : 0 < Nat.gcd m (2 ^ f - 1) := Nat.gcd_pos_of_pos_left _ (by omega)
   rw [mul_one, mul_comm (Nat.card π.ker)] at h
@@ -156,7 +144,7 @@ theorem statedSp_ker_eq_bot (hGA : GriessAllModelsStatement) {m f : ℕ} (hm : 2
     (S := (StatedScalars (Fin m ⊕ Fin m) K).subgroupOf (StatedSp m K))
     (CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _)
     (lieModel_statedProj_sp hm hf hK) hE π₁ hπ₁ (hk₁ ▸ hker)
-  rw [card_generic_prod_exceptional, genericOrders_psp_eq_one (by omega),
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', Tim79a.genericOrders_psp_two_pow_eq_one (by omega),
     exceptionalOrders_psp_eq_one hf, hk₁] at h
   have h1 : Nat.card π.ker ∣ 1 * 1 * (1 * 1) := (Dvd.intro _ rfl).trans h
   exact Subgroup.card_eq_one.mp (Nat.dvd_one.mp h1)
@@ -170,7 +158,7 @@ theorem statedOmegaPlus_ker_eq_bot (hGA : GriessAllModelsStatement) {m f : ℕ} 
     (S := (StatedScalars (Fin m ⊕ Fin m) K).subgroupOf (StatedOmega (StatedQuadPlus m K)))
     (CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _)
     (lieModel_statedProj_omegaPlus hm (by omega) hK) hE π₁ hπ₁ (hk₁ ▸ hker)
-  rw [card_generic_prod_exceptional, genericOrders_omegaPlus_eq_one (by omega),
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', genericOrders_omegaPlus_eq_one (by omega),
     exceptionalOrders_omegaPlus_eq_one hf, hk₁] at h
   have h1 : Nat.card π.ker ∣ 1 * 1 * (1 * 1) := (Dvd.intro _ rfl).trans h
   exact Subgroup.card_eq_one.mp (Nat.dvd_one.mp h1)
@@ -186,7 +174,7 @@ theorem statedOmegaMinus_ker_eq_bot (hGA : GriessAllModelsStatement) {m f : ℕ}
       (StatedOmega (StatedQuadMinus m K b c)))
     (CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _)
     (lieModel_statedProj_omegaMinus hm hf hK hirr) hE π₁ hπ₁ (hk₁ ▸ hker)
-  rw [card_generic_prod_exceptional, genericOrders_omegaMinus_eq_one (by omega) hf,
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', genericOrders_omegaMinus_eq_one (by omega) hf,
     exceptionalOrders_omegaMinus_eq_one, hk₁] at h
   have h1 : Nat.card π.ker ∣ 1 * 1 * (1 * 1) := (Dvd.intro _ rfl).trans h
   exact Subgroup.card_eq_one.mp (Nat.dvd_one.mp h1)

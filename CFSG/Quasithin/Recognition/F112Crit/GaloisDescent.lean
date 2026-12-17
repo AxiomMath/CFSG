@@ -144,12 +144,12 @@ theorem dvd_card_sub_one [Finite A] {x : A ≃+ A} {p : ℕ} (hp : p.Prime)
     refine Equiv.ext fun w => Subtype.ext ?_
     rw [hσn, hxp]
     rfl
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) hσ
-  have hcard : (Equiv.Perm.support σ)ᶜ.card = 1 := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) hσ
+  have hcard : (Equiv.Perm.supportFinset σ)ᶜ.card = 1 := by
     rw [Finset.card_eq_one]
     refine ⟨⟨0, W.zero_mem⟩, ?_⟩
     ext w
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hw
       have h1 : x (w : A) = (w : A) := congrArg Subtype.val hw

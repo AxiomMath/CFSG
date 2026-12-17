@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitParab
 import Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -213,11 +215,6 @@ theorem not_centralizer_le_projStabilizer {ω : K} (hω1 : ω ≠ 1) (hω3 : ω 
     (fun v hv => (mem_stabilizer.mp huW) ▸ ⟨v, hv, rfl⟩)
     (fun v hv => (mem_stabilizer.mp hσW) ▸ ⟨v, hv, rfl⟩) hW0)
 
-theorem commutator_le_self' {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem exists_mem_commutator_of_mem {W : Submodule K (Fin 3 → K)} {x : projectiveSL 3 K}
     (hx : x ∈ ⁅projStabilizer W, projStabilizer W⁆) :
     ∃ u ∈ ⁅stabilizer W, stabilizer W⁆, proj 3 K u = x := by
@@ -267,7 +264,7 @@ theorem not_centralizer_le_projStabilizer_one {ω : K} (hω1 : ω ≠ 1) (hω3 :
     ¬ Subgroup.centralizer ({x} : Set (projectiveSL 3 K)) ≤ projStabilizer (flagSpace 3 K 1) := by
   obtain ⟨u, hu, rfl, hu3, -⟩ := exists_lift_of_mem_commutator_one hx3 hx
   refine not_centralizer_le_projStabilizer hω1 hω3 hu3 (fun h => hx1 (proj_eq_one_iff.mpr h)) ?_
-    ?_ (commutator_le_self' _ hu)
+    ?_ (Subgroup.commutator_le_self _ hu)
   · rw [Submodule.ne_bot_iff]
     exact ⟨_, single_zero_mem_flagSpace_one, Pi.single_ne_zero_iff.mpr one_ne_zero⟩
   · intro htop
@@ -281,7 +278,7 @@ theorem not_centralizer_le_projStabilizer_two {ω : K} (hω1 : ω ≠ 1) (hω3 :
     ¬ Subgroup.centralizer ({x} : Set (projectiveSL 3 K)) ≤ projStabilizer (flagSpace 3 K 2) := by
   obtain ⟨u, hu, rfl, hu3, -⟩ := exists_lift_of_mem_commutator_two hx3 hx
   refine not_centralizer_le_projStabilizer hω1 hω3 hu3 (fun h => hx1 (proj_eq_one_iff.mpr h)) ?_
-    ?_ (commutator_le_self' _ hu)
+    ?_ (Subgroup.commutator_le_self _ hu)
   · rw [Submodule.ne_bot_iff]
     exact ⟨Pi.single 0 1, mem_flagSpace_two_iff.mpr (by simp),
       Pi.single_ne_zero_iff.mpr one_ne_zero⟩

@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -149,14 +150,6 @@ theorem chk2_spec {n : ℕ} {dat : List (List ℕ × List ℕ)} (h : chk2 n dat 
     · exact Or.inr (Or.inr (Or.inr (Or.inl h2)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr h2)))
 
-theorem card_le_of_subset {G : Type*} [Group G] (B : Subgroup G) (s : Finset G)
-    (h : ∀ x ∈ B, x ∈ s) : Nat.card B ≤ s.card := by
-  classical
-  have : (B : Set G) ⊆ (s : Set G) := fun x hx => h x hx
-  calc Nat.card B = (B : Set G).ncard := (Nat.card_coe_set_eq _).symm
-    _ ≤ (s : Set G).ncard := Set.ncard_le_ncard this (Finset.finite_toSet s)
-    _ = s.card := Set.ncard_coe_finset s
-
 theorem cube_bound_one {S B : Subgroup (MulAut V)} (hBS : B ≤ S) (hB1 : B ≠ ⊥)
     (hsq : ∀ s ∈ B, s * s = 1) (hq : ∀ s ∈ B, ∀ t ∈ B, ∀ v, s (t v * v) = t v * v)
     (dat : List (List ℕ × List ℕ))
@@ -176,7 +169,7 @@ theorem cube_bound_one {S B : Subgroup (MulAut V)} (hBS : B ≤ S) (hB1 : B ≠ 
     rcases hpair d' hd' d hd with he | hn
     · exact hc.2 (actsBy_unique hsd' (he ▸ htd))
     · exact false_of_nonQuad hsd' htd (hdat d' hd').1 (hdat d hd).1 (hq s hs t htB) hn
-  have hB : Nat.card B ≤ 2 := (card_le_of_subset B _ hsub).trans (Finset.card_le_two)
+  have hB : Nat.card B ≤ 2 := (card_le_of_forall_mem B _ hsub).trans (Finset.card_le_two)
   obtain ⟨hr, hws, hnd⟩ := rankOK_spec (hdat d hd).2
   have hfix := two_pow_mul_card_le htd (hdat d hd).1 hws hnd (F := fixV B)
     (fun v hv => hv t htB)
@@ -210,7 +203,7 @@ theorem cube_bound_two {S B : Subgroup (MulAut V)} (hBS : B ≤ S) (hB1 : B ≠ 
   · have hsub : ∀ s ∈ B, s ∈ ({1, (t : MulAut V)} : Finset (MulAut V)) := by
       intro s hs
       rcases hall s hs with h | h <;> simp [h]
-    exact (card_le_of_subset B _ hsub).trans (Finset.card_le_two.trans (by norm_num))
+    exact (card_le_of_forall_mem B _ hsub).trans (Finset.card_le_two.trans (by norm_num))
   push Not at hall
   obtain ⟨s, hsB, hs1, hst⟩ := hall
   obtain ⟨d', hd', hsd'⟩ := hcov s (hBS hsB) (hsq s hsB) hs1
@@ -231,7 +224,7 @@ theorem cube_bound_two {S B : Subgroup (MulAut V)} (hBS : B ≤ S) (hB1 : B ≠ 
       · exact hust (actsBy_unique hud'' (h ▸ actsBy_mul hsd' htd (hdat d hd).1))
       · exact false_of_nonQuad hsd' hud'' (hdat d' hd').1 (hdat d'' hd'').1 (hq s hsB u hu) h
       · exact false_of_nonQuad htd hud'' (hdat d hd).1 (hdat d'' hd'').1 (hq t htB u hu) h
-  exact (card_le_of_subset B _ hsub).trans Finset.card_le_four
+  exact (card_le_of_forall_mem B _ hsub).trans Finset.card_le_four
 
 end Coords
 

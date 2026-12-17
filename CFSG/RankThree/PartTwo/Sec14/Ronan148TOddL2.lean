@@ -33,14 +33,18 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.ON.Certificate
 
 public section
 
@@ -54,7 +58,7 @@ open CFSG.RankThree.PartTwo.KFacts (IsInnerAut)
 theorem pPrimeCoreOf_eq_bot_of_isPGroup {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     (hH : IsPGroup 3 H) : pPrimeCoreOf 3 H = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc := CFSG.coprime_card_pPrimeCore 3 H
+  have hc := LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 H
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hH
   have hdvd : Nat.card (CFSG.pPrimeCore 3 H) ∣ 3 ^ k := hk ▸ Subgroup.card_subgroup_dvd_card _
   have h1 : Nat.card (CFSG.pPrimeCore 3 H) = 1 :=
@@ -64,7 +68,7 @@ theorem pPrimeCoreOf_eq_bot_of_isPGroup {G : Type*} [Group G] [Finite G] {H : Su
 
 theorem pPrimeCoreOf_eq_bot_of_isSimpleGroup {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     [IsSimpleGroup H] (h3 : 3 ∣ Nat.card H) : pPrimeCoreOf 3 H = ⊥ := by
-  have hc := CFSG.coprime_card_pPrimeCore 3 H
+  have hc := LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 H
   have := CFSG.pPrimeCore_normal (p := 3) (G := H)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pPrimeCore 3 H) with h | h
   · unfold pPrimeCoreOf
@@ -111,25 +115,6 @@ section Model
 
 variable {S : Type} [Group S] [Finite S] {F : Type} [Field F] [Finite F]
 
-omit [Finite S] in
-theorem conj_injective_of_psl2 (e : S ≃* PSL2 F) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro s hs
-  have hsZ : e s ∈ Subgroup.center (PSL2 F) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun σ : MulAut S => σ (e.symm g)) hs
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    have h' : s * e.symm g = e.symm g * s := by
-      calc s * e.symm g = s * e.symm g * s⁻¹ * s := by group
-        _ = e.symm g * s := by rw [h]
-    have := congrArg e h'
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    exact this.symm
-  rw [psl2_center_eq_bot F, Subgroup.mem_bot] at hsZ
-  exact e.injective (hsZ.trans (map_one e).symm)
-
 theorem pPrimeCoreOf_autFix_eq_bot_of_outer (e : S ≃* PSL2 F) {r f : ℕ} (hr : r.Prime)
     (hr5 : 5 ≤ r) (hF : Nat.card F = r ^ f) {α : MulAut S} (hα3 : α ^ 3 = 1)
     (hout : ¬ IsInnerAut α) : pPrimeCoreOf 3 (Sec4.autFix α) = ⊥ := by
@@ -170,7 +155,7 @@ theorem mem_zpowers_of_isInnerAut (e : S ≃* PSL2 F) (h3 : ringChar F ≠ 3) (h
     {ε₀ ε₁ : MulAut S} (h₀ : ε₀ ∈ E) (h₀1 : ε₀ ≠ 1) (h₀i : IsInnerAut ε₀) (h₁ : ε₁ ∈ E)
     (h₁i : IsInnerAut ε₁) : ε₁ ∈ Subgroup.zpowers ε₀ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   by_contra h₁0
   have hEeq := sup_zpowers_eq_of_not_mem hE9 hE3 h₀ h₀1 h₁ h₁0
   have hEI : E ≤ (MulAut.conj : S →* MulAut S).range := by

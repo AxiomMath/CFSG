@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOuterSylowStep
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -62,16 +63,6 @@ theorem eight_four_one_eq (q : ℕ) (hq : 1 ≤ q) :
   have h4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
   zify [h4]
   ring
-
-theorem four_sub_one_eq (q : ℕ) (hq : 1 ≤ q) : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have h4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
-  zify [h2, h4]
-  ring
-
-theorem sq_sub_one_dvd_sixth (q : ℕ) : q ^ 2 - 1 ∣ q ^ 6 - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 3
-  simpa [← pow_mul] using this
 
 end Arith
 
@@ -159,7 +150,7 @@ theorem numerator_trialityD4_factorization_lt (hp2 : p ≠ 2) {q : ℕ} (hq : 2 
               omega] at h2'
             exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1 h2')
           · have hdvd4 : p ∣ q ^ 4 - 1 := by
-              rw [four_sub_one_eq q hq1]
+              rw [four_sub_one_eq' q hq1]
               exact Dvd.dvd.mul_left hEd _
             rw [eight_four_one_eq q hq1] at hC
             have h3 : p ∣ 3 := (Nat.dvd_add_right (Dvd.dvd.mul_right hdvd4 _)).1 hC
@@ -194,7 +185,7 @@ theorem factorization_G2_lt_trialityD4 {q : ℕ} (hq : 2 ≤ q) :
     mul_ne_zero (pow_ne_zero _ hq0) (by omega)
   rw [numerator_trialityD4_eq_mul_G2, Nat.factorization_mul hG hX]
   have := Nat.Prime.factorization_pos_of_dvd Nat.prime_three hX (three_dvd_sixth_mul q)
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   omega
 
 end CFSG.AGLEmbedding.OuterSylow

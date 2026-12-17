@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -69,7 +72,7 @@ theorem le_of_le_sup_commutator {T N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N 
   have htop' : H ⊔ frattini ↥T = ⊤ :=
     eq_top_iff.mpr (htop.symm.le.trans
       (sup_le_sup_left (CFSG.commutator_le_frattini_of_isPGroup (p := 2)) _))
-  have hHtop : H = ⊤ := CFSG.lemma_1_7_a (p := 2) H htop'
+  have hHtop : H = ⊤ := frattini_nongenerating_of_isPGroup (p := 2) H htop'
   intro x hx
   have hmem : (⟨x, hx⟩ : ↥T) ∈ H := hHtop ▸ Subgroup.mem_top _
   exact hmem
@@ -150,23 +153,6 @@ theorem inf_centralizer_le_commutator {T : Subgroup G} {c : G} (hT : IsPGroup 2 
   rw [← hmap]
   exact ⟨⟨t, ht⟩, htT, rfl⟩
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three {c : G} (hc3 : c ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers c) := fun g => ⟨1, Subtype.ext (by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hc3, one_zpow, Subgroup.coe_one])⟩
-
-theorem not_three_dvd_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h3
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX
-  rw [hn] at h3
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
-
 theorem commutator_le_iSup_commutator {B V : Subgroup G} {c : G}
     (hB : CFSG.Assembly.IsElemAbelian 3 B) (hB9 : 3 ^ 2 ≤ Nat.card B) (hc3 : c ^ 3 = 1)
     (hcB : ∀ b ∈ B, b * c = c * b) (hBV : B ≤ Subgroup.normalizer (V : Set G))
@@ -176,7 +162,7 @@ theorem commutator_le_iSup_commutator {B V : Subgroup G} {c : G}
   set T := ⁅V, Subgroup.zpowers c⁆ with hT
   set N := ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1),
     ⁅V ⊓ Subgroup.centralizer ({b} : Set G), Subgroup.zpowers c⁆ with hN
-  have hc3' := isPGroup_zpowers_of_pow_three hc3
+  have hc3' := isPGroup_three_zpowers hc3
   have hcZ : Subgroup.zpowers c ≤ Subgroup.normalizer (V : Set G) := Subgroup.zpowers_le.mpr hcV
   have hTV : T ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hcZ
   have hT2 : IsPGroup 2 T := hV.to_le hTV
@@ -186,29 +172,29 @@ theorem commutator_le_iSup_commutator {B V : Subgroup G} {c : G}
     exact h (Subgroup.mem_zpowers c)
   have hTc : T = ⁅T, Subgroup.zpowers c⁆ :=
     (CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three
-      (Subgroup.zpowers c) V hc3' (not_three_dvd_of_isPGroup_two hV) hcZ).symm
+      (Subgroup.zpowers c) V hc3' (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hV) hcZ).symm
   have hNT : N ≤ T := iSup_le fun b => iSup_le fun _ => iSup_le fun _ =>
     Subgroup.commutator_mono inf_le_left le_rfl
   have hBT : B ≤ Subgroup.normalizer (T : Set G) := by
     intro b hb
     have hbc : b ∈ Subgroup.centralizer ({c} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr (hcB b hb)
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [hT, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hBV hb),
-      Late.map_conj_eq_of_mem_normalizer (centralizer_singleton_le_normalizer_zpowers c hbc)]
+    refine mem_normalizer_of_map_conj_eq_self ?_
+    rw [hT, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBV hb),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (ggCentralizer_le_normalizer_zpowers c hbc)]
   have hTle : T ≤ N ⊔ ⁅T, T⁆ := by
     refine Sec5.le_of_forall_inf_centralizer_le Nat.prime_three hB hB9 hBT
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_of_isPGroup_two hT2))
+      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hT2))
       fun b hb hb1 => ?_
     set R := T ⊓ Subgroup.centralizer ({b} : Set G) with hR
     have hcb : c ∈ Subgroup.centralizer ({b} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr (hcB b hb).symm
     have hcR : Subgroup.zpowers c ≤ Subgroup.normalizer (R : Set G) :=
-      Late.le_normalizer_inf (Subgroup.zpowers_le.mpr hcT)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr hcT)
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hcb))
     rw [CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization 3
       Nat.prime_three (Subgroup.zpowers c) R hc3'
-      (not_three_dvd_of_isPGroup_two (hT2.to_le inf_le_left)) hcR]
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hT2.to_le inf_le_left)) hcR]
     refine sup_le ?_ ?_
     · exact (Subgroup.commutator_mono (inf_le_inf_right _ hTV) le_rfl).trans
         (le_sup_of_le_left (le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl))))
@@ -228,20 +214,20 @@ theorem le_sup_commutator_of_cover {Y L V : Subgroup G} {c : G}
   set T := ⁅V, Subgroup.zpowers c⁆ with hT
   set C := V ⊓ Subgroup.centralizer ({c} : Set G) with hC
   set N := L ⊔ T with hN
-  have hc3' := isPGroup_zpowers_of_pow_three hc3
+  have hc3' := isPGroup_three_zpowers hc3
   have hcZ : Subgroup.zpowers c ≤ Subgroup.normalizer (V : Set G) := Subgroup.zpowers_le.mpr hcV
   have hLT : L ≤ Subgroup.normalizer (T : Set G) := by
     intro l hl
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [hT, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hLV hl),
-      Late.map_conj_eq_of_mem_normalizer (centralizer_singleton_le_normalizer_zpowers c (hLc hl))]
+    refine mem_normalizer_of_map_conj_eq_self ?_
+    rw [hT, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hLV hl),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (ggCentralizer_le_normalizer_zpowers c (hLc hl))]
   have hVT : V ≤ Subgroup.normalizer (T : Set G) :=
     Subgroup.normalizer_commutator_ge_left V (Subgroup.zpowers c)
   have hCN : C ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_sup hCL (inf_le_left.trans hVT)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCL (inf_le_left.trans hVT)
   have hVfac :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization 3
-      Nat.prime_three (Subgroup.zpowers c) V hc3' (not_three_dvd_of_isPGroup_two hV) hcZ
+      Nat.prime_three (Subgroup.zpowers c) V hc3' (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hV) hcZ
   have hCC : V ⊓ Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) ≤ C :=
     inf_le_inf_left _ (Subgroup.centralizer_le
       (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers c)))

@@ -23,7 +23,7 @@ theorem exists_MPart [Finite K] {H : Subgroup (ModGL Tag.E8 K)} (hH : H ≤ adjo
   obtain ⟨g, hg, p, hp, β, hβ, ⟨w, hw⟩, hdeg, hB, hnot⟩ := lemma1 K hH hX hN
   have hUH : Uθ Tag.E8 K ≤ H := (Uθ_le_X1 K).trans ((X1_le_XS K).trans hX)
   rcases hdeg with h1 | h1 | h1
-  · refine case_one K (conjSub_le_of_mem_of_le hg hUH) ?_ hnot
+  · refine case_one K (TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hg hUH) ?_ hnot
     rw [hB]
     exact conjSub_le_Qθ hp (rootSubgroup_le_Qθ_E8 K ⟨hβ, h1⟩)
   · exact case_three K hH hX hg hp hβ h1 hB hnot
@@ -33,7 +33,7 @@ theorem exists_MPart [Finite K] {H : Subgroup (ModGL Tag.E8 K)} (hH : H ≤ adjo
       rfl
     refine case_two K hX hp ?_ ?_
     · rw [e]
-      exact conjSub_le_of_mem_of_le hg hUH
+      exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hg hUH
     · rw [e]
       exact hnot
 

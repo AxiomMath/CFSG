@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.SmithC27AltSetup
 public import CFSG.Quasithin.Background.SmithC27RLieBasic
 public import CFSG.LieType.SteinbergBROddSylowNormalizers
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,15 +21,6 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 @[expose] def IsRadSig (P : Subgroup (Perm α)) : Prop :=
   ∀ Y : Subgroup (Perm α), IsPGroup 2 Y →
     Subgroup.normalizer (P : Set (Perm α)) ≤ Subgroup.normalizer (Y : Set (Perm α)) → Y ≤ P
-
-omit [Fintype α] [DecidableEq α] in
-theorem mem_orbit_subgroup_iff {P : Subgroup (Perm α)} {x y : α} :
-    y ∈ orbit ↥P x ↔ ∃ g ∈ P, g x = y := by
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, g.2, rfl⟩
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨⟨g, hg⟩, rfl⟩
 
 omit [Fintype α] [DecidableEq α] in
 theorem mem_fixedPoints_subgroup_iff {P : Subgroup (Perm α)} {x : α} :
@@ -108,7 +103,7 @@ theorem IsRadSig.swap_mem {P : Subgroup (Perm α)} (hrad : IsRadSig P) {a b : α
       (m a = a ∧ m b = b) ∨ (m a = b ∧ m b = a)) :
     swap a b ∈ P := by
   have hY : IsPGroup 2 (Subgroup.zpowers (swap a b)) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, pow_two, swap_mul_self])
+    ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, pow_two, swap_mul_self])
   refine hrad _ hY (fun m hm => mem_normalizer_zpowers_of_commute ?_) (Subgroup.mem_zpowers _)
   rw [← swap_apply_apply]
   rcases hN m hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -162,7 +157,7 @@ theorem exists_pairing {P : Subgroup (Perm α)} (h2 : ∀ x : α, Nat.card (orbi
 omit [DecidableEq α] in
 theorem exists_sylow_le_of_not_two_dvd_index {C : Subgroup (Perm α)} (h : ¬ 2 ∣ C.index) :
     ∃ T : Subgroup (Perm α), IsSylowTwoOf T ⊤ ∧ T ≤ C := by
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup (Perm α)) ≤ C)
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup (Perm α)) ≤ C)
     (IsPGroup.of_card (n := 0) (by simp))
   refine ⟨T, ⟨le_top, hT.2.1, fun h2 => ?_⟩, hT.1⟩
   have e := Subgroup.relIndex_mul_relIndex T C ⊤ hT.1 le_top
@@ -175,24 +170,24 @@ theorem exists_sylow_le_of_not_two_dvd_index {C : Subgroup (Perm α)} (h : ¬ 2 
   · exact h h3
 
 theorem two_dvd_card_support_of_mul_self {z : Perm α} (hz : z * z = 1) :
-    2 ∣ z.support.card := by
-  have h1 : z.cycleType.sum = z.support.card := Perm.sum_cycleType z
+    2 ∣ z.supportFinset.card := by
+  have h1 : z.cycleType.sum = z.supportFinset.card := Perm.sum_cycleType z
   rw [cycleType_of_mul_self hz, Multiset.sum_replicate, smul_eq_mul] at h1
-  exact ⟨z.support.card / 2, by omega⟩
+  exact ⟨z.supportFinset.card / 2, by omega⟩
 
 theorem card_centralizer_of_mul_self {z : Perm α} (hz : z * z = 1) :
     Nat.card (Subgroup.centralizer {z}) =
-      (Fintype.card α - z.support.card).factorial * 2 ^ (z.support.card / 2) *
-        (z.support.card / 2).factorial := by
+      (Fintype.card α - z.supportFinset.card).factorial * 2 ^ (z.supportFinset.card / 2) *
+        (z.supportFinset.card / 2).factorial := by
   have hct := cycleType_of_mul_self hz
   have heven := two_dvd_card_support_of_mul_self hz
   rw [Perm.nat_card_centralizer, hct, Multiset.sum_replicate, Multiset.prod_replicate,
     smul_eq_mul, Nat.div_mul_cancel heven]
   congr 1
-  rcases Nat.eq_zero_or_pos (z.support.card / 2) with h0 | hpos
+  rcases Nat.eq_zero_or_pos (z.supportFinset.card / 2) with h0 | hpos
   · rw [h0]
     simp
-  · have hne : z.support.card / 2 ≠ 0 := by omega
+  · have hne : z.supportFinset.card / 2 ≠ 0 := by omega
     simp [Multiset.toFinset_replicate, hne]
 
 omit [DecidableEq α] in
@@ -286,7 +281,7 @@ theorem exists_sylow_le_normalizer_of_card {P : Subgroup (Perm α)} (hP : IsPGro
     ∃ T : Subgroup (Perm α), IsSylowTwoOf T ⊤ ∧
       T ≤ Subgroup.normalizer (P : Set (Perm α)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, hT, hPT⟩ := A4.exists_isSylowTwoOf_ge (le_top : P ≤ ⊤) hP
+  obtain ⟨T, hT, hPT⟩ := Loc442Q.exists_sylowTwo_ge (le_top : P ≤ ⊤) hP
   refine ⟨T, hT, ?_⟩
   obtain ⟨j, hj⟩ := hT.2.1.exists_card_eq
   have hTi := Subgroup.card_mul_index T
@@ -326,10 +321,6 @@ theorem exists_sylow_le_normalizer_of_card {P : Subgroup (Perm α)} (hP : IsPGro
 
 end Generic
 
-theorem card_perm_fin_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem mem_orbit_of_mem_orbit {β : Type*} {P : Subgroup (Perm β)} {x y : β}
     (h : y ∈ orbit ↥P x) :
     orbit ↥P y = orbit ↥P x :=
@@ -341,7 +332,7 @@ theorem exists_sylow_le_normalizer_six {P : Subgroup (Perm (Fin 6))} (hP : IsPGr
       T ≤ Subgroup.normalizer (P : Set (Perm (Fin 6))) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard := card_perm_fin_six
+  have hcard := card_perm_six
   have hle6 : ∀ x : Fin 6, Nat.card (orbit ↥P x) ≤ 6 := fun x => by
     rw [Nat.card_coe_set_eq]
     exact (Set.ncard_le_card _).trans (by simp)
@@ -439,7 +430,7 @@ theorem exists_sylow_le_normalizer_six {P : Subgroup (Perm (Fin 6))} (hP : IsPGr
       rw [Subgroup.card_mul_index, hcard]
     rw [card_centralizer_of_mul_self hz, Fintype.card_fin] at key
     obtain ⟨t, ht⟩ := two_dvd_card_support_of_mul_self hz
-    have hs6 : z.support.card ≤ 6 := (Finset.card_le_univ _).trans (by simp)
+    have hs6 : z.supportFinset.card ≤ 6 := (Finset.card_le_univ _).trans (by simp)
     rw [ht] at key
     have ht3 : t ≤ 3 := by omega
     generalize (Subgroup.centralizer {z}).index = i at key ⊢
@@ -474,9 +465,9 @@ theorem normalizer_sylow_alt {n : ℕ} (hn : n = 6 ∨ n = 8)
 theorem inf_normalizer_le_of_sylow_alt {n : ℕ} (hn : n = 6 ∨ n = 8)
     {S : Subgroup (Perm (Fin n))} (hS : IsSylowTwoOf S (alternatingGroup (Fin n))) :
     alternatingGroup (Fin n) ⊓ Subgroup.normalizer (S : Set (Perm (Fin n))) ≤ S := by
-  have h1 := isSylowTwoOf_subgroupOf hS le_rfl
+  have h1 := AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf hS le_rfl
   rw [Subgroup.subgroupOf_self] at h1
-  obtain ⟨U, hU⟩ := exists_sylow_two_coe_eq h1
+  obtain ⟨U, hU⟩ := QA24.exists_sylow_two_of_top h1
   have hN := normalizer_sylow_alt hn U
   rw [hU] at hN
   rintro x ⟨hxA, hxN⟩

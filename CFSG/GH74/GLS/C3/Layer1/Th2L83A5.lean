@@ -101,7 +101,7 @@ theorem isElementaryAbelian_range_actOn (hKX : ∀ x ∈ X, ∀ k ∈ K, x * k *
     (hAel : CFSG.IsElementaryAbelian 2 ↥A) :
     CFSG.IsElementaryAbelian 2 ↥(actOn hKX hAX).range := by
   obtain ⟨hc, hs⟩ := Back.forall_of_isElementaryAbelian hAel
-  refine Back.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
   · obtain ⟨a, rfl⟩ := hu
     obtain ⟨b, rfl⟩ := hv
     rw [← map_mul, ← map_mul]
@@ -116,7 +116,7 @@ theorem pRank_le_trivSub_add_two [Finite G] (hKX : ∀ x ∈ X, ∀ k ∈ K, x *
     (e5 : kBar K ≃* alternatingGroup (Fin 5)) (hAel : CFSG.IsElementaryAbelian 2 ↥A) :
     pRank 2 ↥A ≤ pRank 2 ↥(trivSub hKX hAX) + 2 := by
   have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) :=
-    Th2.elemAbelian_of_le hAel (trivSub_le hKX hAX)
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel (trivSub_le hKX hAX)
   have h4 := card_le_four_of_aut_A5 e5 _ (isElementaryAbelian_range_actOn hKX hAX hAel)
   have hc := card_trivSub_mul_range hKX hAX
   rw [Back.card_eq_two_pow_pRank hAel, Back.card_eq_two_pow_pRank hEel] at hc
@@ -148,7 +148,7 @@ theorem l83_A5_two [Finite G] {M : Subgroup G} (hKX : ∀ x ∈ X, ∀ k ∈ K, 
     (hA4 : 4 ≤ pRank 2 ↥A)
     (hN : ∀ F : Subgroup G, F ≤ A → 2 ≤ pRank 2 ↥F → normalizer (F : Set G) ≤ M) : K ≤ M := by
   have hEA := trivSub_le hKX hAX
-  have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) := Th2.elemAbelian_of_le hAel hEA
+  have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hEA
   have hErk : 2 ≤ pRank 2 ↥(trivSub hKX hAX) := by
     have := pRank_le_trivSub_add_two hKX hAX e5 hAel
     omega
@@ -168,7 +168,7 @@ theorem l83_A5_three_klein [Finite G] {M : Subgroup G}
   obtain ⟨hc, hs⟩ := Back.forall_of_isElementaryAbelian hAel
   have hEA := trivSub_le hKX hAX
   have hEX : trivSub hKX hAX ≤ X := hEA.trans hAX
-  have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) := Th2.elemAbelian_of_le hAel hEA
+  have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hEA
   have hEtriv : ∀ (e : G) (he : e ∈ trivSub hKX hAX), Back.actHom hKX ⟨e, hEX he⟩ = 1 :=
     fun e he => ((mem_trivSub_iff hKX hAX).1 he).choose_spec
   have hO : pPrimeCoreOf 2 K ≤ M := pPrimeCoreOf_le_of_normalizers hKX 3 hAel hAX hA4 hN
@@ -200,7 +200,7 @@ theorem l83_A5_three_klein [Finite G] {M : Subgroup G}
       refine ⟨fun a ha b hb => ?_, eq_bot_iff.2 fun z hz => ?_⟩
       · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ha
         exact (Commute.zpow_left (hc u hu b (hEA hb)) m).eq
-      · rcases mem_zpowers_two hu2 hz.1 with h0 | h0
+      · rcases eq_one_or_eq_of_mem_zpowers_two hu2 hz.1 with h0 | h0
         · simp [h0]
         · exact absurd (h0 ▸ hz.2) huE
     have hrkF : 3 ≤ pRank 2 ↥(zpowers u ⊔ trivSub hKX hAX) := by
@@ -218,7 +218,7 @@ theorem l83_A5_three [Finite G] {M : Subgroup G} (hKX : ∀ x ∈ X, ∀ k ∈ K
   obtain ⟨hc, hs⟩ := Back.forall_of_isElementaryAbelian hAel
   have hEA := trivSub_le hKX hAX
   have hEX : trivSub hKX hAX ≤ X := hEA.trans hAX
-  have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) := Th2.elemAbelian_of_le hAel hEA
+  have hEel : CFSG.IsElementaryAbelian 2 ↥(trivSub hKX hAX) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hEA
   have hEtriv : ∀ (e : G) (he : e ∈ trivSub hKX hAX), Back.actHom hKX ⟨e, hEX he⟩ = 1 :=
     fun e he => ((mem_trivSub_iff hKX hAX).1 he).choose_spec
   have hO : pPrimeCoreOf 2 K ≤ M := pPrimeCoreOf_le_of_normalizers hKX 3 hAel hAX hA4 hN

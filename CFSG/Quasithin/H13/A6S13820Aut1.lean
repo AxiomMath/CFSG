@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.A3Structure312Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,29 +45,6 @@ section Inner
 
 variable {Q : Type} [Group Q]
 
-theorem mem_center_of_conj_eq_one20 {g : Q} (h : MulAut.conj g = 1) : g ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have hx : g * x * g⁻¹ = x := by
-    have := congrArg (fun φ : MulAut Q => φ x) h
-    simpa [MulAut.conj_apply] using this
-  calc x * g = g * x * g⁻¹ * g := by rw [hx]
-    _ = g * x := by group
-
-theorem conj_eq_one_of_mem_center20 {z : Q} (hz : z ∈ Subgroup.center Q) : MulAut.conj z = 1 := by
-  ext x
-  rw [MulAut.conj_apply, MulAut.one_apply, ← Subgroup.mem_center_iff.mp hz x,
-    mul_inv_cancel_right]
-
-theorem conj_conj20 (φ : MulAut Q) (g : Q) : φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem inner_normal20 : (MulAut.conj : Q →* MulAut Q).range.Normal := by
-  refine ⟨fun a ha φ => ?_⟩
-  obtain ⟨g, rfl⟩ := ha
-  exact ⟨φ g, (conj_conj20 φ g).symm⟩
-
 theorem apply_mem_of_map_eq20 {S : Subgroup Q} {α : MulAut Q} (h : S.map α.toMonoidHom = S)
     {s : Q} (hs : s ∈ S) : α s ∈ S := by
   rw [← h]
@@ -86,30 +67,6 @@ section Sylow
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-theorem mem_of_le_normalizer20 {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) {u : Q}
-    (hu : u ∈ Subgroup.normalizer (S : Set Q)) {k : ℕ} (hk : u ^ 2 ^ k = 1) : u ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (Subgroup.zpowers u) := by
-    obtain ⟨n, -, hn⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    exact IsPGroup.of_card (n := n) (by rw [Nat.card_zpowers, hn])
-  have hsup : IsPGroup 2 ↥(Subgroup.zpowers u ⊔ S) :=
-    IsPGroup.to_sup_of_normal_right' h2 hS.2.1 (Subgroup.zpowers_le.2 hu)
-  have hSM : S ≤ Subgroup.zpowers u ⊔ S := le_sup_right
-  have h1 := Subgroup.relIndex_mul_relIndex S (Subgroup.zpowers u ⊔ S) ⊤ hSM le_top
-  have hodd : ¬ 2 ∣ S.relIndex (Subgroup.zpowers u ⊔ S) := fun h =>
-    hS.2.2 (by
-      have : S.relIndex ⊤ = (S.subgroupOf ⊤).index := rfl
-      rw [← this, ← h1]
-      exact h.mul_right _)
-  have hidx : S.relIndex (Subgroup.zpowers u ⊔ S) = 1 := by
-    obtain ⟨n, hn⟩ := hsup.index (S.subgroupOf (Subgroup.zpowers u ⊔ S))
-    have hn' : S.relIndex (Subgroup.zpowers u ⊔ S) = 2 ^ n := hn
-    rcases n with _ | n
-    · simpa using hn'
-    · exact absurd (hn' ▸ dvd_pow_self 2 (Nat.succ_ne_zero n)) hodd
-  have hle : Subgroup.zpowers u ⊔ S ≤ S := Subgroup.relIndex_eq_one.mp hidx
-  exact hle (Subgroup.mem_sup_left (Subgroup.mem_zpowers u))
-
 theorem exists_mem_conj20 (hZ : Odd (Nat.card (Subgroup.center Q))) {S : Subgroup Q}
     (hS : IsSylowTwoOf S ⊤) {α : MulAut Q} {k : ℕ} (hk : α ^ 2 ^ k = 1)
     (hαS : S.map α.toMonoidHom = S) {g : Q} (hg : α = MulAut.conj g) :
@@ -125,7 +82,7 @@ theorem exists_mem_conj20 (hZ : Odd (Nat.card (Subgroup.center Q))) {S : Subgrou
   refine ⟨g ^ N, ?_, ?_⟩
   ·
     have hcz : g ^ 2 ^ k ∈ Subgroup.center Q := by
-      apply mem_center_of_conj_eq_one20
+      apply ii4_mem_center_of_conj_eq_one
       rw [map_pow, ← hg, hk]
     have hz1 : (g ^ 2 ^ k) ^ m = 1 := by
       have h := orderOf_dvd_natCard (⟨g ^ 2 ^ k, hcz⟩ : ↥(Subgroup.center Q))
@@ -148,20 +105,6 @@ theorem exists_mem_conj20 (hZ : Odd (Nat.card (Subgroup.center Q))) {S : Subgrou
     rw [hNj, pow_succ, pow_mul, hk, one_pow, one_mul]
 
 
-omit [Finite Q] in
-theorem mul_pow_mul_inv_mem20 {J : Subgroup Q} {y s : Q} (hy : y ∈ Subgroup.normalizer (J : Set Q))
-    (hs : s ∈ J) (m : ℕ) : (s * y) ^ m * (y ^ m)⁻¹ ∈ J := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hym : y ^ m ∈ Subgroup.normalizer (J : Set Q) := Subgroup.pow_mem _ hy m
-    have e : (s * y) ^ (m + 1) * (y ^ (m + 1))⁻¹ =
-        ((s * y) ^ m * (y ^ m)⁻¹) * (y ^ m * s * (y ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact J.mul_mem ih ((Subgroup.mem_normalizer_iff.mp hym s).mp hs)
-
 theorem eq_one_of_two_three20 {M : Type} [Monoid M] {x : M} {a b : ℕ} (h2 : x ^ 2 ^ b = 1)
     (h3 : x ^ 3 ^ a = 1) : x = 1 := by
   have hcop : Nat.Coprime (2 ^ b) (3 ^ a) := Nat.Coprime.pow _ _ (by norm_num)
@@ -174,7 +117,7 @@ theorem eq_one_of_inv20 {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) {ξ ω : MulA
     (hu : u ∈ S) (h : MulAut.conj u * ξ * (MulAut.conj u)⁻¹ = ω * ξ⁻¹) : ξ = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinn : ξ ∈ (MulAut.conj : Q →* MulAut Q).range := by
-    have := inner_normal20 (Q := Q)
+    have := conj_range_normal (D := Q)
     set q := QuotientGroup.mk' (MulAut.conj : Q →* MulAut Q).range with hq
     have hqu : q (MulAut.conj u) = 1 := (QuotientGroup.eq_one_iff _).2 ⟨u, rfl⟩
     have h1 : q ξ * q ξ = q ω := by
@@ -188,7 +131,7 @@ theorem eq_one_of_inv20 {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) {ξ ω : MulA
   obtain ⟨k, rfl⟩ := hinn
   have hkN : k ∈ Subgroup.normalizer (S : Set Q) := mem_normalizer_of_map_eq20 hξS
   have hk3 : k ^ 3 ^ a ∈ Subgroup.center Q :=
-    mem_center_of_conj_eq_one20 (by rw [map_pow, hξ])
+    ii4_mem_center_of_conj_eq_one (by rw [map_pow, hξ])
   set w := u * k * u⁻¹ * k with hw
   have hcw : MulAut.conj w = ω := by
     have e : MulAut.conj w = (MulAut.conj u * MulAut.conj k * (MulAut.conj u)⁻¹) *
@@ -196,7 +139,7 @@ theorem eq_one_of_inv20 {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) {ξ ω : MulA
       rw [hw, map_mul, map_mul, map_mul, map_inv]
     rw [e, h, inv_mul_cancel_right]
   have hw2 : w ^ 2 ^ b ∈ Subgroup.center Q :=
-    mem_center_of_conj_eq_one20 (by rw [map_pow, hcw, hω])
+    ii4_mem_center_of_conj_eq_one (by rw [map_pow, hcw, hω])
   set J := S ⊔ Subgroup.center Q with hJ
   have hkJ : k ∈ Subgroup.normalizer (J : Set Q) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -219,7 +162,7 @@ theorem eq_one_of_inv20 {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) {ξ ω : MulA
     S.mul_mem hu ((Subgroup.mem_normalizer_iff.mp hkN u⁻¹).mp (S.inv_mem hu))
   have hwe : w = (u * (k * u⁻¹ * k⁻¹)) * k ^ 2 := by rw [hw, sq]; group
   have hk2 : k ^ (2 * 2 ^ b) ∈ J := by
-    have h1 := mul_pow_mul_inv_mem20 (Subgroup.pow_mem _ hkJ 2) (hSJ hs₀) (2 ^ b)
+    have h1 := pow_mul_inv_pow_mem (Subgroup.pow_mem _ hkJ 2) (hSJ hs₀) (2 ^ b)
     rw [← hwe, ← pow_mul] at h1
     have h2 := J.mul_mem (J.inv_mem h1) (hZJ hw2)
     simpa using h2
@@ -238,7 +181,7 @@ theorem eq_one_of_inv20 {S : Subgroup Q} (hS : IsSylowTwoOf S ⊤) {ξ ω : MulA
   rw [hJ, ← SetLike.mem_coe, Subgroup.mul_normal] at hkJ'
   obtain ⟨s, hs, z, hz, rfl⟩ := hkJ'
   have hcs : MulAut.conj (s * z) = MulAut.conj s := by
-    rw [map_mul, conj_eq_one_of_mem_center20 hz, mul_one]
+    rw [map_mul, conj_eq_one_of_mem_center hz, mul_one]
   obtain ⟨c, hc⟩ := hS.2.1 ⟨s, hs⟩
   have hs2 : s ^ 2 ^ c = 1 := by simpa using congrArg Subtype.val hc
   rw [hcs] at hξ ⊢

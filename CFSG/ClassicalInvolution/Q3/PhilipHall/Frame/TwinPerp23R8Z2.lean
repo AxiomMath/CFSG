@@ -20,34 +20,6 @@ section Twins
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
 
-theorem p23_twin_tq (hc : P23Cfg n Y R S t K' W u e g) :
-    tightCore R ∈ tqMembers3 (Om R) e ∧ K' ∈ tqMembers3 (Om R) e := by
-  have hC := CoreData.of_S hc.std.perp.core
-  have hΩ : HypOmegaGen (Om R) := hC.hyp
-  have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
-  have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
-  have h2 : ∀ M ∈ Om R, IsPGroup 2 (↥M ⧸ classicalInvolutionOddCore ↥M) :=
-    TwinADescent3.isPGroup_two_quotient_conjClass
-      (TwinEdge.isPGroup_two_quotient_of_le (tightCore_le R) hC.datum.twoGroup)
-  have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
-    hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)
-  have hs : CFSG.ClassicalInvolution.Q8P.Asc77.Hyp23Setting (Om R) (tightCore R) K' t :=
-    ⟨CFSG.ClassicalInvolution.Q8P.ascStand_of_twinCore hC, hc.std.perp.disc, hz, hc.std.hK',
-      hc.std.hne, hperp⟩
-  obtain ⟨S₀, R₀, R', hWS, hR₀, hR', hRS, hR'S⟩ :=
-    CFSG.ClassicalInvolution.Q8P.Asc77.T7D.exists_sylow_frame hs hc.std.hW hc.std.htW
-  have hNe := normalizer_le_centralizer_e hc.data
-  refine ⟨?_, ?_⟩
-  · have hRD : R₀ ∈ DSet (Om R) W :=
-      Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hc.std.hW hWS (mem_RSet_of_isSylow2In hK hR₀) hRS
-    have hRN : R₀ ≤ Subgroup.normalizer (W : Set Y) := hRD.2
-    exact ⟨hK, TwinADescent3.mem_tq_of_sylCent hΩ h2 hK ⟨R₀, hR₀, hRN.trans hNe⟩⟩
-  · have hK'Ω : K' ∈ Om R := hc.std.hK'.1
-    have hRD : R' ∈ DSet (Om R) W :=
-      Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hc.std.hW hWS (mem_RSet_of_isSylow2In hK'Ω hR') hR'S
-    have hRN : R' ≤ Subgroup.normalizer (W : Set Y) := hRD.2
-    exact ⟨hK'Ω, TwinADescent3.mem_tq_of_sylCent hΩ h2 hK'Ω ⟨R', hR', hRN.trans hNe⟩⟩
-
 namespace F7I
 
 theorem conj_cent_of_perm {Q : Type} [Group Q] {A B : Subgroup Q} {eb : Q}

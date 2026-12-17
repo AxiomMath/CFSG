@@ -26,7 +26,7 @@ theorem i2017LieRank_of_center (hZ : I2017LieRankCenter) : I2017LieRank := by
   have hZ3 := hZ Q hQ hcat
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   obtain ⟨hinn, hcore⟩ := inner_core_of_shape i hi
-  exact exists_elemAb_fix_of_quotient hZ3 (autRankFour_of_inner (center_quotient_center_eq_bot hQ)
+  exact exists_elemAb_fix_of_quotient hZ3 (autRankFour_of_inner (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hQ)
     (innerThree_of_mulEquiv e hinn) (coreThree_of_mulEquiv e hcore)) α hα
 
 section Holds

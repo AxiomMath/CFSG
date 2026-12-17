@@ -59,7 +59,7 @@ private theorem r920cfg_mem_uniqueSet_of_card_eq_prime (c : R920Cfg D L D₃ A) 
       rw [← hj] at this
       simpa [MulAut.conj_apply] using Subgroup.mem_subgroupOf.1 this
   rw [heq]
-  exact conj_mem_uniqueSet hXmem (c.le_M j.2)
+  exact UC22.uc22s13a_conj_mem_uniqueSet hXmem (c.le_M j.2)
 
 theorem opp_eq (c : R920Cfg D L D₃ A) : Opp 3 L = L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -186,7 +186,7 @@ theorem pRank_le_one_of_maxTwoLocal (c : R920Cfg D L D₃ A) (h61 : UC6.R6_1 D) 
       intro d hd
       exact Subgroup.mem_map.2 ⟨⟨d, hD3N hd⟩, hDQ (Subgroup.mem_subgroupOf.2 hd), rfl⟩
     have hQ'M : Q' ≤ D.M :=
-      CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+      PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup
         D.maxLocal c.D₃_mem hD3Q' hQ'pg
     have hQ'cyc : IsCyclic Q' := by
       by_contra hnc

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma33
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,27 +45,6 @@ theorem pow_mul_mul_pow_inv_eq {x c e : G} (hec : e * c = c * e) (hex : e * x * 
       _ = (e * c ^ j * e⁻¹) * (e * x * e⁻¹) := by group
       _ = c ^ (j + 1) * x := by rw [hcj, hex, pow_succ]; group
 
-omit [Finite G] in
-theorem inf_centralizer_ne_bot_of_normalizes [Finite G] {p : ℕ} [Fact p.Prime] {P W : Subgroup G}
-    (hP : IsPGroup p P) (hWP : W ≤ P) (hnorm : P ≤ normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    W ⊓ centralizer (P : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← map_subgroupOf_eq_of_le hWP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (P : Set G) := by
-    rw [mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h, mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 namespace IsPPoint
 
 variable {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
@@ -94,7 +74,7 @@ theorem false_of_sheared [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83ComponentPCo
   have hDQ : D ≤ (P : Subgroup G) ⊓ C := sup_le (zpowers_le.mpr hxQ) (zpowers_le.mpr hcQ)
   have hDel : IsElemAbelian p D := by
     refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p
-      (isElemAbelian_zpowers hxp) (isElemAbelian_zpowers hcp) ?_
+      (GLTheoremA.idiag_elemAbelian_zpowers hxp) (GLTheoremA.idiag_elemAbelian_zpowers hcp) ?_
     rw [zpowers_le]
     refine mem_centralizer_iff.mpr fun b hb => ?_
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
@@ -163,8 +143,8 @@ theorem false_of_sheared [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83ComponentPCo
   refine h.not_exists_conj_lines hp2 h243 h244 hsig hS hD1 hFC hloc hDQ hDel hDcard
     ⟨S, hScard, fun L hL => ?_⟩
   obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hL
-  refine ⟨zpowers_le.mpr (D.mul_mem (pow_mem (mem_sup_right (mem_zpowers c)) j)
-    (mem_sup_left (mem_zpowers x))), ?_, e ^ j, ?_⟩
+  refine ⟨zpowers_le.mpr (D.mul_mem (pow_mem (Subgroup.mem_sup_right (mem_zpowers c)) j)
+    (Subgroup.mem_sup_left (mem_zpowers x))), ?_, e ^ j, ?_⟩
   · rw [hℓ]
     simp only [Nat.card_zpowers, hord]
   · rw [MonoidHom.map_zpowers]
@@ -238,7 +218,7 @@ theorem le_centralizer_of_isElemAbelian [Fact p.Prime] (hp2 : p ≠ 2)
       have := hVx' _ hv
       rwa [show x⁻¹ * (x * v * x⁻¹) * x = v by group] at this⟩
   set W : Subgroup G := V ⊔ zpowers x with hW
-  have hxW : x ∈ W := mem_sup_right (mem_zpowers x)
+  have hxW : x ∈ W := Subgroup.mem_sup_right (mem_zpowers x)
   have hWP : W ≤ (P : Subgroup G) := sup_le (hVE.trans hEP) (zpowers_le.mpr h.mem)
   have hWN : W ≤ normalizer (V : Set G) := sup_le le_normalizer (zpowers_le.mpr hxN)
   have hWp : IsPGroup p W := P.isPGroup.to_le hWP

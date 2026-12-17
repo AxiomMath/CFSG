@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -107,7 +108,7 @@ omit [Finite G] in
 theorem U_le_Q (i : Fin r) : blockQ (L i) ≤ Q := (h.U_le_Z i).trans (centerTorsion_le 2 Q)
 
 omit [Finite G] h in
-theorem U_le_L (i : Fin r) : blockQ (L i) ≤ L i := C1.blockQ_le _
+theorem U_le_L (i : Fin r) : blockQ (L i) ≤ L i := Campbell.blockQ_le_self _
 
 omit [Finite G] in
 theorem Q_inf_L (i : Fin r) : Q ⊓ L i = blockQ (L i) := by
@@ -119,7 +120,7 @@ theorem Q_inf_L (i : Fin r) : Q ⊓ L i = blockQ (L i) := by
     · have := (Subgroup.mem_normalizer_iff.mp (h.Q_norm (h.L_le i hl)) y).mp hy.1
       exact this
     · exact (L i).mul_mem ((L i).mul_mem hl hy.2) ((L i).inv_mem hl)
-  exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 (Q ⊓ L i) (L i)
+  exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (Q ⊓ L i) (L i)
     inf_le_right hnormal ((h.Q_two).to_le inf_le_left)
 
 omit [Finite G] in
@@ -147,7 +148,7 @@ theorem H_le_normalizer_U : H ≤ normalizer ((⨆ i, blockQ (L i) : Subgroup G)
   set U : Subgroup G := ⨆ i, blockQ (L i) with hU
   have hQU : Q ≤ normalizer (U : Set G) := by
     intro q hq
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · rw [show q * x * q⁻¹ = x by rw [h.Q_comm_U hx hq]; group]
       exact hx
     · rw [show q⁻¹ * x * q = x by rw [h.Q_comm_U hx (Q.inv_mem hq)]; group]
@@ -169,7 +170,7 @@ theorem H_le_normalizer_U : H ≤ normalizer ((⨆ i, blockQ (L i) : Subgroup G)
         have : l * (x * y) * l⁻¹ = (l * x * l⁻¹) * (l * y * l⁻¹) := by group
         rw [this]
         exact U.mul_mem hx hy
-    exact mem_normalizer_of_conj_mem (key l hl)
+    exact mem_normalizer_of_both (key l hl)
       (fun x hx => by simpa using key l⁻¹ ((L i).inv_mem hl) x hx)
   rw [h.gen]
   exact sup_le hQU (iSup_le hLU)

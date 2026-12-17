@@ -19,7 +19,7 @@ theorem s16t_ten_stab_seven {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T,
     ∀ φ ∈ X, φ ^ 2 = 1 → ∀ i, (Y i).map φ.toMonoidHom = Y i → ∀ y ∈ Y i, φ y = y := by
   intro φ hφ hφ2 i hφi
   have hY8 : Nat.card ↥(Y i) = 8 := by
-    rw [card_eq_two_pow hT (Y i), hY.blocks.rank i, s16c1610_dParam_seven]
+    rw [card_eq_two_pow hT (Y i), hY.blocks.rank i, s16n9b_dParam_seven]
     norm_num
   have hAst : A ≤ stabSub (Y i) := fun a ha =>
     s16n9b_mem_stabSub_of_map_eq (hY.norm a ha i)
@@ -41,11 +41,11 @@ theorem s16t_two_lt_mBar_of_case168_10_seven (D : Data G) (h1217 : R1217 D) {V�
     (h10 : Case168_10At D V₀ V hV L 7) : 2 < mBar D.M V₀ V hV := by
   obtain ⟨Y, hY⟩ := s16t_ten_blocks_of_case168_10 D h1217 hc (Or.inr rfl) h10
   have hAcard : Nat.card ↥(fstarBar D.M V₀ V hV) = 7 ^ 3 :=
-    s16c167_card_isElemAbelianOfRank h10.2.2.2.2
-  have h3 := s16t_le_mParam_of_blocks (s15_Infra_vtil_sq_eq_one V₀ V hV) hY.blocks
-    (s16t_ten_stab_seven (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    s1614e3_card_ieor h10.2.2.2.2
+  have h3 := s16t_le_mParam_of_blocks (s15_LP_vtil_sq_eq_one V₀ V hV) hY.blocks
+    (s16t_ten_stab_seven (s15_LP_vtil_sq_eq_one V₀ V hV)
       (fun m hm a ha => s16t_fstarBar_conj_mem D hV hm ha) hAcard hY)
-  rw [s16c1610_dParam_seven] at h3
+  rw [s16n9b_dParam_seven] at h3
   unfold mBar
   omega
 
@@ -60,12 +60,12 @@ theorem s16t_no_calOStar_of_case168_10_seven (D : Data G) (h1217 : R1217 D)
     s16c1610_directData_of_calOStar D hc.setting.hyp16.hyp125 hO
   obtain ⟨Y, hY⟩ := s16t_ten_blocks_of_case168_10 D h1217 hc (Or.inr rfl) h10
   have hAcard : Nat.card ↥(fstarBar D.M V₀ V hV) = 7 ^ 3 :=
-    s16c167_card_isElemAbelianOfRank h10.2.2.2.2
-  have hk2 := s16c167_k_le_two D
-  refine s16t_false_of_blocks_odd (s15_Infra_vtil_sq_eq_one V₀ V hV) hY.blocks
-    (s16t_ten_stab_seven (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    s1614e3_card_ieor h10.2.2.2.2
+  have hk2 := TwelveSeven.k_le_two D
+  refine s16t_false_of_blocks_odd (s15_LP_vtil_sq_eq_one V₀ V hV) hY.blocks
+    (s16t_ten_stab_seven (s15_LP_vtil_sq_eq_one V₀ V hV)
       (fun m hm a ha => s16t_fstarBar_conj_mem D hV hm ha) hAcard hY) hBM hB1 hB2 hUt ?_ hA3 hA4
-  rw [s16c1610_dParam_seven]
+  rw [s16n9b_dParam_seven]
   omega
 
 end Certified
@@ -77,7 +77,7 @@ theorem s16t_out10_of_case168_10_seven (D : Data G) (hin : In10 D) (h1217 : R121
     {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV)
     (h10 : Case168_10At D V₀ V hV L 7) : Out10 D V₀ V hV := by
   have h2 := s16t_two_lt_mBar_of_case168_10_seven D h1217 hc h10
-  have hk := s16c167_k_le_two D
+  have hk := TwelveSeven.k_le_two D
   exact s16c1610_out10_of_no_calOStar D hin.hx hin.h61 hin.h127 hin.h1114 hin.h162
     hc.setting.hyp16.hyp125 (by omega)
     (fun _ g => s16t_no_calOStar_of_case168_10_seven D h1217 hc h10 g)

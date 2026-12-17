@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.M24G.BfsReplaySound
 public import CFSG.Certificates.Kernel.M24G.StepsSound
 public import Certificates.Data.Kernel.M24G.ListChecks
 public import Mathlib.Algebra.Order.Group.Nat
+import CFSG.Init.GetElem
 
 public section
 

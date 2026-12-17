@@ -16,6 +16,8 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -58,20 +60,12 @@ theorem negCC : Bool.not (ccK Id 1) = true := by quickRfl
 theorem negSel : Bool.not (selFrom (fun k => Nat.beq (wg SuzC1EWC k) 0) 512 0 SuzC1EC.tail) =
     true := by quickRfl
 
-theorem cover' {L N : Nat} {Q : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → Q i) : ∀ i < L * N, Q i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 theorem cntV : SuzC1EV.cnt = 512 := rfl
 
 theorem ptV : ∀ i < SuzC1EV.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false SuzC1EV.G SuzC1EV.GI
     7 SuzC1EV.cnt SuzC1EV.T SuzC1EV.PL SuzC1EV.POS SuzC1EV.SRT SuzC1EV.SRI i = true := by
   intro i hi
-  have key := cover' (L := 64) (N := 8) (by norm_num) (Q := fun i => i < SuzC1EV.cnt →
+  have key := CFSG.cover' (L := 64) (N := 8) (by norm_num) (P := fun i => i < SuzC1EV.cnt →
       penumPtK 1782 11 (mask 11) (1782 * 11) false SuzC1EV.G SuzC1EV.GI 7 SuzC1EV.cnt SuzC1EV.T
         SuzC1EV.PL SuzC1EV.POS SuzC1EV.SRT SuzC1EV.SRI i = true)
     (fun s hs i h1 h2 hc => by
@@ -83,7 +77,7 @@ theorem ptV : ∀ i < SuzC1EV.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false 
 
 theorem v0E : v0Enum = penumRec 1782 11 SuzC1EV.cnt SuzC1EV.T SuzC1EV.PL ∧
     enumOK 1782 v0Tabs (penumRec 1782 11 SuzC1EV.cnt SuzC1EV.T SuzC1EV.PL) = true :=
-  penumK_left_sound kSz gV0 kHdV ptV
+  penumK_left_sound KernelLC.CF23Suz.szOK1782 gV0 kHdV ptV
 
 theorem canV {k : Nat} (hk : k < 512) : cn (SuzC1EV.T k) = true :=
   penumPt_canon (ptV k (by rw [cntV]; exact hk))
@@ -91,7 +85,7 @@ theorem canV {k : Nat} (hk : k < 512) : cn (SuzC1EV.T k) = true :=
 theorem pVk {k : Nat} (hk : k < 512) : P v0Enum.tabs[k]! (SuzC1EV.T k) := by
   refine ⟨?_, canV hk⟩
   rw [v0E.1]
-  exact ofFn_get (fun i => unpack 1782 11 (SuzC1EV.T i)) (by rw [cntV]; exact hk)
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => unpack 1782 11 (SuzC1EV.T i)) (by rw [cntV]; exact hk)
 
 theorem v0_size : v0Enum.tabs.size = 512 := by
   rw [v0E.1]
@@ -117,12 +111,9 @@ theorem found_t0_iff {X : Nat} (hX : cn X = true) :
       exact absurd h (by decide)
   · exact found_t0 h
 
-theorem fixedCount_eq' {X : Nat} : fixedCount (unpack 1782 11 X) = fixCntK 1782 11 (mask 11) X :=
-  OddCore.fixedCount_unpack
-
 theorem v0Check_true : v0Check = true := by
   unfold v0Check
-  refine andT (andT ?_ ?_) (allBelow_of fun k hk => ?_)
+  refine Bool.and_intro (Bool.and_intro ?_ ?_) (CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_)
   · rw [v0E.1]
     exact v0E.2
   · rw [v0_size]
@@ -131,7 +122,7 @@ theorem v0Check_true : v0Check = true := by
     have h := kVK hk
     unfold vK at h
     rw [CFSG.KS.Raw.Orb.strictB_eq] at h
-    rw [beqP (pc' hP hP) pId', beqP hP pId', hP.1, fixedCount_eq', found_t0_iff hP.2]
+    rw [beqP (pc' hP hP) pId', beqP hP pId', hP.1, OddCore.fixedCount_unpack, found_t0_iff hP.2]
     simp only [Bool.or_eq_true] at h ⊢
     rcases h with ((h | h) | h) | h
     · exact Or.inl (Or.inl (Or.inl h))
@@ -141,7 +132,7 @@ theorem v0Check_true : v0Check = true := by
 
 theorem commT0_unpack {X : Nat} (hX : cn X = true) : commT0 (unpack 1782 11 X) = cK X := by
   unfold commT0 cK allBelow
-  refine all_congr' fun i hi => ?_
+  refine CFSG.all_congr_mem fun i hi => ?_
   have hi' : i < 4 := List.mem_range.1 hi
   have hP : P (unpack 1782 11 X) X := ⟨rfl, hX⟩
   exact beqP (pc' hP (pT0 hi')) (pc' (pT0 hi') hP)

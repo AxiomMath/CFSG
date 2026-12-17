@@ -6,22 +6,6 @@ public section
 
 namespace CFSG.KC.Fi22Omega
 
-theorem card_mul_le_of_cosets {G : Type*} [Group G] {D M : Subgroup G} [Finite M] (hDM : D ≤ M)
-    {k : ℕ} (g : Fin k → G) (hg : ∀ j, g j ∈ M)
-    (hd : ∀ i j, (g i)⁻¹ * g j ∈ D → i = j) : k * Nat.card D ≤ Nat.card M := by
-  have hinj : Function.Injective fun p : Fin k × D => (⟨g p.1 * p.2, M.mul_mem (hg p.1)
-      (hDM p.2.2)⟩ : M) := by
-    rintro ⟨i, a⟩ ⟨j, b⟩ e
-    simp only [Subtype.mk.injEq] at e
-    have hij : (g i)⁻¹ * g j = (a : G) * (b : G)⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, e, mul_assoc, mul_inv_cancel, mul_one]
-    have hi : i = j := hd i j (hij ▸ D.mul_mem a.2 (D.inv_mem b.2))
-    subst hi
-    have hab : (a : G) = b := mul_left_cancel e
-    rw [Subtype.ext hab]
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-
 theorem orbit_eq_of_card {G X : Type*} [Group G] [Finite G] [MulAction G X] (x : X) {n : ℕ}
     (f : ℕ → X) (hf : ∀ i < n, f i ∈ MulAction.orbit G x)
     (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j)

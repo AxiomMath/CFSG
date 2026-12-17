@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3L26GL
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3L26Klein
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3L26Lin
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3L26U34
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

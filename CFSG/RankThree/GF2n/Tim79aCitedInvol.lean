@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Defs
 public import CFSG.LieType.Universal.Spin.Forms
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -187,3 +186,33 @@ namespace CFSG.RankThree.GF2n.Tim79a
         Nat.card (Subgroup.centralizer ({t} : Set G)) = 1769472
 
 end CFSG.RankThree.GF2n.Tim79a
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Parrott.z_ne_one_of_parrottHyp (h : Tim79a.ParrottHyp z) : z ≠ 1 := by
+  rintro rfl
+  have h2 : orderOf (1 : G) = 2 := h.1
+  rw [orderOf_one] at h2
+  norm_num at h2
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem z_mul_self (h : Tim79a.ParrottHyp z) : z * z = 1 := by
+  have := pow_orderOf_eq_one z
+  rwa [h.1, pow_two] at this
+
+end CFSG.RankThree.GF2n.Parrott

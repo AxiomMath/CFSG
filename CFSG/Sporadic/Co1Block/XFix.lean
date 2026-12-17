@@ -8,7 +8,6 @@ public import CFSG.Sporadic.Co1.Module.InvSpec
 public import CFSG.Sporadic.Co1Block.PermCheckInputs
 public meta import CFSG.Sporadic.Co1Block.PermData
 public meta import CFSG.Sporadic.Schreier.Co1StabFix
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -16,6 +15,7 @@ public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.Co1.Data
+import Certificates.Kernel.Co1B.C2043
 
 public noncomputable section
 
@@ -47,7 +47,7 @@ theorem ncard_fix_certX
       exact congrArg (toVecD 24) hi.2
   rw [hset, Set.InjOn.ncard_image (fun i hi j hj h => by
       rw [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_range] at hi hj
-      exact certVec_injective hi.1 hj.1 h), Set.ncard_coe_finset, xFixCount,
+      exact CertificateChecks.KernelCo1B.certVec_inj hi.1 hj.1 h), Set.ncard_coe_finset, xFixCount,
     CFSG.Sporadic.Co1.Module.countBelow_eq, zero_add]
 
 theorem ncard_fix_conj

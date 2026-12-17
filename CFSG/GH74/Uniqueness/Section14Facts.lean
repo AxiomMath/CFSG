@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section14J
 public import CFSG.GH74.Uniqueness.Section14Defs
 public import CFSG.GH74.Uniqueness.Section14Lem45
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -125,7 +126,7 @@ theorem exists_facts14
       K_comm := by
         intro a ha b hb
         rw [h.k_eq'] at ha hb
-        exact Bender.mul_comm_of_isCyclic h.k_cyclic ha hb
+        exact cyc_comm h.k_cyclic ha hb
       K_trans := K_trans S h hQ
       K_fpf_P := K_fpf_P S h hQ
       cent_K_M := cent_K_M S h12 h

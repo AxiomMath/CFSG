@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.Quasithin.H13.A5Z1367d
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,29 +37,6 @@ theorem nonempty_equiv_GL32 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2
   let e₂ : GL (Fin 3) F ≃* GL (Fin 3) (ZMod 2) :=
     Units.mapEquiv (φ.symm.mapMatrix.toMulEquiv)
   exact ⟨e₁.trans e₂⟩
-
-theorem congr_conj {X Y : Type*} [Group X] [Group Y] (E : X ≃* Y) (c : X) :
-    MulAut.congr E (MulAut.conj c) = MulAut.conj (E c) := by
-  ext h
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem exists_conj_of_pow_three {X : Type*} [Group X] (E : X ≃* GL32) (α : MulAut X)
-    (hα : α ^ 3 = 1) : ∃ c : X, α = MulAut.conj c := by
-  set β := MulAut.congr E α with hβdef
-  have hβ : β ^ 3 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
-  obtain ⟨g, hg⟩ :=
-    Subgroup.sq_mem_of_index_two CFSG.LieType.SteinbergBR.AutGL32.index_inner β
-  have hβ' : β = (β ^ 2)⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one]
-    rw [pow_succ'] at hβ
-    exact hβ
-  refine ⟨E.symm g⁻¹, (MulAut.congr E).injective ?_⟩
-  rw [congr_conj, MulEquiv.apply_symm_apply, ← hβdef, hβ', ← hg, map_inv]
-
-theorem mul_three_of_sq {A : Type*} [CommGroup A] (w z₁ z₂ z₃ : A) (hw : w * w = 1) :
-    (w * z₁) * (w * z₂) * (w * z₃) = w * (z₁ * z₂ * z₃) := by
-  calc (w * z₁) * (w * z₂) * (w * z₃) = (w * w) * (w * (z₁ * z₂ * z₃)) := by ac_rfl
-    _ = w * (z₁ * z₂ * z₃) := by rw [hw, one_mul]
 
 end L32
 
@@ -109,7 +87,7 @@ theorem Lv_le_of_mem {N : Subgroup G} (hQN : S.LvQ ≤ Subgroup.normalizer (N : 
     have hn : q * g ^ i * q⁻¹ ∈ N :=
       (Subgroup.mem_normalizer_iff.mp hqN _).mp (N.pow_mem hgN i)
     have hxnq : x = (q * g ^ i * q⁻¹) * q := by rw [hxq]; group
-    obtain ⟨n', hn', hpow⟩ := A4.exists_pow_mul_eq hn hqN (2 ^ j)
+    obtain ⟨n', hn', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hn hqN (2 ^ j)
     have hxN : x ^ 2 ^ j ∈ N := by
       rw [hxnq, hpow, hj', mul_one]
       exact hn'
@@ -130,7 +108,7 @@ theorem conj_mem_of_comm_mem {K B Q : Subgroup G} (hB : IsSylowTwoOf B K) (hQ : 
   set Q₀ := Q ⊓ K with hQ₀
   have hBQ₀ : B ≤ Subgroup.normalizer (Q₀ : Set G) := by
     intro b hb
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ⟨?_, ?_⟩) fun x hx => ⟨?_, ?_⟩
+    refine r5e_mem_normalizer_of_conj (fun x hx => ⟨?_, ?_⟩) fun x hx => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hBQ hb) x).mp hx.1
     · exact K.mul_mem (K.mul_mem (hBK hb) hx.2) (K.inv_mem (hBK hb))
     · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hBQ hb)) x).mp hx.1

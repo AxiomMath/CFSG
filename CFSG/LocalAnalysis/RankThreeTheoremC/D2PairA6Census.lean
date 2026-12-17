@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIVTypes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Residues
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,23 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2 CFSG.QuasithinUnique
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem a6c_four_le_pRank_alt {N : ℕ} (hN : 12 ≤ N) :
-    4 ≤ Open.pRank 3 (⊤ : Subgroup ↥(alternatingGroup (Fin N))) := by
-  let j : Fin 4 × ZMod 3 → Fin N := fun p => ⟨3 * (p.1 : ℕ) + (p.2 : ZMod 3).val, by
-    have h1 : (p.2 : ZMod 3).val < 3 := ZMod.val_lt _
-    have h2 : (p.1 : ℕ) < 4 := p.1.2
-    omega⟩
-  have hj : Function.Injective j := by
-    rintro ⟨i, t⟩ ⟨i', t'⟩ h
-    have h1 : t.val < 3 := ZMod.val_lt _
-    have h2 : t'.val < 3 := ZMod.val_lt _
-    have h3 : 3 * (i : ℕ) + t.val = 3 * (i' : ℕ) + t'.val := congrArg Fin.val h
-    have hi : (i : ℕ) = (i' : ℕ) := by omega
-    have ht : t.val = t'.val := by omega
-    exact Prod.ext (Fin.ext hi) (ZMod.val_injective 3 ht)
-  obtain ⟨E, hE, hcard, -⟩ := exists_elemAbelian_fixing (fun _ => 0) j hj (fun _ _ => rfl)
-  exact CFSG.SectionRank.le_pRank (by norm_num) le_top hE (by simpa using hcard)
 
 theorem a6c_false_of_nineThreeThree {G : Type} [Group G] [Finite G]
     (hT : CitedBlockTransvectionPLType) {M S L : Subgroup G}
@@ -79,7 +63,7 @@ theorem pairBlockType3_of_cited {G : Type} [Group G] [Finite G] (h93 : Asc81bNin
   have hNX : NoXBlockFor G := noXBlockFor_of_setting hX hctx.setting
   have hpr := hctx.pair
   have hnot := hpr.nineThree_not_one h85 hNX hL
-  have hsolv := blockPLThreeSolv_of_perfectThreePrime hpr hctx.perf hL
+  have hsolv := AGLPair.blockPLThreeSolv_of_perfectThreePrime hpr hctx.perf hL
   have hM3 : Open.pRank 3 M ≤ 3 := by
     have h1 := local_pRank_le_evenRank 3 h3p (by norm_num) M hctx.esc.maxTwoLocal_M.1
     rw [hctx.setting.rank] at h1
@@ -111,7 +95,7 @@ theorem pairBlockType3_of_cited {G : Type} [Group G] [Finite G] (h93 : Asc81bNin
     obtain ⟨n, hn4, ⟨e⟩⟩ := NineThreeSeven.le_four h7 hsolv
     have hrk := (CFSG.SectionRank.pRank_top_eq_of_mulEquiv h3p.one_lt e).symm.trans hrb
     have hle := pRank_three_alternating_le (N := 4 * n)
-    have h4' := a6c_four_le_pRank_alt (N := 4 * n) (by omega)
+    have h4' := CFSG.RankThree.PartTwo.Sec19.Item19Res3Proof.four_le_pRank_alternatingGroup (N := 4 * n) (by omega)
     omega
   · exact (not_nineThreeEight h8 hsolv).elim
 

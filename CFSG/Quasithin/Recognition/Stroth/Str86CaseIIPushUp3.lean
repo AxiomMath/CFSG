@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.Ch3E215MC
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem5
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5t
 public import CFSG.Quasithin.Recognition.Stroth.Str86Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -213,7 +214,7 @@ theorem bruhatCovering_of_sylowTwoTI {L1 L2 S : Subgroup G}
     have hker : π.ker ≤ (borelOf L1 S).subgroupOf L1 := by
       rw [show π.ker = pCore 2 ↥L1 from QuotientGroup.ker_mk' _]
       intro x hx
-      have hx' : (x : G) ∈ pCoreOf 2 L1 := (F1.mem_pCore_iff_coe x).mp hx
+      have hx' : (x : G) ∈ pCoreOf 2 L1 := (A38c8.mem_pCore_iff_coe' x).mp hx
       exact CFSG.Quasithin.F1.sylow_le_borelOf L1 S
         (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hF.1.h1.sylow hx')
     have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -390,7 +391,7 @@ theorem str86_bruhatCovering {L1 L2 S : Subgroup G}
   have hker : π.ker ≤ (borelOf L1 S).subgroupOf L1 := by
     rw [show π.ker = pCore 2 ↥L1 from QuotientGroup.ker_mk' _]
     intro x hx
-    have hx' : (x : G) ∈ pCoreOf 2 L1 := (F1.mem_pCore_iff_coe x).mp hx
+    have hx' : (x : G) ∈ pCoreOf 2 L1 := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact CFSG.Quasithin.F1.sylow_le_borelOf L1 S
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hF.1.h1.sylow hx')
   have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -574,7 +575,7 @@ theorem str86_false_of_pushUp {L1 L2 S : Subgroup G}
   have hnc : NoCharNormal P X := by
     intro C hCP hCne hCchar hXC
     have hP1normC : P₁ ≤ Subgroup.normalizer (C : Set G) :=
-      hPn.trans (CFSG.Quasithin.H13.Lem5.normalizer_le_normalizer_of_characteristic
+      hPn.trans (normalizer_le_normalizer_of_characteristic
         hCP hCchar)
     have hBnormC : B ≤ Subgroup.normalizer (C : Set G) :=
       (le_sup_right : B ≤ P₁).trans (by simpa [hP₁def] using hP1normC)

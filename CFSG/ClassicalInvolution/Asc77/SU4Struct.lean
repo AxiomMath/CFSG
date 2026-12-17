@@ -224,7 +224,7 @@ theorem block_data (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 ≤ p
       H₁ ≠ (-a) • 1 ∧ conjTr (unitaryInvolution K p f) H₂ * H₂ = 1 ∧ H₂ * H₂ = a ^ 2 • 1 ∧
       H₂ ≠ a • 1 ∧ H₂ ≠ (-a) • 1 := by
   set σ := unitaryInvolution K p f with hσ
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨s, hs⟩ := hsq
   have hRdet : (suMat r).det = 1 := det_suMat r
   have hRiso : conjTr σ (suMat r) * suMat r = 1 := r.2.2

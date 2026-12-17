@@ -79,7 +79,7 @@ theorem w155_le_normalizer_of_le_core
   have hPR : P ≤ Subgroup.normalizer (R : Set G) := hf.p_le_normalizer_r
   have hPWD : P ⊔ w155 A M X ≤
       Subgroup.normalizer ((R ⊔ w155 A M X : Subgroup G) : Set G) :=
-    sup_le (CFSG.RankThree.PartTwo.Sec14.le_normalizer_sup hPR hf.p_le_normalizer_w)
+    sup_le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hPR hf.p_le_normalizer_w)
       ((le_sup_right : w155 A M X ≤ R ⊔ w155 A M X).trans Subgroup.le_normalizer)
   have hsylD : CFSG.Open.fusionIsSylowIn 2 (P ⊓ (R ⊔ w155 A M X))
       (R ⊔ w155 A M X) :=

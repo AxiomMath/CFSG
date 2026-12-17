@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812PermDefs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -107,12 +108,6 @@ private theorem reg_card (hT : SylData T) (hD : FixDichotomy T) (hV : IsPGroup 3
   rw [Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide
 
-private theorem reg_dvd_nine {n : ℕ} (h : n ∣ 9) : n = 1 ∨ n = 3 ∨ n = 9 := by
-  have hmem : n ∈ Nat.divisors 9 := Nat.mem_divisors.2 ⟨h, by norm_num⟩
-  have h9 : Nat.divisors 9 = {1, 3, 9} := by decide
-  rw [h9] at hmem
-  simpa using hmem
-
 private theorem reg_two_gen {G : Type*} [Group G] [Finite G] {V : Subgroup G}
     (hcard : Nat.card ↥V = 9) (hV1 : V ≠ ⊥) : ∃ a ∈ V, ∃ b ∈ V, closure {a, b} = V := by
   by_cases hcyc : ∃ a ∈ V, zpowers a = V
@@ -122,7 +117,7 @@ private theorem reg_two_gen {G : Type*} [Group G] [Finite G] {V : Subgroup G}
     obtain ⟨⟨a, ha⟩, hne⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hV1
     have ha1 : a ≠ 1 := fun h => hne (Subtype.ext h)
     have hlt : zpowers a < V := lt_of_le_of_ne (zpowers_le.2 ha) (hcyc a ha)
-    obtain ⟨b, hb, hbn⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨b, hb, hbn⟩ := exists_mem_notMem_of_lt hlt
     have hH : closure {a, b} ≤ V := by
       rw [closure_le]
       rintro x (rfl | rfl)
@@ -140,12 +135,12 @@ private theorem reg_two_gen {G : Type*} [Group G] [Finite G] {V : Subgroup G}
     have hA9 : Nat.card ↥(zpowers a) ≠ 9 := fun h =>
       hcyc a ha (eq_of_le_of_card_ge (zpowers_le.2 ha) (by rw [hcard, h]))
     have hA3 : Nat.card ↥(zpowers a) = 3 := by
-      rcases reg_dvd_nine (hcard ▸ Subgroup.card_dvd_of_le (zpowers_le.2 ha)) with h | h | h
+      rcases dvd_nine (hcard ▸ Subgroup.card_dvd_of_le (zpowers_le.2 ha)) with h | h | h
       · exact absurd h hA1
       · exact h
       · exact absurd h hA9
     have hcardH : Nat.card ↥(closure {a, b}) = 9 := by
-      rcases reg_dvd_nine hdH with h | h | h
+      rcases dvd_nine hdH with h | h | h
       · rw [h, hA3] at hdA
         exact absurd (Nat.le_of_dvd one_pos hdA) (by norm_num)
       · exfalso

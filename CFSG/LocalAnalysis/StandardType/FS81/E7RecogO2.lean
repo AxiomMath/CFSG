@@ -22,6 +22,8 @@ public import CFSG.CGT.PushingUpLit.Statements
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFitting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -61,18 +63,6 @@ private theorem centralizer_subgroupOf_eq {H : Subgroup (ModGL .E7 (ZMod 2))}
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hx.2 y (Subgroup.mem_subgroupOf.1 hy))
-
-private theorem rootSpan_union {τ : Tag} {K : Type} [Field K]
-    (S T : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ K (S ∪ T) = rootSpan τ K S ⊔ rootSpan τ K T := by
-  simp only [rootSpan]
-  exact iSup_union
-
-private theorem rootSpan_pair {τ : Tag} {K : Type} [Field K]
-    (a b : Fin τ.rank → ℤ) :
-    rootSpan τ K ({a, b} : Set (Fin τ.rank → ℤ)) = rootSubgroup τ K a ⊔ rootSubgroup τ K b := by
-  simp only [rootSpan]
-  exact iSup_pair
 
 private theorem overlapNodes_root_check :
     ∀ γ ∈ rootFinset .E7, γ 0 = 0 → γ 5 = 0 →
@@ -115,9 +105,9 @@ theorem overlapRootSpan_subgroupOf_eq_sup :
     (rootSpan .E7 (ZMod 2) (parabolicRoots .E7 overlapNodes)).subgroupOf
         (adjointGroup .E7 (ZMod 2)) = e7A1 ⊔ e7D4 := by
   unfold e7A1 e7D4
-  rw [parabolicRoots_overlapNodes_eq, rootSpan_union, rootSpan_pair,
+  rw [parabolicRoots_overlapNodes_eq, RankThree.PartOne.KE.rootSpan_union_eq, GGSixE6Two.e6TwoT31_rootSpan_pair,
     Subgroup.subgroupOf_sup (sup_le (rootSubgroup_le_adjointGroup _)
-      (rootSubgroup_le_adjointGroup _)) (rootSpan_le_adjointGroup' _)]
+      (rootSubgroup_le_adjointGroup _)) (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
   rfl
 
 private theorem subgroupOf_le_centralizer_subgroupOf' {τ : Tag} {K : Type} [Field K]
@@ -236,7 +226,7 @@ theorem e7JThetaD6_le_perpLevi :
   · exact le_iSup₂ (f := fun α (_ : α ∈ perpRoots .E7) => rootSubgroup .E7 (ZMod 2) α)
       (-d6HighRoot) ((mem_perpRoots_iff_iform (Or.inr (Or.inl rfl))).2
         ⟨IsRoot.neg isRoot_d6HighRoot,
-          by rw [iform_neg_right, iform_highRoot_d6HighRoot, neg_zero]⟩)
+          by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_highRoot_d6HighRoot, neg_zero]⟩)
 
 private theorem subgroupOf_inf' {M : Type*} [Group M] {G H₁ H₂ : Subgroup M}
     (_h₁ : H₁ ≤ G) (_h₂ : H₂ ≤ G) :
@@ -285,7 +275,7 @@ private theorem centralizer_eq_sup_of_mem_JThetaD6
   have hcyc : IsCyclic X := Subgroup.isCyclic_zpowers s
   obtain ⟨hcen, -, -⟩ := centralizer_nonsplit_E7_of_finite (K := ZMod 2) hXJ hXcard hcyc
   have hmap := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) hcen
-  rw [CFSG.SeitzReduction.F4Pilot.map_centralizer_mulEquiv] at hmap
+  rw [map_centralizer_tri] at hmap
   have hXmap : X.map (MulAut.conj g).toMonoidHom = Subgroup.zpowers r := by
     rw [show X = Subgroup.zpowers s from rfl, MonoidHom.map_zpowers, hgs']
   rw [Subgroup.map_sup, hXmap] at hmap
@@ -304,7 +294,7 @@ private theorem centralizer_inf_perpLevi_eq_sup
   have hCJ' : (perpLevi .E7 (ZMod 2)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer (e7JThetaD6 : Set E7G) := by
     rw [← centralizer_highRootSL2_subgroupOf_E7_of_charTwo,
-      CFSG.SeitzReduction.F4Pilot.map_centralizer_mulEquiv, hg]
+      map_centralizer_tri, hg]
   have hcomm : Subgroup.zpowers r ≤ Subgroup.normalizer
       ((perpLevi .E7 (ZMod 2)).map (MulAut.conj g).toMonoidHom : Set E7G) := by
     rw [hCJ']
@@ -313,7 +303,7 @@ private theorem centralizer_inf_perpLevi_eq_sup
     intro y hy
     exact (Subgroup.mem_centralizer_iff.1 hy r hr).symm
   rw [hcen]
-  exact CFSG.SeitzReduction.E7Pilot.inf_sup_eq_sup_inf_of_le hzrD hcomm
+  exact inf_sup_eq_sup_inf_of_le hzrD hcomm
 
 private theorem adjointGroup_inf_centralizer_highRootSL2_inf_eq :
     (adjointGroup .E7 (ZMod 2) ⊓ Subgroup.centralizer
@@ -356,7 +346,7 @@ private theorem map_perpLevi_eq_subgroupOf_centralizer
   have h1 : (perpLevi .E7 (ZMod 2)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer (e7JThetaD6 : Set E7G) := by
     rw [← centralizer_highRootSL2_subgroupOf_E7_of_charTwo,
-      CFSG.SeitzReduction.F4Pilot.map_centralizer_mulEquiv, hg]
+      map_centralizer_tri, hg]
   rw [h1]
   exact centralizer_subgroupOf_eq (sup_le (rootSubgroup_le_adjointGroup _)
     (rootSubgroup_le_adjointGroup _))
@@ -381,7 +371,7 @@ private theorem e7A1_le_centralizer_JThetaD6 :
     · exact ⟨isRoot_neg_single .E7 6, by rw [iform_comm, iform_d6HighRoot]; simp⟩
   have h := rootSpan_le_centralizer_rootPair_E7 (K := ZMod 2) (β := d6HighRoot)
     (S := {e7Alpha7, -e7Alpha7}) isRoot_d6HighRoot hS
-  rw [rootSpan_pair] at h
+  rw [GGSixE6Two.e6TwoT31_rootSpan_pair] at h
   exact subgroupOf_le_centralizer_subgroupOf' h
 
 private theorem e7D4_le_centralizer_JThetaD6 :

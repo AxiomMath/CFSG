@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PlaneStruct
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupTits
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIILemma45Gen
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -80,7 +81,7 @@ theorem tits_trans_of_quotient
   rw [hTsyl'] at hn
   obtain ⟨n₁, hn₁, hψn₁⟩ := typeII_frattini_ker ψ hcop Tsyl.isPGroup hn
   refine ⟨(n₁ : G), Subgroup.mem_inf.mpr ⟨n₁.2, ?_⟩, ?_⟩
-  · have := CFSG.LocalAnalysis.RankThreeTheoremC.u3main_mem_normalizer_map hn₁
+  · have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn₁
     rwa [hTsyl, Subgroup.map_subgroupOf_eq_of_le hTJ] at this
   · have hcc : n₁ * ⟨a, haJ⟩ * n₁⁻¹ ∈ (Tsyl : Subgroup ↥J) :=
       (Subgroup.mem_normalizer_iff.mp hn₁ _).mp ha0

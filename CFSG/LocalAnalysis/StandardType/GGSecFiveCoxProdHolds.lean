@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.StandardType.GGWeylCartan
 import CFSG.LocalAnalysis.StandardType.GGKGPosRootPairs
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 import CFSG.LieType.Steinberg.OfCartan
+import CFSG.Mathlib.Algebra.Module.Submodule.LinearMap
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LieType.RootSystem.Form
 
 public section
 
@@ -13,31 +17,11 @@ namespace CFSG.StandardType
 open CFSG.LieType.RootSystem
 open CFSG.LieType.Steinberg.OfCartan
 
-private theorem p10_conj_simple_sq {ι : Type} (M : CoxeterMatrix ι) (w : M.Group) (i : ι) :
-    (w * M.simple i * w⁻¹) ^ 2 = 1 := by
-  rw [conj_pow, show M.simple i ^ 2 = 1 from M.toCoxeterSystem.simple_sq i, mul_one,
-    mul_inv_cancel]
-
-private theorem p10_symmetrizer_mul_entry {I : Type} [Fintype I] [DecidableEq I]
-    {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) (i j : I) :
-    symmetrizer hA i * (A i j : ℚ) = symmetrizer hA j * (A j i : ℚ) := by
-  have h1 : form hA (Pi.single i 1) (Pi.single j 1) = symmetrizer hA i * (A i j : ℚ) := by
-    rw [form_single_left]
-    congr 1
-    simp [Pi.single_apply]
-  have h2 : form hA (Pi.single j 1) (Pi.single i 1) = symmetrizer hA j * (A j i : ℚ) := by
-    rw [form_single_left]
-    congr 1
-    simp [Pi.single_apply]
-  have hc := form_comm hA (Pi.single i 1) (Pi.single j 1)
-  rw [h1, h2] at hc
-  exact hc
-
 private theorem p10_symmetrizer_eq_of_entry_one {I : Type} [Fintype I] [DecidableEq I]
     {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) {i j : I}
     (hij : A i j = -1) (hji : A j i = -1) :
     symmetrizer hA i = symmetrizer hA j := by
-  have h := p10_symmetrizer_mul_entry hA i j
+  have h := ClassicalInvolution.ModelFacts.symmetrizer_mul_apply hA i j
   rw [hij, hji] at h
   ring_nf at h
   linarith
@@ -46,7 +30,7 @@ private theorem p10_symmetrizer_double_of_entry {I : Type} [Fintype I] [Decidabl
     {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) {i j : I}
     (hij : A i j = -2) (hji : A j i = -1) :
     symmetrizer hA j = 2 * symmetrizer hA i := by
-  have h := p10_symmetrizer_mul_entry hA i j
+  have h := ClassicalInvolution.ModelFacts.symmetrizer_mul_apply hA i j
   rw [hij, hji] at h
   ring_nf at h
   linarith
@@ -57,109 +41,6 @@ private theorem p10_label_le_three_reindex {κ : Type*} (N : CoxeterMatrix κ)
   intro i j hij
   rw [CoxeterMatrix.reindex_apply]
   exact h (e.symm i) (e.symm j) (fun hh => hij (e.symm.injective hh))
-
-private theorem p10_le_three_A (m : ℕ) (i j : Fin m) (_hij : i ≠ j) :
-    (CoxeterMatrix.A m).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  split_ifs <;> omega
-
-private theorem p10_le_three_D (n : ℕ) (i j : Fin n) (_hij : i ≠ j) :
-    (ggCoxeterMatrixD n).M i j ≤ 3 := by
-  rw [ggCoxeterMatrixD_apply]
-  split_ifs <;> omega
-
-private theorem p10_le_three_E6 (i j : Fin 6) (hij : i ≠ j) :
-    (CoxeterMatrix.E₆).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private theorem p10_le_three_E7 (i j : Fin 7) (hij : i ≠ j) :
-    (CoxeterMatrix.E₇).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private theorem p10_le_three_E8 (i j : Fin 8) (hij : i ≠ j) :
-    (CoxeterMatrix.E₈).M i j ≤ 3 := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private theorem p10_pow_sub_mem_span {V : Type*} [AddCommGroup V] [Module ℤ V]
-    (F : Module.End ℤ V) (S : Submodule ℤ V)
-    (hmaps : ∀ s ∈ S, F s ∈ S) (hsub : ∀ v : V, F v - v ∈ S) (k : ℕ) (v : V) :
-    (F ^ k) v - v ∈ S := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h : (F ^ (k + 1)) v - v = F ((F ^ k) v - v) + (F v - v) := by
-      rw [pow_succ']
-      simp only [mul_apply_eq_comp, map_sub]
-      abel
-    rw [h]
-    exact S.add_mem (hmaps _ ih) (hsub v)
-
-private theorem p10_weylAction_pow_eq_one_of_fixes_span {I : Type} [Fintype I] [DecidableEq I]
-    {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
-    (t : (coxeterMatrix hC).Group) (ρ σ : I → ℤ) (k : ℕ)
-    (hsub : ∀ v : I → ℤ,
-      weylAction hC t v - v ∈ Submodule.span ℤ ({ρ, σ} : Set (I → ℤ)))
-    (hfixρ : weylAction hC (t ^ k) ρ = ρ)
-    (hfixσ : weylAction hC (t ^ k) σ = σ) :
-    weylAction hC (t ^ k) = 1 := by
-  classical
-  set S : Submodule ℤ (I → ℤ) := Submodule.span ℤ ({ρ, σ} : Set (I → ℤ))
-  have hmaps : ∀ s ∈ S, weylAction hC t s ∈ S := by
-    intro s hs
-    have h : weylAction hC t s = s + (weylAction hC t s - s) := by abel
-    rw [h]
-    exact S.add_mem hs (hsub s)
-  have hfix : ∀ s ∈ S, weylAction hC (t ^ k) s = s := by
-    intro s hs
-    refine Submodule.span_induction (p := fun x _ => weylAction hC (t ^ k) x = x)
-      ?_ ?_ ?_ ?_ hs
-    · intro x hx
-      rcases hx with rfl | rfl
-      · exact hfixρ
-      · exact hfixσ
-    · simp
-    · intro x y hx hy ihx ihy
-      rw [map_add, ihx, ihy]
-    · intro c x hx ih
-      rw [map_smul, ih]
-  have hmem : ∀ v : I → ℤ, weylAction hC (t ^ k) v - v ∈ S := by
-    intro v
-    have h := p10_pow_sub_mem_span (weylAction hC t) S hmaps hsub k v
-    simpa only [map_pow] using h
-  have hinvfix : ∀ s ∈ S, weylAction hC ((t⁻¹) ^ k) s = s := by
-    intro s hs
-    have h1 : weylAction hC ((t⁻¹) ^ k) (weylAction hC (t ^ k) s) = s := by
-      rw [← weylAction_mul_apply, inv_pow, inv_mul_cancel, map_one, one_apply_eq_self]
-    rw [hfix s hs] at h1
-    exact h1
-  have hTk_inv_smul : ∀ x : I → ℤ,
-      weylAction hC (t ^ k) (weylAction hC ((t⁻¹) ^ k) x) = x := by
-    intro x
-    rw [← weylAction_mul_apply, inv_pow, mul_inv_cancel, map_one, one_apply_eq_self]
-  have horth : ∀ v : I → ℤ, ∀ s ∈ S,
-      form hC (toRat (weylAction hC (t ^ k) v - v)) (toRat s) = 0 := by
-    intro v s hs
-    have h2 : form hC (toRat (weylAction hC (t ^ k) v)) (toRat s) =
-        form hC (toRat v) (toRat (weylAction hC ((t⁻¹) ^ k) s)) := by
-      have h3 := form_weylAction hC (t ^ k) v (weylAction hC ((t⁻¹) ^ k) s)
-      rwa [hTk_inv_smul s] at h3
-    have hsplit : form hC (toRat (weylAction hC (t ^ k) v - v)) (toRat s) =
-        form hC (toRat (weylAction hC (t ^ k) v)) (toRat s) - form hC (toRat v) (toRat s) := by
-      rw [map_sub, map_sub, LinearMap.sub_apply]
-    rw [hsplit, h2, hinvfix s hs, sub_self]
-  have hfinal : ∀ v : I → ℤ, weylAction hC (t ^ k) v = v := by
-    intro v
-    have hy : weylAction hC (t ^ k) v - v ∈ S := hmem v
-    by_contra hv
-    have hne : toRat (weylAction hC (t ^ k) v - v) ≠ 0 := fun h =>
-      (sub_ne_zero.mpr hv) (toRat_injective (by simpa using h))
-    have hpos := form_pos hC hne
-    have hzero := horth v _ hy
-    rw [hzero] at hpos
-    exact (lt_irrefl (0 : ℚ)) hpos
-  apply LinearMap.ext
-  intro v
-  exact hfinal v
 
 private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
     {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
@@ -190,13 +71,13 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
     have h : weylAction hC w⁻¹ ρ = Pi.single i 1 := by
       show weylAction hC w⁻¹ (weylAction hC w (Pi.single i 1)) = Pi.single i 1
       rw [weylAction_inv_apply_apply]
-    rw [h, coroot_single, hC.apply_self]
+    rw [h, coroot_single, hC.isGeneralizedCartan.diag]
   have hn2σ : n2 σ = 2 := by
     show coroot C j (weylAction hC w'⁻¹ σ) = 2
     have h : weylAction hC w'⁻¹ σ = Pi.single j 1 := by
       show weylAction hC w'⁻¹ (weylAction hC w' (Pi.single j 1)) = Pi.single j 1
       rw [weylAction_inv_apply_apply]
-    rw [h, coroot_single, hC.apply_self]
+    rw [h, coroot_single, hC.isGeneralizedCartan.diag]
   have hn1σ : n1 σ = a := rfl
   have hn2ρ : n2 ρ = b := rfl
   have hSρ : ∀ x : I → ℤ, Sρ x = x - n1 x • ρ := by
@@ -242,7 +123,7 @@ private theorem p10_generic {I : Type} [Fintype I] [DecidableEq I]
     have ht1 : t = 1 := by
       show u * v = 1
       rw [← huv, ← sq]
-      exact p10_conj_simple_sq (coxeterMatrix hC) w i
+      exact conj_simple_sq (coxeterMatrix hC) w i
     change orderOf t ≤ 4
     rw [ht1]
     simp
@@ -584,9 +465,9 @@ private theorem p10_simplyLaced {ι : Type} [Fintype ι] [DecidableEq ι]
   by_cases hc : Commute (g * (coxeterMatrix hC).simple i * g⁻¹)
       (h * (coxeterMatrix hC).simple j * h⁻¹)
   · have hx2 : (g * (coxeterMatrix hC).simple i * g⁻¹) ^ 2 = 1 :=
-      p10_conj_simple_sq (coxeterMatrix hC) g i
+      conj_simple_sq (coxeterMatrix hC) g i
     have hy2 : (h * (coxeterMatrix hC).simple j * h⁻¹) ^ 2 = 1 :=
-      p10_conj_simple_sq (coxeterMatrix hC) h j
+      conj_simple_sq (coxeterMatrix hC) h j
     have hp2 : ((g * (coxeterMatrix hC).simple i * g⁻¹) *
         (h * (coxeterMatrix hC).simple j * h⁻¹)) ^ 2 = 1 := by
       rw [hc.mul_pow, hx2, hy2, mul_one]
@@ -669,28 +550,28 @@ theorem ggSecFiveCoxProdInput_holds : GGSecFiveCoxProdInput := by
       Or.inl ⟨n, e, hn, Or.inl rfl⟩
     subst M
     exact p10_simplyLaced hM'
-      (p10_label_le_three_reindex (CoxeterMatrix.A n) (p10_le_three_A n) e) i j g h
+      (p10_label_le_three_reindex (CoxeterMatrix.A n) (ggCoxeterMatrixA_M_le_three n) e) i j g h
   · subst M
     exact p10_B_reindex n hn2 e i j g h
   · have hM' : GGIsWeylMatrix ((ggCoxeterMatrixD n).reindex e) :=
       Or.inl ⟨n, e, by omega, Or.inr (Or.inr ⟨hn4, rfl⟩)⟩
     subst M
     exact p10_simplyLaced hM'
-      (p10_label_le_three_reindex (ggCoxeterMatrixD n) (p10_le_three_D n) e) i j g h
+      (p10_label_le_three_reindex (ggCoxeterMatrixD n) (le_three_D n) e) i j g h
   · have hM' : GGIsWeylMatrix (CoxeterMatrix.E₆.reindex e) := Or.inr (Or.inl ⟨e, rfl⟩)
     subst M
     exact p10_simplyLaced hM'
-      (p10_label_le_three_reindex CoxeterMatrix.E₆ p10_le_three_E6 e) i j g h
+      (p10_label_le_three_reindex CoxeterMatrix.E₆ le_three_E6 e) i j g h
   · have hM' : GGIsWeylMatrix (CoxeterMatrix.E₇.reindex e) :=
       Or.inr (Or.inr (Or.inl ⟨e, rfl⟩))
     subst M
     exact p10_simplyLaced hM'
-      (p10_label_le_three_reindex CoxeterMatrix.E₇ p10_le_three_E7 e) i j g h
+      (p10_label_le_three_reindex CoxeterMatrix.E₇ le_three_E7 e) i j g h
   · have hM' : GGIsWeylMatrix (CoxeterMatrix.E₈.reindex e) :=
       Or.inr (Or.inr (Or.inr (Or.inl ⟨e, rfl⟩)))
     subst M
     exact p10_simplyLaced hM'
-      (p10_label_le_three_reindex CoxeterMatrix.E₈ p10_le_three_E8 e) i j g h
+      (p10_label_le_three_reindex CoxeterMatrix.E₈ le_three_E8 e) i j g h
   · subst M
     exact p10_F4_reindex e i j g h
   · exact absurd ⟨e, hG2Eq⟩ hnotG2

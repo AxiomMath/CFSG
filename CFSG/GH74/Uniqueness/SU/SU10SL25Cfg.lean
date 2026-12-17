@@ -138,7 +138,7 @@ theorem sl25_contradiction_product {S : Sylow 2 G} {M : Subgroup G} {z : G} (h :
   have hP := isSylowIn_inf_normal T (K₁ ⊔ K₂)
   have hR : IsSylowIn K₁ ((T : Subgroup (Hbar (centralizer ({z} : Set G)))) ⊓ K₁) := by
     have := isSylowIn_inf_of_normal hP (le_sup_left : K₁ ≤ K₁ ⊔ K₂)
-      (sup_le_normalizer_of_commute hcomm)
+      (le_normalizer_sup_of_commuting hcomm)
     rwa [inf_assoc, inf_of_le_right (le_sup_left : K₁ ≤ K₁ ⊔ K₂)] at this
   have hwT : zbar z ∈ (T : Subgroup (Hbar (centralizer ({z} : Set G)))) := by
     rw [hT]

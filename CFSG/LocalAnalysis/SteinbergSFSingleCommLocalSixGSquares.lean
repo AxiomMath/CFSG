@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixE
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedProj StatedSL StatedSU
 
 namespace LocalSixE
 
-theorem pow_three_eq_zero_of_isNilpotent {F : Type} [Field F]
-    {N : Matrix (Fin 3) (Fin 3) F} (hN : IsNilpotent N) : N ^ 3 = 0 := by
-  have h1 := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-  have h2 : N.charpoly = X ^ 3 := by
-    have := h1.eq_zero
-    rw [Fintype.card_fin] at this
-    exact sub_eq_zero.1 this
-  have h3 := Matrix.aeval_self_charpoly N
-  rw [h2, map_pow, aeval_X] at h3
-  exact h3
-
 theorem pow_four_eq_one_of_GL_three {F : Type} [Field F] [CharP F 2] {x : GL (Fin 3) F} {k : ℕ}
     (hx : x ^ 2 ^ k = 1) : x ^ 4 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -30,7 +21,7 @@ theorem pow_four_eq_one_of_GL_three {F : Type} [Field F] [CharP F 2] {x : GL (Fi
   have hNk : N ^ 2 ^ k = 0 := by
     rw [hNdef, sub_pow_char_pow_of_commute _ _ (Commute.one_right _), one_pow,
       ← Units.val_pow_eq_pow_val, hx, Units.val_one, sub_self]
-  have hN3 : N ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent ⟨_, hNk⟩
+  have hN3 : N ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent' ⟨_, hNk⟩
   apply Units.ext
   have h4 : N ^ 2 ^ 2 = 0 := by
     rw [show (2 : ℕ) ^ 2 = 3 + 1 by norm_num, pow_succ, hN3, zero_mul]
@@ -75,27 +66,19 @@ theorem pow_four_eq_one_of_statedProj {F : Type} [Field F] [CharP F 2]
   exact orderOf_dvd_iff_pow_eq_one.1 (hcop.dvd_of_dvd_mul_right hd2)
 
 
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {F : Type} [Field F] {A : GL (Fin n) F}
-    (hA : A ∈ StatedSL n F) : (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
-theorem det_eq_one_of_mem_statedSU {n q : ℕ} {F : Type} [Field F] {A : GL (Fin n) F}
-    (hA : A ∈ StatedSU n q F) : (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hA
-
 theorem pow_four_eq_one_of_classicalModel {D : Type} [Group D] {m : ℕ}
     (hD : StatedClassicalModel D .PSL 3 2 m ∨ StatedClassicalModel D .PSU 3 2 m) {y : D} {k : ℕ}
     (hy : y ^ 2 ^ k = 1) : y ^ 4 = 1 := by
   rcases hD with ⟨-, F, _, _, hF, ⟨e⟩⟩ | ⟨-, F, _, _, hF, ⟨e⟩⟩
-  · have : CharP F 2 := PrincipalLayers.charP_two_of_card hF
+  · have : CharP F 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hF
     have h1 : e y ^ 2 ^ k = 1 := by rw [← map_pow, hy, map_one]
-    have h2 := pow_four_eq_one_of_statedProj (fun A hA => det_eq_one_of_mem_statedSL hA) h1
+    have h2 := pow_four_eq_one_of_statedProj (fun A hA => Open.StatedAPI.det_of_mem_statedSL hA) h1
     rw [← map_pow, map_eq_one_iff e e.injective] at h2
     exact h2
-  · have : CharP F 2 := PrincipalLayers.charP_two_of_card (m := 2 * m) (by rw [hF, ← pow_mul,
+  · have : CharP F 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (k := 2 * m) (by rw [hF, ← pow_mul,
       mul_comm])
     have h1 : e y ^ 2 ^ k = 1 := by rw [← map_pow, hy, map_one]
-    have h2 := pow_four_eq_one_of_statedProj (fun A hA => det_eq_one_of_mem_statedSU hA) h1
+    have h2 := pow_four_eq_one_of_statedProj (fun A hA => Open.StatedAPI.det_of_mem_statedSU hA) h1
     rw [← map_pow, map_eq_one_iff e e.injective] at h2
     exact h2
 
@@ -286,7 +269,7 @@ theorem sq_M_mem_U (hSel : CFSG.LocalAnalysis.EvenBN.GMSK.FixedRootSelector
     ∀ x ∈ 𝐌₀[i], x * x ∈ 𝐔[i] := by
   intro x hx
   rw [← V_sup_W_swap h i hne hbot] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute fun x hx y hy =>
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm fun x hx y hy =>
     V_comm_W_swap h i hne hbot hx hy).mp hx
   have hab : a * b = b * a := V_comm_W_swap h i hne hbot ha hb
   have e : a * b * (a * b) = (a * a) * (b * b) := by

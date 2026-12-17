@@ -16,12 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl Matrix Multiplicati
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
 open CFSG.SeitzReduction.SymplecticPilot
 
-theorem sympMinus_lam_eq_longBlock {K : Type} [Field K] {m : ℕ} (i : Fin m)
-    (g : SpecialLinearGroup (Fin 2) K) :
-    lam i g = longBlock K m i g := by
-  apply statedSp_ext
-  rfl
-
 theorem sympMinus_lam_sl2W_conj_spPlaneTorus {K : Type} [Field K] [CharP K 2] {p m : ℕ}
     (ζ : Multiplicative (ZMod p) →* SpecialLinearGroup (Fin 2) K)
     (hζ : ∀ a, sl2W * ζ a * sl2W⁻¹ = ζ a⁻¹) (i : Fin m)
@@ -69,7 +63,7 @@ theorem sympMinus_permSp_conj_spPlaneTorus {K : Type} [Field K] {p m : ℕ}
     intro j a
     simp only [A, B, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [spPlaneTorus_mulSingle, permAut_mulSingle, spPlaneTorus_mulSingle,
-      sympMinus_lam_eq_longBlock j (ζ a), sympMinus_lam_eq_longBlock (π j) (ζ a),
+      SpJoin.lam_eq_longBlock j (ζ a), SpJoin.lam_eq_longBlock (π j) (ζ a),
       conj_permSp_longBlock]
   have hAB : A = B := MonoidHom.pi_ext haux
   have h := congrArg (fun φ => φ f) hAB

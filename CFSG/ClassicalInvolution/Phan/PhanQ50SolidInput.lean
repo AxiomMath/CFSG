@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanQ49ThmS
 public import CFSG.ClassicalInvolution.Phan.PhanQ47Smul
 public import CFSG.ClassicalInvolution.Phan.PhanQ46StdInst
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -40,7 +41,7 @@ theorem solidNull_of_phanSolid (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (h0 : PtStep0 
     (w : (ptGraph M.S).Walk x x) (hw : ∀ v ∈ w.support, lineOfPt M D hp2 hq v ≤ W) :
     SolidNull M.S h0 w := by
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   obtain ⟨g, hg⟩ := hW.exists_conj_std_iff D hodd h2K M.hε (unitaryInvolution_eq_tau M D hq)
   rcases hg with hg | hg
   · obtain ⟨ψ, hS⟩ := exists_stdSolid_G M hp2 hq D

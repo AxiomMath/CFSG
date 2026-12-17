@@ -39,7 +39,7 @@ theorem exists_mem_sup_conj_eq (h : Abs612 T T₁ Z E) {x : X}
   have hne : conjSubgroup x T ≠ ⊥ := by
     intro hbot
     have hcard : Nat.card (conjSubgroup x T) = Nat.card T :=
-      CFSG.RankThree.GF2n.card_conjSubgroup x T
+      RankThree.GF2n.Stroth80.natCard_conjSubgroup x T
     rw [hbot, Subgroup.card_bot] at hcard
     have h4 := h.four_le
     omega
@@ -79,9 +79,9 @@ theorem eq_conj_of_fix (h : Abs612 T T₁ Z E) {x : X}
     (hx : ∀ s ∈ T₁, conjSubgroup s (conjSubgroup x T) = conjSubgroup x T) :
     T₁ = conjSubgroup x T := by
   have hcard : Nat.card T₁ = Nat.card (conjSubgroup x T) :=
-    h.card_eq.trans (CFSG.RankThree.GF2n.card_conjSubgroup x T).symm
+    h.card_eq.trans (RankThree.GF2n.Stroth80.natCard_conjSubgroup x T).symm
   have h4 : 4 ≤ Nat.card (conjSubgroup x T) := by
-    rw [CFSG.RankThree.GF2n.card_conjSubgroup x T]
+    rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup x T]
     exact h.four_le
   refine eq_of_le_sup_central (T' := conjSubgroup x T) (h.elem_conj x) h.central (h.inf_Z_conj x)
     h.inf_Z₁ hcard h4 (h.le_sup_central_of_fix hx) ?_ h.strongWC₁

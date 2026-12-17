@@ -66,7 +66,7 @@ theorem c48SporStep_core {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
     img_V_ne_bot h h31 (le_bot_iff.mp (hb ▸ img_mono h.V_le))
   obtain ⟨-, hC48, hbound⟩ := hInsp (↥(sporX H K) ⧸ sporN H K) (img (sporN H K) K)
     (img (sporN H K) (conjClosure L M)) (img (sporN H K) R) (img (sporN H K) M)
-    (img (sporN H K) V) (img_K_normal H K) (IsSporadic.of_mulEquiv (kStarEquiv hKX) hsK)
+    (img (sporN H K) V) (img_K_normal H K) (isSporadic_congr (kStarEquiv hKX) hsK)
     (centralizer_kStar_eq_bot (commutator_eq_of_isComponentOf hK) hKX) (img_mono h31.1)
     (img_M0_perfect h h31) hM0ne (exists_cComp_img h h31) (isPGroup_img h.pgroup)
     (img_mono h.le_M) (img_le_normalizer (le_normalizer_conjClosure L M))
@@ -101,7 +101,7 @@ theorem c48SporStep_core {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
           rcases hm with rfl | rfl
           · have hp : IsPSL 3 2 1 (ModO2 L) := by
               rw [hL0]
-              exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsl
+              exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsl
             have h1 := hcov hp
             rw [eq_bot_iff] at h1 ⊢
             rintro v ⟨hv, hvC⟩
@@ -116,15 +116,15 @@ theorem c48SporStep_core {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
       obtain ⟨hspor, hblock⟩ := c3
       refine ⟨?_, ?_⟩
       · rcases hspor with hs | hs
-        · exact Or.inl (IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs)
-        · exact Or.inr (IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs)
+        · exact Or.inl (isSporadic_congr (kStarQuotEquiv hK) hs)
+        · exact Or.inr (isSporadic_congr (kStarQuotEquiv hK) hs)
       · rw [hL0]
         exact isAltBlockType_of_img h h31 hblock
     ·
       right; right; right; left
       obtain ⟨hM23, hexc⟩ := c4
       have hZ' := hshape 2520 (Or.inl rfl) (card_modO2_of_isExcA7Block hexc)
-      refine ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ').symm hM23, ?_⟩
+      refine ⟨isSporadic_congr (kEquivKStar hK hZ').symm hM23, ?_⟩
       rw [hL0]
       exact isExcA7Block_of_img h h31 hexc
     ·
@@ -133,8 +133,8 @@ theorem c48SporStep_core {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
       have hZ' := hshape 1080 (Or.inr (Or.inl rfl)) (card_modO2_of_isHatA6Block hhat)
       refine ⟨?_, ?_⟩
       · rcases hspor with hs | hs
-        · exact Or.inl (IsSporadic.of_mulEquiv (kEquivKStar hK hZ').symm hs)
-        · exact Or.inr (IsSporadic.of_mulEquiv (kEquivKStar hK hZ').symm hs)
+        · exact Or.inl (isSporadic_congr (kEquivKStar hK hZ').symm hs)
+        · exact Or.inr (isSporadic_congr (kEquivKStar hK hZ').symm hs)
       · rw [hL0]
         exact isHatA6Block_of_img h h31 hZ' hhat
     ·
@@ -154,7 +154,7 @@ theorem c48SporStep_core {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
     ·
       right; right; right; right; right; right
       obtain ⟨hRu, hG2⟩ := c7
-      refine ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hRu, ?_⟩
+      refine ⟨isSporadic_congr (kStarQuotEquiv hK) hRu, ?_⟩
       rw [hL0]
       exact isG2Block_of_img h h31 hG2
   ·
@@ -163,14 +163,14 @@ theorem c48SporStep_core {H R M L V K : Subgroup G} (h : HypC28 H R M L V)
     obtain ⟨-, hsum'⟩ := sum_img h h31 hL hm2 hsum
     have hpsl' : IsPSL m 2 1 (ModO2 (img (sporN H K) (conjClosure L M))) := by
       rw [hL0] at hpsl
-      exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31) hpsl
+      exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31) hpsl
     exact hbound m k hm hpsl' hsum'
 
 omit [Finite G] in
 theorem isSporadic_quot_of_center {K : Subgroup G} {s : TauCeti.SporadicName}
     (hs : IsSporadic s ↥K) (hZ : Subgroup.center ↥K = ⊥) :
     IsSporadic s (↥K ⧸ Subgroup.center ↥K) :=
-  IsSporadic.of_mulEquiv ((QuotientGroup.quotientBot.symm.trans
+  isSporadic_congr ((QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq hZ.symm))) hs
 
 theorem c48SporStep_of

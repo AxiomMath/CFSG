@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.MergeGSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3LineTests
 public import Certificates.Data.Kernel.AS81Line
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -218,7 +221,7 @@ theorem foldl_set_get (t : Nat) :
     obtain ⟨h1, h2⟩ := foldl_set_get t l (T.set! a t) hl'
     rw [List.foldl_cons]
     refine ⟨by rw [h1]; simp, fun k => ?_⟩
-    rw [h2, set_get ha]
+    rw [h2, set_get' ha]
     by_cases hk : k ∈ l
     · simp [hk]
     · by_cases hka : k = a
@@ -408,16 +411,9 @@ theorem flatMap_filter_range {α : Type} (A B : Nat) (q : Nat → Nat → Bool) 
     have hi' := (List.mem_filter.1 hi).1
     simp only [Function.comp_apply, (hd i hi').1, (hd i hi').2]
 
-theorem bitN_toNat (x i : ℕ) : CFSG.KC.O8.bitN x i = (x.testBit i).toNat := by
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.toNat_testBit]
-
 theorem bb_toNat (x y i j : ℕ) : CFSG.KC.O8.bb x y i j = (x.testBit i && y.testBit j).toNat := by
   rw [CFSG.KC.O8.bb, bitN_toNat, bitN_toNat]
   cases x.testBit i <;> cases y.testBit j <;> rfl
-
-theorem xor_toNat (a b : Bool) : Nat.xor a.toNat b.toNat = (a ^^ b).toNat := by
-  cases a <;> cases b <;> rfl
 
 theorem b8K_eq (v w : ℕ) :
     CFSG.KC.O8.b8K false v w = (CFSG.EvenSmallLie.OmegaEight.bNat v w).toNat := by

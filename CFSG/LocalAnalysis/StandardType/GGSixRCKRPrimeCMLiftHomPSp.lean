@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCMRestrict
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDPSp
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Shared.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -9,28 +11,6 @@ namespace CFSG.StandardType.RCKRP
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.StandardType
   CFSG.StandardType.ClassicalPosition
-
-private lemma rckLiftHom_rho_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {ε : Matrix ι ι F} (hε : IsIdempotentElem ε) {x y : Matrix ι ι F}
-    (_hx : x * ε = ε * x) (hy : y * ε = ε * y) :
-    (x * ε + (1 - ε)) * (y * ε + (1 - ε)) = (x * y) * ε + (1 - ε) := by
-  have hε' : ε * ε = ε := hε.eq
-  have h1 : (1 - ε) * (1 - ε) = 1 - ε := by
-    rw [sub_mul, one_mul, mul_sub, mul_one, hε']
-    abel
-  have hx0 : x * ε * (1 - ε) = 0 := by
-    rw [mul_assoc, hε.mul_one_sub_self, mul_zero]
-  have hy0 : (1 - ε) * (y * ε) = 0 := by
-    rw [hy, ← mul_assoc, hε.one_sub_mul_self, zero_mul]
-  calc
-    (x * ε + (1 - ε)) * (y * ε + (1 - ε))
-        = x * ε * (y * ε) + x * ε * (1 - ε) + (1 - ε) * (y * ε) +
-            (1 - ε) * (1 - ε) := by noncomm_ring
-    _ = x * ε * (y * ε) + (1 - ε) * (1 - ε) := by simp [hx0, hy0]
-    _ = x * (ε * y) * ε + (1 - ε) * (1 - ε) := by noncomm_ring
-    _ = x * (y * ε) * ε + (1 - ε) * (1 - ε) := by rw [hy]
-    _ = x * y * ε + (1 - ε) := by
-      rw [mul_assoc x (y * ε) ε, mul_assoc y ε ε, hε', ← mul_assoc x y ε, h1]
 
 private lemma rckLiftHom_exists_sb {n f : ℕ} {X : Type} [Group X]
     {ψ : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)) →* X}
@@ -102,22 +82,7 @@ private lemma rckLiftHom_exists_blockRestrict {n f : ℕ}
   obtain ⟨hεcomm, s₁, hform, hmem, -, hconj⟩ :=
     rckGLBlock_restrict (S := S) hS hε.1 hε.2.1 s' hcomm_s'
   exact ⟨s₁, hεcomm, hform, hmem,
-    rckGLBlock_restrict_mem_statedSp hε.2.2.2.1 hε.2.1 hs' hεcomm hform, hconj⟩
-
-private lemma rckLiftHom_s₁_mul {n f : ℕ} {B : Type} [Group B]
-    {s' s₁ : B → GL (Fin n ⊕ Fin n) (GaloisField 2 f)}
-    {ε : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)}
-    (hform : ∀ b : B, (s₁ b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) =
-      (s' b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) * ε + (1 - ε))
-    (hε : IsIdempotentElem ε)
-    (hεcomm : ∀ b : B, (s' b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) * ε =
-      ε * (s' b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)))
-    (hs'_mul : ∀ b b' : B, s' (b * b') = s' b * s' b') :
-    ∀ b b' : B, s₁ (b * b') = s₁ b * s₁ b' := by
-  intro b b'
-  apply Units.ext
-  rw [Units.val_mul, hform (b * b'), hform b, hform b', hs'_mul b b']
-  exact (rckLiftHom_rho_mul hε (hεcomm b) (hεcomm b')).symm
+    rck_block_symplectic hε.2.2.2.1 hε.2.1 hs' hεcomm hform, hconj⟩
 
 private lemma rckLiftHom_conj_lift {n f : ℕ} {X : Type} [Group X]
     {ψ : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)) →* X}

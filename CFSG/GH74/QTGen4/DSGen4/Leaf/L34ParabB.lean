@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.GH74.QTGen4.DSGen4.L34
 open CFSG.Quasithin.H13.F431.L3.P3
 open CFSG.QuasithinUnique.Fin257.L3
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem unit_pow_three_of_card_four {F : Type} [Field F] [Finite F] (hq : Nat.card F = 4)
-    (t : Fˣ) : t ^ 3 = 1 := by
-  have h3 : Nat.card Fˣ = 3 := by
-    have := Nat.card_units F
-    omega
-  have h := pow_card_eq_one' (G := Fˣ) (x := t)
-  rwa [h3] at h
 
 @[expose] def diagUnitsHom (F : Type) [Field F] : Fˣ →* Fˣ × Fˣ where
   toFun t := (t, t)
@@ -48,14 +41,14 @@ theorem ker_dHom_eq {F : Type} [Field F] [Finite F] (hq : Nat.card F = 4) :
     have h2 : t = t₂ := congrArg Prod.snd ht
     rw [← h1, ← h2]
     have htt : (t * t)⁻¹ = t :=
-      inv_eq_of_mul_eq_one_right ((pow_three' t).symm.trans (unit_pow_three_of_card_four hq t))
+      inv_eq_of_mul_eq_one_right ((pow_three' t).symm.trans (StandardType.USixTwo.cube_unit_eq_one hq t))
     have hmat : (dMat t t : Matrix (Fin 3) (Fin 3) F) = Matrix.scalar (Fin 3) (t : F) := by
       rw [coe_dMat, htt, Matrix.scalar_apply]
       congr 1
       funext i
       fin_cases i <;> first | rfl
     show proj 3 F (dMat t t) = 1
-    exact proj_eq_one_iff.mpr (mem_scalars.mpr ⟨t, unit_pow_three_of_card_four hq t, hmat⟩)
+    exact proj_eq_one_iff.mpr (mem_scalars.mpr ⟨t, StandardType.USixTwo.cube_unit_eq_one hq t, hmat⟩)
 
 theorem card_ker_dHom {F : Type} [Field F] [Finite F] (hq : Nat.card F = 4) :
     Nat.card (dHom F).ker = 3 := by

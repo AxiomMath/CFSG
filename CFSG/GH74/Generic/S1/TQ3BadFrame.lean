@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.TQ3BarGeom
 public import CFSG.GH74.Generic.S1.SymNbhd
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -77,7 +78,7 @@ theorem blkLin_sup_data [Finite F] (hF3 : Nat.card F = 3) {a b d : Fin 4} (hab :
     (had : a ≠ d) (hbd : b ≠ d) :
     IsQuasisimple ↥(blkLin (F := F) a b ⊔ blkLin (F := F) b d) ∧
       Nonempty (↥(blkLin (F := F) a b ⊔ blkLin (F := F) b d) ≃* SL(3, F)) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF3]; exact ⟨1, rfl⟩)
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF3]; exact ⟨1, rfl⟩)
   obtain ⟨W, hW⟩ := blkLin_standardPair (F := F) a b d hab had hbd
   obtain ⟨hWe, -⟩ := lin_pair_fusion h2 hW
   obtain ⟨hWq, -⟩ := lin_pair_W_facts hW
@@ -85,7 +86,7 @@ theorem blkLin_sup_data [Finite F] (hF3 : Nat.card F = 3) {a b d : Fin 4} (hab :
   have hinj : Function.Injective θ :=
     (MonoidHom.ker_eq_bot_iff θ).1 (by
       rw [eq_bot_iff]
-      exact hker.trans (center_sl3_three hF3).le)
+      exact hker.trans (center_sl3_eq_bot hF3).le)
   subst hWe
   refine ⟨hWq, ⟨?_⟩⟩
   exact ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm
@@ -104,22 +105,6 @@ section Involutions
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_sq_of_mem_pPrimeCore' {X : Type*} [Group X] [Finite X] {h : X} (h2 : h * h = 1)
-    (hO : h ∈ pPrimeCore 2 X) : h = 1 := by
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
-  have hdvd : orderOf (⟨h, hO⟩ : pPrimeCore 2 X) ∣ Nat.card (pPrimeCore 2 X) :=
-    orderOf_dvd_natCard _
-  have h2' : orderOf (⟨h, hO⟩ : pPrimeCore 2 X) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa [sq] using h2
-  have h1 : orderOf (⟨h, hO⟩ : pPrimeCore 2 X) = 1 := by
-    have : Nat.Coprime (orderOf (⟨h, hO⟩ : pPrimeCore 2 X)) (Nat.card (pPrimeCore 2 X)) := by
-      refine Nat.Coprime.coprime_dvd_left h2' hcop
-    exact Nat.Coprime.eq_one_of_dvd this hdvd
-  have := orderOf_eq_one_iff.mp h1
-  exact congrArg Subtype.val this
-
 theorem eq_of_barOf_eq {y : G} {u w : G} (hu : u ∈ centralizer ({y} : Set G))
     (hw : w ∈ centralizer ({y} : Set G)) (hu2 : u * u = 1) (hw2 : w * w = 1) (huw : u * w = w * u)
     (h : barOf hu = barOf hw) : u = w := by
@@ -135,7 +120,7 @@ theorem eq_of_barOf_eq {y : G} {u w : G} (hu : u ∈ centralizer ({y} : Set G))
     calc (U * W) * (U * W) = (W * U) * (U * W) := by rw [hUW]
       _ = W * (U * U) * W := by group
       _ = 1 := by rw [hUU, mul_one, hWW]
-  have h2 := eq_one_of_sq_of_mem_pPrimeCore' hsq h1
+  have h2 := GLS.Th2.Bal.eq_one_of_sq_of_mem_pPrimeCore hsq h1
   have hUW' : U = W := by
     have := congrArg (fun z => U * z) h2
     simpa using this.symm

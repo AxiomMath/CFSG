@@ -7,6 +7,8 @@ public import CFSG.YGroups.Y433.TwoCentral
 public import CFSG.YGroups.Y443.Native.Bray
 public import CFSG.YGroups.Y443.Native.Assembly
 public import CFSG.Monster.B.Co2.KstabMaximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,16 +41,12 @@ theorem natCard_Cgen_eq_Q343N :
   rw [AxisCount.Baby.natCard_Cgen, AxisCount.natCard_Jstar, Q343N]
   norm_num
 
-theorem natCard_map_conj {G : Type*} [Group G] (w : G) (S : Subgroup G) :
-    Nat.card (S.map (MulAut.conj w).toMonoidHom) = Nat.card S :=
-  Subgroup.card_map_of_injective (MulAut.conj w).injective
-
 theorem Cgen_le_imgConj
     (hN : Q343N ≤ Nat.card (y443H.map fM)) : Cgen ≤ imgConj := by
   have hcard : Nat.card (((y443H.map fM).map Gmat.subtype).map
       (MulAut.conj (wordLin omegaWord)).toMonoidHom) = Nat.card (y443H.map fM) := by
-    rw [natCard_map_conj, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  have hG : Finite Gmat := finite_Gmat
+    rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
+  have hG : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hfin : Finite Cgen :=
     Finite.of_injective (Subgroup.inclusion Cgen_le_Gmat) (Subgroup.inclusion_injective _)
   have heq := Subgroup.eq_of_le_of_card_ge Hbar_conj_le_Cgen

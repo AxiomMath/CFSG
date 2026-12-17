@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -31,50 +35,7 @@ open Equiv
       rw [Perm.inv_def]
       tauto
 
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem factorization_eq {q a b n : ℕ} (hq : q.Prime) (hn : n = q ^ a * b) (hb : ¬ q ∣ b) :
-    n.factorization q = a := by
-  subst hn
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    exact hb (dvd_zero q)
-  rw [Nat.factorization_mul (pow_ne_zero _ hq.ne_zero) hb0, Finsupp.add_apply,
-    hq.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hb,
-    add_zero]
-
-theorem alt8_fact2 : (Nat.card (alternatingGroup (Fin 8))).factorization 2 = 6 :=
-  factorization_eq (b := 315) Nat.prime_two (card_alt8.trans (by norm_num)) (by norm_num)
-
-theorem alt8_fact3 : (Nat.card (alternatingGroup (Fin 8))).factorization 3 = 2 :=
-  factorization_eq (b := 2240) Nat.prime_three (card_alt8.trans (by norm_num)) (by norm_num)
-
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_le_card_pow {p n : ℕ} [Fact p.Prime] {N : Subgroup G}
-    (h : p ^ n ∣ Nat.card N) : ∃ K ≤ N, Nat.card K = p ^ n := by
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := N) p h
-  refine ⟨K.map N.subtype, Subgroup.map_subtype_le K, ?_⟩
-  rw [Subgroup.card_map_of_injective N.subtype_injective, hK]
-
-theorem exists_conj_le {p : ℕ} [Fact p.Prime] {A S P : Subgroup G} (hSA : S ≤ A)
-    (hS : Nat.card S = p ^ (Nat.card A).factorization p) (hPA : P ≤ A) (hP : IsPGroup p P) :
-    ∃ g ∈ A, ∀ z ∈ P, g * z * g⁻¹ ∈ S := by
-  have hS' : Nat.card (S.subgroupOf A) = p ^ (Nat.card A).factorization p := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSA).toEquiv, hS]
-  let S' : Sylow p A := Sylow.ofCard _ hS'
-  have hP' : IsPGroup p (P.subgroupOf A) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPA).symm
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq A Q S'
-  refine ⟨(g : G), g.2, fun z hz => ?_⟩
-  have h1 : (⟨z, hPA hz⟩ : A) ∈ (Q : Subgroup A) := hQ (Subgroup.mem_subgroupOf.mpr hz)
-  have h2 : g * ⟨z, hPA hz⟩ * g⁻¹ ∈ ((g • Q : Sylow p A) : Subgroup A) := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    exact ⟨_, h1, rfl⟩
-  rw [hg, Sylow.coe_ofCard] at h2
-  exact Subgroup.mem_subgroupOf.mp h2
 
 abbrev conjBy (g : G) (N : Subgroup G) : Subgroup G := N.map (MulAut.conj g).toMonoidHom
 
@@ -202,7 +163,7 @@ theorem part_of_cands {S₀ Q₀ H : Subgroup (Perm (Fin 8))} {T : ℕ → Subgr
         ∀ g ∈ N, (∀ i, g i ∈ S ↔ i ∈ S) ∨ (∀ i, g i ∈ S ↔ i ∉ S) := by
   intro N hNA h288 hne
   obtain ⟨g, hgA, p, hp, j, hj, c, hc, hTN, hQN⟩ :=
-    sylow3_cand alt8_fact2 alt8_fact3 hSA hS hQA hQ hcov hH hcos hT hNA h288
+    sylow3_cand card_A8_factorization alt8_fact3 hSA hS hQA hQ hcov hH hcos hT hNA h288
   have hne' : conjBy g N ≠ alternatingGroup (Fin 8) := by
     intro h
     refine hne (Subgroup.eq_of_le_of_card_ge hNA ?_)

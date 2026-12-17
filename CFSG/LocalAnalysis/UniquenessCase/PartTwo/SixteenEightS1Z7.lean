@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1Rk
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAZ1
 public import CFSG.HardMathSupport.Lang.Proving.FixedOrderCongruence
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,10 +38,6 @@ private def s16e_z7_fixPoint (w : W) : Subgroup (MulAut W) where
 
 private def s16e_z7_norm3 (c : MulAut W) (w : W) : W := w * c w * c (c w)
 
-private lemma s16e_z7_mul_self (hW : ∀ w : W, w ^ 2 = 1) (w : W) : w * w = 1 := by
-  have := hW w
-  rwa [pow_two] at this
-
 private lemma s16e_z7_norm3_fixed {c : MulAut W} (hc3 : c ^ 3 = 1) (w : W) :
     c (s16e_z7_norm3 c w) = s16e_z7_norm3 c w := by
   have hc : ∀ v, c (c (c v)) = v := by
@@ -68,7 +65,7 @@ private lemma s16e_z7_norm3_mul (hW : ∀ w : W, w ^ 2 = 1) (a b : MulAut W)
     simpa [pow_three, MulAut.mul_apply] using this
   simp [s16e_z7_norm3, MulAut.mul_apply, map_mul, hab', hb3', mul_assoc, mul_comm,
     mul_left_comm]
-  rw [← mul_assoc, s16e_z7_mul_self hW w, one_mul]
+  rw [← mul_assoc, mul_self_eq_one' hW w, one_mul]
 
 private lemma s16e_z7_fixSub_eq_one [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     (hcard : Nat.card W = 2 ^ 6) {ℓ : MulAut W} (hℓ7 : ℓ ^ 7 = 1)
@@ -136,7 +133,7 @@ theorem s16e_pRank_three_lt_three_of_z7 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     rw [hL.2]
     norm_num
   have hfixbot : fixV L = ⊥ := by
-    have h := CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hoddL
+    have h := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hoddL
     rw [hWL, inf_top_eq] at h
     exact h
   have hℓ7 : ℓ ^ 7 = 1 := by
@@ -231,7 +228,7 @@ theorem s16e_pRank_three_lt_three_of_z7 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       rw [Subgroup.card_top, hcard3] at h
       exact h.symm
     omega
-  obtain ⟨b, -, hb_notin⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨b, -, hb_notin⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hb1 : b ≠ 1 := by
     intro h
     exact hb_notin (by rw [h]; exact Subgroup.one_mem _)
@@ -326,11 +323,11 @@ theorem s16e_s1_false_of_z7 (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.ev
     rw [hsig]
     exact Set.mem_singleton 3
   have hm3 := s16c1610_three_le_pRank_mBar_of_four D hx h61 h127 hset.hyp16 hV h4 h3
-  have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcard : Nat.card (Vtil V₀ V hV) = 2 ^ 6 := by
     rw [s16e_card_eq_two_pow_rk_top hT, hrkV]
   have hc7 : Nat.card ↥(lBar V₀ V hV L) = 7 := by
-    simpa using s16c167_card_isElemAbelianOfRank hZ
+    simpa using s1614e3_card_ieor hZ
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hcyc : IsCyclicOrd ↥(lBar V₀ V hV L) 7 := ⟨isCyclic_of_prime_card hc7, hc7⟩
   have hlt := s16e_pRank_three_lt_three_of_z7 hT hcard

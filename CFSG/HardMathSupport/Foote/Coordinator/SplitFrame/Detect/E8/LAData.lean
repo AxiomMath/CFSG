@@ -63,3 +63,30 @@ theorem height_sub' (u v : Fin Tag.E8.rank → ℤ) : height (u - v) = height u 
   simp [height, Finset.sum_sub_distrib]
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8.ActionAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem actFun_single (a : (Fin Tag.E8.rank → ℤ) → (Fin Tag.E8.rank → ℤ) → ℤ)
+    (γ μ : Fin Tag.E8.rank → ℤ) (t c : K) :
+    actFun a γ t (Pi.single μ c : (Fin Tag.E8.rank → ℤ) → K) =
+      (Pi.single μ c : (Fin Tag.E8.rank → ℤ) → K) +
+        (Pi.single (μ + γ) (t * (a γ μ : K) * c) : (Fin Tag.E8.rank → ℤ) → K) := by
+  funext ν
+  simp only [actFun, Pi.add_apply]
+  congr 1
+  by_cases h : ν - γ = μ
+  · have h' : ν = μ + γ := sub_eq_iff_eq_add.1 h
+    subst h'
+    rw [h]
+    simp
+  · have h' : ν ≠ μ + γ := fun e => h (sub_eq_iff_eq_add.2 e)
+    rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h']
+    simp
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8.ActionAux

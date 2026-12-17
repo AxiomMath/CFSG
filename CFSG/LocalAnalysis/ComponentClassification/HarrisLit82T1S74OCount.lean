@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OFrat
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GCount
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OComp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -87,7 +89,7 @@ theorem card_Y_t (hF2b : F2bOdd) (hSF : SpinFacts S.K S.p) :
       Nat.card ↥(centralizer ({qOne S.K} : Set S.X)) := by
     rw [← hy', S.card_inf_centralizer]
     obtain ⟨g, hg⟩ := hSF.conj_qOne y' (Or.inl hy'J) hy'1 hy'p
-    rw [← hg, card_centralizer_conj]
+    rw [← hg, natCard_centralizer_conj]
   have hF := hF2b S.K S.odd_card
   rw [hcard1, heq, hcard2]
   exact Nat.mul_le_mul_left _ hF
@@ -367,7 +369,7 @@ theorem count (hF1 : F1Odd) (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX
   have hKY : (pPrimeCore 2 ↥S.Y).map S.Y.subtype ≤ S.Y := map_subtype_le _
   have hKn : ∀ y ∈ S.Y, ∀ k ∈ (pPrimeCore 2 ↥S.Y).map S.Y.subtype,
       y * k * y⁻¹ ∈ (pPrimeCore 2 ↥S.Y).map S.Y.subtype := fun y hy k hk =>
-    CFSG.Walter.conj_mem_map_of_characteristic (le_normalizer hy) hk
+    conj_mem_map_of_characteristic' (le_normalizer hy) hk
   have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥S.Y).map S.Y.subtype)) := by
     rw [card_map_of_injective (subtype_injective _)]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

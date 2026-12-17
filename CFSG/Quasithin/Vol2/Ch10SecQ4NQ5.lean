@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -27,7 +30,7 @@ theorem isSylowTwoOf_normalizer_VK
       (Subgroup.normalizer ((⁅fsuVM T L I, K⁆ : Subgroup G) : Set G)) := by
   by_contra hns
   obtain ⟨m, hmN, hTm⟩ := exists_conj_of_not_isSylowTwoOf hyp.fsu.sylow inf_le_left
-    (SecA.index_T1 h37 h38 hyp) (SecE.le_normalizer_T1 h37 h38 hyp)
+    (SecA.index_T1 h37 h38 hyp) (SecB.T1_normal h37 h38 hyp)
     (le_sup_right.trans (le_normalizer_VK h37 h38 hyp hK)) hns
   have hmM : m ∈ fsuM T L :=
     SecE.normalizer_T1_le h311 h331 h37 h38 hshape hyp (Or.inr h2) hmN
@@ -75,7 +78,7 @@ theorem oddCoreOf_eq_bot' (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((hPM.trans hT1H).trans (SecB.le_normalizer_oddCoreOf' H))
   have hinf : pCoreOf 2 (fsuM T L) ⊓ A37.oddCoreOf H = ⊥ :=
-    SecB.inf_eq_bot_of_two_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
+    inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
       (SecB.odd_card_oddCoreOf H)
   have hc : ⁅pCoreOf 2 (fsuM T L), A37.oddCoreOf H⁆ = ⊥ := le_bot_iff.mp (hinf ▸ le_inf h1 h2)
   have hOC : A37.oddCoreOf H ≤ Subgroup.centralizer (pCoreOf 2 (fsuM T L) : Set G) :=

@@ -8,6 +8,10 @@ public import Certificates.Certificate7260
 public import CFSG.Quasithin.Background.HB82Base
 public import CFSG.Quasithin.Background.HLUBase
 public import CFSG.Quasithin.Background.SmithB42Alt6Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -82,10 +86,10 @@ theorem commutator_sxP0 : ⁅sxP0, sxP0⁆ = sxP0 := by
   rintro _ (rfl | rfl)
   · have h := hw (sxPerfWord 0)
     rw [sx_perf.1] at h
-    exact perm_eq_of_hasArr hasArr_sxG1 h ▸ wPerm_mem hc _
+    exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_sxG1 h ▸ wPerm_mem hc _
   · have h := hw (sxPerfWord 1)
     rw [sx_perf.2] at h
-    exact perm_eq_of_hasArr hasArr_sxG2 h ▸ wPerm_mem hc _
+    exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_sxG2 h ▸ wPerm_mem hc _
 
 @[expose] def sxGen : Subgroup (Equiv.Perm (Fin 24)) := Subgroup.closure {sxG1, sxG2, sxT}
 
@@ -216,7 +220,7 @@ theorem conj_ks6 {g : Equiv.Perm (Fin 24)} {a b : Array ℕ} (hga : HasArr g a)
   have h1 : HasArr (g * ks6P i * g⁻¹) (cArr (cArr a (ks6Arr i)) b) :=
     hasArr_mul (hasArr_mul hga (hasArr_ks6 i)) hgb
   rw [hc i hi] at h1
-  rw [perm_eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList _)]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList _)]
   exact wPerm_ksList_mem _
 
 theorem mem_normalizer_KS {g : Equiv.Perm (Fin 24)} (h1 : ∀ i < 6, g * ks6P i * g⁻¹ ∈ sxKS)
@@ -242,12 +246,12 @@ theorem sxP0_le_normalizer : sxP0 ≤ Subgroup.normalizer (sxKS : Set (Equiv.Per
 
 theorem ks6_comm (i j : Fin 6) : ks6P i * ks6P j = ks6P j * ks6P i := by
   have h := (ks6_ok i i.2).2.2.2 j j.2
-  exact perm_eq_of_hasArr (hasArr_mul (hasArr_ks6 i) (hasArr_ks6 j))
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_mul (hasArr_ks6 i) (hasArr_ks6 j))
     (h ▸ hasArr_mul (hasArr_ks6 j) (hasArr_ks6 i))
 
 theorem ks6_sq (i : Fin 6) : ks6P i * ks6P i = 1 := by
   have h := (ks6_ok i i.2).2.2.1
-  exact perm_eq_of_hasArr (h ▸ hasArr_mul (hasArr_ks6 i) (hasArr_ks6 i)) hasArr_one
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr (h ▸ hasArr_mul (hasArr_ks6 i) (hasArr_ks6 i)) hasArr_one
 
 theorem sxKS_elem : ∀ x ∈ sxKS, x * x = 1 ∧ ∀ y ∈ sxKS, x * y = y * x := by
   have hc : ∀ x ∈ sxKS, ∀ i : Fin 6, x * ks6P i = ks6P i * x := by
@@ -301,7 +305,7 @@ theorem sxZ_mem_P0 : sxZ ∈ sxP0 := wPerm_mem (mem_of_pair sxG1_mem_P0 sxG2_mem
 theorem sxZ_cube : sxZ ^ 3 = 1 := by
   rw [pow_succ, pow_two]
   have h := sxZ_ok.1
-  refine perm_eq_of_hasArr ?_ hasArr_one
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr ?_ hasArr_one
   rw [← h, mul_assoc]
   exact hasArr_mul hasArr_sxZ (hasArr_mul hasArr_sxZ hasArr_sxZ)
 
@@ -393,7 +397,7 @@ theorem perfectCore_stabUSP (hS : Nat.card ↥stabUSP ≤ 138240) (hQ : 69120 �
   refine ⟨le_antisymm ((perfectCore_le_derivedSeriesOf _ 1).trans ?_)
     (le_perfectCore_of_perfect hle commutator_sxP0), by omega⟩
   rw [derivedSeriesOf_succ, derivedSeriesOf_zero]
-  exact Coc24.commutator_le_of_card_two_mul hle hc
+  exact commutator_le_of_card_two_mul hle hc
 
 @[expose] noncomputable def imgCd (Γ : Subgroup (Equiv.Perm (Fin 24))) : Subgroup (MulAut W11) :=
   (Γ.subgroupOf AutPerm).map (rhoC11 AutPerm le_rfl)
@@ -594,10 +598,6 @@ theorem th_mem : ∀ m ∈ combos uSBasis, toW 6 (actM thC m) ∈ S143.n6Sub := 
   maskEquiv 11 6 uSBasis S143.n6Sub thC uSBasis_lt th_mem
     (fun m hm => ⟨(th_ok m hm).1, (th_ok m hm).2.1⟩) (by rw [S143.n6_card, card_US])
 
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem s1_alt : s1P ∈ alternatingGroup (Fin 6) := Equiv.Perm.mem_alternatingGroup.2 sign6.2.2.2.1
 
 theorem s2_alt : s2P ∈ alternatingGroup (Fin 6) := Equiv.Perm.mem_alternatingGroup.2 sign6.2.2.2.2
@@ -672,7 +672,7 @@ theorem lu_code_std
       imgCd sxP0 ≤ Subgroup.normalizer (imgCd sxKS : Set (MulAut W11)) ∧
       IsPGroup 2 ↥(imgCd sxKS) ∧ imgCd sxKS ≤ centSub US ∧
       Nat.card ↥(imgCd sxP0 ⊓ centSub US) = 3 * Nat.card ↥(imgCd sxKS) := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hC := le_card_centUS
   have hCK := card_centUS_mul_le
@@ -691,7 +691,7 @@ theorem lu_code_std
       Nat.mul_lt_mul_of_pos_right hlt (by omega)
     omega
   have hcardA : Nat.card ↥((alternatingGroup (Fin 6)).map (B42Alt6.rhoOf usTheta)) = 360 :=
-    (Subgroup.card_map_of_injective (B42Alt6.rhoOf_injective usTheta)).trans card_alt6
+    (Subgroup.card_map_of_injective (B42Alt6.rhoOf_injective usTheta)).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hρ : (alternatingGroup (Fin 6)).map (B42Alt6.rhoOf usTheta) = autSub (imgCd sxP0) US :=
     (Subgroup.eq_of_le_of_card_ge autSub_le_alt6 ((le_of_eq hcardA).trans hA360)).symm
   have hA' : Nat.card ↥(autSub (imgCd sxP0) US) = 360 :=
@@ -737,7 +737,7 @@ theorem card_range_rhoC11 :
 
 theorem card_stab_US_le :
     Nat.card ↥((rhoC11 AutPerm le_rfl).range ⊓ stabSub US) ≤ 138240 := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   obtain ⟨hst, hlt, hnd, hlen⟩ := orbCheck_spec Certificates.certificate7260.2.1
   have hmem : ∀ i < [rhoCd bridgePA_mem, rhoCd bridgePB_mem].length,
       [rhoCd bridgePA_mem, rhoCd bridgePB_mem].getD i 1 ∈ (rhoC11 AutPerm le_rfl).range := by
@@ -786,7 +786,7 @@ theorem fixV_eq_US
     hXR (isElemAbelian2_iff.2 hXe) hX
   have hact := chainActC24 e g
   have hlen : l.length = 6 := by
-    have h := card_of_chainSub hchain (chainAutC24_injective e g) hind
+    have h := ASVolI.AppH.chain_card hchain (chainAutC24_injective e g) hind
     rw [hX] at h
     exact (Nat.pow_right_injective le_rfl h).symm
   have hfm : (fixMasks 11 codeAct24 l).length = 16 := by
@@ -796,7 +796,7 @@ theorem fixV_eq_US
   have hU : fixMasks 11 codeAct24 l = uSMasks := by
     have h := hpred
     unfold predKS at h
-    rw [codeFixMasks24_eq hinv, hlen, hfm] at h
+    rw [CertificateChecks.KernelHMathieu.T24.codeFixMasks_eq hinv, hlen, hfm] at h
     simpa using h
   refine ⟨g, ?_⟩
   ext w

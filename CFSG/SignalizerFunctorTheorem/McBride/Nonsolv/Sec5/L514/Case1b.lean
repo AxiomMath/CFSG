@@ -3,6 +3,10 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Case1a
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.PermutationAction
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -78,7 +82,7 @@ theorem le_centralizer_fitting
       ((CFSG.inSubgroup CFSG.generalizedFitting (smear J A) : Subgroup Γ) : Set Γ) := by
   have hAG := h.normalizes
   obtain ⟨hFs, hFnc⟩ := smear_fitting_isSimple h hJ
-  have hperf := commutator_self_eq_of_isSimpleGroup hFnc
+  have hperf := AGLEmbeddingD2.Tits.S3AmalgamBound.commutator_eq_self_of_simple hFnc
   have hFC : CFSG.inSubgroup CFSG.generalizedFitting (smear J A) ≤ smear J A :=
     Subgroup.map_subtype_le _
   have hFL := hFC.trans (smear_le_orbitClosure J A)
@@ -96,7 +100,7 @@ theorem le_centralizer_fitting
       CFSG.inSubgroup CFSG.generalizedFitting (smear J A)⁆ = ⊥ := by
     rw [Subgroup.commutator_comm X]
     exact h1
-  have h3 := three_subgroups_lemma h1 h2
+  have h3 := three_subgroup_lemma h1 h2
   rw [hperf, Subgroup.commutator_comm] at h3
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3
 
@@ -166,7 +170,7 @@ theorem le_centralizer_of_projX_inf_eq_bot
       ∃ a ∈ A, K' = K.map (MulAut.conj a).toMonoidHom :=
     fun K hK K' hK' => exists_conj_of_mem_conjOrbit hK hK'
   have hnorm := normalizes_of_isPGroup_transitive_conj h.prime
-    (isPGroup_of_isElemAbelian h.elemAbelian) hXcop hAX hΩ htrans
+    (IsElemAbelian.isPGroup h.elemAbelian) hXcop hAX hΩ htrans
   intro x hx
   have hxN : ∀ K ∈ conjOrbit A J, x ∈ Subgroup.normalizer (K : Set Γ) :=
     fun K hK => hnorm x hx K hK
@@ -174,9 +178,9 @@ theorem le_centralizer_of_projX_inf_eq_bot
     fun K hK => inv_mem (hxN K hK)
   have hxL : x ∈ Subgroup.normalizer ((orbitClosure J A : Subgroup Γ) : Set Γ) := by
     rw [orbitClosure_eq_sSup]
-    exact mem_normalizer_sSup
-      (fun K hK => by rw [map_conj_eq_of_mem_normalizer (hxN K hK)]; exact hK)
-      (fun K hK => by rw [map_conj_eq_of_mem_normalizer (hxN' K hK)]; exact hK)
+    exact mem_normalizer_sSup_of_map_mem_gn
+      (fun K hK => by rw [map_conj_eq_of_mem_normalizer' (hxN K hK)]; exact hK)
+      (fun K hK => by rw [map_conj_eq_of_mem_normalizer' (hxN' K hK)]; exact hK)
   have hcent : ∀ c ∈ smear J A, x * c * x⁻¹ = c := by
     intro c hc
     have hcM := commutator_mem_outsideOrbit h hXG hDX hAX hsol hJ hbot hc hx
@@ -199,7 +203,7 @@ theorem le_centralizer_of_projX_inf_eq_bot
     have hxz : x * z * x⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (hxN J hJΩ) z).mp hzJ
     have hxl : x * l * x⁻¹ ∈ sSup (conjOrbit A J \ {J}) := by
       refine conj_mem_sSup (fun K hK => ?_) hl
-      rw [map_conj_eq_of_mem_normalizer (hxN K hK.1)]
+      rw [map_conj_eq_of_mem_normalizer' (hxN K hK.1)]
       exact hK
     have hprod : (x * z * x⁻¹) * (x * l * x⁻¹) = z * l := by rw [← hc]; group
     exact (eq_of_mul_eq_of_isDirectPair hdpJ hxz hzJ hxl hl hprod).1

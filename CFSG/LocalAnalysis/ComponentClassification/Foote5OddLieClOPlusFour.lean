@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClD4T2
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOMem2
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOEvenFam
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +37,7 @@ theorem ClO.commute_pomegaPlus_four (S : Type) [Group S] [Finite S] [IsSimpleGro
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have hker₀ := oKer_coordinatePlus hmod K hKc e
   set θ₀ := coordinatePlusWitnessEquiv K e with hθ₀
-  have hZ := center_eq_bot_of_simple hna
+  have hZ := center_eq_bot_of_nonabelian hna
   have hi₀ : MulAut.congr θ₀ i * MulAut.congr θ₀ i = 1 := by
     have hpi := pow_orderOf_eq_one i
     rw [hi, pow_two] at hpi
@@ -61,7 +63,7 @@ theorem ClO.commute_pomegaPlus_four (S : Type) [Group S] [Finite S] [IsSimpleGro
   have hker := hker₀.transport 1 1 hS₁
   have hinj : Function.Injective (MulAut.conj : StatedProj (matrixDerived (oQ R)) →*
       MulAut (StatedProj (matrixDerived (oQ R)))) :=
-    ClO.conj_injective_of_mulEquiv ((θ₀.trans α).trans (oTransport 1 1 hS₁)) (conj_injective hZ)
+    ClO.conj_injective_of_mulEquiv ((θ₀.trans α).trans (oTransport 1 1 hS₁)) (conj_inj_of_center_bot hZ)
   refine commute_of_congr (θ₀.trans α) (fun R₁ hR₁odd hR₁i hR₁c => ?_) hRodd hRi hRc
   have ht : MulAut.congr (θ₀.trans α) i = α * MulAut.congr θ₀ i * α⁻¹ := by
     ext x

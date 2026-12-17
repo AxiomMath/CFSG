@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalComponentFacts
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
 section Submod
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-theorem aeval_mem_of_stable {x : Module.End K V} {S : Submodule K V}
-    (hS : ∀ s ∈ S, x s ∈ S) (f : K[X]) {s : V} (hs : s ∈ S) : aeval x f s ∈ S := by
-  have hpow : ∀ n : ℕ, ((x ^ n) s) ∈ S := by
-    intro n
-    induction n with
-    | zero => simpa using hs
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp]
-      exact hS _ ih
-  induction f using Polynomial.induction_on' with
-  | add f g hf hg =>
-    rw [map_add, LinearMap.add_apply]
-    exact S.add_mem hf hg
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact S.smul_mem _ (hpow n)
 
 @[expose] noncomputable def stableSubmodule (x : Module.End K V) (h : K[X]) (S : Submodule K V)
     (hS : ∀ s ∈ S, x s ∈ S) : Submodule (AdjoinRoot h) (primaryComponent x h) where

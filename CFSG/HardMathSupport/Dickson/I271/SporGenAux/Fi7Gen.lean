@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7Base
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7MatSlp
 public import Certificates.Certificate17391
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG.Sporadic.Th hiding J a b closure_ab gA gB rows_B_cube
 open scoped commutatorElement
 
 section Generic
-
-theorem arr_getElem!_append_left {α : Type*} [Inhabited α] (xs ys : Array α) {i : ℕ}
-    (hi : i < xs.size) : (xs ++ ys)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs ++ ys) i (by simp; omega), getElem!_pos xs i hi,
-    Array.getElem_append_left hi]
 
 theorem arr_getElem!_append_right {α : Type*} [Inhabited α] (xs ys : Array α) {i : ℕ}
     (hi : xs.size ≤ i) (hi' : i - xs.size < ys.size) : (xs ++ ys)[i]! = ys[i - xs.size]! := by

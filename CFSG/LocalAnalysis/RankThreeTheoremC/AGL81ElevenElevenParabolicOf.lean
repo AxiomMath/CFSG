@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroThreeSolv
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.LocalAnalysis.AGLEmbedding.CoverNotCaseTwo
 
 public section
 
@@ -317,7 +318,7 @@ theorem commutator_le_of_cases_na (hK : KFactParabolicIrredCentralNA) {p : ℕ} 
       h ⟨b, hb, h'⟩
   obtain ⟨hcl, hpar⟩ := (hcases b₀ hb₀).resolve_left hb₀'
   have hact := fun b (hb : b ∈ A) =>
-    bar_action hLM hLn (hAHM hb) (odd_orderOf_of_isPGroup hp hp2 hA hb) (hAJ b hb)
+    bar_action hLM hLn (hAHM hb) (CFSG.odd_orderOf_of_isPGroup hp hp2 hA hb) (hAJ b hb)
   have hinj := barHom_injective_of_isPGroup hp hp2 hAM hA
   let e : ↥A ≃* ↥(barM M A) := MulEquiv.ofBijective (barHom M A hAM) ⟨hinj, barHom_surjective M A hAM⟩
   have he : ∀ a : ↥A, ((e a : ↥(barM M A)) : ↥M ⧸ CFSG.pCore 2 ↥M) =
@@ -417,7 +418,7 @@ theorem agl81ElevenElevenParabolicGen_of_na (hC : AGL81TenThreeThreeCasesCfg G)
     (le_inf hAH hAM) hA3 (not_isCyclic_of_two_le_pRank hp hA2)
     (h10C hS p P M H Q K hd L hL (h91 hS p P M H Q K hd L hL)) hAJ hNA hirr
     fun b hb => hC hS p P M H Q K hd L hL hLn b ⟨hAH hb, hAM hb⟩
-      (odd_orderOf_of_isPGroup hp hp2 hA3 hb) (hAJ b hb)
+      (CFSG.odd_orderOf_of_isPGroup hp hp2 hA3 hb) (hAJ b hb)
 
 theorem agl81ElevenElevenParabolic_of_na (hC : AGL81TenThreeThreeCasesCfg G)
     (hK : KFactParabolicIrredCentralNA) (h10C : AGL81TenOneCZero G)
@@ -439,6 +440,6 @@ theorem agl81ElevenElevenParabolic_of_na (hC : AGL81TenThreeThreeCasesCfg G)
     (h10C hS 3 P M H Q K hd L hL (h91 hS 3 P M H Q K hd L hL)) hAJ hNA
     (fun V hVA hV hVn => hirr V hVA (fun h => hV (by rw [h]; exact bot_le)) hVn)
     fun b hb => hC hS 3 P M H Q K hd L hL hLn b ⟨hAH hb, hAM hb⟩
-      (odd_orderOf_of_isPGroup hp hp2 hA3 hb) (hAJ b hb)
+      (CFSG.odd_orderOf_of_isPGroup hp hp2 hA3 hb) (hAJ b hb)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

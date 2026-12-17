@@ -153,7 +153,7 @@ theorem unitary_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 
     (fun z => (hconjpow z).trans (hU.bar_apply z).symm) hsymm hnd T e he1
   have hdimE : 3 ≤ finrank (scalarAlgebra (T : V ≃ₗ[K] V).toLinearMap) V := by omega
   obtain ⟨-, -, hSU⟩ := eq_unitarySpecial_of_isComponent hU hℓ2 (by omega) hHsymm hHnd.1
-    (isComponent_map_of_isComponent e' hL)
+    (LocalCores.isComponent_map_mulEquiv e' hL)
   have hcorr : ∀ g ∈ sesqSpecialUnitaryGroup Hf, ∃ x ∈ L, ∀ v,
       ((x : orthogonalGroup Q) : V ≃ₗ[K] V) v =
         ((g : LinearMap.GeneralLinearGroup (scalarAlgebra (T : V ≃ₗ[K] V).toLinearMap) V) :

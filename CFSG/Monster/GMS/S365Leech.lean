@@ -6,6 +6,9 @@ public import CFSG.Monster.GMS.NotConj
 import CFSG.Monster.GMS.Griess13.ChecksUniqueness
 import CFSG.Monster.GMS.Leech.Pairs
 import CFSG.Sporadic.Co1.Module.Pairs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,7 +55,7 @@ variable {G : Type} [Group G] [Finite G] {d₀ : B} {a z₀ w : G}
 theorem exists_leechSystem_of_isConj
     (hG : GMSF1Type d₀ a z₀) (hw : IsConj z₀ w) :
     Nonempty (LeechSystem w) :=
-  exists_leechSystem co1ModuleUniqueness (hG.2.of_isConj hw)
+  exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (hG.2.of_isConj hw)
 
 theorem isConj_of_mem_typeSet_zero
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀)
@@ -70,8 +73,8 @@ theorem mem_typeSet_zero_of_isConj
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀)
     (hw : IsConj z₀ w) (L : LeechSystem w) {q : G} (hq : q ∈ leechQ w) (hqa : IsConj a q) :
     q ∈ L.typeSet 0 := by
-  have hq2 : q * q = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hqa).symm.trans hG.1.1)
-  have hq1 : q ≠ 1 := ne_one_of_orderOf ((orderOf_eq_of_isConj hqa).symm.trans hG.1.1)
+  have hq2 : q * q = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hqa).symm.trans hG.1.1)
+  have hq1 : q ≠ 1 := fendel_ne_one ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hqa).symm.trans hG.1.1)
   have hqw : q ≠ w := fun h => hG.not_isConj ((h ▸ hqa).trans hw.symm)
   rcases L.mem_typeSet_zero_or_two hq hq1 hqw hq2 with h | h
   · exact h
@@ -83,7 +86,7 @@ theorem isLeechCentralLift_of_isConj
     (hw : IsConj z₀ w) {y : G} (hyC : y ∈ Subgroup.centralizer ({w} : Set G))
     (hya : IsConj a y) (hyQ : y ∉ leechQ w) : IsLeechCentralLift w y := by
   have hcomm : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
-  have hy2 : orderOf y = 2 := (orderOf_eq_of_isConj hya).symm.trans hG.1.1
+  have hy2 : orderOf y = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hya).symm.trans hG.1.1
   refine ⟨hyC, hy2, hyQ, ?_, ?_⟩
   · have := card_centralizer_inf_of_not_mem_leechQ I.sls I.tableV I.leech hG hw hyC hyQ hya
     rw [this]

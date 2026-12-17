@@ -5,6 +5,14 @@ public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameJ0
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameTrans
 public import CFSG.Mathlib.GroupTheory.NormalSimpleProj
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 
@@ -68,36 +76,6 @@ theorem orderOf_z {B : Basis3 G 8} (ψ : ↥L7 ≃* ↥K) {z : ↥L7}
     (hψz : ((ψ z : ↥K) : G) = B.b 1) : orderOf (z : ModGL .E7 (ZMod 2)) = 3 := by
   rw [Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq ψ, ← Subgroup.orderOf_coe, hψz, B.ord 1]
 
-theorem mem_normalizer_of_forall_commute {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x = x * g) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have hy := h _ hx
-    have h1 : g * x * g⁻¹ = x := by
-      calc g * x * g⁻¹ = g⁻¹ * (g * (g * x * g⁻¹)) := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * g) := by rw [hy]
-        _ = x := by group
-    rwa [h1] at hx
-
-theorem commute_of_mem_zpowers {x y w : G} (hxy : x * y = y * x)
-    (hw : w ∈ Subgroup.zpowers y) : x * w = w * x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact (Commute.zpow_right (show Commute x y from hxy) k).eq
-
-theorem map_conj_map_conj (X : Subgroup G) (a b : G) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply, MulAut.conj_apply]
-  group
-
 theorem conj_mem_normalizer_of_map {Y Y' : Subgroup G} {n p : G}
     (hY : Y.map (MulAut.conj n).toMonoidHom = Y')
     (hp : p ∈ Subgroup.normalizer (Y : Set G)) :
@@ -105,7 +83,7 @@ theorem conj_mem_normalizer_of_map {Y Y' : Subgroup G} {n p : G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change Y'.map (MulAut.conj (n * p * n⁻¹)).toMonoidHom = Y'
   have hp' : Y.map (MulAut.conj p).toMonoidHom = Y := Subgroup.mem_normalizer_iff_map_conj_eq.mp hp
-  rw [← hY, map_conj_map_conj, show n * p * n⁻¹ * n = n * p by group, ← map_conj_map_conj, hp']
+  rw [← hY, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, show n * p * n⁻¹ * n = n * p by group, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hp']
 
 theorem conj_mem_centralizer_of_map {Y Y' : Subgroup G} {n p : G}
     (hY : Y.map (MulAut.conj n).toMonoidHom = Y')
@@ -120,20 +98,6 @@ theorem conj_mem_centralizer_of_map {Y Y' : Subgroup G} {n p : G}
   calc n * y' * n⁻¹ * (n * p * n⁻¹) = n * (y' * p) * n⁻¹ := by group
     _ = n * (p * y') * n⁻¹ := by rw [h]
     _ = n * p * n⁻¹ * (n * y' * n⁻¹) := by group
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change H.map (MulAut.conj g).toMonoidHom = H
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem zpowers_map_conj (x n : G) :
-    (Subgroup.zpowers x).map (MulAut.conj n).toMonoidHom = Subgroup.zpowers (n * x * n⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 section Native
 
@@ -228,10 +192,10 @@ theorem le_normalizer_M (hstd : StdAssumptions b₀ K E Row.E7) {B : Basis3 G 8}
   obtain ⟨i, m, hm, rfl⟩ := exists_zpow_mul_of_commute hC ψ hz (orderOf_z ψ hψz) hκ
     (hψz ▸ hκb)
   have hzM : ((ψ z : ↥K) : G) ∈ Subgroup.normalizer (tr ψ M0 : Set G) :=
-    mem_normalizer_of_forall_commute fun y hy =>
+    normalizer_of_commute fun y hy =>
       (Subgroup.mem_centralizer_singleton_iff.mp (tr_M0_le_centralizer ψ hz hy)).symm
   have hcM : c ∈ Subgroup.normalizer (tr ψ M0 : Set G) :=
-    mem_normalizer_of_forall_commute fun y hy =>
+    normalizer_of_commute fun y hy =>
       (Subgroup.mem_centralizer_iff.mp hc y (tr_le_K ψ M0 hy)).symm
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.zpow_mem _ hzM i)
     (Subgroup.le_normalizer hm)) hcM
@@ -268,7 +232,7 @@ theorem conj_M_eq (hstd : StdAssumptions b₀ K E Row.E7) {B : Basis3 G 8}
       calc n * d * n⁻¹ * (n * B.b 1 * n⁻¹) = n * (d * B.b 1) * n⁻¹ := by group
         _ = n * (B.b 1 * d) * n⁻¹ := by rw [hd1]
         _ = n * B.b 1 * n⁻¹ * (n * d * n⁻¹) := by group
-    · refine commute_of_mem_zpowers ?_ hb₁mem
+    · refine conclC_comm_zpowers ?_ hb₁mem
       calc n * d * n⁻¹ * (n * b₀ * n⁻¹) = n * (d * b₀) * n⁻¹ := by group
         _ = n * (b₀ * d) * n⁻¹ := by rw [hd0]
         _ = n * b₀ * n⁻¹ * (n * d * n⁻¹) := by group
@@ -279,7 +243,7 @@ theorem conj_M_eq (hstd : StdAssumptions b₀ K E Row.E7) {B : Basis3 G 8}
     have hb₁ : B.b 1 = n⁻¹ * b₀ * n := by rw [← hn1]; group
     refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_,
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    · refine commute_of_mem_zpowers ?_ hb₀mem
+    · refine conclC_comm_zpowers ?_ hb₀mem
       calc n⁻¹ * d * n * (n⁻¹ * B.b 1 * n) = n⁻¹ * (d * B.b 1) * n := by group
         _ = n⁻¹ * (B.b 1 * d) * n := by rw [hd1]
         _ = n⁻¹ * B.b 1 * n * (n⁻¹ * d * n) := by group
@@ -298,10 +262,10 @@ theorem conj_M_eq (hstd : StdAssumptions b₀ K E Row.E7) {B : Basis3 G 8}
     have hd' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hDM (hnD' d hd))
     change (tr ψ M0).map (MulAut.conj (n⁻¹ * d * n)).toMonoidHom = tr ψ M0 at hd'
     calc N.map (MulAut.conj d).toMonoidHom
-        = (tr ψ M0).map (MulAut.conj (d * n)).toMonoidHom := map_conj_map_conj _ _ _
+        = (tr ψ M0).map (MulAut.conj (d * n)).toMonoidHom := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj _ _ _
       _ = (tr ψ M0).map (MulAut.conj (n * (n⁻¹ * d * n))).toMonoidHom := by congr 2; group
       _ = ((tr ψ M0).map (MulAut.conj (n⁻¹ * d * n)).toMonoidHom).map
-            (MulAut.conj n).toMonoidHom := (map_conj_map_conj _ _ _).symm
+            (MulAut.conj n).toMonoidHom := (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj _ _ _).symm
       _ = N := by rw [hd']
   have hNsimple : IsSimpleGroup ↥N := by
     have : IsSimpleGroup ↥M0 := hC.2.2.1
@@ -386,7 +350,7 @@ theorem tr_jn0_le_normalizer_zpowers (hF : E7NatFrame) (ψ : ↥L7 ≃* ↥K) {z
     tr ψ (Jn 0) ≤ Subgroup.normalizer (Subgroup.zpowers ((ψ z : ↥K) : G) : Set G) := by
   intro j hj
   obtain ⟨y, hy, rfl⟩ := mem_tr.mp hj
-  refine mem_normalizer_of_conj_mem fun w hw => ?_
+  refine CFSG.mem_normalizer_of_forall_conj_mem fun w hw => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   have hyz := jn0_conj_mem hF hz hz3 hy
   obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.mp hyz
@@ -435,10 +399,10 @@ theorem map_conj_map_conj_tr_jn0 (hC : E7NatCent) (ψ : ↥L7 ≃* ↥K) {n : G}
     (hnM : (tr ψ M0).map (MulAut.conj n).toMonoidHom = tr ψ M0) :
     ((tr ψ (Jn 0)).map (MulAut.conj n).toMonoidHom).map (MulAut.conj n).toMonoidHom =
       tr ψ (Jn 0) := by
-  rw [map_conj_map_conj]
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_normalizer_of_conj_mem fun x hx => ?_)
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
+  refine Subgroup.mem_normalizer_iff_map_conj_eq.mp (CFSG.mem_normalizer_of_forall_conj_mem fun x hx => ?_)
   have hMnn : (tr ψ M0).map (MulAut.conj (n * n)).toMonoidHom = tr ψ M0 := by
-    rw [← map_conj_map_conj, hnM, hnM]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hnM, hnM]
   refine inf_centralizer_le_tr_jn0 hC ψ ⟨(Subgroup.mem_normalizer_iff.mp hnnK x).mp
     (tr_le_K ψ _ hx), ?_⟩
   exact conj_mem_centralizer_of_map hMnn (tr_jn0_le_centralizer ψ hx)
@@ -456,11 +420,11 @@ theorem commute_tr_jn0_of_conj (hF : E7NatFrame) (hC : E7NatCent) (ψ : ↥L7 �
       k * j = j * k := by
   have hJK : tr ψ (Jn 0) ≤ K := tr_le_K ψ _
   have hnn : n * n ∈ Subgroup.normalizer (tr ψ (Jn 0) : Set G) :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mpr ((map_conj_map_conj _ n n).symm.trans hn2)
+    Subgroup.mem_normalizer_iff_map_conj_eq.mpr ((LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj _ n n).symm.trans hn2)
   set K₀ : Subgroup G := (tr ψ (Jn 0)).map (MulAut.conj n).toMonoidHom
   have hK₀J : K₀ ≤ Subgroup.normalizer (tr ψ (Jn 0) : Set G) := by
     intro p hp
-    refine mem_normalizer_of_conj_mem fun j hj => ?_
+    refine CFSG.mem_normalizer_of_forall_conj_mem fun j hj => ?_
     refine inf_centralizer_le_tr_jn0 hC ψ ⟨(Subgroup.mem_normalizer_iff.mp (hK₀N hp) j).mp
       (hJK hj), ?_⟩
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hK₀M hp) (tr_jn0_le_centralizer ψ hj))
@@ -556,7 +520,7 @@ theorem K0_le_centralizer (hstd : StdAssumptions b₀ K E Row.E7) {B : Basis3 G 
     exact conj_mem_centralizer_of_map hnM (tr_jn0_le_centralizer ψ hj)
   have h00 : (Subgroup.zpowers b₀).map (MulAut.conj (n * n)).toMonoidHom =
       Subgroup.zpowers b₀ := by
-    rw [← map_conj_map_conj, zpowers_map_conj, hn0, zpowers_map_conj, hn1]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, zpowers_map_conj, hn0, zpowers_map_conj, hn1]
   have hn2 := map_conj_map_conj_tr_jn0 hC ψ
     (hNK (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h00)) hnM
   have hb₀K : b₀ ∉ K := by

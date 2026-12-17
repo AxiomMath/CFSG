@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtStatement
 public import CFSG.Quasithin.Recognition.GoldschmidtSearch
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,7 +61,7 @@ theorem relIndex_inf_left (h : IsGoldschmidtTriple G₁ G₂) : (G₁ ⊓ G₂).
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (pCore_isPGroup (G := ↥G₁) 2).exists_card_eq
   have hcardQ : Nat.card (↥G₁ ⧸ pCore 2 ↥G₁) = 6 := by
-    rw [Nat.card_congr e.toEquiv, gold_card_perm_fin_three]
+    rw [Nat.card_congr e.toEquiv, card_perm_three]
   have hG1 : Nat.card ↥G₁ = 3 * 2 ^ (k + 1) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 ↥G₁)
     rw [hcardQ, hk] at h1
@@ -107,3 +108,14 @@ theorem card_inf_le_of_goldschmidtEdgeBound (hb : GoldschmidtEdgeBoundSubgroups.
 end Bound
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F6.GoldAmN
+variable {D : Type*} [Group D] [Finite D] {G₁ : Subgroup D} {G₂ : Subgroup D}
+
+omit [Finite D] in
+public theorem amalgam_symm (h : IsGoldschmidtAmalgam G₁ G₂) : IsGoldschmidtAmalgam G₂ G₁ :=
+  { h.toIsGoldschmidtTriple.symm with pCore_eq_bot := h.pCore_eq_bot }
+
+end CFSG.Quasithin.F6.GoldAmN

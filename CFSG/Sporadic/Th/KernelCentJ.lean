@@ -11,6 +11,8 @@ public import CFSG.Certificates.Kernel.Th.SoundnessGen
 public import Certificates.Certificate9131
 import CFSG.Certificates.Kernel.Th.Spec.Dce
 import CFSG.Certificates.Kernel.Th.Spec.DceHsw
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -79,25 +81,6 @@ theorem class_P (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
     · exact (hstab D' hD0).ge
   · exact (hcnt D' hD0).trans (hn D' hD0)
 
-theorem card_centralizer_conj {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) = Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj c).toEquiv fun g => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
-  constructor
-  · intro hg
-    exact hg.conj c
-  · intro hg
-    exact (Commute.conj_iff c).mp hg
-
-theorem card_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) = Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun g => ?_)).symm
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
-  exact (commute_map_iff e.injective).symm
-
 theorem card_centralizer_le_of_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hfac : (Nat.card G).factorization p = 1) {y z : G} (hy : orderOf y = p)
     (hz : orderOf z = p) :
@@ -132,7 +115,7 @@ theorem card_centralizer_le_of_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} 
     have hcu : Commute c u := hc
     exact (hcu.zpow_right m).eq
   calc Nat.card (Subgroup.centralizer ({z} : Set G))
-      = Nat.card (Subgroup.centralizer ({u} : Set G)) := card_centralizer_conj hzu
+      = Nat.card (Subgroup.centralizer ({u} : Set G)) := natCard_centralizer_eq_of_isConj hzu
     _ ≤ Nat.card (Subgroup.centralizer ({y} : Set G)) := Subgroup.card_le_of_le hle
 
 theorem card_centralizer_mul_le_of_conj (hKc : Nat.card K = 634023936) {r : ℕ}
@@ -155,7 +138,7 @@ theorem card_centralizer_mul_le_of_conj (hKc : Nat.card K = 634023936) {r : ℕ}
   have h1 := card_centralizer_mul_le instFiniteThKernelCentJ hKc (t i0 : P) t c hs hsd hc
   have e1 : Nat.card (Subgroup.centralizer ({z} : Set H)) =
       Nat.card (Subgroup.centralizer ({(t i0 : P)} : Set P)) := by
-    rw [card_centralizer_conj (hz i0)]
+    rw [natCard_centralizer_eq_of_isConj (hz i0)]
     exact card_centralizer_equiv e _
   rw [e1]
   exact h1.trans (Nat.mul_le_mul_right _ hfix)

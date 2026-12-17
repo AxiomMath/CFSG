@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate38960
-public import Certificates.Certificate38961
+import Certificates.Kernel.Co2Span.Glue
+public import CFSG.GF2Type.Widths1112.Co2Module.EnumInputs
+public import CFSG.Sporadic.HS.SmallF2Spec
 
 public section
 
@@ -24,7 +25,7 @@ theorem hEnum_co2
     ∃ S : Matrix (Fin 2) (Fin 2) (ZMod 2), IsUnit S ∧
       (∀ s, Qfin S * Xfin (θ s) (uSigma (iN s)) (cfTab uW1 uV0 (uU (iN s))) = uX0 s * Qfin S) ∧
       Qfin S * M = uM0 * Qfin S := by
-  obtain ⟨c, rfl⟩ := Certificates.certificate38960 M hY
-  exact Certificates.certificate38961 c θ h3 hrel
+  obtain ⟨c, rfl⟩ := CertificateChecks.KernelCo2Span.span38960 M hY
+  exact CertificateChecks.KernelCo2Span.enum38961 c θ h3 hrel
 
 end CFSG.GF2Type.Widths1112.Co2Module

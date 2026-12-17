@@ -82,7 +82,7 @@ theorem nonempty_projOmegaMinus_equiv_lieTwistedD {m f : ℕ} (hf : 1 ≤ f) {b 
     ⟨.twistedD (m + 1) ⟨2, f, Nat.prime_two, hf⟩, hv⟩ (GaloisField 2 f) hK
   have _ : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField
       ⟨.twistedD (m + 1) ⟨2, f, Nat.prime_two, hf⟩, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := m + 1)
     (by omega) (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hbc) hirr₀
   let e1 := statedProjCongr (glCongr φ)

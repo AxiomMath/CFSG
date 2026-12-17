@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27B
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27P
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.Quasithin.H13.Ch4.T425C27
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.SmithC27 CFSG.Quasithin.SBc17
 
 variable {G : Type} [Group G]
-
-theorem map_eq_one_iff {K : Subgroup G} {S : Type*} [Group S] {α : ↥K →* S}
-    (hker : α.ker = CFSG.pCore 2 ↥K) (k : ↥K) : α k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [← MonoidHom.mem_ker, hker, C124.pCoreOf_eq_map_pCore]
-  constructor
-  · intro hk
-    exact ⟨k, hk, rfl⟩
-  · rintro ⟨y, hy, hye⟩
-    rwa [Subtype.ext hye] at hy
 
 theorem alt_commute {K R M V : Subgroup G} (hR : R ≤ Subgroup.normalizer (K : Set G))
     (hKV : K ≤ Subgroup.normalizer (V : Set G))
@@ -43,7 +35,7 @@ theorem alt_commute {K R M V : Subgroup G} (hR : R ≤ Subgroup.normalizer (K : 
   have hwC : a * (t * a⁻¹ * t⁻¹) ∈ Subgroup.centralizer (V : Set G) := by
     have e : (⟨a * (t * a⁻¹ * t⁻¹), hKV hw⟩ : ↥(Subgroup.normalizer (V : Set G))) =
         ⟨a, haV⟩ * (⟨t, htV⟩ * ⟨a, haV⟩⁻¹ * ⟨t, htV⟩⁻¹) := rfl
-    refine (conjAct_eq_one_iff' (V := V) ⟨a * (t * a⁻¹ * t⁻¹), hKV hw⟩).mp ?_
+    refine (a6br_conjAct_eq_one_iff (U := V) ⟨a * (t * a⁻¹ * t⁻¹), hKV hw⟩).mp ?_
     rw [e, map_mul, map_mul, map_mul, map_inv, map_inv]
     calc conjAct V ⟨a, haV⟩ * (conjAct V ⟨t, htV⟩ * (conjAct V ⟨a, haV⟩)⁻¹ *
           (conjAct V ⟨t, htV⟩)⁻¹) = (conjAct V ⟨a, haV⟩ * conjAct V ⟨t, htV⟩) *
@@ -51,7 +43,7 @@ theorem alt_commute {K R M V : Subgroup G} (hR : R ≤ Subgroup.normalizer (K : 
       _ = (conjAct V ⟨t, htV⟩ * conjAct V ⟨a, haV⟩) * (conjAct V ⟨a, haV⟩)⁻¹ *
             (conjAct V ⟨t, htV⟩)⁻¹ := by rw [hcomm]
       _ = 1 := by group
-  have hα1 : α ⟨a * (t * a⁻¹ * t⁻¹), hw⟩ = 1 := (map_eq_one_iff hker _).mpr (hD ⟨hw, hwC⟩)
+  have hα1 : α ⟨a * (t * a⁻¹ * t⁻¹), hw⟩ = 1 := (SBc17.map_eq_one_iff_mem_pCoreOf hker _).mpr (hD ⟨hw, hwC⟩)
   have hsplit : (⟨a * (t * a⁻¹ * t⁻¹), hw⟩ : ↥K) = ⟨a, haK⟩ * ⟨t * a⁻¹ * t⁻¹, hta⟩ := rfl
   rw [hsplit, map_mul] at hα1
   have hrel' := hrel a⁻¹ (K.inv_mem haK) hta
@@ -70,7 +62,7 @@ theorem two_le_pRank_three_of_cycles {n : ℕ} {x y : Equiv.Perm (Fin n)}
     (hy3 : y ^ 3 = 1) (hxy : x * y = y * x) (hx1 : x ≠ 1) {i : Fin n} (hxi : x i = i)
     (hyi : y i ≠ i) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin n))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine A3Facts.two_le_pRank_of_gens (x := ⟨x, hxs⟩) (y := ⟨y, hys⟩) (Subtype.ext hx3)
+  refine SectionRank.two_le_pRank_top_of_commute (x := ⟨x, hxs⟩) (y := ⟨y, hys⟩) (Subtype.ext hx3)
     (Subtype.ext hy3) (Subtype.ext hxy) (fun h => hx1 (congrArg Subtype.val h)) fun k hk => ?_
   apply hyi
   have h1 : (x ^ k) i = i := Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hxi k
@@ -152,7 +144,7 @@ theorem false_of_alt (h : C27Alt H R M K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hp : IsPGroup 2 ↥f.ker := by
       intro z
-      have hzO := (map_eq_one_iff hker _).mp (show f (z : ↥J) = 1 from z.2)
+      have hzO := (SBc17.map_eq_one_iff_mem_pCoreOf hker _).mp (show f (z : ↥J) = 1 from z.2)
       obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) ⟨_, hzO⟩
       exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
     have : Group.IsNilpotent ↥f.ker := hp.isNilpotent

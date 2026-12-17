@@ -47,6 +47,7 @@ theorem exists_polar_dual [Fintype ι] (hQ : Q.polarBilin.Nondegenerate) {ρ : T
   rw [show ((bW r : ↥(Submodule.span K (Set.range g))) : ι → K) = g r from
     congrArg Subtype.val (Basis.span_apply hg r)] at h
   rw [h]
+  exact if_congr eq_comm rfl rfl
 
 variable [CharP K 2]
 

@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCPf
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCFin
 public import CFSG.Quasithin.Background.C58IndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -37,7 +42,7 @@ theorem IsTv.conj {S : Subgroup G} {g y : G} (hy : y ∈ normalizer (S : Set G))
   obtain ⟨c, hc⟩ := h
   refine ⟨y * c * y⁻¹, fun z hz => ?_⟩
   have hy' : y⁻¹ ∈ normalizer ((S ⊓ centralizer (S : Set G) : Subgroup G) : Set G) :=
-    inv_mem (mem_normalizer_inf hy (mem_normalizer_centralizer hy))
+    inv_mem (mem_normalizer_inf_of_mem hy (mem_normalizer_centralizer_of_mem hy))
   have hz' : y⁻¹ * z * y ∈ S ⊓ centralizer (S : Set G) := by
     have := (mem_normalizer_iff.mp hy' z).mp hz
     simpa using this
@@ -47,29 +52,17 @@ theorem IsTv.conj {S : Subgroup G} {g y : G} (hy : y ∈ normalizer (S : Set G))
   · left; rw [e, h]; group
   · right; rw [e, h]
 
-omit [Finite G] in
-theorem card_sylow_alternating_five (P : Sylow 2 (alternatingGroup (Fin 5))) :
-    Nat.card P = 4 := by
-  have h60' : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]; decide +kernel
-  rw [Sylow.card_eq_multiplicity, h60']
-  have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h60, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h15]
-
 namespace A5Cfg
 
 variable {L R S : Subgroup G} {P : A5Pi L} (hc : A5Cfg L R S P)
 include hc
 
 omit [Finite G] in
-theorem U_le_L : blockU L ≤ L := (C1.blockU_le_blockQ hc.short).trans (C1.blockQ_le L)
+theorem U_le_L : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hc.short).trans (Setup.Campbell.blockQ_le_self L)
 
 omit [Finite G] in
 theorem U_comm {a b : G} (ha : a ∈ blockU L) (hb : b ∈ blockU L) : a * b = b * a :=
-  C1.blockU_comm hc.short a ha b (C1.blockU_le_blockQ hc.short hb)
+  C1.blockU_comm hc.short a ha b (H13.Ch4.G2Ru.blockU_le_blockQ hc.short hb)
 
 omit [Finite G] in
 theorem U_sq {u : G} (hu : u ∈ blockU L) : u ^ 2 = 1 := C1.blockU_sq hc.short u hu
@@ -95,7 +88,7 @@ theorem DU {u d : G} (hu : u ∈ blockU L) (hd : d ∈ S ⊓ centralizer (L : Se
 
 omit [Finite G] in
 theorem S_le_ND : S ≤ normalizer ((S ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
-  fun _ hs => mem_normalizer_inf (Subgroup.le_normalizer hs) (mem_normalizer_centralizer (hc.SN hs))
+  fun _ hs => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hs) (mem_normalizer_centralizer_of_mem (hc.SN hs))
 
 omit [Finite G] in
 theorem U_le_Q : blockU L ≤ S ⊓ centralizer (blockU L : Set G) :=
@@ -165,7 +158,7 @@ theorem key_count {x : G} (hx : x ∈ normalizer (S : Set G)) :
   have h4 := P.card_im_mul (hc.V_le_N hx)
   have h5 := P.card_fix (hc.V_le_N (inv_mem hx))
   have hU : conjSubgroup (conjSubgroup (blockU L) x) x⁻¹ = blockU L :=
-    conjSubgroup_conjSubgroup_inv (blockU L) x
+    E3.conjSubgroup_conj_inv (blockU L) x
   have e : Nat.card ↥(conjSubgroup (blockU L) x ⊓ centralizer (blockU L : Set G)) =
       Nat.card ↥(blockU L ⊓ centralizer (conjSubgroup (blockU L) x⁻¹ : Set G)) := by
     rw [← card_conjSubgroup (conjSubgroup (blockU L) x ⊓ centralizer (blockU L : Set G)) x⁻¹,
@@ -180,7 +173,7 @@ theorem not_le_inv {x : G}
   intro h
   apply hxU
   have h1 := conjSubgroup_mono h x
-  rw [conjSubgroup_inv_conjSubgroup, conjSubgroup_centralizer, le_centralizer_iff] at h1
+  rw [E3.conjSubgroup_inv_conj, conjSubgroup_centralizer, le_centralizer_iff] at h1
   exact h1
 
 theorem isTv_of_mem {s₀ : G} (hs₀L : s₀ ∈ L) (hD : P.pf s₀ ∈ Dset) (hE : P.pf s₀ ∉ Eset) :
@@ -193,7 +186,7 @@ theorem isTv_of_mem {s₀ : G} (hs₀L : s₀ ∈ L) (hD : P.pf s₀ ∈ Dset) (
   have hzQ : z ∈ S ⊓ centralizer (blockU L : Set G) :=
     ⟨hz.1, Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hc.US) hz.2⟩
   rw [hc.QD] at hzQ
-  obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_commute (fun u hu d hd => hc.DU hu hd) hzQ
+  obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => hc.DU hu hd) hzQ
   have huS : ∀ s ∈ S, s * u * s⁻¹ = u := by
     intro s hs
     have hzc : s * (u * d) = u * d * s := (mem_centralizer_iff.mp hz.2) s hs
@@ -204,7 +197,7 @@ theorem isTv_of_mem {s₀ : G} (hs₀L : s₀ ∈ L) (hD : P.pf s₀ ∈ Dset) (
     have hwU : u⁻¹ * (s * u * s⁻¹) ∈ blockU L :=
       mul_mem (inv_mem hu) ((mem_normalizer_iff.mp (hc.S_le_NU hs) u).mp hu)
     have hwD : d * (s * d⁻¹ * s⁻¹) ∈ centralizer (L : Set G) :=
-      mul_mem hd.2 ((mem_normalizer_iff.mp (mem_normalizer_centralizer (hc.SN hs)) _).mp
+      mul_mem hd.2 ((mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem (hc.SN hs)) _).mp
         (inv_mem hd.2))
     rw [← hw] at hwD
     have h1 := hc.eq_one_of_mem hwU hwD
@@ -309,7 +302,7 @@ theorem exists_swapper : ∃ s₀ ∈ R, s₀ ∈ L ∧ P.pf s₀ ∈ Dset ∧ P
   have hK₀2 : IsPGroup 2 ((R ⊓ L).subgroupOf L) :=
     hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
   let Pp : Sylow 2 ↥L := hK₀2.toSylow hSyl.2.2
-  have hcard := card_sylow_alternating_five (Pp.mapSurjective P.hα)
+  have hcard := SteinbergCB.nat_card_sylow_two_alternating_five (Pp.mapSurjective P.hα)
   have hcoe : ((Pp.mapSurjective P.hα : Sylow 2 (alternatingGroup (Fin 5))) :
       Subgroup (alternatingGroup (Fin 5))) = ((R ⊓ L).subgroupOf L).map P.α := by
     rw [Sylow.coe_mapSurjective]
@@ -533,7 +526,7 @@ theorem sup_V_Q {x : G} (hx : x ∈ normalizer (S : Set G))
   obtain ⟨v, hv, hq⟩ := hc.exists_mem_V_mul_Q hx hVE hb
   have e : b = v * (v⁻¹ * b) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hv) (mem_sup_right hq)
+  exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right hq)
 
 omit [Finite G] hc in
 theorem conj_sqSub_of {Q : Subgroup G} {x : G} (e1 : sqSub Q = sqSub (Q ⊓ conjSubgroup Q x))

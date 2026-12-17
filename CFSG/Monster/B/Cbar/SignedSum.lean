@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Cbar.TraceBlocks
 public import CFSG.Monster.B.Cbar.Octads
 public import CFSG.Monster.Griess.TrialityBasis.Classes
 public import CFSG.Monster.Spin.FourierPauli
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -141,8 +142,6 @@ theorem labelCode_odd (q : C₀ × Fin 24) : labelCode (.inr (.inr (.inl q))) = 
   change (coordOf (rOdd q.1 q.2)).1 = aOdd q.1 q.2
   rw [coordOf_rOdd]
 
-private theorem two_eq_zero_zmod : (2 : ZMod 2) = 0 := rfl
-
 theorem aOdd_apply (c : C₀) (i j : Fin 24) :
     ((aOdd c i : C) : Fin 24 → ZMod 2) j = ((c : C) : Fin 24 → ZMod 2) j + mOdd c i := by
   rw [aOdd, Submodule.coe_add, Submodule.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -155,7 +154,7 @@ theorem sgn_labelCode_odd (q : C₀ × Fin 24) :
       sgn (((q.1 : C) : Fin 24 → ZMod 2) 0 + ((q.1 : C) : Fin 24 → ZMod 2) 1) := by
   rw [labelCode_odd, aOdd_apply, aOdd_apply]
   congr 1
-  linear_combination mOdd q.1 q.2 * two_eq_zero_zmod
+  linear_combination mOdd q.1 q.2 * zmod_two_two
 
 theorem sgn_eq_neg_one_pow (t : ZMod 2) : sgn t = (-1 : ℚ) ^ t.val := by
   have : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
@@ -270,7 +269,7 @@ theorem sum_sgn_C₀_four (j k : Fin 24) :
     intro c
     rcases hjk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> ring_nf <;>
       linear_combination (((c : C) : Fin 24 → ZMod 2) 0 + ((c : C) : Fin 24 → ZMod 2) 1) *
-        two_eq_zero_zmod
+        zmod_two_two
   · rw [ite_eq_right hjk, ite_eq_right]
     intro hall
     refine not_forall_pair_C₀ ?_ (hammingNorm_four_lt j k) ?_ (fun c => by
@@ -333,7 +332,7 @@ theorem sgn_labelCode_oct (o : OctIdx) :
       sgn (((o.1 : C) : Fin 24 → ZMod 2) 0 + ((o.1 : C) : Fin 24 → ZMod 2) 1) := by
   rw [labelCode_oct, aOct_apply, aOct_apply]
   congr 1
-  linear_combination nOct (octRep o.1 o.2) * two_eq_zero_zmod
+  linear_combination nOct (octRep o.1 o.2) * zmod_two_two
 
 theorem val_cast_zmod2 (x : ZMod 2) : ((x.val : ℤ) : ℚ) = if x = 0 then 0 else 1 := by
   have : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide

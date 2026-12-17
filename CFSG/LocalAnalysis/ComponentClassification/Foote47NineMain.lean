@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47NineCent
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47NineGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -17,7 +20,7 @@ theorem centralizer_le_fourFixSup
     {t : PSL2 F} (htE : incl F t ∈ E) (ht2 : orderOf t = 2) :
     centralizer ({t} : Set (PSL2 F)) ≤ fourFixSup E := by
   obtain ⟨z, hz⟩ := exists_psl2_tor_neg_one hsq
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have hz2 : orderOf z = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · apply incl_injective F

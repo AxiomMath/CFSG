@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Transport
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Out
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,7 +55,7 @@ theorem subImg_commutator {Y : Subgroup X} (hY : Y ≤ N) :
   have h1 : ⁅Y, Y⁆ = ⁅Y.subgroupOf N, Y.subgroupOf N⁆.map N.subtype := by
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hY]
   unfold subImg
-  rw [h1, subgroupOf_map_subtype_self, ← Subgroup.map_commutator]
+  rw [h1, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq, ← Subgroup.map_commutator]
 
 theorem isSylowTwoOf_subImg (hb : Function.Injective b) {X' Y : Subgroup X} (hY : Y ≤ N)
     (h : IsSylowTwoOf X' Y) : IsSylowTwoOf (subImg b X') (subImg b Y) := by

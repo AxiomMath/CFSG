@@ -34,7 +34,7 @@ private theorem q2cFS_blockDot_apply {lo hi : ℕ} (x y : Fin n → K) :
       ∑ i ∈ Finset.univ.filter (fun i : Fin n => lo ≤ i.val ∧ i.val < hi), x i * y i :=
   rfl
 
-private theorem q2cFS_hermLin_apply (lo hi : ℕ) (u v : Fin n → K) :
+public theorem q2cFS_hermLin_apply (lo hi : ℕ) (u v : Fin n → K) :
     hermLin K f n lo hi u v =
       ∑ i : Fin n, if lo ≤ i.val ∧ i.val < hi then sg K f (u i) * v i else 0 := by
   rw [hermLin, LinearMap.sum_apply]
@@ -113,7 +113,7 @@ theorem q2cFS_perpB_antitone {lo hi : ℕ} {U U' : Submodule K (Fin n → K)} (h
   intro v hv; simp only [perpB, Submodule.mem_iInf, LinearMap.mem_ker] at hv ⊢
   exact fun u hu => hv u (h hu)
 
-private theorem q2cFS_hermLin_single {lo hi : ℕ} {j : Fin n} (hlj : lo ≤ j.val)
+public theorem q2cFS_hermLin_single {lo hi : ℕ} {j : Fin n} (hlj : lo ≤ j.val)
     (hjh : j.val < hi) (v : Fin n → K) :
     hermLin K f n lo hi (Pi.single j (1 : K)) v = v j := by
   rw [q2cFS_hermLin_apply, Finset.sum_eq_single_of_mem j (Finset.mem_univ j)]

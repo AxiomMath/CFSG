@@ -5,6 +5,15 @@ import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -131,17 +140,6 @@ theorem eq_of_inf_centralizer_le {K S S' : Subgroup G} {q k : ℕ} (hq : Even q)
   exact h2
 
 omit [Finite G] in
-theorem isSylowTwoOf_cjSub {S K : Subgroup G} (hS : IsSylowTwoOf S K) (g : G) :
-    IsSylowTwoOf (cjSub g S) (cjSub g K) := by
-  refine ⟨cjSub_mono hS.1, hS.2.1.map _, ?_⟩
-  have e1 : ((cjSub g S).subgroupOf (cjSub g K)).index = (cjSub g S).relIndex (cjSub g K) := rfl
-  rw [e1]
-  unfold cjSub
-  rw [Subgroup.relIndex_map_map, (MonoidHom.ker_eq_bot_iff _).mpr (MulAut.conj g).injective,
-    sup_bot_eq, sup_bot_eq]
-  exact hS.2.2
-
-omit [Finite G] in
 theorem cjSub_inf_centralizer (g : G) (S : Subgroup G) :
     cjSub g (S ⊓ Subgroup.centralizer (S : Set G)) =
       cjSub g S ⊓ Subgroup.centralizer (cjSub g S : Set G) := by
@@ -160,48 +158,6 @@ theorem cjSub_inf_centralizer (g : G) (S : Subgroup G) :
       _ = g⁻¹ * (x * (g * y * g⁻¹)) * g := by rw [h1]
       _ = g⁻¹ * x * g * y := by group
 
-theorem card_map_of_forall_eq_one {Q R : Type*} [Group Q] [Group R] (f : Q →* R)
-    (B : Subgroup Q) (h : ∀ x ∈ B, f x = 1 → x = 1) : Nat.card ↥(B.map f) = Nat.card ↥B := by
-  refine (Nat.card_congr (Equiv.ofBijective (fun b : ↥B =>
-    (⟨f b, Subgroup.mem_map_of_mem f b.2⟩ : ↥(B.map f))) ⟨?_, ?_⟩)).symm
-  · intro a b hab
-    have h1 : f ((a : Q)⁻¹ * b) = 1 := by
-      have := congrArg Subtype.val hab
-      simp only at this
-      rw [map_mul, map_inv, this, inv_mul_cancel]
-    have h2 := h _ (B.mul_mem (B.inv_mem a.2) b.2) h1
-    exact Subtype.ext (inv_mul_eq_one.mp h2)
-  · rintro ⟨y, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-
-theorem pCore_le_solvableRadical (X : Type) [Group X] [Finite X] :
-    CFSG.Open.pCore 2 X ≤ CFSG.solvableRadical X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := (CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := X)).isNilpotent
-  exact A3.le_solvableRadical inferInstance inferInstance
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype {K' : Subgroup G} (N : Subgroup ↥K') [N.Normal] :
-    K' ≤ Subgroup.normalizer ((N.map K'.subtype : Subgroup G) : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨⟨y, hy⟩ * w * ⟨y, hy⟩⁻¹, (inferInstance : N.Normal).conj_mem w hw ⟨y, hy⟩, rfl⟩
-  · rintro ⟨w, hw, hwz⟩
-    have hz : z ∈ K' := by
-      have := K'.mul_mem (K'.mul_mem (K'.inv_mem hy) w.2) hy
-      rw [show (w : G) = y * z * y⁻¹ from hwz] at this
-      simpa [mul_assoc] using this
-    refine ⟨⟨z, hz⟩, ?_, rfl⟩
-    have := (inferInstance : N.Normal).conj_mem w hw ⟨y, hy⟩⁻¹
-    have e : (⟨y, hy⟩⁻¹ * w * (⟨y, hy⟩⁻¹)⁻¹ : ↥K') = ⟨z, hz⟩ := Subtype.ext (by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
-      rw [show (w : G) = y * z * y⁻¹ from hwz]
-      group)
-    rwa [e] at this
-
 theorem eq_one_of_mem_solvableRadical {K' L : Subgroup G} (hLK : L ≤ K') (hs : IsSimpleGroup ↥L)
     (hnab : ∃ a b : ↥L, a * b ≠ b * a) {x : ↥K'} (hxL : (x : G) ∈ L)
     (hx : x ∈ CFSG.solvableRadical ↥K') : x = 1 := by
@@ -215,8 +171,8 @@ theorem eq_one_of_mem_solvableRadical {K' L : Subgroup G} (hLK : L ≤ K') (hs :
       (Subgroup.inclusion_injective _)
   have hRn : (R.subgroupOf L).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-    exact fun y hy => mem_normalizer_inf_of_mem
-      (le_normalizer_map_subtype (CFSG.solvableRadical ↥K') (hLK hy)) (Subgroup.le_normalizer hy)
+    exact fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (CFSG.solvableRadical ↥K') (hLK hy)) (Subgroup.le_normalizer hy)
   rcases hs.eq_bot_or_eq_top_of_normal (R.subgroupOf L) with h0 | h0
   · rw [Subgroup.subgroupOf_eq_bot] at h0
     have hxR : (x : G) ∈ R := ⟨⟨x, hx, rfl⟩, hxL⟩
@@ -240,7 +196,7 @@ theorem card_barO2_barRad_eq {K' L A : Subgroup G} (hLK : L ≤ K') (hs : IsSimp
   constructor
   · unfold E1.barO2
     rw [card_map_of_forall_eq_one _ _ fun x hx h1 => key x hx
-      (pCore_le_solvableRadical _ ((QuotientGroup.eq_one_iff x).mp h1)), hcardA]
+      (H13.pCore_two_le_solvableRadical_828N _ ((QuotientGroup.eq_one_iff x).mp h1)), hcardA]
   · unfold E1.barRad
     rw [card_map_of_forall_eq_one _ _ fun x hx h1 => key x hx
       ((QuotientGroup.eq_one_iff x).mp h1), hcardA]
@@ -261,7 +217,7 @@ theorem not_eOne_eTwo_of_le_pCoreOf {K' A T : Subgroup G} (hA : A ≤ pCoreOf 2 
   have hRad : E1.barRad ↥K' (A.subgroupOf K') = ⊥ := by
     unfold E1.barRad
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hle.trans (pCore_le_solvableRadical _)
+    exact hle.trans (H13.pCore_two_le_solvableRadical_828N _)
   constructor
   · rintro ⟨p, -, -, -, -, -, hcard⟩
     rw [hO2, Subgroup.card_bot] at hcard
@@ -275,24 +231,17 @@ theorem not_eOne_eTwo_of_le_pCoreOf {K' A T : Subgroup G} (hA : A ≤ pCoreOf 2 
     · exact h1 bot_le
 
 omit [Finite G] in
-theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
 theorem le_of_le_sup_of_simple {L₁ L₂ D P : Subgroup G} (hc : ⁅L₁, L₂⁆ = ⊥)
     (hDN : D ≤ Subgroup.normalizer (L₂ : Set G)) (hs : IsSimpleGroup ↥L₁) (hP : P ≤ D ⊓ L₁)
     (hP1 : P ≠ ⊥) (hπ : L₁ ≤ D ⊔ L₂) : L₁ ≤ D := by
   have hnorm : ((D ⊓ L₁).subgroupOf L₁).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     intro y hy
-    obtain ⟨d, hd, b, hb, hdb⟩ := exists_mul_of_mem_sup_of_le_normalizer hDN (hπ hy)
+    obtain ⟨d, hd, b, hb, hdb⟩ := mem_sup_decomp hDN (hπ hy)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have key : ∀ w ∈ L₁, y * w * y⁻¹ = d * w * d⁻¹ := fun w hw => by
-      have hbw : w * b = b * w := commute_of_commutator_eq_bot hc hw hb
+      have hbw : w * b = b * w := comm_of_commutator_eq_bot hc hw hb
       rw [hdb]
       calc d * b * w * (d * b)⁻¹ = d * (b * w) * b⁻¹ * d⁻¹ := by group
         _ = d * (w * b) * b⁻¹ * d⁻¹ := by rw [hbw]
@@ -324,12 +273,12 @@ theorem proj_le_of_isPGroup {L₁ L₂ R P : Subgroup G} (hc : ⁅L₁, L₂⁆ 
     (hP : IsSylowTwoOf P L₁) (hPR : P ≤ L₁ ⊓ (R ⊔ L₂)) : L₁ ⊓ (R ⊔ L₂) ≤ P := by
   have h2 : IsPGroup 2 ↥(L₁ ⊓ (R ⊔ L₂)) := by
     intro a
-    obtain ⟨r, hr, b, hb, hab⟩ := exists_mul_of_mem_sup_of_le_normalizer hRN a.2.2
+    obtain ⟨r, hr, b, hb, hab⟩ := mem_sup_decomp hRN a.2.2
     obtain ⟨m, hm⟩ := hR2 ⟨r, hr⟩
     have hrm : r ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
     refine ⟨m, Subtype.ext ?_⟩
     have hcomm : (a : G) * b⁻¹ = b⁻¹ * a :=
-      commute_of_commutator_eq_bot hc a.2.1 (L₂.inv_mem hb)
+      comm_of_commutator_eq_bot hc a.2.1 (L₂.inv_mem hb)
     have hr' : r = (a : G) * b⁻¹ := by rw [hab]; group
     have h1 : ((a : G) * b⁻¹) ^ 2 ^ m = 1 := by rw [← hr']; exact hrm
     rw [Commute.mul_pow hcomm] at h1
@@ -378,14 +327,14 @@ theorem not_isE_of_pair (hKG3 : KGBenderMax) {H T A K' L₁ L₂ : Subgroup G} {
       exact ha.2
     exact Subgroup.mem_centralizer_iff.mp haC x hx
   have hP₂K' : T ⊓ L₂ ≤ K' := fun x hx => hτmem x hx.1 fun a ha =>
-    (commute_of_commutator_eq_bot hc (hAL ha) hx.2).symm
+    (comm_of_commutator_eq_bot hc (hAL ha) hx.2).symm
   set D := K' ⊓ (L₁ ⊔ L₂) with hD
   have hDN₁ : D ≤ Subgroup.normalizer (L₁ : Set G) :=
     inf_le_right.trans (sup_le Subgroup.le_normalizer (le_normalizer_of_commutator_eq_bot hc'))
   have hDN₂ : D ≤ Subgroup.normalizer (L₂ : Set G) :=
     inf_le_right.trans (sup_le (le_normalizer_of_commutator_eq_bot hc) Subgroup.le_normalizer)
   have hK'D : K' ≤ Subgroup.normalizer (D : Set G) := fun x hx =>
-    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hHN (hK'H hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hHN (hK'H hx))
   have hP₁D : T ⊓ L₁ ≤ D ⊓ L₁ := fun x hx =>
     ⟨⟨hP₁K' hx, Subgroup.mem_sup_left hx.2⟩, hx.2⟩
   have hP₂D : T ⊓ L₂ ≤ D ⊓ L₂ := fun x hx =>
@@ -416,13 +365,13 @@ theorem not_isE_of_pair (hKG3 : KGBenderMax) {H T A K' L₁ L₂ : Subgroup G} {
   ·
     set Q := T ⊓ L₁ ⊔ T ⊓ L₂ with hQ
     have hQ2 : IsPGroup 2 Q := IsPGroup.to_sup_of_normal_right' hS₁.2.1 hS₂.2.1 fun x hx =>
-      mem_normalizer_of_forall_commute fun y hy => commute_of_commutator_eq_bot hc hx.2 hy.2
+      normalizer_of_commute fun y hy => comm_of_commutator_eq_bot hc hx.2 hy.2
     have hQD : Q ≤ D := sup_le (fun x hx => (hP₁D hx).1) (fun x hx => (hP₂D hx).1)
     have hQK' : Q ≤ K' := hQD.trans inf_le_left
     have hDQ : D ≤ Subgroup.normalizer (Q : Set G) := by
       intro d hd
       obtain ⟨a, ha, b, hb, rfl⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer (le_normalizer_of_commutator_eq_bot hc) hd.2
+        mem_sup_decomp (le_normalizer_of_commutator_eq_bot hc) hd.2
       have haπ : a ∈ L₁ ⊓ (D ⊔ L₂) := ⟨ha, by
         have := (D ⊔ L₂).mul_mem (Subgroup.mem_sup_left hd)
           (Subgroup.mem_sup_right (L₂.inv_mem hb))
@@ -433,9 +382,9 @@ theorem not_isE_of_pair (hKG3 : KGBenderMax) {H T A K' L₁ L₂ : Subgroup G} {
         simpa using this⟩
       refine Subgroup.mul_mem _ (mem_normalizer_sup_of_mem (hπ₁ haπ) ?_)
         (mem_normalizer_sup_of_mem ?_ (hπ₂ hbπ))
-      · exact mem_normalizer_of_forall_commute fun y hy => commute_of_commutator_eq_bot hc ha hy.2
-      · exact mem_normalizer_of_forall_commute fun y hy =>
-          (commute_of_commutator_eq_bot hc hy.2 hb).symm
+      · exact normalizer_of_commute fun y hy => comm_of_commutator_eq_bot hc ha hy.2
+      · exact normalizer_of_commute fun y hy =>
+          (comm_of_commutator_eq_bot hc hy.2 hb).symm
     have hmax : ∀ R : Subgroup G, Q ≤ R → R ≤ D → IsPGroup 2 R → R ≤ Q := by
       intro R hQR hRD hR2
       have h₁ := proj_le_of_isPGroup hc hinf (hRD.trans hDN₂) hR2 hS₁
@@ -444,7 +393,7 @@ theorem not_isE_of_pair (hKG3 : KGBenderMax) {H T A K' L₁ L₂ : Subgroup G} {
         (fun x hx => ⟨hx.2, Subgroup.mem_sup_left (hQR (Subgroup.mem_sup_right hx))⟩)
       intro r hr
       obtain ⟨a, ha, b, hb, rfl⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer (le_normalizer_of_commutator_eq_bot hc) (hRD hr).2
+        mem_sup_decomp (le_normalizer_of_commutator_eq_bot hc) (hRD hr).2
       refine Subgroup.mul_mem _ (Subgroup.mem_sup_left (h₁ ⟨ha, ?_⟩))
         (Subgroup.mem_sup_right (h₂ ⟨hb, ?_⟩))
       · have := (R ⊔ L₂).mul_mem (Subgroup.mem_sup_left hr)

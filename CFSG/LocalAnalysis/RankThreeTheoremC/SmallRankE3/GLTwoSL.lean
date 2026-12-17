@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Determinant
 
 import Mathlib.LinearAlgebra.Center
+import CFSG.Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -13,14 +15,6 @@ private theorem r10h3_det_coe {K V : Type*} [Field K] [AddCommGroup V] [Module K
   have h' := congrArg Units.val h
   rwa [LinearEquiv.coe_det, Units.val_one] at h'
 
-private theorem r10h3_exists_smul_of_finrank_le_one {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] (hV : Module.finrank K V ≤ 1) (f : V →ₗ[K] V) :
-    ∃ r : K, f = r • (1 : V →ₗ[K] V) := by
-  refine LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent (fun v hv => ?_)
-  have h := hv.fintype_card_le_finrank
-  simp only [Fintype.card_fin] at h
-  omega
-
 private theorem r10h3_eq_one_of_finrank_le_one {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (hV : Module.finrank K V ≤ 1) (e : V ≃ₗ[K] V)
     (hdet : LinearEquiv.det e = 1) : e = 1 := by
@@ -28,7 +22,7 @@ private theorem r10h3_eq_one_of_finrank_le_one {K V : Type*} [Field K] [AddCommG
   · refine LinearEquiv.ext fun x => ?_
     rw [finrank_zero_iff_forall_zero.1 h0 x]
     simp
-  · obtain ⟨r, hr⟩ := r10h3_exists_smul_of_finrank_le_one hV (e : V →ₗ[K] V)
+  · obtain ⟨r, hr⟩ := gl65_exists_smul_of_finrank_le_one hV (e : V →ₗ[K] V)
     have h1 : Module.finrank K V = 1 := by omega
     have hd := r10h3_det_coe e hdet
     rw [hr, LinearMap.det_smul, h1, map_one, mul_one, pow_one] at hd
@@ -37,23 +31,11 @@ private theorem r10h3_eq_one_of_finrank_le_one {K V : Type*} [Field K] [AddCommG
     rw [hd, LinearMap.smul_apply, one_apply_eq_self, one_smul] at hx
     simpa using hx
 
-private theorem r10h3_sq_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (hV : Module.finrank K V = 2) (c : V ≃ₗ[K] V) (hdet : LinearEquiv.det c = 1) (r : K)
-    (hr : (c : V →ₗ[K] V) = r • (1 : V →ₗ[K] V)) : c ^ 2 = 1 := by
-  have h1 : r ^ 2 = 1 := by
-    have h := congrArg Units.val hdet
-    rw [LinearEquiv.coe_det, hr, LinearMap.det_smul, hV, map_one, mul_one] at h
-    simpa using h
-  have hc : ∀ x, c x = r • x := fun x => by simpa using LinearMap.congr_fun hr x
-  ext x
-  rw [pow_two, mul_apply_eq_comp, hc, hc, ← mul_smul, ← pow_two, h1, one_smul]
-  rfl
-
 private theorem r10h3_eq_one_of_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (hV : Module.finrank K V = 2) (c : V ≃ₗ[K] V) (hc3 : c ^ 3 = 1)
     (hdet : LinearEquiv.det c = 1) (r : K) (hr : (c : V →ₗ[K] V) = r • (1 : V →ₗ[K] V)) :
     c = 1 := by
-  have h2 := r10h3_sq_eq_one_of_smul hV c hdet r hr
+  have h2 := gl65_sq_eq_one_of_smul hV c hdet r hr
   have h3 : c ^ 3 = c := by rw [pow_succ, h2, one_mul]
   exact h3.symm.trans hc3
 
@@ -90,7 +72,7 @@ private theorem r10h3_det_eq_neg {K V : Type*} [Field K] [AddCommGroup V] [Modul
   have hc1 : (c : V →ₗ[K] V) (B 1) = a • B 0 + b • B 1 := by rw [hB0, hB1, hcv]
   rw [← LinearMap.det_toMatrix B, Matrix.det_fin_two]
   simp only [LinearMap.toMatrix_apply, hc0, hc1, map_add, map_smul, Module.Basis.repr_self,
-    Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    add_apply, smul_apply, Finsupp.single_apply, smul_eq_mul]
   norm_num
 
 private theorem r10h3_eq_of_span {K V : Type*} [Field K] [AddCommGroup V] [Module K V]

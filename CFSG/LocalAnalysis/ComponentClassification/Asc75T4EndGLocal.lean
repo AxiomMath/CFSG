@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndLayer
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,7 +29,7 @@ theorem exists_commuting_pair_of_isSylowOf {R M : Subgroup X} (hR : IsSylowOf 2 
       u * w = w * u ∧ u * y = y * u ∧ w * y = y * w := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, hcM, hcR⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hy)) ((zpowers_le).mpr hyM)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using hy)) ((zpowers_le).mpr hyM)
   have hy' : c⁻¹ * y * c ∈ R := hcR ((mem_rightConjugate_iff _ c _).mpr (by
     rw [show c * (c⁻¹ * y * c) * c⁻¹ = y by group]
     exact mem_zpowers y))
@@ -132,8 +137,8 @@ theorem mem_of_mem_centralizer_fourGroup {R M V : Subgroup X} (hR : IsSylowOf 2 
     have hab : Commute a b := (mem_centralizer_iff.mp (hcent ha) b hb).symm
     rw [hab.mul_pow, sq_eq_one_of_mem_zpowers hx ha, hV b hb, one_mul]
   have hle := card_le_four_of_sq_eq_one hR hRd (sup_le ((zpowers_le).mpr hxM) hVM) hsq
-    (fun a ha b hb => mul_comm_of_sq_eq_one hsq ha hb)
-  have h8 := card_sup_mul_card_inf hN
+    (fun a ha b hb => FooteLit.commute_of_sq_eq_one hsq ha hb)
+  have h8 := card_sup_mul_card_inf_of_normalizes hN
   have hinf : zpowers x ⊓ V = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -235,7 +240,7 @@ theorem bar_inf_centralizer_singleton_le {Q Y : Subgroup G} (hOY : oddCoreIn Q �
     bar Q Y ⊓ centralizer ({toBar Q ⟨u, huN⟩} : Set (Bar Q)) ≤
       bar Q (Y ⊓ centralizer ({u} : Set G)) := by
   refine (inf_le_inf_left _ (centralizer_singleton_le_centralizer_bar_zpowers Q huN)).trans
-    ((bar_inf_centralizer_le hOY hYO (isPGroup_zpowers_of_pow_eq_one hu)
+    ((bar_inf_centralizer_le hOY hYO (HSFLit.Sec8.isPGroup_zpowers_of_pow hu)
       ((zpowers_le).mpr huN)).trans (bar_mono Q (inf_le_inf_left _ ?_)))
   exact centralizer_le (Set.singleton_subset_iff.mpr (mem_zpowers u))
 
@@ -272,10 +277,6 @@ instance bar_twoPrimeLayerIn_normal (Q : Subgroup G) : (bar Q (twoPrimeLayerIn Q
     (normal_subgroupOf_iff_le_normalizer ((twoPrimeLayerIn_le Q).trans le_normalizer)).mpr
       (normalizer_le_normalizer_twoPrimeLayerIn Q)
   exact h.map _ (toBar_surjective Q)
-
-omit [Finite G] in
-theorem bar_self_normal (Q : Subgroup G) : (bar Q Q).Normal :=
-  (normal_in_normalizer (H := Q)).map _ (toBar_surjective Q)
 
 theorem mem_normalizer_bar_twoPrimeLayerIn (Q : Subgroup G) (x : Bar Q) :
     x ∈ normalizer (bar Q (twoPrimeLayerIn Q) : Set (Bar Q)) := by
@@ -329,13 +330,13 @@ theorem not_hasFourGroup_bar_inf_centralizer {u : G} (hu : IsOverlapInv Q u) :
     (normalIn_le_normalizer (oddCoreIn_normalIn Q)) hu.mem_normalizer (k := 1)
     (by simpa using hu.1)
   have h4' := HasFourGroup.of_bar_of_le (inf_le_left.trans le_normalizer) (h4.mono hlift)
-  have hCN := centralizer_le_of_involution (rightConjugate_tightlyEmbedded Q hE.main.tight g)
+  have hCN := StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two (rightConjugate_tightlyEmbedded Q hE.main.tight g)
     huQg hu.orderOf_eq
   exact hE.main.not_hasFourGroup_inf_normalizer hE.linked hg (h4'.mono (inf_le_inf_left Q hCN))
 
 theorem centralizer_le_centralizer_bar :
     centralizer (bar Q (twoPrimeLayerIn Q) : Set (Bar Q)) ≤ centralizer (bar Q Q : Set (Bar Q)) := by
-  have hQn := bar_self_normal Q
+  have hQn := SectionSix.bar_D_normal Q
   have hLn := bar_twoPrimeLayerIn_normal Q
   have hCn : (centralizer (bar Q (twoPrimeLayerIn Q) : Set (Bar Q))).Normal := by
     have := hLn
@@ -436,7 +437,7 @@ theorem mem_layer_of_sq
   apply hE.not_mem_bar_sup_centralizer hu
   have : toBar Q ⟨u, hu.mem_normalizer⟩ = (toBar Q ⟨u, hu.mem_normalizer⟩ * x) * x⁻¹ := by group
   rw [this]
-  exact mul_mem (sup_le_sup_right hLQ _ h) (mem_sup_left (inv_mem hxQ))
+  exact mul_mem (sup_le_sup_right hLQ _ h) (Subgroup.mem_sup_left (inv_mem hxQ))
 
 theorem mem_layer_of_isPGroup
     {x : Bar Q} (hxQ : x ∈ bar Q Q) (hx : IsPGroup 2 (zpowers x)) :

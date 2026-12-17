@@ -218,3 +218,18 @@ theorem rowsNfAt_eq (k : Fin 512) :
   simp [rowsNfAt, rowsNfTab]
 
 end CFSG.Sporadic.Th.Max3
+
+end
+
+namespace CFSG.KC.Th.Spec
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Th.Max3
+
+public theorem rowsMatrix_prodRows (l : List (Array V4)) :
+    rowsMatrix (prodRows l) = (l.map rowsMatrix).prod := by
+  induction l with
+  | nil => rw [prodRows_nil, List.map_nil, List.prod_nil]; exact rowsMatrix_idRows
+  | cons X l ih => rw [prodRows_cons, rowsMatrix_mulRows, ih, List.map_cons, List.prod_cons]
+
+end CFSG.KC.Th.Spec

@@ -12,6 +12,9 @@ public import Certificates.Kernel.SmithL6K.GlueF
 public import Certificates.Kernel.SmithL6K.GlueA
 public import CFSG.Certificates.Kernel.SmithL6KUSound
 public import CFSG.Certificates.Kernel.SmithL6KRSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Certificates.Kernel.SmithL6CollSound
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -19,9 +22,6 @@ namespace CertificateChecks.KernelSmithL6K
 
 open CFSG.SmithL6 CFSG.SmithL6.K CFSG.SmithL6.Kernel CFSG.SmithL6.CollK
 open CFSG.SmithE (applyCols)
-
-theorem tvc_code : ∀ k < 1953, tvc.getD k 0 = codeOf (tvPair k) := fun _ hk =>
-  (tvPair_code hk).symm
 
 theorem p0_facts {p : Nat} (hp : p ∈ p0) : p < 1953 ∧ inPlane 0 p = true :=
   mem_planePts0 p0_planePts hp
@@ -70,12 +70,12 @@ theorem chkUa_rows : ((List.range 49).all fun k => (List.range 1953).all fun x =
   have hk' := List.mem_range.mp hk
   have hx' := List.mem_range.mp hx
   have hpk : p0.getD k 0 ∈ p0 := by
-    rw [getD_of_lt (by rw [p0_len]; exact hk')]
+    rw [CFSG.KC.U6Three.getD_lt (by rw [p0_len]; exact hk')]
     exact List.getElem_mem _
   have hp := (p0_facts hpk).1
   have hm := List.contains_iff_mem.mp (ua_slices_ok k hk')
   rw [tvc_code _ hp] at hm
-  rw [toArray_get p0 k, tvTab_get hp hx',
+  rw [CFSG.arr_get p0 k, tvTab_get hp hx',
     uaRowsC_sound tvc_length tvc_code (ua_rows_all _ (by omega)) hm hp hx']
   exact beq_self_eq_true _
 

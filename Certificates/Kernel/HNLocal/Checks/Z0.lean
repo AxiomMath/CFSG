@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HNLocal.ZData
 public import Certificates.Kernel.HNLocal.Checks.Split
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.HNLocal.Gat
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -70,7 +71,7 @@ theorem zChunk0_7 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm 
 
 theorem zChunk0 : zChunk 0 = true := by
   unfold zChunk CFSG.KC.HNLocal.zcenAt
-  rw [CFSG.KD.HNLocal.letB_eq', CFSG.KD.HNLocal.letB_eq']
+  rw [KS.HNLocal.CenPf.letB_eq, KS.HNLocal.CenPf.letB_eq]
   exact (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk0_0 zChunk0_4) (CFSG.KD.HNLocal.zcen_of zChunk0_2 zChunk0_6)) (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk0_1 zChunk0_5) (CFSG.KD.HNLocal.zcen_of zChunk0_3 zChunk0_7)))
 
 theorem zChunk1_0 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm CFSG.KD.HNLocal.PC TZT
@@ -131,7 +132,7 @@ theorem zChunk1_7 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm 
 
 theorem zChunk1 : zChunk 1 = true := by
   unfold zChunk CFSG.KC.HNLocal.zcenAt
-  rw [CFSG.KD.HNLocal.letB_eq', CFSG.KD.HNLocal.letB_eq']
+  rw [KS.HNLocal.CenPf.letB_eq, KS.HNLocal.CenPf.letB_eq]
   exact (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk1_0 zChunk1_4) (CFSG.KD.HNLocal.zcen_of zChunk1_2 zChunk1_6)) (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk1_1 zChunk1_5) (CFSG.KD.HNLocal.zcen_of zChunk1_3 zChunk1_7)))
 
 theorem zChunk2_0 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm CFSG.KD.HNLocal.PC TZT
@@ -192,7 +193,7 @@ theorem zChunk2_7 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm 
 
 theorem zChunk2 : zChunk 2 = true := by
   unfold zChunk CFSG.KC.HNLocal.zcenAt
-  rw [CFSG.KD.HNLocal.letB_eq', CFSG.KD.HNLocal.letB_eq']
+  rw [KS.HNLocal.CenPf.letB_eq, KS.HNLocal.CenPf.letB_eq]
   exact (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk2_0 zChunk2_4) (CFSG.KD.HNLocal.zcen_of zChunk2_2 zChunk2_6)) (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk2_1 zChunk2_5) (CFSG.KD.HNLocal.zcen_of zChunk2_3 zChunk2_7)))
 
 theorem zChunk3_0 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm CFSG.KD.HNLocal.PC TZT
@@ -253,7 +254,7 @@ theorem zChunk3_7 : CFSG.KC.HNLocal.zcen CFSG.KD.HNLocal.mul CFSG.KD.HNLocal.vm 
 
 theorem zChunk3 : zChunk 3 = true := by
   unfold zChunk CFSG.KC.HNLocal.zcenAt
-  rw [CFSG.KD.HNLocal.letB_eq', CFSG.KD.HNLocal.letB_eq']
+  rw [KS.HNLocal.CenPf.letB_eq, KS.HNLocal.CenPf.letB_eq]
   exact (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk3_0 zChunk3_4) (CFSG.KD.HNLocal.zcen_of zChunk3_2 zChunk3_6)) (CFSG.KD.HNLocal.zcen_of (CFSG.KD.HNLocal.zcen_of zChunk3_1 zChunk3_5) (CFSG.KD.HNLocal.zcen_of zChunk3_3 zChunk3_7)))
 
 end CFSG.KD.HNLocalZ

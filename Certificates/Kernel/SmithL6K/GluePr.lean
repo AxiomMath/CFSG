@@ -4,6 +4,8 @@ public import Certificates.Kernel.SmithL6K.GlueW
 public import Certificates.Kernel.SmithL6K.GlueP
 public import Certificates.Kernel.SmithL6K.ChecksPr
 public import CFSG.Certificates.Kernel.SmithL6KPrSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -20,7 +22,7 @@ theorem formInv_gns : ∀ s < gns.length, FormInv (gns.getD s 0) := by
   have hg := gns_lt s hs
   refine formInv_of_basis fun a ha b hb => ?_
   rw [cols_getD hg ha, cols_getD hg hb]
-  exact h _ (by rw [getD_of_lt hs]; exact List.getElem_mem hs) a ha b hb
+  exact h _ (by rw [CFSG.KC.U6Three.getD_lt hs]; exact List.getElem_mem hs) a ha b hb
 
 theorem row_facts : ∀ s < gns.length, ∀ i < 1395, fldW 11 (gpP.getD s 0) i < 1395 ∧
     wt (fldW 11 (gpP.getD s 0) i) = applyCols (tvCols (gns.getD s 0)) (wt i) ∧
@@ -61,8 +63,8 @@ theorem opp_all : ∀ i < 1395, ∀ j < 1395,
 
 theorem wMask_inj {i j : Nat} (hi : i < 1395) (hj : j < 1395) (e : wMask i = wMask j) : i = j := by
   have hn := (CFSG.Decide.nodup_of_bitsetNodup_nat wmk_nodup).of_map
-  rw [wMask_eq hi, wMask_eq hj, getD_of_lt (by rw [wmk_length]; exact hi),
-    getD_of_lt (by rw [wmk_length]; exact hj)] at e
+  rw [wMask_eq hi, wMask_eq hj, CFSG.KC.U6Three.getD_lt (by rw [wmk_length]; exact hi),
+    CFSG.KC.U6Three.getD_lt (by rw [wmk_length]; exact hj)] at e
   exact (List.Nodup.getElem_inj_iff hn).mp e
 
 theorem pairs_holds : chkPairs = true := by

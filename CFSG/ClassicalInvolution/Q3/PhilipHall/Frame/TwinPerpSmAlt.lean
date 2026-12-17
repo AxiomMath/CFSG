@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmAltPerm
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallExc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -102,7 +104,7 @@ theorem oddCore_fix (h : PerpHypS n Y R S t) {α : Type*} [Fintype α] [Decidabl
   have hyR : φ y ∈ R := tightCore_le R (hφK y)
   have hw'R : (φ y)⁻¹ * w ∈ R := R.mul_mem (R.inv_mem hyR) hw
   have hfix : ι ((φ y)⁻¹ * w) p = p := by
-    rw [map_mul, map_inv, Perm.mul_apply, hy, perm_inv_apply_self]
+    rw [map_mul, map_inv, Perm.mul_apply, hy, pinv_apply_self]
   have hO' : (⟨(φ y)⁻¹ * w, hw'R⟩ : ↥R) ∈ classicalInvolutionOddCore ↥R :=
     mem_oddCore_of_odd h hw'R (odd_orderOf_of_fix h ι hp hw'R hfix)
   have hyO : (⟨φ y, hyR⟩ : ↥R) ∈ classicalInvolutionOddCore ↥R := by
@@ -139,7 +141,7 @@ theorem acts_left (h : PerpHypS n Y R S t) {α : Type*} [Fintype α] [DecidableE
   have hyR : φ y ∈ R := tightCore_le R (hφK y)
   have hw'R : (φ y)⁻¹ * w ∈ R := R.mul_mem (R.inv_mem hyR) hw
   have hfix : ι ((φ y)⁻¹ * w) p = p := by
-    rw [map_mul, map_inv, Perm.mul_apply, hy, perm_inv_apply_self]
+    rw [map_mul, map_inv, Perm.mul_apply, hy, pinv_apply_self]
   have hO' : (⟨(φ y)⁻¹ * w, hw'R⟩ : ↥R) ∈ classicalInvolutionOddCore ↥R :=
     mem_oddCore_of_odd h hw'R (odd_orderOf_of_fix h ι hp hw'R hfix)
   refine ⟨y, fun x => ?_⟩
@@ -151,10 +153,10 @@ theorem acts_left (h : PerpHypS n Y R S t) {α : Type*} [Fintype α] [DecidableE
 
 theorem false_of_exAlt (h : PerpHypS n Y R S t) (hF : ExAlt ↥(genFittingFStar Y)) : False := by
   have := h.core.simple
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨m, hm7, hm11, ⟨e⟩⟩ := hF
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   obtain ⟨ι, hι, hιN⟩ := exists_perm_embedding (by omega) (by omega) e hC
   obtain ⟨φ, hφ, hφK⟩ := exists_q8 h
   have hz := uniqueInv_core h

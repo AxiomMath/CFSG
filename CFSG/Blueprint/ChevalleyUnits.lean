@@ -19,12 +19,8 @@ private theorem height_sub_smul_single (v : Fin τ.rank → ℤ) (i : Fin τ.ran
 private theorem height_single (i : Fin τ.rank) : height (Pi.single i (1 : ℤ)) = 1 := by
   simp [height]
 
-private theorem height_neg_single (i : Fin τ.rank) : height (-Pi.single i (1 : ℤ)) = -1 := by
+public theorem height_neg_single (i : Fin τ.rank) : height (-Pi.single i (1 : ℤ)) = -1 := by
   simp [height]
-
-private theorem rootVec_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
 
 private theorem rootVec_mem_supported {β : Fin τ.rank → ℤ} {s : Set (Label τ)}
     (h : ∀ hβ : IsRoot τ β, Sum.inr ⟨β, hβ⟩ ∈ s) : rootVec τ R β ∈ Finsupp.supported R R s := by
@@ -58,7 +54,7 @@ theorem xOp_single_sub_mem_supported (i : Fin τ.rank) (c : R) (b : Label τ) :
       · simp [Label.weight, height_neg_single, height_single]
     · rw [Finset.sum_range_succ']
       simp only [Nat.cast_zero, zero_smul, add_zero, Nat.choose_zero_right, Nat.cast_one,
-        pow_zero, mul_one, one_smul, rootVec_of_isRoot hα, add_sub_cancel_right]
+        pow_zero, mul_one, one_smul, rootVec_eq_basisVec_of_isRoot hα, add_sub_cancel_right]
       refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _
         (rootVec_mem_supported fun _ => ?_)
       simp only [Set.mem_ofPred_eq, Label.weight, height_add_smul_single]
@@ -85,7 +81,7 @@ theorem yOp_single_sub_mem_supported (i : Fin τ.rank) (c : R) (b : Label τ) :
       · simp [Label.weight, height_neg_single, height_single]
     · rw [Finset.sum_range_succ']
       simp only [Nat.cast_zero, zero_smul, sub_zero, add_zero, Nat.choose_zero_right,
-        Nat.cast_one, pow_zero, mul_one, one_smul, rootVec_of_isRoot hα, add_sub_cancel_right]
+        Nat.cast_one, pow_zero, mul_one, one_smul, rootVec_eq_basisVec_of_isRoot hα, add_sub_cancel_right]
       refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _
         (rootVec_mem_supported fun _ => ?_)
       simp only [Set.mem_ofPred_eq, Label.weight, height_sub_smul_single]
@@ -95,9 +91,9 @@ private theorem apply_eq_of_sub_single_mem_supported {ι : Type*} {x : ι →₀
     {s : Set ι} (hx : x - Finsupp.single b 1 ∈ Finsupp.supported R R s) (ha : a ∉ s) :
     x a = Finsupp.single b 1 a := by
   have h := (Finsupp.mem_supported' R _).1 hx a ha
-  rwa [Finsupp.sub_apply, sub_eq_zero] at h
+  rwa [sub_apply, sub_eq_zero] at h
 
-private theorem Label.not_precedes_self (b : Label τ) : ¬b.Precedes b := by
+public theorem Label.not_precedes_self (b : Label τ) : ¬b.Precedes b := by
   rcases b with j | α
   · simp [Label.Precedes]
   · simp only [Label.Precedes, lt_self_iff_false, false_or, true_and]
@@ -156,7 +152,7 @@ theorem det_eq_one_of_single_sub_mem_supported {ι : Type*} [Finite ι] (w : ι 
   refine Finset.prod_eq_one fun k _ => ?_
   have hblock : A.toSquareBlock (fun l => -w l) k = 1 := by
     ext ⟨a, ha⟩ ⟨b, hb⟩
-    rw [Matrix.toSquareBlock_def, Matrix.of_apply]
+    rw [Matrix.toSquareBlock_def, Matrix.toBlock_apply]
     by_cases hab : a = b
     · subst hab
       rw [Matrix.one_apply_eq, hA, apply_eq_of_sub_single_mem_supported (hf a) (lt_irrefl (w a)),
@@ -265,5 +261,43 @@ theorem simple_root_operator_units [Finite {v : Fin τ.rank → ℤ // IsRoot τ
   ⟨fun _ _ => xOp_single_apply_eq_zero_of_precedes i c, xOp_single_apply_self i c,
     fun _ _ => yOp_single_apply_eq_zero_of_precedes i c, yOp_single_apply_self i c,
     det_xOp i c, det_yOp i c, isUnit_xOp i c, isUnit_yOp i c⟩
+
+end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag} {R : Type*} [CommRing R]
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.xOp_rootVec_of_ne_eq (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ}
+    (hα : IsRoot τ α) (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
+    xOp τ R i c (rootVec τ R α) =
+      ∑ k ∈ Finset.range (stringUp τ i α + 1),
+        (((stringDown τ i α + k).choose k : R) * c ^ k) •
+          rootVec τ R (α + (k : ℤ) • Pi.single i 1) := by
+  rw [rootVec_eq_basisVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
+  exact (ite_eq_right h₁).trans (ite_eq_right h₂)
+
+end CFSG.Blueprint.Chevalley
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag} {R : Type*} [CommRing R]
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.xOp_hVec_eq (i j : Fin τ.rank) (c : R) :
+    xOp τ R i c (hVec τ R j) =
+      hVec τ R j + (((τ.cartan j i).natAbs : R) * c) • rootVec τ R (Pi.single i 1) := by
+  change xOp τ R i c (Finsupp.single (Sum.inl j) 1) = _
+  rw [xOp, Finsupp.linearCombination_single, one_smul]
+
+end CFSG.Blueprint.Chevalley
+
+namespace CFSG.Blueprint.Chevalley
+variable {τ : Tag} {R : Type*} [CommRing R]
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.yOp_hVec_eq (i j : Fin τ.rank) (c : R) :
+    yOp τ R i c (hVec τ R j) =
+      hVec τ R j + (((τ.cartan j i).natAbs : R) * c) • rootVec τ R (-Pi.single i 1) := by
+  change yOp τ R i c (Finsupp.single (Sum.inl j) 1) = _
+  rw [yOp, Finsupp.linearCombination_single, one_smul]
 
 end CFSG.Blueprint.Chevalley

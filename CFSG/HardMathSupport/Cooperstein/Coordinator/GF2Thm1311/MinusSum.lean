@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.FrobSum
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,7 +46,7 @@ theorem sum_chi_mul (h : Nat.card K = 4) (a : K) :
 
 omit [CharP K 2] in
 theorem chi_sq (h : Nat.card K = 4) (x : K) : chi (x ^ 2) = chi x := by
-  have h4 : (x ^ 2) ^ 2 = x := by rw [← pow_mul]; exact F4_pow_four h x
+  have h4 : (x ^ 2) ^ 2 = x := by rw [← pow_mul]; exact pow_four_of_card h x
   unfold chi
   rw [h4, add_comm]
 
@@ -85,7 +86,7 @@ theorem sum_chi_norm (h : Nat.card K = 4) (b c : K) (hirr : ∀ s : K, s ^ 2 + b
   have hb : b ≠ 0 := by
     rintro rfl
     apply hirr (c ^ 2)
-    have h4 : (c ^ 2) ^ 2 = c := by rw [← pow_mul]; exact F4_pow_four h c
+    have h4 : (c ^ 2) ^ 2 = c := by rw [← pow_mul]; exact pow_four_of_card h c
     rw [h4]
     simp [CharTwo.add_self_eq_zero]
   rw [Fintype.sum_prod_type, Finset.sum_comm]

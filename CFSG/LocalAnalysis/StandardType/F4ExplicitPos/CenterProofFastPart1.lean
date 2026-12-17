@@ -269,7 +269,7 @@ theorem f4GenCoeff_posVec
     simp [f4ColData]
   · have hk3 : k ≤ 3 := by have := Finset.mem_range.1 hk; omega
     rw [posVec_eq_vecOf_single (τ := Tag.F4) (R := K) p,
-      (coeffOp_vecOf (k := k) simpleRow_F4 f4_allValid K _ _
+      (coeffOp_vecOf (k := k) simpleRow_F4 CertificateChecks.Batch71.f4_allValid K _ _
         (by have := Finset.mem_range.1 hk; omega)
         (validVec_single (show p < dim Tag.F4 from hp))).1,
       f4ColData_eq_coeffVec g hg k hk3 p]

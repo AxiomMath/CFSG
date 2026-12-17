@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Trace6091.ScanOdd
 public import Certificates.Data.Kernel.Trace6091.ScanRest
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -113,17 +115,12 @@ theorem selZ_decide (q : Prop) [Decidable q] (x : Int) :
 theorem rowCoef_single (x r : Nat) (s : Int) : rowCoef [(x, s)] r = if x = r then s else 0 := by
   simp [rowCoef]
 
-theorem pi0N_even (x : Nat) : Model.pi0N (2 * x) = 2 * x := by
-  unfold Model.pi0N
-  rw [Nat.testBit_zero]
-  simp
-
 theorem wSel_eq (b : Bool) (c' : Nat) (kc : Bool) (r : Nat) :
     wSel b.toNat c' kc.toNat r =
       if (if b then 2048 else 0) + Native.pi0N (Model.pi0N c') / 2 % 2048 = r then
         Native.sgnI (kc ^^ (b && Model.mu0N c')) else 0 := by
   unfold wSel
-  rw [beq_eq_decide, beq_eq_decide, selZ_decide, sgnZ_eq, bitN_eq]
+  rw [cen_beq, cen_beq, selZ_decide, sgnZ_eq, bitN_eq]
   have hmu : Model.mu0N c' = c'.testBit 0 := rfl
   rw [hmu]
   unfold Native.pi0N Model.pi0N
@@ -135,7 +132,7 @@ theorem wRowT_eq (hP : ∀ i < 24, pe P i = p[i]!) (r : Nat) (hr : r < 4096) :
       rowCoef ((Native.monoRows (Native.ePermN p))[r]!) r := by
   rw [monoRows_get _ r hr, rowCoef_single, native_ePermN]
   unfold wRowT Model.ePermN Native.rowEta Native.rowC
-  rw [strictZ_eq, strictZ_eq, strictZ_eq, kappaT_eq hP, kappaT_eq hP, permCT_eq hP, pi0N_even]
+  rw [strictZ_eq, strictZ_eq, strictZ_eq, kappaT_eq hP, kappaT_eq hP, permCT_eq hP, Monster.AxisCount.pi0N_two_mul]
   have he : r / 2048 = (decide (2048 ≤ r)).toNat := by
     by_cases h : 2048 ≤ r
     · rw [decide_eq_true h]

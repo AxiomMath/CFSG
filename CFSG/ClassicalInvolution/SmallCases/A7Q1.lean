@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CLBasic
 public import CFSG.ClassicalInvolution.Q3.Q3CPSix67
 import CFSG.ClassicalInvolution.Q3.Q3T7M00
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,28 +15,14 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem omegaNbr_subset_kPerp_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hL : L ∈ Ω)
-    {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) :
-    omegaNbr Ω K ⊆ KPerp Ω L :=
-  CFSG.ClassicalInvolution.Q3.Q3T7M.omegaNbr_subset_kPerp_of_twin hΩ hL hzK hzL
-
-theorem mem_kPerp_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
-    {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L := by
-  by_cases hKL : K = L
-  · exact Set.mem_insert_iff.mpr (Or.inl hKL)
-  · refine Set.mem_insert_iff.mpr (Or.inr ⟨hK, hKL, ?_⟩)
-    obtain ⟨R, hR, hRK, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot (G := G)) bot_le
-    exact ⟨R, hR, hRK.1, fun x hx =>
-      Sec6Gen.le_normalizer_of_twin hΩ hK hL hKL hzK hzL (hRK.1 hx)⟩
-
 theorem kPerp_eq_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω)
     (hL : L ∈ twinSet Ω K) : KPerp Ω K = KPerp Ω L := by
   obtain ⟨hLΩ, z, hzK, hzL⟩ := hL
   exact Set.Subset.antisymm
-    (Set.insert_subset (mem_kPerp_of_twin hΩ hK hLΩ hzK hzL)
-      (omegaNbr_subset_kPerp_of_twin hΩ hLΩ hzK hzL))
-    (Set.insert_subset (mem_kPerp_of_twin hΩ hLΩ hK hzL hzK)
-      (omegaNbr_subset_kPerp_of_twin hΩ hK hzL hzK))
+    (Set.insert_subset (Q3.Q3T7M.mem_kPerp_of_twin hΩ hK hLΩ hzK hzL)
+      (Q3.Q3T7M.omegaNbr_subset_kPerp_of_twin hΩ hLΩ hzK hzL))
+    (Set.insert_subset (Q3.Q3T7M.mem_kPerp_of_twin hΩ hLΩ hK hzL hzK)
+      (Q3.Q3T7M.omegaNbr_subset_kPerp_of_twin hΩ hK hzL hzK))
 
 theorem mem_omegaOfSet_of_mem_kPerp (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ KPerp Ω K) (hJnot : J ∉ twinSet Ω K) : J ∈ omegaOfSet Ω (twinSet Ω K) := by
@@ -60,10 +47,10 @@ theorem exists_twinSylow (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z : G} (h
   have hJΩ : J ∈ Ω := hJ.1
   obtain ⟨-, hJneK, T, hT, hTJ, hTN⟩ := hJ.2 K (mem_twinSet_self hK hz)
   have hJneK' : J ≠ K' := (hJ.2 K' hK').2.1
-  have hTsyl : IsSylow2In T J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   have hT2 : IsPGroup 2 ↥T := hTsyl.2.1
   have hT8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet hΩ hT
-  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer hz hTN
+  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hz hTN
   have hTN' : T ≤ Subgroup.normalizer (K' : Set G) :=
     Sec6Gen.le_normalizer_of_le_centralizer hΩ hK'Ω hJΩ hJneK'.symm hzK' hTJ hT2 (by omega) hTc
   obtain ⟨R, hRsyl, hRfix⟩ := exists_sylow_normalized hT2 hTN
@@ -107,11 +94,11 @@ theorem exists_twinSylow (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z : G} (h
 theorem comm_zt (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u t : G}
     (h : TwinFrameData Ω K K' z u J t) : z * t = t * z := by
   obtain ⟨-, -, R, hR, hRJ, hRN⟩ := h.hJ.2 K (mem_twinSet_self h.mem h.hz)
-  have hRsyl : IsSylow2In R J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ h.hJ.1 hR hRJ
+  have hRsyl : IsSylow2In R J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ h.hJ.1 hR hRJ
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
   exact (Subgroup.mem_centralizer_singleton_iff.mp
-    (le_centralizer_of_le_normalizer h.hz hRN htR)).symm
+    (T3.le_centralizer_of_le_normalizer' h.hz hRN htR)).symm
 
 theorem not_mem_of_orderOf_four (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} (hK : K ∈ Ω)
     (hK' : K' ∈ Ω) (hne : K' ≠ K) {x : G} (hx4 : orderOf x = 4) (hxK : x ∈ K) : x ∉ K' := by

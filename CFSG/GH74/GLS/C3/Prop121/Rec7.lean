@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Prop121.Rec5
 public import CFSG.GH74.GLS.C3.Prop121.Rec7Abs
 public import CFSG.GH74.GLS.C3.Prop121.CentK7
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.FixedLines
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +22,7 @@ theorem card_modEq_card_inf_centralizer {G : Type} [Group G] [Finite G] (Q : Sub
     funext q
     apply Subtype.ext
     show y * (y * (y * (q : G) * y⁻¹) * y⁻¹) * y⁻¹ = q
-    exact conj_cube hy3 q
+    exact StandardType.GGFF.alpha_three hy3 q
   have hmod := Equiv.Perm.card_fixedPoints_modEq hf
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card] at hmod
   have hfix : ∀ p : Function.fixedPoints f, y * (p.1 : G) * y⁻¹ = p.1 := fun p =>
@@ -39,17 +41,6 @@ theorem card_modEq_card_inf_centralizer {G : Type} [Group G] [Finite G] (Q : Sub
       right_inv := fun c => rfl }
   rw [Nat.card_congr e] at hmod
   exact hmod
-
-theorem not_mem_of_isPGroup_two {G : Type} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P) {y : G}
-    (hy3 : orderOf y = 3) : y ∉ P := by
-  intro hyP
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨y, hyP⟩
-  rw [Subgroup.orderOf_mk, hy3] at hk
-  rcases k with _ | k
-  · simp at hk
-  · have : (2 : ℕ) ∣ 2 ^ (k + 1) := dvd_pow_self 2 (Nat.succ_ne_zero k)
-    rw [← hk] at this
-    omega
 
 theorem eq_of_dvd_thirtytwo {c : ℕ} (hd : c ∣ 32) (hm : c % 3 = 2) : c = 2 ∨ c = 8 ∨ c = 32 := by
   obtain ⟨k, hk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (show c ∣ 2 ^ 5 by simpa using hd)
@@ -135,7 +126,7 @@ theorem _root_.CFSG.Quasithin.IsTypeH2.card_and_dihedral_pCoreOf_inf_centralizer
   have hCdvd : Nat.card C ∣ 32 := by
     have := Subgroup.card_dvd_of_le hCQ
     rwa [h.card_pCoreOf] at this
-  have hmod := card_modEq_card_inf_centralizer Q y hy3' (fun g hg => conj_mem_pCoreOf hy hg)
+  have hmod := card_modEq_card_inf_centralizer Q y hy3' (fun g hg => H13.Sec1216Gen.Ctx0.Qv_normal hy hg)
   rw [h.card_pCoreOf] at hmod
   have hCmod : Nat.card C % 3 = 2 := by
     have : 32 % 3 = Nat.card C % 3 := hmod
@@ -155,7 +146,7 @@ theorem _root_.CFSG.Quasithin.IsTypeH2.card_and_dihedral_pCoreOf_inf_centralizer
         have hqC : q ∈ C := hCeq ▸ hq
         exact Subgroup.mem_centralizer_singleton_iff.mp hqC.2
       have hyQ : y ∈ Q := h.charTwo ⟨hy, hyc⟩
-      exact not_mem_of_isPGroup_two (pCoreOf_isPGroup 2 H) hy3 hyQ
+      exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two (pCoreOf_isPGroup 2 H) hy3 hyQ
   have hDCeq : D = C := Subgroup.eq_of_le_of_card_ge hDC (by rw [hDcard, hC8])
   refine ⟨hC8, ⟨(MulEquiv.subgroupCongr hDCeq).symm.trans eD⟩⟩
 

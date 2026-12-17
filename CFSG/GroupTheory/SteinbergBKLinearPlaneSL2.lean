@@ -11,6 +11,7 @@ public import Mathlib.GroupTheory.PGroup
 import Mathlib.Tactic.NoncommRing
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,12 +52,12 @@ theorem exists_line_of_mul_self_eq_zero_fin2 {N : Matrix (Fin 2) (Fin 2) k} (hN2
   set v := N *ᵥ Pi.single j 1 with hv
   have hNv : N *ᵥ v = 0 := by rw [hv, Matrix.mulVec_mulVec, hN2, Matrix.zero_mulVec]
   set K := LinearMap.ker (Matrix.toLin' N) with hK
-  have hvK : v ∈ K := by rw [LinearMap.mem_ker, Matrix.toLin'_apply]; exact hNv
+  have hvK : v ∈ K := by rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hNv
   have hKtop : K ≠ ⊤ := by
     intro htop
     apply hj
     have : Pi.single j 1 ∈ K := htop ▸ Submodule.mem_top
-    rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at this
+    rwa [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   have hKlt : Module.finrank k K < 2 := by
     have := Submodule.finrank_lt hKtop
     rwa [Module.finrank_fin_fun] at this
@@ -68,7 +69,7 @@ theorem exists_line_of_mul_self_eq_zero_fin2 {N : Matrix (Fin 2) (Fin 2) k} (hN2
     omega
   have hmemK : ∀ u, N *ᵥ u = 0 → ∃ c : k, u = c • v := by
     intro u hu
-    have : u ∈ k ∙ v := by rw [hKeq, LinearMap.mem_ker, Matrix.toLin'_apply]; exact hu
+    have : u ∈ k ∙ v := by rw [hKeq, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hu
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp this
     exact ⟨c, hc.symm⟩
   refine ⟨v, hj, hNv, fun w => hmemK _ ?_, hmemK⟩
@@ -161,22 +162,10 @@ theorem gl2ColMatrix_col (v w : Fin 2 → k) : (gl2ColMatrix v w).col = ![v, w] 
   fin_cases j <;> rfl
 
 
-theorem exists_sl2_mulVec_single (u : Fin 2 → k) (hu : u ≠ 0) :
-    ∃ s : Matrix.SpecialLinearGroup (Fin 2) k,
-      (s : Matrix (Fin 2) (Fin 2) k) *ᵥ Pi.single 0 1 = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := fun h1 => hu (funext fun i => by fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 theorem exists_sl2_mulVec_eq (u w : Fin 2 → k) (hu : u ≠ 0) (hw : w ≠ 0) :
     ∃ s : Matrix.SpecialLinearGroup (Fin 2) k, (s : Matrix (Fin 2) (Fin 2) k) *ᵥ u = w := by
-  obtain ⟨a, ha⟩ := exists_sl2_mulVec_single u hu
-  obtain ⟨b, hb⟩ := exists_sl2_mulVec_single w hw
+  obtain ⟨a, ha⟩ := Quasithin.Vol2.Ch10.SecB.C11AmS.exists_mulVec_eq u hu
+  obtain ⟨b, hb⟩ := Quasithin.Vol2.Ch10.SecB.C11AmS.exists_mulVec_eq w hw
   refine ⟨b * a⁻¹, ?_⟩
   have h1 : ((b * a⁻¹ * a : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
       (b : Matrix (Fin 2) (Fin 2) k) := by rw [inv_mul_cancel_right]
@@ -398,7 +387,7 @@ theorem p_reduced_linear_plane_contains_SL2 {p : ℕ} [hp : Fact p.Prime] [Finit
     obtain ⟨u₂, hu₂, rfl⟩ := hline ℓ₂ h₂
     obtain ⟨g, hgA, hg⟩ := htrans u₁ u₂ hu₁ hu₂
     refine ⟨g, hgA, ?_⟩
-    rw [Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply, hg]
+    rw [Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hg]
   · have hdet : (-1 : Matrix (Fin 2) (Fin 2) k).det = 1 := by
       simp [Matrix.det_fin_two]
     have h := hSL ⟨⟨-1, hdet⟩, rfl⟩

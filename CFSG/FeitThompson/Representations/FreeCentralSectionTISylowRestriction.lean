@@ -7,6 +7,9 @@ public import CFSG.FeitThompson.Definitions.NormalInducedCharacterFamily
 import CFSG.FeitThompson.Representations.TIDadeMapEqualsInduction
 import CFSG.FeitThompson.Representations.TISetDadeData
 import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,10 +42,6 @@ structure IsFreeCentralSection (p a : ℕ) (L P E Z : Subgroup G) : Prop where
     = (P : Set G) \ {1}} = (L : Set G)
   inter_conj_eq_empty : ∀ g ∉ L, ((P : Set G) \ {1})
     ∩ ((fun x => g⁻¹ * x * g) '' ((P : Set G) \ {1})) = ∅
-
-theorem orderOf_eq_of_isConj {x y : G} (hxy : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 hxy
-  exact SemiconjBy.orderOf_eq c (by unfold SemiconjBy; group)
 
 namespace IsFreeCentralSection
 
@@ -118,7 +117,7 @@ theorem exists_mem_mul {l : G} (hl : l ∈ L) : ∃ v ∈ P, ∃ u ∈ E, v * u 
   exact ⟨v, hv, u, hu, hvu⟩
 
 theorem natCard_mul_natCard : Nat.card P * Nat.card E = Nat.card L := by
-  have key := natCard_sup_mul_natCard_inf_of_le_normalizer (S := P) (T := E) h.E_le_normalizer_P
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := P) (B := E) h.E_le_normalizer_P
   rw [h.sup_eq, h.inf_eq_bot] at key
   simpa using key.symm
 
@@ -275,11 +274,11 @@ theorem indClassFun_restrict [Fintype G] {f : L → ℂ} (hf : IsClassFun f)
     · have : Fact p.Prime := ⟨h.prime⟩
       obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 h.isPGroup_P ⟨(x : G), hx.1⟩
       rw [Subgroup.orderOf_mk] at hk
-      exact h.mem_P_of_orderOf_eq_pow l.2 ((orderOf_eq_of_isConj hxl).symm.trans hk)
+      exact h.mem_P_of_orderOf_eq_pow l.2 ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxl).symm.trans hk)
     · intro hl1
       refine hx.2 ?_
       rw [Set.mem_singleton_iff] at hl1 ⊢
-      have hord := orderOf_eq_of_isConj hxl
+      have hord := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxl
       rw [hl1, orderOf_one] at hord
       exact orderOf_eq_one_iff.1 hord
 

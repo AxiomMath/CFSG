@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Trans
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndAbstract
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveOverlap
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -26,11 +29,11 @@ theorem component_eq_of_le {X : Type} [Group X] [Finite X] {m : ℕ} {K : Fin m 
   push Not at hne
   have hLC : (⨆ l, K l) ≤ Subgroup.centralizer (L : Set X) := by
     refine iSup_le fun l y hy => Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-    exact components_commute hL (hK l) (hne l) x hx y hy
+    exact LocalAnalysis.RankThreeTheoremC.commute_of_isComponentOf_ne hL (hK l) (hne l) x hx y hy
   have hab : ∀ x ∈ L, ∀ y ∈ L, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (hLC (hLK hy)) x hx
   have hperf : Group.IsPerfect L := component_perfect hL
-  obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (component_ne_bot hL)
+  obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top hL)
   apply hx1
   have hcomm : commutator L = ⊥ := by
     rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -54,7 +57,7 @@ theorem isComponentOf_rightConjugate {X : Type} [Group X] {L : Subgroup X}
   refine ⟨le_top, ?_, ?_⟩
   · have h := isSubnormal_map_equiv (MulAut.conj c⁻¹) hL.2.1
     rwa [Subgroup.map_top_of_surjective _ (MulAut.conj c⁻¹).surjective] at h
-  · exact Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective _ (MulAut.conj c⁻¹).injective).symm hL.2.2
 
 theorem mem_of_twoElt_of_comm {X : Type} [Group X] [Finite X] {Z P : Subgroup X}
@@ -96,7 +99,7 @@ theorem isElemAbelian_map_subgroupOf {X Y : Type*} [Group X] [Group Y] {P K : Su
     · have hc := congrArg Subtype.val (h.1.is_comm.comm ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
       simpa using hc
     · simpa using h.2 _ hx
-  exact isElemAbelian_map h' f
+  exact RankTwoSporadic.isElemAbelian_map h' f
 
 namespace SubQuot
 
@@ -311,7 +314,7 @@ theorem end_of_6_4 (hin : SectionSixGlobalInputs) (hC : Counterexample G D r Aba
       rw [hw2] at h2
       exact (eq_inv_of_mul_eq_one_right h2.symm).trans rfl
     have hztwo : ∃ k : ℕ, z ^ (2 ^ k) = 1 := by
-      obtain ⟨k, hk⟩ := twoElt_of_mem EndHyp.isSylowOf_barS.isPGroup
+      obtain ⟨k, hk⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem EndHyp.isSylowOf_barS.isPGroup
         (Sb.inv_mem (Sb.pow_mem hs₁ 2))
       refine ⟨k + 1, ?_⟩
       rw [pow_succ', pow_mul, hz2]

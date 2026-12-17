@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.V4Aut
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem fixes_of_fixes_sub_and_quotient {N H : Subgroup G} (hNH : N ≤ H) (hN2 
   have hcop : (3 ^ m).Coprime (Nat.card (N.subgroupOf H)) := by
     rw [hcard]
     exact Nat.Coprime.pow m b (by norm_num)
-  have h1 := CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+  have h1 := eq_one_of_fixed_displacement
     (N.subgroupOf H) (actAut hgH) (3 ^ m) hpow hcop
     (fun n hn => Subtype.ext (hfix n hn))
     (fun h => hdisp h h.2)

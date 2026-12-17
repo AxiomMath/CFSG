@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4FamModel
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Kill
 public import CFSG.GH74.Generic.S45.LEvSporAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
 
 public section
 
@@ -51,7 +54,7 @@ theorem Ivk73Cfg.of_model
     have := hM.card_le
     omega
   have hOut2 : Nat.card (Outer ↥L) ≤ 2 := by
-    refine GHInv.card_outer_le_of_card_mulAut_le h.center_L_eq_bot ?_
+    refine Quasithin.S143.InspW2.card_outer_le_of_card_aut h.center_L_eq_bot ?_
     have h1 : Nat.card (MulAut ↥L) = Nat.card (MulAut ↥P) :=
       Nat.card_congr (MulAut.congr θ).toEquiv
     have h2 : Nat.card (MulAut ↥P) ≤ Nat.card ↥R :=
@@ -112,7 +115,7 @@ theorem Ivk73Cfg.of_model
     conj_setup_N (N := R) (H := P) (K := K') (t := tX) (g := g) hgR hnormRP hK'P e5 hgt hKt
   have hK₁A : K₁ = A :=
     eq_of_perfect_le_derived (D := centralizerIn P tX) (K := K₁) (M := A) (le_inf hK₁P hK₁t)
-      (a5_perfect e₁) hM.derived (by rw [hM.card_A, a5_card e₁])
+      (Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five e₁) hM.derived (by rw [hM.card_A, card_of_alt5 e₁])
   have hAK' : ∀ z, z ∈ A → g * z * g⁻¹ ∈ K' := fun z hz => by
     rw [← hK₁A] at hz
     exact (hK₁mem z).1 hz

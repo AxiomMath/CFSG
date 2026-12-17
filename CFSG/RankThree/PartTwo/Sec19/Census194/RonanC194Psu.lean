@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 public import CFSG.LieType.Steinberg.CentralExt.GriessUnitaryOdd
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Mult
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SUBlock
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -55,7 +56,7 @@ theorem psu_odd_false
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card (f := f * 2) (by
     rw [hK, pow_mul])
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨k, hk⟩ := hae
   by_cases hspecial : a = 4 ∧ (f = 1 ∨ f = 3)
   ·
@@ -107,7 +108,7 @@ theorem survPSU_holds :
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card (f := f * 2) (by
     rw [hK, pow_mul])
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   by_contra hcon
   rcases Nat.even_or_odd n with hev | hod
   ·
@@ -138,7 +139,7 @@ theorem survPSU_holds :
         have := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h4)
         omega
       exact hTB (tooBig_of_prime hr hr3 (by have := h2 hrk; omega))
-    · obtain ⟨r, hr, hr2, hrd⟩ := CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one
+    · obtain ⟨r, hr, hr2, hrd⟩ := StandardType.ggK1Dl_odd_prime_dvd
         (by omega : 0 < f)
       obtain ⟨h1, -⟩ := htorus r hr hr2 hrd
       by_cases hr3 : r = 3

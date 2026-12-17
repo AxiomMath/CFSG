@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveOverlap
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,7 +51,7 @@ theorem oTwoPrime_eq_of_quasisimple [Finite X] {A : Subgroup X}
   have hle := oTwoPrime_le A
   have hn : ((AschbacherTheorem3.oTwoPrime A).subgroupOf A).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr (oTwoPrime_normal A)
-  rcases Quasisimple.normal_le_center_or_eq_top hAq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hAq
     ((AschbacherTheorem3.oTwoPrime A).subgroupOf A) with hc | htop
   · exfalso
     obtain ⟨P, hP⟩ := exists_isSylowOf 2 A
@@ -82,7 +85,7 @@ theorem exists_sylow_image [Finite X] {A P : Subgroup X} {n : ℕ} (hn : 2 ≤ n
   obtain ⟨-, hUcard⟩ := CFSG.Walter.psl2_even_sylow_two hn U
   have hcard : Nat.card ((P.subgroupOf A).map e.toMonoidHom) =
       2 ^ (Nat.card PSL(2, GaloisField 2 n)).factorization 2 := by
-    rw [Subgroup.card_map_of_injective e.injective, card_subgroupOf, inf_eq_left.mpr hP.le,
+    rw [Subgroup.card_map_of_injective e.injective, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hP.le,
       psl_sylow_card hn e hP, ← hUcard, Sylow.card_eq_multiplicity]
   exact ⟨Sylow.ofCard _ hcard, rfl⟩
 
@@ -126,7 +129,7 @@ theorem psl_sylow_structure [Finite X] {A P : Subgroup X} {n : ℕ} (hn : 2 ≤ 
         Subgroup.normalizer ((U : Subgroup PSL(2, GaloisField 2 n)) : Set _) :=
       hsup ▸ (le_sup_right : Dg ≤ _) d.2
     set y : A := e.symm d
-    refine ⟨y, ⟨y.2, AschbacherToolkit.mem_normalizer_of_conj_le (V := P) (g := (y : X))
+    refine ⟨y, ⟨y.2, mem_normalizer_of_forall (A := P) (k := (y : X))
       (fun v hv => ?_)⟩, ?_⟩
     · have hvU := (hmem ⟨v, hPA hv⟩).mp hv
       have h1 : e (y * ⟨v, hPA hv⟩ * y⁻¹) ∈ (U : Subgroup _) := by

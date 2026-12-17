@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11P
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4S9
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public section
 
@@ -17,7 +19,7 @@ theorem card_centralizer_conj_nine {Y : Type} [Group Y] [Finite Y]
   have hodd := AutL2Facts.isOddPrimePower_of Nat.prime_three (by norm_num) (by norm_num) hF
   have hsq := AutL2Facts.isSquare_neg_one_of_card_sq (f := 1) Nat.prime_three (by norm_num) hF
   obtain ⟨φ⟩ := AutL2Facts.nonempty_stabilizer_equiv e hodd hsq y₀ hy₀
-  have h2 := AutL2Facts.two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have heq : centralizer ({MulAut.conj y₀} : Set (MulAut Y)) =
       MulAction.stabilizer (MulAut Y) y₀ := by
     ext α
@@ -26,19 +28,6 @@ theorem card_centralizer_conj_nine {Y : Type} [Group Y] [Finite Y]
   rw [heq, Nat.card_congr φ.toEquiv, AutL2Facts.card_centralizer_tor_neg_one h2,
     Nat.card_units, hF, AutL2Facts.card_ringAut F Nat.prime_three hF]
   norm_num
-
-theorem X11.two_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hAB : A < B) : 2 * Nat.card A ≤ Nat.card B := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hAB.le
-  have hlt := Subgroup.card_lt_of_lt hAB
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  rcases k with _ | _ | k
-  · rw [hk] at hlt
-    omega
-  · rw [hk] at hlt
-    omega
-  · rw [hk]
-    nlinarith
 
 namespace Hyp59
 
@@ -97,12 +86,12 @@ theorem four_mul_card_le_card_S :
   have hσF := sigma_mem_F I F
   have hvF : v ∈ normalizer (h.F32 : Set H) := h.normalizer_S_le_normalizer_F32 hv.mem_N
   have hPvF : conjugate h.P v ≤ h.F32 := fun q hq =>
-    (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (mem_conjugate_iff.mp hq))
+    (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (SolAltLit.mem_conjugate_iff_conj.mp hq))
   have hPPvF : h.PPv v ≤ h.F32 := sup_le hst.P_le_F hPvF
   have hσ : d.sigma ∉ h.PPv v := fun hσ =>
-    asigma_not_mem_PPv hv I hst (mul_mem (mem_sup_left h.toHyp52.a_mem_P) hσ)
+    asigma_not_mem_PPv hv I hst (mul_mem (Subgroup.mem_sup_left h.toHyp52.a_mem_P) hσ)
   have h1 : h.PPv v < h.PPv v ⊔ zpowers d.sigma :=
-    lt_of_le_of_ne le_sup_left fun he => hσ (he ▸ mem_sup_right (mem_zpowers _))
+    lt_of_le_of_ne le_sup_left fun he => hσ (he ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have h2 : h.PPv v ⊔ zpowers d.sigma ≤ h.F32 := sup_le hPPvF (zpowers_le.mpr hσF)
   obtain ⟨y, hyS, -, -, hyσ, -, -⟩ := hst.y
   have hyF : y ∉ h.F32 := by
@@ -118,11 +107,11 @@ theorem four_mul_card_le_card_S :
       _ = d.z * (h.a * d.z) := by rw [mul_inv_cancel_right]
       _ = h.a := by rw [← mul_assoc, d.z_comm_a, mul_assoc, hz, mul_one]
   have h3 : h.F32 < h.F32 ⊔ zpowers y :=
-    lt_of_le_of_ne le_sup_left fun he => hyF (he ▸ mem_sup_right (mem_zpowers _))
+    lt_of_le_of_ne le_sup_left fun he => hyF (he ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have h4 : h.F32 ⊔ zpowers y ≤ h.S := sup_le h.F32_le_S (zpowers_le.mpr hyS)
-  have c1 := X11.two_mul_card_le_of_lt h1
+  have c1 := two_mul_card_le_of_lt h1
   have c2 := Subgroup.card_le_of_le h2
-  have c3 := X11.two_mul_card_le_of_lt h3
+  have c3 := two_mul_card_le_of_lt h3
   have c4 := Subgroup.card_le_of_le h4
   rw [card_PPv hv] at c1
   omega

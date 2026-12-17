@@ -80,7 +80,7 @@ theorem facts_of {τ ng N : ℕ} {BT : List ℕ} {Es : List (List ℕ)} {Ms Us :
       f i ∈ Cen x y) ∧ ∀ c ∈ Cen x y, ∃ i < N, c = f i := by
   subst hng
   have hrep := rep_HG hidx hx hy
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at hG
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hG
   exact cen_tree2 hT hcap hrep (comm_of_K hG.1 hrep hx) (comm_of_K hG.2 hrep hy)
     (card_le_of_leaf hL hB hx hy)
 
@@ -91,7 +91,7 @@ theorem planes {τ : ℕ} (hτ : τ < 3) {x y : ↥GA}
       CFSG.Sporadic.Co1.Native.co1Data.rowsB).1 (repB.getD τ 0)) (y : GL24)) :
     Nat.card (Subgroup.centralizer ({x, y} : Set ↥GA)) = 125 * leafR.getD τ 0 ∧
       GLAPPrimeCoreOf 5 (Subgroup.centralizer ({x, y} : Set ↥GA)) = ⊥ := by
-  have : Finite ↥GA := CertificateChecks.KernelCo1SevenK.finite_GA
+  have : Finite ↥GA := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   have hA : repA.getD τ 0 < 125 := by interval_cases τ <;> with_unfolding_all decide
   have hB : repB.getD τ 0 < 125 := by interval_cases τ <;> with_unfolding_all decide
   rw [gDag_eq, AT_eq hA] at hx
@@ -101,21 +101,21 @@ theorem planes {τ : ℕ} (hτ : τ < 3) {x y : ↥GA}
   change Nat.card (Cen x y) = _ ∧ GLAPPrimeCoreOf 5 (Cen x y) = ⊥
   interval_cases τ
   · have hT := kHT0
-    rw [MatL.bAnd_eq, Bool.and_eq_true] at hT
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hT
     obtain ⟨hcard, -⟩ := facts_of (by with_unfolding_all decide) (by with_unfolding_all decide)
       kLeaf0 kBT0 kHG0 hT.2 (by decide) hx' hy'
     refine ⟨by rw [hcard]; rfl, ?_⟩
     have hp : IsPGroup 5 ↥(Cen x y) := IsPGroup.of_card (n := 3) (by rw [hcard]; norm_num)
     exact gLAPPrimeCoreOf_eq_bot_of_isPGroup Nat.prime_five hp
   · have hT := kHT1
-    rw [MatL.bAnd_eq, Bool.and_eq_true] at hT
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hT
     obtain ⟨hcard, f, hf, hall⟩ := facts_of (by with_unfolding_all decide)
       (by with_unfolding_all decide) kLeaf1 kBT1 kHG1 hT.2 (by decide) hx' hy'
     refine ⟨by rw [hcard]; rfl, bot_tree5 hf hall ?_ kCl1⟩
     rw [hcard]
     norm_num
   · have hT := kHT2
-    rw [MatL.bAnd_eq, Bool.and_eq_true] at hT
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hT
     obtain ⟨hcard, f, hf, hall⟩ := facts_of (by with_unfolding_all decide)
       (by with_unfolding_all decide) kLeaf2 kBT2 kHG2 hT.2 (by decide) hx' hy'
     refine ⟨by rw [hcard]; rfl, bot_tree5 hf hall ?_ kCl2⟩

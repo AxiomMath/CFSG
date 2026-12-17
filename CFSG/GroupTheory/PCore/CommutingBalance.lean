@@ -1,26 +1,11 @@
 module
 
 public import CFSG.GroupTheory.PCore.CharacteristicQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG
-
-theorem centralizer_subgroupOf_eq {G : Type*} [Group G]
-    (P H : Subgroup G) (hPH : P ≤ H) :
-    Subgroup.centralizer (P.subgroupOf H : Set H) =
-      (Subgroup.centralizer (P : Set G)).subgroupOf H := by
-  ext x
-  constructor
-  · intro hx
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro y hy
-    exact congrArg Subtype.val
-      (Subgroup.mem_centralizer_iff.mp hx (⟨y, hPH hy⟩ : H) hy)
-  · intro hx
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro y hy
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx y.val hy)
 
 theorem pPrimeCore_map_subgroupOf {G : Type*} [Group G] (p : ℕ)
     (K H : Subgroup G) (hKH : K ≤ H) :
@@ -46,7 +31,7 @@ theorem pPrimeCore_common_centralizer_eq
     hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
   have hcore := pPrimeCore_centralizer_eq_of_isCharacteristicP_quotient
     H p (pPrimeCore p H) pPrimeCore_coprime_card hchar (P.subgroupOf H) hPInternal
-  rw [centralizer_subgroupOf_eq P H hPH] at hcore
+  rw [l937z_df_centralizer_subgroupOf P H hPH] at hcore
   have heq : C.subgroupOf H = I.subgroupOf H := by
     ext x
     change (x.val ∈ C) ↔ x.val ∈ H ⊓ C

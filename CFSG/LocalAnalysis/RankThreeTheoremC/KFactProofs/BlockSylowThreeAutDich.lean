@@ -40,7 +40,7 @@ theorem threeSubgroups_of_model_two (hGA : CFSG.Open.GriessAllModelsStatement)
     (∀ U : Subgroup Y₁, U ≤ J₁ → IsPGroup 3 U → IsElemAbelian 3 U) ∨ 3 ∣ J₁.index := by
   have : Finite X := Finite.of_surjective ρ₁ hρ₁
   obtain ⟨hTb, hNb, hJb, hperfb⟩ := map_overgroup_of_central hρ₁ hk T₁ hNJ hJ hperf
-  obtain ⟨Tb, hTb'⟩ := exists_sylow_of_isSylowTwoOf_top hTb
+  obtain ⟨Tb, hTb'⟩ := Quasithin.wj_sylow_of_top hTb
   rw [← hTb'] at hNb hJb
   have hiso : t ≠ .PSU → ∀ U : Subgroup Y₁, U ≤ J₁ → IsPGroup 3 U → IsElemAbelian 3 U :=
     fun htu => by
@@ -53,7 +53,7 @@ theorem threeSubgroups_of_model_two (hGA : CFSG.Open.GriessAllModelsStatement)
       · exact absurd h htu
     have hb := ker_eq_bot_of_coprime_hopfMultiplier hY₁ ρ₁ hρ₁ hk h3
       (coprime_three_card_hopfMultiplier_of_model_two hGA hc ht')
-    refine isElemAbelian_of_map (ρ := ρ₁) (by rw [hb, Subgroup.card_bot]; norm_num) ?_
+    refine BlockB.PLElem.isElemAbelian_of_map_three (ρ := ρ₁) (by rw [hb, Subgroup.card_bot]; norm_num) ?_
     rcases ht' with rfl | rfl | rfl | rfl
     · exact isElemAbelian_of_model_psl_two hc Tb _ hNb hJb hperfb
     · exact isElemAbelian_of_model_psp_two hc Tb _ hNb hJb hperfb

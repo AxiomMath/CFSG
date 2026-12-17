@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,7 +34,7 @@ theorem odd_relIndex_of_isSylowTwoOf {U N : Subgroup X} (hU : IsSylowTwoOf U ⊤
 theorem sup_eq_of_isHallOdd {U B : Subgroup X} (hU : IsSylowTwoOf U ⊤)
     (hB : S1421.IsHallOdd B (Subgroup.normalizer (U : Set X))) :
     B ⊔ U = Subgroup.normalizer (U : Set X) :=
-  S1421.sup_eq_of_relIndex_two_pow_of_odd hB.1 Subgroup.le_normalizer hB.2.2
+  sup_eq_of_relIndex_two_pow_of_odd hB.1 Subgroup.le_normalizer hB.2.2
     (odd_relIndex_of_isSylowTwoOf hU Subgroup.le_normalizer)
 
 theorem exists_mul_of_isHallOdd {U B : Subgroup X} (hU : IsSylowTwoOf U ⊤)
@@ -46,18 +47,13 @@ theorem exists_mul_of_isHallOdd {U B : Subgroup X} (hU : IsSylowTwoOf U ⊤)
   obtain ⟨b, hb, u, hu, rfl⟩ := hx'
   exact ⟨b, hb, u, hu, rfl⟩
 
-theorem card_mul_relIndex {B N : Subgroup X} (hBN : B ≤ N) :
-    Nat.card B * B.relIndex N = Nat.card N := by
-  have h := Subgroup.card_mul_index (B.subgroupOf N)
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN).toEquiv] at h
-
 theorem card_mul_card_of_isHallOdd [Finite X] {U B : Subgroup X} (hU : IsSylowTwoOf U ⊤)
     (hB : S1421.IsHallOdd B (Subgroup.normalizer (U : Set X))) :
     Nat.card B * Nat.card U = Nat.card (Subgroup.normalizer (U : Set X)) := by
   obtain ⟨k, hk⟩ := hB.2.2
   obtain ⟨a, ha⟩ := hU.2.1.exists_card_eq
-  have h1 := card_mul_relIndex hB.1
-  have h2 := card_mul_relIndex (Subgroup.le_normalizer : U ≤ Subgroup.normalizer (U : Set X))
+  have h1 := card_mul_relIndex' hB.1
+  have h2 := card_mul_relIndex' (Subgroup.le_normalizer : U ≤ Subgroup.normalizer (U : Set X))
   have hr := odd_relIndex_of_isSylowTwoOf hU
     (Subgroup.le_normalizer : U ≤ Subgroup.normalizer (U : Set X))
   rw [hk] at h1

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K426RestMcL
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S4V0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -38,7 +41,7 @@ theorem S_conj (hR : Reg Rg) {s : Gp} (hs : s ∈ Ksub Rg gens_S) (hs1 : s ≠ 1
     ext x
     simp [gens_S, eq_comm]
   rw [hS] at hs
-  obtain ⟨a, b, ha, hb, rfl⟩ := mem_closure_pair_pow (commute_of_prod hR.comm_uu_vv)
+  obtain ⟨a, b, ha, hb, rfl⟩ := exists_pow_mul_pow_of_mem_closure_pair_of_pow_three (commute_of_prod hR.comm_uu_vv)
     (pow_of_ord hR.ord_uu) (pow_of_ord hR.ord_vv) hs
   have hx3 : Rg r_x0 ^ 3 = 1 := pow_of_ord hR.ord_x0
   interval_cases a <;> interval_cases b
@@ -64,19 +67,6 @@ theorem S_conj (hR : Reg Rg) {s : Gp} (hs : s ∈ Ksub Rg gens_S) (hs1 : s ≠ 1
       (by simpa [prodG, pow_two, mul_assoc] using hR.gpi6_s)
       (Or.inl (by simpa [prodG, mul_assoc] using hR.gpi6_x0)) hx3
 
-theorem evalW_mem_range_closure {m : ℕ} {G : Type*} [Group G] (g : Fin m → G)
-    (w : List (Fin m × Bool)) : evalW g w ∈ closure (Set.range g) := by
-  induction w with
-  | nil => exact Subgroup.one_mem _
-  | cons x w ih =>
-    have : evalW g (x :: w) = (cond x.2 (g x.1) (g x.1)⁻¹) * evalW g w := by
-      simp [CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW]
-    rw [this]
-    refine Subgroup.mul_mem _ ?_ ih
-    cases x.2
-    · exact Subgroup.inv_mem _ (Subgroup.subset_closure ⟨x.1, rfl⟩)
-    · exact Subgroup.subset_closure ⟨x.1, rfl⟩
-
 theorem reduce_to_D
     {kb ab : Gp} (hkb : kb ∈ j3P) (hk3 : orderOf kb = 3)
     (Pb : Subgroup Gp) [hperf : Group.IsPerfect Pb] (hPb : Pb ≤ centralizer {kb} ⊓ j3P)
@@ -99,7 +89,7 @@ theorem reduce_to_D
         calc k⁻¹ * q * k * z ^ e = k⁻¹ * (q * (k * z ^ e * k⁻¹)) * k := by group
           _ = k⁻¹ * ((k * z ^ e * k⁻¹) * q) * k := by rw [hqkb]
           _ = z ^ e * (k⁻¹ * q * k) := by group
-      rw [← CFSG.RankThree.PartTwo.KFacts.K426Rest.centralizer_pow_eq hz3 he]
+      rw [← centralizer_pow_eq_of_pow_three hz3 he]
       exact mem_centralizer_singleton_iff.2 hce
     · exact j3P.mul_mem (j3P.mul_mem (j3P.inv_mem hk) (hPb hq).2) (by simpa using hk)
   have hab' : k⁻¹ * ab * k ∈ P₁ := ⟨ab, hab, by simp⟩
@@ -129,7 +119,7 @@ theorem sylow_D
     · rw [hR.init_vv]; exact evalW_mem_range_closure _ _
   have hfac : (Nat.card (closure (Set.range j3tD))).factorization 3 = 2 := by
     rw [j3t_derived.2, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num]
-    exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   have hS9 : Nat.card (Ksub Rg gens_S) =
       3 ^ (Nat.card (closure (Set.range j3tD))).factorization 3 := by
     rw [hR.card_S, hfac]

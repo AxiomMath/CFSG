@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.SporadicRows
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreFi24Row
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentSporDefs
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

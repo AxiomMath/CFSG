@@ -75,7 +75,7 @@ theorem exists_langTorus_of_toral {τ : Tag} {p : ℕ} (hp : p.Prime)
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hFix' : ∀ x : E, entrywiseFrobGL τ L ℓ (f : ℕ) (φ x) = φ x := fun x =>
     hFix ((x : adjointGroup τ K) : ModGL τ K)

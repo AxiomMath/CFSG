@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L76M
 public import CFSG.Quasithin.H13.A6S1372L76O
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,14 +27,10 @@ namespace A6L76R
     show M *ᵥ (-a) = -a
     rw [Matrix.mulVec_neg, show M *ᵥ a = a from ha]
 
-theorem card_W : Nat.card (Fin 4 → ZMod 2) = 16 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
-  rfl
-
 theorem card_addSubgroup (F : AddSubgroup (Fin 4 → ZMod 2)) :
     Nat.card F = 1 ∨ Nat.card F = 2 ∨ Nat.card F = 4 ∨ Nat.card F = 8 ∨ Nat.card F = 16 := by
   have h : Nat.card F ∣ 2 ^ 4 := by
-    rw [show (2 : ℕ) ^ 4 = 16 from rfl, ← card_W]
+    rw [show (2 : ℕ) ^ 4 = 16 from rfl, ← card_fin_four_fun]
     exact AddSubgroup.card_addSubgroup_dvd_card F
   obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
   interval_cases k <;> simp [hk']
@@ -73,17 +71,17 @@ theorem card_modEq_five {y : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hy : y ^ 5 = 1)
     rw [hσk, pow_one, h5]
     rfl
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have h := Equiv.Perm.card_compl_support_modEq hσ5
-  have e : (σ.supportᶜ).card = Nat.card ↥(F ⊓ fixSub y) := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hσ5
+  have e : (σ.supportFinsetᶜ).card = Nat.card ↥(F ⊓ fixSub y) := by
     rw [← Nat.card_eq_finsetCard]
     apply Nat.card_congr
     exact
       { toFun := fun v => ⟨v.1.1, v.1.2, by
           have h1 := v.2
-          rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at h1
+          rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at h1
           exact congrArg Subtype.val h1⟩
         invFun := fun w => ⟨⟨w.1, w.2.1⟩, by
-          rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+          rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
           exact Subtype.ext w.2.2⟩
         left_inv := fun v => rfl
         right_inv := fun w => rfl }
@@ -93,7 +91,7 @@ theorem card_modEq_five {y : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hy : y ^ 5 = 1)
 theorem fixSub_eq_bot_of_five {y : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hy : y ^ 5 = 1)
     (hy1 : y ≠ 1) : fixSub y = ⊥ := by
   have h := card_modEq_five hy ⊤ (fun _ _ => AddSubgroup.mem_top _)
-  rw [top_inf_eq, AddSubgroup.card_top, card_W] at h
+  rw [top_inf_eq, AddSubgroup.card_top, card_fin_four_fun] at h
   rcases card_addSubgroup (fixSub y) with h1 | h1 | h1 | h1 | h1
   · exact AddSubgroup.eq_bot_of_card_eq _ h1
   · rw [h1] at h; exact absurd h (by decide)
@@ -101,8 +99,8 @@ theorem fixSub_eq_bot_of_five {y : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hy : y ^ 5 
   · rw [h1] at h; exact absurd h (by decide)
   · exfalso
     apply hy1
-    have htop := AddSubgroup.eq_top_of_card_eq _ (h1.trans card_W.symm)
-    refine A6L76M.mat_ext fun v => ?_
+    have htop := AddSubgroup.eq_top_of_card_eq _ (h1.trans card_fin_four_fun.symm)
+    refine CFSG.matrix_eq_of_mulVec_eq fun v => ?_
     have hv : v ∈ fixSub y := htop ▸ AddSubgroup.mem_top v
     rw [Matrix.one_mulVec]
     exact hv
@@ -122,8 +120,8 @@ theorem fixSub_eq_bot_of_comm {x y : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hy : y ^ 
   · rw [h1] at h; exact absurd h (by decide)
   · exfalso
     apply hx1
-    have htop := AddSubgroup.eq_top_of_card_eq _ (h1.trans card_W.symm)
-    refine A6L76M.mat_ext fun v => ?_
+    have htop := AddSubgroup.eq_top_of_card_eq _ (h1.trans card_fin_four_fun.symm)
+    refine CFSG.matrix_eq_of_mulVec_eq fun v => ?_
     have hv : v ∈ fixSub x := htop ▸ AddSubgroup.mem_top v
     rw [Matrix.one_mulVec]
     exact hv
@@ -162,14 +160,6 @@ theorem altLift7_castSucc (σ : alternatingGroup (Fin 7)) (j : Fin 7) :
   simp only [altLift7, MonoidHom.codRestrict_apply, MonoidHom.comp_apply, Subgroup.coe_subtype,
     Equiv.Perm.viaEmbeddingHom_apply]
   exact Equiv.Perm.viaEmbedding_apply _ _ _
-
-theorem altLift7_last' (σ : alternatingGroup (Fin 7)) :
-    ((altLift7 σ : alternatingGroup (Fin 8)) : Perm (Fin 8)) (Fin.last 7) = Fin.last 7 := by
-  simp only [altLift7, MonoidHom.codRestrict_apply, MonoidHom.comp_apply, Subgroup.coe_subtype,
-    Equiv.Perm.viaEmbeddingHom_apply]
-  apply Equiv.Perm.viaEmbedding_apply_of_notMem
-  rintro ⟨i, hi⟩
-  exact Fin.castSucc_ne_last i hi
 
 theorem altLift7_gen7 : altLift7 (B45Alt7.gen7 false) = A6L76O.t8 := by
   apply Subtype.ext

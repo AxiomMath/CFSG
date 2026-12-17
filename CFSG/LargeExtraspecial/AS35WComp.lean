@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35WDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,21 +20,6 @@ theorem exists_noncomm_of_perfect {G : Type} [Group G] {N : Subgroup G} (hN : �
   intro a ha b hb
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact congrArg Subtype.val (h ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem not_isPGroup_of_simple {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
-    (hna : ∃ a b : G, a * b ≠ b * a) : ¬ IsPGroup 2 G := by
-  intro h2
-  have := hs
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, b, hab⟩ := hna
-  have hZ := h2.center_nontrivial
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h3 | h3
-  · rw [h3] at hZ
-    obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := hZ
-    rw [Subgroup.mem_bot] at hx hy
-    exact hxy (Subtype.ext (hx.trans hy.symm))
-  · have : a ∈ center G := by rw [h3]; exact Subgroup.mem_top _
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
 
 variable {X : Type} [Group X] {z : X}
 

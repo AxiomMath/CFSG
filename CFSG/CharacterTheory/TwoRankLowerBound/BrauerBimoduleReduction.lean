@@ -63,7 +63,7 @@ theorem subgroupBimoduleProjection_residue_coeff_zero {ring residue group : Type
   rw [hequal, mul_assoc, (hright column).eq.symm, ← mul_assoc]
   change (MonoidAlgebra.mapRingHom subgroup embedding
     ((subgroupCoefficientProjection subgroup left * right) * MonoidAlgebra.single column 1)).coeff row = 0
-  rw [map_mul, hzero, zero_mul, MonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [map_mul, hzero, zero_mul, MonoidAlgebra.coeff_zero, zero_apply]
 
 @[expose, instance_reducible] def subgroupConjugationAction {group : Type*} [Group group] (subgroup : Subgroup group) :
     MulAction subgroup group := MulAction.compHom group (MulAut.conj.comp subgroup.subtype)
@@ -104,7 +104,7 @@ theorem brauerBimodule_zero_fixedBasis_reduction {ring residue group : Type*}
   intro column
   ext row
   rw [MonoidAlgebra.basis_apply, permutationFixedBasisReduction_coeff, LinearMap.zero_apply,
-    MonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+    MonoidAlgebra.coeff_zero, zero_apply]
   exact subgroupBimoduleProjection_residue_coeff_zero embedding _ left right hright hzero
     ⟨row.val, (conjugation_fixedPoints_iff_centralizer subgroup row.val).mp row.property⟩
     ⟨column.val, (conjugation_fixedPoints_iff_centralizer subgroup column.val).mp column.property⟩

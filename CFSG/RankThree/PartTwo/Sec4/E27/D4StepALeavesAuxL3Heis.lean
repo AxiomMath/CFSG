@@ -67,7 +67,7 @@ theorem heis_scalar_alg {A B g : Matrix (Fin 3) (Fin 3) E} {c : E} (hA : IsUnit 
   have hv0 : v ≠ 0 := hv.2
   have hgv : g *ᵥ v = μ • v := by
     have := hv.apply_eq_smul
-    rwa [Matrix.toLin'_apply] at this
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   set N : Matrix (Fin 3) (Fin 3) E := g - μ • (1 : Matrix (Fin 3) (Fin 3) E) with hN
   have hNA : N * A = A * N := by
     rw [hN, Matrix.sub_mul, Matrix.mul_sub, hgA, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one]
@@ -83,7 +83,7 @@ theorem heis_scalar_alg {A B g : Matrix (Fin 3) (Fin 3) E} {c : E} (hA : IsUnit 
     rw [this, Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
   exfalso
   set T : (Fin 3 → E) →ₗ[E] (Fin 3 → E) := Matrix.toLin' N with hT
-  have hTap : ∀ w, T w = N *ᵥ w := fun w => Matrix.toLin'_apply N w
+  have hTap : ∀ w, T w = N *ᵥ w := fun w => Matrix.mulVecLin_apply N w
   have hT0 : T ≠ 0 := fun h => hN0 (Matrix.toLin'.injective (by rw [← hT, h, map_zero]))
   have hsum : Module.finrank E (LinearMap.range T) + Module.finrank E (LinearMap.ker T) = 3 := by
     have := LinearMap.finrank_range_add_finrank_ker T

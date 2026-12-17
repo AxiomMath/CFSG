@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.ExactOrderCore
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThree
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeTTCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -72,7 +75,7 @@ theorem eq_one_of_rho_eq_one
     {w : CVert} (hw : w ∈ sphereThree v) (y : L.stab)
     (hyw : cvMul w (y : Shat) = w) (h1 : L.rho y = 1) : y = 1 := by
   have hz := L.mem_zpowers_of_rho_eq_one h1
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf L.orderOf_clabel hz with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements L.orderOf_clabel hz with h | h
   · exact Subtype.ext (Subtype.ext h)
   · exfalso
     have hyS : (y : Shat) = clabelS v := Subtype.ext h
@@ -135,7 +138,7 @@ theorem fix_slice_iff
       y ∈ Subgroup.zpowers (clabelS u) := by
   have hker := ((native_order_three_common_neighbor_local_unitary_graph.2.2 v w hw).2.2.2.2 u
     hu).2.1
-  rw [mem_zpowers_subtype_iff]
+  rw [mem_zpowers_sub]
   exact ⟨fun h => (hker y).1 ⟨hy, h⟩, fun h => ((hker y).2 h).2⟩
 
 theorem ncard_slice :

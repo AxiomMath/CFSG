@@ -4,6 +4,8 @@ public import CFSG.RankThree.SubgroupLists.SymplecticTransvections
 public import CFSG.Quasithin.Background.E6ElevenSinger
 public import CFSG.Quasithin.Background.MS09.Theorem46
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +89,7 @@ theorem spHomTriv_transitive_of_orderOf {W : Type} [CommGroup W] [Finite W]
     intro x hx hxw
     exact hcent x (hrel hEq w₁ (Subgroup.mem_top w₁) h₁ x hx hxw)
   have hT : Nat.card ↥(((⊤ : Subgroup W) : Set W) \ {1}) = Nat.card W - 1 := by
-    rw [CFSG.Quasithin.E6.card_diff_one', Subgroup.card_top]
+    rw [card_diff_one', Subgroup.card_top]
   have hne : ∀ x : MulAut W, x w₁ ≠ 1 := by
     intro x hx1
     apply h₁
@@ -163,15 +165,6 @@ theorem spHomTriv_conj_one {m : ℕ} {K : Type} [Field K] (i : Fin m) (l : Kˣ) 
 theorem spHomTriv_h_pow {m : ℕ} {K : Type} [Field K] [Finite K] (i : Fin m) (l : Kˣ) :
     spHomTriv_h i l ^ (Nat.card K - 1) = 1 :=
   torus_pow_card_sub_one i l
-
-theorem spHomTriv_card (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  refine ⟨n, ?_, ?_⟩
-  · have := n.pos
-    omega
-  · rw [Nat.card_eq_fintype_card, hn]
 
 theorem spHomTriv_gen_sq {G : Type} [Group G] [Finite G] [IsCyclic G]
     (hodd : Odd (Nat.card G)) :

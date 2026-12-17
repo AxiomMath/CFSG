@@ -35,7 +35,7 @@ theorem unitary_block_is_L2 {s N : ℕ} {K : Type} [Field K] (h : UnitaryFieldDa
     have := Nat.one_lt_pow (by have := h.one_le; omega : s ≠ 0) h.prime.one_lt
     omega
   obtain ⟨g, hg, hker⟩ := exists_surjective_specialBlock hq H a T haT
-  have : Finite (LinearMap.GeneralLinearGroup K (Fin N → K)) := finite_gl_of_unitaryFieldData h
+  have : Finite (LinearMap.GeneralLinearGroup K (Fin N → K)) := HardMathSupport.Dickson.Sec6.Up34Chev2.finite_gl_of_unitaryFieldData h
   have : Finite ↥(specialBlock (idForm h N) x (a.1 : K[X])) := inferInstance
   have hd : 1 ≤ (a.1 : K[X]).natDegree :=
     Irreducible.natDegree_pos (irreducible_of_mem_primaryFactors a.1.2)
@@ -191,7 +191,7 @@ private theorem uni_three_components {ℓ s N : ℕ} (hℓ : ℓ = 2) {K : Type}
     have h1 : ((Matrix.GeneralLinearGroup.toLin (A : GL (Fin N) K) :
         LinearMap.GeneralLinearGroup K (Fin N → K)) : Module.End K (Fin N → K)) =
         Matrix.toLin' ((A : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) := rfl
-    rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow,
+    rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow,
       ← Units.val_pow_eq_pow_val, hA]
     ext v i
     by_cases hi : i = v <;> simp [hi]

@@ -2,38 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalAltDefs
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalCoprimePreimages
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem two_mul_card_alternatingGroup_fin {n : ℕ} (hn : 2 ≤ n) :
-    2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  have h := two_mul_nat_card_alternatingGroup (α := Fin n)
-  rwa [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin] at h
-
-theorem not_dvd_card_alt_prod {p : ℕ} (hp : p.Prime) :
-    ¬ p ^ 3 ∣ Nat.card (alternatingGroup (Fin p) × alternatingGroup (Fin p)) := by
-  intro h
-  rw [Nat.card_prod] at h
-  have h2 := two_mul_card_alternatingGroup_fin hp.two_le
-  rw [← Nat.mul_factorial_pred hp.ne_zero] at h2
-  set a := Nat.card (alternatingGroup (Fin p))
-  set f := (p - 1).factorial
-  have h3 : p ^ 2 * p ∣ p ^ 2 * (f * f) := by
-    have : p ^ 3 ∣ (2 * a) * (2 * a) := h.trans ⟨4, by ring⟩
-    rw [h2] at this
-    have e1 : p ^ 2 * p = p ^ 3 := by ring
-    have e2 : p * f * (p * f) = p ^ 2 * (f * f) := by ring
-    rwa [e1, ← e2]
-  have h4 : p ∣ f * f := Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos 2) h3
-  have h5 : p ∣ f := (Nat.Prime.dvd_mul hp).mp h4 |>.elim id id
-  have := (Nat.Prime.dvd_factorial hp).mp h5
-  have := hp.pos
-  omega
 
 theorem PerfectSectionsAltSq.not_dvd_card {p : ℕ} (hp : p.Prime) {X : Type*} [Group X]
     [Finite X] {J : Subgroup X} (hJ : PerfectSectionsAltSq p J) {V : Subgroup X} (hVJ : V ≤ J)
@@ -73,7 +48,7 @@ theorem pow_dvd_card_quotient_pCore_two {Y : Type*} [Group Y] [Finite Y] {J : Su
 
 theorem pow_three_dvd_card_alternatingGroup {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 2 ≤ n)
     (h : p ^ 3 ∣ n.factorial) : p ^ 3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  rw [← two_mul_card_alternatingGroup_fin hn] at h
+  rw [← card_alt_two_mul_factorial hn] at h
   exact Nat.Coprime.dvd_of_dvd_mul_left
     (((Nat.coprime_primes hp Nat.prime_two).mpr hp2).pow_left 3) h
 
@@ -133,8 +108,8 @@ theorem false_of_quotient_perm_prod {Y : Type*} [Group Y] [Finite Y] {J : Subgro
   · rw [Subgroup.commutator_prod_prod, commutator_alternatingGroup_eq_self h5r,
       commutator_alternatingGroup_eq_self h5m]
   · rw [Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod]
-    rw [← two_mul_card_alternatingGroup_fin (by omega : 2 ≤ r),
-      ← two_mul_card_alternatingGroup_fin (by omega : 2 ≤ m)] at h1
+    rw [← card_alt_two_mul_factorial (by omega : 2 ≤ r),
+      ← card_alt_two_mul_factorial (by omega : 2 ≤ m)] at h1
     have h4 : (2 * Nat.card (alternatingGroup (Fin r))) * (2 * Nat.card (alternatingGroup
         (Fin m))) = 4 * (Nat.card (alternatingGroup (Fin r)) *
           Nat.card (alternatingGroup (Fin m))) := by ring

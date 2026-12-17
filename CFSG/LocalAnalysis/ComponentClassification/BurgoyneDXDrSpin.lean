@@ -116,7 +116,7 @@ theorem mul_self_eq_negOne_iff (h2 : (2 : F) ≠ 0) (x : spinGroup Q₀)
       ((spinR hS e hS₁ x : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) + LinearMap.id)) = m)
     (hev : Even m) : x * x = negOneR hS ↔ m % 4 = 2 := by
   have : Invertible (2 : F) := invertibleOfNonzero h2
-  rw [spinR_val, finrank_ker_reindex_add_id, coe_spinMatrix, Matrix.toLin'_toMatrix'] at hm
+  rw [spinR_val, finrank_ker_reindex_add_id, coe_spinMatrix, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix'] at hm
   have hxx : ∀ v, spinAction Q₀ x (spinAction Q₀ x v) = v := by
     intro v
     have hk : x * x ∈ (spinMatrix Q₀).ker := by

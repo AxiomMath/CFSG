@@ -28,14 +28,6 @@ theorem coe_isoHom_apply (Q : QuadraticForm K (Fin d → K)) (A : matrixIsometri
 
 variable {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
 
-theorem polar_oQ_diagGL (x y : Fin d → K) :
-    polar (oQ (diagGL hw)) x y = 2 * ∑ i, w i * x i * y i := by
-  simp only [polar, oQ_apply, coe_diagGL, mulVec_diagonal, dotProduct, Pi.add_apply]
-  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  congr 1
-  funext i
-  ring
-
 theorem oQ_diagGL_single (i : Fin d) : oQ (diagGL hw) (Pi.single i 1) = w i := by
   rw [oQ_apply, coe_diagGL]
   simp [dotProduct, Matrix.mulVec, Matrix.diagonal_apply, Pi.single_apply]
@@ -51,7 +43,7 @@ theorem isoHom_signGL_single (h2 : (2 : K) ≠ 0) (i : Fin d) :
         (Fin d → K) ≃ₗ[K] (Fin d → K)) = reflect (oQ (diagGL hw)) (Pi.single i 1) := by
   have hQ : oQ (diagGL hw) (Pi.single i 1) ≠ 0 := by rw [oQ_diagGL_single hw]; exact hw i
   refine LinearEquiv.ext fun x => ?_
-  rw [coe_isoHom_apply, reflect_apply hQ, polar_oQ_diagGL hw, oQ_diagGL_single hw,
+  rw [coe_isoHom_apply, reflect_apply hQ, B.polar_oQ_diag hw, oQ_diagGL_single hw,
     Finset.sum_eq_single i (fun j _ hj => by simp [hj]) (by simp)]
   funext j
   simp only [coe_signGL, signMat, mulVec_diagonal, Finset.mem_singleton, Pi.sub_apply,
@@ -62,12 +54,6 @@ theorem isoHom_signGL_single (h2 : (2 : K) ≠ 0) (i : Fin d) :
     field_simp [hw j]
     ring
   · simp [hj]
-
-theorem signGL_empty' : signGL K (∅ : Finset (Fin d)) = 1 := by
-  apply Units.ext
-  rw [coe_signGL, Units.val_one]
-  ext i j
-  simp [signMat, diagonal_apply, Matrix.one_apply]
 
 theorem signGL_insert {i : Fin d} {T : Finset (Fin d)} (hiT : i ∉ T) :
     signGL K (insert i T) = signGL K {i} * signGL K T := by
@@ -96,7 +82,7 @@ theorem detSpinorNorm_isoHom_signGL (hK : ringChar K ≠ 2)
   induction T using Finset.induction_on with
   | empty =>
     have e : (⟨signGL K ∅, signGL_mem_matrixIsometries hw h2 ∅⟩ :
-        matrixIsometries (oQ (diagGL hw))) = 1 := Subtype.ext signGL_empty'
+        matrixIsometries (oQ (diagGL hw))) = 1 := Subtype.ext C.signGL_empty
     rw [e, map_one, map_one, Finset.card_empty, pow_zero, Finset.prod_empty, map_one]
     rfl
   | insert i T hiT ih =>

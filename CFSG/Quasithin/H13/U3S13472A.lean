@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -61,26 +62,6 @@ section Comm
 
 variable {V : Type*} [CommGroup V]
 
-theorem apply_comm {f k : MulAut V} (h : f * k = k * f) (v : V) : f (k v) = k (f v) := by
-  have := DFunLike.congr_fun h v
-  simpa only [MulAut.mul_apply] using this
-
-theorem apply_inv_apply (k : MulAut V) (v : V) : k (k⁻¹ v) = v := k.apply_symm_apply v
-
-theorem inv_apply_apply (k : MulAut V) (v : V) : k⁻¹ (k v) = v := k.symm_apply_apply v
-
-theorem apply_mem_commV_of_comm {F : Subgroup (MulAut V)} {k : MulAut V}
-    (hk : ∀ f ∈ F, f * k = k * f) {u : V} (hu : u ∈ commV F) : k u ∈ commV F := by
-  induction hu using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨f, hf, v, rfl⟩ := hw
-    apply Subgroup.subset_closure
-    refine ⟨f, hf, k v, ?_⟩
-    rw [map_mul, map_inv, apply_comm (hk f hf)]
-  | one => rw [map_one]; exact one_mem _
-  | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
-
 theorem mul_mul_mul_inv_cancel (a b c : V) : a * b * (c * a⁻¹) = c * b := by
   rw [mul_comm a b, mul_assoc, mul_comm a (c * a⁻¹), mul_assoc c, inv_mul_cancel, mul_one,
     mul_comm]
@@ -94,7 +75,7 @@ theorem fix_commV_of_triv {R K : Subgroup (MulAut V)}
     have hu : r v * v⁻¹ ∈ commV R := Subgroup.subset_closure ⟨r, hr, v, rfl⟩
     have h1 : k (r v * v⁻¹) = r v * v⁻¹ := htriv k hk _ hu
     rw [map_mul, map_inv] at h1
-    rw [map_mul, map_inv, apply_comm (hRK r hr k hk)]
+    rw [map_mul, map_inv, apply_apply_of_comm (hRK r hr k hk)]
     calc k (r v) * (r v)⁻¹ = (k (r v) * (k v)⁻¹) * (k v * (r v)⁻¹) := by group
       _ = (r v * v⁻¹) * (k v * (r v)⁻¹) := by rw [h1]
       _ = k v * v⁻¹ := mul_mul_mul_inv_cancel _ _ _
@@ -113,7 +94,7 @@ theorem fix_commV_of_triv {R K : Subgroup (MulAut V)}
     show (a : MulAut V)⁻¹ u = u
     have h1 : (a : MulAut V) ((a : MulAut V)⁻¹ u) = (a : MulAut V)⁻¹ u :=
       ha _ (hKU _ (inv_mem a.2) u hu)
-    rw [apply_inv_apply] at h1
+    rw [aut_apply_inv] at h1
     exact h1.symm
 
 theorem triv_normal (K : Subgroup (MulAut V)) (U : Subgroup V)
@@ -122,7 +103,7 @@ theorem triv_normal (K : Subgroup (MulAut V)) (U : Subgroup V)
   have hk' : ∀ u ∈ U, (k : MulAut V) u = u := hk
   show ((g * k * g⁻¹ : ↥K) : MulAut V) u = u
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.mul_apply]
-  rw [hk' _ (hKU _ (inv_mem g.2) u hu), apply_inv_apply]
+  rw [hk' _ (hKU _ (inv_mem g.2) u hu), aut_apply_inv]
 
 theorem triv_of_mem {K : Subgroup (MulAut V)} (hKs : IsSimpleGroup ↥K) {U : Subgroup V}
     (hKU : ∀ k ∈ K, ∀ u ∈ U, k u ∈ U) {t : MulAut V} (htK : t ∈ K) (ht1 : t ≠ 1)
@@ -149,7 +130,7 @@ theorem apply_mem_fixed_of_comm {F : Subgroup (MulAut V)} {k : MulAut V}
   refine ⟨hkI u hu.1, fun f => ?_⟩
   have h1 := hu.2 f
   rw [Subgroup.smul_def, MulAut.smul_def] at h1 ⊢
-  rw [apply_comm (hk f f.2), h1]
+  rw [apply_apply_of_comm (hk f f.2), h1]
 
 theorem triv_quot_of_involution (hV2 : ∀ v : V, v ^ 2 = 1) {F : Subgroup (MulAut V)}
     {t : MulAut V} (ht : ∀ f ∈ F, f * t = t * f) (ht2 : t ^ 2 = 1)
@@ -157,7 +138,7 @@ theorem triv_quot_of_involution (hV2 : ∀ v : V, v ^ 2 = 1) {F : Subgroup (MulA
   obtain ⟨-, hinv, -, hlt, hirr⟩ := hI
   set I := commV F with hIdef
   set C := XMod.fixed ↥F I with hC
-  have htI : ∀ u ∈ I, t u ∈ I := fun u hu => apply_mem_commV_of_comm ht hu
+  have htI : ∀ u ∈ I, t u ∈ I := fun u hu => CGT.PushingUpLit.ThmOne.OmegaNorm.commV_apply_mem_of_commute ht hu
   have htC : ∀ u ∈ C, t u ∈ C := fun u hu => apply_mem_fixed_of_comm ht htI hu
   let J : Subgroup V :=
     { carrier := {u | u ∈ I ∧ t u * u⁻¹ ∈ C}
@@ -177,7 +158,7 @@ theorem triv_quot_of_involution (hV2 : ∀ v : V, v ^ 2 = 1) {F : Subgroup (MulA
     refine ⟨hinv f u hu.1, ?_⟩
     have h1 := (XMod.isInv_fixed (A := ↥F) I) f _ hu.2
     rw [Subgroup.smul_def, MulAut.smul_def, map_mul, map_inv] at h1
-    rw [Subgroup.smul_def, MulAut.smul_def, ← apply_comm (ht f f.2)]
+    rw [Subgroup.smul_def, MulAut.smul_def, ← apply_apply_of_comm (ht f f.2)]
     exact h1
   have hCJ : C ≤ J := fun u hu => ⟨hu.1, mul_mem (htC u hu) (inv_mem hu)⟩
   have hJI : J ≤ I := fun u hu => hu.1
@@ -206,7 +187,7 @@ theorem triv_of_irrPlus (hV2 : ∀ v : V, v ^ 2 = 1) {F K : Subgroup (MulAut V)}
   set I := commV F with hIdef
   set C := XMod.fixed ↥F I with hC
   have hkI : ∀ k ∈ K, ∀ u ∈ I, k u ∈ I := fun k hk u hu =>
-    apply_mem_commV_of_comm (fun f hf => hFK f hf k hk) hu
+    CGT.PushingUpLit.ThmOne.OmegaNorm.commV_apply_mem_of_commute (fun f hf => hFK f hf k hk) hu
   let D : Subgroup ↥K :=
     { carrier := {k | ∀ u ∈ I, (k : MulAut V) u * u⁻¹ ∈ C}
       one_mem' := fun u _ => by
@@ -235,7 +216,7 @@ theorem triv_of_irrPlus (hV2 : ∀ v : V, v ^ 2 = 1) {F K : Subgroup (MulAut V)}
     have hw := hkI _ (inv_mem g.2) u hu
     have h1 := apply_mem_fixed_of_comm (fun f hf => hFK f hf g g.2)
       (fun v hv => hkI g g.2 v hv) (hk _ hw)
-    rw [map_mul, map_inv, apply_inv_apply] at h1
+    rw [map_mul, map_inv, aut_apply_inv] at h1
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.mul_apply] using h1
   have htD : (⟨t, htK⟩ : ↥K) ∈ D :=
     triv_quot_of_involution hV2 (fun f hf => hFK f hf t htK) ht2 hI
@@ -259,7 +240,7 @@ theorem triv_of_irrPlus (hV2 : ∀ v : V, v ^ 2 = 1) {F K : Subgroup (MulAut V)}
       have := hc.2 f
       rwa [Subgroup.smul_def, MulAut.smul_def] at this
     rw [Subgroup.smul_def, MulAut.smul_def, map_mul, map_inv,
-      ← apply_comm (hFK f f.2 k hk), hkl, map_mul, hfc]
+      ← apply_apply_of_comm (hFK f f.2 k hk), hkl, map_mul, hfc]
     calc c * (f : MulAut V) l * (c * l)⁻¹ = c * (f : MulAut V) l * (l⁻¹ * c⁻¹) := by
           rw [mul_inv_rev]
       _ = (f : MulAut V) l * l⁻¹ := by
@@ -344,7 +325,7 @@ theorem triv_of_sum_two_irr (hV2 : ∀ v : V, v ^ 2 = 1) {F K : Subgroup (MulAut
     (hsup : U₁ ⊔ U₂ = commV F) (h₁ : XMod.IsIrr ↥F U₁)
     (h₂ : XMod.IsIrr ↥F U₂) : ∀ k ∈ K, ∀ u ∈ commV F, k u = u := by
   have hkU : ∀ k ∈ K, ∀ u ∈ commV F, k u ∈ commV F := fun k hk u hu =>
-    apply_mem_commV_of_comm (fun f hf => hFK f hf k hk) hu
+    CGT.PushingUpLit.ThmOne.OmegaNorm.commV_apply_mem_of_commute (fun f hf => hFK f hf k hk) hu
   have hUinv : XMod.IsInv ↥F (commV F) := hsup ▸ h₁.1.sup h₂.1
   have hsK : t ^ 2 ∈ K := pow_mem htK 2
   have hs2 : t ^ 2 * t ^ 2 = 1 := by rw [← pow_add, ht4]
@@ -372,11 +353,11 @@ theorem triv_of_sum_two_irr (hV2 : ∀ v : V, v ^ 2 = 1) {F K : Subgroup (MulAut
     intro g hg f u hu
     refine ⟨hUinv f u hu.1, ?_⟩
     show g (f • u) = f • u
-    rw [Subgroup.smul_def, MulAut.smul_def, ← apply_comm (hg f f.2), hu.2]
+    rw [Subgroup.smul_def, MulAut.smul_def, ← apply_apply_of_comm (hg f f.2), hu.2]
   have hcommInv : XMod.IsInv ↥F commIn := by
     rintro f _ ⟨u, hu, rfl⟩
     refine ⟨(f : MulAut V) u, hUinv f u hu, ?_⟩
-    rw [Subgroup.smul_def, MulAut.smul_def, map_mul, map_inv, apply_comm (hsF f f.2)]
+    rw [Subgroup.smul_def, MulAut.smul_def, map_mul, map_inv, apply_apply_of_comm (hsF f f.2)]
   by_contra hcon
   push Not at hcon
   obtain ⟨u₀, hu₀, hsu₀⟩ := hcon
@@ -430,13 +411,13 @@ theorem triv_of_card {R K : Subgroup (MulAut V)} (hRK : ∀ r ∈ R, ∀ k ∈ K
     (hKs : IsSimpleGroup ↥K) (hcard : (Nat.card (commV R)).factorial < Nat.card K) :
     ∀ k ∈ K, ∀ u ∈ commV R, k u = u := by
   have hkU : ∀ k ∈ K, ∀ u ∈ commV R, k u ∈ commV R := fun k hk u hu =>
-    apply_mem_commV_of_comm (fun r hr => hRK r hr k hk) hu
+    CGT.PushingUpLit.ThmOne.OmegaNorm.commV_apply_mem_of_commute (fun r hr => hRK r hr k hk) hu
   let φ : ↥K →* Equiv.Perm ↥(commV R) :=
     { toFun := fun k =>
         { toFun := fun u => ⟨(k : MulAut V) u, hkU _ k.2 _ u.2⟩
           invFun := fun u => ⟨(k : MulAut V)⁻¹ u, hkU _ (inv_mem k.2) _ u.2⟩
-          left_inv := fun u => Subtype.ext (inv_apply_apply _ _)
-          right_inv := fun u => Subtype.ext (apply_inv_apply _ _) }
+          left_inv := fun u => Subtype.ext (ASVolI.ChH.Transport.inv_apply_apply _ _)
+          right_inv := fun u => Subtype.ext (aut_apply_inv _ _) }
       map_one' := by ext u; rfl
       map_mul' := fun a b => by ext u; rfl }
   have hker : φ.ker = triv K (commV R) hkU := by

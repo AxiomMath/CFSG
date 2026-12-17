@@ -9,12 +9,6 @@ namespace CFSG.QuasithinUnique.A5.G3.M23
 
 open Equiv CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
 
-theorem nxt_spec : ∀ i : Fin 23, evalW tGens (wd i) i = nxt i :=
-  Certificates.certificate17025.1
-
-theorem cyc : ∀ y z : Fin 23, tau y = tau z → ∃ k : Fin 16, nxt^[k.val] y = z :=
-  Certificates.certificate17025.2.1
-
 theorem exists_mem_closure_iter (y : Fin 23) (k : ℕ) :
     ∃ t ∈ Subgroup.closure {g | g ∈ tGens}, t y = nxt^[k] y := by
   induction k with
@@ -22,11 +16,11 @@ theorem exists_mem_closure_iter (y : Fin 23) (k : ℕ) :
   | succ k ih =>
     obtain ⟨t, ht, hty⟩ := ih
     refine ⟨evalW tGens (wd (nxt^[k] y)) * t, Subgroup.mul_mem _ (evalW_mem_closure _ _) ht, ?_⟩
-    rw [Perm.mul_apply, hty, nxt_spec, Function.iterate_succ_apply']
+    rw [Perm.mul_apply, hty, CertificateChecks.Batch17025.nxt_spec_0, Function.iterate_succ_apply']
 
 theorem exists_mem_closure_eq (y z : Fin 23) (h : tau y = tau z) :
     ∃ t ∈ Subgroup.closure {g | g ∈ tGens}, t y = z := by
-  obtain ⟨k, hk⟩ := cyc y z h
+  obtain ⟨k, hk⟩ := CertificateChecks.Batch17025.cyc_1 y z h
   obtain ⟨t, ht, hty⟩ := exists_mem_closure_iter y k.val
   exact ⟨t, ht, hty.trans hk⟩
 
@@ -52,17 +46,6 @@ theorem exists_pat (S : Finset (Fin 23)) (hfib : ∀ y z, tau y = tau z → (y �
     exact ⟨y, rfl, hy⟩
   · rintro ⟨z, hz, hzS⟩
     exact (hfib z y hz).mp hzS
-
-theorem pat_card_cases : ∀ pat : Fin 4 → Bool, pat 0 = true →
-    (Finset.univ.filter (fun y => pat (tau y) = true)).card ∣ 1920 →
-    pat = ![true, false, false, false] ∨ pat = ![true, true, false, false] ∨
-      pat = ![true, false, true, false] :=
-  Certificates.certificate17025.2.2.1
-
-theorem pat_card_cases' : ∀ pat : Fin 4 → Bool, pat 1 = true → pat 0 = false → pat 2 = false →
-    (Finset.univ.filter (fun y => pat (tau y) = true)).card ∣ 1920 →
-    pat = ![false, true, false, false] :=
-  Certificates.certificate17025.2.2.2
 
 section Orbits
 
@@ -118,7 +101,7 @@ theorem orbit_zero_cases
   have hdvd : (Finset.univ.filter (fun y => pat (tau y) = true)).card ∣ 1920 := by
     rw [← hcard', ← hcard]
     exact card_orbit_dvd 0
-  rcases pat_card_cases pat h0 hdvd with h | h | h
+  rcases CertificateChecks.Batch17025.pat_card_cases_2 pat h0 hdvd with h | h | h
   · left
     intro y
     rw [hiff, h]
@@ -172,7 +155,7 @@ theorem orbit_nineteen
   have hdvd : (Finset.univ.filter (fun y => pat (tau y) = true)).card ∣ 1920 := by
     rw [← hcard', ← hcard]
     exact card_orbit_dvd 19
-  have h := pat_card_cases' pat h1 hn0 hn2 hdvd
+  have h := CertificateChecks.Batch17025.pat_card_cases'_3 pat h1 hn0 hn2 hdvd
   intro y
   rw [hiff, h]
   revert y

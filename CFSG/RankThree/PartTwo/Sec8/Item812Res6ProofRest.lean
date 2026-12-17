@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.LieType.Simplicity.TitsModel
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -26,14 +27,14 @@ theorem perfectResidual_ne_bot_of_le {H : Type} [Group H] {P : Subgroup H}
     (hP : Group.IsPerfect P) (hne : P ≠ ⊥) : perfectResidual H ≠ ⊥ := by
   intro h0
   apply hne
-  have hle := Item87Res2Proof.le_perfectResidual_of_isPerfect hP
+  have hle := Res4Seven.le_perfectResidual_of_isPerfect hP
   rwa [h0, le_bot_iff] at hle
 
 theorem perfectResidual_ne_bot_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : perfectResidual B ≠ ⊥) : perfectResidual A ≠ ⊥ := by
   intro h0
   apply h
-  rw [← KFacts.perfectResidual_map_mulEquiv e, h0, Subgroup.map_bot]
+  rw [← perfectResidual_map_mulEquiv e, h0, Subgroup.map_bot]
 
 theorem inSubgroup_perfectResidual_ne_bot {H : Type} [Group H] {C : Subgroup H}
     (h : perfectResidual C ≠ ⊥) : inSubgroup perfectResidual C ≠ ⊥ := by
@@ -132,7 +133,7 @@ theorem perfectResidual_ne_bot_of_projSU {m : ℕ} (hm : 2 ≤ m)
   rcases Nat.even_or_odd m with hme | hmo
   ·
     have hme3 : Even (3 * m) := hme.mul_left 3
-    have hq := Item82OneProof.two_pow_mod_three_of_even hme3
+    have hq := two_pow_mod_three_even hme3
     set E := e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)
     rcases KFacts.inducesKindPSU3_diagonal_or_field (h := hU) L hq2 hx3 hout E with hd | hf
     · exact (false_of_inducesKind_diagonal (psu3_inndiag_cube (by omega)) hd hx3).elim
@@ -142,7 +143,7 @@ theorem perfectResidual_ne_bot_of_projSU {m : ℕ} (hm : 2 ≤ m)
   ·
     have hmo3 : Odd (3 * m) := Nat.odd_mul.mpr ⟨by decide, hmo⟩
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd (e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
+      center_eq_bot_congr (e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
         (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) =
         CFSG.Open.ordTwistedA 2 (2 ^ (3 * m)) :=
@@ -167,7 +168,7 @@ theorem perfectResidual_ne_bot_of_isoSUThree_quot {m : ℕ} (hm : 2 ≤ m)
   rcases Nat.even_or_odd m with hme | hmo
   · obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := hL
     obtain ⟨e₂⟩ := Item82OneProof.nonempty_statedSU_mulEquiv_projSU (by omega : 1 ≤ 3 * m)
-      (Item82OneProof.two_pow_mod_three_of_even (hme.mul_left 3)) hK
+      (two_pow_mod_three_even (hme.mul_left 3)) hK
     exact perfectResidual_ne_bot_of_projSU hm (e₁.trans e₂) hx3 hk
   · rcases hk with hk | hk
     · exact perfectResidual_ne_bot_of_isoSUThree hm

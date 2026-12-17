@@ -6,6 +6,8 @@ import CFSG.Quasithin.Background.RonanG72Sporadic
 import CFSG.Quasithin.Background.RonanG73Spor
 import CFSG.Quasithin.Background.RonanG73Odd
 import CFSG.Quasithin.Background.RonanG73Alt7
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,10 +117,6 @@ open scoped Classical
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-omit [Finite V] in
-private lemma g71_odd_nsmul {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2) n v, (ZMod.natCast_eq_one_iff_odd).mpr hn, one_smul]
-
 private instance g71_finite_glv : Finite (GLV V) :=
   Finite.of_injective (fun e : GLV V => (e : V → V))
     fun _ _ h => LinearEquiv.ext fun x => congrFun h x
@@ -159,7 +157,7 @@ private lemma g71Sum_fixed {H : Subgroup (GLV V)} {v : V} (hv : ∀ h ∈ H, h v
 
 private lemma g71Sum_fixed_odd {H : Subgroup (GLV V)} (hH : Odd (Nat.card H)) {v : V}
     (hv : ∀ h ∈ H, h v = v) : g71Sum H v = v := by
-  rw [g71Sum_fixed hv, g71_odd_nsmul hH]
+  rw [g71Sum_fixed hv, nsmul_odd hH]
 
 private lemma g71Sum_sum_sub {A K : Subgroup (GLV V)} (hKA : K ≤ A) (hK : Odd (Nat.card K))
     (x : V) : g71Sum A (g71Sum K x) = g71Sum A x := by
@@ -168,7 +166,7 @@ private lemma g71Sum_sum_sub {A K : Subgroup (GLV V)} (hKA : K ≤ A) (hK : Odd 
     _ = ∑ _h : K, g71Sum A x := Finset.sum_congr rfl fun h _ => g71Sum_right A (hKA h.2) x
     _ = Nat.card K • g71Sum A x := by
         simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
-    _ = g71Sum A x := g71_odd_nsmul hK _
+    _ = g71Sum A x := nsmul_odd hK _
 
 private lemma g71_sum_eq_of_sup {A K L : Subgroup (GLV V)}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hKA : K ≤ A) (hLA : L ≤ A) (hsup : K ⊔ L = A)
@@ -448,10 +446,6 @@ private lemma g71_conj_hyp {p : ℕ} {A K : Subgroup (GLV V)} {g : GLV V}
     rw [hAc, hK] at h
     exact h
 
-omit [Finite V] in
-private lemma g71_inv_apply (g : GLV V) (y : V) : g⁻¹ (g y) = y :=
-  LinearEquiv.symm_apply_apply g y
-
 private lemma g71X_conj {A K : Subgroup (GLV V)} {g : GLV V}
     (hgN : g ∈ Subgroup.normalizer (A : Set (GLV V))) :
     g71X A (K.map (MulAut.conj g).toMonoidHom) = (g71X A K).map (g : V →ₗ[ZMod 2] V) := by
@@ -473,7 +467,7 @@ private lemma g71X_conj {A K : Subgroup (GLV V)} {g : GLV V}
     refine mem_g71X.mpr ⟨fun k' hk' => ?_, ?_⟩
     · obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hk'
       show (g * k * g⁻¹) (g y) = g y
-      rw [show (g * k * g⁻¹) (g y) = g (k (g⁻¹ (g y))) from rfl, g71_inv_apply,
+      rw [show (g * k * g⁻¹) (g y) = g (k (g⁻¹ (g y))) from rfl, CGT.Foote82.BAS.glv_inv_apply_apply,
         h1 k hk]
     · show g71Sum A (g y) = 0
       rw [← g71_sum_conj hgN y, h2, map_zero]
@@ -536,7 +530,7 @@ private lemma g71_avg {A : Subgroup (GLV V)} (hodd : Odd (Nat.card A))
       _ = ∑ _a : A, w := Finset.sum_congr rfl fun a _ => by simp
       _ = Nat.card A • w := by simp only [Finset.sum_const, Finset.card_univ,
             Nat.card_eq_fintype_card]
-      _ = w := g71_odd_nsmul hodd w
+      _ = w := nsmul_odd hodd w
   have hPavmem : ∀ v, Pav v ∈ W := by
     intro v
     rw [hPav]
@@ -545,7 +539,7 @@ private lemma g71_avg {A : Subgroup (GLV V)} (hodd : Odd (Nat.card A))
     intro b hb v
     rw [hPav, hPav, map_sum]
     refine (Fintype.sum_equiv (Equiv.mulLeft (⟨b, hb⟩ : A)) _ _ fun a => ?_).symm
-    simp [mul_inv_rev, g71_inv_apply]
+    simp [mul_inv_rev, CGT.Foote82.BAS.glv_inv_apply_apply]
   refine ⟨LinearMap.ker Pav, fun a ha w hw => ?_, ?_⟩
   · rw [LinearMap.mem_ker] at hw ⊢
     rw [hPavequiv a ha, hw, map_zero]
@@ -559,118 +553,6 @@ private lemma g71_avg {A : Subgroup (GLV V)} (hodd : Odd (Nat.card A))
       rw [Submodule.mem_sup]
       refine ⟨Pav v, hPavmem v, v - Pav v, ?_, by abel⟩
       rw [LinearMap.mem_ker, map_sub, hPavW (Pav v) (hPavmem v), sub_self]
-
-private lemma g71_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGroup M]
-    [Module (ZMod 2) M] [Finite M] [Nontrivial M] [Group G] [Finite G]
-    (ψ : G →* (M ≃ₗ[ZMod 2] M))
-    (hcomm : ∀ g h : G, ψ g * ψ h = ψ h * ψ g) (hexp : ∀ g : G, g ^ p = 1)
-    (hsimple : ∀ N : Submodule (ZMod 2) M, (∀ g : G, ∀ x ∈ N, ψ g x ∈ N) → N = ⊥ ∨ N = ⊤) :
-    Nat.card ψ.range ≤ p := by
-  let E : (M ≃ₗ[ZMod 2] M) → Module.End (ZMod 2) M := fun e => (e : M →ₗ[ZMod 2] M)
-  have hEmul : ∀ e f : M ≃ₗ[ZMod 2] M, E (e * f) = E e * E f := fun e f => by
-    apply LinearMap.ext
-    intro x
-    rfl
-  have hE1 : E 1 = 1 := by
-    apply LinearMap.ext
-    intro x
-    rfl
-  let S : Set (Module.End (ZMod 2) M) := {r | ∃ g : G, r = E (ψ g)}
-  have hScomm : S.Pairwise Commute := by
-    rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩ _
-    show E (ψ g) * E (ψ h) = E (ψ h) * E (ψ g)
-    rw [← hEmul, ← hEmul, hcomm g h]
-  let : CommRing (Subring.closure S) :=
-    haveI : IsMulCommutative (Subring.closure S) := Subring.isMulCommutative_closure hScomm
-    IsMulCommutative.instCommRing
-  have hRS : ∀ r ∈ S, ∀ a : Subring.closure S,
-      (a : Module.End (ZMod 2) M) * r = r * (a : Module.End (ZMod 2) M) := by
-    intro r hr a
-    have hc := mul_comm a (⟨r, Subring.subset_closure hr⟩ : Subring.closure S)
-    have := congrArg Subtype.val hc
-    simpa using this
-  have hnzd : NoZeroDivisors (Subring.closure S) := by
-    constructor
-    intro a b hab
-    by_cases ha : a = 0
-    · exact Or.inl ha
-    right
-    have hab' : (a : Module.End (ZMod 2) M) * (b : Module.End (ZMod 2) M) = 0 := by
-      have := congrArg Subtype.val hab
-      simpa using this
-    have hker : ∀ g : G, ∀ x ∈ LinearMap.ker (a : Module.End (ZMod 2) M),
-        ψ g x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
-      intro g x hx
-      rw [LinearMap.mem_ker] at hx ⊢
-      have hc := hRS (E (ψ g)) ⟨g, rfl⟩ a
-      have := congrArg (fun r : Module.End (ZMod 2) M => r x) hc
-      simp only [mul_apply_eq_comp] at this
-      rw [hx, map_zero] at this
-      exact this
-    rcases hsimple _ hker with hbot | htop
-    · apply Subtype.ext
-      apply LinearMap.ext
-      intro x
-      have hbx : (b : Module.End (ZMod 2) M) x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
-        rw [LinearMap.mem_ker]
-        have := congrArg (fun r : Module.End (ZMod 2) M => r x) hab'
-        simpa [mul_apply_eq_comp] using this
-      rw [hbot, Submodule.mem_bot] at hbx
-      simpa using hbx
-    · exfalso
-      apply ha
-      apply Subtype.ext
-      apply LinearMap.ext
-      intro x
-      have hx : x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
-        rw [htop]
-        exact Submodule.mem_top
-      rw [LinearMap.mem_ker] at hx
-      simpa using hx
-  have : NoZeroDivisors (Subring.closure S) := hnzd
-  have : IsDomain (Subring.closure S) := NoZeroDivisors.to_isDomain _
-  let f : Polynomial (Subring.closure S) := Polynomial.X ^ p - Polynomial.C 1
-  have hf0 : f ≠ 0 := Polynomial.X_pow_sub_C_ne_zero hp.pos 1
-  have hfdeg : f.natDegree = p := Polynomial.natDegree_X_pow_sub_C 1
-  let rts : Finset (Subring.closure S) := f.roots.toFinset
-  have hrts : ∀ r : Subring.closure S, r ^ p = 1 → r ∈ rts := by
-    intro r hr
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hf0]
-    simp [f, hr]
-  have hcardrts : rts.card ≤ p := by
-    calc rts.card ≤ Multiset.card f.roots := Multiset.toFinset_card_le _
-      _ ≤ f.natDegree := Polynomial.card_roots' f
-      _ = p := hfdeg
-  have hmemS : ∀ x ∈ ψ.range, E (x : M ≃ₗ[ZMod 2] M) ∈ Subring.closure S := by
-    intro x hx
-    obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hx
-    exact Subring.subset_closure ⟨g, rfl⟩
-  have hEpow : ∀ g : G, ∀ n : ℕ, E (ψ g) ^ n = E (ψ g ^ n) := by
-    intro g n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, hE1]
-    | succ n ih => rw [pow_succ, pow_succ, ih, hEmul]
-  have hpowE : ∀ x ∈ ψ.range, E (x : M ≃ₗ[ZMod 2] M) ^ p = 1 := by
-    intro x hx
-    obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hx
-    have hgp : ψ g ^ p = 1 := by rw [← map_pow, hexp g, map_one]
-    rw [hEpow, hgp, hE1]
-  let F : ψ.range → rts := fun x =>
-    ⟨⟨E (x.1 : M ≃ₗ[ZMod 2] M), hmemS x.1 x.2⟩, hrts _ (Subtype.ext (by
-      simpa using hpowE x.1 x.2))⟩
-  have hFinj : Function.Injective F := by
-    intro x y hxy
-    have h1 : E (x.1 : M ≃ₗ[ZMod 2] M) = E (y.1 : M ≃ₗ[ZMod 2] M) := by
-      have := congrArg (fun r : rts => (r.1 : Module.End (ZMod 2) M)) hxy
-      exact this
-    apply Subtype.ext
-    apply LinearEquiv.ext
-    intro m
-    exact congrArg (fun f : Module.End (ZMod 2) M => f m) h1
-  have hle : Nat.card ψ.range ≤ Nat.card rts := Nat.card_le_card_of_injective F hFinj
-  have hrtsc : Nat.card rts = rts.card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-  omega
 
 private lemma g71_exists_hyp {p : ℕ} (hp : p.Prime) {A : Subgroup (GLV V)}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hAexp : ∀ a ∈ A, a ^ p = 1)

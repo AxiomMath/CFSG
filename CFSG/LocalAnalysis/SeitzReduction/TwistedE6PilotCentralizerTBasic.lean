@@ -27,33 +27,6 @@ theorem mem_centralizer_subtype_iff {H : Subgroup G} {x g : H} :
     Subtype.ext_iff]
   rfl
 
-theorem centralizer_subtype_eq {H : Subgroup G} (x : H) :
-    centralizer ({x} : Set H) = (centralizer ({(x : G)} : Set G)).subgroupOf H := by
-  ext g
-  rw [mem_subgroupOf]
-  exact mem_centralizer_subtype_iff
-
-theorem centralizer_conj_eq_map (n x : G) :
-    centralizer ({n * x * n⁻¹} : Set G) =
-      (centralizer ({x} : Set G)).map (MulAut.conj n).toMonoidHom := by
-  ext g
-  constructor
-  · intro hg
-    have hg' : g * (n * x * n⁻¹) = n * x * n⁻¹ * g := mem_centralizer_singleton_iff.1 hg
-    have hmem : n⁻¹ * g * n ∈ centralizer ({x} : Set G) := by
-      rw [mem_centralizer_singleton_iff]
-      calc n⁻¹ * g * n * x = n⁻¹ * (g * (n * x * n⁻¹)) * n := by group
-        _ = n⁻¹ * (n * x * n⁻¹ * g) * n := by rw [hg']
-        _ = x * (n⁻¹ * g * n) := by group
-    exact ⟨n⁻¹ * g * n, hmem, by simp [MulAut.conj_apply]; group⟩
-  · rintro ⟨h, hh, rfl⟩
-    have hh' : h * x = x * h := mem_centralizer_singleton_iff.1 hh
-    rw [mem_centralizer_singleton_iff]
-    change n * h * n⁻¹ * (n * x * n⁻¹) = n * x * n⁻¹ * (n * h * n⁻¹)
-    calc n * h * n⁻¹ * (n * x * n⁻¹) = n * (h * x) * n⁻¹ := by group
-      _ = n * (x * h) * n⁻¹ := by rw [hh']
-      _ = n * x * n⁻¹ * (n * h * n⁻¹) := by group
-
 theorem eq_inf_sup_of_le_sup {P Q M : Subgroup G} (hP : P ≤ Q ⊔ M) (hMP : M ≤ P)
     (hMN : M ≤ normalizer (Q : Set G)) : P = (P ⊓ Q) ⊔ M := by
   refine le_antisymm (fun g hg => ?_) (sup_le inf_le_left hMP)
@@ -64,7 +37,7 @@ theorem eq_inf_sup_of_le_sup {P Q M : Subgroup G} (hP : P ≤ Q ⊔ M) (hMP : M 
     have e : q = q * m * m⁻¹ := by group
     rw [e]
     exact mul_mem hg (inv_mem (hMP hm))
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨hqP, hq⟩)) (mem_sup_right hm)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hqP, hq⟩)) (Subgroup.mem_sup_right hm)
 
 theorem le_normalizer_inf_of_le {P Q M : Subgroup G} (hMP : M ≤ P)
     (hMN : M ≤ normalizer (Q : Set G)) : M ≤ normalizer ((P ⊓ Q : Subgroup G) : Set G) :=
@@ -106,10 +79,6 @@ theorem subgroupOf_le_map_conj {G : Type*} [Group G] {C J M : Subgroup G} (n : C
   intro g hg
   rw [mem_map_equiv, mem_subgroupOf, MulAut.conj_symm_apply]
   simpa only [coe_mul, coe_inv] using hJ g (mem_subgroupOf.1 hg)
-
-theorem mem_map_conj_iff {G : Type*} [Group G] {H : Subgroup G} {n x : G} :
-    x ∈ H.map (MulAut.conj n).toMonoidHom ↔ n⁻¹ * x * n ∈ H := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
 
 end General
 

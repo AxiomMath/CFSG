@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
 import CFSG.Models.PGLSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 open CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.RankThree.PartTwo.KFacts (IsInnerAut)
 open CFSG.Assembly.RankThreeEven (projSU)
-
-theorem card_projSU_four_two_eq {m : ℕ} (hm : 1 ≤ m) :
-    Nat.card (projSU 4 2 m) =
-      (2 ^ m) ^ 6 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 4 - 1)) := by
-  rw [← Nat.card_congr (Res417Six.unitarySUEquivProjSU hm).toEquiv]
-  exact Item419Res3.card_unitarySU_four (unitaryFieldData_galoisField 2 m hm)
 
 theorem three_dvd_pow_four_add_sq_add_one (k : ℕ) : 3 ∣ (2 ^ k) ^ 4 + (2 ^ k) ^ 2 + 1 := by
   have h2 : (2 ^ k) ^ 2 % 3 = 1 := by
@@ -62,7 +57,7 @@ theorem center_projSU_four_two_eq_bot {m : ℕ} (hm : 1 ≤ m) :
       have ha : a ∈ Subgroup.center (projSU 4 2 m) := by rw [h]; exact Subgroup.mem_top a
       exact (Subgroup.mem_center_iff.mp ha b).symm⟩⟩
     have hp : (Nat.card (projSU 4 2 m)).Prime := Group.is_simple_iff_prime_card.mp hs
-    rw [card_projSU_four_two_eq hm] at hp
+    rw [Sec19.Step1911Proof.card_projSU_four hm] at hp
     have hd2 : 2 ∣ (2 ^ m) ^ 6 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 4 - 1)) :=
       Dvd.dvd.mul_right (dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)) _
     have hd3 : 3 ∣ (2 ^ m) ^ 6 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 4 - 1)) := by
@@ -78,7 +73,7 @@ theorem outerRow_projSU_four_two_all {m : ℕ} (hm : 1 ≤ m) : OuterRow (projSU
   refine outerRow_of_fixed_card_dvd (center_projSU_four_two_eq_bot hm) fun σ hσ hout => ?_
   obtain ⟨k, hk, -, hcard⟩ := exists_card_fixSub_projSU_four_two hm hσ hout
   refine ⟨Item426.fixSub σ, _, fun x => Item426.mem_fixSub, hcard.dvd, ?_⟩
-  rw [card_projSU_four_two_eq hm, hk]
+  rw [Sec19.Step1911Proof.card_projSU_four hm, hk]
   exact three_mul_card_dvd_cube k
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

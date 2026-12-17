@@ -15,7 +15,7 @@ theorem s16h_H5_row_L3_one {A L : Subgroup (MulAut W)} {t : MulAut W}
     (h : s16h_H5L3Sum L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) k)
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hq37 : (q ≠ 3 ∧ q ≠ 7) ∨ (k ≤ 2 ∧ q ≠ 3) ∨ k ≤ 1) : s16h_BlockBound A L q 1 :=
-  s16h_H5_row_L3_block_of_autSub_one (fun E hE hEab =>
+  s16h_H5_block_of_autSub_one (fun E hE hEab =>
     s16h_H5_row_L3_one_rank hc hk h hq hq2 hq37 E hE hEab)
 
 theorem s16h_H5_row_L3_two {A L : Subgroup (MulAut W)} {t : MulAut W}

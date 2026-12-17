@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaO2Even
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -77,7 +80,7 @@ theorem omegaInvLambda_of_reduction {s s' : V ≃ₗ[K] V}
   rw [hfr, hfr, omegaInvLambda_sq, hN', add_sq, mul_pow, omegaInvLambda_sq,
     show ((frobeniusEquiv K 2).symm (Q w)) ^ 2 = frobenius K 2 ((frobeniusEquiv K 2).symm (Q w))
       from rfl, frobenius_apply_frobeniusEquiv_symm]
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   rw [sub_eq_add_neg, ← neg_smul, QuadraticMap.map_add Q, QuadraticMap.map_add Q,
     QuadraticMap.map_smul, QuadraticMap.map_smul, polar_add_left, polar_smul_left,
     polar_smul_right, polar_smul_right, polar_smul_right, hW _ hNx _ hwW, hW _ hNx _ huW,
@@ -180,7 +183,7 @@ theorem omegaInvVec_typeB (hQ : (polarBilin Q).Nondegenerate) {s : V ≃ₗ[K] V
   refine ⟨omegaInvVec_mem hQ hs hss, ?_, fun g hg hgs => ?_⟩
   · rw [map_omegaInvVec hQ _ s hs hss hdim]
     obtain ⟨j, rfl⟩ := hodd
-    rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, omegaInv_two_eq_zero, zero_mul, zero_add,
+    rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul, zero_add,
       Nat.cast_one]
   · have hfix := apply_omegaInvVec_of_commute hQ hs hss hg hgs
     refine ⟨hfix, ?_⟩

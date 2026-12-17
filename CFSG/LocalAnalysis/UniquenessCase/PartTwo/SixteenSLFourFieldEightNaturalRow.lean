@@ -35,7 +35,7 @@ private theorem s168e3_false_of_sl_four_eight_natural_aux
     have h := hR
     rw [hwt, top_inf_eq] at h
     exact h
-  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcomm : commV H = ⊤ := by
     rw [commV_eq_commSub]
     simpa [H, wTil, lBar] using hwt

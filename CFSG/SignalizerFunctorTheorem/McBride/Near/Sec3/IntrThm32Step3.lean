@@ -4,6 +4,7 @@ public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Chief
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Back
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -62,9 +63,9 @@ theorem exists_cen_pair [Finite Γ] (h : NearAsolvAction p A X)
   subst hqB
   have S : BackSetting p A D X₁ X₂ B := ⟨h.prime, h.elemAbelian, hDA, hcop, hch, hBA⟩
   refine ⟨B, hBA, hcycB, mem_iPairsY_of ?_ ?_ ?_ ?_ ?_⟩
-  · exact ⟨inf_le_left.trans hX₁.1, le_normalizer_inf hX₁.2
+  · exact ⟨inf_le_left.trans hX₁.1, le_normalizer_inf_of_le hX₁.2
       ((sup_le S.D_le_cen_B S.A_le_cen_B).trans Subgroup.le_normalizer)⟩
-  · exact ⟨inf_le_left.trans hX₂.1, le_normalizer_inf hX₂.2
+  · exact ⟨inf_le_left.trans hX₂.1, le_normalizer_inf_of_le hX₂.2
       ((sup_le S.D_le_cen_B S.A_le_cen_B).trans Subgroup.le_normalizer)⟩
   · exact S.isChiefFactorOf_cen hns hch'
   · exact S.secCenIn_cen h.solvable_cen hns hch' hsol

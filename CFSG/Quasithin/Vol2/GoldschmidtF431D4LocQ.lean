@@ -45,19 +45,11 @@ theorem locQ_parts : gensOK qGens = true ∧
   simp only [locQCheck, Bool.and_eq_true, EnumData.ok, beq_iff_eq, and_assoc] at h
   exact h
 
-theorem validR_qGens {k : ℕ} (hk : k < qGens.size) : validR qGens[k]! = true := by
-  rw [qGens_size] at hk
-  rw [qGens_getElem hk]
-  exact validR_d4Word (qWords_lt hk)
-
-theorem qGens_hyp' : ∀ k < qGens.size, RepE d4E qGens[k]! (qGH k) ∧ qGH k * qGH k = 1 :=
-  mul_self_of_gensOK (fun _ hk => repE_qGens hk) locQ_parts.1
-
 theorem exists_mem_Q {x : D} (hx : x ∈ d4Q) : ∃ i < locEQ.El.size, RepE d4E locEQ.El[i]! x :=
-  exists_mem_of_enumOK qGens_hyp' locQ_parts.2.1 hx
+  exists_mem_of_enumOK CFSG.LargeExtraspecial.S63.qGens_hyp locQ_parts.2.1 hx
 
 theorem exists_of_Q {i : ℕ} (hi : i < locEQ.El.size) : ∃ a ∈ d4Q, RepE d4E locEQ.El[i]! a :=
-  exists_of_enumOK (fun _ hk => (qGens_hyp' _ hk).1) locQ_parts.2.1 i hi
+  exists_of_enumOK (fun _ hk => (CFSG.LargeExtraspecial.S63.qGens_hyp _ hk).1) locQ_parts.2.1 i hi
 
 theorem validR_Q {i : ℕ} (hi : i < locEQ.El.size) : validR locEQ.El[i]! = true :=
   ((enumOK_parts locQ_parts.2.1).2.2 i hi).1

@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.Foundations.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

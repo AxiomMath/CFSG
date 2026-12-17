@@ -83,11 +83,6 @@ theorem card_eq_pow_six [Finite K] {H : Subgroup (GLV V)}
     rw [Nat.card_eq_fintype_card, Fintype.card_sum, Fintype.card_fin]
   rw [← e, Nat.card_fun, hI]
 
-omit [CharP K 2] [Algebra (ZMod 2) K] in
-theorem bilQ_comm (w w' : Ix3 → K) : bilQ w w' = bilQ w' w := by
-  simp only [bilQ]
-  ring
-
 omit [Algebra (ZMod 2) K] in
 theorem bilQ_self (w : Ix3 → K) : bilQ w w = 0 := by
   have h2F : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -106,11 +101,7 @@ theorem bilQ_smul_right (c : K) (w x : Ix3 → K) : bilQ x (c • w) = c * bilQ 
   ring
 
 omit [CharP K 2] [Algebra (ZMod 2) K] in
-theorem bilQ_left_nondeg {w : Ix3 → K} (h : ∀ w', bilQ w w' = 0) : w = 0 :=
-  eq_of_bilQ fun w' => by rw [h w']; simp [bilQ]
-
-omit [CharP K 2] [Algebra (ZMod 2) K] in
 theorem bilQ_right_nondeg {w : Ix3 → K} (h : ∀ w', bilQ w' w = 0) : w = 0 :=
-  bilQ_left_nondeg fun w' => by rw [bilQ_comm]; exact h w'
+  Harris.G2.eq_zero_of_bilQ fun w' => by rw [B5.G2D.bilQ_comm]; exact h w'
 
 end CFSG.Quasithin.G11.SzG11S.Two

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S10.CaseGamma
 import CFSG.GroupTheory.PLayer.CentralQuotient
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -361,12 +362,12 @@ theorem dvd_card_coordBlockSL_blk :
 
 omit hp hp2 hζ in
 theorem isQuasisimple_J3 : CFSG.Open.IsQuasisimple ↥(J3 F) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (mapProjEquiv _ le_rfl).symm (isQuasisimple_coordBlockSL_blk hF)
 
 omit hF [Finite F] in
 theorem dvd_card_J3 : p ∣ Nat.card (↥(J3 F) ⧸ Subgroup.center ↥(J3 F)) := by
-  rw [← CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.natCard_quotient_center_congr
+  rw [← card_quotient_center_congr
     (mapProjEquiv _ le_rfl)]
   exact dvd_card_coordBlockSL_blk hp hp2 hζ
 
@@ -375,7 +376,7 @@ include he he12 he01
 
 omit hp hp2 hζ hF in
 omit [Field F] [Finite F] he in
-private theorem he0_of (j : Fin 3) (hj : j ≠ 0) : e 0 ≠ e j := by
+public theorem he0_of (j : Fin 3) (hj : j ≠ 0) : e 0 ≠ e j := by
   fin_cases j
   · exact absurd rfl hj
   · exact he01
@@ -420,7 +421,7 @@ theorem eq_of_glaPComponent_centralizer_proj_diag3 {K : Subgroup (projectiveSL 3
 theorem glaPLayer_centralizer_proj_diag3 :
     GLAPLayer p (Subgroup.centralizer ({proj 3 F (diag3 e he)} : Set (projectiveSL 3 F))) =
       J3 F :=
-  CFSG.LocalAnalysis.GLTheoremA.H81.layer_eq_of_unique
+  HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
     (glaPComponent_centralizer_proj_diag3 hp hp2 hζ hF he he12 he01)
     (fun _ hK => eq_of_glaPComponent_centralizer_proj_diag3 hp hF he he12 he01 hK)
 

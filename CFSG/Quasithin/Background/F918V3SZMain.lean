@@ -32,9 +32,9 @@ theorem d392Suzuki_of_d38 (h38 : D38Top) : D392Suzuki := by
   have hTY : T ≤ Subgroup.normalizer (Y : Set (MulAut W)) := le_normalizer_conjClosure K T
   have hKY : K ≤ Y := le_conjClosure K T
   have hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I := fun y hy w hw => hI.1.2.1 ⟨y, hy⟩ w hw
-  have hYs : Y ≤ stabSub U := H13.le_stabSub_orbSup hTY hIY
+  have hYs : Y ≤ stabSub U := D36.le_stabSub_orbSup_Mp hTY hIY
   have hTs : T ≤ stabSub U :=
-    le_stabSub_of_forall_mem fun t ht w hw => mem_orbSup_of_mem_map ht hw
+    RonanD34.leStab_of_inv fun t ht w hw => mem_orbSup_of_mem_map ht hw
   have hKs : K ≤ stabSub U := hKY.trans hYs
   have hAk : ∀ a ∈ A, ∀ w : W, a w * w⁻¹ ∈ U := by
     intro a ha w

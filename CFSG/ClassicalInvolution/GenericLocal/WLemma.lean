@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearSemilin
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedSpan
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -176,28 +177,19 @@ private theorem centerQuotientHom_slSemilinear {F : Type*} [Field F] (A : GL (Fi
   rw [map_mul, centerQuotientHom_slConjugation, centerQuotientHom_slFieldAut]
   rfl
 
-private theorem sl_eq_of_coe_eq {F : Type*} [Field F] {v w : SL(2, F)}
-    (h : (v : Matrix (Fin 2) (Fin 2) F) = (w : Matrix (Fin 2) (Fin 2) F)) : v = w :=
-  Matrix.SpecialLinearGroup.ext _ _ fun i j => congrFun (congrFun h i) j
-
-private theorem coe_mul_neg_one {F : Type*} [Field F] (w : SL(2, F)) :
-    ((w * (-1) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -(w : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one, mul_neg, mul_one]
-
 private theorem exists_w_of_conj_fieldAut {F : Type*} [Field F] (H : GL (Fin 2) F)
     (σ : F ≃+* F) (δ : F) (hδ0 : δ ≠ 0) (hδ : σ δ = -δ) :
     ∃ w : SL(2, F),
       (slConjugation 2 F H * slFieldAut (Fin 2) F σ * (slConjugation 2 F H)⁻¹) w = w * (-1) := by
   let w₀ : SL(2, F) := ⟨!![δ, 0; 0, δ⁻¹], by simp [Matrix.det_fin_two_of, hδ0]⟩
   have hw₀ : slFieldAut (Fin 2) F σ w₀ = w₀ * (-1) := by
-    apply sl_eq_of_coe_eq
+    apply sl_eq
     rw [coe_mul_neg_one]
     ext i j
     change σ ((w₀ : Matrix (Fin 2) (Fin 2) F) i j) = _
     fin_cases i <;> fin_cases j <;> simp [w₀, hδ, map_inv₀]
   have hneg : slConjugation 2 F H (-1) = -1 := by
-    apply sl_eq_of_coe_eq
+    apply sl_eq
     rw [slConjugation_matrix, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
       mul_neg, mul_one, neg_mul, Units.mul_inv]
   refine ⟨slConjugation 2 F H w₀, ?_⟩
@@ -250,7 +242,7 @@ private theorem w_lemma_field_eq_one {F : Type*} [Field F] [Finite F]
       ((w * (-1) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) := by
     rw [slConjugation_matrix, coe_mul_neg_one, hw, neg_mul, Matrix.mul_assoc, Units.mul_inv,
       Matrix.mul_one]
-  exact sl_eq_of_coe_eq key
+  exact sl_eq key
 
 theorem w_lemma {F : Type*} [Field F] [Finite F] (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (α : MulAut SL(2, F)) (hα : α * α = 1) (hne : α ≠ 1) :

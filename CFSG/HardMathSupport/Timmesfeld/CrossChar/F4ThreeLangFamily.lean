@@ -14,13 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
 open scoped MatrixGroups
 
 
-theorem f4Three_map_HSL {K₀ L : Type} [Field K₀] [Field L] (ι : K₀ →+* L) (t : K₀ˣ) :
-    Matrix.SpecialLinearGroup.map ι (HSL t) = HSL (Units.map ι.toMonoidHom t) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
 theorem f4Three_map_map_fixed {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
     (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ Nat.card K) (A : SL2 K) :
     Matrix.SpecialLinearGroup.map σ.toRingHom
@@ -114,7 +107,7 @@ theorem f4Three_exists_family (hq3 : ¬ 3 ∣ Nat.card K)
       refine ⟨Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom ζ, ?_, ?_⟩
       · rw [orderOf_injective _ (Units.map_injective (algebraMap K _).injective) ζ, hζ]
       · refine ⟨_, ⟨HSL ζ, rfl⟩, ?_⟩
-        rw [conjSL_one, f4Three_map_HSL]
+        rw [conjSL_one, LieType.Chevalley.map_HSL]
   ·
     obtain ⟨u, hu, hρu⟩ := f4Three_twist_neg_two S hρ hE (by rw [hq]; exact h2) i
     obtain ⟨σ, z, hσ, hnorm, hz⟩ := f4Three_exists_untwist_neg S f4Neg_smul hE i hu hρu
@@ -233,10 +226,10 @@ theorem f4Three_mem_bigComponentSet {K : Type} [Field K] [Finite K] [Algebra K L
     induction n with
     | zero =>
       rw [pow_zero, pow_zero]
-      exact (HSL_one_eq).symm
-    | succ n ih => rw [pow_succ, ih, HSL_mul_HSL, pow_succ]
+      exact (LieType.Chevalley.HSL_one).symm
+    | succ n ih => rw [pow_succ, ih, RankThree.PartOne.HSL_mul_HSL', pow_succ]
   have hx3 : x ^ 3 = 1 := by
-    rw [hxdef, conj_pow, ← map_pow, hHSL, hζ3, HSL_one_eq, map_one, mul_one, mul_inv_cancel]
+    rw [hxdef, conj_pow, ← map_pow, hHSL, hζ3, LieType.Chevalley.HSL_one, map_one, mul_one, mul_inv_cancel]
   have hx1 : x ≠ 1 := by
     intro h1
     have h2 : rootSL2 Tag.F4 L γ (HSL ζ) = 1 := by

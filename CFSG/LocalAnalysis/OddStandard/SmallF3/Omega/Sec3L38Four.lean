@@ -6,6 +6,7 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeDerived
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesWeir
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,14 +19,6 @@ open CFSG.Blueprint
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private theorem odd_card_zmod3 : Odd (Nat.card (ZMod 3)) := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-  norm_num
-
-private theorem card_zmod3_eq_three_pow_one : Nat.card (ZMod 3) = 3 ^ 1 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-  norm_num
 
 theorem no_totally_singular_plane_of_four_minus (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 4) (hs : quadSign Q = -1) :
@@ -43,7 +36,7 @@ theorem isQuasisimple_omegaGroup_four_minus (hQ : Q.Nondegenerate)
   have hQ' : Q.polarBilin.Nondegenerate := QuadraticMap.nondegenerate_polar_iff.mpr hQ
   obtain ⟨-, -, -, -, -, -, -, -, hq, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.orthogonal_nonsplit_four_derived
-      (K := ZMod 3) (W := V) odd_card_zmod3 Q hQ' hdim
+      (K := ZMod 3) (W := V) odd_natCard_zmod_three Q hQ' hdim
       (no_totally_singular_plane_of_four_minus hQ hdim hs)
   rw [omegaGroup_eq_commutator hQ (by omega)]
   exact hq

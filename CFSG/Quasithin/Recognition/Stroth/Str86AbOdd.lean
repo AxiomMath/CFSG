@@ -10,6 +10,8 @@ import CFSG.Quasithin.Recognition.F112Crit.Lemma65
 import CFSG.Quasithin.Background.GoldschmidtAmalgamL3UCent
 public import CFSG.Quasithin.Recognition.Stroth.F112Tree
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Core
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -80,7 +82,7 @@ theorem str86_conj_s_inf_centralizer_le_q1
     exact F7.isPGroup_conjSub hF.1.h1.pgroup
   have hgSP : MulAut.conj g • S ≤ P1 L1 L2 S := by
     intro x hx
-    have hx' : g⁻¹ * x * g ∈ S := mem_conj_smul_iff'.mp hx
+    have hx' : g⁻¹ * x * g ∈ S := H13.AS91.mem_conj_smul.mp hx
     have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
     rw [e]
     exact (P1 L1 L2 S).mul_mem ((P1 L1 L2 S).mul_mem hg (hBP (hSB' hx')))
@@ -99,7 +101,7 @@ theorem str86_conj_s_inf_centralizer_le_q1
   have hKn : L1 ⊔ Q1 L1 L2 S ≤ Subgroup.normalizer
       ((((L1 ⊔ Q1 L1 L2 S) ⊓ Subgroup.centralizer (conjClosure (Z2 L1 L2 S) L1 : Set G)) ⊔
         Q1 L1 L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hHNC hHQ1
+    A1a.le_normalizer_sup hHNC hHQ1
   have hpH : pCoreOf 2 (L1 ⊔ Q1 L1 L2 S) = Q1 L1 L2 S := pCoreOf_sup_pCoreOf hF.1
   have hQK : pCoreOf 2 (L1 ⊔ Q1 L1 L2 S) ≤
       ((L1 ⊔ Q1 L1 L2 S) ⊓ Subgroup.centralizer (conjClosure (Z2 L1 L2 S) L1 : Set G)) ⊔
@@ -137,7 +139,7 @@ theorem str86_conj_s_inf_centralizer_le_q1
     have hlN : l ∈ Subgroup.normalizer (Z2 L1 L2 S : Set G) := hcq ▸ mul_mem hcN hqN
     apply str86_conj_z2_ne hI ((le_sup_left : L1 ≤ P1 L1 L2 S) hlL) hlB
     rw [← str86_conjSub_eq_smul]
-    exact F1.conjSub_eq_of_mem_normalizer hlN
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hlN
   · intro x hx
     obtain ⟨hxS, hxC⟩ := Subgroup.mem_inf.mp hx
     have hxK : x ∈ ((L1 ⊔ Q1 L1 L2 S) ⊓
@@ -314,7 +316,7 @@ theorem str86_critPath_odd_O5 {L1 L2 S : Subgroup G} {k m : ℕ}
     have h1 : (pCoreOf 2 (stab μ)).relIndex
         (Vv (Z2 L1 L2 S) (lam 1) ⊓ pCoreOf 2 (stab (lam (str86CritB L1 L2 S)))) ≤ 2 ^ m := by
       rw [← hrμ]
-      exact Subgroup.relIndex_le_of_le_right hAμ (D15Proof.relIndex_ne_zero _ _)
+      exact Subgroup.relIndex_le_of_le_right hAμ (relIndex_ne_zero_of_finite' _ _)
     have hCt : (Vv (Z2 L1 L2 S) (lam 1) ⊓ pCoreOf 2 (stab (lam (str86CritB L1 L2 S)))) ⊓
         pCoreOf 2 (stab μ) ≤
           Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
@@ -334,7 +336,7 @@ theorem str86_critPath_odd_O5 {L1 L2 S : Subgroup G} {k m : ℕ}
           (Vv (Z2 L1 L2 S) (lam 1)) ≤
         ((Vv (Z2 L1 L2 S) (lam 1) ⊓ pCoreOf 2 (stab (lam (str86CritB L1 L2 S)))) ⊓
           pCoreOf 2 (stab μ)).relIndex (Vv (Z2 L1 L2 S) (lam 1)) :=
-          Subgroup.relIndex_le_of_le_left hCt (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_left hCt (relIndex_ne_zero_of_finite' _ _)
       _ = (pCoreOf 2 (stab μ)).relIndex
             (Vv (Z2 L1 L2 S) (lam 1) ⊓ pCoreOf 2 (stab (lam (str86CritB L1 L2 S)))) *
           (Vv (Z2 L1 L2 S) (lam 1) ⊓ pCoreOf 2 (stab (lam (str86CritB L1 L2 S)))).relIndex

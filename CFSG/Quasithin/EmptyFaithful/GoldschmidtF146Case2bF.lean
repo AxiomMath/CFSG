@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bD
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bE
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -138,9 +139,9 @@ theorem not_perfectCore_le_inf [Finite Y] [Finite F] (hP : ParabData m L U F P) 
     ¬ perfectCore (P 1) ≤ P 0 ⊓ P 1 := by
   intro hle
   obtain ⟨g, hg, -⟩ := hP.levi 1
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hP.card
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hP.card
   obtain ⟨a, b, hab⟩ := CFSG.QuasithinUnique.Vol2Native.A312L.sl2_nonabelian
-    (exists_four hm hP.card)
+    (H13.NQCat.exists_finset_card_four_of_card hm hP.card)
   have h1 : Nontrivial SL(2, F) := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h

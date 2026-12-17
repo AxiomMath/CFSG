@@ -14,15 +14,6 @@ section Util
 
 variable {Y : Type} [Group Y]
 
-theorem eq_one_of_mul_self_of_odd {x : Y} (h : x * x = 1) (ho : Odd (orderOf x)) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  have h2 : Nat.Coprime (orderOf x) 2 := Nat.coprime_two_right.2 ho
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd h2 h1)
-
-theorem odd_orderOf_mul_of_commute {x y : Y} (h : Commute x y) (hx : Odd (orderOf x))
-    (hy : Odd (orderOf y)) : Odd (orderOf (x * y)) :=
-  (hx.mul hy).of_dvd_nat ((h.orderOf_mul_dvd_lcm).trans (Nat.lcm_dvd_mul _ _))
-
 theorem exists_abelian_normalized [Finite Y] {Bb : Subgroup Y} (hodd : Odd (Nat.card ↥Bb))
     (hne : Bb ≠ ⊥) (M : Subgroup Y) (hn : ∀ m ∈ M, ∀ b ∈ Bb, m * b * m⁻¹ ∈ Bb) :
     ∃ W : Subgroup Y, W ≤ Bb ∧ W ≠ ⊥ ∧ (∀ x ∈ W, ∀ y ∈ W, x * y = y * x) ∧

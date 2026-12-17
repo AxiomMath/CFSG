@@ -6,6 +6,7 @@ import CFSG.SignalizerFunctorTheorem.Inheritance.Sections
 import Mathlib.GroupTheory.NoncommCoprod
 import Mathlib.Tactic.Basify
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,14 +22,6 @@ theorem isSec_self : IsSec G G :=
 
 theorem isSec_trans (h : IsSec S G') (h' : IsSec G' G) : IsSec S G :=
   IsSectionOf.trans (X := S) (Y := G') (Z := G) h h'
-
-theorem isSec_of_mulEquiv_left (e : S ≃* S') (h : IsSec S G) : IsSec S' G :=
-  IsSectionOf.trans (X := S') (Y := S) (Z := G) (IsSectionOf.of_mulEquiv e) h
-
-theorem not_isSolvable_of_isSimpleGroup [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) :
-    ¬ Group.IsSolvable S := fun h => by
-  obtain ⟨a, b, hab⟩ := hS
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr h a b)
 
 theorem exists_orderOf_eq_of_isSec [Finite G] (h : IsSec S G) (s : S) :
     ∃ g : G, orderOf g = orderOf s := by
@@ -65,7 +58,7 @@ theorem isSec_quotient_center_of_sup {X : Type*} [Group X] [Finite X] [IsSimpleG
       rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype, hsup]
     rwa [MonoidHom.range_eq_top] at hrange
   have hprod : IsSec S (↥K₁ × ↥K₂) := IsSec.of_surjective hμ h
-  have hnsol : ¬ Group.IsSolvable S := not_isSolvable_of_isSimpleGroup hS
+  have hnsol : ¬ Group.IsSolvable S := q_not_solvable_of_simple hS
   have hcenter : ∀ K : Subgroup X, Group.IsSolvable ↥(Subgroup.center ↥K) := fun K =>
     _root_.Group.isSolvable_of_comm fun a b =>
       Subtype.ext (Subgroup.mem_center_iff.mp a.2 b.1).symm

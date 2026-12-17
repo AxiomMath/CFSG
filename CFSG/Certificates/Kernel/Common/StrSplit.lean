@@ -4,7 +4,9 @@ public import Batteries.Data.String.Lemmas
 import all Init.Data.String.Legacy
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Numeric
 public import Std.Data.DTreeMap.Internal.Operations
+import CFSG.Init.Data.Char.Basic
 
 public section
 
@@ -87,10 +89,6 @@ theorem foldl_congr {α β : Type} (f g : β → α → β) :
     rw [List.foldl_cons, List.foldl_cons, h a (by simp)]
     exact foldl_congr f g l _ fun x hx => h x (by simp [hx])
 
-theorem ne_underscore {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
-
 theorem toNat!_ofList {ds : List Char} (hne : ds ≠ []) (hd : ∀ c ∈ ds, c.isDigit = true) :
     (ofList ds).toNat! = decVal ds := by
   simp only [String.toNat!, Slice.toNat!, Slice.isNat]
@@ -108,3 +106,31 @@ theorem toNat!_ofList {ds : List Char} (hne : ds ≠ []) (hd : ∀ c ∈ ds, c.i
 end CFSG.KC.Str
 
 end
+
+namespace CFSG.KC.EvenSporSuz
+open String
+open CFSG.KC.Str
+
+public theorem slice_toNat {u : Slice} {ds : List Char} (hu : u.copy.toList = ds) (hne : ds ≠ [])
+    (hd : ∀ c ∈ ds, c.isDigit = true) : u.toNat? = some (decVal ds) := by
+  simp only [Slice.toNat?, Slice.isNat]
+  simp only [Slice.forIn_eq_forIn_toList, Slice.foldl_eq_foldl_toList, hu]
+  rw [forIn_yield (y := ((none : Option Bool), true)) ds]
+  · simp only [hne, ↓reduceIte]
+    split
+    · exact congrArg some (foldl_congr _ _ ds 0 fun x hx n => by simp [ne_underscore (hd x hx)])
+    · rename_i h
+      exact absurd rfl h
+  · intro c hc x
+    simp [ne_underscore (hd c hc), hd c hc]
+    rfl
+
+end CFSG.KC.EvenSporSuz
+
+namespace CertificateChecks.KernelCo1B.S0131301
+
+public theorem _root_.CFSG.KC.Th.Spec.plDecVal_snoc (ds : List Char) (c : Char) :
+    CFSG.KC.Str.decVal (ds ++ [c]) = CFSG.KC.Str.decVal ds * 10 + (c.toNat - 48) := by
+  simp [CFSG.KC.Str.decVal, List.foldl_append]
+
+end CertificateChecks.KernelCo1B.S0131301

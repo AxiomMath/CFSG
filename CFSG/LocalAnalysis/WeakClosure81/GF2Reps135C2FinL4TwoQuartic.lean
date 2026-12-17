@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoInner
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoPacked
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -31,7 +33,7 @@ theorem finrank_range_qpoly_eq_of_twist {V : Type*} [AddCommGroup V] [Module (ZM
       (d : V →ₗ[ZMod 2] V) ∘ₗ (ρ g : V →ₗ[ZMod 2] V) ∘ₗ (d.symm : V →ₗ[ZMod 2] V) := by
     apply LinearMap.ext
     intro v
-    simp only [LinearEquiv.coe_coe, LinearMap.comp_apply]
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.comp_apply]
     rw [hd, LinearEquiv.apply_symm_apply]
   have h2 : ((ρ (b * g' * b⁻¹) : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) =
       (ρ b : V →ₗ[ZMod 2] V) ∘ₗ (ρ g' : V →ₗ[ZMod 2] V) ∘ₗ ((ρ b).symm : V →ₗ[ZMod 2] V) := by
@@ -72,7 +74,7 @@ theorem finrank_range_qpoly_eq_of_intertwine {V : Type*} [AddCommGroup V] [Modul
 
 theorem getElem!_colAdd (d : ℕ) (X Y : Array ℕ) (k : Fin d) :
     (colAdd d X Y)[k.val]! = X[k.val]! ^^^ Y[k.val]! := by
-  rw [getElem!_eq_getElem?_getD, colAdd]
+  rw [KS.SporSch.J4B.get!_eq, colAdd]
   simp only [Array.getElem?_ofFn, k.isLt, ↓reduceDIte, Option.getD_some]
 
 theorem refMat_colAdd (d : ℕ) (X Y : Array ℕ) :

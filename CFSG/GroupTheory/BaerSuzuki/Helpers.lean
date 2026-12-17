@@ -83,17 +83,11 @@ theorem pCore_isPGroup {G : Type*} [Group G] (p : ℕ) :
   · intro N hN
     exact hN.1
 
-theorem le_pCore_of_normal_isPGroup
-    {G : Type*} [Group G] {p : ℕ} {H : Subgroup G}
-    (hHn : H.Normal) (hHp : IsPGroup p H) :
-    H ≤ CFSG.pCore p G := by
-  exact le_sSup ⟨hHn, hHp⟩
-
 theorem pCore_characteristic {G : Type*} [Group G] (p : ℕ) :
     (CFSG.pCore p G).Characteristic := by
   rw [Subgroup.characteristic_iff_map_le]
   intro φ
-  apply le_pCore_of_normal_isPGroup
+  apply Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
   · exact (pCore_normal (G := G) p).map φ.toMonoidHom φ.surjective
   · exact (pCore_isPGroup (G := G) p).map φ.toMonoidHom
 
@@ -112,7 +106,7 @@ theorem mem_pCore_of_mem_pCore_normal
     infer_instance
   have hKp : IsPGroup p K := by
     exact (pCore_isPGroup (G := N) p).map N.subtype
-  apply le_pCore_of_normal_isPGroup hKn hKp
+  apply Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hKn hKp
   exact ⟨⟨x, hxN⟩, hx, rfl⟩
 
 theorem pairwise_conjugates_subgroup
@@ -168,7 +162,7 @@ theorem exists_conjugate_enlargement
   by_cases hSnP : (S.subgroupOf P).Normal
   · have hPle : P ≤ Subgroup.normalizer (S : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hSP).mp hSnP
-    obtain ⟨a, haK, haS⟩ := IsConcreteLE.not_le_iff_exists.mp hSnK
+    obtain ⟨a, haK, haS⟩ := not_le_iff_exists_mem_notMem.mp hSnK
     refine ⟨a, haK, haS, ?_⟩
     rintro y ⟨s, hs, rfl⟩
     have hconjP : a * s * a⁻¹ ∈ P :=
@@ -186,7 +180,7 @@ theorem exists_conjugate_enlargement
       intro hEq
       exact hBne ((normalizerCondition_iff_only_full_group_self_normalizing.mp
         Group.normalizerCondition_of_isNilpotent) B hEq.symm)
-    obtain ⟨a, haB, haNB⟩ := _root_.IsConcreteLE.exists_of_lt hBlt
+    obtain ⟨a, haB, haNB⟩ := _root_.exists_mem_notMem_of_lt hBlt
     refine ⟨(a : G), hPK a.2, ?_, ?_⟩
     · intro haS
       apply haNB
@@ -383,7 +377,7 @@ theorem mem_pCore_of_pairwise_conjugates_top
     exact hp
   by_cases hSsub : S.IsSubnormal
   · rcases hSsub.lt_normal with hSt | ⟨N, hNn, hSN, hNt⟩
-    · apply le_pCore_of_normal_isPGroup Subgroup.normal_top
+    · apply Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup Subgroup.normal_top
         (by rw [hSt] at hSp; exact hSp)
       exact Subgroup.mem_top x
     · apply mem_pCore_of_mem_pCore_normal hNn (hSN hxS)
@@ -396,7 +390,7 @@ theorem mem_pCore_of_pairwise_conjugates_top
     by_cases hgen : ∃ g : G,
         Subgroup.closure ({x, g * x * g⁻¹} : Set G) = ⊤
     · obtain ⟨g, hg⟩ := hgen
-      apply le_pCore_of_normal_isPGroup Subgroup.normal_top
+      apply Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup Subgroup.normal_top
         (by have hp := h g; rw [hg] at hp; exact hp)
       exact Subgroup.mem_top x
     · have hconjM : ∀ g : G, g * x * g⁻¹ ∈ M := by

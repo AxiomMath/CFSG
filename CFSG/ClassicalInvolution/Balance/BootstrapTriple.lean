@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -168,20 +169,6 @@ theorem not_mem_closure_pair (h : ExactTriple K₁ K₂ K₃ z₁ z₂ z₃) (hi
   · exact h.ne₂₃ h1.symm
   · exact hind h1.symm
 
-theorem two_mul_card_le_of_lt' [Finite G] {A B : Subgroup G} (h : A < B) :
-    2 * Nat.card A ≤ Nat.card B := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le h.le
-  have hA : 0 < Nat.card A := Nat.card_pos
-  have hB : 0 < Nat.card B := Nat.card_pos
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    exact h.ne (Subgroup.eq_of_le_of_card_ge h.le (by omega))
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    omega
-  have hk2 : 2 ≤ k := by omega
-  nlinarith
-
 theorem eight_le_card [Finite G] (h : ExactTriple K₁ K₂ K₃ z₁ z₂ z₃) (hind : z₁ * z₂ ≠ z₃) :
     8 ≤ Nat.card h.group := by
   set A₁ : Subgroup G := Subgroup.closure ({z₁} : Set G) with hA₁
@@ -200,9 +187,9 @@ theorem eight_le_card [Finite G] (h : ExactTriple K₁ K₂ K₃ z₁ z₂ z₃)
     have : z₃ ∈ h.group := Subgroup.subset_closure (by simp)
     rw [← hh] at this
     exact h.not_mem_closure_pair hind this
-  have c1 := two_mul_card_le_of_lt' h1
-  have c2 := two_mul_card_le_of_lt' h2
-  have c3 := two_mul_card_le_of_lt' h3
+  have c1 := two_mul_card_le_of_lt h1
+  have c2 := two_mul_card_le_of_lt h2
+  have c3 := two_mul_card_le_of_lt h3
   have hbot : Nat.card (⊥ : Subgroup G) = 1 := Subgroup.card_bot
   omega
 

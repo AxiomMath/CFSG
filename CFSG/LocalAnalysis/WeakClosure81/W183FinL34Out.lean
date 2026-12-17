@@ -4,7 +4,6 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L34
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.Open.LocalVocabulary
-public import Certificates.Certificate2022
 public import Certificates.Certificate5158
 
 public section
@@ -13,15 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.W183L34
 
 open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.Open
-
-theorem g4_comm_r4 : g₄ * r₄ = r₄ * g₄ :=
-  ((tabRep_g₄.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₄)).1 (by decide +kernel)
-
-theorem g5_comm_r4 : g₅ * r₄ = r₄ * g₅ :=
-  ((tabRep_g₅.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₅)).1 (by decide +kernel)
-
-theorem g6_comm_r4 : g₆ * r₄ = r₄ * g₆ :=
-  ((tabRep_g₆.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₆)).1 (by decide +kernel)
 
 theorem comm_r4_mem_S {c : Equiv.Perm (Fin 42)} (hc : c ∈ R) :
     c * r₄ * c⁻¹ * r₄⁻¹ ∈ S := by
@@ -37,9 +27,9 @@ theorem comm_r4_mem_S {c : Equiv.Perm (Fin 42)} (hc : c ∈ R) :
       simpa [mul_assoc] using this
     · have := S.mul_mem g₃_mem_S (hc1 g₃⁻¹ (S.inv_mem g₃_mem_S) r₄ hr4)
       simpa [mul_assoc] using this
-    · rw [mul_assoc, g4_comm_r4]; simp [mul_assoc]
-    · rw [mul_assoc, g5_comm_r4]; simp [mul_assoc]
-    · rw [mul_assoc, g6_comm_r4]; simp [mul_assoc]
+    · rw [mul_assoc, UniquenessCase.PartOne.Section7.ThreeOC.g₄_mul_r₄]; simp [mul_assoc]
+    · rw [mul_assoc, UniquenessCase.PartOne.Section7.ThreeOC.g₅_mul_r₄]; simp [mul_assoc]
+    · rw [mul_assoc, UniquenessCase.PartOne.Section7.ThreeOC.g₆_mul_r₄]; simp [mul_assoc]
   · simp
   · intro a b ha hb ih1 ih2
     have h1 : a * b * r₄ * (a * b)⁻¹ * r₄⁻¹ =
@@ -72,13 +62,6 @@ private theorem w183finL34_exists_ne_one_ne {G : Type*} [Group G] [Fintype G] [D
     exact hy_notMem (by
       simp only [Finset.mem_insert, Finset.mem_singleton]
       exact Or.inr (Subtype.ext h))
-
-private theorem w183finL34_r4_mul_self : r₄ * r₄ = 1 := by
-  have h := pow_orderOf_eq_one r₄R
-  rw [orderOf_r₄R, pow_two] at h
-  have h' : ((r₄R * r₄R : R) : Equiv.Perm (Fin 42)) = 1 := congrArg Subtype.val h
-  rw [Subgroup.coe_mul] at h'
-  exact h'
 
 private theorem w183finL34_card_centralizer_inf_conj_r4
     {c : Equiv.Perm (Fin 42)} (hc : c ∈ R) :
@@ -218,7 +201,7 @@ theorem le_S_of_ti1
         _ = (x * u) * u := by rw [hux_comm]
         _ = x * (u * u) := by group
         _ = x := by rw [hu_sq, mul_one]
-    have hr42 : r₄ * r₄ = 1 := w183finL34_r4_mul_self
+    have hr42 : r₄ * r₄ = 1 := ComponentClassification.GrSLit.L34Facts.r₄_mul_self
     have hr4inv : r₄⁻¹ = r₄ := inv_eq_of_mul_eq_one_right hr42
     have hx_r4inv : x * r₄⁻¹ ∈ S := by
       rw [hxc]

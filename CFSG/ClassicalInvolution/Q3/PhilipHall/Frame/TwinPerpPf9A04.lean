@@ -125,10 +125,6 @@ namespace S24B
 open CFSG.ClassicalInvolution.Asc77.S24B
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem rep_mul_self {W : Subgroup G} (c : Q3.Q3CL.Thompson.Ctx Ω W) (ρ : Thompson.Rep Ω W) {z₀ : G}
-    (hz : IsUniqueInvolution ρ.K z₀) : ρ.r * ρ.r = z₀ := by
-  exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.Ctx8Frame.rep_mul_self c ρ hz
-
 structure Ctx8F (Ω : Set (Subgroup G)) (K K' W : Subgroup G)
     (S : Sylow 2 G) (R R' : Subgroup G) (z u : G) : Type extends
     Ctx8 Ω K K' W S R R' z u where
@@ -204,7 +200,7 @@ theorem z_ne_j : z ≠ C.D.F.j := by
   exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.Ctx8Frame.z_ne_j C.toFrame
 
 theorem r_mul_self : C.D.F.ρ.r * C.D.F.ρ.r = z :=
-  (rep_mul_self C.D.c C.D.F.ρ C.D.F.hz).trans C.hz
+  (Q3.Q3T8.Asc77.S24B.Ctx8Frame.rep_mul_self C.D.c C.D.F.ρ C.D.F.hz).trans C.hz
 
 theorem r_mem_R : C.D.F.ρ.r ∈ R := (congrArg (fun X => C.D.F.ρ.r ∈ X) C.hR).mp C.D.F.ρ.hr
 

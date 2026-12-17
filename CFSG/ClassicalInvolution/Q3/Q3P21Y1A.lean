@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3P21Y1M
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutConj
 public import CFSG.ClassicalInvolution.Q3.Q3URTransfer
 public import CFSG.ClassicalInvolution.ModelFacts.TG3SmallSU
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -108,12 +109,6 @@ theorem det_conjTr_two (σ : K ≃+* K) (M : Matrix (Fin 2) (Fin 2) K) :
   rw [Matrix.det_transpose]
   exact (RingHom.map_det (σ : K →+* K) M).symm
 
-omit [Finite K] in
-theorem conjTr_conjTr_of_invol {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c)
-    {n : ℕ} (M : Matrix (Fin n) (Fin n) K) : conjTr σ (conjTr σ M) = M := by
-  ext i j
-  simp [conjTr, hσ]
-
 @[expose] noncomputable def adHom
     (hσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c)
     (y : Matrix (Fin 2) (Fin 2) K) (hy : conjTr (unitaryInvolution K p f) y * y = 1) :
@@ -129,7 +124,7 @@ theorem conjTr_conjTr_of_invol {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c)
   have hiso : ∀ b : Su K p f 2,
       conjTr σ (y * suMat b * conjTr σ y) * (y * suMat b * conjTr σ y) = 1 := fun b => by
     have hb : conjTr σ (suMat b) * suMat b = 1 := b.2.2
-    rw [conjTr_mul, conjTr_mul, conjTr_conjTr_of_invol hσ]
+    rw [conjTr_mul, conjTr_mul, RankThree.PartTwo.Sec4.conjTr_conjTr_of_invol hσ]
     calc y * (conjTr σ (suMat b) * conjTr σ y) * (y * suMat b * conjTr σ y)
         = y * conjTr σ (suMat b) * (conjTr σ y * y) * suMat b * conjTr σ y := by
           simp only [Matrix.mul_assoc]
@@ -202,7 +197,7 @@ theorem adSU2_y0_outer (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hqq : p 
       !![1, 0; 0, ι] = 1) :
     ¬ ∃ h : Su K p f 2, ∀ x, adSU2 hσ (!![1, 0; 0, ι]) hy0 x = h * x * h⁻¹ := by
   rintro ⟨h, hh⟩
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   set y0 : Matrix (Fin 2) (Fin 2) K := !![1, 0; 0, ι] with hy0def
   have hC : ∀ x : Su K p f 2, (suMat h⁻¹ * y0) * suMat x = suMat x * (suMat h⁻¹ * y0) := by
     intro x
@@ -303,7 +298,7 @@ theorem block_y (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hqq : p ^ f = 3
   have hcard3 : Nat.card (GaloisField 3 1) = 3 := by
     rw [GaloisField.card 3 1 one_ne_zero]
     norm_num
-  obtain ⟨ε⟩ := Q3W.nonempty_ringEquiv_zmod_three (K := GaloisField 3 1) hcard3
+  obtain ⟨ε⟩ := nonempty_ringEquiv_zmod_three (K := GaloisField 3 1) hcard3
   have hθ₁inj : Function.Injective θ₁h :=
     (Finite.injective_iff_surjective_of_equiv
       ((Q3W.slEquiv ε 2).trans E.symm).toEquiv).mpr hθ₁surj
@@ -415,7 +410,7 @@ theorem y1a : Y1aStmt := by
   have hqq : (3 : ℕ) ^ 1 = 3 := by norm_num
   have hq3 : (3 : ℕ) ^ 1 % 4 = 3 := by norm_num
   have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 :=
-    CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+    RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨ι, hι, hσι⟩ := exists_sqrt_neg_one_three hK hq3
   set σ := unitaryInvolution (GaloisField 3 (2 * 1)) 3 1 with hσdef
   obtain ⟨y₁, hu₁, hd₁, ⟨z₁, hz₁, hz₁4⟩, hact₁⟩ := block_y hK hp2 hqq hq3 hι hσι ψ τ hτ

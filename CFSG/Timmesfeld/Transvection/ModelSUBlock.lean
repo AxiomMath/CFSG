@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SUOddFieldThreeLevi
 import CFSG.Timmesfeld.Transvection.AssembleModelSU
 public import CFSG.Timmesfeld.Transvection.ModelRankSU
 public import CFSG.Timmesfeld.Transvection.ModelSUTransitive
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -16,11 +17,6 @@ open Matrix CFSG.LieType.Universal CFSG.LieType.Universal.Unitary CFSG.Timmesfel
 
 variable {F : Type} [Field F] {σ : F ≃+* F} {m : ℕ}
 
-private theorem midExt_eq_zero_of_not_mem_range {z : Fin m → F} {i : Fin (m + 2)}
-    (hi : i ∉ Set.range (mid (m := m))) : midExt z i = 0 := by
-  rw [midExt, dite_eq_right]
-  exact fun h => hi (mem_range_mid.2 h)
-
 theorem uForm_midExt (z w : Fin m → F) :
     uForm σ (midExt z : Fin (m + 2) → F) (midExt w) = uForm σ z w := by
   rw [uForm_eq, uForm_eq]
@@ -28,7 +24,7 @@ theorem uForm_midExt (z w : Fin m → F) :
     (fun i => σ (midExt z i) * midExt w (Fin.rev i)) ?_ ?_).symm
   · intro i hi
     show σ (midExt z i) * midExt w (Fin.rev i) = 0
-    rw [midExt_eq_zero_of_not_mem_range hi, map_zero, zero_mul]
+    rw [StandardType.KGPSU.midExt_eq_zero_of_not_mem hi, map_zero, zero_mul]
   · intro j
     show σ (z j) * w (Fin.rev j) = σ (midExt z (mid j)) * midExt w (Fin.rev (mid j))
     rw [midExt_mid, rev_mid, midExt_mid]
@@ -61,8 +57,8 @@ theorem iotaMat_uTrans (z : Fin m → F) (c : F) :
       smul_eq_mul]
     have h0 : midExt z x * σ (midExt z (Fin.rev y)) = 0 := by
       rcases hxy with hx | hy
-      · rw [midExt_eq_zero_of_not_mem_range hx, zero_mul]
-      · rw [midExt_eq_zero_of_not_mem_range
+      · rw [StandardType.KGPSU.midExt_eq_zero_of_not_mem hx, zero_mul]
+      · rw [StandardType.KGPSU.midExt_eq_zero_of_not_mem
           (fun h => hy ((rev_mem_range_mid_iff (m := m)).1 h)), map_zero, mul_zero]
     rw [h0, mul_zero, add_zero]
   · rw [submatrix_iotaMat]
@@ -108,7 +104,7 @@ theorem exists_suMat_mulVec_eq_pair [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   obtain ⟨g, l, hl, hg, -⟩ := exists_suMat_mulVec_eq_smul_of_perp hσ htr one_ne_zero h1
     (j := 0) (w := Pi.single (0 : Fin (m + 2)) 1) (w' := a)
     (fun i hi => absurd hi (Nat.not_lt_zero _))
-    (fun i hi => absurd hi (Nat.not_lt_zero _)) (single_one_ne_zero _) ha0
+    (fun i hi => absurd hi (Nat.not_lt_zero _)) (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _) ha0
     (uForm_single_self (zero_ne_last (m := m))) haa
   set z : Fin (m + 2) → F := (σ l)⁻¹ • d with hz
   have hzz : uForm σ z z = 0 := by
@@ -136,7 +132,7 @@ theorem exists_eq_conjSub_rootGroup [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
     ∃ y : SU σ m, T = conjSub (Unitary.rootGroup σ hσ m (unitaryLongRoot m hm)) y := by
   have h1 : (1 : F) + σ 1 = 0 := by rw [map_one, CharTwo.add_self_eq_zero]
   let e : Fin m → F := Pi.single (lowIdx (⟨m / 2 - 1, by omega⟩ : Fin (m / 2))) 1
-  have he : e ≠ 0 := single_one_ne_zero _
+  have he : e ≠ 0 := LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _
   have hie : uForm σ e e = 0 := uForm_single_self (lowIdx_ne_rev _ _)
   have hR : IsUTransGroup σ e (Unitary.rootGroup σ hσ m (unitaryLongRoot m hm)) :=
     isUTransGroup_rootGroup_unitaryLongRoot hσ hm

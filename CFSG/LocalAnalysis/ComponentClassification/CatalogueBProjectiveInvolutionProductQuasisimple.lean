@@ -23,7 +23,7 @@ theorem pComponent_quasisimple_product (p : ℕ) [Fact p.Prime]
     have hquasi := CatalogueBProjectiveInvolution.pComponent_quasisimple_of_equiv p e hX
       (L.subgroupOf N) hrestricted
     exact CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hLN).symm
+      (Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm
         (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
   · let N := (⊥ : Subgroup X).prod (⊤ : Subgroup Y)
     let : N.Normal := Subgroup.prod_normal _ _
@@ -33,7 +33,7 @@ theorem pComponent_quasisimple_product (p : ℕ) [Fact p.Prime]
     have hquasi := CatalogueBProjectiveInvolution.pComponent_quasisimple_of_equiv p e hY
       (L.subgroupOf N) hrestricted
     exact CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hLN).symm
+      (Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm
         (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 theorem generalLinear_product_pComponent_quasisimple

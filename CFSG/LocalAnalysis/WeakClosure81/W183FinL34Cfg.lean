@@ -114,10 +114,6 @@ theorem cfgData_of_map {G₀ G : Type*} [Group G₀] [Group G] (ι : G₀ →* G
       have hthis := hcommG (ι a) hia (ι x) hix
       simpa using hthis
 
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H) {A : Subgroup G}
-    (h : IsElemAbelian 2 A) : IsElemAbelian 2 (A.map f) := by
-  exact IsElemAbelian.map h f
-
 theorem tiS_map {G₀ G : Type*} [Group G₀] [Group G] (ι : G₀ →* G) (hι : Function.Injective ι)
     {A₀ : Subgroup G₀} (h : IsTISub G₀ A₀) :
     ∀ t ∈ A₀.map ι, t ≠ 1 → ∀ g ∈ ι.range, g * t = t * g →

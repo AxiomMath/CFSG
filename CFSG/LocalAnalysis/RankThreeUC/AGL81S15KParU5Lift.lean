@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenCore
 import CFSG.RankThree.PartOne.S11d.OutCentral
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -151,7 +152,7 @@ theorem exists_node_lift {L S₀ : Subgroup W} (hS : IsSylowTwoOf S₀ L)
           QuotientGroup.mk' (Subgroup.center ↥L) a = π' x ∧ (a : W) ∈ pElementSubgroup 2 P := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS h
+  obtain ⟨π', hπ', hT⟩ := AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS h
   obtain ⟨Pk, hBP, hLP, hmin⟩ := node_parabolic hS hπ' hT i
   refine ⟨π', hπ', _, hmin, ?_⟩
   set Z := Subgroup.center ↥L with hZ

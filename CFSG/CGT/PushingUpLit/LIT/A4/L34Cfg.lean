@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Blk
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,32 +14,6 @@ open scoped commutatorElement
 section Join
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-        mul_mem' := by
-          rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-          refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-          calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-            _ = h₁ * (h₂ * k₁) * k₂ := by rw [← hc h₂ hh₂ k₁ hk₁]
-            _ = h₁ * h₂ * (k₁ * k₂) := by group
-        one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-        inv_mem' := by
-          rintro _ ⟨h, hh, k, hk, rfl⟩
-          refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-          have := hc h hh k hk
-          calc (h * k)⁻¹ = k⁻¹ * h⁻¹ := by group
-            _ = h⁻¹ * k⁻¹ := by
-              rw [← Commute.inv_inv_iff.2 (show Commute h k from this)] }
-    have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-      (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-    exact hle hx
-  · rintro ⟨h, hh, k, hk, rfl⟩
-    exact mul_mem (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hk)
 
 end Join
 
@@ -148,7 +123,7 @@ theorem swap_cfg : t.swap.Cfg where
   cent z hz1 hz2 hz := h.cent z hz1 hz2 hz.symm
 
 theorem mem_A_iff {x : G} : x ∈ t.A ↔ ∃ y ∈ t.V₁, ∃ z ∈ t.V₂, x = y * z :=
-  mem_sup_of_commute (fun _ hy _ hz => h.comm_V hy hz)
+  mem_sup_iff_mul_of_commute (fun _ hy _ hz => h.comm_V hy hz)
 
 theorem A_sq {x : G} (hx : x ∈ t.A) : x * x = 1 := by
   obtain ⟨y, hy, z, hz, rfl⟩ := h.mem_A_iff.1 hx

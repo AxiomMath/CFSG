@@ -5,6 +5,8 @@ public import CFSG.Assembly.ComponentFreeOddCores
 public import CFSG.Assembly.OddCoreElimination.Coverage
 public import CFSG.Assembly.OddCoreElimination.Preparation
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -58,7 +60,7 @@ theorem exists_weakCore_of_balanced [IsSimpleGroup G]
         Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer (W : Set G)) := by
   classical
   have hperf : commutator G = ⊤ :=
-    Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hnonab
+    commutator_eq_top_of_nonabelian hnonab
   have hO := Assembly.Dichotomy.oddCore_eq_bot_of_isSimpleGroup hnonab
   have hrank' : 3 ≤ Assembly.twoRank G := hrank
   obtain ⟨E, hE, hE8, hzE⟩ :=
@@ -70,7 +72,7 @@ theorem exists_weakCore_of_balanced [IsSimpleGroup G]
       unfold Assembly.Dichotomy.involutionOddCore
       rw [h, Subgroup.map_bot]))
   have hS3 : 3 ≤ Assembly.pRank 2 (S : Subgroup G) :=
-    (Assembly.Dichotomy.pRank_sylow_eq_twoRank S).symm ▸ hrank
+    (ProperTwoGeneratedCore.sylow_two_rank_eq S).symm ▸ hrank
   obtain ⟨U, hUS, hSU, hU, hU4⟩ :=
     Assembly.Dichotomy.exists_normal_four_of_three_le_pRank S.isPGroup hS3
   have hcompl : ∀ D : Subgroup G, Assembly.IsElemAbelian 2 D → Nat.card D = 8 →
@@ -79,8 +81,8 @@ theorem exists_weakCore_of_balanced [IsSimpleGroup G]
     refine (Assembly.Dichotomy.balanced_oddCoreSpan_completed D hD hD8.ge ?_).1
     intro a ha ha1 b hb hb1
     have hab : a * b = b * a := congrArg Subtype.val (hD.1.is_comm.comm (⟨a, ha⟩ : D) ⟨b, hb⟩)
-    exact hbal a b (Assembly.Dichotomy.orderOf_eq_two_of_isElemAbelian hD ha ha1)
-      (Assembly.Dichotomy.orderOf_eq_two_of_isElemAbelian hD hb hb1) hab
+    exact hbal a b (Goldschmidt.G52.orderOf_eq_two_of_mem hD ha ha1)
+      (Goldschmidt.G52.orderOf_eq_two_of_mem hD hb hb1) hab
   obtain ⟨hWodd, hSW, hCW, hEW, hVW, hDW, hW1⟩ :=
     Assembly.Dichotomy.completedSpanPreparation G hrank' S U hUS hSU hU hU4 hcompl
   obtain ⟨hWne, hMneAll⟩ := hW1 ⟨E, hES, hE, hE8, hΩE⟩
@@ -109,7 +111,7 @@ theorem isSporadic_J1_or_isBenderGroup [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     _hWodd, _hSW, hge, hMne, _hCW, _hEW, _hVW, _hDW⟩ :=
     exists_weakCore_of_balanced hnonab hrank.ge hbal ht hne
   have hS3eq : CFSG.Open.pRank 2 (S : Subgroup G) = 3 :=
-    (Assembly.Dichotomy.pRank_sylow_eq_twoRank S).trans hrank
+    (ProperTwoGeneratedCore.sylow_two_rank_eq S).trans hrank
   exact hThm G inferInstance hnonab hK hgen S hS3eq (fun htop => hMne (top_unique (htop ▸ hge)))
 
 end CFSG.GH74.GLS.Prop27

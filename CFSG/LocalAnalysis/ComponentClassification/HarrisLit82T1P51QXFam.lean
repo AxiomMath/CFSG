@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QFAt
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddG2Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofAdjointRoots
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem famF_of_toralReps
     FamF t := by
   refine famF_of_fAt fun X _ _ _ n p f hp hp2 hX hq z hz => ?_
   obtain ⟨K, _, _, hK, ⟨E⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel X p f (GH74.chevalleyExceptionalModel_of_lieModel ht hX))
+    (hmodel X p f (F3FG.lieModel_exceptional ht hX))
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -123,7 +124,7 @@ theorem famF_of_toralReps
       (componentRootSpan K (maskChar (signTupleBits (bitsTuple (K := K) bb))) ψ).subgroupOf
         (toralCentralizer τ K (bitsTuple bb)))
     (fun ψ => isComponent_componentRootSpan_toral hK2 hK5 hc ψ)
-    (fun ψ => Burgoyne.even_card_of_isQuasisimple
+    (fun ψ => GH74.GLS.Prop27.even_card_of_quasisimple
       (isComponent_componentRootSpan_toral hK2 hK5 hc ψ).1)
     (toral_rootFactors_centComm hK2 hK5 hc hW) (toral_rootFactors_centInv hK2 hK5 hc hW hci)
   exact fAt_of_evenCent hcomm hinv
@@ -175,7 +176,7 @@ theorem maskAct_p51qE8Word :
 theorem famF_E8 :
     FamF .E8 :=
   famF_of_toralReps (τ := .E8) (by decide) (Or.inr (Or.inr (Or.inr rfl))) (fun _ _ _ _ h => h.2)
-    e8SignOrbit_check fun K _ hK2 ρ hρ hne => by
+    CertificateChecks.Batch3952.e8SignOrbit_check_0 fun K _ hK2 ρ hρ hne => by
       have hlen : e8SignReps.length = 3 := rfl
       rw [hlen] at hρ
       interval_cases ρ

@@ -3,29 +3,13 @@ module
 public import Mathlib.GroupTheory.OrderOfElement
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Util.Prod
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M24Std.KForm.Reduction
 
 open Subgroup
-
-private theorem mem_zpowers_eq_one_or_eq_self {X : Type*} [Group X] {z : X} (hz : z * z = 1)
-    {c : X} : c ∈ zpowers z ↔ c = 1 ∨ c = z := by
-  constructor
-  · intro hc
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      obtain ⟨m, hm⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-      rw [hm, zpow_mul, h2, one_zpow]
-    · right
-      obtain ⟨m, hm⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-      rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · rintro (h | h)
-    · exact h ▸ one_mem _
-    · exact h ▸ mem_zpowers z
 
 theorem centralizer_equiv_prod_of_eq {X : Type*} [Group X] {z : X} {H : Subgroup X}
     {A : Type*} [Group A] (hz : orderOf z = 2) (e : ↥H ≃* A)
@@ -56,12 +40,12 @@ theorem centralizer_equiv_prod_of_eq {X : Type*} [Group X] {z : X} {H : Subgroup
     intro c hc
     rw [mem_inf] at hc
     obtain ⟨hcz, hcH⟩ := hc
-    rcases (mem_zpowers_eq_one_or_eq_self hzz).mp hcz with h | h
+    rcases (wsup_mem_zpowers_iff hzz).mp hcz with h | h
     · exact h
     · exact absurd (h ▸ hcH) hz_notin
   have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ H, a * b = b * a := by
     intro a ha b hb
-    rcases (mem_zpowers_eq_one_or_eq_self hzz).mp ha with h | h
+    rcases (wsup_mem_zpowers_iff hzz).mp ha with h | h
     · rw [h, one_mul, mul_one]
     · rw [h]
       exact (mem_centralizer_iff.mp hz' b hb).symm

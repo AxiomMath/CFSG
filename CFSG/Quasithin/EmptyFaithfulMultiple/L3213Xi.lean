@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -55,7 +56,7 @@ theorem le_of_le_sup_commutator {N X : Subgroup G} (hn : X ≤ Subgroup.normaliz
       calc X ≤ N ⊔ ⁅X, X⁆ := h
         _ ≤ N ⊔ ⁅N ⊔ D k, N ⊔ D k⁆ := sup_le_sup_left (Subgroup.commutator_mono ih ih) _
         _ ≤ N ⊔ (N ⊔ ⁅D k, D k⁆) :=
-          sup_le_sup_left (commutator_sup_le ((hDX k).trans hn)) _
+          sup_le_sup_left (commutator_sup_le_sup_commutator_of_le_normalizer ((hDX k).trans hn)) _
         _ = N ⊔ D (k + 1) := by rw [hDs, ← sup_assoc, sup_idem]
   obtain ⟨n, hn'⟩ := (Group.isSolvable_def X).mp hsolv
   have h1 := key n
@@ -102,11 +103,11 @@ theorem xi_commutator_mem_of_mem_frattini (hX : IsXi T X) {a b : G} (ha : a ∈ 
     Q.mul_mem (hconj a ha c hc) (Q.inv_mem hc)⟩
   have hPZ : ⁅P, P⁆ ≤ Z₂ := by
     intro c hc
-    have hcP : c ∈ P := commutator_le_self P hc
+    have hcP : c ∈ P := Subgroup.commutator_le_self P hc
     refine ⟨hP.le hcP, fun a ha => ?_⟩
     rw [← hXP] at ha
     obtain ⟨q, hq, s, hs, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (hP.le.trans hQn)).1 ha
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hP.le.trans hQn)).1 ha
     have hsc : s * c = c * s := Subgroup.mem_centralizer_iff.mp (hPc hc) s hs
     have hc' : c * q⁻¹ * c⁻¹ ∈ Q := hconj c (hP.le hcP) _ (Q.inv_mem hq)
     have e : q * s * c * (q * s)⁻¹ * c⁻¹ = q * (c * q⁻¹ * c⁻¹) := by

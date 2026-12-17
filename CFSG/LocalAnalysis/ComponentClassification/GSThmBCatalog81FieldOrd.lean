@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Aut
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldInv
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public section
 
@@ -67,12 +69,6 @@ theorem mod_four_of_involution {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : 
   rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card]
   omega
 
-theorem card_sylow (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1 : F))
-    (hq4 : Nat.card F % 4 = 1) (T : Sylow 2 (PSL2 F)) : Nat.card T = 2 ^ twoVal F := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (stdSylow F hodd hsq hq4),
-    coe_stdSylow, card_stdT hodd hsq]
-
 theorem le_twoVal_of_dvd {m : ℕ} (h : 2 ^ m ∣ Nat.card F - 1) : m ≤ twoVal F := by
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   exact (Nat.prime_two.pow_dvd_iff_le_factorization (by omega)).mp h
@@ -91,7 +87,7 @@ theorem two_pow_add_dvd {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.car
   have hcS : c ∈ ((h • stdSylow F hodd hsq hq4 : Sylow 2 (PSL2 F)) : Subgroup (PSL2 F)) := by
     rw [hh]
     exact hS (mem_zpowers c)
-  rw [mem_smul_sylow_iff, coe_stdSylow] at hcS
+  rw [GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow] at hcS
   set c' := h⁻¹ * c * h with hc'
   obtain ⟨y, -, ε, hy⟩ := (mem_map_stdT_iff hsq _).mp (mem_map_of_mem (incl F) hcS)
   have hordc' : orderOf (incl F c') = 2 ^ a := by
@@ -241,7 +237,7 @@ theorem two_mul_orderOf_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     have hx := hxpow 1 le_rfl hd2
     rw [Nat.sub_add_cancel hk1] at hx
     have hle' := Nat.le_of_dvd (by positivity) (orderOf_dvd_of_pow_eq_one hx)
-    have h2 := two_ne_zero_of_isOddPrimePower hodd
+    have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
     have hne : (-1 : Fˣ) ≠ 1 := by
       intro h1
       apply h2

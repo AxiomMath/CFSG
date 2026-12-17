@@ -154,22 +154,6 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux3 {m : ℕ} {U : Fin m → Sub
   intro y hy
   rw [IsMixedFrame.aeval_eq_zero_iff_aux1 hid f hy, hscal, zero_smul]
 
-omit [CharP F 2] in
-private theorem IsMixedFrame.aeval_eq_zero_iff_aux4
-    {m : ℕ} {U : Fin m → Submodule F V} {ρ : Fin m → ↥(orthDerived Q)}
-    {Bb : Subgroup ↥(orthDerived Q)} (hF : IsPlaneFrame Q p U ρ Bb)
-    {a : ↥(orthDerived Q)} (ha : a ∈ Bb) (j : Fin m) :
-    ∀ z ∈ U j, (a : V ≃ₗ[F] V) z ∈ U j := by
-  obtain ⟨k, hk⟩ := hF.exists_pow_apply_eq ha j
-  have hpow : ∀ n : ℕ, ∀ z ∈ U j, ((ρ j : V ≃ₗ[F] V) ^ n) z ∈ U j := by
-    intro n
-    induction n with
-    | zero => intro z hz; simpa using hz
-    | succ n ih => intro z hz; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hF.maps_to j z hz)
-  intro z hz
-  rw [hk z hz]
-  exact hpow k z hz
-
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem IsMixedFrame.aeval_eq_zero_iff_aux5 {a : ↥(orthDerived Q)} (f : Polynomial F) :
     ∀ z, Polynomial.aeval (a : V ≃ₗ[F] V).toLinearMap f ((a : V ≃ₗ[F] V) z)
@@ -214,7 +198,7 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux6
       Polynomial.aeval_apply_smul_mem_of_le_comap hwW f (a : V ≃ₗ[F] V).toLinearMap hWinv
     have hMyUj : Polynomial.aeval (a : V ≃ₗ[F] V).toLinearMap f y ∈ U j :=
       Polynomial.aeval_apply_smul_mem_of_le_comap hyUj f (a : V ≃ₗ[F] V).toLinearMap
-        (IsMixedFrame.aeval_eq_zero_iff_aux4 hF ha j)
+        (StandardType.mapsTo_of_mem_frame hF ha j)
     have hmem : Polynomial.aeval (a : V ≃ₗ[F] V).toLinearMap f y ∈ W ⊓ U j :=
       ⟨hEq.symm ▸ hMwW, hMyUj⟩
     rwa [hbot_j, Submodule.mem_bot] at hmem
@@ -237,7 +221,7 @@ private theorem IsMixedFrame.aeval_eq_zero_iff_aux7
   rcases hF.apply_eq_or_eq_zero hp ha j with hid | hfree
   · exact IsMixedFrame.aeval_eq_zero_iff_aux3 f j hid hKne
   · exact IsMixedFrame.aeval_eq_zero_iff_aux2 hF hp hp2 hpq ha f j
-      (IsMixedFrame.aeval_eq_zero_iff_aux4 hF ha j) (IsMixedFrame.aeval_eq_zero_iff_aux5 f)
+      (StandardType.mapsTo_of_mem_frame hF ha j) (IsMixedFrame.aeval_eq_zero_iff_aux5 f)
       hfree hKne
 
 omit [CharP F 2] in
@@ -534,19 +518,10 @@ theorem exists_graph_plane {l : ℕ} {U : Fin l → Submodule F V} (hU : IsPlane
     rw [hg_apply, map_add, hequiv a ha x x.2]
     exact LinearMap.mem_range.mpr ⟨⟨(a : V ≃ₗ[F] V) (x : V), hA' a ha x x.2⟩, rfl⟩
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_twoGroup_of_totallySingular_aux1 {W : Submodule F V}
-    (hTS : ∀ x ∈ W, Q x = 0) : ∀ x ∈ W, ∀ y ∈ W, polar Q x y = 0 := by
-  intro x hx y hy
-  have hxy : x + y ∈ W := W.add_mem hx hy
-  have h := hTS (x + y) hxy
-  rw [QuadraticMap.map_add Q, hTS x hx, hTS y hy] at h
-  simpa using h
-
 omit [Finite F] [FiniteDimensional F V] in
 private theorem exists_twoGroup_of_totallySingular_aux2 {W : Submodule F V}
     (hTS : ∀ x ∈ W, Q x = 0) : ∀ y ∈ eichlerGroupOn Q W, y * y = 1 := by
-  have hpol := exists_twoGroup_of_totallySingular_aux1 (Q := Q) (W := W) hTS
+  have hpol := StandardType.LIDTwDF.polar_zero_of_sing (Q := Q) (Y := W) hTS
   let S : Set (V ≃ₗ[F] V) := {g | ∃ e ∈ W, ∃ w ∈ W, g = eichler Q e w}
   have hS : eichlerGroupOn Q W = Subgroup.closure S := rfl
   have hcomm_gen : S.Pairwise Commute := by
@@ -591,7 +566,7 @@ omit [Finite F] [CharP F 2] in
 private theorem exists_twoGroup_of_totallySingular_aux3 (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     {W : Submodule F V} (hW : Module.finrank F W = 2) (hTS : ∀ x ∈ W, Q x = 0) :
     ∃ y ∈ eichlerGroupOn Q W, y ≠ 1 := by
-  have hpol := exists_twoGroup_of_totallySingular_aux1 (Q := Q) (W := W) hTS
+  have hpol := StandardType.LIDTwDF.polar_zero_of_sing (Q := Q) (Y := W) hTS
   obtain ⟨w1, hw1W, hw10⟩ := exists_ne_zero_mem_of_finrank_eq_two W hW
   obtain ⟨w2, hw2W, hw2span⟩ : ∃ w2 ∈ W, w2 ∉ Submodule.span F {w1} := by
     by_contra h
@@ -1178,17 +1153,6 @@ theorem swap_equivariant {l : ℕ} {U : Fin l → Submodule F V} {ρ : Fin l →
       exact congrArg σ (LinearEquiv.apply_symm_apply (a : V ≃ₗ[F] V) x)
     exact ((a : V ≃ₗ[F] V).symm_apply_eq).mpr h1.symm
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_isMixedFrame_aux1 {T : Subgroup ↥(orthDerived Q)}
-    (hF : IsPlaneFrame Q p U ρ T) (k : Fin l) (n : ℕ) :
-    ∀ x ∈ U k, ((ρ k : V ≃ₗ[F] V) ^ n) x ∈ U k := by
-  induction n with
-  | zero => intro x hx; simpa using hx
-  | succ n ih =>
-    intro x hx
-    rw [pow_succ, mul_apply_eq_comp]
-    exact ih _ (hF.maps_to k x hx)
-
 private theorem exists_isMixedFrame_aux2 (hU : IsPlaneSystem Q U) {σ : V ≃ₗ[F] V}
     (hσ : σ ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hσU : Submodule.map σ.toLinearMap (U i) = U j)
@@ -1211,7 +1175,7 @@ private theorem exists_isMixedFrame_aux2 (hU : IsPlaneSystem Q U) {σ : V ≃ₗ
     intro a ha x hx
     obtain ⟨n, hn⟩ := hF.exists_pow_apply_eq (hAle ha) i
     rw [hn x hx]
-    exact exists_isMixedFrame_aux1 hF i n x hx
+    exact IsPlaneFrame.mem_zpowers_of_apply_eq_aux1 hF i n x hx
   obtain ⟨W, hW2, hWle, hWTS, hWinv⟩ :=
     exists_graph_plane hU hij hσ hσU hAi (swap_equivariant hij hF hσU hσρ)
   refine ⟨W, hW2, ?_, hWle, hWTS, hWinv⟩

@@ -103,7 +103,7 @@ theorem nonempty_mulEquiv_dihedral_centralizer_quotient (hN : N ≤ Subgroup.cen
     exact Subtype.ext h4
   have hrange : φ.range = R.map π := by
     ext x
-    simp [hφ, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [hφ, Subgroup.mem_map]
   have hle : R.map π ≤ C.map π := Subgroup.map_mono hR
   have hRmap : Nat.card (R.map π) = 8 := by
     rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv.symm, hRcard]

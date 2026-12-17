@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,14 +19,6 @@ theorem commutator_mem_inn_of_hom {Y : Type*} [Group Y] {Q : Type*} [Group Q]
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : Y →* MulAut Y).range := by
   rw [← hker, MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hQ (Θ α) (Θ β)]
   group
-
-theorem commutator_mem_inn_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ α β : MulAut Y, α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : Y →* MulAut Y).range)
-    (α β : MulAut X) : α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨y, hy⟩ := h (MulAut.congr e α) (MulAut.congr e β)
-  refine ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-  rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, hy, map_mul, map_mul, map_mul, map_inv,
-    map_inv]
 
 
 @[expose] noncomputable def recipeChevEquiv (τ : Tag) (K : Type) [Field K] [Finite K] :
@@ -49,14 +42,14 @@ theorem commutator_mem_inn_E7_E8 {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [
     (α β : MulAut (adjointGroup τ K)) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)).range := by
   obtain ⟨-, Θ, -, -, hker, -⟩ := even_E7_E8_exact_inner_field_automorphism_normal_form hf K hK τ hτ
-  exact commutator_mem_inn_of_hom ringEquiv_mul_comm_of_finite Θ hker α β
+  exact commutator_mem_inn_of_hom ComponentClassification.UnbalancedCatalog.ringAut_commute Θ hker α β
 
 theorem commutator_mem_inn_G2 {f : ℕ} (hf : 2 ≤ f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ f) (α β : MulAut (adjointGroup .G2 K)) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range := by
   obtain ⟨-, Θ, -, -, hker, -⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form hf K hK
-  exact commutator_mem_inn_of_hom ringEquiv_mul_comm_of_finite Θ hker α β
+  exact commutator_mem_inn_of_hom ComponentClassification.UnbalancedCatalog.ringAut_commute Θ hker α β
 
 theorem commutator_mem_inn_F4 {f : ℕ} (hf : 1 ≤ f) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = 2 ^ f) (α β : MulAut (adjointGroup .F4 K)) :

@@ -120,3 +120,33 @@ theorem ggSixLayerCXNonsplitInput_of_round9 (hα : GGNonsplitCompLiftRound9)
 end NonsplitCX
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem cI_reflConjSimple_subsingleton {G : Type} [Group G] [Finite G] {p : ℕ}
+    [Fact p.Prime] {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {Λ : Type} [Nonempty Λ]
+    (φ : Λ → MulAut ↥Bs) (hA : A = Subgroup.closure (Set.range φ))
+    (hrefl : ∀ i, GGIsReflection p (φ i)) (hsub : Subsingleton Λ) :
+    GGReflConjSimple p A φ := by
+  let i₀ : Λ := Classical.arbitrary Λ
+  intro t ht hr
+  rw [hA] at ht
+  have hrange : Set.range φ = {φ i₀} := by
+    ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact Set.mem_singleton_iff.mpr (congrArg φ (hsub.allEq i i₀))
+    · rintro rfl
+      exact ⟨i₀, rfl⟩
+  rw [hrange] at ht
+  have hg : φ i₀ * φ i₀ = 1 := by
+    have h := (hrefl i₀).1
+    simpa [pow_two] using h
+  have ht' : t = 1 ∨ t = φ i₀ := eq_one_or_eq_of_mem_closure_involution hg ht
+  rcases ht' with h | h
+  · exact absurd h (cI_refl_ne_one hr)
+  · exact ⟨1, Subgroup.one_mem _, i₀, by rw [h]; group⟩
+
+end CFSG.StandardType

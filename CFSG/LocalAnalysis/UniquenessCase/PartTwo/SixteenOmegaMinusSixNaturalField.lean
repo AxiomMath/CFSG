@@ -202,7 +202,7 @@ private theorem s168e3_omegaMinus_six_natural_coordinates_aux
       exact x.2)
     rw [← hm, ← hρ_apply m]
     exact hρN ⟨m, rfl⟩
-  have hchar : CharP K 2 := s16k_charP_two_of_card ha hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two ha hK
   let := hchar
   have hbot : (StatedScalars (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) K).subgroupOf
       (StatedOmega (StatedQuadMinus 3 K b d)) = ⊥ :=
@@ -364,7 +364,7 @@ theorem s168e3_sigma_eq_three_or_five_of_omegaMinus_six_four_natural
   let := hF
   let := hFin
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  have hchar : CharP K 2 := s16k_charP_two_of_card (a := 2) (by norm_num) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 2) (by norm_num) hK
   let := hchar
   have hp : p.Prime := (D.sig_prime p hpσ).1
   have hp2 : p ≠ 2 := (D.sig_prime p hpσ).2
@@ -416,7 +416,7 @@ theorem s168e3_sigma_eq_three_or_seven_of_omegaMinus_six_eight_natural
   let := hF
   let := hFin
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have hchar : CharP K 2 := s16k_charP_two_of_card (a := 3) (by norm_num) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 3) (by norm_num) hK
   let := hchar
   have hp : p.Prime := (D.sig_prime p hpσ).1
   have hp2 : p ≠ 2 := (D.sig_prime p hpσ).2
@@ -505,7 +505,7 @@ theorem s168e3_seven_not_mem_sig_of_omegaMinus_six_eight_natural
   let := hF
   let := hFin
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have hchar : CharP K 2 := s16k_charP_two_of_card (a := 3) (by norm_num) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 3) (by norm_num) hK
   let := hchar
   have hp : Nat.Prime 7 := by norm_num
   have hp2 : 7 ≠ 2 := by norm_num
@@ -526,7 +526,7 @@ private theorem s168e3_three_not_mem_sig_of_omegaMinus_six_four_natural
   let := hF
   let := hFin
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  have hchar : CharP K 2 := s16k_charP_two_of_card (a := 2) (by norm_num) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 2) (by norm_num) hK
   let := hchar
   have hp : Nat.Prime 3 := by norm_num
   have hp2 : 3 ≠ 2 := by norm_num
@@ -582,7 +582,7 @@ theorem s168e3_case163_6_of_omegaMinus_six_eight_natural_original_denominator
   obtain ⟨-, K, hF, hFin, b, d, hK, hirr, hR⟩ := hN
   let := hF
   let := hFin
-  have hchar : CharP K 2 := s16k_charP_two_of_card (a := 3) (by norm_num) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 3) (by norm_num) hK
   let := hchar
   have hwt : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 c.conc hs
   have hcomm : commV (lBar V₀ V hV L) = ⊤ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddCtrlBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddSmall
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.L34Fixed
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 

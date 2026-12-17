@@ -45,7 +45,7 @@ theorem burnsideB49x_card_le_hom [FiniteDimensional (ZMod 2) W]
     rw [LinearMap.mem_ker]
     apply Subtype.ext
     simp only [LinearMap.codRestrict_apply, ZeroMemClass.coe_zero, D, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, LinearMap.id_apply]
+      LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     rw [hx e e.2, sub_self]
   let Φ : ↥E → (W ⧸ C →ₗ[ZMod 2] ↥B) := fun e =>
     C.liftQ (LinearMap.codRestrict B (D e) (hDB e)) (hDC e)
@@ -56,7 +56,7 @@ theorem burnsideB49x_card_le_hom [FiniteDimensional (ZMod 2) W]
     intro x
     have h1 := congrArg (fun F : W ⧸ C →ₗ[ZMod 2] ↥B => ((F (Submodule.Quotient.mk x) : ↥B) : W)) h
     simp only [Φ, Submodule.liftQ_apply, LinearMap.codRestrict_apply, D, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, LinearMap.id_apply] at h1
+      LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h1
     exact sub_left_injective h1
   have hfin : Finite (W ⧸ C →ₗ[ZMod 2] ↥B) := Module.finite_of_finite (ZMod 2)
   calc Nat.card E ≤ Nat.card (W ⧸ C →ₗ[ZMod 2] ↥B) := Nat.card_le_card_of_injective Φ hΦ
@@ -303,11 +303,6 @@ end WTFix
 section OffBasic
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem burnsideB49x_offender_card {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) :
-    Nat.card V ≤ Nat.card A * Nat.card ↥(fixV A) := by
-  have := hA.2.2.2 ⊥ bot_le
-  rwa [B1.card_bot_mul_card_fixV] at this
 
 omit [Finite V] in
 theorem burnsideB49x_offender_mono {T G' A : Subgroup (MulAut V)} (hTG : T ≤ G')

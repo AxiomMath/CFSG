@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexAut
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRank
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,15 +59,11 @@ theorem GGGoodAut.of_conj {r : H} {σ : MulAut H} (h : GGGoodAut r σ) (k : H) :
   have e : g * k⁻¹ * (k * r * k⁻¹) * (g * k⁻¹)⁻¹ = g * r * g⁻¹ := by group
   exact ⟨hO, g * k⁻¹, by rw [e]; exact hg, a, ha, by rw [e]; exact har, ha1, hao⟩
 
-theorem ggMulAut_congr_self (e σ : MulAut H) : MulAut.congr e σ = e * σ * e⁻¹ := by
-  ext x
-  rfl
-
 theorem GGGoodAut.conj {r : H} {σ : MulAut H} (h : GGGoodAut r σ) (e : MulAut H)
     (he : ∃ k : H, e r = k * r * k⁻¹) : GGGoodAut r (e * σ * e⁻¹) := by
   obtain ⟨k, hk⟩ := he
   have h' := h.congr e
-  rw [ggMulAut_congr_self] at h'
+  rw [mulAut_congr_eq] at h'
   have h'' := h'.of_conj k⁻¹
   have e' : k⁻¹ * (MulEquiv.toEquiv e r) * k⁻¹⁻¹ = r := by
     change k⁻¹ * e r * k⁻¹⁻¹ = r

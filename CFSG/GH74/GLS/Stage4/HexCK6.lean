@@ -28,7 +28,7 @@ theorem actsPos_weylSix (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4
 theorem r2_neg6_mem (R : RGD2 6 H r₁ r₂ U root) {z : G} (hz : z ∈ root (-6)) :
     r₂ * z * r₂⁻¹ ∈ root 6 := by
   have h62 : conjBy r₂⁻¹ (root (-6)) = root 6 := by simpa using R.act₂.2.1
-  exact (mem_iff_conj_of_conjBy h62 z).1 hz
+  exact (iff_of_conjBy h62 z).1 hz
 
 theorem r2_one_mem (R : RGD2 6 H r₁ r₂ U root) {x : G} (hx : x ∈ root 1) :
     r₂ * x * r₂⁻¹ ∈ root 5 := by

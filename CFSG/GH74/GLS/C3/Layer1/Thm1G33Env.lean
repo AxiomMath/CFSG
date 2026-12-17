@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1P310
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Aux
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueJ
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3A7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -207,7 +211,7 @@ theorem factorization_kBar {G : Type} [Group G] [Finite G] (H : Subgroup G) :
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥H), mul_comm]
   have hodd : Odd (Nat.card (pPrimeCore 2 ↥H)) :=
     Nat.coprime_two_left.mp pPrimeCore_coprime_card
-  rw [hK, Thm1L3A7.factorization_two_mul_odd hodd Nat.card_pos.ne']
+  rw [hK, factorization_two_mul_of_odd_D4 hodd Nat.card_pos.ne']
 
 theorem layerI_conj {G : Type} [Group G] [Finite G] {K : Subgroup G} {f : G} :
     ∀ g ∈ K ⊓ centralizer ({f} : Set G), ∀ i ∈ layerI K f, g * i * g⁻¹ ∈ layerI K f := by
@@ -227,13 +231,13 @@ theorem Env33.hPI (E : Env33 x y K T V W f z) :
     le_inf E.hPK.le (fun p hp => mem_centralizer_singleton_iff.2 (E.hfP p hp).symm)
   have hPXsyl : IsSylowOf 2 (T ⊓ K) (K ⊓ centralizer ({f} : Set G)) :=
     isSylowOf_of_le E.hPK hPX inf_le_left
-  exact hPXsyl.inf_of_le_normalizer (TwoThin.pLayerOf_le 2 _)
-    (fun g hg => Thm1L3.mem_normalizer_of_conj_le (layerI_conj g hg))
+  exact hPXsyl.inf_of_le_normalizer (Stage2.Local.P27.pLayerOf_le_P27 2 _)
+    (fun g hg => mem_normalizer_of_forall_conj_mem (layerI_conj g hg))
 
 theorem Env33.hVJ (E : Env33 x y K T V W f z) :
     IsSylowOf 2 (V ⊓ pumpJ K f) (pumpJ K f) :=
   E.cfg.sylowV.inf_of_le_normalizer E.hJc.1
-    (fun g hg => Thm1L3.mem_normalizer_of_conj_le (E.hJn g hg))
+    (fun g hg => mem_normalizer_of_forall_conj_mem (E.hJn g hg))
 
 theorem Env33.hVJeq (E : Env33 x y K T V W f z) :
     V ⊓ pumpJ K f = (T ⊓ K) ⊓ layerI K f := by
@@ -388,7 +392,7 @@ theorem Env33.hZD (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K f 
           rw [this]
           exact (zCenter (secD K f V)).mul_mem hw ((zCenter (secD K f V)).inv_mem hfZ)
       exact hxZ'.2 d hd
-    rcases klein_cases E.hx2 E.hf2' E.cfg.hxf (E.hCx w hwD hwx) with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2' E.cfg.hxf (E.hCx w hwD hwx) with h | h | h | h
     · rw [h]; exact (zpowers f).one_mem
     · exact (hxZ (Or.inl h)).elim
     · rw [h]; exact mem_zpowers f
@@ -404,14 +408,14 @@ theorem Env33.hZV (E : Env33 x y K T V W f z) (h8 : 8 ≤ Nat.card ↥(secD K f 
       refine sup_le ((zpowers_le).2 ?_) ((zpowers_le).2 ?_)
       · exact mem_centralizer_singleton_iff.2 (E.hxcommK z E.hzP.2)
       · exact mem_centralizer_singleton_iff.2 E.cfg.hxf.symm
-    obtain ⟨m, hm, c, hc, hwmc⟩ := Thm1P310.exists_mul_of_mem_sup
-      (P := zpowers z ⊔ zpowers f) (D := zpowers x)
+    obtain ⟨m, hm, c, hc, hwmc⟩ := exists_mul_of_mem_sup_of_comm
+      (A := zpowers z ⊔ zpowers f) (B := zpowers x)
       (fun p hp d hd => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hd
         have hpx : p * x = x * p := mem_centralizer_singleton_iff.1 (hM hp)
         exact (Commute.zpow_right (show Commute p x from hpx) k).eq)
       (E.hZVle w hw)
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers E.hx2 hc with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self E.hx2 hc with h | h
     · rw [hwmc, h, mul_one]; exact hm
     · exfalso
       have hmZ : m ∈ zCenter V := by

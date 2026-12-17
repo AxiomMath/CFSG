@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.ConstructYRoot
 import CFSG.ClassicalInvolution.WeakCT.Blocks
 import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.StandardType.FF81
 open CFSG.ClassicalInvolution.WeakCT (blockSL blockSL2 blockSL_comp blockSL_comm
   blockSL2_injective iSup_range_blockSL2)
 open scoped MatrixGroups
-
-theorem centralizer_inf_range_eq_map {H G : Type*} [Group H] [Group G] {f : H →* G}
-    (hf : Function.Injective f) (x : H) :
-    Subgroup.centralizer ({f x} : Set G) ⊓ f.range =
-      (Subgroup.centralizer ({x} : Set H)).map f := by
-  ext g
-  constructor
-  · rintro ⟨hg, ⟨y, rfl⟩⟩
-    refine ⟨y, Subgroup.mem_centralizer_singleton_iff.mpr (hf ?_), rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map f), ⟨y, rfl⟩⟩
 
 theorem range_blockSL_two_eq_iSup (F : Type) [Field F] (k : ℕ) :
     (blockSL F (k + 2 + 1) (k + 1) 2 (by omega)).range =

@@ -4,17 +4,16 @@ public import CFSG.LocalAnalysis.StandardType.GGLangWSLGamma
 public import CFSG.LocalAnalysis.StandardType.GGLangCorootPair
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryBasic
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -26,14 +25,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
 open scoped commutatorElement
-
-private theorem j4rEqOne {L : Type} [Field L] [CharP L 2] {ε : L} (h : ε * ε = 1) : ε = 1 := by
-  have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
-  have hsq : (ε + 1) * (ε + 1) = 0 := by
-    have : (ε + 1) * (ε + 1) = ε * ε + 2 * ε + 1 := by ring
-    rw [this, h, h2, zero_mul, add_zero, ← two_mul, h2, zero_mul]
-  have h1 : ε + 1 = 0 := mul_self_eq_zero.1 hsq
-  rw [eq_neg_of_add_eq_zero_left h1, CharTwo.neg_eq]
 
 private def j4rConj {τ : Tag}
     {L : Type} [Field L] (g : ModGL τ L) (w : WeylGroup τ) : Prop :=
@@ -83,7 +74,7 @@ theorem langRatKills_of_reflection_commutator
     (horth : iform (u • γ) γ = 0)
     (hle : rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ Subgroup.centralizer {rootDiagUnit τ b}) :
     rootChar b γ = 1 := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S hq
+  have : CharP L 2 := orbitTwo_charP_two S hq
   have hrootΨ : ∀ δ ∈ Ψs, IsRoot τ δ := fun δ hδ => isRoot_of_mem_componentRoots (hΨ hδ)
   have hγr : IsRoot τ γ := hrootΨ γ hγ
   have hmemR : ∀ δ ∈ Ψs, rootSL2 τ L δ WSL ∈ rationalSpan S.ρ S.Γ (rootCharHom a) i := by
@@ -149,7 +140,7 @@ theorem langRatKills_of_reflection_commutator
       _ = pinnedX τ L (-γ) ((rootChar b (-γ) : Lˣ) * ((μ : L) * 1)) := by
           rw [hdd, rootDiagUnit_conj_pinnedX b (IsRoot.neg hγr) _]
   have h3 := pinnedX_injective τ L (-γ) (h1.symm.trans h2)
-  rw [CFSG.ClassicalInvolution.ModelFacts.Levi.rootChar_neg' b γ] at h3
+  rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv b γ] at h3
   have h4 : ((rootChar b γ : Lˣ) : L) * ((rootChar b γ : Lˣ) : L) = 1 := by
     have hμ0 : (μ : L) ≠ 0 := μ.ne_zero
     have h5 : (μ : L) * ((rootChar b γ : Lˣ) : L) = (μ : L) * (((rootChar b γ)⁻¹ : Lˣ) : L) :=
@@ -161,7 +152,7 @@ theorem langRatKills_of_reflection_commutator
     calc ((rootChar b γ : Lˣ) : L) * ((rootChar b γ : Lˣ) : L)
         = ((rootChar b γ : Lˣ) : L) * (((rootChar b γ)⁻¹ : Lˣ) : L) := by rw [← h6]
       _ = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  exact Units.ext (j4rEqOne h4)
+  exact Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h4)
 
 end CFSG.StandardType.LangRat
 

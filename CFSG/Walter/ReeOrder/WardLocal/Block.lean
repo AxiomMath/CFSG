@@ -145,7 +145,7 @@ theorem eight_data {a₀ : ℤ} (ha₀ : 0 < a₀)
     have hmem : ∀ {χ : G → ℂ}, χ ∈ BlocksIrr G → S.d1 χ ≠ 0 → S.d2 χ = S.d1 χ →
         S.d3 χ = S.d1 χ → starRingEnd ℂ ∘ χ = b ∨ starRingEnd ℂ ∘ χ = c := by
       intro χ h h0 h2 h3
-      have hI := irr_conj h
+      have hI := DirectProduct.star_comp_mem_blocksIrr h
       have h1' : starRingEnd ℂ ∘ χ ∈ S.S1 := mem_supp.mpr ⟨hI, by rw [hcd1 h]; exact h0⟩
       have h2' : starRingEnd ℂ ∘ χ ∈ S.S2 := mem_supp.mpr ⟨hI, by rw [hcd2 h h2 h3]; exact h0⟩
       rw [hS1] at h1'
@@ -187,7 +187,7 @@ theorem eight_data {a₀ : ℤ} (ha₀ : 0 < a₀)
         exact zero_ne_one h1
       · exact h
   have hreal_a : starRingEnd ℂ ∘ a = a := by
-    have hI := irr_conj haI
+    have hI := DirectProduct.star_comp_mem_blocksIrr haI
     have ha0 : S.d1 a ≠ 0 := (mem_supp.mp ha1).2
     have h1' : starRingEnd ℂ ∘ a ∈ S.S1 := mem_supp.mpr ⟨hI, by rw [hcd1 haI]; exact ha0⟩
     have h2' : starRingEnd ℂ ∘ a ∉ S.S2 := fun h => (mem_supp.mp h).2 (hcd23 haI ⟨ra2, ra3⟩).1

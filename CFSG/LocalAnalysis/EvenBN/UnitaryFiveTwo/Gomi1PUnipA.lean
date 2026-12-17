@@ -11,28 +11,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem uElt_eq_coords {a b c d a' b' c' d' : K}
-    (h : uElt a b c d = uElt a' b' c' d') : a = a' ∧ b = b' ∧ c = c' ∧ d = d' :=
-  uMat_inj (congrArg (fun g : antiSp K => glMat (g : GL (Fin 4) K)) h)
-
-theorem uElt_congr_coords {a b c d a' b' c' d' : K} (h1 : a = a') (h2 : b = b')
-    (h3 : c = c') (h4 : d = d') : uElt a b c d = uElt a' b' c' d' := by
-  subst h1 h2 h3 h4
-  rfl
-
-theorem uElt_zero_eq_one : uElt (0 : K) 0 0 0 = 1 :=
-  antiSp_ext uMat_zero
-
-theorem uElt_mul_self (a b c d : K) :
-    uElt a b c d * uElt a b c d = uElt 0 (a * d) (a ^ 2 * d) 0 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [uElt_mul]
-  refine uElt_congr_coords ?_ ?_ ?_ ?_
-  · linear_combination a * h2
-  · linear_combination b * h2
-  · linear_combination (c + a * b) * h2
-  · linear_combination d * h2
-
 theorem card_antiUnipotent [Finite K] : Nat.card (antiUnipotent K) = Nat.card K ^ 4 := by
   have hbij : Function.Bijective (fun p : K × K × K × K =>
       (⟨uElt p.1 p.2.1 p.2.2.1 p.2.2.2, uElt_mem_antiUnipotent _ _ _ _⟩ : antiUnipotent K)) := by
@@ -40,7 +18,7 @@ theorem card_antiUnipotent [Finite K] : Nat.card (antiUnipotent K) = Nat.card K 
     · obtain ⟨a, b, c, d⟩ := p
       obtain ⟨A, B, C, D⟩ := q
       have h' : uElt a b c d = uElt A B C D := congrArg Subtype.val h
-      obtain ⟨rfl, rfl, rfl, rfl⟩ := uElt_eq_coords h'
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := QuasithinUnique.Setup.X7b.uElt_inj h'
       rfl
     · obtain ⟨g, a, b, c, d, rfl⟩ := g
       exact ⟨(a, b, c, d), rfl⟩
@@ -59,12 +37,6 @@ theorem natCard_eq_pow_three {R : Subgroup (antiSp K)} {f : K × K × K → anti
   rw [← Nat.card_eq_of_bijective _ hbij]
   simp only [Nat.card_prod]
   ring
-
-theorem frobHom_uElt (a b c d : K) :
-    frobHom K (uElt a b c d) = uElt (a ^ 2) (b ^ 2) (c ^ 2) (d ^ 2) := by
-  apply antiSp_ext
-  rw [glMat_frobHom, glMat_uElt, glMat_uElt]
-  simpa only [pow_one] using uMat_map_pow 1 a b c d
 
 theorem frobHom_mem_antiUnipotent {g : antiSp K} (hg : g ∈ antiUnipotent K) :
     frobHom K g ∈ antiUnipotent K := by
@@ -91,7 +63,7 @@ theorem antiUnipotent_nonabelian :
   refine ⟨uElt 1 0 0 0, uElt_mem_antiUnipotent _ _ _ _, uElt 0 0 0 1,
     uElt_mem_antiUnipotent _ _ _ _, fun h => ?_⟩
   rw [uElt_mul, uElt_mul] at h
-  obtain ⟨-, hb, -, -⟩ := uElt_eq_coords h
+  obtain ⟨-, hb, -, -⟩ := QuasithinUnique.Setup.X7b.uElt_inj h
   norm_num at hb
 
 variable (K) in
@@ -121,7 +93,7 @@ theorem natCard_antiUnipotentR1 : Nat.card (antiUnipotentR1 K) = Nat.card K ^ 3 
   · rintro ⟨b, c, d⟩
     exact ⟨b, c, d, rfl⟩
   · rintro ⟨b, c, d⟩ ⟨B, C, D⟩ h
-    obtain ⟨-, rfl, rfl, rfl⟩ := uElt_eq_coords (h : uElt 0 b c d = uElt 0 B C D)
+    obtain ⟨-, rfl, rfl, rfl⟩ := QuasithinUnique.Setup.X7b.uElt_inj (h : uElt 0 b c d = uElt 0 B C D)
     rfl
   · rintro _ ⟨b, c, d, rfl⟩
     exact ⟨(b, c, d), rfl⟩
@@ -153,7 +125,7 @@ theorem natCard_antiUnipotentR2 : Nat.card (antiUnipotentR2 K) = Nat.card K ^ 3 
   · rintro ⟨a, b, c⟩
     exact ⟨a, b, c, rfl⟩
   · rintro ⟨a, b, c⟩ ⟨A, B, C⟩ h
-    obtain ⟨rfl, rfl, rfl, -⟩ := uElt_eq_coords (h : uElt a b c 0 = uElt A B C 0)
+    obtain ⟨rfl, rfl, rfl, -⟩ := QuasithinUnique.Setup.X7b.uElt_inj (h : uElt a b c 0 = uElt A B C 0)
     rfl
   · rintro _ ⟨a, b, c, rfl⟩
     exact ⟨(a, b, c), rfl⟩
@@ -164,8 +136,8 @@ theorem exists_elemAbelian [Finite K] :
   refine ⟨antiUnipotentR1 K, antiUnipotentR1_le, natCard_antiUnipotentR1,
     fun x hx y hy => antiUnipotentR1_comm hx hy, ?_⟩
   rintro _ ⟨b, c, d, rfl⟩
-  rw [uElt_mul_self]
-  refine (uElt_congr_coords ?_ ?_ ?_ ?_).trans uElt_zero_eq_one <;> ring
+  rw [QuasithinUnique.Setup.X7b.uElt_mul_self]
+  refine (Sp4.ProductModel.uElt_congr ?_ ?_ ?_ ?_).trans uElt_zero_eq_one <;> ring
 
 theorem exists_abelian_of_involution [Finite K] {x : antiSp K} (hx : x ∈ antiUnipotent K)
     (hx2 : x * x = 1) :
@@ -173,8 +145,8 @@ theorem exists_abelian_of_involution [Finite K] {x : antiSp K} (hx : x ∈ antiU
       (∀ a ∈ R, ∀ b ∈ R, a * b = b * a) ∧ Nat.card R = Nat.card K ^ 3 := by
   obtain ⟨a, b, c, d, rfl⟩ := hx
   have hsq : uElt 0 (a * d) (a ^ 2 * d) 0 = uElt 0 0 0 0 :=
-    (uElt_mul_self a b c d).symm.trans (hx2.trans uElt_zero_eq_one.symm)
-  rcases mul_eq_zero.mp (uElt_eq_coords hsq).2.1 with ha | hd
+    (QuasithinUnique.Setup.X7b.uElt_mul_self a b c d).symm.trans (hx2.trans uElt_zero_eq_one.symm)
+  rcases mul_eq_zero.mp (QuasithinUnique.Setup.X7b.uElt_inj hsq).2.1 with ha | hd
   · subst ha
     exact ⟨antiUnipotentR1 K, antiUnipotentR1_le, ⟨b, c, d, rfl⟩,
       fun _ hg _ hh => antiUnipotentR1_comm hg hh, natCard_antiUnipotentR1⟩

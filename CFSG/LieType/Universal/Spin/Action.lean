@@ -104,7 +104,7 @@ noncomputable def spinActionLin (x : spinGroup Q) : V →ₗ[K] V :=
 
 theorem ι_spinActionLin (x : spinGroup Q) (v : V) :
     ι Q (spinActionLin Q x v) = x * ι Q v * ↑x⁻¹ := by
-  rw [spinActionLin, LinearMap.comp_apply, LinearEquiv.coe_coe, ι_ofInjective_symm,
+  rw [spinActionLin, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ι_ofInjective_symm,
     LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     LinearMap.mulLeft_apply, LinearMap.mulRight_apply, mul_assoc]
 
@@ -242,9 +242,9 @@ theorem coe_spinMatrix (x : spinGroup Q) :
     (spinMatrix Q x : Matrix σ σ K) =
       LinearMap.toMatrix' (spinAction Q x : (σ → K) →ₗ[K] σ → K) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, spinMatrix_mulVec, LinearEquiv.coe_coe]
+  rw [Matrix.mulVecLin_apply, spinMatrix_mulVec, LinearEquiv.coe_toLinearMap]
 
 theorem spinMatrix_mem (x : spinGroup Q) :
     spinMatrix Q x ∈ {A : GL σ K | ∀ v, Q ((A : Matrix σ σ K) *ᵥ v) = Q v} :=
@@ -259,3 +259,135 @@ theorem range_spinMatrix_le :
 end Matrix
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3TW
+open CliffordAlgebra
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+variable {K : Type*} [Field K] {V₁ : Type*} {V₂ : Type*} [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂] [Module K V₂] {Q₁ : QuadraticForm K V₁} {Q₂ : QuadraticForm K V₂}
+
+public theorem spinAction_spinGroupMap (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (v : V₁) :
+    spinAction Q₂ (f.spinGroupMap x) (f v) = f (spinAction Q₁ x v) := by
+  apply ι_injective' Q₂
+  have h2 := congrArg (CliffordAlgebra.map f) (ι_spinAction Q₁ x v)
+  rw [map_mul, map_mul, CliffordAlgebra.map_apply_ι, CliffordAlgebra.map_apply_ι] at h2
+  rw [ι_spinAction, h2, ← map_inv f.spinGroupMap x, QuadraticMap.Isometry.coe_spinGroupMap_apply,
+    QuadraticMap.Isometry.coe_spinGroupMap_apply]
+
+end CFSG.ClassicalInvolution.Q3.Q3TW
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmsdm_spinGroupMap_spinAction {K M₁ M₂ : Type} [Field K]
+    [AddCommGroup M₁] [Module K M₁] [AddCommGroup M₂] [Module K M₂]
+    {Q₁ : QuadraticForm K M₁} {Q₂ : QuadraticForm K M₂}
+    (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (v : M₁) :
+    Spin.spinAction Q₂ (f.spinGroupMap x) (f v) = f (Spin.spinAction Q₁ x v) := by
+  apply Spin.ι_injective' Q₂
+  rw [Spin.ι_spinAction Q₂ (f.spinGroupMap x) (f v)]
+  rw [← CliffordAlgebra.map_apply_ι f (Spin.spinAction Q₁ x v)]
+  rw [Spin.ι_spinAction Q₁ x v]
+  rw [← map_inv (f.spinGroupMap) x]
+  rw [QuadraticMap.Isometry.coe_spinGroupMap_apply f x]
+  rw [QuadraticMap.Isometry.coe_spinGroupMap_apply f x⁻¹]
+  rw [← CliffordAlgebra.map_apply_ι f v]
+  rw [map_mul, map_mul]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmsdm_spinMatrix_commute_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    {Q : QuadraticForm F (ι → F)} {S : Set (GL ι F)}
+    {u : spinGroup Q} (hu : Spin.spinMatrix Q u ∈ Subgroup.centralizer S)
+    (a : Matrix ι ι F) (ha : a ∈ Algebra.adjoin F (Units.val '' S)) :
+    (Spin.spinMatrix Q u : Matrix ι ι F) * a = a * (Spin.spinMatrix Q u) := by
+  have hgen : Units.val '' S ⊆ Subalgebra.centralizer F {(Spin.spinMatrix Q u : Matrix ι ι F)} := by
+    intro y hy
+    change y ∈ Subalgebra.centralizer F {(Spin.spinMatrix Q u : Matrix ι ι F)}
+    rw [Subalgebra.mem_centralizer_iff]
+    intro g hg
+    rw [Set.mem_singleton_iff] at hg
+    subst hg
+    rcases hy with ⟨t, ht, rfl⟩
+    have hmem := (Subgroup.mem_centralizer_iff.mp hu) t ht
+    have hm : (t : Matrix ι ι F) * (Spin.spinMatrix Q u : Matrix ι ι F) =
+        (Spin.spinMatrix Q u : Matrix ι ι F) * (t : Matrix ι ι F) := by
+      simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
+    exact hm.symm
+  have hA : Algebra.adjoin F (Units.val '' S) ≤
+      Subalgebra.centralizer F {(Spin.spinMatrix Q u : Matrix ι ι F)} :=
+    Algebra.adjoin_le hgen
+  exact (Subalgebra.mem_centralizer_iff F).mp (hA ha) (Spin.spinMatrix Q u) (Set.mem_singleton _)
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmsdm_spinAction_spinGroupMap_eq_self
+    {K M₁ M₂ : Type} [Field K]
+    [AddCommGroup M₁] [Module K M₁] [AddCommGroup M₂] [Module K M₂]
+    {Q₁ : QuadraticForm K M₁} {Q₂ : QuadraticForm K M₂}
+    (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (m' : M₂)
+    (hcomm : Commute ((CliffordAlgebra.map f) ↑x) (CliffordAlgebra.ι Q₂ m')) :
+    Spin.spinAction Q₂ (f.spinGroupMap x) m' = m' := by
+  apply Spin.ι_injective' Q₂
+  rw [Spin.ι_spinAction Q₂ (f.spinGroupMap x) m']
+  rw [QuadraticMap.Isometry.coe_spinGroupMap_apply f x]
+  rw [hcomm.eq]
+  rw [← QuadraticMap.Isometry.coe_spinGroupMap_apply f x]
+  rw [mul_assoc]
+  have hy : (↑(f.spinGroupMap x) : CliffordAlgebra Q₂) * ↑((f.spinGroupMap x)⁻¹) = 1 := by
+    rw [← Submonoid.coe_mul, mul_inv_cancel, Submonoid.coe_one]
+  rw [hy, mul_one]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType
+open Module
+open CFSG.LieType.Universal
+
+public lemma a2_toLin_spinMatrix {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    (Q : QuadraticForm F (ι → F)) (u : spinGroup Q) :
+    Matrix.toLin' ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F) =
+      (Spin.spinAction Q u : (ι → F) →ₗ[F] (ι → F)) := by
+  apply LinearMap.ext
+  intro v
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Spin.spinMatrix_mulVec]
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.ClassicalPosition.NbrLeaf
+open CFSG.LieType.Universal
+open scoped commutatorElement
+
+public lemma nbrpom_spinMatrix_gram {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    [CharP F 2] (Q : QuadraticForm F (ι → F)) (g : spinGroup Q) :
+    Matrix.transpose ((Spin.spinMatrix Q g) : Matrix ι ι F) *
+      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) *
+      ((Spin.spinMatrix Q g) : Matrix ι ι F) =
+        LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
+  let B : LinearMap.BilinForm F (ι → F) := QuadraticMap.polarBilin Q
+  let l : (ι → F) →ₗ[F] (ι → F) := ((Spin.spinAction Q g) : (ι → F) →ₗ[F] (ι → F))
+  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
+      LinearMap.BilinForm.toMatrix' B := rfl
+  have h2 : ((Spin.spinMatrix Q g) : Matrix ι ι F) = LinearMap.toMatrix' l :=
+    Spin.coe_spinMatrix Q g
+  rw [h1, h2]
+  have hisom : B.comp l l = B := by
+    apply LinearMap.ext; intro x
+    apply LinearMap.ext; intro y
+    change LinearMap.BilinForm.comp B l l x y = B x y
+    rw [LinearMap.BilinForm.comp_apply]
+    exact Spin.polar_spinAction Q g x y
+  have h := LinearMap.BilinForm.toMatrix'_comp B l l
+  rw [hisom] at h
+  exact h.symm
+
+end CFSG.StandardType.ClassicalPosition.NbrLeaf

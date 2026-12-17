@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtV2InQMid1
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtV2InQSev1
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtV2InQSev3
 public import CFSG.Quasithin.EmptyFaithful.S151V6
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -123,11 +124,11 @@ theorem false_of_data {T M V Z₁ V₂ L : Subgroup G} {hVe : IsElemAbelian 2 V}
     intro u hu
     show γ u = u
     apply Subtype.ext
-    rw [hγdef, conj_coe_apply]
+    rw [hγdef, H13.M22F.conjAct_apply_m22f]
     exact hcent u hu
   have hcardle : Nat.card (V₂.subgroupOf V) ≤ Nat.card (fixOf γ) := Subgroup.card_le_of_le hfixγ
   have h4 := hcore γ hγE hγ1
-  rw [card_subgroupOf_of_le hWV, hWc] at hcardle
+  rw [toAConfig_aux_card hWV, hWc] at hcardle
   omega
 
 end V2InQ

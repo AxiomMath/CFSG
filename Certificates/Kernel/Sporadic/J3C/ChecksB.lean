@@ -15,10 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.PC CFSG.KS.CentReg CFSG.KS.Raw
 
 theorem klInv : invK KLr 20520 4 = true := by quickRfl
 
-theorem rc1 : Nat.beq (rcnt (SY.LR 1)) 1 = true := by quickRfl
-
-theorem rc2 : Nat.beq (rcnt (SY.LR 2)) 1 = true := by quickRfl
-
 theorem cwLet :
     List.all conjWordsAB (fun w => List.all w fun z => Nat.blt (sgnL z) 4) = true := by
   decide +kernel

@@ -64,18 +64,11 @@ private theorem tw_iform_foldMap
   rw [hS, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
     Matrix.vecMul_transpose]
 
-private theorem tw_iform_self_eq_two_E6
-    {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : IsRoot TwistTag.E6.tag γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  have : TwistTag.E6.tag.symmetrizer j j = 1 := by fin_cases j <;> rfl
-  rw [this, mul_one] at hj
-  exact hj
-
 private theorem tw_sum_diagramOrbit (β : Fin TwistTag.E6.tag.rank → ℤ) :
     (∑ α ∈ TwistTag.E6.diagramOrbit β, α) =
       if permLattice TwistTag.E6.perm β = β then β
       else β + permLattice TwistTag.E6.perm β := by
-  rw [SeitzReduction.diagramOrbit_eq_pair_twistedE6Classes]
+  rw [C2E6Std.RelativeRoots.diagramOrbit_eq_pair]
   by_cases h : permLattice TwistTag.E6.perm β = β
   · rw [ite_eq_left h, h]; simp
   · rw [ite_eq_right h, Finset.sum_pair (fun hh => h hh.symm)]
@@ -122,10 +115,10 @@ private theorem tw_foldMap_rootReflection
       have h1 := ToralSign.iform_permLattice hB β (tw_foldMatrix *ᵥ u)
       rwa [hMfix] at h1
     have hcorβ : corootPair β (tw_foldMatrix *ᵥ u) = iform β (tw_foldMatrix *ᵥ u) := by
-      rw [corootPair, tw_iform_self_eq_two_E6 hβ]; omega
+      rw [corootPair, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_self hβ]; omega
     have hcorρ : corootPair (permLattice TwistTag.E6.perm β) (tw_foldMatrix *ᵥ u) =
         iform β (tw_foldMatrix *ᵥ u) := by
-      rw [corootPair, tw_iform_self_eq_two_E6 hρβr, hk]; omega
+      rw [corootPair, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_self hρβr, hk]; omega
     have hcorc : corootPair c u = iform β (tw_foldMatrix *ᵥ u) := by
       rw [corootPair, tw_iform_foldMap c u, tw_iform_foldMap c c, hθf]
       have h1 : iform (β + permLattice TwistTag.E6.perm β) (tw_foldMatrix *ᵥ u) =
@@ -136,7 +129,7 @@ private theorem tw_foldMap_rootReflection
         have h0' : iform (permLattice TwistTag.E6.perm β) β = 0 := by
           rw [iform_comm]; exact h0
         rw [iform_add_left, iform_add_right, iform_add_right, h0, h0',
-          tw_iform_self_eq_two_E6 hβ, tw_iform_self_eq_two_E6 hρβr]
+          HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_self hβ, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.lc_iform_self hρβr]
         ring
       rw [h1, h2]; omega
     rw [mul_smul, rootReflection_smul hρβr, hcorρ, smul_sub, rootReflection_smul hβ, hcorβ,
@@ -203,57 +196,6 @@ private theorem tw_torusAct_splitTheta
       ((TableBExc.redMod_liftMod _).symm)
   rw [h1, h2, h4, hu]
   rfl
-
-private theorem tw_map_fix_le_rationalComponent
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
-    {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a))
-    {X : Type*} [Group X] (ψ : X →* ModGL τ L)
-    (hψS : ∀ y, ψ y ∈ rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i))
-    (hψA : ∀ y, ψ y ∈ adjointGroup τ L) (F' : X →* X)
-    (hψF : ∀ y, S.D.step (ψ y) = ψ (F' y)) (K : Subgroup X) (hK : ∀ y ∈ K, F' y = y)
-    (hKperf : ⁅K, K⁆ = K) :
-    ∀ y ∈ K, ψ y ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
-  intro y hy
-  set P : Subgroup (ModGL τ L) := K.map ψ with hP
-  have hPmodel : P ≤ S.D.model := by
-    rintro _ ⟨u, hu, rfl⟩
-    refine ⟨hψA u, ?_⟩
-    change S.D.step (ψ u) = ψ u
-    rw [hψF, hK u hu]
-  have hPspan : P ≤ rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i) := by
-    rintro _ ⟨u, -, rfl⟩
-    exact hψS u
-  have hPperf : ⁅P, P⁆ = P := by
-    rw [hP, ← Subgroup.map_commutator, hKperf]
-  have hPΓ : P ≤ S.Γ := by
-    rw [← hPperf]
-    exact Subgroup.commutator_mono hPmodel hPmodel
-  have hPrat : P ≤ rationalSpan S.ρ S.Γ (rootCharHom a) i :=
-    fun g hg => ⟨hPspan hg, hPΓ hg⟩
-  have hcomm : ⁅P, P⁆ ≤ rationalComponent S.ρ S.Γ (rootCharHom a) i :=
-    Subgroup.commutator_mono hPrat hPrat
-  rw [hPperf] at hcomm
-  exact hcomm ⟨y, hy, rfl⟩
-
-private theorem tw_step_rootSL2_of_charTwo
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (Fr : L →+* L)
-    (hFr : ∀ c, Fr c = c ^ S.D.q) (X : SL(2, L)) :
-    S.D.step (rootSL2 τ L α X) =
-      rootSL2 τ L (S.ρ α) (Matrix.SpecialLinearGroup.map Fr X) := by
-  have h : S.D.step.comp (rootSL2 τ L α) =
-      (rootSL2 τ L (S.ρ α)).comp (Matrix.SpecialLinearGroup.map Fr) :=
-    MonoidHom.eq_of_eqOn_dense sl2_closure_upper_lower fun g hg => by
-      rcases hg with ⟨c, rfl⟩ | ⟨c, rfl⟩
-      · change S.D.step (rootSL2 τ L α (uSL c)) =
-          rootSL2 τ L (S.ρ α) (Matrix.SpecialLinearGroup.map Fr (uSL c))
-        rw [rootSL2_uSL_of_charTwo hα, LangRat.step_pinnedX_of_charTwo S hα, map_uSL,
-          rootSL2_uSL_of_charTwo ((S.frob.isRoot_iff α).2 hα), hFr]
-      · change S.D.step (rootSL2 τ L α (vSL c)) =
-          rootSL2 τ L (S.ρ α) (Matrix.SpecialLinearGroup.map Fr (vSL c))
-        rw [rootSL2_vSL_of_charTwo hα, LangRat.step_pinnedX_of_charTwo S (IsRoot.neg hα),
-          S.frob.neg_eq, map_vSL, rootSL2_vSL_of_charTwo ((S.frob.isRoot_iff α).2 hα), hFr]
-  exact DFunLike.congr_fun h X
 
 theorem twE6SplitWeyl_conj_frameDiag
     {L : Type} [Field L] {p : ℕ} [Fact p.Prime] [NeZero p] {ζ : Lˣ} (hζ : ζ ^ p = 1)
@@ -334,7 +276,7 @@ theorem twE6SplitWeyl_mem_rationalComponent
       intro y
       change S.D.step (rootSL2 TwistTag.E6.tag L β (y : SL(2, L))) =
         rootSL2 TwistTag.E6.tag L β (y : SL(2, L))
-      rw [tw_step_rootSL2_of_charTwo S hβr Fr hFr (y : SL(2, L)),
+      rw [E6Two.step_rootSL2_of_charTwo S hβr Fr hFr (y : SL(2, L)),
         show S.ρ β = β from (hρ β hβr).trans hfix]
       congr 1
       exact hmapfix y
@@ -435,8 +377,8 @@ theorem twE6SplitWeyl_mem_rationalComponent
             (Matrix.SpecialLinearGroup.map Fr (y : SL(2, L))) := by
         rw [MonoidHom.id_apply]; exact hψapply y
       rw [hψapply y, h1]
-      rw [map_mul, tw_step_rootSL2_of_charTwo S hβr Fr hFr (y : SL(2, L)),
-        tw_step_rootSL2_of_charTwo S ((S.frob.isRoot_iff β).2 hβr) Fr hFr
+      rw [map_mul, E6Two.step_rootSL2_of_charTwo S hβr Fr hFr (y : SL(2, L)),
+        E6Two.step_rootSL2_of_charTwo S ((S.frob.isRoot_iff β).2 hβr) Fr hFr
           (Matrix.SpecialLinearGroup.map Fr (y : SL(2, L))), hρρ, hmapfixFr y]
       exact (hcomm (y : SL(2, L)) (Matrix.SpecialLinearGroup.map Fr (y : SL(2, L)))).eq.symm
     have hperf : Group.IsPerfect X := hQ.1

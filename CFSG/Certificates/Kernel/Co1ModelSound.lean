@@ -25,22 +25,6 @@ private noncomputable def mv (MPT : ℕ → ℕ) (MM g : ℕ) : Equiv.Perm (Fin 
 private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-private theorem andB_intro {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  subst ha hb
-  rfl
-
-private theorem rec_and {f : Nat → Bool} : ∀ m,
-    Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m = true →
-      ∀ g < m, f g = true
-  | 0, _, g, hg => absurd hg (Nat.not_lt_zero g)
-  | m + 1, h, g, hg => by
-    have h' : andB (Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m)
-        (f m) = true := h
-    obtain ⟨h1, h2⟩ := andB_true h'
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hg with hg | rfl
-    · exact rec_and m h1 g hg
-    · exact h2
-
 private theorem nrec_ind {Q : ℕ → ℕ → Prop} {x : ℕ} {s : ℕ → ℕ → ℕ} {N : ℕ} (hx : Q 0 x)
     (hs : ∀ i a, i < N → Q i a → Q (i + 1) (s i a)) :
     ∀ m, m ≤ N → Q m (Nat.rec (motive := fun _ => ℕ) x s m)
@@ -52,26 +36,10 @@ private theorem brec_eq_of {c : Bool} {x : ℕ} (hc : c = true) :
   subst hc
   rfl
 
-private theorem letV_map {A B : Type*} [Group A] [Group B] (f : A →* B) (y : ℕ → A) (l : ℕ) :
-    f (letV y l) = letV (fun g => f (y g)) l := by
-  unfold letV
-  split_ifs <;> simp
-
-private theorem bval_map {A B : Type*} [Group A] [Group B] (f : A →* B) (y : ℕ → A) (W n : ℕ) :
-    f (bval y W n) = bval (fun g => f (y g)) W n := by
-  unfold bval
-  rw [map_list_prod, List.map_map]
-  exact congrArg List.prod (List.map_congr_left fun i _ => letV_map f y _)
-
 private theorem prod_map {A B : Type*} [Group A] [Group B] (f : A →* B) (y : ℕ → A) (w : List ℕ) :
     f (w.map (letV y)).prod = (w.map (letV fun g => f (y g))).prod := by
   rw [map_list_prod, List.map_map]
-  exact congrArg List.prod (List.map_congr_left fun i _ => letV_map f y _)
-
-private theorem bval_succ {A : Type*} [Group A] (y : ℕ → A) (W i : ℕ) :
-    bval y W (i + 1) = bval y W i * letV y (wLet W i) := by
-  unfold bval
-  rw [List.range_succ, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton]
+  exact congrArg List.prod (List.map_congr_left fun i _ => CertificateChecks.KernelCo2.letV_map f y _)
 
 private theorem letter_sem {MPT : ℕ → ℕ} {MM ng l : ℕ} (hng : ng < 128)
     (hperm : ∀ g < ng, mget MM g < 255 ∧ isPerm (MPT (mget MM g)) = true) (hl : l < 2 * ng) :
@@ -101,8 +69,8 @@ private theorem evalLce_sem {MPT : ℕ → ℕ} {MM ng E : ℕ} (hng : ng < 128)
     omega
   have hc : andB (Nat.blt (nat_lit 0) a) (Nat.blt (mget MM (Nat.shiftRight (wLet (wWord E) i) (nat_lit 1)))
       (nat_lit 255)) = true :=
-    andB_intro (Nat.blt_eq.mpr (isP_pos ha1)) (Nat.blt_eq.mpr (hperm _ hg).1)
-  rw [brec_eq_of hc, bval_succ]
+    LCE.andB_intro (Nat.blt_eq.mpr (isP_pos ha1)) (Nat.blt_eq.mpr (hperm _ hg).1)
+  rw [brec_eq_of hc, CertificateChecks.KernelFi22.bval_snoc]
   have hd : Nat.shiftRight (wLet (wWord E) i) (nat_lit 1) = wLet (wWord E) i / 2 := by
     rw [Nat.shiftRight_eq', Nat.shiftRight_eq_div_pow]
   obtain ⟨hL1, hL2⟩ := letter_sem (MPT := MPT) hng hperm hl
@@ -155,7 +123,7 @@ theorem faithful_sound {MPT RT ET : ℕ → ℕ} {MM R ng ne n Gp : ℕ}
   set m := mv MPT MM with hm
   have hrelM : ∀ r < R, bval m (wWord (RT r)) (wLen (RT r)) = 1 := by
     intro r hr
-    have he := Nat.eq_of_beq_eq_true (rec_and _ hrel r hr)
+    have he := Nat.eq_of_beq_eq_true (KS.P16.rec_and _ hrel r hr)
     rw [← (evalLce_sem hng hperm (hRL r hr)).2, he, perm16_idP]
   have hwM : (w.map (letV m)).prod = 1 := by
     have h := (wcodeL_sem hng hperm w idP hw isP_idP).2
@@ -201,11 +169,11 @@ theorem faithful_sound {MPT RT ET : ℕ → ℕ} {MM R ng ne n Gp : ℕ}
     rw [map_one]
     apply Prod.ext
     · change (MonoidHom.fst G (Equiv.Perm (Fin 16))).comp ι (bval y' (wWord (RT r)) (wLen (RT r))) = 1
-      rw [bval_map]
+      rw [McLD.bval_map]
       simp only [hfst]
       exact hy r hr
     · change (MonoidHom.snd G (Equiv.Perm (Fin 16))).comp ι (bval y' (wWord (RT r)) (wLen (RT r))) = 1
-      rw [bval_map]
+      rw [McLD.bval_map]
       simp only [hsnd]
       exact hrelM r hr
   obtain ⟨hfin, hcard⟩ := hbound (FreeGroup ℕ ⧸ φ.ker) y' hrelH

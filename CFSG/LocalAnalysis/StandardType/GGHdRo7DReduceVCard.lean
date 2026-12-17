@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DDefs
+import CFSG.Mathlib.LinearAlgebra.Alternating.DomCoprod
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.StandardType.HdRo7D
 open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7DCardAux_ext {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {m : ℕ} {b : Module.Basis (Fin m) (ZMod p) V} {a₁ a₂ : V ≃ₗ[ZMod p] V}
-    (h : ∀ i, a₁ (b i) = a₂ (b i)) : a₁ = a₂ := by
-  have hlin : (a₁ : V →ₗ[ZMod p] V) = (a₂ : V →ₗ[ZMod p] V) := b.ext h
-  exact LinearEquiv.ext (fun v => congrArg (fun f : V →ₗ[ZMod p] V => f v) hlin)
 
 private lemma hdRo7DCardAux_injective (hN : DNormalizerLeaf) {n : ℕ} {V : Type}
     [AddCommGroup V] [Module (ZMod 3) V]

@@ -3,8 +3,10 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldY
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.Foundations.SteinbergCADefinitionNodes
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,21 +33,6 @@ private theorem s888_component_center_eq_bot {Y : Type} [Group Y] [Finite Y]
     (hZY : center Y = ⊥) (hlayer : goldschmidtLayer Y = ⊤)
     {K : Subgroup Y} (hK : IsComponent K) : center ↥K = ⊥ :=
   GoldY.component_center_eq_bot hZY hlayer ((s888_isComponent_iff_openComponentOf K).1 hK)
-
-private theorem s888_goldschmidtSimpleType_of_mulEquiv {L M : Type} [Group L] [Group M]
-    (h : goldschmidtSimpleType L) (e : L ≃* M) : goldschmidtSimpleType M := by
-  classical
-  simp only [goldschmidtSimpleType] at h ⊢
-  rcases h with ⟨f, hf, hne⟩ | ⟨n, hn, hne⟩ | ⟨f, hf, hne⟩ |
-    ⟨p, f, hp, hpo, hf, hp5, h8, hne⟩ | ⟨m, hm, hcard⟩ | hne
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans hne.some⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans hne.some⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans hne.some⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨p, f, hp, hpo, hf, hp5, h8, ⟨e.symm.trans hne.some⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, (Nat.card_congr e.toEquiv).symm.trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans hne.some⟩))))
 
 private theorem s888_pi_eval_surjective {ι : Type*} (i : ι) {G : ι → Type*}
     [∀ i, Group (G i)] : Function.Surjective (Pi.evalMonoidHom G i) := by
@@ -165,7 +152,7 @@ theorem omega1_commutes_of_layer (hN11a : S_N11a) (hN11c : S_N11c) {Y : Type} [G
     s888_omega1_le_pi _ _ hT'pi
   have hΩ' : IsMulCommutative (Omega1 (T' : Subgroup (∀ K : ComponentIndex Y, ↥(K.1)))) := by
     rw [hT'coe, GoldY.omega1_map e.symm.toMonoidHom e.symm.injective]
-    exact isMulCommutative_map hΩ e.symm.toMonoidHom
+    exact isMulCommutative_map_conjSub hΩ e.symm.toMonoidHom
   have hcentral : ∀ K : ComponentIndex Y,
       ∀ z ∈ Omega1 (SK K : Subgroup ↥(K.1)), ∀ w ∈ (SK K : Subgroup ↥(K.1)), z * w = w * z := by
     intro K
@@ -177,10 +164,10 @@ theorem omega1_commutes_of_layer (hN11a : S_N11a) (hN11c : S_N11c) {Y : Type} [G
       s888_goldschmidtSimpleType_of_mulEquiv
         (hc K.1 ((s888_isComponent_iff_openComponentOf K.1).1 K.2)) eK
     refine s888_omega1_central_of_goldtype hN11a hN11c htype (SK K) ?_
-    refine GoldY.isMulCommutative_of_map
+    refine isMulCommutative_of_map
       (MonoidHom.mulSingle (fun K : ComponentIndex Y => ↥(K.1)) K)
       (fun a b h => Pi.mulSingle_injective K h) ?_
-    exact GoldY.isMulCommutative_of_le
+    exact abelian_of_le
       (s888_omega1_map_mulSingle_le _ _ hT'pi K) hΩ'
   intro t ht d hd
   let x : (∀ K : ComponentIndex Y, ↥(K.1)) := e.symm t

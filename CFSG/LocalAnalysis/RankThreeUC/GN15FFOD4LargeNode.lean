@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.NodeBound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -31,15 +33,6 @@ open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.C
     [1, -1, 1, -1], [1, 1, -2, 1], [1, 1, -1, -1], [1, 1, -1, 1], [1, 1, 0, -1], [2, 0, -1, 0]]
 
 @[expose] def centerV : List ℤ := [2, 2, 4, 2]
-
-private theorem wordProd_smul_D4
-    (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    (coxeterSystem .D4).wordProd l • v = l.foldr (reflect .D4) v :=
-  wordProd_smul' (τ := .D4) l v
-
-private theorem ofFn_foldr_reflectG_D4 (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
-    List.ofFn (l.foldr (reflect .D4) v) = l.foldr (reflectLG .D4) (List.ofFn v) :=
-  ofFn_foldr_reflectG (τ := .D4) l v
 
 private theorem centerU_foldr_single : ∀ j : Fin 8,
     (centerU j).foldr (reflectLG .D4) (List.ofFn (Pi.single (2 : Fin 4) 1 :

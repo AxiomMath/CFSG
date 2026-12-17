@@ -103,7 +103,7 @@ theorem commutator_barM_thompsonJ_eq (hL : IsWeakSBlock M S L)
     ⁅barM M L, barM M (thompsonJ S)⁆ = barM M L := by
   set Lb := barM M L with hLb
   set Jb := barM M (thompsonJ S) with hJb
-  have hJS : thompsonJ S ≤ S := CFSG.Quasithin.C1GN.thompsonJ_le S
+  have hJS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hJbN : Jb ≤ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     barM_le_normalizer_barM (hJS.trans hSL)
   have hKle : ⁅Lb, Jb⁆ ≤ Lb := by
@@ -151,7 +151,7 @@ theorem commutator_barM_thompsonJ_eq (hL : IsWeakSBlock M S L)
       exact congrArg Subtype.val this
     have h2 : ⁅⁅Jb, Lb⁆, Lb⁆ = ⊥ := by rw [Subgroup.commutator_comm Jb Lb]; exact h1
     have h3 : ⁅⁅Lb, Lb⁆, Jb⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-    rw [CFSG.AGLEmbedding.barM_perfect hL.le hL.perfect] at h3
+    rw [WeakBlockModuleData.barM_perfect hL.le hL.perfect] at h3
     have hLJM : ⁅L, thompsonJ S⁆ ≤ M := (Subgroup.commutator_le.mpr fun a ha b hb =>
       M.mul_mem (M.mul_mem (M.mul_mem (hL.le ha) (hSM (hJS hb))) (M.inv_mem (hL.le ha)))
         (M.inv_mem (hSM (hJS hb))))

@@ -44,7 +44,7 @@ theorem exists_good_of_le_inner {p : ℕ} {S : Type} [Group S] (hZ : Subgroup.ce
     (hcard : Nat.card D = p ^ 2) (hDi : D ≤ inner S) :
     ∃ β ∈ D, β ≠ 1 ∧ ∃ P : Subgroup S, P ≤ fixSubgroup β ∧ ⁅P, P⁆ = P ∧ p ∣ Nat.card P := by
   let c : S →* MulAut S := MulAut.conj
-  have hc : Function.Injective c := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hc : Function.Injective c := conj_injective_of_center_bot hZ
   let E : Subgroup S := D.comap c
   have hE : IsElemAbelian p E := hD.comap hc
   have hmap : E.map c = D := Subgroup.map_comap_eq_self hDi

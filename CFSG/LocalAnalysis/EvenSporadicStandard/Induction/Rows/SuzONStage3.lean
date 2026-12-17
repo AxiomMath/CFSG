@@ -90,7 +90,7 @@ theorem on_finite_even : ∀ s ∈ [TauCeti.SporadicName.ONan], ∀ (Y : Type) [
   refine ⟨hfin, ?_⟩
   obtain ⟨e⟩ := h
   have e' : Y ≃* CFSG.Blueprint.NativeSporadic.ON := e
-  rw [Nat.card_congr e'.toEquiv, CFSG.Sporadic.ON.card_ON]
+  rw [Nat.card_congr e'.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
   decide
 
 theorem outTwoCovers_on : OutTwoCovers [.ONan] := by

@@ -17,7 +17,7 @@ theorem czListEq_eq : ∀ {a b : List Nat}, czListEq a b = true → a = b
   | _ :: _, [], h => by simp [czListEq] at h
   | x :: a, y :: b, h => by
     have h' : andB (Nat.beq x y) (czListEq a b) = true := h
-    obtain ⟨h1, h2⟩ := P117.andB_iff.1 h'
+    obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 h'
     rw [Nat.eq_of_beq_eq_true h1, czListEq_eq h2]
 
 theorem gAnyL_iff (p : Nat → Bool) : ∀ l : List Nat, gAnyL p l = true ↔ ∃ a ∈ l, p a = true
@@ -60,26 +60,26 @@ theorem kGrp17_sound (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO u0 : Nat
   intro l hl
   unfold kGrp17 at h
   beta_reduce at h
-  obtain ⟨hlen, h⟩ := P117.andB_iff.1 h
-  obtain ⟨hclo, h⟩ := P117.andB_iff.1 h
-  rw [SC.neStrictB_eq] at h
+  obtain ⟨hlen, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hclo, h⟩ := SortTree.andB_true_iff.1 h
+  rw [CzJ.neStrictB_eq] at h
   have hz := (S17.sZipAll_iff _ U K).1 h l hl
   unfold kGrpOne at hz
-  rw [SC.neStrictB_eq, SC.neStrictB_eq] at hz
-  obtain ⟨hC, hz⟩ := P117.andB_iff.1 hz
-  obtain ⟨hN, hz⟩ := P117.andB_iff.1 hz
-  obtain ⟨hK, hz⟩ := P117.andB_iff.1 hz
+  rw [CzJ.neStrictB_eq, CzJ.neStrictB_eq] at hz
+  obtain ⟨hC, hz⟩ := SortTree.andB_true_iff.1 hz
+  obtain ⟨hN, hz⟩ := SortTree.andB_true_iff.1 hz
+  obtain ⟨hK, hz⟩ := SortTree.andB_true_iff.1 hz
   have hC' := czListEq_eq hC
   unfold kAll17
-  rw [SC.neStrictB_eq, SC.neStrictB_eq]
+  rw [CzJ.neStrictB_eq, CzJ.neStrictB_eq]
   beta_reduce
   rw [hN, hC']
   dsimp only
-  rw [P117.andB_iff, P117.andB_iff]
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff]
   refine ⟨hK, hlen, ?_⟩
   unfold sZxR
   beta_reduce
-  rw [P117.andB_iff]
+  rw [SortTree.andB_true_iff]
   exact ⟨hclo, hz⟩
 
 theorem kGrpAt_sound (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO : Nat)

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.NoOrderNine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairRankBook
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -240,18 +241,6 @@ theorem exists_order_three_noncentral_of_cover {M S L : Subgroup G} (hLM : L ≤
     · exact absurd h hno
   rw [← h3]
   exact pow_orderOf_eq_one a
-
-theorem card_inf_centralizer_eq_card_center {Q : Type*} [Group Q] (A : Subgroup Q) :
-    Nat.card (A ⊓ Subgroup.centralizer (A : Set Q) : Subgroup Q) =
-      Nat.card (Subgroup.center ↥A) := by
-  apply Nat.card_congr
-  exact
-    { toFun := fun x => ⟨⟨x.1, x.2.1⟩, Subgroup.mem_center_iff.mpr fun g =>
-        Subtype.ext ((Subgroup.mem_centralizer_iff.mp x.2.2) (g : Q) g.2)⟩
-      invFun := fun z => ⟨z.1.1, z.1.2, Subgroup.mem_centralizer_iff.mpr fun h hh =>
-        congrArg Subtype.val ((Subgroup.mem_center_iff.mp z.2) ⟨h, hh⟩)⟩
-      left_inv := fun x => rfl
-      right_inv := fun z => rfl }
 
 theorem blockRankClauses_nineThreeFour {M S L : Subgroup G} (hL : IsWeakSBlock M S L)
     (h4 : NineThreeFour M S L) (h3L : BlockHasThree M S L) : BlockRankClauses M S L := by

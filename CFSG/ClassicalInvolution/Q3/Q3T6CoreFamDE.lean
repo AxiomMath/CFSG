@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreFam
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenL62
 public import CFSG.ClassicalInvolution.Uniform.UHypOmegaGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -116,7 +117,7 @@ theorem dEdgeless_conjFamily_sec (hK : Q3.IsClassicalMember3 K z)
         (hI.conj (c₂ : G)).ne_one] at hcard
       omega
     · obtain ⟨-, -, -, hcyc, -⟩ := hV3
-      exact hxy (Subtype.ext (commute_of_isCyclic hcyc (hRV ⟨x, hx, rfl⟩) (hRV ⟨y, hy, rfl⟩)))
+      exact hxy (Subtype.ext (mul_comm_of_isCyclic hcyc (hRV ⟨x, hx, rfl⟩) (hRV ⟨y, hy, rfl⟩)))
     · exact hDE _ hK₁Ω _ hK₂Ω (Or.inl ⟨hK₂Ω, hJne.symm, V, hV4, hV.1.trans inf_le_left,
         (hV.1.trans inf_le_right).trans (centralizer_le_normalizer_conj hN (c₁ : G))⟩)
   intro M₁ hM₁ M₂ hM₂ hadj

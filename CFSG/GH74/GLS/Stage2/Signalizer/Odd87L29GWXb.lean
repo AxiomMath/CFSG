@@ -59,16 +59,6 @@ theorem isSolvable_psl2_of_card_three {K : Type} [Field K] [Finite K] (h : Nat.c
   have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
   exact Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
 
-theorem isSolvable_pgl2_of_card_three {K : Type} [Field K] [Finite K] (h : Nat.card K = 3) :
-    Group.IsSolvable (PGL2 K) := by
-  let : Fintype K := Fintype.ofFinite K
-  have hFcard : Fintype.card K = 3 := by simpa [Nat.card_eq_fintype_card] using h
-  let eK : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three hFcard
-  let eP : PGL2 K ≃* Equiv.Perm (Fin 4) :=
-    (pgl2RingEquiv eK).symm.trans pgl2_three_equiv_perm
-  have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
-  exact Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
-
 theorem dgroup_structure_of_psl2 {M : Type} [Group M] [Finite M] (hns : ¬ Group.IsSolvable M)
     (K : Type) [Field K] [Finite K] (hK : IsOddPrimePower (Nat.card K))
     (L : Subgroup M) [L.Normal] (hL : Odd L.index) (e : ↥L ≃* PSL2 K) :

@@ -21,7 +21,7 @@ theorem outerFixedOddFree_psu3 : OuterFixedOddFree .PSU 3 := by
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 3 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .PSU 3 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .PSU 3 3 1 Nat.prime_three hFT hadm).1).1⟩
   obtain ⟨e₀, -⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) (by norm_num) hadm

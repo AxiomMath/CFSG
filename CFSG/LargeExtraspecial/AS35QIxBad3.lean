@@ -15,7 +15,6 @@ public import CFSG.LargeExtraspecial.AS35LMain
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -45,7 +44,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.Literature.FSmithTheorem2
 public import CFSG.Sporadic.Co2Smith.CClosure
 public import CFSG.Sporadic.Co2Smith.CTree
@@ -58,13 +56,9 @@ public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.Th.KernelCentralizer
 public import CFSG.Sporadic.ThSchreier.Max3Action
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
@@ -84,7 +78,6 @@ public import Certificates.Certificate8052
 public import Certificates.Data.CFSGNative.Co2Smith.Orbit8
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
 public section

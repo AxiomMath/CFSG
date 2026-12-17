@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.ConsistencyA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,7 +13,7 @@ section Perfect
 
 theorem map_conjSub_eq {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) (g : X)
     (R : Subgroup X) : (conjSub g R).map φ = conjSub (φ g) (R.map φ) :=
-  map_map_conj φ g R
+  map_map_conj_comm φ g R
 
 theorem eq_of_map_eq_of_perfect_ker_central {H X : Type*} [Group H] [Group X] (φ : H →* X)
     (hker : φ.ker ≤ Subgroup.center H) {A B : Subgroup H} (hA : A ≤ ⁅A, A⁆) (hB : B ≤ ⁅B, B⁆)
@@ -34,11 +35,6 @@ theorem conjSub_perfect {G : Type*} [Group G] {A : Subgroup G} (hA : A ≤ ⁅A,
   unfold conjSub
   rw [← Subgroup.map_commutator]
   exact Subgroup.map_mono hA
-
-theorem commutes_map_hom {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) {A B : Subgroup X}
-    (h : Commutes A B) : Commutes (A.map φ) (B.map φ) := by
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  rw [← map_mul, ← map_mul, h x hx y hy]
 
 
 theorem commutes_sup_of_both {G : Type*} [Group G] {A₁ A₂ B : Subgroup G} (h₁ : Commutes A₁ B)

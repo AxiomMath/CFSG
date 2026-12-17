@@ -95,7 +95,7 @@ theorem w_gen_mem {L : Subgroup G} {e : L ≃* T46} {k j : ℕ} {X : Subgroup G}
   have hmem : phiG e (yamGen j) *
       ((phiG e (yamGen k))⁻¹ * phiG e (yamGen j) * phiG e (yamGen k)) * phiG e (yamGen j) ∈
       X ⊔ conjR X (phiG e (yamGen k)) :=
-    mul_mem (mul_mem (mem_sup_left hX) (mem_sup_right (conj_mem_conjR hX))) (mem_sup_left hX)
+    mul_mem (mul_mem (Subgroup.mem_sup_left hX) (Subgroup.mem_sup_right (conj_mem_conjR hX))) (Subgroup.mem_sup_left hX)
   rwa [← h1] at hmem
 
 theorem section3Out {G : Type} [Group G] [Finite G] {L : Subgroup G}

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,13 +37,13 @@ theorem prime_dvd_aut_eq_two_or_five {G : Type} [Group G] [Finite G] {T X : Subg
   have hXVN : X ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hXTV
   have hTVN : T ≤ Subgroup.normalizer (V : Set G) := le_sup_right.trans hXTV
   have hhV : h ∈ Subgroup.normalizer (V : Set G) :=
-    A4.mem_normalizer_commutator (normalizer_le_normalizer_omegaOneCenterOf _ hhR) hhX
+    mem_normalizer_commutator' (normalizer_le_normalizer_omegaOneCenterOf _ hhR) hhX
   have hQV : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) := pCoreOf_le_centralizer_vOf hX
   have hR := inf_centralizer_vOf_le hX hsolv hVne
   have hO2 := pCoreOf_autOn_vOf_eq_bot hT hX hsolv hVne
   obtain ⟨hXsXb, hXbN, hXsexp, hXb2⟩ := autOn_vOf_facts hT hX hpow
   have hcardXs' : Nat.card (autOn X V) = (X ⊓ Subgroup.centralizer (V : Set G)).relIndex X :=
-    card_autOn_eq_relIndex hXVN
+    AutOn.card_autOn_eq_relIndex hXVN
   have hmul := Subgroup.relIndex_mul_relIndex (pCoreOf 2 X)
     (X ⊓ Subgroup.centralizer (V : Set G)) X (le_inf (pCoreOf_le 2 X) hQV) inf_le_left
   have hdvd : (X ⊓ Subgroup.centralizer (V : Set G)).relIndex X ∣ (pCoreOf 2 X).relIndex X :=
@@ -85,7 +88,7 @@ theorem prime_dvd_aut_eq_two_or_five {G : Type} [Group G] [Finite G] {T X : Subg
       rw [Subgroup.commutator_le]
       intro x hx y hy
       apply hle
-      refine ⟨commutator_le_self X (Subgroup.commutator_mem_commutator hx hy), ?_⟩
+      refine ⟨Subgroup.commutator_le_self X (Subgroup.commutator_mem_commutator hx hy), ?_⟩
       have h2 : conjAct V ⁅(⟨x, hXVN hx⟩ : Subgroup.normalizer (V : Set G)), ⟨y, hXVN hy⟩⁆ =
           1 := by
         rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -119,7 +122,7 @@ theorem prime_dvd_aut_eq_two_or_five {G : Type} [Group G] [Finite G] {T X : Subg
   obtain ⟨r, -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := hAQ
   set D := ⁅pCoreOf 5 Xb, A⁆ with hDdef
   have hDO5 : D ≤ pCoreOf 5 Xb :=
-    commutator_le_left_of_le_normalizer (hA2.le.trans (le_normalizer_pCoreOf 5 Xb))
+    comm_le_of_le_normalizer (hA2.le.trans (le_normalizer_pCoreOf 5 Xb))
   have hDXs : D ≤ Xs := hO5 ▸ hDO5
   have hDXk : D ∈ Xk Xb 2 := ⟨hDXs.trans hXsF, by rw [hDcard], by rw [hDrk]⟩
   set hh := conjAct V ⟨h, hhV⟩ with hhh
@@ -177,7 +180,7 @@ theorem prime_dvd_aut_eq_two_or_five {G : Type} [Group G] [Finite G] {T X : Subg
     have h1 := hTE t ht _ hgE
     rw [hconj] at h1
     exact h1
-  have hΦX : ⁅X, X⁆ ⊔ pCoreOf 2 X ≤ X := sup_le (commutator_le_self X) (pCoreOf_le 2 X)
+  have hΦX : ⁅X, X⁆ ⊔ pCoreOf 2 X ≤ X := sup_le (Subgroup.commutator_le_self X) (pCoreOf_le 2 X)
   have hTΦ : T ≤ Subgroup.normalizer ((Et ⊔ (⁅X, X⁆ ⊔ pCoreOf 2 X) : Subgroup G) : Set G) :=
     fun t ht => Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨hTEt ht, mem_normalizer_frattini (hX.2.1 ht)⟩
@@ -201,7 +204,7 @@ theorem prime_dvd_aut_eq_two_or_five {G : Type} [Group G] [Finite G] {T X : Subg
     have hcomm : ∀ x ∈ X, h * x * h⁻¹ * x⁻¹ ∈ ⁅X, X⁆ ⊔ pCoreOf 2 X := by
       intro x hx
       rw [← hcase, sup_comm] at hx
-      obtain ⟨φ, hφ, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hΦN).1 hx
+      obtain ⟨φ, hφ, e, he, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hΦN).1 hx
       obtain ⟨heX, heE⟩ := (mem_map_comap_actionOn hXVN).mp he
       have h1 : h * φ * h⁻¹ ∈ ⁅X, X⁆ ⊔ pCoreOf 2 X :=
         (Subgroup.mem_normalizer_iff.mp (mem_normalizer_frattini hhX) φ).mp hφ

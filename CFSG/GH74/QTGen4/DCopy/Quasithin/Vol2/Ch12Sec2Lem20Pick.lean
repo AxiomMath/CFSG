@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20Pick
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem20B68
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,7 +63,7 @@ theorem pre12_2_21_of_inv_F4 (h1222 : Stmt12_2_2_F4) (h1216 : Stmt12_2_16_F4)
   have hvinv : v⁻¹ = v := hinv2 hv2
 
   set A := CFSG.conjugate V h with hAdef
-  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => Lem21Post.mem_conjugate_iff
+  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   have hA2 : ∀ y ∈ A, y ^ 2 = 1 := fun y hy => by
     have := hV2 _ ((hAmem y).mp hy)
     rw [conj_pow] at this
@@ -80,7 +84,7 @@ theorem pre12_2_21_of_inv_F4 (h1222 : Stmt12_2_2_F4) (h1216 : Stmt12_2_16_F4)
   have hTIV : IsTISetIn V ⊤ := by
     refine ⟨le_top, fun g _ hg => ?_⟩
     rcases hTI g with h1 | h1
-    · exact absurd (mem_normalizer_of_conjugate_eq h1) hg
+    · exact absurd (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1) hg
     · exact h1
   have hAV : A ≠ V := fun h1 => hvN (h1 ▸ Subgroup.le_normalizer hvV)
   have hVA : V ⊓ A = ⊥ := (hTI h).resolve_left hAV
@@ -95,12 +99,12 @@ theorem pre12_2_21_of_inv_F4 (h1222 : Stmt12_2_2_F4) (h1216 : Stmt12_2_16_F4)
     have hk : ∀ y : G, (h * g * h⁻¹) * (h * y * h⁻¹) * (h * g * h⁻¹)⁻¹ =
         h * (g * y * g⁻¹) * h⁻¹ := fun y => by group
     have hy2' : h * x * h⁻¹ ∈ CFSG.conjugate V (h * g * h⁻¹) := by
-      rw [Lem21Post.mem_conjugate_iff, hk]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hk]
       exact hy2
     rcases hTI (h * g * h⁻¹) with h1 | h1
     · exfalso
       apply hg
-      have hkN := mem_normalizer_of_conjugate_eq h1
+      have hkN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1
       rw [Subgroup.mem_normalizer_iff] at hkN ⊢
       intro y
       rw [hAmem, hAmem, ← hk]
@@ -156,7 +160,7 @@ theorem pre12_2_21_of_inv_F4 (h1222 : Stmt12_2_2_F4) (h1216 : Stmt12_2_16_F4)
     rw [hUBc, Subgroup.mem_bot] at this
     exact commutatorElement_eq_one_iff_mul_comm.mp this
   have hYdec : ∀ y ∈ Y, ∃ a ∈ U₀, ∃ b ∈ B, a * b = y := fun y hy =>
-    Sec121Thm.exists_mul_of_mem_sup hUBcomm hy
+    exists_mul_of_mem_sup' hUBcomm hy
   have hYc : ∀ x ∈ Y, ∀ y ∈ Y, x * y = y * x := by
     intro x hx y hy
     obtain ⟨a, ha, b, hb, rfl⟩ := hYdec x hx
@@ -429,7 +433,7 @@ theorem pre12_2_21_of_inv_F4 (h1222 : Stmt12_2_2_F4) (h1216 : Stmt12_2_16_F4)
       · rw [hk, zpow_one]
         exact ⟨⟨a, ha⟩, rfl⟩
   have hcardA : Nat.card (autOn Y V) = Nat.card U₀ := by
-    rw [card_autOn_eq_relIndex hYNV, hYCV]
+    rw [AutOn.card_autOn_eq_relIndex hYNV, hYCV]
     show (U₀.subgroupOf Y).index = _
     rw [← hker, Subgroup.index_ker, hrange]
   have hle : autOn Y V ≤ transvAxis (U₀.subgroupOf V) := by

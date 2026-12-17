@@ -16,50 +16,6 @@ open Subgroup CFSG.Blueprint
 variable {G Pr : Type} [Group G] [Group Pr] {L : Subgroup G} {s : G} {X : Subgroup Pr} [X.Normal]
   {y : Pr} {ρ : ↥L →* ↥X}
 
-private theorem oddCentralCover_of_ker_le {A B : Type} [Group A] [Group B] (φ : A →* B)
-    (hsurj : Function.Surjective φ) {N : Subgroup A} (hker : φ.ker ≤ N) (hNc : N ≤ center A)
-    (hNodd : Odd (Nat.card N)) : OddCentralCover φ :=
-  ⟨hsurj, hker.trans hNc, hNodd.of_dvd_nat (Subgroup.card_dvd_of_le hker)⟩
-
-private theorem isComponentIn_map_iff' {A M : Type} [Group A] [Group M] (f : A →* M)
-    (hf : Function.Injective f) {K H : Subgroup A} :
-    IsComponentIn (K.map f) (H.map f) ↔ IsComponentIn K H := by
-  constructor
-  · intro h
-    have hle : K ≤ H := (Subgroup.map_le_map_iff_of_injective hf).mp h.1
-    refine ⟨hle, ?_⟩
-    let e : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-    have heq : (K.subgroupOf H).map e.toMonoidHom = (K.map f).subgroupOf (H.map f) := by
-      apply Subgroup.map_injective (Subgroup.subtype_injective (H.map f))
-      rw [Subgroup.map_map]
-      have hcomp : ((H.map f).subtype).comp e.toMonoidHom = f.comp H.subtype := by
-        ext m
-        rfl
-      rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hle,
-        Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (Subgroup.map_mono hle)]
-    have h' : IsComponent ((K.subgroupOf H).map e.toMonoidHom) := by
-      rw [heq]
-      exact h.2
-    have hc := CFSG.LocalCores.isComponent_map_mulEquiv e.symm h'
-    have heq' : ((K.map f).subgroupOf (H.map f)).map e.symm.toMonoidHom = K.subgroupOf H := by
-      rw [← heq, CFSG.LocalCores.map_map_symm]
-    rw [heq] at hc
-    rw [heq'] at hc
-    exact hc
-  · intro h
-    refine ⟨Subgroup.map_mono h.1, ?_⟩
-    let e : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-    have heq : (K.subgroupOf H).map e.toMonoidHom = (K.map f).subgroupOf (H.map f) := by
-      apply Subgroup.map_injective (Subgroup.subtype_injective (H.map f))
-      rw [Subgroup.map_map]
-      have hcomp : ((H.map f).subtype).comp e.toMonoidHom = f.comp H.subtype := by
-        ext m
-        rfl
-      rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le h.1,
-        Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (Subgroup.map_mono h.1)]
-    rw [← heq]
-    exact CFSG.LocalCores.isComponent_map_mulEquiv e h.2
-
 theorem Sec4FDCover.exists_component_of_component [Finite G] [Finite Pr]
     (h : Sec4FDCover L s X y ρ) {v : G} (hvL : v ∈ L) (_hvs : v * s = s * v) (hvv : v * v = 1)
     {K : Subgroup Pr}

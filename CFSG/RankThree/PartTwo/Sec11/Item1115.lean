@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
 public import CFSG.RankThree.PartTwo.Sec11.Item1113
 public import CFSG.RankThree.PartTwo.Sec11.Final
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -31,15 +32,15 @@ theorem Sec11Data.inf_normalizer_L (h45 : Sec4.Item4_5) (h113 : Item113) {A : Su
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc3 : c ^ 3 = 1 := h.mem_partTwoF.1.2 c h.mem_A
   have hc3' : orderOf c = 3 := orderOf_eq_prime hc3 h.ne_one
-  have hRc := le_centralizer_of_le_normalizer_zpowers hc3' h.isSylowOf.isPGroup h.isSylowOf.le
+  have hRc := Sec12.le_centralizer_of_isPGroup hc3' h.isSylowOf.isPGroup h.isSylowOf.le
   have hRL := le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp hc3 h.ne_one
     h.isSylowOf.isPGroup hRc L h.mem_thetaComponentsAt
   have hPA := h.sec11P_le_normalizer_A h113
-  have hcC := c_mem_thetaQuotCentralizer h.mem_thetaComponentsAt
+  have hcC := Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hPH : sec11P R g ⊓ Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     rintro y ⟨hyP, hyN⟩
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     have h1 : y * c * y⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hPA hyP) c).mp h.mem_A
     have h2 : y * c * y⁻¹ ∈ Sec4.thetaQuotCentralizer L :=
       (Subgroup.mem_normalizer_iff.mp
@@ -72,7 +73,7 @@ theorem Sec11Data.R_le_normalizer_V (h45 : Sec4.Item4_5) {A : Subgroup G} {c : G
     R ≤ Subgroup.normalizer ((Subgroup.closure {s, x} : Subgroup G) : Set G) := by
   have hc3 : c ^ 3 = 1 := h.mem_partTwoF.1.2 c h.mem_A
   have hc3' : orderOf c = 3 := orderOf_eq_prime hc3 h.ne_one
-  have hRc := le_centralizer_of_le_normalizer_zpowers hc3' h.isSylowOf.isPGroup h.isSylowOf.le
+  have hRc := Sec12.le_centralizer_of_isPGroup hc3' h.isSylowOf.isPGroup h.isSylowOf.le
   have hRL := le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp hc3 h.ne_one
     h.isSylowOf.isPGroup hRc L h.mem_thetaComponentsAt
   rw [← h.inf_innerPreimage_eq]
@@ -89,12 +90,6 @@ theorem Sec11Data.R_le_normalizer_V (h45 : Sec4.Item4_5) {A : Subgroup G} {c : G
     have e : z = y⁻¹ * (y * z * y⁻¹) * y := by group
     rw [e]
     exact R.mul_mem (R.mul_mem (R.inv_mem hy) hz1) hy
-
-theorem Sec11Std.a_not_mem_innerPreimage {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
-    {R Y : Subgroup G} (h : Sec11Std G A c L a R Y) : a ∉ innerPreimage L := by
-  intro ha
-  obtain ⟨haN, hin⟩ := mem_innerPreimage_iff.mp ha
-  exact h.toHyp81.not_isInnerAut_induced hin
 
 theorem Sec11Data.r_not_mem_innerPreimage {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
     {R Y : Subgroup G} {d x s r g : G} (h : Sec11Data G A c L a R Y d x s r g) :
@@ -162,7 +157,7 @@ theorem Sec11Data.commutator_mem_V (h45 : Sec4.Item4_5) (h113 : Item113)
   rintro n ⟨hnH, hnP⟩
   have hc3 : c ^ 3 = 1 := h.mem_partTwoF.1.2 c h.mem_A
   have hc3' : orderOf c = 3 := orderOf_eq_prime hc3 h.ne_one
-  have hRc := le_centralizer_of_le_normalizer_zpowers hc3' h.isSylowOf.isPGroup h.isSylowOf.le
+  have hRc := Sec12.le_centralizer_of_isPGroup hc3' h.isSylowOf.isPGroup h.isSylowOf.le
   have hRL := le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp hc3 h.ne_one
     h.isSylowOf.isPGroup hRc L h.mem_thetaComponentsAt
   have hnL := h.toSec11Std.normalizer_le_normalizer_L h45 hnH

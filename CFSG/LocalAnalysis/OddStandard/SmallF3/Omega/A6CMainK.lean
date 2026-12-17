@@ -13,7 +13,4 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
-theorem a6c_e8LayerFact : Asc82E8LayerFact :=
-  Certificates.certificate442277
-
 end CFSG.OddStandard.SmallF3.Omega

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Kc3DfsK
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG.QuasithinUnique.A5.Kc3SporPerm
 
 @[expose] def okSizeB (c : Nat) : Bool :=
   Nat.beq c 0 || Nat.beq c 60 || Nat.beq c 90 || Nat.beq c 120 || Nat.beq c 150 || Nat.beq c 210
-
-theorem dlt (a b : Nat) : decide (a < b) = Nat.blt a b := by
-  cases h : Nat.blt a b
-  · simp only [decide_eq_false_iff_not]; intro h'; exact absurd (Nat.blt_eq.mpr h') (by simp [h])
-  · simp only [decide_eq_true_eq]; exact Nat.blt_eq.mp h
 
 @[expose] def g2B (M : Nat) (pr : Nat → Nat → Nat) (i j : Nat) : Bool :=
   Nat.blt i j && Nat.blt (pr i j) M && Nat.blt j (pr i j)
@@ -31,15 +27,15 @@ theorem dlt (a b : Nat) : decide (a < b) = Nat.blt a b := by
     Nat.blt l (pr (pr j k) l) && Nat.blt l (pr (pr (pr i j) k) l)
 
 theorem g2_eq (M : Nat) (pr : Nat → Nat → Nat) (i j : Nat) : g2 M pr i j = g2B M pr i j := by
-  simp only [g2, g2B, dlt]
+  simp only [g2, g2B, decLtN]
 
 theorem g3_eq (M : Nat) (pr : Nat → Nat → Nat) (i j k : Nat) :
     g3 M pr i j k = g3B M pr i j k := by
-  simp only [g3, g3B, dlt]
+  simp only [g3, g3B, decLtN]
 
 theorem g4_eq (M : Nat) (pr : Nat → Nat → Nat) (i j k l : Nat) :
     g4 M pr i j k l = g4B M pr i j k l := by
-  simp only [g4, g4B, dlt]
+  simp only [g4, g4B, decLtN]
 
 @[expose] noncomputable def leafV (ct : Nat → Nat → Nat)
     (e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 : Nat) : Bool :=

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInn
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -146,15 +148,6 @@ theorem pow_mem_ggFixDer_of_eq {p : ℕ} {R : Type} [Group R] {f : MulAut R}
     (h : ggFixDer f = ggFixSub f) : ∀ _g ∈ ggFixSub f, _g ^ p = 1 → _g ∈ ggFixDer f :=
   fun _g hg _ => h ▸ hg
 
-theorem center_eq_bot_of_simple_noncomm {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 section HasLabel
 
 
@@ -177,7 +170,7 @@ theorem fixAlt_of_hasLabel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : Type} [
     exact ⟨e' a, e' b, fun h => hab (e'.injective (by rw [map_mul, map_mul, h]))⟩
   obtain ⟨-, -, hconj, -⟩ := hRaw inferInstance hna'
   refine ⟨inferInstance, hna', e.trans e', ?_⟩
-  exact fixGeomP_of_inn' hZ hI hpK hconj (center_eq_bot_of_simple_noncomm hna') _
+  exact fixGeomP_of_inn' hZ hI hpK hconj (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna') _
 
 end HasLabel
 

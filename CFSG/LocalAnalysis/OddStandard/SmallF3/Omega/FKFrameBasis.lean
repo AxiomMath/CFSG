@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesSign
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,17 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 3) U] [FiniteDimensional (ZMod 3) U]
   {R : QuadraticForm (ZMod 3) U}
-
-private lemma fk_zmod3_eq_one_or_neg_one : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by
-  decide
-
-private lemma fk_add_self_eq_neg (a : ZMod 3) : a + a = -a := by
-  revert a
-  decide
-
-private lemma fk_two_nsmul_eq_neg (a : ZMod 3) : 2 • a = -a := by
-  revert a
-  decide
 
 private lemma fk_sign_pattern (w : Fin 3 → ZMod 3) (hw : ∀ i, w i = 1 ∨ w i = -1)
     (hne : ¬ ∀ i j, w i = w j) :
@@ -79,11 +70,11 @@ private theorem fk_equal_norm_basis (b : Module.Basis (Fin 3) (ZMod 3) U)
     have hb'2 : b' 2 = b r := by simp [b']
     have hnorm0 : R (b' 0) = R (b r) := by
       rw [hb'0, QuadraticMap.map_add (R : U → ZMod 3) (b p) (b q), ← ha_def, hq,
-        hpq0, add_zero, fk_add_self_eq_neg, hr]
+        hpq0, add_zero, zmod_add_self, hr]
     have hnorm1 : R (b' 1) = R (b r) := by
       rw [hb'1, sub_eq_add_neg, QuadraticMap.map_add (R : U → ZMod 3) (b p) (-(b q)),
         QuadraticMap.map_neg R (b q), QuadraticMap.polar_neg_right R (b p) (b q),
-        ← ha_def, hq, hpq0, neg_zero, add_zero, fk_add_self_eq_neg, hr]
+        ← ha_def, hq, hpq0, neg_zero, add_zero, zmod_add_self, hr]
     have hnorm2 : R (b' 2) = R (b r) := by rw [hb'2]
     have h01 : QuadraticMap.polar R (b' 0) (b' 1) = 0 := by
       rw [hb'0, hb'1, sub_eq_add_neg]
@@ -166,7 +157,7 @@ theorem fkFrameBasis_exists (hR : R.Nondegenerate) (hdim : Module.finrank (ZMod 
     exact QuadraticMap.IsOrtho.polar_eq_zero
       ((QuadraticMap.associated_isOrtho).mp (hborth i j hij))
   have hnorm : ∀ i, R (b i) = 1 ∨ R (b i) = -1 := fun i =>
-    fk_zmod3_eq_one_or_neg_one (R (b i)) (fk_norm_ne_zero b hborth hR i)
+    omm_sign_eq (R (b i)) (fk_norm_ne_zero b hborth hR i)
   exact fk_equal_norm_basis b hdim horth hnorm
 
 end CFSG.OddStandard.SmallF3.Omega

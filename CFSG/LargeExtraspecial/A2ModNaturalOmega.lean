@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModNatural
 public import CFSG.LieType.ChevTwo.OrthogonalBasic
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
 
 public section
 
@@ -174,7 +175,7 @@ theorem exists_coords_of_range_eq [Finite X] (hQ : Q.polarBilin.Nondegenerate)
   · intro x v hv
     rw [hπU ⟨ρ x v, apply_mem_commSpaceOf ρ (Subgroup.mem_top x) hv⟩, hπU ⟨v, hv⟩, hφ, hψ,
       MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      CFSG.RankThree.GF2n.Stroth80.Classify.basis_toGL_mulVec_equivFun]
+      toGL_mulVec_equivFun]
     rfl
   · intro v hv
     rw [hπU ⟨v, hv⟩, ← hQ', LinearEquiv.symm_apply_apply, AS35YS.qQuo_mk]
@@ -201,7 +202,7 @@ theorem exists_natural_plus [Finite X] (hQ : Q.polarBilin.Nondegenerate)
     (Nat.card_congr (MonoidHom.ofInjective hinjW).toEquiv).symm
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤)) := Module.finite_of_finite (ZMod 2)
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤) ≃ₗ[ZMod 2] AS35YS.Quo Q (commSpaceOf ρ ⊤)) :=
-    AS35YR.finite_linearEquiv_YR
+    O62.finite_linearEquiv
   rcases (CFSG.ComponentClassification.UnbalancedCatalog.finite_even_regular_quadratic_normal_forms
     (AS35YS.qQuo h) hnd).2.2.1 m (by omega) hdimW with ⟨b, hb⟩ | ⟨β, γ, hβ, hs, b, hb⟩
   · have hQ' : ∀ v, AS35YS.qQuo h (b.equivFun.symm v) = StatedQuadPlus m (ZMod 2) v := by
@@ -248,7 +249,7 @@ theorem exists_natural_minus [Finite X] (hQ : Q.polarBilin.Nondegenerate)
     (Nat.card_congr (MonoidHom.ofInjective hinjW).toEquiv).symm
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤)) := Module.finite_of_finite (ZMod 2)
   have : Finite (AS35YS.Quo Q (commSpaceOf ρ ⊤) ≃ₗ[ZMod 2] AS35YS.Quo Q (commSpaceOf ρ ⊤)) :=
-    AS35YR.finite_linearEquiv_YR
+    O62.finite_linearEquiv
   rcases (CFSG.ComponentClassification.UnbalancedCatalog.finite_even_regular_quadratic_normal_forms
     (AS35YS.qQuo h) hnd).2.2.1 m (by omega) hdimW with ⟨b, hb⟩ | ⟨β, γ, hβ, hs, b, hb⟩
   · have hQ' : ∀ v, AS35YS.qQuo h (b.equivFun.symm v) = StatedQuadPlus m (ZMod 2) v := by

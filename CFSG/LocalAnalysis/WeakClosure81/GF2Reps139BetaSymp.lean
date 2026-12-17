@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139BetaE1
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139HAlt
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139HNorm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,31 +35,6 @@ private noncomputable def w1369_bilinFormM [Module (ZMod 2) (Additive M)]
         ext v
         exact hl _ _ _ }
 
-private theorem w1369_perfect_of_isQuasisimple {K : Subgroup (MulAut M)}
-    (hKq : IsQuasisimple ↥K) : ⁅K, K⁆ = K := by
-  rw [← Subgroup.map_subtype_commutator (H := K), Group.isPerfect_def.mp hKq.1,
-    ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-private theorem w1369_ne_bot_of_isQuasisimple {K : Subgroup (MulAut M)}
-    (hKq : IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro hbot
-  have hle : K ≤ ⊥ := le_of_eq hbot
-  have hsub : Subsingleton ↥K := by
-    refine ⟨fun a b => Subtype.ext ?_⟩
-    have ha : (a : MulAut M) = 1 := Subgroup.mem_bot.mp (hle a.2)
-    have hb : (b : MulAut M) = 1 := Subgroup.mem_bot.mp (hle b.2)
-    rw [ha, hb]
-  have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by
-    have hc : Subgroup.center ↥K = ⊤ := by
-      rw [eq_top_iff]
-      intro x _
-      rw [Subgroup.mem_center_iff]
-      intro y
-      exact Subsingleton.elim _ _
-    rw [hc]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact (not_subsingleton_iff_nontrivial.mpr hKq.2.1.toNontrivial) inferInstance
-
 theorem beta_core_no_sympform {M : Type} [CommGroup M] [Finite M]
     (hM2 : ∀ m : M, m ^ 2 = 1) {K D : Subgroup (MulAut M)} (hKq : IsQuasisimple ↥K)
     (hKirr : IsIrrOn K ⊤ ⊥) (hDnorm : ∀ e ∈ D, K.map (MulAut.conj e).toMonoidHom = K)
@@ -76,8 +52,8 @@ theorem beta_core_no_sympform {M : Type} [CommGroup M] [Finite M]
     hDnorm (e0 : MulAut M) he0mem
   have hcost0 : rk ↥(commSub ⊤ (Subgroup.zpowers (e0 : MulAut M))) = 1 :=
     (hDtv (e0 : MulAut M) he0mem he0ne').2
-  have hKperf : ⁅K, K⁆ = K := w1369_perfect_of_isQuasisimple hKq
-  have hK1 : K ≠ ⊥ := w1369_ne_bot_of_isQuasisimple hKq
+  have hKperf : ⁅K, K⁆ = K := B5.commutator_L_perfect hKq
+  have hK1 : K ≠ ⊥ := C116Three.case3_ne_bot_of_qs hKq
   let : Module (ZMod 2) (Additive M) := CFSG.Quasithin.H13.Mult.zmodModuleW hM2
   have : Module.Finite (ZMod 2) (Additive M) := Module.Finite.of_finite
   let eL : MulAut M ≃* (Additive M ≃ₗ[ZMod 2] Additive M) :=
@@ -230,8 +206,8 @@ theorem beta_core_no_sympform {M : Type} [CommGroup M] [Finite M]
         have hee' : e (e v.toMul) = v.toMul := by
           have := congrArg (fun f : MulAut M => f v.toMul) hee
           simpa using this
-        rw [map_mul, map_inv, hee', inv_eq_self_of_sq_eq_one hM2 (e v.toMul),
-          inv_eq_self_of_sq_eq_one hM2 v.toMul]
+        rw [map_mul, map_inv, hee', inv_eq_self_of hM2 (e v.toMul),
+          inv_eq_self_of hM2 v.toMul]
         exact mul_comm _ _
   have hfixA : ∀ e ∈ D, ∀ a ∈ A', eL e a = a := by
     intro e he a ha

@@ -4,6 +4,13 @@ public import CFSG.LargeExtraspecial.S14C13B2Tau
 public import CFSG.LargeExtraspecial.S14C13B2Core
 public import CFSG.LargeExtraspecial.S14NQSixPre
 public import CFSG.LargeExtraspecial.S14C13B2Weak38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,9 +58,6 @@ theorem exists_three_independent_of_card {X : Type*} [Group X] {K : Subgroup X} 
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem neg_eq_self_zmod2 {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) : -w = w := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 section Comm
 
 variable {t : S.O} [hN : NQHyp S g t]
@@ -74,7 +78,7 @@ theorem nqMk_comm_eq {τ : S.O} (hτR : τ ∈ Rbar S g t) (hττ : τ * τ = 1)
     rw [eq_neg_iff_add_eq_zero, ← nqMk_mul, nqMk_eq_zero_iff]
     simp
   rw [nqRep_apply hY he n, e1, nqMk_mul, e2]
-  simp only [sub_eq_add_neg, neg_eq_self_zmod2]
+  simp only [sub_eq_add_neg, neg_eq_self']
 
 theorem exists_comm_of_mem_commSpace {τ : S.O} (hτR : τ ∈ Rbar S g t) (hττ : τ * τ = 1)
     {Y : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t)} (hY : RmodN S g t = Y) (e : Y)
@@ -87,7 +91,7 @@ theorem exists_comm_of_mem_commSpace {τ : S.O} (hτR : τ ∈ Rbar S g t) (hτ�
   obtain ⟨n, rfl⟩ := nqMk_surjective m
   rw [← nqMk_comm_eq hτR hττ hY e he n (hcN n n.2), nqMk_eq_iff] at hm
   refine ⟨n, n.2, ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers htt hm with h | h
+  rcases mem_zpowers_involution htt hm with h | h
   · left
     have := congrArg (fun z => (τ⁻¹ * (n : S.O)⁻¹ * τ * n) * z) h
     simpa [mul_assoc] using this.symm
@@ -124,7 +128,7 @@ theorem exists_three_of_surj {U : Submodule (ZMod 2) (NQ S g t)}
     (hsq : ∀ a ∈ K, a * a = 1) :
     ∃ k₁ ∈ K, ∃ k₂ ∈ K, ∃ k₃ ∈ K, k₁ ≠ 1 ∧ k₂ ≠ 1 ∧ k₃ ≠ 1 ∧ k₁ * k₂ ≠ 1 ∧ k₂ * k₃ ≠ 1 ∧
       k₁ * k₃ ≠ 1 ∧ k₁ * k₂ * k₃ ≠ 1 := by
-  have hcard : Nat.card U = 2 ^ finrank (ZMod 2) U := S2.natCard_submodule U
+  have hcard : Nat.card U = 2 ^ finrank (ZMod 2) U := natCard_submodule U
   have hsurjK : Nat.card U ≤ Nat.card K := by
     refine Nat.card_le_card_of_surjective
       (fun κ : K => (⟨nqMk (⟨κ.1, hKN _ κ.2⟩ : Nbar S g t), hKU _ κ.2⟩ : U)) fun w => ?_
@@ -188,7 +192,7 @@ theorem mem_Nbar_conj_or {t : S.O} (hSt : Stage S g t) (D : B2Data S g hSt.mem)
         ⟨_, hz⟩ * ⟨_, hzt⟩ := Subtype.ext (by
           change _ = (S.ρ k)⁻¹ * β * S.ρ k * ((S.ρ k)⁻¹ * t * S.ρ k)
           group)
-    rw [e, map_mul, hE, htE, CFSG.LargeExtraspecial.eichler_mul_self hpol]
+    rw [e, map_mul, hE, htE, AS35YR.siegel_mul_self hpol]
 
 set_option maxHeartbeats 0 in
 set_option Elab.async false in
@@ -206,14 +210,14 @@ theorem exists_conj_mem_Nbar_inf [IsSimpleGroup G] (hCE : CentralExtInput.{0}) {
   have haQ := H.conj_mem
   have ht := hSt.mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   obtain ⟨h₁, hh₁, hth₁, hτLb, htLb, hbV, hpol, hbne⟩ :=
     exists_b_of_conj hCE hSt hocc D hk hτL hτN
   have hyM : S.ρ k ∈ S.Mbar := ⟨k, rfl⟩
   have hτR : S.ρ k * t * (S.ρ k)⁻¹ ∈ Rbar S g t := Lbar_le_Rbar ht hτL
   have hττ : (S.ρ k * t * (S.ρ k)⁻¹) * (S.ρ k * t * (S.ρ k)⁻¹) = 1 :=
     mul_self_of_mem_Lbar S haQ hτL
-  have hτNτ := S6.self_mem_Nbar H hτL
+  have hτNτ := S5.mem_Nbar_self H hτL
   have T := W.conj hyM
   have hNτeq : Nbar S g (S.ρ k * t * (S.ρ k)⁻¹) =
       (Nbar S g t).map (MulAut.conj (S.ρ k)).toMonoidHom := Nbar_conj haQ k t
@@ -223,7 +227,7 @@ theorem exists_conj_mem_Nbar_inf [IsSimpleGroup G] (hCE : CentralExtInput.{0}) {
     have e1 : (S.ρ k)⁻¹ * (S.ρ k * t * (S.ρ k)⁻¹) * (S.ρ k)⁻¹⁻¹ = t := by group
     have h2 := T.mem_map_conj_of_conj_mem (k := (S.ρ k)⁻¹) (inv_mem hyM) (by rw [e1]; exact h)
       (by rw [e1]; exact fun e => hτN (by rw [← e]; exact htN))
-    rw [mem_map_conj_iff, mem_map_conj_iff] at h2
+    rw [mem_map_conj_iff', mem_map_conj_iff'] at h2
     apply hτN
     have e2 : (S.ρ k)⁻¹ * ((S.ρ k)⁻¹⁻¹ * (S.ρ k * t * (S.ρ k)⁻¹) * (S.ρ k)⁻¹) * S.ρ k =
         S.ρ k * t * (S.ρ k)⁻¹ := by group
@@ -283,7 +287,7 @@ theorem exists_conj_mem_Nbar_inf [IsSimpleGroup G] (hCE : CentralExtInput.{0}) {
     intro κ hκ n hn
     have hc := hNQ.comm _ (inv_mem hn) _ hκ.1.1
     have hκt : κ * t = t * κ := commute_of_mem_Rbar haQ (Nbar_le_Rbar hκ.1.1)
-    rcases eq_one_or_eq_of_mem_zpowers htt hc with h | h
+    rcases mem_zpowers_involution htt hc with h | h
     · left
       calc n⁻¹ * κ * n = n⁻¹ * κ * n⁻¹⁻¹ * κ⁻¹ * κ := by group
         _ = κ := by rw [h, one_mul]
@@ -332,6 +336,6 @@ theorem exists_conj_mem_Nbar_inf [IsSimpleGroup G] (hCE : CentralExtInput.{0}) {
       (fun a ha => mul_self_of_mem_Lbar S haQ (hKL ha))
   exact false_of_commutator_count (N := Nbar S g t) (B := S.Lbar g) (K := K) (τ := τ) (t := t)
     (fun n hn => commute_of_mem_Rbar haQ (Nbar_le_Rbar hn)) htt hSt.ne_one hconj
-    (fun a ha b hb => Lbar_comm S haQ ha hb) ht hKL hsurj hK1 hκ₁ hκ₂ hκ₃ h1 h2 h3 h12 h23
+    (fun a ha b hb => Setting.Lbar_comm S haQ ha hb) ht hKL hsurj hK1 hκ₁ hκ₂ hκ₃ h1 h2 h3 h12 h23
     h13 h123
 end CFSG.LargeExtraspecial.S14

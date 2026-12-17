@@ -48,8 +48,8 @@ theorem involution_cases_of {K K' : Subgroup G} {z : G} (hΩ : HypOmegaMod Ω) (
   have hc1 : ρ * ρ' = ρ' * ρ := hc ρ hρ ρ' hρ'
   have hbK : b ∈ K := hRK hb
   have hb'K : b' ∈ K' := hR'K' hb'
-  have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbK ob
-  have hb'b' : b' * b' = z := T7A.sq_eq_of_orderOf_four hz' hb'K ob'
+  have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbK ob
+  have hb'b' : b' * b' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hb'K ob'
   have hz2 : z * z = 1 := hz.sq
   have hzc : ∀ x ∈ K, z * x = x * z := fun x hx => hz.commute_of_mem hx
   have hzc' : ∀ x ∈ K', z * x = x * z := fun x hx => hz'.commute_of_mem hx

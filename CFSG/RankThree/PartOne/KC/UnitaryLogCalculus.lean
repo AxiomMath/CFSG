@@ -20,12 +20,6 @@ namespace KCUnitaryLog
 
 variable (h : UnitaryFieldData p f K) (C : GL (Fin n) K)
 
-theorem coe_mul_inv : (C : Matrix (Fin n) (Fin n) K) * (↑(C⁻¹) : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem coe_inv_mul : (↑(C⁻¹) : Matrix (Fin n) (Fin n) K) * (C : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 theorem unitaryAdjoint_mul (M N : Matrix (Fin n) (Fin n) K) :
     unitaryAdjoint h C (M * N) = unitaryAdjoint h C N * unitaryAdjoint h C M := by
   unfold unitaryAdjoint
@@ -33,7 +27,7 @@ theorem unitaryAdjoint_mul (M N : Matrix (Fin n) (Fin n) K) :
   calc _ = (↑(C⁻¹) : Matrix (Fin n) (Fin n) K) * (N.map h.bar)ᵀ *
         ((C : Matrix (Fin n) (Fin n) K) * (↑(C⁻¹) : Matrix (Fin n) (Fin n) K)) *
           (M.map h.bar)ᵀ * (C : Matrix (Fin n) (Fin n) K) := by
-        rw [coe_mul_inv, Matrix.mul_one]
+        rw [ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', Matrix.mul_one]
         simp only [Matrix.mul_assoc]
     _ = _ := by simp only [Matrix.mul_assoc]
 
@@ -122,7 +116,7 @@ theorem barTranspose_truncExp_mul (hn : 1 ≤ n) (hnp : n ≤ p) {N : Matrix (Fi
     calc ((truncExp n N).map h.bar)ᵀ * (C : Matrix (Fin n) (Fin n) K) =
           ((C : Matrix (Fin n) (Fin n) K) * (↑(C⁻¹) : Matrix (Fin n) (Fin n) K)) *
             ((truncExp n N).map h.bar)ᵀ * (C : Matrix (Fin n) (Fin n) K) := by
-          rw [coe_mul_inv, Matrix.one_mul]
+          rw [ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', Matrix.one_mul]
       _ = _ := by simp only [Matrix.mul_assoc]
   rw [h2, Matrix.mul_assoc, truncExp_neg_mul_truncExp hn (hK_of_le h hnp) hN, Matrix.mul_one]
 
@@ -186,7 +180,7 @@ theorem unitaryAdjoint_map (hC : IsPrimeFormGram C) (σ : K ≃+* K)
       rw [← Matrix.map_mul, coe_inv_mul, Matrix.map_one _ (map_zero σ) (map_one σ)]
     calc (↑(C⁻¹) : Matrix (Fin n) (Fin n) K).map σ =
         (↑(C⁻¹) : Matrix (Fin n) (Fin n) K).map σ * (C * ↑(C⁻¹)) := by
-          rw [coe_mul_inv, Matrix.mul_one]
+          rw [ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', Matrix.mul_one]
       _ = ↑(C⁻¹) := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
   have hcomm : (M.map σ).map h.bar = (M.map h.bar).map σ := by
     ext i j
@@ -260,3 +254,17 @@ theorem unitary_small_unipotent_logarithm_calculus (h : UnitaryFieldData p f K) 
     exact Units.ext (by rw [Units.val_pow_eq_pow_val, g8 _ hu, Units.val_one])
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.StandardType.QTwo
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public lemma p9uUCor_det_conj {n : ℕ} (g m : GL (Fin n) K)
+    (hm : (m : Matrix (Fin n) (Fin n) K).det = 1) :
+    ((g * m * g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
+  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, hm, mul_one,
+    ← Matrix.det_mul, ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', Matrix.det_one]
+
+end CFSG.StandardType.QTwo

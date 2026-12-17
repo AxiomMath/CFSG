@@ -342,7 +342,7 @@ private theorem ggG0_eq_sup_range_of_normPerm
     intro σ
     rw [hAct1 σ (hfN σ)]
     congr 1
-    exact viaEmbeddingHom_trans_equiv (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) π σ
+    exact CFSG.Permutation.viaEmbeddingHom_trans_equiv (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) π σ
   have hgAct : ∀ σ, MulAut.congr eta (ggConjAut Bs (hgN σ)) =
       SpCoord.permAut (p := 3) (π.permCongr (Equiv.Perm.viaEmbeddingHom
         (Fin.succEmb (k + 3)) σ)) := by

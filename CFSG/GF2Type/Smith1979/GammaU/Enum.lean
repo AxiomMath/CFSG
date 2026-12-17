@@ -13,10 +13,6 @@ open CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.StepA
 open CFSG.GF2Type.Smith1979.GammaU.Viol
 open scoped commutatorElement
 
-instance : Finite (V12 ≃ₗ[ZMod 2] V12) :=
-  Finite.of_injective (fun e : V12 ≃ₗ[ZMod 2] V12 => (e : V12 → V12))
-    fun _ _ h => LinearEquiv.ext (congrFun h)
-
 @[expose] def Rep (N : Subgroup (V12 ≃ₗ[ZMod 2] V12)) (x : Array ℕ) : Prop :=
   okRows x = true ∧ ∃ U ∈ N, ∀ v, U v = linOfRows x v
 
@@ -99,52 +95,9 @@ theorem card_genGrp {gs X : List (Array ℕ)} (hX : ∀ x ∈ X, Rep (genGrp gs)
   rw [Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩), Nat.card_eq_fintype_card,
     Fintype.card_coe, List.card_toFinset]
 
-theorem commutatorElement_mul_right {G : Type*} [Group G] (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_inv_right {G : Type*} [Group G] (a b : G) :
-    ⁅a, b⁻¹⁆ = b⁻¹ * ⁅a, b⁆⁻¹ * b⁻¹⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_left {G : Type*} [Group G] (a b c : G) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem commutatorElement_inv_left {G : Type*} [Group G] (a b : G) :
     ⁅a⁻¹, b⁆ = a⁻¹ * ⁅a, b⁆⁻¹ * a⁻¹⁻¹ := by
   simp only [commutatorElement_def]
   group
-
-theorem commutator_le_of_gens {G : Type*} [Group G] {S : Set G} {P : Subgroup G}
-    (hnorm : Subgroup.closure S ≤ Subgroup.normalizer (P : Set G)) (hcomm : ∀ a ∈ S, ∀ b ∈ S, ⁅a, b⁆ ∈ P) :
-    ⁅Subgroup.closure S, Subgroup.closure S⁆ ≤ P := by
-  have hconj : ∀ g ∈ Subgroup.closure S, ∀ h ∈ P, g * h * g⁻¹ ∈ P := fun g hg h hh =>
-    (Subgroup.mem_normalizer_iff.1 (hnorm hg) h).1 hh
-  have step1 : ∀ a ∈ S, ∀ b ∈ Subgroup.closure S, ⁅a, b⁆ ∈ P := by
-    intro a ha b hb
-    induction hb using Subgroup.closure_induction with
-    | mem b hb => exact hcomm a ha b hb
-    | one => rw [commutatorElement_one_right]; exact one_mem _
-    | mul b c hb hc ihb ihc =>
-      rw [commutatorElement_mul_right]
-      exact mul_mem ihb (hconj b hb _ ihc)
-    | inv b hb ihb =>
-      rw [commutatorElement_inv_right]
-      exact hconj _ (inv_mem hb) _ (inv_mem ihb)
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  induction ha using Subgroup.closure_induction with
-  | mem a ha => exact step1 a ha b hb
-  | one => rw [commutatorElement_one_left]; exact one_mem _
-  | mul a c ha hc iha ihc =>
-    rw [commutatorElement_mul_left]
-    exact mul_mem (hconj a ha _ ihc) iha
-  | inv a ha iha =>
-    rw [commutatorElement_inv_left]
-    exact hconj _ (inv_mem ha) _ (inv_mem iha)
 
 end CFSG.GF2Type.Smith1979.GammaU.Enum

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSocleSelector
 public import CFSG.Walter.ReeOrder.JT.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -42,7 +47,7 @@ theorem eq_of_isComponentOf_sup_zpowers [Finite G] {t : G} {B X : Subgroup G}
     (htB : zpowers t ≤ centralizer (B : Set G)) (hB : IsSimpleGroup B)
     (hBnab : ∃ x y : B, x * y ≠ y * x) (hX : CFSG.Assembly.IsComponentOf X (zpowers t ⊔ B)) :
     X = B := by
-  have hZ := center_eq_bot_of_isSimpleGroup hBnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hBnab
   have hcomm : ∀ (i : ℤ) {z : G}, z ∈ B → z * t ^ i = t ^ i * z := fun i z hz =>
     (mem_centralizer_iff.mp (htB (zpow_mem (mem_zpowers t) i)) z hz)
   have hcen : ∀ x ∈ zpowers t ⊔ B, x ∈ centralizer (B : Set G) → x ∈ zpowers t := by
@@ -92,10 +97,10 @@ theorem mem_centralizer_conj_iff {P : Type*} [Group P] (hZ : center P = ⊥) (β
   rw [mem_centralizer_singleton_iff]
   constructor
   · intro h
-    apply conj_injective_of_center_eq_bot hZ
-    rw [← mulAut_mul_conj_mul_inv, h, mul_inv_cancel_right]
+    apply conj_injective_of_center_bot hZ
+    rw [← Fischer.mul_conj_mul_inv, h, mul_inv_cancel_right]
   · intro h
-    have h1 : β * MulAut.conj t * β⁻¹ = MulAut.conj t := by rw [mulAut_mul_conj_mul_inv, h]
+    have h1 : β * MulAut.conj t * β⁻¹ = MulAut.conj t := by rw [Fischer.mul_conj_mul_inv, h]
     calc β * MulAut.conj t = β * MulAut.conj t * β⁻¹ * β := by group
       _ = MulAut.conj t * β := by rw [h1]
 
@@ -166,10 +171,10 @@ theorem map_inf_centralizer_conj (hZ : center P = ⊥) {t : P}
         U.map (QuotientGroup.mk' (OuterAutomorphisms.inner P)) ∧
       U ⊓ centralizer {MulAut.conj t} ⊓ (QuotientGroup.mk' (OuterAutomorphisms.inner P)).ker =
         (centralizer {t}).map MulAut.conj := by
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hNt : OuterAutomorphisms.inner P ⊓ centralizer {MulAut.conj t} =
       (centralizer {t}).map MulAut.conj := by
-    rw [SymmetricLocal.map_centralizer_singleton_of_injective _ hconj t]
+    rw [map_centralizer_single _ hconj t]
     rfl
   refine ⟨le_antisymm (map_mono inf_le_left) ?_, ?_⟩
   · rintro _ ⟨β, hβ, rfl⟩
@@ -224,9 +229,9 @@ theorem fixed_outer_structure (hZ : center P = ⊥) {t : P}
   obtain ⟨hsurj, hker⟩ := map_inf_centralizer_conj hZ hfus ht (U := ⊤) le_top
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at hsurj
   rw [top_inf_eq] at hker
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hinnN : Mt ⊓ OuterAutomorphisms.inner P = Nt := by
-    rw [inf_comm, hNt, SymmetricLocal.map_centralizer_singleton_of_injective _ hconj t]
+    rw [inf_comm, hNt, map_centralizer_single _ hconj t]
     rfl
   have hNM : Nt ≤ Mt := hinnN ▸ inf_le_left
   have hNinn : Nt ≤ OuterAutomorphisms.inner P := hinnN ▸ inf_le_right
@@ -317,15 +322,15 @@ theorem socle_outer_restrict {A P : Type*} [Group A] [Group P] {W : Subgroup A} 
         ρ.range.map (QuotientGroup.mk' (OuterAutomorphisms.inner P)) ∧
       (centralizer {a}).map ρ ⊓ (QuotientGroup.mk' (OuterAutomorphisms.inner P)).ker =
         (W ⊓ centralizer {a}).map ρ := by
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hWle : OuterAutomorphisms.inner P ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   obtain ⟨hπs, hπk⟩ := map_inf_centralizer_conj hZ hfus hz2 hWle
   have hCAz : (centralizer {a}).map ρ = ρ.range ⊓ centralizer {MulAut.conj z} := by
     rw [hCAimg, hρz]
   have hCWz : (W ⊓ centralizer {a}).map ρ = (centralizer {z}).map MulAut.conj := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle, hρz,
-      SymmetricLocal.map_centralizer_singleton_of_injective _ hconj z]
+      map_centralizer_single _ hconj z]
     rfl
   exact ⟨by rw [hCAz, hπs], by rw [hCAz, hπk, hCWz]⟩
 
@@ -343,27 +348,27 @@ theorem socle_conj_component {A P : Type*} [Group A] [Group P] [Finite P] {W : S
       L.map ρ = (B.map MulAut.conj).map (MulAut.conj (MulAut.conj g)).toMonoidHom ∧
       ∃ θ : L ≃* B, ∀ l : L,
         MulAut.conj (θ l : P) = (MulAut.conj g)⁻¹ * ρ l * MulAut.conj g := by
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   obtain ⟨χ, hχ⟩ : ∃ χ : MulAut P, χ = MulAut.conj g := ⟨_, rfl⟩
   rw [← hχ] at hρa ⊢
   have hWle : OuterAutomorphisms.inner P ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner P ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hNt : OuterAutomorphisms.inner P ⊓ centralizer {MulAut.conj t} =
       (centralizer {t}).map MulAut.conj := by
-    rw [SymmetricLocal.map_centralizer_singleton_of_injective _ hconj t]
+    rw [map_centralizer_single _ hconj t]
     rfl
   have hCA' : (centralizer {a}).map ρ = ρ.range ⊓
       (centralizer {MulAut.conj t}).map (MulAut.conj χ).toMonoidHom := by
-    rw [hCAimg, hρa, map_conj_centralizer_singleton']
+    rw [hCAimg, hρa, map_conj_cen]
   have hCW' : (W ⊓ centralizer {a}).map ρ =
       ((centralizer {t}).map MulAut.conj).map (MulAut.conj χ).toMonoidHom := by
     rw [hCWimg, hρa, ← map_conj_inner_inf_centralizer, hNt]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (((centralizer {t}).map MulAut.conj).map (MulAut.conj χ).toMonoidHom) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCW'] at this
   have hid : (MulAut.conj χ⁻¹).toMonoidHom.comp (MulAut.conj χ).toMonoidHom =
       MonoidHom.id _ := MonoidHom.ext fun x => by

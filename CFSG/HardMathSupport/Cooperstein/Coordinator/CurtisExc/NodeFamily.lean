@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.WeightsE
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.StringWts
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Copies
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.ClassSep
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -20,12 +22,6 @@ section NodeFamily
 variable {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
   {hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
-
-theorem liSub {ι : Type*} [Subsingleton ι] {V : Type} {k : Type} [Field k] [AddCommGroup V] [Module k V]
-    (v : ι → V) (h : ∀ i, v i ≠ 0) : LinearIndependent k v := by
-  rcases isEmpty_or_nonempty ι with hι | ⟨⟨i⟩⟩
-  · exact linearIndependent_empty_type
-  · exact LinearIndependent.of_subsingleton i (h i)
 
 @[expose] def alphaF (τ : Tag) (s : Fin τ.rank) : Fin τ.rank → ℤ := fun i => τ.cartan i s
 
@@ -212,7 +208,7 @@ theorem node_dim_R2 [Module.Finite k V] {ρ : Representation k (adjointGroup τ 
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
       exact ⟨2 ^ m - 1, by rw [pow_succ]; have := Nat.one_le_two_pow (n := m); omega⟩
     have h1 : (((2 ^ n - 1 : ℕ) : ℤ) ∣ 1) := by
-      have := (odd_isCoprime_two_pow hodd b).dvd_of_dvd_mul_left
+      have := (odd_coprime_two_pow hodd b).dvd_of_dvd_mul_left
         (by simpa using h : (((2 ^ n - 1 : ℕ) : ℤ) ∣ (2 : ℤ) ^ b * 1))
       exact this
     have h2 : 2 ^ n - 1 = 1 := by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h1

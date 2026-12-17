@@ -11,6 +11,8 @@ import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalPairing
 import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalVertex
 import CFSG.Quasithin.Recognition.St84.Gen.SL2InnerAut
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -24,19 +26,13 @@ open scoped MatrixGroups
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {f : ℕ}
 
 omit [Finite G] in
-private lemma conj_mem_of_mem_normalizer {Q : Subgroup G} {b x : G}
-    (hb : b ∈ Subgroup.normalizer (Q : Set G)) (hx : x ∈ Q) :
-    b * x * b⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp hb x).mp hx
-
-omit [Finite G] in
 private lemma conj_eq_of_mem_mul {Q : Subgroup G}
     (hQ : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a)
     {q x u w : G} (hq : q ∈ Q) (hu : u = q * x)
     (hxN : x ∈ Subgroup.normalizer (Q : Set G)) (hw : w ∈ Q) :
     u * w * u⁻¹ = x * w * x⁻¹ := by
   rw [hu]
-  have hxw : x * w * x⁻¹ ∈ Q := conj_mem_of_mem_normalizer hxN hw
+  have hxw : x * w * x⁻¹ ∈ Q := conj_mem_of_mem_normalizer' hxN hw
   calc (q * x) * w * (q * x)⁻¹ = q * (x * w * x⁻¹) * q⁻¹ := by group
     _ = (x * w * x⁻¹) * q * q⁻¹ := by rw [hQ q hq (x * w * x⁻¹) hxw]
     _ = x * w * x⁻¹ := by group
@@ -78,10 +74,10 @@ private lemma exists_kappa_unipotent (hH : Hyp111 L1 L2 S)
         Matrix (Fin 2) (Fin 2) F) = !![1, s; 0, 1] := by
       simpa using hyα
     let y2 : ↥(pCoreOf 2 L2) :=
-      ⟨b * (y : G) * b⁻¹, conj_mem_of_mem_normalizer hbQ2 y.2⟩
+      ⟨b * (y : G) * b⁻¹, conj_mem_of_mem_normalizer' hbQ2 y.2⟩
     have hy2coe : (y2 : G) = b * (y : G) * b⁻¹ := rfl
     have hzL1 : b * (Subgroup.inclusion (hD.pCoreOf_right_le_left hH) y : G) * b⁻¹ ∈ L1 :=
-      conj_mem_of_mem_normalizer hbL1 (Subgroup.inclusion (hD.pCoreOf_right_le_left hH) y).2
+      conj_mem_of_mem_normalizer' hbL1 (Subgroup.inclusion (hD.pCoreOf_right_le_left hH) y).2
     let z : ↥L1 := ⟨b * (y : G) * b⁻¹, hzL1⟩
     have hzcoe : (z : G) = (y2 : G) := rfl
     have hzS : (z : G) ∈ S := by
@@ -171,7 +167,7 @@ private lemma addAction_commutes (hD : Sp4qLocalData L1 L2 S f)
   have hgNQ1 : g⁻¹ ∈ Subgroup.normalizer (Q1 : Set G) := by
     simpa [Q1] using le_normalizer_pCoreOf 2 L1 (L1.inv_mem hgL1)
   have hqmem : g⁻¹ * q0 * g ∈ Q1 := by
-    simpa using conj_mem_of_mem_normalizer hgNQ1 hq0Q
+    simpa using conj_mem_of_mem_normalizer' hgNQ1 hq0Q
   let q : ↥Q1 := ⟨g⁻¹ * q0 * g, hqmem⟩
   have hu_eq : g⁻¹ * (b * (x : G) * b⁻¹) * g = (q : G) * (x : G) := by
     have hq0def : q0 * (g * (x : G) * g⁻¹) = b * (x : G) * b⁻¹ := by
@@ -320,9 +316,9 @@ private lemma scalar_eq_of_actsByMatrix (hH : Hyp111 L1 L2 S)
     (c₁.mem_blockZ_iff hD.blockU_left z).mpr (by rw [hzγ]; exact ⟨rfl, rfl⟩)
   have hzQ2 : (z : G) ∈ pCoreOf 2 L2 := (hD.blockZ_left_le hH hzZ).2
   let z2 : ↥(pCoreOf 2 L2) := ⟨z, hzQ2⟩
-  let w1 : ↥Q1 := ⟨b * (z : G) * b⁻¹, conj_mem_of_mem_normalizer hbQ1 z.2⟩
+  let w1 : ↥Q1 := ⟨b * (z : G) * b⁻¹, conj_mem_of_mem_normalizer' hbQ1 z.2⟩
   let w2 : ↥(pCoreOf 2 L2) :=
-    ⟨b * (z : G) * b⁻¹, conj_mem_of_mem_normalizer hbQ2 z2.2⟩
+    ⟨b * (z : G) * b⁻¹, conj_mem_of_mem_normalizer' hbQ2 z2.2⟩
   have hw1γ : Multiplicative.toAdd (c₁.γ w1) = c • ![1, 0, 0] := by
     have h := hb_act z w1 (by rfl)
     rw [h, hzγ, Matrix.smul_mulVec]
@@ -403,7 +399,7 @@ private theorem exists_actsByMatrix_borelOf (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
   have hnorm : ∀ u : ↥Q1, ∃ y : ↥Q1,
       (y : G) = (g⁻¹ * b) * (u : G) * (g⁻¹ * b)⁻¹ := by
     intro u
-    exact ⟨⟨_, conj_mem_of_mem_normalizer
+    exact ⟨⟨_, conj_mem_of_mem_normalizer'
       ((Subgroup.normalizer (Q1 : Set G)).mul_mem
         ((Subgroup.normalizer (Q1 : Set G)).inv_mem
           (le_normalizer_pCoreOf 2 L1 hgL1)) hbQ1) u.2⟩, rfl⟩
@@ -472,7 +468,7 @@ private lemma actsByMatrix_of_mem_sup_bigB (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
     intro u
     have hbQ1 : b ∈ Subgroup.normalizer (pCoreOf 2 L1 : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 L1 (hH.h1.borel_le hbB2)
-    exact ⟨⟨_, conj_mem_of_mem_normalizer hbQ1 u.2⟩, rfl⟩
+    exact ⟨⟨_, conj_mem_of_mem_normalizer' hbQ1 u.2⟩, rfl⟩
   refine ⟨Ax * B, Subgroup.mul_mem _ hxmem hBmem, ?_⟩
   have hcomp := ActsByMatrix.mul hnormb hxact hBact
   simpa [Ax, Matrix.GeneralLinearGroup.coe_mul] using hcomp
@@ -530,7 +526,7 @@ private lemma exists_mem_sup_bigB_of_mem_sp4Gamma (hf : 2 ≤ f) (hH : Hyp111 L1
     intro u
     have hbQ1 : (bL2 : G) ∈ Subgroup.normalizer (pCoreOf 2 L1 : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 L1 (hH.h1.borel_le hbB2)
-    exact ⟨⟨_, conj_mem_of_mem_normalizer hbQ1 u.2⟩, rfl⟩
+    exact ⟨⟨_, conj_mem_of_mem_normalizer' hbQ1 u.2⟩, rfl⟩
   refine ⟨(x : G) * (bL2 : G), ?_, ?_⟩
   · rw [sup_bigB_left_of_le (hD.le_left hH)]
     exact Subgroup.mul_mem_sup x.2 hbB2

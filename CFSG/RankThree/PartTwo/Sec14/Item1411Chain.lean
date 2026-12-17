@@ -107,7 +107,7 @@ theorem scriptQPiStar_normalizer_eq (hA : IsE27 A) {c : G} (hcA : c ∈ A)
       scriptQPiStar A LB (Subgroup.centralizer ({c} : Set G)) π := by
   have hCN : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   have h : scriptQPi A LB (Subgroup.normalizer (Subgroup.zpowers c : Set G)) π =
       scriptQPi A LB (Subgroup.centralizer ({c} : Set G)) π := by
     ext Q
@@ -123,7 +123,7 @@ theorem transOn_normalizer_iff (hA : IsE27 A) {c : G} (hcA : c ∈ A) :
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA))
   have hCN : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   unfold TransOn
   rw [scriptQPiStar_normalizer_eq hA hcA, inf_eq_left.mpr (hXC.trans hCN), inf_eq_left.mpr hXC]
 
@@ -223,7 +223,7 @@ theorem transOn_of_isSolvable (h : Sec14Std G A c L) (h148s : Item148Solvable A 
     Nat.prime_two hA3 hY3 hY.2 hSs hTs hAS hAT
   have hCYA : Y ⊓ Subgroup.centralizer (A : Set G) ≤ xA A := by
     refine le_pPrimeCoreOf_centralizer hbot (mem_scriptQ_of_le hYQ inf_le_left ?_) inf_le_right
-    exact le_normalizer_inf hY.2 (hAC.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.2 (hAC.trans Subgroup.le_normalizer)
   exact ⟨x, ⟨hCYA hx, (Subgroup.mem_inf.mp hx).1⟩, hxT⟩
 
 theorem rank3II_14_15_of (h : Sec14Std G A c L)
@@ -271,12 +271,12 @@ theorem rank3II_14_14_not_isConjIn {LB : Subgroup G → Subgroup G} {Y U₁ U₂
     ¬ IsConjIn (xA A) T₂ T₁ := by
   rintro ⟨x, hx, rfl⟩
   have hU₂T₁ : U₂ ≤ T₂.map (MulAut.conj x).toMonoidHom := by
-    rw [← Late.map_conj_eq_of_mem_normalizer (hXU hx)]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXU hx)]
     exact Subgroup.map_mono hUT₂
   have hle : U₁ ⊔ U₂ ≤ T₂.map (MulAut.conj x).toMonoidHom := sup_le hUT₁ hU₂T₁
   have hsup : U₁ ⊔ U₂ ∈ scriptQPi A LB Y (piOf 2) := by
     refine ⟨⟨mem_scriptQ_of_le hT₁.prop.1.1 hle
-      (le_normalizer_sup hU₁.prop.1.1.1.2.2 hU₂.prop.1.1.1.2.2),
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hU₁.prop.1.1.1.2.2 hU₂.prop.1.1.1.2.2),
       sup_le hU₁.prop.1.2 hU₂.prop.1.2⟩, ?_⟩
     exact (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
       ((isPGroup_of_mem_scriptQPi Nat.prime_two hT₁.prop).to_le hle)
@@ -331,3 +331,33 @@ theorem rank3II_14_11_3_of_steps {LB : Subgroup G → Subgroup G} (hA : IsE27 A)
 end Steps
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec16.Kd166
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec16.Kd166.mem_normalizer_inSubgroup_perfectResidual' {K : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
+    g ∈ Subgroup.normalizer (inSubgroup perfectResidual K : Set G) :=
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (perfectResidual ↥K) hg
+
+end CFSG.RankThree.PartTwo.Sec16.Kd166
+
+namespace CFSG.RankThree.PartTwo.Sec16.Proof162
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.GH74.GLS
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
+
+omit [Finite G] in
+public theorem xA_le_normalizer (A : Subgroup G) : xA A ≤ Subgroup.normalizer (A : Set G) :=
+  (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _)
+
+end CFSG.RankThree.PartTwo.Sec16.Proof162

@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.Multipliers.L34Model
 public import CFSG.LieType.Multipliers.KernelStructure
 public import CFSG.Blueprint.Catalog
+import Certificates.Kernel.Multipliers.L34Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -53,19 +56,12 @@ theorem piX_surjective : Function.Surjective piX :=
 
 theorem finite_card_cover_le
     : Finite Cover ∧ Nat.card Cover ≤ 967680 := by
-  obtain ⟨hfi, hle⟩ := restrict_card_le
+  obtain ⟨hfi, hle⟩ := CertificateChecks.KernelL34.restrict_card_le
   obtain ⟨hfin, hcard⟩ := card_le_of_genSub_index coverWs (subsetOf 2 [1])
-    cover_index_walks.1 cover_index_walks.2.1
+    CertificateChecks.KernelL34.cover_index_walks.1 CertificateChecks.KernelL34.cover_index_walks.2.1
   exact ⟨hfin, hcard.trans (by omega)⟩
 
 instance : Finite Cover := finite_card_cover_le.1
-
-private theorem map_mem_commutator {G H : Type*} [Group G] [Group H] (f : G →* H) {x : G}
-    (hx : x ∈ commutator G) : f x ∈ commutator H := by
-  have h := mem_map_of_mem f hx
-  rw [map_commutator_eq] at h
-  rw [_root_.commutator_def]
-  exact commutator_mono le_top le_top h
 
 theorem commutator_cover : commutator Cover = ⊤ := by
   rw [eq_top_iff, ← PresentedGroup.closure_range_of, closure_le]
@@ -124,7 +120,7 @@ theorem zHat_ne_one
     {u : List (Fin 2 × Bool)} {ℓ : ℕ} (hmem : (u, ℓ) ∈ walkWords) (hℓ : 1 < ℓ) :
     zHat u ≠ 1 := by
   intro h
-  have hd := cover_index_walks.2.2 _ hmem
+  have hd := CertificateChecks.KernelL34.cover_index_walks.2.2 _ hmem
   change ℓ ∣ orderOf (zHat u) at hd
   rw [h, orderOf_one] at hd
   exact absurd (Nat.le_of_dvd one_pos hd) (by omega)
@@ -207,11 +203,6 @@ theorem nonempty_ker_pSL_mulEquiv :
     zOne_mem zTwo_mem (commute_of_mem (ker_pSL_le_ker_piX zOne_mem)) zOne_pow zTwo_pow
     zOne_sq_ne_one zTwo_sq_ne_one zOne_sq_mul_zTwo_sq_ne_one
 
-private theorem ker_comp_mulEquiv {G Q Q' : Type*} [Group G] [Group Q] [Group Q'] (f : G →* Q)
-    (e : Q ≃* Q') : (e.toMonoidHom.comp f).ker = f.ker := by
-  ext x
-  simp
-
 theorem exists_cover_SL_three_four :
     ∃ (E : Type) (_ : Group E) (_ : Finite E)
       (p : E →* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)),
@@ -220,9 +211,9 @@ theorem exists_cover_SL_three_four :
   set e := slEquiv (Fin 3) F4.equivGaloisField
   refine ⟨Cover, inferInstance, inferInstance, e.toMonoidHom.comp pSL, commutator_cover,
     e.surjective.comp pSL_surjective, ?_, ?_⟩
-  · rw [ker_comp_mulEquiv]
+  · rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]
     exact ker_pSL_le_ker_piX.trans ker_piX_le_center
-  · rw [ker_comp_mulEquiv]
+  · rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]
     exact nonempty_ker_pSL_mulEquiv
 
 theorem nonempty_mulEquiv_PSL3 {X : Type} [Group X] {K : Type} [Field K] [Finite K]
@@ -244,9 +235,9 @@ theorem exists_cover_of_mulEquiv
           Multiplicative (ZMod 4)) := by
   refine ⟨Cover, inferInstance, inferInstance, ψ.toMonoidHom.comp piX, commutator_cover,
     ψ.surjective.comp piX_surjective, ?_, ?_⟩
-  · rw [ker_comp_mulEquiv]
+  · rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]
     exact ker_piX_le_center
-  · rw [ker_comp_mulEquiv]
+  · rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]
     exact nonempty_ker_piX_mulEquiv
 
 theorem exists_cover_of_lieModel (X : Type) [Group X]

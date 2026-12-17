@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183B2CKTensor
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2CKLine
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2CKFrob
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -38,12 +40,6 @@ private lemma w183b2_smul_one_eq_one {k U : Type} [Field k] [AddCommGroup U] [Mo
   rcases (smul_eq_zero.mp hz) with h0 | hv0
   · exact sub_eq_zero.mp h0
   · exact absurd hv0 hv
-
-private lemma w183b2_eq_one_of_mul_self {k : Type} [Field k] [CharP k 2] {c : k}
-    (h : c * c = 1) : c = 1 := by
-  rcases mul_self_eq_one_iff.mp h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
 
 private lemma w183b2_tensor_mul_eq_map_left {k U₁ U₂ : Type} [Field k] [AddCommGroup U₁]
     [Module k U₁] [FiniteDimensional k U₁] [AddCommGroup U₂] [Module k U₂]
@@ -139,8 +135,8 @@ theorem w183b2_core_tensor {k : Type} [Field k] [IsAlgClosed k] [CharP k 2] {Δ 
         _ = 1 := ha1'
     have hc2 : c * c = 1 := w183b2_smul_one_eq_one hcc
     refine ⟨?_, ?_⟩
-    · rw [hca, w183b2_eq_one_of_mul_self hc2, one_smul]
-    · rw [hcb, w183b2_eq_one_of_mul_self hc2, one_smul]
+    · rw [hca, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hc2, one_smul]
+    · rw [hcb, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hc2, one_smul]
   have hA1 : A 1 = 1 := by
     have heq : TensorProduct.map (A 1) (B 1) =
         TensorProduct.map (1 : Module.End k U₁) 1 := by
@@ -186,7 +182,7 @@ theorem w183b2_core_tensor {k : Type} [Field k] [IsAlgClosed k] [CharP k 2] {Δ 
         _ = c • ((A d * A e) * (A d * A e)) := by rw [← hx2]
         _ = (A d * A e) * (A e * A d) := by rw [← h1']
         _ = 1 := hxy1
-    rw [h1, w183b2_eq_one_of_mul_self (w183b2_smul_one_eq_one hcc), one_smul]
+    rw [h1, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (w183b2_smul_one_eq_one hcc), one_smul]
   have hA_exists : ∃ e : Δ, A e ≠ 1 := by
     by_contra h
     rw [not_exists] at h
@@ -229,7 +225,7 @@ theorem w183b2_core_tensor {k : Type} [Field k] [IsAlgClosed k] [CharP k 2] {Δ 
         _ = A e * A e := by rw [← hAe_scalar]
         _ = 1 := hA e
     exact hAe1 (by
-      rw [hAe_scalar, w183b2_eq_one_of_mul_self (w183b2_smul_one_eq_one hcc), one_smul])
+      rw [hAe_scalar, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (w183b2_smul_one_eq_one hcc), one_smul])
   have hB_ne_one : ∀ d : Δ, d ≠ 1 → B d ≠ 1 := by
     intro d hd hBd
     have hAd : A d ≠ 1 := hA_ne_one d hd
@@ -253,7 +249,7 @@ theorem w183b2_core_tensor {k : Type} [Field k] [IsAlgClosed k] [CharP k 2] {Δ 
         _ = B e * B e := by rw [← hBe_scalar]
         _ = 1 := hB e
     exact hBe1 (by
-      rw [hBe_scalar, w183b2_eq_one_of_mul_self (w183b2_smul_one_eq_one hcc), one_smul])
+      rw [hBe_scalar, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (w183b2_smul_one_eq_one hcc), one_smul])
   have hA_inj : ∀ g g' : Δ, A g = A g' → g = g' := by
     intro g g' hgg
     have hTgg : T (g * g') = TensorProduct.map 1 (B g * B g') := by
@@ -270,7 +266,7 @@ theorem w183b2_core_tensor {k : Type} [Field k] [IsAlgClosed k] [CharP k 2] {Δ 
         _ = A (g * g') * A (g * g') := by rw [← h1]
         _ = 1 := hA (g * g')
     have hAgg' : A (g * g') = 1 := by
-      rw [h1, w183b2_eq_one_of_mul_self (w183b2_smul_one_eq_one hcc), one_smul]
+      rw [h1, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (w183b2_smul_one_eq_one hcc), one_smul]
     have hgg1 : g * g' = 1 := by
       by_contra hne
       exact hA_ne_one (g * g') hne hAgg'

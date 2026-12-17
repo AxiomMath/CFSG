@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Basic
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
@@ -16,10 +15,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Dichotomy
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L511
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L513
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515g
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T517
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -55,10 +59,10 @@ theorem lemma_6_3_a
     intro B hB
     rw [← h2 B hB]
     apply le_normalizer_kOf_of_le_normalizer
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun b => ?_
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun hb => ?_
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun hb1 => ?_
-    exact (thetaOf_le_apply hb hb1).trans (le_normalizer_kOf _)
+    refine normalizes_iSup _ _ fun b => ?_
+    refine normalizes_iSup _ _ fun hb => ?_
+    refine normalizes_iSup _ _ fun hb1 => ?_
+    exact (thetaOf_le_apply hb hb1).trans (Near.Thm41Aux.le_normalizer_kOf _)
   have h4 : kOf X ∈ Msig p A θ := kOf_mem_msig hX
   by_cases hK : kOf X = ⊥
   · have hX0 : X = ⊥ := (kOf_eq_bot_iff X).1 hK
@@ -92,7 +96,7 @@ theorem lemma_6_3_b
       le_bot_iff.mp ((inf_le_inf_left _ (Subgroup.zpowers_le.mpr hb)).trans hdisj.le)
     have hE2 := h.zpowers_sup_mem_E2 ha hbA ha1 hb1 hdb
     have h7 := h.isFunctor.inf_centralizer_eq_thetaOf ha ha1 (Subgroup.zpowers_le.mpr hbA)
-    rw [centralizer_zpowers_eq_singleton b] at h7
+    rw [centralizer_zpowers_om b] at h7
     rw [h7]
     exact hcon _ hE2
   calc kOf (θ a)

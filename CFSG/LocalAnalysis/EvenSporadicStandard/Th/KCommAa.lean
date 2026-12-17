@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.KCommT
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -69,13 +70,13 @@ theorem ThCyc.kCommutator_inf_Aa_sup {k : G} (hk : k ∈ L) (hkA : ∀ x ∈ A, 
   have hCl : zpowers t ≤ centralizer (Aa : Set G) := by
     rw [zpowers_le]
     exact mem_centralizer_iff.2 fun y hy => (H.comm_of_mem_L (W.B_le (W2.Aa_le hy))).symm
-  obtain ⟨a, ha, e, he, rfl⟩ := exists_mul_of_mem_sup hCl hxA1
+  obtain ⟨a, ha, e, he, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hCl hxA1
   have hea : e ∈ kCommutator (Csub A Aa t) k := by
     have := (kCommutator (Csub A Aa t) k).mul_mem ((kCommutator (Csub A Aa t) k).inv_mem
       (hAaD ha)) hxD
     simpa using this
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-  rcases zpow_eq_one_or_self H.sq_t j with h | h
+  rcases rankBound_zpow_cases H.sq_t j with h | h
   · rw [h, mul_one]
     exact ha
   · rw [h] at hea

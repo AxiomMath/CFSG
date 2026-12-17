@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoGF4Layer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerGL
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -63,14 +64,14 @@ theorem lin_two_not_component {g : V ≃ₗ[ZMod 2] V} (hg3 : g ^ 3 = 1)
     apply LinearEquiv.ext
     intro v
     show h v = v
-    obtain ⟨u, u', huv⟩ := S172A.GL.exists_decomp (S172A.GL.isCompl_fixSp_comSp hg3) v
+    obtain ⟨u, u', huv⟩ := exists_decomp_glue (S172A.GL.isCompl_fixSp_comSp hg3) v
     rw [huv, map_add, hFfix' u u.2, hNfix u' u'.2]
   have hNF : S172A.GL.Nsub hg3 = F := hNeqL.trans hFeqL.symm
   have hNbot : S172A.GL.Nsub hg3 = ⊥ := by
     simpa only [inf_idem, ← hNF] using hdisj
   have hNne : S172A.GL.Nsub hg3 ≠ ⊥ := by
     intro hbot
-    refine CFSG.Fischer.Classification.Recognition.IsQuasisimple.not_le_of_comm hNq
+    refine HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hNq
       (A := ⊥) (fun a ha b hb => ?_) (le_of_eq hbot)
     rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb]
   exact hNne hNbot

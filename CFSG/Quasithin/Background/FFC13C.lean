@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FFC12B
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -31,9 +32,9 @@ theorem section_nonstrong (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (Mul
   have hbot : autSec A W (W ⊓ fixV L) ≠ ⊥ := by
     intro hb
     apply hnA
-    have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+    have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
     have hAZs : A ≤ stabSub (W ⊓ fixV L) :=
-      B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+      le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
     rw [commSub_eq_bot_iff]
     intro w hw a ha
     have hmem : B5.secHom A hAWs hAZs ⟨a, ha⟩ ∈ autSec A W (W ⊓ fixV L) := by
@@ -59,9 +60,9 @@ theorem conj_fixes_W (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)}
     (∀ l ∈ L, ∀ w ∈ W, l (x w) = x w) ∧ (∀ a ∈ A, ∀ w ∈ W, a (x w) = x w) := by
   have hA2 : ∀ a ∈ A, a ^ 2 = 1 := hA.1.2.2.1.2
   have hWc : commV L ∈ IrrPlus L (⊤ : Subgroup V) := hcV ▸ hW
-  have hL₂ : CFSG.Open.IsComponentOf (B6.conjSub x L) X := B113.isComponentOf_conj hL hx
+  have hL₂ : CFSG.Open.IsComponentOf (B6.conjSub x L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hx
   have hxinv : x⁻¹ ∈ X := X.inv_mem hx
-  have hL₃ : CFSG.Open.IsComponentOf (B6.conjSub x⁻¹ L) X := B113.isComponentOf_conj hL hxinv
+  have hL₃ : CFSG.Open.IsComponentOf (B6.conjSub x⁻¹ L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL hxinv
   have hne₃ : L ≠ B6.conjSub x⁻¹ L := by
     intro h
     apply hxL
@@ -101,7 +102,7 @@ theorem conj_fixes_W (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)}
     have hg2W : ∀ w ∈ W, (x⁻¹ * a * x) w ∈ W := by
       intro w hw
       rw [← hcV] at hw ⊢
-      exact commV_invariant_of_commute hg2L w hw
+      exact SmithB57.commV_inv_of_comm hg2L w hw
     have hg2sq : ∀ w ∈ W, (x⁻¹ * a * x) ((x⁻¹ * a * x) w) = w := by
       intro w _
       have h2 : a * a = 1 := by rw [← pow_two]; exact hA2 a ha
@@ -125,7 +126,7 @@ theorem eq_one_of_trivial_on_W (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (Mu
   have hAnL : A ≤ Subgroup.normalizer (L : Set (MulAut V)) := le_normalizer_of_commutator_eq hLA
   have hAX : A ≤ X := hA.1.1
   have hLX : L ≤ X := hL.1
-  obtain ⟨l, hl, a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hg
+  obtain ⟨l, hl, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hg
   set U : Subgroup V := Subgroup.closure {v | ∃ x ∈ X, ∃ w ∈ W, v = x w} with hUdef
   have hWU : W ≤ U := fun w hw => Subgroup.subset_closure ⟨1, X.one_mem, w, hw, by simp⟩
   have hUinv : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U := by

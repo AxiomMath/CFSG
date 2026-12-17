@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1S3Defs341
 import CFSG.RankThree.Theta.SolvableLocalQuotientAlpha
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Naturality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -187,7 +189,7 @@ theorem aschCore_le_normalizer_of_indep {X : Type} [Group X] [Finite X] (A : Sub
             rw [hind' B E hBA hBc hEA hE]
         _ = thetaAlpha 3 (conjugate E g) := thetaAlpha_conjugate hp E g
         _ = thetaAlpha 3 B := hind' _ B hEgA hEg hBA hBc
-    exact mem_normalizer_of_map_conj_eq_self h
+    exact mem_normalizer_of_map_conj_eq' h
   rintro _ ⟨U, hUA, hU2, -, rfl⟩ g hg
   have h9 : ∀ K : Subgroup X, Nat.card K = 3 ^ 2 → Nat.card K = 9 := fun K hK => by
     rw [hK]; norm_num

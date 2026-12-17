@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Gen.UnipotentTwo
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,7 +86,7 @@ theorem trivial_of_trivial_of_trivial (hnonab : ∃ a b : G, a * b ≠ b * a)
     have e : ρ (g * g) u - u = (ρ g (ρ g u - u) - (ρ g u - u)) + ((ρ g u - u) + (ρ g u - u)) := by
       rw [map_mul, mul_apply_eq_comp, map_sub]
       abel
-    rw [e, zmod_two_add_self, add_zero]
+    rw [e, f2_add_self, add_zero]
     exact hB
   set K := secKer ρ U' U hU' hU
   have := secKer_normal ρ U' U hU' hU

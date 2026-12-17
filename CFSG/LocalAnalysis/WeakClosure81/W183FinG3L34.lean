@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinL34Out
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinL34Ti
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinL34Cfg
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_embedding {Y : Type} [Group Y] (L : Subgroup Y)
     ∃ ι : Y →* Equiv.Perm (Fin 42), Function.Injective ι ∧ (∀ y, ι y ∈ R) ∧
       L.map ι = S := by
   obtain ⟨θ⟩ :=
-    CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL
+    EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL
   have : L.Normal := hLn
   have hA : CFSG.Sporadic.SmallOddCore.AutModel S R :=
     CFSG.GH74.GLS.IVK.l34_autModel
@@ -102,7 +104,7 @@ theorem finG3L34_holds
     rw [hA', Subgroup.card_map_of_injective hι, hcard]
   have hA'el : IsElemAbelian 2 A' := by
     rw [hA']
-    exact W183L34.isElemAbelian_map ι hel
+    exact KC.FixBoundK.isElemAbelian_map ι hel
   have hA'TI : ∀ t ∈ A', t ≠ 1 → ∀ g ∈ CFSG.ComponentClassification.PSL3Four.S,
       g * t = t * g → ∀ a ∈ A', g * a = a * g := by
     intro t htA ht1 g hgS hgt a haA

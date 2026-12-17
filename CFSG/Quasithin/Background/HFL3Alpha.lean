@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HFL3Out
 public import CFSG.Quasithin.Background.HFL3Three
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_le_two_mul_inf (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   by_cases hL : A ≤ linImg hK
   · rw [inf_eq_left.mpr hL]
     omega
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hL
+  obtain ⟨a, ha, haL⟩ := not_le_iff_exists_mem_notMem.mp hL
   have hinv : ∀ b ∈ A, b * b = 1 := fun b hb => by rw [← sq]; exact hAe.2 b hb
   have hout : ∀ b ∈ A, b ∉ linImg hK → ∃ B : GL (Fin 3) K, b = rhoT hK B * fldAut (bar n) := by
     intro b hb hbL
@@ -86,7 +88,7 @@ theorem card_le_of_elemAb_norm (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hK4 : Nat.card K ^ 2 = 2 ^ (4 * n) := by rw [hK, ← pow_mul, ← pow_mul]; ring_nf
   by_cases hL : E ≤ linImg hK
   · exact (card_le_of_elemAb hK hL hEe).trans hK4.le
-  · obtain ⟨a, ha, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hL
+  · obtain ⟨a, ha, haL⟩ := not_le_iff_exists_mem_notMem.mp hL
     have h := card_le_of_not_le_linImg hn hK hE hEe ha haL
     rw [hK, ← pow_mul, ← pow_succ'] at h
     exact h.trans (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -128,7 +130,7 @@ theorem alphaSet_spec (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   classical
   have : Finite (MulAut (HMod n K)) := MulEquiv.finite_left
   obtain ⟨hk2, U, -, hUk, hkle⟩ := hk
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank (M ⊓ centSub U)
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness (M ⊓ centSub U)
   have hE2 : IsElemAbelian2 E := isElemAbelian2_iff.2 hE
   have hEN : E ≤ norm hK := hEM.trans (inf_le_left.trans hM)
   set m := CFSG.Open.pRank 2 (M ⊓ centSub U) with hm
@@ -140,7 +142,7 @@ theorem alphaSet_spec (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     rw [hEc] at h
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
   have hfixle : ∀ r ∈ E, fixV E ≤ fixV (Subgroup.zpowers r) := fun r hr v hv =>
-    mem_fixV_zpowers_iff.mpr (hv r hr)
+    mem_fixV_zpowers_iff_apply.mpr (hv r hr)
   rcases Nat.lt_or_ge m 2 with hm2 | hm2
   ·
     have hm1 : m = 1 := by omega

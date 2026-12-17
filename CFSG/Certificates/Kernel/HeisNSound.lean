@@ -128,11 +128,6 @@ theorem toL_mPowTr (q : ℕ) (A : M3 ℕ) :
 
 end
 
-theorem mEq_sound {A B : M3 ℕ} (h : mEq A B = true) : A = B := by
-  simp only [mEq, Bool.and_eq_true, Nat.beq_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  exact M3.ext h0 h1 h2 h3 h4 h5 h6 h7 h8
-
 section
 variable (hK : K.Sound d)
 include hK
@@ -150,10 +145,10 @@ theorem genOkN_sound (q w : ℕ) (G : M3 ℕ) (h : K.genOkN q w G = true) :
   obtain ⟨⟨hdet, hu⟩, M, hM, hc⟩ := h
   refine ⟨?_, ?_, toL K d M, ?_, dec K d (K.cGuess (K.mMul G M) (K.mMul M G)), ?_⟩
   · rw [← toL_mDet hK, hdet, dec_one hK]
-  · rw [← toL_mPowTr hK, ← toL_mMul hK, mEq_sound hu, toL_mOne hK]
+  · rw [← toL_mPowTr hK, ← toL_mMul hK, F4T.mEq_eq hu, toL_mOne hK]
   · rw [← linesN_toL hK]
     exact List.mem_map_of_mem hM
-  · have e := congrArg (toL K d) (mEq_sound hc)
+  · have e := congrArg (toL K d) (F4T.mEq_eq hc)
     rw [toL_mMul hK, toL_mSmul hK, toL_mMul hK] at e
     exact e
 

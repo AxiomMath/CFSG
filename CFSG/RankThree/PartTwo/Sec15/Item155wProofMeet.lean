@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,26 +24,6 @@ open CFSG.RankThree.PartTwo.Sec15.Proof156 CFSG.RankThree.PartTwo.Sec15.Proof155
 variable {G : Type} [Group G] [Finite G]
 
 namespace Proof155w
-
-theorem pCoreOf_le_pCoreOf_of_eq_sup {X Y : Subgroup G} (hXY : X ≤ Y)
-    (hY : Y = X ⊔ CFSG.Open.pCoreOf 2 Y) :
-    CFSG.Open.pCoreOf 2 X ≤ CFSG.Open.pCoreOf 2 Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := CFSG.Open.pCoreOf 2 X ⊔ CFSG.Open.pCoreOf 2 Y with hP
-  have hXOY : CFSG.Open.pCoreOf 2 X ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y : Set G) :=
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXY).trans
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
-  have hP2 : IsPGroup 2 P :=
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) X).to_sup_of_normal_right'
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y) hXOY
-  have hPY : P ≤ Y :=
-    sup_le ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXY)
-      (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
-  have hYP : Y ≤ Subgroup.normalizer (P : Set G) :=
-    hY.le.trans (sup_le (le_normalizer_sup (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
-      (hXY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)))
-      ((le_sup_right : CFSG.Open.pCoreOf 2 Y ≤ P).trans Subgroup.le_normalizer))
-  exact le_sup_left.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hPY hYP hP2)
 
 theorem inf_thetaQuotCentralizer_eq_bot
     (h142 : Item142AllS14)
@@ -83,8 +64,8 @@ theorem inf_thetaQuotCentralizer_eq_bot
       Subgroup.normalizer (Sec4.thetaQuotCentralizer Lf : Set G) :=
     Sec6.normalizer_le_normalizer_thetaQuotCentralizer Lf
   have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
-    Late.le_normalizer_inf
-      (Late.le_normalizer_inf (hAM.trans hMQ) (hAC.trans Subgroup.le_normalizer))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAM.trans hMQ) (hAC.trans Subgroup.le_normalizer))
       (hD13.le_normalizer.trans hNC)
   obtain ⟨hAX, hXΔ, hθO, -, -, -, -, -, -, -⟩ := facts_of_data156 D hA
   have hfsc : f ∈ Late.sectionCentralizer A X₁ (CFSG.Open.pCoreOf 2 X₁) := by
@@ -102,23 +83,23 @@ theorem inf_thetaQuotCentralizer_eq_bot
     have hcomm := commutator_le_theta_of_le_thetaQuotCentralizer (W := W) (L := Lf) inf_le_right
     have h2 : T = (W ⊔ ⁅W, Lf⁆) ⊔ θL := by rw [sup_assoc, sup_eq_right.mpr hcomm]
     rw [h2]
-    exact le_normalizer_sup (le_normalizer_sup_commutator W Lf) (Sec6.le_normalizer_theta Lf)
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_sup_commutator W Lf) (Sec6.le_normalizer_theta Lf)
   have hAT : A ≤ Subgroup.normalizer (T : Set G) :=
-    le_normalizer_sup hAW (hD13.le_normalizer.trans hNθ)
-  have hWT : W ≤ Subgroup.normalizer (T : Set G) := le_normalizer_sup Subgroup.le_normalizer hWθ
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAW (hD13.le_normalizer.trans hNθ)
+  have hWT : W ≤ Subgroup.normalizer (T : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 Subgroup.le_normalizer hWθ
   set Z₀ := X₁ ⊓ Subgroup.centralizer ({f} : Set G) with hZ₀
   set Z := oPrimeResidualOf 3 Z₀ with hZdef
   have hZX : Z ≤ X₁ := (oPrimeResidualOf_le_self 3 _).trans inf_le_left
   have hZC : Z ≤ Subgroup.centralizer ({f} : Set G) :=
     (oPrimeResidualOf_le_self 3 _).trans inf_le_right
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_oPrimeResidualOf (Late.le_normalizer_inf hAX (hAC.trans Subgroup.le_normalizer))
+    le_normalizer_oPrimeResidualOf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX (hAC.trans Subgroup.le_normalizer))
   have hZW : Z ≤ Subgroup.normalizer (W : Set G) :=
-    Late.le_normalizer_inf
-      (Late.le_normalizer_inf ((hZX.trans hXM).trans hMQ) (hZC.trans Subgroup.le_normalizer))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((hZX.trans hXM).trans hMQ) (hZC.trans Subgroup.le_normalizer))
       ((hZC.trans hCLf).trans hNC)
   have hZT : Z ≤ Subgroup.normalizer (T : Set G) :=
-    le_normalizer_sup hZW ((hZC.trans hCLf).trans hNθ)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hZW ((hZC.trans hCLf).trans hNθ)
   have hfC : f ∈ Sec4.thetaQuotCentralizer X₁ := by
     refine mem_thetaQuotCentralizer_of_mem_sectionCentralizer hAX ?_
     rw [hθO]
@@ -148,16 +129,16 @@ theorem inf_thetaQuotCentralizer_eq_bot
         (Nat.prime_three.dvd_of_dvd_pow h3)
       omega
     exact (mem_scriptQ_of_hj_point hf hJf
-      ⟨hRC.trans (centralizer_singleton_le_normalizer_zpowers f),
+      ⟨hRC.trans (ggCentralizer_le_normalizer_zpowers f),
         (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩).1
   set Y' := Z ⊔ W with hY'def
   have hY'C : Y' ≤ Subgroup.centralizer ({f} : Set G) := sup_le hZC hWC
-  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := le_normalizer_sup hAZ hAW
+  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAZ hAW
   have hY'W : Y' ≤ Subgroup.normalizer (W : Set G) := sup_le hZW Subgroup.le_normalizer
   have hWO : W ≤ CFSG.Open.pCoreOf 2 Y' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hY'W hW2
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD13.ne_one
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD13.ne_one
       (top_le_iff.mp (htop ▸ hY'C))
   have hY'Δ : Y' ≤ delta A (lB A) Y' :=
     sup_le (hZΔ.trans (delta_mono le_sup_left)) (le_delta (h𝓠 W hWC hW2 hAW) le_sup_right)
@@ -171,7 +152,7 @@ theorem inf_thetaQuotCentralizer_eq_bot
   have hX'Y' : X' ≤ Y' := oPrimeResidualOf_le_self 3 Y'
   have hX'le : X' ≤ Z ⊔ (X' ⊓ W) := le_sup_inf_of_le hZW hZZ' hX'Y'
   have hX'W : X' ≤ Subgroup.normalizer ((X' ⊓ W : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer (hX'Y'.trans hY'W)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hX'Y'.trans hY'W)
   obtain ⟨e₁⟩ := Proof155R2.isoQuot_of_le_sup hZZ' hX'le (hZZ'.trans hX'W) hX'W
     (hW2.to_le inf_le_right)
   obtain ⟨e₂⟩ := Proof155R2.isoQuot_of_le_sup hZX hXcov
@@ -182,7 +163,7 @@ theorem inf_thetaQuotCentralizer_eq_bot
   have hX'Δ : X' ≤ delta A (lB A) X' :=
     hX'le.trans (sup_le (hZΔ.trans (delta_mono hZZ'))
       (le_delta (h𝓠 _ (inf_le_right.trans hWC) (hW2.to_le inf_le_right)
-        (Late.le_normalizer_inf (le_normalizer_oPrimeResidualOf hAY') hAW)) inf_le_left))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_oPrimeResidualOf hAY') hAW)) inf_le_left))
   have hX'4 : X' ∈ scriptY4 A (lB A) :=
     ⟨⟨fun htop => hY'top (top_le_iff.mp (htop ▸ hX'Y')), le_normalizer_oPrimeResidualOf hAY'⟩,
       (Proof156Res4.oRes3_idem' Y').symm, le_antisymm hX'Δ (delta_le X'),
@@ -206,7 +187,7 @@ theorem inf_thetaQuotCentralizer_eq_bot
       refine Or.inl (Or.inl ⟨fun ⟨n, _, hiso⟩ =>
         not_isoLThreePi_of_card_small (Or.inr hX'1080) 2 n hiso, ⟨fun e5 => ?_⟩⟩)
       have h60 := Nat.card_congr e5.toEquiv
-      rw [hX'1080, card_alternatingGroup_five] at h60
+      rw [hX'1080, card_alternatingGroup_fin_five] at h60
       norm_num at h60
     · refine Or.inr (le_antisymm ?_ (sup_le hX'Y (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)))
       have hO : CFSG.Open.pCoreOf 2 X₁ ≤ CFSG.Open.pCoreOf 2 Y :=

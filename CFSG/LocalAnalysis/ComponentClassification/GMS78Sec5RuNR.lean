@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRIso
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRTwist
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem conjData_cAut (hM : Sec3.SzR.MaskCoords L T R μ ν)
     ConjData hM hS (cAut lam) where
   sq := MulEquiv.ext fun x => by
     rw [MulAut.mul_apply, cAut_apply, cAut_apply]
-    exact RuR.ext rfl (fin8_xor_xor_self _ _)
+    exact RuR.ext rfl (xor_xor_self _ _)
   fix_m _ := rfl
   fix_A t := by
     rw [cAut_apply]

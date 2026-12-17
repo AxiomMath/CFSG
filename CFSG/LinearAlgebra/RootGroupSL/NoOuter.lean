@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.RootGroupSL.NoOuterGraph
 public import CFSG.LinearAlgebra.RootGroupSL.NoOuterField
 public import CFSG.LinearAlgebra.RootGroupSL.AutAbs
 import CFSG.LinearAlgebra.RootGroupSL.SchurSL
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Determinant
 
 public section
 
@@ -18,25 +20,6 @@ private lemma iterate_sq_eq_pow {K : Type} [CommRing K] (m : ℕ) (x : K) :
   | zero => simp
   | succ m ih =>
       rw [Function.iterate_succ_apply', ih, ← pow_mul, pow_succ]
-
-private lemma pow_two_pow_injective {K : Type} [Field K] [CharP K 2] (m : ℕ) :
-    Function.Injective (fun x : K => x ^ (2 ^ m)) := by
-  have hsq : Function.Injective (fun x : K => x ^ 2) := CharTwo.sq_injective
-  have h := hsq.iterate m
-  have hfun : (fun x : K => x ^ 2)^[m] = fun x : K => x ^ (2 ^ m) :=
-    funext (iterate_sq_eq_pow m)
-  rwa [hfun] at h
-
-private lemma det_smulOfUnit_eq {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (u : Kˣ) :
-    LinearEquiv.det (LinearEquiv.smulOfUnit u : V ≃ₗ[K] V) = u ^ Module.finrank K V := by
-  apply Units.ext
-  rw [LinearEquiv.coe_det, Units.val_pow_eq_pow_val]
-  have h : ((LinearEquiv.smulOfUnit u : V ≃ₗ[K] V) : V →ₗ[K] V) =
-      (u : K) • (1 : V →ₗ[K] V) := by
-    ext x
-    rfl
-  rw [h, LinearMap.det_smul, map_one, mul_one]
 
 private lemma det_smul_linearEquiv {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     (a : Kˣ) (f : V ≃ₗ[K] V) :
@@ -115,8 +98,8 @@ theorem exists_conj_of_linear_form {V : Type} [AddCommGroup V] [Module k V] [Mod
       rw [← hS_apply v, hc v]
       rfl
     have hdet : (LinearEquiv.det T') ^ (2 ^ m) = u ^ Module.finrank k V := by
-      rw [← map_pow (LinearEquiv.det) T' (2 ^ m), hS_eq, det_smulOfUnit_eq]
-    have hpow_inj : Function.Injective (fun x : k => x ^ (2 ^ m)) := pow_two_pow_injective m
+      rw [← map_pow (LinearEquiv.det) T' (2 ^ m), hS_eq, det_smulOfUnit]
+    have hpow_inj : Function.Injective (fun x : k => x ^ (2 ^ m)) := pow_two_pow_injective_of_charTwo m
     have hpow_surj : Function.Surjective (fun x : k => x ^ (2 ^ m)) :=
       Finite.injective_iff_surjective.mp hpow_inj
     obtain ⟨mu0, hmu0⟩ := hpow_surj (u : k)

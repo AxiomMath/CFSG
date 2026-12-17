@@ -45,7 +45,7 @@ theorem ff6p_exists_y0 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V 
   let α : MulAut ↥(omegaProj hQ) := ffSimOmegaAct hQ h2 ξ
   let U₁ : Subgroup ↥(omegaProj hQ) := (ffP1p hQ fr).map α.toMonoidHom
   have hU₁p : IsPGroup 2 U₁ := (ffP1p_sylow hQ hdim hsgn fr).2.1.map α.toMonoidHom
-  obtain ⟨U₁syl, hU₁syl, hU₁le⟩ := exists_isSylow2Of_ge hU₁p (le_top : U₁ ≤ ⊤)
+  obtain ⟨U₁syl, hU₁syl, hU₁le⟩ := sec68_exists_sylow_ge hU₁p (le_top : U₁ ≤ ⊤)
   obtain ⟨a, -, hconj⟩ := IsSylow2Of.exists_conj_mem (ffP1p_sylow hQ hdim hsgn fr) hU₁syl
   have hcardU₁ : Nat.card ↥U₁ = Nat.card ↥(ffP1p hQ fr) := by
     dsimp only [U₁]

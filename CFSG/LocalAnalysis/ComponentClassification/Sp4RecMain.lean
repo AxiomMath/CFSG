@@ -43,7 +43,7 @@ theorem cfSp4RecognitionCI_of_classical (hL : LinearExclusion) (hU : UnitaryExcl
         · subst hn
           have hLie : LieModel ↥(generalizedFitting H) .PSp 2 p f := Or.inl ⟨htc, hcl⟩
           refine ⟨p, f, hp, hp2, hadm.2.1, hLie, ?_⟩
-          exact LieType.CurtisTits.lieModel_of_mulEquiv
+          exact LieModel.of_mulEquiv
             (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 (MulEquiv.subgroupCongr hcJ))
             (c.lieModel_J_of_psp hp2 hLie)
         · exact (hS H c n p f hp hp2 (by have := hadm.2.2.1; omega) hcl).elim

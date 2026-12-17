@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S5A56
 public import CFSG.Quasithin.MS93.S38EPU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -97,7 +102,7 @@ theorem le_sup_of_le_sup_sup {L J Z Q : Subgroup Γ} [Finite ↥L] (hL : ⁅L, L
     rw [e]
     exact H.mul_mem (H.mul_mem hx (le_sup_left (b := Z) hj')) (H.inv_mem hx)
   have hKW : K ≤ Subgroup.normalizer (W : Set Γ) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rw [hW, Subgroup.map_iSup]
     refine iSup_le fun k => ?_
     rw [Subgroup.map_map]
@@ -112,22 +117,6 @@ theorem le_sup_of_le_sup_sup {L J Z Q : Subgroup Γ} [Finite ↥L] (hL : ⁅L, L
     · exact le_sup_left.trans le_sup_right
     · exact le_sup_right.trans le_sup_right
   exact (le_of_le_sup_of_isPGroup hL hZQ hPW hLW).trans hWH
-
-private theorem mem_normalizer_of_map_conj_eq {K : Subgroup Γ} {t : Γ}
-    (h : K.map (MulAut.conj t).toMonoidHom = K) : t ∈ Subgroup.normalizer (K : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : t * y * t⁻¹ = t * x * t⁻¹ := hyx
-      simpa using h1
-    rwa [← this]
 
 end GroupTheory
 
@@ -152,7 +141,7 @@ theorem qv_le_normalizer_jOff (q : ℕ) {α₁ β₁ : Vtx (puAmalgam h.le)}
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   intro t ht
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [← jOff_smul h.le hLn, (mem_stab _).1 (qv_le_stab _ _ ht),
     (mem_stab _).1 (qv_le_stab_of_adj _ hab ht)]
 
@@ -170,7 +159,7 @@ theorem isPGroup_zHat_sup_qv {α' : Vtx (puAmalgam h.le)}
     (hc : IsCritical _ (baseA (puAmalgam h.le)) α') (hβ : geo _ (baseA _) α' 1 = baseB _) :
     IsPGroup 2 ↥(zHat _ (baseA (puAmalgam h.le)) α' ⊔ Qv _ (baseA (puAmalgam h.le))) := by
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hnot : ¬ IsMVtx _ (baseB (puAmalgam h.le)) :=
     (isMVtx_iff_of_adj _ (adj_baseA_baseB _)).1 hα
   refine (isPGroup_qv _ hyp hnot).to_le (sup_le ?_ (qv_le_qv _ hyp hα (adj_baseA_baseB _)))
@@ -193,7 +182,7 @@ theorem puTrans_le_jOff_sup_zHat (hd : IsSp4Data M T L k F a) (q : ℕ)
       jOff h.le L q (g⁻¹ • δ) (g⁻¹ • baseB (puAmalgam h.le)) ⊔
         zHat _ (baseA (puAmalgam h.le)) α' := by
   have hyp := h.hyp20
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   obtain ⟨hαβ₁, hβ₁α₁⟩ := adj_smul_inv_baseB h hg hβδ
   have hT₁ : Qv _ (g⁻¹ • baseB (puAmalgam h.le)) ≤ stab _ (baseA (puAmalgam h.le)) :=
     qv_le_stab_of_adj _ hαβ₁.symm
@@ -209,7 +198,7 @@ theorem puTrans_le_jOff_sup_zHat (hd : IsSp4Data M T L k F a) (q : ℕ)
     sup_le (sup_le hJst hZst) (qv_le_stab _ _)
   have hL' := (lift56 h hd hK le_sup_right).1 (hsp.trans (vIm_mono' h le_sup_left))
   have := finite_puTrans_baseA h
-  refine le_sup_of_le_sup_sup (S38E.puTrans_baseA_perfect h) (isPGroup_zHat_sup_qv h hc hβ)
+  refine le_sup_of_le_sup_sup (S512N.perfect_puTrans h) (isPGroup_zHat_sup_qv h hc hβ)
     (hQT₁.trans (qv_le_normalizer_jOff h q hβ₁α₁)) ?_ hL'
   exact (sup_le hJst hZst).trans (stab_le_normalizer_qv _ _)
 
@@ -222,7 +211,7 @@ theorem qv_sup_zHat_eq_stab (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h
       stab _ (baseA (puAmalgam h.le)) := by
   have hαβ₁ := (adj_smul_inv_baseB h hg (adj_baseA_baseB (puAmalgam h.le)).symm).1
   exact (lift56 h hd (sup_le (qv_le_stab_of_adj _ hαβ₁.symm) (zHat_le_stab h hc hβ))
-    ((qv_le_qv _ h.hyp20 (isMVtx_baseA _) hαβ₁).trans le_sup_left)).2 htop
+    ((qv_le_qv _ h.hyp20 (PU.isMVtx_baseA _) hαβ₁).trans le_sup_left)).2 htop
 
 include h in
 theorem mem_centralizer_of_fixSp_inf_eq_bot (hd : IsSp4Data M T L k F a) {J : Subgroup G}
@@ -298,7 +287,7 @@ theorem zh_inf_centralizer_jOff_le (h53 : S53) (hmin : PUMin M T L)
           Set (puAmalgam h.le).Universal) ≤ stabCenter _ (baseA (puAmalgam h.le)) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hgα : g⁻¹ • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 (inv_mem hg)
@@ -311,13 +300,13 @@ theorem zh_inf_centralizer_jOff_le (h53 : S53) (hmin : PUMin M T L)
     (iSup₂_le fun _ hE => hE.1.1).trans (qv_le_stab_of_adj _ hαβ₁.symm)
   have hUs : stab (puAmalgam h.le) (baseA _) ≤
       Subgroup.normalizer (uSub h.le L (baseA (puAmalgam h.le)) : Set _) :=
-    S38E.le_normalizer_commutator' (stab_le_normalizer_zm _ _)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (stab_le_normalizer_zm _ _)
       (stab_le_normalizer_puTrans h.le hLn _)
   have hDs : stab (puAmalgam h.le) (baseA _) ≤
       Subgroup.normalizer (dSub h.le L (baseA (puAmalgam h.le)) : Set _) :=
-    le_normalizer_inf (stab_le_normalizer_qv _ _)
-      (le_normalizer_centralizer (stab_le_normalizer_puTrans h.le hLn _))
-  have hUDs := le_normalizer_sup hUs hDs
+    le_normalizer_inf' (stab_le_normalizer_qv _ _)
+      (le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer_puTrans h.le hLn _))
+  have hUDs := A1a.le_normalizer_sup hUs hDs
   rintro z ⟨hzZ, hzC⟩
   have hzX : z ∈ XM _ (baseA (puAmalgam h.le)) :=
     zm_le_xm _ hyp hb0 hα (zh_le_zm _ (adj_baseA_baseB _) hzZ)
@@ -335,7 +324,7 @@ theorem zh_inf_centralizer_jOff_le (h53 : S53) (hmin : PUMin M T L)
     simpa [mul_assoc] using h2
   have hst : stab (puAmalgam h.le) (baseA _) = imM h.le M := puAmalgam.stab_baseA h.le
   obtain ⟨J₁₀, -, hJ₁₀M, hJ₁₀⟩ := exists_eq_imM h.le (hst ▸ hJ₁st)
-  rw [uSub_baseA h, dSub_baseA h, ← imM_sup_of_le h (Uq_le h.L_le) Dq_le] at hzUD
+  rw [uSub_baseA h, dSub_baseA h, ← S4A.imM_sup h (Uq_le h.L_le) Dq_le] at hzUD
   obtain ⟨z₀, hz₀, rfl⟩ := hzUD
   have hz₀' : (z₀ : G) ∈ Uq M T L ⊔ Dq M L := Subgroup.mem_subgroupOf.1 hz₀
   have hzT : (z₀ : G) ∈ Subgroup.centralizer (T : Set G) := by

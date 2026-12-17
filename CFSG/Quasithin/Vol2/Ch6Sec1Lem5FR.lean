@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +55,7 @@ theorem exists_inner_of_odd_ch615 [Finite Γ] {F Y S : Subgroup Γ}
   by_cases hg1 : (g : Γ) = 1
   · exact Or.inl hg1
   right
-  have hgS : (g : Γ) ∉ S := fun hgS => hg1 (eq_one_of_odd_of_mem_l32_ch615 hS2 hgS hgodd)
+  have hgS : (g : Γ) ∉ S := fun hgS => hg1 (eq_one_of_odd_of_mem hS2 hgS hgodd)
   have hex : ∃ s ∈ S, (g : Γ) * s * (g : Γ)⁻¹ ∉ S := by
     by_contra hall
     simp only [not_exists, not_and, not_not] at hall
@@ -318,20 +322,6 @@ theorem autI_le_sup_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX61
       _ = autI hU T ⊔ autI hU (oTwoUpper H) := autI_sup hU hTN hKN
       _ ≤ _ := sup_le (le_sup_right.trans le_sup_left) le_sup_right
 
-omit [Finite G] in
-theorem mem_normalizer_sup_ch615 {Γ : Type*} [Group Γ] [Finite Γ] {A B : Subgroup Γ} {t : Γ}
-    (hA : t ∈ Subgroup.normalizer (A : Set Γ)) (hB : t ∈ Subgroup.normalizer (B : Set Γ)) :
-    t ∈ Subgroup.normalizer ((A ⊔ B : Subgroup Γ) : Set Γ) := by
-  refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ?_
-  have hle : (A ⊔ B).map (MulAut.conj t).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hA a).mp ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hB b).mp hb
-  exact hle ⟨y, hy, rfl⟩
-
 theorem le_sup_overgroups_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L H))
     {F : Subgroup (MulAut (IntMod (UX615 T L H) hU))} (hFX : F ≤ autI hU (borelL T L ⊔ H))
     (hXF : autI hU (borelL T L ⊔ H) ≤ Subgroup.normalizer (F : Set (MulAut _)))
@@ -381,16 +371,16 @@ theorem le_sup_overgroups_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
     · exact (le_sup_left.trans le_sup_left : autI hU (oTwoUpper H) ≤ PK ⊔ PD).trans le_sup_left
   have hWY : C ⊔ autI hU T ≤
       Subgroup.normalizer ((PK ⊔ PD : Subgroup _) : Set (MulAut (IntMod (UX615 T L H) hU))) := by
-    refine sup_le (fun x hx => mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ?_)
-      (fun t ht => mem_normalizer_sup_ch615 (mem_normalizer_sup_ch615
+    refine sup_le (fun x hx => mem_normalizer_of_forall fun y hy => ?_)
+      (fun t ht => conj_sup_mem (conj_sup_mem
         (c.autI_le_normalizer_oTwoUpper_ch615 hU ht) ?_) ?_)
     · have h1 := Subgroup.mem_centralizer_iff.mp hx.2 y (hYF hy)
       rw [← h1, mul_inv_cancel_right]
       exact hy
-    · refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ⟨?_, ?_⟩
+    · refine mem_normalizer_of_forall fun y hy => ⟨?_, ?_⟩
       · exact (autI hU T).mul_mem ((autI hU T).mul_mem ht hy.1) ((autI hU T).inv_mem ht)
       · exact (Subgroup.mem_normalizer_iff.mp (hXF (hTX ht)) y).mp hy.2
-    · refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ⟨?_, ?_⟩
+    · refine mem_normalizer_of_forall fun y hy => ⟨?_, ?_⟩
       · exact (autI hU _).mul_mem ((autI hU _).mul_mem (hTY ht) hy.1) ((autI hU _).inv_mem (hTY ht))
       · exact (Subgroup.mem_normalizer_iff.mp (hXF (hTX ht)) y).mp hy.2
   have hP := isPGroup_inf_sup_ch615 hXF hTX (c.isPGroup_autI_ch615 hU) hZ

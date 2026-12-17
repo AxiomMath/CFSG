@@ -27,7 +27,7 @@ theorem spor_m11 :
     rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.Mathieu.card_M11]
   have : Finite (Spor .M11) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine ⟨?_, noE27_of_not_dvd (by rw [hcard]; norm_num)⟩
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [← Nat.card_congr (equivalence b').toEquiv]
   exact CFSG.Sporadic.Schreier.at_m11_schreier.1
 
@@ -39,9 +39,9 @@ theorem spor_m22 :
     rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
   have : Finite (Spor .M22) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine ⟨?_, noE27_of_not_dvd (by rw [hcard]; norm_num)⟩
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [← Nat.card_congr (equivalence b').toEquiv]
-  exact Sec4.card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  exact HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Quasithin.H13.J4.center_M22
     CFSG.Sporadic.Schreier.m22_mulAut_card
 
 theorem spor_m23 :
@@ -52,7 +52,7 @@ theorem spor_m23 :
     rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.Schreier.m23_card]
   have : Finite (Spor .M23) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine ⟨?_, noE27_of_not_dvd (by rw [hcard]; norm_num)⟩
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [← Nat.card_congr (equivalence b').toEquiv]
   exact CFSG.Sporadic.Schreier.at_m23_schreier.1
 
@@ -64,7 +64,7 @@ theorem spor_j1 :
     rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.J1.card_J1]
   have : Finite (Spor .J1) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine ⟨?_, noE27_of_not_dvd (by rw [hcard]; norm_num)⟩
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [← Nat.card_congr (equivalence b').toEquiv]
   exact CFSG.Sporadic.Schreier.at_j1_schreier.1.le.trans (by norm_num)
 
@@ -76,7 +76,7 @@ theorem spor_hs :
     rw [← Nat.card_congr b.toEquiv, CFSG.Sporadic.HS.card_HS]
   have : Finite (Spor .HS) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine ⟨?_, noE27_of_not_dvd (by rw [hcard]; norm_num)⟩
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [← Nat.card_congr (equivalence b').toEquiv]
   exact CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
 
@@ -110,7 +110,7 @@ theorem spor_j2 :
     (CFSG.RankThree.PartTwo.Sec4.Sporadic.rank3II_4_15 (Spor .J2) ⟨b'.symm⟩ P _ rfl _
       rfl).1.1.1)⟩
   rw [← Nat.card_congr (equivalence b').toEquiv]
-  exact Item434Spor.not_three_dvd_card_outer_of_le_two CFSG.Sporadic.Schreier.AT_J2_Schreier.1
+  exact not_three_dvd_card_outer_of_le_two CFSG.Sporadic.Schreier.AT_J2_Schreier.1
 
 theorem spor_m24 :
     ¬ 3 ∣ Nat.card (Outer (Spor .M24)) ∧ NoE27 (Spor .M24) := by
@@ -147,7 +147,7 @@ theorem spor_he :
   have hrank := (CFSG.RankThree.Asc83Table.He.table (L := Spor .He) ⟨b'.symm⟩).2.1
   refine ⟨?_, noE27_of_forall (Item434Spor.noE27_of_pRank_le_two hrank.le)⟩
   rw [← Nat.card_congr (equivalence b').toEquiv]
-  exact Item434Spor.not_three_dvd_card_outer_of_le_two CFSG.Sporadic.Schreier.AT_He_Schreier.1
+  exact not_three_dvd_card_outer_of_le_two CFSG.Sporadic.Schreier.AT_He_Schreier.1
 
 theorem spor_ru :
     ¬ 3 ∣ Nat.card (Outer (Spor .Ru)) ∧ NoE27 (Spor .Ru) := by

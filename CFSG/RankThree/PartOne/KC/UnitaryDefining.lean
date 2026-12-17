@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningFour
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningLog
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,13 +49,13 @@ theorem unitary_three_four_inner_defining_centralizer_local_cores_trivial {p f n
   set e := primeFormOneEquiv h n with he
   have : Finite (unitaryPSU h n) := Finite.of_equiv _ e.toEquiv
   have hinjP := KCUnitaryRegular.conj_injective_primeFormP h
-    (KCUnitaryDefining.isPrimeFormGram_one (n := n) (K := K)) hn3 hq
+    (QuasithinUnique.Setup.X5.isPrimeFormGram_one' (n := n) (K := K)) hn3 hq
   have hinjT : Function.Injective
       (MulAut.conj : unitaryPSU h n →* MulAut (unitaryPSU h n)) := by
     intro y₁ y₂ hy
     have h1 : MulAut.congr e.symm (MulAut.conj y₁) = MulAut.congr e.symm (MulAut.conj y₂) := by
       rw [hy]
-    rw [KCUnitaryDefining.mulAutCongr_conj, KCUnitaryDefining.mulAutCongr_conj] at h1
+    rw [congr_conj_eq, congr_conj_eq] at h1
     exact e.symm.injective (hinjP h1)
   obtain ⟨y, rfl⟩ := ha
   have hy1 : y ≠ 1 := by
@@ -72,7 +73,7 @@ theorem unitary_three_four_inner_defining_centralizer_local_cores_trivial {p f n
   have hx1 : e.symm y ≠ 1 := fun hx => hy1 (by simpa using congrArg e hx)
   have hNPC : NormalPrimeComplementsTrivial p (MulAut.conj y) := by
     have h1 := (KCUnitaryDefining.npc_of_pow_eq_one h hp3 hn (e.symm y) hxp hx1).map_mulEquiv e
-    rw [KCUnitaryDefining.mulAutCongr_conj, MulEquiv.apply_symm_apply] at h1
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply] at h1
     exact h1
   exact ⟨fun S hSC hSn hSp => hNPC B hB S hSC hSn hSp,
     theta_centralizer_eq_bot_of_normalPrimeComplementsTrivial h.prime hNPC B hB⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairTwisted
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.ClassicalInvolution.ModelFacts
 
 open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.WeakCT CFSG.LieType.Universal
 open scoped MatrixGroups
-
-theorem fundPerfect_range_le_commutator {A X : Type} [Group A] [Group X] (hA : Group.IsPerfect A)
-    (f : A →* X) : f.range ≤ ⁅f.range, f.range⁆ := by
-  have h : ⁅(⊤ : Subgroup A), ⊤⁆ = ⊤ := hA.commutator_eq_top
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h]
 
 theorem perfect_of_linearBlockStandardPair {F : Type} [Field F] [Finite F]
     (h4 : 4 ≤ Nat.card F) {X : Type} [Group X] {W U V : Subgroup X}
@@ -26,7 +22,7 @@ theorem perfect_of_linearBlockStandardPair {F : Type} [Field F] [Finite F]
           ((blockSL F 3 2 i hi).range.map (MulAut.conj c⁻¹).toMonoidHom).map θ⁆ := by
     intro i hi
     rw [Subgroup.map_map, ← MonoidHom.range_comp]
-    exact fundPerfect_range_le_commutator hSL _
+    exact range_le_commutator hSL _
   have h12 := key 0 (by omega)
   have h23 := key 1 (by omega)
   rcases hUV with ⟨h1, h2⟩ | ⟨h1, h2⟩

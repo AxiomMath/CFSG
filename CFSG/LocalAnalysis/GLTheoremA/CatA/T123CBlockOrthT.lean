@@ -30,9 +30,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -43,10 +42,6 @@ open CFSG.RankThree.Classical2 CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCL
 
 section Generalities
 
-private theorem card_quot_center_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (G ⧸ Subgroup.center G) = Nat.card (H ⧸ Subgroup.center H) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
 private theorem subgroupOf_quasisimple {G : Type*} [Group G] {Ω P : Subgroup G} (hPΩ : P ≤ Ω)
     (hq : CFSG.IsQuasisimple ↥P) {p : ℕ} (hd : p ∣ Nat.card (↥P ⧸ Subgroup.center ↥P)) :
     CFSG.Open.IsQuasisimple ↥(P.subgroupOf Ω) ∧
@@ -55,7 +50,7 @@ private theorem subgroupOf_quasisimple {G : Type*} [Group G] {Ω P : Subgroup G}
   have hq' : CFSG.IsQuasisimple ↥(P.subgroupOf Ω) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq
   refine ⟨⟨hq'.1.commutator_eq_top, hq'.2.1⟩, ?_⟩
-  rw [card_quot_center_of_mulEquiv e]
+  rw [card_quotient_center_congr e]
   exact hd
 
 private theorem isComponentOf_subgroupOf {G : Type*} [Group G] {Ω P S : Subgroup G}

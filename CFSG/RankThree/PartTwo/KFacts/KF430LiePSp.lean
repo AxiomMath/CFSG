@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129CFamSyl
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankTwo
 public import CFSG.RankThree.PartTwo.Sec4.E27.Vac
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -183,7 +185,7 @@ theorem e9Move_projSp (hF3 : ¬ 3 ∣ Nat.card F) (h2 : (2 : F) ≠ 0) (h3 : (3 
   have e := CFSG.RankThree.PartTwo.Sec4.projSpEquivStatedProj 2 F
   have hne : ∀ E : Subgroup (CFSG.PGLModel.projSp 2 F), CFSG.Assembly.IsElemAbelian 3 E →
       Nat.card E ≠ 27 := fun E hE h27 => hno ⟨E.map e.toMonoidHom,
-    isElemAbelian_map e.toMonoidHom hE, by rw [Subgroup.card_map_of_injective e.injective, h27]⟩
+    StandardType.ExcFrames.isElemAbelian_map_frame e.toMonoidHom hE, by rw [Subgroup.card_map_of_injective e.injective, h27]⟩
   have : Finite (CFSG.PGLModel.projSp 2 F) := Finite.of_equiv _ e.symm.toEquiv
   have hle := card_le_nine_of_forall_ne hne
   rw [← CFSG.PGLModel.projImage_statedSp] at hsyl hle ⊢
@@ -226,7 +228,7 @@ theorem concl_projSp {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] (h
   refine ⟨inner_of_mulEquiv e fun σ hσ =>
       CFSG.RankThree.PartTwo.Sec4.E27.psp4_prime_order_three_inner hp3 hF σ
         (by rw [← hσ]; exact pow_orderOf_eq_one σ),
-    center_eq_bot_of_mulEquiv e
+    GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (by norm_num)),
     e9Move_projSp hF3 h2 h3⟩
 

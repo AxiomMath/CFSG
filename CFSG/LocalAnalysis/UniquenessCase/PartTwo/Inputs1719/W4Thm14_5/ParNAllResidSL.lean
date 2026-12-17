@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.LeviTools
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.ProdPCore
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.PCoreSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

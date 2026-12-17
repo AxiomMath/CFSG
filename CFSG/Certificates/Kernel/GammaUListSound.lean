@@ -51,9 +51,6 @@ theorem mulL_lt {g : List ℕ} (hb : ∀ x ∈ g, x < 4096) (h : List ℕ) :
   obtain ⟨n, -, rfl⟩ := List.mem_map.1 hx
   exact appL_lt hb n
 
-theorem beq_toList (a b : Array ℕ) : (a == b) = (a.toList == b.toList) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, Array.toList_inj]
-
 theorem contains_toList (C : List (Array ℕ)) (x : Array ℕ) :
     C.contains x = (C.map Array.toList).contains x.toList := by
   rw [Bool.eq_iff_iff, List.contains_iff_mem, List.contains_iff_mem, List.mem_map]
@@ -258,3 +255,25 @@ theorem resConjCheck_of (h : resConjCheckL = true) : resConjCheck () = true := b
     rfl
 
 end Certificates.Kernel.GammaUList
+
+end
+
+namespace Certificates.Kernel.AS91S42
+open CFSG.GF2Type.Smith1979.GammaU
+open CFSG.GF2Type.Smith1979.GammaU.StepA
+open CFSG.GF2Type.Smith1979.GammaU.Enum
+
+public theorem enumGrp_native : @enumGrp = @CFSG.GammaU.Native.enumGrp := by
+  funext gs
+  simp only [enumGrp, CFSG.GammaU.Native.enumGrp, native_bfsClosure, native_mulR, native_idR]
+
+end Certificates.Kernel.AS91S42
+
+namespace Certificates.Kernel.AS91S42
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem viol_invR : @Viol.invR = @CFSG.GammaU.Native.invR := by
+  funext r
+  simp only [Viol.invR, CFSG.GammaU.Native.invR, native_appN]
+
+end Certificates.Kernel.AS91S42

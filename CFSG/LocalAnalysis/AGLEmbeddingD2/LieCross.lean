@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.IndexCases
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -77,7 +79,7 @@ theorem D2AlmostSimple.le_of_closure_fixed {X : Type*} [Group X] [Finite X] {p :
       exact mul_inv_eq_iff_eq_mul.mp hak
     have hne : Subgroup.zpowers a ≠ ⊥ := by rwa [Ne, Subgroup.zpowers_eq_bot]
     exact h.normalizer_le_of_le_A _ (Subgroup.zpowers_le.mpr haA) hne
-      (centralizer_singleton_le_normalizer_zpowers a hcent)
+      (ggSix_centralizer_le_normalizer_zpowers a hcent)
   have htop : (⊤ : Subgroup K) ≤ X₀.subgroupOf K := by
     rw [← hgen]
     exact (Subgroup.closure_le _).mpr hsub
@@ -169,3 +171,14 @@ theorem d2LieCase_of (hS : D2SeitzCross)
       hK he
 
 end CFSG.AGLEmbeddingD2
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311c
+
+public theorem characteristic_eq_two_of_d2Exc {p : ℕ} {d : TauCeti.LieTypeIndex}
+    (h : CFSG.AGLEmbeddingD2.IsD2SeitzException p d) : d.characteristic = 2 := by
+  rcases h with ⟨-, ⟨q, hq2, -, rfl⟩ | ⟨q, hq2, -, rfl⟩ | ⟨q, hq2, -, rfl⟩ |
+      ⟨q, hq2, -, rfl | rfl⟩ | rfl⟩ | ⟨-, rfl | rfl⟩ <;> simp_all
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311c

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseCentB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -10,53 +14,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.GH74.QTGen4.Ku
 
 variable {G : Type} [Group G]
-
-lemma normalizer_lt_of_lt_of_isPGroup {P : Type*} [Group P] [Finite P] {p : ℕ}
-    [Fact p.Prime] (hP : IsPGroup p P) {H : Subgroup P} (hH : H < ⊤) :
-    H < Subgroup.normalizer (H : Set P) := by
-  classical
-  have htop : IsPGroup p (⊤ : Subgroup P) :=
-    IsPGroup.of_equiv (hG := hP) (Subgroup.topEquiv (G := P)).symm
-  have hHp : IsPGroup p H := htop.to_le hH.le
-  have hmod : Nat.card (P ⧸ H) ≡ Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) [MOD p] :=
-    hHp.card_modEq_card_fixedPoints (α := P ⧸ H)
-  have htotal : p ∣ Nat.card (P ⧸ H) := by
-    rw [← Subgroup.index_eq_card]
-    have hindex_ne_one : H.index ≠ 1 := by
-      intro h1
-      exact hH.ne' (Subgroup.index_eq_one.mp h1).symm
-    rcases (hP.index H) with ⟨k, hk⟩
-    have hk0 : k ≠ 0 := by
-      intro hk0
-      apply hindex_ne_one
-      simp [hk, hk0]
-    rw [hk]
-    exact dvd_pow_self p hk0
-  have hfixed : p ∣ Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) :=
-    Nat.modEq_zero_iff_dvd.mp ((hmod.symm).trans htotal.modEq_zero_nat)
-  have hfixed_card : Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) =
-      (H.comap (Subgroup.normalizer (H : Set P)).subtype).index := by
-    calc
-      Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) =
-          Nat.card (Subgroup.normalizer (H : Set P) ⧸
-            H.comap (Subgroup.normalizer (H : Set P)).subtype) := by
-            exact Nat.card_congr
-              (Sylow.fixedPointsMulLeftCosetsEquivQuotient (H := H))
-      _ = (H.comap (Subgroup.normalizer (H : Set P)).subtype).index := by
-            rw [Subgroup.index_eq_card]
-  have hfixed' : p ∣ (H.subgroupOf (Subgroup.normalizer (H : Set P))).index := by
-    simpa [hfixed_card, Subgroup.comap_subtype] using hfixed
-  have hindex_ne_one : (H.subgroupOf (Subgroup.normalizer (H : Set P))).index ≠ 1 := by
-    intro h1
-    have : p ∣ (1 : ℕ) := by
-      simpa [h1] using hfixed'
-    exact (Nat.Prime.not_dvd_one (Fact.out : Nat.Prime p)) this
-  refine lt_of_le_of_ne H.le_normalizer ?_
-  intro heq
-  apply hindex_ne_one
-  rw [← heq]
-  rw [Subgroup.subgroupOf_self]
-  exact Subgroup.index_top
 
 namespace KuA6Model
 
@@ -78,8 +35,8 @@ theorem delta_sylow (hHN : Subgroup.centralizer ({z} : Set G) ≤ N) {x : G}
     have hmem : (⟨s, hs⟩ : ↥S) ∈ (kuDelta E x).subgroupOf S := by
       rw [h]; exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hmem
-  obtain ⟨n', hn'N, hn'H⟩ := IsConcreteLE.exists_of_lt
-    (normalizer_lt_of_lt_of_isPGroup (p := 2) (P := ↥S) hS2 hlt)
+  obtain ⟨n', hn'N, hn'H⟩ := exists_mem_notMem_of_lt
+    (p_group_normalizer_condition (p := 2) (P := ↥S) hS2 hlt)
   have hnS : (n' : G) ∈ S := n'.2
   have hnΔ : (n' : G) ∉ kuDelta E x := fun h => hn'H (Subgroup.mem_subgroupOf.mpr h)
   have hnormIff : ∀ d : G, d ∈ kuDelta E x ↔ (n' : G) * d * (n' : G)⁻¹ ∈ kuDelta E x := by
@@ -165,7 +122,7 @@ theorem delta_sylow (hHN : Subgroup.centralizer ({z} : Set G) ≤ N) {x : G}
       exact Nat.dvd_one.mp hgcd
     exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp h1)
   have hcardAB : Nat.card ↥(Subgroup.zpowers x ⊔ kuDelta E x) = 12 := by
-    rw [card_sup_of_commute hcommAB hdisj, Nat.card_zpowers, hx, Ψ.card_delta hHN hxH hx]
+    rw [card_sup_eq_mul hcommAB hdisj, Nat.card_zpowers, hx, Ψ.card_delta hHN hxH hx]
   have hsupK : Subgroup.zpowers x ⊔ kuDelta E x ≤
       Subgroup.centralizer ({i} : Set G) ⊓ Subgroup.centralizer ({x} : Set G) := by
     refine sup_le ?_ ?_
@@ -186,7 +143,7 @@ theorem delta_sylow (hHN : Subgroup.centralizer ({z} : Set G) ≤ N) {x : G}
       Subgroup.centralizer ({x} : Set G) :=
     Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr hni', hS hnS⟩
   rw [← heq] at hn_mem
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcommAB hn_mem
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcommAB hn_mem
   have ha_eq : a = (n' : G) * b⁻¹ := by rw [hab, mul_inv_cancel_right]
   have haS : a ∈ S := by
     rw [ha_eq]

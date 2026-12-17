@@ -110,7 +110,7 @@ theorem oddNorm_or_j1 (hF : Facts3312)
           push Not at hle
           interval_cases p <;> omega
         exact Or.inr (oddNorm_psl2_alt5 factL2pSylowNorm_holds hF.l2four hF.l2outer hp hp3 h8 hL
-          (IsAlt.of_mulEquiv eB hB5))
+          (isAlt_congr eB hB5))
     ·
       rcases h with ⟨s, p, hp, hp3, hB, hL⟩ | ⟨hB6, -⟩ | ⟨hB6, -⟩
       · right
@@ -138,7 +138,7 @@ theorem oddNorm_or_j1 (hF : Facts3312)
       intro A S hA hS hSB d hd hodd
       exact hF.j2 _ h.2 A S _ hA hS
         (A312.isExt_of_mulEquiv (fun _ _ _ _ e h => IsExtraspecial2.of_mulEquiv e h)
-          (fun _ _ _ _ e h => IsAlt.of_mulEquiv e h) eB h.1) hSB d hd hodd
+          (fun _ _ _ _ e h => isAlt_congr e h) eB h.1) hSB d hd hodd
     ·
       exact Or.inr (AutSylowSelfNorm.oddNorm (hF.j4 _ h.1) _)
     ·

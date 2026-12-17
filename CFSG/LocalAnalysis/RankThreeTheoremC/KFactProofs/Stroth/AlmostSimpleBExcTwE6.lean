@@ -63,7 +63,7 @@ theorem noSylowNormalizesTwo_twE6 {K : Type} [Field K] [Finite K] [CharP K 2] (�
     rw [card_graphFixedParabolic_eq_borel_mul σ hq, foldMask_compl_E6,
       (twistedParabolicSum_twE6_coat_eq a (2 ^ n))]
   rw [eX, eP, Nat.factorization_mul hBne hWne, Nat.factorization_mul hBne hAne,
-    Finsupp.add_apply, Finsupp.add_apply] at hval
+    add_apply, add_apply] at hval
   have hlt := factorization_prod_lt_of_cnt_lt hp (by omega) hpq hq2 he hGa hGI hcnt
   omega
 
@@ -84,7 +84,7 @@ theorem pClosureOdd_twistedE6 {K : Type} [Field K] [Finite K] [CharP K 2] (σ : 
     by_contra h
     exact not_rankLE2_twistedE6 Nat.prime_two hn K hK σ hσc hp (by omega) hpq (by rw [he]; omega)
       hrk2
-  have h34 : e = 3 ∨ e = 4 := degCountTw_eq_two (by omega)
+  have h34 : e = 3 ∨ e = 4 := WeakClosureHeis.degCountTw_eq_two' (by omega)
   have hT : SylowTorus (twistedE6RootGroup K σ) p 2 := by
     rcases h34 with rfl | rfl
     · exact sylowTorus_twistedE6_three Nat.prime_two hn K hK σ hσc hp he
@@ -107,7 +107,7 @@ theorem chevTwoPClosureOddTwistedE6_holds : ChevTwoPClosureOddTwistedE6 := by
       subst hp3
       exact not_rankLE2_cat_twistedE6_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, σ, hK0, hσ0, ⟨eK⟩⟩ := exists_catEquiv_twistedE6 q hv
       have hn : 1 ≤ q.exponent := q.exponent_pos
       have hK : Nat.card K = (2 ^ q.exponent) ^ 2 := by rw [hK0, hq2]

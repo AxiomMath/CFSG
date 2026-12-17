@@ -3,6 +3,10 @@ module
 public import Mathlib
 public import Certificates.Data.CFSGNative.J4.F2
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Blueprint.NativeSporadic_3
 
 public section
 
@@ -184,7 +188,7 @@ theorem rows_getD_wf {r : Array V2} (hr : ∀ x ∈ r, x.wf = true) (i : ℕ) :
   | none => exact V2.zero_wf
   | some x => exact hr x (Array.mem_of_getElem? h)
 
-private theorem getElem?_ofFn_getD {n : ℕ} (f : Fin n → V2) (i : Fin n) :
+public theorem getElem?_ofFn_getD {n : ℕ} (f : Fin n → V2) (i : Fin n) :
     (Array.ofFn f)[i.val]?.getD V2.zero = f i := by
   simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
 
@@ -239,11 +243,6 @@ theorem frTable_getElem! (rows : Array V2) {n : ℕ} (hn : n < 14 * 256) :
   rw [getElem!_pos (frTable rows) n (by rw [frTable_size]; exact hn)]
   unfold frTable
   rw [Array.getElem_ofFn]
-
-private theorem byte_toNat (w s : UInt64) :
-    ((w >>> s) &&& 0xFF).toNat = w.toNat >>> (s.toNat % 64) % 256 := by
-  rw [UInt64.toNat_and, UInt64.toNat_shiftRight, show (0xFF : UInt64).toNat = 2 ^ 8 - 1 from rfl,
-    Nat.and_two_pow_sub_one_eq_mod]
 
 theorem frByte_eq (rows : Array V2) {base : ℕ} (hb : base % 256 = 0) (hlt : base < 14 * 256)
     (w s : UInt64) (acc : V2) :
@@ -316,13 +315,6 @@ private theorem foldl_frByte_wf {rows : Array V2} (hrows : ∀ x ∈ rows, x.wf 
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     exact frByte_wf hrows (by omega) (by omega) _ _ (ih (by omega))
 
-private theorem sum_range_mul_eq {M : Type*} [AddCommMonoid M] (f : ℕ → M) {n a b : ℕ}
-    (h : n = b * a) : ∑ j ∈ range n, f j = ∑ i ∈ range a, ∑ j ∈ range b, f (b * i + j) := by
-  subst h
-  induction a with
-  | zero => simp
-  | succ a ih => rw [Nat.mul_succ, sum_range_add, ih, sum_range_succ]
-
 theorem frWord_toVec (rows : Array V2) (v : V2) (acc : V2) :
     (frWord (frTable rows) 0 v.lo acc).toVec = acc.toVec + ∑ m ∈ range 64,
       if v.testBit m then (rows[m]?.getD V2.zero).toVec else 0 := by
@@ -385,21 +377,12 @@ theorem frApply_toVec_eq_vecMul (r : Array V2) (v : V2) :
   funext i
   simp only [Matrix.vecMul, dotProduct, rowsMatrix_apply]
 
-theorem wsChar_eq_asciiWhitespace :
-    CFSG.Sporadic.Th.Native.wsChar = CFSG.Blueprint.NativeSporadic.asciiWhitespace := by
-  funext c; unfold CFSG.Sporadic.Th.Native.wsChar; rfl
-
 theorem decode_apply_eq_decodeEntries (s : String) (i j : Fin 112) :
     CFSG.Blueprint.NativeSporadic.decode 2 112 1 s i j =
       (((CFSG.Sporadic.Th.Native.decodeEntries s)[i.val * 112 + j.val]?.getD 0 : ℕ) : ZMod 2) := by
   unfold CFSG.Sporadic.Th.Native.decodeEntries
-  rw [wsChar_eq_asciiWhitespace]
+  rw [J3.wsChar_eq_asciiWhitespace]
   rfl
-
-private theorem natCast_zmod_two (n : ℕ) :
-    (n : ZMod 2) = if (n % 2 == 1) = true then 1 else 0 := by
-  rw [← ZMod.natCast_mod]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
 
 theorem rowsOf_size (s : String) : (rowsOf s).size = 112 := by
   unfold rowsOf; exact Array.size_ofFn
@@ -414,7 +397,7 @@ theorem rowsMatrix_rowsOf (s : String) :
   unfold rowsOf
   rw [getElem?_ofFn_getD]
   unfold rowOfEntries
-  rw [V2.toVec_ofFn, List.getElem?_toArray, natCast_zmod_two]
+  rw [V2.toVec_ofFn, List.getElem?_toArray, natCast_zmod_two']
 
 theorem transposeRows_wf (r : Array V2) : ∀ x ∈ transposeRows r, x.wf = true := by
   unfold transposeRows; exact ofFn_wf_of_forall fun _ => V2.ofFn_wf _

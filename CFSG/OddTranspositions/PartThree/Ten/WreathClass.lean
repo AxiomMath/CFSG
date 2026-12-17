@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Ten.WreathEndgame
 import CFSG.OddTranspositions.PartThree.Ten.WreathRigidity
 import CFSG.RankThree.PartOne.FIS.PermFacts
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -67,11 +68,6 @@ theorem exists_mul_self_ne_one (hf : 2 ≤ f) : ∃ a : PSL2Model f, a * a ≠ 1
       _ = t * g := by rw [mul_inv_rev, hg, ht]
   rw [center_psl2Model_eq_bot hf, Subgroup.mem_bot] at hc
   exact hc
-
-theorem mul_self_eq_one_of_mem {G : Type*} [Group G] {C : Set G} (hC : IsOddTransp C) {c : G}
-    (hc : c ∈ C) : c * c = 1 := by
-  have h := pow_orderOf_eq_one c
-  rwa [hC.1 c hc, pow_two] at h
 
 theorem left_mul_left_eq_one {c : L2Wreath f m} (h : c * c = 1) (p : Fin m) :
     c.left p * c.left (c.right⁻¹ p) = 1 := by
@@ -143,7 +139,7 @@ theorem left_eq_one_of_normalized (hf : 2 ≤ f) (hm : 4 ≤ m) {C : Set (L2Wrea
     (hi : c.left i = 1) (hj : c.left j = 1) {k : Fin m} (hki : k ≠ i) (hkj : k ≠ j) :
     c.left k = 1 := by
   by_contra ht
-  obtain ⟨l, hli, hlj, hlk⟩ := CFSG.RankThree.PartOne.FIS.PermFacts.exists_fourth hm i j k
+  obtain ⟨l, hli, hlj, hlk⟩ := exists_ne_three hm i j k
   obtain ⟨a, ha⟩ := exists_conj_ne hf ht (c.left l)⁻¹
   have hik : i ≠ k := hki.symm
   have hjk : j ≠ k := hkj.symm
@@ -179,7 +175,7 @@ theorem mem_swapSet_of_isSwap_right {f m : ℕ} (hf : 2 ≤ f) (hm : 5 ≤ m)
     {c : CFSG.Timmesfeld.Bridge.Asc72.L2Wreath f m} (hc : c ∈ C) (hsw : c.right.IsSwap) :
     c ∈ WreathEndgame.swapSet f m := by
   obtain ⟨i, j, hij, hr⟩ := hsw
-  have hcc : c * c = 1 := mul_self_eq_one_of_mem hC hc
+  have hcc : c * c = 1 := IsOddTransp.mul_self_eq_one hC hc
   have hinv : c.right⁻¹ = swap i j := by rw [hr, swap_inv]
   have hij1 : c.left i * c.left j = 1 := by
     have h := left_mul_left_eq_one hcc i
@@ -216,14 +212,14 @@ theorem ne_self_of_cycleType {σ : Perm (Fin 6)} (h : σ.cycleType = Multiset.re
     (p : Fin 6) : σ p ≠ p := by
   have hs := Perm.sum_cycleType σ
   rw [h] at hs
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hs]
     simp
-  have hp : p ∈ σ.support := by
+  have hp : p ∈ σ.supportFinset := by
     rw [hsupp]
     exact Finset.mem_univ p
-  exact Perm.mem_support.1 hp
+  exact Perm.mem_supportFinset_iff.1 hp
 
 theorem pow_left_of_right_eq_one {P : L2Wreath f m} (hP : P.right = 1) (n : ℕ) (r : Fin m) :
     (P ^ n).left r = P.left r ^ n := by
@@ -274,7 +270,7 @@ theorem not_triple_right {f : ℕ} (hf : 2 ≤ f)
   have hσσ' : ∀ p, c.right (c.right p) = p := fun p => by
     rw [← Perm.mul_apply, hσσ]
     rfl
-  have hcc : c * c = 1 := mul_self_eq_one_of_mem hC hc
+  have hcc : c * c = 1 := IsOddTransp.mul_self_eq_one hC hc
   obtain ⟨a, ha⟩ := exists_mul_self_ne_one hf
   obtain ⟨b, hb, hb1⟩ := WreathEndgame.exists_involution hf
   obtain ⟨u, v, hvu, hvσ⟩ : ∃ u v : Fin 6, v ≠ u ∧ v ≠ c.right u := by

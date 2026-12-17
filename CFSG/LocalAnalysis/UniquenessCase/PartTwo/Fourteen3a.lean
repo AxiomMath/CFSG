@@ -26,9 +26,9 @@ theorem coe_sup_sup_eq_mul (h₁ : L₁ ∈ calC M) (h₂ : L₂ ∈ calC M) (h�
   have n23 : L₃ ≤ normalizer (L₂ : Set G) := calC_le_normalizer_of_ne h₂ h₃ h23
   have n3 : L₃ ≤ normalizer ((L₁ ⊔ L₂ : Subgroup G) : Set G) := by
     intro g hg
-    rw [UC6S846.mem_normalizer_iff_map_conj, Subgroup.map_sup,
-      UC6S846.mem_normalizer_iff_map_conj.1 (n13 hg),
-      UC6S846.mem_normalizer_iff_map_conj.1 (n23 hg)]
+    rw [sz32b_mem_normalizer_iff_map, Subgroup.map_sup,
+      sz32b_mem_normalizer_iff_map.1 (n13 hg),
+      sz32b_mem_normalizer_iff_map.1 (n23 hg)]
   rw [Subgroup.coe_mul_of_right_le_normalizer_left (L₁ ⊔ L₂) L₃ n3,
     Subgroup.coe_mul_of_right_le_normalizer_left L₁ L₂ n12]
 
@@ -163,7 +163,7 @@ theorem two_lt_pRank_sup_sup (h₁ : L₁ ∈ calC M) (h₂ : L₂ ∈ calC M) (
   have hWcard' : Nat.card W = 3 ^ 3 := by simpa using hWcard
   have hcardW' : Nat.card (W.map L.subtype) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective L.subtype_injective, hWcard']
-  have h3 := UC6S846.le_pRank' Nat.prime_three (H := L) (E := W.map L.subtype)
+  have h3 := GLTheoremA.S11.y10xE_le_pRank Nat.prime_three (H := L) (E := W.map L.subtype)
     (Subgroup.map_subtype_le W) (CFSG.Open.IsElemAbelian.map hWel L.subtype) hcardW'
   omega
 
@@ -194,7 +194,7 @@ theorem permutesPair (h : Hyp141 D L₁ L₂ X) (h82 : F08.R82 D)
   intro m hm
   let f : MulAut G := MulAut.conj m
   have hM : D.M.map f.toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hm)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hm)
   have hL₁' : L₁.map f.toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M f hM h.mem₁
   have hL₂' : L₂.map f.toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M f hM h.mem₂
   have hs₁' : IsL3 (Bar2 (L₁.map f.toMonoidHom)) 1 := isL3_bar2_map_conj f h.shape₁
@@ -219,7 +219,7 @@ theorem permutesPair (h : Hyp141 D L₁ L₂ X) (h82 : F08.R82 D)
 theorem M_le_normalizer_sup (_h : Hyp141 D L₁ L₂ X) (hperm : PermutesPair D.M L₁ L₂) :
     D.M ≤ normalizer ((L₁ ⊔ L₂ : Subgroup G) : Set G) := by
   intro m hm
-  rw [UC6S846.mem_normalizer_iff_map_conj, Subgroup.map_sup]
+  rw [sz32b_mem_normalizer_iff_map, Subgroup.map_sup]
   rcases hperm m hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]
   · rw [h1, h2]
@@ -230,12 +230,12 @@ theorem le_normalizer_of_isPGroup (_h : Hyp141 D L₁ L₂ X) (hperm : PermutesP
     P ≤ normalizer (L₁ : Set G) ⊓ normalizer (L₂ : Set G) := by
   intro x hx
   have hxM : x ∈ D.M := hPM hx
-  rw [Subgroup.mem_inf, UC6S846.mem_normalizer_iff_map_conj,
-    UC6S846.mem_normalizer_iff_map_conj]
+  rw [Subgroup.mem_inf, sz32b_mem_normalizer_iff_map,
+    sz32b_mem_normalizer_iff_map]
   rcases hperm x hxM with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact ⟨h1, h2⟩
   · have hsq1 : x ^ 2 ∈ normalizer (L₁ : Set G) := by
-      rw [pow_two, UC6S846.mem_normalizer_iff_map_conj]
+      rw [pow_two, sz32b_mem_normalizer_iff_map]
       have hcomp : MulAut.conj (x * x) = MulAut.conj x * MulAut.conj x :=
         map_mul MulAut.conj x x
       have hto : (MulAut.conj x * MulAut.conj x).toMonoidHom =
@@ -244,7 +244,7 @@ theorem le_normalizer_of_isPGroup (_h : Hyp141 D L₁ L₂ X) (hperm : PermutesP
         simp [MulAut.mul_apply]
       rw [hcomp, hto, ← Subgroup.map_map, h1, h2]
     have hsq2 : x ^ 2 ∈ normalizer (L₂ : Set G) := by
-      rw [pow_two, UC6S846.mem_normalizer_iff_map_conj]
+      rw [pow_two, sz32b_mem_normalizer_iff_map]
       have hcomp : MulAut.conj (x * x) = MulAut.conj x * MulAut.conj x :=
         map_mul MulAut.conj x x
       have hto : (MulAut.conj x * MulAut.conj x).toMonoidHom =
@@ -267,87 +267,14 @@ theorem le_normalizer_of_isPGroup (_h : Hyp141 D L₁ L₂ X) (hperm : PermutesP
     have hxN2 : x ∈ normalizer (L₂ : Set G) := by
       rw [hx_eq]
       exact (Subgroup.normalizer _).inv_mem ((Subgroup.normalizer _).pow_mem hsq2 j)
-    exact ⟨UC6S846.mem_normalizer_iff_map_conj.1 hxN1,
-      UC6S846.mem_normalizer_iff_map_conj.1 hxN2⟩
+    exact ⟨sz32b_mem_normalizer_iff_map.1 hxN1,
+      sz32b_mem_normalizer_iff_map.1 hxN2⟩
 
 end Hyp141
-
-theorem mem_centOverO2_iff {X L : Subgroup G} {x : G} :
-    x ∈ F08.CentOverO2 X L ↔ x ∈ X ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
-  let Q := pCoreOf 2 L
-  have hQL : Q ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have norm_of_pred : ∀ y : G, (y ∈ X ∧ ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q) →
-      y ∈ normalizer (L : Set G) := by
-    intro y hy
-    rw [UC6S846.mem_normalizer_iff_map_conj]
-    apply Subgroup.eq_of_le_of_card_ge
-    · rw [Subgroup.map_le_iff_le_comap]
-      intro l hl
-      rw [Subgroup.mem_comap]
-      have hmem : (MulAut.conj y).toMonoidHom l = (y * l * y⁻¹ * l⁻¹) * l := by
-        simp [MulAut.conj_apply, mul_assoc]
-      rw [hmem]
-      exact L.mul_mem (hQL (hy.2 l hl)) hl
-    · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-  unfold F08.CentOverO2
-  constructor
-  · intro hx
-    change x ∈ Subgroup.closure {y : G | y ∈ X ∧ ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q} at hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy => exact hy
-    | one => exact ⟨X.one_mem, fun l _ => by simp⟩
-    | mul a b _ _ ha hb =>
-      refine ⟨X.mul_mem ha.1 hb.1, fun l hl => ?_⟩
-      have haQ : a ∈ normalizer (Q : Set G) :=
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) (norm_of_pred a ha)
-      have h1 : a * (b * l * b⁻¹ * l⁻¹) * a⁻¹ ∈ Q :=
-        (Subgroup.mem_normalizer_iff.1 haQ (b * l * b⁻¹ * l⁻¹)).1 (hb.2 l hl)
-      have h2 : a * l * a⁻¹ * l⁻¹ ∈ Q := ha.2 l hl
-      have hmem := Q.mul_mem h1 h2
-      convert hmem using 1
-      group
-    | inv a _ ha =>
-      refine ⟨X.inv_mem ha.1, fun l hl => ?_⟩
-      have haQ : a ∈ normalizer (Q : Set G) :=
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) (norm_of_pred a ha)
-      have hq : l * a * l⁻¹ * a⁻¹ ∈ Q := by
-        rw [show l * a * l⁻¹ * a⁻¹ = (a * l * a⁻¹ * l⁻¹)⁻¹ by group]
-        exact Q.inv_mem (ha.2 l hl)
-      have hmem := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ haQ)
-        (l * a * l⁻¹ * a⁻¹)).1 hq
-      convert hmem using 1
-      group
-  · rintro ⟨hxX, hxL⟩
-    exact Subgroup.subset_closure ⟨hxX, hxL⟩
 
 namespace Hyp141
 
 variable {D : Data G} {L₁ L₂ X : Subgroup G}
-
-theorem pCoreOf_sup_le_aux (h : Hyp141 D L₁ L₂ X) :
-    pCoreOf 2 L₁ ⊔ pCoreOf 2 L₂ ≤ pCoreOf 2 (L₁ ⊔ L₂) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have n12 : L₂ ≤ normalizer (L₁ : Set G) := calC_le_normalizer_of_ne h.mem₁ h.mem₂ h.ne
-  have n21 : L₁ ≤ normalizer (L₂ : Set G) :=
-    calC_le_normalizer_of_ne h.mem₂ h.mem₁ h.ne.symm
-  have hN : L₁ ⊔ L₂ ≤ normalizer (pCoreOf 2 L₁ ⊔ pCoreOf 2 L₂ : Subgroup G) := by
-    have hL₁ : L₁ ≤ normalizer (pCoreOf 2 L₁ : Set G) ⊓
-        normalizer (pCoreOf 2 L₂ : Set G) :=
-      le_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L₁)
-        (n21.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L₂))
-    have hL₂ : L₂ ≤ normalizer (pCoreOf 2 L₁ : Set G) ⊓
-        normalizer (pCoreOf 2 L₂ : Set G) :=
-      le_inf (n12.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L₁))
-        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L₂)
-    exact (sup_le hL₁ hL₂).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
-  have hP : IsPGroup 2 (pCoreOf 2 L₁ ⊔ pCoreOf 2 L₂ : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁)
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₂)
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 L₁).trans
-        (n21.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L₂)))
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    (sup_le ((CFSG.LieType.BorelTits.pCoreOf_le 2 L₁).trans le_sup_left)
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 L₂).trans le_sup_right)) hN hP
 
 theorem acts_trivially_sup_iff (h : Hyp141 D L₁ L₂ X) {w : G} (hw₁ : w ∈ normalizer (L₁ : Set G))
     (hw₂ : w ∈ normalizer (L₂ : Set G)) :
@@ -356,8 +283,8 @@ theorem acts_trivially_sup_iff (h : Hyp141 D L₁ L₂ X) {w : G} (hw₁ : w ∈
         (∀ l ∈ L₂, w * l * w⁻¹ * l⁻¹ ∈ pCoreOf 2 L₂)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let Q := pCoreOf 2 (L₁ ⊔ L₂)
-  have hQ₁ : pCoreOf 2 L₁ ≤ Q := le_sup_left.trans (Hyp141.pCoreOf_sup_le_aux h)
-  have hQ₂ : pCoreOf 2 L₂ ≤ Q := le_sup_right.trans (Hyp141.pCoreOf_sup_le_aux h)
+  have hQ₁ : pCoreOf 2 L₁ ≤ Q := le_sup_left.trans (pCoreOf_sup_le h)
+  have hQ₂ : pCoreOf 2 L₂ ≤ Q := le_sup_right.trans (pCoreOf_sup_le h)
   have hLnormQ : L₁ ⊔ L₂ ≤ normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ L₂)
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L₁ ⊔ L₂)
@@ -567,7 +494,7 @@ theorem exists_mem_acts_eq {L A P : Subgroup G} (hL : IsL3 (Bar2 L) 1) (hP : IsP
     exact Subtype.ext (by simpa using hx1)
   have hA'N : A ≤ N := hAP.trans hPn
   have hdisjcard : Nat.card (A'.map ρ) = Nat.card A' :=
-    UC6S846.card_map_of_disjoint_ker ρ A' hdisj
+    RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint ρ A' hdisj
   have hcardA' : Nat.card A' = Nat.card A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA'N).toEquiv
   have hcardAρ : Nat.card (A'.map ρ) = 3 := by

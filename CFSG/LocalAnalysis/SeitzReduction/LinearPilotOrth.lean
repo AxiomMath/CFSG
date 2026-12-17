@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthSL2
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImages
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -18,11 +22,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem commutator_range_eq_self_of_isPerfect [Group.IsPerfect A] (f : A →* B) :
-    ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
 
 theorem eq_bot_or_eq_top_of_normal_range [IsSimpleGroup A] (f : A →* B) (N : Subgroup f.range)
     (hN : N.Normal) : N = ⊥ ∨ N = ⊤ := by
@@ -49,10 +48,6 @@ section Quadratic
 
 variable {K F : Type*} [Field K] [Field F]
 
-theorem apply_apply_of_mul_self_eq_one {σ : F ≃+* F} (hσσ : σ * σ = 1) (x : F) : σ (σ x) = x := by
-  have h := DFunLike.congr_fun hσσ x
-  exact h
-
 theorem exists_trace_one_of_involution [CharP F 2] {σ : F ≃+* F} (hσ1 : σ ≠ 1)
     (hσσ : σ * σ = 1) : ∃ ω : F, σ ω = ω + 1 := by
   obtain ⟨x, hx⟩ : ∃ x, σ x ≠ x := by
@@ -62,7 +57,7 @@ theorem exists_trace_one_of_involution [CharP F 2] {σ : F ≃+* F} (hσ1 : σ �
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hs0 : x + σ x ≠ 0 := fun h => hx (by linear_combination h - x * h2)
   have hσs : σ (x + σ x) = x + σ x := by
-    rw [map_add, apply_apply_of_mul_self_eq_one hσσ, add_comm]
+    rw [map_add, apply_apply_eq_of_mul_self_eq_one hσσ, add_comm]
   refine ⟨x / (x + σ x), ?_⟩
   rw [map_div₀, hσs]
   field_simp
@@ -73,7 +68,7 @@ theorem exists_eq_add_mul_of_trace_one [CharP F 2] (ι : K →+* F) {σ : F ≃+
     (x : F) : ∃ k l : K, x = ι k + ι l * ω := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hσs : σ (x + σ x) = x + σ x := by
-    rw [map_add, apply_apply_of_mul_self_eq_one hσσ, add_comm]
+    rw [map_add, apply_apply_eq_of_mul_self_eq_one hσσ, add_comm]
   obtain ⟨l, hl⟩ := (hfix _).1 hσs
   have hσy : σ (x + (x + σ x) * ω) = x + (x + σ x) * ω := by
     rw [map_add, map_mul, hσs, hω]
@@ -154,7 +149,7 @@ theorem eq_top_of_diag_mem_of_conj_mem [Finite R] [CharP R 2] (hq : 4 ≤ Nat.ca
     {H : Subgroup (SL(2, R) × SL(2, R))} (hΔ : ∀ s : SL(2, R), (s, s) ∈ H)
     (hh : ∀ (α : Rˣ), ∀ p ∈ H,
       ((diagUnit α, 1) : SL(2, R) × SL(2, R)) * p * (diagUnit α, 1)⁻¹ ∈ H) : H = ⊤ := by
-  have := isSimpleGroup_specialLinearGroup_two (K := R) hq
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := R) hq
   set H₁ : Subgroup SL(2, R) := H.comap (MonoidHom.inl SL(2, R) SL(2, R)) with hH₁
   have hmem₁ : ∀ x : SL(2, R), x ∈ H₁ ↔ (x, (1 : SL(2, R))) ∈ H := fun x => Iff.rfl
   have hnorm : H₁.Normal := ⟨fun x hx g => by
@@ -428,7 +423,7 @@ theorem pieceCore_le_centralizer_blockSL_compl_field (hset : StandardSetting G L
   obtain ⟨g, hg⟩ := exists_conj_eq_mul_xab e
     (fun x hx => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC x hx)) hab hHR5
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
-  have := isSimpleGroup_specialLinearGroup_two (K := K) hq
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hq
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hq
   have hσι : ∀ c : K, σ.toRingHom (ι c) = ι c := fun c => (hfix (ι c)).2 ⟨c, rfl⟩
   obtain ⟨ω, hω⟩ := exists_trace_one_of_involution hσ1 hσσ
@@ -474,7 +469,7 @@ theorem pieceCore_le_centralizer_blockSL_compl_field (hset : StandardSetting G L
   have hzS : z ∈ j.range := ⟨upperUnit 1, by
     rw [hj, map_upperUnit, map_one, upperUnit_mul_comm, mul_inv_cancel_right, hz]⟩
   have hS := le_centralizer_blockSL_compl_of_conj_eq_mul hset hOut hq hn ⟨κ, hκn⟩ e htC ht hab hg
-    (commutator_range_eq_self_of_isPerfect j) (eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS
+    (range_perfect j) (eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS
   rw [hM, MonoidHom.range_eq_map, ← sup_twistedSubfield_eq_top_of_trace_one ι hq hFK hσι hω,
     Subgroup.map_sup]
   refine sup_le ?_ ?_
@@ -498,7 +493,7 @@ theorem pieceCore_le_centralizer_blockSL_compl_swap (hset : StandardSetting G L)
       centralizer (modelToG e (blockSL (K := K) ({a, b}ᶜ : Finset (Fin n))) : Set G) := by
   obtain ⟨g, hg⟩ := exists_conj_eq_mul_xab e
     (fun x hx => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC x hx)) hab hHR5
-  have := isSimpleGroup_specialLinearGroup_two (K := K) hq
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hq
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hq
   obtain ⟨κ, hκn⟩ := hκ
   have hκ1 : κ ≠ 1 := fun h => hκn (by rw [h, one_pow])
@@ -534,7 +529,7 @@ theorem pieceCore_le_centralizer_blockSL_compl_swap (hset : StandardSetting G L)
     hjψ.trans (hM ▸ pieceCore_le_centralizer_pairTorus e a b)
   have hzS : z ∈ j.range := hz ▸ hjmem u upperUnit_one_pair_mem_twistedDiagSL2
   have hS := le_centralizer_blockSL_compl_of_conj_eq_mul hset hOut hq hn ⟨κ, hκn⟩ e htC ht hab hg
-    (commutator_range_eq_self_of_isPerfect j) (eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS
+    (range_perfect j) (eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS
   rw [hM, MonoidHom.range_eq_map, ← diag_sup_twistedDiag_eq_top hq, Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
@@ -566,7 +561,7 @@ theorem conj_mem_centralizer_pieceCore (e : L ≃* projectiveSL n K) {I : Finset
     {y x : G} (hy : y ∈ centralizer (modelToG e (blockTorus (K := K) I) : Set G))
     (hx : x ∈ centralizer (pieceCore e I : Set G)) :
     y * x * y⁻¹ ∈ centralizer (pieceCore e I : Set G) :=
-  CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer
+  conj_mem_centralizer_of_mem_normalizer
     (normalizer_le_normalizer_centralizerPerfectCore _ (centralizer_le_normalizer _ hy)) hx
 
 variable [Finite G]

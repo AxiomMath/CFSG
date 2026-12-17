@@ -1,10 +1,14 @@
 module
 
 public import CFSG.GF2Type.Smith1979.IdxFourModelK2
-public import Certificates.Certificate17610
 public import CFSG.GF2Type.Smith1979.IdxFourModelLemma5
 public import CFSG.GF2Type.Smith1979.IdxFourModelTrv
 public import CFSG.GF2Type.Smith1979.IdxFourModelBaseOuter
+import Certificates.Kernel.IdxFour.LbarFacts
+import Certificates.Kernel.IdxFour.M0Coset
+import Certificates.Kernel.IdxFour.OrbitM0
+public import CFSG.GF2Type.Smith1979.GammaU.FrameCensusDefs
+public import CFSG.GF2Type.Smith1979.IdxFourModelSpec
 
 public section
 
@@ -66,7 +70,7 @@ theorem orbit_eq_of_inO378 {v : V12} (hv : inO378 v) :
   ext x
   constructor
   · rintro ⟨⟨U, hU⟩, rfl⟩
-    exact inO378_invariant hU hv
+    exact KD.IF4O.M0_inv_378 hU hv
   · intro hx
     obtain ⟨U, hU, hUx⟩ := inO378_trans hv hx
     exact ⟨⟨U, hU⟩, hUx⟩
@@ -76,7 +80,7 @@ theorem orbit_eq_of_inO1701 {v : V12} (hv : inO1701 v) :
   ext x
   constructor
   · rintro ⟨⟨U, hU⟩, rfl⟩
-    exact inO1701_invariant hU hv
+    exact KD.IF4O.M0_inv_1701 hU hv
   · intro hx
     obtain ⟨U, hU, hUx⟩ := inO1701_trans hv hx
     exact ⟨⟨U, hU⟩, hUx⟩
@@ -84,13 +88,13 @@ theorem orbit_eq_of_inO1701 {v : V12} (hv : inO1701 v) :
 theorem card_stabIn_M0_of_inO378
     {v : V12} (hv : inO378 v) : Nat.card (stabIn M0 v) = 103680 := by
   have h := card_stabIn_mul_ncard (H := M0) (orbit_eq_of_inO378 hv)
-  rw [ncard_inO378, card_M0] at h
+  rw [ncard_inO378, KD.IF4M.card_M0] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 378) (h.trans (by norm_num))
 
 theorem card_stabIn_M0_of_inO1701
     {v : V12} (hv : inO1701 v) : Nat.card (stabIn M0 v) = 23040 := by
   have h := card_stabIn_mul_ncard (H := M0) (orbit_eq_of_inO1701 hv)
-  rw [ncard_inO1701, card_M0] at h
+  rw [ncard_inO1701, KD.IF4M.card_M0] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 1701) (h.trans (by norm_num))
 
 theorem normal_two_subgroup_card_le_four_of_inO378
@@ -118,7 +122,7 @@ variable {t : V12 ≃ₗ[ZMod 2] V12}
 
 theorem modelInner_of_inner
     (ht : t ∈ Lbar0) (h1 : t ≠ 1) (h2 : t * omegaE = omegaE * t) : ModelInner Vt0 t :=
-  Certificates.certificate17610 t ht h1 h2
+  KD.IF4T.facts17610 t ht h1 h2
 
 theorem modelOuter_of_outer
     (ht : t ∈ Lbar0) (hE : t ∉ E0) : ModelOuter t :=

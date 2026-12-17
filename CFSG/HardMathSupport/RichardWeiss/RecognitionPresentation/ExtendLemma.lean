@@ -12,10 +12,6 @@ theorem extendTree_ok :
     extendTree.okF [0, 1, 2] 3 extendRels :=
   Certificates.certificate134002.1
 
-theorem extendTree_succs :
-    ∀ t ∈ extendTree.succs, t ∈ extendSucc :=
-  Certificates.certificate134002.2
-
 variable {J : Type*} [Group J] {D : J → Prop}
 
 theorem OrderThreeClass.extend_lemma (hD : OrderThreeClass D)
@@ -33,7 +29,7 @@ theorem OrderThreeClass.extend_lemma (hD : OrderThreeClass D)
         hD.cube _ hd, hab, hac, hbc, had]
   rcases hD.tree_sound ha hb hc hd extendTree extendRels hrels extendTree_ok with h | ⟨t, ht, h⟩
   · exact Or.inl h
-  · have hm := extendTree_succs t ht
+  · have hm := CertificateChecks.PresLetters134002.succs t ht
     simp only [extendSucc, List.mem_cons, List.not_mem_nil, or_false] at hm
     right
     rcases hm with rfl | rfl | rfl | rfl | rfl | rfl <;>

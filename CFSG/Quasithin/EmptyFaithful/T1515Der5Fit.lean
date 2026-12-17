@@ -14,33 +14,6 @@ section Fit
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem pCore_quotient_pCore_eq_bot : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-  set N := CFSG.pCore 2 X with hN
-  set Q := CFSG.pCore 2 (X ⧸ N) with hQ
-  have hQnorm : Q.Normal := CFSG.pCore_normal
-  have hQ2 : IsPGroup 2 Q := CFSG.pCore_isPGroup
-  have hN2 : IsPGroup 2 N := CFSG.pCore_isPGroup
-  have hpre : (Q.comap (QuotientGroup.mk' N)).Normal := hQnorm.comap _
-  have hpre2 : IsPGroup 2 (Q.comap (QuotientGroup.mk' N)) := by
-    intro x
-    obtain ⟨a, ha⟩ := hQ2 ⟨QuotientGroup.mk' N (x : X), x.2⟩
-    have ha' : QuotientGroup.mk' N ((x : X) ^ (2 ^ a)) = 1 := by
-      rw [map_pow]
-      exact congrArg Subtype.val ha
-    have hmem : (x : X) ^ (2 ^ a) ∈ N := (QuotientGroup.eq_one_iff _).mp ha'
-    obtain ⟨b, hb⟩ := hN2 ⟨(x : X) ^ (2 ^ a), hmem⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have hb' : ((x : X) ^ (2 ^ a)) ^ (2 ^ b) = 1 := congrArg Subtype.val hb
-    rw [← pow_mul, ← pow_add] at hb'
-    exact hb'
-  have hle : Q.comap (QuotientGroup.mk' N) ≤ N := le_sSup ⟨hpre, hpre2⟩
-  rw [eq_bot_iff]
-  intro q hq
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  have : x ∈ N := hle hq
-  exact Subgroup.mem_bot.mpr ((QuotientGroup.eq_one_iff x).mpr this)
-
 theorem odd_card_fitting_quotient :
     Odd (Nat.card (CFSG.fittingSubgroup (X ⧸ CFSG.pCore 2 X))) := by
   by_contra hodd
@@ -54,7 +27,7 @@ theorem odd_card_fitting_quotient :
     Sylow.ne_bot_of_dvd_card P h2
   have hle := Sylow.map_le_pCore (inferInstance : (CFSG.fittingSubgroup (X ⧸ CFSG.pCore 2 X)).Normal)
     (inferInstance : Group.IsNilpotent ↥(CFSG.fittingSubgroup (X ⧸ CFSG.pCore 2 X))) 2 P
-  rw [pCore_quotient_pCore_eq_bot, le_bot_iff] at hle
+  rw [RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient, le_bot_iff] at hle
   exact hP ((Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp hle)
 
 @[expose] def oTwoFSub (X : Type*) [Group X] : Subgroup X :=
@@ -115,7 +88,7 @@ theorem pPrimeCore_oTwoFSub_eq_bot (hO : fusionOddCore X = ⊥) :
   set K₀ := oTwoFSub X with hK₀
   set P := CFSG.pPrimeCore 2 ↥K₀ with hP
   have hnorm : (P.map K₀.subtype).Normal := by
-    have hchar := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := K₀) P
+    have hchar := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := K₀) P
     refine ⟨fun n hn g => ?_⟩
     have hg : g ∈ Subgroup.normalizer (K₀ : Set X) := by
       rw [Subgroup.mem_normalizer_iff]

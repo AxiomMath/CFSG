@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC9C3
 public import CFSG.Quasithin.Vol2.Ch10SecC9Out
 public import CFSG.Quasithin.Vol2.Ch10SecC9B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -64,7 +66,7 @@ theorem thompsonJ_le_of_conj {u w m : G}
     have := hcon _ ⟨hJT hy, hJ hy⟩
     rw [em] at this
     exact this.1
-  have h2 := conjSub_thompsonJ_eq h1
+  have h2 := H13.thompsonJ_conjSub_eq_of_le614 h1
   intro y hy
   have hy' : y ∈ B6.conjSub m (thompsonJ T) := by rw [h2]; exact hy
   rw [B6.mem_conjSub] at hy'
@@ -140,7 +142,7 @@ theorem claim_case3_ne (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     hLZw hCZw
   have hNTw := (normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv _).trans
     hNZw
-  exact ⟨_, hwW, hwV1, hwM, isSylowTwoOf_of_normalizer_le hSyl (inf_le_right.trans hNTw), hJw,
+  exact ⟨_, hwW, hwV1, hwM, L1449.sylow_of_normalizer_le hSyl (inf_le_right.trans hNTw), hJw,
     fun _ s hs => (hU₂.2 _ hwW).mp hwU s hs⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecC

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88LCModels
 public import CFSG.RankThree.PartTwo.Sec8.Item84KFacts4ProofSp4Conj
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp48Inner
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Ree
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -46,33 +48,11 @@ section Sp4
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [Finite F] in
-theorem three_ne_zero_of_charTwo : (3 : F) ≠ 0 := by
-  have h31 : (3 : F) = 1 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    linear_combination h2
-  rw [h31]
-  exact one_ne_zero
-
-omit [CharP F 2] in
-theorem isPerfect_sl2 (hF : 4 ≤ Nat.card F) : Group.IsPerfect SL(2, F) := by
-  classical
-  apply CFSG.LinearGroups.special_linear_dimension_two_perfect
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hF)
-  exact ⟨s, hs⟩
-
-theorem commutator_range_eq {H M : Type*} [Group H] [Group M] [Group.IsPerfect H] (f : H →* M) :
-    ⁅f.range, f.range⁆ = f.range :=
-  Subgroup.isPerfect_iff.mp (Group.IsPerfect.ofSurjective (f := f.rangeRestrict)
-    f.rangeRestrict_surjective)
-
 theorem lc2At_sp4T (hF : 4 ≤ Nat.card F) : LC2At (KFacts.sp4T F) := by
-  have h3 := three_ne_zero_of_charTwo (F := F)
+  have h3 := three_ne_zero_char_two (K := F)
   have := isPerfect_sl2 hF
   refine lc2At_of_commutator (S := (KFacts.planeSp (F := F) 1).range) ?_
-    (commutator_range_eq _) fun x hx y hy => ?_
+    (range_perfect _) fun x hx y hy => ?_
   · rintro _ ⟨B, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (KFacts.planeSp_commute _ _).symm
@@ -96,7 +76,7 @@ theorem lc2At_sp4T (hF : 4 ≤ Nat.card F) : LC2At (KFacts.sp4T F) := by
 
 theorem lc2At_yT (hF : 4 ≤ Nat.card F) : LC2At (Item84KFacts4.yT F) := by
   have := isPerfect_sl2 hF
-  exact lc2At_of_commutator Item84KFacts4.range_levi_le_centralizer (commutator_range_eq _)
+  exact lc2At_of_commutator Item84KFacts4.range_levi_le_centralizer (range_perfect _)
     fun x hx y hy => Item84KFacts4.commutator_mem_range_levi hx hy
 
 theorem lc2At_sp4 (hF : 4 ≤ Nat.card F) {y : StatedSp 2 F} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
@@ -119,7 +99,7 @@ theorem lc2At_sp4 (hF : 4 ≤ Nat.card F) {y : StatedSp 2 F} (hy3 : y ^ 3 = 1) (
     exact lc2At_yT hF
 
 @[expose] noncomputable def projSpEquiv : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-  MulEquiv.ofBijective (proj 2 F) ⟨KFacts.proj_injective_of_charTwo,
+  MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective,
     QuotientGroup.mk'_surjective _⟩
 
 end Sp4
@@ -139,13 +119,13 @@ theorem innerFacts_statedProj_eight :
         apply projSpEquiv.injective
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
         exact (Subgroup.mem_center_iff.mp hc (projSpEquiv y))
-    rw [KFacts.center_statedSp_eq_bot, Subgroup.mem_bot] at hc'
+    rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2, Subgroup.mem_bot] at hc'
     rw [← MulEquiv.apply_symm_apply projSpEquiv z, hc', map_one]
   · obtain ⟨k, hk⟩ := hτ
     obtain ⟨e, rfl⟩ := QuotientGroup.mk'_surjective
       ((StatedScalars (Fin 2 ⊕ Fin 2) (GaloisField 2 3)).subgroupOf
         (StatedSp 2 (GaloisField 2 3))) g
-    have he3 : e ^ 3 = 1 := KFacts.proj_injective_of_charTwo (by
+    have he3 : e ^ 3 = 1 := Quasithin.Sp4.proj_injective (by
       rw [map_pow, map_one]
       exact hg3)
     have he1 : e ≠ 1 := by

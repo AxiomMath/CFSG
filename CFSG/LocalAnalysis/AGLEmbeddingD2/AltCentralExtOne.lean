@@ -108,16 +108,16 @@ theorem swap_mul_mul_swap_eq_inv {y : Perm α} {a b d : α} (h : y = swap a b * 
 variable [Fintype α]
 
 theorem exists_swap_inv_of_isThreeCycle {y : Perm α} (hy : y.IsThreeCycle) :
-    ∃ a b : α, a ∈ y.support ∧ b ∈ y.support ∧ a ≠ b ∧ swap a b * y * (swap a b)⁻¹ = y⁻¹ := by
-  obtain ⟨a, ha⟩ : y.support.Nonempty :=
-    Finset.card_pos.1 (by rw [hy.card_support]; norm_num)
-  exact ⟨a, y a, ha, Perm.apply_mem_support.2 ha, fun h => Perm.mem_support.1 ha h.symm,
-    swap_mul_mul_swap_eq_inv (hy.eq_swap_mul_swap_iff_mem_support.2 ha)⟩
+    ∃ a b : α, a ∈ y.supportFinset ∧ b ∈ y.supportFinset ∧ a ≠ b ∧ swap a b * y * (swap a b)⁻¹ = y⁻¹ := by
+  obtain ⟨a, ha⟩ : y.supportFinset.Nonempty :=
+    Finset.card_pos.1 (by rw [hy.card_supportFinset]; norm_num)
+  exact ⟨a, y a, ha, Perm.apply_mem_supportFinset.2 ha, fun h => Perm.mem_supportFinset_iff.1 ha h.symm,
+    swap_mul_mul_swap_eq_inv (hy.eq_swap_mul_swap_iff_mem_supportFinset.2 ha)⟩
 
 theorem commute_swap_of_notMem_support {p q : α} {f : Perm α} (hpq : p ≠ q)
-    (hp : p ∉ f.support) (hq : q ∉ f.support) : Commute (swap p q) f := by
-  refine Perm.Disjoint.commute (Perm.disjoint_iff_disjoint_support.2 ?_)
-  rw [Perm.support_swap hpq, Finset.disjoint_left]
+    (hp : p ∉ f.supportFinset) (hq : q ∉ f.supportFinset) : Commute (swap p q) f := by
+  refine Perm.Disjoint.commute (Perm.disjoint_iff_disjoint_supportFinset.2 ?_)
+  rw [Perm.supportFinset_swap hpq, Finset.disjoint_left]
   intro e he
   rcases Finset.mem_insert.1 he with rfl | he
   · exact hp
@@ -125,12 +125,12 @@ theorem commute_swap_of_notMem_support {p q : α} {f : Perm α} (hpq : p ≠ q)
     exact hq
 
 theorem exists_even_centralizing_inverting {x y z : Perm α} (hy : y.IsThreeCycle)
-    (hz : z.IsThreeCycle) (hxy : Disjoint x.support y.support) (hxz : Disjoint x.support z.support)
-    (hyz : Disjoint y.support z.support) :
+    (hz : z.IsThreeCycle) (hxy : Disjoint x.supportFinset y.supportFinset) (hxz : Disjoint x.supportFinset z.supportFinset)
+    (hyz : Disjoint y.supportFinset z.supportFinset) :
     ∃ t : Perm α, Perm.sign t = 1 ∧ t * x * t⁻¹ = x ∧ t * y * t⁻¹ = y⁻¹ := by
   obtain ⟨a, b, ha, hb, hab, hinv⟩ := exists_swap_inv_of_isThreeCycle hy
-  obtain ⟨u, hu, v, hv, huv⟩ : ∃ u ∈ z.support, ∃ v ∈ z.support, u ≠ v :=
-    Finset.one_lt_card.1 (by rw [hz.card_support]; norm_num)
+  obtain ⟨u, hu, v, hv, huv⟩ : ∃ u ∈ z.supportFinset, ∃ v ∈ z.supportFinset, u ≠ v :=
+    Finset.one_lt_card.1 (by rw [hz.card_supportFinset]; norm_num)
   have hx1 : Commute (swap a b) x := commute_swap_of_notMem_support hab
     (Finset.disjoint_right.1 hxy ha) (Finset.disjoint_right.1 hxy hb)
   have hx2 : Commute (swap u v) x := commute_swap_of_notMem_support huv
@@ -147,9 +147,9 @@ theorem exists_even_centralizing_inverting {x y z : Perm α} (hy : y.IsThreeCycl
       _ = y⁻¹ := by rw [mul_inv_eq_iff_eq_mul.2 hy2.eq]; exact hinv
 
 theorem exists_inverting_alt {x y z : alternatingGroup α} (hy : (y : Perm α).IsThreeCycle)
-    (hz : (z : Perm α).IsThreeCycle) (hxy : Disjoint (x : Perm α).support (y : Perm α).support)
-    (hxz : Disjoint (x : Perm α).support (z : Perm α).support)
-    (hyz : Disjoint (y : Perm α).support (z : Perm α).support) :
+    (hz : (z : Perm α).IsThreeCycle) (hxy : Disjoint (x : Perm α).supportFinset (y : Perm α).supportFinset)
+    (hxz : Disjoint (x : Perm α).supportFinset (z : Perm α).supportFinset)
+    (hyz : Disjoint (y : Perm α).supportFinset (z : Perm α).supportFinset) :
     ∃ g : alternatingGroup α, g * x * g⁻¹ = x ∧ g * y * g⁻¹ = y⁻¹ := by
   obtain ⟨t, ht, h1, h2⟩ := exists_even_centralizing_inverting hy hz hxy hxz hyz
   exact ⟨⟨t, Perm.mem_alternatingGroup.2 ht⟩, Subtype.ext h1, Subtype.ext h2⟩
@@ -189,7 +189,7 @@ theorem four_le_pRank_comap_of_central_three {J : Type*} [Group J] [Finite J] {n
     (hker : ψ.ker ≤ Subgroup.center J) (h3 : IsPGroup 3 ψ.ker)
     (c : Fin 4 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     4 ≤ Open.pRank 3 ((Subgroup.closure (Set.range c)).comap ψ) := by
   have hpow3 : ∀ i, (c i : Equiv.Perm (Fin n)) ^ 3 = 1 := fun i => by
     have := pow_orderOf_eq_one (c i : Equiv.Perm (Fin n))
@@ -197,7 +197,7 @@ theorem four_le_pRank_comap_of_central_three {J : Type*} [Group J] [Finite J] {n
   have hne : ∀ i j, c i ≠ c j → i ≠ j := fun i j h hij => h (hij ▸ rfl)
   have hk3 : ∀ i j : Fin 4, ∃ k : Fin 4, k ≠ i ∧ k ≠ j := by decide
   have hdisj' : ∀ i j, i ≠ j → Equiv.Perm.Disjoint (c i : Equiv.Perm (Fin n)) (c j) :=
-    fun i j hij => Equiv.Perm.disjoint_iff_disjoint_support.2 (hdisj i j hij)
+    fun i j hij => Equiv.Perm.disjoint_iff_disjoint_supportFinset.2 (hdisj i j hij)
   refine AltCentralExtOne.le_pRank_comap_of_commutation_data ψ hψ hker h3 (T := Set.range c)
     ?_ ?_ ?_ ?_
   · rintro _ ⟨i, rfl⟩

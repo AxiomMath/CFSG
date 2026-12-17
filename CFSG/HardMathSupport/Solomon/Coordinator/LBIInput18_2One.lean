@@ -21,8 +21,8 @@ theorem lbiInput18_2One_of_schreier (hS : CatalogueRelativeB.CatalogueSchreier) 
     exact fun g hg => i183_mem_normalizer_inf (hLN hg) (Subgroup.le_normalizer hg)
   apply le_antisymm
   · refine sSup_le fun J hJ => le_sSup ?_
-    exact i183v_comp_up hp hJ inf_le_right
-      (isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal inf_le_right hnormal))
+    exact UniquenessMaximal.ia_comp_up hp hJ inf_le_right
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal inf_le_right hnormal))
   · have hbal : GLAPLayer p (Subgroup.centralizer (E : Set Y)) ≤ GLAPLayer p (⊤ : Subgroup Y) := by
       have := Fact.mk hp
       rw [i183_glaPLayer_eq, i183_glaPLayer_eq]

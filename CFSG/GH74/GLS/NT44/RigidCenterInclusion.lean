@@ -44,7 +44,7 @@ theorem zStar_le_zStar_kz_of_mem_rigidSet
     intro L hL l hl
     by_cases hLK : L = K
     · subst L
-      exact pPrimeCoreOf_le_of_isPCompIn hKcomp (ha.2.2.2 l hl)
+      exact Th2.Bal.pPrimeCoreOf_le_of_pCompIn hKcomp (ha.2.2.2 l hl)
     · have hLcomp : IsPCompIn 2 C L := by
         change IsPCompIn 2 (centralizer ({x} : Set G)) L
         exact hL.1.1.2.2
@@ -54,7 +54,7 @@ theorem zStar_le_zStar_kz_of_mem_rigidSet
       have hcommL : ⁅l, a⁆ ∈ pPrimeCoreOf 2 L := by
         change a ∈ centralizerSection L (pPrimeCoreOf 2 L) at haSec
         exact haSec.2.2 l hl
-      exact pPrimeCoreOf_le_of_isPCompIn hLcomp hcommL
+      exact Th2.Bal.pPrimeCoreOf_le_of_pCompIn hLcomp hcommL
   have hcommC : ∀ p ∈ P, ⁅p, a⁆ ∈ pPrimeCoreOf 2 C := by
     change ∀ p ∈ sSup (RigidSet fullQ x), ⁅p, a⁆ ∈ pPrimeCoreOf 2 C
     exact commutator_mem_of_le_sSup hN hS hgen
@@ -64,7 +64,7 @@ theorem zStar_le_zStar_kz_of_mem_rigidSet
     exact P.mul_mem (P.mul_mem (P.mul_mem hp haP) (P.inv_mem hp)) (P.inv_mem haP)
   have hcommOP : ∀ p ∈ P, ⁅p, a⁆ ∈ pPrimeCoreOf 2 P := by
     intro p hp
-    exact inf_pPrimeCoreOf_le hPC ⟨hcommP p hp, hcommC p hp⟩
+    exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hPC ⟨hcommP p hp, hcommC p hp⟩
   have hz : a ∈ zStar P := by
     change a ∈ P ∧ a ∈ centralizerSection P (pPrimeCoreOf 2 P)
     exact ⟨haP, le_normalizer haP,

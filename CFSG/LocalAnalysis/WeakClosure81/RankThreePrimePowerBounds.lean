@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.PSUThreeInnerMaximal
 public import CFSG.LocalAnalysis.WeakClosure81.PSUThreeOuterCentralizer
 public import CFSG.LocalAnalysis.WeakClosure81.PSUThreeOuterPairs
 public import CFSG.LocalAnalysis.WeakClosure81.PSUThreeInnerTorus
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -69,7 +70,7 @@ private theorem nParam_le_one_psl_pure
   let : Field K := hKfld
   let : Finite K := hKfin
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := CFSG.LieType.BorelTits.charP_of_natCard_eq hKcard
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hKcard
   have : IsSimpleGroup ↥(CFSG.generalizedFitting Q) := hAS.simple
   have : IsSimpleGroup (projectiveSL 3 K) := e.symm.isSimpleGroup
   let eQ : Q ≃* projectiveSL 3 K :=

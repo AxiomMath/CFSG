@@ -12,7 +12,7 @@ open scoped commutatorElement
 
 theorem pCoreOf_subgroupOf {G : Type*} [Group G] {X A : Subgroup G} (h : X ≤ A) (p : ℕ) :
     pCoreOf p (X.subgroupOf A) = (pCoreOf p X).subgroupOf A := by
-  have h1 := pCoreOf_map_of_injective p A.subtype A.subtype_injective (X.subgroupOf A)
+  have h1 := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective p A.subtype A.subtype_injective (X.subgroupOf A)
   rw [Subgroup.map_subgroupOf_eq_of_le h] at h1
   apply Subgroup.map_injective A.subtype_injective
   rw [← h1, Subgroup.map_subgroupOf_eq_of_le
@@ -22,7 +22,7 @@ theorem KSp_le_autPerm : KSp ≤ AutPerm := KSp_le_Lz.trans Lz_le
 
 theorem pCoreOf_img11_Lz :
     pCoreOf 2 (img11 Lz) = img11 KSp := by
-  rw [img11, pCoreOf_map_of_injective 2 _ (rho11_injective AutPerm le_rfl),
+  rw [img11, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ (rho11_injective AutPerm le_rfl),
     pCoreOf_subgroupOf Lz_le, pCoreOf_Lz]
   rfl
 
@@ -35,7 +35,7 @@ theorem ksP_mul_ksPerm (c : Fin 64) (i : Fin 6) :
     ksP c * ksPerm i = ksP ⟨c ^^^ 2 ^ (i : ℕ), Nat.xor_lt_two_pow (n := 6) c.2 (by
       have := i.2
       interval_cases (i : ℕ) <;> norm_num)⟩ := by
-  refine perm_eq_of_hasArr (hasArr_mul (hasArr_ksP c) (hasArr_permOfArr (ksArr_ok i).1)) ?_
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_mul (hasArr_ksP c) (hasArr_permOfArr (ksArr_ok i).1)) ?_
   rw [ksC_mulR c c.2 i i.2]
   exact hasArr_ksP _
 
@@ -82,7 +82,7 @@ theorem ksP_mul (c d : Fin 64) :
   have hd : xorOf ((List.range 6).filter fun i => d.val.testBit i) = d.val := bits_xor d d.2
   have h := hasArr_wPerm hasArr_ksL ((List.range 6).filter fun i => d.val.testBit i)
   rw [ksC_word d d.2] at h
-  rw [perm_eq_of_hasArr (hasArr_ksP d) h,
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_ksP d) h,
     ksP_mul_wPerm _ hb c (by rw [hd]; exact Nat.xor_lt_two_pow (n := 6) c.2 d.2)]
   congr 1
   exact Fin.ext (congrArg (c.val ^^^ ·) hd)
@@ -134,7 +134,7 @@ theorem ksRho_mem_img11_KSp (i : Fin 6) :
 
 theorem comm_mem_commV (i : ℕ) (hi : i < 6) (j : ℕ) :
     toW 11 (act11 (ksArr i) (2 ^ j) ^^^ 2 ^ j) ∈ commV (img11 KSp) := by
-  have h := mem_commV (ksRho_mem_img11_KSp ⟨i, hi⟩) (toW 11 (2 ^ j))
+  have h := AGLEmbeddingD2.GN.mem_commV_gen' (ksRho_mem_img11_KSp ⟨i, hi⟩) (toW 11 (2 ^ j))
   have e1 : toW 11 (act11 (ksArr i) (2 ^ j) ^^^ 2 ^ j) =
       (rho11 AutPerm le_rfl ⟨ksPerm ⟨i, hi⟩, ksPerm_mem _⟩) (toW 11 (2 ^ j)) *
         (toW 11 (2 ^ j))⁻¹ := by
@@ -202,7 +202,7 @@ theorem commutator_KSp_Lz : ⁅KSp, Lz⁆ = KSp := by
     have h := hasArr_wPerm hasArr_kcL (ksComm i)
     rw [ksComm_ok i i.2] at h
     have e : ksPerm i = wPerm kcL (ksComm i) :=
-      perm_eq_of_hasArr (hasArr_permOfArr (ksArr_ok i).1) h
+      CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_permOfArr (ksArr_ok i).1) h
     rw [e]
     refine wPerm_mem (fun p hp => ?_) _
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hp
@@ -322,7 +322,7 @@ theorem rho_lzAct (g m : ℕ) : ∃ x ∈ img11 Lz, x (toW 11 m) = toW 11 (lzAct
 
 theorem eq_W0_of_lt {Y : Subgroup W11} (h1 : Subgroup.zpowers z0 < Y) (h2 : Y ≤ W0)
     (h3 : img11 Lz ≤ stabSub Y) : Y = W0 := by
-  obtain ⟨y, hyY, hyz⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨y, hyY, hyz⟩ := exists_mem_notMem_of_lt h1
   obtain ⟨m, hm, rfl⟩ := h2 hyY
   have hm0 : m ≠ 0 := fun h => hyz (by rw [h, toW_zero]; exact Subgroup.one_mem _)
   have hm31 : m ≠ 31 := fun h => hyz (by rw [h]; exact Subgroup.mem_zpowers _)
@@ -367,7 +367,7 @@ theorem commV_img11_Lz : commV (img11 Lz) = ⊤ := by
     intro a ha
     obtain ⟨⟨g, j⟩, -, rfl⟩ := List.mem_map.1 ha
     obtain ⟨x, hx, hxe⟩ := rho_lzAct g (2 ^ j)
-    have h := mem_commV hx (toW 11 (2 ^ j))
+    have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 11 (2 ^ j))
     show toW 11 (lzAct g (2 ^ j) ^^^ 2 ^ j) ∈ commV (img11 Lz)
     have e1 : toW 11 (lzAct g (2 ^ j) ^^^ 2 ^ j) = x (toW 11 (2 ^ j)) * (toW 11 (2 ^ j))⁻¹ := by
       rw [hxe, toW_inv, toW_xor]

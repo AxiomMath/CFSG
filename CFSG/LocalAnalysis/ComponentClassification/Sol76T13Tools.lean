@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma316
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -77,7 +81,7 @@ theorem commutator_eq_bot_of_mem_kStarComponents_of_le {Y K K' : Subgroup G}
     (isTwoComponentIn_of_le hK.1 hKD hDN) (isTwoComponentIn_of_le hK'.1 hK'D hDN) hne
   have h2 : ⁅K, K'⁆ ≤ centralizer (K : Set G) := (h1.trans hO).trans (centralizer_le hKD)
   have hperf : Group.IsPerfect ↥K :=
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2)
   exact LocalCores.perfect_double_commutator hperf (commutator_eq_bot_iff_le_centralizer.mpr h2)
 
 theorem isQuasisimple_of_mem_kStarComponents_of_le {Y K : Subgroup G}
@@ -93,7 +97,7 @@ theorem twoLayerIn_le_sup_centralizer {H K : Subgroup G} (hK : IsTwoComponentIn 
     twoLayerIn H ≤ K ⊔ centralizer (K : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hperf : Group.IsPerfect ↥K :=
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2)
   refine twoLayerIn_le_of_forall fun M hM => ?_
   by_cases hMK : M = K
   · rw [hMK]
@@ -135,7 +139,7 @@ theorem eq_of_le_normalizer_of_commutator_ne_bot {J K : Subgroup G} (hJq : IsQua
       · have : x * y * x⁻¹ ∈ Y := (mem_normalizer_iff.mp (hXY hx) _).mp hy
         rw [commutatorElement_def]
         exact mul_mem this (inv_mem hy)
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hYq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hYq
         hIn.isSubnormal with htop | hcen
     · intro y hy
       have : (⟨y, hy⟩ : ↥Y) ∈ I.subgroupOf Y := by rw [htop]; trivial
@@ -165,7 +169,7 @@ theorem le_centralizer_of_le_sup_centralizer {K J : Subgroup G} {b : G} (hKperf 
     K ≤ centralizer ({b} : Set G) := by
   classical
   set C := centralizer (K : Set G) with hC
-  have hKC : K ≤ normalizer (C : Set G) := le_normalizer_centralizer le_normalizer
+  have hKC : K ≤ normalizer (C : Set G) := le_normalizer_centralizer_of_le le_normalizer
   have hYN : K ⊔ C ≤ normalizer (K : Set G) := sup_le le_normalizer (centralizer_le_normalizer _)
   have hJN : J ≤ normalizer (K : Set G) := hJK.trans hYN
   set A := K ⊓ centralizer ({b} : Set G) with hA
@@ -185,7 +189,7 @@ theorem le_centralizer_of_le_sup_centralizer {K J : Subgroup G} {b : G} (hKperf 
   have hφψ : φ.range ≤ ψ.range := by
     rintro _ ⟨j, rfl⟩
     obtain ⟨c, hc, k, hk, hjck⟩ :=
-      exists_mul_of_mem_sup_normalizer hKC ((sup_comm K C) ▸ hJK j.2)
+      Quasithin.SBd8.mem_sup_of_le_normalizer hKC ((sup_comm K C) ▸ hJK j.2)
     have hcK : ∀ y ∈ K, y * c = c * y := fun y hy => (mem_centralizer_iff.mp hc) y hy
     have hjb : (j : G) * b = b * j := mem_centralizer_singleton_iff.mp (hJb j.2)
     have hcb : c⁻¹ * b = b * c⁻¹ := by
@@ -281,11 +285,11 @@ theorem le_centralizer_of_le_sup_centralizer {K J : Subgroup G} {b : G} (hKperf 
       rw [mem_subgroupOf]
       exact a.2
     rw [show k = a' * (a'⁻¹ * k) by group]
-    exact mul_mem (mem_sup_left ha'A) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left ha'A) (Subgroup.mem_sup_right hz)
   have hcomm : commutator ↥K = ⊤ := by
     have := (Subgroup.isPerfect_iff.mpr hKperf)
     exact this.commutator_eq_top
-  have htop := Sol76.eq_top_of_sup_center_eq_top' hcomm hsup
+  have htop := eq_top_of_sup_center hcomm hsup
   intro k hk
   have h1 : (⟨k, hk⟩ : ↥K) ∈ A.subgroupOf K := by rw [htop]; trivial
   exact (mem_inf.mp (mem_subgroupOf.mp h1)).2
@@ -296,7 +300,7 @@ theorem le_normalizer_oddResidualIn (Y : Subgroup G) :
   have : (CatalogueBPrimeJoin.primeResidual 2 ↥Y).Characteristic :=
     CatalogueBPrimeJoin.primeResidual_characteristic 2 ↥Y
   rw [oddResidualIn_eq_map_primeResidual]
-  refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
   refine ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, Normal.conj_mem y hy _, ?_⟩
   simp
@@ -307,12 +311,12 @@ theorem mem_of_mem_sup_of_coprime_index {W Y : Subgroup G} (hYW : Y ≤ normaliz
     (hk : orderOf x = 2 ^ k) : x ∈ W := by
   classical
   have hWn : W ⊔ Y ≤ normalizer (W : Set G) := sup_le le_normalizer hYW
-  obtain ⟨w, hw, y, hy, rfl⟩ := exists_mul_of_mem_sup_normalizer hYW hx
+  obtain ⟨w, hw, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hYW hx
   have hyk : y ^ (2 ^ k) ∈ W := by
     have := Subgroup.normal_subgroupOf_of_le_normalizer hWn
     set π := QuotientGroup.mk' (W.subgroupOf (W ⊔ Y)) with hπ
-    have hw' : w ∈ W ⊔ Y := mem_sup_left hw
-    have hy' : y ∈ W ⊔ Y := mem_sup_right hy
+    have hw' : w ∈ W ⊔ Y := Subgroup.mem_sup_left hw
+    have hy' : y ∈ W ⊔ Y := Subgroup.mem_sup_right hy
     have h1 : π ⟨w, hw'⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr (mem_subgroupOf.mpr hw)
     have h2 : (⟨w, hw'⟩ * ⟨y, hy'⟩ : ↥(W ⊔ Y)) ^ (2 ^ k) = 1 := by
       apply Subtype.ext
@@ -356,7 +360,7 @@ theorem oddResidualIn_oddCoreIn_sup_eq {C Y : Subgroup G} (hYC : Y ≤ C)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set R := oddResidualIn Y with hRdef
   set W := oddCoreIn C ⊔ R with hW
-  have hRY : R ≤ Y := Sol76.oddResidualIn_le Y
+  have hRY : R ≤ Y := FooteLit.oddResidualIn_le Y
   have hWres : oddResidualIn W = R := by
     rw [Sol78.oddResidualIn_eq_oPrimeResidualOf]
     exact Sol78.oPrimeResidualOf_core_sup_eq hR.1 hR.2
@@ -374,13 +378,13 @@ theorem oddResidualIn_oddCoreIn_sup_eq {C Y : Subgroup G} (hYC : Y ≤ C)
       (coprime_index_oddResidualIn Y)
     intro x hx
     rw [mem_subgroupOf] at hx ⊢
-    exact mem_inf.mpr ⟨hRY hx, mem_sup_right hx⟩
+    exact mem_inf.mpr ⟨hRY hx, Subgroup.mem_sup_right hx⟩
   apply le_antisymm
   · rw [← hWres]
     refine (closure_le _).mpr fun x hx => ?_
     obtain ⟨hxX, k, hk⟩ := hx
     exact subset_closure ⟨mem_of_mem_sup_of_coprime_index hYW hodd (hsup ▸ hxX) hk, k, hk⟩
-  · exact closure_mono fun x hx => ⟨mem_sup_right hx.1, hx.2⟩
+  · exact closure_mono fun x hx => ⟨Subgroup.mem_sup_right hx.1, hx.2⟩
 
 theorem isSolomonMember_of_twoLayerIn {L T : Subgroup G} (hLperf : ⁅L, L⁆ = L)
     (hLq : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L)) (hT : T ≠ ⊥) (hT2 : IsPGroup 2 T)
@@ -392,53 +396,6 @@ theorem isSolomonMember_of_twoLayerIn {L T : Subgroup G} (hLperf : ⁅L, L⁆ = 
   refine ⟨hLperf, T, hT, hT2, hTQ, ?_⟩
   rw [oddResidualIn_oddCoreIn_sup_eq inf_le_right hK]
   exact hK
-
-theorem oddCoreIn_le_of_sup_eq {J L : Subgroup G} (hJL : J ≤ L) (hsup : J ⊔ oddCoreIn L = L) :
-    oddCoreIn J ≤ oddCoreIn L := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set π := QuotientGroup.mk' (pPrimeCore 2 ↥L) with hπ
-  have hOJL : oddCoreIn J ≤ L := (map_subtype_le _).trans hJL
-  set X := (oddCoreIn J).subgroupOf L with hX
-  have hJN : J ≤ normalizer (oddCoreIn J : Set G) := le_normalizer_oddCoreIn J
-  have hON : J ≤ normalizer (oddCoreIn L : Set G) := hJL.trans (le_normalizer_oddCoreIn L)
-  have hXn : (X.map π).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥L) g
-    have hl : (l : G) ∈ J ⊔ oddCoreIn L := by rw [hsup]; exact l.2
-    rw [sup_comm] at hl
-    obtain ⟨o, ho, j, hj, hlo⟩ := exists_mul_of_mem_sup_normalizer hON hl
-    obtain ⟨x, hx, rfl⟩ := hn
-    have hjL : j ∈ L := hJL hj
-    have hoL : o ∈ L := (map_subtype_le _) ho
-    have hπo : π ⟨o, hoL⟩ = 1 := by
-      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-      obtain ⟨o', ho', hoe⟩ := ho
-      have : (⟨o, hoL⟩ : ↥L) = o' := Subtype.ext hoe.symm
-      rw [this]
-      exact ho'
-    have hle : l = ⟨o, hoL⟩ * ⟨j, hjL⟩ := Subtype.ext hlo
-    have hx' : (x : G) ∈ oddCoreIn J := by simpa [hX, mem_subgroupOf] using hx
-    refine ⟨⟨j, hjL⟩ * x * ⟨j, hjL⟩⁻¹, ?_, ?_⟩
-    · rw [SetLike.mem_coe, hX, mem_subgroupOf]
-      simp only [coe_mul, coe_inv]
-      exact (mem_normalizer_iff.mp (hJN hj) _).mp hx'
-    · rw [← hπ, hle]
-      simp only [map_mul, map_inv, hπo, one_mul]
-  have hXodd : Nat.Coprime 2 (Nat.card (X.map π)) := by
-    refine Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd X π) ?_
-    have : Nat.card X = Nat.card (oddCoreIn J) := Nat.card_congr (subgroupOfEquivOfLe hOJL).toEquiv
-    rw [this]
-    exact coprime_card_oddCoreIn J
-  have hXbot : X.map π ≤ ⊥ := by
-    rw [← pPrimeCore_quotient_pPrimeCore_eq_bot 2]
-    exact le_sSup ⟨hXn, hXodd⟩
-  intro x hx
-  have hxL : x ∈ L := hOJL hx
-  have h1 : π ⟨x, hxL⟩ ∈ X.map π := mem_map_of_mem π (mem_subgroupOf.mpr hx)
-  have h2 := hXbot h1
-  rw [mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-  exact ⟨⟨x, hxL⟩, h2, rfl⟩
 
 omit [Finite G] in
 theorem fusionZStar_eq_center_of_le' {Q : Type*} [Group Q] (hperf : commutator Q = ⊤)

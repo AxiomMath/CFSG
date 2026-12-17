@@ -36,7 +36,7 @@ theorem CentThreeBNoComp.of_equiv {G G' : Type} [Group G] [Finite G] [Group G'] 
     have := h'.map e.symm
     rwa [MulEquiv.symm_apply_apply] at this)
   have h1 := glaPComponent_map_equiv Nat.prime_three e hJ
-  rw [map_centralizer_singleton e k] at h1
+  rw [lmap_centralizer e k] at h1
   exact h (e k) (by rw [MulEquiv.orderOf_eq]; exact hk) hinv' _ h1
 
 @[expose] def M3ResBNoComp : Prop :=
@@ -49,7 +49,7 @@ theorem centThreeBNoComp_gmat (hCls : CFSG.HardMathSupport.Dickson.Sec6.BM2.M3BC
   intro x hx hinv J hJ
   obtain ⟨c, hc⟩ := isConj_iff.1 (hCls x hx hinv)
   have h1 := glaPComponent_map_equiv Nat.prime_three (MulAut.conj c) hJ
-  rw [map_centralizer_singleton (MulAut.conj c) x] at h1
+  rw [lmap_centralizer (MulAut.conj c) x] at h1
   have h4 : (MulAut.conj c) x = CFSG.AGLEmbedding.Norton.MON5_7.tbw := by
     simpa [MulAut.conj_apply] using hc
   rw [h4] at h1

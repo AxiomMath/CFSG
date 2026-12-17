@@ -33,7 +33,7 @@ theorem mem_ker_or {x y : V} (hxy : Γ.Adj x y) (hy3 : Fan86.valence Γ y = 3) {
 theorem edge_mem_of_ker (h40 : Fan40 F) {x y : V} (hxy : Γ.Adj x y)
     (hy3 : Fan86.valence Γ y = 3) {M : Subgroup G} (hKx : ∀ k ∈ nbrStab Γ G x, k ∈ M)
     (hKy : ∀ k ∈ nbrStab Γ G y, k ∈ M) {g : G} (hgx : g • x = x) (hgy : g • y = y) : g ∈ M := by
-  obtain ⟨g₀, hg₀x, hg₀y⟩ := IsConcreteLE.not_le_iff_exists.1 (F.not_nbrStab_le_nbrStab h40 hxy)
+  obtain ⟨g₀, hg₀x, hg₀y⟩ := not_le_iff_exists_mem_notMem.1 (F.not_nbrStab_le_nbrStab h40 hxy)
   have hx₀ : g₀ • x = x := MulAction.mem_stabilizer_iff.1 (F.nbrStab_le_stabilizer x hg₀x)
   have hy₀ : g₀ • y = y := mem_nbrStab.1 hg₀x y hxy
   rcases F.mem_ker_or hxy hy3 hx₀ hy₀ hg₀y hgx hgy with h | h

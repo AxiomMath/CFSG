@@ -171,7 +171,7 @@ theorem exists_datum_conj_centralizer (hp : p ≠ 2)
   set M := torusGroup t.tag k ⊔ rootSpan t.tag k (kernelRoots χ) with hM_def
   have hMeq : toralRootGroup t.tag k a = M := by rw [toralRootGroup, hker]
   have hMG : M ≤ adjointGroup t.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMZ : ∀ y ∈ M, rootDiagUnit t.tag a * y * (rootDiagUnit t.tag a)⁻¹ = y := fun y hy =>
     (mem_toralCentralizer.1 (toralRootGroup_le a (hMeq ▸ hy))).2
   have hD : (adjointGroup t.tag k).map (MulAut.conj (diagramMap t k)).toMonoidHom =
@@ -286,7 +286,7 @@ theorem e6_kernelRoots_nonempty {r : SignRep .E6} (hr : r ∈ e6SignDiagramReps)
     rcases hm with rfl | rfl | rfl <;> decide +kernel
   simp only [List.any_eq_true, List.mem_range] at h1
   obtain ⟨j, hj, hker⟩ := h1
-  exact ⟨_, (mem_kernelRoots_iff e6Certificate_check).2 ⟨j, hj, rfl, hker⟩⟩
+  exact ⟨_, (mem_kernelRoots_iff CertificateChecks.Batch113.e6Certificate_check).2 ⟨j, hj, rfl, hker⟩⟩
 
 theorem e6_toralRootGroup_eq {k : Type} [Field k] [IsAlgClosed k] (hk2 : ringChar k ≠ 2)
     {a : Fin TwistTag.E6.tag.rank → kˣ} (ha : ∀ i, a i = 1 ∨ a i = -1) :
@@ -320,7 +320,7 @@ theorem e6_exists_datum_conj_centralizer (hp : p ≠ 2)
   obtain ⟨-, n6, -⟩ := rational_toral_twist_semilinear_pinning_normalization (k := k) p hp e he
   obtain ⟨r, hr, D, w, h, hw, hh, hwx, hDχ, hDe, hDθ, hDF, hcent⟩ :=
     exists_datum_conj_centralizer p TwistTag.E6 hp hk he e6SignDiagramReps (r₀ := 2)
-      symmetrizedCartan_perm_E6 h6.permChar_eq h6.exists_rep
+      StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.permChar_eq h6.exists_rep
       (fun r _ => untwistAt_of_eq _ _ (e6_toralRootGroup_eq hk2 (signCharTuple_sign _)))
       (fun r hr => h6.theta r hr [] (nil_mem_omegaWords_e6 hr))
       (fun r hr => n6 r hr [] (nil_mem_omegaWords_e6 hr))

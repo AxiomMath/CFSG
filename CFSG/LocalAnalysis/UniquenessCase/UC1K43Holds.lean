@@ -19,7 +19,6 @@ public import CFSG.LargeExtraspecial.AS35CS63E
 public import CFSG.LargeExtraspecial.AS35CS63F
 public import CFSG.LargeExtraspecial.AS35CS63J2
 public import CFSG.LargeExtraspecial.AS35Pre
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -39,11 +38,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 public import CFSG.RankThree.Literature.FSmithTheorem2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Timmesfeld.CorollaryBOutcome
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
 
 public section

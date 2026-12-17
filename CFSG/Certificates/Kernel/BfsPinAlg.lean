@@ -81,15 +81,6 @@ theorem invCand_PP {p : Nat} (hp : PP n w p) :
 theorem idA_eq (hsz : szOK n w = true) : idA n = unpack n w (pidn n w) :=
   (idK_sound (idK_of_szOK hsz)).symm
 
-theorem unpack_getElem! (P x : Nat) :
-    (unpack n w P)[x]! = if x < n then pg w (mask w) P x else 0 := by
-  split
-  · next h => exact CFSG.KS.Raw.Orb.unpack_get h
-  · next h =>
-    rw [getElem!_neg]
-    · rfl
-    · simpa [unpack] using h
-
 theorem PP_gen {ng N : Nat} {G T E S : Nat → Nat} (hk : bfsK n w ng G N T E S = true)
     (hp : ∀ k < ng, permOK n w (mask w) (n * w) (G k) (pinvS n w (mask w) (G k)) = true) :
     ∀ k < ng, PP n w (G k) := by
@@ -135,27 +126,8 @@ theorem enumCheckN_of {gs : List (Array Nat)} {ng N : Nat} {G T E S : Nat → Na
   rw [enumOK_of_bfsK hs hg hp hk hf, enumBfs_pts hs hg hk hf, Bool.true_and, Array.size_ofFn]
   exact beq_self_eq_true N
 
-theorem anyN_eq (N : Nat) (f : Nat → Bool) : CFSG.KLie.CT.anyN N f = (List.range N).any f := by
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    change CFSG.KLie.CT.orB (f N) (CFSG.KLie.CT.anyN N f) = _
-    rw [ih, List.range_succ, List.any_append, List.any_cons, List.any_nil, Bool.or_false,
-      Bool.or_comm]
-    cases f N <;> rfl
-
 theorem allN_eq' (N : Nat) (f : Nat → Bool) : allN N f = (List.range N).all f :=
   CFSG.KS.Raw.Orb.allN_eq N f
-
-theorem sumN_count (N : Nat) (f : Nat → Bool) :
-    CFSG.KLie.CT.sumN N (fun j => Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) (f j)) =
-      ((List.range N).filter f).length := by
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    change Nat.add (Bool.rec (motive := fun _ => Nat) 0 1 (f N)) (CFSG.KLie.CT.sumN N _) = _
-    rw [ih, List.range_succ, List.filter_append, List.length_append]
-    cases h : f N <;> simp [h, Nat.add_comm]
 
 theorem inLN_PP {N p : Nat} {T : Nat → Nat} (hp : PP n w p) (hT : ∀ i < N, PP n w (T i)) :
     inLN n ((List.range N).map fun i => unpack n w (T i)) (unpack n w p) =
@@ -171,3 +143,62 @@ theorem inLN_PP {N p : Nat} {T : Nat → Nat} (hp : PP n w p) (hT : ∀ i < N, P
 end CFSG.KC.BfsPin
 
 end
+
+namespace CFSG.KC.B0SuzK
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.KC.BfsPin
+
+public theorem PP_get_lt {n w p : Nat} (hp : PP n w p) {i : Nat} (hi : i < n) :
+    (unpack n w p)[i]! < n := by
+  rw [WordF.getElem!_unpack, ite_eq_left hi]
+  exact hp.2.1 i hi
+
+end CFSG.KC.B0SuzK
+
+namespace CFSG.KC.Fi22RkS
+open CFSG.KS
+open CFSG.KS.Prim
+open CFSG.KS.Raw
+open CFSG.KC.BfsPin
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+variable {n : Nat} {w : Nat}
+
+public theorem isInvA_PP {p : Nat} (hp : PP n w p) :
+    isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
+  rw [invCand_PP hp]
+  exact Orb.isInvA_unpack (CFSG.KS.PinvS.permOK_pinvS hp.1 hp.2)
+
+end CFSG.KC.Fi22RkS
+
+namespace CertificateChecks.KernelHS100
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.BfsPin
+open CFSG.Monster.B.Co2.Native
+open CFSG.Monster.B.Co2
+set_option maxRecDepth 400000
+
+public theorem eqO {p q : ℕ} (hp : PP 100 7 p) (hq : PP 100 7 q) :
+    eqA 100 (unpack 100 7 p) (unpack 100 7 q) = Nat.beq p q := eqA_PP hp hq
+
+end CertificateChecks.KernelHS100
+
+namespace CertificateChecks.KernelSpor.S2307
+open CFSG.PSL3Four.Native
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.BfsPin
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+set_option maxRecDepth 400000
+
+public theorem idTab_eq : idTab 1782 = unpack 1782 11 (pidn 1782 11) := by
+  rw [CFSG.KC.SuzCentreK.idTab_eq_idA]
+  exact idA_eq KernelLC.CF23Suz.szOK1782
+
+end CertificateChecks.KernelSpor.S2307

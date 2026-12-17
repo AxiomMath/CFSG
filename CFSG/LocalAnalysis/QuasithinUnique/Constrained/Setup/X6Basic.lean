@@ -3,6 +3,11 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -61,16 +66,6 @@ theorem HasTwoGeneratingOvergroups.of_map_injective {A S : Subgroup K} (hSA : S 
   apply Subgroup.map_injective hc
   rw [Subgroup.map_sup, hY _ hl₁.le, hY _ hl₂.le, hs]
 
-theorem map_conj_eq_of_mem' {D : Subgroup K} {k : K} (hk : k ∈ D) :
-    D.map (MulAut.conj k).toMonoidHom = D := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact D.mul_mem (D.mul_mem hk hx) (D.inv_mem hk)
-  · intro x hx
-    refine ⟨k⁻¹ * x * k, D.mul_mem (D.mul_mem (D.inv_mem hk) hx) hk, ?_⟩
-    change MulAut.conj k (k⁻¹ * x * k) = x
-    rw [MulAut.conj_apply]; group
-
 variable [Finite K]
 
 theorem HasTwoGeneratingOvergroups.exists_two_maximal {D R : Subgroup K}
@@ -97,11 +92,6 @@ section Inner
 
 variable {X : Type} [Group X]
 
-theorem conj_conj_inv (α : MulAut X) (x : X) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem mem_normalizer_map_conj_iff (hinj : Function.Injective (MulAut.conj : X →* MulAut X))
     (W : Subgroup X) (α : MulAut X) :
     α ∈ Subgroup.normalizer
@@ -113,7 +103,7 @@ theorem mem_normalizer_map_conj_iff (hinj : Function.Injective (MulAut.conj : X 
     intro α hα w hw
     obtain ⟨w', hw', rfl⟩ := hw
     have h := (Subgroup.mem_normalizer_iff.1 hα (MulAut.conj w')).1 ⟨w', hw', rfl⟩
-    rw [conj_conj_inv] at h
+    rw [mul_conj_mul_inv] at h
     obtain ⟨w'', hw'', hh⟩ := h
     have := hinj hh
     show α w' ∈ W
@@ -133,7 +123,7 @@ theorem mem_normalizer_map_conj_iff (hinj : Function.Injective (MulAut.conj : X 
     · rintro ⟨w, hw, rfl⟩
       refine ⟨α w, ?_, ?_⟩
       · rw [← h]; exact ⟨w, hw, rfl⟩
-      · simp [conj_conj_inv]
+      · simp [mul_conj_mul_inv]
     · rintro ⟨w, hw, hwg⟩
       have : g = α⁻¹ * MulAut.conj w * α := by
         rw [hwg]; group
@@ -144,22 +134,8 @@ theorem mem_normalizer_map_conj_iff (hinj : Function.Injective (MulAut.conj : X 
         rw [this]; exact hv
       refine ⟨α⁻¹ w, hw2, ?_⟩
       rw [this]
-      have := conj_conj_inv α⁻¹ w
+      have := mul_conj_mul_inv α⁻¹ w
       simpa [mul_assoc] using this.symm
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut X => φ g) hx
-    simp only [MulAut.conj_apply] at h
-    have h2 : x * g = g * x := mul_inv_eq_iff_eq_mul.1 h
-    exact h2.symm
-  rw [hZ] at hc
-  exact hc
 
 end Inner
 
@@ -266,7 +242,7 @@ theorem automorphism_invariant_generating_Sylow_overgroups_lift {p : ℕ} [Fact 
       Q₁.map α.toMonoidHom = Q₁ ∧ Q₂.map α.toMonoidHom = Q₂)
     {D : Subgroup (MulAut X)} (hD : inner X ≤ D) {R : Subgroup (MulAut X)}
     (hR : IsSylowOf p R D) : HasTwoGeneratingOvergroups D R := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set ι : X →* MulAut X := MulAut.conj with hι
   have hU' : IsSylowOf p (U.map ι) (inner X) := by
     have := isSylowOf_map_injective ι hinj hU
@@ -276,7 +252,7 @@ theorem automorphism_invariant_generating_Sylow_overgroups_lift {p : ℕ} [Fact 
   obtain ⟨k, hkN, hk⟩ := hU'.exists_mem_conj hRN
   have hkD : k ∈ D := hD hkN
   have hk'D : k⁻¹ ∈ D := D.inv_mem hkD
-  have hDk' : D.map (MulAut.conj k⁻¹).toMonoidHom = D := map_conj_eq_of_mem' hk'D
+  have hDk' : D.map (MulAut.conj k⁻¹).toMonoidHom = D := map_conj_self_of_mem hk'D
   have hR' : IsSylowOf p (R.map (MulAut.conj k⁻¹).toMonoidHom) D := by
     have := isSylowOf_map_injective (MulAut.conj k⁻¹).toMonoidHom (MulAut.conj k⁻¹).injective hR
     rwa [hDk'] at this
@@ -306,7 +282,7 @@ theorem automorphism_invariant_generating_Sylow_overgroups_lift {p : ℕ} [Fact 
       rw [Subgroup.mem_map_equiv]
       simpa [MulAut.conj_symm_apply] using h2R
   have h0 := lift_of_inf_eq hinj hn₁ hn₂ hgen hinv hU' hD hR'le hR'U
-  have hDk : D.map (MulAut.conj k).toMonoidHom = D := map_conj_eq_of_mem' hkD
+  have hDk : D.map (MulAut.conj k).toMonoidHom = D := map_conj_self_of_mem hkD
   have h2 := h0.map (MulAut.conj k)
   rw [hDk] at h2
   have hback : (R.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj k).toMonoidHom = R := by
@@ -555,12 +531,6 @@ end Cosets
 
 section UnequalCovers
 
-theorem map_symm_map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (P : Subgroup X) :
-    (P.map e.toMonoidHom).map e.symm.toMonoidHom = P := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id _ := by ext x; simp
-  rw [this, Subgroup.map_id]
-
 theorem HasUnequalCovers.map {X X' : Type*} [Group X] [Group X'] {U : Subgroup X} {n₁ n₂ : ℕ}
     (h : HasUnequalCovers X U n₁ n₂) (e : X ≃* X') :
     HasUnequalCovers X' (U.map e.toMonoidHom) n₁ n₂ := by
@@ -579,7 +549,7 @@ theorem HasUnequalCovers.map {X X' : Type*} [Group X] [Group X'] {U : Subgroup X
   · intro A
     rw [hn]
     have hA : (A.map e.symm.toMonoidHom).map e.toMonoidHom = A := by
-      have := map_symm_map e.symm A
+      have := map_symm_map_mulEquiv e.symm A
       simpa using this
     conv_lhs => rw [← hA]
     rw [key, hcov]
@@ -588,8 +558,8 @@ theorem HasUnequalCovers.map {X X' : Type*} [Group X] [Group X'] {U : Subgroup X
       · left; rw [← h, hA]
       · right; rw [← h, hA]
     · rintro (h | h)
-      · left; rw [h, map_symm_map]
-      · right; rw [h, map_symm_map]
+      · left; rw [h, map_symm_map_mulEquiv]
+      · right; rw [h, map_symm_map_mulEquiv]
   · rw [← Subgroup.map_sup, hgen, Subgroup.map_top_of_surjective _ e.surjective]
   · rw [hn, Subgroup.relIndex_map_map_of_injective _ _ e.injective]; exact i₁
   · rw [hn, Subgroup.relIndex_map_map_of_injective _ _ e.injective]; exact i₂
@@ -611,7 +581,7 @@ theorem HasUnequalCovers.of_isSylow {X X' : Type*} [Group X] [Group X'] [Finite 
   have h1 := h₀.map (MulAut.conj k)
   rw [hconj] at h1
   have h2 := h1.map e.symm
-  rwa [map_symm_map] at h2
+  rwa [map_symm_map_mulEquiv] at h2
 
 theorem HasUnequalCovers.twoGenerating {X : Type} [Group X] [Finite X] {U : Subgroup X} {n₁ n₂ : ℕ}
     (hZ : Subgroup.center X = ⊥) (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤)
@@ -620,15 +590,6 @@ theorem HasUnequalCovers.twoGenerating {X : Type} [Group X] [Finite X] {U : Subg
   intro D hD R hR
   exact (unequal_intrinsic_Sylow_normalizer_overgroups_exclude hZ hU hcov h₁ h₂ hgen
     (by rw [i₁, i₂]; exact hne) hD hR).1
-
-theorem map_comm_equiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (α' : MulAut X')
-    (P : Subgroup X) :
-    (P.map e.toMonoidHom).map α'.toMonoidHom =
-      (P.map (e.trans (α'.trans e.symm)).toMonoidHom).map e.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
 
 theorem HasInvariantCovers.map {X X' : Type*} [Group X] [Group X'] {U : Subgroup X}
     (h : HasInvariantCovers X U) (e : X ≃* X') :
@@ -648,7 +609,7 @@ theorem HasInvariantCovers.map {X X' : Type*} [Group X] [Group X'] {U : Subgroup
   · intro A
     rw [hn]
     have hA : (A.map e.symm.toMonoidHom).map e.toMonoidHom = A := by
-      have := map_symm_map e.symm A
+      have := map_symm_map_mulEquiv e.symm A
       simpa using this
     conv_lhs => rw [← hA]
     rw [key, hcov]
@@ -657,8 +618,8 @@ theorem HasInvariantCovers.map {X X' : Type*} [Group X] [Group X'] {U : Subgroup
       · left; rw [← h, hA]
       · right; rw [← h, hA]
     · rintro (h | h)
-      · left; rw [h, map_symm_map]
-      · right; rw [h, map_symm_map]
+      · left; rw [h, map_symm_map_mulEquiv]
+      · right; rw [h, map_symm_map_mulEquiv]
   · rw [← Subgroup.map_sup, hgen, Subgroup.map_top_of_surjective _ e.surjective]
   · intro α' hα'
     set α : MulAut X := e.trans (α'.trans e.symm) with hα
@@ -688,7 +649,7 @@ theorem HasInvariantCovers.of_isSylow {X X' : Type*} [Group X] [Group X'] [Finit
   have h1 := h₀.map (MulAut.conj k)
   rw [hconj] at h1
   have h2 := h1.map e.symm
-  rwa [map_symm_map] at h2
+  rwa [map_symm_map_mulEquiv] at h2
 
 theorem HasInvariantCovers.twoGenerating {X : Type} [Group X] [Finite X] {U : Subgroup X}
     (hZ : Subgroup.center X = ⊥) (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤)
@@ -750,3 +711,14 @@ theorem false_of_twoGeneratingSylowOvergroups {L Q : Type} [Group L] [Group Q] [
 end Transport
 
 end CFSG.QuasithinUnique.Setup.X6
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K21dU3Proof
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeUC.S15.K21dTitsProof.isSylowTwoOf_of_isSylowOf_two {S : Type} [Group S] [Finite S] {U : Subgroup S}
+    (hU : CFSG.ABGLocalTools.IsSylowOf 2 U ⊤) : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact CFSG.ABGLocalTools.isSylowOf_iff.1 hU
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K21dU3Proof

@@ -3,6 +3,10 @@ module
 public import CFSG.Monster.Tri.ASegFactsCapstone
 public import CFSG.Monster.Tri.ASegFactsCo1W
 public import CFSG.Monster.GMS.S365Embed
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +22,7 @@ theorem edgeNbrInQ_of
   intro z hz u v hzu hzv huQ hvQ huv
   have ha : orderOf a = 2 := hG.1.1
   have hz2 : z * z = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hz).symm.trans hG.2.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hz).symm.trans hG.2.1)
   have huu := mul_self_of_vertex ha u
   have hvv := mul_self_of_vertex ha v
   have huv' : (u : G) * v = v * u := commute_of_adj' ha huv
@@ -26,14 +30,14 @@ theorem edgeNbrInQ_of
   ·
     refine ⟨⟨(u : G) * v, huv.2⟩, huvQ, ?_, ?_⟩
     · refine adj_of_conj (fun h => ?_) ?_
-      · exact S36Lines.ne_one_of_isConj ha v.2 (mul_eq_left.1 h)
+      · exact S365.ne_one_of_isConj_a ha v.2 (mul_eq_left.1 h)
       · show IsConj a ((u : G) * v * u)
         have e : (u : G) * v * u = v := by
           rw [huv', mul_assoc, huu, mul_one]
         rw [e]
         exact v.2
     · refine adj_of_conj (fun h => ?_) ?_
-      · exact S36Lines.ne_one_of_isConj ha u.2 (mul_eq_right.1 h)
+      · exact S365.ne_one_of_isConj_a ha u.2 (mul_eq_right.1 h)
       · show IsConj a ((u : G) * v * v)
         have e : (u : G) * v * v = u := by rw [mul_assoc, hvv, mul_one]
         rw [e]
@@ -101,14 +105,14 @@ theorem edgeNbrInQ_of
     have hwu : IsConj a (w * (u : G)) := hmul u huq hpu
     have hwv : IsConj a (w * (v : G)) := hmul v hvq hpv
     have hwz : IsConj a (w * z) := hmul z hzq hpz
-    have hww := S36Lines.sq_eq_one_of_isConj ha hwA
+    have hww := S365.sq_of_isConj_a ha hwA
     have hwzc : w * z = z * w :=
-      commute_of_mul_self hww hz2 (S36Lines.sq_eq_one_of_isConj ha hwz)
+      comm_of_sq_eq_one hww hz2 (S365.sq_of_isConj_a ha hwz)
     refine ⟨⟨w, hwA⟩, ?_, ?_, ?_⟩
     · exact mem_leechQ_of_isConj_mul I.sls I.tableV I.leech hG hwA hz hwzc hwz
     · exact adj_of_conj (fun (h : w = (u : G)) =>
-        S36Lines.ne_one_of_isConj ha hwu (by rw [h]; exact huu)) hwu
+        S365.ne_one_of_isConj_a ha hwu (by rw [h]; exact huu)) hwu
     · exact adj_of_conj (fun (h : w = (v : G)) =>
-        S36Lines.ne_one_of_isConj ha hwv (by rw [h]; exact hvv)) hwv
+        S365.ne_one_of_isConj_a ha hwv (by rw [h]; exact hvv)) hwv
 
 end CFSG.Monster.Tri

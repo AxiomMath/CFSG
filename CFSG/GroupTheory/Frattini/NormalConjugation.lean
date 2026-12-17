@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.BlueprintB2Frattini
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1H1bPure
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -84,7 +85,7 @@ theorem mem_centralizer_of_frattiniRep_conjNormal_eq_one (hP : IsPGroup q P) (hq
   have htρ : IsPGroup 2 (Subgroup.zpowers ((MulAut.conjNormal (H := P)) t)) := by
     rw [← MonoidHom.map_zpowers (MulAut.conjNormal (H := P)) t]
     exact ht.map _
-  exact CFSG.Quasithin.BlueprintB2.mem_centralizer_of_conjNormal_eq_one
+  exact mem_centralizer_of_conjNormal_eq_one
     (frattiniRep_eq_one hP hq2 (MulAut.conjNormal (H := P)) t htρ h)
 
 end Conjugation
@@ -116,7 +117,7 @@ theorem mem_centralizer_of_mem_centralizer_map_subtype (hq2 : q ≠ 2) {Q : Subg
   have hdisj : Disjoint (Subgroup.zpowers ((MulAut.conjNormal (H := Q)) t))
       (fixingSubgroup (MulAut ↥Q) (D : Set ↥Q)) :=
     IsPGroup.disjoint_of_ne 2 q (fun h => hq2 h.symm) _ _ htρ hD
-  exact CFSG.Quasithin.BlueprintB2.mem_centralizer_of_conjNormal_eq_one
+  exact mem_centralizer_of_conjNormal_eq_one
     (Subgroup.disjoint_def.mp hdisj
       (Subgroup.mem_zpowers ((MulAut.conjNormal (H := Q)) t)) hfixD)
 

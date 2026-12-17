@@ -79,3 +79,36 @@ theorem fixedField_projectivity_mem_PSL (K : Type u) [Field K] [Finite K]
 end
 
 end CFSG.ComponentClassification.CatalogueBLinearTwoFixed
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.Assembly
+open CFSG.StandardType
+
+public lemma fepome_rank_two_of_component {G : Type} [Group G] (H : Subgroup G)
+    {J' : Subgroup G} (hJ : IsComponentOf J' ⁅H, H⁆)
+    {K : Type} [Field K] [Finite K] {m' : ℕ}
+    (hiso : Nonempty (↥H ≃* Matrix.GeneralLinearGroup (Fin m') K)) : 2 ≤ m' := by
+  by_contra h
+  have hm' : m' ≤ 1 := by omega
+  have hcommGL := fepome_isMulCommutative_gl_of_le_one (K := K) hm'
+  obtain ⟨φ⟩ := hiso
+  have hcommH : ∀ a b : H, a * b = b * a := by
+    intro a b
+    apply φ.injective
+    rw [map_mul, map_mul]
+    exact (isMulCommutative_iff.mp hcommGL) (φ a) (φ b)
+  have hJleH : J' ≤ H := hJ.1.trans (Subgroup.commutator_le_self H)
+  have : IsMulCommutative ↥J' :=
+    isMulCommutative_iff.mpr (fun a b => Subtype.ext
+      (congrArg (fun h : H => (h : G))
+        (hcommH ⟨(a : G), hJleH a.2⟩ ⟨(b : G), hJleH b.2⟩)))
+  have : Group.IsPerfect ↥J' := Group.IsPerfect.mk hJ.2.2.1
+  have : Nontrivial (↥J' ⧸ Subgroup.center ↥J') := hJ.2.2.2.toNontrivial
+  have : Nontrivial ↥J' := (QuotientGroup.mk'_surjective (Subgroup.center ↥J')).nontrivial
+  have hsub : Subsingleton ↥J' := Group.IsPerfect.subsingleton_of_isMulCommutative
+  obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial ↥J')
+  exact hxy (hsub.elim x y)
+
+end CFSG.StandardType.ClassicalPosition

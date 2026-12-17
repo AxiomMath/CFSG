@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizers
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersTorus
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolutionTorus
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.Wreathed.OriginalAllPrime.ModelSignalizers
 open Matrix CFSG.Wreathed.CyclicCentralSL2Extension CFSG.Wreathed.CentralSL2Abelianization
 open CFSG.Wreathed.CentralSL2 CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open scoped Pointwise
-
-theorem semidirect_conj_inl {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
-    (h : N ⋊[φ] G) (x : N) :
-    h * SemidirectProduct.inl x * h⁻¹ =
-      SemidirectProduct.inl (h.left * φ h.right x * h.left⁻¹) := by
-  apply SemidirectProduct.ext <;> simp [mul_assoc]
 
 variable {F : Type} [Field F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
   {Sigma : Subgroup (F ≃+* F)} {hSigma : ∀ σ ∈ Sigma, σ (b : F) = b}
@@ -86,14 +82,6 @@ theorem conj_specialInclusion_eq {v : CentralExtension F b m hm heven} {G : GL (
       specialInclusion F b m hm heven (matrixConjugation F G Y) :=
   conj_specialInclusion hv (matrixConjugation_toGL F G Y)
 
-theorem conj_inl_specialInclusion {h : SemilinearExtension F b m hm heven Sigma hSigma}
-    {G : GL (Fin 2) F} (hG : projectiveMap F b m hm heven h.left = ProjGenLinGroup.mk G)
-    (Y : SpecialLinearGroup (Fin 2) F) :
-    h * SemidirectProduct.inl (specialInclusion F b m hm heven Y) * h⁻¹ =
-      SemidirectProduct.inl (specialInclusion F b m hm heven
-        (matrixConjugation F G (fieldSL F h.right Y))) := by
-  rw [semidirect_conj_inl, fieldAction_specialInclusion, conj_specialInclusion_eq hG]
-
 theorem exists_projectiveMap_eq (v : CentralExtension F b m hm heven) :
     ∃ G : GL (Fin 2) F, projectiveMap F b m hm heven v = ProjGenLinGroup.mk G :=
   (ProjGenLinGroup.mk_surjective _).imp fun _ hG => hG.symm
@@ -118,7 +106,7 @@ theorem conj_modelY {h : SemilinearExtension F b m hm heven Sigma hSigma} {G : G
     h * modelY b m hm heven Sigma hSigma * h⁻¹ =
       SemidirectProduct.inl ((cyclicGenerator F b m hm heven ^ 2) ^ (m / 4) *
         specialInclusion F b m hm heven (matrixConjugation F G (weyl F))) := by
-  rw [modelY_eq, semidirect_conj_inl, fieldAction_involutionY, conj_involutionY hG]
+  rw [modelY_eq, conj_inl, fieldAction_involutionY, conj_involutionY hG]
 
 theorem mem_centralizer_involutionY_iff {v : CentralExtension F b m hm heven}
     {G : GL (Fin 2) F} (hv : projectiveMap F b m hm heven v = ProjGenLinGroup.mk G) :

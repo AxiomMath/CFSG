@@ -196,7 +196,7 @@ theorem w135c2_sp_two_natural_or_four_le
       4 ≤ E3.mQuot ⊤ (fixV (Subgroup.zpowers g)) := by
   classical
   have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_lieModel_psp hctx hlie
-  have hL' : LieModel ↥L .PSp n 2 1 := LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSp n 2 1 := GH74.E2.lieModel_of_center_bot hZ hlie
   have hS : IsSpn ↥L (2 * n) 1 := isSpn_two_mul_of_lieModel_psp hL'
   obtain ⟨e⟩ := nonempty_equiv_statedSp_zmod_of_lieModel_psp hL'
   have hirr : IsIrrOn L ⊤ ⊥ := hctx.2.2.2.2.2

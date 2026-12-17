@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeBlocksAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOutElemRankAut
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFourAux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,16 +97,6 @@ section Inverted
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem not_mem_pCoreOf_two_of_orderOf_eq_three {M : Subgroup G} {a : G} (ha3 : orderOf a = 3) :
-    a ∉ pCoreOf 2 M := by
-  intro h4
-  obtain ⟨k, hk⟩ := CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 M ⟨a, h4⟩
-  have hk' : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hd : 3 ∣ 2 ^ k := ha3 ▸ orderOf_dvd_of_pow_eq_one hk'
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
-  omega
-
-omit [Finite G] in
 theorem mk_pCore_two_eq_one_iff {M : Subgroup G} (m : M) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) m = 1 ↔ (m : G) ∈ pCoreOf 2 M := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -132,7 +123,7 @@ theorem exists_isPGroup_le_barM_eq {M X : Subgroup G} {p : ℕ} [Fact p.Prime]
   set ψ := mk.subgroupMap (X.subgroupOf M)
   have hψ : Function.Surjective ψ := mk.subgroupMap_surjective _
   have hE' : IsPGroup p (E.subgroupOf (barM M X)) := hE.comap_subtype
-  obtain ⟨P, hP, hPE⟩ := exists_isPGroup_map_eq' hψ hE'
+  obtain ⟨P, hP, hPE⟩ := exists_isPGroup_map_eq_of_surjective hψ hE'
   refine ⟨(P.map (X.subgroupOf M).subtype).map M.subtype, ?_, (hP.map _).map _, ?_⟩
   · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
     exact Subgroup.mem_subgroupOf.mp w.2
@@ -174,7 +165,7 @@ theorem citedBlockThreeToralIbSq_of_cyclic (hC : CitedBlockTransvectionCyclic) :
     (fun x hx => Subgroup.le_normalizer (Subgroup.mem_inf.mp (hUT hx)).2) hUp
   have hq := hL.component.2.2
   have hnab : ∃ a b : ↥(barM M L), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := OutElemRank.exists_noncomm_of_quasisimple hq
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩

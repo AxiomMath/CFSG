@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526SndC
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526SndD
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526SndE
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34U4Vertex
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -62,8 +63,8 @@ theorem stmt5_2_6_second_holds
       rcases card_g22 Y hY with h | h <;> rw [h] <;> norm_num
     have hY2 : (Nat.card Y).factorization 2 = 5 ∨ (Nat.card Y).factorization 2 = 6 := by
       rcases card_g22 Y hY with h | h <;> rw [h]
-      · exact Or.inl (factorization_two_of_eq (m := 189) (by norm_num) (by norm_num))
-      · exact Or.inr (factorization_two_of_eq (m := 189) (by norm_num) (by norm_num))
+      · exact Or.inl (OddStandard.AltStdSmall4.factorization_two_of_eq (r := 189) (by norm_num) (by norm_num))
+      · exact Or.inr (OddStandard.AltStdSmall4.factorization_two_of_eq (r := 189) (by norm_num) (by norm_num))
     rw [hs] at hY2
     rcases hE with ⟨f, hf, hEf, hl1, hl2⟩ | ⟨f, hf, hEf, -⟩ | ⟨m, hm, hEm⟩ | hE20
     · by_cases hf2 : f = 2

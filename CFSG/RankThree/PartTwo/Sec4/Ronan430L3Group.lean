@@ -4,6 +4,8 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,22 +37,6 @@ theorem eq_one_or_eq_or_eq_inv_of_pow_three {K : Type*} [Field K] {u v : K} (hu 
     · exact Or.inr (Or.inl (sub_eq_zero.mp h))
   · exact Or.inr (Or.inr (by rw [hvinv]; exact sub_eq_zero.mp h))
 
-theorem exists_mul_of_mem_sup [Finite G] {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = g := by
-  obtain ⟨-, hset⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute H K hc
-  have hg' : g ∈ ((H ⊔ K : Subgroup G) : Set G) := hg
-  rw [hset] at hg'
-  obtain ⟨h, hh, k, hk, hhk⟩ := Set.mem_mul.mp hg'
-  exact ⟨h, hh, k, hk, hhk⟩
-
-theorem card_sup_le_of_commute [Finite G] {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    Nat.card (H ⊔ K : Subgroup G) ≤ Nat.card H * Nat.card K := by
-  obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute H K hc
-  rw [← hcard]
-  exact Nat.le_mul_of_pos_right _ Nat.card_pos
-
 theorem false_of_transitive [Finite G] {A L : Subgroup G} {a c : G}
     (hA : CFSG.Open.IsElemAbelian 3 A) (h27 : Nat.card A = 27) (haA : a ∈ A)
     (haC : a ∈ Subgroup.centralizer (L : Set G))
@@ -74,7 +60,7 @@ theorem false_of_transitive [Finite G] {A L : Subgroup G} {a c : G}
   have hdec : ∀ x ∈ A, ∃ h ∈ Subgroup.zpowers a, ∃ l ∈ A ⊓ L, h * l = x := by
     intro x hx
     have hx' : x ∈ Subgroup.zpowers a ⊔ L := hsup ▸ Subgroup.mem_sup_left hx
-    obtain ⟨h, hh, l, hl, rfl⟩ := exists_mul_of_mem_sup haL hx'
+    obtain ⟨h, hh, l, hl, rfl⟩ := QuasithinUnique.Setup.Campbell.mem_sup_of_commute haL hx'
     refine ⟨h, hh, l, ⟨?_, hl⟩, rfl⟩
     have : l = h⁻¹ * (h * l) := by group
     rw [this]
@@ -159,7 +145,7 @@ theorem false_of_transitive [Finite G] {A L : Subgroup G} {a c : G}
   have hc' : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers l₀, x * y = y * x :=
     fun x hx y hy => hcomm x (hzaA hx) y (Subgroup.zpowers_le.mpr hl₀A hy)
   have h1 := Subgroup.card_le_of_le hAle
-  have h2 := card_sup_le_of_commute hc'
+  have h2 := natCard_sup_le_mul_of_commute hc'
   rw [Nat.card_zpowers, Nat.card_zpowers] at h2
   have ha3 := orderOf_le_of_pow_eq_one (by norm_num) (hA3 a haA)
   have hl3 := orderOf_le_of_pow_eq_one (by norm_num) (hA3 l₀ hl₀A)
@@ -188,7 +174,7 @@ theorem false_of_gen [Finite G] {A L R H : Subgroup G} {c x₀ : G}
   have hFA : F ≤ A := sup_le hzx hzc
   have hFel : CFSG.Open.IsElemAbelian 3 F :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 3 hA hFA
-  have hFp : IsPGroup 3 F := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 3 F hFel
+  have hFp : IsPGroup 3 F := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 F hFel
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hFp
   have h3dvd : 3 ∣ Nat.card F := by
     have := Subgroup.card_dvd_of_le (le_sup_right : Subgroup.zpowers c ≤ F)
@@ -217,7 +203,7 @@ theorem false_of_gen [Finite G] {A L R H : Subgroup G} {c x₀ : G}
     fun x hx y hy => hcomm x (hzx hx) y (hzc hy)
   have hout : ∀ b ∈ F, b ∉ Subgroup.zpowers c → b ∉ H := by
     intro b hb hbc hbH
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hxc hb
+    obtain ⟨x, hx, y, hy, rfl⟩ := QuasithinUnique.Setup.Campbell.mem_sup_of_commute hxc hb
     have hxH : x ∈ H := by
       have : x = (x * y) * y⁻¹ := by group
       rw [this]

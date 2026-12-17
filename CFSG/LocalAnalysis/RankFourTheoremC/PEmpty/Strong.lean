@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Defs
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,11 +47,6 @@ theorem exists_sylowTwo (hS : Situation G p P M) : ∃ T : Subgroup G, SmallRank
     comap_map_eq_self_of_injective (rankThreePrimeCore p M).subtype_injective]
   exact S.not_dvd_index
 
-omit [Finite G] in
-private theorem orderOf_conj_eq (a y : G) : orderOf (a * y * a⁻¹) = orderOf y := by
-  simpa [MulAut.conj_apply] using
-    orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective y
-
 theorem exists_point (hS : Situation G p P M) (hns : ¬ GLBStronglyEmbedded p M) :
     ∃ x : G, Point P M x := by
   classical
@@ -82,7 +80,7 @@ theorem exists_point (hS : Situation G p P M) (hns : ¬ GLBStronglyEmbedded p M)
     hy₀p (zpowers_le.mpr hy₀M)
   set y : G := (m : G) * y₀ * (m : G)⁻¹ with hydef
   have hyP : y ∈ (P : Subgroup G) := hm ⟨y₀, mem_zpowers y₀, rfl⟩
-  have hyord : orderOf y = p := by rw [hydef, orderOf_conj_eq, hy₀ord]
+  have hyord : orderOf y = p := by rw [hydef, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hy₀ord]
   set g' : G := g * (m : G)⁻¹ with hg'def
   have hg'M : g' ∉ M := fun h => hgM (by
     have := M.mul_mem h m.2
@@ -94,7 +92,7 @@ theorem exists_point (hS : Situation G p P M) (hns : ¬ GLBStronglyEmbedded p M)
   have hCy : ¬ centralizer ({y} : Set G) ≤ M := by
     intro hC
     have hzp : IsPGroup p (zpowers (g' * y * g'⁻¹)) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_conj_eq, hyord, pow_one])
+      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hyord, pow_one])
     obtain ⟨m₂, hm₂⟩ := pGroup_conjugate_into_sylow_within_overgroup p hprime P M hPM _ hzp
       (zpowers_le.mpr hg'y)
     set h : G := (m₂ : G) * g' with hhdef
@@ -138,7 +136,7 @@ theorem exists_point (hS : Situation G p P M) (hns : ¬ GLBStronglyEmbedded p M)
   set k₀ : G := (k : G) with hk₀def
   set x : G := k₀ * y * k₀⁻¹ with hxdef
   have hxP : x ∈ (P : Subgroup G) := hk ⟨y, hyR, rfl⟩
-  have hxord : orderOf x = p := by rw [hxdef, orderOf_conj_eq, hyord]
+  have hxord : orderOf x = p := by rw [hxdef, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hyord]
   have hR'syl : CFSG.ABGLocalTools.IsSylowOf p (R.map (MulAut.conj k₀).toMonoidHom)
       (centralizer ({x} : Set G)) := by
     rw [hxdef, centralizer_conj_eq k₀ y]

@@ -139,7 +139,7 @@ theorem g2FixedEntry_eq
     g2FixedEntry R A p q =
       posCoord Tag.G2 R (g2FixedPos p) (A (posVec Tag.G2 R (g2FixedPos q))) := by
   rw [g2FixedEntry, g2FixedBasis, g2FixedBasis, ← posVec_eq_single (g2FixedPos_lt q)]
-  simp only [posCoord, g2FixedPos_lt p, ↓reduceDIte, Finsupp.lapply_apply]
+  simp only [posCoord, g2FixedPos_lt p, ↓reduceDIte, FunLike.evalLinearMap_apply]
 
 theorem posCoord_g2TangentMat
     {F : Type} [Field F] (k : Fin 14) {a c : ℕ} (hc : c < 14) :
@@ -152,7 +152,7 @@ theorem posCoord_g2TangentMat
       rw [g2Witnesses_length]
       exact hk
     have hpos := witnessCertPos_lt hb
-    have hvalid := (validEntries_of_validB (validB_of_allValid g2_allValid hpos
+    have hvalid := (validEntries_of_validB (validB_of_allValid CertificateChecks.Batch75.g2_allValid hpos
       (show 1 ∈ [1, 2, 3] by simp))).colOf c
     rw [(rootOperatorFamily Tag.G2).pinnedE_eq_smul_D F (isRoot_g2ArtifactRoot ⟨k, hk⟩)]
     have hs : (rootOperatorFamily Tag.G2).pinnedFamilySign (g2ArtifactRoot ⟨k, hk⟩) =
@@ -224,8 +224,8 @@ theorem linearIndependent_g2TangentMat
   have hv : Matrix.vecMul g (g2TangentMinor F) = 0 := by
     funext l
     have h := congrArg (fun A => g2FixedEntry F A (g2MinorPos l).1 (g2MinorPos l).2) hg
-    simp only [g2FixedEntry, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply,
-      LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+    simp only [g2FixedEntry, LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply,
+      LinearMap.sum_apply, LinearMap.smul_apply, sum_apply, smul_apply,
       smul_eq_mul] at h
     simp only [Matrix.vecMul, dotProduct, g2TangentMinor, Matrix.of_apply, g2FixedEntry,
       Pi.zero_apply]
@@ -327,7 +327,7 @@ theorem torusElt_of_eq_one_add
     (he : e * e = 0) :
     (torusElt τ S i u : Module.End S (RootModule τ S)) =
       (1 : Module.End S (RootModule τ S)) + e • tangentH τ S i := by
-  refine rootModule_end_ext (fun j => ?_) fun α hα => ?_
+  refine Blueprint.Chevalley.end_ext (fun j => ?_) fun α hα => ?_
   · rw [torusElt_hVec, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       tangentH_hVec, smul_zero, add_zero]
   · rw [torusElt_rootVec i _ hα, coe_zpow_of_eq_one_add hu he, LinearMap.add_apply,

@@ -3,6 +3,8 @@ module
 public import TauCeti.RepresentationTheory.Spin.Polarization.Basic
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -29,19 +31,11 @@ theorem bracket_of_anticomm {g₁ g₂ h h' : A} (h1 : g₁ * h = -(h * g₁)) (
   calc g₁ * h' * (h * g₂) + g₁ * (h * h') * g₂ = g₁ * (h * h' + h' * h) * g₂ := by noncomm_ring
     _ = g₁ * g₂ := by rw [hhh, mul_one]
 
-theorem sandwich_eq_zero {g x : A} (hgx : g * x = -(x * g)) (hg : g * g = 0) : g * x * g = 0 := by
-  rw [hgx, neg_mul, mul_assoc, hg, mul_zero, neg_zero]
-
-theorem sandwich₂_eq_zero {g x y : A} (hgx : g * x = -(x * g)) (hgy : g * y = -(y * g))
-    (hg : g * g = 0) : g * x * y * g = 0 := by
-  rw [hgx, neg_mul, neg_mul, mul_assoc x g y, mul_assoc x, sandwich_eq_zero hgy hg, mul_zero,
-    neg_zero]
-
 theorem sandwich₃_eq_zero {g x y z : A} (hgx : g * x = -(x * g)) (hgy : g * y = -(y * g))
     (hgz : g * z = -(z * g)) (hg : g * g = 0) : g * x * y * z * g = 0 := by
   have e : g * x * y * z * g = -(x * (g * y * z * g)) := by
     rw [hgx]; noncomm_ring
-  rw [e, sandwich₂_eq_zero hgy hgz hg, mul_zero, neg_zero]
+  rw [e, mul_mul_mul_eq_zero_of_anticomm hgy hgz hg, mul_zero, neg_zero]
 
 theorem commute_of_anticomm {a b c d : A} (hac : a * c = -(c * a)) (had : a * d = -(d * a))
     (hbc : b * c = -(c * b)) (hbd : b * d = -(d * b)) : Commute (a * b) (c * d) := by
@@ -68,10 +62,6 @@ noncomputable abbrev cr (i : ι) : CliffordAlgebra Q := CliffordAlgebra.ι Q (b 
 
 noncomputable abbrev an (i : ι) : CliffordAlgebra Q :=
   CliffordAlgebra.ι Q (P.dualVector b i : V)
-
-theorem isOrtho_of_polar {x y : V} (h : QuadraticMap.polar Q x y = 0) : Q.IsOrtho x y := by
-  rw [← QuadraticMap.isOrtho_polarBilin, QuadraticMap.polarBilin_apply_apply]
-  exact h
 
 theorem cr_sq (i : ι) : cr b i * cr b i = 0 := by
   rw [cr, ι_sq_scalar, P.isotropic_W, map_zero]
@@ -149,7 +139,7 @@ theorem P_N_P (hik : i ≠ k) :
     cr b i * cr b k * (an b k * an b i) * (cr b i * cr b k) = cr b i * cr b k := by
   have h1 : an b i * cr b i = 1 - cr b i * an b i := eq_sub_of_add_eq' (cr_an_self b i)
   have h3 : cr b i * cr b k * an b k * cr b i = 0 :=
-    sandwich₂_eq_zero (cr_cr b i k) (cr_an b hik) (cr_sq b i)
+    mul_mul_mul_eq_zero_of_anticomm (cr_cr b i k) (cr_an b hik) (cr_sq b i)
   calc cr b i * cr b k * (an b k * an b i) * (cr b i * cr b k)
       = cr b i * cr b k * an b k * (an b i * cr b i) * cr b k := by noncomm_ring
     _ = cr b i * (cr b k * an b k * cr b k) -
@@ -160,7 +150,7 @@ theorem N_P_N (hik : i ≠ k) :
     an b k * an b i * (cr b i * cr b k) * (an b k * an b i) = an b k * an b i := by
   have h1 : an b i * cr b i = 1 - cr b i * an b i := eq_sub_of_add_eq' (cr_an_self b i)
   have h3 : an b i * cr b k * an b k * an b i = 0 :=
-    sandwich₂_eq_zero (an_cr b hik.symm) (an_an b i k) (an_sq b i)
+    mul_mul_mul_eq_zero_of_anticomm (an_cr b hik.symm) (an_an b i k) (an_sq b i)
   calc an b k * an b i * (cr b i * cr b k) * (an b k * an b i)
       = an b k * (an b i * cr b i) * cr b k * an b k * an b i := by noncomm_ring
     _ = an b k * cr b k * an b k * an b i -
@@ -178,11 +168,11 @@ theorem P_F : cr b i * cr b k * (cr b k * an b i) = 0 := by
 
 theorem F_P (hik : i ≠ k) : cr b k * an b i * (cr b i * cr b k) = 0 := by
   rw [← mul_assoc]
-  exact sandwich₂_eq_zero (cr_an b hik.symm) (cr_cr b k i) (cr_sq b k)
+  exact mul_mul_mul_eq_zero_of_anticomm (cr_an b hik.symm) (cr_cr b k i) (cr_sq b k)
 
 theorem N_E (hik : i ≠ k) : an b k * an b i * (cr b i * an b k) = 0 := by
   rw [← mul_assoc]
-  exact sandwich₂_eq_zero (an_an b k i) (an_cr b hik) (an_sq b k)
+  exact mul_mul_mul_eq_zero_of_anticomm (an_an b k i) (an_cr b hik) (an_sq b k)
 
 theorem E_N : cr b i * an b k * (an b k * an b i) = 0 := by
   rw [mul_assoc, ← mul_assoc (an b k), an_sq, zero_mul, mul_zero]

@@ -15,6 +15,8 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,11 +53,6 @@ structure CentConfig (π : Bool) (p f : ℕ) (K : Type) [Field K] {ι : Type*}
   hF3 : ∀ u, u ^ 3 = 1 → (∀ x, α x u = u) → u ∈ Subgroup.zpowers e₀
   dich : ∀ x, IsPGLAct π p f K (α x) ∨ IsFieldAct π p f K (α x)
 
-theorem mulAut_conj_apply_eq {G : Type*} [Group G] (β : MulAut G) (u : G) :
-    MulAut.conj (β u) = β * MulAut.conj u * β⁻¹ := by
-  ext m
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem eq_one_of_conj_eq_one (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 < p ^ f)
     {u : projImage (slPi π 3 (p ^ f) K)} (h : MulAut.conj u = 1) : u = 1 := by
   have := Sec13.isPerfect_projImage_slPi hK hq2
@@ -80,7 +77,7 @@ theorem CentConfig.mem_zpowers_of_conj (hK : PiField π p f K) (hq : ModThree π
   · apply eq_one_of_conj_eq_one hK hq hq2
     rw [map_pow, ← hu, hc.pow_three x]
   · have h1 : MulAut.conj (α y u) = MulAut.conj u := by
-      rw [mulAut_conj_apply_eq, ← hu, hc.comm y x, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← hu, hc.comm y x, mul_inv_cancel_right]
     have h2 : α y u * u⁻¹ = 1 :=
       eq_one_of_conj_eq_one hK hq hq2 (by rw [map_mul, map_inv, h1, mul_inv_cancel])
     exact mul_inv_eq_one.mp h2

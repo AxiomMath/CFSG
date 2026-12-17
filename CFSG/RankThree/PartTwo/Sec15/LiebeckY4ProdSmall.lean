@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148JStruct
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofPGL
 import CFSG.RankThree.PartTwo.KFacts.ONanKS17J2CentralizerNine
 import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -108,7 +109,7 @@ private theorem fixA6Cover_core {X : Type} [Group X] (hperf : Group.IsPerfect X)
       simp only [MulAut.conj_apply, MulAut.one_apply] at h2
       calc g * a ^ 3 = (a ^ 3 * g * (a ^ 3)⁻¹) * a ^ 3 := by rw [h2]
         _ = a ^ 3 * g := by group
-    rw [Proof15Res8Diag.center_eq_bot_six (MulEquiv.refl _), Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_six (MulEquiv.refl _), Subgroup.mem_bot] at hmem
     exact hmem
   have ha1 : a ≠ 1 := fun h => hτ1 (by rw [← ha, h, map_one])
   have hy3 : (φ (y : X ⧸ Subgroup.center X)) ^ 3 = 1 := a6_cent ha3 ha1 hcomm
@@ -150,7 +151,7 @@ theorem img148_inf_centralizer_le (hA3 : ∀ a ∈ A, a ^ 3 = 1)
       rw [← hcomm, alpha148_eq_mk', ← map_inv, ← map_mul, ← map_mul]
       rfl
     exact mk'_ker148_eq_iff.mp hmk
-  have hB3 : IsPGroup 3 B := isPGroup_three_of_pow148 fun b hb => hA3 b (hB hb)
+  have hB3 : IsPGroup 3 B := isPGroup_three_of_pow_three fun b hb => hA3 b (hB hb)
   have hN3 : Nat.Coprime 3 (Nat.card ↥(N ⊓ M)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       (coprime_card_pPrimeCoreOf 3 M)

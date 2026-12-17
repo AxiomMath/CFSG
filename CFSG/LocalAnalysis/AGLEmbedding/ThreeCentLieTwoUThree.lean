@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSU
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -19,14 +22,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section CharThree
 
 variable {E : Type*} [Field E] [CharP E 3]
-
-theorem cube_eq_one_imp_eq_one_charThree {u : E} (hu : u ^ 3 = 1) : u = 1 := by
-  have h3 : (3 : E) = 0 := by exact_mod_cast CharP.cast_eq_zero E 3
-  have h : (u - 1) ^ 3 = 0 := by
-    have : (u - 1) ^ 3 = u ^ 3 - 1 - 3 * (u ^ 2 - u) := by ring
-    rw [this, hu, h3]
-    ring
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (by norm_num : (3 : ℕ) ≠ 0)).mp h)
 
 theorem eq_one_of_cube_eq_one_of_le_one {m : ℕ} (hm : m ≤ 1) {g : GL (Fin m) E}
     (hg : g ^ 3 = 1) : g = 1 := by
@@ -110,7 +105,7 @@ theorem eq_one_of_mem_centralizer_gl_three_nine (hK : Nat.card K = 9) {p : ℕ} 
     apply hy1
     refine Units.ext ?_
     rw [Units.val_one]
-    exact Matrix.toLin'.injective (hxdef.symm.trans (h.trans Matrix.toLin'_one.symm))
+    exact Matrix.toLin'.injective (hxdef.symm.trans (h.trans Matrix.mulVecLin_one.symm))
   obtain ⟨c, hc, hcne⟩ := exists_primaryFactor_ne_X_sub_one hx hx1
   have hdeg : 2 ≤ c.natDegree := by
     have h1 := orderOf_le_natDegree_of_mem_primaryFactors hp hxp hc hcne
@@ -169,7 +164,7 @@ theorem statedScalars_subgroupOf_statedSU_three_three (hK : Nat.card K = 9) (q :
   rw [Subgroup.mem_subgroupOf] at hAs
   obtain ⟨c, hc⟩ := hAs
   have hc' : Matrix.GeneralLinearGroup.scalar (Fin 3) c = A := hc
-  have hdet := CFSG.AGLEmbedding.ParabPrime.det_eq_one_of_mem_statedSU hA
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hA
   rw [← hc'] at hdet
   have hc3 : c ^ 3 = 1 := by
     refine Units.ext ?_
@@ -215,7 +210,7 @@ theorem threeAutFixedTwoThree_of_model_psu_three_three {X : Type} [Group X]
   have hperf : Group.IsPerfect S :=
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK le_rfl (by norm_num)
   refine ThreeAutFixedTwoThree.of_mulEquiv eS (threeAutFixedTwoThree_of_inner_prime
-    (center_eq_bot_of_simple_of_perfect) ?_ ?_)
+    (center_eq_bot_of_isSimpleGroup_of_isPerfect) ?_ ?_)
   · rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence
       eS).toEquiv, hout]
     norm_num
@@ -247,7 +242,7 @@ theorem threeAutFixedTwoThree_lie_twistedA_three (d : TauCeti.ValidLieTypeIndex)
   obtain ⟨q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp3, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv (MulEquiv.refl _)
   rw [hp3, hf] at h
   exact threeAutFixedTwoThree_of_model_psu_three_three h

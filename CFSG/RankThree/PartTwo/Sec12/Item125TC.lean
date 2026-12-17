@@ -268,7 +268,7 @@ theorem false_of_card_inf_L_eq_three_of_pow (hFE : partTwoF G = partTwoE G) {c :
     intro hxZ
     apply heC
     rw [mem_thetaQuotCentralizer_iff_thetaBarAct (hEN heE), hφe]
-    exact conj_eq_one_of_mem_center hxZ
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hxZ
   have hx3 := mk_pow_three_eq_one hZ hexp3 (hEN heE) (hexpE e heE) hφe
   obtain ⟨v, hvx, hv3, hvE⟩ := exists_lift_pow_three hE3 hEN xb hx3 hfix
   have hvN : (v : G) ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer v.2
@@ -366,7 +366,7 @@ theorem false_of_card_inf_L_eq_nine {c : G} {L : Subgroup G}
       rw [thetaBarAct_mk]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, hcommE e heE _ htE, mul_inv_cancel_right]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcommE e heE _ htE, mul_inv_cancel_right]
     rw [hφe, MulAut.conj_apply] at h1
     calc π t * xb = (xb * π t * xb⁻¹) * xb := by rw [h1]
       _ = xb * π t := by group

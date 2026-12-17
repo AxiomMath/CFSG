@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepChart
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -76,38 +79,6 @@ private lemma pk3_zip_map (a b : List ℕ) :
       | nil => rfl
       | cons y ys => rw [List.zip_cons_cons, List.map_cons, List.zipWith_cons_cons, ih]
 
-private lemma pk3_foldl_add_eq_sum (l : List ℕ) : l.foldl (· + ·) 0 = l.sum := by
-  have h : ∀ a : ℕ, l.foldl (· + ·) a = a + l.sum := by
-    induction l with
-    | nil => intro a; simp
-    | cons x xs ih =>
-        intro a
-        rw [List.foldl_cons, List.sum_cons, ih (a + x), Nat.add_assoc]
-  simpa using h 0
-
-private lemma pk3_sum_zipWith_fin {p : ℕ} :
-    ∀ (a b : List ℕ), a.length = b.length →
-      ((List.zipWith (fun x y => ((x * y : ℕ) : ZMod p)) a b).sum) =
-        ∑ j : Fin a.length,
-          (((a.getD j.val 0 : ℕ) : ZMod p) * ((b.getD j.val 0 : ℕ) : ZMod p)) := by
-  intro a
-  induction a with
-  | nil =>
-      intro b h
-      have hb : b = [] := List.length_eq_zero_iff.mp h.symm
-      subst hb
-      simp
-  | cons x as ih =>
-      intro b h
-      cases b with
-      | nil => simp at h
-      | cons y bs =>
-          have h' : as.length = bs.length := Nat.succ.inj h
-          rw [List.zipWith, List.sum_cons, ih bs h', List.length_cons,
-            Fin.sum_univ_succ (n := as.length)]
-          simp only [Fin.val_zero, List.getD_cons_zero, Fin.val_succ, List.getD_cons_succ]
-          rw [Nat.cast_mul]
-
 private lemma pk3_sum_fin_congr (f : ℕ → ZMod 3) {n : ℕ} (h : n = 8) :
     (∑ j : Fin n, f j) = ∑ j : Fin 8, f j := by
   subst h
@@ -119,7 +90,7 @@ private lemma pk3_dotv_cast (a b : Vec) (ha : a.length = 8) (hb : b.length = 8) 
   have hlen : a.length = b.length := by rw [ha, hb]
   have hsum := pk3_sum_zipWith_fin (p := 3) a b hlen
   unfold dotv
-  rw [ZMod.natCast_mod, pk3_zip_map, pk3_foldl_add_eq_sum, Nat.cast_list_sum, List.map_zipWith]
+  rw [ZMod.natCast_mod, pk3_zip_map, pxe_foldl_add, Nat.cast_list_sum, List.map_zipWith]
   rw [hsum]
   exact pk3_sum_fin_congr
     (fun j : ℕ => (((a.getD j 0 : ℕ) : ZMod 3) * ((b.getD j 0 : ℕ) : ZMod 3))) ha
@@ -127,11 +98,6 @@ private lemma pk3_dotv_cast (a b : Vec) (ha : a.length = 8) (hb : b.length = 8) 
 private lemma pk3_dotv_lt (a b : Vec) : dotv a b < 3 := by
   unfold dotv
   exact Nat.mod_lt _ (by norm_num)
-
-private lemma pk3_nat_eq_of_cast_eq {a b : ℕ} (ha : a < 3) (hb : b < 3)
-    (h : (a : ZMod 3) = (b : ZMod 3)) : a = b := by
-  have := congrArg ZMod.val h
-  simpa [ZMod.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] using this
 
 private lemma pk3_pi_eq_sum (w : Fin 8 → ZMod 3) :
     w = ∑ i : Fin 8, w i • (Pi.single i (1 : ZMod 3) : Fin 8 → ZMod 3) := by
@@ -207,10 +173,6 @@ private lemma pk3_x_getD (j : Fin 8) :
       = (([0, 0, 0, 0, 0, 0, 0, 1] : List ℕ).getD j.val 0) := by
   fin_cases j <;> rfl
 
-private lemma pk3_hvec8_length (k : ℕ) : (hvec8 k).length = 8 := by
-  rw [hvec8]
-  split <;> simp
-
 private lemma pk3_mem_addPairs8 {e : ℕ} {o : ℕ × ℕ × ℕ} {fa hb : Vec}
     (hhb : hb ∈ allVecs 8)
     (hHc : ∀ x ∈ (embJ e).zipIdx, dotv (alpha8 x.1) hb = (if x.2 = o.1 then o.2.1 else 0))
@@ -284,7 +246,7 @@ theorem ninedep_model_8 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fin
     have hval : α i ha = ((if xx.2 = o.1 then o.2.1 else 0 : ℕ) : ZMod 3) := by
       have hh := hH i hle hlt
       rwa [show (i : ℕ) - s = xx.2 by omega] at hh
-    exact pk3_nat_eq_of_cast_eq (pk3_dotv_lt _ _) (pk3_needH_lt o ho xx.2) (hcast.trans hval)
+    exact rc_cast_inj (pk3_dotv_lt _ _) (pk3_needH_lt o ho xx.2) (hcast.trans hval)
   have hAc : ∀ xx ∈ (embJ s).zipIdx,
       dotv fa (hvec8 xx.1) = (if xx.2 = o.1 then o.2.2 else 0) := by
     intro xx hxx
@@ -303,13 +265,13 @@ theorem ninedep_model_8 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fin
       congr 1
       exact (C.h_eq i j).symm
     have hcast : ((dotv fa (hvec8 xx.1) : ℕ) : ZMod 3) = αa (h i) := by
-      rw [pk3_dotv_cast fa (hvec8 xx.1) (pk3_toVec_length _) (pk3_hvec8_length xx.1), hsum_psi]
+      rw [pk3_dotv_cast fa (hvec8 xx.1) (pk3_toVec_length _) (pk4_hvec8_length xx.1), hsum_psi]
       exact (pk3_dual_eq_sum_psi C.e αa (C.e (h i))).symm.trans
         (congrArg αa (LinearEquiv.symm_apply_apply C.e (h i)))
     have hval : αa (h i) = ((if xx.2 = o.1 then o.2.2 else 0 : ℕ) : ZMod 3) := by
       have hh := hA i hle hlt
       rwa [show (i : ℕ) - s = xx.2 by omega] at hh
-    exact pk3_nat_eq_of_cast_eq (pk3_dotv_lt _ _) (pk3_needA_lt o ho xx.2) (hcast.trans hval)
+    exact rc_cast_inj (pk3_dotv_lt _ _) (pk3_needA_lt o ho xx.2) (hcast.trans hval)
   have hdot : dotv fa hb = 2 := by
     have hsum_psi : (∑ j : Fin 8,
           (((fa.getD j.val 0 : ℕ) : ZMod 3) * ((hb.getD j.val 0 : ℕ) : ZMod 3)))
@@ -323,7 +285,7 @@ theorem ninedep_model_8 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fin
       exact (pk3_dual_eq_sum_psi C.e αa (C.e ha)).symm.trans
         (congrArg αa (LinearEquiv.symm_apply_apply C.e ha))
     have h2 : αa ha = ((2 : ℕ) : ZMod 3) := by rw [hha]; rfl
-    exact pk3_nat_eq_of_cast_eq (pk3_dotv_lt _ _) (by norm_num) (hcast.trans h2)
+    exact rc_cast_inj (pk3_dotv_lt _ _) (by norm_num) (hcast.trans h2)
   refine ⟨8, frame8 () ++ [⟨fa, hb⟩], [0, 0, 0, 0, 0, 0, 0, 1], bound9, ?_, C.e, ?_⟩
   · unfold pts8
     refine List.mem_flatMap.mpr ⟨s, ?_, ?_⟩

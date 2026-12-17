@@ -9,12 +9,6 @@ namespace CFSG.Quasithin.LieOver
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 
-private theorem lo1_two_le_of_g2 {n f : ℕ} (hadm : StatedLieAdmissible .G2 n 2 f) : 2 ≤ f := by
-  have h3 : 3 ≤ 2 ^ f := hadm.2.2.2
-  by_contra hc
-  have hlt : f < 2 := by omega
-  interval_cases f <;> norm_num at h3
-
 theorem asLieTwoAt_g2 :
     AsLieTwoAt .G2 := by
   intro n f X _ _ _ hadm hmod

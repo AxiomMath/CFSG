@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.WeakCT.FieldTwoAux2
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -203,7 +205,7 @@ theorem exists_adjust_side_two (hK : Nat.card K = 2) (s : Fin 2) {θ₀ : SL(3, 
       conv_lhs => rw [← hbv]
       exact hb
   · refine ⟨θ₀.comp (invTransposeSL 3).toMonoidHom,
-      ker_comp_mulEquiv_le_center hθ₀ (invTransposeSL 3), ?_, ?_, ?_⟩
+      Phan.ker_comp_mulEquiv_le_center hθ₀ (invTransposeSL 3), ?_, ?_, ?_⟩
     · apply hom_ext_sl2_two hK
       · change θ₀ (invTransposeSL 3 (blk K s (tv 0 1 (1 : K)))) =
           ρ (tv 0 1 (1 : K))
@@ -318,7 +320,7 @@ theorem exists_frame_of_tree_two (hK : Nat.card K = 2) (hT : RootedTree adj par 
         exact hθ'B.trans (hθ0 _ _ h)
       · rw [MonoidHom.comp_apply, hθ'w0]
         exact ht.1 (par k) h
-  obtain ⟨ρ, -, hρN, hρE⟩ := exists_tree_family N E par dep k₀ hT.lt hf hρ₀
+  obtain ⟨ρ, -, hρN, hρE⟩ := exists_tree N E par dep k₀ hT.lt hf hρ₀
   refine ⟨ρ, fun k => ⟨(hρN k).1, (hρN k).2.1⟩, fun i j hij => ?_⟩
   rcases hT.par_of_adj i j hij with ⟨hj, hpj⟩ | ⟨hi, hpi⟩
   · have := (hρE j hj).1

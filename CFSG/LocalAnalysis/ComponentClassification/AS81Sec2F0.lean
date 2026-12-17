@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Sym
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_mul_eq_of_mem_inf {c : G} (hc : c ∈ sec2P E ⊓ sec2S A R E F) 
     ∃ e ∈ E, ∃ y ∈ rightConjugate E x ⊓ sec2P E, c = e * y := by
   obtain ⟨-, hS⟩ := rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS
   have hEP : E ≤ sec2P E :=
-    Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer le_rfl
+    Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer le_rfl
   have hN : rightConjugate E x ≤ normalizer (E : Set G) :=
     (hS ▸ le_sup_right : rightConjugate E x ≤ sec2S A R E F).trans
       (sec2S_le_normalizer_left hF hL hodd)
@@ -57,17 +58,17 @@ theorem exists_mul_eq_of_mem_inf {c : G} (hc : c ∈ sec2P E ⊓ sec2S A R E F) 
 
 theorem le_sec2P_inf_sec2S : E ≤ sec2P E ⊓ sec2S A R E F := by
   obtain ⟨-, hS⟩ := rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS
-  exact le_inf (Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer le_rfl)
+  exact le_inf (Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer le_rfl)
     (hS ▸ le_sup_left)
 
 theorem rightConjugate_inf_le : rightConjugate E x ⊓ sec2P E ≤ sec2P E ⊓ sec2S A R E F := by
   obtain ⟨-, hS⟩ := rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS
-  exact fun y hy => ⟨hy.2, hS ▸ mem_sup_right hy.1⟩
+  exact fun y hy => ⟨hy.2, hS ▸ Subgroup.mem_sup_right hy.1⟩
 
 theorem sec2Z_le_rightConjugate_inf : sec2Z A E F ≤ rightConjugate E x ⊓ sec2P E := by
   obtain ⟨hinf, -⟩ := rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS
   have hEP : E ≤ sec2P E :=
-    Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer le_rfl
+    Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer le_rfl
   rw [← hinf]
   exact fun z hz => ⟨hz.1, hEP hz.2⟩
 
@@ -82,21 +83,21 @@ theorem inf_rightConjugate_inf_eq : E ⊓ (rightConjugate E x ⊓ sec2P E) = sec
 
 theorem card_rightConjugate_inf : Nat.card (rightConjugate E x ⊓ sec2P E : Subgroup G) = 16 := by
   have hEP : E ≤ sec2P E :=
-    Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer le_rfl
+    Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer le_rfl
   have hN : rightConjugate E x ⊓ sec2P E ≤ normalizer (E : Set G) :=
     fun y hy => Sec2.sec2P_le E hy.2
   have hsup : E ⊔ (rightConjugate E x ⊓ sec2P E) = sec2P E ⊓ sec2S A R E F := by
     refine le_antisymm (sup_le (le_sec2P_inf_sec2S h11 hE16 hF hL hodd hx hxS)
       (rightConjugate_inf_le h11 hE16 hF hL hodd hx hxS)) fun c hc => ?_
     obtain ⟨e, he, y, hy, rfl⟩ := exists_mul_eq_of_mem_inf h11 hE16 hF hL hodd hx hxS hc
-    exact mul_mem (mem_sup_left he) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hy)
   have hC : Nat.card (sec2P E ⊓ sec2S A R E F : Subgroup G) = 4 * 64 := by
     obtain ⟨hEC, hidx, -⟩ := centralizerMod_facts h11 hE16 hF hL hodd
     have h1 := relIndex_mul_card E (centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F))
     rw [inf_eq_left.mpr hEC, hidx, hF.cardE] at h1
     rw [inf_comm, sec2S_inf_sec2P h11 hE16 hF hL hodd]
     exact h1.symm
-  have h := card_sup_mul_card_inf (H := E) (R := rightConjugate E x ⊓ sec2P E) hN
+  have h := card_sup_mul_card_inf_ch62 (A := E) (C := rightConjugate E x ⊓ sec2P E) hN
   rw [hsup, inf_rightConjugate_inf_eq h11 hE16 hF hL hodd hx hxS, hC, hF.card_sec2Z hodd,
     hF.cardE] at h
   omega
@@ -152,7 +153,7 @@ theorem card_sec2F0 : Nat.card (sec2F0 A E x) = 64 := by
   have hN : rightConjugate E x ⊓ sec2P E ≤ normalizer ((E ⊓ A : Subgroup G) : Set G) :=
     fun y hy => centralizer_le_normalizer _
       (rightConjugate_inf_le_centralizer (x := x) h11 hE16 hF hL hodd hy)
-  have h := card_sup_mul_card_inf (H := E ⊓ A) (R := rightConjugate E x ⊓ sec2P E) hN
+  have h := card_sup_mul_card_inf_ch62 (A := E ⊓ A) (C := rightConjugate E x ⊓ sec2P E) hN
   rw [inf_inf_rightConjugate_inf_eq h11 hE16 hF hL hodd hx hxS, hF.card_sec2Z hodd,
     card_inf_left hF hodd, card_rightConjugate_inf h11 hE16 hF hL hodd hx hxS] at h
   change Nat.card (sec2F0 A E x) * 4 = 16 * 16 at h
@@ -163,7 +164,7 @@ theorem sec2P_inf_sec2S_eq : sec2P E ⊓ sec2S A R E F = E ⊔ sec2F0 A E x := b
     (sup_le ((inf_le_left).trans (le_sec2P_inf_sec2S h11 hE16 hF hL hodd hx hxS))
       (rightConjugate_inf_le h11 hE16 hF hL hodd hx hxS)))
   obtain ⟨e, he, y, hy, rfl⟩ := exists_mul_eq_of_mem_inf h11 hE16 hF hL hodd hx hxS hc
-  exact mul_mem (mem_sup_left he) (mem_sup_right (mem_sup_right hy))
+  exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (Subgroup.mem_sup_right hy))
 
 theorem mem_sec2F0_of_mul_self {u : G} (hu : u ∈ sec2P E ⊓ sec2S A R E F) (huE : u ∉ E)
     (hu2 : u * u = 1) : u ∈ sec2F0 A E x := by
@@ -195,14 +196,14 @@ theorem mem_sec2F0_of_mul_self {u : G} (hu : u ∈ sec2P E ⊓ sec2S A R E F) (h
       rw [inv_inv, hQQ]
     have h := hD.mem_of_apply_eq hT hCE (p := ⟨y⁻¹, inv_mem hyN⟩) (inv_mem hy.2) hfix
     exact hyE (by simpa using E.inv_mem h)
-  exact mul_mem (mem_sup_left ⟨he, heA⟩) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left ⟨he, heA⟩) (Subgroup.mem_sup_right hy)
 
 theorem le_or_le_of_isElemAbelian {U : Subgroup G} (hU : U ≤ sec2P E ⊓ sec2S A R E F)
     (hUe : IsElemAbelian 2 U) : U ≤ E ∨ U ≤ sec2F0 A E x := by
   by_cases hUE : U ≤ E
   · exact Or.inl hUE
   right
-  obtain ⟨u₀, hu₀U, hu₀E⟩ := IsConcreteLE.not_le_iff_exists.mp hUE
+  obtain ⟨u₀, hu₀U, hu₀E⟩ := not_le_iff_exists_mem_notMem.mp hUE
   have key : ∀ u ∈ U, u ∉ E → u ∈ sec2F0 A E x := fun u hu huE =>
     mem_sec2F0_of_mul_self h11 hE16 hF hL hodd hx hxS (hU hu) huE (by rw [← sq]; exact hUe.2 u hu)
   intro u hu
@@ -244,13 +245,13 @@ theorem sec2P_le_normalizer_sec2F0 : sec2P E ≤ normalizer (sec2F0 A E x : Set 
     · exfalso
       apply not_rightConjugate_inf_le h11 hE16 hF hL hodd hx hxS
       intro y hy
-      have hyF : y ∈ sec2F0 A E x := mem_sup_right hy
+      have hyF : y ∈ sec2F0 A E x := Subgroup.mem_sup_right hy
       have hyU : p * y * p⁻¹ ∈ U := (hmem _).mpr (by simpa [mul_assoc] using hyF)
       have h := (mem_normalizer_iff.mp (Sec2.sec2P_le E ((sec2P E).inv_mem hp)) _).mp (hE hyU)
       simpa [mul_assoc] using h
     · intro f hf
       exact hF0' ((hmem _).mpr (by simpa [mul_assoc] using hf))
-  exact fun p hp => Sec2.mem_normalizer_of_forall_conj_mem (hconj p hp)
+  exact fun p hp => mem_normalizer_of_forall_conj_mem (hconj p hp)
 
 theorem sec2F0_inf_eq : sec2F0 A E x ⊓ E = E ⊓ A := by
   refine le_antisymm (fun f hf => ?_) (le_inf le_sup_left inf_le_left)
@@ -272,7 +273,7 @@ theorem sec2F0_eq_sec2F0 {x' : G} (hx' : x' ∈ sec2P F) (hxS' : x' ∉ sec2S A 
   have hle : rightConjugate E x' ⊓ sec2P E ≤ sec2F0 A E x := by
     rcases le_or_le_of_isElemAbelian h11 hE16 hF hL hodd hx hxS
       (rightConjugate_inf_le h11 hE16 hF hL hodd hx' hxS')
-      (AS76b.IsElemAbelian.mono (AS76b.isElemAbelian_rightConjugate hF.elemE x') inf_le_left)
+      (IsElemAbelian.mono (AS76b.isElemAbelian_rightConjugate hF.elemE x') inf_le_left)
       with h | h
     · exact absurd h (not_rightConjugate_inf_le h11 hE16 hF hL hodd hx' hxS')
     · exact h

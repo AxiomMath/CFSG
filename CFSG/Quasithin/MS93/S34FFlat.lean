@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S34ECrit
 public import CFSG.Quasithin.MS93.S4ASL3
 import CFSG.Quasithin.MS93.S33SpLin
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,16 +19,8 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
 theorem flat_subgroupOf_normal (h : PUHyp M T L) :
     ((L ⊔ pCoreOf 2 M).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (sup_le h.L_le (pCoreOf_le' M))).2
-    (le_normalizer_sup h.le_normalizer (le_normalizer_pCoreOf M))
-
-theorem pCoreOf_le_centralizer_Uq (h : PUHyp M T L) :
-    pCoreOf 2 M ≤ Subgroup.centralizer (Uq M T L : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_centralizer_iff]
-  intro u hu
-  exact (Subgroup.mem_centralizer_iff.mp
-    (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ (h.Uq_le_Xq hu))) t ht).symm
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))).2
+    (A1a.le_normalizer_sup h.le_normalizer (AGLEmbeddingD2.le_normalizer_twoCore M))
 
 theorem exists_natural_flat (h : PUHyp M T L) (hU : IsSL3U M T L) :
     ∃ (n : ℕ) (F : Type) (_ : Field F) (_ : Fintype F)
@@ -34,10 +29,10 @@ theorem exists_natural_flat (h : PUHyp M T L) (hU : IsSL3U M T L) :
       IsSumOfNaturalModulesVia (L ⊔ pCoreOf 2 M) (Uq M T L) ⊥ φ false 1 := by
   obtain ⟨-, -, n, F, _, _, a, hcard, ha, hLV, hZV, β, hβ, hβker, hβα⟩ := hU
   have hQV : pCoreOf 2 M ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    (pCoreOf_le' M).trans (le_normalizer_Uq h.le_normalizer)
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans (le_normalizer_Uq h.le_normalizer)
   obtain ⟨φ, hφ, hnat⟩ := exists_natural_of_coordAct (Γ := StatedSL 3 F) (A := L)
     (M := L ⊔ pCoreOf 2 M) (T := pCoreOf 2 M) rfl ha hLV hZV hβ hβker hβα hQV fun t ht =>
-      ⟨1, (S33.isCoordAct_id_of_le_centralizer (pCoreOf_le_centralizer_Uq h ht)).congr
+      ⟨1, (S33.isCoordAct_id_of_le_centralizer (S38H.pCoreOf_le_centralizer_Uq h ht)).congr
         fun x => by simp⟩
   exact ⟨n, F, inferInstance, inferInstance, φ, hcard, hφ, hnat⟩
 
@@ -52,9 +47,9 @@ theorem exists_natural_flat_at (h : PUHyp M T L) {F : Type} [Field F]
     ∃ ψ : ↥(flat h δ) →* ↥(StatedSL 3 F), Function.Surjective ψ ∧
       IsSumOfNaturalModulesVia (flat h δ) (Uloc h.le L δ) ⊥ ψ false 1 := by
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  have hn : ((Uq M T L).subgroupOf M).Normal := S33.uq_subgroupOf_normal h
+  have hn : ((Uq M T L).subgroupOf M).Normal := S36.Uq_normal h
   set e : ↥M →* (puAmalgam h.le).Universal :=
     (MulAut.conj g).toMonoidHom.comp (puAmalgam h.le).ofA with he
   have hei : Function.Injective e :=
@@ -90,7 +85,7 @@ theorem pre_zm_le_flat (h : PUHyp M T L) (hU : IsSL3U M T L) {μ : Vtx (puAmalga
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have hF2 : Fintype.card F = 2 := S34R.card_eq_two_of_lt hcard hn2
       intro c x
-      rcases S33.eq_zero_or_eq_one_of_card_eq_two hF2 c with rfl | rfl
+      rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF2 c with rfl | rfl
       · rw [zero_smul, zero_smul, map_zero]
       · rw [one_smul, one_smul]
     · have hF4 : 4 ≤ Fintype.card F := by

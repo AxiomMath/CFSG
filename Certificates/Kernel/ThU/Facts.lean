@@ -29,8 +29,8 @@ theorem blockAt_spec {b : ℕ} (h : blockAt b = true) :
     BlockOK RB CFSG.KD.ThS.rm PR 12 (blocks.getD b (0, 0, 0, 0)).2.2.2 BL b ∧
       blkFr BL b = (blocks.getD b (0, 0, 0, 0)).2.1 ∧
       blkTo BL b = (blocks.getD b (0, 0, 0, 0)).2.2.1 := by
-  obtain ⟨h0, h1⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 h1
+  obtain ⟨h0, h1⟩ := Spec.stAndB.1 h
+  obtain ⟨h1, h2⟩ := Spec.stAndB.1 h1
   have e0 : blkFr BL b = (blocks.getD b (0, 0, 0, 0)).2.1 := Nat.eq_of_beq_eq_true h0
   have e1 : blkTo BL b = (blocks.getD b (0, 0, 0, 0)).2.2.1 := Nat.eq_of_beq_eq_true h1
   exact ⟨blockOK_of e0 e1 h2, e0, e1⟩
@@ -84,8 +84,8 @@ theorem thU_sub : ∃ g : Fin 3 → (CFSG.Blueprint.NativeSporadic.seedMonoid 2 
   obtain ⟨a, b, ha, hb⟩ := seed_units S hAm hBm hAA hBBB
   have es1 := Nat.eq_of_beq_eq_true chk_s1
   have es2 := Nat.eq_of_beq_eq_true chk_s2
-  obtain ⟨hn1, hn⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 chk_n
-  obtain ⟨hn2, hn3⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hn
+  obtain ⟨hn1, hn⟩ := Spec.stAndB.1 chk_n
+  obtain ⟨hn2, hn3⟩ := Spec.stAndB.1 hn
   have hn1' : 3 < n1 := Nat.blt_eq.mp hn1
   have hpos1 : 0 < runSlp RB CFSG.KD.ThS.c CFSG.KD.ThS.rm CFSG.KD.ThS.ONE slp1.c0 3 := by
     rw [es1]

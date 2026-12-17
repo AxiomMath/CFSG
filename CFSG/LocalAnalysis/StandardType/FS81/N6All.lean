@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N6AllMat
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -37,7 +39,7 @@ theorem not_evenAll0_six_of_std : ∀ (G : Type) [Group G] [Finite G] (b₀ : G)
     have himg := B.conj_b_of_mulVec_single hg hc
     rw [hb0] at himg
     have hgb : g ∈ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
-      refine Basis3.mem_normalizer_zpowers_of_conj ?_
+      refine CFSG.mem_normalizer_zpowers_of_conj_mem ?_
       rw [himg]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers b₀) _
     rw [← hN0]

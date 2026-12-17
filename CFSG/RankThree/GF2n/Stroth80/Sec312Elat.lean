@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec312Quot
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -57,10 +60,6 @@ private theorem elat_mulVec_mem {m : ℕ} {K : Type} [Field K] {W : Submodule K 
   rw [e]
   exact W.add_mem (hg w) hw
 
-private theorem elat_add_self_eq_zero {m : ℕ} {K : Type} [Field K] [CharP K 2]
-    (y : Fin m → K) : y + y = 0 := by
-  rw [← two_smul K y, CharTwo.two_eq_zero, zero_smul]
-
 private theorem elat_dot_sum_smul {ι : Type} [Fintype ι] {m : ℕ} {K : Type} [Field K]
     (f : Fin m → K) (c : ι → K) (v : ι → Fin m → K) :
     f ⬝ᵥ (∑ i, c i • v i) = ∑ i, c i * (f ⬝ᵥ v i) := by
@@ -68,24 +67,6 @@ private theorem elat_dot_sum_smul {ι : Type} [Fintype ι] {m : ℕ} {K : Type} 
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun t _ => ?_
   ring
-
-private theorem elat_row_of_dual {m : ℕ} {K : Type} [Field K] (φ : (Fin m → K) →ₗ[K] K) :
-    ∃ r : Fin m → K, ∀ x : Fin m → K, r ⬝ᵥ x = φ x := by
-  refine ⟨fun j => φ (Pi.single j 1), fun x => ?_⟩
-  have hx : x = ∑ j, x j • (Pi.single j (1 : K) : Fin m → K) := by
-    ext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_rhs => rw [hx]
-  rw [map_sum]
-  simp only [dotProduct, map_smul, smul_eq_mul]
-  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-
-private theorem elat_det_one_add_vecMulVec {k : ℕ} {K : Type} [Field K] (u f : Fin k → K) :
-    (1 + Matrix.vecMulVec u f).det = 1 + f ⬝ᵥ u := by
-  have h : Matrix.vecMulVec u f = Matrix.replicateCol Unit u * Matrix.replicateRow Unit f := by
-    ext a b
-    simp [Matrix.vecMulVec_apply, Matrix.mul_apply, Matrix.replicateCol, Matrix.replicateRow]
-  rw [h, Matrix.det_one_add_replicateCol_mul_replicateRow]
 
 private theorem elat_mem_of_iSup {G : Type} [Group G] {R : Subgroup G}
     {𝓛 : Finset (Subgroup G)} (hLR : ∀ L ∈ 𝓛, L ≤ R) (T : Subgroup ↥R)
@@ -101,7 +82,7 @@ private theorem elat_mem_of_iSup {G : Type} [Group G] {R : Subgroup G}
 
 private theorem elat_transvection_entry {k : ℕ} {K : Type} [Field K] (i j a t : Fin k)
     (c : K) :
-    (if t = a then (1 : K) else 0) + c * (if t = j then 1 else 0) * (if i = a then 1 else 0) =
+    (if a = t then (1 : K) else 0) + c * (if t = j then 1 else 0) * (if a = i then 1 else 0) =
       (if a = t then (1 : K) else 0) + (if i = a ∧ j = t then c else 0) := by
   by_cases h1 : t = a
   · subst h1
@@ -110,15 +91,15 @@ private theorem elat_transvection_entry {k : ℕ} {K : Type} [Field K] (i j a t 
       by_cases h3 : i = t
       · subst h3
         simp
-      · simp [h3]
+      · simp [h3, Ne.symm h3]
     · simp [h2, Ne.symm h2]
   · by_cases h2 : t = j
     · subst h2
       by_cases h3 : i = a
       · subst h3
-        simp [h1, Ne.symm h1]
-      · simp [h3, h1, Ne.symm h1]
-    · simp [h1, Ne.symm h1, h2, Ne.symm h2]
+        simp [Ne.symm h1]
+      · simp [h3, Ne.symm h3, Ne.symm h1]
+    · simp [Ne.symm h1, h2, Ne.symm h2]
 
 theorem elat_quotSat
     {G : Type} [Group G] [Finite G] (R : Subgroup G) (𝓛 : Finset (Subgroup G))
@@ -208,13 +189,13 @@ theorem elat_quotSat
         1 + Matrix.vecMulVec (fun i => b.repr uW i) (fun t => f ⬝ᵥ (b t : Fin m → K)) := by
       rw [hθe]
       ext i t
-      rw [toGL_entry, hact t, map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
+      rw [toGL_entry, hact t, map_add, map_smul, add_apply, smul_apply,
         Module.Basis.repr_self, smul_eq_mul, Matrix.add_apply, Matrix.vecMulVec_apply,
         Matrix.one_apply, Finsupp.single_apply]
       by_cases h : i = t
       · subst h
         simp [mul_comm]
-      · simp [h, Ne.symm h, mul_comm]
+      · simp [h, mul_comm]
     have hsum : ∑ t, b.repr uW t • (b t : Fin m → K) = u L := by
       have h := congrArg Subtype.val (Module.Basis.sum_repr b uW)
       simp only [Submodule.coe_sum, Submodule.coe_smul] at h
@@ -231,7 +212,7 @@ theorem elat_quotSat
         Finset.sum_congr rfl fun t _ => mul_comm _ _
       rw [h2]
       exact h1.symm
-    rw [hmat, elat_det_one_add_vecMulVec, hdot, add_zero]
+    rw [hmat, det_one_add_vecMulVec_eq, hdot, add_zero]
   have hθS : ∀ s : ↥S, θ s ∈ StatedSL k K := by
     intro s
     have hT2 : ∀ (L : Subgroup G) (hL : L ∈ 𝓛) (l : G) (hl : l ∈ L),
@@ -253,7 +234,7 @@ theorem elat_quotSat
       have h1 := LinearMap.congr_fun hg (b t)
       simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.smul_apply,
         Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
-        smul_eq_mul] at h1
+        smul_eq_mul, @eq_comm _ j t] at h1
       exact h1
     have hri : r ⬝ᵥ (b i : Fin m → K) = 0 := by
       rw [hr, hgb i, ite_eq_right hij, mul_zero]
@@ -276,7 +257,7 @@ theorem elat_quotSat
       rw [actionOnSubspace_apply, hρ, hγ, mulVec_one_add_vecMulVec, Submodule.coe_add,
         Submodule.coe_smul]
     ext a t
-    rw [toGL_entry, hact t, map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
+    rw [toGL_entry, hact t, map_add, map_smul, add_apply, smul_apply,
       Module.Basis.repr_self, Module.Basis.repr_self, smul_eq_mul, hrt t]
     simp only [Matrix.transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply,
       Finsupp.single_apply]
@@ -304,8 +285,8 @@ theorem elat_quotSat
           (ψ s : Matrix (Fin m) (Fin m) K) *ᵥ x =
           ((ψ s : Matrix (Fin m) (Fin m) K) *ᵥ x + (ψ s : Matrix (Fin m) (Fin m) K) *ᵥ x) + -x := by
         abel
-      rw [h4', elat_add_self_eq_zero, zero_add]
-      exact (eq_neg_of_add_eq_zero_left (elat_add_self_eq_zero x)).symm
+      rw [h4', vec_add_self_eq_zero, zero_add]
+      exact (eq_neg_of_add_eq_zero_left (vec_add_self_eq_zero x)).symm
     obtain ⟨j, hj⟩ := hker ⟨s.1, hSR s.2⟩ s.2 hsq
     exact ⟨j, Subtype.ext (by simpa using hj)⟩
   refine ⟨k, hk2, hkm, ?_⟩

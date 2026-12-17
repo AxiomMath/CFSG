@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LieType.SeitzGeneration.ExtSeitzG2Odd
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -18,14 +19,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.ThreeOne
 open CFSG.Open CFSG.AGLEmbedding CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.LieType.SeitzGeneration (HyperGen)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-private theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := hA
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
 
 theorem primeComplementCore_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] {p : ℕ}
     (e : A ≃* B) (h : primeComplementCore (G := A) p = ⊥) :
@@ -42,9 +35,6 @@ theorem primeComplementCore_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B]
   have h1 : e.symm x = 1 := Subgroup.mem_bot.1 (hle ⟨x, hx, rfl⟩)
   rw [Subgroup.mem_bot]
   simpa using congrArg e h1
-
-private theorem openIsKGroup_of_isKGroup {X : Type} [Group X] (h : CFSG.IsKGroup X) :
-    CFSG.Open.IsKGroup X := fun K L _ _ hsimple _ => h K (L.subgroupOf K) hsimple
 
 theorem glbCore_one_subgroupOf_le_comap {G : Type} [Group G] [Finite G] (p : ℕ)
     {M E : Subgroup G} :
@@ -87,7 +77,7 @@ theorem kFactThreeOne_of_hyp
   set E' : Subgroup M := E.subgroupOf M with hE'def
   let eK : K' ≃* K := Subgroup.subgroupOfEquivOfLe hKM
   have hcat : CatalogSimpleSections M := catalogSimpleSections_iff_isKGroup.2
-    (CFSG.LocalAnalysis.GLTheoremA.openIsKGroup_sup_pGroup hp (openIsKGroup_of_isKGroup hK)
+    (CFSG.LocalAnalysis.GLTheoremA.openIsKGroup_sup_pGroup hp (CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK)
       hP.isPGroup (hP.le.trans hXN))
   have hyp : Hyp p K' P' E' :=
     { prime := hp
@@ -95,7 +85,7 @@ theorem kFactThreeOne_of_hyp
       normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).2 hMN
       sup_eq_top := by
         rw [hP', ← Subgroup.subgroupOf_sup hKM hPM, Subgroup.subgroupOf_self]
-      quasi := isQuasisimple_of_mulEquiv eK.symm hq
+      quasi := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hq
       catalog := hcat
       core := primeComplementCore_eq_bot_of_mulEquiv eK.symm hcore
       E_le := by
@@ -252,7 +242,7 @@ theorem Hyp.centralizer_eq_bot_of_two (H : Hyp p K P E)
   have hzpow : z ^ p = 1 := by rw [← hzo]; exact pow_orderOf_eq_one z
   have hzE : z ∈ E := by
     have hA : IsElemAbelian p (E ⊔ Subgroup.zpowers z) :=
-      CFSG.Open.IsElemAbelian.sup_of_commute H.elem (CFSG.Open.isElemAbelian_zpowers hzpow) (by
+      CFSG.Open.IsElemAbelian.sup_of_commute H.elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow) (by
         rintro a ha b ⟨n, rfl⟩
         exact (Commute.zpow_right (show Commute a z from hzc a (H.E_le ha)) n).eq)
     have hAP : E ⊔ Subgroup.zpowers z ≤ (P : Subgroup G) :=
@@ -274,7 +264,7 @@ theorem Hyp.centralizer_eq_bot_of_two (H : Hyp p K P E)
   intro x hx
   have hrank : 1 ≤ Open.pRank p (Subgroup.zpowers z) :=
     CFSG.GH74.Uniqueness.SU.SU1.le_pRank H.prime.one_lt le_rfl
-      (CFSG.Open.isElemAbelian_zpowers hzpow) (by rw [Nat.card_zpowers, hzo, pow_one])
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow) (by rw [Nat.card_zpowers, hzo, pow_one])
   have hN : Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) ≤ GLBCore p 1 E :=
     le_sSup ⟨Subgroup.zpowers z, Subgroup.zpowers_le.2 hzE, hrank, rfl⟩
   refine hN (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 ?_))

@@ -11,10 +11,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem autOn_le_of_le {H₁ H₂ V : Subgroup G} (h : H₁ ≤ H₂) : autOn H₁ V ≤ autOn H₂ V :=
-  Subgroup.map_mono fun _ hx => h hx
-
 namespace Set37
 
 variable {T L I : Subgroup G} {n : ℕ} {V₁ H : Subgroup G} {g : G} (s : Set37 T L I n V₁ H g)
@@ -29,7 +25,7 @@ theorem aStar_eq (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : Stmt11_0_2
   have hKS : QuasithinUnique.IsSylowTwoOf (T ⊓ oTwoUpper H) (oTwoUpper H) :=
     F7.isSylowTwoOf_inf_normal s.sylow (oTwoUpper_le H)
       (s.T_le.trans (le_normalizer_oTwoUpper H))
-  have hS' := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hKS (K_le_normalizer_VZ T H)
+  have hS' := AutOn.isSylowTwoOf_autOn hKS (K_le_normalizer_VZ T H)
   set P : Subgroup (MulAut ↥(VZ T H)) := autOn T (VZ T H) ⊓ autOn (oTwoUpper H) (VZ T H)
   have hP2 : IsPGroup 2 ↥P := by
     have h1 : IsPGroup 2 ↥(autOn T (VZ T H)) := by
@@ -38,9 +34,9 @@ theorem aStar_eq (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : Stmt11_0_2
         (s.T_le.trans (le_normalizer_VZ T H))).symm
     exact h1.to_le inf_le_left
   have hAP : autOn (conjSubgroup (fsuV T I) g) (VZ T H) ≤ P :=
-    le_inf (autOn_le_of_le s.hAT) hS.1
+    le_inf (SBc17.autOn_mono_left s.hAT) hS.1
   have hTP : autOn (T ⊓ oTwoUpper H) (VZ T H) ≤ P :=
-    le_inf (autOn_le_of_le inf_le_left) hS'.1
+    le_inf (SBc17.autOn_mono_left inf_le_left) hS'.1
   have h1 := (A4.isSylowTwoOf_iff_maximal.mp hS).2.2 P inf_le_right hP2 hAP
   have h2 := (A4.isSylowTwoOf_iff_maximal.mp hS').2.2 P inf_le_right hP2 hTP
   exact le_antisymm (hAP.trans h2) (hTP.trans h1)
@@ -57,7 +53,7 @@ theorem comm_iff (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : Stmt11_0_2
       conjAct (VZ T H) y = conjAct (VZ T H) z → (y : G) * u * (y : G)⁻¹ = z * u * (z : G)⁻¹ := by
     intro y z hyz
     have := congrArg (fun φ : MulAut ↥(VZ T H) => ((φ ⟨u, hu⟩ : ↥(VZ T H)) : G)) hyz
-    simpa only [conjAct_apply_coe] using this
+    simpa only [M22F.conjAct_apply_m22f] using this
   have hAT := s.hAT
   constructor
   · rintro ⟨a, ha, rfl⟩
@@ -106,7 +102,7 @@ theorem VZ_le_normalizer_A (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : 
     s.hAT.trans (s.T_le.trans (le_normalizer_VZ T H))
   have hidx : (conjSubgroup (fsuV T I) g ⊓ Subgroup.centralizer (VZ T H : Set G)).relIndex
       (conjSubgroup (fsuV T I) g) = 2 ^ n := by
-    rw [← card_autOn_eq_relIndex hAN]
+    rw [← AutOn.card_autOn_eq_relIndex hAN]
     exact s.card_aStar hAS hF h1102 hG2 h1122 h1134 h1135 h1136
   have hm : E3.mQuot (conjSubgroup (fsuV T I) g)
       (conjSubgroup (fsuV T I) g ⊓ Subgroup.centralizer (VZ T H : Set G)) = n := by

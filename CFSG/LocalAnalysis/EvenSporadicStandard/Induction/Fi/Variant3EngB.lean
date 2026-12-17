@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3EngA
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Final
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Facts
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
 
 public section
 
@@ -55,7 +56,7 @@ theorem type_max_v3 (pf : FiPinned) (_rf : FiV3RowFacts) (lx : OddLieCompNotSpor
       hL₁L (List.mem_singleton_self _) hsp pf.excl24 (fiEvenOut_fi24 pf []) pf.notExc24
   have hstd : StdBare L₁ :=
     stdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax (pf.rank24 ↥L₁ hq hsp)
-  have hsol : SolStd L₁ := solStd_of_inL_of_stdBare hL₁L hstd
+  have hsol : SolStd L₁ := InL.solStd hL₁L hstd
   exact ⟨hmax, cyclic_sylow_of_lit lit.toSol78LitCore lx hN hidx hkp hsol (by decide)
     ⟨hq, hodd, hsp⟩⟩
 
@@ -78,7 +79,7 @@ theorem not_max_v3 (pf : FiPinned) (lit : Sol78Lit)
       (lit.thm22 ↥G₁
         (ih.uHered.of_section (CFSG.SignalizerFunctorTheorem.IsSectionOf.of_subgroup G₁)))
       hkp' hFS' hidx' hmax (pf.rank23 _ hq' hcq')
-  have hsol : SolStd (K₁.subgroupOf G₁) := solStd_of_inL_of_stdBare hmax.1 hstd
+  have hsol : SolStd (K₁.subgroupOf G₁) := InL.solStd hmax.1 hstd
   have hodd : Odd (Nat.card ↥(center ↥(K₁.subgroupOf G₁))) := by
     rw [pf.mult23 _ hq' hcq', Subgroup.card_bot]
     exact odd_one
@@ -101,19 +102,6 @@ theorem hyp31Core_of_rowFacts (pf : FiPinned) (rf : FiV3RowFacts) (lx : OddLieCo
   desc := fun _ _ hK₁L hK₁ hL₁L h =>
     desc_v3 pf (Junction.sol78JunctionAt_of_cor23SSec (lit.cor23.sec ih.uHered)) ih hN hidx hkp
       hK₁L hK₁ hL₁L h
-
-theorem not_isSolvable_of_quasisimple {Q : Type} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hs
-  have : Group.IsPerfect Q := hQ.1
-  have hsub : Subsingleton Q := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isSolvable Q hs
-  obtain ⟨a, b, hab⟩ := hQ.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [Subsingleton.elim a' b'])
 
 theorem hyp31FourAL_of_rowFacts (pf : FiPinned) (rf : FiV3RowFacts)
     (hcore : Hyp31Core H N IsKFi23 (IsLS [.Fi24Prime])) :
@@ -150,7 +138,7 @@ theorem hyp31FourAL_of_rowFacts (pf : FiPinned) (rf : FiV3RowFacts)
           ↥(K₁ ⊓ centralizer ({u} : Set H)) := Subgroup.subgroupOfEquivOfLe inf_le_left
       have h2 : Group.IsSolvable ↥(K₁ ⊓ centralizer ({u} : Set H)) :=
         Group.isSolvable_of_isSolvable_injective (f := e'.symm.toMonoidHom) e'.symm.injective
-      exact not_isSolvable_of_quasisimple hq₀ h2
+      exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hq₀ h2
     ·
       obtain ⟨e⟩ := hiso
       obtain ⟨f⟩ := hcq

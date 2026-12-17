@@ -17,27 +17,11 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional
 
-private theorem l04fHE1_isElemAbelian_top_f4 :
-    IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin Tag.F4.rank → ZMod 3))) := by
-  refine ⟨inferInstance, fun x _ => ?_⟩
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
-private theorem l04fHE1_card_range_of_injective {G : Type*} [Group G]
-    {ι : Multiplicative (Fin Tag.F4.rank → ZMod 3) →* G}
-    (hinj : Function.Injective ι) : Nat.card ι.range = 3 ^ 4 := by
-  rw [← Subgroup.map_top ι, Subgroup.card_map_of_injective (f := ι) hinj,
-    Subgroup.card_top, Nat.card_eq_fintype_card]
-  change Fintype.card (Fin 4 → ZMod 3) = 3 ^ 4
-  rw [Fintype.card_fun, Fintype.card_fin, ZMod.card]
-
 private theorem l04fHE1_isElemAbelian_frame {K : Type} [Field K] [Finite K]
     (D : ExcFrames.E6QPlusThree.E6QPlusThreeFrame K) :
     IsElemAbelian 3 D.frame.range := by
   have h := CFSG.SectionRank.isElemAbelian_map (f := D.frame)
-    (E := ⊤) l04fHE1_isElemAbelian_top_f4
+    (E := ⊤) ExcFrames.isElemAbelian_top_f4
   rwa [MonoidHom.range_eq_map]
 
 private theorem l04fHE1_ref_automizer
@@ -132,7 +116,7 @@ private theorem l04fHE1_ref_automizer
       exact ggConjAut_mem_ggAutomizer (Subgroup.mem_top _) hnorm
   have hcard_range : Nat.card Tor.range = 1152 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hTor_inj).toEquiv,
-      CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+      Monster.B.Geometry.card_f4WeylGroup]
   change Nat.card (ggAutomizer ⊤ A₀) = 1152
   rw [hAut, Subgroup.card_map_of_injective (MulAut.congr e).injective, hcard_range]
 
@@ -155,7 +139,7 @@ theorem ggPumpTwExc_autOrderAt_E6
     ExcFrames.E6QPlusThree.exists_e6QPlusThreeFrame_weyl_surjective (K := K) h3
   have hA₀ : IsElemAbelian 3 D.frame.range := l04fHE1_isElemAbelian_frame D
   have hA₀card : Nat.card D.frame.range = 3 ^ 4 :=
-    l04fHE1_card_range_of_injective D.frame_injective
+    ExcFrames.card_range_of_injective D.frame_injective
   have hEcard : Nat.card E = 3 ^ 4 :=
     le_antisymm
       (CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcE6Two.card_le_of_isElemAbelian_E6_three h3 hE) hr

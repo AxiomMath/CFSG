@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Off
 public import CFSG.Quasithin.EmptyFaithful.SzF53MZa
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -86,7 +89,7 @@ theorem exists_Y_smul_eq (hA : F53Amalgam H M S) (hc : IsCritData α β α')
     exact sup_le (le_sup_of_le_left le_sup_left)
       (sup_le (le_sup_right) (le_sup_of_le_left le_sup_right))
   obtain ⟨g, hg, hgν⟩ := stab_transitive_on_nbrs hc'n hνn
-  obtain ⟨y, hy, q, hq, hyq⟩ := exists_mul_of_mem_sup_of_le_normalizer hYN (g : G) (hstab' hg)
+  obtain ⟨y, hy, q, hq, hyq⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hYN (g : G) (hstab' hg)
   have hqc' : q ∈ stab c' := Qv_le_stab_of_mem_nbrs hA hc'n hq
   refine ⟨⟨y, stab_le α' (hYst hy)⟩, hy, ?_⟩
   have hg' : g = ⟨y, stab_le α' (hYst hy)⟩ * ⟨q, stab_le c' hqc'⟩ := Subtype.ext hyq
@@ -185,7 +188,7 @@ theorem stepF_points (hA : F53Amalgam H M S) (h27 : Hss27At H M) (h28 : Hss28At 
     (Subgroup.mem_centralizer_iff.mp (hYc hy) r hr).symm
   have hyN : (y : G) ∈ Subgroup.normalizer ((⁅Zv β, Zv c'⁆ : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _ (hYc hy)
-  have hfix : conjSub (y : G) ⁅Zv β, Zv c'⁆ = ⁅Zv β, Zv c'⁆ := conjSub_eq_of_mem_normalizer hyN
+  have hfix : conjSub (y : G) ⁅Zv β, Zv c'⁆ = ⁅Zv β, Zv c'⁆ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hyN
   refine ⟨u, c, c', y, ?_⟩
   have hstarcomm : ⁅Zv (y • β), Zv u⁆ = ⁅Zv β, Zv c'⁆ := by
     rw [← hyc', Zv_smul, Zv_smul, conjSub_commutator, hfix]
@@ -282,11 +285,6 @@ theorem exists_ne_one (M5 : Model 5) (hM5 : M5 = nat ∨ M5 = orth) : ∃ w : M5
   · exact tabF_nontriv.2
   · exact tabF_nontriv.1
 
-theorem card_S5That : Nat.card S5That = 4 := by
-  have h : S5ThatF.card = 4 := by decide +kernel
-  rw [← h, ← Nat.card_eq_finsetCard]
-  exact Nat.card_congr (Equiv.subtypeEquivRight mem_S5That_iff)
-
 theorem offender_core (M5 : Model 5) (hM5 : M5 = nat ∨ M5 = orth) {B : Subgroup (Perm (Fin 5))}
     (hne : B ≠ ⊥) (hexp : ∀ x ∈ B, x * x = 1) (hoff : (fixW M5 B).index ≤ Nat.card B) :
     (fixW M5 B).index = Nat.card B ∧
@@ -329,7 +327,7 @@ theorem offender_cases_syl (M5 : Model 5) (hM5 : M5 = nat ∨ M5 = orth)
       intro y hyB
       rw [mem_S5That_iff]
       exact hy y ((mem_S5Syl_iff y).mp (hBS hyB)) (hexp y hyB) (hexp _ (B.mul_mem hxB hyB))
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_S5That, h4])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [CFSG.Quasithin.F53Mod.card_S5That_eq_four, h4])
 
 open Equiv in
 theorem witness_of_cases (M5 : Model 5) {B : Subgroup (Perm (Fin 5))}
@@ -445,7 +443,7 @@ theorem offender_cases (hA : F53Amalgam H M S) (h27 : Hss27At H M) (h113a : Hss1
     exact ⟨x.2, hδμ hx⟩
   have hbot : V.Zbar δ ≠ ⊥ := by
     intro h
-    obtain ⟨z, hz, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp hδQ
+    obtain ⟨z, hz, hzQ⟩ := not_le_iff_exists_mem_notMem.mp hδQ
     have hmem : V.Ψ ⟨z, hδu hz⟩ ∈ V.Zbar δ := ⟨⟨z, hδu hz⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
     exact hzQ ((V.ker _).mp hmem)

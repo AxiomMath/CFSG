@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ZpowersInvolution
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Signs
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -38,7 +40,7 @@ private theorem neg_one_ne_one_units (hK : PiField π p f K) (hp : 5 ≤ p) :
 private theorem eq_one_or_neg_one_of_mem_zpowers_neg_one {a : Kˣ}
     (ha : a ∈ Subgroup.zpowers (-1 : Kˣ)) : a = 1 ∨ a = -1 := by
   have h2 : a ^ 2 = 1 :=
-    CFSG.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) ha
+    Monster.B.TwoA.Fischer.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) ha
   have h' : (a : K) = 1 ∨ (a : K) = -1 :=
     sq_eq_one_iff.mp (by simpa using congrArg Units.val h2)
   rcases h' with h | h
@@ -77,9 +79,9 @@ theorem diagFour_le_slPi (hK : PiField π p f K) (hp : 5 ≤ p) :
   obtain ⟨a, ha, b, hb, rfl⟩ := ht
   exact torusHom_mem_slPi hK
     (mem_rootsOfUnity_qSubPi_of_sq_eq_one hK hp
-      (CFSG.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) ha))
+      (Monster.B.TwoA.Fischer.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) ha))
     (mem_rootsOfUnity_qSubPi_of_sq_eq_one hK hp
-      (CFSG.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) hb))
+      (Monster.B.TwoA.Fischer.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) hb))
 
 theorem diagFour_sq {t : GL (Fin 3) K} (ht : t ∈ diagFour K) : t ^ 2 = 1 := by
   rw [mem_diagFour] at ht
@@ -87,9 +89,9 @@ theorem diagFour_sq {t : GL (Fin 3) K} (ht : t ∈ diagFour K) : t ^ 2 = 1 := by
   rw [← map_pow]
   change torusHom (a ^ 2, b ^ 2) = 1
   rw [show a ^ 2 = 1 from
-      CFSG.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) ha,
+      Monster.B.TwoA.Fischer.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) ha,
     show b ^ 2 = 1 from
-      CFSG.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) hb]
+      Monster.B.TwoA.Fischer.sq_eq_one_of_mem_zpowers (by simp : (-1 : Kˣ) ^ 2 = 1) hb]
   exact map_one torusHom
 
 theorem card_diagFour (hK : PiField π p f K) (hp : 5 ≤ p) :
@@ -128,7 +130,7 @@ theorem diagFour_inf_zPi (hK : PiField π p f K) (hp : 5 ≤ p) (hq : ModThree �
   · rw [← hξt, show ξ = 1 from Units.ext h, map_one]
   · exfalso
     have hdet' := hdet
-    rw [← hξt, show ξ = -1 from Units.ext h, det_scalar_three] at hdet'
+    rw [← hξt, show ξ = -1 from Units.ext h, det_scalar_val] at hdet'
     norm_num at hdet'
     exact (CharP.neg_one_ne_one (R := K) p) hdet'
 
@@ -217,7 +219,7 @@ theorem const_of_invariant_threeCycle {d : Fin 3 → K} {σ : Equiv.Perm (Fin 3)
     · exact h
   have hcyc : τ.IsCycle := Equiv.Perm.isCycle_of_prime_order'
     (by rw [hord]; exact Nat.prime_three) (by rw [hord]; norm_num)
-  have hsupp : τ.support = Finset.univ := by
+  have hsupp : τ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [Fintype.card_fin]
     rw [← hcyc.orderOf, hord]
@@ -230,9 +232,9 @@ theorem const_of_invariant_threeCycle {d : Fin 3 → K} {σ : Equiv.Perm (Fin 3)
       exact (hinv ((τ ^ k) (0 : Fin 3))).symm.trans ih
   intro j
   have hsupp0 : τ (0 : Fin 3) ≠ (0 : Fin 3) :=
-    Equiv.Perm.mem_support.mp (by rw [hsupp]; exact Finset.mem_univ (0 : Fin 3))
+    Equiv.Perm.mem_supportFinset_iff.mp (by rw [hsupp]; exact Finset.mem_univ (0 : Fin 3))
   have hsuppj : τ j ≠ j :=
-    Equiv.Perm.mem_support.mp (by rw [hsupp]; exact Finset.mem_univ j)
+    Equiv.Perm.mem_supportFinset_iff.mp (by rw [hsupp]; exact Finset.mem_univ j)
   obtain ⟨k, hk⟩ := hcyc.exists_pow_eq hsupp0 hsuppj
   rw [← hk]
   exact hiter k

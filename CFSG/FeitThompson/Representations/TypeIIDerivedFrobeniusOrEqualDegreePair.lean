@@ -19,6 +19,8 @@ import Mathlib.RingTheory.HopfAlgebra.Basic
 import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson
 
@@ -131,17 +133,6 @@ theorem forall_charConj_eq_of_charConj_eq [Finite G] {K E : Subgroup G}
     · exact Subgroup.eq_top_of_card_eq _ hcard
   exact (mem_charConjStabilizer hEN).1 (htop ▸ Subgroup.mem_top v)
 
-theorem isCyclic_of_le_of_isCyclic {X : Type*} [Group X] {A B : Subgroup X} (hAB : A ≤ B)
-    (hB : IsCyclic B) : IsCyclic A := by
-  have : IsCyclic (A.subgroupOf B) := inferInstance
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hAB)
-    (Subgroup.subgroupOfEquivOfLe hAB).surjective
-
-theorem isCyclic_subgroupOf {X : Type*} [Group X] {A B : Subgroup X} (h : A ≤ B)
-    (hA : IsCyclic A) : IsCyclic (A.subgroupOf B) :=
-  isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe h).symm
-    (Subgroup.subgroupOfEquivOfLe h).symm.surjective
-
 theorem IsFrobeniusType.inf_centralizer_eq_bot_of_isCyclic {X : Type*} [Group X] [Finite X]
     {E : Subgroup X} (h : IsFrobeniusType X E) (hcyc : IsCyclic E) {e : X} (he : e ∈ E)
     (he1 : e ≠ 1) : hallCore X ⊓ centralizer {e} = ⊥ := by
@@ -198,7 +189,7 @@ theorem IsTypeII.inf_centralizer_hallCore_eq_bot_of_isCyclic (h : IsTypeII M)
   have hUK : U ≤ (⁅M, M⁆ : Subgroup G) := hc.le_commutator_E
   have hmem : (⟨u, hUK hu⟩ : ↥(⁅M, M⁆ : Subgroup G)) ∈ U.subgroupOf _ := by
     simpa [Subgroup.mem_subgroupOf] using hu
-  have hbot := hfrob.inf_centralizer_eq_bot_of_isCyclic (isCyclic_subgroupOf hUK hUcyc) hmem
+  have hbot := hfrob.inf_centralizer_eq_bot_of_isCyclic (Proofs.isCyclic_subgroupOf_of_isCyclic hUK hUcyc) hmem
     (fun hcon => hu1 (by simpa [Subtype.ext_iff] using hcon))
   rw [← hhall]
   exact inf_centralizer_map_subtype_eq_bot (hUK hu) hbot
@@ -246,7 +237,7 @@ theorem natCard_fixed_irrAut_conjOnNormalized_eq (hc : IsWitnessedPConfiguration
       = Nat.card W₂ := by
   have hW₂K : W₂ ≤ (⁅M, M⁆ : Subgroup G) := hc.le_hallCore_W₂.trans hc.hallCore_le_commutator
   have hcyc : IsCyclic ↥(W₂.subgroupOf (⁅M, M⁆ : Subgroup G)) :=
-    isCyclic_subgroupOf hW₂K hc.isCyclic_W₂
+    Proofs.isCyclic_subgroupOf_of_isCyclic hW₂K hc.isCyclic_W₂
   rw [natCard_fixed_Irr_eq_natCard_conjClasses_autFixed hprime (IsWitnessedPConfiguration.not_natCard_W₁_dvd_natCard_commutator hc)
       (conjOnNormalized_pow_natCard_eq_one hc w),
     autFixedSubgroup_conjOnNormalized_eq hc hw1,
@@ -394,11 +385,6 @@ theorem exists_comp_aut_mul_inv_eq {Q : Type*} [Group Q] [IsMulCommutative Q] [F
     have h2 := eq_one_of_comp_aut_eq_of_fixedPointFree hu hμ
     rwa [mul_inv_eq_one] at h2
   exact Finite.injective_iff_surjective.1 hinj lam
-
-theorem isMulCommutative_subgroupOf_of_le {X : Type*} [Group X] {A B : Subgroup X} (hAB : A ≤ B)
-    (hA : IsMulCommutative A) : IsMulCommutative ↥(A.subgroupOf B) :=
-  ⟨⟨fun a b => (Subgroup.subgroupOfEquivOfLe hAB).injective (by
-    rw [map_mul, map_mul, hA.is_comm.comm])⟩⟩
 
 theorem IsWitnessedPConfiguration.isMulCommutative_quotient_hallCore
     (hc : IsWitnessedPConfiguration M U W₁ W₂) (hUab : IsMulCommutative U) :
@@ -657,7 +643,7 @@ theorem natCard_fixed_irrAut_conjOnNormalized_hallCore_eq
         hc.le_normalizer_hallCore_W₁ w) χ = χ} = Nat.card W₂ := by
   have hW₂H : W₂ ≤ (hallCore M).map M.subtype := hc.le_hallCore_W₂
   have hcyc : IsCyclic ↥(W₂.subgroupOf ((hallCore M).map M.subtype)) :=
-    isCyclic_subgroupOf hW₂H hc.isCyclic_W₂
+    Proofs.isCyclic_subgroupOf_of_isCyclic hW₂H hc.isCyclic_W₂
   have hnd : ¬ (Nat.card W₁) ∣ Nat.card ((hallCore M).map M.subtype) := fun h =>
     hc.not_natCard_W₁_dvd_natCard_commutator
       (h.trans (Subgroup.card_dvd_of_le hc.hallCore_le_commutator))

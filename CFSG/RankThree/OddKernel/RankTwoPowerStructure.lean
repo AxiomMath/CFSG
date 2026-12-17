@@ -4,6 +4,9 @@ public import CFSG.RankThree.OddKernel.HuppertCyclicNormal
 public import CFSG.RankThree.Coprime.PrimeCubeTorsionExtension
 public import CFSG.RankThree.Coprime.SmallPrimeTorsionQuotient
 public import CFSG.RankThree.SubgroupLists.ExtraspecialCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -43,7 +46,7 @@ theorem card_le_of_isCyclic_quotient (hp : p.Prime) {G : Type*} [Group G] [Finit
     (QuotientGroup.mk' K) A
   rw [QuotientGroup.ker_mk'] at hcard
   have h1 : Nat.card (A.map (QuotientGroup.mk' K)) ≤ p := by
-    refine CFSG.RankThree.SubgroupLists.card_le_of_pow_eq_one_of_isCyclic fun c => ?_
+    refine Quasithin.A1c.card_le_of_isCyclic_exponent fun c => ?_
     obtain ⟨a, ha, hac⟩ := mem_map.1 c.2
     apply Subtype.ext
     rw [SubgroupClass.coe_pow, ← hac, ← map_pow, hA.2 a ha, map_one]
@@ -86,24 +89,6 @@ theorem card_le_of_le_map_of_nonabelian (hp : p.Prime) {P G : Type*} [Group P] [
         exact commutatorElement_eq_one_iff_mul_comm.2 hc
     rw [hbot, mem_bot] at hker
     exact commutatorElement_eq_one_iff_mul_comm.1 hker
-
-theorem mem_map_center_iff {P : Type*} [Group P] (E : Subgroup P) (z : P) :
-    z ∈ (center E).map E.subtype ↔ z ∈ E ∧ ∀ e ∈ E, e * z = z * e := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun e he => congrArg Subtype.val (mem_center_iff.1 hw ⟨e, he⟩)⟩
-  · rintro ⟨hz, h⟩
-    exact ⟨⟨z, hz⟩, mem_center_iff.2 fun g => Subtype.ext (h g g.2), rfl⟩
-
-theorem map_center_normal {P : Type*} [Group P] (E : Subgroup P) [hE : E.Normal] :
-    ((center E).map E.subtype).Normal := by
-  refine ⟨fun z hz g => ?_⟩
-  rw [mem_map_center_iff] at hz ⊢
-  refine ⟨hE.conj_mem z hz.1 g, fun e he => ?_⟩
-  have h := hz.2 (g⁻¹ * e * g) (by simpa using hE.conj_mem e he g⁻¹)
-  calc e * (g * z * g⁻¹) = g * ((g⁻¹ * e * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * e * g)) * g⁻¹ := by rw [h]
-    _ = g * z * g⁻¹ * e := by group
 
 theorem map_center_le_center_of_card_eq (hp : p.Prime) {P : Type*} [Group P] [Finite P]
     (hP : IsPGroup p P) (E : Subgroup P) [E.Normal] (hZ : Nat.card (center E) = p) :
@@ -341,7 +326,7 @@ theorem rank_two_large_prime_cube_torsion_structure {p : ℕ} (hp : p.Prime) (hp
     refine ⟨lam, hlam, ?_⟩
     have hle : lam.range ≤ (center E).map E.subtype := by
       rintro _ ⟨x, rfl⟩
-      rw [mem_map_center_iff]
+      rw [mem_map_subtype_center]
       have hcen : lam x ∈ center P := by
         have hθx : θ (x ^ p ^ (k - 2)) = lam x := by
           rw [hlamx, congrFun hθ, ← pow_mul, ← pow_succ]

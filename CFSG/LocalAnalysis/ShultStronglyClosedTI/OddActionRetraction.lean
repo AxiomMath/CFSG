@@ -76,3 +76,20 @@ theorem exists_oddInvariant_retraction {T A C : Type*} [Group T] [Finite T]
     α i hfixed r hr
 
 end CFSG.ShultStronglyClosedTI
+
+end
+
+namespace CFSG.Quasithin.H13.A7
+
+public theorem _root_.CFSG.Quasithin.MS93.OffV.zmod_two_units : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by
+  decide
+
+end CFSG.Quasithin.H13.A7
+
+namespace CFSG
+
+public theorem sum_zmod_three {M : Type*} [AddCommMonoid M] (f : ZMod 3 → M) :
+    ∑ t : ZMod 3, f t = f 0 + f 1 + f 2 :=
+  Fin.sum_univ_three f
+
+end CFSG

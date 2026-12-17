@@ -10,7 +10,7 @@ open CFSG.Open
 
 theorem dihedral_card_le_four {m : ℕ} (hm : 1 ≤ m) (W : Subgroup (DihedralGroup (2 ^ m)))
     (hW : ∀ w ∈ W, w ^ 2 = 1) : Nat.card W ≤ 4 := by
-  rcases CFSG.GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm W with
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm W with
     hcyc | ⟨k, hk, ⟨eW⟩⟩
   · obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := W)
     have hcard : Nat.card W = orderOf g :=

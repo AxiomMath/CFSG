@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutNative
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 public import Certificates.Data.Kernel.Misc.ArrEnum
+import CFSG.Init.Core
 
 public section
 
@@ -107,10 +108,6 @@ theorem certA_sound {n w ngen N R : ℕ} {G PT : ℕ → ℕ} {gs : Array (Array
     simp only [decide_eq_true_eq] at hab
     omega
 
-private theorem unpack_get' {n w P i : ℕ} (hi : i < n) :
-    (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem validA_unpack {n w p r : ℕ}
     (h : CFSG.KS.Prim.invEqK n w (mask w) (n * w) p r = true) :
     validA n (unpack n w p) = true := by
@@ -132,19 +129,10 @@ theorem inv_unpack {p : ℕ} (hp : permB n w p = true) :
     invCand n (unpack n w p) = unpack n w (pinvS n w (mask w) p) :=
   (CFSG.KS.Prim.invEqK_sound hp).1
 
-theorem eqA_unpack {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
-    eqA n (unpack n w p) (unpack n w q) = Nat.beq p q :=
-  eqA_unpack' hw hp hq
-
 theorem pow_unpack {p : ℕ} (hp : permB n w p = true) (e : ℕ) :
     CFSG.Monster.B.Mathieu.powArr n (unpack n w p) e =
       unpack n w (ppow n w (mask w) (pidn n w) p e) :=
   pow_unpack' hw hp e
-
-theorem conj_unpack {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
-    conjA n (unpack n w p) (unpack n w q) =
-      unpack n w (pcomp n w (mask w) p (pcomp n w (mask w) q (pinvS n w (mask w) p))) :=
-  conj_unpack' hw hp hq
 
 theorem conjInv_unpack {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
     conjInvA n (unpack n w p) (unpack n w q) =
@@ -164,12 +152,6 @@ theorem commutator_unpack {p q : ℕ} (hp : permB n w p = true) (hq : permB n w 
     CFSG.KC.BfsPin.compA_PP hP hQ, CFSG.KC.BfsPin.compA_PP hP.inv hQ.inv,
     CFSG.KC.BfsPin.compA_PP (hP.mul hQ) (hP.inv.mul hQ.inv)]
 
-theorem any_eqA_unpack {N : ℕ} {PT : ℕ → ℕ} {c : CFSG.Monster.B.Fischer.ArrCert}
-    (hN : c.pts.size = N) (hP : ∀ i < N, c.pts[i]! = unpack n w (PT i))
-    (hPp : ∀ i < N, permB n w (PT i) = true) {p : ℕ} (hp : permB n w p = true) :
-    c.pts.toList.any (eqA n (unpack n w p)) = memK N PT p :=
-  any_eqA_unpack' hw hN hP hPp hp
-
 theorem fixedCount_unpack (P : ℕ) :
     CFSG.ComponentClassification.J2Cover.fixedCount n (unpack n w P) = fixK n w P := by
   have _ := hw
@@ -183,10 +165,10 @@ theorem fixedCount_unpack (P : ℕ) :
   | succ m ih =>
     intro hm
     rw [List.range_succ, List.countP_append, ih (by omega), List.countP_singleton,
-      unpack_get' (by omega)]
+      SporSch.unpack_getT (by omega)]
     change _ = Nat.add _ _
     cases e : Nat.beq (pg w (mask w) P m) m
-    · have hne := PackFld.false_of_beq e
+    · have hne := nbeq_ne e
       simp [hne]
     · have : (pg w (mask w) P m == m) = true := by simpa [Nat.beq_eq] using e
       simp [this]
@@ -201,7 +183,7 @@ theorem all_contains_unpack {n w P : ℕ} {S T : Array ℕ} (hS : ∀ q ∈ S.to
   induction l with
   | nil => rfl
   | cons q l ih =>
-    rw [List.all_cons, List.all_cons, unpack_get' (hS q List.mem_cons_self),
+    rw [List.all_cons, List.all_cons, SporSch.unpack_getT (hS q List.mem_cons_self),
       ih (fun x hx => hS x (List.mem_cons_of_mem _ hx))]
 
 end CFSG.KC.Misc.ArrEnum

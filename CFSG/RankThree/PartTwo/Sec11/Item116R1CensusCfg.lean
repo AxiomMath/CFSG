@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CensusPure
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -378,7 +380,7 @@ theorem cdRbar_aux (x : G) {R A : Subgroup G} (hsyl : CFSG.ABGLocalTools.IsSylow
     rw [mul_comm]
     exact Subgroup.card_mul_index (H := aschbacherSolvableCore 3 (CAt x))
   have hfac : (Nat.card (CAt x)).factorization 3 = (Nat.card (QAt x)).factorization 3 := by
-    rw [← hXC, Nat.factorization_mul hX0 hθ0, Finsupp.add_apply,
+    rw [← hXC, Nat.factorization_mul hX0 hθ0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero]
   have hKcard : Nat.card (R.subgroupOf (Subgroup.centralizer ({x} : Set G))) =
       3 ^ (Nat.card (QAt x)).factorization 3 := by
@@ -652,7 +654,7 @@ theorem cd_lift_comm (x : G) (u : CAt x) (hu : u ^ 3 = 1) (z : QAt x)
   have hmem : z ∈ (Subgroup.centralizer ((Subgroup.zpowers u : Subgroup (CAt x)) : Set (CAt x))).map
       (QuotientGroup.mk' (aschbacherSolvableCore 3 (CAt x))) := by
     rw [CFSG.Semidihedral.Local.map_centralizer_eq_of_coprime 3 (aschbacherSolvableCore 3 (CAt x)) hN
-      (Subgroup.zpowers u) hZ3, MonoidHom.map_zpowers, aq_centralizer_zpowers_eq,
+      (Subgroup.zpowers u) hZ3, MonoidHom.map_zpowers, centralizer_zpowers_om,
       Subgroup.mem_centralizer_singleton_iff]
     exact hz
   obtain ⟨y, hy, hyz⟩ := Subgroup.mem_map.mp hmem
@@ -754,20 +756,6 @@ theorem cdQ6_comm_iff {H : Type*} [Group H] {x g : H} (hx : x ^ 3 = 1) {k : ℕ}
   · intro h
     exact hT.mpr (Commute.pow_right (h : Commute (g * y * g⁻¹) x) k)
 
-theorem cdQ6_mem_zpowers {H : Type*} [Group H] {d x : H} (hd3 : d ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers d) : ∃ p : ℕ, p < 3 ∧ x = d ^ p := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hd3' : d ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat]
-    exact hd3
-  have hmod : d ^ k = d ^ (k % 3) := by
-    have hk : k = k % 3 + 3 * (k / 3) := by omega
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, hd3', one_zpow, mul_one]
-  have hnn : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  refine ⟨(k % 3).toNat, by omega, ?_⟩
-  rw [hmod, ← zpow_natCast, Int.toNat_of_nonneg hnn]
-
 section Certified
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
@@ -794,8 +782,8 @@ theorem cd_swap_data (h : ResidueConfig G A c L a R Y d) (hT : A ∉ partTwoT G)
   obtain ⟨m, -, hmc, hmd, hma⟩ :=
     TheoremO.exists_inverting_fixing (h.toSec11Std hT) h.inf_eq_zpowers h.normalizer_le
       h.isIrreducibleOn h.not_mem_zpowers
-  obtain ⟨p, hp3, hpc⟩ := cdQ6_mem_zpowers hd3 hnc
-  obtain ⟨q, hq3, hqd⟩ := cdQ6_mem_zpowers hc3 hnd
+  obtain ⟨p, hp3, hpc⟩ := exists_pow_lt_three_of_mem_zpowers hd3 hnc
+  obtain ⟨q, hq3, hqd⟩ := exists_pow_lt_three_of_mem_zpowers hc3 hnd
   have hp0 : p ≠ 0 := by
     rintro rfl
     apply hc1

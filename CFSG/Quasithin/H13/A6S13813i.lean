@@ -115,14 +115,6 @@ theorem fix_or_inv_of_card_prime {P : Subgroup M} {p : ℕ} [hp : Fact p.Prime] 
 theorem mem_invSub {P : Subgroup M} {hP : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x} {a x : M} :
     x ∈ invSub P hP a ↔ x ∈ P ∧ a * x * a⁻¹ = x⁻¹ := Iff.rfl
 
-theorem eq_one_of_sq_of_pow_odd {x : M} {p : ℕ} (hp : Odd p) (hxp : x ^ p = 1)
-    (hx2 : x * x = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hp
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact hx2
-  have : x ^ p = x := by
-    rw [hk, pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← this, hxp]
-
 theorem card_fix_mul_card_inv [Finite M] {P : Subgroup M} (hP : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
     {p : ℕ} (hp : Odd p) (hexp : ∀ x ∈ P, x ^ p = 1) {a : M} (ha : a * a = 1)
     (haP : ∀ x ∈ P, a * x * a⁻¹ ∈ P) :
@@ -138,7 +130,7 @@ theorem card_fix_mul_card_inv [Finite M] {P : Subgroup M} (hP : ∀ x ∈ P, ∀
     have h1 := (mem_fixSub.1 (Subgroup.mem_subgroupOf.1 hxC)).2
     have h2 := (mem_invSub.1 (Subgroup.mem_subgroupOf.1 hxI)).2
     rw [h1] at h2
-    refine Subtype.ext (eq_one_of_sq_of_pow_odd hp (hexp _ x.2) ?_)
+    refine Subtype.ext (pow_eq_one_of_odd_of_mul_self hp (hexp _ x.2) ?_)
     nth_rewrite 2 [h2]
     exact mul_inv_cancel _
   have hmul : ((C.subgroupOf P : Set ↥P) * (I.subgroupOf P : Set ↥P)) = Set.univ := by
@@ -267,7 +259,7 @@ theorem eq_of_mem_coset {e : M} (he : e * e = 1) (heZ : ∀ z ∈ Z, e * z * e�
     simp only [mul_inv_cancel] at this
     rw [this]
     group
-  have hz1 : z = 1 := eq_one_of_sq_of_pow_odd hp (hexp z (hZP hxz)) hz2
+  have hz1 : z = 1 := pow_eq_one_of_odd_of_mul_self hp (hexp z (hZP hxz)) hz2
   rw [hzx, hz1, one_mul]
 
 include hZcent hcomm in
@@ -302,7 +294,7 @@ theorem mem_of_fix
   have hc1 : c = 1 := by
     have h1 := heZ c hcZ
     rw [hec] at h1
-    refine eq_one_of_sq_of_pow_odd hp (hexp c (hZP hcZ)) ?_
+    refine pow_eq_one_of_odd_of_mul_self hp (hexp c (hZP hcZ)) ?_
     nth_rewrite 2 [← h1]
     exact mul_inv_cancel c
   have hxy : x * y' = y' * x := by
@@ -316,7 +308,7 @@ theorem mem_of_fix
       hfix, heZ z hz]
   rw [hey'] at h3
   have hy1 : y' = 1 := by
-    refine eq_one_of_sq_of_pow_odd hp (hexp y' hy'P) ?_
+    refine pow_eq_one_of_odd_of_mul_self hp (hexp y' hy'P) ?_
     nth_rewrite 2 [← h3]
     exact mul_inv_cancel y'
   apply hyne
@@ -584,7 +576,7 @@ theorem prime_cases (hV : ∀ v : V, v ^ 2 = 1) {X U P : Subgroup (MulAut V)} (h
       calc u * y = u * y * u⁻¹ * u := by group
         _ = y * u := by rw [h1]
     rw [hu1, one_mul] at hg2 ⊢
-    refine eq_one_of_sq_of_pow_odd hodd (hPexp x hx) ?_
+    refine pow_eq_one_of_odd_of_mul_self hodd (hPexp x hx) ?_
     rw [← pow_two]
     exact hg2
   have hAP : ⁅pCoreOf p X₀, A⁆ ≠ ⊥ := by
@@ -650,7 +642,7 @@ theorem prime_cases (hV : ∀ v : V, v ^ 2 = 1) {X U P : Subgroup (MulAut V)} (h
     intro h1
     apply ha1'
     rw [hax, h1, one_mul]
-    refine eq_one_of_sq_of_pow_odd ⟨k, hk⟩ (hPexp x hx) ?_
+    refine pow_eq_one_of_odd_of_mul_self ⟨k, hk⟩ (hPexp x hx) ?_
     have hax' : (a : MulAut V) = x := by rw [hax, h1, one_mul]
     rw [← hax']
     exact ha2

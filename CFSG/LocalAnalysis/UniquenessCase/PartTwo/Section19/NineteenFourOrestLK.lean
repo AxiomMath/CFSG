@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourOu
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourRank
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralizerBarKernel
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -177,7 +178,7 @@ theorem exists_inCalO_of_proj_two_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     have : IsMulCommutative A := hAel.1
@@ -193,7 +194,7 @@ theorem exists_inCalO_of_proj_two_19 (D : Data G)
     · exact h.hyp.hL.1.1
     · exact h.hK.1
   have hFsub : (F.subgroupOf D.M).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hFM).mp hFsubOpen
+    (IsSubnormal.iff_subgroupOf hFM).mp hFsubOpen
   have hS2 : IsPGroup 2 S := D.sylowM.isPGroup.to_le inf_le_left
   have hSN : S ≤ N := inf_le_right
   have hAN : A ≤ N := hAF
@@ -494,7 +495,7 @@ theorem orest_LK_noswap_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, hmq⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     have : IsMulCommutative A := hAel.1
@@ -522,7 +523,7 @@ theorem orest_LK_noswap_19 (D : Data G)
       (sup_le hLM hKM).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅J, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+      exact F112W.commutator_le_self_of_le_normalizer hJN
     exact (Subgroup.commutator_mono le_rfl hAOM).trans hcalc
   have hAW : A ≤ E3.wClos V₀ 2 D.T :=
     E3.le_wClos_of_mQuot_le (V := V₀) hV gA hAT hAg
@@ -555,9 +556,9 @@ theorem orest_LK_noswap_19 (D : Data G)
   have hHKX : HK ≤ X := sup_le (fun x hx => Subgroup.mem_sup_left (Subgroup.mem_sup_right hx))
     (fun x hx => Subgroup.mem_sup_right (Subgroup.mem_inf.mp hx).1)
   have hLsub : (L.subgroupOf D.M).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hLc.1
+    (IsSubnormal.iff_subgroupOf hLM).mp hLc.1
   have hKsub : (K.subgroupOf D.M).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hKM).mp hKc.1
+    (IsSubnormal.iff_subgroupOf hKM).mp hKc.1
   have hQLT : QL ≤ D.T := pCoreOf_sup_inf_normalizer_le_sylow_19 hLM hLsub
   have hQKT : QK ≤ D.T := pCoreOf_sup_inf_normalizer_le_sylow_19 hKM hKsub
   have hmL : E3.mQuot A (A ⊓ QL) ≤ 2 := by

@@ -14,6 +14,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.InP11OfStrongly
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Opp
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevProd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHAut3
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,12 +31,12 @@ variable {G : Type} [Group G] [Finite G]
 theorem thin8_of_isAlt_five {L : Subgroup G}
     (h : IsAlt (Bar2 L) 5) : F08.Thin8 L := by
   obtain ⟨e⟩ := h
-  exact thin8_of_isL2 (CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e)
+  exact thin8_of_isL2 (OddStandard.Seitz77.lieModel_of_alt e)
 
 theorem isL2_PSL2_two_of_isAlt_five {X : Type} [Group X]
     (h : IsAlt X 5) : IsL2 X 2 := by
   obtain ⟨e⟩ := h
-  exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+  exact OddStandard.Seitz77.lieModel_of_alt e
 
 theorem not_isA5xA5_of_isAlt_five {X : Type} [Group X] (h : IsAlt X 5) :
     ¬ IsA5xA5 X := by
@@ -110,7 +113,7 @@ theorem five_dvd_card_of_isU3_two {X : Type} [Group X] [Finite X] (h : IsU3 X 2)
 theorem not_isAlt_five_of_isU3_two {X : Type} [Group X] [Finite X] (h : IsU3 X 2) :
     ¬ IsAlt X 5 := by
   intro hA
-  have h1 := CFSG.LocalAnalysis.UniquenessCase.PartTwo.Om8Excl.card_isAlt_five hA
+  have h1 := s15_Three_card_alt_five hA
   have h2 := card_of_isU3_two h
   omega
 
@@ -123,7 +126,7 @@ theorem p_eq_five_of_eq_self
   have hthin : F08.Thin8 L := thin8_of_isAlt_five hAlt
   obtain ⟨m, hHinf, hm, -, hL2m⟩ :=
     exists_p1642_isL2_of_self h42 h641 h642 h643 hp hL hL0 hthin
-  have hm2 : m = 2 := isL2_field_unique hL2m (isL2_PSL2_two_of_isAlt_five hAlt)
+  have hm2 : m = 2 := Inputs1719.Thm14_5.isL2_param_unique hL2m (isL2_PSL2_two_of_isAlt_five hAlt)
   have h54 : Hyp1754 D p := hyp1754_of_thin_mem_calL0Star D h42 hp hL hL0 hthin
   have hmod := (h643 p h54 m hm).2
   rw [hm2] at hmod
@@ -243,7 +246,7 @@ theorem isAlt_five_of_isL2_two {X : Type} [Group X]
 theorem center_eq_bot_of_isA5xA5 {X : Type} [Group X] (h : IsA5xA5 X) :
     Subgroup.center X = ⊥ := by
   obtain ⟨e⟩ := h
-  exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e
     (by rw [Subgroup.center_prod, alternatingGroup.center_eq_bot (by norm_num),
       Subgroup.bot_prod_bot])
 
@@ -313,7 +316,7 @@ theorem isA5A5Cyclic5_of_eq_self
     exact s13_Thirteen2_pElementSubgroup_le 5 _
   have hdisj : A ⊓ B = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left A hBcent).trans_eq
-      (CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center (center_eq_bot_of_isA5xA5 hA5)))
+      (inf_centralizer_eq_bot_of_center_eq_bot (center_eq_bot_of_isA5xA5 hA5)))
   have hjoin : A ⊔ B =
       CFSG.RankThree.PartOne.pElementSubgroup 5 (⊤ : Subgroup (Bar2 D.M)) := by
     have h1 : barImage D.M (Opp 5 D.M) =
@@ -321,7 +324,7 @@ theorem isA5A5Cyclic5_of_eq_self
       rw [s13_barImage_opp (p := 5) Nat.prime_five (le_refl D.M),
         CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_barImage_self]
     calc A ⊔ B = barImage D.M (Lp D 5 ⊔ Sp D 5) :=
-          (s13_barImage_sup (Lp_le_M D 5) (Sp_le D 5)).symm
+          (UC22.u4x_barImage_sup (Lp_le_M D 5) (Sp_le D 5)).symm
       _ = barImage D.M (Opp 5 D.M) := by rw [hOpp]
       _ = _ := h1
   have eprod : ↥A × ↥B ≃* ↥(A ⊔ B) :=
@@ -340,7 +343,7 @@ theorem pRank_five_alternating_five :
     CFSG.Open.pRank 5 (⊤ : Subgroup (alternatingGroup (Fin 5))) = 1 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hcardA5 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.Om8Excl.card_isAlt_five
+    s15_Three_card_alt_five
       (X := alternatingGroup (Fin 5)) ⟨MulEquiv.refl _⟩
   refine le_antisymm ?_ ?_
   · refine CFSG.SectionRank.pRank_le (by norm_num : 1 < 5) ?_
@@ -364,7 +367,7 @@ theorem pRank_five_alternating_five :
     have hx5 : x ^ 5 = 1 := by
       have h := pow_orderOf_eq_one x
       rwa [hx] at h
-    have hE := CFSG.Open.isElemAbelian_zpowers (p := 5) hx5
+    have hE := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 5) hx5
     have hcardE : Nat.card ↥(Subgroup.zpowers x) = 5 ^ 1 := by
       rw [Nat.card_zpowers, hx]; norm_num
     exact CFSG.SectionRank.le_pRank (by norm_num : 1 < 5) le_top hE hcardE
@@ -408,19 +411,10 @@ theorem pRank_five_eq_three {D : Data G}
       CFSG.SectionRank.pRank_eq_open_pRank_top]
   rw [h2, h3, hA5, hZ]
 
-theorem pRank_le_eM_of_odd_prime {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p M ≤ eM M := by
-  unfold eM
-  refine le_csSup ?_ ?_
-  · refine ⟨Nat.card M, ?_⟩
-    rintro n ⟨q, hq, hq2, rfl⟩
-    exact CFSG.RankThreeEvenClassification.Helpers.pRank_le_card q hq M
-  · exact ⟨p, hp, hp2, rfl⟩
-
 theorem eM_eq_three {D : Data G} (hDE : DataExt D) (hp5 : 5 ∈ D.sig)
     (hm5 : CFSG.Open.pRank 5 D.M = 3) : eM D.M = 3 := by
   have hge : 3 ≤ eM D.M := by
-    have := pRank_le_eM_of_odd_prime (M := D.M) Nat.prime_five (by norm_num)
+    have := Inputs1719.UC410.pRank_le_eM (M := D.M) Nat.prime_five (by norm_num)
     omega
   have hle : eM D.M ≤ 3 := by
     rcases lt_or_eq_of_le D.standing.rank with h4 | h3
@@ -436,7 +430,7 @@ theorem Hinf_oTwoEOf_le_Opp_five {D : Data G} {V₀ V : Subgroup G}
   have h1 : Hinf (oTwoEOf D.M) ≤ Hinf D.M :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_le_Hinf
       (P := Hinf (oTwoEOf D.M)) (K := D.M)
-      ((CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_le
+      ((UC22.uc22s209_hinf_le
         (oTwoEOf D.M)).trans (Subgroup.map_subtype_le _))
       (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_perfect _)
   rw [h641 5 h54] at h1
@@ -478,7 +472,7 @@ theorem p_eq_five_of_ne
   obtain ⟨n, x, -, -, -, hshape, hmore⟩ := p42_alt2_of_ne h42 hp hL.1 hne
   have hp5 : p = 5 := by
     rcases hshape with ⟨hL2n, hmod⟩ | ⟨hSzn, -⟩
-    · have hn : n = 2 := isL2_field_unique hL2n (isL2_PSL2_two_of_isAlt_five hAlt)
+    · have hn : n = 2 := Inputs1719.Thm14_5.isL2_param_unique hL2n (isL2_PSL2_two_of_isAlt_five hAlt)
       rw [hn] at hmod
       exact eq_five_of_modEq_four (D.sig_prime p hp).1 hmod
     · exfalso
@@ -491,9 +485,9 @@ theorem p_eq_five_of_ne
         · exact absurd h3.2.1 (by decide)
         · exact h4.2.2
       have h3 : 3 ∣ Nat.card (Bar2 L) := by
-        rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.Om8Excl.card_isAlt_five hAlt]
+        rw [s15_Three_card_alt_five hAlt]
         norm_num
-      exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hsz h3
+      exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hsz h3
   exact ⟨hp5, hmore.1⟩
 
 

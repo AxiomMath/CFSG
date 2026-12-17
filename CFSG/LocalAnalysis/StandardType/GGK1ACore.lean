@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK1ADefs
 public import CFSG.LocalAnalysis.StandardType.GGK1ALift
 public import CFSG.LocalAnalysis.StandardType.GGK1AMult
-public import CFSG.LocalAnalysis.StandardType.GGK1ABlocks
 public import CFSG.LocalAnalysis.StandardType.GGK1AKind
 public import CFSG.LocalAnalysis.StandardType.GGK1ANoglue
 public import CFSG.LocalAnalysis.StandardType.GGK1ATransport
@@ -13,6 +12,8 @@ public import CFSG.LocalAnalysis.StandardType.GGK1AValid
 public import CFSG.LocalAnalysis.StandardType.GGK1ASigma
 public import CFSG.LocalAnalysis.StandardType.GGK1ABlocksLin
 public import CFSG.LocalAnalysis.StandardType.GGK1ABlocksUni
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -30,18 +31,6 @@ private theorem ggK1Ao_one_le_of_card_eq_two_pow {n : ℕ} {K : Type} [Field K] 
   rw [pow_zero] at hK
   have h1 := Finite.one_lt_card (α := K)
   omega
-
-private theorem ggK1Ao_one_le_of_card_eq_sq {n : ℕ} {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = (2 ^ n) ^ 2) : 1 ≤ n := by
-  by_contra h
-  have hn : n = 0 := by omega
-  subst hn
-  rw [pow_zero, one_pow] at hK
-  have h1 := Finite.one_lt_card (α := K)
-  omega
-
-private theorem ggK1Ao_not_dvd_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
 
 private theorem ggK1Ao_dvd_two_mul {p n : ℕ}
     (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) :
@@ -217,13 +206,13 @@ theorem ggK1A_core_twD2 {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin 2) K))
         (Set.univ : Set (GL (Fin 2) K))) := by
   intro φ hφ hφp
-  have hn : 1 ≤ n := ggK1Ao_one_le_of_card_eq_sq hK
+  have hn : 1 ≤ n := cenUA_one_le_nf hK
   have hnf : 1 ≤ 2 * n := by omega
   have hK' : Nat.card K = 2 ^ (2 * n) := by
     rw [hK, show 2 * n = n * 2 by ring, pow_mul]
   have hdvd' : p ∣ 2 ^ (2 * n) - 1 ∨ p ∣ 2 ^ (2 * n) + 1 := ggK1Ao_dvd_two_mul hdvd
   have hnotRA' : ¬ (p ∣ 2 ∧ p ∣ 2 ^ (2 * n) - 1) :=
-    fun h => ggK1Ao_not_dvd_two hp hp2 h.1
+    fun h => not_dvd_two hp hp2 h.1
   obtain ⟨xhat, hxp, hconj⟩ :=
     ggK1A_exists_lift (p := p) (nf := 2 * n) (N := 2) hp hK' hnotRA' φ hφ hφp
   obtain ⟨m, hm⟩ := ggK1A_mult_exists (p := p) (nf := 2 * n) (N := 2) hp hp2 hK' hdvd' hxp
@@ -267,7 +256,7 @@ theorem ggK1A_core_twA {p n r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin (r + 1)) K (2 ^ n)))
         (LargeEvenGUSet (Fin (r + 1)) K (2 ^ n))) := by
   intro φ hφ hφp
-  have hn : 1 ≤ n := ggK1Ao_one_le_of_card_eq_sq hK
+  have hn : 1 ≤ n := cenUA_one_le_nf hK
   obtain ⟨xhat, hxp, hconj⟩ :=
     ggK1A_uni_exists_lift (p := p) (nf := n) (N := r + 1) hp hdvd hK hnotRAu φ hφ hφp
   obtain ⟨m, hm⟩ := ggK1A_uni_mult_exists (p := p) (nf := n) (N := r + 1) hp hp2 hK hdvd hxp
@@ -312,7 +301,7 @@ theorem ggK1A_core_twD3 {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin 4) K (2 ^ n)))
         (LargeEvenGUSet (Fin 4) K (2 ^ n))) := by
   intro φ hφ hφp
-  have hn : 1 ≤ n := ggK1Ao_one_le_of_card_eq_sq hK
+  have hn : 1 ≤ n := cenUA_one_le_nf hK
   obtain ⟨xhat, hxp, hconj⟩ :=
     ggK1A_uni_exists_lift (p := p) (nf := n) (N := 4) hp hdvd hK hnotRAu φ hφ hφp
   obtain ⟨m, hm⟩ := ggK1A_uni_mult_exists (p := p) (nf := n) (N := 4) hp hp2 hK hdvd hxp

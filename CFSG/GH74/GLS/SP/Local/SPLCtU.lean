@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -72,8 +74,8 @@ theorem exists_u (hs : SPLSetup D.toSPLNot0) : ∃ u : G, SPLCtU D u := by
   have hS₁ : D.S₁ = ((D.S : Subgroup G) ⊓ D.K₁) ⊔ ((D.S : Subgroup G) ⊓ D.K₂) :=
     Q_eq_sup hs.comps hs.gen_syl
   rw [hS₁] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute
-    (H := (D.S : Subgroup G) ⊓ D.K₁) (K := (D.S : Subgroup G) ⊓ D.K₂)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+    (V := (D.S : Subgroup G) ⊓ D.K₁) (R := (D.S : Subgroup G) ⊓ D.K₂)
     (fun a ha b hb => hs.comps.comm a ha.2 b hb.2) hx
   have haK₁ : a ∈ D.K₁ := ha.2
   have hbK₂ : b ∈ D.K₂ := hb.2

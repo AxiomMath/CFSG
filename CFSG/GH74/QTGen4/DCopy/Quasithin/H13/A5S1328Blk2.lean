@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5S1328Blk2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327o
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1328Blk2S331
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,7 +69,7 @@ theorem isA5Block_or_isA5Block_F4 (h331 : Stmt3_3_1_F4) (h512 : Stmt5_1_2_F4)
       have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       obtain ⟨e⟩ := (quasithinO2QuotientIso_iff K _).1 S'.a5
       have hBK : B = K := eq_of_isBlock2 le_sup_left (sup_le Subgroup.le_normalizer S'.T_le_NL)
-        (fun _ hx => C1.exists_pow_mem_of_mem_sup S.isPGroup_T S'.T_le_NL hx)
+        (fun _ hx => exists_pow_mem S.isPGroup_T S'.T_le_NL hx)
         S'.h13.faithful.2.1 e.isSimpleGroup hblk
       subst hBK
       rcases htype with ⟨n, -, hlin⟩ | h3 | h5
@@ -94,7 +95,7 @@ theorem isA5Block_or_isA5Block_F4 (h331 : Stmt3_3_1_F4) (h512 : Stmt5_1_2_F4)
   · rcases hL1 with hLN | hLb
     · exfalso
       have hloc : IsTwoLocal (Subgroup.normalizer (C₂ T : Set G)) := ⟨C₂ T, h2ne, hC₂2, rfl⟩
-      obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hM'eq : M' = Subgroup.normalizer (L : Set G) := S.uniqueM.2 M' ⟨hM', hLN.trans hle⟩
       exact hH.2.1 (hM'eq ▸ hHN.trans hle)
     · exact Or.inr hLb

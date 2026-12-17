@@ -79,10 +79,10 @@ theorem e7_exists_good_root (hp2 : p ≠ 2) (a : Fin Tag.E7.rank → Lˣ)
       b = Sum.inr α ∧ rootChar a α.1 = 1}
   let p : W →ₗ[L] (Fin Tag.E7.rank → L) :=
     LinearMap.pi fun i =>
-      (Finsupp.lapply (Sum.inl i) : (Label Tag.E7 →₀ L) →ₗ[L] L).comp W.subtype
+      (FunLike.evalLinearMap L (Label Tag.E7 →₀ L) (Sum.inl i)).comp W.subtype
   have hp_apply : ∀ (w : W) (i : Fin Tag.E7.rank), p w i = w.1 (Sum.inl i) := by
     intro w i
-    rw [LinearMap.pi_apply, LinearMap.comp_apply, Finsupp.lapply_apply]
+    rw [LinearMap.pi_apply, LinearMap.comp_apply, FunLike.evalLinearMap_apply]
     rfl
   have hker_bot : LinearMap.ker p = ⊥ := by
     refine (Submodule.eq_bot_iff (LinearMap.ker p)).2 ?_

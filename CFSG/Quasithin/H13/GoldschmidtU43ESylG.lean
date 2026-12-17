@@ -144,7 +144,7 @@ theorem exists_sylow_Tg : ∃ P : Sylow 3 G, (P : Subgroup G) = S.Tg := by
   have : Group.IsNilpotent ↥(P : Subgroup G) := P.isPGroup.isNilpotent
   have hnc : NormalizerCondition ↥(P : Subgroup G) :=
     Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup G))
-  obtain ⟨x, hxN, hxn⟩ := IsConcreteLE.exists_of_lt (hnc _ hIlt)
+  obtain ⟨x, hxN, hxn⟩ := exists_mem_notMem_of_lt (hnc _ hIlt)
   have hxNorm : (x : G) ∈ Subgroup.normalizer (S.Tg : Set G) := by
     have : x ∈ (Subgroup.normalizer (S.Tg : Set G)).subgroupOf (P : Subgroup G) := by
       rw [Subgroup.subgroupOf_normalizer_eq hP]

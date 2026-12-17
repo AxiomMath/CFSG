@@ -15,6 +15,14 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Diag
 import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -193,7 +201,7 @@ theorem commute_of_similitude (h3 : (3 : K) ≠ 0) (hS : StatedSp 2 K) {x₀ q�
   have hcS3 : cS ^ 3 = 1 := Subtype.ext (by
     rw [SubgroupClass.coe_pow, hc3]
     rfl)
-  have hc1 := eq_one_of_pow_three_of_mem hQ2 hcQ (by
+  have hc1 := S4Free.eq_one_of_pow_three hQ2 hcQ (by
     rw [← map_pow, ← QuotientGroup.mk_pow, hcS3, QuotientGroup.mk_one, map_one])
   rw [hc1] at e
   calc MulAut.conj (q₀ : StatedProj (StatedSp 2 K)) * MulAut.conj (x₀ : StatedProj _) =
@@ -318,7 +326,7 @@ theorem frConj_comm_of_framePsi [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
   have hcen := mem_center_of_pairHom hK4 ((framePsi h3 hS).comp (MonoidHom.fst _ _)) hQ2
     (fun g => hΨQ g) (fun g _ h => framePsi_eq_one h3 hinj hS h) (a := Xs' * Xs⁻¹) (b := 1)
     hmem
-  rcases Item211Lie2Proof.eq_one_or_eq_neg_one_of_mem_center hcen with h1 | h1
+  rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcen with h1 | h1
   · have hXX : X' = X := by
       have e := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K))
         (mul_inv_eq_one.mp h1)
@@ -360,7 +368,7 @@ theorem excPlus_statedSp_of_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
             Set (MulAut (StatedProj (StatedSp 2 K)))) := by
   classical
   have hZ := center_statedProj_statedSp_eq_bot hK4
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   set Cd := (MulAut.conj : StatedProj (StatedSp 2 K) →* MulAut _).range ⊓
     Subgroup.centralizer ({MulAut.conj (d₀ : StatedProj (StatedSp 2 K))} :
       Set (MulAut (StatedProj (StatedSp 2 K)))) with hCd
@@ -491,7 +499,7 @@ theorem excPlus_statedSp_of_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
   have hxH : MulAut.conj (x₀ : StatedProj (StatedSp 2 K)) ∈ H :=
     Subgroup.mem_inf.mpr ⟨hDC hx, Subgroup.mem_centralizer_iff.mpr fun t ht =>
       (Subgroup.mem_centralizer_iff.mp (hTD ht) _ hx).symm⟩
-  have hxN := CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H hxH
+  have hxN := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H hxH
   by_cases hcase : ∃ t ∈ T, ∃ A : gsp 2 K, t = conjAut 2 K A ∧ ∃ (α' β' : K)
       (M : Matrix (Fin 2) (Fin 2) K),
       frConj (hS : GL V₄ K) ((A : GL V₄ K) : Matrix V₄ V₄ K) = rSc α' β' * xiMat M 0 ∧
@@ -499,7 +507,7 @@ theorem excPlus_statedSp_of_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
   ·
     obtain ⟨t, ht, A, rfl, α', β', MA, hAdec, hMA⟩ := hcase
     have hAx : (A : GL V₄ K) * x₀ = x₀ * A := by
-      have hs := conjAut_sign A x₀ (fix_of_commute_conj hinj
+      have hs := conjAut_sign A x₀ (apply_eq_of_commute hinj
         (Subgroup.mem_centralizer_iff.mp (hTD ht) _ hx).symm)
       have hs' : (x₀ : GL V₄ K) * A = A * x₀ ∨ (x₀ : GL V₄ K) * A = -(A * x₀) := by
         rcases hs with h' | h'
@@ -507,7 +515,7 @@ theorem excPlus_statedSp_of_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
         · right
           rw [h', neg_neg]
       exact (commute_of_pow_three_of_signs (ne_neg_gl h2 _) hx₀3 hs').symm
-    have hAq := conjAut_sign A q₀ (fix_of_commute_conj hinj
+    have hAq := conjAut_sign A q₀ (apply_eq_of_commute hinj
       (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hqH).2 _ ht))
     have hAq' : (q₀ : GL V₄ K) * A = A * q₀ ∨ (q₀ : GL V₄ K) * A = -(A * q₀) := by
       rcases hAq with h' | h'
@@ -544,7 +552,7 @@ theorem excPlus_statedSp_of_free [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
         hXdec (hDC hx)
     have hΨQ : ∀ g : SL(2, K), framePsi h3 hS g ∈
         Subgroup.normalizer (Q : Set (MulAut (StatedProj (StatedSp 2 K)))) := fun g =>
-      CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H
+      LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
         (Subgroup.mem_inf.mpr ⟨hΨC g, hΨT g⟩)
     exact frConj_comm_of_framePsi h2 h3 hK4 hinj hS hQ2 hq hΨQ hXdet hX3 hXs hXdec hQdec hQdet
 
@@ -570,10 +578,10 @@ theorem ks211ExcPlusSp_holds : KS211ExcPlusSp := by
     intro α
     obtain ⟨A, σ, hα⟩ :=
       (CFSG.RankThree.PartOne.AUTSL.SpTwo.automorphism_generation_two (K := K) h2).2 α
-    have hσ : σ = 1 := ringEquiv_eq_one_of_card_prime (Fact.out : p.Prime) hK σ
+    have hσ : σ = 1 := ringAut_eq_one (Fact.out : p.Prime) hK σ
     exact ⟨A, by rw [hα, hσ, map_one, mul_one]⟩
   have hZ := center_statedProj_statedSp_eq_bot hK4
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine excPlusFor_of_mulEquiv (Sec4.projSpEquivStatedProj 2 K) ?_
   intro D hDi hDe hD9 d hdD hd1 T hT2 hTD
   obtain ⟨y, rfl⟩ := hDi hdD

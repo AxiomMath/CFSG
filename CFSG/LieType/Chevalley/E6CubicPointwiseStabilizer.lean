@@ -57,7 +57,7 @@ theorem eq_one_of_mem_charStabilizer_of_fix_kernelRoots
           id '' posRoots (kernelRoots (triChar (vec3 (τ := .E6) S.vec))) :=
         Set.image_congr fun beta hb => hfixr beta hb.1
       _ = _ := Set.image_id _
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check hSc hpos
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check hSc hpos
   have htOne : t = List.range Tag.E6.rank := by
     apply passing_eq_identity_of_fix r hlen t
     · rw [List.getD_eq_getElem _ _ hlen]
@@ -65,12 +65,12 @@ theorem eq_one_of_mem_charStabilizer_of_fix_kernelRoots
     · intro k hk hker
       rw [tupleVec_eq hrep]
       apply hfixr
-      refine ⟨e6Certificate.isRoot_root e6Certificate_check k hk, ?_⟩
+      refine ⟨e6Certificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check k hk, ?_⟩
       rw [triChar_apply, hSv, hker]
       rfl
   have hOne : v⁻¹ * w * v = 1 := by
     rw [htOne] at hrep
-    exact represents_unique hrep (represents_one e6Certificate_check)
+    exact represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   calc w = v * (v⁻¹ * w * v) * v⁻¹ := by group
     _ = 1 := by rw [hOne]; group
 

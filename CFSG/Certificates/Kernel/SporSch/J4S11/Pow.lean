@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SporSch.J4S11
 public import CFSG.Sporadic.Schreier.J4SElevenData
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.SporSch.J4SRunSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,22 +15,10 @@ open CFSG.SectionRank.Native CFSG.Sporadic.SmallF2.Native
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
-private theorem get!_eq' (X : Array Nat) (i : Nat) : X[i]! = X[i]?.getD 0 := by
-  by_cases h : i < X.size
-  · rw [getElem!_pos X i h, getElem?_pos X i h, Option.getD_some]
-  · rw [getElem!_neg X i h, getElem?_neg X i h, Option.getD_none]
-    rfl
-
 private theorem row_lt' {X : Array Nat} (hX : WfN X) {i : Nat} (hi : i < 112) :
     X[i]?.getD 0 < 2 ^ 112 := by
-  rw [← get!_eq']
+  rw [← J4B.get!_eq]
   exact hX.2 i hi
-
-private theorem tb_unit (t n : Nat) : (1 <<< t).testBit n = decide (n = t) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : n = t
-  · simp [h]
-  · simp [h, Ne.symm h]
 
 private theorem foldl_unit (R : Array Nat) (t : Nat) : ∀ (n : Nat),
     (List.range n).foldl (fun acc j => if (1 <<< t).testBit j then acc ^^^ (R[j]?.getD 0) else acc) 0 =
@@ -37,7 +26,7 @@ private theorem foldl_unit (R : Array Nat) (t : Nat) : ∀ (n : Nat),
   | 0 => by simp
   | n + 1 => by
     rw [List.range_succ, List.foldl_append, foldl_unit R t n, List.foldl_cons, List.foldl_nil,
-      tb_unit]
+      pow_testBit]
     by_cases h : n = t
     · subst h
       simp
@@ -70,7 +59,7 @@ private theorem vne_of_ne {a b : Nat} (ha : a < 2 ^ 112) (hb : b < 2 ^ 112) (h :
 theorem vne_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {Z : Array Nat} (hZ : WfN Z)
     (h : notB (Nat.beq (vecJ rm (nat_lit 1) (encN Z)) (nat_lit 1)) = true) :
     O.vne (O.vmul (O.unit 0) Z) (O.unit 0) = true := by
-  have hv : vecMulN 112 Z 1 = vecJ rm 1 (encN Z) := vec_enc hK hZ 1
+  have hv : vecMulN 112 Z 1 = vecJ rm 1 (encN Z) := J4B.vec_enc' hK hZ 1
   have hne : vecMulN 112 Z 1 ≠ 1 := by
     intro e
     rw [e] at hv
@@ -94,25 +83,6 @@ theorem vne_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {Z : Array Na
   have e2 : (1 : Nat) <<< 0 = 1 := Nat.shiftLeft_zero
   rw [hV, hU, hO, e2]
   exact key
-
-private theorem beq_false' {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.J4Q.strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem pow_one_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat}
-    (hX : WfN X) {e : Nat} (h : Nat.beq (powJ c rm one (encN X) e) one = true) :
-    O.eq (O.pow X e) O.one = true := by
-  have m := pow_enc hK hX e
-  have i := J4B.id_enc hK
-  have e' : O.pow X e = idRows 112 :=
-    enc_inj m.1 i.1 (by rw [m.2, i.2]; exact Nat.eq_of_beq_eq_true h)
-  change (O.pow X e == idRows 112) = true
-  rw [e']
-  exact beq_self_eq_true _
 
 theorem expK_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X Y Z : Array Nat}
     (hX : WfN X) (hY : WfN Y) (hZ : WfN Z)
@@ -192,7 +162,7 @@ theorem centerK_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X Y : Ar
   obtain ⟨wa, ea⟩ := pow_enc hK hX ((t + 1) % 11)
   obtain ⟨wb, eb⟩ := pow_enc hK hY ((t + 1) / 11 % 11)
   have mA := mul_enc hK wa wb
-  rw [strictB_eq'] at h1
+  rw [KC.J4NPV.vj_strictB_eq] at h1
   dsimp only
   refine center_aux hK hX hY mA.1 ?_
   rw [mA.2, ea, eb]

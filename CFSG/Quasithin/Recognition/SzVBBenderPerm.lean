@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Holt.H78.Sec4SEAut
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,19 +11,6 @@ public section
 namespace CFSG.Quasithin.SzVB
 
 open CFSG.Holt.H78 MulAction
-
-theorem card_le_two_of_forall_eq {G : Type*} [Group G] [Finite G]
-    (h : ∀ a b : G, a ≠ 1 → b ≠ 1 → a = b) : Nat.card G ≤ 2 := by
-  by_contra hle
-  have hlt : 2 < Nat.card G := not_le.mp hle
-  have := Fintype.ofFinite G
-  rw [Nat.card_eq_fintype_card] at hlt
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hlt
-  by_cases ha : a = 1
-  · exact hbc (h b c (fun hb => hab (ha.trans hb.symm)) (fun hc => hac (ha.trans hc.symm)))
-  · by_cases hb : b = 1
-    · exact hac (h a c ha (fun hc => hbc (hb.trans hc.symm)))
-    · exact hab (h a b ha hb)
 
 theorem card_le_four_of_orbits_le_two {Δ : Type} [Finite Δ] {L : Subgroup (Equiv.Perm Δ)}
     (hL : IsNaturalSE L) {F : Subgroup (Equiv.Perm Δ)}
@@ -123,7 +113,7 @@ theorem exists_fixed_two_mul_le {Δ : Type} [Finite Δ] {L : Subgroup (Equiv.Per
     ∃ ω : Δ, y ω = ω ∧ 2 * {c : Δ | y c = c ∧ c ≠ ω}.ncard ≤ Nat.card (seRadical L ω) := by
   obtain ⟨n, i, e, hA⟩ := hL.exists_isBenderAction
   have hP : IsPGroup 2 (Subgroup.zpowers y) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq]; exact hy)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq]; exact hy)
   obtain ⟨ω, hω⟩ := CFSG.Holt.fixSet_nonempty_of_odd (Ω := Δ) hA.odd_card hP
   have hyω : y ω = ω := (CFSG.Holt.mem_fixSet.mp hω) y (Subgroup.mem_zpowers y)
   refine ⟨ω, hyω, ?_⟩

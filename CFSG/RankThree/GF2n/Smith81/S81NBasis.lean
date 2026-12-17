@@ -14,7 +14,7 @@ variable {K : Type*} [Field K]
     (hjk : j < k := by decide) : Cube K :=
   cubeBasis K (tripleSet i j k hij.ne (hij.trans hjk).ne hjk.ne)
 
-private theorem neg_eq_self_cube [CharP K 2] (x : Cube K) : -x = x := by
+public theorem neg_eq_self_cube [CharP K 2] (x : Cube K) : -x = x := by
   have h2 : (2 : K) • x = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
   rw [two_smul] at h2
   exact neg_eq_of_add_eq_zero_left h2
@@ -192,9 +192,9 @@ private theorem coord_finset_sum {ι : Type*} (s : Finset ι) (g : ι → K) (f 
     (I : Set.powersetCard (Fin 6) 3) :
     coord K (∑ j ∈ s, g j • f j) I = ∑ j ∈ s, g j * coord K (f j) I := by
   unfold coord
-  rw [map_sum, Finsupp.finsetSum_apply]
+  rw [map_sum, sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+  rw [map_smul, smul_apply, smul_eq_mul]
 
 open _root_.Classical in
 theorem linearIndependent_of_pivots {ι : Type*} [Fintype ι] (f : ι → Cube K)

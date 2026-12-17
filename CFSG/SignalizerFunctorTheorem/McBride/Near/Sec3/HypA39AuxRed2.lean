@@ -14,11 +14,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near
 
 variable {Γ : Type u} [Group Γ]
 
-theorem mem_normalizer_bot (g : Γ) : g ∈ Subgroup.normalizer ((⊥ : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp
-
 theorem commutator_mul_mem_of_normal {M : Subgroup Γ} {p q m m' : Γ}
     (hp : p ∈ Subgroup.normalizer (M : Set Γ)) (hq : q ∈ Subgroup.normalizer (M : Set Γ))
     (hm : m ∈ M) (hm' : m' ∈ M) (hpq : ⁅p, q⁆ ∈ M) : ⁅p * m, q * m'⁆ ∈ M := by
@@ -55,7 +50,7 @@ theorem hasB_of_hypA6 (c : Red p H A D D₁ D₂ E L R) {H' R' : Subgroup Γ}
       (le_sup_right.trans c.admits_L)
   refine h6 ⊥ L R' bot_le (hLR'.trans hR'H') hR'H' (admits_bot _) c.admits_L hadm hLR' ?_ ?_
     hRD' (by simp) ?_
-  · refine ⟨⟨bot_le, fun g _ => mem_normalizer_bot g⟩,
+  · refine ⟨⟨bot_le, fun g _ => ffTorus_mem_normalizer_bot g⟩,
       ⟨hLR'.trans (le_sup_left.trans le_sup_left), hLadm⟩, bot_lt_iff_ne_bot.mpr c.hL0,
       fun K hK _ hKL => ?_⟩
     have hRK : R ≤ Subgroup.normalizer (K : Set Γ) :=
@@ -67,7 +62,7 @@ theorem hasB_of_hypA6 (c : Red p H A D D₁ D₂ E L R) {H' R' : Subgroup Γ}
     exact c.hLmin K hKL hKG
   · refine le_inf (sup_le le_sup_right (le_sup_left.trans le_sup_left)) fun x hx => ?_
     have hxC := hcenAR hx
-    refine McBride.mem_sectionCentralizer_iff.mpr ⟨mem_normalizer_bot x,
+    refine McBride.mem_sectionCentralizer_iff.mpr ⟨ffTorus_mem_normalizer_bot x,
       Subgroup.centralizer_le_normalizer _ hxC, fun y hy => ?_⟩
     exact Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr
       (Subgroup.mem_centralizer_iff.mp hxC y hy).symm)
@@ -181,7 +176,7 @@ theorem eq_bot_of_normal [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {M : Subg
     · rw [sup_sup_sup_comm, sup_idem, c.hD₁]
     · refine le_antisymm (fun x hx => ?_) (le_inf le_sup_right le_sup_right)
       obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨d, hd, m, hm, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hD₂N).mp hx1
+      obtain ⟨d, hd, m, hm, rfl⟩ := (mem_sup_iff_mul' hD₂N).mp hx1
       obtain ⟨l, hl, m', hm', hdl⟩ := (mem_sup_iff_mul_of_le_normalizer' hMN).mp hx2
       have hu : d⁻¹ * l = m * m'⁻¹ := by
         calc d⁻¹ * l = d⁻¹ * (l * m') * m'⁻¹ := by group
@@ -199,8 +194,8 @@ theorem eq_bot_of_normal [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {M : Subg
       rw [hdl, hl1, one_mul]
       exact hm'
     · refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
-      obtain ⟨d, hd, m, hm, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hD₂N).mp hx
-      obtain ⟨l, hl, m', hm', rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLN).mp hy
+      obtain ⟨d, hd, m, hm, rfl⟩ := (mem_sup_iff_mul' hD₂N).mp hx
+      obtain ⟨l, hl, m', hm', rfl⟩ := (mem_sup_iff_mul' hLN).mp hy
       refine commutator_mul_mem_of_normal (hD₂N hd) (hLN hl) hm hm' ?_
       rw [commutatorElement_eq_one_iff_mul_comm.mpr (c.hD₂c d hd l hl)]
       exact one_mem _

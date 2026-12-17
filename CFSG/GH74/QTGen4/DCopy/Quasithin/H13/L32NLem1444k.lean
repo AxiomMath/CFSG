@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NLem1444k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems144b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444h
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -181,7 +184,7 @@ theorem exists_rho_ne_F4 {σ : G} (hσW : σ ∈ CFSG.conjugate (l32nW T V V₂)
   refine S.mem_U_of_comm_F4 (S.Wg_le_L hσW) fun v hv => ?_
   have h1 := hall v hv
   rw [D.ρ_π _ v (V_le_U hv)] at h1
-  have hσv : σ * v * σ⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem (S.xN hσW) (V_le_U hv)
+  have hσv : σ * v * σ⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' (S.xN hσW) (V_le_U hv)
   have h2 := (D.π_eq_iff _ hσv v (V_le_U hv)).mp h1
   have h3 : v⁻¹ * (σ * v * σ⁻¹) ∈ centerOf (fsuU T V) := by
     have := (centerOf (fsuU T V)).inv_mem h2
@@ -348,7 +351,7 @@ theorem hat_inf_conj_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T V V₂
       · exact Submodule.mem_sup_left (Submodule.mem_span_singleton_self x)
       · exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self y)
     exact hle hu
-  rcases L32NSet14.mem_span_pair_zmod2 hu' with rfl | rfl | rfl | rfl
+  rcases mem_span_pair_zmod2 hu' with rfl | rfl | rfl | rfl
   · rw [map_zero]; exact (D.hat V).zero_mem
   · rw [hcx]; exact (D.hat V).add_mem hxV hyV
   · rw [hydef, h3]; exact hxV
@@ -374,7 +377,7 @@ theorem exists_complement_U_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T
   obtain ⟨v, hv, hne⟩ := S.exists_rho_ne_F4 hσW hσQ
   have hvU : v ∈ fsuU T V := V_le_U hv
   set w := c * v * c⁻¹ with hwdef
-  have hwU : w ∈ fsuU T V := L128A.HatU.conj_mem (cN hcK) hvU
+  have hwU : w ∈ fsuU T V := conj_mem_of_mem_normalizer' (cN hcK) hvU
   have hπw : D.π w = ρc (D.π v) := (D.ρ_π ⟨c, cN hcK⟩ v hvU).symm
   have hcomm := S.rho_comm_F4 hσW hcK hσc
   have hmove : ρσ (D.π w) ≠ D.π w := by
@@ -386,7 +389,7 @@ theorem exists_complement_U_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T
       exact (congrArg (fun γ : D.V ≃ₗ[ZMod 2] D.V => γ (D.π v)) hcomm).symm
     exact ρc.injective h1
   set w' := σ * w * σ⁻¹ with hw'def
-  have hw'U : w' ∈ fsuU T V := L128A.HatU.conj_mem (S.xN hσW) hwU
+  have hw'U : w' ∈ fsuU T V := conj_mem_of_mem_normalizer' (S.xN hσW) hwU
   have hπw' : D.π w' = ρσ (D.π w) := (D.ρ_π ⟨σ, S.xN hσW⟩ w hwU).symm
 
   have hcσ : c⁻¹ * σ * c ∈ Subgroup.normalizer (V : Set G) := by
@@ -442,8 +445,8 @@ theorem exists_complement_U_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T
     have := congrArg ρσ h0
     rwa [S.rho_x_sq hσW, map_zero] at this
   have hπww' : D.π w ≠ D.π w' := by rw [hπw']; exact fun h => hmove h.symm
-  have hw1 : w ≠ 1 := fun h => hπw0 (by rw [h, L128A.HatU.π_one])
-  have hw'1 : w' ≠ 1 := fun h => hπw'0 (by rw [h, L128A.HatU.π_one])
+  have hw1 : w ≠ 1 := fun h => hπw0 (by rw [h, HatModelU.π_one])
+  have hw'1 : w' ≠ 1 := fun h => hπw'0 (by rw [h, HatModelU.π_one])
   have hww'ne : w ≠ w' := fun h => hπww' (by rw [h])
 
   set C := Subgroup.zpowers w ⊔ Subgroup.zpowers w' with hCdef
@@ -451,13 +454,13 @@ theorem exists_complement_U_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T
     refine Subgroup.zpowers_le.mpr (Subgroup.mem_normalizer_iff.mpr fun x => ?_)
     constructor
     · intro hx
-      rcases mem_zpowers_of_sq hw2 hx with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hx with rfl | rfl
       · simp
       · rw [show w' * w * w'⁻¹ = w by rw [← hww']; group]
         exact Subgroup.mem_zpowers w
     · intro hx
       have hx' : x = w'⁻¹ * (w' * x * w'⁻¹) * w' := by group
-      rcases mem_zpowers_of_sq hw2 hx with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hx with h | h
       · rw [hx', h]
         simp
       · rw [hx', h, show w'⁻¹ * w * w' = w by
@@ -470,8 +473,8 @@ theorem exists_complement_U_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T
     rw [← SetLike.mem_coe, hCdef,
       Subgroup.coe_mul_of_right_le_normalizer_left _ _ hw'N] at hx
     obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := hx
-    rcases mem_zpowers_of_sq hw2 hx₁ with rfl | rfl <;>
-      rcases mem_zpowers_of_sq hw'2 hx₂ with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hx₁ with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw'2 hx₂ with rfl | rfl
     · left; simp
     · right; right; left; simp
     · right; left; simp
@@ -502,14 +505,14 @@ theorem exists_complement_U_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW T
       have := eq_neg_of_add_eq_zero_left h1
       rw [this, ZModModule.neg_eq_self]
   ·
-    have h := L32NSet14.card_sup_mul_card_inf hw'N
+    have h := L32A.TJ1.card_sup_mul_card_inf hw'N
     have hinf : Subgroup.zpowers w' ⊓ Subgroup.zpowers w = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hx', hx⟩
       rw [Subgroup.mem_bot]
-      rcases mem_zpowers_of_sq hw'2 hx' with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw'2 hx' with h1 | h1
       · exact h1
-      · rcases mem_zpowers_of_sq hw2 hx with h2 | h2
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hx with h2 | h2
         · exact h2
         · exact absurd (h2.symm.trans h1) hww'ne
     have ho : ∀ y : G, y * y = 1 → y ≠ 1 → Nat.card (Subgroup.zpowers y) = 2 := by
@@ -556,7 +559,7 @@ theorem exists_complement_TL_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW 
     intro x hx
     rw [← SetLike.mem_coe, hX₀, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hσN] at hx
     obtain ⟨c', hc', s, hs, rfl⟩ := hx
-    rcases mem_zpowers_of_sq hσ2 hs with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hσ2 hs with rfl | rfl
     · exact ⟨c', hc', Or.inl (mul_one _)⟩
     · exact ⟨c', hc', Or.inr rfl⟩
   have hX₀V : X₀ ⊓ V = ⊥ := by
@@ -575,12 +578,12 @@ theorem exists_complement_TL_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW 
   have hX₀T : X₀ ≤ fsuU T V ⊔ CFSG.conjugate (l32nW T V V₂) g :=
     sup_le (hCU.trans le_sup_left) (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_right hσW))
   have hcard8 : Nat.card X₀ = 8 := by
-    have h := L32NSet14.card_sup_mul_card_inf hσN
+    have h := L32A.TJ1.card_sup_mul_card_inf hσN
     have hinf : Subgroup.zpowers σ ⊓ C = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hxs, hxC⟩
       rw [Subgroup.mem_bot]
-      rcases mem_zpowers_of_sq hσ2 hxs with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hσ2 hxs with h1 | h1
       · exact h1
       · exact absurd (h1 ▸ hCU hxC) hσU
     have hσ1 : σ ≠ 1 := fun h1 => hσU (h1 ▸ (fsuU T V).one_mem)
@@ -592,7 +595,7 @@ theorem exists_complement_TL_F4 {σ c : G} (hσW : σ ∈ CFSG.conjugate (l32nW 
     omega
   refine ⟨X₀, hX₀T, hX₀V, ?_⟩
   have hX₀N : X₀ ≤ Subgroup.normalizer (V : Set G) := hX₀T.trans (S.TL_le_L.trans S.L_le_normV)
-  have h := L32NSet14.card_sup_mul_card_inf hX₀N
+  have h := L32A.TJ1.card_sup_mul_card_inf hX₀N
   rw [hX₀V, Subgroup.card_bot, hcard8, S.card8] at h
   exact Subgroup.eq_of_le_of_card_ge (sup_le hX₀T (V_le_U.trans le_sup_left))
     (by rw [S.card_UWg]; omega)

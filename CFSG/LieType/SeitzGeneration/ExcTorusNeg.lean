@@ -7,11 +7,6 @@ public section
 
 namespace CFSG.LieType.SeitzGeneration
 
-theorem neg_one_ne_one_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (2 < p) := ⟨lt_of_le_of_ne hp.two_le (Ne.symm hp2)⟩
-  exact ZMod.neg_one_ne_one
-
 variable {F : Type*} [Field F] {x : F}
 
 theorem sq_eq_one_cases (y : F) (h : y ^ 2 = 1) : y = 1 ∨ y = -1 := by

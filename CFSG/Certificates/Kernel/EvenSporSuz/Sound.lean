@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.EvenSporSuz.Defs
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.Char.Basic
 
 public section
 
@@ -295,24 +298,6 @@ theorem valid_eq {G : GenSys} (hG : CanonGS G) :
 
 open String CFSG.KC.Str
 
-theorem ne_underscore' {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
-
-theorem slice_toNat {u : Slice} {ds : List Char} (hu : u.copy.toList = ds) (hne : ds ≠ [])
-    (hd : ∀ c ∈ ds, c.isDigit = true) : u.toNat? = some (decVal ds) := by
-  simp only [Slice.toNat?, Slice.isNat]
-  simp only [Slice.forIn_eq_forIn_toList, Slice.foldl_eq_foldl_toList, hu]
-  rw [forIn_yield (y := ((none : Option Bool), true)) ds]
-  · simp only [hne, ↓reduceIte]
-    split
-    · exact congrArg some (foldl_congr _ _ ds 0 fun x hx n => by simp [ne_underscore' (hd x hx)])
-    · rename_i h
-      exact absurd rfl h
-  · intro c hc x
-    simp [ne_underscore' (hd c hc), hd c hc]
-    rfl
-
 theorem digitsK_iff {p : List Char} (h : digitsK p = true) :
     p ≠ [] ∧ ∀ c ∈ p, c.isDigit = true := by
   simp only [digitsK, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
@@ -345,24 +330,11 @@ theorem ofList_ne_empty {p : List Char} (h : p ≠ []) : String.ofList p ≠ "" 
   rw [toList_ofList] at this
   exact h (by simpa using this)
 
-theorem space_eq : (" " : String) = String.singleton ' ' := by rw [String.singleton_eq_ofList]
-
-theorem colon_eq : (":" : String) = String.singleton ':' := by rw [String.singleton_eq_ofList]
-
-theorem nl_eq : ("\n" : String) = String.singleton '\n' := by rw [String.singleton_eq_ofList]
-
-theorem filterMap_some {α β : Type} (f : α → Option β) (g : α → β) :
-    ∀ l : List α, (∀ x ∈ l, f x = some (g x)) → l.filterMap f = l.map g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.filterMap_cons, h x (by simp), List.map_cons,
-      filterMap_some f g l fun y hy => h y (by simp [hy])]
-
 theorem parseNats_ofList (L : List Char) (h : (L.splitOn ' ').all digitsK = true) :
     parseNats (String.ofList L) = natsK L := by
   unfold parseNats natsK
   rw [space_eq, splitOn_ofList, List.filterMap_map]
-  exact filterMap_some _ _ _ fun p hp => toNat?_ofList (List.all_eq_true.1 h p hp)
+  exact filterMap_some_eq _ _ _ fun p hp => toNat?_ofList (List.all_eq_true.1 h p hp)
 
 theorem tok_ne_nil {p : List Char} (h : tokK p = true) : p ≠ [] := by
   rintro rfl

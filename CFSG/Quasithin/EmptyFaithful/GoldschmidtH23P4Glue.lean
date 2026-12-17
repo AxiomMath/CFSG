@@ -5,6 +5,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 
 theorem RowTits.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h : RowTits X) :
     RowTits Y where
-  center := center_eq_bot_transport e.symm h.center
+  center := GorensteinWalter.center_eq_bot_of_mulEquiv e.symm h.center
   out := H23Out.Out5Pow.of_mulEquiv e h.out
   cen := CenOvergroup.of_mulEquiv e.symm h.cen
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_coreQuot_of_sup [Finite X] {M L : Subgroup X} (hLM : L ≤ M)
       have h2 : (L ⊔ (pPrimeCore 2 ↥M).map M.subtype).subgroupOf M = ⊤ := by
         rw [hsup]
         exact subgroupOf_self M
-      rwa [subgroupOf_sup hLM (map_subtype_le _), subgroupOf_map_subtype_self] at h2
+      rwa [subgroupOf_sup hLM (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h2
     rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
     have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥M))) h1
     rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
@@ -95,18 +96,6 @@ theorem exists_twoSylow_le [Finite X] {K P : Subgroup X} (hPK : P ≤ K) (hP : I
   refine ⟨(R : Subgroup K).map K.subtype, fun x hx => ⟨⟨x, hPK hx⟩, hR hx, rfl⟩,
     map_subtype_le _, R.isPGroup.map _, ?_⟩
   rw [card_map_of_injective K.subtype_injective, R.card_eq_multiplicity]
-
-theorem pPrimeCore_two_eq_bot [Finite X] [IsSimpleGroup X] {t : X} (ht : orderOf t = 2) :
-    pPrimeCore 2 X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 X) with h | h
-  · exact h
-  · exfalso
-    have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hcop
-    have h1 := orderOf_dvd_natCard t
-    rw [ht] at h1
-    have h2 := Nat.Coprime.coprime_dvd_right h1 hcop
-    exact absurd h2 (by decide)
 
 theorem le_perfectResidual_map {C L : Subgroup X} (hLC : L ≤ C) (hL : ⁅L, L⁆ = L) :
     L ≤ (perfectResidual ↥C).map C.subtype := by

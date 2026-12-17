@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.HyperExParabolic
 public import CFSG.LieType.SeitzGeneration.ExcParabolicUntw
 public import CFSG.LieType.Chevalley.OrdinaryRootHyperplaneGeneration
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -52,21 +53,21 @@ theorem seitzExcParabolicHyperUntw : SeitzExcParabolicHyperFor IsUntwistedExcInd
     (SeitzExcParabolicHyperFor.union
       (seitzExcParabolicHyperFor_untwisted .F4 TauCeti.LieTypeIndex.F4
         (fun _ => TauCeti.LieTypeIndex.characteristic_F4 _) Even.chevalleyBridgesAll.f4
-        fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+        fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
           (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K))
       (SeitzExcParabolicHyperFor.union
         (seitzExcParabolicHyperFor_untwisted .E6 TauCeti.LieTypeIndex.E6
           (fun _ => TauCeti.LieTypeIndex.characteristic_E6 _) Even.chevalleyBridgesAll.e6
-          fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+          fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
             (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K))
         (SeitzExcParabolicHyperFor.union
           (seitzExcParabolicHyperFor_untwisted .E7 TauCeti.LieTypeIndex.E7
             (fun _ => TauCeti.LieTypeIndex.characteristic_E7 _) Even.chevalleyBridgesAll.e7
-            fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+            fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
               (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K))
           (seitzExcParabolicHyperFor_untwisted .E8 TauCeti.LieTypeIndex.E8
             (fun _ => TauCeti.LieTypeIndex.characteristic_E8 _) Even.chevalleyBridgesAll.e8
-            fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+            fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
               (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K)))))
 
 end All

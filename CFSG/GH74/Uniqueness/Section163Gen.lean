@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Section161
 public import CFSG.GH74.Uniqueness.Section16Conf
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -107,7 +111,7 @@ theorem le_of_inf_centralizer_le_of_four {N W K : Subgroup X} (hN : Odd (Nat.car
   have hgen := CFSG.SolvableHall.coprime_centralizer_generation (p := 2) (A := ↥W) (H := ↥N)
     (by rw [hW4]; norm_num) (fun h => (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h))
   have hmap := congrArg (Subgroup.map N.subtype) hgen
-  simp only [Subgroup.map_iSup, map_fixedPointSubgroup_conj hsmul, map_subtype_top] at hmap
+  simp only [Subgroup.map_iSup, map_fixedPointSubgroup_conj hsmul, FeitThompson.map_top_subtype] at hmap
   rw [← hmap]
   exact iSup₂_le fun a ha => hK a a.2 (fun h => ha (Subtype.ext h))
 
@@ -133,7 +137,7 @@ theorem IsZStarIn.exists_mul_centralizer {A : Subgroup X} {z : X} (hz : z * z = 
     have h1 := orderOf_dvd_natCard (⟨n₀, hn₀N⟩ : N)
     rw [Subgroup.orderOf_mk] at h1
     exact Odd.of_dvd_nat hNodd h1
-  obtain ⟨j, hj⟩ := Bender.exists_sq_eq_of_odd_orderOf hodd
+  obtain ⟨j, hj⟩ := exists_sq_eq_of_odd hodd
   set k := n₀ ^ j with hk
   have hkN : k ∈ N := N.pow_mem hn₀N j
   have hzk : z * k⁻¹ * z⁻¹ = k := by
@@ -152,32 +156,6 @@ theorem IsZStarIn.exists_mul_centralizer {A : Subgroup X} {z : X} (hz : z * z = 
     _ = k⁻¹ * (k * z * k⁻¹) * a := by rw [hconj]
     _ = z * (k⁻¹ * a) := by group
 
-theorem exists_mem_normalizer_not_mem_of_ne {p : ℕ} [Fact p.Prime] {V S : Subgroup X}
-    (hS : IsPGroup p S) (hVS : V ≤ S) (hne : V ≠ S) :
-    ∃ s ∈ S, s ∈ normalizer (V : Set X) ∧ s ∉ V := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : V.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hne
-    apply le_antisymm hVS
-    intro x hx
-    have : (⟨x, hx⟩ : S) ∈ V.subgroupOf S := htop ▸ Subgroup.mem_top _
-    exact this
-  have hnorm := Group.normalizerCondition_of_isNilpotent (G := S) _ hlt
-  obtain ⟨s, hsN, hsV⟩ := IsConcreteLE.exists_of_lt hnorm
-  refine ⟨s, s.2, ?_, hsV⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    exact (Subgroup.mem_normalizer_iff.mp hsN ⟨v, hVS hv⟩).mp hv
-  · intro hv
-    have hvS : v ∈ S := by
-      have := S.mul_mem (S.mul_mem (S.inv_mem s.2) (hVS hv)) s.2
-      simpa [mul_assoc] using this
-    exact (Subgroup.mem_normalizer_iff.mp hsN ⟨v, hvS⟩).mpr hv
-
 theorem exists_conjugate_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {P K E : Subgroup X}
     (hP : ABGLocalTools.IsSylowOf p P K) (hEK : E ≤ K) (hE : IsPGroup p E) :
     ∃ g ∈ K, conjugate E g ≤ P := by
@@ -186,7 +164,7 @@ theorem exists_conjugate_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {P K E : Subgr
   obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K Q Q₀
   refine ⟨(k : X)⁻¹, K.inv_mem k.2, fun y hy => ?_⟩
-  rw [mem_conjugate_iff, inv_inv] at hy
+  rw [Bender.mem_conjugate_iff_mul_inv, inv_inv] at hy
   have hmem : (k : X)⁻¹ * y * k ∈ (Q : Subgroup K).map K.subtype :=
     ⟨⟨_, hEK hy⟩, hQ (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
   have h2 := mem_map_smul Q k hmem
@@ -251,12 +229,12 @@ theorem IsProductDisconnected.isSylowOf_of_mem (h : IsProductDisconnected Z M)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : T ≤ H := hT.le.trans inf_le_left
   have hzM : z ∈ M := (Subgroup.mem_inf.mp (hT.le hzT)).2
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_ge_of_le hTH hT.isPGroup
+  obtain ⟨S, hS, hTS⟩ := stage2_exists_isSylowOf_ge hTH hT.isPGroup
   by_cases heq : T = S
   · rw [heq]
     exact hS
   exfalso
-  obtain ⟨s, hsS, hsN, hsT⟩ := exists_mem_normalizer_not_mem_of_ne hS.isPGroup hTS heq
+  obtain ⟨s, hsS, hsN, hsT⟩ := Walter.Huppert.exists_mem_normalizer_not_mem hS.isPGroup hTS heq
   have hsH : s ∈ H := hS.le hsS
   have hsM : s ∈ M := by
     apply h.mem_of_conj_mem hz hzM
@@ -269,7 +247,7 @@ theorem IsProductDisconnected.isSylowOf_of_mem (h : IsProductDisconnected Z M)
   have hp : IsPGroup 2 (T ⊔ zpowers s : Subgroup X) :=
     hS.isPGroup.to_le (sup_le hTS (zpowers_le.mpr hsS))
   have heq' := hT.eq_of_le le_sup_left hle hp
-  exact hsT (heq' ▸ mem_sup_right (mem_zpowers s))
+  exact hsT (heq' ▸ Subgroup.mem_sup_right (mem_zpowers s))
 
 end Sylow31
 

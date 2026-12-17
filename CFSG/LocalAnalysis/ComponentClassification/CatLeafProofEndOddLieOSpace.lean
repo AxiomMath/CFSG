@@ -50,15 +50,15 @@ theorem eq_commutator_of_three (hodd : Odd (Nat.card K)) (hq : Nat.card K = 3)
   rcases (show finrank K W = 3 ∨ finrank K W = 4 by omega) with h | h
   · exfalso
     have hsol := ((orthogonal_three_p_components_frontier hodd Q hQ h).2 hq).1
-    exact LocalAnalysis.ComponentInitial.not_isComponent_of_isSolvable _ hL
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hL
   · refine ⟨h, ?_⟩
     by_cases hS : ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0
     · exfalso
-      have hsol := ((orthogonal_four_split_p_components_frontier hodd Q hQ h hS).2 hq).1
-      exact LocalAnalysis.ComponentInitial.not_isComponent_of_isSolvable _ hL
+      have hsol := ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification hodd Q hQ h hS).2 hq).1
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hL
     · obtain ⟨-, -, -, -, -, -, -, -, hq', -⟩ :=
         LocalAnalysis.ComponentInitial.orthogonal_nonsplit_four_derived hodd Q hQ h hS
-      exact LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hL hq'
+      exact SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hL hq'
 
 end Small
 

@@ -88,7 +88,7 @@ theorem sup_Fsub_Wsub_sigma1Nine (h : Tim79a.ParrottHyp z) :
     ⁅(Subgroup.zpowers (sigma1Nine D)).map (H z).subtype, J z⁆
   have hj : (j : G) ∈ A ⊔ P := by
     rw [show A ⊔ P = J z from
-      (J_eq_centralizer_commutator_sigma1Nine (z := z) h D).symm]
+      (J_eq_sup_centralizer_commutator_sigma1Nine (z := z) h D).symm]
     exact j.2
   have hnorm : A ≤ Subgroup.normalizer (P : Set G) := by
     have h := CJ_sigma1_le_normalizer_commutator_sigma1Nine (z := z) D

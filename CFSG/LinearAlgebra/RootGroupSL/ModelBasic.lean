@@ -105,7 +105,7 @@ theorem mem_modelA2_iff (g : SpecialLinearGroup k (VJ × V₀)) :
   · rintro ⟨ψ, rfl⟩
     exact ⟨fun w => by simp [modelA2Elt_apply], fun v => by simp [modelA2Elt_apply]⟩
 
-private theorem blockSLk_apply_aux (B : SpecialLinearGroup k VJ) (v : VJ) (w : V₀) :
+public theorem blockSLk_apply_aux (B : SpecialLinearGroup k VJ) (v : VJ) (w : V₀) :
     blockSLk k V₀ B (v, w) = (B v, w) := by
   rfl
 
@@ -201,10 +201,6 @@ theorem blockSLk_injective : Function.Injective (blockSLk (VJ := VJ) k V₀) := 
   have hv := congrArg (fun g : SpecialLinearGroup k (VJ × V₀) => (g (v, 0)).1) h
   simpa [blockSLk_apply_aux] using hv
 
-theorem blockSLk_apply (B : SpecialLinearGroup k VJ) (v : VJ) (w : V₀) :
-    blockSLk k V₀ B (v, w) = (B v, w) := by
-  exact blockSLk_apply_aux B v w
-
 theorem blockSLk_mul_modelA1Elt_mul_inv (B : SpecialLinearGroup k VJ) (φ : V₀ →ₗ[k] VJ) :
     blockSLk k V₀ B * modelA1Elt φ * (blockSLk k V₀ B)⁻¹ =
       modelA1Elt ((SpecialLinearGroup.toLinearEquiv B).toLinearMap ∘ₗ φ) := by
@@ -280,5 +276,33 @@ theorem datumU2_le_modelP2 (l₀ : VJ →ₗ[E] E) :
   rintro g ⟨hsub, hfix⟩
   intro w
   exact hfix (0, w) (by simp [modelPi_apply])
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+end
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+variable {k : Type} {VJ : Type} {V₀ : Type} [Field k] [AddCommGroup VJ] [Module k VJ] [AddCommGroup V₀] [Module k V₀] [Finite k] [CharP k 2] [Module.Finite k VJ] [Module.Finite k V₀]
+
+omit [Finite k] [CharP k 2] in
+public lemma modelA1Elt_zero :
+    modelA1Elt (0 : V₀ →ₗ[k] VJ) = (1 : SpecialLinearGroup k (VJ × V₀)) := by
+  apply SpecialLinearGroup.ext
+  intro p
+  obtain ⟨v, w⟩ := p
+  simp [modelA1Elt_apply]
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+variable {k : Type} {VJ : Type} {V₀ : Type} [Field k] [AddCommGroup VJ] [Module k VJ] [AddCommGroup V₀] [Module k V₀] [Finite k] [CharP k 2] [Module.Finite k VJ] [Module.Finite k V₀]
+
+omit [Finite k] [CharP k 2] in
+public lemma modelA2Elt_zero :
+    modelA2Elt (0 : VJ →ₗ[k] V₀) = (1 : SpecialLinearGroup k (VJ × V₀)) := by
+  apply SpecialLinearGroup.ext
+  intro p
+  obtain ⟨v, w⟩ := p
+  simp [modelA2Elt_apply]
 
 end CFSG.LinearAlgebra.RootGroupSL

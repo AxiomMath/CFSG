@@ -116,18 +116,10 @@ theorem faithfulOn_of_le {K K' : Subgroup (GLV V)} (h : K ≤ K') (hf : Faithful
     FaithfulOn K I :=
   faithfulOn_iff.2 fun k hk hku => faithfulOn_iff.1 hf k (h hk) hku
 
-theorem restrictHom_injective_of_faithfulOn (hI : Invariant K I) (hf : FaithfulOn K I) :
-    Function.Injective (restrictHom K I hI) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  rw [restrictHom_eq_one_iff] at ha
-  apply Subtype.ext
-  exact (faithfulOn_iff.1 hf) a a.2 ha
-
 @[expose] noncomputable def restrictRangeEquiv (hI : Invariant K I) (hf : FaithfulOn K I) :
     ↥K ≃* ↥(restrictRange K I hI) :=
   MulEquiv.ofBijective (restrictHom K I hI).rangeRestrict
-    ⟨MonoidHom.rangeRestrict_injective_iff.2 (restrictHom_injective_of_faithfulOn hI hf),
+    ⟨MonoidHom.rangeRestrict_injective_iff.2 (SzG11S.Tensor.restrictHom_injective hI hf),
       MonoidHom.rangeRestrict_surjective _⟩
 
 @[simp] theorem coe_restrictRangeEquiv (hI : Invariant K I) (hf : FaithfulOn K I) (k : ↥K) :
@@ -190,7 +182,7 @@ theorem isComponentOf_restrictRange (hKI : Invariant K I) (hLI : Invariant L I) 
       have := B113.isSubnormal_inf_of_le hL.2.1 hKΓ
       rwa [inf_of_le_right hLK] at this
     have h2 : IsSubnormal (L.subgroupOf K) ⊤ := (isSubnormal_subgroupOf_top_iff hLK).2 h1
-    have h3 := CFSG.ComponentClassification.Components.chain_map (restrictHom K I hKI) h2
+    have h3 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (restrictHom K I hKI) h2
     have e1 : (L.subgroupOf K).map (restrictHom K I hKI) = restrictRange L I hLI := by
       ext g
       rw [Subgroup.mem_map, mem_restrictRange_iff hLI]
@@ -205,7 +197,7 @@ theorem isComponentOf_restrictRange (hKI : Invariant K I) (hLI : Invariant L I) 
       rw [← MonoidHom.range_eq_map]
       rfl
     rwa [e1, e2] at h3
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (restrictRangeEquiv hLI hf).symm hL.2.2
 
 end Components
@@ -213,3 +205,21 @@ end Components
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G11.G117
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem selfDual_restrictRange {K : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
+    (hK : Invariant K I) (h : SelfDual K I) : SelfDual (restrictRange K I hK) ⊤ := by
+  obtain ⟨f, hnd, hinv⟩ := h
+  refine ⟨LinearMap.BilinForm.congr (Submodule.topEquiv (R := ZMod 2) (M := ↥I)).symm f,
+    hnd.congr _, ?_⟩
+  intro k' hk' i j i' j' hi hj
+  obtain ⟨k, hkK, hk⟩ := (mem_restrictRange_iff hK).1 hk'
+  simp only [LinearMap.BilinForm.congr_apply]
+  exact hinv k hkK (↑i) (↑j) (↑i') (↑j') (by rw [← hk, hi]) (by rw [← hk, hj])
+
+end CFSG.Quasithin.G11.G117

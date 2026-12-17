@@ -42,104 +42,6 @@ private def sixOneZ {M : Type} [Group M] (L' : Subgroup M) : Subgroup L' where
 private instance sixOneZ_normal {M : Type} [Group M] (L' : Subgroup M) : (sixOneZ L').Normal :=
   Subgroup.normal_of_le_center (fun _ hz => hz.1)
 
-private theorem ggrk_mem_center_of_scalar {n d : ℕ} {K : Type} [Field K]
-    {x : ↥(unitarySU 2 n K d)} {c : K}
-    (hc : ((x : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal (fun _ => c)) :
-    x ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  apply Units.ext
-  simp only [Subgroup.coe_mul, Units.val_mul]
-  rw [hc, ← Matrix.scalar_apply]
-  exact (Matrix.scalar_comm c (fun r' => mul_comm c r')
-    (((y : ↥(unitarySU 2 n K d)) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)).symm
-
-private theorem ggrk_mem_center_of_commutator_mem_center {G : Type*} [Group G]
-    (hG : commutator G = ⊤) {g : G} (hc : ∀ x : G, ⁅g, x⁆ ∈ Subgroup.center G) :
-    g ∈ Subgroup.center G := by
-  have hmul : ∀ x y : G, ⁅g, x * y⁆ = ⁅g, x⁆ * ⁅g, y⁆ := by
-    intro x y
-    have hxc : x * ⁅g, y⁆ = ⁅g, y⁆ * x := Subgroup.mem_center_iff.mp (hc y) x
-    have hcx : ⁅g, y⁆ * x⁻¹ = x⁻¹ * ⁅g, y⁆ := by
-      calc ⁅g, y⁆ * x⁻¹ = x⁻¹ * (x * ⁅g, y⁆) * x⁻¹ := by group
-        _ = x⁻¹ * (⁅g, y⁆ * x) * x⁻¹ := by rw [hxc]
-        _ = x⁻¹ * ⁅g, y⁆ := by group
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    calc g * (x * y) * g⁻¹ * (x * y)⁻¹
-        = g * x * (g⁻¹ * (g * y * g⁻¹ * y⁻¹)) * x⁻¹ := by group
-      _ = g * x * g⁻¹ * (⁅g, y⁆ * x⁻¹) := by rw [commutatorElement_def]; group
-      _ = g * x * g⁻¹ * (x⁻¹ * ⁅g, y⁆) := by rw [hcx]
-      _ = g * x * g⁻¹ * x⁻¹ * (g * y * g⁻¹ * y⁻¹) := by rw [commutatorElement_def]; group
-  have hinv : ∀ u : G, ⁅g, u⁻¹⁆ * ⁅g, u⁆ = 1 := by
-    intro u
-    have h := hmul u⁻¹ u
-    rw [inv_mul_cancel, commutatorElement_one_right] at h
-    exact h.symm
-  have hpow : ∀ x : G, ⁅g, x⁆ = 1 := by
-    intro x
-    have hx : x ∈ commutator G := by rw [hG]; exact Subgroup.mem_top x
-    change x ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ at hx
-    rw [Subgroup.commutator_def] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨a, -, b, -, rfl⟩ := hw
-      have hp : ⁅g, a⁆ * ⁅g, b⁆ = ⁅g, b⁆ * ⁅g, a⁆ :=
-        Subgroup.mem_center_iff.mp (hc b) _
-      have hpi : ⁅g, a⁻¹⁆ = ⁅g, a⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv a)
-      have hqi : ⁅g, b⁻¹⁆ = ⁅g, b⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv b)
-      rw [commutatorElement_def a b, hmul, hmul, hmul, hpi, hqi]
-      calc ⁅g, a⁆ * ⁅g, b⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹
-          = ⁅g, b⁆ * ⁅g, a⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹ := by rw [hp]
-        _ = 1 := by group
-    | one => simp
-    | mul x y _ _ hx hy => rw [hmul, hx, hy, one_mul]
-    | inv x _ hx =>
-      have := hinv x
-      rw [hx, mul_one] at this
-      exact this
-  refine Subgroup.mem_center_iff.mpr fun x => ?_
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hpow x)).symm
-
-private theorem mem_center_map_mulAut {G : Type*} [Group G] (e : MulAut G) {z : G}
-    (hz : z ∈ Subgroup.center G) : e z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨x, rfl⟩ : ∃ x, e x = y := ⟨e⁻¹ y, by simp⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz x]
-
-private theorem ggtorus_exists_diag_pPart
-    {d n p : ℕ} {K : Type} [Field K] [Finite K]
-    {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
-    (hp : p.Prime) (s0 : ↥(unitarySU 2 n K d))
-    (hs0 : ∃ v : Fin d → K, ((s0 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v)
-    {c : L'} (hc : φ s0 = c) (hcp : ∃ k : ℕ, c ^ p ^ k = 1) :
-    ∃ s : ↥(unitarySU 2 n K d),
-      (∃ v : Fin d → K, ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) ∧
-      (∃ k : ℕ, s ^ p ^ k = 1) ∧ φ s = c := by
-  classical
-  have : Finite ↥(unitarySU 2 n K d) := by infer_instance
-  obtain ⟨m, hm⟩ := hcp
-  have hN : orderOf s0 ≠ 0 := (orderOf_pos s0).ne'
-  obtain ⟨e, n', hn'p, hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
-  have hcop : p.Coprime n' := (Nat.Prime.coprime_iff_not_dvd hp).mpr hn'p
-  have hc' : (p ^ m).Coprime n' := (hcop.symm.pow_right m).symm
-  obtain ⟨t, ht⟩ := Nat.chineseRemainder hc' 1 0
-  have ht1 : t ≡ 1 [MOD p ^ m] := ht.1
-  have ht0 : t ≡ 0 [MOD n'] := ht.2
-  refine ⟨s0 ^ t, ?_, ?_, ?_⟩
-  · obtain ⟨v, hv⟩ := hs0
-    exact ⟨v ^ t, by rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hv, diagonal_pow]⟩
-  · obtain ⟨q, hq⟩ := Nat.modEq_zero_iff_dvd.mp ht0
-    refine ⟨e, ?_⟩
-    have hNpow : s0 ^ (p ^ e * n') = 1 := by rw [← hN, pow_orderOf_eq_one]
-    calc (s0 ^ t) ^ p ^ e = s0 ^ (t * p ^ e) := by rw [pow_mul]
-      _ = s0 ^ (n' * q * p ^ e) := by rw [hq]
-      _ = s0 ^ (q * (p ^ e * n')) := by congr 1; ring
-      _ = (s0 ^ (p ^ e * n')) ^ q := by rw [← pow_mul]; congr 1; ring
-      _ = 1 := by rw [hNpow, one_pow]
-  · rw [map_pow, hc, pow_eq_pow_of_modEq ht1 hm, pow_one]
-
 private theorem isComponentOf_map_quot
     {M : Type} [Group M] {L' : Subgroup M} (Z : Subgroup L') [Z.Normal]
     (hZle : Z ≤ Subgroup.center L')
@@ -152,7 +54,7 @@ private theorem isComponentOf_map_quot
     exact hZle
   have hφ : ∀ l, (QuotientGroup.congr Z Z a haZ) ((QuotientGroup.mk' Z) l) =
       (QuotientGroup.mk' Z) (a l) := fun l => QuotientGroup.congr_mk Z Z a haZ l
-  have hperf : ⁅J', J'⁆ = J' := SCFourCover.commutator_eq_self_of_isComponentOf hJ
+  have hperf : ⁅J', J'⁆ = J' := ggComponent_perfect hJ
   exact (SCFourCover.isComponentOf_map_iff (QuotientGroup.mk'_surjective Z) hker hφ hperf).mp hJ
 
 theorem ggTorusGenTableBRk_PSU_six_one
@@ -164,7 +66,7 @@ theorem ggTorusGenTableBRk_PSU_six_one
   intro M _ _ L' E E₁ D' J' dm θ hE hpos hr hC hE₁E hE₁C hcard hN hD'E hCD' hD'E₁ hd1 hJ
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one le_rfl hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one le_rfl hpq
   let Z : Subgroup L' := sixOneZ L'
   have hZ : ∀ z : L', z ∈ Z ↔ z ∈ Subgroup.center L' ∧ ∃ k : ℕ, z ^ 2 ^ k = 1 :=
     fun _ => Iff.rfl
@@ -312,11 +214,11 @@ theorem ggTorusGenTableBRk_PSU_six_one
   have haZ : Z.map a.toMonoidHom = Z := by
     apply le_antisymm
     · rintro - ⟨z, hz, rfl⟩
-      refine ⟨mem_center_map_mulAut a hz.1, ?_⟩
+      refine ⟨mulAut_mem_center a hz.1, ?_⟩
       obtain ⟨k, hk⟩ := hz.2
       exact ⟨k, by rw [← map_pow, hk, map_one]⟩
     · intro z hz
-      refine ⟨a⁻¹ z, ⟨mem_center_map_mulAut a⁻¹ hz.1, ?_⟩, by simp⟩
+      refine ⟨a⁻¹ z, ⟨mulAut_mem_center a⁻¹ hz.1, ?_⟩, by simp⟩
       obtain ⟨k, hk⟩ := hz.2
       exact ⟨k, by rw [← map_pow, hk, map_one]⟩
   obtain ⟨t, D, hD, hDt, hact⟩ := hdiag ⟨dm, hdE⟩

@@ -12,10 +12,6 @@ open CFSG.Quasithin (pairVec)
 
 universe u
 
-theorem kappa_pairVec_zero_one : cocodeCoords.κ (pairVec 0 1) = toW 11 95 := by
-  rw [kappa11_pairVec_mask 0 1 (by decide)]
-  exact congrArg (toW 11) (by decide)
-
 theorem kappa_pairVec_ne_one {i j : Fin 24} (hij : i ≠ j) : cocodeCoords.κ (pairVec i j) ≠ 1 := by
   have hall : ∀ i j : Fin 24, i ≠ j → pairImg11 i j ≠ 0 := by decide +kernel
   have h0 : toW 11 (pairImg11 i j) ≠ toW 11 0 := fun h =>
@@ -51,7 +47,7 @@ theorem fixed_mog22 {w : W11}
   · left
     rw [hm0, toW_zero]
   · right
-    rw [hm95, kappa_pairVec_zero_one]
+    rw [hm95, CFSG.Quasithin.H.Mathieu.kappa11_pairVec_zero_one]
 
 namespace CocodeExtension
 
@@ -79,7 +75,7 @@ theorem eq_of_mem_centralizer_Bduad
     rw [hb] at h1
     change rho11 AutPerm le_rfl σ (e x) = e x
     rw [h1, hconj]
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' i j hij
   let t : ↥AutPerm := ⟨τ, hτ⟩
   let w' : W11 := rho11 AutPerm le_rfl t⁻¹ w
   have ht : rho11 AutPerm le_rfl t w' = w := by

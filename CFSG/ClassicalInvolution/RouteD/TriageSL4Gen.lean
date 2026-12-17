@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.RouteD.GapsR2
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinDict
 public import CFSG.ClassicalInvolution.RouteD.TwinTenModel
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -16,32 +18,6 @@ open scoped MatrixGroups
 open CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.RouteD.Gaps
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 
-
-theorem eq_top_of_index_le_four {L : Type*} [Group L] [Finite L] [Group.IsPerfect L]
-    {H : Subgroup L} (hH : H.index ≤ 4) : H = ⊤ := by
-  classical
-  have hcard : Nat.card (L ⧸ H) ≤ 4 := hH
-  have hsolv : Group.IsSolvable (Equiv.Perm (L ⧸ H)) := Equiv.Perm.isSolvable hcard
-  let φ : L →* Equiv.Perm (L ⧸ H) := MulAction.toPermHom L (L ⧸ H)
-  obtain ⟨n, hn⟩ := hsolv.solvable
-  have h1 : (Subgroup.derivedSeries L n).map φ ≤
-      Subgroup.derivedSeries (Equiv.Perm (L ⧸ H)) n :=
-    Subgroup.map_derivedSeries_le_derivedSeries φ n
-  rw [Group.IsPerfect.derivedSeries_eq_top, hn] at h1
-  have htop : ∀ g : L, φ g = 1 := by
-    intro g
-    have : φ g ∈ Subgroup.map φ (⊤ : Subgroup L) := ⟨g, Subgroup.mem_top g, rfl⟩
-    exact Subgroup.mem_bot.mp (h1 this)
-  rw [eq_top_iff]
-  intro g _
-  have hg : φ g = 1 := htop g
-  have h2 : g • (((1 : L) : L ⧸ H)) = ((1 : L) : L ⧸ H) := by
-    have := congrArg (fun π : Equiv.Perm (L ⧸ H) => π (((1 : L) : L ⧸ H))) hg
-    simpa [φ] using this
-  have h3 : ((g : L) : L ⧸ H) = ((1 : L) : L ⧸ H) := by
-    simpa [MulAction.Quotient.smul_mk] using h2
-  have h4 := QuotientGroup.eq.mp h3
-  simpa using H.inv_mem h4
 
 theorem range_eq_of_central_ker {S L : Type*} [Group S] [Finite S] [Group L]
     [Group.IsPerfect S] (hZ : Nat.card (Subgroup.center S) ≤ 4) (ψ Ψ : S →* L)
@@ -117,7 +93,7 @@ theorem range_le_locImg_of_chain (hq : 4 ≤ p ^ f) (hΩ : InClass p f Ω) (hex 
         · exact hp01
         · exact hp12
       obtain ⟨W, hW⟩ := hpair
-      have hWle : W ≤ H := (linearBlockStandardPair_le_sup hW).trans (sup_le (hLle i) (hLle j))
+      have hWle : W ≤ H := (linearBlockStandardPair_le_sup' hW).trans (sup_le (hLle i) (hLle j))
       exact ⟨W.subgroupOf H, linearBlockStandardPair_subgroupOf hWle hW⟩)
     (iSup_subgroupOf_self L)
   let Ψ : SL(4, GaloisField p f) →* locQuot Ω x :=
@@ -136,7 +112,7 @@ theorem range_le_locImg_of_chain (hq : 4 ≤ p ^ f) (hΩ : InClass p f Ω) (hex 
     CFSG.ClassicalInvolution.ModelFacts.native_isQuasisimple
       (CFSG.ClassicalInvolution.ModelFacts.isQuasisimple_modelUniv .PSL 4 p f hp.out trivial hadm)
   have hΨker : Ψ.ker ≤ Subgroup.center SL(4, GaloisField p f) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqs Ψ.ker with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqs Ψ.ker with h | h
     · exact h
     · exfalso
       have hbot : Ψ.range = ⊥ := by

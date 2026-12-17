@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8FieldNormal
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

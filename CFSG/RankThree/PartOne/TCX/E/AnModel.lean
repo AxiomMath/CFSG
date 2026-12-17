@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.TCX.E.CentralClaims
 public import CFSG.RankThree.PartOne.KLCE.A2Model
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.SLnFamily
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public noncomputable section
 
@@ -541,7 +542,7 @@ theorem an_bridge (E : AnEmbedding τ ν S) {n₀ : ModGL τ L} {Φ₀ Fr : L �
   have hρp : ∀ X : SL(ν, L), E.ρ L ((⇑Θ₀)^[p] X) =
       n₀ ^ p * Units.map (entrywiseHom Fr) (E.ρ L X) * (n₀ ^ p)⁻¹ := by
     intro X
-    rw [hρiter, iterate_F0 (Units.map (entrywiseHom Φ₀)) hn₀fix p, ← hΦK]
+    rw [hρiter, iterate_conj_map_eq (Units.map (entrywiseHom Φ₀)) hn₀fix p, ← hΦK]
   refine ⟨(E.inj L).comp hψinj, ?_, fun d => ?_⟩
   · refine Subgroup.ext fun u => ?_
     rw [Subgroup.mem_inf]

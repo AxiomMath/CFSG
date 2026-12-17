@@ -21,7 +21,7 @@ noncomputable def Sec108Data.nu (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.
 
 theorem Sec108Data.nu_apply (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
     (e : AM.M₀.E) : D.nu AM e = AM.φ ⟨t, D.t_mem_H0⟩ e - e := by
-  simp only [Sec108Data.nu, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+  simp only [Sec108Data.nu, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
 
 private theorem Sec108Data.t_action_sq (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) :
@@ -41,7 +41,7 @@ private theorem Sec108Data.t_action_apply_apply (D : Sec108Data hc t Y)
 private theorem Sec108Data.t_action_isometry (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) (e f : AM.M₀.E) :
     AM.M₀.B (AM.φ ⟨t, D.t_mem_H0⟩ e) (AM.φ ⟨t, D.t_mem_H0⟩ f) = AM.M₀.B e f :=
-  quadModel_B_iso AM.M₀ (AM.φ ⟨t, D.t_mem_H0⟩) (AM.φ_Qf ⟨t, D.t_mem_H0⟩) e f
+  LinFour.B_eq_of_Qf_eq AM.M₀ (AM.φ ⟨t, D.t_mem_H0⟩) (AM.φ_Qf ⟨t, D.t_mem_H0⟩) e f
 
 theorem Sec108Data.nu_comp_nu (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) :
@@ -165,7 +165,7 @@ theorem Sec108Data.finrank_Vsp (D : Sec108Data hc t Y)
     omega
   have hcard : Nat.card (Vt M (LB M Q B) B Z t) =
       Nat.card Z * Nat.card (AM.M₀.img (Vt M (LB M Q B) B Z t)) :=
-    AM.M₀.card_eq (hc.Vt_le_Q t) sec39_Z_le_Vt
+    AM.M₀.card_eq (hc.Vt_le_Q t) aux_Z_le_Vt
   have hVsp : Nat.card (AM.Vsp hc t) =
       Nat.card (AM.M₀.img (Vt M (LB M Q B) B Z t)) := rfl
   have hpow : Nat.card (AM.Vsp hc t) =
@@ -254,7 +254,7 @@ theorem Sec108Data.Pform_nu (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) (e : AM.M₀.E)
     (u : LinearMap.range (D.nu AM)) :
     D.Pform AM ⟨D.nu AM e, LinearMap.mem_range_self _ e⟩ u = AM.M₀.B e u := by
-  simp only [Sec108Data.Pform, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [Sec108Data.Pform, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.quotKerEquivRange_symm_apply_image, dualOnRange]
   rfl
 
@@ -310,6 +310,6 @@ theorem Sec108Data.Pform_map (D : Sec108Data hc t Y)
       LinearMap.range (D.nu AM)) = ⟨AM.φ m (D.nu AM f), hνm ▸ LinearMap.mem_range_self _ _⟩ :=
     Subtype.ext hνm
   rw [hsub]
-  exact quadModel_B_iso AM.M₀ (AM.φ m) (AM.φ_Qf m) e (D.nu AM f)
+  exact LinFour.B_eq_of_Qf_eq AM.M₀ (AM.φ m) (AM.φ_Qf m) e (D.nu AM f)
 
 end CFSG.RankThree.GF2n.Stroth80

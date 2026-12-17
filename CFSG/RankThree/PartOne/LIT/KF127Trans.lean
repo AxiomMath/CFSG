@@ -29,7 +29,7 @@ theorem exists_isTransvectionWith_of_lin (t : V ≃ₗ[K] V)
   have hNx : ∀ x, N x = f x • v := by
     intro x
     have : e (f x) = ⟨N x, hmem x⟩ := by
-      simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      simp only [f, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       rfl
     have h' := congrArg Subtype.val this
     simpa [e, LinearEquiv.toSpanNonzeroSingleton_apply] using h'.symm
@@ -54,7 +54,7 @@ theorem exists_isTransvectionWith_of_lin (t : V ≃ₗ[K] V)
     exact (mul_eq_zero.mp this).resolve_left hx
   refine ⟨v, f, hv, hf0, hfv, fun x => ?_⟩
   have := hNx x
-  simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at this
+  simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at this
   rw [← this]
   abel
 

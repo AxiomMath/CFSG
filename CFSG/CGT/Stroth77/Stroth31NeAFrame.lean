@@ -4,6 +4,7 @@ public import CFSG.CGT.Stroth77.Stroth31DAFrame
 public import CFSG.CGT.Stroth77.Stroth31Frame
 public import CFSG.CGT.Stroth77.Stroth31Wiring
 public import CFSG.GroupTheory.PGroup.OmegaComm
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -126,7 +127,7 @@ theorem omegaIn_one_t100 {D : Subgroup G} {m : ℕ}
   classical
   have : IsMulCommutative D := dD.isMulCommutative
   have hcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a :=
-    fun a ha b hb => mul_comm_mem_of_isMulCommutative ha hb
+    fun a ha b hb => suzPlane_mul_comm_of_mem ha hb
   let K : Subgroup G := Subgroup.closure
     ({(dD.c : G) ^ (2 ^ (m - 1)), (dD.a : G) ^ (2 ^ m),
       (dD.b : G) ^ (2 ^ m)} : Set G)
@@ -318,16 +319,6 @@ theorem stroth31Case3_frame {D : Subgroup G} {m : ℕ}
     False :=
   stroth31Case3 dD hsplit hsub1 hsub2
 
-omit [Finite G] in
-theorem stroth31Case4_frame {D : Subgroup G} {m : ℕ}
-    {dD : StrothWeakTypeData D (StrothTypeIndex.t100 m)} {r : G}
-    (hsplit : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ ∨
-      strothConj r (dD.c : G) = ((dD.c : G))⁻¹ * (strothAB dD) ^ (2 ^ m))
-    (hsub1 : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ → False)
-    (hsub2 : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ * (strothAB dD) ^ (2 ^ m) → False) :
-    False :=
-  stroth31Case4 dD hsplit hsub1 hsub2
-
 
 theorem no_index_four_D_ne_A (F : StrothFrame G) {D : Subgroup G} {m : ℕ}
     {dD : StrothWeakTypeData D (StrothTypeIndex.t100 m)} (h : F.IsD D dD)
@@ -464,7 +455,7 @@ theorem no_index_four_D_ne_A (F : StrothFrame G) {D : Subgroup G} {m : ℕ}
         (hsplit3 r hrC hrD hr2 huv ht hu)
         (hsub1_3 r hrC hrD hr2 huv ht hu) (hsub2_3 r hrC hrD hr2 huv ht hu)
     · intro _ r hrC hrD hr2 huv ht hu hc
-      exact stroth31Case4_frame (dD := dD) (r := r)
+      exact stroth31Case3_frame (dD := dD) (r := r)
         (hsplit4 r hrC hrD hr2 huv ht hu)
         (hsub1_4 r hrC hrD hr2 huv ht hu) (hsub2_4 r hrC hrD hr2 huv ht hu)
   exact hno4 h4

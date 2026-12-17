@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Konvisser.Cases
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 

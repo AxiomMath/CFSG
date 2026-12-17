@@ -31,7 +31,7 @@ theorem generator_square (delta : K) :
   right_inv := star_star
   map_mul' x y := by rw [star_mul, mul_comm]
   map_add' := star_add
-  commutes' x := by
+  map_smul' r x := by
     apply QuadraticAlgebra.ext <;> simp
 
 theorem conjugation_mk (delta s r : K) :
@@ -104,3 +104,16 @@ theorem extension_norm_surjective [Finite K] (delta : K) [Fact (¬ IsSquare delt
   exact hc
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalFourNonsplit
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.OIO
+open CFSG
+open CFSG.ComponentClassification.CatalogueBOrthogonalFourNonsplit
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem card_extension (c₀ : K) : Nat.card (extension c₀) = Nat.card K ^ 2 := by
+  rw [Nat.card_congr (QuadraticAlgebra.equivProd c₀ 0), Nat.card_prod, sq]
+
+end CFSG.ComponentClassification.CatFactsL4U4.OIO

@@ -161,13 +161,6 @@ private theorem exists_prime_dvd_aux {j : ℕ} (hj : 1 ≤ j) :
     rw [hmod]
     exact key _ (Nat.mod_lt _ (by norm_num))
 
-private theorem card_M22 : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  have h3 := Nat.card_congr e.toEquiv
-  omega
-
 theorem IsType198Card.exists_prime (N : ℕ) (hN : IsType198Card N) :
     ∃ r, r.Prime ∧ 7 ≤ r ∧ r ∣ N := by
   rcases hN with ⟨p, k, hp, hk, h3, rfl⟩ | ⟨p, k, hp, hk, h3, h2, rfl⟩ | rfl | rfl
@@ -191,7 +184,7 @@ theorem IsType198Card.exists_prime (N : ℕ) (hN : IsType198Card N) :
     rw [hadd]
     exact (hrd.mul_left (9 * (j + 1))).mul_left _
   · exact ⟨7, by norm_num, le_refl _, by norm_num⟩
-  · rw [card_M22]
+  · rw [KFacts.KS14.card_nativeM22]
     exact ⟨7, by norm_num, le_refl _, by norm_num⟩
 
 theorem IsType198Card.le (N : ℕ) (hN : IsType198Card N) : 7560 ≤ N := by
@@ -226,7 +219,7 @@ theorem IsType198Card.le (N : ℕ) (hN : IsType198Card N) : 7560 ≤ N := by
     have := Nat.mul_le_mul (Nat.mul_le_mul h1 h4) h5
     omega
   · omega
-  · rw [hN, card_M22]
+  · rw [hN, KFacts.KS14.card_nativeM22]
     norm_num
 
 theorem noLocalDatum_of_not_dvd (h : ¬ 27 ∣ Nat.card S) : NoLocalDatum S :=

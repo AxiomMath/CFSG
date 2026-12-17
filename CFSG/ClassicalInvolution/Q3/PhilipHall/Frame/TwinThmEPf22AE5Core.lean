@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWAe5Exit
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Lab
 public import CFSG.ClassicalInvolution.Q3.TL3T61
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -20,10 +21,6 @@ namespace Ae5Q8
 open CFSG.ClassicalInvolution.Q3.AE Wr
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.Ae5Model
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEW.Ae5Mod
-
-theorem exists_even_perm_pair : ∀ m q a b : Fin 5, m ≠ q → a ≠ b →
-    ∃ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 ∧ σ m = a ∧ σ q = b := by
-  decide +kernel
 
 theorem ite_miss_add : ∀ a b y : Fin 5, a ≠ b →
     ((if y ∈ miss a then (1 : ZMod 2) else 0) + (if y ∈ miss b then 1 else 0) =

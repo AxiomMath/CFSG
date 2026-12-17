@@ -11,12 +11,6 @@ open scoped Pointwise
 
 variable {F : Type} [Field F]
 
-theorem sl3_mulVec_mul (g h : SL3 F) (v : Fin 3 → F) :
-    ((g * h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      (g : Matrix (Fin 3) (Fin 3) F) *ᵥ ((h : Matrix (Fin 3) (Fin 3) F) *ᵥ v) := by
-  change ((g : Matrix (Fin 3) (Fin 3) F) * (h : Matrix (Fin 3) (Fin 3) F)) *ᵥ v = _
-  rw [Matrix.mulVec_mulVec]
-
 theorem sl3_one_mulVec (v : Fin 3 → F) : ((1 : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v :=
   Matrix.one_mulVec v
 
@@ -89,7 +83,7 @@ theorem conj_mem_qLn {h g : SL3 F} (hh : h ∈ lnStab) (hg : g ∈ qLn) : h * g 
   intro x hx
   have hx' : ((h⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x ∈ ln01 :=
     mem_lnStab_iff.mp (lnStab.inv_mem hh) x hx
-  rw [sl3_mulVec_mul, sl3_mulVec_mul, hg _ hx', ← sl3_mulVec_mul, mul_inv_cancel, sl3_one_mulVec]
+  rw [M16.coe_mul_mulVec, M16.coe_mul_mulVec, hg _ hx', ← M16.coe_mul_mulVec, mul_inv_cancel, sl3_one_mulVec]
 
 theorem rootElt_two_one_not_mem_lnStab : rootElt 2 1 (1 : F) ∉ lnStab := by
   rintro ⟨-, h⟩
@@ -144,24 +138,6 @@ theorem threeElt_ne_one [CharP F 2] :
   simp only [coe_threeElt] at this
   simp at this
 
-theorem eq_one_of_pow_two_pow_of_pow_three {H : Type*} [Monoid H] {x : H} {k : ℕ}
-    (h1 : x ^ 2 ^ k = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have hd1 := orderOf_dvd_of_pow_eq_one h1
-  have hd3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop ▸ Nat.dvd_gcd hd1 hd3))
-
-theorem charP_two_of_card_eq [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  have hn : n ≠ 0 := by
-    rintro rfl
-    have := Fintype.one_lt_card (α := F)
-    rw [hF] at this
-    simp at this
-  apply ringChar.of_eq
-  rw [FiniteField.even_card_iff_char_two, hF]
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-  simp [pow_succ]
-
 theorem isPGroup_qLn [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
     IsPGroup 2 (qLn : Subgroup (SL3 F)) :=
   (isPGroup_sStar hF).to_le qLn_le_sStar
@@ -177,24 +153,5 @@ theorem exists_map_conj_eq_sStar [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
   simp only [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at this
   rw [Subgroup.pointwise_smul_def] at this
   exact this
-
-theorem card_pt0 [Finite F] : Nat.card (pt0 : Submodule F (Fin 3 → F)) = Nat.card F := by
-  let e : F ≃ (pt0 : Submodule F (Fin 3 → F)) :=
-    { toFun := fun c => ⟨![c, 0, 0], ⟨rfl, rfl⟩⟩
-      invFun := fun x => (x : Fin 3 → F) 0
-      left_inv := fun c => rfl
-      right_inv := fun x => by
-        apply Subtype.ext
-        funext k
-        fin_cases k
-        · rfl
-        · exact x.2.1.symm
-        · exact x.2.2.symm }
-  rw [← Nat.card_congr e]
-
-theorem card_top_vec [Finite F] :
-    Nat.card (⊤ : Submodule F (Fin 3 → F)) = Nat.card F ^ 3 := by
-  rw [Nat.card_congr (Submodule.topEquiv : (⊤ : Submodule F (Fin 3 → F)) ≃ₗ[F] _).toEquiv,
-    Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
 
 end CFSG.Quasithin.MS93

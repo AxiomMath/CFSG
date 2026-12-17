@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,15 +32,6 @@ private theorem trans_prod_fixed {g : MulAut V} (O : Finset V) (hg : ∀ y, y �
     simp
   · intro a ha
     rfl
-
-omit [Finite V] in
-private theorem trans_mem_normalizer {X L : Subgroup (MulAut V)}
-    (hLn : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L) : X ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-  fun x hx => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro l
-    refine ⟨hLn x hx l, fun h => ?_⟩
-    simpa [mul_assoc] using hLn x⁻¹ (X.inv_mem hx) _ h
 
 theorem exists_split_of_fixed (hV : ∀ v : V, v ^ 2 = 1)
     {X L S : Subgroup (MulAut V)} (hLX : L ≤ X) (hLn : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L)
@@ -95,7 +87,7 @@ theorem exists_split_of_fixed (hV : ∀ v : V, v ^ 2 = 1)
     exact fun g hg => hXF hg
   have hodd : Odd O.card := by
     have hB : IsSylowTwoOf (S ⊓ L) L :=
-      B6.isSylowTwoOf_inf_normal hS hLX (trans_mem_normalizer hLn)
+      B6.isSylowTwoOf_inf_normal hS hLX (le_normalizer_of_conj' hLn)
     have hset : (O : Set V) = MulAction.orbit ↥L z := by
       ext y
       rw [Finset.mem_coe, hmemO, MulAction.mem_orbit_iff]

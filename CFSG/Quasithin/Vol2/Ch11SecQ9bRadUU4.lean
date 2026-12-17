@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecOE6G
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bI2b
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bRadUU2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

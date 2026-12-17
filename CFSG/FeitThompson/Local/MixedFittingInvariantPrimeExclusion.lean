@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Local.CentralRankThreeConstrainedTransitivity
 import CFSG.FeitThompson.Local.SubnormalConstrainedTransitivity
 import CFSG.FeitThompson.Local.FiniteNilpotentSubnormal
 import CFSG.FeitThompson.Local.MaximalNormalizedPSubgroupSingletonTrivial
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 namespace CFSG.FeitThompson
 
@@ -126,7 +127,7 @@ theorem maximalNormalizedPSubgroups_mixedFitting_subset [IsSimpleGroup G]
   refine maximalNormalizedPSubgroups_subset_of_isSubnormal hna hsolv
     h.bot_lt_mixedFittingCentralizer hcon (mem_subgroupPrimeSupportCompl_iff.1 hq).1 hqT
     (mixedFittingCentralizer_le M E) h.mixedFitting_lt_top h.isPiSubgroup_mixedFitting
-    (isSubnormal_of_finite_of_isNilpotent _) fun Q₁ hQ₁ Q₂ hQ₂ => ?_
+    (isSubnormal_of_isNilpotent _) fun Q₁ hQ₁ Q₂ hQ₂ => ?_
   rw [hsing, Set.mem_singleton_iff] at hQ₁ hQ₂
   exact ⟨1, one_mem _, by simp [hQ₁, hQ₂]⟩
 

@@ -72,19 +72,6 @@ theorem card_commW_zpowers (σ : Perm (Fin 5)) :
   rw [← Nat.card_eq_finsetCard]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun w => mem_commW_zpowers_iff σ w)
 
-theorem mem_zpowers_iff_of_mul_self {G : Type} [Group G] {x y : G} (h : x * x = 1) :
-    y ∈ Subgroup.zpowers x ↔ y = 1 ∨ y = x := by
-  have hx : x ^ 2 = 1 := by rw [pow_two]; exact h
-  rw [mem_zpowers_iff_of_pow_eq_one hx (by norm_num)]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl (pow_zero x)
-    · exact Or.inr (pow_one x)
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, pow_zero x⟩
-    · exact ⟨1, by norm_num, pow_one _⟩
-
 theorem ep_mul_self (a b : Fin 5) : ep a b * ep a b = 1 := orth.sq _
 
 theorem vp_mul_self (p : Fin 5) : vp p * vp p = 1 := orth.sq _

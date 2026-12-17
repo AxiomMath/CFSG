@@ -5,6 +5,15 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Inputs522
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Thm4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem522S331
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -154,8 +163,8 @@ theorem commutator_eq_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
       rw [← hV₂def, hb'] at this
       exact Subgroup.mem_bot.mp this)
     have hloc : IsTwoLocal (Subgroup.normalizer (V₂ : Set G)) :=
-      ⟨V₂, hV₂ne, isPGroup_of_isElemAbelian s.isElemAbelian_V₂, rfl⟩
-    obtain ⟨M', hM', hle'⟩ := exists_maxTwoLocal_ge hloc
+      ⟨V₂, hV₂ne, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.isElemAbelian_V₂, rfl⟩
+    obtain ⟨M', hM', hle'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hM'eq := (s.hyp.isUniqueM_F4 h5114).2 M' ⟨hM', hHN.trans hle'⟩
     exact (le_normalizer_conjClosure Z₁ D₃).trans (hM'eq ▸ hle')
 
@@ -204,7 +213,7 @@ theorem conj_eq_mul_of_not_mem_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFac
       rw [hback, h, hu1]; group
     · apply hbz
       rw [hback, h, hu1]
-      exact inv_conj_eq_self hxz
+      exact inv_fix hxz
   · rcases s.eq_one_or_eq hz hz1 hu with hu1 | hu1
     · exfalso
       refine hxC (s.mem_centralizer_of_conj_eq_F4 hz hz1 hd hd1 h5114 hF hxz ?_)
@@ -217,7 +226,7 @@ theorem mul_mem_centralizer_of_swap_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2Tor
   obtain ⟨hzb, hb2, -, -⟩ := s.b_props_F4 hz hz1 hd hd1 h5114
   have hz2 : z ^ 2 = 1 := (mem_quasithinOmegaOneCenter_iff.mp (s.Z₁_le_Z hz)).2.2
   have hc := s.c_eq_F4 hz hz1 hd hd1 h5114 hF
-  have hxz' := inv_conj_eq_self hxz
+  have hxz' := inv_fix hxz
   have hxb' := inv_conj_eq_of_conj_eq hz2 hxz hxb
 
   have hbzb : (d * z * d⁻¹) * (z * (d * z * d⁻¹)) = z := by
@@ -339,7 +348,7 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
 
   have hL₂N : L₂ ≤ Subgroup.normalizer (P : Set G) := hL₂G.trans hPG
   have h3 : ⁅⁅L₂, Q⁆, C⁆ ≤ P := by
-    refine commutator_commutator_le_of_rotate hL₂N (hQG.trans hPG) (hCG₂.trans hPG) ?_ ?_
+    refine covtwoc_three_subgroups_le hL₂N (hQG.trans hPG) (hCG₂.trans hPG) ?_ ?_
     · rw [Subgroup.commutator_comm Q C]
       exact (Subgroup.commutator_mono hCQP le_rfl).trans
         (Subgroup.le_normalizer_iff_commutator_le_left.mp hL₂N)
@@ -380,7 +389,7 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
     have hd21 : d ^ 2 ≠ 1 := by
       intro h1
       apply hd1
-      have hd3 := pow_three_of_mem_of_card_three s.card_D₃ hd
+      have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ hd
       calc d = d ^ 3 * (d ^ 2)⁻¹ := by group
         _ = 1 := by rw [hd3, h1]; group
     rw [← zpowers_eq_of_card_prime Nat.prime_three s.card_D₃ (D₃.pow_mem hd 2) hd21]
@@ -388,9 +397,9 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
   have hL₂Y : L₂ ≤ Y := by
     have hL₂YS : L₂ ≤ Y ⊔ S := hL₂S.trans (sup_le hD₃Y le_sup_right)
     refine conjClosure_le fun t ht e he => ?_
-    refine mem_of_odd_of_mem_sup hS2 hSY (hL₂YS (mem_conjClosure ht he)) ?_
+    refine odd_mem_of_sup hS2 hSY (hL₂YS (mem_conjClosure ht he)) ?_
     have h3' : (t * e * t⁻¹) ^ 3 = 1 := by
-      rw [conj_pow, pow_three_of_mem_of_card_three s.card_D₃ he]
+      rw [conj_pow, LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ he]
       group
     exact Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one h3')
 
@@ -401,7 +410,7 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
     exact h1.trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf (hh.isSylowTwoOf hTG))
   have hCL₂ : C ≤ Subgroup.normalizer (L₂ : Set G) := by
     intro c hc
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hle : L₂ ≤ L₂.comap (MulAut.conj c).toMonoidHom := by
       refine conjClosure_le fun t ht e he => ?_
@@ -416,9 +425,9 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
           rw [commutatorElement_def]; group
         rw [e1]
         exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hcx) (Subgroup.mem_sup_left hx')
-      refine mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 C) (hPT.trans hTL₂) hmem ?_
+      refine odd_mem_of_sup (pCoreOf_isPGroup 2 C) (hPT.trans hTL₂) hmem ?_
       have h3' : (c * (t * e * t⁻¹) * c⁻¹) ^ 3 = 1 := by
-        rw [conj_pow, conj_pow, pow_three_of_mem_of_card_three s.card_D₃ he]
+        rw [conj_pow, conj_pow, LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ he]
         group
       exact Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one h3')
     exact hle hx
@@ -451,7 +460,7 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
       have hw : (e * g) * q⁻¹ ∈ C := by
         apply s.mem_centralizer_of_conj_eq_F4 hz hz1 hd hd1 h5114 hF
         · rw [show e * g * q⁻¹ * z * (e * g * q⁻¹)⁻¹ = (e * g) * (q⁻¹ * z * q) * (e * g)⁻¹ by
-            group, inv_conj_eq_self hqz, hyz]
+            group, inv_fix hqz, hyz]
         · rw [show e * g * q⁻¹ * (d * z * d⁻¹) * (e * g * q⁻¹)⁻¹ =
             (e * g) * (q⁻¹ * (d * z * d⁻¹) * q) * (e * g)⁻¹ by group, hqb',
             show (e * g) * (z * (d * z * d⁻¹)) * (e * g)⁻¹ =
@@ -468,7 +477,7 @@ theorem normalizer_le_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) (h521 
   have hconj : ∀ y ∈ G₂, y ∈ Subgroup.normalizer (L₂ : Set G) →
       y ∈ Subgroup.normalizer ((D₃ ⊔ P : Subgroup G) : Set G) := by
     intro y hyG hyL
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hle : D₃ ⊔ P ≤ (D₃ ⊔ P).comap (MulAut.conj y).toMonoidHom := by
       refine sup_le ?_ ?_
@@ -546,7 +555,7 @@ theorem two_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h519 : Stmt5_1_19_F4)
         have h1 := hh.card_quot_dvd_card_autOn hLW₁ hW₁ne
         obtain ⟨-, Kf, _, _, π, -, hKf, hπ, -⟩ := hW₁.exists_equiv
         have h2 : Nat.card ↥(autOn L W₁) ≤ 60 := by
-          rw [← OrthFour.card_statedSL_two (K := Kf) (by rw [hKf]; norm_num)]
+          rw [← RankThree.GF2n.Stroth80.card_statedSL_two_four (K := Kf) (by rw [hKf]; norm_num)]
           exact Nat.card_le_card_of_surjective π hπ
         have h3 := (Nat.le_of_dvd Nat.card_pos h1).trans h2
         rw [card_of_lieModel_L2 (by omega) hh.lie] at h3
@@ -600,7 +609,7 @@ theorem two_F4 (hF : L2TorusFact) (h510 : Stmt5_1_10_F4) (h519 : Stmt5_1_19_F4)
       intro y hy
       have hyC : y ∈ V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
         ⟨hZV hy, Subgroup.centralizer_le (show T ⊓ L ≤ T from inf_le_left)
-          (quasithinOmegaOneCenter_le_inf T (s.Z₁_le_Z hy)).2⟩
+          (SzF53B2.B2Base.zb_le_S T (s.Z₁_le_Z hy)).2⟩
       exact Subgroup.mem_centralizer_iff.mp (hKer' hyC) x (Subgroup.mem_zpowers _)
     have hD₃x : ∀ e ∈ D₃, (x : G) * e = e * x := by
       intro e he

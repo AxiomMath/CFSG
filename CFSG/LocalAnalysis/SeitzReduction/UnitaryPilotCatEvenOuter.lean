@@ -20,7 +20,7 @@ theorem sumTypeDet_of_simple {m : ℕ} (hdet : SUmEvenTypeDetAt m) {D : Type} [G
     t = .PSU ∧ n = m ∧ f' = f :=
   hdet (D ⧸ center D) f t n f' hDm hadm
     (LinearPilot.lieModel_quotient_center_of_center_eq_bot
-      (F4Pilot.center_eq_bot_of_isQuasisimple hq hs) hD)
+      (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs) hD)
 
 @[expose] def CatSUmEvenOuterFamilyAt (τ : StatedLieTag) (m : ℕ) : Prop :=
   ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.S1549CD1
 public import CFSG.Quasithin.Background.S1549CBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem claim_e (h11 : StageLemma14111) (h113 : StageLemma14113) (cx : Ctx49 G T
   have h := cx.c.hyp
   refine { toHypF91 := cx.hF91 h113 hH, weak_f := fun g hg => ?_, case_g := Or.inr ?_ }
   ·
-    obtain ⟨z, hzZ, -, hzall⟩ := S1417.exists_eq_of_card_eq_two h.lemma_15_3_2_two.2
+    obtain ⟨z, hzZ, -, hzall⟩ := exists_of_card_two h.lemma_15_3_2_two.2
     have hzV : z ∈ VZ T M := h.Z_le_VZ hzZ
     have hgz : g * z * g⁻¹ ∈ VZ T M := by
       have := mem_conjSub.mp (hg hzZ)
@@ -75,13 +76,13 @@ theorem claim_e (h11 : StageLemma14111) (h113 : StageLemma14113) (cx : Ctx49 G T
       calc conjSub g⁻¹ (VZ T M) = conjSub ((m⁻¹ * g)⁻¹ * m⁻¹) (VZ T M) := by rw [← e]
         _ = conjSub (m⁻¹ * g)⁻¹ (conjSub m⁻¹ (VZ T M)) := conjSub_mul _ _ _
         _ = conjSub (m⁻¹ * g)⁻¹ (VZ T M) := by
-          rw [F7.conjSub_eq_of_mem_normalizer (h.le_normalizer (M.inv_mem hmM))]
+          rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer (M.inv_mem hmM))]
     rw [hconj]
     refine Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun v hv => ?_
     refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
     have hyU : y ∈ VH T M Mc := HypF91.conjSub_le_conjClosure (Mc.inv_mem hcMc) hy
     have hvU : v ∈ VH T M Mc := le_conjClosure (VZ T M) Mc hv
-    exact F7.isElemAbelian_comm hd hyU hvU
+    exact StandardType.a8nr_comm_of_mem hd hyU hvU
   ·
     intro x hx hne g hg
     rcases cx.r47 x hx.2 with h0 | h1

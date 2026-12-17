@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.SteinbergBYTwoCoreResidual
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.LemmaF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -84,7 +85,7 @@ theorem le_of_map_le_map_of_closure_odd {Y : Type*} [Group Y] {L D : Subgroup X}
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   have : ((L ⊓ D).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (CFSG.QuasithinUnique.SteinbergBY.inf_le_normalizer Subgroup.le_normalizer
+      (le_normalizer_inf_of_le Subgroup.le_normalizer
         (Subgroup.le_normalizer_of_normal))
   have h2 : IsPGroup 2 (L ⧸ (L ⊓ D).subgroupOf L) := by
     have hP : IsPGroup 2 ↥(L.map π) := (hker.map π).to_le hLπ
@@ -103,7 +104,7 @@ theorem normal_of_subgroupOf_characteristic_of_sup_eq_top {C R P : Subgroup X}
     (hsup : Subgroup.normalizer (R : Set X) ⊔ P = ⊤)
     (hPC : P ≤ Subgroup.normalizer (C : Set X)) : C.Normal := by
   have hNR : Subgroup.normalizer (R : Set X) ≤ Subgroup.normalizer (C : Set X) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf R)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h
   refine Subgroup.normalizer_eq_top_iff.mp ?_

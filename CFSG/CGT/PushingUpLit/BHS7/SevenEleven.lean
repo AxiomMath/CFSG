@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.BlockJ
 public import CFSG.CGT.PushingUpLit.BHS7.ClaimA
 public import CFSG.CGT.PushingUpLit.BHS7.SevenEight
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem commutator_zSub_le_centralizer (h : MinCex G T) {F L : Subgroup Γ} (hF 
   have hF' : IsBTBlock L S F := isBTBlock_of_super hT hF hLG.le hFL hS hBS hn
   have hb : baum S = baum T := baum_eq_of_isPGroup_of_baum_le hT hS.2.1 (hS.1.trans hLG.le) hBS
   have hWZ : ⁅blockW F, omegaOneCenterOf (baum S)⁆ = ⊥ :=
-    commutator_blockW_omegaOneCenter_baum hcharL (isSylowOf_of_isSylowTwoOf hS) hF' hsub
+    commutator_blockW_omegaOneCenter_baum hcharL (AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hS) hF' hsub
   have hVQ : vSub G T ≤ pCoreOf 2 G := vSub_le_pCoreOf h.charTwo hT
   have hFV : F ≤ Subgroup.normalizer (vSub G T : Set Γ) := hF.le.trans (le_normalizer_vSub G T)
   have hne : ⁅F, vSub G T⁆ ≠ ⊥ := commutator_vSub_ne_bot hF.le hn
@@ -52,7 +53,7 @@ theorem commutator_zSub_le_centralizer (h : MinCex G T) {F L : Subgroup Γ} (hF 
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_blockW F hg) w).mp hw
   intro z hz f hf
   have hz' : z ∈ omegaOneCenterOf (baum S) := by rw [hb]; exact hz
-  have hzB : z ∈ baum T := C1GN.omegaOneCenterOf_le_self (baum T) hz
+  have hzB : z ∈ baum T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (baum T) hz
   have hzN : z ∈ Subgroup.normalizer (F : Set Γ) := baum_le_normalizer_of_isBTBlock hF hzB
   have hzc : ∀ w ∈ blockW F, w * z = z * w := fun w hw => by
     have h1 : ⁅w, z⁆ ∈ (⁅blockW F, omegaOneCenterOf (baum S)⁆ : Subgroup Γ) :=

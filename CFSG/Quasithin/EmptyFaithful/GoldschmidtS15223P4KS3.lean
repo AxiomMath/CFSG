@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,22 +44,6 @@ theorem card_oTwoUpper_le_three {L : Subgroup Q} (hL : Nat.card L = 6) :
   calc Nat.card (oTwoUpper L) ≤ Nat.card (Subgroup.zpowers (g : Q)) := Subgroup.card_le_of_le hle
     _ = 3 := by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hg]
 
-theorem le_normalizer_of_commute {A B : Subgroup Q} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set Q) := fun a ha => by
-  have key : ∀ a' ∈ A, ∀ x ∈ B, a' * x * a'⁻¹ = x := fun a' ha' x hx => by
-    rw [h a' ha' x hx, mul_assoc, mul_inv_cancel, mul_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [key a ha b hb]
-    exact hb
-  · intro hb
-    have h1 := key a⁻¹ (A.inv_mem ha) _ hb
-    have e : a⁻¹ * (a * b * a⁻¹) * a⁻¹⁻¹ = b := by group
-    rw [e] at h1
-    exact h1.symm ▸ hb
-
 theorem eq_oTwoUpper_of_card_three {P₁ P₂ N C : Subgroup Q} (e₁ : ↥P₁ ≃* Equiv.Perm (Fin 3))
     (h₂ : Nat.card P₂ = 6) (hcomm : ∀ a ∈ P₁, ∀ b ∈ P₂, a * b = b * a) (hinf : P₁ ⊓ P₂ = ⊥)
     (hN : ∀ x ∈ N, x ^ 3 = 1) (hNle : N ≤ P₁ ⊔ P₂) (hCN : C ≤ N) (hC : Nat.card C = 3)
@@ -87,7 +74,7 @@ theorem eq_oTwoUpper_of_card_three {P₁ P₂ N C : Subgroup Q} (e₁ : ↥P₁ 
   have hc3 : (c : Q) ^ 3 = 1 := hN _ (hCN hcC)
   have hc1' : (c : Q) ≠ 1 := fun h => hc1 (Subtype.ext h)
   obtain ⟨p₁, hp₁, p₂, hp₂, hcp⟩ : (c : Q) ∈ (P₁ : Set Q) * (P₂ : Set Q) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right P₁ P₂ (le_normalizer_of_commute hcomm)]
+    rw [← Subgroup.coe_mul_of_left_le_normalizer_right P₁ P₂ (shift_le_normalizer_of_comm hcomm)]
     exact hNle (hCN hcC)
   have hcp : p₁ * p₂ = (c : Q) := hcp
   have hp12 : p₁ * p₂ = p₂ * p₁ := hcomm p₁ hp₁ p₂ hp₂

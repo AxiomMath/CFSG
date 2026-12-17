@@ -11,21 +11,12 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
 open CFSG.AGLEmbedding CFSG.LieType.BorelTits CFSG.Quasithin.SmithC27
   CFSG.LieType.Universal.SpecialLinear CFSG.Assembly.LowTwoRank
 
-theorem exists_sylow_of_isSylowTwoOf' {X : Type} [Group X] {S : Subgroup X}
-    (hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤) :
-    ∃ P : Sylow 2 X, (P : Subgroup X) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hi : ¬ 2 ∣ S.index := by
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  exact ⟨hS.2.1.toSylow hi, rfl⟩
-
 section Main
 
 
 theorem simpleStmt_of_psl {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y CFSG.Assembly.LowTwoRank.StatedLieTag.PSL n 2 f) : SimpleStmt Y := by
-  have hsimple : IsSimpleGroup Y := CFSG.Quasithin.Vol2.Ch10.A312A.isSimpleGroup_of_stated h
+  have hsimple : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h
   obtain ⟨F, hF, hFfin, hcard, ⟨e⟩⟩ := h.2
   let _ := hF
   let _ := hFfin
@@ -54,7 +45,7 @@ theorem simpleStmt_of_psl {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
     (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F)))
     (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk'])
     (isChevComponent_sl (F := F) hk).1
-  have hq : CFSG.IsQuasisimple Y := isQuasisimple_of_mulEquiv e' hqPSL
+  have hq : CFSG.IsQuasisimple Y := LocalCores.isQuasisimple_of_mulEquiv e' hqPSL
   have hZ : Subgroup.center Y = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h1 | h1
     · exact h1
@@ -84,7 +75,7 @@ theorem simpleStmt_of_psl {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
   have hrad := CFSG.Quasithin.C22Pf.isRadicalParabolic_c224_holds Y (Or.inl hEven) R le_top hRbot
     hR2 hR.symm
   obtain ⟨-, S, hS, hSN⟩ := hrad
-  obtain ⟨T, hT⟩ := exists_sylow_of_isSylowTwoOf' hS
+  obtain ⟨T, hT⟩ := Quasithin.QA24.exists_sylow_two_of_top hS
   have hpar : ∃ T : Sylow 2 Y, Subgroup.normalizer ((T : Subgroup Y) : Set Y) ≤
       (⊤ : Subgroup Y) ⊓ Subgroup.normalizer (R : Set Y) :=
     ⟨T, by rw [hT]; simpa using hSN⟩

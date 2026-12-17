@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcEField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -9,12 +12,6 @@ namespace CFSG.ComponentClassification.Foote5.OddLieCore.Exc
 open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.Assembly.LowTwoRank
-
-theorem pow_pow_eq_self_of_pow_eq_self {M : Type*} [Monoid M] {c : M} {N : ℕ}
-    (h : c ^ N = c) (k : ℕ) : c ^ (N ^ k) = c := by
-  induction k with
-  | zero => rw [pow_zero, pow_one]
-  | succ k ih => rw [pow_succ, pow_mul, ih, h]
 
 theorem card_fixSubfield_of_odd_orderOf {K : Type} [Field K] {p e : ℕ} (hp : p.Prime)
     (he : 1 ≤ e) (hK : Nat.card K = (p ^ e) ^ 2) (δ : K ≃+* K) (hδ : ∀ c, δ c = c ^ (p ^ e))
@@ -62,7 +59,7 @@ theorem card_fixSubfield_of_odd_orderOf {K : Type} [Field K] {p e : ℕ} (hp : p
   have hpe : p ^ e = ((p ^ e') ^ 2) ^ k * p ^ e' := by
     calc p ^ e = (p ^ e') ^ (2 * k + 1) := by rw [he', hk, mul_comm, pow_mul]
       _ = ((p ^ e') ^ 2) ^ k * p ^ e' := by rw [pow_succ, pow_mul]
-  rw [hδ, hpe, pow_mul, pow_pow_eq_self_of_pow_eq_self hc2]
+  rw [hδ, hpe, pow_mul, pow_pow_eq_self_of_pow_eq hc2]
 
 theorem outerCoreTrivAt_graph_field_E6
     {K : Type} [Field K] [Finite K] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e)
@@ -123,7 +120,7 @@ theorem outerCoreTrivAt_graph_field_E6
   have hrJ : ∀ j ∈ (graphFixedRootGroup TwistTag.E6 K δ.toRingHom).subgroupOf
       (adjointGroup TwistTag.E6.tag K), r j = j :=
     fun j hj => fix_of_fixed_normal_simple hZ hRodd hRi hRc hJfix hJnorm hJs hJna hr hj
-  have hro : Odd (orderOf r) := odd_orderOf_of_mem hRodd hr
+  have hro : Odd (orderOf r) := ABGTheoremB.odd_orderOf_of_mem hRodd hr
   obtain ⟨g, a, φ, ε, hgaφ⟩ := hNF r
   have hΘr : Θ r ^ orderOf r = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
   rw [hΘ r g a φ ε hgaφ] at hΘr
@@ -165,7 +162,7 @@ theorem outerCoreTrivAt_graph_field_E6
   have hφfix : ∀ y : ModGL TwistTag.E6.tag (fixSubfield φ),
       Units.map (entrywiseHom φ.toRingHom) (baseChangeGL (fixSubfield φ).subtype y) =
         baseChangeGL (fixSubfield φ).subtype y := fun y => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hφK']
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hφK']
   have hxC : ∀ y ∈ graphFixedRootGroup TwistTag.E6 (fixSubfield φ)
       (fixSubfieldRestrict δ φ).toRingHom,
       x * baseChangeGL (fixSubfield φ).subtype y = baseChangeGL (fixSubfield φ).subtype y * x := by
@@ -186,7 +183,7 @@ theorem outerCoreTrivAt_graph_field_E6
     ((algebraMap K (AlgebraicClosure K)).comp (fixSubfield φ).subtype)
   have hzG : baseChangeGL (algebraMap K (AlgebraicClosure K)) x ∈
       adjointGroup TwistTag.E6.tag (AlgebraicClosure K) := by
-    rw [hx, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag (AlgebraicClosure K) _).1
   have hz1 : baseChangeGL (algebraMap K (AlgebraicClosure K)) x = 1 := by

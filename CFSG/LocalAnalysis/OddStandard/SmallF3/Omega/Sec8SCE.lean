@@ -31,7 +31,7 @@ theorem asc82FinkCE_of (hSyl : Asc82FinkSylow) : Asc82FinkCE := by
     change (E.subgroupOf (Subgroup.normalizer (E : Set G))).Normal
     infer_instance
   have hOn : ((oddCoreIn X).subgroupOf X).Normal := (oddCoreIn_normal X).2
-  have hOodd : Odd (Nat.card (oddCoreIn X)) := odd_card_oddCoreIn X
+  have hOodd : Odd (Nat.card (oddCoreIn X)) := s888GT3_odd_card_oddCoreIn X
   have hcomm := commute_of_normal_two_odd hEX (oddCoreIn_normal X).1 hEn hOn hP2 hOodd
   have hOCX : oddCoreIn X ≤ C := by
     intro o ho

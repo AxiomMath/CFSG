@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGFacts26
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,21 +58,6 @@ section Map
 
 variable {M M' : Type} [Group M] [Group M']
 
-theorem congr_conj (e : M ≃* M') (c : M) :
-    MulAut.congr e (MulAut.conj c) = MulAut.conj (e c) :=
-  MulEquiv.ext fun x => by
-    change e (c * e.symm x * c⁻¹) = e c * x * (e c)⁻¹
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-theorem isSylowTwoOf_map_equiv (e : M ≃* M') {S : Subgroup M} (h : IsSylowTwoOf S ⊤) :
-    IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, h.2.1.map _, ?_⟩
-  have h2 := h.2.2
-  rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at h2
-  rw [show ((S.map e.toMonoidHom).subgroupOf ⊤).index = (S.map e.toMonoidHom).index
-    from Subgroup.relIndex_top_right _, Subgroup.index_map_of_bijective e.bijective]
-  exact h2
-
 theorem AutConf.map (e : M ≃* M') {ν : MulAut M} {Lb Pb : Subgroup (MulAut M)}
     (h : AutConf M ν Lb Pb) :
     AutConf M' (MulAut.congr e ν) (Lb.map (MulAut.congr e).toMonoidHom)
@@ -80,7 +66,7 @@ theorem AutConf.map (e : M ≃* M') {ν : MulAut M} {Lb Pb : Subgroup (MulAut M)
   ne_one h1 := h.ne_one ((MulAut.congr e).injective (h1.trans (map_one _).symm))
   sylow := by
     obtain ⟨S, hS, hSν⟩ := h.sylow
-    refine ⟨S.map e.toMonoidHom, isSylowTwoOf_map_equiv e hS, ?_⟩
+    refine ⟨S.map e.toMonoidHom, AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hS, ?_⟩
     rintro _ ⟨s, hs, rfl⟩
     change e (ν (e.symm (e s))) = e s
     rw [MulEquiv.symm_apply_apply, hSν s hs]
@@ -127,7 +113,7 @@ theorem AutConf.map (e : M ≃* M') {ν : MulAut M} {Lb Pb : Subgroup (MulAut M)
       rwa [MulEquiv.symm_apply_apply] at h3
     refine ⟨_, h.norm _ hc' l hl, ?_⟩
     change MulAut.congr e (MulAut.conj (e.symm c) * l * (MulAut.conj (e.symm c))⁻¹) = _
-    rw [map_mul, map_mul, map_inv, congr_conj, MulEquiv.apply_symm_apply]
+    rw [map_mul, map_mul, map_inv, congr_conj', MulEquiv.apply_symm_apply]
     rfl
   le := Subgroup.map_mono h.le
   elem := by

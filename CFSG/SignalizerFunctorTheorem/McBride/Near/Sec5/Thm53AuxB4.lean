@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxB3
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +32,7 @@ theorem isSolvableSection_of_eq_sup {X K R : Subgroup G} (hRX : R ≤ X) (hKX : 
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective (K.subgroupOf X) q
     have hx' : x ∈ K ⊔ R := hX ▸ hx
     obtain ⟨k, hk, r, hr, hkr⟩ :=
-      (Thm53A.mem_sup_iff_mul (H := K) (K := R) (fun r hr => hKn (hRX hr))).mp hx'
+      (mem_sup_iff_mul_of_le_normalizer' (Q := K) (P := R) (fun r hr => hKn (hRX hr))).mp hx'
     refine ⟨⟨r, hr⟩, ?_⟩
     show QuotientGroup.mk' (K.subgroupOf X) ⟨r, hRX hr⟩ =
       QuotientGroup.mk' (K.subgroupOf X) ⟨x, hx⟩
@@ -117,8 +119,8 @@ theorem dset_subset_bot
       (Subgroup.inclusion_injective (inf_le_left : S ⊓ θ e ≤ S))
   have hsecXK : IsSolvableSection (θ e) (kOf (θ e)) :=
     isSolvableSection_of_eq_sup inf_le_right (kOf_le _) (Thm41Aux.le_normalizer_kOf _) hRsol hXK
-  have hPYX := thetaM_thetaL_mem_pairsYX hθ hY hcY
-  have hKM : kOf (θ e) ≤ thetaM p A θ Y (θ e) := kOf_le_thetaM hθ hY hcY
+  have hPYX := thetaM_thetaL_mem_pairsYX' hθ hY hcY
+  have hKM : kOf (θ e) ≤ thetaM p A θ Y (θ e) := kOf_le_thetaM' hθ hY hcY
   have hiP : (thetaM p A θ Y (θ e), thetaL p A θ Y (θ e)) ∈ iPairs A (θ e) := by
     have : (thetaM p A θ Y (θ e), thetaL p A θ Y (θ e)) ∈ iPairsY A (θ e) Y := by
       rw [← pairsYX_eq_iPairsY hθ hXm]
@@ -134,7 +136,7 @@ theorem dset_subset_bot
   have hM₂M₁ : M₂ ≤ M₁ := hP.2.2.1.2.2.1.le
   have hnK : IsNormalIn (kOf (θ e) ⊓ M₂) (kOf (θ e) ⊔ dsub A θ ⊔ A) :=
     ⟨inf_le_left.trans (le_sup_left.trans le_sup_left),
-      Thm53A.le_normalizer_inf hchK.2.1.2 (hHle.trans hM₂N)⟩
+      le_normalizer_inf_of_le hchK.2.1.2 (hHle.trans hM₂N)⟩
   rcases hchK.2.2.2 (kOf (θ e) ⊓ M₂) hnK bot_le inf_le_left with h0 | h1
   · have hM₂C : M₂ ≤ Subgroup.centralizer (kOf (θ e) : Set G) := by
       intro m hm

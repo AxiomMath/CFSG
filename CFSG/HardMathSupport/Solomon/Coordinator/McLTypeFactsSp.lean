@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsSym
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,14 +11,10 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Assembly.LowTwoRank
 
-theorem mcltf_statedScalars_zmod2 (ι : Type) [Fintype ι] [DecidableEq ι] :
-    StatedScalars ι (ZMod 2) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_zmod_two_eq_bot ι
-
 @[expose] noncomputable def mcltf_spProjEquiv (n : ℕ) :
     ↥(StatedSp n (ZMod 2)) ≃* StatedProj (StatedSp n (ZMod 2)) :=
   ((QuotientGroup.quotientMulEquivOfEq (by
-    rw [mcltf_statedScalars_zmod2, Subgroup.bot_subgroupOf])).trans
+    rw [Open.StatedAPI.statedScalars_zmod_two_eq_bot, Subgroup.bot_subgroupOf])).trans
     QuotientGroup.quotientBot).symm
 
 theorem mcltf_facts_Sp {n : ℕ} (hn : 3 ≤ n) : mcltf_Facts ↥(StatedSp n (ZMod 2)) := by
@@ -25,7 +22,7 @@ theorem mcltf_facts_Sp {n : ℕ} (hn : 3 ≤ n) : mcltf_Facts ↥(StatedSp n (ZM
   have hs := CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) n
     (by omega) (Or.inr (Or.inr ⟨hK, hn⟩))
   have : IsSimpleGroup ↥(StatedSp n (ZMod 2)) := (mcltf_spProjEquiv n).isSimpleGroup
-  exact mcltf_facts_of_simple (mcltf_exists_ne_of_perfect
+  exact mcltf_facts_of_simple (exists_mul_ne_of_perfect
     (CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp n (ZMod 2)
       (Or.inr (Or.inr ⟨hK, hn⟩))).commutator_eq_top)
 

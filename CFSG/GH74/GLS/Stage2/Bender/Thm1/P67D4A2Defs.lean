@@ -89,3 +89,16 @@ theorem a2Conj_one (σ : K ≃+* K) (d : Kˣ) : a2Conj σ d (1 : ModGL TwistTag.
   simp [a2Conj]
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedD4
+variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {d : Kˣ} {q : ℕ}
+
+public theorem A2Core.a2Fix_sigma_cube (h : A2Core σ d q) (c : K) :
+    σ.toRingHom (σ.toRingHom (σ.toRingHom c)) = c :=
+  sigma_three_of_card h.card h.frob c
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1

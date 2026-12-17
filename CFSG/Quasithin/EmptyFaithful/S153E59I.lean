@@ -22,29 +22,17 @@ abbrev IYU (T Mc M V₁ : Subgroup G) : Subgroup G := Y153 Mc M ⊔ UH153 T M V�
 theorem U_le_M (cx : Ctx15350 T Mc M V₁ V₂ t) : UH153 T M V₁ Mc ≤ M :=
   (S153E.U_le_T cx).trans (S153E.T_le_M cx)
 
-theorem U_le_normalizer_Y (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    UH153 T M V₁ Mc ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
-  (U_le_M cx).trans (le_normalizer_Y153 Mc M)
-
-theorem T_le_normalizer_Y (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
-  (S153E.T_le_M cx).trans (le_normalizer_Y153 Mc M)
-
 theorem IYU_le_M (cx : Ctx15350 T Mc M V₁ V₂ t) : IYU T Mc M V₁ ≤ M :=
   sup_le (Y153_le Mc M) (U_le_M cx)
 
-theorem T_le_normalizer_U (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer (UH153 T M V₁ Mc : Set G) :=
-  (S153E.T_le_Mc cx).trans (le_normalizer_conjClosure _ _)
-
 theorem T_le_normalizer_IYU (cx : Ctx15350 T Mc M V₁ V₂ t) :
     T ≤ Subgroup.normalizer (IYU T Mc M V₁ : Set G) :=
-  B2F.le_normalizer_sup (T_le_normalizer_Y cx) (T_le_normalizer_U cx)
+  A1a.le_normalizer_sup (S153E55.T_le_normalizer_Y cx) (S153E55.T_le_normalizer_U cx)
 
 theorem mem_IYU_iff (cx : Ctx15350 T Mc M V₁ V₂ t) {x : G} :
     x ∈ IYU T Mc M V₁ ↔ ∃ u ∈ UH153 T M V₁ Mc, ∃ y ∈ Y153 Mc M, x = u * y := by
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right (UH153 T M V₁ Mc) (Y153 Mc M)
-    (U_le_normalizer_Y cx)
+    (S153E55.U_le_normalizer_Y cx)
   have : IYU T Mc M V₁ = UH153 T M V₁ Mc ⊔ Y153 Mc M := sup_comm _ _
   rw [this]
   constructor
@@ -61,13 +49,6 @@ theorem Y_le_IYU : Y153 Mc M ≤ IYU T Mc M V₁ := le_sup_left
 
 omit [Finite G] in
 theorem U_le_IYU : UH153 T M V₁ Mc ≤ IYU T Mc M V₁ := le_sup_right
-
-theorem pCoreOf_Y_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) : pCoreOf 2 (Y153 Mc M) ≤ T := by
-  have h1 : pCoreOf 2 (Y153 Mc M) ≤ pCoreOf 2 M :=
-    le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (Y153_le Mc M))
-      ((le_normalizer_Y153 Mc M).trans (normalizer_le_normalizer_pCoreOf 2 _))
-      (pCoreOf_isPGroup 2 _)
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf cx.c.hyp.isSylowTwoOf)
 
 theorem IYU_inf_Mc_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) {x : G} (hxI : x ∈ IYU T Mc M V₁)
     (hxH : x ∈ Mc) : x ∈ T := by
@@ -92,7 +73,7 @@ theorem odd_orderOf_conjAct_Y (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V�
     (hy : y ∈ Y153 Mc M) (hyN : y ∈ Subgroup.normalizer (VZ T M : Set G)) :
     Odd (orderOf (conjAct (VZ T M) ⟨y, hyN⟩)) := by
   have hmem : conjAct (VZ T M) ⟨y, hyN⟩ ∈ autOn (Y153 Mc M) (VZ T M) :=
-    mem_autOn_iff.mpr ⟨⟨y, hyN⟩, hy, rfl⟩
+    AutOn.mem_autOn_iff.mpr ⟨⟨y, hyN⟩, hy, rfl⟩
   have hodd : Odd (Nat.card (autOn (Y153 Mc M) (VZ T M))) := by
     rw [cx.c.hyp.autOn_Y153 h113, A4.oTwoUpper_autOn cx.c.hyp.le_normalizer]
     exact cx.c.hyp.odd_card_autOn_oTwoUpper
@@ -100,11 +81,6 @@ theorem odd_orderOf_conjAct_Y (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V�
       Nat.card (autOn (Y153 Mc M) (VZ T M)) := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk] at hd
   exact Odd.of_dvd_nat hodd hd
-
-omit [Finite G] in
-theorem conjAct_eq_one_iff (V : Subgroup G) (g : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
 
 theorem centralizer_IYU_le (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t) {x : G}
     (hx : x ∈ IYU T Mc M V₁) (hxV : x ∈ Subgroup.centralizer (VZ T M : Set G)) :
@@ -115,7 +91,7 @@ theorem centralizer_IYU_le (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V
     cx.c.hyp.le_normalizer (Y153_le Mc M hy)
   have h1 : conjAct (VZ T M) ⟨u, huN⟩ * conjAct (VZ T M) ⟨y, hyN⟩ = 1 := by
     rw [← map_mul]
-    exact (conjAct_eq_one_iff _ _).mpr hxV
+    exact (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).mpr hxV
   have h2 : conjAct (VZ T M) ⟨y, hyN⟩ = (conjAct (VZ T M) ⟨u, huN⟩)⁻¹ :=
     eq_inv_of_mul_eq_one_right h1
   have hodd := odd_orderOf_conjAct_Y h113 cx hy hyN
@@ -136,7 +112,7 @@ theorem centralizer_IYU_le (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V
     exact (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, hne⟩)) hodd
   rw [hj0, pow_zero] at hj
   have hy1 : conjAct (VZ T M) ⟨y, hyN⟩ = 1 := orderOf_eq_one_iff.mp (hord ▸ hj)
-  have hyC : y ∈ Subgroup.centralizer (VZ T M : Set G) := (conjAct_eq_one_iff _ _).mp hy1
+  have hyC : y ∈ Subgroup.centralizer (VZ T M : Set G) := (H13.U3.GC137.conjAct_eq_one_iff_gc _ _).mp hy1
   have hyO : y ∈ pCoreOf 2 (Y153 Mc M) := by
     rw [cx.r49.case_one.1]
     exact ⟨hy, hyC⟩
@@ -149,7 +125,7 @@ theorem isPGroup_centralizer_IYU (h113 : StageLemma14113) (cx : Ctx15350 T Mc M 
   have hU2 : IsPGroup 2 ↥(UH153 T M V₁ Mc) := (pCoreOf_isPGroup 2 Mc).to_le (S153E.U_le_Q cx)
   have hO2 : IsPGroup 2 ↥(pCoreOf 2 (Y153 Mc M)) := pCoreOf_isPGroup 2 _
   have hnorm : UH153 T M V₁ Mc ≤ Subgroup.normalizer (pCoreOf 2 (Y153 Mc M) : Set G) :=
-    (U_le_normalizer_Y cx).trans (normalizer_le_normalizer_pCoreOf 2 _)
+    (S153E55.U_le_normalizer_Y cx).trans (normalizer_le_normalizer_pCoreOf 2 _)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact (isPGroup_sup_of_normalizes hnorm hU2 hO2).to_le hle
 

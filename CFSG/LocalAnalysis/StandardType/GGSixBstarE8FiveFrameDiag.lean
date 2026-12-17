@@ -110,3 +110,23 @@ end FrameDiag
 end NoOffE8Five
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+
+public theorem e7Monomial_conj_frameDiag_gen
+    {L : Type} [Field L] {p : ℕ} [NeZero p]
+    {ζ : Lˣ} (hζ : ζ ^ p = 1) {m : ModGL .E7 L} (hm : m ∈ monomialSubgroup .E7 L)
+    {w : WeylGroup .E7} (hmw : MapsRootLines m w) (s : Fin Tag.E7.rank → ZMod p) :
+    m * ExcFrames.frameDiag ζ hζ s * m⁻¹ =
+      ExcFrames.frameDiag ζ hζ (TableBExc.torusAct .E7 p w s) := by
+  rw [ExcFrames.frameDiag, TableBExc.E6Three.monomial_conj_rootDiagUnit_weylTuple hm hmw,
+    TableBExc.E6Three.weylTuple_zetaVec, ExcFrames.adAct_frameCoord, ExcFrames.frameDiag]
+
+end CFSG.StandardType

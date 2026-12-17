@@ -84,7 +84,7 @@ private theorem B_le_centralizer_z (h : Hyp G L A T z t) :
 private theorem z_mem_R₀ (h : Hyp G L A T z t) : z ∈ R₀ A z := by
   refine ⟨?_, z_mem_centralizer_A h⟩
   change z ∈ normalizer (B A z : Set G)
-  exact le_normalizer (mem_sup_right (mem_zpowers z))
+  exact le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem Hyp.commute_of_mem (h : Hyp G L A T z t) {l : G} (hl : l ∈ L) : l * z = z * l :=
   mem_centralizer_singleton_iff.1 (L_le_centralizer_z h hl)
@@ -219,5 +219,31 @@ theorem Hyp.exists_mul_of_mem_M (h : Hyp G L A T z t) (h2 : E2Facts L A z) {m : 
     _ = r * (x * c) := by rw [hydec]
     _ = r * (c * x) := by rw [hcx]
     _ = r * c * x := by group
+
+end CFSG.EvenSporadicStandard.Co2Std.Exclusion
+
+end
+
+namespace CFSG.EvenSporadicStandard.Co2Std.Exclusion
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {A : Subgroup G} {T : Subgroup G} {z : G} {t : G}
+
+public theorem Hyp.zpowers_le_centralizer_A (h : Hyp G L A T z t) :
+    zpowers z ≤ centralizer (A : Set G) := by
+  rw [zpowers_le, mem_centralizer_iff]
+  intro a ha
+  exact h.commute_of_mem (h.jc.le ha)
+
+end CFSG.EvenSporadicStandard.Co2Std.Exclusion
+
+namespace CFSG.EvenSporadicStandard.Co2Std.Exclusion
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {A : Subgroup G} {T : Subgroup G} {z : G} {t : G}
+
+public theorem Hyp.elemAb_B (h : Hyp G L A T z t) : IsElementaryAbelian 2 ↥(B A z) := by
+  let : IsElementaryAbelian 2 ↥A := h.jc.module.elemAb
+  let : IsElementaryAbelian 2 ↥(zpowers z) :=
+    IsElementaryAbelian.zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact h.set.z_sq)
+  exact IsElementaryAbelian.sup_of_le_centralizer h.zpowers_le_centralizer_A
 
 end CFSG.EvenSporadicStandard.Co2Std.Exclusion

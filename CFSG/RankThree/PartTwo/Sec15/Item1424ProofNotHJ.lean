@@ -66,10 +66,10 @@ theorem step1424NotHJ : Step1424NotHJ := by
       Nat.card_zmod]
   have hker : Nat.card (Sec15.kerAO2 A Y : Subgroup ↥(A ⊔ Y)) = Nat.card P :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hPY.trans le_sup_right)).toEquiv
-  have hAY := Sec6.card_sup_mul_card_inf hctx.le_normalizer
+  have hAY := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hctx.le_normalizer
   have hYLN : Y ⊓ L ≤ Subgroup.normalizer (P : Set G) :=
     inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
-  have hYL := Sec6.card_sup_mul_card_inf hYLN
+  have hYL := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hYLN
   rw [← hctx.eq_sup] at hYL
   rw [hqT, hker] at hq
   rw [hq, hD.card_eq] at hAY

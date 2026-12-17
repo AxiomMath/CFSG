@@ -168,7 +168,7 @@ theorem exists_polMat_of_rank_one (hQ : Q.polarBilin.Nondegenerate) {N : Matrix 
     have heq : (K ∙ u) = LinearMap.range N.mulVecLin := by
       refine Submodule.eq_of_le_of_finrank_eq hle ?_
       rw [finrank_span_singleton hv₀]
-      exact hr.symm
+      rw [Matrix.finrank_range_mulVecLin, hr]
     intro v
     have hv : N *ᵥ v ∈ (K ∙ u) := by
       rw [heq]
@@ -391,7 +391,7 @@ theorem commutant_typeA_sp {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈ StatedSp n K
   have hτi : (((sqZeroGL (polMat (quadPlus n K) w w) hww)⁻¹ : GL (Fin n ⊕ Fin n) K) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = 1 + polMat (quadPlus n K) w w := by
     show 1 - polMat (quadPlus n K) w w = 1 + polMat (quadPlus n K) w w
-    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self _)]
+    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self_wedge _)]
   have hconj : ((sqZeroGL (polMat (quadPlus n K) w w) hww * M *
       (sqZeroGL (polMat (quadPlus n K) w w) hww)⁻¹ : GL (Fin n ⊕ Fin n) K) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = 1 + N + cTwoX (quadPlus n K) (N *ᵥ w) w := by
@@ -403,7 +403,7 @@ theorem commutant_typeA_sp {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈ StatedSp n K
       _ = 1 + N + cTwoX (quadPlus n K) (N *ᵥ w) w := by
         rw [conj_transvection_typeA hadj halt w, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add,
           Matrix.mul_one, hww, add_zero]
-        rw [add_assoc (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K), matrix_add_self, add_zero,
+        rw [add_assoc (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K), matrix_add_self_wedge, add_zero,
           add_assoc]
   set S := sqZeroGL (polMat (quadPlus n K) w w) hww with hS
   have hXτ := hXg _ hτH (Units.ext (by
@@ -491,7 +491,7 @@ theorem deltaAlpha_symplectic : DeltaAlpha .symplectic := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hp' : (∃ ℓ, HasSuzukiType e (fun (M : GL (Fin n ⊕ Fin n) K) v =>
         sympForm n K v ((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ v)) p .a ℓ) ∨
         HasSuzukiType e (fun (M : GL (Fin n ⊕ Fin n) K) v =>

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharAut
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,20 +38,9 @@ theorem i112f_hat_of_mulEquiv (e : X ≃* Y) {S : Type*} [Group S]
 theorem i112f_isHatSix_of_mulEquiv (e : X ≃* Y) (h : IsHatSix X) : IsHatSix Y :=
   i112f_hat_of_mulEquiv e h
 
-theorem i112f_isHatSeven_of_mulEquiv (e : X ≃* Y) (h : IsHatSeven X) : IsHatSeven Y :=
-  i112f_hat_of_mulEquiv e h
-
 theorem i112f_isHatMTwentyTwo_of_mulEquiv (e : X ≃* Y) (h : IsHatMTwentyTwo X) :
     IsHatMTwentyTwo Y :=
   i112f_hat_of_mulEquiv e h
-
-theorem i112f_isSLThreeExc_of_mulEquiv (e : X ≃* Y) (h : IsSLThreeExc X) : IsSLThreeExc Y := by
-  obtain ⟨K, hK, hf, hq, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, hq, ⟨e.symm.trans f⟩⟩
-
-theorem i112f_isSUThreeExc_of_mulEquiv (e : X ≃* Y) (h : IsSUThreeExc X) : IsSUThreeExc Y := by
-  obtain ⟨K, hK, hf, q, hq, hq9, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, q, hq, hq9, ⟨e.symm.trans f⟩⟩
 
 theorem i112f_isLTwoOddPow_of_mulEquiv (e : X ≃* Y) (h : IsLTwoOddPow X) : IsLTwoOddPow Y := by
   obtain ⟨K, hK, hf, n, hn, hn1, hcard, ⟨f⟩⟩ := h
@@ -58,13 +49,6 @@ theorem i112f_isLTwoOddPow_of_mulEquiv (e : X ≃* Y) (h : IsLTwoOddPow X) : IsL
 theorem i112f_pRank_mulAut_of_mulEquiv [Finite X] [Finite Y] (e : X ≃* Y) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut X)) = CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut Y)) :=
   CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) (MulAut.congr e)
-
-theorem i112f_center_eq_bot_of_mulEquiv (e : X ≃* Y) (h : Subgroup.center Y = ⊥) :
-    Subgroup.center X = ⊥ := by
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
-    Subgroup.map_center_eq e
-  rw [h] at hcen
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hcen
 
 end Transport
 
@@ -169,7 +153,7 @@ theorem i112f_pRank_mulAut_hatAlt {K : Type} [Group K] [Finite K] {n : ℕ} (hn 
     (hc : commutator K = ⊤) (e : (K ⧸ Subgroup.center K) ≃* alternatingGroup (Fin n)) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut K)) ≤ 2 := by
   refine (i112f_pRank_mulAut_le_quot hc).trans (i112f_pRank_mulAut_alt hn ?_ e)
-  refine i112f_center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot ?_)
+  refine GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot ?_)
   rw [Nat.card_eq_fintype_card, Fintype.card_fin]
   omega
 

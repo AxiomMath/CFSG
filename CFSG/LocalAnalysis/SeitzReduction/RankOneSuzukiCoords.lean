@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsField
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -154,7 +155,7 @@ theorem not_forall_pow_sigma_eq : ¬ ∀ w : K, w ^ 2 ^ a = w := by
     intro w
     have h1 : w ^ 2 ^ (a + 1) = w ^ 2 := by rw [pow_succ, pow_mul, h]
     have h2 : w = w ^ 2 := by
-      calc w = (w ^ 2 ^ (a + 1)) ^ 2 ^ a := (SzRadical.pow_theta_pow_sigma hK w).symm
+      calc w = (w ^ 2 ^ (a + 1)) ^ 2 ^ a := (pow_theta_pow_sigma hK w).symm
         _ = (w ^ 2) ^ 2 ^ a := by rw [h1]
         _ = (w ^ 2 ^ a) ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
         _ = w ^ 2 := by rw [h]
@@ -230,7 +231,7 @@ theorem decomp_unique (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, (κ ^ (2 ^ (a +
     s = s' ∧ y⁻¹ * y' ∈ szA₁ T₁ := by
   have htH := hS.t_not_mem_sup hc ha hK hμ
   have hmem : ∀ {z w : G}, z ∈ T₁ → w ∈ R₂ → z * w ∈ T₁ ⊔ R₂ := fun hz hw =>
-    mul_mem (mem_sup_left hz) (mem_sup_right hw)
+    mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right hw)
   have hss : s = s' := by
     have e : s * s'⁻¹ = (y * r)⁻¹ * (y' * r') := by
       have e' : s = (y * r)⁻¹ * (y' * r' * s') := by rw [← h]; group
@@ -269,7 +270,7 @@ theorem exists_coords (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, (κ ^ (2 ^ (a +
   have ht1 : t ≠ 1 := fun h => htH (h ▸ one_mem _)
   have hcomm := hS.comm_mem_szA₁ hc ha hK
   have htR := mem_szR_right T₁ R₂ t
-  have hsR : ∀ s ∈ zpowers t, s ∈ szR T₁ R₂ t := fun s hs => mem_sup_right hs
+  have hsR : ∀ s ∈ zpowers t, s ∈ szR T₁ R₂ t := fun s hs => Subgroup.mem_sup_right hs
   have hsN : ∀ s ∈ zpowers t, s ∈ normalizer (R₂ : Set G) := fun s hs =>
     zpowers_le.mpr hS.t_mem_normalizer_R₂ hs
   have hys : ∀ s ∈ zpowers t, ∀ y ∈ T₁, y * s = s * y := by
@@ -479,7 +480,7 @@ theorem exists_coords (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, (κ ^ (2 ^ (a +
     · intro h0
       have h1 : sc x = 1 := hlam_zero _ (hsc x hx) h0
       rw [← htrs x hx, h1, mul_one]
-      exact mul_mem (mem_sup_left (htc x hx)) (mem_sup_right (hrc x hx))
+      exact mul_mem (Subgroup.mem_sup_left (htc x hx)) (Subgroup.mem_sup_right (hrc x hx))
     · intro hxH
       have h1 : ((T₁ ⊔ R₂ : Subgroup G) : Set G) = (T₁ : Set G) * (R₂ : Set G) :=
         coe_mul_of_left_le_normalizer_right T₁ R₂ hS.le_normalizer_R₂

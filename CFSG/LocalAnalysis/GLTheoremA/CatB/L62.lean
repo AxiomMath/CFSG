@@ -36,6 +36,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.Models.Transport
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -288,23 +290,10 @@ theorem card_E0 : Nat.card E0 = 27 := by
 
 theorem exists_pair : ∃ E₀ U₀ : Subgroup (Matrix ι ι (ZMod 2))ˣ, IsElemAbelian 3 E₀ ∧
     Nat.card E₀ = 27 ∧ IsPGroup 2 U₀ ∧ U₀ ≠ ⊥ ∧ E₀ ≤ Subgroup.normalizer (U₀ : Set _) :=
-  ⟨E0, Rsub, isElemAbelian_E0, card_E0, isPGroup_of_isElemAbelian isElemAbelian_Rsub,
+  ⟨E0, Rsub, isElemAbelian_E0, card_E0, RankThreeTheoremC.isPGroup_of_openIsElemAbelian isElemAbelian_Rsub,
     Rsub_ne_bot, E0_le_normalizer⟩
 
 end L62Model
-
-theorem statedSL_two_eq_top (n : ℕ) :
-    CFSG.Open.StatedSL n (ZMod 2) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  refine Subgroup.subset_closure ?_
-  have hu : IsUnit (Matrix.det (g : Matrix (Fin n) (Fin n) (ZMod 2))) :=
-    (Matrix.isUnit_iff_isUnit_det _).1 g.isUnit
-  rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) (Matrix.det (g : Matrix (Fin n) (Fin n) (ZMod 2)))
-    with h | h
-  · rw [h] at hu
-    exact absurd hu (by decide)
-  · exact h
 
 @[expose] def e6 : L62Model.ι ≃ Fin 6 :=
   ((Equiv.sumCongr (Equiv.refl (Fin 2)) finSumFinEquiv).trans finSumFinEquiv).trans
@@ -321,7 +310,7 @@ theorem bridge_l62two {S : Type} [Group S]
   subst hd
   have hm := CFSG.Models.lieModel_A 5 gfTwoPP hv e
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
-  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (K := K) (by rw [hK]; norm_num [gfTwoPP])
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (F := K) (by rw [hK]; norm_num [gfTwoPP])
   have hSL := CFSG.Adapters.RankTwoModelTransports.glCongr_statedSL φ 6
   exact ⟨((e'.trans (statedProjEquivZMod2 φ hSL)).trans
     (MulEquiv.subgroupCongr (statedSL_two_eq_top 6))).trans
@@ -330,27 +319,6 @@ theorem bridge_l62two {S : Type} [Group S]
 section I106
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_map_subtype {J : Subgroup G} {W P : Subgroup ↥J}
-    (h : W ≤ Subgroup.normalizer (P : Set ↥J)) :
-    W.map J.subtype ≤ Subgroup.normalizer ((P.map J.subtype : Subgroup G) : Set G) := by
-  rintro _ ⟨w, hw, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  have hw' := (Subgroup.mem_normalizer_iff.1 (h hw))
-  have hwinv := (Subgroup.mem_normalizer_iff.1 (h (W.inv_mem hw)))
-  intro x
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    exact ⟨w * p * w⁻¹, (hw' p).1 hp, by simp⟩
-  · rintro ⟨q, hq, hqx⟩
-    refine ⟨w⁻¹ * q * w, ?_, ?_⟩
-    · have := (hwinv q).1 hq
-      simpa using this
-    · have : (w : G) * x * (w : G)⁻¹ = q := hqx.symm
-      calc ((w⁻¹ * q * w : ↥J) : G) = (w : G)⁻¹ * q * w := by simp
-        _ = (w : G)⁻¹ * ((w : G) * x * (w : G)⁻¹) * w := by rw [this]
-        _ = x := by group
 
 theorem i106L62At_holds : I106L62At G := by
   intro K ⟨hcat, hZ⟩
@@ -381,7 +349,7 @@ theorem i106L62At_holds : I106L62At G := by
     simpa using h
   · obtain ⟨E₀, U₀, hE₀, hc₀, hU₀, hne, hn⟩ := L62Model.exists_pair
     obtain ⟨W, P, hW3, hWmap, hWinj, hP2, hPmap, hWP⟩ := exists_lift_normalizing π hk3
-      (isPGroup_of_isElemAbelian hE₀) hU₀ (by rw [hrange]; exact le_top)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀) hU₀ (by rw [hrange]; exact le_top)
       (by rw [hrange]; exact le_top) hn
     obtain ⟨hEel, hEcard⟩ := map_subtype_isElemAbelian_card π hWmap hWinj hE₀
     refine ⟨W.map K.subtype, P.map K.subtype, Subgroup.map_subtype_le _, hEel,
@@ -481,7 +449,7 @@ theorem i131L62At_of_core (hc : L62Core) : I131L62At G := by
     rw [hbot, Subgroup.mem_bot] at this
     have hk : (⟨t, htK⟩ : ↥K) ∈ π.ker := this
     rw [hker] at hk
-    exact (mem_primeCoreOf_iff ⟨t, htK⟩).2 hk
+    exact (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff ⟨t, htK⟩).2 hk
   have hcomm : ∀ (A : Subgroup G), (∀ x ∈ Do, ∀ a ∈ A, x * a = a * x) → A ≤ K →
       ∀ x ∈ (Do.subgroupOf K).map π, ∀ i ∈ (A.subgroupOf K).map π, x * i = i * x := by
     intro A hA hAK x hx i hi
@@ -504,8 +472,8 @@ theorem i131L62At_of_core (hc : L62Core) : I131L62At G := by
     ((S.subgroupOf K).map π) hD hIJ' (hcomm I hDoI hIK)
     (hcomm J (fun x hx j hj => Subgroup.mem_centralizer_iff.1 (hJle hj).2 x hx) hJK)
     hI7' hJ8' hSne (hS2'.map π)
-    (map_le_normalizer_map π (le_sup_left.trans hDoIN))
-    (map_le_normalizer_map π (le_sup_right.trans hDoIN))
+    (map_subgroupOf_le_normalizer π (le_sup_left.trans hDoIN))
+    (map_subgroupOf_le_normalizer π (le_sup_right.trans hDoIN))
   intro y hy
   refine normalizer_of_map_equiv e (imageMod 3 K S) ?_
   have h1 : e y ∈ (imageMod 3 K J).map e.toMonoidHom := Subgroup.mem_map_of_mem _ hy

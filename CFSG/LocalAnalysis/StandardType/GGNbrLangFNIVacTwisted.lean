@@ -19,10 +19,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec8.Steps
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,15 +43,6 @@ private theorem l02qf3_recTwF4_deg {a j : ℕ} (hj : j = 2 * a + 1) {Q : LargeEv
     (fun σ h hh => CFSG.LocalAnalysis.GLTheoremA.YS09Field.twF4H_map_mem K a σ h hh) f hf
   rwa [natCard_ringEquiv_of_card hK'] at h1
 
-private theorem l02qf3_alt6_nonabelian :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg (fun σ : alternatingGroup (Fin 6) => (σ : Equiv.Perm (Fin 6)) 0) h
-  revert this
-  decide
-
 private theorem l02qf3_twistedH_simple (t : CFSG.Blueprint.Chevalley.TwistTag) (n : ℕ) (hn : 1 ≤ n)
     {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ t.order) (σ : K ≃+* K)
@@ -67,7 +57,7 @@ private theorem l02qf3_twistedH_simple (t : CFSG.Blueprint.Chevalley.TwistTag) (
     CFSG.LieType.Chevalley.isSimpleGroup_graphFixedRootGroup_of_perfect t K σ hperf
   have : IsSimpleGroup (CFSG.LieType.Chevalley.graphFixedRootGroup t K σ.toRingHom) := hsimpleG
   have hcenterG : Subgroup.center (CFSG.LieType.Chevalley.graphFixedRootGroup t K σ.toRingHom) = ⊥ :=
-    CFSG.ComponentClassification.ExcSelector.center_eq_bot_of_isSimpleGroup' hnaG
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnaG
   have eSub : ↥⁅CFSG.Blueprint.twistedFixedGroup t K σ.toRingHom,
       CFSG.Blueprint.twistedFixedGroup t K σ.toRingHom⁆ ≃*
       ↥(CFSG.LieType.Chevalley.graphFixedRootGroup t K σ.toRingHom) :=
@@ -79,7 +69,7 @@ private theorem l02qf3_twistedH_simple (t : CFSG.Blueprint.Chevalley.TwistTag) (
       ((QuotientGroup.quotientMulEquivOfEq hcenterG).trans QuotientGroup.quotientBot)
   obtain ⟨eR⟩ := centerQuot_twistedH_equiv (K := K) t n σ.toRingHom hσ
   let e := eR.trans eD
-  exact ⟨e.isSimpleGroup, nonabelian_of_mulEquiv e.symm hnaG⟩
+  exact ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv' e.symm hnaG⟩
 
 private theorem l02qf3_twE6_simple (n : ℕ) (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) :
@@ -119,7 +109,7 @@ private theorem l02qf3_g2der_simple {K : Type} [Field K] [Finite K] (hK : Nat.ca
       ⟨CFSG.StandardType.TableBExcSmallRest.su3Y,
         CFSG.StandardType.TableBExcSmallRest.su3Y_mem⟩,
       fun h => CFSG.StandardType.TableBExcSmallRest.su3X_mul_su3Y_ne (congrArg Subtype.val h)⟩
-  exact ⟨e.isSimpleGroup, nonabelian_of_mulEquiv e.symm hnab⟩
+  exact ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv' e.symm hnab⟩
 
 private theorem l02qf3_tits_simple {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     IsSimpleGroup (LargeEvenCenterQuot (LargeEvenTwF4H 0 K)) ∧
@@ -130,7 +120,7 @@ private theorem l02qf3_tits_simple {K : Type} [Field K] [Finite K] (hK : Nat.car
   have hq := (CFSG.LieType.Simplicity.titsData K hK).isQuasisimple hK
   have hcenter : Subgroup.center
       ↥(commutator ↥(CFSG.LieType.Ree.reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0)) = ⊥ :=
-    CFSG.RankThree.PartTwo.KFacts.KS14.center_commutator_reeFixed_tits_eq_bot hK
+    LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK
   have eQ : (↥(commutator ↥(CFSG.LieType.Ree.reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0)) ⧸
       Subgroup.center ↥(commutator ↥(CFSG.LieType.Ree.reeFixed
         CFSG.LieType.Ree.ReeTag.F4 K 0))) ≃*
@@ -143,7 +133,7 @@ private theorem l02qf3_tits_simple {K : Type} [Field K] [Finite K] (hK : Nat.car
   have hsimpleG : IsSimpleGroup
       ↥(commutator ↥(CFSG.LieType.Ree.reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0)) :=
     eQ.symm.isSimpleGroup
-  exact ⟨e.isSimpleGroup, nonabelian_of_mulEquiv e.symm (nonabelian_of_mulEquiv eQ hq.2.2)⟩
+  exact ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv' e.symm (exists_noncomm_of_mulEquiv' eQ hq.2.2)⟩
 
 theorem kgfni_fieldExponent_twisted : KGFNIFieldExponentOn KGFNITwistedLabel := by
   intro lab hlab hS
@@ -264,7 +254,7 @@ theorem kgfni_rawSimple_twisted : KGFNIRawSimpleOn KGFNITwistedLabel := by
         (CFSG.ASVolI.burnsideI23x_a6ι_bijective c)
     let eR : LargeEvenProj ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆ ≃*
         ↥(alternatingGroup (Fin 6)) := e1.trans e2.symm
-    exact ⟨eR.isSimpleGroup, nonabelian_of_mulEquiv eR.symm l02qf3_alt6_nonabelian⟩
+    exact ⟨eR.isSimpleGroup, exists_noncomm_of_mulEquiv' eR.symm LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian⟩
   ·
     obtain ⟨-, hn1⟩ := hlab.2
     subst hn1

@@ -84,10 +84,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
@@ -97,14 +95,10 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 public import CFSG.RankThree.PartTwo.Sec16.Item16Tail14Defs
 public import CFSG.Sporadic.HeldB.Common
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
-public import Certificates.Certificate7233Base
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeSylow
 import CFSG.RankThree.PartTwo.KFacts.KS12MovesSL
 import CFSG.RankThree.PartTwo.Sec11.Theorem1134
@@ -118,13 +112,30 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
 import CFSG.Sporadic.Schreier.J4SProfileNode
-import Certificates.Certificate2121
-import Certificates.Certificate2122
-import Certificates.Certificate2123
-import Certificates.Certificate2214
-import Certificates.Certificate2283
-import Certificates.Certificate2288
-import Certificates.Certificate3164
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Sporadic.ONOddCore.LiftCountInputs
+import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Sporadic.Schreier.PairMcLPairs
+import CFSG.Sporadic.SmallOddCore.CountSplit
+import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+import CFSG.Sporadic.SmallOddCore.McL
+import CFSG.Sporadic.SmallOddCore.McLWords
+meta import CFSG.Sporadic.SmallOddCore.McLWords
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -157,7 +168,7 @@ theorem le_pPrimeCoreOf_of_mem_scriptQ_outQ (h1611 : Step1611) {G : Type} [Group
     rcases h1611 G A b Lb hb with hPGL | ⟨n, -, hiso, -⟩
     · obtain ⟨hL3, -, -⟩ := Sec13.facts_of_isZ3PGLThreePi hb.toSec13Data hPGL
       obtain ⟨p, f, hp, -, hisoL⟩ := hL3
-      exact KFacts.KS14.ks17J2NotList.1 p f (Sec16.Proof169.isoLThreePi_of_mulEquiv φ hisoL)
+      exact KFacts.KS14.ks17J2NotList.1 p f (Sec15.isoLThreePi_of_mulEquiv' φ hisoL)
     · have hJ := KFacts.KS14.ks17J2NotList.1 2 n
       rcases hiso with ⟨h1, ⟨ψ⟩⟩ | ⟨h1, ⟨ψ⟩⟩
       · exact hJ (Or.inl ⟨h1, ⟨φ.symm.trans ψ⟩⟩)
@@ -281,7 +292,7 @@ theorem not_odd_of_commutator_ne_botQ (h1611 : Step1611) (hset : Item13SetupAt)
         refine (hbK.chosen136.2 b hbΩ K hK).2 _ ?_ ?_
         · have h1 := map_mem_thetaComponentsAt (MulAut.conj u) h.mem_thetaComponentsAt
           rw
-          [thetaComponentsAt_eq_thetaComponentsIn, Sec13.centralizer_singleton_eq_of_zpowers_eq hbu]
+          [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hbu]
           exact h1
         · rw [Subgroup.card_map_of_injective (MulAut.conj u).injective]
           exact Sec16.Proof1613.three_dvd_card_L h.toSec14Std
@@ -358,7 +369,7 @@ theorem step1613OutEven_of_allQ (h1611 : Step1611) (hset : Item13SetupAt) (hInv 
   push Not at hall
   obtain ⟨S', hS', hS'D⟩ := hall
   obtain ⟨d, hdD, hd1, rfl⟩ := Sec5.exists_eq_zpowers_of_card_eq_prime Nat.prime_three hD3
-  obtain ⟨x, hx, hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hU
+  obtain ⟨x, hx, hxH⟩ := not_le_iff_exists_mem_notMem.mp hU
   have hcL : c ∉ L := h.toSec15R.hypS.2.2 c h.zpowers_mem_omegaA L h.mem_lA
   have hdA : d ∈ A := (hDAL (Subgroup.mem_zpowers d)).1
   have hdL : d ∈ L := (hDAL (Subgroup.mem_zpowers d)).2
@@ -446,7 +457,7 @@ theorem rank3II_16_13_of_res9Q (h1611 : Step1611) (h1612 : Step1612) (h133 : Ite
       have hR2 : IsPGroup 2 R := CFSG.pCore_isPGroup.map _
       have hNR : N ≤ Subgroup.normalizer (R : Set G) :=
         Subgroup.le_normalizer.trans
-          (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+          (Holt.General.NoRelevant.normalizer_le_normalizer_map
             (CFSG.pCore 2 N))
       have hDR : ¬ R ≤ Subgroup.centralizer ((Subgroup.zpowers d : Subgroup G) : Set G) := by
         intro hRD
@@ -457,7 +468,7 @@ theorem rank3II_16_13_of_res9Q (h1611 : Step1611) (h1612 : Step1612) (h133 : Ite
           (le_inf ((Subgroup.zpowers_le.mpr hdA).trans hAS) hDC).trans hcN
         rw [eq_bot_iff]
         intro y hy
-        exact Subgroup.mem_bot.mpr (Source.eq_one_of_pow_three_eq_one hR2 (hDR' hy)
+        exact Subgroup.mem_bot.mpr (S4Free.eq_one_of_pow_three hR2 (hDR' hy)
           (h.isElemAbelian.2 y ((Subgroup.zpowers_le.mpr hdA) hy)))
       obtain ⟨b, hbB, hb1, hT, hTD, hT1, -⟩ := exists_commutator_ne_bot_of_le h.isElemAbelian
         hBA hB9 le_sup_left hR2 (hAS.trans hNR) hDR
@@ -485,7 +496,7 @@ theorem rank3II_16_13_of_res9Q (h1611 : Step1611) (h1612 : Step1612) (h133 : Ite
         refine (hbK.chosen136.2 b hbΩ K hK).2 _ ?_ ?_
         · have h1 := map_mem_thetaComponentsAt (MulAut.conj u) h.mem_thetaComponentsAt
           rw
-          [thetaComponentsAt_eq_thetaComponentsIn, Sec13.centralizer_singleton_eq_of_zpowers_eq hbu]
+          [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hbu]
           exact h1
         · rw [Subgroup.card_map_of_injective (MulAut.conj u).injective]
           exact Sec16.Proof1613.three_dvd_card_L h.toSec14Std
@@ -542,21 +553,21 @@ theorem rank3II_16_13_of_res9Q (h1611 : Step1611) (h1612 : Step1612) (h133 : Ite
   have hAC : A ≤ CB := fun y hy =>
     Subgroup.mem_centralizer_iff.mpr fun z hz => h.commute (hBA hz) hy
   obtain ⟨P, hAP⟩ : ∃ P : Sylow 3 ↥CB, A.subgroupOf CB ≤ P :=
-    ((Sec16.Proof1613.isPGroup_three_of_isElemAbelian
+    ((LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3'
     h.isElemAbelian).comap_subtype).exists_le_sylow
   set Q := (P : Subgroup ↥CB).map CB.subtype with hQdef
   have hQ : ABGLocalTools.IsSylowOf 3 Q CB := ⟨P, rfl⟩
   have hAQ : A ≤ Q := fun y hy =>
     ⟨⟨y, hAC hy⟩, hAP (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
   have hzH : ∀ z ∈ CB, z ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun z hz =>
-    Sec14.centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB) hz)
   by_cases hWC : ∀ v ∈ U, A.map (MulAut.conj v).toMonoidHom ≤
       Q ⊓ Subgroup.normalizer (A : Set G) → A.map (MulAut.conj v).toMonoidHom = A
   ·
     have hxB : x ∈ Subgroup.normalizer (B : Set G) := (Subgroup.mem_inf.mp hx).1
     have hxCB : CB.map (MulAut.conj x).toMonoidHom = CB := by
-      rw [hCB, Sec14.map_conj_centralizer]
+      rw [hCB, burnsideMag568_map_conj_centralizer]
       congr 2
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mp hxB
     have hQx : ABGLocalTools.IsSylowOf 3 (Q.map (MulAut.conj x).toMonoidHom) CB := by
@@ -812,7 +823,7 @@ theorem step1613OutEvenAll_of_nwcQ (h1611 : Step1611) (hInv : KS1613Inv)
   push Not at hnwc
   obtain ⟨Q, hQ, hAQ, hWC⟩ := hnwc
   obtain ⟨d, hdD, hd1, rfl⟩ := Sec5.exists_eq_zpowers_of_card_eq_prime Nat.prime_three hD3
-  obtain ⟨x, hx, hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hU
+  obtain ⟨x, hx, hxH⟩ := not_le_iff_exists_mem_notMem.mp hU
   have hdA : d ∈ A := (hDAL (Subgroup.mem_zpowers d)).1
   have hcA : c ∈ A := h.mem_A
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c hcA
@@ -1003,7 +1014,7 @@ theorem rank3II_16_13_of_evenAtQ (h1611 : Step1611) (h1612 : Step1612) (h133 : I
       have hR2 : IsPGroup 2 R := CFSG.pCore_isPGroup.map _
       have hNR : N ≤ Subgroup.normalizer (R : Set G) :=
         Subgroup.le_normalizer.trans
-          (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+          (Holt.General.NoRelevant.normalizer_le_normalizer_map
             (CFSG.pCore 2 N))
       have hDR : ¬ R ≤ Subgroup.centralizer ((Subgroup.zpowers d : Subgroup G) : Set G) := by
         intro hRD
@@ -1014,7 +1025,7 @@ theorem rank3II_16_13_of_evenAtQ (h1611 : Step1611) (h1612 : Step1612) (h133 : I
           (le_inf ((Subgroup.zpowers_le.mpr hdA).trans hAS) hDC).trans hcN
         rw [eq_bot_iff]
         intro y hy
-        exact Subgroup.mem_bot.mpr (Source.eq_one_of_pow_three_eq_one hR2 (hDR' hy)
+        exact Subgroup.mem_bot.mpr (S4Free.eq_one_of_pow_three hR2 (hDR' hy)
           (h.isElemAbelian.2 y ((Subgroup.zpowers_le.mpr hdA) hy)))
       obtain ⟨b, hbB, hb1, hT, hTD, hT1, -⟩ := exists_commutator_ne_bot_of_le h.isElemAbelian
         hBA hB9 le_sup_left hR2 (hAS.trans hNR) hDR
@@ -1042,7 +1053,7 @@ theorem rank3II_16_13_of_evenAtQ (h1611 : Step1611) (h1612 : Step1612) (h133 : I
         refine (hbK.chosen136.2 b hbΩ K hK).2 _ ?_ ?_
         · have h1 := map_mem_thetaComponentsAt (MulAut.conj u) h.mem_thetaComponentsAt
           rw
-          [thetaComponentsAt_eq_thetaComponentsIn, Sec13.centralizer_singleton_eq_of_zpowers_eq hbu]
+          [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hbu]
           exact h1
         · rw [Subgroup.card_map_of_injective (MulAut.conj u).injective]
           exact Sec16.Proof1613.three_dvd_card_L h.toSec14Std
@@ -1099,21 +1110,21 @@ theorem rank3II_16_13_of_evenAtQ (h1611 : Step1611) (h1612 : Step1612) (h133 : I
   have hAC : A ≤ CB := fun y hy =>
     Subgroup.mem_centralizer_iff.mpr fun z hz => h.commute (hBA hz) hy
   obtain ⟨P, hAP⟩ : ∃ P : Sylow 3 ↥CB, A.subgroupOf CB ≤ P :=
-    ((Sec16.Proof1613.isPGroup_three_of_isElemAbelian
+    ((LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3'
     h.isElemAbelian).comap_subtype).exists_le_sylow
   set Q := (P : Subgroup ↥CB).map CB.subtype with hQdef
   have hQ : ABGLocalTools.IsSylowOf 3 Q CB := ⟨P, rfl⟩
   have hAQ : A ≤ Q := fun y hy =>
     ⟨⟨y, hAC hy⟩, hAP (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
   have hzH : ∀ z ∈ CB, z ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun z hz =>
-    Sec14.centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB) hz)
   by_cases hWC : ∀ v ∈ U, A.map (MulAut.conj v).toMonoidHom ≤
       Q ⊓ Subgroup.normalizer (A : Set G) → A.map (MulAut.conj v).toMonoidHom = A
   ·
     have hxB : x ∈ Subgroup.normalizer (B : Set G) := (Subgroup.mem_inf.mp hx).1
     have hxCB : CB.map (MulAut.conj x).toMonoidHom = CB := by
-      rw [hCB, Sec14.map_conj_centralizer]
+      rw [hCB, burnsideMag568_map_conj_centralizer]
       congr 2
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mp hxB
     have hQx : ABGLocalTools.IsSylowOf 3 (Q.map (MulAut.conj x).toMonoidHom) CB := by
@@ -1371,7 +1382,7 @@ theorem thetaCen_odd_of_pglQ (h1611 : Step1611) (h1612 : Step1612) (h131 : Item1
     sec15R_of_le h.toSec15R hset (hFE ▸ hF𝓔) hFcL hΩFeq hcL
   have hY0F : scriptY0 F (Sec14.lB F) = ∅ := by
     by_contra hne0
-    obtain ⟨Y, hY⟩ := Set.nonempty_iff_ne_empty.mpr hne0
+    obtain ⟨Y, hY⟩ := Set.ne_empty_iff_nonempty.mp hne0
     obtain ⟨Y₀, -, hY₀⟩ := Finite.exists_le_maximal (p := (· ∈ scriptY0 F (Sec14.lB F))) hY
     have hLY : L ≤ Y₀ := (h163 G F c L hRF Y₀ hY₀).2.2.2.1
     have hmeet := hMeets G F c L hRF Y₀ hY₀ hLY
@@ -1396,7 +1407,7 @@ theorem thetaCen_odd_of_pglQ (h1611 : Step1611) (h1612 : Step1612) (h131 : Item1
     intro X hX
     rw [hΩFeq] at hX
     obtain ⟨w, hw, rfl⟩ := hX
-    exact Sec13.map_conj_eq_of_mem_normalizer (hWF hw)
+    exact map_conj_eq_of_mem_normalizer' (hWF hw)
   have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
   rw [Set.ncard_singleton, hΩF9] at hle
   omega
@@ -1494,11 +1505,11 @@ theorem false_of_pglQ (h1611 : Step1611) (h1612 : Step1612) (h131 : Item131) (h1
   have hBS : B ≤ Subgroup.normalizer (S : Set G) := hBA.trans hS.prop.1.1.1.2.2
   have hS3 : ¬ 3 ∣ Nat.card S :=
     (isPiSubgroup_piCompl_iff Nat.prime_three S).mp hS.prop.1.1.1.2.1
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Sec16.Proof169.isElemAbelian_of_le h.isElemAbelian
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian
     hBA
   by_cases hSc : ⁅S, Subgroup.zpowers c⁆ = ⊥
   ·
-    rcases step1616Fix_of_steps h1612 h131 h138 G A c L h hPGL S hS hSc with hSA | hev
+    rcases CFSG.RankThree.PartTwo.Sec16.step1616Fix_of_items h1612 h131 h138 G A c L h hPGL S hS hSc with hSA | hev
     · obtain ⟨E, hEA, hE9, hEev⟩ :=
         exists_card_nine_not_odd h.toSec13Data (step1616Comm_of h1411 G A c L h S hS hSA)
       obtain ⟨⟨e, he⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp

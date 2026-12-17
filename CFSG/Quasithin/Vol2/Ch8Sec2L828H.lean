@@ -224,7 +224,7 @@ theorem eq_range_alt5D_828 {Y : Subgroup (MulAut ↥(G6.coreMod 5))} (hXY : alt5
       exact t828_ne_one 0 ((a : MulAut _).injective (h.trans (map_one _).symm))
     have hcardO : Nat.card O = 15 := by
       have hOeq : O = {w | w ≠ 1} := Set.ext fun w => ⟨hO1 w, hO w⟩
-      have h16 := Explicit.card_coreMod (n := 5) (by norm_num)
+      have h16 := CGT.PushingUpLit.CGT6.nrec_card_coreMod (k := 5) (by norm_num)
       rw [hOeq, show Nat.card ↥({w | w ≠ 1} : Set ↥(G6.coreMod 5)) =
           Nat.card {w : ↥(G6.coreMod 5) // ¬ w = 1} from rfl, Nat.card_eq_fintype_card,
         Fintype.card_subtype_compl, Fintype.card_subtype_eq, ← Nat.card_eq_fintype_card, h16]

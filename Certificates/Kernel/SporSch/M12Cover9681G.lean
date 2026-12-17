@@ -4,6 +4,7 @@ public import Certificates.Kernel.SporSch.M12Cover9681
 public import CFSG.Certificates.Kernel.Misc.SylKeySound
 public import CFSG.Certificates.Kernel.L52Insp443.Scan
 public import CFSG.Sporadic.Schreier.M12
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -109,10 +110,10 @@ theorem cover_p {p : Nat} [Fact p.Prime] (hH : ¬ p ^ 2 ∣ 95040) {E : List (Na
     obtain ⟨-, -, n, hn, r, hr, rfl⟩ := hcs c hc
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (norm_mem hn) (rep_mem hr))
       (Subgroup.inv_mem _ (norm_mem hn))
-  obtain ⟨c, hcm, hz⟩ := sylow_cover NativeSporadic.M12 (by rwa [m12_card])
+  obtain ⟨c, hcm, hz⟩ := sylow_cover NativeSporadic.M12 (by rwa [CFSG.Sporadic.Mathieu.card_M12])
     (rep_mem (List.getElem_mem hR')) (ordB_spec ho) (fun x hx => (hxs x hx).1)
     (fun x hx => (hxs x hx).2.2) hxd hc (fun c hc => (hcs c hc).1) hnd
-    (by rw [m12_card, hl, hxl]; exact hcard) hg hgo
+    (by rw [CFSG.Sporadic.Mathieu.card_M12, hl, hxl]; exact hcard) hg hgo
   obtain ⟨hco, -, n, hn, r, hr, hcnr⟩ := hcs c hcm
   have hne : c ≠ 1 := by
     intro h1
@@ -186,7 +187,7 @@ theorem bad_false {g : Equiv.Perm (Fin 12)}
 
 theorem cover_ok :
     countProducts 12 m12CoverBad (levelTables m12Certificate) (idT 12) = 0 :=
-  CFSG.KC.L52I.countProducts_eq_zero_of (by norm_num) m12Certificate m12Certificate_check
+  CFSG.KC.L52I.countProducts_eq_zero_of (by norm_num) m12Certificate KernelSpor.M12Count.check
     fun x T hT => bad_false (m12Certificate_originalSubgroup ▸ x.2) hT
 
 end CertificateChecks.KernelSporSch.M12Cover9681

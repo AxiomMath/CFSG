@@ -26,11 +26,11 @@ theorem q14_card_pCore {M : Subgroup G} {e : ℕ} (hM : Nat.card M = 2 ^ e * 3) 
     rw [hPcard, hM] at hcard
     exact Nat.eq_of_mul_eq_mul_left (pow_pos (by norm_num) e) hcard
   let Q : Subgroup G := CFSG.Open.pCoreOf 2 M
-  have hQM : Q ≤ M := pCoreOf_two_le M
+  have hQM : Q ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   let Qm : Subgroup ↥M := Q.subgroupOf M
   have hcardQm : Nat.card Qm = Nat.card Q :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQM).toEquiv
-  have hQp : IsPGroup 2 Q := pCoreOf_two_isPGroup M
+  have hQp : IsPGroup 2 Q := LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf M
   have hQm_dvd6 : Qm.index ∣ 6 := by
     have hdvd : (P : Subgroup ↥M).normalCore.index ∣ ((P : Subgroup ↥M).index).factorial :=
       Subgroup.index_normalCore_dvd_factorial_index _
@@ -39,7 +39,7 @@ theorem q14_card_pCore {M : Subgroup G} {e : ℕ} (hM : Nat.card M = 2 ^ e * 3) 
     have hle : (P : Subgroup ↥M).normalCore ≤ Qm := by
       intro y hy
       have hQ'le : ((P : Subgroup ↥M).normalCore).map M.subtype ≤ Q := by
-        refine le_pCoreOf_two (Subgroup.map_subtype_le _) ?_ ?_
+        refine FritzII.fzc_le_pCoreOf_two (Subgroup.map_subtype_le _) ?_ ?_
         · intro n hn q hq
           obtain ⟨y', hy', rfl⟩ := hq
           refine Subgroup.mem_map.mpr ⟨⟨n, hn⟩ * y' * ⟨n, hn⟩⁻¹,

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139FormsC
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139McL
 import CFSG.Quasithin.Background.G64Realize
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenMod
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,46 +20,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : MulAut W}
   {Y : Subgroup W} {n : ℕ}
-
-private theorem w1369_index_sup_zpowers_le_two {A : Type*} [Group A] [Finite A] {K : Subgroup A}
-    {e : A} (he2 : e ^ 2 = 1) (hN : Subgroup.zpowers e ≤ Subgroup.normalizer (K : Set A)) :
-    (K.subgroupOf (K ⊔ Subgroup.zpowers e)).index ≤ 2 := by
-  classical
-  have hNsub : (K.subgroupOf (K ⊔ Subgroup.zpowers e)).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hN)
-  have htop : (K.subgroupOf (K ⊔ Subgroup.zpowers e)) ⊔
-      (Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (le_sup_left : K ≤ K ⊔ Subgroup.zpowers e)
-      (le_sup_right : Subgroup.zpowers e ≤ K ⊔ Subgroup.zpowers e), Subgroup.subgroupOf_self]
-  have hindex_eq : (K.subgroupOf (K ⊔ Subgroup.zpowers e)).index =
-      (K.subgroupOf (K ⊔ Subgroup.zpowers e)).relIndex
-        ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) := by
-    rw [← Subgroup.relIndex_top_right (H := K.subgroupOf (K ⊔ Subgroup.zpowers e))]
-    rw [← htop, Subgroup.relIndex_sup_left]
-  rw [hindex_eq]
-  have hbound : (K.subgroupOf (K ⊔ Subgroup.zpowers e)).relIndex
-      ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) ≤
-      Nat.card ↥((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) := by
-    have h := Subgroup.relIndex_mul_card
-      (K.subgroupOf (K ⊔ Subgroup.zpowers e))
-      ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e))
-    have hpos : 0 < Nat.card ↥((K.subgroupOf (K ⊔ Subgroup.zpowers e)) ⊓
-        ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e))) := Nat.card_pos
-    nlinarith [h, hpos]
-  refine hbound.trans ?_
-  have hcard_le : Nat.card ↥((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) ≤
-      Nat.card ↥(Subgroup.zpowers e) := by
-    refine Nat.card_le_card_of_injective
-      (fun z : ↥((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) =>
-        (⟨((z.1 : ↥(K ⊔ Subgroup.zpowers e)) : A), z.2⟩ : ↥(Subgroup.zpowers e))) ?_
-    intro z w h
-    have h' : (z.1 : A) = (w.1 : A) :=
-      congrArg (fun t : ↥(Subgroup.zpowers e) => (t : A)) h
-    exact Subtype.ext (Subtype.ext h')
-  have hcard_e : Nat.card ↥(Subgroup.zpowers e) ≤ 2 := by
-    rw [Nat.card_zpowers]
-    exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_iff_pow_eq_one.mpr he2)
-  exact hcard_le.trans hcard_e
 
 theorem beta_core {M : Type} [CommGroup M] [Finite M]
     (hM2 : ∀ m : M, m ^ 2 = 1) {K D : Subgroup (MulAut M)} (hKq : IsQuasisimple ↥K)

@@ -35,12 +35,12 @@ theorem exists_ext (E : Env G Lh n) (h0 : ∃ (x : G) (K : Subgroup G), IsRigidO
   have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hxo; omega
   have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   obtain ⟨T, hT, hxT⟩ := exists_sylow_mem hxC hxx
-  obtain ⟨S, hS, hTS⟩ := exists_sylow_ge (C := ⊤) hT.isPGroup le_top
+  obtain ⟨S, hS, hTS⟩ := ComponentClassification.AschbacherTheorem3.exists_isSylowOf_le (L := ⊤) hT.isPGroup le_top
   have hSne : S ≠ ⊥ := fun h => hx1 (by
     have := hTS hxT
     rw [h, Subgroup.mem_bot] at this
     exact this)
-  obtain ⟨x', hx'S, hx'o, hx'c⟩ := exists_involution_normal_center (T := S) (N := S) hS.isPGroup
+  obtain ⟨x', hx'S, hx'o, hx'c⟩ := Bg.Iii2.exists_involution_normal (S := S) (P := S) hS.isPGroup
     le_rfl (fun t ht n hn => S.mul_mem (S.mul_mem ht hn) (S.inv_mem ht)) hSne
   have hx'x' : x' * x' = 1 := by
     have := pow_orderOf_eq_one x'
@@ -55,7 +55,7 @@ theorem exists_ext (E : Env G Lh n) (h0 : ∃ (x : G) (K : Subgroup G), IsRigidO
   have hv : v x' ≤ v x := hmax x' ⟨J, hJ⟩
   have hSC' : S ≤ centralizer ({x'} : Set G) := fun s hs =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hx'c s hs)
-  obtain ⟨T', hT', hST'⟩ := exists_sylow_ge hS.isPGroup hSC'
+  obtain ⟨T', hT', hST'⟩ := ComponentClassification.AschbacherTheorem3.exists_isSylowOf_le hS.isPGroup hSC'
   have hcardT' : Nat.card T' = 2 ^ v x' := hT'.card_eq
   have hcardT : Nat.card T = 2 ^ v x := hT.card_eq
   have hTA : Nat.card S ≤ Nat.card T :=

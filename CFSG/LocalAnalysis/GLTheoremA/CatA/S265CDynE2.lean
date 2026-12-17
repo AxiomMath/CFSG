@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CDynE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CDynO
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011LabUniq
 import all CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011LabUniq
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -60,10 +62,10 @@ theorem tagLie_adjointE_three {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .
       hmon hperf β h (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : τ = .G2 → 5 ≤ 3 ∨ 4 ≤ S.D.q := fun h' =>
     absurd h' (by rcases hτ with rfl | rfl | rfl <;> decide)
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
@@ -80,7 +82,7 @@ theorem tagLie_of_adjointEquiv_three {S : Type} [Group S] [Finite S] {τ : Tag}
     (hJ : CFSG.Open.IsComponentOf J (fixSubgroup β)) :
     TagLieType IsADETag 2 ↥J := by
   have hK2 : ringChar K = 2 := by
-    have := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact ringChar.eq K 2
   have hβ'mem : MulAut.congr ψ β ∈ innAutDerived _ := (mem_innAutDerived_congr ψ).2 hβmem
   have hβ'3 : (MulAut.congr ψ β) ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
@@ -107,7 +109,7 @@ theorem tagLie_E_three {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
   rcases ht with rfl | rfl | rfl
   · have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E6 0 2 1 := hM
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ :=
-      CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
     have hZ : Subgroup.center ↥(adjointGroup .E6 K) = ⊥ := center_adjointGroup_eq_bot
     exact tagLie_of_adjointEquiv_three (Or.inl rfl) hK
       ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
@@ -115,7 +117,7 @@ theorem tagLie_E_three {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
       hβmem hβ3 hβ1 hJ
   · have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E7 0 2 1 := hM
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ :=
-      CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
     have hZ : Subgroup.center ↥(adjointGroup .E7 K) = ⊥ := center_adjointGroup_eq_bot
     exact tagLie_of_adjointEquiv_three (Or.inr (Or.inl rfl)) hK
       ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
@@ -123,7 +125,7 @@ theorem tagLie_E_three {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
       hβmem hβ3 hβ1 hJ
   · have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E8 0 2 1 := hM
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ :=
-      CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
     have hZ : Subgroup.center ↥(adjointGroup .E8 K) = ⊥ := center_adjointGroup_eq_bot
     exact tagLie_of_adjointEquiv_three (Or.inr (Or.inr rfl)) hK
       ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
@@ -153,7 +155,7 @@ theorem tagLie_twE6_of_inndiag {K : Type} [Field K] [Finite K] {q : TauCeti.Prim
       (h : ModGL TwistTag.E6.tag K) h.2 (twistedE6InndiagConj_apply h)
       (by rw [← Subgroup.coe_pow, hp1]; rfl) (fun h' => hh1 (Subtype.ext h'))
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime LS hp
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime LS hp
       (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
         q.prime_p hp hK hpq) (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqi, hJR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
@@ -161,7 +163,7 @@ theorem tagLie_twE6_of_inndiag {K : Type} [Field K] [Finite K] {q : TauCeti.Prim
   let eJ : ↥J ≃* ↥(rationalComponent LS.ρ LS.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   have hℓL : ringChar (AlgebraicClosure K) = q.p := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure]
+    rw [ringChar_algebraicClosure]
     exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
       (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega)
       (by rw [hK, ← pow_mul])
@@ -186,7 +188,7 @@ theorem tagLie_twE6 {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : MulA
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .twistedE6 0 2 n := hM
   have hn : 1 ≤ n := hLM.admissible.2.1
   obtain ⟨-, K₀, _, _, hK₀, σ₀, hσ₀, ⟨e₀⟩⟩ :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   let q : TauCeti.PrimePower := ⟨2, n, Nat.prime_two, by omega⟩
   have hq : q.card = 2 ^ n := TauCeti.PrimePower.card_def q
   have hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid := TauCeti.LieTypeIndex.valid_twistedE6 q
@@ -316,7 +318,7 @@ theorem catalogIs_E7two_of_hasLabel {S : Type} [Group S] (hcen : Subgroup.center
   subst ht hn
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E7 0 2 1 :=
     CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel h
-  obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+  obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   let q : TauCeti.PrimePower := ⟨2, 1, Nat.prime_two, one_pos⟩
   have hq : q.card = 2 ^ 1 := TauCeti.PrimePower.card_def q
   have hv : (TauCeti.LieTypeIndex.E7 q).Valid := TauCeti.LieTypeIndex.valid_E7 q
@@ -332,7 +334,7 @@ theorem catalogIs_E8two_of_hasLabel {S : Type} [Group S] (hcen : Subgroup.center
   subst ht hn
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .E8 0 2 1 :=
     CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel h
-  obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+  obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   let q : TauCeti.PrimePower := ⟨2, 1, Nat.prime_two, one_pos⟩
   have hq : q.card = 2 ^ 1 := TauCeti.PrimePower.card_def q
   have hv : (TauCeti.LieTypeIndex.E8 q).Valid := by simp
@@ -349,7 +351,7 @@ theorem catalogIs_TE6two_of_hasLabel {S : Type} [Group S] (hcen : Subgroup.cente
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .twistedE6 0 2 1 :=
     CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel h
   obtain ⟨-, K₀, _, _, hK₀, σ₀, hσ₀, ⟨e₀⟩⟩ :=
-    CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   let q : TauCeti.PrimePower := ⟨2, 1, Nat.prime_two, one_pos⟩
   have hq : q.card = 2 ^ 1 := TauCeti.PrimePower.card_def q
   have hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid := TauCeti.LieTypeIndex.valid_twistedE6 q

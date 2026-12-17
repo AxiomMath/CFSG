@@ -19,7 +19,7 @@ variable {W : Type*} [CommGroup W] {Γ : Type*} [Group Γ] {M : Type*} [CommGrou
   {Y : Subgroup (MulAut W)} (π : Γ →* ↥Y) (β : ↥(commV Y) →* M)
 
 @[expose] noncomputable def cocyc (v : W) (γ : Γ) : M :=
-  β ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, A6L76Oe.gen_mem_commV (π γ).2 v⟩
+  β ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v⟩
 
 theorem cocyc_mul_left (v v' : W) (γ : Γ) :
     cocyc π β (v * v') γ = cocyc π β v γ * cocyc π β v' γ := by
@@ -33,7 +33,7 @@ theorem cocyc_mul_left (v v' : W) (γ : Γ) :
 theorem cocyc_eq_one_of_fix {v : W} {γ : Γ} (h : ((π γ : ↥Y) : MulAut W) v = v) :
     cocyc π β v γ = 1 := by
   unfold cocyc
-  have e : (⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, A6L76Oe.gen_mem_commV (π γ).2 v⟩ :
+  have e : (⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v⟩ :
       ↥(commV Y)) = 1 := Subtype.ext (by simp [h])
   rw [e, map_one]
 
@@ -75,28 +75,28 @@ theorem cocyc_mul (v : W) (γ γ' : Γ) :
     cocyc π β v (γ * γ') = cocyc π β v γ * ρ γ (cocyc π β v γ') := by
   unfold cocyc
   have hu1 : ((π γ : ↥Y) : MulAut W) (((π γ' : ↥Y) : MulAut W) v * v⁻¹) ∈ commV Y :=
-    A6L76Oe.apply_mem_commV (π γ).2 (A6L76Oe.gen_mem_commV (π γ').2 v)
+    commV_apply_mem_of_mem (π γ).2 (AGLEmbeddingD2.GN.mem_commV_gen' (π γ').2 v)
   have e : (⟨((π (γ * γ') : ↥Y) : MulAut W) v * v⁻¹,
-      A6L76Oe.gen_mem_commV (π (γ * γ')).2 v⟩ : ↥(commV Y)) =
-      ⟨_, hu1⟩ * ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, A6L76Oe.gen_mem_commV (π γ).2 v⟩ := by
+      AGLEmbeddingD2.GN.mem_commV_gen' (π (γ * γ')).2 v⟩ : ↥(commV Y)) =
+      ⟨_, hu1⟩ * ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v⟩ := by
     apply Subtype.ext
     simp only [map_mul, Subgroup.coe_mul, MulAut.mul_apply, map_inv]
     group
-  rw [e, map_mul, hβe γ ⟨_, A6L76Oe.gen_mem_commV (π γ').2 v⟩ hu1, mul_comm]
+  rw [e, map_mul, hβe γ ⟨_, AGLEmbeddingD2.GN.mem_commV_gen' (π γ').2 v⟩ hu1, mul_comm]
 
 theorem cocyc_conj (v : W) (δ γ : Γ) :
     cocyc π β (((π δ : ↥Y) : MulAut W) v) γ = ρ δ (cocyc π β v (δ⁻¹ * γ * δ)) := by
   unfold cocyc
   have hu1 : ((π δ : ↥Y) : MulAut W) (((π (δ⁻¹ * γ * δ) : ↥Y) : MulAut W) v * v⁻¹) ∈
       commV Y :=
-    A6L76Oe.apply_mem_commV (π δ).2 (A6L76Oe.gen_mem_commV (π (δ⁻¹ * γ * δ)).2 v)
+    commV_apply_mem_of_mem (π δ).2 (AGLEmbeddingD2.GN.mem_commV_gen' (π (δ⁻¹ * γ * δ)).2 v)
   have e : (⟨((π γ : ↥Y) : MulAut W) (((π δ : ↥Y) : MulAut W) v) *
-      (((π δ : ↥Y) : MulAut W) v)⁻¹, A6L76Oe.gen_mem_commV (π γ).2 _⟩ :
+      (((π δ : ↥Y) : MulAut W) v)⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 _⟩ :
         ↥(commV Y)) = ⟨_, hu1⟩ := by
     apply Subtype.ext
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, MulAut.mul_apply,
       MulAut.inv_apply, MulEquiv.apply_symm_apply]
-  rw [e, hβe δ ⟨_, A6L76Oe.gen_mem_commV (π (δ⁻¹ * γ * δ)).2 v⟩ hu1]
+  rw [e, hβe δ ⟨_, AGLEmbeddingD2.GN.mem_commV_gen' (π (δ⁻¹ * γ * δ)).2 v⟩ hu1]
 
 end Cocycle
 
@@ -190,13 +190,6 @@ theorem apply_mem_commV_of_conj {b : MulAut W} (hb : ∀ y ∈ Y, b * y * b⁻¹
     (hu : u ∈ commV Y) : b u ∈ commV Y :=
   CFSG.Quasithin.commV_apply_mem_of_normalizes hb hu
 
-theorem apply_mem_fixV_of_conj {b : MulAut W} (hb' : ∀ y ∈ Y, b⁻¹ * y * b ∈ Y) {c : W}
-    (hc : c ∈ fixV Y) : b c ∈ fixV Y := by
-  intro y hy
-  calc y (b c) = b ((b⁻¹ * y * b) c) := by
-        rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self]
-    _ = b c := by rw [hc _ (hb' y hy)]
-
 theorem inv_conj_mem [Finite ↥Y] {b : MulAut W} (hb : ∀ y ∈ Y, b * y * b⁻¹ ∈ Y) :
     ∀ y ∈ Y, b⁻¹ * y * b ∈ Y := by
   intro y hy
@@ -225,7 +218,7 @@ theorem exists_lift (hβs : Function.Surjective β)
     rw [MonoidHom.mem_ker] at hu ⊢
     rw [MonoidHom.comp_apply, hβk]
     have h1 := (hβk u).1 hu
-    exact ⟨apply_mem_fixV_of_conj hb' h1.1, apply_mem_commV_of_conj hb h1.2⟩
+    exact ⟨B69.mem_fixV_of_conj hb' h1.1, apply_mem_commV_of_conj hb h1.2⟩
   exact ⟨(β.liftOfRightInverse (Function.surjInv hβs) (Function.rightInverse_surjInv hβs))
     ⟨β.comp bU, hker⟩, fun u _ => MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ u⟩
 
@@ -253,11 +246,11 @@ theorem lift_natHom (hβs : Function.Surjective β) (hb : ∀ y ∈ Y, b * y * b
     (hγ : ((π γ' : ↥Y) : MulAut W) * b = b * ((π γ : ↥Y) : MulAut W))
     (m : Multiplicative (Fin 3 → F)) : f (natHom γ m) = natHom γ' (f m) := by
   obtain ⟨u, rfl⟩ := hβs m
-  have hu1 : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y := A6L76Oe.apply_mem_commV (π γ).2 u.2
+  have hu1 : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y := commV_apply_mem_of_mem (π γ).2 u.2
   have hu2 : b (u : W) ∈ commV Y := apply_mem_commV_of_conj hb u.2
   have hu3 : b (((π γ : ↥Y) : MulAut W) (u : W)) ∈ commV Y := apply_mem_commV_of_conj hb hu1
   have hu4 : ((π γ' : ↥Y) : MulAut W) (b (u : W)) ∈ commV Y :=
-    A6L76Oe.apply_mem_commV (π γ').2 hu2
+    commV_apply_mem_of_mem (π γ').2 hu2
   have e : (⟨b (((π γ : ↥Y) : MulAut W) (u : W)), hu3⟩ : ↥(commV Y)) = ⟨_, hu4⟩ :=
     Subtype.ext (by
       show b (((π γ : ↥Y) : MulAut W) (u : W)) = ((π γ' : ↥Y) : MulAut W) (b (u : W))
@@ -279,10 +272,10 @@ theorem cocyc_lift (hs : Function.Surjective π) (hβs : Function.Surjective β)
   have hγ' : ((π γ' : ↥Y) : MulAut W) * b = b * ((π γ : ↥Y) : MulAut W) := by
     rw [hγ1]
     group
-  have hmem := A6L76Oe.gen_mem_commV (π γ).2 v
+  have hmem := AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v
   have hmem' := apply_mem_commV_of_conj hb hmem
   have e : (⟨((π γ' : ↥Y) : MulAut W) (b v) * (b v)⁻¹,
-      A6L76Oe.gen_mem_commV (π γ').2 (b v)⟩ : ↥(commV Y)) =
+      AGLEmbeddingD2.GN.mem_commV_gen' (π γ').2 (b v)⟩ : ↥(commV Y)) =
       ⟨b (((π γ : ↥Y) : MulAut W) v * v⁻¹), hmem'⟩ := Subtype.ext (by
     show ((π γ' : ↥Y) : MulAut W) (b v) * (b v)⁻¹ = b (((π γ : ↥Y) : MulAut W) v * v⁻¹)
     rw [map_mul, map_inv, ← MulAut.mul_apply, hγ', MulAut.mul_apply])

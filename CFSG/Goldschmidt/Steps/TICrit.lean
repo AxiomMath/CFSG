@@ -6,6 +6,7 @@ import CFSG.Goldschmidt.Steps.PropHSetup
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -16,34 +17,6 @@ open CFSG.Open
 namespace TICrit
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_fusionIsSylowIn {U X : Subgroup G} (hU : IsPGroup 2 U) (hUX : U ≤ X) :
-    ∃ T : Subgroup G, U ≤ T ∧ fusionIsSylowIn 2 T X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := (hU.comap_subtype (K := X)).exists_le_sylow
-  refine ⟨(P : Subgroup X).map X.subtype,
-    fun u hu => ⟨⟨u, hUX hu⟩, hP (show (⟨u, hUX hu⟩ : X) ∈ U.comap X.subtype from hu), rfl⟩,
-    Subgroup.map_subtype_le _, P.isPGroup.map _, fun Q hQX hQ hPQ => ?_⟩
-  have h1 : (Q.subgroupOf X : Subgroup X) = ↑P :=
-    (P.maximal_isPGroup.eq_of_ge hQ.comap_subtype (fun x hx => hPQ ⟨x, hx, rfl⟩))
-  refine le_antisymm (fun q hq => ⟨⟨q, hQX hq⟩, ?_, rfl⟩) hPQ
-  rw [← h1]
-  exact hq
-
-theorem card_centralizer_lt [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {u : G}
-    (hu1 : u ≠ 1) : Nat.card (Subgroup.centralizer ({u} : Set G)) < Nat.card G := by
-  have hne : Subgroup.centralizer ({u} : Set G) ≠ ⊤ := by
-    intro htop
-    have hZ : u ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have hg : g ∈ Subgroup.centralizer ({u} : Set G) := htop ▸ Subgroup.mem_top g
-      exact Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [PropHSetup.center_eq_bot hnab] at hZ
-    exact hu1 (Subgroup.mem_bot.mp hZ)
-  rw [← Subgroup.card_top (G := G)]
-  exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hne)
 
 omit [Finite G] in
 theorem normalClosureIn_le_of_le_normalizer {U X : Subgroup G} (hUX : U ≤ X)

@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35YFSym
 public import CFSG.LargeExtraspecial.S12InspFamESpCore
 public import CFSG.LargeExtraspecial.S12InspFamESpOut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -43,9 +45,9 @@ theorem rad_comm (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → 
   set c := b x v with hc
   have hx₀v : b (x + c • y) v = 0 := by
     rw [LinearMap.BilinForm.add_left, LinearMap.BilinForm.smul_left, hyv, mul_one, ← hc,
-      add_self_zmod2]
+      two_add_self]
   have hx : x = (x + c • y) + c • y := by
-    rw [add_assoc, ← add_smul, add_self_zmod2, zero_smul, add_zero]
+    rw [add_assoc, ← add_smul, two_add_self, zero_smul, add_zero]
   rw [hx, key k k' hk hk' _ c hx₀v, key k' k hk' hk _ c hx₀v,
     b_symm halt (uvec b y k') (uvec b y k)]
   module

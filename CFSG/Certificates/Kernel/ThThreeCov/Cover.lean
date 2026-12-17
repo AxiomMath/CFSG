@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestDefs
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCensus
 public import CFSG.Sporadic.Th.Max3.Maximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.KC.ThThreeCov
 
 open CFSG CFSG.StandardType CFSG.StandardType.SporadicShape CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Max3 CFSG.HardMathSupport.Dickson.I271
-
-theorem inv_conj_mem {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (k : G) {x : G}
-    (hx : x ∈ ((k • P : Sylow p G) : Subgroup G)) : k⁻¹ * x * k ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hx
-  simpa [MulAut.smul_def, MulAut.conj_inv_apply] using hx
 
 theorem mem_conjPre {G : Type*} [Group G] (Y : Subgroup G) (k g : G) :
     g ∈ Y.comap (MulAut.conj k⁻¹).toMonoidHom ↔ k⁻¹ * g * k ∈ Y := by
@@ -74,16 +71,6 @@ theorem generating_of_coatom {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.P
     exact Subgroup.mem_top _
   simpa [mul_assoc] using (mem_conjPre Y k _).1 h1
 
-theorem closure_le_of_right_closed {G : Type*} [Group G] [Finite G] (gens : Set G)
-    (s : Set G) (h1 : (1 : G) ∈ s) (hs : ∀ x ∈ s, ∀ g ∈ gens, x * g ∈ s) :
-    (Subgroup.closure gens : Set G) ⊆ s := by
-  intro x hx
-  have hx' : x ∈ Submonoid.closure gens := by
-    rw [← Subgroup.closure_toSubmonoid_of_finite]
-    exact hx
-  exact Submonoid.closure_induction_right (motive := fun x _ => x ∈ s) h1
-    (fun x _ y hy ih => hs x ih y hy) hx'
-
 
 structure TabFacts (T G : ℕ → J) : Prop where
   t0 : T 0 = 1
@@ -110,7 +97,7 @@ theorem exists_S {T G : ℕ → J} (hT : TabFacts T G) :
         rw [e]
         exact S.mul_mem (ih _ hp (by omega)) (Subgroup.subset_closure ⟨i, hi, rfl⟩)
   have hsub : (S : Set J) ⊆ T '' Set.Iio 81 := by
-    refine closure_le_of_right_closed _ _ ⟨0, by norm_num, hT.t0⟩ ?_
+    refine closure_subset_of_closed _ _ ⟨0, by norm_num, hT.t0⟩ ?_
     rintro _ ⟨j, hj, rfl⟩ _ ⟨i, hi, rfl⟩
     obtain ⟨l, hl, hl'⟩ := hT.clos j hj i hi
     exact ⟨l, hl, hl'.symm⟩
@@ -160,8 +147,8 @@ theorem cover_of
     have h1 : Nat.card P = 3 ^ 10 := by
       have hf : (90745943887872000 : ℕ).factorization 3 = 10 := by
         rw [show (90745943887872000 : ℕ) = 3 ^ 10 * 1536790528000 by norm_num,
-          Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-          Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_three.factorization_self,
+          Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+          Nat.factorization_pow, smul_apply, Nat.prime_three.factorization_self,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
         simp
       rw [P.card_eq_multiplicity, natCard_J, hf]

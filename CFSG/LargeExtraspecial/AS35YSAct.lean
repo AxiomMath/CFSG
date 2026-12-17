@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YSBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -96,8 +98,8 @@ theorem pow_four_of_act0_YS (hst : S.Asc512Standing) {l : S.O} (hl : l ∈ S.Lba
   have hLb : L b = b := hbW l hl
   have hLv : L v = v + a := by rw [ha]; abel
   have hLa : L a = a + b := by rw [hb]; abel
-  have h2 := AS35YL.add_self_YL a
-  have h3 := AS35YL.add_self_YL b
+  have h2 := f2_add_self a
+  have h3 := f2_add_self b
   rw [Subgroup.coe_pow, Subgroup.coe_one, FunLike.coe_one_eq_id, id]
   change (L ^ 4) v = v
   rw [pow_succ, pow_succ, pow_succ, pow_one]
@@ -213,12 +215,12 @@ theorem isTypeA_act0_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (h : RadSing_YS
     {d : S.O} (hd : d ∈ S.DbarAsc) :
     IsTypeA (q0_YS h) (act0_YS hst ⟨d, DbarAsc_subset_Mbar_YL hd⟩) 2 := by
   have : Module.Finite (ZMod 2) S.Qt := Module.Finite.of_finite
-  have hA := isTypeA_of_mem_DbarAsc_YL hS hd
+  have hA := AS35V.isTypeA_of_mem_DbarAsc hS hd
   set D := act0_YS hst ⟨d, DbarAsc_subset_Mbar_YL hd⟩ with hD
   have hDD : D * D = 1 := by
     rw [hD, ← map_mul]
     have e : (⟨d, DbarAsc_subset_Mbar_YL hd⟩ : S.Mbar) * ⟨d, DbarAsc_subset_Mbar_YL hd⟩ = 1 :=
-      Subtype.ext (mul_self_of_mem_DbarAsc_YL hd)
+      Subtype.ext (asc_mul_self_of_mem hd)
     rw [e, map_one]
   have hD1 : D ≠ 1 := by
     intro h1

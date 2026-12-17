@@ -34,7 +34,7 @@ theorem exists_mulEquiv_statedSp_of_component_B
     CFSG.Adapters.CatalogueFieldBridges.nonempty_mulEquiv_lie_B_of_statedProj
       (r := m) (q := Q) hv hQ hm hcardF
   have hcenter : (StatedScalars (Fin m ⊕ Fin m) F).subgroupOf (StatedSp m F) = ⊥ := by
-    have h := center_statedSp_eq_bot_of_charP_two (m := m) (F := F) (by omega)
+    have h := Timmesfeld.Transvection.center_statedSp_eq_bot (n := m) (K := F) (by omega)
     rwa [show Subgroup.center (StatedSp m F) =
         (StatedScalars (Fin m ⊕ Fin m) F).subgroupOf (StatedSp m F) from by
       rw [show StatedSp m F = TauCeti.GLSymplectic (Fin m) F from
@@ -94,7 +94,7 @@ theorem isSolvable_normalizer_sylow_of_component_B
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unipotent (K := F) 2 m
   have hUsyl : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent m F) ⊤ :=
-    hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+    hP₀ ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   have hUsylE : CFSG.QuasithinUnique.IsSylowTwoOf (U.map eL.toMonoidHom) ⊤ := by
     have h := CFSG.QuasithinUnique.IsSylowTwoOf.map_mulEquiv eL hUmax
     rwa [Subgroup.map_top_of_surjective _ eL.surjective] at h
@@ -144,7 +144,7 @@ theorem isMulCommutative_normalizer_quotient_pCore_of_component_B
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unipotent (K := F) 2 m
   have hUsyl : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent m F) ⊤ :=
-    hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+    hP₀ ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   have hUsylE : CFSG.QuasithinUnique.IsSylowTwoOf (U.map eL.toMonoidHom) ⊤ := by
     have h := CFSG.QuasithinUnique.IsSylowTwoOf.map_mulEquiv eL hUmax
     rwa [Subgroup.map_top_of_surjective _ eL.surjective] at h
@@ -239,7 +239,7 @@ theorem exists_hc_component_B
     exact hE'le_torus.trans h3
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unipotent (K := F) 2 m
   have hUsyl : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent m F) ⊤ :=
-    hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+    hP₀ ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   let π : StatedSp m F →* L := eL.symm.toMonoidHom
   let U₀ : Subgroup L := (unipotent m F).map π
   have hU₀syl : CFSG.QuasithinUnique.IsSylowTwoOf U₀ ⊤ := by

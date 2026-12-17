@@ -65,9 +65,9 @@ theorem local_component_transport {G : Type*} [Group G] [Finite G]
     (TwoComponentTransport.equiv_iff fixedEquivalence restricted).mpr hrestricted
   have hnotImage : ¬ IsQuasisimple image := by
     intro hquasi
-    have hrestrictedQuasi := Components.quasisimple_of_equiv
+    have hrestrictedQuasi := Open.IsQuasisimple.of_mulEquiv
       (restricted.equivMapOfInjective fixedEquivalence.toMonoidHom fixedEquivalence.injective) hquasi
-    exact hnotQuasisimple (Components.quasisimple_of_equiv
+    exact hnotQuasisimple (Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hlocalLe).symm hrestrictedQuasi)
   refine ⟨image, himage, hnotImage, ?_⟩
   have hcompatibility : (normalSubgroup.subtype.comp

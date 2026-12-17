@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31Act
 public import Certificates.Certificate7198
 public import CFSG.Sporadic.Schreier.M12
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -12,22 +14,12 @@ open CFSG.Open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.T
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Mathieu
   CFSG.Quasithin.KGC31.Native
 
-theorem prime_dvd_m12 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 95040) : p = 5 ∨ p = 11 := by
-  have h' : p ∣ 2 ^ 6 * 3 ^ 3 * 5 * 11 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3); omega
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3); omega
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2)
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)
-
 theorem noOddAct_m12 :
     NoOddAct ↥NativeSporadic.M12 := by
   obtain ⟨h5, h11, hc5, hc11⟩ := Certificates.certificate7198
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hcard : Nat.card NativeSporadic.M12 = 95040 := m12_card
+  have hcard : Nat.card NativeSporadic.M12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   have hgens : ∀ l, M12.gensG l ∈ NativeSporadic.M12 := fun l => by
     unfold M12.gensG
     split_ifs
@@ -67,7 +59,7 @@ theorem noOddAct_m12 :
     rwa [hox] at this
   intro p hp hp5 y hy W hW hyW t ht
   by_cases hpd : p ∣ 95040
-  · rcases prime_dvd_m12 hp hp5 hpd with rfl | rfl
+  · rcases primes_M12 hp hp5 hpd with rfl | rfl
     · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       exact key 5 M12.w5 h5 (by norm_num) hc5 y hy W hW hyW t ht
     · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩

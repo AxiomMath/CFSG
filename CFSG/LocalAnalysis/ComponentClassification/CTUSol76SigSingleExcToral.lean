@@ -107,8 +107,8 @@ theorem e8_toral_E7_nonSLUnique
   obtain ⟨-, ⟨eQ⟩, -, hfin⟩ := odd_arbitrary_root_pair_SL2_p_components .E8 K hK2 isRoot_hiE8
   have hQmap : (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
       rootGroup (rootOperatorFamily .E8) K (-hiE8)).map (adjointGroup .E8 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE8,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE8,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E8) K).rootGroup
       (e8E7Node k)) (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
         rootGroup (rootOperatorFamily .E8) K (-hiE8)) :=
@@ -170,7 +170,7 @@ theorem oddExcInnerDiagNonSLUnique_E8
   obtain ⟨hf, -⟩ := one_le_and_three_le_of_card hp hp2 hKp
   have : CharP K p := finite_field_prime_power_characteristic hp hf hKp
   have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
-  refine toralCentralizer_nonSLUnique_of_orbitCheck hK2 e8SignOrbit_check (fun ρ hρ hne => ?_)
+  refine toralCentralizer_nonSLUnique_of_orbitCheck hK2 CertificateChecks.Batch3952.e8SignOrbit_check_0 (fun ρ hρ hne => ?_)
     hb hb1
   have hlen : e8SignReps.length = 3 := rfl
   rw [hlen] at hρ
@@ -216,7 +216,7 @@ theorem f4_toral_C3_nonSLUnique
   have hQmap : (rankOneHiF4 K).map (adjointGroup .F4 K).subtype = Q := by
     rw [rankOneHiF4, Subgroup.map_sup]
     simp only
-    rw [map_subtype_rootGroup _ isRoot_hiF4, map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
+    rw [StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiF4, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
   have hcomm' : Commutes (⨆ k, rankOne (f4Datum K).rootGroup (c3Node k)) (rankOneHiF4 K) :=
     commutes_iSup_left.2 fun k => (commutes_rankOneHiF4 (c3Node_val_ne_zero k)).symm
   have hcomm : Commutes H Q := by
@@ -355,8 +355,8 @@ theorem e6_toral_A5_nonSLUnique
   obtain ⟨-, ⟨eQ⟩, -, hfin⟩ := odd_arbitrary_root_pair_SL2_p_components .E6 K hK2 isRoot_hiE6
   have hQmap : (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
       rootGroup (rootOperatorFamily .E6) K (-hiE6)).map (adjointGroup .E6 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE6,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE6,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E6) K).rootGroup
       (e6A5Node k)) (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
         rootGroup (rootOperatorFamily .E6) K (-hiE6)) :=

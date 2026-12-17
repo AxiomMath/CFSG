@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import CFSG.Open.Defs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -155,30 +156,6 @@ theorem ordD_four_lt (q : ℕ) (hq : 2 ≤ q) : ordD 4 q < ordTrialityD4 q := by
   calc (q ^ 4 - 1) * (q ^ 4 - 1) ≤ q ^ 4 * q ^ 4 := Nat.mul_le_mul h4 h4
     _ = q ^ 8 := by ring
     _ < q ^ 8 + q ^ 4 + 1 := by omega
-
-theorem toNat_sq_sub (q : ℕ) (hq : 1 ≤ q) : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
-  have h : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h]; ring
-  rw [this, Int.toNat_natCast]
-
-theorem toNat_cube_sub (q : ℕ) : ((q : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat = q ^ 3 + 1 := by
-  have : ((q : ℤ) ^ 3 - (-1 : ℤ) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-    push_cast; ring
-  rw [this, Int.toNat_natCast]
-
-theorem toNat_fourth_sub (q : ℕ) (hq : 1 ≤ q) : ((q : ℤ) ^ 4 - (-1 : ℤ) ^ 4).toNat = q ^ 4 - 1 := by
-  have h : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
-  have : ((q : ℤ) ^ 4 - (-1 : ℤ) ^ 4) = ((q ^ 4 - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h]; ring
-  rw [this, Int.toNat_natCast]
-
-theorem ordTwistedA_three_eq (q : ℕ) (hq : 1 ≤ q) : ordTwistedA 3 q =
-    q ^ 6 * ((q ^ 2 - 1) * ((q ^ 3 + 1) * (q ^ 4 - 1))) / Nat.gcd 4 (q + 1) := by
-  unfold ordTwistedA
-  have : Finset.Icc 2 (3 + 1) = ({2, 3, 4} : Finset ℕ) := by decide
-  rw [this, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton, toNat_sq_sub q hq, toNat_cube_sub q, toNat_fourth_sub q hq]
 
 theorem not_dvd_toNat {p q f i : ℕ} [Fact p.Prime] (hq : q = p ^ f) (hf : 0 < f) (hi : 0 < i) :
     ¬ p ∣ ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat := by

@@ -67,13 +67,6 @@ section Quotient
 
 variable {G : Type*} [Group G] {K : Subgroup G} {T : Type*} [Group T] (q : ↥K →* T)
 
-theorem open_pCore_eq (p : ℕ) (H : Type*) [Group H] : CFSG.Open.pCore p H = CFSG.pCore p H :=
-  (CFSG.pCore_eq_open H p).symm
-
-theorem le_pCore_of_normal {H : Type*} [Group H] {N : Subgroup H} [N.Normal] (hN : IsPGroup 2 N) :
-    N ≤ CFSG.pCore 2 H :=
-  le_sSup ⟨inferInstance, hN⟩
-
 theorem pCore_eq_ker_of_quotient (hq : Function.Surjective q) (hT : IsSimpleGroup T)
     (hT2 : ¬ IsPGroup 2 T) (hker : IsPGroup 2 q.ker) : CFSG.pCore 2 ↥K = q.ker := by
   apply le_antisymm
@@ -89,13 +82,13 @@ theorem pCore_eq_ker_of_quotient (hq : Function.Surjective q) (hT : IsSimpleGrou
       obtain ⟨x, hx, rfl⟩ : t ∈ (CFSG.pCore 2 ↥K).map q := h ▸ Subgroup.mem_top t
       obtain ⟨k, hk⟩ := CFSG.pCore_isPGroup (p := 2) (G := ↥K) ⟨x, hx⟩
       exact ⟨k, by simpa using congrArg q (congrArg Subtype.val hk)⟩
-  · exact le_pCore_of_normal hker
+  · exact J4Fam.le_pCore_two hker
 
 theorem charTwo_of_quotient (hq : Function.Surjective q) (hT : IsSimpleGroup T)
     (hT2 : ¬ IsPGroup 2 T) (hker : IsPGroup 2 q.ker)
     (hC : ∀ x : ↥K, (∀ n : ↥K, n ∈ q.ker → x * n = n * x) → x ∈ q.ker) : CharTwo K := by
   have hO := pCore_eq_ker_of_quotient q hq hT hT2 hker
-  rw [CFSG.QuasithinUnique.charTwo_iff_internal, hO]
+  rw [F6.charTwo_iff_centralizer_le, hO]
   intro x hx
   apply hC
   intro n hn
@@ -122,7 +115,7 @@ theorem not_hasChi0Block_of_quotient (hq : Function.Surjective q) (hT : IsSimple
       simpa using this
     have hcore : CFSG.pCore 2 ↥B = ⊤ := by
       rw [eq_top_iff]
-      refine le_pCore_of_normal (N := (⊤ : Subgroup ↥B)) fun x => ?_
+      refine J4Fam.le_pCore_two (K := (⊤ : Subgroup ↥B)) fun x => ?_
       obtain ⟨k, hk⟩ := hB2 (x : ↥B)
       exact ⟨k, Subtype.ext (by simpa using hk)⟩
     rw [hcore] at hαk
@@ -146,7 +139,7 @@ theorem not_hasChi0Block_of_quotient (hq : Function.Surjective q) (hT : IsSimple
       simpa using this
     have hle : β.ker ≤ α.ker := by
       rw [hαk]
-      exact le_pCore_of_normal hβ2
+      exact J4Fam.le_pCore_two hβ2
     set α' : T →* A := β.liftOfSurjective hβs ⟨α, hle⟩ with hα'
     have hα'β : ∀ b : ↥B, α' (β b) = α b := fun b =>
       MonoidHom.liftOfRightInverse_comp_apply β _ _ ⟨α, hle⟩ b

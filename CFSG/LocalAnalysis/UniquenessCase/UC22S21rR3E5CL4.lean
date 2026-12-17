@@ -182,7 +182,7 @@ theorem uc22r3e5c_torusExp_of_order_three {S : Type} [Group S]
   obtain ⟨-, -, a, ha, K, _, _, hn, hcardK, ⟨ε⟩⟩ := LieModel.suzukiModel hSz
   subst hn
   have hK : Nat.card K = 2 ^ (2 * a + 1) := hcardK
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : ExpChar K 2 := ExpChar.prime Nat.prime_two
   let α' : MulAut (suzukiGroup a K) := MulAut.congr ε α
   have hα' : ∀ x : S, α' (ε x) = ε (α x) := by
@@ -195,7 +195,7 @@ theorem uc22r3e5c_torusExp_of_order_three {S : Type} [Group S]
       (suzukiGroup a K) := by
     change MulAut.congr ε α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (suzukiGroup a K)
-    exact fun h => hαni ((uc22r3e5c_congr_mem_inner_iff ε α).1 h)
+    exact fun h => hαni ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ε α).1 h)
   obtain ⟨U', hU'⟩ := uc22r3e5c_sylowMap ε U
   let C' : Subgroup (suzukiGroup a K) := C.map ε.toMonoidHom
   have hC' : C' ≤ Subgroup.normalizer ((U' : Subgroup (suzukiGroup a K)) :

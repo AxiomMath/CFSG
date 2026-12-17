@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeOmS
 import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
 import CFSG.ClassicalGroups.Orthogonal.RootGroupPair
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -305,7 +307,7 @@ private lemma ocg_refl3_x_val {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
   have hQ3 : Q (ocgA3 D) = D.c := ocg_Q_a3 D
   have hpol : polar Q (ocgA3 D) D.x = 2 * ocgGamma D * Q D.x := by
     rw [ocgA3, polar_add_left, polar_add_left, polar_smul_left_eq, polar_smul_left_eq, hx.1, hx.2,
-      polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   rw [reflect_apply (by rw [hQ3]; exact D.hc), hpol, hQ3]
 
@@ -328,7 +330,7 @@ private lemma ocg_a3_rho_refl3_f {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) 
   simp only [polar_add_left, polar_add_left, polar_sub_right, polar_sub_right,
     polar_smul_left_eq, polar_smul_left_eq, polar_smul_right_eq, polar_smul_right_eq,
     polar_smul_right_eq, D.P.polar_ee, D.P.polar_ff, D.P.polar_ef, D.P.polar_fe, ocg_ex D,
-    ocg_fx D, ocg_xe D, ocg_xf D, polar_self_eq_two_mul]
+    ocg_fx D, ocg_xe D, ocg_xf D, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   ring_nf
   linear_combination (norm := (field_simp [D.hc, hmu, D.hx0, ocg_mu_ne_zero D]; ring))
     (ocg_gamma_sq D) * (-(2 / D.c))
@@ -404,7 +406,7 @@ private lemma ocg_x_rho_refl3_e {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) :
       -2 * ocgGamma D * Q D.x / (1 - ocgMu D) := by
   rw [ocg_rho_refl3_e]
   simp only [polar_sub_right, polar_smul_right_eq, ocg_xe D, ocg_xf D,
-    polar_self_eq_two_mul]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hmu : 1 - ocgMu D ≠ 0 := sub_ne_zero.mpr (Ne.symm (ocg_mu_ne_one D))
   field_simp [hmu, D.hc, D.hlam, D.hx0, ocg_mu_ne_zero D]
   ring
@@ -418,7 +420,7 @@ private lemma ocg_a3_rho_refl3_e {Q : QuadraticForm (ZMod p) U} (D : OcgData Q) 
   simp only [polar_add_left, polar_add_left, polar_sub_right, polar_sub_right,
     polar_smul_left_eq, polar_smul_left_eq, polar_smul_right_eq, polar_smul_right_eq,
     polar_smul_right_eq, D.P.polar_ee, D.P.polar_ff, D.P.polar_ef, D.P.polar_fe, ocg_ex D,
-    ocg_fx D, ocg_xe D, ocg_xf D, polar_self_eq_two_mul]
+    ocg_fx D, ocg_xe D, ocg_xf D, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hmu2 : 1 - ocgMu D * 2 + ocgMu D ^ 2 ≠ 0 := by
     have h : 1 - ocgMu D * 2 + ocgMu D ^ 2 = (1 - ocgMu D) ^ 2 := by ring
     rw [h]; exact pow_ne_zero 2 hmu
@@ -601,8 +603,6 @@ open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_five_square (α : ZMod 5) : α ^ 2 = 0 ∨ α ^ 2 = 1 ∨ α ^ 2 = 4 := by
   fin_cases α <;> decide +kernel
 
-private lemma ocg_five_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide +kernel
-
 private lemma ocg_sixteen : (2 : ZMod 5) ^ 2 * 4 = 1 := by decide +kernel
 
 local instance ocgFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -641,7 +641,7 @@ private lemma ocg_order_aniso_ne_zero (hp5 : p = 5)
     (haniso : ∀ u, polar Q a u = 0 → Q u = 0 → u = 0) (hc : c ≠ 0) :
     orderOf (reflect Q a * reflect Q b) ≤ 3 := by
   subst hp5
-  have h2 : (2 : ZMod 5) ≠ 0 := ocg_five_two_ne_zero
+  have h2 : (2 : ZMod 5) ≠ 0 := zmod5_two_ne
   have h2c : (2 : ZMod 5) * c ≠ 0 := mul_ne_zero h2 hc
   set α : ZMod 5 := polar Q a b / (2 * c) with hα
   set w : U := b - α • a with hw
@@ -649,7 +649,7 @@ private lemma ocg_order_aniso_ne_zero (hp5 : p = 5)
     rw [hα]
     field_simp [h2c]
   have haw : polar Q a w = 0 := by
-    rw [hw, polar_sub_right, polar_smul_right_eq, polar_self_eq_two_mul, ha, hB]
+    rw [hw, polar_sub_right, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, ha, hB]
     ring
   have hQw : Q w = c * (1 - α ^ 2) := by
     rw [hw, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, map_smul_eq_sq,
@@ -660,7 +660,7 @@ private lemma ocg_order_aniso_ne_zero (hp5 : p = 5)
       have h : α * α = 0 := by rw [← pow_two, h0]
       exact mul_self_eq_zero.mp h
     have hB0 : polar Q a b = 0 := by rw [hB, hα0, mul_zero]
-    have hcomm := reflect_mul_comm_of_polar_eq_zero (Q := Q) (v := a) (w := b) hB0
+    have hcomm := GH74.Filter.reflect_comm (Q := Q) (v := a) (w := b) hB0
     have hg2 : (reflect Q a * reflect Q b) ^ 2 = 1 := by
       have h1 : reflect Q a * reflect Q b * (reflect Q a * reflect Q b) = 1 := by
         calc reflect Q a * reflect Q b * (reflect Q a * reflect Q b)

@@ -61,7 +61,7 @@ theorem commSpace_le_fixSpace_of_mem_kernelTwo (S : Setting z E F) (a : G) {β �
   have hγmap : commSpace (rhoLin S γ) =
       (commSpace (rhoLin S β)).map
         (rhoLin S ω : Additive (QbarOf S) →ₗ[ZMod 2] Additive (QbarOf S)) := by
-    rw [hγdecomp, CFSG.LargeExtraspecial.AS35QCo.commSpace_conj]
+    rw [hγdecomp, LargeExtraspecial.DW.Insp.commSpace_conj]
   intro k hk
   have hkβ : k * β = β * k :=
     commute_closure_Eset_diff_ncComp S a hβA2 k hk.1 β

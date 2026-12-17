@@ -334,7 +334,7 @@ theorem as_G_11_6
       CFSG.Quasithin.G11.inspect_sylow
       (CFSG.Quasithin.SzG11.sectionSQTInput_of_asA21 CFSG.Quasithin.asA21SQTKSection)
   have hII : CFSG.Quasithin.G11.G116IIStmt :=
-    CFSG.Quasithin.G11.g116_II CFSG.Quasithin.G11.Harris.g93StmtDimensionOnly_holds
+    CFSG.Quasithin.G11.g116_II_of_inputs CFSG.Quasithin.G11.Harris.g93StmtDimensionOnly_holds
       CFSG.Quasithin.G11.outerSL34Input
   have hIII : CFSG.Quasithin.G11.G116IIIStmt := CFSG.Quasithin.G11.g116_III
   have h108 := hs.h108
@@ -826,7 +826,7 @@ theorem g116Canonical_holds
       CFSG.Quasithin.G11.inspect_sylow
       (CFSG.Quasithin.SzG11.sectionSQTInput_of_asA21 CFSG.Quasithin.asA21SQTKSection)
   have hII : CFSG.Quasithin.G11.G116IIStmt :=
-    CFSG.Quasithin.G11.g116_II CFSG.Quasithin.G11.Harris.g93StmtDimensionOnly_holds
+    CFSG.Quasithin.G11.g116_II_of_inputs CFSG.Quasithin.G11.Harris.g93StmtDimensionOnly_holds
       CFSG.Quasithin.G11.outerSL34Input
   have hIII : CFSG.Quasithin.G11.G116IIIStmt := CFSG.Quasithin.G11.g116_III
   have h108 := hs.h108

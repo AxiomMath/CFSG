@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,38 +15,11 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_left_of_le_normalizer {K A : Subgroup G}
-    (h : A ≤ normalizer (K : Set G)) : ⁅K, A⁆ ≤ K := by
-  rw [commutator_le]
-  intro k hk a ha
-  rw [show ⁅k, a⁆ = k * (a * k⁻¹ * a⁻¹) by rw [commutatorElement_def]; group]
-  exact mul_mem hk ((mem_normalizer_iff.mp (h ha) k⁻¹).mp (inv_mem hk))
-
-theorem le_normalizer_commutator (K A : Subgroup G) :
-    K ≤ normalizer ((⁅K, A⁆ : Subgroup G) : Set G) := by
-  have key : ∀ u ∈ K, ∀ x ∈ ⁅K, A⁆, u * x * u⁻¹ ∈ ⁅K, A⁆ := by
-    intro u hu x hx
-    have hle : ⁅K, A⁆ ≤ ⁅K, A⁆.comap (MulAut.conj u).toMonoidHom := by
-      rw [commutator_le]
-      intro v hv a ha
-      rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        show u * ⁅v, a⁆ * u⁻¹ = ⁅u * v, a⁆ * ⁅u, a⁆⁻¹ by simp only [commutatorElement_def]; group]
-      exact mul_mem (commutator_mem_commutator (mul_mem hu hv) ha)
-        (inv_mem (commutator_mem_commutator hu ha))
-    have h1 := mem_comap.mp (hle hx)
-    rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
-  intro u hu
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key u hu x, fun hx => ?_⟩
-  have h := key u⁻¹ (inv_mem hu) _ hx
-  rwa [show u⁻¹ * (u * x * u⁻¹) * u⁻¹⁻¹ = x by group] at h
-
 theorem commutator_eq_self_or_eq_bot {K A : Subgroup G} (hK : IsComponent K)
     (h : A ≤ normalizer (K : Set G)) : ⁅K, A⁆ = K ∨ ⁅K, A⁆ = ⊥ := by
-  have hle := commutator_le_left_of_le_normalizer h
+  have hle := comm_le_of_le_normalizer h
   have hn : (⁅K, A⁆.subgroupOf K).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hle).mpr (le_normalizer_commutator K A)
+    (normal_subgroupOf_iff_le_normalizer hle).mpr (Subgroup.normalizer_commutator_ge_left K A)
   rcases quasisimple_normal_subgroups hK.1 hn with htop | hcen
   · exact Or.inl (le_antisymm hle (subgroupOf_eq_top.mp htop))
   · right
@@ -84,14 +61,14 @@ theorem commutator_eq_bot_of_hom {s : G} {D : Subgroup G} (hDC : D ≤ centraliz
     obtain ⟨k, hk, a, hka⟩ := exists_two_element_not_mem_center heven
     have hkM : k ∈ M := hM ▸ mem_top k
     have hpow : φ k ^ 2 ^ a = 1 := by rw [← map_pow, hka, map_one]
-    exact hk (hφker k (eq_one_of_mem_of_pow_two_pow hDodd hkM hpow))
+    exact hk (hφker k (eq_one_of_mem_odd hDodd hkM hpow))
   · apply perfect_double_commutator hK.1.1
     rw [commutator_eq_bot_iff_le_centralizer]
     have hcen : ⁅K, D⁆ ≤ (center K).map K.subtype := by
       rw [commutator_le]
       intro k hk d hd
       have hkd : ⁅k, d⁆ ∈ K :=
-        commutator_le_left_of_le_normalizer hDK (commutator_mem_commutator hk hd)
+        comm_le_of_le_normalizer hDK (commutator_mem_commutator hk hd)
       have hmem : (⟨⁅k, d⁆, hkd⟩ : K) ∈ M := by
         change φ ⟨⁅k, d⁆, hkd⟩ ∈ D
         rw [hφcomm ⟨k, hk⟩ ⟨⁅k, d⁆, hkd⟩ d hd rfl, commutatorElement_def]
@@ -123,7 +100,7 @@ theorem commutator_eq_bot_of_conjugate_ne {s : G} (hs : s * s = 1) {D : Subgroup
     (distinct_components_commute (isComponent_conjugate hK s) hK).resolve_left hne
   have hc : ∀ x ∈ conjugate K s, ∀ y ∈ K, x * y = y * x := fun x hx y hy =>
     (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hcomm hx) y hy).symm
-  have hsK : ∀ k ∈ K, s⁻¹ * k * s ∈ conjugate K s := fun k hk => conj_mem_conjugate hk s
+  have hsK : ∀ k ∈ K, s⁻¹ * k * s ∈ conjugate K s := fun k hk => LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hk s
   let φ : K →* G := MonoidHom.mk' (fun k => (k : G) * (s⁻¹ * k * s)) (by
     intro a b
     simp only [Subgroup.coe_mul]
@@ -189,7 +166,7 @@ theorem active_component {s : G} (hs : s * s = 1) {D : Subgroup G}
   have hsN : s ∈ normalizer (K : Set G) := by
     rw [mem_normalizer_iff]
     intro h
-    rw [← mem_conjugate_iff, hKs]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hKs]
   refine ⟨hsN, (commutator_eq_self_or_eq_bot hK hDK).resolve_right hne, ?_⟩
   refine (commutator_eq_self_or_eq_bot hK (zpowers_le.mpr hsN)).resolve_right fun hbot => hne ?_
   apply commutator_eq_bot_of_le_centralizer hDC hDn hDodd hK heven hDK

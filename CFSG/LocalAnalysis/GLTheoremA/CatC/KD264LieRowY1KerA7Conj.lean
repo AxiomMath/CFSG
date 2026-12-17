@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Transport
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

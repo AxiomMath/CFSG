@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LQuat
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LE4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -50,8 +51,8 @@ theorem mk_ne_one {z : G} (hz : orderOf z = 2) (hzK : z ∈ K) :
   intro h
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   have h1 : (⟨z, hzK⟩ : ↥K) = 1 :=
-    F3L57.eq_one_of_pow_two_pow_of_mem (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h
-      (k := 1) (by
+    eq_one_of_two_elem (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h
+      (a := 1) (by
         apply Subtype.ext
         change z ^ 2 ^ 1 = 1
         rw [pow_one, ← hz, pow_orderOf_eq_one])
@@ -140,7 +141,7 @@ theorem field_eq_one (h51E4 : Harris82Lemma51E4) (hz₁ : orderOf z₁ = 2) (hz�
       rw [← map_subgroupOf_subgroupMap hle π]
       exact hsub.map (MonoidHom.subgroupMap_surjective _ _)
     rw [hR]
-    exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans (map_mono hle) hCle h1 hN.isSubnormal
+    exact fj_isSubnormal_subgroupOf_trans (map_mono hle) hCle h1 hN.isSubnormal
   have h3 := h51E4 _ τ n 3 f Nat.prime_three (by norm_num) hmX (π t) ht2 _ hRC hRsub htR hR4
   exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) (h3.trans (pow_one 3).symm)
 

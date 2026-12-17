@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2CoreNoCyclicIndex
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCGWidthOneTwoRank
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCGWidthTwoFourGenerated
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -13,10 +14,6 @@ open Subgroup CFSG.Open
 open CFSG.ABGLocalTools (IsSylowOf)
 
 namespace SteinbergBK
-
-theorem isElemAbelian_subgroupOf_of_le {G : Type*} [Group G] {p : ℕ} {E K : Subgroup G}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE K
 
 theorem zpowers_coe_eq_of_generator {X : Type*} [Group X] {H : Subgroup X} {g : H}
     (hg : ∀ h : H, h ∈ zpowers g) : zpowers (g : X) = H := by
@@ -29,12 +26,6 @@ theorem zpowers_coe_eq_of_generator {X : Type*} [Group X] {H : Subgroup X} {g : 
     refine ⟨n, ?_⟩
     change (g : X) ^ n = x
     rw [← Subgroup.coe_zpow, hn]
-
-theorem card_frattini_quotient_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (X ⧸ frattini X) = Nat.card (Y ⧸ frattini Y) := by
-  have hf : (frattini X).map e.toMonoidHom = frattini Y :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  exact Nat.card_congr (QuotientGroup.congr (frattini X) (frattini Y) e hf).toEquiv
 
 theorem exists_conj_le_of_isSylowOf_top {G : Type*} [Group G] [Finite G] {S P : Subgroup G}
     (hS : IsSylowOf 2 S ⊤) (hP : IsPGroup 2 P) :
@@ -54,7 +45,7 @@ theorem exists_conj_le_of_isSylowOf_top {G : Type*} [Group G] [Finite G] {S P : 
 
 end SteinbergBK
 
-open SteinbergBK
+open _root_.CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_extraspecial_width_at_least_three
     {G : Type*} [Group G] [Finite G]
@@ -73,7 +64,7 @@ theorem gf2_extraspecial_width_at_least_three
   have eQ : Q₀ ≃* Q := by
     rw [hQ]
     exact Q₀.equivMapOfInjective M.subtype M.subtype_injective
-  have hQ₀e : IsExtraspecialPGroup 2 Q₀ := isExtraspecialPGroup_congr_mulEquiv eQ.symm hQe
+  have hQ₀e : IsExtraspecialPGroup 2 Q₀ := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv eQ.symm hQe
   have hZ2 : Nat.card (center Q₀) = 2 := hQ₀e.2.2.2
   have : Fact (Nat.card (center Q₀)).Prime := ⟨hZ2 ▸ Nat.prime_two⟩
   obtain ⟨z₀, hz₀⟩ := (isCyclic_of_prime_card (α := center Q₀) rfl).exists_generator

@@ -10,7 +10,6 @@ public import Certificates.Certificate3021
 public import Certificates.Certificate3020
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 
@@ -47,12 +46,12 @@ theorem exists_fixed_frame {u : GLV}
     ext x
     simp only [pow_two, Equiv.Perm.coe_mul, Function.comp_apply, Equiv.Perm.coe_one, id_eq]
     exact congrArg Subtype.val (Subtype.ext (hinv x.1) : σ (σ x) = x)
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     intro h
     exact hno x.1 x.2 (congrArg Subtype.val h)
-  have h2 := Equiv.Perm.two_dvd_card_support hσ2
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ2
   rw [hsupp, Finset.card_univ, Set.fintypeCard_eq_ncard,
     ncard_frameDelta] at h2
   omega
@@ -145,16 +144,12 @@ theorem chiF_conj (g h : latticeO) : chiF (mat (h⁻¹ * g * h)) = chiF (mat g) 
 theorem chiF_neg (g : latticeO) : chiF (mat (negOneO * g)) = chiF (mat g) := by
   rw [chiF, chiF, mat_mul, mat_negOneO, neg_one_mul, trace_neg, neg_mul_neg, neg_sq]
 
-theorem chiF_values : chiF (dsgn 255 * pmatA (seedA 0)) = 43 ∧
-    chiF (dsgn 212822 * pmatA (seedA 0)) = 11 ∧ chiF (dsgn 3346236 * pmatA (seedA 2)) = -13 :=
-  Certificates.certificate3021.1
-
 theorem chiF_monoA :
     chiF (mat (monoAO 1)) = 43 ∧ chiF
     (mat (monoAO 2)) = 11 ∧
     chiF (mat (monoAO 6)) = -13 := by
   rw [mat_monoAO_eq, mat_monoAO_eq, mat_monoAO_eq]
-  exact chiF_values
+  exact CertificateChecks.Batch3021.chiF_values_0
 
 theorem chiF_eq_of_conj {a b : ℕ}
     (h : ∃ g ∈ OLvis, g * monoN a * g⁻¹ = monoN b) :
@@ -189,12 +184,6 @@ theorem monoN_conj_three
   rw [hv i hi, hv k hk] at hc
   exact hinj i hi k hk hc
 
-theorem monoA_sq_check :
-    (dsgn 255 * pmatA (seedA 0)) * (dsgn 255 * pmatA (seedA 0)) = 1 ∧
-    (dsgn 212822 * pmatA (seedA 0)) * (dsgn 212822 * pmatA (seedA 0)) = 1 ∧
-    (dsgn 3346236 * pmatA (seedA 2)) * (dsgn 3346236 * pmatA (seedA 2)) = -1 :=
-  Certificates.certificate3021.2
-
 theorem monoA_eq
     (i : ℕ) :
     monoA i = dsgn (monoSign.getD i 0) * pmatA (seedA (monoSeed.getD i 0)) := by
@@ -219,7 +208,7 @@ theorem lattice_quotient_three_involution_classes :
     LinearMap.trace ℚ _ (symQuotConj (monoA 6) (monoA_mul_transpose 6)) = -13 ∧
     monoA 1 * monoA 1 = 1 ∧ monoA 2 * monoA 2 = 1 ∧ monoA 6 * monoA 6 = -1 := by
   obtain ⟨c1, c2, c6⟩ := chiF_monoA
-  obtain ⟨s1, s2, s6⟩ := monoA_sq_check
+  obtain ⟨s1, s2, s6⟩ := CertificateChecks.Batch3021.monoA_sq_check_1
   have hcl := monomial_involution_classes
   refine ⟨modTwoUnit_eq_one_iff, fun u => mem_OLvis, ?_, fun u hu huu hu1 =>
     exists_conj_three hu huu hu1, fun i hi k hk h => monoN_conj_three hi hk h,
@@ -232,5 +221,25 @@ theorem lattice_quotient_three_involution_classes :
     omega
   obtain ⟨hne, hsq⟩ := hcl.2.2.2.2.2.2.1 i hi'.1 hi'.2
   exact ⟨modTwoUnit_mem_OLvis _, hsq, hne⟩
+
+end CFSG.Monster.B.TwoA.Census
+
+end
+
+namespace CFSG.Monster.B.TwoA.Census
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.VisQuot
+open CFSG.Monster.ScalarKernel
+open CFSG.Monster.SpinLattice
+open Matrix
+
+public theorem monoAO_six_sq :
+    monoAO 6 *
+    monoAO 6 = negOneO := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, h6⟩ := lattice_quotient_three_involution_classes
+  apply mat_injective
+  rw [mat_mul, mat_monoAO, mat_negOneO]
+  exact h6
 
 end CFSG.Monster.B.TwoA.Census

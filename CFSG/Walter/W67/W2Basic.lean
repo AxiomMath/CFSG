@@ -156,15 +156,6 @@ theorem le_commutator
   obtain ⟨z, hzK, hz3, hzN, hzC⟩ := exists_three e hp hf h8 hVK hV
   exact le_commutator_of_orderOf_three hV (hVK.trans hKW) (hKW hzK) hz3 hzN hzC
 
-theorem exists_ne_zero_sq_ne_one {F : Type*} [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h => ?_⟩
-  have h1 : orderOf x ≤ 2 := orderOf_le_of_pow_eq_one zero_lt_two (Units.ext (by simpa using h))
-  rw [orderOf_eq_card_of_forall_mem_zpowers hx] at h1
-  have := Nat.card_eq_card_units_add_one F
-  omega
-
 theorem isSimpleGroup (e : K ≃* PSL(2, GaloisField p f)) (hf : 0 < f) (hq : 3 < p ^ f) :
     IsSimpleGroup K := by
   have : IsSimpleGroup PSL(2, GaloisField p f) :=
@@ -176,7 +167,7 @@ theorem isSimpleGroup (e : K ≃* PSL(2, GaloisField p f)) (hf : 0 < f) (hq : 3 
 theorem commutator_eq (e : K ≃* PSL(2, GaloisField p f)) (hf : 0 < f) (hq : 3 < p ^ f) :
     ⁅K, K⁆ = K := by
   have hc : commutator PSL(2, GaloisField p f) = ⊤ :=
-    SL2Simple.PSL_commutator_eq_top (exists_ne_zero_sq_ne_one (by
+    SL2Simple.PSL_commutator_eq_top (ClassicalInvolution.exists_ne_zero_sq_ne_one (by
       rw [GaloisField.card p f hf.ne']
       omega))
   have hK : commutator K = ⊤ := by

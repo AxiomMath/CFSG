@@ -14,6 +14,21 @@ import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderSmallReeDescent
 public import CFSG.LieType.SeitzGeneration.OuterSUData
 public import CFSG.LieType.SeitzGeneration.RootPairOrthOmega
 public import CFSG.RankThree.PartTwo.Census.CommonUnipotent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Transvection.Basic
+import CFSG.Mathlib.Algebra.Algebra.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerLines
+import CFSG.Shared.RankThree.PartTwo.Census.CommonUnipotent
 
 public section
 
@@ -273,43 +288,9 @@ section Heis
 
 variable {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ}
 
-theorem heisenbergMatrix_pow {i k : Fin n} (hi : i ≠ Fin.rev i) (hik : i ≠ k) (hk : Fin.rev k = k)
-    (a b : F) (m : ℕ) :
-    heisenbergMatrix σ i k a b ^ m =
-      heisenbergMatrix σ i k ((m : F) * a) ((m : F) * b - (m.choose 2 : F) * (a * σ a)) := by
-  induction m with
-  | zero => simp [heisenbergMatrix_zero]
-  | succ m ih =>
-    rw [pow_succ, ih, heisenbergMatrix_mul σ hi hik hk, Nat.choose_succ_succ', Nat.choose_one_right]
-    congr 1
-    · push_cast
-      ring
-    · push_cast
-      ring
-
 end Heis
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K]
-
-theorem rootHom_pow_ringChar [CharP K ℓ] {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c) {i j : Fin n}
-    (hij : i ≠ j) (hi : i ≠ Fin.rev i) (hj : j ≠ Fin.rev j) (c : Multiplicative K) :
-    rootHom σ hσ hij hi hj c ^ ringChar K = 1 := by
-  rw [← map_pow]
-  have : c ^ ringChar K = 1 := by
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ringChar.Nat.cast_ringChar, zero_mul]
-  rw [this, map_one]
-
-theorem longRootHom_pow_ringChar [CharP K ℓ] {σ : K ≃+* K} {i : Fin n} (hi : i ≠ Fin.rev i)
-    (c : Multiplicative (traceZero σ)) : longRootHom σ hi c ^ ringChar K = 1 := by
-  rw [← map_pow]
-  have : c ^ ringChar K = 1 := by
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one]
-    apply Subtype.ext
-    rw [AddSubgroup.coe_nsmul, AddSubgroup.coe_zero, nsmul_eq_mul, ringChar.Nat.cast_ringChar,
-      zero_mul]
-  rw [this, map_one]
 
 theorem heisenberg_pow_ringChar [Fact ℓ.Prime] [CharP K ℓ] (hℓ2 : ℓ ≠ 2) {σ : K ≃+* K}
     {i k : Fin n} (hi : i ≠ Fin.rev i) (hik : i ≠ k) (hk : Fin.rev k = k) {g : SU σ n} {a b : K}
@@ -512,28 +493,6 @@ section TransvectionPow
 
 variable {R W : Type*} [CommRing R] [AddCommGroup W] [Module R W]
 
-theorem ofLinearEquiv_transvection_pow_apply {f : Module.Dual R W} {v : W} (h : f v = 0) (m : ℕ)
-    (y : W) :
-    ((LinearMap.GeneralLinearGroup.ofLinearEquiv (LinearEquiv.transvection h) ^ m :
-      LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) y = y + ((m : R) * f y) • v := by
-  induction m generalizing y with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, ih]
-    change LinearEquiv.transvection h y + ((m : R) * f (LinearEquiv.transvection h y)) • v = _
-    rw [LinearEquiv.transvection.apply, map_add, map_smul, h, smul_eq_mul, mul_zero, add_zero]
-    push_cast
-    module
-
-theorem ofLinearEquiv_transvection_pow_eq_one {f : Module.Dual R W} {v : W} (h : f v = 0) {m : ℕ}
-    (hm : (m : R) = 0) :
-    LinearMap.GeneralLinearGroup.ofLinearEquiv (LinearEquiv.transvection h) ^ m = 1 := by
-  apply Units.ext
-  apply LinearMap.ext
-  intro y
-  rw [ofLinearEquiv_transvection_pow_apply, hm, zero_mul, zero_smul, add_zero]
-  rfl
-
 end TransvectionPow
 
 section MixingUni
@@ -654,7 +613,7 @@ theorem exists_mixing_element_of_selfDual_uni (hB : B.IsSymm) (hBl : B.Separatin
     set y₁ : primaryComponent (x : Module.End K V) (a : K[X]) :=
       ⟨primaryProjection (x : Module.End K V) (a : K[X]) s,
         primaryProjection_mem hsq haX s⟩ with hy₁
-    have hy₁S : (y₁ : V) ∈ S := KCUnitaryMixing.aeval_apply_mem hS _ hs
+    have hy₁S : (y₁ : V) ∈ S := aeval_apply_mem hS _ hs
     have h1 : B (y₁ : V) (v : V) = B s (v : V) := by
       rw [hy₁]
       change B (primaryProjection (x : Module.End K V) (a : K[X]) s) (v : V) = _
@@ -705,7 +664,7 @@ theorem exists_mixing_element_of_selfDual_uni (hB : B.IsSymm) (hBl : B.Separatin
   set ω : primaryComponent (x : Module.End K V) (a : K[X]) :=
     ⟨primaryProjection (x : Module.End K V) (a : K[X]) w₀, primaryProjection_mem hsq haX w₀⟩
     with hω
-  have hωS : (ω : V) ∈ S₂ := KCUnitaryMixing.aeval_apply_mem hS₂ _ hw₀S
+  have hωS : (ω : V) ∈ S₂ := aeval_apply_mem hS₂ _ hw₀S
   have hBω : B (z₂ : V) (ω : V) = B (z₂ : V) w₀ := by
     rw [hω]
     change B (z₂ : V) (primaryProjection (x : Module.End K V) (a : K[X]) w₀) = _
@@ -967,47 +926,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
 
 
 variable {ℓ f p r : ℕ} {K : Type} [Field K] {Ahat : Subgroup (StatedSp r K)}
-
-theorem exists_mixing_element_of_paired_sp_uni (S : SpPlaneSetup ℓ f p r K Ahat) {x : StatedSp r K}
-    (hxA : x ∈ Ahat) (hx1 : x ≠ 1) {h : primaryFactors (spEnd x)}
-    (hne : (h : K[X]) ≠ reciprocalPolynomial (h : K[X]))
-    {u w : Fin r ⊕ Fin r → K} (hu : u ∈ primaryComponent (spEnd x) (h : K[X]))
-    (hw : w ∈ primaryComponent (spEnd x) (h : K[X]))
-    (hind : LinearIndependent (AdjoinRoot (h : K[X]))
-      ![(⟨u, hu⟩ : primaryComponent (spEnd x) (h : K[X])), ⟨w, hw⟩]) :
-    ∃ g : StatedSp r K, g * x = x * g ∧ g ^ ringChar K = 1 ∧ spEnd g w = w + u := by
-  obtain ⟨φ, hφ1, -⟩ := ((S.blocks hxA hx1).paired h hne).factor
-  set W := primaryComponent (spEnd x) (h : K[X]) with hWdef
-  set E := AdjoinRoot (h : K[X]) with hEdef
-  set u₀ : W := ⟨u, hu⟩ with hu₀
-  set w₀ : W := ⟨w, hw⟩ with hw₀
-  have hwnot : w₀ ∉ Submodule.span E {u₀} := by
-    intro hmem
-    obtain ⟨e, he⟩ := Submodule.mem_span_singleton.mp hmem
-    have h1 := (LinearIndependent.pair_iff.mp hind) e (-1) (by
-      simp only [neg_smul, one_smul]
-      rw [he]
-      exact add_neg_cancel _)
-    exact one_ne_zero (neg_eq_zero.mp h1.2)
-  obtain ⟨φ₀, hφ₀w, hφ₀u⟩ := Submodule.exists_le_ker_of_notMem hwnot
-  set ψ : Module.Dual E W := (φ₀ w₀)⁻¹ • φ₀ with hψ
-  have hψw : ψ w₀ = 1 := by
-    rw [hψ, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hφ₀w]
-  have hψu : ψ u₀ = 0 := by
-    have h1 : φ₀ u₀ = 0 := hφ₀u (Submodule.mem_span_singleton_self u₀)
-    rw [hψ, LinearMap.smul_apply, h1, smul_zero]
-  let γ₀ : blockGL (spEnd x) (h : K[X]) :=
-    LinearMap.GeneralLinearGroup.ofLinearEquiv (LinearEquiv.transvection hψu)
-  have hγr : γ₀ ^ ringChar K = 1 := by
-    refine ofLinearEquiv_transvection_pow_eq_one hψu ?_
-    rw [← map_natCast (algebraMap K E), ringChar.Nat.cast_ringChar, map_zero]
-  refine ⟨(φ.symm γ₀ : StatedSp r K), (mem_spSupported.mp (φ.symm γ₀).2).1, ?_, ?_⟩
-  · rw [← SubgroupClass.coe_pow, ← map_pow, hγr, map_one, OneMemClass.coe_one]
-  · have hg := hφ1 (φ.symm γ₀) w hw
-    rw [MulEquiv.apply_symm_apply] at hg
-    rw [← hg]
-    have hγ : blockApply γ₀ w hw = w + ((ψ w₀ • u₀ : W) : Fin r ⊕ Fin r → K) := rfl
-    rw [hγ, hψw, one_smul]
 
 @[expose] def compSub {x : StatedSp r K} (a : K[X]) {M : Submodule K (Fin r ⊕ Fin r → K)}
     (hstab : ∀ _s ∈ M, spEnd x _s ∈ M) : Submodule (AdjoinRoot a) (primaryComponent (spEnd x) a) where
@@ -1539,11 +1457,11 @@ theorem mem_closure_uni (hU : UnitaryFieldData ℓ f K) (hp5 : 5 ≤ p)
             = g := MulEquiv.apply_symm_apply _ g
         have h2 := congrArg (fun φ : LinearMap.GeneralLinearGroup K (Fin n → K) =>
           (φ : Module.End K (Fin n → K)) v) h1
-        simpa [Matrix.GeneralLinearGroup.coe_toLin, Matrix.toLin'_apply] using h2
-      have heq : (g : Module.End K (Fin n → K)) = Matrix.toLin' (gm : Matrix (Fin n) (Fin n) K) :=
-        LinearMap.ext fun v => by rw [Matrix.toLin'_apply, hgm]
+        simpa [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply] using h2
+      have heq : (g : Module.End K (Fin n → K)) = (gm : Matrix (Fin n) (Fin n) K).mulVecLin :=
+        LinearMap.ext fun v => by rw [Matrix.mulVecLin_apply, hgm]
       refine ⟨⟨gm, (mem_SUid_iff σ).mpr ⟨?_, fun v w => ?_⟩⟩, fun v => hgm v, ?_⟩
-      · rw [← LinearMap.det_toLin', ← heq]
+      · rw [← Matrix.det_mulVecLin, ← heq]
         exact hgdet
       · rw [hgm, hgm, ← idForm_eq_herm hU, ← idForm_eq_herm hU]
         exact hgsesq v w
@@ -1951,23 +1869,6 @@ theorem orthU_closure_eq_top_of_le (E : Subgroup (orthDerived Q))
   have : g' = g := Subtype.ext hgg'
   exact this ▸ hg'
 
-theorem orthU_eichler_pow_nsmul {u w : V} (_hu : Q u = 0) (huw : polar Q u w = 0) (n : ℕ) :
-    eichler Q u w ^ n = eichler Q u (n • w) := by
-  induction n with
-  | zero => simp [eichler_zero_right]
-  | succ n ih =>
-    have hnw : polar Q u (n • w) = 0 := by
-      rw [← Nat.cast_smul_eq_nsmul K, polar_smul_right_eq, huw, mul_zero]
-    rw [pow_succ, ih, succ_nsmul, eichler_mul hnw huw]
-
-theorem orthU_eichler_pow_ringChar (u w : V) : eichler Q u w ^ ringChar K = 1 := by
-  by_cases hc : Q u = 0 ∧ polar Q u w = 0
-  · rw [orthU_eichler_pow_nsmul hc.1 hc.2]
-    have : ringChar K • w = 0 := by
-      rw [← Nat.cast_smul_eq_nsmul K, ringChar.Nat.cast_ringChar, zero_smul]
-    rw [this, eichler_zero_right]
-  · rw [eichler_of_not hc, one_pow]
-
 variable {E : Subgroup (orthDerived Q)}
 
 theorem orthU_mem_of_commute {g : V ≃ₗ[K] V} (hg : g ∈ orthDerived Q)
@@ -2150,44 +2051,6 @@ theorem orthU_elementaryGroup_le_of_pivots (hK : KernelLineData Q p E)
 
 end Pivots
 
-theorem orthU_le_closure_of_normalized {P : Type} [Group P] [Finite P] {p n : ℕ}
-    (hp : p.Prime) {E : Subgroup P} (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 2)
-    {Q : Subgroup P} (hnorm : ∀ e ∈ E, ∀ v ∈ Q, e * v * e⁻¹ ∈ Q) (hQp : ¬ p ∣ Nat.card Q)
-    (hQn : ∀ v ∈ Q, v ^ n = 1) :
-    Q ≤ Subgroup.closure {k : P | ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k ∧ k ^ n = 1} := by
-  classical
-  have hfp : Fact p.Prime := ⟨hp⟩
-  have hEel : CFSG.IsElementaryAbelian p E :=
-    { toIsMulCommutative := hE.1
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-        Subtype.ext (by rw [Subgroup.coe_pow, hE.2 x x.2, Subgroup.coe_one]) }
-  have hnt : Nontrivial E :=
-    Finite.one_lt_card_iff_nontrivial.mp (by
-      rw [hcard]; exact Nat.one_lt_pow (by norm_num) hp.one_lt)
-  have hAV : E ≤ Subgroup.normalizer (Q : Set P) := by
-    intro e he
-    rw [Subgroup.mem_normalizer_iff]
-    intro v
-    refine ⟨fun hv => hnorm e he v hv, fun hv => ?_⟩
-    have := hnorm e⁻¹ (E.inv_mem he) _ hv
-    simpa [mul_assoc] using this
-  have hgen := CFSG.RankThree.PartOne.KE8F.le_iSup_hyperplane_centralizers (p := p) (A := E)
-    (V := Q) hAV hQp
-  refine hgen.trans (iSup₂_le fun B hB => ?_)
-  intro k hk
-  rw [Subgroup.mem_inf] at hk
-  have hBcard : Nat.card B = p := by
-    have h := B.card_mul_index
-    rw [hB, hcard] at h
-    have h2 : Nat.card B * p = p * p := by rw [h]; ring
-    exact Nat.eq_of_mul_eq_mul_right hp.pos h2
-  have hBnt : Nontrivial B :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hBcard]; exact hp.one_lt)
-  obtain ⟨b, hb⟩ := exists_ne (1 : B)
-  refine Subgroup.subset_closure ⟨((b : E) : P), (b : E).2,
-    fun h => hb (Subtype.ext (Subtype.ext h)), ?_, hQn k hk.1⟩
-  exact (Subgroup.mem_centralizer_iff.1 hk.2 _ (Subgroup.mem_map_of_mem E.subtype b.2)).symm
-
 section Parabolic
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -2333,7 +2196,7 @@ theorem orthU_closure_eq_top_of_singular_stable (hQ : (polarBilin Q).Nondegenera
     { e := a
       f := (polar Q a b)⁻¹ • b
       Q_e := ha.2.1
-      Q_f := by rw [map_smul_eq_sq, hb.2.1, mul_zero]
+      Q_f := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hb.2.1, mul_zero]
       polar_ef := by rw [polar_smul_right_eq, inv_mul_cancel₀ hab] }
   have hle : elementaryGroup Q ≤ H :=
     elementaryGroup_le_of_hypPair hQ hHO P₀ ha (hb.smul (inv_ne_zero hab))
@@ -2598,7 +2461,7 @@ theorem orthU_closure_eq_top_of_noSingular_two {K V : Type} [Field K] [Finite K]
         have := Submodule.finrank_sup_add_finrank_inf_eq (P k) (P l)
         rw [hdisj.eq_bot, finrank_bot, add_zero, hdimP k, hdimP l] at this
         omega
-      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, manyTwo_orthSep_sup_left hkab hlab,
+      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, LieType.SeitzGeneration.manyBig_orthSep_sup_left hkab hlab,
         polarNondegOn_sup (hP k).regular (hP l).regular hkl,
         hEichPair k l (Ne.symm hlk), by omega, fun h => absurd h (by omega)⟩
     ·
@@ -2611,7 +2474,7 @@ theorem orthU_closure_eq_top_of_noSingular_two {K V : Type} [Field K] [Finite K]
       have hle : planeFixSpace E ⊔ P k ≤ planeFixSpace E ⊔ lineSpace (M k) :=
         sup_le le_sup_left ((hMP k).trans le_sup_right)
       refine ⟨planeFixSpace E ⊔ P k, le_sup_right, fun _ => le_sup_left,
-        manyTwo_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
+        LieType.SeitzGeneration.manyBig_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
         polarNondegOn_sup hV0reg (hP k).regular (hPV k),
         fun e he w hw => orthU_eichler_mem_of_mem_sup hEΩ (ne_bot_of_card_prime hp (hMc k))
           (hle he) (hle hw), by omega, fun h3 => ?_⟩
@@ -2703,17 +2566,6 @@ end ManyTwoMain
 section Mixing
 
 open Polynomial CFSG.RankThree.PartOne.KCPrimary CFSG.LocalAnalysis.ComponentInitial
-
-theorem orthU_transvectionUnit_pow_ringChar {K E W : Type*} [Field K] [Field E] [Algebra K E]
-    [AddCommGroup W] [Module E W] (φ : W →ₗ[E] E) (w : W) (hφ : φ w = 0) :
-    transvectionUnit φ w hφ ^ ringChar K = 1 := by
-  have h0 : ((ringChar K : ℕ) : E) = 0 := by
-    rw [← map_natCast (algebraMap K E), ringChar.Nat.cast_ringChar, map_zero]
-  refine Units.ext ?_
-  rw [Units.val_pow_eq_pow_val, Units.val_one]
-  change (1 + φ.smulRight w) ^ ringChar K = 1
-  rw [CFSG.RankThree.PartTwo.Census.one_add_pow_of_mul_self_eq_zero (smulRight_mul_self φ w hφ),
-    ← Nat.cast_smul_eq_nsmul E, h0, zero_smul, add_zero]
 
 theorem orthU_unitaryTransvection_eq {E W : Type*} [Field E] [AddCommGroup W]
     [Module E W] (H : W → W → E) (hadd₂ : ∀ u w w', H u (w + w') = H u w + H u w')
@@ -3014,7 +2866,7 @@ theorem orthU_exists_pivot_of_data_gen (hK : KernelLineData Q p E) (hp : p.Prime
     exact this
   set θ : K := polar Q (g σ) t with hθdef
   have hQw' : Q (g w) = 0 := by rw [hQg, hQw]
-  have hQs' : Q (θ • s) = 0 := by rw [map_smul_eq_sq, hsQ, mul_zero]
+  have hQs' : Q (θ • s) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hsQ, mul_zero]
   have hpol : polar Q (g w) (θ • s) = 0 := by
     rw [polar_smul_right_eq, hgw, polar_add_left, hLP a₂ ha₂ s hsP, zero_add, polar_comm, hs2,
       mul_zero]
@@ -3034,7 +2886,7 @@ theorem orthU_exists_pivot_of_data_gen (hK : KernelLineData Q p E) (hp : p.Prime
   have hE1 : eichler Q (θ • s) (-p₂) ∈ orthUSpan Q E :=
     orthU_eichler_mem_of_mem_sup hEΩ hN0 hθsP (Submodule.neg_mem _ hp₂)
   have hE2 : eichler Q (θ • s) (-(g w)) ∈ orthUSpan Q E := by
-    rw [← eichler_swap hQw' hQs' hpol]
+    rw [← SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hQw' hQs' hpol]
     exact hW
   have hE3 : eichler Q (θ • s) (-a₂) ∈ orthUSpan Q E := by
     have : eichler Q (θ • s) (-a₂) =
@@ -3180,8 +3032,10 @@ theorem orthU_exists_pivot_of_mixing_gen (hK : KernelLineData Q p E) (hp : p.Pri
     exact (smul_eq_zero.mp h3).resolve_right hz₂0
   obtain ⟨s, hsP, hs0, hsQ, hsF⟩ := exists_singular_in_kernel_fin (Q := Q) (n := 2) (by omega)
     ![(polarBilin Q).flip p₁, (polarBilin Q).flip p₂]
-  have hs1 : polar Q s p₁ = 0 := by simpa [polarBilin_apply_apply] using hsF 0
-  have hs2 : polar Q s p₂ = 0 := by simpa [polarBilin_apply_apply] using hsF 1
+  have hs1 : polar Q s p₁ = 0 := by
+    rw [QuadraticMap.polar_comm]; simpa [polarBilin_apply_apply] using hsF 0
+  have hs2 : polar Q s p₂ = 0 := by
+    rw [QuadraticMap.polar_comm]; simpa [polarBilin_apply_apply] using hsF 1
   have hss : polar Q s s = 0 := polar_self_eq_zero hsQ
   have ha₂0 : ιA (α z₂) ≠ 0 := (map_ne_zero_iff ιA hιA).mpr ((map_ne_zero_iff α hα).mpr hz₂0)
   by_cases hcase : ∃ c₁ c₂ : K, p₁ = c₁ • s + c₂ • p₂
@@ -3192,7 +3046,7 @@ theorem orthU_exists_pivot_of_mixing_gen (hK : KernelLineData Q p E) (hp : p.Pri
     have hŝU : c₁⁻¹ • (σ - c₂ • w) ∈ planeFixSpace E ⊔ lineSpace L :=
       Submodule.smul_mem _ _ (Submodule.sub_mem _ hσU (Submodule.smul_mem _ _ hwU))
     have hQŝ : Q (c₁⁻¹ • (σ - c₂ • w)) = 0 := by
-      rw [map_smul_eq_sq, map_sub_smul', hQσ, hQw, h12]
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, map_sub_smul', hQσ, hQw, h12]
       ring
     have hσŝ : polar Q σ (c₁⁻¹ • (σ - c₂ • w)) = 0 := by
       rw [polar_smul_right_eq, polar_sub_right, polar_smul_right_eq, polar_self_eq_zero hQσ, h12]
@@ -3279,7 +3133,8 @@ theorem orthU_exists_d4_pivot (hK : KernelLineData Q p E) (hp : p.Prime)
   have hpolW : ∀ z z', polar QW z z' = polar Q (ιA z) (ιA z') := fun z z' => by
     simp only [QuadraticMap.polar, QW, QuadraticMap.comp_apply, map_add]
   let ℓ : W →ₗ[K] K := (polarBilin Q).flip s ∘ₗ b
-  have hℓ : ∀ z, ℓ z = polar Q (b z) s := fun z => by simp [ℓ, polarBilin_apply_apply]
+  have hℓ : ∀ z, ℓ z = polar Q (b z) s := fun z => by
+    rw [QuadraticMap.polar_comm]; simp [ℓ, polarBilin_apply_apply]
   obtain ⟨ŝ, hŝ⟩ := hsurj s hsN
   have hbŝ : b ŝ = s := by rw [hbapp, hŝ]
   have hŝ0 : ŝ ≠ 0 := by
@@ -3419,9 +3274,9 @@ theorem orthU_closure_eq_top_of_selfdual_or_D4 (hQ : (polarBilin Q).Nondegenerat
     obtain ⟨d, -, -, -, -, -, hroot, -⟩ := hx₁.selfDualModel hodd hh₁ hne₁ hself₁
     exact selfDual_of_dvd hx hh (hx₁.dvd_card_pow_add_one hp hh₁ hne₁ hroot)
   have hStL : ∀ s ∈ lineSpace L, x s ∈ lineSpace L := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm L a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hs
   have hStN : ∀ s ∈ lineSpace N, x s ∈ lineSpace N := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm N a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N a hs
   have hneL : lineSpace L ⊓ primaryComponent x.toLinearMap h ≠ ⊥ := fun h0 => hv0 (by
     have : v ∈ (⊥ : Submodule K V) := h0 ▸ ⟨hvL, hvh⟩
     simpa using this)
@@ -3546,9 +3401,9 @@ theorem orthU_closure_eq_top_of_selfdual_D4 (hQ : (polarBilin Q).Nondegenerate)
     obtain ⟨d, -, -, -, -, -, hroot, -⟩ := hx₁.selfDualModel hodd hh₁ hne₁ hself₁
     exact selfDual_of_dvd hx hh (hx₁.dvd_card_pow_add_one hp hh₁ hne₁ hroot)
   have hStL : ∀ s ∈ lineSpace L, x s ∈ lineSpace L := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm L a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hs
   have hStN : ∀ s ∈ lineSpace N, x s ∈ lineSpace N := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm N a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N a hs
   have hneL : lineSpace L ⊓ primaryComponent x.toLinearMap h ≠ ⊥ := fun h0 => hv0 (by
     have : v ∈ (⊥ : Submodule K V) := h0 ▸ ⟨hvL, hvh⟩
     simpa using this)
@@ -3987,13 +3842,6 @@ theorem orthU_closure_statedProj_of_gen (hQ : ⇑Q = Q₀)
 
 end Lift
 
-theorem orthU_ringChar_ne_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0) : ringChar K ≠ 2 := by
-  intro h
-  apply h2
-  have := ringChar.Nat.cast_ringChar (R := K)
-  rw [h] at this
-  exact_mod_cast this
-
 section Master
 
 theorem orthU3_master {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V]
@@ -4050,7 +3898,7 @@ theorem orthU3_oddPlanes {r p : ℕ} {K : Type} [Field K] [Finite K] (hr : 3 ≤
     omega
   exact orthU_closure_statedProj_of_gen (coe_quadOdd r K)
     (commutator_orthogonalGroup_quadOdd h2 hr) hreg.1 hp hp2
-    (orthU3_master_odd (quadOdd r K) hreg.1 hreg.2 hdim (orthU_ringChar_ne_two h2) hp hp2
+    (orthU3_master_odd (quadOdd r K) hreg.1 hreg.2 hdim (UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) hp hp2
       (ne_ringChar_of_not_dvd_card hpK)) E hE hcard
 
 theorem orthU3_plusPlanes {r p : ℕ} {K : Type} [Field K] [Finite K] (hr : 4 ≤ r) (hp : p.Prime)
@@ -4104,7 +3952,7 @@ theorem orthU3_uniSeitzPlanes_orthogonal :
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4124,7 +3972,7 @@ theorem orthU3_uniSeitzPlanes_orthogonal :
     rw [← hring]
     refine Inputs2311c.uniPlaneGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
-    exact orthU3_oddPlanes hr3 hp hp2 (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+    exact orthU3_oddPlanes hr3 hp hp2 (by rw [hcard]; exact pn_pow hp q.prime_p hq')
       h2 E₁ hE₁ hcard₁
   ·
     have hq' : p ≠ q.p := by simpa using hpd
@@ -4133,7 +3981,7 @@ theorem orthU3_uniSeitzPlanes_orthogonal :
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4150,7 +3998,7 @@ theorem orthU3_uniSeitzPlanes_orthogonal :
     rw [← hring]
     refine Inputs2311c.uniPlaneGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
-    exact orthU3_plusPlanes hr4 hp hp2 (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+    exact orthU3_plusPlanes hr4 hp hp2 (by rw [hcard]; exact pn_pow hp q.prime_p hq')
       (by rw [hring]; exact hq2) E₁ hE₁ hcard₁
   ·
     have hq' : p ≠ q.p := by simpa using hpd
@@ -4161,7 +4009,7 @@ theorem orthU3_uniSeitzPlanes_orthogonal :
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4179,7 +4027,7 @@ theorem orthU3_uniSeitzPlanes_orthogonal :
     refine Inputs2311c.uniPlaneGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthU3_minusPlanes b c hr4 hirr hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') (by rw [hring]; exact hq2)
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') (by rw [hring]; exact hq2)
       E₁ hE₁ hcard₁
 
 theorem orthU_uniSeitzPlanes_orthogonal_three :
@@ -4537,7 +4385,7 @@ theorem orthOut_uniSeitzPlanes_orthogonal_outer :
     have hq' : p ≠ q.p := by simpa using hpd
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4552,7 +4400,7 @@ theorem orthOut_uniSeitzPlanes_orthogonal_outer :
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4570,7 +4418,7 @@ theorem orthOut_uniSeitzPlanes_orthogonal_outer :
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4624,7 +4472,7 @@ theorem orthOut3_plane_inf_inner_card (hg : OrthogonalGates Q f) (hp : p.Prime) 
   set H := OuterAutomorphisms.inner (matrixProjectiveDerived Q) with hHdef
   have : H.Normal := OuterAutomorphisms.inner_normal _
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hADH : A ⊓ D ≤ H := by
     rintro x ⟨hxA, hxD⟩
     exact CFSG.RankThree.PartOne.KCOrthogonalNoninner.mem_of_pow_eq_one_of_relIndex_eq_two_pow
@@ -4765,7 +4613,7 @@ theorem orthOut3_uniPlaneGen_of_standard {P : Type} [Group P] [IsSimpleGroup P]
       have h1 := hc (d₁ z) ⟨z, hz, rfl⟩
       exact d₁.injective (by simpa using h1)
     rw [hy1, map_one]
-  have hσk : σ k = k := apply_eq_of_commute_conj hinj hcomm
+  have hσk : σ k = k := apply_eq_of_commute hinj hcomm
   have hne : R.map (d₁⁻¹ * d₂).toMonoidHom ≠ R := by
     intro heq
     have hfeq : fixedSubgroup σ = fixedSubgroup (σ * MulAut.conj k) := by rw [h₁, h₂, h₃, heq]
@@ -4859,7 +4707,7 @@ theorem orthOut3_uniPlaneGen_plus (hadm : StatedLieAdmissible .POmegaPlus n ℓ 
       (by rw [finrank_subfield_eq _ hℓ he hcardk hK']; decide)
       (coordinateQuadPlus_isExtension _ n) hreg.1 hreg.2 (regular_coordinateQuadPlus n K (by omega)).1
     refine ⟨fixedGood_of_subfieldConclusion hconc
-      (subfieldPairOmegaThree_holds.2.1 n ℓ e hn4 hℓ hℓ3 he K (semilinearFixedSubfield σ) hcardk hK'), ?_⟩
+      (CFSG.LieType.SeitzGeneration.subfieldPairOmegaThree_of_F2.2.1 n ℓ e hn4 hℓ hℓ3 he K (semilinearFixedSubfield σ) hcardk hK'), ?_⟩
     exact orthOut_fixedSubgroup_fieldAutT_le_closure hreg.1 hreg.2
       ((Subgroup.ext hconc.2.2.1).trans (le_antisymm hNJ hconc.2.2.2.1))
   refine orthOut3_uniPlaneGen_of_standard hnab hp (matrixProjectiveImage (coordinateQuadPlus n K))
@@ -4925,7 +4773,7 @@ theorem orthOut3_uniPlaneGen_of_model {G : Type} [Group G]
     by_contra hcon
     push Not at hcon
     exact Group.IsPerfect.not_isMulCommutative G ⟨⟨fun a b => hcon a b⟩⟩
-  have hpair := subfieldPairOmegaThree_holds
+  have hpair := CFSG.LieType.SeitzGeneration.subfieldPairOmegaThree_of_F2
   rcases hc with rfl | rfl | rfl
   · obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := id hM
     have hchar : ringChar K = ℓ := ringChar_eq_of_card_eq hadm.1 hadm.2.1 hK
@@ -4977,7 +4825,7 @@ theorem orthOut3_uniSeitzPlanes_orthogonal_outer_three_nonD4 :
     have hq' : q.p ≠ 3 := fun h => hpd (by simp [h])
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -4990,7 +4838,7 @@ theorem orthOut3_uniSeitzPlanes_orthogonal_outer_three_nonD4 :
     have hq' : q.p ≠ 3 := fun h => hpd (by simp [h])
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hr4 : 4 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
@@ -5010,7 +4858,7 @@ theorem orthOut3_uniSeitzPlanes_orthogonal_outer_three_nonD4 :
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -5117,19 +4965,6 @@ theorem eq_top_of_kernel_escape {P : Type*} [Group P] [Finite P] {N : Subgroup (
   · rw [hXeq, h]
     exact Subgroup.comap_top _
 
-theorem cubeDescent_of_not_three_dvd {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
-    (h : ¬ 3 ∣ Nat.card (fixSubfield σ) - 1) : CubeDescent σ := by
-  classical
-  intro b _ _
-  have : Fintype (fixSubfield σ) := Fintype.ofFinite _
-  have hcop : (Nat.card (fixSubfield σ)ˣ).Coprime 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card]
-    exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h).symm
-  refine ⟨(powCoprime hcop).symm b, ?_⟩
-  have := (powCoprime hcop).apply_symm_apply b
-  rw [powCoprime_apply] at this
-  exact this.symm
-
 
 theorem uniPlaneGen_E6_field_three {K : Type} [Field K] [Finite K] (hK3 : ringChar K ≠ 3)
     (hK2 : ringChar K ≠ 2) (hnd : ¬ 3 ∣ Nat.card K - 1)
@@ -5184,7 +5019,7 @@ theorem uniPlaneGen_E6_field_three {K : Type} [Field K] [Finite K] (hK3 : ringCh
         fixedSubgroup β ≤ uniPlaneClosure (ringChar K) E := by
     intro β ψ σ hσ hψ hβE hβ1'
     have h1 := fixedSubgroup_le_closure_of_conj hψ (fixedSubgroup_entrywise_le_closure σ
-      (entrywiseFixedGroup_eq_fixedFieldImage_E6_of_pow σ (cubeDescent_of_not_three_dvd σ
+      (entrywiseFixedGroup_eq_fixedFieldImage_E6_of_pow σ (HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh.cubeDescent_of_not_dvd σ
         (hfix3 σ hσ))))
     refine h1.trans ((Subgroup.closure_le _).2 ?_)
     rintro x ⟨hx, hxr⟩
@@ -5248,7 +5083,7 @@ theorem uniSeitzPlanes_reeG2_inner :
   obtain ⟨X, _, _, _, hX, ⟨e⟩⟩ := exists_reeGamma_equiv_cat_G2 hv
   have hinj : Function.Injective (MulAut.conj : Cat ⟨.reeG2 m, hv⟩ →* MulAut _) :=
     conj_injective_of_mulEquiv e
-      (conj_injective_of_center_eq_bot (ReeTag.center_reeGamma_G2_eq_bot hX))
+      (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (ReeTag.center_reeGamma_G2_eq_bot hX))
   exact (false_of_inner_plane_of_no_plane hinj
     (fun F hF hc' => no_plane_cat_reeG2 hv hp hp4 F hF hc') hE hc hin).elim
 
@@ -5296,11 +5131,11 @@ theorem twE6_le_closure_uniCentSet (k : Type) [Field k] [Finite k]
   have hpos' : ∀ i, (rootSubgroup TwistTag.E6.tag k (Pi.single i 1)).map (MulAut.conj
       n⁻¹).toMonoidHom =
       rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
+    rw [← conj_conj_inv (rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
   have hneg' : ∀ i, (rootSubgroup TwistTag.E6.tag k (-Pi.single i 1)).map (MulAut.conj
       n⁻¹).toMonoidHom =
       rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
+    rw [← conj_conj_inv (rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
   set J' := (fun i => TwistTag.E6.orbitIndex (δ i)) '' TwistTag.E6.orbitUnion J
   have hJJ' : δ '' TwistTag.E6.orbitUnion J = TwistTag.E6.orbitUnion J' := image_orbitUnion_eq
       hcomm J
@@ -5388,7 +5223,7 @@ theorem twE6InndiagUniGeneration_aux (K : Type) [Field K] [Finite K] (σ : K ≃
   have hperf := finite_fixed_root_group_perfect TwistTag.E6 hp hf K hcardTw σ.toRingHom hσq
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := CFSG.LieType.SeitzGeneration.nonempty_derivedCentralQuotient_equiv _ _
+  obtain ⟨ψ⟩ := GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _
     hperf.2.2.1 hZ
   have hSimple : IsSimpleGroup ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) :=
     (CFSG.LieType.Simplicity.fam_2e6_simplicity
@@ -5617,21 +5452,13 @@ theorem twOut_pow_pow_card_eq_one {G : Type*} [Group G] [Finite G] {r : ℕ} (hr
   rw [← orderOf_dvd_iff_pow_eq_one, hm]
   exact Nat.pow_dvd_pow r h2
 
-theorem twOut_uniPlaneGen_of_pow {S : Type*} [Group S] {r N : ℕ} {E : Subgroup (MulAut S)}
-    (h : UniPlaneGen (r ^ N) E) : UniPlaneGen r E := by
-  unfold UniPlaneGen at h ⊢
-  rw [eq_top_iff, ← h]
-  refine Subgroup.closure_mono ?_
-  rintro s ⟨e, he, he1, hes, n, hn⟩
-  exact ⟨e, he, he1, hes, N * n, by rwa [pow_mul]⟩
-
 theorem twOut_uniPlaneGen_of_fieldAutData {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
     (hnab : ∃ a b : K, a * b ≠ b * a) {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hd : FieldAutData K p)
     (hfix : ∀ τ : MulAut K, IsOuterOfOrder p τ → ∃ c β : MulAut K, c * τ * c⁻¹ = β ∧
       fixedSubgroup β ≤ Subgroup.closure {x | β x = x ∧ ∃ n : ℕ, x ^ (r ^ n) = 1})
     (E : Subgroup (MulAut K)) [CFSG.IsElementaryAbelian p E] (hEc : Nat.card E = p ^ 2)
     (hout : ¬ ∀ φ ∈ E, ∃ g : K, φ = MulAut.conj g) : UniPlaneGen r E := by
-  refine twOut_uniPlaneGen_of_pow (N := Nat.card K) (uniPlaneGen_of_fieldAutData hnab hp hd
+  refine Inputs2311e.uniPlaneGen_of_pow (k := Nat.card K) (uniPlaneGen_of_fieldAutData hnab hp hd
     (fun τ hτ => ?_) E hEc hout)
   obtain ⟨c, β, h, hβ⟩ := hfix τ hτ
   exact fixedSubgroup_le_closure_of_conj h (hβ.trans (Subgroup.closure_mono
@@ -5768,7 +5595,7 @@ theorem twOut_fixedSubgroup_fieldActor_D4_le_closure {ℓ f p : ℕ} (hℓ : ℓ
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]

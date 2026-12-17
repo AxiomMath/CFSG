@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTypes
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,19 +44,17 @@ theorem a_mem_S : h.a ∈ h.S := by
   obtain ⟨P₀, hP₀⟩ := h.S_sylow
   have hle : (P₀ : Subgroup M) ≤ (zpowers h.a ⊔ h.S).subgroupOf M := by
     rw [hP₀]
-    exact fun y hy => mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hy))
+    exact fun y hy => mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hy))
   have heq : (zpowers h.a ⊔ h.S).subgroupOf M = (P₀ : Subgroup M) :=
     P₀.maximal_isPGroup.eq_of_ge hR.comap_subtype hle
   have h1 : (⟨h.a, haM⟩ : M) ∈ (zpowers h.a ⊔ h.S).subgroupOf M :=
-    mem_subgroupOf.mpr (mem_sup_left (mem_zpowers h.a))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_zpowers h.a))
   rw [heq, hP₀] at h1
   exact mem_subgroupOf.mp h1
 
 theorem a_mem_P : h.a ∈ h.P := mem_inf.mpr ⟨h.a_mem_S, h.a_mem_coreActionKernel⟩
 
 theorem x_comm_a : h.x * h.a = h.a * h.x := h.comm_a h.x_mem
-
-theorem P_le_S : h.P ≤ h.S := inf_le_left
 
 theorem D_le_S : h.D ≤ h.S := inf_le_left
 
@@ -65,19 +64,9 @@ theorem B_le_P : h.B ≤ h.P := h.B_le
 
 theorem B_le_S : h.B ≤ h.S := h.B_le_P.trans h.P_le_S
 
-theorem _root_.CFSG.ComponentClassification.GSThmB.eq_bot_of_isPGroup_two_of_coprime
-    {G : Type*} [Group G] [Finite G] {K : Subgroup G} (h2 : IsPGroup 2 K)
-    (hc : Nat.Coprime 2 (Nat.card K)) : K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2
-  rcases n with _ | n
-  · exact Subgroup.eq_bot_of_card_eq K (by rw [hn, pow_zero])
-  · rw [hn, pow_succ] at hc
-    exact absurd (Nat.Coprime.coprime_dvd_right (dvd_mul_left 2 _) hc) (by norm_num)
-
 theorem S_inf_oddCore_eq_bot : h.S ⊓ (pPrimeCore 2 h.J).map h.J.subtype = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine eq_bot_of_isPGroup_two_of_coprime (h.isPGroup_S.to_le inf_le_left) ?_
+  refine eq_bot_of_isPGroup_of_coprime (h.isPGroup_S.to_le inf_le_left) ?_
   have hc : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 h.J).map h.J.subtype)) := by
     rw [Subgroup.card_map_of_injective h.J.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card

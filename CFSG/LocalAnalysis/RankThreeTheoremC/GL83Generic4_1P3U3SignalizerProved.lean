@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryTorus
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Proved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -45,16 +47,6 @@ variable {K : Type} [Field K] (J : HermitianForm 3 K)
   (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
 
 omit hJ in
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] {H : Subgroup G} {n : G}
-    (h : ∀ t ∈ H, n * t * n⁻¹ ∈ H) (h' : ∀ t ∈ H, n⁻¹ * t * n ∈ H) :
-    n ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
-omit hJ in
 theorem isPGroup_two_zpowers_sup {G : Type*} [Group G] {x y : G} (hx : x ^ 4 = 1) (hy : y ^ 4 = 1)
     (hyx : y * x * y⁻¹ = x⁻¹) : IsPGroup 2 (zpowers x ⊔ zpowers y : Subgroup G) := by
   have hpow : ∀ z : G, z ^ 4 = 1 → IsPGroup 2 (zpowers z) := by
@@ -63,7 +55,7 @@ theorem isPGroup_two_zpowers_sup {G : Type*} [Group G] {x y : G} (hx : x ^ 4 = 1
       (show orderOf z ∣ 2 ^ 2 from orderOf_dvd_of_pow_eq_one hz)
     exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers]; exact hk)
   have hyn : y ∈ normalizer ((zpowers x : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_le (fun t ht => ?_) (fun t ht => ?_)
+    refine mem_normalizer_of_both (fun t ht => ?_) (fun t ht => ?_)
     · obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp ht
       have : y * x ^ j * y⁻¹ = (y * x * y⁻¹) ^ j := (conj_zpow).symm
       rw [this, hyx, inv_zpow']
@@ -233,7 +225,7 @@ theorem u3_model_two_group [CharP K 3] (b : K) (hb0 : b ≠ 0) (hbσ : J.conj b 
       _ = 1 := hu3
   have huN : u ∈ normalizer ((zpowers A ⊔ zpowers B :
       Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) : Set _) := by
-    refine mem_normalizer_of_conj_le hconjV (fun t ht => ?_)
+    refine mem_normalizer_of_both hconjV (fun t ht => ?_)
     have h2 : u⁻¹ * t * u = u * (u * t * u⁻¹) * u⁻¹ := by
       calc u⁻¹ * t * u = (u * u * u) * (u⁻¹ * t * u) * (u * u * u)⁻¹ := by rw [hu3']; group
         _ = u * (u * t * u⁻¹) * u⁻¹ := by group
@@ -344,7 +336,7 @@ theorem u3TwoSignalizer_proved : KFactU3TwoSignalizer := by
     have hu3' : u ^ 3 = 1 := by
       have := pow_orderOf_eq_one u
       rwa [hu3] at this
-    have hel := CFSG.AGLEmbedding.isElemAbelian_zpowers hu3'
+    have hel := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3'
     exact le_pRank_of_elemAbelian_card (p := 3) (k := 1) (zpowers_le.mpr huT) hel
       (by rw [Nat.card_zpowers, hu3]; norm_num)
   have hNΓ : normalizer ((T : Subgroup K) : Set K) ≤ rankThreeGamma 1 3 (T : Subgroup K) :=

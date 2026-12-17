@@ -6,19 +6,13 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKRank3Omega
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankClsRot
 import CFSG.Quasithin.EmptyFaithful.R3c3Rank
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open
-
-private theorem s15k_r3_charP {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 1) (by
-    rw [← Nat.card_eq_fintype_card, hK]; norm_num)
 
 private theorem s15k_r3_ln {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n)
     (h : IsLn X n 1) :
@@ -30,7 +24,7 @@ private theorem s15k_r3_ln {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤
   let : Field K := hF
   let : Finite K := hFin
   have hK2 : Nat.card K = 2 := by simpa using hK
-  have : CharP K 2 := s15k_r3_charP hK2
+  have : CharP K 2 := charP_two_of_card_two hK2
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e]
   exact ⟨fun h4 => CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.psl_two_le_pRank_three h4,
     fun h6 => CFSG.SectionRank.ClassicalEven.psl_three_le_pRank_three h6⟩
@@ -55,7 +49,7 @@ private theorem s15k_r3_omp {X : Type} [Group X] [Finite X] {n : ℕ} (h : IsOme
     let : Field K := hF
     let : Finite K := hFin
     have hK2 : Nat.card K = 2 := by simpa using hK
-    have : CharP K 2 := s15k_r3_charP hK2
+    have : CharP K 2 := charP_two_of_card_two hK2
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e]
     exact CFSG.SectionRank.ClassicalEven.omegaPlus_three_le_pRank_three (by omega)
 
@@ -68,7 +62,7 @@ private theorem s15k_r3_omm {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 6 �
     let : Field K := hF
     let : Finite K := hFin
     have hK2 : Nat.card K = 2 := by simpa using hK
-    have : CharP K 2 := s15k_r3_charP hK2
+    have : CharP K 2 := charP_two_of_card_two hK2
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e]
     exact CFSG.SectionRank.ClassicalEven.omegaMinus_three_le_pRank_three (by omega) b c
 

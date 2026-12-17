@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.DihedralFusionStepReplacement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem hom_to_pGroup_eq_one_of_sylow
     (f : N →* A) (S : Sylow p N)
     (hS : ∀ s : S, f s = 1) : ∀ g : N, f g = 1 := by
   intro g
-  obtain ⟨s, hs, hsg⟩ := hom_to_pGroup_image_on_sylow hA f S g
+  obtain ⟨s, hs, hsg⟩ := image_on_sylow_of_pGroup hA f S g
   exact hsg.symm.trans (hS ⟨s, hs⟩)
 
 theorem exists_sylow_normalizer_of_card_max

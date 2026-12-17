@@ -2,44 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerD4SmallCompose
 public import CFSG.LocalAnalysis.StandardType.GGInnerD4SmallBound
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.StandardType.GGInnerD4SmallParts
 
 open CFSG CFSG.Assembly CFSG.StandardType
-
-private theorem ltrsm1_not_ggLabelIso_of_d4_typeA {labJ labC : LargeEvenLabel}
-    (htagJ : labJ.tag = .D) (hrkJ : labJ.rank = 4) (hTypeA : S2MathAs51600.TypeALabel labC) :
-    ¬ GGLabelIso labJ labC := by
-  intro hIso
-  unfold S2MathAs51600.TypeALabel at hTypeA
-  unfold GGLabelIso at hIso
-  rcases hIso with heq | hBC | hD3 | hA3 | htwD3 | htwA3 | htwD2 | hA1
-  · rw [← heq] at hTypeA
-    rcases hTypeA with hA | hA <;> rw [htagJ] at hA <;> cases hA
-  · obtain ⟨hBC, -⟩ := hBC
-    rcases hBC with hB | hC
-    · rw [htagJ] at hB; cases hB
-    · rw [htagJ] at hC; cases hC
-  · obtain ⟨h1, -⟩ := hD3
-    have h3 : labJ.rank = 3 := congrArg LargeEvenLabel.rank h1
-    omega
-  · obtain ⟨h1, -⟩ := hA3
-    have hA : labJ.tag = .A := congrArg LargeEvenLabel.tag h1
-    rw [htagJ] at hA; cases hA
-  · obtain ⟨h1, -⟩ := htwD3
-    have h3 : labJ.rank = 3 := congrArg LargeEvenLabel.rank h1
-    omega
-  · obtain ⟨h1, -⟩ := htwA3
-    have hA : labJ.tag = .twA := congrArg LargeEvenLabel.tag h1
-    rw [htagJ] at hA; cases hA
-  · obtain ⟨h1, -⟩ := htwD2
-    have h2 : labJ.rank = 2 := congrArg LargeEvenLabel.rank h1
-    omega
-  · obtain ⟨-, h1⟩ := hA1
-    have hA : labJ.tag = .A := congrArg LargeEvenLabel.tag h1
-    rw [htagJ] at hA; cases hA
 
 private theorem ltrsm1_not_ggLabelIso_of_d4_small {labJ lab : LargeEvenLabel}
     (htagJ : labJ.tag = .D) (hrkJ : labJ.rank = 4)
@@ -85,38 +54,6 @@ private theorem ltrsm1_typeA_of_tableComponentLabel {lab out : LargeEvenLabel}
   · rw [h.2]; unfold S2MathAs51600Small.A2Label; split_ifs <;> simp
   · rw [h]; exact Or.inr rfl
 
-private theorem ltrsm1_hasLabel_of_iso {lab : LargeEvenLabel} {G H : Type} [Group G] [Group H]
-    (h : GGHasLabel lab G) (e : G ≃* H) : GGHasLabel lab H := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R _ I F ⟨e'⟩
-  exact ⟨e.symm.trans e'⟩
-
-private theorem ltrsm1_center_eq_bot {R : Type*} [Group R]
-    (hsimple : IsSimpleGroup R) (hnonab : ∃ a b : R, a * b ≠ b * a) :
-    Subgroup.center R = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · exfalso
-    have hab : ∀ a b : R, a * b = b * a := by
-      intro a b
-      have ha : a ∈ Subgroup.center R := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm
-    obtain ⟨a, b, hab'⟩ := hnonab
-    exact hab' (hab a b)
-
-private theorem ltrsm1_ne_bot_of_isQuasisimple {G : Type*} [Group G] {K : Subgroup G}
-    (h : Assembly.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro hK
-  have : Nontrivial (↥K ⧸ Subgroup.center ↥K) := h.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥K ⧸ Subgroup.center ↥K)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have ha : a = 1 := Subtype.ext (by simpa [hK] using a.2)
-  have hb : b = 1 := Subtype.ext (by simpa [hK] using b.2)
-  rw [ha, hb]
-
 theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := by
   unfold S2MathAs51600SmallCompose.SmallComposition
   intro hTable hActors hSuz hDer hD4 hRig hTr
@@ -128,7 +65,7 @@ theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := b
   have : Finite R := by
     have : Finite (X ⧸ Subgroup.center X) := inferInstance
     exact Finite.of_surjective θ θ.surjective
-  have hcenterR : Subgroup.center R = ⊥ := ltrsm1_center_eq_bot hRsimple hRnonab
+  have hcenterR : Subgroup.center R = ⊥ := sd_center_eq_bot_of_simple hRsimple hRnonab
   let π : X →* R := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))
   let β : MulAut R := ggInducedAut θ σ
   let Jb : Subgroup R := J.map π
@@ -156,7 +93,7 @@ theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := b
       rwa [hfix] at h
     have hJbTop : Jb = ⊤ := by
       rcases Assembly.IsSubnormal.eq_bot_or_top hJbsub with h | h
-      · exact absurd h (ltrsm1_ne_bot_of_isQuasisimple hJbcomp.2.2)
+      · exact absurd h (TableCRes.tcNe_bot_of_isQuasisimple hJbcomp.2.2)
       · exact h
     have hcenterTop : Subgroup.center (↥(⊤ : Subgroup R)) = ⊥ := by
       ext x
@@ -179,7 +116,7 @@ theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := b
         (QuotientGroup.quotientBot.trans Subgroup.topEquiv)⟩
     obtain ⟨e₁⟩ := hiso
     obtain ⟨e₂⟩ := hisoJbR
-    have hhasLabJ_R : GGHasLabel labJ R := ltrsm1_hasLabel_of_iso hlab (e₁.trans e₂)
+    have hhasLabJ_R : GGHasLabel labJ R := LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hlab (e₁.trans e₂)
     have hhasLabR : GGHasLabel lab R := by
       unfold GGHasLabel
       refine largeEvenRawDatum_mono ?_ hraw
@@ -201,7 +138,7 @@ theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := b
     have : Finite R2 := by
       have : Finite (X ⧸ Subgroup.center X) := inferInstance
       exact Finite.of_surjective θ2 θ2.surjective
-    have hcenterR2 : Subgroup.center R2 = ⊥ := ltrsm1_center_eq_bot hR2simple hR2nonab
+    have hcenterR2 : Subgroup.center R2 = ⊥ := sd_center_eq_bot_of_simple hR2simple hR2nonab
     let π2 : X →* R2 := θ2.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))
     let β2 : MulAut R2 := ggInducedAut θ2 σ
     let Jb2 : Subgroup R2 := J.map π2
@@ -229,8 +166,8 @@ theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := b
       hPtable β2 hβ2I hβ2pow hβ2ne Jb2 hJbcomp2
     obtain ⟨eiso2⟩ := hiso2
     have hLabJ_Jb2 : GGHasLabel labJ (↥Jb2 ⧸ Subgroup.center ↥Jb2) :=
-      ltrsm1_hasLabel_of_iso hlab eiso2
-    exact ltrsm1_not_ggLabelIso_of_d4_typeA htag hrk
+      LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hlab eiso2
+    exact S2MathAs51600.not_ggLabelIso_of_d4_typeA htag hrk
       (ltrsm1_typeA_of_tableComponentLabel hTableComp)
       (hRig labJ out (↥Jb2 ⧸ Subgroup.center ↥Jb2) hΛ hΛout hLabJ_Jb2 hLabOut)
 
@@ -247,7 +184,7 @@ theorem smallComposition_holds : S2MathAs51600SmallCompose.SmallComposition := b
     have : Finite R2 := by
       have : Finite (X ⧸ Subgroup.center X) := inferInstance
       exact Finite.of_surjective θ2 θ2.surjective
-    have hcenterR2 : Subgroup.center R2 = ⊥ := ltrsm1_center_eq_bot hR2simple hR2nonab
+    have hcenterR2 : Subgroup.center R2 = ⊥ := sd_center_eq_bot_of_simple hR2simple hR2nonab
     let π2 : X →* R2 := θ2.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))
     let β2 : MulAut R2 := ggInducedAut θ2 σ
     let Jb2 : Subgroup R2 := J.map π2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvd
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyThreeTableB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem ggBstarBoundInn_unitary_all {d : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2) (h
           have : 2 ^ 1 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
           exact hdq (by rw [show 2 ^ n = 2 by omega])
       exact ggBstarBoundInn_unitary_three hK hn h2 hp hpq _
-    · have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+    · have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
       have hd5 : 5 ≤ d := by
         by_contra hcon
         have hd4 : d = 4 := by omega
@@ -131,7 +132,7 @@ theorem ggBstarDeltaUnitaryAt_coprime {K : Type} [Field K] [Finite K] {n d p : �
     ggBstarBoundInn_unitary hK hn hd hdq hp hpq hpd,
     Or.inl (ggDeltaLocal_of_prime (ggOutdiagPrime_unitary hK hn hd hdq hp hpq hpd)
         (StdSubRestU.ggCenterPrime_unitary hK hn hd hdq hp
-            (TableBU.ne_two_of_dvd_two_pow_add_one hn hpq) hpd))⟩
+            (ne_two_of_dvd_two_pow_add_one hn hpq) hpd))⟩
 
 theorem ggBstarDeltaUnitaryAt_of_delta (hdel : GGBstarBoundDeltaUnitaryDvdInput) {K : Type}
     [Field K] [Finite K] {n d p : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hd : 3 ≤ d)
@@ -151,7 +152,7 @@ theorem ggBstarDeltaUnitaryAt_of_delta (hdel : GGBstarBoundDeltaUnitaryDvdInput)
           have : 2 ^ 1 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
           exact hdq (by rw [show 2 ^ n = 2 by omega])
       exact ⟨hodd, hinn, Or.inr (ggBstarBoundDelta_unitary_three hK hn h2 hp hpq _)⟩
-    · have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+    · have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
       have hd5 : 5 ≤ d := by
         by_contra hcon
         have hd4 : d = 4 := by omega

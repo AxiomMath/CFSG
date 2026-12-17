@@ -157,12 +157,6 @@ theorem cartanAction_simple
     (i : Fin τ.rank) : cartanAction τ (simple τ i) = hStepLin τ i :=
   (coxeterSystem τ).lift_apply_simple isLiftable_hStepLin i
 
-omit [Finite K] in
-theorem torusElt_hVecSum
-    (i : Fin τ.rank) (t : Kˣ) (c : Fin τ.rank → ℤ) :
-    (torusElt τ K i t : Module.End K (RootModule τ K)) (hVecSum K c) = hVecSum K c := by
-  simp only [hVecSum, map_sum, map_smul, torusElt_hVec]
-
 theorem apply_hVecSum_of_mem_monomialGroup
     {m : adjointGroup τ K} (hm : m ∈ monomialGroup τ K)
     (c : Fin τ.rank → ℤ) :
@@ -216,7 +210,7 @@ theorem exists_apply_single_inr_eq_smul
   refine ⟨(((m : adjointGroup τ K) : ModGL τ K) : Module.End K (RootModule τ K))
     (Finsupp.single (.inr β) 1) (.inr (weylHom τ K m • β)), ?_⟩
   ext a
-  rw [Finsupp.smul_apply, Finsupp.single_apply]
+  rw [smul_apply, Finsupp.single_apply]
   split_ifs with ha
   · subst ha
     simp
@@ -225,7 +219,7 @@ theorem exists_apply_single_inr_eq_smul
     have h1 := labelWt_eq_of_monomial m hne
     rcases a with k | γ
     · exact (IsRoot.smul β.2 (weylHom τ K m)).ne_zero h1.symm
-    · exact ha (congrArg Sum.inr (Subtype.ext h1.symm))
+    · exact ha (congrArg Sum.inr (Subtype.ext h1))
 
 theorem conj_apply_single_inr
     (m : monomialGroup τ K) (h : adjointGroup τ K) (β : Root τ)
@@ -273,8 +267,8 @@ theorem mul_eq_one_of_mem_H_simple
     simp [simpleRoot] at this
   have hk₁ := congrArg (fun x : RootModule τ K => x (Sum.inl i)) key
   have hk₂ := congrArg (fun x : RootModule τ K => x (Sum.inr (simpleRoot τ i))) key
-  simp only [e₁, e₂, hVec_eq_single, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
-    Finsupp.single_apply, reduceCtorEq, ite_false, ite_true, Sum.inr.injEq, hne, mul_zero,
+  simp only [e₁, e₂, hVec_eq_single, add_apply, smul_apply, smul_eq_mul,
+    Finsupp.single_apply, reduceCtorEq, ite_false, ite_true, Sum.inr.injEq, hne.symm, mul_zero,
     mul_one, zero_add, add_zero] at hk₁ hk₂
   linear_combination μ' * hk₂ - (μ' * c + 1) * hk₁
 

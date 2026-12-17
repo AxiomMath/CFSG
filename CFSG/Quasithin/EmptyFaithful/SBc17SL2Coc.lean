@@ -20,10 +20,6 @@ theorem ext4 {g h : SL2 F} (h00 : g.1 0 0 = h.1 0 0) (h01 : g.1 0 1 = h.1 0 1)
   intro i j
   fin_cases i <;> fin_cases j <;> simpa
 
-theorem det_eq (g : SL2 F) : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
-  have := g.2
-  rwa [Matrix.det_fin_two] at this
-
 theorem mul00 (g h : SL2 F) :
     (g * h).1 0 0 = g.1 0 0 * h.1 0 0 + g.1 0 1 * h.1 1 0 := by
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
@@ -66,11 +62,6 @@ theorem wElt00 : (wElt : SL2 F).1 0 0 = 0 := by simp [wElt]
 theorem wElt01 : (wElt : SL2 F).1 0 1 = 1 := by simp [wElt]
 theorem wElt10 : (wElt : SL2 F).1 1 0 = -1 := by simp [wElt]
 theorem wElt11 : (wElt : SL2 F).1 1 1 = 0 := by simp [wElt]
-
-theorem uElt_injective : Function.Injective (uElt : F → SL2 F) := by
-  intro x y h
-  have := congrArg (fun g : SL2 F => g.1 0 1) h
-  simpa [uElt01] using this
 
 theorem tElt_mul_uElt (a : Fˣ) (x : F) : tElt a * uElt x = uElt ((a : F) ^ 2 * x) * tElt a := by
   refine ext4 ?_ ?_ ?_ ?_ <;>
@@ -252,13 +243,13 @@ theorem exists_conj_borel [Fintype F] [DecidableEq F] [CharP F 2]
   choose z hz using hT
   have hadd : ∀ x y, α (x + y) = α x + α y := by
     intro x y
-    apply uElt_injective
+    apply BlkStd.uElt_injective
     have h := hα (x + y)
     rw [← uElt_mul, map_mul, hα, hα, uElt_mul] at h
     exact h.symm
   have hconj : ∀ (a : Fˣ) (x : F), α ((a : F) ^ 2 * x) = (a : F) ^ 2 * α x := by
     intro a x
-    apply uElt_injective
+    apply BlkStd.uElt_injective
     have hc : tElt a * uElt x * (tElt a)⁻¹ = uElt ((a : F) ^ 2 * x) :=
       mul_inv_eq_iff_eq_mul.mpr (tElt_mul_uElt a x)
     have h := congrArg φ hc

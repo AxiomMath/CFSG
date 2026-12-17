@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec12Fus
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.GroupTheory.SteinbergCEFixedResidual
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.GroupTheory
 open CFSG.RankThree.PartOne.EmbeddingTransport CFSG.LocalCores
 
 variable {G : Type} [Group G]
-
-theorem isSubnormal_subgroupOf_of_normal {K N M : Subgroup G} (hKN : K ≤ N)
-    (hK : (K.subgroupOf N).Normal) (hN : (N.subgroupOf M).IsSubnormal) :
-    (K.subgroupOf M).IsSubnormal := by
-  refine Subgroup.IsSubnormal.trans (H := K.subgroupOf M) (K := N.subgroupOf M)
-    (fun x hx => hKN hx) ?_ hN
-  refine Subgroup.Normal.isSubnormal ⟨fun x hx y => ?_⟩
-  have hx' : ((x : ↥M) : G) ∈ K := hx
-  have hxN : ((x : ↥M) : G) ∈ N := hKN hx'
-  have hyN : ((y : ↥M) : G) ∈ N := y.2
-  exact hK.conj_mem ⟨((x : ↥M) : G), hxN⟩ hx' ⟨((y : ↥M) : G), hyN⟩
 
 theorem isSubnormal_kLayer_centralizer {L : Subgroup G} {b c : G}
     (hL : (L.subgroupOf (Subgroup.centralizer ({c} : Set G))).IsSubnormal) :
@@ -46,14 +36,14 @@ theorem isSubnormal_kLayer_centralizer {L : Subgroup G} {b c : G}
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.coe_inclusion, hN,
       Subgroup.mem_inf]
     exact ⟨fun h => h.1, fun h => ⟨h, m.2.1⟩⟩
-  exact isSubnormal_subgroupOf_of_normal hKN hK hNM
+  exact isSubnormal_subgroupOf_of_normal' hKN hK hNM
 
 theorem eq_perfectResidual_of_isSubnormal [Finite G] {H K : Subgroup G} (hKH : K ≤ H)
     (hKq : CFSG.IsQuasisimple ↥K) (hsn : (K.subgroupOf H).IsSubnormal)
     (hRq : CFSG.IsQuasisimple ↥(inSubgroup perfectResidual H)) :
     K = inSubgroup perfectResidual H := by
   set R := inSubgroup perfectResidual H with hR
-  have hKR : K ≤ R := le_inSubgroup_perfectResidual_of_isPerfect hKH hKq.1
+  have hKR : K ≤ R := U4F.le_inSubgroup_perfectResidual_of_perfect hKH hKq.1
   have hRH : R ≤ H := Subgroup.map_subtype_le _
   have hK'q : CFSG.IsQuasisimple ↥(K.subgroupOf H) :=
     isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH).symm hKq

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -21,7 +23,7 @@ theorem b56QL_card_le7 {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList X
   ·
     right
     have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     have hn : n ≤ 7 := by
       by_contra hn
       exact h8 (by rw [hX]; exact (Nat.pow_dvd_pow 2 (by omega)).trans (Dvd.intro _ rfl))
@@ -62,17 +64,17 @@ theorem b56QL_card_le7 {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList X
   ·
     right
     obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     simp [omegaQL, Nat.factorial]
   ·
     right
     obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     simp [omegaQL, Nat.factorial]
   ·
     right
     have hA : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     rw [card_of_isHat1527d hhat hA]
     simp [omegaQL]
@@ -91,13 +93,13 @@ theorem b56QL_card_le7 {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList X
   ·
     right
     obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
     simp [omegaQL]
   ·
     exfalso
     obtain ⟨e⟩ := he
     apply h8
-    rw [Nat.card_congr e.toEquiv, card_statedSL_five_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_five_zmod_two]
     norm_num
 
 end Insp9

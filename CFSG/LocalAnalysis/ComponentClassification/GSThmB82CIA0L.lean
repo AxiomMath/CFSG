@@ -143,7 +143,7 @@ theorem isSec8JType_J0 :
     IsSec8JType (↥(Seven.J0 c.s.h c.s.y) ⧸ pPrimeCore 2 ↥(Seven.J0 c.s.h c.s.y)) c.s.p c.s.f := by
   obtain ⟨eJ⟩ := c.s.sec_J_equiv
   obtain ⟨e0⟩ := Hyp52.nonempty_secJ0_equiv (h := c.s.h) (y := c.s.y)
-  exact CatFactsL4U4.Cover82.isSec8JType_of_mulEquiv (eJ.trans e0.symm) c.s.J_type
+  exact isSec8JType_of_mulEquiv (eJ.trans e0.symm) c.s.J_type
 
 theorem lieModel_Lay
     (hA : ¬ Nonempty (↥(generalizedFitting (c.s.h.subQuot c.s.y)) ≃* alternatingGroup (Fin 10))) :
@@ -163,7 +163,7 @@ theorem lieModel_Lay
   have hq : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L _ hLC).mp c.s.L_pc).2.2
   have hZ2 : IsPGroup 2 (center (↥L ⧸ pPrimeCore 2 ↥L)) :=
-    CatFactsL4U4.isPGroup_two_center_of_pPrimeCore_eq_bot
+    Sol78.center_isPGroup_two
       (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   obtain ⟨eF⟩ := c.s.L_equiv
   let eZ := (oddBarCenterEquiv ↥L).trans eF
@@ -175,14 +175,14 @@ theorem lieModel_Lay
     rw [← map_mul, show (⟨c.s.h.a * c.b, c.ab_mem_Lay⟩ : ↥L) * ⟨c.s.h.a * c.b, c.ab_mem_Lay⟩ = 1
       from Subtype.ext c.ab_mul_ab, map_one]
   have hZ := CatFactsL4U4.Cover82.center_eq_bot_of_isPGroup_center c.s.hp c.s.hp2 c.s.hf hq hZ2
-    (hF.imp (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm)
-      (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm)) hℓ hMt hMpc
-    (CatFactsL4U4.Cover82.isSec8JType_of_mulEquiv eM c.isSec8JType_J0)
+    (hF.imp (Blueprint.LieModel.of_mulEquiv eZ.symm)
+      (Blueprint.LieModel.of_mulEquiv eZ.symm)) hℓ hMt hMpc
+    (isSec8JType_of_mulEquiv eM c.isSec8JType_J0)
   let e₁ : (↥L ⧸ pPrimeCore 2 ↥L) ≃* ↥(generalizedFitting (c.s.h.subQuot c.s.y)) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eZ
   rcases hF with h1 | h1
-  · exact Or.inl ⟨LieType.CurtisTits.lieModel_of_mulEquiv e₁.symm h1, c.s.mod4_L h1⟩
-  · exact Or.inr ⟨LieType.CurtisTits.lieModel_of_mulEquiv e₁.symm h1, c.s.mod4_U h1⟩
+  · exact Or.inl ⟨Blueprint.LieModel.of_mulEquiv e₁.symm h1, c.s.mod4_L h1⟩
+  · exact Or.inr ⟨Blueprint.LieModel.of_mulEquiv e₁.symm h1, c.s.mod4_U h1⟩
 
 end CtxA0
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankTransport
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddQuotientLifting
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalPrimeSupplement
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public noncomputable section
 
@@ -45,19 +47,6 @@ theorem coprime_kernel_full_normalizer_image
     _ = Subgroup.normalizer (A.map f : Set F) := by
       rw [Subgroup.map_map, he]
 
-omit [Finite G] in
-theorem quotient_restriction_of_normal_supplement
-    (W M : Subgroup G) [W.Normal] (hsup : W ⊔ M = ⊤) :
-    Function.Surjective ((QuotientGroup.mk' W).comp M.subtype) := by
-  intro y
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective W y
-  obtain ⟨w, hw, m, hm, heq⟩ := Subgroup.mem_sup_of_normal_left.mp
-    (show g ∈ W ⊔ M from hsup.symm ▸ Subgroup.mem_top g)
-  refine ⟨⟨m, hm⟩, ?_⟩
-  have hwq : QuotientGroup.mk' W w = 1 := (QuotientGroup.eq_one_iff w).mpr hw
-  change QuotientGroup.mk' W m = QuotientGroup.mk' W g
-  rw [← heq, map_mul, hwq, one_mul]
-
 theorem odd_normal_supplement_full_two_sylow
     (W M : Subgroup G) [W.Normal] (hWodd : Odd (Nat.card W))
     (hsup : W ⊔ M = ⊤) (P : Sylow 2 M) :
@@ -98,7 +87,7 @@ theorem odd_normal_supplement_single_involution_class
   let f := q.comp M.subtype
   have hkernel : Odd (Nat.card f.ker) := odd_kernel_subgroup_restriction q
     (by rw [QuotientGroup.ker_mk']; exact hWodd) M
-  have hf : Function.Surjective f := quotient_restriction_of_normal_supplement W M hsup
+  have hf : Function.Surjective f := covering_quotient_restriction_surjective W M hsup
   intro s t hs ht
   have hsG : IsInvolution (s : G) :=
     ⟨fun heq => hs.1 (Subtype.ext heq), congrArg Subtype.val hs.2⟩
@@ -125,7 +114,7 @@ theorem odd_normal_supplement_single_involution_class
 theorem single_involution_class_hull_two_rank
     (s : G) (hclass : ∀ x : G, IsInvolution x → x ∈ involutionPointClass s) :
     twoRank (involutionPointHull s) = twoRank G := by
-  obtain ⟨A, _hAtop, hA, hcard⟩ := pRank_attained 2 Nat.prime_two (⊤ : Subgroup G)
+  obtain ⟨A, _hAtop, hA, hcard⟩ := PreuniquenessRankFour.Helpers.pRank_attained 2 Nat.prime_two (⊤ : Subgroup G)
   have hAle : A ≤ involutionPointHull s := by
     intro x hx
     by_cases hx1 : x = 1
@@ -134,7 +123,7 @@ theorem single_involution_class_hull_two_rank
   rw [CFSG.ComponentClassification.TwoRankTransport.subgroup]
   change CFSG.Open.pRank 2 (involutionPointHull s) = CFSG.Open.pRank 2 (⊤ : Subgroup G)
   apply le_antisymm (pRank_mono 2 Nat.prime_two le_top)
-  exact le_csSup (pRank_bddAbove 2 Nat.prime_two (involutionPointHull s))
+  exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 2 Nat.prime_two (involutionPointHull s))
     ⟨A, hAle, hA, hcard⟩
 
 end CFSG.ShultStronglyClosedTI.OddKernelNormalizerTransfer

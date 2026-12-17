@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofConjCent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -125,7 +126,7 @@ omit
 theorem exists_rootDiagUnit_of_mem_torusGroup' {τ : Tag} {h : ModGL τ L}
     (hh : h ∈ torusGroup τ L) : ∃ l : Fin τ.rank → Lˣ, h = rootDiagUnit τ l := by
   obtain ⟨l, hl⟩ := exists_torus_characters hh
-  refine ⟨l, Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)⟩
+  refine ⟨l, Units.ext (Chevalley.end_ext (fun j => ?_) fun α hα => ?_)⟩
   · rw [((triangular_borel_structure.{0, 0} τ L).2.1 _ hh).1 j]
     exact (rootDiag_hVec l j).symm
   · rw [(hl α hα).1]

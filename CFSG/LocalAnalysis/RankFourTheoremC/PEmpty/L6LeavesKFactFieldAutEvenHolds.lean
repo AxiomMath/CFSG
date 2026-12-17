@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEv
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenLBAll
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenOLAll
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.LieOver.Reduction
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -12,9 +13,9 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 theorem kFactFieldAutEven_holds :
     KFactFieldAutEven :=
   KFAE.kFactFieldAutEven_of_props CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       (CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-          CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)
+          RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)
       CFSG.Sporadic.Schreier.Tits.AT_Tits_model_Schreier
       CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
       CFSG.AGLEmbedding.OuterSylow.not_dvd_divisor_of_cyclic

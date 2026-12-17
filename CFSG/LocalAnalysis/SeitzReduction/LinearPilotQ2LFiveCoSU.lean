@@ -108,7 +108,7 @@ theorem card_eqLocus_conj_graphFieldSL_F4 (B : SpecialLinearGroup (Fin 3) F4)
     Nat.card (((MulAut.conj B).toMonoidHom.comp (graphFieldSL F4)).eqLocus
         (MonoidHom.id (SpecialLinearGroup (Fin 3) F4))) =
       Nat.card ((graphFieldSL F4).eqLocus (MonoidHom.id (SpecialLinearGroup (Fin 3) F4))) := by
-  have hθθ : ∀ y, graphFieldSL F4 (graphFieldSL F4 y) = y := graphFieldSL_graphFieldSL f4_sq_sq
+  have hθθ : ∀ y, graphFieldSL F4 (graphFieldSL F4 y) = y := graphFieldSL_graphFieldSL F4.sq_sq
   set θ := graphFieldSL F4 with hθdef
   set c := B * θ B with hc
   have hcC : ∀ y, c * y = y * c := by

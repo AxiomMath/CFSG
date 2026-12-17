@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7U2
 public import CFSG.ClassicalInvolution.Asc77.AscT7U3
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +41,7 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {p f : ℕ} [Fact p.P
 theorem mem_or_mul_mem_of_mem_sup {R : Subgroup G} {a : G}
     (haN : a ∈ Subgroup.normalizer (R : Set G)) (ha2 : a * a ∈ R) {y : G}
     (hy : y ∈ R ⊔ Subgroup.zpowers a) : y ∈ R ∨ y * a ∈ R := by
-  obtain ⟨h, hh, j, rfl⟩ := T7F2.exists_mul_zpow_of_mem_sup haN hy
+  obtain ⟨h, hh, j, rfl⟩ := exists_mul_zpow_of_mem_sup haN hy
   have hpow : ∀ m : ℤ, a ^ (2 * m) ∈ R := fun m => by
     have : a ^ (2 * m) = (a * a) ^ m := by rw [zpow_mul, zpow_two]
     rw [this]; exact R.zpow_mem ha2 m
@@ -90,10 +93,10 @@ theorem exists_sq_mem_zpowers_of_isFAut (h : T7F2.Hyp25T p f Ω K K' W S R R' z 
   have hsqR : ∀ r' ∈ R, (a * r') * (a * r') ∈ R := fun r' hr' => by
     have e : (a * r') * (a * r') = (a * r' * a⁻¹) * (a * a) * r' := by group
     rw [e]
-    exact R.mul_mem (R.mul_mem (conj_mem_of_mem_normalizer haNR hr') haR) hr'
+    exact R.mul_mem (R.mul_mem (conj_mem_of_normalizer haNR hr') haR) hr'
   by_cases hcase : a ∈ R ⊔ (R ⊔ Subgroup.zpowers a) ⊓ Subgroup.centralizer (R : Set G)
   ·
-    obtain ⟨r, hr, c, hc, hrc⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+    obtain ⟨r, hr, c, hc, hrc⟩ := exists_mul_of_mem_sup_of_comm
       (A := R) (B := (R ⊔ Subgroup.zpowers a) ⊓ Subgroup.centralizer (R : Set G))
       (fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy.2 x hx) hcase
     obtain ⟨hcV, hcC⟩ := Subgroup.mem_inf.mp hc

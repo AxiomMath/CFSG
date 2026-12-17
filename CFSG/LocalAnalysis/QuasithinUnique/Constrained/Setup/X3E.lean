@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3EMod
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3D4Props
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -117,16 +118,10 @@ theorem linearEquiv_one_dim {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     exact hv0 (f.injective (hc.symm.trans (map_zero f).symm))
   rw [map_smul, ← hc, hc1, one_smul]
 
-theorem factorization_two : (360 : ℕ).factorization 2 = 3 := by
-  have h : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem exists_conj_R0 {R : Subgroup S6} (hR : Nat.card R = 8) :
     ∃ g : S6, ∀ r : S6, r ∈ R ↔ ∃ r₀ ∈ R0, g * r₀ * g⁻¹ = r := by
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (Nat.card S6).factorization 2 = 3 := by rw [card_S6]; exact factorization_two
+  have h2 : (Nat.card S6).factorization 2 = 3 := by rw [card_S6]; exact factorization_360
   let P0 : Sylow 2 S6 := Sylow.ofCard R0 (by rw [card_R0, h2]; norm_num)
   let P1 : Sylow 2 S6 := Sylow.ofCard R (by rw [hR, h2]; norm_num)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq S6 P0 P1

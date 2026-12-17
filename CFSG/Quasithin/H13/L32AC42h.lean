@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.LRed3Bridge
 public import CFSG.Quasithin.H13.L32AC42f
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -141,7 +142,7 @@ theorem b4Hyp_autSub {W : Type} [CommGroup W] [Finite W] {M Mp T : Subgroup (Mul
   rw [hC] at hq
   refine ⟨⟨hq.sqtkGroup (lred3_sqtk hA21 hD rfl), ?_, hq.quasi, ?_⟩, hq.two, hq.normal, hO2⟩
   · exact (InternalSec.quasithinGenFitting_eq_of_two_pow hq.le hq.normal
-      (B1Red.isQuasisimple_to_open hq.quasi) hq.two hO2).symm
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq.quasi) hq.two hO2).symm
   · refine ⟨hq.lt, fun J hJ _ _ => hq.irr J bot_le fun k hk w hw => ?_⟩
     exact hJ ⟨k, hk⟩ w hw
 

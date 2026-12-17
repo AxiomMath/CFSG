@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFCCore
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExtMain
 public import CFSG.Quasithin.EmptyFaithful.S1421QA21G2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.Quasithin.H13.Ch9.FFC
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6
 open CFSG.Assembly.LowTwoRank
 open scoped Pointwise
-
-theorem isSylowTwoOf_map_of_surjective {X X' : Type*} [Group X] [Group X'] {U : Subgroup X}
-    (hU : IsSylowTwoOf U ⊤) {f : X →* X'} (hf : Function.Surjective f) :
-    IsSylowTwoOf (U.map f) ⊤ := by
-  refine ⟨le_top, hU.2.1.map f, fun hd => hU.2.2 ?_⟩
-  have h1 : ((U.map f).subgroupOf ⊤).index = (U.map f).index := Subgroup.relIndex_top_right _
-  have h2 : (U.subgroupOf ⊤).index = U.index := Subgroup.relIndex_top_right _
-  rw [h1] at hd
-  rw [h2]
-  exact hd.trans (Subgroup.index_map_dvd U hf)
 
 section Block
 
@@ -47,13 +38,6 @@ theorem block_data (hT : IsSylowTwoOf T ⊤) (hB : B ∈ lFamily T) (hL : L ∈ 
   · rw [← Subgroup.subgroupOf_normalizer_eq hBL.le]
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr (hTB (Subgroup.mem_subgroupOf.mp hx).1)
-
-omit [Finite Y] in
-theorem mem_normalizer_of_subgroupOf (hBL : B ≤ L) {d : Y} (hd : d ∈ L)
-    (h : (⟨d, hd⟩ : ↥L) ∈ Subgroup.normalizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L)) :
-    d ∈ Subgroup.normalizer (B : Set Y) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hBL] at h
-  exact Subgroup.mem_subgroupOf.mp h
 
 end Block
 
@@ -94,7 +78,7 @@ theorem le_normalizer_of_isLie {X : Type} [Group X] [Finite X]
         have hzc := Subgroup.mem_center_iff.mp (hker hz)
         rw [← hzc b, mul_inv_cancel_right]
     refine le_normalizer_of_surjective π hker hB (le_normalizer_of_borel (Or.inl hX')
-      (Group.IsPerfect.ofSurjective hπ) (isSylowTwoOf_map_of_surjective hU hπ)
+      (Group.IsPerfect.ofSurjective hπ) (Ch4.L3M.isSylowTwoOf_map_top hU hπ)
       (map_isPerfect hB π) ?_ ?_ ((Subgroup.map_mono hUB).trans (Subgroup.le_normalizer_map π))
       ?_)
     ·
@@ -147,7 +131,7 @@ theorem le_normalizer_of_inner_lie {Y : Type} [Group Y] [Finite Y] {T B L D : Su
         L.subtype_injective).toMonoidHom)
       ((Subgroup.inclusion_injective hle).comp (MulEquiv.injective _))
   have hmain := le_normalizer_of_isLie hLie hX hU hBp hBs hBX hUB hDU
-  exact fun d hd => mem_normalizer_of_subgroupOf hBL.le (hDL hd)
+  exact fun d hd => uc22p22r_mem_normalizer_of_subgroupOf hBL.le (hDL hd)
     (hmain (Subgroup.mem_subgroupOf.mpr hd))
 
 end Lie

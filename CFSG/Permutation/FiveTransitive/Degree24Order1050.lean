@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree24Order567
 public import CFSG.Permutation.FiveTransitive.OrderSevenSupportPower
 public import CFSG.Permutation.FiveTransitive.Degree19DoubleFiveCentralizer
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -118,7 +119,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
       (u : fixingSubgroup P s)
       (hu : orderOf u = 7) :
       ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 14) :=
+          Equiv.Perm X).supportFinset.card = 14) :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs u hu
   let localEquiv :
@@ -338,7 +339,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
       _ = orderOf uH :=
         Subgroup.orderOf_coe _
       _ = 7 := huOrderH
-  have hgSupport : g.support.card = 14 :=
+  have hgSupport : g.supportFinset.card = 14 :=
     hSupport uH huOrderH
   let vH : H := v
   let vP : P := vH
@@ -364,7 +365,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
     ⟨vPerm, by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hvCommutePerm⟩
-  let vSupport : Equiv.Perm g.support :=
+  let vSupport : Equiv.Perm g.supportFinset :=
     Degree19.centralizerToSupport g vCent
   have hvCentOrder : orderOf vCent = 5 := by
     calc
@@ -389,13 +390,13 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
   have hgCycleType : g.cycleType = {7, 7} := by
     rw [hk, hgOrder, hkTwo]
     norm_num
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
@@ -404,11 +405,11 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
       Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support))) = 98 := by
+              Set (Equiv.Perm g.supportFinset))) = 98 := by
     have hsupportSubtypeCard :
-        Fintype.card g.support = 14 := by
+        Fintype.card g.supportFinset = 14 := by
       calc
-        Fintype.card g.support = g.support.card :=
+        Fintype.card g.supportFinset = g.supportFinset.card :=
           Fintype.card_coe _
         _ = 14 := hgSupport
     rw [Equiv.Perm.nat_card_centralizer,
@@ -426,7 +427,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
   let w :
       Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)) :=
+          Set (Equiv.Perm g.supportFinset)) :=
     ⟨vSupport, by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hvSupportCommute⟩
@@ -435,7 +436,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
     have hwDvd : orderOf w ∣ Nat.card
         (Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support))) :=
+            Set (Equiv.Perm g.supportFinset))) :=
       orderOf_dvd_natCard w
     have hwOrder :
         orderOf w = orderOf vSupport :=
@@ -449,27 +450,27 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
     norm_num at hGcd
     exact hGcd
   have hvFixSupport :
-      ∀ x ∈ g.support, vPerm x = x := by
+      ∀ x ∈ g.supportFinset, vPerm x = x := by
     intro x hx
-    let y : g.support := ⟨x, hx⟩
+    let y : g.supportFinset := ⟨x, hx⟩
     have happ :=
       congrArg
-        (fun q : Equiv.Perm g.support => (q y).1)
+        (fun q : Equiv.Perm g.supportFinset => (q y).1)
         hvSupportOne
     exact happ
   have hvFixS :
       ∀ x ∈ s, vPerm x = x := by
     exact (mem_fixingSubgroup_iff P).mp vH.prop
   have hSupportDisjoint :
-      Disjoint (g.support : Set X) s := by
+      Disjoint (g.supportFinset : Set X) s := by
     rw [Set.disjoint_left]
     intro x hxg hxs
     exact
-      Equiv.Perm.mem_support.mp hxg
+      Equiv.Perm.mem_supportFinset_iff.mp hxg
         ((mem_fixingSubgroup_iff P).mp uH.prop x hxs)
-  let U : Set X := (g.support : Set X) ∪ s
+  let U : Set X := (g.supportFinset : Set X) ∪ s
   have hUncard : U.ncard = 19 := by
-    change ((g.support : Set X) ∪ s).ncard = 19
+    change ((g.supportFinset : Set X) ∪ s).ncard = 19
     rw [Set.ncard_union_eq hSupportDisjoint,
       Set.ncard_coe_finset, hgSupport, hs]
   have hUcomplCard : Uᶜ.ncard = 5 := by
@@ -478,16 +479,16 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
       hUncard] at htotal
     omega
   have hvSupportSubset :
-      (vPerm.support : Set X) ⊆ Uᶜ := by
+      (vPerm.supportFinset : Set X) ⊆ Uᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxU
-    apply Equiv.Perm.mem_support.mp hx
+    apply Equiv.Perm.mem_supportFinset_iff.mp hx
     rcases hxU with hxg | hxs
     · exact hvFixSupport x hxg
     · exact hvFixS x hxs
   have hvSupportCard :
-      vPerm.support.card ≤ 5 := by
+      vPerm.supportFinset.card ≤ 5 := by
     rw [← Set.ncard_coe_finset]
     exact
       (Set.ncard_le_ncard hvSupportSubset).trans_eq
@@ -499,7 +500,7 @@ theorem five_point_stabilizer_card_ne_one_thousand_fifty
   exact hnotAlt
     (alternatingGroup_le_of_nontrivial_support_le_seven
       X P hcard h5 vP.prop hvPermNe (by
-        change vPerm.support.card ≤ 7
+        change vPerm.supportFinset.card ≤ 7
         omega))
 
 end FiveTransitive.Degree24

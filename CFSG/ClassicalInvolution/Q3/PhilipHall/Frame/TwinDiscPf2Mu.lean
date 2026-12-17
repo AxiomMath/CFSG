@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscClaims
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpClass
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Mu
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -85,9 +86,9 @@ theorem disc12_of_setting (s : Setting n R S t₀ K K' z u J t W) :
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hf.hz hf.hK'
   have hnc : ¬ DbarConnected Ω W := Q3T6.Mu.thompsonGraphAll hP hK heq hW
   have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
-  obtain ⟨ρ₁, h₁⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hK hf.hz s.data.hzW
-  obtain ⟨ρ₂, h₂⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hK'Ω hzK' s.data.hzW
-  obtain ⟨ρ₃, h₃⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hf.hJ.1 hf.ht s.data.htW
+  obtain ⟨ρ₁, h₁⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hK hf.hz s.data.hzW
+  obtain ⟨ρ₂, h₂⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hK'Ω hzK' s.data.hzW
+  obtain ⟨ρ₃, h₃⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hf.hJ.1 hf.ht s.data.htW
   have h12 : K' ∈ omegaNbr Ω K :=
     Q3.Q3CL.T3.twin_mem_omegaNbr hP.hyp hK hK'Ω hf.hne hf.hz hzK'
   have h13 : J ∈ omegaNbr Ω K := hf.hJ.2 K (mem_twinSet_self hK hf.hz)

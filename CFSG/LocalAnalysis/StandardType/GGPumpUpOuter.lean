@@ -13,18 +13,17 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeO1pp
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVQuasi
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
 import CFSG.LocalAnalysis.GLTheoremA.CatA.K144FieldConj
 import CFSG.LocalAnalysis.GLTheoremA.CatA.K144IInn
 import CFSG.LocalAnalysis.GLTheoremA.CatA.K144OutFalse
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.CanonInnBridge
 
 public section
 
@@ -107,7 +106,7 @@ theorem pumpUp_not_outer
   have key : FieldKind (K ⧸ Subgroup.center K) lab
       (CFSG.LocalAnalysis.GLTheoremA.Y10F.centerQuotAut K ζ) → False := by
     intro hfld
-    have hfp := CFSG.LocalAnalysis.GLTheoremA.Y10GField.fldPiece_reduced_holds
+    have hfp := CFSG.LocalAnalysis.GLTheoremA.T158Inn.t158Inn_fldPiece
       (K ⧸ Subgroup.center K) 3 (CFSG.LocalAnalysis.GLTheoremA.Y10F.centerQuotAut K ζ)
       (W.map (QuotientGroup.mk' (Subgroup.center K))) lab ⟨.twA, 4, 1⟩
       Nat.prime_three (by norm_num) hcenS hfld hnot hβ3 hlabJ hJb
@@ -136,7 +135,7 @@ theorem pumpUp_not_outer
     have hSC_S : CFSG.Open.StatedClassicalModel (K ⧸ Subgroup.center K) .PSU 5 2 3 :=
       CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv eSR.symm hSC_R
     exact CFSG.GGQ2Prime.PumpUpU58.u58_pumpUp_false h
-      (CFSG.Models.lieModel_of_statedClassicalModel hSC_S)
+      (Quasithin.B69K.OddCovers.lieModel_of_stated hSC_S)
   rcases CFSG.LocalAnalysis.GLTheoremA.Y10GField.cls_of_families
       CFSG.LocalAnalysis.GLTheoremA.Y10GField.ClsLin_holds
       CFSG.LocalAnalysis.GLTheoremA.Y10GField.ClsUni_holds

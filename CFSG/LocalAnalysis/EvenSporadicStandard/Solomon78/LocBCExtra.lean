@@ -1,8 +1,11 @@
 module
 
 public import CFSG.Sporadic.Co1Block.TwoBComp
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBCCheck
 public import Certificates.Certificate26683
+import Certificates.Kernel.Sporadic.Co1Row26683.GlueD
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBCData
+public meta import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBCData
+public meta import CFSG.Sporadic.Co1Block.XFix
 
 public noncomputable section
 
@@ -16,12 +19,9 @@ open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block
 section Extra
 
 
-theorem co1_exists_not_mem : ∃ c : C₁, triHom c ∉ twoBD :=
-  Certificates.certificate26683.2.2.2.1
-
 theorem co1_card_ker_le : Nat.card (triHom : C₁ →* Equiv.Perm (Fin 1365)).ker ≤ 4 := by
   obtain ⟨t, ht, h8⟩ := exists_card_range_ker
-  obtain ⟨c, hc⟩ := co1_exists_not_mem
+  obtain ⟨c, hc⟩ := CertificateChecks.KernelSpor.Co1Row26683.co1_exists_not_mem_K
   have ht2 : 2 ≤ t := by
     by_contra hlt
     have ht0 : t ≠ 0 := by
@@ -36,10 +36,6 @@ theorem co1_card_ker_le : Nat.card (triHom : C₁ →* Equiv.Perm (Fin 1365)).ke
   have : 2 * Nat.card (triHom : C₁ →* Equiv.Perm (Fin 1365)).ker ≤
       t * Nat.card (triHom : C₁ →* Equiv.Perm (Fin 1365)).ker := Nat.mul_le_mul_right _ ht2
   omega
-
-theorem co1_centralizer_trivial {y : Equiv.Perm (Fin 1365)} (hy : ∀ d ∈ twoBD, y * d = d * y) :
-    y = 1 :=
-  Certificates.certificate26683.2.2.2.2 y hy
 
 end Extra
 

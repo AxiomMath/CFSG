@@ -2,7 +2,9 @@ module
 
 public import CFSG.Sporadic.HNOddCore.SixC
 public import CFSG.RankThree.Native.HSMcLSmall
-public import Certificates.Certificate14981
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sporadic.OddCore.HNPair
+public import CFSG.RankThree.PartOne.S11c.HNInvPairInputs
 
 public noncomputable section
 
@@ -81,9 +83,6 @@ theorem size_dA : (dA om0Gens).size = 1100 := size_ppow _ _ _
 
 theorem size_dB : (dB om0Gens).size = 1100 := size_ppow _ _ _
 
-theorem size_hs100Arr (k : ℕ) : (hs100Arr k).size = 100 := by
-  simp [hs100Arr, CFSG.Monster.B.Fischer.hexTable3]
-
 end Sizes
 
 section Pair
@@ -124,13 +123,10 @@ theorem range_pairGen : Set.range (fun k : Fin 2 => pairGen k) =
     · exact ⟨0, rfl⟩
     · exact ⟨1, rfl⟩
 
-theorem pair_chain_check : pairCheck = true :=
-  Certificates.certificate14981
-
 theorem card_pairGroup :
     Nat.card pairGroup = 44352000 := by
   have h1 : Nat.card (arrGen 1200 #[pairA, pairB]) = 44352000 := by
-    rw [card_arrGen_of_chainCheck (by norm_num) (by decide) pair_chain_check]
+    rw [card_arrGen_of_chainCheck (by norm_num) (by decide) CertificateChecks.KernelSpor.HNPair.pair_ok]
     decide
   have h2 : arrGen 1200 #[pairA, pairB] = pairGroup.map embedPair := by
     rw [arrGen_eq (σ := fun k => embedPair (pairGen k))
@@ -144,17 +140,6 @@ theorem card_pairGroup :
 end Pair
 
 section Projections
-
-theorem injective_of_card_range_eq {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (h : Nat.card f.range = Nat.card A) : Function.Injective f := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  have h1 := f.ker.card_mul_index
-  rw [Subgroup.index_ker, h] at h1
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  have h2 : Nat.card f.ker = 1 := by
-    have : Nat.card f.ker * Nat.card A = 1 * Nat.card A := by rw [h1, one_mul]
-    exact Nat.eq_of_mul_eq_mul_right hpos this
-  exact Subgroup.eq_bot_of_card_eq _ h2
 
 @[expose] def pairFst : pairGroup →* Perm (Fin 1100) := (MonoidHom.fst _ _).comp pairGroup.subtype
 
@@ -173,13 +158,13 @@ theorem range_pairSnd : pairSnd.range = hs100P := by
 theorem pairFst_injective :
     Function.Injective pairFst := by
   have : Finite pairGroup := Nat.finite_of_card_ne_zero (by rw [card_pairGroup]; norm_num)
-  refine injective_of_card_range_eq _ ?_
+  refine injective_of_card_range _ ?_
   rw [range_pairFst, card_Dsub, card_pairGroup]
 
 theorem pairSnd_injective :
     Function.Injective pairSnd := by
   have : Finite pairGroup := Nat.finite_of_card_ne_zero (by rw [card_pairGroup]; norm_num)
-  refine injective_of_card_range_eq _ ?_
+  refine injective_of_card_range _ ?_
   rw [range_pairSnd, card_hs100P, card_pairGroup]
 
 theorem nonempty_Dsub_mulEquiv_hs100P :

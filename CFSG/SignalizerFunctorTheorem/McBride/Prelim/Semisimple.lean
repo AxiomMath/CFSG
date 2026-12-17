@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,11 +16,7 @@ theorem fitting_eq_bot_of_solvableRadical_eq_bot {H : Type*} [Group H] [Finite H
     (h : CFSG.solvableRadical H = ⊥) : CFSG.fittingSubgroup H = ⊥ := by
   have := (CFSG.LocalCores.fitting_nilpotent (G := H)).1
   rw [eq_bot_iff, ← h]
-  exact Nonsolvable.le_solvableRadical inferInstance inferInstance
-
-theorem generalizedFitting_eq_layer_of_solvableRadical_eq_bot {H : Type*} [Group H] [Finite H]
-    (h : CFSG.solvableRadical H = ⊥) : CFSG.generalizedFitting H = CFSG.layer H := by
-  rw [CFSG.generalizedFitting, fitting_eq_bot_of_solvableRadical_eq_bot h, bot_sup_eq]
+  exact Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
 
 private theorem not_isMulCommutative_iff {H : Type*} [Group H] {J : Subgroup H} :
     ¬ IsMulCommutative J ↔ ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x := by
@@ -59,18 +56,6 @@ theorem lcalOf_eq_components {H : Type*} [Group H] [Finite H]
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mul_comm' a b]
 
-private theorem eq_one_of_mem_of_forall_commute {H : Type*} [Group H] {J : Subgroup H}
-    (hs : IsSimpleGroup J) (hn : ¬ IsMulCommutative J) {x : H} (hxJ : x ∈ J)
-    (hx : ∀ y ∈ J, y * x = x * y) : x = 1 := by
-  obtain ⟨a, ha, b, hb, hab⟩ := not_isMulCommutative_iff.mp hn
-  have hZ : Subgroup.center J = ⊥ :=
-    Diagonal.center_eq_bot ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
-  have hmem : (⟨x, hxJ⟩ : J) ∈ Subgroup.center J := by
-    rw [Subgroup.mem_center_iff]
-    exact fun y => Subtype.ext (hx y y.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
 theorem isDirectProduct_lcalOf_layer {H : Type*} [Group H] [Finite H]
     (h : CFSG.solvableRadical H = ⊥) : IsDirectProduct (lcalOf H) (CFSG.layer H) := by
   have hL := lcalOf_eq_components h
@@ -90,7 +75,7 @@ theorem isDirectProduct_lcalOf_layer {H : Type*} [Group H] [Finite H]
     exact fun z hz => (hcomm J hJ L hL'.1 (fun h => hL'.2 h.symm) z hz y hy).eq
   have hx := Subgroup.mem_centralizer_iff.mp (hle hxL)
   obtain ⟨hs, hn⟩ : IsSimpleGroup J ∧ ¬ IsMulCommutative J := hJ.2
-  exact Subgroup.mem_bot.mpr (eq_one_of_mem_of_forall_commute hs hn hxJ hx)
+  exact Subgroup.mem_bot.mpr (a10t1_sub_center_triv hs hn hxJ hx)
 
 theorem simpleComponents_layer {H : Type*} [Group H] [Finite H]
     (h : CFSG.solvableRadical H = ⊥) :
@@ -113,10 +98,6 @@ theorem isSemisimple_layer {H : Type*} [Group H] [Finite H] (h : CFSG.solvableRa
   rw [simpleComponents_layer h]
   exact isDirectProduct_lcalOf_layer h
 
-theorem map_layer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem kOf_eq_map_layer [Finite G] {X : Subgroup G} (h : sol X = ⊥) :
     kOf X = (CFSG.layer ↥X).map X.subtype := by
   have hR : CFSG.solvableRadical ↥X = ⊥ := (sol_eq_bot_iff X).mp h
@@ -126,7 +107,7 @@ theorem kOf_eq_map_layer [Finite G] {X : Subgroup G} (h : sol X = ⊥) :
     MulEquiv.ofBijective (QuotientGroup.mk' (CFSG.solvableRadical ↥X))
       ⟨hinj, QuotientGroup.mk'_surjective _⟩
   have h1 : (CFSG.layer ↥X).map φ.toMonoidHom = CFSG.layer (↥X ⧸ CFSG.solvableRadical ↥X) :=
-    map_layer_mulEquiv φ
+    Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer φ
   unfold kOf
   rw [Nonsolvable.oStar_eq_comap_layer, ← h1]
   congr 1
@@ -239,7 +220,7 @@ theorem kOf_inf_centralizer_eq_sSup_diff [Finite G] {X : Subgroup G} (h : sol X 
   apply le_antisymm
   · rintro z ⟨hzK, hzC⟩
     rw [← hP.sup_eq] at hzK
-    obtain ⟨j, hj, l, hl, rfl⟩ := (mem_sup_iff_of_commute hP.commute).mp hzK
+    obtain ⟨j, hj, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hP.commute).mp hzK
     have hjc : ∀ y ∈ J, y * j = j * y := by
       intro y hy
       have h1 := Subgroup.mem_centralizer_iff.mp hzC y hy
@@ -251,10 +232,42 @@ theorem kOf_inf_centralizer_eq_sSup_diff [Finite G] {X : Subgroup G} (h : sol X 
           _ = j * (y * l) := by rw [h2]
           _ = j * y * l := (mul_assoc _ _ _).symm
       exact mul_right_cancel h3
-    rw [eq_one_of_mem_of_forall_commute hs (not_isMulCommutative_iff.mpr hn) hj hjc, one_mul]
+    rw [a10t1_sub_center_triv hs (not_isMulCommutative_iff.mpr hn) hj hjc, one_mul]
     exact hl
   · refine le_inf (hK.sSup_diff_le _ Set.sdiff_subset) fun y hy => ?_
     rw [Subgroup.mem_centralizer_iff]
     exact fun x hx => (hK.commute_sSup_diff hJ x hx y hy).eq
 
 end CFSG.SignalizerFunctorTheorem.McBride
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma213
+open scoped Pointwise
+variable {Γ : Type*} [Group Γ] {G : Subgroup Γ}
+
+public theorem mem_normalizer_kOf [Finite Γ] {G : Subgroup Γ} (hsol : sol G = ⊥) {g : Γ}
+    (hg : g ∈ Subgroup.normalizer (G : Set Γ)) : g ∈ Subgroup.normalizer (kOf G : Set Γ) := by
+  have hK := isDirectProduct_lcal_kOf hsol
+  have key : ∀ g ∈ Subgroup.normalizer (G : Set Γ), ∀ x ∈ kOf G, g * x * g⁻¹ ∈ kOf G :=
+    fun g hg x hx => hK.conj_mem (fun J hJ => map_conj_mem_lcal hJ hg) hx
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  refine ⟨key g hg x, fun hx => ?_⟩
+  have := key g⁻¹ (inv_mem hg) _ hx
+  simpa [mul_assoc] using this
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma213
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
+variable {G : Type*} [Group G]
+
+public theorem kOf_ne_bot [Finite G] {X : Subgroup G} (hX : X ≠ ⊥) : kOf X ≠ ⊥ := by
+  by_cases hsol : sol X = ⊥
+  · intro hk
+    have h := centralizer_kOf_eq_bot hsol
+    rw [hk, Subgroup.centralizer_eq_top_iff_subset.mpr (by simp), inf_top_eq] at h
+    exact hX h
+  · exact fun hk => hsol (eq_bot_iff.mpr (hk ▸ sol_le_kOf X))
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux

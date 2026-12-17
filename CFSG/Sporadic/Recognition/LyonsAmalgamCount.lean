@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsAmalgamStage3
 public import CFSG.Sporadic.Recognition.LyonsLocalA3Cert
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -58,7 +60,7 @@ theorem LyData.card_TxN (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
         conj_mem_zpowers_of_mem_normalizer hq
       exact (lineData_x S).eq_of_mem hne h h'
     · intro hn
-      refine ⟨n.2, mem_normalizer_zpowers_of_conj ?_⟩
+      refine ⟨n.2, mem_normalizer_zpowers_of_mem ?_⟩
       have h := D.trLines_spec S n 0
       have h0 : D.trLines S n 0 = 0 := hn
       rw [h0] at h

@@ -5,6 +5,11 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusPerm
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusInner
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicProof
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,27 +20,15 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem isPerfect_of_simple_nonabelian {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Group.IsPerfect S := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator trivial trivial
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h
-
 theorem false_of_alternating {p r : ℕ} {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hnab : ∃ a b : S, a * b ≠ b * a) {n : ℕ} (e : S ≃* alternatingGroup (Fin n))
     {E : Subgroup (MulAut S)} {ζ γ : MulAut S} (h : SPLAutData p r S E ζ γ) : False := by
   have hp := h.prime_p
   have hr := h.prime_r
-  have hperf : Group.IsPerfect S := isPerfect_of_simple_nonabelian hnab
+  have hperf : Group.IsPerfect S := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have : Nontrivial S := hs.toNontrivial
-  have hn5 : 5 ≤ n := CFSG.AGLEmbedding.five_le_of_isPerfect_mulEquiv_alternatingGroup e
-  have hZ : Subgroup.center S = ⊥ := CFSG.LocalAnalysis.RankThreeTheoremC.center_eq_bot_of_simple hnab
+  have hn5 : 5 ≤ n := five_le_of_perfect_mulEquiv_alternatingGroup e
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_nonabelian hnab
   have hr5 := five_le_of_dvd_sq_add_one hp h.ne_two hr h.dvd h.ndvd
   have hrp := ne_of_dvd_sq_add_one hp h.dvd
   have hOutS : ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ q ∣ Nat.card (Outer S) := by
@@ -48,7 +41,7 @@ theorem false_of_alternating {p r : ℕ} {S : Type} [Group S] [Finite S] (hs : I
   obtain ⟨k, hk⟩ := h.gamma_pow
   obtain ⟨a, haγ⟩ : γ ∈ inner S :=
     mem_inner_of_pow_eq_one hr (hOutS r hr (by omega)) hk
-  have hinj := conj_injective_of_center_eq_bot' hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hs1 : s ^ p = 1 := by
     apply hinj
     rw [map_pow, hsζ, map_one]

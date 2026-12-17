@@ -31,13 +31,6 @@ theorem vecMulVec_mul' (B : Matrix (Fin 5) (Fin 5) (ZMod 2)) (v φ : Fin 5 → Z
   simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.vecMul, dotProduct, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => by ring
 
-theorem vecMulVec_mulVec' (v φ x : Fin 5 → ZMod 2) :
-    Matrix.vecMulVec v φ *ᵥ x = (φ ⬝ᵥ x) • v := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
 theorem vecMul_vecMulVec' (ψ w φ : Fin 5 → ZMod 2) :
     ψ ᵥ* Matrix.vecMulVec w φ = (ψ ⬝ᵥ w) • φ := by
   ext j
@@ -74,9 +67,6 @@ theorem one_add_vecMulVec_sq : ∀ v φ : Fin 5 → ZMod 2, φ ⬝ᵥ v = 0 →
 
 theorem mat5_radElt (v φ : Fin 5 → ZMod 2) (h : φ ⬝ᵥ v = 0) :
     mat5 (radElt v φ h) = 1 + Matrix.vecMulVec v φ := rfl
-
-theorem mat5_radElt' (w φ : Fin 5 → ZMod 2) (h : φ ⬝ᵥ w = 0) :
-    mat5 (radElt w φ h) = 1 + Matrix.vecMulVec w φ := rfl
 
 theorem exists_fixed_col {S : Subgroup ↥(StatedSL 5 (ZMod 2))} (hS : IsPGroup 2 S) :
     ∃ x : Fin 5 → ZMod 2, x ≠ 0 ∧ ∀ s ∈ S, mat5 s *ᵥ x = x := by
@@ -159,7 +149,7 @@ theorem le_normalizer_of_isEndNodeRadical5 {R S : Subgroup ↥(StatedSL 5 (ZMod 
       obtain ⟨ψ, hψv, hψx⟩ := exists_form_sep v x hv hx0 hne
       have hg : radElt v ψ hψv ∈ R := (hRv _).2 ⟨ψ, hψv, rfl⟩
       have h1 := hxS _ (hRS hg)
-      rw [mat5_radElt, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec'] at h1
+      rw [mat5_radElt, Matrix.add_mulVec, Matrix.one_mulVec, B42Ln.vecMulVec_mulVec_eq] at h1
       have h2 : (ψ ⬝ᵥ x) • v = 0 := add_eq_left.1 h1
       rcases hcases (ψ ⬝ᵥ x) with h3 | h3
       · exact hψx h3

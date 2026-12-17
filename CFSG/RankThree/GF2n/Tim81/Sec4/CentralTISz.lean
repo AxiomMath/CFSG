@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2InspM22Red
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
 public import CFSG.Timmesfeld.Bridge.OddLocalRootCore
 public import CFSG.RankThree.PartOne.KE.SuzukiPlane
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,15 +19,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Blueprint
 open CFSG.RankThree.GF2n.Tim81.Sec2 CFSG.RankThree.GF2n.Tim81.Sec4
 
 variable {Y : Type} [Group Y] [Finite Y] {T Z : Subgroup Y} [Z.Normal]
-
-private theorem eq_one_or_eq_of_mem_zpowers_order_two {G : Type*} [Group G] {x y : G}
-    (hx : orderOf x = 2) (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hx]
-  have h2 : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h2 with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
 
 private theorem isPGroup_two_of_sz_quotient
     {a : ℕ} {F : Type} [Field F] [Fintype F] [CharP F 2]
@@ -44,7 +38,7 @@ private theorem isPGroup_two_of_sz_quotient
   have hperfK : commutator K = ⊤ := Group.isPerfect_def.mp inferInstance
   have hcenterK : Subgroup.center K = Z.map (QuotientGroup.mk' Z2) := by
     rw [hcenterY]
-    exact CFSG.Quasithin.H13.Ch4.center_quotient_eq_map Z2 (hZ2le.trans hZ)
+    exact center_quotient_eq_map_center Z2 (hZ2le.trans hZ)
   have hoddCenter : Odd (Nat.card (Subgroup.center K)) := by
     rw [hcenterK, CFSG.natCard_map_mk'_eq Z Z2, ← Subgroup.index_eq_card]
     have hsub : Z2.subgroupOf Z = (P : Subgroup ↥Z) := by
@@ -372,7 +366,7 @@ private theorem exists_decomposition_in_TE
     change πE (tE⁻¹ * zE) = 1
     rw [map_mul, map_inv, htEπ, inv_mul_cancel]
   have hcE_cases : cE = 1 ∨ cE = x :=
-    eq_one_or_eq_of_mem_zpowers_order_two hxorder hcE_ker
+    ProperTwoGeneratedCore.involution_zpowers_elements hxorder hcE_ker
   have hZmap_center : Z.map (QuotientGroup.mk' Z0) ≤ Subgroup.center E := by
     intro y hy
     obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.1 hy
@@ -797,7 +791,7 @@ private theorem sz_center
     have hmap : (Subgroup.center (Y ⧸ Z)).map e.toMonoidHom =
         Subgroup.center (CFSG.Blueprint.suzukiGroup a F) := Subgroup.map_center_eq e
     rw [show Subgroup.center (CFSG.Blueprint.suzukiGroup a F) = ⊥ from
-      CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha
+      Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha
         (by rw [Nat.card_eq_fintype_card]; exact hF)] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hmap
   exact center_eq_of_center_quotient_eq_bot hZ hcenterQuot

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeA
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -119,23 +122,6 @@ theorem nineThree_core_calc {Γ : Type*} [Group Γ] (N : Subgroup Γ) [N.Normal]
       rw [inv_pow, ← pow_mul, h4s, pow_add, h2m, mul_one, mul_inv_cancel]
     exact (QuotientGroup.eq_one_iff _).mp (e1.trans e2)
 
-omit [Finite G] in
-private theorem nineThree_inv_mul_mem_of_relIndex_two {L K' : Subgroup G}
-    (hrel : L.relIndex K' = 2) {a b : G} (ha : a ∈ K') (hb : b ∈ K') (haL : a ∉ L)
-    (hbL : b ∉ L) : a⁻¹ * b ∈ L := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K') hrel
-    (a := (⟨a, ha⟩ : K')⁻¹) (b := ⟨b, hb⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haL hbL)
-  exact Subgroup.mem_subgroupOf.1 key
-
-omit [Finite G] in
-theorem nineThree_pCoreOf_subgroupOf_normal (K : Subgroup G) :
-    ((pCoreOf 2 K).subgroupOf K).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (CFSG.LieType.BorelTits.pCoreOf_le 2 K)]
-  intro r k hr hk
-  exact (Nine3Core.mem_pCoreOf_conj_iff K hk).mp hr
-
 namespace Nine3Core
 
 theorem nineOmegaIn_le_K (h : Nine3Core V T A K S X p) {B : Subgroup G}
@@ -145,7 +131,7 @@ theorem nineOmegaIn_le_K (h : Nine3Core V T A K S X p) {B : Subgroup G}
 theorem nineOmegaIn_isElemAbelian (h : Nine3Core V T A K S X p) {B : Subgroup G}
     (hB : B ∈ nineOmegaIn V K S) : IsElemAbelian 2 B := by
   obtain ⟨g, rfl, -, -⟩ := mem_omegaSet.mp hB.1
-  exact isElemAbelian_conjSubgroup' h.hyp7.1 g
+  exact Quasithin.conjSubgroup_isElemAbelian h.hyp7.1 g
 
 theorem exists_not_mem_pCoreOf (h : Nine3Core V T A K S X p) {B : Subgroup G}
     (hB : B ∈ nineOmegaIn V K S) : ∃ b ∈ B, b ∉ pCoreOf 2 K := by
@@ -160,7 +146,7 @@ theorem exists_not_mem_pCoreOf (h : Nine3Core V T A K S X p) {B : Subgroup G}
 theorem nineOmegaIn_inv_mul_mem (h : Nine3Core V T A K S X p) {B : Subgroup G}
     (hB : B ∈ nineOmegaIn V K S) {b₁ b₂ : G} (h1 : b₁ ∈ B) (h2 : b₂ ∈ B)
     (h1R : b₁ ∉ pCoreOf 2 K) (h2R : b₂ ∉ pCoreOf 2 K) : b₁⁻¹ * b₂ ∈ pCoreOf 2 K :=
-  nineThree_inv_mul_mem_of_relIndex_two (nine_two_relIndex h.hyp7 h.rk_gt h.hyp hB) h1 h2 h1R h2R
+  inv_mul_mem_of_relIndex_two (nine_two_relIndex h.hyp7 h.rk_gt h.hyp hB) h1 h2 h1R h2R
 
 theorem nineOmegaIn_inv_mul_mem_cross (h : Nine3Core V T A K S X p) {B B' : Subgroup G}
     (hB : B ∈ nineOmegaIn V K S) (hB' : B' ∈ nineOmegaIn V K S) {b b' : G} (hb : b ∈ B)
@@ -238,7 +224,7 @@ theorem nineD_transitive (h : Nine3Core V T A K S X p) (hx : x ∈ X) (hx1 : x �
     rwa [hbi] at this
   have hinv : b * x * b⁻¹ * x ∈ pCoreOf 2 K :=
     nine_two_inv h.hyp7 h.rk_gt h.hyp hB hbB hbR hx
-  have hN : ((pCoreOf 2 K).subgroupOf K).Normal := nineThree_pCoreOf_subgroupOf_normal K
+  have hN : ((pCoreOf 2 K).subgroupOf K).Normal := RankThreeTheoremC.normal_subgroupOf_pCoreOf_two K
   let bΓ : ↥K := ⟨b, hbK⟩
   let b'Γ : ↥K := ⟨b', hb'K⟩
   let xΓ : ↥K := ⟨x, hxK⟩

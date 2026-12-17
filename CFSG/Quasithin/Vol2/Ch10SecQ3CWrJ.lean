@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrI
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LH
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrG
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -72,11 +76,11 @@ theorem card_autOn_le_index {H T X B : Subgroup G} (hXH : X ≤ H) (hTH : T ≤ 
     refine Odd.of_dvd_nat (Odd.of_dvd_nat hBo ?_) (orderOf_map_dvd _ _)
     rw [← Subgroup.orderOf_coe]
     exact Subgroup.orderOf_dvd_natCard B hzB
-  have h1 := eq_one_of_mem_of_odd h2R hzR hodd
+  have h1 := F53Push.eq_one_of_odd_of_mem h2R hzR hodd
   have hzJ : x * b * x⁻¹ * b⁻¹ ∈ kerIn X H := by
     have := (QuotientGroup.eq_one_iff _).mp h1
     exact Subgroup.mem_subgroupOf.mp this
-  have hz1 := eq_one_of_mem_of_odd hJ2 hzJ
+  have hz1 := F53Push.eq_one_of_odd_of_mem hJ2 hzJ
     (Odd.of_dvd_nat hBo (Subgroup.orderOf_dvd_natCard B hzB))
   rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hz1
   exact hz1.symm
@@ -86,7 +90,7 @@ theorem subgroupOf_kerIn_eq_pCore {H X : Subgroup G} (hJ : kerIn X H = pCoreOf 2
     (kerIn X H).subgroupOf H = CFSG.pCore 2 ↥H := by
   ext ⟨x, hx⟩
   rw [Subgroup.mem_subgroupOf, hJ]
-  exact C10P34.mem_pCoreOf_iff hx
+  exact LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff hx
 
 theorem case1a (hBC : FactBorelCartan) {H T X K B : Subgroup G}
     (hmin : MinParabolic H T X) (hXH : X ≤ H) (hTX : T ≤ X) (hTXs : IsSylowTwoOf T X)
@@ -107,7 +111,7 @@ theorem case1a (hBC : FactBorelCartan) {H T X K B : Subgroup G}
     rw [hsubJ]
     exact A3.solvableRadical_isSolvable
   have hcK : ∀ s ∈ T, E2.star X H (cjSub s K) ∈ cComp (⊤ : Subgroup (E2.StarQuot X H)) :=
-    fun s hs => mem_cComp_star hker (cjSub_mem_cComp' hKc (hTH hs))
+    fun s hs => mem_cComp_star hker (E2.cjSub_mem_cComp hKc (hTH hs))
   have hK1 : E2.star X H K ∈ cComp (⊤ : Subgroup (E2.StarQuot X H)) := mem_cComp_star hker hKc
   obtain ⟨S, hS, hBorEq⟩ := hBor
   set τ := starMk X H ⟨t, hTH ht⟩ with hτdef
@@ -116,7 +120,7 @@ theorem case1a (hBC : FactBorelCartan) {H T X K B : Subgroup G}
     exact ⟨s₀, Subgroup.mem_subgroupOf.mp hs₀, hs₀H, rfl⟩
   have hXK : X ⊓ K ≤ H := inf_le_left.trans hXH
   have hcjXK : cjSub t (X ⊓ K) ≤ H := by
-    rw [← Ch11.SecB.map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer (hTH ht))]
+    rw [← map_conj_eq_self (Subgroup.le_normalizer (hTH ht))]
     exact Subgroup.map_mono hXK
   obtain ⟨d, hd, hdo⟩ := exists_borel_elt hBC (le_refl 2) (Or.inl ⟨le_rfl, Or.inl hK4⟩)
     ⟨S, hS, hBorEq⟩
@@ -131,7 +135,7 @@ theorem case1a (hBC : FactBorelCartan) {H T X K B : Subgroup G}
       hτ := ⟨⟨t, hTH ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
       hne := by
         rw [← star_cjSub (hTH ht)]
-        exact star_ne hker (cjSub_mem_cComp' hKc (hTH ht)) hKc hne
+        exact star_ne hker (E2.cjSub_mem_cComp hKc (hTH ht)) hKc hne
       hcomm := fun s hs => by
         obtain ⟨s₀, hs₀, hs₀H, rfl⟩ := hstarT s hs
         rw [← star_cjSub hs₀H]
@@ -140,20 +144,20 @@ theorem case1a (hBC : FactBorelCartan) {H T X K B : Subgroup G}
             (hcK s₀ hs₀)) with h | h
         · exact Or.inl h.symm
         · exact Or.inr h
-      hgen := by rw [← star_sup hKH hTH, ← hHK, star_self]
+      hgen := by rw [← E2.E22N.plumb_star_sup hKH hTH, ← hHK, star_self]
       h27 := not_dvd_card_star hXH hTXs hB hB9
       hS := hS
-      hMX := hBorEq ▸ star_mono (inf_le_left : X ⊓ K ≤ X)
+      hMX := hBorEq ▸ E2.E22N.plumb_star_mono (inf_le_left : X ⊓ K ≤ X)
       hX₀ := by
         rw [← hBorEq]
         have h1 : E2.star X H X = E2.star X H ((X ⊓ K) ⊔ cjSub t (X ⊓ K) ⊔ T) :=
           congrArg (fun Y => E2.star X H Y) hMeq
-        rw [h1, star_sup (sup_le hXK hcjXK) hTH, star_sup hXK hcjXK, star_cjSub (hTH ht)]
-      hTX := star_mono hTX
+        rw [h1, E2.E22N.plumb_star_sup (sup_le hXK hcjXK) hTH, E2.E22N.plumb_star_sup hXK hcjXK, star_cjSub (hTH ht)]
+      hTX := E2.E22N.plumb_star_mono hTX
       hTK := by
         rw [← hBorEq]
-        exact (star_inf_le (hJ ▸ B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow)).trans
-          (star_mono (inf_le_inf_right _ hTX))
+        exact (star_inf_le (hJ ▸ pCoreOf_le_of_isSylowTwoOf hmin.isSylow)).trans
+          (E2.E22N.plumb_star_mono (inf_le_inf_right _ hTX))
       hd := ⟨d, hBorEq ▸ hd, by rw [hdo]; norm_num⟩ }
   have hJ2 : IsPGroup 2 (kerIn X H) := hJ ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hY := c.normal_Y

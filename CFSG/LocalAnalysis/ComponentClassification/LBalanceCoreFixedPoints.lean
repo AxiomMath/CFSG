@@ -57,12 +57,6 @@ theorem exists_pElement_lift {G : Type*} [Group G] [Finite G] {N : Subgroup G} [
   rw [← pow_mul, ← pow_mul, show m * (j * p ^ a) = orderOf w * j by rw [hw]; ring, pow_mul,
     pow_orderOf_eq_one, one_pow]
 
-theorem eq_one_of_mem_of_pow_prime_pow {G : Type*} [Group G] {p : ℕ} {D : Subgroup G}
-    (hD : Nat.Coprime p (Nat.card D)) {g : G} (hg : g ∈ D) {a : ℕ} (h : g ^ p ^ a = 1) :
-    g = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (hD.pow_left a)
-    (orderOf_dvd_of_pow_eq_one h) (D.orderOf_dvd_natCard hg))
-
 variable {H : Type*} [Group H] [Finite H]
 
 theorem prime_dvd_card_center_quotient {p : ℕ} [Fact p.Prime] (hO : pPrimeCore p H = ⊥)

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.N143.Statements
 public import CFSG.RankThree.PartOne.Q1327C.BNoCube
 import CFSG.RankThree.PartOne.BRANCH.RankArith
 import CFSG.RankThree.PartOne.BRANCH.RankSylow
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -70,10 +71,10 @@ theorem card_le_G2_three
       (ψ : T →* (Fin Tag.G2.rank → Lˣ)), Function.Injective ψ ∧ ¬ 3 ^ (1 + 1) ∣ T.index := by
     have hGcard : Nat.card (adjointGroup .G2 K) = Nat.card K ^ 6 * (Nat.card K ^ 6 - 1) *
         (Nat.card K ^ 2 - 1) := card_adjointGroup_G2
-    rcases BRANCH.two_pow_mod_three f with ⟨h3, -⟩ | ⟨h3, -⟩
+    rcases l3u3_inn_two_pow_mod_three f with ⟨h3, -⟩ | ⟨h3, -⟩
     ·
       have hQ3 : Nat.card K % 3 = 1 := by rw [hK]; exact h3
-      have hle : torusGroup .G2 K ≤ adjointGroup .G2 K := torusGroup_le_adjointGroup_G2
+      have hle : torusGroup .G2 K ≤ adjointGroup .G2 K := AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint
       obtain ⟨et, -⟩ := G2_F4_torus_coordinates .G2 (Or.inl rfl) K
       let eT : (torusGroup .G2 K).subgroupOf (adjointGroup .G2 K) ≃* torusGroup .G2 K :=
         Subgroup.subgroupOfEquivOfLe hle

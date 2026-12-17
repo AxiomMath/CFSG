@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdInputs
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleSteps
 public import CFSG.LieType.CurtisTits.Conclusion
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -160,7 +161,7 @@ theorem isComponentOf_comap_conj (hcj : Function.Injective (MulAut.conj : P →*
   · rw [← hfix]
     exact Subgroup.comap_mono hY.1
   · rw [← hfix]
-    exact LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap _ hY.2.1
+    exact Assembly.IsSubnormal.comap _ hY.2.1
   · have hq := hY.2.2
     rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
     have e : ↥(Y.comap MulAut.conj) ≃* ↥Y :=
@@ -173,30 +174,16 @@ section Socle
 
 variable {P : Type*} [Group P]
 
-theorem conj_injective (hZ : center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxc : x ∈ center P := by
-    rw [mem_center_iff]
-    intro y
-    have h := congrArg (fun χ : MulAut P => χ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hZ] at hxc
-  exact hxc
-
 theorem fixed_component_of_socle {A : Type*} [Group A] {W : Subgroup A} [W.Normal]
     (hCW : centralizer (W : Set A) = ⊥) (θ : W ≃* P) (hZ : center P = ⊥) {a : A}
     {L : Subgroup A} (hL : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a})) :
     ∃ (ρ : A →* MulAut P) (X : Subgroup P), Function.Injective ρ ∧ inner P ≤ ρ.range ∧
       CFSG.Assembly.IsComponentOf X (fixedSubgroup (ρ a)) ∧ L.map ρ = X.map MulAut.conj ∧
       Nonempty (L ≃* X) := by
-  have hcj := conj_injective hZ
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨ρ, hinj, hρW, -, -⟩ := OutcomeLocal.socle_extension hCW θ hZ
   obtain ⟨hWimg, hCWimg, -⟩ := OutcomeLocal.socle_images hinj θ hρW a
-  have hL₁ := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hL
+  have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hL
   rw [hCWimg] at hL₁
   obtain ⟨hX, hXmap⟩ := isComponentOf_comap_conj hcj hL₁
   refine ⟨ρ, (L.map ρ).comap MulAut.conj, hinj, ?_, hX, hXmap.symm, ⟨?_⟩⟩
@@ -224,7 +211,7 @@ theorem isComponentOf_map_symm {α : MulAut P} (β : MulAut P) {X : Subgroup P}
     (hX : CFSG.Assembly.IsComponentOf X (fixedSubgroup α)) :
     CFSG.Assembly.IsComponentOf (X.map β.symm.toMonoidHom) (fixedSubgroup (β⁻¹ * α * β)) := by
   rw [← map_symm_fixedSubgroup]
-  exact SymmetricLocal.isComponentOf_map_of_injective _ β.symm.injective hX
+  exact StandardType.E6ThreeModel.isComponentOf_map_of_injective _ β.symm.injective hX
 
 end Socle
 
@@ -235,14 +222,10 @@ theorem smallSource_of_mulEquiv {A B : Type} [Group A] [Group B] {L : Subgroup A
   have hc : Nat.card (center L) = Nat.card (center X) :=
     Nat.card_congr (Subgroup.centerCongr e).toEquiv
   rcases hs with ⟨p, f, hp, hp2, hf, h5, hm, hodd⟩ | ⟨⟨e7⟩, hodd⟩ | h34
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv eZ hm,
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieModel.of_mulEquiv eZ hm,
       hc ▸ hodd⟩
   · exact Or.inr (Or.inl ⟨⟨eZ.symm.trans e7⟩, hc ▸ hodd⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ h34))
-
-theorem statedClassicalModel_of_lieModel_psl {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSL n p f) : StatedClassicalModel X .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
+  · exact Or.inr (Or.inr (LieModel.of_mulEquiv eZ h34))
 
 theorem exists_source_of_smallSource {A : Type} [Group A] {X : Subgroup A} (hs : SmallSource X) :
     ∃ p f : ℕ, p ≠ 2 ∧
@@ -250,9 +233,9 @@ theorem exists_source_of_smallSource {A : Type} [Group A] {X : Subgroup A} (hs :
         Nonempty (X ⧸ center X ≃* alternatingGroup (Fin 7)) ∨
         StatedClassicalModel (X ⧸ center X) .PSL 3 2 2) := by
   rcases hs with ⟨p, f, -, hp2, -, -, hm, -⟩ | ⟨h7, -⟩ | h34
-  · exact ⟨p, f, hp2, Or.inl (statedClassicalModel_of_lieModel_psl hm)⟩
+  · exact ⟨p, f, hp2, Or.inl (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)⟩
   · exact ⟨3, 1, by decide, Or.inr (Or.inl h7)⟩
-  · exact ⟨3, 1, by decide, Or.inr (Or.inr (statedClassicalModel_of_lieModel_psl h34))⟩
+  · exact ⟨3, 1, by decide, Or.inr (Or.inr (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34))⟩
 
 theorem false_of_smallSource {A : Type} [Group A] {X : Subgroup A} (hs : SmallSource X)
     (hX : (∀ p f : ℕ, p ≠ 2 → ¬ StatedClassicalModel (X ⧸ center X) .PSL 2 p f) ∧
@@ -269,7 +252,7 @@ theorem isComponentOf_comap_of_le_range {G H : Type*} [Group G] [Group H] (f : G
     (hK : K ≤ f.range) : CFSG.Assembly.IsComponentOf (Y.comap f) (K.comap f) := by
   have hYr : Y ≤ f.range := hY.1.trans hK
   have hmap : (Y.comap f).map f = Y := Subgroup.map_comap_eq_self hYr
-  refine ⟨Subgroup.comap_mono hY.1, LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap _
+  refine ⟨Subgroup.comap_mono hY.1, Assembly.IsSubnormal.comap _
     hY.2.1, ?_⟩
   have hq := hY.2.2
   rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢

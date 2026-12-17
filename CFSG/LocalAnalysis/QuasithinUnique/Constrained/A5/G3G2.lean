@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Rank2Glue
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieDelta5
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,7 +29,7 @@ theorem not_isDelta5_perfectCore_g2
       (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   refine not_isDelta5_perfectCore_of_equiv e ?_
   refine not_isDelta5_perfectCore_parabolic hU₀ G2_residualOvergroupsAt (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : parabolicSubgroup Tag.G2 K {g2Index j} ≤ adjointGroup Tag.G2 K :=
     parabolicSubgroup_le_adjointGroup _ _ _
   refine not_isDelta5_perfectCore_subgroupOf_of hPC ?_

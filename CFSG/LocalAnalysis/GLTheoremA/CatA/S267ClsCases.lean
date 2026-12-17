@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsBlock
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsMaxEng
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -122,26 +123,6 @@ noncomputable abbrev wtU (Aε : Subgroup (GL ι K)) [IsMulCommutative Aε] (I : 
 noncomputable abbrev wtW (Aε : Subgroup (GL ι K)) [IsMulCommutative Aε] (I : Finset (Hyperplane ↥Aε p)) :
     Submodule K (ι → K) :=
   LinearMap.range (projI (glRep Aε) I)
-
-private theorem card_comap_eq_mul_ker {G N : Type*} [Group G] [Finite G] [Group N] (f : G →* N)
-    {E : Subgroup N} (hE : E ≤ f.range) :
-    Nat.card (E.comap f) = Nat.card E * Nat.card f.ker := by
-  let g : ↥(E.comap f) →* ↥E := (f.domRestrict (E.comap f)).codRestrict E fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨e, he⟩
-    obtain ⟨x, hx⟩ := hE he
-    exact ⟨⟨x, by rw [Subgroup.mem_comap, hx]; exact he⟩, Subtype.ext hx⟩
-  have hle : f.ker ≤ E.comap f := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact E.one_mem
-  have hk : g.ker = f.ker.subgroupOf (E.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, ← Subtype.val_inj]
-    rfl
-  have hcard := Subgroup.card_ker_mul_card_range g
-  rw [MonoidHom.range_eq_top.mpr hg, Subgroup.card_top, hk,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hcard
-  rw [← hcard, mul_comm]
 
 theorem concA_of_weights (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p B)
     (hBC : Nat.card ↥(B ⊓ centModSubgroup p S) = p) (hcore : GLAPPrimeCore p ↥S = ⊥)
@@ -357,7 +338,7 @@ theorem concA_of_weights (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p B
     have hgx : g * (xI : GL ι K) = xI * g := by rw [← hx₁]; exact hg x₁ hx₁D
     have hcomm : ∀ v, (glEquiv g : (ι → K) →ₗ[K] (ι → K)) (ρ xI v) = ρ xI (glEquiv g v) := by
       intro v
-      simp only [hρdef, glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
+      simp only [hρdef, glRep_apply_eq_glEquiv, LinearEquiv.coe_toLinearMap]
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx]
     exact preserves_of_comm_supported ρ hp hA hpK hxI hxI' _ hcomm
   set z : GL ι K := glEquiv.symm (invol ρ hp hA hpK I) with hzdef

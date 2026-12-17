@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.McLDceGroup
 import CFSG.Certificates.Kernel.Co1DceLemmas
 import CFSG.Certificates.Kernel.LceSP.Main
 import Mathlib.Tactic.Group
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 namespace CFSG.Certificates.McLD
 
@@ -63,14 +65,14 @@ theorem freeRed_spec (f : ℕ → G) (hf : f 255 = 1) {LI NL W n : ℕ} (hNL : N
         (Th.andB (Nat.blt 0 (Th.freeRed LI W i))
           (Nat.beq (Nat.land (Th.freeRed LI W i) 255) (Nat.succ (wLet LI (wLet W i))))))
       (Th.freeRed LI W i) (Nat.beq (wLet W i) 255) := rfl
-    rw [e, Co1D.brec_eq, Co1D.bvF_succ, ← hlv, hl]
+    rw [e, bool_rec_eq, Co1D.bvF_succ, ← hlv, hl]
     split_ifs with h255
     · rw [Nat.beq_eq] at h255
       rw [h255, hf, mul_one]
       exact ⟨l, rfl, hlL, rfl⟩
     · rw [Nat.beq_eq] at h255
       have hxL : wLet W i < NL := (hlet i (by omega)).resolve_right h255
-      rw [hLI _ hxL, Co1D.brec_eq]
+      rw [hLI _ hxL, bool_rec_eq]
       split_ifs with hcond
       · rw [andB_iff, Nat.blt_eq, Nat.beq_eq] at hcond
         obtain ⟨hpos, htop⟩ := hcond
@@ -231,10 +233,10 @@ theorem seg_lt3 {TL NL W o m : ℕ} (hTL : TL = 3) (hNL : NL = 4)
   have := isN_iff.1 (h k (List.mem_range.1 hk))
   omega
 
-theorem mul25_zero_right (B : ℕ) : mul25 B 0 = 0 :=
+public theorem mul25_zero_right (B : ℕ) : mul25 B 0 = 0 :=
   eq_of_toMat_eq (mul25_lt _ _) (Nat.two_pow_pos _) (by rw [toMat_mul25, toMat_zero, mul_zero])
 
-theorem InM_ne_zero {LT TL NL A : ℕ} (h : InM LT TL NL A) : A ≠ 0 := by
+public theorem InM_ne_zero {LT TL NL A : ℕ} (h : InM LT TL NL A) : A ≠ 0 := by
   rintro rfl
   obtain ⟨y, -, hy⟩ := h
   have e := y.mul_inv

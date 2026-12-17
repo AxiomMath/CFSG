@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Parrott.Lemma16
 public import CFSG.RankThree.GF2n.Parrott.OddLiftCentralizer
 public import CFSG.RankThree.GF2n.Parrott.Lemma16FusionSubgroup
 public import CFSG.RankThree.GF2n.Parrott.WMultiplicity
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,15 +16,6 @@ open CFSG CFSG.Open CFSG.ABGLocalTools
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-theorem conj_commutator_eq_inv_of_mul_self_eq_one {x k : G} (hxx : x * x = 1) :
-    x * (x * k * x⁻¹ * k⁻¹) * x⁻¹ = (x * k * x⁻¹ * k⁻¹)⁻¹ := by
-  have hxx' : x⁻¹ * x⁻¹ = 1 := by rw [← mul_inv_rev, hxx, inv_one]
-  rw [eq_inv_iff_mul_eq_one]
-  calc x * (x * k * x⁻¹ * k⁻¹) * x⁻¹ * (x * k * x⁻¹ * k⁻¹)
-      = (x * x) * k * (x⁻¹ * x⁻¹) * k⁻¹ := by group
-    _ = 1 := by rw [hxx, hxx']; group
 
 omit [Finite G] in
 theorem conj_commutator_mul_self_eq_inv {x k : G} (hk2 : x * (k * k) * x⁻¹ = k * k)
@@ -153,20 +146,20 @@ theorem uvt_inverts_sigma1_mul_sigma2 :
     u * v * t * (sigma1 * sigma2) * (u * v * t)⁻¹ = (sigma1 * sigma2)⁻¹ := by
   have ht : t * (sigma1 * sigma2) * t⁻¹ = sigma1 * sigma2 := by
     calc t * (sigma1 * sigma2) * t⁻¹ = (t * sigma1) * sigma2 * t⁻¹ := by group
-      _ = sigma1 * (t * sigma2) * t⁻¹ := by rw [t_commute_sigma1]; group
-      _ = sigma1 * (sigma2 * t) * t⁻¹ := by rw [t_commute_sigma2]
+      _ = sigma1 * (t * sigma2) * t⁻¹ := by rw [CertificateChecks.Parrott946.Alg.t_commute_sigma1]; group
+      _ = sigma1 * (sigma2 * t) * t⁻¹ := by rw [CertificateChecks.Parrott946.Alg.t_commute_sigma2]
       _ = sigma1 * sigma2 := by group
   have hv : v * (sigma1 * sigma2) * v⁻¹ = sigma1⁻¹ * sigma2⁻¹ := by
     calc v * (sigma1 * sigma2) * v⁻¹ = (v * sigma1 * v⁻¹) * (v * sigma2 * v⁻¹) := by group
-      _ = sigma1⁻¹ * sigma2⁻¹ := by rw [sigma1_conj_v, sigma2_conj_v]
+      _ = sigma1⁻¹ * sigma2⁻¹ := by rw [CertificateChecks.Parrott946.Alg.sigma1_conj_v, CertificateChecks.Parrott946.Alg.sigma2_conj_v]
   have hu2 : u * sigma2 * u⁻¹ = sigma1 := by
-    have h := sigma1_mul_u
+    have h := CertificateChecks.Parrott946.Alg.sigma1_mul_u
     calc u * sigma2 * u⁻¹ = sigma1 * u * u⁻¹ := by rw [h]
       _ = sigma1 := by group
   have hu : u * (sigma1⁻¹ * sigma2⁻¹) * u⁻¹ = sigma2⁻¹ * sigma1⁻¹ := by
     calc u * (sigma1⁻¹ * sigma2⁻¹) * u⁻¹ = (u * sigma1 * u⁻¹)⁻¹ * (u * sigma2 * u⁻¹)⁻¹ := by
           group
-      _ = sigma2⁻¹ * sigma1⁻¹ := by rw [sigma1_conj_u, hu2]
+      _ = sigma2⁻¹ * sigma1⁻¹ := by rw [CertificateChecks.Parrott946.Alg.sigma1_conj_u, hu2]
   calc u * v * t * (sigma1 * sigma2) * (u * v * t)⁻¹
       = u * (v * (t * (sigma1 * sigma2) * t⁻¹) * v⁻¹) * u⁻¹ := by group
     _ = sigma2⁻¹ * sigma1⁻¹ := by rw [ht, hv, hu]
@@ -669,12 +662,12 @@ theorem mul_self_eq_one_of_mem_centralizer_uvt_of_mem_QP45 {a : A45}
     (hn : a ^ 2 ^ n = 1) : a * a = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk, hord⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hn)
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
-  have huv : Commute uA vA := Subtype.ext u_commute_v
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have huvt : (uA * vA * tA) * (uA * vA * tA) = 1 := by
     have h1 : (uA * vA) * (uA * vA) = 1 := by
       rw [Commute.mul_mul_mul_comm huv.symm uA vA, huu, hvv, one_mul]
@@ -743,12 +736,12 @@ theorem exists_conj_eq_one_or_eq_t_of_mem_QP45 {a : A45}
   have hmQ : d⁻¹ * a * d ∈ QP45.originalSubgroup.subgroupOf QA45.originalSubgroup := by
     have := hN.conj_mem a hQ d⁻¹
     rwa [inv_inv] at this
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
-  have huv : Commute uA vA := Subtype.ext u_commute_v
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have htuv : Commute tA (uA * vA) := hut.mul_right hvt
   have huvsq : (uA * vA) * (uA * vA) = 1 := by
     rw [Commute.mul_mul_mul_comm huv.symm uA vA, huu, hvv, one_mul]
@@ -758,7 +751,7 @@ theorem exists_conj_eq_one_or_eq_t_of_mem_QP45 {a : A45}
     intro h1
     have h1' : ((tA : A45) : Equiv.Perm (Fin 45)) = ((1 : A45) : Equiv.Perm (Fin 45)) :=
       congrArg Subtype.val h1
-    exact t_ne_one h1'
+    exact CertificateChecks.Parrott946.Alg.t_ne_one h1'
   have huv1 : uA * vA ≠ 1 := by
     intro h1
     apply uvA_not_mem_QP45
@@ -766,7 +759,7 @@ theorem exists_conj_eq_one_or_eq_t_of_mem_QP45 {a : A45}
     exact Subgroup.one_mem _
   have hord_t : orderOf tA = 2 := orderOf_eq_prime (by rw [sq]; exact htt) ht1
   have hord_uv : orderOf (uA * vA) = 2 := orderOf_eq_prime (by rw [sq]; exact huvsq) huv1
-  obtain ⟨m, k, hmk⟩ := (CFSG.GroupTheory.mem_closure_pair_iff_of_commute htuv).mp hconj
+  obtain ⟨m, k, hmk⟩ := (OddStandard.AltStdSec.SwapPartner.mem_closure_pair_of_commute htuv).mp hconj
   rw [← hmk] at hmQ ⊢
   rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hord_t).mp (Subgroup.zpow_mem_zpowers tA m)
     with h1 | h1 <;>
@@ -832,7 +825,7 @@ theorem conj_mul_inv_mem_centerIn_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z)
       _ = σ * g' := by rw [hdtσ', hg'def]; group
   have hg'σ : (g' : G) ∈ Subgroup.centralizer ({(σ : G)} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hg'σ')
-  have htt : (⟨t, t_mem_A⟩ : QA45.originalSubgroup) * ⟨t, t_mem_A⟩ = 1 := Subtype.ext t_sq
+  have htt : (⟨t, t_mem_A⟩ : QA45.originalSubgroup) * ⟨t, t_mem_A⟩ = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
   have hg'QP : qH D g' ∈ QP45.originalSubgroup.subgroupOf QA45.originalSubgroup := by
     rcases hg'q with h1 | h1 <;> rw [h1]
     · exact Subgroup.one_mem _
@@ -853,9 +846,9 @@ theorem conj_mul_inv_mem_centerIn_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z)
       rcases hg'q with h1 | h1 <;> rw [h1]
       · group
       · have ht1 : Commute (⟨t, t_mem_A⟩ : QA45.originalSubgroup) ⟨sigma1, sigma1_mem_A⟩ :=
-          Subtype.ext t_commute_sigma1
+          Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
         have ht2 : Commute (⟨t, t_mem_A⟩ : QA45.originalSubgroup) ⟨sigma2, sigma2_mem_A⟩ :=
-          Subtype.ext t_commute_sigma2
+          Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2
         rw [(ht1.mul_right ht2).eq]; group
     simpa using Subgroup.mem_subgroupOf.mp this
   have hg'Qn := fun q (hq : q ∈ CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) ⊓
@@ -1007,7 +1000,7 @@ theorem exists_fusion_subgroup_CJ_of_qH_eq_uvt (h : Tim79a.ParrottHyp z)
     mul_self_eq_of_mem_CJ_mul_inv_inf_commutator (z := z) D h hσ₂ hq₂ hcomm hEq hjUQ hjUz
   have hxjU : x * jU * x⁻¹ = jU * z := by
     have h1 : x * jU * x⁻¹ = jU⁻¹ := by
-      rw [← hjU_eq]; exact conj_commutator_eq_inv_of_mul_self_eq_one hxx
+      rw [← hjU_eq]; exact conj_comm_eq_inv hxx
     rw [h1]
     calc jU⁻¹ = jU⁻¹ * (z * z) := by rw [hzz, mul_one]
       _ = jU⁻¹ * (jU * jU) * z := by rw [hjUsq]; group
@@ -1233,7 +1226,7 @@ theorem exists_fusion_subgroup_CJ_of_qH_eq_uvt (h : Tim79a.ParrottHyp z)
       exact this
     have hxjF : x * jF * x⁻¹ = jF * z := by
       have h1 : x * jF * x⁻¹ = jF⁻¹ := by
-        rw [← hjF_eq]; exact conj_commutator_eq_inv_of_mul_self_eq_one hxx
+        rw [← hjF_eq]; exact conj_comm_eq_inv hxx
       rw [h1]
       calc jF⁻¹ = jF⁻¹ * (z * z) := by rw [hzz, mul_one]
         _ = jF⁻¹ * (jF * jF) * z := by rw [hjFsq]; group

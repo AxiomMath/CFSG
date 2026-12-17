@@ -131,8 +131,8 @@ theorem conj_mem_of_ppd {G : Type*} [Group G] [Finite G] {A B : Subgroup G} {y :
     ∀ a ∈ A, y * a * y⁻¹ * a⁻¹ ∈ B := by
   classical
   have : Fact r.Prime := ⟨hr⟩
-  have hyAn : y ∈ Subgroup.normalizer (A : Set G) := conjSubgroup_eq_self_iff.mp hyA
-  have hyBn : y ∈ Subgroup.normalizer (B : Set G) := conjSubgroup_eq_self_iff.mp hyB
+  have hyAn : y ∈ Subgroup.normalizer (A : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyA
+  have hyBn : y ∈ Subgroup.normalizer (B : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyB
   have hBnorm : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
   let data := quotientConjActionWithFixedIff hAB hyAn hyBn
   let : MulDistribMulAction (Subgroup.zpowers y) (↥A ⧸ B.subgroupOf A) := data.1
@@ -199,8 +199,8 @@ theorem commFixingSubgroup_ne_bot {G : Type*} [Group G] [Finite G] {A B : Subgro
   intro heq
   classical
   have : Fact r.Prime := ⟨hr⟩
-  have hyAn : y ∈ Subgroup.normalizer (A : Set G) := conjSubgroup_eq_self_iff.mp hyA
-  have hyBn : y ∈ Subgroup.normalizer (B : Set G) := conjSubgroup_eq_self_iff.mp hyB
+  have hyAn : y ∈ Subgroup.normalizer (A : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyA
+  have hyBn : y ∈ Subgroup.normalizer (B : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyB
   have hBnorm : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
   let data := quotientConjActionWithFixedIff hAB hyAn hyBn
   let : MulDistribMulAction (Subgroup.zpowers y) (↥A ⧸ B.subgroupOf A) := data.1
@@ -297,8 +297,8 @@ theorem commFixingSubgroup_conj (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
     have hrM : r ∈ M := hc.Rt_le_M t hr
     have hdN : r * x * r⁻¹ ∈ hc.CN t :=
       mem_CN_conj_of_normalizes hc hrM
-        (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr))
-        (conjSubgroup_eq_self_iff.mpr (hVnormR hr)) hxN
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr))
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hVnormR hr)) hxN
     refine ⟨hdN, ?_⟩
     have hc0N : y * r * y⁻¹ * r⁻¹ ∈ hc.CN t := hycommR r hr
     have hbZ0 : r * (y * x * y⁻¹ * x⁻¹) * r⁻¹ ∈ Z0 :=
@@ -317,7 +317,7 @@ theorem commFixingSubgroup_conj (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
           (r * x * r⁻¹)⁻¹) := by group
     rw [e]
     exact Z0.mul_mem hc0bZ0 hcommZ0
-  exact conjSubgroup_eq_self_iff.mpr hCnorm
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hCnorm
 
 omit [Finite G] in
 theorem pow_commutator_mem_Q [(Q.subgroupOf M).Normal] (_hc : Ctx M Q Z B) {Z0 : Subgroup G}
@@ -406,7 +406,7 @@ theorem mem_CN_of_comm_mem_Q [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : G
   have hF' : generalizedFitting ↥Kbar = Nbar.subgroupOf Kbar := by
     simpa [hKbar, hNbar] using hF
   have hyKbar : (QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩ : Mbar M Q) ∈ Kbar :=
-    (mk_mem_bar_iff_sec4 hQK ⟨y, hyM⟩).mpr hyK
+    (mk_mem_bar_iff hQK ⟨y, hyM⟩).mpr hyK
   have hyCentral : (⟨QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩, hyKbar⟩ : Kbar) ∈
       Subgroup.centralizer ((generalizedFitting ↥Kbar : Subgroup Kbar) : Set Kbar) := by
     rw [hF', Subgroup.mem_centralizer_iff]
@@ -430,7 +430,7 @@ theorem mem_CN_of_comm_mem_Q [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : G
   rw [hF'] at hyF
   have hyNbar : (QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩ : Mbar M Q) ∈ Nbar :=
     Subgroup.mem_subgroupOf.mp hyF
-  exact (mk_mem_bar_iff_sec4 hQN ⟨y, hyM⟩).mp hyNbar
+  exact (mk_mem_bar_iff hQN ⟨y, hyM⟩).mp hyNbar
 
 theorem commFixingSubgroup_eq_CN [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : G}
     (ht : t ∈ LB M Q B) {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q)
@@ -449,7 +449,7 @@ theorem commFixingSubgroup_eq_CN [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t
   have hZC : Z0 ≤ C := fun z hz => (mem_commFixingSubgroup).mpr ⟨hZ0N hz, hQZ0 (hyZ0 z hz)⟩
   have hCN : C ≤ hc.CN t := fun x hx => (mem_commFixingSubgroup.mp hx).1
   have hCne : C ≠ Z0 := commFixingSubgroup_ne_bot hZ0N hZ0normN hyNnorm
-    (conjSubgroup_eq_self_iff.mpr hyZ0norm) hAb hr hr2 hy hNZ hre
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyZ0norm) hAb hr hr2 hy hNZ hre
   have hCinv : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r C = C :=
     fun r hrR => commFixingSubgroup_conj hc ht hZ0 hZ0N hycommR hAb hrR
   rcases hirr.2.2.2 C hZC hCN hCinv with hCZ0 | hCNeq
@@ -515,7 +515,7 @@ theorem false_of_ppd_centralizing_Z0 [(Q.subgroupOf M).Normal]
   have hyNnorm : conjSubgroup y (hc.CN t) = hc.CN t := conjSubgroup_CN_eq hc hyM hyR hyV
   have hyVanish : ∀ v ∈ Vt M (LB M Q B) B Z t, ⁅y, v⁆ ∈ Z := by
     intro v hv
-    have h := conj_mem_of_ppd (A := Vt M (LB M Q B) B Z t) (B := Z) sec39_Z_le_Vt
+    have h := conj_mem_of_ppd (A := Vt M (LB M Q B) B Z t) (B := Z) aux_Z_le_Vt
       (fun u hu => hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hc.Vt_le_Q t hu)))
       hyV (hc.conj_Z_eq hyM) hr hr2 hy hV hrj v hv
     simpa [commutatorElement_def] using h

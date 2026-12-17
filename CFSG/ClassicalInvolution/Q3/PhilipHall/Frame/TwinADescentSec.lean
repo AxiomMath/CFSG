@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescentCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecFam
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,11 +28,11 @@ theorem clauses_of_cores {Y : Type} [Group Y] [Finite Y] {Ω : Set (Subgroup Y)}
     intro M hM
     obtain ⟨J, hJ, ⟨P, hP, hPC⟩, rfl⟩ := hmem M hM
     obtain ⟨z, hz, hzm, hS, hnc⟩ := member_data hΩ hJ hP hPC
-    exact ⟨⟨z, isUniqueInvolution_mono hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hS, hnc⟩
+    exact ⟨⟨z, AscL62.isUniqueInvolution_of_le hz ((tightCore_le _).trans inf_le_left) hzm⟩, P, hS, hnc⟩
   omega2 := by
     intro M hM
     obtain ⟨J, hJ, -, rfl⟩ := hmem M hM
-    exact Or.inl (tightCore_tightCore _)
+    exact Or.inl (TwinEdge.tightCore_idem _)
   omega3 := by
     intro M₁ hM₁ M₂ hM₂ Q Q' hQ hQ'
     obtain ⟨J₁, hJ₁, ⟨P₁, hP₁, hP₁C⟩, rfl⟩ := hmem M₁ hM₁
@@ -103,7 +104,7 @@ theorem clauses_of_cores {Y : Type} [Group Y] [Finite Y] {Ω : Set (Subgroup Y)}
     have hJJ : J₁ ≠ J₂ := fun h => hne (by rw [h])
     obtain ⟨z₀, hz₀, hz₀m, -, -⟩ := member_data hΩ hJ₁ hP₁ hP₁C
     have hle₁ : tightCore (J₁ ⊓ C) ≤ J₁ := (tightCore_le _).trans inf_le_left
-    have hzz : z = z₀ := hz.eq (isUniqueInvolution_mono hz₀ hle₁ hz₀m)
+    have hzz : z = z₀ := hz.eq (AscL62.isUniqueInvolution_of_le hz₀ hle₁ hz₀m)
     subst hzz
     have hvJ₂C : v ∈ J₂ ⊓ C := tightCore_le _ hv
     have hnc' : ¬ ∀ w ∈ J₂, v * w = w * v := fun h =>
@@ -111,7 +112,7 @@ theorem clauses_of_cores {Y : Type} [Group Y] [Finite Y] {Ω : Set (Subgroup Y)}
     have hn := hΩ.omega5 J₁ hJ₁ J₂ hJ₂ hJJ z hz₀ v hvJ₂C.1 hnc' hv2 hvz
     have hvC : v ∈ C := hvJ₂C.2
     have hconj : conjSub v (J₁ ⊓ C) = J₁ ⊓ C := by
-      rw [conjSub_inf, tl3_conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
+      rw [conjSub_inf, RouteD.conjSub_eq_of_mem_normalizer hn, conjSub_eq_self_of_mem hvC]
     exact mem_normalizer_of_conjSub_eq
       (conjSub_tightCore_of_mem_normalizer (mem_normalizer_of_conjSub_eq hconj))
 
@@ -128,7 +129,7 @@ theorem exists_sylow_centralizer_of_tq (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {
     Subgroup.commutator_le.mpr fun a ha x hx =>
       (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr hcJ ha)).2 x hx
   obtain ⟨P, hP, hPc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
-  exact ⟨P, hP, by rwa [centralizer_zpowers_eq_singleton'] at hPc⟩
+  exact ⟨P, hP, by rwa [centralizer_zpowers'] at hPc⟩
 
 theorem conjSub_coreAt {n : G} (hn : n ∈ Subgroup.centralizer ({c} : Set G)) (J : Subgroup G) :
     conjSub n (coreAt c J) = coreAt c (conjSub n J) := by

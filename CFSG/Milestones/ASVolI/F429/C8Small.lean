@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F429.One
 public import CFSG.Milestones.ASVolI.F429.Base
 public import CFSG.Milestones.ASVolI.F429.C8
 public import CFSG.Milestones.ASVolI.F429.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,10 +23,6 @@ theorem burnsideF429_oTwoRes_map_le (φ : G →* H) (P : Subgroup G) :
   refine Subgroup.closure_mono ?_
   rintro _ ⟨x, ⟨hxP, m, hm, hxm⟩, rfl⟩
   exact ⟨⟨x, hxP, rfl⟩, m, hm, by rw [← map_pow, hxm, map_one]⟩
-
-theorem burnsideF429_mem_oTwoRes {P : Subgroup G} {x : G} (hx : x ∈ P) {m : ℕ} (hm : Odd m)
-    (hxm : x ^ m = 1) : x ∈ oTwoRes P :=
-  Subgroup.subset_closure ⟨hx, m, hm, hxm⟩
 
 end Generic
 
@@ -78,18 +75,18 @@ theorem burnsideF429_L3two_model :
   have e01 : burnsideF429_l3_e01 ∈ burnsideF4c_P ⊓ burnsideF4c_L ⊓ oTwoRes burnsideF4c_P := by
     refine ⟨hm01, ?_⟩
     rw [h01]
-    exact Subgroup.mul_mem _ (burnsideF429_mem_oTwoRes hy1 hodd hy1o)
-      (burnsideF429_mem_oTwoRes hy2 hodd hy2o)
+    exact Subgroup.mul_mem _ (H13.A6.mem_oTwoRes_of_odd hy1 hodd hy1o)
+      (H13.A6.mem_oTwoRes_of_odd hy2 hodd hy2o)
   have e02 : burnsideF429_l3_e02 ∈ burnsideF4c_P ⊓ burnsideF4c_L ⊓ oTwoRes burnsideF4c_P := by
     refine ⟨hm02, ?_⟩
     rw [h02]
-    exact Subgroup.mul_mem _ (burnsideF429_mem_oTwoRes hy1 hodd hy1o)
-      (burnsideF429_mem_oTwoRes hy3 hodd hy3o)
+    exact Subgroup.mul_mem _ (H13.A6.mem_oTwoRes_of_odd hy1 hodd hy1o)
+      (H13.A6.mem_oTwoRes_of_odd hy3 hodd hy3o)
   have e12 : burnsideF429_l3_e12 ∈ burnsideF4c_P ⊓ burnsideF4c_L ⊓ oTwoRes burnsideF4c_L := by
     refine ⟨hm12, ?_⟩
     rw [h12]
-    exact Subgroup.mul_mem _ (burnsideF429_mem_oTwoRes hw1 hodd hw1o)
-      (burnsideF429_mem_oTwoRes hw2 hodd hw2o)
+    exact Subgroup.mul_mem _ (H13.A6.mem_oTwoRes_of_odd hw1 hodd hw1o)
+      (H13.A6.mem_oTwoRes_of_odd hw2 hodd hw2o)
   intro x hx
   obtain ⟨i, j, k, rfl⟩ := burnsideF429_l3_borel_elements x hx
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _
@@ -105,8 +102,8 @@ theorem burnsideF429_L3two_sbar (hyp : HypF_4_4 .L3 2 1 Gp M₁ M₂) :
   obtain ⟨θ, h1, h2⟩ := burnsideF429_L3_marking hyp.toHypF_4_4g
   set φ : burnsideF4c_SL →* E := Gp.subtype.comp θ.toMonoidHom with hφ
   have hφinj : Function.Injective φ := Gp.subtype_injective.comp θ.injective
-  have hP : Gp ⊓ M₁ = burnsideF4c_P.map φ := burnsideF429_inf_eq_map θ h1.symm
-  have hL : Gp ⊓ M₂ = burnsideF4c_L.map φ := burnsideF429_inf_eq_map θ h2.symm
+  have hP : Gp ⊓ M₁ = burnsideF4c_P.map φ := burnsideF4m_inf_eq_map θ h1.symm
+  have hL : Gp ⊓ M₂ = burnsideF4c_L.map φ := burnsideF4m_inf_eq_map θ h2.symm
   have hB : Gp ⊓ (M₁ ⊓ M₂) = (burnsideF4c_P ⊓ burnsideF4c_L).map φ := by
     have e : Gp ⊓ (M₁ ⊓ M₂) = (Gp ⊓ M₁) ⊓ (Gp ⊓ M₂) := by
       ext y

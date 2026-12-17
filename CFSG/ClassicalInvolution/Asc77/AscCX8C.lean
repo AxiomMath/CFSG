@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscCX8A
 public import CFSG.ClassicalInvolution.Asc77.AscCX8B
 public import CFSG.ClassicalInvolution.Asc77.AscCX5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -156,7 +157,7 @@ theorem goodFusion_of_placed (h6 : Layer6Twin p f) (hM6 : C25Y.Layer6Cen4 p f)
     obtain ⟨⟨hyV, -⟩, hyw⟩ := (Subgroup.mem_inf.mp hy) |>.imp Subgroup.mem_inf.mp id
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyw' : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyw
-    rcases C25Y.mem_closure_pair hd2 hz2 hdzc hw with h1 | h1 | h1 | h1
+    rcases mem_closure_pair_of_comm hd2 hz2 hdzc hw with h1 | h1 | h1 | h1
     · exact absurd h1 hw1
     · rw [h1] at hyw'
       exact hyw'

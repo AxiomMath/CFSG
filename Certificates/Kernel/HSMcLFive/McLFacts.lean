@@ -118,7 +118,7 @@ theorem mcaseChain_of {kS nb BP NS CH : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {S
   simp only [Bool.and_eq_true] at h
   unfold caseChainOK
   rw [hc, hb.2.2.2.2.1 0 (by omega), hb.2.2.2.2.1 1 (by omega), hb.2.2.2.2.1 2 (by omega),
-    McLK.mclStrongArrs_get 0 (by norm_num), McLK.mclStrongArrs_get 1 (by norm_num),
+    KernelThFamC.K19766.strong_eq 0 (by norm_num), KernelThFamC.K19766.strong_eq 1 (by norm_num),
     KernelMisc.HSMcL.mclOuter_eq, ← Nat.eq_of_beq_eq_true h.1.1, ← Nat.eq_of_beq_eq_true h.1.2,
     ← Nat.eq_of_beq_eq_true h.2, eqA_unpack' msz (hP 0 (by omega)) (hP 0 (by omega)),
     eqA_unpack' msz (hP 1 (by omega)) (hP 1 (by omega)),

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.NQS134108E
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -135,7 +138,7 @@ theorem conj_mem_W (hV1 : Nat.card ↥(fsuV1 T V) = 4) (hZVW : V ⊓ centralizer
     congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥W) ⟨b, hb⟩)
   set C := W ⊓ centralizer (K : Set G) with hC
   have hCK : K ≤ normalizer (C : Set G) := fun g hg =>
-    inf_normalizer_le_normalizer_inf ⟨hKW hg, le_normalizer_centralizer_of le_normalizer hg⟩
+    inf_normalizer_le_normalizer_inf ⟨hKW hg, CFSG.le_normalizer_centralizer_of_le le_normalizer hg⟩
   have hJK : K ≤ normalizer ((W₁ ⊔ C : Subgroup G) : Set G) := by
     rw [← closure_eq W₁, ← closure_eq C, ← Subgroup.closure_union, le_normalizer_closure_iff]
     rintro k hk x (hx | hx)
@@ -226,7 +229,7 @@ theorem conj_mem_W (hV1 : Nat.card ↥(fsuV1 T V) = 4) (hZVW : V ⊓ centralizer
           rw [e]
           exact hx
       have hw' : w ∈ W₁ ⊔ C := hJ ▸ hw
-      obtain ⟨w₁, hw₁, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hCW₁ hw'
+      obtain ⟨w₁, hw₁, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hCW₁ hw'
       have hck : c * k = k * c := (mem_centralizer_iff.1 (mem_inf.1 hc).2 k hk).symm
       have e : ⁅w₁ * c, k⁆ = w₁ * (k * w₁⁻¹ * k⁻¹) := by
         rw [commutatorElement_def]

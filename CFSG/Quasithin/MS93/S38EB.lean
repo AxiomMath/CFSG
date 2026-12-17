@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S38EBNat
 public import CFSG.Quasithin.MS93.S38EStmt
 public import CFSG.Quasithin.MS93.S38OffDbl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -35,13 +38,13 @@ theorem map_le_imL (h : PUHyp M T L) (hX : IsDoubleSL3U M T L) {F : Subgroup G}
   have : CharP K 2 := charP_of_card_eq_prime_pow hK
   obtain ⟨β, hβ⟩ := exists_isDblCoord hnat
   obtain ⟨-, -, hd, h2, -, -⟩ := offImg_of_isXOff h hβ hα hF
-  have hTN := T_le_normalizer_Uq h
+  have hTN := S36.T_le_normalizer_Uq h
   have hFN := hF.1.trans hTN
   have hLN := L_le_normalizer_Uq h
   set N := M ⊓ Subgroup.centralizer (Uq M T L : Set G)
   have hNn : M ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
   have hLN' : ¬ L ≤ N := fun hle =>
     h.not_le_centralizer_of_Uq_le le_rfl (hle.trans inf_le_right)
   have hcomm := h.commutator_le_pCoreOf_M inf_le_left hNn hLN'
@@ -117,7 +120,7 @@ theorem pCore_le_ker {K : Type} [Field K] {α : ↥L →* ↥(StatedSL 3 K)}
     (hβ : IsDblCoord L (Uq M T L) α β) : CFSG.pCore 2 ↥L ≤ α.ker := by
   intro o ho
   have hoM : (o : G) ∈ pCoreOf 2 M :=
-    pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (mem_pCoreOf_of_mem_pCore_two ho)
+    pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho)
   have h1 := (cG_eq_one_iff_mem_pCoreOf h β (h.pCore_le hoM)).mpr hoM
   rw [cG_of_mem_L hβ (L_le_normalizer_Uq h) o.2, ← map_one dHom] at h1
   have h2 : toSL3 α o = 1 := dHom_injective h1
@@ -155,9 +158,9 @@ theorem card_field_eq (h : PUHyp M T L) (hρ : IsIrrRep L ρ) {K₀ : Type} [Fie
   have heq : CFSG.Open.ordA 2 (2 ^ n) = CFSG.Open.ordA 2 (2 ^ (n' : ℕ)) := by
     rw [← hc₀, ← hcq]
     exact Nat.card_congr (e₁.symm.trans e₂).toEquiv
-  obtain ⟨r, hr, hr'⟩ := CFSG.Quasithin.H13.VolI.two_part_ordA_two hn1
-  obtain ⟨s, hs, hs'⟩ := CFSG.Quasithin.H13.VolI.two_part_ordA_two hn1'
-  have h3 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs (hr'.symm.trans (heq.trans hs'))
+  obtain ⟨r, hr, hr'⟩ := H13.L1295B.two_part_ordA_two hn1
+  obtain ⟨s, hs, hs'⟩ := H13.L1295B.two_part_ordA_two hn1'
+  have h3 := eq_of_pow_mul_odd hr hs (hr'.symm.trans (heq.trans hs'))
   rw [hFq, hK₀']
   congr 1
   omega
@@ -180,7 +183,7 @@ theorem sl3SecBound_holds : SL3SecBound := by
     · exact ⟨I 0, π, hI 0⟩
   have : CharP Fq 2 := charP_two_of_realizesVia hρ.sq hπ
   have hπb : Function.Bijective π :=
-    ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
   obtain ⟨-, -, n, K₀, _, _, α, hK₀, hα, hnat⟩ := id hX
   have hq : Nat.card Fq = Nat.card K₀ :=
     card_field_eq h hρ hK₀ hα hnat (MulEquiv.ofBijective π hπb)

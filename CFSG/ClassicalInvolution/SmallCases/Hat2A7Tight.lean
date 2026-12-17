@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Witness
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,7 +18,7 @@ theorem A7Witness.of_quotientEquiv {A B : Type*} [Group A] [Group B] {JA : Subgr
   have hZ : (Subgroup.center (JA ⧸ classicalInvolutionOddCore JA)).map q.toMonoidHom =
       Subgroup.center (JB ⧸ classicalInvolutionOddCore JB) := Subgroup.map_center_eq q
   obtain ⟨hqs, hcard, ⟨ψ⟩⟩ := h
-  refine ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv q.symm hqs, ?_,
+  refine ⟨Open.IsQuasisimple.of_mulEquiv q.symm hqs, ?_,
     ⟨(QuotientGroup.congr _ _ q hZ).symm.trans ψ⟩⟩
   rw [← hcard, ← hZ]
   exact Subgroup.card_map_of_injective q.injective
@@ -47,10 +50,10 @@ namespace IsClassical2A7
 variable {Y L : Subgroup F} {u : F}
 
 theorem le_centralizer (h : IsClassical2A7 Y L u) : L ≤ Subgroup.centralizer ({u} : Set F) :=
-  (isSubnormal_le h.subnormal).trans inf_le_right
+  (IsSubnormal.le h.subnormal).trans inf_le_right
 
 theorem le (h : IsClassical2A7 Y L u) : L ≤ Y :=
-  (isSubnormal_le h.subnormal).trans inf_le_left
+  (IsSubnormal.le h.subnormal).trans inf_le_left
 
 theorem mul_comm_of_mem (h : IsClassical2A7 Y L u) {k : F} (hk : k ∈ L) : k * u = u * k :=
   (Subgroup.mem_centralizer_iff.mp (h.le_centralizer hk) u rfl).symm
@@ -67,7 +70,7 @@ theorem eq_of_orderOf_eq_two [Finite F] (h : IsClassical2A7 Y L u) {w : F} (hw :
 theorem mono (h : IsClassical2A7 Y L u) {Y' : Subgroup F} (hLY' : L ≤ Y') (hY' : Y' ≤ Y) :
     IsClassical2A7 Y' L u := by
   refine ⟨h.orderOf_eq_two, h.mem, h.perfect, ?_, h.witness⟩
-  have h1 := isSubnormal_inf h.subnormal Y'
+  have h1 := IsSubnormal.inf h.subnormal Y'
   have e1 : L ⊓ Y' = L := inf_eq_left.mpr hLY'
   have e2 : (Y ⊓ Subgroup.centralizer ({u} : Set F)) ⊓ Y' = Y' ⊓ Subgroup.centralizer ({u} : Set F) := by
     ext x
@@ -84,12 +87,12 @@ theorem conj (h : IsClassical2A7 Y L u) (g : F) :
       (g * u * g⁻¹) := by
   have hperf := h.perfect
   refine ⟨?_, ⟨u, h.mem, rfl⟩, ?_, ?_, ?_⟩
-  · rw [orderOf_conj_eq, h.orderOf_eq_two]
+  · rw [Monster.GMS.orderOf_conj_aux, h.orderOf_eq_two]
   · exact Group.IsPerfect.map (MulAut.conj g).toMonoidHom
   · have h1 := isSubnormal_map_conj h.subnormal g
     have e : (Y ⊓ Subgroup.centralizer ({u} : Set F)).map (MulAut.conj g).toMonoidHom =
         Y.map (MulAut.conj g).toMonoidHom ⊓ Subgroup.centralizer ({g * u * g⁻¹} : Set F) := by
-      rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_centralizer_singleton]
+      rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_cen]
     rwa [e] at h1
   · exact A7Witness.of_mulEquiv (Subgroup.equivMapOfInjective L (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective) h.witness
@@ -111,14 +114,6 @@ section Tight
 
 variable {F : Type*} [Group F] {K : Subgroup F} {z : F}
 
-theorem map_map_conj (J : Subgroup F) (a b : F) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 structure IsTight (K : Subgroup F) (z : F) : Prop where
   classical : IsClassical2A7 ⊤ K z
   tight : Subgroup.centralizer ({z} : Set F) ≤ Subgroup.normalizer (K : Set F)
@@ -129,7 +124,7 @@ theorem IsTight.conj (h : IsTight K z) (g : F) :
   · have h1 := h.classical.conj g
     rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h1
   · intro c hc
-    rw [← map_conj_eq_iff_mem_normalizer, map_map_conj, map_conj_eq_map_conj_iff]
+    rw [← map_conj_eq_iff_mem_normalizer, Subgroup.map_conj_map_conj, map_conj_eq_map_conj_iff]
     apply h.tight
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     simp only [Set.mem_singleton_iff, forall_eq] at hc ⊢
@@ -169,7 +164,7 @@ theorem memb_self (h : IsTight K z) : memb K z z = K := by
 theorem memb_conj (h : IsTight K z) {u : F} (hu : u ∈ classOf z) (g : F) :
     memb K z (g * u * g⁻¹) = (memb K z u).map (MulAut.conj g).toMonoidHom := by
   obtain ⟨h₀, rfl⟩ := hu
-  rw [memb_eq h (g := h₀) rfl, memb_eq h (g := g * h₀) (by group), map_map_conj]
+  rw [memb_eq h (g := h₀) rfl, memb_eq h (g := g * h₀) (by group), Subgroup.map_conj_map_conj]
 
 theorem mem_classOf_conj {u : F} (hu : u ∈ classOf z) (g : F) : g * u * g⁻¹ ∈ classOf z := by
   obtain ⟨h₀, rfl⟩ := hu
@@ -213,7 +208,7 @@ omit [Finite F] in
 theorem orderOf_eq_two_of_mem_classOf (h : IsTight K z) {u : F} (hu : u ∈ classOf z) :
     orderOf u = 2 := by
   obtain ⟨g, rfl⟩ := hu
-  rw [orderOf_conj_eq]
+  rw [Monster.GMS.orderOf_conj_aux]
   exact h.classical.orderOf_eq_two
 
 omit [Finite F] in
@@ -335,29 +330,19 @@ theorem TightSetting.E_sq (S : TightSetting F K z) {x : F}
       _ = 1 := by rw [ih]; simp
 
 omit [Finite F] in
-theorem le_centralizer_singleton_of_mem_centralizer {H : Subgroup F} {e : F}
-    (he : e ∈ Subgroup.centralizer (H : Set F)) : H ≤ Subgroup.centralizer ({e} : Set F) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_iff] at he ⊢
-  intro x hx
-  rw [Set.mem_singleton_iff] at hx
-  rw [hx]
-  exact (he k hk).symm
-
-omit [Finite F] in
 theorem TightSetting.memb_le_centralizer_iff (S : TightSetting F K z) {e : F}
     (he : e ∈ Subgroup.closure (Zset K z)) (he1 : e ≠ 1) {w : F} (hw : w ∈ classOf z) :
     memb K z w ≤ Subgroup.centralizer ({e} : Set F) ↔ w ∈ Zset K z := by
   constructor
   · intro h
     have hK : memb K z z ≤ Subgroup.centralizer ({e} : Set F) :=
-      le_centralizer_singleton_of_mem_centralizer (S.closure_Zset_le_centralizer S.self_mem_Zset he)
+      le_centralizer_singleton_of_mem (S.closure_Zset_le_centralizer S.self_mem_Zset he)
     have := S.commOrEq_of_le_centralizer (orderOf_eq_prime (by rw [pow_two]; exact S.E_sq he) he1)
       (mem_classOf_self z) hw hK h
     rw [memb_self S.tight] at this
     exact ⟨hw, this⟩
   · intro hwZ
-    exact le_centralizer_singleton_of_mem_centralizer (S.closure_Zset_le_centralizer hwZ he)
+    exact le_centralizer_singleton_of_mem (S.closure_Zset_le_centralizer hwZ he)
 
 omit [Finite F] in
 theorem TightSetting.conj_mem_Zset (S : TightSetting F K z) {e : F}
@@ -473,7 +458,7 @@ theorem memb_memb (h : IsTight K z) {x u : F} (hx : x ∈ classOf z) (hu : u ∈
   have hT : IsTight (memb K z x) x := h.memb ⟨h₀, hh₀⟩
   have e1 : (g * h₀⁻¹) * x * (g * h₀⁻¹)⁻¹ = u := by rw [← hh₀, ← hg]; group
   have e2 : g * h₀⁻¹ * h₀ = g := by group
-  rw [memb_eq hT e1, memb_eq h hh₀, memb_eq h hg, map_map_conj, e2]
+  rw [memb_eq hT e1, memb_eq h hh₀, memb_eq h hg, Subgroup.map_conj_map_conj, e2]
 
 omit [Finite F] in
 theorem TightSetting.rebase (S : TightSetting F K z) {x : F} (hx : x ∈ classOf z) :
@@ -707,7 +692,7 @@ theorem TightSetting.swap_lemma (S : TightSetting F K z) {u : F} (hu2 : u * u = 
       _ = g * m * g⁻¹ * u := by group
   have hsubn : IsSubnormal Δ (Subgroup.centralizer ({u} : Set F) ⊓
       Subgroup.centralizer ({z * b} : Set F)) :=
-    IsSubnormal.step hΔM₁ hΔnormal (isSubnormal_of_normal_subgroupOf hM₁le hM₁normal)
+    IsSubnormal.step hΔM₁ hΔnormal (Quasithin.A3.subnormal_of_normal hM₁le hM₁normal)
   have hΔcl : IsClassical2A7 (Subgroup.centralizer ({u} : Set F)) Δ (z * b) := by
     have := hKz.perfect
     refine ⟨heord, hΔmem, Group.IsPerfect.range φ, hsubn, ?_⟩

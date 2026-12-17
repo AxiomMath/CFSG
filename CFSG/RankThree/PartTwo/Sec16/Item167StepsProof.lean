@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.RankThree.PGroups.SolvableTrivialComplementCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -47,13 +49,6 @@ variable (A : Subgroup G) (LB : Subgroup G → Subgroup G) (c : G) (L : Subgroup
 end Steps
 
 section Tools
-
-omit [Finite G] in
-theorem le_normalizer_centralizer_of_le_normalizer {A P : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (P : Set G)) :
-    A ≤ Subgroup.normalizer (Subgroup.centralizer (P : Set G) : Set G) := fun a ha =>
-  mem_normalizer_of_map_conj_eq (by
-    rw [map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer (h ha)])
 
 theorem facts1673 {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     (h149 : Item149 A (lB A)) (h146 : Item146 A (lB A)) {Y : Subgroup G}
@@ -134,7 +129,7 @@ theorem false_of_le_normalizer {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
     · exact hY₀Y.1 h1
   have hmem3 : Y ⊔ Y₀ ∈ scriptY3 A (lB A) := by
     refine ⟨⟨⟨fun htop => hMtop (top_le_iff.mp (htop ▸ sup_le hYM Subgroup.le_normalizer)),
-      le_normalizer_sup hAY hY₀Y.2⟩, fun h0 => hY₀2.2 ?_⟩, ?_⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAY hY₀Y.2⟩, fun h0 => hY₀2.2 ?_⟩, ?_⟩
     · have hle : Q ≤ CFSG.Open.pCoreOf 2 (Y ⊔ Y₀) :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
           ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀).trans le_sup_right)
@@ -149,7 +144,7 @@ theorem false_of_le_normalizer {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
   apply hY3'
   have hY₀3 : 3 ∣ Nat.card Y₀ := by
     by_contra h3
-    exact hY₀1 (hY₀o.trans (oPrimeResidualOf_three_eq_bot_of_not_dvd h3))
+    exact hY₀1 (hY₀o.trans (Proof176Steps.oPrimeResidualOf_eq_bot h3))
   exact hY₀3.trans (Subgroup.card_dvd_of_le hY₀le)
 
 end Tools
@@ -184,7 +179,7 @@ theorem step167V_of (h : Sec15R G A c L) (h142 : Concl142 A (lB A))
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
     hY2.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
-    Late.le_normalizer_inf hAQ₀ (le_normalizer_centralizer_of_le_normalizer hAP)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ₀ (le_normalizer_centralizer_of_le_normalizer hAP)
   have hVQ : V ∈ scriptQ A (lB A) := by
     refine mem_scriptQ_iff.mpr ⟨h3of2 hV2, hAV, fun B hB => ?_⟩
     by_cases hΩ : ∃ F ∈ omegaA A, F ≤ B
@@ -197,10 +192,10 @@ theorem step167V_of (h : Sec15R G A c L) (h142 : Concl142 A (lB A))
         Subgroup.mem_centralizer_iff.mpr fun x hx =>
           congrArg Subtype.val (hAab.is_comm.comm ⟨x, hB.1 hx⟩ ⟨a, ha⟩)
       have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
-        Late.le_normalizer_inf hAV (hAB.trans (Subgroup.le_normalizer))
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAB.trans (Subgroup.le_normalizer))
       have hRN : R ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
         inf_le_right.trans ((Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbB)).trans
-          (centralizer_singleton_le_normalizer_zpowers b))
+          (ggCentralizer_le_normalizer_zpowers b))
       have hRinv : R ∈ invariantPiSubgroups
           (Subgroup.normalizer (Subgroup.zpowers b : Set G)) A (piCompl 3) :=
         ⟨hRN, h3of2 (hV2.to_le inf_le_left), hAR⟩
@@ -261,7 +256,7 @@ theorem generalizedFitting_eq_pCore_sup_center {Y : Type*} [Group Y] [Finite Y]
     [Group.IsSolvable Y] (hZ : CFSG.pPrimeCore 2 Y ≤ Subgroup.center Y) :
     generalizedFitting Y = CFSG.pCore 2 Y ⊔ Subgroup.center Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.RankThree.PGroups.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
+  rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
   refine le_antisymm ?_ (sup_le (pCore_le_fitting Y 2) ?_)
   · rw [CFSG.LocalCores.fittingSubgroup_eq_iSup_pCore]
     refine iSup_le fun p => ?_

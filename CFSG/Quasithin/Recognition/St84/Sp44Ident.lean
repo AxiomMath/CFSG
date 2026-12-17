@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115EvenLie
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassical
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCat
 public import CFSG.LocalAnalysis.SteinbergCCSymplecticFourCenterFusion
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.EmptyFaithful.R3c11Core
 public import CFSG.Quasithin.EmptyFaithful.R3c12Cl
 public import CFSG.Quasithin.EmptyFaithful.R3c15Cl

@@ -34,7 +34,7 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaN2 (t2Bits aBits2 n0Bits2 n1Bits2 cMask2
 set_option maxHeartbeats 1000000 in
 theorem dFb2_eq (v : ℕ) : dFb2 v = dFb2K v := by
   rw [dFb2, packBlks_eq, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun k hk => ?_
   congr 1
   interval_cases k <;>
     simp only [dBlock2, CFSG.EvenSmallLie.UnitarySix.YamadaN2.lamMaskOf, unpackBlk_eq,
@@ -122,7 +122,7 @@ theorem s2Block_eq {z : ℕ} (hz : z < 4) (v : ℕ) {k : ℕ} (hk : k < 20) :
 
 theorem s2Fb_eq {z : ℕ} (hz : z < 4) (v : ℕ) : s2Fb z v = s2FbK z v := by
   rw [s2Fb, cat20_eq_proved, s2FbK]
-  exact orN_congr fun k hk => by rw [s2Block_eq hz v hk]
+  exact CFSG.KC.CTIBq.Aux.orN_congr fun k hk => by rw [s2Block_eq hz v hk]
 
 theorem s2Inj {z : ℕ} (hz : z < 2) (hp : (s2Qcols z).size = 640)
     (h : idRowsK 128 ((List.range 128).map fun l => s2FbK z (2 ^ l)) (List.replicate 128 0) []

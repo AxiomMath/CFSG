@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -124,10 +126,10 @@ theorem card_img_mul [Finite Q] {P : Subgroup Q} (hP : P ≤ Y₀) :
     ext x
     simp [K, Subgroup.mem_subgroupOf]
   have hcardker : Nat.card f.ker = Nat.card (P ⊓ N : Subgroup Q) := by
-    rw [MonoidHom.ker_domRestrict, hker, SectionSix.card_subgroupOf, hinf,
-      SectionSix.card_subgroupOf, inf_eq_left.mpr (inf_le_right.trans hP), inf_comm]
+    rw [MonoidHom.ker_domRestrict, hker, Monster.B.TwoA.Fischer.natCard_subgroupOf, hinf,
+      Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr (inf_le_right.trans hP), inf_comm]
   have hK : Nat.card K = Nat.card P := by
-    rw [SectionSix.card_subgroupOf, inf_eq_left.mpr hP]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hP]
   rw [← hK, ← h2, h1, hcardker, mul_comm]
   rfl
 

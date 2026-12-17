@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,31 +15,19 @@ section Equiv
 
 variable {X : Type} [Group X]
 
-private theorem map_map_symm_aux (φ : X ≃* X) (K : Subgroup X) :
-    (K.map φ.symm.toMonoidHom).map φ.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id X := by ext x; simp
-  rw [this, Subgroup.map_id]
-
-private theorem map_symm_map_aux (φ : X ≃* X) (K : Subgroup X) :
-    (K.map φ.toMonoidHom).map φ.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id X := by ext x; simp
-  rw [this, Subgroup.map_id]
-
 private theorem map_eq_of_forall_map_le {F : Subgroup X → Subgroup X}
     (hF : ∀ (φ : X ≃* X) (H : Subgroup X), (F H).map φ.toMonoidHom ≤ F (H.map φ.toMonoidHom))
     (φ : X ≃* X) (H : Subgroup X) : (F H).map φ.toMonoidHom = F (H.map φ.toMonoidHom) := by
   refine le_antisymm (hF φ H) ?_
   have h := Subgroup.map_mono (f := φ.toMonoidHom) (hF φ.symm (H.map φ.toMonoidHom))
-  rwa [map_map_symm_aux, map_symm_map_aux] at h
+  rwa [map_map_symm_self, map_symm_map_mulEquiv] at h
 
 private theorem map_eq_of_forall_map_le' {F : X → Subgroup X}
     (hF : ∀ (φ : X ≃* X) (t : X), (F t).map φ.toMonoidHom ≤ F (φ t))
     (φ : X ≃* X) (t : X) : (F t).map φ.toMonoidHom = F (φ t) := by
   refine le_antisymm (hF φ t) ?_
   have h := Subgroup.map_mono (f := φ.toMonoidHom) (hF φ.symm (φ t))
-  rwa [map_map_symm_aux, MulEquiv.symm_apply_apply] at h
+  rwa [map_map_symm_self, MulEquiv.symm_apply_apply] at h
 
 theorem cen_map (φ : X ≃* X) (t : X) : (cen t).map φ.toMonoidHom = cen (φ t) :=
   (centralizer_singleton_map_mulEquiv φ t).symm
@@ -49,46 +38,11 @@ private theorem conj_apply_of_mem_cen {c t : X} (hc : c ∈ cen t) : MulAut.conj
 private theorem cen_le_normalizer_of_map {F : X → Subgroup X}
     (hF : ∀ (φ : X ≃* X) (t : X), (F t).map φ.toMonoidHom = F (φ t)) (t : X) :
     cen t ≤ normalizer (F t : Set X) := fun c hc =>
-  mem_normalizer_of_map_conj_eq (by rw [hF, conj_apply_of_mem_cen hc])
+  Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (by rw [hF, conj_apply_of_mem_cen hc])
 
 theorem oddCoreOf_map_mulEquiv' (φ : X ≃* X) (H : Subgroup X) :
     (oddCoreOf H).map φ.toMonoidHom = oddCoreOf (H.map φ.toMonoidHom) :=
   (pPrimeCoreOf_map_mulEquiv φ H).symm
-
-private theorem mem_map_mulEquiv_iff_aux (φ : X ≃* X) (K : Subgroup X) (x : X) :
-    φ x ∈ K.map φ.toMonoidHom ↔ x ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-private theorem normalizer_map_aux (φ : X ≃* X) (H : Subgroup X) :
-    normalizer ((H.map φ.toMonoidHom : Subgroup X) : Set X) =
-      (normalizer (H : Set X)).map φ.toMonoidHom :=
-  (Subgroup.map_normalizer_eq_of_bijective H φ.bijective).symm
-
-private theorem mem_normalizer_map_iff_aux (φ : X ≃* X) (K : Subgroup X) (x : X) :
-    φ x ∈ normalizer ((K.map φ.toMonoidHom : Subgroup X) : Set X) ↔
-      x ∈ normalizer (K : Set X) := by
-  rw [normalizer_map_aux, mem_map_mulEquiv_iff_aux]
-
-private theorem mem_centralizerSection_map_aux (φ : X ≃* X) (K M : Subgroup X) (x : X) :
-    φ x ∈ centralizerSection (K.map φ.toMonoidHom) (M.map φ.toMonoidHom) ↔
-      x ∈ centralizerSection K M := by
-  show (φ x ∈ normalizer ((K.map φ.toMonoidHom : Subgroup X) : Set X) ∧
-      φ x ∈ normalizer ((M.map φ.toMonoidHom : Subgroup X) : Set X) ∧
-      ∀ k ∈ K.map φ.toMonoidHom, ⁅k, φ x⁆ ∈ M.map φ.toMonoidHom) ↔
-    (x ∈ normalizer (K : Set X) ∧ x ∈ normalizer (M : Set X) ∧ ∀ k ∈ K, ⁅k, x⁆ ∈ M)
-  rw [mem_normalizer_map_iff_aux, mem_normalizer_map_iff_aux]
-  refine and_congr_right fun _ => and_congr_right fun _ => ?_
-  constructor
-  · intro h k hk
-    have := h (φ k) ((mem_map_mulEquiv_iff_aux φ K k).2 hk)
-    rw [← map_commutatorElement] at this
-    exact (mem_map_mulEquiv_iff_aux φ M _).1 this
-  · intro h k hk
-    obtain ⟨k₀, hk₀, rfl⟩ := hk
-    have h1 : ⁅φ.toMonoidHom k₀, φ x⁆ = φ ⁅k₀, x⁆ := (map_commutatorElement φ k₀ x).symm
-    rw [h1]
-    exact (mem_map_mulEquiv_iff_aux φ M _).2 (h k₀ hk₀)
 
 theorem zStar_map_mulEquiv' (φ : X ≃* X) (H : Subgroup X) :
     (zStar H).map φ.toMonoidHom = zStar (H.map φ.toMonoidHom) := by
@@ -98,7 +52,7 @@ theorem zStar_map_mulEquiv' (φ : X ≃* X) (H : Subgroup X) :
   show (x ∈ H ∧ x ∈ centralizerSection H (pPrimeCoreOf 2 H)) ↔
     (φ x ∈ H.map φ.toMonoidHom ∧
       φ x ∈ centralizerSection (H.map φ.toMonoidHom) (pPrimeCoreOf 2 (H.map φ.toMonoidHom)))
-  rw [pPrimeCoreOf_map_mulEquiv, mem_centralizerSection_map_aux, mem_map_mulEquiv_iff_aux]
+  rw [pPrimeCoreOf_map_mulEquiv, mem_centralizerSection_map, mem_map_mulEquiv_iff_aux]
 
 theorem IsSec6MType.congr {n : ℕ} {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
     (h : IsSec6MType n Q) : IsSec6MType n Q' := by
@@ -109,7 +63,7 @@ theorem IsSec6MType.congr {n : ℕ} {Q Q' : Type} [Group Q] [Group Q'] (e : Q �
 theorem IsMLIntrIn.map_mulEquiv (φ : X ≃* X) {H M : Subgroup X} (h : IsMLIntrIn X H M) :
     IsMLIntrIn X (H.map φ.toMonoidHom) (M.map φ.toMonoidHom) := by
   obtain ⟨⟨hMH, hpc⟩, hty, hJ⟩ := h
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr
     (Subgroup.equivMapOfInjective M φ.toMonoidHom φ.injective)
   refine ⟨⟨Subgroup.map_mono hMH,
     (isPComponent_subgroupOf_map_iff 2 φ.toMonoidHom φ.injective hMH).2 hpc⟩, ?_, ?_⟩
@@ -128,7 +82,7 @@ theorem IsMLIntrIn.map_mulEquiv (φ : X ≃* X) {H M : Subgroup X} (h : IsMLIntr
 
 theorem Sec6MComp.map_mulEquiv {n : ℕ} (φ : X ≃* X) {H M : Subgroup X}
     (h : Sec6MComp X n H M) : Sec6MComp X n (H.map φ.toMonoidHom) (M.map φ.toMonoidHom) := by
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr
     (Subgroup.equivMapOfInjective M φ.toMonoidHom φ.injective)
   exact ⟨h.1.map_mulEquiv φ, h.2.congr f⟩
 
@@ -153,13 +107,13 @@ theorem map_conj_Sec6K (n : ℕ) {H : Subgroup X} {c : X} (hc : c ∈ normalizer
   rw [Sec6K_map, map_conj_eq_of_mem_normalizer hc]
 
 theorem K0_cen_normal (n : ℕ) (t : X) : cen t ≤ normalizer (K0 X n (cen t) : Set X) :=
-  fun _ hc => mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hc))
+  fun _ hc => Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hc))
 
 theorem Sec6M_cen_normal (n : ℕ) (t : X) : cen t ≤ normalizer (Sec6M X n (cen t) : Set X) :=
-  fun _ hc => mem_normalizer_of_map_conj_eq (map_conj_Sec6M n (Subgroup.le_normalizer hc))
+  fun _ hc => Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_Sec6M n (Subgroup.le_normalizer hc))
 
 theorem Sec6K_cen_normal (n : ℕ) (t : X) : cen t ≤ normalizer (Sec6K X n (cen t) : Set X) :=
-  fun _ hc => mem_normalizer_of_map_conj_eq (map_conj_Sec6K n (Subgroup.le_normalizer hc))
+  fun _ hc => Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_Sec6K n (Subgroup.le_normalizer hc))
 
 theorem Sec6Base_map (n : ℕ) (φ : X ≃* X) (t : X) :
     (Sec6Base X n t).map φ.toMonoidHom = Sec6Base X n (φ t) := by
@@ -206,5 +160,64 @@ theorem cen_le_normalizer_sec6V (n : ℕ) (t : X) :
   cen_le_normalizer_of_map (sec6V_map n) t
 
 end Equiv
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem l66_cen_le_normalizer_W (n : ℕ) (t : X) :
+    cen t ≤ normalizer (oddCoreOf (Sec6M X n (cen t)) : Set X) :=
+  fun _ hc => mem_normalizer_oddCoreOf_of_mem_normalizer (Sec6M_cen_normal n t hc)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem cn_step1 {n : ℕ} {t v : X} (hvt : v ∈ cen t) (hcov : Sec6Covers X n t v) :
+    t ∈ QOf (Sec6K X n (cen v)) := by
+  set Kv : Subgroup X := Sec6K X n (cen v) with hKv
+  have hc : Kv = oddCoreOf Kv ⊔ (Kv ⊓ Sec6K X n (cen t)) := hcov
+  have htv : t ∈ cen v :=
+    Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_singleton_iff.1 hvt).symm
+  have htN : t ∈ normalizer (Kv : Set X) := Sec6K_cen_normal n v htv
+  refine mem_QOf_iff.2 ⟨htN, fun k hk => ?_⟩
+  have hk' : k ∈ (Kv ⊓ Sec6K X n (cen t)) ⊔ oddCoreOf Kv := by
+    rw [sup_comm, ← hc]
+    exact hk
+  obtain ⟨h, hh, o, ho, rfl⟩ :=
+    mem_sup_decomp (A := Kv ⊓ Sec6K X n (cen t)) (N := oddCoreOf Kv)
+      (fun x hx => le_normalizer_oddCoreOf Kv (Subgroup.mem_inf.1 hx).1) hk'
+  have htO : t ∈ normalizer (oddCoreOf Kv : Set X) :=
+    mem_normalizer_oddCoreOf_of_mem_normalizer htN
+  have h1 : ⁅o, t⁆ ∈ oddCoreOf Kv := by
+    have h3 : ⁅o, t⁆ = o * (t * o⁻¹ * t⁻¹) := by
+      rw [commutatorElement_def]
+      group
+    rw [h3]
+    exact (oddCoreOf Kv).mul_mem ho ((mem_normalizer_iff.1 htO o⁻¹).1 ((oddCoreOf Kv).inv_mem ho))
+  have hht : h * t = t * h := Subgroup.mem_centralizer_singleton_iff.1 (cn_K_le n t hh.2)
+  have hti : t⁻¹ * h⁻¹ = h⁻¹ * t⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hht]
+  have h2 : ⁅h * o, t⁆ = h * ⁅o, t⁆ * h⁻¹ := by
+    calc ⁅h * o, t⁆ = h * o * t * o⁻¹ * (h⁻¹ * t⁻¹) := by
+          rw [commutatorElement_def]
+          group
+      _ = h * o * t * o⁻¹ * (t⁻¹ * h⁻¹) := by rw [hti]
+      _ = h * ⁅o, t⁆ * h⁻¹ := by
+          rw [commutatorElement_def]
+          group
+  rw [h2]
+  exact (mem_normalizer_iff.1 (le_normalizer_oddCoreOf Kv hh.1) _).1 h1
 
 end CFSG.OddStandard.Solomon75

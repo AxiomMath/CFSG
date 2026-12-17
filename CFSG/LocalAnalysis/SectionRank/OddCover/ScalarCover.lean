@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.ThreeRank
 public import CFSG.LocalAnalysis.SectionRank.CatalogStep
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Linear
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Unitary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -28,8 +34,8 @@ theorem det_eq_one_of_linUni [Finite K] {p f n : ℕ} {H : Subgroup (GL (Fin n) 
       (Nat.card K = (p ^ f) ^ 2 ∧ H = StatedSU n (p ^ f) K)) {x : GL (Fin n) K} (hx : x ∈ H) :
     (x : Matrix (Fin n) (Fin n) K).det = 1 := by
   rcases hH with ⟨-, rfl⟩ | ⟨-, rfl⟩
-  · exact det_of_mem_statedSL hx
-  · exact det_eq_one_of_mem_statedSU hx
+  · exact Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 hx
+  · exact GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx
 
 section Torus
 
@@ -202,29 +208,6 @@ theorem torusWit_injective {m n : ℕ} {ζ : Kˣ} (hζ : ζ ^ r = 1) (hζr : ord
   have h0 := hinj _ hall
   rw [Subgroup.mem_bot, ← ofAdd_toAdd u, h0, ofAdd_zero]
 
-theorem exists_zeta [Finite K] {r : ℕ} [Fact r.Prime] (hr : r ∣ Nat.card K - 1) :
-    ∃ ζ : Kˣ, orderOf ζ = r := by
-  rw [← card_units_eq] at hr
-  exact exists_prime_orderOf_dvd_card' r hr
-
-theorem sq_sub_one_eq {q : ℕ} (hq : 1 ≤ q) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  zify [hq, Nat.one_le_pow 2 _ hq]
-  ring
-
-omit [NeZero r] in
-theorem multiplicative_zmod_pow_eq_one {k : ℕ} (a : Multiplicative (Fin k → ZMod r)) :
-    a ^ r = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_pow, Pi.smul_apply, toAdd_one, Pi.zero_apply, nsmul_eq_mul, ZMod.natCast_self,
-    zero_mul]
-
-omit [NeZero r] in
-theorem card_multiplicative_zmod (k : ℕ) :
-    Nat.card (Multiplicative (Fin k → ZMod r)) = r ^ k := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-
 theorem scalar_quotient_diagonal_torus_rank [Finite K] {p f n r : ℕ} (hp : p.Prime) (hn : 2 ≤ n)
     [hr : Fact r.Prime] (_hr2 : r ≠ 2) {H : Subgroup (GL (Fin n) K)}
     (hH : (Nat.card K = p ^ f ∧ H = StatedSL n K ∧ r ∣ p ^ f - 1) ∨
@@ -238,11 +221,11 @@ theorem scalar_quotient_diagonal_torus_rank [Finite K] {p f n r : ℕ} (hp : p.P
       (v : (Fin m → ZMod r) →+ (Fin n → ZMod r)), (∀ u, ∑ i, v u i = 0) →
         ∀ u, torusWit ζ hζ v u ∈ H := by
     rcases hH with ⟨hK, rfl, hrq⟩ | ⟨hK, rfl, hrq⟩
-    · obtain ⟨ζ, hζ⟩ := exists_zeta (K := K) (r := r) (by rw [hK]; exact hrq)
+    · obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := r) (by rw [hK]; exact hrq)
       exact ⟨ζ, hζ, fun hζ' m v hv u => torusWit_mem_SL hζ' v hv u⟩
     · have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
-      obtain ⟨ζ, hζ⟩ := exists_zeta (K := K) (r := r)
-        (by rw [hK, sq_sub_one_eq hq]; exact Dvd.dvd.mul_right hrq _)
+      obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := r)
+        (by rw [hK, sq_sub_one_eq_3a hq]; exact Dvd.dvd.mul_right hrq _)
       have hζu : ζ ^ (p ^ f + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζ ▸ hrq)
       exact ⟨ζ, hζ, fun hζ' m v hv u => torusWit_mem_SU (by positivity) hζ' hζu v hv u⟩
   have hζ : ζ ^ r = 1 := by rw [← hζr]; exact pow_orderOf_eq_one ζ
@@ -264,7 +247,7 @@ theorem scalar_quotient_diagonal_torus_rank [Finite K] {p f n r : ℕ} (hp : p.P
         have := hu0 (Fin.castSucc (Fin.castSucc i))
         simpa [sumZeroHom, sumZeroVec] using this
     have := le_pRank_of_injective hrp.one_lt (fun a b => mul_comm a b)
-      multiplicative_zmod_pow_eq_one (card_multiplicative_zmod m) φ hφ le_top
+      pow_eq_one_zmod (card_multiplicative_zmod m) φ hφ le_top
     simpa using this
   ·
     let φ : Multiplicative (Fin (m + 1) → ZMod r) →* H ⧸ C := (QuotientGroup.mk' C).comp
@@ -277,7 +260,7 @@ theorem scalar_quotient_diagonal_torus_rank [Finite K] {p f n r : ℕ} (hp : p.P
       set y := (torusWit ζ hζ (sumZeroHom' (m + 1))).codRestrict H
         (hmemH hζ _ sum_sumZeroVec') u with hy
       have hyr : y ^ r = 1 := by
-        rw [hy, ← map_pow, multiplicative_zmod_pow_eq_one, map_one]
+        rw [hy, ← map_pow, pow_eq_one_zmod, map_one]
       have hyC : orderOf (⟨y, hu⟩ : C) ∣ Nat.card C := orderOf_dvd_natCard _
       rw [Subgroup.orderOf_mk] at hyC
       have hyo : orderOf y ∣ r := orderOf_dvd_of_pow_eq_one hyr
@@ -291,7 +274,7 @@ theorem scalar_quotient_diagonal_torus_rank [Finite K] {p f n r : ℕ} (hp : p.P
       have := hu0 (Fin.castSucc i)
       simpa [sumZeroHom', sumZeroVec'] using this
     have := le_pRank_of_injective hrp.one_lt (fun a b => mul_comm a b)
-      multiplicative_zmod_pow_eq_one (card_multiplicative_zmod (m + 1)) φ hφ le_top
+      pow_eq_one_zmod (card_multiplicative_zmod (m + 1)) φ hφ le_top
     simpa using this
 
 end TorusRank
@@ -413,13 +396,6 @@ theorem exists_scalar_of_mem_scalars {H : Subgroup (GL (Fin n) K)} {x : H}
   obtain ⟨c, hc⟩ := hx
   exact ⟨c, hc.symm⟩
 
-theorem scalar_injective (hn : 1 ≤ n) :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin n) (R := K)) := by
-  intro c d h
-  have := congrFun (congrFun (congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) h)
-    ⟨0, hn⟩) ⟨0, hn⟩
-  simpa [GeneralLinearGroup.coe_scalar] using Units.ext this
-
 theorem isCyclic_scalars [Finite K] (hn : 1 ≤ n) (H : Subgroup (GL (Fin n) K)) :
     IsCyclic ((StatedScalars (Fin n) K).subgroupOf H) := by
   set D := (StatedScalars (Fin n) K).subgroupOf H
@@ -429,12 +405,12 @@ theorem isCyclic_scalars [Finite K] (hn : 1 ≤ n) (H : Subgroup (GL (Fin n) K))
       map_one' := by
         have h := hc 1
         rw [Subgroup.coe_one, Subgroup.coe_one] at h
-        have := scalar_injective hn (h.symm.trans (map_one _).symm)
+        have := l937z_suu_scalar_units_injective hn (h.symm.trans (map_one _).symm)
         rw [this, Units.val_one]
       map_mul' := fun x y => by
         have h := hc (x * y)
         rw [Subgroup.coe_mul, Subgroup.coe_mul, hc x, hc y, ← map_mul] at h
-        rw [scalar_injective hn h.symm, Units.val_mul] }
+        rw [l937z_suu_scalar_units_injective hn h.symm, Units.val_mul] }
   refine isCyclic_of_injective_ringHom φ fun x y hxy => ?_
   have h' : c x = c y := Units.ext hxy
   apply Subtype.ext
@@ -453,11 +429,6 @@ theorem card_scalars_dvd [Finite K] (hn : 1 ≤ n) (H : Subgroup (GL (Fin n) K))
   apply Subtype.ext
   rw [Subgroup.coe_pow, Subgroup.coe_pow, hc, ← map_pow, h x c hc, map_one, Subgroup.coe_one,
     Subgroup.coe_one]
-
-theorem factorization_six_mul_three {x : ℕ} (hx : x ≠ 0) :
-    (6 * x).factorization 3 = (3 * x).factorization 3 := by
-  rw [show 6 * x = 2 * (3 * x) by ring, Nat.factorization_mul (by norm_num) (by positivity),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num), zero_add]
 
 theorem not_three_dvd_pow_add_sub {f : ℕ} (hf : 1 ≤ f) :
     ¬ 3 ∣ 3 ^ f + 1 ∧ ¬ 3 ∣ 3 ^ f - 1 := by
@@ -508,7 +479,7 @@ theorem classical_scalar_cover_step {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h
       refine three_pRank_statedProj_le_two monomialData_statedSL ?_ hD3
       have hM : Nat.card (⊤ : Subgroup Kˣ) = p ^ f - 1 := by
         rw [Subgroup.card_top, card_units_eq, hK]
-      rw [card_statedSL_three, hK, hM, ← factorization_six_mul_three (by
+      rw [card_statedSL_three, hK, hM, ← factorization_six_mul_eq (by
         have : 0 < p ^ f - 1 := by omega
         positivity)]
       have e1 : (p ^ f) ^ 2 - 1 = (p ^ f - 1) * (p ^ f + 1) := by
@@ -547,9 +518,9 @@ theorem classical_scalar_cover_step {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h
         rintro rfl
         exact (not_three_dvd_pow_add_sub hf).1 h3e
       refine three_pRank_statedProj_le_two monomialData_statedSU ?_ hD3
-      rw [card_statedSU_three hK, card_normOne hK, ← factorization_six_mul_three (by positivity)]
+      rw [card_statedSU_three hK, card_normOne hK, ← factorization_six_mul_eq (by positivity)]
       have hqq : p ^ f ≤ (p ^ f) ^ 2 := Nat.le_self_pow (by norm_num) _
-      have e1 : (p ^ f) ^ 2 - 1 = (p ^ f + 1) * (p ^ f - 1) := sq_sub_one_eq hq1
+      have e1 : (p ^ f) ^ 2 - 1 = (p ^ f + 1) * (p ^ f - 1) := sq_sub_one_eq_3a hq1
       have e2 : (p ^ f) ^ 3 + 1 = (p ^ f + 1) * ((p ^ f) ^ 2 - p ^ f + 1) := by
         zify [hqq]
         ring
@@ -563,3 +534,90 @@ theorem classical_scalar_cover_step {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h
 end Classical
 
 end CFSG.SectionRank.OddCover
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
+open CFSG
+open CFSG.Open
+open Subgroup
+variable {F : Type} [Field F] [Finite F]
+
+public theorem card_scalars_dvd_three' {p f : ℕ} {H : Subgroup (GL (Fin 3) F)}
+    (hH : (Nat.card F = p ^ f ∧ H = StatedSL 3 F) ∨
+      (Nat.card F = (p ^ f) ^ 2 ∧ H = StatedSU 3 (p ^ f) F)) :
+    Nat.card ((StatedScalars (Fin 3) F).subgroupOf H) ∣ 3 :=
+  SectionRank.OddCover.card_scalars_dvd (by norm_num) H fun x c hc => by
+    have hdet := SectionRank.OddCover.det_eq_one_of_linUni hH x.1.2
+    rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
+    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.ACore
+open CFSG.Open
+open CFSG.SectionRank.OddCover
+
+public theorem card_scalars_statedSL_three_of_dvd {F : Type} [Field F] [Finite F]
+    (h3 : 3 ∣ Nat.card F - 1) :
+    Nat.card ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) = 3 := by
+  have hdvd : Nat.card ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) ∣ 3 :=
+    card_scalars_dvd (by norm_num) _ fun x c hc => by
+      have hdet := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 x.1.2
+      rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
+        Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
+      exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 (by rw [card_units_eq]; exact h3)
+  have hcS : Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ StatedSL 3 F := by
+    refine Subgroup.subset_closure ?_
+    change ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F) :
+      Matrix (Fin 3) (Fin 3) F).det = 1
+    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Units.val_pow_eq_pow_val,
+      ← hc, pow_orderOf_eq_one, Units.val_one]
+  have hx : (⟨_, hcS⟩ : StatedSL 3 F) ∈ (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F) :=
+    Subgroup.mem_subgroupOf.2 ⟨c, rfl⟩
+  have hord : orderOf (⟨_, hx⟩ : (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) = 3 := by
+    rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk,
+      orderOf_injective _ (l937z_suu_scalar_units_injective (by norm_num)) c, hc]
+  have h3D := orderOf_dvd_natCard
+    (⟨_, hx⟩ : (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F))
+  rw [hord] at h3D
+  exact Nat.dvd_antisymm hdvd h3D
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.ACore
+
+namespace CFSG.LargeExtraspecial.S12Insp4
+open CFSG.Open
+
+end CFSG.LargeExtraspecial.S12Insp4
+
+namespace CFSG.LargeExtraspecial.S12Insp4
+open CFSG.Open
+
+end CFSG.LargeExtraspecial.S12Insp4
+
+namespace CFSG.LargeExtraspecial.S12Insp4
+open CFSG.Open
+
+end CFSG.LargeExtraspecial.S12Insp4
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.RankChevLinProof
+open CFSG.Open
+open CFSG.SectionRank
+
+public theorem card_scalars_statedSL_dvd {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 1 ≤ m) :
+    Nat.card ((StatedScalars (Fin m) F).subgroupOf (StatedSL m F)) ∣ m ∧
+      Nat.card ((StatedScalars (Fin m) F).subgroupOf (StatedSL m F)) ∣ Nat.card F - 1 := by
+  refine ⟨CFSG.SectionRank.OddCover.card_scalars_dvd hm _ fun x c hc => ?_,
+    CFSG.SectionRank.OddCover.card_scalars_dvd hm _ fun x c _ => ?_⟩
+  · have hdet := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 x.1.2
+    rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
+    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
+  · rw [← CFSG.SectionRank.OddCover.card_units_eq]
+    exact pow_card_eq_one'
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.RankChevLinProof

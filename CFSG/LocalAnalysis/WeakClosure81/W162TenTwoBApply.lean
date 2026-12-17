@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W15TenCore
 import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeDischarge
 import CFSG.RankThree.PartOne.S11d.LayerDecomp
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -182,7 +183,7 @@ theorem w162_Q₀_inf_eq (hP : Hyp1510 V₀ V U S H P) (hQ : OddCore15 V₀ U H 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp2 : IsPGroup 2 (pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hp2) ⟨x, hJ hxJ⟩
-  exact CFSG.RankThree.PartOne.mem_of_two_power_of_odd_index (hQ.normal_subgroupOf hP) hQ.odd hxQ
+  exact mem_of_two_power_of_odd_index (hQ.normal_subgroupOf hP) hQ.odd hxQ
     ⟨k, by simpa [Subgroup.orderOf_mk] using hk⟩
 
 theorem w162_faithful (hI : NamedInputs15 G) (hW : W15Eight1 G)

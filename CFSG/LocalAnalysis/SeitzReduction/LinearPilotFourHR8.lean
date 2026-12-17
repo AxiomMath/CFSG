@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR7iii
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,20 +31,6 @@ theorem levTorus_ne_bot {K : Type*} [Field K] {n : ℕ} (hn : 2 ≤ n) (a : Fin 
   have h2 := congrFun (congrFun hμ i) i
   rw [Matrix.diagonal_apply_eq] at h1 h2
   rw [h1, h2, Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq]
-
-theorem centralizer_ne_top_of_ne_bot_of_isSimpleGroup {G : Type*} [Group G]
-    (hG : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a) {X : Subgroup G} (hX : X ≠ ⊥) :
-    centralizer (X : Set G) ≠ ⊤ := by
-  intro htop
-  obtain ⟨a, b, hab⟩ := hnonab
-  apply hX
-  rcases hG.eq_bot_or_eq_top_of_normal (center G) with hZ | hZ
-  · rw [eq_bot_iff, ← hZ]
-    intro x hx
-    rw [mem_center_iff]
-    intro g
-    exact (mem_centralizer_iff.mp (htop ▸ mem_top g) x hx).symm
-  · exact absurd (mem_center_iff.mp (hZ ▸ mem_top b) a) hab
 
 end Basic
 
@@ -79,7 +67,7 @@ theorem neighbour_overgroup_levTorus_of_not_normal (hset : SeitzSetting G L)
       map_eq_bot_iff_of_injective _ e.symm.injective]
     exact levTorus_ne_bot (by norm_num) a hc
   exact neighbour_overgroup_slm_center le_rfl (Or.inr hf) hcat hset.standardSetting.kProper
-    (centralizer_ne_top_of_ne_bot_of_isSimpleGroup hset.standardSetting.simple
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple
       hset.standardSetting.nonab hXne)
     htX ht (hDC.trans inf_le_left) hDq
     (lieModel_quotient_center_of_mulEquiv_specialLinear hKc le_rfl φ) hcomp hsyl hstd hnn

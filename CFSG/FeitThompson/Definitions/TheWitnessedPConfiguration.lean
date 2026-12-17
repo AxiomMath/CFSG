@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 public import CFSG.FeitThompson.Definitions.NormalSylowHallCore
 public import CFSG.FeitThompson.Definitions.RawFittingSubgroupConstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -26,11 +28,6 @@ theorem le_normalizer_map_subtype_hallCore (M : Subgroup G) :
   have hn : (((hallCore M).map M.subtype).subgroupOf M).Normal := by
     rw [h]; exact hallCore_normal
   exact Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.map_subtype_le _)
-
-theorem normal_subgroupOf_commutator_self (M : Subgroup G) :
-    ((⁅M, M⁆ : Subgroup G).subgroupOf M).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.commutator_le_self M)).2
-    (Subgroup.normalizer_commutator_ge_left M M)
 
 theorem commutator_le_normalizer_hallCore (M : Subgroup G) :
     (⁅M, M⁆ : Subgroup G) ≤ normalizer (((hallCore M).map M.subtype : Subgroup G) : Set G) :=
@@ -94,7 +91,7 @@ theorem hallCore_ne_bot : (hallCore M).map M.subtype ≠ ⊥ :=
 
 theorem isComplement'_subgroupOf_commutator_W₁ :
     ((⁅M, M⁆ : Subgroup G).subgroupOf M).IsComplement' (W₁.subgroupOf M) := by
-  have := normal_subgroupOf_commutator_self M
+  have := normal_commutator_subgroupOf M
   refine (isComplement'_of_sup_eq_top_of_inf_eq_bot ?_ ?_).symm
   · rw [← Subgroup.subgroupOf_sup (Subgroup.commutator_le_self M) hc.le_M_W₁,
       hc.sup_commutator_W₁, Subgroup.subgroupOf_self]
@@ -184,3 +181,15 @@ end IsWitnessedPConfiguration
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.IsWitnessedPConfiguration
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G] [Finite G] {M : Subgroup G} {E : Subgroup G} {W₁ : Subgroup G} {W₂ : Subgroup G}
+
+public theorem le_centralizer_W₁ (hc : IsWitnessedPConfiguration M E W₁ W₂) :
+    W₂ ≤ centralizer (W₁ : Set G) := fun _x hx =>
+  mem_centralizer_iff.2 fun _y hy => (hc.commute_W₁_W₂ hy hx).eq
+
+end CFSG.FeitThompson.IsWitnessedPConfiguration

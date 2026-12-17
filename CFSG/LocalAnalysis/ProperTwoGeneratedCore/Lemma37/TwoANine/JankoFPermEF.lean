@@ -10,12 +10,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
 
 open Equiv Subgroup Janko
 
-theorem ebar₂_mem_Ebar : ebar₂ ∈ Ebar :=
-  subset_closure (by simp)
-
-theorem ebar₃_mem_Ebar : ebar₃ ∈ Ebar :=
-  subset_closure (by simp)
-
 theorem Ebar_le_centralizer_sbar₃ :
     Ebar ≤ centralizer ({sbar₃} : Set (alternatingGroup (Fin 9))) := by
   rw [Ebar, closure_le]
@@ -47,9 +41,6 @@ theorem ebar₂_mem_EFbar : ebar₂ ∈ EFbar :=
 
 theorem ebar₃_mem_EFbar : ebar₃ ∈ EFbar :=
   ⟨ebar₃_mem_Ebar, ebar₃_mem_Fbar⟩
-
-theorem sbar₂_eq : sbar₂ = ebar₂ * ebar₃ :=
-  Subtype.ext (by decide)
 
 theorem sbar₃_eq : sbar₃ = sbar₁ * sbar₂ :=
   Subtype.ext (by decide)

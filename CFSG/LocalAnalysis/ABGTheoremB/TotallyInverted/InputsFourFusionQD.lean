@@ -6,6 +6,13 @@ public import CFSG.GroupTheory.DihedralTwoClassFusion
 public import CFSG.GroupTheory.DihedralTwoClassFusionSupport
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAReciprocalFusion
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityRelative
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_6
 
 public section
 
@@ -51,12 +58,6 @@ theorem odd_orderOf_of_mem_ker [Finite K] (hodd : Odd (Nat.card π.ker)) {o : K}
   have h := orderOf_dvd_natCard (⟨o, ho⟩ : π.ker)
   rw [Subgroup.orderOf_mk] at h
   exact hodd.of_dvd_nat h
-
-omit [Group Q] in
-theorem conj_mul_self_eq_one {g τ : K} (hτ : τ * τ = 1) :
-    (g * τ * g⁻¹) * (g * τ * g⁻¹) = 1 := by
-  calc (g * τ * g⁻¹) * (g * τ * g⁻¹) = g * (τ * τ) * g⁻¹ := by group
-    _ = 1 := by rw [hτ, mul_one, mul_inv_cancel]
 
 theorem exists_conj_eq_of_map_conj_eq [Finite K] (hπ : Function.Surjective π)
     (hodd : Odd (Nat.card π.ker)) {τ τ' : K} (hτ : τ * τ = 1) (hτ' : τ' * τ' = 1) {y : Q}
@@ -156,32 +157,6 @@ section Automizer
 
 variable {Γ : Type*} [Group Γ]
 
-theorem normalizerMonoidHom_eq_one_iff_mem_centralizer (V : Subgroup Γ)
-    (y : Subgroup.normalizer (V : Set Γ)) :
-    V.normalizerMonoidHom y = 1 ↔ (y : Γ) ∈ Subgroup.centralizer (V : Set Γ) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker]
-  rfl
-
-theorem three_dvd_automizerIndex_of_pow_three_mem [Finite Γ] (V : Subgroup Γ) {y : Γ}
-    (hyN : y ∈ Subgroup.normalizer (V : Set Γ)) (hyC : y ∉ Subgroup.centralizer (V : Set Γ))
-    (hy3 : y ^ 3 ∈ Subgroup.centralizer (V : Set Γ)) : 3 ∣ automizerIndex V := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [automizerIndex_eq_card_range]
-  let y' : Subgroup.normalizer (V : Set Γ) := ⟨y, hyN⟩
-  let ψ : V.normalizerMonoidHom.range := ⟨V.normalizerMonoidHom y', y', rfl⟩
-  have hψ : orderOf ψ = 3 := by
-    apply orderOf_eq_prime
-    · apply Subtype.ext
-      change V.normalizerMonoidHom y' ^ 3 = 1
-      rw [← map_pow, normalizerMonoidHom_eq_one_iff_mem_centralizer]
-      exact hy3
-    · intro h
-      apply hyC
-      rw [← normalizerMonoidHom_eq_one_iff_mem_centralizer V y']
-      exact congrArg Subtype.val h
-  rw [← hψ]
-  exact orderOf_dvd_natCard ψ
-
 theorem isKleinFour_closure_of_threeCycle [Finite Γ] {a b x : Γ} (ha : a * a = 1)
     (ha1 : a ≠ 1) (hb : b * b = 1) (hb1 : b ≠ 1) (hba : b ≠ a) (hab : a * b = b * a)
     (hx1 : x * a * x⁻¹ = b) (hx2 : x * b * x⁻¹ = a * b) :
@@ -235,7 +210,7 @@ theorem isKleinFour_closure_of_threeCycle [Finite Γ] {a b x : Γ} (ha : a * a =
         Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hcb).symm⟩
     exact Subgroup.mem_centralizer_iff.mpr fun g hg =>
       Subgroup.mem_centralizer_singleton_iff.mp (hle hg)
-  exact three_dvd_automizerIndex_of_pow_three_mem V hxN hxC hx3C
+  exact Wreathed.OriginalAllPrime.ChapterII.three_dvd_automizerIndex_of_mem V hxN hxC hx3C
 
 theorem exists_threeCycle_of_sq_not_mem_centralizer {Z : Subgroup Γ} (hZ : IsKleinFour Z)
     {a x : Γ} (haZ : a ∈ Z) (ha1 : a ≠ 1) (hxN : x ∈ Subgroup.normalizer (Z : Set Γ))
@@ -247,7 +222,7 @@ theorem exists_threeCycle_of_sq_not_mem_centralizer {Z : Subgroup Γ} (hZ : IsKl
   have hnofix : ∀ v : Z, v ≠ 1 → φ v ≠ v := by
     intro v hv hfix
     apply hx2
-    have h2 := mulAut_sq_eq_one_of_fixed_ne_one φ hv hfix
+    have h2 := mulAut_sq_eq_one_of_kleinFour φ hv hfix
     have : (⟨x, hxN⟩ : Subgroup.normalizer (Z : Set Γ)) ^ 2 ∈ Z.normalizerMonoidHom.ker := by
       rw [MonoidHom.mem_ker, map_pow]
       exact h2
@@ -419,22 +394,6 @@ theorem not_hasWreathedSylow_of_hasSemidihedralSylow {G : Type} [Group G] [Finit
     exact Nat.mul_le_mul hc hi
   nlinarith
 
-theorem exists_mem_ne_one_ne {G : Type*} [Group G] {T : Subgroup G} (hT : IsKleinFour T)
-    (a : G) : ∃ b ∈ T, b ≠ 1 ∧ b ≠ a := by
-  by_contra h
-  push Not at h
-  have hsub : (T : Set G) ⊆ {1, a} := fun b hb => by
-    by_cases hb1 : b = 1
-    · exact Or.inl hb1
-    · exact Or.inr (h b hb hb1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, a} : Set G).ncard ≤ 2 :=
-    (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
-  have h3 : (T : Set G).ncard = 4 := by
-    rw [← Nat.card_coe_set_eq]
-    exact hT.card_four
-  omega
-
 theorem exists_threeCycle_of_mem_linearCore {H : Type} [Group H] {F : Type} [Field F]
     [Finite F] {ι : H →* PGammaL2 F} {L E : Subgroup H} {S : Sylow 2 H}
     (hd : IsLinearDecomposition ι L E S) {τ : H} (hτL : τ ∈ linearCore ι) (hτ1 : τ ≠ 1)
@@ -495,7 +454,7 @@ theorem exists_conj_of_not_mem_linearCore {H : Type} [Group H] [Finite H] {F : T
     simp only [Subgroup.mem_subgroupOf] at h
     exact h
   obtain ⟨τ₂, hτ₂T, hτ₂1, hτ₂τ, hτ₂L⟩ : ∃ τ₂ ∈ T, τ₂ ≠ 1 ∧ τ₂ ≠ τ ∧ τ₂ ∉ L₀ := by
-    obtain ⟨c, hcT, hc1, hcτ⟩ := exists_mem_ne_one_ne hT τ
+    obtain ⟨c, hcT, hc1, hcτ⟩ := GH72.E4b.exists_mem_ne_one_ne hT τ
     by_cases hcL : c ∈ L₀
     · refine ⟨τ * c, T.mul_mem hτT hcT, ?_, ?_, ?_⟩
       · intro h
@@ -607,7 +566,7 @@ theorem fourFusion_of_isDGroup_of_oddCore_eq_bot {K : Type} [Group K] [Finite K]
   ·
     left
     obtain ⟨e⟩ := he7
-    obtain ⟨τ₂, hτ₂T, hτ₂1, hτ₂τ⟩ := exists_mem_ne_one_ne hT τ
+    obtain ⟨τ₂, hτ₂T, hτ₂1, hτ₂τ⟩ := GH72.E4b.exists_mem_ne_one_ne hT τ
     have hinv : ∀ v : K, v ≠ 1 → v * v = 1 →
         BenderSuzuki.PFAppendixIII.IsInvolution (e v) := fun v hv1 hv2 =>
       ⟨fun h => hv1 (e.injective (by rw [h, map_one])), by rw [sq, ← map_mul, hv2, map_one]⟩
@@ -616,7 +575,7 @@ theorem fourFusion_of_isDGroup_of_oddCore_eq_bot {K : Type} [Group K] [Finite K]
     refine ⟨e.symm g, τ₂, hτ₂T, hτ₂τ, e.injective ?_⟩
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
     exact hg
-  · obtain ⟨S, hTS⟩ := (isPGroup_two_of_isKleinFour hT).exists_le_sylow
+  · obtain ⟨S, hTS⟩ := (isPGroup_two hT).exists_le_sylow
     obtain ⟨F, _, _, ι, L, E, hd⟩ := hlin S
     by_cases hτL : τ ∈ linearCore ι
     · exact Or.inr (exists_threeCycle_of_mem_linearCore hd hτL hτ1 hτ2)
@@ -650,7 +609,7 @@ theorem fourFusion_of_isDGroup {K : Type} [Group K] [Finite K]
     rw [hTker] at h'
     exact h')
   rcases fourFusion_of_isDGroup_of_oddCore_eq_bot (isDGroup_quotient_oddCore hK)
-      ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+      SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
       (fun ⟨m, hm⟩ => hW ⟨m, (hasWreathedSylow_quotient_oddCore_iff m).mp hm⟩) hT'
       (Subgroup.mem_map_of_mem π hτT) hπτ1 with
     ⟨y, _, ⟨τ', hτ'T, rfl⟩, hne, hy⟩ | ⟨b', y, hb'2, hb'1, hb'τ, hcomm, hy1, hy2⟩
@@ -660,12 +619,6 @@ theorem fourFusion_of_isDGroup {K : Type} [Group K] [Finite K]
       exists_threeCycle_of_map hπ hodd hτ2 hb'2 hb'1 hb'τ hcomm hy1 hy2
     obtain ⟨hV, hτV, h3⟩ := isKleinFour_closure_of_threeCycle hτ2 hτ1 hb2 hb1 hbτ hτb hx1 hx2
     exact Or.inr ⟨_, hV, hτV, h3⟩
-
-theorem isKleinFour_subgroupOf_of_le {G : Type*} [Group G] {T H : Subgroup G} (hTH : T ≤ H)
-    (hT : IsKleinFour T) : IsKleinFour (T.subgroupOf H) :=
-  ⟨by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv]; exact hT.card_four,
-    by rw [Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hTH)]
-       exact hT.exponent_two⟩
 
 theorem dGroupFourFusion_of_semidihedral (G : Type) [Group G] [Finite G] :
     Sec10.DGroupFourFusion G := by

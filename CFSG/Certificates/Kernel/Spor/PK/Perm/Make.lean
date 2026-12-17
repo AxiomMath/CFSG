@@ -56,9 +56,6 @@ private theorem pmkT_succ' (n w : Nat) (f : Nat → Nat) (d lo : Nat) :
       pmkT n w f d lo ||| (pmkT n w f d (lo + (1 <<< d)) <<< (w * (1 <<< d))) :=
   rfl
 
-private theorem one_shiftLeft' (d : Nat) : (1 <<< d) = 2 ^ d := by
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 private theorem enc_one' (w : Nat) (f : Nat → Nat) : enc w f 1 = f 0 := by
   rw [show (1 : Nat) = 0 + 1 from rfl, enc_succ, enc_zero, Nat.mul_zero, Nat.pow_zero,
     Nat.mul_one, Nat.zero_add]
@@ -86,7 +83,7 @@ theorem pmkT_eq {n w : Nat} {f : Nat → Nat} (hf : ∀ i < n, f i < 2 ^ w) (d l
       show (if lo + 2 ^ d + i < n then f (lo + 2 ^ d + i) else 0)
           = (if lo + (2 ^ d + i) < n then f (lo + (2 ^ d + i)) else 0)
       simp only [Nat.add_assoc]
-    rw [pmkT_succ', one_shiftLeft', ih lo, ih (lo + 2 ^ d), lor_shiftLeft_eq_add hA,
+    rw [pmkT_succ', Nat.one_shiftLeft, ih lo, ih (lo + 2 ^ d), lor_shiftLeft_eq_add hA,
       Nat.pow_succ, Nat.mul_two, enc_add, hB]
 
 theorem pmk_eq {n w : Nat} {f : Nat → Nat} (hn : n ≤ 2 ^ 24) (hf : ∀ i < n, f i < 2 ^ w) :
@@ -155,3 +152,25 @@ theorem packL_eq {w : Nat} {l : List Nat} (hl : ∀ x ∈ l, x < 2 ^ w) :
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KS.PK
+open CFSG.KS
+open CFSG.KS.Mathieu
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.PK
+open CFSG.KS
+open CFSG.KS.Mathieu
+
+public theorem allLtU_iff (n : Nat) (l : List UInt32) : allLtU n l = true ↔ ∀ x ∈ l, x.toNat < n := by
+  induction l with
+  | nil => exact ⟨fun _ x hx => absurd hx (by simp), fun _ => rfl⟩
+  | cons x l ih =>
+    have h : allLtU n (x :: l) = (Nat.blt x.toNat n && allLtU n l) := by
+      rw [← bAnd_eq]
+      rfl
+    rw [h, Bool.and_eq_true, Nat.blt_eq, ih]
+    simp
+
+end CFSG.KS.PK

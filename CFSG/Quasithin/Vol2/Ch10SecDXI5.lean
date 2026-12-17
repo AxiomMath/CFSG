@@ -27,7 +27,7 @@ theorem mem_centralizer_V2 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
     (hl : l ∈ L) :
     l ∈ Subgroup.centralizer ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) :=
   Subgroup.mem_centralizer_iff.mpr fun _ hw =>
-    ((Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hw)) l hl).symm
+    ((Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hw)) l hl).symm
 
 theorem mem_of_pow_mul_mem
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)

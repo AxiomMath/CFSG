@@ -120,19 +120,6 @@ private theorem exists_smul_of_forall_sum_eq_zero {r : ℕ} [Fact p.Prime]
     · intro hj
       exact absurd (Finset.mem_univ j) hj
 
-private theorem iform_self_root_cases
-    (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    iform α α = 2 ∨ iform α α = 4 := by
-  rcases hτ with rfl | rfl | rfl | rfl
-  · exact Or.inl (SimplyLacedCover.iform_self_eq_two (τ := .E6)
-      (fun i => by simp [Tag.symmetrizer]) hα)
-  · exact Or.inl (SimplyLacedCover.iform_self_eq_two (τ := .E7)
-      (fun i => by simp [Tag.symmetrizer]) hα)
-  · exact Or.inl (SimplyLacedCover.iform_self_eq_two (τ := .E8)
-      (fun i => by simp [Tag.symmetrizer]) hα)
-  · exact CFSG.SeitzReduction.F4Pilot.iform_self_eq_two_or_four hα
-
 private theorem abs_iform_le_three
     {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β)
     (hαα : iform α α = 2 ∨ iform α α = 4) (hββ : iform β β = 2 ∨ iform β β = 4)

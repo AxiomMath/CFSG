@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourFinish
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7Dim
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -167,7 +168,7 @@ theorem relIndex_six_of_natural
   set N := ⁅gnV T, K⁆
   obtain ⟨g, W, π, hg, hWV, hZW, hWK, hker, heq⟩ := hn
   have hMN : (⁅W, K⁆ : Subgroup X) ≤ N := Subgroup.commutator_mono hWV le_rfl
-  have hQT := CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+  have hQT := Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   obtain ⟨-, h46⟩ := FiveThreeAlt.a7_clause_dim T hX.charTwo hQT L hY.1 hJ eL
   have hMK : K ≤ Subgroup.normalizer ((⁅W, K⁆ : Subgroup X) : Set X) := Subgroup.normalizer_commutator_ge_right W K
   have hV := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.isElemAbelian_gnV T hX

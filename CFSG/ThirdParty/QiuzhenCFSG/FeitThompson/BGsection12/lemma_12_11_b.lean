@@ -17,7 +17,7 @@ section Section12
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_pCore_characteristic
+public theorem CFSG.section12_pCore_characteristic
     {R : Type*} [Group R] {p : ℕ} [Fact p.Prime] :
     (pCore p R).Characteristic := by
   rw [Subgroup.characteristic_iff_map_eq]
@@ -46,194 +46,6 @@ private theorem CFSG.section12_pCore_characteristic
         hmap_symm.symm
       _ ≤ (pCore p R).map φ.toMonoidHom := Subgroup.map_mono hsymm_le
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_pSubgroup_le_pCore_of_nilpotent
-    {R : Type*} [Group R] [Finite R] [Group.IsNilpotent R]
-    {p : ℕ} [Fact p.Prime] {B : Subgroup R} (hBp : IsPGroup p B) :
-    B ≤ pCore p R := by
-  obtain ⟨S, hB_le_S⟩ := IsPGroup.exists_le_sylow (G := R) (p := p) hBp
-  have hS_normal : (S : Subgroup R).Normal :=
-    Group.IsNilpotent.sylow_normal (p := p) inferInstance S
-  exact hB_le_S.trans (le_sSup ⟨hS_normal, S.isPGroup⟩)
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_commutator_le_left_of_le_normalizer
-    {K A : Subgroup G}
-    (hAK : A ≤ Subgroup.normalizer (K : Set G)) :
-    ⁅K, A⁆ ≤ K := by
-  let L : Subgroup G := A ⊔ K
-  have hKnorm : (K.subgroupOf L).Normal := by
-    simpa [L] using
-      Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := A) (N := K) hAK
-  have : (K.subgroupOf L).Normal := hKnorm
-  intro x hx
-  have hxmap : x ∈ (⁅K.subgroupOf L, A.subgroupOf L⁆).map L.subtype := by
-    rw [commutator_subgroupOf_map_eq L A K le_sup_left le_sup_right]
-    exact hx
-  rcases Subgroup.mem_map.mp hxmap with ⟨y, hy, rfl⟩
-  exact (Subgroup.commutator_le_left
-    (H₁ := K.subgroupOf L) (H₂ := A.subgroupOf L)) hy
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_commutator_le_right_of_normal_subgroupOf
-    {M N K A : Subgroup G}
-    (hNle : N ≤ M) (hKle : K ≤ M) (hAle : A ≤ N)
-    [hNnorm : (N.subgroupOf M).Normal] :
-    ⁅K, A⁆ ≤ N := by
-  intro x hx
-  have hA_le_M : A ≤ M := hAle.trans hNle
-  have hxmap : x ∈ (⁅K.subgroupOf M, A.subgroupOf M⁆).map M.subtype := by
-    rw [commutator_subgroupOf_map_eq M A K hA_le_M hKle]
-    exact hx
-  rcases Subgroup.mem_map.mp hxmap with ⟨y, hy, rfl⟩
-  have hyN : y ∈ N.subgroupOf M := by
-    have hAle_sub : A.subgroupOf M ≤ N.subgroupOf M := by
-      intro z hz
-      exact hAle hz
-    exact (Subgroup.commutator_mono (le_refl (K.subgroupOf M)) hAle_sub
-      |>.trans (Subgroup.commutator_le_right
-        (H₁ := K.subgroupOf M) (H₂ := N.subgroupOf M))) hy
-  exact hyN
-
-omit [IsMinCE G] in
-private theorem CFSG.section12_subgroup_le_pPrimeCore_of_hasNormalPComplement_of_not_dvd
-    {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-    {B : Subgroup H} (hcomp : HasNormalPComplement p H)
-    (hpB : ¬ p ∣ Nat.card B) :
-    B ≤ pPrimeCore p H := by
-  classical
-  let q : H →* H ⧸ pPrimeCore p H := QuotientGroup.mk' (pPrimeCore p H)
-  have hquotp : IsPGroup p (H ⧸ pPrimeCore p H) :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) (H := H) hcomp
-  have hBmap_bot : B.map q = ⊥ := by
-    by_contra hne
-    have hcard_ne_one : Nat.card (B.map q) ≠ 1 := by
-      intro hcard
-      exact hne ((Subgroup.card_eq_one (H := B.map q)).mp hcard)
-    have hBmap_p : IsPGroup p (B.map q) :=
-      hquotp.to_subgroup (B.map q)
-    obtain ⟨n, hcard⟩ := hBmap_p.exists_card_eq
-    have hp_dvd_map : p ∣ Nat.card (B.map q) := by
-      cases n with
-      | zero =>
-          exfalso
-          exact hcard_ne_one (by simpa [hcard])
-      | succ n =>
-          refine ⟨p ^ n, ?_⟩
-          calc
-            Nat.card (B.map q) = p ^ (n + 1) := hcard
-            _ = p ^ n * p := by rw [pow_succ]
-            _ = p * p ^ n := Nat.mul_comm _ _
-    exact hpB (hp_dvd_map.trans (Subgroup.card_map_dvd (H := B) q))
-  have hB_le_ker : B ≤ q.ker :=
-    (Subgroup.map_eq_bot_iff (H := B) (f := q)).mp hBmap_bot
-  have hker_eq : q.ker = pPrimeCore p H := by
-    simp [q]
-  rwa [hker_eq] at hB_le_ker
-
-omit [IsMinCE G] in
-private theorem CFSG.section12_isNilpotent_of_hasNormalPComplements
-    {H : Type*} [Group H] [Finite H]
-    (hcomp : ∀ p : Nat.Primes, p.val ∣ Nat.card H → HasNormalPComplement p.val H) :
-    Group.IsNilpotent H := by
-  classical
-  have hnil_iff := (Group.isNilpotent_of_finite_tfae (G := H)).out 1 4
-  rw [hnil_iff]
-  intro p hp P
-  by_cases hpH : p ∣ Nat.card H
-  · let I : Type := {q : Nat.Primes // q.val ∣ Nat.card H ∧ q.val ≠ p}
-    let C : Subgroup H := ⨅ q : I, pPrimeCore q.val H
-    have hP_le_C : (P : Subgroup H) ≤ C := by
-      intro x hx
-      rw [Subgroup.mem_iInf]
-      intro q
-      have : Fact q.val.val.Prime := ⟨q.val.property⟩
-      have hq_not_dvd_P : ¬ q.val.val ∣ Nat.card (P : Subgroup H) := by
-        intro hq_dvd
-        rcases P.isPGroup.exists_card_eq with ⟨n, hcardP⟩
-        have hq_dvd_pow : q.val.val ∣ p ^ n := by
-          simpa [hcardP] using hq_dvd
-        have hq_eq_p : q.val.val = p :=
-          Nat.prime_eq_prime_of_dvd_pow q.val.property hp.out hq_dvd_pow
-        exact q.property.2 hq_eq_p
-      exact section12_subgroup_le_pPrimeCore_of_hasNormalPComplement_of_not_dvd
-        (H := H) (p := q.val.val) (B := (P : Subgroup H))
-        (hcomp q.val q.property.1) hq_not_dvd_P hx
-    have hCnormal : C.Normal := by
-      simpa [C, I] using
-        Subgroup.normal_iInf_normal (fun q : I =>
-          (inferInstance : (pPrimeCore q.val.val H).Normal))
-    have hCp : IsPGroup p C := by
-      refine (IsPGroup.iff_card (p := p) (G := C)).2 ?_
-      have hcard_pos : Nat.card C ≠ 0 := Nat.card_pos.ne'
-      refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hcard_pos ?_⟩
-      intro q hqprime hq_dvd
-      by_cases hqp : q = p
-      · exact hqp
-      · exfalso
-        let q' : Nat.Primes := ⟨q, hqprime⟩
-        have hqH : q'.val ∣ Nat.card H :=
-          hq_dvd.trans (Subgroup.card_subgroup_dvd_card C)
-        let iq : I := ⟨q', hqH, by simpa [q'] using hqp⟩
-        have hC_le_core : C ≤ pPrimeCore q H := by
-          change C ≤ (fun q : I => pPrimeCore q.val.val H) iq
-          exact iInf_le _ iq
-        have hq_core : q ∣ Nat.card (pPrimeCore q H) :=
-          hq_dvd.trans (Subgroup.card_dvd_of_le hC_le_core)
-        have : Fact q.Prime := ⟨hqprime⟩
-        exact ((hqprime.coprime_iff_not_dvd).1
-          (pPrimeCore_coprime_card (G := H) (p := q))) hq_core
-    have hC_eq_P : C = (P : Subgroup H) :=
-      (P.maximal_isPGroup.eq_of_le hCp hP_le_C).symm
-    rw [← hC_eq_P]
-    exact hCnormal
-  · have hPbot : (P : Subgroup H) = ⊥ := by
-      rcases P.isPGroup.card_eq_or_dvd with hcard | hp_dvd_P
-      · exact (Subgroup.card_eq_one (H := (P : Subgroup H))).mp hcard
-      · exact False.elim
-          (hpH (hp_dvd_P.trans (Subgroup.card_subgroup_dvd_card (P : Subgroup H))))
-    rw [hPbot]
-    infer_instance
-
-omit [IsMinCE G] in
-private theorem CFSG.section12_hasNormalPComplement_quotient_of_le_pPrimeCore
-    {H : Type*} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
-    {p : ℕ} [Fact p.Prime]
-    (hN_le_core : N ≤ pPrimeCore p H) (hcomp : HasNormalPComplement p H) :
-    HasNormalPComplement p (H ⧸ N) := by
-  classical
-  let q : H →* H ⧸ N := QuotientGroup.mk' N
-  let C : Subgroup (H ⧸ N) := (pPrimeCore p H).map q
-  have hCnormal : C.Normal :=
-    Subgroup.Normal.map (H := pPrimeCore p H) (inferInstance : (pPrimeCore p H).Normal) q
-      (QuotientGroup.mk'_surjective N)
-  have hCcop : Nat.Coprime p (Nat.card C) := by
-    exact Nat.Coprime.of_dvd_right
-      (Subgroup.card_map_dvd (H := pPrimeCore p H) q)
-      (pPrimeCore_coprime_card (G := H) (p := p))
-  have hquot_core_p : IsPGroup p (H ⧸ pPrimeCore p H) :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
-      (p := p) (H := H) hcomp
-  have hquot_p : IsPGroup p ((H ⧸ N) ⧸ C) := by
-    let e : (H ⧸ N) ⧸ C ≃* H ⧸ pPrimeCore p H :=
-      QuotientGroup.quotientQuotientEquivQuotient
-        (N := N) (M := pPrimeCore p H) hN_le_core
-    exact hquot_core_p.of_equiv e.symm
-  exact ⟨C, hCnormal, hCcop, hquot_p⟩
-
-private theorem CFSG.section12_mbetaSubgroup_le_msigmaSubgroup
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) :
-    section10MbetaSubgroup M ≤ section10MsigmaSubgroup M := by
-  have hβsub_sigma : IsPiSubgroup (G := M) (section10SigmaPrimes M)
-      (section10MbetaSubgroup M) := by
-    intro r hr
-    have hrβ : r ∈ section10BetaPrimes M :=
-      (lemma_10_8_a (G := G) hM).2.p_in_pi_of_p_dvd_card r hr
-    exact section12_sigmaPrimes_mem_of_alphaPrimes_mem hM hrβ.1
-  simpa [section10MsigmaSubgroup] using
-    (le_piCore_of_normal_isPiSubgroup (G := M) (section10SigmaPrimes M)
-      (section10MbetaSubgroup M) hβsub_sigma)
-
 private theorem CFSG.section12_derived_quotient_mbeta_hasNormalPComplement
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) {p : Nat.Primes}
     (hp_dvd :
@@ -246,7 +58,7 @@ private theorem CFSG.section12_derived_quotient_mbeta_hasNormalPComplement
   let N : Subgroup M := section10MbetaSubgroup M
   let D : Subgroup M := derivedSubgroup M
   have hNleD : N ≤ D := by
-    exact (section12_mbetaSubgroup_le_msigmaSubgroup (G := G) hM).trans
+    exact (CFSG.section10_mbetaSubgroup_le_msigmaSubgroup (G := G) hM).trans
       (theorem_10_2_c (G := G) hM).2
   let Nsub : Subgroup D := N.subgroupOf D
   have hNHall : IsHallSubgroup (section10BetaPrimes M) N :=
@@ -271,7 +83,7 @@ private theorem CFSG.section12_derived_quotient_mbeta_hasNormalPComplement
   have hpβ : p ∉ section10BetaPrimes M :=
     hNHall.p_in_pi_of_p_dvd_index p hp_dvd_Nidx
   have hcompD : HasNormalPComplement p.val D :=
-    (lemma_10_8_c (G := G) hM hpM hpβ).1
+    (CFSG.section10_normalPComplements_of_not_mem_beta (G := G) hM hpM hpβ).1
   have hp_not_dvd_Nsub : ¬ p.val ∣ Nat.card Nsub := by
     intro hpNsub
     have hcard : Nat.card Nsub = Nat.card N := by
@@ -282,9 +94,9 @@ private theorem CFSG.section12_derived_quotient_mbeta_hasNormalPComplement
       simpa [hcard] using hpNsub
     exact hpβ (hNHall.p_in_pi_of_p_dvd_card p hpN)
   have hNsub_le_core : Nsub ≤ pPrimeCore p.val D :=
-    section12_subgroup_le_pPrimeCore_of_hasNormalPComplement_of_not_dvd
+    CFSG.section10_subgroup_le_pPrimeCore_of_hasNormalPComplement_of_not_dvd
       (H := D) (p := p.val) (B := Nsub) hcompD hp_not_dvd_Nsub
-  exact section12_hasNormalPComplement_quotient_of_le_pPrimeCore
+  exact BenderSuzuki.External.hkt_hasNormalPComplement_quotient_of_le_pPrimeCore
     (H := D) (N := Nsub) (p := p.val) hNsub_le_core hcompD
 
 private theorem CFSG.section12_derived_quotient_mbeta_nilpotent
@@ -292,7 +104,7 @@ private theorem CFSG.section12_derived_quotient_mbeta_nilpotent
     Group.IsNilpotent
       (derivedSubgroup M ⧸ (section10MbetaSubgroup M).subgroupOf (derivedSubgroup M)) := by
   classical
-  exact section12_isNilpotent_of_hasNormalPComplements
+  exact CFSG.section10_isNilpotent_of_hasNormalPComplements
     (H := derivedSubgroup M ⧸
       (section10MbetaSubgroup M).subgroupOf (derivedSubgroup M))
     (fun r hr =>
@@ -504,8 +316,8 @@ public theorem CFSG.lemma_12_11_b
       have hQ_norm_A : QG ≤ Subgroup.normalizer (A : Set G) :=
         hQG_le_E.trans hE_norm_A
       simpa [C] using
-        section12_commutator_le_left_of_le_normalizer
-          (G := G) (K := A) (A := QG) hQ_norm_A
+        Quasithin.F112W.commutator_le_self_of_le_normalizer
+          (Y := G) (V := A) (A := QG) hQ_norm_A
     have hC_ne_bot : C ≠ ⊥ := by
       intro hCbot
       have hQG_le_cent : QG ≤ subgroupCentralizerIn E A := by
@@ -544,7 +356,7 @@ public theorem CFSG.lemma_12_11_b
     have hA_sub_D : A.subgroupOf Mstar ≤ D :=
       hA_sub_sigma.trans (by simpa [D] using (theorem_10_2_c (G := G) hMstar.1).2)
     have hα_le_D : α ≤ D := by
-      exact (section12_mbetaSubgroup_le_msigmaSubgroup (G := G) hMstar.1).trans
+      exact (CFSG.section10_mbetaSubgroup_le_msigmaSubgroup (G := G) hMstar.1).trans
         (theorem_10_2_c (G := G) hMstar.1).2
     have : α.Normal := by
       dsimp [α]
@@ -583,7 +395,7 @@ public theorem CFSG.lemma_12_11_b
     have hQbarD_le_pcore : QbarD ≤ PbarSub := by
       have : Group.IsNilpotent Dbar := hDbar_nil
       simpa [PbarSub] using
-        section12_pSubgroup_le_pCore_of_nilpotent
+        CFSG.section12_pSubgroup_le_pCore_of_nilpotent_pre
           (R := Dbar) (p := q.val) (B := QbarD) hQbarD_q
     let Pbar : Subgroup (Mstar ⧸ α) := PbarSub.map Dbar.subtype
     have hPbar_norm : Pbar.Normal := by
@@ -625,7 +437,7 @@ public theorem CFSG.lemma_12_11_b
     have hC_le_N : C ≤ N := by
       have : (N.subgroupOf Mstar).Normal := hNnorm
       simpa [C] using
-        section12_commutator_le_right_of_normal_subgroupOf
+        CFSG.section12_commutator_le_right_of_normal_subgroupOf_pre
           (G := G) (M := Mstar) (N := N) (K := A) (A := QG)
           hNle hA_le_Mstar hQG_le_N
     have hCp : IsPGroup p.val C := by
@@ -635,7 +447,7 @@ public theorem CFSG.lemma_12_11_b
         (Subgroup.subgroupOfEquivOfLe (H := C) (K := A) hC_le_A)
     have hC_pi' : IsPiSubgroup (G := G) (section10PPrimeSet q) C := by
       have hC_pi : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) C :=
-        section8_isPiSubgroup_singleton_of_isPGroup hCp
+        CFSG.isPiSubgroup_singleton_of_isPGroup hCp
       intro r hr
       have hr_single : r ∈ ({p} : Set Nat.Primes) := hC_pi r hr
       have hrp : r = p := by simpa using hr_single
@@ -644,14 +456,14 @@ public theorem CFSG.lemma_12_11_b
       exact hqp (hrq.symm.trans hrp)
     let Cbar : Subgroup (Mstar ⧸ α) := (C.subgroupOf Mstar).map qMstar
     have hCsub_pi' : IsPiSubgroup (G := Mstar) (section10PPrimeSet q) (C.subgroupOf Mstar) :=
-      section12_isPiSubgroup_subgroupOf hC_pi' hC_le_Mstar
+      IsPiSubgroup.subgroupOf hC_pi' hC_le_Mstar
     have hCbar_pi' : IsPiSubgroup (G := Mstar ⧸ α) (section10PPrimeSet q) Cbar := by
       simpa [Cbar] using section12_isPiSubgroup_map hCsub_pi' qMstar
     have hPbar_q : IsPiSubgroup (G := Mstar ⧸ α) ({q} : Set Nat.Primes) Pbar := by
       have hPbar_qgroup : IsPGroup q.val Pbar := by
         dsimp [Pbar, PbarSub]
         exact IsPGroup.map (pCore_isPGroup (G := Dbar) (p := q.val)) Dbar.subtype
-      exact section8_isPiSubgroup_singleton_of_isPGroup hPbar_qgroup
+      exact CFSG.isPiSubgroup_singleton_of_isPGroup hPbar_qgroup
     have hCbar_le_Pbar : Cbar ≤ Pbar := by
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨x, hxC, rfl⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAME
 public import CFSG.ClassicalInvolution.Q3.TL4D1ML32D
 public import CFSG.ClassicalInvolution.Q3.TL4D1M3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ theorem fanoVec_l32 {σ : Perm (Fin 7)} (hσ : σ ∈ l32) :
 theorem fixed_of_line {σ : Perm (Fin 7)} (hσ : σ ∈ l32) (h2 : σ * σ = 1) {x z : Fin 7}
     (h : fanoVec x + fanoVec (σ x) = fanoVec z) : σ z = z := by
   obtain ⟨A, hA⟩ := fanoVec_l32 hσ
-  have hxx : σ (σ x) = x := apply_apply_of_mul_self h2 x
+  have hxx : σ (σ x) = x := sigma_sq_apply h2 x
   apply fanoVec_injective
   rw [hA, ← h, mulVec_add, ← hA, ← hA, hxx, add_comm]
 
@@ -31,8 +32,8 @@ theorem fano_four : ∀ p q r w : Fin 7, p ≠ q → p ≠ r → p ≠ w → q �
 theorem e64_regular : ∀ s ∈ l32, ∀ t ∈ l32, s * s = 1 → t * t = 1 → s * t = t * s → ∀ a,
     s a ≠ a → t a ≠ a → s (t a) ≠ a → ({a, s a, t a, s (t a)} : Finset (Fin 7)) ∈ e64Sets := by
   intro s hs t ht hs2 ht2 hst a hsa hta hsta
-  have hss := apply_apply_of_mul_self hs2
-  have htt := apply_apply_of_mul_self ht2
+  have hss := sigma_sq_apply hs2
+  have htt := sigma_sq_apply ht2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by rw [← Perm.mul_apply, ← hst, Perm.mul_apply]
   have e5 : t a ≠ s a := fun h => hsta (by rw [h, hss])
   have e6 : s (t a) ≠ s a := fun h => hta (s.injective h)

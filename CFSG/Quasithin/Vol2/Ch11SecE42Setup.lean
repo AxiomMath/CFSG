@@ -63,7 +63,7 @@ theorem conjClosure_kOf_eq {L V₁ V₀ : Subgroup G}
       (le_normalizer_conjClosure _ _)) hK.2.2.1
   by_contra hne
   exact hK.2.2.2 _ (lt_of_le_of_ne hK'le hne) (fun h0 => hL₁ (le_bot_iff.mp
-    (h0 ▸ le_conjClosure _ _))) (SecD.conjClosure_perfect (perfectCore_perfect _)) hsub
+    (h0 ▸ le_conjClosure _ _))) (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _)) hsub
 
 theorem kOf_le_kz (hP : SecB.PointFacts) (h1102 : Stmt11_0_2) (h1110 : Stmt11_1_0)
     (h1111 : Stmt11_1_1) (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁)
@@ -107,10 +107,5 @@ theorem pCoreOf_centralizer_ne_bot (h : Hyp11 G T L I n) {z : G}
   intro h0
   rw [h0] at hzO
   exact hz1 (Subgroup.mem_bot.mp (hzO (Subgroup.mem_zpowers z)))
-
-omit [Finite G] in
-theorem le_centralizer_of_mem {z : G} (hz : z ∈ Subgroup.centralizer (T : Set G)) :
-    T ≤ Subgroup.centralizer ({z} : Set G) := fun t ht =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hz t ht)
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

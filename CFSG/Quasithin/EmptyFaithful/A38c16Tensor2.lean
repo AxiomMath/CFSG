@@ -3,17 +3,15 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c16Data
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.A38c16.Tensor
 
 open scoped MatrixGroups Matrix BigOperators
-
-theorem zmod2_cases (u : ZMod 2) : u = 0 ∨ u = 1 := by
-  revert u; decide
-
-theorem zmod2_ne_zero {u : ZMod 2} (h : u ≠ 0) : u = 1 := (zmod2_cases u).resolve_left h
 
 theorem twistMat_zero_eq (x : SL(3, ZMod 2)) : twistMat 0 x = (x : M3) := by simp [twistMat]
 
@@ -114,7 +112,7 @@ theorem simple_M3 (t : ZMod 2 × ZMod 2) (U : Submodule (ZMod 2) M3)
     exact hne (Matrix.ext fun a b => by
       by_contra hh
       exact hcon ⟨a, b, hh⟩)
-  have hab1 : X₀ a b = 1 := zmod2_ne_zero hab
+  have hab1 : X₀ a b = 1 := zmod_two_eq_one hab
   have hunit : ∀ c d : Fin 3, Matrix.single c d (1 : ZMod 2) ∈ U := by
     intro c d
     have h1 := hRE b d _ (hLE c a X₀ hX₀)
@@ -157,22 +155,6 @@ theorem exists_twist_col (ε : ZMod 2) (l : Fin 3) :
 section Classification
 
 open CFSG.QuasithinUnique.Setup.Family CFSG.ComponentClassification
-
-theorem isSimpleGroup_SL3 : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-  have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [eq_bot_iff]
-    intro A hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    have key : ∀ r : ZMod 2, r ^ 3 = 1 → r = 1 := by decide
-    have hr1 : r = 1 := key r (by rwa [Fintype.card_fin] at hr)
-    rw [Subgroup.mem_bot]
-    exact Subtype.ext (by rw [← hrA, hr1]; simp)
-  have hs := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  have e : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
-  exact (MulEquiv.isSimpleGroup_congr e).mpr hs
 
 theorem classify_rep (R : SL(3, ZMod 2) →* GL (Fin 3) (ZMod 2)) (hR : Function.Injective R) :
     ∃ (ε : ZMod 2) (P : GL (Fin 3) (ZMod 2)), ∀ x : SL(3, ZMod 2),
@@ -324,7 +306,7 @@ theorem exists_copy [Finite V] (ρ : G →* Module.End (ZMod 2) V) (θ : G ≃* 
     rw [matHom_mulVec]
     simp [β, restrictHom_apply]
   have hRθ : Function.Injective Rθ := by
-    have : IsSimpleGroup SL(3, ZMod 2) := isSimpleGroup_SL3
+    have : IsSimpleGroup SL(3, ZMod 2) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Rθ.ker with hker | hker
     · exact (MonoidHom.ker_eq_bot_iff Rθ).mp hker
     · exfalso

@@ -22,8 +22,6 @@ theorem mem_planeSub_iff (i : ℕ) (x : W) :
     x ∈ planeSub i ↔ ∃ c : Fin 3 → F4, ∑ a, c a • planeVec i a = x :=
   Submodule.mem_span_range_iff_exists_fun F4
 
-theorem hermStd_swap' (x y : W) : hermStd y x = hermStd x y ^ 2 := hermStd_swap x y
-
 theorem hermStd_span_eq_zero {v : Fin 3 → W} (h : ∀ a b, hermStd (v a) (v b) = 0) {x y : W}
     (hx : x ∈ Submodule.span F4 (Set.range v)) (hy : y ∈ Submodule.span F4 (Set.range v)) :
     hermStd x y = 0 := by
@@ -56,10 +54,10 @@ theorem planeVec_orth {i : ℕ} (hi : i < 891) (a b : Fin 3) :
   have e : ∀ c d : ℕ, hermC c d = 0 → hermStd (vecOfCode c) (vecOfCode d) = 0 := by
     intro c d hcd
     rw [hermC_vecOfCode] at hcd
-    exact (code_eq_zero_iff _).1 hcd
+    exact (AGLEmbedding.code_val_eq_zero_iff _).1 hcd
   have e' : ∀ c d : ℕ, hermC c d = 0 → hermStd (vecOfCode d) (vecOfCode c) = 0 := by
     intro c d hcd
-    rw [hermStd_swap', e c d hcd]
+    rw [CFSG.Fischer.hermStd_swap, e c d hcd]
     ring
   fin_cases a <;> fin_cases b
   · exact e _ _ h11
@@ -166,7 +164,7 @@ theorem finrank_conjSub (S : Submodule F4 W) : finrank F4 (conjSub S) = finrank 
 theorem finrank_orthSub_add (S : Submodule F4 W) :
     finrank F4 (orthSub S) + finrank F4 S = 6 := by
   have hnd : (Matrix.toBilin' (1 : Matrix (Fin 6) (Fin 6) F4)).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero (by simp))
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero (by simp))
   have h := LinearMap.BilinForm.finrank_orthogonal hnd (conjSub S)
   have hort : orthSub S =
       (Matrix.toBilin' (1 : Matrix (Fin 6) (Fin 6) F4)).orthogonal (conjSub S) := by
@@ -273,9 +271,9 @@ theorem testBit_vecMask_iff (T : ℕ × ℕ × ℕ) (x : W) :
     rw [Fin.sum_univ_three]
     exact codeOf_injective hdx
   · rintro ⟨c, rfl⟩
-    have h0 := code_lt (c 0)
-    have h1 := code_lt (c 1)
-    have h2 := code_lt (c 2)
+    have h0 := AGLEmbedding.code_val_lt (c 0)
+    have h1 := AGLEmbedding.code_val_lt (c 1)
+    have h2 := AGLEmbedding.code_val_lt (c 2)
     refine ⟨(c 0).code.val + 4 * (c 1).code.val + 16 * (c 2).code.val, by omega, ?_⟩
     have e0 : ((c 0).code.val + 4 * (c 1).code.val + 16 * (c 2).code.val) % 4 =
         (c 0).code.val := by omega

@@ -106,3 +106,19 @@ theorem higher_linear_outer_order_divides_field_gcd_bound {k : Type} [Field k] {
     _ = 2 * f * Nat.gcd n (p ^ f - 1) := by ring
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.OddStandard.AltStdSec
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL scalars)
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
+variable {K : Type} [Field K]
+
+public theorem card_outer_dvd_four (hK : Nat.card K = 4) :
+    Nat.card (Outer (projectiveSL 4 K)) ∣ 4 :=
+  CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.higher_linear_outer_order_divides_field_gcd_bound
+    (k := K) (p := 2) (f := 2) (n := 4) Nat.prime_two (by norm_num) (by norm_num)
+    (by rw [hK]; norm_num)
+
+end CFSG.OddStandard.AltStdSec

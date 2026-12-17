@@ -34,9 +34,9 @@ theorem conj_eq_of_mulT {σ d x : Perm (Fin 6)} (h : mulT (tab σ) (tab d) = mul
   rw [tab_injective h, mul_inv_cancel_right]
 
 theorem wlog_pair {d e : Perm (Fin 6)} (hd : d * d = 1) (he : e * e = 1) (hne : d ≠ e)
-    (hc : d * e = e * d) (h1 : e.support.card = d.support.card)
-    (h2 : (d * e).support.card = d.support.card) :
-    d.support.card = 4 ∧ ∃ σ : Perm (Fin 6),
+    (hc : d * e = e * d) (h1 : e.supportFinset.card = d.supportFinset.card)
+    (h2 : (d * e).supportFinset.card = d.supportFinset.card) :
+    d.supportFinset.card = 4 ∧ ∃ σ : Perm (Fin 6),
       (σ * d * σ⁻¹ = dA ∧ σ * e * σ⁻¹ = eA) ∨ (σ * d * σ⁻¹ = dB ∧ σ * e * σ⁻¹ = eB) := by
   obtain ⟨h4, s, hs, hcases⟩ := wlogT (tab d) (tab_mem_invsT hd) (tab e) (tab_mem_invsT he)
     (by rw [suppT_tab, suppT_tab, h1]) (fun h => hne (tab_injective h))

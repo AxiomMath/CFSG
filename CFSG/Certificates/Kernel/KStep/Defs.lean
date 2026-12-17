@@ -170,17 +170,255 @@ theorem rhoStepN_eq (n lg : ℕ) (F : Fix) (s a d X A W : Nat) :
     rhoStepN n F s a d X A W = rhoG (opsN n lg) F s a d X A W :=
   rfl
 
-theorem xiStep_eq (F : Fix) (X A W : Nat) : xiStep F X A W = xiG ops15 F X A W := rfl
+set_option maxRecDepth 100000 in
+theorem xiStep_eq (F : Fix) (X A W : Nat) : xiStep F X A W = xiG ops15 F X A W := by
+  unfold xiStep xiG colxi colxiG wht4 wht4G pinW pinWG ops15
+  dsimp only
 
-theorem xiStepN_eq (n lg : ℕ) (F : Fix) (X A W : Nat) : xiStepN n lg F X A W = xiG (opsN n lg) F X A W :=
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 131072 in
+theorem xiStepN_eq (n lg : ℕ) (F : Fix) (X A W : Nat) : xiStepN n lg F X A W = xiG (opsN n lg) F X A W := by
+  unfold xiStepN xiG colxiN colxiG wht4N wht4G pinWN pinWG opsN
+  dsimp only
   rfl
 
-theorem tauStep_eq (F : Fix) (X A W : Nat) : tauStep F X A W = tauG ops15 F X A W := rfl
+set_option maxRecDepth 100000 in
+theorem tauStep_eq (F : Fix) (X A W : Nat) : tauStep F X A W = tauG ops15 F X A W := by
+  unfold tauStep tauG transp transpG wht6 wht6G ops15
+  dsimp only
 
 theorem tauStepN_eq (n lg : ℕ) (F : Fix) (X A W : Nat) :
-    tauStepN n lg F X A W = tauG (opsN n lg) F X A W :=
+    tauStepN n lg F X A W = tauG (opsN n lg) F X A W := by
+  unfold tauStepN tauG transpN transpG wht6N wht6G opsN
+  dsimp only
   rfl
 
 end CFSG.KC.KStep
 
 end
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem listPack_cons (x : ℕ) (l : List ℕ) :
+    listPack (x :: l) = (x + ((listPack l).1 <<< 5), (listPack l).2.1 + 1,
+      andB (Nat.blt x 24) (listPack l).2.2) := rfl
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.MonsterConv.Perm
+
+public theorem ones_lt (W : ℕ) : ones W < 2 ^ W := by
+  rw [Benes.ones_eq]
+  exact Nat.sub_lt (Nat.two_pow_pos W) Nat.one_pos
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.Monster.AxisCount
+
+public theorem permInv_get {arr : Array ℕ} (hs : ∀ j < 24, ∃ i < 24, arr[i]! = j) {j : ℕ} (hj : j < 24) :
+    (Native.permInv arr)[j]! < 24 ∧ arr[(Native.permInv arr)[j]!]! = j := by
+  unfold Native.permInv
+  rw [getElem!_pos (Array.ofFn _) j (by simpa using hj), Array.getElem_ofFn]
+  dsimp only
+  cases hf : (List.range 24).find? (fun k => arr[k]! == j) with
+  | none =>
+    obtain ⟨i, hi, e⟩ := hs j hj
+    rw [List.find?_eq_none] at hf
+    exact absurd (by simpa using e) (hf i (List.mem_range.2 hi))
+  | some k =>
+    have h1 := List.find?_some hf
+    have h2 := List.mem_of_find?_eq_some hf
+    simp only [Option.getD_some]
+    exact ⟨List.mem_range.1 h2, by simpa using h1⟩
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem pe_eq (P i : ℕ) : pe P i = (P >>> (5 * i)) % 32 := by
+  change (P >>> (5 * i)) &&& 31 = _
+  rw [(by rfl : (31 : ℕ) = 2 ^ 5 - 1), Nat.and_two_pow_sub_one_eq_mod]
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem idPlane_SA {b : ℕ} (hb : b < 10) (p : ℕ) :
+    (idPlane SA b).testBit p = (decide (p < SA) && p.testBit b) :=
+  Benes.idPlane_testBit (k := 10) hb p
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem SA_eq : SA = 2 ^ 10 := rfl
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem arrList_eq (arr : Array ℕ) : arrList arr = arr.toList := by
+  cases arr
+  rfl
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.PermAux
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem pi0N_of_even {x : ℕ} (h : x.testBit 0 = false) : pi0N x = x := by
+  unfold pi0N
+  rw [ite_eq_right (by simp [h]), Nat.xor_zero]
+
+end CFSG.KC.KStep.PermAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem idPlane_SX {b : ℕ} (hb : b < 17) (p : ℕ) :
+    (idPlane SX b).testBit p = (decide (p < SX) && p.testBit b) :=
+  Benes.idPlane_testBit (k := 17) hb p
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.PermAux
+
+public theorem two_hN {np : ℕ} (hnp : 1 ≤ np) : 2 * hN np = 1 := by
+  unfold hN
+  rw [← pow_succ', Nat.sub_add_cancel hnp]
+  have h0 : ((2 ^ np - 1 : ℕ) : ZMod (2 ^ np - 1)) = 0 := ZMod.natCast_self _
+  rw [Nat.cast_sub Nat.one_le_two_pow] at h0
+  push_cast at h0
+  exact sub_eq_zero.mp h0
+
+end CFSG.KC.KStep.PermAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.Monster.B.Rep4371.Native
+variable {M : ℕ}
+
+public theorem sgnI_mul (b : Bool) (x : ZMod M) : ((sgnI b : ℤ) : ZMod M) * x = if b then -x else x := by
+  cases b <;> simp [sgnI]
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.RhoAux
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem pi0N_bit0 (x : ℕ) : (pi0N x).testBit 0 = false := by
+  unfold pi0N
+  cases h : x.testBit 0
+  · rw [ite_eq_right (by simp), Nat.xor_zero, h]
+  · rw [ite_eq_left rfl, Nat.testBit_xor, h]
+    rfl
+
+end CFSG.KC.KStep.RhoAux
+
+namespace CFSG.KC.KStep.PermAux
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem pi0N_lt {a : ℕ} (ha : a < 4096) : pi0N a < 4096 := by
+  unfold pi0N
+  have : (if a.testBit 0 = true then 63 else 0) < 2 ^ 12 := by split_ifs <;> decide
+  exact Nat.xor_lt_two_pow (n := 12) ha this
+
+end CFSG.KC.KStep.PermAux
+
+namespace CFSG.KC.KStep.RhoAux
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem pairN_comm (a d : ℕ) : pairN a d = pairN d a := by
+  unfold pairN
+  rw [Nat.and_comm]
+
+end CFSG.KC.KStep.RhoAux
+
+namespace CFSG.KC.KStep.RhoAux
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem pi0N_xor_even {m a : ℕ} (h : m.testBit 0 = false) : pi0N (m ^^^ a) = m ^^^ pi0N a := by
+  unfold pi0N
+  rw [Nat.testBit_xor, h, Bool.false_xor, Nat.xor_assoc]
+
+end CFSG.KC.KStep.RhoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem testBit_selB_toNat (b : Bool) (m p : ℕ) : (selB b.toNat m).testBit p = (b && m.testBit p) := by
+  rw [CFSG.KC.Trace6091.selB_toNat]
+  cases b <;> simp
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem selB_toNat_lt {b : Bool} {m S : ℕ} (hm : m < 2 ^ S) : selB b.toNat m < 2 ^ S := by
+  rw [CFSG.KC.Trace6091.selB_toNat]
+  cases b
+  · exact Nat.two_pow_pos S
+  · exact hm
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.RhoAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem testBit_selB_bitN (x i m p : ℕ) :
+    (selB (bitN x i) m).testBit p = (x.testBit i && m.testBit p) := by
+  rw [Trace6091.bitN_eq, Trace6091.selB_toNat]
+  cases x.testBit i <;> simp
+
+end CFSG.KC.KStep.RhoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem mux_lt {S m x y : ℕ} (hm : m < 2 ^ S) : mux S m x y < 2 ^ S := by
+  change (m &&& x) ||| ((ones S ^^^ m) &&& y) < _
+  exact Nat.or_lt_two_pow (Nat.lt_of_le_of_lt Nat.and_le_left hm)
+    (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.xor_lt_two_pow (ones_lt S) hm))
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.Monster.AxisCount
+open CFSG.Monster.B.Rep4371.Native
+
+public theorem monoRows_get (rm : Bool → ℕ → Bool × Bool × ℕ) {r : ℕ} (hr : r < 4096) :
+    (Native.monoRows rm)[r]! = [(Native.rowIdx (rm (Native.rowEta r) (Native.rowC r)).2.1
+      (rm (Native.rowEta r) (Native.rowC r)).2.2, sgnI (rm (Native.rowEta r) (Native.rowC r)).1)] := by
+  unfold Native.monoRows
+  rw [getElem!_pos _ r (by simp; omega)]
+  simp
+
+end CFSG.KC.KStep.MonoAux

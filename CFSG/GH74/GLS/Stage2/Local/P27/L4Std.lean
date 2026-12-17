@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Local.P27.L4Actual
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Gens
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Dec
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Canon
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,9 +16,6 @@ open Subgroup CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local.P27.Psp4 CFSG.GH74.GLS.St
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {S P₁ P₂ : Subgroup G} {z t w : G} {a : ℕ}
-
-theorem mul_rr_left (t c p q : G) : c * rr t p q = rr t (c * p) q := by
-  simp only [rr, mul_assoc]
 
 namespace DataL4
 
@@ -64,7 +64,7 @@ theorem card_R : Nat.card ↥(P₁ ⊔ P₂) = 2 ^ (2 * a - 1) := by
     exact h.z_ne_one this
   have hker : f.ker = zpowers zz := by
     ext p
-    rw [MonoidHom.mem_ker, mem_zpowers_sq_iff hzz2]
+    rw [MonoidHom.mem_ker, mem_zpowers_sq hzz2]
     obtain ⟨⟨p₁, hp₁⟩, ⟨p₂, hp₂⟩⟩ := p
     have e : f (⟨p₁, hp₁⟩, ⟨p₂, hp₂⟩) = 1 ↔ rr t p₁ p₂ = rr t 1 1 := by
       show rr t p₁ p₂ = 1 ↔ _
@@ -121,7 +121,7 @@ theorem exists_std4 : ∃ (c d : G) (M : ℕ), c ∈ P₁ ∧ d ∈ P₁ ∧ 1 �
   have hzc : ∀ x ∈ P₁, x * z = z * x := fun x hx => h.z_cent x (h.P₁_le hx)
   obtain ⟨c, d, hcP, hdP, hqg, hspan, hz, hwc, hwd⟩ := exists_adapted_gens h.P₁_quat h.z_sq
     h.z_ne_one h.z_mem₁ hzc (fun x hx hx2 hx1 => h.unique_invol hx hx2 hx1)
-    (h.z_cent w h.w_mem).symm h.w_inv (fun hw => h.w_not (mem_sup_left hw)) h.w_norm h.w_dih
+    (h.z_cent w h.w_mem).symm h.w_inv (fun hw => h.w_not (Subgroup.mem_sup_left hw)) h.w_norm h.w_dih
   have ha3 := h.three_le
   have hM : 2 * 2 ^ (a - 3) = 2 ^ (a - 2) := by
     rw [← pow_succ']; congr 1; omega
@@ -177,7 +177,7 @@ theorem eval_four {c d u e y : G} {M : ℕ} (hc : c ∈ P₁) (hd : d ∈ P₁) 
   have hy_rr : y = rr t (c * (w * d * w⁻¹)) (w * d * w⁻¹) * w := by
     rw [hy]
     have : d * (t * d * t⁻¹) = rr t d d := rfl
-    rw [this, hwrr, ← mul_assoc, mul_rr_left]
+    rw [this, hwrr, ← mul_assoc, Data.part_mul_rr]
   have hP : c * (w * d * w⁻¹) ∈ P₁ := mul_mem hc hωd
   have hey : e * y = rr t (c₀ * (w * d * w⁻¹)) (c₀ * (c * (w * d * w⁻¹))) * (t * w) := by
     rw [he, hu_rr, hy_rr]
@@ -191,7 +191,7 @@ theorem eval_four {c d u e y : G} {M : ℕ} (hc : c ∈ P₁) (hd : d ∈ P₁) 
   have hp1 : c₀ * (w * d * w⁻¹) ∈ P₁ := mul_mem hc0 hωd
   have hq1 : c₀ * (c * (w * d * w⁻¹)) ∈ P₁ := mul_mem hc0 hP
   have hωp1 : w * (c₀ * (w * d * w⁻¹)) * w⁻¹ = c₀⁻¹ * d := by
-    rw [conj_mul' w, hωc0, hωωd]
+    rw [conj_mul_eq_mul_conj w, hωc0, hωωd]
   have hq1_eq : c₀ * (c * (w * d * w⁻¹)) = c₀ * z * d := by
     rw [hwd]
     calc c₀ * (c * (z * c⁻¹ * d)) = c₀ * ((c * z) * c⁻¹ * d) := by simp only [mul_assoc]
@@ -222,7 +222,7 @@ theorem eval_four {c d u e y : G} {M : ℕ} (hc : c ∈ P₁) (hd : d ∈ P₁) 
       _ = (z * z) * d := by group
       _ = d := by rw [h.z_sq, one_mul]
   have hωp2 : w * (c⁻¹ * d) * w⁻¹ = z * d := by
-    rw [conj_mul' w, show w * c⁻¹ * w⁻¹ = c by rw [conj_inv' w, hwc, inv_inv], hwd]
+    rw [conj_mul_eq_mul_conj w, show w * c⁻¹ * w⁻¹ = c by rw [conj_inv' w, hwc, inv_inv], hwd]
     calc c * (z * c⁻¹ * d) = (c * z) * c⁻¹ * d := by simp only [mul_assoc]
       _ = (z * c) * c⁻¹ * d := by rw [hzc]
       _ = z * d := by group
@@ -312,9 +312,9 @@ theorem u0_normal {c d : G} {M : ℕ} (hc : c ∈ P₁) (hz : z = c ^ (2 * M))
     have e1 : rr t c₀ (z * c₀) = rr t c₀ c₀ * z := by
       rw [← hd0.z_mul_rr_right hc0, hzu _ hu_S]
     have e2 : rr t (z * c₀) c₀ = rr t c₀ c₀ * z := by
-      rw [← Data.z_mul_rr_left, hzu _ hu_S]
+      rw [← z_mul_rr_left, hzu _ hu_S]
     have e3 : rr t (z * c₀) (z * c₀) = rr t c₀ c₀ := by
-      rw [← Data.z_mul_rr_left, ← hd0.z_mul_rr_right hc0, ← mul_assoc, h.z_sq, one_mul]
+      rw [← z_mul_rr_left, ← hd0.z_mul_rr_right hc0, ← mul_assoc, h.z_sq, one_mul]
     rcases hconj_c0 p hp with h1 | h1 <;> rcases hconj_c0 q hq with h2 | h2 <;> rw [h1, h2]
     · exact Or.inl rfl
     · exact Or.inr e1
@@ -447,8 +447,8 @@ include hS
 theorem center_eq : (center ↥T).map T.subtype = zpowers z ⊔ zpowers u := by
   have hzT := hS.z_mem_T
   have huT := hS.u_mem_T
-  have hzm : z ∈ zpowers z ⊔ zpowers u := mem_sup_left (mem_zpowers z)
-  have hum : u ∈ zpowers z ⊔ zpowers u := mem_sup_right (mem_zpowers u)
+  have hzm : z ∈ zpowers z ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers z)
+  have hum : u ∈ zpowers z ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers u)
   apply center_map_eq_of_forall
   · exact sup_le (zpowers_le.2 hzT) (zpowers_le.2 huT)
   · intro g hg hcent

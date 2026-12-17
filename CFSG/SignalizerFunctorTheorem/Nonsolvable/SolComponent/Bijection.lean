@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -71,7 +72,7 @@ theorem le_of_map_le_map (hK : IsSolComponent K) {S : Subgroup G} (hS : S.IsSubn
       ((CFSG.perfectResidual S).map S.subtype).map
         (QuotientGroup.mk' (CFSG.solvableRadical G)) := by
     rw [map_perfectResidual_map]
-    exact le_perfectResidual_map_of_isPerfect hKb h
+    exact RankThree.Classical2.le_map_perfectResidual hKb h
   have h2 : K ≤ (CFSG.perfectResidual S).map S.subtype ⊔ CFSG.solvableRadical G := by
     have := Subgroup.map_le_iff_le_comap.mp h1
     rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at this
@@ -133,3 +134,22 @@ theorem oStar_eq_comap_layer [Finite G] :
   exact sup_comm _ _
 
 end CFSG.SignalizerFunctorTheorem.Nonsolvable
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.KAPI
+open CFSG.SignalizerFunctorTheorem.Nonsolvable
+variable {A : Type*} [Group A]
+
+public theorem oStar_eq_top_iff [Finite A] :
+    oStar A = ⊤ ↔ CFSG.layer (A ⧸ CFSG.solvableRadical A) = ⊤ := by
+  rw [oStar_eq_comap_layer]
+  constructor
+  · intro h
+    have := congrArg (Subgroup.map (QuotientGroup.mk' (CFSG.solvableRadical A))) h
+    rwa [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _),
+      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at this
+  · intro h
+    rw [h, Subgroup.comap_top]
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.KAPI

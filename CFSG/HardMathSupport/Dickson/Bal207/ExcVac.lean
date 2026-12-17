@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 import CFSG.HardMathSupport.Dickson.I271.Support.OuterTransport
 import CFSG.HardMathSupport.Solomon.Coordinator.B3LieQuasi
 import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -30,39 +34,6 @@ theorem bal207PlusFamClauses_of_noComp {X : Type} [Group X] {p : ℕ} {K B A : S
   refine ⟨fun b hb hb1 J hJ => absurd hJ (hno b hb hb1 J),
     fun b hb hb1 J hJ _ => absurd hJ (hno b hb hb1 J), ?_⟩
   exact ⟨a, haA, ha1', fun w _ _ _ J hJ => absurd hJ (hno a haA ha1' J)⟩
-
-theorem excVac_false_of_solvable {G : Type} [Group G] [Finite G] {p : ℕ} {X I : Subgroup G}
-    (hX : Group.IsSolvable ↥X) (hI : GLAPComponent p X I) : False := by
-  have hIX : I ≤ X := hI.1
-  have : Group.IsPerfect ↥I := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hI)
-  have : Group.IsSolvable ↥I :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hIX)
-      (Subgroup.inclusion_injective hIX)
-  have : Nontrivial ↥I := (Subgroup.nontrivial_iff_ne_bot I).2 (glaPComponent_ne_bot' hI)
-  exact Group.IsPerfect.not_isSolvable (G := ↥I) inferInstance
-
-theorem excVac_mulAut_eq_one {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
-    (α : MulAut Y) (h : ∀ x : Y, x⁻¹ * α x ∈ Subgroup.center Y) : α = 1 := by
-  let c : Y →* Subgroup.center Y :=
-    { toFun := fun x => ⟨x⁻¹ * α x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        have hx := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        change (x * y)⁻¹ * α (x * y) = (x⁻¹ * α x) * (y⁻¹ * α y)
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by rw [map_mul]; group
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hx]
-          _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group }
-  have hle : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
-  rw [hperf] at hle
-  ext x
-  have h1 : c x = 1 := hle (Subgroup.mem_top x)
-  have h2 : x⁻¹ * α x = 1 := congrArg Subtype.val h1
-  rw [MulAut.one_apply]
-  calc α x = x * (x⁻¹ * α x) := by group
-    _ = x := by rw [h2, mul_one]
 
 theorem excVac_false_of_glaPComponent {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {K : Subgroup X} (hK : CFSG.Open.IsQuasisimple ↥K)
@@ -95,13 +66,13 @@ theorem excVac_false_of_glaPComponent {X : Type} [Group X] [Finite X] {p : ℕ} 
   have hβp : bar α₀ ^ p = 1 := by
     refine MulEquiv.ext fun q => ?_
     obtain ⟨k, rfl⟩ := hπ q
-    rw [← b3Lie_intertwine_pow π α₀ (bar α₀) (hbar α₀), hα₀p]
+    rw [← intertwine_pow π α₀ (bar α₀) (hbar α₀), hα₀p]
     rfl
   have hβ1 : bar α₀ ≠ 1 := by
     intro h1
     apply haK
     have hα1 : α₀ = 1 := by
-      refine excVac_mulAut_eq_one hK.1 α₀ fun k => hker ?_
+      refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hK.1 α₀ fun k => hker ?_
       rw [MonoidHom.mem_ker, map_mul, map_inv, hbar, h1, MulAut.one_apply, inv_mul_cancel]
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
@@ -127,7 +98,7 @@ theorem bal207PlusFamClauses_of_fix_solvable {G : ∀ (S : Type) [Group S], MulA
     rw [ctx.scp.2.1.2 a haB]
     exact one_mem _
   have haK : a ∉ Subgroup.centralizer (K : Set X) :=
-    not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+    not_mem_centralizer_of_faithful ctx.disj haA ha1
   exact excVac_false_of_glaPComponent ctx.prime ctx.comp.2.2 hS haN hap haK hJ
 
 end CFSG.HardMathSupport.Dickson.Bal207

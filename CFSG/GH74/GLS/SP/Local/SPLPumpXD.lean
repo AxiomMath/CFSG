@@ -17,18 +17,6 @@ namespace XCtx
 
 variable {X : Type} [Group X] [Finite X] {z t : X} {A T₁ : Subgroup X}
 
-theorem pow_dvd_le (hX : XCtx X z t A T₁) (L : Subgroup X) {n : ℕ} (hn : 2 ^ n ∣ Nat.card ↥L) :
-    2 ^ n ≤ 2 * Nat.card ↥T₁ ^ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥L) 2 hn
-  have hKp : IsPGroup 2 ↥K := IsPGroup.of_card hK
-  have hP2 : IsPGroup 2 ↥(K.map L.subtype) :=
-    hKp.of_equiv (Subgroup.equivMapOfInjective K L.subtype L.subtype_injective)
-  have hPc : Nat.card ↥(K.map L.subtype) = 2 ^ n := by
-    rw [Subgroup.card_map_of_injective L.subtype_injective, hK]
-  have := hX.bound _ hP2
-  rwa [hPc] at this
-
 theorem card_T₁_le_four (hX : XCtx X z t A T₁) (hA : Nat.card ↥A = 60) : Nat.card ↥T₁ ≤ 4 := by
   obtain ⟨k, hk⟩ := hX.T₁_pgrp.exists_card_eq
   have hdvd : Nat.card ↥T₁ ∣ 60 := hA ▸ Subgroup.card_dvd_of_le hX.T₁_le
@@ -72,7 +60,7 @@ theorem stable_C2
     ⟨hX.gen4, t, Subgroup.mem_center_iff.mpr hX.t_central, hX.orderOf_t⟩ L
   rcases c2Shape_of_inC2 hG hF hC hgen with ⟨-, hsimple⟩ | h2M | h2S
   · rcases hsimple with ⟨p, f, hp, hp2, hfm, hlie⟩ | hL28 | hL33 | hU33 | hSz | hM11
-    · have hf1 : 1 ≤ f := (CFSG.GH74.Generic.stated_of_lieModel_PSL hlie).1.2.1
+    · have hf1 : 1 ≤ f := (Generic.BProg.B2.T4.T4OutCore.stated_PSL hlie).1.2.1
       obtain ⟨F, _, _, e0, hF0, -⟩ := IVK.Proofs2.exists_l2Field_of_hasL2Model hfm
         (⟨p, f, hp, hf1, rfl, hlie⟩ : HasL2Model ↥L (fun r => r = p ^ f))
       exact hX.stable_L2 hL hF0 e0

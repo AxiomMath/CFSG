@@ -6,6 +6,10 @@ public import CFSG.Quasithin.EmptyFaithful.S153DGen3
 public import CFSG.Quasithin.EmptyFaithful.S153DIn16
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,30 +23,6 @@ namespace S153D
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
 section Generic
-
-omit [Finite G] in
-theorem conj_mem_centerOf {P : Subgroup G} {g z : G} (hg : g ∈ Subgroup.normalizer (P : Set G))
-    (hz : z ∈ centerOf P) : g * z * g⁻¹ ∈ centerOf P := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1, ?_⟩
-  refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-  have hy' : g⁻¹ * y * g ∈ P := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) y).mp hy
-    simpa using this
-  have hc : (g⁻¹ * y * g) * z = z * (g⁻¹ * y * g) := Subgroup.mem_centralizer_iff.mp hz.2 _ hy'
-  calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [hc]
-    _ = g * z * g⁻¹ * y := by group
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {S D : Subgroup G} (h : ∀ g ∈ S, ∀ x ∈ D, g * x * g⁻¹ ∈ D) :
-    S ≤ Subgroup.normalizer (D : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have h1 := h g⁻¹ (S.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at h1
 
 theorem forall_commutator_mem_of_comm_ne {L J : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) (hJL : J ≤ Subgroup.normalizer (L : Set G))
@@ -61,7 +41,7 @@ theorem forall_commutator_mem_of_comm_ne {L J : Subgroup G} (hperf : ⁅L, L⁆ 
   · exfalso
     apply hne
     refine le_antisymm hKL ?_
-    have hperfL : Group.IsPerfect ↥L := isPerfect_of_commutator_eq hperf
+    have hperfL : Group.IsPerfect ↥L := isPerfect_of_comm_eq hperf
     have hQp : IsPGroup 2 (↥L ⧸ ⁅L, J⁆.subgroupOf L) := by
       intro q
       induction q using QuotientGroup.induction_on with
@@ -98,12 +78,12 @@ theorem forall_commutator_mem_of_comm_ne {L J : Subgroup G} (hperf : ⁅L, L⁆ 
       have h1 : πL ⁅(⟨k, hkL⟩ : ↥L), (⟨l, hl⟩ : ↥L)⁆ = 1 := by
         rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
         exact (Subgroup.mem_center_iff.mp hcent (πL ⟨l, hl⟩)).symm
-      exact (mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h1)
+      exact (szN4_mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h1)
     have hcomm : ⁅⁅J, L⁆, L⁆ ≤ pCoreOf 2 L := by
       rw [Subgroup.commutator_comm J L]
       exact hKN
     have hLN : L ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := le_normalizer_pCoreOf 2 L
-    have h3 := commutator_commutator_le_of_rotate hLN hLN hJN hKN hcomm
+    have h3 := commutator_commutator_le_of_le_normalizer hLN hLN hJN hKN hcomm
     rw [hperf] at h3
     intro j hj l hl
     have h4 : ⁅l, j⁆ ∈ pCoreOf 2 L := h3 (Subgroup.commutator_mem_commutator hl hj)
@@ -142,8 +122,8 @@ theorem le_pCoreOf_sup_of_centralizes {R J L : Subgroup G} (hRp : IsPGroup 2 R)
         simpa using h1 }
   have hDR : D ≤ R := fun x hx => hx.1
   have hDnorm : L ⊔ R ≤ Subgroup.normalizer (D : Set G) := by
-    refine sup_le (le_normalizer_of_conj_mem fun g hg x hx => ?_)
-      (le_normalizer_of_conj_mem fun g hg x hx => ?_)
+    refine sup_le (CFSG.le_normalizer_of_conj fun g hg x hx => ?_)
+      (CFSG.le_normalizer_of_conj fun g hg x hx => ?_)
     ·
       have hgN : g ∈ Subgroup.normalizer (N : Set G) := hLN hg
       have hc : ⁅g, x⁆ ∈ N := by
@@ -214,14 +194,6 @@ theorem pCoreOf_sup_R153_le (hF : Facts15311 T M V₁ Yp I) {L : Subgroup G} (hL
     pCoreOf 2 (L ⊔ R153 T V₁ Yp) ≤ R153 T V₁ Yp :=
   c2_1_pCore_le (C2Push.isTwoRadicalIn_sup_of_le_normalizer hF.radical hL hLq hRL)
 
-theorem pCoreOf_le_pCoreOf_sup {R L : Subgroup G} (hRL : R ≤ Subgroup.normalizer (L : Set G)) :
-    pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ R) := by
-  have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans le_sup_left)
-    (sup_le (fun g hg => le_normalizer_pCoreOf 2 L hg)
-      (fun g hg => normalizer_le_normalizer_pCoreOf 2 L (hRL hg)))
-    (pCoreOf_isPGroup 2 L)
-
 theorem VZ_le_centerOf (h : Hyp15310 G T Mc M V₁ V₂ Yp t) (c : Ctx15313 T Mc M V₁ V₂ Yp I t)
     (hF : Facts15311 T M V₁ Yp I) {L : Subgroup G} (hL : L ∈ cComp I)
     (hO : pCoreOf 2 (L ⊔ R153 T V₁ Yp) ≤ R153 T V₁ Yp) :
@@ -240,7 +212,7 @@ theorem WL_le_centerOf (h : Hyp15310 G T Mc M V₁ V₂ Yp t) (c : Ctx15313 T Mc
     (hO : pCoreOf 2 (L ⊔ R153 T V₁ Yp) ≤ R153 T V₁ Yp) :
     WL153 T M L ≤ centerOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)) := by
   have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine conjClosure_le fun l hl z hz => conj_mem_centerOf ?_ (VZ_le_centerOf h c hF hL hO hz)
+  refine conjClosure_le fun l hl z hz => F112R.St84.u4q_conj_mem_centerOf ?_ (VZ_le_centerOf h c hF hL hO hz)
   exact le_normalizer_pCoreOf 2 (L ⊔ R153 T V₁ Yp) (Subgroup.mem_sup_left hl)
 
 theorem not_le_centralizer_VZ (h : Hyp15310 G T Mc M V₁ V₂ Yp t) {L : Subgroup G}
@@ -264,7 +236,7 @@ theorem isQuasisimple_autOn_WL (h : Hyp15310 G T Mc M V₁ V₂ Yp t)
   have hker : pCoreOf 2 L ≤ Subgroup.centralizer (WL153 T M L : Set G) := by
     intro x hx
     refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
-    have hxP : x ∈ pCoreOf 2 (L ⊔ R153 T V₁ Yp) := pCoreOf_le_pCoreOf_sup hRL hx
+    have hxP : x ∈ pCoreOf 2 (L ⊔ R153 T V₁ Yp) := H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRL hx
     exact ((Subgroup.mem_centralizer_iff.mp (WL_le_centerOf h c hF hL hO hw).2) x hxP).symm
   exact isQuasisimple_autOn (le_normalizer_conjClosure _ L) hLq hker
     (not_le_centralizer_WL h (le_of_mem_cComp hL) hLn)

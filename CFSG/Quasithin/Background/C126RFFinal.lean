@@ -35,7 +35,7 @@ theorem radFreeStmt_of_e22 (he22 : E2.E22StatementNoN)
       (twoResidual_le_of_isTwoQuotient hK₁H hHN₁
         (B6.isTwoQuotient_of_sup_eq hT.2.1 hHN₁ ((sup_comm T K₁).trans hHK.symm)))
       (GE23.le_twoResidual_of_perfect hK₁H hperf)
-    have hQV := MinParabolic.pCoreOf_le_centralizer hred
+    have hQV := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
     have hA := a134_of_cases hHN hK₁H hHN₁ hres hQV hq hcase
     exact inf_centralizer_le_pCoreOf_of_case_two hmin hred hHV hK₁H hHK hTN hJ'
       (hmult _ (c126_isQuasisimple_of_open hq) hA)

@@ -23,7 +23,7 @@ private theorem nine3_matrixRank_eq_finrank_omegaInvSpace {ι F : Type} [Fintype
     refine LinearMap.ext fun v => ?_
     simp [LinearMap.sub_apply,
       toLinEquiv_apply]
-  rw [Matrix.rank, h, omegaInvSpace, omegaInvNil]
+  rw [← Matrix.finrank_range_mulVecLin, h, omegaInvSpace, omegaInvNil]
 
 private theorem nine3_reflect_mul_ne_of_polar_ne_zero {F V : Type} [Field F] [CharP F 2]
     [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} {x y : V}

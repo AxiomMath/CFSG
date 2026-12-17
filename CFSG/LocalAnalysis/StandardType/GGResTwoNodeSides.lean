@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeDefs
 public import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import TauCeti.Combinatorics.SimpleGraph.BranchComponents
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -13,154 +16,20 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nTn_refl_conj {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (h : GGIsReflection p φ) (ψ : MulAut ↥Bs) :
-    GGIsReflection p (ψ * φ * ψ⁻¹) := by
-  refine ⟨by rw [conj_pow, h.1, mul_one, mul_inv_cancel], ?_⟩
-  rw [← h.2]
-  congr 1
-  refine Nat.card_congr (Equiv.subtypeEquiv (ψ⁻¹ : MulAut ↥Bs).toEquiv fun b => ?_)
-  show ψ (φ (ψ⁻¹ b)) = b ↔ φ (ψ⁻¹ b) = ψ⁻¹ b
-  constructor
-  · intro hb
-    have h1 := congrArg (ψ⁻¹ : MulAut ↥Bs) hb
-    rwa [MulAut.inv_apply_self] at h1
-  · intro hb
-    rw [hb, MulAut.apply_inv_self]
-
-private theorem l05nTn_lin_conj {p : ℕ} [Fact p.Prime] {E : Type} [Group E] {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V) (u φ : MulAut E)
-    {g : Module.Dual (ZMod p) V} {z : V}
-    (hφ : ∀ v, ggLin (p := p) ι φ v = v - g v • z) (v : V) :
-    ggLin (p := p) ι (u * φ * u⁻¹) v =
-      v - g ((ggLin (p := p) ι u).symm v) • ggLin (p := p) ι u z := by
-  rw [map_mul, map_mul, map_inv]
-  show ggLin (p := p) ι u (ggLin (p := p) ι φ ((ggLin (p := p) ι u).symm v)) = _
-  rw [hφ, map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-private theorem l05nTn_closure_conj {E : Type} [Group E] (S : Subgroup E) (u : E) (hu : u ∈ S) :
-    Subgroup.map (MulAut.conj u).toMonoidHom S = S := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hu hy) (Subgroup.inv_mem _ hu)
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨u⁻¹ * x * u, ?_, ?_⟩
-    · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hu) hx) hu
-    · show u * (u⁻¹ * x * u) * u⁻¹ = x
-      group
-
-private theorem l05nTn_rankOne {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] {f f' : Module.Dual (ZMod p) V} {x x' : V}
-    (hf : f x = 2) (_hf' : f' x' = 2) (h : ∀ v, f v • x = f' v • x') :
-    ∃ c : (ZMod p)ˣ, x' = (c : ZMod p) • x ∧ f' = (↑(c⁻¹) : ZMod p) • f := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
-  have hx0 : x ≠ 0 := by
-    intro hx
-    rw [hx, map_zero] at hf
-    exact h2 hf.symm
-  have hfx : f' x ≠ 0 := by
-    intro h0
-    have h1 := h x
-    rw [hf, h0, zero_smul] at h1
-    exact hx0 ((smul_eq_zero.mp h1).resolve_left h2)
-  have hc0 : 2 * (f' x)⁻¹ ≠ 0 := mul_ne_zero h2 (inv_ne_zero hfx)
-  have hxc : x' = (2 * (f' x)⁻¹) • x := by
-    have h1 := h x
-    rw [hf] at h1
-    have h2' : (f' x)⁻¹ • ((2 : ZMod p) • x) = x' := by
-      calc (f' x)⁻¹ • ((2 : ZMod p) • x) = (f' x)⁻¹ • (f' x • x') :=
-            congrArg ((f' x)⁻¹ • ·) h1
-        _ = ((f' x)⁻¹ * f' x) • x' := smul_smul (f' x)⁻¹ (f' x) x'
-        _ = (1 : ZMod p) • x' := by rw [inv_mul_cancel₀ hfx]
-        _ = x' := one_smul _ _
-    calc x' = (f' x)⁻¹ • ((2 : ZMod p) • x) := h2'.symm
-      _ = ((f' x)⁻¹ * 2) • x := smul_smul (f' x)⁻¹ (2 : ZMod p) x
-      _ = (2 * (f' x)⁻¹) • x := by rw [mul_comm]
-  refine ⟨Units.mk0 (2 * (f' x)⁻¹) hc0, hxc, ?_⟩
-  apply LinearMap.ext
-  intro v
-  have h1' : f v • x = (f' v * (2 * (f' x)⁻¹)) • x := by
-    rw [h v, hxc]
-    exact smul_smul (f' v) (2 * (f' x)⁻¹) x
-  have hzero : (f v - f' v * (2 * (f' x)⁻¹)) • x = 0 := by
-    rw [sub_smul, h1', sub_self]
-  have hcoe : f v - f' v * (2 * (f' x)⁻¹) = 0 :=
-    (smul_eq_zero.mp hzero).resolve_right hx0
-  have hfv : f' v * (2 * (f' x)⁻¹) = f v := (sub_eq_zero.mp hcoe).symm
-  change f' v = (2 * (f' x)⁻¹)⁻¹ * f v
-  calc f' v = (f' v * (2 * (f' x)⁻¹)) * (2 * (f' x)⁻¹)⁻¹ := by
-        rw [mul_assoc, mul_inv_cancel₀ hc0, mul_one]
-    _ = f v * (2 * (f' x)⁻¹)⁻¹ := by rw [hfv]
-    _ = (2 * (f' x)⁻¹)⁻¹ * f v := by rw [mul_comm]
-
-private theorem l05nTn_cartan_eq_zero_iff {Λ : Type} {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ}
-    (hC : GGIntCartan M C) {i j : Λ} (hij : i ≠ j) : C i j = 0 ↔ M.M i j = 2 := by
-  constructor
-  · intro h
-    rcases hC.2 i j hij with ⟨hm, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
-    · exact hm
-    · rw [h] at h1; exact absurd h1 (by norm_num)
-    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
-    · rw [h, zero_mul] at h1; exact absurd h1 (by norm_num)
-  · intro h
-    rcases hC.2 i j hij with ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, -⟩
-    · exact h1
-    · exact absurd (hm.symm.trans h) (by norm_num)
-    · exact absurd (hm.symm.trans h) (by norm_num)
-    · exact absurd (hm.symm.trans h) (by norm_num)
-
-private theorem l05nTn_weylFixed {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    GGIsWeylMatrixFixed M := h
-
-private theorem l05nTn_nonempty {ι : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M) :
-    Nonempty ι := by
-  rcases h with ⟨n, e, hn, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-
-private theorem l05nTn_graph_adj {Λ : Type} [Fintype Λ] {M : CoxeterMatrix Λ}
-    {C : Matrix Λ Λ ℤ} (hWM : GGIsWeylMatrix M) (hC : GGIntCartan M C) (i j : Λ) :
-    (TauCeti.diagramGraph C).Adj i j ↔ i ≠ j ∧ M.M i j ≠ 2 := by
-  have hFT : TauCeti.IsFiniteType C :=
-    isFiniteType_of_ggIsWeylMatrixFixed (l05nTn_weylFixed hWM) hC
-  rw [TauCeti.IsFiniteType.diagramGraph_adj_iff hFT]
-  constructor
-  · rintro ⟨hij, hCij⟩
-    exact ⟨hij, fun hM => hCij ((l05nTn_cartan_eq_zero_iff hC hij).2 hM)⟩
-  · rintro ⟨hij, hMij⟩
-    exact ⟨hij, fun h0 => hMij ((l05nTn_cartan_eq_zero_iff hC hij).1 h0)⟩
-
-private theorem l05nTn_rtg_mono {α : Type} {r p : α → α → Prop} (h : ∀ a b, r a b → p a b)
-    {a b : α} (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
-
-private theorem l05nTn_reindex_trans {ι κ ν : Type} (M : CoxeterMatrix ι) (e : ι ≃ κ)
-    (f : κ ≃ ν) : (M.reindex e).reindex f = M.reindex (e.trans f) := by
-  apply CoxeterMatrix.ext
-  funext x y
-  simp only [CoxeterMatrix.reindex_apply, Equiv.symm_trans_apply]
-
-private theorem l05nTn_weyl_reindex {ι κ : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M)
+public theorem l05nTn_weyl_reindex {ι κ : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M)
     (f : ι ≃ κ) : GGIsWeylMatrix (M.reindex f) := by
   rcases h with ⟨n, e, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
-  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h, l05nTn_reindex_trans])⟩
-  · exact Or.inl ⟨n, e.trans f, by omega, Or.inr (Or.inl ⟨hn, by rw [h, l05nTn_reindex_trans]⟩)⟩
+  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h, l05nBL_reindex_trans])⟩
+  · exact Or.inl ⟨n, e.trans f, by omega, Or.inr (Or.inl ⟨hn, by rw [h, l05nBL_reindex_trans]⟩)⟩
   · exact Or.inl ⟨n, e.trans f, by omega,
-      Or.inr (Or.inr ⟨hn, by rw [h, l05nTn_reindex_trans]⟩)⟩
-  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nTn_reindex_trans]⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nTn_reindex_trans]⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nTn_reindex_trans]⟩)))
+      Or.inr (Or.inr ⟨hn, by rw [h, l05nBL_reindex_trans]⟩)⟩
+  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nBL_reindex_trans]⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nBL_reindex_trans]⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nBL_reindex_trans]⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f,
-      by rw [h, l05nTn_reindex_trans]⟩))))
+      by rw [h, l05nBL_reindex_trans]⟩))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans f,
-      by rw [h, l05nTn_reindex_trans]⟩))))
+      by rw [h, l05nBL_reindex_trans]⟩))))
 
 private def l05nTn_SideSum {G : Type} [Group G] [Finite G] (k : ℕ) (p : ℕ) [Fact p.Prime]
     (Bs X J : Subgroup G) : Prop :=
@@ -181,7 +50,7 @@ private def l05nTn_SideSum {G : Type} [Group G] [Finite G] (k : ℕ) (p : ℕ) [
       ggAutomizer J Bs = Subgroup.closure (Set.range fun j : Λj => φ (Sum.inl j)) ∧
       GGReflConjSimple p (ggAutomizer J Bs) (fun j : Λj => φ (Sum.inl j))
 
-private theorem l05nTA_intCartan_reindex {Γ Δ : Type} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
+public theorem l05nTA_intCartan_reindex {Γ Δ : Type} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
     (h : GGIntCartan M C) (e : Δ ≃ Γ) :
     GGIntCartan (M.reindex e.symm) (fun o o' => C (e o) (e o')) := by
   constructor
@@ -298,37 +167,30 @@ private theorem l05nTn_sum_of_two {G : Type} [Group G] [Finite G] {p : ℕ} [Fac
   exact l05nTA_reindex 2 (p := p) (X := X) (J := J) e ι φ hc α (by simp) (by simp) (by simp)
     hWM hC hWMJ (fun j j' => hMJ j j') hlin hrefl hpair f hf hclos fJ hfJ hclosJ hconj
 
-private theorem l05nTB_isTree {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
+public theorem l05nTB_isTree {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
     [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
     (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C) :
     (TauCeti.diagramGraph C).IsTree := by
   classical
   have hadj := l05nTn_graph_adj (M := M) (C := C) hW hC
   have hFT : TauCeti.IsFiniteType C :=
-    isFiniteType_of_ggIsWeylMatrixFixed (l05nTn_weylFixed hW) hC
+    isFiniteType_of_ggIsWeylMatrixFixed (ggIsWeylMatrixFixed_of_ggIsWeylMatrix hW) hC
   have hpre : (TauCeti.diagramGraph C).Preconnected := by
     intro i j
     rw [SimpleGraph.reachable_iff_reflTransGen]
-    exact l05nTn_rtg_mono (fun u v huv => (hadj u v).2 huv) (ggRC_weyl_connected hW i j)
+    exact tenLinAux_reflTransGen_imp (fun u v huv => (hadj u v).2 huv) (ggRC_weyl_connected hW i j)
   have hconn : (TauCeti.diagramGraph C).Connected :=
-    (SimpleGraph.connected_iff _).2 ⟨hpre, l05nTn_nonempty hW⟩
+    (SimpleGraph.connected_iff _).2 ⟨hpre, ZS.weylMatrix_nonempty hW⟩
   exact TauCeti.IsFiniteType.isTree_diagramGraph hFT hconn
 
-private theorem l05nTB_rtg_map {α β : Type} {r : α → α → Prop} {p : β → β → Prop}
-    (f : α → β) (h : ∀ a b, r a b → p (f a) (f b)) {a b : α}
-    (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p (f a) (f b) := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
-
-private theorem l05nTB_reach_J {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
+public theorem l05nTB_reach_J {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
     [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
     (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C) (a : Λa) {i j : Jn}
     (h : Relation.ReflTransGen (fun u v : Jn => u ≠ v ∧ M.M (Sum.inl u) (Sum.inl v) ≠ 2) i j) :
     ((TauCeti.diagramGraph C).induce ({Sum.inr a}ᶜ : Set (Jn ⊕ Λa))).Reachable
       ⟨Sum.inl i, by simp⟩ ⟨Sum.inl j, by simp⟩ := by
   rw [SimpleGraph.reachable_iff_reflTransGen]
-  refine l05nTB_rtg_map
+  refine tenLinAux_reflTransGen_lift
     (fun u : Jn => (⟨Sum.inl u, by simp⟩ :
       {x : Jn ⊕ Λa // x ∈ ({Sum.inr a}ᶜ : Set (Jn ⊕ Λa))})) ?_ h
   intro u v huv
@@ -336,7 +198,7 @@ private theorem l05nTB_reach_J {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fi
   exact (l05nTn_graph_adj (M := M) (C := C) hW hC (Sum.inl u) (Sum.inl v)).2
     ⟨fun h => huv.1 (Sum.inl.inj h), huv.2⟩
 
-private theorem l05nTB_J_unique {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
+public theorem l05nTB_J_unique {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
     [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
     (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C)
     (hJ : ∀ i j : Jn, Relation.ReflTransGen
@@ -569,7 +431,7 @@ private structure l05nTn_Al {G : Type} [Group G] [Finite G] (k : ℕ) (p : ℕ) 
   hαK : ∀ j : {i : Λ // i ≠ b₁ ∧ i ≠ b₂}, αK (Sum.inl j) = (↑((cc j)⁻¹) : ZMod p) • αL j.1
   hord : ∀ i j : {i : Λ // i ≠ b₁ ∧ i ≠ b₂}, MK.M (Sum.inl i) (Sum.inl j) = ML.M i.1 j.1
 
-private theorem l05nTC_align_order {G : Type} [Group G] [Finite G]
+public theorem l05nTC_align_order {G : Type} [Group G] [Finite G]
     {Bs J : Subgroup G} {ΛL : Type} [Fintype ΛL] [DecidableEq ΛL]
     {ΛK : Type} [Fintype ΛK] [DecidableEq ΛK]
     {MJL : CoxeterMatrix ΛL} {MJK : CoxeterMatrix ΛK}
@@ -692,7 +554,7 @@ private theorem l05nTn_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [
     simpa only [αK2, hK2, hKt, αKt, W, LinearMap.comp_apply,
       LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
       LinearEquiv.symm_apply_apply] using hpairK0 k k'
-  have hrefl2 : ∀ k, GGIsReflection p (φK2 k) := fun k => l05nTn_refl_conj (hreflK0 k) u
+  have hrefl2 : ∀ k, GGIsReflection p (φK2 k) := fun k => FrameRoute.ggIsReflection_mul_inv (hreflK0 k) u
   have huJ : u ∈ ggAutomizer J Bs := by
     show (w : MulAut ↥Bs)⁻¹ ∈ ggAutomizer J Bs
     exact Subgroup.inv_mem _ w.2
@@ -776,7 +638,7 @@ private theorem l05nTn_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [
           exact ⟨k, MulAut.conj_apply u (φK0 k)⟩
       rw [hrange, ← MonoidHom.map_closure (MulAut.conj u).toMonoidHom (Set.range φK0),
         ← hclosK0]
-      exact (l05nTn_closure_conj (ggAutomizer K Bs) u huK).symm
+      exact (l05nBL_closure_conj (ggAutomizer K Bs) u huK).symm
     have hrange : Set.range φK = Set.range φK2 := by
       ext γ; constructor
       · rintro ⟨o, rfl⟩
@@ -789,7 +651,7 @@ private theorem l05nTn_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [
     hWML, hCLL, hWMJL, hMJL, hlinL, hreflL, hpairL, hfL, hclosL, hclosJL,
     hWMK, hCKK, hlinK, hreflK, hpairK, hfK, hclosK, hφK, hhK, hαK, hord⟩
 
-private theorem l05nTD_scale_lin {p : ℕ} [Fact p.Prime] {E V : Type} [Group E] [AddCommGroup V]
+public theorem l05nTD_scale_lin {p : ℕ} [Fact p.Prime] {E V : Type} [Group E] [AddCommGroup V]
     [Module (ZMod p) V] (ι : Additive E ≃+ V) (φ : MulAut E) (α : Module.Dual (ZMod p) V)
     (h : V) (μ : (ZMod p)ˣ)
     (hlin : ∀ v, ggLin (p := p) ι φ v = v - α v • h) (v : V) :
@@ -802,7 +664,7 @@ private theorem l05nTD_scale_lin {p : ℕ} [Fact p.Prime] {E V : Type} [Group E]
     _ = α v * ((↑(μ⁻¹) : ZMod p) * (μ : ZMod p)) := by rw [Units.inv_mul, mul_one]
     _ = ((↑(μ⁻¹) : ZMod p) * α v) * (μ : ZMod p) := by ring
 
-private theorem l05nTD_pair_inl_inr {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fintype Jn]
+public theorem l05nTD_pair_inl_inr {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fintype Jn]
     [DecidableEq Jn] [Fintype La] [DecidableEq La] {MK : CoxeterMatrix (Jn ⊕ La)}
     {CK0 : Matrix (Jn ⊕ La) (Jn ⊕ La) ℤ} (hCKK : GGIntCartan MK CK0)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {αL : Jn → Module.Dual (ZMod p) V}
@@ -830,7 +692,7 @@ private theorem l05nTD_pair_inl_inr {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fin
     rw [hμ a i hm']
     exact h1
 
-private theorem l05nTD_pair_inr_inl {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fintype Jn]
+public theorem l05nTD_pair_inr_inl {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fintype Jn]
     [DecidableEq Jn] [Fintype La] [DecidableEq La] {MK : CoxeterMatrix (Jn ⊕ La)}
     {CK0 : Matrix (Jn ⊕ La) (Jn ⊕ La) ℤ} (hCKK : GGIntCartan MK CK0)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {hL : Jn → V}
@@ -856,7 +718,7 @@ private theorem l05nTD_pair_inr_inl {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fin
   · rw [hμ a j hm]
     simpa using h1
 
-private theorem l05nTD_pair_inr_inr {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fintype Jn]
+public theorem l05nTD_pair_inr_inr {p : ℕ} [Fact p.Prime] {Jn La : Type} [Fintype Jn]
     [DecidableEq Jn] [Fintype La] [DecidableEq La] {MK : CoxeterMatrix (Jn ⊕ La)}
     {CK0 : Matrix (Jn ⊕ La) (Jn ⊕ La) ℤ} (hCKK : GGIntCartan MK CK0)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V]

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Spor.ONKF
 public import CFSG.Certificates.Kernel.Spor.ONVecLib
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Prelude
 
 public section
 
@@ -45,10 +46,6 @@ theorem VOk.neg {a : V} (ha : VOk a) : VOk a.neg := fun i h => by
 theorem VOk.zero : VOk V.zero := fun i => by simp [V.zero]
 
 theorem V.zero_add' (b : V) : V.zero.add b = b :=
-  V.ext' (Nat.eq_of_testBit_eq fun i => by rw [add_p_bit]; simp [V.zero])
-    (Nat.eq_of_testBit_eq fun i => by rw [add_m_bit]; simp [V.zero])
-
-theorem V.add_zero' (a : V) : a.add V.zero = a :=
   V.ext' (Nat.eq_of_testBit_eq fun i => by rw [add_p_bit]; simp [V.zero])
     (Nat.eq_of_testBit_eq fun i => by rw [add_m_bit]; simp [V.zero])
 
@@ -95,38 +92,11 @@ theorem hiV_add (a b : V) : hiV (a.add b) = (hiV a).add (hiV b) :=
   | [], _, _, a => a
   | c :: L, xp, xm, a => accV L (xp >>> 1) (xm >>> 1) (stepV c xp xm a)
 
-private theorem nIfE (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem land_one_beq (y : Nat) : Nat.beq (Nat.land y 1) 1 = y.testBit 0 := by
-  change Nat.beq (y &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one y with h | h <;> rw [h] <;> rfl
-
-private theorem mvL_cons' (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c :: L) xp xm ap am =
-    if xp.testBit 0 = true then
-      mvL L (xp >>> 1) (xm >>> 1) (addP ap am (vP c) (vM c)) (addM ap am (vP c) (vM c))
-    else if xm.testBit 0 = true then
-      mvL L (xp >>> 1) (xm >>> 1) (addP ap am (vM c) (vP c)) (addM ap am (vM c) (vP c))
-    else mvL L (xp >>> 1) (xm >>> 1) ap am := by
-  have e : mvL (c :: L) xp xm ap am = strictN (vP c) fun cp => strictN (vM c) fun cm =>
-      nIf(Nat.beq (Nat.land xp (nat_lit 1)) (nat_lit 1),
-        strictN (addP ap am cp cm) fun ap' => strictN (addM ap am cp cm) fun am' =>
-          mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap' am',
-        nIf(Nat.beq (Nat.land xm (nat_lit 1)) (nat_lit 1),
-          strictN (addP ap am cm cp) fun ap' => strictN (addM ap am cm cp) fun am' =>
-            mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap' am',
-          mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap am)) := rfl
-  rw [e]
-  simp only [PackFld.strictN_eqP, nIfE, land_one_beq]
-  rfl
-
 theorem mvL_acc : ∀ (L : List Nat) (xp xm : Nat) (a : V),
     mvL L xp xm a.p a.m = vmk (accV L xp xm a).p (accV L xp xm a).m
   | [], _, _, _ => rfl
   | c :: L, xp, xm, a => by
-    rw [mvL_cons']
+    rw [ON.mvL_cons]
     simp only [accV, stepV]
     by_cases h1 : xp.testBit 0 = true
     · simp only [h1, ite_true]
@@ -187,7 +157,7 @@ theorem accV_vb : ∀ (L : List Nat) (xp xm : Nat) {a : V}, VB 256 a → (∀ c 
 
 theorem accV_add : ∀ (L : List Nat) (xp xm : Nat) {a : V}, VOk a → (∀ c ∈ L, canon c = true) →
     accV L xp xm a = a.add (accV L xp xm V.zero)
-  | [], _, _, a, _, _ => (V.add_zero' a).symm
+  | [], _, _, a, _, _ => (F3.Planes.fp3Add_zero a).symm
   | c :: L, xp, xm, a, ha, hL => by
     have hL' : ∀ d ∈ L, canon d = true := fun d hd => hL d (List.mem_cons_of_mem c hd)
     have hc := vOk_canon (hL c List.mem_cons_self)
@@ -225,7 +195,7 @@ theorem mvFL_succ (T : Nat → Nat) (n c xp xm ap am : Nat) : mvFL T (n + 1) c x
             mvFL T n (Nat.succ c) (Nat.shiftRight xp (nat_lit 4)) (Nat.shiftRight xm (nat_lit 4)) ap' am' :=
     rfl
   rw [e]
-  simp only [PackFld.strictN_eqP]
+  simp only [QMdlK.strictN_q]
   try rfl
 
 private theorem mod_bits (x i : Nat) (hi : i < 4) : (x &&& 15).testBit i = x.testBit i := by
@@ -233,7 +203,7 @@ private theorem mod_bits (x i : Nat) (hi : i < 4) : (x &&& 15).testBit i = x.tes
   simp [hi]
 
 private theorem lt_mask224 (e : Nat) : (e &&& mask 224) >>> 64 < 2 ^ 256 := by
-  rw [PackFld.mask_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+  rw [Raw.Orb.mask_eq', Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
   have h1 := Nat.mod_lt e (Nat.two_pow_pos 224)
   have h2 : (e % 2 ^ 224) / 2 ^ 64 < 2 ^ 160 := by
     rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 64), ← Nat.pow_add]
@@ -306,7 +276,7 @@ theorem mvF_eq {T : Nat → Nat} {CS : List (List Nat)} {L : List Nat} {cnt : Na
   have hcol := colsOK_spec hc
   have h0 : hiV ⟨0, 0⟩ = V.zero := rfl
   unfold mvF mv
-  simp only [PackFld.strictN_eqP]
+  simp only [QMdlK.strictN_q]
   subst hn
   refine (mvFL_eq CS 0 (vP X) (vM X) 0 0 ht hl (fun x hx => hcol x (hfl ▸ hx))
     (h0 ▸ VOk.zero)).trans ?_

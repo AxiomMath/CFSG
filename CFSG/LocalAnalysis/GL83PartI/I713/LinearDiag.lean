@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -17,11 +19,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
     rw [toAdd_mul, ZMod.val_add,
       ← pow_eq_pow_mod (ZMod.val (Multiplicative.toAdd x) + ZMod.val (Multiplicative.toAdd y)) hu,
       pow_add]
-
-theorem pow_prime_eq_one_multiplicative (p : ℕ) [NeZero p] (x : Multiplicative (ZMod p)) :
-    x ^ p = 1 := by
-  rw [← toAdd_eq_zero, toAdd_pow, nsmul_eq_mul,
-    ZMod.natCast_self, zero_mul]
 
 theorem two_le_pRank_of_commute {P : Type*} [Group P] [Finite P] {p : ℕ} (hp : p.Prime)
     {u v : P} (huv : Commute u v) (hu : u ^ p = 1) (hv : v ^ p = 1)
@@ -58,8 +55,8 @@ theorem two_le_pRank_of_commute {P : Type*} [Group P] [Finite P] {p : ℕ} (hp :
   have hpow : ∀ z : Multiplicative (ZMod p) × Multiplicative (ZMod p), z ^ p = 1 := by
     intro z
     ext
-    · simp [pow_prime_eq_one_multiplicative p]
-    · simp [pow_prime_eq_one_multiplicative p]
+    · simp [CFSG.pow_prime_eq_one_multiplicative p]
+    · simp [CFSG.pow_prime_eq_one_multiplicative p]
   exact CFSG.SectionRank.le_pRank_of_injective hp1 (fun a b => mul_comm a b) hpow hcard F hF le_top
 
 @[expose] def diagA {n : ℕ} {K : Type*} [Field K] (x : K) (k : Fin n) : K :=
@@ -126,11 +123,6 @@ theorem two_mul_pow_eq_one_of {K : Type*} [Field K] {x c : K} (hx : x ≠ 0) {a 
   have hprod : x ^ a * x⁻¹ ^ a = 1 := by rw [← mul_pow, mul_inv_cancel₀ hx, one_pow]
   rw [two_mul, pow_add, ← hprod, e1, e0]
 
-theorem dvd_of_dvd_two_mul {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 2 * a) : p ∣ a := by
-  rcases (Nat.Prime.dvd_mul hp).1 h with h2 | h2
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2) hp2
-  · exact h2
-
 theorem two_le_pRank_caseA {K : Type*} [Field K] [Finite K] {n : ℕ} (hn : 4 ≤ n) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {x : K} (hx : x ≠ 0) (hxp : x ^ p = 1)
     (hkey : ∀ m : ℕ, x ^ m = 1 → p ∣ m) :
@@ -193,8 +185,8 @@ theorem two_le_pRank_caseA {K : Type*} [Field K] [Finite K] {n : ℕ} (hn : 4 �
     have hxj' : x⁻¹ ^ j = c := by
       have := hdiag ⟨3, by omega⟩
       simpa [diagA, diagB] using this
-    exact ⟨dvd_of_dvd_two_mul hp hp2 (hkey _ (two_mul_pow_eq_one_of hx hx0 hxi)),
-      dvd_of_dvd_two_mul hp hp2 (hkey _ (two_mul_pow_eq_one_of hx hxj hxj'))⟩
+    exact ⟨CFSG.dvd_of_dvd_two_mul hp hp2 (hkey _ (two_mul_pow_eq_one_of hx hx0 hxi)),
+      CFSG.dvd_of_dvd_two_mul hp hp2 (hkey _ (two_mul_pow_eq_one_of hx hxj hxj'))⟩
   exact two_le_pRank_of_commute hp hcomm hu hv hind
 
 @[expose] def cyc3 (K : Type*) [Field K] : Matrix (Fin 3) (Fin 3) K :=

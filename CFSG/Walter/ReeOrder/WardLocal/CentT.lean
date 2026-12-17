@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.WardLocal.ClassMult
 public import CFSG.Walter.ReeOrder.WardLocal.PSL
 public import CFSG.Walter.ReeOrder.WardLocal.ArithThree
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 public section
 

@@ -40,11 +40,11 @@ theorem mem_center_iff_coeff_conj (x : MonoidAlgebra S G) :
 omit [Group G] in
 theorem coeff_sum_single [Fintype G] (a : G → S) (g : G) :
     (∑ h, MonoidAlgebra.single h (a h)).coeff g = a g := by
-  rw [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_eq_single g]
+  rw [MonoidAlgebra.coeff_sum, sum_apply, Finset.sum_eq_single g]
   · simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_true]
   · intro h _ hhg
     simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-    rw [ite_eq_right hhg]
+    rw [ite_eq_right (Ne.symm hhg)]
   · intro h
     exact absurd (Finset.mem_univ g) h
 
@@ -178,7 +178,7 @@ theorem exists_centralIdempotent_lift (basis : FiniteIrreducibleCharacterBasis G
     rcases h01 χ with h | h
     · have hχ : χ ∉ S := by
         simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and, h]
-        exact zero_ne_one
+        exact (Ideal.Quotient.zero_ne_one_iff.mpr ‹ideal.IsMaximal›.ne_top)
       rw [h, ite_eq_right hχ, sub_zero]
     · have hχ : χ ∈ S := by simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and, h]
       rw [h, ite_eq_left hχ, sub_self]
@@ -284,7 +284,7 @@ theorem exists_blockIdempotent_eq (basis : FiniteIrreducibleCharacterBasis G)
     rw [← hA]
     exact y.property.1
   obtain ⟨χ, hχ⟩ : A.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hempty
     apply hne
     rw [← hy]

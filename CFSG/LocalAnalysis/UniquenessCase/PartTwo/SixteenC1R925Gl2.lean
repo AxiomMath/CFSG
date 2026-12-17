@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Co2Cert.Order
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,27 +20,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private lemma r925_three_dvd_mul_sq_sub_one (p : ℕ) : 3 ∣ p * (p ^ 2 - 1) := by
-  rw [Nat.dvd_iff_mod_eq_zero]
-  have hp3 : p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2 := by omega
-  rcases hp3 with h | h | h
-  · rw [Nat.mul_mod, h]; omega
-  · have hp2 : p ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h]
-    have h2 : (p ^ 2 - 1) % 3 = 0 := by omega
-    rw [Nat.mul_mod, h, h2]
-  · have hp2 : p ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h]
-    have h2 : (p ^ 2 - 1) % 3 = 0 := by omega
-    rw [Nat.mul_mod, h, h2]
-
-private lemma r925_card_sl2 (p : ℕ) [Fact p.Prime] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) = p * (p ^ 2 - 1) := by
-  rw [← CFSG.Open.StatedAPI.card_statedSL 2 (ZMod p), CFSG.Open.StatedAPI.card_statedSL_two,
-    Nat.card_zmod]
-
 private lemma r925_three_dvd_card_sl2 {p : ℕ} [Fact p.Prime] (_hp : 5 ≤ p) :
     3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) := by
   rw [r925_card_sl2]
-  exact r925_three_dvd_mul_sq_sub_one p
+  exact three_dvd_mul_sq_sub_one p
 
 private lemma r925_card_center_sl2 {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))) = 2 := by
@@ -232,31 +217,6 @@ private lemma r925_quotient_card_eq {K : Type} [Group K] [Finite K]
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hker
   exact (Nat.card_congr (MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).toEquiv).symm
 
-private lemma r925_le_center_of_normal_card_two {B : Type} [Group B] (N : Subgroup B) [N.Normal]
-    (hN : Nat.card N = 2) : N ≤ Subgroup.center B := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : N)).mp hN
-  intro n hn
-  rw [Subgroup.mem_center_iff]
-  intro b
-  by_cases hn1 : n = 1
-  · rw [hn1, mul_one, one_mul]
-  · have hnne : (⟨n, hn⟩ : N) ≠ 1 := fun h => hn1 (Subtype.ext_iff.mp h)
-    have hconj : b * n * b⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hn b
-    have hconjne : (⟨b * n * b⁻¹, hconj⟩ : N) ≠ 1 := by
-      intro h
-      have hval : b * n * b⁻¹ = 1 := congrArg Subtype.val h
-      apply hn1
-      have h2 := congrArg (fun x => b⁻¹ * x * b) hval
-      simpa [mul_assoc] using h2
-    have e1 : (⟨n, hn⟩ : N) = y := huniq _ hnne
-    have e2 : (⟨b * n * b⁻¹, hconj⟩ : N) = y := huniq _ hconjne
-    have hbn : b * n * b⁻¹ = n := by
-      have h1 : b * n * b⁻¹ = (y : B) := Subtype.ext_iff.mp e2
-      have h2 : n = (y : B) := Subtype.ext_iff.mp e1
-      rw [h1, h2]
-    calc b * n = (b * n * b⁻¹) * b := by group
-      _ = n * b := by rw [hbn]
-
 private lemma r925_le_center_of_dvd_two {B : Type} [Group B] (N : Subgroup B) [N.Normal]
     (h : Nat.card N ∣ 2) : N ≤ Subgroup.center B := by
   rcases (Nat.dvd_prime Nat.prime_two).mp h with h1 | h2
@@ -288,17 +248,6 @@ private lemma r925_card_of_isL3Five {X : Type} [Group X] (h : IsL3Five X) :
   rcases h with ⟨-, hsc⟩ | ⟨h0, -, -⟩ | ⟨h0, -, -⟩ | ⟨h0, -, -⟩
   · exact CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_five hsc
   all_goals omega
-
-private lemma r925_isSimpleGroup_of_isAlt {X : Type} [Group X] (h : IsAlt X 5) :
-    IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
-private lemma r925_card_of_isAlt {X : Type} [Group X] (h : IsAlt X 5) :
-    Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Dickson.card_alt_five]
 
 private noncomputable def r925_equiv_sl2_statedSL (F : Type) [Field F] :
     Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥(StatedSL 2 F) :=
@@ -393,8 +342,8 @@ theorem r925_gl2_of_a5 {K : Type} [Group K] [Finite K]
     rw [Subgroup.mem_map] at hn
     obtain ⟨w, hw, rfl⟩ := hn
     exact hW w hw (h3.trans (orderOf_map_dvd ψ.rangeRestrict w))
-  have hsimple : IsSimpleGroup (K ⧸ W) := r925_isSimpleGroup_of_isAlt hq
-  have hcardKW : Nat.card (K ⧸ W) = 60 := r925_card_of_isAlt hq
+  have hsimple : IsSimpleGroup (K ⧸ W) := S19.nineteen_seven_case_one_isSimpleGroup_of_isAlt hq
+  have hcardKW : Nat.card (K ⧸ W) = 60 := s15_Three_card_alt_five hq
   rcases Dickson.perfect_subgroup_sl2_prime hp hB'perf hB'ne with htop | ⟨⟨e⟩, -, -, -, -⟩
   · have hB3 : 3 ∣ Nat.card ↥ψ.range := by
       rw [r925_card_range_of_top hK ψ htop]

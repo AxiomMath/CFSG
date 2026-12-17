@@ -20,6 +20,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Defs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeOrthBlockAnalysis
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeOrthBlockProofFixed
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgOrthogonalLie
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGNbrTableForms
 
 public section
 
@@ -57,37 +59,6 @@ private theorem ltromm_ggInnerOn_of_map {R R' : Type} [Group R] [Group R'] (f : 
     _ = z' * f j * z'⁻¹ := hz' (f j) (hC ▸ Subgroup.mem_map_of_mem f hj)
     _ = f z * f j * (f z)⁻¹ := by rw [hzf]
     _ = f (z * j * z⁻¹) := by simp only [map_mul, map_inv]
-
-private theorem ltromm_conj_comp {G H : Type} [Group G] [Group H] (f : G →* H) (y : G) :
-    (MulAut.conj (f y)).toMonoidHom.comp f = f.comp (MulAut.conj y).toMonoidHom := by
-  ext z
-  simp [MulAut.conj_apply, map_mul]
-
-private theorem ltromm_conj_comp_apply {G H : Type} [Group G] [Group H] (f : G →* H) (y c : G) :
-    f (MulAut.conj y c) = MulAut.conj (f y) (f c) :=
-  (congrArg (fun g : G →* H => g c) (ltromm_conj_comp f y)).symm
-
-private theorem ltromm_factorization_504 : (504 : ℕ).factorization 2 = 3 := by
-  rw [show (504 : ℕ) = 2 ^ 3 * 63 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (p := 2) (n := 3) (by norm_num : Nat.Prime 2),
-    Nat.factorization_eq_zero_of_not_dvd (p := 2) (n := 63) (by norm_num : ¬ 2 ∣ 63), add_zero]
-
-private theorem ltromm_card_eq_504_of_label {Q : Type} [Group Q]
-    (hQ : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel) Q) : Nat.card Q = 504 := by
-  dsimp only [GGHasLabel, CFSG.StandardType.LargeEvenRawDatum,
-    CFSG.Assembly.LargeEvenRecipeLinear] at hQ
-  obtain ⟨K₀, hfK₀, hfinK₀, hcardK₀, hQ0⟩ := hQ
-  let : Field K₀ := hfK₀
-  let : Finite K₀ := hfinK₀
-  obtain ⟨eQ⟩ := hQ0
-  have hK8 : Nat.card K₀ = 8 := by rw [hcardK₀]; norm_num
-  have h : Nat.card (LargeEvenProj (LargeEvenSLGroup (Fin 2) K₀)) =
-      Nat.card (StatedProj (StatedSL 2 K₀)) := by
-    rw [CFSG.Assembly.largeEvenSLGroup_eq_statedSL]
-  rw [Nat.card_congr eQ.toEquiv, h,
-    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num), hK8]
-  norm_num
 
 private theorem ltromm_specialBlock_le_orthDerived {F : Type} [Field F] [Finite F] [CharP F 2]
     {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V}
@@ -280,7 +251,7 @@ private theorem ltromm_card_block_eq {F : Type} [Field F] [Finite F] [CharP F 2]
       Nat.card ↥(specialBlock Q (x : V ≃ₗ[F] V) (X ^ 2 + X + 1)) :=
     Nat.card_congr eL.toEquiv
   have hcardQ : Nat.card (↥L ⧸ Subgroup.center ↥L) = 504 :=
-    ltromm_card_eq_504_of_label hlab
+    KD2Pieces1615.ltrke2_card_of_label_A13 hlab
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
   refine ⟨by rw [← hcardL, hcard, hcardQ], ?_⟩
   have hm2 : 2 ≤ primaryMultiplicity (x : V ≃ₗ[F] V).toLinearMap (X ^ 2 + X + 1) :=
@@ -370,9 +341,9 @@ private theorem ltromm_selfDual_finrank {F : Type} [Field F] [Finite F] [CharP F
       Nat.factorization_eq_zero_of_not_dvd (p := 2) (n := _) (by
         intro hdvd
         exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd))
-    rw [hcard, Nat.factorization_mul (by norm_num : (504 : ℕ) ≠ 0) hZnz, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (by norm_num : (504 : ℕ) ≠ 0) hZnz, add_apply,
       hZfac, add_zero]
-    exact ltromm_factorization_504
+    exact CFSG.ltromm_factorization_504
   have hexp : f * (primaryMultiplicity (x : V ≃ₗ[F] V).toLinearMap (X ^ 2 + X + 1) *
       (primaryMultiplicity (x : V ≃ₗ[F] V).toLinearMap (X ^ 2 + X + 1) - 1) / 2) = 3 := by
     rw [← hfac]
@@ -451,7 +422,7 @@ private theorem ltromm_movingBlock_ggInnerOn {F : Type} [Field F] [Finite F] [Ch
     rw [← hLJ, Subgroup.map_map]
     have hcomp : (MulAut.conj (piOrth Q y)).toMonoidHom.comp (piOrth Q) =
         (piOrth Q).comp (MulAut.conj y).toMonoidHom :=
-      ltromm_conj_comp (piOrth Q) y
+      CFSG.bmPSL_conj_comp (piOrth Q) y
     rw [hcomp, ← Subgroup.map_map, hLmap, hLJ]
   obtain ⟨ℓ, f, hU, B, hBs, hBl, hperf, g, π', hsurj, hker, hconj⟩ :=
     exists_sesqSUConjData hx' (by decide) hh hne hself hq' y hyc J rfl hJ
@@ -477,7 +448,7 @@ private theorem ltromm_movingBlock_ggInnerOn {F : Type} [Field F] [Finite F] [Ch
     rw [h1, hsconj, hsu]
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
   obtain ⟨z, hzL, hz⟩ := ltromm_ggInnerOn_of_map (piOrth Q) (piOrth_injective hQ) hLJ
-    (fun c => ltromm_conj_comp_apply (piOrth Q) y c) hInnerJ
+    (fun c => CFSG.kgMap_conj_eq (piOrth Q) y c) hInnerJ
   exact ⟨z, hzL, hz⟩
 
 theorem orthMovingBlock_action {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type}

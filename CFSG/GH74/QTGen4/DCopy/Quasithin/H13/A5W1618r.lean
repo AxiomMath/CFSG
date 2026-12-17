@@ -7,6 +7,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1618k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -39,11 +42,11 @@ theorem false_of_a5Case_of_natural_F4 (h1222 : Stmt12_2_2_F4)
     (le_sup_left.trans le_sup_left).trans hHKW
   have hK₀W := hK₀K.trans hKW
   have hK₀p : ⁅K₀, K₀⁆ = K₀ := perfect_of_mem_cComp hK₀
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hF4]; norm_num)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF4]; norm_num)
   have hsimp : IsSimpleGroup ↥(S.plus K) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo hF4.ge) e
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 hF4.ge) e
   have h60 : Nat.card ↥(S.plus K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow (n := 2) (by rw [hF4]; norm_num)]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two (n := 2) (by rw [hF4]; norm_num)]
     norm_num
 
   have hHK : K₀ ⊔ S.Tv ≤ S.HK K :=
@@ -86,8 +89,8 @@ theorem false_of_a5Case_of_natural_F4 (h1222 : Stmt12_2_2_F4)
       intro k hk
       have hkp : conjAct (S.WK K) ⟨k, hK₀W hk⟩ ∈
           autOn (K₀ ⊓ Subgroup.centralizer (V' : Set G)) (S.WK K) :=
-        h (hK₀im ▸ Setup.mem_autOn_iff.2 ⟨⟨k, hK₀W hk⟩, hk, rfl⟩)
-      obtain ⟨⟨c, hcN⟩, hc, hce⟩ := Setup.mem_autOn_iff.1 hkp
+        h (hK₀im ▸ CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hK₀W hk⟩, hk, rfl⟩)
+      obtain ⟨⟨c, hcN⟩, hc, hce⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkp
       have hcW : c⁻¹ * k ∈ Subgroup.centralizer ((S.WK K : Subgroup G) : Set G) := by
         have h1 : conjAct (S.WK K) ((⟨c, hcN⟩ :
             ↥(Subgroup.normalizer ((S.WK K : Subgroup G) : Set G)))⁻¹ * ⟨k, hK₀W hk⟩) = 1 := by
@@ -109,7 +112,7 @@ theorem false_of_a5Case_of_natural_F4 (h1222 : Stmt12_2_2_F4)
       (QuotientGroup.quotientMulEquivOfEq hker)).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ₂ (InternalSec.autOnHom_surjective hK₀V'))
   have hq' : CFSG.IsQuasisimple ↥(autOn K₀ (S.WK K)) := by rw [hK₀im]; exact hq
-  have hq₀ : CFSG.IsQuasisimple ↥(autI hV K₀) := A36B.isQuasisimple_of_mulEquiv eK hq'
+  have hq₀ : CFSG.IsQuasisimple ↥(autI hV K₀) := LocalCores.isQuasisimple_of_mulEquiv eK hq'
   have h60₀ : Nat.card ↥(autI hV K₀) = 60 := by
     rw [← h60, ← hK₀im]
     exact (Nat.card_congr eK.toEquiv).symm
@@ -167,9 +170,9 @@ theorem false_of_a5Case_of_natural_F4 (h1222 : Stmt12_2_2_F4)
   have htJ' : conjAct (S.WK K) ⟨t, htW⟩ ∈ S.plus K ⊔ G₂ := by
     rw [hsup]
     exact autOn_thompsonJ_le_jStar (S.Tv_le_HK K) hHKW
-      (Setup.mem_autOn_iff.2 ⟨⟨t, htW⟩, htJ, rfl⟩)
-  obtain ⟨n, hnK, g₂, hg₂, hng⟩ := S1417.exists_mul_of_mem_sup_of_commute hc htJ'
-  obtain ⟨⟨k₁, hk₁N⟩, hk₁, hk₁e⟩ := Setup.mem_autOn_iff.1 (hK₀im ▸ hnK)
+      (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, htW⟩, htJ, rfl⟩)
+  obtain ⟨n, hnK, g₂, hg₂, hng⟩ := mem_sup_of_comm hc htJ'
+  obtain ⟨⟨k₁, hk₁N⟩, hk₁, hk₁e⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hK₀im ▸ hnK)
 
   have hk₁V : k₁ ∈ Subgroup.normalizer (V' : Set G) := hK₀V' hk₁
   have hsame : ∀ k ∈ K₀, (t * k * t⁻¹)⁻¹ * (k₁ * k * k₁⁻¹) ∈
@@ -177,7 +180,7 @@ theorem false_of_a5Case_of_natural_F4 (h1222 : Stmt12_2_2_F4)
     intro k hk
     have hkW := hK₀W hk
     have hkp : conjAct (S.WK K) ⟨k, hkW⟩ ∈ S.plus K :=
-      hK₀im ▸ Setup.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
+      hK₀im ▸ CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
     have hg₂k := hc _ hkp g₂ hg₂
     have h1 : conjAct (S.WK K) ((⟨t, htW⟩ * ⟨k, hkW⟩ * (⟨t, htW⟩)⁻¹ :
         ↥(Subgroup.normalizer ((S.WK K : Subgroup G) : Set G)))⁻¹ *

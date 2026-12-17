@@ -18,9 +18,6 @@ open scoped commutatorElement
 -- `code` is ambiguous with Lean's `_root_.code` (doc), so pin it to the permutation code here.
 local notation "code" => CFSG.QuasithinUnique.A6Facts.code
 
-theorem checkAll_spec : checkAll = true :=
-  Certificates.certificate7095
-
 theorem setEqC_iff {L M : List (List ℕ)} : setEqC L M = true ↔ ∀ c, c ∈ L ↔ c ∈ M := by
   simp only [setEqC, Bool.and_eq_true, List.all_eq_true, List.contains_eq_mem, decide_eq_true_eq]
   exact ⟨fun h c => ⟨h.1 c, h.2 c⟩, fun h => ⟨fun c => (h c).1, fun c => (h c).2⟩⟩
@@ -652,7 +649,7 @@ theorem a6_eOne_concrete {X : Subgroup P10}
       ∃ F : Set (Subgroup P10 × Subgroup P10),
         (∀ AK ∈ F, AK.1 ∈ Ω ∧ AK.1 ≤ S ∧ E1TypeOne X S AK.1 AK.2) ∧
           (⨆ AK ∈ F, AK.2) ⊔ (X ⊓ normalizer (E1.weakClosure S Ω : Set P10)) = X := by
-  have hc := checkAll_spec
+  have hc := CertificateChecks.Batch7095.checkAll_0
   simp only [checkAll, Bool.and_eq_true] at hc
   obtain ⟨⟨⟨⟨⟨hcos, h0⟩, h1⟩, h2⟩, h3⟩, h4⟩ := hc
   simp only [cosetOK, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true] at hcos

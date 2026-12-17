@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallPosT
 import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

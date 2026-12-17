@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardInvolutionCentralizer
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoDataAux
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,7 +22,7 @@ theorem false_of_commute_perfect_of_odd_central_psl_three
   have hCeven : 2 ∣ Nat.card C := by
     by_contra h
     have hCodd : Odd (Nat.card C) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)
-    exact hC1 (CFSG.AGLEmbedding.eq_bot_of_commutator_eq_self_of_le le_rfl
+    exact hC1 (eq_bot_of_commutator_eq_self_of_le le_rfl
       (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hCodd) hC)
   obtain ⟨v, hv⟩ := exists_prime_orderOf_dvd_card' (G := C) 2 hCeven
   have hv' : orderOf (v : A) = 2 := by rw [Subgroup.orderOf_coe]; exact hv
@@ -44,6 +45,6 @@ theorem false_of_commute_perfect_of_odd_central_psl_three
     exact Group.isSolvable_of_ker_le_range (P : Subgroup Z).subtype (QuotientGroup.mk' (P : Subgroup Z))
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   have hBZ : B ≤ Z := fun b hb => mem_centralizer_singleton_iff.mpr (hBC b hb v v.2)
-  exact hB1 (CFSG.AGLEmbedding.eq_bot_of_commutator_eq_self_of_le hBZ hZsolv hB)
+  exact hB1 (eq_bot_of_commutator_eq_self_of_le hBZ hZsolv hB)
 
 end CFSG.ComponentClassification.GS79bSec5

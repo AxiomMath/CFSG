@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.MS09.D1General
 public import CFSG.Quasithin.Background.SimsD1ThreeGen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -127,7 +128,7 @@ theorem d13_one_three_general [hf₁ : Finite G₁] [Finite G₂] (h : D11Hyp G�
     have hneF : ⁅(img e.ι₁ V).map (MulAut.conj (e.ι₂ ⟨g, hg⟩)⁻¹).toMonoidHom,
         img e.ι₁ A ⊓ pCoreOf 2 (img e.ι₂ G₂)⁆ ≠ ⊥ := by
       rw [hVeq, ← hVg, e.img_eq hAT, hRF₂, ← img_inf e.inj₂, ← img_commutator hVg₂ hB₂, ne_eq,
-        img_eq_bot_iff e.inj₂ (commutator_le_of_le hVg₂ hB₂)]
+        img_eq_bot_iff e.inj₂ (commutator_le_M hVg₂ hB₂)]
       exact hne
     have E := E3 (e.ι₂ ⟨g, hg⟩) hgF hneF
     rw [hVeq, ← hVg, e.img_eq hAT, hRF₂, ← img_inf e.inj₂,
@@ -224,10 +225,10 @@ theorem d15_general [hf₁ : Finite G₁] [Finite G₂] (h : D11Hyp G₁ G₂ T 
       exact (isChiefSeriesFrom_img_iff e.inj₂ le_rfl hU₂ hU₂ 1).1 hser
     · rw [hU, hRF₂, ← img_twoResidual e.inj₂ le_rfl, ← img_centerOf e.inj₂ hR₂,
         ← img_commutator hU₂ hO₂] at hcom
-      exact (img_le_img_iff e.inj₂ (commutator_le_of_le hU₂ hO₂)).1 hcom
+      exact (img_le_img_iff e.inj₂ (commutator_le_M hU₂ hO₂)).1 hcom
     · rw [hRF₁, hReq, ← img_thompsonJ e.inj₂ (hRT.trans e.le₂),
         ← img_twoResidual e.inj₂ le_rfl, ← img_commutator hO₂ ((hJR.trans hRT).trans e.le₂)] at hres
-      exact (img_inj e.inj₂ hO₂ (commutator_le_of_le hO₂ ((hJR.trans hRT).trans e.le₂))).1 hres
+      exact (img_inj e.inj₂ hO₂ (commutator_le_M hO₂ ((hJR.trans hRT).trans e.le₂))).1 hres
     · rw [hRF₁, ← img_thompsonJ e.inj₁ hR₁, ← img_thompsonJ e.inj₁ e.le₁] at hJ
       exact (img_inj e.inj₁ (hJR.trans hR₁) (hJT.trans e.le₁)).1 hJ
 

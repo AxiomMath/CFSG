@@ -126,7 +126,7 @@ theorem eq_line_of_elemAbelian {p : ℕ} (hp : p.Prime) {E : Subgroup X} (hE : N
     (hAE : A ≤ E) (hAe : IsElemAbelian p A) (hAc : Nat.card A = p ^ 2) :
     ∃ i ≤ p, Subgroup.closure ({z, v i} : Set X) = A := by
   have : Fact p.Prime := ⟨hp⟩
-  have hzA : z ∈ A := mem_of_central hp hE hnc hAE hAe hAc hzE hzc
+  have hzA : z ∈ A := AGLEmbedding.CoreE1.mem_of_central hp hE hnc hAE hAe hAc hzE hzc
   have hZ : Nat.card (Subgroup.zpowers z) = p := by
     rw [Nat.card_zpowers, orderOf_eq_prime hzp hz1]
   obtain ⟨t, htA, htz⟩ : ∃ t ∈ A, t ∉ Subgroup.zpowers z := by

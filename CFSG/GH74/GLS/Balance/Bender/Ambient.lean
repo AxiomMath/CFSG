@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Balance.PStarUtil
 public import CFSG.GH74.GLS.Balance.Bender.OpStarBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -179,7 +181,7 @@ theorem isPStar_iff {p : ℕ} [Fact p.Prime] {X : Subgroup G} :
       rw [eq_top_iff]
       intro y _
       have hy := h y.2
-      obtain ⟨n, hn, c, hc, hnc⟩ := (mem_sup_of_le_normalizer (inf_le_left.trans hXn)).1 hy
+      obtain ⟨n, hn, c, hc, hnc⟩ := (mem_sup_of_le_normalizer_he_kz (inf_le_left.trans hXn)).1 hy
       obtain ⟨n', hn', rfl⟩ := hn
       have hcc : (⟨c, hc.1⟩ : ↥X) ∈
           centralizer (((P' : Subgroup ↥N').map N'.subtype : Subgroup ↥X) : Set ↥X) := by

@@ -139,14 +139,14 @@ theorem s16c1G_no_totSing {U : Subgroup (Multiplicative V₀)}
   have hqb : qB true b = false := hq u₂ hu₂U b hbeq
   have hqc : qB true c = false := hq u₃ hu₃U c hceq
   have hqab : qB true (a ^^^ b) = false := hq (u₁ * u₂) (U.mul_mem hu₁U hu₂U) _
-    (by rw [s16c1G_vec_xor, haeq, hbeq]; rfl)
+    (by rw [GF2Type.Smith1979W3.Cert690.vec_xor, haeq, hbeq]; rfl)
   have hqac : qB true (a ^^^ c) = false := hq (u₁ * u₃) (U.mul_mem hu₁U hu₃U) _
-    (by rw [s16c1G_vec_xor, haeq, hceq]; rfl)
+    (by rw [GF2Type.Smith1979W3.Cert690.vec_xor, haeq, hceq]; rfl)
   have hqbc : qB true (b ^^^ c) = false := hq (u₂ * u₃) (U.mul_mem hu₂U hu₃U) _
-    (by rw [s16c1G_vec_xor, hbeq, hceq]; rfl)
+    (by rw [GF2Type.Smith1979W3.Cert690.vec_xor, hbeq, hceq]; rfl)
   have hqabc : qB true (a ^^^ b ^^^ c) = false :=
     hq (u₁ * u₂ * u₃) (U.mul_mem (U.mul_mem hu₁U hu₂U) hu₃U) _
-      (by rw [s16c1G_vec_xor, s16c1G_vec_xor, haeq, hbeq, hceq]; rfl)
+      (by rw [GF2Type.Smith1979W3.Cert690.vec_xor, GF2Type.Smith1979W3.Cert690.vec_xor, haeq, hbeq, hceq]; rfl)
   have hinj : ∀ x y : Multiplicative V₀, Multiplicative.toAdd x = Multiplicative.toAdd y →
       x = y := fun x y h => Multiplicative.toAdd.injective h
   rcases s16c1G_noLagr_check a ha hqa b hb hqb hqab c hc hqc hqac hqbc hqabc with

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6TwentyFourA
 public import CFSG.Quasithin.Background.E6Sixteen
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,15 +90,6 @@ end Statements
 section Proof
 
 variable {G : Type} [Group G] [Finite G] {T M V U X : Subgroup G}
-
-omit [Finite G] in
-theorem card_mulAut_eight' {W : Type*} [Group W] [Finite W] (hcomm : ∀ a b : W, a * b = b * a)
-    (hsq : ∀ a : W, a ^ 2 = 1) (h8 : Nat.card W = 8) : Nat.card (MulAut W) = 168 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
-    (n := 3) (by rw [h8]; norm_num)
-  rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
-  simp [Fin.prod_univ_succ]
 
 theorem maximal_of_eq_rParam (h : HypE61 T M V) (hr : (E3.mQuot V U : ℕ∞) = E3.rParam V) :
     ∀ W : Subgroup G, U < W → W ≤ V → Subgroup.centralizer (W : Set G) ≤ M := by
@@ -204,7 +196,7 @@ theorem e625_of (h624 : E624Stmt) (h611 : E611Strong) (hS2 : E625SLeTwo) (hN2 : 
     have hVj : ∀ j, Nat.card (Vs j) = 2 ^ E3.mQuot V U := by
       intro j
       obtain ⟨φ, -, hφ⟩ := htrans i j
-      rw [← (hVi j).1, ← hφ, Asc81c.commSub_map_conj,
+      rw [← (hVi j).1, ← hφ, LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj,
         Subgroup.card_map_of_injective (φ : MulAut (IntMod V hV)).injective, ← hi, hcardc]
     interval_cases s
     · exact Fin.elim0 i
@@ -216,7 +208,7 @@ theorem e625_of (h624 : E624Stmt) (h611 : E611Strong) (hS2 : E625SLeTwo) (hN2 : 
       have h2 : commSub ⊤ (autI hV X) = ⊤ := by
         rw [hi, (hVi i).1, Subsingleton.elim i 0, h1]
       have h3 : fixV (autI hV X) = ⊥ := by
-        have := Asc81c.fixV_inf_commSub_eq_bot' hW hXodd
+        have := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hXodd
         rwa [h2, inf_top_eq] at this
       rw [← hfixmap, h3, Subgroup.map_bot]
     ·
@@ -325,7 +317,7 @@ theorem e625_of (h624 : E624Stmt) (h611 : E611Strong) (hS2 : E625SLeTwo) (hN2 : 
       have := two_mul_mParam_le hW hev
       omega
     have hM21 : Nat.card (autI hV M) = 21 := by
-      have h168 := card_mulAut_eight' (W := IntMod V hV) (fun a b => mul_comm a b) hW hcardW
+      have h168 := card_mulAut_of_card_eight (W := IntMod V hV) (fun a b => mul_comm a b) hW hcardW
       have hdvd : Nat.card (autI hV M) ∣ 21 * 8 := by
         rw [show 21 * 8 = 168 by norm_num, ← h168]
         exact Subgroup.card_subgroup_dvd_card _

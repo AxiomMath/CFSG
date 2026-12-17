@@ -52,16 +52,6 @@ section Conversions
 
 variable {G : Type} [Group G]
 
-private theorem isMaximalTwoLocal_of_glb {M : Subgroup G} (hM : GLBIsMaxTwoLocal M) :
-    CFSG.IsMaximalTwoLocal M :=
-  ⟨hM.1, fun H hlt hH => (ne_of_gt hlt) (hM.2 H hH hlt.le)⟩
-
-private theorem glb_of_isMaximalTwoLocal {M : Subgroup G} (hM : CFSG.IsMaximalTwoLocal M) :
-    GLBIsMaxTwoLocal M :=
-  ⟨hM.1, fun X hX hMX => by
-    by_contra hne
-    exact hM.2 X (lt_of_le_of_ne hMX (Ne.symm hne)) hX⟩
-
 end Conversions
 
 section Main
@@ -78,7 +68,7 @@ theorem exists_unique_maximalTwoLocal_of_comm (𝔛 : Set (Subgroup G))
     ∃ M : Subgroup G, CFSG.maximalTwoLocalsContaining (X : Set G) = {M} ∧
       (X.subgroupOf M).IsSubnormal := by
   obtain ⟨N₀, hN₀, hN₀max⟩ := exists_isMaximalTwoLocal_ge
-    (isPLocal_normalizer_of_isPGroup (isPGroup_oTwoIn X) hOne)
+    (isPLocal_normalizer_of_isPGroup (SixThree.isPGroup_oTwoIn X) hOne)
   have hNX₀ : Subgroup.normalizer (X : Set G) ≤ N₀ :=
     (normalizer_le_normalizer_oTwoIn X).trans hN₀
   have hXN₀ : N₀ ∈ CFSG.maximalTwoLocalsContaining (X : Set G) :=
@@ -118,9 +108,9 @@ theorem exists_unique_maximalTwoLocal_of_comm (𝔛 : Set (Subgroup G))
       have hZs : Z ≤ setNormalizer (memberSet 𝔛 N) := by
         intro z hz Z₂
         refine ⟨fun hZ₂ => ?_, fun hZ₂ => ?_⟩
-        · rwa [conjugate_eq_self_of_mem_normalizer (hnz Z₂ hZ₂ hz)]
-        · have h1 := conjugate_eq_self_of_mem_normalizer (hnz _ hZ₂ (inv_mem hz))
-          rw [CFSG.GroupTheory.conjugate_conjugate, mul_inv_cancel, conjugate_one] at h1
+        · rwa [CGT6.Nine7.conjugate_eq_of_mem_normalizer (hnz Z₂ hZ₂ hz)]
+        · have h1 := CGT6.Nine7.conjugate_eq_of_mem_normalizer (hnz _ hZ₂ (inv_mem hz))
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h1
           rw [h1]
           exact hZ₂
       rw [hd] at hZs
@@ -147,26 +137,26 @@ theorem ef2 {X K : Subgroup G} (hK : IsFooteBlock X K)
     intro a N hN hZN
     have hN'max : CFSG.IsMaximalTwoLocal (CFSG.conjugate N a⁻¹) := by
       have h1 := isMaximalTwoLocal_map_conj hN a
-      rwa [← conjugate_inv_eq_map] at h1
+      rwa [← OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at h1
     have hKN' : K ≤ CFSG.conjugate N a⁻¹ := by
       intro x hx
       have h1 : a⁻¹ * x * a⁻¹⁻¹ ∈ CFSG.conjugate K a := by
-        rw [mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
-      exact mem_conjugate_iff.2 (hZN h1)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (hZN h1)
     have hKsub : IsSubnormal K (CFSG.conjugate N a⁻¹) :=
       hall _ (glb_of_isMaximalTwoLocal hN'max) hKN'
     have h2 := isFooteBlock_map (⟨hKN', hKsub, hK.residual, hK.quasisimple, hK.chief⟩ :
       IsFooteBlock (CFSG.conjugate N a⁻¹) K) (MulAut.conj a⁻¹)
     have h3 : CFSG.conjugate (CFSG.conjugate N a⁻¹) a = N := by
-      rw [CFSG.GroupTheory.conjugate_conjugate, inv_mul_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
     change IsFooteBlock (CFSG.conjugate (CFSG.conjugate N a⁻¹) a) (CFSG.conjugate K a) at h2
     rwa [h3] at h2
   let 𝔛 : Set (Subgroup G) := {Z | ∃ g : G, Z = CFSG.conjugate K g}
-  have hXm : K ∈ 𝔛 := ⟨1, (conjugate_one K).symm⟩
+  have hXm : K ∈ 𝔛 := ⟨1, (OddStandard.SmallF3.Omega.sec5b517_conjugate_one K).symm⟩
   have hconj : ∀ Z ∈ 𝔛, ∀ g : G, CFSG.conjugate Z g ∈ 𝔛 := by
     rintro Z ⟨a, rfl⟩ g
-    exact ⟨a * g, CFSG.GroupTheory.conjugate_conjugate K a g⟩
+    exact ⟨a * g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul K a g⟩
   have h81 : ∀ Z ∈ 𝔛, ∀ N : Subgroup G, N ∈ CFSG.maximalTwoLocalsContaining (Z : Set G) →
       (Z.subgroupOf N).IsSubnormal := by
     rintro Z ⟨a, rfl⟩ N ⟨hN, hZN⟩
@@ -185,7 +175,7 @@ theorem ef2 {X K : Subgroup G} (hK : IsFooteBlock X K)
     ⟨hKM, (IsSubnormal.iff_subgroupOf hKM).mpr hM2, hK.residual, hK.quasisimple, hK.chief⟩,
     fun M' hM' hKM' => ?_⟩
   have hM'mem : M' ∈ CFSG.maximalTwoLocalsContaining (K : Set G) :=
-    ⟨isMaximalTwoLocal_of_glb hM', fun x hx => hKM' hx⟩
+    ⟨NoXBlock.isMaximalTwoLocal_of_glb hM', fun x hx => hKM' hx⟩
   rw [hM1] at hM'mem
   exact hM'mem
 

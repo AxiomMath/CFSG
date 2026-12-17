@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S14Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S13
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S14Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -52,7 +55,7 @@ theorem s14_of_full (hON : ONan77S5) (hNo : ONanNoSL29Y) (h13 : StepS13Full) : S
     obtain ⟨hu₁ord, hu₁Cub, -, hu₁conj, hF₀, -, -⟩ := a.d8_props hd8
     have hF : centralizer ({a.ub} : Set G) ⊓ centralizer (a.L₁ : Set G) ⊓
         centralizer ((conjSub t a.L₁ : Subgroup G) : Set G) = a.F₀ := by
-      rw [← a.CPE_eq, centralizer_sup_eq_inf, inf_assoc]
+      rw [← a.CPE_eq, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, inf_assoc]
     have hub2 : a.ub * a.ub = 1 := by
       have := pow_orderOf_eq_one a.ub
       rwa [a.ub_ord, pow_two] at this
@@ -63,7 +66,7 @@ theorem s14_of_full (hON : ONan77S5) (hNo : ONanNoSL29Y) (h13 : StepS13Full) : S
         intro g
         exact Subtype.ext (hc g g.2).symm
       have := a.Z_le ⟨⟨b, hb⟩, hmem, rfl⟩
-      exact eq_one_or_eq_of_mem_zpowers_of_mul_self hub2 this
+      exact mem_zpowers_involution hub2 this
     have hc2 : Nat.card (center ↥a.L₁) = 2 := by
       obtain ⟨β, hβ⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hZ
       rw [Nat.card_eq_two_iff]

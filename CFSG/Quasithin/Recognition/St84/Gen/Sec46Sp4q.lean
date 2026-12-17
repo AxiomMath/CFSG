@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec46Sp4qStep10
+import CFSG.Shared.Open.LocalVocabulary
 
 
 public section
@@ -58,7 +59,7 @@ private theorem s46sp4q_K_le_normalizer_R (X : Setup Γ G) :
 private theorem s46sp4q_not_mem_Q (X : Setup Γ G) (i : ℤ) {k : G} (hodd : Odd (orderOf k))
     (hk1 : k ≠ 1) : k ∉ X.Q i := by
   intro hkQ
-  obtain ⟨e, he⟩ := (pCoreOf_isPGroup' (X.Gi i)) ⟨k, hkQ⟩
+  obtain ⟨e, he⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) ⟨k, hkQ⟩
   have h2 : orderOf k ∣ 2 ^ e :=
     orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val he)
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2

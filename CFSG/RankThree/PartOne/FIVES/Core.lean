@@ -72,7 +72,7 @@ theorem exists_invariant_two_subgroup {f : ℕ} (hf : 2 ≤ f)
   set Z : Subgroup J := Subgroup.center J with hZ
   set π : J →* J ⧸ Z := QuotientGroup.mk' Z with hπ
   have hmodel := statedClassicalModel_quot_center hf hJ
-  obtain ⟨e⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hf hmodel
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hf hmodel
   have hB := CFSG.ComponentClassification.Asc76X.fusionBenderBorel_of_mulEquiv_psu3 hf e
   have hBG := CFSG.ComponentClassification.Asc76X.isBenderGroup_of_mulEquiv_psu3 hf e
   have hTI : ∀ {P Q : Sylow 2 (J ⧸ Z)}, P ≠ Q → (P : Subgroup (J ⧸ Z)) ⊓ Q = ⊥ := fun h =>

@@ -4,6 +4,7 @@ import Lean
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGHalfShear
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,7 +26,7 @@ theorem ggNSPosPF3C_false_of_shear {G : Type} [Group G] [Finite G] {Bs : Subgrou
     rw [h1]
     exact Bs.mul_mem (pow_mem hc₀ j) hb
   have hn : γ ∈ Subgroup.normalizer (Bs : Set G) :=
-    ggNSPosPF3C_mem_normalizer_of_conj_mem hfwd
+    CFSG.mem_normalizer_of_forall_conj_mem hfwd
   have hcomm : ∀ b ∈ Bs, ∀ c ∈ Bs, b * c = c * b :=
     fun b hb c hc => congrArg Subtype.val (hBs.1.is_comm.comm ⟨b, hb⟩ ⟨c, hc⟩)
   have hexp : ∀ b ∈ Bs, b ^ 3 = 1 := fun b hb => hBs.2 b hb

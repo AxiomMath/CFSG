@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShearHerm
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -72,18 +74,6 @@ theorem gramForm_orthogonalBilin_orthogonalBilin (h : UnitaryFieldData p f K) {G
     (gramForm_separatingLeft h hdet) W
 
 variable {n : ℕ}
-
-theorem ringEquiv_gramForm (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
-    (hC : IsPrimeFormGram C) (φ : K ≃+* K) (x y : Fin n → K) :
-    φ (gramForm h (C : Matrix (Fin n) (Fin n) K) x y) =
-      gramForm h (C : Matrix (Fin n) (Fin n) K) (fun i => φ (x i)) (fun i => φ (y i)) := by
-  rw [gramForm_apply, gramForm_apply]
-  simp only [dotProduct, map_sum, map_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [map_bar_comm, show φ (((C : Matrix (Fin n) (Fin n) K) *ᵥ y) a) =
-    (φ : K →+* K) (((C : Matrix (Fin n) (Fin n) K) *ᵥ y) a) from rfl, RingHom.map_mulVec,
-    hC.map_eq (φ : K →+* K)]
-  rfl
 
 @[expose] def semilinearCoord (A : Matrix (Fin n) (Fin n) K) (φ : K ≃+* K) :
     (Fin n → K) →+ (Fin n → K) where
@@ -159,7 +149,7 @@ theorem gramForm_shear_rigidity (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
   set Hf := gramForm h (C : Matrix (Fin n) (Fin n) K) with hHf
   have hW : W = L.orthogonalBilin Hf := by
     rw [hL, hHf, gramForm_orthogonalBilin_orthogonalBilin h (hC.barTranspose h)
-      (primeFormGram_det_ne_zero C)]
+      (det_ne_zero_of_gl C)]
   have hT : ∀ (a : K) (v : Fin n → K),
       semilinearCoord Am φ (a • v) = (φ : K →+* K) a • semilinearCoord Am φ v := by
     intro a v
@@ -186,7 +176,7 @@ theorem gramForm_shear_rigidity (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
         funext fun i => RingHom.map_mulVec (φ : K →+* K) M v i,
       mulVec_mulVec, hAM, ← mulVec_mulVec]
   obtain ⟨hφ, c, hc0, hμc, hTLc, hTWc⟩ :=
-    sesq_shear_rigidity (B := Hf) (gramForm_separatingLeft h (primeFormGram_det_ne_zero C))
+    sesq_shear_rigidity (B := Hf) (gramForm_separatingLeft h (det_ne_zero_of_gl C))
       (Or.inl h.exists_bar_ne) hL hW hW0 hLW one_ne_zero (semilinearCoord Am φ) hT hTB hAL hsh'
   have hφv : ∀ v : Fin n → K, (fun i => φ (v i)) = v := fun v => funext fun i => hφ (v i)
   have hTv : ∀ v, semilinearCoord Am φ v = Am *ᵥ v := fun v => by
@@ -272,7 +262,7 @@ theorem primeFormPsi_sq_eq_one_of_involution_shear (h : UnitaryFieldData 2 f K)
   have hLm : ∀ v, v ∈ L ↔ sm *ᵥ v = v := fun v => by
     rw [hLdef, LinearMap.mem_ker, Matrix.mulVecLin_apply, hsub, sub_eq_zero]
   have hL : L = W.orthogonalBilin (gramForm h (C : Matrix (Fin n) (Fin n) K)) :=
-    ker_sub_one_eq_orthogonalBilin_range h (hC.barTranspose h) (primeFormGram_det_ne_zero C)
+    ker_sub_one_eq_orthogonalBilin_range h (hC.barTranspose h) (det_ne_zero_of_gl C)
       ((gramForm_isometry_iff h _ _).mpr (mem_primeFormUnitary.mp hs))
   have hW0 : W ≠ ⊥ := by
     intro hW0

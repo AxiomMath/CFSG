@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -191,7 +192,7 @@ theorem inE_of_secAll_autRankLe {n : ℕ} (hn : 1 ≤ n) :
       have := hS.simple
       have hq : IsSimpleGroup (↥S ⧸ (⊥ : Subgroup ↥S)) :=
         (MulEquiv.isSimpleGroup_congr QuotientGroup.quotientBot).mpr this
-      have hP := hK S ⊥ hsub hq (nonabelian_of_mulEquiv QuotientGroup.quotientBot hS.nonabelian)
+      have hP := hK S ⊥ hsub hq (exists_noncomm_of_mulEquiv QuotientGroup.quotientBot hS.nonabelian)
       exact hQ _ _ QuotientGroup.quotientBot.symm hP
     ·
       refine hquot N hN hN1 fun Ω hΩ => ?_

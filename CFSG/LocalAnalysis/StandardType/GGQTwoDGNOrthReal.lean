@@ -30,15 +30,6 @@ theorem sgnAut_mul_mem_omEven {i j : Fin r} (hij : i ≠ j) :
       omEven p r :=
   Subgroup.subset_closure (Or.inr ⟨i, j, hij, rfl⟩)
 
-theorem sgnAut_mul_self' (i : Fin r) :
-    (SpCoord.sgnAut i : MulAut (Fin r → Multiplicative (ZMod p))) * SpCoord.sgnAut i = 1 := by
-  have h := SpCoord.sgnAut_sq (p := p) i
-  rwa [pow_two] at h
-
-theorem sgnAut_inv' (i : Fin r) :
-    (SpCoord.sgnAut i : MulAut (Fin r → Multiplicative (ZMod p)))⁻¹ = SpCoord.sgnAut i :=
-  inv_eq_of_mul_eq_one_right (sgnAut_mul_self' i)
-
 theorem permAut_inv_conj_sgnAut (σ : Equiv.Perm (Fin r)) (u : Fin r) :
     (SpCoord.permAut σ : MulAut (Fin r → Multiplicative (ZMod p)))⁻¹ * SpCoord.sgnAut u *
         SpCoord.permAut σ = SpCoord.sgnAut (σ⁻¹ u) := by
@@ -69,12 +60,12 @@ theorem sgnAut_conj_mem_omEven (u : Fin r) {w : MulAut (Fin r → Multiplicative
       have h2 : (MulAut.conj (SpCoord.sgnAut u :
           MulAut (Fin r → Multiplicative (ZMod p)))).toMonoidHom (SpCoord.permAut σ) =
             SpCoord.permAut σ * (SpCoord.sgnAut (σ⁻¹ u) * SpCoord.sgnAut u) := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, sgnAut_inv']
+        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, OrthTorus.plh_sgnAut_inv]
         rw [h1, mul_assoc]
       rw [h2]
       refine Subgroup.mul_mem _ (permAut_mem_omEven σ) ?_
       by_cases hσu : σ⁻¹ u = u
-      · rw [hσu, sgnAut_mul_self']
+      · rw [hσu, OrthExcEven.sgnAut_mul_self]
         exact Subgroup.one_mem _
       · exact sgnAut_mul_mem_omEven hσu
     · have hci : (SpCoord.sgnAut u : MulAut (Fin r → Multiplicative (ZMod p))) *
@@ -99,8 +90,8 @@ theorem mem_omEven_or_sgn_mul (u : Fin r) {w : MulAut (Fin r → Multiplicative 
     (hw : w ∈ omSigned p r) :
     w ∈ omEven p r ∨ (SpCoord.sgnAut u : MulAut (Fin r → Multiplicative (ZMod p))) * w ∈
       omEven p r := by
-  have hs2 := sgnAut_mul_self' (p := p) u
-  have hs := sgnAut_inv' (p := p) u
+  have hs2 := OrthExcEven.sgnAut_mul_self (p := p) u
+  have hs := OrthTorus.plh_sgnAut_inv (p := p) u
   unfold omSigned at hw
   induction hw using Subgroup.closure_induction with
   | mem x hx =>

@@ -67,7 +67,7 @@ theorem le_normalizer_of_isBlock2 {X T N K : Subgroup G} (hX : CharTwo X) (hSQ :
         exact (isBlock2_conjSubgroup hK (hmemX x)).1.2.1)
       (fun L hL => by
         obtain ⟨x, rfl⟩ := hconj L hL
-        rw [E3.card_conjSubgroup]
+        rw [S153E.card_conjSubgroup153]
         exact h3)
       (fun L hL L' hL' hne => by
         obtain ⟨x, rfl⟩ := hconj L hL

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45U3Curtis
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aIrred
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,7 +53,7 @@ theorem norm_coeff_fullJ (hK : Nat.card K = (2 ^ s) ^ 2) [Fintype (LJ K s)] :
   have : Fintype K := Fintype.ofFinite K
   have hcardK : Fintype.card K = (2 ^ s) ^ 2 := by rw [← Nat.card_eq_fintype_card, hK]
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hs := one_le_s hK
+  have hs := StandardType.ClassicalPosition.fePSU_f_pos hK
   have hq2 : 2 ≤ 2 ^ s := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ s := Nat.pow_le_pow_right (by norm_num) hs

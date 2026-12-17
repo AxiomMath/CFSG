@@ -59,7 +59,7 @@ theorem gmat_hasNonabelianFiveSubgroup :
 
 instance I1434SporS1M_finiteM : Finite NativeSporadic.M := by
   have hpos : Nat.card CFSG.Open.MonsterY443Derived ≠ 0 := by
-    rw [CFSG.Open.Thm.monster_y443_derived_card]
+    rw [CFSG.Milestones.fam_m_finiteness]
     unfold CFSG.Open.monsterOrder
     norm_num
   have : Finite CFSG.Open.MonsterY443Derived := Nat.finite_of_card_ne_zero hpos

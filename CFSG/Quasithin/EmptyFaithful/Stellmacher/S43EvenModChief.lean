@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModC2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenModBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -33,11 +34,6 @@ theorem secIdx_le_secIdx {X L E F N : Subgroup G} (hNX : N ≤ X)
         Nat.le_mul_of_pos_right _ h3
     _ ≤ _ := h1
 
-omit [Finite G] in
-theorem le_normalizer_of_isNormalIn {X U K : Subgroup G} (h : IsNormalIn X U K) :
-    X ≤ Subgroup.normalizer (K : Set G) :=
-  X1512.le_normalizer_of_forall h.2
-
 theorem two_le_secIdx_of_noncentral {X U L N : Subgroup G}
     (hq : Nonempty (OTwoQuot X ≃* Perm (Fin 5))) (hU : U ≤ pCoreOf 2 X)
     (hstep : IsChiefStep X U L N) (hnc : ¬ IsCentralStep X L N) {x : G} (hx : x ∈ X)
@@ -47,7 +43,7 @@ theorem two_le_secIdx_of_noncentral {X U L N : Subgroup G}
     · exact absurd h hnc
     · exact h
   have hNX : N ≤ X := (hstep.1.1.trans hU).trans (pCoreOf_le 2 X)
-  have hL := le_normalizer_of_isNormalIn hstep.2.1
+  have hL := S152Fin.le_normalizer_of_isNormalIn hstep.2.1
   have hne : secIdx (Subgroup.zpowers x) L N ≠ 1 := by
     intro h1
     rw [secIdx_eq_one_iff (hNX.trans hL) (hL hx)] at h1
@@ -65,8 +61,8 @@ theorem S11_chief_orth {X U L E F N : Subgroup G} (hq : Nonempty (OTwoQuot X ≃
     IsOrthSec X E F ∧ secIdx (Subgroup.zpowers x) E F = 2 := by
   have hNX : N ≤ X := (hNU.trans hU).trans (pCoreOf_le 2 X)
   have hle : secIdx (Subgroup.zpowers x) E F ≤ 2 :=
-    (EvenMod.secIdx_le_secIdx hNX hL (EvenMod.le_normalizer_of_isNormalIn hstep.2.1)
-      (EvenMod.le_normalizer_of_isNormalIn hstep.1) hLE hstep.2.2.1.le hFN hx).trans h2
+    (EvenMod.secIdx_le_secIdx hNX hL (S152Fin.le_normalizer_of_isNormalIn hstep.2.1)
+      (S152Fin.le_normalizer_of_isNormalIn hstep.1) hLE hstep.2.2.1.le hFN hx).trans h2
   have hge := EvenMod.two_le_secIdx_of_noncentral hq hU hstep hnc hx hxQ
   refine ⟨?_, le_antisymm hle hge⟩
   rcases chief_central_or_nat_or_orth hq hU hstep with h | ⟨hcs, hnat | horth⟩
@@ -82,10 +78,10 @@ theorem S11_chief_not_two {X U L L₁ N₁ L₂ N₂ N : Subgroup G}
     (hc₁ : ¬ IsCentralStep X L₁ N₁) (hc₂ : ¬ IsCentralStep X L₂ N₂) {x : G} (hx : x ∈ X)
     (hxQ : x ∉ pCoreOf 2 X) (h2 : secIdx (Subgroup.zpowers x) L N ≤ 2) : False := by
   have hNX : N ≤ X := (hNU.trans hU).trans (pCoreOf_le 2 X)
-  have hnL₁ := EvenMod.le_normalizer_of_isNormalIn hs₁.2.1
-  have hnN₁ := EvenMod.le_normalizer_of_isNormalIn hs₁.1
-  have hnL₂ := EvenMod.le_normalizer_of_isNormalIn hs₂.2.1
-  have hnN₂ := EvenMod.le_normalizer_of_isNormalIn hs₂.1
+  have hnL₁ := S152Fin.le_normalizer_of_isNormalIn hs₁.2.1
+  have hnN₁ := S152Fin.le_normalizer_of_isNormalIn hs₁.1
+  have hnL₂ := S152Fin.le_normalizer_of_isNormalIn hs₂.2.1
+  have hnN₂ := S152Fin.le_normalizer_of_isNormalIn hs₂.1
   have hL₂N : L₂ ≤ N := hs₂.2.2.1.le.trans hN₂N
   have hsplit := secIdx_mul_le (x := x) (hLL₁.trans (hs₁.2.2.1.le.trans hN₁L₂)) hL₂N
     (hNX.trans hL) (hNX.trans hnL₂) (hL hx) (hnL₂ hx)
@@ -163,7 +159,7 @@ theorem comm_oTwoRes_le_of_central {X U L N : Subgroup G} (hsec : IsSec X L N) (
       lt_of_le_of_ne hsec.le fun h => hNL (h ▸ le_rfl)⟩
     obtain ⟨K, ⟨hKn, hLK, hKN⟩, hmax⟩ :=
       Set.exists_max_image S (fun K => Nat.card K) (Set.toFinite S) ⟨L, hLS⟩
-    have hXK : X ≤ Subgroup.normalizer (K : Set G) := EvenMod.le_normalizer_of_isNormalIn hKn
+    have hXK : X ≤ Subgroup.normalizer (K : Set G) := S152Fin.le_normalizer_of_isNormalIn hKn
     have hstep : IsChiefStep X U K N := by
       refine ⟨⟨hNU, fun g hg y hy => (Subgroup.mem_normalizer_iff.mp (hsec.normN hg) y).mp hy⟩,
         hKn, hKN, fun K' hK' hKK' hK'N => ?_⟩
@@ -217,11 +213,11 @@ theorem S11_chief {X U L E F N : Subgroup G} (hq : Nonempty (OTwoQuot X ≃* Per
   have hEN : E ≤ N := hEF.le.trans hFN
   refine ⟨horth, hidx, h3, h4, ?_, ?_⟩
   · exact comm_oTwoRes_le_of_central
-      (EvenMod.isSec_of_le hsec hLE hEN (EvenMod.le_normalizer_of_isNormalIn hstep.2.1))
+      (EvenMod.isSec_of_le hsec hLE hEN (S152Fin.le_normalizer_of_isNormalIn hstep.2.1))
       (hEN.trans hNU) h3
   · exact comm_oTwoRes_le_of_central
       (EvenMod.isSec_of_ge hsec (hLE.trans hEF.le) hFN
-        (EvenMod.le_normalizer_of_isNormalIn hstep.1)) hNU h4
+        (S152Fin.le_normalizer_of_isNormalIn hstep.1)) hNU h4
 
 omit [Finite G] in
 theorem comm_oTwoRes_le_trans {X L K N : Subgroup G} (hsec : IsSec X L N)

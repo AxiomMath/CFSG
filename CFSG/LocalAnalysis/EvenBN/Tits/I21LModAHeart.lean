@@ -67,9 +67,9 @@ theorem modA_heart [Nontrivial W]
 
 theorem modA_coord_mulVec (T : W ≃ₗ[ZMod 2] (Fin 4 → ZMod 2)) (f : W →ₗ[ZMod 2] W) (w : W) :
     LinearMap.toMatrix' (T.toLinearMap ∘ₗ f ∘ₗ T.symm.toLinearMap) *ᵥ T w = T (f w) := by
-  have h := Matrix.toLin'_apply (LinearMap.toMatrix' (T.toLinearMap ∘ₗ f ∘ₗ T.symm.toLinearMap))
+  have h := Matrix.mulVecLin_apply (LinearMap.toMatrix' (T.toLinearMap ∘ₗ f ∘ₗ T.symm.toLinearMap))
     (T w)
-  rw [Matrix.toLin'_toMatrix'] at h
+  rw [LinearMap.mulVecLin_toMatrix'] at h
   rw [← h]
   simp
 
@@ -85,10 +85,10 @@ theorem modA_end_scalar [Nontrivial W]
   have hcomm : ∀ (M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (g : alternatingGroup (Fin 6)),
       (∀ w, T (φ g w) = M *ᵥ T w) → X * M = M * X := by
     intro M g hM
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
     obtain ⟨v, rfl⟩ := T.surjective w
-    simp only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply]
+    simp only [Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply]
     rw [← hM v, hX, hf, hX, hM]
   have hXc : X = 0 ∨ X = 1 := by
     rcases hT with hT | hT

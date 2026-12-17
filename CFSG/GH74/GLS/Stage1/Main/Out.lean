@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Ctx0
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -12,45 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Stage1.Thm3.Sec4
   CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm3.Sec6 CFSG.GH74.GLS.Stage1.Thm3.Sec7
   CFSG.GH74.GLS.Stage1.Thm3.Sec8
-
-theorem card_statedSL_two' (F : Type) [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-theorem factorization_two_mul_sq_sub_one (q : ℕ) (h : q % 8 = 3 ∨ q % 8 = 5) :
-    (q * (q ^ 2 - 1)).factorization 2 = 3 := by
-  obtain ⟨m, hm, hq⟩ : ∃ m, Odd m ∧ q * (q ^ 2 - 1) = 8 * m := by
-    rcases h with h | h
-    · obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 3 := ⟨q / 8, by omega⟩
-      have e : (8 * k + 3) ^ 2 - 1 = 8 * ((2 * k + 1) * (4 * k + 1)) := by
-        have : (8 * k + 3) ^ 2 = 64 * k ^ 2 + 48 * k + 9 := by ring
-        have h2 : 8 * ((2 * k + 1) * (4 * k + 1)) = 64 * k ^ 2 + 48 * k + 8 := by ring
-        omega
-      refine ⟨(8 * k + 3) * ((2 * k + 1) * (4 * k + 1)), ?_, ?_⟩
-      · have o1 : Odd (8 * k + 3) := ⟨4 * k + 1, by ring⟩
-        have o2 : Odd (2 * k + 1) := ⟨k, rfl⟩
-        have o3 : Odd (4 * k + 1) := ⟨2 * k, by ring⟩
-        exact o1.mul (o2.mul o3)
-      · rw [e]; ring
-    · obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 5 := ⟨q / 8, by omega⟩
-      have e : (8 * k + 5) ^ 2 - 1 = 8 * ((2 * k + 1) * (4 * k + 3)) := by
-        have : (8 * k + 5) ^ 2 = 64 * k ^ 2 + 80 * k + 25 := by ring
-        have h2 : 8 * ((2 * k + 1) * (4 * k + 3)) = 64 * k ^ 2 + 80 * k + 24 := by ring
-        omega
-      refine ⟨(8 * k + 5) * ((2 * k + 1) * (4 * k + 3)), ?_, ?_⟩
-      · have o1 : Odd (8 * k + 5) := ⟨4 * k + 2, by ring⟩
-        have o2 : Odd (2 * k + 1) := ⟨k, rfl⟩
-        have o3 : Odd (4 * k + 3) := ⟨2 * k + 1, by ring⟩
-        exact o1.mul (o2.mul o3)
-      · rw [e]; ring
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [hq, Nat.factorization_mul (by norm_num) hm0]
-  have h8 : (Nat.factorization 8) 2 = 3 := by
-    have : (8 : ℕ) = 2 ^ 3 := by norm_num
-    rw [this, Nat.Prime.factorization_pow Nat.prime_two]; simp
-  have : m.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by
-    intro hd; exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr hd))
-  simp [this, h8]
 
 @[expose] def G2Term (G : Type) [Group G] [Finite G] (z : G) (S : Subgroup G) : Prop :=
   ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧
@@ -78,10 +40,10 @@ theorem G2Term.of_G2Concl {G : Type} [Group G] [Finite G] {z : G} {S K : Subgrou
     omega
   have hcardF : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf
   have hF3 : (Nat.card ↥(StatedSL 2 F₂)).factorization 2 = 3 := by
-    rw [card_statedSL_two', hF₂]
+    rw [Open.StatedAPI.card_statedSL_two, hF₂]
     exact factorization_two_mul_sq_sub_one 3 (Or.inl rfl)
   have hFq : (Nat.card ↥(StatedSL 2 (GaloisField p f))).factorization 2 = 3 := by
-    rw [card_statedSL_two', hcardF, hpf]
+    rw [Open.StatedAPI.card_statedSL_two, hcardF, hpf]
     exact factorization_two_mul_sq_sub_one q hq8
   refine ⟨p, f, hp, hp2, ⟨Gs, i1, i2, hL, S', hS⟩, hone, ?_⟩
   refine ⟨GaloisField p f, F₁, F₂, inferInstance, f1, f2, inferInstance, fin1, fin2, hcardF, hodd1,

@@ -117,7 +117,7 @@ theorem statementFor_POmegaPlus (n p f : ℕ) (hp : p.Prime) [Fact p.Prime] (hn 
 
 theorem statementFor_POmegaMinus (n p f : ℕ) (hp : p.Prime) [Fact p.Prime] (hn : 4 ≤ n) :
     StatementFor.{w} .POmegaMinus n p f hp :=
-  ⟨(spinMinus_conclusionA.{w} n (minusCoeffs_irr p f) hn).1, fun h => h.elim⟩
+  ⟨(Spin.Twisted.minusDatum_conclusionA.{w} n (minusCoeffs_irr p f) hn).1, fun h => h.elim⟩
 
 theorem statementFor_F4 (n p f : ℕ) (hp : p.Prime) [Fact p.Prime] :
     StatementFor.{w} .F4 n p f hp :=

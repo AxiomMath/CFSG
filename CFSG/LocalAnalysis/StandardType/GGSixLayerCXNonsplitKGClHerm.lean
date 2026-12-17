@@ -48,7 +48,7 @@ theorem not_ggNbrClauseFiveMarking_su_of_lieModel {G : Type} [Group G] {K' : Sub
       have h := hX
       unfold MarkedModel at h
       rwa [hc] at h
-    have hadm' := CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX'
+    have hadm' := LieModel.admissible hX'
     rcases (show m = 3 ∨ 4 ≤ m by omega) with rfl | hm4
     · obtain ⟨h1, -, h3⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.su3EvenTypeDet _ f _ _ _ hL hadm' hX'
       exact ⟨h1, h3⟩
@@ -161,10 +161,10 @@ theorem ggNonsplitNbrHermInput_holds : GGNonsplitNbrHermInput := by
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eG.symm hqSU
     have hSU' : gramSU hE Hm ≤ matUnitary hT := fun g hg => (hU g).mpr hg.1
     have hGS : gramSU hE Hm ≤ S :=
-      le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqG) hSU' hkS
+      le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqG) hSU' hkS
     have hSG : S ≤ gramSU hE Hm := by
       intro g hg
-      have hg' : g ∈ ⁅S, S⁆ := by rw [LayerFacts.ggCommutator_eq_of_isQuasisimple hq]; exact hg
+      have hg' : g ∈ ⁅S, S⁆ := by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq]; exact hg
       have hgdet : g ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=
         ((Subgroup.commutator_mono le_top le_top).trans
           (Group.Abelianization.commutator_le_ker _)) hg'
@@ -206,7 +206,7 @@ theorem ggNonsplitNbrHermInput_holds : GGNonsplitNbrHermInput := by
         exact hgood.2 ⟨by omega, by simp [hcard, h2]⟩
       have hLS := SUFacts.lieModel_quotient_center_of_mulEquiv_unitarySU hE
         (by rw [hfr]; exact hd3) hmq eU
-      have hL := lieModel_of_mulEquiv' e0 hLS
+      have hL := LieModel.of_mulEquiv e0 hLS
       rw [hφr, hff] at hL
       exact not_ggNbrClauseFiveMarking_su_of_lieModel hL (by rw [hfr]; exact hd3) hp hp2 hq1 hq2
         hinn

@@ -19,6 +19,17 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentr
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -33,46 +44,19 @@ theorem inputOmegaDvd1311_holds : Lemma1311.InputOmegaDvd1311 := by
   intro p _ ε n X _ _ hn hX hfp
   exact Prop1116.InputOmegaDvd_holds X p ε n hn hX hfp
 
-theorem commutator_eq_top_of_simple_of_center_bot {G : Type*} [Group G] [IsSimpleGroup G]
-    (hZ : Subgroup.center G = ⊥) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    have hc : ∀ a b : G, a * b = b * a := by
-      intro a b
-      have : ⁅a, b⁆ ∈ commutator G :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    have hz : (⊤ : Subgroup G) ≤ Subgroup.center G := fun a _ => by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      exact hc g a
-    rw [hZ] at hz
-    obtain ⟨a, b, hab⟩ := exists_pair_ne G
-    exact hab ((Subgroup.mem_bot.1 (hz (Subgroup.mem_top a))).trans
-      (Subgroup.mem_bot.1 (hz (Subgroup.mem_top b))).symm)
-  · exact h
-
-theorem commutator_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : commutator H = ⊤) : commutator G = ⊤ := by
-  have : Group.IsPerfect H := ⟨h⟩
-  have : Group.IsPerfect G := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
-    e.symm.surjective
-  exact Group.IsPerfect.commutator_eq_top
-
 theorem commutator_statedOmega_plus_eq_top {n : ℕ} (hn : 2 ≤ n) :
     commutator ↥(StatedOmega (StatedQuadPlus (n + 1) (ZMod 2))) = ⊤ := by
   have : IsSimpleGroup ↥(StatedOmega (StatedQuadPlus (n + 1) (ZMod 2))) :=
     CFSG.ComponentClassification.RankTwoClassical.ORigid.isSimpleGroup_statedOmega_quadPlus_of_three_le
       (K := ZMod 2) (k := n + 1) (by omega)
-  exact commutator_eq_top_of_simple_of_center_bot (Prop95Iv.omegaCentreTrivial_holds n hn).1
+  exact commutator_eq_top_of_center_eq_bot (Prop95Iv.omegaCentreTrivial_holds n hn).1
 
 theorem commutator_statedOmega_minus_eq_top {n : ℕ} (hn : 2 ≤ n) :
     commutator ↥(StatedOmega (StatedQuadMinus (n + 1) (ZMod 2) 1 1)) = ⊤ := by
   have : IsSimpleGroup ↥(StatedOmega (StatedQuadMinus (n + 1) (ZMod 2) 1 1)) :=
     CFSG.ComponentClassification.RankTwoClassical.ORigid.isSimpleGroup_statedOmega_quadMinus_of_two_le
       (K := ZMod 2) (b := 1) (c := 1) (m := n + 1) (by omega) (by decide)
-  exact commutator_eq_top_of_simple_of_center_bot (Prop95Iv.omegaCentreTrivial_holds n hn).2
+  exact commutator_eq_top_of_center_eq_bot (Prop95Iv.omegaCentreTrivial_holds n hn).2
 
 theorem inputOmegaTwoPerfect_holds : InputOmegaTwoPerfect := by
   intro p hp hp2 ε n hn hfp Y _ _ hY
@@ -80,16 +64,16 @@ theorem inputOmegaTwoPerfect_holds : InputOmegaTwoPerfect := by
   · obtain rfl : n = 1 := by omega
     cases ε
     · obtain ⟨e⟩ := hY
-      refine commutator_eq_top_of_mulEquiv (e.trans
+      refine commutator_eq_top_of_mulEquiv' (e.trans
         CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.statedOmega_quadMinus_two_mulEquiv_alt5) ?_
       exact commutator_alternatingGroup_eq_top (by simp)
     · exact absurd hfp
         (CFSG.HardMathSupport.Timmesfeld.Proving.not_hasFixedPointFreeOrder_plus_one hp hp2)
   · cases ε
     · obtain ⟨e⟩ := hY
-      exact commutator_eq_top_of_mulEquiv e (commutator_statedOmega_minus_eq_top h2)
+      exact commutator_eq_top_of_mulEquiv' e (commutator_statedOmega_minus_eq_top h2)
     · obtain ⟨e⟩ := hY
-      exact commutator_eq_top_of_mulEquiv e (commutator_statedOmega_plus_eq_top h2)
+      exact commutator_eq_top_of_mulEquiv' e (commutator_statedOmega_plus_eq_top h2)
 
 section Rank
 
@@ -145,20 +129,6 @@ theorem Rank2.map {G G' : Type*} [Group G] [Group G'] (φ : G →* G') (hφ : Fu
     apply hnot
     refine Subgroup.mem_zpowers_iff.2 ⟨k, hφ ?_⟩
     rw [map_zpow, hk]
-
-theorem not_mem_zpowers_of_pow_three {G : Type*} [Group G] {g h : G} (hg : g ^ 3 = 1)
-    (h1 : h ≠ 1) (h2 : h ≠ g) (h3 : h ≠ g ^ 2) : h ∉ Subgroup.zpowers g := by
-  intro hmem
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-  rw [zpow_eq_zpow_emod' k hg] at hk
-  have hk3 : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk3 with h | h | h
-  · rw [h, zpow_zero] at hk
-    exact h1 hk.symm
-  · rw [h, zpow_one] at hk
-    exact h2 hk.symm
-  · rw [h] at hk
-    exact h3 (by rw [← hk]; norm_cast)
 
 theorem gl_val_eq {ι : Type} [Fintype ι] [DecidableEq ι] {g h : GL ι (ZMod 2)} (e : g = h) :
     (g : Matrix ι ι (ZMod 2)) = (h : Matrix ι ι (ZMod 2)) :=
@@ -388,7 +358,7 @@ theorem exists_elemAbelian_three_pow_of_rank2 {X : Type} [Group X] [Finite X]
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
     exact (Commute.zpow_zpow_self g₂ i j).eq
   set E : Subgroup X := A ⊔ B with hE
-  have hprod : ∀ x ∈ E, ∃ a ∈ A, ∃ b ∈ B, x = a * b := Lemma137.mem_sup_of_comm hAB
+  have hprod : ∀ x ∈ E, ∃ a ∈ A, ∃ b ∈ B, x = a * b := sup_eq_mul_of_comm hAB
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
     intro x hx y hy
     obtain ⟨a, ha, b, hb, rfl⟩ := hprod x hx
@@ -461,12 +431,6 @@ open CFSG.HardMathSupport.Curtis.Coordinator.PLType (fourProd)
 @[expose] def omegaOrd (ε : Bool) (m : ℕ) : ℕ :=
   2 ^ (m * (m - 1)) * (if ε then 2 ^ m - 1 else 2 ^ m + 1) * fourProd (m - 1)
 
-theorem card_comap_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (S : Subgroup H) :
-    Nat.card (S.comap e.toMonoidHom) = Nat.card S := by
-  have key : S.comap e.toMonoidHom = S.map e.symm.toMonoidHom :=
-    Subgroup.comap_equiv_eq_map_symm e S
-  rw [key, Subgroup.card_map_of_injective e.symm.injective]
-
 theorem prod_int_eq_fourProd (k : ℕ) :
     (∏ i ∈ Finset.Icc 1 k, ((2 : ℤ) ^ (2 * i) - 1)) = (fourProd k : ℤ) := by
   unfold fourProd
@@ -474,13 +438,6 @@ theorem prod_int_eq_fourProd (k : ℕ) :
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [Nat.cast_sub (Nat.one_le_pow _ _ (by norm_num)), pow_mul]
   norm_num
-
-theorem card_eq_two_mul_of_relIndex {G : Type*} [Group G] {Ω O : Subgroup G} (hΩO : Ω ≤ O)
-    (h : Ω.relIndex O = 2) : Nat.card O = 2 * Nat.card Ω := by
-  have hcard := (Ω.subgroupOf O).card_mul_index
-  rw [Subgroup.relIndex] at h
-  rw [h, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hΩO).toEquiv] at hcard
-  omega
 
 theorem card_statedOmega_quadMinus_of_two_le {k : ℕ} (hk : 2 ≤ k) :
     Nat.card ↥(StatedOmega (StatedQuadMinus (k + 1) (ZMod 2) 1 1)) = omegaOrd false (k + 1) := by
@@ -509,7 +466,7 @@ theorem card_statedOmega_quadMinus_of_two_le {k : ℕ} (hk : 2 ≤ k) :
   have hOn : Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup
       (CFSG.LieType.Universal.Spin.quadMinus (k + 1) (ZMod 2) 1 1)) =
         2 * (2 ^ (k * (k + 1)) * (2 ^ (k + 1) + 1) * fourProd k) := by exact_mod_cast hOz
-  have hc := card_eq_two_mul_of_relIndex
+  have hc := card_of_relIndex_two
     (CFSG.RankThree.OrthogonalInvolutions.omegaGroup_le
       (CFSG.LieType.Universal.Spin.quadMinus (k + 1) (ZMod 2) 1 1) hnd) hidx
   rw [hOn] at hc
@@ -545,7 +502,7 @@ theorem card_statedOmega_quadPlus_of_two_le {k : ℕ} (hk : 2 ≤ k) :
   have hOn : Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup
       (CFSG.LieType.Universal.Spin.quadPlus (k + 1) (ZMod 2))) =
         2 * (2 ^ (k * (k + 1)) * (2 ^ (k + 1) - 1) * fourProd k) := by exact_mod_cast hOz
-  have hc := card_eq_two_mul_of_relIndex
+  have hc := card_of_relIndex_two
     (CFSG.RankThree.OrthogonalInvolutions.omegaGroup_le
       (CFSG.LieType.Universal.Spin.quadPlus (k + 1) (ZMod 2)) hnd) hidx
   rw [hOn] at hc
@@ -647,16 +604,6 @@ theorem sixtyFour_dvd_omegaOrd {ε : Bool} {m : ℕ} (hm : 3 ≤ m) : 64 ∣ ome
     omega
   exact (show (64 : ℕ) = 2 ^ 6 by norm_num) ▸ pow_dvd_pow 2 h6
 
-theorem not_isSolvable_of_perfect {X : Type*} [Group X] [Nontrivial X] (h : commutator X = ⊤) :
-    ¬ Group.IsSolvable X := by
-  have : Group.IsPerfect X := ⟨h⟩
-  exact Group.IsPerfect.not_isSolvable X
-
-theorem card_alternatingGroup_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  have h := CFSG.HardMathSupport.Curtis.Coordinator.PLType.two_mul_card_alt_fin 5 le_rfl
-  have h5 : Nat.factorial 5 = 120 := by decide
-  omega
-
 theorem omega_data {ε : Bool} {n : ℕ} {X : Type} [Group X] [Finite X]
     (hX : IsOmegaTwo ε (n + 1) X) :
     (n = 0 ∧ ε = true ∧ Nat.card X = 1) ∨
@@ -683,9 +630,9 @@ theorem omega_data {ε : Bool} {n : ℕ} {X : Type} [Group X] [Finite X]
           CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.statedOmega_quadMinus_two_mulEquiv_alt5
         refine Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, ?_, ?_⟩)))
         · rw [Nat.card_congr e'.toEquiv]
-          exact card_alternatingGroup_five
+          exact card_alternatingGroup_fin_five
         · have : Nontrivial ↥(alternatingGroup (Fin 5)) := by
-            rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_five]
+            rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_fin_five]
             norm_num
           have hperf : commutator ↥(alternatingGroup (Fin 5)) = ⊤ :=
             commutator_alternatingGroup_eq_top (by simp)
@@ -718,9 +665,9 @@ theorem omega_data {ε : Bool} {n : ℕ} {X : Type} [Group X] [Finite X]
     have hperf : commutator X = ⊤ := by
       cases ε
       · obtain ⟨e⟩ := hX
-        exact commutator_eq_top_of_mulEquiv e (commutator_statedOmega_minus_eq_top h2)
+        exact commutator_eq_top_of_mulEquiv' e (commutator_statedOmega_minus_eq_top h2)
       · obtain ⟨e⟩ := hX
-        exact commutator_eq_top_of_mulEquiv e (commutator_statedOmega_plus_eq_top h2)
+        exact commutator_eq_top_of_mulEquiv' e (commutator_statedOmega_plus_eq_top h2)
     exact not_isSolvable_of_perfect hperf
 
 theorem odd_omegaOrd_cofactor {ε : Bool} {m : ℕ} (hm : 1 ≤ m) :
@@ -784,19 +731,6 @@ theorem input3_3OmegaUnique_holds : Lemma137b.Input3_3OmegaUnique := by
   obtain ⟨hε, hm⟩ := omegaOrd_inj (ε := ε) (ε' := ε') (m := n + 1) (m' := n' + 1) (by omega)
     (by omega) (h3.symm.trans g3)
   exact ⟨hε, by omega⟩
-
-theorem nonempty_statedSp_two_mulEquiv_perm_six :
-    Nonempty (↥(StatedSp 2 (ZMod 2)) ≃* Equiv.Perm (Fin 6)) :=
-  CFSG.RankThree.CASymplecticSubfield.nonempty_statedSp_two_mulEquiv_perm (k := ZMod 2)
-    (by simp)
-
-theorem nonempty_mulEquiv_of_subsingleton {A B : Type*} [Group A] [Group B] [Subsingleton A]
-    [Subsingleton B] : Nonempty (A ≃* B) :=
-  ⟨{ toFun := fun _ => 1
-     invFun := fun _ => 1
-     left_inv := fun _ => Subsingleton.elim _ _
-     right_inv := fun _ => Subsingleton.elim _ _
-     map_mul' := fun _ _ => Subsingleton.elim _ _ }⟩
 
 theorem subsingleton_statedSp_zero : Subsingleton ↥(StatedSp 0 (ZMod 2)) := by
   refine ⟨fun a b => Subtype.ext (Units.ext ?_)⟩
@@ -880,7 +814,7 @@ theorem input3_3OmegaAlt_holds : Lemma137b.Input3_3OmegaAlt := by
             (Nat.factorial_inj (by omega : 1 < k * p + 2)).1 hfac8
           have hkp' : k * p = 6 := by omega
           rw [hkp']
-          exact nonempty_statedSp_two_mulEquiv_perm_six
+          exact HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
       · exfalso
         have hm4 : 4 ≤ n + 1 := by omega
         refine CFSG.HardMathSupport.Curtis.Coordinator.PLType.factorial_ne_two_mul_orth hm4 hN5
@@ -901,11 +835,6 @@ theorem isSimpleGroup_statedSp_zmod_two {n : ℕ} (hn : 3 ≤ n) :
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) n (by omega)
       (Or.inr (Or.inr ⟨Nat.card_zmod 2, hn⟩))
   exact (projEquivZMod2 (StatedSp n (ZMod 2))).symm.isSimpleGroup
-
-theorem card_statedSp_zmod_two (n : ℕ) :
-    Nat.card ↥(StatedSp n (ZMod 2)) = 2 ^ (n ^ 2) * ∏ j ∈ Finset.Icc 1 n, (2 ^ (2 * j) - 1) := by
-  have := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp (K := ZMod 2) n
-  rwa [Nat.card_zmod] at this
 
 theorem typeSign_dvd_card_statedSp {n : ℕ} (hn : 1 ≤ n) (ε : Bool) :
     CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.typeSign ε n ∣
@@ -929,17 +858,6 @@ theorem typeSign_dvd_card_statedSp {n : ℕ} (hn : 1 ≤ n) (ε : Bool) :
   rw [h1]
   exact (h3.trans h2).trans (dvd_mul_left _ _)
 
-theorem pPrimeCore_eq_bot_of_simple {p : ℕ} (hp : p.Prime) {C : Type} [Group C] [Finite C]
-    [IsSimpleGroup C] (hpC : p ∣ Nat.card C) : GLAPPrimeCore p C = ⊥ := by
-  show CFSG.pPrimeCore p C = ⊥
-  rw [CFSG.pPrimeCore_eq_bot_iff]
-  intro R hR hcop
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal R with h | h
-  · exact h
-  · exfalso
-    rw [h, Subgroup.card_top] at hcop
-    exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpC
-
 theorem input3_3SpFacts_holds : Lemma137b.Input3_3SpFacts := by
   intro p hp hp2 ε n hn hfp C _ _ hC
   obtain ⟨e⟩ := hC
@@ -951,7 +869,7 @@ theorem input3_3SpFacts_holds : Lemma137b.Input3_3SpFacts := by
     exact hdvdSign.trans (typeSign_dvd_card_statedSp (by omega) ε)
   rcases Nat.lt_or_ge n 3 with h3 | h3
   · obtain rfl : n = 2 := by omega
-    obtain ⟨f⟩ := nonempty_statedSp_two_mulEquiv_perm_six
+    obtain ⟨f⟩ := HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
     let g : C ≃* Equiv.Perm (Fin 6) := e.trans f
     have hp6 : p ≤ 6 := by
       have hle := Nat.le_of_dvd (by
@@ -977,7 +895,7 @@ theorem input3_3SpFacts_holds : Lemma137b.Input3_3SpFacts := by
         · omega
         · rw [← h] at hprime
           exact absurd hprime (by norm_num))
-    have hZ : Subgroup.center C = ⊥ := CatalogInputs.center_eq_bot_of_simple_not_prime hnp
+    have hZ : Subgroup.center C = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime hnp
     have hgd := Lemma137b.goodDer_of_simple (Lemma137b.not_comm_of_simple_center_bot hZ)
     exact ⟨pPrimeCore_eq_bot_of_simple hp hpC, hgd.simple, hgd.nonab⟩
 
@@ -991,7 +909,6 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem zmod2_aux1 : ∀ a b p : ZMod 2, a + b + p = a → p = b := by decide
 theorem zmod2_aux2 : ∀ a b : ZMod 2, a + b = b → a = 0 := by decide
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem transv_eq_reflect (Q : QuadraticForm (ZMod 2) (ι → ZMod 2))
     (hnd : (polarBilin Q).Nondegenerate) {t : GL ι (ZMod 2)}
@@ -1056,7 +973,7 @@ theorem statedOmega_eq_comap' (Q : QuadraticForm (ZMod 2) (ι → ZMod 2)) :
 
 theorem reflM_mulVec {Q : QuadraticForm (ZMod 2) (ι → ZMod 2)} {w : ι → ZMod 2} (hw : Q w = 1)
     (x : ι → ZMod 2) : (reflM Q w).val *ᵥ x = x + polar Q x w • w := by
-  have := reflect_apply_of_map_eq_one (Q := Q) hw x
+  have := ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (Q := Q) hw x
   rw [← this]
   change (toLinEquiv ι (ZMod 2)) ((toLinEquiv ι (ZMod 2)).symm (reflect Q w)) x = _
   rw [MulEquiv.apply_symm_apply]
@@ -1139,7 +1056,7 @@ theorem centralizer_equiv_coord {k : ℕ} (e : ι ≃ Fin (2 * k))
     rw [hv'def, hQ', reindexQuadraticForm_map]
     exact hw
   have hρt : ρ (reflM Q w) = symmetryGL Q' v' := by
-    refine CFSG.HardMathSupport.Curtis.Coordinator.PLType.OrthCent.gl_ext' fun x => ?_
+    refine gl_ext' fun x => ?_
     obtain ⟨y, rfl⟩ := (reindexVectorEquiv e).surjective x
     rw [symmetryGL_mulVec_of_charTwo hv']
     have h1 := reindexMatrixEquiv_mulVec (K := ZMod 2) e (reflM Q w) y
@@ -1281,7 +1198,7 @@ theorem omegaTransv_core {k : ℕ} (e : ι ≃ Fin (2 * k))
       rw [hI] at hx hy
       rw [Subgroup.mem_comap] at hxn' hyn' hx hy ⊢
       rw [map_mul]
-      exact CFSG.HardMathSupport.Curtis.Coordinator.PLType.OrthCent.mul_mem_of_relIndex_two hrel
+      exact mul_mem_of_relIndex_two hrel
         hx hy hxn' hyn'
     rw [← hΩρ, Subgroup.mem_map_equiv, map_mul]
     exact hmul
@@ -1427,7 +1344,7 @@ theorem hC1_minus_two :
     have hgx : (⟨g, hgO⟩ : O4) * x = x * ⟨g, hgO⟩ := Subtype.ext (hc x hxΩ)
     rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hgx]
   have h3 : o4MulEquivPerm ⟨g, hgO⟩ = 1 :=
-    Lemma137b.eq_one_of_commute_alternatingGroup (n := 5) le_rfl hσ
+    eq_one_of_commute_alternatingGroup (n := 5) le_rfl hσ
   have h4 : (⟨g, hgO⟩ : O4) = 1 := o4MulEquivPerm.injective (h3.trans (map_one _).symm)
   exact congrArg Subtype.val h4
 
@@ -1846,7 +1763,7 @@ theorem plusTwo_core {Q₀ : (Fin 2 ⊕ Fin 2 → ZMod 2) → ZMod 2} (hQ : ⇑(
       ({reflM (quadPlus 2 (ZMod 2)) w} : Set (GL (Fin 2 ⊕ Fin 2) (ZMod 2)))) ≤ 6 := by
     have h := card_centralizer_le e hnd hw
     exact h.trans
-      (le_of_eq CFSG.HardMathSupport.RichardWeiss.Proving.PLType.card_statedSp_one_two)
+      (le_of_eq GLTheoremA.CatB.U4Sp8.card_sp_one)
   have hw' : Qplus4 w = 1 := (congrFun (coe_quadPlus 2 (ZMod 2)) w).symm.trans hw
   obtain ⟨x, hx, y, hy, hx3, hx1, hy2, hxy⟩ := plusTwo_data hw'
   have hc6 := card_eq_six_of_data hle hx hy hx3 hx1 hy2 hxy

@@ -17,10 +17,10 @@ variable (c : Cfg T T₃)
 
 include c
 
-theorem pr_mul_self_T {t : G} (ht : t ∈ T) : t * t = 1 := elemAbelian_mul_self c.wc.1 ht
+theorem pr_mul_self_T {t : G} (ht : t ∈ T) : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 ht
 
 theorem pr_mul_self_U {u : G} (hu : u ∈ normIn T₃ T) : u * u = 1 :=
-  elemAbelian_mul_self c.wc₁.1 (normIn_le _ _ hu)
+  Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 (normIn_le _ _ hu)
 
 omit c in
 theorem pr_U_normalizes {u : G} (hu : u ∈ normIn T₃ T) :

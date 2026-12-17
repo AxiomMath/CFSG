@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65A7
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Y
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Pump
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.IG327Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,17 +48,6 @@ theorem exists_bar_hom {C I : Subgroup G} (hIC : I ≤ C) :
 
 end Hom
 
-theorem alt7_simple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt7_nonab : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 7)) := by
-    rw [alternatingGroup.isMulCommutative_iff_card_le_three]
-    simp
-  exact hnc ⟨⟨fun a b => hcon a b⟩⟩
-
 namespace Cfg65
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {t : G}
@@ -69,7 +61,7 @@ theorem barK₁_doubleCover (hd : IsDoubleCoverOfAlt (HatT K₁) 7) :
       (barMk ↥(centralizer ({z} : Set G)))) 7 := by
   have hK₁ : IsPCompIn 2 (centralizer ({z} : Set G)) K₁ := h.std.comp_isPCompIn (Or.inl rfl)
   have hsub : (K₁.subgroupOf (centralizer ({z} : Set G))).IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    Open.IsSubnormal.mathlib
       (isPCompIn_two_iff.mp hK₁).2.1 Subgroup.IsSubnormal.top
   obtain ⟨e₁⟩ := hat_equiv_subgroupOf (isPCompIn_two_iff.mp hK₁).1
   obtain ⟨e₂⟩ := hat_equiv_map (Y := ↥(centralizer ({z} : Set G))) hsub
@@ -97,7 +89,7 @@ theorem z_side_a7 (hII : II4_4_4_center) (hd : IsDoubleCoverOfAlt (HatT K₁) 7)
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.1 y'.2
   have hzo : orderOf zb = 2 := orderOf_barMk (orderOf_mk_centralizer hzC h.std.orderOf_z)
-  have hzb2 : zb * zb = 1 := mul_self_eq_one_of_orderOf_eq_two hzo
+  have hzb2 : zb * zb = 1 := mul_self_of_orderOf_eq_two hzo
   set zA : ↥Ab := ⟨zb, hzbAb⟩ with hzA
   have hzAo : orderOf zA = 2 := by rw [hzA, Subgroup.orderOf_mk]; exact hzo
   have hzAc : zA ∈ center ↥Ab := Subgroup.mem_center_iff.2 fun g => Subtype.ext (hzcen _)

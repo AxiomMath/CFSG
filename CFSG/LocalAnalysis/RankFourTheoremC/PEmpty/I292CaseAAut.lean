@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -68,14 +69,6 @@ theorem thetaP_of_mem (l : L) :
   ext z
   simp [MulAut.congr_apply, MulAut.conj_apply]
 
-theorem mem_of_pow_mem {A : Subgroup Y} {t : Y} {m j : ℕ} (hcop : Nat.Coprime m (2 ^ j))
-    (ht : t ^ (2 ^ j) = 1) (hm : t ^ m ∈ A) : t ∈ A := by
-  have hc : Nat.Coprime m (orderOf t) :=
-    Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one ht) hcop
-  obtain ⟨a, ha⟩ := exists_pow_eq_self_of_coprime hc
-  rw [← ha]
-  exact pow_mem hm a
-
 theorem eq_one_of_thetaP_mem_inner [Group.IsPerfect ↥L] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hCp : IsPGroup p (centralizer (L : Set Y))) {T : Subgroup Y} (hT : IsPGroup 2 T)
     (hTL : T ⊓ L = ⊥) {t : Y} (ht : t ∈ T)
@@ -103,7 +96,7 @@ theorem eq_one_of_thetaP_mem_inner [Group.IsPerfect ↥L] {p : ℕ} (hp : p.Prim
     exact pow_mem l.2 _
   have hcop : Nat.Coprime (p ^ k) (2 ^ j) :=
     Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-  have htL : t ∈ L := mem_of_pow_mem hcop hj' hpow
+  have htL : t ∈ L := glue_mem_of_pow_mem hcop hj' hpow
   have : t ∈ T ⊓ L := Subgroup.mem_inf.2 ⟨ht, htL⟩
   rw [hTL] at this
   exact this

@@ -121,10 +121,6 @@ theorem exists_good_lifts (hπ : Function.Surjective π) (hk : Nat.card π.ker =
 
 end Lifts
 
-theorem bound_m12Rels :
-    Finite (PG 3 m12Rels) ∧ Nat.card (PG 3 m12Rels) ≤ 95040 :=
-  Certificates.certificate9700
-
 section Universal
 
 theorem lift_mk3 {E : Type*} [Group E] (img : ℕ → E) (w : List (Fin 3 × Bool)) :
@@ -143,10 +139,6 @@ theorem lift_mk3 {E : Type*} [Group E] (img : ℕ → E) (w : List (Fin 3 × Boo
       rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv,
         FreeGroup.lift_apply_of]
       simp only [wordProd, List.map_cons, List.prod_cons, Bool.false_eq_true, ↓reduceIte]
-
-theorem wordProd_append {E : Type*} [Group E] (x : ℕ → E) (u v : List (ℕ × Bool)) :
-    wordProd x (u ++ v) = wordProd x u * wordProd x v := by
-  simp [wordProd]
 
 @[expose] def img3 {E : Type*} (a b ζ : E) (i : ℕ) : E :=
   if i = 0 then a else if i = 1 then b else ζ
@@ -209,7 +201,7 @@ theorem exists_complement_m12 {E G : Type} [Group E] [Finite E] [Group G] (π : 
     · have e4 : ([(1, false), (0, true), (1, false), (0, true), (1, false), (0, true),
           (2, false)] : List (Fin 3 × Bool)).map (fun l => (l.1.val, l.2)) =
           m12R1 ++ [(2, false)] := by decide
-      rw [e4, wordProd_append, wordProd_img3 a b ζ m12R1 (by simp [m12R1]), ← hζ]
+      rw [e4, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_img3 a b ζ m12R1 (by simp [m12R1]), ← hζ]
       simp [wordProd, img3]
     · have e5 : ([(0, true), (0, true), (0, true), (0, true), (0, true), (1, true), (1, true),
           (1, true), (1, true), (1, true), (1, true)] : List (Fin 3 × Bool)).map

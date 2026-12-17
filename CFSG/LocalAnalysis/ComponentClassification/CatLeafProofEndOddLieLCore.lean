@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieQuat
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +37,7 @@ theorem isTwoComponentAt_map [Finite X] [Finite Y] (e : X ≃* Y) {a : X} {L : S
     (h : IsTwoComponentAt a L) : IsTwoComponentAt (e a) (L.map e.toMonoidHom) := by
   obtain ⟨ha, hLa, hLpc⟩ := h
   refine ⟨by rw [MulEquiv.orderOf_eq]; exact ha, ?_, isPComponent_map_centralizer e hLa hLpc⟩
-  rw [← map_centralizer_singleton_mulEquiv e a]
+  rw [← lmap_centralizer e a]
   exact map_mono hLa
 
 theorem mem_coreActionKernel_map (e : X ≃* Y) {L : Subgroup X} {b : X}
@@ -60,18 +62,13 @@ theorem mem_coreActionKernel_map (e : X ≃* Y) {L : Subgroup X} {b : X}
     simp only [map_mul, map_inv]
     rfl
 
-theorem map_map_symm (e : X ≃* Y) (M : Subgroup Y) :
-    (M.map e.symm.toMonoidHom).map e.toMonoidHom = M := by
-  ext y
-  rw [mem_map_equiv, mem_map_equiv, MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
-
 theorem Config.map [Finite X] [Finite Y] (e : X ≃* Y) {z : X} {K D : Subgroup X}
     (h : Config z K D) : Config (e z) (K.map e.toMonoidHom) (D.map e.toMonoidHom) where
   twoComp := isTwoComponentAt_map e h.twoComp
   unique K₂ hK₂ := by
     have h1 := isTwoComponentAt_map e.symm hK₂
     rw [MulEquiv.symm_apply_apply] at h1
-    rw [← h.unique _ h1, map_map_symm]
+    rw [← h.unique _ h1, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
   simple := (MulEquiv.isSimpleGroup_congr (quotMapEquiv e K)).mpr h.simple
   foote := footeFamilyType_of_mulEquiv (K.equivMapOfInjective e.toMonoidHom e.injective).symm
     h.foote
@@ -80,7 +77,7 @@ theorem Config.map [Finite X] [Finite Y] (e : X ≃* Y) {z : X} {K D : Subgroup 
     rintro _ ⟨d, hd, rfl⟩
     obtain ⟨hdz, hdK⟩ := mem_inf.mp (h.D_le hd)
     refine mem_inf.mpr ⟨?_, mem_coreActionKernel_map e hdK⟩
-    rw [← map_centralizer_singleton_mulEquiv e z]
+    rw [← lmap_centralizer e z]
     exact mem_map_of_mem _ hdz
   dihedral := by
     obtain ⟨n, hn, ⟨φ⟩⟩ := h.dihedral

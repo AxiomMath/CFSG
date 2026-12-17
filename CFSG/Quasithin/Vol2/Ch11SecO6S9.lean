@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6S8
 public import CFSG.Quasithin.Vol2.Ch11SecO6S7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -46,7 +48,7 @@ theorem factCase1PrimeAct_holds : FactCase1PrimeAct := by
   have hOF : CFSG.oddCore (KBar K) = CFSG.fittingSubgroup (KBar K) := oddCore_eq hD
   have hKb : ⁅(⊤ : Subgroup (KBar K)), (⊤ : Subgroup (KBar K))⁆ = ⊤ :=
     commutator_top_eq_top hKperf
-  have h2p := two_ne_zero_zmod hp5
+  have h2p := two_ne_zero_of_five_le hp5
   have hcard4 : 4 ≤ Nat.card (ZMod p) := by rw [Nat.card_zmod]; omega
   have hmemF : ∀ x : KBar K, φ x = 1 → x ∈ CFSG.fittingSubgroup (KBar K) := fun x hx => by
     rw [← hOF, ← hφk]
@@ -62,7 +64,7 @@ theorem factCase1PrimeAct_holds : FactCase1PrimeAct := by
     exact hsL
   have hsF : s ∉ CFSG.fittingSubgroup (KBar K) := fun h => by
     rw [← hOF, ← hφk, MonoidHom.mem_ker, hφs1] at h
-    exact neg_one_ne_one h2p h
+    exact neg_one_ne_one_sl2 h2p h
   have hs2 : s ^ 2 ∈ CFSG.fittingSubgroup (KBar K) :=
     hmemF _ (by rw [map_pow, hφs1, neg_one_sq])
   have hinv : ActsScalar r (MulAut.conj s) (r - 1) := inverts_of_perfect r hD hKb hrF hsF hs2
@@ -125,7 +127,7 @@ theorem factCase1PrimeAct_holds : FactCase1PrimeAct := by
         rw [hOF]
         exact hker hlk
       rwa [l1Bar_inf_oddCore hp5 hφk hL₁K hperf h60, Subgroup.mem_bot] at h'
-    have hlO : l ∈ pCoreOf 2 K := (mk_eq_one_iff_mem ⟨l, hL₁K hl⟩).mp hl1
+    have hlO : l ∈ pCoreOf 2 K := (He16.mk_eq_one_iff_mem_pCoreOf' ⟨l, hL₁K hl⟩).mp hl1
     exact (oTwoPrime K r).mul_mem hu (pCoreOf_le_oTwoPrime K r hlO)
   ·
     obtain ⟨e, hae⟩ := hae
@@ -142,12 +144,12 @@ theorem factCase1PrimeAct_holds : FactCase1PrimeAct := by
       have hcO : a * z * a⁻¹ * z⁻¹ ∈ oTwoPrime K r :=
         mul_mem ((Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_oTwoPrime K r ha)
           z).mp hzO) (inv_mem hzO)
-      have hcP : ((⟨a * z * a⁻¹ * z⁻¹, commK_mem ha hzK⟩ : ↥K) : KBar K) ∈
+      have hcP : ((⟨a * z * a⁻¹ * z⁻¹, CFSG.Quasithin.Vol2.Ch11.SecG.Bar.commK_mem ha hzK⟩ : ↥K) : KBar K) ∈
           CFSG.pCore r (KBar K) :=
-        (mem_oTwoPrime_iff (⟨a * z * a⁻¹ * z⁻¹, commK_mem ha hzK⟩ : ↥K)).mp hcO
-      have hcs : MulAut.conj s ((⟨a * z * a⁻¹ * z⁻¹, commK_mem ha hzK⟩ : ↥K) : KBar K) =
-          ((⟨a * z * a⁻¹ * z⁻¹, commK_mem ha hzK⟩ : ↥K) : KBar K) := by
-        have h1 := mk_commute_of_comm_mem (commK_mem ha hzK) (hL₁K l₀.2)
+        (mem_oTwoPrime_iff (⟨a * z * a⁻¹ * z⁻¹, CFSG.Quasithin.Vol2.Ch11.SecG.Bar.commK_mem ha hzK⟩ : ↥K)).mp hcO
+      have hcs : MulAut.conj s ((⟨a * z * a⁻¹ * z⁻¹, CFSG.Quasithin.Vol2.Ch11.SecG.Bar.commK_mem ha hzK⟩ : ↥K) : KBar K) =
+          ((⟨a * z * a⁻¹ * z⁻¹, CFSG.Quasithin.Vol2.Ch11.SecG.Bar.commK_mem ha hzK⟩ : ↥K) : KBar K) := by
+        have h1 := mk_commute_of_comm_mem (CFSG.Quasithin.Vol2.Ch11.SecG.Bar.commK_mem ha hzK) (hL₁K l₀.2)
           (hcomm z hzO l₀ l₀.2)
         rw [← hl₀, l1Map_apply, MulAut.conj_apply, ← h1, mul_inv_cancel_right]
       rw [← mk_commK ha hzK]
@@ -158,7 +160,7 @@ theorem factCase1PrimeAct_holds : FactCase1PrimeAct := by
       (mem_oTwoPrime_iff ⟨x, hxK⟩).mp hx
     have h2 := mk_commK ha hxK
     rw [hfix _ hxP, mul_inv_cancel] at h2
-    exact (mk_eq_one_iff_mem _).mp h2
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp h2
 
 end Act
 

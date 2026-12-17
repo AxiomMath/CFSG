@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA3
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Sol
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem perfRes_le_kOf_of_isSolvable_cen' (hp : p.Prime) (hnear : signalizerNear
   have hR : Group.IsSolvable (sol W) := isSolvable_sol W
   have hWN : W ≤ AChief.nrm (sol W) := SolQuot.le_nrm_sol W
   have haN : a ∈ AChief.nrm (sol W) := SolQuot.normalizer_le_nrm_sol W haW
-  have hzE : IsElemAbelian p (Subgroup.zpowers a) := isElemAbelian_zpowers hap
+  have hzE : IsElemAbelian p (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap
   have hzY : Subgroup.zpowers a ≤ Subgroup.normalizer (W : Set Γ) := Subgroup.zpowers_le.mpr haW
   have hzN : Subgroup.zpowers a ≤ AChief.nrm (sol W) := Subgroup.zpowers_le.mpr haN
   set a' : AChief.QG (sol W) := AChief.qmap (sol W) ⟨a, haN⟩ with ha'
@@ -62,8 +63,8 @@ theorem perfRes_le_kOf_of_isSolvable_cen' (hp : p.Prime) (hnear : signalizerNear
     rw [this, map_one]
   have hcenY : AChief.qimg (sol W) (W ⊓ Subgroup.centralizer {a}) =
       AChief.qimg (sol W) W ⊓ Subgroup.centralizer {a'} := by
-    rw [← Thm52Aux.centralizer_zpowers_eq,
-      AChief.qimg_inf_centralizer hp hzE hzY hzN hWN hcop, hqz, Thm52Aux.centralizer_zpowers_eq]
+    rw [← centralizer_zpowers_om,
+      AChief.qimg_inf_centralizer hp hzE hzY hzN hWN hcop, hqz, centralizer_zpowers_om]
   have hcen' : Group.IsSolvable ↥(AChief.qimg (sol W) W ⊓ Subgroup.centralizer {a'}) := by
     have h := Group.isSolvable_of_surjective (G := ↥(W ⊓ Subgroup.centralizer {a}))
       (SolQuot.qres_surjective (inf_le_left.trans hWN))
@@ -71,7 +72,7 @@ theorem perfRes_le_kOf_of_isSolvable_cen' (hp : p.Prime) (hnear : signalizerNear
     exact h
   have key := perfRes_le_kOf_of_isSolvable_cen hp hsol hcopX ha'X ha'p hcen' hin.1
   rw [← qimg_perfRes hWN, SolQuot.kOf_qimg (isSolvable_sol W) hWN] at key
-  have h2 := (SolQuot.qimg_le_qimg_iff ((perfRes_le W).trans hWN)
+  have h2 := (SolQuot.qimg_le_qimg_iff ((Sec6S33.perfRes_le W).trans hWN)
     ((kOf_le W).trans hWN)).mp key
   rwa [sup_eq_left.mpr (sol_le_kOf W)] at h2
 
@@ -110,7 +111,7 @@ theorem kOf_le_iSup_perfRes_cenIn_sup_sol (hp : p.Prime) (hnear : signalizerNear
       (Equiv.ofBijective _ ⟨hinj, SolQuot.qres_surjective hBN⟩)).symm
   have hRb := kOf_le_iSup_perfRes_cenIn hp hsol hBq hBqX hcardq hin.2
   have hUK : (⨆ b ∈ B, ⨆ (_ : b ≠ 1), perfRes (cenIn (kOf W) {b})) ≤ kOf W :=
-    iSup₂_le fun b _ => iSup_le fun _ => (perfRes_le _).trans inf_le_left
+    iSup₂_le fun b _ => iSup_le fun _ => (Sec6S33.perfRes_le _).trans inf_le_left
   have hcopK : Nat.Coprime p (Nat.card (kOf W)) :=
     hcop.coprime_dvd_right (Subgroup.card_dvd_of_le (kOf_le W))
   have hqU : (⨆ b' ∈ AChief.qimg R B, ⨆ (_ : b' ≠ 1),
@@ -119,7 +120,7 @@ theorem kOf_le_iSup_perfRes_cenIn_sup_sol (hp : p.Prime) (hnear : signalizerNear
     refine iSup₂_le fun b' hb' => iSup_le fun hb'1 => ?_
     obtain ⟨y, hyB, rfl⟩ := (AChief.mem_qimg_iff R B b').mp hb'
     have hy1 : (y : Γ) ≠ 1 := fun h => hb'1 (by rw [show y = 1 from Subtype.ext h, map_one])
-    have hzE : IsElemAbelian p (Subgroup.zpowers (y : Γ)) := isElemAbelian_zpowers (hB.2 y hyB)
+    have hzE : IsElemAbelian p (Subgroup.zpowers (y : Γ)) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hB.2 y hyB)
     have hyW : (y : Γ) ∈ Subgroup.normalizer (W : Set Γ) := hBW hyB
     have hzK : Subgroup.zpowers (y : Γ) ≤ Subgroup.normalizer (kOf W : Set Γ) :=
       (Subgroup.zpowers_le.mpr hyW).trans (Thm52Aux.normalizer_le_normalizer_kOf W)
@@ -129,9 +130,9 @@ theorem kOf_le_iSup_perfRes_cenIn_sup_sol (hp : p.Prime) (hnear : signalizerNear
     have hcenK : AChief.qimg R (cenIn (kOf W) {(y : Γ)}) =
         kOf (AChief.qimg R W) ⊓ Subgroup.centralizer {AChief.qmap R y} := by
       unfold cenIn
-      rw [← Thm52Aux.centralizer_zpowers_eq, SolQuot.kOf_qimg hR hWN,
+      rw [← centralizer_zpowers_om, SolQuot.kOf_qimg hR hWN,
         AChief.qimg_inf_centralizer hp hzE hzK hzN hKN hcopK, hqz,
-        Thm52Aux.centralizer_zpowers_eq]
+        centralizer_zpowers_om]
     have hgoal : perfRes (cenIn (kOf (AChief.qimg R W)) {AChief.qmap R y}) =
         perfRes (kOf (AChief.qimg R W) ⊓ Subgroup.centralizer {AChief.qmap R y}) := rfl
     have hcN : cenIn (kOf W) {(y : Γ)} ≤ AChief.nrm R :=

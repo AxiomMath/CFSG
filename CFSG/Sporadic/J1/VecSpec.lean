@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -82,11 +83,6 @@ theorem getD_of_wfM {d : ℕ} {X : List (List ℕ)} (h : wfM d X = true) (i : �
   rw [List.getD_eq_getElem _ _ (by omega)]
   exact h.2 _ (List.getElem_mem _)
 
-private theorem getD_map_lt {α β : Type*} (f : α → β) {l : List α} {n : ℕ} (d : β) (d' : α)
-    (h : n < l.length) : (l.map f).getD n d = f (l.getD n d') := by
-  rw [List.getD_eq_getElem (l.map f) d (by simpa using h), List.getElem_map,
-    List.getD_eq_getElem l d' h]
-
 theorem toV_mvL {p d : ℕ} {X : List (List ℕ)} {v : List ℕ} (hX : wfM d X = true)
     (hv : v.length = d) : toV p d (mvL p X v) = toM p d X *ᵥ toV p d v := by
   funext i
@@ -94,7 +90,7 @@ theorem toV_mvL {p d : ℕ} {X : List (List ℕ)} {v : List ℕ} (hX : wfM d X =
   have hrow := getD_of_wfM hX i.val i.isLt
   have hi : i.val < X.length := by rw [hlen]; exact i.isLt
   simp only [toV, mvL, mulVec, dotProduct, toM, of_apply]
-  rw [getD_map_lt _ 0 [] hi, ZMod.natCast_mod, dotL_eq_sum d _ _ hrow hv]
+  rw [Bridge.J2.getD_map_lt _ 0 [] hi, ZMod.natCast_mod, dotL_eq_sum d _ _ hrow hv]
   push_cast
   exact (Fin.sum_univ_eq_sum_range
     (fun k => (((X.getD i.val []).getD k 0 : ℕ) : ZMod p) * ((v.getD k 0 : ℕ) : ZMod p)) d).symm
@@ -105,10 +101,10 @@ theorem mulL_getD {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) {i j
   have hlen : X.length = d := (wfM_iff.mp hX).1
   have hcl : (colsL d Y).length = d := by simp [colsL]
   unfold mulL
-  rw [getD_map_lt _ [] [] (show i < X.length by omega),
-    getD_map_lt _ 0 [] (show j < (colsL d Y).length by omega)]
+  rw [Bridge.J2.getD_map_lt _ [] [] (show i < X.length by omega),
+    Bridge.J2.getD_map_lt _ 0 [] (show j < (colsL d Y).length by omega)]
   unfold colsL
-  rw [getD_map_lt _ [] 0 (show j < (List.range d).length by simpa using hj),
+  rw [Bridge.J2.getD_map_lt _ [] 0 (show j < (List.range d).length by simpa using hj),
     List.getD_eq_getElem (List.range d) 0 (by simpa using hj), List.getElem_range]
 
 theorem toM_mulL {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) (hY : wfM d Y = true) :
@@ -123,7 +119,7 @@ theorem toM_mulL {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) (hY :
     (fun k => (((X.getD i.val []).getD k 0 : ℕ) : ZMod p) *
       ((((Y.map fun r => r.getD j.val 0).getD k 0) : ℕ) : ZMod p)) d]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [getD_map_lt _ 0 [] (show k.val < Y.length by rw [hlenY]; exact k.isLt)]
+  rw [Bridge.J2.getD_map_lt _ 0 [] (show k.val < Y.length by rw [hlenY]; exact k.isLt)]
 
 theorem wfM_mulL {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) :
     wfM d (mulL p d X Y) = true := by
@@ -136,8 +132,8 @@ theorem wfM_mulL {p d : ℕ} {X Y : List (List ℕ)} (hX : wfM d X = true) :
 theorem toM_idL (p d : ℕ) : toM p d (idL d) = 1 := by
   ext i j
   simp only [toM, idL, of_apply, Matrix.one_apply]
-  rw [getD_map_lt _ [] 0 (by simp), List.getD_eq_getElem (List.range d) 0 (by simp),
-    List.getElem_range, getD_map_lt _ 0 0 (by simp), List.getD_eq_getElem (List.range d) 0
+  rw [Bridge.J2.getD_map_lt _ [] 0 (by simp), List.getD_eq_getElem (List.range d) 0 (by simp),
+    List.getElem_range, Bridge.J2.getD_map_lt _ 0 0 (by simp), List.getD_eq_getElem (List.range d) 0
     (by simp), List.getElem_range]
   by_cases h : i = j
   · subst h; simp
@@ -167,7 +163,7 @@ theorem toV_negL {p d : ℕ} {v : List ℕ} (hv : ∀ x ∈ v, x < p) :
   funext i
   simp only [toV, negL, Pi.neg_apply]
   by_cases hi : i.val < v.length
-  · rw [getD_map_lt _ 0 0 hi, ZMod.natCast_mod]
+  · rw [Bridge.J2.getD_map_lt _ 0 0 hi, ZMod.natCast_mod]
     have hx : v.getD i.val 0 ≤ p := by
       rw [List.getD_eq_getElem _ _ hi]
       exact (hv _ (List.getElem_mem hi)).le
@@ -191,8 +187,8 @@ theorem toV_inj {p d : ℕ} {v w : List ℕ} (hv : wfV p d v = true) (hw : wfV p
 theorem toM_colMat_apply {p d : ℕ} (vs : List (List ℕ)) (i j : Fin d) (hj : j.val < vs.length) :
     toM p d (colMat d vs) i j = toV p d (vs.getD j.val []) i := by
   simp only [toM, colMat, toV, of_apply]
-  rw [getD_map_lt _ [] 0 (by simp), List.getD_eq_getElem (List.range d) 0 (by simp),
-    List.getElem_range, getD_map_lt _ 0 [] hj]
+  rw [Bridge.J2.getD_map_lt _ [] 0 (by simp), List.getD_eq_getElem (List.range d) 0 (by simp),
+    List.getElem_range, Bridge.J2.getD_map_lt _ 0 [] hj]
 
 theorem wfM_colMat {d : ℕ} {vs : List (List ℕ)} (hvs : vs.length = d) :
     wfM d (colMat d vs) = true := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.ActionV
 public import CFSG.RankThree.GF2n.Parrott.SpinTFacts
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -15,15 +16,6 @@ set_option quotPrecheck false in
 local notation "A45" => ↥QA45.originalSubgroup
 local notation "GL8" => Matrix.GeneralLinearGroup (Fin 8) (ZMod 2)
 local notation "Mat8" => Matrix (Fin 8) (Fin 8) (ZMod 2)
-
-theorem spinV_add_self (v : V) : v + v = 0 := by
-  have h : ∀ x : ZMod 2, x + x = 0 := by decide
-  funext i
-  exact h (v i)
-
-theorem spinB_comm (v w : V) : b v w = b w v := by
-  unfold b
-  rw [add_comm v w, add_assoc, add_assoc, add_comm (q v)]
 
 variable {G : Type} [Group G] {z : G}
 
@@ -65,7 +57,7 @@ theorem kappa_one (hκ : IsSpinCoord ψ κ) : κ 1 = 0 :=
 theorem kappa_inv (hκ : IsSpinCoord ψ κ) {k : G} (hk : k ∈ J z) : κ k⁻¹ = κ k := by
   have h := hκ.add k hk k⁻¹ (inv_mem hk)
   rw [mul_inv_cancel, hκ.kappa_one] at h
-  calc κ k⁻¹ = (κ k + κ k) + κ k⁻¹ := by rw [spinV_add_self, zero_add]
+  calc κ k⁻¹ = (κ k + κ k) + κ k⁻¹ := by rw [v_add_self, zero_add]
     _ = κ k + (κ k + κ k⁻¹) := add_assoc _ _ _
     _ = κ k := by rw [← h, add_zero]
 
@@ -77,7 +69,7 @@ theorem kappa_eq_iff (hκ : IsSpinCoord ψ κ) {j k : G} (hj : j ∈ J z) (hk : 
   rw [h] at h0
   constructor
   · intro e
-    rw [e, spinV_add_self] at h0
+    rw [e, v_add_self] at h0
     rcases h0.mp rfl with h1 | h1
     · left
       calc k = j * (j⁻¹ * k) := by group
@@ -94,7 +86,7 @@ theorem kappa_eq_iff (hκ : IsSpinCoord ψ κ) {j k : G} (hj : j ∈ J z) (hk : 
       · right
         rw [e]
         group
-    calc κ k = (κ j + κ j) + κ k := by rw [spinV_add_self, zero_add]
+    calc κ k = (κ j + κ j) + κ k := by rw [v_add_self, zero_add]
       _ = κ j + (κ j + κ k) := add_assoc _ _ _
       _ = κ j := by rw [h1, add_zero]
 

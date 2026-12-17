@@ -1,6 +1,8 @@
 module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.FeitThompson.Local.ClassTwoProductPowers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -48,8 +50,8 @@ theorem omega1_nontrivial [Finite C] [Nontrivial C] (hpp : p.Prime) (hpg : IsPGr
 theorem inv_mul_inv_mul_mul_mem_center (hcl : commutator C ≤ Subgroup.center C) (x y : C) :
     y⁻¹ * x⁻¹ * y * x ∈ Subgroup.center C := by
   rw [inv_mul_inv_mul_mul_eq_commutatorElement_of_mem_center
-    (commutatorElement_mem_center_of_commutator_le_center hcl y x)]
-  exact commutatorElement_mem_center_of_commutator_le_center hcl y x
+    (central_of_class hcl y x)]
+  exact central_of_class hcl y x
 
 theorem mul_pow_eq_one_of_odd (hp : Odd p) (hcl : commutator C ≤ Subgroup.center C) {a b : C}
     (ha : a ^ p = 1) (hb : b ^ p = 1) : (a * b) ^ p = 1 := by

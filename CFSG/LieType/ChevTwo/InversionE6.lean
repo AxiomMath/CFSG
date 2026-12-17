@@ -15,10 +15,6 @@ variable {K : Type} [Field K]
 noncomputable abbrev e6Twist (σ : K →+* K) : ModGL Tag.E6 K →* ModGL Tag.E6 K :=
   twistHom TwistTag.E6 K σ
 
-theorem e6Rho_involutive (i : Fin Tag.E6.rank) : e6Rho (e6Rho i) = i := by
-  revert i
-  decide
-
 theorem twistHom_xUnit_E6 (σ : K →+* K) (i : Fin Tag.E6.rank) (c : K) :
     e6Twist σ (xUnit Tag.E6 K i c) = xUnit Tag.E6 K (e6Rho i) (σ c) :=
   twistHom_xUnit TwistTag.E6 K σ i c

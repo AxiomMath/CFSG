@@ -246,7 +246,7 @@ theorem mem_zJ_sup_zS_of_mem_parabolicLeviUnipotent [CharP K 2] {u : ModGL .E6 K
   set s := A * B' with hs
   have hsS : s ∈ zS K := zAElt_mul_zBElt_mem_zS _ _ _
   have hx2J : pinnedX .E6 K zRootA2 (c zRootA2) ∈ zJ K :=
-    mem_sup_left (mem_rootSubgroup.2 ⟨c zRootA2, by rw [zAB_check.2.2.2.2]⟩)
+    Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨c zRootA2, by rw [zAB_check.2.2.2.2]⟩)
   have hcen := (zJ_le_levi_inf_centralizer (K := K)).trans inf_le_right
   have hx2z := mem_centralizer_singleton_iff.1 (hcen hx2J)
   have hsz := mem_centralizer_singleton_iff.1 (zS_le_centralizer hsS)
@@ -274,7 +274,7 @@ theorem mem_zJ_sup_zS_of_mem_parabolicLeviUnipotent [CharP K 2] {u : ModGL .E6 K
     rw [e1, e2, e3]
   have hv1 : v = 1 := by rw [hv, hB, inv_mul_cancel]
   rw [hvdef, hv1, mul_one]
-  exact mul_mem (mem_sup_left hx2J) (mem_sup_right hsS)
+  exact mul_mem (Subgroup.mem_sup_left hx2J) (Subgroup.mem_sup_right hsS)
 
 end Main
 

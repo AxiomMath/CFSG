@@ -146,10 +146,10 @@ theorem nc4_lift_sec (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G}
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy₁4H]; norm_num)
   have hcN : (⟨c * z * c⁻¹, hbC⟩ : ↥(Subgroup.centralizer ({a} : Set G))) ∈
       Subgroup.normalizer (oddCoreOf (coreHull Ω a) : Set ↥(Subgroup.centralizer ({a} : Set G))) :=
-    T7L.mem_normalizer_oddCoreOf (mem_normalizer_iff_conjSub_eq.mpr hbY)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (mem_normalizer_iff_conjSub_eq.mpr hbY)
   have huN : ((c0 ^ m : ↥(coreHull Ω a)) : ↥(Subgroup.centralizer ({a} : Set G))) ∈
       Subgroup.normalizer (oddCoreOf (coreHull Ω a) : Set ↥(Subgroup.centralizer ({a} : Set G))) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hy₁Y)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy₁Y)
   obtain ⟨n, hn, hncent⟩ := T7L.exists_conj_centralizes hbH2 (oddCoreOf_odd_natCard (coreHull Ω a)) hR2
     (Subgroup.zpowers_le.mpr huN) hcN
     (fun r hr => C25X.comm_mem_of_mem_zpowers huN hcom hr)

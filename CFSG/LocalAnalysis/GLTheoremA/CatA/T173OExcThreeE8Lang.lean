@@ -106,7 +106,7 @@ variable (K) in
 theorem e8LangG0_mem {ω : (FiniteField.Extension K 2 2)ˣ} (hω : orderOf ω = 3) :
     e8LangG0 hω ∈ adjointGroup .E8 (e8LangField K) := by
   unfold e8LangG0
-  exact TableBExcTwo.baseChangeGL_mem_adjointGroup _ (langElt frameE8 hω).2
+  exact Quasithin.R3c18.baseChangeGL_mem_adj _ (langElt frameE8 hω).2
 
 omit [Finite K] in
 theorem e8LangN_mem_adjointGroup : e8LangN K ∈ adjointGroup .E8 (e8LangField K) :=
@@ -139,7 +139,7 @@ theorem frob_e8LangG0 (hK : Nat.card K = 2) {ω : (FiniteField.Extension K 2 2)�
           rw [frobHom_apply, frob_eq_sq hK, map_pow]
       _ = (ι.comp T) a := rfl
   have hx : Units.map (entrywiseHom T) g₂ = g₂ * n₂ := by
-    rw [units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     have h := congrArg (fun x : adjointGroup .E8 K₂ => (x : ModGL .E8 K₂))
       (adjointMap_frob_langElt (K := K) hK frameE8 hω)
     rw [TableBExcTwo.coe_adjointMap] at h
@@ -161,7 +161,7 @@ private theorem baseChangeGL_frameDiag {R S : Type} [Field R] [Field S] (f : R �
     {ζ : Rˣ} (hζ : ζ ^ 3 = 1) (s : Fin Tag.E8.rank → ZMod 3) :
     baseChangeGL f (frameDiag ζ hζ s) =
       frameDiag (Units.map f.toMonoidHom ζ) (by rw [← map_pow, hζ, map_one]) s := by
-  rw [frameDiag, frameDiag, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+  rw [frameDiag, frameDiag, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   simp [TableBExc.E6Three.zetaVec, zmodPowHom, map_pow]
@@ -356,12 +356,12 @@ private theorem card_filter_orth_smul {ζ : Lˣ} (hζo : orderOf ζ = 3) (hζ : 
   · intro β hβ
     obtain ⟨hβ1, hβ2, hβ3⟩ := Finset.mem_filter.1 hβ
     exact Finset.mem_filter.2 ⟨hmemS β hβ1, (hcoords β hβ1).2 hβ2, by
-      rw [iform_smul_smul w α β]
+      rw [CFSG.LieType.Chevalley.iform_smul w α β]
       exact hβ3⟩
   · intro γ hγ
     obtain ⟨hγ1, hγ2, hγ3⟩ := Finset.mem_filter.1 hγ
     exact Finset.mem_filter.2 ⟨hmemS' γ hγ1, (hcoords' γ hγ1).2 hγ2, by
-      rw [← iform_smul_smul w α (w⁻¹ • γ), smul_inv_smul]
+      rw [← CFSG.LieType.Chevalley.iform_smul w α (w⁻¹ • γ), smul_inv_smul]
       exact hγ3⟩
   · intro β _; simp
   · intro γ _; simp

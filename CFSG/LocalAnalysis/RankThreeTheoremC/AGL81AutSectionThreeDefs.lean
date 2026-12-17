@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,15 +30,10 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.AutSectionThree
 
 variable {H K : Type*} [Group H] [Group K]
 
-theorem map_mem_normalizer_map (f : H →* K) {E : Subgroup H} {g : H}
-    (hg : g ∈ Subgroup.normalizer (E : Set H)) :
-    f g ∈ Subgroup.normalizer ((E.map f : Subgroup K) : Set K) :=
-  Subgroup.le_normalizer_map f ⟨g, hg, rfl⟩
-
 theorem ThreeAutFour.of_injective (f : H →* K) (hf : Function.Injective f)
     (hK : ThreeAutFour K) : ThreeAutFour H := by
   intro E hE g hg
-  obtain ⟨k, hk⟩ := hK (E.map f) (hE.map f) (f g) (map_mem_normalizer_map f hg)
+  obtain ⟨k, hk⟩ := hK (E.map f) (hE.map f) (f g) (map_mem_normalizer f hg)
   refine ⟨k, fun x hx => hf ?_⟩
   simpa only [map_mul, map_pow] using hk (f x) ⟨x, hx, rfl⟩
 
@@ -45,7 +41,7 @@ theorem SevenCentralizesTwo.of_injective (f : H →* K) (hf : Function.Injective
     (hK : SevenCentralizesTwo K) : SevenCentralizesTwo H := by
   intro E hE g hg hg7 x hx
   refine hf ?_
-  simpa only [map_mul] using hK (E.map f) (hE.map f) (f g) (map_mem_normalizer_map f hg)
+  simpa only [map_mul] using hK (E.map f) (hE.map f) (f g) (map_mem_normalizer f hg)
     (by rw [← map_pow, hg7, map_one]) (f x) ⟨x, hx, rfl⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.AutSectionThree

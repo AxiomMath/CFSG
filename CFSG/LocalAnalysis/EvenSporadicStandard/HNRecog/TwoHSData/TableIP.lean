@@ -35,11 +35,6 @@ theorem centralizer_mul_of_mem_center {G : Type*} [Group G] {a : G} (ha : a ∈ 
 section Cert
 
 
-theorem pA_mem_center : pA ∈ center ↥P1408 := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext (elemA_comm g.2).symm
-
 theorem cent_z_P (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeTwoTwoSixS5 ↥(centralizer ({pZ} : Set ↥P1408)) :=
   IsShapeTwoTwoSixS5.of_mulEquiv (centralizerSubtypeEquiv P1408 pZ).symm

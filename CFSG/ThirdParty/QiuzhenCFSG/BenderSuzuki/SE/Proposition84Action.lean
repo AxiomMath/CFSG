@@ -235,22 +235,6 @@ public theorem pointStabilizer_eq_mul_twoPointStabilizer_of_regularOn
     exact ⟨F.mul_mem (hSF hsS) hb.1.1,
       (MulAction.stabilizer X alpha).mul_mem (hSfix hsS) hb.1.2⟩
 
-/-- A normalizer preserves the fixed-point set of the subgroup it
-normalizes. -/
-public theorem smul_mem_fixedPointsOfSubgroup_of_mem_normalizer
-    {X : Type u} {Omega : Type v} [Group X] [MulAction X Omega]
-    {Y : Subgroup X} {n : X} {omega : Omega}
-    (hn : n ∈ Subgroup.normalizer (Y : Set X))
-    (homega : omega ∈ fixedPointsOfSubgroup X Omega Y) :
-    n • omega ∈ fixedPointsOfSubgroup X Omega Y := by
-  intro y hyY
-  have hy' : n⁻¹ * y * n ∈ Y :=
-    ((Subgroup.mem_normalizer_iff''.mp hn) y).mp hyY
-  calc
-    y • (n • omega) = n • ((n⁻¹ * y * n) • omega) := by
-      simp [smul_smul, mul_assoc]
-    _ = n • omega := by rw [homega _ hy']
-
 /-- Two-transitivity of a centralizing subgroup factors the full normalizer
 through the two-point stabilizer. -/
 public theorem normalizer_eq_mul_normalizerIn_of_twoTransitiveOn
@@ -303,10 +287,10 @@ public theorem normalizer_eq_mul_normalizerIn_of_twoTransitiveOn
   · intro n hnN
     have hnAlpha : n • alpha ∈
         fixedPointsOfSubgroup X (conjugateCosetSpace M) Y :=
-      smul_mem_fixedPointsOfSubgroup_of_mem_normalizer hnN halpha
+      fixedPoints_smul_of_mem_normalizer hnN halpha
     have hnBeta : n • beta ∈
         fixedPointsOfSubgroup X (conjugateCosetSpace M) Y :=
-      smul_mem_fixedPointsOfSubgroup_of_mem_normalizer hnN hbeta
+      fixedPoints_smul_of_mem_normalizer hnN hbeta
     have hnNe : n • alpha ≠ n • beta := by
       intro h
       exact halphaBeta (MulAction.injective n h)
@@ -366,7 +350,7 @@ public theorem normalizerIn_eq_mul_normalizerIn_of_regularOn
   have hstable : ∀ (n : N) ⦃omega : conjugateCosetSpace M⦄,
       omega ∈ A → (n : X) • omega ∈ A := by
     intro n omega homega
-    exact smul_mem_fixedPointsOfSubgroup_of_mem_normalizer
+    exact fixedPoints_smul_of_mem_normalizer
       n.property homega
   have hbeta : beta ∈ A := by
     intro y hyY
@@ -470,7 +454,7 @@ public theorem coset_isRegularOn_of_surjective
             (QuotientGroup.mk 1 : Omega)).comap f :=
         stabilizer_compHom f (QuotientGroup.mk 1 : Omega)
       _ = (B.map f).comap f := by
-        rw [baseCoset_stabilizer (B.map f)]
+        rw [MulAction.stabilizer_quotient (B.map f)]
       _ = B := Subgroup.comap_map_eq_self hker
   rw [← hstabilizer]
   exact regularOn_quotient_stabilizer S

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S4AEA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -73,14 +75,6 @@ theorem burnsideMag568_commN_eq_pt0_or_fixN_eq_ln01 [Finite F] {E : Subgroup (SL
       have := (Submodule.finrank_mono hle).trans finrank_pt0.le
       omega
 
-theorem burnsideMag568_map_conj_inv_map_conj {Γ : Type*} [Group Γ] (H : Subgroup Γ) (x : Γ) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have e : (MulAut.conj x⁻¹).toMonoidHom.comp (MulAut.conj x).toMonoidHom = MonoidHom.id Γ := by
-    ext g
-    simp [mul_assoc]
-  rw [e, Subgroup.map_id]
-
 theorem burnsideMag568_flag [Finite F] {x : SL3 F} {E : Subgroup (SL3 F)}
     (hE : E ≤ (sStar : Subgroup (SL3 F)).map (MulAut.conj x).toMonoidHom)
     (hf : Module.finrank F (fixN E) = 2) (hc : commN E ≠ ⊥) :
@@ -89,12 +83,12 @@ theorem burnsideMag568_flag [Finite F] {x : SL3 F} {E : Subgroup (SL3 F)}
   set E' := E.map (MulAut.conj x⁻¹).toMonoidHom with hE'def
   have hEE : E = E'.map (MulAut.conj x).toMonoidHom := by
     rw [hE'def]
-    have := burnsideMag568_map_conj_inv_map_conj E x⁻¹
+    have := conj_conj_inv E x⁻¹
     rw [inv_inv] at this
     exact this.symm
   have hE' : E' ≤ sStar := by
     have := Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) hE
-    rwa [burnsideMag568_map_conj_inv_map_conj] at this
+    rwa [conj_conj_inv] at this
   have hf' : Module.finrank F (fixN E') = 2 := by
     rw [hEE, finrank_fixN_map_conj] at hf
     exact hf

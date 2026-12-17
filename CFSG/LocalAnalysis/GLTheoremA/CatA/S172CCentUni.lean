@@ -8,6 +8,7 @@ import CFSG.Adapters.CatalogueFieldBridges.Linear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs123
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,10 +19,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
 
 open Module CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
   CFSG.LocalAnalysis.ComponentInitial
-
-private theorem catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux1 {X : Type*} [Group X]
-    (h : CFSG.IsQuasisimple X) : CFSG.Open.IsQuasisimple X :=
-  ⟨@Group.IsPerfect.commutator_eq_top _ _ h.1, h.2.1⟩
 
 private theorem catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux2 {ℓ f : ℕ} {E : Type}
     [Field E] (hE : UnitaryFieldData ℓ f E) {M : Type} [AddCommGroup M] [Module E M]
@@ -70,7 +67,7 @@ private theorem catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux3 {ℓ f 
   have hdvd := catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux2 hE hBs hBl hdim
     (by omega) hpq
   have hJ := H81Orth.centerQuotEquivPSimple_of_dvd_card hp
-    (catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux1 hq) hdvd
+    (T263.DX.open_of_native hq) hdvd
   obtain ⟨e, he⟩ := hE.exists_orthonormal_basis hBs hBl
   let e' : Module.Basis (Fin k) E M := e.reindex (finCongr hdim)
   have he' : ∀ i j, B (e' i) (e' j) = ((1 : GL (Fin k) E) : Matrix (Fin k) (Fin k) E) i j := by
@@ -157,7 +154,7 @@ private theorem catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux5 {ℓ f 
   have hdvd := catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux2 hE hBs hBl hdim
     (by omega) hpq
   have hJ := H81Orth.centerQuotEquivPSimple_of_dvd_card hp
-    (catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA_gen_aux1 hq) hdvd
+    (T263.DX.open_of_native hq) hdvd
   obtain ⟨φ⟩ := CFSG.RankThree.Classical.nonempty_sesqSpecialUnitaryGroup_mulEquiv_SL2 hE hBs hBl hdim
   let ψq : ↥(sesqSpecialUnitaryGroup B) ⧸ Subgroup.center ↥(sesqSpecialUnitaryGroup B) ≃*
       Matrix.SpecialLinearGroup (Fin 2) hE.fixedField ⧸

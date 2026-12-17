@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1ShortCore
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Conj
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -47,7 +48,7 @@ theorem rckSTwE6_core_map_mulEquiv {M : LieUniversal} {α β : Fin M.D.rank → 
   have hpc : pCoreOf 2 (Subgroup.centralizer ({x} : Set M.K)) =
       (pCoreOf 2 (Subgroup.centralizer ({x₀} : Set M.K))).map e.toMonoidHom := by
     rw [← hcen]
-    exact GGRootNorm.pCoreOf_map_mulEquiv e _
+    exact SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e _
   rw [hpc, ← hmapcen]
   exact Subgroup.map_mono hx0
 

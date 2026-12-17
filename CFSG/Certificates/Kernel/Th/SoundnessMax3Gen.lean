@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Certificates.Kernel.Th.SoundnessMax3GenBase
 
 public import CFSG.Certificates.Kernel.Th.Gen.Max3
 public import CFSG.Sporadic.Th.Max3.OddCaseInputs
@@ -31,12 +30,6 @@ import CFSG.Certificates.Kernel.Th.Max3S.R10091
 import CFSG.Certificates.Kernel.Th.Max3S.R10092
 import CFSG.Certificates.Kernel.Th.Max3S.Regs
 import CFSG.Certificates.Kernel.Th.Max3S.RegsExtra
-import CFSG.Certificates.Kernel.Th.Max3S.DefsExtraBase
-import CFSG.Certificates.Kernel.Th.Max3S.R10088Base
-import CFSG.Certificates.Kernel.Th.Max3S.R10089Base
-import CFSG.Certificates.Kernel.Th.Max3S.R10090Base
-import CFSG.Certificates.Kernel.Th.Max3S.R10091Base
-import CFSG.Certificates.Kernel.Th.Max3S.R9014Base
 import CFSG.Certificates.Kernel.Th.Spec.Mirror
 
 public section

@@ -31,10 +31,10 @@ theorem normal_of_not_a38 (hA38 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A38Par
     · exact h
     · exact absurd hA hnot
   refine ⟨fun n hn g => ?_⟩
-  have hc := C2A3Orbits.conj_mem_cComp_top hL g
+  have hc := C22Pf.map_conj_mem_cComp hL g
   have himg : (L.map (MulAut.conj g).toMonoidHom).map π = L.map π := by
     rw [← C2A3Orbits.map_conj_map π L g]
-    refine A38.map_conj_eq_iff.mpr ?_
+    refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
     rw [Subgroup.normalizer_eq_top_iff.mpr hnormb]
     exact Subgroup.mem_top _
   have heq : L.map (MulAut.conj g).toMonoidHom = L := hbij.injOn hc hL himg

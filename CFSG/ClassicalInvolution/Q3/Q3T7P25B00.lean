@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7LayerAE
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutUni
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25A00
 public import CFSG.ClassicalInvolution.Asc77.AscC25X4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -209,7 +212,7 @@ theorem mem_trivialOnQuot_iff_exists_sylow (hΩ : Uniform.HypOmegaModU (.sl2 3 1
   · intro h
     obtain ⟨R, hR, hRc⟩ :=
       AscE184Sect.exists_isSylow2In_centralizer hc2 (commutator_zpowers_le_iff.mpr h)
-    exact ⟨R, hR, by rwa [centralizer_zpowers_eq_singleton'] at hRc⟩
+    exact ⟨R, hR, by rwa [centralizer_zpowers'] at hRc⟩
   · rintro ⟨R, hR, hRc⟩
     have hΩg := Q3T7P25.hyp_of_modU hΩ
     have hR8 : 8 ≤ Nat.card R := by
@@ -370,7 +373,7 @@ theorem hypOmegaMod_exactPair (hΩ : HypOmegaModT Ω) (hc2 : IsPGroup 2 (Subgrou
       have hcard : Nat.card ↥((exactCore3 c K₀).subgroupOf (exactLayer3 Ω c) ⊓
           (exactCore3 c J₀).subgroupOf (exactLayer3 Ω c)) =
           Nat.card ↥(exactCore3 c K₀ ⊓ exactCore3 c J₀) := by
-        rw [inf_subgroupOf_eq]
+        rw [subgroupOf_inf_subgroupOf]
         exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKcY)).toEquiv
       rw [hcard]
       refine ⟨h1, fun h => ?_⟩
@@ -406,7 +409,7 @@ theorem hypOmegaMod_exactPair (hΩ : HypOmegaModT Ω) (hc2 : IsPGroup 2 (Subgrou
       have hvc : (v : G) ∈ Subgroup.centralizer ({c} : Set G) :=
         exactLayer_le_centralizer Ω c v.2
       exact (mem_normalizer_subgroupOf_iff hKcY).mp
-        (mem_normalizer_inf hn (Subgroup.le_normalizer hvc))
+        (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hn (Subgroup.le_normalizer hvc))
   · have h0 : exactFamily Ω c = ∅ := exactFamily_eq_empty_of_not_nonempty hne
     have h1 : exactPair Ω c = ∅ := by
       ext L
@@ -501,3 +504,18 @@ namespace C25X
 end C25X
 
 end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.ExactLayer
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.Q3NL
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {c : G} {K : Subgroup G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3T7P24.exactCore_le_centralizer (c : G) (K : Subgroup G) :
+    exactCore c K ≤ Subgroup.centralizer ({c} : Set G) :=
+  exactCore3_le_centralizer c K
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.ExactLayer

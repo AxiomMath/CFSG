@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveSylowSevenSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveOddCore
+import CFSG.Mathlib.Data.Nat.Totient
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -72,7 +75,7 @@ theorem simple_local_parameter_five_seven_centralizer_normalizer_congruence
                     (ρA.subrepresentation E₀ hE₀).character y + 1) ∧
     ∀ g : G, orderOf g ≠ 35 := by
   intro CN a₀ b₀
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, ht2, -, -, -, -⟩ := supplied_t_s_facts hn fS ht

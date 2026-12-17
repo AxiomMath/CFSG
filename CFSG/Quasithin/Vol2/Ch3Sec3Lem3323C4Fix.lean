@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_Q_ge_of_case4Corr [Finite G] {T R L : Subgroup G}
   have hCN : C ≤ Subgroup.normalizer (U : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
       (Subgroup.mem_centralizer_iff.mp (hCZ ha).2 b (hUZ hb).1))
-  have hprod := C45.card_sup_mul_card_inf hCN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hCN
   rw [hCU, Subgroup.card_bot, mul_one, hC4, hU8] at hprod
   have hle : Nat.card ↥(C ⊔ U) ≤ Nat.card ↥Q :=
     Subgroup.card_le_of_le ((sup_le hCZ hUZ).trans inf_le_left)

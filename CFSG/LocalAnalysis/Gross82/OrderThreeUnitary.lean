@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.Gross82.OrderThreeArith
 public import CFSG.LocalAnalysis.Gross82.OrderThreeTools
 public import CFSG.LocalAnalysis.Gross82.OrderThreeDiagonal
 public import CFSG.LocalAnalysis.Gross82.FieldOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -120,7 +121,7 @@ private theorem card_fixedSubgroup_dvd_PSU_field {K : Type} [Group K] [Finite K]
   have hσord : orderOf σ = 3 := orderOf_eq_prime hσp hσne
   have hβord : orderOf β = 3 := orderOf_eq_prime hβp hβ1
   obtain ⟨hpf, hcardσ, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hne' Nat.prime_three (by norm_num) β hβord σ
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne' Nat.prime_three (by norm_num) β hβord σ
       hσdef.symm hσord
   set u := primeFormConjHom h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) M with hu
   set fσ := primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ with hfσ
@@ -128,7 +129,7 @@ private theorem card_fixedSubgroup_dvd_PSU_field {K : Type} [Group K] [Finite K]
     rw [← hM]
     group
   have hcard1 : Nat.card (fixedSubgroup β) = Nat.card (fixedSubgroup fσ) :=
-    (card_fixedSubgroup_eq_of_intertwine (u : _ ≃* _) fσ β fun x =>
+    (UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (u : _ ≃* _) fσ β fun x =>
       congrArg (fun g : MulAut _ => g x) hβu).symm
   refine ⟨hpf, ?_⟩
   rw [hcard, hcard1, hfσ, ← hcardσ,
@@ -152,7 +153,7 @@ private theorem false_of_PSU_field {K : Type} [Group K] [Finite K] {n ℓ f : �
   have hs : ℓ ^ f = (ℓ ^ (f / 3)) ^ 3 := by rw [← pow_mul, Nat.div_mul_cancel hpf]
   have hs2 : 2 ≤ ℓ ^ (f / 3) := hℓ.two_le.trans (Nat.le_self_pow (by omega) ℓ)
   have h3s : 3 ∣ ℓ ^ (f / 3) + 1 := by
-    refine (CFSG.AGLEmbedding.OuterSylow.Stp.dvd_pow_add_one_iff (p := 3)).1 ?_
+    refine (dvd_pow_add_one_iff (p := 3)).1 ?_
     rw [← hs]
     exact h3q
   have hN : 1 ≤ lieSylowExponent .PSL n := by
@@ -193,7 +194,7 @@ theorem grossThreeInnerOrderThree_PSU (hLie : LieOrderFormulasInput) {K : Type} 
   have hβp : β ^ 3 = 1 := by rw [hβdef, ← map_pow, hα3, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (primeFormP h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   obtain ⟨P', hfix'⟩ := OrderThree.exists_sylow_fix_congr θ P hfix
   by_cases hσ1 : primeFormFieldFactor h (isPrimeFormGram_one (n := n)) hn hne' β = 1
   · have hD : β ∈ primeFormD h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) := by

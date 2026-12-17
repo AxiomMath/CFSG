@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res10ProofGTwo
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47fCenter
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk47eOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -151,7 +152,7 @@ theorem ks176GTwoChevThree_holds : KS176GTwoChevThree := by
     rw [hS, hPU] at hw
     obtain ⟨v, hv, rfl⟩ := hw
     exact ⟨v, hv, rfl⟩
-  obtain ⟨z₀, hz₀, hz₀1⟩ := Proof176Steps.exists_ne_one_of_card_three hZ3
+  obtain ⟨z₀, hz₀, hz₀1⟩ := exists_ne_one_of_card_three hZ3
   have hZz : Z = Subgroup.zpowers z₀ := Proof176Steps.eq_zpowers_of_card_three hZ3 hz₀ hz₀1
   obtain ⟨u₀, hu₀, hz₀eq⟩ := hSmem z₀ (hZS hz₀)
   have hu₀c : ∀ h ∈ posUnipotent .G2 K, h * u₀ = u₀ * h := by

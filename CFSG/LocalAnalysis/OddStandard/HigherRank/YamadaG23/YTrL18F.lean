@@ -82,7 +82,7 @@ private theorem s3_A_le_normIn_F (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(ce
         rw [commutatorElement_def]; group
       have hfeq : f = a⁻¹ * (a * f * a⁻¹) * a := by group
       rw [hfeq, heq]; exact Subgroup.mul_mem s.fr'.F hmem hmid
-  have hzW : zL L ≤ normIn L s.fr.F := zL_le_normIn hFL
+  have hzW : zL L ≤ normIn L s.fr.F := y7c_zL_le_normIn hFL
   refine (jSub_le_iff (L := L) (V := s.fr.A) (W := normIn L s.fr.F) hAL
     (inf_le_left : normIn L s.fr.F ≤ L) hzW).mp ?_
   rw [s3_jSub_A s, jSub_normIn (L := L) hZ hFL hF2, jSub_self L,
@@ -122,7 +122,7 @@ theorem lf18_5b_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   have hV : normIn L s.fr.F ≤ normalizer (L : Set G) :=
     (inf_le_left : normIn L s.fr.F ≤ L).trans Subgroup.le_normalizer
   have hNV : zL L ⊔ s.fr.F ≤ normIn L s.fr.F :=
-    sup_le (zL_le_normIn hFL) (le_inf hFL Subgroup.le_normalizer)
+    sup_le (y7c_zL_le_normIn hFL) (le_inf hFL Subgroup.le_normalizer)
   have hK : ∀ x ∈ normIn L s.fr.F, x ∈ centralizer (L : Set G) → x ∈ zL L ⊔ s.fr.F := by
     intro x hx hxc
     have hxL : x ∈ L := (inf_le_left : normIn L s.fr.F ≤ L) hx
@@ -171,8 +171,8 @@ theorem lf18_5e_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     ((inf_le_left : normIn L s.fr.A ⊓ normIn L s.fr.F ≤ normIn L s.fr.A).trans
       (inf_le_left : normIn L s.fr.A ≤ L)).trans Subgroup.le_normalizer
   have hNV : zL L ⊔ s.fr.A ≤ normIn L s.fr.A ⊓ normIn L s.fr.F :=
-    le_inf (sup_le (zL_le_normIn hAL) (le_inf hAL Subgroup.le_normalizer))
-      (sup_le (zL_le_normIn hFL) hAF)
+    le_inf (sup_le (y7c_zL_le_normIn hAL) (le_inf hAL Subgroup.le_normalizer))
+      (sup_le (y7c_zL_le_normIn hFL) hAF)
   have hK : ∀ x ∈ normIn L s.fr.A ⊓ normIn L s.fr.F, x ∈ centralizer (L : Set G) →
       x ∈ zL L ⊔ s.fr.A := by
     intro x hx hxc
@@ -191,7 +191,7 @@ theorem lf18_5e_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   have hjN : jSub L (zL L ⊔ s.fr.A) = s.fr'.A := by
     rw [jSub_sup_zL (L := L) hAL, s3_jSub_A s]
   rw [jSub_inf (L := L) (V := normIn L s.fr.A) (W := normIn L s.fr.F) inf_le_left
-      (inf_le_left : normIn L s.fr.F ≤ L) (zL_le_normIn hAL), hjA, hjF, hjN]
+      (inf_le_left : normIn L s.fr.F ≤ L) (y7c_zL_le_normIn hAL), hjA, hjF, hjN]
   exact h5d
 
 end CFSG.OddStandard.HigherRank.YamadaG23

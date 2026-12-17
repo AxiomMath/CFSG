@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Ids
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -20,15 +21,15 @@ theorem p2_w1sq :
 
 theorem p2_zm2 :
     ∀ i, zm i ^ 2 = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_ym2 :
     ∀ i, ym i ^ 2 = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_za2 :
     ∀ i, za' i ^ 2 = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_ub2 :
     ub ^ 2 = 1 :=
@@ -36,15 +37,15 @@ theorem p2_ub2 :
 
 theorem p2_tz :
     ∀ i, t⁻¹ * zm i * t = zm (Equiv.swap 1 2 i) :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_ty :
     ∀ i, t⁻¹ * ym i * t = ym (Equiv.swap 1 2 i) * za' (Equiv.swap 1 2 i) :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_ta :
     ∀ i, t⁻¹ * za' i * t = za' (Equiv.swap 1 2 i) :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_tub :
     t⁻¹ * ub * t = ub :=
@@ -76,11 +77,11 @@ theorem p2_w1ub :
 
 theorem p2_zyi :
     ∀ i, fcomm (zm i) (ym i) = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_zub :
     ∀ i, fcomm (zm i) ub = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 end P5Ids
 

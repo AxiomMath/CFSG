@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even6
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag3
 public import CFSG.Quasithin.EmptyFaithful.LRed5Models
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FR
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -71,7 +77,7 @@ theorem mem_zpowers_allOnes_iff_ch615 (x : Perm (Fin 6)) (m : G6.PermMod 6) :
       Multiplicative.toAdd m (x⁻¹ i) + Multiplicative.toAdd m i := fun i => by
     rw [toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply, G6.permAct_apply]
     exact congrArg (Multiplicative.toAdd m (x⁻¹ i) + ·) (ZMod.neg_eq_self_mod_two _)
-  rw [B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [A6.L13825.mem_zpowers_allOnes]
   constructor
   · rintro (h | h)
     · exact Or.inl fun i => by rw [← key, h]; rfl
@@ -89,14 +95,12 @@ theorem fix_l2_gen_ch615 : ∀ m : Fin 6 → ZMod 2,
       ∀ i, m ((permOf 6 [[1,2],[4,5]])⁻¹ i) + m i = 1 := by
   decide
 
-theorem zmod2_add_self_ch615 : ∀ a : ZMod 2, a + a = 0 := by decide
-
 @[expose] def FixMod6_ch615 (v : Fin 6 → ZMod 2) (x : Perm (Fin 6)) : Prop :=
   ∃ c : ZMod 2, ∀ i, v (x⁻¹ i) + v i = c
 
 @[expose] def fixModSub_ch615 (v : Fin 6 → ZMod 2) : Subgroup (Perm (Fin 6)) where
   carrier := {x | FixMod6_ch615 v x}
-  one_mem' := ⟨0, fun i => by simpa using zmod2_add_self_ch615 (v i)⟩
+  one_mem' := ⟨0, fun i => by simpa using two_add_self (v i)⟩
   mul_mem' := by
     rintro x y ⟨c₁, h₁⟩ ⟨c₂, h₂⟩
     refine ⟨c₂ + c₁, fun i => ?_⟩
@@ -104,7 +108,7 @@ theorem zmod2_add_self_ch615 : ∀ a : ZMod 2, a + a = 0 := by decide
     have e2 := h₁ i
     rw [mul_inv_rev, Perm.mul_apply]
     calc v (y⁻¹ (x⁻¹ i)) + v i = (v (y⁻¹ (x⁻¹ i)) + v (x⁻¹ i)) + (v (x⁻¹ i) + v i) := by
-          rw [add_assoc, ← add_assoc (v (x⁻¹ i)), zmod2_add_self_ch615, zero_add]
+          rw [add_assoc, ← add_assoc (v (x⁻¹ i)), two_add_self, zero_add]
       _ = c₂ + c₁ := by rw [e1, e2]
   inv_mem' := by
     rintro x ⟨c, h⟩
@@ -124,7 +128,7 @@ theorem mem_zpowers_iff_fixMod_ch615 (x : Perm (Fin 6)) (m : G6.PermMod 6) :
     · exact ⟨0, h⟩
     · exact ⟨1, h⟩
   · rintro ⟨c, h⟩
-    rcases CFSG.QuasithinUnique.Vol2Native.A312L.eq_zero_or_eq_one_of_card_two (Nat.card_zmod 2) c
+    rcases eq_zero_or_eq_one_of_natCard_two (Nat.card_zmod 2) c
       with rfl | rfl
     · exact Or.inl h
     · exact Or.inr h
@@ -142,9 +146,9 @@ theorem fix_closure_l2_ch615 {v : Fin 6 → ZMod 2} (hT : ∀ t ∈ Even6.D, Fix
   · obtain ⟨c₁, hc₁⟩ := hT _ h1
     obtain ⟨c₂, hc₂⟩ := hT _ h2
     have := fix_l2_gen_ch615 v
-    rcases CFSG.QuasithinUnique.Vol2Native.A312L.eq_zero_or_eq_one_of_card_two (Nat.card_zmod 2)
+    rcases eq_zero_or_eq_one_of_natCard_two (Nat.card_zmod 2)
       c₁ with rfl | rfl <;>
-    rcases CFSG.QuasithinUnique.Vol2Native.A312L.eq_zero_or_eq_one_of_card_two (Nat.card_zmod 2)
+    rcases eq_zero_or_eq_one_of_natCard_two (Nat.card_zmod 2)
       c₂ with rfl | rfl <;>
     · rcases this (by tauto) (by tauto) with h | h
       · exact ⟨0, h⟩
@@ -175,9 +179,9 @@ theorem overgroup_cases_a6_ch615 {Y : Subgroup (Perm (Fin 6))} (hDY : Even6.D �
       rw [hYL, hc3]
       rfl
     have hYA6 : Y = alternatingGroup (Fin 6) :=
-      Subgroup.eq_of_le_of_card_ge hYA (by rw [hcard, Even6.card_alt])
+      Subgroup.eq_of_le_of_card_ge hYA (by rw [hcard, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
     rw [hYA6] at hYs
-    exact not_isSolvable_alt_six_ch615 hYs
+    exact not_isSolvable_alt_six hYs
 
 end A6Model
 
@@ -196,7 +200,7 @@ theorem false_of_case1_alt_six_nofix_ch615 (c : Cx615C G T M L V H n)
   classical
   set F := quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H))) with hFdef
   have hs : IsSimpleGroup ↥F := by
-    have := isSimpleGroup_alt_six_ch615
+    have := isSimpleGroup_alt6
     exact e.isSimpleGroup
   have hdl := dLemmaFacts_alt_six_ch615 e
   have hZ := center_of_isSimpleGroup_ch615 hs hdl.1
@@ -204,7 +208,7 @@ theorem false_of_case1_alt_six_nofix_ch615 (c : Cx615C G T M L V H n)
   have hXF := le_normalizer_genFitting_ch615 hU
   have hKF := c.autI_oTwoUpper_le_genFitting_ch615 hU hdl.2.1
   have hS := c.isSylowTwoOf_genFitting_ch615 hU
-  have h360 : Nat.card ↥F = 360 := by rw [Nat.card_congr e.toEquiv, card_alt_six_ch615]
+  have h360 : Nat.card ↥F = 360 := by rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have htr : ∀ w : IntMod (UX615 T L H) hU, (∀ s ∈ autI hU T ⊓ F, s w = w) → w ∈ commV F :=
     fun w hw => by
       have := mem_commV_sup_fixV_ch615 IntMod.sq_eq_one hS.2.2 hw
@@ -212,7 +216,7 @@ theorem false_of_case1_alt_six_nofix_ch615 (c : Cx615C G T M L V H n)
   rcases LRed5.b51_cases (Or.inr h360) h1.2.1.1 with ⟨h168, -⟩ | ⟨-, π, hπ⟩
   · omega
   rw [hfix, bot_inf_eq] at hπ
-  have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   set ψ : ↥(alternatingGroup (Fin 6)) ≃* ↥F := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩ with hψ
   obtain ⟨h₀, -, hh₀⟩ := Even6.isSylow_D.exists_conj (isSylowTwoOf_map_ch615 ψ.symm hS)
   set D' := Even6.D.subgroupOf (alternatingGroup (Fin 6)) with hD'

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,38 +15,16 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers' {z x : G} (hz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz]
-  have e : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [e, h, zpow_zero]
-  · right; rw [e, h, zpow_one]
-
-theorem commutator_zpowers_le {A : Subgroup G} {z : G}
-    (hzA : z ∈ Subgroup.normalizer (A : Set G)) : ⁅A, Subgroup.zpowers z⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk : z ^ k ∈ Subgroup.normalizer (A : Set G) := Subgroup.zpow_mem _ hzA k
-  rw [commutatorElement_def]
-  have e : a * z ^ k * a⁻¹ * (z ^ k)⁻¹ = a * (z ^ k * a⁻¹ * (z ^ k)⁻¹) := by group
-  rw [e]
-  exact A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp hk _).mp (A.inv_mem ha))
-
 variable [Finite G]
 
 omit [Finite G] in
 theorem commutator_zpowers_idem {A : Subgroup G} (hA : Odd (Nat.card A)) {z : G}
     (hz : z * z = 1) (hzA : z ∈ Subgroup.normalizer (A : Set G)) :
     ⁅⁅A, Subgroup.zpowers z⁆, Subgroup.zpowers z⁆ = ⁅A, Subgroup.zpowers z⁆ := by
-  refine le_antisymm (Subgroup.commutator_mono (commutator_zpowers_le hzA) le_rfl) ?_
+  refine le_antisymm (Subgroup.commutator_mono (commutator_zpowers_le_self hzA) le_rfl) ?_
   rw [Subgroup.commutator_le]
   intro a ha y hy
-  rcases eq_one_or_eq_of_mem_zpowers' hz hy with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hy with h | h
   · rw [h, commutatorElement_one_right]
     exact Subgroup.one_mem _
   rw [h]
@@ -51,7 +32,7 @@ theorem commutator_zpowers_idem {A : Subgroup G} (hA : Odd (Nat.card A)) {z : G}
   set g := ⁅a, z⁆ with hg
   have hgD : g ∈ ⁅A, Subgroup.zpowers z⁆ :=
     Subgroup.commutator_mem_commutator ha (Subgroup.mem_zpowers z)
-  have hgA : g ∈ A := commutator_zpowers_le hzA hgD
+  have hgA : g ∈ A := commutator_zpowers_le_self hzA hgD
   have hinv : z * g * z⁻¹ = g⁻¹ := by
     rw [hg, commutatorElement_def]
     calc z * (a * z * a⁻¹ * z⁻¹) * z⁻¹ = z * a * z * a⁻¹ * (z⁻¹ * z⁻¹) := by group

@@ -32,9 +32,9 @@ theorem zs_mul_ss'_apply (hGA : CFSG.Open.GriessAllModelsStatement)
     · rw [h1, h2]
     · rw [h1, h2]
       exact haa'.symm
-  have hs2 : s * s = 1 := RefFacts.mul_self_eq_one H.hs.1
-  have hs'2 : s' * s' = 1 := RefFacts.mul_self_eq_one H.hs'.1
-  have hzs2 : zs * zs = 1 := RefFacts.mul_self_eq_one H.hzs.1
+  have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of H.hs.1
+  have hs'2 : s' * s' = 1 := S15K.ReflCtx.mul_self_eq_one_of H.hs'.1
+  have hzs2 : zs * zs = 1 := S15K.ReflCtx.mul_self_eq_one_of H.hzs.1
   have hu2 : (s * s') * (s * s') = 1 := by
     have hc := H.hcomm
     calc s * s' * (s * s') = s * (s' * s) * s' := by group

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzCount
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import Certificates.Certificate551201
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,17 +27,13 @@ theorem pCore_transport {A B : Type} [Group A] [Group B] (f : A ≃* B) (U : Sub
     rw [map_one]
     exact h2
 
-theorem card_map_eq {A B : Type} [Group A] [Group B] (f : A ≃* B) (U : Subgroup A) :
-    Nat.card ↥(U.map f.toMonoidHom) = Nat.card ↥U :=
-  (Nat.card_congr (U.equivMapOfInjective f.toMonoidHom f.injective).toEquiv).symm
-
 theorem m11Sub144O2_kz_holds : M11Sub144O2_kz := by
   unfold M11Sub144O2_kz
   intro Q _ _ hQ U hU
   obtain ⟨e⟩ := hQ
   have e' : Q ≃* ↥CFSG.Blueprint.NativeSporadic.M11 := e
   have hU' : Nat.card (U.map e'.toMonoidHom) = 144 := by
-    rw [card_map_eq e' U, hU]
+    rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv e' U, hU]
   exact (pCore_transport e' U).mpr (Certificates.certificate551201 _ hU')
 
 end CFSG.Quasithin.H13

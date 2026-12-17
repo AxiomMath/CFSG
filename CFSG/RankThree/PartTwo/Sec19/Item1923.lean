@@ -57,7 +57,7 @@ theorem item1923_of_kfacts
     exact ⟨hPM, hPN, hΩ,
       Late.item1923_six_C hkf.kf5 hyp hF hK hcK hKM hL3 hone' hP hAP hPM hΩ⟩
   have hAMN : A ≤ M ⊓ N := le_inf hyp.le_M hyp.le_N
-  obtain ⟨P₀, hP₀, hAP₀⟩ := Sec20.exists_isSylowOf_le hyp.isE27.isPGroup hAMN
+  obtain ⟨P₀, hP₀, hAP₀⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hyp.isE27.isPGroup hAMN
   obtain ⟨hP₀M, -, hΩ₀, C₀, hC₀e, hP₀C₀, hC₀s⟩ := h6 P₀ hP₀ hAP₀
   have hBO2 := Late.item1923_six_BO2 hyp hET hF hK hKM hC hP₀ hAP₀ hC₀e hP₀C₀ hC₀s
   refine ⟨hone', h2, hm3, ⟨n, hn, hiso, ε, hε, hidx⟩, hcK, hAK, hKM, hKeq, hpar, hC, hBO2,

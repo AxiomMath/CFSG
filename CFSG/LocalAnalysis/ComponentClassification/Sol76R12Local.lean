@@ -57,8 +57,8 @@ theorem mem_zpowers_of_twoElement (hK₁ : IsComponent K₁) (hK₂ : IsComponen
     norm_num at hz2
   have hzc : ∀ g : W, z * g = g * z := fun g => (mem_center_iff.mp hzZ g).symm
   have hK₂M : ∀ y ∈ K₂, y ∈ M := fun y hy =>
-    mem_inf.mpr ⟨mem_sup_right (component_le_layer hK₂ hy),
-      mem_centralizer_iff.mpr fun a ha => (Sol76.commute_of_ne hK₁ hK₂ hne ha hy).eq⟩
+    mem_inf.mpr ⟨Subgroup.mem_sup_right (component_le_layer hK₂ hy),
+      mem_centralizer_iff.mpr fun a ha => (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁ hK₂ hne ha hy).eq⟩
   have hzM : z ∈ M := hK₂M z hzK
   have htM : t ∈ M := hK₂M t htK
   have hsM : s ∈ M := hK₂M s hsK
@@ -183,7 +183,7 @@ theorem card_le_two_of_centralizer (hO : pPrimeCore 2 W = ⊥) (hK₁ : IsCompon
   have hO2 : pCore 2 W ≤ zpowers z := by
     intro x hx
     obtain ⟨k, hk⟩ := hord pCore_isPGroup x hx
-    exact hkey (mem_sup_left hx)
+    exact hkey (Subgroup.mem_sup_left hx)
       (mem_centralizer_iff.mpr fun a ha => commute_of_mem_pCore hK₁ hx ha)
       (mem_centralizer_iff.mpr fun a ha => commute_of_mem_pCore hK₂ hx ha) hk
   have hcomp : ∀ Y : Subgroup W, IsComponent Y → Y = K₁ ∨ Y = K₂ := by
@@ -193,9 +193,9 @@ theorem card_le_two_of_centralizer (hO : pPrimeCore 2 W = ⊥) (hK₁ : IsCompon
     obtain ⟨hY1, hY2⟩ := hYne
     have hYz : ∀ y ∈ Y, (∃ k : ℕ, orderOf y = 2 ^ k) → y ∈ zpowers z := by
       rintro y hy ⟨k, hk⟩
-      exact hkey (mem_sup_right (component_le_layer hY' hy))
-        (mem_centralizer_iff.mpr fun a ha => (Sol76.commute_of_ne hK₁ hY' (Ne.symm hY1) ha hy).eq)
-        (mem_centralizer_iff.mpr fun a ha => (Sol76.commute_of_ne hK₂ hY' (Ne.symm hY2) ha hy).eq)
+      exact hkey (Subgroup.mem_sup_right (component_le_layer hY' hy))
+        (mem_centralizer_iff.mpr fun a ha => (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁ hY' (Ne.symm hY1) ha hy).eq)
+        (mem_centralizer_iff.mpr fun a ha => (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₂ hY' (Ne.symm hY2) ha hy).eq)
         hk
     obtain ⟨hperf, hsimp, hnab⟩ := hY'.1
     have : IsSimpleGroup (↥Y ⧸ center ↥Y) := hsimp
@@ -247,7 +247,7 @@ theorem card_le_two_of_centralizer (hO : pPrimeCore 2 W = ⊥) (hK₁ : IsCompon
     · exact le_centralizer_iff.mp hT₁
     · exact le_centralizer_iff.mp hT₂
   have hC : centralizer (generalizedFitting W : Set W) ≤ fittingSubgroup W :=
-    CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup W
+    Quasithin.G8.centralizer_generalizedFitting_le_fitting W
   have hTfit : T ≤ pCore 2 W := by
     have h1 := hTF.trans hC
     rwa [Fitting_eq_pcore W 2 hO] at h1

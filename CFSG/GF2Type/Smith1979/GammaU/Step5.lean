@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.Step4
 public import CFSG.GF2Type.Smith1979.GammaU.FrameFix
 public import CFSG.GF2Type.Smith1979.GammaU.Sigma
+import Certificates.Kernel.GammaU.BaseBridge
+import Certificates.Kernel.GammaU.Norm
 
 public section
 
@@ -59,7 +61,7 @@ theorem exists_rows_conj_unitary
   have hi32 : i < 32 := by omega
   obtain ⟨hrc, hne, hun⟩ := by
     simpa only [unitaryElts, List.mem_filter, Bool.and_eq_true, bne_iff_ne, ne_eq] using hr
-  obtain ⟨l, hl, r0, hr0, hr0l⟩ := exists_rows_conj Certificates.certificate16966 hi32 hh hrc
+  obtain ⟨l, hl, r0, hr0, hr0l⟩ := exists_rows_conj KD.GUBB.compFacts hi32 hh hrc
   have hc0 := canon_of_mem_compOf Certificates.certificate16964 hi32 hr0
   have hcr := canon_of_mem_compOf Certificates.certificate16964 hi32 hrc
   have hrel : ∀ y, linOfRows r0 y = h (linOfRows r (h⁻¹ y)) := fun y => by
@@ -163,7 +165,7 @@ theorem exists_normalized
   refine ⟨r₁', hr₁', r₂', hr₂', rows_conj_ne hi hr₁ hr₂ hne hrr₁ hrr₂, _, _,
     ConfigOf.conj he.inv hc₁' hrr₁ ⟨n₁, hn₁, De₁, H₁, hs₁, ha₁, hle₁, hcard₁⟩,
     ConfigOf.conj he.inv hc₂' hrr₂ ⟨n₂, hn₂, De₂, H₂, hs₂, ha₂, hle₂, hcard₂⟩, ?_⟩
-  rw [candGrp_conj he.inv, candGrp_conj he.inv, ← Subgroup.map_sup, heq, map_conj_map_conj,
+  rw [candGrp_conj he.inv, candGrp_conj he.inv, ← Subgroup.map_sup, heq, KD.GUNB.map_conj_mul,
     inv_mul_cancel, show (MulAut.conj (1 : V12 ≃ₗ[ZMod 2] V12)).toMonoidHom = MonoidHom.id _ by
       ext; simp, Subgroup.map_id]
 
@@ -250,7 +252,7 @@ theorem step5
       ∃ y ∈ SigmaP.s45 i, k (vecOf a0) = vecOf y := by
   obtain ⟨n, hn, g, hgM, hg, rfl⟩ := decomp hi hM hD' hL HL hkM hkU
   refine ⟨?_, ?_⟩
-  · rw [← map_conj_map_conj, normalizes_n2 hi hM hrep hD'' hgM hg, map_conj_eq_of_mem hn]
+  · rw [← KD.GUNB.map_conj_mul, normalizes_n2 hi hM hrep hD'' hgM hg, map_conj_eq_of_mem hn]
   · rw [mul_apply_eq_comp, hg.fix]
     exact SigmaP.orbit_subset hi n hn
 

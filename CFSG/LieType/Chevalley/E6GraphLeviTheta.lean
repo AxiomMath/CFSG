@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphLeviRealization
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -26,13 +29,13 @@ theorem thetaSL2_uSL
   congr 1
   rcases pinnedSign_eq TwistTag.E6.tag e6HighestRoot with h | h <;> rw [h]
   · exact one_zsmul c
-  · rw [neg_zsmul, one_zsmul, neg_eq_self_of_two h2]
+  · rw [neg_zsmul, one_zsmul, sixTorus_neg_eq h2]
 
 theorem thetaSL2_vSL
     (h2 : (2 : E) = 0) (c : E) :
     thetaSL2 E (vSL c) = pinnedX TwistTag.E6.tag E (-e6HighestRoot) c := by
   obtain ⟨ε, hε, h⟩ := exists_rootSL2_vSL_eq (K := E) isRoot_e6HighestRoot
-  rw [h, eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε, one_mul]
+  rw [h, eq_one_of_mul_self_eq_one_char_two h2 hε, one_mul]
 
 theorem thetaSL2_injective
     (h2 : (2 : E) = 0) : Function.Injective (thetaSL2 E) := by
@@ -50,7 +53,7 @@ theorem thetaSL2_injective
   obtain ⟨l, hl, hBl⟩ := (exceptional_ordinary_rank_one_central_image TwistTag.E6.tag E
     (pinnedData TwistTag.E6.tag e6HighestRoot).1).choose_spec.2.2.2.2.2.1 B
     (MonoidHom.mem_ker.2 hB')
-  have hl1 : (l : E) = 1 := eq_one_of_mul_self_eq_one_of_two_eq_zero h2 (by rw [← sq]; exact hl)
+  have hl1 : (l : E) = 1 := eq_one_of_mul_self_eq_one_char_two h2 (by rw [← sq]; exact hl)
   refine Subtype.ext ?_
   rw [hBl, hl1, one_smul, Matrix.SpecialLinearGroup.coe_one]
 
@@ -77,20 +80,6 @@ theorem range_thetaSL2
       exact ⟨_, ⟨c, rfl⟩, thetaSL2_vSL h2 c⟩
   rw [MonoidHom.range_eq_map, ← sl2_closure_upper_lower, MonoidHom.map_closure, Set.image_union,
     e1, e2]
-
-theorem map_uSL {k : Type} [Field k] (ι : k →+* E) (c : k) :
-    Matrix.SpecialLinearGroup.map ι (uSL c) = uSL (ι c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL]
-
-theorem map_vSL {k : Type} [Field k] (ι : k →+* E) (c : k) :
-    Matrix.SpecialLinearGroup.map ι (vSL c) = vSL (ι c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL]
 
 theorem range_thetaSL2_comp_map
     {k : Type} [Field k] (ι : k →+* E) (h2 : (2 : E) = 0) :
@@ -119,29 +108,14 @@ theorem range_thetaSL2_comp_map
       refine ⟨c, ?_⟩
       change pinnedX TwistTag.E6.tag E (-e6HighestRoot) (ι c) =
         thetaSL2 E (Matrix.SpecialLinearGroup.map ι (vSL c))
-      rw [map_vSL, thetaSL2_vSL h2]
+      rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, thetaSL2_vSL h2]
     · rintro ⟨c, rfl⟩
       refine ⟨_, ⟨c, rfl⟩, ?_⟩
       change thetaSL2 E (Matrix.SpecialLinearGroup.map ι (vSL c)) =
         pinnedX TwistTag.E6.tag E (-e6HighestRoot) (ι c)
-      rw [map_vSL, thetaSL2_vSL h2]
+      rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, thetaSL2_vSL h2]
   rw [MonoidHom.range_eq_map, ← sl2_closure_upper_lower, MonoidHom.map_closure, Set.image_union,
     e1, e2]
-
-theorem HSL_conj_uSL (a : Eˣ) (c : E) : HSL a * uSL c * (HSL a)⁻¹ = uSL ((a : E) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-theorem HSL_conj_vSL (a : Eˣ) (c : E) :
-    HSL a * vSL c * (HSL a)⁻¹ = vSL (((a⁻¹ : Eˣ) : E) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
 
 theorem rootTorusSL2_conj_pinnedX
     (h2 : (2 : E) = 0) (a : Eˣ) (c : E) :
@@ -149,7 +123,7 @@ theorem rootTorusSL2_conj_pinnedX
         (rootTorusSL2 TwistTag.E6.tag E e6HighestRoot a)⁻¹ =
       pinnedX TwistTag.E6.tag E e6HighestRoot ((a : E) ^ 2 * c) := by
   rw [← thetaSL2_uSL h2, ← thetaSL2_uSL h2, rootTorusSL2, ← map_inv, ← map_mul, ← map_mul,
-    HSL_conj_uSL]
+    ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt]
 
 theorem rootTorusSL2_conj_pinnedX_neg
     (h2 : (2 : E) = 0) (a : Eˣ) (c : E) :
@@ -158,7 +132,7 @@ theorem rootTorusSL2_conj_pinnedX_neg
         (rootTorusSL2 TwistTag.E6.tag E e6HighestRoot a)⁻¹ =
       pinnedX TwistTag.E6.tag E (-e6HighestRoot) (((a⁻¹ : Eˣ) : E) ^ 2 * c) := by
   rw [← thetaSL2_vSL h2, ← thetaSL2_vSL h2, rootTorusSL2, ← map_inv, ← map_mul, ← map_mul,
-    HSL_conj_vSL]
+    ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2]
 
 theorem rootTorusSL2_e6HighestRoot
     (a : Eˣ) :
@@ -200,14 +174,6 @@ theorem single_theta_facts : ∀ i : Fin 6, e6Idx i ≠ e6Idx 1 → ∀ s t : Bo
     α ≠ β ∧ α ≠ -β ∧ α + β ∉ rootFinset TwistTag.E6.tag := by
   decide +kernel
 
-theorem commute_pinnedX_of_not_isRoot
-    {α β : Fin TwistTag.E6.tag.rank → ℤ}
-    (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β) (hne : α ≠ β)
-    (hne' : α ≠ -β) (h : ¬IsRoot TwistTag.E6.tag (α + β)) (c d : E) :
-    Commute (pinnedX TwistTag.E6.tag E α c) (pinnedX TwistTag.E6.tag E β d) :=
-  (simply_laced_root_commutator_unit TwistTag.E6.tag (Or.inr (Or.inl rfl)) hα hβ hne hne').2 h E _
-    (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨d, rfl⟩)
-
 theorem commute_simple_theta
     {i : Fin TwistTag.E6.tag.rank} (hi : i ∈ setA) (s t : Bool)
     (c d : E) :
@@ -223,7 +189,7 @@ theorem commute_simple_theta
     cases t
     · exact IsRoot.neg isRoot_e6HighestRoot
     · exact isRoot_e6HighestRoot
-  exact commute_pinnedX_of_not_isRoot hα hβ h1 h2 (fun h => h3 (mem_rootFinset.2 h)) c d
+  exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hα hβ h1 h2 (fun h => h3 (mem_rootFinset.2 h)) c d
 
 theorem subsystemGroup_le_centralizer_thetaSL2
     (h2 : (2 : E) = 0) :
@@ -278,12 +244,6 @@ theorem diagramMap_conj_thetaSL2
         exact diagramMap_conj_pinnedX_theta h2 false c)
   exact DFunLike.congr_fun h B
 
-theorem units_map_entrywiseHom_pinnedX'
-    (σ : E →+* E) (α : Fin TwistTag.E6.tag.rank → ℤ) (c : E) :
-    Units.map (entrywiseHom σ) (pinnedX TwistTag.E6.tag E α c) =
-      pinnedX TwistTag.E6.tag E α (σ c) :=
-  Units.ext (entrywise_pinnedX σ α c)
-
 theorem twistHom_thetaSL2
     (h2 : (2 : E) = 0) (σ : E →+* E) (B : SL2 E) :
     twistHom TwistTag.E6 E σ (thetaSL2 E B) =
@@ -295,12 +255,12 @@ theorem twistHom_thetaSL2
       · change twistHom TwistTag.E6 E σ (thetaSL2 E (uSL c)) =
           thetaSL2 E (Matrix.SpecialLinearGroup.map σ (uSL c))
         rw [map_uSL, thetaSL2_uSL h2, thetaSL2_uSL h2, twistHom_apply,
-          units_map_entrywiseHom_pinnedX']
+          LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6]
         exact diagramMap_conj_pinnedX_theta h2 true (σ c)
       · change twistHom TwistTag.E6 E σ (thetaSL2 E (vSL c)) =
           thetaSL2 E (Matrix.SpecialLinearGroup.map σ (vSL c))
-        rw [map_vSL, thetaSL2_vSL h2, thetaSL2_vSL h2, twistHom_apply,
-          units_map_entrywiseHom_pinnedX']
+        rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, thetaSL2_vSL h2, thetaSL2_vSL h2, twistHom_apply,
+          LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6]
         exact diagramMap_conj_pinnedX_theta h2 false (σ c))
   exact DFunLike.congr_fun h B
 
@@ -451,7 +411,7 @@ theorem subsystemGroup_inf_thetaTorus
   have h4 := pinnedX_injective (τ := TwistTag.E6.tag) (R := E) e6HighestRoot h3
   rw [mul_one] at h4
   have hb1 : Units.map ι.toMonoidHom a = 1 :=
-    Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero h2 (by rw [← sq]; exact h4))
+    Units.ext (eq_one_of_mul_self_eq_one_char_two h2 (by rw [← sq]; exact h4))
   rw [Subgroup.mem_bot, MonoidHom.comp_apply, hb1, map_one]
 
 theorem torusGroup_le_subsystemGroup_sup

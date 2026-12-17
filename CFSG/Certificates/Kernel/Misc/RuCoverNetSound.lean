@@ -13,13 +13,11 @@ namespace CFSG.KC.Misc.RuCoverNet
 open CFSG.KC CFSG.KC.Loop CFSG.KC.MonsterConv.Perm CFSG.KC.Benes CFSG.KC.YModel
   CFSG.KC.YModel.Sem CFSG.KC.YModel.Sch CFSG.KC.YModel.Chain CFSG.KC.MiscCoset
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem line_succ (A : Nat → Nat) (c m : Nat) :
     line A c (m + 1) = line A c m ||| (A (m * 6 + c) <<< (32 * m)) := by
   have e : line A c (m + 1) = strictN (line A c m) (fun a => Nat.lor a
       (Nat.shiftLeft (A (Nat.add (Nat.mul m (nat_lit 6)) c)) (Nat.mul (nat_lit 32) m))) := rfl
-  rw [e, strictN_eq']
+  rw [e, KS.Ord.strictN_eqO]
   rfl
 
 theorem line_spec (A : Nat → Nat) (c : Nat) : ∀ m, (∀ i < m, A (i * 6 + c) < 2 ^ 32) →

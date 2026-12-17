@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Up1415Alt
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMKSporDefs
 public import CFSG.HardMathSupport.Dickson.BMRows.KFormBridges
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -14,40 +16,13 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
 section BMKBridge1415
 
-private theorem bmk_up1415_char_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;> first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
-
-private theorem bmk_up1415_elemAb {G : Type} [Group G] {p : ℕ} {y : G} (hyp : y ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers y) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    apply Subtype.ext
-    show (a : G) * b = b * a
-    rw [← hm, ← hn]
-    exact (Commute.refl y).zpow_zpow m n |>.eq
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyp, one_zpow]
-
-private theorem bmk_up1415_cen {G : Type} [Group G] (y : G) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) =
-      Subgroup.centralizer ({y} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h y (Subgroup.mem_zpowers y)
-  · intro h z hz
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    exact (Commute.zpow_left (show Commute y g from h) m).eq
-
 private theorem bmk_up1415_sporIs_eq (s : TauCeti.SporadicName) : S8.sporIs s = isSporIdx s := by
   funext i
   cases i <;> simp [S8.sporIs, isSporIdx]
 
 theorem i1415At_of_sporK (h : I1415SporSK) (G : Type) [Group G] [Finite G] (p : ℕ) : I1415At G p := by
   intro hp hp2 X K J y m hX hK hyN hyp hncent hJ hm9 hJm
-  have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hα1 : chevAut p K ⟨y, hyN⟩ ≠ 1 := fun h' => hncent ((chevAut_eq_one_iff hp hK hyN).1 h')
   have hαp : chevAut p K ⟨y, hyN⟩ ^ p = 1 := chevAut_pow_eq_one p K hyN hyp
   have hL : GLAPComponent p (fixSubgroup (chevAut p K ⟨y, hyN⟩)) (chevTransfer p K J) :=
@@ -74,7 +49,7 @@ theorem i1415At_of_sporK (h : I1415SporSK) (G : Type) [Group G] [Finite G] (p : 
       hα1 ((MulAut.congr eT).injective (h'.trans (map_one _).symm))
     obtain ⟨hLe, ⟨eLe⟩⟩ := chevQ_transport hp eT hL
     obtain ⟨m', k, hm', hk, hnk, ⟨f⟩⟩ := up1415_altExactRoot hn hp hp2 hβ hβ1 hLe
-    have hmm : m = m' := up1415_alt_index_eq hm5 hm' (eJA.symm.trans (eJL.trans (eLe.trans f)))
+    have hmm : m = m' := Prop95Iv.alt_deg_eq hm5 hm' (eJA.symm.trans (eJL.trans (eLe.trans f)))
     refine ⟨k, hk, ?_⟩
     have h8 : 8 ≤ n := by omega
     have hiso := up1415_isAltPType_of_pSimple hp hp2 hK h8 eT
@@ -85,19 +60,19 @@ theorem i1415At_of_sporK (h : I1415SporSK) (G : Type) [Group G] [Finite G] (p : 
     exact (h (PSimple p K) s ⟨eT⟩ hKB hKM p hp hp2 (chevAut p K ⟨y, hyN⟩) hαp hα1 (chevTransfer p K J) hL m
       (by omega) ⟨eJL.symm.trans eJA⟩).elim
   | lie d =>
-    have hr : d.1.characteristic.Prime := bmk_up1415_char_prime d.1
+    have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
     have hKr : IsChevSimple d.1.characteristic (PSimple p K) :=
       Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨eT⟩⟩
     have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (K : Set G) := Subgroup.zpowers_le.2 hyN
     have hJr : IsChevSimple d.1.characteristic (PSimple p J) :=
       (chevClosureQAt_of_lieComp_lieComps (G := G) lieComp_holds
         (fun _ hq' h5 => lieCompsOn_holds hq' h5) hp hp2) hp hp2 d.1.characteristic hr X K
-        (Subgroup.zpowers y) hX hK hKr (bmk_up1415_elemAb hyp) hyN' J (by rw [bmk_up1415_cen]; exact hJ)
+        (Subgroup.zpowers y) hX hK hKr (idiag_elemAbelian_zpowers hyp) hyN' J (by rw [centralizer_zpowers']; exact hJ)
     exact (up1415_alt_not_chev (by omega) eJA hr hJr).elim
 
 theorem i1415NineAt_of_sporK (h : I1415NineSporSK) (G : Type) [Group G] [Finite G] : I1415NineAt G := by
   intro X K J y hX hK hyN hy3 hJ hJA9
-  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hy3
+  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hy3
   by_cases hcm : CentMod 3 K y
   ·
     obtain ⟨eQ⟩ := pQuot_equiv_of_centMod Nat.prime_three hK hyp' hcm hJ
@@ -131,7 +106,7 @@ theorem i1415NineAt_of_sporK (h : I1415NineSporSK) (G : Type) [Group G] [Finite 
       obtain ⟨m', k, hm', hk, hnk, ⟨f⟩⟩ :=
         up1415_altExactRoot hn Nat.prime_three (by norm_num) hβ hβ1 hLe
       have hmm : 9 = m' :=
-        up1415_alt_index_eq (by norm_num) hm' (eJA.symm.trans (eJL.trans (eLe.trans f)))
+        Prop95Iv.alt_deg_eq (by norm_num) hm' (eJA.symm.trans (eJL.trans (eLe.trans f)))
       refine Or.inl ⟨k, ?_⟩
       have h8 : 8 ≤ n := by omega
       have hiso := up1415_isAltPType_of_pSimple Nat.prime_three (by norm_num) hK h8 eT
@@ -145,7 +120,7 @@ theorem i1415NineAt_of_sporK (h : I1415NineSporSK) (G : Type) [Group G] [Finite 
       · exact Or.inr (Or.inl ⟨TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.HN, rfl, ⟨eT⟩⟩)
       · exact Or.inr (Or.inr ⟨TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.Co1, rfl, ⟨eT⟩⟩)
     | lie d =>
-      have hr : d.1.characteristic.Prime := bmk_up1415_char_prime d.1
+      have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
       have hKr : IsChevSimple d.1.characteristic (PSimple 3 K) :=
         Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨eT⟩⟩
       have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (K : Set G) := Subgroup.zpowers_le.2 hyN
@@ -153,7 +128,7 @@ theorem i1415NineAt_of_sporK (h : I1415NineSporSK) (G : Type) [Group G] [Finite 
         (chevClosureQAt_of_lieComp_lieComps (G := G) lieComp_holds
           (fun _ hq' h5 => lieCompsOn_holds hq' h5) Nat.prime_three (by norm_num))
           Nat.prime_three (by norm_num) d.1.characteristic hr X K (Subgroup.zpowers y) hX hK hKr
-          (bmk_up1415_elemAb hy3) hyN' J (by rw [bmk_up1415_cen]; exact hJ)
+          (idiag_elemAbelian_zpowers hy3) hyN' J (by rw [centralizer_zpowers']; exact hJ)
       exact (up1415_alt_not_chev (by norm_num) eJA hr hJr).elim
 
 theorem l83_i1415NineAt_of_sporK (h : I1415NineSporSK) (G : Type) [Group G] [Finite G] :

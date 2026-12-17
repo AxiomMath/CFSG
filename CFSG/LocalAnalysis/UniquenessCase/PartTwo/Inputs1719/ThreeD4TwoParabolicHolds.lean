@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.S151CLG2F4Step
 public import CFSG.Quasithin.Recognition.St84.Gen.D4qRadical
 public import CFSG.Quasithin.Background.RonanF918Four
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -433,7 +436,7 @@ theorem k_3D4TwoParabolicGen_holds :
       rw [← hUφ'] at hmap
       exact hmap
     rw [hX2]
-    rwa [map_symm_map] at h'
+    rwa [map_symm_map_mulEquiv] at h'
   have hX2card : Nat.card X₂ = 3 * Nat.card S := by
     have hNsub : Nat.card ↥(N.subgroupOf C) = Nat.card ↥N :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv
@@ -456,7 +459,7 @@ theorem k_3D4TwoParabolicGen_holds :
   have hL2 : IsL2 (Bar2 Y₁) 3 := by
     obtain ⟨g, hg, hk⟩ := exists_levi_hom_fixed (t := TwistTag.D4) σ fa0 hU2 hL4
     obtain ⟨g', hg', hk'⟩ := exists_hom_perfectCore_map (e := e) ⟨g, hg, hk⟩
-    exact CFSG.Quasithin.RonanF918.lieModel_of_isPSL
+    exact Quasithin.H13.T326.lieModel_of_isPSL
       (sl2_quotient hL0 (by norm_num) g' hg' hk').1
   refine ⟨Y₁, X₂, hpc, hL2, hSle, hX2card, hgen, ?_⟩
   intro α hα

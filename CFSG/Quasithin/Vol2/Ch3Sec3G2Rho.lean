@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2Blk
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2NormZorn
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_coord {L T : Subgroup G} [IsMulCommutative ↥(vPlus L T)]
           βU u' = g2QAct K ⟨γ.1, Subgroup.commutator_le_self _ γ.2⟩ (βU u) := by
   obtain ⟨K, _, _, hK, hR⟩ := hreal
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-  have : CharP K 2 := charP_two_of_natCard_two hK2
+  have : CharP K 2 := charP_two_of_card_two hK2
   obtain ⟨π, β, hβ⟩ := (realizes_iff _ _ _ _).1 hR
   set V := vPlus L T with hVdef
   have hVLV : ⁅V, L⁆ ≤ V := hVL.trans hUV
@@ -144,7 +145,7 @@ theorem exists_coord {L T : Subgroup G} [IsMulCommutative ↥(vPlus L T)]
         quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) := by
       rw [← hV4]
       exact (x : ↥V).2
-    obtain ⟨a, ha, b, hb, hab⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZN).mp hx
+    obtain ⟨a, ha, b, hb, hab⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZN).mp hx
     have haU : a ∈ blockU L := hVL ha
     refine ⟨⟨a, haU⟩, ?_⟩
     have hb1 : β ((ι ⟨a, haU⟩)⁻¹ * x) = 1 := by
@@ -432,7 +433,7 @@ theorem mem_qL_of_rho [Finite G] {Γ : Type} [Group Γ] {L T : Subgroup G}
   let ρ' : ↥(L ⊔ T) →* Γ := ρ.comp (Subgroup.inclusion hLTN)
   have hK2 : IsPGroup 2 ↥(ρ'.ker.map (L ⊔ T).subtype) := by
     rintro ⟨_, ⟨k', hk', rfl⟩⟩
-    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp k'.2
+    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp k'.2
     obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
     have ha' : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha

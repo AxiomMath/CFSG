@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510C
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -18,7 +22,7 @@ omit [Finite G] in
 theorem sq_eq_one_of_mem_sup {X Y : Subgroup G} (hX : ∀ x ∈ X, x * x = 1)
     (hY : ∀ y ∈ Y, y * y = 1) (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {z : G}
     (hz : z ∈ X ⊔ Y) : z * z = 1 := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_commute hXY hz
+  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hXY hz
   rw [show x * y * (x * y) = x * (y * x) * y by group, ← hXY x hx y hy,
     show x * (x * y) * y = (x * x) * (y * y) by group, hX x hx, hY y hy, one_mul]
 
@@ -46,7 +50,7 @@ theorem conj_mem_S_of_max
   obtain ⟨x₀, hx₀, ha⟩ := hno
   set Es := conjugate E s⁻¹ with hEs
   have hmemEs : ∀ y, y ∈ Es ↔ s⁻¹ * y * s ∈ E := fun y => by
-    rw [hEs, mem_conjugate_iff, inv_inv]
+    rw [hEs, SolAltLit.mem_conjugate_iff_conj, inv_inv]
   have hEsS₁ : Es ≤ S₁ := fun y hy => by
     have h1 := hs _ (hES ((hmemEs y).mp hy))
     rwa [show s * (s⁻¹ * y * s) * s⁻¹ = y by group] at h1
@@ -55,8 +59,8 @@ theorem conj_mem_S_of_max
     calc y * y = s * ((s⁻¹ * y * s) * (s⁻¹ * y * s)) * s⁻¹ := by group
       _ = 1 := by rw [h1]; group
   have hEsc : ∀ a ∈ Es, ∀ b ∈ Es, a * b = b * a := fun a ha b hb =>
-    commute_of_sq_eq_one hEssq ha hb
-  have hEsM : Nat.card Es = M := by rw [hEs, card_conjugate_eq_card, hEM]
+    four_comm hEssq ha hb
+  have hEsM : Nat.card Es = M := by rw [hEs, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hEM]
   set a := s * x₀ * s⁻¹ with hadef
   have haEs : a ∈ Es := (hmemEs a).mpr (by rw [hadef]; group; exact hx₀)
   have haS₁ := hEsS₁ haEs
@@ -64,7 +68,7 @@ theorem conj_mem_S_of_max
   have haN := hS₁N haS₁
   have hQa : Q ⊓ conjugate Q a = ⊥ :=
     h.inf_conjugate_Q_eq_bot_of_ne haT fun h1 =>
-      h.not_mem_normalizer_Q haT ha (mem_normalizer_of_conjugate_eq h1)
+      h.not_mem_normalizer_Q haT ha (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1)
   set E₁ := Es ⊓ S with hE₁
   have hE₁Q : E₁ ⊓ Q = ⊥ := by
     rw [eq_bot_iff]
@@ -73,17 +77,17 @@ theorem conj_mem_S_of_max
     have hyQ := (mem_inf.mp hy).2
     have h1 : y ∈ Q ⊓ conjugate Q a := by
       refine mem_inf.mpr ⟨hyQ, ?_⟩
-      rw [mem_conjugate_iff, hEsc a haEs y hyEs, mul_inv_cancel_right]
+      rw [SolAltLit.mem_conjugate_iff_conj, hEsc a haEs y hyEs, mul_inv_cancel_right]
       exact hyQ
     rwa [hQa] at h1
   have hE₁card : M ≤ 2 * Nat.card E₁ := by
     rw [← hEsM]
-    refine card_le_two_mul_of_cover (h := a) fun y hy => ?_
+    refine ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or (k₀ := a) fun y hy => ?_
     by_cases hyS : y ∈ S
     · exact Or.inl (mem_inf.mpr ⟨hy, hyS⟩)
     · right
       refine mem_inf.mpr ⟨mul_mem (inv_mem haEs) hy, ?_⟩
-      exact mul_mem_of_card_eq_two_mul hSS₁ hcard₁ (inv_mem haS₁) (hEsS₁ hy)
+      exact mul_mem_of_index_two hSS₁ hcard₁ (inv_mem haS₁) (hEsS₁ hy)
         (fun h1 => ha (by simpa using inv_mem h1)) hyS
   have hE₁S : E₁ ≤ S := inf_le_right
   have hE₁sq : ∀ y ∈ E₁, y * y = 1 := fun y hy => hEssq y (mem_inf.mp hy).1
@@ -133,9 +137,9 @@ theorem conj_mem_S_of_max
   have hRa := h.inf_conjugate_R_eq_bot hna haN hat
   set Wa := conjugate W a with hWa
   have hWaR : Wa ≤ conjugate (S ⊓ L) a := fun w hw => by
-    rw [mem_conjugate_iff] at hw ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hw ⊢
     exact hWR hw
-  have hWaS : Wa ≤ S := hWaR.trans (conjugate_le_of_mem_normalizer haN inf_le_left)
+  have hWaS : Wa ≤ S := hWaR.trans (RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer haN inf_le_left)
   have hWWa : ∀ w ∈ W, ∀ w' ∈ Wa, w * w' = w' * w := fun w hw w' hw' =>
     (h.commute_of_inf_conjugate_eq_bot haN hRa (hWR hw) (hWaR hw')).symm
   have hWWabot : W ⊓ Wa = ⊥ := by
@@ -146,14 +150,14 @@ theorem conj_mem_S_of_max
     rwa [hRa] at h1
   have hWasq : ∀ w ∈ Wa, w * w = 1 := fun w hw => conjugate_sq_eq_one hWsq hw
   have hF16 : Nat.card ↥(W ⊔ Wa) = 16 := by
-    rw [card_sup_eq_mul_of_disjoint_of_le_normalizer W Wa (le_normalizer_of_commute hWWa)
-      (disjoint_iff.mpr hWWabot), hW4, hWa, card_conjugate_eq_card, hW4]
+    rw [card_sup_eq_mul_of_disjoint_of_le_normalizer W Wa (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hWWa)
+      (disjoint_iff.mpr hWWabot), hW4, hWa, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW4]
   have hFS : W ⊔ Wa ≤ S := sup_le (hWR.trans inf_le_left) hWaS
   have hFsq : ∀ w ∈ W ⊔ Wa, w * w = 1 := fun w hw => sq_eq_one_of_mem_sup hWsq hWasq hWWa hw
   have hE₁Wa : ∀ e ∈ E₁, ∀ w ∈ Wa, e * w = w * e := by
     intro e he w hw
     have hea := hEsc a haEs e (mem_inf.mp he).1
-    have h1 := hE₁W e he _ (mem_conjugate_iff.mp hw)
+    have h1 := hE₁W e he _ (SolAltLit.mem_conjugate_iff_conj.mp hw)
     calc e * w = a⁻¹ * (a * e * a⁻¹ * (a * w * a⁻¹)) * a := by group
       _ = a⁻¹ * (e * (a * w * a⁻¹)) * a := by rw [show a * e * a⁻¹ = e by rw [hea]; group]
       _ = a⁻¹ * ((a * w * a⁻¹) * e) * a := by rw [h1]
@@ -161,7 +165,7 @@ theorem conj_mem_S_of_max
       _ = w * e := by rw [show a⁻¹ * e * a = e by rw [mul_assoc, ← hea]; group]
   have hE₁F : ∀ e ∈ E₁, ∀ f ∈ W ⊔ Wa, e * f = f * e := by
     intro e he f hf
-    obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup_commute hWWa hf
+    obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup_of_comm hWWa hf
     rw [← mul_assoc, hE₁W e he w hw, mul_assoc, hE₁Wa e he w' hw', ← mul_assoc]
   have hE₁leF : E₁ ≤ W ⊔ Wa := by
     intro e he
@@ -169,34 +173,34 @@ theorem conj_mem_S_of_max
     have hdisj : (W ⊔ Wa) ⊓ zpowers e = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
-      rcases eq_one_or_eq_of_mem_zpowers_sq (hE₁sq e he) (mem_inf.mp hy).2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hE₁sq e he) (mem_inf.mp hy).2 with rfl | rfl
       · exact one_mem _
       · exact absurd (mem_inf.mp hy).1 heF
     have hcz : ∀ f ∈ W ⊔ Wa, ∀ y ∈ zpowers e, f * y = y * f := by
       intro f hf y hy
-      rcases eq_one_or_eq_of_mem_zpowers_sq (hE₁sq e he) hy with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hE₁sq e he) hy with rfl | rfl
       · rw [mul_one, one_mul]
       · exact (hE₁F y he f hf).symm
     have he1 : e ≠ 1 := fun h1 => heF (h1 ▸ one_mem _)
     have heo : orderOf e = 2 := orderOf_eq_prime (by rw [sq]; exact hE₁sq e he) he1
     have h1 := hmax ((W ⊔ Wa) ⊔ zpowers e) (sup_le hFS (zpowers_le.mpr (hE₁S he)))
       (fun y hy => sq_eq_one_of_mem_sup hFsq (fun y hy => by
-        rcases eq_one_or_eq_of_mem_zpowers_sq (hE₁sq e he) hy with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hE₁sq e he) hy with rfl | rfl
         · exact one_mul 1
         · exact hE₁sq _ he) hcz hy)
     rw [card_sup_eq_mul_of_disjoint_of_le_normalizer (W ⊔ Wa) (zpowers e)
-      (le_normalizer_of_commute hcz) (disjoint_iff.mpr hdisj), hF16, Nat.card_zpowers, heo] at h1
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcz) (disjoint_iff.mpr hdisj), hF16, Nat.card_zpowers, heo] at h1
     omega
   have hE₁Wne : E₁ ⊓ W ≠ ⊥ := by
     intro hbot
     have h1 := card_le_of_le (sup_le hE₁leF le_sup_left : E₁ ⊔ W ≤ W ⊔ Wa)
     rw [card_sup_eq_mul_of_disjoint_of_le_normalizer E₁ W
-      (le_normalizer_of_commute hE₁W) (disjoint_iff.mpr hbot), hF16, hW4] at h1
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hE₁W) (disjoint_iff.mpr hbot), hF16, hW4] at h1
     omega
   obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hE₁Wne
   have hy1' : y ≠ 1 := fun h1 => hy1 (Subtype.ext h1)
   have hyWa : y ∈ Wa := by
-    rw [hWa, mem_conjugate_iff, hEsc a haEs y (mem_inf.mp (mem_inf.mp hy).1).1,
+    rw [hWa, SolAltLit.mem_conjugate_iff_conj, hEsc a haEs y (mem_inf.mp (mem_inf.mp hy).1).1,
       mul_inv_cancel_right]
     exact (mem_inf.mp hy).2
   have h1 : y ∈ W ⊓ Wa := mem_inf.mpr ⟨(mem_inf.mp hy).2, hyWa⟩

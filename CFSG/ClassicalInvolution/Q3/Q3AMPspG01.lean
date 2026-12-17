@@ -36,8 +36,8 @@ theorem BadStd8.omega_orbit_layer [IsSimpleGroup G] (h : BadStd8 Ω K J S R T W 
   have hJ'tq : J' ∈ Q3NL.tqMembers3 Ω z := mem_tqMembers3_of_omegaNbr hΩ hnt hs.hz hJ' ht'
   obtain ⟨hJΩ, hJK, T₀, hT₀, hT₀J, hT₀N⟩ := hs.hJ
   obtain ⟨hJ'Ω, hJ'K, T₁, hT₁, hT₁J', hT₁N⟩ := hJ'
-  have hT₀s : IsSylow2In T₀ J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT₀ hT₀J
-  have hT₁s : IsSylow2In T₁ J' := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ'Ω hT₁ hT₁J'
+  have hT₀s : IsSylow2In T₀ J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT₀ hT₀J
+  have hT₁s : IsSylow2In T₁ J' := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ'Ω hT₁ hT₁J'
   have hT₀C : T₀ ≤ Subgroup.centralizer ({z} : Set G) := hNC ▸ hT₀N
   have hT₁C : T₁ ≤ Subgroup.centralizer ({z} : Set G) := hNC ▸ hT₁N
   have hT₀Y : T₀ ≤ Q3NL.exactLayer3 Ω z := fun x hx =>

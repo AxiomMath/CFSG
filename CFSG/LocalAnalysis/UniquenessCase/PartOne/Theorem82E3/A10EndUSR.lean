@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndKey
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndPushUp
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CComponents
 import CFSG.Walter.Bender1970.S3.CoreExchangeTools
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -185,7 +186,7 @@ private theorem le_centralizer_iSup_conj {Z R : Subgroup G}
     intro l
     have hCmap : (Subgroup.centralizer (R : Set G)).map
         (MulAut.conj (l : G)).toMonoidHom = Subgroup.centralizer (R : Set G) := by
-      rw [CFSG.Walter.map_centralizer_mulEquiv]
+      rw [map_centralizer_set]
       congr 1
       ext x
       constructor

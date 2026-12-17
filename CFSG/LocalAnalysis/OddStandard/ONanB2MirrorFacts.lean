@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanB2Facts
 public import Certificates.Data.ONanB2Mirror
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -12,7 +13,7 @@ theorem lt12_bW : ∀ c ∈ bW, c < 12 := by decide
 theorem lt12_cW : ∀ c ∈ cW, c < 12 := by decide
 
 theorem lt12_g2W : ∀ c ∈ g2W, c < 12 :=
-  lt12_append (lt12_append lt12_gW lt12_fW) (lt12_wpow lt12_yW 3)
+  msg_lt_app (msg_lt_app lt12_gW lt12_fW) (lt12_wpow lt12_yW 3)
 
 @[expose] noncomputable def aP : Equiv.Perm (Fin 480) := wordPerm aW
 

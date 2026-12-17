@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c8Grp
 public import CFSG.Quasithin.EmptyFaithful.R3c8Lie
 public import CFSG.Quasithin.EmptyFaithful.R3c5Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,22 +16,6 @@ open scoped commutatorElement
 section Ctx
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  refine A4.mem_normalizer_of_conj_mem fun x hx => ?_
-  have hle : ⁅H, K⁆ ≤ (⁅H, K⁆).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro h hh k hk
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj g).toMonoidHom ⁅h, k⁆ = ⁅(MulAut.conj g) h, (MulAut.conj g) k⁆ :=
-      map_commutatorElement (MulAut.conj g).toMonoidHom h k
-    rw [e]
-    refine Subgroup.commutator_mem_commutator ?_ ?_
-    · exact (Subgroup.mem_normalizer_iff.mp hH h).mp hh
-    · exact (Subgroup.mem_normalizer_iff.mp hK k).mp hk
-  exact hle hx
 
 theorem V₂_le_Sgp153 {T Mc M V₁ V₂ : Subgroup G} {t : G} (h : Hyp153 G T Mc M)
     (D : Decomp153 T M V₁ V₂ t) : V₂ ≤ Sgp153 T V₁ := by
@@ -125,7 +111,7 @@ theorem input15343Diag_holds (h113 : StageLemma14113)
   have hChar : CharTwo (L ⊓ Subgroup.normalizer (Q : Set G)) := charTwo_borel_of_cent hQsyl hcent
   have hBX : Yp ⊔ Sgp153 T V₁ ≤
       Subgroup.normalizer ((L ⊓ Subgroup.normalizer (Q : Set G) : Subgroup G) : Set G) :=
-    SBc2.le_normalizer_borel hXL hXQ
+    le_normalizer_borel hXL hXQ
   have hBMI : L ⊓ Subgroup.normalizer (Q : Set G) ≤ M ⊓ I :=
     c.c33.inv_le _ (inf_le_left.trans hL0.le) hBX hChar
   set B : Subgroup G := L ⊓ Subgroup.normalizer (Q : Set G) with hBdef

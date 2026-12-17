@@ -18,50 +18,6 @@ open CFSG.LieType.Steinberg.Exceptional CFSG.LieType.Universal
   CFSG.HardMathSupport.Lang.E6Descent
   CFSG.RankThree.Classical2 CFSG.StandardType.NoOffTwE6Three
 
-private lemma mem_coTorus_of_mem_thetaTorus
-    {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n)
-    {Ω : Type} [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω] (Fr : Ω →+* Ω)
-    (hFr : ∀ c, Fr c = c ^ 2 ^ n) (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω}
-    (hL : IsLang Fr g) {ζ : Ωˣ} (hζ : ζ ^ 3 = 1) (hζo : orderOf ζ = 3)
-    {D : FrameData ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)}
-    (hD : TSpec hn hK σ hσ Fr hFr g hζ D) {t : ModGL Tag.E6 Ω}
-    (htθ : t ∈ TwistedDiag.thetaTorus Ω (2 ^ n))
-    (htQ : g * t * g⁻¹ ∈ TwistedDiag.Cgrp K σ.toRingHom Ω) :
-    t ∈ coTorus Ω (2 ^ n + 1) := by
-  by_contra hnot
-  refine langTorus_not_le_cgrp hn hK σ hσ Fr hFr h3 hL hζ hζo hD ?_
-  have hle : TwistedDiag.thetaTorus Ω (2 ^ n) ≤
-      (TwistedDiag.Cgrp K σ.toRingHom Ω).comap (MulAut.conj g).toMonoidHom := by
-    refine le_trans (thetaTorus_le_sup_of_not_mem (2 ^ n) htθ hnot) (sup_le ?_ ?_)
-    · refine (Subgroup.closure_le _).2 ?_
-      rintro y ⟨i, s, hs, rfl⟩
-      show (MulAut.conj g) (torusElt Tag.E6 Ω i s) ∈ TwistedDiag.Cgrp K σ.toRingHom Ω
-      rw [MulAut.conj_apply]
-      exact torusElt_mem_Cgrp hn hK σ hσ Fr hFr h3 hL hζ hD i s hs
-    · rw [Subgroup.zpowers_le, Subgroup.mem_comap]
-      simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using htQ
-  intro x hx
-  have hx' := hle hx
-  rw [Subgroup.mem_comap] at hx'
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hx'
-
-private lemma map_conj_coTorus_le_iSup
-    {n : ℕ} {Ω : Type} [Field Ω] {R : Type} [Group R]
-    (g : ModGL Tag.E6 Ω) (Ψ : R →* ModGL Tag.E6 Ω)
-    (d : Fin Tag.E6.rank → rootsOfUnity (2 ^ n + 1) Ω →* R)
-    (hΨd : ∀ (j : Fin Tag.E6.rank) (s : rootsOfUnity (2 ^ n + 1) Ω),
-      Ψ (d j s) = g * torusElt Tag.E6 Ω j (s : Ωˣ) * g⁻¹) :
-    (coTorus Ω (2 ^ n + 1)).map (MulAut.conj g).toMonoidHom ≤
-      (⨆ j, (d j).range).map Ψ := by
-  dsimp only [coTorus]
-  rw [MonoidHom.map_closure]
-  refine (Subgroup.closure_le _).2 ?_
-  rintro x ⟨y, ⟨i, s, hs, rfl⟩, rfl⟩
-  refine Subgroup.mem_map.mpr ⟨d i ⟨s, hs⟩, Subgroup.mem_iSup_of_mem i ⟨⟨s, hs⟩, rfl⟩, ?_⟩
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  exact hΨd i ⟨s, hs⟩
-
 theorem tFrame_cartanGen_bc
     {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) {Ω : Type} [Field Ω] [Algebra K Ω]

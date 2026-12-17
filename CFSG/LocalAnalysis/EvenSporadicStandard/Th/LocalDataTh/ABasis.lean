@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.Ladder
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,8 +69,8 @@ theorem aGen_mul_self (i : Fin 4) : aGen i * aGen i = 1 := by
 
 theorem pow_val_add_J (i : Fin 4) (a b : ZMod 2) :
     aGen i ^ (a + b).val = aGen i ^ a.val * aGen i ^ b.val := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases a with rfl | rfl <;>
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · simp
   · simp
   · simp
@@ -105,7 +106,7 @@ theorem cA_single (j : Fin 4) : cA (Pi.single j 1) = aGen j := by
   fin_cases j <;> simp [cA, CFSG.Certificates.ExtraspecialNF.val_one_two]
 
 theorem nf_zero_pow (v : Vec) (a : ZMod 2) : nf 0 v ^ a.val = nf 0 (a • v) := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · simp [nf_zero_zero]
   · simp [CFSG.Certificates.ExtraspecialNF.val_one_two]
 
@@ -134,7 +135,7 @@ theorem eq_zero_of_cA_eq_one {e : Vec4} (h : cA e = 1) : e = 0 := by
     have hc : cA e = aGen 0 ^ (e 0).val := by
       simp [cA, e1, e2, e3]
     rw [hc] at h
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (e 0) with h0 | h0
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (e 0) with h0 | h0
     · exact h0
     · exfalso
       rw [h0, CFSG.Certificates.ExtraspecialNF.val_one_two, pow_one] at h
@@ -186,7 +187,7 @@ theorem map_cA (φ : J → J) (hmul : ∀ a ∈ A, ∀ b ∈ A, φ (a * b) = φ 
   have h1 : φ 1 = 1 := by simpa using hmul 1 A.one_mem 1 A.one_mem
   have hpow : ∀ (i : Fin 4) (a : ZMod 2), φ (aGen i ^ a.val) = φ (aGen i) ^ a.val := by
     intro i a
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases a with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · simp [h1]
     · simp [CFSG.Certificates.ExtraspecialNF.val_one_two]
   have hA : ∀ (i : Fin 4) (a : ZMod 2), aGen i ^ a.val ∈ A := fun i a => A.pow_mem (aGen_mem i) _
@@ -196,7 +197,7 @@ theorem map_cA (φ : J → J) (hmul : ∀ a ∈ A, ∀ b ∈ A, φ (a * b) = φ 
     hmul _ (hA 0 (e 0)) _ (hA 1 (e 1)), hpow, hpow, hpow, hpow]
 
 theorem cA_smul (a : ZMod 2) (w : Vec4) : cA (a • w) = cA w ^ a.val := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · simp [cA_zero]
   · simp [CFSG.Certificates.ExtraspecialNF.val_one_two]
 

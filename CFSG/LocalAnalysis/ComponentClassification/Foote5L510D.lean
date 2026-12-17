@@ -7,7 +7,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldAut
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L59
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public noncomputable section
 
@@ -77,7 +81,7 @@ theorem exists_field_centralizer_R
       ∀ q ∈ E ⊓ Q, e' * q = q * e' := by
   classical
   have hEN : E ≤ normalizer (L : Set G) := hES.trans h.S_le
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hEsq ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => four_comm hEsq ha hb
   set Eb := actImage L ε E with hEb
   have hEC : E ⊓ coreActionKernel L = E ⊓ Q := by
     rw [← h.inf_coreActionKernel, ← inf_assoc, inf_of_le_left hES]

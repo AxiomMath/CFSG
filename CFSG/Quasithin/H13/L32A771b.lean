@@ -32,7 +32,7 @@ theorem sign_phi_of_mem_sup {H : Subgroup G} {φ : ↥H →* Equiv.Perm (Fin 5)}
   have e : x = ⟨k, hkH⟩ * ⟨q, hqH⟩ := Subtype.ext (by simp [hkq])
   have hq1 : φ ⟨q, hqH⟩ = 1 := by
     rw [← MonoidHom.mem_ker, hk]
-    exact mem_pCoreOf_iff'.mp hqQ
+    exact Stroth.mem_pCoreOf_iff_mem_pCore.mp hqQ
   rw [e, map_mul, hq1, mul_one]
   exact sign_phi_kz hkK
 
@@ -67,17 +67,17 @@ theorem commutator_le_fsuU_of (h : Hyp147 G T L V) (h63 : Thm14_7_63)
   have hHC : hz T V ≤
       Subgroup.normalizer (Subgroup.centralizer (fsuU T V : Set G) : Set G) := by
     intro k hk
-    rw [← conjSub_eq_self_iff, ← conjSub_centralizer, conjSub_eq_self_iff.mpr (hHU hk)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, ← conjSub_centralizer, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHU hk)]
   have hHX : hz T V ≤ Subgroup.normalizer (X : Set G) := by
     intro k hk
-    rw [← conjSub_eq_self_iff, hX, conjSub_inf, conjSub_eq_self_iff.mpr (hQHn hk),
-      conjSub_eq_self_iff.mpr (hHC hk)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hX, conjSub_inf, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hQHn hk),
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHC hk)]
   have hXH : X ≤ hz T V := inf_le_left.trans (pCoreOf_le 2 _)
   have hXU : X ≤ Subgroup.normalizer (fsuU T V : Set G) := hXH.trans hHU
   have hXUα : X ≤ Subgroup.normalizer (Uα : Set G) := by
     intro c hc
     have hcV : c ∈ Subgroup.centralizer (V : Set G) :=
-      Subgroup.centralizer_le (fun v hv => v_le_fsuU hv) (Subgroup.mem_inf.mp hc).2
+      Subgroup.centralizer_le (fun v hv => L1447.V_le_U hv) (Subgroup.mem_inf.mp hc).2
     rw [hUα, conjSub_normalizer, mem_conjSub]
     apply hHU
     rw [Subgroup.mem_centralizer_iff]
@@ -106,7 +106,7 @@ theorem commutator_le_fsuU_of (h : Hyp147 G T L V) (h63 : Thm14_7_63)
       exact ⟨h4, h1⟩
     · rintro ⟨h4, h1⟩
       exact ⟨⟨⟨h1, hUQ h4⟩, Subgroup.mem_centralizer_iff.mpr fun u hu =>
-        F7.isElemAbelian_comm hUe hu h4⟩, h4⟩
+        StandardType.a8nr_comm_of_mem hUe hu h4⟩, h4⟩
   have hcardUα : Nat.card ↥Uα = Nat.card ↥(fsuU T V) := by
     rw [hUα, conjSub]
     exact Subgroup.card_map_of_injective (MulAut.conj l₀).injective
@@ -115,7 +115,7 @@ theorem commutator_le_fsuU_of (h : Hyp147 G T L V) (h63 : Thm14_7_63)
     rw [(relIndex_sup_u0 h hMod h63 hF).2, inf_eq_left.mpr sup_u0_le_fsuU, ← hcap] at h1
     exact h1
   have hUαQ : Nat.card ↥Uα = 2 * Nat.card ↥(Uα ⊓ pCoreOf 2 (hz T V)) := by
-    have h1 := L32NSet14.card_sup_mul_card_inf (hUαH.trans hQHn)
+    have h1 := TJ1.card_sup_mul_card_inf (hUαH.trans hQHn)
     have h3 := Subgroup.relIndex_mul_card (pCoreOf 2 (hz T V)) (Uα ⊔ pCoreOf 2 (hz T V))
     rw [inf_eq_left.mpr le_sup_right, h2] at h3
     rw [← h3] at h1
@@ -148,7 +148,7 @@ theorem commutator_le_fsuU_of (h : Hyp147 G T L V) (h63 : Thm14_7_63)
     relIndex_fixMod_le_two hXU (hA2 t htUα) hD2
   obtain ⟨φ, hs, hk⟩ := exists_phi h h63
   have hφ1 : ∀ x : ↥(hz T V), φ x = 1 ↔ (x : G) ∈ pCoreOf 2 (hz T V) := fun x => by
-    rw [← MonoidHom.mem_ker, hk, ← mem_pCoreOf_iff']
+    rw [← MonoidHom.mem_ker, hk, ← Stroth.mem_pCoreOf_iff_mem_pCore]
   have ht2 : t * t = 1 := by
     have h1 := F7.isElemAbelian_pow_eq_one hUe (mem_conjSub.mp htUα)
     rw [pow_two] at h1
@@ -198,8 +198,8 @@ theorem commutator_le_fsuU_of (h : Hyp147 G T L V) (h63 : Thm14_7_63)
     rw [e, map_one]
   have hF2' : (fixMod t' X (fsuU T V)).relIndex X ≤ 2 := by
     rw [ht', fixMod_conj (hHX hkH) (hHU hkH)]
-    have e := F9.relIndex_conjSub (k : G) (fixMod t X (fsuU T V)) X
-    rw [conjSub_eq_self_iff.mpr (hHX hkH)] at e
+    have e := F6.GoldAmLab6.relIndex_conjSub_eq (k : G) (fixMod t X (fsuU T V)) X
+    rw [ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHX hkH)] at e
     rw [e]
     exact hF2
   have hle : fixMod t X (fsuU T V) ⊓ fixMod t' X (fsuU T V) ≤ fixMod y X (fsuU T V) :=

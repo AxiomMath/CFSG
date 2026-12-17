@@ -16,31 +16,11 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup LieOrderBridge lieOrd
 
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
-open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr' fixSubgroup_one_eq_top)
+open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr')
 
 
 @[expose] def u9FamTwF4Eight : TauCeti.CFSGIndex → Prop :=
   onLie fun | .reeF4 1 => True | _ => False
-
-theorem u9_not_three_dvd_suzuki (m : ℕ) : ¬ 3 ∣ orderSuzuki (2 ^ (2 * m + 1)) := by
-  have hq : 2 ^ (2 * m + 1) % 3 = 2 := by
-    induction m with
-    | zero => norm_num
-    | succ k ih =>
-      have : 2 ^ (2 * (k + 1) + 1) = 4 * 2 ^ (2 * k + 1) := by ring
-      omega
-  generalize 2 ^ (2 * m + 1) = q at hq ⊢
-  unfold orderSuzuki
-  intro h
-  have h3 : Nat.Prime 3 := Nat.prime_three
-  rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-    · have := Nat.Prime.dvd_of_dvd_pow h3 h
-      omega
-    · have h1 : q ^ 2 % 3 = 1 := by
-        rw [Nat.pow_mod, hq]
-      omega
-  · omega
 
 theorem u9_not_two_pow_nine_dvd_ree (m : ℕ) : ¬ 2 ^ 9 ∣ orderRee (3 ^ (2 * m + 1)) := by
   have hq : 3 ^ (2 * m + 1) % 16 = 3 ∨ 3 ^ (2 * m + 1) % 16 = 11 := by
@@ -154,7 +134,7 @@ theorem i141U9Fam_small (hF4 : I141U9Fam u9FamTwF4Eight) : I141U9Fam u9FamSmall 
     rw [hord] at hdvd0
     cases d with
     | suzuki m =>
-      exact (u9_not_three_dvd_suzuki m ((show 3 ∣ 5515776 by norm_num).trans hdvd0)).elim
+      exact (GLTheoremB.MovingAround.Claims1110m.not_three_dvd_orderSuzuki_d4cls m ((show 3 ∣ 5515776 by norm_num).trans hdvd0)).elim
     | reeG2 m =>
       exact (u9_not_two_pow_nine_dvd_ree m ((show 2 ^ 9 ∣ 5515776 by norm_num).trans hdvd0)).elim
     | tits => exact (u9_not_dvd_tits hdvd0).elim
@@ -165,9 +145,9 @@ theorem i141U9Fam_small (hF4 : I141U9Fam u9FamTwF4Eight) : I141U9Fam u9FamSmall 
         · exfalso
           have := hs
           have hI : GLAPComponent 3 (⊤ : Subgroup (PSimple 3 K)) (chevTransfer 3 K J) := by
-            rw [hα1, fixSubgroup_one_eq_top] at hJ'
+            rw [hα1, kdc_fixSubgroup_one] at hJ'
             exact hJ'
-          obtain ⟨eT⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna hI
+          obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hI
           have hcard : Nat.card (PSimple 3 K) = 5515776 := by
             rw [← Nat.card_congr eT.toEquiv]
             exact CatSingle.card_isU3eight lieOrderBridge_holds hU'

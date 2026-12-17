@@ -65,7 +65,7 @@ theorem s16h_e3_l3_bb2bababba_mbarGT
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) ≤ 2) :
     MBarGT D.M ⊥ V 2 := by
   have hpow : ∀ w : Vtil ⊥ V h.hyp151.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
+    s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
   refine s16h_e3_mbar_of_rank D h.hyp16.hyp125 (n := 2) ?_ ⟨t, ht, ht2, ht1⟩
   intro τ hτ hτ2 hτ1
   have hrk := s16h_e3_l3_bb2bababba_involution_rank D S h hs2 ht ht2 ht1 htr hW hcomp hthin

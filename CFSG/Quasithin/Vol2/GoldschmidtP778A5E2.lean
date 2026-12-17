@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NParamLiftS5
 public import CFSG.Quasithin.Background.E1TwoAbs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,18 +33,11 @@ noncomputable def altPreEquiv (hf : Function.Injective f)
   (Subgroup.equivMapOfInjective (altPre f) f hf).trans
     (MulEquiv.subgroupCongr (map_altPre f hA5))
 
-theorem nonabelian_alt : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by
-  have h : ∃ a b : Perm (Fin 5), Perm.sign a = 1 ∧ Perm.sign b = 1 ∧ a * b ≠ b * a :=
-    ⟨swap 0 1 * swap 1 2, swap 0 1 * swap 1 3, by decide, by decide, by decide⟩
-  obtain ⟨a, b, ha, hb, hab⟩ := h
-  exact ⟨⟨a, Perm.mem_alternatingGroup.mpr ha⟩, ⟨b, Perm.mem_alternatingGroup.mpr hb⟩,
-    fun h => hab (congrArg Subtype.val h)⟩
-
 theorem isQuasisimple_altPre (hf : Function.Injective f)
     (hA5 : alternatingGroup (Fin 5) ≤ f.range) : CFSG.IsQuasisimple ↥(altPre f) := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (altPreEquiv f hf hA5).symm
-    (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup nonabelian_alt).1
+    (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian).1
 
 theorem isComponent_altPre (hf : Function.Injective f)
     (hA5 : alternatingGroup (Fin 5) ≤ f.range) : CFSG.IsComponent (altPre f) :=
@@ -116,38 +111,6 @@ theorem twoResidual_top_eq_perfectCore [Finite P] (hf : Function.Injective f)
   refine twoResidual_le_of_isTwoQuotient le_top ?_ fun y _ => ⟨1, hL (sq_mem_altPre f y)⟩
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mp (perfectCore_normal ⊤)
 
-theorem le_normalizer_commutator (L B : Subgroup P) :
-    L ≤ Subgroup.normalizer ((⁅L, B⁆ : Subgroup P) : Set P) := by
-  have key : ∀ l0 ∈ L, ∀ c ∈ ⁅L, B⁆, l0 * c * l0⁻¹ ∈ ⁅L, B⁆ := by
-    intro l0 hl0 c hc
-    rw [Subgroup.commutator_def] at hc
-    induction hc using Subgroup.closure_induction with
-    | mem g hg =>
-      obtain ⟨l, hl, b, hb, rfl⟩ := hg
-      have e : l0 * ⁅l, b⁆ * l0⁻¹ = ⁅l0 * l, b⁆ * ⁅l0, b⁆⁻¹ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (L.mul_mem hl0 hl) hb)
-        (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hl0 hb))
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have e : l0 * (x * y) * l0⁻¹ = (l0 * x * l0⁻¹) * (l0 * y * l0⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have e : l0 * x⁻¹ * l0⁻¹ = (l0 * x * l0⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ hx
-  intro l0 hl0
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key l0 hl0 x hx
-  · intro hx
-    have := key l0⁻¹ (L.inv_mem hl0) _ hx
-    simpa [mul_assoc] using this
-
 theorem commutator_altPre_eq (hf : Function.Injective f)
     (hA5 : alternatingGroup (Fin 5) ≤ f.range) {B : Subgroup P} (hB : B ≠ ⊥) :
     ⁅altPre f, B⁆ = altPre f := by
@@ -155,7 +118,7 @@ theorem commutator_altPre_eq (hf : Function.Injective f)
   have hsimple : IsSimpleGroup ↥(altPre f) := (altPreEquiv f hf hA5).isSimpleGroup
   have hCL : ⁅altPre f, B⁆ ≤ altPre f := Subgroup.commutator_le_left _ _
   have hn : (⁅altPre f, B⁆.subgroupOf (altPre f)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hCL).mpr (le_normalizer_commutator _ _)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hCL).mpr (Subgroup.normalizer_commutator_ge_left _ _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅altPre f, B⁆.subgroupOf (altPre f)) with h | h
   · exfalso
     obtain ⟨b, hb1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hB
@@ -207,11 +170,11 @@ theorem eTwo_of_embedding [Finite P] (hf : Function.Injective f)
     refine ⟨1, ?_⟩
     show _ ∈ (CFSG.layer (P ⧸ CFSG.solvableRadical P)).comap
       (QuotientGroup.mk' (CFSG.solvableRadical P))
-    rw [Subgroup.mem_comap, ← layer_map_mulEquiv e, layer_eq_altPre f hf hA5]
+    rw [Subgroup.mem_comap, ← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, layer_eq_altPre f hf hA5]
     exact ⟨x ^ 2 ^ 1, by simpa using sq_mem_altPre f x, rfl⟩
   · refine ⟨(altPre f).map e.toMonoidHom,
       ((CFSG.LocalCores.component_isomorphism e).1 _).1 (isComponent_altPre f hf hA5), ?_, ?_⟩
-    · rw [← layer_map_mulEquiv e, layer_eq_altPre f hf hA5]
+    · rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, layer_eq_altPre f hf hA5]
       apply le_antisymm
       · refine le_iSup₂_of_le 1 (Subgroup.one_mem _) ?_
         intro x hx

@@ -61,7 +61,7 @@ theorem ggChevStMarking_of_compFieldDataQ
     refine largeEvenRawDatum_mono (fun R' _ I' F' he => ?_) hhas
     obtain ⟨e⟩ := he
     exact ⟨(θ0.symm.trans e).symm.isSimpleGroup,
-      nonabelian_of_mulEquiv (θ0.symm.trans e) hna0, e, h1, h2, h3⟩
+      exists_noncomm_of_mulEquiv' (θ0.symm.trans e) hna0, e, h1, h2, h3⟩
   ·
     obtain ⟨hcomm, lab, hlab, hraw⟩ := largeEvenMarking_markedModel hm
     obtain ⟨R, _, I, F, hs, hna, hθ⟩ := largeEvenRawDatum_exists hraw

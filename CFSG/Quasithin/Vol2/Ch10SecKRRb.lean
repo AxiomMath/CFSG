@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRRa
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_two_le_pRank_psl3_two {S : Type} [Group S] [Finite S] {f : ℕ} (
   obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' f
   · have h3 : 3 ∣ Nat.card Kˣ := by
       rw [hKu]
-      have := two_pow_even_mod k
+      have := two_pow_two_mul_mod_three k
       rw [← hk] at this
       have : 0 < 2 ^ f := by positivity
       omega
@@ -32,7 +34,7 @@ theorem exists_two_le_pRank_psl3_two {S : Type} [Group S] [Finite S] {f : ℕ} (
   · have h8 : 8 ≤ 2 ^ f := by
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hmod : 2 ^ f % 3 = 2 := by rw [hk]; exact two_pow_odd_mod k
+    have hmod : 2 ^ f % 3 = 2 := by rw [hk]; exact two_pow_odd_mod_three k
     have hodd : (2 ^ f - 1) % 2 = 1 := by
       have : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
       omega
@@ -68,7 +70,7 @@ theorem two_le_pRank_sl3_torus {K : Type} [Field K] [Finite K] {r : ℕ} (hr : r
   have hent {d d' : Fin 3 → Kˣ} (h : torusDiag d = torusDiag d') (i : Fin 3) : d i = d' i :=
     congrFun (torusDiag_injective h) i
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  refine two_le_pRank_of_gens (x := x) (y := y) ?_ ?_ ?_ ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := x) (y := y) ?_ ?_ ?_ ?_ ?_
   · apply Subtype.ext
     rw [SubgroupClass.coe_pow, hpow, ← hζ, pow_orderOf_eq_one, torusVec_one, map_one]
     rfl

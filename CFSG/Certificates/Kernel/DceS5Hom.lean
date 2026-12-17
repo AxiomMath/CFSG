@@ -24,7 +24,7 @@ theorem relOK_spec {RR : ℕ → ℕ} {r : ℕ} (h : relOK RR LT TL VL NL r = tr
   refine ⟨fun i hi => Nat.blt_eq.mp ((allL_iff (fun i => Nat.blt (byte (Nat.shiftRight (RR r) 12) i) NL)
     _).1 h1 i hi), fun hN => ?_⟩
   rcases orL_iff.1 h2 with h3 | h3
-  · rw [notL_eq] at h3
+  · rw [CFSG.Certificates.DS5.notL_iff] at h3
     have : Nat.rec (motive := fun _ => Bool) true (fun i ih => andB ih (isN TL VL NL
         (byte (Nat.shiftRight (RR r) 12) i))) (bits (RR r) 2 10) = true :=
       (allL_iff (fun i => isN TL VL NL (byte (Nat.shiftRight (RR r) 12) i)) _).2 hN
@@ -131,28 +131,10 @@ theorem usqOK_spec {RR : ℕ → ℕ} {NR USQ W Wi h : ℕ} (hu : usqOK RR LT LI
   exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, e3, Nat.eq_of_beq_eq_true e4,
     Nat.eq_of_beq_eq_true e5, e6⟩
 
-theorem TT_eq {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) = T + 256 * T := by
-  have := lor_mul T T 1 (by simpa using hT)
-  simpa using this
-
 theorem TT_lt {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) < 256 ^ 2 := by
   rw [TT_eq hT]
   norm_num
   omega
-
-theorem wv_TT (f : ℕ → G) {T : ℕ} (hT : T < 256) : wv f (Nat.lor T (Nat.shiftLeft T 8)) 2 = f T * f T := by
-  have e := TT_eq hT
-  have b0 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 0 = T := by
-    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
-    simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hT]
-  have b1 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 1 = T := by
-    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
-    rw [pow_one, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hT, Nat.zero_add,
-      Nat.mod_eq_of_lt hT]
-  unfold wv
-  rw [show List.range 2 = [0, 1] from rfl]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rw [b0, b1]
 
 section Usq
 

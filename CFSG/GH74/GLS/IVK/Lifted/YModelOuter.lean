@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.YConf
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,7 +67,7 @@ theorem model_outer [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat
   set X : Subgroup Gs := E₁ ⊔ zpowers w with hX
   set Z₀ : Subgroup ↥X := (zpowers z).subgroupOf X with hZ₀
   have hE₁X : E₁ ≤ X := le_sup_left
-  have hwX : w ∈ X := mem_sup_right (mem_zpowers w)
+  have hwX : w ∈ X := Subgroup.mem_sup_right (mem_zpowers w)
   have hzE : zpowers z ≤ E₁ := zpowers_le.2 hz₁
   have hXN : X ≤ normalizer (E₁ : Set Gs) := sup_le le_normalizer (zpowers_le.2 hwN)
   let Φ : ↥X →* MulAut ↥E₁ := (normAct E₁).comp (Subgroup.inclusion hXN)
@@ -73,7 +76,7 @@ theorem model_outer [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat
   have hwx : (TwoThin.conjAut hwN : MulAut ↥E₁) = Φ ⟨w, hwX⟩ := rfl
   have hXcases : ∀ x : ↥X, (∃ a : ↥E₁, (x : Gs) = a) ∨ ∃ a : ↥E₁, (x : Gs) = a * w := by
     intro x
-    rcases mem_sup_zpowers_cases hww (fun n hn => (Subgroup.mem_normalizer_iff.1 hwN n).1 hn) x.2 with
+    rcases gens_mem_sup hww (fun n hn => (Subgroup.mem_normalizer_iff.1 hwN n).1 hn) x.2 with
       h | ⟨n, hn, hx⟩
     · exact Or.inl ⟨⟨x, h⟩, rfl⟩
     · exact Or.inr ⟨⟨n, hn⟩, hx⟩
@@ -101,7 +104,7 @@ theorem model_outer [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat
     have h2 : (MulAut.conj : ↥E₁ →* MulAut ↥E₁).ker = center ↥E₁ := by
       ext y
       rw [MonoidHom.mem_ker]
-      exact ⟨mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
+      exact ⟨ii4_mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
     rw [h2, hcard_center] at h1
     exact h1
   have hker_Z : Z₀ ≤ Φ.ker := by
@@ -267,7 +270,7 @@ theorem model_outer [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat
   have hPmapNorm : ∀ a ∈ Pmap, α * a * α⁻¹ ∈ Pmap := by
     rintro _ ⟨p, hp, rfl⟩
     refine ⟨α p, hP p hp, ?_⟩
-    exact (mulAut_conj_conj α p).symm
+    exact (mul_conj_mul_inv α p).symm
   have hT2 : IsPGroup 2 ↥(Pmap ⊔ zpowers α) :=
     isPGroup_sup_zpowers_of_involution (P.isPGroup.map _) hα2 hPmapNorm
   have hTR : Pmap ⊔ zpowers α ≤ Φ.range :=
@@ -279,7 +282,7 @@ theorem model_outer [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat
     exact (Subgroup.subgroupOfEquivOfLe hM.1).symm.trans
       ((MulEquiv.subgroupCongr (M.coe_toSylow hM).symm).trans d)
   exact sl_dihedral_field hodd h3 e Mm hM.2.1 P (le_sup_left.trans hTM) hdihM α
-    (hTM (mem_sup_right (mem_zpowers α)))
+    (hTM (Subgroup.mem_sup_right (mem_zpowers α)))
 
 end Main
 

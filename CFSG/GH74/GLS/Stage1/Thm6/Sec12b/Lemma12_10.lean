@@ -1,6 +1,14 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_10b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,13 +26,6 @@ theorem EV_eq_T (h : HBase G x S T P Q Rd F) (h127 : After127 G x z S T P Q Rd F
   have hT8 : Nat.card ↥T = 8 := (congrArg (fun K : Subgroup G => Nat.card ↥K) hTZ).trans h8
   exact Subgroup.eq_of_le_of_card_ge (E_le_T h hVP) (by rw [hT8, card_E h hVP hV])
 
-omit [Finite G] in
-theorem conj_mem_iff_of_mem {t : G} (ht : t ∈ T) : ∀ s : G, s ∈ T ↔ t * s * t⁻¹ ∈ T := by
-  intro s
-  refine ⟨fun hs => T.mul_mem (T.mul_mem ht hs) (T.inv_mem ht), fun hs => ?_⟩
-  have := T.mul_mem (T.mul_mem (T.inv_mem ht) hs) ht
-  simpa [mul_assoc] using this
-
 theorem a_normalizes_EV (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
     (h127 : After127 G x z S T P Q Rd F) (hU : HU S T U) (h129 : 2 < T.relIndex S)
     (hE8 : IP_E8_two T) (hexp : IP_cent_P_exp T P Q) {a : G} (haS : a ∈ S) (haT : a ∉ T)
@@ -34,7 +35,7 @@ theorem a_normalizes_EV (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
   · have hxU := x_not_mem_U h hU h129
     have hzU := z_mem_U h hz h127 h4 hexp hU haS haT haTn
     refine normalizes_EV h hE8 hU hxU hVP hV haTn ?_
-    apply mem_normalizer_of_forward
+    apply mem_normalizer_of_forall
     intro e he
     have hle : U ⊔ Subgroup.zpowers x ≤ Hconj a (U ⊔ Subgroup.zpowers x) := by
       refine sup_le (fun u hu => mem_Hconj.2 (Subgroup.mem_sup_left (hU.normal.2 a haS u hu)))
@@ -59,7 +60,7 @@ theorem EV_normal (h : HBase G x S T P Q Rd F) (h127 : After127 G x z S T P Q Rd
       normalIn_sup_zpowers h.x_mem_T h.x_central hU.le_T
         (fun t ht u hu => hU.normal.2 t (h.T_le_S ht) u hu)
     have htU : t ∈ Subgroup.normalizer ((U ⊔ Subgroup.zpowers x : Subgroup G) : Set G) :=
-      mem_normalizer_of_forward (fun e he => hEUnorm.2 t ht e he)
+      mem_normalizer_of_forall (fun e he => hEUnorm.2 t ht e he)
     exact (Subgroup.mem_normalizer_iff.1
       (normalizes_EV h hE8 hU hxU hVP hV (conj_mem_iff_of_mem ht) htU) e).1 he
   · rw [EV_eq_T h h127 h8 hVP hV] at he ⊢
@@ -74,8 +75,8 @@ theorem V_normal (h : HBase G x S T P Q Rd F) {V : Subgroup G}
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right
       (show Commute a x from (h.x_central a (h.P_le_T (hVP ha))).symm) k).eq
-  obtain ⟨u, hu, b, hb, he⟩ := mem_sup_of_commute hc h1
-  rcases zpowers_sq_cases h.x_sq hb with rfl | rfl
+  obtain ⟨u, hu, b, hb, he⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc h1
+  rcases mem_zpowers_involution h.x_sq hb with rfl | rfl
   · rw [he]; simpa using hu
   · exfalso
     apply h.x_not_mem_P
@@ -146,8 +147,8 @@ theorem sup_zpowers_cases {V : Subgroup G} {x : G} (hx2 : x * x = 1)
     (hxV : ∀ w ∈ V, x * w = w * x) {e : G} (he : e ∈ V ⊔ Subgroup.zpowers x) :
     e ∈ V ∨ ∃ w ∈ V, e = x * w := by
   have hc : ∀ u ∈ V, ∀ v ∈ Subgroup.zpowers x, u * v = v * u := comm_zpowers hxV
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_commute hc he
-  rcases zpowers_sq_cases hx2 hv with rfl | rfl
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc he
+  rcases mem_zpowers_involution hx2 hv with rfl | rfl
   · left; simpa using hu
   · right; exact ⟨u, hu, (hxV u hu).symm⟩
 
@@ -160,14 +161,14 @@ theorem f_x_comm (h : HBase G x S T P Q Rd F) (hf3 : IP_f3 x P) {V : Subgroup G}
   have hxV : ∀ w ∈ V, x * w = w * x := fun w hw => h.x_central w (h.P_le_T (hVP hw))
   have hfx' : f * x * f⁻¹ = x := by rw [hfx]; group
   have hfN : f ∈ Subgroup.normalizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_forward
+    apply mem_normalizer_of_forall
     intro e he
     have hle : V ⊔ Subgroup.zpowers x ≤ Hconj f (V ⊔ Subgroup.zpowers x) :=
       sup_le (fun w hw => mem_Hconj.2 (Subgroup.mem_sup_left (hfV w hw)))
         ((Subgroup.zpowers_le).2 (mem_Hconj.2 (by
           rw [hfx']; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x))))
     exact mem_Hconj.1 (hle he)
-  have hfNV : f ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_forward hfV
+  have hfNV : f ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_forall hfV
   refine ⟨f, hf3', Subgroup.mem_centralizer_singleton_iff.2 hfx, hfN, ?_⟩
   obtain ⟨w0, hw0, hw0f⟩ := hfn
   have hw01 : w0 ≠ 1 := by

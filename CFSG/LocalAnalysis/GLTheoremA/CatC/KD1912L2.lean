@@ -15,6 +15,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theor
 public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,7 +117,7 @@ private theorem isCyclic_centralizer_psl2_of_odd_card_order_three
   classical
   let : Fintype F := Fintype.ofFinite F
   have hF2 : ringChar F ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   have h5 : 5 ≤ Nat.card F := by
     obtain ⟨k, hk⟩ := hodd
     omega
@@ -192,34 +194,6 @@ private theorem isCyclic_centralizer_psl2_order_three
   · exact isCyclic_centralizer_psl2_of_even_card_order_three heven h4 hx
   · exact isCyclic_centralizer_psl2_of_odd_card_order_three hodd h4 h3 hx
 
-private theorem pPrimeCore_three_psl2_of_card_two
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CFSG.pPrimeCore 3 (PSL2 K) = ⊥ := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  have hchar : ringChar K = 2 :=
-    FiniteField.even_card_iff_char_two.mpr (by rw [← Nat.card_eq_fintype_card, hK])
-  have hneg : (-1 : K) = 1 := neg_one_eq_one_iff.mpr hchar
-  have hcard6 : Nat.card (PSL2 K) = 6 := by
-    have h := CFSG.BenderSuzuki.External.huppert614_card_psl_mul_center (K := K)
-    rw [CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one hneg, hK] at h
-    simpa using h
-  rw [CFSG.pPrimeCore_eq_bot_iff]
-  intro N hN hcop
-  have hdvd : Nat.card N ∣ 6 := hcard6 ▸ Subgroup.card_subgroup_dvd_card N
-  have hnot3 : ¬ 3 ∣ Nat.card N :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hcop
-  have hNcard : Nat.card N = 1 ∨ Nat.card N = 2 := by
-    have hpos : 0 < Nat.card N := Nat.card_pos
-    have hle : Nat.card N ≤ 6 := Nat.le_of_dvd (by norm_num) hdvd
-    interval_cases Nat.card N <;> simp_all
-  rcases hNcard with h1 | h2
-  · exact Subgroup.card_eq_one.mp h1
-  · have hle : N ≤ Subgroup.center (PSL2 K) :=
-      CFSG.ABGLocalTools.le_center_of_normal_of_card_eq_two hN h2
-    rw [psl2_center_eq_bot K] at hle
-    exact le_bot_iff.mp hle
-
 private theorem pPrimeCore_three_l2opFix_of_outer_order_three
     {F : Type} [Field F] [Finite F] (h3 : ¬ 3 ∣ Nat.card F) (h4 : 4 ≤ Nat.card F)
     {x : MulAut (PSL2 F)} (hx3 : x ^ 3 = 1) (hout : ¬ IsInnerAut x) :
@@ -242,7 +216,7 @@ private theorem pPrimeCore_three_l2opFix_of_outer_order_three
         Nat.card (GH74.GLS.IVK.fixedField σ) = 3 := by omega
     rcases hq0 with h2 | h3q
     · have hcore : CFSG.pPrimeCore 3 (PSL2 (GH74.GLS.IVK.fixedField σ)) = ⊥ :=
-        pPrimeCore_three_psl2_of_card_two h2
+        RankThree.PartTwo.Sec14.Ronan148T.pPrimeCore_psl2_of_card_eq_two h2
       exact l2op_glapPrimeCore_eq_bot_of_mulEquiv e hcore
     · exfalso
       apply h3
@@ -286,7 +260,7 @@ theorem cyclicCoreFact_three_psl2 (F : Type) [Field F] [Finite F]
     · obtain ⟨s, rfl⟩ := hin
       have hs : orderOf s = 3 := by
         rw [← orderOf_injective (MulAut.conj : PSL2 F →* MulAut (PSL2 F))
-          (l2op_conj_injective hZ) s]
+          (conj_injective_of_center_bot hZ) s]
         exact hx
       have hcyc : IsCyclic (Subgroup.centralizer ({s} : Set (PSL2 F))) :=
         isCyclic_centralizer_psl2_order_three h4 h3 hs
@@ -307,7 +281,7 @@ theorem cyclicCoreFact_three_psl2 (F : Type) [Field F] [Finite F]
           (MulAut.conj : PSL2 F →* MulAut (PSL2 F))) :=
         ((Subgroup.centralizer ({s} : Set (PSL2 F))).equivMapOfInjective
           (MulAut.conj : PSL2 F →* MulAut (PSL2 F))
-          (l2op_conj_injective hZ)).isCyclic.mp hcyc
+          (conj_injective_of_center_bot hZ)).isCyclic.mp hcyc
       let : IsCyclic ((Subgroup.centralizer ({s} : Set (PSL2 F))).map
           (MulAut.conj : PSL2 F →* MulAut (PSL2 F))) := hcycMap
       exact Subgroup.isCyclic_of_le (CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreOf_le _)
@@ -317,7 +291,7 @@ theorem cyclicCoreFact_three_psl2 (F : Type) [Field F] [Finite F]
           Subgroup.centralizer ({x} : Set (MulAut (PSL2 F)))) = ⊥ := by
         rw [l2op_innerAut_inf_centralizer hZ x]
         exact l2op_glapPrimeCore_eq_bot_of_mulEquiv
-          ((l2opFix x).equivMapOfInjective _ (l2op_conj_injective hZ)).symm hcore
+          ((l2opFix x).equivMapOfInjective _ (conj_injective_of_center_bot hZ)).symm hcore
       rw [GLAPPrimeCoreOf, hH, Subgroup.map_bot]
       infer_instance
 

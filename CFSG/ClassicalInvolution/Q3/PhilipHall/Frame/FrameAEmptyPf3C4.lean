@@ -58,7 +58,7 @@ theorem z_mem_S : z ∈ (S : Subgroup G) := d.hRS d.z_mem_R
 theorem t_mem_S : t ∈ (S : Subgroup G) := d.hVS d.htV
 
 theorem t_ne_z : t ≠ z :=
-  aviol_ne_involution d.late_hΩ (CoreAssembly.mem_conjClass_self K) d.viol
+  AViol.ne_involution_gen d.late_hΩ (CoreAssembly.mem_conjClass_self K) d.viol
 
 theorem K_ne_K' : K ≠ K' := fun h => d.ne h.symm
 

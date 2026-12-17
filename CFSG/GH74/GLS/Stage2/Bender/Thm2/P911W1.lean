@@ -6,6 +6,10 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der615
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Comp
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,19 +22,6 @@ open scoped commutatorElement
 section W1
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ}
-
-private theorem mem_Op_of_centralizes (hC : Ctx9 G z k S M p) {x : G} (hxM : x ∈ M)
-    (hx : x ∈ centralizer ((Op p M : Subgroup G) : Set G)) : x ∈ Op p M := by
-  have hD : generalizedFitting ↥M = pCore p ↥M := (Fs_eq_Op_iff M p).mp hC.fstar
-  have hx' : (⟨x, hxM⟩ : ↥M) ∈ centralizer ((generalizedFitting ↥M : Subgroup ↥M) : Set ↥M) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [hD] at hy
-    have hmem : (y : G) ∈ Op p M := ⟨y, hy, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx _ hmem)
-  have h3 := CFSG.centralizer_generalizedFitting_le ↥M hx'
-  rw [hD] at h3
-  exact ⟨_, h3, rfl⟩
 
 omit [Finite G] in
 private theorem le_Cen_of_le_centralizer {J₁ X₂ : Subgroup G} (hzJ : z ∈ J₁)
@@ -46,8 +37,8 @@ private theorem mem_centralizer_of_le_centralizer {J₁ X₂ : Subgroup G} {c : 
 private theorem mem_normalizer_cap {X₂ : Subgroup G} {c : G} (hcM : c ∈ M)
     (hcX : c ∈ centralizer (X₂ : Set G)) :
     c ∈ normalizer ((Op p M ⊓ centralizer (X₂ : Set G) : Subgroup G) : Set G) :=
-  mem_normalizer_inf (le_normalizer_Op' p M hcM)
-    (mem_normalizer_centralizer (Subgroup.centralizer_le_normalizer _ hcX))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M hcM)
+    (mem_normalizer_centralizer_of (Subgroup.centralizer_le_normalizer _ hcX))
 
 private theorem comm_cap_ne_bot (hC : Ctx9 G z k S M p) {X₂ : Subgroup G} (hX₂p : IsPGroup p ↥X₂)
     (hX₂Cen : X₂ ≤ Cen z) :
@@ -74,7 +65,7 @@ private theorem comm_cap_ne_bot (hC : Ctx9 G z k S M p) {X₂ : Subgroup G} (hX�
     ig_11_7_thm G p hp (zpowers z) X₂ (Op p M) hC.P_pgroup hX₂p hcop
       (Subgroup.zpowers_le.mpr hzP) ((hX₂Cen.trans hC.cen_le).trans (le_normalizer_Op' p M)) hAB
       hfix
-  have hzO : z ∈ Op p M := mem_Op_of_centralizes hC hzM (hcenP (Subgroup.mem_zpowers z))
+  have hzO : z ∈ Op p M := Ctx9.mem_Op_of_cen hC hzM (hcenP (Subgroup.mem_zpowers z))
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨m, hm⟩ := IsPGroup.iff_orderOf.mp hC.P_pgroup ⟨z, hzO⟩
   rw [Subgroup.orderOf_mk, hC.orderOf_z] at hm
@@ -106,7 +97,7 @@ theorem exists_W₁ {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Su
   have hzC : z ∈ normalizer ((Op p M ⊓ centralizer (X₂ : Set G) : Subgroup G) : Set G) :=
     mem_normalizer_cap hC.z_mem hzX
   have hle : ⁅Op p M ⊓ centralizer (X₂ : Set G), zpowers z⁆ ≤ Op p M ⊓ centralizer (X₂ : Set G) :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzC)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzC)
   refine ⟨⁅Op p M ⊓ centralizer (X₂ : Set G), zpowers z⁆, comm_cap_ne_bot hC hX₂p hX₂Cen,
     hC.P_pgroup.to_le (hle.trans inf_le_left), ?_,
     commutator_zpowers_idem hC.orderOf_z hp hC.odd (hC.P_pgroup.to_le inf_le_left) hzC, ?_⟩

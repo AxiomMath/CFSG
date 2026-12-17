@@ -77,12 +77,12 @@ theorem mem_X₂sub_sup_Fsub_iff {x : SU52} :
     rw [h20] at k₄
     rw [← k₁] at e₁
     rw [← k₄] at e₄
-    have h₁ : g₁ ∈ Fsub := mem_sup_left (mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩))
+    have h₁ : g₁ ∈ Fsub := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩))
     have h₂ : g₂ ∈ X₂sub := mem_X₂sub.2 ⟨a₂, e₂⟩
-    have h₃ : g₃ ∈ Fsub := mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))
-    have h₄ : g₄ ∈ Fsub := mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, e₄⟩)
-    exact mul_mem (mul_mem (mul_mem (mem_sup_right h₁) (mem_sup_left h₂)) (mem_sup_right h₃))
-      (mem_sup_right h₄)
+    have h₃ : g₃ ∈ Fsub := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))
+    have h₄ : g₄ ∈ Fsub := Subgroup.mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, e₄⟩)
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_right h₁) (Subgroup.mem_sup_left h₂)) (Subgroup.mem_sup_right h₃))
+      (Subgroup.mem_sup_right h₄)
 
 theorem mat_conj_e₂ (x : SU52) (i j : Fin 5) :
     mat (e₂SU * x * e₂SU⁻¹) i j = (![F4.ω, F4.ω, bar F4.ω, F4.ω, F4.ω] : Fin 5 → F4) i *

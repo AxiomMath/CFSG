@@ -2,6 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem3_1
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -40,54 +44,11 @@ variable {G : Type*} [Group G]
 
 /-! ## Local copies of declarations that are private in the cached build -/
 
-/-- An element of the finite `p`-group `H` of order dividing 2 is trivial, for `p` odd.
-Verbatim local copy of the (private) `eq_one_of_mem_pGroup_sq_eq_one` of
-`FeitThompson/Gorenstein/Chapter8_2.lean`. -/
-public theorem eq_one_of_mem_pGroup_sq_eq_one
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
-    (H : Subgroup G) (hHp : IsPGroup p ↥H) {d : G} (hd : d ∈ H) (hdsq : d ^ 2 = 1) :
-    d = 1 := by
-  have hpow : orderOf (⟨d, hd⟩ : H) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by simpa using hdsq)
-  rcases (IsPGroup.iff_orderOf (p := p) (G := H)).1 hHp (⟨d, hd⟩ : H) with ⟨k, hk⟩
-  have hk_dvd : p ^ k ∣ 2 := by simpa [hk] using hpow
-  have hk_zero : k = 0 := by
-    cases k with
-    | zero =>
-        rfl
-    | succ k =>
-        exfalso
-        have hpdvd : p ∣ 2 := by
-          exact dvd_trans (dvd_pow_self p (Nat.succ_ne_zero _)) hk_dvd
-        have hp_eq_two : p = 2 := by
-          exact (Nat.prime_dvd_prime_iff_eq (Fact.out : Nat.Prime p) Nat.prime_two).mp hpdvd
-        exact hpodd hp_eq_two
-  have hord : orderOf (⟨d, hd⟩ : H) = 1 := by
-    simpa [hk_zero] using hk
-  have htriv : (⟨d, hd⟩ : H) = 1 := orderOf_eq_one_iff.mp hord
-  exact congrArg Subtype.val htriv
-
 /-- `x·⁅a,b⁆·x⁻¹ = ⁅x·a,b⁆·⁅b,x⁆`.  Local copy of the (private) `conj_commutator_left`
 of `FeitThompson/Commutator/Core.lean`. -/
 public lemma conj_commutator_left (x a b : G) :
     x * ⁅a, b⁆ * x⁻¹ = ⁅x * a, b⁆ * ⁅b, x⁆ := by
   simp [commutatorElement_def, mul_assoc]
-
-/-- Once conjugation on a generating set is controlled, it is controlled on the closure.
-Local copy of the (private) `conj_mem_closure` of `FeitThompson/Commutator/Core.lean`. -/
-public lemma conj_mem_closure {S : Set G} (x y : G) (hy : y ∈ Subgroup.closure S)
-    (hS : ∀ z, z ∈ S → x * z * x⁻¹ ∈ Subgroup.closure S) :
-    x * y * x⁻¹ ∈ Subgroup.closure S := by
-  refine
-    Subgroup.closure_induction (k := S)
-      (p := fun z _hz => x * z * x⁻¹ ∈ Subgroup.closure S)
-      (mem := fun z hz => hS z hz) (one := by simp)
-      (mul := ?_) (inv := ?_) hy
-  · intro a b _ha _hb ha hb
-    simpa [mul_assoc] using (Subgroup.closure S).mul_mem ha hb
-  · intro a _ha ha
-    simpa [mul_assoc] using (Subgroup.closure S).inv_mem ha
 
 /-- Conjugation by elements of the left subgroup preserves the commutator subgroup.
 Local copy of the (private) `conj_mem_commutator_of_mem_left` of
@@ -112,86 +73,8 @@ public lemma conj_mem_commutator_of_mem_left {H' K' : Subgroup G} {x y : G} (hx 
     have : ⁅x * a, b⁆ * ⁅b, x⁆ ∈ Subgroup.closure S := (Subgroup.closure S).mul_mem h₁ h₂
     rewrite [conj_commutator_left]
     exact this
-  have : x * y * x⁻¹ ∈ Subgroup.closure S := conj_mem_closure (S := S) x y hy' hS
+  have : x * y * x⁻¹ ∈ Subgroup.closure S := chapter2_claim15_conj_mem_closure (S := S) x y hy' hS
   simpa [Subgroup.commutator_def, S] using this
-
-/-- `⁅S_m, S_m⁆ ⊆ S_{m+m+1}` for the lower central series.  Verbatim local copy of the
-(private) `lowerCentralSeries_commutator_le` of `FeitThompson/Gorenstein/Chapter8_2.lean`
-(proved there from the Three Subgroups Lemma). -/
-public theorem lowerCentralSeries_commutator_le
-    (i j : ℕ) :
-    ⁅(⊤ : Subgroup G).lowerCentralSeries i, (⊤ : Subgroup G).lowerCentralSeries j⁆ ≤
-      (⊤ : Subgroup G).lowerCentralSeries (i + j + 1) := by
-  induction j generalizing i with
-  | zero =>
-      simp [Subgroup.lowerCentralSeries]
-  | succ j ih =>
-      let N : Subgroup G := (⊤ : Subgroup G).lowerCentralSeries (i + j + 2)
-      let q : G →* G ⧸ N := QuotientGroup.mk' N
-      have h1le :
-          ⁅⁅(⊤ : Subgroup G), (⊤ : Subgroup G).lowerCentralSeries i⁆,
-            (⊤ : Subgroup G).lowerCentralSeries j⁆ ≤ N := by
-        dsimp [N]
-        rw [Subgroup.commutator_comm (⊤ : Subgroup G)]
-        change
-          ⁅(⊤ : Subgroup G).lowerCentralSeries (i + 1),
-            (⊤ : Subgroup G).lowerCentralSeries j⁆ ≤
-              (⊤ : Subgroup G).lowerCentralSeries (i + j + 2)
-        simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using (ih (i + 1))
-      have h2le :
-          ⁅⁅(⊤ : Subgroup G).lowerCentralSeries i, (⊤ : Subgroup G).lowerCentralSeries j⁆,
-            (⊤ : Subgroup G)⁆ ≤ N := by
-        dsimp [N]
-        exact Subgroup.commutator_mono (ih i) le_rfl
-      have h1bot :
-          ⁅⁅(⊤ : Subgroup G).map q, ((⊤ : Subgroup G).lowerCentralSeries i).map q⁆,
-            ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆ = ⊥ := by
-        apply le_bot_iff.mp
-        calc
-          ⁅⁅(⊤ : Subgroup G).map q, ((⊤ : Subgroup G).lowerCentralSeries i).map q⁆,
-              ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆ =
-              (⁅⁅(⊤ : Subgroup G), (⊤ : Subgroup G).lowerCentralSeries i⁆,
-                (⊤ : Subgroup G).lowerCentralSeries j⁆).map q := by
-                rw [Subgroup.map_commutator, Subgroup.map_commutator]
-          _ ≤ N.map q := Subgroup.map_mono h1le
-          _ = ⊥ := QuotientGroup.map_mk'_self (N := N)
-      have h2bot :
-          ⁅⁅((⊤ : Subgroup G).lowerCentralSeries i).map q,
-            ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆,
-            (⊤ : Subgroup G).map q⁆ = ⊥ := by
-        apply le_bot_iff.mp
-        calc
-          ⁅⁅((⊤ : Subgroup G).lowerCentralSeries i).map q,
-              ((⊤ : Subgroup G).lowerCentralSeries j).map q⁆,
-              (⊤ : Subgroup G).map q⁆ =
-              (⁅⁅(⊤ : Subgroup G).lowerCentralSeries i,
-                (⊤ : Subgroup G).lowerCentralSeries j⁆, (⊤ : Subgroup G)⁆).map q := by
-                rw [Subgroup.map_commutator, Subgroup.map_commutator]
-          _ ≤ N.map q := Subgroup.map_mono h2le
-          _ = ⊥ := QuotientGroup.map_mk'_self (N := N)
-      have hbotq :
-          ⁅⁅((⊤ : Subgroup G).lowerCentralSeries j).map q, (⊤ : Subgroup G).map q⁆,
-            ((⊤ : Subgroup G).lowerCentralSeries i).map q⁆ = ⊥ := by
-        exact Subgroup.commutator_commutator_eq_bot_of_rotate h1bot h2bot
-      have hleq :
-          (⁅⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆,
-            (⊤ : Subgroup G).lowerCentralSeries i⁆).map q = ⊥ := by
-        simpa [Subgroup.map_commutator] using hbotq
-      have hle :
-          ⁅⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆,
-            (⊤ : Subgroup G).lowerCentralSeries i⁆ ≤ N := by
-        have hker :=
-          (Subgroup.map_eq_bot_iff
-            (f := q)
-            (H := ⁅⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆,
-              (⊤ : Subgroup G).lowerCentralSeries i⁆)).1 hleq
-        simpa [q, QuotientGroup.ker_mk'] using hker
-      dsimp [N] at hle
-      change ⁅(⊤ : Subgroup G).lowerCentralSeries i,
-        ⁅(⊤ : Subgroup G).lowerCentralSeries j, (⊤ : Subgroup G)⁆⁆ ≤
-          (⊤ : Subgroup G).lowerCentralSeries (i + j + 2)
-      rw [Subgroup.commutator_comm]
-      exact hle
 
 /-- The paper's iterated commutator `[B,A;n]`: `[B,A;0] = B`, `[B,A;n+1] = [ [B,A;n], A ]`
 (left-normed).  Local re-derivation of the (private) `replacementCommChain` of
@@ -275,21 +158,11 @@ public theorem commChain_le_sup
 public def lcs (S : Subgroup G) : ℕ → Subgroup G :=
   fun n => ((⊤ : Subgroup ↥S).lowerCentralSeries n).map S.subtype
 
-/-- The top subgroup of `S`, mapped into `G`, is `S` itself. -/
-public lemma map_top_subtype (S : Subgroup G) : (⊤ : Subgroup ↥S).map S.subtype = S := by
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, hx_eq⟩
-    exact hx_eq ▸ y.2
-  · intro hx
-    exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩, by simp, rfl⟩
-
 @[simp] public theorem lcs_zero (S : Subgroup G) : lcs S 0 = S := by
-  simp [lcs, map_top_subtype]
+  simp [lcs, map_top_subtype_eq]
 
 @[simp] public theorem lcs_succ (S : Subgroup G) (n : ℕ) : lcs S (n + 1) = ⁅lcs S n, S⁆ := by
-  rw [lcs, lcs, Subgroup.lowerCentralSeries_succ, Subgroup.map_commutator, map_top_subtype]
+  rw [lcs, lcs, Subgroup.lowerCentralSeries_succ, Subgroup.map_commutator, map_top_subtype_eq]
 
 /-- `lcs` is antitone. -/
 public theorem lcs_antitone (S : Subgroup G) : Antitone (lcs S) := by
@@ -301,7 +174,7 @@ public theorem lcs_antitone (S : Subgroup G) : Antitone (lcs S) := by
 public theorem commChain_le_lcs (B A : Subgroup G) :
     ∀ n, commChain B A n ≤ lcs (B ⊔ A) n
   | 0 => by
-      simp [lcs, map_top_subtype]
+      simp [lcs, map_top_subtype_eq]
   | n + 1 => by
       rw [commChain_succ, lcs_succ]
       exact
@@ -359,10 +232,6 @@ convention-independent; the element-level identities (a)–(c) are re-derived he
 Mathlib's right convention (with `(a)` and `(b)` being exactly the paper's words under
 the correspondence `[x,y] ↦ ⁅x⁻¹,y⁻¹⁆`). -/
 
-/-- Lemma 4.1(a): `[x,y] = [y,x]⁻¹`, i.e. `⁅x,y⁆ = ⁅y,x⁆⁻¹`. -/
-public lemma lemma4_1a (x y : G) : ⁅x, y⁆ = ⁅y, x⁆⁻¹ := by
-  simp [commutatorElement_inv]
-
 /-- Lemma 4.1(b): the P. Hall identity, in the paper's form
 `[x,y⁻¹,z]^y · [y,z⁻¹,x]^z · [z,x⁻¹,y]^x = 1` with the substitution `y = b⁻¹`,
 `z = [x,c]` used in the proof of Theorem 4.1 (paper L849–L852).  Re-derived in the right
@@ -419,10 +288,6 @@ public lemma lemma4_1c {H : Subgroup G} (x y z : G) (hx : x ∈ H) (hy : y ∈ H
   · rw [commutatorElement_mul_left_eq_conj_mul]
     rw [hcomm_yzx]
     rw [hzx_comm_yx]
-
-/-- Lemma 4.1(d): `[X,Y] = [Y,X]` for subgroups. -/
-public lemma lemma4_1d (X Y : Subgroup G) : ⁅X, Y⁆ = ⁅Y, X⁆ :=
-  Subgroup.commutator_comm X Y
 
 /-- Lemma 4.1(e): the Three Subgroups Lemma: `[X,Y,Z] = [Y,Z,X] = 1` implies
 `[Z,X,Y] = 1`. -/
@@ -736,13 +601,6 @@ public lemma lcs_commutator_le (S : Subgroup G) (i j : ℕ) :
 /-- The paper's `[x,A]`: the subgroup generated by `⁅x,a⁆` for `a ∈ A`. -/
 public def commSub (x : G) (A : Subgroup G) : Subgroup G :=
   Subgroup.closure {g : G | ∃ a ∈ A, ⁅x, a⁆ = g}
-
-/-- A subgroup of an Abelian subgroup is Abelian. -/
-public lemma isMulCommutative_of_le {H K : Subgroup G} (h : H ≤ K)
-    (hK : IsMulCommutative K) : IsMulCommutative H := by
-  refine IsMulCommutative.of_setLike_mul_comm ?_
-  intro y hy z hz
-  exact setLike_mul_comm (s := K) (h hy) (h hz)
 
 /-- `[H,K] ≤ H` whenever `K` normalises `H`. -/
 public lemma commutator_le_left_of_normalizer {H K : Subgroup G}
@@ -1865,7 +1723,7 @@ public theorem theorem4_1 {P : Subgroup G} [Finite G] {p : ℕ} [Fact p.Prime]
         (Subgroup.commutator_self_eq_bot_iff).1 hlcs_comm
       have hchain_le : commChain B A (m - 1) ≤ lcs S0 (m - 1) := by
         simpa [S0, sup_comm] using commChain_le_lcs B A (m - 1)
-      exact isMulCommutative_of_le hchain_le hlcs_abelian
+      exact abelian_of_le hchain_le hlcs_abelian
     have hn_le_m : n ≤ m - 1 := hn_min (m - 1) (by omega) hchain_m_abelian
     have hn_le_two : n ≤ 2 := by
       dsimp [m] at hn_le_m
@@ -1935,7 +1793,7 @@ public theorem theorem4_1 {P : Subgroup G} [Finite G] {p : ℕ} [Fact p.Prime]
     have hM_comm : IsMulCommutative (commSub x A) := by
       have hle : commChain B A (r - 2) ≤ commChain B A n :=
         commChain_antitone B A hA_norm_B (by omega)
-      exact isMulCommutative_of_le (hM_le_r2.trans hle) hn_comm
+      exact abelian_of_le (hM_le_r2.trans hle) hn_comm
     -- [M,A,A] ≤ [B,A;r] = 1
     have hMAA_bot : ⁅⁅commSub x A, A⁆, A⁆ = ⊥ := by
       apply le_bot_iff.mp

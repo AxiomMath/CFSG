@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSliceAct
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice2
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSliceNorm
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCore
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -15,9 +16,8 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL compInd signMat
-  signMat_mul_self commute_signMat_iff commute_compInd_iff mul_conj_mul_inv
-  mem_of_mem_oddCoreIn)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL compInd signMat signMat_mul_self
+  commute_signMat_iff commute_compInd_iff mem_of_mem_oddCoreIn)
 open scoped commutatorElement MatrixGroups
 
 variable {K : Type} [Field K] {d : ℕ}
@@ -41,7 +41,7 @@ theorem kappa_linPair_conj {Q : QuadraticForm K (Fin d → K)} (A : GL (Fin d) K
     (hA : A ∈ matrixIsometries Q) (X : matrixDerived Q) :
     oκ Q (linPair A hA) * conjProjH (matrixDerived Q) X * (oκ Q (linPair A hA))⁻¹ =
       conjProjH (matrixDerived Q) ((matrixDerivedConjugation Q (linPair A hA)).toMonoidHom X) := by
-  rw [MonoidHom.comp_apply, mul_conj_mul_inv, kappa_lift]
+  rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, kappa_lift]
   rfl
 
 variable [Finite K]

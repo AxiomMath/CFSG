@@ -121,7 +121,7 @@ theorem case1_of_natural (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
         Nat.card (B.map (H.congrHom e)) * Nat.card (fixV (B.map (H.congrHom e))) := by
       rw [H.card_map_congrHom, H.fixV_map_congrHom,
         Subgroup.card_map_of_injective e.injective, ← Nat.card_congr e.toEquiv]
-      exact card_le_of_offender hB
+      exact ASVolI.burnsideB49x_offender_card hB
     have h2 := B69.le_natImage_of_offender hn hcardF hEN (fun x hx => hEl.2 x hx)
       (fun x hx y hy => hEl.1 x hx y hy) hoff
     rw [← hLmap] at h2
@@ -161,7 +161,7 @@ theorem case1_of_natural (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
     refine le_antisymm hAq ?_
     by_contra hlt
     push Not at hlt
-    have h1 := card_le_of_offender hA
+    have h1 := ASVolI.burnsideB49x_offender_card hA
     rw [hVc] at h1
     have h2 : Nat.card A * Nat.card (fixV A) < 2 ^ n * 2 ^ n :=
       calc Nat.card A * Nat.card (fixV A) ≤ Nat.card A * 2 ^ n := Nat.mul_le_mul_left _ hfix

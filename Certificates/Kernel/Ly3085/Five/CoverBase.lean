@@ -11,11 +11,11 @@ public import Certificates.Kernel.LyFiveL1.Base
 public import Certificates.Kernel.Ly3085.SqueezeBase
 public import CFSG.Certificates.Kernel.Common.ForallChunks
 public import Certificates.Kernel.Ly3085.DischargeBase
-public import Certificates.Kernel.Ly3085.FactsBase
 public import Certificates.Kernel.Ly3085.O1Count
 public import Certificates.Kernel.Ly3085.O2Count
 public import Certificates.Kernel.Ly3085.O34Count
 public import Certificates.Kernel.Ly3085.SimpleBase
+import CFSG.Init.Prelude
 
 @[expose] public noncomputable section
 
@@ -67,15 +67,15 @@ theorem y_facts : LCanon 12 111 111
 
 theorem rel_facts : (∀ i : Fin 4, fiveX hseed * fiveV hseed i = fiveV hseed i * fiveX hseed) ∧ fiveX hseed ^ 5 = 1 ∧
     fiveY hseed ^ 5 = 1 := by
-  obtain ⟨h, y5⟩ := and' CFSG.KD.LyFive.rel
-  obtain ⟨h, x5⟩ := and' h
-  obtain ⟨h, c3⟩ := and' h
-  obtain ⟨h, c2⟩ := and' h
-  obtain ⟨c0, c1⟩ := and' h
+  obtain ⟨h, y5⟩ := CFSG.and_of CFSG.KD.LyFive.rel
+  obtain ⟨h, x5⟩ := CFSG.and_of h
+  obtain ⟨h, c3⟩ := CFSG.and_of h
+  obtain ⟨h, c2⟩ := CFSG.and_of h
+  obtain ⟨c0, c1⟩ := CFSG.and_of h
   have xv : ∀ i : Fin 4, CFSG.KD.LyFive.xvOK i.val = true → fiveX hseed * fiveV hseed i = fiveV hseed i * fiveX hseed := by
     intro i hi
     unfold CFSG.KD.LyFive.xvOK at hi
-    have e := CFSG.KS.LyFive.beq_eq hi
+    have e := Nat.eq_of_beq_eq_true hi
     have m1 := fmul (x_facts hseed).1 (v_facts hseed i).1
     have m2 := fmul (v_facts hseed i).1 (x_facts hseed).1
     apply mat_injective hseed
@@ -90,12 +90,12 @@ theorem rel_facts : (∀ i : Fin 4, fiveX hseed * fiveV hseed i = fiveV hseed i 
     have hv : valJ hseed 23 = fiveX hseed ^ 4 := valJ_x hseed (c := 4) (by norm_num) (by norm_num)
     rw [hv] at e23
     have m := fmul c23 (x_facts hseed).1
-    rw [CFSG.KS.LyFive.beq_eq x5, one_facts.2, e23, (x_facts hseed).2, ← mat_mul hseed] at m
+    rw [Nat.eq_of_beq_eq_true x5, one_facts.2, e23, (x_facts hseed).2, ← mat_mul hseed] at m
     apply mat_injective hseed
     rw [mat_one hseed, pow_succ]
     exact m.2.symm
-  · have p := CFSG.KS.LyFive.pow5F_sound bfacts (y_facts hseed).1
-    rw [CFSG.KS.LyFive.beq_eq y5, one_facts.2, (y_facts hseed).2, ← mat_pow' hseed] at p
+  · have p := CFSG.KS.LyFive.pow5F_sound CertificateChecks.KernelLy.Omega.hBC (y_facts hseed).1
+    rw [Nat.eq_of_beq_eq_true y5, one_facts.2, (y_facts hseed).2, ← mat_pow' hseed] at p
     apply mat_injective hseed
     rw [mat_one hseed]
     exact p.2.symm
@@ -110,7 +110,7 @@ theorem abLet_inv {z : ℤ} (hz : z = 1 ∨ z = 2) :
 theorem gab_word' (w : List ℕ) (hw : ∀ l ∈ w, l < 4) :
     LCanon 12 111 111 (wordF CFSG.KD.LyOm.BC CFSG.KD.LyOm.GAB w) ∧
       bigM (wordF CFSG.KD.LyOm.BC CFSG.KD.LyOm.GAB w) = mat hseed ((w.map (abLet hseed)).prod) := by
-  have h := CFSG.KS.LyFive.wordF_sound bfacts one_facts (M := fun l => mat hseed (abLet hseed l)) w
+  have h := CFSG.KS.LyFive.wordF_sound CertificateChecks.KernelLy.Omega.hBC one_facts (M := fun l => mat hseed (abLet hseed l)) w
     (fun l hl => gab_facts hseed (hw l hl))
   refine ⟨h.1, ?_⟩
   rw [h.2]
@@ -158,7 +158,7 @@ theorem conj_of_check {G : List ℕ} (hG : ∀ l ∈ G, l < 41) {w : List ℕ} (
         (wordF CFSG.KD.LyOm.BC CFSG.KD.LyFive.UG (w.map hL)))
         (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC X g)) = true) :
     ∃ g : J hseed, g * wordJ hseed w * g⁻¹ = r := by
-  rw [CFSG.KS.LyFive.letB_eq] at h
+  rw [CFSG.KS.SporSch.HNXP.letB_eq'] at h
   obtain ⟨cg, eg⟩ := ug_word hseed G hG
   have hw' : ∀ l ∈ w.map hL, l < 41 := fun l hl => by
     obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hl
@@ -169,7 +169,7 @@ theorem conj_of_check {G : List ℕ} (hG : ∀ l ∈ G, l < 41) {w : List ℕ} (
   refine ⟨(G.map (valJ hseed)).prod, eq_of_mat_comm hseed ?_⟩
   have m1 := fmul cg ct
   have m2 := fmul cX cg
-  rw [← eg, ← et, ← eX, ← m1.2, ← m2.2, CFSG.KS.LyFive.beq_eq h]
+  rw [← eg, ← et, ← eX, ← m1.2, ← m2.2, Nat.eq_of_beq_eq_true h]
 
 theorem conj_tA : ∃ g : J hseed, g * lyTA hseed * g⁻¹ = fiveX hseed :=
   conj_of_check hseed gx_lt.1 (by decide) (x_facts hseed).1 (x_facts hseed).2 CFSG.KD.LyFive.gx
@@ -213,13 +213,13 @@ theorem root_rel {j : ℕ} (hj : j < 17) (hn : CFSG.KD.LyFive.RT.getD j 0 < 1562
     RelF hseed (fiveEl hseed (CFSG.KD.LyFive.RT.getD j 0)) := by
   have hb := List.all_eq_true.mp CFSG.KD.LyFive.bridges j (List.mem_range.2 hj)
   unfold CFSG.KD.LyFive.bridgeOK at hb
-  rw [CFSG.KS.LyFive.letB_eq] at hb
+  rw [CFSG.KS.SporSch.HNXP.letB_eq'] at hb
   obtain ⟨cβ, eβ⟩ := ug_word hseed _ (bw_lt j hj)
   obtain ⟨cu, eu⟩ := el_facts hseed hn
   have hR : ∃ r ∈ ({fiveX hseed, fiveY hseed} : Set (J hseed)), ∃ R : ℕ, LCanon 12 111 111 R ∧ bigM R = mat hseed r ∧
       Bool.rec (motive := fun _ => ℕ) (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC (CFSG.KD.LyFive.UG 4)
         (CFSG.KD.LyFive.UG 8)) (CFSG.KD.LyFive.UG 20) (Nat.beq (CFSG.KD.LyFive.BT.getD j 0) 0) = R := by
-    rw [CFSG.KS.LyFive.nIf_eq]
+    rw [CFSG.nIf_eq]
     split_ifs
     · exact ⟨fiveX hseed, Or.inl rfl, _, (x_facts hseed).1, (x_facts hseed).2, rfl⟩
     · exact ⟨fiveY hseed, Or.inr rfl, _, (y_facts hseed).1, (y_facts hseed).2, rfl⟩
@@ -230,7 +230,7 @@ theorem root_rel {j : ℕ} (hj : j < 17) (hn : CFSG.KD.LyFive.RT.getD j 0 < 1562
   apply eq_of_mat_comm hseed
   have m1 := fmul cβ cu
   have m2 := fmul cR cβ
-  rw [← eβ, ← eu, ← eR, ← m1.2, ← m2.2, CFSG.KS.LyFive.beq_eq hb]
+  rw [← eβ, ← eu, ← eR, ← m1.2, ← m2.2, Nat.eq_of_beq_eq_true hb]
 
 theorem tree_rel : ∀ i < CFSG.KD.LyFive.NT, CFSG.KC.LyFive.recF CFSG.KD.LyFive.TB i 0 14 < 15625 ∧
     RelF hseed (fiveEl hseed (CFSG.KC.LyFive.recF CFSG.KD.LyFive.TB i 0 14)) := by
@@ -261,7 +261,7 @@ theorem tree_rel : ∀ i < CFSG.KD.LyFive.NT, CFSG.KC.LyFive.recF CFSG.KD.LyFive
         have m2 := fmul co ct
         rw [← et, ← ep, ← eo, ← m1.2, ← m2.2, e]
       · have e := hpw h8
-        have pw := CFSG.KS.LyFive.powF_sound bfacts one_facts cp
+        have pw := CFSG.KS.LyFive.powF_sound CertificateChecks.KernelLy.Omega.hBC one_facts cp
           (CFSG.KC.LyFive.recF CFSG.KD.LyFive.TB i 27 7 - 6)
         rw [e, eo, ep, ← mat_pow' hseed] at pw
         exact relF_pow hseed (j := CFSG.KC.LyFive.recF CFSG.KD.LyFive.TB i 27 7 - 6) (by omega) (by omega)
@@ -346,8 +346,8 @@ theorem not_pow5 {n : ℕ} (hn : n < 15625)
       rw [← mat_pow' hseed, ← e, h5, mat_one hseed]
     have hlt : n - n % 5 < 15625 := by omega
     obtain ⟨ce, ee⟩ := el_facts hseed hlt
-    have p := CFSG.KS.LyFive.pow5F_sound bfacts ce
-    refine bigM_inj p.1 one_facts.1 ?_
+    have p := CFSG.KS.LyFive.pow5F_sound CertificateChecks.KernelLy.Omega.hBC ce
+    refine CFSG.KS.LyOm.lcanon_eq p.1 one_facts.1 ?_
     rw [p.2, ee, hB, one_facts.2]
 
 end

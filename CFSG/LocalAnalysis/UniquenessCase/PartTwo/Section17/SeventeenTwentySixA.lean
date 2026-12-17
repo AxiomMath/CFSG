@@ -52,11 +52,11 @@ theorem normalizer_Wi_two_not_le (D : Data G) (V₀ V H₀ : Subgroup G) (hV : H
   have hVel : IsElemAbelian 2 V₀ := hV0.1.2.2.2
   have hV0T : V₀ ≤ D.T := IsSylowIn.le_of_normal (TwelveShort.isSylowIn_of_le D D.sylowM.le)
     hV0.1.2.1 (Subgroup.normal_subgroupOf_iff_le_normalizer hV0.1.2.1 |>.2 hV0.1.2.2.1)
-    (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hVel)
+    (G92.isPGroup_two_of_elem hVel)
   have hVcard : Nat.card V₀ = 2 ^ mSub V₀ := by
     rw [mSub]
     exact CFSG.Quasithin.card_eq_two_pow_of_isPGroup
-      (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hVel)
+      (G92.isPGroup_two_of_elem hVel)
   have hW : E3.wClos V₀ 0 D.T ≠ V₀ :=
     TwelveFourteen.wClos_zero_ne_self hTim hcat D hV0.1 hV0.2.2.2.1 (by
       rw [hVcard]

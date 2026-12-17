@@ -95,7 +95,7 @@ theorem mem_zeroLocus_span_iff {σ : Type*} {T : Set (MvPolynomial σ k)} {x : �
   constructor
   · exact fun h p hp => h p (Ideal.subset_span hp)
   · intro h p hp
-    have hle : Ideal.span T ≤ RingHom.ker (MvPolynomial.aeval x : MvPolynomial σ k →ₐ[k] k) :=
+    have hle : Ideal.span T ≤ RingHom.ker (MvPolynomial.aeval x : MvPolynomial σ k →ₐ[k] k).toRingHom :=
       Ideal.span_le.mpr fun q hq => RingHom.mem_ker.mpr (h q hq)
     exact RingHom.mem_ker.mp (hle hp)
 

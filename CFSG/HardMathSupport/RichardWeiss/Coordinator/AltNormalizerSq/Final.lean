@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.Eigh
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.PerfectCyclic
 public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocksAux
 public import CFSG.LocalAnalysis.AGLEmbedding.LemmaBDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem sq_of_relIndex_le {M L : Subgroup G} {p : ℕ} {U : Subgroup G}
         y ∈ Subgroup.normalizer (U₁ : Set G) ∧ y ∈ Subgroup.normalizer (U₂ : Set G) := by
   refine ⟨U ⊓ blockCentralizer M L, U ⊓ blockCentralizer M L, inf_le_left, inf_le_left,
     inf_le_right.trans' (inf_le_left), h, h, fun y hyM hyL hyU => ?_⟩
-  have := mem_normalizer_inf hyU (mem_normalizer_blockCentralizer hyM hyL)
+  have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyU (mem_normalizer_blockCentralizer hyM hyL)
   exact ⟨this, this⟩
 
 theorem false_of_quotient_alt_seven {Q : Type*} [Group Q] {m : ℕ} (hm : 10 ≤ m)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34QKer
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Thm4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,8 +37,8 @@ theorem not_le_centralizer_V₂_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFa
     rw [hb'] at this
     exact Subgroup.mem_bot.mp this)
   have hloc : IsTwoLocal (Subgroup.normalizer (conjClosure Z₁ D₃ : Set G)) :=
-    ⟨conjClosure Z₁ D₃, hV₂ne, isPGroup_of_isElemAbelian s.isElemAbelian_V₂, rfl⟩
-  obtain ⟨M', hM', hle'⟩ := exists_maxTwoLocal_ge hloc
+    ⟨conjClosure Z₁ D₃, hV₂ne, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.isElemAbelian_V₂, rfl⟩
+  obtain ⟨M', hM', hle'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := (s.hyp.isUniqueM_F4 h5114).2 M' ⟨hM', hHN.trans hle'⟩
   exact (le_normalizer_conjClosure Z₁ D₃).trans (hM'eq ▸ hle')
 
@@ -125,7 +127,7 @@ theorem tildeCent_le_pCoreOf_F4
   have hHN := s.H_le_normalizer_Z₁_F4 h5114
   have hnorm : H ≤ Subgroup.normalizer (tildeCent Z₁ H W : Set G) := by
     intro h hh
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hxH : x ∈ H := hx.1
     have hy : h * x * h⁻¹ ∈ H := H.mul_mem (H.mul_mem hh hxH) (H.inv_mem hh)
@@ -194,7 +196,7 @@ theorem lieModel_autOn_F4
   let e : O2Q (oTwoUpper H) ≃* ↥(autOn (tildeOf Z₁ (oTwoUpper H)) W) :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective _ (tildeAct_surjective _ _))
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e s.hyp.l34
+  exact LieModel.of_mulEquiv e s.hyp.l34
 
 theorem isPGroup_inf_centralizer_F4
     (h5114 : Stmt5_1_14_first_F4) (h521 : Stmt5_1_21_F4)
@@ -249,7 +251,7 @@ theorem pCoreOf_autOn_eq_bot_F4
     rw [pow_add, pow_mul, hb']
   have hPreN : H ≤ Subgroup.normalizer (((Q.comap ρ).map H.subtype : Subgroup G) : Set G) := by
     intro h hh
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, Subgroup.mem_comap.mpr ?_, rfl⟩
     rw [map_mul, map_mul, map_inv]

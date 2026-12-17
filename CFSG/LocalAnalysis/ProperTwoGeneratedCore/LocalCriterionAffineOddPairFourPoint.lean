@@ -49,25 +49,25 @@ theorem four_point_odd_permutation_eq_one
     (α β : Ω) (hne : α ≠ β) (hα : σ α = α) (hβ : σ β = β) : σ = 1 := by
   classical
   let := Fintype.ofFinite Ω
-  have hsupport : σ.support ⊆ Finset.univ \ {α, β} := by
+  have hsupport : σ.supportFinset ⊆ Finset.univ \ {α, β} := by
     intro x hx
     simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_singleton, not_or]
     constructor
     · rintro rfl
-      exact Equiv.Perm.mem_support.mp hx hα
+      exact Equiv.Perm.mem_supportFinset_iff.mp hx hα
     · rintro rfl
-      exact Equiv.Perm.mem_support.mp hx hβ
+      exact Equiv.Perm.mem_supportFinset_iff.mp hx hβ
   have hpair : ({α, β} : Finset Ω).card = 2 := by simp [hne]
-  have hbound : σ.support.card ≤ 2 := by
+  have hbound : σ.supportFinset.card ≤ 2 := by
     have hle := Finset.card_le_card hsupport
     rw [Finset.card_univ_sdiff,
       ← Nat.card_eq_fintype_card, hcard, hpair] at hle
     exact hle
   by_contra hnot
-  have htwo : σ.support.card = 2 :=
-    le_antisymm hbound (Equiv.Perm.two_le_card_support_of_ne_one hnot)
-  have horder : orderOf σ = 2 := (Equiv.Perm.card_support_eq_two.mp htwo).orderOf
+  have htwo : σ.supportFinset.card = 2 :=
+    le_antisymm hbound (Equiv.Perm.two_le_card_supportFinset_of_ne_one hnot)
+  have horder : orderOf σ = 2 := (Equiv.Perm.card_supportFinset_eq_two.mp htwo).orderOf
   rw [horder] at hodd
   exact hodd.not_two_dvd_nat dvd_rfl
 

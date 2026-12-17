@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Unique
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResultsB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenUniqueMax
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22p
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -66,7 +67,7 @@ theorem s1665_normalizer_le_of_generic (D : Data G) (hSg : UC6S846.SigmaStd D)
     rw [hV0, mul_one] at h
     exact h
   have hW₂card : Nat.card (conjSubgroup (wSub V₀ V hV L) x) = 4 := by
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
     exact hWcard
   have hne : wSub V₀ V hV L ≠ conjSubgroup (wSub V₀ V hV L) x := by
     intro heq
@@ -80,7 +81,7 @@ theorem s1665_normalizer_le_of_generic (D : Data G) (hSg : UC6S846.SigmaStd D)
     rw [hs.1.2.2.2]
     exact Set.mem_singleton 3
   obtain ⟨E, hEM, hEea, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3)
-    (by norm_num) (by rw [UC6.groupPRank_eq_pRank]; exact hSg.three_le 3 h3sig)
+    (by norm_num) (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact hSg.three_le 3 h3sig)
   have hodd : Odd (Nat.card E) := by rw [hEcard]; norm_num
   have hfix : ∀ a ∈ E, conjSubgroup (wSub V₀ V hV L) a = wSub V₀ V hV L ∧
       conjSubgroup (conjSubgroup (wSub V₀ V hV L) x) a = conjSubgroup (wSub V₀ V hV L) x :=

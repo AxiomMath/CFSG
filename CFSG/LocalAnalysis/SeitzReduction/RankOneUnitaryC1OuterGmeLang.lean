@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem gme_exists_conj_or (h : U3Start G L f t T)
   have hx : x = y * z * w := by
     calc x = x * w * w := by rw [mul_assoc, hww, mul_one]
       _ = y * z * w := by rw [hyz]
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with h1 | h1
+  rcases mem_zpowers_of_sq h.sq_eq_one hz with h1 | h1
   · rw [h1, mul_one] at hx
     obtain ⟨c, hc, hcw⟩ := h.gme_exists_conj_of_sq hS2 hwT hw2 hwS hy (by rw [← hx]; exact hx2)
     exact ⟨c, hc, Or.inl (hcw.trans hx.symm)⟩
@@ -52,7 +53,7 @@ theorem gme_exists_conj_or (h : U3Start G L f t T)
       rw [Commute.mul_pow hwt.symm 2, h.sq_eq_one, hw2, one_mul]
     have htwS : t * w ∉ szT₁ L T ⊔ zpowers t := fun hm => hwS (by
       rw [show w = t⁻¹ * (t * w) by group]
-      exact mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm)
+      exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm)
     obtain ⟨c, hc, hcw⟩ :=
       h.gme_exists_conj_of_sq hS2 htwT htw2 htwS hy (by rw [← hx]; exact hx2)
     exact ⟨c, hc, Or.inr (hcw.trans hx.symm)⟩
@@ -81,7 +82,7 @@ theorem gme_conj_not_mem (h : U3Start G L f t T)
     rw [show a * y * a⁻¹ = w * z⁻¹ by rw [hw]; group]
     exact mul_mem hwT (inv_mem hzT)
   have hyT₁ : a * y * a⁻¹ ∈ szT₁ L T := mem_inf.mpr ⟨hyT, hyL⟩
-  exact hwS (by rw [hw]; exact mul_mem (mem_sup_left hyT₁) (mem_sup_right hz))
+  exact hwS (by rw [hw]; exact mul_mem (Subgroup.mem_sup_left hyT₁) (Subgroup.mem_sup_right hz))
 
 theorem gme_isSylowOf_inf_centralizer (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {w : G} (hwT : w ∈ T)
@@ -93,12 +94,12 @@ theorem gme_isSylowOf_inf_centralizer (h : U3Start G L f t T)
       centralizer ({t} : Set G) ⊓ centralizer ({w} : Set G) := inf_le_inf_right _ h.le
   have hT₀2 : IsPGroup 2 (T ⊓ centralizer ({w} : Set G) : Subgroup G) :=
     h.isPGroup.to_le inf_le_left
-  obtain ⟨Q, hQ, hT₀Q⟩ := exists_isSylowOf_le_of_isPGroup hT₀K hT₀2
+  obtain ⟨Q, hQ, hT₀Q⟩ := LocalAnalysis.RankThreeTheoremC.zje_exists_isSylowOf_ge hT₀K hT₀2
   have hTsyl : IsSylowOf 2 T (centralizer ({t} : Set G)) := by
     obtain ⟨P₀, hP₀⟩ := h.sylow
     exact ⟨P₀, by rw [hP₀, subgroupOf_map_subtype, inf_eq_left.mpr h.le]⟩
   obtain ⟨a, haC, ha⟩ :=
-    exists_conj_mem_of_isSylowOf hTsyl (hQ.le.trans inf_le_left) hQ.isPGroup
+    RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hTsyl (hQ.le.trans inf_le_left) hQ.isPGroup
   have hwQ : w ∈ Q := hT₀Q (mem_inf.mpr ⟨hwT, mem_centralizer_singleton_iff.mpr rfl⟩)
   have hxT : a⁻¹ * w * a ∈ T := ha w hwQ
   have hx2 : (a⁻¹ * w * a) ^ 2 = 1 := by

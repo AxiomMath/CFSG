@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Interface
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -22,50 +25,7 @@ theorem LieCompExport.toComps {q : ℕ} {S : Type} [Group S] {β : MulAut S}
     (h : LieCompExport q β) : LieCompsExport q β :=
   ⟨h.layer, h.comps⟩
 
-private theorem exists_perfect_map_eq_top {H F : Type*} [Group H] [Finite H] [Group F]
-    (π : H →* F) (hπ : Function.Surjective π) (hF : commutator F = ⊤) :
-    ∃ P : Subgroup H, ⁅P, P⁆ = P ∧ P.map π = ⊤ := by
-  classical
-  have hex : ∃ n, ∃ P : Subgroup H, P.map π = ⊤ ∧ Nat.card P = n :=
-    ⟨_, ⊤, by rw [Subgroup.map_top]; exact MonoidHom.range_eq_top_of_surjective π hπ, rfl⟩
-  obtain ⟨P, hP, hPn⟩ := Nat.find_spec hex
-  refine ⟨P, ?_, hP⟩
-  have h1 : (⁅P, P⁆).map π = ⊤ := by
-    rw [Subgroup.map_commutator, hP, ← _root_.commutator_def]
-    exact hF
-  have h2 : Nat.find hex ≤ Nat.card (⁅P, P⁆ : Subgroup H) := Nat.find_min' hex ⟨⁅P, P⁆, h1, rfl⟩
-  have hle : ⁅P, P⁆ ≤ P := by
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    rw [commutatorElement_def]
-    exact P.mul_mem (P.mul_mem (P.mul_mem ha hb) (P.inv_mem ha)) (P.inv_mem hb)
-  exact Subgroup.eq_of_le_of_card_ge hle (hPn ▸ h2)
-
-private theorem mem_sup_of_commute {G : Type*} [Group G] {A Z : Subgroup G}
-    (h : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a) {x : G} (hx : x ∈ A ⊔ Z) :
-    ∃ a ∈ A, ∃ z ∈ Z, x = a * z := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, Z.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, Z.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, z, hz, rfl⟩ := hx
-    obtain ⟨a', ha', z', hz', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', z * z', Z.mul_mem hz hz', ?_⟩
-    have := h a' ha' z hz
-    calc a * z * (a' * z') = a * (z * a') * z' := by group
-      _ = a * (a' * z) * z' := by rw [this]
-      _ = a * a' * (z * z') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, z, hz, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, z⁻¹, Z.inv_mem hz, ?_⟩
-    have := h a ha z hz
-    calc (a * z)⁻¹ = (z * a)⁻¹ := by rw [this]
-      _ = a⁻¹ * z⁻¹ := by group
-
-private theorem exists_component_onto {S : Type} [Group S] [Finite S] {C H : Subgroup S}
+public theorem exists_component_onto {S : Type} [Group S] [Finite S] {C H : Subgroup S}
     (hHC : IsSubnormal H C)
     (hlayer : ∀ P : Subgroup S, P ≤ C → ⁅P, P⁆ = P → P ≤ GLALayer C)
     {F : Type} [Group F] [IsSimpleGroup F] (hna : ∃ a b : F, a * b ≠ b * a)
@@ -118,7 +78,7 @@ private theorem exists_component_onto {S : Type} [Group S] [Finite S] {C H : Sub
     have hP'perf : ⁅P.map H.subtype, P.map H.subtype⁆ = P.map H.subtype := by
       rw [← Subgroup.map_commutator, hPP]
     have hx : (p : S) ∈ A ⊔ Z := hlay (hlayer _ hP'C hP'perf ⟨p, hp, rfl⟩)
-    obtain ⟨a, ha, z, hz, hpaz⟩ := mem_sup_of_commute hAZ hx
+    obtain ⟨a, ha, z, hz, hpaz⟩ := i224_mem_sup_of_comm hAZ hx
     obtain ⟨a', ha', rfl⟩ := ha
     obtain ⟨zH, hzH⟩ : ∃ zH : ↥H, zH = a'⁻¹ * p := ⟨_, rfl⟩
     have hpa : p = a' * zH := by rw [hzH]; group
@@ -241,13 +201,13 @@ theorem false_of_fi22Cfg_of_comps (hb : LieOrderBridge) {q : ℕ} {S : Type} [Gr
   have hgker : g.ker ≤ Subgroup.center X := by
     intro x hx
     have h1 : f x ∈ Subgroup.center ↥K := hρker ((MonoidHom.mem_ker).2 hx)
-    rw [← comap_center_of_surjective hX.perfect f hf hfk]
+    rw [← StandardType.u3main_comap_center_of_surjective hX.perfect f hf hfk]
     exact h1
   have hcomp := hX.lieCompData g hg hgker
   have hcenFi : Subgroup.center Fi22G = ⊥ := b3Lie_center_eq_bot hna
   have e2 : (Fi22G ⧸ Subgroup.center Fi22G) ≃* Fi22G :=
     (QuotientGroup.quotientMulEquivOfEq hcenFi).trans QuotientGroup.quotientBot
-  exact not_isChevSimple_fi22 hb (isChevSimple_congr e2 hcomp.chev)
+  exact not_isChevSimple_fi22 hb (LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e2 hcomp.chev)
 
 theorem false_of_fi22Cfg_of_unipotent (hQ : YS08.LieQ.LieQConstrainedInner 5) {S : Type}
     [Group S] [Finite S] (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a)
@@ -376,7 +336,7 @@ theorem fi22LieUnipC_of_lieQ (hQ : YS08.LieQ.LieQConstrainedInner 5) : Fi22LieUn
   intro S _ _ _ hna idx hidx hchar x hx5 hx1 hF
   exfalso
   have hS : IsChevOfChar 5 S := by
-    refine ⟨idx, YS08.isChevIndexOfChar_of_lieIndexChar_eq ?_, hidx⟩
+    refine ⟨idx, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' ?_, hidx⟩
     rw [← hchar]
     cases idx.1 <;> simp [lieIndexChar]
   exact false_of_fi22Cfg_of_unipotent hQ inferInstance hna hS hx1 hx5 hF

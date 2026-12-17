@@ -67,7 +67,7 @@ theorem not_halfSplit_of_markedModel_twA2 {p : ℕ} {lab : LargeEvenLabel}
   have hL : LieModel X .PSU 3 2 n := hX
   have hL' := lieModel_of_markedModel_two hc' hX'
   obtain ⟨hT, hR, hD⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.su3EvenTypeDet X n _ _ _ hL
-    (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL') hL'
+    (LieModel.admissible hL') hL'
   obtain ⟨hU, hDn⟩ := ClNonsplit.unitaryLabel_of_markTag_PSU hT hc'
   intro hHS
   obtain ⟨t', l', n'⟩ := lab'
@@ -147,7 +147,7 @@ theorem not_halfSplit_of_markedModel_unitThree {p : ℕ} {lab : LargeEvenLabel}
     rcases ht with rfl | rfl <;> exact hX
   have hL' := lieModel_of_markedModel_two hc' hX'
   obtain ⟨hT, hR, hD⟩ := CFSG.SeitzReduction.UnitaryPilot.sumEvenTypeDetAt (by omega) X lab.n
-    _ _ _ hL (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL') hL'
+    _ _ _ hL (LieModel.admissible hL') hL'
   obtain ⟨hU, hDn⟩ := ClNonsplit.unitaryLabel_of_markTag_PSU hT hc'
   intro hHS
   obtain ⟨t', l', n'⟩ := lab'

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ABGTheoremB.V4Basic
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.TransitivityInputs
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -51,15 +53,15 @@ theorem isQGroup_normalizer_of_le_oddCoreIn (hσ : σ.IsValid) (hII : σ.Chapter
   set W' : Subgroup G := conjSub g⁻¹ W with hW'def
   have hW'ON : W' ≤ σ.ON := by
     rw [← DataConstruction.conjSub_inv_conjSub g σ.ON, conjSub_ON hgk]
-    exact DataConstruction.conjSub_mono hk
+    exact Conjugacy.conjSub_mono hk
   set Op := pCoreIn σ.p σ.N with hOp
   have hcop : Nat.Coprime (Nat.card W') (Nat.card Op) := by
-    obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (DataConstruction.isPGroup_pCoreIn σ.p σ.N)
-    rw [DataConstruction.card_conjSub, ha]
+    obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (Conjugacy.isPGroup_pCoreIn σ.p σ.N)
+    rw [Conjugacy.card_conjSub, ha]
     exact (Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd hσ.p_prime).mpr
       (h31.coprime W hW))).symm
   have hOpsolv : Group.IsSolvable Op := by
-    have := (DataConstruction.isPGroup_pCoreIn σ.p σ.N).isNilpotent
+    have := (Conjugacy.isPGroup_pCoreIn σ.p σ.N).isNilpotent
     infer_instance
   have hW'Op : W' ≤ Subgroup.normalizer (Op : Set G) :=
     (hW'ON.trans σ.ON_le_N).trans N_le_normalizer_pCore
@@ -75,13 +77,13 @@ theorem isQGroup_normalizer_of_le_oddCoreIn (hσ : σ.IsValid) (hII : σ.Chapter
   have hcov : (σ.L₀ : Set G) ⊆ (K : Set G) * (σ.ON : Set G) := by
     intro l hl
     rw [SetLike.mem_coe, hJ.sup_eq] at hl
-    obtain ⟨y, hy, o, ho, rfl⟩ := (mem_sup_iff_of_le_normalizer hJON).mp hl
+    obtain ⟨y, hy, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hJON).mp hl
     obtain ⟨n, hn, hyn⟩ := hlift y hy
     refine ⟨y * n, Subgroup.centralizer_le_normalizer _ hyn, n⁻¹ * o,
       σ.ON.mul_mem (σ.ON.inv_mem (pCore_N_le_ON hσ hn)) ho, ?_⟩
     simp only [mul_assoc, mul_inv_cancel_left]
   have hW'odd : Odd (Nat.card W') := by
-    rw [DataConstruction.card_conjSub]
+    rw [Conjugacy.card_conjSub]
     exact odd_card_W hσ hJ hW
   have hW'K : W' ≤ oddCoreIn K := le_oddCoreIn Subgroup.le_normalizer le_rfl hW'odd
   have hOK : oddCoreIn K ≠ ⊥ := by
@@ -92,15 +94,15 @@ theorem isQGroup_normalizer_of_le_oddCoreIn (hσ : σ.IsValid) (hII : σ.Chapter
   have hKeq : K = conjSub g⁻¹ (Subgroup.normalizer (W : Set G)) :=
     DataConstruction.normalizer_conjSub g⁻¹ W
   have hTK : σ.T ≤ K := by
-    rw [hKeq, ← DataConstruction.conjSub_eq_self_of_mem hgT']
-    exact DataConstruction.conjSub_mono (T_le_normalizer_W hσ hW)
+    rw [hKeq, ← Omnibus.conjSub_eq_self hgT']
+    exact Conjugacy.conjSub_mono (T_le_normalizer_W hσ hW)
   obtain ⟨hQ, hfac⟩ := hII.cover_qgroup K hTK hOK hcov
   have hKN : K ⊓ σ.N ≤ Subgroup.normalizer (oddCoreIn K : Set G) :=
     inf_le_left.trans (le_normalizer_oddCoreIn K)
   have hcK : ∀ h' ∈ K, h' * σ.x * h'⁻¹ * σ.x⁻¹ ∈ oddCoreIn K := by
     intro h' hh'
     rw [← hfac] at hh'
-    obtain ⟨o, ho, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer' hKN).mp hh'
+    obtain ⟨o, ho, c, hc, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hKN).mp hh'
     have hcx : c * σ.x = σ.x * c := (σ.mem_N_iff c).mp hc.2
     have hxO : σ.x * o⁻¹ * σ.x⁻¹ ∈ oddCoreIn K :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreIn K (hTK σ.x_mem_T)) o⁻¹).mp
@@ -119,10 +121,10 @@ theorem isQGroup_normalizer_of_le_oddCoreIn (hσ : σ.IsValid) (hII : σ.Chapter
     exact IsQGroup.of_mulEquiv
       (K.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective) hQ.1
   · have hh' : g⁻¹ * h * g ∈ K := by
-      rw [hKeq, DataConstruction.mem_conjSub_iff, inv_inv]
+      rw [hKeq, Omnibus.mem_conjSub, inv_inv]
       simpa [mul_assoc] using hh
     have hmem := hcK _ hh'
-    rw [hKeq, ← DataConstruction.conjSub_oddCoreIn, DataConstruction.mem_conjSub_iff,
+    rw [hKeq, ← DataConstruction.conjSub_oddCoreIn, Omnibus.mem_conjSub,
       inv_inv] at hmem
     rw [← hgk]
     convert hmem using 1

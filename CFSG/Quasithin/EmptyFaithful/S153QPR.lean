@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SteinbergBRParabolicTransport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,10 +21,6 @@ variable {F : Type} [Field F] {n : ℕ}
   add_mem' {a b} ha hb x hx := by rw [mulVec_add, ha x hx, hb x hx]
   zero_mem' x _ := by rw [mulVec_zero]
   smul_mem' c v hv x hx := by rw [mulVec_smul, hv x hx]
-
-theorem smul_vec_eq (x : SpecialLinearGroup (Fin n) F) (v : Fin n → F) :
-    x • v = (x : Matrix (Fin n) (Fin n) F) *ᵥ v :=
-  Matrix.smul_eq_mulVec _ _
 
 theorem mulVec_mul_conj (x g : SpecialLinearGroup (Fin n) F) (v : Fin n → F) :
     (x : Matrix (Fin n) (Fin n) F) *ᵥ ((g : Matrix (Fin n) (Fin n) F) *ᵥ v) =
@@ -43,11 +41,6 @@ theorem mulVec_mem_fixSub {X : Subgroup (SpecialLinearGroup (Fin n) F)}
     (hv : v ∈ fixSub X) : (g : Matrix (Fin n) (Fin n) F) *ᵥ v ∈ fixSub X := by
   intro x hx
   rw [mulVec_mul_conj, hv _ (hg x hx)]
-
-theorem eq_one_of_forall_mulVec {M : Matrix (Fin n) (Fin n) F} (h : ∀ v, M *ᵥ v = v) : M = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 variable [CharP F 2]
 

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.CFSGNative.Fischer.Hyperoval
+import CFSG.Shared.Init.Data.Range.Basic
 
 public section
 
@@ -38,9 +39,6 @@ theorem forIn_cond_push {β : Type} (l : List Nat) (init : Array β) (p q : Nat 
     · simp [hp, ih]
 
 theorem id_bind_eq {α β : Type} (e : α) (k : α → Id β) : (bind (m := Id) e k) = k e := rfl
-
-theorem legacyRange_size (n : Nat) : [:n].size = n := by
-  simp [Std.Legacy.Range.size]
 
 @[expose] def idxB (L : Array (Array Nat)) (i a : Nat) (r : Array Nat) (b : Nat) : Array Nat :=
   if (a != b) = true then r.set! ((L[i]!)[a]! * 693 + (L[i]!)[b]!) i else r

@@ -134,7 +134,7 @@ theorem le_normalizer_or_eq_or_exists_isPGroup {h : UnitaryFieldData 2 n K} (hn 
   have hIsL2 := isL2_of_forall_mem_iff_mulVec_eq h hn F.stdHermForm_v_v F.stdHermForm_e_e
     F.stdHermForm_f_f F.stdHermForm_e_f F.stdHermForm_e_v F.stdHermForm_f_v (L := L) fun g => by
       rw [MulAction.mem_stabilizer_iff, unitarySU_smul_def h, Matrix.mulVecLin_apply]
-  obtain ⟨F', hField, hFin, hChar, hFcard, ⟨e⟩⟩ := TorusQS.exists_sl2_of_isL2 hIsL2
+  obtain ⟨F', hField, hFin, hChar, hFcard, ⟨e⟩⟩ := S19.tcpr_exists_sl2 hIsL2
   let := hField
   let := hFin
   let := hChar

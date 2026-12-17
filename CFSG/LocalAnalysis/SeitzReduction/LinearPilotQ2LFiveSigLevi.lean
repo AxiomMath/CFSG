@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeInter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_blockSpecialLinear_compl (hK : Nat.card K = 2) (c : Fin 5) :
   have h4 : (({c}ᶜ : Finset (Fin 5))).card = 4 := by
     rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
   obtain ⟨eB⟩ := blockSL_mulEquiv (K := K) (I := ({c}ᶜ : Finset (Fin 5))) (by rw [h4]; norm_num)
-  rw [← Subgroup.card_map_of_injective (proj_injective_of_natCard_eq_two (n := 5) hK)]
+  rw [← Subgroup.card_map_of_injective (proj_injective_of_card_two (n := 5) hK)]
   change Nat.card (blockSL (K := K) ({c}ᶜ : Finset (Fin 5))) = 20160
   rw [Nat.card_congr eB.toEquiv, card_SL_eq (by rw [h4]; norm_num), h4, hK]
   decide
@@ -211,7 +213,7 @@ theorem exists_leviStab_le_normalizer (hset : SeitzSetting G L) {K : Type} [Fiel
     rw [show d * (d⁻¹ * x * d) * d⁻¹ = x by group, ← hY₀, MulAut.mul_apply, dualAut_proj,
       MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul] at h1
     have h2 : X = P * (Y₀⁻¹).transpose * P⁻¹ := by
-      apply proj_injective_of_natCard_eq_two hK
+      apply proj_injective_of_card_two hK
       apply e.symm.injective
       exact Subtype.ext h1
     have hQ : (Y₀⁻¹).transpose = P⁻¹ * X * P := by rw [h2]; group
@@ -236,8 +238,8 @@ theorem exists_leviStab_le_normalizer (hset : SeitzSetting G L) {K : Type} [Fiel
     have hmem : e ⟨d⁻¹ * x * d, hyL⟩ ∈ pointRadical (K := K) c ⊔
         blockSL (K := K) ({c}ᶜ : Finset (Fin 5)) := by
       rw [← hY₀, ← inv_inv Y₀, map_inv, hAr, map_mul]
-      exact inv_mem (mul_mem (mem_sup_right (proj_mem_blockSL hA))
-        (mem_sup_left (proj_pointRadElem_mem_pointRadical c r)))
+      exact inv_mem (mul_mem (Subgroup.mem_sup_right (proj_mem_blockSL hA))
+        (Subgroup.mem_sup_left (proj_pointRadElem_mem_pointRadical c r)))
     have hyN : d⁻¹ * x * d ∈ normalizer (W₁ : Set G) := by
       have h6 : d⁻¹ * x * d ∈ modelToG e (pointRadical (K := K) c ⊔
           blockSL (K := K) ({c}ᶜ : Finset (Fin 5))) := by
@@ -276,7 +278,7 @@ theorem exists_leviStab_le_normalizer (hset : SeitzSetting G L) {K : Type} [Fiel
   ·
     rw [hF₀, modelToG, Subgroup.card_map_of_injective L.subtype_injective,
       Subgroup.card_map_of_injective e.symm.injective,
-      Subgroup.card_map_of_injective (proj_injective_of_natCard_eq_two hK)]
+      Subgroup.card_map_of_injective (proj_injective_of_card_two hK)]
     exact card_blockRowStab_ge hK c v
 
 end InG

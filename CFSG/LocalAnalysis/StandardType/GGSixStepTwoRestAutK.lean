@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFSeventeenTable
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,13 +37,13 @@ theorem ggFusionException_of_component {p : ℕ} {L₁ : Subgroup G} {W' : Type}
   · exact absurd hC (hnc C)
   · obtain ⟨e5⟩ := hall C hC
     exact Or.inr ⟨hp5, Or.inl ⟨e.trans e5⟩⟩
-  · exact Or.inl ⟨hp3, Or.inr (Or.inr (lieModel_of_mulEquiv' e.symm (hall C hC))), hpg⟩
-  · exact Or.inl ⟨hp3, Or.inl (lieModel_of_mulEquiv' e.symm (hall C hC)), hpg⟩
+  · exact Or.inl ⟨hp3, Or.inr (Or.inr (LieModel.of_mulEquiv e.symm (hall C hC))), hpg⟩
+  · exact Or.inl ⟨hp3, Or.inl (LieModel.of_mulEquiv e.symm (hall C hC)), hpg⟩
   · obtain ⟨e6⟩ := hall C hC
     exact Or.inl ⟨hp3, Or.inr (Or.inl ⟨e.trans e6⟩), hpg⟩
   · exact absurd hC (hnc C)
   · exact absurd hC (hnc C)
-  · exact Or.inr ⟨hp5, Or.inr (lieModel_of_mulEquiv' e.symm (hall C hC))⟩
+  · exact Or.inr ⟨hp5, Or.inr (LieModel.of_mulEquiv e.symm (hall C hC))⟩
 
 end Types
 
@@ -189,7 +190,7 @@ theorem ggStepTwoAutKRestInput_of_finer (hR : GGSixAutKHypRestAtInput)
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
       (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1
-        (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+        (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤

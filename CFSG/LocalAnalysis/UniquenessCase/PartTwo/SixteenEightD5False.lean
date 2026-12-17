@@ -29,7 +29,7 @@ theorem s16e_d5_false (D : Data G) (h164 : R16_4 D) (hx : DataExt D)
       g ∈ Subgroup.normalizer ((lBar V₀ V hV L : Subgroup (MulAut (Vtil V₀ V hV))) :
         Set (MulAut (Vtil V₀ V hV))) :=
     fun g hg => Subgroup.mem_normalizer_iff_map_conj_eq.2 (lBar_conj_eq_of_s15_eq_one hs hg)
-  obtain ⟨K, hK, hcard⟩ := s16e_d5_abstract (s15_Infra_vtil_sq_eq_one V₀ V hV) hLn hE hwtop hrk
+  obtain ⟨K, hK, hcard⟩ := s16e_d5_abstract (s15_LP_vtil_sq_eq_one V₀ V hV) hLn hE hwtop hrk
     hW ht2 ht1 hind ⟨p, (D.sig_prime p hp).1, (D.sig_prime p hp).2, hp3⟩
   obtain ⟨L', hset', -, hconc', hs'⟩ := s16e_d5_rechoice D hV hset.hyp16 ht ht2 ht1 htr hK
   rw [hcard] at hs'

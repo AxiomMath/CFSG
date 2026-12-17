@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CritB2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,24 +17,6 @@ set_option linter.unusedSectionVars false
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem natCard_subgroupOf' {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem card_map_mul_card_inf {N : Type*} [Group N] (φ : G →* N) (K : Subgroup G) :
-    Nat.card (K.map φ) * Nat.card (K ⊓ φ.ker : Subgroup G) = Nat.card K := by
-  have h1 := Subgroup.card_ker_mul_card_range (φ.comp K.subtype)
-  have h2 : (φ.comp K.subtype).range = K.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h3 : (φ.comp K.subtype).ker = φ.ker.subgroupOf K := rfl
-  rw [h3, h2] at h1
-  have h4 : Nat.card (φ.ker.subgroupOf K) = Nat.card (K ⊓ φ.ker : Subgroup G) := by
-    have : φ.ker.subgroupOf K = (K ⊓ φ.ker).subgroupOf K := by
-      rw [Subgroup.inf_subgroupOf_left]
-    rw [this, natCard_subgroupOf' inf_le_left]
-  rw [h4] at h1
-  rw [mul_comm]; exact h1
 
 theorem exists_mul_ker_of_card [Finite G] {P K M Q : Subgroup G} {N : Type*} [Group N]
     (φ : ↥P →* N) (hker : ∀ p : ↥P, φ p = 1 ↔ (p : G) ∈ Q) (hKM : K ≤ M) (hMP : M ≤ P)
@@ -52,11 +35,11 @@ theorem exists_mul_ker_of_card [Finite G] {P K M Q : Subgroup G} {N : Type*} [Gr
     intro A hA
     have : A.subgroupOf P ⊓ φ.ker = (A ⊓ Q).subgroupOf P := by
       ext p; rw [hkerQ]; simp [Subgroup.mem_subgroupOf]
-    rw [this, natCard_subgroupOf' (inf_le_left.trans hA)]
+    rw [this, natCard_subgroupOf (inf_le_left.trans hA)]
   have cK : Nat.card (K₀ ⊓ φ.ker : Subgroup ↥P) = Nat.card (K ⊓ Q : Subgroup G) := hinf K hKP
   have cM : Nat.card (M₀ ⊓ φ.ker : Subgroup ↥P) = Nat.card (M ⊓ Q : Subgroup G) := hinf M hMP
-  have cK' : Nat.card K₀ = Nat.card K := natCard_subgroupOf' hKP
-  have cM' : Nat.card M₀ = Nat.card M := natCard_subgroupOf' hMP
+  have cK' : Nat.card K₀ = Nat.card K := natCard_subgroupOf hKP
+  have cM' : Nat.card M₀ = Nat.card M := natCard_subgroupOf hMP
   rw [cK, cK'] at e1
   rw [cM, cM'] at e2
   have hpa : 0 < Nat.card (K ⊓ Q : Subgroup G) := Nat.card_pos
@@ -146,7 +129,7 @@ theorem S_le_P2 : S ≤ P2 L1 L2 S := fun _ hs =>
   (le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S) (F.mem_B_of_mem_S hs)
 
 theorem conjSub_Q1 {g : G} (hg : g ∈ P1 L1 L2 S) : conjSub g (Q1 L1 L2 S) = Q1 L1 L2 S :=
-  conjSub_eq_of_mem_normalizer (P1_le_normalizer_Q1 L1 L2 S hg)
+  SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P1_le_normalizer_Q1 L1 L2 S hg)
 
 theorem conjZ2q_le_Q1 {g : G} (hg : g ∈ P1 L1 L2 S) : conjSub g (Z2q L1 L2 S) ≤ Q1 L1 L2 S := by
   have := conjSub_mono g (Z2q_le_Q1 F)
@@ -175,7 +158,7 @@ theorem S_eq_mul (h : O1Hyp L1 L2 S) {g : G} (hg : g ∈ P1 L1 L2 S) (hgB : g �
   obtain ⟨hr1, -⟩ := h.crit g hg hgB hnot
   obtain ⟨φ, -, hφk⟩ := exists_phi_P2 F
   have hK16 : Nat.card (conjSub g (Z2q L1 L2 S)) = 16 := by
-    rw [CosetGeom.card_conjSub]; exact h.card16
+    rw [Loc442Q.card_conjSub_eq]; exact h.card16
   have hk4 : Nat.card (conjSub g (Z2q L1 L2 S) ⊓ Q2 L1 L2 S : Subgroup G) = 4 := by
     have := card_inf_of_relIndex hr1
     omega
@@ -221,7 +204,7 @@ theorem pair_data (h : O1Hyp L1 L2 S) {g : G} (hg : g ∈ P1 L1 L2 S) (hgB : g �
   have hZ4 : Nat.card (quasithinOmegaOneCenter S) = 4 := by rw [← heq1]; exact hY4
   refine ⟨hZ4, heq1, ?_⟩
   have hK16 : Nat.card (conjSub g (Z2q L1 L2 S)) = 16 := by
-    rw [CosetGeom.card_conjSub]; exact h.card16
+    rw [Loc442Q.card_conjSub_eq]; exact h.card16
   have hk4 : Nat.card (conjSub g (Z2q L1 L2 S) ⊓ Q2 L1 L2 S : Subgroup G) = 4 := by
     have := card_inf_of_relIndex hr1
     omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K73Recognition
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6VITools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,22 +12,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 open CFSG.RankThree.PartTwo.KFacts (WreathData eConj eBase)
 
 variable {G : Type} [Group G]
-
-theorem a6vi_mem_normalizer_of_map_eq {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    rw [← h]
-    exact ⟨w, hw, rfl⟩
-  · intro hw
-    rw [← h] at hw
-    obtain ⟨w', hw', hww'⟩ := hw
-    have : w' = w := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hww'
-      exact mul_left_cancel (mul_right_cancel hww')
-    rwa [← this]
 
 variable [Finite G]
 
@@ -54,7 +39,7 @@ theorem a6vi_mem_of_mem_normalizer {Q : Subgroup G} {x u : G}
   have hV : Q ⊔ zpowers u = Q :=
     hQsyl.eq_of_le le_sup_left (sup_le hQsyl.le (zpowers_le.mpr huC)) hVp
   rw [← hV]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem a6vi_eq_eBase_of_abelian {x t : G} (hW : WreathData x t)
     (hz3 : (eConj x t 0 * eConj x t 1 * eConj x t 2) ^ 3 = 1) {A : Subgroup G}
@@ -63,7 +48,7 @@ theorem a6vi_eq_eBase_of_abelian {x t : G} (hW : WreathData x t)
   by_contra hne
   have hnle : ¬ A ≤ eBase x t := fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hW.card_eBase, hA]))
-  obtain ⟨a, haA, haE⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨a, haA, haE⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hle : eBase x t ⊓ A ≤ eBase x t ⊓ centralizer ({a} : Set G) := fun b hb =>
     Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hb).1,
       mem_centralizer_singleton_iff.mpr (hAc b (Subgroup.mem_inf.mp hb).2 a haA)⟩

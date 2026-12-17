@@ -1,7 +1,7 @@
 module
 
 public import Certificates.Data.TabBFiveCentA2
-public import Certificates.Certificate17561
+import Certificates.Kernel.B433Alt.FCentMain
 
 public section
 
@@ -20,7 +20,7 @@ theorem card_centralizer_rho_dFive_le :
       orderOf (rho432F dFive) = 5 ∧
       ∃ e : YGroup 4 3 2, orderOf (rho432F e) = 7 ∧
         rho432F e * rho432F dFive = rho432F dFive * rho432F e :=
-  Certificates.certificate17561
+  CertificateChecks.KernelB433.card_centralizer_five
 
 end Certified
 

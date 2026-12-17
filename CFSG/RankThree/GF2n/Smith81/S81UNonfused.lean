@@ -33,19 +33,6 @@ theorem le_QB_of_sum_mem_E3U [Finite G]
   obtain ⟨hMG, hML⟩ := u6MinuscStatement_holds F f hF K e
   exact d.le_QB_of_sum_mem hg hMG hML hX hY hD hcard hx hy hx1 hy1 hxy hxy1 hne
 
-private theorem exists_conj_of_isZConjugate_U {Z A X : Subgroup G} (hA : IsZConjugate Z A)
-    (hX : IsZConjugate Z X) : ∃ g : G, X = conjSubgroup g A := by
-  obtain ⟨y, rfl⟩ := hA
-  obtain ⟨g₀, rfl⟩ := hX
-  refine ⟨g₀ * y⁻¹, ?_⟩
-  rw [← conjSubgroup_mul, inv_mul_cancel_right]
-
-private theorem exists_sit_of_isConj_U {M Q Z : Subgroup G} (H : StrothHyp M Q Z) {z x : G}
-    (hz : z ∈ Z) (hz1 : z ≠ 1) (hzx : IsConj z x) (hM : x ∈ M) (hQ : x ∉ Q) :
-    ∃ X : Subgroup G, Sit M Q Z X x := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hzx
-  exact ⟨_, Sit.of_conj H hz hz1 hM hQ⟩
-
 theorem smith212ENonfusedE3U_of_cond
     (hFE1 : Smith24E3UUniformStatement)
     (hTacit : ETacitE3UStatement) (h34 : Stroth34Statement)
@@ -54,7 +41,7 @@ theorem smith212ENonfusedE3U_of_cond
   intro G _ _ M Q Z B IH hc h3U z hz hz1 x hxM hxQ hzx w hw hw1 hfus
   have H : StrothHyp M Q Z := hc.ctx.hyp
   have hZQ : Z ≤ Q := H.Z_normal.1
-  obtain ⟨X, hs⟩ := exists_sit_of_isConj_U H hz hz1 hzx hxM hxQ
+  obtain ⟨X, hs⟩ := exists_sit_of_isConj_T H hz hz1 hzx hxM hxQ
   have hQX : Q ⊓ QB X ≠ ⊥ := h28a G M Q Z B IH hc h3U X x hs
   obtain ⟨A, hAc, hAQ, hAZ, hAX, hAXne, -⟩ :=
     smith29_of_exists hs (hcond G M Q Z B IH hc h3U X x hs hQX)
@@ -85,11 +72,11 @@ theorem smith212ENonfusedE3U_of_cond
     apply hxQ
     simpa using Q.mul_mem h1 (Q.inv_mem (hZQ hw))
   have hXc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A X :=
-    ⟨hHA, exists_conj_of_isZConjugate_U hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
   have hZc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A Z :=
-    ⟨hHA, exists_conj_of_isZConjugate_U hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
   have hDc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A D :=
-    ⟨hHA, exists_conj_of_isZConjugate_U hAc hDz, by rw [← hQBA]; exact hDQ, hDA⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hDz, by rw [← hQBA]; exact hDQ, hDA⟩
   have hne : Z ⊔ A ≠ X ⊔ A := by
     intro h
     have hx' : x ∈ Z ⊔ A := h ▸ (Subgroup.mem_sup_left hs.mem : x ∈ X ⊔ A)

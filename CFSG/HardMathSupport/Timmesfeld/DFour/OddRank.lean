@@ -28,7 +28,7 @@ theorem blk4_commute (f g : Fin 4 → ι) (hf : Function.Injective f) (hg : Func
   have hnf : ∀ k, g k ∉ Set.range f := fun k ⟨l, h⟩ => hfg l k h
   have hng : ∀ k, f k ∉ Set.range g := fun k ⟨l, h⟩ => hfg k l h.symm
   refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
   funext a
   by_cases ha : a ∈ Set.range f
   · obtain ⟨k, rfl⟩ := ha

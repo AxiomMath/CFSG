@@ -70,24 +70,6 @@ theorem exists_weyl_of_conj_torus {s s' g : ModGL τ K} (hs : s ∈ torusGroup �
   calc s * n = s * n * s'⁻¹ * n⁻¹ * (n * s') := by group
     _ = n * s' := by rw [hk1, one_mul]
 
-theorem rootDiagUnit_injective' :
-    Function.Injective (rootDiagUnit τ : (Fin τ.rank → Kˣ) → ModGL τ K) := by
-  intro b b' h
-  funext i
-  have hv := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))
-    (rootVec τ K (Pi.single i 1))) h
-  change rootDiag b (rootVec τ K _) = rootDiag b' (rootVec τ K _) at hv
-  rw [rootDiag_rootVec _ (isRoot_single τ i), rootDiag_rootVec _ (isRoot_single τ i)] at hv
-  have hne : rootVec τ K (Pi.single i 1 : Fin τ.rank → ℤ) ≠ 0 := by
-    rw [LieType.Chevalley.rootVec_eq_single (isRoot_single τ i)]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h1 := smul_left_injective K hne hv
-  have e : ∀ c : Fin τ.rank → Kˣ, rootChar c (Pi.single i 1) = c i := fun c => by
-    have := rootChar_nsmul_single c i 1
-    rwa [one_nsmul, pow_one] at this
-  rw [e, e] at h1
-  exact Units.ext h1
-
 theorem exists_weyl_of_conj_rootDiagUnit {a b : Fin τ.rank → Kˣ} {g : ModGL τ K}
     (ha : rootDiagUnit τ a ∈ torusGroup τ K) (hb : rootDiagUnit τ b ∈ torusGroup τ K)
     (hg : g ∈ adjointGroup τ K) (hconj : g * rootDiagUnit τ b * g⁻¹ = rootDiagUnit τ a) :
@@ -96,7 +78,7 @@ theorem exists_weyl_of_conj_rootDiagUnit {a b : Fin τ.rank → Kˣ} {g : ModGL 
     rw [← hconj]
     group
   obtain ⟨w, hw⟩ := exists_weyl_of_conj_torus ha hb hg hsg
-  refine ⟨w, rootDiagUnit_injective' ?_⟩
+  refine ⟨w, HardMathSupport.C14W1.rootDiagUnit_injective' ?_⟩
   rw [← canonicalRep_conj_rootDiagUnit, ← hw]
   group
 

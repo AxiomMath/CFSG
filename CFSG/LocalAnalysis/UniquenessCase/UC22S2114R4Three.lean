@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeK
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21b
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem uc22s2114_e3r4_four_le_pRank
       rw [uc22s2114_pRank_psl_of_five_le hT hq (hM.statedClassicalModel (by decide)) hm
         Nat.prime_three h3,
         uc22p20v_rkLin_true_two
-        (by rw [uc22p20v_eP_three, ite_eq_right (by decide)] : eP (2 ^ 1) 3 = 2)]
+        (by rw [RankThreeUC.S15.eP_two_pow_three, ite_eq_right (by decide)] : eP (2 ^ 1) 3 = 2)]
       omega
     · obtain ⟨r, hr, hrf, hr5⟩ := uc22p20o_prime_sub_one_ne_five hf2
       have hr2 : r ≠ 2 := by
@@ -78,19 +79,19 @@ theorem uc22s2114_e3r4_four_le_pRank
   | PSp =>
     refine hbar ?_
     rw [uc22p20w_pRank_psp hT hq (hM.statedClassicalModel (by decide)) Nat.prime_three h3,
-      uc22p20v_rkSp_of_eS (uc22p20v_eS_three f)]
+      uc22p20v_rkSp_of_eS (RankThreeUC.S15.eS_two_pow_three f)]
     exact hl
   | POmegaOdd => exact (hadm.2.2.2 rfl).elim
   | POmegaPlus =>
     refine hbar ?_
     rw [uc22p20w_pRank_pomegaPlus hT hq (hM.statedClassicalModel (by decide)) Nat.prime_three h3]
-    exact uc22p20v_rkOmPlus_ge hadm.2.2 (uc22p20v_eS_three f) (uc22p20v_eP_three_cases f)
+    exact uc22p20v_rkOmPlus_ge hadm.2.2 (RankThreeUC.S15.eS_two_pow_three f) (uc22p20v_eP_three_cases f)
   | POmegaMinus =>
     have hm : 5 ≤ m := by change 4 ≤ m - 1 at hl; omega
     refine hbar ?_
     rw [uc22p20w_pRank_pomegaMinus hT hq (hM.statedClassicalModel (by decide)) Nat.prime_three
       h3]
-    exact le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := m) (uc22p20v_eS_three f))
+    exact le_trans (by omega) (uc22p20v_rkOmMinus_ge (l := m) (RankThreeUC.S15.eS_two_pow_three f))
   | F4 =>
     exact hbar (uc22p20w_four_le_pRank_three_exc (uc22p20v_center_f4 hN hq hodd hM) (by simp) hf
       hM)
@@ -136,20 +137,20 @@ theorem s21_14R4_of_s21_14R4T
           ((LieModel.of_mulEquiv e hmod).statedClassicalModel (by decide)) hm Nat.prime_three
           (by norm_num),
         uc22p20v_rkLin_true_two
-          (by rw [uc22p20v_eP_three, ite_eq_right (by decide)] : eP (2 ^ 1) 3 = 2)]
+          (by rw [RankThreeUC.S15.eP_two_pow_three, ite_eq_right (by decide)] : eP (2 ^ 1) 3 = 2)]
     have hBL := uc22s2114_B0_le_normalizer h5 hH c hL
     have hfaith := uc22s2114_faithful h3 hH c hL fun hthin => by
       have := hthin 3 Nat.prime_three (by norm_num)
       omega
     have hk1 : D.k = 1 → Odd c.n ∧ c.B0 ≤ normalizer (D.T : Set G) := fun hk => by
       have hodd := u4p_odd_n D Ch hH c (uc22p2251h_isStronglyPEmbedded D hk)
-      exact ⟨hodd, u4x_B0_le_normalizer c hodd⟩
+      exact ⟨hodd, Ctx21.B0_le_normalizer c hodd⟩
     obtain rfl | h67 : m = 5 ∨ (m = 6 ∨ m = 7) := by omega
     · by_cases h4 : 4 ∣ c.n
       · exact (uc22s2114_false_of_isL5_two c hL hmod h4 hBL hfaith).elim
       · exact hR4T hH c L hL hX hpow (Or.inl ⟨hmod, h4⟩) (hn3 hH c) hBL hfaith hk1
     · have hk : D.k = 1 := by
-        have h := h82 L ⟨hL.1, hL.2.1, by omega, Or.inl (PartTwo.s15_Three_qs_of_open hL.2.2)⟩
+        have h := h82 L ⟨hL.1, hL.2.1, by omega, Or.inl (Quasithin.E2.isQuasisimple_of_open hL.2.2)⟩
         unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
         rw [ite_eq_left h]
       refine hR4T hH c L hL hX hpow (Or.inr ⟨?_, hk⟩) (hn3 hH c) hBL hfaith hk1

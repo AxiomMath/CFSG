@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.RecognitionClosure
 public import Certificates.Certificate272037
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.GoursatKernel
+import Certificates.Kernel.W4Model.Fact
 
 public section
 
@@ -76,15 +77,12 @@ end
 
 section Model
 
-theorem uJ_satisfies_wRel : FreeGroup.lift uJ (FreeGroup.mk (wRel 4 1)) = 1 :=
-  Certificates.certificate272037.2.2.2
-
 theorem uJ_satisfies_W : SatisfiesJ3WordsW uJ := by
   intro r hr
   rcases List.mem_append.mp hr with h | h
   · have : r ∈ j3Words := List.mem_append.mpr (Or.inl h)
     exact uJ_satisfies r this
-  · rw [List.mem_singleton.mp h]; exact uJ_satisfies_wRel
+  · rw [List.mem_singleton.mp h]; exact CertificateChecks.KernelW4Model.w4_eq_one
 
 end Model
 

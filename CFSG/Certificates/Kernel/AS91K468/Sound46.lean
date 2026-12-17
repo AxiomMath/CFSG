@@ -3,6 +3,12 @@ module
 public import CFSG.Certificates.Kernel.AS91K468.Bfs
 public import CFSG.Quasithin.H13.L32NMatN
 public import CFSG.Certificates.Kernel.AS91K468.Common
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.Kernel.HJ12KT
+import CFSG.Shared.Certificates.Kernel.HJ12KSound
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -45,8 +51,6 @@ theorem g13Gens_eq (h : wordsOK46 = true) :
   rw [wordsOK46, Bool.and_eq_true, beq_iff_eq, beq_iff_eq] at h
   exact words_eqS _ (by decide +kernel) _ h.2
 
-theorem maskOfT (L : List ℕ) : CFSG.Quasithin.H13.AS91.Two.maskOf L = maskOf 0 L := rfl
-
 theorem w1Mask_eq : CFSG.Quasithin.H13.AS91.Two.w1Mask () = w1M := rfl
 
 theorem span_fix (A : List ℕ) : ∀ B : List ℕ, (∀ b ∈ B, CFSG.Quasithin.H13.MatNCert.mvN A b = b) →
@@ -70,7 +74,7 @@ theorem fixW1_eq (x : ℕ) :
     (CFSG.Quasithin.H13.AS91.Two.w1List.all fun c => appN (unpackA x) c == c) = fixW1 x := by
   rw [fixW1, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
   have e : ∀ c, (appN (unpackA x) c == c) = Nat.beq (mvNR (unpackQ x) c) c := fun c => by
-    rw [appNS, nat_beq]
+    rw [appNS, CFSG.KC.NatBuckets.beqN]
   simp only [e, Nat.beq_eq, mvNR_eq]
   exact ⟨fun H b hb => H b (w1B_sub b hb),
     fun H c hc => span_fix (unpackQ x) w1B H c (w1_span c hc)⟩
@@ -86,7 +90,7 @@ theorem fixMaskS (X : ℕ) :
     Bool.false_or]
   by_cases hv : v < 4096
   · rw [fixMask_testBit X hv, Bool.eq_iff_iff, List.contains_iff_mem, List.mem_filter,
-      List.mem_range, appNS, nat_beq]
+      List.mem_range, appNS, CFSG.KC.NatBuckets.beqN]
     exact ⟨fun h => h.2, fun h => ⟨hv, h⟩⟩
   · have h1 : (fixMask (unpackQ X)).testBit v = false := by
       rw [fixMask, foldl_and_testBit, fullM, Nat.testBit_two_pow_sub_one, decide_eq_false hv,
@@ -122,22 +126,19 @@ theorem eb_sound (St P Eb : List ℕ) (ES : enumGrp (st1Q.map unpackA) = St.map 
   · exact (all_map_congr fun x _ => fixW1_eq x).trans h2
   · exact (all_map_congr fun x hx => ofListS BP (ebQ_lt x hx)).trans h3
   · refine (all_map_congr fun x _ => ?_).trans h4
-    rw [mulRS, mulRS, beqS (mulQ_lt' _ _) (mulQ_lt' _ _)]
-  · rw [idRS, containsS BE oneQ_lt]
+    rw [mulRS, mulRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) (CFSG.KC.Mat12P.mulQ_lt _ _)]
+  · rw [idRS, Certificates.Kernel.HJ12K.contains_map BE oneQ_lt]
     exact h5
-  · rw [closedS _ _ BE]
+  · rw [AS91K45.closedCheck_A _ _ BE]
     exact h6
   · refine (all_map_congr fun x hx => ?_).trans h9
     rw [fixW1_eq x, ofListS BE (BS x hx)]
   · refine (all_map_congr fun g _ => ?_).trans h10
-    rw [imgMask_eq, nat_beq]
+    rw [imgMask_eq, CFSG.KC.NatBuckets.beqN]
   · refine (all_map_congr fun x _ => all_map_congr fun y _ => ?_).trans h11
-    rw [mulRS, mulRS, beqS (mulQ_lt' _ _) (mulQ_lt' _ _)]
+    rw [mulRS, mulRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) (CFSG.KC.Mat12P.mulQ_lt _ _)]
   · refine (all_map_congr fun x _ => ?_).trans h12
-    rw [mulRS, idRS, beqS (mulQ_lt' _ _) oneQ_lt]
-
-theorem invRS {g r : ℕ} (h : invOKQ g r = true) : Viol.invR (unpackA g) = unpackA r :=
-  invR_unpackA h
+    rw [mulRS, idRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) oneQ_lt]
 
 theorem hk_unpackA (a b : ℕ) (ha : a < 2 ^ 144) (hb : b < 2 ^ 144) :
     ((fun x : Array ℕ => x) (unpackA a) == (fun x : Array ℕ => x) (unpackA b)) = (a == b) :=
@@ -159,7 +160,7 @@ theorem ebOrbit_eq (hgens : gensOKQ g13Q = true)
     intro q _ f hf'
     rw [conjFs] at hf'
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hf'
-    exact mulQ_lt' _ _
+    exact CFSG.KC.Mat12P.mulQ_lt _ _
   have he : CFSG.Quasithin.H13.AS91.Two.ebRows.headD idR = unpackA (ebQ.headD oneQ) := by
     rw [ebRows_eq, idRS]
     rfl
@@ -234,7 +235,7 @@ theorem jF_eq (PF : List (ℕ × ℕ)) (BP : ∀ p ∈ PF, p.1 < 2 ^ 144) (m F :
         ((PF.filter fun rf => F &&& rf.2 == F).map Prod.fst).any fun b =>
           !Nat.beq (mulQ a b) (mulQ b a) :=
     any_map_congr fun a _ => any_map_congr fun b _ => by
-      rw [bne, mulRS, mulRS, beqS (mulQ_lt' _ _) (mulQ_lt' _ _)]
+      rw [bne, mulRS, mulRS, beqS (CFSG.KC.Mat12P.mulQ_lt _ _) (CFSG.KC.Mat12P.mulQ_lt _ _)]
   simp only [CFSG.Quasithin.H13.AS91.Two.jF, jFQ]
   rw [hC, List.length_map, popc_eq, hA]
 
@@ -251,8 +252,8 @@ theorem jAt_eq (PF : List (ℕ × ℕ)) (BP : ∀ p ∈ PF, p.1 < 2 ^ 144) (L : 
       L.all (CFSG.Quasithin.H13.AS91.Two.jF (PF.map fun p => (unpackA p.1, p.2)) w1M)) =
       jAt PF L (ofListP L) := by
   rw [jAt]
-  refine congrArg₂ (fun a b => a && b) (allc fun F _ => all_mapL fun rf _ => ?_)
-    (allc fun F _ => jF_eq PF BP w1M F)
+  refine congrArg₂ (fun a b => a && b) (CFSG.all_eq_of fun F _ => CFSG.all_mapL fun rf _ => ?_)
+    (CFSG.all_eq_of fun F _ => jF_eq PF BP w1M F)
   rw [Std.HashSet.contains_ofList, contains_mkey, memP_ofListP]
 
 end Certificates.Kernel.AS91K468

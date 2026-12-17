@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75O.AptHW
 public import CFSG.CGT.T75O.Syl
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -176,7 +177,7 @@ theorem le_MX {T : Subgroup G} (hT2 : IsPGroup 2 T)
   have := S.hyp.finite
   refine le_of_normalizes_of_card_le hT2 (isPGroup_MX c)
     (fun x hx => hTN x (MX_le_normalizer c hx)) fun K hK => ?_
-  exact (card_le_of_isPGroup_two hodd hG hK).trans (hk.trans (card_MX_ge c hint))
+  exact (card_le_of_card_eq hodd hG hK).trans (hk.trans (card_MX_ge c hint))
 
 variable [CharP F 2] [Finite F] (e : F →+* E) (he : ∀ s u, c.c5 s u = c.c5 (e u * s) 1)
 

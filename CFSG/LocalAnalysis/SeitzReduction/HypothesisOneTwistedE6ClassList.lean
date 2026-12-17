@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6ClassListFrames
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,30 +20,10 @@ variable {K : Type} [Field K]
         (∀ γ ∈ S, c γ ≠ 0 ∧ σ (c γ) = c γ) ∧
           g * ℓ * g⁻¹ = (S.map fun γ => pinnedX TwistTag.E6.tag K γ (c γ)).prod
 
-theorem twistedE6ClassList_exists_sigma_ne {f : ℕ} (hf : 1 ≤ f) [Finite K]
-    (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
-    ∃ d : K, σ d ≠ d := by
-  obtain ⟨ζ, hζ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  rw [Nat.card_units, hK] at hζ
-  have hq : 2 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
-  refine ⟨ζ, fun h => ?_⟩
-  rw [hσ] at h
-  have h1 : ζ ^ (2 ^ f - 1) = 1 := by
-    refine Units.ext ?_
-    have e : (ζ : K) ^ (2 ^ f - 1) * ζ = 1 * ζ := by
-      rw [← pow_succ, Nat.sub_add_cancel (by omega), one_mul, h]
-    rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact mul_right_cancel₀ ζ.ne_zero e
-  have h2 := orderOf_dvd_of_pow_eq_one h1
-  rw [hζ] at h2
-  have h3 := Nat.le_of_dvd (by omega) h2
-  have h4 : 2 ^ f < (2 ^ f) ^ 2 := by nlinarith
-  omega
-
 theorem exists_twistedE6_add_sigma_eq_one [CharP K 2] {f : ℕ} (hf : 1 ≤ f) [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     ∃ δ : K, δ + σ δ = 1 := by
-  obtain ⟨d, hd⟩ := twistedE6ClassList_exists_sigma_ne hf hK hσ
+  obtain ⟨d, hd⟩ := exists_twistedE6_sigma_ne hf hK hσ
   have hσσ : ∀ x : K, σ (σ x) = x := fun x => by
     have h := congrArg (fun g : K ≃+* K => g x) (twistedE6_sigma_pow_order hK hσ)
     simpa [TwistTag.order, pow_two] using h
@@ -215,7 +196,7 @@ theorem exists_conj_mem_twistedE6ClassReps_of_frameReduction {f : ℕ} (hf : 1 �
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hβ ⊢
       rcases hβ with rfl | rfl
       · exact Or.inr rfl
-      · exact Or.inl (permLattice_twistedE6_perm_perm _)
+      · exact Or.inl (HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm _)
   have hRF : ∀ γ ∈ R, ∀ β ∈ twistedE6Unit γ, β ∈ F := fun γ hγ β hβ =>
     List.mem_flatMap.2 ⟨γ, hγ, hβ⟩
   have hsym : ∀ a ∈ F, ∀ b ∈ F, a ≠ b → iform a b = 0 := by

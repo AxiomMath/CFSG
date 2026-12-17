@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Cert
-public import Certificates.Certificate22207
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsWords
+import Certificates.Kernel.LocalComp.L34RC.Glue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRCertInputs
 
 public section
 
@@ -19,7 +20,7 @@ structure RCertParts : Prop where
   four : fourOK enumR.tabs = true
 
 theorem rCertParts : RCertParts := by
-  have h := Certificates.certificate22207
+  have h := CertificateChecks.KernelLC.L34RC.rCert_true
   simp only [rCertOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -52,7 +53,7 @@ theorem sq_mem_S_of_pow_two {g : Equiv.Perm (Fin 42)} (hg : g ∈ R)
     g * g ∈ S := by
   obtain ⟨k, hk, hrep⟩ := enumerates_R.exists_pos hg
   have h := rCertParts.outSq
-  simp only [outSqOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
+  simp only [outSqOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h k hk with h' | h'
   · have := ((tabRep_powTwoTab hrep 8).beq_iff TabRep.idTab).2 h2
     rw [this] at h'
@@ -63,13 +64,13 @@ theorem eq_of_centOK {r : Equiv.Perm (Fin 42)} {rT : Tab} (hr : TabRep rT r)
     (hok : centOK enumR.tabs rT (centS rT) = true) {g : Equiv.Perm (Fin 42)} (hg : g ∈ R)
     (hgr : g * r = r * g) (hgC : ∀ c ∈ centralizer {r} ⊓ S, g * c = c * g) : g = 1 ∨ g = r := by
   obtain ⟨k, hk, hrep⟩ := enumerates_R.exists_pos hg
-  simp only [centOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [centOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     Bool.and_eq_false_iff] at hok
   rcases hok k hk with (h' | h') | h' | h'
   · exact absurd ((commT_iff hrep hr).2 hgr) (by rw [h']; decide)
   · exfalso
     have hall : allBelow (centS rT).size (fun i => commT enumR.tabs[k]! (centS rT)[i]!) = true := by
-      rw [allBelow_eq_true]
+      rw [KS.BfsReplay.allBelow_iff]
       intro i hi
       obtain ⟨c, hc, hrepc⟩ := (enumerates_cent hr).exists_elt hi
       exact (commT_iff hrep hrepc).2 (hgC c hc)
@@ -95,7 +96,7 @@ theorem card_le_four_of_odd {g : Equiv.Perm (Fin 42)} (hg : g ∈ R)
   classical
   obtain ⟨k, hk, hrep⟩ := enumerates_R.exists_pos hg
   have h := rCertParts.inner
-  simp only [innerOddOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [innerOddOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     Bool.and_eq_false_iff, decide_eq_true_eq] at h
   have hcount :
       countBelow (centS r₁T).size (fun i => commT enumR.tabs[k]! (centS r₁T)[i]!) ≤ 4 := by
@@ -150,7 +151,7 @@ theorem exists_four {u v : Equiv.Perm (Fin 42)} (hu : u ∈ R)
   obtain ⟨i, hi, hri⟩ := hinv hk hrepu hur hu2 hu1
   obtain ⟨j, hj, hrj⟩ := hinv hl hrepv hvr hv2 hv1
   have h := rCertParts.four
-  simp only [fourOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_true] at h
+  simp only [fourOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_true] at h
   obtain ⟨m, hm⟩ := exists_tabRep_topInv (hri.comp hrj) 8
   rcases h i hi j hj with (h' | h') | h'
   · exact absurd ((commT_iff hri hrj).1 h') huv

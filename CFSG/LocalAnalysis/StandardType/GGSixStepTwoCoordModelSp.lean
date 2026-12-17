@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoToralClassical
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestSpFrame
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -29,15 +31,15 @@ theorem mem_signs {p : ℕ} {u : (ZMod p)ˣ} : u ∈ signs p ↔ u = 1 ∨ u = -
 variable {F : Type} [Field F] {n : ℕ}
 
 @[expose] noncomputable def spDiag (u : Fin n → Fˣ) : StatedSp n F :=
-  ⟨TauCeti.diagGL (TableBSymp.pairedUnits u), TableBSymp.diagGL_pairedUnits_mem u⟩
+  ⟨Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits u), TableBSymp.diagGL_pairedUnits_mem u⟩
 
 theorem coe_spDiag (u : Fin n → Fˣ) :
-    (spDiag u : GL (Fin n ⊕ Fin n) F) = TauCeti.diagGL (TableBSymp.pairedUnits u) :=
+    (spDiag u : GL (Fin n ⊕ Fin n) F) = Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits u) :=
   rfl
 
 theorem spDiag_mul (u v : Fin n → Fˣ) : spDiag (u * v) = spDiag u * spDiag v := by
   apply Subtype.ext
-  change TauCeti.diagGL _ = TauCeti.diagGL _ * TauCeti.diagGL _
+  change Matrix.GeneralLinearGroup.diagonal _ = Matrix.GeneralLinearGroup.diagonal _ * Matrix.GeneralLinearGroup.diagonal _
   rw [← map_mul]
   congr 1
   funext x
@@ -45,15 +47,15 @@ theorem spDiag_mul (u v : Fin n → Fˣ) : spDiag (u * v) = spDiag u * spDiag v 
 
 theorem spDiag_one : spDiag (1 : Fin n → Fˣ) = 1 := by
   apply Subtype.ext
-  change TauCeti.diagGL _ = 1
-  rw [← map_one TauCeti.diagGL]
+  change Matrix.GeneralLinearGroup.diagonal _ = 1
+  rw [← map_one Matrix.GeneralLinearGroup.diagonal]
   congr 1
   funext x
   rcases x with i | i <;> simp [TableBSymp.pairedUnits]
 
 theorem spDiag_injective : Function.Injective (spDiag (F := F) (n := n)) := by
   intro u v h
-  have h1 := TauCeti.diagGL_injective (congrArg Subtype.val h)
+  have h1 := Matrix.GeneralLinearGroup.diagonal_injective (congrArg Subtype.val h)
   funext i
   exact congrFun h1 (Sum.inl i)
 
@@ -105,8 +107,8 @@ theorem spPerm_conj_spDiag [CharP F 2] (sw : Fin n → Bool) (π : Equiv.Perm (F
     (spPerm sw π)⁻¹ * spDiag u * spPerm sw π =
       spDiag (fun i => if sw i then (u (π i))⁻¹ else u (π i)) := by
   apply Subtype.ext
-  change (TauCeti.permutationGL (signedPerm sw π))⁻¹ * TauCeti.diagGL (TableBSymp.pairedUnits u) *
-      TauCeti.permutationGL (signedPerm sw π) = TauCeti.diagGL (TableBSymp.pairedUnits _)
+  change (TauCeti.permutationGL (signedPerm sw π))⁻¹ * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits u) *
+      TauCeti.permutationGL (signedPerm sw π) = Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits _)
   have h := TauCeti.mul_diagGL_of_coe_eq_permMatrix
     (TauCeti.permutationGL (k := F) (signedPerm sw π)⁻¹) (signedPerm sw π)
     (by rw [TauCeti.permutationGL_coe, inv_inv]) (TableBSymp.pairedUnits u)
@@ -133,7 +135,7 @@ variable {G : Type} [Group G] {p : ℕ} [NeZero p] (ψ : StatedSp n F →* G) (A
     have h : (fun i => ζ ^ (toAdd (a * b) i).val) =
         (fun i => ζ ^ (toAdd a i).val) * fun i => ζ ^ (toAdd b i).val := by
       funext i
-      simp only [toAdd_mul, Pi.add_apply, Pi.mul_apply, CoordSL.pow_val_add hζ]
+      simp only [toAdd_mul, Pi.add_apply, Pi.mul_apply, pow_val_add_of_pow_eq_one hζ]
     rw [h, spDiag_mul, ← map_mul]
     congr 1
     group
@@ -224,7 +226,7 @@ variable {G : Type} [Group G] {p : ℕ} [NeZero p] [CharP F 2] (ψ : StatedSp n 
 omit [CharP F 2] in
 theorem pow_val_neg (hζ' : ζ ^ p = 1) (a : ZMod p) : ζ ^ (-a).val = (ζ ^ a.val)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
-  rw [← CoordSL.pow_val_add hζ', neg_add_cancel, ZMod.val_zero, pow_zero]
+  rw [← pow_val_add_of_pow_eq_one hζ', neg_add_cancel, ZMod.val_zero, pow_zero]
 
 theorem exists_move_mem {Bs : Subgroup G} (hBs : (frameHom ψ A₀ hζ).range = Bs)
     (π : Equiv.Perm (Fin n)) (η : Fin n → (ZMod p)ˣ) (hη : ∀ i, η i ∈ signs p) :

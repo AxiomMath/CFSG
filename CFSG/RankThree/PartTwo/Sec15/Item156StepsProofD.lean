@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 import CFSG.RankThree.PartTwo.Sec15.Item152GenProofTheta
 public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofGen
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +40,7 @@ theorem commute_of_mk_mem_inf_centralizer {L : Subgroup G} (S : Sylow 3 ↥L) {b
   have hk' : ((s * b)⁻¹ * (b * s)) ^ 3 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  have h2 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hθ.2.2.1 h1 hk'
+  have h2 := eq_one_of_mem_of_pow_three_pow hθ.2.2.1 h1 hk'
   calc s * b = (s * b) * ((s * b)⁻¹ * (b * s)) := by rw [h2, mul_one]
     _ = b * s := by group
 
@@ -95,7 +98,7 @@ theorem exists_d_of_mem_sectionCentralizer
     have hbL : b ∈ L := hb.2
     have hb3 : b ^ 3 = 1 := hA.1.2 b hb.1
     have hbN : b ∈ Subgroup.normalizer ((X ⊓ L : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf hAX hD.le_normalizer hb.1
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hD.le_normalizer hb.1
     have hcovb := map_inf_centralizer_eq_top inf_le_left hbN hb3 hbC hW
     have hdvd := card_dvd_card_map_of_cover hXq (isPGroup_center_of_type hXq htype') hθL2
       (inf_le_left.trans inf_le_left) (inf_le_left.trans inf_le_right) hcovb
@@ -132,14 +135,14 @@ theorem exists_d_of_mem_sectionCentralizer
       Subgroup.centralizer ((P : Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L)) :
         Set (↥L ⧸ aschbacherSolvableCore 3 ↥L)) :
           Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L)) = 3 := by
-    rw [← Sec14.map_subtype_center_eq,
+    rw [← map_center,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact hH.1.2.2.2
   have hd3 : d ^ 3 = 1 := hA.1.2 d hdA
   have hdbar1 : π ⟨d, hdL⟩ ≠ 1 := by
     intro h1
     have hmem : (⟨d, hdL⟩ : ↥L) ∈ aschbacherSolvableCore 3 ↥L := (QuotientGroup.eq_one_iff _).mp h1
-    have h2 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hθ.2.2.1 hmem (k := 1)
+    have h2 := eq_one_of_mem_of_pow_three_pow hθ.2.2.1 hmem (k := 1)
       (Subtype.ext (by simpa using hd3))
     exact hd1 (congrArg Subtype.val h2)
   have hZd : (P : Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L)) ⊓
@@ -171,7 +174,7 @@ theorem exists_d_of_mem_sectionCentralizer
         Subgroup.coe_pow, Subgroup.coe_one]
       rw [hcomm.mul_pow, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3,
         one_zpow, one_mul, inv_pow, hA.1.2 b hb.1, inv_one]
-    have h4 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hθ.2.2.1 hmem h3
+    have h4 := eq_one_of_mem_of_pow_three_pow hθ.2.2.1 hmem h3
     have h5 : d ^ k * b⁻¹ = 1 := by
       have := congrArg Subtype.val h4
       simpa using this

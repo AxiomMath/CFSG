@@ -205,11 +205,6 @@ theorem mem_statedScalars_of_comm_mod (hK : PiField π p f K) (hq : ModThree π 
   exact mem_statedScalars_of_commute hπ hq' hτ hτ1 fun s hs =>
     commute_of_comm_mod_scalars hw s hs
 
-theorem mk_eq_one_iff_mem_statedScalars {w : GL (Fin 3) K} :
-    ProjGenLinGroup.mk w = 1 ↔ w ∈ StatedScalars (Fin 3) K := by
-  rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
-  rfl
-
 theorem center_projImage_eq_bot (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     [Group.IsPerfect (projImage (slPi π 3 (p ^ f) K))] :
     Subgroup.center (projImage (slPi π 3 (p ^ f) K)) = ⊥ := by

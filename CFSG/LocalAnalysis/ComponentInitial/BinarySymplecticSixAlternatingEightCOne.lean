@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightExtraspecial
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -56,7 +59,7 @@ theorem exists_C :
     intro w
     apply Multiplicative.toAdd.injective
     simp only [hYdef, map_mul, map_pow, toAdd_mul, toAdd_pow, hyτ,
-      OddQuadraticFive.val_nsmul_eq_smul]
+      val_nsmul_eq_smul]
     conv_rhs => rw [← eb.sum_repr (Multiplicative.toAdd w), Fin.sum_univ_four]
   have hsq : ∀ g : 𝒟₁, Group.Abelianization.of g ^ 2 = 1 := fun g => by
     rw [← map_pow, hof]
@@ -66,8 +69,8 @@ theorem exists_C :
       map_one' := by rw [hY1, map_one]
       map_mul' := by
         intro w₁ w₂
-        simp only [hYdef, map_mul, map_pow, toAdd_mul, map_add, Finsupp.add_apply,
-          OddQuadraticFive.pow_val_add_of_sq (hsq _)]
+        simp only [hYdef, map_mul, map_pow, toAdd_mul, map_add, add_apply,
+          pow_val_add_ch611 (hsq _)]
         ac_rfl } with hYbar
   set C : Subgroup 𝒟₁ := MonoidHom.eqLocus Group.Abelianization.of (Ybar.comp τ₁) with hC
   have hmemC : ∀ d, d ∈ C ↔ (Y (τ₁ d))⁻¹ * d ∈ OddQuadraticFive.subA θD := fun d => by
@@ -113,7 +116,7 @@ theorem trMap_ut (a u : 𝔼) (t : ZMod 2) :
     ((u, t), 0) + trMap a (((u, t), 0) : (𝔼 × ZMod 2) × ZMod 2) = ((0, b u a), 0) := by
   rw [trMap_apply]
   simp only [Prod.mk_add_mk, zero_smul, add_zero, zero_mul]
-  rw [add_self_eq_zero_zmod_two, ← add_assoc, add_self_eq_zero_zmod_two, zero_add]
+  rw [f2_add_self, ← add_assoc, f2_add_self, zero_add]
 
 theorem comm_pt₁_pt₁' (d : 𝒟₁) (u : 𝔼) (t : ZMod 2) :
     (pt₁ hzC hz hb φ he ((u, t), 0))⁻¹ * (d : G)⁻¹ * pt₁ hzC hz hb φ he ((u, t), 0) * d =
@@ -278,7 +281,7 @@ theorem exists_extraspecial :
         obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hiN
         rw [← hk, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast,
           ptB₁_eq, sq,
-          ← pt₁_add, add_self_eq_zero_zmod_two, pt₁_zero, _root_.one_zpow]
+          ← pt₁_add, f2_add_self, pt₁_zero, _root_.one_zpow]
       have hcN : c ∈ 𝒩₁ := hDN (map_subtype_le _ hc)
       have hc'N : (c' : G) ∈ 𝒩₁ := hDN (map_subtype_le _ c'.2)
       change (c' : G) * c ^ 2 = c ^ 2 * c'
@@ -306,9 +309,9 @@ theorem exists_extraspecial :
       have h := hAB _ hxC (mem_subgroupOf.2 hxB)
       rw [← map_subA hzC hsup hinf hz hb hnd hV φ he halt]
       exact ⟨_, h, rfl⟩
-    · exact le_inf hA₁C₁ (fun x hx => mem_sup_left hx)
+    · exact le_inf hA₁C₁ (fun x hx => Subgroup.mem_sup_left hx)
   have hzD : z ∈ 𝒟₁ := ptSub_le_ptD₁ hzC hsup hinf hz hb hnd hV φ he halt
-    (mem_sup_right (mem_zpowers z))
+    (Subgroup.mem_sup_right (mem_zpowers z))
   have hprod : ((zpowers z : Set G) * (C₁ : Set G)) = 𝒟₁ := by
     ext d
     constructor
@@ -365,7 +368,7 @@ theorem exists_extraspecial :
         _ = 32 := (ptA_facts he hb hnd φ).2.2.1
     have hidxC₁ : C₁.relIndex 𝒟₁ = 2 := by
       have h : Nat.card C₁ * C₁.relIndex 𝒟₁ = Nat.card 𝒟₁ :=
-        card_mul_relIndex_of_le (map_subtype_le C)
+        ComponentClassification.AutL2Facts.card_mul_relIndex (map_subtype_le C)
       rw [hcardC₁, card_ptD₁] at h
       omega
     have hidx' : (C₁ ⊓ F).relIndex F ≤ 2 := by
@@ -374,7 +377,7 @@ theorem exists_extraspecial :
       refine h1.trans ?_
       rw [← hidxC₁]
       exact relIndex_le_of_le_right hFD (by rw [hidxC₁]; norm_num)
-    have h := card_mul_relIndex_of_le (inf_le_right : C₁ ⊓ F ≤ F)
+    have h := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : C₁ ⊓ F ≤ F)
     rw [hcardF] at h
     have : Nat.card (C₁ ⊓ F : Subgroup G) * (C₁ ⊓ F).relIndex F ≤ 32 * 2 :=
       Nat.mul_le_mul hcardI hidx'

@@ -54,12 +54,12 @@ theorem smear_inf_sSup_diff_eq_bot (hΩ : IsDirectProduct Ω H)
     (hF : ∀ f ∈ F, ∀ J ∈ Ω, J.map (MulAut.conj f).toMonoidHom ∈ Ω) (hQ : Q ∈ Ω) :
     smear Q F ⊓ sSup (Ω \ {Q}) = ⊥ := by
   have hsub : RegFam.conjOrbit Q F ⊆ Ω := RegFam.conjOrbit_subset hQ hF
-  have hS := CentralizerK.isDirectProduct_of_subset hΩ hsub
+  have hS := Near.Thm210.isDirectProduct_of_subset hΩ hsub
   have hQS : Q ∈ RegFam.conjOrbit Q F := RegFam.self_mem_conjOrbit Q F
   have hA : ∀ a ∈ F, ∀ J ∈ RegFam.conjOrbit Q F,
       J.map (MulAut.conj a).toMonoidHom ∈ RegFam.conjOrbit Q F := by
     rintro a ha _ ⟨f, hf, rfl⟩
-    exact ⟨a * f, mul_mem ha hf, Near.Thm210.map_conj_map_conj Q f a⟩
+    exact ⟨a * f, mul_mem ha hf, Subgroup.map_conj_map_conj Q f a⟩
   have htrans : ∀ K ∈ RegFam.conjOrbit Q F, ∃ a ∈ F, K = Q.map (MulAut.conj a).toMonoidHom :=
     fun K hK => hK
   have hbot := inf_centralizer_inf_sSup_eq_bot_of_transitive hS hA hQS htrans
@@ -70,7 +70,7 @@ theorem smear_inf_sSup_diff_eq_bot (hΩ : IsDirectProduct Ω H)
   rw [RegFam.orbitClosure_eq_sSup_conjOrbit] at hxo
   have hsup : x ∈ Q ⊔ sSup (RegFam.conjOrbit Q F \ {Q}) := (hS.isDirectPair hQS).sup_eq ▸ hxo
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    (mem_sup_iff_of_commute (hS.commute_sSup_diff hQS)).mp hsup
+    (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hS.commute_sSup_diff hQS)).mp hsup
   have hbΩ : b ∈ sSup (Ω \ {Q}) :=
     sSup_le_sSup (show RegFam.conjOrbit Q F \ {Q} ⊆ Ω \ {Q} from
       fun K hK => ⟨hsub hK.1, hK.2⟩) hb
@@ -115,7 +115,7 @@ theorem smear_inf_centralizer_eq_bot (hΩ : IsDirectProduct Ω H)
   have hxH : x ∈ H := hΩ.sSup_eq ▸ (show x ∈ sSup Ω from
     (orbitClosure_le fun f hf => le_sSup (hF f hf Q₀ hQ₀)) (smear_le_orbitClosure Q₀ F hxL))
   have hsup : x ∈ Q ⊔ sSup (Ω \ {Q}) := (hΩ.isDirectPair hQ).sup_eq ▸ hxH
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute (hΩ.commute_sSup_diff hQ)).mp hsup
+  obtain ⟨a, ha, b, hb, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hΩ.commute_sSup_diff hQ)).mp hsup
   have hbR : ∀ r ∈ R, r * b = b * r := fun r hr =>
     (hΩ.commute_sSup_diff hQ r (hRQ hr) b hb).eq
   have haC : a ∈ Subgroup.centralizer (R : Set G) := by

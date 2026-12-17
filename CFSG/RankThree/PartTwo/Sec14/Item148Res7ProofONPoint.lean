@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem le_normalizer_of_le_sup148 {X R : Subgroup G} {b : G} (hX : X ∈ thetaC
   set θC := inSubgroup (aschbacherSolvableCore 3) C with hθCdef
   by_contra hgX
   set X' := X.map (MulAut.conj g).toMonoidHom with hX'def
-  have hX' : X' ∈ thetaComponentsAt 3 b := Sec6.map_conj_mem_thetaComponentsAt hgC hX
+  have hX' : X' ∈ thetaComponentsAt 3 b := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hgC hX
   have hne : X ≠ X' := Sec6.ne_map_conj_of_not_mem_normalizer hgX
   have hcomm : ⁅X, X'⁆ ≤ θC := Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hX hX' hne
   have hXC : X ≤ C := le_centralizer_of_mem_thetaComponentsAt hX
@@ -72,7 +73,7 @@ theorem le_normalizer_of_le_sup148 {X R : Subgroup G} {b : G} (hX : X ∈ thetaC
     have h := (solvable_prime_complement_core_characterization (H := ↥C) Nat.prime_three).2.2.1
     rwa [hθCdef, inSubgroup, Subgroup.card_map_of_injective C.subtype_injective]
   have hR3' : ¬ 3 ∣ Nat.card R := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hR3
-  have hdvd := Main148.card_sup_dvd_of_le_normalizer148 θC R hRθ
+  have hdvd := card_sup_dvd_mul_of_le_normalizer θC R hRθ
   have h3X' : 3 ∣ Nat.card X' := by
     rwa [hX'def, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have h3N : 3 ∣ Nat.card θC * Nat.card R :=

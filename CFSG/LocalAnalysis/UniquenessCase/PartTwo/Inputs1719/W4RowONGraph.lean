@@ -38,7 +38,7 @@ theorem exists_inv_seven_of_graph (A : GL (Fin 3) PSL3Four.F4)
         orderOf y = 7 := by
   obtain ⟨-, ⟨H, C, -, hHC, hC⟩, -⟩ :=
     UnitaryHigher.even_linear_pure_graph_involution_normal_forms (K := PSL3Four.F4) (f := 2)
-      (by norm_num) CFSG.Sporadic.ONOddCore.card_F4 (le_refl 3) A hA
+      (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4' (le_refl 3) A hA
   have hC1 : C = 1 := by
     rcases hC with ⟨h, -⟩ | ⟨r, hr, -⟩
     · exact Units.ext h

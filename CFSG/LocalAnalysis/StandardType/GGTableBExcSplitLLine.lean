@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLVac
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenOrth
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestCenter
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -23,8 +26,8 @@ theorem ggNoInvariantLineTorus_of_reflElt [Finite R] (hp : p.Prime) {I : Set (Mu
     (hC : GGCenterCoprime p R) (h : GGTorusReflElt p r R) : GGNoInvariantLineTorus p r R I := by
   intro Eh hEhI hEhA hr h3
   refine ⟨hC, fun Λ hΛ hΛp => ?_⟩
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := OrthRest.conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_inj_of_center_bot hZ
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hmap : E.map (MulAut.conj : R →* MulAut R) = Eh := by
     rw [hE, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -57,7 +60,7 @@ theorem ggNoInvariantLineTorus_of_reflElt [Finite R] (hp : p.Prime) {I : Set (Mu
   have hinv : ∀ i, ∀ y ∈ Λ', n i * y * (n i)⁻¹ ∈ Λ' := by
     intro i y hy
     have hwN : MulAut.conj (n i) ∈ Subgroup.normalizer (Eh : Set (MulAut R)) := by
-      refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+      refine mem_normalizer_of_forall fun b hb => ?_
       obtain ⟨z, rfl⟩ := hI (hEhI hb)
       have hz : z ∈ E := hb
       have h1 := hWE i z hz

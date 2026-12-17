@@ -41,7 +41,7 @@ theorem rank_ge_of_model (hGA : GriessAllModelsStatement) {L : Type} [Group L] [
     · exact absurd h0 hn0
     obtain ⟨hadm, K, _, _, hK, ⟨e'⟩⟩ := hcl
     have hmm : LieModel (StatedProj (StatedSL n K)) .PSL n p f :=
-      lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+      Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
     have hga : (genericOrders .PSL n p f).1 = Nat.gcd n (p ^ f - 1) := rfl
     have hrn : r ∣ n := by rw [hga] at ha; exact ha.trans (Nat.gcd_dvd_left _ _)
@@ -68,7 +68,7 @@ theorem rank_ge_of_model (hGA : GriessAllModelsStatement) {L : Type} [Group L] [
     · exact absurd h0 hn0
     obtain ⟨hadm, K, _, _, hK, ⟨e'⟩⟩ := hcl
     have hmm : LieModel (StatedProj (StatedSU n (p ^ f) K)) .PSU n p f :=
-      lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+      Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
     have hga : (genericOrders .PSU n p f).1 = Nat.gcd n (p ^ f + 1) := rfl
     have hrn : r ∣ n := by rw [hga] at ha; exact ha.trans (Nat.gcd_dvd_left _ _)

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516TwoCoord
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Mod
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Orth
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,13 +57,13 @@ theorem mem_of_commute [Finite G] (hS : Setting516 T L D R) {F : Type} [Field F]
     exact ⟨z.2, Subgroup.mem_centralizer_iff.mp hz⟩
   have hKLT : K ≤ L ⊔ T := fun y hy => (hKmem y hy).1
   have hKn : L ⊔ T ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem fun y hy => by
+    mem_normalizer_of_forall_conj_mem fun y hy => by
       obtain ⟨hyLT, hy1⟩ := hKmem y hy
       refine hmemK _ (mul_mem (mul_mem hg hyLT) (inv_mem hg)) fun a ha => ?_
       have hgL : g ∈ Subgroup.normalizer (L : Set G) :=
         sup_le Subgroup.le_normalizer hS.le_normalizer hg
       have hgH : conjAct R ⟨g, hLTR hg⟩ ∈ Subgroup.normalizer (H : Set (MulAut ↥R)) :=
-        conjAct_mem_normalizer_autOn ⟨g, hLTR hg⟩ hgL
+        S15223P4.B.conjAct_mem_normalizer_autOn ⟨g, hLTR hg⟩ hgL
       have ha' : (conjAct R ⟨g, hLTR hg⟩)⁻¹ * a * conjAct R ⟨g, hLTR hg⟩ ∈ H := by
         have := (Subgroup.mem_normalizer_iff.mp (inv_mem hgH) a).mp ha
         simpa using this
@@ -85,8 +89,8 @@ theorem mem_of_commute [Finite G] (hS : Setting516 T L D R) {F : Type} [Field F]
     rcases hS.simple _ inf_le_left hnorm with hle | heq
     · exact hle
     · exfalso
-      obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_two_lt_card hF
-      obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp (ψ.symm (diagSL hc0)).2
+      obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one hF
+      obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm (diagSL hc0)).2
       obtain ⟨hgLT, hg1⟩ := hKmem _ (heq.symm.le hgL).2
       have hu := hg1 _ (ψ.symm (unipSL 1)).2
       have hg' : conjAct R ⟨(g : G), hLTR hgLT⟩ = ((ψ.symm (diagSL hc0) : ↥H) : MulAut ↥R) :=
@@ -130,7 +134,7 @@ theorem QCoord.beta_conj {L N T : Subgroup G} {F : Type} [Field F]
   have hsL : (s : G) ∈ L := (Subgroup.mem_inf.mp s.2).2
   apply hinj
   rw [← hβ ⟨b * s * b⁻¹, hbs⟩,
-    ← upper_conj_unipSL (hc.upper hbL (Subgroup.mem_inf.mp hb).2) (Multiplicative.toAdd (β s)),
+    ← upper_conj_unipSL_ch615 (hc.upper hbL (Subgroup.mem_inf.mp hb).2) (Multiplicative.toAdd (β s)),
     ← hβ s, ← map_inv, ← map_mul, ← map_mul]
   congr 1
   rw [← map_inv, ← map_mul, ← map_mul]
@@ -248,10 +252,10 @@ theorem prodHom_bijective : Function.Bijective h.prodHom := by
   · rw [injective_iff_map_eq_one]
     intro p hp
     have h1 : (p.1 : G) * p.2 = 1 := congrArg Subtype.val hp
-    have h2 := eq_of_mul_eq h.disj p.1.2 W₁.one_mem p.2.2 W₂.one_mem (h1.trans (mul_one 1).symm)
+    have h2 := CFSG.eq_of_mul_eq_of_inf_eq_bot h.disj p.1.2 W₁.one_mem p.2.2 W₂.one_mem (h1.trans (mul_one 1).symm)
     exact Prod.ext (Subtype.ext h2.1) (Subtype.ext h2.2)
   · intro w
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup'
       (fun a ha b hb => h.comm (h.W₁_le ha) (h.W₂_le hb)) (h.sup.ge w.2)
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
 
@@ -272,7 +276,7 @@ theorem prodR_symm_conj {g : G} (hgR : g ∈ Subgroup.normalizer (R : Set G))
       (conjAct W₁ ⟨g, hg₁⟩ (h.prodR.symm w).1, conjAct W₂ ⟨g, hg₂⟩ (h.prodR.symm w).2) := by
   rw [MulEquiv.symm_apply_eq]
   apply Subtype.ext
-  rw [h.coe_prodR, conjAct_apply_coe, conjAct_apply_coe, conjAct_apply_coe,
+  rw [h.coe_prodR, Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe,
     ← h.mul_prodR_symm w]
   group
 
@@ -282,7 +286,7 @@ theorem prodR_symm_mem {w : ↥R} (hw : (w : G) ∈ Subgroup.centralizer ((T ⊓
       ((h.prodR.symm w).2 : G) ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) := by
   constructor <;> rw [Subgroup.mem_centralizer_iff] <;> intro s hs <;>
   · have hsL : s ∈ L := (Subgroup.mem_inf.mp hs).2
-    have h1 := conj_eq_of_conj_mul_eq h.disj (h.nat₁.1 hsL) (h.nat₂.1 hsL)
+    have h1 := fix_of_mul_fix h.disj (h.nat₁.1 hsL) (h.nat₂.1 hsL)
       (h.prodR.symm w).1.2 (h.prodR.symm w).2.2 (by
         rw [h.mul_prodR_symm w, Subgroup.mem_centralizer_iff.mp hw s hs,
           mul_inv_cancel_right])
@@ -425,8 +429,8 @@ theorem act_eq_smul {b : G} (hb : b ∈ borelL T L) (x : Fin 2 → F₁) :
       (conjAct h.W ⟨b, h.borel_le_normalizer_W hb⟩ w) =
         conjAct R ⟨b, h.L_le_R hbL⟩ (Subgroup.inclusion inf_le_left w) := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
-    exact conjAct_apply_coe _ _
+    rw [Ch4.G2Ru.conjAct_apply_coe]
+    exact Ch4.G2Ru.conjAct_apply_coe _ _
   have hdec := h.prodR_symm_conj (h.L_le_R hbL) (h.nat₁.1 hbL) (h.nat₂.1 hbL)
     (Subgroup.inclusion inf_le_left w)
   rw [← hp] at hdec
@@ -470,7 +474,7 @@ theorem chi_conj_of_linear {t : G} (ht : t ∈ T)
   rw [hmul, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h.act_eq_smul hb] at hact
   have h1 := hlin ((ψ₁ (autHom h.nat₁.1 ⟨b, (Subgroup.mem_inf.mp hb).1⟩) :
     Matrix (Fin 2) (Fin 2) F₁) 0 0) ((Semi516.act h.coord t hT)⁻¹ ![1, 0])
-  rw [h1, Semi516.perm_apply_inv] at hact
+  rw [h1, ComponentClassification.RankTwoAlt.perm_apply_inv] at hact
   have h2 := congrFun hact 0
   simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, mul_one] at h2
   exact h2.symm
@@ -518,10 +522,10 @@ theorem hyp [Finite G] [Finite F₁] [CharP F₁ 2] : Semi516.Hyp h.coord T (bor
     have htS : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
       hS.T_le_normalizer_inf ht
     set τ : Subgroup.normalizer ((autOn L R : Subgroup (MulAut ↥R)) : Set (MulAut ↥R)) :=
-      ⟨conjAct R ⟨t, htR⟩, conjAct_mem_normalizer_autOn ⟨t, htR⟩ htL⟩ with hτ
+      ⟨conjAct R ⟨t, htR⟩, S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, htR⟩ htL⟩ with hτ
     have hτP : (τ : MulAut ↥R) ∈
         Subgroup.normalizer ((autOn (T ⊓ L) R : Subgroup (MulAut ↥R)) : Set (MulAut ↥R)) :=
-      conjAct_mem_normalizer_autOn ⟨t, htR⟩ htS
+      S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, htR⟩ htS
     obtain ⟨h₀, σ, hh₀, hασ, -⟩ :=
       exists_upper_of_normalizes hn1 h.card (r.trans ψ₁) hP_R τ hτP
     have hσ1 : σ = 1 := by
@@ -546,7 +550,7 @@ theorem hyp [Finite G] [Finite F₁] [CharP F₁ 2] : Semi516.Hyp h.coord T (bor
       rw [e1] at e2
       have hupδ : ((r.trans ψ₁) (autHom hLR ⟨δ, hδL⟩) : Matrix (Fin 2) (Fin 2) F₁) 1 0 = 0 :=
         upper_of_mem_normalizer _ hP_R _
-          (conjAct_mem_normalizer_autOn ⟨δ, hLR hδL⟩ (Subgroup.mem_inf.mp hδB).2)
+          (S15223P4.B.conjAct_mem_normalizer_autOn ⟨δ, hLR hδL⟩ (Subgroup.mem_inf.mp hδB).2)
       have e3 := (upper_conj_map σ hh₀ hupδ).2
       rw [← e2, h.psiR_autHom, h.psiR_autHom, hδc] at e3
       rw [← e3, h.chi_conj_of_linear ht hlin hδB htδ, hδc]
@@ -557,7 +561,7 @@ theorem hyp [Finite G] [Finite F₁] [CharP F₁ 2] : Semi516.Hyp h.coord T (bor
       apply (r.trans ψ₁).injective
       rw [hασ, hσ1, map_mul, map_mul, map_inv, he₀, MulEquiv.apply_symm_apply]
       rfl
-    obtain ⟨l, hlL, hle₀⟩ := mem_autOn_iff.mp e₀.2
+    obtain ⟨l, hlL, hle₀⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp e₀.2
     have hxLT : (l : G)⁻¹ * t ∈ L ⊔ T :=
       mul_mem (inv_mem (Subgroup.mem_sup_left hlL)) htLT
     have hxc : ∀ a ∈ autOn L R, a * conjAct R ⟨(l : G)⁻¹ * t, hLTR hxLT⟩ =
@@ -616,7 +620,7 @@ theorem hyp [Finite G] [Finite F₁] [CharP F₁ 2] : Semi516.Hyp h.coord T (bor
       exact this.symm
     have hupR : ((r.trans ψ₁) (autHom hLR ⟨δ, hδL⟩) : Matrix (Fin 2) (Fin 2) F₁) 1 0 = 0 :=
       upper_of_mem_normalizer (r.trans ψ₁) hP_R _
-        (conjAct_mem_normalizer_autOn ⟨δ, hLR hδL⟩ hδS)
+        (S15223P4.B.conjAct_mem_normalizer_autOn ⟨δ, hLR hδL⟩ hδS)
     have h00R : ((r.trans ψ₁) (autHom hLR ⟨δ, hδL⟩) : Matrix (Fin 2) (Fin 2) F₁) 0 0 = 1 := by
       rw [h.psiR_autHom]
       exact h00
@@ -625,7 +629,7 @@ theorem hyp [Finite G] [Finite F₁] [CharP F₁ 2] : Semi516.Hyp h.coord T (bor
       (hP_R _).mpr ⟨_, hu⟩
     have hδT : δ ∈ T := mem_of_conjAct_mem_autOn hS.centralizer_le ⟨δ, hLR hδL⟩
       (Subgroup.mem_sup_left hδL) hmem
-    exact eq_one_of_mem_of_odd hS.hall.2.1 hS.isPGroup hδD hδT
+    exact ggEq_one_of_mem_odd_of_mem_two hS.hall.2.1 hS.isPGroup hδD hδT
 
 theorem le_two [Finite G] [Finite F₁] [CharP F₁ 2] (hW : IsElemAbelian 2 h.W)
     (hq : qhatInt (T ⊔ D) h.W hW ≤ 2) : n ≤ 2 := by

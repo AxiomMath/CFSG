@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173MixedStd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniVanish
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173MixedShape
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,18 +22,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.Par
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ} {l : ℕ} {U : Fin l → Submodule F V}
   {ρ : Fin l → ↥(orthDerived Q)} {i j : Fin l} {A : Subgroup ↥(orthDerived Q)} {d : ↥(orthDerived Q)}
-
-theorem exists_fin_ne_three (hl : 4 ≤ l) (i j k : Fin l) : ∃ m : Fin l, m ≠ i ∧ m ≠ j ∧ m ≠ k := by
-  by_contra hno
-  push Not at hno
-  have hsub : (Finset.univ : Finset (Fin l)) ⊆ {i, j, k} := fun m _ => by
-    by_contra hm
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
-    exact hm.2.2 (hno m hm.1 hm.2.1)
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h3 : ({i, j, k} : Finset (Fin l)).card ≤ 3 := Finset.card_le_three
-  omega
 
 omit [CharP F 2] in
 private theorem eq_bot_of_rootSet_aux1 (hM : IsMixedFrame Q p U ρ i j A) {a m : Fin l} (_ham : a ≠ m)
@@ -301,7 +291,7 @@ private theorem exists_rootSet_supportedFixed_aux1 (hM : IsMixedFrame Q p U ρ i
     ∀ c : F, y' + z' ≠ c • (y + z) := by
   intro c hc
   have hyy : polar Q y y = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hyz0 : polar Q y z = 0 := hM.frame.perp a m ham y hy z hz
   have hw0 : polar Q y (y' + z') = 0 := by
     rw [hc, polar_smul_right_eq, polar_add_right, hyy, hyz0, add_zero, mul_zero]
@@ -320,9 +310,9 @@ theorem exists_rootSet_supportedFixed (hM : IsMixedFrame Q p U ρ i j A)
     hy0 (eq_zero_of_map_eq_zero_of_mem_plane hM.frame.toIsPlaneSystem a hy h0)
   have hz0 : z ≠ 0 := fun h0 => hQy0 (by rw [hQyz, h0, map_zero])
   obtain ⟨y', hy', hpy'⟩ :=
-    (T173U.polarNondegOn_of_nondegenerate (hM.frame.nondeg a)).exists_polar_ne_zero hy hy0
+    (T173U.exists_isFlip_of_maps_aux1 (hM.frame.nondeg a)).exists_polar_ne_zero hy hy0
   obtain ⟨z₁, hz₁, hpz₁⟩ :=
-    (T173U.polarNondegOn_of_nondegenerate (hM.frame.nondeg m)).exists_polar_ne_zero hz hz0
+    (T173U.exists_isFlip_of_maps_aux1 (hM.frame.nondeg m)).exists_polar_ne_zero hz hz0
   obtain ⟨z', hz', hpzz'⟩ : ∃ z' ∈ U m, polar Q z z' = polar Q y y' := by
     refine ⟨(polar Q y y' / polar Q z z₁) • z₁, Submodule.smul_mem _ _ hz₁, ?_⟩
     rw [polar_smul_right_eq, div_mul_cancel₀ _ hpz₁]
@@ -368,7 +358,7 @@ theorem stdVanishes_of_rootSet (hM : IsMixedFrame Q p U ρ i j A)
   have hWK : ∀ g ∈ K, ∀ x ∈ W, g x ∈ W := by
     intro g hg x hx
     obtain ⟨g', hg', rfl⟩ := hKl g hg
-    exact hWinv g' (Subgroup.mem_sup_left (le_closureIn_self _ _ hg')) x hx
+    exact hWinv g' (Subgroup.mem_sup_left (T173S.le_closureIn_self _ _ hg')) x hx
   have hWij := le_sup_of_invariant_totallySingular hp hp2 hM.frame hM.iSup_eq_top
     (fun k hki hkj => hM.rho_mem hki hkj) hWTS hWA
   exact hW0 (eq_bot_of_rootSet hM ha hmi hmj hK hWTS hWij hWK)
@@ -380,7 +370,7 @@ theorem stdVanishes_of_fullSupport (hM : IsMixedFrame Q p U ρ i j A)
     (hU : ∀ k, U k ≤ primaryComponent (d : V ≃ₗ[F] V).toLinearMap h)
     (hL : stdLayer d = (specialBlock Q (d : V ≃ₗ[F] V) h).subgroupOf (orthDerived Q))
     (hquasi : CFSG.IsQuasisimple ↥(specialBlock Q (d : V ≃ₗ[F] V) h)) : StdVanishes A d := by
-  obtain ⟨m, hmi, hmj, -⟩ := exists_fin_ne_three hl i j j
+  obtain ⟨m, hmi, hmj, -⟩ := exists_ne_three hl i j j
   have hle := CFSG.LocalAnalysis.GLTheoremA.T173U.specialBlock_le_orthDerived hquasi.1
   refine stdVanishes_of_rootSet hM hQ hdim hl hp hp2 (Or.inl rfl) hmi hmj (K := specialBlock Q (d : V ≃ₗ[F] V) h)
     (fun g hg => ⟨⟨g, hle hg⟩, by rw [hL]; exact Subgroup.mem_subgroupOf.2 hg, rfl⟩) ?_
@@ -392,7 +382,7 @@ theorem stdVanishes_of_weightOne (hM : IsMixedFrame Q p U ρ i j A)
     (hp2 : p ≠ 2) (hd : IsStdElt p A d) {k : Fin l} (hki : k ≠ i) (_hkj : k ≠ j)
     (hfs : fixedSpace (d : V ≃ₗ[F] V) = polarPerp Q (U k))
     (hL : stdLayer d = (supportedFixedDerived Q (d : V ≃ₗ[F] V)).subgroupOf (orthDerived Q)) : StdVanishes A d := by
-  obtain ⟨m, hmi, hmj, hmk⟩ := exists_fin_ne_three hl i j k
+  obtain ⟨m, hmi, hmj, hmk⟩ := exists_ne_three hl i j k
   have hx := oddOrderIsometry_of_std hQ hp hp2 hd
   have hle := hx.supportedFixedDerived_le_orthDerived
   refine stdVanishes_of_rootSet hM hQ hdim hl hp hp2 (Or.inl rfl) hmi hmj

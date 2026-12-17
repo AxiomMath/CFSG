@@ -5,6 +5,10 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,11 +60,6 @@ private theorem exists_noncyclic_pGroup_le_of_map {F Q : Type*} [Group F] [Finit
       Nat.le_of_dvd (Fact.out : p.Prime).pos (orderOf_dvd_of_pow_eq_one (hexp c))
     have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
     nlinarith
-
-omit [Finite G] in
-private theorem card_subgroupOf_eq {K H : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 private theorem card_inf_le_of_pRank_le_one {p : ℕ} (hp : p.Prime) {A E : Subgroup G}
     (hE : IsElemAbelian p E) (hA : CFSG.Open.pRank p A ≤ 1) :
@@ -119,7 +118,7 @@ theorem two_le_pRank_or_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X A 
     rw [h1, QuotientGroup.ker_mk'] at h2
     have hinf : (A.subgroupOf X ⊓ E.subgroupOf X) = (A ⊓ E).subgroupOf X :=
       Subgroup.ext fun _ => Iff.rfl
-    rw [hinf, card_subgroupOf_eq (inf_le_left.trans hAX), card_subgroupOf_eq hEX, hEcard] at h2
+    rw [hinf, toAConfig_aux_card (inf_le_left.trans hAX), toAConfig_aux_card hEX, hEcard] at h2
     have h4 : p ^ 3 ≤ p ^ CFSG.Open.pRank p X := Nat.pow_le_pow_right hp.pos h3
     have h5 : p ^ 2 * p ≤ Nat.card ((E.subgroupOf X).map ψ) * p := by
       calc p ^ 2 * p = p ^ 3 := by ring
@@ -139,76 +138,16 @@ theorem two_le_pRank_or_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X A 
   have h7 := pRank_mono p hp.one_lt hS₁B
   omega
 
-omit [Finite G] in
-private theorem le_normalizer_inf_centralizer {M V : Subgroup G}
-    (hMV : M ≤ normalizer (V : Set G)) :
-    M ≤ normalizer ((M ⊓ centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ m ∈ M, ∀ c ∈ M ⊓ centralizer (V : Set G),
-      m * c * m⁻¹ ∈ M ⊓ centralizer (V : Set G) := by
-    rintro m hm c ⟨hcM, hcV⟩
-    refine ⟨M.mul_mem (M.mul_mem hm hcM) (M.inv_mem hm), mem_centralizer_iff.mpr fun v hv => ?_⟩
-    have hv' : m⁻¹ * v * m ∈ V := by
-      simpa using (mem_normalizer_iff.mp (hMV (M.inv_mem hm)) v).mp hv
-    have hcomm := mem_centralizer_iff.mp hcV _ hv'
-    calc v * (m * c * m⁻¹) = m * ((m⁻¹ * v * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * v * m)) * m⁻¹ := by rw [hcomm]
-      _ = m * c * m⁻¹ * v := by group
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro c
-  exact ⟨key m hm c, fun h => by simpa [mul_assoc] using key m⁻¹ (M.inv_mem hm) _ h⟩
-
-private theorem exists_mem_map_conj_eq_of_isSylowOf {p : ℕ} [Fact p.Prime] {A B Y : Subgroup G}
-    (hA : CFSG.ABGLocalTools.IsSylowOf p A Y) (hB : CFSG.ABGLocalTools.IsSylowOf p B Y) :
-    ∃ m ∈ Y, A.map (MulAut.conj m).toMonoidHom = B := by
-  obtain ⟨QA, rfl⟩ := hA
-  obtain ⟨QB, rfl⟩ := hB
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq Y QA QB
-  refine ⟨m, m.2, ?_⟩
-  rw [← hm, sylow_conjugate_eq_map, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-private theorem le_sup_inf_normalizer_of_isSylowOf {p : ℕ} [Fact p.Prime] {H Y S : Subgroup G}
-    (hYH : Y ≤ H) (hn : H ≤ normalizer (Y : Set G))
-    (hS : CFSG.ABGLocalTools.IsSylowOf p S Y) : H ≤ Y ⊔ (H ⊓ normalizer (S : Set G)) := by
-  intro x hx
-  have hxY : x ∈ normalizer (Y : Set G) := hn hx
-  have hS' : CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj x).toMonoidHom) Y := by
-    refine CFSG.ABGLocalTools.isSylowOf_of_card ?_ ?_
-    · rintro _ ⟨s, hs, rfl⟩
-      exact (mem_normalizer_iff.1 hxY s).1 (hS.le hs)
-    · rw [card_map_of_injective (MulAut.conj x).injective, hS.card_eq]
-  obtain ⟨k, hk, hkS⟩ := exists_mem_map_conj_eq_of_isSylowOf hS hS'
-  have hkx : k⁻¹ * x ∈ normalizer (S : Set G) := by
-    refine mem_normalizer_iff_map_conj_eq.mpr ?_
-    show S.map (MulAut.conj (k⁻¹ * x)).toMonoidHom = S
-    have h1 : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G :=
-      MonoidHom.ext fun g => by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, one_mul, inv_one, mul_one,
-          MonoidHom.id_apply]
-    rw [← conjugate_map_mul, ← hkS, conjugate_map_mul, inv_mul_cancel, h1, Subgroup.map_id]
-  rw [show x = k * (k⁻¹ * x) by group]
-  exact mul_mem_sup hk ⟨H.mul_mem (H.inv_mem (hYH hk)) hx, hkx⟩
-
 theorem le_sup_normalizer_centralizer {M V T : Subgroup G} (hMV : M ≤ normalizer (V : Set G))
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) :
     M ≤ (M ⊓ centralizer (V : Set G)) ⊔
       (M ⊓ normalizer ((T ⊓ centralizer (V : Set G) : Subgroup G) : Set G)) := by
-  have hn := le_normalizer_inf_centralizer hMV
+  have hn := normalizer_inf_centralizer hMV
   have hS : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ centralizer (V : Set G))
       (M ⊓ centralizer (V : Set G)) := by
     have h := hT.inf_of_le_normalizer (inf_le_left : M ⊓ centralizer (V : Set G) ≤ M) hn
     rwa [← inf_assoc, inf_eq_left.mpr hT.le] at h
-  exact le_sup_inf_normalizer_of_isSylowOf inf_le_left hn hS
-
-omit [Finite G] in
-private theorem mem_normalizer_zpowers_of_comm {v c : G} (h : v * c = c * v) :
-    c ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
-  refine centralizer_le_normalizer _ ?_
-  rw [mem_centralizer_iff]
-  intro y hy
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  exact (Commute.zpow_left (show Commute v c from h) k).eq
+  exact AGL81C.frattini_le_sup_normalizer inf_le_left hn hS
 
 namespace IsWitness
 
@@ -221,7 +160,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeUC.IsWitnessGen.two_le_pRank_normaliz
     2 ≤ pRank p (M ⊓ normalizer ((T ⊓ centralizer (V : Set G) : Subgroup G) : Set G)) ∨
       2 ≤ pRank p (M ⊓ centralizer (V : Set G)) :=
   (two_le_pRank_or_of_le_sup hp.prime hp.odd inf_le_left
-    (le_normalizer_inf_centralizer hMV) inf_le_left (le_sup_normalizer_centralizer hMV hT)
+    (normalizer_inf_centralizer hMV) inf_le_left (le_sup_normalizer_centralizer hMV hT)
     (hw.three_le_pRank hp)).symm
 
 theorem _root_.CFSG.LocalAnalysis.RankThreeUC.IsWitnessGen.conj_eq_or_inf_eq_bot
@@ -245,11 +184,11 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeUC.IsWitnessGen.conj_eq_or_inf_eq_bot
     ⟨zpowers v, hne, hV2.to_le (zpowers_le.mpr hv), rfl⟩
   have hRN : M ⊓ centralizer (V : Set G) ≤ normalizer ((zpowers v : Subgroup G) : Set G) := by
     rintro c ⟨-, hc⟩
-    exact mem_normalizer_zpowers_of_comm (mem_centralizer_iff.mp hc v hv)
+    exact mem_normalizer_zpowers_of_mul_eq_mul (mem_centralizer_iff.mp hc v hv)
   have hNM := hw.le_of_le_of_two_le_pRank hp inf_le_left h2 hloc hRN
   have hRg : M ⊓ centralizer (V : Set G) ≤ M.map (MulAut.conj g).toMonoidHom := by
     rintro c ⟨-, hc⟩
-    refine ⟨g⁻¹ * c * g, hNM (mem_normalizer_zpowers_of_comm ?_),
+    refine ⟨g⁻¹ * c * g, hNM (mem_normalizer_zpowers_of_mul_eq_mul ?_),
       by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
     have hwc := mem_centralizer_iff.mp hc _ hwV
     have hwv : (w : G) = g * v * g⁻¹ := hvw.symm

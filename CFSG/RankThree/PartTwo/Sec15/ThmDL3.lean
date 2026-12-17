@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.ThmDA10Lemmas
 public import CFSG.RankThree.PartTwo.Sec15.ThmDLemma10
 public import CFSG.RankThree.PartTwo.Sec15.ThmDL3Core
 public import CFSG.RankThree.PartTwo.Sec15.ThmDL3Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -150,7 +151,7 @@ theorem step153D4_of_inputs (hL3 : L3FieldFusionK) (h142 : Concl142S14) : Step15
   have hpN := l3_fusion_core (ker148 A Y) (Y.subgroupOf (Y ⊔ A)) (A.subgroupOf (Y ⊔ A)) hNn hNY
     hA3 hAab ⟨c₀, hAM hc₀A⟩ hcM hAdec
     {F' | ∃ F ∈ omegaA A, F' = F.subgroupOf (Y ⊔ A)}
-    ⟨Subgroup.zpowers c₀, hc₀Ω, zpowers_subgroupOf (hAM hc₀A)⟩
+    ⟨Subgroup.zpowers c₀, hc₀Ω, gomiTA_zpowers_subgroupOf (hAM hc₀A)⟩
     (fun m hm F' hF' => by
       obtain ⟨F, hF, rfl⟩ := hF'
       obtain ⟨F₂, hF₂, heq⟩ := exists_omega_conj_subgroupOf hAM hF hm

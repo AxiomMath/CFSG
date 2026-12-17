@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SExcl
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SPara2
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -208,7 +209,7 @@ theorem le_pPrimeCoreOf_of_two (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
   rw [inf_eq_left.mpr hTB] at hD3
   have hTCB : T ⊓ CB ≤ pPrimeCoreOf 3 CB :=
     h.pt.le_pPrimeCoreOf_centralizer_B (hT2.to_le inf_le_left)
-      (Late.le_normalizer_inf hAT hACB) inf_le_right
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT hACB) inf_le_right
   set Y := pPrimeCoreOf 3 CB ⊓ Q with hY
   set Y' := img148 A (Subgroup.normalizer (S : Set G)) Y with hY'
   have hTY : img148 A (Subgroup.normalizer (S : Set G)) T ≤ Y' := by
@@ -265,7 +266,7 @@ theorem le_pPrimeCoreOf_of_two (hA6 : KF1422AutA6) (h : Cfg A c L R S J)
     rw [hD3'] at hzB
     refine img148_le_normalizer ?_ hzB
     intro x hx
-    exact mem_normalizer_inf (le_normalizer_pPrimeCoreOf 3 CB hx.2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pPrimeCoreOf 3 CB hx.2)
       (Subgroup.le_normalizer hx.1)
   have : J'.Normal := h.normal_J
   have hYc : Y' ≤ pPrimeCoreOf 3 Z := by

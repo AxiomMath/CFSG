@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.CentralizerIndex
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,13 +73,13 @@ theorem lyons_numerical_order_identity_forces_strong_embedding [IsSimpleGroup G]
       rw [hCD] at h1
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      have hw' : n⁻¹ * w * n⁻¹⁻¹ ∈ Z := conj_mem_map_center hninv hw
+      have hw' : n⁻¹ * w * n⁻¹⁻¹ ∈ Z := conj_mem_center_map hninv hw
       have h2 := (Subgroup.mem_centralizer_iff.mp h1) _ hw'
       calc w * g = n * ((n⁻¹ * w * n⁻¹⁻¹) * (n⁻¹ * g * n)) * n⁻¹ := by group
         _ = n * ((n⁻¹ * g * n) * (n⁻¹ * w * n⁻¹⁻¹)) * n⁻¹ := by rw [h2]
         _ = g * w := by group
     · intro hg
-      exact ((Subgroup.mem_centralizer_iff.mp hg) _ (conj_mem_map_center hn hzZ)).symm
+      exact ((Subgroup.mem_centralizer_iff.mp hg) _ (conj_mem_center_map hn hzZ)).symm
   refine ⟨hcent, ?_⟩
   have hZS : Z ≤ (S : Subgroup G) := Subgroup.map_subtype_le _
   have hZcardG : Nat.card Z = 4 := by

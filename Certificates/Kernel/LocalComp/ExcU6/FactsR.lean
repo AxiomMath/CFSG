@@ -14,6 +14,7 @@ public import Certificates.Kernel.LocalComp.ExcU6.RSc
 public import Certificates.Kernel.LocalComp.ExcU6.RSd
 public import Certificates.Kernel.LocalComp.SliceJoin
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -102,14 +103,14 @@ theorem sReps_len : sReps.length = sRepWords.length := by rw [sReps, List.length
 theorem reps2 : repsOK 693 (listTables s2Gens) (listTables (s2Gens.map (·⁻¹)))
       (cosetOrderTables s2Q 1 2) (r2Reps.map toTable) 600 = true :=
   (repsOK_of_img s2Gens_len (fun j hj => img2 j (lt_of_lt_of_eq hj s2Gens_len.symm))
-    (fun j hj => allN_spec kP2 j hj) (fun j hj => and_of_bAnd (allN_spec kC2 j hj))
+    (fun j hj => allN_spec kP2 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC2 j hj))
     (r2Reps_len.trans (by decide)) (fun i hi => imgR2 i (lt_of_lt_of_eq hi (by decide))) kOff2
     kPos2 cnt2 kR2).1
 
 theorem reps3 : repsOK 693 (listTables s3Gens) (listTables (s3Gens.map (·⁻¹)))
       (cosetOrderTables s3Q 1 2) (r3Reps.map toTable) 600 = true :=
   (repsOK_of_img s3Gens_len (fun j hj => img3 j (lt_of_lt_of_eq hj s3Gens_len.symm))
-    (fun j hj => allN_spec kP3 j hj) (fun j hj => and_of_bAnd (allN_spec kC3 j hj))
+    (fun j hj => allN_spec kP3 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC3 j hj))
     (r3Reps_len.trans (by decide)) (fun i hi => imgR3 i (lt_of_lt_of_eq hi (by decide))) kOff3
     kPos3 cnt3 kR3).1
 
@@ -117,7 +118,7 @@ theorem sizesS : repSizes 693 (listTables sGens) (listTables (sGens.map (·⁻¹
     (sReps.map toTable) 100 = RS.CS :=
   (repsOK_of_img (X := List.replicate RS.N #[]) sGens_len
     (fun j hj => imgS j (lt_of_lt_of_eq hj sGens_len.symm))
-    (fun j hj => allN_spec SQ.perm j (by omega)) (fun j hj => and_of_bAnd (allN_spec kCS j hj))
+    (fun j hj => allN_spec SQ.perm j (by omega)) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kCS j hj))
     (sReps_len.trans (by decide)) (fun i hi => imgRS i (lt_of_lt_of_eq hi (by decide))) kOffS
     kPosS (List.length_replicate ..) kRS).2
 
@@ -134,12 +135,12 @@ theorem kSize : allN sRepWords.length (fun i =>
 theorem size_check : censusSizeCheck = true := by
   unfold censusSizeCheck
   rw [sizesS]
-  refine all_zip_of fun i hl hm => ?_
+  refine CFSG.all_zip_of fun i hl hm => ?_
   have hi : i < sRepWords.length := lt_of_lt_of_eq hl sReps_len
   have hr := imgRS i hi
   rw [List.getD_eq_getElem _ _ hl] at hr
   have hs := allN_spec kSize i hi
-  rw [lget_eq RS.CS i, List.getD_eq_getElem _ _ hm] at hs
+  rw [KC.E3.lget_eq3 RS.CS i, List.getD_eq_getElem _ _ hm] at hs
   have h := minK_spec hs
   simp only [List.all_cons, List.all_nil, Bool.and_true] at h
   dsimp only

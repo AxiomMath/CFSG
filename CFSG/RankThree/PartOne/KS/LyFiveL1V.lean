@@ -90,7 +90,7 @@ theorem exists_fiveDigits (c : ZMod 5) (e : Fin 4 → ZMod 5) :
 theorem card_J_factorization_five :
     (Nat.card (J lySeed)).factorization 5 = 6 := by
   rw [card_J, show (51765179004000000 : ℕ) = 5 ^ 6 * 3312971456256 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

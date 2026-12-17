@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Vol2.Ch10SecD211F
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -19,25 +21,10 @@ theorem inH_of_le_of_sylow (hT : quasithinIsSylowTwo T) {Y H : Subgroup G} (hTY 
   have hS := isSylowTwoOf_of_quasithinIsSylowTwo hT (hTY.trans hYH)
   exact pCoreOf_le_pCoreOf_of_sylow hYH hT.1 hTY hS.2.2
 
-theorem exists_isHStar_le {M Y : Subgroup G} (hY : InH T Y)
-    (hYM : ¬ Y ≤ M) : ∃ H : Subgroup G, IsHStar T M H ∧ H ≤ Y := by
-  classical
-  induction hn : Nat.card Y using Nat.strong_induction_on generalizing Y with
-  | _ n ih =>
-    by_cases hmin : ∀ Y' : Subgroup G, InH T Y' → Y' ≤ Y → ¬ Y' ≤ M → Y' = Y
-    · exact ⟨Y, ⟨hY, hYM, hmin⟩, le_rfl⟩
-    · push Not at hmin
-      obtain ⟨Y', hY', hY'Y, hY'M, hne⟩ := hmin
-      have hlt : Nat.card Y' < n := by
-        rw [← hn]
-        exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hY'Y hne)
-      obtain ⟨H, hH, hHY'⟩ := ih _ hlt hY' hY'M rfl
-      exact ⟨H, hH, hHY'.trans hY'Y⟩
-
 theorem le_fsuM_of_isSolvable (h10213 : Stmt10_2_13) (h : Hyp10 G T L I) {Y : Subgroup G}
     (hY : InH T Y) (hYs : Group.IsSolvable ↥Y) : Y ≤ fsuM T L := by
   by_contra hYM
-  obtain ⟨H, hH, hHY⟩ := exists_isHStar_le hY hYM
+  obtain ⟨H, hH, hHY⟩ := A5.exists_isHStar_le' hY hYM
   have hHs : Group.IsSolvable ↥H := by
     have := hYs
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hHY)
@@ -76,7 +63,7 @@ theorem exists_isHStar_le_centralizer (h37 : Vol2Native.A37ForSQTKCat)
       H ≤ Subgroup.centralizer ({v₁ * v₂} : Set G) := by
   have hz := mem_omegaOneCenter_inf h37 h38 h h3 hc hd
   have hzM := h1032 G T L I h _ hz (z_ne_one h37 h38 h hc hd)
-  exact exists_isHStar_le
+  exact A5.exists_isHStar_le'
     ⟨T_le_centralizer_z h37 h38 h h3 hc hd, pCoreOf_Gz_ne_bot h37 h38 h hc hd⟩ hzM
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

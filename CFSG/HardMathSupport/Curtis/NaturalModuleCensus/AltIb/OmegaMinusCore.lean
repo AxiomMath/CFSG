@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusBl
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusLevi
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusAux
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusProps
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,9 +13,8 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinus
 
 open Matrix CFSG.Assembly.LowTwoRank CFSG.Open CFSG.AGLEmbedding.LieOut CFSG.LieType.BorelTits
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb
-open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.SpCell
-  (cnt StepCoord topN pCast_ne_zero card_GL_congr card_GL_eq_mul_card_SL
-    perfect_eq_bot_of_card_le_one)
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.SpCell (cnt StepCoord topN pCast_ne_zero
+  card_GL_congr perfect_eq_bot_of_card_le_one)
 
 variable {r : ℕ} {F : Type} [Field F] {b c : F} {S : Finset ℕ}
 
@@ -112,7 +113,7 @@ theorem false_of_nonsplit (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hSQ : Ome
     have := Subgroup.mem_centralizer_iff.1 (hVx (Subgroup.mem_subgroupOf.1 hv)) x
       (Set.mem_singleton x)
     exact this.symm
-  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq hVJ hV
+  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq_of_commutator_eq hVJ hV
   have hEV' : E.subgroupOf J ≤ V.subgroupOf J := fun e he =>
     Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))
   have hpg : ∀ {H : Type} [Group H] (ρ : ↥J →* H),
@@ -171,7 +172,7 @@ theorem levi_data_top {G : Type} [Group G] {J : Subgroup G} {p : ℕ}
   subst hm
   have e := MonoidHom.ofInjective hφ
   refine ⟨by rintro _ ⟨A, rfl⟩; exact hφJ A, ?_, ?_, ?_⟩
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
+  · exact Open.IsQuasisimple.of_mulEquiv e.symm
       (isQuasisimple_top hirr hSQ le_rfl)
   · rw [← Nat.card_congr e.toEquiv]
     have := card_pow_dvd_card_Ωm (F := F) 1 b c
@@ -219,7 +220,7 @@ theorem false_of_split (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hSQ : OmegaM
     simpa using this)
   have hEc' : p ^ 2 ≤ Nat.card (E.subgroupOf J) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEV.trans hVJ)).toEquiv, hEc]
-  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq hVJ hV
+  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq_of_commutator_eq hVJ hV
   have hEV' : E.subgroupOf J ≤ V.subgroupOf J := fun e he =>
     Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))
   have hpg : ∀ {H : Type} [Group H] (ρ : ↥J →* H),

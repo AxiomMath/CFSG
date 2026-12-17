@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -118,9 +119,9 @@ theorem deleted_odd_equivariant_section {Ω : Type*} [Fintype Ω] [DecidableEq �
     intro s
     rw [hπ, he₀, hcD]
   have hne2 : ∀ z : E, z + z = 0 := fun z => by
-    rw [← two_smul (ZMod 2) z, zmod2_two, zero_smul]
+    rw [← two_smul (ZMod 2) z, zmod_two_two, zero_smul]
   have hDD : ∀ x : ↥(evenWeight Ω), x + x = 0 := fun x => by
-    rw [← two_smul (ZMod 2) x, zmod2_two, zero_smul]
+    rw [← two_smul (ZMod 2) x, zmod_two_two, zero_smul]
   have hker : ∀ h : ↥(MulAction.stabilizer (alternatingGroup Ω) ω₀),
       π (ρ h.1 e₀ - e₀) = 0 := by
     intro h
@@ -223,9 +224,9 @@ theorem deleted_odd_quotient_kernel_trivial {Ω : Type*} [Fintype Ω] [Decidable
     LinearMap.ker π = ⊥ ∧ Function.Bijective π := by
   obtain ⟨j, hj1, hj2⟩ := deleted_odd_equivariant_section hodd h5 ρ π hπs hπ hfix
   have hne2 : ∀ z : E, z + z = 0 := fun z => by
-    rw [← two_smul (ZMod 2) z, zmod2_two, zero_smul]
+    rw [← two_smul (ZMod 2) z, zmod_two_two, zero_smul]
   have hDD : ∀ x : ↥(evenWeight Ω), x + x = 0 := fun x => by
-    rw [← two_smul (ZMod 2) x, zmod2_two, zero_smul]
+    rw [← two_smul (ZMod 2) x, zmod_two_two, zero_smul]
   have hgenj : ∀ p : ↥(alternatingGroup Ω) × E, ρ p.1 p.2 - p.2 ∈ LinearMap.range j := by
     rintro ⟨s, e⟩
     refine ⟨deletedRep (alternatingGroup Ω) Ω s (π e) + π e, ?_⟩

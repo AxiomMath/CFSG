@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K133.KillL2
 public import CFSG.RankThree.PartOne.CTP.SeitzExc
 public import CFSG.RankThree.PartOne.K133.TwoLoc
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +29,7 @@ theorem noRankThree_of_rank_le_one {X : Type} [Group X] [Finite X] {p : ℕ} (hp
   have hE₀le : E₀ ≤ inner X := by
     rintro _ ⟨x, hx, rfl⟩
     exact hker x hx
-  have hE₀el : IsElementaryAbelian p E₀ := isElementaryAbelian_of_le hE (Subgroup.map_subtype_le _)
+  have hE₀el : IsElementaryAbelian p E₀ := AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)
   have hE₀card : Nat.card E₀ = Nat.card φ.ker := by
     rw [hE₀, Subgroup.card_map_of_injective E.subtype_injective]
   have hmul := Subgroup.card_ker_mul_card_range φ
@@ -77,7 +78,7 @@ theorem kf133ResMaxAt_leaf7_one :
     a ha hF' e'
   have hcyc : IsCyclic (Outer (CFSG.Blueprint.suzukiGroup a F)) :=
     (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hF').1
-  refine (noRankThree_of_rank_le_one hp (center_eq_bot_of_simple_nonabelian hne) ?_ ?_).dead
+  refine (noRankThree_of_rank_le_one hp (center_eq_bot_of_nonabelian hne) ?_ ?_).dead
   · intro A hA
     have hodd : Odd (Nat.card A) := by
       have : IsPGroup p A := IsElementaryAbelian.isPGroup p A

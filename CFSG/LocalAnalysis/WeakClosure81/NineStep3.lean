@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_isE_not_le_frattiniR (h : TwoPTwoIrred K S X p) {A : Subgroup G} 
     exact hN.map π (QuotientGroup.mk'_surjective (CFSG.pCore 2 Q))
   have hXbP : IsPGroup p Xb := hXqP.map π
   have hAbTb : Ab ≤ Tb := Subgroup.map_mono hAqSq
-  have hAbab : IsElemAbelian 2 Ab := E1.isElemAbelian_map' π hAqab
+  have hAbab : IsElemAbelian 2 Ab := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAqab
   have hTbSyl : IsSylowIn 2 Tb ⊤ :=
     E1.isSylowIn_two_map_top (QuotientGroup.mk'_surjective (CFSG.pCore 2 Q)) hSylQ
   have hΦR : nineFrattiniR K X =
@@ -224,7 +225,7 @@ theorem sup_twoResidual_eq_of_not_le_frattiniR (h : TwoPTwoIrred K S X p) {H : S
           (Subgroup.mem_normalizer_iff.mp hsK0n z).mpr hzK0⟩
     have hΦnorm : s ∈ Subgroup.normalizer (nineFrattini X : Set G) :=
       TwoPTwoIrred.normalizer_le_normalizer_nineFrattini X hsX
-    exact RonanD33.conj_mem_sup
+    exact conj_mem_sup_of_forall
       (fun a ha => (Subgroup.mem_normalizer_iff.mp hY0norm a).mp ha)
       (fun a ha => (Subgroup.mem_normalizer_iff.mp hΦnorm a).mp ha) hy
   have hcases := h.irred.2 (Y₀ ⊔ nineFrattini X) le_sup_right (sup_le inf_le_left hΦX) hnormY
@@ -303,11 +304,6 @@ theorem cClos_le_cClos_inf_of_isE (hV : IsElemAbelian 2 V) (hm : 2 < rk ↥V) {A
   rw [E3.cClos]
   exact le_inf hle1 hle2
 
-omit [Finite G] in
-private theorem nineStep3_conjSubgroup_iSup {ι : Sort*} (A : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, A i) g = ⨆ i, conjSubgroup (A i) g :=
-  Subgroup.map_iSup _ _
-
 theorem commutator_cClos_ne_bot_of_isE (hV : IsElemAbelian 2 V) (hm : 2 < rk ↥V)
     (h : TwoPTwoIrred K S X p) {A H : Subgroup G} (hA : IsGConj V A) (hAS : A ≤ S)
     (hH : E1.IsE 1 K S A H) (hHres : ¬ twoResidual H ≤ nineFrattiniR K X)
@@ -354,7 +350,7 @@ theorem commutator_cClos_ne_bot_of_isE (hV : IsElemAbelian 2 V) (hm : 2 < rk ↥
     intro s hs
     have hmap : conjSubgroup N s = ⨆ t : S, conjSubgroup (twoResidual H) ((t : G) * s) := by
       have hN_eq : N = ⨆ t : S, conjSubgroup (twoResidual H) (t : G) := rfl
-      rw [hN_eq, nineStep3_conjSubgroup_iSup]
+      rw [hN_eq, conjSubgroup_iSup]
       simp_rw [conjSubgroup_conjSubgroup]
     rw [hmap]
     refine iSup_le fun t : S => ?_

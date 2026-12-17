@@ -13,7 +13,6 @@ open CFSG CFSG.Open CFSG.Assembly CFSG.RankThree.Classical CFSG.RankThree.PartOn
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
-open CFSG.RankThree.PartOne (charP_two_of_card_eq_pow)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (longBlockEquivOne)
 
 theorem tpbcB_card_statedSp_succ (K : Type) [Field K] [Finite K] (r : ℕ) :
@@ -61,7 +60,7 @@ theorem tpbcB_card_of_hasLabel_C {X : Type} [Group X] {m n : ℕ}
     Nat.card X = Nat.card (StatedSp m K) := by
   have : NeZero m := ⟨by omega⟩
   obtain ⟨K', hF, hfin, hK', ⟨e⟩⟩ := (tpbc_hasLabel_C_iff m n X).mp hlab
-  have : CharP K' 2 := charP_two_of_card_eq_pow hK'
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have hbij : Function.Bijective (proj m K') :=
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo (r := m)
   have h1 : Nat.card X = Nat.card (StatedProj (StatedSp m K')) := Nat.card_congr e.toEquiv
@@ -403,7 +402,7 @@ theorem tpbcB_card_le_of_fixed_action {p m n : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       Matrix.SpecialLinearGroup (Fin 2) K := e.trans (longBlockEquivOne K).symm
   have hE' : IsElemAbelian p (ψ.range.map e'.toMonoidHom) := hψel.map e'.toMonoidHom
   have hcard : Nat.card (ψ.range.map e'.toMonoidHom) ≤ p :=
-    tpbc_card_le_of_isElemAbelian_sl2 hp hp2 hE'
+    TableBExcSmallRest.card_le_of_isElemAbelian_sl2 hp hp2 hE'
   have hcard_eq : Nat.card (ψ.range.map e'.toMonoidHom) = Nat.card E := by
     rw [Subgroup.card_map_of_injective e'.injective,
       MonoidHom.range_eq_map, Subgroup.card_map_of_injective hψ_inj]

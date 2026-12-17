@@ -14,15 +14,12 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.E2Three
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F9G2
@@ -292,7 +289,7 @@ theorem m24_row14_native (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     simp
   have hcardB : Nat.card B = 10752 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup V, hVcard,
-      Stellmacher.PU.L3YC.card_L32 hVQ]
+      S153H.card_psl_three_two hVQ]
   have hBK : B = Kg := eq_Kg hM24Lat hperf hN hcardB
   have hBZ6 : B ≤ Z6 := (sup_S_eq_Z6 hM24Lat hperf hN hcardB) ▸ le_sup_left
   have hVB : V6 ≤ B := hBK ▸ V6_le_Kg hM24Lat
@@ -306,7 +303,7 @@ theorem m24_row14_native (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   ·
     have hsimple : IsSimpleGroup (↥B ⧸ V) :=
       (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 hVQ).2
-    have hQ : Nat.card (↥B ⧸ V) = 168 := Stellmacher.PU.L3YC.card_L32 hVQ
+    have hQ : Nat.card (↥B ⧸ V) = 168 := S153H.card_psl_three_two hVQ
     have hle : CFSG.pCore 2 ↥B ≤ V := pCore_le_of_simple_quot V hsimple hQ
     have hV6card : Nat.card (V6.subgroupOf B) = 64 := by
       have h64 : Nat.card V6 = 64 := by rw [card_V6]; norm_num

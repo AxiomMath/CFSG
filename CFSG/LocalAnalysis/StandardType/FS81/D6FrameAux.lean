@@ -83,18 +83,6 @@ section Conj
 
 variable {H : Type} [Group H]
 
-theorem map_conj_eq_of_commute {X : Subgroup H} {g : H} (h : ∀ x ∈ X, g * x = x * g) :
-    X.map (MulAut.conj g).toMonoidHom = X := by
-  have key : ∀ x ∈ X, g * x * g⁻¹ = x := fun x hx => by rw [h x hx, mul_inv_cancel_right]
-  ext z
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    show g * x * g⁻¹ ∈ X
-    rw [key x hx]
-    exact hx
-  · intro hz
-    exact ⟨z, hz, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, key z hz]⟩
-
 theorem map_conj_mul_eq {X : Subgroup H} {m c : H} (hm : m ∈ X) (hc : ∀ x ∈ X, c * x = x * c) :
     X.map (MulAut.conj (m * c)).toMonoidHom = X := by
   have key : ∀ x ∈ X, (m * c) * x * (m * c)⁻¹ = m * x * m⁻¹ := fun x hx => by
@@ -122,16 +110,6 @@ theorem commute_map_conj {X Y : Subgroup H} {g : H} (hXY : ∀ a ∈ X, ∀ b �
   calc g * a * g⁻¹ * b = g * (a * b) * g⁻¹ := by rw [mul_assoc, h1]; group
     _ = g * (b * a) * g⁻¹ := by rw [hXY a ha b hb]
     _ = b * (g * a * g⁻¹) := by rw [← mul_assoc g b a, hg b hb]; group
-
-theorem pair_map_conj {W X Y : Subgroup H} (h : LinearBlockStandardPair (ZMod 2) W X Y) (g : H) :
-    LinearBlockStandardPair (ZMod 2) (W.map (MulAut.conj g).toMonoidHom)
-      (X.map (MulAut.conj g).toMonoidHom) (Y.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.ClassicalInvolution.Models.linearBlockStandardPair_map h _ (MulAut.conj g).injective
-
-theorem pair_symm {W X Y : Subgroup H} (h : LinearBlockStandardPair (ZMod 2) W X Y) :
-    LinearBlockStandardPair (ZMod 2) W Y X := by
-  obtain ⟨θ, c, h1, h2, h3⟩ := h
-  exact ⟨θ, c, h1, h2, h3.symm⟩
 
 end Conj
 

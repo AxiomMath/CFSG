@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Fi23B0.Glue
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
+import Certificates.Kernel.Fi23S.Letters
 
 public section
 
@@ -12,19 +14,11 @@ open scoped Pointwise
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem card_stab {G X : Type*} [Group G] [MulAction G X] (H : Subgroup G) (p : X) :
-    Nat.card (MulAction.stabilizer H p) = Nat.card (H ⊓ MulAction.stabilizer G p : Subgroup G) :=
-  Nat.card_congr
-    { toFun := fun g => ⟨g.1.1, g.1.2, g.2⟩
-      invFun := fun g => ⟨⟨g.1, g.2.1⟩, g.2.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem orbit_stab {G X : Type*} [Group G] [MulAction G X] (H : Subgroup G) (p : X) :
     Nat.card H = Nat.card (MulAction.orbit H p) *
       Nat.card (H ⊓ MulAction.stabilizer G p : Subgroup G) := by
   have h1 := (MulAction.stabilizer H p).card_mul_index
-  rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, card_stab] at h1
+  rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, CFSG.card_stab] at h1
   rw [← h1, mul_comm]
 
 
@@ -36,9 +30,6 @@ abbrev oP : Fin 31671 := ⟨0, by norm_num⟩
 abbrev iP : Fin 31671 := ⟨1, by norm_num⟩
 
 abbrev S3 : Finset (Fin 31671) := {zP, uP, vP}
-
-theorem smul_eq_of_idx {g : J} {a b : Fin 31671} (h : idx 31671 g a.val = b.val) : g • a = b :=
-  Fin.ext (by rw [← idx_of_lt g a.isLt]; exact h)
 
 theorem mem_S3 (p : Fin 31671) : p ∈ S3 ↔ InS p.val := by
   simp only [S3, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff]
@@ -79,7 +70,7 @@ theorem idx_of_cent {g : J} (hg : g ∈ Subgroup.centralizer ({conjPt 2776} : Se
 theorem slvl_le {K : Subgroup J} (h : ∀ j < 21, sylG j ∈ K) : slvl 0 ≤ K := by
   rw [slvl, levelGroup, lettersGroup, Subgroup.closure_le]
   rintro _ ⟨l, hl, rfl⟩
-  rw [mem_levelLetters_zero, LS_size, sylWords_size] at hl
+  rw [mem_levelLetters_zero, LS_size, KernelFi23S.sylWords_size] at hl
   have hmem := h (l / 2) (by omega)
   unfold pairG
   split_ifs
@@ -225,17 +216,9 @@ theorem L3_eq : L3 = lvl 2 ⊓ MulAction.stabilizer J xP := by
   simp only [Subgroup.mem_inf, MulAction.mem_stabilizer_iff, mem_lvl_two_iff,
     idx_of_lt g (by norm_num : 0 < 31671), idx_of_lt g (by norm_num : 1 < 31671), Fin.ext_iff]
 
-theorem card_lvl_two : Nat.card (lvl 2) = 36787322880 := by
-  rw [chain_facts'.2.2 2 (by rw [chainBase_size]; norm_num), chainBase_size]
-  have hs : ∀ l ∈ Finset.Ico 2 6, trees[l]!.pts.size =
-      [31671, 3510, 25344, 288, 1260, 4].getD l 0 := fun l hl =>
-    tree_size_of (by have := (Finset.mem_Ico.mp hl).2; interval_cases l <;> rfl)
-  rw [Finset.prod_congr rfl hs]
-  decide
-
 theorem card_L3 : Nat.card L3 = 53084160 := by
   have h := orbit_stab (lvl 2) xP
-  rw [card_lvl_two, card_orbit_two, ← L3_eq] at h
+  rw [CFSG.LocalAnalysis.GLTheoremA.H1017.Fi23Twist.card_lvl_two, card_orbit_two, ← L3_eq] at h
   omega
 
 theorem card_B : Nat.card B = 318504960 := by

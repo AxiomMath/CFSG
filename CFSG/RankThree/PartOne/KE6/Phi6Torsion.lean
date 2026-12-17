@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.Phi6Torus
 public import CFSG.RankThree.Classical2.TwistedE6Phi3Lines
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -46,33 +47,12 @@ theorem phi6Matrix_transpose_mulVec_eq_zero_iff {p : ℕ} (q : ℕ)
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
   rw [this]
 
-theorem phi6_prime_setup [IsAlgClosed L] {q : ℕ} (hq : (q : L) = 0) {p : ℕ} (hp : p.Prime)
-    (hpq : (p : ℤ) ∣ (q : ℤ) ^ 2 - (q : ℤ) + 1) :
-    (p : L) ≠ 0 ∧ (∃ ζ : Lˣ, IsPrimitiveRoot ζ p) ∧
-      ((q : ℕ) : ZMod p) ^ 2 - (q : ZMod p) + 1 = 0 := by
-  have hpL : (p : L) ≠ 0 := fun h => by
-    obtain ⟨c, hc⟩ := hpq
-    have h1 : (((q : ℤ) ^ 2 - (q : ℤ) + 1 : ℤ) : L) = 0 := by rw [hc]; push_cast; rw [h, zero_mul]
-    push_cast at h1
-    rw [hq] at h1
-    norm_num at h1
-  refine ⟨hpL, ?_, ?_⟩
-  · have : NeZero (p : L) := ⟨hpL⟩
-    have := IsSepClosed.hasEnoughRootsOfUnity L p
-    obtain ⟨ζ₀, hζ₀⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L p
-    refine ⟨(hζ₀.isUnit hp.ne_zero).unit, IsPrimitiveRoot.coe_units_iff.mp ?_⟩
-    rw [IsUnit.unit_spec]
-    exact hζ₀
-  · have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 hpq
-    push_cast at h
-    exact h
-
 theorem natCard_phi6TorusTorsion [IsAlgClosed L] {q p : ℕ}
     (hFr : ∀ c, Fr c = c ^ q) (hq : (q : L) = 0) (hp : p.Prime)
     (hpq : (p : ℤ) ∣ (q : ℤ) ^ 2 - (q : ℤ) + 1) :
     Nat.card (phi6TorusTorsion L Fr p) = p ^ 2 := by
   have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq hp hpq
+  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq hp hpq
   set r : ZMod p := (q : ZMod p) with hrdef
   let ψ : {z : Fin Tag.E6.rank → ZMod p // (dualMatrix (ZMod p) e6CoxeterSq) *ᵥ z = r • z} →
       phi6TorusTorsion L Fr p := fun z =>

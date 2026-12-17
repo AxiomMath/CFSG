@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiIrred
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,11 +25,6 @@ theorem eq_conj_of_inv_conj {g y D : GL (Fin 3) K} (h : g⁻¹ * y * g = D) :
     y = g * D * g⁻¹ := by
   rw [← h]
   group
-
-theorem det_inv_conj (g y : GL (Fin 3) K) :
-    GeneralLinearGroup.det (g⁻¹ * y * g) = GeneralLinearGroup.det y := by
-  rw [map_mul, map_mul, map_inv, mul_comm _ (GeneralLinearGroup.det y), mul_assoc,
-    inv_mul_cancel, mul_one]
 
 theorem scalar_mem_glPi_iff (hK : PiField π p f K) (c : Kˣ) :
     GeneralLinearGroup.scalar (Fin 3) c ∈ glPi π 3 (p ^ f) K ↔
@@ -251,7 +248,7 @@ theorem rank3II_4_10_two (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ 
         have hdet := det_inv_conj g (x * GeneralLinearGroup.scalar (Fin 3) ζ)
         have hdetsc : ∀ s : Kˣ, GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) s) =
             s ^ 3 := fun s => Units.ext (by
-          rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
+          rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
         rw [hD, det_diagE, hx, map_mul, map_mul, hdetl, one_mul, hdetsc, hdetsc, ← mul_pow]
           at hdet
         set ξ := ζ₀ * ζ
@@ -273,7 +270,7 @@ theorem rank3II_4_10_two (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ 
       have hdx := det_eq_of_cube hcube hxm
       apply hcube (ζ₀ : K)
       rw [← hdx, hx, Units.val_mul, det_mul, ← GeneralLinearGroup.val_det_apply, hdetl,
-        Units.val_one, one_mul, det_scalar]
+        Units.val_one, one_mul, det_scalar_val]
   · rintro (⟨_, ⟨z, hz, rfl⟩, g, hg, hD⟩ | ⟨⟨_, ⟨z, hz, rfl⟩, g, hg, e, he, hD⟩, h9⟩)
     · have hyL : x * z ∈ slPi π 3 (p ^ f) K := by
         rw [eq_conj_of_inv_conj hD]
@@ -315,7 +312,7 @@ theorem rank3II_4_10_two (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ 
         by group⟩
       rw [mem_slPi_iff hπ]
       refine ⟨mul_mem hyH (Subgroup.mem_inf.mp ((zPi_eq hπ hq' hτ hτ1) ▸ hξZ)).1, ?_⟩
-      rw [Units.val_mul, det_mul, det_scalar, ← GeneralLinearGroup.val_det_apply, ← hdet,
+      rw [Units.val_mul, det_mul, det_scalar_val, ← GeneralLinearGroup.val_det_apply, ← hdet,
         ← Units.val_pow_eq_pow_val, hξ3, ← Units.val_mul, mul_inv_cancel, Units.val_one]
 
 theorem rank3II_4_10_three (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K}
@@ -396,7 +393,7 @@ theorem rank3II_4_10_three (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {�
     have : e = ζ ^ 3 := by
       rw [hdet]
       exact Units.ext (by
-        rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
+        rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
     rw [this, hζ3, Units.val_one] at he
     rcases he with he | he
     · exact hτ1 he.symm
@@ -405,3 +402,24 @@ theorem rank3II_4_10_three (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {�
         _ = 1 := by rw [hτ, ← he, div_one]
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.L3Model
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {π : Bool} {p : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem scalar_mem_sl (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {ξ : Kˣ}
+    (h3 : ξ ^ 3 = 1) : GeneralLinearGroup.scalar (Fin 3) ξ ∈ slPi π 3 (p ^ f) K := by
+  have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
+  refine (mem_slPi_iff hπ).2 ⟨(scalar_mem_glPi_iff hK ξ).2 ?_, ?_⟩
+  · rw [mem_rootsOfUnity]
+    obtain ⟨r, hr⟩ := three_dvd_qSubPi hq
+    rw [hr, pow_mul, h3, one_pow]
+  · rw [det_scalar_val]
+    have := congrArg Units.val h3
+    rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
+
+end CFSG.HardMathSupport.Solomon.Coordinator.L3Model

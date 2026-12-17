@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFieldNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotWeakCTBlocks
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -90,11 +91,6 @@ section Pair
 
 variable {G : Type*} [Group G] {F : Type} [Field F] [Finite F]
 
-theorem commutator_subgroupOf_eq_of_le_perfect {M H : Subgroup G} (hHM : H ≤ M)
-    (hH : ⁅H, H⁆ = H) : ⁅H.subgroupOf M, H.subgroupOf M⁆ = H.subgroupOf M := by
-  apply Subgroup.map_injective M.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hHM, hH]
-
 theorem exists_theta_of_central (hF : 5 ≤ Nat.card F) {M U V : Subgroup G} (hUM : U ≤ M)
     (hVM : V ≤ M) (hUp : ⁅U, U⁆ = U) (hVp : ⁅V, V⁆ = V) {Q : Type*} [Group Q]
     {θ₀ : SL(3, F) →* Q} (hθ₀ : Function.Injective θ₀) (ρ : M →* Q) (hρ : ρ.range = θ₀.range)
@@ -144,7 +140,7 @@ theorem exists_theta_of_central (hF : 5 ≤ Nat.card F) {M U V : Subgroup G} (hU
     have hBs : ⁅B.map s, B.map s⁆ = B.map s := by
       rw [← Subgroup.map_commutator, hBp]
     have h3 : H.subgroupOf M = B.map s :=
-      eq_of_map_eq_of_perfect hkerc (commutator_subgroupOf_eq_of_le_perfect hHM hHp) hBs
+      eq_of_map_eq_of_perfect hkerc (commutator_subgroupOf_self hHM hHp) hBs
         (h1.trans h2.symm)
     rw [← Subgroup.map_map, ← h3, Subgroup.subgroupOf_map_subtype, inf_of_le_left hHM]
   refine ⟨M.subtype.comp s, ?_, key U (B12 F) hUM hUp (commutator_B12 hF4) hU,
@@ -155,16 +151,6 @@ theorem exists_theta_of_central (hF : 5 ≤ Nat.card F) {M U V : Subgroup G} (hU
   have : A = 1 := by rw [← hs A, h1, map_one]
   rw [this]
   exact one_mem _
-
-theorem map_inclusion_subgroupOf {A M E : Subgroup G} (hAM : A ≤ M) (hME : M ≤ E) :
-    (A.subgroupOf M).map (Subgroup.inclusion hME) = A.subgroupOf E := by
-  ext x
-  simp only [mem_map, mem_subgroupOf]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨⟨x, hAM hx⟩, hx, rfl⟩
 
 end Pair
 
@@ -205,7 +191,7 @@ theorem PlusFieldCover.exists_theta (C : PlusFieldCover e ι k) (hF : 5 ≤ Nat.
       (A.subgroupOf M).map ρ =
         ((A.subgroupOf E).map C.π).map (StatedOmega (StatedQuadPlus m F)).subtype := by
     intro A hAM
-    rw [← map_inclusion_subgroupOf hAM hME, Subgroup.map_map, Subgroup.map_map]
+    rw [← AGLEmbedding.map_inclusion_subgroupOf hAM hME, Subgroup.map_map, Subgroup.map_map]
   refine exists_theta_of_central hF hUM hVM hUp hVp (modelTheta_injective a ha P) ρ ?_ ?_ ?_ ?_
   · rw [MonoidHom.range_eq_map, ← Subgroup.subgroupOf_self, hmap M le_rfl, hM,
       range_modelTheta]
@@ -228,7 +214,7 @@ theorem PlusFieldCover.le_centralizer (C : PlusFieldCover e ι k) {A B : Subgrou
     A ≤ centralizer (B : Set G) := by
   set E := plusNeighbourCore e k
   have hc := le_centralizer_of_map_commute C.ker_comp_subtype_le (A := A.subgroupOf E)
-    (B := B.subgroupOf E) (commutator_subgroupOf_eq_of_le_perfect hB hBp)
+    (B := B.subgroupOf E) (commutator_subgroupOf_self hB hBp)
     (fun a ha b hb => (h _ ⟨C.π a, ⟨a, ha, rfl⟩, rfl⟩ _ ⟨C.π b, ⟨b, hb, rfl⟩, rfl⟩).eq)
   intro a ha
   rw [mem_centralizer_iff]

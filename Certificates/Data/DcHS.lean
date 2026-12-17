@@ -204,3 +204,21 @@ attribute [irreducible] mElems
     !(commT wm (kTabs.getD 0 #[]) && commT wm (kTabs.getD 1 #[]))
 
 end CFSG.Quasithin.H13.LocDbl.HSLoc
+
+end
+
+namespace CFSG.KD.HS589206.E16Tabs
+open CFSG.Quasithin.H13.LocDbl.HSLoc
+set_option maxRecDepth 100000
+
+public theorem mTabs_size : mTabs.size = 2 := rfl
+
+end CFSG.KD.HS589206.E16Tabs
+
+namespace CFSG.KD.HS589206.Facts
+open CFSG.Quasithin.H13.LocDbl.HSLoc
+set_option maxRecDepth 100000
+
+public theorem F0_lt : ∀ f ∈ F0, f < 100 := by decide
+
+end CFSG.KD.HS589206.Facts

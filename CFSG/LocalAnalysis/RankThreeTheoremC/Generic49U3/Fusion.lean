@@ -15,6 +15,12 @@ import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -109,18 +115,6 @@ private theorem commutator_mem_inf_centralizer {p : ℕ} [Fact p.Prime] {T : Sub
   exact congrArg Subtype.val this
 
 omit [Finite G] in
-theorem fus_exists_mul_of_sup_eq {T Z S : Subgroup G}
-    (hcomm : ∀ z ∈ Z, ∀ t ∈ T, z * t = t * z) (hsup : T ⊔ Z = S) :
-    ∀ s ∈ S, ∃ t ∈ T, ∃ z ∈ Z, s = t * z := by
-  have hrange := MonoidHom.noncommCoprod_range T.subtype Z.subtype
-    (fun a b => (hcomm b b.2 a a.2).symm)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  intro s hs
-  rw [← hsup, ← hrange] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
-omit [Finite G] in
 theorem u3_isSimple_quot {J O : Subgroup G} (hOJ : O ≤ J) (hlt : O < J)
     (hmin : ∀ N : Subgroup G, N ≤ J → (N.subgroupOf J).Normal → O ≤ N → N = O ∨ N = J)
     {Q : Type} [Group Q] (ψ : ↥J →* Q) (hψ : Function.Surjective ψ)
@@ -210,7 +204,7 @@ theorem centralizes_two_group_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     intro e he
     exact Subgroup.mem_centralizer_singleton_iff.mpr (hSx e (hEQ he))
-  have hxel : IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hxp
+  have hxel : IsElemAbelian p (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
   have hE'el : IsElemAbelian p (E ⊔ Subgroup.zpowers x) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p hE hxel hcommEx
   have hE'S : E ⊔ Subgroup.zpowers x ≤ u3S P x := sup_le hEQ (Subgroup.zpowers_le.mpr hxS)
@@ -499,69 +493,6 @@ theorem centralizes_two_group_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     _ = (f * t) * z := by rw [hE₂F t ht f hf]
     _ = f * (t * z) := by rw [mul_assoc]
 
-omit [Finite G] in
-private theorem u3f_mem_normalizer_commutator {A D : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hD : g ∈ Subgroup.normalizer (D : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, D⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hD ⊢
-  rw [Subgroup.map_commutator, hA, hD]
-
-omit [Finite G] in
-private theorem u3f_mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hA, hB]
-
-omit [Finite G] in
-private theorem u3f_mem_normalizer_centralizer_of_le {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-  normalizer_le_normalizer_centralizer L (Subgroup.centralizer_le_normalizer (L : Set G) hg)
-
-omit [Finite G] in
-private theorem u3f_le_normalizer_pCoreOf_two (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := by
-  have hn : ((pCoreOf 2 H).subgroupOf H).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 H H le_rfl
-      (by rw [Subgroup.subgroupOf_self]; infer_instance)
-  exact Subgroup.le_normalizer_of_normal_subgroupOf
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H)
-
-omit [Finite G] in
-private theorem u3f_exists_conj_to_sylow {p : ℕ} [Fact p.Prime] [Finite G] {Q E L₀ : Subgroup G}
-    {x : G} (hQ : CFSG.ABGLocalTools.IsSylowOf p Q (Subgroup.centralizer ({x} : Set G)))
-    (hE : IsPGroup p E) (hEL : E ≤ Subgroup.centralizer (L₀ : Set G)) {g : G}
-    (hg : L₀ = (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom) :
-    ∃ k : G, E.map (MulAut.conj k).toMonoidHom ≤ Q ∧
-      L₀.map (MulAut.conj k).toMonoidHom = Subgroup.zpowers x := by
-  have hgx : g * x * g⁻¹ ∈ L₀ := hg ▸ ⟨x, Subgroup.mem_zpowers x, rfl⟩
-  have hE₁C : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ Subgroup.centralizer ({x} : Set G) := by
-    rintro _ ⟨e, he, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hcomm : e * (g * x * g⁻¹) = (g * x * g⁻¹) * e :=
-      (Subgroup.mem_centralizer_iff.mp (hEL he) _ hgx).symm
-    change g⁻¹ * e * g⁻¹⁻¹ * x = x * (g⁻¹ * e * g⁻¹⁻¹)
-    calc g⁻¹ * e * g⁻¹⁻¹ * x = g⁻¹ * (e * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * e) * g := by rw [hcomm]
-      _ = x * (g⁻¹ * e * g⁻¹⁻¹) := by group
-  obtain ⟨c, hcC, hcE⟩ := exists_conj_le_of_isSylowOf hQ hE₁C (hE.map _)
-  refine ⟨c * g⁻¹, ?_, ?_⟩
-  · have : (MulAut.conj (c * g⁻¹)).toMonoidHom =
-        (MulAut.conj c).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom :=
-      MonoidHom.ext fun _ => by simp [mul_assoc]
-    rw [this, ← Subgroup.map_map]
-    exact hcE
-  · have hcomp : (MulAut.conj (c * g⁻¹)).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-        (MulAut.conj c).toMonoidHom :=
-      MonoidHom.ext fun _ => by simp [mul_assoc]
-    rw [hg, Subgroup.map_map, hcomp, MonoidHom.map_zpowers]
-    have hcx : c * x * c⁻¹ = x := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact Subgroup.mem_centralizer_singleton_iff.mp hcC
-    change Subgroup.zpowers (c * x * c⁻¹) = Subgroup.zpowers x
-    rw [hcx]
-
 private theorem u3_false_of_bad_conj_line {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hS : Setting G)
     (hc : PointConfig Typ G p P M x J)
     (hplane : ∃ A : Subgroup G, IsElemAbelian p A ∧ Nat.card A = p ^ 2 ∧ A ≤ u3S P x ∧
@@ -582,7 +513,7 @@ private theorem u3_false_of_bad_conj_line {Typ : ℕ → ∀ (Q : Type) [Group Q
   have hT₀2 : IsPGroup 2 (pCoreOf 2 M) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
   have hMT₀ : M ≤ Subgroup.normalizer ((pCoreOf 2 M : Subgroup G) : Set G) :=
-    u3f_le_normalizer_pCoreOf_two M
+    AGLEmbeddingD2.le_normalizer_twoCore M
   generalize pCoreOf 2 M = T₀ at hL₀bad hT₀2 hMT₀
   obtain ⟨A₀, hU0el, hU0card, hU0S, hU0cent⟩ := hplane
   obtain ⟨E₃, hE₃S, hE₃el, hE₃card⟩ :=
@@ -601,7 +532,7 @@ private theorem u3_false_of_bad_conj_line {Typ : ℕ → ∀ (Q : Type) [Group Q
     Subgroup.mem_centralizer_iff.mpr fun l hl => (CFSG.Open.IsElemAbelian.comm hEel (hDE (hL₀D hl)) he)
   have hEA : E ≤ Subgroup.normalizer (A : Set G) := fun e he => by
     rw [hA]
-    exact u3f_mem_normalizer_inf (hMT₀ (hEM he)) (u3f_mem_normalizer_centralizer_of_le (hEL he))
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMT₀ (hEM he)) (p34_mem_normalizer_centralizer_of_le (hEL he))
   have hDA : D ≤ Subgroup.normalizer (A : Set G) := fun d hd => hEA (hDE hd)
   have hED : E ≤ Subgroup.normalizer (D : Set G) := fun e he => Subgroup.centralizer_le_normalizer D
     (Subgroup.mem_centralizer_iff.mpr fun d hd => CFSG.Open.IsElemAbelian.comm hEel (hDE hd) he)
@@ -623,7 +554,7 @@ private theorem u3_false_of_bad_conj_line {Typ : ℕ → ∀ (Q : Type) [Group Q
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hnil : Group.IsNilpotent A := hA2.isNilpotent
     rw [hT]
-    exact CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable D A hDA hcop
+    exact GL83.commutator_double_eq_self D A hDA hcop
       inferInstance
   have hT2 : IsPGroup 2 T := hA2.to_le hTA
   have hTL : T ≤ Subgroup.centralizer (L₀ : Set G) := by
@@ -632,7 +563,7 @@ private theorem u3_false_of_bad_conj_line {Typ : ℕ → ∀ (Q : Type) [Group Q
     exact inf_le_right
   have hET : E ≤ Subgroup.normalizer (T : Set G) := fun e he => by
     rw [hT]
-    exact u3f_mem_normalizer_commutator (hEA he) (hED he)
+    exact mem_normalizer_commutator_of_mem (hEA he) (hED he)
   obtain ⟨k, hkE, hkL⟩ := u3f_exists_conj_to_sylow hc.generic.2.2.1 hEp hEL hg
   obtain ⟨κ, hκ⟩ : ∃ κ : G →* G, κ = (MulAut.conj k).toMonoidHom := ⟨_, rfl⟩
   rw [← hκ] at hkE hkL
@@ -689,7 +620,7 @@ private theorem u3_lemma33_S {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hS 
   have hT₀2 : IsPGroup 2 (pCoreOf 2 M) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
   have hMT₀ : M ≤ Subgroup.normalizer ((pCoreOf 2 M : Subgroup G) : Set G) :=
-    u3f_le_normalizer_pCoreOf_two M
+    AGLEmbeddingD2.le_normalizer_twoCore M
   have hcop : p.Coprime (Nat.card (pCoreOf 2 M)) := by
     obtain ⟨b, hb⟩ := hT₀2.exists_card_eq
     rw [hb]
@@ -1008,7 +939,7 @@ private theorem u3f_not_conj_ZT {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
   have hyS' : y ∈ ⁅u3S P x, u3S P x⁆ := by
     rw [u3f_commutator_S hc hA]
     exact hg
-  have hγN' := u3f_mem_normalizer_commutator hγN hγN
+  have hγN' := mem_normalizer_commutator_of_mem hγN hγN
   have hxS' : x ∈ ⁅u3S P x, u3S P x⁆ :=
     (Subgroup.mem_normalizer_iff.mp hγN' x).mpr (by rw [hγx]; exact hyS')
   rw [u3f_commutator_S hc hA] at hxS'
@@ -1087,7 +1018,7 @@ private theorem u3f_shear {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (u3ZT P x J) hyp hyZT hcommD, hZTcard]
     ring
   have hZTel : IsElemAbelian p (u3ZT P x J) := hU0el.mono hZTU0
-  have hyel : IsElemAbelian p (Subgroup.zpowers y) := CFSG.Open.isElemAbelian_zpowers hyp
+  have hyel : IsElemAbelian p (Subgroup.zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp
   have hcommD' : u3ZT P x J ≤ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     intro e he
@@ -1230,7 +1161,7 @@ theorem fusion_P_le_C_of_fix {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
   have : Group.IsNilpotent P := P.isPGroup.isNilpotent
   have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
   have hlt : IP < Subgroup.normalizer (IP : Set P) := hnc IP hIPlt
-  obtain ⟨y, hyN, hynotIP⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyN, hynotIP⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hyNorm : (y : G) ∈ Subgroup.normalizer ((u3S P x : Subgroup G) : Set G) := by
     have hysub : y ∈ (Subgroup.normalizer ((u3S P x : Subgroup G) : Set G)).subgroupOf
         (P : Subgroup G) := by

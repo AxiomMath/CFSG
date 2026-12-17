@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L2
 public import CFSG.Quasithin.H13.KGFact22TorU3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,7 +47,7 @@ theorem card_normU {q : ℕ} (hq : 2 ≤ q) (hKcard : Nat.card K = q ^ 2)
     rw [Subgroup.mem_normalizer_iff]
     intro y
     rw [mul_comm x y, mul_inv_cancel_right]
-  have h1 := E2.BorelLift.card_sup_mul_card_inf hN
+  have h1 := nfCard_sup_mul_card_inf hN
   rw [hsup, fixU_inf_normU, Subgroup.card_bot, mul_one, Subgroup.card_top, Nat.card_units,
     hKcard, card_fixU, hfixed] at h1
   rw [← mul_add_one_sub_one (by omega : 1 ≤ q)] at h1
@@ -145,7 +146,7 @@ theorem weylOut_psu3 {f : ℕ} (hf : 2 ≤ f) (hJ : J.form = !![0, 0, 1; 0, 1, 0
   have hP₀card : Nat.card (P₀ : Subgroup G) = q ^ 3 := (hB P₀).2.2.2.2
   have hRP : R = (P₀ : Subgroup G) :=
     Subgroup.eq_of_le_of_card_ge hP₀ (by rw [hP₀card, hRcard])
-  have hRS : IsSylowTwoOf R ⊤ := hRP ▸ isSylowTwoOf_of_sylow P₀
+  have hRS : IsSylowTwoOf R ⊤ := hRP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P₀
   have hKu : Nat.card Kˣ = (q - 1) * (q + 1) := by
     rw [Nat.card_units, hKcard, mul_add_one_sub_one (by omega)]
   have hkexp : ∀ k : Kˣ, k ^ ((q - 1) * (q + 1)) = 1 := fun k => by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,7 +27,7 @@ theorem index_of_prim_dvd_ordTwistedF4 {f p k : ℕ} (hp : IsPrimitivePrimeDivis
           rw [show 2 * (f * 6) = f * 12 by ring] at h5
           exact h5
       · right; left
-        exact (PrimDiv.dvd_pow_sub_one_iff hp hk f 4).1 h3
+        exact (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f 4).1 h3
     · right; right; left
       have h5 := (PrimDiv.dvd_pow_add_one_iff hp hk f 3).1 h2
       rw [show 2 * (f * 3) = f * 6 by ring] at h5
@@ -53,7 +54,7 @@ theorem prim_dvd_ordA {m n i p : ℕ} (hn : 1 ≤ n) (hi2 : 2 ≤ i) (him : i �
     omega
   have hpX : p ∣ q ^ (m * (m + 1) / 2) * ∏ j ∈ Finset.Icc 2 (m + 1), (q ^ j - 1) := by
     apply Dvd.dvd.mul_left
-    exact ((PrimDiv.dvd_pow_sub_one_iff hp hk n i).2 dvd_rfl).trans
+    exact ((SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk n i).2 dvd_rfl).trans
       (Finset.dvd_prod_of_mem (fun j => q ^ j - 1) (by simp only [Finset.mem_Icc]; omega))
   have hpg : ¬ p ∣ Nat.gcd (m + 1) (q - 1) := fun h => by
     have h1 := (hp.dvd_sub_one_iff hk n).1 (h.trans (Nat.gcd_dvd_right _ _))
@@ -74,7 +75,7 @@ theorem index_of_prim_dvd_ordA {m n p k : ℕ} (hm : 1 ≤ m) (hp : IsPrimitiveP
     have h2 : p ∣ 2 := hp.prime.dvd_of_dvd_pow (hp.prime.dvd_of_dvd_pow h1)
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.prime Nat.prime_two).1 h2)
   · obtain ⟨i, hi, hpi⟩ := ((Nat.Prime.prime hp.prime).dvd_finsetProd_iff _).1 h1
-    exact ⟨i, hi, (PrimDiv.dvd_pow_sub_one_iff hp hk n i).1 hpi⟩
+    exact ⟨i, hi, (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk n i).1 hpi⟩
 
 theorem not_eight_mul_dvd {f c : ℕ} (hf : 1 ≤ f) (hc : c = 12 ∨ c = 4 ∨ c = 6 ∨ c = 1) :
     ¬ f * 8 ∣ f * c := by
@@ -91,7 +92,7 @@ theorem ordTwistedF4_ne_ordA {f m n : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m) (hn : 1
   have hN : f * 12 = n * (m * (m + 1) / 2) := by
     obtain ⟨r, hr, h1⟩ := (profile_ordTwistedF4 hf).two
     obtain ⟨r', hr', h2⟩ := (profile_ordA hm hn).two
-    exact eq_of_two_pow_mul_odd hr hr' (h1.symm.trans (heq.trans h2))
+    exact eq_of_pow_mul_odd hr hr' (h1.symm.trans (heq.trans h2))
   obtain ⟨p, hp⟩ := exists_isPrimitivePrimeDivisor (k := f * 12) (by omega) (by omega)
   have hp1 : p ∣ ordTwistedF4 (2 ^ f) := by
     have h6 : p ∣ (2 ^ f) ^ 6 + 1 := (PrimDiv.dvd_pow_add_one_iff hp (by omega) f 6).2
@@ -144,7 +145,7 @@ theorem ordTwistedF4_ne_ordG2 {f n : ℕ} (hf : Odd f) (hn : 1 ≤ n) :
   have hN : f * 12 = n * 6 := by
     obtain ⟨r, hr, h1⟩ := (profile_ordTwistedF4 hf1).two
     obtain ⟨r', hr', h2⟩ := (profile_ordG2 hn).two
-    exact eq_of_two_pow_mul_odd hr hr' (h1.symm.trans (heq.trans h2))
+    exact eq_of_pow_mul_odd hr hr' (h1.symm.trans (heq.trans h2))
   have hn2 : n = f * 2 := by omega
   have hf2 : f ≠ 2 := by
     rintro rfl
@@ -154,7 +155,7 @@ theorem ordTwistedF4_ne_ordG2 {f n : ℕ} (hf : Odd f) (hn : 1 ≤ n) :
     rw [ordG2_eq]
     apply Dvd.dvd.mul_left
     apply Dvd.dvd.mul_right
-    exact (PrimDiv.dvd_pow_sub_one_iff hp (by omega) n 6).2 ⟨4, by rw [hn2]; ring⟩
+    exact (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp (by omega) n 6).2 ⟨4, by rw [hn2]; ring⟩
   rw [← heq] at h1
   rcases index_of_prim_dvd_ordTwistedF4 hp (by omega) h1 with ⟨-, h⟩ | h | ⟨-, h⟩ | h
   · exact h ⟨2, by ring⟩

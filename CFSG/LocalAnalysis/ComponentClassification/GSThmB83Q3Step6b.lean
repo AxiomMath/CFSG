@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step6
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

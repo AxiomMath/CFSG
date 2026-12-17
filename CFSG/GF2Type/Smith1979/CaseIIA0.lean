@@ -35,7 +35,7 @@ theorem htt : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) * (t : S.Qt ≃ₗ[ZMod 2] S.Qt) = 
 theorem finrank_commSpace :
     finrank (ZMod 2) (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) = 6 := by
   have hT := Submodule.finrank_mono (Vt_le_Tt D.H D.hNo D.ht1 D.hL)
-  have hU := S7.finrank_commSpace_eq D.H D.ht D.ht1
+  have hU := S6.finrank_commSpace_eq D.H D.ht D.ht1
   have h2 := two_mul_finrank_commSpace_le D.htt
   have hQ := S.finrank_Qt_eq_two_mul_width
   have := D.h3
@@ -43,7 +43,7 @@ theorem finrank_commSpace :
   omega
 
 theorem Tt_eq_Vt : Tt S g t = Vt S g t := by
-  have hU := S7.finrank_commSpace_eq D.H D.ht D.ht1
+  have hU := S6.finrank_commSpace_eq D.H D.ht D.ht1
   have h6 := D.finrank_commSpace
   have := D.h3
   exact (Submodule.eq_of_le_of_finrank_le (Vt_le_Tt D.H D.hNo D.ht1 D.hL) (by omega)).symm

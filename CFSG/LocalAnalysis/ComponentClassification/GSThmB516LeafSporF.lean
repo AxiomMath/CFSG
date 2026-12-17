@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafExcOrd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -39,21 +40,6 @@ theorem leaf_card_dvd {S : Type} [Group S] [Finite S] {P : Subgroup S} {p f : �
       exact Nat.ordProj_dvd _ _
     exact h1.trans hXS
 
-theorem exists_eq_of_prime_dvd_prod {p : ℕ} (hp : p.Prime) :
-    ∀ L : List (ℕ × ℕ), (∀ x ∈ L, x.1.Prime) → p ∣ (L.map fun x => x.1 ^ x.2).prod →
-      ∃ x ∈ L, p = x.1
-  | [], _, h => by
-    rw [List.map_nil, List.prod_nil] at h
-    exact absurd (Nat.dvd_one.mp h) hp.one_lt.ne'
-  | x :: L, hL, h => by
-    rw [List.map_cons, List.prod_cons] at h
-    rcases (Nat.Prime.dvd_mul hp).mp h with h1 | h1
-    · exact ⟨x, List.mem_cons_self .., (Nat.prime_dvd_prime_iff_eq hp
-        (hL x List.mem_cons_self)).mp (hp.dvd_of_dvd_pow h1)⟩
-    · obtain ⟨y, hy, rfl⟩ := exists_eq_of_prime_dvd_prod hp L
-        (fun y hy => hL y (List.mem_cons_of_mem _ hy)) h1
-      exact ⟨y, List.mem_cons_of_mem _ hy, rfl⟩
-
 @[expose] def FilterOK (N : ℕ) (Qs : Finset ℕ) (x : ℕ × ℕ) : Prop :=
   x.1 = 2 ∨ (¬ x.1 ^ (x.2 + 1) ∣ N ∧
     ∀ f ∈ Finset.Icc 1 (x.2 / 6), ¬ ordL4U4 (x.1 ^ f) ∣ 2 * N ∨ x.1 ^ f ∈ Qs)
@@ -72,7 +58,7 @@ theorem pow_mem_of_filter {S : Type} [Group S] [Finite S] {N : ℕ} (hN : Nat.ca
   rw [hN] at hord hpow
   have hpN : p ∣ N := (dvd_pow_self p (by omega)).trans hpow
   rw [← hNL] at hpN
-  obtain ⟨x, hx, rfl⟩ := exists_eq_of_prime_dvd_prod hp L hL hpN
+  obtain ⟨x, hx, rfl⟩ := eq_of_prime_dvd_prod hp L hL hpN
   rcases hF x hx with h2 | ⟨hlt, hall⟩
   · exact absurd h2 hp2
   · have h6 : 6 * f ≤ x.2 := by

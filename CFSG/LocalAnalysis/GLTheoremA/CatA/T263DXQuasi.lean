@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Common
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,14 +21,6 @@ variable {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω]
 section Quasi
 
 variable {J : Subgroup Ω}
-
-private theorem open_of_native {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    CFSG.Open.IsQuasisimple G :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native G).2 h
-
-private theorem native_of_open {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    CFSG.IsQuasisimple G :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native G).1 h
 
 theorem glaPPrimeCore_le_center_of_dvd (hp : p.Prime) (hJ : IsQuasisimple ↥J)
     (hdvd : p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J)) :
@@ -51,7 +44,7 @@ theorem glaPPrimeCoreOf_le_centralizer_of_dvd (hp : p.Prime) (hJ : IsQuasisimple
 
 theorem isQuasisimple_pQuot_of_dvd (hp : p.Prime) (hJ : IsQuasisimple ↥J)
     (hdvd : p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J)) : IsQuasisimple (PQuot p J) :=
-  native_of_open (CFSG.ComponentClassification.Quasisimple.central_quotient (open_of_native hJ) _
+  SeitzReduction.isQuasisimple_native_of_open (CFSG.ComponentClassification.Quasisimple.central_quotient (open_of_native hJ) _
     (glaPPrimeCore_le_center_of_dvd hp hJ hdvd))
 
 theorem nonempty_pSimple_equiv_of_dvd (hp : p.Prime) (hJ : IsQuasisimple ↥J)
@@ -87,19 +80,13 @@ theorem glaMarking_of_pQuot (hp : p.Prime) (hJ : IsQuasisimple ↥J)
 theorem glaPComponent_of_isComponentOf_of_dvd (hp : p.Prime) {X : Subgroup Ω}
     (hJ : IsComponentOf J X) (hdvd : p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J)) :
     GLAPComponent p X J :=
-  S12.glaPComponent_of_quasisimple' hp hJ.2.1 hJ.2.2 hdvd
+  S10.glaPComponent_of_quasisimple hp hJ.2.1 hJ.2.2 hdvd
 
 end Quasi
 
 section Transfer
 
 variable {J K : Subgroup Ω}
-
-theorem isChevSimple_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : IsChevSimple 2 A) :
-    IsChevSimple 2 B := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
 
 end Transfer
 

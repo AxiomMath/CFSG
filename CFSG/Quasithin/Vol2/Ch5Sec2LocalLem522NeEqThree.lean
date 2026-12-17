@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeEq
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -100,7 +101,7 @@ theorem star513_eq (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : Stmt5_1
   have hT₀Lh : T₀ ≤ Subgroup.normalizer (Lh : Set G) := le_normalizer_hat hhat hT₀X hT₀N
   have hXN : X₀ ≤ Subgroup.normalizer (Lh : Set G) := by
     have := Vol2Native.normal_conjClosure_of_pCoreOf_ne_bot hloc h37 h38 hOX hT₀syl hhat.1
-    rwa [Emb512.conjClosure_hat_eq hT₀Lh] at this
+    rwa [SBc2.conjClosure_eq_of_normalizes hT₀Lh] at this
   have hOT : pCoreOf 2 X₀ ≤ T₀ := F7.isSylowTwoOf_pCoreOf_le hT₀syl
   have hL₂perf : ⁅L₂, L₂⁆ = L₂ := by
     obtain ⟨K₁, hK₁, -, hcase⟩ := hyp.choice
@@ -148,7 +149,7 @@ theorem star513_eq (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : Stmt5_1
     intro t ht
     have htP : t ∈ Subgroup.normalizer ((T₀ ⊓ L₂ : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hT₀N ht⟩
-    refine mem_normalizer_of_conj_mem' fun y hy => ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hT₀N ht) y).mp hy.1
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ htP hy.2) (Subgroup.inv_mem _ htP)
   obtain ⟨hpB₁, hpB₂⟩ := exists_mul_eq_of_normalizes hYP inf_le_left hT₀Y
@@ -167,7 +168,7 @@ theorem star513_eq (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : Stmt5_1
   have hD := hyp.notation59.2.1
   have hDcyc : IsCyclic ↥D := (h.isCyclic_card_of_isHall l2TorusFact hD).1
   have hBDp : B ⊓ L₂ ≤ Subgroup.normalizer (Dp : Set G) := fun b hb =>
-    mem_normalizer_of_le_of_isCyclic hDcyc hyp.Dp_le (hyp.notation59.2.2 hb.1)
+    mem_normalizer_of_le_cyclic hDcyc hyp.Dp_le (hyp.notation59.2.2 hb.1)
   have : Fact p.Prime := ⟨by rcases hyp.p_cases with rfl | rfl <;> norm_num⟩
   have hDpcyc : IsCyclic ↥Dp := isCyclic_of_prime_card (p := p) hyp.card_Dp
   refine ⟨⟨Subgroup.map_mono fun x hx => hhat.2.1 hx, ?_, ?_, hSsyl.2.1, fun y _ => hQN y, hTKb,
@@ -187,14 +188,14 @@ theorem star513_eq (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p) (h510 : Stmt5_1
     exact Subgroup.isPerfect_iff.mp this
   ·
     obtain ⟨e⟩ := Vol2.Ch11.SecA.modO2Image_quotEquiv hL₂X
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hL4
+    exact LieModel.of_mulEquiv e hL4
   ·
     intro hle
     apply hDp
     intro d hd
     have hdb : QuotientGroup.mk' (CFSG.pCore 2 ↥X₀) ⟨d, hDpX hd⟩ ∈ modO2Image X₀ Dp :=
       ⟨⟨d, hDpX hd⟩, Subgroup.mem_subgroupOf.mpr hd, rfl⟩
-    exact mem_normalizer_of_modO2Image hL₂X hL₂perf (hOT.trans hT₀N) (hDpX hd) (hle hdb)
+    exact mem_normalizer_of_mk_mem_normalizer hL₂X hL₂perf (hOT.trans hT₀N) (hDpX hd) (hle hdb)
 
 end Hyp5_2_2p
 
@@ -240,7 +241,7 @@ theorem stmt5_2_2_eq_three_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1) (hR : L2Ran
       exact Subgroup.pow_mem _ (h7 d hd) 3
   apply hnot
   intro d hd
-  refine mem_normalizer_of_conj_mem' fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   have hrQ : r ∈ modO2Image X₀ Lh := hst.R_le hr
   rw [← Subgroup.mem_centralizer_iff.mp (hcen d hd) r hrQ]
   simpa [mul_assoc] using hr

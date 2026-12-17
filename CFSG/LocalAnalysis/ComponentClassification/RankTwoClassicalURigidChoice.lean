@@ -23,7 +23,7 @@ theorem rigidLeviChoice_unitary : RigidLeviChoiceFor .unitary := by
       exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hq'
     have hk : 2 ≤ k := by omega
     have : CharP K 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq hK
-    have h := unitaryFieldData_of_card hK hf
+    have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
     have hp' : IsInvolutionOfRank e p 1 := hp
     obtain ⟨θ, hker, hθ, hα, hpA, c, Mp, hc0, hc, hMp, hθp⟩ := exists_uLeviTheta_spec hk h e hp'
     obtain ⟨hpo, M, ⟨hpA', hMH, he⟩, hM2, hr⟩ := hp'

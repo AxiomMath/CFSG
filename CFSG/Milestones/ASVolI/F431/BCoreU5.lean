@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F431.BCoreGenP
 public import CFSG.Milestones.ASVolI.F431.BCoreGenQ
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieVD
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieNst
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem burnsideF4m_U5_Pt_center_le (hf : 2 ≤ f) :
     exact CFSG.Quasithin.H13.U4Par.le_of_isPGroup_of_sylow_le (perfectCore_le _)
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _))
       (U_le_perfectCore_u5PtP hf) hY.sylow
-      (CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hy)
+      (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy)
       ((Subgroup.zpowers_le (H := u5PtP h)).mpr hyP) (Subgroup.mem_zpowers y)
   intro x hx
   have hx' := hx
@@ -48,7 +49,7 @@ theorem burnsideF4m_U5_pCore_le_Sh (hf : 2 ≤ f) {K₀ : Subgroup (MulAut (hypP
     (hP : Pi h ≤ K₀) : pCoreOf 2 (K₀ ⊓ autStab (u5LnP h)) ≤ Sh h := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := finite_mulAut_hyp h
-  refine core_Sh (u5_center_eq_bot h) (un5v_four_le hf)
+  refine core_Sh (u5_center_eq_bot h) (four_le_two_pow hf)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_
   intro ρ hρP hρS
   obtain ⟨g, rfl⟩ := hρP

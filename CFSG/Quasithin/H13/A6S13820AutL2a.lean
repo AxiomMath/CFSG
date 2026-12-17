@@ -128,25 +128,6 @@ theorem mem_upperTriangular_of_mem_normalizer2_20 {g : SpecialLinearGroup (Fin 2
   intro i j hij
   fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | exact hc
 
-theorem isSylowTwoOf_U2_20 [Finite F] [CharP F 2] : IsSylowTwoOf (unitriangular 2 F) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 2) (by norm_num)
-  have h1 := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-  rw [hP] at h1
-  have h2 := A6S20.isSylowTwoOf_map_top
-    (f := (LinearCover.projectiveSLTwoEquivSL F : projectiveSL 2 F →* SpecialLinearGroup (Fin 2) F))
-    (LinearCover.projectiveSLTwoEquivSL F).surjective h1
-  have h3 : (projUnitriangular 2 F).map
-      ((LinearCover.projectiveSLTwoEquivSL F : projectiveSL 2 F →* SpecialLinearGroup (Fin 2) F)) =
-        unitriangular 2 F := by
-    ext x
-    constructor
-    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-      exact hu
-    · intro hx
-      exact ⟨proj 2 F x, ⟨x, hx, rfl⟩, rfl⟩
-  rwa [h3] at h2
-
 end Aut20
 
 end CFSG.Quasithin.H13.A6

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8Heis
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -32,10 +33,6 @@ variable {L : Type} [Field L] (h₀ : UnitaryFieldData 2 1 L) (ω : Lˣ) (hω3 :
 
 abbrev PU : Type :=
   primeFormP h₀ ((1 : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L)
-
-theorem scalar_eq_one {z : Lˣ} (h : GeneralLinearGroup.scalar (Fin 3) z = 1) : z = 1 := by
-  have := congrArg (fun g : GL (Fin 3) L => (g : Matrix (Fin 3) (Fin 3) L) 0 0) h
-  exact Units.ext (by simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this)
 
 @[expose] noncomputable def sX : gramSU h₀ ((1 : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) :=
   ⟨Xg ω, Xg_mem ω h₀ hω3⟩
@@ -155,7 +152,7 @@ theorem centL (hω1 : ω ≠ 1) (p : Fin 3 × Fin 3) (hp : p ≠ (0, 0)) {r : PU
     rw [hd', hSc d yy] at h1
     have h2 : S ζ * S ζ = 1 := mul_eq_left.mp h1.symm
     rw [← map_mul] at h2
-    exact scalar_eq_one h2
+    exact eq_one_of_scalar_eq_one h2
   have hζ1 : ζ = 1 := by
     calc ζ = ζ * (ζ * ζ) := by rw [hζ2, mul_one]
       _ = ζ ^ 3 := (pow_three ζ).symm

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81RootLocal
 public import CFSG.RankThree.GF2n.Tim78S4RootDefs
 public import CFSG.RankThree.GF2n.Tim77Prop24Core
 import CFSG.RankThree.GF2n.Tim77Prop24Roots
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -280,9 +281,9 @@ theorem case2_not_le_normalizer {g a y : G} (C : Case2 M B Q g a y) :
   refine C.hgM fun u hu => ?_
   refine H.normalizer_eq_and_centralizer_le.2 ⁅a, y⁆ C.hb C.hb1
     (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
-  have h1 : u * a = a * u := comm_of_isElemAbelian (isElemAbelian_conjSubgroup H.elemAb g) hu haA
+  have h1 : u * a = a * u := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_conjSubgroup H.elemAb g) hu haA
   have h2 : u * (y * a * y⁻¹) = (y * a * y⁻¹) * u :=
-    comm_of_isElemAbelian hel (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left hab')
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hel (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left hab')
   rw [hb]
   calc u * (a * (y * a * y⁻¹)) = (u * a) * (y * a * y⁻¹) := by group
     _ = a * (u * (y * a * y⁻¹)) := by rw [h1]; group
@@ -316,8 +317,8 @@ theorem case2_Lb_eq {g a y : G} (C : Case2 M B Q g a y) :
         Subgroup.normalizer (conjSubgroup y (conjSubgroup g B) : Set G)) := by
   have hAA : conjSubgroup y (conjSubgroup y (conjSubgroup g B)) = conjSubgroup g B := by
     rw [← conjSubgroup_mul, ← sq]
-    exact conjSubgroup_eq_self_iff.mpr (H.case2_sq_mem_normalizer C)
-  rw [conjSubgroup_inf, ← normalizer_conjSubgroup, hAA]
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.case2_sq_mem_normalizer C)
+  rw [conjSubgroup_inf, ← Stroth80.normalizer_conj_aux, hAA]
 
 theorem rootStep1Case2_of_not_le_M {g : G} (hgM : ¬ conjSubgroup g B ≤ M) :
     RootStep1Case2 M B Q g := by
@@ -410,7 +411,7 @@ theorem rootStep1Case2_of_not_le_M {g : G} (hgM : ¬ conjSubgroup g B ≤ M) :
   have hDg : conjSubgroup σ (conjSubgroup g B) = conjSubgroup (σ * g) B := by
     rw [conjSubgroup_mul]
   have hyD : y ∈ Subgroup.normalizer (conjSubgroup (σ * g) B : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     refine conjSubgroup_eq_of_isTI (isTI_conjSubgroup H.ti (σ * g)) ?_
     rw [Subgroup.ne_bot_iff_exists_ne_one]
     refine ⟨⟨y * (σ * t * σ⁻¹) * y⁻¹, Subgroup.mem_inf.mpr ⟨hDg ▸ hyrD, ?_⟩⟩, ?_⟩
@@ -461,7 +462,7 @@ theorem rootStep1Case2_of_not_le_M {g : G} (hgM : ¬ conjSubgroup g B ≤ M) :
     exact ⟨⟨⁅a, y⁆, Subgroup.mem_inf.mpr ⟨hb, hbD⟩⟩, fun h => hb1 (congrArg Subtype.val h)⟩
   have hrB : σ * t * σ⁻¹ ∈ B := hDB ▸ hDg ▸ hrD
   have hNA : y⁻¹ * (σ * t * σ⁻¹) ∈ Subgroup.normalizer (conjSubgroup g B : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     refine conjSubgroup_eq_of_isTI (isTI_conjSubgroup H.ti g) ?_
     rw [Subgroup.ne_bot_iff_exists_ne_one]
     have htt' : t = (σ * t * σ⁻¹)⁻¹ * (y * t * y⁻¹) * (σ * t * σ⁻¹) := by

@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.AschTight.Sec7KeyD
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +46,7 @@ theorem mem_oddCoreOf_of_odd (hcl : ClassicalClause Ω) {J W : Subgroup G} (hJ :
   have hDodd : Odd (Nat.card D) :=
     (oddCoreOf_odd_natCard J).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hCND : C ≤ Subgroup.normalizer (D : Set G) := fun c hc =>
-    mem_normalizer_inf (Subgroup.le_normalizer hc)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc)
       (mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (hCJ hc)))
   have hE : Odd (Nat.card ↥(Subgroup.zpowers d ⊔ D)) :=
     odd_card_sup_of_le_normalizer' (Subgroup.zpowers_le.mpr (hCND hdC))
@@ -121,7 +124,7 @@ theorem le_normalizer_of_mem_DSet (hΩ : HypOmegaGen Ω)
   have hW2 := isPGroup_of_mem_WSet hW
   obtain ⟨η, hη, rfl⟩ := hW
   have hRW : IsPGroup 2 ↥(R ⊔ ⨆ U ∈ η, U) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1) hW2 hR.2
+    IsPGroup.to_sup_of_normal_right' (AschTight.isPGroup_of_mem_rSet hR.1) hW2 hR.2
   obtain ⟨S₁, hS₁⟩ := hRW.exists_le_sylow
   have hγ : η ∈ etaGIn Ω (S₁ : Subgroup G) :=
     ⟨hη, fun V hV => (le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) V hV le_rfl).trans
@@ -138,7 +141,7 @@ theorem oddCoreOf_inf_centralizer_le_OCW (hcl : ClassicalClause Ω) {J W : Subgr
   have hsub := hcl.isSubnormal_of_uniqueInvolution hJ hz
   have hCW : Subgroup.centralizer (W : Set G) ≤ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hzW)
-  have h1 := isSubnormal_inf hsub (Subgroup.centralizer (W : Set G))
+  have h1 := IsSubnormal.inf hsub (Subgroup.centralizer (W : Set G))
   rw [inf_eq_right.mpr hCW] at h1
   rw [oddCoreOf_eq_oddCoreIn, OCW, oddCoreOf_eq_oddCoreIn]
   exact Balance.oddCoreIn_le_of_isSubnormal h1
@@ -156,7 +159,7 @@ theorem keyOn (hΩ : HypOmegaGen Ω) (hcl : ClassicalClause Ω) (habel : Sec7.Et
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR.1
   have hWJ := le_normalizer_of_mem_DSet hΩ habel h611 hW hR hJ hRJ
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1)
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (AschTight.isPGroup_of_mem_rSet hR.1)
     (isPGroup_of_mem_WSet hW) hR.2).exists_le_sylow
   have hJS₁ : 2 < Nat.card ↥(J ⊓ (S₁ : Subgroup G)) := by
     have := Subgroup.card_le_of_le (le_inf hRJ (le_sup_left.trans hS₁))
@@ -185,8 +188,8 @@ theorem keyOn (hΩ : HypOmegaGen Ω) (hcl : ClassicalClause Ω) (habel : Sec7.Et
   have hHO : J ⊓ Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer (oddCoreOf (J ⊓ Subgroup.centralizer (W : Set G)) : Set G) :=
     fun h hh => mem_normalizer_oddCoreOf_of_mem_normalizer
-      (mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
-        (normalizer_le_normalizer_centralizer W (Subgroup.mem_inf.mp hh).2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
+        (normalizer_le_normalizer_CE W (Subgroup.mem_inf.mp hh).2))
   have hRH : IsSylow2In R (J ⊓ Subgroup.normalizer (W : Set G)) :=
     ⟨le_inf hRJ hR.2, hRsyl.2.1, fun V' hV'H hV'2 hRV' =>
       hRsyl.2.2 V' (hV'H.trans inf_le_left) hV'2 hRV'⟩

@@ -234,7 +234,7 @@ theorem std44_classify {P : Subgroup (Perm (Fin 8))} (hP : IsPGroup 2 P)
     (hE : Claim2526.V8 ≤ P) (hodd : ¬ P ≤ alternatingGroup (Fin 8))
     (h32 : Nat.card P = 32) :
     ∃ h : Perm (Fin 8), P.map (MulAut.conj h).toMonoidHom = d8v4 := by
-  obtain ⟨g, hgP, hgA⟩ := IsConcreteLE.not_le_iff_exists.mp hodd
+  obtain ⟨g, hgP, hgA⟩ := not_le_iff_exists_mem_notMem.mp hodd
   obtain ⟨A, hA, B, hB, hL⟩ := code_split (hstab g hgP)
   obtain ⟨k, hk⟩ := hP ⟨g, hgP⟩
   have hk' : g ^ (2 ^ k) = 1 := by

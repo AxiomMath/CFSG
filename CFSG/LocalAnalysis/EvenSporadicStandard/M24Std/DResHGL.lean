@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 
@@ -12,18 +13,10 @@ namespace CFSG.EvenSporadicStandard.M24Std.DResH
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem additive_two_nsmul_eq_zero (hV2 : ∀ v : V, v * v = 1) (x : Additive V) :
-    (2 : ℕ) • x = 0 := by
-  rw [two_nsmul]
-  show (x + x).toMul = (0 : Additive V).toMul
-  rw [toMul_add, toMul_zero]
-  exact hV2 x.toMul
-
 theorem card_mulAut_elemAb_two (hV2 : ∀ v : V, v * v = 1) {k : ℕ} (hV : Nat.card V = 2 ^ k) :
     Nat.card (MulAut V) = ∏ i ∈ Finset.range k, (2 ^ k - 2 ^ i) := by
   let _ : Module (ZMod 2) (Additive V) :=
-    AddCommGroup.zmodModule (additive_two_nsmul_eq_zero hV2)
+    AddCommGroup.zmodModule (two_nsmul_additive hV2)
   have hfin : Module.Finite (ZMod 2) (Additive V) := Module.Finite.of_finite
   have hrank : Module.finrank (ZMod 2) (Additive V) = k := by
     have hcard : Nat.card (Additive V) = 2 ^ Module.finrank (ZMod 2) (Additive V) := by

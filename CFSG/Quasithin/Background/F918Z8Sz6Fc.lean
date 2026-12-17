@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918Z8Sz6Fb
 public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,14 +28,9 @@ theorem card_isSylowTwoOf {G : Type*} [Group G] {Λ P : Subgroup G} (hPΛ : P �
   rw [h3]
   exact Odd.not_two_dvd_nat hm
 
-theorem odd_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : 0 < 2 ^ m := Nat.two_pow_pos _
-  obtain ⟨r, hr⟩ : Even (2 ^ m) := Nat.even_pow.2 ⟨even_two, by omega⟩
-  exact ⟨r - 1, by omega⟩
-
 theorem odd_cofactor (a : ℕ) :
     Odd ((2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1)) := by
-  refine (odd_two_pow_sub_one (by omega)).mul ?_
+  refine (odd_two_pow_sub_one' (by omega)).mul ?_
   have : Even ((2 ^ (2 * a + 1)) ^ 2) :=
     Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by omega⟩
   exact this.add_one

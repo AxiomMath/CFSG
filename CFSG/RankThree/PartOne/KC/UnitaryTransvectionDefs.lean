@@ -29,11 +29,6 @@ theorem trvPerm_last : trvPerm m (Fin.last (m + 1)) = 0 := Equiv.swap_apply_righ
 theorem trvPerm_of_mid {i : Fin (m + 2)} (h0 : i ≠ 0) (hL : i ≠ Fin.last (m + 1)) :
     trvPerm m i = i := Equiv.swap_apply_of_ne_of_ne h0 hL
 
-theorem zero_ne_last : (0 : Fin (m + 2)) ≠ Fin.last (m + 1) := by
-  intro e
-  have := congrArg Fin.val e
-  simp at this
-
 theorem trvGram_apply (i j : Fin (m + 2)) :
     trvGram K m i j = if j = trvPerm m i then 1 else 0 := rfl
 

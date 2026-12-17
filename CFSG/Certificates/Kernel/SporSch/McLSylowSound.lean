@@ -74,11 +74,6 @@ theorem ordIs_sound (hsz : szOK n w = true) {g : Equiv.Perm (Fin n)} {P e : Nat}
     (h : ordIs n w (mask w) (pidn n w) P e = true) : orderOf g = e + 1 :=
   ordIs_orderOf hsz (prep_of_imageList hg) (PF.canon_facts hP).2.2.1 (Nat.succ_pos e) h
 
-theorem imageList_inj {g h : Equiv.Perm (Fin n)} (e : imageList g = imageList h) : g = h := by
-  unfold imageList at e
-  rw [List.ofFn_inj] at e
-  exact Equiv.ext fun i => Fin.ext (congrFun e i)
-
 theorem xyWordP_cond {G : Type*} [Monoid G] (x y xi yi : G) (pat : List Bool) :
     xyWordP x y xi yi (pat.map fun b => if b then 1 else 0) = patP x y pat := by
   induction pat with

@@ -24,7 +24,7 @@ theorem Ctx.normalizer_of_isMaxElemAbelian {H T V L A : Subgroup G} (h : Ctx H T
   have F1 := card_orbitW h hAT
   have F2 := relIndex_centralizer_orbitW h hAT hAe
   have F3 := card_fixed_orbitW_le h hAT
-  have hNC := natCount_chiBlock h.chi (B := A₀) (isElemAbelian_of_le' inf_le_left hAe) inf_le_right
+  have hNC := natCount_chiBlock h.chi (B := A₀) (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le inf_le_left hAe) inf_le_right
   have F5 := four_mul_card_le h.chi
   rw [F2] at hoff
   have hkpos : 0 < A₀.relIndex A := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite

@@ -5,6 +5,8 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -169,7 +171,7 @@ theorem perfectResidual_conj [Finite G] {Y : Subgroup G} {w : G} (hw : w ∈ Y) 
         (MulAut.conj w).toMonoidHom := by
   rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _
       (MulAut.conj w).injective, Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hw), map_centralizer_mulEquiv]
+    map_conj_eq_self (Subgroup.le_normalizer hw), ggKGLe_map_centralizer]
   rfl
 
 theorem card_galoisField_two_mul (b : ℕ) (hb : 0 < b) :
@@ -185,7 +187,7 @@ theorem nonempty_projSU_mulEquiv_SU (b : ℕ) (hb : 0 < b) :
       (by norm_num)).2.2]
     have hodd : Odd (2 ^ b + 1) := (Nat.even_pow.mpr ⟨even_two, hb.ne'⟩).add_one
     exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
-  exact ⟨(MulEquiv.subgroupCongr (Census.projImage_statedSU 4 2 b).symm).trans
+  exact ⟨(MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 b).symm).trans
     ((Census.statedProjEquivProjImage _).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq hbot).trans
         (QuotientGroup.quotientBot.trans (equivStatedSU hF 4).symm)))⟩

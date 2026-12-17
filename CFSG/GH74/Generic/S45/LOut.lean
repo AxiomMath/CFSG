@@ -7,6 +7,8 @@ public import CFSG.GH74.Uniqueness.Bender.Out
 public import CFSG.Sporadic.Schreier.M12
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -64,19 +66,6 @@ section Abstract
 
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem card_commutator_dvd_of_injective {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) : Nat.card (commutator A) ∣ Nat.card (commutator B) := by
-  have h1 : (commutator A).map f ≤ commutator B := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  rw [← Subgroup.card_map_of_injective hf (K := commutator A)]
-  exact Subgroup.card_dvd_of_le h1
-
-theorem odd_card_commutator_outer_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : Odd (Nat.card (commutator (Outer B)))) : Odd (Nat.card (commutator (Outer A))) :=
-  h.of_dvd_nat (card_commutator_dvd_of_injective (equivalence e).toMonoidHom
-    (equivalence e).injective)
-
 theorem odd_card_commutator_outer_of_perfect {K : Type} [Group K] (hK : Group.IsPerfect K)
     (h : Odd (Nat.card (commutator (Outer (K ⧸ Subgroup.center K))))) :
     Odd (Nat.card (commutator (Outer K))) :=
@@ -106,7 +95,7 @@ theorem odd_card_commutator_outer_L34 {Q : Type} [Group Q] (h : LieModel Q .PSL 
     CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have h1 := card_commutator_outer_projectiveSL_dvd (F := F) (n := 3) le_rfl
   have h2 : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]; norm_num
-  exact odd_card_commutator_outer_of_equiv e (Odd.of_dvd_nat (by rw [h2]; decide) h1)
+  exact GLS.IVK.Proofs2.ivk93w_odd_commutator_outer_of_equiv e (Odd.of_dvd_nat (by rw [h2]; decide) h1)
 
 theorem odd_card_commutator_outer_U34 {Q : Type} [Group Q] (h : LieModel Q .PSU 3 2 2) :
     Odd (Nat.card (commutator (Outer Q))) := by

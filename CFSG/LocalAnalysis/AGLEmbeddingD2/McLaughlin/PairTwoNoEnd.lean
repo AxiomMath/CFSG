@@ -75,7 +75,7 @@ theorem pRank_inf_centralizers_eq_zero (h : AGLPair 3 M H R) (h84 : Asc81bEightF
   have hy₂1 : y₂ ≠ 1 := fun h1 => hy₂C (h1 ▸ Subgroup.one_mem _)
   have hrk1 : ∀ w : ↥M ⧸ CFSG.pCore 2 ↥M, w ^ 3 = 1 → w ≠ 1 →
       1 ≤ Open.pRank 3 (Subgroup.zpowers w) := fun w hw3 hw1 =>
-    CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd h3
+    KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3
       (by rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1])
   have hcomm1 : ∀ a ∈ Subgroup.zpowers y₂, ∀ b ∈ Fb, a * b = b * a := by
     intro a ha b hb

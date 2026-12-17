@@ -125,7 +125,7 @@ theorem index_borelOf_of_alt5 (hsyl : IsSylowTwoOf (S ⊓ L) L) (e : OTwoQuot L 
   have hker : π.ker ≤ (borelOf L S).subgroupOf L := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact F1.sylow_le_borelOf L S (isSylowTwoOf_pCoreOf_le hsyl h1)
   rw [← Subgroup.index_map_eq _ hsurj hker, hmap]
   set Tb : Subgroup (oTwoQuot ↥L) := Subgroup.map π ((S ⊓ L).subgroupOf L) with hTb
@@ -160,7 +160,7 @@ theorem exists_cartan_three (hsyl : IsSylowTwoOf (S ⊓ L) L) (e : OTwoQuot L �
   have h3 : (S ⊓ L).relIndex (borelOf L S) = 3 := by omega
   have hnorm : D ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
     hDB.trans (F1.borelOf_le_normalizer L S)
-  have hrel := F1.relIndex_sup_eq_of_le_normalizer hnorm
+  have hrel := Lin2.relIndex_sup_of_le_normalizer hnorm
   rw [sup_comm, hsup, h3] at hrel
   rw [← Subgroup.inf_relIndex_right, inf_comm, hDS, Subgroup.relIndex_bot_left] at hrel
   exact hrel.symm

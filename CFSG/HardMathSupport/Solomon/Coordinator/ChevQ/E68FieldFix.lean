@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318E68
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterDescentE
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedE6Index
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.FixedGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,63 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
 
 namespace E68FieldFixAux
-
-theorem center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hc : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [hH, Subgroup.mem_bot] at hc
-  exact e.injective (by rw [hc, map_one])
-
-theorem fixed_map_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) :
-    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup (MulAut.congr e α) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup] at hx ⊢
-    simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-      MulEquiv.coe_toMonoidHom, hx]
-  · intro hy
-    rw [mem_fixedSubgroup] at hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixedSubgroup]
-    apply e.injective
-    simpa [MulAut.congr_apply, MulEquiv.trans_apply] using hy
-
-theorem fixed_map_conj {G : Type} [Group G] (ψ γ : MulAut G) :
-    (fixedSubgroup γ).map ψ.toMonoidHom = fixedSubgroup (ψ * γ * ψ⁻¹) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup] at hx
-    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply, MulEquiv.coe_toMonoidHom]
-    simp [hx]
-  · intro hy
-    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply] at hy
-    refine ⟨ψ⁻¹ y, ?_, by simp⟩
-    rw [mem_fixedSubgroup]
-    apply ψ.injective
-    rw [hy]
-    simp
-
-theorem congr_eq_conj_imp {K C : Type} [Group K] [Group C] (e : K ≃* C) (α : MulAut K) (g : C)
-    (h : MulAut.congr e α = MulAut.conj g) : α = MulAut.conj (e.symm g) := by
-  refine MulEquiv.ext fun k => ?_
-  apply e.injective
-  have hk := congrArg (fun φ : MulAut C => φ (e k)) h
-  simp only [MulAut.congr_apply, MulAut.conj_apply] at hk
-  rw [MulAut.conj_apply, map_mul, map_mul]
-  simp only [MulEquiv.apply_symm_apply, map_inv]
-  rw [← hk]
-  simp
 
 theorem fixedSubgroup_le_pow {G : Type*} [Group G] (α : MulAut G) (n : ℕ) :
     fixedSubgroup α ≤ fixedSubgroup (α ^ n) := by
@@ -99,7 +44,7 @@ theorem entrywiseFixedGroup_E6_eq_of_card_two {M : Type} [Field M] [Finite M] (�
     (h2 : Nat.card (fixSubfield σ) = 2) :
     entrywiseFixedGroup Tag.E6 σ = fixedFieldImage Tag.E6 σ := by
   refine le_antisymm ?_ fixedFieldImage_le
-  obtain ⟨-, h⟩ := fixedFieldImage_index_dvd_card (τ := Tag.E6) σ
+  obtain ⟨-, h⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := Tag.E6) σ
   rw [h2] at h
   have h1 : ((fixedFieldImage Tag.E6 σ).subgroupOf (entrywiseFixedGroup Tag.E6 σ)).index = 1 := by
     have h' : (2 - 1 : ℕ) ^ Tag.E6.rank = 1 := by simp
@@ -164,7 +109,7 @@ theorem e68FieldFix_holds : Gen2318E68Aux.E68FieldFix := by
     have hβ'out : MulAut.congr eG β ∉ (MulAut.conj : ↥(adjointGroup Tag.E6 (GaloisField 2 3)) →*
         MulAut ↥(adjointGroup Tag.E6 (GaloisField 2 3))).range := by
       rintro ⟨g, hg⟩
-      exact hβout ⟨eG.symm g, (E68FieldFixAux.congr_eq_conj_imp eG β g hg.symm).symm⟩
+      exact hβout ⟨eG.symm g, (congr_eq_conj_imp eG β g hg.symm).symm⟩
     obtain ⟨T, hT2, ⟨F⟩⟩ := E68FieldFixAux.exists_fixed_equiv hKcard _ hβ'3 hβ'out
     have E1 : ↥(fixedSubgroup β) ≃* ↥(fixedSubgroup (MulAut.congr eG β)) :=
       (Subgroup.equivMapOfInjective _ eG.toMonoidHom eG.injective).trans
@@ -183,7 +128,7 @@ theorem e68FieldFix_holds : Gen2318E68Aux.E68FieldFix := by
       haveI := hq6.1
       Group.IsPerfect.ofSurjective (f := Ffix.symm.toMonoidHom) Ffix.symm.surjective
     have hZH : Subgroup.center ↥(fixedSubgroup β) = ⊥ :=
-      E68FieldFixAux.center_eq_bot_of_mulEquiv Ffix hZ6
+      center_bot_of_mulEquiv Ffix hZ6
     let q₀ : TauCeti.PrimePower := ⟨2, 1, Nat.prime_two, Nat.one_pos⟩
     have hv₀ : (TauCeti.LieTypeIndex.E6 q₀).Valid := TauCeti.LieTypeIndex.valid_E6 q₀
     have hcard₀ : Nat.card ↥(fixSubfield T) = q₀.card := by

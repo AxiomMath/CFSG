@@ -14,11 +14,6 @@ theorem mem_nonTwoConj_top {B : Subgroup Q} {q : Q} :
     q ∈ nonTwoConj B ⊤ ↔ ¬ IsPGroup 2 ↥(B ⊔ conjSubgroup B q) := by
   simp [nonTwoConj]
 
-theorem pow_eq_one_of_mem_isPGroup {P : Subgroup Q} (hP : IsPGroup 2 P) {c : Q} (hc : c ∈ P) :
-    ∃ k : ℕ, c ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨c, hc⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem mem_nonTwoConj_of_map {Q' : Type*} [Group Q'] (π : Q →* Q') {B : Subgroup Q} {q : Q}
     (h : π q ∈ nonTwoConj (B.map π) ⊤) : q ∈ nonTwoConj B ⊤ := by
   rw [mem_nonTwoConj_top] at h ⊢

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWOne
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic_2
 
 public section
 
@@ -117,7 +119,7 @@ theorem exists_singer_base_five (hV2 : ∀ v ∈ V, v * v = 1) (ht : t * t = 1)
       tcomm_inv_of_mem_seitzRadX ht htV htnV (mul_mem hx₀ hx₂),
       tcomm_mul_of_mem_seitzRadX ht htV htnV hx₀ hx₂, hφx₅, hφx₀, hφx₂, mul_inv_cancel]
   have hdU : d ∈ V ⊔ zpowers t := hker ⟨(mem_seitzRadX.1 hdX).1, tcomm_eq_one_iff.1 hφd⟩
-  rcases (mem_sup_zpowers_iff ht (mem_normalizer_of_forall_commute htV)).1 hdU with hdV | hdtV
+  rcases (mem_sup_zpowers_iff ht (mem_normalizer_of_commute_all htV)).1 hdU with hdV | hdtV
   · exact ⟨x₀, hx₀, hφx₀, hdV⟩
   · refine ⟨x₀ * t, mul_mem hx₀ (mem_seitzRadX_self hV2 ht htV hker), ?_, ?_⟩
     · rw [tcomm_mul_of_mem_seitzRadX ht htV htnV hx₀ (mem_seitzRadX_self hV2 ht htV hker), hφx₀,
@@ -198,7 +200,7 @@ theorem exists_abelian_of_singer_five (hV2 : ∀ v ∈ V, v * v = 1) (ht : t * t
     have hku : P k * u * (P k)⁻¹ * u⁻¹ = 1 := by
       rw [mul_comm_of_mem_seitzRadX (hPX k) hu]
       group
-    rw [hP5, xcomm_mul_right (mul_comm_of_forall_mul_self_eq_one hV2 hu
+    rw [hP5, xcomm_mul_right (comm_of_sq hV2 hu
       (hcomm _ (hPX k) _ (mul_mem (hPX 0) (hPX 2)))), hku, one_mul,
       xcomm_mul_right (mul_comm_of_mem_seitzRadX (hPX 0) (hcV k 2))]
   have e01 : singerFive *ᵥ g 0 1 = g 1 2 := hgy 0 1
@@ -233,7 +235,7 @@ theorem exists_abelian_of_singer_five (hV2 : ∀ v ∈ V, v * v = 1) (ht : t * t
   set S : Set G := (V : Set G) ∪ Set.range (fun i : Fin 5 => P i) with hSdef
   have hSc : ∀ a ∈ S, ∀ a' ∈ S, a * a' = a' * a := by
     rintro a (ha | ⟨i, rfl⟩) a' (ha' | ⟨j, rfl⟩)
-    · exact mul_comm_of_forall_mul_self_eq_one hV2 ha ha'
+    · exact comm_of_sq hV2 ha ha'
     · exact (mul_comm_of_mem_seitzRadX (hPX j) ha).symm
     · exact mul_comm_of_mem_seitzRadX (hPX i) ha'
     · exact hPc i j i.2 j.2
@@ -244,7 +246,7 @@ theorem exists_abelian_of_singer_five (hV2 : ∀ v ∈ V, v * v = 1) (ht : t * t
   have hab : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
     ((mem_centralizer_iff.1 (hWc hv)) w hw).symm
   have hVX : V ≤ seitzRadX V t := fun v hv => by
-    have h : v ∈ V ⊔ zpowers t := mem_sup_left hv
+    have h : v ∈ V ⊔ zpowers t := Subgroup.mem_sup_left hv
     rw [← seitzRadX_inf_centralizer_eq hV2 ht htV hker] at h
     exact (Subgroup.mem_inf.1 h).1
   have hW₁X : W₁ ≤ seitzRadX V t := by
@@ -292,7 +294,7 @@ theorem eq_of_le_seitzRadX_of_card_five [Finite G] (hVc : Nat.card V = 2 ^ 5)
     (hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hBc : ∀ a ∈ B, ∀ a' ∈ B, a * a' = a' * a)
     (hA : Nat.card A = 2 ^ 10) (hB : Nat.card B = 2 ^ 10) : A = B := by
   have hU : Nat.card (V ⊔ zpowers t : Subgroup G) = 2 ^ 6 := by
-    rw [card_sup_zpowers_eq ht (mem_normalizer_of_forall_commute htV) htnV, hVc]
+    rw [card_sup_zpowers_eq ht (mem_normalizer_of_commute_all htV) htnV, hVc]
     norm_num
   have hXc : Nat.card (seitzRadX V t) = 2 ^ 11 := by
     rw [card_seitzRadX hV2 ht htV htnV hker hsurj, hU, hVc]

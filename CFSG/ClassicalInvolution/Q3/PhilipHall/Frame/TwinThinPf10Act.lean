@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.AE.Embed
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem conj_embed_vec (ι : Fin 4 ↪ Fin n) (u : Fin n → ZMod 2) (k : Wr 4) 
       show (u x + embedVec ι k.vec x) + u x =
         embedVec ι ((ofVec (fun i => u (ι i)) * k * (ofVec (fun i => u (ι i)))⁻¹).vec) x
       rw [embedVec_of_not_mem ι _ hx, embedVec_of_not_mem ι _ hx]
-      have := zmod_two_add_self (u x)
+      have := zmod2_add_self (u x)
       calc (u x + 0) + u x = u x + u x := by ring
         _ = 0 := this
   · show 1 * (embed ι k).perm * (1 : Equiv.Perm (Fin n))⁻¹ = embedPerm ι (1 * k.perm * 1⁻¹)

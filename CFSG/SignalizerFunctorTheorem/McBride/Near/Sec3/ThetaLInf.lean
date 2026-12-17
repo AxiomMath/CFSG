@@ -57,7 +57,7 @@ theorem thetaL_inf_le
         ≤ iThetaL A (θ a) Y ⊓ cenIn (θ a) (A : Set G) := by
           rw [hcen]
           exact inf_le_inf inf_le_left le_rfl
-      _ = Y := Thm33a.pair_inf hPX
+      _ = Y := Thm32.inf_eq_of_mem_iPairsY hPX
       _ ≤ iThetaL A (θ b) Y := Thm33a.pair_Y_le₂ hPZ
   · intro c hc
     obtain ⟨hcM, hca⟩ := Subgroup.mem_inf.1 hc

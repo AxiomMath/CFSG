@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -173,14 +174,8 @@ section CharThree
 
 variable (K : Type) [Field K] [CharP K 3]
 
-theorem eq_one_of_pow_three_eq_one {K : Type} [Field K] [CharP K 3] {r : K} (hr : r ^ 3 = 1) :
-    r = 1 := by
-  have h3 : (3 : K) = 0 := CharP.cast_eq_zero K 3
-  have h : (r - 1) ^ 3 = 0 := by linear_combination hr - (r ^ 2 - r) * h3
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-
 theorem center_SL_three_eq_bot : Subgroup.center SL(3, K) = ⊥ :=
-  Sec4.center_specialLinearGroup_eq_bot fun _ hr => eq_one_of_pow_three_eq_one hr
+  Sec4.center_specialLinearGroup_eq_bot fun _ hr => eq_one_of_pow_three_eq_one_of_charP hr
 
 @[expose] noncomputable def slEquivProjectiveSL :
     SL(3, K) ≃* CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 K :=

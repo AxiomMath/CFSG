@@ -168,7 +168,7 @@ theorem close16_sec7hyp (hS : Close16Setting D V L hV)
     CFSG.Goldschmidt.G63.exists_isElemAbelian_card_sq (G := G) (p := 3) (by norm_num) (by norm_num)
       hP3 hPnc
   have h2 : 2 ≤ CFSG.Open.pRank 3 (normalizer (A : Set G) ⊓ D.M) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6S846.le_pRank' (p := 3) (by norm_num)
+    GLTheoremA.S11.y10xE_le_pRank (p := 3) (by norm_num)
       (hEP.trans hPJ) hEel hEcard
   omega
 

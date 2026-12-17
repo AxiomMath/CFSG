@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2CaseIIa
 public import CFSG.GH74.Generic.BProg.B2.GenLocPsl2Full
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,37 +10,12 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch6
 
 open Subgroup CFSG.GorensteinWalter CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
-private lemma outerTorus_div_two_basic (q : ℕ) (hq : Odd q) (h13 : 13 ≤ q) :
-    Odd (outerTorusOrder q / 2) ∧ 6 ≤ outerTorusOrder q / 2 ∧
-      ((outerTorusOrder q / 2 = (q - 1) / 2 ∧ 13 ≤ q) ∨
-        outerTorusOrder q / 2 = (q + 1) / 2) := by
-  obtain ⟨k, rfl⟩ := hq
-  have hm : outerTorusOrder (2 * k + 1) % 4 = 2 :=
-    outerTorusOrder_mod_four (q := 2 * k + 1) (by exact ⟨k, rfl⟩)
-  rcases outerTorusOrder_eq (q := 2 * k + 1) with h | h
-  · rw [h]
-    rw [show 2 * k + 2 = (k + 1) * 2 by omega, Nat.mul_div_left (k + 1) (by norm_num)]
-    have hk6 : 6 ≤ k + 1 := by omega
-    refine ⟨?_, hk6, Or.inr ?_⟩
-    · rw [Nat.odd_iff]
-      omega
-    · rfl
-  · have h' : outerTorusOrder (2 * k + 1) = 2 * k := by omega
-    rw [h']
-    rw [show 2 * k = k * 2 by omega, Nat.mul_div_left k (by norm_num)]
-    have hk6 : 6 ≤ k := by omega
-    refine ⟨?_, hk6, Or.inl ⟨?_, by omega⟩⟩
-    · rw [Nat.odd_iff]
-      omega
-    · rw [show (k * 2 + 1 - 1) / 2 = k by
-        rw [show k * 2 + 1 - 1 = k * 2 by omega, Nat.mul_div_left k (by norm_num)]]
-
 private lemma mem_closure_inverted {G : Type*} [Group G] [Finite G] {t a x : G}
     (ht : t * t = 1) (hinv : t * a * t⁻¹ = a⁻¹)
     (hx : x ∈ Subgroup.closure ({t, a} : Set G)) :
     x ∈ Subgroup.zpowers a ∨ ∃ k : ℤ, x = t * a ^ k := by
   have hnorm : t ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-    rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff, hinv]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, hinv]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a)
   have hD : Subgroup.closure ({t, a} : Set G) =
       Subgroup.zpowers t ⊔ Subgroup.zpowers a := by

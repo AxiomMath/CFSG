@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChZl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35G7Stmt
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -43,7 +45,7 @@ theorem false_of_comm_le_Zv (hS : Sit H M S) (hZ : HypZ H M) {β m : Geo H M}
     exact h v v.2
   have hin : c.π (v * (Ch.conjV ⟨x, hx⟩ v)⁻¹) ∈ c.img (Zv m) :=
     (c.mem_img_iff').mpr ⟨_, hz, rfl⟩
-  rw [himg, map_mul, map_inv, c.π_conj, mem_zpowers_iff_of_mul_self (vp_mul_self _)] at hin
+  rw [himg, map_mul, map_inv, c.π_conj, mem_zpowers_sq (vp_mul_self _)] at hin
   exact hin.elim hw1 hw2
 
 theorem exists_path (hS : Sit H M S) {β α' : Geo H M} (hp : S34.PD β α') :
@@ -76,7 +78,7 @@ theorem claim7s_of_pm (hS : Sit H M S) (hZ : HypZ H M) (h15c : Claim15c H M)
     Std.Vn_commute_dist hS (δ := α') (ρ := γ) (by rw [CosetGeom.dist_comm]; omega) x hxα v hv
   have hxK : x ∈ Kb γ :=
     ⟨hxQγ, Subgroup.mem_centralizer_iff.mpr fun v hv => (hcomm v hv).symm⟩
-  have hxγ : x ∈ stab γ := Ch.Qv_le_stab' γ hxQγ
+  have hxγ : x ∈ stab γ := S29.S29Step5.Qv_le_stab_self γ hxQγ
   obtain ⟨g, hg⟩ := exists_smul_of_vtype_eq (δ := β) (δ' := γ) (hvβ.trans hvγ.symm)
   obtain ⟨hs', hy, hyQ, hy2⟩ := transv_smul g hs hxβ hxQ h2
   rw [← hg] at hs' hy hyQ hy2

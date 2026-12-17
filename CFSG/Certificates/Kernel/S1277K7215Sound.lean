@@ -22,6 +22,8 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -67,7 +69,7 @@ theorem twoK_comp {B : B6} (hB : B.Valid) (C : B6) : twoK (B.comp C) = two6 (B.c
 
 theorem ord3K_eq (B : B6) : ord3K B = ord3 B := by
   unfold ord3K ord3
-  rw [andB_eq, notB_eq, beqB_eq, beqB_eq, powK_eq]
+  rw [C7213.andB_eq, C7213.notB_eq, beqB_eq, beqB_eq, powK_eq]
   rfl
 
 theorem conjK_eq {g : B6} (hg : g.Valid) (x : B6) (k : B6 → Bool) :
@@ -102,7 +104,7 @@ theorem l2_valid : ∀ s ∈ l2, s.Valid := by decide
 theorem beqMc_iff (A C : Mc) : beqMc A C = true ↔ A = C := by
   obtain ⟨a0, a1, a2⟩ := A
   obtain ⟨c0, c1, c2⟩ := C
-  simp only [beqMc, andB_eq, Bool.and_eq_true, Nat.beq_eq, Mc.mk.injEq]
+  simp only [beqMc, C7213.andB_eq, Bool.and_eq_true, Nat.beq_eq, Mc.mk.injEq]
 
 theorem memMc_iff (A : Mc) (L : List Mc) : memMc A L = true ↔ A ∈ L := by
   unfold memMc
@@ -112,7 +114,7 @@ theorem memMc_iff (A : Mc) (L : List Mc) : memMc A L = true ↔ A ∈ L := by
 theorem ofIdx_of_valid {A : Mc} (h : validMc A = true) :
     Mc.ofIdx (A.c0 + 64 * A.c1 + 4096 * A.c2) = A := by
   obtain ⟨a0, a1, a2⟩ := A
-  simp only [validMc, andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [validMc, C7213.andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨h0, h1, h2⟩ := h
   simp only [Mc.ofIdx, Mc.mk.injEq]
   omega
@@ -137,7 +139,7 @@ theorem mem_of_maskMc (I : List ℕ) : ∀ (L : List Mc) (m : ℕ), maskMc I L m
     · change Bool.rec (motive := fun _ => Bool) _
         (strictB (m ||| (1 <<< (A.c0 + (64 * A.c1 + 4096 * A.c2)))) (maskMc I L))
         (validMc A) = true at h
-      rw [hv, strictB_ml] at h
+      rw [hv, C7213.strictB_eq] at h
       rcases ih _ h n hn with e | ⟨B, hB, e⟩
       · rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
           decide_eq_true_iff] at e
@@ -150,7 +152,7 @@ theorem mem_of_maskMc (I : List ℕ) : ∀ (L : List Mc) (m : ℕ), maskMc I L m
 
 theorem forceMc_eq (A : Mc) (k : Mc → Bool) : forceMc A k = k A := by
   unfold forceMc
-  simp only [strictB_ml]
+  simp only [C7213.strictB_eq]
 
 theorem addS_eq (gens : List Mc) (x : Mc) (k : ℕ → List Mc → Bool) : ∀ s l,
     addS gens x k s l = k (bfsAddK gens (s, l) x).1 (bfsAddK gens (s, l) x).2 := by
@@ -165,7 +167,7 @@ theorem addS_eq (gens : List Mc) (x : Mc) (k : ℕ → List Mc → Bool) : ∀ s
     unfold bfsAddK
     rw [List.foldl_cons]
     cases h : memS s (mcIdx (mulF x g))
-    · simp only [strictB_ml, Bool.cond_false]
+    · simp only [C7213.strictB_eq, Bool.cond_false]
       exact ih _ _
     · simp only [_root_.Bool.cond_true]
       exact ih _ _
@@ -252,7 +254,7 @@ theorem snd6 (h : ck6 = true) : ∀ p ∈ l2c, ∃ r ∈ r2, ∃ c ∈ List.rang
     ∃ c' ∈ List.range 64, p = (c ^^^ r.app c) ^^^ (c' ^^^ r'.app c') := by
   intro p hp
   unfold ck6 at h
-  rw [strictB_ml] at h
+  rw [C7213.strictB_eq] at h
   obtain ⟨r, hr, e⟩ := anyG_true (allL_true h p hp)
   obtain ⟨c, hc, e⟩ := anyL_true e
   rw [bitN_eq] at e
@@ -289,7 +291,7 @@ theorem snd8 (F : List B6) (h : ck8 F = true) : ∀ c ∈ List.range 64, c ∉ p
 theorem snd9 (F : List B6) (h : ck9 F = true) : ∀ c ∈ p1c, c ≠ 0 →
     spanHas (F.map (·.app c)) p1c = true := by
   intro c hc h0
-  exact right_of_orB (allL_true h c hc) (CFSG.KS.C7214.beq_false_of_ne h0)
+  exact right_of_orB (allL_true h c hc) (nbeqF h0)
 
 theorem samePL_eq {A C : Mc} (h : samePL A C = true) :
     presv p1c A.toB6 = presv p1c C.toB6 ∧ presv l2c A.toB6 = presv l2c C.toB6 := by
@@ -400,11 +402,11 @@ theorem fixP1K_eq (B : B6) : fixP1K B = fixP1 B := by
   rw [allL_eq]
   congr 1
   funext c
-  rw [nbeq, appK_eq]
+  rw [nbeq_eq, appK_eq]
 
 theorem onQuotK_eq (B : B6) : onQuotK B = onQuot B := by
   unfold onQuotK onQuot
-  rw [andB_eq, presvK_eq, allL_eq]
+  rw [C7213.andB_eq, presvK_eq, allL_eq]
   congr 2
   funext c
   rw [memN_eq, appK_eq]
@@ -437,13 +439,13 @@ theorem snd23 (G : List B6) (hv : ∀ g ∈ G, g.Valid) (h : ck23 G = true) :
   intro c hc h0 ho g hg h5 h1 e
   have e1 := imp_of_orB (allG_true h g hg) (by rw [pw5B_eq (hv g hg), beqB_eq, h5]; exact beq_self_eq_true _)
   have e1 := right_of_orB e1 (beqB_false h1)
-  have e1 := right_of_orB (allL_true e1 c hc) (CFSG.KS.C7214.beq_false_of_ne h0)
+  have e1 := right_of_orB (allL_true e1 c hc) (nbeqF h0)
   have e1 := right_of_orB e1 (by
     cases e : memN c oVecL
     · rfl
     · exact absurd ((memN_iff _ _).1 e) ho)
   rw [appK_eq, e] at e1
-  exact absurd e1 (by simp [notB_eq])
+  exact absurd e1 (by simp [C7213.notB_eq])
 
 theorem snd24 (G : List B6) (hv : ∀ g ∈ G, g.Valid) (h : ck24 G = true) :
     ∀ c ∈ oVecL, ∃ g ∈ G, g.pow 5 = B6.id ∧ g ≠ B6.id ∧ g.app c = c := by

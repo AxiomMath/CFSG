@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSL2
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofCube
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -27,11 +28,6 @@ theorem sq_add_self_add_one {X : SL(2, F)} (hX3 : X ^ 3 = 1) (hX1 : X ≠ 1) :
   Item228Census3Proof.sl2_sq_add_self_add_one X.2 (mat_cube_eq_one hX3)
     (fun h => hX1 (Subtype.ext h))
 
-theorem trace_eq_neg_one {X : SL(2, F)} (hX3 : X ^ 3 = 1) (hX1 : X ≠ 1) :
-    (X : Matrix (Fin 2) (Fin 2) F).trace = -1 :=
-  (Item211Lie3Proof.eq_one_or_trace_eq_neg_one X.2 (mat_cube_eq_one hX3)).resolve_left
-    (fun h => hX1 (Subtype.ext h))
-
 theorem not_isScalar2_of_cube (h3 : (3 : F) ≠ 0) {X : SL(2, F)} (hX3 : X ^ 3 = 1)
     (hX1 : X ≠ 1) : ¬ IsScalar2 (X : Matrix (Fin 2) (Fin 2) F) :=
   Item211Lie3Proof.not_isScalar2_of_root h3 X.2 (sq_add_self_add_one hX3 hX1)
@@ -39,10 +35,6 @@ theorem not_isScalar2_of_cube (h3 : (3 : F) ≠ 0) {X : SL(2, F)} (hX3 : X ^ 3 =
 theorem neg_one_pow_three : (-1 : SL(2, F)) ^ 3 = -1 := by
   apply Subtype.ext
   simp [pow_succ, Matrix.SpecialLinearGroup.coe_neg]
-
-theorem neg_one_mul_comm (B : SL(2, F)) : (-1 : SL(2, F)) * B = B * -1 := by
-  apply Subtype.ext
-  simp [Matrix.SpecialLinearGroup.coe_neg]
 
 theorem conj_eq_of_conj_eq_or_neg (h2 : (2 : F) ≠ 0) {X : SL(2, F)} (hX3 : X ^ 3 = 1)
     (hX1 : X ≠ 1) {B : SL(2, F)} (h : B * X * B⁻¹ = X ∨ B * X * B⁻¹ = -X) : B * X * B⁻¹ = X := by

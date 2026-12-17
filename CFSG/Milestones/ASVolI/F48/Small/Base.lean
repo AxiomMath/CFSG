@@ -13,7 +13,7 @@ theorem burnsideF48s_isLieExtGroup_E (hcompat : NativeChartCompatibilityGoal) {�
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} (hyp : HypF_4_4 κ p f Gp M₁ M₂) :
     IsLieExtGroup E κ p f :=
   ⟨Gp, hyp.model, hyp.normal, hyp.centralizer_trivial, Gp ⊓ (M₁ ⊓ M₂), Gp ⊓ M₁, Gp ⊓ M₂,
-    burnsideF48_parabolics_of_compat hcompat hyp, hyp.dynkin⟩
+    burnsideF4j_parabolics hcompat hyp, hyp.dynkin⟩
 
 theorem burnsideF48s_concl_of_qe {κ : GLKind} {p f : ℕ} {E : Type} [Group E]
     {Gp M₁ M₂ : Subgroup E} (hext : IsLieExtGroup E κ p f) {Y₀ : Type} [Group Y₀]

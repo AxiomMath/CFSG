@@ -76,11 +76,8 @@ theorem mat_mem_symplecticGroup (x : StatedSp 2 F) :
   exact TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.mp
     ((CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2) (K := F)).le x.2)
 
-theorem det_mat_sp (x : StatedSp 2 F) : (mat 2 F x).det = 1 :=
-  SymplecticGroup.det_eq_one (mat_mem_symplecticGroup x)
-
 @[expose] def kappa {m n : F} (hm : m ≠ 0) (hn : n ≠ 0) : StatedSp 2 F →* SL(4, F) where
-  toFun x := ⟨kMat m n (mat 2 F x), by rw [det_kMat hm hn, det_mat_sp]⟩
+  toFun x := ⟨kMat m n (mat 2 F x), by rw [det_kMat hm hn, ComponentClassification.CatLeafProof.det_mat_statedSp_two]⟩
   map_one' := Subtype.ext (by
     change kMat m n (mat 2 F 1) = 1
     rw [map_one, kMat_one hm hn])

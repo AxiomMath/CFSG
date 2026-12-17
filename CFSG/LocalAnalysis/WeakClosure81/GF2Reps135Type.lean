@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGenericCatal
 import CFSG.HardMathSupport.Solomon.Proving.LBLemma27
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -30,6 +31,6 @@ theorem w135_typePartition (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridg
     rw [Group.isPerfect_def, _root_.commutator_def] at hperf
     exact hperf
   exact CFSG.HardMathSupport.Timmesfeld.ComponentBalance.quasisimple_kgroup_type_of_bridge
-    hbridge hqo (CFSG.HardMathSupport.Solomon.Proving.isKGroup_open_of_catalog hKL)
+    hbridge hqo (CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hKL)
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -120,7 +120,7 @@ theorem isPGroup_S0 (hR : RSmall S) : IsPGroup 2 S.S0 := by
       { toFun := fun m => ⟨(m : ↥M).1, S.mem_Q_of_theta_eq_one hR (m : ↥M).2 m.2⟩
         map_one' := rfl
         map_mul' := fun _ _ => rfl }
-    refine (isPGroup_pCoreOf' M).of_injective f fun a b h => ?_
+    refine (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).of_injective f fun a b h => ?_
     apply Subtype.ext
     apply Subtype.ext
     exact congrArg (fun y : ↥(pCoreOf 2 M) => (y : G)) h

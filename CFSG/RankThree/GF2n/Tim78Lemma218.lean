@@ -31,7 +31,7 @@ theorem upperUnipotent_inf_lowerUnipotent (K : Type*) [Field K] :
   obtain ⟨s, hs⟩ := (mem_lowerUnipotent_iff K).mp hl
   have h01 := congrArg (fun m : Matrix.SpecialLinearGroup (Fin 2) K =>
     (m : Matrix (Fin 2) (Fin 2) K) 0 1) hs
-  simp only [ARS.NaturalModule.coe_upperElt, ARS.NaturalModule.coe_lowerElt] at h01
+  simp only [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt] at h01
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one] at h01
   rw [Subgroup.mem_bot, h01, upperElt_zero]
@@ -45,7 +45,7 @@ theorem two_pow_eq_factorization {n : ℕ} (hn : n ≠ 0) :
     have h4 : 2 ∣ (2 ^ n) ^ 2 := dvd_pow (dvd_pow_self 2 hn) two_ne_zero
     omega
   rw [card_SL_two_galoisField hn, Nat.factorization_mul (by positivity) (by omega),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
 
 noncomputable def sylowUpper {n : ℕ} (hn : n ≠ 0) :
@@ -90,18 +90,18 @@ theorem le_conjSubgroup_Q {x : G} (hxW : x ∈ Subgroup.normalizer (W : Set G))
   obtain ⟨u, hu, hueq⟩ := h.exists_Pg_conj_eq hxW hxV hy hcls hx'
     ⟨⟨1, (conjSubgroup_one V).symm⟩, h.V_le_W⟩ (Ne.symm h.ne)
   have hnV : conjSubgroup (u * x) V = conjSubgroup g V := by
-    rw [conjSubgroup_mul, hxV, conjSubgroup_eq_self_iff]
+    rw [conjSubgroup_mul, hxV, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     refine Subgroup.mem_normalizer_fintype fun a ha => ?_
     rw [h.Pg_comm hu ha, mul_inv_cancel_right]
     exact ha
   have hnV1 : conjSubgroup (u * x) (conjSubgroup g V) = V := by rw [conjSubgroup_mul, hueq]
   have hm : g⁻¹ * (u * x) ∈ M := by
-    rw [← h.normalizer_eq, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, hnV, ← conjSubgroup_mul,
+    rw [← h.normalizer_eq, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, hnV, ← conjSubgroup_mul,
       inv_mul_cancel, conjSubgroup_one]
   have hQ : conjSubgroup (u * x) Q = conjSubgroup g Q := by
     have e : conjSubgroup (u * x) Q = conjSubgroup g (conjSubgroup (g⁻¹ * (u * x)) Q) := by
       rw [← conjSubgroup_mul, mul_inv_cancel_left]
-    rw [e, conjSubgroup_eq_self_iff.mpr (h.M_le_normalizer_Q hm)]
+    rw [e, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.M_le_normalizer_Q hm)]
   rw [← hnV1, ← hQ]
   exact Subgroup.map_mono h.le
 
@@ -411,7 +411,7 @@ theorem conclusions (hq : 4 ≤ Nat.card V) {H : Subgroup G} (hH : H = P ⊔ con
           rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this⟩
       rw [hbot] at this
       exact this
-    have := heqV _ inf_le_left (fun m hm => mem_normalizer_inf (h.M_le_normalizer hm)
+    have := heqV _ inf_le_left (fun m hm => ABGLocalTools.mem_normalizer_inf (h.M_le_normalizer hm)
       (mem_normalizer_centralizer (h.M_le_normalizer_Q hm))) hU
     rw [← this]
     exact inf_le_right
@@ -425,7 +425,7 @@ theorem conclusions (hq : 4 ≤ Nat.card V) {H : Subgroup G} (hH : H = P ⊔ con
     have hQc : IsMulCommutative Q :=
       ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
     have hQV : Q ≤ V := h.maxAb.le_of_ge ⟨h.Q_le_M, h.M_le_normalizer_Q, hQc⟩ h.V_le_Q
-    exact h.ne (Subgroup.eq_of_le_of_card_ge (h.le.trans hQV) (by rw [card_conjSubgroup]))
+    exact h.ne (Subgroup.eq_of_le_of_card_ge (h.le.trans hQV) (by rw [Stroth80.natCard_conjSubgroup]))
   have hPQ' : P = inSubgroup (pCore 2) M ⊓ Subgroup.centralizer (V : Set G) := h.hP'
   have hΦ : inSubgroup frattini Q = V := by
     refine heqV _ (hPQ ▸ h.frattini_P_le) (fun m hm =>
@@ -436,8 +436,8 @@ theorem conclusions (hq : 4 ≤ Nat.card V) {H : Subgroup G} (hH : H = P ⊔ con
   have hQ' : ⁅Q, Q⁆ = V := by
     refine heqV _ ((Subgroup.commutator_le).mpr fun a ha b hb =>
       h.commutator_mem (hPQ ▸ ha) (hPQ ▸ hb)) (fun m hm => ?_) fun hbot => hQnc ?_
-    · rw [← conjSubgroup_eq_self_iff]
-      have hQm : conjSubgroup m Q = Q := conjSubgroup_eq_self_iff.mpr (h.M_le_normalizer_Q hm)
+    · rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+      have hQm : conjSubgroup m Q = Q := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.M_le_normalizer_Q hm)
       calc conjSubgroup m ⁅Q, Q⁆ = ⁅conjSubgroup m Q, conjSubgroup m Q⁆ :=
             Subgroup.map_commutator _ _ _
         _ = ⁅Q, Q⁆ := by rw [hQm]
@@ -447,7 +447,7 @@ theorem conclusions (hq : 4 ≤ Nat.card V) {H : Subgroup G} (hH : H = P ⊔ con
   have hLO : H ⊓ Subgroup.centralizer (W : Set G) = inSubgroup (pCore 2) H := by
     obtain ⟨hO2, hOH, hHO⟩ := inSubgroup_pCore_two H
     refine le_antisymm (le_inSubgroup_pCore inf_le_left (fun z hz =>
-      mem_normalizer_inf (Subgroup.le_normalizer hz) (mem_normalizer_centralizer (hHW hz)))
+      ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hz) (mem_normalizer_centralizer (hHW hz)))
       hL2) fun z hz => ?_
     have hn : ((inSubgroup (pCore 2) H).subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hOH).mpr hHO

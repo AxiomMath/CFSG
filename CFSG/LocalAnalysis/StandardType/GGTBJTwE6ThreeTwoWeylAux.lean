@@ -8,7 +8,6 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCoverRoots
 public import CFSG.LieType.Chevalley.RootComponentType
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenBruhat
@@ -16,8 +15,9 @@ public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThreeTools
 public import CFSG.RankThree.Lattice.SteinbergBIE6Qplus
 public import CFSG.RankThree.Lattice.SteinbergBIGenPerfect
 public import CFSG.RankThree.Lattice.SteinbergBIGenQuasisimple
-public import Certificates.Certificate10050
 public import Certificates.Certificate13660
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -55,24 +55,6 @@ theorem tw1w_rootSL2_WSL_conj
   rw [h1, rootWeylSL2_one_eq_canonicalRep_of_charTwo (M := L) hδ]
   exact canonicalRep_conj_rootSL2 (rootReflection δ) hγ WSL
 
-theorem tw1w_conj_mem_commutator_self {G : Type*} [Group G] {H : Subgroup G} {c : G}
-    (hc : c ∈ H) {y : G} (hy : y ∈ ⁅H, H⁆) : c * y * c⁻¹ ∈ ⁅H, H⁆ := by
-  have hmapH : H.map (MulAut.conj c).toMonoidHom = H := by
-    ext x
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using
-        H.mul_mem (H.mul_mem hc hz) (H.inv_mem hc)
-    · intro hx
-      refine ⟨c⁻¹ * x * c, H.mul_mem (H.mul_mem (H.inv_mem hc) hx) hc, ?_⟩
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-  have hmap : (⁅H, H⁆).map (MulAut.conj c).toMonoidHom = ⁅H, H⁆ := by
-    rw [Subgroup.map_commutator, hmapH]
-  have hmem : (MulAut.conj c) y ∈ (⁅H, H⁆).map (MulAut.conj c).toMonoidHom := ⟨y, hy, rfl⟩
-  rw [hmap] at hmem
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hmem
-
 theorem tw1w_class_connected {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ)
     {γ γ' : Fin τ.rank → ℤ} (hγ : γ ∈ Ψ) (hγ' : γ' ∈ Ψ) :
     Relation.ReflTransGen (fun x y => x ∈ Ψ ∧ y ∈ Ψ ∧ iform x y ≠ 0) γ γ' := by
@@ -100,8 +82,8 @@ theorem tw1w_rootReflection_add_eq_neg
   have hsym : ∀ j : Fin Tag.E6.rank, Tag.E6.symmetrizer j j = 1 := by decide
   have hne : γ ≠ -δ := by
     intro hh
-    rw [hh, iform_neg_left,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hsym hδ] at h
+    rw [hh, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst,
+      TableBExcTwo.iform_self_eq_two_of_isRoot hsym hδ] at h
     norm_num at h
   have hsum : IsRoot Tag.E6 (γ + δ) :=
     isRoot_add_of_iform_neg hγ hδ hne (by omega)
@@ -109,7 +91,7 @@ theorem tw1w_rootReflection_add_eq_neg
     corootPair_eq_iform_of_simplyLaced (Or.inr (Or.inl rfl)) hsum γ]
   have h1 : iform (γ + δ) γ = 1 := by
     rw [iform_add_left,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hsym hγ,
+      TableBExcTwo.iform_self_eq_two_of_isRoot hsym hγ,
       iform_comm δ γ, h]
     norm_num
   rw [h1, one_smul]
@@ -148,7 +130,7 @@ theorem tw1w_reflection_mem_of_mem
       rationalComponent S.ρ S.Γ (rootCharHom a) i := by
   have hδroot : IsRoot Tag.E6 δ := hδ.1.1
   have hδspan := tw1w_rootSL2_WSL_mem_rationalSpan S hq2 hAlg hρ hT i hδ
-  have hconj := tw1w_conj_mem_commutator_self hδspan hγR
+  have hconj := twE6Two_conj_mem_commutator hδspan hγR
   rw [tw1w_rootSL2_WSL_conj hγ hδroot] at hconj
   simpa only [rationalComponent] using hconj
 
@@ -183,7 +165,7 @@ theorem tw1w_weyl_mem_of_adj
       rw [hreflect] at hstep
       rwa [tw1w_rootSL2_WSL_neg hcr] at hstep
     · exact absurd h hadj
-    · have hneg : iform b (-c) = -1 := by rw [iform_neg_right, h]
+    · have hneg : iform b (-c) = -1 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h]
       have hne : b ≠ -(-c) := by rwa [neg_neg]
       have hsumroot : IsRoot Tag.E6 (b + (-c)) :=
         isRoot_add_of_iform_neg hbr (IsRoot.neg hcr) hne (by omega)

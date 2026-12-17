@@ -53,7 +53,7 @@ theorem card_pairMod : Nat.card (PairMod K) = Nat.card K ^ 6 := by
 omit [Finite K] [CharP K 2] in
 theorem card_fix_eq_card_fixV (g : MulAut (StdMod (Fin 3) K)) :
     Nat.card {v : StdMod (Fin 3) K // g v = v} = Nat.card ↥(fixV (Subgroup.zpowers g)) :=
-  Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixV_zpowers_iff.symm)
+  Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_fixV_zpowers_iff_apply.symm)
 
 omit [CharP K 2] in
 theorem card_fix_le_sq {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
@@ -178,7 +178,7 @@ theorem card_transpose_fix_le {F : Type} [Field F] [Finite F] (E : Subgroup (GL 
       smul_mem' := fun c v hv A hA => by rw [Matrix.mulVec_smul, hv A hA] }
   let B : LinearMap.BilinForm F (Fin 3 → F) := Matrix.toBilin' 1
   have hB : B.Nondegenerate := by
-    refine (Matrix.nondegenerate_toBilin'_iff).mpr (Matrix.nondegenerate_of_det_ne_zero ?_)
+    refine (Matrix.nondegenerate_toBilin'_iff).mpr (Matrix.Nondegenerate.of_det_ne_zero ?_)
     rw [Matrix.det_one]
     exact one_ne_zero
   have hB' : ∀ u w, B u w = u ⬝ᵥ w := fun u w => by
@@ -370,7 +370,7 @@ theorem rk_add_two_le_rkIdx_fixV {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^
   have hV : Nat.card (PairMod K) = 2 ^ (6 * n) := by
     rw [card_pairMod, hK, ← pow_mul, mul_comm]
   have hAcard : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA2)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA2)
   refine le_rkIdx_of_card_mul_le hV _ ?_
   rw [pow_add, ← hAcard, ← hV, card_pairMod]
   calc Nat.card ↥(fixV A) * (Nat.card A * 2 ^ 2) = 4 * Nat.card A * Nat.card ↥(fixV A) := by

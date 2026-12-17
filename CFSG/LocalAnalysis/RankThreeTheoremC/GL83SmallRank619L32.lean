@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -163,20 +164,6 @@ theorem exists_orderOf_eq_seven_of_not_mem_Inn {φ : MulAut GL32} (hφ : φ ∉ 
   · exact ⟨wk2, orderOf_witness (by rw [sh_wk2]; exact h)⟩
   · exact ⟨wk3, orderOf_witness (by rw [sh_wk3]; exact h)⟩
 
-private theorem card_modEq_three {α : Type*} [Finite α] (f : α → α) (hf : ∀ a, f (f (f a)) = a) :
-    Nat.card α ≡ Nat.card {a // f a = a} [MOD 3] := by
-  classical
-  have := Fintype.ofFinite α
-  have h3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have key := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by
-    funext a
-    exact hf a)
-  rw [Nat.card_eq_fintype_card]
-  have h : Nat.card {a // f a = a} = Fintype.card (Function.fixedPoints f) :=
-    (Nat.card_eq_fintype_card (α := Function.fixedPoints f))
-  rw [h]
-  exact key
-
 private theorem eq_one_of_commute_of_isPGroup {V : Subgroup GL32} (hV : IsPGroup 2 V) {v : GL32}
     (hv : v ∈ V) (hc : v * l₀ = l₀ * v) : v = 1 := by
   by_contra h1
@@ -212,7 +199,7 @@ private theorem card_eq_four_aux {V : Subgroup GL32} (hV : IsPGroup 2 V) (hne : 
     rw [Nat.card_eq_one_iff_unique]
     refine ⟨⟨fun x y => Subtype.ext ((hfix1 x x.2).trans (hfix1 y y.2).symm)⟩, ⟨⟨1, ?_⟩⟩⟩
     exact Subtype.ext (by show l₀ * 1 * l₀⁻¹ = 1; group)
-  have hmod := card_modEq_three f hf
+  have hmod := fixed_modEq f hf
   rw [hcard] at hmod
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hV
@@ -339,7 +326,7 @@ private theorem not_conj_of_pair {V Q : Subgroup GL32} (hP : Pair V Q)
   have hf : ∀ c, f (f (f c)) = c := fun c => by
     show l₀ • l₀ • l₀ • c = c
     rw [← mul_smul, ← mul_smul, h3, one_smul]
-  have hmod := card_modEq_three f hf
+  have hmod := fixed_modEq f hf
   have hc7 : Nat.card (GL32 ⧸ N) = 7 := hP.index
   have hfix : ∀ x : GL32, f (x : GL32 ⧸ N) = x ↔ x⁻¹ * l₀ * x ∈ N := fun x => by
     show l₀ • (x : GL32 ⧸ N) = x ↔ _
@@ -407,9 +394,6 @@ private theorem not_conj_of_pair {V Q : Subgroup GL32} (hP : Pair V Q)
     rw [this, Nat.card_coe_set_eq, hS, Set.ncard_pair hab]
   rw [hc7, hfix2] at hmod
   exact absurd hmod (by decide)
-
-private theorem τ_τ (y : GL32) : τ (τ y) = y :=
-  congrArg (fun α : MulAut GL32 => α y) τ_mul_τ
 
 private theorem mem_Inn_aux {φ : MulAut GL32} {V : Subgroup GL32} (hV : IsPGroup 2 V)
     (hne : V ≠ ⊥) (hl : l₀ ∈ normalizer (V : Set GL32)) (hφ : ∀ x, φ x ∈ V ↔ x ∈ V) :

@@ -126,7 +126,7 @@ theorem s17_45_p_eq_three_of_bot (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D
   obtain ⟨e⟩ := barSubBar2Equiv_of_isSimpleGroup h hL hLb hs
   have hSzb : UC22.IsSz ↥(barSub ⊥ V h.isElemAbelian L) 5 :=
     CFSG.Blueprint.LieModel.of_mulEquiv e hSz
-  exact hW4a (Vtil ⊥ V h.isElemAbelian) (s15_Infra_vtil_sq_eq_one ⊥ V h.isElemAbelian)
+  exact hW4a (Vtil ⊥ V h.isElemAbelian) (s15_LP_vtil_sq_eq_one ⊥ V h.isElemAbelian)
     (Mbar D.M ⊥ V h.isElemAbelian) (barSub ⊥ V h.isElemAbelian L)
     (barSub ⊥ V h.isElemAbelian (UC22.conjClosure D.M L)) hK hO2 hbasic hcomp hXg
     (Or.inr hSzb) hncard hfix hm' hle

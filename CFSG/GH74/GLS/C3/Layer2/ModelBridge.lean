@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.Assembly
 public import CFSG.GH74.GLS.C3.Layer2.FinModel
 public import CFSG.GH74.GLS.C3.Layer2.LocalBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +101,7 @@ theorem two_pow_seven_dvd (h : IsAConfig n x K T Q S a) (hT : Nat.card T = 64) :
 theorem not_isConj_x_v (h : IsAConfig n x K T Q S a) (hT : Nat.card T = 64) :
     ¬ IsConj x (x * (a * x * a⁻¹)) := by
   intro hc
-  obtain ⟨e⟩ := nonempty_centralizer_equiv_of_isConj hc
+  obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_of_isConj hc
   have hcard := Nat.card_congr e.toEquiv
   have h7 := h.two_pow_seven_dvd hT
   rw [← hcard] at h7
@@ -364,7 +365,7 @@ theorem hext : ∃ β : ↥(Hgrp n ((c.alpha (x0T n) : ↥(T0 n)) : Amb n)) ≃*
 
 include c in
 theorem card_T (hn : n = 6 ∨ n = 7) : Nat.card T = 64 :=
-  (Nat.card_congr c.tau.toEquiv).trans (card_T0 n hn)
+  (Nat.card_congr c.tau.toEquiv).trans (Model.card_T0_eq n hn)
 
 theorem disjoint_XV (hn : n = 6 ∨ n = 7) : Disjoint c.XSet c.VSet :=
   Set.disjoint_left.2 fun _ htX htV =>
@@ -388,7 +389,7 @@ theorem hQ_model (hn : n = 6 ∨ n = 7)
     apply hqne
     have h2 : c.tau.symm q = 1 := Subtype.ext h1
     rw [← MulEquiv.apply_symm_apply c.tau q, h2, map_one]
-  obtain ⟨e⟩ := nonempty_centralizer_equiv_of_isConj hqV
+  obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_of_isConj hqV
   have hcard := Nat.card_congr e.toEquiv
   have h7 := h.two_pow_seven_dvd hT
   rw [← hcard] at h7

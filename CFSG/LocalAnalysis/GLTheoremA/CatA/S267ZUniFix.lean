@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ZUniData
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinComp
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -161,7 +162,7 @@ theorem mem_blockZ_of_fixed {g : ↥(SG h)} (hg : g ∈ blockU h blk)
 theorem isQuasisimple_blockZ
     (hK0 : Nat.card (semilinearFixedSubfield σ) = (ℓ ^ f₀) ^ 2) (hq0 : 5 ≤ ℓ ^ f₀) :
     CFSG.Open.IsQuasisimple ↥(blockZ h hbar) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (Subgroup.equivMapOfInjective _ _ (embSU_injective hbar)).symm
     (isQuasisimple_coordBlockSU hK0 hq0 (by decide))
 
@@ -211,7 +212,7 @@ theorem glaPLayer_JU_inf_fixSubgroup_ne_bot
   set L := (blockZ h hbar).map (projU h) with hL
   have hLe : ↥(blockZ h hbar) ≃* ↥L := mapProjUEquiv zero_not_mem_blk _ (blockZ_le_blockU hbar)
   have hqs : CFSG.Open.IsQuasisimple ↥L :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv hLe.symm
+    Open.IsQuasisimple.of_mulEquiv hLe.symm
       (isQuasisimple_blockZ hbar hK0 hq0)
   have hx : diagU h ![1, ζ, ζ⁻¹] (norm_diagBlk hζn) (prod_diagBlk hζ0) ∈ blockZ h hbar :=
     mem_blockZ_of_fixed hbar (diagU_blk_mem_blockU hζn hζ0) fun i j => by
@@ -228,7 +229,7 @@ theorem glaPLayer_JU_inf_fixSubgroup_ne_bot
     CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.dvd_card_quotient_center_of_not_commute hp hx hy
       (diagU_blk_pow hp hζ hζn) (diagU_blk_mul_swapBlk_ne hp hp2 hζ hζn)
   have hdvd' : p ∣ Nat.card (↥L ⧸ Subgroup.center ↥L) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.natCard_quotient_center_congr hLe]
+    rw [← card_quotient_center_congr hLe]
     exact hdvd
   have hN : (L.subgroupOf L).Normal := by
     rw [Subgroup.subgroupOf_self]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallLocal
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -24,7 +25,7 @@ theorem SporCore.noTwo_sylow (hp : p.Prime) (hp2 : p ≠ 2) {T : Sylow p K} (D :
   have hTU' : (T : Subgroup K) ≤ Subgroup.normalizer (U' : Set K) := by
     intro t ht
     have h1 : g * t * g⁻¹ ∈ (S : Subgroup K) := by
-      rw [← hg, coe_smul_sylow_eq_map]
+      rw [← hg, coe_sylow_smul_eq_map]
       exact ⟨t, ht, rfl⟩
     have h2 := Subgroup.mem_normalizer_iff.1 (hSU h1)
     rw [Subgroup.mem_normalizer_iff]

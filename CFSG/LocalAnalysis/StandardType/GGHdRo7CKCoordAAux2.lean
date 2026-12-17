@@ -85,20 +85,6 @@ theorem hdRo7CKCoordAux_hinner (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Su
   rw [← h2, ← h3]
   exact (congrArg Subtype.val h1).symm
 
-omit [Finite G] in
-private lemma hdRo7CKCoordAux_eq_one_of_mem_centralizer_of_center_eq_bot {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
-
 private def hdRo7CKCoordAux_prodHom (Bs X : Subgroup G) :
     ↥(Bs ⊓ X) × ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) →* ↥Bs where
   toFun q := ⟨(q.1 : G) * (q.2 : G), Bs.mul_mem q.1.2.1 q.2.2.1⟩
@@ -136,7 +122,7 @@ private lemma hdRo7CKCoordAux_prodHom_bijective {p : ℕ} {B Bs X : Subgroup G}
       exact (Subgroup.centralizer (X : Set G)).mul_mem hc'C
         ((Subgroup.centralizer (X : Set G)).inv_mem hcC)
     have hz1 : x'⁻¹ * x = 1 :=
-      hdRo7CKCoordAux_eq_one_of_mem_centralizer_of_center_eq_bot hZ hzX hzC
+      thc_eq_one hZ hzX hzC
     have hxeq : x = x' := (inv_mul_eq_one.mp hz1).symm
     have hceq : c = c' := by
       apply mul_left_cancel (a := x)

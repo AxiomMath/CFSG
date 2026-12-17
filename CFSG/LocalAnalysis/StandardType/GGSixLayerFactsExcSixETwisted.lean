@@ -108,7 +108,7 @@ theorem LayerSixE.exists_model_twistedE6 {f : ℕ} (hf : 1 ≤ f) :
   refine ⟨π, hπ, le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_,
     RootDetectTwE6.odd_card_ker f π hπvalT, hπvalT⟩
   rw [MonoidHom.mem_ker]
-  have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+  have hzc := map_mem_center_of_surjective hπ hz
   rw [hZ', Subgroup.mem_bot] at hzc
   exact hzc
 

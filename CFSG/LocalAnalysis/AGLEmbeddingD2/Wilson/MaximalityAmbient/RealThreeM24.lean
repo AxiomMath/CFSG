@@ -17,6 +17,6 @@ theorem tp_eq_of_rep {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (h : Rep n T
     tp n T = g := by
   have h1 : permOK n T = true :=
     CFSG.ComponentClassification.AS81.Q47.validA_of_rep (co2Rep_natArr_iff.2 h)
-  exact rep_unique (rep_tp h1) h
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp h1) h
 
 end CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.RealThree

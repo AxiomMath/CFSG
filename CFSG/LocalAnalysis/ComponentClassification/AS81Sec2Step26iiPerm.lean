@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2V4
+import CFSG.Init.Core
 
 public section
 
@@ -8,14 +9,11 @@ namespace CFSG.ComponentClassification.AS81.Sec2V4
 
 open Equiv
 
-theorem exists_ne_ne : ∀ i a : Fin 5, ∃ j, j ≠ i ∧ j ≠ a := by
-  decide
-
 theorem eq_one_of_act_eq {π : Perm (Fin 5)} (h : ∀ v, IsEven v → act π v = v) : π = 1 := by
   refine Equiv.ext fun i => ?_
   rw [Perm.one_apply]
   by_contra hne
-  obtain ⟨j, hji, hja⟩ := exists_ne_ne i (π i)
+  obtain ⟨j, hji, hja⟩ := exists_ne_ne_five i (π i)
   have h1 := congrFun (h (pair i j) (isEven_pair i j)) (π i)
   rw [act_pair] at h1
   have hij : π i ≠ π j := fun e => hji (π.injective e).symm

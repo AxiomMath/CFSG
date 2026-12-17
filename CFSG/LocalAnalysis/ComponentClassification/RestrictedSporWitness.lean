@@ -48,12 +48,6 @@ theorem closure_listTables (L : List (Equiv.Perm (Fin n))) :
   obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hg
   exact subset_closure ⟨l, by simpa [listTables] using hl, (List.getD_eq_getElem _ _ hl).symm⟩
 
-theorem exists_getElem!_of_mem {S : Array Table} {s : Table} (h : s ∈ S.toList) :
-    ∃ k < S.size, S[k]! = s := by
-  obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem h
-  rw [Array.length_toList] at hk
-  exact ⟨k, hk, by rw [getElem!_pos S k hk, Array.getElem_toList]⟩
-
 theorem getElem!_mem {S : Array Table} {k : ℕ} (hk : k < S.size) : S[k]! ∈ S.toList := by
   rw [getElem!_pos S k hk, ← Array.getElem_toList]
   exact List.getElem_mem _
@@ -77,15 +71,15 @@ theorem compsSatisfy_of_threeWitnessOK_of_rep (H : Subgroup (Equiv.Perm (Fin n))
   have hTH : T ⊆ H := by
     rintro g ⟨k, hk, hrep⟩
     obtain ⟨d, hd, hrepd⟩ := hentry k hk
-    rw [rep_unique hrep hrepd]
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hrep hrepd]
     exact H.mul_mem (H.mul_mem hd hq) (H.inv_mem hd)
   have hstep : ∀ l < gens.size, ∀ g ∈ T, gg l * g * (gg l)⁻¹ ∈ T ∧ (gg l)⁻¹ * g * gg l ∈ T := by
     rintro l hl g ⟨k, hk, hrep⟩
     obtain ⟨hgl, hgil, -⟩ := hg l hl
     obtain ⟨⟨s', hs', heq⟩, ⟨s'', hs'', heq'⟩⟩ :=
       hclosed _ (getElem!_mem hk) l (List.mem_range.2 hl)
-    obtain ⟨k', hk', rfl⟩ := exists_getElem!_of_mem hs'
-    obtain ⟨k'', hk'', rfl⟩ := exists_getElem!_of_mem hs''
+    obtain ⟨k', hk', rfl⟩ := CertificateChecks.KernelLyTr.mem_toList_get hs'
+    obtain ⟨k'', hk'', rfl⟩ := CertificateChecks.KernelLyTr.mem_toList_get hs''
     refine ⟨⟨k', hk', rep_of_tblEq (rep_conjT hgl hgil hrep) heq⟩, ⟨k'', hk'', ?_⟩⟩
     have h1 := rep_conjT hgil (by simpa using hgl) hrep
     simpa only [inv_inv] using rep_of_tblEq h1 heq'
@@ -113,13 +107,13 @@ theorem compsSatisfy_of_threeWitnessOK_of_rep (H : Subgroup (Equiv.Perm (Fin n))
   · obtain ⟨k, hk, hrep⟩ := hs
     obtain ⟨k', hk', hrep'⟩ := hs'
     apply Subtype.ext
-    exact (commT_iff hrep hrep').1 (hcommT _ (getElem!_mem hk) _ (getElem!_mem hk'))
-  · obtain ⟨k, hk, rfl⟩ := exists_getElem!_of_mem hs₀
+    exact (OddStandard.commT_iff hrep hrep').1 (hcommT _ (getElem!_mem hk) _ (getElem!_mem hk'))
+  · obtain ⟨k, hk, rfl⟩ := CertificateChecks.KernelLyTr.mem_toList_get hs₀
     obtain ⟨d, hd, hrepd⟩ := hentry k hk
     have hmem : d * q * d⁻¹ ∈ H := H.mul_mem (H.mul_mem hd hq) (H.inv_mem hd)
     refine ⟨⟨d * q * d⁻¹, hmem⟩, ⟨k, hk, hrepd⟩, fun hc => ?_⟩
     have hc' : y * (d * q * d⁻¹) = d * q * d⁻¹ * y := congrArg Subtype.val hc
-    have := (commT_iff hTy hrepd).2 hc'
+    have := (OddStandard.commT_iff hTy hrepd).2 hc'
     rw [hy₀] at this
     exact Bool.false_ne_true this
 

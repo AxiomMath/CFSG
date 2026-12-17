@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.D4XFRank
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClWit
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265ARank
 import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
+import CFSG.Shared.LocalAnalysis.GLTheoremA.PComp_2
 
 public section
 
@@ -15,30 +16,12 @@ open CFSG.SeitzReduction.F4Pilot (OddSchurTrivial)
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-private theorem p_eq_two_of_card_eq_two {q : PrimePower} (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 :=
-  (Nat.Prime.pow_eq_iff Nat.prime_two).1 (by rw [← PrimePower.card_def]; exact h)
-
-private theorem center_pQuot_eq_bot_of_oddSchur {X J : Subgroup Ω} (hJ : GLAPComponent 3 X J)
-    (hS : OddSchurTrivial (PSimple 3 J)) : Subgroup.center (PQuot 3 J) = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
-  have hodd : Odd (Nat.card ↥(QuotientGroup.mk' (Subgroup.center (PQuot 3 J))).ker) := by
-    rw [QuotientGroup.ker_mk']
-    obtain ⟨k, hk⟩ := (I2611.isPGroup_center_pQuot' Nat.prime_three J).exists_card_eq
-    rw [hk]
-    exact Odd.pow (by decide)
-  have hinj := hS (PQuot 3 J) ⟨hq.1⟩ (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    (QuotientGroup.ker_mk' _).le hodd
-  rw [← QuotientGroup.ker_mk' (Subgroup.center (PQuot 3 J))]
-  exact (MonoidHom.ker_eq_bot_iff _).2 hinj
-
 
 theorem card_mul_le_rank_d4two {X J D : Subgroup Ω} (hJ : GLAPComponent 3 X J)
     (hD : IsElemAbelian 3 D) (hDJ : D ≤ Subgroup.centralizer (J : Set Ω))
     (hcat : catalogIs (PSimple 3 J) S9.isD4two) : 27 * Nat.card D ≤ 3 ^ GLATwoLocalRank 3 Ω := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CatB.lieIndex_isD4two hcat
-  obtain ⟨h1, h2⟩ := p_eq_two_of_card_eq_two hq
+  obtain ⟨h1, h2⟩ := primePower_card_two hq
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm
   have hZ := center_pQuot_eq_bot_of_oddSchur hJ
@@ -67,7 +50,7 @@ theorem card_mul_le_rank_om10minus {X J D : Subgroup Ω} (hJ : GLAPComponent 3 X
       · exact ⟨q, hv, hP, ⟨e⟩⟩
       · exact hP.elim
     | _ => exact hP.elim
-  obtain ⟨h1, h2⟩ := p_eq_two_of_card_eq_two hq
+  obtain ⟨h1, h2⟩ := primePower_card_two hq
   have hm := CFSG.Models.lieModel_twistedD 5 q hv e
   rw [h1, h2] at hm
   have hZ := center_pQuot_eq_bot_of_oddSchur hJ

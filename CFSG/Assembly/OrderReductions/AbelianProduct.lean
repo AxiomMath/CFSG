@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.OrderReductions.SolvablePrimeCore
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -82,7 +83,7 @@ theorem mutually_normalizing_product_nilpotent {group : Type*} [Group group]
     (first_normalizes : first ≤ Subgroup.normalizer (second : Set group))
     (second_normalizes : second ≤ Subgroup.normalizer (first : Set group)) :
     Group.IsNilpotent ↥(first ⊔ second) :=
-  CFSG.OrderReductions.SolvablePrimeCore.nilpotent_of_commutator_le_center
+  nilpotent_of_commutator_le_center
     (mutually_normalizing_commutator_central first second first_normalizes second_normalizes)
 
 end CFSG.OrderReductions.AbelianProduct

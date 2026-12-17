@@ -21,7 +21,8 @@ theorem ggTorusTorW_orthDerived {K : Type} [Field K] [Finite K] [CharP K 2] {V :
     (hpq : p ∣ Nat.card K + 1) (hdim : Module.finrank K V = 2 * N) (hN : 4 ≤ N)
     (htype : CFSG.GroupTheory.WeirSylow.IsPlusType Q ↔ Even N) {R : Type} [Group R]
     (θ : R ≃* ↥(orthDerived Q)) (hcp : ∀ q : ℕ, q.Prime → q ≠ 2 → GGCenterPrime q R) (r : ℕ) :
-    GGTorusTorW p r (Nat.card K + 1) N (CartanMatrix.D N) (ggCoxeterMatrixD N) R
+    GGTorusTorW p r (Nat.card K + 1) N ((CartanMatrix.D N).submatrix Fin.rev Fin.rev)
+      (ggCoxeterMatrixD N) R
       (LargeEvenInnSet R) := by
   classical
   intro L' _ _ ψ A hTB
@@ -30,7 +31,7 @@ theorem ggTorusTorW_orthDerived {K : Type} [Field K] [Finite K] [CharP K 2] {V :
   have h2q : 2 ∣ Nat.card K := by
     have := Fintype.ofFinite K
     rw [Nat.card_eq_fintype_card]
-    exact (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+    exact (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
   have hm : Odd (Nat.card K + 1) := (even_iff_two_dvd.mpr h2q).add_one
   have hZΩ : Subgroup.center ↥(orthDerived Q) = ⊥ :=
     (OrthRestOdd.orthDerived_facts Q hQ (by omega)).2.1
@@ -92,14 +93,14 @@ theorem ggTorusTorW_orthDerived {K : Type} [Field K] [Finite K] [CharP K 2] {V :
     ext φ
     constructor
     · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-      exact ⟨θ.symm s, ⟨s, hs, rfl⟩, (congr_conj θ.symm s).symm⟩
+      exact ⟨θ.symm s, ⟨s, hs, rfl⟩, (congr_conj' θ.symm s).symm⟩
     · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-      exact ⟨MulAut.conj s, ⟨s, hs, rfl⟩, congr_conj θ.symm s⟩
+      exact ⟨MulAut.conj s, ⟨s, hs, rfl⟩, congr_conj' θ.symm s⟩
   refine ggTorusTorData_liftTwo hψ hker h2 hperf hZR hm hAind hA2 (w₀.transport θ.symm)
     (w₀.holds_transport θ.symm hw₀) ?_ ?_
   · rintro _ ⟨τ, hτ, rfl⟩
     obtain ⟨s, hs, rfl⟩ := hT₀ τ hτ
-    exact ⟨θ.symm s, ⟨s, hs, rfl⟩, congr_conj θ.symm s⟩
+    exact ⟨θ.symm s, ⟨s, hs, rfl⟩, congr_conj' θ.symm s⟩
   · rw [GGTorusTorWit.transport_Tsc, Subgroup.card_map_of_injective θ.symm.injective]
     exact hTsc₀
 
@@ -109,7 +110,8 @@ section Certificates
 theorem ggTorusTorW_omegaPlus_nonsplit {K : Type} [Field K] [Finite K] [CharP K 2] {p N : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1) (hN : 4 ≤ N) (hN2 : Even N)
     (r : ℕ) :
-    GGTorusTorW p r (Nat.card K + 1) N (CartanMatrix.D N) (ggCoxeterMatrixD N)
+    GGTorusTorW p r (Nat.card K + 1) N ((CartanMatrix.D N).submatrix Fin.rev Fin.rev)
+      (ggCoxeterMatrixD N)
       (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K N))) (LargeEvenInnSet _) :=
   ggTorusTorW_orthDerived (TableBOrth.nondegenerate_qPlusForm N) hp hp2 hpq
     (by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]; ring) hN
@@ -120,7 +122,8 @@ theorem ggTorusTorW_omegaPlus_nonsplit {K : Type} [Field K] [Finite K] [CharP K 
 theorem ggTorusTorW_omegaMinus_nonsplit {K : Type} [Field K] [Finite K] [CharP K 2] {p N : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1) (hN : 4 ≤ N) (hN2 : Odd N)
     {b c : K} (hbc : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (r : ℕ) :
-    GGTorusTorW p r (Nat.card K + 1) N (CartanMatrix.D N) (ggCoxeterMatrixD N)
+    GGTorusTorW p r (Nat.card K + 1) N ((CartanMatrix.D N).submatrix Fin.rev Fin.rev)
+      (ggCoxeterMatrixD N)
       (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (N - 1) b c))) (LargeEvenInnSet _) := by
   have hdim : Module.finrank K (LargeEvenMinusIdx (N - 1) → K) = 2 * N := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,

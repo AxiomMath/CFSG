@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S5AGeo
 public import CFSG.Quasithin.MS93.S5BJ
 public import CFSG.Quasithin.MS93.S5BTv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -49,11 +53,11 @@ theorem exists_point_of_relIndex (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
     exact Nat.pow_right_injective h2k hfix
   have hp : MSP.IsPoint (MSP.commSp Ē) := by
     have h4 := MSP.finrank_perp (MSP.commSp Ē)
-    rw [← S5B.fixSp_eq_perp_commSp, hdim] at h4
+    rw [← S37.fixSp_eq_perp_commSp, hdim] at h4
     change Module.finrank F (MSP.commSp Ē) = 1
     omega
-  refine ⟨MSP.commSp Ē, hp, rfl, S5B.fixSp_eq_perp_commSp _, ?_⟩
-  rw [MSP.le_fixer_iff, S5B.fixSp_eq_perp_commSp]
+  refine ⟨MSP.commSp Ē, hp, rfl, S37.fixSp_eq_perp_commSp _, ?_⟩
+  rw [MSP.le_fixer_iff, S37.fixSp_eq_perp_commSp]
 
 theorem relIndex_eq_of_comm_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     {E T₀ : Subgroup G} (hT₀M : T₀ ≤ M) (hT₀ : IsPGroup 2 T₀) (hET : E ≤ T₀)
@@ -99,7 +103,7 @@ theorem relIndex_eq_of_comm_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have : CharP F 2 := S5B.charP_two_of_card hd.2.1
   have hfixT : MSP.fixSp Tb ≠ ⊥ := S5.fixSp_ne_bot hTb
   have hle : MSP.commSp Ē ⊔ MSP.fixSp Tb ≤ MSP.perp (MSP.commSp Ē) := by
-    rw [← S5B.fixSp_eq_perp_commSp]
+    rw [← S37.fixSp_eq_perp_commSp]
     exact sup_le hiso (MSP.fixSp_antitone hĒTb)
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq (MSP.commSp Ē) (MSP.fixSp Tb)
   rw [hinf, finrank_bot] at h1
@@ -109,12 +113,12 @@ theorem relIndex_eq_of_comm_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hd0 : Module.finrank F (MSP.commSp Ē) ≠ 0 := by
     intro h0
     apply hĒ
-    rw [← MSP.fixSp_eq_top_iff, S5B.fixSp_eq_perp_commSp, Submodule.finrank_eq_zero.1 h0]
+    rw [← MSP.fixSp_eq_top_iff, S37.fixSp_eq_perp_commSp, Submodule.finrank_eq_zero.1 h0]
     exact LinearMap.BilinForm.orthogonal_bot
   have hp : Module.finrank F (MSP.commSp Ē) = 1 := by omega
   have hrel := S5B.relIndex_centralizer_mul_card h hlift c hEM
   have hfix : Nat.card (MSP.fixSp Ē) = (2 ^ k) ^ 3 := by
-    rw [S5B.fixSp_eq_perp_commSp, ← hFq, Module.natCard_eq_pow_finrank (K := F)]
+    rw [S37.fixSp_eq_perp_commSp, ← hFq, Module.natCard_eq_pow_finrank (K := F)]
     congr 1
     omega
   rw [hfix, MSP.card_V4, hFq] at hrel
@@ -140,25 +144,25 @@ theorem relIndex_eq_of_comm (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hγ hγε
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [hEE] at hE hEQ hRE hRT ⊢
   rw [qv_smul, map_conj_le_map_conj_iff, puAmalgam.qv_baseB] at hE
-  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hE
+  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hE
   rw [hE₀] at hEQ hRE hRT ⊢
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  rw [qv_smul, map_conj_le_map_conj_iff, S5B.qv_baseA_eq h] at hEQ
+  rw [qv_smul, map_conj_le_map_conj_iff, S5.qv_baseA_eq h] at hEQ
   rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, ← Subgroup.map_commutator,
-    PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff,
+    centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff,
     ← imM_commutator h.le hUM hE₀M] at hRE
   rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, ← Subgroup.map_commutator, qv_smul,
-    puAmalgam.qv_baseB, puTrans_smul h.le hLn, S5B.puTrans_L_baseA h,
-    PU.centralizer_map_mulEquiv, PU.centralizer_map_mulEquiv,
+    puAmalgam.qv_baseB, puTrans_smul h.le hLn, S5.puTrans_L_baseA h,
+    centralizer_map_mulEquiv_toMonoidHom, centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_le_map_conj_iff,
     ← imM_commutator h.le hUM hE₀M] at hRT
-  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.centralizer_map_mulEquiv,
+  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_centralizer_imM h.le hUM hE₀M]
-  have hcomm : ⁅Uq M T L, E₀⁆ ≤ M := commutator_le_of_le hUM hE₀M
+    relIndex_centralizer_imM_eq h.le hUM hE₀M]
+  have hcomm : ⁅Uq M T L, E₀⁆ ≤ M := commutator_le_M hUM hE₀M
   refine relIndex_eq_of_comm_M h hd h.le h.isPGroup hE₀T
     (fun hle => hEQ (imM_mono h.le hle)) ?_ ?_
   · have h1 : imM h.le ⁅Uq M T L, E₀⁆ ≤ imM h.le (⁅Uq M T L, E₀⁆ ⊓
@@ -190,9 +194,9 @@ theorem jOff_le_normalizer_of_relIndex_baseA (h : PUHyp M T L) (hmin : PUMin M T
       ((S5.uSub h.le L (baseA (puAmalgam h.le)) ⊓
         Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) : Subgroup _) : Set _) := by
   rw [puAmalgam.qv_baseB] at hE
-  obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := S5B.exists_eq_imM h.le hE
+  obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := S5.exists_eq_imM h.le hE
   have hrel₀ : (Subgroup.centralizer (E₀ : Set G)).relIndex (Uq M T L) = 2 ^ k := by
-    rw [S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M] at hrel
+    rw [S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M] at hrel
     exact hrel
   obtain ⟨p, hp, -, hfix, hxP⟩ := exists_point_of_relIndex h hd hE₀M hrel₀
   obtain ⟨g, hgE, hg1⟩ : ∃ g ∈ (E₀.subgroupOf M).map a, g ≠ 1 := by
@@ -269,13 +273,13 @@ theorem jOff_le_normalizer_of_relIndex (h : PUHyp M T L) (hmin : PUMin M T L)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hγ hγε
   set E' := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'
-  have hEE : E = E'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv E g).symm
+  have hEE : E = E'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj E g).symm
   rw [hEE] at hE hrel ⊢
   rw [qv_smul, map_conj_le_map_conj_iff] at hE
-  rw [S5B.uSub_smul h.le hLn, PU.centralizer_map_mulEquiv,
+  rw [S5B.uSub_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective] at hrel
-  rw [S5B.jOff_smul h.le hLn, S5B.uSub_smul h.le hLn, PU.centralizer_map_mulEquiv,
-    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, normalizer_map_conj,
+  rw [S5B.jOff_smul h.le hLn, S5B.uSub_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
+    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, burnsideJ4NP_normalizer_map_conj,
     map_conj_le_map_conj_iff]
   exact jOff_le_normalizer_of_relIndex_baseA h hmin hb hd h54 hE hrel
 

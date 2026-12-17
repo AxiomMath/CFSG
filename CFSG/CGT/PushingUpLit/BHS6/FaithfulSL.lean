@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.SLCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -12,16 +15,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique.Setup.Campbell CFSG.QuasithinUnique.Set
   CFSG.SL2MinimalFaithful CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
 
-theorem card_SL2_eq {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem card_le_of_isPGroup_of_dvd {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H) {n m : ℕ}
     (hm : Odd m) (hd : Nat.card H ∣ 2 ^ n * m) : Nat.card H ≤ 2 ^ n := by
   obtain ⟨a, ha⟩ := hH.exists_card_eq
@@ -29,12 +22,6 @@ theorem card_le_of_isPGroup_of_dvd {H : Type*} [Group H] [Finite H] (hH : IsPGro
   have hcop : Nat.Coprime (2 ^ a) m := Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hm)
   have : 2 ^ a ∣ 2 ^ n := hcop.dvd_of_dvd_mul_right hd
   exact Nat.le_of_dvd (by positivity) this
-
-theorem eq_one_of_pow_two_pow_eq_one {F : Type*} [Field F] [CharP F 2] {d : F} {k : ℕ}
-    (h : d ^ 2 ^ k = 1) : d = 1 := by
-  have h1 : (d - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by positivity) |>.mp h1)
 
 section Faithful
 
@@ -44,7 +31,7 @@ variable {W : Type} [CommGroup W] [Finite W] {F : Type} [Field F] [Finite F] [Ch
 omit [Finite W] [CharP F 2] in
 theorem card_E_of_slNatData (D : SLNatData E F) :
     Nat.card E = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [Nat.card_congr D.θ.toEquiv, card_SL2_eq]
+  rw [Nat.card_congr D.θ.toEquiv, card_specialLinearGroup_two]
 
 omit [Finite W] in
 theorem odd_card_sq_sub_one_of_charTwo : Odd (Nat.card F ^ 2 - 1) := by
@@ -126,7 +113,7 @@ theorem mem_of_psi_fixes_line (D : SLNatData E F)
       rw [pow_succ', columnDet_mul hadd hσ (π ^ j), RingEquiv.refl_apply, ih, pow_succ']
   have hπpow : π ^ 2 ^ k = 1 := by rw [hπ, ← map_pow, hx, map_one]
   have hdet1 : columnDet π = 1 := by
-    apply eq_one_of_pow_two_pow_eq_one (k := k)
+    apply sk_eq_one_of_pow_two_pow (k := k)
     rw [← hdetpow, hπpow, columnDet_one]
   have hdet : (columnMat π).det = 1 := by rw [det_columnMat, hdet1]
   set g : Matrix.SpecialLinearGroup (Fin 2) F := ⟨columnMat π, hdet⟩ with hg
@@ -163,7 +150,7 @@ theorem eq_one_of_commute_of_sq_eq_one (D : SLNatData E F)
     have h := congrArg (fun p : Equiv.Perm (Fin 2 → F) => p v) (hcomm g)
     simp only [Equiv.Perm.mul_apply, slPerm_apply, Matrix.SpecialLinearGroup.smul_def] at h
     exact h
-  obtain ⟨a, ha⟩ := exists_scalar_of_commutes_sl2 c hcv
+  obtain ⟨a, ha⟩ := C41Pf.SL3N.exists_scalar_of_commute c hcv
   have hπa : ∀ v, π v = a • v := ha
   have hπ2 : π * π = 1 := by rw [hπ, ← map_mul, ← pow_two, h2, map_one]
   have ha2 : a * a = 1 := by
@@ -171,7 +158,7 @@ theorem eq_one_of_commute_of_sq_eq_one (D : SLNatData E F)
     simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, hπa] at h1
     have h3 := congrFun h1 0
     simpa [smul_smul] using h3
-  have ha1 : a = 1 := eq_one_of_pow_two_pow_eq_one (k := 1) (by simpa [pow_two] using ha2)
+  have ha1 : a = 1 := sk_eq_one_of_pow_two_pow (k := 1) (by simpa [pow_two] using ha2)
   have hπ1 : D.psi x = 1 := by
     ext v : 1
     rw [← hπ, hπa, ha1, one_smul]

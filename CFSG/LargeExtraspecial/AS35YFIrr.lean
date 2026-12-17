@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35LLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,34 +54,9 @@ theorem mem_of_forall_isotropic (hk : 2 ≤ k) {U : AddSubgroup (Fin k → K)}
   rw [e]
   exact add_mem (add_mem h1 h2) h3
 
-theorem K_cases (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω + 1 := by
-  classical
-  by_contra h
-  push Not at h
-  obtain ⟨h0, h1, h2, h3⟩ := h
-  have hω1 : (ω + 1 : K) ≠ 1 := by
-    intro e
-    exact omega_ne_zero (by linear_combination e)
-  have hω0 : (ω + 1 : K) ≠ 0 := by
-    rw [← frob_omega]
-    exact (map_ne_zero frob).mpr omega_ne_zero
-  have hωω : (ω + 1 : K) ≠ ω := by
-    intro e
-    exact one_ne_zero (by linear_combination e)
-  have hcard : (({c, 0, 1, ω, ω + 1} : Finset K)).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp [h0, h1, h2, h3]),
-      Finset.card_insert_of_notMem (by simp [omega_ne_zero.symm, hω0.symm]),
-      Finset.card_insert_of_notMem (by simp [omega_ne_one.symm, hω1.symm]),
-      Finset.card_insert_of_notMem (by simp [hωω.symm]), Finset.card_singleton]
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [card_K]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  have hle := Finset.card_le_univ ({c, 0, 1, ω, ω + 1} : Finset K)
-  rw [hcard, ← Nat.card_eq_fintype_card, card_K] at hle
-  norm_num at hle
-
 theorem smul_mem_of_omega {U : AddSubgroup (Fin k → K)} (hω : ∀ a ∈ U, ω • a ∈ U) (c : K)
     {a : Fin k → K} (ha : a ∈ U) : c • a ∈ U := by
-  rcases K_cases c with rfl | rfl | rfl | rfl
+  rcases AS35N.K_cases' c with rfl | rfl | rfl | rfl
   · rw [zero_smul]
     exact zero_mem _
   · rwa [one_smul]
@@ -224,17 +200,6 @@ theorem rho_trivial (hk : 2 ≤ k) {N : Subgroup (SUid frob (k + 2))}
 theorem coordHom_apply {N : Subgroup (SUid frob (k + 2))}
     (hfix : ∀ x ∈ N, x • v₀ k = v₀ k) (hρ : ∀ x ∈ N, ∀ z, π k (x • ι k z) = z) (x : N) :
     Multiplicative.toAdd (coordHom hfix hρ x) = π k ((x : SUid frob (k + 2)) • u₀ k) := rfl
-
-theorem card_map_of_injOn {A B : Type*} [Group A] [Group B] (f : A →* B) (H : Subgroup A)
-    (hinj : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card (H.map f) = Nat.card H := by
-  have hfinj : Function.Injective (f.comp H.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    exact (Subgroup.mem_bot).mpr (Subtype.ext (hinj x x.2 hx))
-  have hr : H.map f = (f.comp H.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hfinj).toEquiv).symm
 
 theorem tvU_v₀_ne_one : tvU (v₀ k) ≠ 1 := by
   intro h
@@ -406,7 +371,7 @@ theorem card_eq_of_normalized (hk : 2 ≤ k) {N : Subgroup (PG (k + 2))} (hN2 : 
   rw [hrange, Subgroup.card_top, hcardK, hcardker] at h1
   have h2 : Nat.card N = Nat.card Nh := by
     rw [← hmap]
-    exact card_map_of_injOn _ Nh hinj
+    exact card_map_of_forall_eq_one _ Nh hinj
   rw [h2, ← h1, pow_succ, pow_mul]
   norm_num
   ring

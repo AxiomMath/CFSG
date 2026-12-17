@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9L34M16
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -444,12 +445,6 @@ theorem code_mul (x y : F4) : (x * y).code.val = mulN x.code.val y.code.val := b
   rw [mk_mul_mk]
   rfl
 
-theorem code_add (x y : F4) : (x + y).code.val = x.code.val ^^^ y.code.val := by
-  obtain ⟨⟨a, ha⟩⟩ := x
-  obtain ⟨⟨b, hb⟩⟩ := y
-  rw [mk_add_mk]
-  exact Nat.mod_eq_of_lt (Nat.xor_lt_two_pow (n := 2) ha hb)
-
 theorem code_cj (x : F4) : (cj x).code.val = mulN x.code.val x.code.val := code_mul x x
 
 @[expose] def xor8 (f : ℕ → ℕ) : ℕ :=
@@ -458,7 +453,7 @@ theorem code_cj (x : F4) : (cj x).code.val = mulN x.code.val x.code.val := code_
 theorem code_sum8 (f : Fin 8 → F4) :
     (∑ l, f l).code.val = xor8 fun l => if h : l < 8 then (f ⟨l, h⟩).code.val else 0 := by
   rw [Fin.sum_univ_eight]
-  simp only [code_add, xor8]
+  simp only [L34Q.code_val_add, xor8]
   rfl
 
 @[expose] def codes8 (A : Matrix (Fin 8) (Fin 8) F4) : Array ℕ :=

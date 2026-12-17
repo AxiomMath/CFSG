@@ -2,6 +2,8 @@ module
 public import CFSG.FeitThompson.Representations.CoprimeAbelianWeightDecomposition
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -118,24 +120,11 @@ lemma mem_conjEigenspace_iff' {T : V ≃ₗ[k] V} {m : ZMod r} {f : Module.End k
   rw [mem_conjEigenspace_iff, LinearMap.ext_iff]
   simp [LinearEquiv.conj_apply]
 
-lemma coe_pow_toLinearMap (T : V ≃ₗ[k] V) (n : ℕ) :
-    ((T ^ n : V ≃ₗ[k] V) : Module.End k V) = (T : Module.End k V) ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
-private lemma pow_apply_of_eigen {f : Module.End k V} {μ : k} {v : V} (hv : f v = μ • v) (n : ℕ) :
-    (f ^ n) v = μ ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ, mul_comm]
-
 lemma isSemisimple_of_pow_eq_one (hr : (r : k) ≠ 0) {T : V ≃ₗ[k] V} (hT : T ^ r = 1) :
     Module.End.IsSemisimple (T : Module.End k V) := by
   refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
     (Polynomial.separable_X_pow_sub_C (1 : k) hr one_ne_zero).squarefree ?_
-  have h : ((T : Module.End k V)) ^ r = 1 := by rw [← coe_pow_toLinearMap, hT]; rfl
+  have h : ((T : Module.End k V)) ^ r = 1 := by rw [← RankThree.PartOne.KCOrthogonal.toLinearMap_pow, hT]; rfl
   simp [h]
 
 variable [NeZero r]
@@ -162,7 +151,7 @@ lemma iSup_cyclicEigenspace_eq_top [IsAlgClosed k] [FiniteDimensional k V] (hr :
   · rw [h]; exact bot_le
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h
   rw [Module.End.mem_eigenspace_iff] at hv
-  have hone : ((T : Module.End k V) ^ r) v = v := by rw [← coe_pow_toLinearMap, hT]; rfl
+  have hone : ((T : Module.End k V) ^ r) v = v := by rw [← RankThree.PartOne.KCOrthogonal.toLinearMap_pow, hT]; rfl
   have hμ : μ ^ r = 1 := by
     have h2 : (μ ^ r - 1) • v = 0 := by
       rw [sub_smul, one_smul, ← pow_apply_of_eigen hv r, hone, sub_self]
@@ -190,7 +179,7 @@ lemma cyclicRepresentation_apply {T : V ≃ₗ[k] V} (hT : T ^ r = 1) (a : Multi
     (v : V) :
     cyclicRepresentation hT a v = ((T : Module.End k V) ^ (Multiplicative.toAdd a).val) v := by
   change ((T ^ (Multiplicative.toAdd a).val : V ≃ₗ[k] V) : Module.End k V) v = _
-  rw [coe_pow_toLinearMap]
+  rw [RankThree.PartOne.KCOrthogonal.toLinearMap_pow]
 
 def primitiveRootUnit (hε : IsPrimitiveRoot ε r) : kˣ :=
   Units.mk0 ε (hε.ne_zero (NeZero.ne r))
@@ -269,7 +258,7 @@ lemma conjEigenspace_eq_blockSubmodule [IsAlgClosed k] [FiniteDimensional k V] (
       have hfv : T (f v) = ε ^ (i + m).val • f v := by
         have := hf i v hv
         rwa [mem_cyclicEigenspace_iff] at this
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.smul_apply]
       rw [hTinv i v hv, map_smul, map_smul, hfv, smul_smul, pow_val_add hεr, ← mul_assoc,
         inv_mul_cancel₀ (hpow i), one_mul]

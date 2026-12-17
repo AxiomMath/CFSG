@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.TwE6Step3.TwoA2
 public import CFSG.HardMathSupport.Lang.TwE6Step3.LangTorus
 public import CFSG.HardMathSupport.Lang.TwE6Step3.FixedSplit
+import CFSG.RankThree.PartOne.KE.TwoA2Exchange
 
 public noncomputable section
 
@@ -34,11 +35,6 @@ theorem map_mem_rootSpan (F : ModGL τ K →* ModGL τ K) (ρ : (Fin τ.rank →
     rw [hd]
     exact pinnedX_mem_rootSpan (hS γ hγ) d
   exact hle hg
-
-theorem rootSpan_union' (A B : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ K (A ∪ B) = rootSpan τ K A ⊔ rootSpan τ K B := by
-  simp only [rootSpan]
-  exact iSup_union
 
 theorem rootSpan_commute {A B : Set (Fin τ.rank → ℤ)}
     (h : ∀ α ∈ A, ∀ β ∈ B, ∀ x ∈ rootSubgroup τ K α, ∀ y ∈ rootSubgroup τ K β, Commute x y)
@@ -290,7 +286,7 @@ theorem twoA2Split_of_blocks {L : Type} [Field L] [IsAlgClosed L] {Fr : L →+* 
         fun γ hγ => (smul_mem_of_mem_image_inv_smul
             (S := parabolicRoots Tag.E6 support56) w
             (fun α hα => hα.1) γ hγ).imp_right Or.inr⟩) hm
-  rw [rootSpan_union'] at hm'
+  rw [RankThree.PartOne.KE.rootSpan_union_eq] at hm'
   have hθm' : tw6ThetaConj L Fr w (canonicalRep (coxeterSystem Tag.E6) L w * m *
       (canonicalRep (coxeterSystem Tag.E6) L w)⁻¹) =
       canonicalRep (coxeterSystem Tag.E6) L w * m * (canonicalRep (coxeterSystem Tag.E6) L w)⁻¹ := by
@@ -332,7 +328,7 @@ theorem twoA2Split_of_blocks {L : Type} [Field L] [IsAlgClosed L] {Fr : L →+* 
     have hsub : rootSpan Tag.E6 L (parabolicRoots Tag.E6 CFSG.RankThree.E6.support13) ⊔
         rootSpan Tag.E6 L (parabolicRoots Tag.E6 support56) ≤
           rootSpan Tag.E6 L (parabolicRoots Tag.E6 supportA2A2) := by
-      rw [← rootSpan_union']
+      rw [← RankThree.PartOne.KE.rootSpan_union_eq]
       refine biSup_mono (Set.union_subset ?_ ?_)
       · exact fun α hα => ⟨hα.1, fun i hi => hα.2 i fun h => hi (h13A h)⟩
       · exact fun α hα => ⟨hα.1, fun i hi => hα.2 i fun h => hi (h56A h)⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BMCoreGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BMLocal
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -59,12 +60,12 @@ private theorem extraspecial_of_quot {p r k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
   have hRC : ∀ g ∈ N.map C.subtype, g * x = x * g := fun g hg =>
     (hC g).1 (Subgroup.map_subtype_le N hg)
   have hxZ : x ∈ (Subgroup.center ↥(N.map C.subtype)).map (N.map C.subtype).subtype :=
-    mem_center_map_iff.2 ⟨hcR (Subgroup.mem_centralizer_iff.2 hRC), hRC⟩
+    Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hcR (Subgroup.mem_centralizer_iff.2 hRC), hRC⟩
   have hzp : ∀ W : Subgroup G, x ∈ W → Nat.card W = 2 → Subgroup.zpowers x = W :=
     fun W hxW hW => Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hxW)
       (hW.trans (hx2.symm.trans (Nat.card_zpowers x).symm)).le
-  have hZ0 := (hzp _ hxZ (card_center_map_eq_two hR rfl)).symm.trans
-    (hzp _ hx (card_center_map_eq_two hR0 rfl))
+  have hZ0 := (hzp _ hxZ (card_center_map hR rfl)).symm.trans
+    (hzp _ hx (card_center_map hR0 rfl))
   have hBR : B ≤ Subgroup.normalizer (N.map C.subtype : Set G) := fun b hb =>
     Subgroup.le_normalizer_map C.subtype
       ⟨⟨b, hBC hb⟩, Subgroup.le_normalizer_of_normal (Subgroup.mem_top _), rfl⟩
@@ -84,7 +85,7 @@ private theorem extraspecial_of_quot {p r k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
     (hBA.trans hAR1) h01
   · refine (Subgroup.eq_of_le_of_card_ge (le_inf (Subgroup.map_subtype_le _)
       (Subgroup.le_centralizer_iff.1 (hBR.trans (normalizer_le_centralizer_center hR rfl)))) ?_).ge
-    rw [card_center_map_eq_two hR rfl, hcard B hBC]
+    rw [card_center_map hR rfl, hcard B hBC]
     have h1 : Nat.card {v : V // ∀ h ∈ B.subgroupOf C, act (e (QuotientGroup.mk h)) v = v} ≤ 1 := by
       rw [hfix]
       exact (Nat.card_le_card_of_injective (fun _ => ()) fun a b _ => Subtype.ext
@@ -116,7 +117,7 @@ end Generic
 
 private theorem extraspecial_pCore_map_xGriess :
     timmesfeldIsExtraspecial ↥((CFSG.pCore 2 (cent xGriess)).map (cent xGriess).subtype) := by
-  have h := CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv
+  have h := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     ((CFSG.pCore 2 (cent xGriess)).equivMapOfInjective _ (cent xGriess).subtype_injective)
     twoB_xGriess.1
   exact ⟨h.1, h.2.1.trans h.2.2.1.symm, h.2.2.1, h.2.2.2⟩

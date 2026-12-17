@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOmega
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPTransvect
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -146,7 +147,7 @@ theorem D1CzReduced.exists_inv_line (hc : D1CzReduced p M z T Pbar K) (hL2 : KFa
     rw [← hct]
     group
   refine ⟨(c : D1CzQuot p z) * s₁, ?_, by rw [hconj]; exact hstt, by rw [hconj]; exact hst1⟩
-  apply mem_normalizer_of_conj_map_le
+  apply CFSG.mem_normalizer_of_map_conj_le
   have hmap : (Pbar : Subgroup (D1CzQuot p z)).map
       (MulAut.conj ((c : D1CzQuot p z) * s₁)).toMonoidHom =
       Q₁.map (MulAut.conj (c : D1CzQuot p z)).toMonoidHom := by

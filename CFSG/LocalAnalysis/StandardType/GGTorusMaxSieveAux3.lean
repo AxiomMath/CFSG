@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdBMOut
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,9 +22,9 @@ theorem tm_orderTwistedA_eq {n q : ℕ} (hq : 1 ≤ q) : orderTwistedA n q = ord
     apply Finset.prod_congr rfl
     intro i _
     rcases Nat.even_or_odd i with he | ho
-    · rw [ite_eq_left he, CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq he]
+    · rw [ite_eq_left he, toNat_even hq he]
     · rw [ite_eq_right (Nat.not_even_iff_odd.mpr ho),
-        CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd ho]
+        toNat_odd ho]
   simp only [orderTwistedA, ordTwistedA, h]
 
 theorem tm_order_bridge (d : TauCeti.LieTypeIndex) (h : tmTag d ∈ searchTags) :
@@ -59,16 +62,6 @@ theorem tm_out_bridge (d : TauCeti.LieTypeIndex) (h : tmTag d ∈ searchTags) :
       simp only [tmLieOut, tmOutTag, tmTag, tmDeg]
       omega
 
-theorem tmPrime_dvd_factorial_div_two {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ≤ n) :
-    p ∣ n.factorial / 2 := by
-  have hn2 : 2 ≤ n := by have := hp.two_le; omega
-  have h2 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn2
-  have hpf : p ∣ n.factorial := Nat.dvd_factorial hp.pos hpn
-  have he : n.factorial = 2 * (n.factorial / 2) := (Nat.mul_div_cancel' h2).symm
-  rw [he] at hpf
-  exact ((Nat.Prime.dvd_mul hp).1 hpf).resolve_left
-    (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h))
-
 theorem tmAlt_not_dvd {c : ℕ} (hc : 5 ≤ c) (hc22 : c ≤ 22) : ¬ 3 ^ 11 ∣ c.factorial / 2 := by
   interval_cases c <;> decide
 
@@ -96,7 +89,7 @@ theorem tmSieve_alt_contra {c k L : ℕ} (hc : 5 ≤ c) {J : Type} [Group J] [Fi
     by_contra h
     push Not at h
     have h23c : 23 ∣ c.factorial / 2 :=
-      tmPrime_dvd_factorial_div_two (by norm_num) (by norm_num) (by omega)
+      prime_dvd_half_factorial (by norm_num) (by norm_num) (by omega)
     exact h23 (h23c.trans (hcard ▸ hdvd))
   exact tmAlt_not_dvd hc hc22 ((pow_dvd_pow 3 hk).trans h2)
 

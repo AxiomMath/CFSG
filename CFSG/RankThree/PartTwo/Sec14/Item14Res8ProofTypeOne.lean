@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3TwoMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -115,7 +116,7 @@ theorem hasCubeOneLift_of_pair (hK : PiField π p f K) {e₁ e₂ : projImage (s
     exact e.symm
   have hcen : ∀ (u : Kˣ) (g : GL (Fin 3) K),
       GeneralLinearGroup.scalar (Fin 3) u * g = g * GeneralLinearGroup.scalar (Fin 3) u :=
-    fun u g => (scalar_mul_comm u g).symm
+    fun u g => (glScalar_comm u g).symm
   have hba : y₂ * y₁ = GeneralLinearGroup.scalar (Fin 3) ζ⁻¹ * (y₁ * y₂) := by
     have e : y₁ * y₂ = GeneralLinearGroup.scalar (Fin 3) ζ * (y₂ * y₁) := by
       rw [← mul_assoc, ← hζ]
@@ -222,20 +223,6 @@ theorem coe_conjM' (hπ : π = false → UnitaryFieldData p f K)
       ProjGenLinGroup.mk g * (m : ProjGenLinGroup (Fin 3) K) * (ProjGenLinGroup.mk g)⁻¹ :=
   rfl
 
-theorem card_centMod_diagTau' (hK : PiField π p f K) (hq : ModThree π (p ^ f))
-    {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    Nat.card (centMod (slPi π 3 (p ^ f) K) (diagTau hτ)) = 3 * qSubPi π (p ^ f) ^ 2 := by
-  have := hK.finite
-  have : NeZero (qSubPi π (p ^ f)) := ⟨qSubPi_ne_zero hK hq⟩
-  have h1 := Subgroup.relIndex_mul_card (slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagTau hτ})
-    (centMod (slPi π 3 (p ^ f) K) (diagTau hτ))
-  rw [relindex_centralizer_diagTau hK hq hτ hτ1,
-    inf_eq_left.mpr (centralizer_le_centMod _ _)] at h1
-  obtain ⟨e⟩ := centralizer_diagTau_mulEquiv hK hq hτ hτ1
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_eq_fintype_card,
-    Fintype.card_multiplicative, ZMod.card] at h1
-  rw [← h1, sq]
-
 theorem card_centralizer_mk_dvd' {L : Subgroup (GL (Fin 3) K)} {y : GL (Fin 3) K} (hy : y ∈ L)
     [Finite (GL (Fin 3) K)] :
     Nat.card (Subgroup.centralizer
@@ -294,7 +281,7 @@ theorem card_centralizer_dvd_of_hasCubeOneLift (hK : PiField π p f K)
   have hxeq : x = ⟨ProjGenLinGroup.mk y, ⟨y, hy, rfl⟩⟩ := Subtype.ext hxy.symm
   have hcard : Nat.card (centMod (slPi π 3 (p ^ f) K) y) = 3 * qSubPi π (p ^ f) ^ 2 := by
     rw [hyg, ← map_conj_centMod hπ hg, Subgroup.card_map_of_injective (MulAut.conj g).injective,
-      card_centMod_diagTau' hK hq hτ hτ1]
+      Sec15.KL3FactsProof.card_centMod_diagTau hK hq hτ hτ1]
   rw [hxeq, ← hcard]
   exact card_centralizer_mk_dvd' hy
 

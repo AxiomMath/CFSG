@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinning
 import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -101,7 +102,7 @@ theorem exists_frobTwistGL_rootSL2_of_conj
   set ε := (pinnedData τ β).2.2
   set ε' := (pinnedData τ (θ β)).2.2
   set a : kˣ := Units.mk0 ((ε' : k) * ε * μ)
-    (mul_ne_zero (mul_ne_zero (intCast_ne_zero_of_sign hε') (intCast_ne_zero_of_sign hε))
+    (mul_ne_zero (mul_ne_zero (int_unit_ne_zero hε') (int_unit_ne_zero hε))
       μ.ne_zero) with ha
   have hu : ∀ c, frobTwistGL τ k p e Q (rootSL2 τ k β (uSL c)) =
       rootSL2 τ k (θ β) (uSL ((a : k) * iterateFrobenius k p e c)) := by

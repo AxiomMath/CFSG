@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBI2
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_8
 
 public section
 
@@ -8,20 +10,7 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 
 open Certificates.FzBU
 
-private theorem xor_lt_four {a b : ℕ} (ha : a < 4) (hb : b < 4) : a ^^^ b < 4 := by
-  have h := Nat.xor_lt_two_pow (n := 2) (x := a) (y := b)
-    (by change a < 4; exact ha) (by change b < 4; exact hb)
-  change a ^^^ b < 4 at h
-  exact h
-
-private theorem f4mul_lt (a b : ℕ) : f4mul a b < 4 := by
-  unfold f4mul
-  have h1 : (a % 2 * (b % 2) + a / 2 * (b / 2)) % 2 < 2 := Nat.mod_lt _ (by norm_num)
-  have h2 : (a % 2 * (b / 2) + a / 2 * (b % 2) + a / 2 * (b / 2)) % 2 < 2 :=
-    Nat.mod_lt _ (by norm_num)
-  omega
-
-private theorem range_map_getElem! (f : ℕ → ℕ) {n i : ℕ} (hi : i < n) :
+public theorem range_map_getElem! (f : ℕ → ℕ) {n i : ℕ} (hi : i < n) :
     ((Array.range n).map f)[i]! = f i := by
   have hsize : i < ((Array.range n).map f).size := by
     simpa [Array.size_map, Array.size_range] using hi
@@ -91,10 +80,10 @@ theorem fzb_uMul_lt {x y : ℕ} (hx : x < 64) (hy : y < 64) : uMul x y < 64 := b
   have hy4 : y / 4 % 4 < 4 := Nat.mod_lt _ (by norm_num)
   have hxr : x % 4 < 4 := Nat.mod_lt _ (by norm_num)
   have hyr : y % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  have hA : (x / 16) ^^^ (y / 16) < 4 := xor_lt_four hx16 hy16
-  have hB : (x / 4 % 4) ^^^ (y / 4 % 4) < 4 := xor_lt_four hx4 hy4
+  have hA : (x / 16) ^^^ (y / 16) < 4 := xor_lt hx16 hy16
+  have hB : (x / 4 % 4) ^^^ (y / 4 % 4) < 4 := xor_lt hx4 hy4
   have hC : ((x % 4) ^^^ (y % 4)) ^^^ f4mul (x / 16) (y / 4 % 4) < 4 :=
-    xor_lt_four (xor_lt_four hxr hyr) (f4mul_lt _ _)
+    xor_lt (xor_lt hxr hyr) (f4mul_lt _ _)
   omega
 
 theorem fzb_amul_lt (w w' : ℕ) : amul w w' < 16 := by

@@ -53,7 +53,7 @@ theorem normalizer_inf_iSup_blocks {r : ℕ} (B L U : Fin r → Subgroup H) (D :
       x ∈ Subgroup.normalizer (D : Set H) := by
     intro i x hxB hxU
     rw [hD]
-    refine mem_normalizer_iSup _ fun j => ?_
+    refine fam_normalizer_iSup _ fun j => ?_
     by_cases hji : j = i
     · subst hji
       exact hxU

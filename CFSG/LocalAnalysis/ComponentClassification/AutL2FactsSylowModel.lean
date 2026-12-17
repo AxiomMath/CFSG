@@ -163,7 +163,7 @@ theorem psl2_factorization_two (hodd : IsOddPrimePower (Nat.card F)) (hq4 : Nat.
   have heven : Even ((Nat.card F - 1) / 2) := ⟨(Nat.card F - 1) / 4, by omega⟩
   rw [psl2_card_formula F hodd, psl2_order_two_factorization_split hq hq1 heven]
   have h2 : Nat.card F - 1 = 2 * ((Nat.card F - 1) / 2) := by omega
-  rw [twoVal, h2, Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply,
+  rw [twoVal, h2, Nat.factorization_mul (by norm_num) (by omega), add_apply,
     Nat.Prime.factorization_self Nat.prime_two, add_comm, Nat.mul_div_cancel_left _ two_pos]
 
 variable (F) in
@@ -178,3 +178,21 @@ theorem coe_stdSylow (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1 :
 end TwoPart
 
 end CFSG.ComponentClassification.AutL2Facts
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.FieldOrd
+open CFSG
+open GorensteinWalter
+open Subgroup
+open AutL2Facts
+universe u
+variable {F : Type u} [Field F] [Finite F]
+
+public theorem card_sylow (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1 : F))
+    (hq4 : Nat.card F % 4 = 1) (T : Sylow 2 (PSL2 F)) : Nat.card T = 2 ^ twoVal F := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (stdSylow F hodd hsq hq4),
+    coe_stdSylow, card_stdT hodd hsq]
+
+end CFSG.ComponentClassification.GSThmB.FieldOrd

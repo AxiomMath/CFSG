@@ -5,6 +5,7 @@ public import Certificates.Kernel.HN1408.CzTScan
 public import Certificates.Kernel.HN1408.CzInvChk
 public import Certificates.Kernel.HN1408.RepWitFacts
 import CFSG.Certificates.Kernel.Common.ForallChunks
+import CFSG.Init.Prelude
 
 public section
 
@@ -30,7 +31,7 @@ theorem cell_ok {i j : Nat} (hi : i < 1280) (hj : j < 24) :
     omega
   rw [e] at h'
   unfold rowK at h'
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   exact allN_spec h' j hj
 
 theorem ev_mul {i j i' j' x : Nat} (hi : i < 1280) (hj : j < 24) (hi' : i' < 1280) (hj' : j' < 24)
@@ -52,12 +53,12 @@ theorem conjK_parts {A B c₁ i' j' : Nat} (h : conjK R A B c₁ i' j' = true) :
       cjAt A B (T0 i') (T1 j') (T0 (fd (R (Nat.pred c₁)) 0)) (T1 (fd (R (Nat.pred c₁)) 1)) 1 =
         true := by
   unfold conjK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, h⟩ := mkA h
-  obtain ⟨e, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e, f⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp c, Nat.blt_eq.mp d, e, f⟩
 
 theorem inv_conj (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 1408)}
@@ -68,7 +69,7 @@ theorem inv_conj (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 1408)
   obtain ⟨i, hi, j, hj, rfl⟩ := (mem_iff hP).1 hg
   have hc := cell_ok hi hj
   unfold cellK at hc
-  simp only [strictB_app] at hc
+  simp only [CFSG.KS.Raw.strictB_eq] at hc
   have hsq : isBase (pt (T0 i) (pt (T1 j) (pt (T0 i) (pt (T1 j) 0))))
       (pt (T0 i) (pt (T1 j) (pt (T0 i) (pt (T1 j) 1)))) 0 1 = true := by
     unfold isBase
@@ -78,9 +79,9 @@ theorem inv_conj (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 1408)
     refine Bool.eq_false_iff.2 fun hb => h1 ?_
     exact base_eq hP hg (one_mem _) (fun y hy => ev_eq hi hj hy) rfl rfl hb
   rw [hsq, hne] at hc
-  rcases mkIf hc with ⟨-, hX⟩ | ⟨hc0, hX⟩
+  rcases bIf_cases hc with ⟨-, hX⟩ | ⟨hc0, hX⟩
   · exact absurd hX Bool.false_ne_true
-  rcases mkIf hX with ⟨-, hX⟩ | ⟨h12, hK⟩
+  rcases bIf_cases hX with ⟨-, hX⟩ | ⟨h12, hK⟩
   · exact absurd hX Bool.false_ne_true
   have hc1 : fd (W i) (Nat.mul 3 j) ≠ 0 := fun e => by rw [e] at hc0; exact absurd hc0 (by decide)
   have hc12 : ¬ 12 < fd (W i) (Nat.mul 3 j) := fun e => by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KF.U4Perm
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -253,18 +255,6 @@ theorem card_movedSub_swap [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
   rw [movedSub_swap hp hp2 hab,
     Nat.card_congr (MonoidHom.ofInjective (torusEltV_injective hab)).toEquiv.symm]
   exact IsPrimitiveRoot.card_rootsOfUnity (IsPrimitiveRoot.coe_units_iff.mpr hζ)
-
-theorem exists_perm_pair {i j k l : Fin n} (hij : i ≠ j) (hkl : k ≠ l) :
-    ∃ τ : Equiv.Perm (Fin n), τ i = k ∧ τ j = l := by
-  have hj' : Equiv.swap i k j ≠ k := by
-    intro h
-    apply hij
-    have : Equiv.swap i k j = Equiv.swap i k i := by rw [h, Equiv.swap_apply_left]
-    exact (Equiv.swap i k).injective this |>.symm
-  refine ⟨Equiv.swap (Equiv.swap i k j) l * Equiv.swap i k, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-      Equiv.swap_apply_of_ne_of_ne hj'.symm hkl]
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
 
 theorem eq_top_of_symInvariant_of_nonconst [Finite K] (hp : p.Prime)
     (B : Subgroup (torusVec p n K))

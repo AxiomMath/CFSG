@@ -7,6 +7,11 @@ public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,9 +41,9 @@ theorem mem_of_odd_of_mem_sup {P O : Subgroup G} (hP : IsPGroup 2 P) (hO : Odd (
   rw [pow_orderOf_eq_one] at h
   have hpm : p ^ orderOf (o * p) = o'⁻¹ := eq_inv_of_mul_eq_one_right h.symm
   have hpmO : p ^ orderOf (o * p) ∈ O := hpm ▸ O.inv_mem ho'
-  have hpm1 : p ^ orderOf (o * p) = 1 := eq_one_of_odd_of_isPGroup hP (P.pow_mem hp _)
+  have hpm1 : p ^ orderOf (o * p) = 1 := eq_one_of_odd_of_mem hP (P.pow_mem hp _)
     (Odd.of_dvd_nat hO (Subgroup.orderOf_dvd_natCard O hpmO))
-  have hp1 : p = 1 := eq_one_of_odd_of_isPGroup hP hp
+  have hp1 : p = 1 := eq_one_of_odd_of_mem hP hp
     (Odd.of_dvd_nat hodd (orderOf_dvd_of_pow_eq_one hpm1))
   rw [hp1, mul_one]
   exact ho
@@ -46,7 +51,7 @@ theorem mem_of_odd_of_mem_sup {P O : Subgroup G} (hP : IsPGroup 2 P) (hO : Odd (
 omit [Finite G] in
 theorem le_oddPart {Y B : Subgroup G} (hBY : B ≤ Y) (hodd : Odd (Nat.card B))
     (hN : Y ≤ Subgroup.normalizer (B : Set G)) : B ≤ oddPart Y := by
-  have hB'n : (B.subgroupOf Y).Normal := normal_subgroupOf_of_le_normalizer hN
+  have hB'n : (B.subgroupOf Y).Normal := normal_subgroupOf_of_le_normalizer' hN
   have hB'odd : Nat.Coprime 2 (Nat.card (B.subgroupOf Y)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBY).toEquiv]
     exact Nat.coprime_two_left.mpr hodd
@@ -84,13 +89,13 @@ theorem exists_torus
       omega
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer (U₀ : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact JT.mem_normalizer_of_conj_mem fun x hx => by rw [hU.inv x hx]; exact U₀.inv_mem hx
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by rw [hU.inv x hx]; exact U₀.inv_mem hx
   refine ⟨U₀, w, hU, hT₂U, hcard', fun x hx => ?_, hC⟩
   have hxC : x ∈ U₀ ⊔ Subgroup.zpowers w := hC ▸ (oddPart_le _ hx)
   obtain ⟨u, hu, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer hwN).mp hxC
   have hw2 : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hU.w_mul_self)
     (fun h1 => hU.w_not_mem (h1 ▸ U₀.one_mem))
-  rcases eq_one_or_eq_of_mem_zpowers hw2 hy with hy1 | hy1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hw2 hy with hy1 | hy1
   · rwa [hy1, mul_one]
   · rw [hy1] at hx
     exfalso
@@ -144,13 +149,13 @@ theorem A_ne_bot
     refine le_oddPart (Subgroup.zpowers_le.mpr (hUC huU)) huodd ?_
     rw [hC]
     refine sup_le (fun y hy => ?_) (Subgroup.zpowers_le.mpr ?_)
-    · refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have hab : ∀ a ∈ U₀, ∀ b ∈ U₀, a * b = b * a := fun a ha b hb =>
         congrArg Subtype.val ((IsCyclic.isMulCommutative (α := U₀)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
       have hxU : x ∈ U₀ := (Subgroup.zpowers_le.mpr huU) hx
       rw [hab y hy x hxU, mul_inv_cancel_right]
       exact hx
-    · refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have hxU : x ∈ U₀ := (Subgroup.zpowers_le.mpr huU) hx
       rw [hU.inv x hxU]
       exact Subgroup.inv_mem _ hx
@@ -266,7 +271,7 @@ theorem le_A_of_odd
   rw [hU.normalizer B (hBA.trans hAU) hB, ← hC, s.fr.K_inf_centralizer_eq hT₂ h2] at hDN
   intro d hd
   have hTN : s.fr.T ≤ Subgroup.normalizer (s.fr.A T₂ : Set G) := fun t ht =>
-    JT.mem_normalizer_of_conj_mem fun x hx => s.fr.S_conj_mem_A (s.fr.T_le_S ht) hx hT₂
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.S_conj_mem_A (s.fr.T_le_S ht) hx hT₂
   refine mem_of_odd_of_mem_sup s.fr.isPGroup_T (s.fr.odd_card_A T₂) hTN ?_
     (Odd.of_dvd_nat hD (Subgroup.orderOf_dvd_natCard D hd))
   rw [sup_comm]

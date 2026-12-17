@@ -28,6 +28,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -89,7 +91,7 @@ theorem FNI_regular_first_plane_fixed_line_escape
         exact hpσ)
       hqA (le_inf hQnormA (hQE.trans hEM)) hQcard hSQ
   set D : Subgroup G := ⁅A, Q⁆ with hDdef
-  have hDA : D ≤ A := commutator_le_left_of_le_normalizer hQnormA
+  have hDA : D ≤ A := comm_le_of_le_normalizer hQnormA
   have hDp : Nat.card ↥D = p := by
     have := hcyc
     have hexp : ∀ x : ↥D, x ^ p = 1 := by
@@ -138,7 +140,7 @@ theorem FNI_regular_first_plane_fixed_line_escape
       exists_mem_conj_smul_eq_of_isHallPiSubgroupOf hEsolv
         ⟨hspl.le_E₁, hspl.isHall_E₁⟩ ⟨hF₁E, hF₁hall⟩
     have hEconj : MulAut.conj c • E = E :=
-      conj_smul_eq_self_iff_mem_normalizer.2 (Subgroup.le_normalizer hcE)
+      conj_smul_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer hcE)
     have hdec : CFSG.FeitThompson.IsTauHallDecomposition
         M E (MulAut.conj c • E₁) (MulAut.conj c • E₂) (MulAut.conj c • E₃)
         ((MulAut.conj c • E₂) ⊔ (MulAut.conj c • E₃)) := by

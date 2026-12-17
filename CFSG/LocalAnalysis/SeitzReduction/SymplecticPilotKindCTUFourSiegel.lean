@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignTwist
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryRoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -21,10 +22,6 @@ variable {F : Type} [Field F] {σ : F ≃+* F} {N : ℕ}
 theorem ctuf_map_mul {m : ℕ} (A B : Matrix (Fin m) (Fin m) F) :
     (A * B).map σ = A.map σ * B.map σ :=
   Matrix.map_mul (f := (σ : F →+* F))
-
-theorem ctuf_coe_inv_mul (A : SL(N, F)) :
-    ((A⁻¹ : SL(N, F)) : Matrix (Fin N) (Fin N) F) * (A : Matrix (Fin N) (Fin N) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 variable (σ) in
 @[expose] noncomputable def ctufSiegelMat (A : SL(N, F)) :
@@ -48,7 +45,7 @@ theorem ctufSiegelMat_isometry (hσ : ∀ c, σ (σ c) = c) (A : SL(N, F)) :
     ((ctufSiegelMat σ A).map σ)ᵀ * gram F N * ctufSiegelMat σ A = gram F N := by
   have h1 : ((A : Matrix (Fin N) (Fin N) F).map σ)ᵀ *
       (((A⁻¹ : SL(N, F)) : Matrix (Fin N) (Fin N) F).map σ)ᵀ = 1 := by
-    rw [← transpose_mul, ← ctuf_map_mul, ctuf_coe_inv_mul, Matrix.map_one _ (map_zero σ)
+    rw [← transpose_mul, ← ctuf_map_mul, sl_coe_inv_mul, Matrix.map_one _ (map_zero σ)
       (map_one σ), transpose_one]
   have h2 : ((((A⁻¹ : SL(N, F)) : Matrix (Fin N) (Fin N) F).map σ)ᵀ.map σ)ᵀ *
       (A : Matrix (Fin N) (Fin N) F) = 1 := by
@@ -56,7 +53,7 @@ theorem ctufSiegelMat_isometry (hσ : ∀ c, σ (σ c) = c) (A : SL(N, F)) :
         ((A⁻¹ : SL(N, F)) : Matrix (Fin N) (Fin N) F) := by
       ext i j
       simp [hσ]
-    rw [← transpose_map, transpose_transpose, hmm, ctuf_coe_inv_mul]
+    rw [← transpose_map, transpose_transpose, hmm, sl_coe_inv_mul]
   have h0 : (0 : Matrix (Fin N) (Fin N) F).map σ = 0 := Matrix.map_zero _ (map_zero σ)
   rw [ctufSiegelMat, fromBlocks_map, fromBlocks_transpose, h0, transpose_zero,
     CFSG.ClassicalInvolution.Models.SymplecticPairs.gram,

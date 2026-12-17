@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Hall82.Fusion
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Transfer
 public import CFSG.Quasithin.Background.I4Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -27,7 +29,7 @@ variable {G : Type} [Group G] [Finite G] {M L : Subgroup G} {R : Subgroup G}
 
 theorem index_ne_two (S : Setting G M L) (K : Subgroup G) : K.index ≠ 2 := by
   have : IsSimpleGroup G := S.simple
-  exact CFSG.Quasithin.I4.index_ne_two_of_isSimpleGroup S.nonab K
+  exact index_ne_two_of_isSimpleGroup S.nonab K
 
 theorem exists_sylow_le (_S : Setting G M L) :
     ∃ P : Sylow 2 M,
@@ -111,7 +113,7 @@ theorem card_le_two_mul_card_inf (_S : Setting G M L) {g : G}
   let X : Subgroup G := CFSG.Quasithin.conjSubgroup (CFSG.Open.pCoreOf 2 M) g
   have hrel := Subgroup.relIndex_mul_card (H := M) (K := X)
   have hX : Nat.card X = Nat.card (CFSG.Open.pCoreOf 2 M) :=
-    CFSG.EvenSmallLie.UnitarySix.SolomonWong.card_conjSubgroup (CFSG.Open.pCoreOf 2 M) g
+    Quasithin.S153E.card_conjSubgroup153 (CFSG.Open.pCoreOf 2 M) g
   calc Nat.card (CFSG.Open.pCoreOf 2 M) = Nat.card X := hX.symm
     _ = M.relIndex X * Nat.card ↥(M ⊓ X) := hrel.symm
     _ = M.relIndex X * Nat.card ↥(X ⊓ M) := by rw [inf_comm]

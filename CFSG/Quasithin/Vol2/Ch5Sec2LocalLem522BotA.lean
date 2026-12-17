@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.F112TitsMain3
 public import CFSG.Quasithin.Background.C124L2MP
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,22 +14,6 @@ section Orders
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_eq_card_oTwoQuot_mul_card_pCoreOf (X : Subgroup G) :
-    Nat.card ↥X = Nat.card (oTwoQuot ↥X) * Nat.card ↥(pCoreOf 2 X) := by
-  have h : Nat.card ↥(pCoreOf 2 X) = Nat.card ↥(CFSG.Open.pCore 2 ↥X) :=
-    Subgroup.card_map_of_injective X.subtype_injective
-  rw [h]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
-
-theorem card_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem card_perm_fin_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem card_eq_two_mul_of_perm_three {X S : Subgroup G} (hS : IsSylowTwoOf S X)
     (hX : Nonempty (oTwoQuot ↥X ≃* Equiv.Perm (Fin 3))) :
     Nat.card ↥S = 2 * Nat.card ↥(pCoreOf 2 X) := by
@@ -36,7 +21,7 @@ theorem card_eq_two_mul_of_perm_three {X S : Subgroup G} (hS : IsSylowTwoOf S X)
   obtain ⟨e⟩ := hX
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup 2 X)
   have hX6 : Nat.card ↥X = 2 ^ (a + 1) * 3 := by
-    rw [card_eq_card_oTwoQuot_mul_card_pCoreOf, Nat.card_congr e.toEquiv, card_perm_fin_three,
+    rw [card_eq_card_oTwoQuot_mul_card_pCoreOf, Nat.card_congr e.toEquiv, card_perm_three,
       ha, pow_succ]
     ring
   rw [card_sylow_eq_pow hS.1 hS (by decide) hX6, ha, pow_succ, mul_comm]
@@ -77,7 +62,7 @@ theorem not_isL2Quot_of_perm_three {X : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
   intro h
   obtain ⟨e⟩ := hX
   have h1 := h.card (by omega)
-  rw [Nat.card_congr e.toEquiv, card_perm_fin_three] at h1
+  rw [Nat.card_congr e.toEquiv, card_perm_three] at h1
   have := two_pow_mul_four_pow_sub_one_ge f hf
   omega
 
@@ -111,7 +96,7 @@ theorem orient_of_perm_five {L₂ Y S L1' L2' : Subgroup G} (hSY : S ≤ Y)
     obtain ⟨e⟩ := h
     obtain ⟨e'⟩ := hY
     have h1 := Nat.card_congr e.toEquiv
-    rw [Nat.card_congr e'.toEquiv, card_perm_fin_three, card_perm_fin_five] at h1
+    rw [Nat.card_congr e'.toEquiv, card_perm_three, card_perm_five] at h1
     omega
 
 end Orient
@@ -131,11 +116,11 @@ theorem false_of_autJ2_entry {L₂ Y S : Subgroup G} (hSY : IsSylowTwoOf S Y)
     norm_num
   have hS2 : IsPGroup 2 ↥S := hSY.2.1
   have hSyl' : IsSylowTwoOf S (L₂ ⊔ S) :=
-    C124.L2.isSylowTwoOf_sup_of_normalizing hSL hS2 hSyl
+    S151S4.sylow_sup_of_normalizes hSL hS2 hSyl
   obtain ⟨e⟩ := h5
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup 2 (L₂ ⊔ S))
   have hX : Nat.card ↥(L₂ ⊔ S) = 2 ^ (3 + a) * 15 := by
-    rw [card_eq_card_oTwoQuot_mul_card_pCoreOf, Nat.card_congr e.toEquiv, card_perm_fin_five, ha,
+    rw [card_eq_card_oTwoQuot_mul_card_pCoreOf, Nat.card_congr e.toEquiv, card_perm_five, ha,
       pow_add]
     ring
   have h1 := card_sylow_eq_pow hSyl'.1 hSyl' (by decide) hX

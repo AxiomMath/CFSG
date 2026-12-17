@@ -11,11 +11,9 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenKStar
 public import Certificates.Kernel.ThCent.Leaves
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.GH74.GLS.Bg.Iii2.Statements
 import CFSG.GH74.GLS.Bg.Pu5.BalStatements
 import CFSG.GH74.GLS.Bg.Pu5.Statements
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 import CFSG.GH74.GLS.IVK.L2.Lemma13
 import CFSG.GH74.GLS.IVK.Lifted.GroupAux
@@ -38,6 +36,8 @@ import CFSG.GH74.Uniqueness.SU.SU8Stmts
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -86,9 +86,9 @@ private theorem exists_mulEquiv_map_pCore {K Y : Subgroup G} (hYK : Y ≤ K)
     change (Subgroup.inclusion hYK x : ↥K ⧸ FK) = 1 ↔ x ∈ CFSG.pCore 2 ↥Y
     rw [QuotientGroup.eq_one_iff,
       show Subgroup.inclusion hYK x = (⟨x, hYK x.2⟩ : ↥K) from rfl,
-      ← CFSG.mem_openPCoreOf_iff (H := K) (x := (⟨x, hYK x.2⟩ : ↥K))]
+      ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := K) (x := (⟨x, hYK x.2⟩ : ↥K))]
     change (x : G) ∈ pCoreOf 2 K ↔ x ∈ CFSG.pCore 2 ↥Y
-    rw [← CFSG.mem_openPCoreOf_iff (H := Y) x, ← hYF]
+    rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := Y) x, ← hYF]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
   have hgrange : g.range = (Y.subgroupOf K).map π := by
     rw [MonoidHom.range_comp, Subgroup.inclusion_range]
@@ -161,7 +161,7 @@ private theorem pCoreOf_inter_eq_of_isPComponentIn (hL : ¬ pLayerIn p H ≤ M)
     have hYnormF : Y ≤ Subgroup.normalizer (F : Set G) :=
       hYK_le.trans
         ((Subgroup.normal_subgroupOf_iff_le_normalizer
-          (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 KK)).mp hFK)
+          (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 KK)).mp hFK)
     have hYnorm : Y ≤ Subgroup.normalizer ((Y ⊓ F : Subgroup G) : Set G) :=
       (le_inf Subgroup.le_normalizer hYnormF).trans
         (Subgroup.inf_normalizer_le_normalizer_inf (H := Y) (K := F))
@@ -171,9 +171,9 @@ private theorem pCoreOf_inter_eq_of_isPComponentIn (hL : ¬ pLayerIn p H ≤ M)
       (Subgroup.inclusion (inf_le_right : Y ⊓ F ≤ F))
       (Subgroup.inclusion_injective (inf_le_right : Y ⊓ F ≤ F))
   refine le_antisymm ?_ ?_
-  · exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf
+  · exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf
       2 (Y ⊓ F) Y inf_le_left hYF_normal hYF2
-  · exact le_inf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 Y) hO2Y_le_F
+  · exact le_inf (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y) hO2Y_le_F
 
 omit [Finite G] in
 private theorem commutator_le_pCoreOf_of_subgroupOf_le {K Y P : Subgroup G}
@@ -298,7 +298,7 @@ theorem TwelveCtx.kSub_perfect_and_commutator_le (h : TwelveCtx G M p Q H)
       rw [CFSG.openPCoreOf_subgroupOf]
       infer_instance
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 K)).mp hFK
+      (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 K)).mp hFK
   have hcomm : ⁅K, relPPrimeCore p K⁆ ≤ pCoreOf 2 K := by
     rw [Subgroup.commutator_le]
     intro k hk q hq

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidCompl
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightChoice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,10 +39,10 @@ theorem noNormalTwo_centralizer_oBarTwo_sup_oBarL (hK : 4 ≤ Nat.card K)
       (g := g)
       (fun A' => hinj (by
         rw [map_mul, map_mul]
-        exact (mem_centralizer_iff.mp hz _ (mem_sup_left ⟨A', rfl⟩)).symm))
+        exact (mem_centralizer_iff.mp hz _ (Subgroup.mem_sup_left ⟨A', rfl⟩)).symm))
       (fun Z => hinj (by
         rw [map_mul, map_mul]
-        exact (mem_centralizer_iff.mp hz _ (mem_sup_right ⟨Z, rfl⟩)).symm))
+        exact (mem_centralizer_iff.mp hz _ (Subgroup.mem_sup_right ⟨Z, rfl⟩)).symm))
     exact ⟨B, by rw [hB]; rfl⟩
   have hleC : oBarOne oe hQ hSL ≤ centralizer ((oBarTwo oe hQ hSL ⊔ oBarL oe hQ : Subgroup _) :
       Set (StatedProj (StatedOmega ⇑Q))) := fun z hz =>
@@ -241,7 +242,7 @@ theorem rigidCore_orth_four (hperf₂ : commutator (StatedOmega ⇑Q₂) = ⊤) 
       rw [Subgroup.coe_subtype, coe_conjAut]
       simp
   obtain ⟨y, hyQ, hy⟩ := exists_map_oL₀_eq_conj hQ hle hSL₂ hO₂ hSL hperf₂ hfix ht0 ht1 β
-  have hyΩ : y ∈ StatedOmega ⇑Q := hle (mem_sup_left hyQ)
+  have hyΩ : y ∈ StatedOmega ⇑Q := hle (Subgroup.mem_sup_left hyQ)
   have hθYx : ((rightConjugate (W ⊔ W₀) x).subgroupOf A).map θ =
       (oBarTwo oe hQ hSL ⊔ oBarL oe hQ).map
         (MulAut.conj (oProj ⇑Q ⟨y, hyΩ⟩)⁻¹).toMonoidHom := by
@@ -253,7 +254,7 @@ theorem rigidCore_orth_four (hperf₂ : commutator (StatedOmega ⇑Q₂) = ⊤) 
       have h1 : y * ((β l : ↥(oXt oe Q₂)) : GL ι K) * y⁻¹ ∈ oL₀ oe Q₂ := by
         rw [← hy]
         exact ⟨_, ⟨β l, ⟨l, hl, rfl⟩, rfl⟩, rfl⟩
-      refine ⟨oProj ⇑Q ⟨_, hle (mem_sup_right h1)⟩, ⟨⟨_, hle (mem_sup_right h1)⟩, h1, rfl⟩, ?_⟩
+      refine ⟨oProj ⇑Q ⟨_, hle (Subgroup.mem_sup_right h1)⟩, ⟨⟨_, hle (Subgroup.mem_sup_right h1)⟩, h1, rfl⟩, ?_⟩
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, oPsi_apply, ← map_inv,
         ← map_mul, ← map_mul]
       congr 1
@@ -276,7 +277,7 @@ theorem rigidCore_orth_four (hperf₂ : commutator (StatedOmega ⇑Q₂) = ⊤) 
       simp only [Subgroup.coe_subtype, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
   refine noNormalTwo_inf_centralizer_of_quot hθ hker hodd hYxA hYxperf ?_
-  rw [hθYx, ← centralizer_map_mulAut]
+  rw [hθYx, ← map_centralizer_aut]
   exact noNormalTwo_map_mulAut
     (noNormalTwo_centralizer_oBarTwo_sup_oBarL hQ hSL hK hinj hcomm hsm hw₀ ht0 ht1) _
 

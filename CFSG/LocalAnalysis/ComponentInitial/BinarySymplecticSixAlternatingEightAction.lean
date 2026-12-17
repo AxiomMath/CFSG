@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegreeEight
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -13,10 +16,6 @@ open Subgroup Module Matrix MulAction DegreeEight
 open scoped Pointwise BinarySymThreeOrbit
 
 @[expose] def bvec (i : Fin 3) : Fin 3 → ZMod 2 := fun k => if k = i then 1 else 0
-
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 @[expose] def stabWitnesses : List (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
   [!![1, 0, 0; 0, 1, 0; 0, 1, 1], !![1, 0, 0; 0, 1, 1; 0, 0, 1], !![1, 0, 1; 0, 1, 0; 0, 0, 1],
@@ -51,11 +50,11 @@ theorem bilin_expand (t : (Fin 3 → ZMod 2) → (Fin 3 → ZMod 2) → (Fin 3 �
   have hz₁ : ∀ w, t 0 w = 0 := fun w => by simpa using h₁ 0 0 w
   have hz₂ : ∀ a, t a 0 = 0 := fun a => by simpa using h₂ a 0 0
   have hs₁ : ∀ (c : ZMod 2) a w, t (c • a) w = c • t a w := fun c a w => by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, zero_smul, hz₁]
     · rw [one_smul, one_smul]
   have hs₂ : ∀ (c : ZMod 2) a w, t a (c • w) = c • t a w := fun c a w => by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, zero_smul, hz₂]
     · rw [one_smul, one_smul]
   have hdec : ∀ x : Fin 3 → ZMod 2, x = x 0 • bvec 0 + x 1 • bvec 1 + x 2 • bvec 2 := fun x => by
@@ -120,9 +119,6 @@ theorem eq_zero_of_smul_eq_smul : ∀ (ε ε' : ZMod 2) (a a' : Fin 3 → ZMod 2
     a' ≠ a → ε' • a = ε • a' → ε = 0 ∧ ε' = 0 := by
   decide +kernel
 
-theorem exists_ne_zero_ne : ∀ a : Fin 3 → ZMod 2, ∃ a' : Fin 3 → ZMod 2, a' ≠ 0 ∧ a' ≠ a := by
-  decide +kernel
-
 theorem exists_gl_mulVec_eq {u w : Fin 3 → ZMod 2} (hu : u ≠ 0) (hw : w ≠ 0) :
     ∃ σ : GL (Fin 3) (ZMod 2), (σ : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ u = w := by
   obtain ⟨A, hA⟩ := BinaryAffineEight.exists_linearEquiv_apply_eq (Module.finrank_fin_fun _) hu hw
@@ -140,7 +136,7 @@ theorem altLabel_add (v w : Fin 3 → ZMod 2) : altLabel (v + w) = altLabel v + 
   Subtype.ext (altMat_add v w)
 
 theorem altLabel_smul (c : ZMod 2) (v : Fin 3 → ZMod 2) : altLabel (c • v) = c • altLabel v := by
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, zero_smul, altLabel_zero]
   · rw [one_smul, one_smul]
 
@@ -167,38 +163,29 @@ theorem label_add (w w' : Fin 3 → ZMod 2) :
       BinarySymThreeOrbit.label w' + ⟨symThreePolar w w', symThreePolar_mem w w'⟩ :=
   Subtype.ext (BinarySymThreeOrbit.vecMulVec_add_self w w')
 
-theorem symThreeCongr_label' (σ : GL (Fin 3) (ZMod 2)) (w : Fin 3 → ZMod 2) :
-    symThreeCongr σ (BinarySymThreeOrbit.label w) =
-      BinarySymThreeOrbit.label ((σ : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ w) :=
-  symThreeCongr_label σ w
-
 section ConjLabel
 
 variable {G : Type*} [Group G] {R : Subgroup G}
   (θ : R ≃* Multiplicative (binarySymMatrices 3 × ZMod 2))
 
-theorem conj_mem_of_mem_normalizer {g x : G} (hg : g ∈ normalizer (R : Set G)) (hx : x ∈ R) :
-    g * x * g⁻¹ ∈ R :=
-  (mem_normalizer_iff.1 hg x).1 hx
-
 @[expose] def conjLabel :
     normalizer (R : Set G) →* AddMonoid.End (binarySymMatrices 3 × ZMod 2) where
   toFun g :=
     { toFun := fun X => Multiplicative.toAdd (θ ⟨g * θ.symm (.ofAdd X) * (g : G)⁻¹,
-        conj_mem_of_mem_normalizer g.2 (θ.symm _).2⟩)
+        uq_conj_mem g.2 (θ.symm _).2⟩)
       map_zero' := by
         have h : (⟨g * θ.symm (.ofAdd 0) * (g : G)⁻¹,
-            conj_mem_of_mem_normalizer g.2 (θ.symm _).2⟩ : R) = 1 :=
+            uq_conj_mem g.2 (θ.symm _).2⟩ : R) = 1 :=
           Subtype.ext (by
             change (g : G) * θ.symm (.ofAdd 0) * (g : G)⁻¹ = 1
             rw [ofAdd_zero, map_one, OneMemClass.coe_one, mul_one, mul_inv_cancel])
         rw [h, map_one, toAdd_one]
       map_add' := fun X Y => by
         have h : (⟨g * θ.symm (.ofAdd (X + Y)) * (g : G)⁻¹,
-            conj_mem_of_mem_normalizer g.2 (θ.symm _).2⟩ : R) =
-            ⟨g * θ.symm (.ofAdd X) * (g : G)⁻¹, conj_mem_of_mem_normalizer g.2 (θ.symm _).2⟩ *
+            uq_conj_mem g.2 (θ.symm _).2⟩ : R) =
+            ⟨g * θ.symm (.ofAdd X) * (g : G)⁻¹, uq_conj_mem g.2 (θ.symm _).2⟩ *
               ⟨g * θ.symm (.ofAdd Y) * (g : G)⁻¹,
-                conj_mem_of_mem_normalizer g.2 (θ.symm _).2⟩ :=
+                uq_conj_mem g.2 (θ.symm _).2⟩ :=
           Subtype.ext (by
             change (g : G) * θ.symm (.ofAdd (X + Y)) * (g : G)⁻¹ =
               (g : G) * θ.symm (.ofAdd X) * (g : G)⁻¹ * ((g : G) * θ.symm (.ofAdd Y) * (g : G)⁻¹)
@@ -210,7 +197,7 @@ theorem conj_mem_of_mem_normalizer {g x : G} (hg : g ∈ normalizer (R : Set G))
       ((1 : normalizer (R : Set G)) : G)⁻¹, _⟩) = X
     have h : (⟨((1 : normalizer (R : Set G)) : G) * θ.symm (.ofAdd X) *
         ((1 : normalizer (R : Set G)) : G)⁻¹,
-          conj_mem_of_mem_normalizer (1 : normalizer (R : Set G)).2 (θ.symm _).2⟩ : R) =
+          uq_conj_mem (1 : normalizer (R : Set G)).2 (θ.symm _).2⟩ : R) =
         θ.symm (.ofAdd X) :=
       Subtype.ext (by simp)
     rw [h, MulEquiv.apply_symm_apply, toAdd_ofAdd]
@@ -219,7 +206,7 @@ theorem conj_mem_of_mem_normalizer {g x : G} (hg : g ∈ normalizer (R : Set G))
       ((g * h : normalizer (R : Set G)) : G)⁻¹, _⟩) =
       Multiplicative.toAdd (θ ⟨g * θ.symm (.ofAdd (Multiplicative.toAdd
         (θ ⟨h * θ.symm (.ofAdd X) * (h : G)⁻¹,
-          conj_mem_of_mem_normalizer h.2 (θ.symm _).2⟩))) * (g : G)⁻¹, _⟩)
+          uq_conj_mem h.2 (θ.symm _).2⟩))) * (g : G)⁻¹, _⟩)
     congr 2
     apply Subtype.ext
     simp only [ofAdd_toAdd, MulEquiv.symm_apply_apply, Subgroup.coe_mul]
@@ -228,7 +215,7 @@ theorem conj_mem_of_mem_normalizer {g x : G} (hg : g ∈ normalizer (R : Set G))
 theorem conjLabel_spec (g : normalizer (R : Set G)) (X : binarySymMatrices 3 × ZMod 2) :
     (θ.symm (.ofAdd (conjLabel θ g X)) : G) = g * θ.symm (.ofAdd X) * (g : G)⁻¹ := by
   have h : conjLabel θ g X = Multiplicative.toAdd (θ ⟨g * θ.symm (.ofAdd X) * (g : G)⁻¹,
-      conj_mem_of_mem_normalizer g.2 (θ.symm _).2⟩) := rfl
+      uq_conj_mem g.2 (θ.symm _).2⟩) := rfl
   rw [h, ofAdd_toAdd, MulEquiv.symm_apply_apply]
 
 theorem conjLabel_eq_iff (g : normalizer (R : Set G)) (X Y : binarySymMatrices 3 × ZMod 2) :
@@ -344,7 +331,7 @@ theorem lab_one : H.lab 1 = 0 := by
   rw [mul_one] at h
   have h2 : H.lab 1 + H.lab 1 = 0 := by
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   rw [← h] at h2
   exact h2
 
@@ -353,7 +340,7 @@ theorem lab_inv (d : D) : H.lab d⁻¹ = H.lab d := by
   rw [mul_inv_cancel, H.lab_one] at h
   have h2 : H.lab d + H.lab d = 0 := by
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   rw [← h2] at h
   exact (add_left_cancel h).symm
 
@@ -366,8 +353,8 @@ theorem T_comm (d d' : D) (X : binarySymMatrices 3 × ZMod 2) :
     rw [hr, H.lab_mul, H.lab_inv, H.lab_mul, H.lab_mul]
     funext k
     simp only [Pi.add_apply, Pi.zero_apply]
-    have h1 := symThree_zmod_add_self (H.lab d' k)
-    have h2 := symThree_zmod_add_self (H.lab d k)
+    have h1 := two_add_self (H.lab d' k)
+    have h2 := two_add_self (H.lab d k)
     grind
   have h : d * d' = (d' * d) * r := by
     rw [hr, mul_inv_cancel_left]
@@ -415,7 +402,7 @@ theorem diag_T (d : D) (X : binarySymMatrices 3 × ZMod 2) :
       H.diagMap d (symThreeDiag ((X.1 : binarySymMatrices 3) :
         Matrix (Fin 3) (Fin 3) (ZMod 2))) := by
   obtain ⟨B, c⟩ := X
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exact H.diag_T_zero d B
   · have hsplit : ((B, 1) : binarySymMatrices 3 × ZMod 2) = (B, 0) + (0, 1) := by
       ext <;> simp
@@ -454,7 +441,7 @@ theorem diagMap_conjD (n : G) (hn : n ∈ S) (σ : GL (Fin 3) (ZMod 2))
   have h1 : ((BinarySymThreeOrbit.label ((σ : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ w), 0) :
       binarySymMatrices 3 × ZMod 2) =
       conjLabel θ ⟨n, H.le_normalizer' hn⟩ (BinarySymThreeOrbit.label w, 0) := by
-    rw [hσ, symThreeCongr_label']
+    rw [hσ, DegreeEight.symThreeCongr_label]
   change symThreeDiag ((H.T _ (BinarySymThreeOrbit.label _, 0)).1 :
     Matrix (Fin 3) (Fin 3) (ZMod 2)) = _
   rw [h1, H.T_conjD, hσ, symThreeDiag_coe_congr]
@@ -548,7 +535,7 @@ theorem T_T_eq (d d' : D) (B : binarySymMatrices 3) :
   have he₂ : H.err₂ d (B + H.err₁ d' B) = H.err₂ d B := by
     rw [H.err₂_add, eq_altLabel_of_diag_eq_zero (H.diag_err₁ d' B), H.err₂_alt, add_zero]
   rw [H.T_eq_zero d' B]
-  rcases zmod_two_cases (H.err₂ d' B) with h | h
+  rcases zmod2_cases (H.err₂ d' B) with h | h
   · rw [h, H.T_eq_zero, he, he₂, zero_smul, add_zero, add_zero]
   · rw [h, H.T_eq_one, he, he₂, one_smul]
 
@@ -557,7 +544,7 @@ theorem err₂_eq_zero (d : D) (B : binarySymMatrices 3) : H.err₂ d B = 0 := b
   · have hR := H.mem_of_zLabel d d.2 ha
     change (H.T d (B, 0)).2 = 0
     rw [H.T_of_mem d hR]
-  obtain ⟨a', ha'0, ha'⟩ := exists_ne_zero_ne (H.lab d)
+  obtain ⟨a', ha'0, ha'⟩ := ClassicalInvolution.Q3.TL4.exists_ne_zero_ne (H.lab d)
   obtain ⟨d', hd', hlab'⟩ := H.zLabel_surj a'
   set d'' : D := ⟨d', hd'⟩
   have hlab'' : H.lab d'' = a' := hlab'
@@ -597,7 +584,7 @@ theorem T_eq_of_lab_eq (d d' : D) (h : H.lab d = H.lab d') (X : binarySymMatrice
     change H.lab (d⁻¹ * d') = 0
     rw [H.lab_mul, H.lab_inv, h]
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   have hd : d' = d * (d⁻¹ * d') := by rw [mul_inv_cancel_left]
   rw [hd, H.T_mul, H.T_of_mem _ hR]
 
@@ -662,12 +649,12 @@ theorem conjD_levi (n : G) (hn : n ∈ S) (σ : GL (Fin 3) (ZMod 2))
     have h1 : ((BinarySymThreeOrbit.label ((σ : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ w), 0) :
         binarySymMatrices 3 × ZMod 2) =
         conjLabel θ ⟨n, H.le_normalizer' hn⟩ (BinarySymThreeOrbit.label w, 0) := by
-      rw [hσ, symThreeCongr_label']
+      rw [hσ, DegreeEight.symThreeCongr_label]
     have h2 := H.T_conjD n (H.le_normalizer' hn) d (BinarySymThreeOrbit.label w, 0)
     rw [← h1, H.T_eq_zero, H.T_eq_zero, hσ, H.err₁_label, H.err₁_label] at h2
     have h3 := congrArg Prod.fst h2
     simp only at h3
-    rw [symThreeCongr_add, symThreeCongr_label', symThreeCongr_altLabel] at h3
+    rw [symThreeCongr_add, DegreeEight.symThreeCongr_label, symThreeCongr_altLabel] at h3
     have h4 := altLabel_injective (add_left_cancel h3)
     exact h4
 
@@ -710,7 +697,7 @@ theorem T_eq (d : D) (B : binarySymMatrices 3) (s : ZMod 2) :
   have he : H.err₁ d B = 0 := by
     rw [H.err₁_eq_err₁_label, H.err₁_label, H.tau_eq_zero]
     exact altLabel_zero
-  rcases zmod_two_cases s with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl
   · rw [H.T_eq_zero, he, H.err₂_eq_zero, zero_smul, add_zero]
   · rw [H.T_eq_one, he, H.err₂_eq_zero, one_smul, add_zero, zero_add]
 

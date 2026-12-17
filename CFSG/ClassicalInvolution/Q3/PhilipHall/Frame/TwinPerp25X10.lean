@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf11Act
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,17 +55,6 @@ structure SecFacts {M : Type} [Group M] (P : Subgroup (MulAut M)) (zs : M) : Pro
 
 variable {M N : Type} [Group M] [Group N]
 
-theorem congr_conj (σ : M ≃* N) (g : M) :
-    MulAut.congr σ (MulAut.conj g) = MulAut.conj (σ g) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem congr_apply' (σ : M ≃* N) (β : MulAut M) (x : N) :
-    (MulAut.congr σ β) x = σ (β (σ.symm x)) := rfl
-
-theorem congr_symm_apply' (σ : M ≃* N) (β' : MulAut N) (x : M) :
-    ((MulAut.congr σ).symm β') x = σ.symm (β' (σ x)) := rfl
-
 theorem SecFacts.map_equiv {P : Subgroup (MulAut M)} {zs : M} (h : SecFacts P zs) (σ : M ≃* N)
     {P' : Subgroup (MulAut N)} (hP : P' = P.map (MulAut.congr σ).toMonoidHom) :
     SecFacts P' (σ zs) := by
@@ -99,9 +89,9 @@ theorem SecFacts.map_equiv {P : Subgroup (MulAut M)} {zs : M} (h : SecFacts P zs
     obtain ⟨xb, hxb1, hxb2, hxb3⟩ := h.refl _ (hmem β' hβ')
       (fun e => h1 ((MulEquiv.map_eq_one_iff (MulAut.congr σ).symm).mp e))
       (fun e => h2 (by
-        rw [← (MulAut.congr σ).apply_symm_apply β', e, congr_conj]))
+        rw [← (MulAut.congr σ).apply_symm_apply β', e, congr_conj']))
     refine ⟨σ xb, ?_, ?_, ?_⟩
-    · have : σ.symm (β' (σ xb)) = xb := by rw [← congr_symm_apply']; exact hxb1
+    · have : σ.symm (β' (σ xb)) = xb := by rw [← kg_symm_apply]; exact hxb1
       have := congrArg σ this
       rwa [MulEquiv.apply_symm_apply] at this
     · intro e
@@ -122,7 +112,7 @@ theorem SecFacts.map_equiv {P : Subgroup (MulAut M)} {zs : M} (h : SecFacts P zs
       have : β' = MulAut.congr σ (MulAut.conj zs) := by
         rw [← hβ'c]
         exact ((MulAut.congr σ).apply_symm_apply β').symm
-      rw [this, congr_conj] at hβ'
+      rw [this, congr_conj'] at hβ'
       exact hβ'
     have hns := h.nonsolv L hLP hLc
     intro hs
@@ -130,7 +120,7 @@ theorem SecFacts.map_equiv {P : Subgroup (MulAut M)} {zs : M} (h : SecFacts P zs
     have hfix : ∀ x ∈ fixOf L, σ x ∈ fixOf L' := by
       intro x hx β' hβ'
       have h1 : ((MulAut.congr σ).symm β') x = x := hx _ ⟨β', hβ', rfl⟩
-      rw [congr_symm_apply'] at h1
+      rw [kg_symm_apply] at h1
       have := congrArg σ h1
       rwa [MulEquiv.apply_symm_apply] at this
     let f : ↥(fixOf L) →* ↥(fixOf L') :=
@@ -162,7 +152,7 @@ theorem actOf_eq_congr (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {b : G} (hb 
       (TwinDisc.secAct hyp.std.1.stand.hyp (isPGroup_zpowers_of_sq_eq_one hb) g) := by
   ext v
   obtain ⟨u, rfl⟩ := (barEquiv Ω b).surjective v
-  rw [actOf_barEquiv, congr_apply', MulEquiv.symm_apply_apply]
+  rw [actOf_barEquiv, szT_congr_apply, MulEquiv.symm_apply_apply]
 
 theorem actImage_eq (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {b : G} (hb : b * b = 1) :
     ((cA S R R').subgroupOf (Subgroup.centralizer ({b} : Set G))).map (actOf hyp hb) =

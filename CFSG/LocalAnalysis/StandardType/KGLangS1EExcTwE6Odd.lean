@@ -65,6 +65,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Dvd
 import CFSG.LieType.Chevalley.GraphFixedData
 import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 import CFSG.LieType.SeitzGeneration.ExcTorusThreeTw
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -72,94 +73,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.C14Exc
-
-private theorem kgLangS1EExcTwE6OddAux_fix_center {K : Type} [Group K] [Finite K]
-    (hZ : Nat.card (Subgroup.center K) ∣ 3) (α : MulAut K) (hα : α ^ 3 = 1)
-    (z : K) (hz : z ∈ Subgroup.center K) : α z = z := by
-  classical
-  by_cases hz1 : z = 1
-  · rw [hz1, map_one]
-  have hcen : α z ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    have h := hz (α.symm g)
-    calc g * α z = α (α.symm g) * α z := by rw [MulEquiv.apply_symm_apply]
-      _ = α (α.symm g * z) := (map_mul α _ _).symm
-      _ = α (z * α.symm g) := by rw [h]
-      _ = α z * α (α.symm g) := map_mul α _ _
-      _ = α z * g := by rw [MulEquiv.apply_symm_apply]
-  let z' : Subgroup.center K := ⟨z, hz⟩
-  have hz'1 : z' ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
-  have hdvd : orderOf z' ∣ 3 := (orderOf_dvd_natCard z').trans hZ
-  have hord : orderOf z' = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hz'1
-    · exact h
-  have hcard : Nat.card (Subgroup.center K) = 3 :=
-    Nat.dvd_antisymm hZ (hord ▸ orderOf_dvd_natCard z')
-  have hz3 : z ^ 3 = 1 := by
-    have h1 : z' ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp hdvd
-    simpa using congrArg Subtype.val h1
-  have htop : Subgroup.zpowers z' = ⊤ := by
-    apply Subgroup.eq_top_of_card_eq
-    rw [Nat.card_zpowers, hord, hcard]
-  have hmem : (⟨α z, hcen⟩ : Subgroup.center K) ∈ Subgroup.zpowers z' := by
-    rw [htop]
-    exact Subgroup.mem_top _
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have hαz : α z = z ^ m := by simpa using (congrArg Subtype.val hm).symm
-  have hordz : orderOf z = 3 :=
-    (orderOf_injective (Subgroup.center K).subtype Subtype.coe_injective z').trans hord
-  have hmod : α z = z ^ (m % 3) := by
-    rw [hαz, ← zpow_mod_orderOf z m, hordz]
-    norm_num
-  have hr : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases hr with h | h | h
-  · rw [h, zpow_zero] at hmod
-    exact absurd (α.injective (hmod.trans (map_one α).symm)) hz1
-  · rw [h, zpow_one] at hmod
-    exact hmod
-  · exfalso
-    rw [h, zpow_two] at hmod
-    have h3α : α (α (α z)) = z := by
-      have h := congrArg (fun φ : MulAut K => φ z)
-        (show α * (α * α) = 1 by rw [← pow_three]; exact hα)
-      simpa only [MulAut.mul_apply, MulAut.one_apply] using h
-    have hzz : z * z * (z * z) = z := by
-      calc z * z * (z * z) = z * (z * z) * z := by simp only [mul_assoc]
-        _ = z ^ 3 * z := by rw [pow_three]
-        _ = z := by rw [hz3, one_mul]
-    have h2α : α (α z) = z := by rw [hmod, map_mul, hmod, hzz]
-    rw [h2α, hmod] at h3α
-    exact hz1 (by simpa using h3α)
-
-private theorem kgLangS1EExcTwE6OddAux_center {K R : Type} [Group K] [Finite K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R)
-    (hdvd : ∀ ψ : K →* R, Function.Surjective ψ → ψ.ker ≤ Subgroup.center K →
-      Nat.card ψ.ker ∣ 3) (A : Subgroup (MulAut K)) (hA : IsElemAbelian 3 A) :
-    (∀ z ∈ Subgroup.center K, z ^ 3 = 1) ∧ (∀ α ∈ A, ∀ z ∈ Subgroup.center K, α z = z) := by
-  let ψ : K →* R := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))
-  have hψs : Function.Surjective ψ := θ.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hψker : ψ.ker = Subgroup.center K := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    constructor
-    · intro hx
-      have hx' : (QuotientGroup.mk x : K ⧸ Subgroup.center K) = 1 := by
-        apply θ.injective
-        rw [map_one]
-        exact hx
-      exact (QuotientGroup.eq_one_iff x).mp hx'
-    · intro hx
-      show θ (QuotientGroup.mk x) = 1
-      rw [(QuotientGroup.eq_one_iff x).mpr hx, map_one]
-  have hZ : Nat.card (Subgroup.center K) ∣ 3 := by
-    have h := hdvd ψ hψs (le_of_eq hψker)
-    rwa [hψker] at h
-  refine ⟨fun z hz => ?_, fun α hα z hz => kgLangS1EExcTwE6OddAux_fix_center hZ α (hA.2 α hα) z hz⟩
-  have h1 : orderOf (⟨z, hz⟩ : Subgroup.center K) ∣ 3 := (orderOf_dvd_natCard _).trans hZ
-  have h2 : (⟨z, hz⟩ : Subgroup.center K) ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp h1
-  simpa using congrArg Subtype.val h2
 
 private noncomputable def kgLangS1EExcTwE6OddAux_I (K₁ : Type) [Field K₁] (n : ℕ) :
     Set (MulAut
@@ -313,7 +226,7 @@ theorem kgLangS1E_cont_twE6_odd
       K₁ hK₁ σ₁.toRingHom hσ₁ L (iterateFrobenius L 2 n) hFr hX
     rw [hrange]
     exact Nat.le_of_dvd (by norm_num) hdvd
-  obtain ⟨hZp, hZA⟩ := kgLangS1EExcTwE6OddAux_center θ (fun ψ hψ hker =>
+  obtain ⟨hZp, hZA⟩ := kgLangS1EExcE6EvenAux_center θ (fun ψ hψ hker =>
     (card_ker_dvd_gcd_recipe_twE6 (by omega) hK₁ ψ hψ hker hcomm).trans
       (Nat.gcd_dvd_left 3 _)) A hA
   have hFL := kgLangS1E_fixedLift_twisted K₁ hq5 hK₁ σ₁ hσ₁ L

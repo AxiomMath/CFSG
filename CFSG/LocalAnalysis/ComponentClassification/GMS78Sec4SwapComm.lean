@@ -116,7 +116,7 @@ theorem exists_conj_eq_mul_of_swap [Finite G] (hE : Sec4Base L T U₁)
     (hxA : ∀ a ∈ gmsA L T, x * a = a * x) {b : G} (hb : b ∈ gmsA L T) :
     ∃ w ∈ U₁ ⊔ (T ⊓ centralizer (L : Set G)), w * x * w⁻¹ = x * b := by
   obtain ⟨t, ht, rfl⟩ := hE.exists_swapComm_eq hcard hxx hxT hxA hb
-  refine ⟨t * (x * t * x⁻¹), mul_mem (mem_sup_right ht) (mem_sup_left (hxT t ht)), ?_⟩
+  refine ⟨t * (x * t * x⁻¹), mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left (hxT t ht)), ?_⟩
   rw [hxA _ hb, inv_eq_of_mul_eq_one_right hxx]
   group
 

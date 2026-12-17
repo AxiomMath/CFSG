@@ -38,7 +38,7 @@ theorem suModelGen_of_frameGen (h : SUFrameGenAll) : SUModelGen := by
     have hx : x ∈ ⨆ u : {u // u ∈ U}, conjSub T (γ u) := by rw [hLtop]; trivial
     refine (iSup_le fun u => ?_ : (⨆ u : {u // u ∈ U}, conjSub T (γ u)) ≤
       (⨆ g ∈ (U.attach.map fun u => Φ (γ u)).toFinset, conjSub (T.map Φ) g).comap Φ) hx
-    rw [← Subgroup.map_le_iff_le_comap, ← ModelRank.conjSub_map]
+    rw [← Subgroup.map_le_iff_le_comap, ← CaseH.conjSub_map]
     refine le_biSup (fun g => conjSub (T.map Φ) g) ?_
     simp only [Finset.mem_coe, List.mem_toFinset, List.mem_map, List.mem_attach, true_and]
     exact ⟨u, rfl⟩

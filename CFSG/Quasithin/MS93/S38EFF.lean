@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S38EBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -65,23 +68,23 @@ theorem OffCentAt.smul {γ ρ : Vtx X} (hO : OffCentAt X γ ρ) (g : X.Universal
   have hF' := (isOffAt_smul_iff X g).mp hF
   have hmem : g⁻¹ * y * g ∈ (F.map (MulAut.conj g⁻¹).toMonoidHom) ⊔ Qv X γ := by
     refine hO _ hF' _ ?_ ?_ ?_
-    · rw [qv_smul, mem_map_conj] at hy
+    · rw [qv_smul, mem_map_conj_iff'] at hy
       exact hy
-    · rw [← centralizer_map_mulEquiv, mem_map_conj, inv_inv]
+    · rw [← map_centralizer_mulAut, mem_map_conj_iff', inv_inv]
       simpa [mul_assoc] using hyF
     · intro u hu
       have hu' : g * u * g⁻¹ ∈ ZM X (g • γ) := by
         rw [zm_smul]
-        exact conj_mem_map_conj hu
+        exact conj_mem_map hu
       have h1 := hyZ _ hu'
-      rw [← centralizer_map_mulEquiv, mem_map_conj, inv_inv]
+      rw [← map_centralizer_mulAut, mem_map_conj_iff', inv_inv]
       have e : g * ⁅u, g⁻¹ * y * g⁆ * g⁻¹ = ⁅g * u * g⁻¹, y⁆ := by
         simp only [commutatorElement_def]
         group
       rw [e]
       exact h1
-  have key := conj_mem_map_conj (g := g) hmem
-  rw [Subgroup.map_sup, map_conj_map_conj_inv, ← qv_smul] at key
+  have key := conj_mem_map (g := g) hmem
+  rw [Subgroup.map_sup, conj_inv_conj, ← qv_smul] at key
   simpa [mul_assoc] using key
 
 theorem offCentAt_of_edge {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGraph.Adj α β)

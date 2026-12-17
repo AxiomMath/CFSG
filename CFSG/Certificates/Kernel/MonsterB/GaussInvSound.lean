@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Unitary.TwentyAlgInputs
+import CFSG.Init.Control.Id
 
 public section
 
@@ -29,15 +30,10 @@ private def giStep (n : ℕ) (A : Array (ℕ × ℕ)) (c : ℕ) : Array (ℕ × 
       ((A.set! c A[giPivot n c A]!).set! (giPivot n c A) A[c]!)
   else A
 
-private theorem gi_ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then pure (ForInStep.yield a) else pure (ForInStep.yield b) : Id (ForInStep β)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
 private theorem gi_eq_fold (n : ℕ) (rows : Array ℕ) :
     gaussInv n rows = ((List.range' 0 n).foldl (giStep n) (giInit n rows)).map (·.2) := by
   simp only [gaussInv, Id.run, Std.Legacy.Range.forIn_eq_forIn_range',
-    Std.Legacy.Range.size, gi_ite_pure_yield, List.forIn_pure_yield_eq_foldl, pure_bind,
+    Std.Legacy.Range.size, ite_pure_yield, List.forIn_pure_yield_eq_foldl, pure_bind,
     Nat.add_sub_cancel, Nat.div_one, Nat.sub_zero, giInit]
   rfl
 

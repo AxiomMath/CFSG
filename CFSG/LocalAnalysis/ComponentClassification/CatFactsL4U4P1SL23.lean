@@ -47,11 +47,6 @@ theorem card_sl23 : Nat.card SL23 = 24 := by
   rw [Nat.card_eq_fintype_card]
   decide
 
-theorem odd_orderOf_of_pow_three {M : Type*} [Monoid M] {g : M} (h : g ^ 3 = 1) :
-    Odd (orderOf g) := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h) with h1 | h1 <;>
-    rw [h1] <;> decide
-
 @[expose] noncomputable def slTwoCongr {R R' : Type*} [CommRing R] [CommRing R'] (e : R ≃+* R') :
     Matrix.SpecialLinearGroup (Fin 2) R ≃* Matrix.SpecialLinearGroup (Fin 2) R' where
   toFun := Matrix.SpecialLinearGroup.map e.toRingHom

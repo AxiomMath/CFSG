@@ -1,7 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentData
 public import CFSG.Certificates.CosetTablePresented
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import Certificates.Kernel.LocalComp.Co3IdentData
+public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentDataInputs
 
 public section
 
@@ -51,17 +53,12 @@ section Lift
 
 variable {G : Type*} [Group G] (img : Fin 7 → G)
 
-theorem lift_mk_append (u v : List (Fin 7 × Bool)) :
-    FreeGroup.lift img (FreeGroup.mk (u ++ v)) =
-      FreeGroup.lift img (FreeGroup.mk u) * FreeGroup.lift img (FreeGroup.mk v) := by
-  rw [← FreeGroup.mul_mk, map_mul]
-
 theorem lift_mk_pos (l : List (Fin 7)) :
     FreeGroup.lift img (FreeGroup.mk (pos l)) = wordOf img l := by
   induction l with
   | nil => exact map_one (FreeGroup.lift img)
   | cons i l ih =>
-    rw [show pos (i :: l) = [(i, true)] ++ pos l from rfl, lift_mk_append, ih,
+    rw [show pos (i :: l) = [(i, true)] ++ pos l from rfl, lift_append, ih,
       show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of]
     simp [wordOf]
 
@@ -76,19 +73,19 @@ theorem lift_mk_pw (l : List (Fin 7)) (n : ℕ) :
   induction n with
   | zero => exact (map_one (FreeGroup.lift img)).trans (pow_zero _).symm
   | succ n ih =>
-    rw [pw, List.replicate_succ, List.flatten_cons, lift_mk_append, ← pw, ih, lift_mk_pos,
+    rw [pw, List.replicate_succ, List.flatten_cons, lift_append, ← pw, ih, lift_mk_pos,
       pow_succ']
 
 theorem lift_edgeRel (p : List (Fin 7) × List (Fin 7)) :
     FreeGroup.lift img (FreeGroup.mk (edgeRel p)) = 1 ↔
       img 3 * wordOf img p.1 * img 3 = wordOf img p.2 := by
-  rw [edgeRel, lift_mk_append, lift_mk_pos, lift_mk_neg, mul_inv_eq_one]
+  rw [edgeRel, lift_append, lift_mk_pos, lift_mk_neg, mul_inv_eq_one]
   simp [wordOf, mul_assoc]
 
 theorem lift_planeRel (k : List (Fin 7)) :
     FreeGroup.lift img (FreeGroup.mk (planeRel k)) = 1 ↔
       (img 1 * img 2 * img 1 * img 3) ^ 3 = wordOf img k := by
-  rw [planeRel, lift_mk_append, lift_mk_pw, lift_mk_neg, mul_inv_eq_one]
+  rw [planeRel, lift_append, lift_mk_pw, lift_mk_neg, mul_inv_eq_one]
   simp [wordOf, mul_assoc]
 
 theorem lift_rels_aux (k : List (Fin 7)) :
@@ -137,23 +134,6 @@ theorem wordOf_congr {img img' : Fin 7 → G} {l : List (Fin 7)} (h : ∀ i ∈ 
     wordOf img l = wordOf img' l := by
   rw [wordOf, wordOf, List.map_congr_left h]
 
-omit img in
-theorem lift_mk_congr {img img' : Fin 7 → G} {r : List (Fin 7 × Bool)}
-    (h : ∀ x ∈ r, img x.1 = img' x.1) :
-    FreeGroup.lift img (FreeGroup.mk r) = FreeGroup.lift img' (FreeGroup.mk r) := by
-  induction r with
-  | nil => rfl
-  | cons x r ih =>
-    rw [show x :: r = [x] ++ r from rfl, lift_mk_append, lift_mk_append,
-      ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
-    obtain ⟨i, b⟩ := x
-    have hi := h (i, b) List.mem_cons_self
-    cases b
-    · rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv, map_inv,
-        FreeGroup.lift_apply_of, FreeGroup.lift_apply_of, hi]
-    · rw [show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of,
-        FreeGroup.lift_apply_of, hi]
-
 theorem relsC0_letters : ∀ r ∈ relsC0, ∀ x ∈ r, x.1 ≠ 3 := by decide
 
 theorem edgePairs_letters : ∀ p ∈ edgePairs, (∀ i ∈ p.1, i ≠ 3) ∧ ∀ i ∈ p.2, i ≠ 3 := by
@@ -188,14 +168,14 @@ end Lift
 @[expose] noncomputable def gp (i : ℕ) : Equiv.Perm (Fin 276) := permOfArr 276 (genArr i)
 
 theorem rep_gp {i : ℕ} (hi : i < 7) : Rep 276 (genArr i) (gp i) :=
-  (rep_permOfArr (gen_check.1 i hi)).1
+  (rep_permOfArr (CertificateChecks.KernelLC.Co3Id.facts.1 i hi)).1
 
 theorem gp_four : gp 4 = co3Z := rfl
 
 theorem gp_mem_M
     {i : ℕ} (hi : i ∈ mLetters) : gp i ∈ co3M := by
   have hi7 : i < 7 := by simp [mLetters] at hi; omega
-  exact mem_co3M_of_sift (rep_gp hi7) (gen_check.2.1 i hi)
+  exact mem_co3M_of_sift (rep_gp hi7) (CertificateChecks.KernelLC.Co3Id.facts.2.1 i hi)
 
 noncomputable abbrev sP : Equiv.Perm (Fin 276) := gp 3
 
@@ -209,20 +189,20 @@ theorem rep_g4
     : Rep 276 (genArr 4) (gp 4) := rep_gp (i := 4) (by norm_num)
 
 theorem sP_mem_P
-    : sP ∈ co3P := mem_co3P_of_sift rep_g3 gen_check.2.2.1
+    : sP ∈ co3P := mem_co3P_of_sift rep_g3 CertificateChecks.KernelLC.Co3Id.facts.2.2.1
 
 theorem sP_mul_self : sP * sP = 1 :=
-  eq_of_eqA (rep_compA rep_g3 rep_g3) rep_idA gen_check.2.2.2.1
+  eq_of_eqA (rep_compA rep_g3 rep_g3) rep_idA CertificateChecks.KernelLC.Co3Id.facts.2.2.2.1
 
 theorem sP_inv : sP⁻¹ = sP := inv_eq_of_mul_eq_one_right sP_mul_self
 
 theorem sP_conj_z : sP * co3Z * sP = gp 0 := by
   rw [mul_assoc, ← gp_four]
-  exact eq_of_eqA (rep_compA rep_g3 (rep_compA rep_g4 rep_g3)) rep_g0 gen_check.2.2.2.2.1
+  exact eq_of_eqA (rep_compA rep_g3 (rep_compA rep_g4 rep_g3)) rep_g0 CertificateChecks.KernelLC.Co3Id.facts.2.2.2.2.1
 
 theorem sP_conj_a : sP * gp 0 * sP = co3Z := by
   rw [mul_assoc, ← gp_four]
-  exact eq_of_eqA (rep_compA rep_g3 (rep_compA rep_g0 rep_g3)) rep_g4 gen_check.2.2.2.2.2.1
+  exact eq_of_eqA (rep_compA rep_g3 (rep_compA rep_g0 rep_g3)) rep_g4 CertificateChecks.KernelLC.Co3Id.facts.2.2.2.2.2.1
 
 @[expose] noncomputable def mGen
     (i : Fin 7) : co3M :=
@@ -267,7 +247,7 @@ theorem lift_relsC0_of_hom
     (hR : ∀ r ∈ relsC0, FreeGroup.lift mGen (FreeGroup.mk r) = 1) :
     ∀ r ∈ relsC0, FreeGroup.lift img (FreeGroup.mk r) = 1 := by
   intro r hr
-  rw [lift_mk_congr (img' := fun i => f (mGen i)) fun x hx => himg x.1 (relsC0_letters r hr x hx)]
+  rw [lift_mk_congr_fin7 (f' := fun i => f (mGen i)) fun x hx => himg x.1 (relsC0_letters r hr x hx)]
   have hcomp : FreeGroup.lift (fun i => f (mGen i)) = f.comp (FreeGroup.lift mGen) :=
     FreeGroup.ext_hom _ _ fun i => by simp
   rw [hcomp, MonoidHom.comp_apply, hR r hr, map_one]
@@ -301,7 +281,7 @@ theorem mc_comm_ma :
   apply Subtype.ext
   rw [coe_mul, coe_mul, coe_mGen (by decide), coe_mGen (by decide)]
   exact (eq_of_eqA (rep_compA rep_g0 rep_g2) (rep_compA rep_g2 rep_g0)
-    gen_check.2.2.2.2.2.2).symm
+    CertificateChecks.KernelLC.Co3Id.facts.2.2.2.2.2.2).symm
 
 theorem ma_mem :
     ma ∈ edgeGroup := mem_centralizer_singleton_iff.2 rfl

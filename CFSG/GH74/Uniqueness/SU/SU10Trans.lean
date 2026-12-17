@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU10Orb
 public import CFSG.GH74.Uniqueness.SU.SU10Ctrl
 public import CFSG.GH74.Uniqueness.SU.SU10Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,36 +13,11 @@ open Subgroup CFSG.GH74.Uniqueness.SU.SU8
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_map_eq {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨x, hx, hxy⟩ := hy
-    have : x = y := (MulAut.conj g).injective hxy
-    rwa [← this]
-
-theorem map_conj_eq_of_mem {S : Subgroup G} {s : G} (hs : s ∈ S) :
-    S.map (MulAut.conj s).toMonoidHom = S := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact S.mul_mem (S.mul_mem hs hy) (S.inv_mem hs)
-  · intro hx
-    refine ⟨s⁻¹ * x * s, S.mul_mem (S.mul_mem (S.inv_mem hs) hx) hs, ?_⟩
-    show s * (s⁻¹ * x * s) * s⁻¹ = x
-    group
-
 theorem le_normalizer_omegaOne (S : Subgroup G) :
     S ≤ normalizer ((omegaOne S : Subgroup G) : Set G) := by
   intro s hs
-  apply mem_normalizer_of_map_eq
-  rw [← omegaOne_map (MulAut.conj s) S, map_conj_eq_of_mem hs]
+  apply mem_normalizer_of_map_conj_eq_self
+  rw [← omegaOne_map (MulAut.conj s) S, ggRCS_map_conj_eq_of_mem hs]
 
 section Finite
 

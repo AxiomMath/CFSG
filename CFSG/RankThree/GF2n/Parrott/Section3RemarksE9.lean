@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.HyperplaneDecomposition
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.LinearAlgebra.CoprimeActions.HyperplaneDecompositionOnCommSpace
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations
 section Lines
 
 variable {Γ : Type*} [Group Γ] {a b : Γ}
-
-private theorem pow_three_eq_one_of_orderOf {x : Γ} (hx : orderOf x = 3) : x ^ 3 = 1 := by
-  rw [← hx]
-  exact pow_orderOf_eq_one x
-
-private theorem eq_one_or_eq_or_eq_sq_of_mem_zpowers {x y : Γ} (hx : orderOf x = 3)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [zpow_eq_zpow_emod' k (pow_three_eq_one_of_orderOf hx)]
-  have h : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases h with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (Or.inl (zpow_one x))
-  · exact Or.inr (Or.inr (zpow_ofNat x 2))
 
 theorem isElemAbelian_zpowers_sup_of_commute [Finite Γ] (ha : orderOf a = 3)
     (hb : orderOf b = 3) (hab : Commute a b) (hnot : b ∉ Subgroup.zpowers a) :
@@ -41,18 +28,11 @@ theorem isElemAbelian_zpowers_sup_of_commute [Finite Γ] (ha : orderOf a = 3)
 private def lineGen (a b : Γ) : Fin 4 → Γ :=
   ![a, b, a * b, a * b⁻¹]
 
-private theorem orderOf_mul_of_order_three (ha : orderOf a = 3) (hb : orderOf b = 3)
-    (hab : Commute a b) (hnot : b ∉ Subgroup.zpowers a) : orderOf (a * b) = 3 := by
-  refine orderOf_eq_prime ?_ fun h => hnot ?_
-  · rw [hab.mul_pow, pow_three_eq_one_of_orderOf ha, pow_three_eq_one_of_orderOf hb, one_mul]
-  · rw [eq_inv_of_mul_eq_one_right h]
-    exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a)
-
 private theorem orderOf_mul_inv_of_order_three (ha : orderOf a = 3) (hb : orderOf b = 3)
     (hab : Commute a b) (hnot : b ∉ Subgroup.zpowers a) : orderOf (a * b⁻¹) = 3 := by
   refine orderOf_eq_prime ?_ fun h => hnot ?_
-  · rw [hab.inv_right.mul_pow, inv_pow, pow_three_eq_one_of_orderOf ha,
-      pow_three_eq_one_of_orderOf hb, inv_one, one_mul]
+  · rw [hab.inv_right.mul_pow, inv_pow, cube_eq_one_of_orderOf ha,
+      cube_eq_one_of_orderOf hb, inv_one, one_mul]
   · rw [← mul_inv_eq_one.mp h]
     exact Subgroup.mem_zpowers a
 
@@ -83,11 +63,11 @@ private theorem exists_mem_zpowers_lineGen (ha : orderOf a = 3) (hb : orderOf b 
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hx
   obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.mp hx
   have hb2 : b ^ 2 = b⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by rw [← pow_succ, pow_three_eq_one_of_orderOf hb])
+    eq_inv_of_mul_eq_one_left (by rw [← pow_succ, cube_eq_one_of_orderOf hb])
   have hsq : (a * b⁻¹) ^ 2 = a ^ 2 * b := by
     rw [hab.inv_right.mul_pow, inv_pow, hb2, inv_inv]
-  rcases eq_one_or_eq_or_eq_sq_of_mem_zpowers ha hy with h1 | h1 | h1 <;>
-    rcases eq_one_or_eq_or_eq_sq_of_mem_zpowers hb hz with h2 | h2 | h2 <;> rw [h1, h2]
+  rcases mem_zpowers_of_orderOf_three ha hy with h1 | h1 | h1 <;>
+    rcases mem_zpowers_of_orderOf_three hb hz with h2 | h2 | h2 <;> rw [h1, h2]
   · exact ⟨0, by rw [one_mul]; exact Subgroup.one_mem _⟩
   · exact ⟨1, by rw [one_mul]; exact Subgroup.mem_zpowers _⟩
   · exact ⟨1, by rw [one_mul]; exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2⟩
@@ -164,7 +144,7 @@ private theorem injective_zpowers_lineGen [Finite Γ] (ha : orderOf a = 3) (hb :
   have h23 : a * b⁻¹ ∉ Subgroup.zpowers (a * b) := fun h => h12 (by
     have e : (a * b)⁻¹ * (a * b⁻¹) = b := by
       calc (a * b)⁻¹ * (a * b⁻¹) = b⁻¹ * b⁻¹ * b ^ 3 := by
-            rw [pow_three_eq_one_of_orderOf hb]; group
+            rw [cube_eq_one_of_orderOf hb]; group
         _ = b := by group
     have hbm := Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers (a * b))) h
     rw [e] at hbm

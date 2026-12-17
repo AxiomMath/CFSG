@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 theorem q13e_cocycle (h : Q13Om t L S x₁ x₂ lam rho tau om) {b p : G}
     (hb : (t * lam) * b * (t * lam)⁻¹ = b * p) :
     p * ((t * lam) * p * (t * lam)⁻¹) = 1 := by
-  have hf : (t * lam) * (t * lam) = 1 := q13c_tlam_sq h
+  have hf : (t * lam) * (t * lam) = 1 := q13a_tlam_sq_aux h
   have hf' : (t * lam)⁻¹ * (t * lam)⁻¹ = 1 := by
     rw [← mul_inv_rev, hf, inv_one]
   have hconj : ∀ x : G, (t * lam) * ((t * lam) * x * (t * lam)⁻¹) * (t * lam)⁻¹ = x := by

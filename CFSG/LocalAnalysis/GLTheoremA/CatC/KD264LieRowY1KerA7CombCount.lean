@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7CombSymm
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -16,23 +18,19 @@ section Basic
 
 variable {ζ : L}
 
-theorem sq_sq_eq {u : L} (hu : u ^ 3 = 1) : (u ^ 2) ^ 2 = u := by
-  calc (u ^ 2) ^ 2 = u * u ^ 3 := by ring
-    _ = u := by rw [hu, mul_one]
-
 omit [Group P] [Fintype P] in
 theorem sq_fun_inj {u v : P → L} (hu : ∀ x, u x ^ 3 = 1) (hv : ∀ x, v x ^ 3 = 1)
     (h : (fun x => u x ^ 2) = fun x => v x ^ 2) : u = v := by
   funext x
-  calc u x = (u x ^ 2) ^ 2 := (sq_sq_eq (hu x)).symm
+  calc u x = (u x ^ 2) ^ 2 := (pow_two_pow_two_of_pow_three (hu x)).symm
     _ = (v x ^ 2) ^ 2 := by rw [congrFun h x]
-    _ = v x := sq_sq_eq (hv x)
+    _ = v x := pow_two_pow_two_of_pow_three (hv x)
 
 omit [Group P] [Fintype P] in
 theorem sq_fun_eq {u v : P → L} (hu : ∀ x, u x ^ 3 = 1)
     (h : (fun x => u x ^ 2) = v) : u = fun x => v x ^ 2 := by
   funext x
-  calc u x = (u x ^ 2) ^ 2 := (sq_sq_eq (hu x)).symm
+  calc u x = (u x ^ 2) ^ 2 := (pow_two_pow_two_of_pow_three (hu x)).symm
     _ = v x ^ 2 := by rw [congrFun h x]
 
 omit [Group P] [Fintype P] in
@@ -46,7 +44,7 @@ theorem sq_fun_ne (hζ : IsPrimitiveRoot ζ 3) {u : P → L} (hu : ∀ x, u x ^ 
   · rw [h1] at hx'
     exact ne_sq_of_prim hζ hx'.symm
   · rw [h1] at hx'
-    exact ne_sq_of_prim hζ ((sq_sq_eq hζ.pow_eq_one).symm.trans hx')
+    exact ne_sq_of_prim hζ ((pow_two_pow_two_of_pow_three hζ.pow_eq_one).symm.trans hx')
 
 omit [Fintype P] in
 theorem exists_eq_zeta {c : P → L} (hζ : IsPrimitiveRoot ζ 3)
@@ -366,7 +364,7 @@ theorem exists_good_char (hζ : IsPrimitiveRoot ζ 3) {d : Fin 7 → P → L}
     · left
       rw [hE, Finset.sum_empty]
     · right
-      obtain ⟨χ, hχ⟩ := Finset.nonempty_iff_ne_empty.mpr hE
+      obtain ⟨χ, hχ⟩ := Finset.ne_empty_iff_nonempty.mp hE
       have hχmem := hχ
       rw [Finset.mem_sdiff, hW, Finset.mem_erase] at hχ
       obtain ⟨⟨hχ1, hχZ⟩, hχS⟩ := hχ

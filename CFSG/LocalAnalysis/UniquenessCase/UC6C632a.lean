@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,13 +19,13 @@ theorem M_eq_K_sup_normalizer (hcyc : ∀ S : Sylow m.r ↥m.K, IsCyclic ↥S) :
   classical
   have : Fact m.r.Prime := ⟨m.hr⟩
   have hZp : IsPGroup m.r m.Z := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact m.card_Z)
-  obtain ⟨S, hS, hZS⟩ := exists_isSylowOf_ge m.Z_le_K hZp
+  obtain ⟨S, hS, hZS⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge m.Z_le_K hZp
   have hScyc : IsCyclic ↥S := m.isCyclic_of_isSylowOf hcyc hS
   have hFr : m.M = m.K ⊔ (m.M ⊓ normalizer (S : Set G)) :=
     frattini_of_isSylowOf m.K_le_M (fun g hg => m.mem_normalizer_K hg) hS
   have hNS : ∀ n ∈ normalizer (S : Set G), n ∈ normalizer (m.Z : Set G) := by
     intro n hn
-    refine mem_normalizer_of_forward_uc6 fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     set Z' : Subgroup G := m.Z.map (MulAut.conj n).toMonoidHom with hZ'
     have hZ'S : Z' ≤ S := by
       rintro _ ⟨z, hz, rfl⟩
@@ -31,7 +33,7 @@ theorem M_eq_K_sup_normalizer (hcyc : ∀ S : Sylow m.r ↥m.K, IsCyclic ↥S) :
       simpa [MulAut.conj_apply] using this
     have hcard : Nat.card Z' = Nat.card m.Z := by
       rw [hZ', Subgroup.card_map_of_injective (MulAut.conj n).injective]
-    have hZZ' : Z' = m.Z := eq_of_card_eq_of_isCyclic hScyc hZ'S hZS hcard
+    have hZZ' : Z' = m.Z := eq_of_le_of_isCyclic hScyc hZ'S hZS hcard
     rw [← hZZ']
     exact ⟨w, hw, by simp [MulAut.conj_apply]⟩
   refine le_antisymm ?_ (sup_le m.K_le_M inf_le_left)

@@ -109,7 +109,7 @@ open CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzRecog.LevelTwoData
 
 @[expose] def cGens : Array (Array Nat) := #[aA, bA]
 
-irreducible_def rhoClassSearch : Array (Array Nat) × Array Nat × Array Nat := Id.run do
+@[irreducible] def rhoClassSearch : Array (Array Nat) × Array Nat × Array Nat := Id.run do
   let mut tr : Array (Array Nat) := #[idA 1782]
   let mut par : Array Nat := #[0]
   let mut lab : Array Nat := #[0]
@@ -124,6 +124,8 @@ irreducible_def rhoClassSearch : Array (Array Nat) × Array Nat × Array Nat := 
           par := par.push h
           lab := lab.push s
   return (tr, par, lab)
+
+alias rhoClassSearch_def := rhoClassSearch.eq_def
 
 @[expose] def cTr : Array (Array Nat) := rhoClassSearch.1
 

@@ -1,7 +1,7 @@
 module
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CBA2A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CBA2B
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4BA2BAA1AAAA
 
 public section
 
@@ -39,7 +39,7 @@ theorem s16h_sl4_engine_b_mbar_involution
   by_cases hsN : s ∈ Subgroup.normalizer
       ((lBar ⊥ V h.hyp151.isElemAbelian L : Subgroup (MulAut (Vtil ⊥ V h.hyp151.isElemAbelian))) :
         Set (MulAut (Vtil ⊥ V h.hyp151.isElemAbelian)))
-  · exact s16h_sl4_engine_b_involution_normalizer D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp
+  · exact s16h_sl4_bad_involution_codim D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp
       hthin hZ hbad hrow hZ4 hs hsq hs1 hsN
   · exact s16h_sl4_engine_b_involution_swap D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp
       hthin hZ hbad hrow hZ4 hs hsq hs1 hsN

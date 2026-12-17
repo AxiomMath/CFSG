@@ -26,15 +26,6 @@ theorem nonempty_statedProjOmegaPlus_equiv_orthDerived {n : ℕ} (hn : 1 ≤ n) 
     (MulEquiv.ofBijective (piOrth (quadPlus n K))
       ⟨piOrth_injective hnd, piOrth_surjective⟩).symm⟩
 
-private theorem exists_omegaPlus_model_aux1 {q : PrimePower} {k : ℕ} (hk : 1 ≤ k) (h : q.card = 2 ^ k) :
-    q = ⟨2, k, Nat.prime_two, hk⟩ := by
-  rw [PrimePower.card_def] at h
-  have h1 : q.p ∣ 2 ^ k := h ▸ dvd_pow_self q.p (Nat.pos_iff_ne_zero.mp q.exponent_pos)
-  have hp2 : q.p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
-  rw [hp2] at h
-  exact PrimePower.ext hp2 (Nat.pow_right_injective le_rfl h)
-
 theorem exists_omegaPlus_model {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2) (V : Type) (_ : AddCommGroup V)
       (_ : Module F V) (_ : FiniteDimensional F V) (Q : QuadraticForm F V),
@@ -49,7 +40,7 @@ theorem exists_omegaPlus_model {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k) :
     exact ⟨hn, not_false⟩
   let φ := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj n q₀ hv rfl
   have hfin : Finite ↥(ValidLieTypeIndex.fixedField ⟨.D n q₀, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.D n q₀, hv⟩) = 2 ^ k := by
     rw [ValidLieTypeIndex.card_fixedField]
     simp [ValidLieTypeIndex.fieldOrder, q₀]

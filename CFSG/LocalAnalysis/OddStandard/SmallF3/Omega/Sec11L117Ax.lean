@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Act
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Fix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,14 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem sec11_conj_mem_zpowers {a z u : G} (haz : a * z = z * a)
-    (hu : u ∈ zpowers z) : a * u * a⁻¹ ∈ zpowers z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  rw [← conj_zpow]
-  have h : a * z * a⁻¹ = z := by rw [haz]; group
-  rw [h]
-  exact Subgroup.zpow_mem_zpowers z k
-
 private theorem sec11_conj_mem_zpowers_iff {a z u : G} (haz : a * z = z * a) :
     a * u * a⁻¹ ∈ zpowers z ↔ u ∈ zpowers z := by
   refine ⟨fun h => ?_, fun h => sec11_conj_mem_zpowers haz h⟩
@@ -27,14 +21,6 @@ private theorem sec11_conj_mem_zpowers_iff {a z u : G} (haz : a * z = z * a) :
     simpa using sec11_conj_mem_zpowers hazi h
   have heq : a⁻¹ * (a * u * a⁻¹) * a = u := by group
   rwa [heq] at h'
-
-private theorem sec11_conj_inv_self {g q : G} (hg : g * g = 1) :
-    g * (g * q * g⁻¹) * g⁻¹ = q := by
-  have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [hgi]
-  have h2 : g * (g * q * g) * g = (g * g) * q * (g * g) := by group
-  rw [h2, hg]
-  group
 
 private theorem sec11_conj_prod_mid {a b c : G} (hab : a * b = b * a) (hac : a * c = c * a) :
     (a * b)⁻¹ * (b * c * b⁻¹) * (a * b) = c := by
@@ -115,25 +101,25 @@ theorem sec11_ax_W_abs [Finite G] {z a x : G} {T C Q1 Q2 : Subgroup G}
     intro q
     exact ⟨hx1 q, fun hq => by
       have h2 : x * (x * q * x⁻¹) * x⁻¹ ∈ Q1 := hx1 (x * q * x⁻¹) hq
-      rwa [sec11_conj_inv_self hx2] at h2⟩
+      rwa [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hx2] at h2⟩
   have hxN2 : x ∈ Subgroup.normalizer (Q2 : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro q
     exact ⟨hx2' q, fun hq => by
       have h2 : x * (x * q * x⁻¹) * x⁻¹ ∈ Q2 := hx2' (x * q * x⁻¹) hq
-      rwa [sec11_conj_inv_self hx2] at h2⟩
+      rwa [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hx2] at h2⟩
   have hyN1 : y ∈ Subgroup.normalizer (Q1 : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro q
     exact ⟨hyNorm1 q, fun hq => by
       have h2 : y * (y * q * y⁻¹) * y⁻¹ ∈ Q1 := hyNorm1 (y * q * y⁻¹) hq
-      rwa [sec11_conj_inv_self hy2] at h2⟩
+      rwa [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hy2] at h2⟩
   have hyN2 : y ∈ Subgroup.normalizer (Q2 : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro q
     exact ⟨hyNorm2 q, fun hq => by
       have h2 : y * (y * q * y⁻¹) * y⁻¹ ∈ Q2 := hyNorm2 (y * q * y⁻¹) hq
-      rwa [sec11_conj_inv_self hy2] at h2⟩
+      rwa [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hy2] at h2⟩
   let T1 : Subgroup G := T ⊓ Subgroup.normalizer (Q1 : Set G)
   let T2 : Subgroup G := T ⊓ Subgroup.normalizer (Q2 : Set G)
   have hzT1 : z ∈ T1 := ⟨hzT, Subgroup.le_normalizer h1.z_mem⟩

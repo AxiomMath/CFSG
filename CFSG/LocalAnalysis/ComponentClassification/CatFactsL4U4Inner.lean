@@ -27,28 +27,6 @@ theorem oddBarConj_eq_one_of_mem_coreActionKernel' {L : Subgroup G}
   simp only [coe_mul, coe_inv]
   group
 
-theorem exists_mul_of_mem_sup_coreActionKernel' {K : Subgroup G} {x : G}
-    (hx : x ∈ K ⊔ coreActionKernel K) : ∃ k ∈ K, ∃ c ∈ coreActionKernel K, k * c = x := by
-  have hKN : K ≤ normalizer (K : Set G) := le_normalizer
-  have hCN : coreActionKernel K ≤ normalizer (K : Set G) := fun c hc =>
-    (mem_coreActionKernel.mp hc).1
-  have hxN : x ∈ normalizer (K : Set G) := (sup_le hKN hCN) hx
-  have h1 : (K ⊔ coreActionKernel K).subgroupOf (normalizer (K : Set G)) =
-      K.subgroupOf (normalizer (K : Set G)) ⊔
-        (coreActionKernel K).subgroupOf (normalizer (K : Set G)) := by
-    apply map_injective (normalizer (K : Set G)).subtype_injective
-    rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hKN hCN), map_subgroupOf_eq_of_le hKN,
-      map_subgroupOf_eq_of_le hCN]
-  have h2 : (⟨x, hxN⟩ : ↥(normalizer (K : Set G))) ∈
-      ((K.subgroupOf (normalizer (K : Set G)) ⊔
-        (coreActionKernel K).subgroupOf (normalizer (K : Set G)) : Subgroup _) : Set _) := by
-    rw [SetLike.mem_coe, ← h1]
-    exact hx
-  have : (K.subgroupOf (normalizer (K : Set G))).Normal := normal_in_normalizer
-  rw [normal_mul] at h2
-  obtain ⟨k, hk, c, hc, hkc⟩ := h2
-  exact ⟨k, hk, c, hc, congrArg Subtype.val hkc⟩
-
 theorem le_pPrimeCore_of_normal {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
     (hN : Nat.Coprime 2 (Nat.card N)) : N ≤ pPrimeCore 2 X :=
   le_sSup ⟨inferInstance, hN⟩
@@ -69,7 +47,7 @@ theorem imJB_commutator_eq (hKa : conjugate h.K h.a = h.K) : ⁅imJB h, imJB h�
 
 theorem a_mem_normalizer_K (hKa : conjugate h.K h.a = h.K) :
     h.a ∈ normalizer (h.K : Set H) :=
-  mem_normalizer_of_conjugate_eq hKa
+  LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
 
 theorem oddBarConj_a_apply_of_mem_imJB (hKa : conjugate h.K h.a = h.K) {x : OddBar h.K}
     (hx : x ∈ imJB h) : oddBarConj h.K ⟨h.a, a_mem_normalizer_K h hKa⟩ x = x := by
@@ -117,7 +95,7 @@ theorem oddBarConj_a_ne_one (hKa : conjugate h.K h.a = h.K) :
 theorem exists_oddBarConj_a_eq_conj (hKa : conjugate h.K h.a = h.K)
     (hin : h.a ∈ h.K ⊔ coreActionKernel h.K) :
     ∃ l : OddBar h.K, oddBarConj h.K ⟨h.a, a_mem_normalizer_K h hKa⟩ = MulAut.conj l := by
-  obtain ⟨k, hk, c, hc, hkc⟩ := exists_mul_of_mem_sup_coreActionKernel' hin
+  obtain ⟨k, hk, c, hc, hkc⟩ := B5a.exists_mul_of_mem_sup_coreActionKernel hin
   have hkN : k ∈ normalizer (h.K : Set H) := le_normalizer hk
   have hcN : c ∈ normalizer (h.K : Set H) := (mem_coreActionKernel.mp hc).1
   refine ⟨QuotientGroup.mk ⟨k, hk⟩, ?_⟩

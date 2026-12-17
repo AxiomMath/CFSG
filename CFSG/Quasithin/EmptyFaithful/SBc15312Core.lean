@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153I37
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,10 +25,6 @@ structure Setup12 (A L : Subgroup G) : Prop where
   inner : InducesInnerModO2153 A L
 
 omit [Finite G] in
-theorem mem_pCore_iff' (x : ↥L) : x ∈ CFSG.Open.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L :=
-  (CFSG.mem_openPCoreOf_iff_open x).symm
-
-omit [Finite G] in
 private theorem conj_mem (h : Setup12 A L) (y : ↥A) (z : ↥L) : (y : G) * z * (y : G)⁻¹ ∈ L :=
   (Subgroup.mem_normalizer_iff.mp (h.normalizes y.2) z).mp z.2
 
@@ -38,7 +37,7 @@ private theorem exists_act (h : Setup12 A L) (y : ↥A) :
   obtain ⟨l, hl, hl'⟩ := h.inner y y.2
   refine ⟨QuotientGroup.mk ⟨l, hl⟩, fun z => ?_⟩
   rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    QuotientGroup.eq_iff_div_mem, mem_pCore_iff']
+    QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff]
   simpa [cj, div_eq_mul_inv, mul_assoc] using hl' z z.2
 
 omit [Finite G] in
@@ -52,8 +51,8 @@ private theorem centerless_quot (h : Setup12 A L) (w : OTwoQuot L)
       simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
       rw [h0]
       group
-    exact (mem_pCore_iff' _).mp ((QuotientGroup.eq_one_iff _).mp h1)
-  exact (QuotientGroup.eq_one_iff _).mpr ((mem_pCore_iff' y).mpr hmem)
+    exact (szN4_mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h1)
+  exact (QuotientGroup.eq_one_iff _).mpr ((szN4_mem_pCore_iff y).mpr hmem)
 
 private noncomputable def theta (h : Setup12 A L) (y : ↥A) : OTwoQuot L :=
   Classical.choose (exists_act h y)
@@ -114,7 +113,7 @@ private theorem theta_eq_one_iff (h : Setup12 A L) (y : ↥A) :
     simp only [inv_one, one_mul, mul_one] at e
     have e' : (y : G) * z * (y : G)⁻¹ * z⁻¹ ∈ pCoreOf 2 L := by
       have := (QuotientGroup.eq_iff_div_mem.mp e)
-      rw [mem_pCore_iff'] at this
+      rw [szN4_mem_pCore_iff] at this
       simpa [cj, div_eq_mul_inv] using this
     have := (pCoreOf 2 L).inv_mem e'
     simpa [mul_assoc] using this
@@ -123,7 +122,7 @@ private theorem theta_eq_one_iff (h : Setup12 A L) (y : ↥A) :
     apply theta_unique h y
     intro z
     simp only [inv_one, one_mul, mul_one]
-    rw [QuotientGroup.eq_iff_div_mem, mem_pCore_iff']
+    rw [QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff]
     have := (pCoreOf 2 L).inv_mem (hz z z.2)
     simpa [cj, div_eq_mul_inv, mul_assoc] using this
 
@@ -131,15 +130,6 @@ structure Core12 (A L : Subgroup G) : Prop extends Setup12 A L where
   exp3 : ∀ y ∈ A, Odd (orderOf y) → y ^ 3 = 1
   rankL : CFSG.Open.pRank 3 L = 1
   three_dvd : 3 ∣ Nat.card ↥(A ⊓ L)
-
-omit [Finite G] in
-private theorem isPGroup_three_zpowers {y : G} (hy : y ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  show ((g : G)) ^ 3 ^ 1 = 1
-  rw [← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
 
 private theorem pRank_quot_le_one (hL : CFSG.Open.pRank 3 L = 1) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot L)) ≤ 1 := by
@@ -172,7 +162,7 @@ private theorem mem_zpowers_of_commute {X : Type} [Group X] [Finite X]
     exact (Commute.zpow_left (show Commute a b from hab) n)
   obtain ⟨hE2, hc2⟩ := exists_elemAbelian_sup_zpowers hE hbo hcomm hb'
   have hcard : Nat.card (Subgroup.zpowers a) = 3 := by rw [Nat.card_zpowers, hao]
-  have h2 := CFSG.Quasithin.le_pRank Nat.prime_three
+  have h2 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three
     (le_top : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ ⊤) hE2 (k := 2)
     (by rw [hc2, hcard]; norm_num)
   omega
@@ -206,7 +196,7 @@ theorem exists_decomp (h : Core12 A L) {y : G} (hyA : y ∈ A) (hy : Odd (orderO
     theta_of_mem h.toSetup12 X hxAL.2
   have hx1 : (QuotientGroup.mk (⟨x, hxAL.2⟩ : ↥L) : OTwoQuot L) ≠ 1 := by
     intro h1
-    have hmem : x ∈ pCoreOf 2 L := (mem_pCore_iff' _).mp ((QuotientGroup.eq_one_iff _).mp h1)
+    have hmem : x ∈ pCoreOf 2 L := (szN4_mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h1)
     obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 L ⟨x, hmem⟩
     have h2 : x ^ 2 ^ j = 1 := congrArg Subtype.val hj
     have hd1 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one h2
@@ -282,7 +272,7 @@ private theorem not_nine_dvd_of_le_L (h : Core12 A L) {H : Subgroup G} (hHA : H 
     (hHL : H ≤ L) : ¬ 9 ∣ Nat.card H := by
   intro h9
   obtain ⟨E, hEH, hE, hEc⟩ := exists_elemAbelian_nine h.exp3 hHA h9
-  have := CFSG.Quasithin.le_pRank Nat.prime_three (hEH.trans hHL) hE (k := 2)
+  have := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three (hEH.trans hHL) hE (k := 2)
     (by rw [hEc]; norm_num)
   have h1 := h.rankL
   omega
@@ -291,16 +281,6 @@ private theorem mem_pCore_of_mem_K (h : Setup12 A L) {x : G} (hxL : x ∈ L)
     (hxK : x ∈ centralizerSection A L (pCoreOf 2 L)) : x ∈ pCoreOf 2 L := by
   refine h.centerless x hxL (fun l hl => ?_)
   exact ((mem_K_iff).mp hxK).2 l hl
-
-private theorem orderOf_three_not_mem_pCore {x : G} (hxo : orderOf x = 3) : x ∉ pCoreOf 2 L := by
-  intro hmem
-  obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 L ⟨x, hmem⟩
-  have h2 : x ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  have hd1 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one h2
-  rw [hxo] at hd1
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow hd1)
-  omega
 
 private theorem not_nine_dvd_of_le_K (h : Core12 A L) (hrankA : CFSG.Open.pRank 3 A = 2)
     {H : Subgroup G} (hHK : H ≤ centralizerSection A L (pCoreOf 2 L)) : ¬ 9 ∣ Nat.card H := by
@@ -311,7 +291,7 @@ private theorem not_nine_dvd_of_le_K (h : Core12 A L) (hrankA : CFSG.Open.pRank 
   have hEN : E ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
     (hEH.trans hHA).trans (A_le_normalizer_inf h.toSetup12)
   obtain ⟨x, hxAL, hxo, hxC⟩ := exists_orderOf_eq_of_isPGroup_normalizer
-    (isPGroup_of_isElemAbelian hE) hEN h.three_dvd
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE) hEN h.three_dvd
   have hxE : x ∉ E := by
     intro hxE
     exact orderOf_three_not_mem_pCore hxo (mem_pCore_of_mem_K h.toSetup12 hxAL.2 (hHK (hEH hxE)))
@@ -319,7 +299,7 @@ private theorem not_nine_dvd_of_le_K (h : Core12 A L) (hrankA : CFSG.Open.pRank 
     (fun e he => Subgroup.mem_centralizer_iff.mp hxC e he) hxE
   have hle : E ⊔ Subgroup.zpowers x ≤ A :=
     sup_le (hEH.trans hHA) (Subgroup.zpowers_le.mpr hxAL.1)
-  have h3 := CFSG.Quasithin.le_pRank Nat.prime_three hle hE2 (k := 3)
+  have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hle hE2 (k := 3)
     (by rw [hc2, hEc]; norm_num)
   omega
 
@@ -376,18 +356,6 @@ private theorem padicValNat_YL (h : Core12 A L) (hne : oTwoUpper (A ⊓ L) ≠ �
     h9 (by simpa using (multiplicity_dvd_iff_le hpos.ne').mpr h2)
   rw [Nat.padicValNat_def]
   omega
-
-omit [Finite G] in
-private theorem card_sup_le_of_commute {Q : Type*} [Group Q] [Finite Q] {X C : Subgroup Q}
-    (hcomm : ∀ u ∈ X, ∀ v ∈ C, u * v = v * u) :
-    Nat.card ↥(X ⊔ C) ≤ Nat.card ↥X * Nat.card ↥C := by
-  have hc : ∀ (x : X) (y : C), Commute (X.subtype x) (C.subtype y) := fun x y => hcomm x x.2 y y.2
-  let f : X × C →* Q := MonoidHom.noncommCoprod X.subtype C.subtype hc
-  have hrange : f.range = X ⊔ C := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(X ⊔ C) = Nat.card f.range := by rw [hrange]
-    _ ≤ Nat.card (X × C) := Nat.card_le_card_of_surjective _ f.rangeRestrict_surjective
-    _ = Nat.card ↥X * Nat.card ↥C := Nat.card_prod _ _
 
 omit [Finite G] in
 private theorem card_range_le_three {H Q : Type*} [Group H] [Finite H] [Group Q] [Finite Q]
@@ -454,7 +422,7 @@ private theorem exists_Q_bounds (h : Core12 A L) (hAO : oTwoUpper A = A)
     set a'' : ↥A := ⟨a, haA⟩
     set b'' : ↥A := ⟨b, hbA⟩
     have hmem' : (a'' * b'' * a''⁻¹ * b''⁻¹ : ↥A) ∈ CFSG.Open.pCore 2 ↥A :=
-      (mem_pCore_iff' (L := A) _).mpr hmem
+      (szN4_mem_pCore_iff (H := A) _).mpr hmem
     have h1 : π (a'' * b'' * a''⁻¹ * b''⁻¹) = 1 := (QuotientGroup.eq_one_iff _).mpr hmem'
     have h2 : π a'' * π b'' * (π a'')⁻¹ * (π b'')⁻¹ = 1 := by
       simpa [map_mul, map_inv] using h1
@@ -462,7 +430,7 @@ private theorem exists_Q_bounds (h : Core12 A L) (hAO : oTwoUpper A = A)
     calc π a'' * π b'' = (π a'' * π b'' * (π a'')⁻¹ * (π b'')⁻¹) * (π b'' * π a'') := by group
       _ = π b'' * π a'' := by rw [h2, one_mul]
   refine ⟨Nat.card fL.range, Nat.card fC.range, ?_, ?_, ?_, ?_, ?_⟩
-  · have := card_sup_le_of_commute hcomm
+  · have := natCard_sup_le_mul_of_commute hcomm
     rwa [hsup, Subgroup.card_top] at this
   · intro hle
     exact card_range_le_three hQ fL (by rw [hcardL]; exact hle)

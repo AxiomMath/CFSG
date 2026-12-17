@@ -73,7 +73,7 @@ theorem pumpUpAut_map_config {F V : Type} [Field F] [AddCommGroup V] [Module F V
     obtain ⟨-, hc | ⟨h0, -⟩⟩ := h.W_model
     · exact hc
     · omega
-  have : IsSimpleGroup W := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWcl
+  have : IsSimpleGroup W := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWcl
   have hWc : Nat.card W = 13685760 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hWcl
   let eW : W ≃* W.map φ := W.equivMapOfInjective φ hφ
@@ -105,7 +105,7 @@ theorem pumpUpAut_map_config {F V : Type} [Field F] [AddCommGroup V] [Module F V
   · have hc := hfix ▸ h.W_comp
     have hcomp : IsComponentOf (W.map φ) ((Subgroup.centralizer {z}).map φ) :=
       ⟨Subgroup.map_mono hc.1, hc.2.1.map φ,
-        CFSG.ComponentClassification.Components.quasisimple_of_equiv
+        Open.IsQuasisimple.of_mulEquiv
           (W.equivMapOfInjective φ hφ).symm hc.2.2⟩
     convert hcomp using 1
     ext g
@@ -138,7 +138,7 @@ private theorem exists_sp_model {K : Type} [Group K] (hZ : center K = ⊥)
     (h : StatedClassicalModel (K ⧸ center K) .PSp 6 2 1) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ∧
       ∃ φ : K →* ((Fin 6 ⊕ Fin 6 → F) ≃ₗ[F] (Fin 6 ⊕ Fin 6 → F)), Function.Injective φ ∧
-        φ.range = LinearMap.BilinForm.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) := by
+        φ.range = LinearMap.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
   have hF2 : Nat.card F = 2 := by rw [hF, pow_one]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -238,7 +238,7 @@ theorem pumpUpTwelveInput_holds :
   · obtain ⟨F, _, _, hF, φ, hφ, hrange⟩ := exists_sp_model hZ hc
     obtain ⟨hz3, hz1, hWs, hWc, -, hcomp, hKF⟩ := pumpUpAut_map_config h hZ hz.symm φ hφ
     rw [hrange] at hcomp hKF
-    have hzB : φ z ∈ LinearMap.BilinForm.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) :=
+    have hzB : φ z ∈ LinearMap.isometryGroup (Matrix.toBilin' (Matrix.J (Fin 6) F)) :=
       hrange ▸ ⟨z, rfl⟩
     have := hWs
     exact false_of_twelve_sp_config hF

@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen4
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,22 +15,7 @@ namespace CFSG.GH74.GLS.Stage1.Thm2.Recip
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Bg CFSG.GH74.GLS.Stage1.Thm6
 open scoped commutatorElement
 
-theorem conj_eq_one_of_mem_center {Q : Type*} [Group Q] {q : Q} (h : q ∈ center Q) :
-    (MulAut.conj q : MulAut Q) = 1 := by
-  ext g
-  have := Subgroup.mem_center_iff.mp h g
-  simp only [MulAut.conj_apply, MulAut.one_apply]
-  rw [← this]
-  group
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_orderOf_of_mem_pPrimeCoreOf {K : Subgroup G} {o : G} (ho : o ∈ pPrimeCoreOf 2 K) :
-    Odd (orderOf o) := by
-  have h1 : orderOf (⟨o, ho⟩ : ↥(pPrimeCoreOf 2 K)) ∣ Nat.card (pPrimeCoreOf 2 K) :=
-    orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h1
-  exact (TwoThin.card_pPrimeCoreOf_odd K).of_dvd_nat h1
 
 omit [Finite G] in
 theorem mul_eq_of_inv_mul_eq (A A' x : G) (hx : x * x = 1) (h : A'⁻¹ * A = x) :
@@ -95,7 +85,7 @@ theorem exists_order_four_conj (h44 : II4_44) (hG : IsKProperSimple G) {x : G} (
     intro hc
     apply hs'.2
     rw [← phi_eq_one_iff K hsN, ← hq]
-    exact conj_eq_one_of_mem_center hc
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hc
   have hsq4 : (q * q) * (q * q) = 1 := by
     have h1 : orderOf (⟨q * q, hqqc⟩ : center (Hat K)) ∣ Nat.card (center (Hat K)) :=
       orderOf_dvd_natCard _
@@ -162,8 +152,8 @@ theorem mem_pPrimeCoreOf_or_mul (h44 : II4_44) (hG : IsKProperSimple G) {x : G}
     have hx1 : hatMk K ⟨x, hK.2.2⟩ ≠ 1 := by
       intro h
       have h2 := (hatMk_eq_one_iff K ⟨x, hK.2.2⟩).mp h
-      exact ne_one_of_orderOf_eq_two hx (eq_one_of_mem_pPrimeCoreOf h2
-        (isPGroup_zpowers_of_mul_self_eq_one (mul_self_eq_one_of_orderOf_eq_two hx)))
+      exact fendel_ne_one hx (eq_one_of_mem_pPrimeCoreOf h2
+        (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two hx)))
     have heq := eq_of_mem_center_of_card_two hcard hmz hxz h1 hx1
     refine ⟨x⁻¹ * m, ?_, by group⟩
     have h3 : hatMk K ⟨x⁻¹ * m, mul_mem (inv_mem hK.2.2) hm⟩ = 1 := by
@@ -199,7 +189,7 @@ theorem exists_conj_of_diag (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProperSimpl
     (ht₂ : InducesInner t K₂ ∧ t ∉ cSec K₂) :
     ∃ r : G, r⁻¹ * s * r = t ∨ r⁻¹ * s * r = t * x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two hx
+  have hx1 := mul_self_of_orderOf_eq_two hx
   have h12 : K₁ ≤ cSec K₂ := le_cSec_of_ne h₁.1 h₂.1 hne
   have h21 : K₂ ≤ cSec K₁ := le_cSec_of_ne h₂.1 h₁.1 (Ne.symm hne)
   have hEx : K₁ ⊔ K₂ ≤ centralizer ({x} : Set G) := sup_le h₁.1.1 h₂.1.1
@@ -240,7 +230,7 @@ theorem exists_conj_of_diag (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProperSimpl
     have hg₂E : g₂ ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_right hg₂K
     exact mul_mem (mul_mem (mul_mem hg₂E (mul_mem (mul_mem hg₁E hsE) (inv_mem hg₁E)))
       (inv_mem hg₂E)) htE
-  obtain ⟨m₁, hm₁, m₂, hm₂, hdm⟩ := exists_mul_of_mem_sup hK₂N hdE
+  obtain ⟨m₁, hm₁, m₂, hm₂, hdm⟩ := exists_mul_of_sup hK₂N hdE
   have hm₂c : m₂ ∈ cSec K₁ := h21 hm₂
   have hm₁c : m₁ ∈ cSec K₁ := by
     have := mul_mem hd₁ (inv_mem hm₂c)
@@ -252,7 +242,7 @@ theorem exists_conj_of_diag (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProperSimpl
     rw [hdm, show m₁⁻¹ * (m₁ * m₂) = m₂ by group] at this
     exact this
   have hxK₁ : ∀ o ∈ pPrimeCoreOf 2 K₁, o * x = x * o := fun o ho =>
-    h₁.comm_of_mem (TwoThin.pPrimeCoreOf_le K₁ ho)
+    h₁.comm_of_mem (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K₁ ho)
   have hdO : d ∈ pPrimeCoreOf 2 (K₁ ⊔ K₂) ∨ ∃ o ∈ pPrimeCoreOf 2 (K₁ ⊔ K₂), d = x * o := by
     rcases mem_pPrimeCoreOf_or_mul h44 hG hx h₁ hm₁ hm₁c with h1 | ⟨o₁, ho₁, e₁⟩
     · rcases mem_pPrimeCoreOf_or_mul h44 hG hx h₂ hm₂ hm₂c₂ with h2 | ⟨o₂, ho₂, e₂⟩
@@ -321,7 +311,7 @@ theorem exists_conj_of_diag (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProperSimpl
     rw [ht''inv]
     exact h2
   obtain ⟨k, -, hkconj⟩ :=
-    exists_conj_of_involutions_of_odd (odd_orderOf_of_mem_pPrimeCoreOf ho') hinv
+    exists_conj_of_involutions_of_odd (LU.Local.odd_orderOf_pPrimeCoreOf ho') hinv
   have hk' : k⁻¹ * t'' * k = g₂ * (g₁ * s * g₁⁻¹) * g₂⁻¹ := by
     rw [hkconj]
     exact he.symm

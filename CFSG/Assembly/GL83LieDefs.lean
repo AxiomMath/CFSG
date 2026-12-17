@@ -615,3 +615,796 @@ end StandardType
 end
 
 end CFSG.Assembly
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggKacLambda2_D_rank {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
+    (h : lab.tag = .D) : 3 ≤ lab.rank := by
+  have := hlab.2
+  simp only [h] at this
+  exact this
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltrcov_rank_zero {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab)
+    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : lab.rank = 0 := by
+  rcases htag with h | h
+  · unfold LargeEvenInLambda2 at hΛ; rw [h] at hΛ; exact hΛ.2
+  · unfold LargeEvenInLambda2 at hΛ; rw [h] at hΛ; exact hΛ.2
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltqE6c_label_eq {labX : LargeEvenLabel} (hΛ : LargeEvenInLambda2 labX)
+    (htag : labX.tag = .E6 ∨ labX.tag = .twE6) : labX = ⟨labX.tag, 0, labX.n⟩ := by
+  obtain ⟨t, r, n⟩ := labX
+  simp only at htag
+  rcases htag with h | h <;> subst h
+  · have : r = 0 := hΛ.2
+    subst this; rfl
+  · have : r = 0 := hΛ.2
+    subst this; rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.Canonical
+open CFSG.Assembly
+
+public theorem largeEvenRawDatum_mono {lab : LargeEvenLabel} {Q Q' : LargeEvenRawCont}
+    (hQQ' : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), Q R I F → Q' R I F)
+    (h : CFSG.Assembly.LargeEvenRawDatum lab Q) :
+    CFSG.Assembly.LargeEvenRawDatum lab Q' := by
+  obtain ⟨t, l, n⟩ := lab
+  cases t
+  all_goals dsimp only [CFSG.Assembly.LargeEvenRawDatum] at h ⊢
+  all_goals try split_ifs at h ⊢
+  all_goals first
+    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
+       exact ⟨K, i1, i2, hK, b, c, hbc, hQQ' _ _ _ hq⟩)
+    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
+       exact ⟨K, i1, i2, hK, hQQ' _ _ _ hq⟩)
+
+end CFSG.StandardType.Canonical
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem inLambda2_twD2_iff_A1' (n : ℕ) :
+    LargeEvenInLambda2 (⟨.twD, 2, n⟩ : LargeEvenLabel) ↔
+      LargeEvenInLambda2 (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) := by
+  simp only [LargeEvenInLambda2]
+  omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.Q1DSmall
+open CFSG
+open CFSG.Assembly
+
+public theorem inLambda2_twD3_iff_twA3 (n : ℕ) :
+    LargeEvenInLambda2 (⟨.twD, 3, n⟩ : LargeEvenLabel) ↔
+      LargeEvenInLambda2 (⟨.twA, 3, n⟩ : LargeEvenLabel) := by
+  simp [LargeEvenInLambda2]
+
+end CFSG.StandardType.Q1DSmall
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem lambda2_twA_of {a : ℕ} (ha : 4 ≤ a) :
+    LargeEvenInLambda2 (⟨.twA, a - 1, 1⟩ : LargeEvenLabel) := by
+  simp only [LargeEvenInLambda2]
+  exact ⟨le_rfl, by omega, fun h => by omega⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.LocalAnalysis.GLTheoremA.MI
+open CFSG.Assembly
+
+public theorem canonRawDatum_or {lab : LargeEvenLabel} {Q₁ Q₂ : LargeEvenRawCont}
+    (h : CFSG.Assembly.LargeEvenRawDatum lab fun R _ I F => Q₁ R I F ∨ Q₂ R I F) :
+    CFSG.Assembly.LargeEvenRawDatum lab Q₁ ∨ CFSG.Assembly.LargeEvenRawDatum lab Q₂ := by
+  obtain ⟨t, l, n⟩ := lab
+  cases t
+  all_goals dsimp only [CFSG.Assembly.LargeEvenRawDatum] at h ⊢
+  all_goals try split_ifs at h ⊢
+  all_goals first
+    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
+       rcases hq with hq | hq
+       exacts [Or.inl ⟨K, i1, i2, hK, b, c, hbc, hq⟩, Or.inr ⟨K, i1, i2, hK, b, c, hbc, hq⟩])
+    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
+       rcases hq with hq | hq
+       exacts [Or.inl ⟨K, i1, i2, hK, hq⟩, Or.inr ⟨K, i1, i2, hK, hq⟩])
+
+end CFSG.LocalAnalysis.GLTheoremA.MI
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem inLambda2_C_three {n : ℕ} (hn : 1 ≤ n) : LargeEvenInLambda2 ⟨.C, 3, n⟩ := by
+  unfold LargeEvenInLambda2
+  refine ⟨hn, by norm_num, ?_⟩
+  intro h
+  norm_num at h
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public lemma ggTUClC_lambda2_B2der : LargeEvenInLambda2 ⟨.B2der, 0, 1⟩ := by
+  show 1 ≤ 1 ∧ (0 = 0 ∧ 1 = 1)
+  norm_num
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265
+open CFSG.Assembly
+open scoped commutatorElement
+
+public theorem s265f_not_der {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
+    (hpn : p ∣ lab.n) : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der := by
+  obtain ⟨tg, r, nn⟩ := lab
+  obtain ⟨hn, hl⟩ := hlab
+  dsimp only at hl hpn
+  have key : ∀ (hnn : nn = 1), False := fun hnn => by
+    rw [hnn] at hpn
+    exact hp.one_lt.ne' (Nat.dvd_one.1 hpn)
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩ <;> dsimp only at h <;> subst h <;> exact key hl.2
+
+end CFSG.LocalAnalysis.GLTheoremA.S265
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+public theorem rawDatum_twD_two_iff (n : ℕ) (Q : CFSG.Assembly.LargeEvenRawCont) :
+    CFSG.Assembly.LargeEvenRawDatum ⟨.twD, 2, n⟩ Q ↔
+      CFSG.Assembly.LargeEvenRawDatum ⟨.A, 1, 2 * n⟩ Q := by
+  have h : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
+  simp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeLinear, h]
+  rfl
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+public theorem two_le_rank_of_twD {lab : CFSG.Assembly.LargeEvenLabel}
+    (hlam : CFSG.Assembly.LargeEvenInLambda2 lab) (htag : lab.tag = .twD) : 2 ≤ lab.rank := by
+  have := hlam.2
+  rw [htag] at this
+  exact this
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+public theorem rawDatum_twD_two_one_iff (Q : CFSG.Assembly.LargeEvenRawCont) :
+    CFSG.Assembly.LargeEvenRawDatum ⟨.twD, 2, 1⟩ Q ↔ ∃ (K : Type) (_ : Field K) (_ : Finite K),
+      Nat.card K = 4 ∧ Q (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) K))
+        (CFSG.Assembly.LargeEvenMatConjImage (CFSG.Assembly.LargeEvenProjMk _) Set.univ)
+        (CFSG.Assembly.LargeEvenMatFieldImage (CFSG.Assembly.LargeEvenProjMk _)) := Iff.rfl
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+public theorem inLambda2_A_two_mul (n : ℕ) (hn : 1 ≤ n) :
+    CFSG.Assembly.LargeEvenInLambda2 ⟨.A, 1, 2 * n⟩ := by
+  refine ⟨by simp only; omega, ?_⟩
+  simp only
+  exact ⟨le_rfl, fun _ => by omega⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTLabel_lam2_A1_two {n : ℕ} (hn : 1 ≤ n) :
+    LargeEvenInLambda2 ⟨.A, 1, 2 * n⟩ := by
+  show 1 ≤ 2 * n ∧ 1 ≤ 1 ∧ (1 = 1 → 2 ≤ 2 * n)
+  exact ⟨by omega, le_refl 1, fun _ => by omega⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem largeEvenRawDatum_legacy_of_canonical {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
+    (h : CFSG.Assembly.LargeEvenRawDatum lab Q)
+    (hG2 : ∀ {K : Type} [Field K] [Finite K], Nat.card K = 2 →
+      Q (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true))
+        (LargeEvenChevParentIDImage LargeEvenCartanG2 K (LargeEvenChevGroup LargeEvenCartanG2 K)
+          (LargeEvenChevH LargeEvenCartanG2 K true))
+        (LargeEvenChevFieldImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true)) →
+      Q (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true))
+        (LargeEvenChevIDImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true))
+        (LargeEvenChevFieldImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true)))
+    (hTwF4 : ∀ {a : ℕ} {K : Type} [Field K] [Finite K], a = 0 →
+      Nat.card K = 2 ^ (2 * a + 1) →
+      Q (LargeEvenCenterQuot (LargeEvenTwF4H a K))
+        (LargeEvenChevParentIDImage LargeEvenCartanF4 K (LargeEvenTwF4Parent a K)
+          (LargeEvenTwF4H a K))
+        (LargeEvenChevFieldImage LargeEvenCartanF4 K (LargeEvenTwF4H a K)) →
+      Q (LargeEvenCenterQuot (LargeEvenTwF4H a K))
+        (LargeEvenChevIDImage LargeEvenCartanF4 K (LargeEvenTwF4H a K))
+        (LargeEvenChevFieldImage LargeEvenCartanF4 K (LargeEvenTwF4H a K))) :
+    LargeEvenRawDatumLegacy lab Q := by
+  obtain ⟨tag, rank, n⟩ := lab
+  cases tag
+  all_goals dsimp only [CFSG.Assembly.LargeEvenRawDatum, LargeEvenRawDatumLegacy] at h ⊢
+  all_goals first
+    | exact h
+    | (dsimp only [LargeEvenRecipeG2Derived, LargeEvenRecipeChevalley] at h ⊢
+       obtain ⟨K, hf, hfin, hK, hQ⟩ := h
+       exact ⟨K, hf, hfin, hK, hG2 hK hQ⟩)
+    | (dsimp only [LargeEvenRecipeTwF4Inherited, LargeEvenRecipeTwF4] at h ⊢
+       obtain ⟨K, hf, hfin, hK, hQ⟩ := h
+       by_cases ha : (n - 1) / 2 = 0
+       · rw [ite_eq_left ha] at hQ
+         exact ⟨K, hf, hfin, hK, hTwF4 ha hK hQ⟩
+       · rw [ite_eq_right ha] at hQ
+         exact ⟨K, hf, hfin, hK, hQ⟩)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG
+open CFSG.Assembly
+
+public theorem finite_largeEvenProj_plainOrd {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+    [Finite K] (H : Subgroup (GL ι K)) : Finite (LargeEvenProj H) :=
+  have : Finite H := Subtype.finite
+  Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
+
+end CFSG.StandardType.SCFourCover
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem spForm_of_mem_spGroup {K : Type} [Field K] {m : ℕ} {g : GL (Fin m ⊕ Fin m) K}
+    (hg : g ∈ LargeEvenSpGroup K m) :
+    Matrix.transpose (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) * LargeEvenSpForm K m *
+      (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = LargeEvenSpForm K m := by
+  induction hg using Subgroup.closure_induction with
+  | mem x hx => exact hx
+  | one => simp
+  | mul x y _ _ hx hy =>
+    calc Matrix.transpose ((x * y : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) * LargeEvenSpForm K m *
+          ((x * y : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)
+        = Matrix.transpose (y : Matrix _ _ K) *
+            (Matrix.transpose (x : Matrix _ _ K) * LargeEvenSpForm K m * (x : Matrix _ _ K)) *
+              (y : Matrix _ _ K) := by
+          rw [Units.val_mul, Matrix.transpose_mul]
+          simp only [Matrix.mul_assoc]
+      _ = LargeEvenSpForm K m := by rw [hx, hy]
+  | inv x _ hx =>
+    have h1 : (x : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
+        ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = 1 := by
+      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+    calc Matrix.transpose ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) * LargeEvenSpForm K m *
+          ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)
+        = Matrix.transpose ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) *
+            (Matrix.transpose (x : Matrix _ _ K) * LargeEvenSpForm K m * (x : Matrix _ _ K)) *
+              ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) := by rw [hx]
+      _ = Matrix.transpose ((x : Matrix _ _ K) * ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)) *
+            LargeEvenSpForm K m *
+              ((x : Matrix _ _ K) * ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)) := by
+          rw [Matrix.transpose_mul]
+          simp only [Matrix.mul_assoc]
+      _ = LargeEvenSpForm K m := by rw [h1, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+open CFSG.Assembly
+
+public theorem lemma119_innSet_gen {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
+    (H : Subgroup (GL ι K)) (S : Set (GL ι K)) (hS : ∀ h ∈ H, h ∈ S) :
+    LargeEvenInnSet (LargeEvenProj H) ⊆ LargeEvenMatConjImage (LargeEvenProjMk H) S := by
+  rintro _ ⟨r, rfl⟩
+  obtain ⟨h₀, rfl⟩ := QuotientGroup.mk_surjective r
+  refine ⟨(h₀ : GL ι K), hS _ h₀.2, fun h h' hh' => ?_⟩
+  show (h₀ : LargeEvenProj H) * (h : LargeEvenProj H) * (h₀ : LargeEvenProj H)⁻¹ =
+    (h' : LargeEvenProj H)
+  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
+  congr 1
+  exact Subtype.ext (by rw [hh']; rfl)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem recipeOmegaPlus_inn {m q : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeOmegaPlus m q Q) :
+    LargeEvenRecipeOmegaPlus m q fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, _, _, hK, hQ⟩ := h
+  exact ⟨K, inferInstance, inferInstance, hK, hQ, subset_rfl⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem innSet_subset_chevID {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
+    {K : Type} [Field K] (H : Subgroup (LargeEvenChevGL A K)) :
+    LargeEvenInnSet (LargeEvenCenterQuot H) ⊆ LargeEvenChevIDImage A K H :=
+  fun _ hφ => Subgroup.subset_closure (Or.inl hφ)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem su_mem_gu {K : Type} [Field K] [CharP K 2] {d n : ℕ} {g : GL (Fin d) K}
+    (hg : g ∈ LargeEvenSUGroup (Fin d) K (2 ^ n)) : g ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
+  have hmap : ∀ M : Matrix (Fin d) (Fin d) K,
+      M.map (fun x => x ^ 2 ^ n) = M.map (iterateFrobenius K 2 n) := by
+    intro M
+    ext i j
+    rw [Matrix.map_apply, Matrix.map_apply, iterateFrobenius_def]
+  induction hg using Subgroup.closure_induction with
+  | mem x hx =>
+    obtain ⟨_, hid⟩ := hx
+    refine ⟨1, one_ne_zero, one_pow _, ?_⟩
+    rw [one_smul]
+    exact hid
+  | one =>
+    refine ⟨1, one_ne_zero, one_pow _, ?_⟩
+    simp
+  | mul x y _ _ hx hy =>
+    obtain ⟨μx, hμx0, hμx1, hμx⟩ := hx
+    obtain ⟨μy, hμy0, hμy1, hμy⟩ := hy
+    refine ⟨μx * μy, mul_ne_zero hμx0 hμy0, by rw [mul_pow, hμx1, hμy1], ?_⟩
+    rw [hmap] at hμx hμy ⊢
+    simp only [Units.val_mul]
+    rw [Matrix.map_mul, Matrix.transpose_mul]
+    calc (Matrix.map (y : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
+          (Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
+          ((x : Matrix (Fin d) (Fin d) K) * (y : Matrix (Fin d) (Fin d) K))
+        = (Matrix.map (y : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
+          ((Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
+            (x : Matrix (Fin d) (Fin d) K)) * (y : Matrix (Fin d) (Fin d) K) := by
+          simp only [Matrix.mul_assoc]
+      _ = (μx * μy) • (1 : Matrix (Fin d) (Fin d) K) := by
+          rw [hμx, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hμy, smul_smul]
+  | inv x _ hx =>
+    obtain ⟨μ, hμ0, hμ1, hX⟩ := hx
+    rw [hmap] at hX
+    have hXZ : (x : Matrix (Fin d) (Fin d) K) *
+        ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = 1 := by
+      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+    have hXfZf : Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n) *
+        Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+          (iterateFrobenius K 2 n) = 1 := by
+      rw [← Matrix.map_mul, hXZ, Matrix.map_one _ (map_zero _) (map_one _)]
+    have h1 : (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+        (iterateFrobenius K 2 n)).transpose * (Matrix.map (x : Matrix (Fin d) (Fin d) K)
+        (iterateFrobenius K 2 n)).transpose = 1 := by
+      rw [← Matrix.transpose_mul, hXfZf, Matrix.transpose_one]
+    have h2 : μ • (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+        (iterateFrobenius K 2 n)).transpose = (x : Matrix (Fin d) (Fin d) K) := by
+      calc μ • (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+            (iterateFrobenius K 2 n)).transpose
+          = (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+            (iterateFrobenius K 2 n)).transpose * (μ • (1 : Matrix (Fin d) (Fin d) K)) := by
+            rw [Matrix.mul_smul, Matrix.mul_one]
+        _ = (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+            (iterateFrobenius K 2 n)).transpose * ((Matrix.map (x : Matrix (Fin d) (Fin d) K)
+            (iterateFrobenius K 2 n)).transpose * (x : Matrix (Fin d) (Fin d) K)) := by rw [hX]
+        _ = ((Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+            (iterateFrobenius K 2 n)).transpose * (Matrix.map (x : Matrix (Fin d) (Fin d) K)
+            (iterateFrobenius K 2 n)).transpose) * (x : Matrix (Fin d) (Fin d) K) := by
+            rw [Matrix.mul_assoc]
+        _ = (x : Matrix (Fin d) (Fin d) K) := by rw [h1, Matrix.one_mul]
+    have h3 : (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
+        (iterateFrobenius K 2 n)).transpose = μ⁻¹ • (x : Matrix (Fin d) (Fin d) K) := by
+      rw [← h2, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
+    refine ⟨μ⁻¹, inv_ne_zero hμ0, by rw [inv_pow, hμ1], ?_⟩
+    rw [hmap]
+    rw [h3, Matrix.smul_mul, hXZ]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem recipeOmegaMinus_inn {m q : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeOmegaMinus m q Q) :
+    LargeEvenRecipeOmegaMinus m q fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, _, _, hK, b, c, hbc, hQ⟩ := h
+  exact ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ, subset_rfl⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem recipeSuzuki_inn {a : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeSuzuki a Q) :
+    LargeEvenRecipeSuzuki a fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, _, _, hK, hQ⟩ := h
+  exact ⟨K, inferInstance, inferInstance, hK, hQ, subset_rfl⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem recipeChevalley_inn {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ} {q : ℕ} {derived : Bool}
+    {Q : LargeEvenRawCont} (h : LargeEvenRecipeChevalley A q derived Q) :
+    LargeEvenRecipeChevalley A q derived fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, _, _, hK, hQ⟩ := h
+  exact ⟨K, inferInstance, inferInstance, hK, hQ,
+    fun φ hφ => Subgroup.subset_closure (Set.mem_union_left _ hφ)⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTLabel_lam2_D {s n : ℕ} (hn : 1 ≤ n) (hs : 3 ≤ s) :
+    LargeEvenInLambda2 ⟨.D, s, n⟩ := by
+  show 1 ≤ n ∧ 3 ≤ s
+  exact ⟨hn, hs⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggTUClA_lambda2_A {k n : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
+    (hk1 : k = 1 → 2 ≤ n) : LargeEvenInLambda2 ⟨.A, k, n⟩ := by
+  unfold LargeEvenInLambda2
+  exact ⟨hn, hk, hk1⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTLabel_lam2_twD {s n : ℕ} (hn : 1 ≤ n) (hs : 2 ≤ s) :
+    LargeEvenInLambda2 ⟨.twD, s, n⟩ := by
+  show 1 ≤ n ∧ 2 ≤ s
+  exact ⟨hn, hs⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTLabel_lam2_A1 {n : ℕ} (hn : 2 ≤ n) :
+    LargeEvenInLambda2 ⟨.A, 1, n⟩ := by
+  show 1 ≤ n ∧ 1 ≤ 1 ∧ (1 = 1 → 2 ≤ n)
+  exact ⟨by omega, le_refl 1, fun _ => hn⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTLabel_lam2_twA3 {n : ℕ} (hn : 1 ≤ n) :
+    LargeEvenInLambda2 ⟨.twA, 3, n⟩ := by
+  show 1 ≤ n ∧ 2 ≤ 3 ∧ (3 = 2 → 2 ≤ n)
+  exact ⟨hn, by norm_num, fun h => absurd h (by norm_num)⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTLabel_lam2_A3 {n : ℕ} (hn : 1 ≤ n) :
+    LargeEvenInLambda2 ⟨.A, 3, n⟩ := by
+  show 1 ≤ n ∧ 1 ≤ 3 ∧ (3 = 1 → 2 ≤ n)
+  exact ⟨hn, by norm_num, fun h => absurd h (by norm_num)⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggNbrLSideUni_split_twA {ℓ n : ℕ} (h : LargeEvenSplit 3 ⟨.twA, ℓ, n⟩) :
+    3 ∣ 2 ^ n + 1 := by
+  rcases h with ⟨hu, -⟩ | ⟨-, -, h3⟩ | ⟨h, -⟩ | ⟨hn, -⟩
+  · exact absurd hu (by simp [LargeEvenUntwisted])
+  · exact h3
+  · rcases h with h | h <;> simp at h
+  · subst hn
+    norm_num
+
+end CFSG.StandardType
+
+namespace CFSG.GGQ2Prime
+open Subgroup
+open CFSG.Assembly
+
+public theorem rawDatumLegacy_exists {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
+    (h : LargeEvenRawDatumLegacy lab Q) : ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)),
+      Q R I F := by
+  obtain ⟨tag, rank, n⟩ := lab
+  cases tag <;> dsimp only [LargeEvenRawDatumLegacy] at h <;> (try split_ifs at h) <;>
+    (repeat' (obtain ⟨_, h⟩ := h)) <;> exact ⟨_, _, _, _, h⟩
+
+end CFSG.GGQ2Prime
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Assembly
+
+public theorem tcDict_label_B2der {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
+    (h : lab.tag = .B2der) : lab = ⟨.B2der, 0, 1⟩ := by
+  obtain ⟨tg, r, m⟩ := lab
+  obtain rfl : tg = .B2der := h
+  obtain ⟨-, hr, hm⟩ : 1 ≤ m ∧ r = 0 ∧ m = 1 := hlab
+  subst hr hm
+  rfl
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Assembly
+
+public theorem tcDict_label_G2der {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
+    (h : lab.tag = .G2der) : lab = ⟨.G2der, 0, 1⟩ := by
+  obtain ⟨tg, r, m⟩ := lab
+  obtain rfl : tg = .G2der := h
+  obtain ⟨-, hr, hm⟩ : 1 ≤ m ∧ r = 0 ∧ m = 1 := hlab
+  subst hr hm
+  rfl
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public lemma tabcNPos {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) : 1 ≤ lab.n := by
+  have := hlab
+  simp only [LargeEvenInLambda2] at this
+  exact this.1
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10GTri
+open CFSG.Assembly
+
+public theorem tri_inn_mem_idImage {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (K : Type) [Field K]
+    (H : Subgroup (LargeEvenChevGL A K)) (g : LargeEvenCenterQuot H) :
+    (MulAut.conj g : MulAut (LargeEvenCenterQuot H)) ∈ LargeEvenChevIDImage A K H :=
+  Subgroup.subset_closure (Or.inl ⟨g, rfl⟩)
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10GTri
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem largeEvenSplit_of_halfSplit_twF4 {p : ℕ} {lab : LargeEvenLabel}
+    (ht : lab.tag = .twF4) (h : LargeEvenHalfSplit p lab True) : LargeEvenSplit p lab := by
+  rcases h with h | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
+  · exact h
+  all_goals simp [ht] at h
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem tpa8r_inLambda2_a51 : LargeEvenInLambda2 ⟨.A, 5, 1⟩ := by simp [LargeEvenInLambda2]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.StandardType.KG.kgt_largeEvenInLambda2_twA (r f : ℕ) (hr : 2 ≤ r) (hf1 : 1 ≤ f)
+    (hf2 : r = 2 → 2 ≤ f) :
+    LargeEvenInLambda2 (⟨.twA, r, f⟩ : LargeEvenLabel) :=
+  ⟨hf1, hr, hf2⟩
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public lemma ggK1Dk_lambda2_twA (n r : ℕ) (hn : 1 ≤ n) (hr : 2 ≤ r) (h : r = 2 → 2 ≤ n) :
+    LargeEvenInLambda2 (⟨.twA, r, n⟩ : LargeEvenLabel) := by
+  simp only [LargeEvenInLambda2]
+  exact ⟨hn, hr, h⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public lemma ggK1Dk_lambda2_A (n r : ℕ) (hn : 1 ≤ n) (hr : 1 ≤ r) (h : r = 1 → 2 ≤ n) :
+    LargeEvenInLambda2 (⟨.A, r, n⟩ : LargeEvenLabel) := by
+  simp only [LargeEvenInLambda2]
+  exact ⟨hn, hr, h⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem uniPSU2_scalars_subgroupOf_slTwo_eq_bot {F : Type} [Field F] [CharP F 2] :
+    (LargeEvenScalars (Fin 2) F).subgroupOf (LargeEvenSLGroup (Fin 2) F) = ⊥ := by
+  rw [eq_bot_iff]
+  intro g hg
+  rw [Subgroup.mem_subgroupOf] at hg
+  obtain ⟨c, hc⟩ := hg
+  have hdet : Matrix.GeneralLinearGroup.det (g : Matrix.GeneralLinearGroup (Fin 2) F) = 1 := g.2
+  rw [← hc, Matrix.GeneralLinearGroup.det_scalar] at hdet
+  simp only [Fintype.card_fin] at hdet
+  have h1 : (c : F) ^ 2 = 1 := by simpa using congrArg Units.val hdet
+  have h2 : ((c : F) - 1) ^ 2 = 0 := by
+    have : ((c : F) - 1) ^ 2 = (c : F) ^ 2 - 2 * c + 1 := by ring
+    have two0 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
+    rw [this, h1, two0]
+    linear_combination two0
+  have h3 : (c : F) = 1 := sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h2)
+  have hc1 : c = 1 := Units.ext h3
+  rw [hc1, map_one] at hc
+  exact Subgroup.mem_bot.mpr (Subtype.ext hc.symm)
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem l6cL_dvd_of_split_twE6 {m : ℕ}
+    (h : LargeEvenSplit 3 (⟨.twE6, 0, m⟩ : LargeEvenLabel)) : 3 ∣ 2 ^ m + 1 := by
+  rcases h with ⟨huntw, -⟩ | ⟨-, -, hdvd⟩ | ⟨h, -⟩ | ⟨hn1, -⟩
+  · simp [LargeEvenUntwisted] at huntw
+  · exact hdvd
+  · rcases h with h | h <;> simp at h
+  · have hm1 : m = 1 := by simpa using hn1
+    rw [hm1]; norm_num
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+open CFSG.Assembly
+
+public theorem lemma119_innSet_sp {K : Type} [Field K] {m : ℕ} (H : Subgroup (GL (Fin m ⊕ Fin m) K))
+    (hH : H ≤ LargeEvenSpGroup K m) :
+    LargeEvenInnSet (LargeEvenProj H) ⊆
+      LargeEvenMatConjImage (LargeEvenProjMk H) (LargeEvenGSpSet K m) :=
+  lemma119_innSet_gen H _ (fun h hh => ⟨1, one_ne_zero, by
+    rw [one_smul]; exact StandardType.spForm_of_mem_spGroup (hH hh)⟩)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+open CFSG.Assembly
+
+public theorem lemma119_innSet_su {K : Type} [Field K] [CharP K 2] {d n : ℕ} (H : Subgroup (GL (Fin d) K))
+    (hH : H ≤ LargeEvenSUGroup (Fin d) K (2 ^ n)) :
+    LargeEvenInnSet (LargeEvenProj H) ⊆
+      LargeEvenMatConjImage (LargeEvenProjMk H) (LargeEvenGUSet (Fin d) K (2 ^ n)) :=
+  lemma119_innSet_gen H _ (fun _h hh => StandardType.su_mem_gu (hH hh))
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+open CFSG.Assembly
+
+public theorem lemma119_recipeLinear_inn {d N : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeLinear d N Q) :
+    LargeEvenRecipeLinear d N fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
+  exact ⟨K, hF, hfin, hK, ⟨hQ, lemma119_innSet_gen _ _ (fun _ _ => Set.mem_univ _)⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem recipeTwisted_inn {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
+    {ρ : Equiv.Perm (Fin r)} {m n : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeTwisted A ρ m n Q) :
+    LargeEvenRecipeTwisted A ρ m n fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, _, _, hK, hQ⟩ := h
+  exact ⟨K, inferInstance, inferInstance, hK, hQ, innSet_subset_chevID _⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem orthTTwATwo_lambda2_A {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n)
+    (h : m = 2 → 2 ≤ n) :
+    LargeEvenInLambda2 (⟨.A, m - 1, n⟩ : LargeEvenLabel) := by
+  simp only [LargeEvenInLambda2]
+  omega
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.LocalAnalysis.GLTheoremA.FP
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.LocalAnalysis.GLTheoremA.MI
+
+public theorem marking_or_split {X : Type} [Group X] {P₁ P₂ : LargeEvenMarkProp X}
+    (h : CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P₁ lab R I F θ ∨ P₂ lab R I F θ) :
+    CFSG.Assembly.LargeEvenMarking X P₁ ∨ CFSG.Assembly.LargeEvenMarking X P₂ := by
+  obtain ⟨hX, lab, hlab, hraw⟩ := h
+  have h' : CFSG.Assembly.LargeEvenRawDatum lab fun R _ I F =>
+      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ θ, P₁ lab R I F θ) ∨
+      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ θ, P₂ lab R I F θ) := by
+    refine Canonical.largeEvenRawDatum_mono ?_ hraw
+    rintro R _ I F ⟨hs, hna, θ, hθ | hθ⟩
+    exacts [Or.inl ⟨hs, hna, θ, hθ⟩, Or.inr ⟨hs, hna, θ, hθ⟩]
+  rcases canonRawDatum_or h' with h1 | h2
+  · exact Or.inl ⟨hX, lab, hlab, h1⟩
+  · exact Or.inr ⟨hX, lab, hlab, h2⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.FP
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+open CFSG.Assembly
+
+public theorem lemma119_recipeSymplectic_inn {m q : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeSymplectic m q false Q) :
+    LargeEvenRecipeSymplectic m q false fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
+  exact ⟨K, hF, hfin, hK, ⟨hQ, lemma119_innSet_sp _ le_rfl⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+open CFSG.Assembly
+
+public theorem lemma119_recipeSymplecticDer_inn {m q : ℕ} {Q : LargeEvenRawCont}
+    (h : LargeEvenRecipeSymplectic m q true Q) :
+    LargeEvenRecipeSymplectic m q true fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
+  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
+  have hder : ⁅LargeEvenSpGroup K m, LargeEvenSpGroup K m⁆ ≤ LargeEvenSpGroup K m :=
+    Subgroup.commutator_le.2 fun a ha b hb => by
+      rw [commutatorElement_def]
+      exact (LargeEvenSpGroup K m).mul_mem ((LargeEvenSpGroup K m).mul_mem
+        ((LargeEvenSpGroup K m).mul_mem ha hb) ((LargeEvenSpGroup K m).inv_mem ha))
+        ((LargeEvenSpGroup K m).inv_mem hb)
+  exact ⟨K, hF, hfin, hK, ⟨hQ, lemma119_innSet_sp _ hder⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA

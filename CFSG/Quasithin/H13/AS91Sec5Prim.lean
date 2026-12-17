@@ -103,3 +103,14 @@ theorem stmt5_2u_of_max (h12 : Stmt5_Max12) (h13 : Stmt5_Max13) : Stmt5_2u := by
   exact ⟨c.gen1_of_max12 (h12 G z hJ c).1, c.gen3_of_max13 (h13 G z hJ c)⟩
 
 end CFSG.Quasithin.H13.AS91
+
+end
+
+namespace CFSG.Quasithin.H13.AS91.Loc49
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
+
+public theorem T_le_G1 : (c.T : Subgroup G) ≤ c.G1 :=
+  c.T_le.trans (le_inf_iff.mp c.G13_le_inf).1
+
+end CFSG.Quasithin.H13.AS91.Loc49

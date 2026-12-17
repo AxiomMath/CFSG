@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightBar
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -16,9 +18,6 @@ theorem supp2_indVec {n : ℕ} (I : Finset (Fin n)) : supp2 (indVec I) = I := by
   ext i
   rw [mem_supp2]
   by_cases hi : i ∈ I <;> simp [indVec, hi]
-
-theorem card_compl_eight {I : Finset (Fin 8)} (hI : I.card = 4) : Iᶜ.card = 4 := by
-  rw [Finset.card_compl, Fintype.card_fin, hI]
 
 theorem klein8_mul_self {d : ℕ} {I : Finset (Fin d)} (hI : I.card = 4) (hIc : Iᶜ.card = 4)
     {σ : Perm (Fin d)} (hσ : σ ∈ klein8 I) : σ * σ = 1 := by
@@ -98,14 +97,14 @@ theorem thetaN_le_setStab {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 M) {I : Finset
 theorem card_thetaN_le {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 M) {I : Finset (Fin 8)}
     (hI : I.card = 4) (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) :
     Nat.card (C.thetaN x) ≤ 16 :=
-  card_le_sixteen hI (card_compl_eight hI) (C.isPGroup_thetaN x) (thetaN_le_setStab D hx hI hπ)
+  card_le_sixteen hI (card_compl_four hI) (C.isPGroup_thetaN x) (thetaN_le_setStab D hx hI hπ)
     (thetaN_normalized D hx hπ (Or.inl rfl)) (thetaN_normalized D hx hπ (Or.inr rfl))
 
 theorem klein8_le_thetaN (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 M)
     {I : Finset (Fin 8)} (hI : I.card = 4)
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) : klein8 I ≤ C.thetaN x := by
   classical
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   set Lam : Subgroup G := CMOf M x ⊓ ((klein8 I).comap C.θ).map M.subtype with hLam
   have hmemLam : ∀ g : G, g ∈ Lam ↔
       g ∈ CMOf M x ∧ ∃ hg : g ∈ M, C.θ ⟨g, hg⟩ ∈ klein8 I := by
@@ -163,7 +162,7 @@ theorem theta_TOf_eq (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Op
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) :
     ((TOf M x).subgroupOf M).map C.θ = klein8 I :=
   (Subgroup.eq_of_le_of_card_ge (klein8_le_thetaN D hR hx hI hπ)
-    (by rw [card_klein8 hI (card_compl_eight hI)]; exact card_thetaN_le D hx hI hπ)).symm
+    (by rw [card_klein8 hI (card_compl_four hI)]; exact card_thetaN_le D hx hI hπ)).symm
 
 theorem elem_le (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     (hx : x ∈ CFSG.Open.pCoreOf 2 M) {I : Finset (Fin 8)} (hI : I.card = 4)
@@ -209,7 +208,7 @@ theorem elem_le (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
         Subgroup.mem_centralizer_iff.1 hqE (m : G) hmE
       have := D.piQ_conj m q q (by rw [Subgroup.coe_inv, hc]; group)
       exact this.symm
-    have hlt := card_mul_card_lt hI (card_compl_eight hI) hFN hbot hAU hZpA hZpfix
+    have hlt := card_mul_card_lt hI (card_compl_four hI) hFN hbot hAU hZpA hZpfix
     have hcardZ := D.card_eq_card_inf_R_mul hZgQ
     have hcardB := D.card_eq_card_inf_R_mul hqBQ
     have hRB : C.qB ⊓ Rc X = Rc X := inf_eq_right.2 (C.Rc_le_qB hQ hR)
@@ -239,7 +238,7 @@ theorem conj_qB_eq_of_le_TOf (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) {g : G}
     (hg : conjSubgroup g C.qB ≤ TOf M x) : conjSubgroup g C.qB = C.qB := by
   obtain ⟨-, hEq⟩ := elem_le D hR hx hI hπ hg
-    (isElemAbelian_conjSubgroup (C.isElemAbelian_qB (C.Q_comm hR)) g)
+    (GF2n.Tim78.isElemAbelian_conjSubgroup (C.isElemAbelian_qB (C.Q_comm hR)) g)
   exact hEq (Subgroup.card_map_of_injective (MulAut.conj g).injective)
 
 theorem mem_M_of_conj_qB_le_TOf (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}

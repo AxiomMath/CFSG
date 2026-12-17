@@ -60,7 +60,7 @@ theorem fixedRootSelectorOf_evenLieType_U3 :
   obtain ⟨hD', ⟨eQ⟩⟩ := isComponent_of_fixedRootDatumOf d hSs hSnab
   obtain ⟨a, b, hab⟩ := hSnab
   exact ⟨catSU3EvenOuterList n D hDs ⟨a, b, fun h => hab (Subtype.ext h)⟩ heven α d.orderOf_eq
-    hout _ hD' (LieType.CurtisTits.lieModel_of_mulEquiv eQ.symm hS), hout⟩
+    hout _ hD' (LieModel.of_mulEquiv eQ.symm hS), hout⟩
 
 theorem fixedRootSelectorOf_evenLieType_Sz :
     FixedRootSelectorOf T_Sz SurvSz fun D _ => EvenLieType D := by
@@ -72,7 +72,7 @@ theorem fixedRootSelectorOf_evenLieType_Sz :
   obtain ⟨hD', ⟨eQ⟩⟩ := isComponent_of_fixedRootDatumOf d hSs hSnab
   obtain ⟨a, b, hab⟩ := hSnab
   exact ⟨catSzEvenOuterList n D hDs ⟨a, b, fun h => hab (Subtype.ext h)⟩ heven α d.orderOf_eq
-    hout _ hD' (LieType.CurtisTits.lieModel_of_mulEquiv eQ.symm hS), hout⟩
+    hout _ hD' (LieModel.of_mulEquiv eQ.symm hS), hout⟩
 
 end Selector
 

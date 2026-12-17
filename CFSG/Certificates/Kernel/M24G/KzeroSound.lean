@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.M24G.ReplayFacts
 import CFSG.Certificates.Kernel.M24G.IdxSound
 import CFSG.Certificates.Kernel.M24G.FixOctSound
 public import CFSG.Certificates.Kernel.M24G.DuadSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.E1Sections
 public import CFSG.Quasithin.Background.E1Util
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -63,30 +65,6 @@ end Series
 section Aux
 
 variable {G : Type*} [Group G]
-
-private theorem le_normalizer_sup' {K S₁ S₂ : Subgroup G}
-    (h₁ : K ≤ Subgroup.normalizer (S₁ : Set G)) (h₂ : K ≤ Subgroup.normalizer (S₂ : Set G)) :
-    K ≤ Subgroup.normalizer ((S₁ ⊔ S₂ : Subgroup G) : Set G) := by
-  intro g hg
-  have e₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (h₁ hg)
-  have e₂ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (h₂ hg)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, e₁, e₂]
-
-theorem le_normalizer_inf_of_le_normalizer {K N : Subgroup G}
-    (hKN : K ≤ Subgroup.normalizer (N : Set G)) :
-    K ≤ Subgroup.normalizer ((K ⊓ N : Subgroup G) : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hKN hk) w]
-  constructor
-  · rintro ⟨hwK, hwX⟩
-    exact ⟨K.mul_mem (K.mul_mem hk hwK) (K.inv_mem hk), hwX⟩
-  · rintro ⟨hwK, hwX⟩
-    refine ⟨?_, hwX⟩
-    have := K.mul_mem (K.mul_mem (K.inv_mem hk) hwK) hk
-    simpa [mul_assoc] using this
 
 theorem mul_pow_eq_of_mem_normalizer {O : Subgroup G} {a o : G}
     (ha : a ∈ Subgroup.normalizer (O : Set G)) (ho : o ∈ O) (m : ℕ) :
@@ -170,7 +148,7 @@ theorem ten_three_data {T X Y K H : Subgroup G} [Y.Normal]
   have hKX : K ≤ Subgroup.normalizer (X : Set G) :=
     hKle.trans (sup_le Subgroup.le_normalizer hTX)
   have hKKX : K ≤ Subgroup.normalizer ((K ⊓ X : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le_normalizer hKX
+    le_normalizer_inf_self hKX
   have hKbXb : Kb ≤ Subgroup.normalizer (Xb : Set (G ⧸ Y)) := by
     rintro _ ⟨k, hk, rfl⟩
     exact Subgroup.le_normalizer_map π ⟨k, hKKX hk, rfl⟩
@@ -181,7 +159,7 @@ theorem ten_three_data {T X Y K H : Subgroup G} [Y.Normal]
   have hTb2 : IsPGroup 2 (T.map π) := hT2.map π
   have hTbK : T.map π ≤ Kb := Subgroup.map_mono hTK
   have h3 : ∀ x ∈ Kb, ∃ k : ℕ, x ^ 2 ^ k ∈ Xb := fun x hx =>
-    exists_pow_mem_of_mem_sup hTb2 (hTbK.trans hKbXb) (hKb_eq ▸ hx)
+    RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hTb2 (hTbK.trans hKbXb) (hKb_eq ▸ hx)
   have h4 : ∀ x ∈ Xb, ∃ k : ℕ, x ^ p ^ k ∈ Db := by
     intro x hx
     obtain ⟨k, hk⟩ := exists_pow_mem_pCore_of_oTwoP_eq_top h ⟨x, hx⟩
@@ -197,7 +175,7 @@ theorem ten_three_data {T X Y K H : Subgroup G} [Y.Normal]
     rw [inf_eq_left.mpr hDbX] at e1
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hD2
     have e2 : Xb.relIndex (T.map π ⊔ Xb) = Xb.relIndex (T.map π) :=
-      B6.relIndex_sup_eq_of_le_normalizer (hTbK.trans hKbXb)
+      relIndex_sup_of_le_normalizer_ctl (hTbK.trans hKbXb)
     obtain ⟨b, hb⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hTb2 Xb
     have hKb_eq' : Kb = T.map π ⊔ Xb := by rw [hKb_eq, sup_comm]
     have e4 : Xb.relIndex Kb = 2 ^ b := by rw [hKb_eq', e2, hb]
@@ -207,7 +185,7 @@ theorem ten_three_data {T X Y K H : Subgroup G} [Y.Normal]
     exact (piNum_two_pow p b).mul ((piNum_prime_pow hp m).mul (piNum_two_pow p a))
   have hXbsolv : Group.IsSolvable Xb :=
     isSolvable_of_pow_mem (p := p) hDbX hXbN h4
-      (hN := isSolvable_of_isPGroup_two hD2)
+      (hN := H13.S126T2.isSolvable_of_isPGroup hD2)
   have hKbsolv : Group.IsSolvable Kb :=
     isSolvable_of_pow_mem (p := 2) hXbKb hKbXb h3 (hN := hXbsolv)
   have hZ2 : IsTwoClosed (preO2 K Y) := ten_two hT hXH hK'
@@ -296,7 +274,7 @@ theorem ten_three_data {T X Y K H : Subgroup G} [Y.Normal]
     rwa [pow_add, pow_mul]
   have hA2 : ∀ q ∈ K, ∃ k : ℕ, q ^ 2 ^ k ∈ R := by
     intro q hq
-    obtain ⟨j, hj⟩ := exists_pow_mem_of_mem_sup hT2 (hTK.trans hKKX) (hK1 ▸ hq)
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 (hTK.trans hKKX) (hK1 ▸ hq)
     exact ⟨j, Subgroup.mem_sup_left hj⟩
   have hRn : K ≤ Subgroup.normalizer (R : Set G) := le_normalizer_sup' hKKX hKZ
   exact ⟨R, rfl, hRK, hRn, le_sup_right, hA1, hA2⟩

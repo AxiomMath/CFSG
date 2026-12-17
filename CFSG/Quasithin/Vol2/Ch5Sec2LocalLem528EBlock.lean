@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528EHerm
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,20 +15,6 @@ open CFSG.LieType.BorelTits
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem blockU_mul_self {L : Subgroup G} (hL : IsShort2 L) {u : G} (hu : u ∈ blockU L) :
-    u * u = 1 := by
-  have := hL.2.2.1.2 u hu
-  rwa [sq] at this
-
-theorem blockU_comm {L : Subgroup G} (hL : IsShort2 L) {a b : G} (ha : a ∈ blockU L)
-    (hb : b ∈ blockU L) : a * b = b * a :=
-  Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hL.2.2.1.1 hb)).2 a
-    (Subgroup.mem_inf.mp (hL.2.2.1.1 ha)).1
-
-theorem le_normalizer_blockU (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (blockU L : Set G) :=
-  le_normalizer_commutator_of (le_normalizer_pCoreOf 2 L) Subgroup.le_normalizer
 
 theorem card_blockU_ge [Finite G] {L : Subgroup G} {m : ℕ} (hL : IsOmega4MinusBlock L m) :
     (2 ^ m) ^ 4 ≤ Nat.card (blockU L) := by
@@ -50,7 +38,7 @@ theorem exists_fixed_of_pow [Finite G] {L : Subgroup G} {m : ℕ} (hm : 1 ≤ m)
     ∃ u ∈ blockU L, u ≠ 1 ∧ y * u * y⁻¹ = u := by
   obtain ⟨⟨hS, -, -⟩, -, hc, K, _, _, _, hK, π, hπs, -, -, -, -, -, -, β, hβs, -, hβe⟩ := hL
   set U := blockU L with hU
-  have hLN : L ≤ Subgroup.normalizer (U : Set G) := le_normalizer_blockU L
+  have hLN : L ≤ Subgroup.normalizer (U : Set G) := C1GN.le_normalizer_blockU' L
   have hyN : y ∈ Subgroup.normalizer (U : Set G) := hLN hy
   set cy : MulAut ↥U := conjAct U ⟨y, hyN⟩ with hcy
   have hcy_apply : ∀ u : ↥U, ((cy u : ↥U) : G) = y * u * y⁻¹ := fun u => by
@@ -64,7 +52,7 @@ theorem exists_fixed_of_pow [Finite G] {L : Subgroup G} {m : ℕ} (hm : 1 ≤ m)
   set π' : ↥(StatedSL 2 K) →* ↥(autOn L U) := π with hπ'
   have hπs' : Function.Surjective π' := hπs
   obtain ⟨A, hA⟩ := hπs' ⟨cy, hcyL⟩
-  obtain ⟨u₁, hu₁U, hu₁Z⟩ := IsConcreteLE.exists_of_lt hS.2.2.2.2.1
+  obtain ⟨u₁, hu₁U, hu₁Z⟩ := exists_mem_notMem_of_lt hS.2.2.2.2.1
   have hK4 : ∃ s : Finset K, s.card = 4 := by
     have := Fintype.ofFinite K
     obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4) (by
@@ -131,7 +119,7 @@ theorem exists_fixed_of_pow [Finite G] {L : Subgroup G} {m : ℕ} (hm : 1 ≤ m)
       hA'
     simpa [hMdef] using this
   obtain ⟨X, hX0, hXh, hXA⟩ :=
-    Herm.exists_herm_fixed (Herm.pow_two_pow_two_pow_eq hK) hdet hM1 hpow
+    Herm.exists_herm_fixed (frob_frob hK) hdet hM1 hpow
   have hXD : Multiplicative.ofAdd X ∈ (FFModel.twistTensor m (StatedSL 2 K)).sec := hXh
   set m₀ : ↥(FFModel.twistTensor m (StatedSL 2 K)).sec := ⟨Multiplicative.ofAdd X, hXD⟩ with hm₀
   have hact : (FFModel.twistTensor m (StatedSL 2 K)).act A (Multiplicative.ofAdd X) =

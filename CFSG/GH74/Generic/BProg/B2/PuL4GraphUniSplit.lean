@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.PumpupTableSp4
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowO
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem central_quotient_sl2 {F : Type} [Field F] {Y X : Type} [Group Y] [Group 
   · right
     have hc : ∀ z ∈ center Y, eY z = 1 ∨ eY z = -1 := by
       intro z hz
-      apply (CFSG.ComponentClassification.OddSelector.mem_center_sl_two_iff _).mp
+      apply (mem_center_SL_iff _).mp
       rw [mem_center_iff]
       intro g
       obtain ⟨y, rfl⟩ := eY.surjective g
@@ -58,7 +59,7 @@ theorem false_of_uni_split {N : Type} [Group N] [Finite N] {H L : Subgroup N} {t
     (hσs : Function.Surjective σ) (hσk : σ.ker ≤ center Y) (eLX : ↥L ≃* X) : False := by
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
   have hk : ringChar F ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   rcases central_quotient_sl2 eY σ hσs hσk with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact PumpupTableSp4.false_of_sl2_component hs hk (eLX.trans e)
   · exact PumpupTableOmega3.false_of_psl2_component hs hp hp2

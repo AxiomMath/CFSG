@@ -351,7 +351,7 @@ theorem exists_mem_minusU_flagMap_eq (hn : 4 ≤ n) {M D' : ℕ}
     change (stdFlag D.idx k).map (minusRep n K b c h) = (stdFlag D.idx k).map (slRep u)
     have e : minusRep n K b c h = slRep u := by
       refine LinearMap.ext fun v => ?_
-      rw [hρh, slRep_apply, LinearEquiv.coe_coe, hUv]
+      rw [hρh, slRep_apply, LinearEquiv.coe_toLinearMap, hUv]
     rw [e]
   · have hx' := (mem_minusU_iff_isUniTriM hirr).mp hx
     rw [minusRep_eq_mulVecLin, isUniTriM_iff_mulVec] at hx'

@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.AschTight.SDStructure
 public import CFSG.ClassicalInvolution.AschTight.TzFusion
 public import CFSG.ClassicalInvolution.AschTight.E3OddAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,16 +16,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {t y : G} (ht : t * t = 1)
-    (hy : y ∈ Subgroup.zpowers t) : y = 1 ∨ y = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 theorem false_of_card_centralizer_eq_two [Finite G] {V Q : Subgroup G} (hV4 : Nat.card V = 4)
     (hVN : V ≤ Subgroup.normalizer (Q : Set G)) (hQ4 : 4 ∣ Nat.card Q)
@@ -93,7 +87,7 @@ theorem mem_of_mem_normalizer_imp [Finite G] {R T : Subgroup G} {t : G} (hT2 : I
   have hnorm : ∀ y ∈ T, y * y = 1 → y * t * y⁻¹ ∈ R ⊔ Subgroup.zpowers t →
       y ∈ Subgroup.normalizer ((R ⊔ Subgroup.zpowers t : Subgroup G) : Set G) := by
     intro y hyT hy2 hyt
-    refine mem_normalizer_of_mul_self_eq_one hy2 fun x hx => ?_
+    refine normalizer_of_stable hy2 fun x hx => ?_
     have hle : R ⊔ Subgroup.zpowers t ≤
         (R ⊔ Subgroup.zpowers t).comap (MulAut.conj y).toMonoidHom := by
       refine sup_le (fun r hr => ?_) (Subgroup.zpowers_le.mpr hyt)
@@ -150,7 +144,7 @@ theorem mem_of_mem_normalizer_imp [Finite G] {R T : Subgroup G} {t : G} (hT2 : I
       rwa [inv_inv] at h2
     have hcR : c ∉ R := by rw [← hc]; exact hmin (e + 1) (by omega)
     obtain ⟨r, hr, hrc⟩ : ∃ r ∈ R, c * t = r :=
-      ⟨_, (mem_or_mul_mem_of_mem_sup_zpowers ht2 (hTN htT) hcP).resolve_left hcR, rfl⟩
+      ⟨_, (mem_or_mul_mem_of_mem_sup ht2 (hTN htT) hcP).resolve_left hcR, rfl⟩
     have hcomm : c * ρ = ρ * c := by
       rw [← hc]
       exact (Commute.self_pow ρ _).symm.eq

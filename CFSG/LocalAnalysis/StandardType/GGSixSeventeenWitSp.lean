@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSL
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestSpFrame
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,15 +20,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Models.Symp
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective mat_apply)
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem equivStatedSp_diagonal (t : Fin n → Kˣ) :
-    CFSG.LieType.Universal.Symplectic.equivStatedSp n K (TauCeti.GLSymplecticFin.diagonal t) =
-      diagSp K n t := by
-  apply mat_injective
-  rw [mat_apply, RestSp.coe_equiv_diagonal, TauCeti.diagGL_coe, mat_diagSp]
-  congr 1
-  funext a
-  rcases a with i | i <;> rfl
 
 @[expose] noncomputable def rootElt (k : Fin n) : StatedSp n K :=
   longBlock K n k (mkSL !![1, 1; 0, 1] (by simp [det_fin_two_of]))
@@ -47,7 +42,7 @@ theorem eq_one_of_commute_rootElt [CharP K 2] {u : Fin n → Kˣ} {k : Fin n}
     exact one_ne_zero (hz hne)
   rw [diagSpEntry_inl, diagSpEntry_inr] at hw
   have hu : u k = (u k)⁻¹ := Units.ext hw
-  exact eq_one_of_mul_self_eq_one (by
+  exact unit_sq_eq_one (by
     calc u k * u k = u k * (u k)⁻¹ := by rw [← hu]
       _ = 1 := mul_inv_cancel _)
 
@@ -77,7 +72,7 @@ theorem card_le_of_diag [Finite K] {p : ℕ} (hp : p.Prime) (hpK : p ∣ Nat.car
     rw [(hu x).1, (hu y).1, huv]
   calc Nat.card X ≤ Nat.card (↥T → rootsOfUnity p K) := Nat.card_le_card_of_injective r hr
     _ = p ^ T.card := by
-      rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_fintype_card,
+      rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_fintype_card,
         Fintype.card_coe]
 
 theorem witness_of_diag [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) {p : ℕ} (hp : p.Prime)
@@ -211,15 +206,15 @@ theorem leviEmbedSL_mem_oneBlock {t : Fin n → Kˣ} {I : Finset (Fin n)}
         Matrix.one_apply_ne (fun h' => h (Sum.inr_injective h'))]
 
 theorem toGL_ggDiagSL_eq [CharP K 2] (δ : Fin n → Kˣ) (hδ : ∏ i, (δ i : K) = 1) :
-    Matrix.SpecialLinearGroup.toGL (ggDiagSL (fun i => (δ i : K)) hδ) = TauCeti.diagGL δ := by
+    Matrix.SpecialLinearGroup.toGL (ggDiagSL (fun i => (δ i : K)) hδ) = Matrix.GeneralLinearGroup.diagonal δ := by
   apply Units.ext
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   rfl
 
 theorem innerDiagA_diagGL_eq {m : ℕ} (t : Fin (m + 1) → Kˣ) :
-    InnerDiagA.diagGL t = TauCeti.diagGL t := by
+    InnerDiagA.diagGL t = Matrix.GeneralLinearGroup.diagonal t := by
   apply Units.ext
-  rw [InnerDiagA.coe_diagGL, TauCeti.diagGL_coe]
+  rw [InnerDiagA.coe_diagGL, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 theorem toGL_conjSL {m : ℕ} (A : GL (Fin (m + 1)) K)
     (u : Matrix.SpecialLinearGroup (Fin (m + 1)) K) :
@@ -283,7 +278,7 @@ theorem ggSixSeventeenWitnessOn_PSpSplit : GGSixSeventeenWitnessOn GGPSpSplit :=
     intro y hy
     obtain ⟨u, hu⟩ := hA₀ y hy
     refine ⟨u, ?_⟩
-    rw [hu, RestSp.frameDiag, equivStatedSp_diagonal, hφ₀a, hψS]
+    rw [hu, RestSp.frameDiag, ggSecFiveBPermSpK_equivStatedSp_diagonal, hφ₀a, hψS]
   obtain ⟨tb, htb⟩ := hframe₀ b hpair.1
   obtain ⟨S, hS⟩ := exists_aligned tb
   obtain ⟨t', ht'⟩ : ∃ t' : Fin n → (GaloisField 2 f)ˣ, t' = flipU S tb := ⟨_, rfl⟩
@@ -384,7 +379,7 @@ theorem ggSixSeventeenWitnessOn_PSpSplit : GGSixSeventeenWitnessOn GGPSpSplit :=
       rw [hN]
       exact SURepair.isQuasisimple_map_of_isQuasisimple hkerφ (isQuasisimple_oneBlock h4 hk₀)
     have hLeq := LinTypeAk.eq_of_isComponentOf_of_le hLc hLN hNle hNq
-    obtain ⟨k', hk'⟩ := SLRep.exists_ne_fin hn2 k₀
+    obtain ⟨k', hk'⟩ := exists_ne_of_two_le hn2 k₀
     have hsp : ∀ k, (Pi.mulSingle k₀ ζu : Fin n → (GaloisField 2 f)ˣ) k ^ p = 1 := by
       intro k
       by_cases hk : k = k₀
@@ -425,7 +420,7 @@ theorem ggSixSeventeenWitnessOn_PSpSplit : GGSixSeventeenWitnessOn GGPSpSplit :=
       rw [leviEmbedSL_injective (hφinj h1)]
       exact Subgroup.one_mem _
     have hLB : L₁ ≤ ψB.range := by
-      rw [← LinSemisimple.commutator_eq_self_of_isQuasisimple hLc.2.2, Subgroup.commutator_le]
+      rw [← commutator_self_eq_of_isQuasisimple hLc.2.2, Subgroup.commutator_le]
       intro y₁ hy₁ y₂ hy₂
       obtain ⟨c₁, hc₁, rfl⟩ := hSL y₁ hy₁
       obtain ⟨c₂, hc₂, rfl⟩ := hSL y₂ hy₂
@@ -442,7 +437,7 @@ theorem ggSixSeventeenWitnessOn_PSpSplit : GGSixSeventeenWitnessOn GGPSpSplit :=
     have hL' : IsComponentOf L₁
         (ψB.range ⊓ Subgroup.centralizer (Set.range fun _ : Unit => b)) := by
       rw [Set.range_const]
-      refine CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hLc
+      refine Assembly.IsComponentOf.of_le_of_le hLc
         (le_inf hLB (hLc.1.trans inf_le_right)) (inf_le_inf_right _ ?_)
       rintro _ ⟨A, rfl⟩
       rw [hψBa, ← hφrange]
@@ -456,7 +451,7 @@ theorem ggSixSeventeenWitnessOn_PSpSplit : GGSixSeventeenWitnessOn GGPSpSplit :=
         exact ⟨fun h => h (), fun h _ => h⟩
     have hti : t' i ≠ 1 := by
       intro h1
-      apply LinSemisimple.false_of_isQuasisimple_of_commute hL'.2.2
+      apply RootPlaneA.false_of_isQuasisimple_of_comm hL'.2.2
       have hLN : L₁ ≤ N := by
         rw [hi, hN]
         rintro _ ⟨A, hA, rfl⟩

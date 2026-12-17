@@ -118,9 +118,4 @@ theorem exists_conj_of_involutions {S : Subgroup G} (φ : ↥S ≃* alternatingG
     exact hs'
   simpa using congrArg Subtype.val hval
 
-theorem card_of_equiv_alt5 {S : Subgroup G} (φ : ↥S ≃* alternatingGroup (Fin 5)) :
-    Nat.card ↥S = 60 := by
-  rw [← card_alt5]
-  exact Nat.card_congr φ.toEquiv
-
 end CFSG.EvenSporadicStandard.HSStd.InvCent

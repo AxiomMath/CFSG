@@ -11,24 +11,12 @@ namespace CFSG.Quasithin.Background.Harris.R1.D4Vert
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open CFSG.Quasithin CFSG.Quasithin.D4Hex
   CFSG.LargeExtraspecial.S63 CFSG.QuasithinUnique
 
-theorem exists_lieModel_d4 :
-    ∃ (X : Type) (_ : Group X), LieModel X .trialityD4 0 2 1 := by
-  refine ⟨DerivedCentralQuotient
-    (twistedFixedGroup .D4 (GaloisField 2 3) (frobenius (GaloisField 2 3) 2)), inferInstance, ?_⟩
-  refine Or.inr (Or.inl ⟨rfl, by decide, ⟨⟨Nat.prime_two, le_rfl, rfl⟩, ?_⟩⟩)
-  refine ⟨GaloisField 2 3, inferInstance, inferInstance, ?_, frobenius (GaloisField 2 3) 2, ?_,
-    ⟨MulEquiv.refl _⟩⟩
-  · rw [GaloisField.card 2 3 (by norm_num)]
-    rfl
-  · intro c
-    exact frobenius_def 2 c
-
 theorem isLieOverTwo_D :
     IsLieOverTwo .trialityD4 0 1 D := by
   obtain ⟨X, _, hX⟩ := exists_lieModel_d4
   obtain ⟨f⟩ := CFSG.Quasithin.trialityD4ModelBridge_of_lieModel X hX
   obtain ⟨g⟩ := nonempty_quasithinTrialityD4Two_equiv
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (f.trans g) hX
+  exact LieModel.of_mulEquiv (f.trans g) hX
 
 
 section Iso

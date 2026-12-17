@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S2SixAut
 public import CFSG.LargeExtraspecial.S2SixSp
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -17,10 +18,6 @@ open LinearMap (BilinForm)
 namespace S2
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-theorem natCard_submodule (W : Submodule (ZMod 2) V) :
-    Nat.card W = 2 ^ finrank (ZMod 2) W := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 theorem card_radFix {q : QuadraticForm (ZMod 2) V} (hq : q.polarBilin.Nondegenerate)
     {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) {m : ℕ}

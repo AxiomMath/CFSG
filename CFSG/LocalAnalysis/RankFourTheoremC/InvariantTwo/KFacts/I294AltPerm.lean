@@ -35,7 +35,7 @@ theorem exists_hom_elemAbelian_commute_of_pow_eq_one {p : ℕ} [hp : Fact p.Prim
     set c : Perm α := σ.cycleOf x with hcdef
     have hcycle : c.IsCycle := isCycle_cycleOf σ hx
     have hcmem : c ∈ σ.cycleFactorsFinset := by
-      rw [hcdef, cycleOf_mem_cycleFactorsFinset_iff, mem_support]
+      rw [hcdef, cycleOf_mem_cycleFactorsFinset_iff, mem_supportFinset_iff]
       exact hx
     have hdisj : Disjoint (σ * c⁻¹) c := disjoint_mul_inv_of_mem_cycleFactorsFinset hcmem
     have hcx : c x ≠ x := by
@@ -50,7 +50,7 @@ theorem exists_hom_elemAbelian_commute_of_pow_eq_one {p : ℕ} [hp : Fact p.Prim
         exact hcx (by rw [hc1]; rfl)
       · exact h1
     have hcp : c ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one c
-    have hsupp : c.support.card = p := by rw [← hcycle.orderOf, hord]
+    have hsupp : c.supportFinset.card = p := by rw [← hcycle.orderOf, hord]
     have hpN : p ≤ N := by
       rw [← hcard, ← hsupp]
       exact Finset.card_le_univ _
@@ -85,7 +85,7 @@ theorem exists_hom_elemAbelian_commute_of_pow_eq_one {p : ℕ} [hp : Fact p.Prim
       rw [Fintype.card_subtype, ← hcard, ← hsupp, ← Finset.card_compl]
       congr 1
       ext y
-      simp [Q, mem_support]
+      simp [Q, mem_supportFinset_iff]
     obtain ⟨B', _, F', hc', hp', hB', hF', hFσ''⟩ :=
       ih (N - p) (by have := hp.out.pos; omega) {y // Q y} hcard' σ'' hσ''p
     set G : B' →* Perm α := (ofSubtype (p := Q)).comp F' with hG

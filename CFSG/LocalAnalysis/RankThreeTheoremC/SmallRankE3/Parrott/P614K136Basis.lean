@@ -48,7 +48,7 @@ theorem exists_basis_plane (C : Submodule F (Fin 3 → F)) (hC : finrank F C = 2
       rw [← hspan, Submodule.span_le]
       rintro _ ⟨i, rfl⟩
       rw [SetLike.mem_coe, LinearMap.mem_ker, Basis.coord_apply, ← hbs i, b.repr_self,
-        Finsupp.single_apply, ite_eq_right (Fin.succ_ne_zero i)]
+        Finsupp.single_apply, ite_eq_right (Fin.succ_ne_zero i).symm]
     have := hle hw
     rwa [LinearMap.mem_ker, Basis.coord_apply] at this
   · rw [← b.sum_repr w, Fin.sum_univ_succ, hw, zero_smul, zero_add]
@@ -125,7 +125,7 @@ theorem adaptedHom_bijective : Function.Bijective (adaptedHom σ b) := by
     refine ⟨σ.symm (mkSL F (LinearMap.toMatrix' L) hdet), ?_⟩
     apply Subtype.ext
     change LinearMap.toMatrix b b (rep σ _) = _
-    rw [rep_apply, MulEquiv.apply_symm_apply, coe_mkSL, Matrix.toLin'_toMatrix', hL,
+    rw [rep_apply, MulEquiv.apply_symm_apply, coe_mkSL, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', hL,
       LinearMap.toMatrix_toLin]
 
 @[expose] noncomputable def adaptedEquiv : K ≃* SL(3, F) :=

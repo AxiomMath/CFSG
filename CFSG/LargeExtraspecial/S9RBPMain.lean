@@ -37,12 +37,12 @@ theorem false_of_isConjCent (hNo : NoA2 S g)
   have hbQ := conj_mem_QG' S h.2 haQ
   set A := S.Lbar g ⊓ Nbar S g t with hA
   set B := S.Lbar ((h : G) * g) ⊓ Nbar S g t with hB
-  have hAc : ∀ a ∈ A, ∀ a' ∈ A, Commute a a' := fun a ha a' ha' => Lbar_comm S haQ ha.1 ha'.1
-  have hBc : ∀ b ∈ B, ∀ b' ∈ B, Commute b b' := fun b hb b' hb' => Lbar_comm S hbQ hb.1 hb'.1
+  have hAc : ∀ a ∈ A, ∀ a' ∈ A, Commute a a' := fun a ha a' ha' => Setting.Lbar_comm S haQ ha.1 ha'.1
+  have hBc : ∀ b ∈ B, ∀ b' ∈ B, Commute b b' := fun b hb b' hb' => Setting.Lbar_comm S hbQ hb.1 hb'.1
   have hA2 : ∀ a ∈ A, a * a = 1 := fun a ha => mul_self_of_mem_Lbar S haQ ha.1
   have hB2 : ∀ b ∈ B, b * b = 1 := fun b hb => mul_self_of_mem_Lbar S hbQ hb.1
-  have htA : t ∈ A := ⟨ht, self_mem_Nbar H ht⟩
-  have htB : t ∈ B := ⟨hth, self_mem_Nbar H ht⟩
+  have htA : t ∈ A := ⟨ht, S5.mem_Nbar_self H ht⟩
+  have htB : t ∈ B := ⟨hth, S5.mem_Nbar_self H ht⟩
   have hAB : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ * b⁻¹ ∈ zpowers t := by
     intro a ha b hbB
     have hbN := Nbar_le_normalizer haQ H.conj_ne (Lbar_mem_Dset ht) hbB.2
@@ -133,7 +133,7 @@ theorem pgl25Step5Residual : PGL25Step5Residual.{u} := by
   apply hβ 1 (by rw [map_one]; exact one_mem _)
   rw [e]
   simp only [OneMemClass.coe_one, one_mul]
-  exact ⟨ht, self_mem_Nbar H ht⟩
+  exact ⟨ht, S5.mem_Nbar_self H ht⟩
 
 theorem pgl25TypeIIResidual : PGL25TypeIIResidual.{u} :=
   pgl25TypeIIResidual_of_step5Residual pgl25Step5Residual

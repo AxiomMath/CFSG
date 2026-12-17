@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc16GQuot
 public import CFSG.Quasithin.EmptyFaithful.S146P12
 public import CFSG.Quasithin.EmptyFaithful.SBc13JM5Quasi
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,15 +18,6 @@ open scoped commutatorElement
 namespace SBc17
 
 variable {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {p : ℕ} {H₀ H₁ H₂ : Subgroup G} {t : G}
-
-theorem mem_of_odd_of_mem_sup {N P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPN : P ≤ Subgroup.normalizer (N : Set G)) {g : G} (hg : g ∈ N ⊔ P)
-    (hodd : Odd (orderOf g)) : g ∈ N := by
-  have hup : oTwoUpper (N ⊔ P) ≤ N :=
-    Der6A.oTwoUpper_le_of_normal_sup le_sup_left
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-        (sup_le Subgroup.le_normalizer hPN)) hP le_sup_right le_rfl
-  exact hup (mem_oTwoUpper_of_odd hg hodd)
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_innerSub (J : Subgroup G) :
@@ -43,14 +36,6 @@ theorem normalizer_le_normalizer_innerSub (J : Subgroup G) :
   refine ⟨fun hk => key g hg k hk, fun hk => ?_⟩
   have h := key g⁻¹ (inv_mem hg) _ hk
   simpa [mul_assoc] using h
-
-theorem exists_mul_of_sup_eq_top_of_comm {V : Type*} [Group V] (hc : ∀ a b : V, a * b = b * a)
-    {A B : Subgroup V} (hsup : A ⊔ B = ⊤) (v : V) : ∃ a ∈ A, ∃ b ∈ B, a * b = v := by
-  let : CommGroup V := { ‹Group V› with mul_comm := hc }
-  have hv : v ∈ A ⊔ B := by
-    rw [hsup]
-    exact Subgroup.mem_top v
-  exact Subgroup.mem_sup.mp hv
 
 theorem le_of_mem_of_card_eq_prime {V : Type*} [Group V] [Finite V] {A D : Subgroup V} {q : ℕ}
     (hq : q.Prime) (hA : Nat.card A = q) {a : V} (haA : a ∈ A) (haD : a ∈ D) (ha1 : a ≠ 1) :
@@ -93,7 +78,7 @@ theorem pow_five_eq_one_of_odd (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p
   have hV₂card := card_imageOTwoQuot_K_five hp5 hred hdec.swap
   have hexp : ∀ v : OTwoQuot (oTwoUpper H), v ^ 5 = 1 := by
     intro v
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup_eq_top_of_comm hcomm hsup v
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup_eq_top hcomm hsup v
     have ha5 : a ^ 5 = 1 := by
       have := pow_card_eq_one' (G := imageOTwoQuot (oTwoUpper H) (oTwoUpper H₁)) (x := ⟨a, ha⟩)
       rw [hV₁card] at this
@@ -149,11 +134,11 @@ theorem inf_innerSub_le_sup (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 
     have hmem : w * (w⁻¹ * x) ∈ innerSub J ⊔ O :=
       mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right h2)
     rw [mul_inv_cancel_left] at hmem
-    exact mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 K) hON hmem
+    exact odd_mem_of_mem_sup_normalizer (pCoreOf_isPGroup 2 K) hON hmem
       (by rw [hx5]; exact ⟨2, by norm_num⟩)
   intro y hy
   obtain ⟨hyK, hyJ⟩ := hy
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_sup_eq_top_of_comm hcomm hsup
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_sup_eq_top hcomm hsup
     (QuotientGroup.mk ⟨y, hyK⟩ : OTwoQuot K)
   have hyD : (QuotientGroup.mk ⟨y, hyK⟩ : OTwoQuot K) ∈ D :=
     mem_imageOTwoQuot_iff.mpr ⟨y, hyK, hyJ, rfl⟩
@@ -191,7 +176,7 @@ theorem not_orderOf_five_of_mem_inf (h36 : A36ForSQTK) (S : Setting146 G T M) {P
   have hON : pCoreOf 2 (oTwoUpper H) ≤ Subgroup.normalizer (cMod J : Set G) := fun o ho =>
     normalizer_le_normalizer_cMod J (hKJ (pCoreOf_le 2 _ ho))
   have hycM : y ∈ cMod J :=
-    mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 (oTwoUpper H)) hON (sup_le_sup_right hK₂c' _ hyin)
+    odd_mem_of_mem_sup_normalizer (pCoreOf_isPGroup 2 (oTwoUpper H)) hON (sup_le_sup_right hK₂c' _ hyin)
       (by rw [hy5]; exact ⟨2, by norm_num⟩)
   exact SBc13.not_mem_of_commutes hX (h36 _ (SQTKHyp.of_sqtkGroup _ hX)) hJc hJq hy5
     (fun x hx => (mem_cMod.mp hycM).2 x hx) hy.2

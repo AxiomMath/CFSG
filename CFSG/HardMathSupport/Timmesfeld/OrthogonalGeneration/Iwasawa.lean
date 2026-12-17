@@ -3,6 +3,7 @@ module
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_12
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Commutator
 public import Mathlib.GroupTheory.GroupAction.Primitive
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

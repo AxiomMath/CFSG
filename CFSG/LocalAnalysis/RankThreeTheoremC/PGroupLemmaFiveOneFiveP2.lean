@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PGroupLemmaFiveOneFive
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,35 +27,13 @@ theorem mul_mul_inv_eq_of_mem_center {a w : G} (ha : a ∈ Y)
   rw [mem_centralizer_iff.mp hw.2 a ha, mul_inv_cancel_right]
 
 omit [Finite G] in
-theorem conj_mem_center {n z : G} (hn : n ∈ normalizer (Y : Set G))
-    (hz : z ∈ Y ⊓ centralizer (Y : Set G)) : n * z * n⁻¹ ∈ Y ⊓ centralizer (Y : Set G) := by
-  refine ⟨(mem_normalizer_iff.mp hn z).mp hz.1, mem_centralizer_iff.mpr fun h hh => ?_⟩
-  have hh' : n⁻¹ * h * n ∈ Y := by
-    have := (mem_normalizer_iff.mp (inv_mem hn) h).mp hh
-    rwa [inv_inv] at this
-  have hc := mem_centralizer_iff.mp hz.2 _ hh'
-  calc h * (n * z * n⁻¹) = n * ((n⁻¹ * h * n) * z) * n⁻¹ := by group
-    _ = n * (z * (n⁻¹ * h * n)) * n⁻¹ := by rw [hc]
-    _ = n * z * n⁻¹ * h := by group
-
-omit [Finite G] in
 theorem normalizer_le_normalizer_center :
     normalizer (Y : Set G) ≤ normalizer ((Y ⊓ centralizer (Y : Set G) : Subgroup G) : Set G) := by
   intro n hn
   rw [mem_normalizer_iff]
   intro z
-  refine ⟨conj_mem_center hn, fun hz => ?_⟩
-  have := conj_mem_center (inv_mem hn) hz
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem le_normalizer_of_forall_conj_mem {P E : Subgroup G}
-    (h : ∀ s ∈ P, ∀ e ∈ E, s * e * s⁻¹ ∈ E) : P ≤ normalizer (E : Set G) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro e
-  refine ⟨h s hs e, fun he => ?_⟩
-  have := h s⁻¹ (inv_mem hs) _ he
+  refine ⟨conj_mem_center_of_normalizer hn, fun hz => ?_⟩
+  have := conj_mem_center_of_normalizer (inv_mem hn) hz
   simpa [mul_assoc] using this
 
 theorem mul_card_le_card_of_lt {p : ℕ} [hp : Fact p.Prime] {A B : Subgroup G} (hB : IsPGroup p B)
@@ -72,14 +53,6 @@ end PGroupL515
 section Extraspecial
 
 variable {p : ℕ} [hp : Fact p.Prime] {Y : Subgroup G}
-
-omit [Fact p.Prime] in
-omit [Finite G] in
-theorem IsExtraspecialExpP.exists_ne (hY : IsExtraspecialExpP p Y) :
-    ∃ a b : Y, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact hY.1 ⟨⟨h⟩⟩
 
 omit [Fact p.Prime] [Finite G] in
 theorem IsExtraspecialExpP.not_le_center (hY : IsExtraspecialExpP p Y) :
@@ -195,7 +168,7 @@ theorem IsExtraspecialExpP.exists_normalized_sq (hY : IsExtraspecialExpP p Y) {P
   set E := zpowers y ⊔ Z with hE
   have hEY : E ≤ Y := sup_le (zpowers_le.mpr hy) inf_le_left
   have hEe : IsElemAbelian p E :=
-    (isElemAbelian_zpowers (hY.2.2 y hy)).sup_of_commute hY.isElemAbelian_center
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hY.2.2 y hy)).sup_of_commute hY.isElemAbelian_center
       fun a ha b hb => mem_centralizer_iff.mp hb.2 a (zpowers_le.mpr hy ha)
   have hZE : Z < E := lt_of_le_of_ne le_sup_right fun h =>
     hyZ (by change y ∈ Z; rw [h]; exact le_sup_left (a := zpowers y) (b := Z) (mem_zpowers y))
@@ -204,7 +177,7 @@ theorem IsExtraspecialExpP.exists_normalized_sq (hY : IsExtraspecialExpP p Y) {P
   have h2 := mul_card_le_card_of_lt hYp hEY'
   rw [hY.card_center] at h1
   rw [hY.2.1] at h2
-  refine ⟨E, hEY, hEe, ?_, le_sup_right, le_normalizer_of_forall_conj_mem fun s hs e he => ?_⟩
+  refine ⟨E, hEY, hEe, ?_, le_sup_right, le_normalizer_of_conj fun s hs e he => ?_⟩
   · have : Nat.card E ≤ p ^ 2 := by
       have h3 : p * Nat.card E ≤ p * p ^ 2 := by rw [← pow_succ']; exact h2
       exact Nat.le_of_mul_le_mul_left h3 hp.out.pos
@@ -218,7 +191,7 @@ theorem IsExtraspecialExpP.exists_normalized_sq (hY : IsExtraspecialExpP p Y) {P
         exact E.mul_mem (le_sup_left (a := zpowers y) (b := Z) (mem_zpowers y))
           (le_sup_right (a := zpowers y) (b := Z) (hyP s hs))
       · change s * z * s⁻¹ ∈ E
-        exact le_sup_right (a := zpowers y) (b := Z) (conj_mem_center (hPX hs) hz)
+        exact le_sup_right (a := zpowers y) (b := Z) (conj_mem_center_of_normalizer (hPX hs) hz)
     exact hle he
 
 theorem IsExtraspecialExpP.forall_conj_mem_center_of_ne (hY : IsExtraspecialExpP p Y)
@@ -250,7 +223,7 @@ theorem IsExtraspecialExpP.forall_conj_mem_center_of_ne (hY : IsExtraspecialExpP
         exact Z.inv_mem (hha s hs) }
   have hFY : F ≤ Y := fun y hy => hy.1
   have hZF : Z ≤ F := fun z hz => ⟨hz.1, fun s hs => Z.mul_mem (Z.inv_mem hz)
-    (conj_mem_center (hPX hs) hz)⟩
+    (conj_mem_center_of_normalizer (hPX hs) hz)⟩
   have hcZ := hY.card_center
   have hEF : ∀ E : Subgroup G, E ≤ Y → Nat.card E = p ^ 2 → Z ≤ E →
       P ≤ normalizer (E : Set G) → E ≤ F := by
@@ -331,20 +304,20 @@ theorem pGroupExtraspecialNormalizer : PGroupExtraspecialNormalizer G := by
     exact (mem_normalizer_iff.mp hnX e).mp (hE₀Y he)
   have hE₂c : Nat.card E₂ = p ^ 2 := by
     rw [card_map_of_injective (MulAut.conj n).injective, hE₀c]
-  have hZE₂ : Z ≤ E₂ := fun z hz => mem_map_conj_iff.mpr (hZE₀ (by
-    simpa using conj_mem_center (inv_mem hnX) hz))
+  have hZE₂ : Z ≤ E₂ := fun z hz => mem_conj_map.mpr (hZE₀ (by
+    simpa using conj_mem_center_of_normalizer (inv_mem hnX) hz))
   have hSE₂ : SG ≤ normalizer (E₂ : Set G) := by
     intro s hs
     rw [mem_normalizer_iff]
     intro e
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [mem_conj_map, mem_conj_map]
     rw [mem_normalizer_iff.mp (hSE₀ (hn s hs)) (n⁻¹ * e * n)]
     constructor <;> intro hh' <;> convert hh' using 1 <;> group
   have hE : E₂ = E₀ := by
     by_contra hne
     exact hty (hY.forall_conj_mem_center_of_ne hSGp hSGX hE₀Y hE₂Y hE₀c hE₂c hZE₀ hZE₂ hSE₀ hSE₂
       (Ne.symm hne) t (hTSG ht) y hy)
-  have k1 : ∀ e, e ∈ E₂ ↔ n⁻¹ * e * n ∈ E₀ := fun e => mem_map_conj_iff
+  have k1 : ∀ e, e ∈ E₂ ↔ n⁻¹ * e * n ∈ E₀ := fun e => mem_conj_map
   rw [hE] at k1
   have hnM : n ∈ M := by
     apply hM E₀ hE₀Y hE₀e hE₀c

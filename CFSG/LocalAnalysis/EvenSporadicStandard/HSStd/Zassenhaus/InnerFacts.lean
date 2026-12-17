@@ -92,3 +92,22 @@ structure InnerData {G : Type*} [Group G] (L : Subgroup G) (z : G) where
     ∃ k ∈ L, k * wordEval g₁ a wb * k⁻¹ = wordEval g₁ a (yW x)
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus
+variable {G : Type*} [Group G]
+
+public theorem wordEval_nil (g y : G) : wordEval g y [] = 1 := by
+  simp [wordEval]
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus
+variable {G : Type*} [Group G]
+
+public theorem wordEval_cons (g y : G) (ℓ : Letter) (w : List Letter) :
+    wordEval g y (ℓ :: w) = ℓ.eval g y * wordEval g y w := by
+  simp [wordEval]
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus

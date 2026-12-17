@@ -18,21 +18,6 @@ theorem e8W0_single : ∀ i : Fin Tag.E8.rank,
     e8W0Word.foldr (reflect .E8) (Pi.single i 1) = -Pi.single i 1 := by
   decide +kernel
 
-theorem wordProd_smul_neg_of_single
-    {τ : Tag} {l : List (Fin τ.rank)}
-    (h : ∀ i : Fin τ.rank, l.foldr (reflect τ) (Pi.single i 1) = -Pi.single i 1)
-    (α : Fin τ.rank → ℤ) : (coxeterSystem τ).wordProd l • α = -α := by
-  have hf : ∀ i : Fin τ.rank, ∀ c : ℤ,
-      (coxeterSystem τ).wordProd l • (Pi.single i c : Fin τ.rank → ℤ) =
-        -(Pi.single i c : Fin τ.rank → ℤ) := by
-    intro i c
-    have e : (Pi.single i c : Fin τ.rank → ℤ) = c • Pi.single i 1 := by
-      rw [← Pi.single_smul, smul_eq_mul, mul_one]
-    rw [e, smul_comm, wordProd_smul', h, smul_neg]
-  conv_lhs => rw [← Finset.univ_sum_single α]
-  rw [Finset.smul_sum]
-  simp only [hf, Finset.sum_neg_distrib, Finset.univ_sum_single]
-
 theorem exists_weyl_neg_E8 :
     ∃ w₁ : WeylGroup .E8, ∀ α : Fin Tag.E8.rank → ℤ, w₁ • α = -α :=
   ⟨_, wordProd_smul_neg_of_single e8W0_single⟩

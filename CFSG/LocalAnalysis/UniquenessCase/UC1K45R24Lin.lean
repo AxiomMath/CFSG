@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45GenPair
 public import CFSG.HardMathSupport.U4FF.SmallGL
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 

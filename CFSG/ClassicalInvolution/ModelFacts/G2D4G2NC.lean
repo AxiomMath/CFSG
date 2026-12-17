@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Cent
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4Block
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -26,7 +28,7 @@ theorem isUniqueInvolution_range_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd
   unique := by
     rintro _ ⟨A, rfl⟩ hA
     have hA2 : A * A = 1 := hφ (by rw [map_mul, hA, map_one])
-    rcases CFSG.ClassicalInvolution.Generic.sl2_sq_eq_one
+    rcases sl2_eq_one_or_neg_one_of_mul_self
       (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) hA2 with rfl | rfl
     · exact Or.inl (map_one φ)
     · exact Or.inr rfl
@@ -55,7 +57,7 @@ theorem noCommutingConj_standard_g2 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     rw [GaloisField.card p e he]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
   have h4 : 4 ≤ p ^ e := by omega
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   set ι : ↥(adjointGroup Tag.G2 F) →* ModGL Tag.G2 F := (adjointGroup Tag.G2 F).subtype with hι
   have hιinj : Function.Injective ι := Subtype.val_injective
   set Q : Subgroup ↥(adjointGroup Tag.G2 F) :=

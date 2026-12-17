@@ -73,7 +73,7 @@ theorem symplectic_quasisimple (K : Type*) [Field K] [Finite K]
     · exact Or.inr (Or.inl ⟨hcard.trans h3, by rcases hexception with hm1 | hne3 <;> omega⟩)
     · exact Or.inl (Or.inr (by omega))
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       (symplecticRingEquiv m (Shrink.ringEquiv.{0} K).symm)
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (symplectic_quasisimple_typeZero F m hm hcases)))

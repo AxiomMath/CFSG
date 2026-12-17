@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSevenF
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFiftyEightLemmas
 public import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -107,13 +110,13 @@ theorem jM_four_structure (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subg
     exact Nat.even_pow.mpr ⟨even_two, by omega⟩
   have hp : p.Prime := (D.sig_prime p h.hp).1
   have hpn : p ∣ 2 ^ S17.nOf L + 1 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hncong
+    dvd_of_cong hncong
   have hpdvd : p ∣ 2 ^ (2 * S17.nOf L) - 1 :=
-    CFSG.RankThree.PartOne.K1320.dvd_two_pow_double_sub_one hpn
+    dvd_two_pow_double_sub_one hpn
   have hnot3 : ¬ 3 ∣ 2 ^ S17.nOf L + 1 := by
     intro hd
     have h0 : (2 ^ S17.nOf L + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd hd
-    rw [Nat.add_mod, CFSG.two_pow_mod_three_of_even hnEven] at h0
+    rw [Nat.add_mod, two_pow_mod_three_even hnEven] at h0
     norm_num at h0
   have hI_le_Lp : IOf D p L ≤ Lp D p := by
     rw [IOf, ite_eq_left hj]
@@ -193,8 +196,8 @@ theorem jM_four_structure (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subg
           (CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_PSU3 hB3)).1
     have hCBq : CFSG.IsQuasisimple CB := CFSG.IsQuasisimple.of_mulEquiv eCB hBq
     have hCBcomp : CFSG.IsComponent CB := ⟨hCBq, hCBn.isSubnormal⟩
-    obtain ⟨K₁, hK₁calLp, hbarK₁⟩ := s13_exists_calC_of_component (Lp D p) hCAcomp
-    obtain ⟨K₂, hK₂calLp, hbarK₂⟩ := s13_exists_calC_of_component (Lp D p) hCBcomp
+    obtain ⟨K₁, hK₁calLp, hbarK₁⟩ := UC22.uc22p21c_exists_calC_of_component (Lp D p) hCAcomp
+    obtain ⟨K₂, hK₂calLp, hbarK₂⟩ := UC22.uc22p21c_exists_calC_of_component (Lp D p) hCBcomp
     have hK₁calM : K₁ ∈ calC D.M := calC_of_calC_Lp D hK₁calLp
     have hK₂calM : K₂ ∈ calC D.M := calC_of_calC_Lp D hK₂calLp
     have hK₁leLp : K₁ ≤ Lp D p := hK₁calLp.1.le
@@ -282,13 +285,13 @@ theorem jM_four_structure (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subg
     have hDnorm : Lp D p ≤ normalizer (Dsub : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hDle).1 hDsubNorm
     have hDbar : barImage (Lp D p) Dsub = ⊤ := by
-      rw [show Dsub = K₁ ⊔ K₂ from rfl, s13_barImage_sup hK₁leLp hK₂leLp,
+      rw [show Dsub = K₁ ⊔ K₂ from rfl, UC22.u4x_barImage_sup hK₁leLp hK₂leLp,
         hbarK₁, hbarK₂, hCAsup]
     have hDN : Dsub ⊔ pCoreOf 2 (Lp D p) = Lp D p := by
       have hpre := barPreimage_barImage_eq_sup_pCore (M := Lp D p) (H := Dsub) hDle
       rw [hDbar] at hpre
       have htop : barPreimage (Lp D p) (⊤ : Subgroup (Bar2 (Lp D p))) = Lp D p := by
-        refine le_antisymm (uc22p21c_barPreimage_le _ _) fun x hx => ?_
+        refine le_antisymm (s13_barPreimage_le _ _) fun x hx => ?_
         exact uc22p21c_mem_barPreimage.2 ⟨hx, Subgroup.mem_top _⟩
       rw [htop] at hpre
       simpa [CFSG.Open.pCoreOf] using hpre.symm

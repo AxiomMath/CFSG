@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.Adapters.LinearCatalog
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public section
 
@@ -35,36 +38,6 @@ theorem pRank_three_PSL_two_le [Finite K] (hK3 : (3 : K) ≠ 0) (hodd : Odd (Nat
   change CFSG.Open.pRank 3 (⊤ : Subgroup PSL(2, K)) ≤ 2
   rw [h1]
   exact h2
-
-theorem mul_self_eq_trace_smul_sub_det (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two, det_fin_two] <;> ring
-
-theorem mul_add_mul_eq_trace_smul {X Y : Matrix (Fin 2) (Fin 2) K} (hX : X.trace = 0)
-    (hY : Y.trace = 0) : X * Y + Y * X = (X * Y).trace • 1 := by
-  rw [trace_fin_two] at hX hY
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.add_apply, Matrix.mul_apply,
-      Fin.sum_univ_two, trace_fin_two, Matrix.smul_apply, Matrix.one_apply_eq,
-      Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-      Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), smul_eq_mul, mul_one, mul_zero]
-  · linear_combination Y 0 0 * hX - X 1 1 * hY
-  · linear_combination Y 0 1 * hX + X 0 1 * hY
-  · linear_combination Y 1 0 * hX + X 1 0 * hY
-  · linear_combination X 1 1 * hY - Y 0 0 * hX
-
-theorem mem_center_of_coe_eq_smul {A : SL(2, K)} {c : K}
-    (h : (A : Matrix (Fin 2) (Fin 2) K) = c • 1) : A ∈ Subgroup.center SL(2, K) := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  refine ⟨c, ?_, ?_⟩
-  · have hdet := A.2
-    rw [h, det_smul, det_one, mul_one, Fintype.card_fin] at hdet
-    exact hdet
-  · rw [h, smul_one_eq_diagonal]
-    rfl
 
 theorem false_of_char_three [CharP K 3] {A B : SL(2, K)}
     (hA3 : A ^ 3 ∈ Subgroup.center SL(2, K)) (hA : A ∉ Subgroup.center SL(2, K))
@@ -94,7 +67,7 @@ theorem false_of_char_three [CharP K 3] {A B : SL(2, K)}
       exact this
   have hBdet : (B : Matrix (Fin 2) (Fin 2) K).det = 1 := B.2
   have htrB : (B : Matrix (Fin 2) (Fin 2) K).trace = 0 := by
-    have hch := mul_self_eq_trace_smul_sub_det (B : Matrix (Fin 2) (Fin 2) K)
+    have hch := fin_two_mul_self (B : Matrix (Fin 2) (Fin 2) K)
     rw [hBB, hBdet, one_smul, eq_sub_iff_add_eq, neg_add_cancel] at hch
     rcases smul_eq_zero.mp hch.symm with h | h
     · exact h
@@ -113,7 +86,7 @@ theorem false_of_char_three [CharP K 3] {A B : SL(2, K)}
           inv_eq_of_mul_eq_one_right (by rw [neg_mul_neg, mul_inv_cancel])
         rwa [hinv, neg_mul, neg_mul_neg]
   have hA'det : (A' : M₂).det = 1 := A'.2
-  have hch := mul_self_eq_trace_smul_sub_det (A' : M₂)
+  have hch := fin_two_mul_self (A' : M₂)
   rw [hA'det, one_smul] at hch
   set τ := (A' : M₂).trace with hτdef
   have hcube : (A' : M₂) * A' * A' = 1 := by
@@ -136,7 +109,7 @@ theorem false_of_char_three [CharP K 3] {A B : SL(2, K)}
       · linear_combination h
     · exfalso
       apply hA'
-      refine mem_center_of_coe_eq_smul (c := (τ ^ 2 - 1)⁻¹ * (τ + 1)) ?_
+      refine ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul (r := (τ ^ 2 - 1)⁻¹ * (τ + 1)) ?_
       rw [mul_smul, ← hcube', smul_smul, inv_mul_cancel₀ hτ2, one_smul]
   set N : M₂ := (A' : M₂) - 1 with hN
   have hNtr : N.trace = 0 := by
@@ -150,7 +123,7 @@ theorem false_of_char_three [CharP K 3] {A B : SL(2, K)}
   have hN0 : N ≠ 0 := by
     intro h0
     apply hA'
-    refine mem_center_of_coe_eq_smul (c := 1) ?_
+    refine ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul (r := 1) ?_
     rw [one_smul, ← sub_eq_zero]
     exact h0
   have hpol := mul_add_mul_eq_trace_smul hNtr htrB
@@ -193,7 +166,7 @@ theorem false_of_char_three [CharP K 3] {A B : SL(2, K)}
       abel
     rw [hNB] at hpol
     apply hB
-    refine mem_center_of_coe_eq_smul (c := (-2 : K)⁻¹ * (N * B).trace) ?_
+    refine ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul (r := (-2 : K)⁻¹ * (N * B).trace) ?_
     rw [mul_smul, ← hpol, smul_smul, inv_mul_cancel₀ (neg_ne_zero.mpr h2), one_smul]
 
 theorem not_commute_PSL_two_char_three [CharP K 3] (a t : PSL(2, K)) (ha : orderOf a = 3)

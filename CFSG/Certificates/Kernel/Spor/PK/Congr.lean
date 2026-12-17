@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.PK.ChainSim
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -77,16 +80,6 @@ theorem maskL_levMaskAt {n w LT NL : Nat} (bs : List Nat) (i : Nat) :
     maskL NL (levMaskAt n w LT NL bs i) = lvAt (letF n w LT) NL bs (min i bs.length) :=
   cg_maskL_levLast_take bs i
 
-private theorem cg_getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-private theorem cg_getD_lt {bs : List Nat} {n : Nat} (hn : 0 < n) (hbs : ∀ b ∈ bs, b < n)
-    (i : Nat) : bs.getD i 0 < n := by
-  by_cases hi : i < bs.length
-  · exact hbs _ (cg_getD_mem hi)
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
-    exact hn
-
 theorem lvAt_congr {F G : Nat → Nat → Nat} {NL n : Nat} {bs : List Nat} (hn : 0 < n)
     (hbs : ∀ b ∈ bs, b < n)
     (h : ∀ l < NL, ∀ x < n, F l x = G l x) (i : Nat) : lvAt F NL bs i = lvAt G NL bs i := by
@@ -98,14 +91,6 @@ theorem lvAt_congr {F G : Nat → Nat → Nat} {NL n : Nat} {bs : List Nat} (hn 
     apply List.filter_congr
     intro l hl
     rw [h l (lvAt_sub G NL bs i l hl) _ (cg_getD_lt hn hbs i)]
-
-private theorem cg_all_congr {α : Type} {l : List α} {p q : α → Bool}
-    (h : ∀ a ∈ l, p a = q a) : l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 private theorem cg_foldl_letter_congr {F G : Nat → Nat → Nat} {lv : List Nat} {n : Nat}
     (hF : ∀ l ∈ lv, ∀ x < n, F l x < n) (h : ∀ l ∈ lv, ∀ x < n, F l x = G l x) {i p : Nat}
@@ -142,7 +127,7 @@ private theorem cg_step_congr {F G : Nat → Nat → Nat} {lv : List Nat} {n : N
   unfold BS.step
   by_cases hi : i < s.pts.length
   · rw [ite_eq_left hi, ite_eq_left hi]
-    exact cg_foldl_letter_congr hF h (hs _ (cg_getD_mem hi)) lv (fun _ hl => hl) s hs
+    exact cg_foldl_letter_congr hF h (hs _ (getD_mem hi)) lv (fun _ hl => hl) s hs
   · rw [ite_eq_right hi, ite_eq_right hi]
     exact ⟨rfl, hs⟩
 
@@ -218,7 +203,7 @@ private theorem cg_absSift_congr {F G : Nat → Nat → Nat} {n : Nat} :
   | nil =>
     intro _ _ g g' hgg
     show (List.range n).all (fun x => g x == x) = (List.range n).all (fun x => g' x == x)
-    apply cg_all_congr
+    apply all_eq_of
     intro x hx
     rw [hgg x (List.mem_range.mp hx)]
   | cons e L ih =>
@@ -231,7 +216,7 @@ private theorem cg_absSift_congr {F G : Nat → Nat → Nat} {n : Nat} :
       h e' (List.mem_cons_of_mem _ he')
     have hFn : ∀ l ∈ e.1, ∀ x < n, F l x < n := fun l hl => (hs.2 l hl).1
     have hroot : g (e.2.2.pts.getD 0 0) = g' (e.2.2.pts.getD 0 0) :=
-      hgg _ (hs.1.lt _ (cg_getD_mem hs.1.pos))
+      hgg _ (hs.1.lt _ (getD_mem hs.1.pos))
     rw [List.map_cons]
     simp only [absSift]
     rw [← hroot]
@@ -257,12 +242,12 @@ theorem absSch_congr {F G : Nat → Nat → Nat} {n : Nat} {lv : List Nat} {r : 
     (hL : ∀ e ∈ L, LevelOK n F e.1 e.2.1 e.2.2) (h : ∀ e ∈ L, ∀ l ∈ e.1, ∀ x < n, F l x = G l x) :
     absSch n F lv s (L.map fun e => e.2.2) = absSch n G lv s (L.map fun e => e.2.2) := by
   unfold absSch
-  apply cg_all_congr
+  apply all_eq_of
   intro l hl
-  apply cg_all_congr
+  apply all_eq_of
   intro k hk
   have hk' : k < s.pts.length := List.mem_range.mp hk
-  have hp : s.pts.getD k 0 < n := hs.1.lt _ (cg_getD_mem hk')
+  have hp : s.pts.getD k 0 < n := hs.1.lt _ (getD_mem hk')
   have hFl : F l (s.pts.getD k 0) = G l (s.pts.getD k 0) := hlv l hl _ hp
   have hFn : ∀ l ∈ lv, ∀ x < n, F l x < n := fun l hl => (hs.2 l hl).1
   rw [← hFl]
@@ -279,3 +264,12 @@ theorem absSch_congr {F G : Nat → Nat → Nat} {n : Nat} {lv : List Nat} {r : 
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KS.PK
+
+public theorem mb_levLast (n w LT NL : Nat) (bs : List Nat) :
+    levLast n w LT NL bs (mask NL) = levMaskAt n w LT NL bs bs.length := by
+  unfold levMaskAt
+  rw [List.take_length]
+
+end CFSG.KS.PK

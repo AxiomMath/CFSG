@@ -1,6 +1,9 @@
 module
 
 public import CFSG.FeitThompson.Local.PLengthOneNormalSeries
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 namespace CFSG.FeitThompson
 
@@ -10,24 +13,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {p : ℕ} {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem relIndex_map_dvd {Y : Type*} [Group Y] (f : X →* Y) (D T : Subgroup X) :
-    (D.map f).relIndex (T.map f) ∣ D.relIndex T := by
-  rw [← Subgroup.relIndex_comap]
-  exact Subgroup.relIndex_dvd_of_le_left T (Subgroup.le_comap_map f D)
-
-omit [Finite X] in
-theorem card_comap_mk' (D : Subgroup X) [D.Normal] (S : Subgroup (X ⧸ D)) :
-    Nat.card (S.comap (QuotientGroup.mk' D)) = Nat.card D * Nat.card S := by
-  have hle : D ≤ S.comap (QuotientGroup.mk' D) := fun x hx => by
-    simp [Subgroup.mem_comap, (QuotientGroup.eq_one_iff x).2 hx]
-  have h1 : Nat.card (D.subgroupOf (S.comap (QuotientGroup.mk' D))) = Nat.card D :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  have h2 := Subgroup.card_mul_index (D.subgroupOf (S.comap (QuotientGroup.mk' D)))
-  rw [h1] at h2
-  rw [← h2, show (D.subgroupOf (S.comap (QuotientGroup.mk' D))).index
-    = D.relIndex (S.comap (QuotientGroup.mk' D)) from rfl, relIndex_comap_mk']
 
 variable [Fact p.Prime]
 
@@ -53,7 +38,7 @@ theorem hasPLengthLeOne_of_quotient {D : Subgroup X} [D.Normal] (hD : ¬ p ∣ N
   obtain ⟨D₀, T, hD₀, hT, hDT, hD₀card, ⟨n, hn⟩, hTidx⟩ := h
   refine ⟨D₀.comap (QuotientGroup.mk' D), T.comap (QuotientGroup.mk' D),
     hD₀.comap _, hT.comap _, Subgroup.comap_mono hDT, ?_, ?_, ?_⟩
-  · rw [card_comap_mk']
+  · rw [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
     exact fun hdvd => (hp.dvd_mul.1 hdvd).elim hD hD₀card
   · refine ⟨n, ?_⟩
     rw [natCard_quotient_subgroupOf, Subgroup.relIndex_comap,

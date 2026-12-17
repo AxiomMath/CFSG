@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KS.J2FiveCheck
 public import CFSG.RankThree.PartOne.KS.Lines
 public import CFSG.Sporadic.SmallOddCore.J2
+import Certificates.Kernel.Misc.Perm.J5Q
+import Certificates.Kernel.SporSch.Pair.J2Fib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +34,7 @@ theorem j2FiveKeyPts_lt : ∀ p ∈ j2FiveKeyPts, p < 315 := by decide
 theorem j2FiveGensR_size : j2FiveGensR.size = 3 := by decide
 
 theorem valid_j2FiveGensR {k : ℕ} (hk : k < 3) : validA 315 j2FiveGensR[k]! = true := by
-  have h := j2Five_gensR_valid
+  have h := CertificateChecks.KernelMisc.J2F.gensValid
   rw [List.all_eq_true] at h
   exact h k (List.mem_range.mpr hk)
 
@@ -84,13 +87,9 @@ theorem closure_three_j2FiveGensR : Subgroup.closure ({permOfArr 315 j2FiveGensR
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr rfl)
 
-theorem card_j2R : Nat.card j2R = 1209600 := by
-  obtain ⟨e, -, -, -, hcard⟩ := ctuc_j2_full_automorphism_permutation_model
-  rw [Nat.card_congr e.toEquiv, hcard]
-
 theorem mem_j2P_of_inP {g : Array ℕ} {G : Equiv.Perm (Fin 315)} (hG : Rep 315 g G)
     (h : j2FiveInP g = true) : G ∈ j2P := by
-  have := (siftA_iff_mem_originalSubgroup j2ChainArrays (by norm_num) PairJ2.chain_check.1
+  have := (siftA_iff_mem_originalSubgroup CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1
     hG).1 h
   rw [j2P_eq_original]
   exact this
@@ -111,7 +110,7 @@ structure J2FiveQFacts : Prop where
   comm : commA 315 (j2FiveQG 0) (j2FiveQG 1) = true
 
 theorem j2Five_Q_facts : J2FiveQFacts := by
-  have h := j2Five_Q_check
+  have h := CertificateChecks.KernelMisc.J2F.qCheck
   simp only [j2FiveQCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hE, hS⟩, hP⟩, hC⟩, hD⟩, hL⟩, hI⟩, hcomm⟩ := h
   exact ⟨hE, hS, hP, hC, hD, hL, hI, hcomm⟩
@@ -174,7 +173,7 @@ theorem orderOf_j2FiveLine (j : Fin 6) : orderOf (j2FiveLine j) = 5 :=
 
 theorem factorization_card_j2P_five : (Nat.card j2P).factorization 5 = 2 := by
   rw [card_j2P, show (604800 : ℕ) = 5 ^ 2 * 24192 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

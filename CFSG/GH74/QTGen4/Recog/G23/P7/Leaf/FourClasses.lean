@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.HK2
 public import CFSG.GH74.QTGen4.Recog.G23.HSL
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,14 +18,6 @@ open CFSG.Open CFSG.Quasithin.G23Type CFSG.GH74.QTGen4.Recog.G23 CFSG.CosetTable
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem fc_card_sl23 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem fc_card_of_iso {X : Subgroup G}
-    (φ : ↥X ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) : Nat.card X = 24 := by
-  rw [Nat.card_congr φ.toEquiv, fc_card_sl23]
 
 theorem fc_invol_eq_of_iso {X : Subgroup G}
     (φ : ↥X ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) {z u : G}
@@ -106,15 +101,6 @@ theorem fc_sylow_mk [Finite G] {K D : Subgroup G} {n : ℕ} (hD : D ≤ K) (hDp 
   rw [Subgroup.mem_subgroupOf, heq]
   exact ⟨x, hx, rfl⟩
 
-
-theorem fc_conj_injective (g : G) : Function.Injective (MulAut.conj g).toMonoidHom :=
-  (MulAut.conj g).injective
-
-theorem fc_conj_ne_one {x c : G} (hx : x ≠ 1) : c * x * c⁻¹ ≠ 1 := by
-  intro h
-  apply hx
-  calc x = c⁻¹ * (c * x * c⁻¹) * c := by group
-    _ = 1 := by rw [h]; group
 
 theorem fc_conj_sylow [Finite G] {K A B : Subgroup G} {n : ℕ}
     (hA : A ≤ K) (hB : B ≤ K) (hAp : IsPGroup 2 A) (hBp : IsPGroup 2 B)
@@ -364,8 +350,8 @@ theorem leafFourClasses
     (Subgroup.mem_normalizer_iff.mp (hH.normal_two hx) u).mp hu
   obtain ⟨φ₁⟩ := hH.iso_one
   obtain ⟨φ₂⟩ := hH.iso_two
-  obtain ⟨Q₁, hQ₁H, hQ₁p, hQ₁c⟩ := fc_exists_sylow8 (fc_card_of_iso φ₁)
-  obtain ⟨Q₂, hQ₂H, hQ₂p, hQ₂c⟩ := fc_exists_sylow8 (fc_card_of_iso φ₂)
+  obtain ⟨Q₁, hQ₁H, hQ₁p, hQ₁c⟩ := fc_exists_sylow8 (vc_card_L φ₁)
+  obtain ⟨Q₂, hQ₂H, hQ₂p, hQ₂c⟩ := fc_exists_sylow8 (vc_card_L φ₂)
   have hzQ₂ : zOf e ∈ Q₂ := fc_mem_of_sylow8 hQ₂H hQ₂c hinv₂
   have hQ₁C : Q₁ ≤ Subgroup.centralizer {e 2} := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hH₁c x (hQ₁H hx))

@@ -279,7 +279,7 @@ theorem odd_card_Q [Finite G] : Odd (Nat.card D.Q) := by
   change Odd (Nat.card ((CFSG.oddCore (centralizer (D.D1 : Set G))).map
     (centralizer (D.D1 : Set G)).subtype))
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact CFSG.ABGLocalTools.odd_card_oddCore
+  exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
 
 theorem V_le_centralizer : D.V ≤ centralizer (D.P1 : Set G) :=
   Subgroup.map_subtype_le _
@@ -288,6 +288,6 @@ theorem odd_card_V [Finite G] : Odd (Nat.card D.V) := by
   change Odd (Nat.card ((CFSG.oddCore (centralizer (D.P1 : Set G))).map
     (centralizer (D.P1 : Set G)).subtype))
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact CFSG.ABGLocalTools.odd_card_oddCore
+  exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
 
 end CFSG.OddTranspositions.PartThree.Wong.RootData

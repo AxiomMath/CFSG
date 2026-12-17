@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42A57Def
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42Types
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourJNative
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,10 +36,10 @@ theorem chiOrExc_of_A57 (h : AsB42A57) : IsChiBlock X L ∨ IsExcA7Block L := by
     · exact ⟨2, by omega⟩
     · exact ⟨3, by omega⟩
   have hm3 : 3 ≤ m := by rcases D.m_cases with h | h <;> omega
-  obtain ⟨A₂, hA₂⟩ := ((B1_4_5 (Bridge.sec_sq_eq_one hV2 _ _)
+  obtain ⟨A₂, hA₂⟩ := ((B1_4_5 (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV2 _ _)
     (autSec (autI D.elem L ⊔ autI D.elem A) (intSub D.elem (blockU L))
       (intSub D.elem (blockZ L)))).out 1 2).1 (Hs.isFFModule hFF)
-  rcases h _ (Bridge.sec_sq_eq_one hV2 _ _) _ _ A₂ m C Hs.isIrrSec hA₂ with
+  rcases h _ (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV2 _ _) _ _ A₂ m C Hs.isIrrSec hA₂ with
     ⟨-, hSL⟩ | halt | ⟨hm7, hcard⟩
   · obtain ⟨K, hKf, hKfin, hKcard, π, hπ⟩ := hSL
     have hπinj : Function.Injective π := hπ.injective_of_faithful (FFModel.nat_faithful _)
@@ -48,7 +49,7 @@ theorem chiOrExc_of_A57 (h : AsB42A57) : IsChiBlock X L ∨ IsExcA7Block L := by
     have := Hs.isSimple_autSec
     have : IsSimpleGroup (alternatingGroup (Fin m)) := Bridge.alt_isSimple Hs.five_le
     have hπinj : Function.Injective π :=
-      Bridge.injective_of_surjective_of_simple (Γ := ↥(alternatingGroup (Fin m))) π hπ.1
+      injective_of_simple (X := ↥(alternatingGroup (Fin m))) π hπ.1
     exact Or.inl ⟨D.block, Or.inr ⟨m, hodd, hm3,
       D.trData.isAltType_of_altDn hodd Hs.secRestrict_injective D.hpc hπ hπinj⟩⟩
   · subst hm7

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InClauses2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,7 +27,7 @@ theorem Adapted.second_coord_zero {L P : Subgroup G} {n : ℕ} (A : Adapted L P 
     rw [← this]
     exact mul_inv_cancel_right z (q : G)
   have h1 := A.toAdd_beta_conj q hzU
-  have e : (⟨(q : G) * z * (q : G)⁻¹, mem_blockU_conj q.2 hzU⟩ : blockU L) = ⟨z, hzU⟩ :=
+  have e : (⟨(q : G) * z * (q : G)⁻¹, H13.conj_mem_blockU_ch6 q.2 hzU⟩ : blockU L) = ⟨z, hzU⟩ :=
     Subtype.ext hcomm
   rw [e, hq, slUpper_mulVec] at h1
   have h2 := congrFun h1 0
@@ -108,7 +109,7 @@ theorem Lin2Data.clause9 : ∀ V : Subgroup G, centerOf (thompsonJ S) ≤ V → 
   have hZW : blockZ L ≤ W := by
     intro z hz
     rw [← hWc]
-    refine ⟨dat.U_le_R h (blockZ_le_blockU L hz), Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩
+    refine ⟨dat.U_le_R h (H13.Ch4.G2Ru.blockZ_le_blockU L hz), Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩
     exact Subgroup.mem_centralizer_iff.1 hz.2 r (dat.R_le_L h hr)
   set S' : Subgroup (Multiplicative (Fin 2 → F)) := (V.subgroupOf (blockU L)).map A.β with hS'
   have hvS' : A.β ⟨v, hvU⟩ ∈ S' := Subgroup.mem_map_of_mem _ hvV
@@ -130,7 +131,7 @@ theorem Lin2Data.clause9 : ∀ V : Subgroup G, centerOf (thompsonJ S) ≤ V → 
     obtain ⟨u, huV, rfl⟩ := Subgroup.mem_map.1 ht
     have huV' : (u : G) ∈ V := huV
     have hd' : d * (u : G) * d⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (hDV hd) u).1 huV'
-    have hU' : d * (u : G) * d⁻¹ ∈ blockU L := mem_blockU_conj (h.D_le_L hd) u.2
+    have hU' : d * (u : G) * d⁻¹ ∈ blockU L := H13.conj_mem_blockU_ch6 (h.D_le_L hd) u.2
     exact ⟨A.β ⟨d * u * d⁻¹, hU'⟩, Subgroup.mem_map_of_mem _ hd',
       A.toAdd_beta_conj ⟨d, h.D_le_L hd⟩ u.2⟩
   have hy : ∀ y : F, Multiplicative.ofAdd (![0, y] : Fin 2 → F) ∈ S' := by
@@ -159,7 +160,7 @@ theorem Lin2Data.clause9 : ∀ V : Subgroup G, centerOf (thompsonJ S) ≤ V → 
       have hup : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := h.upper_of_mem_D A hd
       obtain ⟨hm0, hm1⟩ := mulVec_of_apply_one_zero hup
         (Multiplicative.toAdd (Multiplicative.ofAdd (![0, y₀] : Fin 2 → F)))
-      have hdet := apply_zero_zero_mul_apply_one_one hup
+      have hdet := diag_mul_diag hup
       have h00 : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 0 0 = y₀ * y⁻¹ := hχ
       have h11 : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 1 = y * y₀⁻¹ := by
         rw [h00] at hdet

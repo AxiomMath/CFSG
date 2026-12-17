@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingProducts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -159,7 +160,7 @@ theorem smul_eq_of_escaping_triple [Finite X] (hz : orderOf z = 2)
       intro h; rw [h, orderOf_one] at hc; exact absurd hc (by decide)
     have hsc : Commute (k * z * k⁻¹) c := by
       change (k * z * k⁻¹) * c = c * (k * z * k⁻¹)
-      have h := involution_mul_pow hss hww j
+      have h := mul_pow_eq hss hww j
       change (k * z * k⁻¹) * c = c⁻¹ * (k * z * k⁻¹) at h
       rw [h, hcinv]
     have hws : w * (k * z * k⁻¹) = r⁻¹ := by
@@ -169,7 +170,7 @@ theorem smul_eq_of_escaping_triple [Finite X] (hz : orderOf z = 2)
       exact hcinv
     have hwc : Commute w c := by
       change w * c = c * w
-      have h := involution_mul_pow hww hss j
+      have h := mul_pow_eq hww hss j
       rw [hcw'] at h
       rw [h, hcinv]
     obtain ⟨n, hn⟩ := Nat.even_or_odd' j

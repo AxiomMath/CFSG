@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.FrattiniSylow
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralizerBarKernel
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,18 +20,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
 
 open scoped commutatorElement
-
-private theorem k89ooy_ne_bot_of_one_le_pRank {G : Type} [Group G] [Finite G] {Q : Subgroup G}
-    (h : 1 ≤ CFSG.Open.pRank 3 Q) : Q ≠ ⊥ := by
-  intro hbot
-  have hzero : CFSG.Open.pRank 3 Q ≤ 0 := by
-    rw [hbot]
-    refine CFSG.SectionRank.pRank_le (p := 3) (by norm_num) ?_
-    intro E hE _
-    have hEb : E = ⊥ := eq_bot_iff.mpr hE
-    rw [hEb, Subgroup.card_bot]
-    norm_num
-  omega
 
 private theorem k89ooy_orderOf_eq_three {G : Type} [Group G] [Finite G]
     {A : Subgroup G} {x : G} (hx : x ∈ A) (hcard : Nat.card A = 3) (hx1 : x ≠ 1) :
@@ -65,7 +54,7 @@ private theorem k89ooy_isElemAbelian_sup {G : Type} [Group G] [Finite G]
       (hZc.trans (Subgroup.centralizer_le (fun y hy => hYP hy))).trans
         (Subgroup.centralizer_le_normalizer (Y : Set G))
     intro x hx
-    obtain ⟨z, hz, y, hy, rfl⟩ := r889_mem_sup_of_le_normalizer hZYnorm hx
+    obtain ⟨z, hz, y, hy, rfl⟩ := mem_sup_prod hZYnorm hx
     rw [Commute.mul_pow (hcomm z hz y hy) 3, k89ooy_pow_three_eq_one hz hZcard,
       k89ooy_pow_three_eq_one hy hYcard, mul_one]
 
@@ -154,7 +143,7 @@ theorem s889_omega_of_y {G : Type} [Group G] [Finite G]
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hωX) ?_
     rw [Nat.card_zpowers, hω3, hXcard]
   have hωsup : ω ∈ Z ⊔ Y := by rw [← hEdef]; exact hXE hωX
-  obtain ⟨z, hzZ, y, hyY, hzy⟩ := r889_mem_sup_of_le_normalizer hZYnorm hωsup
+  obtain ⟨z, hzZ, y, hyY, hzy⟩ := mem_sup_prod hZYnorm hωsup
   have hωY : ω ∉ Y := by
     intro hY
     apply hXneY
@@ -177,14 +166,14 @@ theorem s889_omega_of_y {G : Type} [Group G] [Finite G]
       rw [hz_eq]
       exact (CentOverO2 D.M L).mul_mem hωC ((CentOverO2 D.M L).inv_mem hyC)
     obtain ⟨hzM, hzcomm⟩ :=
-      CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hzC
+      PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzC
     have hzcb : z ∈ centralizerBar D.M L :=
       mem_centralizerBar_iff.mpr ⟨hzM, fun l hl => by
         simpa [commutatorElement_def] using hzcomm l hl⟩
     have hzL : z ∈ L := hZL hzZ
     have hzO : z ∈ CFSG.Open.pCoreOf 2 L :=
       inf_centralizerBar_le_pCore_of_center_bar2 (P := D.M) (L := L)
-        (r889_center_eq_bot_of_isSpor_J2 hJ2) ⟨hzcb, hzL⟩
+        (r887_center_eq_bot_of_isSpor_J2 hJ2) ⟨hzcb, hzL⟩
     have hz3 : orderOf z = 3 := k89ooy_orderOf_eq_three hzZ hZcard hz1
     have hO2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 L) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L
     obtain ⟨k, hk⟩ := hO2 ⟨z, hzO⟩

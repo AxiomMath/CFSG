@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143PA
 public import CFSG.Quasithin.EmptyFaithful.S143ND
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Perm.Sign.EvenInvolSwap
 
 public section
 
@@ -113,7 +117,7 @@ theorem exists_notComm_conj (htT : t ∈ T) {d : G} (hd : d ∈ dOf T M)
         _ = 1 := by group
     rw [this]
     exact (quasithinOmegaOneCenter T).one_mem
-  · have hzt' : t * z = z * t := mem_mcOf_comm htH hzZ
+  · have hzt' : t * z = z * t := S146T.comm_Z htH hzZ
     have : d = z := by
       calc d = t⁻¹ * (t * d * t⁻¹) * t := by group
         _ = t⁻¹ * z * t := by rw [h]
@@ -174,7 +178,7 @@ theorem exists_swap_rho {d : G} (hd : d ∈ dOf T M)
     (conj_le_rOf hAAt).trans (c.rOf_le_normalizer_Ac hrW hrV hr2)
   have hρ'mem : ρ' ∈ c.Ac hrW hrV hr2 ⊔ conjSubgroup (c.Ac hrW hrV hr2) t := by
     rw [← hAAt]; exact hρ'R
-  obtain ⟨a₁, ha₁, ρ₁, hρ₁, hρ'eq⟩ := (Lin2.mem_sup_iff_of_le_normalizer hAtN).1 hρ'mem
+  obtain ⟨a₁, ha₁, ρ₁, hρ₁, hρ'eq⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAtN).1 hρ'mem
   refine ⟨ρ₁, hρ₁, ?_⟩
   have hρ₁K := conj_le_kOf hAAt hρ₁
   have ha₁K : a₁ ∈ kOf T M (c.Ac hrW hrV hr2) :=
@@ -329,7 +333,7 @@ theorem sq_core {d : G} (hd : d ∈ dOf T M)
         = (k * d * k⁻¹)⁻¹ * (((k * d * k⁻¹) * e * (k * d * k⁻¹)⁻¹) * (d * ρ)) := by group
       _ = (k * d * k⁻¹)⁻¹ * (((d * ρ) * e * (d * ρ)⁻¹) * (d * ρ)) := by rw [h]
       _ = ((k * d * k⁻¹)⁻¹ * (d * ρ)) * e := by group
-  have hzd : d * z = z * d := mem_mcOf_comm hdH hzZ
+  have hzd : d * z = z * d := S146T.comm_Z hdH hzZ
   have hg2 : (d * ρ) * (d * ρ) = z * (d * d) := by
     have h1 : d * ρ = z * (ρ * d) := by
       calc d * ρ = (d * ρ * d⁻¹ * ρ⁻¹) * (ρ * d) := by group
@@ -398,7 +402,7 @@ theorem sq_core {d : G} (hd : d ∈ dOf T M)
       intro h
       rw [h] at hρp
       exact hp (by simpa using hρp)
-    obtain ⟨b₁, b₂, h1, h2, h12⟩ := n6Comm_not_transvection σ hσsign hσne
+    obtain ⟨b₁, b₂, h1, h2, h12⟩ := CertificateChecks.Batch17013.n6Comm_not_transvection_0 σ hσsign hσne
     have hcomZ : ∀ b : N6, n6Comm σ b = 1 ∨ n6Comm σ b = psiA cm z a r r1 z := by
       intro b
       obtain ⟨e, he, rfl⟩ := psiA_surj hB hM.inj b

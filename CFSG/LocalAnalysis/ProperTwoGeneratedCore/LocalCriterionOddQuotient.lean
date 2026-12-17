@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddQuotientStrongEmbedding
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -194,3 +195,35 @@ theorem local_involution_point_embedding_odd_quotient_central_sylow
       S hzS hcentral⟩
 
 end CFSG.ProperTwoGeneratedCore
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionTripleSylow
+open CFSG.ShultStronglyClosedTI
+open CFSG.BenderSuzuki.PFAppendixIII
+open CFSG.BenderSuzuki.PFchapter1section1
+universe u
+variable {G : Type u} [Group G]
+
+public theorem local_embedding_right_conjugate [Finite G]
+    {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z) (x : G) :
+    InvolutionPointLocalEmbedding (rightConjugate H x) (rightConjugateElem z x) := by
+  let e := MulAut.conj x⁻¹
+  have hker : e.toMonoidHom.ker = ⊥ :=
+    (MonoidHom.ker_eq_bot_iff _).mpr e.injective
+  have hodd : Odd (Nat.card e.toMonoidHom.ker) := by
+    rw [hker, Subgroup.card_bot]
+    decide
+  have hproper : H.map e.toMonoidHom ≠ ⊤ := by
+    intro htop
+    apply h.proper
+    apply top_unique
+    intro a _
+    have he : e a ∈ H.map e.toMonoidHom := by rw [htop]; exact Subgroup.mem_top _
+    rw [Subgroup.mem_map_equiv] at he
+    simpa only [MulEquiv.symm_apply_apply] using he
+  simpa only [e, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, rightConjugateElem,
+    rightConjugate, Subgroup.conjBy]
+    using local_involution_point_embedding_image e.toMonoidHom e.surjective hodd h hproper
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionTripleSylow

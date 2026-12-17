@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136FixDecomp
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Cost1
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136TwoQ
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2Reps136Sec
 
 public section
 
@@ -24,20 +25,9 @@ variable {W : Type} [CommGroup W] [Finite W]
 
 
 omit [Finite W] in
-private theorem w1369_mem_stabSub_of_stable {U : Subgroup W} {X : Subgroup (MulAut W)}
-    (h : StableUnder X U) {x : MulAut W} (hx : x ∈ X) : x ∈ stabSub U := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    have h1 := h x⁻¹ (X.inv_mem hx) (x u) hu
-    simpa using h1
-  · exact h x hx u
-
-omit [Finite W] in
 private theorem w1369_resHom_mem_stabSub {U Z : Subgroup W} {X : Subgroup (MulAut W)}
     (hZ : StableUnder X Z) (hU : StableUnder X U) {x : MulAut W} (hx : x ∈ X) :
-    resHom U ⟨x, w1369_mem_stabSub_of_stable hU hx⟩ ∈ stabSub (Z.subgroupOf U) := by
+    resHom U ⟨x, w1369q_mem_stabSub_of_stable hU hx⟩ ∈ stabSub (Z.subgroupOf U) := by
   intro z
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, resHom_apply]
   constructor
@@ -52,13 +42,13 @@ private theorem w1369_quotHom_mem_secSub {U Z : Subgroup W} {Λ : Subgroup (MulA
     {x : MulAut W} (hx : x ∈ Λ)
     (hU : StableUnder Λ U) (hZ : StableUnder Λ Z) :
     quotHom (Z.subgroupOf U)
-      ⟨resHom U ⟨x, w1369_mem_stabSub_of_stable hU hx⟩,
+      ⟨resHom U ⟨x, w1369q_mem_stabSub_of_stable hU hx⟩,
         w1369_resHom_mem_stabSub hZ hU hx⟩ ∈ secSub U Z Λ := by
   rw [secSub, CFSG.Quasithin.autSec, CFSG.Quasithin.autQuot, Subgroup.mem_map]
-  refine ⟨⟨resHom U ⟨x, w1369_mem_stabSub_of_stable hU hx⟩,
+  refine ⟨⟨resHom U ⟨x, w1369q_mem_stabSub_of_stable hU hx⟩,
       w1369_resHom_mem_stabSub hZ hU hx⟩, ?_, rfl⟩
   rw [Subgroup.mem_subgroupOf, CFSG.Quasithin.autSub, Subgroup.mem_map]
-  exact ⟨⟨x, w1369_mem_stabSub_of_stable hU hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
+  exact ⟨⟨x, w1369q_mem_stabSub_of_stable hU hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
 
 private noncomputable def w1369_secEquiv {A A₀ B B₀ : Subgroup W} {Λ : Subgroup (MulAut W)}
     (h : SecIsoOn Λ A A₀ B B₀) : Sect A A₀ ≃* Sect B B₀ := by
@@ -125,31 +115,13 @@ private theorem w1369_secEquiv_quotHom {A A₀ B B₀ : Subgroup W} {Λ : Subgro
     simp only [MonoidHom.codRestrict_apply, Subgroup.coe_mul, Subgroup.coe_inv, resHom_apply]
     exact key
 
-omit [Finite W] in
-private theorem w1369_quotHom_eq_one_iff {U Z : Subgroup W} {x : MulAut W}
-    (hxU : x ∈ stabSub U) (hxZ : resHom U ⟨x, hxU⟩ ∈ stabSub (Z.subgroupOf U)) :
-    quotHom (Z.subgroupOf U) ⟨resHom U ⟨x, hxU⟩, hxZ⟩ = 1 ↔
-      ∀ u : ↥U, x (u : W) * (u : W)⁻¹ ∈ Z := by
-  constructor
-  · intro h u
-    have := congrArg (fun φ : MulAut (Sect U Z) => φ (QuotientGroup.mk u)) h
-    rw [MulAut.one_apply, quotHom_mk] at this
-    rw [QuotientGroup.eq_iff_div_mem, Subgroup.mem_subgroupOf] at this
-    simpa [resHom_apply, div_eq_mul_inv] using this
-  · intro h
-    refine MulEquiv.ext fun y => ?_
-    induction y using QuotientGroup.induction_on with
-    | H u =>
-      rw [MulAut.one_apply, quotHom_mk, QuotientGroup.eq_iff_div_mem, Subgroup.mem_subgroupOf]
-      simpa [resHom_apply, div_eq_mul_inv] using h u
-
 
 omit [Finite W] in
 private theorem w1369_mem_secSub_quotHom_iff {U Z : Subgroup W} {Λ : Subgroup (MulAut W)}
     (hU : StableUnder Λ U) (hZ : StableUnder Λ Z) {φ : MulAut (Sect U Z)} :
     φ ∈ secSub U Z Λ ↔ ∃ (x : MulAut W) (hx : x ∈ Λ),
       quotHom (Z.subgroupOf U)
-        ⟨resHom U ⟨x, w1369_mem_stabSub_of_stable hU hx⟩,
+        ⟨resHom U ⟨x, w1369q_mem_stabSub_of_stable hU hx⟩,
           w1369_resHom_mem_stabSub hZ hU hx⟩ = φ := by
   rw [secSub, CFSG.Quasithin.autSec, CFSG.Quasithin.autQuot, Subgroup.mem_map]
   constructor
@@ -160,34 +132,14 @@ private theorem w1369_mem_secSub_quotHom_iff {U Z : Subgroup W} {Λ : Subgroup (
     apply congrArg (quotHom (Z.subgroupOf U))
     refine Subtype.ext ?_
     change (resHom U
-      ⟨(x' : MulAut W), w1369_mem_stabSub_of_stable hU (Subgroup.mem_subgroupOf.mp hx')⟩ :
+      ⟨(x' : MulAut W), w1369q_mem_stabSub_of_stable hU (Subgroup.mem_subgroupOf.mp hx')⟩ :
         MulAut ↥U) = (g : MulAut ↥U)
     exact (congrArg (resHom U) (Subtype.ext rfl)).trans hx'g
   · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨resHom U ⟨x, w1369_mem_stabSub_of_stable hU hx⟩,
+    refine ⟨⟨resHom U ⟨x, w1369q_mem_stabSub_of_stable hU hx⟩,
       w1369_resHom_mem_stabSub hZ hU hx⟩, ?_, rfl⟩
     rw [Subgroup.mem_subgroupOf, CFSG.Quasithin.autSub, Subgroup.mem_map]
-    exact ⟨⟨x, w1369_mem_stabSub_of_stable hU hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-
-private theorem w1369_map_centralizer_of_injective {G H : Type*} [Group G] [Group H]
-    (f : G ≃* H) (S : Subgroup G) :
-    Subgroup.centralizer (S.map f.toMonoidHom : Set H) =
-      (Subgroup.centralizer (S : Set G)).map f.toMonoidHom := by
-  apply le_antisymm
-  · intro h hh
-    refine Subgroup.mem_map.mpr ⟨f.symm h, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hh ⊢
-    intro s hs
-    apply f.injective
-    have h2 := hh (f s) (Subgroup.mem_map.mpr ⟨s, hs, rfl⟩)
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact h2
-  · intro h hh
-    obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hh
-    rw [Subgroup.mem_centralizer_iff] at hg ⊢
-    intro s hs
-    obtain ⟨s', hs', rfl⟩ := Subgroup.mem_map.mp hs
-    rw [← map_mul, ← map_mul, hg s' hs']
+    exact ⟨⟨x, w1369q_mem_stabSub_of_stable hU hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
 
 omit [Finite W] in
 private theorem w1369_map_secSub {A A₀ B B₀ : Subgroup W} {Λ : Subgroup (MulAut W)}
@@ -198,25 +150,25 @@ private theorem w1369_map_secSub {A A₀ B B₀ : Subgroup W} {Λ : Subgroup (Mu
     obtain ⟨x, hx, rfl⟩ := (w1369_mem_secSub_quotHom_iff h.2.2.1 h.2.2.2.1).mp hψ
     change MulAut.congr (w1369_secEquiv h)
       (quotHom (A₀.subgroupOf A)
-        ⟨resHom A ⟨x, w1369_mem_stabSub_of_stable h.2.2.1 hx⟩,
+        ⟨resHom A ⟨x, w1369q_mem_stabSub_of_stable h.2.2.1 hx⟩,
           w1369_resHom_mem_stabSub h.2.2.2.1 h.2.2.1 hx⟩) ∈ secSub B B₀ Λ
-    rw [w1369_secEquiv_quotHom h hx (w1369_mem_stabSub_of_stable h.2.2.1 hx)
-      (w1369_mem_stabSub_of_stable h.2.2.2.2.1 hx)
+    rw [w1369_secEquiv_quotHom h hx (w1369q_mem_stabSub_of_stable h.2.2.1 hx)
+      (w1369q_mem_stabSub_of_stable h.2.2.2.2.1 hx)
       (w1369_resHom_mem_stabSub h.2.2.2.1 h.2.2.1 hx)
       (w1369_resHom_mem_stabSub h.2.2.2.2.2.1 h.2.2.2.2.1 hx)]
     exact w1369_quotHom_mem_secSub hx h.2.2.2.2.1 h.2.2.2.2.2.1
   · intro φ hφ
     obtain ⟨x, hx, rfl⟩ := (w1369_mem_secSub_quotHom_iff h.2.2.2.2.1 h.2.2.2.2.2.1).mp hφ
     refine ⟨quotHom (A₀.subgroupOf A)
-      ⟨resHom A ⟨x, w1369_mem_stabSub_of_stable h.2.2.1 hx⟩,
+      ⟨resHom A ⟨x, w1369q_mem_stabSub_of_stable h.2.2.1 hx⟩,
         w1369_resHom_mem_stabSub h.2.2.2.1 h.2.2.1 hx⟩, ?_, ?_⟩
     · exact w1369_quotHom_mem_secSub hx h.2.2.1 h.2.2.2.1
     · change MulAut.congr (w1369_secEquiv h)
         (quotHom (A₀.subgroupOf A)
-          ⟨resHom A ⟨x, w1369_mem_stabSub_of_stable h.2.2.1 hx⟩,
+          ⟨resHom A ⟨x, w1369q_mem_stabSub_of_stable h.2.2.1 hx⟩,
             w1369_resHom_mem_stabSub h.2.2.2.1 h.2.2.1 hx⟩) = _
-      rw [w1369_secEquiv_quotHom h hx (w1369_mem_stabSub_of_stable h.2.2.1 hx)
-        (w1369_mem_stabSub_of_stable h.2.2.2.2.1 hx)
+      rw [w1369_secEquiv_quotHom h hx (w1369q_mem_stabSub_of_stable h.2.2.1 hx)
+        (w1369q_mem_stabSub_of_stable h.2.2.2.2.1 hx)
         (w1369_resHom_mem_stabSub h.2.2.2.1 h.2.2.1 hx)
         (w1369_resHom_mem_stabSub h.2.2.2.2.2.1 h.2.2.2.2.1 hx)]
 
@@ -227,7 +179,7 @@ private theorem w1369_centralizer_eq_bot_of_secIsoOn {A A₀ B B₀ : Subgroup W
       ((secSub B B₀ Λ : Subgroup (MulAut (Sect B B₀))) : Set (MulAut (Sect B B₀))) = ⊥) :
     Subgroup.centralizer
       ((secSub A A₀ Λ : Subgroup (MulAut (Sect A A₀))) : Set (MulAut (Sect A A₀))) = ⊥ := by
-  have hmapc := w1369_map_centralizer_of_injective (MulAut.congr (w1369_secEquiv h))
+  have hmapc := centralizer_map_mulEquiv_toMonoidHom (MulAut.congr (w1369_secEquiv h))
     (secSub A A₀ Λ)
   have hbot' : Subgroup.centralizer
       (((secSub A A₀ Λ).map (MulAut.congr (w1369_secEquiv h)).toMonoidHom :
@@ -243,77 +195,21 @@ omit [Finite W] in
 private theorem w1369_triv_of_secIsoOn {A A₀ B B₀ : Subgroup W} {Λ : Subgroup (MulAut W)}
     (h : SecIsoOn Λ A A₀ B B₀) {l : MulAut W} (hl : l ∈ Λ)
     (hlA : ∀ a ∈ A, l a * a⁻¹ ∈ A₀) : ∀ b ∈ B, l b * b⁻¹ ∈ B₀ := by
-  have hlA' : l ∈ stabSub A := w1369_mem_stabSub_of_stable h.2.2.1 hl
-  have hlB' : l ∈ stabSub B := w1369_mem_stabSub_of_stable h.2.2.2.2.1 hl
+  have hlA' : l ∈ stabSub A := w1369q_mem_stabSub_of_stable h.2.2.1 hl
+  have hlB' : l ∈ stabSub B := w1369q_mem_stabSub_of_stable h.2.2.2.2.1 hl
   have hlA0 : resHom A ⟨l, hlA'⟩ ∈ stabSub (A₀.subgroupOf A) :=
     w1369_resHom_mem_stabSub h.2.2.2.1 h.2.2.1 hl
   have hlB0 : resHom B ⟨l, hlB'⟩ ∈ stabSub (B₀.subgroupOf B) :=
     w1369_resHom_mem_stabSub h.2.2.2.2.2.1 h.2.2.2.2.1 hl
   have hAl : quotHom (A₀.subgroupOf A) ⟨resHom A ⟨l, hlA'⟩, hlA0⟩ = 1 := by
-    rw [w1369_quotHom_eq_one_iff hlA' hlA0]
+    rw [w1369q_quotHom_eq_one_iff hlA' hlA0]
     intro u
     exact hlA u.1 u.2
   have hBl : quotHom (B₀.subgroupOf B) ⟨resHom B ⟨l, hlB'⟩, hlB0⟩ = 1 := by
     rw [← w1369_secEquiv_quotHom h hl hlA' hlB' hlA0 hlB0, hAl, map_one]
   intro b hb
-  exact (w1369_quotHom_eq_one_iff hlB' hlB0).mp hBl ⟨b, hb⟩
+  exact (w1369q_quotHom_eq_one_iff hlB' hlB0).mp hBl ⟨b, hb⟩
 
-
-omit [Finite W] in
-private theorem w1369_stable_commSub_self (L : Subgroup (MulAut W)) :
-    StableUnder L (commSub ⊤ L) := by
-  intro l hl c hc
-  rw [commSub] at hc ⊢
-  induction hc using Subgroup.closure_induction with
-  | mem z hz =>
-      obtain ⟨m, hm, v, -, rfl⟩ := hz
-      refine Subgroup.subset_closure ⟨l * m * l⁻¹,
-        L.mul_mem (L.mul_mem hl hm) (L.inv_mem hl), l v, trivial, ?_⟩
-      simp [MulAut.mul_apply, map_mul, map_inv]
-  | one => rw [map_one]; exact Subgroup.one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
-
-omit [Finite W] in
-private theorem w1369_stable_fixV_self (L : Subgroup (MulAut W)) : StableUnder L (fixV L) := by
-  intro l hl z hz
-  rw [mem_fixV] at hz ⊢
-  intro l' hl'
-  rw [hz l hl, hz l' hl']
-
-omit [Finite W] in
-private theorem w1369_stabPair_self (L : Subgroup (MulAut W)) : StabPair L (Wd L) (Cd L) :=
-  fun l hl => ⟨w1369_stable_commSub_self L l hl,
-    fun z hz => ⟨w1369_stable_commSub_self L l hl z hz.1, w1369_stable_fixV_self L l hl z hz.2⟩⟩
-
-omit [Finite W] in
-private theorem w1369_stabPair_comm {X L : Subgroup (MulAut W)} (hXL : ⁅X, L⁆ = ⊥) :
-    StabPair X (Wd L) (Cd L) := by
-  have hcomm : ∀ x ∈ X, ∀ l ∈ L, x * l = l * x := by
-    intro x hx l hl
-    have h1 : x ∈ Subgroup.centralizer (L : Set (MulAut W)) :=
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hXL) hx
-    exact (Subgroup.mem_centralizer_iff.mp h1 l hl).symm
-  have hW : StableUnder X (commSub ⊤ L) := by
-    intro x hx c hc
-    rw [commSub] at hc ⊢
-    induction hc using Subgroup.closure_induction with
-    | mem z hz =>
-        obtain ⟨m, hm, v, -, rfl⟩ := hz
-        refine Subgroup.subset_closure ⟨m, hm, x v, trivial, ?_⟩
-        have h1 : x (m v) = m (x v) := by
-          rw [← MulAut.mul_apply, hcomm x hx m hm, MulAut.mul_apply]
-        rw [map_mul, map_inv, h1]
-    | one => rw [map_one]; exact Subgroup.one_mem _
-    | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-    | inv a _ ha => rw [map_inv]; exact inv_mem ha
-  have hF : StableUnder X (fixV L) := by
-    intro x hx z hz
-    rw [mem_fixV] at hz ⊢
-    intro l hl
-    rw [← MulAut.mul_apply, ← hcomm x hx l hl, MulAut.mul_apply, hz l hl]
-  intro x hx
-  exact ⟨hW x hx, fun z hz => ⟨hW x hx z hz.1, hF x hx z hz.2⟩⟩
 
 omit [Finite W] in
 private theorem w1369_commSub_le_of_forall {U C : Subgroup W} {X : Subgroup (MulAut W)}
@@ -369,7 +265,7 @@ theorem perfect_cent_dichotomy (hw2 : ∀ w : W, w ^ 2 = 1)
     (hXp : ⁅X, X⁆ = X) (hXL : ⁅X, L⁆ = ⊥) :
     (∀ x ∈ X, ∀ u ∈ Wd L, x u * u⁻¹ ∈ Cd L) ∨ Strong3 L X := by
   obtain ⟨r, J, hD⟩ := fix_decomp hw2 c hfix
-  rcases perfect_cent_sec hw2 (inf_le_left) (w1369_stabPair_self L) (w1369_stabPair_comm hXL) hD.2.1
+  rcases perfect_cent_sec hw2 (inf_le_left) (w136b_stab_L L) (w1369_stabPair_comm hXL) hD.2.1
       (fun i => (hD.2.2.1 i).1) (fun i => (hD.2.2.1 i).2.1) (fun i => (hD.2.2.1 i).2.2.1)
       hD.2.2.2.1 hD.2.2.2.2.1 (fix_hend hw2 c hD) hXL hXp with htriv | hrest
   · exact Or.inl htriv

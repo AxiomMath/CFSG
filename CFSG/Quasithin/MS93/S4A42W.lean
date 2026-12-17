@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A42Cob
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -110,7 +111,7 @@ theorem zvec_conj (g : ↥(stab (puAmalgam h.le) α)) {x : (puAmalgam h.le).Univ
       ((toSL3 ψ g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ zvec hψ x := by
   obtain ⟨hux, hzx⟩ := uProj_zm h hfull hα hx
   have hgu := (Subgroup.mem_normalizer_iff.mp
-    (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α g.2) _).mp hux
+    (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α g.2) _).mp hux
   have hmem : ((g : (puAmalgam h.le).Universal) * uProj (Uloc h.le L α) (Zloc h.le L α) x *
       (g : (puAmalgam h.le).Universal)⁻¹)⁻¹ *
         ((g : (puAmalgam h.le).Universal) * x * (g : (puAmalgam h.le).Universal)⁻¹) ∈
@@ -163,7 +164,7 @@ theorem exists_odd_pow_mem_qv {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) {F
     (hψ : IsSumOfNaturalModulesVia (stab _ α) (Uloc h.le L α) ⊥ ψ false 1)
     (k : ↥(stab (puAmalgam h.le) α)) (hk1 : toSL3 ψ k = 1) :
     ∃ b : ℕ, Odd b ∧ k ^ b ∈ (Qv (puAmalgam h.le) α).subgroupOf (stab _ α) := by
-  have := finite_stab h hα
+  have := S310.finite_stab_of_isMVtx h hα
   obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k).ne'
   refine ⟨b, hb, Subgroup.mem_subgroupOf.mpr ?_⟩
   refine mem_qv_of_centralizer_uloc h hα (k ^ b).2 ?_ ⟨a, ?_⟩
@@ -242,7 +243,7 @@ theorem mem_uloc_sup_dloc {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) {F : T
     intro l hl
     have hls := ltil_le_stab h α hl
     have hlu : l * (u₀ : (puAmalgam h.le).Universal) * l⁻¹ ∈ Uloc h.le L α :=
-      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α hls)
+      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α hls)
         _).mp u₀.2
     have hU1 : ⁅l, (u₀ : (puAmalgam h.le).Universal)⁆ ∈ Uloc h.le L α := by
       rw [commutatorElement_def]

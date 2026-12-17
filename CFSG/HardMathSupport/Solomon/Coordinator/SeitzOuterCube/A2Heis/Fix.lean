@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.A2Heis.Cube
 public import CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three.Transport
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 

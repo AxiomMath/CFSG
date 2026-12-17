@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InClauses1
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +44,7 @@ theorem Lin2Data.U_inf_conjU_eq_center {x : G} (hx : x ∈ T) (hxS : x ∉ S) :
   · rintro z ⟨hzU, hzU'⟩
     refine ⟨hUR hzU, Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩
     rw [hsup, sup_comm] at hr
-    obtain ⟨u', hu', u, hu, rfl⟩ := (mem_sup_iff_of_le_normalizer
+    obtain ⟨u', hu', u, hu, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
       (dat.U_le_normalizer_conjU h hx)).1 hr
     have h1 : z * u = u * z := IsElemAbelian.comm (dat.U_elem h) hzU hu
     have h2 : z * u' = u' * z := IsElemAbelian.comm hEU hzU' hu'
@@ -80,7 +82,7 @@ theorem Lin2Data.isMaxElemAbelian_T_iff {x : G} (hx : x ∈ T) (hxS : x ∉ S) (
     intro A' hA'
     have hA'J : A' ≤ thompsonJ T := le_iSup₂ (f := fun (A'' : Subgroup G) (_ : IsMaxElemAbelian T A'') => A'')
       A' hA'
-    have hA'S : A' ≤ S := hA'J.trans (hJ ▸ thompsonJ_le_self S)
+    have hA'S : A' ≤ S := hA'J.trans (hJ ▸ Setup.Campbell.thompsonJ_le_self' S)
     exact ⟨hA'S, hA'.2.1, fun B hB hBe => hA'.2.2 B (hB.trans h.S_le_T) hBe⟩
   constructor
   · intro hA

@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bar13
 public import CFSG.Quasithin.H13.U3L14D6
 public import CFSG.RankThree.PartOne.S12.Sec15Frattini
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,7 +86,7 @@ theorem prime_le_seven_of_isPGroup_commutator_ne_bot {D : Data G} {V₀ Y : Subg
   let m := mSub V₀
   have hcard : Nat.card V₀ = 2 ^ m := card_eq_two_pow_mSub hVp
   have : IsMulCommutative ↥V₀ := hV₀.1
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm' a b)
     (fun a => by
       have h2 : ((a : G)) ^ 2 = 1 := hV₀.2 a a.2
@@ -295,13 +296,13 @@ theorem permutesPair_of_ctx19_one {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
         J.map (MulAut.conj m).toMonoidHom = K := by
     intro J m hJ hJle hm
     have hM : D.M.map (MulAut.conj m).toMonoidHom = D.M :=
-      UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hm)
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hm)
     have hJ' : J.map (MulAut.conj m).toMonoidHom ∈ calC D.M :=
       UC6S846.calC_map D.M (MulAut.conj m) hM hJ
     have hJ'le : J.map (MulAut.conj m).toMonoidHom ≤ L ⊔ K := by
       rw [← h.hLK]
       exact Subgroup.map_mono hJle |>.trans (le_of_eq
-        (UC6S846.mem_normalizer_iff_map_conj.mp (hMLp hm)))
+        (sz32b_mem_normalizer_iff_map.mp (hMLp hm)))
     by_contra hcontra
     push Not at hcontra
     exact (eq_left_or_right_of_mem_calC_le_sup hJ' h.hyp.hL.1 h.hK hne hJ'le) |>.elim
@@ -349,7 +350,7 @@ theorem normalizer_le_of_isPGroup_seven {D : Data G} {V₀ V : Subgroup G} {p : 
   have hO2L : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ K) :=
     CFSG.Quasithin.H13.U3.pCoreOf_le_pCoreOf_sup_of_le hKLnorm
   have hO2K : pCoreOf 2 K ≤ pCoreOf 2 (L ⊔ K) := by
-    have h' := CFSG.Quasithin.H13.U3.pCoreOf_le_pCoreOf_sup_of_le (T := L) (P := K) hLKnorm
+    have h' := CFSG.Quasithin.H13.U3.pCoreOf_le_pCoreOf_sup_of_le (T := L) (L := K) hLKnorm
     rwa [sup_comm] at h'
   have hQc : ∀ w ∈ Q, ∀ y ∈ L ⊔ K, w * y * w⁻¹ * y⁻¹ ∈ pCoreOf 2 (L ⊔ K) := by
     intro w hw y hy

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -12,37 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ComponentClassification.CatalogueBGraphForm
 
 variable {n : ℕ}
-
-theorem zmod_two_cases (r : ZMod 2) : r = 0 ∨ r = 1 := by
-  revert r
-  decide
-
-theorem mulVec_transvection {i j : Fin n} (hij : i ≠ j) (v : Fin n → ZMod 2) :
-    ((SpecialLinearGroup.transvection hij (1 : ZMod 2) : SpecialLinearGroup (Fin n) (ZMod 2)) :
-      Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v = v + Pi.single i (v j) := by
-  rw [SpecialLinearGroup.transvection_coe, Matrix.add_mulVec, Matrix.one_mulVec]
-  congr 1
-  ext k
-  by_cases hk : k = i
-  · subst hk
-    simp [Matrix.mulVec, dotProduct, Matrix.single_apply]
-  · simp [Matrix.mulVec, dotProduct, Ne.symm hk, hk]
-
-theorem transvection_mem_unitriangular {i j : Fin n} (hij : i < j) :
-    SpecialLinearGroup.transvection (ne_of_lt hij) (1 : ZMod 2) ∈ unitriangular n (ZMod 2) := by
-  refine ⟨fun a b hab => ?_, fun a => ?_⟩
-  · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_ne (ne_of_gt hab),
-      Matrix.single_apply]
-    have : ¬ (i = a ∧ j = b) := by
-      rintro ⟨rfl, rfl⟩
-      exact absurd (lt_trans hab hij) (lt_irrefl _)
-    simp [this]
-  · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_eq,
-      Matrix.single_apply]
-    have : ¬ (i = a ∧ j = a) := by
-      rintro ⟨rfl, h⟩
-      exact absurd h (ne_of_gt hij)
-    simp [this]
 
 theorem fix_unitriangular {v : Fin n → ZMod 2}
     (hv : ∀ u ∈ unitriangular n (ZMod 2), (u : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v = v)
@@ -59,7 +31,7 @@ theorem eq_single_of_fix_unitriangular (hn : 1 ≤ n) {v : Fin n → ZMod 2}
     (hv : ∀ u ∈ unitriangular n (ZMod 2), (u : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v = v)
     (hv0 : v ≠ 0) : v = Pi.single ⟨0, by omega⟩ 1 := by
   have h0 : v ⟨0, by omega⟩ = 1 := by
-    rcases zmod_two_cases (v ⟨0, by omega⟩) with h | h
+    rcases zmod2_cases (v ⟨0, by omega⟩) with h | h
     · exfalso
       apply hv0
       ext j
@@ -132,7 +104,7 @@ theorem eq_zero_or_one_of_commute {B : Matrix (Fin n) (Fin n) (ZMod 2)}
     B = 0 ∨ B = 1 := by
   obtain ⟨r, hr⟩ := Matrix.mem_range_scalar_of_commute_transvectionStruct fun t =>
     (h ⟨t.toMatrix, t.det⟩).symm
-  rcases zmod_two_cases r with rfl | rfl
+  rcases zmod2_cases r with rfl | rfl
   · left
     rw [← hr]
     simp
@@ -140,20 +112,8 @@ theorem eq_zero_or_one_of_commute {B : Matrix (Fin n) (Fin n) (ZMod 2)}
     rw [← hr]
     simp
 
-theorem scalars_eq_bot : scalars n (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, -, hA⟩
-  have hc : (c : ZMod 2) = 1 := by
-    rcases zmod_two_cases (c : ZMod 2) with h | h
-    · exact absurd h c.ne_zero
-    · exact h
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [hA, hc]
-  simp
-
 theorem center_eq_bot : Subgroup.center (SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  rw [← scalars_eq_center, scalars_eq_bot]
+  rw [← scalars_eq_center, B5.Ln.scalars_zmod_two_eq_bot]
 
 theorem transvection_mul_self {i j : Fin n} (hij : i ≠ j) :
     SpecialLinearGroup.transvection hij (1 : ZMod 2) *
@@ -207,9 +167,6 @@ theorem graph_ne_conj (hn : 3 ≤ n) (A : GL (Fin n) (ZMod 2)) :
   · exact key ⟨1, by omega⟩ (fun h => by simp [i₀, Fin.ext_iff] at h) k
       (fun h => hk (by rw [h]))
 
-theorem ringEquiv_eq_one (φ : ZMod 2 ≃+* ZMod 2) : φ = 1 :=
-  RingEquiv.toRingHom_injective (Subsingleton.elim _ _)
-
 theorem exists_conj_graph (hn : 3 ≤ n) (σ : MulAut (SpecialLinearGroup (Fin n) (ZMod 2))) :
     ∃ (A : GL (Fin n) (ZMod 2)) (ε : ℕ), ε ≤ 1 ∧
       σ = slConjugation n (ZMod 2) A * slGraphAut n (ZMod 2) ^ ε := by
@@ -218,13 +175,13 @@ theorem exists_conj_graph (hn : 3 ≤ n) (σ : MulAut (SpecialLinearGroup (Fin n
   refine ⟨A, ε, hε, ?_⟩
   have hd : descendAut n (ZMod 2) (slConjugation n (ZMod 2) A * slGraphAut n (ZMod 2) ^ ε) =
       descendAut n (ZMod 2) σ := by
-    rw [hσ, ringEquiv_eq_one φ, map_one, mul_one, map_mul, map_pow]
+    rw [hσ, field_trivial φ, map_one, mul_one, map_mul, map_pow]
     rfl
   apply MulEquiv.ext
   intro g
   have e := congrArg (fun τ : MulAut (projectiveSL n (ZMod 2)) => τ (proj n (ZMod 2) g)) hd
   simp only [descendAut_proj] at e
-  rw [proj_eq_proj_iff, scalars_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at e
+  rw [proj_eq_proj_iff, B5.Ln.scalars_zmod_two_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at e
   exact e.symm
 
 theorem exists_col (w v r : Fin n → ZMod 2) (hrw : r ⬝ᵥ w = 1) (hrv : r ⬝ᵥ v = 1) :
@@ -269,15 +226,11 @@ theorem exists_row (a b u : Fin n → ZMod 2) (hau : a ⬝ᵥ u = 1) (hbu : b �
       exact hx
     rw [e1, Matrix.mulVec_zero, add_zero]
 
-theorem single_dotProduct_eq (i : Fin n) (v : Fin n → ZMod 2) :
-    (Pi.single i 1 : Fin n → ZMod 2) ⬝ᵥ v = v i := by
-  simp
-
 theorem exists_eq_one_of_ne_zero {v : Fin n → ZMod 2} (hv : v ≠ 0) : ∃ k, v k = 1 := by
   by_contra h
   apply hv
   ext k
-  rcases zmod_two_cases (v k) with h0 | h1
+  rcases zmod2_cases (v k) with h0 | h1
   · exact h0
   · exact absurd ⟨k, h1⟩ h
 
@@ -296,14 +249,14 @@ theorem exists_mulVec_eq (hn : 1 ≤ n) {v : Fin n → ZMod 2} (hv : v ≠ 0) :
       (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ Pi.single ⟨0, by omega⟩ 1 = v := by
   set i₀ : Fin n := ⟨0, by omega⟩
   by_cases h0 : v i₀ = 1
-  · exact exists_col _ v (Pi.single i₀ 1) (by simp) (by rw [single_dotProduct_eq, h0])
+  · exact exists_col _ v (Pi.single i₀ 1) (by simp) (by rw [single_dot, h0])
   · obtain ⟨k, hk⟩ := exists_eq_one_of_ne_zero hv
     have hki : k ≠ i₀ := fun h => h0 (h ▸ hk)
     set w : Fin n → ZMod 2 := Pi.single i₀ 1 + Pi.single k 1
     obtain ⟨g₁, hg₁⟩ := exists_col (Pi.single i₀ 1) w (Pi.single i₀ 1) (by simp)
       (by simp [w, hki])
     obtain ⟨g₂, hg₂⟩ := exists_col w v (Pi.single k 1)
-      (by simp [w, hki.symm]) (by rw [single_dotProduct_eq, hk])
+      (by simp [w, hki.symm]) (by rw [single_dot, hk])
     refine ⟨g₂ * g₁, ?_⟩
     rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, hg₁, hg₂]
 
@@ -351,12 +304,12 @@ theorem exists_incident (hn : 2 ≤ n) {x f : Fin n → ZMod 2} (hx : x ≠ 0) (
   have hk0 : k ≠ i₀ := by
     intro h
     rw [h] at hk
-    rw [dotProduct_comm, single_dotProduct_eq, hk] at hf'0
+    rw [dotProduct_comm, single_dot, hk] at hf'0
     exact one_ne_zero hf'0
   obtain ⟨hA, hhA, hfixA⟩ := exists_row f' (Pi.single k 1) (Pi.single k 1)
-    (by rw [dotProduct_comm, single_dotProduct_eq, hk]) (by simp)
+    (by rw [dotProduct_comm, single_dot, hk]) (by simp)
   have heA : (hA : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ Pi.single i₀ 1 = Pi.single i₀ 1 :=
-    hfixA _ (by rw [sub_dotProduct, hf'0, single_dotProduct_eq, Pi.single_eq_of_ne hk0]; simp)
+    hfixA _ (by rw [sub_dotProduct, hf'0, single_dot, Pi.single_eq_of_ne hk0]; simp)
   obtain ⟨hB, hhB, heB⟩ : ∃ hB : SpecialLinearGroup (Fin n) (ZMod 2),
       (Pi.single k 1 : Fin n → ZMod 2) ᵥ* (hB : Matrix (Fin n) (Fin n) (ZMod 2)) =
         Pi.single i₁ 1 ∧
@@ -370,7 +323,7 @@ theorem exists_incident (hn : 2 ≤ n) {x f : Fin n → ZMod 2} (hx : x ≠ 0) (
         (by simp [Ne.symm hk1])
         (by simp [hk1])
       refine ⟨hB, hhB, hfixB _ ?_⟩
-      rw [sub_dotProduct, single_dotProduct_eq, single_dotProduct_eq,
+      rw [sub_dotProduct, single_dot, single_dot,
         Pi.single_eq_of_ne hi, Pi.single_eq_of_ne hk0]
       simp
   refine ⟨g₁ * hA * hB, ?_, ?_⟩
@@ -384,7 +337,7 @@ theorem exists_incident (hn : 2 ≤ n) {x f : Fin n → ZMod 2} (hx : x ≠ 0) (
   MulEquiv.ofBijective Matrix.SpecialLinearGroup.toGL
     ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => by
       have hdet : (g : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-        rcases zmod_two_cases (g : Matrix (Fin n) (Fin n) (ZMod 2)).det with h | h
+        rcases zmod2_cases (g : Matrix (Fin n) (Fin n) (ZMod 2)).det with h | h
         · exact absurd h (Matrix.GeneralLinearGroup.det_ne_zero g)
         · exact h
       exact ⟨⟨g, hdet⟩, Units.ext rfl⟩⟩

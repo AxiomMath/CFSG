@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
 public import CFSG.Quasithin.EmptyFaithful.S153F17
 public import CFSG.Quasithin.EmptyFaithful.S153F20
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -29,7 +30,7 @@ theorem solvOvergroupsThreePrime_holds : SolvOvergroupsThreePrime := by
   have hK4 := exists_card_four_of_card_two_pow (by omega) hcard
   have h3 : ¬ 3 ∣ Nat.card F - 1 := by
     rw [hnat]
-    exact SzN2.not_three_dvd_two_pow_sub_one hodd
+    exact not_three_dvd_two_pow_sub_one hodd
   rcases hq with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · obtain ⟨ρ, hρ, hk⟩ := SzN2.exists_hom_of_quotient_equiv e
     exact SzN2.L_not_three_dvd_of_solvable_overgroup ρ hρ hk

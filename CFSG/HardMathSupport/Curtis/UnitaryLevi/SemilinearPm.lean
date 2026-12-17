@@ -36,6 +36,9 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -45,30 +48,13 @@ section FieldFour
 
 variable {K : Type*} [Field K]
 
-theorem units_pow_three_eq_one_of_card_four (hK : Nat.card K = 4) (x : Kˣ) : x ^ 3 = 1 := by
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← h]
-  exact pow_card_eq_one'
-
-theorem pow_three_eq_one_of_card_four (hK : Nat.card K = 4) {y : K} (hy : y ≠ 0) :
-    y ^ 3 = 1 := by
-  have := units_pow_three_eq_one_of_card_four hK (Units.mk0 y hy)
-  simpa using congrArg Units.val this
-
 theorem sq_add_self_add_one_eq_zero_of_card_four (hK : Nat.card K = 4) {y : K} (hy0 : y ≠ 0)
     (hy1 : y ≠ 1) : y ^ 2 + y + 1 = 0 := by
-  have h3 := pow_three_eq_one_of_card_four hK hy0
+  have h3 := LocalAnalysis.ComponentInitial.LinearFieldFour.pow_three_eq_one hK hy0
   have : (y - 1) * (y ^ 2 + y + 1) = 0 := by linear_combination h3
   rcases mul_eq_zero.mp this with h | h
   · exact absurd (sub_eq_zero.mp h) hy1
   · exact h
-
-theorem eq_or_eq_sq_of_roots {ω y : K} (hω : ω ^ 2 + ω + 1 = 0) (hy : y ^ 2 + y + 1 = 0) :
-    y = ω ∨ y = ω ^ 2 := by
-  have : (y - ω) * (y - ω ^ 2) = 0 := by linear_combination hy + (ω - 1 - y) * hω
-  rcases mul_eq_zero.mp this with h | h
-  · exact Or.inl (sub_eq_zero.mp h)
-  · exact Or.inr (sub_eq_zero.mp h)
 
 theorem ringEquiv_apply_eq_sq_of_card_four (hK : Nat.card K = 4) {φ : K ≃+* K} (hφ : φ ≠ 1)
     (x : K) : φ x = x ^ 2 := by
@@ -81,7 +67,7 @@ theorem ringEquiv_apply_eq_sq_of_card_four (hK : Nat.card K = 4) {φ : K ≃+* K
     have hφy : (φ y) ^ 2 + φ y + 1 = 0 := by
       have := congrArg φ hy
       simpa using this
-    exact eq_or_eq_sq_of_roots (ω := y) hy hφy
+    exact eq_or_eq_sq_of_root (ω := y) hy hφy
   have hfix : φ x = x := (hroot x hx0 hx1).resolve_right hx
   have hωx := sq_add_self_add_one_eq_zero_of_card_four hK hx0 hx1
   apply hφ
@@ -91,7 +77,7 @@ theorem ringEquiv_apply_eq_sq_of_card_four (hK : Nat.card K = 4) {φ : K ≃+* K
   by_cases hy1 : y = 1
   · simp [hy1]
   have hy := sq_add_self_add_one_eq_zero_of_card_four hK hy0 hy1
-  rcases eq_or_eq_sq_of_roots hωx hy with h | h
+  rcases eq_or_eq_sq_of_root hωx hy with h | h
   · rw [h, hfix]; rfl
   · rw [h, map_pow, hfix]; rfl
 

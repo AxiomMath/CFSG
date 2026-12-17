@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyNorm
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.M6Quad
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5Classify
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,9 +19,6 @@ open scoped commutatorElement Matrix
 section Core
 
 variable {W : Type*} [Group W] [Finite W]
-
-theorem zmod2_eq_of_iff {a b : ZMod 2} (h : a = 0 ↔ b = 0) : a = b := by
-  revert a b; decide
 
 theorem m6_core {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) (hcomm : ∀ x y : W, ⁅x, y⁆ ∈ Zw)
     (hsq : ∀ x : W, x ^ 2 ∈ Zw) (hcent : ∀ z ∈ Zw, ∀ w : W, z * w = w * z)
@@ -82,7 +81,7 @@ theorem m6_core {Zw : Subgroup W} (hZ2 : Nat.card Zw = 2) (hcomm : ∀ x y : W, 
     rw [← hx'1, hQf x']
     show sqb x' = sqb (lift u)
     unfold sqb
-    apply zmod2_eq_of_iff
+    apply zmod_two_eq_of_iff
     rw [bit_eq_zero_iff, bit_eq_zero_iff]
     exact hx'2
   have hQnon : NonAdd Qf := by
@@ -171,8 +170,8 @@ end Core
 theorem leafM6 : LeafM6 := by
   intro G _ _ P L V Z h hn hZ hV
   have hpre := h.toPre
-  have hF := a5Facts
-  have hF2 := a5Facts2
+  have hF := Certificates.certificate320030
+  have hF2 := Certificates.certificate320031
   rcases hpre.exists_model hF with ⟨hnat, _⟩ | ⟨_, ⟨M⟩⟩
   · exact absurd hnat hn
   have hZV : Z ≤ V := h.sec.1

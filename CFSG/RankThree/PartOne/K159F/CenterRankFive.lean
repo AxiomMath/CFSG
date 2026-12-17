@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KP.Fi22Section
 public import CFSG.RankThree.PartOne.KP.MSectionMonster
 public import CFSG.RankThree.PartOne.KS.FischerSections
 public import CFSG.RankThree.PartOne.MultRes.Trim
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -47,7 +49,7 @@ theorem exists_elemAbelian_five_psl {p ℓ n f : ℕ} (hp : p.Prime) (hp3 : 3 < 
   classical
   have hp2 : p ≠ 2 := by omega
   obtain ⟨⟨hℓ, hf, hn2, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have := Fintype.ofFinite k
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -92,7 +94,7 @@ theorem exists_elemAbelian_five_psu {p ℓ n f : ℕ} (hp : p.Prime) (hp3 : 3 < 
   classical
   have hp2 : p ≠ 2 := by omega
   obtain ⟨⟨hℓ, hf, hn3, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have : Fact p.Prime := ⟨hp⟩
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ f k :=
@@ -133,7 +135,7 @@ theorem exists_elemAbelian_five_of_model
     (hmod : StatedClassicalModel (K ⧸ Subgroup.center K) t n ℓ f) {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) (hpZ : p ∣ Nat.card (Subgroup.center K))
     (hodd : Odd (Nat.card (Subgroup.center K))) : ElemAbFive p K := by
-  have hdvd := card_center_dvd_of_model hGA hK hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
   rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, hpn, hpq⟩ | ⟨rfl, hpn, hpq⟩
   · exact exists_elemAbelian_five_psl hp hp3 hpZ hodd hmod hpn hpq
   · exact exists_elemAbelian_five_psu hp hp3 hpZ hodd hmod hpn hpq
@@ -177,7 +179,7 @@ theorem centerRankFive_of_residual_trim
     (hM : SimplePresentationMSectionsForceEvenRankFour) : CenterRankFive := by
   intro X _ _ he hKX O _ hQq p hp hp3 hpZ hodd
   set Q := X ⧸ O with hQ
-  have hQK : CFSG.IsKGroup Q := EmbeddingTransport.isKGroup_quotient hKX _
+  have hQK : CFSG.IsKGroup Q := IsKGroup.quotient hKX _
   have hqt : CFSG.IsQuasisimple (⊤ : Subgroup Q) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q).symm hQq
   have hsimple' : IsSimpleGroup ((⊤ : Subgroup Q) ⧸ Subgroup.center (⊤ : Subgroup Q)) := hqt.2.1

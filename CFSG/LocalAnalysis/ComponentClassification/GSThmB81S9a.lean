@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Pre
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.GroupTheory.FrobeniusNormalComplement
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,21 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Nine81
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isPGroup_mulAut_of_isCyclic {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q]
-    (hQ : IsPGroup 2 Q) : IsPGroup 2 (MulAut Q) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hQ.exists_card_eq
-  have e := IsCyclic.mulAutMulEquiv (G := Q)
-  rw [hn] at e
-  have : NeZero (2 ^ n) := ⟨by positivity⟩
-  have hcard : Nat.card (ZMod (2 ^ n))ˣ = 2 ^ (n - 1) := by
-    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient]
-    rcases n with _ | n
-    · simp
-    · rw [Nat.totient_prime_pow Nat.prime_two (Nat.succ_pos n)]
-      simp
-  exact (IsPGroup.of_card hcard).of_equiv e.symm
 
 omit [Finite G] in
 theorem conj_zpow_of_inv {p b : G} (hrel : b * p * b⁻¹ = p⁻¹) (k : ℤ) :
@@ -151,8 +139,8 @@ theorem comm_of_odd_of_le {Q : Subgroup G} (hQP : Q ≤ P) {y : G}
   by_cases hQp : Q ≤ zpowers p
   ·
     have : IsCyclic Q := Subgroup.isCyclic_of_le hQp
-    exact Eight2.comm_of_odd_of_isPGroup_mulAut (isPGroup_mulAut_of_isCyclic hQ2) hy ho hx
-  · rw [IsConcreteLE.not_le_iff_exists] at hQp
+    exact Eight2.comm_of_odd_of_isPGroup_mulAut (automorphism_two_group hQ2) hy ho hx
+  · rw [not_le_iff_exists_mem_notMem] at hQp
     obtain ⟨σ, hσQ, hσp⟩ := hQp
     obtain ⟨hσσ, hσinv⟩ := D.of_not_mem (hQP hσQ) hσp
     have hcoset : ∀ w ∈ Q, w ∉ zpowers p → σ⁻¹ * w ∈ Q ⊓ zpowers p := by
@@ -165,7 +153,7 @@ theorem comm_of_odd_of_le {Q : Subgroup G} (hQP : Q ≤ P) {y : G}
     by_cases hQa : Q ⊓ zpowers p ≤ zpowers a
     ·
       have hQ0 : ∀ w ∈ Q ⊓ zpowers p, w = 1 ∨ w = a := fun w hw =>
-        Eight2.eq_one_or_of_mem_zpowers_sq haa (hQa hw)
+        mem_zpowers_involution haa (hQa hw)
       have hyσQ : y * σ * y⁻¹ ∈ Q := (mem_normalizer_iff.mp hy σ).mp hσQ
       have hyσ : y * σ * y⁻¹ = σ ∨ y * σ * y⁻¹ = σ * a := by
         by_cases hp' : y * σ * y⁻¹ ∈ zpowers p
@@ -245,14 +233,14 @@ theorem comm_of_odd_of_le {Q : Subgroup G} (hQP : Q ≤ P) {y : G}
         refine (eq_top_iff.mpr fun w _ => ?_).symm
         by_cases hwp : (w : G) ∈ zpowers p
         · obtain ⟨k, hk⟩ := hgenQ0 _ (mem_inf.mpr ⟨w.2, hwp⟩)
-          refine mem_sup_left (mem_zpowers_iff.mpr ⟨k, Subtype.ext ?_⟩)
+          refine Subgroup.mem_sup_left (mem_zpowers_iff.mpr ⟨k, Subtype.ext ?_⟩)
           simp [hρ, hk]
         · obtain ⟨k, hk⟩ := hgenQ0 _ (hcoset _ w.2 hwp)
           have : w = σ' * ρ ^ k := Subtype.ext (by
             simp only [Subgroup.coe_mul, Subgroup.coe_zpow, hσ', hρ, ← hk]
             group)
           rw [this]
-          exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (zpow_mem (mem_zpowers _) k))
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) k))
       have hσ2 : σ' ^ 2 = 1 := Subtype.ext (by simp [hσ', pow_two, hσσ])
       have hrel : σ' * ρ * σ'⁻¹ = ρ⁻¹ := Subtype.ext (by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hσ', hρ]
@@ -308,7 +296,7 @@ theorem hasNormalPComplement_of_dihedral {P : Subgroup G} {p b : G} (D : DihData
     have hy'N : g⁻¹ * y * g ∈ normalizer ((conjugate Q g : Subgroup G) : Set G) := by
       rw [mem_normalizer_iff]
       intro x
-      rw [mem_conjugate_iff, mem_conjugate_iff,
+      rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
         show g * (g⁻¹ * y * g * x * (g⁻¹ * y * g)⁻¹) * g⁻¹ = y * (g * x * g⁻¹) * y⁻¹ by group]
       exact mem_normalizer_iff.mp hyN _
     have hy'o : Odd (orderOf (g⁻¹ * y * g)) := by
@@ -317,7 +305,7 @@ theorem hasNormalPComplement_of_dihedral {P : Subgroup G} {p b : G} (D : DihData
     rw [mem_centralizer_iff]
     intro q hq
     have hq' : g⁻¹ * q * g ∈ conjugate Q g := by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * q * g) * g⁻¹ = q by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * q * g) * g⁻¹ = q by group]
       exact hq
     have h1 := hc _ hq'
     have h2 : y * q * y⁻¹ = q := by

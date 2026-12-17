@@ -173,7 +173,7 @@ theorem k94_psl4 :
       ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ p ^ f % 8 ≠ 1 ∧ LieModel K .PSL 4 p f := by
   refine k94Excl_of_E16 ?_
   rintro K _ _ ⟨p, f, hp, hp2, -, -, hL⟩
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
@@ -186,7 +186,7 @@ theorem k94_psu4 :
       ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ p ^ f % 8 ≠ 7 ∧ LieModel K .PSU 4 p f := by
   refine k94Excl_of_E16 ?_
   rintro K _ _ ⟨p, f, hp, hp2, -, -, hL⟩
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hodd : Odd (Nat.card F) := by
     rw [hcard]

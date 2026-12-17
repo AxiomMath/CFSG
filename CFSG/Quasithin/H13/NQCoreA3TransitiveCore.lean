@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreA3ShortCore
 public import CFSG.Quasithin.SteinbergBNA7IndexTwoReversal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -198,7 +200,7 @@ theorem two_local_rank_transitive_A3_family_common_normal_core
     intro a ha b hb
     have h1 : CFSG.conjugate ⁅U₁, CFSG.conjugate U₁ (b * a⁻¹)⁆ a = CFSG.conjugate ⊥ a := by
       rw [hcommU (b * a⁻¹) (mul_mem hb (inv_mem ha))]
-    rw [SteinbergBN.conjugate_commutator', SteinbergBN.conjugate_conjugate',
+    rw [SteinbergBN.conjugate_commutator', A7.conjugate_conjugate_eq_conjugate_mul,
       inv_mul_cancel_right] at h1
     rw [h1]
     exact Subgroup.map_bot _
@@ -258,7 +260,7 @@ theorem two_local_rank_transitive_A3_family_common_normal_core
       (hSK i) rfl (hUS i) rfl rfl
     have hRQ : R₀ ≤ S ⊓ centralizer (blockQ (Kf i) : Set G) :=
       le_inf hRS (le_centralizer_iff.mp ((hUiR i).trans hRcent))
-    refine SteinbergBS.ReversalOvergroup.le_normalizer_of_conj_mem fun k hk x hx => ?_
+    refine le_normalizer_of_forall_conj fun k hk x hx => ?_
     have h1 : ⁅x, k⁆ ∈ blockQ (Kf i) := hQK (commutator_mem_commutator (hRQ hx) hk)
     have h2 : k * x * k⁻¹ = ⁅x, k⁆⁻¹ * x := by
       rw [commutatorElement_def]

@@ -33,6 +33,7 @@ public import CFSG.Sporadic.SmallOddCore.McLCheckInputs
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -44,10 +45,6 @@ open CFSG.EvenSporadicStandard.HypOne
 
 abbrev Sym : Type := Equiv.Perm (Fin 275)
 
-theorem band (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem prep_c {P Q : ℕ} {g h : Sym} (hP : PRep 275 9 P g) (hQ : PRep 275 9 Q h) :
     PRep 275 9 (McLH.c P Q) (g * h) :=
   prep_pcomp (by norm_num) hP hQ
@@ -58,7 +55,7 @@ theorem prep_root {k RI : ℕ} (hk : k < 22)
     (h : McLH.rootOK (CertificateChecks.KernelLC.McLC.MC.F k) RI = true) :
     PRep 275 9 (CertificateChecks.KernelLC.McLC.MC.F k) (tp 275 (mclCentTbl k)) := by
   unfold McLH.rootOK at h
-  simp only [band, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hc, -, hie⟩ := h
   have heq : mclCentTbl k =
       CFSG.KS.MulH.tabT (unpack 275 9 (CertificateChecks.KernelLC.McLC.MC.F k)) := by
@@ -73,7 +70,7 @@ theorem prep_root {k RI : ℕ} (hk : k < 22)
 theorem roots : McLH.rootOK (CertificateChecks.KernelLC.McLC.MC.F 4) McLHE.RI0 = true ∧
     McLH.rootOK (CertificateChecks.KernelLC.McLC.MC.F 17) McLHE.RI1 = true := by
   have h := McLHE.rootsAll
-  rw [band, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h
 
 theorem prep_t0 : PRep 275 9 (CertificateChecks.KernelLC.McLC.MC.F 4) (tp 275 McL.t0) :=
@@ -105,14 +102,14 @@ theorem comm_of_beq {P X : ℕ} {g x : Sym} (hg : PRep 275 9 P g) (hx : PRep 275
   have h1 := prep_c hg hx
   have h2 := prep_c hx hg
   rw [Nat.eq_of_beq_eq_true h] at h1
-  exact prep_unique h1 h2
+  exact Suz27216.suzPrep_eq h1 h2
 
 theorem pow5_eq_one {P : ℕ} {g : Sym} (hP : PRep 275 9 P g)
     (h : McLH.pow5 P = pidn 275 9) : g ^ 5 = 1 := by
   have h5 : PRep 275 9 (McLH.pow5 P) (g * (g * (g * (g * g)))) :=
     prep_c hP (prep_c hP (prep_c hP (prep_c hP hP)))
   rw [h] at h5
-  have e := prep_unique h5 prep_one
+  have e := Suz27216.suzPrep_eq h5 prep_one
   rw [← e]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -121,7 +118,7 @@ theorem letOK_facts {L : ℕ → ℕ} {R m : ℕ} (h : McLH.letOK L R m = true) 
       McLH.msift (L z) = true ∧ Nat.beq (McLH.c (L z) R) (McLH.c R (L z)) = true ∧
       McLH.pow5 (L z) = pidn 275 9 := by
   have h1 := allN_spec h z hz
-  simp only [band, Bool.and_eq_true] at h1
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨a, b, c, d, e⟩ := h1
   exact ⟨a, b, c, d, Nat.eq_of_beq_eq_true e⟩
 
@@ -138,7 +135,7 @@ theorem hL_of_letters {L : ℕ → ℕ} {R m : ℕ} {t : Sym} (hR : PRep 275 9 R
     exact hR
   · have hi : z - (m + 1) < m := by omega
     have e : m + 1 + (z - (m + 1)) = z := by omega
-    have h := prep_inv_of_permOK (prep_permS (letOK_facts hl hi).2.1) (letOK_facts hl hi).2.1
+    have h := SporSch.MOC.prep_inv_of_permOK (prep_permS (letOK_facts hl hi).2.1) (letOK_facts hl hi).2.1
     rw [e] at h
     exact h
 
@@ -195,8 +192,8 @@ theorem ne_of_neqP {P Q : ℕ} {g h : Sym} (hg : PRep 275 9 P g) (hh : PRep 275 
 
 theorem sq_of_perm {P : ℕ} (h : McLH.perm P P = true) : permS P * permS P = 1 := by
   have h1 := prep_permS h
-  have hi := prep_inv_of_permOK h1 h
-  exact mul_eq_one_iff_eq_inv.2 (prep_unique h1 hi)
+  have hi := SporSch.MOC.prep_inv_of_permOK h1 h
+  exact mul_eq_one_iff_eq_inv.2 (Suz27216.suzPrep_eq h1 hi)
 
 theorem orderOf_two {g : Sym} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact h) h1
@@ -204,7 +201,7 @@ theorem orderOf_two {g : Sym} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
 theorem hasElemAbelianEight_mclP :
     HasElemAbelianEight ↥mclP := by
   have h := McLHE.e8All
-  simp only [McLH.e8OK, band, Bool.and_eq_true] at h
+  simp only [McLH.e8OK, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨ca, cb, cd, pa, pb, pd, sa, sb, sd, cab, cad, cbd, na, nb, nd, nab, nad, nbd, ndab⟩ := h
   have ra := prep_permS pa
   have rb := prep_permS pb
@@ -249,16 +246,16 @@ theorem fours_wit :
     ∃ l ∈ mclP, orderOf (l * tp 275 McL.t1 * l⁻¹ * (tp 275 McL.t1)⁻¹) = 2 := by
   have h := McLHE.foursAll
   unfold McLH.foursOK at h
-  rw [strictB_app] at h
-  simp only [band, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨ht2, hc, hp, hs, h2, hn⟩ := h
   have rl := prep_permS hp
-  have rli := prep_inv_of_permOK rl hp
+  have rli := SporSch.MOC.prep_inv_of_permOK rl hp
   have ht := prep_t1
   have htt : tp 275 McL.t1 * tp 275 McL.t1 = 1 := by
     have e := prep_c ht ht
     rw [Nat.eq_of_beq_eq_true ht2] at e
-    exact prep_unique e prep_one
+    exact Suz27216.suzPrep_eq e prep_one
   have hti : (tp 275 McL.t1)⁻¹ = tp 275 McL.t1 := (eq_inv_of_mul_eq_one_left htt).symm
   have rC : PRep 275 9 (McLH.c (McLH.c (McLH.c McLHE.W (CertificateChecks.KernelLC.McLC.MC.F 17))
       McLHE.WI) (CertificateChecks.KernelLC.McLC.MC.F 17))
@@ -268,7 +265,7 @@ theorem fours_wit :
   refine ⟨permS McLHE.W, mem_P rl hc hs, orderOf_two ?_ (ne_of_neqP rC prep_one hn)⟩
   have h3 := prep_c rC rC
   rw [Nat.eq_of_beq_eq_true h2] at h3
-  exact prep_unique h3 prep_one
+  exact Suz27216.suzPrep_eq h3 prep_one
 
 end CertificateChecks.KernelSpor.McLHG
 

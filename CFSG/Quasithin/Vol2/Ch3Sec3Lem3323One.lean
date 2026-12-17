@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C45
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Sec
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -169,18 +175,6 @@ theorem ncAtMost_zero_top_of_three {K N P : Subgroup G} {H : Type} [Group H] (ψ
   have := (B 0).mul_mem (hNB hab) hbB
   simpa using this
 
-theorem sign_eq_one_of_odd {σ : Equiv.Perm (Fin 3)} (h : Odd (orderOf σ)) :
-    Equiv.Perm.sign σ = 1 := by
-  have h1 : Equiv.Perm.sign σ ^ orderOf σ = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
-
-theorem pow_three_of_sign : ∀ σ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 → σ ^ 3 = 1 := by
-  decide
-
 theorem isLnBlock_of_isSL3Block {L : Subgroup G} (hB : IsSL3Block L)
     {α₂ : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2))} (hα₂ : IsModO2Surj L α₂) :
     IsLnBlock L 3 := by
@@ -247,31 +241,9 @@ theorem isLnBlock_of_isSL3Block {L : Subgroup G} (hB : IsSL3Block L)
 
 variable [Finite G] {T M L D : Subgroup G}
 
-omit [Finite G] in
-theorem mem_of_odd (hT2 : IsPGroup 2 T) (hTL : T ≤ Subgroup.normalizer (L : Set G)) {x : G}
-    (hx : x ∈ L ⊔ T) (hodd : Odd (orderOf x)) : x ∈ L := by
-  obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp hx
-  obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
-  have ha' : t ^ 2 ^ a = 1 := by
-    have := congrArg Subtype.val ha
-    simpa using this
-  have hstep : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', e⟩ := ih
-      refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), L.mul_mem hl' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (hTL (T.pow_mem ht m)) l).mp hl
-      · rw [pow_succ, e]
-        group
-  obtain ⟨l', hl', e⟩ := hstep (2 ^ a)
-  rw [ha', mul_one] at e
-  exact Lem3328.mem_of_pow_odd hodd (by rw [pow_orderOf_eq_one]; exact L.one_mem) (e ▸ hl')
-
 theorem inf_qL_le : L ⊓ qL L T ≤ pCoreOf 2 L :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun _ hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx)
+    (fun _ hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) (Subgroup.mem_sup_left hx)))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
 
@@ -322,7 +294,7 @@ theorem parabolic3 (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : 
   have hXL : X ≤ L := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hxP, hxo⟩
-    exact mem_of_odd hT2 hTL (pre_le_sup ρ hLTN p hxP) hxo
+    exact mem_of_odd_of_mem_sup_ch615 hT2 hTL (pre_le_sup ρ hLTN p hxP) hxo
   have hshort := hLn.1
   have hZU : blockZ L ≤ blockU L := inf_le_left
   have hUO : blockU L ≤ pCoreOf 2 L := hshort.2.2.1.1.trans inf_le_left
@@ -337,14 +309,14 @@ theorem parabolic3 (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : 
   have hXN : ∀ x ∈ X, x ∈ Subgroup.normalizer (L : Set G) := fun x hx =>
     Subgroup.le_normalizer (hXL hx)
   have hXZ : X ≤ Subgroup.normalizer ((X ⊓ blockZ L : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (C1.mem_normalizer_blockZ (hXN x hx))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (C1.mem_normalizer_blockZ (hXN x hx))
   have hXU : X ≤ Subgroup.normalizer ((X ⊓ blockU L : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (C1.mem_normalizer_blockU (hXN x hx))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (C1.mem_normalizer_blockU (hXN x hx))
   have hXO : X ≤ Subgroup.normalizer ((X ⊓ pCoreOf 2 L : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L (hXL hx))
   have hXR : X ≤ Subgroup.normalizer ((X ⊓ R : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
       (pre_le_normalizer ρ hLTN hpr (hXP hx))
   have hUZ : (blockZ L).relIndex (blockU L) = 8 := by
     obtain ⟨-, -, -, β, hβs, hβk, -⟩ := hLn.2
@@ -391,7 +363,7 @@ theorem parabolic3 (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : 
       intro x hx
       induction hx using Subgroup.closure_induction with
       | mem y hy =>
-        apply sign_eq_one_of_odd
+        apply sign_eq_one_of_odd_orderOf
         refine Odd.of_dvd_nat ?_ (orderOf_map_dvd ψ _)
         rw [Subgroup.orderOf_mk]
         exact hy.2
@@ -405,7 +377,7 @@ theorem parabolic3 (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : 
       | inv y hy ihy =>
         have e1 : (⟨y⁻¹, hXP (Subgroup.inv_mem _ hy)⟩ : ↥P) = (⟨y, hXP hy⟩ : ↥P)⁻¹ := rfl
         rw [e1, map_inv, map_inv, ihy, inv_one]
-    refine ncAtMost_zero_top_of_three ψ hXP (fun x hx => pow_three_of_sign _ (hsign x hx))
+    refine ncAtMost_zero_top_of_three ψ hXP (fun x hx => perm_three_alternating_cube _ (hsign x hx))
       fun x hx h1 => ⟨hx, ?_⟩
     have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥P) ⟨x, hXP hx⟩ = 1 :=
       (map_eq_one_iff e.toMonoidHom e.injective).mp h1

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.StdDiag
 public import CFSG.RankThree.PartOne.CTP.SL2Max
 public import CFSG.RankThree.PartOne.CTP.StdFacts2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -104,39 +105,6 @@ theorem tr_zpowers {H : Type} [Group H] {I : Subgroup G} {Ψ : ↥I →* H} (y :
     show ((y ^ k : ↥I) : G) ∈ Subgroup.zpowers (y : G)
     rw [Subgroup.coe_zpow]
     exact Subgroup.zpow_mem_zpowers _ _
-
-theorem exists_inner_of_mem_sup_centralizer {M : Subgroup G} {c : G}
-    (hc : c ∈ M ⊔ Subgroup.centralizer (M : Set G)) :
-    ∃ m ∈ M, ∀ x ∈ M, c * x * c⁻¹ = m * x * m⁻¹ := by
-  let H : Subgroup G :=
-    { carrier := {g | ∃ m ∈ M, ∀ x ∈ M, g * x * g⁻¹ = m * x * m⁻¹}
-      one_mem' := ⟨1, M.one_mem, fun x _ => rfl⟩
-      mul_mem' := by
-        rintro g g' ⟨m, hm, hg⟩ ⟨m', hm', hg'⟩
-        refine ⟨m * m', M.mul_mem hm hm', fun x hx => ?_⟩
-        have h1 := hg (m' * x * m'⁻¹) (M.mul_mem (M.mul_mem hm' hx) (M.inv_mem hm'))
-        have h2 := hg' x hx
-        calc g * g' * x * (g * g')⁻¹ = g * (g' * x * g'⁻¹) * g⁻¹ := by group
-          _ = g * (m' * x * m'⁻¹) * g⁻¹ := by rw [h2]
-          _ = m * (m' * x * m'⁻¹) * m⁻¹ := h1
-          _ = m * m' * x * (m * m')⁻¹ := by group
-      inv_mem' := by
-        rintro g ⟨m, hm, hg⟩
-        refine ⟨m⁻¹, M.inv_mem hm, fun x hx => ?_⟩
-        have h1 := hg (m⁻¹ * x * m) (M.mul_mem (M.mul_mem (M.inv_mem hm) hx) hm)
-        have h2 : g * (m⁻¹ * x * m) * g⁻¹ = x := by
-          rw [h1]
-          group
-        calc g⁻¹ * x * g⁻¹⁻¹ = g⁻¹ * (g * (m⁻¹ * x * m) * g⁻¹) * g := by rw [h2]; group
-          _ = m⁻¹ * x * m⁻¹⁻¹ := by group }
-  have hMH : M ≤ H := fun g hg => ⟨g, hg, fun x _ => rfl⟩
-  have hCH : Subgroup.centralizer (M : Set G) ≤ H := by
-    intro g hg
-    refine ⟨1, M.one_mem, fun x hx => ?_⟩
-    have := Subgroup.mem_centralizer_iff.mp hg x hx
-    calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [← this]
-      _ = 1 * x * 1⁻¹ := by group
-  exact sup_le hMH hCH hc
 
 end General
 
@@ -258,7 +226,7 @@ theorem cfg_generation {a b : Fin 3} (hab : a ≠ b) :
     have hJM : J a b ≤ M := cfg_J_le_M cfg pic hab
     have hX : StatedClassicalModel ↥M .PSL 2 2 (5 * f₀) := cfg_M_model cfg pic hab
     have hJ' : StatedClassicalModel ↥((J a b).subgroupOf M) .PSL 2 2 f₀ :=
-      statedClassicalModel_of_equiv ((Subgroup.subgroupOfEquivOfLe hJM).trans
+      Open.StatedAPI.statedClassicalModel_of_mulEquiv ((Subgroup.subgroupOfEquivOfLe hJM).trans
         (JEquiv cfg pic hab)).symm (blk_model pic.h₀ cfg.f_two hab).2.2
     have hx' : (⟨(x₁ : G), hxM⟩ : ↥M) ∉ (J a b).subgroupOf M := fun h => hxJ h
     have htop := sl2_sup_zpowers_eq_top (k := f₀) cfg.f_two hX hJ' hx'
@@ -272,7 +240,7 @@ theorem cfg_c_outer_M {a b : Fin 3} (hab : a ≠ b) :
     c ∉ pairLayer I BK (J a b) ⊔ Subgroup.centralizer (pairLayer I BK (J a b) : Set G) := by
   intro hc
   have : CharP pic.F 2 := pic.hF.charP
-  obtain ⟨m, hmM, hcm⟩ := exists_inner_of_mem_sup_centralizer hc
+  obtain ⟨m, hmM, hcm⟩ := inner_of_mem_sup_centralizer hc
   have hmI : m ∈ I := pairLayer_le_I _ hmM
   set m₁ : ↥I := ⟨m, hmI⟩ with hm₁
   have hnorm : ∀ x : ↥I, c * (x : G) * c⁻¹ ∈ I := fun x =>

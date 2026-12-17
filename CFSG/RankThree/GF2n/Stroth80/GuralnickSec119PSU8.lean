@@ -50,10 +50,6 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.RankThree.GF2n.Tim81.Components
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Timmesfeld.RankOne
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate3008
 import CFSG.HardMathSupport.Timmesfeld.DFour.FixParity
 import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -66,8 +62,13 @@ import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-import CFSG.Permutation.AlternatingAutomorphism
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
 
 public section
 
@@ -85,7 +86,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 private theorem Ctx.Xbar_inf_centralizer_eq_bot_of_psu4 (hc : Ctx M Q Z B) {x : ℕ}
     (hx : 2 ≤ x) (hU : CFSG.Blueprint.LieModel (XbarMod M Q Z B) .PSU 4 2 x) :
     Xbar M Q Z B ⊓ Subgroup.centralizer (Xbar M Q Z B : Set (Mbar M Q)) = ⊥ :=
-  CFSG.OddStandard.inf_centralizer_eq_bot_of_center_eq_bot
+  inf_centralizer_eq_bot_of_center_eq_bot
     (hc.center_Xbar_eq_bot_of_omega hx (m := 3) (Or.inr (Or.inr ⟨rfl, hU⟩)))
 
 private theorem Ctx.mem_L0_of_mem_bar_of_mem_Xbar (hc : Ctx M Q Z B) {x : ℕ}

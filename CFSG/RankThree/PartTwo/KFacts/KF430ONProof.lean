@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KF430ON
 import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 public import CFSG.RankThree.Native.ONTripleSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,81 +15,6 @@ attribute [local irreducible] dotProduct
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.RankThree.Native.ONTriple
 open scoped commutatorElement Pointwise
-
-private theorem cube_aut_fixed {Γ : Type*} [Group Γ] {Z : Subgroup Γ} (hZ : Nat.card Z = 3)
-    {σ : MulAut Γ} (hσ3 : σ ^ 3 = 1) (hσZ : ∀ z ∈ Z, σ z ∈ Z) {z : Γ} (hz : z ∈ Z) :
-    σ z = z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  by_cases hz1 : z = 1
-  · rw [hz1, map_one]
-  have hzo : orderOf z = 3 := by
-    have h := Subgroup.orderOf_dvd_natCard Z hz
-    rw [hZ] at h
-    rcases (Nat.dvd_prime Nat.prime_three).mp h with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hz1
-    · exact h
-  have hZz : Z = Subgroup.zpowers z :=
-    (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz)
-      (by rw [hZ, Nat.card_zpowers, hzo])).symm
-  have hσz : σ z ∈ Subgroup.zpowers z := hZz ▸ hσZ z hz
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hσz
-  have hz3 : z ^ 3 = 1 := by rw [← hzo]; exact pow_orderOf_eq_one z
-  have hkmod : z ^ k = z ^ (k % 3) := by
-    rw [← zpow_mod_orderOf z k, hzo, Nat.cast_ofNat]
-  have hk3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  have hσ3z : σ (σ (σ z)) = z := by
-    have h := congrArg (fun τ : MulAut Γ => τ z) hσ3
-    simpa [pow_succ, MulAut.mul_apply] using h
-  rcases hk3 with h | h | h
-  · rw [hkmod, h, zpow_zero] at hk
-    exact absurd ((map_eq_one_iff σ σ.injective).mp hk.symm) hz1
-  · rw [hkmod, h, zpow_one] at hk
-    exact hk.symm
-  · rw [hkmod, h] at hk
-    exfalso
-    have h2 : σ z = z * z := by rw [← hk, zpow_two]
-    have h4 : σ (σ z) = z := by
-      rw [h2, map_mul, h2]
-      calc z * z * (z * z) = z ^ 3 * z := by rw [pow_three]; simp only [mul_assoc]
-        _ = z := by rw [hz3, one_mul]
-    rw [h4, h2] at hσ3z
-    apply hz1
-    calc z = z * z * z⁻¹ := by group
-      _ = z * z⁻¹ := by rw [hσ3z]
-      _ = 1 := by group
-
-private theorem card_sup_inf_of_normal {X : Type*} [Group X] (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-private theorem card_sup_inf_of_le_normalizer {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
-
-private theorem normConj_coe {M : Type} [Group M] {L : Subgroup M} {e : M}
-    (he : e ∈ Subgroup.normalizer (L : Set M)) (y : ↥L) :
-    ((L.normalizerMonoidHom ⟨e, he⟩ y : ↥L) : M) = e * y * e⁻¹ :=
-  rfl
 
 private def commHomCentral {X : Type*} [Group X] (x : X) (P : Subgroup X)
     (hc : ∀ p ∈ P, ⁅x, p⁆ ∈ Subgroup.center X) : ↥P →* X where
@@ -129,7 +56,7 @@ private theorem gens_of_card27 {M : Type} [Group M] [Finite M] {A : Subgroup M} 
         have heq : B ⊓ Subgroup.zpowers h = Subgroup.zpowers h :=
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hh3])
         exact hhB (Subgroup.mem_inf.mp (heq.symm ▸ Subgroup.mem_zpowers h)).1
-    have hc := card_sup_inf_of_le_normalizer hN
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, mul_one, hh3] at hc
     rw [hc, mul_comm]
   have ha3 : Nat.card (Subgroup.zpowers a) = 3 := by
@@ -139,7 +66,7 @@ private theorem gens_of_card27 {M : Type} [Group M] [Finite M] {A : Subgroup M} 
     have := Subgroup.card_le_of_le hle
     rw [hA27, ha3] at this
     norm_num at this
-  obtain ⟨e₁, he₁A, he₁⟩ := IsConcreteLE.not_le_iff_exists.mp hnle1
+  obtain ⟨e₁, he₁A, he₁⟩ := not_le_iff_exists_mem_notMem.mp hnle1
   have he₁1 : e₁ ≠ 1 := fun h => he₁ (h ▸ one_mem _)
   have hB₁A : Subgroup.zpowers a ⊔ Subgroup.zpowers e₁ ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr haA) (Subgroup.zpowers_le.mpr he₁A)
@@ -149,7 +76,7 @@ private theorem gens_of_card27 {M : Type} [Group M] [Finite M] {A : Subgroup M} 
     have := Subgroup.card_le_of_le hle
     rw [hA27, hB₁9] at this
     norm_num at this
-  obtain ⟨e₂, he₂A, he₂⟩ := IsConcreteLE.not_le_iff_exists.mp hnle2
+  obtain ⟨e₂, he₂A, he₂⟩ := not_le_iff_exists_mem_notMem.mp hnle2
   have he₂1 : e₂ ≠ 1 := fun h => he₂ (h ▸ one_mem _)
   refine ⟨e₁, he₁A, e₂, he₂A,
     (Subgroup.eq_of_le_of_card_ge (sup_le hB₁A (Subgroup.zpowers_le.mpr he₂A)) ?_).symm⟩
@@ -217,7 +144,7 @@ private theorem center_map_eq_a (hA3 : ∀ g ∈ A, g ^ 3 = 1)
       obtain ⟨g', rfl⟩ := σ.surjective g
       rw [← map_mul, ← map_mul, hy g']
     have h : ((σ z : ↥L) : M) = z := congrArg Subtype.val (cube_aut_fixed hZ3 hσ3 hσZ hz)
-    rw [hσ, normConj_coe] at h
+    rw [hσ, coe_normalizerMonoidHom_apply] at h
     calc e * (z : M) = e * (z : M) * e⁻¹ * e := by group
       _ = (z : M) * e := by rw [h]
   have hle : (Subgroup.center ↥L).map L.subtype ≤ Subgroup.zpowers a := by
@@ -243,7 +170,7 @@ private theorem inner_of_mem_A
   have hz' : (z : M) ∈ Subgroup.zpowers a := hcen ▸ ⟨z, hz, rfl⟩
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz'
   apply Subtype.ext
-  rw [normConj_coe, ← hk, (Commute.zpow_right (hAc e he a haA) k).eq, mul_inv_cancel_right]
+  rw [coe_normalizerMonoidHom_apply, ← hk, (Commute.zpow_right (hAc e he a haA) k).eq, mul_inv_cancel_right]
 
 private theorem le_of_inner
     (ψ : ↥L ≃* GM) (hAe : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Nat.card A = 27)
@@ -313,7 +240,7 @@ private theorem le_of_inner
         calc x * ↑c * x⁻¹ = x * ↑c * x⁻¹ * (↑c)⁻¹ * ↑c := by group
           _ = ↑c := by rw [h1, one_mul]
       have h3 := congrArg Subtype.val ((hx c).trans h2)
-      rw [normConj_coe] at h3
+      rw [coe_normalizerMonoidHom_apply] at h3
       calc e * ((c : ↥L) : M) = e * ((c : ↥L) : M) * e⁻¹ * e := by group
         _ = ((c : ↥L) : M) * e := by rw [h3]
   obtain ⟨e₁, he₁, e₂, he₂, hgens⟩ := gens_of_card27 hAe hA27 haA ha1

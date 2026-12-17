@@ -43,7 +43,7 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 theorem mem_linFix_iff {B : Subgroup (W ≃ₗ[ZMod 2] W)} {x : W} :
     x ∈ linFix B ↔ ∀ g ∈ B, g x = x := by
   simp only [linFix, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_coe]
+    LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap]
 
 theorem linFix_le_ker {B : Subgroup (W ≃ₗ[ZMod 2] W)} {e : W ≃ₗ[ZMod 2] W} (he : e ∈ B) :
     linFix B ≤ LinearMap.ker ((e : W →ₗ[ZMod 2] W) - LinearMap.id) :=
@@ -216,7 +216,7 @@ theorem linFix_map_u3ConjLin (S : Subgroup H) :
   ext x
   rw [mem_subOf, mem_centralizer_iff]
   simp only [linFix, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_coe]
+    LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro hx _ ⟨s, hs, rfl⟩
     exact ((u3ConjLin_apply_eq_self_iff s x).1 (hx _ ⟨s, hs, rfl⟩))
@@ -228,7 +228,7 @@ theorem ker_u3ConjLin_sub_id (h : H) :
       subOf V (centralizer ({(h : G)} : Set G)) := by
   ext x
   rw [mem_subOf, mem_centralizer_singleton_iff, LinearMap.mem_ker, LinearMap.sub_apply,
-    LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_coe, u3ConjLin_apply_eq_self_iff]
+    LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap, u3ConjLin_apply_eq_self_iff]
   exact ⟨fun h1 => h1.symm, fun h1 => h1.symm⟩
 
 theorem two_pow_linRank_mul_card [Finite V] (h : H) :
@@ -284,22 +284,6 @@ end Conj
 
 section Conjugate
 
-theorem commutator_eq_bot_iff_commute {H₁ H₂ : Subgroup G} :
-    ⁅H₁, H₂⁆ = ⊥ ↔ ∀ x ∈ H₁, ∀ y ∈ H₂, x * y = y * x := by
-  rw [commutator_eq_bot_iff_le_centralizer]
-  constructor
-  · intro h x hx y hy
-    exact (mem_centralizer_iff.1 (h hx) y hy).symm
-  · intro h x hx
-    exact mem_centralizer_iff.2 fun y hy => (h x hx y hy).symm
-
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H :=
-  SteinbergBS.mem_conjugate_iff
-
-theorem card_conjugate (V : Subgroup G) (g : G) : Nat.card (CFSG.conjugate V g) = Nat.card V :=
-  card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem isElementaryAbelian_conjugate (V : Subgroup G) [IsElementaryAbelian 2 V] (g : G) :
     IsElementaryAbelian 2 (CFSG.conjugate V g) :=
   IsElementaryAbelian.map _
@@ -318,9 +302,9 @@ theorem conjugate_TI {V : Subgroup G}
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨hy1, hy2⟩ := mem_inf.1 hy
-    rw [mem_conjugate_iff'] at hy1 hy2
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy1 hy2
     have hmem : g * y * g⁻¹ ∈ V ⊓ CFSG.conjugate V (g * x * g⁻¹) := by
-      refine ⟨hy1, mem_conjugate_iff'.2 ?_⟩
+      refine ⟨hy1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
       rwa [show g * x * g⁻¹ * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * x * y * (g * x)⁻¹ by group]
     rw [h, mem_bot] at hmem
     rw [mem_bot]
@@ -331,7 +315,7 @@ theorem conjugate_TI {V : Subgroup G}
 
 theorem conj_mem_conjugate_iff {H : Subgroup G} {g y : G} :
     g⁻¹ * y * g ∈ CFSG.conjugate H g ↔ y ∈ H := by
-  rw [mem_conjugate_iff', show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
 
 end Conjugate
 
@@ -340,11 +324,5 @@ theorem exists_relIndex_eq_two_pow {A W : Subgroup G} (hAW : A ≤ W) {n : ℕ}
   have h1 := relIndex_mul_card A W
   rw [inf_of_le_left hAW, hW] at h1
   exact (Nat.dvd_prime_pow Nat.prime_two).1 ⟨_, h1.symm⟩
-
-theorem card_mul_relIndex {A W : Subgroup G} (hAW : A ≤ W) :
-    Nat.card A * A.relIndex W = Nat.card W := by
-  have h1 := relIndex_mul_card A W
-  rw [inf_of_le_left hAW] at h1
-  rw [mul_comm, h1]
 
 end CFSG.Quasithin.H13.U3

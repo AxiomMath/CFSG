@@ -11,6 +11,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_1
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_3
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_5_to_10
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_9
 
 namespace CFSG
 end CFSG
@@ -242,50 +244,6 @@ private theorem uliftRepresentation_pf53_character
   exact LinearMap.trace_conj' (R := ℂ) (M := V)
     (N := ULift.{u} V) (ρ g) (ULift.moduleEquiv.symm)
 
-private theorem isCharacter_of_group_irreducible_pf53
-    {X : Type u} [Group X] [Finite X]
-    {χ : Section1.ClassFunction X}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsCharacter χ := by
-  rcases hχ with ⟨n, ρ, _hirr, hchar⟩
-  refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-      uliftRepresentation_pf53 (X := X) (V := Fin n → ℂ) ρ, ?_⟩
-  ext g
-  simpa [hchar] using
-    (uliftRepresentation_pf53_character (X := X) (V := Fin n → ℂ) (ρ := ρ) g).symm
-
-private theorem isBookIrreducibleCharacter_of_group_irreducible_pf53
-    {X : Type u} [Group X] [Finite X]
-    {χ : Section1.ClassFunction X}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsBookIrreducibleCharacter χ := by
-  rcases hχ with ⟨n, ρ, hirr, hchar⟩
-  constructor
-  · exact isCharacter_of_group_irreducible_pf53 ⟨n, ρ, hirr, hchar⟩
-  · rw [Section1.IsIrreducibleCharacter]
-    have hρclass : Section1.IsClassFunction ρ.character := by
-      intro x g
-      simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-    have htoeq :
-        Section1.toConjClassFunction ρ.character hρclass =
-          Theory.Character.characterClassFunction ρ := by
-      apply Section1.toConjClassFunction_eq_of_apply
-      intro g
-      rfl
-    calc
-      Section1.scalarProduct X χ χ =
-          Section1.scalarProduct X ρ.character ρ.character := by rw [hchar]
-      _ = Theory.Character.classFunctionInner
-          (Section1.toConjClassFunction ρ.character hρclass)
-          (Section1.toConjClassFunction ρ.character hρclass) :=
-        (Section1.classFunctionInner_toConjClassFunction
-          ρ.character ρ.character hρclass hρclass).symm
-      _ = Theory.Character.classFunctionInner
-          (Theory.Character.characterClassFunction ρ)
-          (Theory.Character.characterClassFunction ρ) := by rw [htoeq]
-      _ = 1 :=
-        (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hirr
-
 private noncomputable def standardizeRepresentation_pf53
     {G : Type u} {V : Type v} [Group G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
@@ -364,116 +322,6 @@ private theorem dualCoannihilatorSubrepresentation_eq_bot_of_eq_top_pf53
     (⊥ : Submodule ℂ V)
   simp
 
-private theorem representation_dual_irreducible_of_pf53
-    {G V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ G V) (hρ : Representation.IsIrreducible ρ) :
-    Representation.IsIrreducible ρ.dual := by
-  let : Representation.IsIrreducible ρ := hρ
-  refine
-    { exists_pair_ne := ?_
-      eq_bot_or_eq_top := ?_ }
-  · refine ⟨⊥, ⊤, ?_⟩
-    intro hbotTop
-    have hcong :=
-      congrArg (dualCoannihilatorSubrepresentation_pf53 ρ) hbotTop
-    have htop : (⊤ : Subrepresentation ρ) = ⊥ := by
-      rw [dualCoannihilatorSubrepresentation_eq_top_of_eq_bot_pf53 ρ,
-        dualCoannihilatorSubrepresentation_eq_bot_of_eq_top_pf53 ρ] at hcong
-      exact hcong
-    exact IsSimpleOrder.bot_ne_top (α := Subrepresentation ρ) htop.symm
-  · intro S
-    have hN := eq_bot_or_eq_top (dualCoannihilatorSubrepresentation_pf53 ρ S)
-    rcases hN with hNbot | hNtop
-    · right
-      apply Subrepresentation.toSubmodule_injective
-      have hdual :
-          S.toSubmodule.dualCoannihilator.dualAnnihilator = S.toSubmodule :=
-        Subspace.dualCoannihilator_dualAnnihilator_eq
-      have hNsub : S.toSubmodule.dualCoannihilator = ⊥ := by
-        have htmp := congrArg Subrepresentation.toSubmodule hNbot
-        change S.toSubmodule.dualCoannihilator = (⊥ : Submodule ℂ V) at htmp
-        exact htmp
-      rw [hNsub] at hdual
-      change S.toSubmodule = (⊤ : Submodule ℂ (Module.Dual ℂ V))
-      simpa only [Submodule.dualAnnihilator_bot] using hdual.symm
-    · left
-      apply Subrepresentation.toSubmodule_injective
-      apply le_antisymm ?_ bot_le
-      intro f hf
-      rw [Submodule.mem_bot]
-      ext v
-      have hNsub : S.toSubmodule.dualCoannihilator = ⊤ := by
-        have htmp := congrArg Subrepresentation.toSubmodule hNtop
-        change S.toSubmodule.dualCoannihilator = (⊤ : Submodule ℂ V) at htmp
-        exact htmp
-      have hv : v ∈ S.toSubmodule.dualCoannihilator := by
-        rw [hNsub]
-        exact Submodule.mem_top
-      exact (Submodule.mem_dualCoannihilator v).mp hv f hf
-
-private theorem conjugateCharacter_representationCharacter_eq_dual_pf53
-    {G V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ G V) :
-    Section1.conjugateCharacter ρ.character = ρ.dual.character := by
-  funext g
-  calc
-    Section1.conjugateCharacter ρ.character g =
-        star (ρ.character g) := by
-          simp [Section1.conjugateCharacter]
-    _ = ρ.character g⁻¹ := by
-          exact (Section1.representation_character_inv_eq_star_character ρ g).symm
-    _ = ρ.dual.character g := by
-          rw [Representation.char_dual]
-
-private theorem isIrreducibleCharacterOnGroup_conjugateCharacter_pf53
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.conjugateCharacter χ) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
-  refine ⟨Module.finrank ℂ (Module.Dual ℂ (Fin n → ℂ)),
-    standardizeRepresentation_pf53 (G := G)
-      (V := Module.Dual ℂ (Fin n → ℂ))
-      (ρ := (ρ.dual : Representation ℂ G (Module.Dual ℂ (Fin n → ℂ)))), ?_, ?_⟩
-  · exact standardizeRepresentation_irreducible_pf53 (G := G)
-      (V := Module.Dual ℂ (Fin n → ℂ))
-      (ρ := (ρ.dual : Representation ℂ G (Module.Dual ℂ (Fin n → ℂ))))
-      (representation_dual_irreducible_of_pf53 ρ hρirr)
-  · rw [hχchar, conjugateCharacter_representationCharacter_eq_dual_pf53]
-    ext g
-    symm
-    exact standardizeRepresentation_character_pf53 (G := G)
-      (V := Module.Dual ℂ (Fin n → ℂ))
-      (ρ := (ρ.dual : Representation ℂ G (Module.Dual ℂ (Fin n → ℂ)))) g
-
-private theorem degree_eq_nat_of_isIrreducibleCharacterOnGroup_pf53
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ n : ℕ, Section1.degree χ = (n : ℂ) := by
-  rcases hχ with ⟨n, ρ, _hρirr, hχchar⟩
-  refine ⟨n, ?_⟩
-  rw [hχchar]
-  simpa using Section1.degree_representation_character ρ
-
-private theorem positive_degree_nat_of_isIrreducibleCharacterOnGroup_pf53
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ n : ℕ, 0 < n ∧ Section1.degree χ = (n : ℂ) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
-  refine ⟨n, ?_, ?_⟩
-  · by_contra hn
-    have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
-    have hdeg : Section1.degree χ = 0 := by
-      simp [hχchar, Section1.degree_representation_character ρ, hn0]
-    exact Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup χ
-      ⟨n, ρ, hρirr, hχchar⟩ hdeg
-  · rw [hχchar]
-    simpa using Section1.degree_representation_character ρ
-
 private theorem evalCoeff_degree_eq_coeffDegree_pf53
     {G : Type*} [Group G]
     {J : Type*} [Fintype J] [DecidableEq J]
@@ -505,7 +353,7 @@ private theorem degree_zero_of_supportedOn_punctured_pf53
   rw [Section1.degree]
   exact Section1.supportedOn_iff.mp hφ 1 (by simp [puncturedSet])
 
-private theorem isSign_neg_pf53 {ε : ℂ}
+public theorem isSign_neg_pf53 {ε : ℂ}
     (hε : Section1.IsSign ε) :
     Section1.IsSign (-ε) := by
   rcases hε with rfl | rfl <;> simp [Section1.IsSign]
@@ -518,51 +366,6 @@ private theorem isSignedIrreducibleCharacter_smul_pf53
     Section3.IsSignedIrreducibleCharacter (ε • μ) := by
   exact ⟨ε, hε, μ, hμ, rfl⟩
 
-private theorem isClassFunction_of_commGroup_pf53
-    {A : Type*} [CommGroup A] (φ : Section1.ClassFunction A) :
-    Section1.IsClassFunction φ := by
-  intro x g
-  simp [mul_assoc]
-
-private theorem hypothesis_3_1_of_hypothesis_4_6_pf53
-    {L : Type u} [Group L] [Finite L]
-    {K W1 W2 W H : Subgroup L}
-    {A : Set L}
-    (h46 : Section4Scratch.hypothesis_4_6_statement K W1 W2 W H A) :
-    Section3.hypothesis_3_1_statement W1 W2 W :=
-  (Section4.theorem_4_3_a K W1 W2 W h46.1).2
-
-
-private theorem scalarProduct_add_right_pf53
-    {G : Type*} [Finite G] (φ ψ1 ψ2 : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ1 + ψ2) =
-      Section1.scalarProduct G φ ψ1 + Section1.scalarProduct G φ ψ2 := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_zero_smul_both_pf53
-    {G : Type*} [Finite G]
-    {φ ψ : Section1.ClassFunction G} {z w : ℂ}
-    (h : Section1.scalarProduct G φ ψ = 0) :
-    Section1.scalarProduct G (z • φ) (w • ψ) = 0 := by
-  rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right, h]
-  simp
-
-private theorem scalarProduct_sub_right_pf53
-    {G : Type*} [Finite G] (φ ψ1 ψ2 : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ1 - ψ2) =
-      Section1.scalarProduct G φ ψ1 - Section1.scalarProduct G φ ψ2 := by
-  calc
-    Section1.scalarProduct G φ (ψ1 - ψ2)
-        = Section1.scalarProduct G φ (ψ1 + (-1 : ℂ) • ψ2) := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct G φ ψ1 +
-          Section1.scalarProduct G φ ((-1 : ℂ) • ψ2) := by
-            rw [scalarProduct_add_right_pf53]
-    _ = Section1.scalarProduct G φ ψ1 - Section1.scalarProduct G φ ψ2 := by
-          rw [Section1.scalarProduct_smul_right]
-          simp [sub_eq_add_neg]
 
 private theorem scalarProduct_neg_right_pf53
     {G : Type*} [Finite G] (φ ψ : Section1.ClassFunction G) :
@@ -580,301 +383,6 @@ private theorem scalarProduct_neg_right_pf53
     _ = -Section1.scalarProduct G φ ψ := by
           norm_num
 
-private theorem scalarProduct_sub_left_pf53
-    {G : Type*} [Finite G] (φ1 φ2 ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (φ1 - φ2) ψ =
-      Section1.scalarProduct G φ1 ψ - Section1.scalarProduct G φ2 ψ := by
-  calc
-    Section1.scalarProduct G (φ1 - φ2) ψ
-        = Section1.scalarProduct G (φ1 + (-1 : ℂ) • φ2) ψ := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct G φ1 ψ +
-          Section1.scalarProduct G ((-1 : ℂ) • φ2) ψ := by
-            rw [Section1.scalarProduct_add_left]
-    _ = Section1.scalarProduct G φ1 ψ - Section1.scalarProduct G φ2 ψ := by
-          rw [Section1.scalarProduct_smul_left]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_conjugate_left_pf53
-    {G : Type*} [Finite G] (φ ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (Section1.conjugateCharacter φ) ψ =
-      star (Section1.scalarProduct G φ (Section1.conjugateCharacter ψ)) := by
-  simp [Section1.scalarProduct, Section1.conjugateCharacter]
-
-private theorem scalarProduct_zero_of_distinct_irreducibles_pf53
-    {G : Type*} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
-    (hneq : χ ≠ ψ) :
-    Section1.scalarProduct G χ ψ = 0 := by
-  exact Section1.scalarProduct_isBookIrreducible_ne χ ψ
-    (isBookIrreducibleCharacter_of_group_irreducible_pf53 hχ)
-    (isBookIrreducibleCharacter_of_group_irreducible_pf53 hψ)
-    hneq
-
-private theorem scalarProduct_self_irreducible_pf53
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hρirr, hρchar⟩
-  simpa [hρchar] using
-    Section1.scalarProduct_representation_char_self (G := G) ρ hρirr
-
-private theorem isSign_ne_zero_pf53
-    {ε : ℂ} (hε : Section1.IsSign ε) :
-    ε ≠ 0 := by
-  rcases hε with rfl | rfl <;> norm_num
-
-private theorem scalarProduct_signed_irreducible_ne_zero_iff_pf53
-    {G : Type*} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) :
-    Section1.scalarProduct G χ ψ ≠ 0 ↔
-      ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  have hμ_book := isBookIrreducibleCharacter_of_group_irreducible_pf53 hμ
-  have hψ_book := isBookIrreducibleCharacter_of_group_irreducible_pf53 hψ
-  constructor
-  · intro hsp
-    by_cases hμψ : μ = ψ
-    · exact ⟨ε, hε, by simp [hμψ]⟩
-    · have hzeroμ : Section1.scalarProduct G μ ψ = 0 := by
-        exact Section1.scalarProduct_isBookIrreducible_ne μ ψ hμ_book hψ_book hμψ
-      have hzero :
-          Section1.scalarProduct G (ε • μ) ψ = 0 := by
-        rw [Section1.scalarProduct_smul_left, hzeroμ]
-        simp
-      exact (hsp hzero).elim
-  · rintro ⟨ε', hε', hEq⟩
-    rw [hEq, Section1.scalarProduct_smul_left, scalarProduct_self_irreducible_pf53 hψ]
-    have hε'0 : ε' ≠ 0 := isSign_ne_zero_pf53 hε'
-    exact mul_ne_zero hε'0 one_ne_zero
-
-private theorem signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf53
-    {G : Type*} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hχψ : Section1.scalarProduct G χ ψ ≠ 0) :
-    ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
-  rcases hψ with ⟨δ, hδ, μ, hμ, rfl⟩
-  have hχμ : Section1.scalarProduct G χ μ ≠ 0 := by
-    intro hzero
-    apply hχψ
-    rw [Section1.scalarProduct_smul_right, hzero]
-    simp
-  rcases (scalarProduct_signed_irreducible_ne_zero_iff_pf53 hχ hμ).1 hχμ with
-    ⟨ε, hε, hEq⟩
-  rcases hδ with rfl | rfl
-  · exact ⟨ε, hε, by simpa using hEq⟩
-  · refine ⟨-ε, isSign_neg_pf53 hε, ?_⟩
-    simpa [smul_smul] using hEq
-
-private theorem int_sq_sum_eq_zero_all_zero_pf53
-    {ι : Type*} [DecidableEq ι] (s : Finset ι) (z : ι → ℤ)
-    (hsum : Finset.sum s (fun i => z i * z i) = 0) :
-    ∀ i, i ∈ s → z i = 0 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      intro i hi
-      simp at hi
-  | @insert a s ha ih =>
-      intro i hi
-      have hnonneg_a : 0 ≤ z a * z a := by
-        simpa [pow_two] using (sq_nonneg (z a))
-      have hnonneg_s : 0 ≤ Finset.sum s (fun j => z j * z j) := by
-        exact Finset.sum_nonneg (by
-          intro j _hj
-          simpa [pow_two] using (sq_nonneg (z j)))
-      have hsplit : z a * z a + Finset.sum s (fun j => z j * z j) = 0 := by
-        simpa [Finset.sum_insert ha, add_assoc, add_left_comm, add_comm] using hsum
-      have hsq_a : z a * z a = 0 := by
-        nlinarith
-      have hsq_s : Finset.sum s (fun j => z j * z j) = 0 := by
-        nlinarith
-      rcases Finset.mem_insert.mp hi with rfl | hi'
-      · exact sq_eq_zero_iff.mp (by simpa [pow_two] using hsq_a)
-      · exact ih hsq_s i hi'
-
-private theorem exists_sign_of_int_sq_sum_eq_one_pf53
-    {ι : Type*} [DecidableEq ι] (s : Finset ι) (z : ι → ℤ)
-    (hsum : Finset.sum s (fun i => z i * z i) = 1) :
-    ∃ i, i ∈ s ∧ (z i = 1 ∨ z i = -1) ∧
-      ∀ j, j ∈ s → j ≠ i → z j = 0 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      simp at hsum
-  | @insert a s ha ih =>
-      have hnonneg_a : 0 ≤ z a * z a := by
-        simpa [pow_two] using (sq_nonneg (z a))
-      have hnonneg_s : 0 ≤ Finset.sum s (fun j => z j * z j) := by
-        exact Finset.sum_nonneg (by
-          intro j _hj
-          simpa [pow_two] using (sq_nonneg (z j)))
-      have hsplit : z a * z a + Finset.sum s (fun j => z j * z j) = 1 := by
-        simpa [Finset.sum_insert ha, add_assoc, add_left_comm, add_comm] using hsum
-      by_cases hza : z a = 0
-      · have hsq_s : Finset.sum s (fun j => z j * z j) = 1 := by
-          nlinarith [hsplit]
-        rcases ih hsq_s with ⟨i, hi, hsign, hzero⟩
-        refine ⟨i, Finset.mem_insert_of_mem hi, hsign, ?_⟩
-        intro j hj hji
-        rcases Finset.mem_insert.mp hj with rfl | hj'
-        · exact hza
-        · exact hzero j hj' hji
-      · have hsq_pos : 0 < z a * z a := by
-          have hsq_ne : z a * z a ≠ 0 := by
-            intro hsq
-            exact hza (sq_eq_zero_iff.mp (by simpa [pow_two] using hsq))
-          exact lt_of_le_of_ne hnonneg_a (Ne.symm hsq_ne)
-        have hsq_a : z a * z a = 1 := by
-          nlinarith [hsplit, hnonneg_s]
-        have hsq_s : Finset.sum s (fun j => z j * z j) = 0 := by
-          nlinarith [hsplit, hsq_a]
-        have hsign_a : z a = 1 ∨ z a = -1 := by
-          exact sq_eq_one_iff.mp (by simpa [pow_two] using hsq_a)
-        have hzero_s : ∀ j ∈ s, z j = 0 :=
-          int_sq_sum_eq_zero_all_zero_pf53 s z hsq_s
-        refine ⟨a, Finset.mem_insert_self a s, hsign_a, ?_⟩
-        intro j hj hja
-        rcases Finset.mem_insert.mp hj with rfl | hj'
-        · exact False.elim (hja rfl)
-        · exact hzero_s j hj'
-
-private theorem signed_irreducible_of_virtual_norm_one_pf53
-    {G : Type u} [Group G] [Finite G]
-    {φ : Section1.ClassFunction G}
-    (hvirt : Theory.Character.IsVirtualCharacter φ)
-    (hself : Section1.scalarProduct G φ φ = 1) :
-    Section3.IsSignedIrreducibleCharacter φ := by
-  classical
-  have hφclass : Section1.IsClassFunction φ :=
-    Section3.isVirtualCharacter_isClassFunction hvirt
-  rcases Theory.Character.irreducible_characters_form_basis (G := G) with
-    ⟨ι, hι, χ, hχ, _b, _hb⟩
-  let : Fintype ι := hι
-  let : Finite ι := Finite.of_fintype ι
-  let : Fintype ι := Fintype.ofFinite ι
-  rcases hχ with ⟨hirr, hall, _hinj⟩
-  let ψ : ι → Section1.ClassFunction G := fun i => Section1.ofConjClassFunction (χ i)
-  have hψclass : ∀ i, Section1.IsClassFunction (ψ i) := by
-    intro i
-    exact Section1.ofConjClassFunction_isClassFunction (χ i)
-  have hψirr : ∀ i, Section1.IsIrreducibleCharacterOnGroup (ψ i) := by
-    intro i
-    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hirr i)
-  have horthψ :
-      ∀ i j,
-        Section1.scalarProduct G (ψ i) (ψ j) = if i = j then 1 else 0 := by
-    intro i j
-    change Section1.scalarProduct G (Section1.ofConjClassFunction (χ i))
-      (Section1.ofConjClassFunction (χ j)) = if i = j then 1 else 0
-    rw [Section1.scalarProduct_ofConjClassFunction]
-    exact Section1.representation_completeFamily_orthonormal
-      (chi := χ) ⟨hirr, hall, _hinj⟩ i j
-  have hcoeff_int :
-      ∀ i, ∃ z : ℤ, Section1.scalarProduct G φ (ψ i) = (z : ℂ) := by
-    intro i
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int
-      hvirt
-      (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup (hψirr i))
-  let a : ι → ℤ := fun i => Classical.choose (hcoeff_int i)
-  have ha : ∀ i, Section1.scalarProduct G φ (ψ i) = (a i : ℂ) := by
-    intro i
-    exact Classical.choose_spec (hcoeff_int i)
-  let φsum : Section1.ClassFunction G :=
-    Section1.weightedFamilySum (fun i => (a i : ℂ)) ψ
-  have hφsumclass : Section1.IsClassFunction φsum := by
-    intro x g
-    unfold φsum Section1.weightedFamilySum
-    refine Finset.sum_congr rfl ?_
-    intro i _hi
-    simp [hψclass i x g]
-  have hEq : φsum = φ := by
-    apply Section1.classFunction_eq_of_inner_irreducible
-      (phi := φsum) (psi := φ) hφsumclass hφclass
-    intro ξ hξ
-    rcases hall ξ hξ with ⟨i, rfl⟩
-    calc
-      Theory.Character.classFunctionInner
-          (Section1.toConjClassFunction φsum hφsumclass) (χ i) =
-        Section1.scalarProduct G φsum (ψ i) := by
-          rw [← Section1.toConjClassFunction_ofConjClassFunction (χ i)]
-          exact Section1.classFunctionInner_toConjClassFunction
-            φsum (ψ i) hφsumclass (hψclass i)
-      _ = (a i : ℂ) := by
-          exact Section1.scalarProduct_weightedFamilySum_left_orthonormal
-            (w := fun i => (a i : ℂ)) (chi := ψ) horthψ i
-      _ = Section1.scalarProduct G φ (ψ i) := (ha i).symm
-      _ = Theory.Character.classFunctionInner
-          (Section1.toConjClassFunction φ hφclass) (χ i) := by
-          rw [← Section1.toConjClassFunction_ofConjClassFunction (χ i)]
-          exact (Section1.classFunctionInner_toConjClassFunction
-            φ (ψ i) hφclass (hψclass i)).symm
-  have hcoeff_sum :
-      Section1.scalarProduct G φsum φsum =
-        ∑ i : ι, star ((a i : ℂ)) * (a i : ℂ) := by
-    calc
-      Section1.scalarProduct G φsum φsum =
-        ∑ i : ι, star ((a i : ℂ)) * Section1.scalarProduct G φsum (ψ i) := by
-          unfold φsum Section1.weightedFamilySum
-          rw [Section1.scalarProduct_fintype_sum_right]
-          refine Finset.sum_congr rfl ?_
-          intro i _hi
-          change
-            Section1.scalarProduct G
-                (fun g => ∑ i, (a i : ℂ) * ψ i g)
-                (((a i : ℂ)) • ψ i) =
-              star ((a i : ℂ)) *
-                Section1.scalarProduct G
-                  (fun g => ∑ i, (a i : ℂ) * ψ i g) (ψ i)
-          rw [Section1.scalarProduct_smul_right]
-      _ = ∑ i : ι, star ((a i : ℂ)) * (a i : ℂ) := by
-          refine Finset.sum_congr rfl ?_
-          intro i _hi
-          rw [Section1.scalarProduct_weightedFamilySum_left_orthonormal
-            (w := fun i => (a i : ℂ)) (chi := ψ) horthψ i]
-  have hsq_complex : ((∑ i : ι, a i * a i : ℤ) : ℂ) = 1 := by
-    calc
-      ((∑ i : ι, a i * a i : ℤ) : ℂ) =
-        ∑ i : ι, star ((a i : ℂ)) * (a i : ℂ) := by
-          simp [Int.cast_sum, Int.cast_mul]
-      _ = Section1.scalarProduct G φsum φsum := hcoeff_sum.symm
-      _ = 1 := by
-          simpa [hEq] using hself
-  have hsq_int : ∑ i : ι, a i * a i = 1 := by
-    exact_mod_cast hsq_complex
-  rcases exists_sign_of_int_sq_sum_eq_one_pf53 (Finset.univ) a hsq_int with
-    ⟨i0, _hi0, hsign0, hzero0⟩
-  have hsingle :
-      φsum = (a i0 : ℂ) • ψ i0 := by
-    ext g
-    unfold φsum Section1.weightedFamilySum
-    rw [Finset.sum_eq_single i0]
-    · simp
-    · intro j _hj hji
-      simp [hzero0 j (by simp) hji]
-    · intro hi0not
-      exact False.elim (hi0not (by simp))
-  rcases hsign0 with hi0 | hi0
-  · refine ⟨1, Or.inl rfl, ψ i0, hψirr i0, ?_⟩
-    calc
-      φ = φsum := hEq.symm
-      _ = (a i0 : ℂ) • ψ i0 := hsingle
-      _ = (1 : ℂ) • ψ i0 := by simp [hi0]
-  · refine ⟨-1, Or.inr rfl, ψ i0, hψirr i0, ?_⟩
-    calc
-      φ = φsum := hEq.symm
-      _ = (a i0 : ℂ) • ψ i0 := hsingle
-      _ = (-1 : ℂ) • ψ i0 := by simp [hi0]
-
 
 private theorem theorem_5_3_a_pairwise_orthogonal_pf53
     {L : Type u} [Group L] [Finite L]
@@ -885,9 +393,9 @@ private theorem theorem_5_3_a_pairwise_orthogonal_pf53
   let X : S := ⟨χ, hχ⟩
   let Y : S := ⟨ψ, hψ⟩
   have hXbook :=
-    isBookIrreducibleCharacter_of_group_irreducible_pf53 (hIrr X)
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hIrr X)
   have hYbook :=
-    isBookIrreducibleCharacter_of_group_irreducible_pf53 (hIrr Y)
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hIrr Y)
   exact Section1.scalarProduct_isBookIrreducible_ne χ ψ hXbook hYbook hne
 
 private theorem difference_mem_integerSpanOn_of_irreducible_pf53
@@ -913,7 +421,7 @@ private theorem difference_mem_integerSpanOn_of_irreducible_pf53
       exact hg hne
     subst g
     have hXbook :=
-      isBookIrreducibleCharacter_of_group_irreducible_pf53 hXirr
+      Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hXirr
     rcases Section1.degree_nat_dvd_card_of_isBookIrreducibleCharacter
         (X : Section1.ClassFunction L) hXbook with
       ⟨d, hd, _hdvd⟩
@@ -954,7 +462,7 @@ private theorem difference_mem_integerSpanOn_of_character_pf53
       exact hg hne
     subst g
     rcases hXchar with ⟨V, _instAdd, _instMod, _instFD, ρ, hρchar⟩
-    rw [hρchar, conjugateCharacter_representationCharacter_eq_dual_pf53]
+    rw [hρchar, Section1.conjugateCharacter_representationCharacter_eq_dual]
     simp
 
 private noncomputable def pair_decomposition_of_irreducible_pf53
@@ -989,9 +497,9 @@ private noncomputable def pair_decomposition_of_irreducible_pf53
   have hXbarirr :
       Section1.IsIrreducibleCharacterOnGroup
         (Section1.conjugateCharacter (X : Section1.ClassFunction L)) :=
-    isIrreducibleCharacterOnGroup_conjugateCharacter_pf53 hXirr
-  have hXbook := isBookIrreducibleCharacter_of_group_irreducible_pf53 hXirr
-  have hXbarbook := isBookIrreducibleCharacter_of_group_irreducible_pf53 hXbarirr
+    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hXirr
+  have hXbook := Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hXirr
+  have hXbarbook := Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hXbarirr
   have hneq :
       (X : Section1.ClassFunction L) ≠
         Section1.conjugateCharacter (X : Section1.ClassFunction L) :=
@@ -1051,19 +559,19 @@ private noncomputable def pair_decomposition_of_irreducible_pf53
       simpa [muBasis, Section1.ofConjClassFunction] using hEqg
   let d : ι → Nat := fun i =>
     Classical.choose
-      (positive_degree_nat_of_isIrreducibleCharacterOnGroup_pf53 (hmuBasis.1 i))
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))
   have hpos : ∀ i, 0 < d i := by
     intro i
     exact (Classical.choose_spec
-      (positive_degree_nat_of_isIrreducibleCharacterOnGroup_pf53 (hmuBasis.1 i))).1
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))).1
   have hdegBasis : ∀ i, Section1.degree (muBasis i) = (d i : ℂ) := by
     intro i
     exact (Classical.choose_spec
-      (positive_degree_nat_of_isIrreducibleCharacterOnGroup_pf53 (hmuBasis.1 i))).2
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))).2
   have hHint :
       ∀ i : ι, ∃ z : ℤ, Section1.scalarProduct G (T diff) (muBasis i) = (z : ℂ) := by
     intro i
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hTvirt
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hTvirt
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup (hmuBasis.1 i))
   let vDiff : Section1.CoeffVector ι :=
     Section3.irreducibleBasisCoeff (T diff) hHint
@@ -1071,7 +579,7 @@ private noncomputable def pair_decomposition_of_irreducible_pf53
       T diff = Section1.evalCoeff muBasis vDiff := by
     symm
     exact Section3.irreducibleBasis_evalCoeff_coeff hχ b hb (T diff)
-      (Section3.isVirtualCharacter_isClassFunction hTvirt) hHint
+      (Section1.isVirtualCharacter_isClassFunction hTvirt) hHint
   let v : Fin 2 → Section1.CoeffVector ι := fun i =>
     if i = 0 then 0 else vDiff
   have hvzero : v 0 = 0 := by
@@ -1157,24 +665,6 @@ private noncomputable def theorem_5_3_a_pair_decomposition_pf53
         Section1.conjugateCharacter (X : Section1.ClassFunction L))) :=
   pair_decomposition_of_irreducible_pf53 h52a h52b X (hIrr X)
 
-private theorem scalarProduct_self_signed_irreducible_pf53
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hμ with ⟨n, ρ, hρ, hchar⟩
-  have hself : Section1.scalarProduct G μ μ = 1 := by
-    simpa [hchar] using Section1.scalarProduct_representation_char_self (G := G) ρ hρ
-  rcases hε with rfl | rfl
-  · simpa using hself
-  · calc
-      Section1.scalarProduct G ((-1 : ℂ) • μ) ((-1 : ℂ) • μ)
-          = Section1.scalarProduct G μ μ := by
-              rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-              simp
-      _ = 1 := hself
-
 private theorem norm_two_decomposition_of_irreducible_pf53
     {L : Type u} [Group L] [Finite L]
     {G : Type u} [Group G] [Finite G]
@@ -1212,11 +702,11 @@ private theorem norm_two_decomposition_of_irreducible_pf53
     simpa [α, β] using
       (scalarProduct_zero_smul_both_pf53
         (φ := D.mu1) (ψ := D.mu0) (z := D.eps) (w := -D.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 D.hirr1 D.hirr0 D.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne D.hirr1 D.hirr0 D.hne.symm))
   have hα_ne_β : α ≠ β := by
     intro hEq
     have hself : Section1.scalarProduct G α α = 1 :=
-      scalarProduct_self_signed_irreducible_pf53 hα
+      Section4.scalarProduct_self_signed_irreducible_pf41 hα
     have hzero : Section1.scalarProduct G α α = 0 := by
       simpa [hEq] using hcross
     simp [hself] at hzero
@@ -1237,7 +727,7 @@ private theorem norm_two_decomposition_of_irreducible_pf53
       · contradiction
       · exact hcross
       · rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
-          scalarProduct_zero_of_distinct_irreducibles_pf53 D.hirr0 D.hirr1 D.hne]
+          Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne D.hirr0 D.hirr1 D.hne]
         simp
       · contradiction
   · calc
@@ -1274,31 +764,6 @@ private theorem theorem_5_3_a_norm_two_decomposition_pf53
           fun φ => φ :=
   norm_two_decomposition_of_irreducible_pf53 h52a h52b X (hIrr X)
 
-private theorem theorem_5_3_b_irreducible_case_pf53
-    {L : Type u} [Group L] [Finite L]
-    {G : Type u} [Group G] [Finite G]
-    {S : Finset (Section1.ClassFunction L)}
-    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-    (h52a : hypothesis_5_2_a_statement S)
-    (h52b : hypothesis_5_2_b_statement S T)
-    (X : S)
-    (hXirr : Section1.IsIrreducibleCharacterOnGroup (X : Section1.ClassFunction L)) :
-    signedOrthonormalFinset
-        ({(pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).eps •
-            (pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).mu1,
-          (-(pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).eps) •
-            (pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).mu0} :
-          Finset (Section1.ClassFunction G)) ∧
-      T ((X : Section1.ClassFunction L) -
-          Section1.conjugateCharacter (X : Section1.ClassFunction L)) =
-        Finset.sum
-          ({(pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).eps •
-              (pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).mu1,
-            (-(pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).eps) •
-              (pair_decomposition_of_irreducible_pf53 h52a h52b X hXirr).mu0} :
-            Finset (Section1.ClassFunction G))
-          fun φ => φ :=
-  norm_two_decomposition_of_irreducible_pf53 h52a h52b X hXirr
 private theorem theorem_5_3_a_orthogonalFinsets_pf53
     {L : Type u} [Group L] [Finite L]
     {G : Type u} [Group G] [Finite G]
@@ -1346,13 +811,13 @@ private theorem theorem_5_3_a_orthogonalFinsets_pf53
     simpa [α, β] using
       (scalarProduct_zero_smul_both_pf53
         (φ := DY.mu1) (ψ := DY.mu0) (z := DY.eps) (w := DY.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 DY.hirr1 DY.hirr0 DY.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne DY.hirr1 DY.hirr0 DY.hne.symm))
   have hγδ :
       Section1.scalarProduct G γ δ = 0 := by
     simpa [γ, δ] using
       (scalarProduct_zero_smul_both_pf53
         (φ := DX.mu1) (ψ := DX.mu0) (z := DX.eps) (w := DX.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 DX.hirr1 DX.hirr0 DX.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne DX.hirr1 DX.hirr0 DX.hne.symm))
   have hdiffX_mem : integerSpanOn S puncturedSet diffX :=
     difference_mem_integerSpanOn_pf53 h52a hIrr X
   have hdiffY_mem : integerSpanOn S puncturedSet diffY :=
@@ -1490,12 +955,12 @@ public theorem theorem_5_3_a_exists_norm_two_decomposition
         (scalarProduct_zero_smul_both_pf53
           (φ := (D X).mu1) (ψ := (D X).mu0)
           (z := (D X).eps) (w := -(D X).eps)
-          (scalarProduct_zero_of_distinct_irreducibles_pf53
+          (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
             (D X).hirr1 (D X).hirr0 (D X).hne.symm))
     have hα_ne_β : α ≠ β := by
       intro hEq
       have hself : Section1.scalarProduct G α α = 1 :=
-        scalarProduct_self_signed_irreducible_pf53 hα
+        Section4.scalarProduct_self_signed_irreducible_pf41 hα
       have hzero : Section1.scalarProduct G α α = 0 := by
         simpa [hEq] using hcross
       simp [hself] at hzero
@@ -1519,7 +984,7 @@ public theorem theorem_5_3_a
     constructor
     · exact hSne
     · intro X
-      exact isCharacter_of_group_irreducible_pf53 (hIrr X)
+      exact Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hIrr X)
   have h52c : hypothesis_5_2_c_statement S :=
     theorem_5_3_a_pairwise_orthogonal_pf53 hIrr
   classical
@@ -1569,7 +1034,7 @@ private theorem theorem_5_3_b_setup_pf53
     rcases hInd (X : Section1.ClassFunction L) X.2 with ⟨B, hBirr, _hBker, hXeq⟩
     simpa [hXeq] using
       Section1.isCharacter_inducedCF_of_isCharacter K B
-        (isCharacter_of_group_irreducible_pf53 hBirr)
+        (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hBirr)
 
 private theorem theorem_5_3_b_pairwise_orthogonal_pf53
     {L : Type u} [Group L] [Finite L]
@@ -1605,14 +1070,14 @@ private theorem theorem_5_3_b_pairwise_orthogonal_pf53
       K B ρB ρC hBchar hρB hρC hnotConj
   simpa [hχeq, hψeq, hBchar, hCchar] using horth
 
-private theorem sign_smul_sign_smul_eq_self_pf53
+public theorem sign_smul_sign_smul_eq_self_pf53
     {G : Type*} [Group G]
     {ε : ℂ} (hε : Section1.IsSign ε)
     (φ : Section1.ClassFunction G) :
     ε • (ε • φ) = φ := by
   rcases hε with rfl | rfl <;> ext g <;> simp
 
-private theorem base_piChar_sign_principal_pf53
+public theorem base_piChar_sign_principal_pf53
     {L : Type u} [Group L] [Finite L]
     {W1 W2 W : Subgroup L}
     {I J : Type*} [Fintype I] [Fintype J]
@@ -1642,7 +1107,7 @@ private theorem base_piChar_sign_principal_pf53
       exact sign_smul_sign_smul_eq_self_pf53 (hsign j0) (piChar i0 j0)
     _ = deltaSign j0 • Section1.principalCharacter L := by rw [← hbase]
 
-private theorem base_xChar_sign_principal_pf53
+public theorem base_xChar_sign_principal_pf53
     {L : Type u} [Group L] [Finite L]
     {K W1 W2 W : Subgroup L}
     {I J : Type*} [Fintype I] [Fintype J]
@@ -1739,7 +1204,7 @@ private theorem degree_piColumn_eq_nat_pf53
     (h45a : Section4Scratch.theorem_4_5_a_statement K piChar xChar)
     (j : J) :
     ∃ n : ℕ, Section1.degree (Section4Scratch.piColumn piChar j) = (n : ℂ) := by
-  rcases degree_eq_nat_of_isIrreducibleCharacterOnGroup_pf53 (h45a.2.1 j) with ⟨m, hm⟩
+  rcases Section4Scratch.degree_eq_nat_of_isIrreducibleCharacterOnGroup_pf45 (h45a.2.1 j) with ⟨m, hm⟩
   refine ⟨Subgroup.index K * m, ?_⟩
   calc
     Section1.degree (Section4Scratch.piColumn piChar j)
@@ -1789,7 +1254,7 @@ private theorem theorem_5_3_b_conjugate_nonbase_piColumns_pf53
           (Section1.conjugateCharacter
             (Section1.conjugateCharacter (X : Section1.ClassFunction L))) := by
       simpa [Xbar] using
-        (isIrreducibleCharacterOnGroup_conjugateCharacter_pf53 hXbarirr)
+        (Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hXbarirr)
     have hconjconjX :
         Section1.conjugateCharacter
             (Section1.conjugateCharacter (X : Section1.ClassFunction L)) =
@@ -1821,13 +1286,6 @@ private theorem theorem_5_3_b_conjugate_nonbase_piColumns_pf53
       _ = Section1.degree (Section4Scratch.piColumn piChar k) := by
             rw [hconjXk]
   exact ⟨j, k, hj0, hk0, hXj, hXbark, hdegjk⟩
-
-private theorem conjugateCharacter_involutive_pf53
-    {G : Type*} [Group G] [Finite G]
-    (φ : Section1.ClassFunction G) :
-    Section1.conjugateCharacter (Section1.conjugateCharacter φ) = φ := by
-  ext g
-  simp [Section1.conjugateCharacter]
 
 private structure ReducibleColumnData_pf53
     {L : Type u} [Group L] [Finite L]
@@ -1904,12 +1362,12 @@ private noncomputable def reducibleColumnData_pf53
       hconjXk := hk'.2.2.2.1
       hdegjk := hk'.2.2.2.2 }
 
-private theorem isSign_mul_pf53
+public theorem isSign_mul_pf53
     {ε η : ℂ} (hε : Section1.IsSign ε) (hη : Section1.IsSign η) :
     Section1.IsSign (ε * η) := by
   rcases hε with rfl | rfl <;> rcases hη with rfl | rfl <;> simp [Section1.IsSign]
 
-private theorem scalarProduct_sign_smul_self_pf53
+public theorem scalarProduct_sign_smul_self_pf53
     {G : Type*} [Finite G]
     {ε : ℂ} (hε : Section1.IsSign ε)
     {φ : Section1.ClassFunction G}
@@ -1920,7 +1378,7 @@ private theorem scalarProduct_sign_smul_self_pf53
   · rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right, hφ]
     simp
 
-private theorem isSignedIrreducibleCharacter_sign_smul_pf53
+public theorem isSignedIrreducibleCharacter_sign_smul_pf53
     {G : Type*} [Group G] [Finite G]
     {ε : ℂ} {φ : Section1.ClassFunction G}
     (hε : Section1.IsSign ε)
@@ -2142,45 +1600,6 @@ private noncomputable def reducibleFamily_pf53
     (S := S) hω h43b h45a h45b h52a hInd X hXnotirr
   exact Finset.univ.image
     (muSignedFamily_pf53 (deltaSign cols.j) (-deltaSign cols.k) chi cols.j cols.k)
-
-private theorem degree_entry_eq_of_equal_degree_column_pf53
-    {L : Type u} [Group L] [Finite L]
-    (K : Subgroup L)
-    {I J : Type*} [Fintype I] [Fintype J]
-    (piChar : I → J → Section1.ClassFunction L)
-    (xChar : J → Section1.ClassFunction K)
-    (h45a : Section4Scratch.theorem_4_5_a_statement K piChar xChar)
-    {i : I} {j k : J}
-    (hdegCol :
-      Section1.degree (Section4Scratch.piColumn piChar j) =
-        Section1.degree (Section4Scratch.piColumn piChar k)) :
-    Section1.degree (piChar i j) = Section1.degree (piChar i k) := by
-  rcases h45a with ⟨hres, _hirrX, hindX⟩
-  have hidxC : (Subgroup.index K : ℂ) ≠ 0 := by
-    exact_mod_cast Subgroup.index_ne_zero_of_finite (G := L) (H := K)
-  have hdegX :
-      Section1.degree (xChar j) = Section1.degree (xChar k) := by
-    have hmul :
-        (Subgroup.index K : ℂ) * Section1.degree (xChar j) =
-          (Subgroup.index K : ℂ) * Section1.degree (xChar k) := by
-      calc
-        (Subgroup.index K : ℂ) * Section1.degree (xChar j)
-            = Section1.degree (Section4Scratch.piColumn piChar j) := by
-                rw [← hindX j]
-                simpa using (Section1.degree_inducedClassFunction K (xChar j)).symm
-        _ = Section1.degree (Section4Scratch.piColumn piChar k) := hdegCol
-        _ = (Subgroup.index K : ℂ) * Section1.degree (xChar k) := by
-              rw [← hindX k]
-              simpa using Section1.degree_inducedClassFunction K (xChar k)
-    exact mul_left_cancel₀ hidxC hmul
-  have hresj := congrFun (hres i j) 1
-  have hresk := congrFun (hres i k) 1
-  calc
-    Section1.degree (piChar i j) = Section1.degree (xChar j) := by
-      simpa [Section1.degree, Section1.subgroupRestriction] using hresj
-    _ = Section1.degree (xChar k) := hdegX
-    _ = Section1.degree (piChar i k) := by
-      simpa [Section1.degree, Section1.subgroupRestriction] using hresk.symm
 
 private theorem theorem_5_3_b_mu_case_pf53
     {L : Type u} [Group L] [Finite L]
@@ -2406,7 +1825,7 @@ private theorem theorem_5_3_b_mu_case_pf53
     _ = Finset.sum Rμ (fun φ => φ) := hRμsum.symm
 
 
-private theorem scalarProduct_piColumn_eq_card_ite_pf53
+public theorem scalarProduct_piColumn_eq_card_ite_pf53
     {L : Type u} [Group L] [Finite L]
     {W1 W2 W : Subgroup L}
     {I J : Type*} [Fintype I] [Fintype J]
@@ -2462,7 +1881,7 @@ private theorem scalarProduct_piColumn_eq_card_ite_pf53
                   Section1.scalarProduct_representation_char_self (G := L) ρ hρ
               simpa using hself
             · simpa [hip] using
-                scalarProduct_zero_of_distinct_irreducibles_pf53 (hirr i j) (hirr p j)
+                Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p j)
                   (hdistinct (i, j) (p, j) (by
                     intro hEq
                     exact hip (congrArg Prod.fst hEq)))
@@ -2486,7 +1905,7 @@ private theorem scalarProduct_piColumn_eq_card_ite_pf53
             refine Finset.sum_congr rfl ?_
             intro p _hp
             simpa using
-              scalarProduct_zero_of_distinct_irreducibles_pf53 (hirr i j) (hirr p k)
+              Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p k)
                 (hdistinct (i, j) (p, k) (by
                   intro hEq
                   exact hjk (congrArg Prod.snd hEq)))
@@ -2646,7 +2065,7 @@ public theorem scalarProduct_irreducible_piChar_eq_zero_pf53
   have hYne : (Y : Section1.ClassFunction L) ≠ piChar i j := by
     intro hEq
     exact hYnot ⟨(i, j), by simpa using hEq.symm⟩
-  exact scalarProduct_zero_of_distinct_irreducibles_pf53
+  exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
     hYirr (hirr i j) hYne
 
 private theorem scalarProduct_conjugate_irreducible_piChar_eq_zero_pf53
@@ -2681,7 +2100,7 @@ private theorem scalarProduct_conjugate_irreducible_piChar_eq_zero_pf53
   have hYbarirr :
       Section1.IsIrreducibleCharacterOnGroup
         (Ybar : Section1.ClassFunction L) :=
-    isIrreducibleCharacterOnGroup_conjugateCharacter_pf53 hYirr
+    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hYirr
   simpa [Ybar] using
     scalarProduct_irreducible_piChar_eq_zero_pf53
       h46 hω h43b h45a h45b hInd Ybar hYbarirr i j
@@ -2819,8 +2238,8 @@ public theorem scalarProduct_irreducible_source_bridge_eq_zero_pf53
             (-Section1.scalarProduct L Y0 (deltaSign j • piChar i0 j)) +
             (-Section1.scalarProduct L Y0 (piChar i j0)) +
             Section1.scalarProduct L Y0 (piChar i0 j0) := by
-              rw [hform, scalarProduct_add_right_pf53, scalarProduct_add_right_pf53,
-                scalarProduct_add_right_pf53, scalarProduct_neg_right_pf53,
+              rw [hform, Section3.sp_add_right, Section3.sp_add_right,
+                Section3.sp_add_right, scalarProduct_neg_right_pf53,
                 scalarProduct_neg_right_pf53, Section1.scalarProduct_smul_right,
                 Section1.scalarProduct_smul_right]
               simp [hdeltaStar]
@@ -2942,8 +2361,8 @@ public theorem scalarProduct_irreducible_row_bridge_eq_zero_pf53
             (-Section1.scalarProduct L diffY (deltaSign j • piChar i0 j)) +
             (-Section1.scalarProduct L diffY (piChar i j0)) +
             Section1.scalarProduct L diffY (piChar i0 j0) := by
-              rw [hform, scalarProduct_add_right_pf53, scalarProduct_add_right_pf53,
-                scalarProduct_add_right_pf53, scalarProduct_neg_right_pf53,
+              rw [hform, Section3.sp_add_right, Section3.sp_add_right,
+                Section3.sp_add_right, scalarProduct_neg_right_pf53,
                 scalarProduct_neg_right_pf53, Section1.scalarProduct_smul_right,
                 Section1.scalarProduct_smul_right]
               simp [hdeltaStar]
@@ -2963,7 +2382,7 @@ private theorem nonzero_scalarProduct_family_index_unique_pf53
     (hij : Section1.scalarProduct G X (chi i j) ≠ 0)
     (hi'j' : Section1.scalarProduct G X (chi i' j') ≠ 0) :
     (i, j) = (i', j') := by
-  rcases signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf53
+  rcases Section4.signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf41
       hX (hChiSigned i j) hij with
     ⟨ε, _hε, hEq⟩
   have hcross : Section1.scalarProduct G (chi i j) (chi i' j') ≠ 0 := by
@@ -3085,7 +2504,7 @@ private theorem coefficientNonzeroCount_le_two_of_signed_pair_pf53
     omega
   exact le_trans hcard_nz hcard_union
 
-private theorem source_bridge_eq_induced_alphaIJ_pf53
+public theorem source_bridge_eq_induced_alphaIJ_pf53
     {L : Type u} [Group L] [Finite L]
     {W1 W2 W : Subgroup L}
     {I J : Type*} [Fintype I] [Fintype J]
@@ -3127,7 +2546,7 @@ private theorem source_bridge_eq_induced_alphaIJ_pf53
           simp [Section3.alphaIJ, hω.principal, sub_eq_add_neg,
             add_assoc, add_left_comm, add_comm]
 
-private theorem source_bridge_supportedOn_primeDadeA0_pf53
+public theorem source_bridge_supportedOn_primeDadeA0_pf53
     {L : Type u} [Group L] [Finite L]
     {W1 W2 W : Subgroup L}
     {A : Set L}
@@ -3175,14 +2594,14 @@ private theorem pair_decomposition_orthogonal_of_difference_coeff_zero_pf53
       have : -Section1.scalarProduct G β χ = 0 := by simpa [hαχ] using hsub
       exact neg_eq_zero.mp this
     exact ⟨hαχ, hβχ⟩
-  · rcases signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf53
+  · rcases Section4.signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf41
       hα hχ hαχ with ⟨ε, hε, hαeq⟩
     have hβχ : Section1.scalarProduct G β χ = 0 := by
       have hzero : Section1.scalarProduct G β (ε • χ) = 0 := by
         simpa [← hαeq] using (by
           simpa [Section1.scalarProduct_star_swap] using congrArg star hαβ)
       have hstar : star ε ≠ 0 := by
-        exact star_ne_zero.mpr (isSign_ne_zero_pf53 hε)
+        exact star_ne_zero.mpr (Section4Scratch.sign_ne_zero_pf45 hε)
       rw [Section1.scalarProduct_smul_right] at hzero
       exact (mul_eq_zero.mp hzero).resolve_left hstar
     have hsub :
@@ -3250,13 +2669,13 @@ private theorem theorem_5_3_b_irr_irr_orthogonal_pf53
     simpa [α, β] using
       (scalarProduct_zero_smul_both_pf53
         (φ := DY.mu1) (ψ := DY.mu0) (z := DY.eps) (w := DY.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 DY.hirr1 DY.hirr0 DY.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne DY.hirr1 DY.hirr0 DY.hne.symm))
   have hγδ :
       Section1.scalarProduct G γ δ = 0 := by
     simpa [γ, δ] using
       (scalarProduct_zero_smul_both_pf53
         (φ := DX.mu1) (ψ := DX.mu0) (z := DX.eps) (w := DX.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 DX.hirr1 DX.hirr0 DX.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne DX.hirr1 DX.hirr0 DX.hne.symm))
   have hdiffX_mem : integerSpanOn S puncturedSet diffX := by
     exact difference_mem_integerSpanOn_of_irreducible_pf53 h52a hXirr
   have hdiffY_mem : integerSpanOn S puncturedSet diffY := by
@@ -3433,7 +2852,7 @@ private theorem scalarProduct_irreducible_piColumn_eq_one_of_eq_pf53
   · have hself :
         Section1.scalarProduct L (piChar i j) (piChar i j) = 1 := by
       have hbook :=
-        isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr i j)
+        Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr i j)
       simpa [Section1.IsIrreducibleCharacter] using hbook.2
     simpa using hself
   · intro i' _hi' hii'
@@ -3441,7 +2860,7 @@ private theorem scalarProduct_irreducible_piColumn_eq_one_of_eq_pf53
       exact hdistinct (i, j) (i', j) (by
         intro hEq
         exact hii' (by simpa using (congrArg Prod.fst hEq).symm))
-    exact scalarProduct_zero_of_distinct_irreducibles_pf53
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       (hirr i j) (hirr i' j) hneq
   · intro hi
     simp at hi
@@ -3623,7 +3042,7 @@ private theorem theorem_5_3_b_red_red_orthogonal_pf53
       (chi := chi) (j := DX.j) (k := DX.k) (l := DY.j) (m := DY.k)
       hChiOrth hlj hlk hmj hmk)
 
-private theorem induced_family_supportedOn_primeDadeA0_of_punctured_mixed_pf53
+public theorem induced_family_supportedOn_primeDadeA0_of_punctured_mixed_pf53
     {L : Type u} [Group L] [Finite L]
     {K W1 W2 W H : Subgroup L}
     {A : Set L}
@@ -3743,7 +3162,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
   have hYbarirr :
       Section1.IsIrreducibleCharacterOnGroup
         (Section1.conjugateCharacter (Y : Section1.ClassFunction L)) :=
-    isIrreducibleCharacterOnGroup_conjugateCharacter_pf53 hYirr
+    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hYirr
   have hYbarX :
       Section1.scalarProduct L
         (Section1.conjugateCharacter (Y : Section1.ClassFunction L))
@@ -3826,7 +3245,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
           (Y : Section1.ClassFunction L)
           (piChar i DX.j) = 0 := by
     intro i
-    exact scalarProduct_zero_of_distinct_irreducibles_pf53
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       hYirr (hirr i DX.j) (hYneJ i)
   have hYpiK :
       ∀ i : I,
@@ -3834,7 +3253,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
           (Y : Section1.ClassFunction L)
           (piChar i DX.k) = 0 := by
     intro i
-    exact scalarProduct_zero_of_distinct_irreducibles_pf53
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       hYirr (hirr i DX.k) (hYneK i)
   have hYbarpiJ :
       ∀ i : I,
@@ -3842,7 +3261,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
           (Section1.conjugateCharacter (Y : Section1.ClassFunction L))
           (piChar i DX.j) = 0 := by
     intro i
-    exact scalarProduct_zero_of_distinct_irreducibles_pf53
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       hYbarirr (hirr i DX.j) (hYbarneJ i)
   have hYbarpiK :
       ∀ i : I,
@@ -3850,7 +3269,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
           (Section1.conjugateCharacter (Y : Section1.ClassFunction L))
           (piChar i DX.k) = 0 := by
     intro i
-    exact scalarProduct_zero_of_distinct_irreducibles_pf53
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       hYbarirr (hirr i DX.k) (hYbarneK i)
   let α : Section1.ClassFunction G := DY.eps • DY.mu1
   let β : Section1.ClassFunction G := DY.eps • DY.mu0
@@ -3865,7 +3284,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
     simpa [α, β] using
       (scalarProduct_zero_smul_both_pf53
         (φ := DY.mu1) (ψ := DY.mu0) (z := DY.eps) (w := DY.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 DY.hirr1 DY.hirr0 DY.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne DY.hirr1 DY.hirr0 DY.hne.symm))
   let diffY : Section1.ClassFunction L :=
     (Y : Section1.ClassFunction L) -
       Section1.conjugateCharacter (Y : Section1.ClassFunction L)
@@ -3890,7 +3309,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
     rcases hInd (X : Section1.ClassFunction L) X.2 with ⟨B, hBirr, _hBker, hXeq⟩
     simpa [hXeq] using
       Section1.isCharacter_inducedCF_of_isCharacter K B
-        (isCharacter_of_group_irreducible_pf53 hBirr)
+        (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hBirr)
   have hdiffX_mem : integerSpanOn S puncturedSet diffX := by
     simpa [diffX] using
       difference_mem_integerSpanOn_of_character_pf53 h52a hXchar
@@ -3985,24 +3404,24 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
     have hdiffY_class : Section1.IsClassFunction diffY := by
       have hYclass : Section1.IsClassFunction (Y : Section1.ClassFunction L) :=
         Section1.isBookIrreducibleCharacter_isClassFunction (Y : Section1.ClassFunction L)
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53 hYirr)
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hYirr)
       have hYbarclass :
           Section1.IsClassFunction
             (Section1.conjugateCharacter (Y : Section1.ClassFunction L)) :=
         Section1.isBookIrreducibleCharacter_isClassFunction
           (Section1.conjugateCharacter (Y : Section1.ClassFunction L))
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53
-            (isIrreducibleCharacterOnGroup_conjugateCharacter_pf53 hYirr))
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup
+            (Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hYirr))
       intro x g
       simp [diffY, hYclass x g, hYbarclass x g]
     have hrowDiff_class : Section1.IsClassFunction rowDiff := by
       rcases h43b_full with ⟨_hσmap, _hsign, hirr, _hdistinct, _hind, _hSigmaL⟩
       have hj : Section1.IsClassFunction (piChar i DX.j) :=
         Section1.isBookIrreducibleCharacter_isClassFunction (piChar i DX.j)
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr i DX.j))
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr i DX.j))
       have hk : Section1.IsClassFunction (piChar i DX.k) :=
         Section1.isBookIrreducibleCharacter_isClassFunction (piChar i DX.k)
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr i DX.k))
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr i DX.k))
       intro x g
       simp [rowDiff, hj x g, hk x g]
     have hcrossRow :
@@ -4090,7 +3509,7 @@ private theorem theorem_5_3_b_mixed_orthogonal_pf53
           (φ := β) (ψ := deltaSign DX.j • chi i DX.k)
           (z := (-1 : ℂ)) (w := (-1 : ℂ)) hβδ
 
-private theorem supportedOn_mono_pf53
+public theorem supportedOn_mono_pf53
     {H : Type*} [Group H]
     {A B : Set H} {φ : Section1.ClassFunction H}
     (hAB : A ⊆ B)
@@ -4115,7 +3534,7 @@ private theorem supportedOn_evalCoeff_pf53
     exact (Section1.supportedOn_iff.mp (hμ i)) g hg
   simp [Section1.evalCoeff, hzero]
 
-private theorem supportedOn_punctured_iff_supportedOn_of_supportedOn_withOne_pf53
+public theorem supportedOn_punctured_iff_supportedOn_of_supportedOn_withOne_pf53
     {H : Type*} [Group H]
     (A : Set H)
     (hA : A ⊆ puncturedSet)
@@ -4135,7 +3554,7 @@ private theorem supportedOn_punctured_iff_supportedOn_of_supportedOn_withOne_pf5
     intro x hxpunct
     exact (Section1.supportedOn_iff.mp hAon) x (fun hxA => hxpunct (hA hxA))
 
-private theorem isVirtualCharacter_zsmul_pf53
+public theorem isVirtualCharacter_zsmul_pf53
     {H : Type u} [Group H] [Finite H]
     (n : ℤ) {χ : Section1.ClassFunction H}
     (hχ : Theory.Character.IsVirtualCharacter χ) :
@@ -4145,45 +3564,6 @@ private theorem isVirtualCharacter_zsmul_pf53
   refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
   ext g
   simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-private theorem isVirtualCharacter_finset_sum_pf53
-    {H : Type u} [Group H] [Finite H]
-    {ι : Type*} (s : Finset ι) (Φ : ι → Section1.ClassFunction H)
-    (hΦ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Φ i)) :
-    Theory.Character.IsVirtualCharacter (s.sum Φ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      simpa using
-        (Section3.isVirtualCharacter_sub
-          (G := H)
-          (χ := Section1.principalCharacter H)
-          (ψ := Section1.principalCharacter H)
-          Section3.isVirtualCharacter_principalCharacter
-          Section3.isVirtualCharacter_principalCharacter)
-  | @insert a s ha ih =>
-      have ha' : Theory.Character.IsVirtualCharacter (Φ a) :=
-        hΦ a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (s.sum Φ) := by
-        exact ih (by
-          intro i hi
-          exact hΦ i (Finset.mem_insert_of_mem hi))
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
-
-private theorem isVirtualCharacter_evalCoeff_pf53
-    {H : Type u} [Group H] [Finite H]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : ι → Section1.ClassFunction H)
-    (hμ : ∀ i, Theory.Character.IsVirtualCharacter (μ i))
-    (v : Section1.CoeffVector ι) :
-    Theory.Character.IsVirtualCharacter (Section1.evalCoeff μ v) := by
-  classical
-  rw [Section1.evalCoeff]
-  exact isVirtualCharacter_finset_sum_pf53 (Finset.univ : Finset ι)
-    (fun i => ((v i : ℂ) • μ i))
-    (by
-      intro i _hi
-      exact isVirtualCharacter_zsmul_pf53 (v i) (hμ i))
 
 private theorem integerSpan_virtual_of_induced_family_pf53
     {L : Type u} [Group L] [Finite L]
@@ -4195,17 +3575,17 @@ private theorem integerSpan_virtual_of_induced_family_pf53
     Theory.Character.IsVirtualCharacter χ := by
   classical
   rcases hχ with ⟨v, rfl⟩
-  refine isVirtualCharacter_evalCoeff_pf53
+  refine isVirtualCharacter_evalCoeff_pf56
     (fun X : S => (X : Section1.ClassFunction L)) ?_ v
   intro X
   rcases hInd (X : Section1.ClassFunction L) X.2 with ⟨B, hBirr, _hBker, hXeq⟩
   have hBchar : Section1.IsCharacter B :=
-    isCharacter_of_group_irreducible_pf53 hBirr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hBirr
   have hXchar : Section1.IsCharacter (X : Section1.ClassFunction L) := by
     simpa [hXeq] using Section1.isCharacter_inducedCF_of_isCharacter K B hBchar
   exact isVirtualCharacter_of_isCharacter hXchar
 
-private theorem integerSpan_support_withOne_of_induced_family_pf53
+public theorem integerSpan_support_withOne_of_induced_family_pf53
     {L : Type u} [Group L] [Finite L]
     {K H : Subgroup L}
     {A : Set L}
@@ -4222,33 +3602,6 @@ private theorem integerSpan_support_withOne_of_induced_family_pf53
   intro X
   rcases hInd (X : Section1.ClassFunction L) X.2 with ⟨B, hBirr, hBker, hXeq⟩
   simpa [hXeq] using (h47 B hBirr hBker).2
-
-private theorem induced_family_supportedOn_primeDadeA0_of_punctured_pf53
-    {L : Type u} [Group L] [Finite L]
-    {K W1 W2 W H : Subgroup L}
-    {A : Set L}
-    {S : Finset (Section1.ClassFunction L)}
-    (h46 : Section4Scratch.hypothesis_4_6_statement K W1 W2 W H A)
-    (h47 : Section4Scratch.theorem_4_7_statement K H A)
-    (hInd : inducedFromNonkernelFamily_statement K H S)
-    {χ : Section1.ClassFunction L}
-    (hχ : integerSpanOn S puncturedSet χ) :
-    Section1.supportedOn χ
-      (Section4Scratch.primeDadeA0Set W1 W2 W A) := by
-  rcases hχ with ⟨hχspan, hχpunct⟩
-  have hA_punct : A ⊆ puncturedSet := by
-    intro x hxA
-    rcases h46 with ⟨_h42, _hHnorm, _hW2H, _hHK, _hcentA, hAinK⟩
-    exact (hAinK hxA).2
-  have hwithOne :
-      Section1.supportedOn χ (Section4Scratch.withOne A) :=
-    integerSpan_support_withOne_of_induced_family_pf53 h47 hInd hχspan
-  have hA : Section1.supportedOn χ A :=
-    (supportedOn_punctured_iff_supportedOn_of_supportedOn_withOne_pf53
-      A hA_punct hwithOne).1 hχpunct
-  exact supportedOn_mono_pf53 (by
-    intro x hx
-    exact Or.inl hx) hA
 
 private theorem induced_family_hypothesis_5_2_b_primeDade_pf53
     {L : Type u} [Group L] [Finite L]
@@ -4274,10 +3627,10 @@ private theorem induced_family_hypothesis_5_2_b_primeDade_pf53
     exact hτiso φ ψ
       (Section1.isVirtualCharacter_isClassFunction hφvirt)
       (Section1.isVirtualCharacter_isClassFunction hψvirt)
-      (induced_family_supportedOn_primeDadeA0_of_punctured_pf53
+      (induced_family_supportedOn_primeDadeA0_of_punctured_mixed_pf53
         (K := K) (W1 := W1) (W2 := W2) (W := W) (H := H)
         h46 h47 hInd hφ)
-      (induced_family_supportedOn_primeDadeA0_of_punctured_pf53
+      (induced_family_supportedOn_primeDadeA0_of_punctured_mixed_pf53
         (K := K) (W1 := W1) (W2 := W2) (W := W) (H := H)
         h46 h47 hInd hψ)
   · intro χ hχ
@@ -4285,7 +3638,7 @@ private theorem induced_family_hypothesis_5_2_b_primeDade_pf53
     have hχsupp :
         Section1.supportedOn χ
           (Section4Scratch.primeDadeA0Set W1 W2 W A) :=
-      induced_family_supportedOn_primeDadeA0_of_punctured_pf53
+      induced_family_supportedOn_primeDadeA0_of_punctured_mixed_pf53
         (K := K) (W1 := W1) (W2 := W2) (W := W) (H := H)
         h46 h47 hInd hχ
     exact ⟨hτvirt χ hχvirt hχsupp,
@@ -4351,12 +3704,12 @@ public theorem theorem_5_3_b_core_context_of_full_pf53
         Section1.scalarProduct G (σ α) (σ β) =
           Section1.scalarProduct W α β := by
     have h31 : Section3.hypothesis_3_1_statement W1 W2 W :=
-      hypothesis_3_1_of_hypothesis_4_6_pf53 h46
+      Section4Scratch.hypothesis_3_1_of_hypothesis_4_6_pf45 h46
     let : IsCyclic W := h31.2.2.2.1
     let : CommGroup W := IsCyclic.commGroup
     intro α β
-    exact hσiso α β (isClassFunction_of_commGroup_pf53 α)
-      (isClassFunction_of_commGroup_pf53 β)
+    exact hσiso α β (Section3.isClassFunction_of_commGroup α)
+      (Section3.isClassFunction_of_commGroup β)
   let chi : I → J → Section1.ClassFunction G := fun i j => σ (ω i j)
   have hChiOrth : Section3.IsOrthonormalDoubleFamily chi := by
     intro p q
@@ -4380,7 +3733,7 @@ public theorem theorem_5_3_b_core_context_of_full_pf53
             Section1.scalarProduct W (ω i j) (ω i j) :=
               hσiso (ω i j) (ω i j) (hω.is_class i j) (hω.is_class i j)
         _ = 1 := by simpa using hω.orthonormal (i, j) (i, j)
-    exact signed_irreducible_of_virtual_norm_one_pf53 hvirtG hself
+    exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
   have hChiSigma : ∀ i j, σ (ω i j) = chi i j := by
     intro i j
     rfl
@@ -4400,7 +3753,7 @@ public theorem theorem_5_3_b_core_context_of_full_pf53
       (Section4Scratch.theorem_4_9_a K W1 W2 W H A i0 j0 k
         ω σL piChar xChar deltaSign h46 h45a hω h43b h43c h47)
       h48
-  · exact Section4Scratch.theorem_4_10 W1 W2 i0 j0
+  · exact Section4Scratch.theorem_4_10_formula_pf45 W1 W2 i0 j0
       ω σL σ piChar deltaSign τ hω h43b hτcyclic
 
 public theorem theorem_5_3_b_core_context_of_supported_pf53
@@ -4435,12 +3788,12 @@ public theorem theorem_5_3_b_core_context_of_supported_pf53
         Section1.scalarProduct G (σ α) (σ β) =
           Section1.scalarProduct W α β := by
     have h31 : Section3.hypothesis_3_1_statement W1 W2 W :=
-      hypothesis_3_1_of_hypothesis_4_6_pf53 h46
+      Section4Scratch.hypothesis_3_1_of_hypothesis_4_6_pf45 h46
     let : IsCyclic W := h31.2.2.2.1
     let : CommGroup W := IsCyclic.commGroup
     intro α β
-    exact hσiso α β (isClassFunction_of_commGroup_pf53 α)
-      (isClassFunction_of_commGroup_pf53 β)
+    exact hσiso α β (Section3.isClassFunction_of_commGroup α)
+      (Section3.isClassFunction_of_commGroup β)
   let chi : I → J → Section1.ClassFunction G := fun i j => σ (ω i j)
   have hChiOrth : Section3.IsOrthonormalDoubleFamily chi := by
     intro p q
@@ -4464,7 +3817,7 @@ public theorem theorem_5_3_b_core_context_of_supported_pf53
             Section1.scalarProduct W (ω i j) (ω i j) :=
               hσiso (ω i j) (ω i j) (hω.is_class i j) (hω.is_class i j)
         _ = 1 := by simpa using hω.orthonormal (i, j) (i, j)
-    exact signed_irreducible_of_virtual_norm_one_pf53 hvirtG hself
+    exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
   have hChiSigma : ∀ i j, σ (ω i j) = chi i j := by
     intro i j
     rfl
@@ -4484,7 +3837,7 @@ public theorem theorem_5_3_b_core_context_of_supported_pf53
       (Section4Scratch.theorem_4_9_a K W1 W2 W H A i0 j0 k
         ω σL piChar xChar deltaSign h46 h45a hω h43b h43c h47)
       h48
-  · exact Section4Scratch.theorem_4_10 W1 W2 i0 j0
+  · exact Section4Scratch.theorem_4_10_formula_pf45 W1 W2 i0 j0
       ω σL σ piChar deltaSign τ hω h43b hτcyclic
 
 private theorem irreducible_pair_orthogonal_chi_pf53
@@ -4553,14 +3906,14 @@ private theorem irreducible_pair_orthogonal_chi_pf53
     simpa [α, β] using
       (scalarProduct_zero_smul_both_pf53
         (φ := D.mu1) (ψ := D.mu0) (z := D.eps) (w := D.eps)
-        (scalarProduct_zero_of_distinct_irreducibles_pf53 D.hirr1 D.hirr0 D.hne.symm))
+        (Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne D.hirr1 D.hirr0 D.hne.symm))
   have hdiffY_mem : integerSpanOn S puncturedSet diffY := by
     simpa [diffY] using
       difference_mem_integerSpanOn_of_irreducible_pf53 h52a hYirr
   have hdiffY_supp :
       Section1.supportedOn diffY
         (Section4Scratch.primeDadeA0Set W1 W2 W A) :=
-    induced_family_supportedOn_primeDadeA0_of_punctured_pf53
+    induced_family_supportedOn_primeDadeA0_of_punctured_mixed_pf53
       (K := K) (W1 := W1) (W2 := W2) (W := W) (H := H)
       h46 h47 hInd hdiffY_mem
   have hcount :
@@ -4596,14 +3949,14 @@ private theorem irreducible_pair_orthogonal_chi_pf53
     have hdiffY_class : Section1.IsClassFunction diffY := by
       have hYclass : Section1.IsClassFunction (Y : Section1.ClassFunction L) :=
         Section1.isBookIrreducibleCharacter_isClassFunction (Y : Section1.ClassFunction L)
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53 hYirr)
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hYirr)
       have hYbarclass :
           Section1.IsClassFunction
             (Section1.conjugateCharacter (Y : Section1.ClassFunction L)) :=
         Section1.isBookIrreducibleCharacter_isClassFunction
           (Section1.conjugateCharacter (Y : Section1.ClassFunction L))
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53
-            (isIrreducibleCharacterOnGroup_conjugateCharacter_pf53 hYirr))
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup
+            (Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hYirr))
       intro x g
       simp [diffY, hYclass x g, hYbarclass x g]
     have hbridgeClass : ∀ r s, Section1.IsClassFunction (bridge r s) := by
@@ -4613,18 +3966,18 @@ private theorem irreducible_pair_orthogonal_chi_pf53
         Section1.isClassFunction_smul
           (deltaSign s) (piChar r s)
           (Section1.isBookIrreducibleCharacter_isClassFunction (piChar r s)
-            (isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr r s)))
+            (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr r s)))
       have h2 : Section1.IsClassFunction (deltaSign s • piChar i0 s) :=
         Section1.isClassFunction_smul
           (deltaSign s) (piChar i0 s)
           (Section1.isBookIrreducibleCharacter_isClassFunction (piChar i0 s)
-            (isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr i0 s)))
+            (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr i0 s)))
       have h3 : Section1.IsClassFunction (piChar r j0) :=
         Section1.isBookIrreducibleCharacter_isClassFunction (piChar r j0)
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr r j0))
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr r j0))
       have h4 : Section1.IsClassFunction (piChar i0 j0) :=
         Section1.isBookIrreducibleCharacter_isClassFunction (piChar i0 j0)
-          (isBookIrreducibleCharacter_of_group_irreducible_pf53 (hirr i0 j0))
+          (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup (hirr i0 j0))
       intro x g
       simp [bridge, h1 x g, h2 x g, h3 x g, h4 x g]
     have htauBridge : ∀ r s,
@@ -4665,7 +4018,7 @@ private theorem irreducible_pair_orthogonal_chi_pf53
   have ha_zero : ∀ i j, a i j = 0 :=
     Section3.coefficients_zero_of_rectangle_count_le_two
       W1 W2 W I J i0 j0 ω a
-      (hypothesis_3_1_of_hypothesis_4_6_pf53 h46) hω hrect hcount
+      (Section4Scratch.hypothesis_3_1_of_hypothesis_4_6_pf45 h46) hω hrect hcount
   intro φ ψ hφ hψ
   have hmemφ : φ = α ∨ φ = (-(D.eps) • D.mu0) := by
     simpa [α] using hφ
@@ -4731,7 +4084,7 @@ public theorem theorem_5_3_b_core
   have h52d : hypothesis_5_2_d_statement S τ R := by
     intro X
     by_cases hXirr : Section1.IsIrreducibleCharacterOnGroup (X : Section1.ClassFunction L)
-    · simpa [R, hXirr] using theorem_5_3_b_irreducible_case_pf53 h52a h52b X hXirr
+    · simpa [R, hXirr] using norm_two_decomposition_of_irreducible_pf53 h52a h52b X hXirr
     · simpa [R, hXirr] using
         (theorem_5_3_b_mu_case_pf53
           hω h43b h45a h45b h47 h52a h48 h49a h49b

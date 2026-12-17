@@ -375,7 +375,7 @@ theorem mem_normalizer_of_ggIsScalar {Bs H : Subgroup G} (hH : H ≤ Bs) {g : G}
     exact H.pow_mem hh k
   have hcard : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
-  exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
+  exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
 
 omit [Finite G] in
 theorem ggConjAut_inv_mul_apply {Bs : Subgroup G} {g h : G}
@@ -444,5 +444,87 @@ theorem normalizer_orderOf_eq_of_coordinate {C : Type*} [Group C] {G : Type} [Gr
   change orderOf c = orderOf wcoord
   rw [hc, MulEquiv.orderOf_eq]
 
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggConjAut_congr {G : Type} [Group G] {Bs : Subgroup G} {g g' : G}
+    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (hg' : g' ∈ Subgroup.normalizer (Bs : Set G))
+    (h : g = g') : ggConjAut Bs hg = ggConjAut Bs hg' := by
+  subst h
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggResI_mem_ggInduced_top {G : Type} [Group G] {L Bs K : Subgroup G}
+    {ψ : MulAut ↥Bs} (h : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) : ψ ∈ ggInduced ⊤ Bs := by
+  have hsub : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs := by
+    apply sup_le <;> apply Subgroup.closure_mono <;> rintro φ ⟨g, -, hgN, hg⟩ <;>
+      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
+  exact mem_ggAutomizer_iff.mp (hsub h)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggResII_automizer_fix {G : Type} [Group G] {Bs X : Subgroup G} {z : G}
+    (hzBs : z ∈ Bs) (hXz : X ≤ Subgroup.centralizer ({z} : Set G)) :
+    ∀ φ ∈ ggAutomizer X Bs, φ ⟨z, hzBs⟩ = ⟨z, hzBs⟩ := by
+  intro φ hφ
+  obtain ⟨g, hgX, _, hφg⟩ := mem_ggAutomizer_iff.mp hφ
+  apply Subtype.ext
+  rw [hφg]
+  have hzg : z * g = g * z :=
+    (Subgroup.mem_centralizer_iff.mp (hXz hgX)) z (Set.mem_singleton z)
+  rw [← hzg]
+  group
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggConjAut_eq_one_iff {G : Type} [Group G] (B : Subgroup G) {g : G}
+    (hg : g ∈ Subgroup.normalizer (B : Set G)) :
+    ggConjAut B hg = 1 ↔ g ∈ Subgroup.centralizer (B : Set G) := by
+  constructor
+  · intro h
+    rw [Subgroup.mem_centralizer_iff]
+    intro b hb
+    have h1 := congrArg (fun f : MulAut ↥B => ((f ⟨b, hb⟩ : ↥B) : G)) h
+    simp only [ggConjAut_apply, MulAut.one_apply] at h1
+    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
+  · intro hx
+    apply MulEquiv.ext
+    intro b
+    apply Subtype.ext
+    rw [ggConjAut_apply, MulAut.one_apply]
+    have hb := (Subgroup.mem_centralizer_iff.mp hx) b b.2
+    rw [← hb, mul_assoc, mul_inv_cancel, mul_one]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+variable {G : Type} [Group G] {Bs : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (Bs : Set G))
+
+include hg in
+public theorem ggConjAut_conj_apply (t : MulAut ↥Bs) (b : ↥Bs) :
+    (((ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹) b : ↥Bs) : G) =
+      g * (t ⟨g⁻¹ * b * g, ((ggConjAut Bs hg)⁻¹ b).2⟩ : G) * g⁻¹ := by
+  rw [MulAut.mul_apply, MulAut.mul_apply, ggConjAut_apply]
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma bar_ggInducedSubgroup_mono {G : Type} [Group G] {H H' : Subgroup G} (Bs : Subgroup G)
+    (h : H ≤ H') : ggInducedSubgroup H Bs ≤ ggInducedSubgroup H' Bs := by
+  rintro φ ⟨g, hg, hgN, hφ⟩
+  exact ⟨g, h hg, hgN, hφ⟩
 
 end CFSG.StandardType

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabStated
 public import CFSG.LieType.Steinberg.G2.Extras
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,7 +19,7 @@ variable {K : Type} [Field K] [Finite K]
 theorem g2_torus_pow_eq_one (i : Fin (Tag.rank .G2)) {g : adjointGroup .G2 K}
     (hg : g ∈ torus (τ := .G2) K i) : g ^ (Nat.card K - 1) = 1 := by
   obtain ⟨t, rfl⟩ := hg
-  rw [← map_pow, unit_pow_card_sub_one, map_one]
+  rw [← map_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, map_one]
 
 theorem borelQuotient_g2 [CharP K 2] {Y : Type} [Group Y] (e : Y ≃* AdjointQuotient .G2 K) :
     BorelQuotient (g2Datum K) (CFSG.LieType.Chevalley.weylElement .G2 K) (torus (τ := .G2) K)

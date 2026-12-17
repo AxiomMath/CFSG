@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.AschTight.MuZ2Closed
 public import CFSG.ClassicalInvolution.AschTight.CSMD
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Data.Rat.BigOperators
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.RingTheory.Coprime.Basic
 
 public section
 
@@ -12,22 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem odd_geom_sum {u : ℤ} (hu : Odd u) {m : ℕ} (hm : Odd m) :
-    Odd (∑ i ∈ Finset.range m, u ^ i) := by
-  have key : ∀ n : ℕ, (Odd (∑ i ∈ Finset.range n, u ^ i) ↔ Odd n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have hne : ¬ Even (u ^ n) := Int.not_even_iff_odd.mpr hu.pow
-      rw [Finset.sum_range_succ, Int.odd_add, ih, Nat.odd_add_one]
-      simp [hne]
-  exact (key m).mpr hm
-
-theorem isCoprime_two_pow_of_odd {c : ℤ} (hc : Odd c) (e : ℕ) : IsCoprime ((2 : ℤ) ^ e) c := by
-  obtain ⟨c', rfl⟩ := hc
-  exact IsCoprime.pow_left ⟨-c', 1, by ring⟩
 
 namespace SDData
 
@@ -205,7 +192,7 @@ theorem exists_conj_mem_sylow_ne [IsSimpleGroup G] (ht : S19R.TightStd p f K z) 
     have hu2 : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) := by
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, pow_one, ← MulAut.conj_apply, MulEquiv.orderOf_eq, hord]
-    obtain ⟨c, hc, hcS⟩ := exists_conj_mem_of_sylow_le S hSz hu hu2
+    obtain ⟨c, hc, hcS⟩ := exists_conj_into_sylow S hSz hu hu2
     have h1 := hcon (c * g) (by
       rw [show c * g * z * (c * g)⁻¹ = c * (g * z * g⁻¹) * c⁻¹ by group]; exact hcS)
     have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc

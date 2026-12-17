@@ -72,10 +72,10 @@ theorem coordinateSemilinearAction_inr (K : Type u) [Field K] [Finite K]
   cases x with
   | none =>
     simp only [coordinateEquiv_none, fieldExtension_none]
-    exact fieldAut_projectiveLine_infinity K (finiteField_card_eq K) sigma
+    exact GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_infinity K (finiteField_card_eq K) sigma
   | some x =>
     simp only [coordinateEquiv_some, fieldExtension_some]
-    exact fieldAut_projectiveLine_affine K (finiteField_card_eq K) sigma x
+    exact GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_affine K (finiteField_card_eq K) sigma x
 
 theorem coordinateAutAction_injective (K : Type u) [Field K] [Finite K] :
     Function.Injective (coordinateAutAction K) := by
@@ -158,3 +158,23 @@ theorem semilinearPSLRange_map (K : Type u) [Field K] [Finite K] :
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.Semidihedral.FixedFieldCentralizer
+universe u
+open CFSG.GorensteinWalter
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+open scoped MatrixGroups Pointwise
+set_option maxHeartbeats 800000
+
+public theorem coordinatePGLAction_field (F : Type u) [Field F] [Finite F]
+    (sigma : F ≃+* F) (g : PGL2 F) :
+    coordinatePGLAction F (pgl2FieldAut F sigma g) =
+      fieldExtension F sigma * coordinatePGLAction F g * (fieldExtension F sigma)⁻¹ := by
+  have h := congrArg (coordinateSemilinearAction F)
+    (SemidirectProduct.inl_aut (φ := pgl2FieldAut F) sigma g)
+  simpa only [map_mul, map_inv, coordinateSemilinearAction_inl,
+    coordinateSemilinearAction_inr] using h
+
+end CFSG.Semidihedral.FixedFieldCentralizer

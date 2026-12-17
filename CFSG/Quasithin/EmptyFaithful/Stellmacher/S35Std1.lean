@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Sit
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,14 +22,6 @@ omit [Finite G] in
 theorem mem_nbrs_symm {a b : Geo H M} : a ∈ nbrs b ↔ b ∈ nbrs a :=
   ⟨fun h => SimpleGraph.Adj.symm (show (graph (H ⊔ M) H M).Adj b a from h),
     fun h => SimpleGraph.Adj.symm (show (graph (H ⊔ M) H M).Adj a b from h)⟩
-
-omit [Finite G] in
-theorem vtype_nbr_S3 {l m : Geo H M} (hl : vtype l = true) (hm : m ∈ nbrs l) :
-    vtype m = false := vtype_false_of_mem_nbrs_true hm hl
-
-omit [Finite G] in
-theorem vtype_nbr_S5 {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
-    vtype l = true := vtype_true_of_mem_nbrs_false hl hδ
 
 theorem ncard_nbrs_S3 (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
     (nbrs l).ncard = 3 := by
@@ -71,15 +64,11 @@ theorem Zv_le_Zv_of_nbr (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = fals
     (hl : l ∈ nbrs δ) : Zv δ ≤ Zv l :=
   S34.Zv_le_Zv_nbr hS.glob hδ hl
 
-omit [Finite G] in
-theorem Zv_le_Vn {δ l : Geo H M} (hl : l ∈ nbrs δ) : Zv l ≤ Vn δ :=
-  le_iSup₂_of_le (f := fun (ν : Geo H M) (_ : ν ∈ nbrs δ) => Zv ν) l hl le_rfl
-
 theorem Zv_ne (hS : Sit H M S) {l ρ σ : Geo H M} (hl : vtype l = true) (hρ : ρ ∈ nbrs l)
     (hσ : σ ∈ nbrs l) (hne : ρ ≠ σ) :
     Zv ρ ≠ Zv σ ∧ Zv ρ ⊔ Zv σ = Zv l ∧ Zv ρ ⊓ Zv σ = ⊥ := by
   obtain ⟨hsup, hinf⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.Zv_sup_eq_and_inf_eq_bot
-    hS.glob.amalg hl (hS.glob.crit l hl) hρ hσ hne (hS.glob.central ρ (vtype_nbr_S3 hl hρ))
+    hS.glob.amalg hl (hS.glob.crit l hl) hρ hσ hne (hS.glob.central ρ (Kleidman.F204.vtype_nbr_false hl hρ))
   refine ⟨fun h => ?_, hsup, hinf⟩
   rw [← h, inf_idem] at hinf
   exact Zv_ne_bot hS.glob.amalg ρ hinf
@@ -87,7 +76,7 @@ theorem Zv_ne (hS : Sit H M S) {l ρ σ : Geo H M} (hl : vtype l = true) (hρ : 
 theorem stab_inf_eq (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
     stab δ ⊓ stab l = Qv δ ⊔ Qv l := by
   have h := hS.glob.prod l δ (show (graph (H ⊔ M) H M).Adj l δ from mem_nbrs_symm.mpr hl)
-    (vtype_nbr_S5 hδ hl)
+    (S34.cii_vtype_true hδ hl)
   rw [inf_comm, ← h]
   exact sup_comm _ _
 
@@ -95,9 +84,9 @@ theorem relIndex_Qv (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false) (
     (Qv δ ⊓ Qv l).relIndex (Qv δ) = 2 := by
   have hn : Qv δ ≤ Subgroup.normalizer (Qv l : Set G) :=
     (Qv_le_stab_of_mem_nbrs hS.glob.amalg hl).trans (le_normalizer_pCoreOf 2 (stab l))
-  rw [relIndex_inf_eq_relIndex_sup hn, ← stab_inf_eq hS hδ hl]
+  rw [relIndex_inf_eq_of_le_normalizer hn, ← stab_inf_eq hS hδ hl]
   exact EmptyFaithful.Stellmacher.OrdinaryProofs.relIndex_Qv_inf hS.glob.amalg hl
-    (vtype_nbr_S5 hδ hl)
+    (S34.cii_vtype_true hδ hl)
 
 theorem Q_not_le (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
     ¬ Qv δ ≤ Qv l := by
@@ -152,7 +141,7 @@ theorem mem_Qv_of_fix_two (hS : Sit H M S) {l β δ : Geo H M} (hl : vtype l = t
 theorem swap_nbrs (hS : Sit H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) (hδ : l ∈ nbrs δ) (hne : δ ≠ β) (hδ'' : δ'' ∈ nbrs l) (hne'' : δ'' ≠ β) :
     ∃ g : ↥(H ⊔ M), (g : G) ∈ stab β ⊓ stab l ∧ g • δ = δ'' ∧ (δ'' ≠ δ → (g : G) ∉ Qv l) := by
-  have hlt := vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   have hδl : δ ∈ nbrs l := mem_nbrs_symm.mp hδ
   have hβl : β ∈ nbrs l := mem_nbrs_symm.mp hl
   by_cases h : δ'' = δ
@@ -192,7 +181,7 @@ theorem swap_nbrs (hS : Sit H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = fa
 theorem stab_inf_arc (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) (hδ : l ∈ nbrs δ) (hne : δ ≠ β) :
     stab β ⊓ stab l ⊓ stab δ = Qv l := by
-  have hlt := vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   have hδl : δ ∈ nbrs l := mem_nbrs_symm.mp hδ
   have hβl : β ∈ nbrs l := mem_nbrs_symm.mp hl
   apply le_antisymm
@@ -229,3 +218,41 @@ end S35.Std
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.T1
+open CFSG.LieType.BorelTits
+open scoped commutatorElement
+open CosetGeom
+open F53
+open S35.Std
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem arcN_le (hS : Sit H M S) {δ l ρ : Geo H M} (hρ : l ∈ nbrs ρ) :
+    (Qv δ ⊓ Qv l) ⊔ Qv ρ ≤ stab ρ ⊓ stab l := by
+  refine sup_le (le_inf ?_ ?_) (le_inf (pCoreOf_le 2 _) (Qv_le_stab hS hρ))
+  · exact inf_le_right.trans (Qv_le_stab hS (mem_nbrs_symm.mp hρ))
+  · exact inf_le_right.trans (pCoreOf_le 2 _)
+
+end CFSG.Quasithin.F53.Stellmacher.S35.T1
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.TB4
+open scoped commutatorElement
+open CosetGeom
+open F53
+open S35.Std
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem mem_stab_of_comm_Zv (hS : Sit H M S) {l ρ : Geo H M} (hl : vtype l = true)
+    (hρ : ρ ∈ nbrs l) {q : G} (hq : q ∈ stab l) (hc : ∀ z ∈ Zv ρ, q * z = z * q) :
+    q ∈ stab ρ := by
+  by_contra hn
+  let g : ↥(H ⊔ M) := ⟨q, stab_le l hq⟩
+  have h1 : g • ρ ∈ nbrs l := smul_mem_nbrs_of_stab (g := g) hq hρ
+  have h2 : g • ρ ≠ ρ := fun h => hn (mem_stab_of_smul_eq h)
+  apply (Zv_ne hS hl h1 hρ h2).1
+  rw [Zv_smul]
+  exact Stroth.str86_conjSub_eq_of_forall_commute hc
+
+end CFSG.Quasithin.F53.Stellmacher.S35.TB4

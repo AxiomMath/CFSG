@@ -6,6 +6,7 @@ public import Certificates.Kernel.SchreierFam.C188001F
 public import Certificates.Kernel.U38.Facts
 public import CFSG.Certificates.Kernel.Spor.SiftEq
 public import CFSG.Certificates.Kernel.PGrpSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_21
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PGrp CFSG.KC.K426K 
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.RankThree.Native
   CFSG.Monster.B.Fischer
 open CFSG.RankThree.PartTwo.Sec18.Item185Proof.U38Elim CFSG.RankThree.PartTwo.Sec4.Item434U38
-open CFSG.Monster.B.Co2 (allLt_iff compA_get)
+open CFSG.Monster.B.Co2 (allLt_iff)
 
 theorem hN : UR.N = 729 := Nat.eq_of_beq_eq_true nums.1
 
@@ -78,7 +79,7 @@ theorem hK : ∀ m < (rCert ()).pts.size,
 
 theorem keyProd_R {i j : ℕ} (hi : i < 729) (hj : j < 729) :
     keyProd (rCert ()).pts i j = keyCK 513 10 [0, 1] (UR.T i) (UR.T j) := by
-  rw [CFSG.KC.U38R.keyProd_eq, E_get hi, E_get hj, comp_unpack' kW (pT hi) (pT hj),
+  rw [CFSG.KC.U38R.keyProd_eq, E_get hi, E_get hj, comp_unpack' CertificateChecks.KernelU38.szOK' (pT hi) (pT hj),
     keyA_unpackK CFSG.KC.U38R.hps, CFSG.KC.U38R.ps_eq]
   exact keyK_pcomp (n := 513) (w := 10) (by norm_num) (UR.T i) (UR.T j) (ps := [0, 1])
     (by decide)
@@ -142,7 +143,7 @@ theorem flagged_R :
       81 := by
   rw [enumR.2.1]
   unfold flagged
-  rw [List.filter_congr (fun i hi => inX_get (List.mem_range.1 hi)), ← sumN_count]
+  rw [List.filter_congr (fun i hi => inX_get (List.mem_range.1 hi)), ← CFSG.KC.O8.OrthPf.sumN_ind]
   exact Nat.eq_of_beq_eq_true cntR
 
 end CertificateChecks.KernelU38R

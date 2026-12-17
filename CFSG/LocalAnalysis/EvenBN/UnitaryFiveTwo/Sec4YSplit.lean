@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4YPrelim
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckLevi
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDAvg
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -17,27 +19,6 @@ open scoped commutatorElement
 
 @[expose] noncomputable def Data.E₂ {G : Type} [Group G] (d : Data G) : Subgroup G :=
   ⁅d.Lev, d.U⁆
-
-theorem le_normalizer_commutator_left' {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H ≤ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro a ha
-  refine mem_normalizer_fintype fun y hy => ?_
-  have hle : ⁅H, K⁆ ≤ (⁅H, K⁆).comap (MulAut.conj a).toMonoidHom := by
-    rw [commutator_le]
-    intro b hb c hc
-    change a * ⁅b, c⁆ * a⁻¹ ∈ ⁅H, K⁆
-    have e : a * ⁅b, c⁆ * a⁻¹ = ⁅a * b, c⁆ * ⁅a, c⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact mul_mem (commutator_mem_commutator (mul_mem ha hb) hc)
-      (inv_mem (commutator_mem_commutator ha hc))
-  exact hle hy
-
-theorem le_normalizer_commutator_right' {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    K ≤ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [commutator_comm]
-  exact le_normalizer_commutator_left' K H
 
 namespace Data.Hyp
 
@@ -165,7 +146,7 @@ theorem t_not_mem_E₂
             (h.U_comm_F (hCU hp) (h.U_crossed_mem_F (hCU hp))).symm⟩ }
     have horb : (fun x => x * f₀ * x⁻¹) '' (d.X₂ : Set G) ⊆ R := by
       rintro _ ⟨x, hx, rfl⟩
-      refine ⟨x * d₀ * x⁻¹, mem_sup_right (subset_closure ((hSmem _).2 ⟨x, hx, rfl⟩)), ?_⟩
+      refine ⟨x * d₀ * x⁻¹, Subgroup.mem_sup_right (subset_closure ((hSmem _).2 ⟨x, hx, rfl⟩)), ?_⟩
       rw [crossed_conj (h.Lev_comm_t (X₂_le_Lev hx)), hd₀t]
     intro a ha
     exact ((closure_le R).2 horb) (h.F_le_closure_conj ha)
@@ -185,7 +166,7 @@ theorem t_not_mem_E₂
     intro c hc
     have e : d.t * c * d.t = c * (c⁻¹ * d.t * c * d.t) := by group
     rw [e]
-    exact mul_mem hc (mem_sup_left (h.U_crossed_mem_F (hCU hc)))
+    exact mul_mem hc (Subgroup.mem_sup_left (h.U_crossed_mem_F (hCU hc)))
   have hdich : ∀ x ∈ d.U, x ∉ C → d.t * x ∈ C := by
     intro x hx hxC
     obtain ⟨c, hc, hct⟩ := hcrC _ (h.U_crossed_mem_F hx)
@@ -204,14 +185,14 @@ theorem t_not_mem_E₂
     rcases Int.emod_two_eq_zero_or_one k with h0 | h1
     · rw [hk', h0, zpow_zero, mul_one] at hk
       exact absurd (by
-        have := mul_mem (mem_sup_left hf : f ∈ C) hc
+        have := mul_mem (Subgroup.mem_sup_left hf : f ∈ C) hc
         rwa [← hk, inv_mul_cancel_right] at this) hxC
     · rw [hk', h1, zpow_one] at hk
       have e : d.t * x = f * c := by
         have hx' : x = f * d.t * c := by rw [← hk]; group
         rw [hx', ← mul_assoc, ← mul_assoc, ← h.t_comm_F hf, mul_assoc f, h.t_mul_t, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left hf) hc
+      exact mul_mem (Subgroup.mem_sup_left hf) hc
   let f₁ : G → ZMod 2 := fun x => if x ∈ C then 0 else 1
   have hf₁ : ∀ x ∈ d.U, ∀ y ∈ d.U, f₁ (x * y) = f₁ x + f₁ y := by
     intro x hx y hy
@@ -239,10 +220,10 @@ theorem t_not_mem_E₂
       have hle : C ≤ C.comap (MulAut.conj p⁻¹).toMonoidHom := by
         refine sup_le (fun a ha => ?_) ((closure_le _).2 fun s hs => ?_)
         · change p⁻¹ * a * p⁻¹⁻¹ ∈ C
-          exact mem_sup_left (Lev_conj_mem_F (inv_mem (X₂_le_Lev hp)) ha)
+          exact Subgroup.mem_sup_left (Lev_conj_mem_F (inv_mem (X₂_le_Lev hp)) ha)
         · change p⁻¹ * s * p⁻¹⁻¹ ∈ C
           obtain ⟨x, hx, rfl⟩ := (hSmem s).1 hs
-          refine mem_sup_right (subset_closure ((hSmem _).2 ⟨p⁻¹ * x, mul_mem (inv_mem hp) hx,
+          refine Subgroup.mem_sup_right (subset_closure ((hSmem _).2 ⟨p⁻¹ * x, mul_mem (inv_mem hp) hx,
             by group⟩))
       exact hle hc
     have hiff : p⁻¹ * x * p ∈ C ↔ x ∈ C := by
@@ -312,7 +293,7 @@ theorem commutator_Lev_F (_h : d.Hyp) : ⁅d.Lev, d.F⁆ = d.F := by
       ⟨levSU A hA, ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero A hA.ne_zero, rfl⟩, rfl⟩
     change d.ι (levSU A hA * r * (levSU A hA)⁻¹) ∈ ⁅d.Lev, d.F⁆
     rw [← ι_conj]
-    exact (mem_normalizer_iff.1 (le_normalizer_commutator_left' _ _ hl) _).1 hr
+    exact (mem_normalizer_iff.1 (le_normalizer_commutator_left _ _ hl) _).1 hr
   have hne : x₂SU 1 * x₁SU 0 1 zero_one_rel * (x₂SU 1)⁻¹ * (x₁SU 0 1 zero_one_rel)⁻¹ ∈ R := by
     change d.ι _ ∈ ⁅d.Lev, d.F⁆
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← commutatorElement_def]
@@ -406,13 +387,13 @@ theorem sup_zpowers_E₂
   obtain ⟨f, hf, k, hk⟩ := h.exists_eq_mul_of_mem_withT_F hxe
   have hx' : x = f * d.t ^ k * e := by rw [← hk]; group
   rw [hx', (Commute.zpow_right (h.t_comm_F hf) k).eq, mul_assoc]
-  exact mul_mem (mem_sup_right (zpow_mem (mem_zpowers _) k))
-    (mem_sup_left (mul_mem (h.F_le_E₂ hf) he))
+  exact mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k))
+    (Subgroup.mem_sup_left (mul_mem (h.F_le_E₂ hf) he))
 
 theorem le_normalizer_E₂
     (_h : d.Hyp) :
     d.Lev ≤ normalizer (d.E₂ : Set G) ∧ d.U ≤ normalizer (d.E₂ : Set G) :=
-  ⟨le_normalizer_commutator_left' _ _, le_normalizer_commutator_right' _ _⟩
+  ⟨le_normalizer_commutator_left _ _, qd46_le_normalizer_commutator _ _⟩
 
 theorem sec4_6_E₂
     (h : d.Hyp) :

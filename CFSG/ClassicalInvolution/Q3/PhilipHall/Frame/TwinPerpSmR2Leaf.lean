@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmPair
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmR2Out
 public import CFSG.Holt.H78.Sec4Prop46A
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallFam
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -20,43 +23,12 @@ open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
 
-theorem q8_pow_four : ∀ x : QuaternionGroup 2, x ^ 4 = 1 := by decide
-
-theorem q8_sq : ∀ x : QuaternionGroup 2, x ^ 2 = 1 ∨ x ^ 2 = QuaternionGroup.a 2 := by decide
-
 theorem q8_comm :
     ∀ x y : QuaternionGroup 2, x * y = y * x ∨ x * y = QuaternionGroup.a 2 * (y * x) := by
   decide
 
-theorem q8_center :
-    ∀ x : QuaternionGroup 2, QuaternionGroup.a 2 * x = x * QuaternionGroup.a 2 := by
-  decide
-
 theorem q8_orderOf_four {x : QuaternionGroup 2} (hx : x ^ 2 ≠ 1) : orderOf x = 4 :=
-  orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using hx) (by simpa using q8_pow_four x)
-
-theorem q8_isPGroup : IsPGroup 2 (QuaternionGroup 2) :=
-  IsPGroup.of_card (n := 3) (by rw [Nat.card_eq_fintype_card, QuaternionGroup.card]; norm_num)
-
-theorem eq_one_of_mem_oddCoreOf {Y : Type} [Group Y] [Finite Y] {J V : Subgroup Y}
-    (hV : IsPGroup 2 V) {w : Y} (hwV : w ∈ V) (hwJ : w ∈ oddCoreOf J) : w = 1 := by
-  obtain ⟨w', hw', rfl⟩ := hwJ
-  have hodd : Odd (Nat.card (classicalInvolutionOddCore ↥J)) :=
-    CFSG.ComponentClassification.OddCore.odd_card ↥J
-  have h1 : orderOf w' ∣ Nat.card (classicalInvolutionOddCore ↥J) :=
-    Subgroup.orderOf_dvd_natCard _ hw'
-  have h2 : orderOf (J.subtype w') = orderOf w' := orderOf_injective _ J.subtype_injective w'
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hV) ⟨_, hwV⟩
-  rw [Subgroup.orderOf_mk, h2] at hk
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have h3 : 2 ∣ orderOf w' := by
-      rw [hk]
-      exact dvd_pow_self 2 hk0
-    exact (Nat.not_even_iff_odd.mpr (hodd.of_dvd_nat h1)) (even_iff_two_dvd.mpr h3)
-  rw [hk0, pow_zero] at hk
-  rw [orderOf_eq_one_iff] at hk
-  rw [hk, map_one]
+  orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using hx) (by simpa using quaternion_pow_four x)
 
 section RankArgument
 
@@ -108,9 +80,9 @@ theorem false_of_e8 {T : Subgroup Y} {t : Y} (ht1 : t ≠ 1) (htT : t ∈ T)
       _ = φ p * (φ q * (φ' p')⁻¹) * (φ' q')⁻¹ := by rw [hcomm']
       _ = φ (p * q) * (φ' (q' * p'))⁻¹ := by rw [map_mul, map_mul]; group
   have htc : ∀ q, t * φ q = φ q * t := fun q => by
-    rw [← hφt, ← map_mul, ← map_mul, hz, q8_center]
+    rw [← hφt, ← map_mul, ← map_mul, hz, quaternion_two_a_comm]
   have htc' : ∀ q, t * φ' q = φ' q * t := fun q => by
-    rw [← hφ't, ← map_mul, ← map_mul, hz, q8_center]
+    rw [← hφ't, ← map_mul, ← map_mul, hz, quaternion_two_a_comm]
   have htt : t * t = 1 := by rw [← hφt, ← map_mul, hzz, map_one]
   have htw : ∀ p p', t * (φ p * (φ' p')⁻¹) = (φ p * (φ' p')⁻¹) * t := by
     intro p p'
@@ -323,7 +295,7 @@ theorem exists_twin_q8 (h : PerpHypS n Y R S t) {φ : QuaternionGroup 2 →* Y}
   have hQsyl : fusionIsSylowIn 2 Q K := hSK.of_natCard_le hQ2 hQK (by rw [hScard, hQcard])
   have hgQ : fusionIsSylowIn 2 (conjSub g Q) K' := fusionIsSylowIn_conjSub hQsyl g
   obtain ⟨V, hQV, hV⟩ := CFSG.Holt.exists_fusionIsSylowIn_ge hQ2 (hQK.trans hnorm)
-  have hVK' := CFSG.Holt.H78.fusionIsSylowIn_inf_of_normal_subgroupOf hV hK'H hK'n
+  have hVK' := Holt.H78.fusionIsSylowIn_inf_of_normal_aux hV hK'H hK'n
   obtain ⟨k, -, hk⟩ := CFSG.Holt.exists_mem_conj_of_fusionIsSylowIn hgQ hVK'
   set c := k * g with hc
   let φ' : QuaternionGroup 2 →* Y := (MulAut.conj c).toMonoidHom.comp φ
@@ -355,7 +327,7 @@ theorem exists_twin_q8 (h : PerpHypS n Y R S t) {φ : QuaternionGroup 2 →* Y}
     have h2 : ⁅φ x, φ' y⁆ ∈ V := by
       rw [commutatorElement_def]
       exact V.mul_mem (V.mul_mem (V.mul_mem hxV hyV) (V.inv_mem hxV)) (V.inv_mem hyV)
-    exact commutatorElement_eq_one_iff_mul_comm.mp (eq_one_of_mem_oddCoreOf hV.2.1 h2 h1)
+    exact commutatorElement_eq_one_iff_mul_comm.mp (TwinPerp23.Fus.eq_one_of_mem_two_of_mem_oddCoreOf hV.2.1 h2 h1)
   · intro q q' hq heq
     have hmK : φ q ∈ K := hφK q
     have hmK' : φ q ∈ K' := heq ▸ (Subgroup.mem_inf.mp (hφ'V q')).2
@@ -377,10 +349,10 @@ theorem false_of_rank (h : PerpHypS n Y R S t) (hcyc : TwinCyc4 ↥(genFittingFS
     (hcent : t ∈ genFittingFStar Y →
       RankLeTwo ↥(genFittingFStar Y ⊓ Subgroup.centralizer ({t} : Set Y))) : False := by
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set T := genFittingFStar Y with hT
   have hC : Subgroup.centralizer (T : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   have hz := uniqueInv_core h
   obtain ⟨φ, hφ, hφK⟩ := exists_q8 h
   have hφt : φ (QuaternionGroup.a 2) = t := by

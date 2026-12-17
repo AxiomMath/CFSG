@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S38OffIV
 public import CFSG.Quasithin.MS93.S38A6
 public import CFSG.Quasithin.MS93.S6Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -85,7 +86,7 @@ theorem crd_conj {L : Subgroup G} {α : ↥L →* alternatingGroup (Fin 6)}
   obtain ⟨x, hx⟩ := QuotientAddGroup.mk_surjective (Multiplicative.toAdd (β ⟨u, hu⟩))
   have h1 := he a ⟨u, hu⟩ ⟨_, hv⟩ rfl x hx
   rw [crd_of_mem hv, crd_of_mem hu, ← h1, ← hx, S6B.heartChi_mk, S6B.heartChi_mk]
-  exact chi_perm _ (S6B.sum_eq_zero_of_mem x.2)
+  exact chi_perm _ (H13.A6.sum_zero_of_mem_ev x.2)
 
 end Crd
 
@@ -115,7 +116,7 @@ theorem PUHyp.nonempty_a6Data (h : PUHyp M T L)
   · omega
   have hMU : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
   have hMZ : M ≤ Subgroup.normalizer ((Uq M T L ⊓ Zq M L : Subgroup G) : Set G) :=
-    le_normalizer_inf hMU (le_normalizer_Zq h.le_normalizer)
+    le_normalizer_inf' hMU (le_normalizer_Zq h.le_normalizer)
   obtain ⟨α, hαnat, hcase⟩ :=
     sp4Two_of_altNaturalSection h.L_le h.le_normalizer hMU hMZ inf_le_left hA
   rcases hcase with hsurj | hall
@@ -275,7 +276,7 @@ theorem psi_eq_one_iff (h : PUHyp M T L) {t : G} (htT : t ∈ T) :
     exact hc.2.2
   · intro hq
     refine eq_of_crd (D := D) fun u hu => ?_
-    rw [← psi_spec h htM hu, actChi_one, OffIV.commute_of_mem_pCoreOf hq (h.Uq_le_Xq hu),
+    rw [← psi_spec h htM hu, actChi_one, S33.pCoreOf_comm_xq hq (h.Uq_le_Xq hu),
       mul_inv_cancel_right]
 
 end Psi

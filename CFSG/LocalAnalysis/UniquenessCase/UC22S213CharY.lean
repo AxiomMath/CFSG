@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -85,7 +87,7 @@ private theorem false_of_centralizesBar_of_charY (hGA : GriessAllModelsStatement
   obtain ⟨Bp, hBM, hBel, hBc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hpp (UC6.four_le_pRank_of_sigma S.hp)
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    ne_top_of_le_ne_top (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hpS1 : CFSG.Open.pRank S.p L ≤ 1 :=
     uc22s213_pRank_le_one_of_centralizesBar hLM hodd hpr haL S.hp.1.1 S.hp.1.2.1 (hN S.p S.hp)
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hLM hpp hp2S

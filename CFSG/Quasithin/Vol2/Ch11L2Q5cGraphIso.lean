@@ -26,7 +26,6 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.Fischer.Pairs
@@ -45,7 +44,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B5FinOut
@@ -100,15 +98,21 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Timmesfeld.Orders.Exceptional
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -142,47 +146,6 @@ theorem isCoatom_comap_of_surjective {A B : Type*} [Group A] [Group B] {f : A �
         exact P.one_mem
       have := Q.mul_mem hq (hQ.le hk)
       simpa using this
-
-theorem normalizer_sup_le_of_le_center {X : Type} [Group X] [Finite X] {S₁ : Subgroup X}
-    (hS₁ : IsSylowTwoOf S₁ ⊤) {C : Subgroup X} (hC : C ≤ Subgroup.center X) :
-    Subgroup.normalizer ((S₁ ⊔ C : Subgroup X) : Set X) ≤ Subgroup.normalizer (S₁ : Set X) := by
-  intro x hx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set R : Subgroup X := S₁ ⊔ C with hR
-  have hSR : S₁ ≤ R := le_sup_left
-  have hRN : R ≤ Subgroup.normalizer (S₁ : Set X) :=
-    sup_le Subgroup.le_normalizer (hC.trans (Subgroup.center_le_normalizer _))
-  have hnorm : (S₁.subgroupOf R).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hSR).2 hRN
-  have hP2 : IsPGroup 2 (S₁.subgroupOf R) :=
-    hS₁.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSR).symm
-  have hodd : ¬ 2 ∣ (S₁.subgroupOf R).index := by
-    intro hd
-    have h1 : (S₁.subgroupOf R).index = S₁.relIndex R := rfl
-    have h2 : S₁.relIndex R ∣ S₁.index := Subgroup.relIndex_dvd_index_of_le hSR
-    have h3 : (S₁.subgroupOf ⊤).index = S₁.index := Subgroup.relIndex_top_right S₁
-    exact hS₁.2.2 (by rw [h3]; exact (h1 ▸ hd).trans h2)
-  let P : Sylow 2 ↥R := hP2.toSylow hodd
-  have hPn : P.Normal := hnorm
-  have hchar := Sylow.characteristic_of_normal P hPn
-  let e : ↥R ≃* ↥R := R.normalizerMonoidHom ⟨x, hx⟩
-  have hfix := hchar.fixed e
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hxR : ∀ z : X, x * z * x⁻¹ ∈ R ↔ z ∈ R := fun z => by
-    simpa using (Subgroup.mem_normalizer_iff.mp hx z).symm
-  constructor
-  · intro hy
-    have hyR : y ∈ R := hSR hy
-    have h1 : (⟨y, hyR⟩ : ↥R) ∈ (P : Subgroup ↥R) := hy
-    have h2 : (⟨y, hyR⟩ : ↥R) ∈ (P : Subgroup ↥R).comap e.toMonoidHom := by
-      rw [hfix]
-      exact h1
-    exact h2
-  · intro hy
-    have hyR : y ∈ R := (hxR y).1 (hSR hy)
-    have h2 : (⟨y, hyR⟩ : ↥R) ∈ (P : Subgroup ↥R).comap e.toMonoidHom := hy
-    rw [hfix] at h2
-    exact h2
 
 open CFSG.Timmesfeld.Orders in
 theorem ordA_two_ne_ordG2_pow {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
@@ -433,7 +396,7 @@ theorem not_isDiagramNontrivial_of_realizes {X H T K Kp V : Subgroup G}
     rfl
   set S' : Subgroup ↥A := ((T ⊓ K).subgroupOf K).map ρ with hS'def
   have hS' : IsSylowTwoOf S' ⊤ := by
-    have h := Setup.Wreath.isSylowTwoOf_map_hom hTKs ρ
+    have h := A38c7.isSylowTwoOf_map_hom_range hTKs ρ
     rwa [MonoidHom.range_eq_top.mpr hρs] at h
   obtain ⟨hco, hNle⟩ := isCoatom_stabSet hR hP hS'
   set W : Set ↥V := wSet (S'.map A.subtype) Z with hWdef
@@ -546,7 +509,7 @@ theorem not_isDiagramNontrivial_of_realizes {X H T K Kp V : Subgroup G}
     (Lem1227Eq.star_le_normalizer_star hTP₀)
   ·
     rw [hSs, hKs]
-    exact Setup.Wreath.isSylowTwoOf_map_hom hTKs ψ
+    exact A38c7.isSylowTwoOf_map_hom_range hTKs ψ
   · rw [hPs, hKs]
     exact Subgroup.map_le_range ψ _
   ·
@@ -589,7 +552,7 @@ theorem not_isDiagramNontrivial_of_realizes {X H T K Kp V : Subgroup G}
       exact Subgroup.mem_normalizer_iff.mp hyN (ψ x)
     have hkN' := Subgroup.le_normalizer_map ρ ⟨k, hkN, rfl⟩
     rw [Subgroup.map_sup] at hkN'
-    refine normalizer_sup_le_of_le_center hS' ?_ hkN'
+    refine S153M.normalizer_sup_central_le hS' ?_ hkN'
     rintro _ ⟨j, hj, rfl⟩
     exact hkerC j ((hker j).mp hj)
 
@@ -617,13 +580,6 @@ theorem slFourA_ne_one : slFourA ≠ 1 := by decide
 theorem slFourB_ne_one : slFourB ≠ 1 := by decide
 
 theorem slFourA_mul_slFourB : slFourA * slFourB = slFourB * slFourA := by decide
-
-theorem exists_mul_ne_of_isSimpleGroup {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
-    (h : ¬ (Nat.card Y).Prime) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hab
-  push Not at hab
-  let _ : CommGroup Y := { (inferInstance : Group Y) with mul_comm := hab }
-  exact h IsSimpleGroup.prime_card
 
 theorem exists_commute_SL_four_two :
     ∃ a t : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2),
@@ -698,21 +654,21 @@ theorem l2GraphIso_of
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hOJ : pCoreOf 2 H ≤ kerIn X H :=
-    le_kerIn_of_le_normalizer ((B6.pCoreOf_two_le_of_isSylowTwoOf hTS).trans hTX) hHO
+    le_kerIn_of_le_normalizer ((pCoreOf_le_of_isSylowTwoOf hTS).trans hTX) hHO
   have hcent0 : ∀ k' ∈ K, k' ∈ kerIn X H → ∀ y ∈ K, k' * y * k'⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
     have hcases0 := hS.cases
     dsimp only [E2.E22CasesC] at hcases0
     rcases hcases0 with ⟨hJ, -⟩ | ⟨-, hJ, -⟩
     · intro k' hk hkJ y hy
       rw [hJ] at hkJ
-      refine inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
         (K.inv_mem hy), ?_⟩
       have h3 : y * k'⁻¹ * y⁻¹ ∈ pCoreOf 2 H :=
         (Subgroup.mem_normalizer_iff.mp (hHO (hKH hy)) _).mp ((pCoreOf 2 H).inv_mem hkJ)
       have := (pCoreOf 2 H).mul_mem hkJ h3
       simpa [mul_assoc] using this
     · intro k' hk hkJ y hy
-      refine inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
+      refine U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk))
         (K.inv_mem hy), ?_⟩
       exact ((hJ k').mp hkJ).2 y (Subgroup.mem_sup_left hy)
   have hOKp : pCoreOf 2 K ≤ pCoreOf 2 Kp := by
@@ -828,7 +784,7 @@ theorem l2GraphIso_of
         · exact hab (Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top b) a)
     have hAC : K.subgroupOf Kp ⊔ (pCoreOf 2 Kp).subgroupOf Kp = ⊤ := by
       rw [← Subgroup.subgroupOf_sup hKKp (pCoreOf_le 2 Kp), hsup, Subgroup.subgroupOf_self]
-    have := surjective_comp_subtype_of_sup_eq_top g hg hAC hC
+    have := surjective_comp_subtype_of_sup g hg hAC hC
     intro y
     obtain ⟨⟨x, hx⟩, hxy⟩ := this y
     exact ⟨⟨x, Subgroup.mem_subgroupOf.mp hx⟩, hxy⟩
@@ -860,11 +816,11 @@ theorem l2GraphIso_of
       rcases hcardKs with h | h
       · obtain ⟨r, hr, hr'⟩ := (profile_ordA (n := 2) (by norm_num) (by omega : 1 ≤ k)).two
         rw [h, hr'] at hc
-        have := eq_of_two_pow_mul_odd hr ⟨4882, by norm_num⟩ hc
+        have := eq_of_pow_mul_odd hr ⟨4882, by norm_num⟩ hc
         omega
       · obtain ⟨r, hr, hr'⟩ := (profile_ordBC (n := 2) (by omega : 1 ≤ k)).two
         rw [h, hr'] at hc
-        have := eq_of_two_pow_mul_odd hr ⟨4882, by norm_num⟩ hc
+        have := eq_of_pow_mul_odd hr ⟨4882, by norm_num⟩ hc
         omega
   have hT2 : IsPGroup 2 T := hfsu.sylow.1
   have hff : IsFFModule (V := ↥(fsuV T Ip))
@@ -948,32 +904,32 @@ theorem l2GraphIso_of
         · exact ordG2_ne_ordBC_two hm2 (by omega) (hc2.trans h)
     ·
       refine hsmall (e.toMonoidHom.comp ρK) (e.surjective.comp hρKs) ?_ ?_ <;>
-        rw [Nat.card_congr (MulEquiv.refl _).toEquiv, card_alt (by norm_num)] <;> decide
+        rw [Nat.card_congr (MulEquiv.refl _).toEquiv, card_altGroup (by norm_num)] <;> decide
     ·
       refine hsmall (e.toMonoidHom.comp ρK) (e.surjective.comp hρKs) ?_ ?_ <;>
-        rw [Nat.card_congr (MulEquiv.refl _).toEquiv, card_alt (by norm_num)] <;> decide
+        rw [Nat.card_congr (MulEquiv.refl _).toEquiv, card_altGroup (by norm_num)] <;> decide
     ·
       refine hsmall (e.toMonoidHom.comp ρK) (e.surjective.comp hρKs) ?_ ?_ <;>
-        rw [Nat.card_congr (MulEquiv.refl _).toEquiv, card_alt (by norm_num)] <;> decide
+        rw [Nat.card_congr (MulEquiv.refl _).toEquiv, card_altGroup (by norm_num)] <;> decide
     ·
       have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
       have hA7n : ∃ a b : ↥(alternatingGroup (Fin 7)), a * b ≠ b * a :=
-        exists_mul_ne_of_isSimpleGroup (by rw [card_alt (n := 7) (by norm_num)]; norm_num)
+        nonab_of_simple_card (by rw [card_altGroup (m := 7) (by norm_num)]; norm_num)
       exact false_of_autOn_sup_simple hKpV hTV hTKp hT2
-        (not_isPGroup_two_of_three_dvd (by rw [card_alt (n := 7) (by norm_num)]; decide)) e
+        (not_isPGroup_two_of_three_dvd (by rw [card_altGroup (m := 7) (by norm_num)]; decide)) e
         fun g hg => hsmall (g.comp (Subgroup.inclusion hKKp)) (hKpK hA7n g hg)
-          (by rw [card_alt (n := 7) (by norm_num)]; decide)
-          (by rw [card_alt (n := 7) (by norm_num)]; decide)
+          (by rw [card_altGroup (m := 7) (by norm_num)]; decide)
+          (by rw [card_altGroup (m := 7) (by norm_num)]; decide)
     ·
       refine hsmall (e.toMonoidHom.comp ((QuotientGroup.mk' _).comp ρK))
         (e.surjective.comp ((QuotientGroup.mk'_surjective _).comp hρKs)) ?_ ?_ <;>
-        rw [card_alt (by norm_num)] <;> decide
+        rw [card_altGroup (by norm_num)] <;> decide
     ·
       have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin m) (ZMod 2)) :=
         SecA.isSimpleGroup_SL_zmod_two (by omega)
       have hnab : ∃ a b : Matrix.SpecialLinearGroup (Fin m) (ZMod 2), a * b ≠ b * a := by
-        refine exists_mul_ne_of_isSimpleGroup ?_
+        refine nonab_of_simple_card ?_
         rcases hm with rfl | rfl
         · rw [card_SL_four_two]; norm_num
         · rw [SecA.card_SL_five_two]; norm_num
@@ -986,7 +942,7 @@ theorem l2GraphIso_of
       have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) :=
         SecA.isSimpleGroup_SL_zmod_two (by omega)
       have hnab : ∃ a b : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2), a * b ≠ b * a :=
-        exists_mul_ne_of_isSimpleGroup (by rw [SecA.card_SL_five_two]; norm_num)
+        nonab_of_simple_card (by rw [SecA.card_SL_five_two]; norm_num)
       exact false_of_autOn_sup_simple hKpV hTV hTKp hT2
         (not_isPGroup_two_of_three_dvd (three_dvd_card_SL_zmod_two (Or.inr rfl))) e
         fun g hg => hSL45 (Or.inr rfl) (g.comp (Subgroup.inclusion hKKp)) (hKpK hnab g hg)
@@ -1000,7 +956,7 @@ theorem l2GraphIso_of
         (h ▸ le_conjClosure Ip T))
       have hV2 : IsPGroup 2 ↥(fsuV T Ip) := fun x => ⟨1, Subtype.ext (by
         simpa using hVel.2 x x.2)⟩
-      obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+      obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (⟨fsuV T Ip, hVne, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (fsuV T Ip : Set G)))
       have hN' : conjClosure Kp T ⊔ T ≤ Subgroup.normalizer (fsuV T Ip : Set G) := by
         rw [← hL]

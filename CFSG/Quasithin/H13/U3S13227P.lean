@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S13227H
 public import CFSG.Quasithin.H13.A6S13227
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -86,7 +89,7 @@ theorem s134Plus_l1plus (S : A6.Setting134 G T L V) (hhat : IsHatA6 L) :
     (oTwoRes_le _).trans (s134_commutator_L1_TL_le S)
   refine ⟨S14.oTwoRes_idem _, hle, ?_, ?_, ?_⟩
   · exact A5.le_normalizer_oTwoRes_of_le_normalizer (A5.le_normalizer_commutator
-      (s134_T_le_normalizer_L1 S) (F7.le_normalizer_inf le_normalizer S.T_le_NL))
+      (s134_T_le_normalizer_L1 S) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf le_normalizer S.T_le_NL))
   · obtain ⟨hD, hs, -⟩ := S14.t0_facts
     obtain ⟨t, htTL, hρt⟩ := s134_exists_TL S hD (Perm.mem_alternatingGroup.2 hs)
     obtain ⟨ha, hb, hab⟩ := S14.ab_facts
@@ -128,7 +131,7 @@ theorem s134Plus_l1plus (S : A6.Setting134 G T L V) (hhat : IsHatA6 L) :
 theorem s134_l0_le_L1 (S : A6.Setting134 G T L V) :
     l0 L ≤ L₁Of L (fsuV1 T V) := by
   show oTwoRes (o2Z L) ≤ oTwoRes (L ⊓ normalizer (fsuV1 T V : Set G))
-  refine oTwoRes_mono fun y hy => ⟨o2Z_le_L hy, centralizer_le_normalizer _ ?_⟩
+  refine ASVolI.burnsideF4j_oTwoRes_mono fun y hy => ⟨o2Z_le_L hy, centralizer_le_normalizer _ ?_⟩
   exact centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left)
     (s134_o2Z_le_centralizer S hy)
 
@@ -147,8 +150,8 @@ theorem L1_le_l0_sup (hhat : IsHatA6 L) : L₁Of L (fsuV1 T V) ≤ l0 L ⊔ (Lp 
     rw [← map_pow]
     have : yN ^ m = 1 := Subtype.ext (by simpa using hym)
     rw [this, map_one]
-  have hA4 := inA4_of_pres45 _ hpres (pow_45_of_odd' hm hpow)
-  have h3 := cube_of_inA4 _ hA4 (pow_45_of_odd' hm hpow)
+  have hA4 := inA4_of_pres45 _ hpres (pow_45_of_odd hm hpow)
+  have h3 := cube_of_inA4 _ hA4 (pow_45_of_odd hm hpow)
   obtain ⟨x, hxLp, hxρ⟩ := P.three _ (inA4_cube_mem_C3 _ hA4 h3)
   have hk : S.frame.ρ (x⁻¹ * yN) = 1 := by rw [map_mul, map_inv, hxρ, inv_mul_cancel]
   have hkC := (s134_rho_eq_one_iff S _).1 hk
@@ -156,13 +159,13 @@ theorem L1_le_l0_sup (hhat : IsHatA6 L) : L₁Of L (fsuV1 T V) ≤ l0 L ⊔ (Lp 
     simpa [hyNdef] using L.mul_mem (L.inv_mem (P.le_L hxLp)) hyL
   have hkZ := o2Z_le_l0_sup hhat (s134_centralizer_le_o2Z S ⟨hkL, hkC⟩)
   have hOT : pCoreOf 2 L ≤ T :=
-    (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+    (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   have hkX : ((x⁻¹ * yN : ↥(normalizer (V : Set G))) : G) ∈ l0 L ⊔ (Lp ⊔ T) :=
     sup_le_sup_left (hOT.trans le_sup_right) _ hkZ
   have e : y = (x : G) * ((x⁻¹ * yN : ↥(normalizer (V : Set G))) : G) := by
     simp [hyNdef]
   rw [e]
-  exact mul_mem (mem_sup_right (mem_sup_left hxLp)) hkX
+  exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left hxLp)) hkX
 
 theorem hat_index (hhat : IsHatA6 L) :
     (Lp ⊔ T).relIndex (L₁Of L (fsuV1 T V) ⊔ T) = 3 := by
@@ -177,7 +180,7 @@ theorem hat_index (hhat : IsHatA6 L) :
   rw [heq, relIndex_sup_of_normalizes hN]
   obtain ⟨c, hc, hc3, hcO, hdec⟩ := l0_decomp hhat
   have hOT : pCoreOf 2 L ≤ T :=
-    (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+    (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   have hO : pCoreOf 2 (l0 L) ≤ (Lp ⊔ T) ⊓ l0 L :=
     le_inf ((pCoreOf_l0_le.trans hOT).trans le_sup_right) (pCoreOf_le 2 _)
   refine relIndex_eq_three hc ?_ hc3 fun x hx => ?_
@@ -198,7 +201,7 @@ theorem not_oTwoUpper_le_o2Z :
   have hLp : Lp ≤ o2Z L := by
     have h1 : oTwoUpper Lp ≤ oTwoUpper (Lp ⊔ T) := by
       rw [← oTwoRes_eq_oTwoUpper, ← oTwoRes_eq_oTwoUpper]
-      exact oTwoRes_mono le_sup_left
+      exact ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
     rw [← oTwoRes_eq_oTwoUpper, P.eq] at h1
     exact h1.trans h
   obtain ⟨x, hxLp, hxρ⟩ := P.three (swap 0 1 * swap 1 2) (by decide)

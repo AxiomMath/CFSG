@@ -11,6 +11,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2L84
 public import CFSG.GH74.GLS.C3.Layer1.Th2P812Rows
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -82,12 +85,12 @@ theorem Th2Std.exists_isS_Q_mem (h : Th2Std x y K T S) (h2 : 2 ≤ pRank 2 ↥(C
     rw [Subgroup.mem_bot] at this
     rw [this, orderOf_one] at ht2
     omega
-  obtain ⟨z, hzQ, hz2, hzc⟩ := Th2.exists_central_involution hQ hQne
+  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution_of_isPGroup hQ hQne
   have hz1 : z ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hz2
     omega
-  have htel := Th2.isElementaryAbelian_zpowers_of_orderOf_two ht2
+  have htel := isElementaryAbelian_zpowers_of_orderOf_two ht2
   obtain ⟨E, htE, hE, hErk⟩ := Th2.exists_isS_two_le (zpowers_le.2 htQ) htel hE₀ hE₀rk hzQ hz1
     (mul_self_eq_one_of_orderOf_eq_two hz2) hzc
   exact ⟨E, htE (mem_zpowers t), hE, hErk⟩

@@ -10,6 +10,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.corollary
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_1_b
 import Mathlib.GroupTheory.SpecificGroups.ZGroup
 import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 namespace CFSG
 end CFSG
@@ -54,7 +55,7 @@ private theorem claim_5_Q1_eq_bot_from_star_card
   have hQcard : Nat.card Q = 8 ^ p := by
     calc
       Nat.card Q = Nat.card (nearFieldStar Q P) ^ p := by
-        simpa [nearFieldStar] using claim_4 H D Q K V W Q0 S Q1 P t s p hch
+        simpa [nearFieldStar] using claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
       _ = 8 ^ p := by rw [hStarF92]
   have hQ1_dvd_Q : Nat.card Q1 ∣ Nat.card Q := by
     exact
@@ -210,38 +211,6 @@ private theorem claim5_huppert_units_classification
     · exact Or.inl (eP.isCyclic.mpr hcyc)
     · exact Or.inr ⟨k, hk, hkP, eQ.map fun e => eP.trans e⟩
 
-private theorem quaternionGroup_two_not_commutative :
-    ¬ IsMulCommutative (QuaternionGroup 2) := by
-  intro h
-  let : IsMulCommutative (QuaternionGroup 2) := h
-  have hcomm := (IsMulCommutative.is_comm (M := QuaternionGroup 2)).comm
-      (QuaternionGroup.a 1 : QuaternionGroup 2)
-      (QuaternionGroup.xa 0 : QuaternionGroup 2)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hcomm
-  have hbad := QuaternionGroup.xa.inj hcomm
-  exact (by decide : (-(1 : ZMod 4)) ≠ 1) hbad
-
-private theorem quaternionGroup_not_commutative_of_two_le
-    (k : ℕ) (hk : 2 ≤ k) :
-    ¬ IsMulCommutative (QuaternionGroup k) := by
-  intro h
-  let : IsMulCommutative (QuaternionGroup k) := h
-  have hcomm := (IsMulCommutative.is_comm (M := QuaternionGroup k)).comm
-      (QuaternionGroup.a 1 : QuaternionGroup k)
-      (QuaternionGroup.xa 0 : QuaternionGroup k)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hcomm
-  have hbad : (-(1 : ZMod (2 * k))) = 1 := by
-    simpa using QuaternionGroup.xa.inj hcomm
-  have hzeroTwo : (2 : ZMod (2 * k)) = 0 := by
-    calc
-      (2 : ZMod (2 * k)) = 1 + 1 := by norm_num
-      _ = -1 + 1 := congrArg (fun z : ZMod (2 * k) => z + 1) hbad.symm
-      _ = 0 := neg_add_cancel 1
-  have hdvd : 2 * k ∣ 2 :=
-    (ZMod.natCast_eq_zero_iff 2 (2 * k)).mp hzeroTwo
-  have hle : 2 * k ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
 private theorem quaternion_sylow_exponent_four_data
     {P : Type u} [Group P] [Finite P]
     (hclass : ∃ k : ℕ, 2 ≤ k ∧ IsPGroup 2 (QuaternionGroup k) ∧
@@ -269,7 +238,7 @@ private theorem quaternion_sylow_exponent_four_data
   have hPnoncomm : ¬ IsMulCommutative P := by
     intro hPcomm
     let : IsMulCommutative P := hPcomm
-    apply quaternionGroup_two_not_commutative
+    apply quaternionEight_noncommutative
     refine ⟨⟨fun x y => ?_⟩⟩
     rw [← e.symm.injective.eq_iff, map_mul, map_mul]
     exact (IsMulCommutative.is_comm (M := P)).comm _ _

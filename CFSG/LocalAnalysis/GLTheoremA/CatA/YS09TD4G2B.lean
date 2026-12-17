@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.KD147c
 public import CFSG.HardMathSupport.Solomon.Coordinator.GapFinalSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma102
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll
 
 public section
 
@@ -50,7 +53,7 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
   classical
   have hp3 : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp3⟩
-  obtain ⟨q, hv, hq2c, hq3c, ⟨eS⟩⟩ := td4g2_td4_of_catalog hTD4
+  obtain ⟨q, hv, hq2c, hq3c, ⟨eS⟩⟩ := kd91_td4_of_catalog hTD4
   have hq2 : q.p = 2 := td4g2_p_two hv eS hchev
   obtain ⟨K, _, _, σ, hK, hσ, -, ⟨eC⟩⟩ := exists_catEquiv_trialityD4 q hv
   have hQ : CFSG.Open.IsQuasisimple (PQuot 3 L) := isQuasisimple_pQuot_of_glaPComponent hp3 hL
@@ -77,7 +80,7 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
     rw [hcenter, Subgroup.mem_bot] at hw
     calc z = eQC (eQC.symm z) := (eQC.apply_symm_apply z).symm
       _ = 1 := by rw [hw, map_one]
-  obtain ⟨-, hfac⟩ := td4g2_order hv eS
+  obtain ⟨-, hfac⟩ := td4_order hv eS
   rw [hq2] at hfac
   have hcard2 : card2 3 L = 2 ^ (12 * q.exponent) := by
     unfold card2 twoPart
@@ -98,7 +101,7 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
     apply eQC.injective
     have key := congrArg (fun φ : MulAut (td4g2C K σ) => φ (eQC w)) hy
     simp only [MulAut.conj_apply] at key
-    rw [MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, ← td4g2_congr_apply]
+    rw [MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, ← congr_apply_mk]
     exact key
   have hcomm_bar : barAut L a haN * barAut L b' hb'N = barAut L b' hb'N * barAut L a haN := by
     refine MulEquiv.ext fun w => ?_
@@ -144,7 +147,7 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
     obtain ⟨x, y, hxy⟩ := hnabS
     exact hxy (h.comm x y)
   have hQS : CFSG.Open.IsQuasisimple ↥(CFSG.RankThree.PartTwo.Sec4.autFix (barAut L b' hb'N)) :=
-    CFSG.LocalAnalysis.GLTheoremA.CatB.isQuasisimple_of_simple_nonabelian hnab
+    RankThree.GF2n.Tim79a.bar_isQuasisimple hnab
   have hcore := td4g2_core_bot h3S
   have hQS' : CFSG.Open.IsQuasisimple (↥(CFSG.RankThree.PartTwo.Sec4.autFix (barAut L b' hb'N)) ⧸
       GLAPPrimeCore 3 ↥(CFSG.RankThree.PartTwo.Sec4.autFix (barAut L b' hb'N))) :=
@@ -152,7 +155,7 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
   obtain ⟨vb, hvb⟩ : ∃ w : PQuot 3 L, eQC w = v := ⟨eQC.symm v, eQC.apply_symm_apply v⟩
   have hvbS : barAut L b' hb'N vb = vb := by
     apply eQC.injective
-    rw [← td4g2_congr_apply, hvb]
+    rw [← congr_apply_mk, hvb]
     exact hβv
   have hvb3 : vb ^ 3 = 1 := eQC.injective (by rw [map_pow, hvb, hv3, map_one])
   have hformula : ∀ y : PQuot 3 L, barAut L b' hb'N y = y →
@@ -160,11 +163,11 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
     intro y hy
     apply eQC.injective
     have hβy : MulAut.congr eQC (barAut L b' hb'N) (eQC y) = eQC y := by
-      rw [td4g2_congr_apply, hy]
+      rw [congr_apply_mk, hy]
     have hαy : MulAut.congr eQC (barAut L a haN) (eQC y) = v * eQC y * v⁻¹ := by
       rw [hkv]
       exact td4g2_fix_apply hβv hβy k
-    rw [map_mul, map_mul, map_inv, hvb, ← td4g2_congr_apply]
+    rw [map_mul, map_mul, map_inv, hvb, ← congr_apply_mk]
     exact hαy
   set Sb := CFSG.RankThree.PartTwo.Sec4.autFix (barAut L b' hb'N) with hSb
   have hvbS' : vb ∈ Sb := CFSG.RankThree.PartTwo.Sec4.mem_autFix.2 hvbS
@@ -184,7 +187,7 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
       intro hI0
       have hbot : barX 3 Sb ⊥ = ⊥ := by simp [barX]
       rw [hI0, hbot] at hbar
-      have := isQuasisimple_nontrivial hQS'
+      have := ComponentClassification.Quasisimple.nontrivial hQS'
       obtain ⟨x, hx⟩ := exists_ne (1 : ↥Sb ⧸ GLAPPrimeCore 3 ↥Sb)
       have hxT : x ∈ (⊤ : Subgroup (↥Sb ⧸ GLAPPrimeCore 3 ↥Sb)) := Subgroup.mem_top x
       rw [← hbar, Subgroup.mem_bot] at hxT
@@ -276,14 +279,14 @@ theorem td4G2At_holds (G : Type) [Group G] [Finite G] : TD4G2At G := by
         fun h => not_dvd_card_glaPPrimeCoreOf hp3 L (h.trans (Subgroup.card_dvd_of_le inf_le_left))
       have hgT' : a⁻¹ ∈ Subgroup.normalizer
           ((GLAPPrimeCoreOf 3 L ⊓ Subgroup.centralizer ({b'} : Set G) : Subgroup G) : Set G) :=
-        mem_normalizer_inf (normalizer_le_normalizer_glaPPrimeCoreOf 3 L (Subgroup.inv_mem _ haN))
-          (td4g2_normalizer_centralizer hgab)
+        i183_mem_normalizer_inf (normalizer_le_normalizer_glaPPrimeCoreOf 3 L (Subgroup.inv_mem _ haN))
+          (mem_normalizer_centralizer_singleton hgab)
       have hx1b : (x₁ : G) * b' = b' * (x₁ : G) :=
         (Subgroup.mem_centralizer_iff.1 hcbx1 b' (Set.mem_singleton b')).symm
       have hxT' : (x₁ : G) ∈ Subgroup.normalizer
           ((GLAPPrimeCoreOf 3 L ⊓ Subgroup.centralizer ({b'} : Set G) : Subgroup G) : Set G) :=
-        mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf 3 L x₁.2)
-          (td4g2_normalizer_centralizer hx1b)
+        i183_mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf 3 L x₁.2)
+          (mem_normalizer_centralizer_singleton hx1b)
       have hc2 : (x₁ : G)⁻¹ * (a⁻¹ * (x₁ : G) * a⁻¹⁻¹) ∈
           GLAPPrimeCoreOf 3 L ⊓ Subgroup.centralizer ({b'} : Set G) := by
         refine Subgroup.mem_inf.2 ⟨?_, ?_⟩

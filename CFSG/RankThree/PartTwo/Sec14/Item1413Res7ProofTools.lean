@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res7ProofHess
 import CFSG.RankThree.PartTwo.Sec10.Item101
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofL3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -81,7 +83,7 @@ theorem not_three_dvd_card_thetaPre (L : Subgroup G) (eb : ↥L ⧸ aschbacherSo
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
   have hθC3 : ¬ 3 ∣ Nat.card (Res8Hess.thetaC eb) :=
-    (Sec6.theta_solvable_and_not_dvd
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime
       (Subgroup.centralizer ({eb} : Set (↥L ⧸ aschbacherSolvableCore 3 ↥L)))).2
   intro h3
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(thetaPre L eb)) 3 h3
@@ -103,7 +105,7 @@ theorem not_three_dvd_card_thetaPre (L : Subgroup G) (eb : ↥L ⧸ aschbacherSo
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
   have hyθL : (y : G) ∈ inSubgroup (aschbacherSolvableCore 3) L :=
     ⟨⟨y, hyL⟩, (QuotientGroup.eq_one_iff _).mp hπy, rfl⟩
-  have hθ3 := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have h4 := Subgroup.orderOf_dvd_natCard _ hyθL
   rw [hy3] at h4
   exact hθ3 h4
@@ -129,7 +131,7 @@ theorem le_normalizer_thetaPre {A L : Subgroup G} {a : G} (hD : Sec13Data G A a 
   intro y hy
   refine Subgroup.mem_normalizer_fintype fun v hv => ?_
   rw [hAa] at hy
-  obtain ⟨i, d, hd, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers hcomA hy
+  obtain ⟨i, d, hd, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers hcomA hy
   obtain ⟨hvL, hvθ⟩ := mem_thetaPre_iff.mp hv
   have hdvL : d * v * d⁻¹ ∈ L := mul_mem (mul_mem hd.2 hvL) (inv_mem hd.2)
   have hcomm : Commute (a ^ i) (d * v * d⁻¹) :=
@@ -205,11 +207,11 @@ theorem mem_zpowers_of_types {A L T : Subgroup G} {p e : ℕ} [Fact p.Prime] (he
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
   set Ebar := (A.subgroupOf L).map π with hEbar
   set V := T ⊓ L with hV
-  have hAV : A ≤ Subgroup.normalizer (V : Set G) := le_normalizer_inf hAT hAL
+  have hAV : A ≤ Subgroup.normalizer (V : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT hAL
   set W := (V.subgroupOf L).map π with hW
   have hW3 : ¬ 3 ∣ Nat.card W := by
     intro h3
-    refine Proof1413Res5.not_three_dvd_of_two hT2 (h3.trans ((Subgroup.card_map_dvd _ _).trans ?_))
+    refine Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hT2 (h3.trans ((Subgroup.card_map_dvd _ _).trans ?_))
     rw [show Nat.card (V.subgroupOf L) = Nat.card V from
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv]
     exact Subgroup.card_dvd_of_le inf_le_left
@@ -229,7 +231,7 @@ theorem mem_zpowers_of_types {A L T : Subgroup G} {p e : ℕ} [Fact p.Prime] (he
       π s ∈ Res8Hess.thetaC a' → π s ≠ 1 → a' ∈ Subgroup.zpowers eb := by
     intro a' s ha' hs hsθ hs1
     have hsC : π s ∈ Subgroup.centralizer ({a'} : Set (↥L ⧸ aschbacherSolvableCore 3 ↥L)) :=
-      Res8Hess.inSubgroup_theta_le _ hsθ
+      RonanStep131b.s1gen_theta_le _ hsθ
     exact mem_zpowers_of_mem_thetaC he hiso hEe hE9 htr heb heb1 (hWe (hmemW s hs)) hs1 ha'
       (Subgroup.mem_centralizer_singleton_iff.mp hsC)
   have h1 := key a₁ s₁ ha₁ hs₁ h₁ h₁1

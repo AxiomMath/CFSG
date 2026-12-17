@@ -50,7 +50,7 @@ theorem ks142SignalM22 :
   have hφb : φ b = g * b * g⁻¹ := rfl
   have hcen : (Subgroup.centralizer ({b} : Set G22)).map φ.toMonoidHom =
       Subgroup.centralizer ({lineE i} : Set G22) := by
-    rw [CFSG.RankThree.PartTwo.map_centralizer_singleton φ b, hφb, hi]
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ b, hφb, hi]
   have hφφ : ∀ x : G22, φ.symm (φ x) = x := fun x => φ.symm_apply_apply x
   refine ⟨(V i).map φ.symm.toMonoidHom, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective φ.symm.injective, card_V]

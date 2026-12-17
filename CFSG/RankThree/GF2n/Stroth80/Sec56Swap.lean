@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec56Frame
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec56CentIndex
 public import CFSG.RankThree.GF2n.Stroth80.Sec56SL2Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -70,7 +72,7 @@ theorem Ctx.exists_QB_cent_swap (hc : Ctx M Q Z B) {C : Subgroup G}
   have hKn : Nat.card (GaloisField 2 n) = Nat.card B := by
     rw [GaloisField.card 2 n (by omega), hBn]
   have hcardC : Nat.card C = Nat.card B := by
-    rw [hcC, hh, card_conjSubgroup, card_conjSubgroup]
+    rw [hcC, hh, natCard_conjSubgroup, natCard_conjSubgroup]
   have hT₁ : ((QB B ⊓ Subgroup.centralizer (Z : Set G)).subgroupOf
       (conjSubgroup h Q ⊔ QB C)).map φ = upperUnipotent (GaloisField 2 n) := by
     refine map_eq_of_card_eq φ (P := (conjSubgroup h Q).subgroupOf (conjSubgroup h Q ⊔ QB C))
@@ -80,7 +82,7 @@ theorem Ctx.exists_QB_cent_swap (hc : Ctx M Q Z B) {C : Subgroup G}
       have hx1 := hx.1
       rw [hQBh] at hx1
       exact hx1
-    · rw [card_subgroupOf_of_le (inf_le_left.trans hQBH), hφker,
+    · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hQBH), hφker,
         card_subgroupOf_inf_subgroupOf (inf_le_left.trans hQBH), card_upperUnipotent, hKn]
       have e : QB B ⊓ Subgroup.centralizer (Z : Set G) ⊓
           Subgroup.centralizer ((B ⊔ C : Subgroup G) : Set G) =
@@ -99,7 +101,7 @@ theorem Ctx.exists_QB_cent_swap (hc : Ctx M Q Z B) {C : Subgroup G}
     · intro x hx
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       exact hx.1
-    · rw [card_subgroupOf_of_le (inf_le_left.trans hQCH), hφker,
+    · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hQCH), hφker,
         card_subgroupOf_inf_subgroupOf (inf_le_left.trans hQCH), card_lowerUnipotent, hKn,
         ← hcardC]
       have e : QB C ⊓ Subgroup.centralizer (Z : Set G) ⊓
@@ -141,7 +143,7 @@ theorem Ctx.exists_QB_cent_swap (hc : Ctx M Q Z B) {C : Subgroup G}
   have hCmem : ∀ w : ↥(B ⊔ C), Multiplicative.toAdd (ψ w) 0 = 0 → (w : G) ∈ C := by
     intro w hw
     have hcardCW : Nat.card ↥(C.subgroupOf (B ⊔ C)) = Nat.card (GaloisField 2 n) := by
-      rw [card_subgroupOf_of_le le_sup_right, hcardC, hKn]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf le_sup_right, hcardC, hKn]
     exact Subgroup.mem_subgroupOf.mp (mem_of_coord_zero (i := 0) (j := 1) (by decide) ψ hcardCW
       (fun w' hw' => hψC w' (Subgroup.mem_subgroupOf.mp hw')) hw)
   have hWnorm : ∀ z : ↥(conjSubgroup h Q ⊔ QB C), (z : G) ∈ QB B ∨ (z : G) ∈ QB C →

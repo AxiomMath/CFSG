@@ -9,6 +9,8 @@ public import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.J2CoverSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -31,7 +33,7 @@ theorem orbC : allLt 315 (fun i => ap (CFSG.Sporadic.J2.Native.orbitData ()).alp
   have hb'' := Nat.le_of_ble_eq_true (allN_spec kLtB i hi)
   rw [alpha_eq, beta_eq, ha, hb']
   unfold ap
-  rw [getElem!_ofFn' hi, getElem!_ofFn' hi, getElem!_unpack hi, getElem!_unpack hi,
+  rw [ON.getElem!_ofFn' hi, ON.getElem!_ofFn' hi, SporSch.unpack_getT hi, SporSch.unpack_getT hi,
     UInt32.toNat_ofNat_of_lt' (Nat.lt_of_lt_of_le ha' (by decide)),
     UInt32.toNat_ofNat_of_lt' (Nat.lt_of_lt_of_le hb'' (by decide)),
     Nat.eq_of_beq_eq_true (allN_spec kA i hi), Nat.eq_of_beq_eq_true (allN_spec kB i hi)]
@@ -52,7 +54,7 @@ theorem outerC : inP outerArr = false ∧
   refine ⟨?_, ?_, ?_⟩
   · have h : (!inP outerArr) = true := by
       unfold inP autLevels
-      rw [hou, CFSG.KC.J2Cover.siftK_eq binds perm PA.hl cOU]
+      rw [hou, Snd.siftK_eq' binds perm PA.hl cOU]
       quickRfl
     revert h
     cases inP outerArr <;> simp

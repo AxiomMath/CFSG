@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.CoxeterKernel
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley CFSG.LieType.RootSystem
 
 theorem conj_inv_eq_aux {G : Type*} [Group G] (n z : G) :
     n⁻¹ * z * n = (n ^ 2)⁻¹ * (n * z * n⁻¹) * n ^ 2 := by
-  group
-
-theorem conj_mul_aux {G : Type*} [Group G] (n a b : G) :
-    n * (a * b) * n⁻¹ = (n * a * n⁻¹) * (n * b * n⁻¹) := by
-  group
-
-theorem conj_inv_aux {G : Type*} [Group G] (n a : G) : n * a⁻¹ * n⁻¹ = (n * a * n⁻¹)⁻¹ := by
   group
 
 variable (τ : Tag) (K : Type) [Field K]
@@ -91,10 +85,10 @@ theorem Z0_conj_gen (j : Fin τ.rank) {z : ↥(monomialSub τ K)} (hz : z ∈ Z0
       exact weylRep_conj_sq τ K j i
     | one => simp
     | mul a b _ _ ha hb =>
-      rw [conj_mul_aux]
+      rw [aux_conj_mul]
       exact mul_mem ha hb
     | inv a _ ha =>
-      rw [conj_inv_aux]
+      rw [conj_inv_eq]
       exact inv_mem ha
   refine ⟨h1 z hz, ?_⟩
   rw [conj_inv_eq_aux]

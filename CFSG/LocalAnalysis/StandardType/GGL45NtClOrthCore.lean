@@ -62,13 +62,6 @@ theorem ntCore_omegaPlus {K : Type} [Field K] [Fintype K] [CharP K 2] {m p : ℕ
     have h1 : AutOm.fieldAutP m (1 : K ≃+* K) = 1 := map_one (AutOm.fieldAutP m)
     rw [hσ', hσ1, h1]
 
-private theorem cOG2_mono {p : ℕ} {R : Type} [Group R] {I F F' : Set (MulAut R)}
-    (hFF' : F ⊆ F') (h : GGL45NtCore p R I F') : GGL45NtCore p R I F := by
-  intro hRsimple hRnonab Ebar f' hEab hcard hEbarI hf'p hconj hcomm hSat
-  obtain ⟨f, hfF', u, huI, hford, hf'eq⟩ := hconj
-  exact h hRsimple hRnonab Ebar f' hEab hcard hEbarI hf'p
-    ⟨f, hFF' hfF', u, huI, hford, hf'eq⟩ hcomm hSat
-
 theorem ntCore_omegaMinus {K : Type} [Field K] [Fintype K] [CharP K 2] {m p : ℕ} (hm : 3 ≤ m) (hp : p.Prime) (hp2 : p ≠ 2) (b c : K)
     (hbc : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     GGL45NtCore p (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus m b c))) (LargeEvenInnSet _)
@@ -115,7 +108,7 @@ theorem ntCore_omegaMinus {K : Type} [Field K] [Fintype K] [CharP K 2] {m p : �
     obtain ⟨k, hk⟩ := RecipeFieldOmega.congr_minusEquiv_of_mem_phi (n := m + 1) hn4 hbc hφ
     exact ⟨k, hk.symm⟩
   rw [hI]
-  refine cOG2_mono hFsub (ntCore_omega_model (n := m + 1) hn hp hp2 Q
+  refine cLG1_mono hFsub (ntCore_omega_model (n := m + 1) hn hp hp2 Q
     hnd hT3 hAP (Set.range (fun k : ℕ => τ ^ k)) ?_ ?_)
   · rintro f ⟨k, rfl⟩
     refine ⟨(CFSG.RankThree.PartOne.AUTSL.frobPair (m + 1) hn b c hb) ^ k, ?_, ?_⟩

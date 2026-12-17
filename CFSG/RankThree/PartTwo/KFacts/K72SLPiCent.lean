@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -18,9 +24,6 @@ open Matrix
 section Field
 
 variable {K : Type} [Field K]
-
-theorem frobGL_cycThree (σ : K ≃+* K) : frobGL σ (cycThree : GL (Fin 3) K) = cycThree :=
-  CFSG.RankThree.PartTwo.Sec12.KS128Move.frobGL_cycThree σ
 
 theorem frobGL_torusHom (σ : K ≃+* K) (a b : Kˣ) :
     frobGL σ (torusHom (a, b)) = torusHom (Units.map (σ : K →* K) a, Units.map (σ : K →* K) b) := by
@@ -38,7 +41,7 @@ theorem frobGL_eq_of_mem_cycTorus {σ : K ≃+* K} {μ : Kˣ} (hσμ : σ (μ : 
     Subgroup.zpowers_le.mpr hμ
   have hP : (Subgroup.zpowers (cycThree : GL (Fin 3) K) ⊔ torusPow μ : Subgroup _) ≤
       (frobGL σ).eqLocus (MonoidHom.id _) := by
-    refine sup_le (Subgroup.zpowers_le.mpr (frobGL_cycThree σ)) ?_
+    refine sup_le (Subgroup.zpowers_le.mpr (LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree σ)) ?_
     rintro _ ⟨⟨a, b⟩, hab, rfl⟩
     obtain ⟨ha, hb⟩ := Subgroup.mem_prod.mp hab
     change frobGL σ (torusHom (a, b)) = torusHom (a, b)
@@ -47,12 +50,6 @@ theorem frobGL_eq_of_mem_cycTorus {σ : K ≃+* K} {μ : Kˣ} (hσμ : σ (μ : 
     · exact hle ha
     · exact hle hb
   exact hP hg
-
-theorem pow_apply_eq_of_apply_eq {X : Type*} [Group X] {α : MulAut X} {x : X} (h : α x = x)
-    (k : ℕ) : (α ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, h, ih]
 
 end Field
 
@@ -122,7 +119,7 @@ theorem mem_zpowers_of_fixed_slPi {X : Type} [Group X] [Finite X] {π : Bool} {p
     exact hα'fix m hm
   have hPC : IsPGroup 3 (PX.subgroupOf C) := hPXp.comap_of_injective _ Subtype.val_injective
   obtain ⟨Q, hQ⟩ := hT
-  obtain ⟨x, hx⟩ := exists_conj_mem_sylow Q hPC
+  obtain ⟨x, hx⟩ := exists_conj_le Q hPC
   have hfixX : ∀ m : slPi π 3 (p ^ f) K, (m : GL (Fin 3) K) ∈ P →
       ζ ((x : X) * e.symm m * (x : X)⁻¹) = (x : X) * e.symm m * (x : X)⁻¹ := by
     intro m hm
@@ -171,8 +168,8 @@ theorem mem_zpowers_of_fixed_slPi {X : Type} [Group X] [Finite X] {π : Bool} {p
     (by
       change (c : GL (Fin 3) K) * (H * cycThree * H⁻¹) * (c : GL (Fin 3) K)⁻¹ = _
       group)
-    (by rw [MulAut.mul_apply, pow_apply_eq_of_apply_eq (hα'fix' s₁ hs₁P) i, hζ'fix s₁ hs₁P])
-    (by rw [MulAut.mul_apply, pow_apply_eq_of_apply_eq (hα'fix' s₂ hs₂P) i, hζ'fix s₂ hs₂P])
+    (by rw [MulAut.mul_apply, Quasithin.F112Crit.autPow_apply_eq (hα'fix' s₁ hs₁P) i, hζ'fix s₁ hs₁P])
+    (by rw [MulAut.mul_apply, Quasithin.F112Crit.autPow_apply_eq (hα'fix' s₂ hs₂P) i, hζ'fix s₂ hs₂P])
   have hζeq : ζ = (α ^ i)⁻¹ := (MulAut.congr e).injective (by
     rw [map_inv, map_pow]
     exact eq_inv_of_mul_eq_one_left hone)

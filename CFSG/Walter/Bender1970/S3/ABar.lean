@@ -7,6 +7,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSu
 public import CFSG.Walter.Bender1970.S1.EqualityOfMaximal
 public import CFSG.Walter.Bender1970.S1.EqualityOfMaximalFitting
 public import CFSG.Walter.Bender1970.S3.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -15,14 +19,6 @@ namespace CFSG.Walter
 open CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA, hB]
 
 theorem subnormal_of_commutator_eq
     {B H V U : Subgroup G} (hB : IsAStar B) {t : G}
@@ -46,8 +42,8 @@ theorem subnormal_of_commutator_eq
     generalizedFittingSubgroupOf_eq_self_of_componentLayerOf_le hEY hYF
   have hCY : B ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (Y : Set G) := by
     rintro c ⟨hcB, hcC⟩
-    exact mem_normalizer_inf (Subgroup.le_normalizer hcB)
-      (le_normalizer_of_isNormalIn (generalizedFittingSubgroupOf_isNormalIn H) (hCH hcC))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hcB)
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (generalizedFittingSubgroupOf_isNormalIn H) (hCH hcC))
   obtain ⟨h1, h2⟩ := bender1970_2_4_subgroup hB htB ht inf_le_left hCY hYeq
   have htY : t ∈ Subgroup.normalizer (Y : Set G) :=
     hCY ⟨htB, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
@@ -101,7 +97,7 @@ theorem BenderCounterexample.isPGroup_generalizedFitting_centralizer_of_commutat
   have hFH := generalizedFittingSubgroupOf_le H
   set B := (V ⊔ Subgroup.centralizer (V : Set G)) ⊔ Subgroup.zpowers t with hBdef
   have hBN : B ≤ Subgroup.normalizer (V : Set G) :=
-    sup_le (sup_centralizer_le_normalizer V) (Subgroup.zpowers_le.mpr hVt)
+    sup_le (primary_centralizer_join_le_normalizer V) (Subgroup.zpowers_le.mpr hVt)
   have hBtop : B ≠ ⊤ := fun h => hG.normalizer_ne_top hV1
     (fun h' => hH.1 (top_le_iff.mp (h' ▸ hVF.trans hFH))) (top_le_iff.mp (h ▸ hBN))
   have hBA : IsAStar B := hG.isAStar B hBtop
@@ -166,12 +162,12 @@ theorem BenderCounterexample.mem_benderABar_of_commutator_eq
     have hBA := hG.isAStar_of_isCoatom hB
     have htB : t ∈ B := hNB hVt
     have hVCB : V ⊔ Subgroup.centralizer (V : Set G) ≤ B :=
-      (sup_centralizer_le_normalizer V).trans hNB
+      (primary_centralizer_join_le_normalizer V).trans hNB
     obtain ⟨hUFB, hUB⟩ :=
       subnormal_of_commutator_eq hBA htB ht hCH hVF hV hVCB hUA.1 hUA.2.1 hUV hUt
     have hSbarH : subnormalHull B U ≤ H :=
       (subnormalHull_le_sup_centralizer hUFB hUB).trans
-        ((sup_centralizer_le_normalizer U).trans (hUA.2.2.1 hπ))
+        ((primary_centralizer_join_le_normalizer U).trans (hUA.2.2.1 hπ))
     have hHB : H = B := bender1970_1_7_iii_equalityOfMaximal hsimple H hH (subnormalHull H V)
       (subnormalHull_le_generalizedFitting hVF) (isSubnormal_subnormalHull hVF hV)
       (generalizedFitting_inf_centralizer_subnormalHull_le H V)
@@ -214,7 +210,7 @@ theorem BenderCounterexample.mem_benderABar_of_centralizer_le_normalizer
   obtain ⟨B, hB, hNB⟩ := hG.exists_isCoatom_normalizer_le hHco hVH hV1
   have hCB : Subgroup.centralizer ({t} : Set G) ≤ B := hVC.trans hNB
   have hVCB : V ⊔ Subgroup.centralizer (V : Set G) ≤ B :=
-    (sup_centralizer_le_normalizer V).trans hNB
+    (primary_centralizer_join_le_normalizer V).trans hNB
   have hO : ∀ q : ℕ, q.Prime → q ∉ primesOfOrder (CFSG.fittingSubgroupOf H) →
       qCoreOf B q = ⊥ := by
     intro q hq hqπ
@@ -275,13 +271,6 @@ theorem mem_fittingSubgroupOf_of_zpowers_mem_benderABar {H : Subgroup G} {u : G}
     (isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting hu.1 hu.2.1) hnil
     (Subgroup.mem_zpowers u)
 
-omit [Finite G] in
-theorem centralizer_singleton_le_normalizer_zpowers (u : G) :
-    Subgroup.centralizer ({u} : Set G) ≤ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup G) :
-      Set G) := by
-  rw [← centralizer_zpowers_eq']
-  exact Subgroup.centralizer_le_normalizer _
-
 theorem BenderCounterexample.mem_benderABar_of_noncyclic
     (hG : BenderCounterexample G)
     {t : G} (ht : orderOf t = 2) {H : Subgroup G} (hH : IsCoatom H)
@@ -303,7 +292,7 @@ theorem BenderCounterexample.mem_benderABar_of_noncyclic
       exact one_mem _
     · exact mem_fittingSubgroupOf_of_zpowers_mem_benderABar (hUA u hu hu1)
   have hUO : U ≤ oddCoreOf (CFSG.fittingSubgroupOf H) :=
-    le_oddCoreOf_of_odd (CFSG.fittingSubgroupOf_isNilpotent H) hUF hUodd
+    le_oddCoreOf_of_odd (OddStandard.HigherRank.YamadaG23.litFit_nilpotent H) hUF hUodd
   have hUt : U ≤ Subgroup.centralizer ({t} : Set G) := hUC.trans inf_le_left
   have hUV : U ≤ Subgroup.centralizer (V : Set G) := hUC.trans inf_le_right
   have hUOX : ∀ X : Subgroup G, U ≤ X →
@@ -313,12 +302,12 @@ theorem BenderCounterexample.mem_benderABar_of_noncyclic
   refine ⟨hVF, hV, fun hπ => ?_, fun hπ => ?_⟩
   ·
     have hCu : ∀ u ∈ U, u ≠ 1 → Subgroup.centralizer ({u} : Set G) ≤ H := fun u hu hu1 =>
-      (centralizer_singleton_le_normalizer_zpowers u).trans ((hUA u hu hu1).2.2.1 hπ)
+      (ggCentralizer_le_normalizer_zpowers u).trans ((hUA u hu hu1).2.2.1 hπ)
     obtain ⟨B, hB, hNB⟩ := hG.exists_isCoatom_normalizer_le hH hVH hV1
     have hBA := hG.isAStar_of_isCoatom hB
     have htB : t ∈ B := hNB hVt
     have hVCB : V ⊔ Subgroup.centralizer (V : Set G) ≤ B :=
-      (sup_centralizer_le_normalizer V).trans hNB
+      (primary_centralizer_join_le_normalizer V).trans hNB
     have hUB : U ≤ B := hUV.trans (le_sup_right.trans hVCB)
     have hSF := subnormalHull_le_generalizedFitting hVF
     have hSsn := isSubnormal_subnormalHull hVF hV
@@ -329,7 +318,7 @@ theorem BenderCounterexample.mem_benderABar_of_noncyclic
       intro q hq hqπ
       have h1 := qCoreOf_inf_eq_bot_of_sup_centralizer_le hsimple hH hVF hV hVCB hq hqπ
       refine eq_bot_of_forall_inf_centralizer_eq_bot hUcomm hUcyc
-        (hUB.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in B q))) ?_
+        (hUB.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in B q))) ?_
         fun u hu hu1 => eq_bot_iff.mpr fun x hx => h1 ▸ ⟨hx.1, hCu u hu hu1 hx.2⟩
       have : Fact q.Prime := ⟨hq⟩
       obtain ⟨k, hk⟩ := (qCoreOf_isPGroup B q).exists_card_eq
@@ -367,7 +356,7 @@ theorem BenderCounterexample.mem_benderABar_of_noncyclic
         (Subgroup.centralizer ({u} : Set G) ⊓ Subgroup.centralizer (V : Set G))) := by
       intro u hu hu1
       have h1 := (hUA u hu hu1).2.2.2 hπ
-      rw [hπp, centralizer_zpowers_eq'] at h1
+      rw [hπp, centralizer_zpowers_om] at h1
       have hVu : V ≤ Subgroup.centralizer ({u} : Set G) := by
         intro v hv
         rw [Subgroup.mem_centralizer_singleton_iff]
@@ -378,7 +367,7 @@ theorem BenderCounterexample.mem_benderABar_of_noncyclic
       intro q hq hqp
       have : Fact q.Prime := ⟨hq⟩
       refine eq_bot_of_forall_inf_centralizer_eq_bot hUcomm hUcyc
-        (hUY.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in Y q))) ?_ fun u hu hu1 => ?_
+        (hUY.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in Y q))) ?_ fun u hu hu1 => ?_
       · obtain ⟨k, hk⟩ := hUp.exists_card_eq
         obtain ⟨l, hl⟩ := (qCoreOf_isPGroup Y q).exists_card_eq
         rw [hk, hl]
@@ -436,15 +425,6 @@ theorem BenderCounterexample.mem_benderABar_of_noncyclic
       (isPGroup_generalizedFitting_of_qCoreOf_eq_bot hq hE)
       (centralizer_ne_bot_of_isPGroup hp hVp hV1)
 
-theorem bender1970_3_1_i
-    (hG : BenderCounterexample G) {t : G} (ht : orderOf t = 2)
-    {H : Subgroup G} (hH : H ∈ benderM t) {V : Subgroup G} (hV1 : V ≠ ⊥)
-    (hVF : V ≤ generalizedFittingSubgroupOf H)
-    (hV : (V.subgroupOf (generalizedFittingSubgroupOf H)).IsSubnormal)
-    (hVC : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (V : Set G)) :
-    V ∈ benderABar H :=
-  hG.mem_benderABar_of_centralizer_le_normalizer ht hH hV1 hVF hV hVC
-
 theorem bender1970_3_1_ii
     (hG : BenderCounterexample G) {t : G} (ht : orderOf t = 2)
     {H : Subgroup G} (hH : H ∈ benderM t) {V : Subgroup G} (hV1 : V ≠ ⊥)
@@ -483,7 +463,7 @@ theorem bender1970_3_1
         U ≤ Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer (V : Set G) →
         IsMulCommutative U → ¬ IsCyclic U → Odd (Nat.card U) →
         (∀ u ∈ U, u ≠ 1 → Subgroup.zpowers u ∈ benderABar H) → V ∈ benderABar H) :=
-  ⟨bender1970_3_1_i hG ht hH hV1 hVF hV,
+  ⟨BenderCounterexample.mem_benderABar_of_centralizer_le_normalizer hG ht hH hV1 hVF hV,
     fun _ hUA hUV hUt => bender1970_3_1_ii hG ht hH hV1 hVF hV hVt hUA hUV hUt,
     fun _ hUC hUcomm hUcyc hUodd hUA =>
       bender1970_3_1_iii hG ht hH hV1 hVF hV hVt hUC hUcomm hUcyc hUodd hUA⟩

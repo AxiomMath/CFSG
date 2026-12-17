@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.ActionTrivial
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.ShortBlockCommutator
 public import CFSG.HardMathSupport.Cooperstein.Proving.BarTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -176,11 +177,6 @@ theorem eq_of_invariant {M L W N : Subgroup G} (hLs : IsTwoPrimeComponent M L)
   rw [hWW] at hcommN
   exact le_antisymm hNW hcommN
 
-omit [Finite G] in
-theorem elemAbelian_comm' {E : Subgroup G} (h : CFSG.Open.IsElemAbelian 2 E) :
-    ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-  congrArg Subtype.val (h.1.is_comm.comm (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)
-
 theorem hasIrr_of_card_sixteen {M L V : Subgroup G} (hLs : IsTwoPrimeComponent M L)
     (hidx : 2520 ≤ (Subgroup.center ↥(barM M L)).index) (hV : CFSG.Open.IsElemAbelian 2 V)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hVL : V ≤ Subgroup.normalizer (L : Set G))
@@ -194,9 +190,9 @@ theorem hasIrr_of_card_sixteen {M L V : Subgroup G} (hLs : IsTwoPrimeComponent M
     have : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by rw [commutatorElement_def]; group
     rw [this]; exact V.mul_mem hv h1
   have hWL : L ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_commutator' hLV Subgroup.le_normalizer
+    le_normalizer_commutator_of hLV Subgroup.le_normalizer
   have hWc : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    elemAbelian_comm' hV a (hWV ha) b (hWV hb)
+    Quasithin.SimsF5.atElem_comm hV a (hWV ha) b (hWV hb)
   have hW2 : ∀ a ∈ W, a ^ 2 = 1 := fun a ha => hV.2 a (hWV ha)
   have hWW : ⁅W, L⁆ = W := commutator_commutator_eq_of_perfect' hLs.perfect hLV hVL
   have hWne : W ≠ ⊥ := by

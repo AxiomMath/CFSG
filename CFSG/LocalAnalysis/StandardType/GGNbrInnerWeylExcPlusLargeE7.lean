@@ -8,14 +8,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfSylow
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE7
 public import CFSG.RankThree.PartOne.KLCE.CharTwoRep
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-  CFSG.LieType.SeitzGeneration CFSG.RankThree.PartOne.KLCE CFSG.RankThree.PartOne.KD4T
+  CFSG.LieType.SeitzGeneration CFSG.RankThree.PartOne.KLCE
 
 namespace ExcPlusLargeE7
 
@@ -45,7 +44,7 @@ theorem exists_conj_rho_E7 {K : Type} [Field K] [CharP K 2] (i : Fin 7) :
   · apply Subtype.ext
     have h := wordRep_conj_rootSL2 (τ := .E7) (L := K)
       (TableBExcTwo.frameE7.isRoot i) (moveTableE7 i).2 A
-    rw [CFSG.LieType.Chevalley.wordProd_smul] at h
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul'] at h
     have hroot' : (moveTableE7 i).2.foldr (reflect .E7) (TableBExcTwo.frameE7.root i) =
         TableBExcTwo.frameE7.root (moveTableE7 i).1 := hroot
     rw [hroot'] at h

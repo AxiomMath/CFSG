@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510T
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510E2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,16 +33,6 @@ theorem sec5p510_tz_not_mem_zpowers (h : Sec510Ctx G t L S z r ρ B A φ) :
     have := mul_mem hmem (inv_mem (Subgroup.mem_zpowers z))
     rwa [mul_inv_cancel_right] at this
   exact sec5p510_t_not_mem_zpowers h ht
-
-omit [Finite G] in
-private theorem sec5p510_inv_mul_mem_E {E R : Subgroup G} (hrel : E.relIndex R = 2) {x y : G}
-    (hx : x ∈ R) (hy : y ∈ R) (hxE : x ∉ E) (hyE : y ∉ E) : x⁻¹ * y ∈ E := by
-  obtain ⟨c, -, hall⟩ := Subgroup.relIndex_eq_two_iff'.mp hrel
-  have h1 : c * x ∈ E := (xor_iff_iff_not.mp (hall x hx)).mpr hxE
-  have h2 : c * y ∈ E := (xor_iff_iff_not.mp (hall y hy)).mpr hyE
-  have h3 := mul_mem (inv_mem h1) h2
-  have e : (c * x)⁻¹ * (c * y) = x⁻¹ * y := by group
-  rwa [e] at h3
 
 omit [Finite G] in
 private theorem sec5p510_sq_t_mul {c : G} (htc : t * c = c * t) (htt : t * t = 1) :
@@ -136,7 +128,7 @@ theorem sec5p510_T_invol (hy : Sec5B59Hyp) (hD : Asc82FactQCentOrd6) (h4 : Asc82
         _ = (d₀ * b) * t := by rw [mul_assoc]
     have hxe : x = d₀ * (d₀ * x) := by rw [← mul_assoc, hd0, one_mul]
     have he : d₀ * x ∈ sec5p510_E t a b := by
-      have := sec5p510_inv_mul_mem_E hrel hd₀R hxR hd₀E hxE
+      have := inv_mul_mem_of_relIndex_two hrel hd₀R hxR hd₀E hxE
       rwa [hd0inv] at this
     rcases (sec5p510_mem_E_iff h hab).mp he with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
     ·

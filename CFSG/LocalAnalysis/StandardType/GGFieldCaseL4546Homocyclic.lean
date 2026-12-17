@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Moving
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,37 +12,6 @@ open CFSG CFSG.Assembly
 section Homocyclic
 
 variable {G : Type} [Group G]
-
-theorem card_sup_eq_mul_of_inf_eq_bot {P Q : Subgroup G}
-    (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) (h : P ⊓ Q = ⊥) :
-    Nat.card ↥(P ⊔ Q) = Nat.card P * Nat.card Q := by
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right P Q hPQ
-  let f : P × Q → ↥(P ⊔ Q) := fun ab => ⟨ab.1 * ab.2, Subgroup.mul_mem_sup ab.1.2 ab.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have e : (a : G) * b = a' * b' := congrArg Subtype.val hab
-      have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [e]
-          _ = b' * (b : G)⁻¹ := by group
-      have hmem : (a' : G)⁻¹ * a ∈ P ⊓ Q :=
-        ⟨P.mul_mem (P.inv_mem a'.2) a.2, h1 ▸ Q.mul_mem b'.2 (Q.inv_mem b.2)⟩
-      rw [h, Subgroup.mem_bot] at hmem
-      have ha : (a : G) = a' := by
-        calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-          _ = a' := by rw [hmem, mul_one]
-      have hb : (b : G) = b' := by
-        rw [ha] at e
-        exact mul_left_cancel e
-      exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-    · rintro ⟨g, hg⟩
-      have hg' : g ∈ ((P ⊔ Q : Subgroup G) : Set G) := hg
-      rw [hcoe] at hg'
-      obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_eq_of_bijective f hf).symm
 
 theorem mem_zpowers_pow_of_pow_eq_one [Finite G] {p s : ℕ} (hp : p.Prime) (hs : 1 ≤ s)
     {u e : G} (hu : orderOf u = p ^ s) (he : e ∈ Subgroup.zpowers u) (hep : e ^ p = 1) :
@@ -131,9 +101,9 @@ theorem ggHomocyclic_step {p s : ℕ} (hp : p.Prime) (hs : 1 ≤ s) {A Ω : Subg
   have hinf2 : (H ⊓ Ω) ⊓ Subgroup.zpowers (u ^ p ^ (s - 1)) = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf inf_le_left hou').trans hHu.le)
   refine ⟨H ⊔ Subgroup.zpowers u, sup_le hHA (Subgroup.zpowers_le.mpr huA), ?_, ?_, ?_⟩
-  · rw [card_sup_eq_mul_of_inf_eq_bot hHN hHu, hH, Nat.card_zpowers, hou, mul_add, mul_one,
+  · rw [card_sup_mul hHN hHu, hH, Nat.card_zpowers, hou, mul_add, mul_one,
       pow_add]
-  · rw [hΩeq, card_sup_eq_mul_of_inf_eq_bot (hcN _ (inf_le_left.trans hHA) _ hoA) hinf2, hHΩ,
+  · rw [hΩeq, card_sup_mul (hcN _ (inf_le_left.trans hHA) _ hoA) hinf2, hHΩ,
       Nat.card_zpowers, orderOf_eq_prime hop ho1, pow_succ]
   · rw [hΩeq]
     exact sup_le hHO (Subgroup.zpowers_le.mpr ⟨u, huA, rfl⟩)

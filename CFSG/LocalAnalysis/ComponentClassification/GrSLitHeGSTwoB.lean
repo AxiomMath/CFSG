@@ -1,10 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixTwoBStr
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import Certificates.Kernel.LocalComp.HeGS36Glue
+public import Certificates.Certificate22700
+public import Certificates.Certificate22701
+public import Certificates.Certificate22702
 
 public noncomputable section
 
@@ -13,14 +16,6 @@ namespace CFSG.ComponentClassification.GrSLit.HeGS
 open CFSG Subgroup CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
   CFSG.Sporadic.HeldB CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier CFSG.Monster.B.Co2
   CFSG.ComponentClassification.GrSLit.HeldFix
-
-theorem mem_conjClass_t0_of_fixCard
-    {p : Equiv.Perm (Fin 8330)} (hp : p ∈ heP) (hp2 : orderOf p = 2) (hf : fixCard p = 346) :
-    p ∈ Sporadic.Schreier.conjClass heP (heGenPerm 0) := by
-  rcases involution_conj_cases hp hp2 with h | ⟨c, -, rfl⟩
-  · exact h
-  · rw [fixCard_conj, fixCard_heT1] at hf
-    exact absurd hf (by norm_num)
 
 theorem mem_conjClass_t0_of_tab
     {t : Tab} {p : Equiv.Perm (Fin 8330)} (ht : TabRep t p) (hp : p ∈ heP)
@@ -44,18 +39,16 @@ theorem lt_of_mem_hfRep {w : List ℕ} (hw : ∀ j ∈ w, j < 9) (k : ℕ) :
   obtain ⟨l, ⟨-, rfl⟩, hjl⟩ := hj
   exact hw j hjl
 
-theorem heGSXWord_lt : ∀ j ∈ heGSXWord, j < 9 := by decide
-
 theorem hfCW_mem_C1
     {w : List ℕ}
     (hw : ∀ j ∈ w, j < 9) : hfCW w ∈ centralizerIn heP heT1P := by
-  rw [← heInnerGrp1_eq]
+  rw [← QuasithinUnique.Id2519.HeInner.heInnerGrp1_eq]
   exact hfCW_mem hw
 
 theorem heGSX_pow :
     hfCW heGSXWord ^ 12 = 1 := by
   rw [← hfCW_rep]
-  exact ((tabRep_hfCTab (lt_of_mem_hfRep heGSXWord_lt 12)).eq_iff TabRep.idTab).1
-    heGS_twoB_check
+  exact ((tabRep_hfCTab (lt_of_mem_hfRep CertificateChecks.KernelLC.HeGS36.lt9X 12)).eq_iff TabRep.idTab).1
+    Certificates.certificate22700
 
 end CFSG.ComponentClassification.GrSLit.HeGS

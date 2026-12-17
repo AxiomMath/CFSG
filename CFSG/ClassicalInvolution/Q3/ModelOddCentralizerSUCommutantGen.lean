@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUField
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -260,7 +261,7 @@ theorem exists_scalar_of_commute_su (hω : ω * ω = -1) (hm : 2 ≤ m)
     rw [Matrix.scalar_apply, Matrix.diagonal_apply_eq]
     exact diag_eq_of_commute_wBlocks' (by omega) hW (by simp) (by simp; omega)
   · rw [Matrix.scalar_apply, Matrix.diagonal_apply_ne _ hrs]
-    exact (entry_eq_zero_of_commute_dBlocks hD hω two_ne_zero_of_charP_three hm hrs
+    exact (entry_eq_zero_of_commute_dBlocks hD hω two_ne_zero_of_charThree hm hrs
       (by simp)).1
 
 end CommutantSU

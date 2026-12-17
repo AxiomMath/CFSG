@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.HParabCode22Gen
 public import CFSG.Quasithin.Background.HB82Code22
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M23L34Gen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,12 +32,12 @@ theorem eq_of_hasArr_q16 {σ : Equiv.Perm (Fin 24)} {s t : ℕ} (hs : s < 16) (h
 
 theorem q16P_mul (s t : Fin 16) :
     q16P s * q16P t = q16P ⟨s ^^^ t, Nat.xor_lt_two_pow (n := 4) s.2 t.2⟩ := by
-  refine perm_eq_of_hasArr (hasArr_mul (hasArr_q16P s) (hasArr_q16P t)) ?_
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_mul (hasArr_q16P s) (hasArr_q16P t)) ?_
   rw [q16_mul s s.2 t t.2]
   exact hasArr_q16P _
 
 theorem q16P_zero : q16P 0 = 1 := by
-  refine perm_eq_of_hasArr (hasArr_q16P 0) ?_
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_q16P 0) ?_
   rw [show q16Arr ((0 : Fin 16) : ℕ) = idArr by decide]
   exact hasArr_one
 
@@ -65,7 +69,7 @@ theorem card_Q16P : Nat.card Q16P = 16 := by
 
 theorem hbQ_mem_of_word {σ : Equiv.Perm (Fin 24)} {w : List ℕ}
     (h : HasArr σ (wArr [hbAArr, hbBArr] w)) : σ ∈ hbQ := by
-  rw [perm_eq_of_hasArr h (hasArr_wPerm (Coc24.hasArr_getD₂ hasArr_hbA hasArr_hbB) w)]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_wPerm (Coc24.hasArr_getD₂ hasArr_hbA hasArr_hbB) w)]
   refine wPerm_mem (fun p hp => ?_) w
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl
@@ -100,7 +104,7 @@ theorem q16P_mem {K : Subgroup (Equiv.Perm (Fin 24))} (h : ∀ j < 4, q16P (q16B
     (t : Fin 16) : q16P t ∈ K := by
   have hw := hasArr_wPerm hasArr_q16BPs ((List.range 4).filter fun i => (t : ℕ).testBit i)
   rw [q16_bits t t.2] at hw
-  rw [perm_eq_of_hasArr (hasArr_q16P t) hw]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_q16P t) hw]
   refine wPerm_mem (fun p hp => ?_) _
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hp
   exact h j (List.mem_range.1 hj)
@@ -153,7 +157,7 @@ theorem q16_le_comm : Q16P ≤ ⁅Q16P, hbQ⁆ := by
   refine q16P_mem (fun j hj => ?_) t
   have hw := hasArr_wPerm hasArr_q16KcPs (q16CommWords.getD j [])
   rw [q16_comm j hj] at hw
-  rw [perm_eq_of_hasArr (hasArr_q16B hj) hw]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_q16B hj) hw]
   exact wPerm_mem hkc _
 
 @[expose] def s1GP (g : ℕ) : Equiv.Perm (Fin 24) :=
@@ -228,7 +232,7 @@ theorem mem_S1P {σ : Equiv.Perm (Fin 24)} : σ ∈ S1P ↔ ∃ i < 64, HasArr �
       rw [inv_eq_of_mul_eq_one_right (s1GP_mul_self g), ← heq]
       exact hasArr_mul hx (hasArr_s1GP g.2)
   · rintro ⟨i, hi, hσ⟩
-    rw [perm_eq_of_hasArr hσ (hasArr_s1Q hi)]
+    rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr hσ (hasArr_s1Q hi)]
     exact s1Q_mem i
 
 theorem card_S1P : Nat.card S1P = 64 := by
@@ -239,7 +243,7 @@ theorem card_S1P : Nat.card S1P = 64 := by
   have hs : Function.Surjective fun i : Fin 64 => (⟨s1Q i, s1Q_mem i⟩ : S1P) := by
     rintro ⟨σ, hσ⟩
     obtain ⟨i, hi, hσi⟩ := mem_S1P.1 hσ
-    exact ⟨⟨i, hi⟩, Subtype.ext (perm_eq_of_hasArr (hasArr_s1Q hi) hσi)⟩
+    exact ⟨⟨i, hi⟩, Subtype.ext (CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_s1Q hi) hσi)⟩
   rw [← Nat.card_congr (Equiv.ofBijective _ ⟨hf, hs⟩), Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem S1P_le_hbQ : S1P ≤ hbQ := by
@@ -251,7 +255,7 @@ theorem S1P_le_hbQ : S1P ≤ hbQ := by
   · have h : s1Gens.getD g idArr = q16Basis.getD g idArr := by
       rw [s1Gens, List.getD_append _ _ _ _ (by simp [q16Basis]; omega)]
     rw [h] at hgen
-    rw [perm_eq_of_hasArr hgen (hasArr_q16B h4)]
+    rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr hgen (hasArr_q16B h4)]
     exact Q16P_le_hbQ ⟨_, rfl⟩
   · exact hbQ_mem_of_word (by rw [v_words.1]; exact hgen)
   · exact hbQ_mem_of_word (by rw [v_words.2]; exact hgen)
@@ -348,7 +352,7 @@ theorem card_imgC_hbQ_eq :
 
 theorem card_stab_UC :
     Nat.card ↥(imgC hbQ) = 960 ∧ Nat.card ↥(imgC mog22 ⊓ stabSub UC) = 2 * 960 := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   have hc := Subgroup.card_mul_index ((imgC hbQ).subgroupOf (imgC mog22 ⊓ stabSub UC))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe imgC_hbQ_le).toEquiv,
     card_imgC_hbQ_eq] at hc
@@ -386,17 +390,12 @@ theorem card_hbQ :
 
 theorem perfectCore_stab_UC :
     perfectCore (imgC mog22 ⊓ stabSub UC) = imgC hbQ := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   refine le_antisymm ?_ (le_perfectCore_of_perfect imgC_hbQ_le commutator_imgC_hbQ)
   refine (perfectCore_le_derivedSeriesOf _ 1).trans ?_
   rw [derivedSeriesOf_succ, derivedSeriesOf_zero]
-  refine Coc24.commutator_le_of_card_two_mul imgC_hbQ_le ?_
+  refine commutator_le_of_card_two_mul imgC_hbQ_le ?_
   rw [card_stab_UC.2, card_imgC_hbQ]
-
-theorem factorization_960' : (960 : ℕ).factorization 2 = 6 := by
-  rw [show (960 : ℕ) = 2 ^ 6 * 15 by norm_num, Nat.factorization_mul (by positivity) (by norm_num),
-    Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem pCoreOf_hbQ_le :
     pCoreOf 2 hbQ ≤ Q16P := by
@@ -406,7 +405,7 @@ theorem pCoreOf_hbQ_le :
   have hNp : IsPGroup 2 N := CFSG.LieType.BorelTits.pCore_isPGroup 2
   have hT : Nat.card (S1P.subgroupOf hbQ) = 2 ^ (Nat.card ↥hbQ).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe S1P_le_hbQ).toEquiv, card_S1P, card_hbQ,
-      factorization_960']
+      factorization_960]
     norm_num
   let T : Sylow 2 ↥hbQ := Sylow.ofCard (S1P.subgroupOf hbQ) hT
   have hNT : N ≤ (T : Subgroup ↥hbQ) := hNp.le_sylow_of_normal T
@@ -415,7 +414,7 @@ theorem pCoreOf_hbQ_le :
   rintro _ ⟨n, hn, rfl⟩
   obtain ⟨i, hi, hni⟩ := mem_S1P.1 (hS1 n hn)
   by_cases h16 : i < 16
-  · exact ⟨⟨i, h16⟩, perm_eq_of_hasArr (hasArr_q16P _) (by rw [← s1_q16 i h16]; exact hni)⟩
+  · exact ⟨⟨i, h16⟩, CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_q16P _) (by rw [← s1_q16 i h16]; exact hni)⟩
   · exfalso
     set bQ : ↥hbQ := ⟨hbB, hbB_mem_Q⟩
     have hy : bQ⁻¹ * n * bQ⁻¹⁻¹ ∈ N := hNn.conj_mem n hn bQ⁻¹
@@ -430,7 +429,7 @@ theorem pCoreOf_hbQ_le :
 
 theorem pCoreOf_imgC_hbQ_le :
     pCoreOf 2 (imgC hbQ) ≤ imgC Q16P := by
-  rw [imgC, pCoreOf_map_of_injective 2 _ ModelType.rhoC10_mog22_injective,
+  rw [imgC, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ ModelType.rhoC10_mog22_injective,
     Coc24.pCoreOf_subgroupOf hbQ_le]
   exact Subgroup.map_mono fun x hx =>
     Subgroup.mem_subgroupOf.2 (pCoreOf_hbQ_le (Subgroup.mem_subgroupOf.1 hx))
@@ -616,7 +615,7 @@ theorem actsBy_rho_arr {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ mog22) {a : Arra
 
 theorem card_cent_UC_le :
     Nat.card ↥((imgC mog22 ⊓ stabSub UC) ⊓ centSub UC) ≤ 16 := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   have hgen : ∀ gi : ℕ, ∃ g ∈ imgC mog22 ⊓ stabSub UC, ActsBy g (cucCols gi) := by
     intro gi
     unfold cucCols
@@ -663,15 +662,9 @@ theorem card_imgC_Q16P :
 
 theorem cent_UC_eq :
     (imgC mog22 ⊓ stabSub UC) ⊓ centSub UC = imgC Q16P := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   exact (Subgroup.eq_of_le_of_card_ge imgC_Q16P_le_cent
     (by rw [card_imgC_Q16P]; exact card_cent_UC_le)).symm
-
-theorem card_mul_relIndex {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card ↥(H ⊓ K) * H.relIndex K = Nat.card K := by
-  rw [Subgroup.relIndex, ← Subgroup.inf_subgroupOf_right,
-    ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : H ⊓ K ≤ K)).toEquiv,
-    Subgroup.card_mul_index]
 
 theorem card_normalizer_imgC :
     Nat.card ↥(Subgroup.normalizer ((imgC mog22 : Subgroup (MulAut W10)) : Set (MulAut W10))) =
@@ -687,19 +680,19 @@ theorem imgC_Q16P_le
     {X : Subgroup (MulAut W10)}
     (hX : fixV X = UC) (hXN : X ≤ Subgroup.normalizer ((imgC mog22 : Subgroup (MulAut W10)) :
       Set (MulAut W10))) (hXc : Nat.card ↥X = 2 ^ 5) : imgC Q16P ≤ X := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   have hHN : imgC mog22 ≤ Subgroup.normalizer ((imgC mog22 : Subgroup (MulAut W10)) :
       Set (MulAut W10)) := Subgroup.le_normalizer
   have hrN : (imgC mog22).relIndex
       (Subgroup.normalizer ((imgC mog22 : Subgroup (MulAut W10)) : Set (MulAut W10))) = 2 := by
-    have h := card_mul_relIndex (imgC mog22)
+    have h := card_inf_mul_relIndex (imgC mog22)
       (Subgroup.normalizer ((imgC mog22 : Subgroup (MulAut W10)) : Set (MulAut W10)))
     rw [inf_of_le_left hHN, card_imgC_mog22, card_normalizer_imgC] at h
     omega
   have hrX : (imgC mog22).relIndex X ≤ 2 := by
     have h := Subgroup.relIndex_le_of_le_right (H := imgC mog22) hXN (by rw [hrN]; norm_num)
     rwa [hrN] at h
-  have hc := card_mul_relIndex (imgC mog22) X
+  have hc := card_inf_mul_relIndex (imgC mog22) X
   rw [hXc] at hc
   have hge : 16 ≤ Nat.card ↥(imgC mog22 ⊓ X) := by
     rcases Nat.lt_or_ge ((imgC mog22).relIndex X) 1 with h0 | h1

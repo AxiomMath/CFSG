@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem normalizer_le_normalizer_oTwoPrime (K : Subgroup G) (p : ℕ) :
       exact ⟨_, hy, rfl⟩
     exact (mem_oTwoPrime_iff (c y)).mpr hy'
   intro g hg
-  refine mem_normalizer_of_conj (key g hg) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (key g hg) (fun x hx => ?_)
   have := key g⁻¹ (Subgroup.inv_mem _ hg) x hx
   simpa using this
 

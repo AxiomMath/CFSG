@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,11 +14,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem sec5b_orderOf_conj_inv (x g : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) x
-  simpa [MulAut.conj_apply] using h
 
 omit [Finite G] in
 private lemma sec5b_mem_sup_zpowers {r : G} {B : Subgroup G}
@@ -69,7 +65,7 @@ private lemma sec5b_elemAbelian_sup_zpowers {r : G} {B : Subgroup G}
 theorem sec5b_orderOf_r {t : G} {L S : Subgroup G} {z r : G} {B A : Subgroup G}
     (h : Sec5RCtx G t L S z r B A) : orderOf r = 2 := by
   obtain ⟨g, hg⟩ := h.conj_r
-  rw [← hg, sec5b_orderOf_conj_inv, h.involution]
+  rw [← hg, GF2Type.CenterFour.orderOf_conj_eq', h.involution]
 
 theorem sec5b_A_elemAb {t : G} {L S : Subgroup G} {z r : G} {B A : Subgroup G}
     (h : Sec5RCtx G t L S z r B A) :

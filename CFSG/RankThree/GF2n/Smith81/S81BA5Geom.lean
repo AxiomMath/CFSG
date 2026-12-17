@@ -218,12 +218,6 @@ theorem conjSub_Urad (G : GL (Fin 6) K) (S : Submodule K (Fin 6 → K)) :
       Subgroup.mem_map_of_mem (rhoEquiv K) (s81A12_conj_mem_inv G S hg'), ?_⟩
     rw [← map_inv, ← map_mul, ← map_mul, show G * (G⁻¹ * g' * G) * G⁻¹ = g' by group]
 
-theorem mem_UnipGL_iff {S : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K} :
-    g ∈ UnipGL K S ↔ (g : Matrix (Fin 6) (Fin 6) K).det = 1 ∧
-      (∀ v, (g : Matrix (Fin 6) (Fin 6) K).mulVec v - v ∈ S) ∧
-      ∀ s ∈ S, (g : Matrix (Fin 6) (Fin 6) K).mulVec s = s :=
-  Iff.rfl
-
 theorem UnipGL_sub_mem {S : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K} (hg : g ∈ UnipGL K S)
     (v : Fin 6 → K) : (g : Matrix (Fin 6) (Fin 6) K).mulVec v - v ∈ S :=
   (mem_UnipGL_iff.1 hg).2.1 v
@@ -683,5 +677,18 @@ theorem rho_p0_mem_span_of_imgS0 {G : GL (Fin 6) K} (h : imgS0 G = S0 K) :
   have hmul : rho K G (p0 K) = coord K (rho K G (p0 K)) S024 • p0 K := sub_eq_zero.mp hx
   rw [hmul]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem a8_imgS0_mul (H G : GL (Fin 6) K) :
+    imgS0 (H * G) = (imgS0 G).map (Matrix.mulVecLin (H : Matrix (Fin 6) (Fin 6) K)) := by
+  unfold imgS0
+  rw [Units.val_mul, Matrix.mulVecLin_mul, Submodule.map_comp]
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube

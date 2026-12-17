@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Malle.E27Lie.Outer.Arith27
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.KGHS3ExcSmall
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -59,9 +60,9 @@ private theorem twentySeven_dvd_lieOrd_chevalley_ne_three {t : StatedLieTag}
     exact (by norm_num : (27 : ℕ) ∣ 3 ^ 5).trans
       (CFSG.ComponentClassification.CatFC.KGHS3.three_pow_five_dvd_ordTwistedE6 hq3)
   · show 27 ∣ ordTrialityD4 q
-    have h9 : 9 ∣ q ^ 6 - 1 := CFSG.ComponentClassification.CatFC.KGHS3.rest_nine_dvd_six hq3
+    have h9 : 9 ∣ q ^ 6 - 1 := nine_dvd_pow_six_sub_one hq3
     have h3 : 3 ∣ q ^ 2 - 1 :=
-      CFSG.ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq_sub_one hq3
+      rest_three_dvd_sq_sub_one hq3
     have h27 : 27 ∣ (q ^ 6 - 1) * (q ^ 2 - 1) :=
       (by norm_num : (27 : ℕ) ∣ 9 * 3).trans (mul_dvd_mul h9 h3)
     have hdvd : (q ^ 6 - 1) * (q ^ 2 - 1) ∣ ordTrialityD4 q := by
@@ -132,6 +133,6 @@ theorem false_of_exceptionalRep
           (by omega)
       simpa using h
     have : 3 ∣ ordSuzuki (2 ^ f) := by rwa [← hcard']
-    exact CFSG.ComponentClassification.CatFC.KGHS3.three_not_dvd_ordSuzuki ⟨a, hf⟩ this
+    exact LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow ⟨a, hf⟩ this
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cat3

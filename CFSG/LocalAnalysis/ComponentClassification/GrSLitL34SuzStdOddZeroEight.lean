@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22Basic
 public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import CFSG.GroupTheory.InvolutionPair
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,12 +17,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
 open CFSG Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mul_self_eq_one_of_orderOf_eq_two {g : G} (hg : orderOf g = 2) : g * g = 1 := by
-  rw [← pow_two]
-  have h := pow_orderOf_eq_one g
-  rwa [hg] at h
 
 omit [Finite G] in
 private theorem exists_involution_conj_eq_or_fixed {Q : Subgroup G} {b q : G}
@@ -206,7 +203,7 @@ private theorem exists_elemAbelian_eight_of_three {P Q : Subgroup G} {b r x : G}
   have hbN : b ∉ N :=
     not_mem_closure_pair_of_outer (Q := Q) hOuter hb1 hr2 hx2 hrx hr1 hx1 hne hrQ hxQ
   have hcardSup : Nat.card ↥(N ⊔ Subgroup.zpowers b) = 2 * Nat.card N :=
-    CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hNnorm (by rw [hb2]; exact N.one_mem) hbN
+    card_sup_zpowers_of_sq_mem hNnorm (by rw [hb2]; exact N.one_mem) hbN
   have hleF : N ⊔ Subgroup.zpowers b ≤ F := by
     apply sup_le
     · exact Subgroup.closure_mono (by

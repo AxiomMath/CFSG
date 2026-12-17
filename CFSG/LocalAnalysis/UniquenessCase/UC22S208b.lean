@@ -57,7 +57,7 @@ theorem s208b_cj_mem_comps_of_calLOf (D : Data G) {N L' K : Subgroup G} (hN : N 
   refine ⟨uc22p20b_cj_mem_cComp hKN (hN.1 ht), fun hle => ?_, ?_⟩
   · have hKM : K ≤ D.M := by
       have := s208a_cj_le_cj (g := t⁻¹) hle
-      rwa [s208a_cj_inv_cj,
+      rwa [uc22pwu_cj_inv_cj,
         s208a_cj_eq_of_mem_normalizer (Subgroup.le_normalizer (D.sylowM.le (D.T.inv_mem ht)))]
         at this
     have hL'M : L' ≤ D.M := by
@@ -102,7 +102,7 @@ theorem s208b_cj_mem_comps (D : Data G) (h1930 : H1930 D) (h204 : S20_4 D) {N C 
   rw [← uc22p20b_cj_cj, hyfix]
   refine ⟨hmc, fun hle => hCM ?_, ?_⟩
   · have := s208a_cj_le_cj (g := m⁻¹) hle
-    rwa [s208a_cj_inv_cj,
+    rwa [uc22pwu_cj_inv_cj,
       s208a_cj_eq_of_mem_normalizer (Subgroup.le_normalizer (D.M.inv_mem hm.2))] at this
   · obtain ⟨e⟩ := s208a_bar2_cj_equiv m C
     exact CFSG.Open.IsQuasisimple.of_mulEquiv e hCq
@@ -127,7 +127,7 @@ theorem s208b_gen_le_gen_normalizer (D : Data G) (h1930 : H1930 D) (h205 : S20_5
   refine iSup₂_le fun L' hL' => ?_
   have hL'n : L' ≤ normalizer (L : Set G) :=
     ((s208a_le_gen D hL').trans (s208a_gen_le_cCompSpan D hN.1)).trans
-      (s208a_cCompSpan_le_normalizer_of_mem D hN.1 hLN)
+      (cCompSpan_le_normalizer_of_mem_calLOf D hN.1 hLN)
   obtain ⟨K, hK, hL'K⟩ := h205 h1930 L' hL'.1 _ (s208a_normalizer_mem_hSet D hL.1) hL'n
   exact hL'K.trans (s208a_le_gen D hK)
 

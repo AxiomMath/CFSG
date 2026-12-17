@@ -15,6 +15,7 @@ import CFSG.ClassicalGroups.Orthogonal.Simple
 import CFSG.ClassicalGroups.Orthogonal.CharTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 

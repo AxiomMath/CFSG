@@ -1,20 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Assembly
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk94
 
 open scoped MatrixGroups
-
-theorem perfect_hom_perm_eq_one {G X : Type*} [Group G] [Group.IsPerfect G] [Finite X]
-    (hX : Nat.card X ≤ 4) (φ : G →* Equiv.Perm X) (g : G) : φ g = 1 := by
-  have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-  have : Group.IsSolvable (Equiv.Perm X) := Equiv.Perm.isSolvable hX
-  by_contra hne
-  have : Nontrivial φ.range := ⟨⟨⟨φ g, g, rfl⟩, 1, fun h => hne (congrArg Subtype.val h)⟩⟩
-  exact Group.IsPerfect.not_isSolvable φ.range inferInstance
 
 theorem card_cycleFactorsFinset_le_four {n : ℕ} (hn : n ≤ 11) {σ : Equiv.Perm (Fin n)}
     (hσ : σ ∈ alternatingGroup (Fin n)) (hσ2 : σ ^ 2 = 1) : σ.cycleFactorsFinset.card ≤ 4 := by
@@ -54,30 +47,30 @@ theorem alt_core (n : ℕ) (hn : n ≤ 11) (σ : Equiv.Perm (Fin n)) (hσ : σ �
     push Not at h
     exact hσ1 (Equiv.ext h)
   have hc : σ.cycleOf a ∈ σ.cycleFactorsFinset :=
-    Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_support.2 ha)
-  have hmem : a ∈ (σ.cycleOf a).support := by
-    rw [Equiv.Perm.mem_support, Equiv.Perm.cycleOf_apply_self]
+    Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_supportFinset_iff.2 ha)
+  have hmem : a ∈ (σ.cycleOf a).supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.cycleOf_apply_self]
     exact ha
-  have hV : ∀ x ∈ P, ∀ u, u ∈ (σ.cycleOf a).support ↔ x u ∈ (σ.cycleOf a).support := by
+  have hV : ∀ x ∈ P, ∀ u, u ∈ (σ.cycleOf a).supportFinset ↔ x u ∈ (σ.cycleOf a).supportFinset := by
     intro x hx u
     have h := congrArg (fun f : Equiv.Perm (Fin n) => f u) (hfix x hx _ hc).eq
     simp only [Equiv.Perm.mul_apply] at h
-    rw [Equiv.Perm.mem_support, Equiv.Perm.mem_support, ← h, Ne, Ne, Equiv.apply_eq_iff_eq]
-  have hcard2 : (σ.cycleOf a).support.card = 2 := by
+    rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_supportFinset_iff, ← h, Ne, Ne, Equiv.apply_eq_iff_eq]
+  have hcard2 : (σ.cycleOf a).supportFinset.card = 2 := by
     have hct : σ.cycleType = Multiset.replicate σ.cycleType.card 2 :=
       Equiv.Perm.cycleType_of_pow_prime_eq_one hσ2'
-    have hmem' : (σ.cycleOf a).support.card ∈ σ.cycleType := by
+    have hmem' : (σ.cycleOf a).supportFinset.card ∈ σ.cycleType := by
       rw [Equiv.Perm.cycleType_def]
       exact Multiset.mem_map_of_mem _ hc
     rw [hct] at hmem'
     exact Multiset.eq_of_mem_replicate hmem'
-  let ρ : P →* Equiv.Perm {u // u ∈ (σ.cycleOf a).support} :=
+  let ρ : P →* Equiv.Perm {u // u ∈ (σ.cycleOf a).supportFinset} :=
     MonoidHom.mk' (fun x => (x : Equiv.Perm (Fin n)).subtypePerm fun u => (hV x x.2 u).symm)
       (fun x y => Equiv.ext fun u => Subtype.ext rfl)
   have hρ : ρ ⟨σ, hσP⟩ = 1 := perfect_hom_perm_eq_one (by
       rw [Nat.card_eq_fintype_card, Fintype.card_coe, hcard2]
       norm_num) ρ ⟨σ, hσP⟩
-  have hfin : σ a = a := congrArg (fun f : Equiv.Perm {u // u ∈ (σ.cycleOf a).support} =>
+  have hfin : σ a = a := congrArg (fun f : Equiv.Perm {u // u ∈ (σ.cycleOf a).supportFinset} =>
     (f ⟨a, hmem⟩).1) hρ
   exact ha hfin
 

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LieType.SeitzGeneration.OutdiagScope
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -14,25 +16,12 @@ namespace CFSG.HardMathSupport.Malle.Coordinator.CoverThree
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartTwo.KFacts CFSG.Open
 
-theorem conj_injective_of_center_eq_bot {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hg' : g ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h1 := congrArg (fun φ : MulAut M => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  rw [hZ] at hg'
-  exact hg'
-
 theorem card_le_nine_of_conj {M : Type*} [Group M] [Finite M] (hZ : Subgroup.center M = ⊥)
     (N : Subgroup (MulAut M)) (hN : ∀ g : M, (MulAut.conj g : MulAut M) ∈ N)
     (hb : ∀ B ≤ N, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) → (∀ x ∈ B, x ^ 3 = 1) → Nat.card B ≤ 9)
     {A : Subgroup M} (hA : IsElemAbelian 3 A) : Nat.card A ≤ 9 := by
   have hinj : Function.Injective (MulAut.conj : M →* MulAut M) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set B : Subgroup (MulAut M) := A.map (MulAut.conj : M →* MulAut M) with hB
   have hBN : B ≤ N := by
     rintro _ ⟨g, -, rfl⟩
@@ -55,7 +44,7 @@ theorem card_le_nine_projectiveSL {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Na
   have hA' : IsElemAbelian 3 (A.map ψ.toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map hA _
   have := card_le_nine_of_conj (M := projectiveSL 3 K)
-    (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num))
+    (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num))
     (linearAutGroup 3 K) (fun g => CFSG.LieType.SeitzGeneration.conj_mem_linearAutGroup g)
     (fun B hB hab h3' =>
       CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof.card_le_nine_of_le_linearAutGroup h3 B hB hab h3')

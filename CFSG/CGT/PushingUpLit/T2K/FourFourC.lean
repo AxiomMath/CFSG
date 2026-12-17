@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFourB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.CGT.PushingUpLit.T2K
 open CFSG CFSG.RankThree.PartOne CFSG.Open CFSG.Assembly CFSG.Quasithin
   CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
-
-theorem map_conj_eq_of_mem_normalizer {G : Type} [Group G] {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : X.map (MulAut.conj g).toMonoidHom = X := by
-  ext x
-  rw [mem_map_conj_iff]
-  have := Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * x * g)
-  have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-  rw [e] at this
-  exact this
 
 namespace T2Hyp
 
@@ -30,7 +23,7 @@ omit [Finite G] h hE1 in
 theorem z4_Y_sq {g w : G}
     (hw : w ∈ (Subgroup.centralizer (L : Set G)).map (MulAut.conj g).toMonoidHom)
     (hw2 : w ^ 2 = 1) : w = 1 ∨ w = (g * s * g⁻¹) ^ 2 := by
-  rw [mem_map_conj_iff] at hw
+  rw [mem_conj_map_iff] at hw
   have hx2 : (g⁻¹ * w * g) ^ 2 = 1 := by
     have e : g⁻¹ * w * g = g⁻¹ * w * (g⁻¹)⁻¹ := by rw [inv_inv]
     rw [e, conj_pow, hw2]
@@ -54,7 +47,7 @@ theorem z4_Y_norm {g c : G} (hc : c * (g * s * g⁻¹) ^ 2 * c⁻¹ = (g * s * g
       _ = g⁻¹ * (g * s ^ 2 * g⁻¹) * g := by rw [hc]
       _ = s ^ 2 := by group
   have hcM : g⁻¹ * c * g ∈ M := h.z4_cent_le hE1 hs hX hc'
-  rw [mem_map_conj_iff] at hw ⊢
+  rw [mem_conj_map_iff] at hw ⊢
   have h1 := (Subgroup.mem_normalizer_iff.1 (h.le_normalizer_centralizer hE1 hcM)
     (g⁻¹ * w * g)).1 hw
   have e : (g⁻¹ * c * g) * (g⁻¹ * w * g) * (g⁻¹ * c * g)⁻¹ = g⁻¹ * (c * w * c⁻¹) * g := by group
@@ -146,7 +139,7 @@ theorem z4_y_centralizes (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {g : G}
       let _ : CommGroup ↥(blockU L) := commGroupOfElemAbelian hBlock.isElemAbelian_blockU
       let φ : MulAut ↥(blockU L) := conjAct (blockU L) ⟨y, hyN⟩
       have hφ : ∀ w : ↥(blockU L), ((φ w : ↥(blockU L)) : G) = y * w * y⁻¹ := fun w =>
-        conjAct_apply' (blockU L) ⟨y, hyN⟩ w
+        AutOn.coe_conjAct_apply (blockU L) ⟨y, hyN⟩ w
       let δ : ↥(blockU L) →* ↥(blockU L) := MonoidHom.mk' (fun w => φ w * w⁻¹) (fun b c => by
         simp only [map_mul, mul_inv_rev, mul_assoc, mul_comm, mul_left_comm])
       have hδG : ∀ w : ↥(blockU L), ((δ w : ↥(blockU L)) : G) = y * w * y⁻¹ * (w : G)⁻¹ := by
@@ -266,7 +259,7 @@ theorem z4_conj_eq (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {g : G}
   have hMN := h.normal hE1
   have hBlock := h.natBlock
   have hgM : g ∉ M := fun hg =>
-    hgX (map_conj_eq_of_mem_normalizer (h.le_normalizer_centralizer hE1 hg))
+    hgX (map_conj_eq_self (h.le_normalizer_centralizer hE1 hg))
   have hyC := h.z4_y_centralizes hE1 hs hX hT hgT
   set y : G := g * s * g⁻¹ with hydef
   set a : G := y ^ 2 with hadef
@@ -285,7 +278,7 @@ theorem z4_conj_eq (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {g : G}
   have hadef' : a = g * s ^ 2 * g⁻¹ := by rw [hadef, hydef, conj_pow]
   have ha1 : a ≠ 1 := by
     intro h1
-    apply sq_ne_one_of_orderOf_four hs
+    apply sq_ne_one_of_orderOf_eq_four hs
     have e : s ^ 2 = g⁻¹ * a * g := by rw [hadef']; group
     rw [e, h1]
     group
@@ -355,7 +348,7 @@ theorem z4_conj_eq (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {g : G}
     exact this.symm
   have hYX : Y ≤ Subgroup.centralizer (L : Set G) := by
     intro w hw
-    rw [hYdef, mem_map_conj_iff, hX] at hw
+    rw [hYdef, mem_conj_map_iff, hX] at hw
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hw
     have e : w = y ^ k := by
       rw [hydef, conj_zpow, hk]

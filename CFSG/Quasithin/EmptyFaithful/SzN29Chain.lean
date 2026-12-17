@@ -303,7 +303,7 @@ theorem false_of_lt_solv
   have hgen := span_orbit_eq_top h Tm (Tm.c ⟨g⁻¹ * z * g, hzgU⟩) hV
   have hker0 := ker_eq_bot_of_odd_normal Tm.ρ rh (Tm.phi h D)
     (fun θ x => Tm.phi_ρ h D θ x) K hKn hodd hKZ hfix Y hYZ _ hv hgen
-  obtain ⟨-, u, huC, huN⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hlt
+  obtain ⟨-, u, huC, huN⟩ := lt_iff_le_and_exists_mem_notMem.mp hlt
   have huU : u ∈ uOfL22 T M := huC.1
   have hu0 : Tm.phi h D (Tm.c ⟨u, huU⟩) = 0 := by
     rw [Tm.phi_c h D, D.π_eq_zero_iff huU]

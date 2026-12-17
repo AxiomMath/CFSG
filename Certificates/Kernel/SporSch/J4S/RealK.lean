@@ -89,9 +89,6 @@ theorem letter {l : Int} (hl : l = 1 ∨ l = 2) :
   · exact hA
   · exact hB3
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wv : ∀ w : List Int, (∀ l ∈ w, l = 1 ∨ l = 2) → WfN (wordP An Bn w).2 ∧
     ∀ v < 2 ^ 112, vecMulN 112 (wordP An Bn w).2 v = wvK rm one A Bi B w v
   | [], _ => ⟨(id_enc hK).1, fun _ hv => id_vec hv⟩
@@ -101,8 +98,8 @@ theorem wv : ∀ w : List Int, (∀ l ∈ w, l = 1 ∨ l = 2) → WfN (wordP An 
     have e : (wordP An Bn (l :: w)).2 = O.mul (wordP An Bn w).2 (letterP An Bn l).2 := rfl
     rw [e]
     refine ⟨(mul_enc hK ih.1 hL.1).1, fun v hv => ?_⟩
-    rw [vec_mul ih.1 hL.1, ih.2 v hv, vec_enc hK hL.1, hL.2]
-    exact (strictN_eq (wvK rm one A Bi B w v) (fun u => vecJ rm u (letK2 one A Bi B l))).symm
+    rw [vec_mul ih.1 hL.1, ih.2 v hv, SporSch.J4B.vec_enc' hK hL.1, hL.2]
+    exact (Ord.strictN_eqO (wvK rm one A Bi B w v) (fun u => vecJ rm u (letK2 one A Bi B l))).symm
 
 theorem facts : (mulRows 112 spanInvRows spanRows = idRows 112)
     ∧ (∀ T T' : Finset (Fin 7), T.Nonempty → T'.Nonempty → Disjoint T T' →
@@ -117,7 +114,7 @@ theorem facts : (mulRows 112 spanInvRows spanRows = idRows 112)
     · rw [(wv _ (letters i.val i.isLt)).2 _ rootLt]
       exact Nat.eq_of_beq_eq_true (allN_spec rows i i.isLt)
   have hi := pack_enc pinv
-  have hm := mulRows_enc hK hi.1 hr.1
+  have hm := SporSch.J4B.mulRows_enc' hK hi.1 hr.1
   apply enc_inj hm.1 (id_enc hK).1
   rw [hm.2, hi.2, hr.2, (id_enc hK).2]
   exact Nat.eq_of_beq_eq_true inv

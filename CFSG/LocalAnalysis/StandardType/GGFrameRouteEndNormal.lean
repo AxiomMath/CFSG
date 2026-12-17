@@ -3,9 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LargeExtraspecial.S5Comp
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -31,9 +31,9 @@ theorem subgroupOf_centralizer_normal_of_sStar {G : Type} [Group G] [Finite G]
     by_contra hne
     have hLcO : CFSG.Open.IsComponentOf (L.map (MulAut.conj c).toMonoidHom)
         (Subgroup.centralizer ({x} : Set G)) :=
-      CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcompO hc
+      CGT.Foote82.BranchAAux.isComponentOf_conj hcompO hc
     have hcomm : ⁅L, L.map (MulAut.conj c).toMonoidHom⁆ = ⊥ :=
-      CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hcompO hLcO (fun h => hne h.symm)
+      LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hcompO hLcO (fun h => hne h.symm)
     have hcent : L.map (MulAut.conj c).toMonoidHom ≤ Subgroup.centralizer (L : Set G) := by
       have h2 : ⁅L.map (MulAut.conj c).toMonoidHom, L⁆ = ⊥ := by
         rw [Subgroup.commutator_comm]; exact hcomm

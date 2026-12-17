@@ -18,19 +18,11 @@ theorem perm5_exists_fix_of_pow_three : ∀ σ : Equiv.Perm (Fin 5), σ ^ 3 = 1 
     ∃ x ∈ A5Mod.ev5, x ≠ 0 ∧ A5Mod.act5 σ x = x := by
   decide +kernel
 
-theorem card_ev5_eq_sixteen : A5Mod.ev5.card = 16 := by
-  decide
-
 variable {G : Type} [Group G]
 
 namespace IsA5ModuleUnder
 
 variable {L S : Subgroup G}
-
-theorem data_β_one (d : A5Mod.Data L S) : d.β 1 = 0 := by
-  have h1 := d.β_mul 1 S.one_mem 1 S.one_mem
-  rw [mul_one] at h1
-  linear_combination -h1
 
 theorem card_eq_sixteen (h : IsA5ModuleUnder L S) : Nat.card S = 16 := by
   obtain ⟨d⟩ := A5Mod.exists_data h
@@ -40,7 +32,7 @@ theorem card_eq_sixteen (h : IsA5ModuleUnder L S) : Nat.card S = 16 := by
       fun x => ?_⟩
     obtain ⟨w, hw, hwx⟩ := d.β_surj x x.2
     exact ⟨⟨w, hw⟩, Subtype.ext hwx⟩
-  rw [Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_finsetCard, card_ev5_eq_sixteen]
+  rw [Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_finsetCard, S126L23b.card_ev5]
 
 theorem eq_of_le_of_ne_bot (h : IsA5ModuleUnder L S) {U : Subgroup G} (hUS : U ≤ S)
     (hLU : L ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) : U = S := by
@@ -48,7 +40,7 @@ theorem eq_of_le_of_ne_bot (h : IsA5ModuleUnder L S) {U : Subgroup G} (hUS : U �
   obtain ⟨⟨u, huU⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU
   have hu1' : u ≠ 1 := fun h0 => hu1 (Subtype.ext h0)
   have hxu : d.β u ≠ 0 := fun h0 =>
-    hu1' (d.β_inj u (hUS huU) 1 S.one_mem (h0.trans (data_β_one d).symm))
+    hu1' (d.β_inj u (hUS huU) 1 S.one_mem (h0.trans (A5Mod.Data.β_one d).symm))
   have hc : ∀ k : ↥L, (k : G) * u * (k : G)⁻¹ ∈ U := fun k =>
     (Subgroup.mem_normalizer_iff.mp (hLU k.2) u).mp huU
   have hβc : ∀ k : ↥L, d.β ((k : G) * u * (k : G)⁻¹) =
@@ -88,7 +80,7 @@ theorem exists_fixed_pow_forty (h : IsA5ModuleUnder L S) {g : G} (hg : g ∈ L) 
   obtain ⟨s, hs, hsx⟩ := d.β_surj x hx
   refine ⟨s, hs, ?_, ?_⟩
   · rintro rfl
-    exact hx0 (hsx.symm.trans (data_β_one d))
+    exact hx0 (hsx.symm.trans (A5Mod.Data.β_one d))
   · have hmem : g ^ 40 * s * (g ^ 40)⁻¹ ∈ S :=
       (Subgroup.mem_normalizer_iff.mp (d.normalizes (L.pow_mem hg 40)) s).mp hs
     refine d.β_inj _ hmem _ hs ?_
@@ -125,7 +117,7 @@ theorem IsNatModCh5.exists_pow_forty_fixedPointFree {L W : Subgroup G} {n : ℕ}
   set v := Multiplicative.toAdd (D.E ⟨w, hw⟩) with hv
   have hconj : conjAct W (g ^ 40) ⟨w, hw⟩ = ⟨w, hw⟩ := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     simpa using hfix
   have hfixv : Matrix.mulVec ((SL2Model.c3 D.K : Matrix.SpecialLinearGroup (Fin 2) D.K) :
       Matrix (Fin 2) (Fin 2) D.K) v = v := by

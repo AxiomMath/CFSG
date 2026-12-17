@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.F4FieldTwoCoverCount
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -111,7 +114,7 @@ theorem F4_field_two_central_two_kernel_elementary {K : Type} [Field K] (hK : Na
     refine ⟨h1, h2, ?_, ?_⟩
     · rw [hyb, hmkc, ← QuotientGroup.mk_mul]
       exact hmk hrel
-    · have := mul_self_of_mul_self_of_commute (hy2 _ h1) (hy2 _ h2) (hc3 _ _ (hy _ h1) (hy _ h2))
+    · have := mul_mul_self_eq_one (hy2 _ h1) (hy2 _ h2) (hc3 _ _ (hy _ h1) (hy _ h2))
       simp only [hyb, ← QuotientGroup.mk_mul, this, QuotientGroup.mk_one]
   have hpair : ∀ {α β : Fin Tag.F4.rank → ℤ}, IsRoot .F4 α → 0 < height α → IsRoot .F4 β →
       0 < height β → α ≠ β → RootPair α β := by
@@ -204,7 +207,7 @@ theorem F4_field_two_central_two_kernel_elementary {K : Type} [Field K] (hK : Na
     exact posUnipotent_le_closure_xr hK
   have hcardS : Nat.card (S : Subgroup (adjointGroup .F4 K)) =
       2 ^ {α : Fin Tag.F4.rank → ℤ | IsRoot .F4 α ∧ 0 < height α}.ncard := by
-    rw [hS, IsPGroup.toSylow_coe, card_subgroupOf_of_le (posUnipotent_le_adjointGroup (K := K)),
+    rw [hS, IsPGroup.toSylow_coe, natCard_subgroupOf_eq_natCard_of_le (posUnipotent_le_adjointGroup (K := K)),
       card_posUnipotent, hK]
   have : Finite (P₀.map η') := Finite.of_surjective _ (η'.subgroupMap_surjective P₀)
   have hbij : Function.Bijective (η'.subgroupMap P₀) := by

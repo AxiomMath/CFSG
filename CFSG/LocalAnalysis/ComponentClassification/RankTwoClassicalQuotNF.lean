@@ -10,6 +10,8 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -39,27 +41,6 @@ theorem rightConjugate_map_mk' (H : Subgroup Q) (q : Q) :
     refine ⟨q * h * q⁻¹, (mem_rightConjugate_iff H q h).mp hh, ?_⟩
     rw [map_mul, map_mul, map_inv, he]
 
-omit [Finite Q] in
-theorem mem_of_mem_sup {M N : Subgroup Q} [N.Normal] (hodd : Odd (Nat.card N))
-    (hNM : N ≤ centralizer (M : Set Q)) {x : Q} (hx : x ∈ M ⊔ N) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x ∈ M := by
-  obtain ⟨m, hm, n, hn, rfl⟩ := mem_sup_of_normal_right.mp hx
-  have hc : Commute m n := (mem_centralizer_iff.mp (hNM hn)) m hm
-  have h1 : n ^ 2 ^ k = (m ^ 2 ^ k)⁻¹ := by
-    rw [hc.mul_pow] at hk
-    exact eq_inv_of_mul_eq_one_right hk
-  have hcop : Nat.Coprime (2 ^ k) (orderOf n) := by
-    refine Nat.Coprime.pow_left k (Nat.prime_two.coprime_iff_not_dvd.mpr fun h2 => ?_)
-    have : Odd (orderOf n) := by
-      have h := Subgroup.orderOf_dvd_natCard N hn
-      exact hodd.of_dvd_nat h
-    exact (Nat.not_even_iff_odd.mpr this) (even_iff_two_dvd.mpr h2)
-  obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime hcop
-  have hnM : n ∈ M := by
-    rw [← hj, h1]
-    exact pow_mem (inv_mem (pow_mem hm _)) j
-  exact mul_mem hm hnM
-
 theorem oddCore_le_of_rankTwoHyp {M : Subgroup Q} (hH : RankTwoHypNF Q M) :
     O ≤ centralizer (M : Set Q) :=
   standardComponentOddCore_le_centralizer hH.standard hH.rank
@@ -70,7 +51,7 @@ variable {M : Subgroup Q} (hH : RankTwoHypNF Q M)
 include hH
 
 theorem rankTwoHyp_map : RankTwoHypNF (Q ⧸ O) (M.map π) := by
-  have hodd := odd_card_standardComponentOddCore (G := Q)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := Q)
   have hNA := (oddCore_le_of_rankTwoHyp hH)
   refine ⟨?_, ?_, ?_⟩
   · exact standard_map hH.standard hodd hNA
@@ -102,7 +83,7 @@ theorem odd_card_center_map (hZ : Odd (Nat.card (center ↥M))) :
 theorem isSylowOf_map {R : Subgroup Q} (hR : IsSylowOf 2 R (centralizer (M : Set Q))) :
     IsSylowOf 2 (R.map π) (centralizer ((M.map π : Subgroup (Q ⧸ O)) : Set (Q ⧸ O))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [centralizer_map_eq odd_card_standardComponentOddCore (oddCore_le_of_rankTwoHyp hH)
+  rw [centralizer_map_eq GMS78.odd_card_standardComponentOddCore' (oddCore_le_of_rankTwoHyp hH)
     hH.standard.1.1]
   exact RankTwoSporadic.IsSylowOf.map hR π
 
@@ -119,7 +100,7 @@ theorem not_conj_le_map {R : Subgroup Q} (hR : IsPGroup 2 R)
     rwa [comap_map_eq, QuotientGroup.ker_mk'] at this
   have hRq : IsPGroup 2 (rightConjugate R q) := hR.map _
   obtain ⟨k, hk⟩ := hRq ⟨x, hx⟩
-  exact mem_of_mem_sup odd_card_standardComponentOddCore (oddCore_le_of_rankTwoHyp hH) hxMO
+  exact mem_of_mem_sup GMS78.odd_card_standardComponentOddCore' (oddCore_le_of_rankTwoHyp hH) hxMO
     (by simpa using congrArg Subtype.val hk)
 
 end Standard

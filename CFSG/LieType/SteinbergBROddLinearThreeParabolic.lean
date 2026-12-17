@@ -4,6 +4,7 @@ public import CFSG.LieType.SteinbergBRParabolicResidualImage
 public import CFSG.LieType.SteinbergBRSemidirectSL2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LieType.SteinbergBRBlockParabolicDInf
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -214,11 +215,6 @@ theorem not_dvd_card_of_le_scalars [Finite F] {p : ℕ} [hp : Fact p.Prime] [Cha
   rw [hg1, orderOf_one] at hg
   exact absurd hg (by norm_num)
 
-theorem card_SL_two' [Finite F] :
-    Nat.card (SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [card_SL_eq (by norm_num), Finset.Icc_self, Finset.prod_singleton]
-  norm_num
-
 theorem card_SL_three' [Finite F] :
     Nat.card (SpecialLinearGroup (Fin 3) F) =
       Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) := by
@@ -357,7 +353,7 @@ theorem odd_linear_three_parabolic_affine_residual_structure {F : Type*} [Field 
       rw [hpow k]
       exact ordProj_prime_pow_mul hp _ hx
   have hcardB' : Nat.card B = Nat.card F ^ 3 * (Nat.card F ^ 2 - 1) := by
-    rw [hcardB, card_SL_two']
+    rw [hcardB, card_specialLinear_two]
     ring
   have hcardR' : Nat.card (CFSG.solvableRadical B) = 2 * Nat.card F ^ 2 := by
     rw [hcardR, mul_comm]

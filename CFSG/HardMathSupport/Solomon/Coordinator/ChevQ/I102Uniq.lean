@@ -6,6 +6,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4Glue
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
 public import CFSG.LieType.SeitzGeneration.ExcTwistedClasses
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.E6.RootLatticeTools
 
 public section
 
@@ -20,15 +22,6 @@ open CFSG.Open
 @[expose] def ThreeUniq4 (G : Type*) [Group G] : Prop :=
   ∀ P : Subgroup G, IsPGroup 3 P → ∀ E F : Subgroup G, E ≤ P → F ≤ P →
     IsElemAbelian 3 E → IsElemAbelian 3 F → Nat.card E = 3 ^ 4 → Nat.card F = 3 ^ 4 → E = F
-
-theorem isElemAbelian_map' {X Y : Type*} [Group X] [Group Y] {p : ℕ} {E : Subgroup X} (f : X →* Y)
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨?_, ?_⟩
-  · have := hE.1
-    infer_instance
-  · rintro y hy
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hE.2 x hx, map_one]
 
 theorem isElemAbelian_comap' {X Y : Type*} [Group X] [Group Y] {p : ℕ} {E : Subgroup Y} (f : X →* Y)
     (hf : Function.Injective f) (hE : IsElemAbelian p E) : IsElemAbelian p (E.comap f) := by
@@ -49,8 +42,8 @@ theorem threeUniq4_of_injective {X Y : Type*} [Group X] [Group Y] (φ : X →* Y
   have hFc' : Nat.card (F.map φ) = 3 ^ 4 := by
     rw [Subgroup.card_map_of_injective hφ, hFc]
   exact Subgroup.map_injective hφ
-    (hY _ hP' _ _ (Subgroup.map_mono hEP) (Subgroup.map_mono hFP) (isElemAbelian_map' φ hE)
-      (isElemAbelian_map' φ hF) hEc' hFc')
+    (hY _ hP' _ _ (Subgroup.map_mono hEP) (Subgroup.map_mono hFP) (StandardType.ltqSl_isElemAbelian_map φ hE)
+      (StandardType.ltqSl_isElemAbelian_map φ hF) hEc' hFc')
 
 theorem threeUniq4_of_range {X G : Type*} [Group X] [Group G] [Finite X] [Finite G] (φ : X →* G)
     (hφ : Function.Injective φ)
@@ -76,21 +69,11 @@ theorem threeUniq4_of_range {X G : Type*} [Group X] [Group G] [Finite X] [Finite
     rw [← Subgroup.card_map_of_injective hφ, hF1, Subgroup.card_map_of_injective hcinj, hFc]
   have hmain := hX _ hPp ((E.map c).comap φ) ((F.map c).comap φ)
     (Subgroup.comap_mono (Subgroup.map_mono hEP)) (Subgroup.comap_mono (Subgroup.map_mono hFP))
-    (isElemAbelian_comap' φ hφ (isElemAbelian_map' c hE))
-    (isElemAbelian_comap' φ hφ (isElemAbelian_map' c hF)) hEc1 hFc1
+    (isElemAbelian_comap' φ hφ (StandardType.ltqSl_isElemAbelian_map c hE))
+    (isElemAbelian_comap' φ hφ (StandardType.ltqSl_isElemAbelian_map c hF)) hEc1 hFc1
   have h2 : E.map c = F.map c := by
     rw [← hE1, ← hF1, hmain]
   exact Subgroup.map_injective hcinj h2
-
-theorem conj_injective_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hH : Function.Injective (MulAut.conj : H →* MulAut H)) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' h
-  apply e.injective
-  apply hH
-  ext x
-  have := congrArg (fun φ : MulAut G => e (φ (e.symm x))) h
-  simpa [MulAut.conj_apply] using this
 
 theorem sylowForm_of_threeUniq4 {S : Type} [Group S]
     (hS : Function.Injective (MulAut.conj : S →* MulAut S)) (hU : ThreeUniq4 S)
@@ -125,39 +108,8 @@ theorem factorization_eq_of_not_dvd_index {G : Type*} [Group G] [Finite G] (H : 
     rw [h0, mul_zero] at h1
     exact hGpos.ne' h1.symm
   have hHne : Nat.card H ≠ 0 := (Nat.card_pos).ne'
-  rw [← Subgroup.card_mul_index H, Nat.factorization_mul hHne hIne, Finsupp.add_apply,
+  rw [← Subgroup.card_mul_index H, Nat.factorization_mul hHne hIne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h, add_zero]
-
-theorem exists_fixed_subfield' (q : ℕ) (K : Type) [Field K] [Finite K] (σ : K ≃+* K)
-    (hK : Nat.card K = q ^ 2) (hσ : ∀ c : K, σ c = c ^ q) (hq2 : 2 ≤ q) :
-    ∃ (k : Type) (_ : Field k) (_ : Finite k) (_ : Algebra k K), Nat.card k = q ∧
-      ringChar k = ringChar K ∧ ∀ c : k, σ (algebraMap k K c) = algebraMap k K c := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hKcard⟩ := FiniteField.card K (ringChar K)
-  have hpr' : Fact (ringChar K).Prime := ⟨hpr⟩
-  have hdvd : q ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hKcard, ← Nat.card_eq_fintype_card, hK]
-    exact dvd_pow_self q two_ne_zero
-  obtain ⟨i, -, hqi⟩ := (Nat.dvd_prime_pow hpr).1 hdvd
-  have hi : i ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hqi
-    omega
-  have hkcard : Nat.card (GaloisField (ringChar K) i) = q := by
-    rw [GaloisField.card (ringChar K) i hi, hqi]
-  obtain ⟨ιk⟩ := CFSG.HardMathSupport.Lang.AnisoE6.nonempty_ringHom_of_card_sq (ℓ := ringChar K)
-    (f := i) (hkcard.trans hqi) (by rw [hqi] at hK; exact hK)
-  let : Algebra (GaloisField (ringChar K) i) K := ιk.toAlgebra
-  refine ⟨GaloisField (ringChar K) i, inferInstance, inferInstance, inferInstance, hkcard, ?_, ?_⟩
-  · exact ringChar.eq _ _
-  · intro c
-    rw [hσ]
-    have hc : c ^ q = c := by
-      rw [← hkcard]
-      have : Fintype (GaloisField (ringChar K) i) := Fintype.ofFinite _
-      rw [Nat.card_eq_fintype_card]
-      exact FiniteField.pow_card c
-    rw [← map_pow, hc]
 
 theorem factorization_three_ordF4_four : (ordF4 4).factorization 3 = 6 := by
   have h : ordF4 4 = 3 ^ 6 * 26076578222004040399585280000 := by
@@ -193,24 +145,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6 CFSG.Rank
 
 set_option linter.unusedSectionVars false
 
-theorem wordProd_smul_wordMat (τ : Tag) (l : List (Fin τ.rank)) (u : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • u = (wordMat τ l).mulVec u := by
-  rw [wordProd_smul]
-  induction l with
-  | nil => rw [List.foldr_nil, wordMat_nil, Matrix.one_mulVec]
-  | cons i l ih =>
-    rw [List.foldr_cons, ih, wordMat_cons, ← Matrix.mulVec_mulVec, reflMat_mulVec]
-
-theorem weylMatrix_wordProd (τ : Tag) (l : List (Fin τ.rank)) :
-    weylMatrix ((coxeterSystem τ).wordProd l) = wordMat τ l := by
-  ext i j
-  rw [weylMatrix_apply, wordProd_smul_wordMat, Matrix.mulVec_single_one]
-  rfl
-
-theorem wordMat_eq_toMat' (τ : Tag) (l : List (Fin τ.rank)) {L : List (List ℤ)}
-    (h : lword τ.rank (cartanList τ) (l.map Fin.val) = L) : wordMat τ l = toMat τ.rank L := by
-  rw [← h, toMat_lword τ (toMat_cartanList τ)]
-
 @[expose] def wordX : List (Fin Tag.F4.rank) := [0, 1]
 
 @[expose] def wordY : List (Fin Tag.F4.rank) := [2, 1, 0, 2, 1, 2, 3, 2, 1, 0, 2, 1, 2, 3]
@@ -225,11 +159,11 @@ theorem wordMat_eq_toMat' (τ : Tag) (l : List (Fin τ.rank)) {L : List (List �
 
 theorem weylMatrix_gX : weylMatrix gX = toMat Tag.F4.rank matX := by
   rw [gX, weylMatrix_wordProd]
-  exact wordMat_eq_toMat' Tag.F4 _ (by decide +kernel)
+  exact CFSG.RankThree.Lattice.wordMat_eq_toMat Tag.F4 _ (by decide +kernel)
 
 theorem weylMatrix_gY : weylMatrix gY = toMat Tag.F4.rank matY := by
   rw [gY, weylMatrix_wordProd]
-  exact wordMat_eq_toMat' Tag.F4 _ (by decide +kernel)
+  exact CFSG.RankThree.Lattice.wordMat_eq_toMat Tag.F4 _ (by decide +kernel)
 
 @[expose] def sylList (w : List Bool) : List (List ℤ) :=
   w.foldr (fun b acc => lmul Tag.F4.rank (if b then matY else matX) acc) (lid Tag.F4.rank)
@@ -477,7 +411,7 @@ theorem Psi_apply {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (u : Multiplicative (Fin Tag.F4.
 theorem Psi_injective {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ = 3) :
     Function.Injective (Psi (K := K) hζ) := by
   intro u v h
-  have h' := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h
+  have h' := C14W1.rootDiagUnit_injective' h
   have : Multiplicative.toAdd u = Multiplicative.toAdd v := by
     funext i
     exact theta_injective hζ' (congrFun h' i)
@@ -492,7 +426,7 @@ theorem exists_Psi_of_mem_torus {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ
     have h1 : rootDiagUnitHom Tag.F4 K (c ^ 3) = rootDiagUnitHom Tag.F4 K 1 := by
       rw [map_pow, map_one]
       exact hx3
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1
+    exact C14W1.rootDiagUnit_injective' h1
   have h : ∀ i, ∃ a : ZMod 3, theta ζ a = c i := fun i =>
     exists_theta_eq hζ' (by simpa using congrFun hc3 i)
   choose b hb using h
@@ -502,17 +436,6 @@ theorem exists_Psi_of_mem_torus {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ
   congr 1
   funext i
   exact hb i
-
-theorem rho_surjective_and_ker :
-    Function.Surjective (weylQuotientHom Tag.F4 K) ∧
-      (weylQuotientHom Tag.F4 K).ker =
-        (torusGroup Tag.F4 K).subgroupOf (monomialSubgroup Tag.F4 K) := by
-  obtain ⟨-, ⟨ρ, hsurj, hmaps, -, -, hker⟩, -⟩ := Weyl_normalizer_quotient Tag.F4 K
-  have h : ρ = weylQuotientHom Tag.F4 K := by
-    ext g
-    exact (weylQuotientHom_eq (hmaps g)).symm
-  subst h
-  exact ⟨hsurj, hker⟩
 
 @[expose] noncomputable def Qsub (K : Type) [Field K] : Subgroup (ModGL Tag.F4 K) :=
   ((Pw).comap (weylQuotientHom Tag.F4 K)).map (monomialSubgroup Tag.F4 K).subtype
@@ -727,15 +650,6 @@ theorem card_Qsub : Nat.card ↥(Qsub K) = (Nat.card K - 1) ^ 4 * 9 := by
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv
   rw [hQ, h4, h5, card_Pw]
 
-theorem exists_cube_root (h3 : 3 ∣ Nat.card K - 1) : ∃ ζ : Kˣ, ζ ^ 3 = 1 ∧ orderOf ζ = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype Kˣ := Fintype.ofFinite _
-  have hdvd : 3 ∣ Fintype.card Kˣ := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_units]
-    exact h3
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card 3 hdvd
-  exact ⟨ζ, by rw [← hζ]; exact pow_orderOf_eq_one ζ, hζ⟩
-
 theorem card_Psi_range {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ = 3) :
     Nat.card (Psi (K := K) hζ).range = 3 ^ 4 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective (Psi_injective hζ hζ')).toEquiv,
@@ -760,7 +674,7 @@ theorem threeUniq4_Qsub {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ = 3) :
   intro P hP E F hEP hFP hE hF hEc hFc
   apply Subgroup.map_injective (Qsub K).subtype_injective
   refine core_unique hζ hζ' (Subgroup.map_subtype_le E) (Subgroup.map_subtype_le F)
-    (isElemAbelian_map' _ hE) (isElemAbelian_map' _ hF) ?_ ?_
+    (StandardType.ltqSl_isElemAbelian_map _ hE) (StandardType.ltqSl_isElemAbelian_map _ hF) ?_ ?_
   · rw [Subgroup.card_map_of_injective (Qsub K).subtype_injective, hEc]
   · rw [Subgroup.card_map_of_injective (Qsub K).subtype_injective, hFc]
 
@@ -770,7 +684,7 @@ theorem Qsub_le_adjointGroup : Qsub K ≤ adjointGroup Tag.F4 K :=
 theorem threeUniq4_adjointF4 (h3 : 3 ∣ Nat.card K - 1)
     (hord : (ordF4 (Nat.card K)).factorization 3 = ((Nat.card K - 1) ^ 4 * 9).factorization 3) :
     ThreeUniq4 ↥(adjointGroup Tag.F4 K) := by
-  obtain ⟨ζ, hζ, hζ'⟩ := exists_cube_root h3
+  obtain ⟨ζ, hζ, hζ'⟩ := Lang.E6Descent.DiagTorus.exists_cube_root h3
   have : Finite (ModGL Tag.F4 K) := finite_modGL
   refine threeUniq4_of_range (Subgroup.inclusion Qsub_le_adjointGroup)
     (Subgroup.inclusion_injective _) ?_ (threeUniq4_Qsub hζ hζ')
@@ -800,7 +714,7 @@ theorem threeUniq4_adjointF4_sixtyfour {K : Type} [Field K] [Finite K] (hK : Nat
 @[expose] noncomputable def baseChangeHom {τ : Tag} {K₁ K₂ : Type} [Field K₁] [Field K₂]
     (f : K₁ →+* K₂) : adjointGroup τ K₁ →* adjointGroup τ K₂ :=
   ((baseChangeGL (τ := τ) f).comp (adjointGroup τ K₁).subtype).codRestrict _ fun g =>
-    CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem f g.2
+    Quasithin.R3c18.baseChangeGL_mem_adj f g.2
 
 theorem baseChangeHom_injective {τ : Tag} {K₁ K₂ : Type} [Field K₁] [Field K₂] (f : K₁ →+* K₂) :
     Function.Injective (baseChangeHom (τ := τ) f) := fun _g _g' h =>
@@ -891,7 +805,7 @@ theorem gen2318RankFourSylowUniq_holds : Gen2318RankFourSylowUniq := by
     have hU := threeUniq4_adjointF4_four hK4
     have hUS : ThreeUniq4 S :=
       threeUniq4_of_injective (eS.trans eC).toMonoidHom (eS.trans eC).injective hU
-    exact sylowForm_of_threeUniq4 (conj_injective_of_equiv eS (conj_injective_cat_F4 q hv)) hUS
+    exact sylowForm_of_threeUniq4 (conj_injective_of_mulEquiv eS (conj_injective_cat_F4 q hv)) hUS
       P E F hEP hFP hE hF hEc hFc hEi hFi
   | E6 q =>
     have hd' : IsTwoPow q 1 ∨ IsTwoPow q 3 := hd
@@ -913,7 +827,7 @@ theorem gen2318RankFourSylowUniq_holds : Gen2318RankFourSylowUniq := by
     have hU := threeUniq4_adjointE6 hmod hF4
     have hUS : ThreeUniq4 S :=
       threeUniq4_of_injective (eS.trans eC).toMonoidHom (eS.trans eC).injective hU
-    exact sylowForm_of_threeUniq4 (conj_injective_of_equiv eS (conj_injective_cat_E6 q hv)) hUS
+    exact sylowForm_of_threeUniq4 (conj_injective_of_mulEquiv eS (conj_injective_cat_E6 q hv)) hUS
       P E F hEP hFP hE hF hEc hFc hEi hFi
   | _ => exact absurd hd (by simp [IsRankFourIndex])
 
@@ -933,7 +847,7 @@ theorem twE6FourSylowRankUnique_holds : TwE6FourSylowRankUnique := by
       rw [hq1, hq2]
       norm_num
     obtain ⟨k, _, _, _, hk, hkchar, hfix⟩ :=
-      exists_fixed_subfield' (q.p ^ q.exponent) K σ (by rw [hK]) hσ
+      E6ThreeF4Close.exists_fixed_subfield_of_sq (q.p ^ q.exponent) K σ (by rw [hK]) hσ
         (by rw [hqc]; norm_num)
     have hk4 : Nat.card k = 4 := by rw [hk, hqc]
     have hF4 : ThreeUniq4 ↥(adjointGroup Tag.F4 k) := threeUniq4_adjointF4_four hk4
@@ -943,7 +857,7 @@ theorem twE6FourSylowRankUnique_holds : TwE6FourSylowRankUnique := by
     have hUS : ThreeUniq4 S :=
       threeUniq4_of_injective (eS.trans eC).toMonoidHom (eS.trans eC).injective hU
     exact sylowForm_of_threeUniq4
-      (conj_injective_of_equiv eS (conj_injective_cat_twistedE6 q hv)) hUS
+      (conj_injective_of_mulEquiv eS (conj_injective_cat_twistedE6 q hv)) hUS
       P E F hEP hFP hE hF hEc hFc hEi hFi
   | _ => exact absurd hd (by simp [IsTwistedE6FourIndex])
 

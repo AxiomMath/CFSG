@@ -22,7 +22,7 @@ theorem PumpType.congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (h : P
     exact Or.inr (Or.inr (Or.inl ⟨e.symm.trans f⟩))
   · obtain ⟨f⟩ := h
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans f⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi, LieModel.of_mulEquiv e h⟩)))
 
 structure PumpCtx (G : Type) [Group G] : Prop where
   simple : IsSimpleGroup G
@@ -63,16 +63,16 @@ theorem PumpCtx.isPGroup_center [Finite G] (h : PumpCtx G) {K : Subgroup G} {x :
     (hx : orderOf x = 2) (hK : IsCompIn K (centralizer ({x} : Set G))) :
     IsPGroup 2 ↥(center ↥K) := by
   have hO : CFSG.pPrimeCore 2 ↥(centralizer ({x} : Set G)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two']
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h.balanced x hx
   have hOK : CFSG.pPrimeCore 2 ↥K = ⊥ :=
     Induction.Balance.pPrimeCore_eq_bot_of_isSubnormal hK.le hK.2.2 hO
-  exact Induction.Balance.isPGroup_center_of_pPrimeCore_eq_bot hOK
+  exact ComponentClassification.Sol78.center_isPGroup_two hOK
 
 theorem PumpCtx.catalog_center_quotient [Finite G] (h : PumpCtx G) {K : Subgroup G} {x : G}
     (hx : orderOf x = 2) (hK : IsCompIn K (centralizer ({x} : Set G))) :
     Catalog (↥K ⧸ center ↥K) :=
-  Induction.Balance.catalog_center_quotient_of_kProper h.kProper (h.ne_top_of_isCompIn hx hK)
+  OddStandard.HigherRank.F3.catalog_quotCenter h.kProper (h.ne_top_of_isCompIn hx hK)
     hK.isQuasisimple
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer

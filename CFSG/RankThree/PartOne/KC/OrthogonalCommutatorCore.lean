@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlaneDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalLocalComponents
 public import CFSG.RankThree.PartOne.KC.CentralizerOfInnerTrivial
 public import CFSG.RankThree.PartOne.KC.ThetaCoreSimpleFixedGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -84,73 +86,6 @@ section Reps
 variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V} {p : ℕ} {xe : V ≃ₗ[K] V}
 
-theorem exists_orbitRepresentatives_mem (hx : OddOrderIsometry Q p xe) {h₀ : K[X]}
-    (hh₀ : h₀ ∈ primaryFactors xe.toLinearMap) :
-    ∃ Rep : Finset K[X], IsOrbitRepresentatives xe Rep ∧ h₀ ∈ Rep := by
-  classical
-  obtain ⟨Rep, hRep⟩ := hx.exists_orbitRepresentatives
-  by_cases hmem : h₀ ∈ Rep
-  · exact ⟨Rep, hRep, hmem⟩
-  set h₁ := reciprocalPolynomial h₀ with hh₁
-  have hh₁pf : h₁ ∈ primaryFactors xe.toLinearMap := hx.reciprocalPolynomial_mem hh₀
-  have hrr : reciprocalPolynomial h₁ = h₀ := hx.reciprocal_reciprocal_eq hh₀
-  obtain ⟨r₀, ⟨hr₀R, hr₀⟩, -⟩ := hRep.2 h₀ hh₀
-  have hr₀h₁ : r₀ = h₁ := by
-    rcases hr₀ with h | h
-    · exact absurd (h ▸ hr₀R) hmem
-    · rw [hh₁, h, hx.reciprocal_reciprocal_eq (hRep.1 hr₀R)]
-  have hh₁R : h₁ ∈ Rep := hr₀h₁ ▸ hr₀R
-  have hne : h₁ ≠ h₀ := fun h => hmem (h ▸ hh₁R)
-  let τ : K[X] → K[X] := fun a => if a = h₁ then h₀ else if a = h₀ then h₁ else a
-  have hτh₁ : τ h₁ = h₀ := by simp [τ]
-  have hτh₀ : τ h₀ = h₁ := by simp [τ, hne.symm]
-  have hτother : ∀ a, a ≠ h₁ → a ≠ h₀ → τ a = a := fun a h1 h2 => by simp [τ, h1, h2]
-  have hττ : ∀ a, τ (τ a) = a := by
-    intro a
-    by_cases h1 : a = h₁
-    · rw [h1, hτh₁, hτh₀]
-    by_cases h2 : a = h₀
-    · rw [h2, hτh₀, hτh₁]
-    rw [hτother a h1 h2, hτother a h1 h2]
-  have hτpf : ∀ a ∈ primaryFactors xe.toLinearMap, τ a ∈ primaryFactors xe.toLinearMap := by
-    intro a ha
-    by_cases h1 : a = h₁
-    · rw [h1, hτh₁]; exact hh₀
-    by_cases h2 : a = h₀
-    · rw [h2, hτh₀]; exact hh₁pf
-    rw [hτother a h1 h2]; exact ha
-  have hτrec : ∀ a ∈ primaryFactors xe.toLinearMap,
-      τ (reciprocalPolynomial a) = reciprocalPolynomial (τ a) := by
-    intro a ha
-    by_cases h1 : a = h₁
-    · rw [h1, hτh₁, hrr, hτh₀]
-    by_cases h2 : a = h₀
-    · rw [h2, hτh₀, ← hh₁, hτh₁, hrr]
-    have h3 : reciprocalPolynomial a ≠ h₁ := fun h => h2 (by
-      rw [← hx.reciprocal_reciprocal_eq ha, h, hrr])
-    have h4 : reciprocalPolynomial a ≠ h₀ := fun h => h1 (by
-      rw [← hx.reciprocal_reciprocal_eq ha, h])
-    rw [hτother _ h3 h4, hτother a h1 h2]
-  refine ⟨Rep.image τ, ⟨fun r hr => ?_, fun k hk => ?_⟩, Finset.mem_image.mpr ⟨h₁, hh₁R, hτh₁⟩⟩
-  · obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hr
-    exact hτpf ρ (hRep.1 hρ)
-  · obtain ⟨ρ, ⟨hρR, hρ⟩, huniq⟩ := hRep.2 (τ k) (hτpf k hk)
-    refine ⟨τ ρ, ⟨Finset.mem_image_of_mem τ hρR, ?_⟩, ?_⟩
-    · rcases hρ with h | h
-      · left
-        rw [← h, hττ]
-      · right
-        rw [← hτrec ρ (hRep.1 hρR), ← h, hττ]
-    · rintro r ⟨hr, hkr⟩
-      obtain ⟨ρ', hρ'R, rfl⟩ := Finset.mem_image.mp hr
-      have := huniq ρ' ⟨hρ'R, by
-        rcases hkr with h | h
-        · left
-          rw [h, hττ]
-        · right
-          rw [h, hτrec (τ ρ') (hτpf ρ' (hRep.1 hρ'R)), hττ]⟩
-      rw [this]
-
 end Reps
 
 
@@ -158,17 +93,6 @@ section Centralize
 
 variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-theorem finite_linearEquiv_self : Finite (V ≃ₗ[K] V) :=
-  have : Finite V := Module.finite_of_finite K
-  Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
-
-theorem apply_eq_of_commute_conj {T : Type*} [Group T]
-    (hinj : Function.Injective (MulAut.conj : T →* MulAut T)) {s : MulAut T} {y : T}
-    (h : s * MulAut.conj y = MulAut.conj y * s) : s y = y := by
-  have h1 := mulAut_conj_apply_eq_conj_apply s y
-  rw [h, mul_inv_cancel_right] at h1
-  exact (hinj h1).symm
 
 theorem conj_injective_projOrthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
@@ -182,7 +106,7 @@ theorem conj_injective_projOrthDerived (hQ : (QuadraticMap.polarBilin Q).Nondege
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  exact conj_injective_of_center_eq_bot hcenterT
+  exact LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcenterT
 
 variable {p : ℕ}
 
@@ -202,7 +126,7 @@ theorem centralize_special (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
   have hx := oddOrderIsometry_of_orthDerived hp hpl hQ x hxp
   have hinj := conj_injective_projOrthDerived hQ hT
   by_cases hm : 2 ≤ primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h
-  · obtain ⟨Rep, hRep, hhR⟩ := exists_orbitRepresentatives_mem hx hh
+  · obtain ⟨Rep, hRep, hhR⟩ := OddOrderIsometry.exists_orbitRepresentatives_mem hx hh
     obtain ⟨-, hmain⟩ :=
       orthogonal_primary_local_components_and_fixed_residue hQ hT hp hp3 hpl B hB a ha x hxa hxp
     obtain ⟨-, -, -, -, -, -, hSD, -⟩ := hmain Rep hRep
@@ -214,7 +138,7 @@ theorem centralize_special (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     have h1 := hSD
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h1
     have h2 := Subgroup.mem_centralizer_iff.mp (h1 (Subgroup.mem_map_of_mem _ hmem)) s hs
-    exact apply_eq_of_commute_conj hinj h2
+    exact apply_eq_of_commute hinj h2
   · have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
     have hpos : 1 ≤ primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h := by
       have hne : primaryComponent (x : V ≃ₗ[K] V).toLinearMap h ≠ ⊥ :=
@@ -268,7 +192,7 @@ theorem centralize_fixed_layer (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
       fixedComponentImage Q (x : V ≃ₗ[K] V) :=
     Subgroup.mem_map.mpr ⟨g, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
   have h2 := Subgroup.mem_centralizer_iff.mp (hcent (Subgroup.mem_map_of_mem _ hmem)) s hs
-  exact apply_eq_of_commute_conj hinj h2
+  exact apply_eq_of_commute hinj h2
 
 theorem isPerfect_supportedFixedDerived {xe : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p xe)
     (hq : 3 < Nat.card K) (h3 : 3 ≤ finrank K (fixedSpace xe)) :
@@ -290,7 +214,7 @@ theorem isPerfect_supportedFixedDerived {xe : V ≃ₗ[K] V} (hx : OddOrderIsome
 theorem apply_eq_of_mem_centralizer {T : Type*} [Group T]
     (hinj : Function.Injective (MulAut.conj : T →* MulAut T)) {s : MulAut T} {y : T}
     (h : s ∈ Subgroup.centralizer ({MulAut.conj y} : Set (MulAut T))) : s y = y :=
-  apply_eq_of_commute_conj hinj (Subgroup.mem_centralizer_singleton_iff.mp h)
+  apply_eq_of_commute hinj (Subgroup.mem_centralizer_singleton_iff.mp h)
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem exists_ne_zero_of_nondegenerate (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

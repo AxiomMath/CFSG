@@ -22,7 +22,7 @@ theorem hI : IdL 12 (idLane 12) := idL_of id12_ok
 
 theorem hIc : Canon 12 (idLane 12) := by
   have h := id12_ok
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact canonL_spec h.1
 
 theorem A_eq : cf24A = unlane 12 (laneOf AT.chars) := by
@@ -94,8 +94,6 @@ theorem Yis_get {k : Nat} (hk : k < 7) : cf24Yis[k]! = unlane 12 (at6 Yis k) := 
   rw [ysOf_getD (fun w => abK4 12 (spreadE 12 12) (idLane 12) LA LAi LB LBi (invZ w)) _
     (iw_len ▸ hk)]
 
-theorem gcS_eq : gcS = 7 := by decide
-
 theorem evalY (w : List (Fin gcS × Bool)) :
     cf24EvalM (fun k => cf24Ys[k]!) (fun k => cf24Yis[k]!) w =
       unlane 12 (evalKn 12 (spreadE 12 12) (idLane 12) (at6 Ys) (at6 Yis) w) := by
@@ -134,7 +132,7 @@ theorem mat_facts : matCheckK 12 (spreadE 12 12) (idLane 12) (at6 Xs) (at6 Xis) 
   simp only [strictT_eq, strictV_eq, strictLs_eq] at h
   exact h
 
-theorem cf24MatCheck_true : cf24MatCheck = true := by
+public theorem cf24MatCheck_true : cf24MatCheck = true := by
   obtain ⟨hinv, hrel, hr3, ⟨hdC, hdN⟩, ⟨hcC, hcN⟩⟩ := matCheckK_spec mat_facts
   unfold cf24MatCheck cf24MatCheckOf
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.not_eq_true']
@@ -168,9 +166,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.ComponentClassification.GSThmB.CF24 in
-theorem certificate23002 : cf24MatCheck = true :=
-  KernelCF24M.cf24MatCheck_true
 
 end Certificates

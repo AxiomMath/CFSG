@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32CaseB
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma315
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -55,11 +56,11 @@ theorem exists_conj_centralizer_le {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {z 
     rw [rightConjugate_eq_self_iff, normalizer_eq_top_iff.mpr inferInstance]
     exact mem_top g
   have hSg' : IsSylowOf 2 (rightConjugate S g) ⊤ := by
-    have h := isSylowOf_rightConjugate hS g
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hS g
     rwa [htop] at h
   have hSg : IsSylowOf 2 (rightConjugate S g) C := isSylowOf_of_le hSgC le_top hSg'
   have hCS2 : IsPGroup 2 ↥(S ⊓ C) := hS2.to_le inf_le_left
-  obtain ⟨Q, hQ, hCSQ⟩ := exists_isSylowOf_le (inf_le_right : S ⊓ C ≤ C) hCS2
+  obtain ⟨Q, hQ, hCSQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (inf_le_right : S ⊓ C ≤ C) hCS2
   obtain ⟨c, hc, hQc⟩ := exists_conj_of_isSylowOf hSg hQ
   refine ⟨g * c, ?_, ?_⟩
   · have hcu : c⁻¹ * u * c = u := by
@@ -77,7 +78,7 @@ theorem stronglyClosed_of_central {X : Type} [Group X] [Finite X] {S T : Subgrou
     ∀ τ ∈ T, ∀ g : X, g⁻¹ * τ * g ∈ S → g⁻¹ * τ * g ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro τ hτ g hg
-  obtain ⟨S', hS'⟩ := exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨S', hS'⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hP : zpowers τ ≤ (S' : Subgroup X) := by rw [hS']; exact zpowers_le.mpr (hTS hτ)
   have hPg : (zpowers τ).map (MulAut.conj g⁻¹).toMonoidHom ≤ (S' : Subgroup X) := by
     rw [MonoidHom.map_zpowers, hS']
@@ -123,7 +124,7 @@ theorem exists_conj_sdiff_centralizer {S T : Subgroup G} (hS : IsSylowOf 2 S ⊤
   have hTsq : ∀ x ∈ T, x ^ 2 = 1 := hTel.2
   have hSN := le_normalizer_of_weaklyClosed hTS hwc
   obtain ⟨t₀, ht₀, g, hgS, hgT⟩ := hns
-  obtain ⟨S', hS'⟩ := exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨S', hS'⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hP : zpowers t₀ ≤ (S' : Subgroup G) := by rw [hS']; exact zpowers_le.mpr (hTS ht₀)
   have hPg : (zpowers t₀).map (MulAut.conj g⁻¹).toMonoidHom ≤ (S' : Subgroup G) := by
     rw [MonoidHom.map_zpowers, hS']

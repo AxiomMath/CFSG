@@ -5,7 +5,6 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7SUAJPerm
 import CFSG.LocalAnalysis.StandardType.GGRCLinRefl
 import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 import CFSG.Quasithin.Background.F918V3T3
-import Certificates.Certificate8026Base
 
 public section
 
@@ -40,26 +39,6 @@ private theorem hdRo7SUAJAux_three_dvd_card_of_row {G : Type} [Group G] [Finite 
   rw [← hcard_eq] at h3
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J)]
   exact dvd_mul_of_dvd_left h3 _
-
-private theorem hdRo7SUAJAux_labelIso_twA_twA {l1 l2 : LargeEvenLabel}
-    (h : GGLabelIso l1 l2) (h1 : l1.tag = .twA) (h2 : l2.tag = .twA) : l1 = l2 := by
-  obtain ⟨t1, r1, n1⟩ := l1
-  obtain ⟨t2, r2, n2⟩ := l2
-  simp only [GGLabelIso] at h
-  simp only at h1 h2
-  rw [h1, h2] at h ⊢
-  simpa using h
-
-private theorem hdRo7SUAJAux_labelIso_twA_left_ne {l1 l2 : LargeEvenLabel}
-    (h : GGLabelIso l1 l2) (h1 : l1.tag = .twA)
-    (h2 : l2.tag = .A ∨ l2.tag = .D ∨ l2.tag = .E8 ∨ l2.tag = .triD4 ∨
-      l2.tag = .G2 ∨ l2.tag = .twE6) : False := by
-  obtain ⟨t1, r1, n1⟩ := l1
-  obtain ⟨t2, r2, n2⟩ := l2
-  simp only [GGLabelIso] at h
-  simp only at h1 h2
-  rw [h1] at h
-  rcases h2 with h2 | h2 | h2 | h2 | h2 | h2 <;> rw [h2] at h <;> simp at h
 
 private theorem hdRo7SUAJAux_not_nonLevi {G : Type} [Group G] [Finite G] {p : ℕ}
     {J X : Subgroup G} (hRig : GGLabelRigidInput)

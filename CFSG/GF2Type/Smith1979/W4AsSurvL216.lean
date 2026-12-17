@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.W4AsE11Layer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -36,7 +37,7 @@ theorem l216NoPlusEmbedding_holds : L216NoPlusEmbedding := by
   have h17 : 17 ∣ Nat.card K := by
     have h1 : Nat.card (K ⧸ center K) = 2 ^ 4 * ((2 ^ 4) ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Walter.psl2_even_card (by norm_num)
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)
     have h2 : 17 ∣ Nat.card (K ⧸ center K) := by
       rw [h1]
       norm_num

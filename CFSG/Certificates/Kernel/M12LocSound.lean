@@ -226,11 +226,11 @@ theorem fixN_tbl (σ : Equiv.Perm (Fin 12)) :
 theorem fixN_conj (g u : G12) : fixN (tbl (g * u * g⁻¹).1) = fixN (tbl u.1) := by
   classical
   rw [fixN_tbl, fixN_tbl]
-  have hs := Equiv.Perm.card_support_conj (σ := g.1) (τ := u.1)
-  have e : ∀ τ : Equiv.Perm (Fin 12), (Finset.univ.filter fun i : Fin 12 => τ i = i) = τ.supportᶜ := by
+  have hs := Equiv.Perm.card_supportFinset_conj (σ := g.1) (τ := u.1)
+  have e : ∀ τ : Equiv.Perm (Fin 12), (Finset.univ.filter fun i : Fin 12 => τ i = i) = τ.supportFinsetᶜ := by
     intro τ
     ext i
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   have hm : (g * u * g⁻¹).1 = g.1 * u.1 * g.1⁻¹ := rfl
   rw [e, e, Finset.card_compl, Finset.card_compl, hm, hs]
 

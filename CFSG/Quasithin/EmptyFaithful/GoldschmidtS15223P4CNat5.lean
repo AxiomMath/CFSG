@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNat2
 public import CFSG.Quasithin.EmptyFaithful.S146E3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,17 +35,6 @@ theorem exists_two_ne_one {A : Type*} [Group A] (h : 2 < Nat.card A) :
     · exact ⟨x, z, hx, fun h => hyz (hy.trans h.symm), hxz⟩
     · exact ⟨x, y, hx, hy, hxy⟩
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {a b : G} (ha : orderOf a = 2) (hb : b ∈ Subgroup.zpowers a) :
-    b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have h : a ^ (k % 2) = a ^ k := by simpa [ha] using zpow_mod_orderOf a k
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h, h0, zpow_zero]
-  · right
-    rw [← h, h1, zpow_one]
-
 variable {L S UL : Subgroup G} {n : ℕ} {W : ℕ → Subgroup G} (D : P0Setup L S UL n W)
 
 include D
@@ -71,7 +61,7 @@ theorem not_le_centralizer_W2 (hE : IsElemAbelian 2 (W 2)) :
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hzW) (hS hs))
   have hbz : (b : G) ∈ Subgroup.zpowers (a : G) :=
     (hflag a ha b).2 ((hflag b hb b).1 (Subgroup.mem_zpowers (b : G)))
-  rcases eq_one_or_eq_of_mem_zpowers (hord a ha) hbz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two (hord a ha) hbz with h | h
   · exact hb (Subtype.ext h)
   · exact hab (Subtype.ext h.symm)
 

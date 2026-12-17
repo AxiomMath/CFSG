@@ -179,3 +179,33 @@ theorem triangulable_iff_homotopic :
   exact h₁.symm.trans h₂
 
 end CFSG.Monster.B.Recog
+
+end
+
+namespace CFSG.Sporadic.Co1Patterson
+open SimpleGraph
+open CFSG.Monster.B.Recog
+variable {V : Type*} {G : SimpleGraph V}
+
+public theorem cons_cons_symm {x y v : V} (h : G.Adj x y) (w : G.Walk x v) :
+    Homotopic (.cons h (.cons h.symm w)) w := by
+  simpa using (homotopic_backtrack (.nil : G.Walk x x) w h).symm
+
+end CFSG.Sporadic.Co1Patterson
+
+namespace CFSG.Sporadic.Co1Patterson
+open SimpleGraph
+open CFSG.Monster.B.Recog
+variable {V : Type*} {G : SimpleGraph V}
+
+public theorem cons_triangle {x y z v : V} (hxy : G.Adj x y) (hyz : G.Adj y z)
+    (hxz : G.Adj x z) (w : G.Walk z v) :
+    Homotopic (.cons hxz w) (.cons hxy (.cons hyz w)) := by
+  have h₁ := homotopic_triangle (.nil : G.Walk x x) (.cons hxz w) hxy hyz hxz.symm
+  have h₂ : Homotopic (.cons hxy (.cons hyz (.cons hxz.symm (.cons hxz w))))
+      (.cons hxy (.cons hyz w)) :=
+    ((cons_cons_symm hxz.symm w).cons hyz).cons hxy
+  rw [Walk.nil_append, Walk.nil_append] at h₁
+  exact h₁.trans h₂
+
+end CFSG.Sporadic.Co1Patterson

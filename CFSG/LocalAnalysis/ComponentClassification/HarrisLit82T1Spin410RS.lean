@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -130,55 +131,6 @@ section Matrices
 
 variable {K : Type} [Field K]
 
-theorem exists_eq_smul_one_add_smul_of_commute {a M : Matrix (Fin 2) (Fin 2) K}
-    (ha : ∀ c : K, a ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (h : M * a = a * M) :
-    ∃ α β : K, M = α • (1 : Matrix (Fin 2) (Fin 2) K) + β • a := by
-  obtain ⟨p, q, r, s, rfl⟩ : ∃ p q r s : K, a = !![p, q; r, s] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two a⟩
-  obtain ⟨x, y, z, w, rfl⟩ : ∃ x y z w : K, M = !![x, y; z, w] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two M⟩
-  have h11 := congrFun (congrFun h 0) 0
-  have h12 := congrFun (congrFun h 0) 1
-  have h21 := congrFun (congrFun h 1) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h11 h12 h21
-  by_cases hq : q = 0
-  · by_cases hr : r = 0
-    · have hps : p - s ≠ 0 := by
-        intro hps
-        apply ha p
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [hq, hr, sub_eq_zero.mp hps]
-      have hy : y = 0 := by
-        have : y * (s - p) = 0 := by rw [hq] at h12; linear_combination h12
-        rcases mul_eq_zero.mp this with h | h
-        · exact h
-        · exact absurd (by linear_combination -h) hps
-      have hz : z = 0 := by
-        have : z * (p - s) = 0 := by rw [hr] at h21; linear_combination h21
-        exact (mul_eq_zero.mp this).resolve_right hps
-      refine ⟨x - (x - w) / (p - s) * p, (x - w) / (p - s), ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hq, hr, hy, hz]
-      · field_simp
-        ring
-    · have hy : y = 0 := by
-        have : y * r = 0 := by rw [hq] at h11; linear_combination h11
-        exact (mul_eq_zero.mp this).resolve_right hr
-      refine ⟨x - z / r * p, z / r, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hq, hy]
-      · field_simp
-      · field_simp
-        linear_combination h21
-  · refine ⟨x - y / q * p, y / q, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-    · field_simp
-    · field_simp
-      linear_combination -h11
-    · field_simp
-      linear_combination -h12
-
 variable [Finite K]
 
 theorem eq_smul_one_of_commute_sylow_sl2 (hodd : Odd (Nat.card K)) (P : Sylow 2 SL(2, K))
@@ -201,7 +153,7 @@ theorem eq_smul_one_of_commute_sylow_sl2 (hodd : Odd (Nat.card K)) (P : Sylow 2 
     have := congrFun (congrFun h1 0) 0
     simp at this
     linear_combination -this
-  obtain ⟨α, β, hαβ⟩ := exists_eq_smul_one_add_smul_of_commute hxs (hM x hx)
+  obtain ⟨α, β, hαβ⟩ := exists_eq_smul_add_smul hxs (hM x hx)
   have hβ : β = 0 := by
     by_contra hβ
     apply hxy
@@ -218,3 +170,20 @@ theorem eq_smul_one_of_commute_sylow_sl2 (hodd : Odd (Nat.card K)) (P : Sylow 2 
 end Matrices
 
 end CFSG.ComponentClassification.HarrisLit.T1
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open Subgroup
+open Matrix
+open scoped MatrixGroups commutatorElement
+
+public theorem neg_one_mem_sylow {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F))
+    (Q : Sylow 2 SL(2, F)) : (-1 : SL(2, F)) ∈ (Q : Subgroup SL(2, F)) := by
+  obtain ⟨x, hx, y, hy, hxx, -, -⟩ :=
+    (CFSG.ComponentClassification.HarrisLit.T1.sylow_sl2_facts hF Q).1 1
+      (Q : Subgroup SL(2, F)).one_mem
+  have hmem : x * x ∈ (Q : Subgroup SL(2, F)) := (Q : Subgroup SL(2, F)).mul_mem hx hx
+  rwa [hxx] at hmem
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven

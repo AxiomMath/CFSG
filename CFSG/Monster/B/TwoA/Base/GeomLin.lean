@@ -150,7 +150,7 @@ theorem exists_submodule_between {W T : Submodule K V} (h : W ≤ T) {k : ℕ}
     have hlt : U < T := lt_of_le_of_ne hUT fun e => by
       rw [e] at hU
       omega
-    obtain ⟨x, hxT, hxU⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxT, hxU⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨U ⊔ K ∙ x, hWU.trans le_sup_left, sup_le hUT ((Submodule.span_singleton_le_iff_mem
       _ _).2 hxT), ?_⟩
     rw [finrank_sup_span_singleton_of_not_mem hxU, hU]

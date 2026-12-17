@@ -50,8 +50,8 @@ theorem exists_isCandSp_ne_bot_of (hd : IsSp4Data M T L k F a) (h : PUHyp M T L)
   rw [puAmalgam.qv_baseB] at hEβ
   obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := exists_eq_imM h.le hEβ
   rw [qv_baseA_eq h] at hEα hEc
-  rw [puAmalgam.zm_baseA, relIndex_centralizer_imM h.le (Z0q_le M T) hE₀M,
-    relIndex_imM h.le hE₀M] at hEc
+  rw [puAmalgam.zm_baseA, relIndex_centralizer_imM_eq h.le (Z0q_le M T) hE₀M,
+    S33.relIndex_imM h.le hE₀M] at hEc
   have hEα' : ¬ E₀ ≤ pCoreOf 2 M := fun hle => hEα (imM_mono h.le hle)
   have hAT : imSp a E₀ ≤ imSp a T := imSp_mono a hE₀T
   have hA1 : imSp a E₀ ≠ ⊥ := by
@@ -95,11 +95,6 @@ theorem relIndex_centralizer_eq_of_imSp_xPoint (hd : IsSp4Data M T L k F a) (h :
   rw [← hV]
   ring
 
-omit [Fintype F] in
-theorem imM_sup_of_le (h : PUHyp M T L) {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
-    imM h.le (K ⊔ K') = imM h.le K ⊔ imM h.le K' := by
-  rw [imM, imM, imM, Subgroup.subgroupOf_sup hK hK', Subgroup.map_sup]
-
 theorem liftT_sup (hd : IsSp4Data M T L k F a) (h : PUHyp M T L)
     {A B : Subgroup ↥(StatedSp 2 F)} (hA : A ≤ imSp a T) (hB : B ≤ imSp a T) :
     liftT T a (A ⊔ B) = liftT T a A ⊔ liftT T a B := by
@@ -134,10 +129,10 @@ theorem candMax_ne_xPoint (h51 : S51) (hd : IsSp4Data M T L k F a)
     exact imM_mono h.le hE₀T
   · rw [puAmalgam.qv_baseB]
     exact imM_mono h.le hE₀T
-  · rw [qv_baseA_eq h, relIndex_imM h.le hE₀M, hcard1]
-  · rw [uSub_baseA h, relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M, hcard2]
-  · rw [qv_baseA_eq h, relIndex_imM h.le hE₀M, hcard1]
-  · rw [uSub_baseA h, relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M, hcard2]
+  · rw [qv_baseA_eq h, S33.relIndex_imM h.le hE₀M, hcard1]
+  · rw [uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M, hcard2]
+  · rw [qv_baseA_eq h, S33.relIndex_imM h.le hE₀M, hcard1]
+  · rw [uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M, hcard2]
   · rw [jOff_baseA h, hJ, sup_idem]
 
 theorem jOffM_ne_xPoint_sup (h51 : S51) (hd : IsSp4Data M T L k F a)
@@ -166,13 +161,13 @@ theorem jOffM_ne_xPoint_sup (h51 : S51) (hd : IsSp4Data M T L k F a)
     exact imM_mono h.le hE₁T
   · rw [puAmalgam.qv_baseB]
     exact imM_mono h.le hE₂T
-  · rw [qv_baseA_eq h, relIndex_imM h.le hE₁M, relIndex_eq_of_imSp_xPoint hd h hE₁T hp₁ him₁]
-  · rw [uSub_baseA h, relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₁M,
+  · rw [qv_baseA_eq h, S33.relIndex_imM h.le hE₁M, relIndex_eq_of_imSp_xPoint hd h hE₁T hp₁ him₁]
+  · rw [uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₁M,
       relIndex_centralizer_eq_of_imSp_xPoint hd h hE₁M hp₁ him₁]
-  · rw [qv_baseA_eq h, relIndex_imM h.le hE₂M, relIndex_eq_of_imSp_xPoint hd h hE₂T hp₂ him₂]
-  · rw [uSub_baseA h, relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₂M,
+  · rw [qv_baseA_eq h, S33.relIndex_imM h.le hE₂M, relIndex_eq_of_imSp_xPoint hd h hE₂T hp₂ him₂]
+  · rw [uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₂M,
       relIndex_centralizer_eq_of_imSp_xPoint hd h hE₂M hp₂ him₂]
-  · rw [jOff_baseA h, hJeq, imM_sup_of_le h hE₁M hE₂M]
+  · rw [jOff_baseA h, hJeq, S4A.imM_sup h hE₁M hE₂M]
 
 theorem sp4_54M (h51 : S51) (hd : IsSp4Data M T L k F a) (h : PUHyp M T L)
     (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam h.le)) :
@@ -213,7 +208,7 @@ theorem s54_of (h51 : S51) : S54 := by
       exact imM_le_vPre h hTl
     · rw [jOff_baseA h, hJ]
       exact imM_le_vPre h (by rw [imSp_liftT hA₀T]; exact hA₀l)
-    · rw [jOff_baseA h, hJ, qv_baseA_eq h, relIndex_imM h.le ((liftT_le _).trans h.le),
+    · rw [jOff_baseA h, hJ, qv_baseA_eq h, S33.relIndex_imM h.le ((liftT_le _).trans h.le),
         ← hd.card_imSp h (liftT_le _), imSp_liftT hA₀T, ← hd.nat_card_eq]
       exact hA₀card
   · right

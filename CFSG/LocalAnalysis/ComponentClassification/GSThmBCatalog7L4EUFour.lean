@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ERowO
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUMat
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7U4Frame
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem cP_of_mem_commutator (hp2 : p ≠ 2) {T Q : GL (Fin 4) K} {l : K} (hl : 
     (hg : g ∈ ⁅centT p f T, centT p f T⁆) :
     IsBD (cP Q g) ∧ (ul (cP Q g)).det = 1 ∧ uStar h (ul (cP Q g)) * lr (cP Q g) = 1 := by
   classical
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hQi : (↑Q⁻¹ : Matrix (Fin 4) (Fin 4) K) * Q = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hQi' : (Q : Matrix (Fin 4) (Fin 4) K) * (↑Q⁻¹ : Matrix (Fin 4) (Fin 4) K) = 1 := by
@@ -168,7 +169,7 @@ theorem four_data [Finite K] (hp2 : p ≠ 2) (h5 : 5 ≤ Nat.card h.fixedField)
     rw [← hbd, hdet, one_smul] at hs
     have := swapM_rel hQ hgQ (s := 1) (by rw [one_smul]; exact hs)
     rwa [one_smul] at this
-  · obtain ⟨t, ht0, ht2⟩ := OddSelector.Catalog7L4E.exists_sq_ne_one h5
+  · obtain ⟨t, ht0, ht2⟩ := exists_sq_ne_one h5
     have htb : h.bar (t : K) = t := (h.mem_fixedField).mp t.2
     have ht0' : (t : K) ≠ 0 := fun h0 => ht0 (Subtype.ext h0)
     have ht2' : (t : K) ^ 2 ≠ 1 := fun h0 => ht2 (Subtype.ext (by simpa using h0))

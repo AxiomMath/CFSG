@@ -32,8 +32,8 @@ theorem L4U4Type.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p 
     (h : L4U4Type Y p f) : L4U4Type X p f := by
   have e' : X ⧸ center X ≃* Y ⧸ center Y := QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
   rcases h with ⟨h3, h⟩ | ⟨h1, h⟩
-  · exact Or.inl ⟨h3, OddQuot.lieModel_of_equiv e'.symm h⟩
-  · exact Or.inr ⟨h1, OddQuot.lieModel_of_equiv e'.symm h⟩
+  · exact Or.inl ⟨h3, Blueprint.LieModel.of_mulEquiv e'.symm h⟩
+  · exact Or.inr ⟨h1, Blueprint.LieModel.of_mulEquiv e'.symm h⟩
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
 
@@ -57,7 +57,7 @@ theorem false_of_diag_conf
     rw [h1, orderOf_one] at h3
     omega
   have hJne : J₂.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro hJe
     apply hx1
     rw [hx, ← map_one (projH (matrixDerived (oQ (diagGL hw))))]
@@ -67,7 +67,7 @@ theorem false_of_diag_conf
     rw [hJe]
     exact signGL_empty
   have hJcne : J₂ᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro hJe
     apply hx1
     have hJu : J₂ = Finset.univ := by rw [← compl_compl J₂, hJe, Finset.compl_empty]

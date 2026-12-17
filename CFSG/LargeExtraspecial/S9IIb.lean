@@ -64,7 +64,7 @@ theorem not_forall_apply_sub_mem_Vone
       apply hw0
       refine eq_zero_of_forall_mem_clSub H C ht ht1 hVQ fun k hk => ?_
       obtain ⟨u, huD, huP, hu0⟩ := hcon k hk
-      rwa [eq_of_finrank_le_one hDdim hwD huD hw0 hu0]
+      rwa [DW.eq_of_finrank_le_one' hDdim hwD huD hw0 hu0]
     · push Not at hD
       exact ⟨1, by rw [map_one]; exact one_mem _, fun u hu _ => hD u hu⟩
   obtain ⟨k, hkR, hkD⟩ := hk

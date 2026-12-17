@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zNCov
 public import CFSG.Quasithin.EmptyFaithful.S146zNTwoB
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,21 +19,6 @@ namespace CFSG.Quasithin
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem a6c_le_normalizer_of_commutator_le {U₁ K : Subgroup G} (h : ⁅U₁, K⁆ ≤ U₁) :
-    K ≤ Subgroup.normalizer (U₁ : Set G) := by
-  have key : ∀ k ∈ K, ∀ x ∈ U₁, k * x * k⁻¹ ∈ U₁ := by
-    intro k hk x hx
-    have h1 : ⁅x⁻¹, k⁆ ∈ U₁ := h (Subgroup.commutator_mem_commutator (U₁.inv_mem hx) hk)
-    have e : k * x * k⁻¹ = x * ⁅x⁻¹, k⁆ := by rw [commutatorElement_def]; group
-    rw [e]
-    exact U₁.mul_mem hx h1
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key k hk x hx, fun hx => ?_⟩
-  have := key k⁻¹ (K.inv_mem hk) _ hx
-  simpa [mul_assoc] using this
 
 theorem a6c_Z_le {Z X K : Subgroup G} (hZX : Z ≤ X) (hKZ : K ≤ Subgroup.normalizer (Z : Set G)) :
     Z ≤ centralizerMod Z X K := fun z hz => by
@@ -46,7 +36,7 @@ theorem a6c_irr_sup {U₁ F K F₁ : Subgroup G} (hcomm : ∀ x ∈ U₁, ∀ y 
     ∀ W : Subgroup G, F ≤ W → W ≤ U₁ ⊔ F → K ≤ Subgroup.normalizer (W : Set G) →
       W = F ∨ W = U₁ ⊔ F := by
   intro W hFW hWU hKW
-  have hUF : U₁ ≤ Subgroup.normalizer (F : Set G) := le_normalizer_of_forall_commute hcomm
+  have hUF : U₁ ≤ Subgroup.normalizer (F : Set G) := CFSG.q_normalizes_of_comm hcomm
   have hF₁W : F₁ ≤ W ⊓ U₁ := fun x hx => by
     rw [← hinf] at hx
     exact ⟨hFW hx.2, hx.1⟩
@@ -106,13 +96,13 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
     le_normalizer_conjClosure _ _
   have hZU : Zz ≤ conjClosure (VZ T M) (mcOf T) := Z_le_conjClosure_VZ T M (mcOf T)
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) (mcOf T)) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (conjClosure (VZ T M) (mcOf T)) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (conjClosure (VZ T M) (mcOf T)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hUc : ∀ x ∈ conjClosure (VZ T M) (mcOf T), ∀ y ∈ conjClosure (VZ T M) (mcOf T),
-      x * y = y * x := fun x hx y hy => isElemAbelian_comm hUab hx hy
+      x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
   have hQK : pCoreOf 2 K ≤ pCoreOf 2 (mcOf T) :=
     A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hUKU : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-    S145.commutator_le_of_le_normalizer (hKH.trans hHU)
+    commutator_le_left_of_le_normalizer (hKH.trans hHU)
   obtain ⟨E, hEdef⟩ : ∃ E : Subgroup G,
       E = ⁅conjClosure (VZ T M) (mcOf T), K⁆ ⊔ Zz := ⟨_, rfl⟩
   have hEU : E ≤ conjClosure (VZ T M) (mcOf T) := hEdef ▸ sup_le hUKU hZU
@@ -120,7 +110,7 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
   have hHE : mcOf T ≤ Subgroup.normalizer (E : Set G) := by
     rw [hEdef]
     exact fun h hh => Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨F9.le_normalizer_commutator_of_le hHU hKn hh, hHZ hh⟩
+      ⟨LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHU hKn hh, hHZ hh⟩
   have hsup : U₁ ⊔ U₂ = E := by
     rw [hEdef]
     exact hdec.sup.symm
@@ -129,7 +119,7 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
   have hU₁E : U₁ ≤ E := hsup ▸ le_sup_left
   have hU₂E : U₂ ≤ E := hsup ▸ le_sup_right
   have hKU₁ : K ≤ Subgroup.normalizer (U₁ : Set G) :=
-    a6c_le_normalizer_of_commutator_le (calc ⁅U₁, K⁆ ≤ ⁅U₁, K⁆ ⊔ Zz := le_sup_left
+    le_normalizer_of_commutator_le_self (calc ⁅U₁, K⁆ ≤ ⁅U₁, K⁆ ⊔ Zz := le_sup_left
       _ = U₁ := h5.2)
   have hKU₂ : K ≤ Subgroup.normalizer (U₂ : Set G) := by
     rw [hdec.conj]
@@ -147,8 +137,8 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
     exact le_normalizer_centralizerMod hHZ hHE hKn
   have hKF : K ≤ Subgroup.normalizer (F : Set G) := hKH.trans hHF
   have hEF : E ≤ Subgroup.normalizer (F : Set G) :=
-    le_normalizer_of_forall_commute fun e he f hf => hUc e (hEU he) f (hEU (hFE hf))
-  have hUab₁ : IsElemAbelian 2 U₁ := a6c_isElemAbelian_of_le hUab (hU₁E.trans hEU)
+    CFSG.q_normalizes_of_comm fun e he f hf => hUc e (hEU he) f (hEU (hFE hf))
+  have hUab₁ : IsElemAbelian 2 U₁ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hUab (hU₁E.trans hEU)
   have hQ₁ : ∀ p ∈ pCoreOf 2 K, ∀ w ∈ U₁, p * w * p⁻¹ * w⁻¹ ∈ Zz := fun p hp w hw =>
     S.comm_mem_Z hG (hEU (hU₁E hw)) (hQK hp)
   have hcov := a6c_cov hNo hKA hUab₁ hdec.Z₁ hKZ hKU₁ h5.1 h5.2 hQ₁
@@ -169,7 +159,7 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
     rw [← hsup]
     exact sup_le_sup le_sup_left le_sup_left
   have hconj' : U₂ ⊔ F = conjSub s (U₁ ⊔ F) := by
-    rw [conjSub_sup, ← hdec.conj, conjSub_eq_of_mem_normalizer (hHF hsH)]
+    rw [conjSub_sup, ← hdec.conj, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHF hsH)]
   have hKU₁' : K ≤ Subgroup.normalizer ((U₁ ⊔ F : Subgroup G) : Set G) := fun k hk =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hKU₁ hk, hKF hk⟩
   have hKU₂' : K ≤ Subgroup.normalizer ((U₂ ⊔ F : Subgroup G) : Set G) := fun k hk =>
@@ -221,7 +211,7 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
   have hCU : mIdx (conjClosure (VZ T M) (mcOf T))
       (centralizerMod Zz (conjClosure (VZ T M) (mcOf T)) X) ≤
       2 * mIdx X (X ⊓ pCoreOf 2 (mcOf T)) := by
-    have hXp : IsPGroup 2 X := isPGroup_of_isElemAbelian hXab
+    have hXp : IsPGroup 2 X := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
     rw [HypF98.relIndex_eq_two_pow_mIdx hUp, HypF98.relIndex_eq_two_pow_mIdx hXp, ← pow_mul,
       mul_comm] at hidx
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hidx

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeElemA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1E9
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1Red
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1Sym
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,32 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 section Generic
 
 variable {W : Type} [CommGroup W]
-
-private theorem s168e3_e3_card_GL_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  norm_num [Fin.prod_univ_succ]
-
-private theorem s168e3_e3_coprime_six {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
-    Nat.Coprime q 6 := by
-  rw [hq.coprime_iff_not_dvd]
-  intro hd
-  have hd' : q ∣ 2 * 3 := by simpa using hd
-  rcases hq.dvd_mul.mp hd' with h | h
-  · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
-  · exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h)
-
-private theorem s168e3_e3_stab_of_map_eq {T : Type} [CommGroup T] {U : Subgroup T}
-    {φ : MulAut T} (h : U.map φ.toMonoidHom = U) : φ ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]; exact hw
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'; exact hu'
 
 private theorem s168e3_e3_pRank_lt_two_of_blocks [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {A : Subgroup (MulAut W)} {Z : Subgroup W} (hZ : rk ↥Z = 2)
@@ -74,7 +49,7 @@ private theorem s168e3_e3_pRank_lt_two_of_blocks [Finite W] (hW : ∀ w : W, w ^
     rw [Nat.card_eq_fintype_card]
     exact (Set.fintypeCard_eq_ncard (conjSubs A Z)).trans hcard3
   obtain ⟨E, hEA, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt A
-  have hcop : Nat.Coprime q 6 := s168e3_e3_coprime_six hq hq2 hq3
+  have hcop : Nat.Coprime q 6 := s16e_sig_coprime_six hq hq2 hq3
   let pick : ↥E → ↥(conjSubs A Z) → ↥(conjSubs A Z) :=
     fun g i => Classical.choose (hYperm g.1 (hEA g.2) i)
   have hpick : ∀ (g : ↥E) (i : ↥(conjSubs A Z)),
@@ -116,7 +91,7 @@ private theorem s168e3_e3_pRank_lt_two_of_blocks [Finite W] (hW : ∀ w : W, w ^
     intro g hg
     have hstab : ∀ i, (g.1 : MulAut W) ∈ stabSub (Y i) := by
       intro i
-      apply s168e3_e3_stab_of_map_eq
+      apply s16e_twoO_mem_stabSub
       have h := hYρ g i
       rw [hg] at h
       simpa using h
@@ -131,7 +106,7 @@ private theorem s168e3_e3_pRank_lt_two_of_blocks [Finite W] (hW : ∀ w : W, w ^
       have hcardMulAut : Nat.card (MulAut ↥(Y i)) ∣ Nat.card (GL (Fin 2) (ZMod 2)) :=
         CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
           (fun a b => mul_comm a b) hYsq hYcard
-      rw [s168e3_e3_card_GL_two] at hcardMulAut
+      rw [natCard_GL_two] at hcardMulAut
       have hresq : (resHom (Y i) ⟨g.1, hstab i⟩) ^ q = 1 := by
         rw [← map_pow]
         have hxq : (⟨g.1, hstab i⟩ : stabSub (Y i)) ^ q = 1 := by
@@ -192,18 +167,6 @@ theorem s168e3_pRank_lt_two_of_e9_six [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
   exact s168e3_e3_pRank_lt_two_of_blocks hW hZ hsup hcard3 hq hq2 hq3
 
 
-private theorem s168e3_normal_subgroupOf_of_conj {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)} (h : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L) :
-    (L.subgroupOf A).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hg := h g g.2
-  have hmem : (MulAut.conj (g : MulAut W)).toMonoidHom (n : MulAut W) ∈
-      L.map (MulAut.conj (g : MulAut W)).toMonoidHom := Subgroup.mem_map_of_mem _ hn
-  rw [hg] at hmem
-  simpa [MulAut.conj_apply] using hmem
-
 end Generic
 
 theorem s168e3_mem_sig_of_elem {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -213,7 +176,7 @@ theorem s168e3_mem_sig_of_elem {D : Data G} {V₀ V L : Subgroup G} {hV : IsElem
     p ∈ D.sig := by
   by_cases hsm : p = 3 ∧ r ≤ 5
   · obtain ⟨rfl, hr5⟩ := hsm
-    rw [s16c1610_dParam_three] at hsym
+    rw [s16n9b_dParam_three] at hsym
     exact s168e3_mem_sig_three_of_symSum c hr5 hsym
   · by_cases h6 : 6 ≤ r
     · exact s16e_mem_sig_of_elem_core D c.std.hSg c.std.h127 c.std.h1110 hV c.setting c.conc hs
@@ -223,7 +186,7 @@ theorem s168e3_mem_sig_of_elem {D : Data G} {V₀ V L : Subgroup G} {hV : IsElem
         · exact absurd ⟨rfl, by omega⟩ hsm
         · rfl
       subst hp7
-      rw [s16c1610_dParam_seven] at hsym
+      rw [s16n9b_dParam_seven] at hsym
       exact s168e3_mem_sig_seven_of_elem c hs hr (by omega) hE hsym
 
 theorem s168e3_s1_case4_of_elem {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -243,8 +206,8 @@ theorem s168e3_s1_case4_of_elem {D : Data G} {V₀ V L : Subgroup G} {hV : IsEle
   have hsym : SymSumOfConj (Mbar D.M V₀ V hV) ⊤ r (dParam p) := by
     refine s16e_symSum_of_conc4136W hp hr hE hwT hrkV hW ?_
     rintro rfl rfl hinv
-    have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
-    rw [s16c1610_dParam_three] at hrkV
+    have hT := s15_LP_vtil_sq_eq_one V₀ V hV
+    rw [s16n9b_dParam_three] at hrkV
     have hcard : Nat.card (Vtil V₀ V hV) = 2 ^ 6 := by
       rw [s16e_card_eq_two_pow_rk_top hT, hrkV]
     have hLcard : Nat.card ↥(lBar V₀ V hV L) = 9 := by
@@ -256,7 +219,7 @@ theorem s168e3_s1_case4_of_elem {D : Data G} {V₀ V L : Subgroup G} {hV : IsEle
       omega
     have htr : IrrSpanTrans (Mbar D.M V₀ V hV) (lBar V₀ V hV L) :=
       twelve_seventeen D c.std.hx c.std.h61 c.std.h127 c.std.h1214 c.setting.hyp16.hyp125
-        (lBar V₀ V hV L) hX1 hLA (s168e3_normal_subgroupOf_of_conj hLn)
+        (lBar V₀ V hV L) hX1 hLA (s16e_core_normal_subgroupOf hLn)
         (Or.inl (by rw [hLcard]; exact ⟨4, by norm_num⟩))
     have hsig : D.sig = {3} :=
       c.sig_eq_singleton_of_pRank_lt_two 3 (fun q hq hq2 hq3 =>

@@ -15,11 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {z : G} {ι : Perm (Fin 10) →* G}
 
-private theorem tw_liftS8_swap01 :
-    liftS8 (swap 0 1 : Perm (Fin 8)) = (swap 0 1 : Perm (Fin 10)) := by
-  rw [liftS8_swap]
-  rfl
-
 private theorem tw_swap01_mul_tau0 :
     (swap 0 1 : Perm (Fin 10)) * τ₀ = τ₀ * swap 0 1 := by
   ext i
@@ -81,7 +76,7 @@ theorem false_of_lieModel_l44_twisted [Finite G] (hC : CentData z ι) (hx : IsCo
     intro a ha
     obtain ⟨ρ, hρ, rfl⟩ := (mem_Agrp_iff).mp ha
     rw [show ι (swap 0 1) = ι (liftS8 (swap 0 1 : Perm (Fin 8))) from by
-      rw [tw_liftS8_swap01]]
+      rw [liftS8_swap_zero_one]]
     rw [tw_conj_iota_liftS8]
     refine (mem_Agrp_iff).mpr ⟨(swap 0 1 : Perm (Fin 8)) * ρ * (swap 0 1)⁻¹, ?_, rfl⟩
     rw [Equiv.Perm.mem_alternatingGroup, map_mul, map_mul, map_inv,
@@ -95,7 +90,7 @@ theorem false_of_lieModel_l44_twisted [Finite G] (hC : CentData z ι) (hx : IsCo
         (swap 0 1 : Perm (Fin 8)) * ρ * (swap 0 1)⁻¹ = α * ρ * α⁻¹ := by
       intro ρ hρ
       have h := ha_act (ι (liftS8 ρ)) ((mem_Agrp_iff).mpr ⟨ρ, hρ, rfl⟩)
-      rw [← tw_liftS8_swap01] at h
+      rw [← liftS8_swap_zero_one] at h
       simp only [tw_conj_iota_liftS8] at h
       exact liftS8_injective (hC.inj h)
     have hβ : ∀ ρ ∈ alternatingGroup (Fin 8),

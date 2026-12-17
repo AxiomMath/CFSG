@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S45QOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -62,7 +65,6 @@ theorem eichler_apply_pair {x b w : V} (hbq : Q b = 0) (hbw : polar Q b w = 0)
   rw [eichler_apply_zmod2 hbq hbw, hxb, hxw, hwq]
   simp
 
-open CFSG.RankThree.Literature.FSmith (zmod2_eq_zero_or_eq_one zmod2_eq_one_of_ne_zero)
 open CFSG.RankThree.OrthogonalInvolutions (polar_self_eq_zero)
 
 theorem card_stabilizer_pointRadical (hQ : Q.polarBilin.Nondegenerate)
@@ -77,7 +79,7 @@ theorem card_stabilizer_pointRadical (hQ : Q.polarBilin.Nondegenerate)
       obtain ⟨u, hu, rfl, -⟩ := pointRadical_apply_of_polar_eq_zero hQ hc0 hcq ht
       have e1 : (⟨eichler Q c u, ht⟩ : pointRadical Q c) • x = eichler Q c u x := rfl
       rw [e1, eichler_apply_zmod2 hcq hu, hxc]
-      rcases zmod2_eq_zero_or_eq_one (polar Q x u) with h | h
+      rcases zmod2_cases (polar Q x u) with h | h
       · left
         simp [h]
       · right
@@ -94,12 +96,12 @@ theorem card_stabilizer_pointRadical (hQ : Q.polarBilin.Nondegenerate)
             have hu' := OrthoF2.mem_orthogonal_span_singleton_iff.mp hu
             have h5 : polar Q x u = 0 := by
               by_contra h6
-              exact hcon u hu' (zmod2_eq_one_of_ne_zero h6)
+              exact hcon u hu' (zmod_two_eq_one h6)
             rw [polarBilin_apply_apply, polar_comm, h5]
           rw [LinearMap.BilinForm.orthogonal_orthogonal hQ
             (QuadraticMap.isSymm_polarBilin Q).isRefl] at hx_mem
           obtain ⟨α, hα⟩ := Submodule.mem_span_singleton.mp hx_mem
-          rcases zmod2_eq_zero_or_eq_one α with rfl | rfl
+          rcases zmod2_cases α with rfl | rfl
           · exact hx0 (by rw [← hα, zero_smul])
           · exact hxc' (by rw [← hα, one_smul])
         refine ⟨⟨eichler Q c u, eichler_mem_pointRadical hcq hu⟩, ?_⟩
@@ -131,17 +133,17 @@ theorem eq_one_or_eichler_of_mem_pointRadical (hQ : Q.polarBilin.Nondegenerate) 
     rw [happ y hy.1, add_sub_cancel_left] at h3
     rw [polarBilin_apply_apply]
     by_contra h4
-    have h5 : polar Q y u = 1 := zmod2_eq_one_of_ne_zero h4
+    have h5 : polar Q y u = 1 := zmod_two_eq_one h4
     rw [h5, one_smul] at h3
     obtain ⟨α, hα⟩ := Submodule.mem_span_singleton.mp h3
-    rcases zmod2_eq_zero_or_eq_one α with rfl | rfl
+    rcases zmod2_cases α with rfl | rfl
     · exact hx0 (by rw [← hα, zero_smul])
     · exact hxc' (by rw [← hα, one_smul])
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hu'
   have h6 : eichler Q x (α • x + β • c) = eichler Q x (β • c) := by
     rw [add_comm, eichler_add_smul_self hxq]
   rw [h6]
-  rcases zmod2_eq_zero_or_eq_one β with rfl | rfl
+  rcases zmod2_cases β with rfl | rfl
   · left
     rw [zero_smul, eichler_zero_right]
   · right
@@ -156,7 +158,7 @@ theorem two_pow_ten_dvd_card (hQ : Q.polarBilin.Nondegenerate) (hV : finrank (ZM
     Finite.of_injective (fun e : V ≃ₗ[ZMod 2] V => (e : V → V))
       (fun _ _ h => LinearEquiv.ext (congrFun h))
   obtain ⟨m₀, hm₀, hpol⟩ := horb
-  have hxb : polar Q x (m₀ x) = 1 := zmod2_eq_one_of_ne_zero hpol
+  have hxb : polar Q x (m₀ x) = 1 := zmod_two_eq_one hpol
   set b := m₀ x with hb
   have hb0 : b ≠ 0 := fun h => hx0 (m₀.injective (by rw [← hb, h, map_zero]))
   have hbq : Q b = 0 := by

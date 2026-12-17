@@ -18,9 +18,6 @@ variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
 include c in
 theorem z_ne_one_loc : z ≠ 1 := fun h => c.S.z_ne_one (c.S_z.trans h)
 
-private theorem E_comm {e e' : G} (he : e ∈ c.E) (he' : e' ∈ c.E) : e * e' = e' * e :=
-  congrArg Subtype.val (c.E_elem.1.is_comm.comm (⟨e, he⟩ : ↥c.E) ⟨e', he'⟩)
-
 private theorem smul_x0_eq (g : G) : g • c.x0 = (g : G ⧸ c.G1) := by
   simp [Loc49.x0, basePt, MulAction.Quotient.smul_mk]
 

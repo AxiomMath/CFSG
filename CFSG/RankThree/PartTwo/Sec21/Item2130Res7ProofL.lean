@@ -9,6 +9,12 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
 import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofExcl
 import CFSG.RankThree.PartTwo.Sec10.Item101
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofB
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -127,12 +133,12 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
     calc g * diagUnits 1 s t * g⁻¹ * (g * diagUnits u v w * g⁻¹) *
           (g * diagUnits 1 s t * g⁻¹)⁻¹ =
         g * (diagUnits 1 s t * diagUnits u v w * (diagUnits 1 s t)⁻¹) * g⁻¹ := by group
-      _ = g * diagUnits u v w * g⁻¹ := by rw [diagUnits_comm, mul_inv_cancel_right]
+      _ = g * diagUnits u v w * g⁻¹ := by rw [Sec12.KS128Move.diagUnits_comm, mul_inv_cancel_right]
   have hcube : ∀ (u v w : Kˣ) (hM : g * diagUnits u v w * g⁻¹ ∈ slPi true 3 (p ^ f) K),
       u ^ 3 = 1 → v ^ 3 = 1 → w ^ 3 = 1 → (toY _ hM) ^ 3 = 1 := by
     intro u v w hM hu hv hw
     apply hεinj
-    rw [map_pow, hεtoY _ hM, ← map_pow, conj_pow, diagUnits_pow, hu, hv, hw, diagUnits_one,
+    rw [map_pow, hεtoY _ hM, ← map_pow, conj_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, hu, hv, hw, Sec12.KS128Move.diagUnits_one,
       mul_one, mul_inv_cancel, map_one, map_one]
   have hD'S : g * diagUnits 1 σ (σ ^ 2) * g⁻¹ ∈ slPi true 3 (p ^ f) K :=
     hSL _ (diagUnits_mem_slPi_true (by rw [one_mul, ← pow_succ', hσ3]) _) g
@@ -174,7 +180,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
   have hbd : b * (d : G) = d * b := hcomm b hbA d hdA
   have hBbd : A ⊓ L = Subgroup.zpowers b ⊔ Subgroup.zpowers (d : G) := by
     obtain ⟨-, hcard⟩ := Item2119End3Proof.isElemAbelian_sup_zpowers
-      (Item2119End3Proof.isElemAbelian_zpowers' hb3) hd3 (fun y hy => by
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hb3) hd3 (fun y hy => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
         exact ((Commute.zpow_right (show Commute (d : G) b from hbd.symm) k).eq))
     have h9' : Nat.card (Subgroup.zpowers b ⊔ Subgroup.zpowers (d : G) : Subgroup G) = 9 := by
@@ -265,7 +271,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
       obtain ⟨u, v, w, hu, hv, hw, huvw, hP'⟩ := hPd s t hs ht
       set u' : Y := w₀ * Y.normalizerMonoidHom ⟨a, hAL ha⟩ w₀⁻¹ with hu'
       have hucoe : (u' : G) = (w₀ : G) * a * (w₀ : G)⁻¹ * a⁻¹ := by
-        rw [hu', Subgroup.coe_mul, normalizerMonoidHom_apply_coe]
+        rw [hu', Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom]
         simp only [Subgroup.coe_inv]
         group
       have hMS : g * diagUnits u v w * g⁻¹ ∈ slPi true 3 (p ^ f) K :=
@@ -302,7 +308,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
   have hWbD : ∀ j : ℕ, Wb ≠ Dp ^ j := by
     intro j h
     have h1 := congrArg ε h
-    rw [map_pow, hWb, hDp, hεtoY _ hPS, hεtoY _ hD'S, ← map_pow, conj_pow, diagUnits_pow] at h1
+    rw [map_pow, hWb, hDp, hεtoY _ hPS, hεtoY _ hD'S, ← map_pow, conj_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow] at h1
     have h2 : (g * cycThree * g⁻¹)⁻¹ * (g * diagUnits (1 ^ j) (σ ^ j) ((σ ^ 2) ^ j) * g⁻¹) ∈
         StatedScalars (Fin 3) K := by
       rw [← mk_eq_one_iff_mem_statedScalars, map_mul, map_inv, ← h1, inv_mul_cancel]
@@ -312,12 +318,12 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
     exact cycThree_inv_mul_diagUnits_not_mem _ _ _ h2
   have hWb3 : Wb ^ 3 = 1 := by
     apply hεinj
-    rw [map_pow, hWb, hεtoY _ hPS, ← map_pow, conj_pow, cycThree_pow_three, mul_one,
+    rw [map_pow, hWb, hεtoY _ hPS, ← map_pow, conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one,
       mul_inv_cancel, map_one, map_one]
   obtain ⟨w, hwN, hw⟩ := hlift cycThree (cycThree_mem_slPi hπ) (fun s t hs ht =>
     ⟨t, s⁻¹, s * t⁻¹, ht, by rw [inv_pow, hs, inv_one],
       by rw [mul_pow, inv_pow, hs, ht, inv_one, one_mul], by group,
-      by rw [cycThree_conj_diagUnits, diagUnits_inv, diagUnits_mul, inv_one, mul_one, one_mul]⟩)
+      by rw [cycThree_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul, inv_one, mul_one, one_mul]⟩)
   obtain ⟨r, hr, kk, hkk⟩ := exists_pow_three_part w
   set w' : Y := w ^ r with hw'
   have hw'img : (w' : lBar Y) = Wb := by
@@ -367,7 +373,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
   obtain ⟨t, htN, ht⟩ := hlift negSwap (negSwap_mem_slPi _) (fun s t hs ht =>
     ⟨1, t * s⁻¹, s * t⁻¹, one_pow 3, by rw [mul_pow, inv_pow, hs, ht, inv_one, mul_one],
       by rw [mul_pow, inv_pow, hs, ht, inv_one, one_mul], by group,
-      by rw [negSwap_conj_diagUnits, diagUnits_inv, diagUnits_mul, inv_one, mul_one]⟩)
+      by rw [negSwap_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul, inv_one, mul_one]⟩)
   have htd : (t : G) * d * (t : G)⁻¹ = (d : G)⁻¹ := by
     have hmY : (t : G) * d * (t : G)⁻¹ ∈ Y := by
       have := (t * d * t⁻¹ : Y).2
@@ -475,7 +481,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
           calc β * (w' : G) = (w' : G) * β * (w' : G)⁻¹ * (w' : G) := by rw [hw'B β hβ]
             _ = (w' : G) * β := by group
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hle ha)).symm
-    obtain ⟨j, -, hj⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3
+    obtain ⟨j, -, hj⟩ := exists_pow_lt_three_of_mem_zpowers hd3
       (hAYd _ hw'A w'.2)
     apply hWbD j
     rw [← hw'img, ← hd, ← QuotientGroup.mk_pow]
@@ -498,7 +504,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
   have hxA : ∀ a₀ ∈ A, a₀⁻¹ * (x * a₀ * x⁻¹) ∈ Subgroup.zpowers b := by
     intro a₀ ha₀
     have ha₀' : a₀ ∈ Subgroup.zpowers c ⊔ (A ⊓ L) := hAc ▸ ha₀
-    obtain ⟨i, β, hβ, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ L)
+    obtain ⟨i, β, hβ, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ L)
       (fun h hh => hcomm h (Subgroup.mem_inf.mp hh).1 c hcA) ha₀'
     have e1 : x * (c ^ i * β) * x⁻¹ = (x * c * x⁻¹) ^ i * (x * β * x⁻¹) := by
       rw [conj_zpow]
@@ -554,8 +560,8 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
   have hscal : ∀ (l : Kˣ) (X Z : GL (Fin 3) K), Z * (GeneralLinearGroup.scalar (Fin 3) l * X) *
       Z⁻¹ * (GeneralLinearGroup.scalar (Fin 3) l * X)⁻¹ = Z * X * Z⁻¹ * X⁻¹ := by
     intro l X Z
-    have hc1 := scalar_mul_comm l Z
-    have hc2 := scalar_mul_comm l (Z * X * Z⁻¹ * X⁻¹)
+    have hc1 := km4_scalar_comm l Z
+    have hc2 := km4_scalar_comm l (Z * X * Z⁻¹ * X⁻¹)
     calc Z * (GeneralLinearGroup.scalar (Fin 3) l * X) * Z⁻¹ *
           (GeneralLinearGroup.scalar (Fin 3) l * X)⁻¹ =
         (Z * GeneralLinearGroup.scalar (Fin 3) l) * X * Z⁻¹ * X⁻¹ *
@@ -646,7 +652,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
     ⟨1, Subtype.ext (by simpa using hE₀e.2 z z.2)⟩
   have hE₀Y : (A ⊓ L) ⊔ Subgroup.zpowers k₀ ≤ Subgroup.normalizer (Y : Set G) :=
     sup_le (fun β hβ => hAL hβ.1)
-      (Subgroup.zpowers_le.mpr (thetaQuotCentralizer_le_normalizer Y hk₀K))
+      (Subgroup.zpowers_le.mpr (Sec12.thetaQuotCentralizer_le_normalizer' Y hk₀K))
   obtain ⟨V, hV1, hV2, hVinv⟩ := exists_two_subgroup_of_frame e g
   have hE₀N : (A ⊓ L) ⊔ Subgroup.zpowers k₀ ≤
       Subgroup.normalizer ((Sec10.thetaPreimage Y V : Subgroup G) : Set G) := by
@@ -726,7 +732,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
   have hw₃mem : (w₃ : G) ∈ Subgroup.zpowers k₀ ⊔ (A ⊓ L) := by
     rw [sup_comm, ← hEq]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-  obtain ⟨i, β, hβ, hw₃eq⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ L)
+  obtain ⟨i, β, hβ, hw₃eq⟩ := exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ L)
     (fun h hh => (hk₀B h hh).symm) hw₃mem
   rw [hBbd] at hβ
   obtain ⟨i₁, -, j₁, -, hβeq⟩ := Item21Late2Proof.exists_pow_mul_pow_of_mem_sup hbd hb3 hd3 hβ
@@ -739,7 +745,7 @@ theorem false_of_typeC_l (hcfg : Config2130 G A E U c L) (h9 : Nat.card (A ⊓ L
       change ε (w₃ : lBar Y) = _
       rw [hw₃img, hWb, hεtoY _ hPS])
   have h3 := ActsVia.inv_mul_mem hK hq hge h2 h1
-  rw [one_mul, one_mul, conj_pow, diagUnits_pow,
+  rw [one_mul, one_mul, conj_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow,
     show (g * cycThree * g⁻¹)⁻¹ * (g * diagUnits (1 ^ j₁) (σ ^ j₁) ((σ ^ 2) ^ j₁) * g⁻¹) =
       g⁻¹⁻¹ * (cycThree⁻¹ * diagUnits (1 ^ j₁) (σ ^ j₁) ((σ ^ 2) ^ j₁)) * g⁻¹ by group,
     inv_conj_mem_statedScalars_iff] at h3

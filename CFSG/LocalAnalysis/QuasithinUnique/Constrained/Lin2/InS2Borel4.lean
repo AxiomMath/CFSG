@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Borel3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Borel2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,7 +21,7 @@ include B
 
 theorem R₂_le_normalizer_R₁ :
     thompsonJ S ⊓ conjR L t ≤ Subgroup.normalizer ((thompsonJ S ⊓ L : Subgroup G) : Set G) :=
-  le_normalizer_of_commute fun a ha b hb => B.comm_elem a ha.2 b hb.2
+  le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a ha.2 b hb.2
 
 theorem exists_torus : ∃ D₁ D₂ : Subgroup G,
     BlockTorus L (thompsonJ S ⊓ L) D₁ n ∧ BlockTorus (conjR L t) (thompsonJ S ⊓ conjR L t) D₂ n ∧
@@ -54,10 +56,10 @@ theorem exists_torus : ∃ D₁ D₂ : Subgroup G,
     rw [eq_bot_iff]
     rintro y ⟨hyP, hyT⟩
     have hyP' : y ∈ (thompsonJ S ⊓ L) ⊔ (thompsonJ S ⊓ conjR L t) := B.S_inf_L₀_eq ▸ hyP
-    obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := (mem_sup_iff_of_le_normalizer B.R₂_le_normalizer_R₁).1 hyP'
+    obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' B.R₂_le_normalizer_R₁).1 hyP'
     have hN : T₂ ≤ Subgroup.normalizer (T₁ : Set G) :=
-      le_normalizer_of_commute fun a ha b hb => hTT₁ a ha b hb
-    obtain ⟨t₁, ht₁, t₂, ht₂, hy⟩ := (mem_sup_iff_of_le_normalizer hN).1 hyT
+      le_normalizer_of_elementwise_commute fun a ha b hb => hTT₁ a ha b hb
+    obtain ⟨t₁, ht₁, t₂, ht₂, hy⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hyT
     have hz : t₁⁻¹ * r₁ = t₂ * r₂⁻¹ := by
       calc t₁⁻¹ * r₁ = t₁⁻¹ * (r₁ * r₂) * r₂⁻¹ := by group
         _ = t₁⁻¹ * (t₁ * t₂) * r₂⁻¹ := by rw [hy]
@@ -112,7 +114,7 @@ theorem exists_torus : ∃ D₁ D₂ : Subgroup G,
         ((thompsonJ S ⊓ L : Subgroup G) : Set G) : Subgroup G) : Set G) := by
       rw [B.S_inf_L₀_eq]
       refine sup_le (fun r₁ hr₁ => Subgroup.le_normalizer ⟨hr₁.2, Subgroup.le_normalizer hr₁⟩) ?_
-      exact le_normalizer_of_commute fun a ha b hb => B.comm_elem a ha.1 b hb.2
+      exact le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a ha.1 b hb.2
     exact hP hr
   have hrB₂ : r ∈ Subgroup.normalizer ((conjR L t ⊓ Subgroup.normalizer
       ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) : Subgroup G) : Set G) := by
@@ -120,7 +122,7 @@ theorem exists_torus : ∃ D₁ D₂ : Subgroup G,
         ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) : Subgroup G) : Set G) := by
       rw [B.S_inf_L₀_eq]
       refine sup_le ?_ (fun r₂ hr₂ => Subgroup.le_normalizer ⟨hr₂.2, Subgroup.le_normalizer hr₂⟩)
-      exact le_normalizer_of_commute fun a ha b hb => (B.comm_elem b hb.2 a ha.1).symm
+      exact le_normalizer_of_elementwise_commute fun a ha b hb => (B.comm_elem b hb.2 a ha.1).symm
     exact hP hr
   have hD₁ : conjR T₁ r ≤ L ⊓ Subgroup.normalizer ((thompsonJ S ⊓ L : Subgroup G) : Set G) := by
     have := conjR_mono hT₁.1 r

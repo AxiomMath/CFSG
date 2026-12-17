@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallAlphaThree
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSP
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactsAlphaWeak
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

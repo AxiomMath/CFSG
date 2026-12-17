@@ -98,7 +98,7 @@ theorem no_hall
   have hU : IsPGroup 2 ↥(m23CtxB.S.subgroupOf Z) :=
     hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSZ).symm
   obtain ⟨H, hUH, hHq, hk2, hk5⟩ :=
-    M24a.exists_hall_two_p hZs (m23CtxB.S.subgroupOf Z) hU 5 (by norm_num)
+    M23Excl.exists_hall_two_p' hZs (m23CtxB.S.subgroupOf Z) hU 5 (by norm_num)
   have hSH : m23CtxB.S ≤ H.map Z.subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hSZ]
     exact Subgroup.map_mono hUH

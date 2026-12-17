@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem mul_inv_mem {s : G} (hsS : s ∈ S) (hsT : s ∉ T) : s * x⁻¹ ∈ T :
 theorem swap [Finite G] {s : G} (hsS : s ∈ S) (hsT : s ∉ T) :
     (∀ p ∈ P₁, s * p * s⁻¹ ∈ Q) ∧ (∀ q ∈ Q, s * q * s⁻¹ ∈ P₁) :=
   hs.toCaseC3.conj_swap hs.max (hs.top_le_normalizer hsS) hsT
-    (CaseC3.exists_pow_eq_one_of_mem hs.isPGroup_top hsS)
+    (Quasithin.St84.Setup.exists_pow_two_of_mem hs.isPGroup_top hsS)
 
 theorem conj_mem_sup [Finite G] {w : G} (hw : w ∈ Q ⊔ P₁) : x * w * x⁻¹ ∈ Q ⊔ P₁ :=
   hs.partC.conj_mem_sup_of_mem_normalizer hs.quaternion_right.some hs.mem_normalizer hw

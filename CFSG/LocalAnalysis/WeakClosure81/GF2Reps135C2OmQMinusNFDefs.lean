@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpWitness
+import CFSG.Mathlib.Data.Fintype.Sum
 
 public section
 
@@ -87,14 +88,6 @@ private theorem omqnfdf_filter_lt (m j : ℕ) (h : j ≤ m) :
       exact ⟨⟨x, by omega⟩, hx, rfl⟩
   rw [← Finset.card_map Fin.valEmbedding, this, Finset.card_range]
 
-private theorem omqnfdf_card_sum {m : ℕ} (p : Fin m → Prop) [DecidablePred p] :
-    (Finset.univ.filter fun x : Fin m ⊕ Fin m => p (Sum.elim id id x)).card =
-      2 * (Finset.univ.filter p).card := by
-  rw [Finset.card_filter, Finset.card_filter, Fintype.sum_sum_type]
-  simp only [Sum.elim_inl, Sum.elim_inr, id_eq]
-  rw [two_mul]
-  congr 1
-
 theorem omqnfSignC_card {m j : ℕ} (h : j ≤ m) :
     (Finset.univ.filter fun a : Fin m => omqnfSignC m j a = -1).card = j := by
   have : (Finset.univ.filter fun a : Fin m => omqnfSignC m j a = -1) =
@@ -134,11 +127,11 @@ theorem omqnf_spMonoPerm_mul_self_C (m j : ℕ) :
   rw [this, spMonoPerm_one]
 
 theorem omqnf_support_card_A {m r : ℕ} (h : 2 * r ≤ m) :
-    (spMonoPerm (omqnfPermA m r) 1).support.card = 4 * r := by
-  have hmoved : (spMonoPerm (omqnfPermA m r) 1).support =
+    (spMonoPerm (omqnfPermA m r) 1).supportFinset.card = 4 * r := by
+  have hmoved : (spMonoPerm (omqnfPermA m r) 1).supportFinset =
       Finset.univ.filter fun x : Fin m ⊕ Fin m => (Sum.elim id id x).val < 2 * r := by
     ext x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     have key : ∀ a : Fin m, omqnfPermA m r a ≠ a ↔ a.val < 2 * r := by
       intro a
@@ -160,11 +153,11 @@ theorem omqnf_support_card_A {m r : ℕ} (h : 2 * r ≤ m) :
   ring
 
 theorem omqnf_support_card_C {m j : ℕ} (h : j ≤ m) :
-    (spMonoPerm (1 : Equiv.Perm (Fin m)) (omqnfSignC m j)).support.card = 2 * j := by
-  have hmoved : (spMonoPerm (1 : Equiv.Perm (Fin m)) (omqnfSignC m j)).support =
+    (spMonoPerm (1 : Equiv.Perm (Fin m)) (omqnfSignC m j)).supportFinset.card = 2 * j := by
+  have hmoved : (spMonoPerm (1 : Equiv.Perm (Fin m)) (omqnfSignC m j)).supportFinset =
       Finset.univ.filter fun x : Fin m ⊕ Fin m => (Sum.elim id id x).val < j := by
     ext x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     rcases x with a | a
     · rw [spMonoPerm_inl]

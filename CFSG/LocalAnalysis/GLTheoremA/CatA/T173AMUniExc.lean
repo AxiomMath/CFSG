@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcHc
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcMark
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcStd
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +31,7 @@ theorem uni_exceptional {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
   have hq : CFSG.Open.IsQuasisimple ↥S := hcfg.qs
   set Z : Subgroup Ω := (CFSG.pCore 2 ↥S).map S.subtype with hZdef
   have hZn : Z.Normal := uexc_twoCore_normal hS
-  have hZ2 : IsPGroup 2 Z := uexc_twoCore_isPGroup S
+  have hZ2 : IsPGroup 2 Z := RankThreeTheoremC.TenThirteen.isPGroup_map_pCore S
   have hZS : Z ≤ S := uexc_twoCore_le S
   have hZc : Z ≤ Subgroup.centralizer (S : Set Ω) := uexc_twoCore_le_centralizer hq
   let π : Ω →* Ω ⧸ Z := QuotientGroup.mk' Z
@@ -48,10 +50,10 @@ theorem uni_exceptional {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
   have hNZ : ¬ p ∣ Nat.card Z := by
     rw [hker] at hN
     exact hN
-  have hSperf : ⁅S, S⁆ = S := uexc_commutator_self hq.1
+  have hSperf : ⁅S, S⁆ = S := commutator_self_eq_of_commutator_eq_top hq.1
   have hKS : K ≤ S := (mcfg_of_cfg173 hcfg).K_le
   have hKq : CFSG.Open.IsQuasisimple ↥K := hcfg.std.2.2.2.2.2.1.2.2
-  have hKperf : ⁅K, K⁆ = K := uexc_commutator_self hKq.1
+  have hKperf : ⁅K, K⁆ = K := commutator_self_eq_of_commutator_eq_top hKq.1
   obtain ⟨hBel, hBcard, hxmem, hxne⟩ :=
     uexc_B_facts hp hp2 π hk2 hcfg.elem hcfg.mem hcfg.ne_one
   obtain ⟨θ', hmark'⟩ := uexc_uniMarking_map π hq.1 hkc hmark

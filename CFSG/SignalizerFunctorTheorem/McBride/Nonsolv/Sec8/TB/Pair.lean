@@ -17,30 +17,6 @@ namespace TB
 @[expose] def pairFam (Ω₁ Ω₂ : Set (Subgroup G)) : Set (Subgroup G) :=
   {Z | ∃ X ∈ Ω₁, ∃ Y ∈ Ω₂, Z = X ⊓ Y}
 
-theorem map_conj_map_conj (L : Subgroup G) (a b : G) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      L.map (MulAut.conj (b * a)).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨j, hj, rfl⟩, rfl⟩
-    exact ⟨j, hj, by simp [mul_assoc]⟩
-  · rintro ⟨j, hj, rfl⟩
-    exact ⟨_, ⟨j, hj, rfl⟩, by simp [mul_assoc]⟩
-
-theorem map_conj_one (L : Subgroup G) : L.map (MulAut.conj (1 : G)).toMonoidHom = L := by
-  ext x
-  simp
-
-theorem map_conj_map_conj_inv (L : Subgroup G) (a : G) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = L := by
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
-
-theorem map_conj_inv_map_conj (L : Subgroup G) (a : G) :
-    (L.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom = L := by
-  have := map_conj_map_conj_inv L a⁻¹
-  rwa [inv_inv] at this
-
 theorem map_conj_eq_of_mem_stabilizer {A N L : Subgroup G}
     (hN : A ⊓ Subgroup.normalizer (L : Set G) = N) {n : G} (hn : n ∈ N) :
     L.map (MulAut.conj n).toMonoidHom = L :=
@@ -64,11 +40,11 @@ theorem restrict_of_sup_eq (hΩ : IsRegFam A W Ω N) (hA : IsMulCommutative A) (
     intro L hL L' hL'
     obtain ⟨a, ha, rfl⟩ := hΩ.transitive L hL L' hL'
     have ha' : a ∈ N ⊔ B := hsup ▸ ha
-    obtain ⟨n, hn, b, hb, rfl⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+    obtain ⟨n, hn, b, hb, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
       (hcomm x (hΩ.le_left hx) y (hBA hy) : x * y = y * x)).mp ha'
     refine ⟨b, hb, ?_⟩
     have hnb : n * b = b * n := hcomm n (hΩ.le_left hn) b (hBA hb)
-    rw [hnb, ← TB.map_conj_map_conj,
+    rw [hnb, ← Subgroup.map_conj_map_conj,
       TB.map_conj_eq_of_mem_stabilizer (hΩ.stabilizer L hL) hn]
   stabilizer := by
     intro L hL
@@ -103,7 +79,7 @@ theorem isRegFam_pairFam [Finite G] (hA : IsMulCommutative A) (hW : ⁅W, W⁆ =
     obtain ⟨a₁, ha₁, rfl⟩ := h₁.transitive X hX X' hX'
     obtain ⟨a₂, ha₂, rfl⟩ := h₂.transitive Y hY Y' hY'
     have hg : a₂⁻¹ * a₁ ∈ N₁ ⊔ N₂ := by rw [hsup]; exact mul_mem (inv_mem ha₂) ha₁
-    obtain ⟨n₁, hn₁, n₂, hn₂, hn⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+    obtain ⟨n₁, hn₁, n₂, hn₂, hn⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
       (hcomm x (h₁.le_left hx) y (h₂.le_left hy) : x * y = y * x)).mp hg
     have h12 : n₁ * n₂ = n₂ * n₁ := hcomm n₁ (h₁.le_left hn₁) n₂ (h₂.le_left hn₂)
     have hprod : a₁ * n₁⁻¹ = a₂ * n₂ := by
@@ -113,8 +89,8 @@ theorem isRegFam_pairFam [Finite G] (hA : IsMulCommutative A) (hW : ⁅W, W⁆ =
     refine ⟨a₁ * n₁⁻¹, mul_mem ha₁ (inv_mem (h₁.le_left hn₁)), ?_⟩
     rw [hconj]
     congr 1
-    · rw [← map_conj_map_conj, map_conj_eq_of_mem_stabilizer (h₁.stabilizer X hX) (inv_mem hn₁)]
-    · rw [hprod, ← map_conj_map_conj, map_conj_eq_of_mem_stabilizer (h₂.stabilizer Y hY) hn₂]
+    · rw [← Subgroup.map_conj_map_conj, map_conj_eq_of_mem_stabilizer (h₁.stabilizer X hX) (inv_mem hn₁)]
+    · rw [hprod, ← Subgroup.map_conj_map_conj, map_conj_eq_of_mem_stabilizer (h₂.stabilizer Y hY) hn₂]
   have hne_bot : ∀ Z ∈ pairFam Ω₁ Ω₂, Z ≠ ⊥ := by
     have hex : ∃ Z ∈ pairFam Ω₁ Ω₂, Z ≠ ⊥ := by
       by_contra! hall

@@ -35,7 +35,7 @@ theorem MinCex.goodFourD_of_noncommute (h : E18_6 r) (h4 : E18_4C r)
     TwinThmEW.GoodFourWD (S : Subgroup G) H W t := by
   classical
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := TwinThmEW.etaMeet_of_gen hΩ
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   obtain ⟨-, hWS, hWn⟩ := c.stand.hW
@@ -47,13 +47,13 @@ theorem MinCex.goodFourD_of_noncommute (h : E18_6 r) (h4 : E18_4C r)
     (fun hM' hR₀ hR₀M hR₀S => by
       obtain ⟨-, u, hu, hu4⟩ := c.exists_order_four_of_inf_W hA hM hM' hR₀ hR₀M hR₀S
       exact ⟨u, hu, hu4⟩)
-    (inf_S_eq_of_mem_RSet' hΩ c.stand.mem hRR hRK hRS) (Sec6Gen.isQuatSub_of_mem_RSet hΩ hRR)
+    (TwinThmE.inf_S_eq_of_mem_RSet hΩ c.stand.mem hRR hRK hRS) (Sec6Gen.isQuatSub_of_mem_RSet hΩ hRR)
     (fun hx1 => c.centralizer_ne_top h hx1)
     (fun hK₃tw hK₄tw hne43 hR₃ hR₃K hR₃S hR₄ hR₄K hR₄S hK₄tw' x hx1 hx2 hA2 hsup hXne =>
       (c.renameTwin hK₃tw hR₃ hR₃K hR₃S hK₄tw hne43 hR₄ hR₄K hR₄S).centralizer_le_H' h4 hK₄tw'
         hne43 hR₄ hR₄K hR₄S hA2 ⟨x, hx1, hx2, rfl⟩ hsup hXne)
     c.stand.mem hRR hRK hRS hWS hWn hK'tw hne hR' hR'K' hR'S
-    (inf_S_eq_of_mem_RSet' hΩ hK'tw.1 hR' hR'K' hR'S) hz ht htS hnc
+    (TwinThmE.inf_S_eq_of_mem_RSet hΩ hK'tw.1 hR' hR'K' hR'S) hz ht htS hnc
     (c.exists_two_twins hz hzW hzH hSylz hg ht htS hnc (K' := K'))
 
 theorem MinCex.orbit4_false (c : MinCex r Ω K S R W H) {z g t d₁ d₂ : G}
@@ -67,7 +67,7 @@ theorem MinCex.orbit4_false (c : MinCex r Ω K S R W H) {z g t d₁ d₂ : G}
     (m₁ : conjSub d₁ (conjSub g K) ≠ conjSub g K) (m₂ : conjSub d₂ (conjSub g K) ≠ conjSub g K)
     (m₃ : conjSub (d₁ * d₂) (conjSub g K) ≠ conjSub g K) : False := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   obtain ⟨-, hWS, hWn⟩ := c.stand.hW
   have hSH : (S : Subgroup G) ≤ H := c.sylow_le hA

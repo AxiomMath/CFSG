@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FCover
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma82
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem c25Rho_ker {K B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (K : Set 
     (c25Rho hBN).ker = (dQ K).subgroupOf B := by
   ext b
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  exact (LocalBalance.Lemma54Ns.mem_centralizerQuot_iff_barAut' 3 (J := K)
+  exact (LocalBalance.mem_centralizerQuot_iff_barAut 3 (J := K)
     (Subgroup.inclusion hBN b)).symm
 
 theorem c25Rho_apply_mk {K B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (K : Set G)) (b : B)
@@ -60,9 +61,9 @@ theorem c25_exists_centralized {K E : Subgroup G} (hEN : E ≤ Subgroup.normaliz
     rw [Subgroup.mem_normalizer_iff]
     intro n
     constructor
-    · exact fun hn => conj_mem_glaPPrimeCoreOf ha hn
+    · exact fun hn => LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf ha hn
     · intro hn
-      have := conj_mem_glaPPrimeCoreOf (K.inv_mem ha) hn
+      have := LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (K.inv_mem ha) hn
       simpa [mul_assoc] using this
   have hVp : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 K) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (coprime_card_glaPPrimeCoreOf K)
@@ -77,9 +78,9 @@ theorem c25_exists_centralized {K E : Subgroup G} (hEN : E ≤ Subgroup.normaliz
         show ((e * (k₀ : G) * e⁻¹)⁻¹ * (k₀ : G)) = e * (k₀ : G)⁻¹ * e⁻¹ * (k₀ : G)
         group
       have h3 := (GLAPPrimeCoreOf 3 K).inv_mem h2
-      have h4 := conj_mem_glaPPrimeCoreOf (A := K) (a := (k₀ : G)) k₀.2 h3
+      have h4 := LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (A := K) (a := (k₀ : G)) k₀.2 h3
       simpa [mul_assoc] using h4)
-  obtain ⟨hvK, hv'⟩ := mem_glaPPrimeCoreOf_iff.1 hv
+  obtain ⟨hvK, hv'⟩ := LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 hv
   refine ⟨(k₀ : G) * v, K.mul_mem k₀.2 hvK, Subgroup.mem_centralizer_iff.2 fun e he => ?_, ?_⟩
   · exact mul_inv_eq_iff_eq_mul.1 (hfix e he)
   · show QuotientGroup.mk (k₀ * ⟨v, hvK⟩ : ↥K) = QuotientGroup.mk k₀
@@ -109,3 +110,32 @@ theorem c25_barX_centralizer {K E : Subgroup G} (hEN : E ≤ Subgroup.normalizer
     exact ⟨⟨k, hk⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨hk, hkC⟩), hkm⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem mem_c25Fix_zpowers {Y : Type*} [Group Y] (a : MulAut Y) (y : Y) :
+    y ∈ c25Fix (Subgroup.zpowers a) ↔ a y = y := by
+  constructor
+  · intro h
+    exact h a (Subgroup.mem_zpowers a)
+  · intro h α hα
+    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hα
+    have key : ∀ n : ℤ, (a ^ n) y = y := by
+      intro n
+      induction n using Int.induction_on with
+      | zero => simp
+      | succ k ih =>
+        rw [zpow_add_one, MulAut.mul_apply, h]
+        exact ih
+      | pred k ih =>
+        have h' : a⁻¹ y = y := by
+          conv_lhs => rw [← h]
+          simp
+        rw [zpow_sub_one, MulAut.mul_apply, h']
+        exact ih
+    exact key n
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3

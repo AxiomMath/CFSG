@@ -75,7 +75,7 @@ theorem exists_quotient_quadSpace (B : LinearMap.BilinForm K D) (Qf : D → K)
       refine (hmemN _).mpr fun f => ?_
       have h := hρB a e ((ρ a).symm f)
       rw [LinearEquiv.apply_symm_apply] at h
-      rw [LinearEquiv.coe_coe, h]
+      rw [LinearEquiv.coe_toLinearMap, h]
       exact (hmemN e).mp he _
     · refine ⟨(ρ a).symm e, (hmemN _).mpr fun f => ?_, by simp⟩
       have h := hρB a ((ρ a).symm e) f

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsC
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 namespace CFSG.Quasithin.H13
@@ -53,7 +54,7 @@ theorem ch5L2ChoiceExists_of_F4 (h510 : Stmt5_1_10_F4) (hRP : RankTwoParabolicFa
     have hS₀O : S₀ ≤ pCoreOf 2 (M ⊓ oTwoUpper H) :=
       le_pCoreOf_of_le_normalizer 2 hS₀MK hMKS hS₀.2.1
     have hS₀T : S₀ ≤ T ⊓ oTwoUpper H := hS₀O.trans (F7.isSylowTwoOf_pCoreOf_le hTsyl)
-    exact eq_of_isSylowTwoOf_of_le hS₀ hS₀T inf_le_right hTK.2.1
+    exact KGC31.eq_of_isSylowTwoOf_le hS₀ hS₀T inf_le_right hTK.2.1
   have hB₀ : oTwoUpper H ⊓ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) =
       M ⊓ oTwoUpper H := by
     rw [hMK, hS₀eq]
@@ -105,7 +106,7 @@ theorem ch5L2ChoiceExists_of_F4 (h510 : Stmt5_1_10_F4) (hRP : RankTwoParabolicFa
         exact sup_eq_left.mpr hPS
       rw [hcomap] at hx1
       have hxN : (x : G) ∈ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) :=
-        mem_normalizer_of_mem_normalizer_subgroupOf inf_le_right hx1
+        OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right hx1
       have hxP : x ∈ P.subgroupOf (oTwoUpper H) := by
         rw [Subgroup.mem_subgroupOf]
         exact hBP ⟨x.2, hxN⟩

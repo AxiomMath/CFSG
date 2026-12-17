@@ -112,3 +112,23 @@ theorem excClubHyp_of {p : ℕ} (h1131 : I1131At G p) (h1411 : I1411At G p)
   club_diag := h1122
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T156
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+
+end CFSG.LocalAnalysis.GLTheoremA.T156
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S9
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement Pointwise
+
+public theorem isChevSimple_congr {r : ℕ} {S S' : Type} [Group S] [Group S'] (e : S ≃* S') :
+    IsChevSimple r S ↔ IsChevSimple r S' := by
+  unfold IsChevSimple
+  rw [catalogIs_congr e, catalogIs_congr e]
+
+end CFSG.LocalAnalysis.GLTheoremA.S9

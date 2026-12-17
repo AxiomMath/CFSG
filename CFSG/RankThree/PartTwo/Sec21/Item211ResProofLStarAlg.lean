@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ResProofSplitNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -216,15 +218,10 @@ namespace A4On
 variable {B : Subgroup G} {s t g : G} (h : A4On B s t g)
 include h
 
-omit h in
-theorem conj_mem {x b : G} (hx : x ∈ Subgroup.normalizer (B : Set G)) (hb : b ∈ B) :
-    x * b * x⁻¹ ∈ B :=
-  (Subgroup.mem_normalizer_iff.mp hx b).mp hb
-
 theorem st2 : SameOn B ((s * t) * (s * t)) 1 := by
   rw [sameOn_one_iff]
   intro b hb
-  have hc : t * b * t⁻¹ ∈ B := A4On.conj_mem h.ht hb
+  have hc : t * b * t⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.ht hb
   have h1 := h.st.symm _ hc
   have h2 : t * t * b * (t * t)⁻¹ = b := by simpa using h.t2 b hb
   have h3 : s * s * b * (s * s)⁻¹ = b := by simpa using h.s2 b hb
@@ -236,7 +233,7 @@ theorem st2 : SameOn B ((s * t) * (s * t)) 1 := by
 
 theorem tst : SameOn B (t * (s * t)) s := by
   intro b hb
-  have hc : t * b * t⁻¹ ∈ B := A4On.conj_mem h.ht hb
+  have hc : t * b * t⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.ht hb
   have h1 := h.st.symm _ hc
   have h2 : t * t * b * (t * t)⁻¹ = b := by simpa using h.t2 b hb
   calc t * (s * t) * b * (t * (s * t))⁻¹ = (t * s) * (t * b * t⁻¹) * (t * s)⁻¹ := by group
@@ -247,7 +244,7 @@ theorem tst : SameOn B (t * (s * t)) s := by
 theorem gst : SameOn B (g * (s * t) * g⁻¹) s := by
   intro b hb
   have hc : g * t * g⁻¹ * b * (g * t * g⁻¹)⁻¹ ∈ B :=
-    A4On.conj_mem (Subgroup.mul_mem _ (Subgroup.mul_mem _ h.hg h.ht) (Subgroup.inv_mem _ h.hg)) hb
+    conj_mem_of_mem_normalizer' (Subgroup.mul_mem _ (Subgroup.mul_mem _ h.hg h.ht) (Subgroup.inv_mem _ h.hg)) hb
   calc g * (s * t) * g⁻¹ * b * (g * (s * t) * g⁻¹)⁻¹
       = (g * s * g⁻¹) * ((g * t * g⁻¹) * b * (g * t * g⁻¹)⁻¹) * (g * s * g⁻¹)⁻¹ := by group
     _ = t * ((s * t) * b * (s * t)⁻¹) * t⁻¹ := by
@@ -281,7 +278,7 @@ theorem fixST_normalized : ∀ x ∈ ({s, t, g} : Set G), ∀ y ∈ fixST B s t,
   rcases hx with rfl | rfl | rfl
   · rw [hsy]; exact hy
   · rw [hty]; exact hy
-  · have hgy : x * y * x⁻¹ ∈ B := A4On.conj_mem h.hg hyB
+  · have hgy : x * y * x⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.hg hyB
     have h1 : t * (x * y * x⁻¹) * t⁻¹ = x * y * x⁻¹ := by
       rw [← h.gs _ hgy]
       calc x * s * x⁻¹ * (x * y * x⁻¹) * (x * s * x⁻¹)⁻¹ = x * (s * y * s⁻¹) * x⁻¹ := by group
@@ -362,27 +359,6 @@ theorem A4On.false_of_order_nine [Finite G] {B X : Subgroup G} {s t g : G} (h : 
     (h.st.mono hXB) (nontriv h.hs hqs h.s2 h.s1) (nontriv h.ht hqt h.t2 h.t1)
     (nontriv (Subgroup.mul_mem _ h.hs h.ht) hqst h.st2 h.st1) (h.gs.mono hXB) (h.gt.mono hXB)
 
-theorem mem_normalizer_of_conj_mem [Finite G] {F : Subgroup G} {x : G}
-    (h : ∀ y ∈ F, x * y * x⁻¹ ∈ F) : x ∈ Subgroup.normalizer (F : Set G) := by
-  have hpow : ∀ k : ℕ, ∀ y ∈ F, x ^ k * y * (x ^ k)⁻¹ ∈ F := by
-    intro k
-    induction k with
-    | zero => intro y hy; simpa using hy
-    | succ k ih =>
-      intro y hy
-      have := ih _ (h y hy)
-      rwa [show x ^ k * (x * y * x⁻¹) * (x ^ k)⁻¹ = x ^ (k + 1) * y * (x ^ (k + 1))⁻¹ by group]
-        at this
-  have hfin : IsOfFinOrder x := isOfFinOrder_of_finite x
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have hk : x⁻¹ = x ^ (orderOf x - 1) := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_add_cancel hfin.orderOf_pos,
-      pow_orderOf_eq_one]
-  have := hpow (orderOf x - 1) _ hy
-  rwa [← hk, inv_inv, show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
-
 theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h : A4On B s t g)
     (hB : CFSG.Assembly.IsElemAbelian 3 B) (h27 : Nat.card B = 27) (hXB : X ≤ B)
     (hX3 : Nat.card X = 3) (hsX : s ∈ Subgroup.normalizer (X : Set G))
@@ -406,7 +382,7 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
   have hXF : X ≤ F := fun x hx => A4On.mem_fixST.mpr ⟨hXB hx, hfix hqs x hx, hfix hqt x hx⟩
   have hFB : F ≤ B := inf_le_left
   have hFnorm : ∀ x ∈ ({s, t, g} : Set G), x ∈ Subgroup.normalizer (F : Set G) :=
-    fun x hx => mem_normalizer_of_conj_mem (h.fixST_normalized x hx)
+    fun x hx => mem_normalizer_of_forall_conj_mem (h.fixST_normalized x hx)
   have hsF := hFnorm s (by simp)
   have htF := hFnorm t (by simp)
   have hgF := hFnorm g (by simp)
@@ -433,8 +409,8 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
     set τf : G → G := fun y => y * (s * y * s⁻¹) * (t * y * t⁻¹) * ((s * t) * y * (s * t)⁻¹)
       with hτf
     have hτB : ∀ y ∈ B, τf y ∈ B := fun y hy =>
-      B.mul_mem (B.mul_mem (B.mul_mem hy (A4On.conj_mem h.hs hy)) (A4On.conj_mem h.ht hy))
-        (A4On.conj_mem hu hy)
+      B.mul_mem (B.mul_mem (B.mul_mem hy (conj_mem_of_mem_normalizer' h.hs hy)) (conj_mem_of_mem_normalizer' h.ht hy))
+        (conj_mem_of_mem_normalizer' hu hy)
     have hcomm4 : ∀ {a b c d : G}, a ∈ B → b ∈ B → c ∈ B → d ∈ B →
         (a * b * c * d = b * a * d * c) ∧ (a * b * c * d = c * d * a * b) ∧
           (a * b * c * d = a * c * d * b) := by
@@ -450,7 +426,7 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
     have htt : ∀ y ∈ B, (t * t) * y * (t * t)⁻¹ = y := fun y hy => by simpa using h.t2 y hy
     have hsst : ∀ y ∈ B, (s * (s * t)) * y * (s * (s * t))⁻¹ = t * y * t⁻¹ := fun y hy => by
       rw [show s * (s * t) * y * (s * (s * t))⁻¹ = (s * s) * (t * y * t⁻¹) * (s * s)⁻¹ by group,
-        hss _ (A4On.conj_mem h.ht hy)]
+        hss _ (conj_mem_of_mem_normalizer' h.ht hy)]
     have hts : ∀ y ∈ B, (t * s) * y * (t * s)⁻¹ = (s * t) * y * (s * t)⁻¹ := fun y hy =>
       (h.st y hy).symm
     have hsts : ∀ y ∈ B, (s * t * s) * y * (s * t * s)⁻¹ = t * y * t⁻¹ := fun y hy => by
@@ -463,9 +439,9 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
     have htst : ∀ y ∈ B, (t * (s * t)) * y * (t * (s * t))⁻¹ = s * y * s⁻¹ := h.tst
     have hτF : ∀ y ∈ B, τf y ∈ F := by
       intro y hy
-      have hsy := A4On.conj_mem h.hs hy
-      have hty := A4On.conj_mem h.ht hy
-      have huy := A4On.conj_mem hu hy
+      have hsy := conj_mem_of_mem_normalizer' h.hs hy
+      have hty := conj_mem_of_mem_normalizer' h.ht hy
+      have huy := conj_mem_of_mem_normalizer' hu hy
       refine A4On.mem_fixST.mpr ⟨hτB y hy, ?_, ?_⟩
       · calc s * τf y * s⁻¹ = (s * y * s⁻¹) * ((s * s) * y * (s * s)⁻¹) *
               ((s * t) * y * (s * t)⁻¹) * ((s * (s * t)) * y * (s * (s * t))⁻¹) := by
@@ -486,12 +462,12 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
         mul_comm := fun x y => Subtype.ext (hcommB _ x.2 _ y.2) }
       have e : ∀ x : G, ∀ a b : B, x * ((a : G) * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) :=
         fun x a b => by group
-      have hsy : s * (y : G) * s⁻¹ ∈ B := A4On.conj_mem h.hs y.2
-      have hsz : s * (z : G) * s⁻¹ ∈ B := A4On.conj_mem h.hs z.2
-      have hty : t * (y : G) * t⁻¹ ∈ B := A4On.conj_mem h.ht y.2
-      have htz : t * (z : G) * t⁻¹ ∈ B := A4On.conj_mem h.ht z.2
-      have huy : (s * t) * (y : G) * (s * t)⁻¹ ∈ B := A4On.conj_mem hu y.2
-      have huz : (s * t) * (z : G) * (s * t)⁻¹ ∈ B := A4On.conj_mem hu z.2
+      have hsy : s * (y : G) * s⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.hs y.2
+      have hsz : s * (z : G) * s⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.hs z.2
+      have hty : t * (y : G) * t⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.ht y.2
+      have htz : t * (z : G) * t⁻¹ ∈ B := conj_mem_of_mem_normalizer' h.ht z.2
+      have huy : (s * t) * (y : G) * (s * t)⁻¹ ∈ B := conj_mem_of_mem_normalizer' hu y.2
+      have huz : (s * t) * (z : G) * (s * t)⁻¹ ∈ B := conj_mem_of_mem_normalizer' hu z.2
       have key : ∀ y₀ z₀ y₁ z₁ y₂ z₂ y₃ z₃ : B,
           (y₀ * z₀) * (y₁ * z₁) * (y₂ * z₂) * (y₃ * z₃) =
             (y₀ * y₁ * y₂ * y₃) * (z₀ * z₁ * z₂ * z₃) := fun _ _ _ _ _ _ _ _ => by ac_rfl
@@ -565,9 +541,9 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
     have hYs : ∀ y ∈ Y, s * y * s⁻¹ ∈ Y := by
       intro y hy
       obtain ⟨hyB, hτ1⟩ := (hmemY y).mp hy
-      have hsy := A4On.conj_mem h.hs hyB
-      have hty := A4On.conj_mem h.ht hyB
-      have huy := A4On.conj_mem hu hyB
+      have hsy := conj_mem_of_mem_normalizer' h.hs hyB
+      have hty := conj_mem_of_mem_normalizer' h.ht hyB
+      have huy := conj_mem_of_mem_normalizer' hu hyB
       refine (hmemY _).mpr ⟨hsy, ?_⟩
       calc τf (s * y * s⁻¹) = (s * y * s⁻¹) * ((s * s) * y * (s * s)⁻¹) *
             ((t * s) * y * (t * s)⁻¹) * ((s * t * s) * y * (s * t * s)⁻¹) := by
@@ -579,9 +555,9 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
     have hYt : ∀ y ∈ Y, t * y * t⁻¹ ∈ Y := by
       intro y hy
       obtain ⟨hyB, hτ1⟩ := (hmemY y).mp hy
-      have hsy := A4On.conj_mem h.hs hyB
-      have hty := A4On.conj_mem h.ht hyB
-      have huy := A4On.conj_mem hu hyB
+      have hsy := conj_mem_of_mem_normalizer' h.hs hyB
+      have hty := conj_mem_of_mem_normalizer' h.ht hyB
+      have huy := conj_mem_of_mem_normalizer' hu hyB
       refine (hmemY _).mpr ⟨hty, ?_⟩
       calc τf (t * y * t⁻¹) = (t * y * t⁻¹) * ((s * t) * y * (s * t)⁻¹) *
             ((t * t) * y * (t * t)⁻¹) * ((s * t * t) * y * (s * t * t)⁻¹) := by
@@ -593,10 +569,10 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
     have hYg : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y := by
       intro y hy
       obtain ⟨hyB, hτ1⟩ := (hmemY y).mp hy
-      have hsy := A4On.conj_mem h.hs hyB
-      have hty := A4On.conj_mem h.ht hyB
-      have huy := A4On.conj_mem hu hyB
-      have hgy := A4On.conj_mem h.hg hyB
+      have hsy := conj_mem_of_mem_normalizer' h.hs hyB
+      have hty := conj_mem_of_mem_normalizer' h.ht hyB
+      have huy := conj_mem_of_mem_normalizer' hu hyB
+      have hgy := conj_mem_of_mem_normalizer' h.hg hyB
       refine (hmemY _).mpr ⟨hgy, ?_⟩
       have e1 : s * (g * y * g⁻¹) * s⁻¹ = g * ((s * t) * y * (s * t)⁻¹) * g⁻¹ := by
         rw [← h.gst _ hgy]
@@ -614,8 +590,8 @@ theorem A4On.false_of_order_three [Finite G] {B X : Subgroup G} {s t g : G} (h :
             group
         _ = g * τf y * g⁻¹ := by rw [(hcomm4 hyB huy hsy hty).2.2]
         _ = 1 := by rw [hτ1]; group
-    exact h.false_of_order_nine hB h27 hYB hYcard (mem_normalizer_of_conj_mem hYs)
-      (mem_normalizer_of_conj_mem hYt) (mem_normalizer_of_conj_mem hYg)
+    exact h.false_of_order_nine hB h27 hYB hYcard (mem_normalizer_of_forall_conj_mem hYs)
+      (mem_normalizer_of_forall_conj_mem hYt) (mem_normalizer_of_forall_conj_mem hYg)
   · exact h.false_of_order_nine hB h27 hFB hF9 hsF htF hgF
 
 theorem A4On.eq_bot_or_eq [Finite G] {B X : Subgroup G} {s t g : G} (h : A4On B s t g)

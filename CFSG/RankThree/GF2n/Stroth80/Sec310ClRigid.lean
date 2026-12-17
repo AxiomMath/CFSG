@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClScalar
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPairDefs
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClQuad
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -114,7 +116,7 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
   have hκs : κ = Q s := by
     have h0 := hκ s
     rw [hQ'.2.2.1, hse, one_pow, mul_one] at h0
-    linear_combination -h0 - (Q s) * (two_eq_zero_K (K := K))
+    linear_combination -h0 - (Q s) * (Smith81.seg_two (K := K))
   have hWQ : ∀ w, F w e = 0 → F w f = 0 → Q w = a w := by
     intro w hwe hwf
     obtain ⟨g, hg, hgw⟩ := ha.1 w hwe hwf
@@ -138,12 +140,12 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
     rw [hw₀def]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hse,
       hfe, form_self halt]
-    linear_combination (two_eq_zero_K (K := K))
+    linear_combination (Smith81.seg_two (K := K))
   have hw₀f : F w₀ f = 0 := by
     rw [hw₀def]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hef,
       form_self halt]
-    linear_combination -hc₀ + c₀ * (two_eq_zero_K (K := K))
+    linear_combination -hc₀ + c₀ * (Smith81.seg_two (K := K))
   have hfw0 : F f w₀ = 0 := by
     rw [form_comm halt]
     exact hw₀f
@@ -161,7 +163,7 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
     exact (congrArg Q hsdecomp).trans hQsz
   have hκw : κ = a w₀ + c₀ := hκs.trans hQs_eq
   have hak : a w₀ + κ = c₀ := by
-    linear_combination hκw + (a w₀) * (two_eq_zero_K (K := K))
+    linear_combination hκw + (a w₀) * (Smith81.seg_two (K := K))
   obtain ⟨g₀, hg₀, hg₀f⟩ := ha.1 w₀ hw₀e hw₀f
   have hg₀P : g₀ ∈ pointRadSubgroup F e := (Subgroup.mem_inf.mp hg₀).2
   have hg₀H : g₀ ∈ H := (Subgroup.mem_inf.mp hg₀).1
@@ -207,9 +209,9 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
           have hc1' : c + 1 ≠ 0 := by
             intro h
             apply hc1
-            linear_combination h - (two_eq_zero_K (K := K))
+            linear_combination h - (Smith81.seg_two (K := K))
           have hsq : (c + 1) ^ 2 * κ = 0 := by
-            linear_combination hc2 + (κ + c * κ) * (two_eq_zero_K (K := K))
+            linear_combination hc2 + (κ + c * κ) * (Smith81.seg_two (K := K))
           exact (mul_eq_zero.mp hsq).resolve_left (pow_ne_zero 2 hc1')
       · exact ⟨u₀, hu₀e, hu₀f, hu₀ne, h0⟩
     obtain ⟨gu, hgu, hguf⟩ := ha.1 u hue huf
@@ -259,7 +261,7 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
       rw [hfs']
       intro h0
       apply hau
-      linear_combination h0 - κ * (two_eq_zero_K (K := K))
+      linear_combination h0 - κ * (Smith81.seg_two (K := K))
     have hind' : ∀ α β : K, e ≠ α • f + β • s' := by
       intro α β heq
       have p1 : α + β = 0 := by
@@ -268,7 +270,7 @@ theorem same_form_of_common_opposite (hnd : F.Nondegenerate) (halt : F.IsAlt)
           hef, hes', form_self halt] at h
         linear_combination -h
       have hαβ : α = β := by
-        linear_combination p1 - β * (two_eq_zero_K (K := K))
+        linear_combination p1 - β * (Smith81.seg_two (K := K))
       have p2 : β * (a u + κ) = 1 := by
         have h := congrArg (fun x => F x f) heq
         simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,

@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixTwoBasic
 public import CFSG.CGT.PushingUpLit.ThreeFromEightOneCore
 public import CFSG.CGT.PushingUpLit.BHS6.Subnormal
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
 
 public section
 
@@ -15,21 +18,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem exists_pow_mem_sup {Y D : Subgroup G} (hD : IsPGroup 2 D)
-    (hDY : D ≤ Subgroup.normalizer (Y : Set G)) {k : G} (hk : k ∈ Y ⊔ D) :
-    ∃ n : ℕ, k ^ 2 ^ n ∈ Y := by
-  have hmem : k ∈ (Y : Set G) * (D : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left Y D hDY]
-    exact hk
-  obtain ⟨y, hy, d, hd, rfl⟩ := hmem
-  exact SubTwo.exists_pow_mem_of_decomp (B := Y ⊔ D) (sup_le Subgroup.le_normalizer hDY) hD
-    (fun b hb => by
-      have hb' : b ∈ (Y : Set G) * (D : Set G) := by
-        rw [← Subgroup.coe_mul_of_right_le_normalizer_left Y D hDY]
-        exact hb
-      obtain ⟨y', hy', d', hd', rfl⟩ := hb'
-      exact ⟨y', hy', d', hd', Subgroup.mem_sup_right hd', rfl⟩) (y * d) hk
-
 theorem le_of_noTwoQuotient {Y' Y D : Subgroup G} (hNo : SubTwo.NoTwoQuotient Y')
     (hD : IsPGroup 2 D) (hDY : D ≤ Subgroup.normalizer (Y : Set G)) (h : Y' ≤ Y ⊔ D) :
     Y' ≤ Y := by
@@ -40,7 +28,7 @@ theorem le_of_noTwoQuotient {Y' Y D : Subgroup G} (hNo : SubTwo.NoTwoQuotient Y'
     · exact le_trans (le_inf Subgroup.le_normalizer hY'N)
         Subgroup.inf_normalizer_le_normalizer_inf
     · intro y hy
-      obtain ⟨n, hn⟩ := exists_pow_mem_sup hD hDY (h hy)
+      obtain ⟨n, hn⟩ := exists_two_pow_mem_of_mem_sup hD hDY (h hy)
       exact ⟨n, Subgroup.mem_inf.mpr ⟨Y'.pow_mem hy _, hn⟩⟩
   intro x hx
   have : x ∈ Y' ⊓ Y := by rw [key]; exact hx
@@ -94,7 +82,7 @@ theorem mem_normalizer_of_conj_le_sup [Finite G] {Y D : Subgroup G}
 theorem isSubnormal_subgroupOf_of_isSubnormal {X : Subgroup G} (hX : X.IsSubnormal)
     (H : Subgroup G) : (X.subgroupOf H).IsSubnormal :=
   CFSG.GroupTheory.isSubnormal_subgroupOf_of_le le_top
-    (BHS6.isSubnormal_subgroupOf_of_open (BHS6.open_isSubnormal_top_of_isSubnormal hX))
+    (ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary (Open.IsSubnormal.of_mathlib hX))
 
 structure PerfCtx (V Y X : Subgroup G) [Finite G] : Prop where
   hYX : Y ≤ X
@@ -151,7 +139,7 @@ theorem commutator_centralizerModCore_le [V.Normal] (h : PerfCtx V Y X) :
     rw [Subgroup.commutator_comm X A₁]
     exact h2
   have h4 : ⁅⁅X, X⁆, A₁⁆ ≤ Subgroup.centralizer (V : Set G) :=
-    CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma_normal h3 h2
+    three_subgroups_mod_normal h3 h2
   rw [h.hperf, Subgroup.commutator_comm] at h4
   exact h4
 
@@ -184,7 +172,7 @@ theorem pCore_le_normalizer_Y [V.Normal] (h : PerfCtx V Y X) :
     have hQ' : ⁅⁅pCore 2 G, X⁆, X⁆ ≤ Subgroup.centralizer (V : Set G) :=
       (Subgroup.commutator_mono (commutator_pCore_le_oTwoIn h) le_rfl).trans h.hOX
     have h4 : ⁅⁅X, X⁆, pCore 2 G⁆ ≤ Subgroup.centralizer (V : Set G) :=
-      CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma_normal hQ hQ'
+      three_subgroups_mod_normal hQ hQ'
     rw [h.hperf, Subgroup.commutator_comm] at h4
     exact h4
   exact h1 (Subgroup.commutator_mem_commutator ha hx)
@@ -218,7 +206,7 @@ theorem centralizerModCore_le [V.Normal] (h : PerfCtx V Y X) :
     · exact (isPGroup_oTwoIn X).to_le inf_le_right
     · refine le_trans (le_inf Subgroup.le_normalizer ?_) Subgroup.inf_normalizer_le_normalizer_inf
       intro g hg
-      exact normalizer_le_normalizer_oTwoIn X (Subgroup.le_normalizer (h.hYX hg))
+      exact ThreeFromEight.normalizer_le_normalizer_oTwoIn X (Subgroup.le_normalizer (h.hYX hg))
   exact hD ⟨h1, h2⟩
 
 theorem normalizer_sup_le [V.Normal] (h : PerfCtx V Y X) :

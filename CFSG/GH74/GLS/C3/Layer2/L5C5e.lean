@@ -109,13 +109,9 @@ theorem dec2_one
   show (⟨dec0 0, false⟩ : Ext2 (ext2Data m)) = ⟨1, false⟩
   rw [dec0_zero]
 
-theorem sh2Chks_true :
-    (List.range 4).all (fun m => sh2E16Chk1 m && sh2E16Chk2 m && sh2MoveChk m) = true :=
-  Certificates.certificate5068
-
 theorem chks_of {m : Fin 4} :
     sh2E16Chk1 m.val = true ∧ sh2E16Chk2 m.val = true ∧ sh2MoveChk m.val = true := by
-  have h := sh2Chks_true
+  have h := Certificates.certificate5068
   simp only [List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
   have := h m.val m.2
   exact ⟨this.1.1, this.1.2, this.2⟩

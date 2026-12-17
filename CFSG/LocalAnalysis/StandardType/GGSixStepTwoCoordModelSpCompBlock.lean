@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpCompBasic
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLevi
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -125,7 +126,7 @@ theorem prod_pow_val [NeZero p] {M : Type*} [CommMonoid M] {x : M} (hx : x ^ p =
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, CoordSL.pow_val_add hx]
+    rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, pow_val_add_of_pow_eq_one hx]
 
 theorem sum_enum (s : Finset (Fin n)) {M : Type*} [AddCommMonoid M] (f : Fin n → M) :
     ∑ k, f (enum s k) = ∑ i ∈ s, f i := by

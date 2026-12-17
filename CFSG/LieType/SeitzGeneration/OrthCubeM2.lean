@@ -68,8 +68,8 @@ theorem exists_stable_cube_m2 (hQ : (polarBilin Q).Nondegenerate)
   set B₁ := m2Block h01 with hB₁
   set B₂ := m2Block h23 with hB₂
   have h12m : ∀ y, B₁.m (B₂.ι y) = 0 := fun y =>
-    m2Proj_m2Emb_of_orth (hypPair_orth_symm h02) (hypPair_orth_symm h12)
-      (hypPair_orth_symm h03) (hypPair_orth_symm h13) y
+    m2Proj_m2Emb_of_orth (ClassicalInvolution.RouteD.hypOrth_symm h02) (ClassicalInvolution.RouteD.hypOrth_symm h12)
+      (ClassicalInvolution.RouteD.hypOrth_symm h03) (ClassicalInvolution.RouteD.hypOrth_symm h13) y
   have h21m : ∀ X, B₂.m (B₁.ι X) = 0 := fun X => m2Proj_m2Emb_of_orth h02 h03 h12 h13 X
   have hunit : IsUnit x.det := by rw [hdet]; exact isUnit_one
   have hxx : x * x⁻¹ = 1 := Matrix.mul_nonsing_inv x hunit

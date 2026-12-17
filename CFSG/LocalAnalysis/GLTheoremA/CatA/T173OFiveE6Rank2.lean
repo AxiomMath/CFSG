@@ -26,9 +26,9 @@ private theorem isElemAbelian_torusLift_sup_center_sup_zpowers
     IsElemAbelian 3
       (((Subgroup.closure (Set.range fun i => ψ i (HSL ζ)) ⊔
           Subgroup.center ↥S).map S.subtype) ⊔ Subgroup.zpowers x) := by
-  refine isElemAbelian_sup_of_commute
+  refine RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup
     ((isElemAbelian_torusLift_sup_center hq hZ hζ hψ).map S.subtype)
-    (CFSG.Open.isElemAbelian_zpowers hx3) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) ?_
   intro a ha b hb
   have haS : (a : Ω) ∈ S := Subgroup.map_subtype_le _ ha
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hb

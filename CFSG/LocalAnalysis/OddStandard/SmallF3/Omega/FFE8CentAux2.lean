@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFE8Def
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,17 +16,10 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
   {Q : QuadraticForm (ZMod 3) V}
 
 omit [FiniteDimensional (ZMod 3) V] in
-theorem ffOutFFE8Cent_polar_sim {γ : V ≃ₗ[ZMod 3] V} {μ : (ZMod 3)ˣ}
-    (hγ : IsSimilitude Q γ μ) (x y : V) :
-    QuadraticMap.polar Q (γ x) (γ y) = (μ : ZMod 3) * QuadraticMap.polar Q x y := by
-  rw [QuadraticMap.polar, QuadraticMap.polar, ← map_add, hγ (x + y), hγ x, hγ y]
-  ring
-
-omit [FiniteDimensional (ZMod 3) V] in
 theorem ffOutFFE8Cent_mult (γ : simGroup Q) :
     IsSimilitude Q (γ : V ≃ₗ[ZMod 3] V) 1 ∨ IsSimilitude Q (γ : V ≃ₗ[ZMod 3] V) (-1) := by
   obtain ⟨c, hc⟩ := γ.2
-  rcases aux_unit_eq_one_or_neg_one c with rfl | rfl
+  rcases units_three c with rfl | rfl
   · exact Or.inl hc
   · exact Or.inr hc
 

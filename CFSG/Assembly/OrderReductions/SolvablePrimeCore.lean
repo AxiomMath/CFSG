@@ -1,29 +1,15 @@
 module
 
 public import CFSG.Assembly.OrderReductions.PrimeCore
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.OrderReductions.SolvablePrimeCore
-
-theorem centralizer_characteristic {group : Type*} [Group group]
-    (subgroup : Subgroup group) [subgroup.Characteristic] :
-    (Subgroup.centralizer (subgroup : Set group)).Characteristic := by
-  apply Subgroup.characteristic_iff_map_le.mpr
-  intro automorphism
-  have image_le := Subgroup.map_centralizer_le_centralizer_image (subgroup : Set group)
-    automorphism.toMonoidHom
-  have image_eq : automorphism.toMonoidHom '' (subgroup : Set group) = subgroup := by
-    rw [← Subgroup.coe_map]
-    exact congrArg (fun current : Subgroup group => (current : Set group))
-      ((Subgroup.characteristic_iff_map_eq.mp (inferInstance : subgroup.Characteristic)) automorphism)
-  rwa [image_eq] at image_le
-
-theorem nilpotent_of_commutator_le_center {group : Type*} [Group group]
-    (commutator_central : commutator group ≤ Subgroup.center group) :
-    Group.IsNilpotent group := by
-  apply Subgroup.isNilpotent_of_ker_le_center (Group.Abelianization.of (G := group))
-  rwa [Group.Abelianization.ker_of]
 
 theorem subgroup_nilpotent_of_commutator_central {group : Type*} [Group group]
     (subgroup : Subgroup group)
@@ -50,7 +36,7 @@ theorem centralizer_primeCore_le {group : Type*} [Group group] [Finite group]
   let series := fun depth => (Subgroup.derivedSeries centralizer depth).map centralizer.subtype
   have series_normal : ∀ depth, (series depth).Normal := by
     intro depth
-    exact CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal centralizer _
+    exact normal_map_subtype_of_characteristic centralizer _
   have series_le : ∀ depth, series depth ≤ centralizer :=
     fun depth => Subgroup.map_subtype_le (Subgroup.derivedSeries centralizer depth)
   have downward : ∀ depth, series (depth + 1) ≤ core → series depth ≤ core := by

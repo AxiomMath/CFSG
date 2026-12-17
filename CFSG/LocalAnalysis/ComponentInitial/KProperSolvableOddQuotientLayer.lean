@@ -3,45 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.KProperOddCoreFreeLayer
 public import CFSG.LocalAnalysis.ComponentClassification.SolvablePrimeCoreLayerLift
 public import CFSG.GroupTheory.CoprimeQuotientNormalizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup CFSG.ComponentClassification OuterAutomorphisms
-
-theorem normalizer_zpowers_eq_centralizer_of_orderOf_eq_two {X : Type*} [Group X] {x : X}
-    (hx : orderOf x = 2) : normalizer (zpowers x : Set X) = centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.1 ((mem_normalizer_iff.1 hg x).1 (mem_zpowers x))
-    rw [← zpow_mod_orderOf, hx] at hk
-    rcases Int.emod_two_eq k with h0 | h1
-    · exfalso
-      rw [Nat.cast_ofNat, h0, zpow_zero] at hk
-      have h1 : x = 1 := by
-        have := congrArg (fun y => g⁻¹ * y * g) hk
-        simpa [mul_assoc] using this.symm
-      rw [h1, orderOf_one] at hx
-      exact absurd hx (by norm_num)
-    · rw [Nat.cast_ofNat, h1, zpow_one] at hk
-      calc g * x = (g * x * g⁻¹) * g := by group
-        _ = x * g := by rw [← hk]
-  · intro hg
-    have hc : ∀ n : ℤ, g * x ^ n * g⁻¹ = x ^ n := fun n => by
-      rw [(Commute.zpow_right (show Commute g x from hg) n).eq, mul_inv_cancel_right]
-    rw [mem_normalizer_iff]
-    intro h
-    simp only [mem_zpowers_iff]
-    constructor
-    · rintro ⟨n, rfl⟩
-      exact ⟨n, (hc n).symm⟩
-    · rintro ⟨n, hn⟩
-      refine ⟨n, ?_⟩
-      have h' : g * h * g⁻¹ = g * x ^ n * g⁻¹ := by rw [hc n, hn]
-      simpa using h'.symm
 
 theorem orderOf_mk_eq_two_of_odd {G : Type*} [Group G] [Finite G] (N : Subgroup G) [N.Normal]
     (hN : Odd (Nat.card N)) {z : G} (hz : orderOf z = 2) :
@@ -77,8 +45,8 @@ theorem kProper_solvable_odd_quotient_ordinary_local_image_enters_two_layer
     have h := CFSG.GroupTheory.normal_coprime_quotient_normalizer 2 R
       (fun h2 => (Nat.not_even_iff_odd.2 hRodd) (even_iff_two_dvd.2 h2)) (zpowers z)
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one]))
-    rwa [normalizer_zpowers_eq_centralizer_of_orderOf_eq_two hz, MonoidHom.map_zpowers,
-      normalizer_zpowers_eq_centralizer_of_orderOf_eq_two ht] at h
+    rwa [normalizer_zpowers_eq_centralizer hz, MonoidHom.map_zpowers,
+      normalizer_zpowers_eq_centralizer ht] at h
   have hCmap : (centralizer ({QuotientGroup.mk' N z} : Set (G ⧸ N))).map f =
       centralizer ({t} : Set (G ⧸ R)) := by
     refine le_antisymm ?_ ?_
@@ -96,7 +64,7 @@ theorem kProper_solvable_odd_quotient_ordinary_local_image_enters_two_layer
   have hJmap : (L.map (QuotientGroup.mk' N)).map f = L.map πR := by
     rw [Subgroup.map_map, hfcomp]
   have hJsub : CFSG.Assembly.IsSubnormal (L.map πR) (centralizer ({t} : Set (G ⧸ R))) := by
-    have := assembly_isSubnormal_map f hLc.2.1
+    have := Assembly.IsSubnormal.map f hLc.2.1
     rwa [hJmap, hCmap] at this
   have hJne : L.map πR ≠ ⊥ := by
     intro hbot

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitInnerRank
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCor48
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma49Tools
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_involution_commute_of_even {X : Subgroup G} (hX : Even (Nat.card 
       left_inv := fun x => Subtype.ext (hinv x)
       right_inv := fun x => Subtype.ext (hinv x) }
   have hσ : Function.Involutive σ := fun x => Subtype.ext (hinv x)
-  have hmod := card_fixed_mod_two_of_involutive σ hσ
+  have hmod := fixed_card_mod_two σ hσ
   set F := X ⊓ centralizer ({u} : Set G) with hF
   have e : {x : X // σ x = x} ≃ F :=
     { toFun := fun x => ⟨x.1, x.1.2, mem_centralizer_singleton_iff.mpr (by
@@ -86,7 +88,7 @@ theorem IsFooteM.isPComponent_normalizer (h : FooteSec4 G L) {M : Subgroup G}
     have e : ↥X ⧸ pPrimeCore 2 ↥X ≃* ↥M ⧸ pPrimeCore 2 ↥M :=
       QuotientGroup.congr _ _ eX (CFSG.pPrimeCore_map_iso 2 eX)
     have : IsSimpleGroup (↥X ⧸ pPrimeCore 2 ↥X) := e.isSimpleGroup_congr.mpr hs
-    refine isQuasisimple_of_isSimpleGroup' ⟨e.symm a, e.symm b, fun h1 => hab ?_⟩
+    refine LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨e.symm a, e.symm b, fun h1 => hab ?_⟩
     apply e.symm.injective
     rw [map_mul, map_mul, h1]
 
@@ -135,7 +137,7 @@ omit [Finite G] in
 theorem FooteBadPair.centralizer_le {M : Subgroup G} {z g : G} (hp : FooteBadPair M z g) :
     centralizer ({g⁻¹ * z * g} : Set G) ≤ conjugate (normalizer (M : Set G)) g := by
   intro x hx
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   apply hp.2.2.1
   rw [mem_centralizer_singleton_iff] at hx ⊢
   calc g * x * g⁻¹ * z = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by group
@@ -179,7 +181,7 @@ theorem FooteBadPair.false_of_involution (h : FooteSec4 G L) (h47 : FooteThm47St
     hp.mem_coreActionKernel_conjugate
   apply hp.2.2.2.2
   have hcN := hp.centralizer_le hc
-  rw [mem_conjugate_iff] at hcN
+  rw [SolAltLit.mem_conjugate_iff_conj] at hcN
   have hgc : g * c * g⁻¹ = g * n⁻¹ := by rw [hgnc]; group
   rw [hgc] at hcN
   rw [show g = g * n⁻¹ * n by group]
@@ -195,7 +197,7 @@ theorem FooteBadPair.false_of_le (h : FooteSec4 G L) (h47 : FooteThm47Statement)
   set Mg := conjugate M g with hMg
   have hM' := isFooteM_conjugate h hM g
   have hNg : conjugate N g = normalizer (Mg : Set G) := conjugate_normalizer M g
-  have hfin : M = Mg → False := fun heq => hp.2.2.2.2 (mem_normalizer_of_conjugate_eq heq.symm)
+  have hfin : M = Mg → False := fun heq => hp.2.2.2.2 (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' heq.symm)
   obtain ⟨F₀, hF₀2, hF₀8, hF₀C⟩ := hM.exists_card_eight h
   have hCeven : Even (Nat.card (coreActionKernel M)) := by
     refine even_iff_two_dvd.mpr ((show 2 ∣ 8 by norm_num).trans ?_)
@@ -217,7 +219,7 @@ theorem FooteBadPair.false_of_le (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     le_inf (hBM.trans hle) hBw
   have hKpc : IsPComponent 2 (B.subgroupOf (normalizer (Mg : Set G) ⊓
       centralizer ({w} : Set G))) :=
-    isPComponent_subgroupOf_of_le hKC inf_le_right hBpc
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hKC inf_le_right hBpc
   obtain ⟨D, hDN, hDpc, hBD, -, -⟩ := foote_lemma_2_1_iv_subgroup hwNg hw hKC hKpc
   by_cases hDM : D = Mg
   ·
@@ -230,14 +232,14 @@ theorem FooteBadPair.false_of_le (h : FooteSec4 G L) (h47 : FooteThm47Statement)
       rintro x ⟨hxM, k, hk⟩
       have hxsup : x ∈ B ⊔ oddCoreIn M := by rw [hBsup]; exact hxM
       have h1 : x ∈ Mg ⊔ oddCoreIn M := (sup_le_sup_right hBD _) hxsup
-      exact mem_of_mem_sup_of_le_normalizer (fun o ho => hle (map_subtype_le _ ho))
+      exact LocalAnalysis.EvenBN.TwoF4.mem_of_mem_sup_of_pow_two_eq_one (fun o ho => hle (map_subtype_le _ ho))
         (odd_card_oddCoreIn M) h1 (by rw [← hk]; exact pow_orderOf_eq_one x)
-    exact hfin (Subgroup.eq_of_le_of_card_ge hMMg (by rw [hMg, card_conjugate_eq_card]))
+    exact hfin (Subgroup.eq_of_le_of_card_ge hMMg (by rw [hMg, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]))
   ·
     have hDC : D ≤ coreActionKernel Mg := le_coreActionKernel_of_isPComponent h hM' hDN hDpc hDM
     have hDwC : conjugate D w ≤ coreActionKernel Mg := by
       intro x hx
-      rw [mem_conjugate_iff] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx
       have h1 := hDC hx
       have hwN' : w⁻¹ ∈ normalizer (coreActionKernel Mg : Set G) :=
         normalizer_le_normalizer_coreActionKernel Mg (inv_mem hwNg)
@@ -273,10 +275,10 @@ theorem FooteBadPair.false_of_le (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     have hTCg : T ≤ coreActionKernel Mg := hT.le.trans hBCg
     obtain ⟨W, hW, hWM⟩ := hM.exists_isKleinFour h
     have hWp : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [hW.card_four]; norm_num)
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hTM hWM hWp
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hTM hWM hWp
     have hWk : IsKleinFour ↥(conjugate W k) :=
-      isKleinFour_of_card_eq_four (by rw [card_conjugate_eq_card, hW.card_four])
-        (sq_eq_one_of_mem_conjugate (fun x hx => sq_eq_one_of_isKleinFour hW hx) k)
+      isKleinFour_of_card_eq_four (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW.card_four])
+        (sq_eq_one_of_mem_conjugate (fun x hx => kleinFour_sq hW hx) k)
     have hNT : normalizer (T : Set G) ≤ normalizer (Mg : Set G) :=
       foote_cor_4_8_iv h h47 hST hM' hTCg hWk (conjugate_le_of_forall hk)
     have hNN : N ≤ normalizer (Mg : Set G) := by
@@ -285,7 +287,7 @@ theorem FooteBadPair.false_of_le (h : FooteSec4 G L) (h47 : FooteThm47Statement)
       rw [show x = x * m * m⁻¹ by group]
       exact mul_mem (hNT hxm) (inv_mem (hle hm))
     have hNeq : N = normalizer (Mg : Set G) :=
-      Subgroup.eq_of_le_of_card_ge hNN (by rw [← hNg, card_conjugate_eq_card])
+      Subgroup.eq_of_le_of_card_ge hNN (by rw [← hNg, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
     have hc : ⁅M, Mg⁆ ≤ M ⊓ Mg := by
       rw [commutator_le]
       intro a ha b hb

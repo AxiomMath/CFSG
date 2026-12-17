@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Abel
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Proper
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,7 +34,7 @@ theorem l34_false_of_config (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
   have hUS₁ : U ≤ normalizer (S₁ : Set G) := hc.maximal.2.1
   have hS₁2 : IsPGroup 2 S₁ := hc.maximal.1
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hc.U_elemAbelian.1 ha hb
+    szb_comm_of_isMulComm hc.U_elemAbelian.1 ha hb
   have hUx : U ≤ normalizer (zpowers x : Set G) := by
     intro u hu
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun g hg => ?_)
@@ -40,12 +42,12 @@ theorem l34_false_of_config (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
     exact (Commute.zpow_left (hUab x hc.x_mem u hu) k).eq
   have hxS : zpowers x ≤ normalizer (S₁ : Set G) := zpowers_le.mpr (hUS₁ hc.x_mem)
   have hUSM : U ≤ normalizer ((S₁ ⊓ M : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ M hUS₁ (hUM.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ M hUS₁ (hUM.trans Subgroup.le_normalizer)
   have hUSc : U ≤ normalizer ((⁅S₁ ⊓ M, zpowers x⁆ : Subgroup G) : Set G) :=
-    CFSG.LargeEvenClassification.Helpers.normalizes_commutator_pair U (S₁ ⊓ M) (zpowers x) hUSM hUx
+    normalizes_commutator_pair U (S₁ ⊓ M) (zpowers x) hUSM hUx
   have hScS₁ : (⁅S₁ ⊓ M, zpowers x⁆ : Subgroup G) ≤ S₁ := by
     rw [hc.comm_eq]
-    exact CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized S₁ _ hxS
+    exact commutator_le_of_normalized S₁ _ hxS
   have hSc2 : IsPGroup 2 (⁅S₁ ⊓ M, zpowers x⁆ : Subgroup G) := hS₁2.to_le hScS₁
   have hesc : ¬ normalizer ((⁅S₁ ⊓ M, zpowers x⁆ : Subgroup G) : Set G) ≤ M := fun h =>
     hc.not_le (hc.comm_normal.trans h)
@@ -56,8 +58,8 @@ theorem l34_false_of_config (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
     hUM.trans (le_normalizer_glbPrimeCore 3 M)
   have hUR₀ : U ≤ normalizer ((T ⊓ GLBPrimeCore 3 M ⊓ normalizer ((S₁ ⊓ M : Subgroup G) :
       Set G) : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U _ _
-      (common_normalizer_le_normalizer_inf U T _ hUT hUN)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U _ _
+      (SignalizerFunctor.Helpers.normalizer_inf_of_le U T _ hUT hUN)
       (hUSM.trans Subgroup.le_normalizer)
   have hFab := l34_stepL hS hU0 hD1 hK1 hK2 hK6 hK9 hp hM hgen hJ hplane.1 hc.U_elemAbelian
     hc.U_card hc.U_le hc.x_mem hc.U_inf_J hSc2 hSc hUSc hesc hrank

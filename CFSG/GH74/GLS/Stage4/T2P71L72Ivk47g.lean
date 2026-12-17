@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47f
 public import CFSG.GH74.GLS.Stage4.T2P71L72Def47g
 public import CFSG.GH74.GLS.Stage4.T2P71L72G2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +15,7 @@ theorem ivk_4_7g : IVK_4_7g := by
   intro K _ _ n hn hK P B hBP hBab hcard
   obtain ⟨F, hFfield, hFfin, hF, ⟨e⟩⟩ :=
     exists_mulEquiv_sylow_G2 Nat.prime_three (untwisted_of_lieModel_G2 hK) P
-  have hchar : CharP F 3 := charP_of_natCard_eq_pow Nat.prime_three hF
+  have hchar : CharP F 3 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_three hF
   have h3 : (3 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 3
   set B₀ : Subgroup ↥(P : Subgroup K) := B.subgroupOf (P : Subgroup K) with hB₀
   set B₁ : Subgroup ↥(posUnipotent .G2 F) := B₀.map e.toMonoidHom with hB₁

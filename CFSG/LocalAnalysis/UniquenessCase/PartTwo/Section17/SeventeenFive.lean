@@ -20,7 +20,7 @@ theorem uniqueMax_conjClosure_of_not_thin {D : Data G} (h869 : F08.R869 D) {L : 
     h869 L (Or.inl hL) L le_rfl
       (sup_eq_left.mpr (CFSG.LieType.BorelTits.pCoreOf_le 2 L)) hnt
   have hU : UniqueMax D.M L := UC22.uc22p22u_uniqueMax_of_calN D hL.1.le hN
-  exact UC22.uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+  exact UC22.uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
     (TwelveTwentyThree.conjClosure_le hL.1.le) hU
 
 theorem barSub_ne_bot_of_not_thin {D : Data G} {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)

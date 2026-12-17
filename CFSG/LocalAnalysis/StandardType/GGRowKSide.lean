@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 public import CFSG.LocalAnalysis.StandardType.GGTBFix
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeDepOdd
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -20,100 +21,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nRKR_refl_mul_comm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {rc ra : V ≃ₗ[ZMod p] V} {hc ha : V}
-    {αc αa : Module.Dual (ZMod p) V} (hc' : ∀ v, rc v = v - αc v • hc)
-    (ha' : ∀ v, ra v = v - αa v • ha) (h0c : αc ha = 0) (h0a : αa hc = 0) :
-    rc * ra = ra * rc := by
-  have h1 : rc ha = ha := by rw [hc' ha, h0c, zero_smul, sub_zero]
-  have h2 : ra hc = hc := by rw [ha' hc, h0a, zero_smul, sub_zero]
-  ext v
-  rw [mul_apply_eq_comp, mul_apply_eq_comp]
-  have hl : rc (ra v) = v - αc v • hc - αa v • ha := by
-    calc rc (ra v) = rc (v - αa v • ha) := by rw [ha' v]
-      _ = rc v - rc (αa v • ha) := by rw [map_sub]
-      _ = rc v - αa v • rc ha := by rw [map_smul]
-      _ = rc v - αa v • ha := by rw [h1]
-      _ = (v - αc v • hc) - αa v • ha := by rw [hc' v]
-      _ = v - αc v • hc - αa v • ha := by abel
-  have hr : ra (rc v) = v - αc v • hc - αa v • ha := by
-    calc ra (rc v) = ra (v - αc v • hc) := by rw [hc' v]
-      _ = ra v - ra (αc v • hc) := by rw [map_sub]
-      _ = ra v - αc v • ra hc := by rw [map_smul]
-      _ = ra v - αc v • hc := by rw [h2]
-      _ = (v - αa v • ha) - αc v • hc := by rw [ha' v]
-      _ = v - αc v • hc - αa v • ha := by abel
-  rw [hl, hr]
-
-private theorem l05nRK_root_form {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] {h : Fin (N - 1) → V}
-    {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x)
-    (r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)) (hr : ∀ i v, r i v = v - α i v • h i)
-    (ra : V ≃ₗ[ZMod p] V) (ha : V) (αa : Module.Dual (ZMod p) V)
-    (hra : ∀ v, ra v = v - αa v • ha) (hαaha : αa ha = 2) (hαax : αa x ≠ 0)
-    (hnt : ∀ g ∈ Subgroup.closure (Set.range r ∪ {ra}),
-      ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ∀ w, g (g w - w) = g w - w))
-    (hno : ∀ c, αa (h c) = 0) :
-    (∃ f : Module.Dual (ZMod p) V, f x = 2 ∧ ∀ w, ra w = w - f w • x) ∧
-      ∀ c, r c * ra = ra * r c := by
-  classical
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
-  have hαcc : ∀ c, α c (h c) = 2 := fun c => by simpa [CartanMatrix.A] using F.pair c c
-  have h0c : ∀ c, α c ha = 0 := fun c =>
-    ggDepA_pair_zero_symm (p := p) hp2 (Subgroup.closure (Set.range r ∪ {ra})) hnt
-      (rc := ra) (ra := r c) (hc := ha) (ha := h c)
-      (αc := αa) (αa := α c)
-      (hrc := Subgroup.subset_closure (Or.inr rfl))
-      (hra := Subgroup.subset_closure (Or.inl ⟨c, rfl⟩))
-      (hc' := fun v => hra v) (ha' := fun v => hr c v)
-      (hαc := hαaha) (hαa := hαcc c) (h0 := hno c)
-  have hcomm : ∀ c, r c * ra = ra * r c := fun c =>
-    l05nRKR_refl_mul_comm (rc := r c) (ra := ra) (hc := h c) (ha := ha)
-      (αc := α c) (αa := αa) (hc' := fun v => hr c v) (ha' := fun v => hra v)
-      (h0c := h0c c) (h0a := hno c)
-  have hx_fix : ∀ c, r c x = x := fun c => by rw [hr c, F.x_ker c, zero_smul, sub_zero]
-  have hrax : ∀ c, α c (ra x) = 0 := fun c => by
-    have hfixc : r c (ra x) = ra x := by
-      have hh := congrArg (fun e : V ≃ₗ[ZMod p] V => e x) (hcomm c)
-      simp only [mul_apply_eq_comp] at hh
-      rw [hh, hx_fix c]
-    have hsub : ra x - α c (ra x) • h c = ra x := by
-      rw [← hr c (ra x)]
-      exact hfixc
-    have hsm : α c (ra x) • h c = 0 := sub_eq_self.mp hsub
-    have hcne : h c ≠ 0 := by
-      intro h0
-      apply h2
-      rw [← hαcc c, h0, map_zero]
-    exact (smul_eq_zero.mp hsm).resolve_right hcne
-  obtain ⟨lam, hlam⟩ := Submodule.mem_span_singleton.mp (F.fix (ra x) hrax)
-  have hha : αa x • ha = (1 - lam) • x := by
-    have hh := hra x
-    rw [← hlam] at hh
-    have hsum : lam • x + αa x • ha = x := eq_sub_iff_add_eq.mp hh
-    have h3 : αa x • ha = x - lam • x := by
-      rw [eq_sub_iff_add_eq, add_comm]
-      exact hsum
-    rw [h3, sub_smul, one_smul]
-  let mu : ZMod p := (1 - lam) / αa x
-  have hmu_eq : mu = (1 - lam) / αa x := rfl
-  have hha_mu : ha = mu • x := by
-    have key : (αa x)⁻¹ • (αa x • ha) = (αa x)⁻¹ • ((1 - lam) • x) := by rw [hha]
-    rw [smul_smul, inv_mul_cancel₀ hαax, one_smul, smul_smul] at key
-    rw [show (αa x)⁻¹ * (1 - lam) = mu by rw [hmu_eq, div_eq_mul_inv, mul_comm]] at key
-    exact key
-  have hmu : mu * αa x = 2 := by
-    have hh := congrArg αa hha_mu
-    rw [map_smul, smul_eq_mul, hαaha] at hh
-    exact hh.symm
-  refine ⟨⟨mu • αa, ?_, ?_⟩, hcomm⟩
-  · show (mu • αa) x = 2
-    rw [LinearMap.smul_apply, smul_eq_mul]
-    exact hmu
-  · intro w
-    rw [hra w, hha_mu, smul_smul, LinearMap.smul_apply, smul_eq_mul]
-    rw [mul_comm (αa w) mu]
 
 private theorem l05nRK_root_prod {p : ℕ} [Fact p.Prime] {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {x : V} (hx : x ≠ 0)
@@ -163,33 +70,6 @@ private theorem l05nRK_root_prod {p : ℕ} [Fact p.Prime] {V : Type}
       rw [map_smul, hker, smul_zero]
     rw [hzero, zero_smul, sub_zero]
 
-private theorem l05nRK1_y_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : y ≠ 1 := by
-  intro hy1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hDle : D ≤ Subgroup.zpowers x := by
-    rw [hDgen, hy1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = x ∨ a = 1 := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.mem_zpowers x
-    · rw [h]; exact Subgroup.one_mem _
-  have hxp : x ^ p = 1 := hDea.2 x hxD
-  have hxle : Nat.card (Subgroup.zpowers x) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hxp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hxle
-  nlinarith [hcon, hp.two_le]
-
 private theorem l05nRK1_disj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {x y : G}
     {D : Subgroup G}
     (hDcard : Nat.card D = p ^ 2) (hDp : ∀ z ∈ D, z ^ p = 1) (hyD : y ∈ D)
@@ -229,149 +109,6 @@ private theorem l05nRK1_disj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
       _ ≤ p := hyle
   nlinarith [hcon, hp.two_le]
 
-private theorem l05nRK1_finrank_U {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] [Module.Finite (ZMod p) V] {h : Fin (N - 1) → V}
-    {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x) (t : V) :
-    Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h) ⊔
-      Submodule.span (ZMod p) ({t} : Set V)) ≤ N - 1 := by
-  obtain ⟨-, -, hfin⟩ := ggDepA_relation F
-  have hN2 : 2 ≤ N := by
-    by_contra h
-    have h0 : N - 1 = 0 := by omega
-    apply F.dep
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    have hi : (i : ℕ) < 0 := by omega
-    exact (Nat.not_lt_zero i.val hi).elim
-  have hle := Submodule.finrank_add_le_finrank_add_finrank
-    (Submodule.span (ZMod p) (Set.range h)) (Submodule.span (ZMod p) ({t} : Set V))
-  have hsingle : Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) ≤ 1 :=
-    finrank_le_one ⟨t, Submodule.mem_span_singleton_self t⟩ (fun w => by
-      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp w.2
-      exact ⟨c, Subtype.ext hc⟩)
-  calc Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h) ⊔
-          Submodule.span (ZMod p) ({t} : Set V))
-      ≤ Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h)) +
-        Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) := hle
-    _ = (N - 2) + Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) := by
-        rw [hfin]
-    _ ≤ (N - 2) + 1 := by omega
-    _ = N - 1 := by omega
-
-private theorem l05nRK1_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ : Type} {φ : Option Λ → MulAut ↥Bs} {h : Option Λ → V}
-    {α : Option Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
-    (U : Submodule (ZMod p) V) (hU : ∀ o, h o ∈ U)
-    (A' : Subgroup (MulAut ↥Bs)) (hA' : A' = Subgroup.closure (Set.range φ)) :
-    ∀ a ∈ A'.map (ggLin (p := p) ι), ∀ w, a w - w ∈ U := by
-  intro a ha
-  obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp ha
-  rw [hA'] at hψ
-  let Q : MulAut ↥Bs → Prop := fun ψ => ∀ w, ggLin (p := p) ι ψ w - w ∈ U
-  have hgenQ : ∀ o : Option Λ, Q (φ o) := by
-    intro o w
-    have h1 := hφ o w
-    rw [h1]
-    have hsub : w - α o w • h o - w = -(α o w) • h o := by
-      rw [sub_sub_cancel_left, ← neg_smul]
-    rw [hsub]
-    exact U.smul_mem _ (hU o)
-  have honeQ : Q 1 := by
-    intro w
-    show ggLin (p := p) ι (1 : MulAut ↥Bs) w - w ∈ U
-    rw [map_one]
-    simp
-  have hmulQ : ∀ a b : MulAut ↥Bs, Q a → Q b → Q (a * b) := by
-    intro a b ha hb w
-    have h1 : ggLin (p := p) ι b w - w ∈ U := hb w
-    have h2 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
-        (ggLin (p := p) ι b w - w) ∈ U := ha (ggLin (p := p) ι b w - w)
-    have h3 : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) ∈ U := by
-      have hsum : ggLin (p := p) ι a (ggLin (p := p) ι b w - w) =
-          (ggLin (p := p) ι a (ggLin (p := p) ι b w - w) -
-            (ggLin (p := p) ι b w - w)) + (ggLin (p := p) ι b w - w) := by abel_nf
-      rw [hsum]
-      exact Submodule.add_mem _ h2 h1
-    have h4 : ggLin (p := p) ι a w - w ∈ U := ha w
-    have hmul : ggLin (p := p) ι a (ggLin (p := p) ι b w) - w =
-        ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
-      rw [map_sub]
-      abel_nf
-    rw [map_mul, mul_apply_eq_comp, hmul]
-    exact Submodule.add_mem _ h3 h4
-  have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
-    intro a ha w
-    have h := ha ((ggLin (p := p) ι a)⁻¹ w)
-    have hw : w - (ggLin (p := p) ι a)⁻¹ w ∈ U := by simpa using h
-    have hneg : (ggLin (p := p) ι a)⁻¹ w - w =
-        -(w - (ggLin (p := p) ι a)⁻¹ w) := by abel_nf
-    rw [map_inv, hneg]
-    exact Submodule.neg_mem _ hw
-  refine Subgroup.closure_induction (k := Set.range φ) (p := fun a _ => Q a) ?_ ?_ ?_ ?_ hψ
-  · rintro x ⟨o, rfl⟩
-    exact hgenQ o
-  · exact honeQ
-  · intro x y _ _ hx hy
-    exact hmulQ x y hx hy
-  · intro x _ hx
-    exact hinvQ x hx
-
-theorem ggDepA_card_automizer_K {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N)
-    {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {y : G} (hy : y ∈ Bs) (ι : Additive ↥Bs ≃+ V)
-    {Λ : Type} [Fintype Λ] {φ : Λ → MulAut ↥Bs} {h : Λ → V}
-    {α : Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ i w, ggLin (p := p) ι (φ i) w = w - α i w • h i)
-    {K : Subgroup G}
-    (hAK : ggAutomizer K Bs = Subgroup.closure (Set.range φ))
-    (e : Fin (N - 1) ≃ Λ)
-    (F : GGDepAFrame p N (fun i => h (e i)) (fun i => α (e i))
-      (ι (Additive.ofMul ⟨y, hy⟩))) :
-    Nat.card ↥(ggAutomizer K Bs) ≤ Nat.factorial N := by
-  let r : Fin (N - 1) → (V ≃ₗ[ZMod p] V) := fun i => ggLin (p := p) ι (φ (e i))
-  have hr : ∀ i v, r i v = v - α (e i) v • h (e i) := by
-    intro i v
-    exact hφ (e i) v
-  obtain ⟨ρ, hρswap, hρmem, -, -⟩ :=
-    ggDepAOdd_perm_embed (p := p) (N := N) hp2 hN F r hr
-  have hmap : (ggAutomizer K Bs).map (ggLin (p := p) ι) =
-      Subgroup.closure (Set.range r) := by
-    rw [hAK, MonoidHom.map_closure]
-    congr 1
-    ext y
-    constructor
-    · rintro ⟨z, ⟨i, rfl⟩, rfl⟩
-      exact ⟨e.symm i, by simp [r]⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨φ (e i), ⟨e i, rfl⟩, rfl⟩
-  have hcard_eq : Nat.card ↥(ggAutomizer K Bs) =
-      Nat.card ↥((ggAutomizer K Bs).map (ggLin (p := p) ι)) :=
-    Nat.card_congr (Subgroup.equivMapOfInjective (ggAutomizer K Bs)
-      (ggLin (p := p) ι) (ggLin_injective ι)).toEquiv
-  have hle1 : Subgroup.closure (Set.range r) ≤ ρ.range := by
-    rw [Subgroup.closure_le]
-    rintro y ⟨i, rfl⟩
-    exact MonoidHom.mem_range.mpr
-      ⟨Equiv.swap (ggDepALeft N i) (ggDepARight N i), hρswap i⟩
-  have hle2 : ρ.range ≤ Subgroup.closure (Set.range r) := by
-    intro y hy
-    obtain ⟨σ, rfl⟩ := MonoidHom.mem_range.mp hy
-    exact hρmem σ
-  have hρrange : Subgroup.closure (Set.range r) = ρ.range := le_antisymm hle1 hle2
-  calc Nat.card ↥(ggAutomizer K Bs)
-      = Nat.card ↥((ggAutomizer K Bs).map (ggLin (p := p) ι)) := hcard_eq
-    _ = Nat.card ↥(Subgroup.closure (Set.range r)) := by rw [hmap]
-    _ = Nat.card ↥(ρ.range) := by rw [hρrange]
-    _ ≤ Nat.card (Equiv.Perm (Fin N)) :=
-        Nat.card_le_card_of_surjective
-          (fun σ : Equiv.Perm (Fin N) => (⟨ρ σ, ⟨σ, rfl⟩⟩ : ρ.range))
-          (fun y => by
-            obtain ⟨σ, hσ⟩ := MonoidHom.mem_range.mp y.2
-            exact ⟨σ, Subtype.ext hσ⟩)
-    _ = Nat.factorial N := by rw [Nat.card_perm, Nat.card_fin]
-
 theorem ggRK_not_fixed (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}
     {K : Subgroup G} (hH : GGResHyp p B Bs x L D J y K) (hy : y ∈ Bs)
@@ -390,23 +127,7 @@ theorem ggRK_not_fixed (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G]
     l05nRK1_disj hpre.2.2.1 hpre.2.1.2 hyD hH.2.2.2.2.1.2.1 (bb : G)
       (Subgroup.mem_zpowers y) hxmem
   have hy1 : y = 1 := by simpa [bb] using hbb1
-  exact l05nRK1_y_ne_one hH hy1
-
-private theorem l05nRK_nt_sup {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {ψ : MulAut ↥Bs}
-    (hψ : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) :
-    ¬ (Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
-      ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) = ggLin (p := p) ι ψ w - w) := by
-  intro hcond
-  have hψind : ψ ∈ ggInduced ⊤ Bs := by
-    have hle_top : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs :=
-      sup_le (ggAutomizer_mono Bs (le_top)) (ggAutomizer_mono Bs (le_top))
-    have hmem := hle_top hψ
-    rw [ggAutomizer_eq] at hmem
-    exact hmem
-  exact hH.2.2.2.1 ψ hψind (ggRC_isTransvection_of_lin ι ψ hcond)
+  exact ggRC_y_ne_one hH hy1
 
 private theorem l05nRK_card (hOrbK : GGResCentBoundNbrInput) {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -452,7 +173,7 @@ private theorem l05nRK_card (hOrbK : GGResCentBoundNbrInput) {G : Type} [Group G
     cases o with
     | none => exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_singleton ha))
     | some i => exact Submodule.mem_sup_left (Submodule.subset_span ⟨i, by simp [Hf, h']⟩)
-  have hmoves := l05nRK1_moves (p := p) ι hΦform U hUmem A0 rfl
+  have hmoves := l05nTK3_moves (p := p) ι hΦform U hUmem A0 rfl
   have hR_eq : R = A0.map (ggLin (p := p) ι) := by
     show Subgroup.closure (Set.range r ∪ {ra}) = Subgroup.map (ggLin (p := p) ι) A0
     rw [show A0 = Subgroup.closure (Set.range Φ) from rfl, MonoidHom.map_closure]
@@ -501,7 +222,7 @@ private theorem l05nRK_card (hOrbK : GGResCentBoundNbrInput) {G : Type} [Group G
       _ = p ^ Module.finrank (ZMod p) ↥U := hUcard
       _ ≤ p ^ (N - 1) :=
         Nat.pow_le_pow_right (by have h : 2 ≤ p := (Fact.out : p.Prime).two_le; omega)
-          (l05nRK1_finrank_U F ha)
+          (l05nDK3_finrank_U F ha)
   have hstab : Nat.card ↥(MulAction.stabilizer (↥R) y') ≤
       (p - 1) * 6 * Nat.card ↥(ggAutomizer K Bs) := by
     let E : ↥A' ≃* ↥A_V :=
@@ -551,7 +272,7 @@ private theorem l05nRK_card (hOrbK : GGResCentBoundNbrInput) {G : Type} [Group G
           Nat.card_le_card_of_injective f hf
       _ ≤ (p - 1) * 6 * Nat.card ↥(ggAutomizer K Bs) := hOrbK G p B Bs x L D J y K hH hy
   have hAl : Nat.card ↥(ggAutomizer K Bs) ≤ Nat.factorial N :=
-    ggDepA_card_automizer_K hp2 (by omega : 5 ≤ N) hy ι hφ hAK e F
+    l05nOB2_card_Al hp2 (by omega : 5 ≤ N) hy ι hφ hAK e F
   have hRcard : Nat.card ↥R = Nat.card orb * Nat.card ↥(MulAction.stabilizer (↥R) y') := by
     have : Finite (V ≃ₗ[ZMod p] V) :=
       Finite.of_injective (fun g : V ≃ₗ[ZMod p] V => (g : V → V))
@@ -578,72 +299,7 @@ private theorem l05nRK_card (hOrbK : GGResCentBoundNbrInput) {G : Type} [Group G
         rw [heq]
         exact Nat.mul_le_mul_right _ hpow
 
-private theorem l05nRK2_rtg_symm {α : Type*} {R : α → α → Prop}
-    (hsymm : ∀ a c, R a c → R c a) {a b : α}
-    (h : Relation.ReflTransGen R a b) : Relation.ReflTransGen R b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.head (hsymm _ _ hbc)
-
-private theorem l05nRK2_first_edge {α : Type*} {R : α → α → Prop}
-    (hsymm : ∀ a c, R a c → R c a) {start b : α}
-    (h : Relation.ReflTransGen R start b) (hb : b ≠ start) : ∃ c, R start c := by
-  have h' : Relation.ReflTransGen R b start := l05nRK2_rtg_symm hsymm h
-  have hgoal : b = start ∨ ∃ c, R start c :=
-    Relation.ReflTransGen.head_induction_on (r := R) (b := start) h'
-      (motive := fun x _ => x = start ∨ ∃ c, R start c)
-      (Or.inl rfl)
-      (by
-        intro p q hpq _ ih
-        rcases ih with hq | hex
-        · rw [hq] at hpq
-          exact Or.inr ⟨p, hsymm _ _ hpq⟩
-        · exact Or.inr hex)
-  rcases hgoal with hh | hex
-  · exact absurd hh hb
-  · exact hex
-
-private theorem l05nRK2_nonempty_of_weyl {ι : Type} {M : CoxeterMatrix ι}
-    (hW : GGIsWeylMatrix M) : Nonempty ι := by
-  rcases hW with ⟨n, e, hn, -⟩ | hE6 | hE7 | hE8 | hF4 | hG2
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · obtain ⟨e, -⟩ := hE6
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hE7
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hE8
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hF4
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hG2
-    exact ⟨e 0⟩
-
-private theorem l05nRK2_refl_mul_comm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {rc ra : V ≃ₗ[ZMod p] V} {hc ha : V}
-    {αc αa : Module.Dual (ZMod p) V} (hc' : ∀ v, rc v = v - αc v • hc)
-    (ha' : ∀ v, ra v = v - αa v • ha) (h0c : αc ha = 0) (h0a : αa hc = 0) :
-    rc * ra = ra * rc := by
-  have h1 : rc ha = ha := by rw [hc' ha, h0c, zero_smul, sub_zero]
-  have h2 : ra hc = hc := by rw [ha' hc, h0a, zero_smul, sub_zero]
-  ext v
-  rw [mul_apply_eq_comp, mul_apply_eq_comp]
-  have hl : rc (ra v) = v - αc v • hc - αa v • ha := by
-    calc rc (ra v) = rc (v - αa v • ha) := by rw [ha' v]
-      _ = rc v - rc (αa v • ha) := by rw [map_sub]
-      _ = rc v - αa v • rc ha := by rw [map_smul]
-      _ = rc v - αa v • ha := by rw [h1]
-      _ = (v - αc v • hc) - αa v • ha := by rw [hc' v]
-      _ = v - αc v • hc - αa v • ha := by abel
-  have hr : ra (rc v) = v - αc v • hc - αa v • ha := by
-    calc ra (rc v) = ra (v - αc v • hc) := by rw [hc' v]
-      _ = ra v - ra (αc v • hc) := by rw [map_sub]
-      _ = ra v - αc v • ra hc := by rw [map_smul]
-      _ = ra v - αc v • hc := by rw [h2]
-      _ = (v - αa v • ha) - αc v • hc := by rw [ha' v]
-      _ = v - αc v • hc - αa v • ha := by abel
-  rw [hl, hr]
-
-private theorem l05nRK2_nt_closure
+public theorem l05nRK2_nt_closure
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp p B Bs x L D J y K) (_hy : y ∈ Bs)
@@ -682,7 +338,7 @@ private theorem l05nRK2_nt_closure
   have hcond' : Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
       ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) = ggLin (p := p) ι ψ w - w := by
     rwa [hψeq]
-  exact l05nRK_nt_sup hH ι hψsup hcond'
+  exact ggTT_nt_sup hH ι hψsup hcond'
 
 private theorem l05nRK2_core
     (hFix : GGTBFixInput)
@@ -786,13 +442,13 @@ private theorem l05nRK2_core
       (Set.range (fun i : Fin (N - 1) => ggLin (p := p) ι (φ (e i))) ∪ {ggLin (p := p) ι t})
     have hntA := l05nRK2_nt_closure hH hy e hφ hAK htm
     obtain ⟨j₀, hj₀⟩ : ∃ j₀ : ΛL, j₀ ≠ bL := by
-      obtain ⟨j₀⟩ := l05nRK2_nonempty_of_weyl hWMJ
+      obtain ⟨j₀⟩ := ZS.weylMatrix_nonempty hWMJ
       exact ⟨j₀.1, j₀.2⟩
     have hpath := ggRC_weyl_connected hWML bL j₀
     have hsymm : ∀ a c : ΛL, (a ≠ c ∧ ML.M a c ≠ 2) → (c ≠ a ∧ ML.M c a ≠ 2) := by
       rintro a c ⟨hne, h2⟩
       exact ⟨hne.symm, by rwa [ML.symmetric c a]⟩
-    obtain ⟨j, hj⟩ := l05nRK2_first_edge hsymm hpath hj₀
+    obtain ⟨j, hj⟩ := l05nTK_first_edge hsymm hpath hj₀
     have hjj : j ≠ bL := hj.1.symm
     have hφjJ : φL j ∈ ggAutomizer J Bs := by
       rw [hclosJ]
@@ -824,7 +480,7 @@ private theorem l05nRK2_core
           (hαc := hha)
           (hαa := by simpa [CartanMatrix.A] using F.pair c c)
           (h0 := h0a)
-      exact l05nRK2_refl_mul_comm (rc := r c) (ra := ra) (hc := h (e c)) (ha := ha)
+      exact l05nTR_refl_mul_comm (rc := r c) (ra := ra) (hc := h (e c)) (ha := ha)
         (αc := α (e c)) (αa := αa) (hc' := by intro w; exact hφ (e c) w)
         (ha' := by intro w; exact hform w) (h0c := h0c) (h0a := h0a)
     have hle_cz : Subgroup.closure (Set.range r) ≤
@@ -902,148 +558,6 @@ theorem ggTwoNodeL_lside (hFix : GGTBFixInput) (hOrbK : GGResCentBoundNbrInput) 
   exact ⟨t, ha, αa, htm, hform, hha, hyne, hjoin,
     l05nRK2_nt_closure hH hy e hφ hAK htm,
     l05nRK_card hOrbK hp2 hH hy hN e hφ hAK F htm hform⟩
-
-private theorem l05nRK3_rtg_symm {α : Type*} {R : α → α → Prop}
-    (hsymm : ∀ a c, R a c → R c a) {a b : α}
-    (h : Relation.ReflTransGen R a b) : Relation.ReflTransGen R b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.head (hsymm _ _ hbc)
-
-private theorem l05nRK3_first_edge {α : Type*} {R : α → α → Prop}
-    (hsymm : ∀ a c, R a c → R c a) {start b : α}
-    (h : Relation.ReflTransGen R start b) (hb : b ≠ start) : ∃ c, R start c := by
-  have h' : Relation.ReflTransGen R b start := l05nRK3_rtg_symm hsymm h
-  have hgoal : b = start ∨ ∃ c, R start c :=
-    Relation.ReflTransGen.head_induction_on (r := R) (b := start) h'
-      (motive := fun x _ => x = start ∨ ∃ c, R start c)
-      (Or.inl rfl)
-      (by
-        intro p q hpq _ ih
-        rcases ih with hq | hex
-        · rw [hq] at hpq
-          exact Or.inr ⟨p, hsymm _ _ hpq⟩
-        · exact Or.inr hex)
-  rcases hgoal with hh | hex
-  · exact absurd hh hb
-  · exact hex
-
-private theorem l05nRK3_nonempty_of_weyl {ι : Type} {M : CoxeterMatrix ι}
-    (hW : GGIsWeylMatrix M) : Nonempty ι := by
-  rcases hW with ⟨n, e, hn, -⟩ | hE6 | hE7 | hE8 | hF4 | hG2
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · obtain ⟨e, -⟩ := hE6
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hE7
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hE8
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hF4
-    exact ⟨e 0⟩
-  · obtain ⟨e, -⟩ := hG2
-    exact ⟨e 0⟩
-
-private theorem l05nRK3_nt_closure
-    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) (_hy : y ∈ Bs)
-    {N : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ] (e : Fin (N - 1) ≃ Λ)
-    {V : Type} [AddCommGroup V] [Module (ZMod p) V] {ι : Additive ↥Bs ≃+ V}
-    {φ : Λ → MulAut ↥Bs} {h : Λ → V} {α : Λ → Module.Dual (ZMod p) V}
-    (_hφ : ∀ i w, ggLin (p := p) ι (φ i) w = w - α i w • h i)
-    (hAK : ggAutomizer K Bs = Subgroup.closure (Set.range φ))
-    {t : MulAut ↥Bs} (htm : t ∈ ggAutomizer L Bs) :
-    ∀ g ∈ Subgroup.closure (Set.range (fun i : Fin (N - 1) =>
-        ggLin (p := p) ι (φ (e i))) ∪ {ggLin (p := p) ι t}),
-      ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ∀ w, g (g w - w) = g w - w) := by
-  classical
-  let A' : Subgroup (MulAut ↥Bs) := ggAutomizer L Bs ⊔ ggAutomizer K Bs
-  let A_V : Subgroup (V ≃ₗ[ZMod p] V) := A'.map (ggLin (p := p) ι)
-  have hgenL : ∀ i : Fin (N - 1), ggLin (p := p) ι (φ (e i)) ∈ A_V := by
-    intro i
-    refine Subgroup.mem_map.mpr ⟨φ (e i), ?_, rfl⟩
-    exact Subgroup.mem_sup_right (by rw [hAK]; exact Subgroup.subset_closure ⟨e i, rfl⟩)
-  have hgenN : ggLin (p := p) ι t ∈ A_V := by
-    refine Subgroup.mem_map.mpr ⟨t, ?_, rfl⟩
-    exact Subgroup.mem_sup_left htm
-  have hle : Subgroup.closure (Set.range (fun i : Fin (N - 1) =>
-        ggLin (p := p) ι (φ (e i))) ∪ {ggLin (p := p) ι t}) ≤ A_V := by
-    rw [Subgroup.closure_le]
-    rintro y (hy' | hy')
-    · obtain ⟨i, rfl⟩ := hy'
-      exact hgenL i
-    · rw [Set.mem_singleton_iff] at hy'
-      subst hy'
-      exact hgenN
-  intro g hg hcond
-  have hgA : g ∈ A_V := hle hg
-  obtain ⟨ψ, hψA, hψeq⟩ := Subgroup.mem_map.mp hgA
-  have hψsup : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs := hψA
-  have hcond' : Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
-      ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) = ggLin (p := p) ι ψ w - w := by
-    rwa [hψeq]
-  exact l05nRK_nt_sup hH ι hψsup hcond'
-
-private theorem l05nRK3_label_two {G : Type} [Group G] [Finite G]
-    {Bs K : Subgroup G} {ι : Type} [Fintype ι] [DecidableEq ι] {M : CoxeterMatrix ι}
-    {φ : ι → MulAut ↥Bs} {f : M.Group ≃* ↥(ggAutomizer K Bs)}
-    (hf : ∀ i, (f (M.simple i) : MulAut ↥Bs) = φ i)
-    {i j : ι} (hij : i ≠ j) (hcomm : φ i * φ j = φ j * φ i) :
-    M.M i j = 2 := by
-  have hcomm_group : M.simple i * M.simple j = M.simple j * M.simple i := by
-    apply f.injective
-    apply Subtype.ext
-    rw [map_mul, map_mul]
-    show ((f (M.simple i) : ↥(ggAutomizer K Bs)) : MulAut ↥Bs) *
-          ((f (M.simple j) : ↥(ggAutomizer K Bs)) : MulAut ↥Bs) =
-        ((f (M.simple j) : ↥(ggAutomizer K Bs)) : MulAut ↥Bs) *
-          ((f (M.simple i) : ↥(ggAutomizer K Bs)) : MulAut ↥Bs)
-    rw [hf i, hf j]
-    exact hcomm
-  have hi2 : M.simple i * M.simple i = 1 := by
-    have := CoxeterSystem.simple_mul_simple_self M.toCoxeterSystem i
-    simpa only [CoxeterMatrix.toCoxeterSystem_simple] using this
-  have hj2 : M.simple j * M.simple j = 1 := by
-    have := CoxeterSystem.simple_mul_simple_self M.toCoxeterSystem j
-    simpa only [CoxeterMatrix.toCoxeterSystem_simple] using this
-  have h2 : (M.simple i * M.simple j)^2 = 1 := by
-    have key : (M.simple i * M.simple j) * (M.simple i * M.simple j) =
-        M.simple i * M.simple i * (M.simple j * M.simple j) := by
-      calc (M.simple i * M.simple j) * (M.simple i * M.simple j)
-          = M.simple i * (M.simple j * M.simple i) * M.simple j := by group
-        _ = M.simple i * (M.simple i * M.simple j) * M.simple j := by
-              rw [← hcomm_group]
-        _ = M.simple i * M.simple i * (M.simple j * M.simple j) := by group
-    rw [pow_two, key, hi2, hj2, mul_one]
-  have hord : orderOf (M.simple i * M.simple j) = M.M i j := by
-    have := CoxeterSystem.orderOf_simple_mul_simple M.toCoxeterSystem i j
-    simpa only [CoxeterMatrix.toCoxeterSystem_simple] using this
-  have hdvd : M.M i j ∣ 2 := by
-    rw [← hord]
-    exact orderOf_dvd_iff_pow_eq_one.mpr h2
-  have hM1 : M.M i j ≠ 1 := M.off_diagonal i j hij
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2'
-  · exact absurd h1 hM1
-  · exact h2'
-
-private theorem l05nRKS_adj {ι : Type} [Fintype ι] [DecidableEq ι] {M : CoxeterMatrix ι}
-    (hWM : GGIsWeylMatrix M) (S : ι → Prop) (hj₀ : ∃ j : ι, ¬ S j) {b : ι}
-    (hzero : ∀ j : ι, ¬ S j → M.M b j = 2) :
-    ∃ b' : ι, S b' ∧ b' ≠ b ∧ M.M b b' ≠ 2 := by
-  obtain ⟨j₀, hj₀⟩ := hj₀
-  by_cases hb : j₀ = b
-  · exfalso
-    have h2 : M.M b b = 2 := hzero b (hb ▸ hj₀)
-    rw [M.diagonal] at h2
-    omega
-  · have hpath := ggRC_weyl_connected hWM b j₀
-    have hsymm : ∀ a c : ι, (a ≠ c ∧ M.M a c ≠ 2) → (c ≠ a ∧ M.M c a ≠ 2) := by
-      rintro a c ⟨hne, h2⟩
-      exact ⟨hne.symm, by rwa [M.symmetric c a]⟩
-    obtain ⟨c, hc⟩ := l05nRK3_first_edge hsymm hpath hb
-    refine ⟨c, ?_, hc.1.symm, hc.2⟩
-    by_contra hSc
-    exact hc.2 (hzero c hSc)
 
 private theorem l05nRKS_core
     (hFix : GGTBFixInput)
@@ -1134,7 +648,7 @@ private theorem l05nRKS_core
       intro h0
       have h2 := hpairL j
       rw [h0, map_zero] at h2
-      exact (zmod_two_ne_zero hp2) h2.symm
+      exact (two_ne_zero_of_ne_two hp2) h2.symm
     have h0 : αL j (ιL (Additive.ofMul ⟨y, hy⟩)) = 0 :=
       (smul_eq_zero.mp hsm).resolve_right hLc_ne
     rw [hval j, h0]
@@ -1160,7 +674,7 @@ private theorem l05nRKS_core
         ∀ c, αaF y' (h (e c)) = 0) →
       (∀ c, αaF b (h (e c)) = 0) → False := by
     intro b hSb hbmov hnone_b hbnj
-    have hntA_b := l05nRK3_nt_closure hH hy e hφ hAK (htmF b)
+    have hntA_b := l05nRK2_nt_closure hH hy e hφ hAK (htmF b)
     obtain ⟨⟨f, hfx, hra_form⟩, hcomm_c⟩ :=
       l05nRK_root_form (p := p) hp2 F r hr (ggLin (p := p) ι (φL b)) (haF b) (αaF b)
         (hformF b) (hhaF b) hbmov hntA_b hbnj
@@ -1201,7 +715,7 @@ private theorem l05nRKS_core
     have hnoncomm : φL b * φL b' ≠ φL b' * φL b := fun hcomm =>
       hMbb' (l05nRK3_label_two hfLp hb'ne.symm hcomm)
     by_cases hb'mov : αaF b' (ι (Additive.ofMul ⟨y, hy⟩)) ≠ 0
-    · have hntA_b' := l05nRK3_nt_closure hH hy e hφ hAK (htmF b')
+    · have hntA_b' := l05nRK2_nt_closure hH hy e hφ hAK (htmF b')
       obtain ⟨⟨g, hgx, hrb_form⟩, -⟩ :=
         l05nRK_root_form (p := p) hp2 F r hr (ggLin (p := p) ι (φL b')) (haF b') (αaF b')
           (hformF b') (hhaF b') hb'mov hntA_b' (hnone_b b' hSb' hb'mov)
@@ -1223,7 +737,7 @@ private theorem l05nRKS_core
               ggLin (p := p) ι (φL b * φL b') w - w := by
           rw [map_mul]
           exact htrans
-        exact l05nRK_nt_sup hH ι hmem htrans'
+        exact ggTT_nt_sup hH ι hmem htrans'
     · push Not at hb'mov
       have hu_y : ggLin (p := p) ι (φL b') (ι (Additive.ofMul ⟨y, hy⟩)) =
           ι (Additive.ofMul ⟨y, hy⟩) := by
@@ -1282,7 +796,7 @@ private theorem l05nRKS_core
               ggLin (p := p) ι (φL b * (φL b' * φL b * (φL b')⁻¹)) w - w := by
           rw [heq]
           exact htrans
-        exact l05nRK_nt_sup hH ι hmem htrans'
+        exact ggTT_nt_sup hH ι hmem htrans'
   have hgood : ∃ b : ΛL, αaF b (ι (Additive.ofMul ⟨y, hy⟩)) ≠ 0 ∧
       (∃ c, αaF b (h (e c)) ≠ 0) := by
     obtain ⟨b, hbmov⟩ := hsome_move
@@ -1321,7 +835,7 @@ private theorem l05nRK3_core
   exact l05nRKS_core hFix hp2 hH hy e hφ hAK hJK F (fun j => j = b₁ ∨ j = b₂) hWML hlinL
     (fun i => by have h1 := hpairL i i; rw [hCL.1 i] at h1; simpa using h1) hLf hclosL
     (by
-      obtain ⟨j₀⟩ := l05nRK3_nonempty_of_weyl hWMJ
+      obtain ⟨j₀⟩ := ZS.weylMatrix_nonempty hWMJ
       exact ⟨j₀.1, by push Not; exact j₀.2⟩)
     (fun j hj => by
       rw [hclosJ]
@@ -1352,7 +866,7 @@ private theorem l05nRK4_core
   exact l05nRKS_core hFix hp2 hH hy e hφ hAK hJK F (fun j => j ∈ SL) hWML hlinL
     (fun i => by have h1 := hpairL i i; rw [hCL.1 i] at h1; simpa using h1) hLf hclosL
     (by
-      obtain ⟨j₀⟩ := l05nRK3_nonempty_of_weyl hWMJ
+      obtain ⟨j₀⟩ := ZS.weylMatrix_nonempty hWMJ
       exact ⟨j₀.1, j₀.2⟩)
     (fun j hj => by
       rw [hclosJ]
@@ -1383,7 +897,7 @@ theorem ggTwoNodeL_lside_two (hFix : GGTBFixInput) (hOrbK : GGResCentBoundNbrInp
   obtain ⟨t, ha, αa, htm, hform, hha, hyne, hjoin⟩ :=
     l05nRK3_core hFix hp2 hH hy e hφ hAK hJK F hL
   exact ⟨t, ha, αa, htm, hform, hha, hyne, hjoin,
-    l05nRK3_nt_closure hH hy e hφ hAK htm,
+    l05nRK2_nt_closure hH hy e hφ hAK htm,
     l05nRK_card hOrbK hp2 hH hy hN e hφ hAK F htm hform⟩
 
 theorem ggTwoNodeL_lside_LE3 (hFix : GGTBFixInput) (hOrbK : GGResCentBoundNbrInput) {G : Type}
@@ -1410,7 +924,7 @@ theorem ggTwoNodeL_lside_LE3 (hFix : GGTBFixInput) (hOrbK : GGResCentBoundNbrInp
   obtain ⟨t, ha, αa, htm, hform, hha, hyne, hjoin⟩ :=
     l05nRK4_core hFix hp2 hH hy e hφ hAK hJK F hL
   exact ⟨t, ha, αa, htm, hform, hha, hyne, hjoin,
-    l05nRK3_nt_closure hH hy e hφ hAK htm,
+    l05nRK2_nt_closure hH hy e hφ hAK htm,
     l05nRK_card hOrbK hp2 hH hy hN e hφ hAK F htm hform⟩
 
 theorem ggTwoNodeAtK_false (hKG : GGReflClassLargeInput') (hOrbK : GGResCentBoundNbrInput)

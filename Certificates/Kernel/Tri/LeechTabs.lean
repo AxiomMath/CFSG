@@ -57,7 +57,7 @@ theorem bind_of {s : String} {cs : List Char} {d w : Nat} {F : Nat → Nat} (e :
 
 theorem of_blocks {f : Nat → Bool} (h : ∀ k < 20, allFrom (230 * k) 230 f = true) :
     CFSG.KLie.CT.allN 4600 f = true := by
-  refine (allN_true _ _).2 fun i hi => ?_
+  refine (CFSG.KC.Co1Sub.allN_iff' _ _).2 fun i hi => ?_
   have := h (i / 230) (by omega)
   exact allFrom_true this i (by have := Nat.div_mul_le_self i 230; rw [Nat.mul_comm]; omega)
     (by have := Nat.lt_div_mul_add (a := i) (b := 230) (by decide); rw [Nat.mul_comm]; omega)

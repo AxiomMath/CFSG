@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.PlusFactors.TableChecks
 public import Certificates.Kernel.PlusFactors.Facts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 public section
 
@@ -23,14 +24,14 @@ theorem tabSz : plusTableSizeCheck () = true := by
 theorem tabValid : plusTableValidCheck () = true := tableOK
 
 theorem rowLt {i j : ℕ} (hi : i < 60) (hj : j < 60) : pg 6 (mask 6) (PE.G i) j < 60 :=
-  Nat.blt_eq.mp (and_of (AI.1 (AI.1 kTabConj i hi) j hj)).1
+  Nat.blt_eq.mp (CFSG.and_of (AI.1 (AI.1 kTabConj i hi) j hj)).1
 
 theorem tabInvol : plusTableInvolCheck () = true := by
   unfold plusTableInvolCheck
   simp only [CFSG.Monster.B.Co2.allLt_iff]
   intro i hi j hj
-  rw [bindE.2 i hi, unpack_getElem! (PE.G i) j, ite_eq_left hj,
-    unpack_getElem! (PE.G i) (pg 6 (mask 6) (PE.G i) j), ite_eq_left (rowLt hi hj)]
+  rw [bindE.2 i hi, WordF.getElem!_unpack (PE.G i) j, ite_eq_left hj,
+    WordF.getElem!_unpack (PE.G i) (pg 6 (mask 6) (PE.G i) j), ite_eq_left (rowLt hi hj)]
   have h := AI.1 (AI.1 kTabInvol i hi) j hj
   simpa using h
 
@@ -38,9 +39,9 @@ theorem tabConj : plusTableConjCheck () = true := by
   unfold plusTableConjCheck
   simp only [CFSG.Monster.B.Co2.allLt_iff]
   intro i hi j hj
-  have h := (and_of (AI.1 (AI.1 kTabConj i hi) j hj)).2
+  have h := (CFSG.and_of (AI.1 (AI.1 kTabConj i hi) j hj)).2
   have hlt' := rowLt hi hj
-  rw [bindE.2 i hi, bindE.2 j hj, unpack_getElem! (PE.G i) j, ite_eq_left hj, bindE.2 _ hlt',
+  rw [bindE.2 i hi, bindE.2 j hj, WordF.getElem!_unpack (PE.G i) j, ite_eq_left hj, bindE.2 _ hlt',
     compA_PP (gE hj) (gE hi), compA_PP (gE hi) ((gE hj).mul (gE hi)),
     eqA_PP (gE hlt') ((gE hi).mul ((gE hj).mul (gE hi)))]
   exact h

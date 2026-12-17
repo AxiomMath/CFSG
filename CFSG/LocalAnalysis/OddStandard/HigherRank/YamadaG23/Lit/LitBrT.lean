@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitTHat
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitTransport
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitBrBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitGam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,12 +16,6 @@ open Subgroup CFSG.OddStandard.HigherRank.G2Three CFSG.OddStandard.HigherRank.G2
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {Gh Zh Ah : Subgroup Γ} {t : Γ}
-
-omit [Finite Γ] in
-private theorem lit_subgroupOf_inf (G H K : Subgroup Γ) :
-    (H ⊓ K).subgroupOf G = H.subgroupOf G ⊓ K.subgroupOf G := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 theorem lit_T_data [(Zh.subgroupOf Gh).Normal] (c : LitCtx (Zh.subgroupOf Gh) (Ah.subgroupOf Gh))
     (h : LitGam Gh Zh Ah t)
@@ -44,7 +39,7 @@ theorem lit_T_data [(Zh.subgroupOf Gh).Normal] (c : LitCtx (Zh.subgroupOf Gh) (A
         (Gh ⊓ centralizerSection Ah Zh)).subgroupOf Gh =
       (Gh ⊓ centralizerSection (Zh ⊔ zpowers t) Zh).subgroupOf Gh ⊓
         litC (Zh.subgroupOf Gh) (Ah.subgroupOf Gh) := by
-    rw [lit_subgroupOf_inf Gh (Gh ⊓ centralizerSection (Zh ⊔ zpowers t) Zh)
+    rw [burnsideF4d_inf_subgroupOf Gh (Gh ⊓ centralizerSection (Zh ⊔ zpowers t) Zh)
       (Gh ⊓ centralizerSection Ah Zh), hC]
   rw [h2] at hq
   have hT' : IsQuotIso (litTSub (litConj Gh t h.t_G) (Zh.subgroupOf Gh))

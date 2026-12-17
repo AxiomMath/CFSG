@@ -75,19 +75,6 @@ theorem isCatalogGroup_of_component {X : Subgroup G} (hG : IsKProper G) (hX : X 
   exact ⟨i, ⟨e.symm.trans φ⟩⟩
 
 omit [Finite G] in
-theorem normal_subgroupOf_map_subtype {X : Subgroup G} {A B : Subgroup ↥X} (hAB : A ≤ B)
-    (h : (A.subgroupOf B).Normal) :
-    ((A.map X.subtype).subgroupOf (B.map X.subtype)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  obtain ⟨a, ha, hae⟩ := hn
-  obtain ⟨b, hb, hbe⟩ := g.2
-  have key := h.conj_mem ⟨a, hAB ha⟩ (by simpa [Subgroup.mem_subgroupOf] using ha) ⟨b, hb⟩
-  rw [Subgroup.mem_subgroupOf] at key
-  refine ⟨_, key, ?_⟩
-  simp [← hae, ← hbe]
-
-omit [Finite G] in
 theorem mem_map_preimQ_iff {X : Subgroup G} {T : Subgroup (Qt ↥X)} {t : G} :
     t ∈ (preimQ T).map X.subtype ↔ ∃ ht : t ∈ X, mkQ ↥X ⟨t, ht⟩ ∈ T := by
   constructor

@@ -10,25 +10,6 @@ namespace CFSG.LargeExtraspecial.A2Mod
 open Matrix CFSG.ClassicalGroups.SpecialLinear.TvMod
 open scoped commutatorElement
 
-private theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {t a b : G}
-    (ha : Commute t a) (hb : Commute t b) : ⁅t * a, b⁆ = ⁅a, b⁆ := by
-  have h1 : Commute t ⁅a, b⁆ := by
-    rw [commutatorElement_def]
-    exact ((ha.mul_right hb).mul_right ha.inv_right).mul_right hb.inv_right
-  have h2 : t⁻¹ * b⁻¹ = b⁻¹ * t⁻¹ := hb.inv_inv.eq
-  calc ⁅t * a, b⁆ = t * (a * b * a⁻¹) * (t⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-    _ = t * ⁅a, b⁆ * t⁻¹ := by rw [h2, commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [h1.eq]; group
-
-private theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {t a b : G}
-    (ha : Commute t a) (hb : Commute t b) : ⁅a, t * b⁆ = ⁅a, b⁆ := by
-  have h1 : Commute t ⁅a, b⁆ := by
-    rw [commutatorElement_def]
-    exact ((ha.mul_right hb).mul_right ha.inv_right).mul_right hb.inv_right
-  calc ⁅a, t * b⁆ = a * t * (b * a⁻¹ * b⁻¹) * t⁻¹ := by rw [commutatorElement_def]; group
-    _ = t * ⁅a, b⁆ * t⁻¹ := by rw [← ha.eq, commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [h1.eq]; group
-
 private theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {t a b c₁ c₂ : G}
     (ha : Commute t a) (hb : Commute t b) (h₁ : c₁ = 1 ∨ c₁ = t) (h₂ : c₂ = 1 ∨ c₂ = t) :
     ⁅c₁ * a, c₂ * b⁆ = ⁅a, b⁆ := by
@@ -43,7 +24,7 @@ private theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {t a 
     · rcases h₂ with rfl | rfl
       · exact Commute.one_right _
       · exact Commute.refl _
-  rw [commutatorElement_mul_left_of_commute (hm c₁ h₁).1 (hc.mul_right (hm c₁ h₁).2),
+  rw [HardMathSupport.Solomon.Coordinator.LieSemisimple.commutator_mul_left_of_commute (hm c₁ h₁).1 (hc.mul_right (hm c₁ h₁).2),
     commutatorElement_mul_right_of_commute (hm c₂ h₂).1 (hm c₂ h₂).2]
 
 variable {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}

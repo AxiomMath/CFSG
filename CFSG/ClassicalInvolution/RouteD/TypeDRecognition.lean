@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeDModel
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalReduce
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -33,13 +34,13 @@ theorem exists_psi_of_chain_plus {n : ℕ} (hadm : StatedLieAdmissible .POmegaPl
   set Gs := ⨆ i, U i with hGs
   have hUle : ∀ i, U i ≤ Gs := fun i => le_iSup U i
   obtain ⟨Ψ, -, hker, -, -, -, hnodes⟩ := weakCT_spinPlus hadm hn3 hF (hF ▸ hq)
-    (X := ↥Gs) (fun i => (U i).subgroupOf Gs) (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self U)
+    (X := ↥Gs) (fun i => (U i).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij h1 h2 a ha b hb => Subtype.ext (hcomm i j hij h1 h2 a.1
       (Subgroup.mem_subgroupOf.mp ha) b.1 (Subgroup.mem_subgroupOf.mp hb)))
     (fun i j hij => by
       obtain ⟨W, hW⟩ := hpair i j hij
       exact ⟨W.subgroupOf Gs, CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_subgroupOf
-        ((linearBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
+        ((linearBlockStandardPair_le_sup' hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
   refine ⟨Gs.subtype.comp Ψ, ?_, fun k => ?_⟩
   · intro x hx
     have : Ψ x = 1 := Subtype.ext (MonoidHom.mem_ker.mp hx)

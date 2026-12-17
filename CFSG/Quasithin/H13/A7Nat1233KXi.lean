@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.Background.A4Local
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.H13.A7Coordinates
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,25 +15,6 @@ namespace CFSG.Quasithin.H13.A7
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Subgroup
 
 variable {G : Type} [Group G]
-
-theorem mem_of_odd_two_pow {H : Subgroup G} {y : G} (hy : orderOf y ≠ 0)
-    (hodd : ∀ m : ℕ, Odd (orderOf (y ^ m)) → y ^ m ∈ H)
-    (htwo : ∀ m k : ℕ, (y ^ m) ^ 2 ^ k = 1 → y ^ m ∈ H) : y ∈ H := by
-  obtain ⟨e, o, ho, hord⟩ := Nat.exists_eq_two_pow_mul_odd hy
-  have h1 : y ^ 2 ^ e ∈ H := by
-    apply hodd
-    have hd : orderOf (y ^ 2 ^ e) ∣ o :=
-      orderOf_dvd_of_pow_eq_one (by rw [← pow_mul, ← hord, pow_orderOf_eq_one])
-    exact ho.of_dvd_nat hd
-  have h2 : y ^ o ∈ H := htwo o e (by rw [← pow_mul, mul_comm, ← hord, pow_orderOf_eq_one])
-  have hab : Nat.Coprime (2 ^ e) o := Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr ho)
-  have h := Nat.gcd_eq_gcd_ab (2 ^ e) o
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have hy' : y = (y ^ 2 ^ e) ^ (Nat.gcdA (2 ^ e) o) * (y ^ o) ^ (Nat.gcdB (2 ^ e) o) := by
-    rw [← zpow_natCast y (2 ^ e), ← zpow_natCast y o, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h,
-      zpow_one]
-  rw [hy']
-  exact H.mul_mem (H.zpow_mem h1 _) (H.zpow_mem h2 _)
 
 @[expose] noncomputable def oddBar (K T : Subgroup G) :
     Subgroup (↥(K ⊔ T) ⧸ CFSG.pCore 2 ↥(K ⊔ T)) :=
@@ -180,7 +163,7 @@ theorem oddPre_le_centralizer (h3214 : Stmt3_2_14) (hs : IsSimpleGroup G)
     rw [← primeReducedAggregate_map_subtype_eq_twoReducedJoin,
       Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff]
     exact (hXP.trans (oddPre_le_solvableRadical K T)).trans hR
-  have htfae := a4_11 hchar (A4.oTwoUpper_oTwoUpper P).symm hXsub
+  have htfae := a4_11 hchar (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm hXsub
     (noncentral_oTwoUpper_oddPre K T)
   have h13 : IsXf X ↔ ⁅twoReducedJoin (K ⊔ T), X⁆ ≠ ⊥ := htfae.out 1 3
   have hnXf : ¬ IsXf X := fun hXf => h13.mp hXf hXR
@@ -189,7 +172,7 @@ theorem oddPre_le_centralizer (h3214 : Stmt3_2_14) (hs : IsSimpleGroup G)
     · rw [hX1]
       exact bot_le
     have hXc : IsXClass X :=
-      ⟨hX1, (A4.oTwoUpper_oTwoUpper P).symm, A4.charTwo_of_subnormal hXsub hchar⟩
+      ⟨hX1, (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm, A4.charTwo_of_subnormal hXsub hchar⟩
     have hVY : VY X = ⊥ := by
       by_contra hne
       exact hnXf ⟨hXc, hne⟩
@@ -206,7 +189,7 @@ theorem oddPre_le_centralizer (h3214 : Stmt3_2_14) (hs : IsSimpleGroup G)
     rw [mem_centralizer_iff]
     intro w hw
     exact (mem_centralizer_iff.1 (A4.centerOf_le_centralizer _
-      (A4.omegaOneCenterOf_le_centerOf _ hw)) _ hmem).symm
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw)) _ hmem).symm
 
 omit [Finite G] in
 theorem le_sup_of_le_sup_oddPre {T K Ke C : Subgroup G} (hKeK : Ke ≤ K)
@@ -243,7 +226,7 @@ theorem le_sup_of_le_sup_oddPre {T K Ke C : Subgroup G} (hKeK : Ke ≤ K)
     rw [sup_comm B OL] at h
     exact h
   obtain ⟨o, ho, b, hb, hob⟩ :=
-    Setup.Family.mem_sup_of_le_normalizer (hBL.trans hLN) hkBO
+    exists_mul_of_sup (hBL.trans hLN) hkBO
   obtain ⟨x, hx, rfl⟩ := hb
   have hxKe : (x : G) ∈ Ke := Subgroup.mem_subgroupOf.1 hx
   have hxK : (x : G) ∈ K := hKeK hxKe

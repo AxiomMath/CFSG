@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDKDBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HSFLitL2Model
 
 public section
 
@@ -172,16 +173,10 @@ theorem eq_of_comm_odd {u : (ZMod 8)ˣ} {b : ZMod 8} (hb : dbit8 b = 1) {σ : Pe
   · exact Or.inl aff8_one
   · exact Or.inr rfl
 
-theorem conj_k8_odd : ∀ u b, dbit8 b = 1 → aff8 u b * k8 * (aff8 u b)⁻¹ ≠ k8 := by
-  intro u b
-  simp only [aff8_inv, aff8_mul, k8]
-  revert u b
-  decide
-
 theorem not_comm_k8 {u : (ZMod 8)ˣ} {b : ZMod 8} (hb : dbit8 b = 1) :
     aff8 u b * k8 ≠ k8 * aff8 u b := by
   intro h
-  apply conj_k8_odd u b hb
+  apply KD46.conj_k8_odd u b hb
   rw [h, mul_inv_cancel_right]
 
 theorem sq_R8 : ∀ v c, (v = 1 ∨ v = -1) → aff8 v (2 * c) ^ 2 = 1 ∨ aff8 v (2 * c) ^ 2 = z8 := by

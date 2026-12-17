@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Classical.SiegelRadical
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitarySummand
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -80,16 +81,16 @@ theorem det_rectMat (c : R → k) : (1 + rectSum R c).det = 1 := by
     · exact hx (h.1 ▸ fst_mem_of_rect hR α)
     · exact Finset.disjoint_left.mp hIJ hy (h.2 ▸ snd_mem_of_rect hR α)
   rw [Matrix.twoBlockTriangular_det' _ (fun x => x ∉ I)]
-  · have h1 : Matrix.toSquareBlockProp (1 + rectSum R c) (fun x => x ∉ I) = 1 := by
+  · have h1 : Matrix.toBlock (1 + rectSum R c) (fun x => x ∉ I) (fun x => x ∉ I) = 1 := by
       ext x y
-      rw [Matrix.toSquareBlockProp_def, Matrix.of_apply, Matrix.add_apply,
+      rw [Matrix.toBlock_apply, Matrix.add_apply,
         hzero x y (Or.inl x.2), add_zero]
       by_cases hxy : x = y
       · rw [hxy, Matrix.one_apply_eq, Matrix.one_apply_eq]
       · rw [Matrix.one_apply_ne hxy, Matrix.one_apply_ne fun h => hxy (Subtype.ext h)]
-    have h2 : Matrix.toSquareBlockProp (1 + rectSum R c) (fun x => ¬x ∉ I) = 1 := by
+    have h2 : Matrix.toBlock (1 + rectSum R c) (fun x => ¬x ∉ I) (fun x => ¬x ∉ I) = 1 := by
       ext x y
-      rw [Matrix.toSquareBlockProp_def, Matrix.of_apply, Matrix.add_apply,
+      rw [Matrix.toBlock_apply, Matrix.add_apply,
         hzero x y (Or.inr (not_not.mp y.2)), add_zero]
       by_cases hxy : x = y
       · rw [hxy, Matrix.one_apply_eq, Matrix.one_apply_eq]

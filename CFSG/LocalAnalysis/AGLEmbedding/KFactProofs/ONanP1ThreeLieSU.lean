@@ -203,17 +203,6 @@ theorem commRoots_uSum_uHead (hF : Nat.card F = (p ^ f) ^ 2) (hn : 4 ≤ n) :
       (by omega)
     omega
 
-theorem isElemAbelian_range {A G : Type*} [CommGroup A] [Group G] {p : ℕ}
-    (hA : ∀ a : A, a ^ p = 1) (φ : A →* G) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx⟩ := a.2
-    obtain ⟨y, hy⟩ := b.2
-    apply Subtype.ext
-    change (a : G) * b = b * a
-    rw [← hx, ← hy, ← map_mul, ← map_mul, mul_comm]
-  · rintro _ ⟨x, rfl⟩
-    rw [← map_pow, hA x, map_one]
-
 omit [Finite F] in
 theorem rootHom_injective {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c) {i j : Fin n} (hij : i ≠ j)
     (hi : i ≠ Fin.rev i) (hj : j ≠ Fin.rev j) (hji : j ≠ Fin.rev i) :

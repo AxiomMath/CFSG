@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2NFAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,8 +17,8 @@ theorem card_comm_subtype (X : Subgroup G) (c : G) :
     Nat.card {x : ↥X // c * (x : G) = x * c} =
       Nat.card (X ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) := by
   refine Nat.card_congr
-    { toFun := fun x => ⟨(x : G), x.1.2, mem_centralizer_singleton.2 x.2⟩
-      invFun := fun y => ⟨⟨y.1, y.2.1⟩, mem_centralizer_singleton.1 y.2.2⟩
+    { toFun := fun x => ⟨(x : G), x.1.2, sixK_mem_cent_iff.2 x.2⟩
+      invFun := fun y => ⟨⟨y.1, y.2.1⟩, sixK_mem_cent_iff.1 y.2.2⟩
       left_inv := fun x => rfl
       right_inv := fun y => rfl }
 
@@ -41,7 +43,7 @@ theorem card_comm_dichotomy {X : Subgroup G} {c z : G}
     refine card_le_two_mul_inf_centralizer (c := c) (w := z) fun x hx => ?_
     rcases h x hx with h1 | h1
     · left
-      refine mem_centralizer_singleton.2 ?_
+      refine sixK_mem_cent_iff.2 ?_
       have h2 : x * c * x⁻¹ = c := mul_inv_eq_one.1 h1
       calc c * x = (x * c * x⁻¹) * x := by rw [h2]
         _ = x * c := by group
@@ -53,9 +55,9 @@ theorem card_comm_dichotomy {X : Subgroup G} {c z : G}
   rw [← hSdef] at hle2 ⊢
   have hSX : S ≤ X := by rw [hSdef]; exact inf_le_left
   have hXS : ∀ x ∈ X, c * x = x * c → x ∈ S := fun x hx hc => by
-    rw [hSdef]; exact ⟨hx, mem_centralizer_singleton.2 hc⟩
+    rw [hSdef]; exact ⟨hx, sixK_mem_cent_iff.2 hc⟩
   have hSc : ∀ x ∈ S, c * x = x * c := fun x hx => by
-    rw [hSdef] at hx; exact mem_centralizer_singleton.1 hx.2
+    rw [hSdef] at hx; exact sixK_mem_cent_iff.1 hx.2
   by_cases hall : ∀ x ∈ X, c * x = x * c
   · left
     refine ⟨hall, ?_⟩

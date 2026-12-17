@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LE27Gen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -12,9 +15,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (NoThreeCover)
 open CFSG.Open (StatedProj StatedSL StatedSU StatedClassicalModel)
 open CFSG.Blueprint.Multiplier (generic exceptional genericOrders exceptionalOrders)
 open Matrix CFSG.RankThree.PartTwo.KFacts.KS21 CFSG.RankThree.PartTwo.KFacts.KS21.DFT
-
-theorem not_three_dvd_mul {x y : ℕ} (hx : ¬ 3 ∣ x) (hy : ¬ 3 ∣ y) : ¬ 3 ∣ x * y := fun h =>
-  ((Nat.Prime.dvd_mul Nat.prime_three).mp h).elim hx hy
 
 theorem not_three_dvd_pow {x : ℕ} (n : ℕ) (hx : ¬ 3 ∣ x) : ¬ 3 ∣ x ^ n := fun h =>
   hx (Nat.prime_three.dvd_of_dvd_pow h)
@@ -31,26 +31,12 @@ theorem three_pow_mul_cube (a m : ℕ) :
     3 ^ (3 * (a + 1) + 1) * m ^ 3 = 81 * (3 ^ a * m) ^ 3 := by
   ring
 
-theorem exists_orderOf_eq_of_dvd {F : Type} [Field F] [Finite F] {d : ℕ}
-    (hd : d ∣ Nat.card F - 1) : ∃ ζ : Fˣ, orderOf ζ = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
-  have hcard : Nat.card Fˣ = Nat.card F - 1 := Nat.card_units F
-  have hF : 2 ≤ Nat.card F := Finite.one_lt_card
-  obtain ⟨e, he⟩ := hd
-  have he0 : e ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at he
-    omega
-  refine ⟨g ^ e, ?_⟩
-  rw [orderOf_pow_of_dvd he0 (by rw [hg, hcard, he]; exact Dvd.intro_left d rfl), hg, hcard, he,
-    Nat.mul_div_cancel _ (Nat.pos_of_ne_zero he0)]
-
 section Gen
 
 variable {F : Type} [Field F] {G : Subgroup (GL (Fin 4) F)}
 
 theorem τ4_mem_of {a : ℕ}
-    (hT : ∀ t : Fin 3 → Fˣ, (∀ i, t i ^ (3 ^ (a + 1)) = 1) → emb4G (TauCeti.diagGL t) ∈ G)
+    (hT : ∀ t : Fin 3 → Fˣ, (∀ i, t i ^ (3 ^ (a + 1)) = 1) → emb4G (Matrix.GeneralLinearGroup.diagonal t) ∈ G)
     {ω : Fˣ} (hω3 : ω ^ 3 = 1) (v : Multiplicative (Fin 3 → ZMod 3)) : τ4 hω3 v ∈ G := by
   refine hT _ fun i => ?_
   obtain ⟨u, rfl⟩ := Multiplicative.ofAdd.surjective v
@@ -112,9 +98,9 @@ theorem emb4G_mem_SU4 {A : GL (Fin 3) (FU p)}
   Subgroup.subset_closure ⟨det_blk4G A, unitary_blk4G_FU A hA⟩
 
 theorem unitary_diagGL_FU (t : Fin 3 → (FU p)ˣ) (ht : ∀ i, t i ^ (p ^ 1) * t i = 1) :
-    (((TauCeti.diagGL t : GL (Fin 3) (FU p)) : Matrix (Fin 3) (Fin 3) (FU p)).map
-      (· ^ (p ^ 1)))ᵀ * (TauCeti.diagGL t : GL (Fin 3) (FU p)) = 1 := by
-  rw [TauCeti.diagGL_coe, diagonal_map (f := fun x : FU p => x ^ (p ^ 1)) zero_pow_p,
+    (((Matrix.GeneralLinearGroup.diagonal t : GL (Fin 3) (FU p)) : Matrix (Fin 3) (Fin 3) (FU p)).map
+      (· ^ (p ^ 1)))ᵀ * (Matrix.GeneralLinearGroup.diagonal t : GL (Fin 3) (FU p)) = 1 := by
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (f := fun x : FU p => x ^ (p ^ 1)) zero_pow_p,
     diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext i
@@ -159,7 +145,7 @@ theorem exists_permMat_SU4 (σ : Equiv.Perm (Fin 4)) (hσ : Equiv.Perm.sign σ =
     rw [hmap, hT, hP'P]⟩
   exact ⟨g, hmem, rfl⟩
 
-theorem neg_mem_SU4 (hp2 : p ≠ 2) : emb4G (TauCeti.diagGL ![-1, -1, 1]) ∈ SU4 p := by
+theorem neg_mem_SU4 (hp2 : p ≠ 2) : emb4G (Matrix.GeneralLinearGroup.diagonal ![-1, -1, 1]) ∈ SU4 p := by
   refine emb4G_mem_SU4 (unitary_diagGL_FU _ fun i => ?_)
   have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
   have hm : ((-1 : (FU p)ˣ)) ^ (p ^ 1) * (-1) = 1 := by
@@ -173,7 +159,7 @@ theorem neg_mem_SU4 (hp2 : p ≠ 2) : emb4G (TauCeti.diagGL ![-1, -1, 1]) ∈ SU
 theorem card_SU4_int :
     (Nat.card (SU4 p) : ℤ) = (p : ℤ) ^ 6 * (((p : ℤ) ^ 2 - 1) * (((p : ℤ) ^ 3 + 1) *
       ((p : ℤ) ^ 4 - 1))) := by
-  have h := CFSG.RankThree.PartTwo.Sec4.RonanK429.RowV.card_statedSU_eq_int
+  have h := GH74.GLS.Stage2.Final.ModelOrd.card_statedSU_int
     (unitaryFieldData_galoisField p 1 le_rfl) (n := 4) (by norm_num)
   have e : Finset.Icc 2 4 = {2, 3, 4} := by decide
   rw [e] at h
@@ -210,18 +196,18 @@ theorem card_SU4_eq {a m : ℕ} (hm : ¬ 3 ∣ m) (hpm : p + 1 = 3 ^ (a + 1) * m
     exact_mod_cast key
 
 theorem torus_mem_SU4 {a m : ℕ} (hpm : p + 1 = 3 ^ (a + 1) * m) (t : Fin 3 → (FU p)ˣ)
-    (ht : ∀ i, t i ^ (3 ^ (a + 1)) = 1) : emb4G (TauCeti.diagGL t) ∈ SU4 p := by
+    (ht : ∀ i, t i ^ (3 ^ (a + 1)) = 1) : emb4G (Matrix.GeneralLinearGroup.diagonal t) ∈ SU4 p := by
   refine emb4G_mem_SU4 (unitary_diagGL_FU _ fun i => ?_)
   rw [← pow_succ, pow_one, hpm, pow_mul, ht i, one_pow]
 
 @[expose] noncomputable def projEquivSU4 (p : ℕ) [Fact p.Prime] :
     CFSG.Assembly.RankThreeEven.projSU 4 p 1 ≃* CFSG.Assembly.RankThreeEven.projImage (SU4 p) :=
-  MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 p 1).symm
+  MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 p 1).symm
 
 theorem e27Move_projSU4 (hp : p % 3 = 2) :
     E27Move (CFSG.Assembly.RankThreeEven.projSU 4 p 1) := by
   obtain ⟨a, m, hm, hpm⟩ := exists_three_pow_succ (n := p + 1) (by omega) (by omega)
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd (F := FU p) (d := 3 ^ (a + 1)) (by
+  obtain ⟨ζ, hζ⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := FU p) (d := 3 ^ (a + 1)) (by
     rw [card_FU, show p ^ 2 - 1 = (p - 1) * (p + 1) by
       have : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
       zify [this, Nat.one_le_pow 2 p (by omega)]
@@ -240,7 +226,7 @@ theorem two_ne_zero_FU (hp2 : p ≠ 2) : (2 : FU p) ≠ 0 := by
   exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h')
 
 theorem exists_omega_FU (hp : p % 3 = 2) : ∃ ω : (FU p)ˣ, orderOf ω = 3 := by
-  refine exists_orderOf_eq_of_dvd ?_
+  refine LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one ?_
   rw [card_FU]
   have hsq : p ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hp]
   have h1 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
@@ -254,7 +240,7 @@ theorem exists_e27_projSU4 (hp : p % 3 = 2) :
   obtain ⟨E, hE⟩ := exists_e27_projImage hω3
     (CFSG.Open.StatedAPI.statedSU_le_statedSL 4 (p ^ 1) (FU p)) hω
     (τ4_mem_of (torus_mem_SU4 hpm) hω3)
-  exact ⟨E.map (projEquivSU4 p).symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+  exact ⟨E.map (projEquivSU4 p).symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
     rw [Subgroup.card_map_of_injective (projEquivSU4 p).symm.injective, hE.2]⟩
 
 theorem invE9_projSU4 (hp : p % 3 = 2) (hp2 : p ≠ 2) :
@@ -271,7 +257,7 @@ theorem noThreeCover_projSU4
     NoThreeCover (CFSG.Assembly.RankThreeEven.projSU 4 p 1) := by
   have e₀ : CFSG.Assembly.RankThreeEven.projSU 4 p 1 ≃* StatedProj (SU4 p) :=
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 p 1))).symm
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 p 1))).symm
   have hSU : StatedClassicalModel (CFSG.Assembly.RankThreeEven.projSU 4 p 1) .PSU 4 p 1 :=
     ⟨⟨Fact.out, le_rfl, by norm_num, by simp⟩, FU p, inferInstance, inferInstance,
       by rw [card_FU, pow_one], ⟨e₀⟩⟩
@@ -329,29 +315,6 @@ theorem exists_permMat_SL4 (σ : Equiv.Perm (Fin 4)) (hσ : Equiv.Perm.sign σ =
     simp
   exact ⟨g, CFSG.Open.StatedAPI.mem_statedSL_of_det hdet, rfl⟩
 
-theorem card_statedSL_four' (K : Type) [Field K] [Finite K] :
-    Nat.card (StatedSL 4 K) =
-      Nat.card K ^ 6 * ((Nat.card K ^ 2 - 1) * ((Nat.card K ^ 3 - 1) * (Nat.card K ^ 4 - 1))) := by
-  let := Fintype.ofFinite K
-  rw [CFSG.Open.StatedAPI.card_statedSL, Matrix.card_SL_field, ← Nat.card_eq_fintype_card,
-    Fin.prod_univ_four]
-  have h3 : ((3 : Fin 4) : ℕ) = 3 := rfl
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, h3, pow_zero, pow_one]
-  set q := Nat.card K
-  have hq : 2 ≤ q := Finite.one_lt_card
-  have h1 : 1 ≤ q := by omega
-  have hprod : (q ^ 4 - 1) * (q ^ 4 - q) * (q ^ 4 - q ^ 2) * (q ^ 4 - q ^ 3) =
-      (q - 1) * (q ^ 6 * ((q ^ 2 - 1) * ((q ^ 3 - 1) * (q ^ 4 - 1)))) := by
-    have e1 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ (by omega)
-    have e2 : q ≤ q ^ 4 := Nat.le_self_pow (by norm_num) q
-    have e3 : q ^ 2 ≤ q ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-    have e4 : q ^ 3 ≤ q ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-    have e5 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-    have e6 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ (by omega)
-    zify [e1, e2, e3, e4, e5, e6, h1]
-    ring
-  rw [hprod, Nat.mul_div_cancel_left _ (by omega)]
-
 theorem card_SL4_eq {a m : ℕ} (hm : ¬ 3 ∣ m) (hpm : p - 1 = 3 ^ (a + 1) * m) :
     ∃ k, ¬ 3 ∣ k ∧ Nat.card (SL4 p) = 3 ^ (3 * (a + 1) + 1) * k := by
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
@@ -368,7 +331,7 @@ theorem card_SL4_eq {a m : ℕ} (hm : ¬ 3 ∣ m) (hpm : p - 1 = 3 ^ (a + 1) * m
     have : (p ^ 2 + 1) % 3 = 2 := by
       rw [Nat.add_mod, Nat.pow_mod, hp3]
     omega
-  · rw [← mul_assoc, three_pow_mul_cube, ← hB, card_statedSL_four', card_FL]
+  · rw [← mul_assoc, three_pow_mul_cube, ← hB, GH74.GLS.Stage2.Final.ModelOrd.card_statedSL_four, card_FL]
     have hZ : (p : ℤ) = 3 * (B : ℤ) + 1 := by rw [hpB]; push_cast; ring
     have key : ((p ^ 6 * ((p ^ 2 - 1) * ((p ^ 3 - 1) * (p ^ 4 - 1))) : ℕ) : ℤ) =
         ((81 * B ^ 3 * (p ^ 6 * (p + 1) ^ 2 * (p ^ 2 + 1) * (3 * B * (B + 1) + 1)) : ℕ) : ℤ) := by
@@ -383,13 +346,13 @@ theorem card_SL4_eq {a m : ℕ} (hm : ¬ 3 ∣ m) (hpm : p - 1 = 3 ^ (a + 1) * m
 @[expose] noncomputable def projEquivSL4 (p : ℕ) [Fact p.Prime] :
     CFSG.Assembly.RankThreeEven.projSL 4 (FL p) ≃*
       CFSG.Assembly.RankThreeEven.projImage (SL4 p) :=
-  MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 4 (FL p)).symm
+  MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 4 (FL p)).symm
 
 theorem e27Move_projSL4 (hp : p % 3 = 1) :
     E27Move (CFSG.Assembly.RankThreeEven.projSL 4 (FL p)) := by
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
   obtain ⟨a, m, hm, hpm⟩ := exists_three_pow_succ (n := p - 1) (by omega) (by omega)
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd (F := FL p) (d := 3 ^ (a + 1)) (by
+  obtain ⟨ζ, hζ⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := FL p) (d := 3 ^ (a + 1)) (by
     rw [card_FL, hpm]
     exact Dvd.intro m rfl)
   obtain ⟨k, hk, hcard⟩ := card_SL4_eq hm hpm
@@ -398,7 +361,7 @@ theorem e27Move_projSL4 (hp : p % 3 = 1) :
     exists_permMat_SL4 hcard hk
 
 theorem exists_omega_FL (hp : p % 3 = 1) : ∃ ω : (FL p)ˣ, orderOf ω = 3 :=
-  exists_orderOf_eq_of_dvd (by rw [card_FL]; exact Nat.dvd_of_mod_eq_zero (by omega))
+  LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (by rw [card_FL]; exact Nat.dvd_of_mod_eq_zero (by omega))
 
 theorem exists_e27_projSL4 (hp : p % 3 = 1) :
     ∃ E : Subgroup (CFSG.Assembly.RankThreeEven.projSL 4 (FL p)), Late.IsE27 E := by
@@ -406,7 +369,7 @@ theorem exists_e27_projSL4 (hp : p % 3 = 1) :
   have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
   obtain ⟨E, hE⟩ := exists_e27_projImage hω3 (le_refl (SL4 p)) hω
     (fun v => emb4G_mem_SL4 _)
-  exact ⟨E.map (projEquivSL4 p).symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+  exact ⟨E.map (projEquivSL4 p).symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
     rw [Subgroup.card_map_of_injective (projEquivSL4 p).symm.injective, hE.2]⟩
 
 theorem two_ne_zero_FL (hp2 : p ≠ 2) : (2 : FL p) ≠ 0 := by
@@ -442,7 +405,7 @@ theorem noThreeCover_projSL4
   have e₀ : CFSG.Assembly.RankThreeEven.projSL 4 (FL p) ≃* StatedProj (SL4 p) :=
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 4 (FL p)))).symm
+        (PGLModel.projImage_statedSL 4 (FL p)))).symm
   have hSL : StatedClassicalModel (CFSG.Assembly.RankThreeEven.projSL 4 (FL p)) .PSL 4 p 1 :=
     ⟨⟨Fact.out, le_rfl, by norm_num, by simp, by simp⟩, FL p, inferInstance, inferInstance,
       by rw [card_FL, pow_one], ⟨e₀⟩⟩

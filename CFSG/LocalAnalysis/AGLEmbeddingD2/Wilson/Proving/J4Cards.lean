@@ -20,7 +20,7 @@ theorem card_J4_factorization_eleven :
       11 ^ 3 * (2 ^ 21 * 3 ^ 3 * 5 * 7 * 23 * 29 * 31 * 37 * 43) := by norm_num
   rw [h, Nat.factorization_mul (show (11 : ℕ) ^ 3 ≠ 0 by norm_num)
       (show (2 ^ 21 * 3 ^ 3 * 5 * 7 * 23 * 29 * 31 * 37 * 43 : ℕ) ≠ 0 by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd
       (show ¬ 11 ∣ (2 ^ 21 * 3 ^ 3 * 5 * 7 * 23 * 29 * 31 * 37 * 43 : ℕ) by norm_num),
     add_zero]

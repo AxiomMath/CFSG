@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.ThirteenShapes
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.ThirteenBExports
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Fi23PinThirteen
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.ThThirteen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +33,7 @@ theorem thirteenGraphData_of_existence {G : Type} [Group G] {a z : G} (ha : orde
       cov := hcov
       shape := hshape
       kerTwo := fun u hu => exists_kerTwo_of_isTwoACentralizer
-        ((orderOf_eq_of_isConj_thirteen hu).symm.trans ha) (hA u hu)
+        ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hu).symm.trans ha) (hA u hu)
       s19 := fun H h => nineteen_dvd_of_twoPointShape_one h
       s13 := fun H i hi h => not_dvd_thirteen_of_twoPointShape hi h
       fi := fun H h => by

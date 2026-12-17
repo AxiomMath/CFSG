@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.BenesSound
 public import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.KDense.SortSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,9 +15,6 @@ open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.Benes CFSG.Monster.B.
 theorem shl1 (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := Nat.one_shiftLeft k
 
 theorem wid_eq (k : Nat) : wid k = 2 ^ k := shl1 k
-
-theorem andB_eq {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
 
 theorem testBit_planes {S : Nat} (P : Nat → Nat) : ∀ n, (∀ b < n, P b < 2 ^ S) →
     (∀ u < n, ∀ r < S, (Nat.rec (motive := fun _ => Nat) 0
@@ -64,15 +62,6 @@ theorem testBit_idP {k u r : Nat} (hu : u < k) (hr : r < 2 ^ k) :
   rw [idP_eq, (testBit_planes (S := 2 ^ k) (fun b => idPlane (2 ^ k) b) k
     (fun b hb => idPlane_lt hb)).1 u hu r hr, idPlane_testBit hu, decide_eq_true hr, Bool.true_and]
 
-theorem eq_of_bits {k a b : Nat} (ha : a < 2 ^ k) (hb : b < 2 ^ k)
-    (h : ∀ u < k, a.testBit u = b.testBit u) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro u
-  by_cases hu : u < k
-  · exact h u hu
-  · rw [Nat.testBit_lt_two_pow (lt_two_pow_mono ha (by omega)),
-      Nat.testBit_lt_two_pow (lt_two_pow_mono hb (by omega))]
-
 @[expose] def Acts (k P : Nat) (f : Nat → Nat) (F : Nat → Nat) : Prop :=
   (∀ r < 2 ^ k, f r < 2 ^ k) ∧
     ∀ X, ∀ u < P, ∀ r < 2 ^ k, (F X).testBit (2 ^ k * u + r) = X.testBit (2 ^ k * u + f r)
@@ -99,7 +88,7 @@ theorem acts_netApply {k P N : Nat} (h : StagesValid k N) :
 
 theorem netsApply_cons (k W U N : Nat) (Ns : List Nat) (X : Nat) :
     netsApply k W U (N :: Ns) X = netsApply k W U Ns (netApply k W U N X) :=
-  Benes.strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem acts_netsApply {k P : Nat} : ∀ Ns : List Nat, (∀ N ∈ Ns, StagesValid k N) →
     Acts k P (compN k Ns) (netsApply k (2 ^ k) (repU (2 ^ k) P) Ns)
@@ -120,7 +109,7 @@ theorem wordAp_cons (k m : Nat) (Nf : Nat → Nat) (c : Nat) (w : List Nat) (X :
     wordAp k m Nf (c :: w) X = wordAp k m Nf w (if c < m then apK k (Nf c) X else X) := by
   change strictN (Bool.rec (motive := fun _ => Nat) X (apK k (Nf c) X) (Nat.blt c m))
     (wordAp k m Nf w) = _
-  rw [Benes.strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   cases hb : Nat.blt c m
   · have : ¬ c < m := fun h => by rw [← Nat.blt_eq] at h; rw [h] at hb; exact absurd hb (by decide)
     rw [ite_eq_right this]
@@ -164,7 +153,7 @@ theorem wF_zero {k : Nat} {Nf : Nat → Nat} : ∀ (w : List Nat) (i : Nat), wF 
 theorem eq_of_idP {k : Nat} {f g F G : Nat → Nat} (hF : Acts k k f F) (hG : Acts k k g G)
     (h : F (idP k) = G (idP k)) : ∀ r < 2 ^ k, f r = g r := by
   intro r hr
-  apply eq_of_bits (hF.1 r hr) (hG.1 r hr)
+  apply eq_of_testBit_lt (hF.1 r hr) (hG.1 r hr)
   intro u hu
   rw [← testBit_idP hu (hF.1 r hr), ← testBit_idP hu (hG.1 r hr), ← hF.2 _ u hu r hr,
     ← hG.2 _ u hu r hr, h]
@@ -230,13 +219,13 @@ theorem testBit_rawPlane' {RAW n k b q : Nat} (hR : RAW < 2 ^ (32 * n)) (hn : n 
 theorem letOK_spec {k n F N : Nat} (hk : k ≤ 32) (h : letOK k n F N = true) :
     n ≤ 2 ^ k ∧ StagesValid k N ∧ (∀ i < n, fieldAt 32 F i = benesPerm k N i) ∧
       ∀ i, n ≤ i → i < 2 ^ k → benesPerm k N i = i := by
-  obtain ⟨h1, h2⟩ := andB_eq h
-  obtain ⟨h2, h3⟩ := andB_eq h2
-  obtain ⟨h3, h4⟩ := andB_eq h3
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h2
+  obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h3
   have hn : n ≤ 2 ^ k := by rw [← wid_eq]; exact Nat.le_of_ble_eq_true h1
   have hv := stagesValid_of_ymodel h2
-  obtain ⟨-, h3⟩ := andB_eq h3
-  obtain ⟨h5, h6⟩ := andB_eq h3
+  obtain ⟨-, h3⟩ := KS.Fi24FreeK.and_t h3
+  obtain ⟨h5, h6⟩ := KS.Fi24FreeK.and_t h3
   have hR : F < 2 ^ (32 * n) := by
     have := Nat.le_of_ble_eq_true h5
     rw [nmul, shl1] at this
@@ -269,14 +258,14 @@ theorem letOK_spec {k n F N : Nat} (hk : k ≤ 32) (h : letOK k n F N = true) :
     unfold colPlanes
     rw [shl1, (testBit_planes (S := 2 ^ k) _ k hP).1 u hu r hr, nlor, Nat.testBit_or,
       testBit_rawPlane' hR hn, nland, Nat.testBit_and, idPlane_testBit hu, nxor, Nat.testBit_xor,
-      KDense.SortAux.testBit_ones, KDense.SortAux.testBit_ones, decide_eq_true hr]
+      KDense.InitAux.testBit_ones', KDense.InitAux.testBit_ones', decide_eq_true hr]
     by_cases hrn : r < n
     · simp [hrn, show ¬ n ≤ r by omega]
     · rw [Nat.testBit_lt_two_pow (lt_two_pow_mono hR (by omega))]
       simp [hrn, show n ≤ r by omega]
   have hfix : ∀ i, n ≤ i → i < 2 ^ k → benesPerm k N i = i := by
     intro i h1 h2
-    apply eq_of_bits (benesPerm_lt hv h2) h2
+    apply eq_of_testBit_lt (benesPerm_lt hv h2) h2
     intro u hu
     rw [key u hu i h2]
     simp [show ¬ i < n by omega, h1]
@@ -302,14 +291,6 @@ theorem perm_lt {k n N : Nat} (hn : n ≤ 2 ^ k) (hv : StagesValid k N)
   have := congrArg (benesInv k N) e
   rw [benesInv_benesPerm hv, benesInv_benesPerm hv] at this
   omega
-
-theorem invCand_eq_foldl (n : Nat) (t : Array Nat) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
 
 theorem rep_invCand {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
     Rep n (invCand n t) g⁻¹ := by
@@ -361,3 +342,14 @@ theorem isInvA_invCand {n : Nat} {t : Array Nat} (hlt : ∀ i < n, t[i]! < n)
 end CFSG.KC.YModel.Sem
 
 end
+
+namespace CFSG.KC.YModel.Sch
+open CFSG.KC
+open CFSG.KC.YModel
+open CFSG.KC.YModel.Sem
+
+public theorem fieldAt_lt (w P i : Nat) : fieldAt w P i < 2 ^ w := by
+  rw [fieldAt_eq']
+  exact Nat.mod_lt _ (Nat.two_pow_pos w)
+
+end CFSG.KC.YModel.Sch

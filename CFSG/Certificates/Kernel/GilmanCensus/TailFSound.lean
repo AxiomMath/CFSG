@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.Fast2Sound
 public import CFSG.Certificates.Kernel.GilmanCensus.TailOkSound
 public import Certificates.Data.Kernel.GilmanCensus.TailF
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -20,7 +22,7 @@ theorem allR_zipWithR_at {α β : Type} (f : α → β → Bool) (l₁ : List α
 
 theorem gShapeR_spec {dk : DK} (h : gShapeR dk = true) :
     dk.G.length = dk.N ∧ ∀ i (hi : i < dk.G.length), dk.G[i].length = dk.N := by
-  simp only [gShapeR, Bool.and_eq_true, natBeq_eq, beq_iff_eq, lenR_eq, allR_eq,
+  simp only [gShapeR, Bool.and_eq_true, CFSG.nbeq_eq, beq_iff_eq, lenR_eq, allR_eq,
     List.all_eq_true] at h
   exact ⟨h.1, fun i hi => h.2 _ (List.getElem_mem hi)⟩
 
@@ -98,7 +100,7 @@ theorem maskR_eq (P : Nat → Bool) : ∀ (g : List Nat) (k m : Nat),
     have h0 : P k = (x != 64) := by simpa using h 0 (by simp)
     have e : Bool.rec (motive := fun _ => Nat) (m ||| bitK k) m (Nat.beq x 64) =
         (if P k = true then m ||| bitK k else m) := by
-      rw [h0, natBeq_eq]
+      rw [h0, CFSG.nbeq_eq]
       cases hx : x == 64 <;> simp [bne, hx]
     rw [e]
     apply maskR_eq P g (k + 1)
@@ -171,7 +173,7 @@ theorem reflRowR_spec (n N T : Nat) (r w : List Int) (b : Int) : ∀ (l : List (
       (T >>> (3 * n * (x / 128 ^ j % 128)) % 2 ^ (3 * n)) = true) ∧ x / 128 ^ l.length = 0
   | [], x, h => by
     change Nat.beq x 0 = true at h
-    rw [natBeq_eq, beq_iff_eq] at h
+    rw [CFSG.nbeq_eq, beq_iff_eq] at h
     simp [h]
   | s :: l, x, h => by
     change (reflCellR N r s (2 * dotZR s w) b (x % 128)
@@ -227,7 +229,7 @@ theorem reflZK_of_sign (n : Nat) (r s : List Int) (q σ : Int) (v : List Nat)
     · simp [hv]
     · intro t h1 h2
       simp only [List.getElem_map, List.getElem_range]
-      rw [h t (by simpa using h1), getD_lt v 0 (by simpa using h2)]
+      rw [h t (by simpa using h1), CFSG.getD_lt v 0 (by simpa using h2)]
   unfold reflZK
   dsimp only
   rw [hz]
@@ -299,7 +301,7 @@ theorem reflCell_spec (n N : Nat) (R : List (List Nat)) (r s : List Int) (a b : 
     intro t ht
     have := digR_spec _ _ r s _ (by rw [hr, hs]) hdσ t (by omega) (by omega)
     rw [codeN_digit _ hv.1 t (by omega)] at this
-    rw [getD_lt s 0 (by omega), getD_lt r 0 (by omega), getD_lt R[k] 0 (by omega)]
+    rw [CFSG.getD_lt s 0 (by omega), CFSG.getD_lt r 0 (by omega), CFSG.getD_lt R[k] 0 (by omega)]
     exact this
   have hkI : k < (toI R).length := by rw [toI_length]; exact hkR
   have hz : reflZK n r s (a / b) = (toI R)[k] := by
@@ -361,7 +363,7 @@ theorem lanesOkK_of (dk : DK) (K : Nat → Nat → Nat)
   intro i hi j hj
   have e : (2 : Nat) ^ (7 * j) = 128 ^ j := by rw [Nat.pow_mul]
   rw [Nat.shiftRight_eq_div_pow, e,
-    getD_lt ((List.range dk.N).map fun i => (List.range dk.N).map (K i)) _ (by simpa using hi)]
+    CFSG.getD_lt ((List.range dk.N).map fun i => (List.range dk.N).map (K i)) _ (by simpa using hi)]
   simp only [List.getElem_map, List.getElem_range]
   by_cases hjN : j < dk.N
   · have e2 : ((List.range dk.N).map (K i)).getD j 0 = K i j := by
@@ -404,10 +406,10 @@ theorem tailOkK_of_tailF (dk : DK) (n : Nat) (Bl : List (List Int)) (hb : tailBl
     have h2 := allR_zipWithR_at _ _ _ h1 j (by simp; omega)
       (by rw [shape.2 i (by omega)]; omega)
     simp only [List.getElem_map, beq_iff_eq] at h2
-    rw [getD_lt _ _ (by omega), getD_lt _ _ (by omega),
+    rw [CFSG.getD_lt _ _ (by omega), CFSG.getD_lt _ _ (by omega),
       gramK_eq_dotZR Bl n _ _ (hrowlen i (by omega)), h2]
     unfold gI
-    rw [getD_lt dk.G _ (by omega), getD_lt dk.G[i] _ (by rw [shape.2 i (by omega)]; omega)]
+    rw [CFSG.getD_lt dk.G _ (by omega), CFSG.getD_lt dk.G[i] _ (by rw [shape.2 i (by omega)]; omega)]
     rfl
   have hG : gramOkK dk Bl = true := by
     unfold gramOkK
@@ -425,13 +427,13 @@ theorem tailOkK_of_tailF (dk : DK) (n : Nat) (Bl : List (List Int)) (hb : tailBl
       (by rw [shape.2 i (by omega)]; omega)
     simp only [zipWithR_eq, List.getElem_zipWith, List.getElem_range, dot3R_eq, beq_iff_eq] at h2
     unfold gI
-    rw [getD_lt dk.F _ (by omega), getD_lt dk.H _ (by omega), getD_lt dk.G _ (by omega),
-      getD_lt dk.G _ (by omega), getD_lt _ _ (by rw [shape.2 i (by omega)]; omega),
-      getD_lt _ _ (by rw [shape.2 j (by omega)]; omega)]
-    rw [getD_lt _ _ (by rw [shape.2 j (by omega)]; omega)] at h2
+    rw [CFSG.getD_lt dk.F _ (by omega), CFSG.getD_lt dk.H _ (by omega), CFSG.getD_lt dk.G _ (by omega),
+      CFSG.getD_lt dk.G _ (by omega), CFSG.getD_lt _ _ (by rw [shape.2 i (by omega)]; omega),
+      CFSG.getD_lt _ _ (by rw [shape.2 j (by omega)]; omega)]
+    rw [CFSG.getD_lt _ _ (by rw [shape.2 j (by omega)]; omega)] at h2
     exact h2
   have hA : (adjK (gI dk) dk.N == dk.adj) = true := by
-    simp only [adjF, Bool.and_eq_true, natBeq_eq, beq_iff_eq, lenR_eq] at ha
+    simp only [adjF, Bool.and_eq_true, CFSG.nbeq_eq, beq_iff_eq, lenR_eq] at ha
     obtain ⟨⟨-, hlen⟩, hrowsA⟩ := ha
     rw [beq_iff_eq]
     apply List.ext_getElem
@@ -445,20 +447,20 @@ theorem tailOkK_of_tailF (dk : DK) (n : Nat) (Bl : List (List Int)) (hb : tailBl
       · rw [← this]
         simp only [adjK, List.getElem_map, List.getElem_range]
       · intro j hj
-        rw [Nat.zero_add, gI, getD_lt dk.G _ hiG, Bool.eq_iff_iff, bne_iff_ne, bne_iff_ne]
+        rw [Nat.zero_add, gI, CFSG.getD_lt dk.G _ hiG, Bool.eq_iff_iff, bne_iff_ne, bne_iff_ne]
         omega
   have hAA : (adjK (fun i j => gramK Bl ((toI dk.AR).getD i []) ((toI dk.AR).getD j []))
       dk.AR.length == dk.aadj) = true := by
     simp only [Bool.and_eq_true, beq_iff_eq] at har
     rw [har.1, har.2, c3, adjK_congr _ (gI dk) _ hgram]
     exact hA
-  simp only [reflF, Bool.and_eq_true, natBeq_eq, beq_iff_eq, lenR_eq, toIR_eq, mapR_eq] at hr
+  simp only [reflF, Bool.and_eq_true, CFSG.nbeq_eq, beq_iff_eq, lenR_eq, toIR_eq, mapR_eq] at hr
   obtain ⟨⟨hR8, hlenP⟩, hrowsR⟩ := hr
   rw [allR_eq, List.all_eq_true] at hR8
   have hR : ∀ v ∈ dk.R, (∀ x ∈ v, x < 8) ∧ ∃ x ∈ v, x ≠ 0 := by
     intro v hv
     have := hR8 v hv
-    simpa [allR_eq, anyR_eq, natBeq_eq, Nat.blt_eq] using this
+    simpa [allR_eq, anyR_eq, CFSG.nbeq_eq, Nat.blt_eq] using this
   have hlenR : ∀ v ∈ dk.R, v.length = n := fun v hv => beq_iff_eq.mp (c2 v hv)
   have hnd := distinctK_nodup _ c1
   have hcell : ∀ i, i < dk.N →
@@ -472,13 +474,13 @@ theorem tailOkK_of_tailF (dk : DK) (n : Nat) (Bl : List (List Int)) (hb : tailBl
     have hs := reflRowR_spec n dk.N (packF n dk.R) _ _ _ _ _ h1
     have hs2 := hs.2
     rw [hlenI] at hs2
-    refine ⟨fun j hj => ?_, by rw [getD_lt dk.reflP _ (by omega)]; exact hs2⟩
+    refine ⟨fun j hj => ?_, by rw [CFSG.getD_lt dk.reflP _ (by omega)]; exact hs2⟩
     have hc := reflCell_spec n dk.N dk.R _ _ _ _ _ hR hlenR c3 (hrowlen i (by omega))
       (hrowlen j (by omega)) hnd (hs.1 j (by omega))
     rw [← gramK_eq_dotZR Bl n _ _ (hrowlen i (by omega)),
       ← gramK_eq_dotZR Bl n _ _ (hrowlen j (by omega))] at hc
-    rw [getD_lt _ _ (by omega), getD_lt _ _ (by omega), getD_lt _ _ (by omega),
-      ← hgram j i hj hi, ← hgram i i hi hi, getD_lt _ _ (by omega), getD_lt _ _ (by omega)]
+    rw [CFSG.getD_lt _ _ (by omega), CFSG.getD_lt _ _ (by omega), CFSG.getD_lt _ _ (by omega),
+      ← hgram j i hj hi, ← hgram i i hi hi, CFSG.getD_lt _ _ (by omega), CFSG.getD_lt _ _ (by omega)]
     exact hc
   have hRK := reflK_of (toI dk.R) (gI dk) n dk.N (fun i j => dk.reflP.getD i 0 / 128 ^ j % 128)
     (fun i j hi hj => (hcell i hi).1 j hj)

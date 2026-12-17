@@ -42,7 +42,7 @@ theorem ntpD4_theta_torus
     fun k => rootChar l (v • (Pi.single (d4Idx k) 1 : Fin Tag.E6.rank → ℤ))
   let τ' : ↥(adjointGroup Tag.D4 L) :=
     ⟨rootDiagUnit Tag.D4 a,
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_mem_adjointGroup_of_isAlgClosed a⟩
+      ExcFrames.rootDiagUnit_mem_adjointGroup a⟩
   have hstab : Y.map (MulAut.conj (rootDiagUnit Tag.E6 l)).toMonoidHom = Y := by
     rw [hY]
     refine map_rootSpan_of_forall (fun α hα => ?_)
@@ -66,11 +66,11 @@ theorem ntpD4_theta_torus
     have hA : IsRoot Tag.E6 A := IsRoot.smul (isRoot_single Tag.E6 (d4Idx k)) v
     have h1 : nv * xUnit Tag.E6 L (d4Idx k) c * nv⁻¹ = pinnedX Tag.E6 L A c := by
       rw [← pinnedX_single]
-      exact canonicalRep_mul_pinnedX_mul_inv_of_two h2L v (isRoot_single Tag.E6 (d4Idx k)) c
+      exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L v (isRoot_single Tag.E6 (d4Idx k)) c
     have h3 : nv * xUnit Tag.E6 L (d4Idx k) ((rootChar l A : L) * c) * nv⁻¹ =
         pinnedX Tag.E6 L A ((rootChar l A : L) * c) := by
       rw [← pinnedX_single]
-      exact canonicalRep_mul_pinnedX_mul_inv_of_two h2L v (isRoot_single Tag.E6 (d4Idx k)) _
+      exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L v (isRoot_single Tag.E6 (d4Idx k)) _
     have hconj : (cf y : ModGL Tag.E6 L) =
         nv * xUnit Tag.E6 L (d4Idx k) ((rootChar l A : L) * c) * nv⁻¹ := by
       rw [hcf y, hyk, h1, rootDiagUnit_conj_pinnedX l hA c, ← h3]
@@ -100,12 +100,12 @@ theorem ntpD4_theta_torus
         rootChar_sub, rootChar_zero, one_mul]
     have h1 : nv * yUnit Tag.E6 L (d4Idx k) c * nv⁻¹ = pinnedX Tag.E6 L A c := by
       rw [← pinnedX_neg_single]
-      exact canonicalRep_mul_pinnedX_mul_inv_of_two h2L v
+      exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L v
         (IsRoot.neg (isRoot_single Tag.E6 (d4Idx k))) c
     have h3 : nv * yUnit Tag.E6 L (d4Idx k) ((((a k)⁻¹ : Lˣ) : L) * c) * nv⁻¹ =
         pinnedX Tag.E6 L A ((((a k)⁻¹ : Lˣ) : L) * c) := by
       rw [← pinnedX_neg_single]
-      exact canonicalRep_mul_pinnedX_mul_inv_of_two h2L v
+      exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L v
         (IsRoot.neg (isRoot_single Tag.E6 (d4Idx k))) _
     have hnegL : (rootChar l A : L) = (((a k)⁻¹ : Lˣ) : L) := by rw [hneg]
     have hconj : (cf y : ModGL Tag.E6 L) =

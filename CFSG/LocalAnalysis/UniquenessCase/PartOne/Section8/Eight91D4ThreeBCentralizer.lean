@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarD4Cent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarD4Pure
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -32,14 +33,6 @@ private theorem neg_one_eq_one_of_charP_two [CharP L 2] : (-1 : SL2 L) = 1 := by
   fin_cases i <;> fin_cases j <;> simp [hneg]
 
 variable [IsAlgClosed L]
-
-private theorem exists_unit_sq_eq (x : Lˣ) : ∃ a : Lˣ, a ^ 2 = x := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (x : L) (n := 2) (by norm_num)
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    have hx0 : (x : L) = 0 := by simpa using hz.symm
-    exact x.ne_zero hx0
-  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
 
 end Basics
 
@@ -118,9 +111,9 @@ private theorem torusGroup_le_range_outerThetaHom :
     torusGroup TwistTag.D4.tag L ≤ (outerThetaHom (L := L)).range := by
   intro t ht
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-  obtain ⟨a0, ha0⟩ := exists_unit_sq_eq (b n0)
-  obtain ⟨a1, ha1⟩ := exists_unit_sq_eq (b n1)
-  obtain ⟨a3, ha3⟩ := exists_unit_sq_eq (b n3)
+  obtain ⟨a0, ha0⟩ := exists_unit_sq (b n0)
+  obtain ⟨a1, ha1⟩ := exists_unit_sq (b n1)
+  obtain ⟨a3, ha3⟩ := exists_unit_sq (b n3)
   refine ⟨((HSL a0, HSL a1, HSL a3), HSL (b n2 * a0 * a1 * a3)), ?_⟩
   rw [outerThetaHom_apply, outerTriple_HSL_units, thetaHom_HSL, ← rootDiagUnit_mul]
   congr 1
@@ -188,9 +181,9 @@ private theorem factorization_three_sl2_cube_mul_sl2_lt_triality {q : ℕ}
   have hS : q ^ 3 * ((q ^ 3) ^ 2 - 1) ≠ 0 :=
     mul_ne_zero hq3.ne' (by omega)
   have hC : q * (q ^ 2 - 1) ≠ 0 := mul_ne_zero hq0 (by omega)
-  rw [Nat.factorization_mul hS hC, Finsupp.add_apply,
+  rw [Nat.factorization_mul hS hC, add_apply,
     factorization_card_SL2_cube hq h3, Nat.factorization_mul hq0 (by omega),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd h3,
     factorization_ordTrialityD4 hq h3]
   omega
 

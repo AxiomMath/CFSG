@@ -21,11 +21,11 @@ theorem mem_setNormalizer_of_conjSub_le (h : Hyp42 P D T M) {y : MulAut V} (hy :
     rintro _ ⟨A, hA, rfl⟩
     exact ⟨h.conj_mem A hA.1 y hy, hle A hA⟩
   have h1 : dInter D T ⊆ conjSub y⁻¹ '' dInter D T := fun A hA =>
-    ⟨conjSub y A, hsub ⟨A, hA, rfl⟩, FourTwoTools.conjSub_inv_conjSub y A⟩
+    ⟨conjSub y A, hsub ⟨A, hA, rfl⟩, E1.conjSub_inv_left_cancel y A⟩
   have heq := FourTwoTools.conjSub_image_eq_of_subset y⁻¹ h1
   refine ⟨hy, fun A => ⟨fun hA => hsub ⟨A, hA, rfl⟩, fun hA => ?_⟩⟩
   rw [← heq]
-  exact ⟨conjSub y A, hA, FourTwoTools.conjSub_inv_conjSub y A⟩
+  exact ⟨conjSub y A, hA, E1.conjSub_inv_left_cancel y A⟩
 
 
 theorem exists_mem_setNormalizer_conj_eq (h : Hyp42 P D T M) {U : Set (Subgroup (MulAut V))}
@@ -69,14 +69,14 @@ theorem exists_mem_setNormalizer_conj_eq (h : Hyp42 P D T M) {U : Set (Subgroup 
   have htN : t ∈ setNormalizer P (dInter D T) := by
     have hle : ∀ A ∈ dInter D T, conjSub t⁻¹ A ≤ T := fun A hA => by
       have := conjSub_mono t⁻¹ ((hAE A hA).trans (hES₁.trans ht))
-      rwa [FourTwoTools.conjSub_inv_conjSub] at this
+      rwa [E1.conjSub_inv_left_cancel] at this
     have := h.mem_setNormalizer_of_conjSub_le (P.inv_mem htP) hle
     simpa using Subgroup.inv_mem _ this
   have hn₀ : t⁻¹ * (c * y⁻¹) ∈ setNormalizer P (dInter D T) := by
     have hle : ∀ A ∈ dInter D T, conjSub (t⁻¹ * (c * y⁻¹)) A ≤ T := fun A hA => by
       have h1 : conjSub c (conjSub y⁻¹ E) ≤ conjSub t T := hc.trans ht
       have h2 := conjSub_mono t⁻¹ h1
-      rw [FourTwoTools.conjSub_inv_conjSub, ← conjSub_mul, ← conjSub_mul] at h2
+      rw [E1.conjSub_inv_left_cancel, ← conjSub_mul, ← conjSub_mul] at h2
       exact (conjSub_mono _ (hAE A hA)).trans h2
     exact h.mem_setNormalizer_of_conjSub_le
       (P.mul_mem (P.inv_mem htP) (P.mul_mem hcP (P.inv_mem hy))) hle
@@ -97,12 +97,12 @@ theorem mem_setNormalizer_of_conjSub_eq (h : Hyp42 P D T M) {n : MulAut V} (hnP 
   refine ⟨hnP, fun A => ⟨fun hA => ⟨h.conj_mem A hA.1 n hnP, ?_⟩, fun hA => ⟨?_, ?_⟩⟩⟩
   · exact (conjSub_mono n hA.2).trans hn.le
   · have := h.conj_mem _ hA.1 n⁻¹ (P.inv_mem hnP)
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   · have h1 := conjSub_mono n⁻¹ hA.2
     have h2 : conjSub n⁻¹ T = T := by
       conv_lhs => rw [← hn]
-      exact FourTwoTools.conjSub_inv_conjSub n T
-    rwa [FourTwoTools.conjSub_inv_conjSub, h2] at h1
+      exact E1.conjSub_inv_left_cancel n T
+    rwa [E1.conjSub_inv_left_cancel, h2] at h1
 
 theorem mem_of_conjSub_eq (h : Hyp42 P D T M) {g : MulAut V} (hg : g ∈ P)
     (hgM : conjSub g M = M) : g ∈ M := by
@@ -129,7 +129,7 @@ theorem conjSub_eq_of_le_conjSub (h : Hyp42 P D T M) {U : Set (Subgroup (MulAut 
     le_iSup₂_of_le (f := fun (B : Subgroup (MulAut V)) (_ : B ∈ U) => B) A hA le_rfl
   have hgA : ∀ A ∈ U, conjSub g⁻¹ A ≤ M := fun A hA => by
     have := conjSub_mono g⁻¹ (hAg A hA)
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   have hEg : conjSub g⁻¹ E ≤ M := by
     refine Subgroup.map_le_iff_le_comap.2 (iSup₂_le fun A hA => ?_)
     exact Subgroup.map_le_iff_le_comap.1 (hgA A hA)
@@ -139,13 +139,13 @@ theorem conjSub_eq_of_le_conjSub (h : Hyp42 P D T M) {U : Set (Subgroup (MulAut 
   have hyU : ∀ A ∈ U, conjSub (m⁻¹ * g⁻¹) A ∈ dInter D T := fun A hA => by
     refine ⟨h.conj_mem A (hU hA).1 _ hyP, ?_⟩
     have h1 := conjSub_mono m⁻¹ ((conjSub_mono g⁻¹ (hAE A hA)).trans hm)
-    rw [FourTwoTools.conjSub_inv_conjSub] at h1
+    rw [E1.conjSub_inv_left_cancel] at h1
     rwa [conjSub_mul]
   obtain ⟨n, hn, hnU⟩ := h.exists_mem_setNormalizer_conj_eq hU hyP hyU
   have hzP : n⁻¹ * (m⁻¹ * g⁻¹) ∈ P := P.mul_mem (P.inv_mem hn.1) hyP
   have hz : n⁻¹ * (m⁻¹ * g⁻¹) ∈ setNormalizer P U := by
     have hfix : ∀ A ∈ U, conjSub (n⁻¹ * (m⁻¹ * g⁻¹)) A = A := fun A hA => by
-      rw [conjSub_mul, hnU A hA, FourTwoTools.conjSub_inv_conjSub]
+      rw [conjSub_mul, hnU A hA, E1.conjSub_inv_left_cancel]
     refine ⟨hzP, fun A => ⟨fun hA => ?_, fun hA => ?_⟩⟩
     · rwa [hfix A hA]
     · have h1 : conjSub (n⁻¹ * (m⁻¹ * g⁻¹)) (conjSub (n⁻¹ * (m⁻¹ * g⁻¹)) A) =

@@ -51,16 +51,6 @@ theorem even_card_of_cfg (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) :
   rw [width_eq_of_width hZ (width_of_tensor C.hD C.φ) hw']
   exact hev
 
-omit [Finite G] in
-theorem exists_ne_one_mem_Z (H : StrothHyp M Q Z) : ∃ z ∈ Z, z ≠ 1 := by
-  have hZne : Z ≠ ⊥ := by
-    intro h
-    have h4 := H.q4
-    rw [h, Subgroup.card_bot] at h4
-    omega
-  obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZne
-  exact ⟨z, z.2, fun h => hz1 (Subtype.ext h)⟩
-
 theorem pbot_one (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) (hs : Sit M Q Z X x)
     (hIc : ∀ z' ∈ Z, ∃ q ∈ Q, q⁻¹ * x * q = x * z')
     {o : (C.ι → C.K) ≃ₗ[C.K] (C.ι → C.K)} (hI : InvAct C x 1 o) (hD : Q ⊓ QB X = ⊥) : False := by
@@ -91,7 +81,7 @@ theorem pbot_one (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) (hs : Sit M Q
   have hfixeq : OrthogonalInvolutions.commSpace o = OrthogonalInvolutions.fixSpace o :=
     Submodule.eq_of_le_of_finrank_eq (OrthogonalInvolutions.commSpace_le_fixSpace hI.mul_self)
       (by omega)
-  obtain ⟨w, hwZ, hw1⟩ := exists_ne_one_mem_Z H
+  obtain ⟨w, hwZ, hw1⟩ := Sec117.exists_ne_one_Z H
   obtain ⟨y, hyQ, hxy⟩ := exists_comm_of_hI hxZ hIc w hwZ
   have hfix := (comm_x_mem_Z_iff hc C hs hI.act hyQ).mp (hxy ▸ hwZ)
   rw [orthTensor_one_apply] at hfix
@@ -118,7 +108,7 @@ theorem exists_not_typeA (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) (hs :
     ∃ a, C.qU (o a - a) ≠ 0 := by
   have H := hc.ctx.hyp
   have hxZ := hs.x_cent (smith_1_12 hs)
-  obtain ⟨w, hwZ, hw1⟩ := exists_ne_one_mem_Z H
+  obtain ⟨w, hwZ, hw1⟩ := Sec117.exists_ne_one_Z H
   obtain ⟨y, hyQ, hxy⟩ := exists_comm_of_hI hxZ hIc w hwZ
   have hfix := (comm_x_mem_Z_iff hc C hs hI.act hyQ).mp (by rw [hxy]; exact hwZ)
   obtain ⟨-, hγ⟩ := theta_fixed_t hc C hs hI hyQ hfix

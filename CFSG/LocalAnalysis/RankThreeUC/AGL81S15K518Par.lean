@@ -60,7 +60,7 @@ theorem inf_normalizer_map_eq_of_central (f : G →* G') {L S₀ : Subgroup G} (
       · rw [conj_pow, hn', mul_one, mul_inv_cancel]
       · rw [map_mul, map_mul, map_inv]
         exact (Subgroup.mem_normalizer_iff.1 hfr _).1 ⟨x, hx, rfl⟩
-    refine ⟨l, ⟨hl, Quasithin.B6.mem_normalizer_of_forall_mem (key l hl hy) fun x hx => ?_⟩, rfl⟩
+    refine ⟨l, ⟨hl, r5e_mem_normalizer_of_conj (key l hl hy) fun x hx => ?_⟩, rfl⟩
     have hy' : f l⁻¹ ∈ Subgroup.normalizer ((S₀.map f : Subgroup G') : Set G') := by
       rw [map_inv]
       exact inv_mem hy

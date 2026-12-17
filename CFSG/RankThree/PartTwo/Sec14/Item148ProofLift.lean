@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item65One
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 import CFSG.RankThree.PartTwo.Sec14.Concrete
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -45,19 +46,6 @@ theorem commutator_sup_le_of_le_normalizer {Y A : Subgroup G} (hAc : IsMulCommut
     (hconj a₂ ha₂ _ (Y.inv_mem hy₁))) (Y.inv_mem hy₂)
 
 omit [Finite G] in
-theorem isSubnormal_subgroupOf_trans148 {E Y X : Subgroup G} (hEY : E ≤ Y) (hYX : Y ≤ X)
-    (hE : (E.subgroupOf Y).IsSubnormal) (hY : (Y.subgroupOf X).IsSubnormal) :
-    (E.subgroupOf X).IsSubnormal := by
-  let ι : ↥(Y.subgroupOf X) →* ↥Y := (Subgroup.subgroupOfEquivOfLe hYX).toMonoidHom
-  have hcomap : (E.subgroupOf Y).comap ι = (E.subgroupOf X).subgroupOf (Y.subgroupOf X) := by
-    ext g
-    exact Iff.rfl
-  have h1 : ((E.subgroupOf X).subgroupOf (Y.subgroupOf X)).IsSubnormal := by
-    rw [← hcomap]
-    exact hE.comap ι
-  exact Subgroup.IsSubnormal.trans (fun x hx => hEY hx) h1 hY
-
-omit [Finite G] in
 theorem le_of_isPerfect_of_le_sup {Y A J : Subgroup G} (hAc : IsMulCommutative A)
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) (hJ : Group.IsPerfect J) (hJM : J ≤ Y ⊔ A) :
     J ≤ Y := by
@@ -73,7 +61,7 @@ theorem step148Lift_of_lift429
   have hKYC := le_of_mem_thetaComponentsIn hK
   have hKY : K ≤ Y := hKYC.trans inf_le_left
   have hKq : IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+    Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hKp : Group.IsPerfect K := isPerfect_of_mem_thetaComponentsIn hK
   have hK1 : K ≠ ⊥ := by
     have : Nontrivial (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
@@ -99,7 +87,7 @@ theorem step148Lift_of_lift429
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hMN (Subgroup.mem_inf.mp hm).1, Subgroup.le_normalizer (Subgroup.mem_inf.mp hm).2⟩
     refine Sec6.mem_thetaComponentsIn_of (hKYC.trans hYCM) hKp ?_ hKq
-    exact isSubnormal_subgroupOf_trans148 hKYC hYCM
+    exact isSubnormal_subgroupOf_trans' hKYC hYCM
       (mem_thetaComponentsIn_iff.mp hK).2.2.1 hnorm.isSubnormal
   obtain ⟨J, hJM, hKJ⟩ := Sec6.exists_le_mem_thetaComponentsIn h48 hM4
     (le_sup_right : A ≤ Y ⊔ A) hA.1 hAn he he1 hKM

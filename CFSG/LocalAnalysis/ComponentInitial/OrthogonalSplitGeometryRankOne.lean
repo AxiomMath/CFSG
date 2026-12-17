@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryCommutator
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -69,7 +70,7 @@ section Torus
 theorem autMat_torusElt (d : Fin r → Kˣ) :
     autMat (torusElt r K d) = diagonal fun x => ((Sum.elim d d⁻¹ x : Kˣ) : K) := by
   ext x y
-  rw [autMat_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, torusElt_apply,
+  rw [autMat_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, torusElt_apply,
     diagonal_apply, Pi.single_apply]
   by_cases hxy : x = y <;> simp [hxy]
 

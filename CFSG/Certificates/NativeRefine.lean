@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.NativeSetOrbit
 public import Certificates.Data.CFSGNative.Schreier.Refine
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
 theorem perm_apply_inv_self {β : Type*} (σ : Equiv.Perm β) (x : β) : σ (σ⁻¹ x) = x := by
   rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-
-theorem perm_inv_apply_self {β : Type*} (σ : Equiv.Perm β) (x : β) : σ⁻¹ (σ x) = x := by
-  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
 
 section Refine
 
@@ -32,18 +30,6 @@ variable {n : ℕ} {nbr : Array (List ℕ)}
 theorem permNat_lt (σ : Equiv.Perm (Fin n)) {y : ℕ} (h : y < n) :
     permNat σ y = ((σ ⟨y, h⟩ : Fin n) : ℕ) := by
   simp [permNat, h]
-
-theorem sorted_mergeSort_le (l : List ℕ) :
-    (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· ≤ ·) := by
-  have := List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-    (fun a b c hab hbc => by simp only [decide_eq_true_eq] at *; omega)
-    (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l
-  exact this.imp fun h => by simpa using h
-
-theorem mergeSort_eq_of_perm {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) :
-    (l₁.mergeSort fun a b => decide (a ≤ b)) = l₂.mergeSort fun a b => decide (a ≤ b) :=
-  List.Perm.eq_of_pairwise' (r := (· ≤ ·)) (sorted_mergeSort_le l₁) (sorted_mergeSort_le l₂)
-    ((List.mergeSort_perm _ _).trans (h.trans (List.mergeSort_perm _ _).symm))
 
 section Facts
 

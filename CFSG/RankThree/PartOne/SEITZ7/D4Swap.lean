@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.TwistedD4.Unipotent
 public import CFSG.RankThree.PartOne.RF4.Basic
 public import CFSG.Timmesfeld.RankTwo.ModelG2Comm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -29,21 +31,13 @@ theorem xd_mul_self [CharP K 2] (p : ℕ) (c : K) : xd p c * xd p c = 1 := by
 theorem xd_inv [CharP K 2] (p : ℕ) (c : K) : (xd p c)⁻¹ = xd p c :=
   inv_eq_of_mul_eq_one_right (xd_mul_self p c)
 
-theorem swap_of_comm' {G : Type*} [Group G] (g h z : G) (hz : ⁅g, h⁆ = z) :
-    g * h = z * (h * g) := by
-  rw [← hz, commutatorElement_def]
-  group
-
-theorem cast_sign_eq [CharP K 2] {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : ((ε : ℤ) : K) = 1 := by
-  rcases hε with rfl | rfl <;> simp [CharTwo.neg_eq]
-
 theorem swap_gen [CharP K 2] {b a c : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
     (h : RootOps.repCheck d4 b a [(1, 1, c, ε)] = true) (x y : K) :
     xd b y * xd a x = xd c (x * y) * (xd a x * xd b y) := by
   have := Timmesfeld.RankTwo.commutator_xPar_of_repCheck (τ := d4) (K := K) h y x
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, pow_one,
-    cast_sign_eq hε, one_mul] at this
-  refine swap_of_comm' _ _ _ ?_
+    intCast_eq_one_of_charTwo hε, one_mul] at this
+  refine swap_of_comm _ _ _ ?_
   rw [this, mul_comm y x]
 
 theorem commute_gen [CharP K 2] {b a : ℕ} (h : RootOps.repCheck d4 b a [] = true) (x y : K) :

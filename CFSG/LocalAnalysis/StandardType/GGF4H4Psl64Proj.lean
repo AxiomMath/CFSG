@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4H4Psl64Scalar
 public import CFSG.Assembly.GL83LieDefs
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -29,15 +31,6 @@ private lemma ggF4H4Psl64_glToLinearEquiv_scalar (F : Type) [Field F] (u : Fˣ)
   rw [ggF4H4Psl64_glToLinearEquiv_apply, Matrix.GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.smul_mulVec, Matrix.one_mulVec]
 
-private lemma ggF4H4Psl64_card_units {F : Type} [Field F] (hF : Nat.card F = 4) :
-    Nat.card Fˣ = 3 := by
-  rw [Nat.card_units, hF]
-
-private lemma ggF4H4Psl64_units_pow_three {F : Type} [Field F] (hF : Nat.card F = 4)
-    (c : Fˣ) : c ^ 3 = 1 := by
-  have h := pow_card_eq_one' (x := c)
-  rwa [ggF4H4Psl64_card_units hF] at h
-
 private lemma ggF4H4Psl64_mem_scalars_pow_three {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 4) (n : ↥(LargeEvenSLGroup (Fin 6) F))
     (hn : n ∈ (LargeEvenScalars (Fin 6) F).subgroupOf (LargeEvenSLGroup (Fin 6) F)) :
@@ -48,7 +41,7 @@ private lemma ggF4H4Psl64_mem_scalars_pow_three {F : Type} [Field F] [Finite F]
   obtain ⟨c, hc⟩ := MonoidHom.mem_range.1 hnr
   have hgl : (n : GL (Fin 6) F) ^ 3 = 1 := by
     rw [← hc, ← map_pow (Matrix.GeneralLinearGroup.scalar (Fin 6)) c 3,
-      ggF4H4Psl64_units_pow_three hF c, map_one]
+      unit_pow_three hF c, map_one]
   exact Subtype.ext (by simpa only [Subgroup.coe_pow, Subgroup.coe_one] using hgl)
 
 private lemma ggF4H4Psl64_mem_scalars_commute {F : Type} [Field F] [Finite F]

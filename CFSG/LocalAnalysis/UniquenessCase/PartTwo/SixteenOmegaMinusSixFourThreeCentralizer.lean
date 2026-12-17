@@ -174,18 +174,12 @@ private lemma P_f : (P (b := b) (c := c)).f = Pi.single (Sum.inr (Sum.inl (0 : F
   minusPair_f (n := 3) (K := F) (b := b) (c := c) (i := ⟨0, by norm_num⟩)
 
 omit [Finite F] [CharP F 2] in
-private lemma t_ne_one {t : Fˣ} (hord : orderOf t = 3) : t ≠ 1 := by
-  intro h
-  rw [h, orderOf_one] at hord
-  exact absurd hord (by norm_num)
-
-omit [Finite F] [CharP F 2] in
 private lemma t_inv_ne_one {t : Fˣ} (hord : orderOf t = 3) : t⁻¹ ≠ 1 := by
   intro h
   have h1 : t = 1 := by
     have := congrArg Inv.inv h
     simpa using this
-  exact t_ne_one hord h1
+  exact StandardType.omega_ne_one hord h1
 
 omit [Finite F] [CharP F 2] in
 private lemma t_ne_inv {t : Fˣ} (hord : orderOf t = 3) : t ≠ t⁻¹ := by
@@ -200,7 +194,7 @@ private lemma t_ne_inv {t : Fˣ} (hord : orderOf t = 3) : t ≠ t⁻¹ := by
     have := Nat.dvd_gcd hdvd2 hdvd3
     simpa using this
   have hone : orderOf t = 1 := Nat.dvd_one.mp hdvd1
-  exact t_ne_one hord (orderOf_eq_one_iff.mp hone)
+  exact StandardType.omega_ne_one hord (orderOf_eq_one_iff.mp hone)
 
 private lemma fixedSpace_eq_Pperp (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (t : Fˣ) (ht : t ^ 3 = 1) (hord : orderOf t = 3) :
@@ -229,7 +223,7 @@ private lemma fixedSpace_eq_Pperp (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
       have h' : ((t : Fˣ) : F) * v (Sum.inl (0 : Fin (3 - 1))) =
           v (Sum.inl (0 : Fin (3 - 1))) := h
       have hne : ((t : Fˣ) : F) - 1 ≠ 0 := by
-        have := t_ne_one hord
+        have := StandardType.omega_ne_one hord
         exact sub_ne_zero.mpr (by simpa using this)
       have h0 : (((t : Fˣ) : F) - 1) * v (Sum.inl (0 : Fin (3 - 1))) = 0 := by
         rw [sub_mul, one_mul, h', sub_self]
@@ -263,7 +257,7 @@ private lemma X_sub_C_ne_X_sub_one {t : Fˣ} (hord : orderOf t = 3) :
   intro h
   have h1 : C (t : F) = C (1 : F) := sub_right_injective h
   have h2 : (t : F) = 1 := C_injective h1
-  exact t_ne_one hord (Units.ext h2)
+  exact StandardType.omega_ne_one hord (Units.ext h2)
 
 omit [Finite F] [CharP F 2] in
 private lemma X_sub_C_inv_ne_X_sub_one {t : Fˣ} (hord : orderOf t = 3) :
@@ -716,7 +710,7 @@ private lemma derInf8_subgroupOf_centralizer_eq (hF : Nat.card F = 4)
       (commutator_mem_supportedFixedDerived_x (b := b) (c := c) hirr t ht hord
         (Subgroup.mem_subgroupOf.mp hg) (Subgroup.mem_subgroupOf.mp hk))
   have hcommHΩ : ⁅HΩ, HΩ⁆ = HΩ := by
-    have h := CFSG.GroupTheory.commutator_subgroupOf_eq hHleΩ hHleΩ
+    have h := qd46_commutator_subgroupOf hHleΩ hHleΩ
     rw [Subgroup.isPerfect_iff.mp hHperf] at h
     exact h
   have hcomm_eq : ⁅CΩ, CΩ⁆ = HΩ :=
@@ -796,7 +790,7 @@ private lemma map_centralizer_beta (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
         ((xbeta (b := b) (c := c) hirr t ht : ↥(orthDerived (quadMinus 3 F b c))) :
           (I3 → F) ≃ₗ[F] (I3 → F))).subgroupOf
         (orthDerived (quadMinus 3 F b c)) := by
-  rw [CFSG.centralizer_singleton_map (eGamma (b := b) (c := c) hirr)
+  rw [map_centralizer_singleton_eq (eGamma (b := b) (c := c) hirr)
     (beta (b := b) (c := c) t ht)]
   change Subgroup.centralizer ({xbeta (b := b) (c := c) hirr t ht} :
     Set ↥(orthDerived (quadMinus 3 F b c))) = _
@@ -890,22 +884,6 @@ private lemma beta_vz (t : Fˣ) (ht : t ^ 3 = 1) :
   · fin_cases i <;> simp [vz, torusEntMinus]
   · fin_cases k <;> simp [vz, torusEntMinus]
 
-private theorem kOf8103_map_iso {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
-    (e : G ≃* G') (B : Subgroup G) :
-    F08.KOf8103 ⊤ (B.map e.toMonoidHom) = (F08.KOf8103 ⊤ B).map e.toMonoidHom := by
-  have hcen : Subgroup.centralizer
-      ((B.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.centralizer (B : Set G)).map e.toMonoidHom := by
-    rw [Subgroup.coe_map,
-      ← CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv e (B : Set G)]
-  unfold F08.KOf8103
-  rw [show (⊤ ⊓ Subgroup.centralizer ((B.map e.toMonoidHom : Subgroup G') : Set G')) =
-        (⊤ ⊓ Subgroup.centralizer (B : Set G)).map e.toMonoidHom from by
-      rw [top_inf_eq, top_inf_eq, hcen]]
-  change Hinf ((⊤ ⊓ Subgroup.centralizer (B : Set G)).map e.toMonoidHom) =
-      (Hinf (⊤ ⊓ Subgroup.centralizer (B : Set G))).map e.toMonoidHom
-  exact (Hinf_map e.toMonoidHom (⊤ ⊓ Subgroup.centralizer (B : Set G))).symm
-
 private theorem isL2_bar2_map_iso {G G' : Type} [Group G] [Group G'] (A : Subgroup G)
     (e : G ≃* G') {m : ℕ} (h : IsL2 (Bar2 A) m) : IsL2 (Bar2 (A.map e.toMonoidHom)) m := by
   unfold IsL2 at h ⊢
@@ -938,7 +916,7 @@ theorem s168e3_exists_notationB_fixed_of_exact_omegaMinus_six_four_cover
   have hF2 : Nat.card F = 4 := by
     rw [hFcard]; norm_num
   have hFcard' : Nat.card F = 2 ^ 2 := by rw [hF2]; norm_num
-  let : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard'
+  let : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard'
   obtain ⟨t, htord⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 (by
     rw [Nat.card_units, hF2])
   have ht : t ^ 3 = 1 := by
@@ -1067,7 +1045,7 @@ theorem s168e3_exists_notationB_fixed_of_exact_omegaMinus_six_four_cover
   have hBp : IsPGroup 3 B := hBsubp.map K.subtype
   let : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨P, hPsyl, hBP⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.exists_isSylowOf_ge_of_isPGroup
+    sylowOf_ge
       (p := 3) hBleK hBp
   have hL2barA : IsL2 (Bar2 (F08.KOf8103 ⊤ Astar)) 4 := by
     have h := s168e3_three_centralizer_IsL2 (b := b) (c := c₀) hF2 hbc t ht htord
@@ -1092,7 +1070,7 @@ theorem s168e3_exists_notationB_fixed_of_exact_omegaMinus_six_four_cover
       refine MonoidHom.ext fun x => ?_
       exact e.symm_apply_apply x, Subgroup.map_id]
   have hL2barAbar : IsL2 (Bar2 (F08.KOf8103 ⊤ Abar)) 4 := by
-    have hk := kOf8103_map_iso (G := ↥Γ) (G' := Bar2 K) e.symm Astar
+    have hk := S18.kOf8103_map_T2J1 (G := ↥Γ) (G' := Bar2 K) e.symm Astar
     rw [hAbarSymm] at hk
     have hL2map := isL2_bar2_map_iso (F08.KOf8103 ⊤ Astar) e.symm hL2barA
     rw [← hk] at hL2map

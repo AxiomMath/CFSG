@@ -17,6 +17,6 @@ theorem s36Sp4Excl_holds :
 
 theorem s36_of_s38
     (h38 : S38) : S36 :=
-  s36_of s32_holds (S33.s33w_of_bad s32_holds h38 S33.s33Bad_holds) s36Sp4Excl_holds
+  CFSG.Quasithin.MS93.s36_of_ext s32_holds (S33.s33w_of_bad s32_holds h38 S33.s33Bad_holds) s36Sp4Excl_holds
 
 end CFSG.Quasithin.MS93

@@ -73,7 +73,7 @@ theorem exc3_isClassicalMember3_map {K C : Type} [Group K] [Finite K] [Group C] 
   refine ⟨⟨?_, Subgroup.mem_map_of_mem θ h.mem, ?_, ?_⟩, hO'⟩
   · refine orderOf_eq_prime ?_ hz
     rw [← map_pow, ← h.orderOf_eq_two, pow_orderOf_eq_one, map_one]
-  · have hA := isSubnormal_map θ h.subnormal
+  · have hA := IsSubnormal.map θ h.subnormal
     set B := Subgroup.centralizer ({θ z} : Set C) with hB
     set A := (Subgroup.centralizer ({z} : Set K)).map θ with hA'
     have hle : A ≤ B := by
@@ -92,7 +92,7 @@ theorem exc3_isClassicalMember3_map {K C : Type} [Group K] [Finite K] [Group C] 
         group
       rw [e]
       exact A.mul_mem hc ha
-    exact isSubnormal_trans hA (IsSubnormal.step hle hnorm (IsSubnormal.refl B))
+    exact IsSubnormal.trans hA (IsSubnormal.step hle hnorm (IsSubnormal.refl B))
   · exact ⟨((QuotientGroup.quotientMulEquivOfEq hO').trans QuotientGroup.quotientBot).trans
       (eθ.symm.trans e.symm)⟩
 
@@ -106,7 +106,7 @@ theorem exc3_false_of_central_involution {K : Type} [Group K] [Finite K]
     exact (Subgroup.mem_center_iff.mp hzc g)
   have hsub : IsSubnormal L ⊤ := hC ▸ h.subnormal
   have hqs : CFSG.Open.IsQuasisimple (⊤ : Subgroup K) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv hK
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hK
   exact not_isQuasisimple_of_member3 e₀.symm le_top hsub hqs
 
 theorem exc3_closure_pow_three_eq_top {G : Type*} [Group G] {A B : Subgroup G}
@@ -133,14 +133,6 @@ theorem exc3_closure_pow_three_eq_top {G : Type*} [Group G] {A B : Subgroup G}
   intro y _
   obtain ⟨_, h⟩ := key y.1 (by rw [← Subgroup.sup_eq_closure]; exact y.2)
   exact h
-
-theorem exc3_ker_eq_center {K C : Type} [Group K] [Group C] (θ : K →* C)
-    (hθ : Function.Surjective θ) (hker : θ.ker ≤ Subgroup.center K)
-    (hC : Subgroup.center C = ⊥) : θ.ker = Subgroup.center K := by
-  refine le_antisymm hker fun c hc => ?_
-  have h1 : θ c ∈ Subgroup.center C := map_center_le_center θ hθ ⟨c, hc, rfl⟩
-  rw [hC, Subgroup.mem_bot] at h1
-  exact MonoidHom.mem_ker.mpr h1
 
 theorem exc3_simpleOddCentralizer_of_cover {K C : Type} [Group K] [Finite K] [Group C] [Finite C]
     (θ : K →* C) (hθ : Function.Surjective θ) (hker : θ.ker = Subgroup.center K)

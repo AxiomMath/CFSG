@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -11,7 +12,7 @@ open scoped commutatorElement
 
 theorem s16c7_isQuasisimple_of_isL3 {Y : Type} [Group Y] [Finite Y] (h : IsL3 Y 1) :
     CFSG.Open.IsQuasisimple Y := by
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   have hc : center Y = ⊥ := center_eq_bot_of_isL3 h
   have hcomm : commutator Y = ⊤ := by
     rcases (inferInstance : (commutator Y).Normal).eq_bot_or_eq_top with h0 | h0
@@ -222,7 +223,7 @@ theorem s16c7_conj_eq_factor (hX : IsL3 X 1) (φ : ↥A ≃* X × X) {H : Subgro
     H.map (MulAut.conj n).toMonoidHom = (s16c7_psi₁ φ).range ∨
       H.map (MulAut.conj n).toMonoidHom = (s16c7_psi₂ φ).range := by
   have := s16c7_finite_of_psi φ
-  have : IsSimpleGroup X := isSimpleGroup_of_isL3 hX
+  have : IsSimpleGroup X := s168e3_isSimpleGroup_of_isL3 hX
   have hc : center X = ⊥ := center_eq_bot_of_isL3 hX
   have hnA : ∀ y ∈ A, n * y * n⁻¹ ∈ A := fun y hy => (Subgroup.mem_normalizer_iff.1 hn y).1 hy
   have hnA' : ∀ y ∈ A, n⁻¹ * y * n ∈ A := by

@@ -11,9 +11,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -113,19 +114,6 @@ private theorem ggTP_card_centerQuot_le {G : Type} [Group G] [Finite G] {J K' : 
           Nat.card_le_card_of_injective (Subgroup.subtype φ.range) (Subgroup.subtype_injective _)
   exact h1.trans h2
 
-private theorem ggTP_toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have h : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by push_cast [this]; ring
-  rw [h, Int.toNat_natCast]
-
-private theorem ggTP_toNat_odd {q i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, sub_neg_eq_add]
-  have h : ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [h, Int.toNat_natCast]
-
 private theorem ggTP_ordTwistedA_five_mul {Q : ℕ} (hQ : 1 ≤ Q) :
     CFSG.Open.ordTwistedA 5 Q * Nat.gcd 6 (Q + 1) =
       Q ^ 15 * ((Q ^ (2 * 1) - 1) * ((Q ^ 3 + 1) *
@@ -133,8 +121,8 @@ private theorem ggTP_ordTwistedA_five_mul {Q : ℕ} (hQ : 1 ≤ Q) :
   have h3 : Q + 1 ∣ Q ^ 3 + 1 := by simpa using Odd.nat_add_dvd_pow_add_pow Q 1 (by decide : Odd 3)
   rw [CFSG.Open.ordTwistedA, show Finset.Icc 2 (5 + 1) = ({2, 3, 4, 5, 6} : Finset ℕ) from rfl,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_pair (by norm_num), ggTP_toNat_even hQ (by decide), ggTP_toNat_odd (by decide),
-    ggTP_toNat_even hQ (by decide), ggTP_toNat_odd (by decide), ggTP_toNat_even hQ (by decide),
+    Finset.prod_pair (by norm_num), toNat_even hQ (by decide), toNat_odd (by decide),
+    toNat_even hQ (by decide), toNat_odd (by decide), toNat_even hQ (by decide),
     show 5 * (5 + 1) / 2 = 15 from rfl, show (5 : ℕ) + 1 = 6 from rfl]
   exact Nat.div_mul_cancel ((Nat.gcd_dvd_right _ _).trans
     (Dvd.dvd.mul_left (Dvd.dvd.mul_left (Dvd.dvd.mul_right h3 _) _) _))

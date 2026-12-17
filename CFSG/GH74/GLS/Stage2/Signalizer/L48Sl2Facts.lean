@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.TorusCentralizer
 public import CFSG.CharacterTheory.PSL2Table.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -62,7 +63,7 @@ theorem sl2_facts [Finite F] (hodd : Odd (Nat.card F)) {L : Type} [Group L] (e :
     · intro h g
       apply φ.injective
       rw [map_mul, map_mul, h (φ g)]
-  have hm1 : (-1 : SL F) ≠ 1 := neg_one_ne_one_SL h2
+  have hm1 : (-1 : SL F) ≠ 1 := neg_one_ne_one_sl2 h2
   have hcen : ∀ x : L, x ∈ center L ↔ φ x = 1 ∨ φ x = -1 := fun x => by
     rw [hc, mem_center_SL_iff]
   refine ⟨?_, ?_, ?_, ?_⟩

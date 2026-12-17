@@ -43,7 +43,7 @@ theorem exists_odd_borel_not_mem_solvRad {G : Type} [Group G]
   have hker : π.ker ≤ S1 := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 K1 := (F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 K1 := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact Subgroup.mem_subgroupOf.mpr (isSylowTwoOf_pCoreOf_le hS h1)
   have hker2 : IsPGroup 2 ↥π.ker := hS1p.to_le hker
   have hPp : IsPGroup 2 (S1.map π) := hS1p.map π

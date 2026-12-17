@@ -3,6 +3,9 @@ module
 public import Certificates.Data.CFSGNative.D4Q2.Check
 public import CFSG.ClassicalInvolution.Phan.PhanDn.FlipSpace
 public import CFSG.ClassicalGroups.Unitary.Form
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -37,12 +40,6 @@ private lemma d4c_cidx_coord {k : ℕ} (hk : k < 8) : cidx (d4c_coord k hk) = k 
 variable {ω : K}
 
 omit [CharP K 2] in
-private lemma d4c_omega_ne_zero (hω : ω * ω = ω + 1) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω
-  simp at hω
-
-omit [CharP K 2] in
 private lemma d4c_omega_ne_one (hω : ω * ω = ω + 1) : ω ≠ 1 := by
   intro h
   rw [h] at hω
@@ -57,20 +54,10 @@ private lemma d4c_omega_add_one_ne_zero (hω : ω * ω = ω + 1) : ω + 1 ≠ 0 
   exact d4c_omega_ne_one hω h1
 
 omit [CharP K 2] in
-private lemma d4c_omega_add_one_ne_one (hω : ω * ω = ω + 1) : ω + 1 ≠ 1 := by
-  intro h
-  have h1 : ω + 1 = 0 + 1 := by rw [h, zero_add]
-  exact d4c_omega_ne_zero hω (add_right_cancel h1)
-
-omit [CharP K 2] in
 private lemma d4c_omega_ne_add_one : ω ≠ ω + 1 := by
   intro h
   have h1 : ω + 0 = ω + 1 := by rw [add_zero]; exact h
   exact one_ne_zero (add_left_cancel h1).symm
-
-private lemma d4c_three_eq_one : (3 : K) = 1 := by
-  rw [show (3 : K) = Nat.cast 3 from rfl, CharTwo.natCast_eq_mod]
-  norm_num
 
 private theorem d4c_exists_omega_aux [Fintype K] {σ : K ≃+* K} (hσ : IsUnitaryInvolution σ)
     (hK : Nat.card K = 4) : ∃ ω : K, ω * ω = ω + 1 ∧ σ ω = ω + 1 := by
@@ -112,8 +99,8 @@ private theorem d4c_exists_omega_aux [Fintype K] {σ : K ≃+* K} (hσ : IsUnita
     intro i j h
     fin_cases i <;> fin_cases j <;> simp [g] at h ⊢ <;>
       first
-      | exact (d4c_omega_ne_zero hw h).elim
-      | exact (d4c_omega_ne_zero hw h.symm).elim
+      | exact (gam3_w_ne_zero hw h).elim
+      | exact (gam3_w_ne_zero hw h.symm).elim
       | exact (d4c_omega_ne_one hw h).elim
       | exact (d4c_omega_ne_one hw h.symm).elim
       | exact (d4c_omega_add_one_ne_zero hw h).elim
@@ -162,10 +149,6 @@ theorem exists_omega [Finite K] {σ : K ≃+* K} (hσ : IsUnitaryInvolution σ)
   classical
   exact @d4c_exists_omega_aux K _ _ (Fintype.ofFinite K) σ hσ hK
 
-theorem cd_lt (v k : ℕ) : cd v k < 4 := by
-  unfold cd
-  exact Nat.mod_lt _ (by norm_num)
-
 theorem cd_xor (u v k : ℕ) : cd (u ^^^ v) k = cd u k ^^^ cd v k := by
   unfold cd
   rw [Nat.shiftRight_xor_distrib]
@@ -176,10 +159,6 @@ theorem mul4_lt {a b : ℕ} (ha : a < 4) (hb : b < 4) : mul4 a b < 4 := by
 
 theorem frob4_lt {a : ℕ} (ha : a < 4) : frob4 a < 4 := by
   interval_cases a <;> decide
-
-private lemma d4c_xor2_lt {a b : ℕ} (ha : a < 4) (hb : b < 4) : a ^^^ b < 4 := by
-  rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact Nat.xor_lt_two_pow ha hb
 
 private lemma d4c_xor4_lt {a b c d : ℕ} (ha : a < 4) (hb : b < 4) (hc : c < 4) (hd : d < 4) :
     a ^^^ b ^^^ c ^^^ d < 4 := by
@@ -226,7 +205,7 @@ theorem cd_smulC {a : ℕ} (ha : a < 4) (v : ℕ) {k : ℕ} (hk : k < 8) :
   · intro l hl
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      exact mul4_lt ha (cd_lt v _)
+      exact mul4_lt ha (KC.D4Q2K.pf_cd_lt v _)
   · omega
 
 theorem smulC_lt {a : ℕ} (ha : a < 4) (v : ℕ) : smulC a v < 65536 := by
@@ -238,30 +217,26 @@ theorem smulC_lt {a : ℕ} (ha : a < 4) (v : ℕ) : smulC a v < 65536 := by
       intro l hl
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        exact mul4_lt ha (cd_lt v _))
+        exact mul4_lt ha (KC.D4Q2K.pf_cd_lt v _))
   simpa using h
-
-theorem xor_lt {u v : ℕ} (hu : u < 65536) (hv : v < 65536) : u ^^^ v < 65536 := by
-  rw [show (65536 : ℕ) = 2 ^ 16 by norm_num] at hu hv ⊢
-  exact Nat.xor_lt_two_pow hu hv
 
 theorem quadC_lt (v : ℕ) : quadC v < 4 := by
   unfold quadC
-  exact d4c_xor4_lt (mul4_lt (cd_lt v 0) (cd_lt v 4))
-    (mul4_lt (cd_lt v 1) (cd_lt v 5)) (mul4_lt (cd_lt v 2) (cd_lt v 6))
-    (mul4_lt (cd_lt v 3) (cd_lt v 7))
+  exact d4c_xor4_lt (mul4_lt (KC.D4Q2K.pf_cd_lt v 0) (KC.D4Q2K.pf_cd_lt v 4))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt v 1) (KC.D4Q2K.pf_cd_lt v 5)) (mul4_lt (KC.D4Q2K.pf_cd_lt v 2) (KC.D4Q2K.pf_cd_lt v 6))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt v 3) (KC.D4Q2K.pf_cd_lt v 7))
 
 theorem polarC_lt (u v : ℕ) : polarC u v < 4 := by
   unfold polarC
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
   repeat' apply Nat.xor_lt_two_pow
-  all_goals exact mul4_lt (cd_lt u _) (cd_lt v _)
+  all_goals exact mul4_lt (KC.D4Q2K.pf_cd_lt u _) (KC.D4Q2K.pf_cd_lt v _)
 
 theorem hermC_lt (u v : ℕ) : hermC u v < 4 := by
   unfold hermC
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
   repeat' apply Nat.xor_lt_two_pow
-  all_goals exact mul4_lt (cd_lt u _) (frob4_lt (cd_lt v _))
+  all_goals exact mul4_lt (KC.D4Q2K.pf_cd_lt u _) (frob4_lt (KC.D4Q2K.pf_cd_lt v _))
 
 private lemma d4c_cd_testBit {x k b : ℕ} (hb : b < 2) :
     Nat.testBit (cd x k) b = Nat.testBit x (2 * k + b) := by
@@ -296,22 +271,22 @@ theorem enc_frob4 {σ : K ≃+* K} (hσω : σ ω = ω + 1) {a : ℕ} (ha : a < 
 private lemma d4c_sum_enc_four {a b c d : ℕ} (ha : a < 4) (hb : b < 4) (hc : c < 4)
     (hd : d < 4) :
     enc ω a + enc ω b + enc ω c + enc ω d = enc ω (a ^^^ b ^^^ c ^^^ d) := by
-  rw [← enc_xor ha hb, ← enc_xor (d4c_xor2_lt ha hb) hc,
-    ← enc_xor (d4c_xor2_lt (d4c_xor2_lt ha hb) hc) hd]
+  rw [← enc_xor ha hb, ← enc_xor (CFSG.xor_lt ha hb) hc,
+    ← enc_xor (CFSG.xor_lt (CFSG.xor_lt ha hb) hc) hd]
 
 private lemma d4c_sum_enc_eight {a b c d e f g h : ℕ}
     (ha : a < 4) (hb : b < 4) (hc : c < 4) (hd : d < 4) (he : e < 4) (hf : f < 4)
     (hg : g < 4) (hh : h < 4) :
     enc ω a + enc ω b + enc ω c + enc ω d + enc ω e + enc ω f + enc ω g + enc ω h =
       enc ω (a ^^^ b ^^^ c ^^^ d ^^^ e ^^^ f ^^^ g ^^^ h) := by
-  rw [← enc_xor ha hb, ← enc_xor (d4c_xor2_lt ha hb) hc,
-    ← enc_xor (d4c_xor2_lt (d4c_xor2_lt ha hb) hc) hd,
-    ← enc_xor (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt ha hb) hc) hd) he,
-    ← enc_xor (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt ha hb) hc) hd) he) hf,
+  rw [← enc_xor ha hb, ← enc_xor (CFSG.xor_lt ha hb) hc,
+    ← enc_xor (CFSG.xor_lt (CFSG.xor_lt ha hb) hc) hd,
+    ← enc_xor (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt ha hb) hc) hd) he,
+    ← enc_xor (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt ha hb) hc) hd) he) hf,
     ← enc_xor
-      (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt ha hb) hc) hd) he) hf) hg,
+      (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt ha hb) hc) hd) he) hf) hg,
     ← enc_xor
-      (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt (d4c_xor2_lt ha hb)
+      (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt (CFSG.xor_lt ha hb)
         hc) hd) he) hf) hg) hh]
 
 section Omega
@@ -328,14 +303,14 @@ theorem enc_mul4 {a b : ℕ} (ha : a < 4) (hb : b < 4) :
     ring_nf
   all_goals rw [hω']
   all_goals ring_nf
-  all_goals simp [h2, d4c_three_eq_one]
+  all_goals simp [h2, three_eq_one_of_charTwo]
 
 theorem enc_injOn {a b : ℕ} (ha : a < 4) (hb : b < 4) (h : enc ω a = enc ω b) : a = b := by
   interval_cases a <;> interval_cases b <;>
     simp [enc] at h ⊢ <;>
     first
-    | exact (d4c_omega_ne_zero hω h).elim
-    | exact (d4c_omega_ne_zero hω h.symm).elim
+    | exact (gam3_w_ne_zero hω h).elim
+    | exact (gam3_w_ne_zero hω h.symm).elim
     | exact (d4c_omega_ne_one hω h).elim
     | exact (d4c_omega_ne_one hω h.symm).elim
     | exact (d4c_omega_add_one_ne_zero hω h).elim
@@ -346,7 +321,7 @@ theorem enc_eq_zero_iff {a : ℕ} (ha : a < 4) : enc ω a = 0 ↔ a = 0 := by
   · intro h
     interval_cases a <;> simp [enc] at h ⊢ <;>
       first
-      | exact (d4c_omega_ne_zero hω h).elim
+      | exact (gam3_w_ne_zero hω h).elim
       | exact (d4c_omega_add_one_ne_zero hω h).elim
   · rintro rfl; rfl
 
@@ -383,7 +358,7 @@ theorem vecC_injOn {u v : ℕ} (hu : u < 65536) (hv : v < 65536) (h : vecC ω u 
   intro k hk
   have hc := congrFun h (d4c_coord k hk)
   simp only [vecC, d4c_cidx_coord hk] at hc
-  exact enc_injOn hω (cd_lt u k) (cd_lt v k) hc
+  exact enc_injOn hω (KC.D4Q2K.pf_cd_lt u k) (KC.D4Q2K.pf_cd_lt v k) hc
 
 theorem vecC_eq_zero_iff {v : ℕ} (hv : v < 65536) : vecC ω v = 0 ↔ v = 0 := by
   constructor
@@ -392,7 +367,7 @@ theorem vecC_eq_zero_iff {v : ℕ} (hv : v < 65536) : vecC ω v = 0 ↔ v = 0 :=
     intro k hk
     have hc := congrFun h (d4c_coord k hk)
     simp only [vecC, d4c_cidx_coord hk, Pi.zero_apply] at hc
-    have hz : cd v k = 0 := (enc_eq_zero_iff hω (cd_lt v k)).mp hc
+    have hz : cd v k = 0 := (enc_eq_zero_iff hω (KC.D4Q2K.pf_cd_lt v k)).mp hc
     rw [hz]
     simp [cd]
   · rintro rfl
@@ -434,7 +409,7 @@ theorem vecC_smulC {a : ℕ} (ha : a < 4) (v : ℕ) :
   funext x
   have hk : cidx x < 8 := by cases x <;> simp [cidx] <;> omega
   simp only [vecC, Pi.smul_apply, smul_eq_mul]
-  rw [cd_smulC ha v hk, ← enc_mul4 hω ha (cd_lt v (cidx x))]
+  rw [cd_smulC ha v hk, ← enc_mul4 hω ha (KC.D4Q2K.pf_cd_lt v (cidx x))]
 
 theorem quadPlus_vecC (v : ℕ) : quadPlus 4 K (vecC ω v) = enc ω (quadC v) := by
   rw [quadPlus_apply]
@@ -442,13 +417,13 @@ theorem quadPlus_vecC (v : ℕ) : quadPlus 4 K (vecC ω v) = enc ω (quadC v) :=
       enc ω (mul4 (cd v i) (cd v ((i : ℕ) + 4))) := by
     intro i
     simp only [vecC, cidx]
-    rw [← enc_mul4 hω (cd_lt v i) (cd_lt v ((i : ℕ) + 4))]
+    rw [← enc_mul4 hω (KC.D4Q2K.pf_cd_lt v i) (KC.D4Q2K.pf_cd_lt v ((i : ℕ) + 4))]
   rw [Finset.sum_congr rfl fun i _ => hterm i]
   rw [Fin.sum_univ_four]
   norm_num
-  rw [d4c_sum_enc_four (mul4_lt (cd_lt v 0) (cd_lt v 4))
-    (mul4_lt (cd_lt v 1) (cd_lt v 5)) (mul4_lt (cd_lt v 2) (cd_lt v 6))
-    (mul4_lt (cd_lt v 3) (cd_lt v 7))]
+  rw [d4c_sum_enc_four (mul4_lt (KC.D4Q2K.pf_cd_lt v 0) (KC.D4Q2K.pf_cd_lt v 4))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt v 1) (KC.D4Q2K.pf_cd_lt v 5)) (mul4_lt (KC.D4Q2K.pf_cd_lt v 2) (KC.D4Q2K.pf_cd_lt v 6))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt v 3) (KC.D4Q2K.pf_cd_lt v 7))]
   rfl
 
 theorem polar_vecC (u v : ℕ) :
@@ -460,30 +435,30 @@ theorem polar_vecC (u v : ℕ) :
         enc ω (mul4 (cd v i) (cd u ((i : ℕ) + 4))) := by
     intro i
     simp only [vecC, cidx]
-    rw [← enc_mul4 hω (cd_lt u i) (cd_lt v ((i : ℕ) + 4)),
-      ← enc_mul4 hω (cd_lt v i) (cd_lt u ((i : ℕ) + 4))]
+    rw [← enc_mul4 hω (KC.D4Q2K.pf_cd_lt u i) (KC.D4Q2K.pf_cd_lt v ((i : ℕ) + 4)),
+      ← enc_mul4 hω (KC.D4Q2K.pf_cd_lt v i) (KC.D4Q2K.pf_cd_lt u ((i : ℕ) + 4))]
   rw [Finset.sum_congr rfl fun i _ => hterm i]
   rw [Fin.sum_univ_four]
   norm_num
-  rw [← enc_xor (mul4_lt (cd_lt u 0) (cd_lt v 4))
-      (mul4_lt (cd_lt v 0) (cd_lt u 4)),
-    ← enc_xor (mul4_lt (cd_lt u 1) (cd_lt v 5))
-      (mul4_lt (cd_lt v 1) (cd_lt u 5)),
-    ← enc_xor (mul4_lt (cd_lt u 2) (cd_lt v 6))
-      (mul4_lt (cd_lt v 2) (cd_lt u 6)),
-    ← enc_xor (mul4_lt (cd_lt u 3) (cd_lt v 7))
-      (mul4_lt (cd_lt v 3) (cd_lt u 7))]
+  rw [← enc_xor (mul4_lt (KC.D4Q2K.pf_cd_lt u 0) (KC.D4Q2K.pf_cd_lt v 4))
+      (mul4_lt (KC.D4Q2K.pf_cd_lt v 0) (KC.D4Q2K.pf_cd_lt u 4)),
+    ← enc_xor (mul4_lt (KC.D4Q2K.pf_cd_lt u 1) (KC.D4Q2K.pf_cd_lt v 5))
+      (mul4_lt (KC.D4Q2K.pf_cd_lt v 1) (KC.D4Q2K.pf_cd_lt u 5)),
+    ← enc_xor (mul4_lt (KC.D4Q2K.pf_cd_lt u 2) (KC.D4Q2K.pf_cd_lt v 6))
+      (mul4_lt (KC.D4Q2K.pf_cd_lt v 2) (KC.D4Q2K.pf_cd_lt u 6)),
+    ← enc_xor (mul4_lt (KC.D4Q2K.pf_cd_lt u 3) (KC.D4Q2K.pf_cd_lt v 7))
+      (mul4_lt (KC.D4Q2K.pf_cd_lt v 3) (KC.D4Q2K.pf_cd_lt u 7))]
   rw [d4c_sum_enc_four
-    (d4c_xor2_lt (mul4_lt (cd_lt u 0) (cd_lt v 4)) (mul4_lt (cd_lt v 0) (cd_lt u 4)))
-    (d4c_xor2_lt (mul4_lt (cd_lt u 1) (cd_lt v 5)) (mul4_lt (cd_lt v 1) (cd_lt u 5)))
-    (d4c_xor2_lt (mul4_lt (cd_lt u 2) (cd_lt v 6)) (mul4_lt (cd_lt v 2) (cd_lt u 6)))
-    (d4c_xor2_lt (mul4_lt (cd_lt u 3) (cd_lt v 7)) (mul4_lt (cd_lt v 3) (cd_lt u 7)))]
+    (CFSG.xor_lt (mul4_lt (KC.D4Q2K.pf_cd_lt u 0) (KC.D4Q2K.pf_cd_lt v 4)) (mul4_lt (KC.D4Q2K.pf_cd_lt v 0) (KC.D4Q2K.pf_cd_lt u 4)))
+    (CFSG.xor_lt (mul4_lt (KC.D4Q2K.pf_cd_lt u 1) (KC.D4Q2K.pf_cd_lt v 5)) (mul4_lt (KC.D4Q2K.pf_cd_lt v 1) (KC.D4Q2K.pf_cd_lt u 5)))
+    (CFSG.xor_lt (mul4_lt (KC.D4Q2K.pf_cd_lt u 2) (KC.D4Q2K.pf_cd_lt v 6)) (mul4_lt (KC.D4Q2K.pf_cd_lt v 2) (KC.D4Q2K.pf_cd_lt u 6)))
+    (CFSG.xor_lt (mul4_lt (KC.D4Q2K.pf_cd_lt u 3) (KC.D4Q2K.pf_cd_lt v 7)) (mul4_lt (KC.D4Q2K.pf_cd_lt v 3) (KC.D4Q2K.pf_cd_lt u 7)))]
   congr 1
   rw [polarC]
-  rw [d4c_mul4_comm hω (cd_lt v 0) (cd_lt u 4),
-    d4c_mul4_comm hω (cd_lt v 1) (cd_lt u 5),
-    d4c_mul4_comm hω (cd_lt v 2) (cd_lt u 6),
-    d4c_mul4_comm hω (cd_lt v 3) (cd_lt u 7)]
+  rw [d4c_mul4_comm hω (KC.D4Q2K.pf_cd_lt v 0) (KC.D4Q2K.pf_cd_lt u 4),
+    d4c_mul4_comm hω (KC.D4Q2K.pf_cd_lt v 1) (KC.D4Q2K.pf_cd_lt u 5),
+    d4c_mul4_comm hω (KC.D4Q2K.pf_cd_lt v 2) (KC.D4Q2K.pf_cd_lt u 6),
+    d4c_mul4_comm hω (KC.D4Q2K.pf_cd_lt v 3) (KC.D4Q2K.pf_cd_lt u 7)]
   simp only [Nat.xor_assoc]
 
 theorem flipHerm_vecC {σ : K ≃+* K} (hσω : σ ω = ω + 1) (u v : ℕ) :
@@ -496,10 +471,10 @@ theorem flipHerm_vecC {σ : K ≃+* K} (hσω : σ ω = ω + 1) (u v : ℕ) :
         enc ω (mul4 (cd u ((i : ℕ) + 4)) (frob4 (cd v ((i : ℕ) + 4)))) := by
     intro i
     simp only [vecC, cidx]
-    rw [← enc_frob4 hσω (cd_lt v i),
-      ← enc_frob4 hσω (cd_lt v ((i : ℕ) + 4)),
-      ← enc_mul4 hω (cd_lt u i) (frob4_lt (cd_lt v i)),
-      ← enc_mul4 hω (cd_lt u ((i : ℕ) + 4)) (frob4_lt (cd_lt v ((i : ℕ) + 4)))]
+    rw [← enc_frob4 hσω (KC.D4Q2K.pf_cd_lt v i),
+      ← enc_frob4 hσω (KC.D4Q2K.pf_cd_lt v ((i : ℕ) + 4)),
+      ← enc_mul4 hω (KC.D4Q2K.pf_cd_lt u i) (frob4_lt (KC.D4Q2K.pf_cd_lt v i)),
+      ← enc_mul4 hω (KC.D4Q2K.pf_cd_lt u ((i : ℕ) + 4)) (frob4_lt (KC.D4Q2K.pf_cd_lt v ((i : ℕ) + 4)))]
   rw [Finset.sum_congr rfl fun i _ => hterm i]
   rw [Fin.sum_univ_four]
   norm_num
@@ -519,14 +494,14 @@ theorem flipHerm_vecC {σ : K ≃+* K} (hσω : σ ω = ω + 1) (u v : ℕ) :
         enc ω (mul4 (cd u 5) (frob4 (cd v 5))) +
         enc ω (mul4 (cd u 6) (frob4 (cd v 6))) +
         enc ω (mul4 (cd u 7) (frob4 (cd v 7))) by ring]
-  rw [d4c_sum_enc_eight (mul4_lt (cd_lt u 0) (frob4_lt (cd_lt v 0)))
-    (mul4_lt (cd_lt u 1) (frob4_lt (cd_lt v 1)))
-    (mul4_lt (cd_lt u 2) (frob4_lt (cd_lt v 2)))
-    (mul4_lt (cd_lt u 3) (frob4_lt (cd_lt v 3)))
-    (mul4_lt (cd_lt u 4) (frob4_lt (cd_lt v 4)))
-    (mul4_lt (cd_lt u 5) (frob4_lt (cd_lt v 5)))
-    (mul4_lt (cd_lt u 6) (frob4_lt (cd_lt v 6)))
-    (mul4_lt (cd_lt u 7) (frob4_lt (cd_lt v 7)))]
+  rw [d4c_sum_enc_eight (mul4_lt (KC.D4Q2K.pf_cd_lt u 0) (frob4_lt (KC.D4Q2K.pf_cd_lt v 0)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 1) (frob4_lt (KC.D4Q2K.pf_cd_lt v 1)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 2) (frob4_lt (KC.D4Q2K.pf_cd_lt v 2)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 3) (frob4_lt (KC.D4Q2K.pf_cd_lt v 3)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 4) (frob4_lt (KC.D4Q2K.pf_cd_lt v 4)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 5) (frob4_lt (KC.D4Q2K.pf_cd_lt v 5)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 6) (frob4_lt (KC.D4Q2K.pf_cd_lt v 6)))
+    (mul4_lt (KC.D4Q2K.pf_cd_lt u 7) (frob4_lt (KC.D4Q2K.pf_cd_lt v 7)))]
   rfl
 
 end Omega
@@ -534,6 +509,6 @@ end Omega
 theorem vecC_xor (u v : ℕ) : vecC ω (u ^^^ v) = vecC ω u + vecC ω v := by
   funext x
   simp only [vecC, Pi.add_apply]
-  rw [cd_xor, enc_xor (cd_lt u (cidx x)) (cd_lt v (cidx x))]
+  rw [cd_xor, enc_xor (KC.D4Q2K.pf_cd_lt u (cidx x)) (KC.D4Q2K.pf_cd_lt v (cidx x))]
 
 end CFSG.ClassicalInvolution.PhanDn.D4Q2

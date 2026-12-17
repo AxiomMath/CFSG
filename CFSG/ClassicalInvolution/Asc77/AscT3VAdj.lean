@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3VBase
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,30 +52,6 @@ end Arith
 section Decomp
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_zpowers_of_commute {u v : G} (h : u * v = v * u) {w : G}
-    (hw : w ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v) : ∃ i j : ℤ, w = u ^ i * v ^ j := by
-  have hc : Commute u v := h
-  let Q : Subgroup G :=
-    { carrier := {w | ∃ i j : ℤ, w = u ^ i * v ^ j}
-      mul_mem' := by
-        rintro _ _ ⟨i, j, rfl⟩ ⟨i', j', rfl⟩
-        refine ⟨i + i', j + j', ?_⟩
-        have e : v ^ j * u ^ i' = u ^ i' * v ^ j := (hc.symm.zpow_zpow j i').eq
-        calc u ^ i * v ^ j * (u ^ i' * v ^ j') = u ^ i * (v ^ j * u ^ i') * v ^ j' := by
-              simp only [mul_assoc]
-          _ = u ^ i * (u ^ i' * v ^ j) * v ^ j' := by rw [e]
-          _ = u ^ (i + i') * v ^ (j + j') := by rw [zpow_add, zpow_add]; simp only [mul_assoc]
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, j, rfl⟩
-        refine ⟨-i, -j, ?_⟩
-        have e : v ^ (-j) * u ^ (-i) = u ^ (-i) * v ^ (-j) := (hc.symm.zpow_zpow (-j) (-i)).eq
-        rw [mul_inv_rev, ← zpow_neg, ← zpow_neg, e] }
-  have hle : Subgroup.zpowers u ⊔ Subgroup.zpowers v ≤ Q := by
-    refine sup_le (Subgroup.zpowers_le.mpr ⟨1, 0, by simp⟩)
-      (Subgroup.zpowers_le.mpr ⟨0, 1, by simp⟩)
-  exact hle hw
 
 theorem cocycle_cob {W : Subgroup G} {a u v w₁ : G} {k : ℕ} (hk : 2 ≤ k) {κ : ℤ}
     (hκ : κ = 2 ^ k + 1 ∨ κ = 2 ^ k - 1) (hW : W = Subgroup.zpowers u ⊔ Subgroup.zpowers v)

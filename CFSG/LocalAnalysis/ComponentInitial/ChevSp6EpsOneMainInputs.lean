@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerStateme
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64LagrangianCompletion
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextBlock
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Intersection
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public noncomputable section
 
@@ -76,7 +77,7 @@ theorem epsOne_kill_inputs (hQ : EpsOneLagrangianNormalizerStmt)
   subst hE
   have hε : ε = 1 := by
     rcases (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) ε with h | h
-    · exact absurd (elemAbelian_of_sq_eq_one (hε0 h).1) hC₂
+    · exact absurd (GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one (hε0 h).1) hC₂
     · exact h
   obtain ⟨hexp, -, -⟩ := hε1 hε
   have hlam1 : ∀ d ∈ D₁, ∀ (a v : E × ZMod 2) (ε : ZMod 2), d⁻¹ * z * d = θ₁ (a, 1) →
@@ -98,7 +99,7 @@ theorem epsOne_kill_inputs (hQ : EpsOneLagrangianNormalizerStmt)
     ⟨hCDh (hE₂C₂ hx), mem_centralizer_iff.2 fun y hy => hcommE y hy x hx⟩
   have hconj : ∀ g ∈ Q₂, ∀ x ∈ Jh, g * x * g⁻¹ ∈ Jh := by
     intro g hg x hx
-    refine ⟨conj_mem_pCoreOf 2 hg hx.1, mem_centralizer_iff.2 fun y hy => ?_⟩
+    refine ⟨LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 hg hx.1, mem_centralizer_iff.2 fun y hy => ?_⟩
     have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ sp6E₂ φ he z := hQE g⁻¹ (inv_mem hg) y hy
     rw [inv_inv] at hy'
     have hc := mem_centralizer_iff.1 hx.2 _ hy'

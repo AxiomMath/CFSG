@@ -9,6 +9,9 @@ public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartOne.S12.LA126Aux
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
+import CFSG.Shared.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -33,13 +36,13 @@ theorem planeSpan_le_omegaSpace {p : V × V} (hp : MinusPair Q p.1 p.2) :
     have h1 : rot Q p.1 p.2 (rot Q p.1 p.2 p.1) = p.1 + p.2 := by
       rw [rot_apply_left hp, rot_apply_right hp]
     rw [h1, rot_apply_left hp]
-    linear_combination (norm := module) vec_add_self p.1 + vec_add_self p.2
+    linear_combination (norm := module) add_self_V p.1 + add_self_V p.2
   · refine mem_omegaSpace.2 ?_
     have h1 : rot Q p.1 p.2 (rot Q p.1 p.2 p.2) = p.1 := by
       rw [rot_apply_right hp, map_add, rot_apply_left hp, rot_apply_right hp]
-      linear_combination (norm := module) vec_add_self p.2
+      linear_combination (norm := module) add_self_V p.2
     rw [h1, rot_apply_right hp]
-    linear_combination (norm := module) vec_add_self p.1 + vec_add_self p.2
+    linear_combination (norm := module) add_self_V p.1 + add_self_V p.2
 
 theorem planeProj_add (p : V × V) (x y : V) :
     planeProj Q p (x + y) = planeProj Q p x + planeProj Q p y := by
@@ -50,28 +53,23 @@ theorem planeProj_eq_zero_of_polar_eq_zero {p : V × V} (hp : MinusPair Q p.1 p.
     (h1 : polar Q x p.1 = 0) (h2 : polar Q x p.2 = 0) : planeProj Q p x = 0 := by
   rw [planeProj]
   simp only [rot_apply_of_perp hp h1 h2]
-  exact vec_add_self x
+  exact add_self_V x
 
 theorem planeProj_eq_self_of_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) {x : V}
     (hx : x ∈ planeSpan p) : planeProj Q p x = x := by
   rw [planeProj, omegaSpace_rel (planeSpan_le_omegaSpace hp hx)]
-  linear_combination (norm := module) vec_add_self (rot Q p.1 p.2 x)
+  linear_combination (norm := module) add_self_V (rot Q p.1 p.2 x)
 
 theorem planeProj_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) (x : V) :
     planeProj Q p x ∈ planeSpan p := by
   have hmem : rot Q p.1 p.2 x + x ∈ planeSpan p := by
     have h := rot_sub_mem_span hp x
-    rwa [sub_eq_add_neg, vec_neg] at h
+    rwa [sub_eq_add_neg, neg_V] at h
   have heq : planeProj Q p x = rot Q p.1 p.2 (rot Q p.1 p.2 x + x) := by
     rw [planeProj, map_add]
     abel
   rw [heq]
   simpa using rot_pow_mem_planeSpan hp 1 hmem
-
-theorem polar_eq_zero_of_mem_planeSpan_of_pairPerp {p q : V × V} (hpq : PairPerp Q p q)
-    {u : V} (hu : u ∈ planeSpan p) : polar Q u q.1 = 0 ∧ polar Q u q.2 = 0 := by
-  obtain ⟨c, d, rfl⟩ := (mem_planeSpan_iff p u).1 hu
-  simp [polar_add_left, polar_smul_left, hpq.1, hpq.2.1, hpq.2.2.1, hpq.2.2.2]
 
 theorem rot_apply_linear_combo {p : V × V} (hp : MinusPair Q p.1 p.2) (c d : ZMod 2) :
     rot Q p.1 p.2 (c • p.1 + d • p.2) = d • p.1 + (c + d) • p.2 := by
@@ -86,12 +84,12 @@ theorem planeSpan_le_of_mem_of_rot_mem {p : V × V} (hp : MinusPair Q p.1 p.2)
     rw [← hcd, rot_apply_linear_combo hp]
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide
   have ha : p.1 ∈ S := by
-    rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
     · simp only [zero_smul, add_zero] at hcd
       exact absurd hcd.symm hy0
     · simp only [zero_smul, one_smul, zero_add] at hcd hrot
       rw [show p.1 = rot Q p.1 p.2 y + y by
-        rw [hrot, ← hcd, add_assoc, vec_add_self, add_zero]]
+        rw [hrot, ← hcd, add_assoc, add_self_V, add_zero]]
       exact S.add_mem hryS hyS
     · simp only [zero_smul, one_smul, zero_add, add_zero] at hcd hrot
       rw [hcd]
@@ -100,7 +98,7 @@ theorem planeSpan_le_of_mem_of_rot_mem {p : V × V} (hp : MinusPair Q p.1 p.2)
       rw [← hrot]
       exact hryS
   have hb : p.2 ∈ S := by
-    rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
     · simp only [zero_smul, add_zero] at hcd
       exact absurd hcd.symm hy0
     · simp only [zero_smul, one_smul, zero_add] at hcd hrot
@@ -111,7 +109,7 @@ theorem planeSpan_le_of_mem_of_rot_mem {p : V × V} (hp : MinusPair Q p.1 p.2)
       exact hryS
     · simp only [zero_smul, one_smul, add_zero, h11] at hcd hrot
       rw [show p.2 = y + rot Q p.1 p.2 y by
-        rw [hrot, ← hcd, add_comm (p.1 + p.2) p.1, ← add_assoc, vec_add_self, zero_add]]
+        rw [hrot, ← hcd, add_comm (p.1 + p.2) p.1, ← add_assoc, add_self_V, zero_add]]
       exact S.add_mem hyS hryS
   refine Submodule.span_le.2 ?_
   intro z hz
@@ -138,7 +136,7 @@ theorem sum_planeProj_eq_self {l : List (V × V)} (hl : IsFrame Q l) :
       exact planeProj_eq_zero_of_polar_eq_zero hp (by rwa [polar_comm]) (by rwa [polar_comm])
     have huq : ∀ q ∈ l, planeProj Q q u = 0 := by
       intro q hq
-      obtain ⟨h1, h2⟩ := polar_eq_zero_of_mem_planeSpan_of_pairPerp (hperp q hq) hu
+      obtain ⟨h1, h2⟩ := LocalAnalysis.GLTheoremA.KD264Lie.F8Om.polar_planeSpan_of_pairPerp (hperp q hq) hu
       exact planeProj_eq_zero_of_polar_eq_zero (hl.pair q (List.mem_cons_of_mem _ hq)) h1 h2
     have hmap : l.map (fun q => planeProj Q q (u + w)) = l.map (fun q => planeProj Q q w) := by
       apply List.map_congr_left
@@ -311,12 +309,6 @@ theorem nondegenerate_quadMinus_five :
     (polarBilin (quadMinus 5 (ZMod 2) 1 1)).Nondegenerate :=
   CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite 5 (ZMod 2)
     (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)
-
-theorem isPlusType_quadMinus_five_iff :
-    IsPlusType (quadMinus 5 (ZMod 2) 1 1) ↔ Even 5 :=
-  ⟨fun h => absurd h (not_isPlusType_quadMinus (by norm_num)
-      (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)),
-    fun h => absurd h (by decide : ¬ Even 5)⟩
 
 theorem quadMinus_five_card_le
     {A T : Subgroup ((Fin 4 ⊕ Fin 4 ⊕ Fin 2 → ZMod 2) ≃ₗ[ZMod 2]

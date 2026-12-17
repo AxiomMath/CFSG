@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylLang
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveUniNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -72,9 +72,4 @@ theorem map_inSubgroup_perfectResidual_hom {A B : Type*} [Group A] [Group B] [Fi
 
 end Hom
 
-theorem nontrivial_sl2 (F : Type*) [Field F] : Nontrivial SL(2, F) := by
-  refine ⟨⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, 1, fun h => ?_⟩⟩
-  have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simp at this
-
 end CFSG.RankThree.PartTwo.KFacts

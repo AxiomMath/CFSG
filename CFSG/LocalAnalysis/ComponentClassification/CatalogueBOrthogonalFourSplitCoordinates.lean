@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

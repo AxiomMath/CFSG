@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfE8Three
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfE7E8Five
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreToralInd
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,15 +19,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
 section Toral
-
-theorem not_dvd_card_of_charP_two_of_odd {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card K := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  intro h
-  rw [Nat.card_eq_fintype_card, hn] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
 theorem utoralAt_of_nonTorsion
     {τ : Tag} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -40,7 +33,7 @@ theorem utoralAt_of_nonTorsion
     exact Nat.finite_of_card_ne_zero (by rw [hcard]; exact hn.ne')
   exact LieCore.isToralSubgroup_of_nonTorsion hp hp2 h3 h5 (L := AlgebraicClosure K) (ℓ := 2)
     (Ne.symm hp2)
-    (CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
     hA this hel
 
 theorem utoralAt_of_bigBar
@@ -49,7 +42,7 @@ theorem utoralAt_of_bigBar
     (hbar : ExcFramesHalf.BigElemAbelianToralBar τ p) {n : ℕ} (hn : p ^ (τ.rank - 1) ≤ n) :
     UToralAt τ p n := by
   intro K _ _ _ A hA hel hcard
-  exact hbar K (not_dvd_card_of_charP_two_of_odd hp hp2) A hA (fun x hx y hy => hel.comm hx hy)
+  exact hbar K (not_dvd_card_of_charTwo hp hp2) A hA (fun x hx y hy => hel.comm hx hy)
     hel.2 (hcard ▸ hn)
 
 end Toral

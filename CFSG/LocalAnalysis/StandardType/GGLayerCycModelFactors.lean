@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLayerCycModelCore
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresHerm
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,25 +15,12 @@ namespace LayerCyc
 open Matrix LayerCores CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.ComponentClassification.PresentationLocal
 
-theorem mem_center_of_commute_range_toGL {D : Type} [Field D] {m : ℕ} {z : GL (Fin m) D}
-    (hzc : ∀ y ∈ (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) D →* GL (Fin m) D).range,
-      z * y = y * z) : z ∈ Subgroup.center (GL (Fin m) D) := by
-  have hcomm : ∀ t : TransvectionStruct (Fin m) D,
-      Commute t.toMatrix (z : Matrix (Fin m) (Fin m) D) := by
-    intro t
-    have h1 := hzc (SpecialLinearGroup.toGL ⟨t.toMatrix, t.det⟩) ⟨_, rfl⟩
-    have h3 := congrArg (fun g : GL (Fin m) D => (g : Matrix (Fin m) (Fin m) D)) h1
-    simp only [Units.val_mul] at h3
-    exact h3.symm
-  exact GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr
-    (Matrix.mem_range_scalar_of_commute_transvectionStruct hcomm)
-
 theorem hasCycCore_top_GL {D : Type} [Field D] [Finite D] [CharP D 2] (m : ℕ) :
     HasCycCore (⊤ : Subgroup (GL (Fin m) D)) := by
   by_cases hg : 2 ≤ m ∧ (3 ≤ m ∨ ∃ s : Finset D, s.card = 4)
   · refine ⟨(SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) D →* GL (Fin m) D).range,
       le_top, fun u _ s hs => ?_, ⟨1, ?_⟩, Or.inr ⟨?_, isCyclic_center_of_forall_mem_center
-        fun _ _ hzc => mem_center_of_commute_range_toGL hzc⟩⟩
+        fun _ _ hzc => mem_center_of_commute_with_range_toGL hzc⟩⟩
     · rw [SpecialLinearGroup.range_toGL_eq_ker_det] at hs ⊢
       exact (MonoidHom.normal_ker _).conj_mem s hs u
     · rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero, SpecialLinearGroup.range_toGL_eq_ker_det]
@@ -227,7 +216,7 @@ theorem hasCycCore_alt {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
           rw [← map_mul, ← map_mul, hzc u hu]
         exact congrArg Units.val h2
     exact mem_center_of_eq_smul_one (eq_smul_one_of_toLin hc)
-  rcases card_eq_two_or_four_le (D := D) with hD2 | hD4
+  rcases spFlag_card_eq_two_or_four_le (K := D) with hD2 | hD4
   · by_cases h6 : 6 ≤ d
     · exact hquasi (CFSG.RankThree.PartOne.KCSpIsotypic.isQuasisimple_sesqUnitaryGroup_of_alt hB hn
         (by omega) (Or.inr (Or.inr ⟨hD2, by omega⟩)))

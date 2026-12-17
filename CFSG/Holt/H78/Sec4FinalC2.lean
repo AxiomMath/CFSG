@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -17,54 +22,11 @@ section OddCore
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_orderOf_of_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : g ∈ oddCoreOf B) :
-    Odd (orderOf g) := by
-  obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hg
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := B))
-  rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
-  exact hc.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hb)
-
-theorem eq_one_of_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : g ∈ oddCoreOf B) {k : ℕ}
-    (hk : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one hk
-  have h2 := (Nat.coprime_two_right.mpr (odd_orderOf_of_mem_oddCoreOf hg)).pow_right k
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
-omit [Finite G] in
-theorem conj_mem_oddCoreOf_of_mem {B : Subgroup G} {b q : G} (hb : b ∈ B)
-    (hq : q ∈ oddCoreOf B) : b * q * b⁻¹ ∈ oddCoreOf B := by
-  obtain ⟨q₀, hq₀, rfl⟩ := Subgroup.mem_map.mp hq
-  have := (CFSG.pPrimeCore_normal (p := 2) (G := B)).conj_mem q₀ hq₀ ⟨b, hb⟩
-  exact ⟨_, this, rfl⟩
-
-theorem le_oddCoreOf_of_odd {B N : Subgroup G} (hNB : N ≤ B)
-    (hnorm : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N) (hodd : ∀ n ∈ N, Odd (orderOf n)) :
-    N ≤ oddCoreOf B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : (N.subgroupOf B).Normal := ⟨fun n hn b => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hnorm b b.2 n hn⟩
-  have hcop : Nat.Coprime 2 (Nat.card (N.subgroupOf B)) := by
-    rw [Nat.coprime_two_left]
-    by_contra h
-    rw [Nat.not_odd_iff_even] at h
-    obtain ⟨n, hn⟩ := exists_prime_orderOf_dvd_card' (G := N.subgroupOf B) 2
-      (even_iff_two_dvd.mp h)
-    have h1 := hodd ((n : B) : G) (Subgroup.mem_subgroupOf.mp n.2)
-    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hn] at h1
-    exact Nat.not_odd_iff_even.mpr even_two h1
-  intro n hn
-  have hle : N.subgroupOf B ≤ CFSG.pPrimeCore 2 B :=
-    le_sSup (show N.subgroupOf B ∈ {K : Subgroup B | K.Normal ∧ Nat.Coprime 2 (Nat.card K)} from
-      ⟨hK, hcop⟩)
-  exact ⟨⟨n, hNB hn⟩, hle (Subgroup.mem_subgroupOf.mpr hn), rfl⟩
-
 theorem conj_mem_oddCoreOf_of_normalizes {B : Subgroup G} {g : G}
     (hg : ∀ b, b ∈ B ↔ g * b * g⁻¹ ∈ B) {q : G} (hq : q ∈ oddCoreOf B) :
     g * q * g⁻¹ ∈ oddCoreOf B := by
   have hle : (oddCoreOf B).map (MulAut.conj g).toMonoidHom ≤ oddCoreOf B := by
-    refine le_oddCoreOf_of_odd ?_ ?_ ?_
+    refine le_oddCoreOf ?_ ?_ ?_
     · rintro _ ⟨q', hq', rfl⟩
       exact (hg q').mp (Subgroup.map_subtype_le _ hq')
     · rintro b hb _ ⟨q', hq', rfl⟩
@@ -88,7 +50,7 @@ theorem exists_conj_eq_of_odd_orderOf_mul {a b : G} (ha : a * a = 1) (hb : b * b
   obtain ⟨m, hm⟩ := hodd
   set c := a * b with hc_def
   have hc : c ^ (2 * m + 1) = 1 := hm ▸ pow_orderOf_eq_one c
-  have h1 : a * c ^ (m + 1) * a⁻¹ = (c ^ (m + 1))⁻¹ := conj_pow_mul_eq_inv ha hb (m + 1)
+  have h1 : a * c ^ (m + 1) * a⁻¹ = (c ^ (m + 1))⁻¹ := conj_pow_mul_left ha hb (m + 1)
   have h2 : a * c ^ (m + 1) = (c ^ (m + 1))⁻¹ * a := by
     calc a * c ^ (m + 1) = (a * c ^ (m + 1) * a⁻¹) * a := by group
       _ = (c ^ (m + 1))⁻¹ * a := by rw [h1]
@@ -100,15 +62,6 @@ theorem exists_conj_eq_of_odd_orderOf_mul {a b : G} (ha : a * a = 1) (hb : b * b
     _ = c⁻¹ * a := by
         rw [← pow_add, show m + 1 + (m + 1) = 2 * m + 1 + 1 by ring, pow_succ, hc, one_mul]
     _ = b := by rw [hc_def, mul_inv_rev, inv_mul_cancel_right, hbinv]
-
-theorem commute_of_forall_mul_self_eq_one {V : Subgroup G} (hV : ∀ u ∈ V, u * u = 1) {a b : G}
-    (ha : a ∈ V) (hb : b ∈ V) : Commute a b := by
-  have hab := hV _ (mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hV a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hV b hb)
-  show a * b = b * a
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by rw [mul_inv_rev, ha', hb']
 
 end Involutions
 
@@ -214,7 +167,7 @@ theorem conj_mem_fixingSubgroup_iff {c : G}
   have hΦ : ∀ {d : G}, d ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) →
       ∀ ω ∈ fixSet Ω (Subgroup.zpowers v), d • ω ∈ fixSet Ω (Subgroup.zpowers v) :=
     fun {d} hd ω hω => by
-      rw [← smul_fixSet_zpowers_of_mem_centralizer hd]
+      rw [← smul_fixSet_eq_of_mem_centralizer hd]
       exact Set.smul_mem_smul_set hω
   simp only [mem_fixingSubgroup_iff]
   constructor
@@ -241,7 +194,7 @@ theorem mem_oddCoreOf_of_psi_eq_one (hS : Sec4Setting G Ω) {g : G}
   have hP : ∀ {b : G}, b ∈ P → b ∈ stabilizer G ({α, β} : Set Ω) := fun hb =>
     stabilizer_inf_le_stabilizer_pair α β (C.fixingSubgroup_le_stabilizer_inf hb)
   have hK : P ⊓ C.psiPre ⊥ ≤ oddCoreOf P := by
-    refine FinalC.le_oddCoreOf_of_odd inf_le_left (fun b hb n hn => ?_) fun n hn => ?_
+    refine le_oddCoreOf inf_le_left (fun b hb n hn => ?_) fun n hn => ?_
     · obtain ⟨hnP, hnK⟩ := Subgroup.mem_inf.mp hn
       obtain ⟨hnp, hnψ⟩ := C.mem_psiPre.mp hnK
       refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hb hnP) (inv_mem hb),
@@ -311,7 +264,7 @@ theorem le_stabilizer_γ (hS : Sec4Setting G Ω) (D : C.Splitting hS) {T : Subgr
       (Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)))
     (hUT : D.U ⊔ C.Y ≤ T) : T ≤ stabilizer G (C.γ : Ω) := by
   have hTΦ : T ≤ stabilizer G (fixSet Ω (Subgroup.zpowers v)) := fun t ht =>
-    mem_stabilizer_iff.mpr (smul_fixSet_zpowers_of_mem_centralizer (hT.1 ht))
+    mem_stabilizer_iff.mpr (smul_fixSet_eq_of_mem_centralizer (hT.1 ht))
   obtain ⟨δ, hδΦ, hδT⟩ := exists_mem_fixSet_of_le_stabilizer hT.2.1
     (hS.star.odd_card_fixSet C.isPGroup_zpowers) hTΦ
   have hxT : C.x ∈ T := hUT (Subgroup.mem_sup_left (D.V_le D.x_mem_V))
@@ -402,9 +355,9 @@ theorem isConj_x_mul_of_isConj_x_mul (hS : Sec4Setting G Ω) {p₁ p₂ : G}
     C.fixingSubgroup_le_pair hg
   have hsq : ∀ {g : G}, g * g = 1 → g ^ 2 ^ 1 = 1 := fun {g} hg => by rw [pow_one, sq, hg]
   obtain ⟨T₁, hT₁p, hT₁⟩ := exists_fusionIsSylowIn_ge
-    (isPGroup_zpowers_of_pow_eq_one (hsq hp₁2)) (Subgroup.zpowers_le.mpr hp₁P)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (hsq hp₁2)) (Subgroup.zpowers_le.mpr hp₁P)
   obtain ⟨T₂, hT₂p, hT₂⟩ := exists_fusionIsSylowIn_ge
-    (isPGroup_zpowers_of_pow_eq_one (hsq hp₂2)) (Subgroup.zpowers_le.mpr hp₂P)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (hsq hp₂2)) (Subgroup.zpowers_le.mpr hp₂P)
   obtain ⟨c, hcP, hc⟩ := exists_mem_conj_of_fusionIsSylowIn hT₁ hT₂
   have hcp₁T : c * p₁ * c⁻¹ ∈ T₂ := (hc _).mpr (by
     rw [show c⁻¹ * (c * p₁ * c⁻¹) * c = p₁ by group]
@@ -592,7 +545,7 @@ theorem isConj_shape (hS : Sec4Setting G Ω) (D : C.Splitting hS) {T : Subgroup 
   have hsC := hT.1 hsT
   have hsγ : s • (C.γ : Ω) = C.γ := C.le_stabilizer_γ hS D hT hUT hsT
   have hvs : Commute v s := Subgroup.mem_centralizer_iff.mp hsC v (Subgroup.mem_zpowers v)
-  have hs2 := mul_self_eq_one_of_isConj C.v_mul_self hs
+  have hs2 := mul_self_of_isConj C.v_mul_self hs
   have hmemF : ∀ {δ : Ω}, s • δ = δ → δ ∈ fixSet Ω (Subgroup.zpowers s) := fun h => by
     rw [fixSet_zpowers, mem_fixedBy]
     exact h
@@ -741,7 +694,7 @@ theorem isConj_x (hS : Sec4Setting G Ω) (D : C.Splitting hS) : IsConj v C.x := 
           c⁻¹ * s * c ∈ T := by
     intro s hsC hs2
     obtain ⟨T', hsT', hT'⟩ := exists_fusionIsSylowIn_ge
-      (isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hs2]))
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hs2]))
       (Subgroup.zpowers_le.mpr hsC)
     obtain ⟨c, hc, hcT⟩ := exists_mem_conj_of_fusionIsSylowIn hT hT'
     exact ⟨c, hc, (hcT s).mp (hsT' (Subgroup.mem_zpowers s))⟩
@@ -752,14 +705,14 @@ theorem isConj_x (hS : Sec4Setting G Ω) (D : C.Splitting hS) : IsConj v C.x := 
     rwa [inv_inv] at h1
   obtain ⟨s₀, hs₀, hvs₀, hFs₀⟩ := C.exists_isConj_commute_fixSet_ne hS
   obtain ⟨c₀, hc₀, hs₁T⟩ := hconjT (mem_centralizer_zpowers hvs₀)
-    (mul_self_eq_one_of_isConj C.v_mul_self hs₀)
+    (mul_self_of_isConj C.v_mul_self hs₀)
   have hs₁ : IsConj v (c₀⁻¹ * s₀ * c₀) := hs₀.trans (isConj_iff.mpr ⟨c₀⁻¹, by group⟩)
   have hFs₁ : fixSet Ω (Subgroup.zpowers (c₀⁻¹ * s₀ * c₀)) ≠
       fixSet Ω (Subgroup.zpowers v) := fun h => hFs₀ (by
     have h1 := fixSet_zpowers_conj (Ω := Ω) c₀⁻¹ s₀
     rw [show c₀⁻¹ * s₀ * c₀⁻¹⁻¹ = c₀⁻¹ * s₀ * c₀ by rw [inv_inv], h] at h1
     rw [eq_inv_smul_iff] at h1
-    rw [← h1, smul_fixSet_zpowers_of_mem_centralizer hc₀])
+    rw [← h1, smul_fixSet_eq_of_mem_centralizer hc₀])
   obtain ⟨r₀, hr₀, hr₀1, p₀, hp₀, hp₀2, hp₀Z, hs₁e⟩ : ∃ r₀ ∈ D.V, r₀ ≠ 1 ∧
       ∃ p₀ ∈ T ⊓ fixingSubgroup G (fixSet Ω (Subgroup.zpowers v)), p₀ * p₀ = 1 ∧ p₀ ∉ C.Z ∧
         c₀⁻¹ * s₀ * c₀ = r₀ * p₀ := by
@@ -776,7 +729,7 @@ theorem isConj_x (hS : Sec4Setting G Ω) (D : C.Splitting hS) : IsConj v C.x := 
   have hPP : ∀ s : G, IsConj v s → Commute v s → s ≠ v → IsConj v (v * s) := by
     intro s hs hvs hsv
     obtain ⟨c, hc, hsT⟩ := hconjT (mem_centralizer_zpowers hvs)
-      (mul_self_eq_one_of_isConj C.v_mul_self hs)
+      (mul_self_of_isConj C.v_mul_self hs)
     have hs' : IsConj v (c⁻¹ * s * c) := hs.trans (isConj_iff.mpr ⟨c⁻¹, by group⟩)
     have hs'v : c⁻¹ * s * c ≠ v := fun h => hsv (by
       calc s = c * (c⁻¹ * s * c) * c⁻¹ := by group
@@ -827,7 +780,7 @@ theorem isConj_x (hS : Sec4Setting G Ω) (D : C.Splitting hS) : IsConj v C.x := 
   have hxp := hall C.x D.x_mem_V hx1 p₀ hp₀ hp₀2 hp₀Z
   have hx'p := hall x' hx'V hx'1 p₀ hp₀ hp₀2 hp₀Z
   have hV2 : ∀ u ∈ D.V, u * u = 1 := fun u hu => (D.mem_V_iff u (D.V_le hu)).mp hu
-  have hcxx' := FinalC.commute_of_forall_mul_self_eq_one hV2 D.x_mem_V hx'V
+  have hcxx' := commute_of_forall_mul_self hV2 D.x_mem_V hx'V
   have hcxp := C.commute_of_mem_V hS D hT hUT D.x_mem_V hp₀
   have hcx'p := C.commute_of_mem_V hS D hT hUT hx'V hp₀
   have hprod : C.x * p₀ * (x' * p₀) = C.x * x' := by

@@ -18,7 +18,7 @@ theorem conjSetOf_eq_of_mem_uniqueSet (D : Data G) {X : Subgroup G}
   constructor
   · rintro ⟨⟨g, -, rfl⟩, hYM⟩
     have hg : g ∈ D.M := by
-      have hgi : g⁻¹ ∈ D.M := uc22p22r_mem_of_conj_le_of_unique D hX (g := g⁻¹)
+      have hgi : g⁻¹ ∈ D.M := S19.mem_M_of_forall_conj_mem D hX (g := g⁻¹)
         (fun y hy => by simpa using hYM ⟨y, hy, rfl⟩)
       simpa using D.M.inv_mem hgi
     exact ⟨g, hg, rfl⟩

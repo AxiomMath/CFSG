@@ -90,7 +90,7 @@ theorem sup_zpowers_facts {B : Subgroup G} (hB : CFSG.Assembly.IsElemAbelian 3 B
   have hzle : Subgroup.zpowers u ≤ Subgroup.normalizer (B : Set G) :=
     Subgroup.zpowers_le.mpr huB
   have hcard : Nat.card V = 27 := by
-    have h1 := Sec6.card_sup_mul_card_inf hzle
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hzle
     rw [zpowers_inf_eq_bot hu3 huB', Subgroup.card_bot, mul_one, Nat.card_zpowers, hord, hB9,
       sup_comm] at h1
     rw [h1]
@@ -154,12 +154,12 @@ theorem omegaOne_structure {P B Y : Subgroup G} {c : G}
     Subgroup.zpowers_le.mpr (hPB hcP)
   have hAP : A ≤ P := sup_le (Subgroup.zpowers_le.mpr hcP) hBP
   have hAel : CFSG.Assembly.IsElemAbelian 3 A :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hcc3) hB
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcc3) hB
       fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         exact (Commute.zpow_left (hPc' b (hBP hb)).symm k).eq
   have hA27 : Nat.card A = 27 := by
-    have h1 := Sec6.card_sup_mul_card_inf hcBn
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcBn
     rw [zpowers_inf_eq_bot hcc3 hcB, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc3,
       hB9] at h1
     rw [hA, h1]
@@ -201,7 +201,7 @@ theorem omegaOne_structure {P B Y : Subgroup G} {c : G}
         · rw [Subgroup.mem_centralizer_singleton_iff]
           exact (hall b hb).symm
       have hE : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers u ⊔ A) :=
-        CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hu3) hAel
+        CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3) hAel
           fun z hz a ha => by
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
             have hau : a * u = u * a := Subgroup.mem_centralizer_singleton_iff.mp (huA' ha)
@@ -212,7 +212,7 @@ theorem omegaOne_structure {P B Y : Subgroup G} {c : G}
           (Subgroup.mem_centralizer_iff.mpr fun a ha => ?_)
         exact Subgroup.mem_centralizer_singleton_iff.mp (huA' ha)
       have h81 : Nat.card (Subgroup.zpowers u ⊔ A : Subgroup G) = 81 := by
-        have h1 := Sec6.card_sup_mul_card_inf huAn
+        have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf huAn
         rw [zpowers_inf_eq_bot hu3 huA, Subgroup.card_bot, mul_one, Nat.card_zpowers,
           orderOf_eq_prime hu3 hu1, hA27] at h1
         rw [h1]
@@ -245,7 +245,7 @@ theorem omegaOne_structure {P B Y : Subgroup G} {c : G}
       rwa [hYB1] at hmem
     have hVYn : V ≤ Subgroup.normalizer (Y : Set G) := hVP.trans hPY
     have hPVY : V ⊔ Y = P := by
-      have h1 := Sec6.card_sup_mul_card_inf hVYn
+      have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hVYn
       rw [hVY, Subgroup.card_bot, mul_one, hV27] at h1
       refine Subgroup.eq_of_le_of_card_ge (sup_le hVP hYP) ?_
       rw [h1]
@@ -275,7 +275,7 @@ theorem omegaOne_structure {P B Y : Subgroup G} {c : G}
       Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer (V : Set G) hcCV)
     have hcVinf : Subgroup.zpowers c ⊓ V = ⊥ := zpowers_inf_eq_bot hcc3 hcV
     have hΩ81 : Nat.card (Subgroup.zpowers c ⊔ V : Subgroup G) = 81 := by
-      have h1 := Sec6.card_sup_mul_card_inf hcVn
+      have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcVn
       rw [hcVinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc3, hV27] at h1
       rw [h1]
     refine ⟨Or.inr ⟨Subgroup.zpowers c, V, hΩV.symm, hcVinf, by rw [Nat.card_zpowers, hc3],

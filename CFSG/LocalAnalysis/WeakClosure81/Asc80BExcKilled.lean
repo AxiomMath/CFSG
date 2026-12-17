@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Killed
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -106,7 +107,7 @@ private lemma rootChar_eq_one_of_two_dvd
     {α : Fin τ.rank → ℤ} (hd : (2 : ℤ) ∣ ∑ i, α i * (k i : ℤ)) : rootChar a α = 1 := by
   obtain ⟨m, hm⟩ := hd
   have h1 : rootChar a α = (-1 : Lˣ) ^ (∑ i, α i * (k i : ℤ)) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_sum_of_group]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [hak i, ← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h1, hm, zpow_mul]
@@ -132,7 +133,7 @@ theorem langPlaneData_kills_two
   have hdiag : ∀ x ∈ A, ∃ a : Fin τ.rank → (AlgebraicClosure K)ˣ,
       rootDiagUnit τ a = diagMap D x ∧ ∀ i, a i ^ 2 = 1 := by
     intro x hx
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     refine ⟨a, ha, fun i => ?_⟩
     have h2 : rootDiagUnit τ (a ^ 2) = rootDiagUnit τ 1 := by
       have e1 : rootDiagUnit τ (a ^ 2) = (rootDiagUnit τ a) ^ 2 :=
@@ -140,7 +141,7 @@ theorem langPlaneData_kills_two
       have e2 : rootDiagUnit τ (1 : Fin τ.rank → (AlgebraicClosure K)ˣ) = 1 :=
         map_one (rootDiagUnitHom τ (AlgebraicClosure K))
       rw [e1, ha, e2, ← map_pow, hA x hx, map_one]
-    have h4 : a ^ 2 = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h2
+    have h4 : a ^ 2 = 1 := HardMathSupport.C14W1.rootDiagUnit_injective' h2
     simpa using congrFun h4 i
   obtain ⟨a₁, ha₁, hc₁⟩ := hdiag x₁ hx₁
   obtain ⟨a₂, ha₂, hc₂⟩ := hdiag x₂ hx₂

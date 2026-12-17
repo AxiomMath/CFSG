@@ -441,31 +441,19 @@ theorem u43_cfgIaK (k : ℕ) (h : u43CfgIaK k = true) : cfgIaK k = true := by
   simp only [u43CfgIaK, cfgIaK, Bool.and_eq_true] at h ⊢
   exact ⟨h.1, u43_cfgOK _ _ _ _ _ _ _ _ _ _ (List.all_eq_true.mp u43_invIa) h.2⟩
 
-theorem u43_and {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
-theorem u43_andL {a b : Bool} (h : (a && b) = true) : a = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
-theorem u43_andR {a b : Bool} (h : (a && b) = true) : b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
 theorem cfgM1a_lo : (cfgM1aK 0 && cfgM1aK 1 && cfgM1aK 2) = true := by
   have h : (u43CfgM1aK 0 && u43CfgM1aK 1 && u43CfgM1aK 2) = true := by
     simp only [u43CfgM1aK, u43_pk]
     decide +kernel
-  exact u43_and (u43_and (u43_cfgM1aK 0 (u43_andL (u43_andL h)))
-    (u43_cfgM1aK 1 (u43_andR (u43_andL h)))) (u43_cfgM1aK 2 (u43_andR h))
+  exact Bool.and_intro (Bool.and_intro (u43_cfgM1aK 0 (Bool.and_elim_left (Bool.and_elim_left h)))
+    (u43_cfgM1aK 1 (Bool.and_elim_right (Bool.and_elim_left h)))) (u43_cfgM1aK 2 (Bool.and_elim_right h))
 
 theorem cfgM1a_hi : (cfgM1aK 3 && cfgM1aK 4 && cfgM1aK 5) = true := by
   have h : (u43CfgM1aK 3 && u43CfgM1aK 4 && u43CfgM1aK 5) = true := by
     simp only [u43CfgM1aK, u43_pk]
     decide +kernel
-  exact u43_and (u43_and (u43_cfgM1aK 3 (u43_andL (u43_andL h)))
-    (u43_cfgM1aK 4 (u43_andR (u43_andL h)))) (u43_cfgM1aK 5 (u43_andR h))
+  exact Bool.and_intro (Bool.and_intro (u43_cfgM1aK 3 (Bool.and_elim_left (Bool.and_elim_left h)))
+    (u43_cfgM1aK 4 (Bool.and_elim_right (Bool.and_elim_left h)))) (u43_cfgM1aK 5 (Bool.and_elim_right h))
 
 theorem cfgIa_all : (cfgIaK 0 && cfgIaK 1 && cfgIaK 2 && cfgIaK 3 && noneIa (pk cI true) &&
     noneIa (pk cM1 true)) = true := by
@@ -473,12 +461,12 @@ theorem cfgIa_all : (cfgIaK 0 && cfgIaK 1 && cfgIaK 2 && cfgIaK 3 && noneIa (pk 
       noneIa (pk cM1 true)) = true := by
     simp only [u43CfgIaK, u43_pk]
     decide +kernel
-  have h4 := u43_andL (u43_andL h)
-  exact u43_and (u43_and (u43_and (u43_and (u43_and
-    (u43_cfgIaK 0 (u43_andL (u43_andL (u43_andL h4))))
-    (u43_cfgIaK 1 (u43_andR (u43_andL (u43_andL h4)))))
-    (u43_cfgIaK 2 (u43_andR (u43_andL h4)))) (u43_cfgIaK 3 (u43_andR h4)))
-    (u43_andR (u43_andL h))) (u43_andR h)
+  have h4 := Bool.and_elim_left (Bool.and_elim_left h)
+  exact Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro
+    (u43_cfgIaK 0 (Bool.and_elim_left (Bool.and_elim_left (Bool.and_elim_left h4))))
+    (u43_cfgIaK 1 (Bool.and_elim_right (Bool.and_elim_left (Bool.and_elim_left h4)))))
+    (u43_cfgIaK 2 (Bool.and_elim_right (Bool.and_elim_left h4)))) (u43_cfgIaK 3 (Bool.and_elim_right h4)))
+    (Bool.and_elim_right (Bool.and_elim_left h))) (Bool.and_elim_right h)
 
 end CertificateChecks.KernelPermCent.U43P1
 

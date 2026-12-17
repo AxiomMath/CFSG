@@ -67,7 +67,7 @@ theorem exists_u (h : GoldHyp3 A B z V) :
       u ∉ ballStab 1 (p 1) := by
   have hm := c.eight_le
   have hbt : vtype (p (m + 1)) = true := c.vtype_odd le_rfl c.even.add_one
-  obtain ⟨u, huV, huQ⟩ := IsConcreteLE.not_le_iff_exists.1 c.typeII
+  obtain ⟨u, huV, huQ⟩ := not_le_iff_exists_mem_notMem.1 c.typeII
   have hu2 : u ∈ ballStab 1 (p 2) := by
     refine h.VvB_le_ballStab_one_of_dist c.critDist_eq hbt ?_ huV
     rw [CosetGeom.dist_comm, c.dist_eq (i := 2) (j := m + 1) (by omega) le_rfl]
@@ -89,7 +89,7 @@ theorem exists_c (h : GoldHyp3 A B z V) :
   have h12 : (graph (A ⊔ B) A B).Adj (p 1) (p 2) := c.adj (i := 1) (by omega)
   have hmm : (graph (A ⊔ B) A B).Adj (p m) (p (m + 1)) := c.adj le_rfl
   have hγt : vtype γ = false := vtype_eq_false_of_adj hγ hodd
-  obtain ⟨w, hwγ, hwn⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨w, hwγ, hwn⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hw : w ∈ Vv V (p (m + 1)) := Vv_le_Vv_of_adj hγ.symm hγt hwγ
   have hd1 : CosetGeom.dist (p 1) (p (m + 1)) ≤ m := by
     rw [c.dist_eq (by omega) le_rfl]

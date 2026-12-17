@@ -232,7 +232,7 @@ private theorem conj_mem_E0 {s : SL3} (hs : s.1 *ᵥ e0v = e0v) {e : SL3} (he : 
       rw [this]; exact E₀.inv_mem iha
   exact key e he
 
-private theorem mem_fixedC {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
+public theorem mem_fixedC {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
     (ρ : SL3 →* Module.End F U) (u : U) :
     u ∈ (⨅ e ∈ E₀, LinearMap.ker (ρ e - 1)) ↔ ∀ e ∈ E₀, ρ e u = u := by
   simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,

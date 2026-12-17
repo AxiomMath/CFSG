@@ -9,6 +9,9 @@ public import CFSG.GH74.Uniqueness.SU.SU10SL25Cfg
 public import CFSG.GH74.Uniqueness.SU.SU10Alt
 public import CFSG.GH74.Uniqueness.SU.SU10Fusion
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -26,7 +29,7 @@ theorem normal_of_sup_centralizer_eq_top {X : Type} [Group X] {K : Subgroup X}
     (h : K ⊔ centralizer (K : Set X) = ⊤) : K.Normal :=
   ⟨fun n hn g => by
     have hg : g ∈ K ⊔ centralizer (K : Set X) := h ▸ Subgroup.mem_top g
-    obtain ⟨a, ha, c, hc, rfl⟩ := SU1.mem_sup_of_commute
+    obtain ⟨a, ha, c, hc, rfl⟩ := mem_sup_of_comm
       (fun a ha c hc => Subgroup.mem_centralizer_iff.mp hc a ha) hg
     have hcn : n * c = c * n := Subgroup.mem_centralizer_iff.mp hc n hn
     have h1 : a * c * n * (a * c)⁻¹ = a * n * a⁻¹ := by
@@ -43,7 +46,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem card_sylow_eq_eight {Hh S : Subgroup G} (hS : IsSylowIn Hh S)
     (hcard : Nat.card (Hbar Hh) = 120) : Nat.card S = 8 := by
   have hinj : Set.InjOn (QuotientGroup.mk' (pPrimeCore 2 Hh)) (S.subgroupOf Hh) :=
-    injOn_of_isPGroup (isPGroup_subgroupOf hS)
+    Semidihedral.FixedCoreNontrivial.injOn_mk_of_isPGroup (isPGroup_subgroupOf hS)
   have h1 : Nat.card (hbarImage Hh S) = Nat.card S := by
     show Nat.card ((S.subgroupOf Hh).map (QuotientGroup.mk' (pPrimeCore 2 Hh))) = Nat.card S
     rw [card_map_of_injOn hinj]
@@ -60,7 +63,7 @@ theorem omegaOne_eq_self_of_rank {S : Subgroup G} (hr : 3 ≤ Open.pRank 2 S)
   subst hEeq
   refine le_antisymm (omegaOne_le _) fun s hs => ?_
   refine Subgroup.subset_closure ⟨hs, ?_⟩
-  have := (SU1.isElemAbelian_iff.mp hE).2 s hs
+  have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 s hs
   rwa [sq] at this
 
 theorem conclusion_c

@@ -1,7 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenA
-public import CFSG.Adapters.QiuzhenLegacy.Compat.G3.DicksonCounting
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +44,7 @@ theorem F₁_le_t (fr : JankoFrame G z) : fr.F₁ ≤ centralizer ({fr.t} : Set 
 
 omit [Finite G] in
 theorem F₁_le_normalizer_At (fr : JankoFrame G z) : fr.F₁ ≤ normalizer (fr.At : Set G) :=
-  fun _ hu => inf_mem_normalizer (C₁_le_normalizer_M fr (fr.F_le_centralizer (F₁_le_F fr hu)))
+  fun _ hu => mem_normalizer_inf_of_mem (C₁_le_normalizer_M fr (fr.F_le_centralizer (F₁_le_F fr hu)))
     (Subgroup.le_normalizer (F₁_le_t fr hu))
 
 theorem exists_pow_eq_z (fr : JankoFrame G z) {T : Subgroup G} (hTF : T ≤ fr.F)
@@ -77,7 +81,7 @@ theorem eight_dvd_card_sub_one
     (hT : Nat.card T = 8) {B : Subgroup G} (hBA : B ≤ fr.At)
     (hTB : T ≤ normalizer (B : Set G)) : 8 ∣ Nat.card B - 1 := by
   let := Walter.J1.conjAct T B hTB
-  have key := CFSG.Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one (A := T) (E := B)
+  have key := Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one (A := T) (E := B)
     (fun a ha e hae => by
       have hae' : (a : G) * e * (a : G)⁻¹ = e := congrArg Subtype.val hae
       have hcomm : (a : G) * e = e * a := by
@@ -97,8 +101,8 @@ theorem card_dvd_of_le_At (h : Hyp fr) {B : Subgroup G} (hB : B ≤ fr.At) :
 
 theorem T_le_normalizer_powSubgroup (h : Hyp fr) {T : Subgroup G} (hTF : T ≤ fr.F₁) (n : ℕ) :
     T ≤ normalizer (powSubgroup fr.At (fun _ ha _ hb => At_comm h ha hb) n : Set G) :=
-  fun u hu => Walter.J1.mem_normalizer_of_conj_mem fun x hx =>
-    ⟨conj_mem_of_le_normalizer (F₁_le_normalizer_At fr) (hTF hu) hx.1, by
+  fun u hu => mem_normalizer_of_forall fun x hx =>
+    ⟨conj_mem_of_normalizes (F₁_le_normalizer_At fr) (hTF hu) hx.1, by
       rw [conj_pow, hx.2, mul_one, mul_inv_cancel]⟩
 
 theorem not_dvd_card_At
@@ -214,7 +218,7 @@ theorem exists_conj_At
     have : Fintype.card {a : fr.At // a ≠ 1} = Fintype.card fr.At - 1 := by simp
     rw [Nat.card_eq_fintype_card, this, ← Nat.card_eq_fintype_card, card_At h]
   let f : T → {a : fr.At // a ≠ 1} := fun u =>
-    ⟨⟨u * x * (u : G)⁻¹, conj_mem_of_le_normalizer (F₁_le_normalizer_At fr) (hTF u.2) hx⟩,
+    ⟨⟨u * x * (u : G)⁻¹, conj_mem_of_normalizes (F₁_le_normalizer_At fr) (hTF u.2) hx⟩,
       fun h1 => hx1 (by
         have h1' : (u : G) * x * (u : G)⁻¹ = 1 := congrArg Subtype.val h1
         rw [mul_inv_eq_one, mul_eq_left] at h1'
@@ -278,8 +282,8 @@ theorem not_At_le (h : Hyp fr) : ¬ fr.At ≤ centralizer (fr.P₂ : Set G) := b
   apply fr.not_le_normalizer_P₂
   intro u hu
   rw [← hK]
-  exact inf_mem_normalizer (Subgroup.le_normalizer hu)
-    (mem_normalizer_centralizer (F₁_le_normalizer_At fr hu))
+  exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hu)
+    (mem_normalizer_centralizer_of_mem_normalizer (F₁_le_normalizer_At fr hu))
 
 end Hyp
 

@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutJ3
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofRank
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217NoCycle
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_2
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -132,7 +137,7 @@ end Center
 theorem mem_normalizer_map_center {G : Type} [Group G] [Finite G] {L : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (L : Set G)) :
     x ∈ Subgroup.normalizer (((center ↥L).map L.subtype : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall_conj_mem fun g hg => ?_
+  refine mem_normalizer_of_forall fun g hg => ?_
   obtain ⟨z, hz, rfl⟩ := hg
   have hxz : x * (z : G) * x⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hx z).1 z.2
   refine ⟨⟨x * (z : G) * x⁻¹, hxz⟩, ?_, rfl⟩
@@ -197,9 +202,9 @@ theorem CoverOut.center_eq_bot (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) :
       _ = (zb : G) * x := by rw [this]
   have hbmem : (zb : G) ∈ A := by
     have hAe := h.isElemAbelian_A
-    have hbe : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers (zb : G)) := isElemAbelian_zpowers hb3
+    have hbe : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers (zb : G)) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hb3
     have hsup : CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers (zb : G)) :=
-      isElemAbelian_sup_of_commute hAe hbe (by
+      HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hAe hbe (by
         intro a ha t ht
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
         exact ((show Commute a (zb : G) from hbc a ha).zpow_right i).eq)
@@ -210,7 +215,7 @@ theorem CoverOut.center_eq_bot (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) :
   have hc3 := h.c_cubed
   have hcb : c * (zb : G) = (zb : G) * c := h.c_comm zb zb.2
   have hDe : CFSG.Assembly.IsElemAbelian 3 D :=
-    isElemAbelian_sup_of_commute (isElemAbelian_zpowers hb3) (isElemAbelian_zpowers hc3) (by
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hb3) (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hc3) (by
       intro x hx y hy
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -229,7 +234,7 @@ theorem CoverOut.center_eq_bot (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) :
   have hdisj : Disjoint (Subgroup.zpowers (zb : G)) (Subgroup.zpowers c) := by
     rw [Subgroup.disjoint_def]
     intro x hxb hxc
-    rcases mem_zpowers_of_pow_three hc3 hxc with h1 | h1 | h1
+    rcases mem_zpowers_cube hc3 hxc with h1 | h1 | h1
     · exact h1
     · exfalso
       apply h.notMem
@@ -413,7 +418,7 @@ theorem card_inf_eq_of_components {c : G} (hLC : L ⊓ Subgroup.centralizer (L :
     intro x hx
     have : x ∈ L ⊓ Subgroup.centralizer (L : Set G) := ⟨projL_le hx.1, projC_le hx.2⟩
     rwa [hLC] at this
-  have hsup := Item2119End6Proof.isElemAbelian_sup_of_commute hPL hPC projL_commute_projC hbot
+  have hsup := Sec18.isElemAbelian_sup_of_commute hPL hPC projL_commute_projC hbot
   have hAle : A ≤ projL A L ⊔ projC A L := by
     intro x hx
     obtain ⟨l, hl, w, hw, rfl⟩ := hdec x hx
@@ -432,7 +437,7 @@ theorem card_inf_eq_of_components {c : G} (hLC : L ⊓ Subgroup.centralizer (L :
   have hcPC : c ∈ projC A L := ⟨hcC, 1, L.one_mem, by simpa using hcA⟩
   have hPC9 : Nat.card (projC A L) < 9 :=
     hbound _ hPC fun d hd x hx => (Subgroup.mem_centralizer_iff.1 (projC_le hd) x hx).symm
-  obtain ⟨k, hk⟩ := isElemAbelian_card_eq_pow hPC
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hPC
   have hk1 : 1 ≤ k := by
     by_contra hk0
     have hk0' : k = 0 := by omega

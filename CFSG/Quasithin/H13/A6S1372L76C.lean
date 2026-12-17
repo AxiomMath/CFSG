@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76D
 public import CFSG.Quasithin.H13.A6S1372KeyData
 public import CFSG.Quasithin.H13.A6S1372L76
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,34 +14,6 @@ open CFSG.QuasithinUnique.Bridge
 open scoped Pointwise IsMulCommutative
 
 namespace A6L76C
-
-theorem mem_zpowers_allOnes_iff {n : ℕ} (x : G6.PermMod n) :
-    x ∈ Subgroup.zpowers (G6.allOnes n) ↔ x = 1 ∨ x = G6.allOnes n := by
-  have h2 : G6.allOnes n * G6.allOnes n = 1 := G6.permMod_mul_self _
-  have hinv : (G6.allOnes n)⁻¹ = G6.allOnes n := inv_eq_of_mul_eq_one_right h2
-  have key : ∀ k : ℤ, G6.allOnes n ^ k = 1 ∨ G6.allOnes n ^ k = G6.allOnes n := by
-    intro k
-    induction k using Int.induction_on with
-    | zero => exact Or.inl (zpow_zero _)
-    | succ i ih =>
-      rw [zpow_add_one]
-      rcases ih with h | h <;> rw [h]
-      · exact Or.inr (one_mul _)
-      · exact Or.inl h2
-    | pred i ih =>
-      rw [zpow_sub_one]
-      rcases ih with h | h <;> rw [h]
-      · right
-        rw [one_mul]
-        exact hinv
-      · exact Or.inl (mul_inv_cancel _)
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    exact key k
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 @[expose] def permOf {n : ℕ} (σ : (FFModel.altDn n).Gam) : Perm (Fin n) :=
   @Subtype.val (Perm (Fin n)) (fun x => x ∈ alternatingGroup (Fin n)) σ
@@ -108,7 +81,7 @@ theorem coreHom_ker_le {n : ℕ} (τ : Perm (Fin n)) :
   rcases (mem_zpowers_allOnes_iff _).1 hm'.1 with h | h <;> rw [h]
   · rw [map_one]
     exact Subgroup.one_mem _
-  · rw [CFSG.Quasithin.permAct_allOnes n τ]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes n τ]
     exact Subgroup.mem_zpowers _
 
 @[expose] noncomputable def twistQ {n : ℕ} (τ : Perm (Fin n)) :
@@ -192,7 +165,7 @@ instance : Nontrivial ↥W4 :=
 theorem card_mulAut_alt6 :
     Nat.card (MulAut ↥(alternatingGroup (Fin 6))) =
       Nat.card ↥(alternatingGroup (Fin 6)) * 2 ^ 2 := by
-  rw [A6Key.card_mulAut_alt6, CFSG.QuasithinUnique.DoubleA3.card_alt6']
+  rw [A6Key.card_mulAut_alt6, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   norm_num
 
 @[expose] noncomputable def act7 : ↥(alternatingGroup (Fin 7)) →* MulAut ↥(G6.coreMod 7) :=

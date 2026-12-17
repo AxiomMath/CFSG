@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolK.ThreeBlock
 public import CFSG.CGT.PushingUpLit.SolK.ThreeSuzuki
 public import CFSG.CGT.PushingUpLit.SolK.QStruct
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -151,7 +152,7 @@ theorem centralizer_le_pCore_of_rOf_bot (hchar : IsCharTwoType G) {M X : Subgrou
   have hk'C : k' ∈ Subgroup.centralizer (X : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (comm_of_conj_eq (hk'X x hx)).symm
+    exact (comm_of_conj' (hk'X x hx)).symm
   have hCnorm : ∀ m ∈ M, ∀ c ∈ Subgroup.centralizer (X : Set G),
       m * c * m⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
     intro m hm c hc
@@ -182,7 +183,7 @@ theorem centralizer_le_pCore_of_rOf_bot (hchar : IsCharTwoType G) {M X : Subgrou
     refine hchar M hMloc (Subgroup.mem_inf.2 ⟨hk'M, ?_⟩)
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
-    exact (comm_of_conj_eq (hcentQ q hq)).symm
+    exact (comm_of_conj' (hcentQ q hq)).symm
   have hk'R : k' ∈ rOf M X := Subgroup.mem_inf.2 ⟨hk'Q, hk'C⟩
   rw [hR, Subgroup.mem_bot] at hk'R
   have hkw : k = (w' : G) := by
@@ -203,7 +204,7 @@ theorem sectionalTwoRankLE_four_of_three_rOf_bot (hchar : IsCharTwoType G) {M X 
   obtain ⟨a, haX, ha3, hdec, hab, hsq, hcard, hfix⟩ := three_block_ambient hshort hnat
   have hMloc : IsTwoLocal M := hMmax.1
   have hB2 := centralizer_le_pCore_of_rOf_bot hchar hMloc hXn haX ha3 hdec hab hcard hfix hR
-  have hW2 : IsPGroup 2 (pCoreOf 2 X) := isPGroup_pCoreOf' X
+  have hW2 : IsPGroup 2 (pCoreOf 2 X) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X
   have hWne : pCoreOf 2 X ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hcard

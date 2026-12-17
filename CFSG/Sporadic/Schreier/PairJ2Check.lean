@@ -20,11 +20,6 @@ theorem chain_check :
       rawOrbitSizes 315 j2StrongArrs baseArr = [315, 160, 12] :=
   Certificates.certificate2234.1
 
-theorem word_orders :
-    ordB bs wA 2 = true ∧ ordB bs wB 3 = true ∧ ordB bs (patW wA wB [false, true]) 7 = true ∧
-      ordB bs (patW wA wB commPat) 12 = true :=
-  Certificates.certificate2234.2.1
-
 theorem counts :
     countW (fun w => ordB bs w 2) blocks [] = 2835 ∧
       countW (fun w => ordB bs w 3) blocks [] = 17360 :=

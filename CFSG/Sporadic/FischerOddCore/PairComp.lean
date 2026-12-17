@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22LocalComp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -114,7 +115,7 @@ theorem card_quotient_center_of_component_pair [Finite G] {Q : Type*} [Group Q]
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl }
-  rw [card_quotient_center_mulEquiv (Subgroup.subgroupOfEquivOfLe hBW).symm]
+  rw [card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hBW).symm]
   exact card_quotient_center_of_component_of_equiv φ ρ hρ hker hQs hQnc
     (component_overgroup hB hBW)
 

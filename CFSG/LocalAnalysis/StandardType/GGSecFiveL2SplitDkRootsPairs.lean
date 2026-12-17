@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsBasic
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -94,31 +95,31 @@ theorem ggDRootSet_orth {k : ℕ} {γ γ' : Fin k → ℤ} (hγ : γ ∈ ggDRoot
   · subst hac
     by_cases hbd : b = d
     · subst hbd
-      rw [ggDPair_apply_left hab, ggDPair_apply_right hab] at h
+      rw [single_add_single_apply_left hab, ggDPair_apply_right hab] at h
       exact Or.inl (orth_same hab hs hs' hu h)
     · exfalso
-      rw [ggDPair_apply_left hcd, ggDPair_apply_of_ne (Ne.symm hab) hbd] at h
+      rw [single_add_single_apply_left hcd, single_add_single_apply_of_ne (Ne.symm hab) hbd] at h
       rcases hs with rfl | rfl <;> rcases hu with rfl | rfl <;> omega
   by_cases had : a = d
   · subst had
     by_cases hbc : b = c
     · subst hbc
-      rw [ggDPair_apply_right hcd, ggDPair_apply_left hcd] at h
+      rw [ggDPair_apply_right hcd, single_add_single_apply_left hcd] at h
       obtain ⟨a', b', S, h1, h2, h3, h4⟩ := orth_same hab hs hs' hu' (by linarith)
       refine Or.inl ⟨a', b', S, h1, h2, h3, ?_⟩
       rwa [add_comm] at h4
     · exfalso
-      rw [ggDPair_apply_right hcd, ggDPair_apply_of_ne hbc (Ne.symm hab)] at h
+      rw [ggDPair_apply_right hcd, single_add_single_apply_of_ne hbc (Ne.symm hab)] at h
       rcases hs with rfl | rfl <;> rcases hu' with rfl | rfl <;> omega
   by_cases hbc : b = c
   · exfalso
     subst hbc
-    rw [ggDPair_apply_of_ne hab had, ggDPair_apply_left hcd] at h
+    rw [single_add_single_apply_of_ne hab had, single_add_single_apply_left hcd] at h
     rcases hs' with rfl | rfl <;> rcases hu with rfl | rfl <;> omega
   by_cases hbd : b = d
   · exfalso
     subst hbd
-    rw [ggDPair_apply_of_ne hac had, ggDPair_apply_right hcd] at h
+    rw [single_add_single_apply_of_ne hac had, ggDPair_apply_right hcd] at h
     rcases hs' with rfl | rfl <;> rcases hu' with rfl | rfl <;> omega
   exact Or.inr ⟨a, b, c, d, s, s', u, u', hab, hcd, hac, had, hbc, hbd, hs, hs', hu, hu', rfl,
     rfl⟩
@@ -132,7 +133,7 @@ theorem ggDRootSet_dot_eq_neg_one {k : ℕ} {γ δ : Fin k → ℤ} (hγ : γ �
   have ha := ggDRootSet_apply hδ a
   have hb := ggDRootSet_apply hδ b
   have hγa : (Pi.single a s + Pi.single b s' : Fin k → ℤ) a ≠ 0 := by
-    rw [ggDPair_apply_left hab]
+    rw [single_add_single_apply_left hab]
     omega
   have hγb : (Pi.single a s + Pi.single b s' : Fin k → ℤ) b ≠ 0 := by
     rw [ggDPair_apply_right hab]
@@ -145,14 +146,45 @@ theorem ggDRootSet_dot_eq_neg_one {k : ℕ} {γ δ : Fin k → ℤ} (hγ : γ �
     obtain ⟨z, hzb, hz⟩ := ggDRootSet_exists_ne hδ hδb
     have hza : z ≠ a := fun e => hz (e ▸ hδa)
     exact ⟨a, b, z, hab, hzb.symm, hza.symm, hγa, hγb, hδb, hz,
-      ggDPair_apply_of_ne hza hzb s s', hδa⟩
+      single_add_single_apply_of_ne hza hzb s s', hδa⟩
   · have hδb : δ b = 0 := by
       rcases hs with rfl | rfl <;> rcases hs' with rfl | rfl <;> omega
     obtain ⟨z, hza, hz⟩ := ggDRootSet_exists_ne hδ hδa
     have hzb : z ≠ b := fun e => hz (e ▸ hδb)
     exact ⟨b, a, z, hab.symm, hza.symm, hzb.symm, hγb, hγa, hδa, hz,
-      ggDPair_apply_of_ne hza hzb s s', hδb⟩
+      single_add_single_apply_of_ne hza hzb s s', hδb⟩
 
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem orth_disj {k : ℕ} {Φ : Set (Fin k → ℤ)} (hΦ : GGDSubsys k Φ)
+    (hss : ∀ a b : Fin k, a ≠ b →
+      ¬ (Pi.single a 1 + Pi.single b 1 ∈ Φ ∧ Pi.single a 1 - Pi.single b 1 ∈ Φ))
+    {γ δ : Fin k → ℤ} (hγ : γ ∈ Φ) (hδ : δ ∈ Φ) (h0 : ggDDot γ δ = 0) (x : Fin k) :
+    γ x = 0 ∨ δ x = 0 := by
+  rcases ggDRootSet_orth (hΦ.1 hγ) (hΦ.1 hδ) h0 with ⟨a, b, s, hab, hs, hγ', hδ'⟩ |
+    ⟨a, b, c, d, s, s', u, u', -, -, hac, had, hbc, hbd, -, -, -, -, rfl, rfl⟩
+  · exfalso
+    have h1 : Pi.single a 1 + Pi.single b s ∈ Φ := by
+      rcases hγ' with rfl | rfl
+      · exact hγ
+      · simpa using hΦ.neg_mem hγ
+    have h2 : Pi.single a 1 - Pi.single b s ∈ Φ := by
+      rcases hδ' with rfl | rfl
+      · exact hδ
+      · simpa using hΦ.neg_mem hδ
+    rcases hs with rfl | rfl
+    · exact hss a b hab ⟨h1, h2⟩
+    · rw [Pi.single_neg, ← sub_eq_add_neg] at h1
+      rw [Pi.single_neg, sub_neg_eq_add] at h2
+      exact hss a b hab ⟨h2, h1⟩
+  · by_cases hxa : x = a
+    · exact Or.inr (hxa ▸ single_add_single_apply_of_ne hac had u u')
+    by_cases hxb : x = b
+    · exact Or.inr (hxb ▸ single_add_single_apply_of_ne hbc hbd u u')
+    exact Or.inl (single_add_single_apply_of_ne hxa hxb s s')
+
+end CFSG.StandardType

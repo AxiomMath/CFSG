@@ -6,7 +6,6 @@ public import CFSG.ClassicalInvolution.WeakCT.Defs
 public import CFSG.Timmesfeld.RankTwo.LevisExceptional
 public import CFSG.ClassicalInvolution.Phan.Blocks
 public import CFSG.LieType.CurtisTits.SpecialLinear
-public import CFSG.LieType.TitsSimplicity
 
 public noncomputable section
 

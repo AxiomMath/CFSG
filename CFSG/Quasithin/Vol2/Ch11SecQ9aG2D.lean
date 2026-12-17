@@ -57,11 +57,11 @@ theorem C11P9A.normalizer_posUnipotent_inf_eq {τ : Tag} {K : Type} [Field K] :
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     intro hk
     have hy : yUnit τ K k (-1) ∈ posUnipotent τ K := by
-      rw [yUnit_eq_weylElt_mul, neg_neg]
-      exact (Subgroup.mem_normalizer_iff.mp hk.1 _).mp (xUnit_mem_posUnipotent k 1)
+      rw [LieType.Chevalley.yUnit_eq_conj, neg_neg]
+      exact (Subgroup.mem_normalizer_iff.mp hk.1 _).mp (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent k 1)
     have hn : weylElt τ K k 1 ∈ parabolicSubgroup τ K ∅ := by
-      rw [parabolicSubgroup_empty, weylElt_one_eq]
-      exact hUB (mul_mem (mul_mem (xUnit_mem_posUnipotent k 1) hy) (xUnit_mem_posUnipotent k 1))
+      rw [parabolicSubgroup_empty, HardMathSupport.Timmesfeld.LangTorus.weylElt_one_eq]
+      exact hUB (mul_mem (mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent k 1) hy) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent k 1))
     exact weylElt_mem_parabolicSubgroup_iff.mp hn
   rw [hJ, parabolicSubgroup_empty] at hle
   exact hle

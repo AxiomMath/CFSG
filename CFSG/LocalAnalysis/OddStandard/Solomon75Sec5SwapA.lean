@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem Z_le_centralizer_of_frac53 (hF : Solomon75Frac53) (h : Sec5Data X n z Z 
   set E' : Subgroup X := E.map (MulAut.conj s).toMonoidHom with hE'
   have hE'c : Sec5Comp X n (normalizer (Z : Set X)) E' :=
     hEc.map_conj (Subgroup.le_normalizer hs.mem)
-  have hne : E ≠ E' := fun heq => hsE (mem_normalizer_of_map_conj_eq heq.symm)
+  have hne : E ≠ E' := fun heq => hsE (Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq.symm)
   have hzs := (hF X n z Z S h s hs).2 E E' hEc hE'c hne rfl
   set D : Subgroup X := K0 X n (normalizer (Z : Set X)) with hD
   have hEK : E ≤ D := le_sSup hEc
@@ -66,12 +68,12 @@ theorem Z_le_centralizer_of_frac53 (hF : Solomon75Frac53) (h : Sec5Data X n z Z 
     (sup_le_sup_right hOE' _) (hzw hx)
   have hnormD : Subgroup.zpowers w' ≤ normalizer (oddCoreOf D : Set X) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_pPrimeCoreOf_of_mem hw'D
+    exact Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hw'D
   have hform : ∀ x ∈ Z, x ≠ 1 → x ∈ oddCoreOf D ⊔ Subgroup.zpowers w' →
       ∃ o ∈ oddCoreOf D, x = o * w' := by
     intro x hxZ hx1 hxP
     obtain ⟨o, ho, t, ht, rfl⟩ :=
-      (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing (oddCoreOf D) (Subgroup.zpowers w')
+      (mem_sup_of_normalizing (oddCoreOf D) (Subgroup.zpowers w')
         hnormD x).1 hxP
     rcases zpowers_eq_of_orderOf_two hw'.1 t ht with h1 | h1
     · exfalso
@@ -135,8 +137,8 @@ theorem exists_swapped_comp (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s)
   set E₂ : Subgroup X := E₁.map (MulAut.conj s).toMonoidHom with hE₂
   have hE₂n : IsDoubleCoverOfAlt (↥E₂ ⧸ pPrimeCore 2 ↥E₂) n := by
     let ψ : ↥E₁ ≃* ↥E₂ := Subgroup.equivMapOfInjective E₁ _ (MulAut.conj s).injective
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv ψ
-    exact isDoubleCoverOfAlt_congr' f hE₁n
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr ψ
+    exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv f hE₁n
   have hE₂M : E₂ ≤ M := by
     rw [← hMs]
     exact Subgroup.map_mono hEM

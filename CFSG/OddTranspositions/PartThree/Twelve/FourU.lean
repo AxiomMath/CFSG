@@ -18,7 +18,6 @@ public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfPSU
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
 
@@ -102,43 +101,6 @@ section UnitaryModel
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
 
-theorem exists_unitaryInvolution_eq_self_ne_zero_ne_one (hF : Nat.card F = (2 ^ n) ^ 2)
-    (hn : 2 ≤ n) : ∃ l : F, unitaryInvolution F 2 n l = l ∧ l ≠ 0 ∧ l ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨q, hq⟩ : ∃ q, q = 2 ^ n := ⟨_, rfl⟩
-  have hq4 : 4 ≤ q := by
-    rw [hq]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  by_contra hcon
-  push Not at hcon
-  have hcard : Fintype.card F = q ^ 2 := by rw [← Nat.card_eq_fintype_card, hF, hq]
-  have hpow : ∀ t : F, t ^ (q ^ 2) = t := fun t => by
-    rw [← hcard]
-    exact FiniteField.pow_card t
-  have hnorm : ∀ t : Fˣ, (t : F) ^ (q + 1) = 1 := by
-    intro t
-    refine hcon _ ?_ (pow_ne_zero _ t.ne_zero)
-    rw [unitaryInvolution_apply, ← hq, ← pow_mul]
-    calc (t : F) ^ ((q + 1) * q) = (t : F) ^ (q ^ 2) * (t : F) ^ q := by
-          rw [← pow_add]
-          congr 1
-          ring
-      _ = (t : F) ^ (q + 1) := by rw [hpow, pow_succ, mul_comm]
-  have hdeg : (Polynomial.X ^ (q + 1) - Polynomial.C (1 : F)).natDegree = q + 1 :=
-    Polynomial.natDegree_X_pow_sub_C (1 : F)
-  have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
-    (Polynomial.X ^ (q + 1) - Polynomial.C (1 : F)) (f := ((↑) : Fˣ → F)) Units.val_injective
-    (fun t => by simp [hnorm t])
-    (by
-      rw [hdeg, Fintype.card_units, hcard]
-      obtain ⟨Q, hQ⟩ : ∃ Q, Q = q ^ 2 := ⟨_, rfl⟩
-      have hQq : q + 3 ≤ Q := by rw [hQ]; nlinarith
-      rw [← hQ]
-      omega)
-  exact Polynomial.X_pow_sub_C_ne_zero (by omega) (1 : F) hP
-
 theorem isRootTriple_of_isUnitaryTransvection {X : Type} [Group X] {E : Set X}
     (hcls : ∃ d₀ : X, E = {g | IsConj d₀ g}) (hZ : Subgroup.center X = ⊥) {s : X} (hs : s ∈ E)
     {m f : ℕ} (hm : 4 ≤ m) (hf : 2 ≤ f) (h : IsUnitaryTransvection X m f s) :
@@ -205,7 +167,7 @@ theorem isRootTriple_of_isUnitaryTransvection {X : Type} [Group X] {E : Set X}
       exact hax (herm_eq_zero_comm σ hinv hxa)
     exact h3 ((hyr.2 z hz).mpr h2)
   obtain ⟨w, hw, huw, hwu⟩ := exists_iso_herm_eq_zero_forall_ne_smul hσ hm hu0 hu
-  obtain ⟨l, hl, hl0, hl1⟩ := exists_unitaryInvolution_eq_self_ne_zero_ne_one hF hf
+  obtain ⟨l, hl, hl0, hl1⟩ := StandardType.LieKnownR2.Short.su_exists_fixed_ne_zero_ne_one hF hf
   have hl1' : l + 1 ≠ 0 := by
     intro h
     apply hl1

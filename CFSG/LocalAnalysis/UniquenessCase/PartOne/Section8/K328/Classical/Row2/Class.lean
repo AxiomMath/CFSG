@@ -122,7 +122,7 @@ private theorem k328r2c_frame {F : Type} [Field F] {ι : Type} [Fintype ι] [Dec
     rw [hT]; simp
   · apply Matrix.toLin'.injective
     refine LinearMap.ext fun d => ?_
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, Matrix.smul_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, Matrix.smul_mulVec]
     exact hZ _ (hmem d)
 
 private theorem k328r2c_det {F : Type} [Field F] {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -134,8 +134,8 @@ private theorem k328r2c_det {F : Type} [Field F] {ι : Type} [Fintype ι] [Decid
   have hr : ∀ x : X, ∃ r : N →ₗ[F] N, ∀ v : N,
       ((r v : N) : ι → F) = ((x : GL ι F) : Matrix ι ι F) *ᵥ (v : ι → F) := fun x =>
     ⟨(Matrix.toLin' ((x : GL ι F) : Matrix ι ι F)).restrict
-      (fun v hv => by rw [Matrix.toLin'_apply]; exact hN x x.2 v hv),
-      fun v => by simp [Matrix.toLin'_apply]⟩
+      (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hN x x.2 v hv),
+      fun v => by simp [Matrix.toLin'_apply']⟩
   choose r hr using hr
   have hr1 : r 1 = LinearMap.id := LinearMap.ext fun v => Subtype.ext (by simp [hr])
   have hrm : ∀ x y, r (x * y) = r x ∘ₗ r y := fun x y =>
@@ -210,12 +210,14 @@ private theorem k328r2c_dims {F : Type} [Field F] {ι : Type} [Fintype ι] [Deci
   rw [disjoint_iff.mp hdis, finrank_bot, add_zero] at hsum
   have hle := Submodule.finrank_le (LinearMap.range P.mulVecLin ⊔ LinearMap.range Q.mulVecLin)
   rw [Module.finrank_fintype_fun_eq_card, hcard] at hle
+  rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin] at hsum
   have hPQ : P.rank + Q.rank ≤ 6 := hsum ▸ hle
   have hne : P.rank ≠ 0 := by
     intro h0
     have hQ0 : Q.rank = 0 := hrank.trans h0
     have hz : ∀ R : Matrix ι ι F, R.rank = 0 → R = 0 := fun R hR => by
-      have := LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp hR)
+      have := LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp
+        ((Matrix.finrank_range_mulVecLin R).trans hR))
       exact Matrix.toLin'.injective (by rw [Matrix.toLin'_apply', this, map_zero])
     exact hZ1 (k328r2c_one h2 hω h3 hP hQ (hz P h0) (hz Q hQ0))
   have h33 : P.rank = 3 := by
@@ -320,8 +322,9 @@ private theorem k328r2c_div {F : Type} [Field F] {ι : Type} [Fintype ι] [Decid
       Matrix.mulVec_mulVec, k328r2c_comm hxZ hP]
   obtain ⟨δ, hδ⟩ := k328r2c_det X (LinearMap.range P.mulVecLin) hXN
   have h1 : ω ^ P.rank = 1 :=
-    (hδ ⟨z, hzX⟩ ω (fun v hv => by rw [hZ]; exact k328r2c_range eP v hv)).symm.trans
-      (k328r2c_perfect hXp δ hzX)
+    (Matrix.finrank_range_mulVecLin P) ▸
+    ((hδ ⟨z, hzX⟩ ω (fun v hv => by rw [hZ]; exact k328r2c_range eP v hv)).symm.trans
+      (k328r2c_perfect hXp δ hzX))
   simpa [hωo] using orderOf_dvd_of_pow_eq_one h1
 
 private theorem k328r2c_conj {F : Type} [Field F] {ω : F}
@@ -342,9 +345,9 @@ private theorem k328r2c_conj {F : Type} [Field F] {ω : F}
   obtain ⟨hr1, hr2, htop⟩ :=
     k328r2c_dims (by simp) h2 hω hωω h3 hZ1 hJZ hJJ hJJ' hP hQ eP eQ hdiv
   obtain ⟨V, -, hVmem, hZV⟩ :=
-    k328r2c_frame (LinearMap.range P.mulVecLin) hr1 (k328r2c_range eP)
+    k328r2c_frame (LinearMap.range P.mulVecLin) (by rw [Matrix.finrank_range_mulVecLin, hr1]) (k328r2c_range eP)
   obtain ⟨U, hUinj, hUmem, hZU⟩ :=
-    k328r2c_frame (LinearMap.range Q.mulVecLin) hr2 (k328r2c_range eQ)
+    k328r2c_frame (LinearMap.range Q.mulVecLin) (by rw [Matrix.finrank_range_mulVecLin, hr2]) (k328r2c_range eQ)
   have hspan : ∀ x, ∃ d e, x = V *ᵥ d + U *ᵥ e := by
     intro x
     have hx : x ∈ LinearMap.range P.mulVecLin ⊔ LinearMap.range Q.mulVecLin := by

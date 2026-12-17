@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431NFMain
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -76,10 +78,6 @@ theorem kImg_cj (n : Mb) (hn : n ∈ M₁) (W : Subgroup Mb) :
       rw [this, map_mul, map_mul, map_inv, hwg]
       group
 
-theorem comm_mem_M₁ {x y : Mb} (hx : x ∈ M₁) (hy : y ∈ M₁) : ⁅x, y⁆ ∈ M₁ := by
-  rw [commutatorElement_def]
-  exact M₁.mul_mem (M₁.mul_mem (M₁.mul_mem hx hy) (M₁.inv_mem hx)) (M₁.inv_mem hy)
-
 theorem map_mul_mk {x y : Mb} (hx : x ∈ M₁) (hy : y ∈ M₁) :
     b ⟨x, hx⟩ * b ⟨y, hy⟩ = b ⟨x * y, M₁.mul_mem hx hy⟩ :=
   (map_mul b ⟨x, hx⟩ ⟨y, hy⟩).symm
@@ -91,7 +89,7 @@ theorem map_conj_mk {s x : Mb} (hs : s ∈ M₁) (hx : x ∈ M₁) :
   rfl
 
 theorem map_comm_mk {x y : Mb} (hx : x ∈ M₁) (hy : y ∈ M₁) :
-    ⁅b ⟨x, hx⟩, b ⟨y, hy⟩⁆ = b ⟨⁅x, y⁆, comm_mem_M₁ hx hy⟩ := by
+    ⁅b ⟨x, hx⟩, b ⟨y, hy⟩⁆ = b ⟨⁅x, y⁆, commutatorElement_mem hx hy⟩ := by
   rw [← map_commutatorElement]
   rfl
 
@@ -322,8 +320,8 @@ theorem NFK.not_isConj_img {G : Type*} [Group G] [Finite G] {b₁ : ↥M₁ →*
       intro x hx y hy
       have hx1 : x ∈ M₁ := D.X_le_M₁ hx
       have hy1 : y ∈ M₁ := D.Y_le_M₁ hy
-      refine ⟨⟨⁅x, y⁆, comm_mem_M₁ hx1 hy1⟩, ?_, rfl⟩
-      show b₁ ⟨⁅x, y⁆, comm_mem_M₁ hx1 hy1⟩ ∈ ⁅kImg b₁ X, kImg b₁ Y⁆
+      refine ⟨⟨⁅x, y⁆, commutatorElement_mem hx1 hy1⟩, ?_, rfl⟩
+      show b₁ ⟨⁅x, y⁆, commutatorElement_mem hx1 hy1⟩ ∈ ⁅kImg b₁ X, kImg b₁ Y⁆
       rw [← map_comm_mk (b := b₁) hx1 hy1]
       exact Subgroup.commutator_mem_commutator (mem_kImg_of_mem hx1 hx) (mem_kImg_of_mem hy1 hy)
     obtain ⟨w, hw, hwz⟩ := hXY (D.Z_le_comm hzZ)
@@ -345,7 +343,7 @@ theorem NFK.not_isConj_img {G : Type*} [Group G] [Finite G] {b₁ : ↥M₁ →*
     refine ⟨b₁ ⟨s, hs1⟩, mem_kImg_of_mem hs1 hsT, ?_⟩
     rw [map_conj_mk, map_comm_mk]
     intro h
-    exact hs ((mem_kImg_iff hb₁ (comm_mem_M₁ hs1 hw1)).mp h)
+    exact hs ((mem_kImg_iff hb₁ (commutatorElement_mem hs1 hw1)).mp h)
 
 end NFK
 

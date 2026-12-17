@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneA7Fact
 public import Certificates.Certificate7099
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -44,7 +45,7 @@ theorem g112ConclA2_concl4 (B : LinearMap.BilinForm (ZMod 2) V)
     · rintro ⟨_, ⟨γ, hγ, rfl⟩, rfl⟩
       exact ⟨φ ⟨γ, hγ⟩, (φ ⟨γ, hγ⟩).2, (hcF ⟨γ, hγ⟩).symm⟩
   have hΓF : Γ ≤ Subgroup.normalizer (F : Set (V ≃ₗ[ZMod 2] V)) := by
-    have := genFittingFStar_normal' ↥Γ
+    have := G11.SzG11S.B5b.fstar_normal ↥Γ
     have h1 := Subgroup.le_normalizer_map (H := genFittingFStar ↥Γ) Γ.subtype
     rw [Subgroup.normalizer_eq_top (genFittingFStar ↥Γ), ← MonoidHom.range_eq_map,
       Subgroup.range_subtype] at h1

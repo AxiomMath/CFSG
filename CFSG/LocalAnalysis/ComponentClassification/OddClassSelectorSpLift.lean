@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -8,22 +9,6 @@ namespace CFSG.ComponentClassification.OddClassSelector
 
 open Subgroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem map_fixedSubgroup_of_comm {P P' : Type*} [Group P] [Group P'] (e : P ≃* P')
-    (α : MulAut P) (α' : MulAut P') (h : ∀ x, e (α x) = α' (e x)) :
-    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup α' := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change α' (e x) = e x
-    rw [← h]
-    exact congrArg e hx
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    change α (e.symm y) = e.symm y
-    apply e.injective
-    rw [h, e.apply_symm_apply]
-    exact hy
 
 theorem central_lift {S : Type*} [Group S] [Finite S] (Z : Subgroup S) [Z.Normal]
     (hZ : Z ≤ center S) (φ : MulAut S) (hφZ : Z.map φ.toMonoidHom = Z)
@@ -81,6 +66,6 @@ theorem central_lift {S : Type*} [Group S] [Finite S] (Z : Subgroup S) [Z.Normal
       intro z
       rw [mem_comap, mem_comap, map_mul, map_mul, map_inv]
       exact hN _
-    exact mem_normalizer_commutator hN'
+    exact mem_normalizer_commutator_self hN'
 
 end CFSG.ComponentClassification.OddClassSelector

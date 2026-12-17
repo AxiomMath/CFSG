@@ -40,7 +40,7 @@ theorem false_of_comm_mem_of_fixed'_F4 (h1222 : Stmt12_2_2_F4)
 
   let ρ : ↥K₀ →* MulAut ↥A := (conjAct A).comp (Subgroup.inclusion hK₀A)
   have hρ : ∀ (g : ↥K₀) (u : ↥A), ((ρ g u : ↥A) : G) = g * u * (g : G)⁻¹ := fun g u =>
-    InternalSec.coe_conjAct_apply _ u
+    Ch4.G2Ru.conjAct_apply_coe _ u
   let δ : ↥K₀ → ↥A := fun k => ⟨(k : G)⁻¹ * S.a * k * S.a⁻¹, hcomm k k.2⟩
   have hδ : ∀ g h, δ (g * h) = ρ h⁻¹ (δ g) * δ h := by
     intro g h

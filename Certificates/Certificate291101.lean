@@ -1,9 +1,9 @@
 module
 
 public import Certificates.Data.CFSGNative.ComponentPrimary.Witnesses
-import CFSG.Certificates.Kernel.LocalCompSqReplaySound
 import Certificates.Kernel.LocalComp.F3.Fi23Five
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Certificates.Kernel.LocalCompSqReplaySnd
 
 public section
 
@@ -13,7 +13,7 @@ open CFSG.SectionRank.Native CFSG.KD.LC.F3
 
 open CFSG.SectionRank.Native in
 theorem certificate291101 : ((ops3 253).squareCheck fi23MultFive = true) :=
-  CFSG.KC.LocalComp.Replay.squareCheck_of_K Fi23Five.lay_ok rfl rfl
+  CFSG.KC.LocalComp.SqReplaySnd.squareCheck_main Fi23Five.lay_ok rfl rfl
     ((rfl : (fi23MultFive ()).seedA = CFSG.Blueprint.NativeSporadic.Fi23Seed1).trans
       Fi23Five.LA_eq)
     ((rfl : (fi23MultFive ()).seedB = CFSG.Blueprint.NativeSporadic.Fi23Seed2).trans

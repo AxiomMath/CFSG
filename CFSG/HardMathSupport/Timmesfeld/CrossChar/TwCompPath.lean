@@ -204,7 +204,7 @@ theorem mem_frameRoots_of_isRoot
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (hγk : γ = ∑ c, k c • β c ∨ γ = -∑ c, k c • β c) : γ ∈ frameRoots (chainσ β) := by
   have h2 : iform (∑ c, k c • β c) (∑ c, k c • β c) = 2 := by
-    have := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hγ
+    have := Dickson.Sec6.I1431.excOth_iform_self hτ hγ
     rcases hγk with e | e
     · rwa [e] at this
     · rw [e, show ∀ v : Fin τ.rank → ℤ, -v = (-1 : ℤ) • v from fun v => by rw [neg_one_smul],

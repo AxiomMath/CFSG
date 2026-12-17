@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.RF
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -28,29 +29,10 @@ theorem thetaL_bot_eq_bot
 theorem thetaM_bot_pair
     (h : Counterexample p A θ) {X : Subgroup G} (hX : X ∈ cset p A θ ⊥) :
     (thetaM p A θ ⊥ X, (⊥ : Subgroup G)) ∈ pairsP p A θ ∧ thetaM p A θ ⊥ X ≤ X := by
-  have hP := thetaM_thetaL_mem_pairsYX h.hyp.nearFunctor h.bot_mem_dset hX
+  have hP := thetaM_thetaL_mem_pairsYX' h.hyp.nearFunctor h.bot_mem_dset hX
   rw [h.thetaL_bot_eq_bot hX] at hP
   exact ⟨hP.1.1, hP.2⟩
 
-
-theorem kOf_ne_bot_of_not_isSolvable {X : Subgroup G} (hX : ¬ Group.IsSolvable X) :
-    kOf X ≠ ⊥ := by
-  intro hK
-  have hsol : sol X = ⊥ := le_bot_iff.mp ((sol_le_kOf X).trans hK.le)
-  have hc := centralizer_kOf_eq_bot hsol
-  apply hX
-  have hX1 : X = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    have : x ∈ X ⊓ Subgroup.centralizer (kOf X : Set G) := by
-      refine ⟨hx, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-      rw [hK, SetLike.mem_coe, Subgroup.mem_bot] at hg
-      subst hg
-      simp
-    rw [hc] at this
-    exact this
-  rw [hX1]
-  infer_instance
 
 theorem thetaM_bot_eq_kOf
     (h : Counterexample p A θ) {X : Subgroup G} (hX : X ∈ cset p A θ ⊥) :
@@ -59,7 +41,7 @@ theorem thetaM_bot_eq_kOf
   obtain ⟨hP, hMX⟩ := h.thetaM_bot_pair hX
   have hns := (h.mem_cset_bot_iff.mp hX).2
   have hXm : X ∈ mtil p A θ := hX.1
-  have hKM : kOf X ≤ thetaM p A θ ⊥ X := kOf_le_thetaM hθ h.bot_mem_dset hX
+  have hKM : kOf X ≤ thetaM p A θ ⊥ X := kOf_le_thetaM' hθ h.bot_mem_dset hX
   have hAX : Admits A X := hXm.1.1
   have hKn : IsNormalIn (kOf X) (thetaM p A θ ⊥ X ⊔ dsub A θ ⊔ A) := by
     refine ⟨hKM.trans (le_sup_left.trans le_sup_left), sup_le (sup_le ?_ ?_) ?_⟩
@@ -67,7 +49,7 @@ theorem thetaM_bot_eq_kOf
     · exact hXm.2.trans (Thm41Aux.le_normalizer_kOf X)
     · exact Thm41Aux.admits_kOf hAX
   exact ((hP.2.2.1.2.2.2 (kOf X) hKn bot_le hKM).resolve_left
-    (kOf_ne_bot_of_not_isSolvable hns)).symm
+    (Thm53B.kOf_ne_bot_of_not_isSolvable hns)).symm
 
 theorem isChiefFactorOf_kOf
     (h : Counterexample p A θ) {X : Subgroup G}
@@ -88,7 +70,7 @@ theorem not_isSolvable_kOf
     (h : Counterexample p A θ) {X : Subgroup G}
     (hX : X ∈ cset p A θ ⊥) : ¬ Group.IsSolvable (kOf X) := by
   have hθ := h.hyp.nearFunctor
-  have hP := thetaM_thetaL_mem_pairsYX hθ h.bot_mem_dset hX
+  have hP := thetaM_thetaL_mem_pairsYX' hθ h.bot_mem_dset hX
   have hiP : (thetaM p A θ ⊥ X, thetaL p A θ ⊥ X) ∈ iPairs A X := by
     have : (thetaM p A θ ⊥ X, thetaL p A θ ⊥ X) ∈ iPairsY A X ⊥ := by
       rw [← pairsYX_eq_iPairsY hθ hX.1]
@@ -186,7 +168,7 @@ theorem perfRes_eq_kOf
     (h : Counterexample p A θ) {X : Subgroup G} (hX : X ∈ cset p A θ ⊥) :
     perfRes X = kOf X :=
   le_antisymm (h.perfRes_le_kOf hX)
-    (Nonsolvable.le_perfectResidual_map_of_isPerfect (h.isPerfect_kOf hX) (kOf_le X))
+    (RankThree.Classical2.le_map_perfectResidual (h.isPerfect_kOf hX) (kOf_le X))
 
 theorem eq_kOf_of_isChiefFactorOf
     (h : Counterexample p A θ) {X : Subgroup G}

@@ -78,7 +78,7 @@ theorem Qv_le_sup_of_not_normal (F : Frame L1 L2 S D X)
     rw [hu'eq, Qv_smul, Subgroup.coe_mul, conjSub_mul]
     unfold Qv; rw [stab_γ₁ h₂]
   have hqQ1 : conjSub (q : G) (Q1 L1 L2 S) = Q1 L1 L2 S :=
-    conjSub_eq_of_mem_normalizer (P1_le_normalizer_Q1 L1 L2 S hqP)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P1_le_normalizer_Q1 L1 L2 S hqP)
   have hmain := Q1_eq_sup_of_not_normal F hPU hqP hqB
   have hmain' : (Q1 L1 L2 S ⊓ Q2 L1 L2 S) ⊔ (Q1 L1 L2 S ⊓ conjSub (q : G) (Q2 L1 L2 S)) =
       Q1 L1 L2 S := by
@@ -123,7 +123,7 @@ theorem exists_Qv_smul_nbr (F : Frame L1 L2 S D X) {δ μ w w' : Geo (P1 L1 L2 S
   · have hQμ : Qv μ = conjSub (g : G) (Q1 L1 L2 S) := by
       rw [← hg0, Qv_smul]; unfold Qv; rw [stab_γ₀ h₁]
     rw [hQμ]
-    have := mem_conjSub_of_mem' (h := (g : G)) hq
+    have := Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub (g := (g : G)) hq
     simpa using this
   · have hkey : (p'⁻¹ * qq * p) • γ₀ (P1 L1 L2 S ⊔ P2 L1 L2 S) (P1 L1 L2 S) (P2 L1 L2 S) = γ₀ _ _ _ := by
       apply smul_eq_of_mem_stab

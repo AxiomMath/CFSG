@@ -4,7 +4,6 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveNoCompK
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveCheck
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveTData
 public import CFSG.LocalAnalysis.StandardType.GGSporKM5Irr
-public import Certificates.Certificate716201
 public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
@@ -13,7 +12,6 @@ public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -27,12 +25,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -122,12 +118,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
@@ -135,9 +128,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -158,7 +149,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -199,25 +189,15 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate16005
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -246,10 +226,30 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Kernel.KDenseP.MonFive
+import Certificates.Kernel.KDenseP.MonSevenB
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -264,9 +264,6 @@ open CFSG.Monster.Generated CFSG.HardMathSupport.Dickson.I271
 @[expose] def m5tC : Fin 6 → ℕ := ![0, 0, 0, 0, 4, 3]
 
 @[expose] noncomputable def m5tB : Gmat := (gw m5tW)⁻¹
-
-theorem m5tEqs_all : agreeAll m5tEqs = true :=
-  Certificates.certificate716201
 
 private theorem m5tImg_zero (j : Fin 6) : (m5tImg[j.val]!)[0]! = 0 := by
   fin_cases j <;> rfl
@@ -308,9 +305,9 @@ theorem m5t_conj :
   have hmem : (fiveGens[j.val + 2]! ++ m5tW, m5tW ++ rhsW (m5tImg[j.val]!)) ∈ m5tEqs := by
     unfold m5tEqs
     exact List.mem_map.2 ⟨j.val, List.mem_range.2 (by omega), rfl⟩
-  have h1 := agreeAll_sound m5tEqs_all _ hmem
+  have h1 := agreeAll_sound CertificateChecks.KernelKDenseP.MonSeven.c716201 _ hmem
   simp only [gw_append] at h1
-  rw [gw_rhsW (powEqs_of_relEqs relEqs_all)] at h1
+  rw [gw_rhsW (CertificateChecks.KernelKDenseP.MonFive.powEqs_ok CertificateChecks.KernelKDenseP.MonFive.rel_ok)] at h1
   rw [m5t_prod_eq j] at h1
   unfold m5tB
   rw [inv_inv]
@@ -325,7 +322,7 @@ theorem m5t_cent :
   have hmem : (fiveGens[8]! ++ m5tW, m5tW ++ rhsW (m5tImg[6]!)) ∈ m5tEqs := by
     unfold m5tEqs
     exact List.mem_map.2 ⟨6, List.mem_range.2 (by omega), rfl⟩
-  have h1 := agreeAll_sound m5tEqs_all _ hmem
+  have h1 := agreeAll_sound CertificateChecks.KernelKDenseP.MonSeven.c716201 _ hmem
   simp only [gw_append] at h1
   have hrhs : rhsW (m5tImg[6]!) = fiveGens[8]! := by
     simp [rhsW, powW, repW, List.range_succ, m5tImg]

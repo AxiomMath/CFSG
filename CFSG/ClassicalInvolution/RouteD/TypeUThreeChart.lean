@@ -24,7 +24,7 @@ theorem exists_su_two_diagonalizer (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 
     (hne2 : U ≠ (-lam) • 1) :
     ∃ P : Su K p f 2, U * suMat P = suMat P * Matrix.diagonal ![-lam, lam] := by
   have hσ := isUnitaryInvolution_unitaryInvolution hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   set σ₀ := unitaryInvolution K p f with hσ₀
   set M : Matrix (Fin 2) (Fin 2) K := lam⁻¹ • U with hM
   have hUM : U = lam • M := by rw [hM, smul_smul, mul_inv_cancel₀ hlam, one_smul]
@@ -265,7 +265,7 @@ theorem unitary_partner_chart_three (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠
     · simp at hq
     · exact hf
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have := isPerfect_suTwo_of_card hK hq
   obtain ⟨α, g, φ, hlift, hmat, hiso, hφ, hsq⟩ :=
     unitaryAutClassification_ambient hK hp2 hq (by omega : 3 ≤ 3 + 1) θ hker σ hσ hstab

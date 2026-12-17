@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617O
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617N
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -154,7 +155,7 @@ theorem false_of_z
       omega
     exact hobs.false_of_isCentralInvolution hG hBel ⟨eJ⟩ hq4 hc
   · have hTlt : T < S := lt_of_le_of_ne hs.T_le_S hTS
-    obtain ⟨a, haS, haN, haT⟩ := exists_mem_normalizer_of_lt hs.sylowS.isPGroup hTlt
+    obtain ⟨a, haS, haN, haT⟩ := exists_mem_normalizer_not_mem_of_lt' hs.sylowS.isPGroup hTlt
     have hconjT : ∀ g ∈ T, a * g * a⁻¹ ∈ T := fun g hg => (Subgroup.mem_normalizer_iff.1 haN g).1 hg
     have hconjT' : ∀ g ∈ T, a⁻¹ * g * a ∈ T := fun g hg => by
       have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ haN) g).1 hg

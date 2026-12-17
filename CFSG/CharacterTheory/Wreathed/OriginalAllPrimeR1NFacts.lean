@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ABGTheoremB.IV1
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeR1NModel
 public import CFSG.LocalAnalysis.ABGTheoremB.IV7Data
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,52 +22,6 @@ open Matrix CFSG.Wreathed.CyclicCentralSL2Extension CFSG.Wreathed.CentralSL2Abel
 open CFSG.Wreathed.OriginalAllPrime.ModelSignalizers CFSG.Wreathed.CentralSL2
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp hA x,
-    Subgroup.mem_normalizer_iff.mp hB x]
-
-theorem mem_oddCoreIn_of_odd_orderOf [Finite G] {C P : Subgroup G} (hP : IsPGroup 2 P)
-    (hsup : oddCoreIn C ⊔ P = C) {g : G} (hg : g ∈ C) (hodd : Odd (orderOf g)) :
-    g ∈ oddCoreIn C := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPC : P ≤ C := le_sup_right.trans hsup.le
-  set O := CFSG.oddCore C
-  set π := QuotientGroup.mk' O
-  have hOC : (oddCoreIn C).subgroupOf C = O :=
-    Subgroup.comap_map_eq_self_of_injective C.subtype_injective O
-  have hsupC : O ⊔ P.subgroupOf C = ⊤ := by
-    rw [← hOC, ← Subgroup.subgroupOf_sup (oddCoreIn_le C) hPC, hsup, Subgroup.subgroupOf_self]
-  have hmap : (P.subgroupOf C).map π = ⊤ := by
-    have h := congrArg (Subgroup.map π) hsupC
-    rw [Subgroup.map_sup, Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective O)] at h
-    have hO : O.map π = ⊥ := by
-      rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    rw [hO, bot_sup_eq] at h
-    exact h
-  have hP' : IsPGroup 2 ((P.subgroupOf C).map π) := (hP.comap_subtype).map π
-  rw [hmap] at hP'
-  obtain ⟨s, hs⟩ := hP' ⟨π ⟨g, hg⟩, Subgroup.mem_top _⟩
-  have hs' : π ⟨g, hg⟩ ^ 2 ^ s = 1 := by
-    have := congrArg Subtype.val hs
-    simpa using this
-  have ho : π ⟨g, hg⟩ ^ orderOf g = 1 := by
-    rw [← map_pow]
-    have : (⟨g, hg⟩ : C) ^ orderOf g = 1 := Subtype.ext (by simp [pow_orderOf_eq_one])
-    rw [this, map_one]
-  have hcop : Nat.Coprime (2 ^ s) (orderOf g) :=
-    Nat.Coprime.pow_left s (Nat.coprime_two_left.mpr hodd)
-  have h1 : π ⟨g, hg⟩ = 1 := by
-    have h := pow_gcd_eq_one.mpr ⟨hs', ho⟩
-    rwa [Nat.Coprime.gcd_eq_one hcop, pow_one] at h
-  have h2 : (⟨g, hg⟩ : C) ∈ O := by
-    rw [← QuotientGroup.ker_mk' O]
-    exact h1
-  exact ⟨⟨g, hg⟩, h2, rfl⟩
 
 variable [Finite G] {σ : Setting G} {H : Type} [Group H] {φ : σ.N →* H} {M : Subgroup H}
   {y : H}
@@ -249,7 +205,7 @@ theorem r1NFacts_of_isModelMap
     · intro c hc
       rw [hWON]
       apply normalizer_inf_normalizer_le_normalizer_sup
-      exact Subgroup.mem_inf.mpr ⟨mem_normalizer_inf (le_normalizer_oddCoreIn σ.C hc)
+      exact Subgroup.mem_inf.mpr ⟨LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn σ.C hc)
         (hJ.normal (C_le_N σ hc)), le_normalizer_oddCoreIn σ.N (C_le_N σ hc)⟩
     · exact le_sup_right.trans Subgroup.le_normalizer
   ·
@@ -365,7 +321,7 @@ theorem wreathedSetting_r1NFacts
   · rw [hDS]
     exact (e.symm (Original.x2 (2 ^ n))).property
   · intro g hg hodd
-    exact R1NFacts.mem_oddCoreIn_of_odd_orderOf (hD2.to_le inf_le_left) hTI.C_eq hg hodd
+    exact IVFacts.mem_oddCoreIn_of_odd (hD2.to_le inf_le_left) hTI.C_eq hg hodd
 
 open CFSG.ABGTheoremB CFSG.ABGLocalTools in
 theorem wreathedSetting_h_R23 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCBlocks
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -95,18 +96,6 @@ private theorem coprime_conjAut_eq (hI : BlockData X I) {N : Subgroup (MulAut W)
   rw [hI.indep L hL] at hmem
   exact ha1 (Subgroup.mem_bot.mp hmem)
 
-private theorem coprime_mem_stabSub (hI : BlockData X I) {n : MulAut W} (hnX : n ∈ X)
-    {L : Subgroup (MulAut W)} (hL : L ∈ I) (hnL : B1.conjAut n L = L) :
-    n ∈ stabSub (commV L) := by
-  have h := (hI.perm n hnX L hL).2
-  rw [hnL] at h
-  refine S1417.mem_stabSub_of_forall (fun u hu => ?_) (fun u hu => ?_)
-  · rw [← h]
-    exact Subgroup.mem_map_of_mem _ hu
-  · rw [← h] at hu
-    obtain ⟨w, hw, rfl⟩ := hu
-    simpa using hw
-
 private theorem coprime_conj_eq_of_cube (hI : BlockData X I) {N : Subgroup (MulAut W)}
     (hNX : N ≤ X) (hN : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N)
     (hN3 : ∀ n ∈ N, Nat.Coprime (orderOf n) 3) {n : MulAut W} (hn : n ∈ N)
@@ -139,7 +128,7 @@ private theorem coprime_fixes_block (hI : BlockData X I) {N : Subgroup (MulAut W
   have hnat := hI.natural L hL
   have hst : ∀ l ∈ L, ∀ u ∈ commV L, l u ∈ commV L := fun l hl u hu => commV_stable L hl hu
   obtain ⟨l, hlL, hl⟩ := S1417.exists_apply_eq_of_stab hnat hst
-    (coprime_mem_stabSub hI (hNX hn) hL hnL)
+    (mem_stabSub_commV hI (hNX hn) hL hnL)
   obtain ⟨a, haL, ha3, ha1⟩ := S1417.exists_orderThree hnat
   have hna : n * a = a * n :=
     mul_inv_eq_iff_eq_mul.mp (coprime_conj_eq_of_cube hI hNX hN hN3 hn hL haL ha3)

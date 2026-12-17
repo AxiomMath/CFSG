@@ -13,12 +13,6 @@ namespace CFSG.SeitzReduction
 
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-theorem exists_card_eq_two_pow_eClasses (K : Type*) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 section Representatives
 
 
@@ -91,19 +85,19 @@ variable {K : Type} [Field K]
 theorem innerCentralizerCriterion_E6_x [Finite K] [CharP K 2] :
     InnerCentralizerCriterion
       (⟨pinnedX .E6 K (highRoot .E6) 1, pinnedX_mem_adjointGroup _ _⟩ : adjointGroup .E6 K) := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   exact innerCentralizerCriterion_E6_longRoot hf hK
 
 theorem innerCentralizerCriterion_E7_x [Finite K] [CharP K 2] :
     InnerCentralizerCriterion
       (⟨pinnedX .E7 K (highRoot .E7) 1, pinnedX_mem_adjointGroup _ _⟩ : adjointGroup .E7 K) := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   exact innerCentralizerCriterion_E7_longRoot hf hK
 
 theorem innerCentralizerCriterion_E8_x [Finite K] [CharP K 2] :
     InnerCentralizerCriterion
       (⟨pinnedX .E8 K (highRoot .E8) 1, pinnedX_mem_adjointGroup _ _⟩ : adjointGroup .E8 K) := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   exact innerCentralizerCriterion_E8_longRoot hf hK
 
 

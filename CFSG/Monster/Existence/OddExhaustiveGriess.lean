@@ -8,6 +8,7 @@ public import CFSG.Monster.GMS.EdgeSqCo1
 public import CFSG.Monster.GMS.EdgeSqReduce
 public import CFSG.Monster.GMS.FourAOdd
 public import CFSG.Monster.GMS.LeechOddFiveA
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -26,8 +27,8 @@ theorem oddExhaustive_MGriess_of
   exact s372_mem_oddNbr I hG (commonNbrTwoB_of I hG (babyFi22Slice_of babyTableIII))
     (edgeSquares_of_fact I hG EdgeSq.co1EdgeFact) (eightCentOrders_of I hG) hE1
     (fourAOddOrder_of_eightOne I hG hE1) hLO
-    (oddTypeDvd_MGriess I CFSG.Sporadic.Presentation.Th.finite_card_le
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point')
+    (oddTypeDvd_MGriess I Certificates.certificate9131
+      natCard_Th_eq_monsterThOrder exists_hn_two_point')
     (fiveAInvolutions_of I hG).fiveATwoA
 
 end CFSG.Monster.Existence

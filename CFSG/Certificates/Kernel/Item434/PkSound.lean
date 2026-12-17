@@ -25,10 +25,6 @@ theorem allLt_of_allN {m : ℕ} {f g : ℕ → Bool} (h : allN m g = true)
     (hfg : ∀ i < m, g i = true → f i = true) : allLt m f = true :=
   CFSG.Monster.B.Co2.allLt_iff.2 fun i hi => hfg i hi (CFSG.KS.Raw.Orb.allN_iff.1 h i hi)
 
-theorem any_range_of{m : ℕ} {f : ℕ → Bool} (i : ℕ) (hi : i < m) (h : f i = true) :
-    (List.range m).any f = true :=
-  List.any_eq_true.2 ⟨i, List.mem_range.2 hi, h⟩
-
 theorem powN_eq_powArr (n : ℕ) (t : Array ℕ) :
     ∀ k, powN n t k = CFSG.Monster.B.Mathieu.powArr n t k
   | 0 => rfl
@@ -43,18 +39,18 @@ omit hw in
 theorem pk_unpack {p : ℕ} (hp : permB n w p = true) : Pk n w (unpack n w p) p := ⟨rfl, hp⟩
 
 theorem pk_id : Pk n w (idA n) (pidn n w) :=
-  ⟨CFSG.KC.BfsPin.idA_eq hw, CFSG.KC.B3S3K.permB_id hw⟩
+  ⟨CFSG.KC.BfsPin.idA_eq hw, Wit3.permB_one hw⟩
 
 theorem pk_comp {a b : Array ℕ} {p q : ℕ} (ha : Pk n w a p) (hb : Pk n w b q) :
     Pk n w (compA n a b) (cm n w p q) := by
   obtain ⟨rfl, hp⟩ := ha
   obtain ⟨rfl, hq⟩ := hb
-  exact ⟨comp_unpack hw hp hq, permB_pcomp hw hp hq⟩
+  exact ⟨comp_unpack hw hp hq, Wit3.permB_mul hw hp hq⟩
 
 theorem pk_inv {a : Array ℕ} {p : ℕ} (ha : Pk n w a p) :
     Pk n w (invCand n a) (pinvS n w (mask w) p) := by
   obtain ⟨rfl, hp⟩ := ha
-  exact ⟨inv_unpack hp, permB_pinvS hw hp⟩
+  exact ⟨inv_unpack hp, Wit3.permB_inv hw hp⟩
 
 theorem pk_powArr {a : Array ℕ} {p : ℕ} (ha : Pk n w a p) (k : ℕ) :
     Pk n w (CFSG.Monster.B.Mathieu.powArr n a k) (pw n w p k) := by
@@ -83,7 +79,7 @@ theorem eqA_pk {a b : Array ℕ} {p q : ℕ} (ha : Pk n w a p) (hb : Pk n w b q)
     eqA n a b = Nat.beq p q := by
   obtain ⟨rfl, hp⟩ := ha
   obtain ⟨rfl, hq⟩ := hb
-  exact eqA_unpack hw hp hq
+  exact CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp hq
 
 theorem commN_pk {a b : Array ℕ} {p q : ℕ} (ha : Pk n w a p) (hb : Pk n w b q) :
     commN n a b = Nat.beq (cm n w p q) (cm n w q p) :=

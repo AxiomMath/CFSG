@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,11 +19,11 @@ theorem map_conjClosure {G' : Type*} [Group G'] (f : G →* G') (Y E : Subgroup 
   · refine iSup_le fun e => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun he => ?_
-    rw [UnbalancedLayer.map_conjugate]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom]
     exact le_iSup₂_of_le (f e) (mem_map_of_mem f he) le_rfl
   · refine iSup₂_le fun e' he' => ?_
     obtain ⟨e, he, rfl⟩ := mem_map.mp he'
-    rw [← UnbalancedLayer.map_conjugate]
+    rw [← Quasithin.H13.NQRigid.map_conjugate_hom]
     exact le_iSup_of_le e (by rw [Subgroup.map_iSup]; exact le_iSup_of_le he le_rfl)
 
 theorem map_oddResidualIn {G' : Type*} [Group G'] (f : G →* G') (hf : Function.Injective f)
@@ -75,13 +76,13 @@ theorem foote_lemma_2_1_iv_subgroup {H : Subgroup G} {a : G} (haH : a ∈ H)
   have hBpc : IsPComponent 2 (B.subgroupOf H) := hB'eq ▸ hB'
   have hBaH : conjugate B a ≤ H := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := mul_mem (mul_mem (inv_mem haH) (hBH hx)) haH
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h1
   have hconj' : conjugate B' a' = (conjugate B a).subgroupOf H := by
     rw [hB'eq, conjugate_subgroupOf_eq]
   have hmapc : (conjugate B' a').map H.subtype = conjugate B a := by
-    rw [UnbalancedLayer.map_conjugate]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom]
     rfl
   have hsup' : B' ⊔ conjugate B' a' = (B ⊔ conjugate B a).subgroupOf H := by
     rw [hconj', hB'eq, subgroupOf_sup hBH hBaH]
@@ -126,7 +127,7 @@ theorem foote_lemma_2_1_iv_subgroup {H : Subgroup G} {a : G} (haH : a ∈ H)
     refine ⟨fun h => hne (hB'inj (by rw [hmapc, h])), ?_, ?_⟩
     · have hY : B ⊔ conjugate B a ≤ H := sup_le hBH hBaH
       have h1 := UnbalancingLocal.Correspondence.gsFixedLayer_subgroupOf hY haH
-      apply UGSChain.eq_of_subgroupOf_eq hKH
+      apply subgroupOf_injective_of_le hKH
         ((UnbalancedGS.gsFixedLayer_le_inf _ a).trans (inf_le_left.trans hY))
       rw [show K.subgroupOf H = K' from rfl, hKlay, hsup']
       exact h1.symm

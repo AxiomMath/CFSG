@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Lines
 public import CFSG.Quasithin.Recognition.F4Setting
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_d4Setting_Yb :
     Nat.card d4Setting.Yb = 211341312 := by
   change Nat.card ↥(d4H ⊔ d4N) = _
   rw [d4H_sup_d4N, Subgroup.card_top]
-  exact card_trialityGroup8
+  exact CertificateChecks.KernelD4.card8078
 
 end Setting
 

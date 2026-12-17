@@ -24,20 +24,11 @@ variable {X : Type*} [Group X]
 @[expose] def IsUniqueSubgroup (M A : Subgroup X) : Prop :=
   A ≤ M ∧ ∀ g : X, conjugate A g ≤ M → g ∈ M
 
-theorem mem_conjugate_iff {A : Subgroup X} {g x : X} :
-    x ∈ conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  simp only [conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem IsUniqueSubgroup.normalizer_le {M W Y : Subgroup X} (hW : IsUniqueSubgroup M W)
     (hWY : W ≤ Y) (hYM : Y ≤ M) : normalizer (Y : Set X) ≤ M := by
   intro g hg
   refine hW.2 g fun x hx => ?_
-  have h1 : g * x * g⁻¹ ∈ W := mem_conjugate_iff.mp hx
+  have h1 : g * x * g⁻¹ ∈ W := Bender.mem_conjugate_iff_mul_inv.mp hx
   exact hYM (((Subgroup.mem_normalizer_iff.mp hg) x).mpr (hWY h1))
 
 theorem IsUniqueSubgroup.le_of_isPGroup [Finite X] {M W R : Subgroup X} (p : ℕ) [Fact p.Prime]
@@ -51,7 +42,7 @@ theorem IsUniqueSubgroup.le_of_isPGroup [Finite X] {M W R : Subgroup X} (p : ℕ
     have : (⟨r, hr⟩ : R) ∈ R₀.subgroupOf R := htop ▸ Subgroup.mem_top _
     exact (Subgroup.mem_inf.mp this).2
   have hnil : Group.IsNilpotent R := hR.isNilpotent
-  obtain ⟨r, hrN, hrR₀⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨r, hrN, hrR₀⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hrX : (r : X) ∈ normalizer (R₀ : Set X) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -106,7 +97,7 @@ theorem isUniqueSubgroup_zpowers {M : Subgroup X} {x : X} (hxM : x ∈ M)
   refine ⟨(Subgroup.zpowers_le).mpr hxM, fun g hg => h g ?_⟩
   have := hg (show g⁻¹ * x * g ∈ conjugate (Subgroup.zpowers x) g from ?_)
   · exact this
-  · rw [mem_conjugate_iff, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
+  · rw [Bender.mem_conjugate_iff_mul_inv, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
     exact Subgroup.mem_zpowers x
 
 end Finite2
@@ -235,7 +226,7 @@ theorem IsUniqueSubgroup.mem_of_le_centralizer_conj {M W : Subgroup X} {p : ℕ}
     (hWg : W ≤ centralizer ({g⁻¹ * x * g} : Set X)) : g ∈ M := by
   have hconj : conjugate W g⁻¹ ≤ M := by
     intro y hy
-    rw [mem_conjugate_iff, inv_inv] at hy
+    rw [Bender.mem_conjugate_iff_mul_inv, inv_inv] at hy
     have hyc : y ∈ centralizer ({x} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := Subgroup.mem_centralizer_singleton_iff.mp (hWg hy)

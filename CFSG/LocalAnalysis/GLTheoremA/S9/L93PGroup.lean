@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Basic
 public import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma48
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -53,24 +55,6 @@ private theorem l93_three_S1 {p : ℕ} (hp : p.Prime) {L : Subgroup G}
   exact Subgroup.mem_map.2 ⟨⟨g, hgL⟩, hZtle hmem, rfl⟩
 
 omit [Finite G] in
-private theorem l93_inter_eq_bot {p : ℕ} (_hp : p.Prime) {P O : Subgroup G} (hP : IsPGroup p P)
-    (hO : Nat.Coprime p (Nat.card O)) : P ⊓ O = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨hgP, hgO⟩ := Subgroup.mem_inf.1 hg
-  obtain ⟨k, hk⟩ := hP ⟨g, hgP⟩
-  have hk' : g ^ (p ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hord1 : orderOf g ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hord2 : orderOf g ∣ Nat.card O := by
-    have h := orderOf_dvd_natCard (⟨g, hgO⟩ : ↥O)
-    rwa [Subgroup.orderOf_mk] at h
-  have hcop : Nat.Coprime (orderOf g) p := Nat.Coprime.coprime_dvd_left hord2 hO.symm
-  have h1 : orderOf g = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k hcop) hord1
-  exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 h1)
-
-omit [Finite G] in
 private theorem l93_B_le_normalizer_C {p : ℕ} {B L : Subgroup G}
     (hBL : B ≤ Subgroup.normalizer (L : Set G)) :
     B ≤ Subgroup.normalizer ((centModSubgroup p L : Subgroup G) : Set G) := by
@@ -79,9 +63,9 @@ private theorem l93_B_le_normalizer_C {p : ℕ} {B L : Subgroup G}
   intro a
   constructor
   · intro ha
-    exact S3.conj_mem_centModSubgroup (hBL hb) ha
+    exact P55.conj_mem_centModSubgroup (hBL hb) ha
   · intro ha
-    have h1 := S3.conj_mem_centModSubgroup (Subgroup.inv_mem _ (hBL hb)) ha
+    have h1 := P55.conj_mem_centModSubgroup (Subgroup.inv_mem _ (hBL hb)) ha
     have e : b⁻¹ * (b * a * b⁻¹) * b⁻¹⁻¹ = a := by group
     rw [e] at h1
     exact h1
@@ -272,7 +256,7 @@ theorem l93_exists_two_group_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hBCx : B ≤ Subgroup.centralizer ({x} : Set G) := isElemAbelian_le_centralizer h.bmax.1 h.mem
-  have hBp : IsPGroup p ↥B := isPGroup_of_isElemAbelian h.bmax.1
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.bmax.1
   set Cx : Subgroup G := Subgroup.centralizer ({x} : Set G) with hCx
   set O : Subgroup G := GLAPPrimeCoreOf p Cx with hOdef
   set OL : Subgroup G := GLAPPrimeCoreOf p L with hOLdef
@@ -310,8 +294,8 @@ theorem l93_exists_two_group_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
       exact Subgroup.mul_mem_sup hconj hlTs
   have hTsO : O ⊓ Ts = OL := by
     rw [hTs, inf_left_comm, inf_eq_left.2 (le_sup_right : O ≤ T ⊔ O), hLO]
-  have hid1 := card_sup_mul_card_inf_of_le_normalizer (A := O) (B := Ts) (hTsCx.trans hCxO)
-  have hid2 := card_sup_mul_card_inf_of_le_normalizer (A := O) (B := T) hTO'
+  have hid1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := O) (B := Ts) (hTsCx.trans hCxO)
+  have hid2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := O) (B := T) hTO'
   rw [hsup, hTsO] at hid1
   rw [sup_comm O T] at hid2
   have hOpos : 0 < Nat.card O := Nat.card_pos
@@ -380,15 +364,15 @@ theorem l93_nonInner_or_center {p : ℕ} (hc : S9Ctx G p) {B : Subgroup G} {x : 
   have : Fact p.Prime := ⟨hp⟩
   have hB : IsElemAbelian p B := h.bmax.1
   have hBab : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b :=
-    fun b hb b' hb' => isElemAbelian_commute hB hb hb'
+    fun b hb b' hb' => RankThreeUC.S15.tiPair_comm hB hb hb'
   have hBexp : ∀ b ∈ B, b ^ p = 1 := fun b hb => hB.2 b hb
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   obtain ⟨mB, hmB⟩ := (IsPGroup.iff_card).1 hBp
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hp hAel
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hAel
   have ha2 : 2 ≤ a := by
     have h1 : p ^ 2 ≤ p ^ a := ha ▸ hA2
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian hAel
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel
   set O : Subgroup G := GLAPPrimeCoreOf p L with hOdef
   set C : Subgroup G := centModSubgroup p L with hCdef
   have hOL : O ≤ L := Subgroup.map_subtype_le _
@@ -439,9 +423,9 @@ theorem l93_nonInner_or_center {p : ℕ} (hc : S9Ctx G p) {B : Subgroup G} {x : 
     · exact le_inf hCO hOR
   have hBCN : B ⊔ C ≤ Subgroup.normalizer (C : Set G) := sup_le hBC Subgroup.le_normalizer
   have hRN : R ≤ Subgroup.normalizer (C : Set G) := hRBC.trans hBCN
-  have hid1 := card_sup_mul_card_inf_of_le_normalizer (A := C) (B := R) hRN
+  have hid1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C) (B := R) hRN
   rw [hCRB, hCRinf] at hid1
-  have hid2 := card_sup_mul_card_inf_of_le_normalizer (A := C) (B := B) hBC
+  have hid2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C) (B := B) hBC
   have hCB : C ⊓ B = Subgroup.zpowers x := by
     rw [inf_comm]
     exact H92.inf_centMod_eq h
@@ -487,7 +471,7 @@ theorem l93_nonInner_or_center {p : ℕ} (hc : S9Ctx G p) {B : Subgroup G} {x : 
     have h2 : g ∈ A ⊓ O := Subgroup.mem_inf.2 ⟨hgA, hgO⟩
     rw [hAO] at h2
     exact h2
-  have hid3 := card_sup_mul_card_inf_of_le_normalizer (A := R) (B := A) hAN
+  have hid3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := R) (B := A) hAN
   rw [hAR, Subgroup.card_bot, mul_one] at hid3
   set Y : Subgroup G := R ⊔ A with hYdef
   have hYL : Y ≤ Subgroup.normalizer (L : Set G) :=
@@ -514,7 +498,7 @@ theorem l93_nonInner_or_center {p : ℕ} (hc : S9Ctx G p) {B : Subgroup G} {x : 
         group
       rw [e]
       exact O.inv_mem hcm
-    · have hcomm' : g * h' = h' * g := isElemAbelian_commute hAel hg hh
+    · have hcomm' : g * h' = h' * g := RankThreeUC.S15.tiPair_comm hAel hg hh
       have h1 : ⁅g, h'⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 hcomm'
       rw [h1]
       exact O.one_mem
@@ -577,10 +561,10 @@ theorem l93_exists_invariant_elemAbelian_of_noncyclic {p : ℕ} (hp : p.Prime) (
   have hTN : P ⊔ B ≤ Subgroup.normalizer (P : Set G) := sup_le Subgroup.le_normalizer hBP
   have hTp : IsPGroup p ↥(P ⊔ B : Subgroup G) := by
     obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hP
-    obtain ⟨b, hb⟩ := (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hB)
+    obtain ⟨b, hb⟩ := (IsPGroup.iff_card).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB)
     have hd1 : Nat.card (P ⊓ B : Subgroup G) ∣ p ^ a := ha ▸ Subgroup.card_dvd_of_le (inf_le_left : P ⊓ B ≤ P)
     obtain ⟨c, -, hc⟩ := (Nat.dvd_prime_pow hp).1 hd1
-    have hid := card_sup_mul_card_inf_of_le_normalizer hBP
+    have hid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBP
     have h2 : Nat.card (P ⊔ B : Subgroup G) * p ^ c = p ^ (a + b) := by
       rw [← hc, hid, ha, hb, pow_add]
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).1 (Dvd.intro _ h2)
@@ -595,7 +579,7 @@ theorem l93_exists_invariant_elemAbelian_of_noncyclic {p : ℕ} (hp : p.Prime) (
   let : MulDistribMulAction ↥B ↥V := Subgroup.conjMulDistribMulActionOfLeNormalizer B V hBV
   have hsmul : ∀ (a : ↥B) (k : ↥V), ((a • k : ↥V) : G) = (a : G) * (k : G) * (a : G)⁻¹ :=
     fun a k => rfl
-  have hBp : IsPGroup p ↥B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hmod := hBp.card_modEq_card_fixedPoints ↥V
   rw [hVcard] at hmod
   have h1mem : (1 : ↥V) ∈ MulAction.fixedPoints ↥B ↥V := by
@@ -655,7 +639,7 @@ theorem l93_exists_invariant_elemAbelian_of_noncyclic {p : ℕ} (hp : p.Prime) (
       have hxzu : x ∈ Subgroup.zpowers u :=
         (inf_le_right : Subgroup.zpowers x ⊓ Subgroup.zpowers u ≤ Subgroup.zpowers u) hxinf
       exact hxV ((Subgroup.zpowers_le.2 huV) hxzu)
-  have hid := card_sup_mul_card_inf_of_le_normalizer hzu_le
+  have hid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzu_le
   rw [hzinf, Subgroup.card_bot, hcx, hcu, mul_one] at hid
   have hUeq : Subgroup.closure ({x, u} : Set G) = Subgroup.zpowers x ⊔ Subgroup.zpowers u := by
     rw [← Set.singleton_union, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,

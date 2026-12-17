@@ -21,23 +21,6 @@ theorem isPerfect_of_surjective (f : Q →* G) (hf : Function.Surjective f) [hP 
     Subgroup.map_top_of_surjective f hf] at h
   exact h.symm
 
-theorem isQuasisimple_of_perfect_of_simple (hP : Group.IsPerfect Q)
-    (hS : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨hP, hS, ?_⟩
-  by_contra! hab
-  have hcomm : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := hab
-  have hP' : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
-    @isPerfect_of_surjective Q (Q ⧸ Subgroup.center Q) _ _ (QuotientGroup.mk' _)
-      (QuotientGroup.mk'_surjective _) hP
-  have h1 : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    refine (Subgroup.commutator_le.mpr fun a _ b _ => ?_).antisymm bot_le
-    rw [commutatorElement_def, hcomm a b, mul_inv_cancel_right, mul_inv_cancel]
-    exact Subgroup.one_mem _
-  have h2 : commutator (Q ⧸ Subgroup.center Q) = ⊤ := hP'.commutator_eq_top
-  have := hS.toNontrivial
-  have : (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) ≠ ⊤ := bot_ne_top
-  exact this (h1.symm.trans h2)
-
 theorem eq_one_of_perfect_of_comm {A : Type*} [Group A] (hP : Group.IsPerfect Q)
     (hA : ∀ a b : A, a * b = b * a) (φ : Q →* A) : ∀ g, φ g = 1 := by
   have hφ : (⊤ : Subgroup Q) ≤ φ.ker := by
@@ -110,7 +93,7 @@ theorem isQuasisimple_range (hQ : CFSG.IsQuasisimple Q) (f : Q →* G)
       exact ⟨g, rfl⟩
   have : Group.IsPerfect Q := hQ.1
   have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2.1
-  exact isQuasisimple_of_perfect_of_simple (isPerfect_of_surjective f' hf')
+  exact ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot (isPerfect_of_surjective f' hf')
     (MulEquiv.ofBijective ψ hψ).symm.isSimpleGroup
 
 end Quasisimple
@@ -159,21 +142,6 @@ section Commutators
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_of_isPerfect {H : Subgroup G} (hH : Group.IsPerfect H) : ⁅H, H⁆ = H := by
-  rw [← Subgroup.map_subtype_commutator, hH.commutator_eq_top, Subgroup.map_top,
-    Subgroup.range_subtype]
-
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem conj_mem_commutator_self {H : Subgroup G} {g : G} (hg : g ∈ H) {y : G}
-    (hy : y ∈ ⁅H, H⁆) : g * y * g⁻¹ ∈ ⁅H, H⁆ := by
-  rw [← Subgroup.map_subtype_commutator] at hy ⊢
-  obtain ⟨y', hy', rfl⟩ := hy
-  exact ⟨⟨g, hg⟩ * y' * ⟨g, hg⟩⁻¹,
-    (inferInstance : (commutator H).Normal).conj_mem y' hy' ⟨g, hg⟩, rfl⟩
-
 theorem commutator_iSup_commuting {ι : Type*} (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ x ∈ A i, ∀ y ∈ A j, Commute x y) :
     ⁅(⨆ i, A i), (⨆ i, A i)⁆ = ⨆ i, ⁅A i, A i⁆ := by
@@ -187,8 +155,8 @@ theorem commutator_iSup_commuting {ι : Type*} (A : ι → Subgroup G)
       · intro i y hy
         by_cases hij : j = i
         · subst hij
-          exact hP1 j (conj_mem_commutator_self hg hy)
-        · have hyA : y ∈ A i := commutator_self_le (A i) hy
+          exact hP1 j (twE6Two_conj_mem_commutator hg hy)
+        · have hyA : y ∈ A i := Subgroup.commutator_le_self (A i) hy
           have : g * y * g⁻¹ = y := by
             rw [(hc j i hij g hg y hyA).eq, mul_inv_cancel_right]
           rw [this]

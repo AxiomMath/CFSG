@@ -45,7 +45,7 @@ theorem sec85_comm_core_mod [Finite G] {R N Zc : Subgroup G} {x y : G}
   set π : ↥M →* Mbar M Q := QuotientGroup.mk' (Q.subgroupOf M) with hπ
   have hQN : Q ≤ N := hQZ.trans hZN
   have hbar : ∀ (S : Subgroup G) (g : ↥M), Q ≤ S → (π g ∈ bar M Q S ↔ (g : G) ∈ S) :=
-    fun S g hQS => mk_mem_bar_iff_sec4 hQS g
+    fun S g hQS => mk_mem_bar_iff hQS g
   have hcomm : ∀ a b : ↥M, ⁅(a : G), (b : G)⁆ ∈ Q ↔ ⁅π a, π b⁆ = 1 := commutator_mem_iff_bar
   have elt : ∀ {S : Subgroup G} (u : Mbar M Q), u ∈ bar M Q S →
       ∃ g : ↥M, (g : G) ∈ S ∧ π g = u := fun u hu => mem_bar_iff_exists_lift.mp hu

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +108,7 @@ theorem xLeviE8_eq_map_xConjE8 :
     xLeviE8 K = (e7Levi K).map (MulAut.conj (xConjE8 K)).toMonoidHom := by
   rw [xLeviE8, EPilot.rootPerpLevi, ← xWeylE8_smul_highRoot,
     ← EPilot.map_conj_rootSpan_perpRoots (Or.inr (Or.inr rfl)) xWeylE8, e7Levi,
-    CFSG.LieType.Chevalley.map_conj_subgroupOf (EPilot.rootSpan_le_adjointGroup' _)]
+    Timmesfeld.Bridge.map_conj_subgroupOf_eq (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
   rfl
 
 variable (K) in
@@ -182,8 +184,8 @@ theorem not_normal_neighbour_E8_of_two_le {G : Type} [Group G] [Finite G] {L : S
     {D : Subgroup G} (hDe : D = ((e7Levi K).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   exact not_normal_neighbour_E8 hset hf hK e ht hKt (factF5E8 (by omega) hK) hX hDe
 
 end CFSG.SeitzReduction.E8Pilot

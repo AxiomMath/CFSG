@@ -171,27 +171,6 @@ theorem B_vanishes_on_X₂_of_naturalRep {n : ℕ} (hn : 3 ≤ n) {X₁ X₂ N :
   exact hxy.symm
 
 omit [(Q.subgroupOf M).Normal] in
-private theorem commutatorElement_mul_right_of_class_two
-    (hc : Ctx M Q Z B) {x a b : G} (hx : x ∈ Q) (ha : a ∈ Q) (hb : b ∈ Q) :
-    ⁅x, a * b⁆ = ⁅x, a⁆ * ⁅x, b⁆ := by
-  have hQQ : ⁅Q,Q⁆ = Z := (hc.hyp.toHyp79.special).1
-  have hbZ : ⁅x, b⁆ ∈ Z := by
-    rw [← hQQ]
-    exact Subgroup.commutator_mem_commutator hx hb
-  have hZc : Z ≤ Subgroup.centralizer (Q : Set G) := by
-    rw [hc.hyp.hZ, cen_eq]
-    exact inf_le_right
-  have hconj : a * ⁅x, b⁆ * a⁻¹ = ⁅x, b⁆ := by
-    have hcomm : a * ⁅x, b⁆ = ⁅x, b⁆ * a :=
-      Subgroup.mem_centralizer_iff.mp (hZc hbZ) a ha
-    rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
-  calc
-    ⁅x, a * b⁆ = ⁅x, a⁆ * a * ⁅x, b⁆ * a⁻¹ := by
-      rw [commutatorElement_mul_right_eq_mul_conj]
-    _ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by group
-    _ = ⁅x, a⁆ * ⁅x, b⁆ := by rw [hconj]
-
-omit [(Q.subgroupOf M).Normal] in
 private theorem commutatorElement_inv_right_eq_inv
     (hc : Ctx M Q Z B) {x q : G} (hx : x ∈ Q) (hq : q ∈ Q) :
     ⁅x, q⁻¹⁆ = ⁅x, q⁆⁻¹ := by
@@ -329,7 +308,7 @@ private theorem exists_B_pairing_ne_zero {n : ℕ} (hn : 3 ≤ n)
         ⟨QuotientGroup.subsingleton_quotient_top, ⟨1⟩⟩
     rw [hq1] at hcard
     have hK2 : 1 < Nat.card K := Finite.one_lt_card
-    have hpow : 1 < Nat.card K ^ n := one_lt_pow' hK2 (by omega)
+    have hpow : 1 < Nat.card K ^ n := one_lt_pow hK2 (by omega)
     omega
   have hex : ∃ a ∈ X₂, ∃ s ∈ XbarPre M Q Z B, M₀.π ⁅a, s⁆ ≠ 0 := by
     by_contra hcon

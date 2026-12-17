@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicEndgame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,17 +23,17 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
 theorem mem_normalizer_conj_of_commute' (hA : standardComponentIsStandard A) {g t c : G}
     (ht : t ∈ rightConjugate (centralizer (A : Set G)) g) (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1)
     (hc : c * t = t * c) : c ∈ normalizer (rightConjugate A g : Set G) := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA
-  have h := mem_normalizer_of_commute_of_tightlyEmbedded (tightlyEmbedded_rightConjugate' hK g)
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA
+  have h := mem_normalizer_of_commute_of_tightlyEmbedded (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g)
     ht ht1 ht2 hc
-  rw [mem_normalizer_conj_iff] at h ⊢
+  rw [RankTwoOddLie.mem_normalizer_rightConjugate_iff'] at h ⊢
   rwa [hA.2.2.2.1] at h
 
 omit [Finite G] in
 theorem eq_one_of_mem_inf' (hA : standardComponentIsStandard A) {y z : G}
     (hy : y ∉ normalizer (A : Set G)) (hzK : z ∈ centralizer (A : Set G))
     (hzy : z ∈ rightConjugate (centralizer (A : Set G)) y) (hz2 : z ^ 2 = 1) : z = 1 := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hyK : y ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.2.2.2.1]
     exact hy
@@ -40,11 +47,11 @@ theorem inf_centralizer_eq_bot' (hA : standardComponentIsStandard A) {g : G}
     (hg : g ∉ normalizer (A : Set G)) {T : Subgroup G} (hT : IsPGroup 2 T)
     (hTK : T ≤ rightConjugate (centralizer (A : Set G)) g) :
     T ⊓ centralizer (A : Set G) = ⊥ := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.2.2.2.1]
     exact hg
-  exact two_subgroup_of_odd_eq_bot _ (centralizer (A : Set G) ⊓
+  exact two_in_odd_eq_bot _ (centralizer (A : Set G) ⊓
     rightConjugate (centralizer (A : Set G)) g) hT.to_inf_left (hK.2 g hgK)
     (le_inf inf_le_right (inf_le_left.trans hTK))
 
@@ -56,12 +63,12 @@ theorem exc_of_overlap (hA : standardComponentIsStandard A) {W : Type*} [Group W
     (hTab : ∀ x ∈ T, x ^ 2 = 1) (hT4 : 4 ≤ Nat.card T) :
     Exc ((T.subgroupOf (normalizer (A : Set G))).map ψ) := by
   by_contra hExc
-  have hK := tightlyEmbedded_centralizer_of_standard hA
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hTK : T ≤ rightConjugate (centralizer (A : Set G)) g := hT.le.trans inf_le_left
   have hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c →
       c ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) :=
     fun t ht ht1 c _ hct => mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hTK ht) ht1 (hTab t ht) hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hTK ht) ht1 (hTab t ht) hct
   refine not_yWitness_map hψ hT hTab hQ (hc _ ?_ ?_ hExc)
   · refine ⟨⟨⟨?_⟩⟩, ?_⟩
     · rintro ⟨_, x, hx, rfl⟩ ⟨_, y, hy, rfl⟩
@@ -70,7 +77,7 @@ theorem exc_of_overlap (hA : standardComponentIsStandard A) {W : Type*} [Group W
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact commute_of_sq_eq_one hTab hx hy
+      exact FooteLit.commute_of_sq_eq_one hTab hx hy
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by simpa using hTab _ hx)
@@ -102,7 +109,7 @@ theorem exc_of_overlap_conj (hA : standardComponentIsStandard A) {W : Type*} [Gr
   have hN : rightConjugate T' g⁻¹ ≤ normalizer (A : Set G) := by
     intro x hx
     have hx' := hTN ((mem_rightConjugate_iff _ g⁻¹ x).mp hx)
-    rw [mem_normalizer_conj_iff] at hx'
+    rw [RankTwoOddLie.mem_normalizer_rightConjugate_iff'] at hx'
     simpa [mul_assoc] using hx'
   refine exc_of_overlap hA hψ hc hyg (hT2.of_le (le_inf hT2.le hN) inf_le_left) ?_ ?_
   · intro x hx
@@ -181,7 +188,7 @@ theorem false_of_endgame_out (hA : standardComponentIsStandard A)
     intro y hy
     obtain ⟨ey, hey, heyψ⟩ := mem_of_excClass hw (m := ⟨y, hTN hy⟩) hy
     refine commute_conj_of_map hψ hZ (s := t) (y := ⟨y, hTN hy⟩) haA
-      (y' := aN⁻¹ * ⟨y, hTN hy⟩ * aN) rfl (commute_of_sq_eq_one hTab htT hy) ht2
+      (y' := aN⁻¹ * ⟨y, hTN hy⟩ * aN) rfl (FooteLit.commute_of_sq_eq_one hTab htT hy) ht2
       (hTab y hy) htX ?_
     apply Subtype.ext
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, htψ, heyψ, haψ]
@@ -210,7 +217,7 @@ theorem false_of_endgame_out (hA : standardComponentIsStandard A)
         _ = (w * a₀ * w⁻¹)⁻¹⁻¹ * (w * ey * w⁻¹) * (w * a₀ * w⁻¹)⁻¹ * (w * e₀ * w⁻¹) := by
             group
     have h0 := commute_conj_of_map hψ hZ (s := t) (y := ⟨y, hTN hy⟩) (A.inv_mem haA)
-      (y' := aN'⁻¹ * ⟨y, hTN hy⟩ * aN') (by simp [haN']) (commute_of_sq_eq_one hTab htT hy)
+      (y' := aN'⁻¹ * ⟨y, hTN hy⟩ * aN') (by simp [haN']) (FooteLit.commute_of_sq_eq_one hTab htT hy)
       ht2 (hTab y hy) htX himg
     have hy'G : ((aN'⁻¹ * ⟨y, hTN hy⟩ * aN' : normalizer (A : Set G)) : G) = a * y * a⁻¹ := by
       simp [haN']
@@ -309,7 +316,7 @@ theorem false_of_endgame_out (hA : standardComponentIsStandard A)
     congr 1
     apply Subtype.ext
     simp only [Subgroup.coe_mul, conjNorm_apply, hL]
-    have hlA : ⁅b i, b j⁆ ∈ A := commElem_mem (hbA i) (hbA j)
+    have hlA : ⁅b i, b j⁆ ∈ A := commutatorElement_mem (hbA i) (hbA j)
     have hc' : ⁅b i, b j⁆ * (g⁻¹ * r₀ * g) = (g⁻¹ * r₀ * g) * ⁅b i, b j⁆ :=
       mem_centralizer_iff.mp hr _ hlA
     calc g * ⁅b i, b j⁆ * g⁻¹ * r₀ = g * (⁅b i, b j⁆ * (g⁻¹ * r₀ * g)) * g⁻¹ := by group
@@ -340,7 +347,7 @@ theorem false_of_endgame_out (hA : standardComponentIsStandard A)
     intro y z hy hz
     have h1 : Θ ⁅y, z⁆ ∈ R ⊓ centralizer (E₀ : Set (Equiv.Perm (Fin n))) := by
       rw [map_commutatorElement]
-      exact commElem_mem hy hz
+      exact commutatorElement_mem hy hz
     refine mem_inf.mpr ⟨?_, (mem_inf.mp h1).2⟩
     rw [hΘ', map_commutatorElement]
     have h2 : ((⁅φ y, φ z⁆ : ↥R) : Equiv.Perm (Fin n)) ∈ P := hcomm (φ y) (φ z)
@@ -407,7 +414,7 @@ theorem false_of_endgame_out (hA : standardComponentIsStandard A)
     have hVT := hT.eq_of_le le_sup_right (sup_le (zpowers_le.mpr ht'K) hT.le) hV
     have ht'T : (t' : G) ∈ T := by
       rw [← hVT]
-      exact mem_sup_left (mem_zpowers _)
+      exact Subgroup.mem_sup_left (mem_zpowers _)
     obtain ⟨e', he', he'ψ⟩ := mem_of_excClass hw ht'T
     apply hnot₀
     have h1 := ht'ψ.symm.trans he'ψ

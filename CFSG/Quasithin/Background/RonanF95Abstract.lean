@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanF95Lin2
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 
@@ -11,15 +13,6 @@ open Module
 namespace OrderTwoInv
 
 variable {A : Type*} [CommGroup A]
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem zmod2_add_self : ∀ w : ZMod 2, w + w = 0 := by decide
-
-theorem two_nsmul_additive (hexp : ∀ x : A, x * x = 1) (x : Additive A) :
-    (2 : ℕ) • x = 0 := by
-  rw [two_nsmul]
-  exact hexp (Additive.toMul x)
 
 abbrev addZMod2 (hexp : ∀ x : A, x * x = 1) : Module (ZMod 2) (Additive A) :=
   AddCommGroup.zmodModule (two_nsmul_additive hexp)
@@ -107,13 +100,13 @@ theorem beta_one_left {β : A → A → ZMod 2} (hβl : ∀ x y z, β (x * y) z 
     (z : A) : β 1 z = 0 := by
   have h := hβl 1 1 z
   rw [mul_one] at h
-  exact h.trans (zmod2_add_self _)
+  exact h.trans (two_add_self _)
 
 theorem beta_one_right {β : A → A → ZMod 2} (hβr : ∀ x y z, β x (y * z) = β x y + β x z)
     (z : A) : β z 1 = 0 := by
   have h := hβr z 1 1
   rw [mul_one] at h
-  exact h.trans (zmod2_add_self _)
+  exact h.trans (two_add_self _)
 
 @[expose] noncomputable def formB [Module (ZMod 2) (Additive A)] (β : A → A → ZMod 2)
     (hβl : ∀ x y z, β (x * y) z = β x z + β y z) (hβr : ∀ x y z, β x (y * z) = β x y + β x z) :

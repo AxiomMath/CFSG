@@ -25,17 +25,17 @@ theorem local_centralizer_card_dvd_support_centralizer
     (hsupport :
       12 ≤
         (((((u : T) : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card)) :
+          Equiv.Perm X).supportFinset.card)) :
     let g : Equiv.Perm X :=
       (((u : T) : fixingSubgroup P s) : P)
-    let gSupport : Equiv.Perm g.support :=
-      g.subtypePerm (fun _ => g.apply_mem_support)
+    let gSupport : Equiv.Perm g.supportFinset :=
+      g.subtypePerm (fun _ => g.apply_mem_supportFinset)
     Nat.card
         (Subgroup.centralizer
           (T : Set (fixingSubgroup P s))) ∣
       Nat.card
         (Subgroup.centralizer
-          ({gSupport} : Set (Equiv.Perm g.support))) := by
+          ({gSupport} : Set (Equiv.Perm g.supportFinset))) := by
   classical
   dsimp
   let H : Subgroup P := fixingSubgroup P s
@@ -69,15 +69,15 @@ theorem local_centralizer_card_dvd_support_centralizer
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (Degree19.centralizerToSupport g).comp centMap
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hsupportMapMem :
       ∀ q : C, supportMap q ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro q
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -95,11 +95,11 @@ theorem local_centralizer_card_dvd_support_centralizer
       C →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hsupportCentMapInjective :
       Function.Injective supportCentMap := by
@@ -121,30 +121,30 @@ theorem local_centralizer_card_dvd_support_centralizer
     let wP : P := wH
     let wPerm : Equiv.Perm X := wP
     have hwFixSupport :
-        ∀ x ∈ g.support, wPerm x = x := by
+        ∀ x ∈ g.supportFinset, wPerm x = x := by
       intro x hx
       have happ :=
         congrFun
           (congrArg DFunLike.coe hwSupportOne)
-          (⟨x, hx⟩ : g.support)
+          (⟨x, hx⟩ : g.supportFinset)
       exact congrArg Subtype.val happ
     have hwFixS :
         ∀ x ∈ s, wPerm x = x := by
       exact (mem_fixingSubgroup_iff P).mp wH.prop
     have hSupportDisjoint :
-        Disjoint (g.support : Set X) s := by
+        Disjoint (g.supportFinset : Set X) s := by
       rw [Set.disjoint_left]
       intro x hxg hxs
       exact
-        Equiv.Perm.mem_support.mp hxg
+        Equiv.Perm.mem_supportFinset_iff.mp hxg
           ((mem_fixingSubgroup_iff P).mp
             (u : H).prop x hxs)
-    let U : Set X := (g.support : Set X) ∪ s
+    let U : Set X := (g.supportFinset : Set X) ∪ s
     have hUncard :
-        U.ncard = g.support.card + 5 := by
+        U.ncard = g.supportFinset.card + 5 := by
       change
-        ((g.support : Set X) ∪ s).ncard =
-          g.support.card + 5
+        ((g.supportFinset : Set X) ∪ s).ncard =
+          g.supportFinset.card + 5
       rw [Set.ncard_union_eq hSupportDisjoint,
         Set.ncard_coe_finset, hs]
     have hUcomplCard :
@@ -153,20 +153,20 @@ theorem local_centralizer_card_dvd_support_centralizer
       rw [Nat.card_eq_fintype_card, hcard] at htotal
       omega
     have hUcomplLe : Uᶜ.ncard ≤ 7 := by
-      have hsupport' : 12 ≤ g.support.card := by
+      have hsupport' : 12 ≤ g.supportFinset.card := by
         simpa only [g, H] using hsupport
       omega
     have hwSupportSubset :
-        (wPerm.support : Set X) ⊆ Uᶜ := by
+        (wPerm.supportFinset : Set X) ⊆ Uᶜ := by
       intro x hx
       rw [Set.mem_compl_iff]
       intro hxU
-      apply Equiv.Perm.mem_support.mp hx
+      apply Equiv.Perm.mem_supportFinset_iff.mp hx
       rcases hxU with hxg | hxs
       · exact hwFixSupport x hxg
       · exact hwFixS x hxs
     have hwSupportCard :
-        wPerm.support.card ≤ 7 := by
+        wPerm.supportFinset.card ≤ 7 := by
       rw [← Set.ncard_coe_finset]
       exact
         (Set.ncard_le_ncard hwSupportSubset).trans

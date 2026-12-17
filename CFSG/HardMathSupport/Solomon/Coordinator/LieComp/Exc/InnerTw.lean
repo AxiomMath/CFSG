@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.InnerUntw
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyTw
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -45,7 +46,7 @@ theorem lieCompExport_inner_twE6 (hres : ExcRationalLieTypes) {ℓ f : ℕ} (h�
       (twistedE6InndiagConj_apply h) (by rw [← Subgroup.coe_pow, hp1]; rfl)
       (fun h' => hh1 (Subtype.ext h'))
   exact lieCompExport_of_langSetup hres S ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
       (natCast_ne_zero_algebraicClosure_of_ne hℓ Nat.prime_three hK hpℓ)
       (fun h => absurd h (by decide)) hT hap h1) hlayer hAC
 
@@ -67,7 +68,7 @@ theorem lieCompExport_inner_triD4 (hres : ExcRationalLieTypes) {ℓ f : ℕ} (h�
     exists_langSetup_of_inner_triD4_of_prime hℓ hf hK σ hσ Nat.prime_three hpℓ hp₀ hp₀ℓ hq₀
       hmon x hxp hx1
   exact lieCompExport_of_langSetup hres S ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
       (natCast_ne_zero_algebraicClosure_of_ne hℓ Nat.prime_three hK hpℓ)
       (fun h => absurd h (by decide)) hT hap h1) hlayer hAC
 

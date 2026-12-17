@@ -130,12 +130,6 @@ theorem kTab_get {j : Nat} (hj : j < 3456) :
   rw [kTab_eq]
   exact keyTab_getD kEls_inj (by rw [kEls_size]; exact hj) 3456
 
-theorem eqA_self (t : Array Nat) : eqA 1782 t t = true := by
-  unfold eqA
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem kStep_true {i s : Nat} (hi : i < 3456) (hs : s < 4) : kStep i s = true := by
   obtain ⟨hq, he⟩ := rec.2.1 i hi s hs
   have hy : compA 1782 kGens[s]! kEls[i]! = kEls[SuzRKPOS (4 * i + s)]! := by

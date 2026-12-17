@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyEight
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -97,7 +98,7 @@ theorem gap_18_4_ii_aSet (D : Data G) (V : Subgroup G) (hV : IsElemAbelian 2 V)
     le_stabTil hp125.pairFacts.le_normalizer (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have hAst : A ≤ stabTil ⊥ V := hAM.trans hMst
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   exact s16c167_barSub_mem_calABar_of_le hV rfl hAM hAst hAel hAbar hall
 
 variable {W : Type} [CommGroup W] [Finite W]

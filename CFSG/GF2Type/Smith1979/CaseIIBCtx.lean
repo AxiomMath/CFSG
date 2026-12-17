@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,9 +14,6 @@ namespace PhaseB
 open Module QuadraticMap
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem polar_self_eq_zero (q : QuadraticForm (ZMod 2) V) (x : V) : polar q x x = 0 := by
-  rw [polar_self, two_nsmul, ZModModule.add_self]
 
 theorem polarBilin_isRefl (q : QuadraticForm (ZMod 2) V) : (polarBilin q).IsRefl := fun x y h => by
   rw [polarBilin_apply_apply] at h ⊢
@@ -50,26 +48,6 @@ theorem mem_Asp {q : QuadraticForm (ZMod 2) V} {a x : V} : x ∈ Asp q a ↔ pol
   · intro h n hn
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hn
     simp [h]
-
-theorem finrank_map_add_finrank_inf_ker [FiniteDimensional (ZMod 2) V] (f : V →ₗ[ZMod 2] V)
-    (P : Submodule (ZMod 2) V) :
-    finrank (ZMod 2) (P.map f) + finrank (ZMod 2) ↥(P ⊓ LinearMap.ker f) =
-      finrank (ZMod 2) P := by
-  let φ : P →ₗ[ZMod 2] V := f.comp P.subtype
-  have hrange : LinearMap.range φ = P.map f := by
-    rw [LinearMap.range_comp, Submodule.range_subtype]
-  have hker : (LinearMap.ker φ).map P.subtype = P ⊓ LinearMap.ker f := by
-    ext v
-    rw [Submodule.mem_map, Submodule.mem_inf]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨w.2, hw⟩
-    · rintro ⟨hv, hfix⟩
-      exact ⟨⟨v, hv⟩, hfix, rfl⟩
-  have h := LinearMap.finrank_range_add_finrank_ker φ
-  rw [hrange] at h
-  rw [← hker, Submodule.finrank_map_subtype_eq]
-  exact h
 
 @[expose] def Rsp (q : QuadraticForm (ZMod 2) V) (a : V) (s : V ≃ₗ[ZMod 2] V) :
     Submodule (ZMod 2) V :=

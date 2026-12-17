@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Fi22Twist.SrchFacts
 public import Certificates.Kernel.Sporadic.Fi22.N3153Final
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,15 +17,6 @@ open CFSG.Monster.B.Fischer CertificateChecks.KernelSpor
 set_option maxRecDepth 400000
 
 
-theorem fld1 (N y : ℕ) : fld(N, y, 1) = (N.testBit y).toNat := by
-  have h : Nat.testBit N y = ((N >>> y) &&& 1 != 0) := by
-    unfold Nat.testBit
-    rw [Nat.and_comm]
-  rw [h]
-  change (N >>> y) &&& 1 = _
-  have hl : (N >>> y) &&& 1 ≤ 1 := Nat.and_le_right
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hl with e | e <;> rw [e] <;> rfl
-
 theorem eb_inv {g : Equiv.Perm (Fin 3510)} (hg : g ∈ fi22P) :
     ∀ x < 3510, ∀ y < 3510, eb CFSG.KD.N3153.M (pt (MonoidHom.id _) g x)
       (pt (MonoidHom.id _) g y) = eb CFSG.KD.N3153.M x y := by
@@ -34,7 +27,7 @@ theorem eb_inv {g : Equiv.Perm (Fin 3510)} (hg : g ∈ fi22P) :
   rw [N3153.nbr_eq, CFSG.KC.Fi22Snd.rowsArr_get hx,
     CFSG.KC.Fi22Snd.rowsArr_get (g ⟨x, hx⟩).2] at k
   unfold eb
-  rw [fld1, fld1, pt, pt, dite_eq_left hx, dite_eq_left hy, MonoidHom.id_apply,
+  rw [CFSG.fld_bit, CFSG.fld_bit, pt, pt, dite_eq_left hx, dite_eq_left hy, MonoidHom.id_apply,
     CFSG.KC.Fi22Snd.row_mask (N3153.rows _ (g ⟨x, hx⟩).2), CFSG.KC.Fi22Snd.row_mask (N3153.rows x hx)]
   change (decide (((g ⟨y, hy⟩ : Fin 3510) : ℕ) ∈ _)).toNat = (decide (y ∈ _)).toNat
   rw [decide_eq_decide.2 k.symm]
@@ -64,7 +57,7 @@ theorem jx_rel {j : ℕ} (hj : j < 5) :
   unfold ch431009jx_ at h
   beta_reduce at h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
-  rw [CFSG.KC.Fi22Twist.strictB_eq, CFSG.KC.Fi22Twist.strictB_eq] at h
+  rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
@@ -155,7 +148,7 @@ theorem pass_node {M Dj : ℕ → ℕ} {a φ : ℕ → ℕ} {H d k : ℕ} (hd : 
       hadj _ (hDlt e he _ (bp_lt m (by omega))) _ (bp_lt d (by omega))]
   have r1 := relK_intro hR k2 fun e he l hl => hD e he _ (bp_lt l (by omega))
   unfold passL
-  rw [strictB_eqL, hv, m1, r1]
+  rw [Orb.strictB_eq, hv, m1, r1]
   rfl
 
 @[expose] noncomputable def aN (r x : ℕ) : ℕ :=
@@ -214,7 +207,7 @@ theorem node_step {j n : ℕ} (hj : j < 5) (hn : n < 212) (hjn : fld(LF n, 56, 2
   obtain ⟨t, ht, hft, hch⟩ := hall k hk hp
   refine ⟨t, ht, ?_⟩
   unfold childL at hch
-  simp only [strictB_eqL] at hch
+  simp only [Orb.strictB_eq] at hch
   obtain ⟨h1, hch⟩ := (bAnd_iff _ _).1 hch
   obtain ⟨h2, hch⟩ := (bAnd_iff _ _).1 hch
   obtain ⟨h3, hch⟩ := (bAnd_iff _ _).1 hch
@@ -233,11 +226,11 @@ theorem node_step {j n : ℕ} (hj : j < 5) (hn : n < 212) (hjn : fld(LF n, 56, 2
   refine ⟨fun mm hmm => Nat.eq_of_beq_eq_true (allBlk_spec0 h1 mm hmm), fun hd2 => ?_,
     fun hd2 => ?_, hfi, ?_⟩
   · have hc2 : c = LF ci := by
-      rw [← hcc, blt_tt hd2]
-    rw [blt_tt hd2, hc2] at h5
+      rw [← hcc, CFSG.blt_t hd2]
+    rw [CFSG.blt_t hd2, hc2] at h5
     obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 h5
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2⟩
-  · rw [blt_ff (a := d) (b := 2) (by omega)] at h5
+  · rw [CFSG.blt_f (a := d) (b := 2) (by omega)] at h5
     obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 h5
     exact ⟨Nat.le_of_ble_eq_true e1, Nat.le_of_ble_eq_true e2⟩
   · obtain ⟨s, hs, hsx⟩ := tc_mem _ hfi

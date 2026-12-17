@@ -3,19 +3,13 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicZStar
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
 namespace CFSG.QuasithinUnique.K1
 
 open CFSG.Open
-
-theorem even_card_of_simple_nonabelian {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : Even (Nat.card X) := by
-  by_contra hodd
-  have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.mp hodd)
-  obtain ⟨a, b, hab⟩ := h
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
 
 theorem nonabelian_quotient_of_not_centralizes {G : Type} [Group G] {L : Subgroup G}
     (hperf : Group.IsPerfect L) {w : G} (hnc : ¬ L ≤ Subgroup.centralizer ({w} : Set G)) :
@@ -54,7 +48,7 @@ theorem false_of_simple_of_noStronglyClosed {G : Type} [Group G] [Finite G] {H S
   have hperf : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr h.perfect
   have hsimple : IsSimpleGroup (L ⧸ Subgroup.center L) := e.isSimpleGroup
   have heven : Even (Nat.card (L ⧸ Subgroup.center L)) :=
-    even_card_of_simple_nonabelian (nonabelian_quotient_of_not_centralizes hperf hnc)
+    Walter.even_card_of_isSimpleGroup (nonabelian_quotient_of_not_centralizes hperf hnc)
   have hodd := oddCoreFree_of_simple_even heven
   have hX := NoStronglyClosedElemAbelian.of_mulEquiv e hY
   have hall := centralizes_of_noStronglyClosed h.sylow h.le_S h.elem h.closed h.le_H hperf

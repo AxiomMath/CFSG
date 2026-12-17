@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.proposition_10_11_b
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -103,7 +105,7 @@ public theorem CFSG.section10_le_normalizer_msigma
     {M : Subgroup G} :
     M ≤ Subgroup.normalizer (section10Msigma M : Set G) := by
   rw [section10_msigma_eq_piCoreIn]
-  exact section8_le_normalizer_piCoreIn_of_le_normalizer
+  exact CFSG.le_normalizer_piCoreIn_of_le_normalizer
     (G := G) (π := section10SigmaPrimes M) (H := M) (P := M)
     (by
       intro x hx
@@ -129,7 +131,7 @@ public theorem CFSG.section10_le_normalizer_sigma_compl_fitting_core
       Subgroup.normalizer (F : Set G) ≤
         Subgroup.normalizer ((ZF.map F.subtype : Subgroup G) : Set G) := by
     exact
-      section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+      CFSG.normalizer_le_normalizer_map_characteristic
         (G := G) F ZF
   exact (section10_le_normalizer_fitting (G := G) M).trans (by
     simpa [F, ZF, piCoreIn] using hnormFZ)
@@ -292,30 +294,8 @@ public theorem CFSG.section10_fitting_le_msigma_sup_sigma_compl_fitting_core
     hsup_le_K (htop_le_sup (Subgroup.mem_top xF))
   simpa [K, F, S, Z, Subgroup.mem_subgroupOf] using hxK
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_le_centralizer_sup_of_le_centralizers
-    {R A B : Subgroup G}
-    (hRA : R ≤ Subgroup.centralizer (A : Set G))
-    (hRB : R ≤ Subgroup.centralizer (B : Set G)) :
-    R ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro r hr
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  intro x hx
-  rcases hx with hxA | hxB
-  · exact Subgroup.mem_centralizer_iff.mp (hRA hr) x hxA
-  · exact Subgroup.mem_centralizer_iff.mp (hRB hr) x hxB
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_le_centralizer_of_le_centralizer
-    {A S : Subgroup G} (hSC : S ≤ Subgroup.centralizer (A : Set G)) :
-    A ≤ Subgroup.centralizer (S : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  exact (Subgroup.mem_centralizer_iff.mp (hSC hs) a ha).symm
-
 omit [IsMinCE G] in
-private theorem CFSG.section10_pSubgroup_le_centralizer_piSubgroup_of_nilpotent_overgroup
+public theorem CFSG.section10_pSubgroup_le_centralizer_piSubgroup_of_nilpotent_overgroup
     {π : Set Nat.Primes} {L P X : Subgroup G} {p : Nat.Primes}
     (hpπ : p ∉ π) (hLnil : Group.IsNilpotent L) (hPL : P ≤ L) (hXL : X ≤ L)
     (hPp : IsPGroup p.val P) (hXπ : IsPiSubgroup (G := G) π X) :
@@ -362,7 +342,7 @@ private theorem CFSG.section10_pSubgroup_le_centralizer_piSubgroup_of_nilpotent_
       section10_pSubgroup_le_centralizer_of_nilpotent_overgroup
         (G := G) hpq hLnil hPL hQL hPp hQq
     have hQcentP : Q ≤ Subgroup.centralizer (P : Set G) :=
-      section10_le_centralizer_of_le_centralizer (G := G) hPcentQ
+      CFSG.le_centralizer_comm (M := G) hPcentQ
     intro x hx
     change ((x : X) : G) ∈ Subgroup.centralizer (P : Set G)
     exact hQcentP (Subgroup.mem_map_of_mem X.subtype (by simpa [q] using hx))
@@ -372,7 +352,7 @@ private theorem CFSG.section10_pSubgroup_le_centralizer_piSubgroup_of_nilpotent_
     have hxC : xX ∈ (Subgroup.centralizer (P : Set G)).comap X.subtype :=
       hsup_le_cent (htop_le_sup (Subgroup.mem_top xX))
     simpa [xX, Subgroup.mem_subgroupOf] using hxC
-  exact section10_le_centralizer_of_le_centralizer (G := G) hXcentP
+  exact CFSG.le_centralizer_comm (M := G) hXcentP
 
 omit [IsMinCE G] in
 public theorem CFSG.section10_isPiSubgroup_le_centralizer_of_nilpotent_disjoint
@@ -431,7 +411,7 @@ public theorem CFSG.section10_isPiSubgroup_le_centralizer_of_nilpotent_disjoint
   simpa [aA, Subgroup.mem_subgroupOf] using haC
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_ambientDerived_le_centralizer_of_cyclic_normal
+public theorem CFSG.section10_ambientDerived_le_centralizer_of_cyclic_normal
     {M Z : Subgroup G} (hZleM : Z ≤ M)
     (hZnormM : (Z.subgroupOf M).Normal) (hZcyc : IsCyclic Z) :
     ambientDerivedSubgroup M ≤ Subgroup.centralizer (Z : Set G) := by
@@ -495,7 +475,7 @@ public theorem CFSG.proposition_10_11_c
   have hDleK : D ≤ K :=
     hDleC.trans (by intro x hx; exact hx.1)
   have hDleM : D ≤ M :=
-    inf_le_right.trans section10_ambientDerivedSubgroup_le_base
+    inf_le_right.trans CFSG.section15_ambientDerived_le
   have hDπ : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ D := by
     intro p hp
     exact hKσ p (hp.trans (Subgroup.card_dvd_of_le hDleK))
@@ -508,7 +488,7 @@ public theorem CFSG.proposition_10_11_c
         (G := G) hZleM hZnormM hZcyc
   have hDcentSup :
       D ≤ Subgroup.centralizer ((section10Msigma M ⊔ Z : Subgroup G) : Set G) :=
-    section10_le_centralizer_sup_of_le_centralizers hDcentS hDcentZ
+    Subgroup.le_centralizer_sup_of_le_centralizers hDcentS hDcentZ
   have hFleSup : F ≤ section10Msigma M ⊔ Z := by
     simpa [F, Z] using
       section10_fitting_le_msigma_sup_sigma_compl_fitting_core (G := G) M
@@ -538,7 +518,7 @@ public theorem CFSG.proposition_10_11_c
     exact Subgroup.mem_map.mpr ⟨xM, hxFit, rfl⟩
   have hF_norm_D : F ≤ Subgroup.normalizer (D : Set G) := by
     exact
-      (section10_le_centralizer_of_le_centralizer hDcentF).trans
+      (CFSG.le_centralizer_comm hDcentF).trans
         (centralizer_le_normalizer D)
   have hDnormF : (D.subgroupOf F).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDleF).mpr hF_norm_D
@@ -558,7 +538,7 @@ public theorem CFSG.proposition_10_11_c
     have hnormZ_le_normD :
         Subgroup.normalizer (Z : Set G) ≤ Subgroup.normalizer (D : Set G) := by
       have hnorm :=
-        section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+        CFSG.normalizer_le_normalizer_map_characteristic
           (G := G) Z DZ
       have hmap_eq : (DZ.map Z.subtype : Subgroup G) = D := by
         calc

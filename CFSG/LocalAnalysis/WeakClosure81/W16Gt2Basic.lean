@@ -63,7 +63,7 @@ theorem comm_V_R_le (c : Cfg1620 M V₀ V U S R H g B) : ⁅V, R⁆ ≤ V₀ := 
   rw [Subgroup.commutator_le]
   intro v hv r hr
   have hrC : r ∈ F11.CTilde M V₀ V := c.sylow.le hr
-  have hcomm : ⁅r, v⁆ ∈ V₀ := (FourteenTwo.mem_cTilde_iff_comm.1 hrC).2.2 v hv
+  have hcomm : ⁅r, v⁆ ∈ V₀ := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hrC).2.2 v hv
   rw [← commutatorElement_inv r v]
   exact V₀.inv_mem hcomm
 

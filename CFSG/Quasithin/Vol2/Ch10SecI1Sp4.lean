@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.LieType.Steinberg.CentralExt.PSpEvenMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -16,20 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem comm_mul_center_left {x b k : G} (hk : k ∈ Subgroup.center G) : ⁅x * k, b⁆ = ⁅x, b⁆ := by
-  have hkb : k * b = b * k := (Subgroup.mem_center_iff.mp hk b).symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * k * b * (k⁻¹ * x⁻¹) * b⁻¹ = x * (k * b) * k⁻¹ * x⁻¹ * b⁻¹ := by group
-    _ = x * (b * k) * k⁻¹ * x⁻¹ * b⁻¹ := by rw [hkb]
-    _ = x * b * x⁻¹ * b⁻¹ := by group
-
-theorem comm_mul_center_right {x y k : G} (hk : k ∈ Subgroup.center G) : ⁅x, y * k⁆ = ⁅x, y⁆ := by
-  have hkx : k * x⁻¹ = x⁻¹ * k := (Subgroup.mem_center_iff.mp hk x⁻¹).symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * (y * k) * x⁻¹ * (k⁻¹ * y⁻¹) = x * y * (k * x⁻¹) * k⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * k) * k⁻¹ * y⁻¹ := by rw [hkx]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem injective_of_section {L S : Type*} [Group L] [Group S] (φ : L →* S)
     (hperf : commutator L = ⊤) (hker : φ.ker ≤ Subgroup.center L) (σ : S →* L)
     (hσ : ∀ g, φ (σ g) = g) : Function.Injective φ := by
@@ -42,7 +30,7 @@ theorem injective_of_section {L S : Type*} [Group L] [Group S] (φ : L →* S)
       calc ⁅a, b⁆ = ⁅σ (φ a) * ((σ (φ a))⁻¹ * a), σ (φ b) * ((σ (φ b))⁻¹ * b)⁆ := by
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
         _ = ⁅σ (φ a), σ (φ b)⁆ := by
-            rw [comm_mul_center_left (hker (hk a)), comm_mul_center_right (hker (hk b))]
+            rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hker (hk a)), StandardType.TwoLocalAt.commutatorElement_mul_center_right (hker (hk b))]
     rw [e, ← map_commutatorElement]
     exact MonoidHom.mem_range.mpr ⟨_, rfl⟩
   have htop : σ.range = ⊤ := top_le_iff.mp (hperf ▸ hcomm)

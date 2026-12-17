@@ -18,25 +18,6 @@ open CFSG CFSG.Assembly
 section Classification
 
 
-private theorem ggF4N2_five_dvd_card_J
-    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    {y : G} {K : Subgroup G}
-    {Rd Ra : Prop} (hR : GGSecFiveRestGen 5 B Bs x L D J Rd Ra) (hNbr : GGNbr 5 B x D J y K)
-    (hL : GGCentralImage .POmegaMinus 4 2 L) (hK : GGCentralImage .PSL 6 2 K) :
-    5 ∣ Nat.card J := by
-  obtain ⟨-, ⟨F0, hField0, hFinite0, hChar0, hF0, ⟨eJ⟩⟩, -⟩ :=
-    ggF4N2J_original_mixed_recognition hR hNbr hL hK
-  let : Field F0 := hField0
-  let : Finite F0 := hFinite0
-  have hcardJ : Nat.card J = Nat.card (Matrix.SpecialLinearGroup (Fin 4) F0) :=
-    Nat.card_congr eJ.toEquiv
-  rw [hcardJ, CFSG.OrderReductions.LinearOrders.card_specialLinear F0 4 (by norm_num), hF0]
-  have hmem : (2 : ℕ) ∈ Finset.Icc 2 4 := by norm_num
-  have hfactor : 5 ∣ 4 ^ 2 - 1 := by norm_num
-  have hprod : 5 ∣ ∏ index ∈ Finset.Icc 2 4, (4 ^ index - 1) :=
-    hfactor.trans (Finset.dvd_prod_of_mem (fun index : ℕ => 4 ^ index - 1) hmem)
-  exact dvd_mul_of_dvd_right hprod 4096
-
 theorem ggF4N2_nbr_centralImage (hLB : GGLBalanceInput)
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     {y : G} {K : Subgroup G}
@@ -49,7 +30,7 @@ theorem ggF4N2_nbr_centralImage (hLB : GGLBalanceInput)
   have hYinn : GGInnerDiagOn Bs Y := hR.2.2.1.2 z Y hNY
   have hJY : J ≤ Y :=
     (N2KAllNeighborComponent.arbitrary_neighbor_component hR hNbr hL hK hLB z Y hNY).1
-  have hpJ : 5 ∣ Nat.card J := ggF4N2_five_dvd_card_J hR hNbr hL hK
+  have hpJ : 5 ∣ Nat.card J := N2KAllNeighborComponent.five_dvd_card_original_J hR hNbr hL hK
   have hI1 : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D :=
     (ggF4N2_D_eq_Bs_inf_centralizer_J hR hL).ge
   have hΛJ : LargeEvenInLambda2 ⟨.A, 3, 2⟩ := by

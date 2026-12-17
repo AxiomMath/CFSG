@@ -12,18 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.Open Subgroup
 open CFSG.GroupTheory.ThreeTranspositions (HasE9)
 
-private theorem n924x_card_psl2 {Y : Type} [Group Y] {m : ℕ}
-    (h : StatedClassicalModel Y .PSL 2 2 m) :
-    Nat.card Y = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-  have hf : 1 ≤ m := h.1.2.1
-  have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
-  have hodd : Odd (2 ^ m - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (n := 1) le_rfl
-  have hgcd : Nat.gcd 2 (2 ^ m - 1) = 1 := Nat.coprime_two_left.mpr hodd
-  rw [h1]
-  unfold CFSG.Open.ordA
-  norm_num [Finset.Icc_self, hgcd]
-
 theorem mem_of_isPGroup_three_of_isL2_normal {Z : Type} [Group Z] [Finite Z] {X : Subgroup Z}
     {m : ℕ} (hXn : X.Normal) (hX : IsL2 ↥X m) (hZ : ¬ HasE9 Z) {z : Z}
     (hz : IsPGroup 3 (Subgroup.zpowers z)) : z ∈ X := by
@@ -33,7 +21,7 @@ theorem mem_of_isPGroup_three_of_isL2_normal {Z : Type} [Group Z] [Finite Z] {X 
   have hmodel : StatedClassicalModel ↥X .PSL 2 2 m := hSC.statedClassicalModel (by decide)
   have hsimple : IsSimpleGroup ↥X :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hSC
-  have hcard : Nat.card ↥X = 2 ^ m * ((2 ^ m) ^ 2 - 1) := n924x_card_psl2 hmodel
+  have hcard : Nat.card ↥X = 2 ^ m * ((2 ^ m) ^ 2 - 1) := F09.n924_card_psl2 hmodel
   have hm : 2 ≤ m := by
     have h1 : 1 ≤ m := hmodel.1.2.1
     have hne : (2, 2 ^ m) ≠ (2, 2) := hmodel.1.2.2.2.1

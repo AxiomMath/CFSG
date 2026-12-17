@@ -5,6 +5,10 @@ public import CFSG.GH74.KGroups.U33
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import Certificates.Certificate7137
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -17,10 +21,10 @@ theorem factorization_seven {m : ℕ} (hm : m ∣ 27) : (224 * m).factorization 
   have h7 : ¬ 7 ∣ m := fun h => by
     have := Nat.dvd_trans h hm
     norm_num at this
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h7,
     show (224 : ℕ) = 2 ^ 5 * 7 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    add_apply, Nat.factorization_pow, smul_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2),
     Nat.Prime.factorization_self (by decide : Nat.Prime 7)]
   simp
@@ -44,7 +48,7 @@ theorem eq_top_of_dvd_card {D : Type*} [Group D] [Finite D] (hD : Nat.card D = 6
       H.subtype_injective).toEquiv.symm, hQcard]
   let Q' : Sylow 7 D := Sylow.ofCard ((Q : Subgroup H).map H.subtype) (by
     rw [hQD, hD, show (6048 : ℕ) = 864 * 7 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 7),
+      (by norm_num), add_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 7),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 864)]; norm_num)
   have hQ' : (Q' : Subgroup D) = (Q : Subgroup H).map H.subtype := Sylow.coe_ofCard _ _
   set NH := Subgroup.normalizer ((Q : Subgroup H) : Set H) with hNH
@@ -108,7 +112,7 @@ theorem eq_top_of_dvd_card {D : Type*} [Group D] [Finite D] (hD : Nat.card D = 6
       rw [Nat.card_congr ((R : Subgroup H).equivMapOfInjective H.subtype
         H.subtype_injective).toEquiv.symm, R.card_eq_multiplicity, hm, factorization_seven hm27,
         hD, show (6048 : ℕ) = 864 * 7 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 7),
+        (by norm_num), add_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 7),
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 864)]
     let φ : Sylow 7 H → Sylow 7 D := fun R => Sylow.ofCard _ (hcard7 R)
     have hφ : ∀ R, ((φ R : Sylow 7 D) : Subgroup D) = (R : Subgroup H).map H.subtype :=
@@ -162,47 +166,9 @@ section Model
 
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33 CFSG.Sporadic.Schreier
 
-private theorem card_subgroup_eq_length' {S : Type*} [Group S] {E : Subgroup S} {El : List S}
-    (hEl : ∀ x, x ∈ E ↔ x ∈ El) (hnd : El.Nodup) : Nat.card E = El.length := by
-  classical
-  have hset : (E : Set S) = ↑El.toFinset := by
-    ext x
-    simp [hEl x]
-  have : Nat.card E = (E : Set S).ncard := Nat.card_coe_set_eq _
-  rw [this, hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd]
-
 theorem y7_mem : pa * pb ∈ QP.originalSubgroup := by
   rw [QP_closure]
   exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-
-theorem mem_normalizer_zpowers_iff {G : Type*} [Group G] [Finite G] {y g : G} :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) ↔
-      g * y * g⁻¹ ∈ Subgroup.zpowers y := by
-  constructor
-  · intro hg
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp (Subgroup.mem_zpowers y)
-  · intro hg
-    have hle : (Subgroup.zpowers y).map (MulAut.conj g).toMonoidHom ≤ Subgroup.zpowers y := by
-      rw [MonoidHom.map_zpowers]
-      exact Subgroup.zpowers_le.mpr hg
-    have heq : (Subgroup.zpowers y).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers y :=
-      Subgroup.eq_of_le_of_card_ge hle (by
-        rw [Nat.card_congr ((Subgroup.zpowers y).equivMapOfInjective _
-          (MulAut.conj g).injective).toEquiv.symm])
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      exact hle ⟨h, hh, rfl⟩
-    · intro hh
-      rw [← heq] at hh
-      obtain ⟨h', hh', hhh⟩ := hh
-      have : h' = h := by
-        have := hhh
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-        exact mul_left_cancel (mul_right_cancel this)
-      rw [← this]
-      exact hh'
 
 theorem card_normalizer_y7 :
     Nat.card (Subgroup.normalizer ((Subgroup.zpowers (⟨pa * pb, y7_mem⟩ : ↥QP.originalSubgroup) :
@@ -247,7 +213,7 @@ theorem card_normalizer_y7 :
       apply Subtype.ext
       simp only [Subgroup.coe_pow, Subgroup.coe_mul, Subgroup.coe_inv, hyv]
       exact hgi.symm
-  have hcard := card_subgroup_eq_length' hmem
+  have hcard := card_eq_length_of_list hmem
     ((nodup_elemsT QP QP_ok).filter _)
   rw [hc] at hcard
   rw [← hcard, Nat.card_congr (N.equivMapOfInjective _
@@ -278,7 +244,7 @@ theorem card_normalizer_sylow_seven
     · rw [← hyv, h, OneMemClass.coe_one]
   let P₀ : Sylow 7 D := Sylow.ofCard Q₀ (by
     rw [hQ₀card, hDcard, show (6048 : ℕ) = 864 * 7 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 7),
+      (by norm_num), add_apply, Nat.Prime.factorization_self (by decide : Nat.Prime 7),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 864)]; norm_num)
   have hP₀ : (P₀ : Subgroup D) = Q₀ := Sylow.coe_ofCard _ _
   have h1 : (Subgroup.normalizer ((Q : Subgroup D) : Set D)).index =
@@ -300,17 +266,12 @@ theorem card_normalizer_sylow_seven
 
 end Model
 
-theorem card_subgroupOf_eq {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.inf_subgroupOf_right,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : H ⊓ K ≤ K)).toEquiv]
-
 theorem lem1211NNG2_holds :
     CFSG.Quasithin.H13.Lem1211NNG2 := by
   intro Y _ _ X P hX hP h7
   obtain ⟨hXcard, -, D, hDn, hDidx, hDpsu⟩ := hX
   obtain ⟨e⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (K := ↥D) (Or.inl ⟨by decide, hDpsu⟩)
-  have hDcard : Nat.card D = 6048 := CFSG.Quasithin.SBc11.card_of_isPSU_three_three hDpsu
+  have hDcard : Nat.card D = 6048 := Vol2.Ch11.SecA.card_of_isPSU_three hDpsu
   have hDs : IsSimpleGroup D :=
     CFSG.Quasithin.SBc11.isSimpleGroup_of_list (Or.inr (Or.inr hDpsu))
   obtain ⟨⟨hPX, S, hS, hNS⟩, hPne, -⟩ := hP
@@ -318,7 +279,7 @@ theorem lem1211NNG2_holds :
   have hScard : Nat.card S = 64 := by
     rw [CFSG.QuasithinUnique.IsSylowTwoOf.card_eq hS, CFSG.QuasithinUnique.twoPart, hXcard,
       show (12096 : ℕ) = 2 ^ 6 * 189 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      (by norm_num), add_apply, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 189)]
     norm_num
@@ -343,11 +304,11 @@ theorem lem1211NNG2_holds :
     · exact h
   have hmul : Nat.card ↥(D ⊓ P') * 2 = Nat.card P' := by
     have := Subgroup.card_mul_index (D.subgroupOf P')
-    rw [card_subgroupOf_eq] at this
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf] at this
     rw [show (D.subgroupOf P').index = D.relIndex P' from rfl, hrel] at this
     exact this
   have hH : 224 ∣ Nat.card (P'.subgroupOf D) := by
-    rw [card_subgroupOf_eq, inf_comm]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_comm]
     have h448 : 64 * 7 ∣ Nat.card P' :=
       Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h64 h7'
     rw [show (64 : ℕ) * 7 = 224 * 2 by norm_num] at h448

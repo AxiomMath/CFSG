@@ -232,7 +232,7 @@ theorem twinYKind3_general : TwinYKind3On (fun _ _ => True) := by
   have hex : ExactMembers3 (conjClass3 K) := hR.setup.1
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, isSubnormal_le hR.cls.subnormal⟩
+    ⟨hKΩ, Open.IsSubnormal.le hR.cls.subnormal⟩
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=
@@ -256,7 +256,7 @@ theorem twinYKind3_general : TwinYKind3On (fun _ _ => True) := by
     have hD4 : t' ≠ .trialityD4 := fun h =>
       false_of_g2d4_pair3 hΩ hex hP1u hO3u D hone hJu hJ₂u A.clsJ A.clsJ₂ A.hJ₂J hxo hadm hk
         (Or.inr h)
-    have hnA1 := not_psl_two_of_admissible3 hadm
+    have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
     have hsc := EX.singleClass_of_kind hk hft hadm hG2 hD4
     have hpc := EX.powCop3_of_kind hk hft hadm hG2 hD4
     obtain ⟨F, hF, hFinj, hFcomm, hFtwin⟩ := EX.twinFamily_of_family3 (ι' := Fin 2) hΩ hex hP1u

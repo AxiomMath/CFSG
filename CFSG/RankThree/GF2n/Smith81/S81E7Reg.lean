@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81E7S4
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearOddCentralizer
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -11,67 +12,6 @@ open CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley
 open CFSG.BenderSuzuki.MatrixGroups CFSG.ShultStronglyClosedTI.TwoCoreGrowth
 
 section Linear
-
-theorem exists_eq_add_smul_of_comm {K : Type*} [Field K] {m X : Matrix (Fin 2) (Fin 2) K}
-    (hm : ∀ c : K, m ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (hX : X * m = m * X) :
-    ∃ a b : K, X = a • (1 : Matrix (Fin 2) (Fin 2) K) + b • m := by
-  have e00 : X 0 0 * m 0 0 + X 0 1 * m 1 0 = m 0 0 * X 0 0 + m 0 1 * X 1 0 := by
-    have h := congrFun (congrFun hX 0) 0
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e01 : X 0 0 * m 0 1 + X 0 1 * m 1 1 = m 0 0 * X 0 1 + m 0 1 * X 1 1 := by
-    have h := congrFun (congrFun hX 0) 1
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e10 : X 1 0 * m 0 0 + X 1 1 * m 1 0 = m 1 0 * X 0 0 + m 1 1 * X 1 0 := by
-    have h := congrFun (congrFun hX 1) 0
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have hent : ∃ a b : K, X 0 0 = a + b * m 0 0 ∧ X 0 1 = b * m 0 1 ∧
-      X 1 0 = b * m 1 0 ∧ X 1 1 = a + b * m 1 1 := by
-    by_cases hq : m 0 1 = 0
-    · by_cases hr : m 1 0 = 0
-      ·
-        have hps : m 1 1 - m 0 0 ≠ 0 := by
-          intro h
-          apply hm (m 0 0)
-          have hs : m 1 1 = m 0 0 := sub_eq_zero.mp h
-          ext i j
-          fin_cases i <;> fin_cases j <;> simp [hq, hr, hs]
-        have hy : X 0 1 * (m 1 1 - m 0 0) = 0 := by
-          linear_combination e01 + (X 1 1 - X 0 0) * hq
-        have hz : X 1 0 * (m 1 1 - m 0 0) = 0 := by
-          linear_combination -e10 + (X 1 1 - X 0 0) * hr
-        have hy0 : X 0 1 = 0 := (mul_eq_zero.mp hy).resolve_right hps
-        have hz0 : X 1 0 = 0 := (mul_eq_zero.mp hz).resolve_right hps
-        obtain ⟨b, hb⟩ : ∃ b : K, b * (m 1 1 - m 0 0) = X 1 1 - X 0 0 :=
-          ⟨(X 1 1 - X 0 0) / (m 1 1 - m 0 0), by field_simp⟩
-        refine ⟨X 0 0 - b * m 0 0, b, by ring, ?_, ?_, ?_⟩
-        · rw [hq, mul_zero, hy0]
-        · rw [hr, mul_zero, hz0]
-        · linear_combination -hb
-      ·
-        obtain ⟨b, hb⟩ : ∃ b : K, b * m 1 0 = X 1 0 :=
-          ⟨X 1 0 / m 1 0, by field_simp⟩
-        refine ⟨X 0 0 - b * m 0 0, b, by ring, ?_, ?_, ?_⟩
-        · have h : m 1 0 * X 0 1 = m 1 0 * (b * m 0 1) := by
-            linear_combination e00 + (X 1 0 - b * m 1 0) * hq
-          exact mul_left_cancel₀ hr h
-        · exact hb.symm
-        · have h : m 1 0 * X 1 1 = m 1 0 * (X 0 0 - b * m 0 0 + b * m 1 1) := by
-            linear_combination e10 + (m 0 0 - m 1 1) * hb
-          exact mul_left_cancel₀ hr h
-    ·
-      obtain ⟨b, hb⟩ : ∃ b : K, b * m 0 1 = X 0 1 :=
-        ⟨X 0 1 / m 0 1, by field_simp⟩
-      refine ⟨X 0 0 - b * m 0 0, b, by ring, hb.symm, ?_, ?_⟩
-      · have h : m 0 1 * X 1 0 = m 0 1 * (b * m 1 0) := by
-          linear_combination -e00 - m 1 0 * hb
-        exact mul_left_cancel₀ hq h
-      · have h : m 0 1 * X 1 1 = m 0 1 * (X 0 0 - b * m 0 0 + b * m 1 1) := by
-          linear_combination -e01 + (m 0 0 - m 1 1) * hb
-        exact mul_left_cancel₀ hq h
-  obtain ⟨a, b, h00, h01, h10, h11⟩ := hent
-  refine ⟨a, b, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h00, h01, h10, h11]
 
 theorem exists_comm_orderOf_card_pm_one {K : Type} [Field K] [Finite K] [CharP K 2]
     (hq : 4 ≤ Nat.card K) {m : Matrix.SpecialLinearGroup (Fin 2) K} (hm1 : m ≠ 1)
@@ -166,7 +106,7 @@ theorem jOp_poly [CharP K 2] {m : Matrix (Fin 2) (Fin 2) K} {τ : K} (hτ : τ �
   intro i
   have hw : ⇑(jOp m v) = jFun m ⇑v := funext fun c => jOp_apply m v c
   simp only [LinearMap.add_apply, LinearMap.smul_apply, mul_apply_eq_comp,
-    one_apply_eq_self, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, jOp_apply, hw]
+    one_apply_eq_self, add_apply, smul_apply, smul_eq_mul, jOp_apply, hw]
   rcases pr_mem isRoot_theta i with h | h | h
   · simp only [jFun_of_neg h, jFun_of_pos (pr_shift_self isRoot_theta h),
       shift_neg_shift isRoot_theta h, hA00, hA01]
@@ -242,7 +182,7 @@ theorem exists_regular_torus (hq : 4 ≤ Nat.card K) {v : (Module.End K (V K))ˣ
     apply hm1
     apply Subtype.ext
     rw [hc, hc1, one_smul, Matrix.SpecialLinearGroup.coe_one]
-  obtain ⟨a, b, hab⟩ := exists_eq_add_smul_of_comm hns
+  obtain ⟨a, b, hab⟩ := exists_eq_of_commute hns
     (show (m₀ : Matrix (Fin 2) (Fin 2) K) * (m : Matrix (Fin 2) (Fin 2) K) =
       (m : Matrix (Fin 2) (Fin 2) K) * (m₀ : Matrix (Fin 2) (Fin 2) K) from
       congrArg Subtype.val hcomm)

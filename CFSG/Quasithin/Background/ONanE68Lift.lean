@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.ONanE68AltQ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -198,20 +200,6 @@ theorem not_comm_of_simple {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S
     rw [Nat.card_zpowers, hs2] at h3
     rcases hc with h | h <;> omega
 
-theorem commutatorElement_mul_central_left {X : Type*} [Group X] {a b z : X}
-    (hz : z ∈ Subgroup.center X) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have c := Subgroup.mem_center_iff.1 hz b
-  have e : z * b * z⁻¹ = b := by rw [← c]; group
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [e]; rfl
-
-theorem commutatorElement_mul_central_right {X : Type*} [Group X] {a b z : X}
-    (hz : z ∈ Subgroup.center X) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have c := Subgroup.mem_center_iff.1 hz a⁻¹
-  have e : z * a⁻¹ * z⁻¹ = a⁻¹ := by rw [← c]; group
-  calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [e]; rfl
-
 theorem LiftHyp.eq_of_normal [Finite G] (h : LiftHyp L Λ K' m)
     (hN : L ≤ Subgroup.normalizer (liftSub L Λ K' : Set G)) : liftSub L Λ K' = L := by
   set Kl : Subgroup ↥L := K'.comap Λ with hKl
@@ -258,7 +246,7 @@ theorem LiftHyp.eq_of_normal [Finite G] (h : LiftHyp L Λ K' m)
         have hz2 : k2⁻¹ * g2 ∈ Subgroup.center ↥L := (QuotientGroup.eq).1 hk2'
         have e1 : g1 = k1 * (k1⁻¹ * g1) := by group
         have e2 : g2 = k2 * (k2⁻¹ * g2) := by group
-        rw [e1, e2, commutatorElement_mul_central_left hz1, commutatorElement_mul_central_right hz2]
+        rw [e1, e2, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz1, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz2]
         simp only [commutatorElement_def]
         exact Kl.mul_mem (Kl.mul_mem (Kl.mul_mem hk1 hk2) (Kl.inv_mem hk1)) (Kl.inv_mem hk2)
       rw [← htop]
@@ -308,7 +296,7 @@ theorem LiftHyp.centralizer_trivial [Finite G] [Finite H'] (h : LiftHyp L Λ K' 
     have hz : Λ (⟨l, hlL⟩ * y * ⟨l, hlL⟩⁻¹ * y⁻¹) = 1 := (h.ker _).2 (hcomm y hyK)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hy] at hz
     exact (commutatorElement_eq_one_iff_mul_comm.1 hz).symm
-  have hE'2 : IsPGroup 2 ↥E' := B2F.isPGroup_of_isElemAbelian hE'ea
+  have hE'2 : IsPGroup 2 ↥E' := G92.isPGroup_two_of_elem hE'ea
   have hCE : K' ⊓ Subgroup.centralizer (E' : Set H') ≤ E' := by
     have h1 : K' ⊓ Subgroup.centralizer (pCoreOf 2 K' : Set H') ≤ pCoreOf 2 K' := h.charTwo
     rwa [pCoreOf_eq_of_hom h.simple h.not_isPGroup hE'K hE'2 α' hα' hker'] at h1

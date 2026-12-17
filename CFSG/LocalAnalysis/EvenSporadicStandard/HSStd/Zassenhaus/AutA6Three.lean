@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -20,24 +21,6 @@ theorem rCode_mem : rCode ∈ Core.pslLit := by decide +kernel
 theorem conj_check : ord3P.all (fun a => Core.autL.any fun g =>
     Core.cmul g a == Core.cmul rCode g) = true := by
   decide +kernel
-
-private theorem all_of_chunks {α : Type*} (l : List α) (d : α) (f : α → Bool) (m K : ℕ)
-    (hm : 0 < m) (hlen : l.length ≤ m * K)
-    (h : ∀ k < K, (List.range' (m * k) m).all (fun i => f (l.getD i d)) = true) :
-    l.all f = true := by
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hx
-  have hk : i / m < K := Nat.div_lt_of_lt_mul (lt_of_lt_of_le hi hlen)
-  have hmem : i ∈ List.range' (m * (i / m)) m := by
-    rw [List.mem_range'_1]
-    have h1 := Nat.div_add_mod i m
-    have h2 := Nat.mod_lt i hm
-    generalize m * (i / m) = q at h1 ⊢
-    generalize i % m = r at h1 h2
-    omega
-  have := List.all_eq_true.1 (h (i / m) hk) i hmem
-  rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at this
 
 private theorem ord3P_length_le : ord3P.length ≤ 10 * 8 := by
   decide +kernel
@@ -76,7 +59,7 @@ private theorem aut_centralizer_chunk_7 :
 
 theorem aut_centralizer_check : ord3P.all (fun a =>
     ((Core.autL.filter fun c => Core.cmul a c == Core.cmul c a).dedup.length == 18)) = true :=
-  all_of_chunks ord3P Core.cid _ 10 8 (by decide) ord3P_length_le (fun k hk => match k, hk with
+  AGLEmbeddingD2.Wilson.NormalizerAction.all_of_chunks ord3P Core.cid _ 10 8 (by decide) ord3P_length_le (fun k hk => match k, hk with
     | 0, _ => aut_centralizer_chunk_0
     | 1, _ => aut_centralizer_chunk_1
     | 2, _ => aut_centralizer_chunk_2

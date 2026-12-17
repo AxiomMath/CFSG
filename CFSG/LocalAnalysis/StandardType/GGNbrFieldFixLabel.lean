@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixCore
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylRest13Known
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -34,46 +35,14 @@ theorem ggRawFieldNorm_of_central {p : ℕ} {R : Type} [Group R] {I F : Set (Mul
   have e : u * (u⁻¹ * (1 * f) * u⁻¹⁻¹ * (1 * f)⁻¹) = f * u * f⁻¹ := by group
   rwa [e] at h2
 
-theorem ggFixDer_conj_mem {R : Type} [Group R] (f u : MulAut R) (g : R) :
-    g ∈ ggFixDer (u * f * u⁻¹) ↔ u⁻¹ g ∈ ggFixDer f := by
-  have hfix : ggFixSub (u * f * u⁻¹) = (ggFixSub f).map (u : R →* R) := by
-    ext a
-    rw [mem_ggFixSub, Subgroup.mem_map]
-    constructor
-    · intro ha
-      refine ⟨u⁻¹ a, ?_, ?_⟩
-      · rw [mem_ggFixSub]
-        have h := congrArg (fun x => u⁻¹ x) ha
-        simpa [MulAut.mul_apply] using h
-      · simp
-    · rintro ⟨b, hb, rfl⟩
-      rw [mem_ggFixSub] at hb
-      simp [MulAut.mul_apply, hb]
-  have hder : ggFixDer (u * f * u⁻¹) = (ggFixDer f).map (u : R →* R) := by
-    unfold ggFixDer
-    rw [hfix, Subgroup.map_commutator]
-  rw [hder, Subgroup.mem_map]
-  constructor
-  · rintro ⟨k, hk, hk'⟩
-    rw [← hk']
-    simpa using hk
-  · intro h
-    exact ⟨u⁻¹ g, h, by simp⟩
-
-private theorem ggConj_commute {R : Type} [Group R] {φ f u : MulAut R}
-    (hφ : φ * (u * f * u⁻¹) = (u * f * u⁻¹) * φ) : (u⁻¹ * φ * u) * f = f * (u⁻¹ * φ * u) :=
-  calc u⁻¹ * φ * u * f = u⁻¹ * (φ * (u * f * u⁻¹)) * u := by group
-    _ = u⁻¹ * ((u * f * u⁻¹) * φ) * u := by rw [hφ]
-    _ = f * (u⁻¹ * φ * u) := by group
-
 theorem ggFixGeom_conj {R : Type} [Group R] {J : Subgroup (MulAut R)} {f u : MulAut R}
     (hu : u ∈ J) {R₀ : Type} [Group R₀] {I₀ : Set (MulAut R₀)} {θ₀ : ggFixDer f ≃* R₀}
     (h : GGFixGeom (J : Set (MulAut R)) f I₀ θ₀) :
     ∃ θ : ggFixDer (u * f * u⁻¹) ≃* R₀, GGFixGeom (J : Set (MulAut R)) (u * f * u⁻¹) I₀ θ := by
   let e : ggFixDer (u * f * u⁻¹) ≃* ggFixDer f :=
-    { toFun := fun g => ⟨u⁻¹ (g : R), (ggFixDer_conj_mem f u (g : R)).1 g.2⟩
+    { toFun := fun g => ⟨u⁻¹ (g : R), (LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u (g : R)).1 g.2⟩
       invFun := fun k => ⟨u (k : R), by
-        rw [ggFixDer_conj_mem]
+        rw [LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj]
         simp⟩
       left_inv := fun g => Subtype.ext (by simp)
       right_inv := fun k => Subtype.ext (by simp)
@@ -86,11 +55,11 @@ theorem ggFixGeom_conj {R : Type} [Group R] {J : Subgroup (MulAut R)} {f u : Mul
   · intro φ hφJ hφ
     let φ' : MulAut R := u⁻¹ * φ * u
     have hφ'J : φ' ∈ J := J.mul_mem (J.mul_mem (J.inv_mem hu) hφJ) hu
-    have hφ' : φ' * f = f * φ' := ggConj_commute hφ
+    have hφ' : φ' * f = f * φ' := ggConj_commute_line hφ
     obtain ⟨φ₀, hφ₀I₀, hφ₀⟩ := h.1 φ' hφ'J hφ'
     refine ⟨φ₀, hφ₀I₀, ?_⟩
     intro g hg
-    have hmem : u⁻¹ g ∈ ggFixDer f := (ggFixDer_conj_mem f u g).1 hg
+    have hmem : u⁻¹ g ∈ ggFixDer f := (LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u g).1 hg
     calc (e.trans θ₀) ⟨φ g, ggFixDer_map_mem hφ hg⟩
         = θ₀ ⟨φ' (u⁻¹ g), ggFixDer_map_mem hφ' hmem⟩ := by
           rw [MulEquiv.trans_apply]
@@ -107,11 +76,11 @@ theorem ggFixGeom_conj {R : Type} [Group R] {J : Subgroup (MulAut R)} {f u : Mul
   · intro φ hφJ hφ hfixpt
     let φ' : MulAut R := u⁻¹ * φ * u
     have hφ'J : φ' ∈ J := J.mul_mem (J.mul_mem (J.inv_mem hu) hφJ) hu
-    have hφ' : φ' * f = f * φ' := ggConj_commute hφ
+    have hφ' : φ' * f = f * φ' := ggConj_commute_line hφ
     have hfixpt' : ∀ g ∈ ggFixDer f, φ' g = g := by
       intro g hg
       have hgx : u g ∈ ggFixDer (u * f * u⁻¹) := by
-        rw [ggFixDer_conj_mem]
+        rw [LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj]
         simpa using hg
       have h1 : φ (u g) = u g := hfixpt (u g) hgx
       calc φ' g = u⁻¹ (φ (u g)) := by simp [φ', MulAut.mul_apply]
@@ -189,16 +158,6 @@ theorem largeEvenLabelAll_fieldKLevelComp_of_fix {p r : ℕ} (hp : p.Prime) (hr 
     LargeEvenLabelAll lab (GGNbrWeylFieldKLevelComp p) :=
   largeEvenLabelAll_fieldKLevelComp_of_row hRow
     (largeEvenLabelAll_fieldFix hp hr hRow hRow₀ hcyc hfix)
-
-theorem ggDvd_two_pow_sub_one_iff {p n : ℕ} (hp : p.Prime) (hn : p ∣ n) :
-    p ∣ 2 ^ n - 1 ↔ p ∣ 2 ^ (n / p) - 1 := by
-  have := Fact.mk hp
-  obtain ⟨m, rfl⟩ := hn
-  rw [Nat.mul_div_cancel_left m hp.pos, ← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff,
-    Nat.cast_sub Nat.one_le_two_pow, Nat.cast_sub Nat.one_le_two_pow]
-  have key : (2 : ZMod p) ^ (p * m) = (2 : ZMod p) ^ m := by
-    rw [mul_comm, pow_mul, ZMod.pow_card]
-  simp only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, key]
 
 theorem ggFieldFixRowLabel_subfield {p : ℕ} {lab : LargeEvenLabel} (hp : p.Prime)
     (hn : p ∣ lab.n) (h : GGFieldFixRowLabel p lab) :
@@ -283,3 +242,31 @@ theorem ggNbrInnerWeylOn_of_fieldFixKLevel (hL : GGLBalanceInput) (hPJ : GGStdSu
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggNbrKGFieldExcPlus_of_plainRows {p r : ℕ} {lab lab₀ : LargeEvenLabel}
+    (hp : p.Prime) (hp2 : p ≠ 2) (hr : 3 ≤ r) (hlab : LargeEvenInLambda2 lab)
+    (hno_triD4 : ¬ (lab.tag = .triD4 ∧ p = 3))
+    (hR : LargeEvenLabelAll lab (GGNbrWeylRowPlain p r))
+    (hR₀ : LargeEvenLabelAll lab₀ (GGNbrWeylRowPlain p r))
+    (hcyc : LargeEvenLabelAll lab (GGRawFieldCycW p))
+    (hconj : GGRawFieldConjInputExc) (hcen : GGRawFieldCentralInput) (hinn : GGRawInnFieldInput)
+    (hstd : LargeEvenLabelAll lab (GGRawFieldFixStd p lab₀)) :
+    LargeEvenLabelAll lab fun R _ I F => IsSimpleGroup R → (∃ a b : R, a * b ≠ b * a) →
+      GGTorusLiftFix p r R I F ∧ GGTorusNoLineFieldComp p r R I F := by
+  have hRK : LargeEvenLabelAll lab (GGNbrWeylRowKnown p r) :=
+    hR.mono fun _ _ _ _ ⟨hi, hl, hn⟩ =>
+      ⟨hi, hl, fun hs hna => ggTorusNoLineComp_of_ggTorusNoLine (hn hs hna)⟩
+  have hFx : LargeEvenLabelAll lab (GGRawFieldFix p lab₀) :=
+    (largeEvenLabelAll_and hcyc
+      (largeEvenLabelAll_and (hconj p hp hp2 lab hlab hno_triD4)
+        (largeEvenLabelAll_and (hcen lab hlab)
+          (largeEvenLabelAll_and (hinn p hp hp2 lab hlab) hstd)))).mono
+      fun _ _ _ _ ⟨hcy, hc, hce, hi, hst⟩ hs hna =>
+        ggRawFieldFix_of_std hc (ggRawFieldNorm_of_central hce hi hs hna) hcy hst hs hna
+  exact largeEvenLabelAll_fieldFix hp hr hRK hR₀ hcyc hFx
+
+end CFSG.StandardType

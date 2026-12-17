@@ -10,14 +10,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG.Assembly.LowTwoRank
 
-private theorem nonabelian_of_commutator_eq_top {G : Type} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : Group.IsPerfect G := Group.isPerfect_def.mpr h
-  have : IsMulCommutative G := ⟨⟨fun a b => hcon a b⟩⟩
-  exact (Group.IsPerfect.not_isMulCommutative G) inferInstance
-
 theorem statedSL_quasisimple_of_card (m : ℕ) (K : Type) [Field K] [Finite K] (hm : 2 ≤ m)
     (h4 : 4 ≤ Nat.card K) : CFSG.IsQuasisimple ↥(StatedSL m K) :=
   CFSG.IsQuasisimple.of_mulEquiv (specialLinearGroupEquivStatedSL m K).symm
@@ -39,7 +31,7 @@ theorem statedOmega_minus_quasisimple_of_two_le (K : Type) [Field K] [Finite K] 
   have : IsSimpleGroup ↥(StatedOmega (StatedQuadMinus m K b c)) :=
     isSimpleGroup_statedOmega_quadMinus_of_two_le hm hirr
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (nonabelian_of_commutator_eq_top (commutator_statedOmega_quadMinus_eq_top hm hirr))).1
+    (simpleFactors_exists_noncomm (commutator_statedOmega_quadMinus_eq_top hm hirr))).1
 
 theorem statedOmega_plus_four_nonempty_equiv (K : Type) [Field K] [Finite K] [CharP K 2]
     (h4 : 4 ≤ Nat.card K) :

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A511Core
 public import CFSG.Quasithin.H13.L32A511Gold
 public import CFSG.Quasithin.H13.L32A53c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.Quasithin.H13.L32A.T53
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped Pointwise commutatorElement
-
-theorem pow_mul_eq_of_normalizes {G : Type} [Group G] {X : Subgroup G} {x t : G} (hx : x ∈ X)
-    (ht : t ∈ Subgroup.normalizer (X : Set G)) : ∀ m : ℕ, ∃ x' ∈ X, (x * t) ^ m = x' * t ^ m := by
-  intro m
-  induction m with
-  | zero => exact ⟨1, X.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨x', hx', he⟩ := ih
-    have htm : t ^ m ∈ Subgroup.normalizer (X : Set G) := Subgroup.pow_mem _ ht m
-    have h1 : t ^ m * x * (t ^ m)⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp htm x).mp hx
-    refine ⟨x' * (t ^ m * x * (t ^ m)⁻¹), X.mul_mem hx' h1, ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
 
 theorem lemma14_5_11_of_core (hcore : Lemma14_5_11Core) :
     ∀ (G : Type) [Group G] [Finite G] (T L V V₂ Y : Subgroup G), Ctx G T L V V₂ Y →
@@ -193,7 +181,7 @@ theorem lemma14_5_11_of_core (hcore : Lemma14_5_11Core) :
     exact h2.symm
   have hL : twoResidual (((xL L V₂ ⊔ T).subgroupOf H).map π) ≤
       Subgroup.centralizer (opResidual 3 (genFittingFitting (↥H ⧸ Nc)) : Set (↥H ⧸ Nc)) := by
-    refine (twoResidual_le_of_pow_mem ?_ ?_ ?_).trans (le_centralizer_opResidual hO2 hXcen)
+    refine (twoResidual_le_of_isTwoQuotient ?_ ?_ ?_).trans (le_centralizer_opResidual hO2 hXcen)
     · exact Subgroup.map_mono fun x hx => Subgroup.mem_sup_left hx
     · rintro _ ⟨g, hg, rfl⟩
       refine Subgroup.mem_normalizer_fintype fun n hn => ?_
@@ -207,7 +195,7 @@ theorem lemma14_5_11_of_core (hcore : Lemma14_5_11Core) :
       obtain ⟨x, hx, t, ht, hxt⟩ := hgXT
       obtain ⟨a, ha⟩ := C.isSylowTwoOf_T (K := T) le_rfl |>.2.1 ⟨t, ht⟩
       have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-      obtain ⟨x', hx', he⟩ := pow_mul_eq_of_normalizes hx (hTX ht) (2 ^ a)
+      obtain ⟨x', hx', he⟩ := exists_pow_eq_mul hx (hTX ht) (2 ^ a)
       rw [hta, mul_one] at he
       refine ⟨a, ⟨g ^ 2 ^ a, ?_, by rw [map_pow]⟩⟩
       show ((g ^ 2 ^ a : ↥H) : G) ∈ xL L V₂

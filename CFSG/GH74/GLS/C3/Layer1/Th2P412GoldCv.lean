@@ -12,6 +12,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2AltFus
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85AltCv2
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85AltTIQ
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -263,17 +264,17 @@ theorem centralizer_v_le_of_gold
     have hAcard := C3.Layer1.P89.card_klein hx2' hy₁2' hxy₁ hx1 hy₁1 hy₁x.symm
     have hcomm : ∀ a ∈ zpowers x, ∀ b ∈ zpowers y₁, a * b = b * a := by
       intro a ha b hb
-      rcases C3.Layer1.P89.mem_zpowers_of_sq hx2' ha with h1 | h1 <;>
-        rcases C3.Layer1.P89.mem_zpowers_of_sq hy₁2' hb with h2 | h2 <;> simp [h1, h2, hxy₁]
+      rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hx2' ha with h1 | h1 <;>
+        rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy₁2' hb with h2 | h2 <;> simp [h1, h2, hxy₁]
     have hCa : ∀ a ∈ zpowers x ⊔ zpowers y₁, a ≠ 1 → centralizer ({a} : Set G) ≤ M := by
       intro a ha ha1
-      obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := Uniqueness.SU.SU1.mem_sup_of_commute hcomm ha
+      obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := mem_sup_of_comm hcomm ha
       have hmemE : a₁ * b₁ ∈ EG :=
         EG.mul_mem ((zpowers_le.2 hxEG) ha₁) ((zpowers_le.2 hy₁E) hb₁)
       have hav : a₁ * b₁ ≠ v := by
         intro hav
-        rcases C3.Layer1.P89.mem_zpowers_of_sq hx2' ha₁ with h1 | h1 <;>
-          rcases C3.Layer1.P89.mem_zpowers_of_sq hy₁2' hb₁ with h2 | h2
+        rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hx2' ha₁ with h1 | h1 <;>
+          rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy₁2' hb₁ with h2 | h2
         · exact ha1 (by rw [h1, h2, one_mul])
         · rw [h1, h2, one_mul] at hav
           exact hy₁v hav
@@ -304,7 +305,7 @@ theorem centralizer_v_le_of_gold
         rwa [show a⁻¹ * (a * n * a⁻¹) * a⁻¹⁻¹ = n by group] at h
     have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity (p := 2)
       Nat.prime_two hA (by rw [hAcard]; norm_num) hAN
-      (Nat.coprime_two_left.2 (TwoThin.card_pPrimeCoreOf_odd Cv))
+      (Nat.coprime_two_left.2 (Stage2.Signalizer.L52Two.odd_card_O Cv))
     have hle : (⨆ (a : G) (_ : a ∈ zpowers x ⊔ zpowers y₁) (_ : a ≠ 1),
         pPrimeCoreOf 2 Cv ⊓ centralizer ({a} : Set G)) ≤ M := by
       refine iSup_le fun a => iSup_le fun ha => iSup_le fun ha1 => ?_

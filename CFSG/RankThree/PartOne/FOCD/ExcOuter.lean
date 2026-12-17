@@ -44,7 +44,7 @@ theorem four_le_localRank_untwisted {T : Type} [Group T] [Finite T] {τ : Tag} {
     (hm : UntwistedChevalleyModel T τ (p ^ f)) : 4 ≤ localRank p T := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hm
   have hchar : ringChar K ≠ 2 := by
-    rw [CFSG.RankThree.Chevalley.ringChar_eq_of_card hp hf hK]
+    rw [ComponentClassification.CatLeafProof.ringChar_eq_of_card hp hf hK]
     exact hp2
   obtain ⟨ι, hι, hc⟩ :=
     CFSG.RankThree.Chevalley.higher_ordinary_exceptional_four_commuting_faithful_SL2 K hchar τ hτ
@@ -59,7 +59,7 @@ theorem four_le_localRank_twistedE6 {T : Type} [Group T] [Finite T] {p f : ℕ} 
   obtain ⟨K, _, _, σ, hcard, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card .E6 hp hf hm
   have hK2 : Nat.card K = (p ^ f) ^ 2 := hcard
   have hchar : ringChar K ≠ 2 := by
-    rw [CFSG.RankThree.Chevalley.ringChar_eq_of_card hp (by omega : 1 ≤ f * 2)
+    rw [ComponentClassification.CatLeafProof.ringChar_eq_of_card hp (by omega : 1 ≤ f * 2)
       (by rw [hK2, ← pow_mul])]
     exact hp2
   obtain ⟨ι, hι, hc⟩ :=
@@ -84,7 +84,7 @@ theorem two_mul_le_localRank_g2 {T : Type} [Group T] [Finite T] {p f : ℕ} (hp 
     2 * f ≤ localRank p T := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hm
   have hchar : ringChar K ≠ 2 := by
-    rw [CFSG.RankThree.Chevalley.ringChar_eq_of_card hp hf hK]
+    rw [ComponentClassification.CatLeafProof.ringChar_eq_of_card hp hf hK]
     exact hp2
   obtain ⟨ι₁, ι₂, h₁, h₂, hcomm⟩ := CFSG.RankThree.Chevalley.G2_two_commuting_faithful_SL2 K hchar
   have : Finite (adjointGroup .G2 K) := Finite.of_equiv T e.toEquiv

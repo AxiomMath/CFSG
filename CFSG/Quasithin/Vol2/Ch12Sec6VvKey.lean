@@ -28,7 +28,6 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.SzN8Decomp
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsG
@@ -39,6 +38,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L16b
 public import CFSG.Quasithin.Vol2.Ch1Chief
 public import CFSG.Sporadic.J4.QT2LocUniq
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+public import Certificates.Certificate7014
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -53,44 +55,6 @@ open scoped IsMulCommutative commutatorElement
 namespace S126VK
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem normalizer_le_normalizer_omega {G : Type} [Group G] (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (quasithinOmegaOneCenter X : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ y ∈ quasithinOmegaOneCenter X,
-      g * y * g⁻¹ ∈ quasithinOmegaOneCenter X := by
-    intro g hg y hy
-    obtain ⟨hyX, hyC, hy2⟩ := mem_quasithinOmegaOneCenter_iff.1 hy
-    refine mem_quasithinOmegaOneCenter_iff.2 ⟨(Subgroup.mem_normalizer_iff.1 hg y).1 hyX, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff]
-      intro t ht
-      have ht' : g⁻¹ * t * g ∈ X := by
-        have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) t).1 ht
-        simpa using this
-      have h1 := Subgroup.mem_centralizer_iff.1 hyC _ ht'
-      calc t * (g * y * g⁻¹) = g * ((g⁻¹ * t * g) * y) * g⁻¹ := by group
-        _ = g * (y * (g⁻¹ * t * g)) * g⁻¹ := by rw [h1]
-        _ = g * y * g⁻¹ * t := by group
-    · have e : (g * y * g⁻¹) ^ 2 = g * y ^ 2 * g⁻¹ := by simp only [pow_two]; group
-      rw [e, hy2]
-      group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key g hg y, fun hy => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hy
-  simpa [mul_assoc] using this
-
-omit [Group G] in
-theorem isElemAbelian_omega {G : Type} [Group G] (X : Subgroup G) :
-    IsElemAbelian 2 (quasithinOmegaOneCenter X) := by
-  have hcomm : ∀ a ∈ quasithinOmegaOneCenter X, ∀ b ∈ quasithinOmegaOneCenter X,
-      a * b = b * a := fun a ha b hb =>
-    Subgroup.mem_centralizer_iff.mp (mem_quasithinOmegaOneCenter_iff.1 hb).2.1 a
-      (mem_quasithinOmegaOneCenter_iff.1 ha).1
-  exact ⟨isMulCommutative_subgroup_iff.mpr hcomm,
-    fun x hx => (mem_quasithinOmegaOneCenter_iff.mp hx).2.2⟩
 
 omit [Group G] in
 theorem commutator_omega_eq_bot {G : Type} [Group G] (X : Subgroup G) :
@@ -135,8 +99,8 @@ theorem isTwoReducedIn_Z1 (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
   have hVZ := V_le_Z1 h1222 hH
   have hQLT : Qv T V ≤ L ⊔ T := inf_le_left.trans le_sup_right
   refine ⟨fun x hx => hQLT (mem_quasithinOmegaOneCenter_iff.1 hx).1,
-    (LT_le_normalizer_Qv h1222 hH).trans (normalizer_le_normalizer_omega _),
-    isElemAbelian_omega _, fun D hD hDn hDp => ?_⟩
+    (LT_le_normalizer_Qv h1222 hH).trans (normalizer_le_normalizer_quasithinOmegaOneCenter _),
+    Kleidman.F204.isElemAbelian_omegaOneCenter' _, fun D hD hDn hDp => ?_⟩
   have hDV := hred.2.2.2 D hD hDn fun d hd =>
     (hDp d hd).imp fun k hk => Subgroup.centralizer_le hVZ hk
   intro d hd
@@ -187,7 +151,7 @@ theorem comm_le_V (h1261 : Lemma12_6_1) (F : Frame126 T L V) (hH : Hyp126 G T L 
   obtain ⟨-, hRc, hRp, hRN⟩ := Vol2.Ch11.SecA.reducedAggregate_props (L ⊔ T)
   have hLR : L ≤ Subgroup.normalizer (R₂ : Set G) := le_sup_left.trans hRN
   have hLC : L ≤ Subgroup.normalizer (C : Set G) :=
-    B2F.le_normalizer_inf hLR (B2F.le_normalizer_centralizer Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hLR (B6.le_normalizer_centralizer Subgroup.le_normalizer)
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
     Subgroup.inf_normalizer_le_normalizer_sup V C ⟨hLV hl, hLC hl⟩
   have hWR : W ≤ R₂ := sup_le hVR inf_le_left
@@ -228,7 +192,7 @@ theorem comm_le_V (h1261 : Lemma12_6_1) (F : Frame126 T L V) (hH : Hyp126 G T L 
     have hLTL : L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
       sup_le Subgroup.le_normalizer hyp.normalizes
     have hVC : V ≤ Subgroup.normalizer (C : Set G) :=
-      B2F.le_normalizer_inf (hVLT.trans hRN) (B2F.le_normalizer_centralizer (hVLT.trans hLTL))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hVLT.trans hRN) (B6.le_normalizer_centralizer (hVLT.trans hLTL))
     rw [← SetLike.mem_coe, hW, Subgroup.coe_mul_of_left_le_normalizer_right V C hVC] at hw
     obtain ⟨a, ha, c, hc, rfl⟩ := Set.mem_mul.1 hw
     have hcl : c * l = l * c := (Subgroup.mem_centralizer_iff.1 hc.2 l hl).symm
@@ -296,7 +260,7 @@ theorem comm_omega_le_Vv (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Frame12
     · rw [e, (show Commute z (l * z⁻¹ * l⁻¹) from hzw).mul_pow, hz2, conj_pow, inv_pow, hz2]
       group
   have hLZ : Lv L v ≤ Subgroup.normalizer (quasithinOmegaOneCenter R : Set G) :=
-    hLR.trans (normalizer_le_normalizer_omega R)
+    hLR.trans (normalizer_le_normalizer_quasithinOmegaOneCenter R)
   have hLp : ⁅Lv L v, Lv L v⁆ = Lv L v := perfectCore_perfect _
   rw [MS93.S4A.P442.commutator_eq_commutator_commutator hLp hLZ (commutator_omega_eq_bot _)]
   exact (Subgroup.commutator_mono hZ le_rfl).trans (comm_Z1_le_Vv h1222 h1261 F hH hJ v)

@@ -59,24 +59,6 @@ private theorem exists_equiv_core' {numer denom : Subgroup (G6.PermMod 24)} {W :
     exact c.κ_permAct_rho Γ hΓ γ m.2
   · rw [MulEquiv.ofBijective_apply, he₀, hm, hκb]
 
-private theorem congrHom_twist_rho' {V : Type} [CommGroup V] (ρ : ↥AutPerm →* MulAut V)
-    (e : V ≃* W11)
-    (hcompat : ∀ (γ : ↥AutPerm) (v : V), e (ρ γ v) = rho11 AutPerm le_rfl γ (e v))
-    (g γ : ↥AutPerm) :
-    congrHom (twistEquiv e rhoM24 g⁻¹) (ρ γ) = rho11 AutPerm le_rfl (g⁻¹ * γ * g) := by
-  refine MulEquiv.ext fun w => ?_
-  have h1 : (rhoM24 g⁻¹).symm w = rhoM24 g w := by
-    rw [MulEquiv.symm_apply_eq, ← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one]
-    rfl
-  have h3 : ∀ x : W11, congrHom e (ρ γ) x = rho11 AutPerm le_rfl γ x := fun x =>
-    (congrHom_apply e (ρ γ) x).trans ((hcompat γ _).trans (congrArg _ (e.apply_symm_apply x)))
-  have h4 : rho11 AutPerm le_rfl (g⁻¹ * γ * g) = rhoM24 g⁻¹ * rhoM24 γ * rhoM24 g := by
-    rw [map_mul, map_mul]
-  refine (congrHom_twist_apply e rhoM24 g⁻¹ (ρ γ) w).trans ?_
-  rw [h1, h3, h4]
-  exact ((MulAut.mul_apply W11 (rhoM24 g⁻¹ * rhoM24 γ) (rhoM24 g) w).trans
-    (MulAut.mul_apply W11 (rhoM24 g⁻¹) (rhoM24 γ) (rhoM24 g w))).symm
-
 private theorem mem_map_cj_iff {c : S24} {A : Subgroup S24} {x : S24} :
     x ∈ A.map (cjS c).toMonoidHom ↔ c⁻¹ * x * c ∈ A := by
   constructor
@@ -139,7 +121,7 @@ theorem h153_main
   obtain ⟨eg, hegdef⟩ : ∃ eg : V ≃* W11, eg = twistEquiv e rhoM24 c⁻¹ := ⟨_, rfl⟩
   have hcg : ∀ γ : ↥M24g, congrHom eg (ρ γ) = rho11 AutPerm le_rfl (c⁻¹ * γ * c) := fun γ => by
     rw [hegdef]
-    exact congrHom_twist_rho' ρ e hcompat c γ
+    exact H158U.congrHom_twist_rho ρ e hcompat c γ
   obtain ⟨ρ', hρ'⟩ : ∃ ρ' : ↥M24g →* MulAut V, ρ' = ρ.comp (MulAut.conj c).toMonoidHom :=
     ⟨_, rfl⟩
   have hρ'app : ∀ γ : ↥M24g, ρ' γ = ρ (c * γ * c⁻¹) := fun γ => by

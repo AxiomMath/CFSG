@@ -14,19 +14,17 @@ variable (hP : Nat.card ↥P1408 = 177408000)
 
 include hP
 
-theorem r0Facts : Certificates.R0Facts := Certificates.certificate441665 hP
-
-theorem r0_card : Nat.card ↥(wordSubgroupP nWords1) = 2 ^ 8 := (r0Facts hP).r0_card
+theorem r0_card : Nat.card ↥(wordSubgroupP nWords1) = 2 ^ 8 := (Certificates.certificate441665 hP).r0_card
 
 theorem r0_le_centralizer : wordSubgroupP nWords1 ≤ centralizer ({pZ} : Set ↥P1408) :=
-  (r0Facts hP).r0_le_centralizer
+  (Certificates.certificate441665 hP).r0_le_centralizer
 
 theorem r0_normal :
     ∀ c ∈ centralizer ({pZ} : Set ↥P1408), ∀ x ∈ wordSubgroupP nWords1,
       c * x * c⁻¹ ∈ wordSubgroupP nWords1 :=
-  (r0Facts hP).r0_normal
+  (Certificates.certificate441665 hP).r0_normal
 
-theorem r0_sq : ∀ x ∈ wordSubgroupP nWords1, x ^ 2 ∈ zpowers pZ := (r0Facts hP).r0_sq
+theorem r0_sq : ∀ x ∈ wordSubgroupP nWords1, x ^ 2 ∈ zpowers pZ := (Certificates.certificate441665 hP).r0_sq
 
 private theorem commute_of_mem_wordSubgroupP_zpowers {x : ↥P1408}
     (hx : x ∈ wordSubgroupP nWords1) {a : ↥P1408} (ha : a ∈ zpowers pZ) :
@@ -64,7 +62,7 @@ theorem r0_faith :
     ∀ c ∈ centralizer ({pZ} : Set ↥P1408),
       (∀ x ∈ wordSubgroupP nWords1, c * x * c⁻¹ * x⁻¹ ∈ zpowers pZ) →
         c ∈ wordSubgroupP nWords1 :=
-  (r0Facts hP).r0_faith
+  (Certificates.certificate441665 hP).r0_faith
 
 end Cert
 

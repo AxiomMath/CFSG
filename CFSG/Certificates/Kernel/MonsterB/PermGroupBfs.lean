@@ -122,7 +122,7 @@ theorem card_genH_of_rawChainOK {gens S : Array (Array ℕ)}
     · rintro ⟨k, hk, rfl⟩
       exact ⟨k, hk, decode_eq_permOfArr (hg k hk)⟩
   rw [genH, e]
-  exact CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (by norm_num) hb (by norm_num) hOS
+  exact EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (by norm_num) hb (by norm_num) hOS
     hSO h
 
 end CFSG.KC.Bfs

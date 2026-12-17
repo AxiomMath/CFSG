@@ -47,7 +47,7 @@ theorem exists_mem_C_of_quotient_commute {w : G} (hw : w ∈ D.W) (hw1 : w ≠ 1
   have hsolv : Group.IsSolvable O := Group.isSolvable_of_comm hOcomm
   have hcop : Nat.Coprime (Nat.card D.T) (Nat.card O) := by
     rw [card_T, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr CFSG.ABGLocalTools.odd_card_oddCore)
+    exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore)
   have hg : ∀ b : D.T, k⁻¹ * (b • k) ∈ O := by
     intro b
     have hb := hk b b.2

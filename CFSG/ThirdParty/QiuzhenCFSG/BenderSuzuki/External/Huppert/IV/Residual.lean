@@ -296,3 +296,12 @@ public theorem hktAbelianPResidual_le
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG
+
+public theorem q8_eq_of_sq_eq_one {q : QuaternionGroup 2} (h1 : q * q = 1) (h2 : q ≠ 1) :
+    q = QuaternionGroup.a 2 := by
+  revert q
+  decide
+
+end CFSG

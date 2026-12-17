@@ -45,7 +45,7 @@ theorem y7b_exists_rhoV (c : Ctx7 G L) (hb : B5Std c) :
       rw [Subgroup.mem_bot] at hm ⊢
       rw [hm]
       group)
-    (by rw [Subgroup.relIndex_bot_left, y7b_card_V hb.hH])
+    (by rw [Subgroup.relIndex_bot_left, y4_card_V hb.hH])
     (by
       intro u hu
       rw [Subgroup.mem_bot]

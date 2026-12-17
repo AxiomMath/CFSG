@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthThree
 public import CFSG.LieType.SeitzGeneration.OrthLift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -229,7 +230,7 @@ theorem seitzInnerLow_orth (hres : OrthSelfDualTwoBlocks) :
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -253,7 +254,7 @@ theorem seitzInnerLow_orth (hres : OrthSelfDualTwoBlocks) :
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthogonalOddLow_of_residual hres hr3 hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') h2 (RankLE2.of_mulEquiv e hrk)
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') h2 (RankLE2.of_mulEquiv e hrk)
       E₁ hE₁ hcard₁
   ·
     have hq' : p ≠ q.p := by simpa using hpd
@@ -261,7 +262,7 @@ theorem seitzInnerLow_orth (hres : OrthSelfDualTwoBlocks) :
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -275,7 +276,7 @@ theorem seitzInnerLow_orth (hres : OrthSelfDualTwoBlocks) :
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthogonalPlusLow_of_residual hres hr4 hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') (RankLE2.of_mulEquiv e hrk) E₁
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') (RankLE2.of_mulEquiv e hrk) E₁
       hE₁ hcard₁
   ·
     have hq' : p ≠ q.p := by simpa using hpd
@@ -285,7 +286,7 @@ theorem seitzInnerLow_orth (hres : OrthSelfDualTwoBlocks) :
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -299,7 +300,7 @@ theorem seitzInnerLow_orth (hres : OrthSelfDualTwoBlocks) :
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthogonalMinusLow_of_residual hres b c hr4 hirr hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') (RankLE2.of_mulEquiv e hrk) E₁
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') (RankLE2.of_mulEquiv e hrk) E₁
       hE₁ hcard₁
 
 end Scope

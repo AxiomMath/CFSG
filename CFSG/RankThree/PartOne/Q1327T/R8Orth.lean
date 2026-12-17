@@ -102,9 +102,9 @@ theorem false_of_plane_omegaMinus8 {K : Type} [Field K] [Finite K] {f : ℕ}
   have hp2 : p ≠ 2 := by omega
   have hp1 : Odd p := hp.odd_of_ne_two hp2
   have : Fintype K := Fintype.ofFinite K
-  have hchar : CharP K 2 := N143X.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hKc : Fintype.card K = 2 ^ f := by rw [Fintype.card_eq_nat_card, hK]
-  have hpK : ¬ p ∣ Fintype.card K := by rw [hKc]; exact not_dvd_two_pow hp hp2
+  have hpK : ¬ p ∣ Fintype.card K := by rw [hKc]; exact LocalAnalysis.GLTheoremA.I167.exc_not_dvd_two_pow hp hp2
   let Q : QuadraticForm K (Om4 → K) := quadMinus 4 K b c
   let O : Subgroup ((Om4 → K) ≃ₗ[K] (Om4 → K)) := TauCeti.QuadraticMap.orthogonalGroup Q
   let Φ : GL Om4 K ≃* ((Om4 → K) ≃ₗ[K] (Om4 → K)) := toLinEquiv Om4 K

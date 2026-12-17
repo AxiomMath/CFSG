@@ -15,24 +15,6 @@ section Two
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-theorem szN10_pow72 (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) {g : G} (hg : g ∈ M) :
-    g ^ 72 ∈ Subgroup.centralizer (VZ T M : Set G) := by
-  obtain ⟨hV, L₁, L₂, tb, hS, -⟩ := hh.decomp.model
-  have hcard : Nat.card ↥(autI hV M) = 72 := hS.card_X
-  have hgN : g ∈ Subgroup.normalizer (VZ T M : Set G) := hh.hyp.le_normalizer hg
-  have hmem : convI hV ⟨g, hgN⟩ ∈ autI hV M := convI_mem_autI hV hg hgN
-  have h1 : (⟨convI hV ⟨g, hgN⟩, hmem⟩ : ↥(autI hV M)) ^ 72 = 1 := by
-    rw [← hcard]
-    exact pow_card_eq_one'
-  have h2 : convI hV ⟨g, hgN⟩ ^ 72 = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this
-  have h3 : convI hV ((⟨g, hgN⟩ : ↥(Subgroup.normalizer (VZ T M : Set G))) ^ 72) = 1 := by
-    rw [map_pow]
-    exact h2
-  have h4 := (convI_eq_one_iff hV _).mp h3
-  simpa using h4
-
 theorem szN10_n_eq_two (ctx : Ctx15316 T Mc M V₁ V₂ Yp I L t)
     (hRL : IsSylowTwoOf (R153 T V₁ Yp ⊓ L) L) {n : ℕ} (hn : 1 < n) (hlin : IsLin2Type L n) :
     n = 2 := by
@@ -74,7 +56,7 @@ theorem szN10_n_eq_two (ctx : Ctx15316 T Mc M V₁ V₂ Yp I L t)
       exact szN10_diag_one_zero s
     have hℓM : (ℓ : G) ∈ M :=
       (szN10_normalizer_RL_le_MI ctx hRL hn hlin ⟨ℓ.2, hℓN⟩).1
-    have h72 : (ℓ : G) ^ 72 ∈ Subgroup.centralizer (VZ T M : Set G) := szN10_pow72 hh hℓM
+    have h72 : (ℓ : G) ^ 72 ∈ Subgroup.centralizer (VZ T M : Set G) := SBd9.pow72_mem_centralizer hh hℓM
     have hℓ72L : (ℓ : G) ^ 72 ∈ L := Subgroup.pow_mem L ℓ.2 72
     have hcomm : (ℓ : G) ^ 72 * a₀ = a₀ * (ℓ : G) ^ 72 := by
       have h1 : v₀ * (ℓ : G) ^ 72 = (ℓ : G) ^ 72 * v₀ := Subgroup.mem_centralizer_iff.mp h72 v₀ hv₀

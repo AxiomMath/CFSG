@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.KC.SeitzScope
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharCyc
 import CFSG.Goldschmidt.Steps.Sec82PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

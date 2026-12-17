@@ -55,7 +55,7 @@ theorem not_le_range_of_commutes_locU (S : CSetup p f m Ω K z) (Fr : Frame p f 
   have hKj := Fr.Kf_mem_cent_mul S i j j
   have hLx := mem_cent_mul_of_commutes S Fr hL hLi hLj
   have hLvis : L ∈ centralizingMembers Ω {Fr.zf i * Fr.zf j, Fr.zf i} :=
-    mem_centralizingMembers_pair.mpr ⟨hLx, le_centralizer_of_commutes hLi (Frame.zf_mem S i)⟩
+    mem_centralizingMembers_pair.mpr ⟨hLx, Q3.Q3W.le_centralizer_of_commutes3 hLi (Frame.zf_mem S i)⟩
   have hLKi : L ≠ Fr.Kf i := fun h =>
     not_commutes_self_of_isClassicalMember (Fr.cls S i) (h ▸ hLi)
   have hLKj : L ≠ Fr.Kf j := fun h =>

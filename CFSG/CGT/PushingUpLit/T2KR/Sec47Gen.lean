@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.T2KR.Sec47
 public import CFSG.CGT.PushingUpLit.T2KR.Sec47Struct
 public import CFSG.CGT.PushingUpLit.T2K.FiveFour
 public import CFSG.CGT.PushingUpLit.T2K.FourSevenB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,21 +17,6 @@ open CFSG.EvenSporadicStandard.Finkelstein77 (Asc76Lemma25)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_map_conj (B : Subgroup G) (a b : G) :
-    (B.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      B.map (MulAut.conj (a * b)).toMonoidHom := by
-  ext y
-  rw [mem_map_conj_iff, mem_map_conj_iff, mem_map_conj_iff]
-  have e : (a * b)⁻¹ * y * (a * b) = b⁻¹ * (a⁻¹ * y * a) * b := by group
-  rw [e]
-
-omit [Finite G] in
-theorem map_conj_one (B : Subgroup G) : B.map (MulAut.conj (1 : G)).toMonoidHom = B := by
-  ext y
-  rw [mem_map_conj_iff]
-  simp
 
 theorem Sit47.false_of_gen {L M T : Subgroup G} {n : ℕ} {g : G} {D : Subgroup G}
     (hsit : Sit47 G L M T n g D) (hE1 : FooteNonsolvableSimple) (hE8 : SolomonTimmesfeldTight)
@@ -53,10 +40,10 @@ theorem Sit47.false_of_gen {L M T : Subgroup G} {n : ℕ} {g : G} {D : Subgroup 
     h.blockU_ne_bot (le_bot_iff.1 (hbot ▸ (hBS ▸ (le_sup_right : blockU L ≤ S ⊔ blockU L))))
   have hBM : M ≤ Subgroup.normalizer (B : Set G) := by
     intro m hm
-    apply mem_normalizer_of_map_conj_eq
-    have h1 : S.map (MulAut.conj m).toMonoidHom = S := map_conj_eq_of_mem_normalizer (hSM hm)
+    apply mem_normalizer_of_map_conj_eq_self
+    have h1 : S.map (MulAut.conj m).toMonoidHom = S := map_conj_eq_self (hSM hm)
     have h2 : (blockU L).map (MulAut.conj m).toMonoidHom = blockU L :=
-      map_conj_eq_of_mem_normalizer (H.M_le_normalizer_V hm)
+      map_conj_eq_self (H.M_le_normalizer_V hm)
     rw [hBS, Subgroup.map_sup, h1, h2]
   have hNB : Subgroup.normalizer (B : Set G) ≤ M := by
     intro x hx
@@ -79,7 +66,7 @@ theorem Sit47.false_of_gen {L M T : Subgroup G} {n : ℕ} {g : G} {D : Subgroup 
     intro hbot
     apply hB0
     refine Subgroup.eq_bot_of_card_eq _ ?_
-    rw [← card_map_conj B δ, hbot, Subgroup.card_bot]
+    rw [← card_map_mulAutConj B δ, hbot, Subgroup.card_bot]
   let K : Subgroup G := Γ ⊓ ⨅ δ : ↥Γ,
     Subgroup.normalizer ((B.map (MulAut.conj (δ : G)).toMonoidHom : Subgroup G) : Set G)
   have hKmem : ∀ x : G, x ∈ K ↔ x ∈ Γ ∧ ∀ δ ∈ Γ,
@@ -90,7 +77,7 @@ theorem Sit47.false_of_gen {L M T : Subgroup G} {n : ℕ} {g : G} {D : Subgroup 
   have hKM : K ≤ M := by
     intro x hx
     have := ((hKmem x).1 hx).2 1 (Γ.one_mem)
-    rw [map_conj_one] at this
+    rw [conj_map_one] at this
     exact hNB this
   have hKnorm : Γ ≤ Subgroup.normalizer (K : Set G) := by
     have key : ∀ γ ∈ Γ, ∀ x ∈ K, γ * x * γ⁻¹ ∈ K := by
@@ -98,7 +85,7 @@ theorem Sit47.false_of_gen {L M T : Subgroup G} {n : ℕ} {g : G} {D : Subgroup 
       rw [hKmem] at hx ⊢
       refine ⟨Γ.mul_mem (Γ.mul_mem hγ hx.1) (Γ.inv_mem hγ), fun δ hδ => ?_⟩
       have h1 := hx.2 (γ⁻¹ * δ) (Γ.mul_mem (Γ.inv_mem hγ) hδ)
-      rw [← map_conj_map_conj B γ⁻¹ δ] at h1
+      rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul B γ⁻¹ δ] at h1
       have h2 := (mem_normalizer_conj_iff' (X := B.map (MulAut.conj δ).toMonoidHom)
         (g := γ⁻¹) (t := x)).2 h1
       simpa using h2
@@ -116,7 +103,7 @@ theorem Sit47.false_of_gen {L M T : Subgroup G} {n : ℕ} {g : G} {D : Subgroup 
     rw [hKmem]
     refine ⟨hTΓ htT, fun δ hδ => ?_⟩
     by_cases hδM : δ ∈ M
-    · have e : B.map (MulAut.conj δ).toMonoidHom = B := map_conj_eq_of_mem_normalizer (hBM hδM)
+    · have e : B.map (MulAut.conj δ).toMonoidHom = B := map_conj_eq_self (hBM hδM)
       rw [e]
       exact hBM (hT.le htT)
     · obtain ⟨hBδ, hBδnt⟩ := hBconj δ hδ hδM

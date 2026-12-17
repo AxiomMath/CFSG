@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.E2.Q8Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -230,7 +231,7 @@ theorem caseI (hg : Good X c) (hfix : ∃ t : X, t ≠ 1 ∧ c t = t)
         ⊤ := by
       rw [eq_top_iff]
       rintro ⟨π, hπ⟩ _
-      obtain ⟨u, hu, v, hv, huv⟩ := (mem_sup_iff_of_commute
+      obtain ⟨u, hu, v, hv, huv⟩ := (mem_sup_iff_of_comm
         (fun u hu v _ => (Subgroup.mem_center_iff.1 (hzs_center hu) v).symm)).1 (hPT hπ)
       obtain ⟨w, hw, hvw⟩ := (mem_sqsub_iff hPcomm).1 hv
       have huP : u ∈ frattini X := hzP hu

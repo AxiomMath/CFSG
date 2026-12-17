@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S2OrthOne
 public import CFSG.LargeExtraspecial.S2SpOne
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -38,8 +40,8 @@ theorem smul_eq_of_map {W W₁ : Submodule (ZMod 2) M} {T : M ≃ₗ[ZMod 2] M}
   have hTw : T w ∈ W₁ := hT ▸ ⟨w, hw, rfl⟩
   have h : c • T w = c₁ • T w := by rw [← map_smul, ← hc w hw, ← hcomm w hw, hc₁ _ hTw]
   have hTw0 : T w ≠ 0 := fun h0 => hw0 (T.map_eq_zero_iff.mp h0)
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one c₁ with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c₁ with rfl | rfl
   · rfl
   · rw [zero_smul, one_smul] at h
     exact absurd h.symm hTw0
@@ -141,21 +143,21 @@ section Sp
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : BilinForm (ZMod 2) V}
 variable [FiniteDimensional (ZMod 2) V]
-variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem timmesfeld_2_6_1_sp (hf : f.IsAlt) (hnd : f.Nondegenerate) : ∀ (m : ℕ)
     {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M} {p p₁ : V}, F ⊓ spPerp f F = ⊥ →
     1 ≤ m → finrank (ZMod 2) (spPerp f F) = 2 * m → SpInvariant ρ F N → p ∈ spPerp f F →
     p₁ ∈ spPerp f F → f p p₁ = 1 → SpRadDecomp ρ F N p p₁ → finrank (ZMod 2) N = 2 ^ m →
     ∀ φ : M →ₗ[ZMod 2] M, (∀ v ∈ N, φ v ∈ N) →
-    (∀ g : LinearMap.BilinForm.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F → ∀ v ∈ N,
+    (∀ g : LinearMap.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F → ∀ v ∈ N,
       φ (ρ g v) = ρ g (φ v)) → ∃ c : ZMod 2, ∀ v ∈ N, φ v = c • v := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
   intro F N p p₁ hF hm hdim hN hpF hp₁F hpp₁ hD hdimN φ hφN hcomm
   obtain ⟨hp0, hp₁0, -⟩ := linearIndependent_pair_iff.mp (linearIndependent_of_apply_eq_one hf hpp₁)
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   have htwo := sp_finrank_eq_two_mul ρ hf hnd hF hN hpF hp₁F hpp₁ hD
   have hpres : ∀ a : V, ∀ v ∈ N ⊓ fixOf ρ (spRadFix f F a : Set (V ≃ₗ[ZMod 2] V)),
       φ v ∈ N ⊓ fixOf ρ (spRadFix f F a : Set (V ≃ₗ[ZMod 2] V)) := by
@@ -194,7 +196,7 @@ theorem timmesfeld_2_6_1_sp (hf : f.IsAlt) (hnd : f.Nondegenerate) : ∀ (m : �
   obtain ⟨c₁, hc₁⟩ := hscal p₁ p hp₁F hpF hp₁p hD.symm (by rw [htwo.1, hdimW])
   obtain ⟨g, hg, hgp⟩ := exists_mem_spRadGen_apply_eq hf hnd hF hpF hp₁F hp0 hp₁0
   have hgS := spRadGen_le_spFix F hg
-  set g' : LinearMap.BilinForm.isometryGroup f := ⟨g, hgS.1⟩ with hg'
+  set g' : LinearMap.isometryGroup f := ⟨g, hgS.1⟩ with hg'
   have hmap := map_inf_fixOf_spRadFix ρ hf hnd hN g' hgS.2 hpF hp0
   have hgp' : (g' : V ≃ₗ[ZMod 2] V) p = p₁ := hgp
   rw [hgp'] at hmap
@@ -213,7 +215,7 @@ theorem timmesfeld_2_6_1_spGroup (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ
     (hc : IsCompl (fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)))
       (fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V))))
     (hdimM : finrank (ZMod 2) M = 2 ^ m) {φ : M →ₗ[ZMod 2] M}
-    (hcomm : ∀ (g : LinearMap.BilinForm.isometryGroup f) (v : M), φ (ρ g v) = ρ g (φ v)) :
+    (hcomm : ∀ (g : LinearMap.isometryGroup f) (v : M), φ (ρ g v) = ρ g (φ v)) :
     ∃ c : ZMod 2, φ = c • LinearMap.id := by
   have hD : SpRadDecomp ρ ⊥ ⊤ p p₁ := by
     rw [SpRadDecomp, spRadFix_bot, spRadFix_bot, top_inf_eq, top_inf_eq]

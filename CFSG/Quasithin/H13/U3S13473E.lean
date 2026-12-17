@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347Z1
 public import CFSG.Quasithin.H13.U3S1347Z2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +47,7 @@ theorem solv_f618_of_triple (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
     have h4 : Nat.card ↥(Open.pCore 2 ↥(P₁ ⊔ P₂)) = Nat.card ↥(pCoreOf 2 (P₁ ⊔ P₂)) :=
       (card_map_of_injective (P₁ ⊔ P₂).subtype_injective).symm
     rw [← h3, ← h1, h4]
-  have hO₀T : pCoreOf 2 (P₁ ⊔ P₂) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₀T : pCoreOf 2 (P₁ ⊔ P₂) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have hQ₀i : ∀ {Hi : Subgroup G}, Hi ≤ P₁ ⊔ P₂ → T ≤ Hi →
       pCoreOf 2 (P₁ ⊔ P₂) ≤ pCoreOf 2 Hi := fun hHi hTHi =>
     le_pCoreOf_of_le_normalizer 2 (hO₀T.trans hTHi)
@@ -54,7 +55,7 @@ theorem solv_f618_of_triple (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
   have hcardQ : ∀ {Hi : Subgroup G}, quasithinO2QuotientIso Hi (Perm (Fin 3)) → T ≤ Hi →
       Nat.card ↥T = 2 * Nat.card ↥(pCoreOf 2 Hi) := fun {Hi} hq hTHi => by
     have hsyl := A5.isSylowTwoOf_of_le S.h13.sylow hTHi
-    have hOT := pCoreOf_two_le_of_isSylowTwoOf hsyl
+    have hOT := F53Push.pCoreOf_le_of_sylow hsyl
     have h2 := relIndex_pCoreOf_T hq hTHi (s1347_relIndex_three S hTHi hq) hOT
     have h1 := relIndex_mul_card (pCoreOf 2 Hi) T
     rw [inf_eq_left.2 hOT, h2] at h1
@@ -65,8 +66,8 @@ theorem solv_f618_of_triple (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
   swap
   · exfalso
     apply hne
-    rw [← map_pCoreOf_subgroupOf (le_sup_left : P₁ ≤ P₁ ⊔ P₂),
-      ← map_pCoreOf_subgroupOf (le_sup_right : P₂ ≤ P₁ ⊔ P₂), hQ1, hQ2]
+    rw [← F6.map_pCoreOf_subgroupOf (le_sup_left : P₁ ≤ P₁ ⊔ P₂),
+      ← F6.map_pCoreOf_subgroupOf (le_sup_right : P₂ ≤ P₁ ⊔ P₂), hQ1, hQ2]
   have hTplus : (P₁.subgroupOf (P₁ ⊔ P₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂))) ⊓
       (P₂.subgroupOf (P₁ ⊔ P₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂))) =
       (T.subgroupOf (P₁ ⊔ P₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂))) := by
@@ -93,7 +94,7 @@ theorem solv_f618_of_triple (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big)
     exact hne (e₁.symm.trans e₂)
   have hquasi : ∀ {K : Subgroup (↥(P₁ ⊔ P₂) ⧸ CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂))},
       CFSG.IsQuasisimple ↥K → False := fun hK =>
-    CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hK inferInstance
+    RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hK inferInstance
   have key : ∀ {A B : Subgroup (↥(P₁ ⊔ P₂) ⧸ CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂))},
       IsGoldschmidtAmalgam A B →
       A ⊓ B = (P₁.subgroupOf (P₁ ⊔ P₂)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂))) ⊓
@@ -163,9 +164,9 @@ theorem pPrimeCore_eq_of_triple (S : A6.Setting134 G T L V) {P₁ P₂ : Subgrou
   have hQ' : pCoreOf 2 (P₁.subgroupOf (P₁ ⊔ P₂)) ≠ pCoreOf 2 (P₂.subgroupOf (P₁ ⊔ P₂)) := by
     intro he
     apply hne
-    rw [← map_pCoreOf_subgroupOf (le_sup_left : P₁ ≤ P₁ ⊔ P₂),
-      ← map_pCoreOf_subgroupOf (le_sup_right : P₂ ≤ P₁ ⊔ P₂), he]
-  refine le_antisymm ?_ F6.pCore_le_pPrimeCore
+    rw [← F6.map_pCoreOf_subgroupOf (le_sup_left : P₁ ≤ P₁ ⊔ P₂),
+      ← F6.map_pCoreOf_subgroupOf (le_sup_right : P₂ ≤ P₁ ⊔ P₂), he]
+  refine le_antisymm ?_ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
   have hN2 : IsPGroup 2 ↥(CFSG.pPrimeCore 3 ↥(P₁ ⊔ P₂)) := by
     refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne'
       fun {q} hq hqd => ?_)
@@ -197,7 +198,7 @@ theorem comm_le_of_s3s3 {P₁ P₂ : Subgroup G}
       mul_mem' := fun {a b} ha hb => by
         show e (a * b) ^ 3 = 1
         rw [map_mul]
-        exact s3s3_mul_pow_three ha hb
+        exact L14332.perm3sq_cube_mul ha hb
       one_mem' := by
         show e 1 ^ 3 = 1
         rw [map_one, one_pow]
@@ -214,7 +215,7 @@ theorem comm_le_of_s3s3 {P₁ P₂ : Subgroup G}
       orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hym))
     have h2 : orderOf (e (f ⟨y, hHi hyH⟩)) ∣ m :=
       (orderOf_map_dvd (e.toMonoidHom.comp f) _).trans h1
-    exact ⟨⟨y, hHi hyH⟩, (hE _).2 (s3s3_pow_three (Odd.of_dvd_nat hm h2)), rfl⟩
+    exact ⟨⟨y, hHi hyH⟩, (hE _).2 (pow_three_eq_one_of_odd_orderOf (Odd.of_dvd_nat hm h2)), rfl⟩
   rw [commutator_le]
   intro a ha b hb
   obtain ⟨a', ha', rfl⟩ := hK le_sup_left ha

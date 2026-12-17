@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -128,7 +130,7 @@ theorem exists_conj_eq_mul {z : H} (hz : z ∈ E)
   have hΦz : layerAut D.η z = MulAut.conj p := layerAut_eq_conj D.η ⟨z, hz⟩
   have hβ : layerAut D.η (D.t * z) = MulAut.conj (g * φ p) * φ := by
     rw [map_mul, hΦz, ← hy, hg, map_mul,
-      ← G2Three.mulAut_mul_conj_mul_inv φ p]
+      ← Fischer.mul_conj_mul_inv φ p]
     group
   have hβ2 : (MulAut.conj (g * φ p) * φ) ^ 2 = 1 := by
     rw [← hβ, ← map_pow, htz, map_one]
@@ -152,7 +154,7 @@ theorem eq_one_of_centralizes {x : H} (hxJ : ∀ j ∈ D.J, x * j = j * x) (hx7 
       have h8 : layerAut D.η x = (layerAut D.η x ^ 2) ^ 4 := by
         rw [← pow_mul, ← map_pow, show 2 * 4 = 7 + 1 from rfl, pow_succ, hx7, one_mul]
       have hsq : layerAut D.η x ^ 2 = MulAut.conj (g * φ g) := by
-        rw [hg, sq, map_mul, ← G2Three.mulAut_mul_conj_mul_inv φ g]
+        rw [hg, sq, map_mul, ← Fischer.mul_conj_mul_inv φ g]
         calc MulAut.conj g * φ * (MulAut.conj g * φ) =
             MulAut.conj g * (φ * MulAut.conj g * φ⁻¹) * (φ * φ) := by group
           _ = MulAut.conj g * (φ * MulAut.conj g * φ⁻¹) := by rw [hφ2, mul_one]

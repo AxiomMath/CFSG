@@ -85,7 +85,7 @@ theorem isSLThreePiAt_d4 [Finite K] [CharP K 2] {n : ℕ} {σ : K ≃+* K}
     exact hz1
   have hz'J : e z ∈ J.map (e : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := ⟨z, hzJ, rfl⟩
-  refine isSLThreePiAt_of_mulEquiv eJ ?_
+  refine Res417.isSLThreePiAt_congr eJ ?_
   rcases hg with hS | hC
   · rw [← hez] at hS
     set J₁ := J.map (e : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*

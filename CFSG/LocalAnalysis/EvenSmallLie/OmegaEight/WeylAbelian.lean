@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAbelP
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylNormE1
+import Certificates.Kernel.LocalComp.Weyl3186
+import Certificates.Kernel.LocalComp.Weyl3221
 
 public noncomputable section
 
@@ -79,7 +81,7 @@ theorem exists_lift {B : Subgroup (Equiv.Perm (Fin 240))} (hB : B ≤ nSub)
   have hkE : u + frameDecode r ∈ evenSub := hk.1
   have hrE : frameDecode r ∈ evenSub := by
     have := add_mem hu hkE
-    rwa [← add_assoc, frameVec_add_self, zero_add] at this
+    rwa [← add_assoc, Child8.frameVec_add_self, zero_add] at this
   have hcomm : permMat g * signPerm (u + frameDecode r) =
       signPerm (u + frameDecode r) * permMat g := by
     have := permMat_conj_signPerm g hkE
@@ -93,7 +95,7 @@ theorem exists_lift {B : Subgroup (Equiv.Perm (Fin 240))} (hB : B ≤ nSub)
   have h1 : signPerm (frameDecode r) * permMat g =
       (x : Equiv.Perm (Fin 240)) * signPerm (u + frameDecode r) := by
     rw [hx, mul_assoc, hcomm, ← mul_assoc, ← signPerm_add hu hkE, ← add_assoc,
-      frameVec_add_self, zero_add]
+      Child8.frameVec_add_self, zero_add]
   change signPerm (frameDecode r) * permMat g ∈ B
   rw [h1]
   exact mul_mem x.2 (hK _ hk)
@@ -208,7 +210,7 @@ theorem exists_liftRep {u : FrameVec} (hu : u ∈ evenSub) :
     ∃ r ∈ liftReps, u + frameDecode r ∈ evenSub ∧ pairConst (u + frameDecode r) := by
   obtain ⟨r, hr, hp⟩ := liftReps_spec _ (frameEncode_lt u) (by simpa using framePop_even hu)
   rw [frameDecode_frameEncode] at hp
-  exact ⟨r, hr, add_mem hu (decode_mem_evenSub (liftReps_lt r hr).1 (liftReps_lt r hr).2), hp⟩
+  exact ⟨r, hr, add_mem hu (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask (liftReps_lt r hr).1 (liftReps_lt r hr).2), hp⟩
 
 theorem pairConst_decomp_aux : ∀ a b c d : ZMod 2,
     (fun i => ![a, a, b, b, c, c, d, d] i : FrameVec) =
@@ -367,15 +369,15 @@ theorem uPrimeSub_eq : uPrimeSub = closure (permsA 240 uPrimeGensArr) := by
 
 theorem rep_uElt {i : ℕ} (hi : i < 128) :
     Rep 240 uPrimeCert.pts[i]! (permOfArr 240 uPrimeCert.pts[i]!) :=
-  (rep_permOfArr (u_list_facts.valid i hi)).1
+  (rep_permOfArr (CertificateChecks.KernelLC.W3221.u_list_ok.valid i hi)).1
 
 theorem rep_uGen {k : ℕ} (hk : k < 4) :
     Rep 240 uPrimeGensArr[k]! (permOfArr 240 uPrimeGensArr[k]!) :=
-  (rep_permOfArr (u_list_facts.gens k hk)).1
+  (rep_permOfArr (CertificateChecks.KernelLC.W3221.u_list_ok.gens k hk)).1
 
 theorem rep_uGen_inv {k : ℕ} (hk : k < 4) :
     Rep 240 (invCand 240 uPrimeGensArr[k]!) (permOfArr 240 uPrimeGensArr[k]!)⁻¹ :=
-  (rep_permOfArr (u_list_facts.gens k hk)).2
+  (rep_permOfArr (CertificateChecks.KernelLC.W3221.u_list_ok.gens k hk)).2
 
 theorem uGen_mem_permsA {k : ℕ} (hk : k < 4) :
     permOfArr 240 uPrimeGensArr[k]! ∈ permsA 240 uPrimeGensArr :=
@@ -388,9 +390,9 @@ theorem mem_closure_of_uElt : ∀ i < 128, ∀ {X : Equiv.Perm (Fin 240)},
   | _ i ih =>
     intro hi X hX
     rcases Nat.eq_zero_or_pos i with rfl | hpos
-    · rw [(isId_iff hX).1 u_list_facts.id0]
+    · rw [(CertificateChecks.KernelLC.W3186.isId_iff' hX).1 CertificateChecks.KernelLC.W3221.u_list_ok.id0]
       exact one_mem _
-    · obtain ⟨k, hk, j, hj, he⟩ := u_list_facts.tree i hi hpos
+    · obtain ⟨k, hk, j, hj, he⟩ := CertificateChecks.KernelLC.W3221.u_list_ok.tree i hi hpos
       have hJ := rep_uElt (hj.trans hi)
       rw [eq_of_eqA hX (rep_compA (rep_uGen hk) hJ) he]
       exact mul_mem (subset_closure (uGen_mem_permsA hk)) (ih j hj (hj.trans hi) hJ)
@@ -401,16 +403,16 @@ theorem exists_uElt_of_mem {X : Equiv.Perm (Fin 240)}
   refine closure_induction_left (p := fun Y _ => ∃ i < 128, Rep 240 uPrimeCert.pts[i]! Y)
     ⟨0, by norm_num, ?_⟩ (fun g hg Y _ hY => ?_) (fun g hg Y _ hY => ?_) hX
   · have h0 := rep_uElt (i := 0) (by norm_num)
-    rwa [(isId_iff h0).1 u_list_facts.id0] at h0
+    rwa [(CertificateChecks.KernelLC.W3186.isId_iff' h0).1 CertificateChecks.KernelLC.W3221.u_list_ok.id0] at h0
   · obtain ⟨k, hk, rfl⟩ := hg
     rw [Set.mem_ofPred_eq, uPrimeGensArr_size] at hk
     obtain ⟨i, hi, hYr⟩ := hY
-    obtain ⟨j, hj, he⟩ := u_list_facts.closed i hi k hk
+    obtain ⟨j, hj, he⟩ := CertificateChecks.KernelLC.W3221.u_list_ok.closed i hi k hk
     exact ⟨j, hj, rep_of_eqA (rep_compA (rep_uGen hk) hYr) he⟩
   · obtain ⟨k, hk, rfl⟩ := hg
     rw [Set.mem_ofPred_eq, uPrimeGensArr_size] at hk
     obtain ⟨i, hi, hYr⟩ := hY
-    obtain ⟨j, hj, he⟩ := u_list_facts.closedInv i hi k hk
+    obtain ⟨j, hj, he⟩ := CertificateChecks.KernelLC.W3221.u_list_ok.closedInv i hi k hk
     exact ⟨j, hj, rep_of_eqA (rep_compA (rep_uGen_inv hk) hYr) he⟩
 
 theorem card_uPrimeSub : Nat.card uPrimeSub = 2 ^ 7 := by
@@ -420,7 +422,7 @@ theorem card_uPrimeSub : Nat.card uPrimeSub = 2 ^ 7 := by
   have hf : Function.Bijective f := by
     refine ⟨fun i j h => ?_, fun x => ?_⟩
     · by_contra hij
-      have hd := u_list_facts.distinct i i.2 j j.2 (fun e => hij (Fin.ext e))
+      have hd := CertificateChecks.KernelLC.W3221.u_list_ok.distinct i i.2 j j.2 (fun e => hij (Fin.ext e))
       rw [(eqA_iff (rep_uElt i.2) (rep_uElt j.2)).2 (congrArg Subtype.val h)] at hd
       exact Bool.noConfusion hd
     · obtain ⟨i, hi, hr⟩ := exists_uElt_of_mem x.2
@@ -447,13 +449,13 @@ theorem uPrimeSub_comm : ∀ a ∈ uPrimeSub, ∀ b ∈ uPrimeSub, a * b = b * a
   rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
   rw [Set.mem_ofPred_eq, uPrimeGensArr_size] at hi hj
   exact (eqA_iff (rep_compA (rep_uGen hi) (rep_uGen hj))
-    (rep_compA (rep_uGen hj) (rep_uGen hi))).1 (u_list_facts.comm i hi j hj)
+    (rep_compA (rep_uGen hj) (rep_uGen hi))).1 (CertificateChecks.KernelLC.W3221.u_list_ok.comm i hi j hj)
 
 theorem not_sq_uPrimeSub : ∃ u ∈ uPrimeSub, u * u ≠ 1 := by
   refine ⟨signPerm (vec2 0 2) * permMat (Equiv.swap 0 1 * Equiv.swap 2 3),
     subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _)), fun h => ?_⟩
-  have h1 := u_list_facts.sq
-  rw [uPrimeGensArr_get1, (isId_iff (rep_compA (rep_uPrimeGen (j := 2) (by decide) _)
+  have h1 := CertificateChecks.KernelLC.W3221.u_list_ok.sq
+  rw [uPrimeGensArr_get1, (CertificateChecks.KernelLC.W3186.isId_iff' (rep_compA (rep_uPrimeGen (j := 2) (by decide) _)
     (rep_uPrimeGen (j := 2) (by decide) _))).2 h] at h1
   exact absurd h1 (by decide)
 
@@ -461,7 +463,7 @@ theorem rep_liftArr {r : ℕ} (hr : r ∈ liftReps) (σ : Equiv.Perm (Fin 8)) :
     Rep 240 (liftArr r σ) (signPerm (frameDecode r) * permMat σ) := by
   obtain ⟨h1, h2⟩ := liftReps_lt r hr
   rw [liftArr, signArrs_get h1]
-  exact rep_compA (rep_signArr (decode_mem_evenSub h1 h2)) (rep_permArr σ)
+  exact rep_compA (rep_signArr (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask h1 h2)) (rep_permArr σ)
 
 theorem lift1_mem {B : Subgroup (Equiv.Perm (Fin 240))} (hab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a)
     {r0 r1 r2 r3 : ℕ} (h0 : r0 ∈ liftReps) (h1 : r1 ∈ liftReps) (h2 : r2 ∈ liftReps)
@@ -479,7 +481,7 @@ theorem lift1_mem {B : Subgroup (Equiv.Perm (Fin 240))} (hab : ∀ a ∈ B, ∀ 
   have c12 := commA'_of_comm (rep_liftArr h1 _) (rep_liftArr h2 _) (hab _ b1 _ b2)
   have c13 := commA'_of_comm (rep_liftArr h1 _) (rep_liftArr h3 _) (hab _ b1 _ b3)
   have c23 := commA'_of_comm (rep_liftArr h2 _) (rep_liftArr h3 _) (hab _ b2 _ b3)
-  have h := lift1_check
+  have h := CertificateChecks.KernelLC.W3221.lift1_ok
   rw [lift1Check, List.all_eq_true] at h
   have h' := List.all_eq_true.1 (h r0 h0) r1 h1
   have h'' := List.all_eq_true.1 h' r2 h2
@@ -504,7 +506,7 @@ theorem lift0_mem {B : Subgroup (Equiv.Perm (Fin 240))} (hab : ∀ a ∈ B, ∀ 
   have c01 := commA'_of_comm (rep_liftArr h0 _) (rep_liftArr h1 _) (hab _ b0 _ b1)
   have c02 := commA'_of_comm (rep_liftArr h0 _) (rep_liftArr h2 _) (hab _ b0 _ b2)
   have c12 := commA'_of_comm (rep_liftArr h1 _) (rep_liftArr h2 _) (hab _ b1 _ b2)
-  have h := lift0_check
+  have h := CertificateChecks.KernelLC.W3221.lift0_ok
   rw [lift0Check, List.all_eq_true] at h
   have h' := List.all_eq_true.1 (h r0 h0) r1 h1
   have hf := List.all_eq_true.1 h' r2 h2
@@ -529,7 +531,7 @@ theorem qOf_le_pPlusSub {B : Subgroup (Equiv.Perm (Fin 240))} (hBT : B ≤ tPlus
 theorem lift_mem_qOf_inf {B X : Subgroup (Equiv.Perm (Fin 240))} (hB : B ≤ nSub) {r : ℕ}
     (hr : r ∈ liftReps) {g : Equiv.Perm (Fin 8)} (hb : signPerm (frameDecode r) * permMat g ∈ B)
     (hx : signPerm (frameDecode r) * permMat g ∈ X) : g ∈ qOf (B ⊓ X) (inf_le_left.trans hB) :=
-  ⟨⟨_, mem_inf.2 ⟨hb, hx⟩⟩, actHom_decomp (decode_mem_evenSub (liftReps_lt r hr).1
+  ⟨⟨_, mem_inf.2 ⟨hb, hx⟩⟩, actHom_decomp (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask (liftReps_lt r hr).1
     (liftReps_lt r hr).2) g _⟩
 
 theorem inf_eSub_le_kOneSub {B : Subgroup (Equiv.Perm (Fin 240))} (hB : B ≤ nSub)

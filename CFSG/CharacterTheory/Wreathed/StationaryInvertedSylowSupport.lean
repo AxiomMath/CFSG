@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.StationaryScalarCoverageLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_sylow_oddCore_normalized (H0 : Subgroup G) (v : H0) (hv : orderOf
     exact le_top
   obtain ⟨V, hV⟩ := CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_sylow 2 r
     Nat.prime_two hr (Subgroup.zpowers v) (CFSG.oddCore H0) hv2 hnorm
-    (CFSG.Wreathed.weakClosure_oddCore_card H0).coprime_two_left
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0).coprime_two_left
   exact ⟨V, hV (Subgroup.mem_zpowers v)⟩
 
 theorem localization_of_stationary_factorizations (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)

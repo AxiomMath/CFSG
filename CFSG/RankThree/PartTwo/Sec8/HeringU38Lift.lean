@@ -135,8 +135,8 @@ theorem exists_B0_syl {L : Subgroup G} {a b c : G}
     have hT' : q (compAction L ⟨c, hcN⟩ l) ∈ T := by rw [hcq]; exact hlT
     rw [← hl'] at hxC' ⊢
     exact hHmem _ hxC' hT'
-  have hbH := HeringU38.mem_normalizer_of_conj_cube (H := H) hb3 hconjb
-  have hcH := HeringU38.mem_normalizer_of_conj_cube (H := H) hc3 hconjc
+  have hbH := mem_normalizer_of_pow_three (A := H) hb3 hconjb
+  have hcH := mem_normalizer_of_pow_three (A := H) hc3 hconjc
   have hBH : Subgroup.closure {b, c} ≤ Subgroup.normalizer (H : Set G) := by
     rw [Subgroup.closure_le]
     intro g hg
@@ -164,7 +164,7 @@ theorem exists_B0_syl {L : Subgroup G} {a b c : G}
     have hqli : q l = 1 := congrArg Subtype.val hq1
     have hlθ : l ∈ θ := (QuotientGroup.eq_one_iff l).mp hqli
     have hl1 : l = 1 :=
-      KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow hlθ (j := 1) (by simpa using hl3)
+      Sec11.eq_one_of_mem_theta_of_pow_eq_one hlθ (e := 1) (by simpa using hl3)
     have : x = 1 := Subtype.ext (by rw [← hlx, hl1]; rfl)
     rw [this, orderOf_one] at hx
     omega

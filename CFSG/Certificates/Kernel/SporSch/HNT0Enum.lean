@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.EnumBaseSound
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import Certificates.Data.Kernel.SporSch.HNT0
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -26,9 +27,9 @@ theorem clK_spec {n w m ng N : Nat} {G T POS : Nat → Nat} {k : Nat}
     ∀ j < ng, r32 POS (k * ng + j) < N ∧ T (r32 POS (k * ng + j)) = pcomp n w m (G j) (T k) := by
   intro j hj
   unfold clK at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have h1 := allN_spec h j hj
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at h1
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, decide_eq_true_eq] at h1
   exact ⟨h1.1, Nat.eq_of_beq_eq_true h1.2⟩
 
 section Rep

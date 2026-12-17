@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SD
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -28,14 +29,14 @@ theorem center_Qtau (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, tau * a * tau⁻
     (ctxQ t tau x₁ x₂ rho ⊔ zpowers tau) ⊓
         centralizer ((ctxQ t tau x₁ x₂ rho ⊔ zpowers tau : Subgroup G) : Set G) =
       ctxYq t tau x₁ x₂ rho := by
-  have hτP : tau ∈ ctxQ t tau x₁ x₂ rho ⊔ zpowers tau := mem_sup_right (mem_zpowers tau)
+  have hτP : tau ∈ ctxQ t tau x₁ x₂ rho ⊔ zpowers tau := Subgroup.mem_sup_right (mem_zpowers tau)
   have hzM : zpowers tau ≤ ctxM t tau x₁ x₂ := Subgroup.zpowers_le.mpr hg.tau_mem_M
   apply le_antisymm
   · rintro z ⟨hzP, hzC⟩
     obtain ⟨q, hq, c, hc, rfl⟩ := mem_sup_of_normalizes
       (fun c hc a ha => hg.normal_Q.2 c (hzM hc) a ha) hzP
     have hQP : ∀ a ∈ ctxQ t tau x₁ x₂ rho, a ∈ ctxQ t tau x₁ x₂ rho ⊔ zpowers tau :=
-      fun a ha => mem_sup_left ha
+      fun a ha => Subgroup.mem_sup_left ha
     rcases hg.mem_zpowers_tau hc with h | h
     · rw [h, mul_one] at hzC ⊢
       have h1 : tau * q = q * tau := mem_centralizer_iff.mp hzC tau hτP
@@ -68,7 +69,7 @@ theorem center_Qtau (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, tau * a * tau⁻
       exact hg.y_ne_one (hall x₁ hg.x₁_mem_Q)
   · intro a ha
     have haQ : a ∈ ctxQ t tau x₁ x₂ rho := CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.Y_le_Q ha
-    refine ⟨mem_sup_left haQ, mem_centralizer_iff.mpr fun h hh => ?_⟩
+    refine ⟨Subgroup.mem_sup_left haQ, mem_centralizer_iff.mpr fun h hh => ?_⟩
     have hP : ctxQ t tau x₁ x₂ rho ⊔ zpowers tau ≤ centralizer ({a} : Set G) := by
       refine sup_le (fun q hq => ?_) (Subgroup.zpowers_le.mpr ?_)
       · exact mem_centralizer_singleton_iff.mpr (hg.Q_comm q hq a haQ)

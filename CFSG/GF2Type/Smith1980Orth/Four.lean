@@ -52,7 +52,7 @@ theorem exists_isConj_orderOf_mul_eq_four [IsSimpleGroup G] (hAS : S14.Aschbache
       intro x y hx hxQ hy hyQ
       by_contra hxy
       exact hno ⟨x, y, hx, hy, S14.SmithQ.orderOf_mul_eq_four S hxQ hyQ
-        (S14.SmithQ.mul_self_eq_one_of_isConj S hx) (S14.SmithQ.mul_self_eq_one_of_isConj S hy) hxy⟩
+        (Setting.mul_self_of_isConj S hx) (Setting.mul_self_of_isConj S hy) hxy⟩
     obtain ⟨e⟩ := hDW G S g hw hgQ hne
       (S14.SmithQ.isReducible_of_commute S (by omega) (isConj_iff.mpr ⟨g, rfl⟩) hgQ hne hcomm)
     have h := S14.SmithQ.factorization_card_psl (S.width + 2)

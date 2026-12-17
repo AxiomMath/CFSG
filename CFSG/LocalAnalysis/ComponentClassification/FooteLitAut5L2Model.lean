@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisBase
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -11,15 +12,8 @@ open CFSG GorensteinWalter Subgroup CFSG.ComponentClassification.AutL2Facts
 variable {F : Type} [Field F] [Finite F]
 
 omit [Finite F] in
-theorem eq_one_or_neg_one_of_mul_self {b : Fˣ} (h : b * b = 1) : b = 1 ∨ b = -1 := by
-  have h1 : (b : F) * b = 1 := by rw [← Units.val_mul, h, Units.val_one]
-  rcases mul_self_eq_one_iff.mp h1 with h2 | h2
-  · exact Or.inl (Units.ext h2)
-  · exact Or.inr (Units.ext (by rw [h2, Units.val_neg, Units.val_one]))
-
-omit [Finite F] in
 theorem fu_of_mul_self (σ : F ≃+* F) {b : Fˣ} (h : b * b = 1) : fu F σ b = b := by
-  rcases eq_one_or_neg_one_of_mul_self h with rfl | rfl
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one h with rfl | rfl
   · exact map_one _
   · exact fu_neg_one σ
 

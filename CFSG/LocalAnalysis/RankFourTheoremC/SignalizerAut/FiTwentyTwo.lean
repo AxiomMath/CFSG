@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveOrbit
 public import CFSG.Sporadic.Bridge.Fi22Surj
 import CFSG.GroupTheory.SmallOrderNotSimple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -29,18 +30,11 @@ theorem exists_planeData_fi22P :
   obtain ⟨x, y, hx, hy, hD, hN⟩ := orbit_part
   exact ⟨x, y, hD, hN, star5_part hx hy hD⟩
 
-theorem center_eq_bot_of_isSimpleGroup_of_not_prime {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h' | h'
-  · exact h'
-  · have hc : IsMulCommutative X := Subgroup.center_eq_top_iff.1 h'
-    exact absurd (Group.is_simple_iff_prime_card.1 inferInstance) h
-
 theorem center_eq_bot_of_equiv_fi22 {K : Type*} [Group K]
     (θ : K ≃* NativeSporadic.Fi22) : center K = ⊥ := by
   have hs : IsSimpleGroup K :=
     @MulEquiv.isSimpleGroup K _ NativeSporadic.Fi22 _ CFSG.Sporadic.Fi22.isSimpleGroup_Fi22 θ
-  refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
   rw [Nat.card_congr θ.toEquiv, CFSG.Sporadic.Fi22.card_Fi22]
   norm_num
 

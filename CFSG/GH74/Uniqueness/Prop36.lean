@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.ZStarSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,8 +24,8 @@ theorem zNum_conjugate {Z : Set X} (hZ : IsInvariantInvolutionSet Z) (M : Subgro
     rwa [inv_inv] at this
   unfold zNum
   refine Nat.card_congr
-    { toFun := fun y => ⟨g * (y : X) * g⁻¹, hZc _ y.2.1, mem_conjugate_iff.mp y.2.2⟩
-      invFun := fun w => ⟨g⁻¹ * (w : X) * g, hZ.2 _ w.2.1 g, mem_conjugate_iff.mpr (by
+    { toFun := fun y => ⟨g * (y : X) * g⁻¹, hZc _ y.2.1, Bender.mem_conjugate_iff_mul_inv.mp y.2.2⟩
+      invFun := fun w => ⟨g⁻¹ * (w : X) * g, hZ.2 _ w.2.1 g, Bender.mem_conjugate_iff_mul_inv.mpr (by
         have e : g * (g⁻¹ * (w : X) * g) * g⁻¹ = (w : X) := by group
         rw [e]
         exact w.2.2)⟩
@@ -125,7 +126,7 @@ theorem IsProductDisconnected.mem_invertedSet_of_mem_zCoset (hZ : IsInvariantInv
         _ = 1 := by rw [h1, hti, ht2]; simp
     exact eq_inv_of_mul_eq_one_right h2
   have hxD : x ∈ M ⊓ conjugate M t :=
-    Subgroup.mem_inf.mpr ⟨hsM, mem_conjugate_iff.mpr (by rw [hconj]; exact M.inv_mem hsM)⟩
+    Subgroup.mem_inf.mpr ⟨hsM, Bender.mem_conjugate_iff_mul_inv.mpr (by rw [hconj]; exact M.inv_mem hsM)⟩
   have hodd : Odd (orderOf x) := by
     have := h.odd_orderOf_mul hZ ht htM hs (Or.inr hsM')
     rwa [← hti] at this
@@ -138,7 +139,7 @@ theorem IsProductDisconnected.mem_invertedSet_of_mem_zCoset (hZ : IsInvariantInv
     calc x * t * x⁻¹ * t⁻¹ = x * (t * x⁻¹ * t⁻¹) := by group
       _ = x * x := by rw [h3]
   rw [e] at hcomm
-  exact ⟨mem_of_mul_self_mem_of_odd_orderOf hodd hcomm, hconj⟩
+  exact ⟨mem_of_sq_mem_of_odd hodd hcomm, hconj⟩
 
 theorem mem_zCoset_of_mem_invertedSet (hZ : IsInvariantInvolutionSet Z)
     {t x : X} (ht : t ∈ Z) (hx : x ∈ CFSG.OddInversion.invertedSet

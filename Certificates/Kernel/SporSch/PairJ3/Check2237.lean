@@ -9,7 +9,6 @@ public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import CFSG.Certificates.Kernel.SporSch.RuPresSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Bounds.J3Alt.RelsTC
-public import CFSG.Sporadic.Presentation.J3
 public import Certificates.Kernel.J3.Bridge
 public import CFSG.Sporadic.Bridge.TwoGen
 public import CFSG.Monster.B.Mathieu.ChainCheck
@@ -21,10 +20,12 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Certificates.Kernel.SporSch.PairClTProof
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.Spor.PresCard
 public import CFSG.Sporadic.Presentation.Common
+import CFSG.Init.Data.Nat.Basic
+import Certificates.Kernel.SporSch.PairJ3.Check2236
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -38,14 +39,8 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Monster.B.Mathieu CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.TwoGen
 open CertificateChecks.KernelSporSch
 
-theorem arr_eq (j : Nat) (hj : j < 5) : j3StrongArrs[j]! = unpack 6156 13 (PJ3.S j) := by
-  have h := hexTabK_sound tab j hj
-  rw [← PJ3Text.eq] at h
-  rw [j3StrongArrs, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-  exact h
-
 theorem binds : Binds 6156 13 PJ3.S 5 4 PJ3.BP j3StrongArrs baseArr :=
-  ⟨by decide, by decide, by decide, by simp [j3StrongArrs], arr_eq, by decide, by decide⟩
+  ⟨by decide, by decide, by decide, by simp [j3StrongArrs], PJ3Cert.arr_eq, by decide, by decide⟩
 
 theorem words_eq : j3Words = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 5 PJ3Words.D := by
   decide
@@ -86,11 +81,6 @@ theorem gen_facts (i : Nat) : Rep 6156 (unpack 6156 13 (G i)) (img2 (g 0) (g 1) 
   obtain ⟨c1, c2⟩ := (bAnd_iff _ _).1 (allN_spec canonOK _ hk)
   exact ⟨(rep_g _ (by omega)).1, (rep_g _ (by omega)).2, c1, c2⟩
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by simpa [Nat.blt_eq] using h
-
 theorem word_rep {r : Nat} (hr : r < 8) :
     Rep 6156 (unpack 6156 13 (PJ3R.TT (16 * r))) (wordProd (img2 (g 0) (g 1))
       (wAt CFSG.KC.J3A.rels r)) := by
@@ -106,14 +96,14 @@ theorem word_rep {r : Nat} (hr : r < 8) :
     (T := fun q => PJ3R.TT (16 * r + q)) hlen (Nat.eq_of_beq_eq_true he) fun q hq => ?_).1
   have h := JC.all (16 * r + q) (by change 16 * r + q < 128; omega)
   unfold jobF at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (16 * r + q) 16 = r := by
     change (16 * r + q) / 16 = r
     omega
   have e2 : Nat.mod (16 * r + q) 16 = q := by
     change (16 * r + q) % 16 = q
     omega
-  rw [e1, e2, blt_true hq] at h
+  rw [e1, e2, CFSG.blt_t hq] at h
   rw [← takeL_eq, ← dropL_eq]
   exact Nat.eq_of_beq_eq_true h
 
@@ -130,9 +120,6 @@ theorem relators : ∀ v ∈ TauCeti.Sporadic.j3Presentation.relatorLetters,
   have e : PJ3R.TT (16 * r) = pidn 6156 13 := Nat.eq_of_beq_eq_true (allN_spec tgtRel r hr8)
   rw [hw, e, ← hidA] at h
   exact h.unique rep_idA
-
-theorem generatorCount_eq : TauCeti.Sporadic.j3Presentation.generatorCount = 2 := by
-  simp
 
 theorem orbits : rawOrbitSizes 6156 j3StrongArrs baseArr = [6156, 1360, 2, 3] := by
   rw [rawOrbitSizesK_orb binds perm PJ3.ho (by norm_num)]
@@ -158,19 +145,10 @@ theorem card_le :
   have hb := CertificateChecks.KernelJ3.j3
   have hfin : Finite TauCeti.Sporadic.j3Presentation.Group := hb.1
   have hc : Nat.card TauCeti.Sporadic.j3Presentation.Group ≤ 50232960 := hb.2
-  rw [range_two (fun j => permOfArr 6156 j3StrongArrs[j]!), arr_eq 0 (by norm_num),
-    arr_eq 1 (by norm_num), orbits]
-  exact (card_closure_le TauCeti.Sporadic.j3Presentation generatorCount_eq relators).trans
+  rw [range_two (fun j => permOfArr 6156 j3StrongArrs[j]!), PJ3Cert.arr_eq 0 (by norm_num),
+    PJ3Cert.arr_eq 1 (by norm_num), orbits]
+  exact (card_closure_le TauCeti.Sporadic.j3Presentation TauCeti.Sporadic.j3Presentation_generatorCount relators).trans
     (hc.trans (by norm_num))
-
-theorem perm2 : allN 5 (fun j => permOK 6156 13 (mask 13) (6156 * 13) (PJ3.S j) (PJ3.SI j)) =
-    true := perm
-
-theorem inv_eq (l : Nat) (hl : l < 5) : (rawInvs 6156 j3StrongArrs)[l]! = unpack 6156 13 (PJ3.SI l) := by
-  have hI := (invEqK_sound (allN_spec perm l hl)).1
-  have hsz : j3StrongArrs.size = 5 := by simp [j3StrongArrs]
-  rw [← hI, ← arr_eq l hl, rawInvs, getElem!_pos (j3StrongArrs.map (invCand 6156)) l
-    (by simp [hsz]; omega), getElem!_pos j3StrongArrs l (by omega), Array.getElem_map]
 
 theorem letter_eq (l : Nat) (hl : l < 2) : letterK PJ3.S PJ3.SI 5 (PJ3Cl.gl l) = PJ3.S l ∧
     letterK PJ3.S PJ3.SI 5 (invL 5 (PJ3Cl.gl l)) = PJ3.SI l := by
@@ -192,13 +170,13 @@ theorem hg : gens.size = 2 ∧ gensInv.size = 2 ∧
       gensInv[l]! = unpack 6156 13 (letterK PJ3.S PJ3.SI 5 (invL 5 (PJ3Cl.gl l))) := by
   refine ⟨rfl, rfl, fun l hl => ?_⟩
   rw [(letter_eq l hl).1, (letter_eq l hl).2, (gens_get l hl).1, (gens_get l hl).2]
-  exact ⟨arr_eq l (by omega), inv_eq l (by omega)⟩
+  exact ⟨PJ3Cert.arr_eq l (by omega), PJ3Cert.inv_eq l (by omega)⟩
 
 theorem wA_eq : wA = [unpack 6156 13 (PJ3.S 0)] := by
-  rw [wA, arr_eq 0 (by omega)]
+  rw [wA, PJ3Cert.arr_eq 0 (by omega)]
 
 theorem wB_eq : wB = [unpack 6156 13 (PJ3.S 1)] := by
-  rw [wB, arr_eq 1 (by omega)]
+  rw [wB, PJ3Cert.arr_eq 1 (by omega)]
 
 theorem tabs : TabsT 6156 13 5 4 PJ3.BP PJ3T.NR PJ3T.NR PJ3.S PJ3.SI PJ3.LR PJ3T.Ts PJ3T.LT
     PJ3T.PT PJ3T.QT 61 1024 7 1024 :=
@@ -277,3 +255,18 @@ theorem facts :
 end CertificateChecks.KernelSporSch.PJ3Check
 
 end
+
+namespace CertificateChecks.KernelJ3T799350
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelSporSch
+open CFSG.Sporadic.Schreier
+open CFSG.Monster.B.Co2
+set_option maxRecDepth 100000
+
+public theorem gen_eq : Orb.Gen 6156 j3StrongArrs 2 = j3P := by
+  unfold Orb.Gen j3P
+  rw [PJ3Check.range_two (fun j => permOfArr 6156 j3StrongArrs[j]!)]
+  rfl
+
+end CertificateChecks.KernelJ3T799350

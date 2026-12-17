@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsD
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch7Elim
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -14,12 +15,6 @@ open scoped IsMulCommutative
 section L825C
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem isOver_autI_82 (hV : IsElemAbelian 2 (fsuV T I))
-    (hNM : Subgroup.normalizer (fsuV T I : Set G) ≤ fsuM T L) :
-    Mathieu.IsOver (autI hV (fsuL0 T L)) (autI hV ⊤) :=
-  ⟨autI_fsuL0_le hV, autI_top_le_normalizer hV hNM⟩
 
 theorem tab_82 (h741 : Stmt7_4_1) (htab : HTab82) (hyp : Hyp7_0_2 G T L I)
     (h731 : Hyp7_3_1 T L I) (hTL : T ≤ Subgroup.normalizer (L : Set G))
@@ -33,13 +28,13 @@ theorem tab_82 (h741 : Stmt7_4_1) (htab : HTab82) (hyp : Hyp7_0_2 G T L I)
     (Row711M24Code T L I →
       CFSG.Open.pRank 2 (autI hV ⊤) ≤ 6 ∧ (6 : ℕ∞) ≤ rParam (fsuV T I) ∧
         (7 : ℕ∞) ≤ alphaE (autI hV ⊤) ∧ (6 : ℕ∞) ≤ betaH (autI hV ⊤)) := by
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hML : fsuM T L ≤ Subgroup.normalizer (L : Set G) := by
     show Subgroup.normalizer (fsuL0 T L : Set G) ≤ _
     rw [hL0]
   have hr := h741 G T L I hyp h731 hML hV
   obtain ⟨hT9, hT22, hT24⟩ := htab (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (autI hV ⊤)
-    (isOver_autI_82 hV hNM)
+    (isOver_autI hV hNM)
   refine ⟨fun n hn => ?_, fun hrow => ?_, fun hrow => ?_⟩
   · obtain ⟨hm2, hβ, hα1, hα⟩ := hT9 n hn.1 hn.2
     refine ⟨hm2, le_trans ?_ hr, hα1, hβ⟩

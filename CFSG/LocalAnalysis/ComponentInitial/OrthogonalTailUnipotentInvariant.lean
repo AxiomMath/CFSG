@@ -143,7 +143,7 @@ theorem inr_eq_zero_of_invariant (hani : qA.Anisotropic) (hA : ∃ a : A, a ≠ 
   have hu := eichler_inl_tail_mem_tailUnipotent (qA := qA) i b
   have huw := hWinv _ hu ⟨w, hw, rfl⟩
   have hz := hWs _ (W.sub_mem huw hw)
-  rw [LinearEquiv.coe_coe] at hz
+  rw [LinearEquiv.coe_toLinearMap] at hz
   have hz1 : ∀ j, (eichler (quadTail r qA) (hypVec K A (.inl i)) ((0 : Fin r ⊕ Fin r → K), b) w -
       w).1 (.inr j) = 0 := fun j => by
     rw [eichler_inl_tail_apply]
@@ -208,7 +208,7 @@ theorem eq_tailFlag_of_invariant (hani : qA.Anisotropic) (hA : ∃ a : A, a ≠ 
       omega
     have hR := hWinv _ (tailLongElt_mem_tailUnipotent (qA := qA) ⟨i, j, hij, Or.inl rfl⟩ 1)
       ⟨w, hw, rfl⟩
-    rw [LinearEquiv.coe_coe] at hR
+    rw [LinearEquiv.coe_toLinearMap] at hR
     have hdiff : tailLongElt r qA (eps r i - eps r j) 1 w - w =
         w.1 (.inl j) • hypVec K A (.inl i) := by
       rw [tailLongElt_sub_apply hij, hy w hw i]

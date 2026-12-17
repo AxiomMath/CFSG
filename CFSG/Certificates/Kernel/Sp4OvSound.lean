@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.Sp4Ov.Special
 public import CFSG.Quasithin.H13.L32NSp4Code
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -96,9 +100,6 @@ theorem dec_mulP (c d : ℕ) : dec (mulP c d) = mulC (dec c) (dec d) := by
   simp only [nib, mv_eq, mulC, dec, List.map_cons, List.map_nil]
   norm_num
 
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem bJK_eq : ∀ u < 16, ∀ w < 16, bJK u w = (if bJ u w then 1 else 0) := by
   decide +kernel
 
@@ -129,7 +130,7 @@ theorem isSympK_eq (c : ℕ) : isSympK c = isSympC (dec c) := by
   have h1 : c / 16 % 16 < 16 := Nat.mod_lt _ (by norm_num)
   have h2 : c / 256 % 16 < 16 := Nat.mod_lt _ (by norm_num)
   have h3 : c / 4096 % 16 < 16 := Nat.mod_lt _ (by norm_num)
-  simp only [isSympK, bAnd_eq, col0, col1, col2, col3, dec, isSympC_expl]
+  simp only [isSympK, KC.C690.gcBA, col0, col1, col2, col3, dec, isSympC_expl]
   generalize c % 16 = x0 at *
   generalize c / 16 % 16 = x1 at *
   generalize c / 256 % 16 = x2 at *
@@ -277,7 +278,7 @@ theorem elemsOK_sound {spM : ℕ} (h : elemsOK spM = true) (c : ℕ) :
   simp only [Nat.testBit_and, Nat.testBit_xor, hA, p 0 1 (by norm_num) (by norm_num),
     p 0 2 (by norm_num) (by norm_num), p 0 3 (by norm_num) (by norm_num),
     p 1 2 (by norm_num) (by norm_num), p 1 3 (by norm_num) (by norm_num),
-    p 2 3 (by norm_num) (by norm_num), isSympK, bAnd_eq]
+    p 2 3 (by norm_num) (by norm_num), isSympK, KC.C690.gcBA]
   have b01 := bJK_lt (col c 0) (col c 1)
   have b02 := bJK_lt (col c 0) (col c 2)
   have b03 := bJK_lt (col c 0) (col c 3)
@@ -298,20 +299,11 @@ theorem elemsOK_sound {spM : ℕ} (h : elemsOK spM = true) (c : ℕ) :
   all_goals obtain rfl | rfl : x23 = 0 ∨ x23 = 1 := by omega
   all_goals by_cases hc : c < 65536 <;> simp [hc]
 
-open CFSG.KC.Loop in
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := by
   cases a
   · exact absurd h Bool.false_ne_true
   · exact ⟨rfl, h⟩
-
-theorem bNot_true {a : Bool} (h : Bool.rec (motive := fun _ => Bool) true false a = true) :
-    a = false := by
-  cases a
-  · rfl
-  · exact absurd h Bool.false_ne_true
 
 theorem bRec_mem {α : Type} {f : α → Bool} {l : List α}
     (h : List.rec (motive := fun _ => Bool) true
@@ -403,7 +395,7 @@ theorem treeStep_ne {gens : List ℕ} {m e : ℕ} (h : treeStep gens m e ≠ 0) 
 
 theorem treeK_cons (gens tr : List ℕ) (m e : ℕ) :
     treeK gens (e :: tr) m = treeK gens tr (treeStep gens m e) :=
-  strictN_eq _ (treeK gens tr)
+  KS.Ord.strictN_eqO _ (treeK gens tr)
 
 theorem treeStep_zero (gens : List ℕ) (e : ℕ) : treeStep gens 0 e = 0 := by
   by_contra h
@@ -527,7 +519,7 @@ theorem repOK_parts {L : List NodeR} {m : ℕ} {p : RepR} (h : repOK L m p = tru
   obtain ⟨h3, h⟩ := bAnd_true h
   obtain ⟨h4, h⟩ := bAnd_true h
   obtain ⟨h5, h6⟩ := bAnd_true h
-  exact ⟨bNot_true h1, Nat.eq_of_beq_eq_true h3, h4, h5, h6⟩
+  exact ⟨KS.MaxD2.bnot_e h1, Nat.eq_of_beq_eq_true h3, h4, h5, h6⟩
 
 theorem evalW_cons (m r l : ℕ) (w : List ℕ) (acc : ℕ) :
     evalW m r (l :: w) acc = Bool.rec (motive := fun _ => ℕ) 1048576 (evalW m r w (mulP acc l))
@@ -572,7 +564,7 @@ theorem covK_cons (m ri e : ℕ) (cov : List ℕ) (acc : ℕ) :
       (Bool.rec (motive := fun _ => Bool) false
         (memP m (mulP (mulP ri (e >>> 16)) (Nat.land (Nat.shiftRight e 0) 65535)))
         (memP m (e >>> 16)))) :=
-  strictN_eq _ (covK m ri cov)
+  KS.Ord.strictN_eqO _ (covK m ri cov)
 
 theorem covK_bit (m ri : ℕ) : ∀ (cov : List ℕ) (acc c : ℕ), (covK m ri cov acc).testBit c = true →
     acc.testBit c = true ∨ ∃ a, memP m a = true ∧ memP m (mulP (mulP ri a) c) = true
@@ -595,7 +587,7 @@ theorem covK_bit (m ri : ℕ) : ∀ (cov : List ℕ) (acc c : ℕ), (covK m ri c
 
 theorem covAll_cons (m : ℕ) (p : RepR) (ps : List RepR) (acc : ℕ) :
     covAll m (p :: ps) acc = covAll m ps (covK m p.ri p.cover acc) :=
-  strictN_eq _ (covAll m ps)
+  KS.Ord.strictN_eqO _ (covAll m ps)
 
 theorem covAll_bit (m : ℕ) : ∀ (reps : List RepR) (acc c : ℕ),
     (covAll m reps acc).testBit c = true → acc.testBit c = true ∨
@@ -713,26 +705,6 @@ theorem nodeK_sound {spM : ℕ} {L : List NodeR} (he : elemsOK spM = true) (h : 
       rw [htl] at this
       exact this
 
-theorem bOr_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) b true a = true) :
-    a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-theorem bOr_intro {a b : Bool} (h : a = true ∨ b = true) :
-    Bool.rec (motive := fun _ => Bool) b true a = true := by
-  cases a
-  · exact h.resolve_left Bool.false_ne_true
-  · rfl
-
-theorem bIf_true {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem imp_bool {c r : Bool} (h : c = true → r = true) : (!c || r) = true := by
-  cases c <;> simp_all
-
 theorem natAll {f : ℕ → Bool} : ∀ n, Nat.rec (motive := fun _ => Bool) true
     (fun a ih => Bool.rec (motive := fun _ => Bool) false ih (f a)) n = true → ∀ a < n, f a = true
   | 0, _, a, ha => absurd ha (Nat.not_lt_zero a)
@@ -747,7 +719,7 @@ theorem natAny {f : ℕ → Bool} : ∀ n, Nat.rec (motive := fun _ => Bool) fal
     (fun v ih => Bool.rec (motive := fun _ => Bool) ih true (f v)) n = true → ∃ v < n, f v = true
   | 0, h => absurd h Bool.false_ne_true
   | n + 1, h => by
-    rcases bOr_true h with h1 | h2
+    rcases KS.MaxD2.bor_e h with h1 | h2
     · exact ⟨n, by omega, h1⟩
     · obtain ⟨v, hv, h'⟩ := natAny n h2
       exact ⟨v, by omega, h'⟩
@@ -763,7 +735,7 @@ theorem anyRec_mem {α : Type} {f : α → Bool} {l : List α}
   induction l with
   | nil => exact absurd h Bool.false_ne_true
   | cons a t ih =>
-    rcases bOr_true h with h1 | h2
+    rcases KS.MaxD2.bor_e h with h1 | h2
     · exact ⟨a, List.mem_cons.mpr (Or.inl rfl), h1⟩
     · obtain ⟨p, hp, h'⟩ := ih h2
       exact ⟨p, List.mem_cons.mpr (Or.inr hp), h'⟩
@@ -780,7 +752,7 @@ theorem anyRec_intro {α : Type} {f : α → Bool} {l : List α} {p : α} (hp : 
 
 theorem anyMems_spec {s : NodeR} {g : ℕ → Bool} (h : anyMems s.tree g = true) :
     ∃ c ∈ s.els, g c = true := by
-  rcases bOr_true h with h1 | h2
+  rcases KS.MaxD2.bor_e h with h1 | h2
   · exact ⟨33825, List.mem_cons.mpr (Or.inl rfl), h1⟩
   · obtain ⟨e, he, h'⟩ := anyRec_mem (f := fun e => g (Nat.land (Nat.shiftRight e 0) 65535)) h2
     have h'' : g (Nat.land (Nat.shiftRight e 0) 65535) = true := h'
@@ -796,7 +768,7 @@ theorem sizeK_eq (s : NodeR) : sizeK s = s.els.length := by
     | cons e t ih =>
       intro acc
       rw [List.length_cons]
-      exact (strictN_eq _ _).trans ((ih (acc + 1)).trans (by omega))
+      exact (KS.Ord.strictN_eqO _ _).trans ((ih (acc + 1)).trans (by omega))
   have e : sizeK s = List.rec (motive := fun _ => ℕ → ℕ) (fun acc => acc)
       (fun _ _ ih acc => CFSG.KC.Loop.strictN (acc + 1) ih) s.tree 1 := rfl
   rw [e, key, NodeR.els, List.length_cons, List.length_map]
@@ -883,26 +855,14 @@ theorem lines_spec {lines : List ℕ} (h : linesOK lines = true) {u v : ℕ} (hu
         (Bool.rec (motive := fun _ => Bool) true false (Nat.beq u v))) (Nat.blt 0 v))
       (Nat.blt 0 u) = true := by
     rw [e1, e2, e3, e4]
-  exact anyRec_mem (bIf_true hG hc)
-
-theorem beq_dec (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · exact (decide_eq_false (Nat.ne_of_beq_eq_false h)).symm
-  · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
-
-theorem bOrT_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) b true a = (a || b) := by
-  cases a <;> rfl
-
-theorem nIf_eq (b : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t b = if b then t else e := by
-  cases b <;> rfl
+  exact anyRec_mem (CertificateChecks.KernelO8.bImp hG hc)
 
 theorem onL_eq (l z : ℕ) : onL l z =
     decide (z = (l >>> 0 &&& 15) ∨ z = (l >>> 4 &&& 15) ∨ z = (l >>> 8 &&& 15)) := by
   have e : onL l z = Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool) (Nat.beq z (l >>> 8 &&& 15)) true
         (Nat.beq z (l >>> 4 &&& 15))) true (Nat.beq z (l >>> 0 &&& 15)) := rfl
-  rw [e, bOrT_eq, bOrT_eq, beq_dec, beq_dec, beq_dec]
+  rw [e, KC.B3M.mmBOr, KC.B3M.mmBOr, cen_beq, cen_beq, cen_beq]
   simp only [Bool.decide_or]
 
 theorem stabK_eq (x l : ℕ) : stabK x l = (onL l (mv x (l >>> 0 &&& 15)) &&
@@ -910,7 +870,7 @@ theorem stabK_eq (x l : ℕ) : stabK x l = (onL l (mv x (l >>> 0 &&& 15)) &&
   have e : stabK x l = Bool.rec (motive := fun _ => Bool) false
       (Bool.rec (motive := fun _ => Bool) false (onL l (mv x (l >>> 8 &&& 15)))
         (onL l (mv x (l >>> 4 &&& 15)))) (onL l (mv x (l >>> 0 &&& 15))) := rfl
-  rw [e, bAnd_eq, bAnd_eq]
+  rw [e, KC.C690.gcBA, KC.C690.gcBA]
 
 theorem fixK_eq (x l : ℕ) : fixK x l = (decide (mv x (l >>> 0 &&& 15) = (l >>> 0 &&& 15)) &&
     (decide (mv x (l >>> 4 &&& 15) = (l >>> 4 &&& 15)) &&
@@ -919,7 +879,7 @@ theorem fixK_eq (x l : ℕ) : fixK x l = (decide (mv x (l >>> 0 &&& 15) = (l >>>
       (Bool.rec (motive := fun _ => Bool) false (Nat.beq (mv x (l >>> 8 &&& 15)) (l >>> 8 &&& 15))
         (Nat.beq (mv x (l >>> 4 &&& 15)) (l >>> 4 &&& 15)))
       (Nat.beq (mv x (l >>> 0 &&& 15)) (l >>> 0 &&& 15)) := rfl
-  rw [e, bAnd_eq, bAnd_eq, beq_dec, beq_dec, beq_dec]
+  rw [e, KC.C690.gcBA, KC.C690.gcBA, cen_beq, cen_beq, cen_beq]
 
 theorem tri_all (P : ℕ → Prop) (a0 a1 a2 : ℕ) :
     (P a0 ∧ P a1 ∧ P a2) ↔ ∀ z, (z = a0 ∨ z = a1 ∨ z = a2) → P z := by
@@ -990,7 +950,7 @@ theorem isNT_eq (x : List ℕ) (l : List ℕ) : isNT x l = !(l.all fun y => mulV
   | cons a t ih => rw [List.any_cons, List.all_cons, ih, Bool.not_and, bne]
 
 theorem beqP {c d : ℕ} (hc : c < 65536) (hd : d < 65536) : Nat.beq c d = (dec c == dec d) := by
-  rw [beq_dec, Bool.eq_iff_iff, decide_eq_true_eq, beq_iff_eq]
+  rw [cen_beq, Bool.eq_iff_iff, decide_eq_true_eq, beq_iff_eq]
   exact ⟨fun h => by rw [h], dec_inj hc hd⟩
 
 theorem ord3K_eq {c : ℕ} (hc : c < 65536) : ord3K c = ord3 (dec c) := by
@@ -1023,7 +983,7 @@ theorem foldMems_eq (s : NodeR) (f : ℕ → ℕ → ℕ) (acc : ℕ) :
     | cons e t ih =>
       intro acc
       rw [List.map_cons, List.foldl_cons, ← ih, ← fld16 e]
-      exact strictN_eq _ _
+      exact KS.Ord.strictN_eqO _ _
   have e : foldMems s.tree f acc = List.rec (motive := fun _ => ℕ → ℕ) (fun acc => acc)
       (fun e _ ih acc => CFSG.KC.Loop.strictN (f (Nat.land (Nat.shiftRight e 0) 65535) acc) ih)
       s.tree (f oneP acc) := rfl
@@ -1161,19 +1121,19 @@ theorem conclF_cases {sp : SpecR} {s : NodeR} {l n nF : ℕ}
       (factK s l sp.2.1 = true ∨ factK s l sp.2.2.1 = true)) ∨
       (n = 120 ∧ s.mask = sp.2.2.2.1 ∧ s120K s l sp.2.2.2.2 = true) ∨ (n = 360 ∧ nF = 4) ∨
       (n = 720 ∧ nF = 8 ∧ s720K s l = true) := by
-  rcases bOr_true h with h | h
+  rcases KS.MaxD2.bor_e h with h | h
   · exact Or.inl (Nat.eq_of_beq_eq_true h)
-  rcases bOr_true h with h | h
+  rcases KS.MaxD2.bor_e h with h | h
   · obtain ⟨a1, h⟩ := bAnd_true h
     obtain ⟨a2, h⟩ := bAnd_true h
     obtain ⟨a3, a4⟩ := bAnd_true h
     exact Or.inr (Or.inl ⟨Nat.eq_of_beq_eq_true a1, Nat.eq_of_beq_eq_true a2,
-      Nat.eq_of_beq_eq_true a3, bOr_true a4⟩)
-  rcases bOr_true h with h | h
+      Nat.eq_of_beq_eq_true a3, KS.MaxD2.bor_e a4⟩)
+  rcases KS.MaxD2.bor_e h with h | h
   · obtain ⟨a1, h⟩ := bAnd_true h
     obtain ⟨a2, a3⟩ := bAnd_true h
     exact Or.inr (Or.inr (Or.inl ⟨Nat.eq_of_beq_eq_true a1, Nat.eq_of_beq_eq_true a2, a3⟩))
-  rcases bOr_true h with h | h
+  rcases KS.MaxD2.bor_e h with h | h
   · obtain ⟨a1, a2⟩ := bAnd_true h
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨Nat.eq_of_beq_eq_true a1, Nat.eq_of_beq_eq_true a2⟩)))
   · obtain ⟨a1, h⟩ := bAnd_true h
@@ -1222,7 +1182,7 @@ theorem s120K_spec {s : NodeR} {l m60 : ℕ} (h : s120K s l m60 = true) {c : ℕ
 theorem s720K_spec {s : NodeR} {l : ℕ} (h : s720K s l = true) {c : ℕ} (hc : c ∈ s.els) :
     fixK c l = true ∨ ncAny (fixList s l) c = true := by
   simp only [s720K] at h
-  exact bOr_true (allMems_spec h c hc)
+  exact KS.MaxD2.bor_e (allMems_spec h c hc)
 
 theorem ncAny_spec {y : ℕ} : ∀ {F : List ℕ}, ncAny F y = true → ∃ f ∈ F, commK f y = false
   | [], h => absurd h Bool.false_ne_true
@@ -1297,7 +1257,7 @@ theorem lineK_sound {spM : ℕ} {L : List NodeR} {sp : SpecR} {lines : List ℕ}
     omega
   rw [List.all_eq_true]
   intro l hl'
-  apply imp_bool
+  apply notb_or
   intro hfe
   obtain ⟨u, hu, v, hv, h0u, h0v, huv, hbj, rfl⟩ := mem_tiLinesC hl'
   obtain ⟨L0, hL0, hiL⟩ := lines_spec hl hu hv h0u h0v huv hbj
@@ -1365,7 +1325,7 @@ theorem lineK_sound {spM : ℕ} {L : List NodeR} {sp : SpecR} {lines : List ℕ}
       exact hC
     · rw [f49, hd2]
       rfl
-  have hcon := bIf_true hone hfeas
+  have hcon := CertificateChecks.KernelO8.bImp hone hfeas
   have hfac : ∀ X, factK s0 L0 X = true →
       ((s0.els.filter fun c => fixK c L0).map dec).all (memM X) = true ∧
       ((s0.els.filter fun c => stabK c L0).map dec).all
@@ -1465,7 +1425,7 @@ theorem quadK_sound {spM : ℕ} {L : List NodeR} {sp : SpecR} {lines : List ℕ}
   intro s hs
   obtain ⟨s0, hs0, rfl⟩ := List.mem_map.mp hs
   have hF := bRec_mem h s0 hs0
-  apply imp_bool
+  apply notb_or
   intro hc
   have hc' : Bool.rec (motive := fun _ => Bool) (Nat.ble 360 (sizeK s0)) true
       (Nat.beq s0.mask sp.2.2.2.1) = true := by
@@ -1480,14 +1440,14 @@ theorem quadK_sound {spM : ℕ} {L : List NodeR} {sp : SpecR} {lines : List ℕ}
       rw [sizeK_eq]
       apply Nat.ble_eq_true_of_le
       simpa [toNode] using of_decide_eq_true hc
-  have hA := all16_spec (bIf_true hF hc')
+  have hA := all16_spec (CertificateChecks.KernelO8.bImp hF hc')
   rw [List.all_eq_true]
   intro a ha
   rw [List.mem_range] at ha
   have hA' := hA a ha
   rw [List.all_eq_true]
   intro l hlt
-  apply imp_bool
+  apply notb_or
   intro hz
   obtain ⟨u, hu, v, hv, h0u, h0v, huv, hbj, rfl⟩ := mem_tiLinesC hlt
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
@@ -1495,10 +1455,10 @@ theorem quadK_sound {spM : ℕ} {L : List NodeR} {sp : SpecR} {lines : List ℕ}
   obtain ⟨hqu, hqv, hqw⟩ := hz
   obtain ⟨L0, hL0, hiL⟩ := lines_spec hl hu hv h0u h0v huv hbj
   have hz0 := qZero_true ha hu hv h0u h0v huv hiL hqu hqv hqw
-  have hmv := bIf_true hA' (anyRec_intro hL0 hz0)
+  have hmv := CertificateChecks.KernelO8.bImp hA' (anyRec_intro hL0 hz0)
   obtain ⟨c, hc, hcv⟩ := anyMems_spec hmv
   obtain ⟨w, hw, hne⟩ := any16_spec hcv
-  have hne' := bNot_true hne
+  have hne' := KS.MaxD2.bnot_e hne
   rw [List.any_eq_true]
   refine ⟨dec c, List.mem_map_of_mem hc, ?_⟩
   rw [List.any_eq_true]
@@ -1621,23 +1581,13 @@ theorem spk_f4m_lt (x y : ℕ) : f4m x y < 4 := by
 
 theorem spk_frobC_lt (x : ℕ) : frobC x < 4 := spk_f4m_lt x x
 
-theorem spk_xor_lt {x y : ℕ} (hx : x < 4) (hy : y < 4) : x ^^^ y < 4 :=
-  Nat.xor_lt_two_pow (n := 2) hx hy
-
 theorem spk_F_lt (c1 c2 w : ℕ × ℕ) : (spkF c1 c2 w).1 < 4 ∧ (spkF c1 c2 w).2 < 4 :=
-  ⟨spk_xor_lt (spk_f4m_lt _ _) (spk_f4m_lt _ _), spk_xor_lt (spk_f4m_lt _ _) (spk_f4m_lt _ _)⟩
+  ⟨xor_lt (spk_f4m_lt _ _) (spk_f4m_lt _ _), xor_lt (spk_f4m_lt _ _) (spk_f4m_lt _ _)⟩
 
 theorem spk_DE {p : ℕ × ℕ} (hp : p.1 < 4 ∧ p.2 < 4) : spkD (spkE p) = p := by
   obtain ⟨p1, p2⟩ := p
   simp only [spkD, spkE] at *
   ext <;> simp <;> omega
-
-theorem spk_nbeq (x y : ℕ) : Nat.beq x y = (x == y) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
-
-theorem spk_nb {x y : ℕ} (h : Nat.beq x y = true) : (x == y) = true := by
-  rw [← spk_nbeq]
-  exact h
 
 theorem spk_beqE {p q : ℕ × ℕ} (hp : p.1 < 4 ∧ p.2 < 4) (hq : q.1 < 4 ∧ q.2 < 4) :
     Nat.beq (spkE p) (spkE q) = (p == q) := by
@@ -1665,17 +1615,6 @@ theorem spk_v {a b y v k : ℕ} (ha : a < 16) (hb : b < 16) (hy : y < 16) (hv : 
     rw [spk_cmp hy ha hb (spk_frobK_lt _ hv'), spk_frobK _ hv', spk_psiK v hv,
       spk_DE (spk_psiC_lt v hv), spk_DE ⟨spk_frobC_lt _, spk_frobC_lt _⟩]
 
-theorem spk_natAll_intro {f : ℕ → Bool} : ∀ n, (∀ a < n, f a = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun a ih => Bool.rec (motive := fun _ => Bool) false ih (f a)) n = true
-  | 0, _ => rfl
-  | n + 1, h => by
-    have h1 := h n (by omega)
-    have h2 := spk_natAll_intro n fun a ha => h a (by omega)
-    change Bool.rec (motive := fun _ => Bool) false _ (f n) = true
-    rw [h1]
-    exact h2
-
 theorem spk_allV_eq {f g : ℕ → Bool} (h : ∀ v < 16, f v = g v) :
     allV f = (List.range 16).all g := by
   rw [Bool.eq_iff_iff, List.all_eq_true]
@@ -1685,7 +1624,7 @@ theorem spk_allV_eq {f g : ℕ → Bool} (h : ∀ v < 16, f v = g v) :
     rw [← h v hv]
     exact all16_spec hf v hv
   · intro hg
-    exact spk_natAll_intro 16 fun v hv => (h v hv).trans (hg v hv)
+    exact recAll_intro 16 fun v hv => (h v hv).trans (hg v hv)
 
 theorem spk_allL {l : List ℕ} {f : ℕ → Bool} (h : allL l f = true) : ∀ x ∈ l, f x = true :=
   bRec_mem h
@@ -1722,7 +1661,7 @@ theorem spk_maskL_rec : ∀ (l : List ℕ) (m c : ℕ), (List.rec (motive := fun
   | [], m, c => by simp
   | x :: t, m, c => by
     change (CFSG.KC.Loop.strictN (Nat.lor m (Nat.shiftLeft 1 x)) _).testBit c = true ↔ _
-    rw [strictN_eq, spk_maskL_rec t]
+    rw [KS.Ord.strictN_eqO, spk_maskL_rec t]
     change (m ||| 1 <<< x).testBit c = true ∨ c ∈ t ↔ _
     rw [Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
     simp only [Bool.or_eq_true, decide_eq_true_eq, List.mem_cons]
@@ -1807,22 +1746,12 @@ theorem spk_any_map {l : List ℕ} {g : List ℕ → Bool} {x : ℕ} (hx : x ∈
 theorem spk_contains_map {l : List ℕ} {x : ℕ} (hx : x ∈ l) : (l.map dec).contains (dec x) = true :=
   List.elem_eq_true_of_mem (List.mem_map_of_mem hx)
 
-theorem spk_imp {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true) :
-    (!c || t) = true := by
-  cases c
-  · rfl
-  · exact h
-
 theorem spk_oneP_lt : oneP < 65536 := by decide
 
 theorem spk_beq_dec {a b : ℕ} (ha : a < 65536) (hb : b < 65536) :
     (dec a == dec b) = Nat.beq a b := by
   rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
   exact ⟨dec_inj ha hb, congrArg dec⟩
-
-theorem spk_commK (x y : ℕ) : commK x y = (mulC (dec x) (dec y) == mulC (dec y) (dec x)) := by
-  rw [← dec_mulP, ← dec_mulP, spk_beq_dec (mulP_lt _ _) (mulP_lt _ _)]
-  rfl
 
 theorem spk_ord3 {x : ℕ} (hx : x < 65536) : ord3 (dec x) = ord3K x := by
   rw [ord3, ← dec_oneP, ← dec_mulP, ← dec_mulP, bne, spk_beq_dec hx spk_oneP_lt,
@@ -1844,7 +1773,7 @@ theorem spk_mv_mul (d e v : ℕ) : mv (mulP d e) v = mv d (mv e v) := by
   rw [mv_eq, mv_eq, mv_eq, dec_mulP]
   have hd := validC4_dec d
   have he := validC4_dec e
-  apply vec4_lt_inj (mulVecC_lt16 (validC4_mulC hd he) v) (mulVecC_lt16 hd _)
+  apply CFSG.Quasithin.H13.KGCert.vec4_inj (mulVecC_lt16 (validC4_mulC hd he) v) (mulVecC_lt16 hd _)
   rw [← decodeC4_mulVec (validC4_mulC hd he).1, decodeC4_mulC hd.1 he.1, ← Matrix.mulVec_mulVec,
     decodeC4_mulVec he.1, decodeC4_mulVec hd.1]
 
@@ -1946,7 +1875,7 @@ theorem spk_semOk {T d : ℕ} (ht : ∀ w < 16, psiInvK T w = psiInv (spkD w)) :
         fld(psiK (mv d (psiInv (1, 0))), 2, 3))) 1 =
       ((f4m (semC (dec d)).1.1 (semC (dec d)).2.1.2 ^^^ f4m (semC (dec d)).2.1.1
         (semC (dec d)).1.2) == 1) := by
-    rw [spk_det _ ha _ hb, hC1, hC4, spk_nbeq]
+    rw [spk_det _ ha _ hb, hC1, hC4, nbeq_eq]
   simp only [semOkK]
   rw [f0, f4, f8, hall, hdet]
   rfl
@@ -2054,7 +1983,7 @@ theorem spk_permK (T P d : ℕ) :
   have hg : ∀ i < 5, g i = i := fun i hi => (E i hi).symm.trans (h i hi)
   rw [hg 0 (by norm_num), hg 1 (by norm_num), hg 2 (by norm_num), hg 3 (by norm_num),
     hg 4 (by norm_num)] at e5
-  exact Nat.eq_of_beq_eq_true (bIf_true e5 rfl)
+  exact Nat.eq_of_beq_eq_true (CertificateChecks.KernelO8.bImp e5 rfl)
 
 theorem spk_permC {T P : ℕ} (ht : ∀ w < 16, psiInvK T w = psiInv (spkD w))
     (hp : ∀ w < 16, ptK P w = ptIdx (spkD w)) (d : ℕ) :
@@ -2082,13 +2011,13 @@ theorem spk_permFacts {p : ℕ} (h : permOKK p = true) :
   have hb := spk_perm5 _ (spk_appP_lt p 0) _ (spk_appP_lt p 1) _ (spk_appP_lt p 2) _
     (spk_appP_lt p 3) _ (spk_appP_lt p 4)
   unfold spkPermB at hb
-  have hb2 := bIf_true hb h1
+  have hb2 := CertificateChecks.KernelO8.bImp hb h1
   obtain ⟨c1, hb2⟩ := bAnd_true hb2
   obtain ⟨c2, hb2⟩ := bAnd_true hb2
   obtain ⟨c3, c4⟩ := bAnd_true hb2
   refine ⟨of_decide_eq_true c1, c2,
-    fun hi => of_decide_eq_true (bIf_true c3 (decide_eq_true hi)),
-    fun hpar => of_decide_eq_true (bIf_true c4 ?_)⟩
+    fun hi => of_decide_eq_true (CertificateChecks.KernelO8.bImp c3 (decide_eq_true hi)),
+    fun hpar => of_decide_eq_true (CertificateChecks.KernelO8.bImp c4 ?_)⟩
   have e : spkPar (fun i => [appP p 0, appP p 1, appP p 2, appP p 3, appP p 4].getD i 0) = 0 :=
     hpar
   rw [e]
@@ -2240,11 +2169,11 @@ theorem specialK_sound {spM : ℕ} {sp : SpecR} {A B S36 S120 P9 SP : List ℕ} 
     · have h39 : Bool.rec (motive := fun _ => Bool) true (Nat.beq d oneP) (Nat.beq p idP) = true :=
         hz39 d p hdp
       rw [hid] at h39
-      exact Nat.eq_of_beq_eq_true (bIf_true h39 rfl)
+      exact Nat.eq_of_beq_eq_true (CertificateChecks.KernelO8.bImp h39 rfl)
     · have h40 : Bool.rec (motive := fun _ => Bool) true (Nat.beq (parK p) 0)
           (Nat.beq fld(semK T d, 8, 1) 0) = true := hz40 d p hdp
       rw [h8] at h40
-      exact Nat.eq_of_beq_eq_true (bIf_true h40 rfl)
+      exact Nat.eq_of_beq_eq_true (CertificateChecks.KernelO8.bImp h40 rfl)
   have hpc := spk_permC ht hp
   have hQ := spk_p9
   simp only [Bool.and_eq_true] at hQ
@@ -2279,35 +2208,35 @@ theorem specialK_sound {spM : ℕ} {sp : SpecR} {A B S36 S120 P9 SP : List ℕ} 
     (spk_allc ?_ (spk_allc ?_ (spk_allc ?_ (spk_allc ?_ rfl)))))))))))))))))))))))))))))
     )))))))))))))))))))))))
   · rw [List.length_map, ← spk_lenL]
-    exact spk_nb k1
+    exact beq_of_nbeq k1
   · rw [List.length_map, ← spk_lenL]
-    exact spk_nb k2
+    exact beq_of_nbeq k2
   · rw [List.length_map, ← spk_lenL]
-    exact spk_nb k3
+    exact beq_of_nbeq k3
   · exact decide_eq_true (spk_nodup_map k4)
   · exact decide_eq_true (spk_nodup_map k5)
   · exact decide_eq_true (spk_nodup_map k6)
   · exact decide_eq_true (spk_nodup_map k7)
   · rw [spk_maskOf hA.1]
-    exact spk_nb k8
+    exact beq_of_nbeq k8
   · rw [spk_maskOf hB.1]
-    exact spk_nb k9
+    exact beq_of_nbeq k9
   · rw [spk_maskOf hS36.1]
-    exact spk_nb k10
+    exact beq_of_nbeq k10
   · rw [spk_maskOf hS.1]
-    exact spk_nb k11
+    exact beq_of_nbeq k11
   · obtain ⟨x, hx, h1⟩ := spk_anyL k12
     obtain ⟨y, hy, h2⟩ := spk_anyL h1
     refine spk_any_map hx (spk_any_map hy ?_)
-    rw [bne, ← spk_commK, bNot_true h2]
+    rw [bne, ← commK_eq, KS.MaxD2.bnot_e h2]
     rfl
   · obtain ⟨x, hx, h1⟩ := spk_anyL k13
     obtain ⟨y, hy, h2⟩ := spk_anyL h1
     refine spk_any_map hx (spk_any_map hy ?_)
-    rw [bne, ← spk_commK, bNot_true h2]
+    rw [bne, ← commK_eq, KS.MaxD2.bnot_e h2]
     rfl
   · refine spk_all_map fun x hx => spk_all_map fun y hy => ?_
-    rw [← spk_commK]
+    rw [← commK_eq]
     exact spk_allL (spk_allL k14 x hx) y hy
   · refine spk_all_map fun x hx => ?_
     rw [spk_memM (hA.1 x hx), ← dec_oneP, spk_beq_dec (hA.1 x hx) spk_oneP_lt]
@@ -2361,14 +2290,14 @@ theorem specialK_sound {spM : ℕ} {sp : SpecR} {A B S36 S120 P9 SP : List ℕ} 
       rw [ms, memP_eq, spk_maskL] at h1
       exact h1
     have hm2 : memP sp.2.2.2.2 (mulP x y) = true :=
-      bIf_true (spk_allL (bIf_true (spk_allL k26 x hx) hm) y hy) hmy
+      CertificateChecks.KernelO8.bImp (spk_allL (CertificateChecks.KernelO8.bImp (spk_allL k26 x hx) hm) y hy) hmy
     rw [← dec_mulP]
     exact List.elem_eq_true_of_mem (List.mem_filter.mpr ⟨List.mem_map_of_mem hxy, by
       rw [spk_memM (mulP_lt _ _)]
       exact hm2⟩)
   · exact spk_c27
   · rw [List.length_map, ← spk_lenL]
-    exact spk_nb k28
+    exact beq_of_nbeq k28
   · exact spk_all_map hsem
   · have h30 : Nat.beq sp.2.2.2.2 (maskL (S120.filter fun x => Nat.beq fld(semK T x, 8, 1) 0)) =
         true := by
@@ -2381,9 +2310,9 @@ theorem specialK_sound {spM : ℕ} {sp : SpecR} {A B S36 S120 P9 SP : List ℕ} 
       apply List.filter_congr
       intro x _
       simp only [Function.comp_apply]
-      rw [(spk_sem (d := x) ht).2.2.1, spk_nbeq]
+      rw [(spk_sem (d := x) ht).2.2.1, nbeq_eq]
     rw [hf, spk_maskOf (fun x hx => hS.1 x (List.mem_of_mem_filter hx))]
-    exact spk_nb h30
+    exact beq_of_nbeq h30
   · have hf : (S120.map dec).filter (memM sp.2.2.2.2) =
         (S120.filter (memP sp.2.2.2.2)).map dec := by
       rw [List.filter_map]
@@ -2393,7 +2322,7 @@ theorem specialK_sound {spM : ℕ} {sp : SpecR} {A B S36 S120 P9 SP : List ℕ} 
       simp only [Function.comp_apply]
       exact spk_memM (hS.1 x hx)
     rw [hf, List.length_map, ← spk_cntL]
-    exact spk_nb k31
+    exact beq_of_nbeq k31
   · exact spk_c32
   · refine spk_permOk (fun d hd e he => ?_) (fun d hd hc => ?_) (fun d hd => ?_)
     · have hinj := spk_inj (hsem e he)
@@ -2516,7 +2445,7 @@ theorem specialK_sound {spM : ℕ} {sp : SpecR} {A B S36 S120 P9 SP : List ℕ} 
     intro y hy
     obtain ⟨cx, hdx⟩ := hQ1 x hx
     obtain ⟨cy, hdy⟩ := hQ1 y hy
-    rw [← hdx, ← hdy, ← spk_commK]
+    rw [← hdx, ← hdy, ← commK_eq]
     exact spk_allL (spk_allL k51 _ cx) _ cy
   · rw [List.all_eq_true]
     intro x hx

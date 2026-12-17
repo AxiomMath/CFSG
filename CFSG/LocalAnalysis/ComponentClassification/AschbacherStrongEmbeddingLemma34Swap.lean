@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,12 +68,6 @@ theorem rightConjugate_le_iff {X Y : Subgroup G} {g : G} :
     rw [mem_rightConjugate_iff] at hy
     have := h _ hy
     simpa only [mul_assoc, inv_mul_cancel, mul_one, inv_mul_cancel_left] using this
-
-theorem mem_normalizer_of_conj_subset [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ a ∈ A, g⁻¹ * a * g ∈ A) : g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [← rightConjugate_eq_self_iff]
-  exact Subgroup.eq_of_le_of_card_ge (rightConjugate_le_iff.mpr h)
-    (rightConjugate_card A g).ge
 
 theorem mem_pairStabilizer_of_mem_one {A₁ A₂ : Subgroup G} (hc : ⁅A₁, A₂⁆ = ⊥) {a : G}
     (ha : a ∈ A₁) : a ∈ pairStabilizer A₁ A₂ := by
@@ -145,7 +143,7 @@ theorem Hyp.sylow_le_normalizer_of_le (h : Hyp S A₁ A₂) (h21 : A₂ ≤ A₁
   have hNS : N ≤ S := inf_le_left
   have hNne : N ≠ S := fun heq => hcon (heq ▸ inf_le_right)
   obtain ⟨s, hsS, hsN, hsnorm⟩ :=
-    exists_mem_normalizer_not_mem S.isPGroup hNS hNne
+    lit_exists_normalizer_gt S.isPGroup hNS hNne
   have hA₁N : A₁ ≤ N := le_inf h.le_one (Subgroup.le_normalizer)
   have hconjN : ∀ a ∈ A₁, s⁻¹ * a * s ∈ N := fun a ha =>
     (Subgroup.mem_normalizer_iff''.mp hsnorm a).mp (hA₁N ha)
@@ -153,7 +151,7 @@ theorem Hyp.sylow_le_normalizer_of_le (h : Hyp S A₁ A₂) (h21 : A₂ ≤ A₁
   obtain ⟨-, hsub⟩ := h.conj_subset_of_normalizer (X := (A₁ : Set G))
     Set.subset_union_left (fun a ha => (hconjN a ha).1) ha₀ ha₀1 (Or.inl (hconjN a₀ ha₀).2)
   apply hsN
-  refine ⟨hsS, mem_normalizer_of_conj_subset fun a ha => ?_⟩
+  refine ⟨hsS, StandardType.mem_normalizer_of_forall_conj_mem fun a ha => ?_⟩
   rcases hsub a ha with h' | h'
   · exact h'
   · exact h21 h'
@@ -172,7 +170,7 @@ theorem Hyp.sylow_le_pairStabilizer (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A�
   have hNS : N ≤ S := inf_le_left
   have hNne : N ≠ S := fun heq => hcon (heq ▸ inf_le_right)
   obtain ⟨s, hsS, hsN, hsnorm⟩ :=
-    exists_mem_normalizer_not_mem S.isPGroup hNS hNne
+    lit_exists_normalizer_gt S.isPGroup hNS hNne
   have key : ∀ {B : Subgroup G}, B ≤ S → (∀ b ∈ B, b ∈ pairStabilizer A₁ A₂) →
       (B : Set G) ⊆ (A₁ : Set G) ∪ A₂ → 4 ≤ Nat.card B →
       rightConjugate B s ≤ A₁ ∨ rightConjugate B s ≤ A₂ := by

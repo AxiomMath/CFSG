@@ -2,6 +2,15 @@ module
 
 public import Certificates.Data.Kernel.LocalQT.FusionS
 public import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -12,7 +21,7 @@ open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.BS CFSG.KC.LQT.RW 
 open CFSG.KC.LQT.FS
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BS.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 structure Order (n r : Nat) (G : List (Array Nat)) (M : Nat) (U : Nat → List Nat)
     (par dk : Nat → Nat) (cl : Nat → Nat → Nat) : Prop where
@@ -66,13 +75,6 @@ theorem Order.dk_lt (hO : Order n r G M U par dk cl) {k : Nat} (hk : k < M) (hk0
   obtain ⟨-, t, ht, hd, -⟩ := hO.par_spec k hk hk0
   rw [hd, Nat.succ_mul]
   omega
-
-theorem push_get_lt {α : Type} [Inhabited α] (A : Array α) (x : α) {k : Nat} (hk : k < A.size) :
-    (A.push x)[k]! = A[k]! := by
-  rw [getElem!_pos _ k (by simp; omega), Array.getElem_push_lt hk, ← getElem!_pos A k hk]
-
-theorem push_get_eq {α : Type} [Inhabited α] (A : Array α) (x : α) : (A.push x)[A.size]! = x := by
-  rw [getElem!_pos _ _ (by simp), Array.getElem_push_eq]
 
 theorem body_step (hO : Order n r G M U par dk cl) {c i t : Nat} {S : St}
     (hc : Inv n r M U par dk c S) (hct : c = i * G.length + t) (ht : t < G.length)
@@ -143,10 +145,10 @@ theorem body_step (hO : Order n r G M U par dk cl) {c i t : Nat} {S : St}
       have := hO.key j (by omega) m hkM e'
       omega
     have hpush1 : (S.1.push (U m))[m]! = U m := by
-      have := push_get_eq S.1 (U m)
+      have := get!_push_eq S.1 (U m)
       rwa [hs1] at this
     have hpush2 : (S.2.1.push i)[m]! = i := by
-      have := push_get_eq S.2.1 i
+      have := get!_push_eq S.2.1 i
       rwa [hs2] at this
     rw [e]
     refine ⟨⟨m + 1, by omega, by omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
@@ -157,12 +159,12 @@ theorem body_step (hO : Order n r G M U par dk cl) {c i t : Nat} {S : St}
     · intro k' hk'
       show (S.1.push (U m))[k']! = U k'
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk' with h | rfl
-      · rw [push_get_lt _ _ (by omega), hS1 k' h]
+      · rw [get!_push_lt _ _ (by omega), hS1 k' h]
       · exact hpush1
     · intro k' hk' hk'0
       show (S.2.1.push i)[k']! = par k'
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk' with h | rfl
-      · rw [push_get_lt _ _ (by omega), hSp k' h hk'0]
+      · rw [get!_push_lt _ _ (by omega), hSp k' h hk'0]
       · rw [hpush2, hpi]
     · intro y
       show (S.2.2.insert (keyNat n r (U m)) S.1.size).contains y = true ↔ _
@@ -369,10 +371,10 @@ theorem base_setup {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [Nat.div_add_mod'] at this
     dsimp only at this
     have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q) (Nat.add (lenA prog) 2)) = true := by
-      rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
       constructor <;> omega
-    have := impB_true this h2
-    rw [P.beq_iff, nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
+    have := PH.impB_true this h2
+    rw [beq_eq_true, PPC.nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
     exact this
   have hTs : (slpTabsA ta.toArray tb.toArray prog).size = prog.length + 2 := by
     rw [slpTabsA, foldl_slpStepA_size]
@@ -384,26 +386,26 @@ theorem base_setup {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     apply slpTF_rep prog #[ta.toArray, tb.toArray]
     · intro j hj
       rcases j with _ | _ | j
-      · rw [P.beq_iff.1 hTF0]
+      · rw [beq_eq_true.1 hTF0]
         exact rep_codeK hw hta
-      · rw [P.beq_iff.1 hTF1]
+      · rw [beq_eq_true.1 hTF1]
         exact rep_codeK hw htb
       · simp at hj
-    · exact slpOKK_spec' prog 2 hso
+    · exact PP.slpOKK_spec prog 2 hso
     · intro q hq
       exact hnodes q hq
   generalize slpTabsA ta.toArray tb.toArray prog = T at hTs hRepT ⊢
   have hNT : Nat.add (lenA prog) 2 = T.size := by rw [hTs, lenA_eq, Nat.add_eq]
   rw [hNT] at hqpb hzn hgn hgin hhn hhin
-  rw [P.blt_iff] at hzn hgn hgin hhn hhin
+  rw [blt_eq_true] at hzn hgn hgin hhn hhin
   rw [allA_eq, List.all_eq_true] at hqpb hqinv
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hqpb p hp
-    rw [andB_eq, Bool.and_eq_true, P.blt_iff, P.blt_iff] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, blt_eq_true, blt_eq_true] at this
     exact this
   rw [allL_eq, List.all_eq_true] at hB
-  have hB' : ∀ b ∈ B, b < n := fun b hb => P.blt_iff.1 (hB b hb)
+  have hB' : ∀ b ∈ B, b < n := fun b hb => blt_eq_true.1 (hB b hb)
   set G := qp.map fun p => T[p.1]! with hGdef
   set Gi := qp.map fun p => T[p.2]! with hGidef
   have hGl : G.length = qp.length := by rw [hGdef, List.length_map]
@@ -458,7 +460,7 @@ theorem base_setup {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [hGj t ht]
     exact imgsR_rep hRS' (hrowsT t ht) (hRepT _ (hq1' _ (List.getElem_mem ht)).1) hl
   have hM : 0 < M := by
-    rw [P.beq_iff.1 hMk]
+    rw [beq_eq_true.1 hMk]
     exact Nat.two_pow_pos k
   have hent : ∀ j < M, entS w (lenA B) (lenA (ptsOf B G)) M lg (lenA qp) (imgsR w RS RT) E PG
       (codeK w (ptsOf B G)) (codeK w (imgsW w (TF zn) (ptsOf B G))) j = true := by
@@ -479,7 +481,7 @@ theorem base_setup {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [hpts] at this
     have := allR_true this (j % L2) (Nat.mod_lt _ hL0)
     rw [Nat.div_add_mod'] at this
-    exact impB_true this (P.blt_iff.2 hj)
+    exact PH.impB_true this (blt_eq_true.2 hj)
   rw [lenA_eq, lenA_eq, lenA_eq] at hent
   have hstrict : ∀ a b, a < b → b < M → keyC w B.length (E a) < keyC w B.length (E b) := by
     intro a b hab hb
@@ -489,9 +491,9 @@ theorem base_setup {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
       rcases Nat.lt_succ_iff_lt_or_eq.1 hab with h | rfl
       · exact Nat.lt_trans (ih h (by omega)) ((entS_spec (hent b (by omega))).1 hb)
       · exact (entS_spec (hent a (by omega))).1 hb
-  exact ⟨hTs, hRepT, hq1', hB', happ, hpts, P.beq_iff.1 hMk, Nat.le_of_ble_eq_true hMf, hstrict,
-    by rw [P.beq_iff.1 hTF0]; exact rep_codeK hw hta,
-    by rw [P.beq_iff.1 hTF1]; exact rep_codeK hw htb⟩
+  exact ⟨hTs, hRepT, hq1', hB', happ, hpts, beq_eq_true.1 hMk, Nat.le_of_ble_eq_true hMf, hstrict,
+    by rw [beq_eq_true.1 hTF0]; exact rep_codeK hw hta,
+    by rw [beq_eq_true.1 hTF1]; exact rep_codeK hw htb⟩
 
 
 theorem bfsI_spec {w nb r M lg W g : Nat} {app : Nat → List Nat → List Nat}
@@ -510,38 +512,24 @@ theorem bfsI_spec {w nb r M lg W g : Nat} {app : Nat → List Nat → List Nat}
   dsimp only at h
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  refine ⟨P.blt_iff.1 h1, P.beq_iff.1 h2, fun hi => P.beq_iff.1 (impB_true h3 (P.beq_iff.2 hi)),
+  refine ⟨blt_eq_true.1 h1, beq_eq_true.1 h2, fun hi => beq_eq_true.1 (PH.impB_true h3 (beq_eq_true.2 hi)),
     fun t ht => ?_, ?_⟩
   · rw [rangeK_eq', allL_eq, List.all_eq_true] at h4
     have := h4 t (List.mem_range.2 ht)
-    simp only [Bool.and_eq_true, orB_eq, Bool.or_eq_true,
+    simp only [Bool.and_eq_true, L52I.orB_eq, Bool.or_eq_true,
       Nat.add_eq, Nat.mul_eq] at this
     obtain ⟨e1, e2, e3, e4⟩ := this
-    refine ⟨P.beq_iff.1 e1, P.beq_iff.1 e2, P.blt_iff.1 e3, ?_⟩
+    refine ⟨beq_eq_true.1 e1, beq_eq_true.1 e2, blt_eq_true.1 e3, ?_⟩
     rcases e4 with e4 | e4
-    · exact Or.inl (P.beq_iff.1 e4)
+    · exact Or.inl (beq_eq_true.1 e4)
     · exact Or.inr (Nat.le_of_ble_eq_true e4)
-  · rw [orB_eq, Bool.or_eq_true] at h5
+  · rw [L52I.orB_eq, Bool.or_eq_true] at h5
     rcases h5 with h5 | h5
-    · exact Or.inl (P.beq_iff.1 h5)
+    · exact Or.inl (beq_eq_true.1 h5)
     · right
       simp only [Bool.and_eq_true] at h5
       obtain ⟨e1, e2, e3⟩ := h5
-      refine ⟨P.blt_iff.1 e1, P.blt_iff.1 e2, fun hi => P.blt_iff.1 (impB_true e3 (P.blt_iff.2 hi))⟩
-
-theorem find_go (f : Nat → Bool) (d : Nat) : ∀ (m j : Nat),
-    Nat.rec (motive := fun _ => Nat → Nat) (fun _ => d)
-      (fun _ ih j => Bool.rec (motive := fun _ => Nat) (ih (Nat.succ j)) j (f j)) m j =
-    ((List.range' j m).find? f).getD d
-  | 0, _ => rfl
-  | m + 1, j => by
-    change Bool.rec (motive := fun _ => Nat) (Nat.rec (motive := fun _ => Nat → Nat) (fun _ => d)
-      (fun _ ih j => Bool.rec (motive := fun _ => Nat) (ih (Nat.succ j)) j (f j)) m (j + 1)) j
-        (f j) = _
-    rw [List.range'_succ, List.find?_cons]
-    cases f j
-    · exact find_go f d m (j + 1)
-    · rfl
+      refine ⟨blt_eq_true.1 e1, blt_eq_true.1 e2, fun hi => blt_eq_true.1 (PH.impB_true e3 (blt_eq_true.2 hi))⟩
 
 theorem discT_eq (W g : Nat) (CT : Nat → Nat) (p i : Nat) : discT W g CT p i =
     ((List.range g).find? fun t => Nat.beq (fieldT W CT (Nat.add (Nat.mul p (Nat.add g g)) t)) i).getD
@@ -559,7 +547,7 @@ theorem disc_spec {W g : Nat} {PT CT : Nat → Nat} {i : Nat}
   | none => rw [hf] at h; simp at h
   | some t =>
     have h1 := List.find?_some hf
-    refine ⟨t, List.mem_range.1 (List.mem_of_find?_eq_some hf), ?_, P.beq_iff.1 h1⟩
+    refine ⟨t, List.mem_range.1 (List.mem_of_find?_eq_some hf), ?_, beq_eq_true.1 h1⟩
     rw [discT_eq, hf]
     rfl
 
@@ -739,7 +727,7 @@ theorem bfsS_order {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp 
     rw [hpts] at this
     have := allR_true this (i % L3) (Nat.mod_lt _ hK3)
     rw [Nat.div_add_mod'] at this
-    have := impB_true this (P.blt_iff.2 hi)
+    have := PH.impB_true this (blt_eq_true.2 hi)
     rw [lenA_eq, lenA_eq, lenA_eq] at this
     rw [hGl]
     exact this
@@ -823,7 +811,7 @@ theorem bfsS_enum {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp :
     rw [hpts] at this
     have := allR_true this (i % L3) (Nat.mod_lt _ hK3)
     rw [Nat.div_add_mod'] at this
-    have := impB_true this (P.blt_iff.2 hi)
+    have := PH.impB_true this (blt_eq_true.2 hi)
     rw [lenA_eq, lenA_eq, lenA_eq] at this
     rw [hGl]
     exact this

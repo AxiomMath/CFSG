@@ -8,22 +8,15 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open CFSG.Blueprint (LieModel)
-
-private theorem k335nhyp_glbCore_le_of_forall {G : Type} [Group G] [Finite G] {p k : ℕ}
-    {P M : Subgroup G}
-    (h : ∀ Q : Subgroup G, Q ≤ P → k ≤ CFSG.Open.pRank p Q →
-      Subgroup.normalizer (Q : Set G) ≤ M) :
-    CFSG.Open.GLBCore p k P ≤ M := by
-  unfold CFSG.Open.GLBCore
-  refine sSup_le ?_
-  rintro N ⟨Q, hQP, hk, rfl⟩
-  exact h Q hQP hk
 
 private theorem k335nhyp_sylow {G : Type} [Group G] [Finite G] {L P H : Subgroup G}
     (hLH : L ≤ H) (hPH : P ≤ H) (h : CFSG.ABGLocalTools.IsSylowOf 3 P L) :
@@ -41,7 +34,7 @@ private theorem k335nhyp_gamma {G : Type} [Group G] [Finite G] {L P H : Subgroup
       Subgroup.normalizer (L.subgroupOf H : Set ↥H) := by
   change CFSG.Open.GLBCore 3 1 (P.subgroupOf H) ≤
     Subgroup.normalizer (L.subgroupOf H : Set ↥H)
-  refine k335nhyp_glbCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q hQP hk
   let Q' : Subgroup G := Q.map H.subtype
   have hQ'P : Q' ≤ P := by
@@ -135,14 +128,6 @@ private theorem k335nmem_commute_of_disjoint {G : Type} [Group G] {L L' : Subgro
   calc l * l' = (l * l' * l⁻¹ * l'⁻¹) * (l' * l) := by group
     _ = l' * l := by rw [hone, one_mul]
 
-private theorem k335nmem_le_normalizer_of_commute {G : Type} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro b hb a ha
-  rw [show b * a * b⁻¹ = a from by rw [← (hc a ha b hb)]; group]
-  exact ha
-
 theorem k335_mem_normalizer {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hr : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3) (hL : LieModel ↥L .PSL 3 2 2) {H : Subgroup G}
     (hH : H.Normal) (hLH : L ≤ H) (hHL : H ≤ Subgroup.normalizer (L : Set G)) (g : G) :
@@ -205,7 +190,7 @@ theorem k335_mem_normalizer {G : Type} [Group G] [Finite G] {L : Subgroup G}
         fun a ha b hb => hcomm a (hE₁le ha) b (hE₂le hb)
       have hdisjE : Disjoint E₁ E₂ := (hdisj.mono hE₂le hE₁le).symm
       have hE₂norm : E₂ ≤ Subgroup.normalizer (E₁ : Set G) :=
-        k335nmem_le_normalizer_of_commute hcommE
+        WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcommE
       have hcardsup : Nat.card ↥(E₁ ⊔ E₂) = 3 ^ 4 := by
         rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E₁ E₂ hE₂norm
           hdisjE, hE₁card, hE₂card]
@@ -228,11 +213,6 @@ theorem k335_pPrimeCore_normal {G : Type} [Group G] [Finite G] (hO : CFSG.pPrime
   have h := CFSG.ABGLocalTools.pPrimeCore_map_subtype_eq_inf (p := 3) hN
   rwa [hO, inf_bot_eq, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective] at h
 
-private theorem k335nzs_comm {G : Type} [Group G] {P : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 P) {u v : G} (hu : u ∈ P) (hv : v ∈ P) :
-    u * v = v * u :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-
 theorem k335_conj_eq_of_commute {G : Type} [Group G] [Finite G] {P S : Subgroup G}
     (hS : CFSG.ABGLocalTools.IsSylowOf 3 S ⊤) (hPS : P ≤ S) (hE : CFSG.Open.IsElemAbelian 3 P)
     (hcl : CFSG.Open.fusionStronglyClosed (P : Set G) S) {N : Subgroup G} (hN : N.Normal)
@@ -253,7 +233,7 @@ theorem k335_conj_eq_of_commute {G : Type} [Group G] [Finite G] {P S : Subgroup 
     refine le_inf le_sup_left ?_
     intro p hp
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact k335nzs_comm hE hp ha
+    exact GLTheoremB.Prop95Iv.g7_comm_of_mem hE hp ha
   have hPp : IsPGroup 3 P := hS.isPGroup.to_le hPS
   have hPpC : IsPGroup 3 (P.comap C.subtype) := hPp.comap_subtype (K := C)
   obtain ⟨T₀, hPT₀⟩ := hPpC.exists_le_sylow
@@ -315,7 +295,7 @@ theorem k335_conj_eq_of_commute {G : Type} [Group G] [Finite G] {P S : Subgroup 
   obtain ⟨p, hp, n, hn, hpn⟩ := Subgroup.mem_sup_of_normal_right.mp (show y ∈ P ⊔ N from hyX)
   have hpinv : p⁻¹ * a * p = a := by
     calc p⁻¹ * a * p = p⁻¹ * (a * p) := by group
-      _ = p⁻¹ * (p * a) := by rw [k335nzs_comm hE ha hp]
+      _ = p⁻¹ * (p * a) := by rw [GLTheoremB.Prop95Iv.g7_comm_of_mem hE ha hp]
       _ = a := by group
   have hyn : y⁻¹ * a * y = n⁻¹ * a * n := by
     rw [← hpn]
@@ -472,32 +452,6 @@ private theorem k335nqs_zpowers_eq_bot_of_coprime {G : Type} [Group G] [Finite G
   rw [hbot] at hwW
   simpa using hwW
 
-theorem k335_isPGroup_center {G : Type} [Group G] [Finite G] (hO : CFSG.pPrimeCore 3 G = ⊥) :
-    IsPGroup 3 (Subgroup.center G) := by
-  intro z
-  have hz0 : orderOf z ≠ 0 := (orderOf_pos z).ne'
-  obtain ⟨k, m, hm3, hord⟩ := Nat.exists_eq_pow_mul_and_not_dvd hz0 3 (by norm_num)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hord
-    exact hz0 hord
-  have hdiv : orderOf (z : G) / m = 3 ^ k := by
-    rw [Subgroup.orderOf_coe z, hord, Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)]
-  have hx0 : orderOf (z : G) ≠ 0 := by rwa [Subgroup.orderOf_coe z]
-  have hmdvd : m ∣ orderOf (z : G) := by
-    rw [Subgroup.orderOf_coe z, hord]
-    exact dvd_mul_left m (3 ^ k)
-  have hw_ord : orderOf ((z : G) ^ (3 ^ k)) = m := by
-    rw [← hdiv]
-    exact orderOf_pow_orderOf_div hx0 hmdvd
-  have hwcop : Nat.Coprime 3 (orderOf ((z : G) ^ (3 ^ k))) := by
-    rw [hw_ord]
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hm3
-  have hwcent : (z : G) ^ (3 ^ k) ∈ Subgroup.center G :=
-    (Subgroup.center G).pow_mem z.2 (3 ^ k)
-  have hw1 : (z : G) ^ (3 ^ k) = 1 := k335nqs_zpowers_eq_bot_of_coprime hO hwcent hwcop
-  exact ⟨k, Subtype.ext (by simpa using hw1)⟩
-
 theorem K335MinCex.eq_top_of_le {G : Type} [Group G] [Finite G] {L P : Subgroup G}
     (h : K335MinCex G L P) {H : Subgroup G} (hH : H.Normal) (hLH : L ≤ H) : H = ⊤ := by
   by_contra hne
@@ -546,6 +500,6 @@ theorem K335MinCex.exists_quasi (hZ : K335OddZStar) {G : Type} [Group G] [Finite
   exact ⟨S, h.hyp.kGroup, h.hyp.rank, h.hyp.lie, h.hyp.sylow, h.hyp.gamma, h.ne_top, hE, h9, hS,
     hPS, hSN, hcl,
     k335_isQuasisimple (h.eq_top_of_le inferInstance (k335_le_commutator h.hyp.lie)) hZt hcent,
-    k335_isPGroup_center hO, h.inf_eq_bot inferInstance hZt⟩
+    RankThree.PerfectCover.isPGroup_three_center_of_pPrimeCore_eq_bot hO, h.inf_eq_bot inferInstance hZt⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

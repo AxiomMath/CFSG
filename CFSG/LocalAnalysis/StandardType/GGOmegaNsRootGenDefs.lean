@@ -56,3 +56,57 @@ variable {k : ℕ}
 end CFSG.StandardType.OmNsRootGen
 
 end
+
+namespace CFSG.StandardType.OmNsRootGen
+open Polynomial
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {t : F}
+
+omit [Finite F] [CharP F 2] in
+public theorem framePoly_natDegree (t : F) : (framePoly t).natDegree = 2 := by
+  unfold framePoly
+  compute_degree!
+
+end CFSG.StandardType.OmNsRootGen
+
+namespace CFSG.StandardType.OmNsRootGen
+open Polynomial
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {t : F}
+
+omit [Finite F] [CharP F 2] in
+public theorem framePoly_monic (t : F) : (framePoly t).Monic := by
+  unfold framePoly
+  monicity!
+
+end CFSG.StandardType.OmNsRootGen
+
+namespace CFSG.StandardType.OmNsRootGen
+open QuadraticMap
+open CFSG.RankThree.Classical2
+open CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ} {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)} {u : Fin k → V} {c : F} {t : F} {a : Fin k} {b : Fin k}
+
+omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
+public theorem nondeg_sup (hF : IsCoherentFrame Q p U e E u c t) :
+    (QuadraticMap.polarBilin (Q.comp (U a ⊔ U b).subtype)).Nondegenerate := by
+  have h := hF.toIsPlaneSystem.nondeg_biSup ({a, b} : Finset (Fin k))
+  have hsup : (⨆ j ∈ ({a, b} : Finset (Fin k)), U j) = U a ⊔ U b := by
+    rw [Finset.insert_eq, Finset.iSup_union, Finset.iSup_singleton, Finset.iSup_singleton]
+  rwa [hsup] at h
+
+end CFSG.StandardType.OmNsRootGen
+
+namespace CFSG.StandardType.RelDNs
+open Module
+open QuadraticMap
+open CFSG.RankThree.Classical2
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ} {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)} {u : Fin k → V} {c : F} {t : F}
+
+omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
+public theorem frame_u_ne_zero (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t) (a : Fin k) :
+    u a ≠ 0 := by
+  intro h0
+  have h1 := hF.quad_eq a
+  rw [h0, map_zero] at h1
+  exact hF.c_ne_zero h1.symm
+
+end CFSG.StandardType.RelDNs

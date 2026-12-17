@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S19KGen
 public import CFSG.ClassicalInvolution.AschTight.S19KLinStd
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.ClassicalInvolution
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem trace_mapMatrix (σ : F ≃+* F) (M : Matrix (Fin 3) (Fin 3) F) :
-    (σ.mapMatrix M).trace = σ M.trace := by
-  simp [RingEquiv.mapMatrix_apply, Matrix.trace]
 
 @[expose] def twist (ε : Bool) (x : SL(3, F)) : Matrix (Fin 3) (Fin 3) F :=
   if ε then (((x⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F)).transpose

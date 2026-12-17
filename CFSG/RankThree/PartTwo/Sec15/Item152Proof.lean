@@ -122,28 +122,16 @@ structure Data152 (A : Subgroup G) (LB : Subgroup G → Subgroup G) (X : Subgrou
         scriptQPiStar A LB (Subgroup.normalizer (Subgroup.zpowers c' : Set G)) (piOf 2) →
       L' ≤ (S ⊓ Subgroup.normalizer (Subgroup.zpowers c' : Set G)) ⊔ X → False
 
-theorem map_conj_mem_thetaComponentsIn {M : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (M : Set G)) {X : Subgroup G}
-    (hX : X ∈ thetaComponentsIn M) :
-    X.map (MulAut.conj a).toMonoidHom ∈ thetaComponentsIn M := by
-  have hM : M.map (MulAut.conj a).toMonoidHom = M := Late.map_conj_eq_of_mem_normalizer ha
-  set σ : ↥M ≃* ↥M := ((MulAut.conj a).subgroupMap M).trans (MulEquiv.subgroupCongr hM)
-  obtain ⟨X', hX', rfl⟩ := hX
-  refine ⟨X'.map σ.toMonoidHom, map_mulEquiv_mem_thetaComponents Nat.prime_three σ hX', ?_⟩
-  change (X'.map σ.toMonoidHom).map M.subtype = (X'.map M.subtype).map (MulAut.conj a).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem le_normalizer_of_mem_thetaComponentsIn {A M X Y : Subgroup G}
     (hAM : A ≤ Subgroup.normalizer (M : Set G)) (hX : X ∈ thetaComponentsIn M) (hYX : Y ≤ X)
     (hYp : Group.IsPerfect Y) (hY1 : Y ≠ ⊥) (hAY : A ≤ Subgroup.normalizer (Y : Set G)) :
     A ≤ Subgroup.normalizer (X : Set G) := by
   intro a ha
-  have hXa := map_conj_mem_thetaComponentsIn (hAM ha) hX
+  have hXa := Proof1423.map_conj_mem_thetaComponentsIn1423 (hAM ha) hX
   obtain ⟨hXM, hX'⟩ := mem_thetaComponentsIn_iff.mp hX
   obtain ⟨hXaM, hXa'⟩ := mem_thetaComponentsIn_iff.mp hXa
   have hYM : Y ≤ M := hYX.trans hXM
-  have hYa : Y.map (MulAut.conj a).toMonoidHom = Y := Late.map_conj_eq_of_mem_normalizer (hAY ha)
+  have hYa : Y.map (MulAut.conj a).toMonoidHom = Y := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hAY ha)
   have hYXa : Y ≤ X.map (MulAut.conj a).toMonoidHom := by
     rw [← hYa]
     exact Subgroup.map_mono hYX
@@ -204,14 +192,6 @@ theorem pCoreOf_ne_bot_of_pCore_ne_bot {X : Subgroup G} (h : CFSG.pCore 2 ↥X �
   rw [CFSG.Open.pCoreOf]
   intro hb
   exact h ((Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp hb)
-
-theorem isQuasisimple_theta_of_mem_thetaComponentsIn {M K : Subgroup G}
-    (hK : K ∈ thetaComponentsIn M) : IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K) := by
-  obtain ⟨hKM, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
-  set e := Subgroup.subgroupOfEquivOfLe hKM
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.congr _ _ e (CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv
-      Nat.prime_three e)) hK'.2.2
 
 omit [Finite G] in
 theorem ne_bot_of_mem_scriptY4 {A Y : Subgroup G} {LB : Subgroup G → Subgroup G}
@@ -388,7 +368,7 @@ theorem mem_scriptY0_of_isQuasisimple {A : Subgroup G} {LB : Subgroup G → Subg
     (pCore_ne_bot_of_isCharacteristicP (isCharacteristicP_of_mem_thetaComponentsIn hF hX))
   have hX3 : X = oPrimeResidualOf 3 X :=
     eq_oPrimeResidualOf_of_le (isPerfect_of_mem_thetaComponentsIn hX)
-      (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hYX hY.2.1
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hYX hY.2.1
       (isPerfect_of_mem_scriptY4 hY) hY1
   exact ⟨⟨hXY, hX3, hΔ, hq⟩, ⟨hXY, hO2⟩⟩
 
@@ -402,7 +382,7 @@ theorem isQuasisimple_or_isSL25Case {A : Subgroup G} {LB : Subgroup G → Subgro
   have hXtop : X ≠ ⊤ := fun h => hM.1.1 (top_le_iff.mp (h ▸ hXM))
   have hS4 : SectionFourHyp ↥X := hG.sectionFourHyp hXtop
   have hXp : Group.IsPerfect ↥X := isPerfect_of_mem_thetaComponentsIn hX
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hX
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hX
   have hθ := solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
   set θ := aschbacherSolvableCore 3 ↥X
   set K := (Subgroup.center (↥X ⧸ θ)).comap (QuotientGroup.mk' θ) with hK
@@ -563,8 +543,8 @@ theorem mem_scriptQPiStar_top_of_maximal {A : Subgroup G} {LB : Subgroup G → S
   have hSp : IsPGroup 2 S := isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hS.prop.1.1.1.2.2
   have hNSC : Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h' := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := S) (C.subgroupOf S)
+    have h' := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := S) (C.subgroupOf S)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCS] at h'
   have hAC : A ≤ Subgroup.normalizer (C : Set G) := hAS.trans hNSC
   set K' := Subgroup.normalizer (C : Set G) with hK'def
@@ -586,8 +566,8 @@ theorem mem_scriptQPiStar_top_of_maximal {A : Subgroup G} {LB : Subgroup G → S
   have hNmem : S₂ ⊓ Subgroup.normalizer (S : Set G) ∈ scriptQPi A LB K' (piOf 2) := by
     have hAN : A ≤ Subgroup.normalizer
         ((S₂ ⊓ Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf hS₂.1.1.1.2.2
-        (hAS.trans (Sec6.normalizer_le_normalizer_normalizer S))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₂.1.1.1.2.2
+        (hAS.trans (normalizer_le_normalizer_normalizer S))
     exact ⟨⟨mem_scriptQ_of_le hS₂.1.1 inf_le_left hAN, inf_le_right.trans hNSC⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hS₂p.to_le inf_le_left)⟩
   obtain ⟨S₃, hNS₃, hS₃⟩ := Finite.exists_le_maximal
@@ -602,7 +582,7 @@ theorem mem_scriptQPiStar_top_of_maximal {A : Subgroup G} {LB : Subgroup G → S
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent S₂ := hS₂p.isNilpotent
   obtain ⟨y, hyN, hyS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← Subgroup.subgroupOf_normalizer_eq hSS₂, Subgroup.mem_subgroupOf] at hyN
   exact hyS (Subgroup.mem_subgroupOf.mpr (hNS ⟨y.2, hyN⟩))
 

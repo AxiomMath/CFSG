@@ -82,3 +82,45 @@ structure LFacts (s : Setting3 G L) : Prop where
     ∀ s : Setting3 G L, LFacts s
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem Sσ_eq_sup (s : Setting3 G L) (g : G) :
+    (frameWith s g).Sσ = s.fr.S ⊔ Subgroup.closure {g} := by
+  have hset : ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
+      ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀} : Set G) ∪ {g} := by
+    ext x
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
+    tauto
+  change Subgroup.closure ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
+    s.fr.S ⊔ Subgroup.closure {g}
+  rw [hset, Subgroup.closure_union]
+  rfl
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem frameWith_Sσ_eq (s : Setting3 G L) (g : G) :
+    (frameWith s g).Sσ = s.fr.S ⊔ Subgroup.zpowers g := by
+  have hset : ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
+      ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀} : Set G) ∪ {g} := by
+    ext x
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
+    tauto
+  change Subgroup.closure ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
+    s.fr.S ⊔ Subgroup.zpowers g
+  rw [hset, Subgroup.closure_union, Subgroup.zpowers_eq_closure]
+  rfl
+
+end CFSG.OddStandard.HigherRank.YamadaG23

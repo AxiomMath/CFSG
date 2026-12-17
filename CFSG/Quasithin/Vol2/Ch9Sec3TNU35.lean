@@ -22,8 +22,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParMain
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
 public import Certificates.Certificate100
 public import Certificates.Certificate101
 public import Certificates.Certificate102
@@ -39,6 +37,18 @@ public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+public import CFSG.Walter.Bender1970.S1.FixedPointFree
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -69,7 +79,7 @@ theorem sup_inf_le {L D T : Subgroup Y} (hLn : L.Normal) (hD3 : IsPGroup 3 D)
     (hT2 : IsPGroup 2 T) (hDT : (D : Set Y) * (T : Set Y) = (T : Set Y) * (D : Set Y)) :
     (D ⊔ T) ⊓ L ≤ (D ⊓ L) ⊔ (T ⊓ L) := by
   rintro x ⟨hx, hxL⟩
-  obtain ⟨d, hd, t, ht, rfl⟩ := FFC.exists_mul_of_mem_sup_of_mul_comm hDT hx
+  obtain ⟨d, hd, t, ht, rfl⟩ := mem_sup_of_mul_comm hDT hx
   set π := QuotientGroup.mk' L with hπ
   have h1 : π d = (π t)⁻¹ := by
     have : π (d * t) = 1 := by rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]; exact hxL
@@ -92,31 +102,6 @@ theorem sup_inf_le {L D T : Subgroup Y} (hLn : L.Normal) (hD3 : IsPGroup 3 D)
     rwa [inv_mul_cancel_left] at this
   exact mul_mem (Subgroup.mem_sup_left ⟨hd, h1'⟩) (Subgroup.mem_sup_right ⟨ht, htL⟩)
 
-omit [Finite Y] in
-theorem mem_normalizer_zpowers_of_commute {g u : Y} (h : g * u = u * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup Y) : Set Y) := by
-  have hc : ∀ k : ℤ, g * u ^ k * g⁻¹ = u ^ k := fun k => by
-    rw [← conj_zpow, h, mul_inv_cancel_right]
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [hc k]
-    exact hy
-  · intro hy
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have e : y = u ^ k := by
-      have : g⁻¹ * (g * y * g⁻¹) * g = g⁻¹ * u ^ k * g := by rw [hk]
-      have hc' : g⁻¹ * u ^ k * g = u ^ k := by
-        have := hc k
-        calc g⁻¹ * u ^ k * g = g⁻¹ * (g * u ^ k * g⁻¹) * g := by rw [this]
-          _ = u ^ k := by group
-      rw [hc'] at this
-      simpa [mul_assoc] using this
-    rw [e]
-    exact Subgroup.zpow_mem_zpowers u k
-
 theorem commute_of_unique_involution (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup Y) ≤ 2)
     {L B D T : Subgroup Y} (hLn : L.Normal) (hT : IsSylowTwoOf T ⊤)
     (hzT : ∃ zT : Y, zT ≠ 1 ∧ ∀ N : Subgroup Y, N ≤ T ⊓ L →
@@ -138,7 +123,7 @@ theorem commute_of_unique_involution (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup 
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, hz2, pow_one]
     have hN : T ≤ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup Y) : Set Y) :=
-      fun t ht => mem_normalizer_zpowers_of_commute (hTz t ht)
+      fun t ht => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hTz t ht)
     have hX := hT.eq_of_le le_sup_right le_top (hz2'.to_sup_of_normal_left' hT.2.1 hN)
     rw [← hX]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers z)
@@ -165,11 +150,11 @@ theorem commute_of_unique_involution (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup 
       rw [Nat.card_zpowers, orderOf_eq_prime hu2 hu1, pow_one]
     have hle : Subgroup.zpowers u ≤ T ⊓ L :=
       hsylR.le_of_normalizes ((Subgroup.zpowers_le).mpr huR)
-        (fun r hr => mem_normalizer_zpowers_of_commute (huc r hr)) hu2'
+        (fun r hr => CGT.Hall82.Setting.normalizer_zpowers_of_commute (huc r hr)) hu2'
     have hne : Subgroup.zpowers u ≠ ⊥ := fun h => hu1 (by
       have := Subgroup.mem_zpowers u
       rwa [h, Subgroup.mem_bot] at this)
-    have hmem := hzTN _ hle (fun t ht => mem_normalizer_zpowers_of_commute
+    have hmem := hzTN _ hle (fun t ht => CGT.Hall82.Setting.normalizer_zpowers_of_commute
       (huc t (hTLR ht))) hne
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
     rw [zpow_eq_zpow_emod' k (n := 2) (by exact_mod_cast hu2)] at hk
@@ -343,7 +328,7 @@ theorem exists_zT_of_psu35 {L T : Subgroup Y} (hL : IsPSLEps3 false 5 1 ↥L)
     CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_subgroupOf_top
       (A4.isSylowTwoOf_inf_normal hT le_top (Subgroup.normalizer_eq_top_iff.mpr hLn).ge)
   set T' := ((T ⊓ L).subgroupOf L).map E.toMonoidHom with hT'def
-  have hT' : IsSylowTwoOf T' ⊤ := FFC.isSylowTwoOf_map_of_surjective hU E.surjective
+  have hT' : IsSylowTwoOf T' ⊤ := Ch4.L3M.isSylowTwoOf_map_top hU E.surjective
   have hT'i : ¬ 2 ∣ T'.index := by
     have h := hT'.2.2
     rwa [show (T'.subgroupOf ⊤).index = T'.index from Subgroup.relIndex_top_right _] at h

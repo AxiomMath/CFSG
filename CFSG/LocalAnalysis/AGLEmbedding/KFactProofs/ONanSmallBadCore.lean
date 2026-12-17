@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallInvolveComm
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOrbitsCubeCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreData
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -65,9 +68,9 @@ theorem commutator_not_mem_heisenberg {G : Type*} [Group G] {p : ℕ} (hp : p.Pr
     rw [hcomm] at this
     simpa using this
   have hxS' : xS ^ p = 1 := Subtype.ext (by simpa [hxS] using hx)
-  have hzc : ⁅xS, yS⁆ ∈ Subgroup.center Q := commutatorElement_mem_center hclass xS yS
+  have hzc : ⁅xS, yS⁆ ∈ Subgroup.center Q := central_of_class hclass xS yS
   have hzp : ⁅xS, yS⁆ ^ p = 1 := by
-    rw [← commutatorElement_pow_left hclass, hxS']
+    rw [← class_two_commutator_pow_left hclass, hxS']
     simp [commutatorElement_def]
   have hzo : orderOf ⁅xS, yS⁆ = p := orderOf_eq_prime hzp hzS
   set cS : Q := ⟨⁅h₁, h₂⁆, hc⟩ with hcS
@@ -84,13 +87,13 @@ theorem commutator_not_mem_heisenberg {G : Type*} [Group G] {p : ℕ} (hp : p.Pr
   rw [← hα₂x] at hA
   rw [← hα₁x] at hB
   have hcentral : ∀ u : Q, ⁅cS, u⁆ ∈ Subgroup.center Q := fun u =>
-    commutatorElement_mem_center hclass cS u
+    central_of_class hclass cS u
   have hAB : α₁ (α₂ xS) = ⁅cS, α₂ (α₁ xS)⁆ * α₂ (α₁ xS) := by
     rw [hrel]
     simp only [commutatorElement_def]
     group
   have hpair : ⁅α₁ (α₂ xS), yS⁆ = ⁅α₂ (α₁ xS), yS⁆ := by
-    rw [hAB, commutatorElement_mul_left hclass]
+    rw [hAB, commutatorElement_mul_left_of_commutator_le_center_local hclass]
     have h1 : ⁅⁅cS, α₂ (α₁ xS)⁆, yS⁆ = 1 :=
       commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.mp (hcentral _) yS).symm
     rw [h1, one_mul]
@@ -106,12 +109,6 @@ theorem commutator_not_mem_heisenberg {G : Type*} [Group G] {p : ℕ} (hp : p.Pr
   push_cast at h3
   exact hne (by linear_combination h3)
 
-theorem factorization_pow_mul {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) (hm0 : m ≠ 0) :
-    (p ^ k * m).factorization p = k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero, Nat.Prime.factorization_pow hp,
-    Finsupp.single_eq_same]
-
 theorem conj_pow_pair {G : Type*} [Group G] {x y h : G} (hxy : Commute x y) {a b c d : ℕ}
     (hx : h * x * h⁻¹ = x ^ a * y ^ b) (hy : h * y * h⁻¹ = x ^ c * y ^ d) (i j : ℕ) :
     h * (x ^ i * y ^ j) * h⁻¹ = x ^ (a * i + c * j) * y ^ (b * i + d * j) := by
@@ -124,13 +121,6 @@ theorem conj_pow_pair {G : Type*} [Group G] {x y h : G} (hxy : Commute x y) {a b
       = x ^ (a * i) * (y ^ (b * i) * x ^ (c * j)) * y ^ (d * j) := by group
     _ = x ^ (a * i) * (x ^ (c * j) * y ^ (b * i)) * y ^ (d * j) := by rw [h2.eq]
     _ = x ^ (a * i) * x ^ (c * j) * (y ^ (b * i) * y ^ (d * j)) := by group
-
-theorem pow_pair_mul {G : Type*} [Group G] {x y : G} (hcm : Commute x y) (m n m' n' : ℕ) :
-    (x ^ m * y ^ n) * (x ^ m' * y ^ n') = x ^ (m + m') * y ^ (n + n') := by
-  have h2 : Commute (y ^ n) (x ^ m') := (Commute.pow_pow hcm m' n).symm
-  calc x ^ m * y ^ n * (x ^ m' * y ^ n') = x ^ m * (y ^ n * x ^ m') * y ^ n' := by group
-    _ = x ^ m * (x ^ m' * y ^ n) * y ^ n' := by rw [h2.eq]
-    _ = x ^ (m + m') * y ^ (n + n') := by rw [pow_add, pow_add]; group
 
 theorem commutator_not_mem_plane {G : Type*} [Group G] {x y : G} (hxy : x * y = y * x)
     (hx : x ^ 5 = 1) (hy : y ^ 5 = 1)

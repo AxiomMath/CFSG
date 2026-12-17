@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec71Cap2
 public import CFSG.ClassicalInvolution.AschTight.Sec71Rel
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,17 +17,12 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (S
   {W R K T J : Subgroup G} {u r z v t j : G}
 
 omit [Finite G] in
-theorem orderOf_conj' (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) u
-  rwa [MulAut.conj_apply] at this
-
-omit [Finite G] in
 theorem DData.conj (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z) {g : G}
     (hg : g ∈ Subgroup.normalizer (W : Set G)) :
     DData Ω W (conjSub g R) (conjSub g K) (g * u * g⁻¹) (g * r * g⁻¹) (g * z * g⁻¹) := by
   have hgW : conjSub g W = W := mem_normalizer_iff_conjSub_eq.mp hg
   have hU : conjSub g (Subgroup.zpowers u) = Subgroup.zpowers (g * u * g⁻¹) :=
-    AscL62.conjSub_zpowers_eq g u
+    ExactLayer.conjSub_zpowers g u
   refine ⟨hΩ.conjInvariant g K hd.memK, hd.sylow.conj g, ⟨RSet.conj hΩ.conjInvariant hd.memD.1 g,
     hgW ▸ Sec7.conjSub_le_normalizer hd.memD.2 g⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_⟩
@@ -35,14 +33,14 @@ theorem DData.conj (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z) {g : G
     exact USet.conj hΩ.conjInvariant hd.memU g
   · rw [← hgW]
     exact Sec7.conjSub_le_normalizer hd.le_normalizer g
-  · rw [orderOf_conj', natCard_conjSub]
+  · rw [Asc77.orderOf_conj_mul_inv_eq, natCard_conjSub]
     exact hd.card
-  · rw [orderOf_conj']
+  · rw [Asc77.orderOf_conj_mul_inv_eq]
     exact hd.orderOf_eq
-  · rw [orderOf_conj']
+  · rw [Asc77.orderOf_conj_mul_inv_eq]
     exact hd.four_le
   · exact hd.uinv.conj g
-  · rw [orderOf_conj', conj_pow, hd.z_eq]
+  · rw [Asc77.orderOf_conj_mul_inv_eq, conj_pow, hd.z_eq]
   · exact conj_mem_conjSub hd.r_mem
   · rw [← hU, mem_conjSub_iff]
     intro h
@@ -68,7 +66,7 @@ theorem DData.conj (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z) {g : G
 theorem DData.r_mem_normalizer_Y₀ (hd : DData Ω W R K u r z) {i : ℤ}
     (hi : r * v * r⁻¹ = v * u ^ i) : r ∈ Subgroup.normalizer
       ((Subgroup.zpowers u ⊔ Subgroup.zpowers v ⊔ OCW W : Subgroup G) : Set G) := by
-  refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_UV ?_ ?_)
+  refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_of_conj_gens ?_ ?_)
   · rw [hd.conj_u]
     exact Subgroup.mem_sup_left (Subgroup.inv_mem _ (Subgroup.mem_zpowers u))
   · rw [hi]
@@ -78,7 +76,7 @@ theorem DData.r_mem_normalizer_Y₀ (hd : DData Ω W R K u r z) {i : ℤ}
 theorem DData.t_mem_normalizer_Y₀ (hd' : DData Ω W T J v t j) {k : ℤ}
     (hk : t * u * t⁻¹ = u * v ^ k) : t ∈ Subgroup.normalizer
       ((Subgroup.zpowers u ⊔ Subgroup.zpowers v ⊔ OCW W : Subgroup G) : Set G) := by
-  refine mem_normalizer_Y₀ hd'.r_normW (mem_normalizer_UV ?_ ?_)
+  refine mem_normalizer_Y₀ hd'.r_normW (mem_normalizer_of_conj_gens ?_ ?_)
   · rw [hk]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers u))
       (Subgroup.mem_sup_right (Subgroup.zpow_mem _ (Subgroup.mem_zpowers v) k))

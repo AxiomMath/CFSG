@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,23 +29,6 @@ theorem conj_mem_coreActionKernel {n k : X} (hn : n ∈ normalizer (L : Set X))
   have hmN : n * k * n⁻¹ ∈ normalizer (L : Set X) := mul_mem (mul_mem hn hkN) (inv_mem hn)
   rw [← heN_eq_one_iff (e := e) hmN, heN_mul (mul_mem hn hkN) (inv_mem hn), heN_mul hn hkN,
     (heN_eq_one_iff hkN).mpr hk, heN_inv hn, mul_one, mul_inv_cancel]
-
-omit [Finite X] in
-theorem le_normalizer_inf_left {S : Subgroup X} (hS : S ≤ normalizer (L : Set X)) :
-    S ≤ normalizer ((S ⊓ L : Subgroup X) : Set X) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨hyS, hyL⟩ := mem_inf.mp hy
-    exact mem_inf.mpr ⟨mul_mem (mul_mem hs hyS) (inv_mem hs),
-      (mem_normalizer_iff.mp (hS hs) y).mp hyL⟩
-  · intro hy
-    obtain ⟨hyS, hyL⟩ := mem_inf.mp hy
-    refine mem_inf.mpr ⟨?_, (mem_normalizer_iff.mp (hS hs) y).mpr hyL⟩
-    have := mul_mem (mul_mem (inv_mem hs) hyS) hs
-    rwa [show s⁻¹ * (s * y * s⁻¹) * s = y by group] at this
 
 omit [Finite X] in
 include e in
@@ -98,36 +87,6 @@ theorem commute_inf_left_inf_kernel {S : Subgroup X}
     exact mem_zpowers _
   calc t * p = p * t * (t⁻¹ * p⁻¹ * t * p) := by group
     _ = p * t := by rw [h3, mul_one]
-
-theorem exists_central_involution {S H : Subgroup X} (hS : IsPGroup 2 S) (hHS : H ≤ S)
-    (hHn : S ≤ normalizer (H : Set X)) (hH : H ≠ ⊥) :
-    ∃ t ∈ H, orderOf t = 2 ∧ ∀ s ∈ S, s * t = t * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥S := IsPGroup.isNilpotent hS
-  have hHn' : (H.subgroupOf S).Normal := ⟨fun h hh s => by
-    rw [mem_subgroupOf] at hh ⊢
-    exact (mem_normalizer_iff.mp (hHn s.2) h).mp hh⟩
-  have hHne : H.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hH
-    rw [eq_bot_iff]
-    intro x hx
-    have hx' : (⟨x, hHS hx⟩ : S) ∈ H.subgroupOf S := mem_subgroupOf.mpr hx
-    rw [h, mem_bot] at hx'
-    exact (mem_bot).mpr (congrArg Subtype.val hx')
-  set C := H.subgroupOf S ⊓ center ↥S with hC
-  have hCne : C ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hHne
-  have hC2 : IsPGroup 2 C := (hS.of_equiv (topEquiv).symm).to_le le_top
-  obtain ⟨k, hk⟩ := hC2.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hCne (card_eq_one.mp (by rw [hk, pow_zero]))
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := ↥C) 2
-    (by rw [hk]; exact dvd_pow_self 2 hk0)
-  refine ⟨((w : ↥S) : X), (mem_subgroupOf.mp (mem_inf.mp w.2).1), ?_, fun s hs => ?_⟩
-  · rw [← hw, Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-  · have h := (mem_center_iff.mp (mem_inf.mp w.2).2) ⟨s, hs⟩
-    exact congrArg Subtype.val h
 
 include e in
 theorem exists_center_involution (hZ : HeldSylowCenterTwo) {S : Subgroup X}
@@ -194,23 +153,6 @@ theorem AbelianConnectedIn.mono {S S' A B : Subgroup X} (hSS : S ≤ S')
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hBC ih => exact ih.tail ⟨hBC.1.trans hSS, hBC.2.1, hBC.2.2⟩
 
-omit [Finite X] in
-theorem mem_normalizer_of_commute {E : Subgroup X} {p : X} (h : ∀ x ∈ E, p * x = x * p) :
-    p ∈ normalizer (E : Set X) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    have : p * x * p⁻¹ = x := by
-      calc p * x * p⁻¹ = p⁻¹ * (p * (p * x * p⁻¹)) := by group
-        _ = p⁻¹ * ((p * x * p⁻¹) * p) := by rw [h1]
-        _ = x := by group
-    rwa [this] at hx
-
 include e in
 theorem exists_connected_inner (hZ : HeldSylowCenterTwo) (hOut : HeldOuterInvolutionRank)
     {S : Subgroup X} (hS : IsSylowTwoIn S (normalizer (L : Set X))) {A : Subgroup X}
@@ -228,7 +170,7 @@ theorem exists_connected_inner (hZ : HeldSylowCenterTwo) (hOut : HeldOuterInvolu
   have hAF : ∀ x ∈ A, ∀ y ∈ F, x * y = y * x := fun x hx y hy => hA.2.1 x hx y (hFA hy)
   by_cases hFTP : F ≤ T ⊔ P
   · exact ⟨F, hFTP, hFr, hAS, hA, Relation.ReflTransGen.single ⟨hFS, hFr, hAF⟩⟩
-  obtain ⟨a, haF, haTP⟩ := IsConcreteLE.not_le_iff_exists.mp hFTP
+  obtain ⟨a, haF, haTP⟩ := not_le_iff_exists_mem_notMem.mp hFTP
   have haS : a ∈ S := hFS haF
   have haN : a ∈ normalizer (L : Set X) := hS.1 haS
   have haLK : a ∉ L ⊔ coreActionKernel L := fun h =>
@@ -328,11 +270,11 @@ theorem exists_connected_inner (hZ : HeldSylowCenterTwo) (hOut : HeldOuterInvolu
   have hF₁S : F₁ ≤ S := sup_le (zpowers_le.mpr haS) (sup_le (zpowers_le.mpr hbS)
     (zpowers_le.mpr (mem_inf.mp hzT).1))
   have hDTP : zpowers b ⊔ zpowers z ≤ F₁ ⊓ (T ⊔ P) :=
-    le_inf le_sup_right (sup_le (zpowers_le.mpr hbTP) (zpowers_le.mpr (mem_sup_left hzT)))
+    le_inf le_sup_right (sup_le (zpowers_le.mpr hbTP) (zpowers_le.mpr (Subgroup.mem_sup_left hzT)))
   have hD4 : 4 ≤ Nat.card ↥(zpowers b ⊔ zpowers z) := by
     obtain ⟨k, hk⟩ := hD.isPGroup.exists_card_eq
-    have hbD : b ∈ zpowers b ⊔ zpowers z := mem_sup_left (mem_zpowers b)
-    have hzD : z ∈ zpowers b ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+    have hbD : b ∈ zpowers b ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers b)
+    have hzD : z ∈ zpowers b ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
     have hne1 : Nat.card ↥(zpowers b ⊔ zpowers z) ≠ 1 := by
       intro h
       have := hbD
@@ -353,7 +295,7 @@ theorem exists_connected_inner (hZ : HeldSylowCenterTwo) (hOut : HeldOuterInvolu
   have hF₁8 : 8 ≤ Nat.card F₁ := by
     have h4 : 4 ≤ Nat.card ↥(F₁ ⊓ (T ⊔ P)) := hD4.trans (card_le_of_le hDTP)
     obtain ⟨m, hm⟩ := card_dvd_of_le (inf_le_left : F₁ ⊓ (T ⊔ P) ≤ F₁)
-    have haF₁ : a ∈ F₁ := mem_sup_left (mem_zpowers a)
+    have haF₁ : a ∈ F₁ := Subgroup.mem_sup_left (mem_zpowers a)
     have hm0 : m ≠ 0 := by
       rintro rfl
       rw [mul_zero] at hm
@@ -375,8 +317,8 @@ theorem exists_connected_inner (hZ : HeldSylowCenterTwo) (hOut : HeldOuterInvolu
     · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
       exact (Commute.zpow_right (show Commute x b from hA.2.1 x hx b (hFA hbF)) k).eq
   have hF₁F₂ : ∀ x ∈ F₁, ∀ y ∈ F₂, x * y = y * x := by
-    refine commute_sup_left (commute_zpowers_left fun y hy => ?_)
-      (commute_sup_left (commute_zpowers_left fun y hy => ?_)
+    refine sup_mul_comm (commute_zpowers_left fun y hy => ?_)
+      (sup_mul_comm (commute_zpowers_left fun y hy => ?_)
         (fun x hx y hy => (hcz y ((hF₂T.trans inf_le_left) hy) x hx).symm))
     · exact (mem_centralizer_singleton_iff.mp (hF₂a hy)).symm
     · have h1 := mem_centralizer_singleton_iff.mp (hF₂tb hy)
@@ -398,7 +340,7 @@ theorem isThreeConnected_sylow (h64 : HeldSylowElementarySixtyFour) (hZ : HeldSy
   have hTPS : S ⊓ L ⊔ S ⊓ coreActionKernel L ≤ S := sup_le inf_le_left inf_le_left
   have hTP : IsThreeConnected (S ⊓ L ⊔ S ⊓ coreActionKernel L) := by
     refine isThreeConnected_of_normal (hS.isPGroup.to_le hTPS) (hET.trans le_sup_left)
-      (sup_le hTN fun p hp => mem_normalizer_of_commute fun x hx =>
+      (sup_le hTN fun p hp => normalizer_of_commute fun x hx =>
         (commute_inf_left_inf_kernel hS x (hET hx) p hp).symm) hEe (by omega)
   intro A B hAS hBS hA hB
   obtain ⟨A', hA'TP, hA', hAA'⟩ := exists_connected_inner e hZ hOut hS hAS hA

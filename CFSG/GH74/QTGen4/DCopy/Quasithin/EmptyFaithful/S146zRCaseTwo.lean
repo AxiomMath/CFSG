@@ -58,11 +58,11 @@ theorem q_stage14614C2_F4 (h12 : Stage14612PartP_F4) (h36 : A36ForSQTK) (hlist :
   obtain ⟨eK⟩ := q_oTwoQuot_equiv_image (subnormal_of_mem_cComp hK₁)
   let e1 : ↥(imageOTwoQuot (mcOf T) K₁) ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2) :=
     eK.symm.trans e₀
-  have hNn : (imageOTwoQuot (mcOf T) K₁).Normal := q_normal_image_of_normal hK₁G hnorm
+  have hNn : (imageOTwoQuot (mcOf T) K₁).Normal := normal_image_of_normalizes hK₁G hnorm
   have hZ := q_forall_comm_eq_one_of_equiv hnc e1
   obtain ⟨E, hE, hEel, hEc⟩ := q_exists_elemAbelian_image_F4 h12 S hred hmax
   have hEN : E ≤ imageOTwoQuot (mcOf T) K₁ :=
-    hE.trans (q_image_mono (hKz ▸ le_conjClosure _ _))
+    hE.trans (imageOTwoQuot_mono (hKz ▸ le_conjClosure _ _))
   have hcen0 := q_centralizer_eq_bot h36 hlist iS S hred hmax (imageOTwoQuot (mcOf T) K₁) hZ
     ⟨E, hEN, hEel, hEc⟩ (fun h => absurd h (by norm_num))
   have hcen : ∀ x : OTwoQuot (mcOf T), (∀ y ∈ imageOTwoQuot (mcOf T) K₁, x * y = y * x) →

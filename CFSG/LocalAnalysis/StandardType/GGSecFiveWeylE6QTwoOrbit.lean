@@ -17,7 +17,7 @@ open CFSG.Assembly Module
 
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 
-private theorem exists_smul_ggLin_sub_eq_of_mem_zpowers {p : ℕ} [Fact p.Prime] {E : Type}
+public theorem exists_smul_ggLin_sub_eq_of_mem_zpowers {p : ℕ} [Fact p.Prime] {E : Type}
     [Group E] {V : Type} [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V)
     (hcomm : ∀ x y : E, x * y = y * x) {ψ : MulAut E} {a : E}
     (hmod : ∀ b : E, b⁻¹ * ψ b ∈ Subgroup.zpowers a) (u : V) :
@@ -38,7 +38,7 @@ private theorem exists_smul_ggLin_sub_eq_of_mem_zpowers {p : ℕ} [Fact p.Prime]
     simp only [sub_eq_add_neg, ← ofMul_inv, ← ofMul_mul, hψeq]
   rw [hsub, ofMul_zpow, map_zsmul, Int.cast_smul_eq_zsmul (ZMod p)]
 
-private theorem exists_e6LinearModel {Bs : Subgroup G}
+public theorem exists_e6LinearModel {Bs : Subgroup G}
     (hBs : IsElemAbelian 3 Bs) (hcard : Nat.card Bs = 3 ^ 5)
     (hNT : GGNoTransvection 3 Bs) {A : Subgroup (MulAut ↥Bs)}
     (hW : GGWeylOfType 3 CoxeterMatrix.E₆ A)

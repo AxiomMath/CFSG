@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CComponents
 import CFSG.HardMathSupport.Solomon.Coordinator.C25Group
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylow
 public import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,60 +25,6 @@ variable {G : Type} [Group G] [Finite G] {D : Data G}
 
 noncomputable abbrev cenOf_wPL2 (e : G) : Subgroup G :=
   Subgroup.centralizer ({e} : Set G)
-
-theorem isHatON_lbar_wPL2
-    (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
-  unfold ThreeCover at hON
-  obtain ⟨⟨hcomm, -⟩, hZ, hspor⟩ := hON
-  change Nonempty (c.Lbar ⧸ Subgroup.center c.Lbar ≃*
-    CFSG.Blueprint.NativeSporadic.Carrier .ONan) at hspor
-  obtain ⟨e⟩ := hspor
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  exact ⟨hcomm, hZ, ⟨e.trans b⟩⟩
-
-theorem card_Lbar_wPL2
-    (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    Nat.card c.Lbar = 3 * 460815505920 := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center c.Lbar)
-  obtain ⟨e⟩ := hON.2.2
-  have hq : Nat.card (c.Lbar ⧸ Subgroup.center c.Lbar) = 460815505920 := by
-    rw [Nat.card_congr e.toEquiv]
-    change Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920
-    exact CFSG.Sporadic.ON.card_ON_eq
-  rw [h, hq, hON.2.1]
-
-theorem factorization_card_Lbar_wPL2 (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    (Nat.card c.Lbar).factorization 3 = 5 := by
-  rw [card_Lbar_wPL2 c hON]
-  have h : 3 * 460815505920 = 3 ^ 5 * 5689080320 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  norm_num
-
-theorem factorization_card_L_wPL2 (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    (Nat.card ↥c.L).factorization 3 = 5 := by
-  let O : Subgroup ↥c.L := CFSG.Open.pCore 2 ↥c.L
-  have hN3 : ¬ 3 ∣ Nat.card O :=
-    CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := 3)
-      (CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)) Nat.prime_three (by norm_num)
-  have hcardL : Nat.card ↥c.L = Nat.card c.Lbar * Nat.card O :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup O
-  rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero,
-    factorization_card_Lbar_wPL2 c hON]
-
-theorem card_PL_wPL2 (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    Nat.card ↥(P ⊓ c.L) = 3 ^ 5 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hPL : CFSG.ABGLocalTools.IsSylowOf 3 (P ⊓ c.L) c.L :=
-    hP.inf_of_le_normalizer c.hyp81.1 c.le_normalizer_L
-  rw [hPL.card_eq, factorization_card_L_wPL2 c hON]
 
 noncomputable abbrev phiOf_wPL2 (c : Ctx82E3 D) : ↥D.M →* MulAut c.Lbar :=
   CFSG.GroupTheory.conjModPCore 2 c.L D.M c.le_normalizer_L
@@ -111,7 +60,7 @@ theorem PL_image_data_wPL2
   have hdisj : PL ⊓ π.ker = ⊥ := by
     exact (IsPGroup.disjoint_of_ne 3 2 (by norm_num) PL π.ker hPLp hO2).eq_bot
   have hcardPL : Nat.card PL = 3 ^ 5 := by
-    rw [← card_PL_wPL2 c hON hP]
+    rw [← card_inf_L_of_onan_wPH7 c hON hP]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : P ⊓ c.L ≤ c.L)).toEquiv
   have hcardMap : Nat.card (PL.map π) = 3 ^ 5 := by
     rw [CFSG.card_map_eq_card_of_inf_ker_eq_bot π hdisj, hcardPL]
@@ -120,7 +69,7 @@ theorem PL_image_data_wPL2
   have hQcoe : (Q : Subgroup c.Lbar) = PL.map π := Sylow.coe_ofCard _ _
   obtain ⟨hQcard, hQexp, hQcomm, hQcenter⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds (X := c.Lbar)
-      (isHatON_lbar_wPL2 c hON) Q
+      (isHatON_lbar_of_onan c hON) Q
   refine ⟨Q, ?_, ?_, ?_, ?_, ?_⟩
   · simpa [PL, π, O] using hQcoe
   · exact hQcard
@@ -441,7 +390,7 @@ theorem map_P_eq_map_PL_wPL2
   have hBcard : Nat.card ↥B = 3 ^ 4 := by
     let PLm : Subgroup ↥D.M := (P ⊓ c.L).subgroupOf D.M
     have hPLmCard : Nat.card ↥PLm = 3 ^ 5 := by
-      have h := card_PL_wPL2 c hON hP
+      have h := card_inf_L_of_onan_wPH7 c hON hP
       rw [← h]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe
         ((inf_le_left : P ⊓ c.L ≤ P).trans hP.le)).toEquiv
@@ -474,13 +423,13 @@ theorem map_P_eq_map_PL_wPL2
         (inf_le_left.trans inf_le_left).trans hP.le
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzle).toEquiv]
       exact c.card_inf_centralizer_of_onan hON hP
-    have hmul := CFSG.Walter.W67.card_eq_card_map_mul_card_inf_ker (phiOf_wPL2 c) PLm
+    have hmul := SubgroupLists.card_eq_card_map_mul_card_inf_ker (phiOf_wPL2 c) PLm
     change Nat.card ↥PLm = Nat.card ↥B * Nat.card ↥(PLm ⊓ (phiOf_wPL2 c).ker) at hmul
     rw [hPLmCard, hinfKerCard] at hmul
     have : Nat.card ↥B * 3 = 3 ^ 5 := hmul.symm
     omega
   have hHat : CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar :=
-    isHatON_lbar_wPL2 c hON
+    isHatON_lbar_of_onan c hON
   have hA3 : IsPGroup 3 A := hP.isPGroup.comap_subtype.map (phiOf_wPL2 c)
   have hAcard : Nat.card ↥A ≤ 3 ^ 4 :=
     CFSG.HardMathSupport.Solomon.Coordinator.inputONAut_holds (X := c.Lbar) hHat A hA3
@@ -836,7 +785,7 @@ theorem exists_conj_zpowers_of_mem_wPL2
   have hy_mem_z : y ∈ Subgroup.zpowers (k * x * k⁻¹) := by
     rw [hzy]
     exact Subgroup.zpow_mem (Subgroup.zpowers (k * x * k⁻¹)) (Subgroup.mem_zpowers _) m
-  have hcases := CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+  have hcases := eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
     hzk3 hy_mem_z hy1
   have hHleL : H ≤ c.L := by
     refine sup_le ?_ (CFSG.LieType.BorelTits.pCoreOf_le 2 c.L)
@@ -872,9 +821,9 @@ theorem pcore_centralizer_le_theta_P1'
     exists_conj_zpowers_of_mem_wPL2 hK6 c hON hP he he3 heZ hy hy3 hyZ
   have hcardcen : Nat.card ↥(cenOf_wPL2 e) = Nat.card ↥(cenOf_wPL2 y) := by
     rcases hcases with h | h
-    · exact CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj
+    · exact natCard_centralizer_eq_of_isConj
         (isConj_iff.mpr ⟨l, h⟩)
-    · have h1 := CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj
+    · have h1 := natCard_centralizer_eq_of_isConj
         (isConj_iff.mpr ⟨l, h⟩)
       have h2 : Nat.card ↥(cenOf_wPL2 y⁻¹) = Nat.card ↥(cenOf_wPL2 y) := by
         have hcen : cenOf_wPL2 y⁻¹ = cenOf_wPL2 y := by

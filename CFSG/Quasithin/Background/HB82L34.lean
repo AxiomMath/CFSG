@@ -127,14 +127,14 @@ theorem toW_mem_commV_P2 {m : ℕ}
     have hj : 2 ^ j < 512 :=
       lt_of_lt_of_eq (Nat.pow_lt_pow_right (by norm_num) (cvData2_lt _ hgj)) (by norm_num)
     by_cases hg : g = 0
-    · have h := mem_commV x2_mem_P2 (toW 9 (2 ^ j))
+    · have h := AGLEmbeddingD2.GN.mem_commV_gen' x2_mem_P2 (toW 9 (2 ^ j))
       have e1 : toW 9 (lAct2 g (2 ^ j) ^^^ 2 ^ j) =
           rho9 x2G (toW 9 (2 ^ j)) * (toW 9 (2 ^ j))⁻¹ := by
         rw [rho9_toW_cols x2G cols_x2.1 hj, toW_inv, toW_xor, lAct2, ite_eq_left hg]
       show toW 9 (lAct2 g (2 ^ j) ^^^ 2 ^ j) ∈ _
       rw [e1]
       exact h
-    · have h := mem_commV y2_mem_P2 (toW 9 (2 ^ j))
+    · have h := AGLEmbeddingD2.GN.mem_commV_gen' y2_mem_P2 (toW 9 (2 ^ j))
       have e1 : toW 9 (lAct2 g (2 ^ j) ^^^ 2 ^ j) =
           rho9 y2G (toW 9 (2 ^ j)) * (toW 9 (2 ^ j))⁻¹ := by
         rw [rho9_toW_cols y2G cols_x2.2.1 hj, toW_inv, toW_xor, lAct2, ite_eq_right hg]

@@ -4,6 +4,8 @@ public import Mathlib
 import CFSG.ClassicalInvolution.AschTight.S1916Alp
 import CFSG.Walter.Cited.HuppertAlperin
 import CFSG.LocalAnalysis.StandardType.FS81.GoldSharedFr
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -230,7 +232,7 @@ private theorem q2cN7n_claim_of_not_le {X : Type} [Group X] [Finite X] {P : Sylo
     sup_le hQ.1 (inf_le_left.trans inf_le_left)
   have hU0norm : m ∈ Subgroup.normalizer ((q2cN7n_U0 P t Q : Subgroup X) : Set X) := hmU0
   have hmR : m ∈ Subgroup.normalizer ((Q ⊔ q2cN7n_U0 P t Q : Subgroup X) : Set X) :=
-    CFSG.Walter.Huppert.mem_normalizer_sup hmN hU0norm
+    mem_normalizer_sup' hmN hU0norm
   have hmapR : (Q ⊔ q2cN7n_U0 P t Q).map (MulAut.conj m⁻¹).toMonoidHom =
       (Q ⊔ q2cN7n_U0 P t Q) :=
     mem_normalizer_iff_map_conj_eq.mp (inv_mem hmR)

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS222U4OddBlock
 import CFSG.CharacterTheory.Burnside
 import CFSG.RankThree.PartOne.TCX.Plane
 import CFSG.RankThree.PartOne.KF.R7Levi
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -315,14 +317,6 @@ theorem commutator_centC_le (h : UnitaryFieldData 2 f K) {ω : Kˣ} (hω : ω �
   have h2 := mem_sup_of_det_blockUp h hω _ h1'
   exact h2
 
-theorem isSolvable_SL2_of_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    Group.IsSolvable (SpecialLinearGroup (Fin 2) F) := by
-  have : Fintype (SpecialLinearGroup (Fin 2) F) := Fintype.ofFinite _
-  refine CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 1)
-    (b := 1) Nat.prime_two Nat.prime_three (by norm_num) ?_
-  rw [← Nat.card_eq_fintype_card, CFSG.RankThree.PartOne.TCX.card_SL2', hF]
-  norm_num
-
 theorem sl2_block_facts (h : UnitaryFieldData 2 f K) {N : Subgroup (GL (Fin 4) K)}
     (hN : Nonempty (N ≃* SpecialLinearGroup (Fin 2) h.fixedField)) :
     (2 ≤ f → IsQuasisimple N ∧ Nat.card N = 2 ^ f * ((2 ^ f) ^ 2 - 1)) ∧
@@ -338,9 +332,9 @@ theorem sl2_block_facts (h : UnitaryFieldData 2 f K) {N : Subgroup (GL (Fin 4) K
     have hq := CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le (k := h.fixedField)
       (m := 2) le_rfl h4
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm hq
-  · rw [Nat.card_congr φ.toEquiv, CFSG.RankThree.PartOne.TCX.card_SL2', hcard]
+  · rw [Nat.card_congr φ.toEquiv, card_specialLinearGroup_two, hcard]
   · subst hf
-    have := isSolvable_SL2_of_card_two (F := h.fixedField) (by rw [hcard]; norm_num)
+    have := isSolvable_SL_two (F := h.fixedField) (by rw [hcard]; norm_num)
     exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
 
 theorem component_of_typeC (h : UnitaryFieldData 2 f K) {ω : Kˣ} (hω : ω ≠ ω⁻¹)

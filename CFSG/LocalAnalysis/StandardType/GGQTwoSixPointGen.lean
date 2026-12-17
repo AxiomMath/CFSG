@@ -38,10 +38,6 @@ theorem nativeSu_closure_top (hK : Nat.card K = 4) :
     rw [hgi]
     exact Subgroup.subset_closure ⟨_, rfl⟩
 
-theorem card_closure_chart5 (hK : Nat.card K = 4) :
-    13685760 ≤ Nat.card (Subgroup.closure (nativeSu hK '' {i | i ∈ subsetOf 18 chart5})) :=
-  qTwoSixGen_chart5_lower hK
-
 end Gen
 
 end CFSG.StandardType.QTwo.SixPoint

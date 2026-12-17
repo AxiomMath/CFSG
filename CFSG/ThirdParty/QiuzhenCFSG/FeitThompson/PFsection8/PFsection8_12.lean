@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_8
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 namespace CFSG
 end CFSG
@@ -24,49 +25,6 @@ universe u
     theorem_8_12_source_data M MF U Ms A A0 A1 →
       theorem_8_12_source_conclusion M MF U A A1
 
-/-- Peterfalvi `(8.13)`. -/
-
-
-private theorem theorem_8_12_isMulCommutative_of_mulEquiv
-    {R S : Type*} [Group R] [Group S]
-    (e : R ≃* S)
-    (hS : IsMulCommutative S) :
-    IsMulCommutative R := by
-  let : IsMulCommutative S := hS
-  refine ⟨⟨fun x y => ?_⟩⟩
-  apply e.injective
-  calc
-    e (x * y) = e x * e y := e.map_mul x y
-    _ = e y * e x :=
-      (IsMulCommutative.is_comm (M := S)).comm (e x) (e y)
-    _ = e (y * x) := (e.map_mul y x).symm
-
-private theorem theorem_8_12_hasAbelianSylowRankAtMostTwo_of_mulEquiv
-    {R S : Type*} [Group R] [Finite R] [Group S] [Finite S]
-    (e : R ≃* S)
-    (hS : section16HasAbelianSylowRankAtMostTwo S) :
-    section16HasAbelianSylowRankAtMostTwo R := by
-  classical
-  intro p P
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let f : R →* S := e.toMonoidHom
-  let Q : Sylow p.val S := P.mapSurjective (f := f) e.surjective
-  have hQ := hS p Q
-  change IsMulCommutative ((P : Subgroup R).map f) ∧
-    generatorRank ((P : Subgroup R).map f) ≤ 2 at hQ
-  let ePmap : (P : Subgroup R) ≃* ((P : Subgroup R).map f) :=
-    Subgroup.equivMapOfInjective (f := f) (P : Subgroup R) e.injective
-  have hQmap_comm : IsMulCommutative ((P : Subgroup R).map f) := hQ.1
-  have hcomm : IsMulCommutative (P : Subgroup R) :=
-    theorem_8_12_isMulCommutative_of_mulEquiv ePmap hQmap_comm
-  have hrank : generatorRank (P : Subgroup R) ≤ 2 := by
-    have hle :
-        generatorRank (P : Subgroup R) ≤
-          generatorRank ((P : Subgroup R).map f) :=
-      generatorRank_le_of_equiv ePmap.symm
-    exact hle.trans hQ.2
-  exact ⟨hcomm, hrank⟩
-
 
 private theorem theorem_8_12_hasAbelianSylowRankAtMostTwo_of_conjBy
     {G : Type u} [Group G] [Finite G]
@@ -78,7 +36,7 @@ private theorem theorem_8_12_hasAbelianSylowRankAtMostTwo_of_conjBy
   let eUmap : U ≃* U.map (MulAut.conj g).toMonoidHom :=
     Subgroup.equivMapOfInjective (f := (MulAut.conj g).toMonoidHom)
       U (MulAut.conj g).injective
-  exact theorem_8_12_hasAbelianSylowRankAtMostTwo_of_mulEquiv eUmap.symm hU
+  exact section16_hasAbelianSylowRankAtMostTwo_of_mulEquiv eUmap.symm hU
 
 private theorem theorem_8_12_typeI_data_of_source_branch
     {G : Type u} [Group G] [Finite G]
@@ -230,11 +188,11 @@ private theorem theorem_8_12_unique_maximal_of_theoremB_conjugate
   have hYconj : Y.conjBy d = Xsub := by
     simpa [Y] using (Subgroup.conjBy_inv' Xsub d)
   have hMconj : M.conjBy d = M :=
-    section11_conjBy_eq_of_mem_normalizer (H := M) (Subgroup.le_normalizer hdM)
+    conjBy_eq_of_mem_normalizer_local (H := M) (Subgroup.le_normalizer hdM)
   have hUniqXsub :
       section9MaximalSubgroupsContaining (Subgroup.centralizer (Xsub : Set G)) = {M} := by
     have hConj :=
-      section16_maximalSubgroupsContaining_centralizer_conjBy
+      section14_maximalSubgroupsContaining_centralizer_conjBy
         (G := G) (X := Y) (M := M) hM d hUniqY
     simpa [hYconj, hMconj] using hConj
   simpa [Xsub, Subgroup.centralizer_closure] using hUniqXsub
@@ -394,110 +352,6 @@ private theorem theorem_8_12_ASet_eq_of_complements
     exact ⟨hy.1, (product_iff U hcompU y).2
       ((product_iff V hcompV y).1 hy.2.1), hy.2.2⟩
 
-private theorem theorem_8_12_msChoiceSource_eq_mf_of_typeI
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms : Subgroup G}
-    (hChoice : msChoiceSource M MF Ms)
-    (hTypeI : typeIDefinitionData M MF) :
-    Ms = MF := by
-  rcases hChoice with hI | hII | hIII | hIV | hV
-  · rcases hI with ⟨_hI, _hnotII, _hnotIII, _hnotIV, _hnotV, hMs⟩
-    exact hMs
-  · exact False.elim (hII.1 hTypeI)
-  · exact False.elim (hIII.1 hTypeI)
-  · exact False.elim (hIV.1 hTypeI)
-  · exact False.elim (hV.1 hTypeI)
-
-private theorem theorem_8_12_msChoiceSource_eq_mf_of_typeII
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms : Subgroup G}
-    (hChoice : msChoiceSource M MF Ms)
-    (hTypeII : typeIIDefinitionData M MF) :
-    Ms = MF := by
-  rcases hChoice with hI | hII | hIII | hIV | hV
-  · exact False.elim (hI.2.1 hTypeII)
-  · rcases hII with ⟨_hnotI, _hII, _hnotIII, _hnotIV, _hnotV, hMs⟩
-    exact hMs
-  · exact False.elim (hIII.2.1 hTypeII)
-  · exact False.elim (hIV.2.1 hTypeII)
-  · exact False.elim (hV.2.1 hTypeII)
-
-private theorem theorem_8_12_bg_typeI_of_source
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF Ms : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hMs : msChoiceSource M MF Ms)
-    (hSrcI : typeIDefinitionData M MF) :
-    section16TypeI M MF := by
-  classical
-  have hNot :
-      ¬ typeIIDefinitionData M MF ∧
-        ¬ typeIIIDefinitionData M MF ∧
-        ¬ typeIVDefinitionData M MF ∧
-        ¬ typeVDefinitionData M MF := by
-    rcases hMs with hI | hII | hIII | hIV | hV
-    · rcases hI with ⟨_hI, hnotII, hnotIII, hnotIV, hnotV, _hMs⟩
-      exact ⟨hnotII, hnotIII, hnotIV, hnotV⟩
-    · exact False.elim (hII.1 hSrcI)
-    · exact False.elim (hIII.1 hSrcI)
-    · exact False.elim (hIV.1 hSrcI)
-    · exact False.elim (hV.1 hSrcI)
-  rcases section16_type_exhaustive_of_maximal (G := G) hM hMF with
-    hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
-  · exact hTypeI
-  · exact False.elim
-      (hNot.1 (theorem_8_8_typeII_to_source_public (G := G) hM hMF hTypeII))
-  · exact False.elim
-      (hNot.2.1 (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
-  · exact False.elim
-      (hNot.2.2.1 (theorem_8_8_typeIV_to_source_public (G := G) hM hMF hTypeIV))
-  · exact False.elim
-      (hNot.2.2.2 (theorem_8_8_typeV_to_source_public (G := G) hM hMF hTypeV))
-
-
-private theorem theorem_8_12_bg_typeII_of_source
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF Ms : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hMs : msChoiceSource M MF Ms)
-    (hSrcII : typeIIDefinitionData M MF) :
-    section16TypeII M MF := by
-  classical
-  have hNot :
-      ¬ typeIDefinitionData M MF ∧
-        ¬ typeIIIDefinitionData M MF ∧
-        ¬ typeIVDefinitionData M MF ∧
-        ¬ typeVDefinitionData M MF := by
-    rcases hMs with hI | hII | hIII | hIV | hV
-    · exact False.elim (hI.2.1 hSrcII)
-    · rcases hII with ⟨hnotI, _hII, hnotIII, hnotIV, hnotV, _hMs⟩
-      exact ⟨hnotI, hnotIII, hnotIV, hnotV⟩
-    · exact False.elim (hIII.2.1 hSrcII)
-    · exact False.elim (hIV.2.1 hSrcII)
-    · exact False.elim (hV.2.1 hSrcII)
-  rcases section16_type_exhaustive_of_maximal (G := G) hM hMF with
-    hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
-  · exact False.elim
-      (hNot.1 (theorem_8_8_typeI_to_source_public (G := G) hM hMF hTypeI))
-  · exact hTypeII
-  · exact False.elim
-      (hNot.2.1 (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
-  · exact False.elim
-      (hNot.2.2.1 (theorem_8_8_typeIV_to_source_public (G := G) hM hMF hTypeIV))
-  · exact False.elim
-      (hNot.2.2.2 (theorem_8_8_typeV_to_source_public (G := G) hM hMF hTypeV))
-
-public theorem theorem_8_12_bg_typeII_of_source_public
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF Ms : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hMs : msChoiceSource M MF Ms)
-    (hSrcII : typeIIDefinitionData M MF) :
-    section16TypeII M MF :=
-  theorem_8_12_bg_typeII_of_source (G := G) hM hMF hMs hSrcII
 
 private theorem theorem_8_12_typeI_theoremB_of_source
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -685,7 +539,7 @@ private theorem theorem_8_12_typeII_conclusion_of_source
       _hW1norm, hCompU, _hMFnotCyc, _hSecondLe, _hFittingEq,
       _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCentralizer, _hHatW⟩
   have hDleM : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hdM : (d : G) ∈ M := hDleM d.property
   have hSetSource :
       A \ A1 = section16ASet M U \ (section10Msigma M : Set G) :=
@@ -726,7 +580,7 @@ public theorem theorem_8_12_unique_maximal_of_source_diff_coprime
     have hType : section16TypeI M MF :=
       theorem_8_12_bg_typeI_of_source (G := G) hM hMF hMs hSrcI
     have hMs_eq : Ms = MF :=
-      theorem_8_12_msChoiceSource_eq_mf_of_typeI hMs hSrcI
+      msChoiceSource_eq_mf_of_typeI hMs hSrcI
     rcases hBranch with ⟨U1, U0, hF, _hAlt⟩
     rcases hF with
       ⟨_hsolv, _hodd, _hMFsrc, _hMFpos, _hMFlt, _hUne, hcomp, _hU1le,
@@ -749,7 +603,7 @@ public theorem theorem_8_12_unique_maximal_of_source_diff_coprime
     have hSrcII : typeIIDefinitionData M MF :=
       theorem_8_12_typeII_data_of_source_branch hBranch
     have hMs_eq : Ms = MF :=
-      theorem_8_12_msChoiceSource_eq_mf_of_typeII hMs hSrcII
+      msChoiceSource_eq_mf_of_typeII hMs hSrcII
     rcases theorem_8_12_typeII_canonical_conjugate_of_source
         (G := G) (M := M) (MF := MF) (U := U) (Ms := Ms)
         hM hMF hMs hBranch with
@@ -760,7 +614,7 @@ public theorem theorem_8_12_unique_maximal_of_source_diff_coprime
         _hW1norm, hCompU, _hMFnotCyc, _hSecondLe, _hFittingEq,
         _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCentralizer, _hHatW⟩
     have hDleM : ambientDerivedSubgroup M ≤ M :=
-      section12_ambientDerivedSubgroup_le (G := G) (E := M)
+      section15_ambientDerived_le (G := G) (M := M)
     have hSetSource :
         A \ A1 = section16ASet M U \ (section10Msigma M : Set G) :=
       theorem_8_12_source_diff_eq_ASet_diff_msigma_of_complement

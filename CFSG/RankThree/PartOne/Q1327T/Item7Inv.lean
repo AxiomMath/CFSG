@@ -3,27 +3,13 @@ module
 public import CFSG.RankThree.PartOne.Q1327T.Item7Basic
 public import CFSG.RankThree.PartOne.KFR4.At
 public import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.RankThree.PartOne.Q1327T
 
 open CFSG CFSG.RankThree.PartOne
-
-theorem mem_normalizer_of_conj_inv {Q : Type} [Group Q] {Ē : Subgroup Q} {g : Q}
-    (h : ∀ e ∈ Ē, g * e * g⁻¹ = e⁻¹) : g ∈ Subgroup.normalizer (Ē : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx]
-    exact Ē.inv_mem hx
-  · intro hs
-    have h1 : g * (g * x * g⁻¹)⁻¹ * g⁻¹ = g * x * g⁻¹ := by
-      rw [h _ (Ē.inv_mem hs), inv_inv]
-    have h2 : (g * x * g⁻¹)⁻¹ = x := mul_left_cancel (mul_right_cancel h1)
-    rw [← h2]
-    exact Ē.inv_mem hs
 
 theorem Row8Conf.concl_of_inv {p g : ℕ} {Q : Type} [Group Q] {Ē : Subgroup Q}
     (h : Row8Conf p g Q Ē) (hZ : Subgroup.center Q = ⊥)
@@ -35,7 +21,7 @@ theorem Row8Conf.concl_of_inv {p g : ℕ} {Q : Type} [Group Q] {Ē : Subgroup Q}
   have hne : Nat.card Ē ≠ 1 := by
     rw [h.card]
     exact (Nat.one_lt_pow (by norm_num) h.prime.one_lt).ne'
-  exact not_nonempty_perm3_of_inv h.prime hp2 h.elem hne (mem_normalizer_of_conj_inv hg₀) hg₀ hW
+  exact not_nonempty_perm3_of_inv h.prime hp2 h.elem hne (mem_normalizer_of_inverts hg₀) hg₀ hW
 
 theorem exists_inv_of_equiv {Q C : Type} [Group Q] [Group C] (eQ : Q ≃* C) {Ē : Subgroup Q}
     (h : ∃ g : C, ∀ e ∈ Ē.map eQ.toMonoidHom, g * e * g⁻¹ = e⁻¹) :
@@ -95,7 +81,7 @@ theorem exists_inv_of_prod_sl2 {K₂ : Type} [Field K₂] [Finite K₂] [CharP K
       (Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K₂) := default
   have hP₀card : Nat.card ((PH : Subgroup _).map μ) = p ^ (Nat.card C).factorization p := by
     rw [Subgroup.card_map_of_injective hμ, Sylow.card_eq_multiplicity PH, Nat.card_prod,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hord]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hord]
   have hPH : IsPGroup p (PH : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K ×
       Matrix.SpecialLinearGroup (Fin 2) K₂)) := PH.isPGroup
   obtain ⟨w, hw⟩ := exists_inv_of_isPGroup_prod hp hp2 hPH

@@ -5,8 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.MinimalCounterexample
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseCountData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseCountDataOfFirstCase
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.IndexSevenToA7
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import Mathlib.Tactic
+public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphStarAction
 
 namespace CFSG
 end CFSG

@@ -54,6 +54,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -136,12 +137,6 @@ theorem conj_range_eq (C : XCtx p f Ω z) {b : Fin C.D.card} (hG2 : C.D.tag b = 
 end Norm
 
 section Aut
-
-theorem mem_centralizer_of_conj_eq {X : Type} [Group X] {h a : X} (e : h * a * h⁻¹ = a) :
-    h ∈ Subgroup.centralizer ({a} : Set X) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc h * a = h * a * h⁻¹ * h := by group
-    _ = a * h := by rw [e]
 
 theorem exists_mulAut_of_conj_range {M X : Type} [Group M] [Group X] {ψ : M →* X}
     (hinj : Function.Injective ψ) {c : X} (hc : conjSub c ψ.range = ψ.range) :
@@ -258,7 +253,7 @@ theorem exists_swap_centralizing (C : XCtx p f (𝒞 K) z) {b e : Fin C.D.card}
       intro c hc hmod
       have hcl : IsClassicalMember p f (conjSub c T) z := by
         have h1 := hTcl.conj c
-        rwa [conj_eq_of_mem_centralizer_singleton hc] at h1
+        rwa [t_conj_of_mem_C hc] at h1
       exact Cover.eq_of_modOdd_eq hcl hTcl hmod
     have hwT : conjSub w T = T := by
       refine hzT w hwC ?_
@@ -287,7 +282,7 @@ theorem false_of_g2_twin_of_ne_three (hp3 : p ≠ 3) (C : XCtx p f (𝒞 K) z)
     rw [hG2] at h
     exact absurd h.1 (by decide)
   obtain ⟨hinj, -⟩ := injective_and_center_of_g2 C hG2
-  have hf : 0 < f := BSC.BSD.pos_exp_of_five_le C.hq
+  have hf : 0 < f := CFSG.ClassicalInvolution.Generic.CoreAssembly.pos_of_five_le C.hq
   have hA1 : ∀ i, i ≠ b → (C.D.tag i = .PSL ∧ C.D.rank i = 2) ∧
       ∀ m : BSC.CompMem C i, m.nbar = BSC.zbar z := fun i hi => BSC.nbar_eq_of_A1 C hno hb hi
   have hother : ∀ i, i ≠ b → BSC.zbar z ∈ (C.psi i).range := by
@@ -314,14 +309,14 @@ theorem false_of_g2_twin_of_ne_three (hp3 : p ≠ 3) (C : XCtx p f (𝒞 K) z)
   have hxz : x * z * x⁻¹ = z := by
     rw [← hxn]
     exact (me.hn.eq_of_isCentralInvolution C.hp hf hTcl.isCentralInvolution).symm
-  have hxC : x ∈ Subgroup.centralizer ({z} : Set G) := mem_centralizer_of_conj_eq hxz
+  have hxC : x ∈ Subgroup.centralizer ({z} : Set G) := mem_centralizer_singleton_of_conj_eq hxz
   obtain ⟨y', hy'C, hy'n, hy'K⟩ := exists_swap_centralizing C hG2 hother mb hTcl hTmod hxC hx
   obtain ⟨y, hydef⟩ : ∃ y : G, y = g⁻¹ * y' * g := ⟨_, rfl⟩
   have hyz : y * z * y⁻¹ = z := by
     have e : g * z * g⁻¹ = mb.n := hgn.symm
     calc y * z * y⁻¹ = g⁻¹ * (y' * (g * z * g⁻¹) * y'⁻¹) * g := by rw [hydef]; group
       _ = z := by rw [e, hy'n, ← e]; group
-  have hyC : y ∈ Subgroup.centralizer ({z} : Set G) := mem_centralizer_of_conj_eq hyz
+  have hyC : y ∈ Subgroup.centralizer ({z} : Set G) := mem_centralizer_singleton_of_conj_eq hyz
   have hyLS : conjSub y (conjSub g⁻¹ C.K) = conjSub g⁻¹ me.N := by
     rw [← conjSub_mul, hydef, show g⁻¹ * y' * g * g⁻¹ = g⁻¹ * y' by group, conjSub_mul, hy'K]
   obtain ⟨yb, hyb⟩ : ∃ yb : OddQuot z, yb = oddQuotMk z ⟨y, hyC⟩ := ⟨_, rfl⟩

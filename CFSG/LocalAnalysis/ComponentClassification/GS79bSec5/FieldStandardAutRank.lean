@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.EvenBN.LinearThree.ElementaryAbelianCard
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

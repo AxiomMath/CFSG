@@ -1,6 +1,8 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCore
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 public noncomputable section
 
@@ -8,35 +10,6 @@ namespace CFSG.Quasithin.SteinbergBT
 
 open Subgroup CFSG.Sporadic.Schreier.Tits CFSG.QuasithinUnique.Setup.X6.TitsLat
 open scoped Pointwise
-
-theorem coe_sup_eq_mul_of_mul_comm {G : Type*} [Group G] {A U : Subgroup G}
-    (hAU : (A : Set G) * (U : Set G) = (U : Set G) * (A : Set G)) :
-    ((A ⊔ U : Subgroup G) : Set G) = (A : Set G) * (U : Set G) := by
-  let M : Subgroup G :=
-    { carrier := (A : Set G) * (U : Set G)
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, u, hu, rfl⟩ ⟨a', ha', u', hu', rfl⟩
-        have h : u * a' ∈ (A : Set G) * (U : Set G) := by
-          rw [hAU]
-          exact ⟨u, hu, a', ha', rfl⟩
-        obtain ⟨a'', ha'', u'', hu'', he⟩ := h
-        have he' : a'' * u'' = u * a' := he
-        refine ⟨a * a'', mul_mem ha ha'', u'' * u', mul_mem hu'' hu', ?_⟩
-        calc a * a'' * (u'' * u') = a * (a'' * u'') * u' := by group
-          _ = a * u * (a' * u') := by
-            rw [he']
-            group
-      one_mem' := ⟨1, one_mem A, 1, one_mem U, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, u, hu, rfl⟩
-        have h : u⁻¹ * a⁻¹ ∈ (U : Set G) * (A : Set G) := ⟨u⁻¹, inv_mem hu, a⁻¹, inv_mem ha, rfl⟩
-        rw [← hAU] at h
-        rwa [mul_inv_rev] }
-  have hle : A ⊔ U ≤ M := sup_le (fun a ha => ⟨a, ha, 1, one_mem U, mul_one a⟩)
-    (fun u hu => ⟨1, one_mem A, u, hu, one_mul u⟩)
-  refine Set.Subset.antisymm (SetLike.coe_subset_coe.2 hle) ?_
-  rintro _ ⟨a, ha, u, hu, rfl⟩
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hu)
 
 @[expose] def restrictMulAut {G : Type*} [Group G] (A : Subgroup G) (α : MulAut G)
     (h : A.map α.toMonoidHom = A) : MulAut A :=
@@ -83,7 +56,7 @@ theorem tits_common_sylow_and_prime_subgroup_normalizer_action_is_cyclic
     · have : g * s * g⁻¹ ∈ (U : Subgroup titsD) := by
         rw [hUS]
         exact ⟨s, hs, by simp [MulAut.conj_apply]⟩
-      exact mem_sup_right this
+      exact Subgroup.mem_sup_right this
     · simp [mul_assoc]
   have hMM' : Nat.card M' = Nat.card M := card_map_of_injective (MulAut.conj g⁻¹).injective
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hA
@@ -92,7 +65,7 @@ theorem tits_common_sylow_and_prime_subgroup_normalizer_action_is_cyclic
     (Nat.Coprime.pow k 11 ((Nat.coprime_primes hp Nat.prime_two).2 hp2)).dvd_of_dvd_mul_left h
   have hcases : Nat.card A = 1 ∨ Nat.card A = 3 ∨ Nat.card A = 5 := by
     rw [hk] at hAM ⊢
-    rcases tits_overgroups M' hSM with h | h | h | h
+    rcases CertificateChecks.KernelLocalQT.Tits4139.overgroups M' hSM with h | h | h | h
     · rw [← hMM', h, card_titsFlagStab, show 2048 = 2 ^ 11 * 1 by norm_num] at hAM
       exact Or.inl (Nat.dvd_one.1 (hcop 1 hAM))
     · rw [← hMM', h, card_titsPointStab, show 10240 = 2 ^ 11 * 5 by norm_num] at hAM

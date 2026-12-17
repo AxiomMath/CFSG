@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoRank
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.RootCharacterConjugation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,12 +23,6 @@ theorem ggPhiTwoStep_conj_mul_conj {G : Type*} [Group G] (a x y : G) :
 theorem ggPhiTwoStep_conj_mul_assoc {G : Type*} [Group G] (a x y : G) :
     (a⁻¹ * x * a) * y = a⁻¹ * (x * (a * y * a⁻¹)) * a := by group
 
-theorem ggPhiTwoStep_rootDiagUnit_pow_gen {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (n : ℕ) : rootDiagUnit τ (a ^ n) = rootDiagUnit τ a ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, rootDiagUnit_mul, ih, pow_succ]
-
 theorem ggPhiTwoStep_exists_rootDiagUnit_zetaVec_eq_of_pow_eq_one
     {τ : Tag} {L : Type} [Field L] {p : ℕ} [Fact p.Prime]
     {ζ : Lˣ} (hζo : orderOf ζ = p) (hζ : ζ ^ p = 1)
@@ -36,7 +31,7 @@ theorem ggPhiTwoStep_exists_rootDiagUnit_zetaVec_eq_of_pow_eq_one
   obtain ⟨l, hl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (τ := τ) hy
   have hl1 : l ^ p = 1 := by
     have h : rootDiagUnit τ (l ^ p) = rootDiagUnit τ (1 : Fin τ.rank → Lˣ) := by
-      rw [ggPhiTwoStep_rootDiagUnit_pow_gen, ← hl, hyp, rootDiagUnit_one]
+      rw [SmallExcC12.rootDiagUnit_pow_eq, ← hl, hyp, rootDiagUnit_one]
     exact rootDiagUnit_injective h
   obtain ⟨t, ht⟩ := TableBExc.E6Three.exists_zetaVec_eq hζo hζ hl1
   exact ⟨t, by rw [hl, ht]⟩
@@ -87,12 +82,6 @@ theorem ggPhiTwoStep_card_ker_sum (p : ℕ) [Fact p.Prime]
   rw [h3]
   rw [show p ^ 7 = p ^ 6 * p from by ring] at hcard
   exact Nat.eq_of_mul_eq_mul_right (Fact.out : p.Prime).pos hcard
-
-theorem ggPhiTwoStep_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hdvd)
 
 theorem ggPhiTwoStep_theta_zero : e7Theta (0 : Fin Tag.E7.rank) = 2 := by decide
 
@@ -149,7 +138,7 @@ theorem ggPhiTwoStep_card_V
             hV6 w2, zero_add, ggPhiTwoStep_sum_single_theta p s2]
         rw [← h1, ← h2]
         exact congrArg (fun t => ∑ j, (e7Theta j : ZMod p) * t j) hvec
-      have hs : s1 = s2 := mul_left_cancel₀ (ggPhiTwoStep_two_ne_zero hp2) hf
+      have hs : s1 = s2 := mul_left_cancel₀ (two_ne_zero_of_ne_two hp2) hf
       have hw : (⟨w1, hw1⟩ : ↥W) = ⟨w2, hw2⟩ := by
         have hcancel : (w1 : Multiplicative (Fin Tag.E7.rank → ZMod p)).toAdd
             = (w2 : Multiplicative (Fin Tag.E7.rank → ZMod p)).toAdd := by

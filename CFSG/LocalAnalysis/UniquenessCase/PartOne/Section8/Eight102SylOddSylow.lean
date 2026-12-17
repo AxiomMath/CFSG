@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102SylOddA
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102SylOddAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102SylOddTorus
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -99,7 +100,7 @@ theorem not_dvd_index_u4TorusHom_range (h : UnitaryFieldData 2 f K) {q : ℕ} (h
   have h1 : Q ^ 2 - 1 = (Q - 1) * (Q + 1) := by
     simpa [one_pow, mul_comm] using sq_tsub_sq Q 1
   have hcardμ : Nat.card (rootsOfUnity (Q + 1) K) = Q + 1 := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, hK, Nat.gcd_comm]
+    rw [natCard_rootsOfUnity_eq_gcd, hK, Nat.gcd_comm]
     exact Nat.gcd_eq_left (by rw [h1]; exact ⟨Q - 1, by rw [mul_comm]⟩)
   have hcardD : Nat.card (Fin 3 → rootsOfUnity (Q + 1) K) = (Q + 1) ^ 3 := by
     rw [Nat.card_fun, hcardμ]
@@ -380,7 +381,7 @@ theorem isElemAbelian_u4TorusElem (h : UnitaryFieldData 2 f K) {ℓ : ℕ} (_h�
   have h1 : Q ^ 2 - 1 = (Q - 1) * (Q + 1) := by
     simpa [one_pow, mul_comm] using sq_tsub_sq Q 1
   have hμ : Nat.card (rootsOfUnity ℓ K) = ℓ := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, hK, Nat.gcd_comm]
+    rw [natCard_rootsOfUnity_eq_gcd, hK, Nat.gcd_comm]
     exact Nat.gcd_eq_left (dvd_trans hℓQ (by rw [h1]; exact ⟨Q - 1, by rw [mul_comm]⟩))
   have hEab : IsElemAbelian ℓ (u4TorusElem (f := f) (K := K) ℓ) := by
     constructor

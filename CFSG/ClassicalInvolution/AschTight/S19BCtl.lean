@@ -61,7 +61,7 @@ theorem mem_centralizerModOdd_K (hd : Sec19DataT p f K z S W L t V) {x : G}
     x ∈ centralizerModOdd ⊤ K := by
   have ht := hd.tight
   have hxN : x ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht.toTightBranch]
+    rw [S19R.TightStdDelta.normEq ht.toTightBranch]
     exact hd.hSz hxS
   refine ⟨Subgroup.mem_top x, hxN, mem_normalizer_oddCoreOf_of_mem_normalizer hxN,
     fun k hk => ?_⟩

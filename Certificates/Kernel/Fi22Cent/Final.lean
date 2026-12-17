@@ -7,6 +7,7 @@ public import Certificates.Data.Kernel.Fi22.CentChecks
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PChainSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.Fi22Core.Conj
 
 public section
 
@@ -43,7 +44,7 @@ theorem uInvF_lt : ∀ f k x, x < 3510 → uInvF f k x < 3510
 
 theorem cK_lt (k : Nat) {x : Nat} (hx : x < 3510) : cK k x < 3510 := by
   unfold cK
-  rw [TW.strictN_eq']
+  rw [QMdlK.strictN_q]
   exact uF_lt _ _ _ (gA_lt (uInvF_lt _ _ _ hx))
 
 theorem ap_idT {x : Nat} (hx : x < 3510) : ap (idT 3510) x = x := by
@@ -59,7 +60,7 @@ theorem wordTab_eq (w : List Nat) (hw : ∀ k ∈ w, k < 3510) {x : Nat} (hx : x
     have hk := hw k List.mem_cons_self
     change ap (compT 3510 (cTab orbL (genTables orbL (-2)) k)
       (wordTab orbL (genTables orbL (-2)) w)) x = cK k (wordK w x) ∧ cK k (wordK w x) < 3510
-    rw [ap_compT _ _ hx, h1, cTab_eq hk h2]
+    rw [Fi23Tr.ap_compT_lt _ _ hx, h1, cTab_eq hk h2]
     exact ⟨rfl, cK_lt k h2⟩
 
 theorem iterN_itK {f g : Nat → Nat} (hfg : ∀ y < 3510, f y = g y) (hg : ∀ y < 3510, g y < 3510) :
@@ -67,7 +68,7 @@ theorem iterN_itK {f g : Nat → Nat} (hfg : ∀ y < 3510, f y = g y) (hg : ∀ 
   | 0, _, _ => rfl
   | m + 1, x, hx => by
     change iterN f m (f x) = strictN (g x) (fun x => itK g m x)
-    rw [TW.strictN_eq', hfg x hx]
+    rw [QMdlK.strictN_q, hfg x hx]
     exact iterN_itK hfg hg m _ (hg x hx)
 
 theorem chainQ_toList : chainQ.toList = QL := rfl
@@ -221,7 +222,7 @@ theorem tree_ok' : centTreeOK orbL (eaPts orbL) (ePos (eaPts orbL)) = true := by
   unfold centTreeOK
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨h0, ?_⟩, ?_⟩
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro t ht1 ht2
     obtain ⟨ho, hr⟩ := h1 t ht2
     rcases hr with rfl | ⟨ha, hb, hc⟩
@@ -232,7 +233,7 @@ theorem tree_ok' : centTreeOK orbL (eaPts orbL) (ePos (eaPts orbL)) = true := by
     refine ⟨⟨ha, hb⟩, ?_⟩
     unfold cPt
     rw [e_get hg, e_get hs, cTab_eq (EAK_lt hg) (EAK_lt hs), hc, p_get (EAK_lt ho), EPK_EAK ho]
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     exact h2 i hi
@@ -242,7 +243,7 @@ theorem cent_ok : centChecksK orbL = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨e_size, by rw [← Array.length_toList]; exact phiData_length⟩, ?_⟩, ?_⟩, gen_ok⟩, tree_ok'⟩, ?_⟩,
     pow_ok (by decide) pow1_ok⟩, ?_⟩, pow_ok (by decide) pow2_ok⟩
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     rw [phi_get hi, phiPos_get (phi_facts hi).1]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K159W.Defs
 public import CFSG.RankThree.PartOne.K159.CoverLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,8 +47,8 @@ theorem exists_elemAbelian_card_ge_comap [Finite Y] (hφ : Function.Surjective �
     · exact hzp
   set B : Subgroup Y := Subgroup.closure G with hB
   have hzB : z ∈ B := Subgroup.subset_closure (Or.inr rfl)
-  refine ⟨B, ?_, fun b hb => pow_eq_one_of_mem_closure' hGcomm hGp hb,
-    fun a ha b hb => (commute_of_mem_closure' hGcomm ha hb).eq, ?_, ?_⟩
+  refine ⟨B, ?_, fun b hb => CentralCover.pow_eq_one_of_mem_closure hGcomm hGp hb,
+    fun a ha b hb => (commute_of_mem_closure_pairwise hGcomm ha hb).eq, ?_, ?_⟩
   · refine (Subgroup.closure_le _).2 ?_
     rintro a (⟨s, rfl⟩ | rfl)
     · exact hyF s

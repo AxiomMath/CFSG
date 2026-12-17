@@ -60,7 +60,7 @@ theorem t₀_mem_M (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) (hM7 : FF81Con
       · exact β_mem_L h5
       · exact h5.hs₀L
     exact Subgroup.centralizer_le hle h5.ht₀L
-  · refine mem_nor_of_gen fun x hx => ?_
+  · refine StandardType.GGFF.mem_nor_of_closure fun x hx => ?_
     rcases hx with rfl | rfl | rfl
     · rw [h5.ht₀b]
       exact Subgroup.inv_mem _ b_mem_A₁
@@ -101,7 +101,7 @@ variable (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀)
 include h5
 
 theorem comm_b_b₁ : b * b₁ = b₁ * b :=
-  comm_of_isElemAb (isElemAb_A₁ h5) b b_mem_A₁ b₁ b₁_mem_A₁
+  S59.comm_elemAb (isElemAb_A₁ h5) b b_mem_A₁ b₁ b₁_mem_A₁
 
 theorem b₁_cube_A₁ : b₁ ^ 3 = 1 := pow_three_eq_one_of_isElemAb (isElemAb_A₁ h5) b₁_mem_A₁
 

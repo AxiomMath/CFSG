@@ -12,6 +12,11 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +42,7 @@ theorem SignalE9.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h 
   have hb1' : e b ≠ 1 := fun h1 => hb1 (e.injective (h1.trans e.map_one.symm))
   obtain ⟨W, hW3, hWN, hWle⟩ := h _ hE' hE9' (e b) ⟨b, hbE, rfl⟩ hb1'
   have hcen : (Subgroup.centralizer ({b} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e b} : Set Y) := CFSG.RankThree.PartTwo.map_centralizer_singleton e b
+      Subgroup.centralizer ({e b} : Set Y) := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv e b
   refine ⟨W.comap e.toMonoidHom, ?_, ?_, ?_⟩
   · rwa [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
       Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective]
@@ -100,9 +105,9 @@ theorem centralizer_le_normalizer_of_three_dvd {A L : Subgroup G} {c : G}
     (h : Sec14Std G A c L) (h3 : 3 ∣ Nat.card L) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   intro x hxc
-  refine mem_normalizer_of_map_conj_eq
+  refine mem_normalizer_of_map_conj_eq_self
     ((h.chosen136.2 c h.toSec13Data.zpowers_mem_omegaA L h.toSec13Data.mem_lA).2 _
-      (Sec6.map_conj_mem_thetaComponentsAt hxc h.toSec13Data.mem_thetaComponentsAt) ?_)
+      (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hxc h.toSec13Data.mem_thetaComponentsAt) ?_)
   rwa [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 omit [Finite G] in
@@ -142,7 +147,7 @@ theorem le_pPrimeCoreOf_of_signal {L : Subgroup G} {b : G} (hbL : b ∈ L)
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hZ hz).2)
     exact ⟨⟨z, hzL⟩, ⟨hZW ⟨⟨z, hzL⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩, hzC⟩, rfl⟩
   have hRle : R ≤ L ⊓ Subgroup.centralizer ({b} : Set G) := by
-    rw [← CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton L b']
+    rw [← map_subtype_centralizer L b']
     exact Subgroup.map_mono inf_le_right
   have hR3 : ¬ 3 ∣ Nat.card R := by
     rw [hR, Subgroup.card_map_of_injective L.subtype_injective]
@@ -150,7 +155,7 @@ theorem le_pPrimeCoreOf_of_signal {L : Subgroup G} {b : G} (hbL : b ∈ L)
     have hker : ¬ 3 ∣ Nat.card π.ker := by
       rw [hπ, QuotientGroup.ker_mk']
       exact hθ3
-    exact not_three_dvd_card_comap π hW3 hker (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
+    exact not_dvd_card_comap π hW3 hker (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hRn : L ⊓ Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (R : Set G) := by
     intro g hg
     have hgL : g ∈ L := hg.1
@@ -161,7 +166,7 @@ theorem le_pPrimeCoreOf_of_signal {L : Subgroup G} {b : G} (hbL : b ∈ L)
     have hπg : π g' ∈ Subgroup.normalizer (W : Set (↥L ⧸ θ)) :=
       hWN (mk_mem_centralizer_of_mem_centralizer (L := L) hbL hg'C)
     have hg'N : g' ∈ Subgroup.normalizer (((W.comap π) ⊓ CL : Subgroup ↥L) : Set ↥L) :=
-      Late.le_normalizer_inf (A := Subgroup.zpowers g')
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := Subgroup.zpowers g')
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer_comap π hπg))
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hg'C)) (Subgroup.mem_zpowers g')
     exact Subgroup.le_normalizer_map L.subtype ⟨g', hg'N, rfl⟩
@@ -203,7 +208,7 @@ theorem inspect142At_of_signal (h131 : Item131) (hspor : SporadicModels131) {A L
   have hCBc : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({c} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB)
   set Z := ⁅Y', A⁆ with hZdef
-  have hZY' : Z ≤ Y' := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y' A hAY'
+  have hZY' : Z ≤ Y' := commutator_le_of_normalized Y' A hAY'
   have hZL : Z ≤ L := commutator_le_of_eq_zpowers_sup hAc hcA hAab hLc hY'c (hY'c.trans hCL)
   have hZb : Z ≤ L ⊓ Subgroup.centralizer ({b} : Set G) :=
     le_inf hZL (hZY'.trans (inf_le_right.trans hCBb))
@@ -218,14 +223,14 @@ theorem inspect142At_of_signal (h131 : Item131) (hspor : SporadicModels131) {A L
     · exact (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
   have hCB : Subgroup.centralizer (B : Set G) ≤
       Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hCBc.trans hCL) (hCBb.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCBc.trans hCL) (hCBb.trans Subgroup.le_normalizer)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set π := QuotientGroup.mk' θ with hπ
   set Ebar := (A.subgroupOf L).map π with hEbar
   have hE9 : Nat.card Ebar = 9 := by rw [hEbar, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEe : CFSG.Assembly.IsElemAbelian 3 Ebar :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   set b' : ↥L := ⟨b, hbL⟩ with hb'
   have hbE : π b' ∈ Ebar := ⟨b', Subgroup.mem_subgroupOf.mpr hbA, rfl⟩
   have hb'3 : b' ^ 3 = 1 := Subtype.ext (by simpa using hD.isElemAbelian.2 b hbA)
@@ -258,14 +263,14 @@ theorem not_isoLThreePi_alternating_seven (p e : ℕ) [Fact p.Prime] :
 theorem not_isLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
     (hY : ∀ (p e : ℕ) [Fact p.Prime], ¬ Sec4.IsoLThreePi Y p e) : ¬ IsLThreePi X := by
   intro hX
-  obtain ⟨p, e, hp, -, h⟩ := isLThreePi_of_mulEquiv φ.symm hX
+  obtain ⟨p, e, hp, -, h⟩ := isLThreePi_of_mulEquiv148 φ.symm hX
   exact hY p e h
 
 theorem step142A7_of (h131 : Item131) (hspor : SporadicModels131) (hsig : KS142SignalA7) :
     Step142A7 := by
   intro G _ _ A c L h ⟨φ⟩ _
   refine inspect142At_of_signal h131 hspor h
-    (center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
     (not_isLThreePi_of_mulEquiv φ not_isoLThreePi_alternating_seven)
     (three_dvd_card_of_thetaQuot φ ?_) (SignalE9.of_mulEquiv φ hsig)
   rw [KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
@@ -274,7 +279,7 @@ theorem step142A7_of (h131 : Item131) (hspor : SporadicModels131) (hsig : KS142S
 theorem step142M22_of (h131 : Item131) (hspor : SporadicModels131) (hsig : KS142SignalM22) :
     Step142M22 := by
   intro G _ _ A c L h ⟨φ⟩ _
-  refine inspect142At_of_signal h131 hspor h (center_eq_bot_of_mulEquiv φ hspor.1.2)
+  refine inspect142At_of_signal h131 hspor h (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M22)
     (three_dvd_card_of_thetaQuot φ ?_) (SignalE9.of_mulEquiv φ hsig)
   rw [KFacts.KS14.card_nativeM22]
@@ -283,7 +288,7 @@ theorem step142M22_of (h131 : Item131) (hspor : SporadicModels131) (hsig : KS142
 theorem step142M12_of (h131 : Item131) (hspor : SporadicModels131) (hsig : KS142SignalM12) :
     Step142M12 := by
   intro G _ _ A c L h ⟨φ⟩ _
-  refine inspect142At_of_signal h131 hspor h (center_eq_bot_of_mulEquiv φ hspor.2.1.2)
+  refine inspect142At_of_signal h131 hspor h (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M12)
     (three_dvd_card_of_thetaQuot φ ?_) (SignalE9.of_mulEquiv φ hsig)
   rw [KFacts.KS14.card_nativeM12]

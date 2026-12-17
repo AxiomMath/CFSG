@@ -22,7 +22,7 @@ theorem bound_inner_of_pRank {X S : Type} [Group X] [Group S] [Finite S] [Finite
     ∀ F : Subgroup (MulAut X), IsElemAbelian 3 F → F ≤ (MulAut.conj : X →* MulAut X).range →
       Nat.card F ≤ 9 := by
   intro F hF hFi
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hk2 : k ≤ 2 := (Sec4.le_pRank_of_le_inner e hF hFi hk).trans hS
   rw [hk]
   calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2

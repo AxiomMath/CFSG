@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveLocal
 public import CFSG.CGT.PushingUpLit.CGT6M.Orders
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem phi_injective (ha1 : a ≠ 1) (ha5 : a ^ 5 = 1) (hb5 : b ^ 5 = 1) (hab :
   have h10 : phi a b ha5 hb5 hab (Multiplicative.ofAdd ((1 : ZMod 5), (0 : ZMod 5))) = 1 := by
     rw [← hcd, ofAdd_add, ofAdd_nsmul, ofAdd_nsmul, map_mul, map_pow, map_pow, hu, hM]
     simp
-  rw [phi_ofAdd, val_one_zmod5, val_zero_zmod5, pow_one, pow_zero, mul_one] at h10
+  rw [phi_ofAdd, val_one_five, val_zero_zmod5, pow_one, pow_zero, mul_one] at h10
   exact ha1 h10
 
 theorem mem_normalizer_phi_range (ha5 : a ^ 5 = 1) (hb5 : b ^ 5 = 1) (hab : Commute a b)
@@ -152,9 +153,9 @@ theorem exists_five_data_of_surjective [Finite L] (π : L →* Q) (hπ : Functio
     rw [hg₁]
     exact mem_normalizer_phi_range ha5 hb5 hab hga hgb
   have ha_mem : a ∈ (phi a b ha5 hb5 hab).range := ⟨Multiplicative.ofAdd (1, 0), by
-    rw [phi_ofAdd, val_one_zmod5, val_zero_zmod5, pow_one, pow_zero, mul_one]⟩
+    rw [phi_ofAdd, val_one_five, val_zero_zmod5, pow_one, pow_zero, mul_one]⟩
   have hb_mem : b ∈ (phi a b ha5 hb5 hab).range := ⟨Multiplicative.ofAdd (0, 1), by
-    rw [phi_ofAdd, val_one_zmod5, val_zero_zmod5, pow_one, pow_zero, one_mul]⟩
+    rw [phi_ofAdd, val_one_five, val_zero_zmod5, pow_one, pow_zero, one_mul]⟩
   rw [← hmap] at ha_mem hb_mem
   obtain ⟨a', ha'P, ha'⟩ := Subgroup.mem_map.mp ha_mem
   obtain ⟨b', hb'P, hb'⟩ := Subgroup.mem_map.mp hb_mem

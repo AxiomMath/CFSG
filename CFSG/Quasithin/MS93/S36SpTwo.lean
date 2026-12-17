@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S36SpY
 public import CFSG.Quasithin.MS93.S6Bridge
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -46,11 +50,6 @@ theorem card_le_fixSp_zpowers (hs : Function.Surjective vec) {t : G} {g : Sp4 F}
   rw [hcard]
   exact Nat.mul_le_mul_left _ hidx
 
-omit [Finite F] in
-theorem eq_zero_or_eq_one_of_two [Fintype F] (hF : Fintype.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 :=
-  PairHyp.eq_zero_or_eq_one_of_card_two hF c
-
 theorem exists_transv_of_card_two [Fintype F] [CharP F 2] (hF : Fintype.card F = 2) {g : Sp4 F}
     (hcard : Nat.card (V4 F) ≤ Nat.card (fixSp (Subgroup.zpowers g)) * 2) (hg1 : g ≠ 1) :
     ∃ v : V4 F, v ≠ 0 ∧ g = transv v 1 := by
@@ -79,7 +78,7 @@ theorem exists_transv_of_card_two [Fintype F] [CharP F 2] (hF : Fintype.card F =
   obtain ⟨v, hv, rfl⟩ := exists_eq_span_of_isPoint hp
   obtain ⟨c, hc⟩ := (mem_xPoint_span hv).1 (hle (Subgroup.mem_zpowers g))
   refine ⟨v, hv, ?_⟩
-  rcases eq_zero_or_eq_one_of_two hF c with rfl | rfl
+  rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF c with rfl | rfl
   · rw [transv_zero] at hc
     exact absurd hc.symm hg1
   · exact hc.symm
@@ -123,7 +122,7 @@ theorem exists_spFrame_of_alt (h : PUHyp M T L) {N : Subgroup ↥L}
     ∃ d : SpFrame h, d.k = 1 := by
   have hMU := le_normalizer_Uq (T := T) h.le_normalizer
   obtain ⟨α, hnat, hsurj | hL⟩ := sp4Two_of_altNaturalSection h.L_le h.le_normalizer hMU
-    (le_normalizer_inf hMU (le_normalizer_Zq h.le_normalizer)) inf_le_left hA
+    (le_normalizer_inf' hMU (le_normalizer_Zq h.le_normalizer)) inf_le_left hA
   · exact exists_spFrame_of_two h hsurj hnat
   exfalso
   obtain ⟨c⟩ := MSP.nonempty_natCoord hnat
@@ -169,7 +168,7 @@ theorem SpFrame.actsMat_of_k_one {h : PUHyp M T L} (d : SpFrame h) (hk : d.k = 1
   have hF2 : Fintype.card d.F = 2 := by rw [d.card, hk, pow_one]
   obtain ⟨f, hfb, hfn, hf⟩ := d.exists_add ht
   refine d.exists_actsMat ht ht2 hfb hfn hf fun c w => ?_
-  rcases eq_zero_or_eq_one_of_two hF2 c with rfl | rfl
+  rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF2 c with rfl | rfl
   · rw [zero_smul, zero_smul, map_zero]
   · rw [one_smul, one_smul]
 
@@ -210,7 +209,7 @@ theorem false_of_case_one {h : PUHyp M T L} (d : SpFrame h) (hk : d.k = 1) (ψ :
     (hsup : Z0q M T ⊔ tImage ψ (pCoreOf 2 M) =
       Subgroup.closure ({m₁, m₂} : Set G) ⊔ tImage ψ (pCoreOf 2 M)) : False := by
   set χ := ψ⁻¹ with hχ
-  have hZT := Z0q_le_T h
+  have hZT := PUHyp.Z0q_le_T h
   have hQT := h.pCore_le
   have hF2 : Fintype.card d.F = 2 := by rw [d.card, hk, pow_one]
   have key : ∀ (m : G) (hm : m ∈ T),
@@ -224,7 +223,7 @@ theorem false_of_case_one {h : PUHyp M T L} (d : SpFrame h) (hk : d.k = 1) (ψ :
     have hsM : s ∈ M := h.le hsT
     have hcs : (Subgroup.centralizer ({s} : Set G)).relIndex (Z0q M T) = 2 := by
       have := relIndex_centralizer_tImage χ hm (tImage_le ψ (Z0q M T))
-      rwa [hχ, tImage_inv_tImage ψ hZT, hcm] at this
+      rwa [hχ, S36.tImage_inv_tImage ψ hZT, hcm] at this
     have hsU : (Subgroup.centralizer ({s} : Set G)).relIndex (Uq M T L) ≤ 2 ^ d.k := by
       rw [hk, pow_one, ← hcs]
       exact Subgroup.relIndex_le_of_le_right (Uq_le_Z0q h.L_le) Subgroup.index_ne_zero_of_finite
@@ -251,12 +250,12 @@ theorem false_of_case_one {h : PUHyp M T L} (d : SpFrame h) (hk : d.k = 1) (ψ :
         · exact hm₁
         · exact hm₂
       rwa [tImage_sup χ hZT (tImage_le _ _), tImage_sup χ hcl (tImage_le _ _), hχ,
-        tImage_inv_tImage ψ hQT] at this
+        S36.tImage_inv_tImage ψ hQT] at this
     have hsZQ : s ∈ tImage χ (Z0q M T) ⊔ pCoreOf 2 M := by
       rw [hsup']
       exact Subgroup.mem_sup_left (apply_mem_tImage χ (t := ⟨m, hm⟩) hmcl)
     have hZQn : tImage χ (Z0q M T) ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-      (tImage_le _ _).trans (h.le.trans (le_normalizer_pCoreOf M))
+      (tImage_le _ _).trans (h.le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hZQn,
       Set.mem_mul] at hsZQ
     obtain ⟨z, hz, q, hq, hzq⟩ := hsZQ
@@ -312,7 +311,7 @@ theorem false_of_case_one {h : PUHyp M T L} (d : SpFrame h) (hk : d.k = 1) (ψ :
   have hv2 : v₂ ∉ d.F ∙ v₁ := by
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases eq_zero_or_eq_one_of_two hF2 c with rfl | rfl
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF2 c with rfl | rfl
     · rw [zero_smul] at hc
       exact hv₂ hc.symm
     · rw [one_smul] at hc

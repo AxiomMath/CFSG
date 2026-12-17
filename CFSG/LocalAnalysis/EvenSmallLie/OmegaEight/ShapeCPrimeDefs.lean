@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Coord
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeData
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -98,8 +99,8 @@ theorem mem_sup_iff {X : Subgroup G} (hXL : X ≤ L) {x : G} :
     · exact ⟨u, hu, Or.inl (mul_one u)⟩
     · exact ⟨u, hu, Or.inr rfl⟩
   · rintro ⟨u, hu, rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem mul_self_mem {X : Subgroup G} (hXL : X ≤ L) {x : G} (hx : x ∈ X ⊔ zpowers t) :
     x * x ∈ X := by

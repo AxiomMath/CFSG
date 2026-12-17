@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsModelCP
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem map_eq_xB_or_inv {B : Type*} [Group B] {a : B} (h3 : orderOf a = 3)
     have : a = 1 := ν.injective (by rw [h1, map_one])
     rw [this, orderOf_one] at h3
     omega
-  rcases zpow_cases hx3 n with h1 | h1 | h1
+  rcases zpow_eq_of_pow_three hx3 n with h1 | h1 | h1
   · exact absurd (by rw [← hn', h1]) hne
   · left; rw [← hn', h1]
   · right

@@ -25,6 +25,11 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 public import Certificates.Certificate41501
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,21 +143,21 @@ theorem conj_mem_of_mat {g : GL V₄ (ZMod 3)} {p q : Par} (h : (g : M4) * uM p 
   exact Units.ext h
 
 theorem n1G_mem : n1G ∈ Subgroup.normalizer (R1 : Set (GL V₄ (ZMod 3))) := by
-  refine ClassicalGL.mem_normalizer_of_conj_mem fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   obtain ⟨⟨x, a, b, c⟩, hc, rfl⟩ := hr
   simp only at hc
   subst hc
   exact ⟨(b, a - x * b, -x, 0), rfl, (conj_mem_of_mat (n1M_conj x a b)).symm⟩
 
 theorem n2G_mem : n2G ∈ Subgroup.normalizer (R2 : Set (GL V₄ (ZMod 3))) := by
-  refine ClassicalGL.mem_normalizer_of_conj_mem fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   obtain ⟨⟨x, a, b, c⟩, hx, rfl⟩ := hr
   simp only at hx
   subst hx
   exact ⟨(0, c, b + c, a + 2 * b + c), rfl, (conj_mem_of_mat (n2M_conj a b c)).symm⟩
 
 theorem dG_mem_R1 : dG ∈ Subgroup.normalizer (R1 : Set (GL V₄ (ZMod 3))) := by
-  refine ClassicalGL.mem_normalizer_of_conj_mem fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   obtain ⟨p, hc, rfl⟩ := hr
   exact ⟨(p.1, -p.2.1, -p.2.2.1, -p.2.2.2), by simp [hc], (conj_mem_of_mat (dM_conj p)).symm⟩
 
@@ -162,7 +167,7 @@ theorem dG_mul_mem {x : GL V₄ (ZMod 3)} (hx : x ∈ gsp 2 (ZMod 3)) (hxs : x �
     dG * x ∈ StatedSp 2 (ZMod 3) := by
   have hd := dG_mem_gsp
   have hm : multiplier 2 (ZMod 3) ⟨x, hx⟩ = -1 := by
-    rcases units_zmod_three' (multiplier 2 (ZMod 3) ⟨x, hx⟩) with h | h
+    rcases units_three (multiplier 2 (ZMod 3) ⟨x, hx⟩) with h | h
     · exfalso
       apply hxs
       have hmem : (⟨x, hx⟩ : gsp 2 (ZMod 3)) ∈ (multiplier 2 (ZMod 3)).ker := h
@@ -170,7 +175,7 @@ theorem dG_mul_mem {x : GL V₄ (ZMod 3)} (hx : x ∈ gsp 2 (ZMod 3)) (hxs : x �
       exact hmem
     · exact h
   have hmd : multiplier 2 (ZMod 3) ⟨dG, hd⟩ = -1 := by
-    rcases units_zmod_three' (multiplier 2 (ZMod 3) ⟨dG, hd⟩) with h | h
+    rcases units_three (multiplier 2 (ZMod 3) ⟨dG, hd⟩) with h | h
     · exfalso
       have hmem : (⟨dG, hd⟩ : gsp 2 (ZMod 3)) ∈ (multiplier 2 (ZMod 3)).ker := h
       rw [ker_multiplier, Subgroup.mem_subgroupOf, CFSG.Open.StatedAPI.mem_statedSp_iff] at hmem
@@ -211,7 +216,7 @@ theorem le_sup_normalizers {X : Subgroup (GL V₄ (ZMod 3))} (hX : StatedSp 2 (Z
 
 theorem factorization_103680_three : (103680 : ℕ).factorization 3 = 4 := by
   rw [show (103680 : ℕ) = 3 ^ 4 * 1280 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem genProp_of_sp_le {X : Subgroup (GL V₄ (ZMod 3))} (hX : StatedSp 2 (ZMod 3) ≤ X)
@@ -220,7 +225,7 @@ theorem genProp_of_sp_le {X : Subgroup (GL V₄ (ZMod 3))} (hX : StatedSp 2 (ZMo
   have hU0X : U0 ≤ X := U0_le_statedSp.trans hX
   have hXc : Nat.card X = 51840 ∨ Nat.card X = 103680 := by
     have h1 : Nat.card X ∣ 103680 := (Subgroup.card_dvd_of_le hXg).trans card_gsp_dvd
-    have h2 : 51840 ∣ Nat.card X := card_Sp43 ▸ Subgroup.card_dvd_of_le hX
+    have h2 : 51840 ∣ Nat.card X := ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three ▸ Subgroup.card_dvd_of_le hX
     obtain ⟨k, hk⟩ := h2
     rw [hk] at h1 ⊢
     have hk2 : k ∣ 2 := Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 51840)
@@ -228,7 +233,7 @@ theorem genProp_of_sp_le {X : Subgroup (GL V₄ (ZMod 3))} (hX : StatedSp 2 (ZMo
     rcases (Nat.dvd_prime Nat.prime_two).1 hk2 with rfl | rfl <;> simp
   have hfac : (Nat.card X).factorization 3 = 4 := by
     rcases hXc with h | h <;> rw [h]
-    · exact factorization_51840_three
+    · exact factorization_51840
     · exact factorization_103680_three
   have hUc : Nat.card (U0.subgroupOf X) = 3 ^ (Nat.card X).factorization 3 := by
     rw [hfac, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hU0X).toEquiv, card_U0]
@@ -274,10 +279,6 @@ open CFSG.OddSolvableUnitary
 
 variable {Y : Type} [Group Y] {W : Subgroup Y}
 
-theorem map_commutator_subtype (W : Subgroup Y) : (commutator ↥W).map W.subtype = ⁅W, W⁆ := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
 theorem center_eq_commutator_of_ext (hext : Lemma1211.IsExtraspecialThreeFive W) :
     Subgroup.center ↥W = commutator ↥W := by
   apply Subgroup.map_injective W.subtype_injective
@@ -308,13 +309,6 @@ theorem zmod3_additive (ψ : ZMod 3 → ZMod 3) (h : ∀ a b, ψ (a + b) = ψ a 
 theorem formJ_eq_neg_J : CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.formJ 2 (ZMod 3) =
     -Matrix.J (Fin 2) (ZMod 3) := by
   decide +kernel
-
-theorem map_mem_center {G : Type*} [Group G] (φ : MulAut G) {z : G} (hz : z ∈ Subgroup.center G) :
-    φ z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨g', rfl⟩ := φ.surjective g
-  rw [← map_mul, ← map_mul, hz g']
 
 theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspecialThreeFive W) :
     ∃ ρ : Y →* GL V₄ (ZMod 3), (∀ y, ρ y ∈ gsp 2 (ZMod 3)) ∧
@@ -375,7 +369,7 @@ theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspec
   refine ⟨ρ, fun y => ?_, fun y hy w hw => ?_⟩
   · set φ : MulAut W := MulAut.conjNormal y with hφ
     let ψ : ZMod 3 → ZMod 3 := fun a => Multiplicative.toAdd
-      (ε ⟨φ (ε.symm (Multiplicative.ofAdd a)), map_mem_center φ (ε.symm (Multiplicative.ofAdd a)).2⟩)
+      (ε ⟨φ (ε.symm (Multiplicative.ofAdd a)), mulAut_mem_center φ (ε.symm (Multiplicative.ofAdd a)).2⟩)
     have hψadd : ∀ a b, ψ (a + b) = ψ a + ψ b := by
       intro a b
       simp only [ψ]
@@ -383,7 +377,7 @@ theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspec
       congr 2
       apply Subtype.ext
       simp only [Subgroup.coe_mul, ofAdd_add, map_mul]
-    have hψ : ∀ z : Subgroup.center W, Multiplicative.toAdd (ε ⟨φ z, map_mem_center φ z.2⟩) =
+    have hψ : ∀ z : Subgroup.center W, Multiplicative.toAdd (ε ⟨φ z, mulAut_mem_center φ z.2⟩) =
         Multiplicative.toAdd (ε z) * ψ 1 := by
       intro z
       rw [← zmod3_additive ψ hψadd]
@@ -393,9 +387,9 @@ theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspec
       set g : Subgroup.center W := ε.symm (Multiplicative.ofAdd 1) with hg
       have h := hψ g
       rw [h0, mul_zero] at h
-      have h1' : ε ⟨φ g, map_mem_center φ g.2⟩ = 1 :=
+      have h1' : ε ⟨φ g, mulAut_mem_center φ g.2⟩ = 1 :=
         Multiplicative.toAdd.injective (h.trans toAdd_one.symm)
-      have h1 : (⟨φ g, map_mem_center φ g.2⟩ : Subgroup.center W) = 1 :=
+      have h1 : (⟨φ g, mulAut_mem_center φ g.2⟩ : Subgroup.center W) = 1 :=
         (MulEquiv.map_eq_one_iff ε).mp h1'
       have h2 : φ g = 1 := congrArg Subtype.val h1
       rw [map_eq_one_iff φ φ.injective] at h2
@@ -411,7 +405,7 @@ theorem exists_hom_gsp [Finite Y] (hWn : W.Normal) (hext : Lemma1211.IsExtraspec
       obtain ⟨x', rfl⟩ := hof v
       rw [hL, hL, hB, hB]
       have e : (⟨⁅φ x, φ x'⁆, commutatorElement_mem_center hZ _ _⟩ : Subgroup.center W) =
-          ⟨φ ⁅x, x'⁆, map_mem_center φ (commutatorElement_mem_center hZ x x')⟩ :=
+          ⟨φ ⁅x, x'⁆, mulAut_mem_center φ (commutatorElement_mem_center hZ x x')⟩ :=
         Subtype.ext (map_commutatorElement φ x x').symm
       rw [e, hψ ⟨⁅x, x'⁆, commutatorElement_mem_center hZ x x'⟩, mul_comm]
     have hcomp : B.comp (L y) (L y) = ψ 1 • B := by
@@ -443,27 +437,8 @@ end Action
 section Assembly
 
 open CFSG.GH74.GLS (oPrimeResidual)
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5 (isPSolvable_of_isSolvable)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure (isPSolvable_of_normal)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal (isPSolvable_of_mulEquiv)
-
-theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 E) (φ : G →* H) : CFSG.Open.IsElemAbelian 3 (E.map φ) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨x', hx', rfl⟩⟩ := x
-    obtain ⟨_, ⟨y', hy', rfl⟩⟩ := y
-    apply Subtype.ext
-    have hc := congrArg Subtype.val (hE.1.is_comm.comm (⟨x', hx'⟩ : E) ⟨y', hy'⟩)
-    simp only [Subgroup.coe_mul] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-
-theorem isElemAbelian_mono' {G : Type*} [Group G] {E F : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 E) (hFE : F ≤ E) : CFSG.Open.IsElemAbelian 3 F := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-  have := congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hFE x.2⟩ : E) ⟨y, hFE y.2⟩)
-  simpa using this
 
 theorem eq_bot_of_normal_pGroup {X : Type} [Group X] [Finite X]
     (e : ↥(oPrimeResidual 3 X) ≃* CA0) {N : Subgroup X} (hN : N.Normal) (hp : IsPGroup 3 N) :
@@ -479,7 +454,7 @@ theorem eq_bot_of_normal_pGroup {X : Type} [Group X] [Finite X]
   have hN₁p : IsPGroup 3 N₁ := hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNO).symm
   have hN₂p : IsPGroup 3 N₂ := hN₁p.map _
   obtain ⟨k, hk⟩ := hN₂p.exists_card_eq
-  rcases normal_eq_top_or_le_center isQuasisimple_CA0 hN₂ with h | h
+  rcases Claims139.quasisimple_normal isQuasisimple_CA0 hN₂ with h | h
   · exfalso
     rw [h, Subgroup.card_top, card_CA0] at hk
     have hk7 : k < 7 := by
@@ -519,14 +494,14 @@ theorem input30_14_Out_holds : Claims1211b.Input30_14_Out := by
     intro h
     apply hns
     have := hkerp.isNilpotent
-    exact isPSolvable_of_normal ρ.ker (isPSolvable_of_isSolvable Nat.prime_three inferInstance)
+    exact isPSolvable_of_normal ρ.ker (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three inferInstance)
       (isPSolvable_of_mulEquiv (QuotientGroup.quotientKerEquivRange ρ).symm
-        (isPSolvable_of_isSolvable Nat.prime_three h))
+        (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three h))
   have hkO : ρ.ker ≤ CFSG.pCore 3 Y := le_sSup ⟨inferInstance, hkerp⟩
   obtain ⟨E', hE'le, hE'a, hE'9⟩ : ∃ E' : Subgroup (GL V₄ (ZMod 3)), E' ≤ ρ.range ∧
       CFSG.Open.IsElemAbelian 3 E' ∧ Nat.card E' = 9 := by
     set Em := E.map ρ with hEm
-    have hEma : CFSG.Open.IsElemAbelian 3 Em := isElemAbelian_map' hE ρ
+    have hEma : CFSG.Open.IsElemAbelian 3 Em := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hE ρ
     have hcard : Nat.card E = Nat.card Em * Nat.card ↥(ρ.ker ⊓ E) := by
       have h1 := Subgroup.relIndex_mul_card ρ.ker E
       have hk : (ρ.comp E.subtype).ker = ρ.ker.subgroupOf E := by
@@ -675,7 +650,7 @@ theorem false_of_alt {X : Type} [Group X] [Finite X] {L : Subgroup X} (hLn : L.N
   obtain ⟨E₂, hE₂⟩ := Sylow.exists_subgroup_card_pow_prime 3
     (show 3 ^ 4 ∣ Nat.card E₁ by rw [hE₁c]; exact pow_dvd_pow 3 hrk)
   set E := E₂.map E₁.subtype with hEdef
-  have hEa : CFSG.Open.IsElemAbelian 3 E := isElemAbelian_mono' hE₁ (Subgroup.map_subtype_le _)
+  have hEa : CFSG.Open.IsElemAbelian 3 E := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le hE₁ (Subgroup.map_subtype_le _)
   have hEc : Nat.card E = 81 := by
     rw [hEdef, Subgroup.card_map_of_injective E₁.subtype_injective, hE₂]
     norm_num
@@ -714,7 +689,7 @@ theorem false_of_alt {X : Type} [Group X] [Finite X] {L : Subgroup X} (hLn : L.N
     exact h1.trans (Subgroup.card_le_of_le hkerL)
   have hrank := (Lemma118R.Input10_6AltRank_holds n 3 X L hn5 Nat.prime_three (by norm_num)
     ⟨eL⟩).1
-  have hLE := hrank (L ⊓ E) inf_le_left (isElemAbelian_mono' hEa inf_le_right)
+  have hLE := hrank (L ⊓ E) inf_le_left (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le hEa inf_le_right)
   have hn9 : 3 ≤ n / 3 := by
     by_contra h
     push Not at h
@@ -756,7 +731,7 @@ theorem input29_5'_of_spor_lie (hS : Input29_5'Spor) (hL : Input29_5'Lie) :
   have hnab : ∃ a b : ↥L ⧸ Subgroup.center ↥L, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥L hq
   obtain ⟨i, ⟨f⟩⟩ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.isCatalogGroup_center_quotient_of_isKGroup hK hq
+    GLTheoremA.I2611.isCatalogGroup_center_quotient' hK hq
   cases i with
   | cyclic p hp =>
     exfalso

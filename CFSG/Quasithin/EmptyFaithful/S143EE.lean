@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143ED
 public import CFSG.Quasithin.EmptyFaithful.S143EB
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -124,7 +125,7 @@ theorem qOf_le_normalizer_rOf : qOf T ≤ Subgroup.normalizer (rOf T M : Set G) 
   (qOf_le_T_of_hyp c.h1281).trans (c.hyp.m_max.1.2.trans (M_le_normalizer_rOf c))
 
 theorem card_rOf_sup_qOf : Nat.card ↥(rOf T M ⊔ qOf T) = 4 * Nat.card ↥(qOf T) := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (qOf_le_normalizer_rOf c)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (qOf_le_normalizer_rOf c)
   have h2 : rOf T M ⊓ qOf T = Hyp1281Two.wOfU T M := rOf_inf_qOf c
   have hW : Nat.card (Hyp1281Two.wOfU T M) = 16 := card_wOf c
   rw [h2, hW, card_rOf c] at h1
@@ -172,7 +173,7 @@ theorem card_T_eq : Nat.card T = 8 * Nat.card ↥(qOf T) := by
   have hrange : ρ.range = orthogonalGroupOf q :=
     (range_actTilde _ _ _ hHN hHU).trans hq6
   have hT' : IsSylowTwoOf ((T.subgroupOf (mcOf T)).map ρ) (orthogonalGroupOf q) := by
-    have := isSylowTwoOf_map_range' (sylow_G1_of_hyp h) ρ
+    have := A38c7.isSylowTwoOf_map_hom_range (sylow_G1_of_hyp h) ρ
     rwa [hrange] at this
   have h8 : Nat.card ↥((T.subgroupOf (mcOf T)).map ρ) = 8 := hS.card_T hT'
   have hTH : T ≤ mcOf T := h.almostSpecialHyp_g1.T_le_H

@@ -81,7 +81,7 @@ theorem conjV_vecToV (h : Tim79a.ParrottHyp z) (P : GL8)
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, key, Units.val_mul, ← Matrix.mulVec_mulVec]
 
 omit hN in
-private theorem qVZMod_seven (h : Tim79a.ParrottHyp z) (a b c : QuotientV.V z) :
+public theorem qVZMod_seven (h : Tim79a.ParrottHyp z) (a b c : QuotientV.V z) :
     qVZMod h (a * b * c) + qVZMod h (a * b) + qVZMod h (a * c) + qVZMod h (b * c) +
       qVZMod h a + qVZMod h b + qVZMod h c = 0 := by
   rw [qVZMod_mul_add h (a * b) c, polarVZMod_add h a b c, qVZMod_mul_add h a c,

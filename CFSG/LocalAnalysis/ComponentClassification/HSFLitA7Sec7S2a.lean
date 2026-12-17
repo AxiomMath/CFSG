@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Orbit2
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -36,7 +38,7 @@ theorem card_eq_ncard_mul (N A : Subgroup X) :
   have hstab : MulAction.stabilizer N A = (normalizer (A : Set X)).subgroupOf N := by
     ext n
     rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf]
-    exact ⟨fun h => mem_normalizer_of_map_eq h, fun h => map_conj_eq_of_mem_normalizer h⟩
+    exact ⟨fun h => mem_normalizer_of_map_conj_eq_self h, fun h => map_conj_eq_self h⟩
   have h1 := Subgroup.index_mul_card (MulAction.stabilizer N A)
   rw [MulAction.index_stabilizer, horb, hstab, ← inf_subgroupOf_left,
     Nat.card_congr (subgroupOfEquivOfLe (inf_le_left : N ⊓ normalizer (A : Set X) ≤ N)).toEquiv]
@@ -63,7 +65,7 @@ abbrev act (s : X) (A : Subgroup X) : Subgroup X := A.map (MulAut.conj s).toMono
 
 omit [Finite X] in
 theorem act_mul (s s' : X) (A : Subgroup X) : act (s * s') A = act s (act s' A) :=
-  (map_conj_map A s s').symm
+  (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul A s s').symm
 
 namespace Setup
 
@@ -180,9 +182,9 @@ theorem card_S₂ : Nat.card C.S₂ = 4 * Nat.card C.D₁.S₁ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [C.S₂_sylow.card_eq, C.S₁_sylow_N₁.card_eq, C.card_normalizer,
     Nat.factorization_mul (by norm_num) Nat.card_pos.ne']
-  rw [Finsupp.add_apply, pow_add]
+  rw [add_apply, pow_add]
   congr 1
-  rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+  rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization_self Nat.prime_two]
   rfl
 
@@ -214,25 +216,25 @@ theorem no_three_cycle {s : X} (hs : s ∈ C.S₂) {A B D : Subgroup X} (h1 : ac
     have := congrArg Subtype.val hm
     simpa using this
   have hs3 : s ^ 3 ∈ normalizer (A : Set X) := by
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [show s ^ 3 = s * (s * s) by rw [pow_succ, pow_two]; group]
     change act (s * (s * s)) A = A
     rw [act_mul, act_mul, h1, h2, h3]
   have hs2 : s ^ (2 ^ m) ∈ normalizer (A : Set X) := by rw [hm']; exact one_mem _
-  have hsA := map_conj_eq_of_mem_normalizer (mem_of_pow_three_mem hs3 hs2)
+  have hsA := map_conj_eq_self (mem_of_pow_three_mem hs3 hs2)
   exact hAB (hsA.symm.trans h1)
 
 theorem u_E₁ : act C.D₁.u C.E₁ = C.E₁ :=
-  map_conj_eq_of_mem_normalizer (C.D₁.S₁_le C.u_mem_S₁)
+  map_conj_eq_self (C.D₁.S₁_le C.u_mem_S₁)
 
 theorem u_G₁ : act C.D₁.u C.G₁ = C.G₁ := by
   show C.G₁.map (MulAut.conj C.D₁.u).toMonoidHom = C.G₁
   rw [C.map_sup_zpowers C.u_normalizes]
-  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_eq_of_comm (C.u_comm_B t_mem_B)
+  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_of_comm (C.u_comm_B t_mem_B)
   have hxQ := C.conj_mem_Q₁ C.u_normalizes C.r₁_mem
   have hx2 := conj_sq_one (n := C.D₁.u) C.r₁_sq
   have hα : alpha S (C.D₁.u * (S.t * C.v' * C.w₁') * C.D₁.u⁻¹) = C.F.kF * S.z := by
-    rw [alpha_conj S hut, C.alpha_r₁, conj_eq_of_comm (C.u_comm_B (mul_mem (kF_mem_B C.F)
+    rw [alpha_conj S hut, C.alpha_r₁, conj_of_comm (C.u_comm_B (mul_mem (kF_mem_B C.F)
       z_mem_B))]
   have hx0 := C.not_mem_E0_of_alpha (by rw [hα]; exact C.kz_ne_one)
   rcases C.sup_eq_of_alpha hxQ hx2 hx0 (by rw [hα]; exact C.kz_ne_one)

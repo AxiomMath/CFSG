@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec12Fus
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 
@@ -11,27 +13,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
 namespace KFU
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_zpowers_of_commute {c y : G} (hyc : y * c = c * y) {g : G}
-    (hg : g ∈ Subgroup.zpowers c) : y * g * y⁻¹ ∈ Subgroup.zpowers c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have : y * c ^ k * y⁻¹ = c ^ k := by
-    have h1 : Commute y (c ^ k) := Commute.zpow_right (show Commute y c from hyc) k
-    rw [mul_inv_eq_iff_eq_mul]
-    exact h1.eq
-  rw [this]
-  exact Subgroup.zpow_mem_zpowers c k
-
-theorem mem_cNormalizer_of_commute {c x : G} (hxc : x * c = c * x) : x ∈ cNormalizer c := by
-  unfold cNormalizer
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact conj_mem_zpowers_of_commute hxc
-  · intro hg
-    have hx' : x⁻¹ * c = c * x⁻¹ := (Commute.inv_left (show Commute x c from hxc)).eq
-    have := conj_mem_zpowers_of_commute hx' hg
-    simpa [mul_assoc] using this
 
 theorem exists_mul_normalizer_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {H C S : Subgroup G}
     (hCn : ∀ h ∈ H, ∀ x ∈ C, h * x * h⁻¹ ∈ C) (hS : IsSylowOf p S H) (hSC : S ≤ C) :

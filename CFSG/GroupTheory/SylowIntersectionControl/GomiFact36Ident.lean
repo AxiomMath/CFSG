@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.GoldschmidtB69DeepLt
 import CFSG.Quasithin.Background.GoldschmidtB69DeepSec
 import CFSG.Quasithin.MS93.S32U
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -40,7 +41,7 @@ private theorem pCoreOf_sup_eq_bot_of_irr {W : Type} [CommGroup W] [Finite W]
   have hNne : pCoreOf 2 G' ≠ ⊥ := hbot
   have hN2 : IsPGroup 2 ↥(pCoreOf 2 G') := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G'
   have hnt : Nontrivial (Sec I Z) := by
-    obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hIrr.1
+    obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hIrr.1
     exact ⟨x, 1, fun h => hx (by simpa using h)⟩
   have hfixne : fixV (pCoreOf 2 G') ≠ ⊥ :=
     MS93.S32.fixV_ne_bot_of_isPGroup (sq_eq_one_sec hW I Z) hN2
@@ -85,7 +86,7 @@ theorem b4HypCore_autSec {W : Type} [CommGroup W] [Finite W]
     exact ⟨1, by simpa using B1Red.sq_mem_of_mem_sup hA'norm hA'el.2 y hy⟩
   have hF : quasithinGenFitting (autSec L I Z ⊔ autSec A I Z) = autSec L I Z :=
     C124.quasithinGenFitting_eq_of_two_group_quot le_sup_left hn
-      (Or.inl (B1Red.isQuasisimple_to_open hQS)) h2 hO2
+      (Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hQS)) h2 hO2
   exact ⟨hF.symm, hQS, hIrr⟩
 
 private theorem isGomiNatural_of_autSec {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
@@ -102,9 +103,9 @@ theorem gomiFact36Identification_of_b42CoreNatural (h : GomiB42CoreNatural) :
     GomiFact36Identification := by
   intro W _ _ hW2 L A I Z hChev hLie hAL hAI hAZ hNF hfaith hAcent hAel _ hcost
   have hLI : L ≤ stabSub I :=
-    B1.le_stabSub_of_invariant fun l hl w hw => hNF.1 ⟨l, hl⟩ w hw
+    Quasithin.le_stabSub_of_forall fun l hl w hw => hNF.1 ⟨l, hl⟩ w hw
   have hLZ : L ≤ stabSub Z :=
-    B1.le_stabSub_of_invariant fun l hl w hw => hNF.2.1 ⟨l, hl⟩ w hw
+    Quasithin.le_stabSub_of_forall fun l hl w hw => hNF.2.1 ⟨l, hl⟩ w hw
   have hZlt : Z < I := hNF.2.2.1.1
   have hQS : CFSG.IsQuasisimple ↥(autSec L I Z) :=
     B5.isQuasisimple_autSec hLI hLZ hfaith hChev.1

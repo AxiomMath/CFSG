@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSASmallReeEx
 public import CFSG.Milestones.CL_LIT_signalizer_functor_theorem
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.SignalizerFunctorTheorem.SolvableTheorem
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,47 +22,13 @@ open CFSG Subgroup
 
 variable {X : Type} [Group X]
 
-theorem le_normalizer_map_subtype {H : Subgroup X} (N : Subgroup H) [N.Normal] :
-    H ≤ normalizer ((N.map H.subtype : Subgroup X) : Set X) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro w
-  constructor
-  · rintro ⟨o, ho, rfl⟩
-    exact ⟨⟨c, hc⟩ * o * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem o ho ⟨c, hc⟩, by simp⟩
-  · rintro ⟨o, ho, hoe⟩
-    refine ⟨⟨c, hc⟩⁻¹ * o * ⟨c, hc⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem o ho (⟨c, hc⟩⁻¹)
-      simpa using this
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hoe ⊢
-      rw [hoe]
-      group
-
-theorem mem_normalizer_of_commute {E : Subgroup X} {x : X} (hx : ∀ e ∈ E, x * e = e * x) :
-    x ∈ normalizer (E : Set X) := by
-  rw [mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    have : x * w * x⁻¹ = w := by rw [hx w hw]; group
-    rw [this]
-    exact hw
-  · intro hw
-    have h1 := hx _ hw
-    have : w = x * w * x⁻¹ := by
-      calc w = x⁻¹ * ((x * w * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * w * x⁻¹)) := by rw [h1]
-        _ = x * w * x⁻¹ := by group
-    rw [this]
-    exact hw
-
 theorem thetaFunctor_le_core {E : Subgroup X} {b : X} (hE : E ≤ centralizer ({b} : Set X)) :
     SolAltLit.thetaFunctor E b ≤
       (pPrimeCore 2 (centralizer ({b} : Set X))).map (centralizer ({b} : Set X)).subtype := by
   refine sup_le ?_ inf_le_left
   rw [commutator_le]
   intro o ho e he
-  have hN := le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))) (hE he)
+  have hN := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))) (hE he)
   have h1 : e * o⁻¹ * e⁻¹ ∈
       (pPrimeCore 2 (centralizer ({b} : Set X))).map (centralizer ({b} : Set X)).subtype :=
     (mem_normalizer_iff.mp hN _).mp (inv_mem ho)
@@ -79,16 +52,16 @@ theorem map_conj_thetaFunctor {E : Subgroup X} {b x : X} (hxb : x ∈ centralize
       (centralizer ({b} : Set X)).subtype).map (MulAut.conj x).toMonoidHom =
       (pPrimeCore 2 (centralizer ({b} : Set X))).map (centralizer ({b} : Set X)).subtype :=
     mem_normalizer_iff_map_conj_eq.mp
-      (le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))) hxb)
+      (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))) hxb)
   have hxCE : x ∈ centralizer (E : Set X) :=
     mem_centralizer_iff.mpr fun e he => (hxE e he).symm
   have hOE : ((pPrimeCore 2 (centralizer (E : Set X))).map
       (centralizer (E : Set X)).subtype).map (MulAut.conj x).toMonoidHom =
       (pPrimeCore 2 (centralizer (E : Set X))).map (centralizer (E : Set X)).subtype :=
     mem_normalizer_iff_map_conj_eq.mp
-      (le_normalizer_map_subtype (pPrimeCore 2 (centralizer (E : Set X))) hxCE)
+      (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer (E : Set X))) hxCE)
   have hEE : E.map (MulAut.conj x).toMonoidHom = E :=
-    mem_normalizer_iff_map_conj_eq.mp (mem_normalizer_of_commute hxE)
+    mem_normalizer_iff_map_conj_eq.mp (normalizer_of_commute hxE)
   unfold SolAltLit.thetaFunctor
   rw [Subgroup.map_sup, Subgroup.map_commutator,
     Subgroup.map_inf _ _ _ (MulAut.conj x).injective, hO, hOE, hEE]
@@ -124,7 +97,7 @@ theorem signalizerCompletion_of_balance [Finite X] {B E : Subgroup X} (hBc : IsM
         CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.mp (coprime_card_thetaFunctor (hBC a ha))) }
   have hB8' : 2 ^ 3 ∣ Nat.card B := by norm_num; exact hB8
   obtain ⟨hcop, -, hcent⟩ :=
-    Milestones.cl_lit_signalizer_functor_theorem_2 X 2 Nat.prime_two B hBc hB2 hB8' θ hfun
+    SignalizerFunctorTheorem.glauberman_solvable_signalizer_functor X 2 Nat.prime_two B hBc hB2 hB8' θ hfun
   set W := signalizerCompletion E B with hW
   have hWodd : Odd (Nat.card W) := Nat.coprime_two_left.mp hcop
   have hcent' : ∀ a ∈ B, a ≠ 1 → θ a = W ⊓ centralizer ({a} : Set X) := hcent
@@ -220,20 +193,13 @@ theorem signalizerCompletion_of_balance [Finite X] {B E : Subgroup X} (hBc : IsM
     ∀ a ∈ E ⊔ zpowers y, a ≠ 1 → ∀ b ∈ E ⊔ zpowers y, b ≠ 1 →
       SolAltLit.thetaFunctor E a ⊓ centralizer ({b} : Set X) ≤ SolAltLit.thetaFunctor E b
 
-private theorem klein_sq : ∀ u : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), u ^ 2 = 1 := by
-  decide +kernel
-
-private theorem klein_comm :
-    ∀ u v : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), u * v = v * u := by
-  decide +kernel
-
 theorem four_sup_zpowers_elementary [Finite X] {E : Subgroup X}
     (hE : Nonempty (E ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) {y : X}
     (hy : orderOf y = 2) (hyE : y ∈ centralizer (E : Set X)) (hyE' : y ∉ E) :
     IsElementaryAbelian 2 ↥(E ⊔ zpowers y) ∧ Nat.card ↥(E ⊔ zpowers y) = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨φ⟩ := hE
-  have hsq := klein_sq
+  have hsq := klein_pow_two
   have hcomm := klein_comm
   have hEel : IsElementaryAbelian 2 E :=
     { toIsMulCommutative := ⟨⟨fun a b => φ.injective (by rw [map_mul, map_mul, hcomm])⟩⟩
@@ -244,14 +210,14 @@ theorem four_sup_zpowers_elementary [Finite X] {E : Subgroup X}
   have hcent : zpowers y ≤ centralizer (E : Set X) := zpowers_le.mpr hyE
   refine ⟨IsElementaryAbelian.sup_of_le_centralizer hcent, ?_⟩
   have hN : zpowers y ≤ normalizer (E : Set X) := zpowers_le.mpr
-    (mem_normalizer_of_commute fun e he => (mem_centralizer_iff.mp hyE e he).symm)
-  have h := card_sup_mul_card_inf' hN
+    (normalizer_of_commute fun e he => (mem_centralizer_iff.mp hyE e he).symm)
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   rw [sup_comm, inf_comm] at h
   have hinf : E ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
     have hyy : y * y = 1 := by rw [← sq, ← hy, pow_orderOf_eq_one]
-    rcases UnbalancedGS.SmallReeExclusion.eq_one_or_eq_of_mem_zpowers hyy (mem_inf.mp hg).2 with
+    rcases mem_zpowers_involution hyy (mem_inf.mp hg).2 with
       h1 | h1
     · rw [h1]; exact one_mem _
     · exact absurd (h1 ▸ (mem_inf.mp hg).1) hyE'

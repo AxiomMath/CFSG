@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Hat
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 public import CFSG.GH74.KGroups.CoverM11
 public import CFSG.GH74.KGroups.L28Tables
+import Certificates.Kernel.KGroupsE.K5126
 
 public section
 
@@ -28,19 +29,6 @@ theorem AFrame.false_of_order' (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J)
     Nat.card_congr (MulAut.congr e).toEquiv
   exact hord (h2 ▸ h1)
 
-omit [Finite A] in
-theorem exists_isFourSubgroup_le_of_quot {J : Subgroup A} (hZ : center ↥J = ⊥)
-    (hU : ∃ U : Subgroup (↥J ⧸ center ↥J), IVK.IsFourSubgroup U) :
-    ∃ U : Subgroup A, U ≤ J ∧ IVK.IsFourSubgroup U := by
-  obtain ⟨U, hU⟩ := hU
-  let eJ : (↥J ⧸ center ↥J) ≃* ↥J :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  let f : (↥J ⧸ center ↥J) →* A := J.subtype.comp eJ.toMonoidHom
-  have hf : Function.Injective f := J.subtype_injective.comp eJ.injective
-  refine ⟨U.map f, ?_, hat_isFourSubgroup_map hU f hf⟩
-  rintro _ ⟨u, -, rfl⟩
-  exact (eJ u).2
-
 theorem exists_isFourSubgroup_of_mem {G : Type} [Group G] {P : Subgroup G} {a b : G}
     (haP : a ∈ P) (hbP : b ∈ P) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) : ∃ V : Subgroup ↥P, IVK.IsFourSubgroup V := by
@@ -60,7 +48,7 @@ open CFSG.GH74.KGroups.M11 CFSG.Certificates CFSG.Sporadic.Schreier
 theorem exists_four_M11 {Y : Type}
     [Group Y] (h : NativeSporadic.IsSporadic Y .M11) : ∃ U : Subgroup Y, IVK.IsFourSubgroup U := by
   obtain ⟨e⟩ := equiv_of_sporadic h
-  obtain ⟨h8, h2, hc, hfree⟩ := sd16_rels
+  obtain ⟨h8, h2, hc, hfree⟩ := CertificateChecks.KernelKGroupsE.rel_5126K
   have hsR : sR ∈ Q.originalSubgroup := QS_le (by
     rw [QS_closure]
     exact Subgroup.subset_closure (Set.mem_insert _ _))
@@ -98,7 +86,7 @@ theorem AFrame.false_of_M11
     (h : NativeSporadic.IsSporadic (↥J ⧸ center ↥J) .M11) : False := by
   have hZ : center ↥J = ⊥ :=
     noTwoCover_M11 (↥J ⧸ center ↥J) h ↥J hJ.1 (hfr.isPGroup_center_two hJ) ⟨MulEquiv.refl _⟩
-  obtain ⟨U, hUJ, hU⟩ := exists_isFourSubgroup_le_of_quot hZ ⟨_, (exists_four_M11 h).choose_spec⟩
+  obtain ⟨U, hUJ, hU⟩ := L1.exists_four_le_of_quot hZ ⟨_, (exists_four_M11 h).choose_spec⟩
   have hu := hfr.comp_unique_of_four hJ hUJ hU
   refine hfr.false_of_order' hJ hZ hu ?_
   rw [card_mulAut h]
@@ -138,7 +126,7 @@ theorem AFrame.false_of_L28
     (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (h : LieModel (↥J ⧸ center ↥J) .PSL 2 2 3) :
     False := by
   have hZ : center ↥J = ⊥ := center_eq_bot_psl2_even hJ.1 (Or.inl rfl) h
-  obtain ⟨U, hUJ, hU⟩ := exists_isFourSubgroup_le_of_quot hZ ⟨_, (exists_four_L28 h).choose_spec⟩
+  obtain ⟨U, hUJ, hU⟩ := L1.exists_four_le_of_quot hZ ⟨_, (exists_four_L28 h).choose_spec⟩
   have hu := hfr.comp_unique_of_four hJ hUJ hU
   refine hfr.false_of_order' hJ hZ hu ?_
   rw [card_mulAut h]

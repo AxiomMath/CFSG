@@ -86,7 +86,7 @@ theorem y4CoreMemAt_of_not_allPointsHJ (h149 : Sec16.Item149S14) (hS : Y4CoreMem
   have hq : IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) := by
     have hS4 : SectionFourHyp ↥J := h.toTheoremFourHyp.sectionFourHyp hJtop
     have hJp : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hJM
-    have hJq := isQuasisimple_theta_of_mem_thetaComponentsIn hJM
+    have hJq := Sec18.quasisimple_of_mem_thetaComponentsIn hJM
     have hθ := solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
     set θ := aschbacherSolvableCore 3 ↥J
     set K := (Subgroup.center (↥J ⧸ θ)).comap (QuotientGroup.mk' θ)

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -155,21 +157,6 @@ private lemma mem_normalizer_centralizer_of_inverts {a x : Y} (ha2 : a * a = 1)
         _ = z := by rw [ha2, hainv, ha2]; group
     rwa [hz'] at h
 
-private lemma eq_one_of_mem_isPGroup_two_of_odd {G : Type*} [Group G] {Q : Subgroup G}
-    (hQ : IsPGroup 2 Q) {g : G} (hg : g ∈ Q) (ho : Odd (orderOf g)) : g = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨g, hg⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hk0 : k = 0 := by
-    rcases Nat.eq_zero_or_pos k with h | h
-    · exact h
-    · exfalso
-      have hev : Even (orderOf g) := by
-        rw [hk]
-        exact Nat.even_pow.mpr ⟨even_two, h.ne'⟩
-      exact (Nat.not_even_iff_odd.mpr ho) hev
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
-
 omit [Finite Y] in
 private lemma not_mem_of_inv_odd_normalizer {Q : Subgroup Y} (hQ : IsPGroup 2 Q) {v e : Y}
     (hvN : v ∈ normalizer (Q : Set Y)) (hv : Odd (orderOf v)) (hv1 : orderOf v ≠ 1)
@@ -189,7 +176,7 @@ private lemma not_mem_of_inv_odd_normalizer {Q : Subgroup Y} (hQ : IsPGroup 2 Q)
       exact orderOf_pow_dvd 2
     rw [orderOf_inv] at hd
     exact Odd.of_dvd_nat hv hd
-  have h1 : v⁻¹ * v⁻¹ = 1 := eq_one_of_mem_isPGroup_two_of_odd hQ hw hodd
+  have h1 : v⁻¹ * v⁻¹ = 1 := eq_one_of_odd_of_mem hQ hw hodd
   have hv2 : v ^ 2 = 1 := by
     have : (v⁻¹) ^ 2 = 1 := by rw [pow_two]; exact h1
     rwa [inv_pow, inv_eq_one] at this
@@ -210,29 +197,14 @@ private lemma exists_fixed_of_smul_involution {G X : Type*} [Group G] [MulAction
     change a • (a • x) = x
     rw [← mul_smul, ha, one_smul]
   by_contra h
-  have hsupp : σ.support = (Finset.univ : Finset X) := by
+  have hsupp : σ.supportFinset = (Finset.univ : Finset X) := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     intro hfix
     exact h ⟨x, hfix⟩
-  have h2 : 2 ∣ σ.support.card := Equiv.Perm.two_dvd_card_support hσ2
+  have h2 : 2 ∣ σ.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset hσ2
   rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-
-private lemma exists_involution_of_isPGroup_two {G : Type*} [Group G] [Finite G]
-    {H : Subgroup G} (hH : IsPGroup 2 H) (hne : H ≠ ⊥) :
-    ∃ c : G, c ∈ H ∧ orderOf c = 2 := by
-  classical
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
-  obtain ⟨n, hn, hcard⟩ := (IsPGroup.nontrivial_iff_card hH).mp inferInstance
-  have h2dvd : 2 ∣ Nat.card H := by
-    rw [hcard]
-    rcases Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hn) with ⟨k, rfl⟩
-    rw [pow_succ]
-    exact dvd_mul_left 2 (2 ^ k)
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2dvd
-  refine ⟨(c : G), c.2, ?_⟩
-  rwa [← Subgroup.orderOf_mk (c : G) c.2]
 
 
 private lemma false_of_involution_inverts_odd (h : TICountHyp S) {a x c : Y}
@@ -261,7 +233,7 @@ private lemma false_of_involution_inverts_odd (h : TICountHyp S) {a x c : Y}
     exact Nat.not_even_iff_odd.mp (fun he => hnot (even_iff_two_dvd.mp he))
   obtain ⟨PC, hPCfix⟩ := exists_fixed_of_smul_involution aN haN2 hodd
   have hPCne : (PC : Subgroup C) ≠ ⊥ := Sylow.ne_bot_of_dvd_card PC hdvdC
-  obtain ⟨cC, hcPC, hcCorder⟩ := exists_involution_of_isPGroup_two PC.isPGroup hPCne
+  obtain ⟨cC, hcPC, hcCorder⟩ := ABGTheoremB.exists_orderOf_eq_two PC.isPGroup hPCne
   let c₀ : Y := cC
   have hc₀PC : c₀ ∈ (PC : Subgroup C).map C.subtype := Subgroup.mem_map.mpr ⟨cC, hcPC, rfl⟩
   have hc₀C : c₀ ∈ C := cC.2
@@ -605,7 +577,7 @@ theorem card_inv_outside (h : TICountHyp S) :
     have h8 := h.card_eight
     rw [hbot] at h8
     simp at h8
-  obtain ⟨j₀, hj₀S, hj₀⟩ := exists_involution_of_isPGroup_two S.isPGroup hSne
+  obtain ⟨j₀, hj₀S, hj₀⟩ := ABGTheoremB.exists_orderOf_eq_two S.isPGroup hSne
   let N : Subgroup Y := normalizer ((S : Subgroup Y) : Set Y)
   let J : Subgroup Y := Subgroup.centralizer ({j₀} : Set Y)
   let i : ℕ := Set.ncard {y : Y | orderOf y = 2 ∧ y ∉ normalizer ((S : Subgroup Y) : Set Y)}
@@ -725,7 +697,7 @@ theorem seven_le_card_inv_coset (h : TICountHyp S) {u : Y} (hu : orderOf u = 2)
     have h8 := h.card_eight
     rw [hbot] at h8
     simp at h8
-  obtain ⟨j₀, hj₀S, hj₀⟩ := exists_involution_of_isPGroup_two S.isPGroup hSne
+  obtain ⟨j₀, hj₀S, hj₀⟩ := ABGTheoremB.exists_orderOf_eq_two S.isPGroup hSne
   let N : Subgroup Y := normalizer ((S : Subgroup Y) : Set Y)
   let J : Subgroup Y := Subgroup.centralizer ({j₀} : Set Y)
   have hJN : J ≤ N := centralizer_le_normalizer h hj₀ hj₀S

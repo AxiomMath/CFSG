@@ -1,16 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Pair
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax
 
 open CFSG Subgroup
-
-theorem altFour_sq_mul : ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 →
-    a * b * (a * b) = 1 := by
-  decide
 
 @[expose] def altFourKlein : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {σ | σ * σ = 1}
@@ -24,22 +21,6 @@ theorem card_altFourKlein : Nat.card altFourKlein = 4 := by
   rw [Nat.card_congr (Equiv.subtypeEquivRight (p := (· ∈ altFourKlein))
     (q := fun σ => σ * σ = 1) (fun _ => Iff.rfl)), Nat.card_eq_fintype_card]
   decide
-
-theorem isKleinFour_of_card {G : Type*} [Group G] (h4 : Nat.card G = 4) (hsq : ∀ g : G, g * g = 1) :
-    IsKleinFour G := by
-  have hdvd : Monoid.exponent G ∣ 2 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun g => by rw [sq]; exact hsq g
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exfalso
-    have : Subsingleton G := Monoid.exp_eq_one_iff.mp h
-    have h1 := Nat.card_unique (α := G)
-    omega
-  · exact h
-
-theorem isKleinFour_prod : IsKleinFour (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :=
-  isKleinFour_of_card (by rw [Nat.card_prod]; simp [Nat.card_eq_fintype_card, ZMod.card])
-    (by decide)
 
 theorem exists_lift_two_subgroup {G Q : Type*} [Group G] [Group Q] [Finite G] (f : G →* Q)
     (hf : Function.Surjective f) (hker : Odd (Nat.card f.ker)) (V : Subgroup Q)
@@ -116,7 +97,7 @@ theorem exists_four_subgroup_of_alt {X : Type} [Group X] [Finite X] (J : Subgrou
     have h1 := (alternatingGroup.mem_range_ofSubtype_iff D (alternatingGroup.ofSubtype D τ)).mp
       ⟨τ, rfl⟩
     by_contra hc
-    exact hω (h1 (Equiv.Perm.mem_support.mpr hc))
+    exact hω (h1 (Equiv.Perm.mem_supportFinset_iff.mpr hc))
   have hinj : Function.Injective
       ((alternatingGroup.ofSubtype D).comp ψ.symm.toMonoidHom) :=
     alternatingGroup.ofSubtype_injective.comp ψ.symm.injective
@@ -165,7 +146,7 @@ theorem exists_four_subgroup_of_alt {X : Type} [Group X] [Finite X] (J : Subgrou
       change (p : X) * p = 1
       rw [← Subgroup.coe_mul, this]
       rfl
-    have := isKleinFour_of_card hE4 hEsq
+    have := isKleinFour_of_card_four' hE4 hEsq
     have := isKleinFour_prod
     exact IsKleinFour.nonempty_mulEquiv
   · obtain ⟨p, hp, hpx⟩ := hx

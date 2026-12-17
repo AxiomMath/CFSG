@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GH72.Sec4Bar
 public import CFSG.LocalAnalysis.GH72.Sec4Residual
 public import CFSG.LocalAnalysis.GH72.Sec5CBar
 public import CFSG.LocalAnalysis.GH72.Sec5Roles
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -81,7 +83,7 @@ theorem commutator_S₁_M₀_le_O
     · intro g hg
       exact hodd g (hMC (O_le _ hg)) ((card_O_odd _).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hg))
   have hbarM₀ : bar (C ρ.z₁) ρ.M₀ ≤ H₁ := by
-    refine (bar_mono hM₀H).trans ?_
+    refine (G4b.bar_mono hM₀H).trans ?_
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨y, hy, hyx⟩ := hx
     have : y = x := Subtype.ext hyx
@@ -113,7 +115,7 @@ theorem commutator_le_O_M_of_isSylowOf
     have h3 : O (C ρ.z₁) ⊓ ρ.M ≤ O ρ.M :=
       G5d.le_O_of_le_normalizer inf_le_right
         (fun m hm => inf_normalizer_le_normalizer_inf
-          ⟨le_normalizer_O _ ((ρ.M_le_C ρ.z₁_mem_X) hm), le_normalizer hm⟩)
+          ⟨G4c.le_normalizer_O _ ((ρ.M_le_C ρ.z₁_mem_X) hm), le_normalizer hm⟩)
         ((card_O_odd _).of_dvd_nat (card_dvd_of_le inf_le_left))
     exact fun x hx => h3 ⟨h1 hx, h2 hx⟩
   set B : Subgroup G := ρ.N₀ ⊓ normalizer (ρ.X : Set G) with hBdef
@@ -123,13 +125,13 @@ theorem commutator_le_O_M_of_isSylowOf
     refine eq_of_le_of_card_ge hc ?_
     rw [card_map_of_injective (MulAut.conj c).injective, hS₁.card_eq, hT.card_eq]
   have hTeq : T = ρ.S₁.map (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [← hceq, map_conj_inv_map_conj]
+    rw [← hceq, conj_conj_inv]
   have hcN : c⁻¹ ∈ normalizer (ρ.X : Set G) := inv_mem hcB.2
   rw [hTeq]
   have hM₀ : ρ.M₀.map (MulAut.conj c⁻¹).toMonoidHom = ρ.M₀ :=
-    map_conj_eq_of_mem_normalizer (ρ.normalizer_X_le_normalizer_M₀ hcN)
+    map_conj_eq_self (ρ.normalizer_X_le_normalizer_M₀ hcN)
   have hOM : (O ρ.M).map (MulAut.conj c⁻¹).toMonoidHom = O ρ.M :=
-    map_conj_eq_of_mem_normalizer (ρ.normalizer_X_le_normalizer_O_M hcN)
+    map_conj_eq_self (ρ.normalizer_X_le_normalizer_O_M hcN)
   rw [← hM₀, ← map_commutator, ← hOM]
   exact map_mono hS₁M₀
 

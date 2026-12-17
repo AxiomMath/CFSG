@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C53Gen
 public import CFSG.Quasithin.Vol2.Ch3xC58NSLocal
 public import CFSG.Quasithin.Vol2.Ch3xC58NSBlocks
 public import CFSG.Quasithin.Vol2.Ch4Sec3Lem431
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -22,7 +28,7 @@ theorem exists_two_blocks {H T K₁ : Subgroup G} (hTH : T ≤ H) (hs : IsShort2
     (hns : ¬ T ≤ normalizer (K₁ : Set G)) :
     ∃ K₂ : Subgroup G, K₁ ≠ K₂ ∧ IsBlock2 H K₁ ∧ IsBlock2 H K₂ ∧
       (∃ t ∈ T, K₁.map (MulAut.conj t).toMonoidHom = K₂) ∧ oTwoUpper H = K₁ ⊔ K₂ := by
-  obtain ⟨t, htT, htN⟩ := IsConcreteLE.not_le_iff_exists.mp hns
+  obtain ⟨t, htT, htN⟩ := not_le_iff_exists_mem_notMem.mp hns
   have hle_K : ∀ L : Subgroup G, IsShort2 L → L ≤ H → L ≤ oTwoUpper H := fun L hL hLH =>
     calc L = oTwoUpper L := C1Pack.isShort2_eq_oTwoUpper hL
       _ ≤ oTwoUpper H := oTwoUpper_mono hLH
@@ -31,11 +37,11 @@ theorem exists_two_blocks {H T K₁ : Subgroup G} (hTH : T ≤ H) (hs : IsShort2
     intro g hg
     rcases hperm g hg with h | h
     · rw [h]; exact Subgroup.le_normalizer
-    · exact le_normalizer_of_commute fun a ha b hb => (h b hb a ha).symm
+    · exact shift_le_normalizer_of_comm fun a ha b hb => (h b hb a ha).symm
   have hKN : oTwoUpper H ≤ normalizer (K₁ : Set G) := hgen.trans (iSup₂_le hconjN)
-  have hB₁ : IsBlock2 H K₁ := ⟨hs, hK₁H, C58.isSubnormal_subgroupOf_trans hK₁K
-    (C58.isSubnormal_subgroupOf_of_le_normalizer hK₁K hKN)
-    (C58.isSubnormal_subgroupOf_of_le_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H))⟩
+  have hB₁ : IsBlock2 H K₁ := ⟨hs, hK₁H, Walter.isSubnormal_subgroupOf_trans hK₁K
+    (isSubnormal_subgroupOf_of_le_normalizer hK₁K hKN)
+    (isSubnormal_subgroupOf_of_le_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H))⟩
   set K₂ := K₁.map (MulAut.conj t).toMonoidHom with hK₂
   have hK₂c : K₂ = conjSubgroup K₁ t⁻¹ := by
     ext x
@@ -84,22 +90,22 @@ theorem lemmaC53C56Six_of (h126 : TheoremC126) (hMPB : C58NS.MinParabolicBlockSu
   set K := oTwoUpper H with hK
   have hKH : K ≤ H := oTwoUpper_le H
   have hKT : K ⊔ T = H := by
-    rw [sup_comm, hK, ← F6.twoResidual_eq_oTwoUpper]; exact sup_twoResidual_eq hTsylH
+    rw [sup_comm, hK, ← twoResidual_eq_oTwoUpper_bridge]; exact sup_twoResidual_eq hTsylH
   have hTn : ¬ H ≤ normalizer (T : Set G) := by
     intro hTn
     have hHKR : H ≤ normalizer ((K ⊔ R : Subgroup G) : Set G) := by
       calc H = K ⊔ T := hKT.symm
         _ ≤ _ := sup_le (le_sup_left.trans Subgroup.le_normalizer)
-          (fun t ht => C1.mem_normalizer_sup (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
+          (fun t ht => mem_normalizer_sup' (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
     have hle : T ⊓ (K ⊔ R) ≤ R := by
       refine IsSylowIn.le_of_normal (p := 2) hRsyl inf_le_right ?_ (hT2.to_le inf_le_left)
       refine (normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun y hy => ?_
-      exact C5.mem_normalizer_inf (hTn ((sup_le hKH (hRT.trans hTH)) hy))
+      exact mem_normalizer_inf_of_mem (hTn ((sup_le hKH (hRT.trans hTH)) hy))
         (Subgroup.le_normalizer hy)
     have hReq : R = T ⊓ (K ⊔ R) := le_antisymm (le_inf hRT le_sup_right) hle
     refine hNC R le_rfl hR1 ?_ hM₀R
     rw [hReq]
-    exact fun h hh => C5.mem_normalizer_inf (hTn hh) (hHKR hh)
+    exact fun h hh => mem_normalizer_inf_of_mem (hTn hh) (hHKR hh)
   have hSQ : IsSQTKTC H := hHyp.sqtk_H
   by_cases hsolv : Group.IsSolvable H
   ·

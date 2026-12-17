@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.Q1327C.BNoCube
 public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4ThreeLocalProofRank
 public import CFSG.RankThree.PartTwo.Sec8.Item89Res2ProofJTypeRee
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -91,14 +94,14 @@ theorem NbrInnerNine.largeEvenLabelAll_card_lt_triD4_all {p : ℕ} (hp : p.Prime
     intro E hE
     by_contra hlt
     obtain ⟨F, hFcard⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card hp
-      (CFSG.RankThree.PartOne.N143X.isPGroup_of_pow_eq_one hE.2) (not_lt.mp hlt)
+      (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE.2) (not_lt.mp hlt)
     have hmapcard : Nat.card (F.map E.subtype) = p ^ 3 := by
       rw [Subgroup.card_map_of_injective E.subtype_injective, hFcard]
     exact CFSG.RankThree.PartOne.Q1327C.false_of_pow_three_triality_five hmodel hp hp5
       (fun x hx => hE.2 x (Subgroup.map_subtype_le F hx)) hmapcard
   have hI := TableBExcSmallRest.chevIDImage_subset_inn_triD4 hn K hK
   refine TableBExcSmallRest.card_lt_of_subset_inn
-    (TableBExcSmallRest.center_eq_bot_of_mulEquiv e hZC)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e hZC)
     (fun A hA => TableBExcSmallRest.card_lt_of_mulEquiv e hbound hA)
     (fun φ hφ => ?_) hX
   obtain ⟨r, hr⟩ := hI (hXI hφ)
@@ -136,7 +139,7 @@ theorem NbrInnerNine.largeEvenLabelAll_card_lt_twF4_all {p : ℕ} (hp : p.Prime)
   have : CharP K ReeTag.F4.prime := charP_two_of_card hK
   have hK' : Nat.card K = 2 ^ (2 * ((n - 1) / 2) + 1) := hK
   obtain ⟨e⟩ := TableBExcSmallRest.nonempty_twF4_equiv ha K hK'
-  have hZ := TableBExcSmallRest.center_eq_bot_of_mulEquiv e
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e
     (ReeTag.large_Ree_fixed_group_center_trivial _ K hK')
   have : Finite (ModGL Tag.F4 K) := finite_modGL
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K)) :=
@@ -153,7 +156,7 @@ theorem NbrInnerNine.largeEvenLabelAll_card_lt_twF4_all {p : ℕ} (hp : p.Prime)
     · have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
       by_contra hlt
       obtain ⟨F, hFcard⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card hp
-        (CFSG.RankThree.PartOne.N143X.isPGroup_of_pow_eq_one hE.2) (not_lt.mp hlt)
+        (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE.2) (not_lt.mp hlt)
       have hmapcard : Nat.card (F.map E.subtype) = p ^ 3 := by
         rw [Subgroup.card_map_of_injective E.subtype_injective, hFcard]
       exact CFSG.RankThree.PartOne.Q1327C.false_of_pow_three_ree_five hmodel hp hp5

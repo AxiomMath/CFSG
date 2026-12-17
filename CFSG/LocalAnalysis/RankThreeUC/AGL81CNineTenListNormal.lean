@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenListCongr
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenListCard
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenKStar
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -215,7 +217,7 @@ theorem sixThreeOneList_of_normal {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
     refine key (eq_oPPrimeHull_of_not_sq_dvd hNO hx
       (not_sq_dvd_card_of_isExtNotation (p := 7) ?_ ?_ hExt))
     · rintro V _ _ ⟨e7⟩
-      rw [Nat.card_congr e7.toEquiv, natCard_alternatingGroup_fin 7 (by norm_num)]
+      rw [Nat.card_congr e7.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num
     · rintro V _ _ hV
       rw [hV]
@@ -226,7 +228,7 @@ theorem sixThreeOneList_of_normal {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
     · refine key (eq_oPPrimeHull_of_not_sq_dvd hNO hx
         (not_sq_dvd_card_of_isExtNotation (p := 5) ?_ ?_ h5))
       · rintro V _ _ ⟨e6⟩
-        rw [Nat.card_congr e6.toEquiv, natCard_alternatingGroup_fin 6 (by norm_num)]
+        rw [Nat.card_congr e6.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num
       · rintro V _ _ hV
         rw [hV]
@@ -234,7 +236,7 @@ theorem sixThreeOneList_of_normal {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
     · refine key (eq_oPPrimeHull_of_not_sq_dvd hNO hx
         (not_sq_dvd_card_of_isExtNotation (p := 5) ?_ ?_ h5))
       · rintro V _ _ ⟨e5⟩
-        rw [Nat.card_congr e5.toEquiv, natCard_alternatingGroup_fin 5 (by norm_num)]
+        rw [Nat.card_congr e5.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
         norm_num
       · rintro V _ _ hV
         exact not_dvd_card_of_isQ8D8Type (p := 5) (by norm_num) hV
@@ -252,7 +254,7 @@ theorem sixThreeOneList_of_normal {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
     · refine key (eq_oPPrimeHull_of_not_sq_dvd hNO hx
         (not_sq_dvd_card_of_isExtNotation (p := 3) ?_ ?_ h3))
       · rintro V _ _ ⟨e5⟩
-        rw [Nat.card_congr e5.toEquiv, natCard_alternatingGroup_fin 5 (by norm_num)]
+        rw [Nat.card_congr e5.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
         norm_num
       · rintro V _ _ hV
         exact not_dvd_card_of_isQ8D8Type (p := 3) (by norm_num) hV

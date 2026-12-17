@@ -32,8 +32,8 @@ theorem sectionOffenderK (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (MulA
   have hAW := a_stab_irr hV hA hLq hLA hW
   have hAZ : ∀ b ∈ A, ∀ w ∈ W ⊓ fixV L, b w ∈ W ⊓ fixV L :=
     isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn)
-  have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
-  have hAZs : A ≤ stabSub (W ⊓ fixV L) := B1.le_stabSub_of_invariant hAZ
+  have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
+  have hAZs : A ≤ stabSub (W ⊓ fixV L) := le_stabSub_of_forall hAZ
   have hMW : L ⊔ A ≤ stabSub W := sup_le hLW hAWs
   have hMZ : L ⊔ A ≤ stabSub (W ⊓ fixV L) := sup_le hLZ hAZs
   have hS2 : ∀ s : Sec W (W ⊓ fixV L), s ^ 2 = 1 := sq_eq_one_sec hV W (W ⊓ fixV L)

@@ -10,6 +10,7 @@ public meta import Lean
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Monster.AxisCount.BabyCoverSpec
 public import CFSG.YGroups.Y443.Native.EdgeNoncommBase
+import CFSG.Mathlib.RingTheory.FilteredAlgebra.Basic
 
 @[expose] public section
 
@@ -96,7 +97,7 @@ theorem wordEqB_eq : ∀ {u v : List Native.Gen}, wordEqB u v = true → u = v
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | g :: u, g' :: v, H => by
     change andB (genEq g g') (wordEqB u v) = true at H
-    rw [andB_eq, Bool.and_eq_true] at H
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at H
     rw [genEq_eq H.1, wordEqB_eq H.2]
 
 theorem wordsEqB_spec {W : ℕ → List ℕ} {words : ℕ → List Native.Gen} {N : ℕ}
@@ -105,7 +106,7 @@ theorem wordsEqB_spec {W : ℕ → List ℕ} {words : ℕ → List Native.Gen} {
   | zero => exact fun σ hσ => absurd hσ (Nat.not_lt_zero _)
   | succ N ih =>
     change andB (wordEqB (decW (W N)) (words N)) (wordsEqB W words N) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     intro σ hσ
     rcases Nat.lt_succ_iff_lt_or_eq.1 hσ with hσ | rfl
     · exact ih h.2 σ hσ
@@ -131,22 +132,9 @@ theorem decW_letterOK (l : List ℕ) : ∀ g ∈ decW l, letterOK g = true := by
     · exact decG_letterOK c
     · exact ih g hg
 
-theorem words_eq (l : List (List Native.Gen × List Native.Gen)) (s : ℕ) :
-    Y443.words l s = Bool.rec (motive := fun _ => List Native.Gen)
-      (l.getD (Nat.shiftRight s 1) ([], [])).1 (l.getD (Nat.shiftRight s 1) ([], [])).2
-      (Nat.beq (Nat.land s 1) 1) := by
-  unfold Y443.words
-  generalize Nat.shiftRight s 1 = k
-  induction l generalizing k with
-  | nil => cases Nat.beq (Nat.land s 1) 1 <;> rfl
-  | cons p l ih =>
-    cases k with
-    | zero => rfl
-    | succ k => exact ih k
-
 theorem words_even (l : List (List Native.Gen × List Native.Gen)) (t : ℕ) :
     Y443.words l (2 * t) = (l.getD t ([], [])).1 := by
-  rw [words_eq]
+  rw [KernelKDense.words_eq]
   have h1 : Nat.shiftRight (2 * t) 1 = t := by
     change (2 * t) >>> 1 = t
     rw [Nat.shiftRight_one]
@@ -160,7 +148,7 @@ theorem words_even (l : List (List Native.Gen × List Native.Gen)) (t : ℕ) :
 
 theorem words_odd (l : List (List Native.Gen × List Native.Gen)) (t : ℕ) :
     Y443.words l (2 * t + 1) = (l.getD t ([], [])).2 := by
-  rw [words_eq]
+  rw [KernelKDense.words_eq]
   have h1 : Nat.shiftRight (2 * t + 1) 1 = t := by
     change (2 * t + 1) >>> 1 = t
     rw [Nat.shiftRight_one]
@@ -384,7 +372,7 @@ theorem val_dyRes {n : ℕ} {v : Native.DVec} {s : St} {tr xr : ℕ}
   · have e : HS.trA2N v = ∑ i ∈ Finset.range 24, ∑ j ∈ Finset.range 24,
         (v.D.getD (Native.aIdx i j) 0) ^ 2 := by
       unfold HS.trA2N
-      simp only [HS.sum_range_map]
+      simp only [CFSG.sum_range_map]
     rw [h1, e]
     push_cast
     rw [Finset.sum_mul]

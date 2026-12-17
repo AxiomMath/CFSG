@@ -16,6 +16,7 @@ import CFSG.Certificates.CosetTablePresented
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.PresentationLetters
 public import CFSG.Certificates.NativeSchreierCard
+import CFSG.Shared.Certificates.WordPresentation
 
 public section
 
@@ -37,9 +38,9 @@ theorem wC : CFSG.KBRoute.XTitsC.T1.words = (subsetOf 3 [1, 2]).map fun x => [(x
 theorem tCBC : titsCoverWordsBC.map encW = CFSG.KBRoute.XTitsCBC.rels := by decide +kernel
 
 theorem card_rels : Finite (PG 3 titsRels) ∧ Nat.card (PG 3 titsRels) ≤ 17971200 := by
-  have h := XTitsR.t1
+  have h := CFSG.KBRoute.XTitsR.t1
   unfold CFSG.KBRoute.XTitsR.T1.ok at h
-  have h' := XTitsRBC.t1
+  have h' := CFSG.KBRoute.XTitsRBC.t1
   unfold CFSG.KBRoute.XTitsRBC.T1.ok at h'
   have c1 := card_le_of_tableOk titsRelsBC tRBC h' (by decide) CFSG.KBRoute.XTitsRBC.top rfl
   have c0 := card_le_of_index_restrict titsRels _ (genSub_index_le_of_tableOk titsRels tR h
@@ -47,9 +48,9 @@ theorem card_rels : Finite (PG 3 titsRels) ∧ Nat.card (PG 3 titsRels) ≤ 1797
   exact ⟨c0.1, c0.2.trans (by norm_num)⟩
 
 theorem card_cover : Finite (PG 3 titsCoverWords) ∧ Nat.card (PG 3 titsCoverWords) ≤ 17971200 := by
-  have h := XTitsC.t1
+  have h := CFSG.KBRoute.XTitsC.t1
   unfold CFSG.KBRoute.XTitsC.T1.ok at h
-  have h' := XTitsCBC.t1
+  have h' := CFSG.KBRoute.XTitsCBC.t1
   unfold CFSG.KBRoute.XTitsCBC.T1.ok at h'
   have c1 := card_le_of_tableOk titsCoverWordsBC tCBC h' (by decide) CFSG.KBRoute.XTitsCBC.top rfl
   have c0 := card_le_of_index_restrict titsCoverWords _ (genSub_index_le_of_tableOk titsCoverWords
@@ -75,17 +76,6 @@ theorem bind : Act.allR 0 1755 (fun x => Act.andB
     (Nat.beq (CFSG.KAct.XTitsP.A (x * (5 + 5) + 2 * 1))
       (pg 11 (mask 11) (CertificateChecks.KernelMisc.TitsText.F (18 + 1)) x))) = true := by
   quickRfl
-
-theorem signedProd_map {G : Type*} [Group G] {m k : ℕ} (σ : Fin m → G) (f : Fin k → Fin m)
-    (w : List (Fin k × Bool)) :
-    signedProd σ (w.map fun l => (f l.1, l.2)) = signedProd (fun h => σ (f h)) w := by
-  induction w with
-  | nil => rfl
-  | cons l w ih => rw [List.map_cons, signedProd_cons, signedProd_cons, ih]
-
-theorem wordIn_eq {G : Type*} [Group G] (k : ℕ) (gs : ℕ → G) (w : List ℤ) :
-    wordIn k gs w = signedProd (fun h : Fin k => gs h) (toLetters k w) := by
-  rw [wordIn, Quiver.SchreierGraph.evalWord, lift_mk_eq_signedProd]
 
 theorem permOfArr_eq {n : ℕ} {t : Array ℕ} {σ : Equiv.Perm (Fin n)}
     (h : ∀ x : Fin n, t[x.val]! = σ x) : permOfArr n t = σ := by
@@ -124,24 +114,24 @@ theorem perms :
     intro i
     have h1 := hw _ (List.mem_append_left _ (List.mem_append_left _
       (List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩)))
-    rw [signedProd_cons, signedProd_map] at h1
+    rw [signedProd_cons, KernelCosetJ.SuzTab.signedProd_map] at h1
     simp only [Bool.false_eq_true, ↓reduceIte] at h1
-    rw [wordIn_eq, inv_mul_eq_one.1 h1]
+    rw [KernelCosetJ.SuzTab.wordIn_eq, inv_mul_eq_one.1 h1]
     congr 1
     funext h
     exact hδ h.val h.2
   refine ⟨fun w hw' => ?_, fun j hj => ?_⟩
   · have h1 := hw _ (List.mem_append_left _ (List.mem_append_right _
       (List.mem_map.2 ⟨w, hw', rfl⟩)))
-    rw [signedProd_map] at h1
+    rw [KernelCosetJ.SuzTab.signedProd_map] at h1
     rw [lift_mk_eq_signedProd, ← h1]
     congr 1
     funext h
     exact habc h
   · have h1 := hw _ (List.mem_append_right _ (List.mem_map.2 ⟨⟨j, hj⟩, List.mem_finRange _, rfl⟩))
-    rw [signedProd_cons, signedProd_map] at h1
+    rw [signedProd_cons, KernelCosetJ.SuzTab.signedProd_map] at h1
     simp only [Bool.false_eq_true, ↓reduceIte] at h1
-    rw [hδ j hj, wordIn_eq, inv_mul_eq_one.1 h1]
+    rw [hδ j hj, KernelCosetJ.SuzTab.wordIn_eq, inv_mul_eq_one.1 h1]
     congr 1
     funext h
     exact (habc h).symm

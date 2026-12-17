@@ -1,95 +1,13 @@
 module
 
 public import CFSG.CGT.M24R.L2Enum
+import Certificates.Kernel.M24L2.L2
 
 public section
 
 namespace CFSG.CGT.M24R
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.CosetTable
-
-theorem mem_closure_pair_iff {K : Type*} [Group K] {p q : K} (hp : p * p = 1) (hq : q * q = 1)
-    (hpq : p * q = q * p) (x : K) :
-    x ∈ Subgroup.closure ({p, q} : Set K) ↔ x = 1 ∨ x = p ∨ x = q ∨ x = p * q := by
-  have e1 : p * (p * q) = q := by rw [← mul_assoc, hp, one_mul]
-  have e2 : q * (p * q) = p := by rw [← mul_assoc, ← hpq, mul_assoc, hq, mul_one]
-  have e4 : p * q * p = q := by rw [mul_assoc, ← hpq, ← mul_assoc, hp, one_mul]
-  have e5 : p * q * q = p := by rw [mul_assoc, hq, mul_one]
-  have e6 : p * q * (p * q) = 1 := by rw [mul_assoc, e2, hp]
-  constructor
-  · intro hx
-    let S : Subgroup K :=
-      { carrier := {y | y = 1 ∨ y = p ∨ y = q ∨ y = p * q}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          rintro a b (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-            simp [hp, hq, e1, e2, e4, e5, e6, hpq.symm]
-        inv_mem' := by
-          rintro a (rfl | rfl | rfl | rfl)
-          · simp
-          · simp [inv_eq_of_mul_eq_one_right hp]
-          · simp [inv_eq_of_mul_eq_one_right hq]
-          · simp [mul_inv_rev, inv_eq_of_mul_eq_one_right hp, inv_eq_of_mul_eq_one_right hq,
-              hpq.symm] }
-    have hle : Subgroup.closure ({p, q} : Set K) ≤ S := by
-      refine (Subgroup.closure_le S).2 ?_
-      rintro y (rfl | rfl)
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle hx
-  · have hpm : p ∈ Subgroup.closure ({p, q} : Set K) := Subgroup.subset_closure (by simp)
-    have hqm : q ∈ Subgroup.closure ({p, q} : Set K) := Subgroup.subset_closure (by simp)
-    rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact hpm
-    · exact hqm
-    · exact mul_mem hpm hqm
-
-theorem card_eq_four_of {K : Type*} [Group K] (S : Subgroup K) {a b c d : K}
-    (hS : ∀ y ∈ S, y = a ∨ y = b ∨ y = c ∨ y = d) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S)
-    (hd : d ∈ S) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
-    (hcd : c ≠ d) : Nat.card S = 4 := by
-  have hset : (S : Set K) = {a, b, c, d} := by
-    ext y
-    simp only [SetLike.mem_coe, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · exact hS y
-    · rintro (rfl | rfl | rfl | rfl) <;> assumption
-  have h1 : (S : Set K).ncard = 4 := by
-    rw [hset, Set.ncard_insert_of_notMem, Set.ncard_insert_of_notMem, Set.ncard_pair hcd]
-    · simpa using ⟨hbc, hbd⟩
-    · simpa using ⟨hab, hac, had⟩
-  rw [← h1, ← Nat.card_coe_set_eq]
-  rfl
-
-theorem mem_normalizer_four {N : Type*} [Group N] {K : Subgroup N} {p q : N} (hp : p ∈ K)
-    (hq : q ∈ K) (hK : ∀ y ∈ K, y = 1 ∨ y = p ∨ y = q ∨ y = p * q) {x : N} :
-    x ∈ Subgroup.normalizer (K : Set N) ↔
-      x * p * x⁻¹ ∈ K ∧ x * q * x⁻¹ ∈ K ∧ x⁻¹ * p * x ∈ K ∧ x⁻¹ * q * x ∈ K := by
-  have key : ∀ z : N, z * p * z⁻¹ ∈ K → z * q * z⁻¹ ∈ K → ∀ y ∈ K, z * y * z⁻¹ ∈ K := by
-    intro z h1 h2 y hy
-    rcases hK y hy with rfl | rfl | rfl | rfl
-    · simp
-    · exact h1
-    · exact h2
-    · have : z * (p * q) * z⁻¹ = (z * p * z⁻¹) * (z * q * z⁻¹) := by group
-      rw [this]
-      exact K.mul_mem h1 h2
-  constructor
-  · intro hx
-    have hx' : x⁻¹ ∈ Subgroup.normalizer (K : Set N) := (Subgroup.normalizer (K : Set N)).inv_mem hx
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hx p).1 hp, (Subgroup.mem_normalizer_iff.1 hx q).1 hq,
-      ?_, ?_⟩
-    · simpa using (Subgroup.mem_normalizer_iff.1 hx' p).1 hp
-    · simpa using (Subgroup.mem_normalizer_iff.1 hx' q).1 hq
-  · rintro ⟨h1, h2, h3, h4⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · exact key x h1 h2 y
-    · intro hy
-      have := key x⁻¹ (by simpa using h3) (by simpa using h4) _ hy
-      simpa [mul_assoc] using this
 
 @[expose] def T8 : Subgroup N8 := Subgroup.closure (Set.range tGen8)
 
@@ -139,7 +57,7 @@ theorem tCheck_spec : (∀ k < 16, ∀ l < 16,
       compT 16 (mkCtx ()).tt[k]! (mkCtx ()).tt[l]! = (mkCtx ()).tt[k ^^^ l]!) ∧
     (∀ k < 16, ∀ l < 16, (mkCtx ()).tt[k]! = (mkCtx ()).tt[l]! → k = l) ∧
     ∀ k < 16, codeOf (mkCtx ()).tt[k]! % 16 = k := by
-  have h := Certificates.certificate21193.2.2.1
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.2.1
   simp only [tCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -205,7 +123,7 @@ theorem isTt_iff {X : Table} {x : N8} (hX : IsTab X x) (hXs : X.size = 16) :
     rw [h2, h1, beq_self_eq_true]
 
 theorem T8_normal : T8.Normal := by
-  have h := Certificates.certificate21193.2.2.2.1
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.2.2.1
   simp only [tNormCheck, List.all_eq_true, List.mem_finRange, List.mem_range, List.any_eq_true,
     beq_iff_eq, forall_const] at h
   have hconj : ∀ (l : Fin 10 × Bool), ∀ t ∈ T8, n8 [l] * t * (n8 [l])⁻¹ ∈ T8 := by

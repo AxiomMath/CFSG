@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.SteinbergSFLinearUnitaryThreeBaseField
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.Models.PGLSimple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,12 +31,6 @@ theorem dvd_of_ppd_dvd {p k a : ℕ} (hk : 0 < k) (hpk : p ∣ 2 ^ k - 1)
   · exact absurd hg (hprim _ hgpos hlt)
   · rw [← heq]
     exact Nat.gcd_dvd_right k a
-
-theorem not_two_dvd_two_pow_sub_one {k : ℕ} (hk : 0 < k) : ¬ 2 ∣ 2 ^ k - 1 := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hk
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ (0 + j) := Nat.one_le_two_pow
-  omega
 
 theorem ne_two_of_dvd {p k : ℕ} (hk : 0 < k) (hpk : p ∣ 2 ^ k - 1) : p ≠ 2 := by
   rintro rfl
@@ -217,11 +214,6 @@ theorem conj_injective_of_orderOf_four [IsSimpleGroup G] {x : G} (hx : orderOf x
     have hb : b ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top b
     exact hab (Subgroup.mem_center_iff.mp hb a)
 
-theorem mulAut_conj_conj (φ : MulAut G) (x : G) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem congr_mul_self {H : Type*} [Group H] (φ : G ≃* H) {τ : MulAut G} (hτ : τ * τ = 1) :
     MulAut.congr φ τ * MulAut.congr φ τ = 1 := by
   rw [← map_mul, hτ, map_one]
@@ -262,7 +254,6 @@ section UnitaryModel
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysis.SymplecticFourStandard.LinearUnitaryThree
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_charP)
 
 private theorem unitary_model_false {e : ℕ} {F : Type} [Field F] (h : UnitaryFieldData 2 e F)
     (he : 2 ≤ e) {β : MulAut (unitaryPSU h 3)} (hβ2 : β * β = 1)
@@ -277,7 +268,7 @@ private theorem unitary_model_false {e : ℕ} {F : Type} [Field F] (h : UnitaryF
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [map_zpow, hx]) ((psuConj h H)⁻¹ x) ⟨x, Subgroup.mem_zpowers x, rfl⟩
   obtain ⟨j, hj, hjr⟩ := exists_SL_two_fixed_bar h
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hmem : (psuConj h H)⁻¹ x ∈ j.range := by
     rw [hjr]
     exact hy
@@ -353,7 +344,7 @@ private theorem exists_unitary_of_commute [Finite F] (σ : F ≃+* F) (hσ2 : σ
 
 private theorem commute_conj_of_fixed {γ : MulAut (projectiveSL 3 F)} {x : projectiveSL 3 F}
     (hx : γ x = x) : Commute γ (MulAut.conj x) := by
-  have h := mulAut_conj_conj γ x
+  have h := Fischer.mul_conj_mul_inv γ x
   rw [hx] at h
   exact (mul_inv_eq_iff_eq_mul.mp h)
 

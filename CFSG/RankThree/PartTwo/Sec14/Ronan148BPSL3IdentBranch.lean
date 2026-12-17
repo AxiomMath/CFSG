@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSL3Ident
 public import CFSG.RankThree.PartTwo.KFacts.KS12ClassOut
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA6
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148B
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
   CFSG.RankThree.PartTwo.Sec13
-
-theorem center_eq_bot_of_mulEquiv' {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z)
-    (h : Subgroup.center Z = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hφ : φ y ∈ Subgroup.center Z := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg φ (Subgroup.mem_center_iff.mp hy (φ.symm z))
-    simpa using h1
-  rw [h, Subgroup.mem_bot] at hφ
-  rw [Subgroup.mem_bot]
-  exact φ.injective (hφ.trans (map_one φ).symm)
 
 theorem inn3_of_mulEquiv {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z)
     (h : ∀ β : MulAut Z, β ^ 3 = 1 → β ∈ (MulAut.conj : Z →* MulAut Z).range) :
@@ -73,7 +61,7 @@ theorem exists_inner_of_inn3 {P : Subgroup (MulAut X)} (hP3 : ∀ σ ∈ P, σ ^
     apply hinn
     have hσ3 : σ ^ 3 = 1 := Subtype.ext (by simpa using hP3 σ σ.2)
     rw [← map_pow, hσ3, map_one]
-  have hinj₀ := PS.conj_injective hZ₀
+  have hinj₀ := conj_inj_of_center_bot hZ₀
   set E₀ : Subgroup ↥K₀ := ρ.range.comap MulAut.conj with hE₀
   refine ⟨E₀.map K₀.subtype, Subgroup.map_subtype_le E₀, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective K₀.subtype_injective,
@@ -108,7 +96,7 @@ theorem isPGroup_inf_centralizer_of_alt6 {K₀ : Subgroup X} (φ : ↥K₀ ≃* 
     rw [hE', Subgroup.card_map_of_injective φ.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv, hE9]
   obtain ⟨g, hg⟩ := Sec4.Res423Two.exists_map_conj_eq_of_card_nine
-    Sec4.Res423Two.factorization_card_alt6 hE'9 Sec4.Item434AltPerm.card_F06
+    Sec4.Item434Alt.factorization_alternating_six hE'9 Sec4.Item434AltPerm.card_F06
   set ek : ↥K₀ := ⟨e, hEK he⟩ with hek
   set f := g * φ ek * g⁻¹ with hf
   have hfF : f ∈ Sec4.Item434AltPerm.F06 := by
@@ -156,7 +144,7 @@ theorem l3Ident148_of_alt6 (hZ : Subgroup.center X = ⊥) {P : Subgroup (MulAut 
     (hh : SigGenHyp P (K₀.map (MulAut.conj : X →* MulAut X)) Q D)
     (φ : ↥K₀ ≃* alternatingGroup (Fin 6)) : L3Ident148 P K₀ := by
   have hZ₀ : Subgroup.center ↥K₀ = ⊥ :=
-    center_eq_bot_of_mulEquiv' φ (alternatingGroup.center_eq_bot (by simp))
+    center_bot_of_mulEquiv φ (alternatingGroup.center_eq_bot (by simp))
   have hinn := inn3_of_mulEquiv φ fun β hβ =>
     KFacts.mem_range_conj_alternatingGroup_six ⟨1, by rw [pow_one]; exact hβ⟩
   obtain ⟨E, hEK, hE9, hPE⟩ := exists_inner_of_inn3 (fun σ hσ => hPe.2 σ hσ) (inv_of_hyp hZ hh)

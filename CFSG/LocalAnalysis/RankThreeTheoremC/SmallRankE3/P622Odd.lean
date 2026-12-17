@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622Clifford
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yBasic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yCommon
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +67,7 @@ theorem p622_inf_eq_bot (hP65 : P622Prop65 G) (hS : Setting G) (c : P622Conf p P
     have hlt : F ⊓ M < F := lt_of_le_of_ne inf_le_left (fun h => hFM' (h ▸ inf_le_right))
     have : Fact f.Prime := ⟨hf⟩
     obtain ⟨y, hyF, hyN, hyQ⟩ :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.sr628_exists_mem_normalizer_not_mem hFp hlt
+      kx_exists_mem_normalizer_not_mem_of_lt hFp hlt
     exact hyQ ⟨hyF, hNFM hyN⟩
   have hNF : normalizer (F : Set G) ≤ M :=
     hB65 F le_rfl (fun h => hFM (by rw [h]; exact bot_inf_eq _)) hFleM hBF
@@ -144,7 +146,7 @@ theorem p622_primeCore_eq_bot (hK64 : Parrott.P614.KFact64ii) (hP65 : P622Prop65
       mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp hyz).symm
     have hzN : zpowers z ≤ normalizer (zpowers (y' : G) : Set G) :=
       zpowers_le.mpr
-        (CFSG.LocalAnalysis.RankThreeTheoremC.sr628_centralizer_le_normalizer_zpowers
+        (ggCentralizer_le_normalizer_zpowers
           (y' : G) hzy)
     have hyS : zpowers (y' : G) ≤ S := zpowers_le.mpr (c.R_le_S hyR)
     have hne : zpowers (y' : G) ≠ ⊥ := by
@@ -154,7 +156,7 @@ theorem p622_primeCore_eq_bot (hK64 : Parrott.P614.KFact64ii) (hP65 : P622Prop65
     obtain ⟨d, hdD, hd1, hyd⟩ := hy (y' : G) hyR hy2 hy1
     have hdy : d ∈ centralizer ({(y' : G)} : Set G) := mem_centralizer_singleton_iff.mpr hyd.symm
     exact hd1 (hDM d hdD (hNM
-      (CFSG.LocalAnalysis.RankThreeTheoremC.sr628_centralizer_le_normalizer_zpowers
+      (ggCentralizer_le_normalizer_zpowers
         (y' : G) hdy)))
   obtain ⟨R₁, hR₁1, hR₁R, hR₁e, hR₁N⟩ :=
     s622_exists_central_elemAbelian c.R_isPGroup (c.R_ne_bot hS)

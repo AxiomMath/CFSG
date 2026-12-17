@@ -300,19 +300,6 @@ theorem exists_eq_fourCoordG_of_mem_rootV_center (hK : Nat.card K = 2 ^ (2 * a +
   rw [(sylowVec_eq_of_supp i.center hx).2 hcsz, (rootElt_eq_coord _ _).2.1 hci, hf]
   exact ⟨_, rfl⟩
 
-theorem fourCoordG_mem_rootV (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx} (hi : i.isSz = true)
-    (b c : K) : fourCoordG a i.fourIdx b c ∈ rootV K a i := by
-  have hci : i.center.isCenter = true := by
-    cases i <;> simp_all [Idx.isSz, Idx.center, Idx.isCenter]
-  have hf : i.center.fourIdx = i.fourIdx := by
-    cases i <;> simp_all [Idx.isSz, Idx.center, Idx.fourIdx]
-  rw [fourCoordG_eq_mul hK]
-  refine mul_mem ?_ ((rootV_center_le hK i).1 ?_)
-  · rw [← (rootElt_eq_coord i b).1 hi]
-    exact rootElt_mem_rootV _ _
-  · rw [← hf, ← (rootElt_eq_coord i.center c).2.1 hci]
-    exact rootElt_mem_rootV _ _
-
 theorem zIn_rootV (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx}
     (hi : i.isSz = true) : zIn (rootV K a i) = rootV K a i.center := by
   rw [zIn, inf_comm]

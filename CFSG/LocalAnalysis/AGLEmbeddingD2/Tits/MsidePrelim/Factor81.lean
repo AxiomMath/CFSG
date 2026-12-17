@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,10 +32,6 @@ theorem not_isCyclic_of_isElemAbelian {p : ℕ} [hp : Fact p.Prime] {E : Subgrou
     have := hp.out.one_lt
     nlinarith
   omega
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 omit [Finite G] in
 theorem pow_three_mem_of_mem_sup {E D : Subgroup G} (hE : ∀ e ∈ E, e ^ 3 = 1)
@@ -122,10 +119,10 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.exists_sylow_of_normal_mul'
     refine le_antisymm (sup_le hCM hBM) fun m hm => ?_
     obtain ⟨c, hc, b, hb, rfl⟩ := hfac m hm
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hb)
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hBM.trans hCn)
   rw [hCBM] at h1
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hW₂M.trans hCn)
   have h3 : (W₂.subgroupOf B).index * Nat.card W₂ = Nat.card B := by
     rw [← Subgroup.index_mul_card (W₂.subgroupOf B),
@@ -282,8 +279,8 @@ theorem eq_of_elemAbelian_of_mul {C B W W₂ E : Subgroup G}
       have hx2 := hXEW hx
       rw [sup_comm] at hx2
       exact hx2
-  have hc1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hEW₁
-  have hc2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hXW₁
+  have hc1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hEW₁
+  have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXW₁
   rw [hsupeq] at hc1
   have hposW₁ : 0 < Nat.card W₁ := Nat.card_pos
   have hrel : Nat.card E * Nat.card (W₁ ⊓ X : Subgroup G) =
@@ -298,7 +295,7 @@ theorem eq_of_elemAbelian_of_mul {C B W W₂ E : Subgroup G}
       _ = (Nat.card W₁ * Nat.card X) * Nat.card (W₁ ⊓ E : Subgroup G) := by rw [hc2]
       _ = Nat.card W₁ * (Nat.card X * Nat.card (W₁ ⊓ E : Subgroup G)) := by ring
   rw [hEc] at hrel
-  have hW₁Eel : IsElemAbelian 3 (W₁ ⊓ E : Subgroup G) := isElemAbelian_of_le hEel inf_le_right
+  have hW₁Eel : IsElemAbelian 3 (W₁ ⊓ E : Subgroup G) := IsElemAbelian.mono hEel inf_le_right
   have hW₁Ep : IsPGroup 3 (W₁ ⊓ E : Subgroup G) := hWp.to_le (inf_le_left.trans hW₁W)
   have hb1 : Nat.card (W₁ ⊓ E : Subgroup G) ≤ 9 := by
     by_cases hcyc : IsCyclic (W₁ ⊓ E : Subgroup G)
@@ -339,7 +336,7 @@ theorem eq_of_elemAbelian_of_mul {C B W W₂ E : Subgroup G}
     refine le_antisymm (sup_le hW₁W hW₂W) fun w hw => ?_
     obtain ⟨a, ha, b, hb, rfl⟩ := hWfac w hw
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
-  have hcW := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcW := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hW₂W.trans hWW₁)
   rw [hW₁₂, Subgroup.card_bot, mul_one, hW₁c, hW₂c] at hcW
   have hWc : Nat.card W = 81 := by rw [← hWeq]; exact hcW

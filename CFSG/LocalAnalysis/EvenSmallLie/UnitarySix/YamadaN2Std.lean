@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParPstd
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2U3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem lu_mem_radR_iff (a b f c d e : CFSG.Fischer.F4) :
   exact ⟨fun h => h.2, fun h => ⟨lu_mem_pstd _ _ _ _ _ _, h⟩⟩
 
 theorem card_radR : Nat.card radR = 2 ^ 8 := by
-  rw [radR, card_pstd_inf_u₀, natCard_F4]; norm_num
+  rw [radR, card_pstd_inf_u₀, LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four]; norm_num
 
 @[expose] noncomputable def piR :
     pstd CFSG.Fischer.F4 →* Multiplicative (CFSG.Fischer.F4 × CFSG.Fischer.F4) where
@@ -112,7 +113,7 @@ theorem eq_lu_of_mem_radR {r : SL(4, CFSG.Fischer.F4)} (hr : r ∈ radR) :
   exact h
 
 theorem card_F4_prod : Nat.card (CFSG.Fischer.F4 × CFSG.Fischer.F4) = 16 := by
-  rw [Nat.card_prod, natCard_F4]
+  rw [Nat.card_prod, LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four]
 
 theorem card_F4_prod' :
     Nat.card (Multiplicative (CFSG.Fischer.F4 × CFSG.Fischer.F4)) = 16 := card_F4_prod
@@ -173,17 +174,12 @@ theorem card_cent_radR_le_four {E₀ : Subgroup SL(4, CFSG.Fischer.F4)} (hE₀ :
     · simpa using a1
     · simpa using a2
   refine (Nat.card_le_card_of_injective (fun r : E₀ => (r : SL(4, CFSG.Fischer.F4)) 3 0)
-    fun r r' hrr => ?_).trans natCard_F4.le
+    fun r r' hrr => ?_).trans LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four.le
   obtain ⟨k1, k2, k3⟩ := key r r.2
   obtain ⟨k1', k2', k3'⟩ := key r' r'.2
   apply Subtype.ext
   simp only at hrr
   rw [eq_lu_of_mem_radR (hE₀ r.2), eq_lu_of_mem_radR (hE₀ r'.2), k1, k2, k3, k1', k2', k3', hrr]
-
-theorem card_le_card_mul_of_hom {A B : Type*} [Group A] [Group B] [Finite A] (g : A →* B) :
-    Nat.card A = Nat.card g.range * Nat.card g.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv]
 
 theorem jUnique_pstd {E : Subgroup SL(4, CFSG.Fischer.F4)} (hE : E ≤ pstd CFSG.Fischer.F4)
     (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hcard : 2 ^ 8 ≤ Nat.card E) : E = radR := by
@@ -259,7 +255,7 @@ theorem jUnique_pstd {E : Subgroup SL(4, CFSG.Fischer.F4)} (hE : E ≤ pstd CFSG
 
 theorem card_msigma_radR : Nat.card (msigma CFSG.Fischer.F4 ⊓ radR : Subgroup _) = 2 ^ 4 := by
   rw [radR, ← inf_assoc]
-  exact card_msigma_inf_u₀ natCard_F4
+  exact card_msigma_inf_u₀ LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four
 
 theorem lu_mem_msigma_e {a b f c d e : CFSG.Fischer.F4}
     (h : lu a b f c d e ∈ msigma CFSG.Fischer.F4) :
@@ -287,14 +283,6 @@ theorem eq_zero_or_eq_of_sq {a b : CFSG.Fischer.F4} (ha : a ≠ 0) (h : b ^ 2 * 
     · exact Or.inl h2
     · exact Or.inr (sub_eq_zero.mp h2)
   · exact absurd h1 ha
-
-theorem omega_ne_zero : CFSG.Fischer.F4.ω ≠ 0 := fun h => by
-  have := congrArg CFSG.Fischer.F4.code h
-  exact absurd this (by decide)
-
-theorem omega_ne_one : CFSG.Fischer.F4.ω ≠ 1 := fun h => by
-  have := congrArg CFSG.Fischer.F4.code h
-  exact absurd this (by decide)
 
 theorem jUnique_pSig {E : Subgroup SL(4, CFSG.Fischer.F4)}
     (hE : E ≤ msigma CFSG.Fischer.F4 ⊓ pstd CFSG.Fischer.F4)
@@ -335,7 +323,7 @@ theorem jUnique_pSig {E : Subgroup SL(4, CFSG.Fischer.F4)}
     apply Subtype.ext
     simp only [ha, ha', h]
   have hrange : Nat.card g.range ≤ 4 :=
-    (Nat.card_le_card_of_injective _ hfst).trans natCard_F4.le
+    (Nat.card_le_card_of_injective _ hfst).trans LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four.le
   by_cases hbot : g.range = ⊥
   · have hER : E ≤ msigma CFSG.Fischer.F4 ⊓ radR := fun x hx => by
       have : g ⟨x, hx⟩ ∈ g.range := ⟨_, rfl⟩
@@ -396,7 +384,7 @@ theorem jUnique_pSig {E : Subgroup SL(4, CFSG.Fischer.F4)}
       omega
     have hbij : Function.Bijective (fun y : g.range =>
         (Multiplicative.toAdd (y : Multiplicative (CFSG.Fischer.F4 × CFSG.Fischer.F4))).1) :=
-      (Function.Injective.bijective_of_nat_card_le hfst (by rw [hr4, natCard_F4]))
+      (Function.Injective.bijective_of_nat_card_le hfst (by rw [hr4, LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four]))
     have hpt : ∀ p : CFSG.Fischer.F4, ∃ x : E, ∃ β φ γ δ,
         (x : SL(4, CFSG.Fischer.F4)) = lu p β φ γ δ (p ^ 2) := by
       intro p
@@ -416,12 +404,12 @@ theorem jUnique_pSig {E : Subgroup SL(4, CFSG.Fischer.F4)}
         rw [eq_lu_of_mem_radR (hK₀R hr), lu_comm_iff] at hcomm
         exact eq_zero_or_eq_of_sq hp (by rw [← hd]; exact hcomm.2.1)
       have h1 := hb 1 β₁ φ₁ γ₁ δ₁ one_ne_zero (by rw [← hx₁]; exact hc r (hK₀E hr) x₁ x₁.2)
-      have h2 := hb _ β₂ φ₂ γ₂ δ₂ omega_ne_zero (by rw [← hx₂]; exact hc r (hK₀E hr) x₂ x₂.2)
+      have h2 := hb _ β₂ φ₂ γ₂ δ₂ LinearGroups.F4_ω_ne_zero (by rw [← hx₂]; exact hc r (hK₀E hr) x₂ x₂.2)
       rcases h1 with h1 | h1
       · exact h1
       · rcases h2 with h2 | h2
         · exact h2
-        · exact absurd (h1.symm.trans h2) (Ne.symm omega_ne_one)
+        · exact absurd (h1.symm.trans h2) (Ne.symm LocalAnalysis.GLTheoremA.KU6Cent.F4_omega_ne_one)
     have hk2 : Nat.card g.ker ≤ 2 := by
       rw [← hK₀card]
       classical
@@ -456,12 +444,10 @@ theorem sq_mem_radR {x : SL(4, CFSG.Fischer.F4)} (hx : x ∈ pstd CFSG.Fischer.F
   rw [lu_mul, lu_mem_radR_iff]
   exact ⟨add_self_F4 a, add_self_F4 e⟩
 
-theorem sq_sq_F4 (x : CFSG.Fischer.F4) : (x ^ 2) ^ 2 = x := CFSG.Fischer.F4.sq_sq x
-
 theorem lu_diag_mem_msigma (a : CFSG.Fischer.F4) :
     lu a 0 0 0 0 (a ^ 2) ∈ msigma CFSG.Fischer.F4 := by
   rw [lu_mem_msigma_iff]
-  refine ⟨by ring, rfl, sq_sq_F4 a, by ring, by ring, by ring⟩
+  refine ⟨by ring, rfl, CFSG.Fischer.F4.sq_sq a, by ring, by ring, by ring⟩
 
 theorem exists_msigma_of_sigma_mem_radR {x : SL(4, CFSG.Fischer.F4)}
     (hx : x ∈ pstd CFSG.Fischer.F4) (hσ : x * (sigmaSL CFSG.Fischer.F4 x)⁻¹ ∈ radR) :
@@ -491,16 +477,16 @@ theorem omega_facts : CFSG.Fischer.F4.ω * CFSG.Fischer.F4.ω ^ 2 = 1 ∧
     CFSG.Fischer.F4.ω ^ 2 * CFSG.Fischer.F4.ω ^ 2 = CFSG.Fischer.F4.ω ∧
     CFSG.Fischer.F4.ω * CFSG.Fischer.F4.ω = CFSG.Fischer.F4.ω ^ 2 ∧
     CFSG.Fischer.F4.ω ^ 3 = 1 ∧ CFSG.Fischer.F4.ω ^ 2 ≠ 1 :=
-  ⟨f4_ext (by decide), f4_ext (by decide), f4_ext (by decide), f4_ext (by decide),
-    f4_ext (by decide), fun h => absurd (congrArg CFSG.Fischer.F4.code h) (by decide)⟩
+  ⟨Quasithin.F112R.St84.Heis.F4.ext_code (by decide), Quasithin.F112R.St84.Heis.F4.ext_code (by decide), Quasithin.F112R.St84.Heis.F4.ext_code (by decide), Quasithin.F112R.St84.Heis.F4.ext_code (by decide),
+    Quasithin.F112R.St84.Heis.F4.ext_code (by decide), fun h => absurd (congrArg CFSG.Fischer.F4.code h) (by decide)⟩
 
 @[expose] def dω : SL(4, CFSG.Fischer.F4) :=
   ⟨dgM CFSG.Fischer.F4.ω (CFSG.Fischer.F4.ω ^ 2) (CFSG.Fischer.F4.ω ^ 2) CFSG.Fischer.F4.ω, by
-    rw [det_dgM]; exact f4_ext (by decide)⟩
+    rw [det_dgM]; exact Quasithin.F112R.St84.Heis.F4.ext_code (by decide)⟩
 
 @[expose] def dωi : SL(4, CFSG.Fischer.F4) :=
   ⟨dgM (CFSG.Fischer.F4.ω ^ 2) CFSG.Fischer.F4.ω CFSG.Fischer.F4.ω (CFSG.Fischer.F4.ω ^ 2), by
-    rw [det_dgM]; exact f4_ext (by decide)⟩
+    rw [det_dgM]; exact Quasithin.F112R.St84.Heis.F4.ext_code (by decide)⟩
 
 theorem dω_mul_dωi : dω * dωi = 1 := by
   obtain ⟨c1, c2, -, -, -, -⟩ := omega_facts
@@ -538,7 +524,7 @@ theorem fieldAut_dω : fieldAutSL (frobeniusEquiv CFSG.Fischer.F4 2) 4 dω = dω
   ext i j
   rw [Matrix.map_apply]
   fin_cases i <;> fin_cases j <;>
-    simp [frobeniusEquiv_apply, frobenius_def, sq_sq_F4]
+    simp [frobeniusEquiv_apply, frobenius_def, CFSG.Fischer.F4.sq_sq]
 
 theorem dωi_inv : dωi⁻¹ = dω := by rw [← dω_inv, inv_inv]
 
@@ -608,7 +594,7 @@ theorem mem_radR_of_dω {x : SL(4, CFSG.Fischer.F4)} (hx : x ∈ pstd CFSG.Fisch
   rw [lu_mem_radR_iff]
   constructor
   · have : (CFSG.Fischer.F4.ω - 1) * a = 0 := by rw [sub_mul, one_mul, ha, sub_self]
-    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr omega_ne_one)
+    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr LocalAnalysis.GLTheoremA.KU6Cent.F4_omega_ne_one)
   · have : (CFSG.Fischer.F4.ω ^ 2 - 1) * e = 0 := by rw [sub_mul, one_mul, he, sub_self]
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hω2)
 

@@ -14,16 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
-private theorem eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] (K : Subgroup G)
-    (hK : Odd (Nat.card K)) {x : G} (hx : x ∈ K) (h2 : x ^ 2 = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : K) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h2))
-  have h2' : orderOf (⟨x, hx⟩ : K) ∣ Nat.card K := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime 2 (Nat.card K) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (Odd.not_two_dvd_nat hK)
-  have h3 : orderOf (⟨x, hx⟩ : K) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2'
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h3)
-
 section Cert
 
 theorem i1422Lie2Fact_holds : I1422Lie2Fact := by
@@ -113,9 +103,9 @@ theorem i1422Lie2Fact_holds : I1422Lie2Fact := by
     exact absurd hz2 (by norm_num)
   have hwM : π w ∈ M := ⟨w, ⟨(z : ↥J), z.2, rfl⟩, rfl⟩
   have hπw : π w = 1 :=
-    eq_one_of_sq_eq_one_of_odd M hModd hwM (by rw [← map_pow, hw2, map_one])
+    Semidihedral.Principal.CyclicSymmetricFour.eq_one_of_sq_eq_one M hModd hwM (by rw [← map_pow, hw2, map_one])
   have hwZ : w ∈ Z := (QuotientGroup.eq_one_iff w).1 hπw
-  exact hw1 (eq_one_of_sq_eq_one_of_odd Z hodd hwZ hw2)
+  exact hw1 (Semidihedral.Principal.CyclicSymmetricFour.eq_one_of_sq_eq_one Z hodd hwZ hw2)
 
 end Cert
 

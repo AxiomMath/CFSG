@@ -1,8 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuterCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutAbs
 public import Certificates.Certificate4147
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutClass
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutData
+public import CFSG.Sporadic.SmallOddCore.HSAut
+public import Certificates.Certificate4064
 
 public section
 
@@ -48,8 +51,8 @@ theorem card_outerC : Nat.card ↥outerC = 40320 := by
   exact h
 
 theorem qGenT_size : ∀ l < 4, (qGenT l).size = 3850 ∧ permOK 3850 (qGenT l) = true := by
-  have h := outerE_facts.1
-  rw [allBelow_eq_true] at h
+  have h := Certificates.certificate4064.1
+  rw [KS.BfsReplay.allBelow_iff] at h
   intro l hl
   have := h l hl
   simp only [Bool.and_eq_true, beq_iff_eq] at this
@@ -69,15 +72,15 @@ theorem tabRep_qWordTab {ls : List ℕ} (h : ∀ l ∈ ls, l < 4) :
   tabRep_qWordTab' (fun _ hl => tabRep_qPerm hl) h
 
 theorem qWordPerm_mem : ∀ {ls : List ℕ}, (∀ l ∈ ls, l < 4) → qWordPerm ls ∈ hsC outerRow
-  | [], _ => by simp [qWordPerm]
+  | [], _ => by simp -implicitDefEqProofs [qWordPerm]
   | l :: ls, h => by
     have h1 := qPerm_mem (h l List.mem_cons_self)
     have h2 := qWordPerm_mem (fun l' hl' => h l' (List.mem_cons_of_mem l hl'))
-    simpa [qWordPerm] using Subgroup.mul_mem _ h1 h2
+    simpa -implicitDefEqProofs [qWordPerm] using Subgroup.mul_mem _ h1 h2
 
-theorem tabRep_e1 : TabRep e1Tab e1 := tabRep_qWordTab e1Letters_lt
+theorem tabRep_e1 : TabRep e1Tab e1 := tabRep_qWordTab KD.LQT.HO.e1Letters_lt
 
-theorem tabRep_e2 : TabRep e2Tab e2 := tabRep_qWordTab e2Letters_lt
+theorem tabRep_e2 : TabRep e2Tab e2 := tabRep_qWordTab KD.LQT.HO.e2Letters_lt
 
 theorem gensE_cover : ∀ a ∈ ({e1, e2} : Set (Equiv.Perm (Fin 3850))),
     ∃ j < gensE.size, TabRep gensE[j]! a := by
@@ -105,11 +108,11 @@ theorem outerE_le_outerC : outerE ≤ outerC := by
   intro a ha
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
   rcases ha with rfl | rfl
-  · exact qWordPerm_mem e1Letters_lt
-  · exact qWordPerm_mem e2Letters_lt
+  · exact qWordPerm_mem KD.LQT.HO.e1Letters_lt
+  · exact qWordPerm_mem KD.LQT.HO.e2Letters_lt
 
 theorem card_outerE : Nat.card ↥outerE = 20160 := by
-  obtain ⟨-, hq, ρ, hρ, -⟩ := outerE_facts
+  obtain ⟨-, hq, ρ, hρ, -⟩ := Certificates.certificate4064
   have hfin : Finite ↥outerC := Nat.finite_of_card_ne_zero (by rw [card_outerC]; norm_num)
   have hfinE : Finite ↥outerE := Finite.of_injective _ (Subgroup.inclusion_injective
     outerE_le_outerC)
@@ -137,7 +140,7 @@ theorem outerE_equiv :
       ∃ e : Fin classSizes.size ≃ ConjClasses ρ.range,
         (∀ l, Nat.card (e l).carrier = classSizes[l.val]!) ∧
         ∃ l₀ : Fin classSizes.size, l₀.val = 0 ∧ e l₀ = ConjClasses.mk 1 := by
-  obtain ⟨-, -, ρ, hρ, e, he⟩ := outerE_facts
+  obtain ⟨-, -, ρ, hρ, e, he⟩ := Certificates.certificate4064
   have hfin : Finite ↥ρ.range := Nat.finite_of_card_ne_zero (by rw [hρ]; norm_num)
   have hbij : Function.Bijective ρ.rangeRestrict :=
     ρ.rangeRestrict_surjective.bijective_of_nat_card_le (by rw [hρ, card_outerE])
@@ -186,18 +189,13 @@ theorem outerE_classes :
     show ConjClasses.mk (φ.symm 1) = ConjClasses.mk 1
     rw [map_one]
 
-theorem classSums :
-    ∀ l₀ : Fin classSizes.size, l₀.val = 0 → ∀ U : Finset (Fin classSizes.size),
-    l₀ ∈ U → (∑ l ∈ U, classSizes[l.val]!) ∣ 20160 → U = {l₀} ∨ U = Finset.univ :=
-  Certificates.certificate4147
-
 theorem outerE_simple : IsSimpleGroup ↥outerE := by
   obtain ⟨e, hs, l₀, hl₀, he₀⟩ := outerE_classes
   have hfin : Finite ↥outerE := Nat.finite_of_card_ne_zero (by rw [card_outerE]; norm_num)
   refine isSimpleGroup_of_classes e (fun l => classSizes[l.val]!) hs l₀ he₀
     (by rw [card_outerE]; norm_num) ?_
   rw [card_outerE]
-  exact classSums l₀ hl₀
+  exact Certificates.certificate4147 l₀ hl₀
 
 theorem outerE_perfect : Group.IsPerfect ↥outerE := by
   have hs := outerE_simple
@@ -248,7 +246,7 @@ theorem perfectResidualOf_outerC : perfectResidualOf outerC = outerE := by
   · calc perfectResidualOf outerC = ⁅perfectResidualOf outerC, perfectResidualOf outerC⁆ :=
           (commutator_perfectResidualOf outerC).symm
       _ ≤ ⁅outerC, outerC⁆ :=
-          Subgroup.commutator_mono (perfectResidualOf_le' _) (perfectResidualOf_le' _)
+          Subgroup.commutator_mono (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _) (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _)
       _ = outerE := commutator_outerC_eq
   · exact le_perfectResidualOf outerE_le_outerC outerE_perfect
 

@@ -61,7 +61,7 @@ private theorem s168e3_a7Four_restrictionData
   let U₁ : Subgroup W := commSub (⊤ : Subgroup W) H
   have hdata := s168e3_a7Four_spaceData c hrow
   have hHU : H ≤ stabSub U₁ :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant
+    Quasithin.le_stabSub_of_forall
       (CFSG.Quasithin.SmithD321.commSub_isInv (⊤ : Subgroup W) H)
   have hrowBot : A7Four H U₁ ⊥ := by
     have h := hrow
@@ -75,7 +75,7 @@ private theorem s168e3_a7Four_restrictionData
     norm_num
   have hsqU : ∀ u : ↥U₁, u * u = 1 := fun u =>
     Subtype.ext (by
-      have h := s15_Infra_vtil_sq_eq_one V₀ V hV (u : W)
+      have h := s15_LP_vtil_sq_eq_one V₀ V hV (u : W)
       simpa [pow_two] using h)
   obtain ⟨α, hreal⟩ := hrowBot
   obtain ⟨π, hπ⟩ := hreal
@@ -198,12 +198,12 @@ theorem s168e3_block_involution_fixV_le_four_one
   have hcardfix : Nat.card ↥(fixV (Subgroup.zpowers t)) =
       Nat.card ↥(U₁ ⊓ fixV (Subgroup.zpowers φ)) := by
     rw [card_eq_two_pow (fun u => by simpa [pow_two] using hsqU u) (fixV (Subgroup.zpowers t)),
-      card_eq_two_pow (fun w => s15_Infra_vtil_sq_eq_one V₀ V hV w)
+      card_eq_two_pow (fun w => s15_LP_vtil_sq_eq_one V₀ V hV w)
         (U₁ ⊓ fixV (Subgroup.zpowers φ)), hrkfix]
   by_cases ht1 : t = 1
   · right
     intro u hu
-    rw [mem_fixV_zpowers_iff]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply]
     have h := congrArg (fun x : U₁ => (x : W)) (show t ⟨u, hu⟩ = ⟨u, hu⟩ by rw [ht1]; rfl)
     simpa [t, resHom_apply] using h
   · left
@@ -482,7 +482,7 @@ private theorem s168e3_block_involutionBound_core
   have hfixiff : ∀ q : Vtil V₀ V hV,
       q ∈ fixV (Subgroup.zpowers φ0) ↔ qe q ∈ fixV (Subgroup.zpowers ψ) := by
     intro q
-    rw [mem_fixV_zpowers_iff, mem_fixV_zpowers_iff]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, Quasithin.mem_fixV_zpowers_iff_apply]
     constructor
     · intro hq
       rw [← hcomm q, hq]
@@ -610,7 +610,7 @@ theorem s168e3_block_comm_mem_v1Sub_of_hyperplane
   let E : Subgroup G := conjSubgroup (conjSubgroup W m ⊔ V₁) g
   let hh : G := m * g
   have hWV : W ≤ V := preTil_le V₀ V hV _
-  have hV₁V : V₁ ≤ V := s15_Infra_v1Sub_le h125 hV
+  have hV₁V : V₁ ≤ V := s15_LP_v1Sub_le h125 hV
   have hUeq : U = conjSubgroup V₁ hh := by
     dsimp [U, hh]
     rw [← conjSubgroup_conjSubgroup V₁ m g,
@@ -644,7 +644,7 @@ theorem s168e3_block_comm_mem_v1Sub_of_hyperplane
     exact mem_conjSubgroup_iff.2 (h125.pairFacts.le_normalizer hvN0)
   have hvV₁ : v ∈ normalizer (U : Set G) := by
     rw [← E3.conjSubgroup_normalizer]
-    exact mem_conjSubgroup_iff.2 (s15_Infra_le_normalizer_v1Sub h125 hV hvN0)
+    exact mem_conjSubgroup_iff.2 (s15_LP_le_normalizer_v1Sub h125 hV hvN0)
   have hstab : v ∈ stabTil U Vg := Subgroup.mem_inf.2 ⟨hvV, hvV₁⟩
   have hb := hInv g (conjSubgroup W m) ⟨m, hm, rfl⟩ v
     (by simpa using hvM) hv2 (by simpa using hvN) hstab
@@ -655,7 +655,7 @@ theorem s168e3_block_comm_mem_v1Sub_of_hyperplane
     omega
   have hrkK : rk ↥K = rk ↥U + 3 := by
     have h1 := E3.mQuot_add (V := K) (U := (⊥ : Subgroup G)) (U' := U) bot_le hUK
-    rw [s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk, hmKU] at h1
+    rw [WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot, hmKU] at h1
     omega
   have hrkimg : rk ↥(imgTil U Vg hVg K) = 3 := by
     have hsub := s15_Infra_mSub_eq_rk_imgTil_add U Vg K hVg (hKD.trans hE_V)
@@ -665,7 +665,7 @@ theorem s168e3_block_comm_mem_v1Sub_of_hyperplane
     have h1 : rk ↥K = rk ↥(imgTil U Vg hVg K) + rk ↥U := hsub
     omega
   have hcardK8 : Nat.card ↥(imgTil U Vg hVg K) = 8 := by
-    rw [card_eq_two_pow (fun q => s15_Infra_vtil_sq_eq_one U Vg hVg q)]
+    rw [card_eq_two_pow (fun q => s15_LP_vtil_sq_eq_one U Vg hVg q)]
     rw [hrkimg]
     norm_num
   let φ : MulAut (Vtil U Vg hVg) := actTil U Vg hVg ⟨v, hstab⟩
@@ -673,7 +673,7 @@ theorem s168e3_block_comm_mem_v1Sub_of_hyperplane
     intro q hq
     rw [mem_imgTil] at hq
     obtain ⟨x, hxK, rfl⟩ := hq
-    rw [mem_fixV_zpowers_iff, actTil_mk, mkTil_eq_iff, actStab_apply_val]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, actTil_mk, mkTil_eq_iff, actStab_apply_val]
     exact hfix x.val hxK
   have hEimg : imgTil U Vg hVg K ≤ imgTil U Vg hVg E := by
     intro q hq
@@ -700,7 +700,7 @@ theorem s168e3_block_comm_mem_v1Sub_of_hyperplane
       (mem_imgTil U Vg hVg E (mkTil U Vg hVg (IntMod.mk hVg ⟨d, hE_V hdE⟩))).2
         ⟨IntMod.mk hVg ⟨d, hE_V hdE⟩, hdE, rfl⟩
     have hfixd := htriv hdE'
-    rw [mem_fixV_zpowers_iff, actTil_mk, mkTil_eq_iff, actStab_apply_val] at hfixd
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, actTil_mk, mkTil_eq_iff, actStab_apply_val] at hfixd
     exact hfixd
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

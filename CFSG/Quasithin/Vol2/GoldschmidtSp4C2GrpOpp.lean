@@ -10,7 +10,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp glMat uElt u
   antiUnipotent)
 open CFSG.Quasithin.SteinbergBS (glMat_mul_eq_of_conj mul_uMat_apply_zero mul_uMat_apply_one
   uMat_mul_apply_zero uMat_mul_apply_one uMat_mul_apply_two)
-open CFSG.QuasithinUnique.Setup.X7b (uElt_zero_eq_one)
 
 variable {k : Type} [Field k] [CharP k 2]
 
@@ -60,6 +59,6 @@ theorem eq_one_of_conj_mem {g : antiSp k} (hg : IsOppStd g) {x : antiSp k}
       linear_combination G 3 1 * E2 - G 3 0 * E3
     exact (mul_eq_zero.mp this).resolve_right hδ
   subst hd
-  exact uElt_zero_eq_one
+  exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 end CFSG.Quasithin.Ch3E213M.Sp4C2

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieTits
 public import CFSG.Quasithin.Recognition.CertTitsOvergroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParS
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwo
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 public section
 
@@ -19,7 +21,7 @@ variable {S : Type} [Group S]
 theorem le_pElementSubgroup_of_atom {T P : Subgroup S} (hT2 : IsPGroup 2 T)
     (hN : Subgroup.normalizer (T : Set S) = T) (hTP : T < P)
     (hatom : ∀ Q : Subgroup S, T ≤ Q → Q ≤ P → Q = T ∨ Q = P) : P ≤ pElementSubgroup 2 P := by
-  have h1 : T ≤ pElementSubgroup 2 P := le_pElementSubgroup_of_isPGroup hTP.le hT2
+  have h1 : T ≤ pElementSubgroup 2 P := GN516.Indep.le_pElementSubgroup_two_of_isPGroup hTP.le hT2
   rcases hatom _ h1 (pElementSubgroup_le P) with e | e
   · exfalso
     have : P ≤ Subgroup.normalizer (pElementSubgroup 2 P : Set S) :=
@@ -67,19 +69,19 @@ theorem twoParLat_tits :
     rw [hcN, hcP] at this
     omega
   refine TwoParLat.of_atoms isSylowTwoOf_flagStab ?_ hF1 hF2 ?_ ?_ hne hP1 hP2
-    tits_overgroups (pd.charTwo _ (by simp)) (pd.charTwo _ (by simp))
+    CertificateChecks.KernelLocalQT.Tits4139.overgroups (pd.charTwo _ (by simp)) (pd.charTwo _ (by simp))
   · refine le_antisymm ?_ Subgroup.le_normalizer
     have := CFSG.Quasithin.titsSD_normalizer_le
     rw [CFSG.Quasithin.titsSD_eq_flagStab] at this
     exact this
   · intro Q hQ1 hQ2
-    rcases tits_overgroups Q hQ1 with e | e | e | e
+    rcases CertificateChecks.KernelLocalQT.Tits4139.overgroups Q hQ1 with e | e | e | e
     · exact Or.inl e
     · exact Or.inr e
     · exact absurd (e ▸ hQ2) hnoPN
     · exact absurd (top_le_iff.1 (e ▸ hQ2)) hP1
   · intro Q hQ1 hQ2
-    rcases tits_overgroups Q hQ1 with e | e | e | e
+    rcases CertificateChecks.KernelLocalQT.Tits4139.overgroups Q hQ1 with e | e | e | e
     · exact Or.inl e
     · exact absurd (e ▸ hQ2) hnoNP
     · exact Or.inr e

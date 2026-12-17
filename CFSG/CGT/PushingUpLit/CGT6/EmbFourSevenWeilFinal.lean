@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenNabSympl
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenWeilDual
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenWeilJoint
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenWeilWeight
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -26,12 +28,6 @@ theorem exists_isPrimitiveRoot_five [IsAlgClosed K] : ∃ ζ : K, IsPrimitiveRoo
   obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_root (Polynomial.cyclotomic 5 K)
     (by rw [Polynomial.degree_cyclotomic]; norm_num)
   exact ⟨ζ, (Polynomial.isRoot_cyclotomic_iff).mp hζ⟩
-
-theorem cast_odd_eq_one {n : ℕ} (hn : Odd n) : (n : K) = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  push_cast
-  rw [h2, zero_mul, zero_add]
 
 theorem pow_two_pow_ne_one (ξ : Kˣ) (hξ : ξ ≠ 1) (j : ℕ) : ξ ^ (2 ^ j) ≠ 1 := by
   intro h

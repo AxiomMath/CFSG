@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Ext26
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -35,21 +36,12 @@ theorem y6e_isPres26_equiv {n : ℕ} {e : Bool} {P P' : Type} [Group P] [Group P
   rw [hcomp]
   exact φ.bijective.comp hbij
 
-private lemma pCoreOf_top_eq_pCore' {G : Type*} [Group G] :
-    pCoreOf 2 (⊤ : Subgroup G) = CFSG.pCore 2 G := by
-  have hfun : Subgroup.topEquiv.toMonoidHom = (⊤ : Subgroup G).subtype := by
-    ext x
-    rfl
-  unfold pCoreOf
-  rw [← hfun]
-  exact CFSG.pCore_map_iso 2 Subgroup.topEquiv
-
 theorem y6e_pcore_eq {N M : Subgroup G} (hMN : M ≤ N) (hM : IsPGroup 2 ↥M)
     (hq : SecProp N M (fun Y _ _ _ => Nonempty (Y ≃* Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)))) :
     pCoreOf 2 (⊤ : Subgroup ↥N) = M.subgroupOf N := by
   obtain ⟨hn, ⟨e⟩⟩ := hq
   have := hn
-  rw [pCoreOf_top_eq_pCore']
+  rw [QuasithinUnique.B113Lie.pCoreOf_top_eq_pCore']
   refine le_antisymm ?_ ?_
   · intro x hx
     let π : ↥N →* (↥N ⧸ M.subgroupOf N) := QuotientGroup.mk' (M.subgroupOf N)
@@ -57,7 +49,7 @@ theorem y6e_pcore_eq {N M : Subgroup G} (hMN : M ≤ N) (hM : IsPGroup 2 ↥M)
       ((CFSG.pCore_normal (G := ↥N) (p := 2)).map π Quotient.mk''_surjective).map
         e.toMonoidHom e.surjective
     have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
-      CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+      ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (((CFSG.pCore 2 ↥N).map π).map e.toMonoidHom) with hbot | htop
     · have hbot' : (CFSG.pCore 2 ↥N).map π = ⊥ := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPFI1
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarLocal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +87,7 @@ theorem fixed_inner_psu_model {K : Type} [Field K] [Finite K] (J : HermitianForm
   obtain ⟨g, hg⟩ := exists_conj_commute_of_fixed_points rho h2 hβα.symm hT hTc hr hr3 hΩmod hs
     (z₀ := (z₀ : ProjectiveSpecialUnitaryMatrixGroup J)) z₀.2
   refine ⟨g * (z₀ : ProjectiveSpecialUnitaryMatrixGroup J) * g⁻¹, ?_, hg⟩
-  rw [orderOf_conj_fi, Subgroup.orderOf_coe, hz₀]
+  rw [Monster.GMS.orderOf_conj_aux, Subgroup.orderOf_coe, hz₀]
 
 theorem fixed_inner_of_isU3 {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n) (hY : IsU3 Y n) {r : ℕ}
     (hr : r.Prime) (hr3 : 3 ≤ r) (hrq : 2 ^ n % r = 1) {s : Y} (hs : s ^ r = 1) {q : ℕ}
@@ -93,7 +95,7 @@ theorem fixed_inner_of_isU3 {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n) (hY : 
     ∃ z : Y, orderOf z = q ∧ z * s = s * z := by
   obtain ⟨E, _, _, J, hJ, hcard, hfixed, ⟨e₂⟩⟩ := CFSG.GH74.Uniqueness.Bender.exists_psu3_concrete hn
   obtain ⟨e₁⟩ := CFSG.ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn
-    (CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hY)
+    (EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hY)
   have hmodel : PSU3Model n = CFSG.Open.PSU3 2 n := CFSG.Models.benderPSU3Model_eq_psu3 n
   let φ : Y ≃* ProjectiveSpecialUnitaryMatrixGroup J :=
     (e₁.trans (MulEquiv.subgroupCongr hmodel.symm)).trans e₂

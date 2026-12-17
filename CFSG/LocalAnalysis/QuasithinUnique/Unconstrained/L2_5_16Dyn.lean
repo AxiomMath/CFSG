@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16Aux
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.D8
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Setting
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -76,10 +77,6 @@ end Dynkin
 section Shape
 
 variable {G : Type} [Group G]
-
-theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 theorem nonempty_sylow_dihedral_four [Finite G] {K SK P : Subgroup G}
     (hcard : Nat.card K = 168 ∨ Nat.card K = 360) (hSK : IsSylowTwoOf SK K)
@@ -261,37 +258,5 @@ theorem outer_card_dvd_two_of_L32 {K : Type} [Group K] (h : StatedClassicalModel
   have := (CFSG.LocalAnalysis.ComponentInitial.linear_two_outer_order_divisor (p := 7) (f := 1)
     Nat.prime_seven F hcard).2 K ⟨e⟩
   simpa using this
-
-theorem normal_pGroup_eq_bot_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) {p : ℕ} [Fact p.Prime] (N : Subgroup X) [N.Normal]
-    (hN : IsPGroup p N) : N = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    rw [h] at hN
-    have hX : IsPGroup p X := hN.of_equiv Subgroup.topEquiv
-    obtain ⟨a, b, hab⟩ := hnc
-    have : Nontrivial X := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-    have : Nontrivial (Subgroup.center X) := hX.center_nontrivial
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h2 | h2
-    · obtain ⟨⟨x, hx⟩, hx1⟩ := exists_ne (1 : Subgroup.center X)
-      rw [h2, Subgroup.mem_bot] at hx
-      exact hx1 (Subtype.ext hx)
-    · have : a ∈ Subgroup.center X := by rw [h2]; exact Subgroup.mem_top a
-      exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
-theorem exists_noncomm_K {G : Type} [Group G] [Finite G] {T M : Subgroup G}
-    {hs : UnconstrainedSetting G T M} (N : Notation25 hs) :
-    ∃ a b : ↥N.K, a * b ≠ b * a := by
-  obtain ⟨-, ⟨⟨-, -, a, b, hab⟩, -⟩⟩ := N.isComp
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  have hnc : a' * b' ≠ b' * a' := fun h =>
-    hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])
-  have ha'K : ((a' : ↥N.H) : G) ∈ N.K := Subgroup.mem_subgroupOf.mp a'.2
-  have hb'K : ((b' : ↥N.H) : G) ∈ N.K := Subgroup.mem_subgroupOf.mp b'.2
-  refine ⟨⟨_, ha'K⟩, ⟨_, hb'K⟩, fun h => hnc ?_⟩
-  have h' := congrArg Subtype.val h
-  exact Subtype.ext (Subtype.ext h')
 
 end CFSG.QuasithinUnique.Unc25K1

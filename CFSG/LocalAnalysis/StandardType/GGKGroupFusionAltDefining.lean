@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,14 +40,6 @@ variable {W : Type} [Group W]
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
-
-theorem ggMem_normalizer_of_mem_normalizer_subgroupOf {S K : Subgroup W} (hSK : S ≤ K)
-    {k : ↥K} (hk : k ∈ Subgroup.normalizer ((S.subgroupOf K : Subgroup K) : Set K)) :
-    (k : W) ∈ Subgroup.normalizer (S : Set W) := by
-  have h : (k : W) ∈ (Subgroup.normalizer ((S.subgroupOf K : Subgroup K) : Set K)).map
-      K.subtype := Subgroup.mem_map_of_mem _ hk
-  rw [CFSG.LocalAnalysis.ComponentInitial.map_normalizer_subgroupOf hSK] at h
-  exact h.1
 
 variable [Finite W]
 

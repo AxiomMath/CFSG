@@ -11,10 +11,6 @@ open CFSG.Sporadic.Co2Smith Subgroup
 noncomputable local instance : CommGroup ↥Jc :=
   { (inferInstance : Group ↥Jc) with mul_comm := fun a b => Subtype.ext (Jc_comm a.2 b.2) }
 
-theorem Jc_sq (a : ↥Jc) : a * a = 1 := by
-  obtain ⟨m, hm, rfl⟩ := exists_jcA a
-  rw [← jcA_xor, Nat.xor_self, jcA_zero]
-
 @[expose] def coordBit (i : Fin 10) (a : ↥Jc) : ZMod 2 :=
   if (coord a).testBit i.val then 1 else 0
 

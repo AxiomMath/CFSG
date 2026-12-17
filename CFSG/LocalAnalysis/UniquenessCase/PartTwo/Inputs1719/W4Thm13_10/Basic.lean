@@ -80,9 +80,9 @@ theorem w4Thm13_10_dichotomy {W : Type} [CommGroup W] [Finite W]
   · exact Or.inl hsw
   · right
     have hconjL : ∀ g ∈ Y, IsComponentOf (L.map (MulAut.conj g).toMonoidHom) Y :=
-      fun g hg => isComponentOf_map_conj_of_mem hcL hg
+      fun g hg => HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hcL hg
     have hconjK : ∀ g ∈ Y, IsComponentOf (K.map (MulAut.conj g).toMonoidHom) Y :=
-      fun g hg => isComponentOf_map_conj_of_mem hcK hg
+      fun g hg => HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hcK hg
     have hLX' : ∀ g ∈ Y, L.map (MulAut.conj g).toMonoidHom ≤ L ⊔ K := by
       intro g hg
       have hle : L.map (MulAut.conj g).toMonoidHom ≤
@@ -134,14 +134,14 @@ theorem map_conj_cases {W : Type} [CommGroup W] [Finite W]
   have hXmap : (L ⊔ K).map (MulAut.conj y).toMonoidHom = L ⊔ K :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hnormX hy)
   have hLcomp : IsComponentOf (L.map (MulAut.conj y).toMonoidHom) Y :=
-    isComponentOf_map_conj_of_mem hcL hy
+    HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hcL hy
   have hLle : L.map (MulAut.conj y).toMonoidHom ≤ L ⊔ K := by
     have hle : L.map (MulAut.conj y).toMonoidHom ≤
         (L ⊔ K).map (MulAut.conj y).toMonoidHom :=
       Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) le_sup_left
     rwa [hXmap] at hle
   have hKcomp : IsComponentOf (K.map (MulAut.conj y).toMonoidHom) Y :=
-    isComponentOf_map_conj_of_mem hcK hy
+    HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hcK hy
   have hKle : K.map (MulAut.conj y).toMonoidHom ≤ L ⊔ K := by
     have hle : K.map (MulAut.conj y).toMonoidHom ≤
         (L ⊔ K).map (MulAut.conj y).toMonoidHom :=
@@ -165,7 +165,7 @@ theorem dMinDeg_eq_four_of_isAlt_five {X : Type} [Group X] (hX : IsAlt X 5) :
     dMinDeg X = 4 := by
   obtain ⟨e⟩ := hX
   obtain ⟨e'⟩ := CFSG.SeitzReduction.RankOne.nonempty_mulEquiv_psl2_of_lieModel
-    (CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e)
+    (OddStandard.Seitz77.lieModel_of_alt e)
   have := CFSG.LocalAnalysis.WeakClosure81.dMinDeg_eq_of_mulEquiv_sl2 (n := 2) (by norm_num)
     (e'.trans (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := GaloisField 2 2)))
   simpa using this
@@ -204,7 +204,7 @@ theorem commSub_top_eq_top_of_normal {W : Type} [CommGroup W] [Finite W]
   have hLmap : ∀ g ∈ Y, L.map (MulAut.conj g).toMonoidHom = L := fun g hg =>
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hnorm hg)
   have hH : L = ⨆ X ∈ conjSet L Y, X := by
-    rw [iSup_conjSet_eq_biSup_conj]
+    rw [Thm14_5.iSup_conjSet_eq]
     refine le_antisymm ?_ ?_
     · have h1 : L.map (MulAut.conj (1 : MulAut W)).toMonoidHom = L := by
         rw [show (MulAut.conj (1 : MulAut W)).toMonoidHom = MonoidHom.id (MulAut W) by

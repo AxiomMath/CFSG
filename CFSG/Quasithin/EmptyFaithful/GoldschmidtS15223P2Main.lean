@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Idx
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Aut
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Alt
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Rank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +14,6 @@ namespace CFSG.Quasithin.S15223
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem mul_comm_of_commutator_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_def] at this
-  calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-    _ = b * a := by rw [this, one_mul]
 
 theorem false_of_pow_two_pow_three {k : G} (hk1 : k ≠ 1) (hk3 : k ^ 3 = 1)
     (h2 : ∃ m : ℕ, k ^ 2 ^ m = 1) : False := by
@@ -40,7 +34,7 @@ theorem false_of_mem_commuting_blocks [Finite G] {X Y : Subgroup G} (hX : IsShor
       exact hcomm a (pCoreOf_le 2 X ha) k hkY
     exact hX.2.1 hmem
   exact false_of_pow_two_pow_three hk1 hk3
-    (C1.exists_pow_eq_one_of_isPGroup (pCoreOf_isPGroup 2 X) hkc)
+    (exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 X) hkc)
 
 theorem mem_normalizer_of_commute [Finite G] {I X : Subgroup G}
     (hC19 : DistinctBlocksCommuteStatement (G := G)) (hchar : CharTwo I) (hX : IsBlock2 I X)
@@ -91,7 +85,7 @@ theorem commute_block_of_central [Finite G] {I S K P Zs X : Subgroup G}
   have hkX : k ∈ X := hkPX.2
   have hk3 : k ^ 3 = 1 := hP.2 k hkP
   have hkQ : k ∉ blockQ X := fun h =>
-    false_of_pow_two_pow_three hk1 hk3 (C1.exists_pow_eq_one_of_isPGroup (C1.blockQ_isPGroup X) h)
+    false_of_pow_two_pow_three hk1 hk3 (exists_pow_two_pow_eq_one (C1.blockQ_isPGroup X) h)
   have hSyl : IsSylowIn 2 (S ⊓ X) X := isSylowIn_inf_of_block hC19 hchar hrank hS hX h3
   have hU₂2 : IsPGroup 2 (S ⊓ X : Subgroup G) := hS.2.1.to_inf_left
   have hodd : ¬ 2 ∣ ((S ⊓ X).subgroupOf X).index := hSyl.2.2

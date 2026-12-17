@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B19Final
 public import CFSG.Quasithin.Background.E2SolvBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -99,7 +100,7 @@ theorem burnsideB610_not_mem_centralizer_ffJP [Finite G] {H T M V : Subgroup G}
     have ha2 : a * a = 1 := by
       rw [← pow_two]
       exact hA₀.1.2.2.1.2 a haA
-    exact ha1' (B19.eq_one_of_sq_of_odd (E2.odd_card_autI_kerIn hMP hred) (hJk (hA₀J haA)) ha2)
+    exact ha1' (Setup.X5.eq_one_of_involution_mem_odd (E2.odd_card_autI_kerIn hMP hred) (hJk (hA₀J haA)) ha2)
   ·
     have hxJ : x ∈ J := by
       rw [← hYJ]

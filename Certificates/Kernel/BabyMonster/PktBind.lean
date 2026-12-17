@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.PktSound
-public import CFSG.Certificates.Kernel.BabyMonster.PktBind.All
 public import Certificates.Kernel.BabyMonster.ForallLt
 public import CFSG.Certificates.Kernel.BabyMonster.Native.Small
 import CFSG.Certificates.Kernel.Common.Harness
@@ -9,6 +8,8 @@ public import CFSG.Certificates.Kernel.BabyMonster.PktBind.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.PktBind.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.PktBind.Check2
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import CFSG.Shared.Certificates.Kernel.BabyMonster.PktBind.Check0
+import CFSG.Shared.Certificates.Kernel.BabyMonster.PktSound
 
 public section
 
@@ -23,11 +24,6 @@ open CFSG.KC.YModel CFSG.KC.BM CFSG.KC.BM.B64 CFSG.KC.BM.Pkt CFSG.KC.BM.Dyadic
     nthN G6.b0 0, nthN G7.b0 0, nthN G8.b0 0, nthN G9.b0 0, nthN G10.b0 0, nthN G11.b0 0,
     nthN G12.b0 0, nthN G13.b0 0, nthN G14.b0 0, nthN G15.b0 0, nthN G16.b0 0, nthN G17.b0 0,
     nthN G18.b0 0, nthN G19.b0 0, nthN G20.b0 0, nthN G21.b0 0, nthN G22.b0 0, nthN G23.b0 0]
-
-theorem lines_ok : ∀ i < 48, lineOK (lineOf CFSG.KD.PktBind.CH CFSG.KD.PktBind.S i) = true := by
-  forall_lt_consts CFSG.KD.PktBind.ln 48
-
-theorem pieces_ok : piecesOK CFSG.KD.PktBind.CH = true := by quickRfl
 
 section Tabs
 

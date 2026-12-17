@@ -1,7 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.LinearAlgebra.PrimitiveRootEigenspaces
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 import Mathlib.Data.Nat.Choose.Dvd
 
 public section
@@ -102,7 +102,7 @@ theorem map_eigenspace_le (hXY : Y * X * Y⁻¹ = GeneralLinearGroup.scalar (Fin
   have hv' : (Matrix.toLin' (X : Matrix (Fin n) (Fin n) F)) v = ζ • v :=
     Module.End.mem_eigenspace_iff.mp hv
   refine Module.End.mem_eigenspace_iff.mpr ?_
-  simp only [Matrix.toLin'_apply] at *
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at *
   rw [Matrix.mulVec_mulVec, mul_eq_smul_mul_of_conj_eq_scalar hXY, Matrix.smul_mulVec,
     ← Matrix.mulVec_mulVec, hv', Matrix.mulVec_smul, smul_smul, mul_comm ((z : F))⁻¹ ζ]
 
@@ -114,16 +114,16 @@ theorem map_eigenspace_eq (hXY : Y * X * Y⁻¹ = GeneralLinearGroup.scalar (Fin
   rintro w hw
   have hw' : (Matrix.toLin' (X : Matrix (Fin n) (Fin n) F)) w = (((z : F))⁻¹ * ζ) • w :=
     Module.End.mem_eigenspace_iff.mp hw
-  rw [Matrix.toLin'_apply] at hw'
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw'
   refine ⟨Matrix.toLin' ((Y⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) w, ?_, ?_⟩
   · refine Module.End.mem_eigenspace_iff.mpr ?_
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec,
       mul_inv_eq_smul_inv_mul hXY, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hw',
       Matrix.mulVec_smul, smul_smul, ← mul_assoc, mul_inv_cancel₀ z.ne_zero, one_mul]
   · show Matrix.toLin' (Y : Matrix (Fin n) (Fin n) F)
         (Matrix.toLin' ((Y⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) w) = w
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
@@ -327,7 +327,7 @@ theorem exists_basis_eq_pow_mulVec {p : ℕ} (hp : p.Prime) (hz : IsPrimitiveRoo
     intro i h0
     have h0' : ((Y ^ i.val : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ v = 0 := by
       have h1 := h0
-      simp only [hw, Matrix.toLin'_apply] at h1
+      simp only [hw, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
       exact h1
     have hinj : Function.Injective
         (fun w' => ((Y ^ i.val : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ w') :=
@@ -373,15 +373,16 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
     rw [← Units.val_mul, ← Units.val_mul, hGX.eq]
   have hGv : (G : Matrix (Fin n) (Fin n) F) *ᵥ v ∈
       Module.End.eigenspace (Matrix.toLin' (X : Matrix (Fin n) (Fin n) F)) 1 := by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hv
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     rw [Matrix.mulVec_mulVec, ← hmatGX, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul,
       one_smul]
   obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero'
     (K := F) (V := ↥(Module.End.eigenspace (Matrix.toLin' (X : Matrix (Fin n) (Fin n) F)) 1))
-    ⟨v, hv⟩ (by simpa using hv0)).1 hD1 ⟨(G : Matrix (Fin n) (Fin n) F) *ᵥ v, hGv⟩
-  have hcv : c • v = (G : Matrix (Fin n) (Fin n) F) *ᵥ v := by
-    simpa using congrArg Subtype.val hc
+    ⟨v, hv⟩ (fun h => hv0 (congrArg Subtype.val h))).1 hD1
+      ⟨(G : Matrix (Fin n) (Fin n) F) *ᵥ v, hGv⟩
+  have hcv : c • v = (G : Matrix (Fin n) (Fin n) F) *ᵥ v :=
+    congrArg Subtype.val hc
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hcv
@@ -391,7 +392,7 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
   obtain ⟨b, hb⟩ := exists_basis_eq_pow_mulVec hp hz hX hXY hn hv hv0
   have hGb : ∀ i : Fin p, (G : Matrix (Fin n) (Fin n) F) *ᵥ (b i) = c • (b i) := by
     intro i
-    rw [hb i, Matrix.toLin'_apply]
+    rw [hb i, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hcomm : (G : Matrix (Fin n) (Fin n) F) *
         ((Y ^ i.val : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
         ((Y ^ i.val : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *
@@ -400,7 +401,7 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
     rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec, ← hcv, Matrix.mulVec_smul]
   have hEq : Matrix.toLin' (G : Matrix (Fin n) (Fin n) F) = c • (1 : Module.End F (Fin n → F)) := by
     refine b.ext fun i => ?_
-    rw [Matrix.toLin'_apply, LinearMap.smul_apply, one_apply_eq_self]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact hGb i
   have hsc : ((GeneralLinearGroup.scalar (Fin n) (Units.mk0 c hc0) : GL (Fin n) F) :
       Matrix (Fin n) (Fin n) F) = c • (1 : Matrix (Fin n) (Fin n) F) := by
@@ -413,7 +414,7 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
     apply Matrix.toLin'.injective
     rw [hEq, hsc]
     refine LinearMap.ext fun w => ?_
-    rw [LinearMap.smul_apply, one_apply_eq_self, Matrix.toLin'_apply, Matrix.smul_mulVec,
+    rw [LinearMap.smul_apply, one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec,
       Matrix.one_mulVec]
   exact ⟨Units.mk0 c hc0, Units.ext hGmat⟩
 

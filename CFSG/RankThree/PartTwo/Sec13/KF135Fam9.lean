@@ -17,11 +17,6 @@ open CFSG.RankThree.PartTwo.Sec4 (g2ThreeIndex)
 
 namespace FamOdd
 
-theorem card_outer_dvd_two_of_le {S : Type} [Group S] [Finite S]
-    (h : Nat.card (Outer S) ≤ 2) : Nat.card (Outer S) ∣ 2 := by
-  have h0 : 0 < Nat.card (Outer S) := Nat.card_pos
-  interval_cases (Nat.card (Outer S)) <;> norm_num
-
 theorem card_SL_four_three :
     Nat.card (Matrix.SpecialLinearGroup (Fin 4) (GaloisField 3 1)) = 12130560 := by
   have : Fintype (GaloisField 3 1) := Fintype.ofFinite _

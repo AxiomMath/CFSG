@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.QuadFormBasic
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,8 +62,8 @@ theorem exists_hyperbolic_pair [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm
   have hp : polar Q α β' = 1 := by
     have h1 : polar Q β' α ≠ 0 := hβ'
     rw [polar_comm] at h1
-    exact zmod2_eq_one_of_ne_zero h1
-  rcases zmod2_eq_zero_or_eq_one (Q β') with h0 | h1
+    exact zmod_two_eq_one h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (Q β') with h0 | h1
   · exact ⟨α, hαU, β', hβ'U, hα0, hQα, h0, hp⟩
   · refine ⟨α, hαU, β' + α, add_mem hβ'U hαU, hα0, hQα, ?_, ?_⟩
     · rw [QuadraticMap.map_add Q β' α, h1, hQα, polar_comm, hp]

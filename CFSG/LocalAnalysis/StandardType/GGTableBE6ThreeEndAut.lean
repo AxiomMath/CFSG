@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdLayer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,15 +20,11 @@ variable {R R' : Type*} [Group R] [Group R']
   ∃ a ∈ A, a ≠ 1 ∧ IsComponentOf (LargeEvenLayer (ggFix a)) (ggFix a) ∧
     ∀ a' ∈ A, ((∀ j ∈ LargeEvenLayer (ggFix a), a' j = j) ↔ a' ∈ Subgroup.zpowers a)
 
-theorem congr_apply' (e : R ≃* R') (a : MulAut R) (x : R) :
-    MulAut.congr e a (e x) = e (a x) := by
-  simp [MulAut.congr]
-
 theorem ggFix_congr (e : R ≃* R') (a : MulAut R) :
     ggFix (MulAut.congr e a) = (ggFix a).map e.toMonoidHom := by
   ext y
   obtain ⟨x, rfl⟩ := e.surjective y
-  rw [mem_ggFix, congr_apply']
+  rw [mem_ggFix, mulAut_congr_apply_apply]
   constructor
   · intro h
     exact ⟨x, mem_ggFix.mpr (e.injective h), rfl⟩
@@ -34,24 +32,6 @@ theorem ggFix_congr (e : R ≃* R') (a : MulAut R) :
     have hx : x' = x := e.injective hxx'
     subst hx
     rw [mem_ggFix.mp hx']
-
-theorem ggFix_conj (t : R) :
-    ggFix (MulAut.conj t) = Subgroup.centralizer ({t} : Set R) := by
-  ext x
-  rw [mem_ggFix, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * t = t * x * t⁻¹ * t := by rw [h]
-      _ = t * x := by group
-  · intro h
-    rw [← h]
-    group
-
-theorem congr_conj (e : R ≃* R') (t : R) :
-    MulAut.congr e (MulAut.conj t) = MulAut.conj (e t) := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [congr_apply', MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
 theorem AutEndNode.map (e : R ≃* R') {A : Subgroup (MulAut R)} (h : AutEndNode A) :
     AutEndNode (A.map (MulAut.congr e).toMonoidHom) := by
@@ -64,7 +44,7 @@ theorem AutEndNode.map (e : R ≃* R') {A : Subgroup (MulAut R)} (h : AutEndNode
   · apply (MulAut.congr e).injective
     rw [h1, map_one]
   · rw [hL, hF]
-    exact isComponentOf_map_of_injective _ e.injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ e.injective hcomp
   · rintro _ ⟨a', ha', rfl⟩
     rw [hL]
     constructor
@@ -72,7 +52,7 @@ theorem AutEndNode.map (e : R ≃* R') {A : Subgroup (MulAut R)} (h : AutEndNode
       have h2 : ∀ j ∈ LargeEvenLayer (ggFix a), a' j = j := by
         intro j hj'
         apply e.injective
-        rw [← congr_apply']
+        rw [← mulAut_congr_apply_apply]
         exact hj (e j) ⟨j, hj', rfl⟩
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp ((hcent a' ha').mp h2)
       refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -83,14 +63,7 @@ theorem AutEndNode.map (e : R ≃* R') {A : Subgroup (MulAut R)} (h : AutEndNode
       have h2 := (hcent a' ha').mpr (Subgroup.mem_zpowers_iff.mpr ⟨k, hk'⟩)
       rintro _ ⟨j, hj, rfl⟩
       change MulAut.congr e a' (e j) = e j
-      rw [congr_apply', h2 j hj]
-
-theorem map_congr_symm_map_congr (e : R ≃* R') (A : Subgroup (MulAut R)) :
-    (A.map (MulAut.congr e).toMonoidHom).map (MulAut.congr e.symm).toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id A
-  ext φ x
-  simp [MulAut.congr]
+      rw [mulAut_congr_apply_apply, h2 j hj]
 
 end General
 

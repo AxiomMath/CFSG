@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzUE
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighExc
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.Open CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration CFSG.AGLEmbedding
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeDefs
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LieType.SeitzGeneration.ExcWideThree
-
-theorem isTwoPow_of_card_eq {q : TauCeti.PrimePower} {k : ℕ} (h : q.card = 2 ^ k) :
-    IsTwoPow q k := by
-  have h' : q.p ^ q.exponent = 2 ^ k := by rw [← TauCeti.PrimePower.card_def, h]
-  have hp2 : q.p = 2 := by
-    have hd : q.p ∣ 2 ^ k := h' ▸ dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hd)
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at h'
-  exact Nat.pow_right_injective le_rfl h'
 
 theorem card_ne_four_of_not_excIndex_e6 {q : TauCeti.PrimePower} (h : ¬ ExcIndex 3 (.E6 q)) :
     q.card ≠ 4 := by
@@ -43,16 +34,6 @@ theorem card_ne_of_not_excIndex_twE6 {q : TauCeti.PrimePower} (h : ¬ ExcIndex 3
     exact isTwoPow_of_card_eq (by rw [hq]; norm_num)
   · show IsTwoPow q 3
     exact isTwoPow_of_card_eq (by rw [hq]; norm_num)
-
-theorem ringChar_ne_three_of_not_dvd_card {K : Type} [Field K] [Finite K]
-    (h : ¬ 3 ∣ Nat.card K) : ringChar K ≠ 3 := by
-  classical
-  intro h3
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K (ringChar K)
-  apply h
-  rw [Nat.card_eq_fintype_card, hn, h3]
-  exact dvd_pow_self 3 n.ne_zero
 
 section Assembly
 
@@ -113,7 +94,7 @@ theorem seitzGoodOuterHighAt_twE6_of_cubes (hF : TwE6FieldCubes) (hP : TwE6DiagP
   have hK2 : Nat.card K = q.card ^ 2 := by rw [hK, TauCeti.PrimePower.card_def]
   have hσ2 : ∀ c, σ c = c ^ q.card := fun c => by rw [hσ, TauCeti.PrimePower.card_def]
   have hpK : ringChar K ≠ 3 := by
-    refine ringChar_ne_three_of_not_dvd_card fun h => hq3 ?_
+    refine ringChar_ne_three_of_not_dvd fun h => hq3 ?_
     rw [hK2] at h
     exact Nat.prime_three.dvd_of_dvd_pow h
   obtain ⟨ψ⟩ := he
@@ -158,7 +139,7 @@ theorem twE6EightDiagCubes_of_cubes (h₄ : TwE6DiagParCubes) (h₆ : TwE6DiagNo
   have hK' : Nat.card K = 8 ^ 2 := by rw [hK]; norm_num
   have hσ' : ∀ c, σ c = c ^ 8 := fun c => by rw [hσ c]; norm_num
   have hpK : ringChar K ≠ 3 := by
-    refine ringChar_ne_three_of_not_dvd_card ?_
+    refine ringChar_ne_three_of_not_dvd ?_
     rw [hK']
     norm_num
   by_cases hR : TwE6NormalizesR K σ E

@@ -54,7 +54,7 @@ theorem mem_twoCore_of_forall_not_opposite (hclass : ∃ d₀ : G, D = {g | IsCo
   · exact Special.isPGroup_closure_pair_of_orderOf h1 h2 (Or.inl (hord ▸ h24))
   · exact Special.isPGroup_closure_pair_of_orderOf h1 h2 (Or.inr (Or.inl (hord ▸ h24)))
   · by_cases hc : Commute x ((g : G) * x * (g : G)⁻¹)
-    · have hsq := (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx)
+    · have hsq := (commute_iff_sq_eq_one (hD.mul_self_eq_one hx)
         (hD.mul_self_eq_one hcD)).1 hc
       have h1' : orderOf (x * ((g : G) * x * (g : G)⁻¹)) = 1 := by
         rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hsq) with h' | h'

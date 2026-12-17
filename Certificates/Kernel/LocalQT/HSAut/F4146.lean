@@ -31,6 +31,7 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
+import Certificates.Kernel.LocalQT.HSAutO.F4064
 
 public section
 
@@ -72,14 +73,10 @@ theorem idTab_eq : idTab 3850 = unpack 3850 12 idn := by
     have hi' : i < 3850 := by simpa [idTab] using hi
     rw [← getElem!_pos _ i hi,
       ← getElem!_pos (unpack 3850 12 idn) i (by simpa [unpack] using hi'),
-      CFSG.KS.Raw.Orb.unpack_get hi', idn, CFSG.KS.PF.pg_pidn h1 h2 hi', getElem!_pos _ i hi]
+      SporSch.unpack_getT hi', idn, CFSG.KS.PF.pg_pidn h1 h2 hi', getElem!_pos _ i hi]
     simp [idTab]
 
 theorem wfoldR_nil (L : Nat → Nat) : wfoldR L [] = idn := rfl
-
-theorem wfoldR_cons (L : Nat → Nat) (l : Nat) (ls : List Nat) :
-    wfoldR L (l :: ls) = pc (L l) (wfoldR L ls) :=
-  CFSG.KS.Raw.Orb.strictN_eq _ _
 
 theorem foldr_unpack {L : Nat → Nat} {A : Nat → Array Nat} : ∀ (ls : List Nat),
     (∀ l ∈ ls, A l = unpack 3850 12 (L l) ∧ Cn (L l)) →
@@ -88,7 +85,7 @@ theorem foldr_unpack {L : Nat → Nat} {A : Nat → Array Nat} : ∀ (ls : List 
   | l :: ls, h => by
     obtain ⟨ih1, ih2⟩ := foldr_unpack ls fun l' hl' => h l' (List.mem_cons_of_mem l hl')
     obtain ⟨h1, h2⟩ := h l List.mem_cons_self
-    rw [List.map_cons, List.foldr_cons, ih1, h1, wfoldR_cons, comp_pc h2 ih2]
+    rw [List.map_cons, List.foldr_cons, ih1, h1, HO.wfoldR_cons', comp_pc h2 ih2]
     exact ⟨rfl, cPc h2 ih2⟩
 
 theorem cX {j : Nat} (hj : j < 5) : Cn (X j) := allN_spec canon_ok j hj
@@ -151,10 +148,10 @@ theorem e_eq : eTab = unpack 3850 12 (wfoldR ly eLetters) ∧ Cn (wfoldR ly eLet
   refine foldr_unpack (A := fun l => if l = 0 then y1Tab else y2Tab) eLetters fun l hl => ?_
   have hl' : l = 0 ∨ l = 1 := by simp [eLetters] at hl; omega
   rcases hl' with rfl | rfl
-  · have e : ly 0 = X 2 := by unfold ly; rw [CFSG.KS.Raw.Orb.nIf_eq]; rfl
+  · have e : ly 0 = X 2 := by unfold ly; rw [KC.SlpM.chk_nIf]; rfl
     rw [e]
     exact ⟨by simp [y1_eq], cX (by norm_num)⟩
-  · have e : ly 1 = X 3 := by unfold ly; rw [CFSG.KS.Raw.Orb.nIf_eq]; rfl
+  · have e : ly 1 = X 3 := by unfold ly; rw [KC.SlpM.chk_nIf]; rfl
     rw [e]
     exact ⟨by simp [y2_eq], cX (by norm_num)⟩
 
@@ -168,7 +165,7 @@ theorem comp_inv_id {t r : Array Nat} (h : isInvA 3850 t r = true) :
 
 theorem cent_size {k : Nat} (hk : k < 43) : (hsCentTbl k).size = 3850 := by
   have := congrArg Array.size (hsCentTbl_eq hk)
-  simpa [natArr, unpack_size] using this
+  simpa [natArr, SporSch.RuOrbKS.unpack_sizeR] using this
 
 theorem cent_perm {k : Nat} (hk : k < 43) (hc : Cn (HC.F k)) :
     CFSG.Sporadic.SmallOddCore.permOK 3850 (hsCentTbl k) = true := by
@@ -187,7 +184,7 @@ theorem r1_bind : natArr r1T = unpack 3850 12 (R1.F 0) := by
 
 theorem r1_size : r1T.size = 3850 := by
   have := congrArg Array.size r1_bind
-  simpa [natArr, unpack_size] using this
+  simpa [natArr, SporSch.RuOrbKS.unpack_sizeR] using this
 
 theorem r1_perm : CFSG.Sporadic.SmallOddCore.permOK 3850 r1T = true := by
   rw [← tabT_natArr r1T, r1_bind]
@@ -206,10 +203,10 @@ theorem rep_pc {p q : Nat} {σ τ : Equiv.Perm (Fin 3850)}
     CFSG.Monster.B.Co2.Rep 3850 (unpack 3850 12 (pc p q)) (σ * τ) := by
   intro x
   have hqx := hq x
-  rw [CFSG.KS.Raw.Orb.unpack_get x.2] at hqx
+  rw [SporSch.unpack_getT x.2] at hqx
   have hpx := hp (τ x)
-  rw [CFSG.KS.Raw.Orb.unpack_get (τ x).2] at hpx
-  rw [CFSG.KS.Raw.Orb.unpack_get x.2, Equiv.Perm.mul_apply]
+  rw [SporSch.unpack_getT (τ x).2] at hpx
+  rw [SporSch.unpack_getT x.2, Equiv.Perm.mul_apply]
   change pg 12 (mask 12) (pcomp 3850 12 (mask 12) p q) x = _
   rw [CFSG.KS.PF.pg_pcomp (by norm_num) x.2, hqx, hpx]
 
@@ -238,7 +235,7 @@ theorem hd : Orb.Hd 3850 hsStrongArrs PairHS.baseArr 2 hsWords :=
 theorem rep_ls8 {l : Nat} (hl : l < 16) : ∃ g ∈ hsP,
     CFSG.Monster.B.Co2.Rep 3850 (unpack 3850 12 (ls8 l)) g := by
   unfold ls8 letterK
-  rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.blt_dec]
+  rw [KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec]
   by_cases h8 : l < 8
   · simp only [h8, decide_true, ↓reduceIte]
     refine ⟨_, gen_eq ▸ Orb.S_mem_Gen hd l (by rw [hsStrongArrs_size]; exact h8), ?_⟩
@@ -259,7 +256,7 @@ theorem rep_word : ∀ (ws : List Nat), (∀ l ∈ ws, l < 16) → ∃ g ∈ hsP
   | l :: ws, h => by
     obtain ⟨g, hg, hgr⟩ := rep_word ws fun l' hl' => h l' (List.mem_cons_of_mem l hl')
     obtain ⟨s, hs, hsr⟩ := rep_ls8 (h l List.mem_cons_self)
-    rw [wfoldR_cons]
+    rw [HO.wfoldR_cons']
     exact ⟨s * g, hsP.mul_mem hs hg, rep_pc hsr hgr⟩
 
 theorem rep_r1 : CFSG.Monster.B.Co2.Rep 3850 (unpack 3850 12 (R1.F 0))
@@ -296,13 +293,13 @@ theorem sift_r1 : hsSift r1T = false := by
       have htl' : t < 4 := htl
       have hbt : PairHS.baseArr[t]! = t := by interval_cases t <;> rfl
       apply Fin.ext
-      rw [← ht.apply hb, CFSG.KS.Raw.Orb.unpack_get hb]
+      rw [← ht.apply hb, SporSch.unpack_getT hb]
       have := Nat.eq_of_beq_eq_true (allN_spec hfix t htl')
       change pg 12 (mask 12) (pc (wfoldR ls8 wT) (R1.F 0)) PairHS.baseArr[t]! = PairHS.baseArr[t]!
       rw [hbt]
       exact this
     have h5 := ht.apply (i := 5) (by norm_num)
-    rw [h1, CFSG.KS.Raw.Orb.unpack_get (by norm_num)] at h5
+    rw [h1, SporSch.unpack_getT (by norm_num)] at h5
     have h55 : img (pc (wfoldR ls8 wT) (R1.F 0)) 5 = 5 := h5
     rw [h55, Nat.beq_refl] at hmove
     exact absurd hmove (by decide)
@@ -333,7 +330,7 @@ theorem nSl_spec {T PL POS SRT SRI : Nat → Nat} {G GI Y1 Y2 C cnt lo len : Nat
     ∀ i, lo ≤ i → i < lo + len → i < cnt → nPtK AG AI T PL POS SRT SRI G GI Y1 Y2 C cnt i = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_app'] at h'
+  rw [KC.C690.gcSB] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
@@ -400,7 +397,7 @@ theorem scan_of {G GI Y1 Y2 C X : Nat} (hGI : Cn GI) (hY1 : Cn Y1) (hY2 : Cn Y2)
         · rw [h1, h2, h3, h4] at h
           change strictB (pc (pc G X) GI) (fun S => bIf(Nat.beq S idn, true, Nat.beq S C)) = true
             at h
-          rw [strictB_app'] at h
+          rw [KC.C690.gcSB] at h
           cases h5 : Nat.beq (pc (pc G X) GI) idn
           · rw [h5] at h
             change Nat.beq (pc (pc G X) GI) C = true at h
@@ -430,7 +427,7 @@ theorem sizes_ok : chkSizes = true := by
   unfold chkSizes
   simp only [Bool.and_eq_true, allBelow, List.all_eq_true, List.mem_range, beq_iff_eq]
   refine ⟨⟨⟨⟨fun l hl => ?_, fun l hl => ?_⟩, ?_⟩, r1_perm⟩, r1_size⟩
-  · rw [(letter_arr hl).1, unpack_size]
+  · rw [(letter_arr hl).1, SporSch.RuOrbKS.unpack_sizeR]
   · interval_cases l
     · exact ⟨cent_perm (by norm_num) c6, cent_size (by norm_num)⟩
     · exact ⟨cent_perm (by norm_num) c7, cent_size (by norm_num)⟩
@@ -448,7 +445,7 @@ theorem conj_ok' : chkConj = true := by
   have ea : a0Tab = unpack 3850 12 (HS.F 0) := (letter_arr (l := 0) (by norm_num)).1
   rw [g_eq, ea, e_eq.1, gi_eq, comp_pc c0 ca, comp_pc e_eq.2 c0, beq_pc (cPc c0 ca) (cPc e_eq.2 c0),
     comp_inv_id (invEqK_sound x1_ok).2, conj_ok]
-  simp [unpack_size]
+  simp [SporSch.RuOrbKS.unpack_sizeR]
 
 theorem scan_ok : chkScan = true := by
   unfold chkScan

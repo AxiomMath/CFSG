@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 import CFSG.Certificates.Kernel.SporSch.LySevMat
 import CFSG.Certificates.Kernel.SporSch.LySevCbfs
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -49,7 +52,7 @@ theorem digRun_spec (DG : Nat) (cs : List Char) : ∀ i, digRun cs DG i ≠ 1048
           nIf(bAnd(Nat.ble (nat_lit 48) c, bAnd(Nat.ble c (nat_lit 57),
               Nat.beq (Nat.sub c (nat_lit 48)) fld(DG, Nat.mul (nat_lit 4) i, nat_lit 15))),
             digRun cs DG (Nat.succ i), nat_lit 1048576))) := rfl
-    rw [e, strictN_valL, nIf_eqL, nIf_eqL, bAnd_eqL, bAnd_eqL] at hi ⊢
+    rw [e, QMdlK.strictN_q, nIf_eq, nIf_eq, KC.C690.gcBA, KC.C690.gcBA] at hi ⊢
     by_cases h10 : ch = '\n'
     · have hb : Nat.beq ch.toNat 10 = true := by rw [h10]; rfl
       rw [ite_eq_left hb] at hi ⊢
@@ -104,7 +107,7 @@ private theorem padU_isPad {w S UP : Nat} (hUP : unpackL 111 w S UP = padU uArr)
   intro i hi j hj
   rw [hUP]
   unfold padU
-  rw [ofFn_get! _ hi, ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem restr_eq {w S T L H CM RM ONE LV HV X UP : Nat}
     (hc : constsOK 5 w S 111 T L H CM RM ONE LV HV = true)

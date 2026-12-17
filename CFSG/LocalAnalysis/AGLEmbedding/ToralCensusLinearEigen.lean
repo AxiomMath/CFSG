@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitBasis
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -35,13 +36,6 @@ theorem apply_eq_dotProduct_single (f : (Fin n → K) →ₗ[K] K) (x : Fin n �
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [show (Pi.single j (x j) : Fin n → K) = x j • Pi.single j 1 by
     rw [← Pi.single_smul, smul_eq_mul, mul_one], map_smul, smul_eq_mul, mul_comm]
-
-theorem linearIndependent_pair_swap {V : Type*} [AddCommGroup V] [Module K V] {x y : V}
-    (h : LinearIndependent K ![x, y]) : LinearIndependent K ![y, x] := by
-  rw [LinearIndependent.pair_iff] at h ⊢
-  intro s t hst
-  obtain ⟨h1, h2⟩ := h t s (by rw [add_comm]; exact hst)
-  exact ⟨h2, h1⟩
 
 theorem exists_det_one_commute_mulVec_eq {m : ℕ} (hm : (m : K) ≠ 0)
     {U : Matrix (Fin n) (Fin n) K} (hU : U ^ m = 1) {a b : Fin n → K}
@@ -106,7 +100,7 @@ theorem exists_mem_centralizer_mulVec_eq_of_eigen {m : ℕ} (hm : (m : K) ≠ 0)
   have hc : c ≠ 0 := by
     rintro rfl
     apply ha0
-    rw [← inv_mulVec_mulVec t a, ← hT, ha, zero_smul, Matrix.mulVec_zero]
+    rw [← RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec t a, ← hT, ha, zero_smul, Matrix.mulVec_zero]
   have hcm : c ^ m = ζ := by
     have h1 := pow_mulVec_of_mulVec_eq_smul ha m
     rw [ht, scalarMatrix_mulVec] at h1

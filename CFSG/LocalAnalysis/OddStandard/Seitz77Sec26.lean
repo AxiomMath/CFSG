@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -10,19 +14,6 @@ namespace CFSG.OddStandard.Seitz77.Sec26
 open CFSG.ComponentClassification.GoldschmidtFour
   CFSG.ComponentClassification.AschbacherTightEmbedding CFSG.ABGLocalTools CFSG.Open Subgroup
 open scoped commutatorElement Pointwise
-
-theorem zpow_involution {G : Type*} [Group G] {x : G} (hx2 : x * x = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  have ht2' : x ^ 2 = 1 := by rwa [sq]
-  have : x ^ k = x ^ (k % 2) * (x ^ 2) ^ (k / 2) := by
-    rw [← zpow_natCast, ← zpow_mul, ← zpow_add]
-    congr 1
-    push_cast
-    omega
-  rw [ht2', one_zpow, mul_one] at this
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [this, h0]; simp
-  · right; rw [this, h1]; simp
 
 theorem inf_centralizer_le_of_mem_sup {G : Type*} [Group G] {W : Subgroup G} {t x : G}
     (hW : IsElemAbelian 2 W) (htN : t ∈ normalizer (W : Set G)) (ht2 : t * t = 1)
@@ -34,14 +25,14 @@ theorem inf_centralizer_le_of_mem_sup {G : Type*} [Group G] {W : Subgroup G} {t 
     rw [← coe_mul_of_right_le_normalizer_left W (zpowers t) htN']; exact hx
   have hxy' : w * y = x := hxy
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rcases zpow_involution ht2 k with hk | hk
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 k with hk | hk
   · rw [hk, mul_one] at hxy'
     exact absurd (hxy' ▸ hw) hxW
   · rw [hk] at hxy'
     intro u hu
     refine ⟨hu.1, mem_centralizer_singleton_iff.mpr ?_⟩
     have hxu : u * x = x * u := mem_centralizer_singleton_iff.mp hu.2
-    have huw : u * w = w * u := L34.comm_of_isElemAbelian hW hu.1 hw
+    have huw : u * w = w * u := LocalAnalysis.RankThreeTheoremC.parity_comm hW hu.1 hw
     rw [← hxy'] at hxu
     have h3 : w * (u * t) = w * (t * u) := by
       calc w * (u * t) = (w * u) * t := by group
@@ -55,7 +46,7 @@ theorem card_commutator_mul_card_centralizer {G : Type*} [Group G] [Finite G] {W
     {x : G} (hW : IsElemAbelian 2 W) (hxN : x ∈ normalizer (W : Set G)) (hx2 : x * x = 1) :
     Nat.card ↥⁅W, zpowers x⁆ * Nat.card ↥(W ⊓ centralizer ({x} : Set G)) = Nat.card W := by
   have hcomm : ∀ {a b : G}, a ∈ W → b ∈ W → a * b = b * a := fun {a b} ha hb =>
-    L34.comm_of_isElemAbelian hW ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hW ha hb
   have hconj : ∀ w ∈ W, x⁻¹ * w * x ∈ W := fun w hw => (mem_normalizer_iff''.mp hxN w).mp hw
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   let f : ↥W →* G := MonoidHom.mk' (fun w => (w : G)⁻¹ * (x⁻¹ * (w : G) * x)) (by
@@ -100,7 +91,7 @@ theorem card_commutator_mul_card_centralizer {G : Type*} [Group G] [Finite G] {W
     · rw [Subgroup.commutator_le]
       intro a ha b hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-      rcases zpow_involution hx2 k with h | h
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hx2 k with h | h
       · rw [h]; simp
       · rw [h]
         refine ⟨⟨a⁻¹, W.inv_mem ha⟩, ?_⟩
@@ -124,7 +115,7 @@ theorem weak_closure_of_actions {G : Type} [Group G] [Finite G] {S W V₁ : Subg
     ∀ g : G, rightConjugate W g ≤ S → rightConjugate W g = W := by
   intro g hgS
   set U := rightConjugate W g with hU
-  have hUel : IsElemAbelian 2 U := L34.isElemAbelian_map _ hW
+  have hUel : IsElemAbelian 2 U := KC.FixBoundK.isElemAbelian_map _ hW
   have hcardU : Nat.card U = 2 ^ 8 := by rw [hU, rightConjugate_card, hcardW]
   have h32 : 32 ≤ Nat.card ↥(W ⊓ U) := by
     have h8 := hR1 U hgS hUel
@@ -138,7 +129,7 @@ theorem weak_closure_of_actions {G : Type} [Group G] [Finite G] {S W V₁ : Subg
   have hcent : ∀ u ∈ U, W ⊓ U ≤ centralizer ({u} : Set G) := by
     intro u hu x hx
     rw [mem_centralizer_singleton_iff]
-    exact (L34.comm_of_isElemAbelian hUel hu hx.2).symm
+    exact (LocalAnalysis.RankThreeTheoremC.parity_comm hUel hu hx.2).symm
   have hUY : ∀ u ∈ U, u ∈ W ⊔ zpowers t := by
     intro u hu
     by_contra hnY
@@ -167,11 +158,11 @@ theorem stronglyClosed_of_cor4 {G : Type} [Group G] [Finite G] (T : Sylow 2 G) (
   obtain ⟨U, hUV, h, hUP, hnle, hcomm⟩ :=
     goldschmidt_theorem_four_holds G T W hWT hW hweak ⟨a, ha, g, hg, hna⟩
   have hU : IsElemAbelian 2 U :=
-    L34.isElemAbelian_of_forall
-      (fun x hx y hy => L34.comm_of_isElemAbelian hW (hUV hx) (hUV hy))
+    LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hW (hUV hx) (hUV hy))
       (fun x hx => hW.2 x (hUV hx))
   have hBel : IsElemAbelian 2 (rightConjugate U h) :=
-    L34.isElemAbelian_map _ hU
+    KC.FixBoundK.isElemAbelian_map _ hU
   obtain ⟨w, hwB, hwW⟩ := Set.not_subset.mp hnle
   have h1 := hcomm w hwB
   have h2 := hR _ hUP hBel
@@ -180,33 +171,6 @@ theorem stronglyClosed_of_cor4 {G : Type} [Group G] [Finite G] (T : Sylow 2 G) (
     simpa [sq] using this
   have h3 := hlow w (hUP hwB) hwW hw2
   omega
-
-theorem exists_mem_normalizer_not_mem {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {S T : Subgroup G} (hS : IsPGroup p S) (hTS : T < S) :
-    ∃ x ∈ S, x ∈ normalizer (T : Set G) ∧ x ∉ T := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : T.subgroupOf S < ⊤ :=
-    lt_top_iff_ne_top.mpr fun h => hTS.not_ge (subgroupOf_eq_top.mp h)
-  obtain ⟨x, hx, hxT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  rw [← subgroupOf_normalizer_eq hTS.le] at hx
-  exact ⟨x, x.2, hx, hxT⟩
-
-theorem isSylowOf_top_of_normalizer_le {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {M T : Subgroup G} (hT : IsSylowOf p T M) (hN : normalizer (T : Set G) ≤ M) :
-    IsSylowOf p T ⊤ := by
-  obtain ⟨S, hTS⟩ := hT.isPGroup.exists_le_sylow
-  have hST : (S : Subgroup G) ≤ T := by
-    by_contra hne
-    obtain ⟨x, hxS, hxN, hxT⟩ :=
-      exists_mem_normalizer_not_mem S.isPGroup (lt_of_le_not_ge hTS hne)
-    have hQ := hT.eq_of_le (le_inf hTS Subgroup.le_normalizer) (inf_le_right.trans hN)
-      S.isPGroup.to_inf_left
-    exact hxT (hQ ▸ ⟨hxS, hxN⟩)
-  rw [isSylowOf_iff]
-  refine ⟨le_top, hT.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right, le_antisymm hTS hST]
-  exact S.not_dvd_index
 
 theorem isSylowOf_top_of_weakly_closed {G : Type} [Group G] [Finite G] {S W : Subgroup G}
     (hS : IsSylowOf 2 S (normalizer (W : Set G))) (hWS : W ≤ S)
@@ -220,14 +184,7 @@ theorem isSylowOf_top_of_weakly_closed {G : Type} [Group G] [Finite G] {S W : Su
       rw [mem_rightConjugate_iff] at hx
       exact (mem_normalizer_iff.mp hg x).mpr (hWS hx)
     exact (rightConjugate_eq_self_iff W g).mp (hweak g hle)
-  exact isSylowOf_top_of_normalizer_le hS hN
-
-theorem exists_sylow_eq_of_isSylowOf_top {H : Type} [Group H] [Finite H] {P : Subgroup H}
-    (hP : IsSylowOf 2 P ⊤) : ∃ S : Sylow 2 H, (S : Subgroup H) = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := hP.card_eq
-  rw [Subgroup.card_top] at h
-  exact ⟨Sylow.ofCard P h, Sylow.coe_ofCard _ _⟩
+  exact LocalAnalysis.RankThreeUC.isSylowOf_top_of_normalizer_le hS hN
 
 theorem seitz26_core {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t : G}
     (hS : IsSylowOf 2 S (normalizer (W : Set G))) (hWS : W ≤ S) (hW : IsElemAbelian 2 W)
@@ -242,7 +199,7 @@ theorem seitz26_core {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t 
     False := by
   have hSN : S ≤ normalizer (W : Set G) := hS.le
   have hweak := weak_closure_of_actions hSN hW hcardW htS ht2 hCt hcardV₁ hR2 hR1
-  obtain ⟨T, hT⟩ := exists_sylow_eq_of_isSylowOf_top (isSylowOf_top_of_weakly_closed hS hWS hweak)
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe (isSylowOf_top_of_weakly_closed hS hWS hweak)
   subst hT
   have hlow : ∀ x ∈ (T : Subgroup G), x ∉ W → x * x = 1 → 8 < Nat.card ↥⁅W, zpowers x⁆ := by
     intro x hxT hxW hx2
@@ -265,7 +222,7 @@ theorem seitz26_core {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t 
     rw [h] at hcardW
     simp at hcardW
   have hAb : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    L34.comm_of_isElemAbelian hW ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hW ha hb
   exact htW (hA T W hWne hWS hAb hclosed t htS ht2)
 
 end CFSG.OddStandard.Seitz77.Sec26

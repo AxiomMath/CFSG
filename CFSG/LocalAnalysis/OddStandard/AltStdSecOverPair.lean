@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecWreathConfig
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem WreathPair.eq_one_of_mem_inf (hH : WreathPair L z n H) (hn : 4 ≤ n) {a
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hH.comm' g.2 ha')
-  rw [center_eq_bot_of_alt hn e, Subgroup.mem_bot] at hz
+  rw [center_eq_bot_of_mulEquiv_alt hn e, Subgroup.mem_bot] at hz
   exact congrArg Subtype.val hz
 
 theorem WreathPair.cjSub_ne (hH : WreathPair L z n H) (hn : 4 ≤ n) : cjSub z H ≠ H := by

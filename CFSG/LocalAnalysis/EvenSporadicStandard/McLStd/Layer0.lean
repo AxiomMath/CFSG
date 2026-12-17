@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -14,18 +16,11 @@ namespace CFSG.EvenSporadicStandard.McLStd
 open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open CFSG.EvenSporadicStandard.Finkelstein77 (innAut)
 
-theorem center_eq_bot_mcl : center NativeSporadic.McL = ⊥ := by
-  obtain ⟨hfin, -, hsimple⟩ := CFSG.Sporadic.McL.fam_mcl_simplicity
-  refine HypOne.center_eq_bot_of_isSimpleGroup fun hp => ?_
-  have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
-  rw [CFSG.Sporadic.McL.card_McL] at h2
-  omega
-
 theorem center_eq_bot_of_isSporadic_mcl {Y : Type} [Group Y]
     (h : IsSporadic Y .McL) : center Y = ⊥ := by
   obtain ⟨e₀⟩ := h
   have e : Y ≃* NativeSporadic.McL := e₀
-  have hc := center_eq_bot_mcl
+  have hc := LocalAnalysis.AGL81TheoremCD.Section14.CentralLift.center_native_mcl
   refine eq_bot_iff.2 fun z hz => ?_
   have hz' : e z ∈ center NativeSporadic.McL := by
     rw [mem_center_iff]
@@ -48,7 +43,7 @@ theorem index_dvd_two_of_isSporadic_mcl
   have h2 : Nat.card Y = 898128000 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.McL.card_McL
-  exact HypOne.index_dvd_two_of_card_le (HypOne.conj_injective_of_center_eq_bot hZ)
+  exact HypOne.index_dvd_two_of_card_le (conj_injective_of_center_bot hZ)
     (by rw [h1, h2])
 
 theorem _root_.CFSG.EvenSporadicStandard.StdHyp.card_sylow_eq_two_mcl

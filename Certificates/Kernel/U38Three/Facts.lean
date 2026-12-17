@@ -14,15 +14,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.
   CFSG.RankThree.Native CFSG.RankThree.PartTwo.Sec4.Item434U38 CFSG.RankThree.PartOne U38Sylow U38Three
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CFSG.KC.B3S3K
 
-theorem cubeOne_iff' {a : Array ℕ} (ha : validA 513 a = true) :
-    cubeOne a = true ↔ permOfArr 513 a ^ 3 = 1 := by
-  rw [pow_three]
-  exact eqA_iff (rep_compA (rep_of_validA ha) (rep_compA (rep_of_validA ha) (rep_of_validA ha))) rep_idA
-
-theorem commAt_iff' {a b : Array ℕ} (ha : validA 513 a = true) (hb : validA 513 b = true) :
-    commAt a b = true ↔ permOfArr 513 a * permOfArr 513 b = permOfArr 513 b * permOfArr 513 a :=
-  eqA_iff (rep_compA (rep_of_validA ha) (rep_of_validA hb)) (rep_compA (rep_of_validA hb) (rep_of_validA ha))
-
 theorem perm_apply_eq' {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) {i : ℕ} (hi : i < n)
     {v : ℕ} (hv : t[i]! = v) (hvn : v < n) : g ⟨i, hi⟩ = ⟨v, hvn⟩ :=
   Fin.ext ((ht.apply hi).symm.trans hv)
@@ -66,7 +57,7 @@ theorem elem_fact {x : Equiv.Perm (Fin 513)} (hx : x ∈ Subgroup.closure (perms
   set pts := (hCert ()).pts with hpts
   have D0_rep : Rep 513 d0 (permOfArr 513 d0) := rep_of_validA d0_valid
   obtain ⟨i, hi, rfl⟩ := (hmem x).1 hx
-  have hcube : cubeOne pts[i]! = true := (cubeOne_iff' (hval i hi)).2 h3
+  have hcube : cubeOne pts[i]! = true := (CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_cubeOne_iff (hval i hi)).2 h3
   have hics : i ∈ cubeIdx pts := by
     simp only [cubeIdx, List.mem_filter, List.mem_range]
     exact ⟨hi, hcube⟩
@@ -87,7 +78,7 @@ theorem elem_fact {x : Equiv.Perm (Fin 513)} (hx : x ∈ Subgroup.closure (perms
     exact fun h => h4 ((eqA_iff (rep_of_validA (hval i hi)) (rep_compA D0_rep D0_rep)).1 h)
   simp only [hx1, hx2, hx3, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hck'
   obtain ⟨hcd, hlen⟩ := hck'
-  refine ⟨(commAt_iff' (hval i hi) d0_valid).1 hcd, ?_⟩
+  refine ⟨(CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_commAt_iff (hval i hi) d0_valid).1 hcd, ?_⟩
   set F := (cubeIdx pts).filter fun j => commAt pts[i]! pts[j]! with hF
   have hmemF : ∀ j, j ∈ F ↔ j < pts.size ∧ cubeOne pts[j]! = true ∧ commAt pts[i]! pts[j]! = true := by
     intro j
@@ -101,7 +92,7 @@ theorem elem_fact {x : Equiv.Perm (Fin 513)} (hx : x ∈ Subgroup.closure (perms
     rw [Finset.mem_coe, hSf, Finset.mem_image]
     refine ⟨j, ?_, rfl⟩
     rw [List.mem_toFinset, hmemF]
-    exact ⟨hj, (cubeOne_iff' (hval j hj)).2 hy3, (commAt_iff' (hval i hi) (hval j hj)).2 hyc⟩
+    exact ⟨hj, (CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_cubeOne_iff (hval j hj)).2 hy3, (CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_commAt_iff (hval i hi) (hval j hj)).2 hyc⟩
   calc _ ≤ (↑Sf : Set (Equiv.Perm (Fin 513))).ncard := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = Sf.card := Set.ncard_coe_finset Sf
     _ ≤ 9 := hSf9
@@ -116,9 +107,9 @@ theorem L_le_X :
   rw [← lb_eq] at s4
   rintro _ (rfl | rfl)
   · exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2
-      ((commAt_iff' la_valid d0_valid).1 comm_l.1), sift3_mem (rep_of_validA la_valid) s3⟩
+      ((CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_commAt_iff la_valid d0_valid).1 comm_l.1), sift3_mem (rep_of_validA la_valid) s3⟩
   · exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2
-      ((commAt_iff' lb_valid d0_valid).1 comm_l.2), sift3_mem (rep_of_validA lb_valid) s4⟩
+      ((CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_commAt_iff lb_valid d0_valid).1 comm_l.2), sift3_mem (rep_of_validA lb_valid) s4⟩
 
 theorem cent_eq : Subgroup.closure (permsA 513 cGens) =
       Subgroup.centralizer ({permOfArr 513 d0} : Set (Equiv.Perm (Fin 513))) ⊓ X' ∧
@@ -184,8 +175,8 @@ theorem L_simple : IsSimpleGroup (Subgroup.closure (permsA 513 #[la, lb])) := by
   have hlab : ∀ j : Fin 9, la[(j : ℕ)]! = pa[(j : ℕ)]! ∧ lb[(j : ℕ)]! = pb[(j : ℕ)]! := fun j => by
     have e := Orb.allN_iff.1 ch810201LP j j.2
     simp only [Bool.and_eq_true] at e
-    rw [la_eq, lb_eq, hpa, hpb, Orb.unpack_get (by omega : (j : ℕ) < 513),
-      Orb.unpack_get (by omega : (j : ℕ) < 513), Orb.unpack_get j.2, Orb.unpack_get j.2]
+    rw [la_eq, lb_eq, hpa, hpb, SporSch.unpack_getT (by omega : (j : ℕ) < 513),
+      SporSch.unpack_getT (by omega : (j : ℕ) < 513), SporSch.unpack_getT j.2, SporSch.unpack_getT j.2]
     exact ⟨Nat.eq_of_beq_eq_true e.1, Nat.eq_of_beq_eq_true e.2⟩
   have h9 : 9 ≤ 513 := by norm_num
   refine CFSG.Sporadic.FischerOddCore.isSimpleGroup_of_famHom (MonoidHom.id _) (s := Fin.castLE h9)
@@ -238,7 +229,7 @@ theorem facts :
         Set (Equiv.Perm (Fin 513))) ∧
     Nat.card ↥(Subgroup.centralizer ({permOfArr 513 U38Three.d0} : Set (Equiv.Perm (Fin 513))) ⊓ X') =
       1512 := by
-  refine ⟨fix_of d0_valid s0.2, (cubeOne_iff' d0_valid).1 d0_facts.2.1, fun h => ?_,
+  refine ⟨fix_of d0_valid s0.2, (CFSG.LocalAnalysis.GLTheoremA.CatB.ys07_cubeOne_iff d0_valid).1 d0_facts.2.1, fun h => ?_,
     mem_U38G_of_sift1 d0_valid s0.1, H_le, ?_, fun x hx h3 h1 h2 h4 => elem_fact hx h3 h1 h2 h4,
     L_le_X, L_card, L_simple, le_normalizer_L, by rw [← cent_eq.1, cent_eq.2]⟩
   · have h' : eqA 513 d0 (idA 513) = true := (eqA_iff (rep_of_validA d0_valid) rep_idA).2 h

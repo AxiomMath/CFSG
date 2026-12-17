@@ -38,8 +38,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46Sec6
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD7Main
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abMain
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapMain
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -84,30 +82,17 @@ public import Certificates.Certificate109
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2200
-public import Certificates.Certificate2202
-public import Certificates.Certificate2204
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2221
 public import Certificates.Certificate2272
 public import Certificates.Certificate2332
 public import Certificates.Certificate3085
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
-public import Certificates.Certificate3167
-public import Certificates.Certificate3169
-public import Certificates.Certificate3170
 public import Certificates.Certificate9309
 public import Certificates.Certificate9310
 public import Certificates.Certificate9313
 public import Certificates.Certificate9314
-public import Certificates.Certificate10019
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abACase
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abBMain
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8cMain
@@ -130,7 +115,6 @@ public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8G2
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Ly
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.GLS.Bg.Rank
 public import CFSG.GH74.GLS.IVK.KI2
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
@@ -186,7 +170,6 @@ public import CFSG.LocalAnalysis.OddStandard.RouteWBalanced
 public import CFSG.LocalAnalysis.OddStandard.RouteWStd
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAFromMain
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Main
-public import CFSG.LocalAnalysis.OddStandard.Seitz77Weights16
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveEnd
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Excl
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Mathieu
@@ -213,6 +196,8 @@ public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate2027
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
 
 public section
 

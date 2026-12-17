@@ -45,10 +45,10 @@ theorem j2CardNe51840_holds : J2CardNe51840 := by
     have hz'C : z' ∈ Subgroup.centralizer ({z'} : Set ↥K) :=
       Subgroup.mem_centralizer_singleton_iff.mpr rfl
     have h5 : 5 ∣ Nat.card (Subgroup.centralizer ({z'} : Set ↥K)) := by
-      have h := orderOf_dvd_card_of_mem _ hg'C
+      have h := Subgroup.orderOf_dvd_natCard _ hg'C
       rwa [show orderOf g' = 5 from (Subgroup.orderOf_coe g').symm.trans hg5] at h
     have h2 : 2 ∣ Nat.card (Subgroup.centralizer ({z'} : Set ↥K)) := by
-      have h := orderOf_dvd_card_of_mem _ hz'C
+      have h := Subgroup.orderOf_dvd_natCard _ hz'C
       rwa [show orderOf z' = 2 from orderOf_eq_prime (by rw [pow_two]; exact hz'2) hz'1] at h
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 5 2) h5 h2
   have hKdvd : Nat.card ↥K ∣ 51840 := by

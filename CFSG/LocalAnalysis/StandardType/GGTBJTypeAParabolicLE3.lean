@@ -10,80 +10,6 @@ open CFSG CFSG.Assembly CFSG.Monster.B.Geometry
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem cI_mem_closure_singleton_eq {E : Type} [Group E] {g t : E}
-    (hg : g * g = 1) (ht : t ∈ Subgroup.closure ({g} : Set E)) : t = 1 ∨ t = g := by
-  refine Subgroup.closure_induction (p := fun t _ => t = 1 ∨ t = g) ?_ ?_ ?_ ?_ ht
-  · intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    exact Or.inr hx
-  · exact Or.inl rfl
-  · intro x y hx hy ihx ihy
-    rcases ihx with hx1 | hxg <;> rcases ihy with hy1 | hyg
-    · exact Or.inl (by simp [hx1, hy1])
-    · exact Or.inr (by simp [hx1, hyg])
-    · exact Or.inr (by simp [hxg, hy1])
-    · exact Or.inl (by rw [hxg, hyg]; exact hg)
-  · intro x hx ih
-    rcases ih with hx1 | hxg
-    · exact Or.inl (by rw [hx1]; exact inv_one)
-    · exact Or.inr (by rw [hxg]; exact inv_eq_of_mul_eq_one_right hg)
-
-private theorem cI_refl_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {φ : MulAut ↥Bs} (hr : GGIsReflection p φ) : φ ≠ 1 := by
-  have : Finite ↥Bs := Finite.of_injective (Subtype.val : ↥Bs → G) Subtype.val_injective
-  have : Nonempty ↥Bs := ⟨(1 : ↥Bs)⟩
-  rintro rfl
-  obtain ⟨-, hc⟩ := hr
-  simp only [MulAut.one_apply] at hc
-  have hc' : Nat.card {b : ↥Bs // True} * p = Nat.card ↥Bs := by simpa using hc
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun _ => trivial)] at hc'
-  have hpos : 0 < Nat.card ↥Bs := Nat.card_pos
-  have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-  nlinarith
-
-private theorem cI_reflConjSimple_subsingleton {G : Type} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {Λ : Type} [Nonempty Λ]
-    (φ : Λ → MulAut ↥Bs) (hA : A = Subgroup.closure (Set.range φ))
-    (hrefl : ∀ i, GGIsReflection p (φ i)) (hsub : Subsingleton Λ) :
-    GGReflConjSimple p A φ := by
-  let i₀ : Λ := Classical.arbitrary Λ
-  intro t ht hr
-  rw [hA] at ht
-  have hrange : Set.range φ = {φ i₀} := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact Set.mem_singleton_iff.mpr (congrArg φ (hsub.allEq i i₀))
-    · rintro rfl
-      exact ⟨i₀, rfl⟩
-  rw [hrange] at ht
-  have hg : φ i₀ * φ i₀ = 1 := by
-    have h := (hrefl i₀).1
-    simpa [pow_two] using h
-  have ht' : t = 1 ∨ t = φ i₀ := cI_mem_closure_singleton_eq hg ht
-  rcases ht' with h | h
-  · exact absurd h (cI_refl_ne_one hr)
-  · exact ⟨1, Subgroup.one_mem _, i₀, by rw [h]; group⟩
-
-private theorem cI_isElemAbelian {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) : IsElemAbelian p Bs := by
-  have hcomm : ∀ a b : Bs, a * b = b * a := by
-    intro a b
-    apply Additive.ofMul.injective
-    apply ι.injective
-    change ι (Additive.ofMul a + Additive.ofMul b) =
-      ι (Additive.ofMul b + Additive.ofMul a)
-    rw [map_add, map_add, add_comm]
-  have hpow : ∀ b : Bs, b ^ p = 1 := by
-    intro b
-    apply Additive.ofMul.injective
-    apply ι.injective
-    rw [ofMul_pow, map_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod p),
-      ZMod.natCast_self, zero_smul, ofMul_one, map_zero]
-  have h := isElemAbelian_range hcomm hpow Bs.subtype
-  rwa [Subgroup.range_subtype] at h
-
 private theorem cI_parabolicRestricted
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp : p ≠ 2) {Bs X J : Subgroup G} {n c : ℕ} (hrc : 1 ≤ n - c)
@@ -244,7 +170,7 @@ private theorem cI_sideDatum_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
   have hMC : GGIntCartan M C := by rw [hM, hC]; exact ggIntCartan_A n
   have hWMJ : GGIsWeylMatrix MJ := by
     rw [hMJ_eq]
-    exact l05nBL_weyl_reindex (ggResII_isWeyl_A (by omega : 1 ≤ n - 1)) eJ.symm
+    exact l05nTn_weyl_reindex (ggResII_isWeyl_A (by omega : 1 ≤ n - 1)) eJ.symm
   have hMJ_sub : ∀ j j' : Jset, MJ.M j j' = M.M j j' := fun _ _ => rfl
   have hBs : IsElemAbelian p Bs := cI_isElemAbelian ι
   obtain ⟨⟨fJ, hfJ⟩, hALJ, hconjJ⟩ :=
@@ -313,7 +239,7 @@ private theorem cI_leviSideDatumLE3 {G : Type} [Group G] [Finite G] {p : ℕ} [F
   have hMC : GGIntCartan M C := by rw [hM, hC]; exact ggIntCartan_A n
   have hWMJ : GGIsWeylMatrix MJ := by
     rw [hMJ_eq]
-    exact l05nBL_weyl_reindex (ggResII_isWeyl_A hrc) eJ.symm
+    exact l05nTn_weyl_reindex (ggResII_isWeyl_A hrc) eJ.symm
   have hMJ_sub : ∀ j j' : Jset, MJ.M j j' = M.M j j' := fun _ _ => rfl
   have hS1 : 2 ≤ S.card := by omega
   have hS2 : S.card ≤ 3 := by omega

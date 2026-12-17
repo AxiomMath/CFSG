@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldBasic
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,8 +36,8 @@ theorem four_le_card_sup_zpowers {u v : X} (hu : u * u = 1) (hv : v * v = 1) (hu
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
       exact (Commute.zpow_zpow (show Commute u v from hc) i j).eq)
   obtain ⟨k, hk⟩ := hD.isPGroup.exists_card_eq
-  have huD : u ∈ zpowers u ⊔ zpowers v := mem_sup_left (mem_zpowers u)
-  have hvD : v ∈ zpowers u ⊔ zpowers v := mem_sup_right (mem_zpowers v)
+  have huD : u ∈ zpowers u ⊔ zpowers v := Subgroup.mem_sup_left (mem_zpowers u)
+  have hvD : v ∈ zpowers u ⊔ zpowers v := Subgroup.mem_sup_right (mem_zpowers v)
   have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu) hu1
   have hne1 : Nat.card ↥(zpowers u ⊔ zpowers v) ≠ 1 := by
     intro h
@@ -71,11 +80,6 @@ theorem three_le_pRank_of_le {F H : Subgroup X} (hF : IsElemTwo F) (h8 : 8 ≤ N
       _ = Nat.card B := hB.symm
       _ ≤ Nat.card H := card_le_card_group B
   exact le_csSup hbdd hmem
-
-theorem mem_normalizer_of_map_conj_le {A : Subgroup X} {g : X}
-    (h : A.map (MulAut.conj g).toMonoidHom ≤ A) : g ∈ normalizer (A : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  exact eq_of_le_of_card_ge h (by rw [card_map_of_injective (MulAut.conj g).injective])
 
 theorem exists_conj_mem_sylow {Q : Subgroup X} (hQ : IsPGroup 2 Q) (P : Sylow 2 X) :
     ∃ c : X, ∀ q ∈ Q, c * q * c⁻¹ ∈ (P : Subgroup X) := by
@@ -146,23 +150,9 @@ theorem isElemTwo_of_sq {B : Subgroup X} (h : ∀ b ∈ B, b * b = 1) : IsElemTw
   calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
     _ = y * x := by rw [mul_inv_rev, hx', hy']
 
-theorem two_mul_card_le_of_lt {H K : Subgroup X} (hHK : H ≤ K) (hne : H ≠ K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := card_dvd_of_le hHK
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hm
-    exact Nat.card_pos.ne' hm
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hm
-    exact hne (eq_of_le_of_card_ge hHK hm.le)
-  rw [hm, mul_comm]
-  exact Nat.mul_le_mul_left _ (by omega)
-
 theorem eight_le_card_sup_zpowers {A : Subgroup X} {y : X} (hA : Nat.card A = 4) (hy : y ∉ A) :
     8 ≤ Nat.card ↥(A ⊔ zpowers y) := by
-  have h := two_mul_card_le_of_lt (le_sup_left : A ≤ A ⊔ zpowers y) fun h =>
+  have h := OddStandard.SmallF3.Omega.C10.two_mul_card_le (le_sup_left : A ≤ A ⊔ zpowers y) fun h =>
     hy (h ▸ (le_sup_right : zpowers y ≤ A ⊔ zpowers y) (mem_zpowers y))
   omega
 
@@ -257,7 +247,7 @@ theorem nonempty_heldCor32Data
     (h64 : HeldSylowElementarySixtyFour) (hZ : HeldSylowCenterTwo)
     (hOut : HeldOuterInvolutionRank) {a : X} (ha2 : orderOf a = 2)
     (hLa : L ≤ centralizer ({a} : Set X)) : Nonempty (HeldCor32Data X L) := by
-  have haN : a ∈ normalizer (L : Set X) := mem_normalizer_of_commute fun x hx =>
+  have haN : a ∈ normalizer (L : Set X) := normalizer_of_commute fun x hx =>
     (mem_centralizer_singleton_iff.mp (hLa hx)).symm
   obtain ⟨S, hS, haS⟩ := exists_isSylowTwoIn_mem haN ha2
   have hT2 : IsPGroup 2 ↥(S ⊓ L) := hS.isPGroup.to_le inf_le_left
@@ -266,7 +256,7 @@ theorem nonempty_heldCor32Data
   obtain ⟨z, hzT, hz2, hzS⟩ := exists_center_involution e hZ hS
   have hCn : S ≤ normalizer ((S ⊓ centralizer (L : Set X) : Subgroup X) : Set X) := by
     intro s hs
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨hyS, hyC⟩ := mem_inf.mp hy
     refine mem_inf.mpr ⟨mul_mem (mul_mem hs hyS) (inv_mem hs), ?_⟩
@@ -286,7 +276,7 @@ theorem nonempty_heldCor32Data
   have hne : S ⊓ centralizer (L : Set X) ≠ ⊥ := fun h => ha1 (by
     rw [h] at haC
     exact (mem_bot).mp haC)
-  obtain ⟨t, htC, ht2, htZ⟩ := exists_central_involution hS.isPGroup inf_le_left hCn hne
+  obtain ⟨t, htC, ht2, htZ⟩ := exists_involution_center hS.isPGroup inf_le_left hCn hne
   obtain ⟨htS, htC'⟩ := mem_inf.mp htC
   exact ⟨⟨S, E, z, t, hS, hET, hTE, hE, hE64, isThreeConnected_sylow e h64 hZ hOut hS, hzT, hz2,
     hzS, htS, fun l hl => mem_centralizer_singleton_iff.mpr
@@ -343,7 +333,7 @@ theorem L_le
     have hFc : Nat.card F = 8 := by rw [hF.2]; norm_num
     refine (inf_le_right.trans fun x hx => ?_).trans
       (d.normalizer_le hGW (hFE.trans d.E_le_S) (d.hE.mono hFE) (by rw [hFc]))
-    exact mem_normalizer_of_commute fun y hy => ((mem_centralizer_iff.mp hx) y hy).symm
+    exact normalizer_of_commute fun y hy => ((mem_centralizer_iff.mp hx) y hy).symm
   · intro B hBT hB4 hB2
     have hBS : B ≤ d.S := hBT.trans inf_le_left
     have ht1 : d.t * d.t = 1 := by rw [← pow_two, ← d.ht2, pow_orderOf_eq_one]
@@ -358,7 +348,7 @@ theorem L_le
     refine le_trans ?_ (d.normalizer_le hGW hB'S hB'e (eight_le_card_sup_zpowers hB4 htB))
     intro g hg
     obtain ⟨hgL, hgB⟩ := mem_inf.mp hg
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup, MonoidHom.map_zpowers]
     refine sup_le_sup (le_of_eq (mem_normalizer_iff_map_conj_eq.mp hgB)) (le_of_eq ?_)
     congr 1
@@ -443,7 +433,7 @@ theorem exists_elem_ge
       have hyS : y ∈ d.S := d.E_le_S hyE
       have hAy : ∀ x ∈ A, ∀ w ∈ zpowers y, x * w = w * x := by
         rw [← hAeq]
-        refine commute_sup_left ?_ ?_
+        refine sup_mul_comm ?_ ?_
         · intro x hx w hw
           obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
           obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hw
@@ -600,8 +590,8 @@ theorem false_of_wGroup_ne_bot
   have hKN : K ≤ normalizer (L : Set X) := fun k hk => (mem_coreActionKernel.mp hk).1
   have hKO : N ≤ normalizer ((K ⊔ O : Subgroup X) : Set X) := by
     rw [hNeq]
-    refine sup_le (fun n hn => mem_normalizer_of_map_conj_le ?_)
-      (fun o ho => mem_normalizer_of_map_conj_le ?_)
+    refine sup_le (fun n hn => mem_normalizer_of_map_le ?_)
+      (fun o ho => mem_normalizer_of_map_le ?_)
     · rw [Subgroup.map_sup]
       refine sup_le_sup ?_ (le_of_eq (mem_normalizer_iff_map_conj_eq.mp (hNLO hn)))
       rintro _ ⟨k, hk, rfl⟩
@@ -617,7 +607,7 @@ theorem false_of_wGroup_ne_bot
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group
       rw [heq]
-      exact mul_mem (mul_mem (mem_sup_left hk) (mem_sup_right h1)) (mem_sup_right (inv_mem ho))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right h1)) (Subgroup.mem_sup_right (inv_mem ho))
   have hSKO : d.S ⊓ (K ⊔ O) ≤ P := by
     intro q hq
     obtain ⟨hqS, hqKO⟩ := mem_inf.mp hq
@@ -678,7 +668,7 @@ theorem false_of_wGroup_ne_bot
       refine hSKO (mem_inf.mpr ⟨hg, ?_⟩)
       rw [hν]
       have hνN : (m⁻¹ * m')⁻¹ ∈ N := inv_mem (mul_mem (inv_mem hmN) hm'N)
-      have := (mem_normalizer_iff.mp (hKO hνN) p).mp (mem_sup_left (mem_inf.mp hp).2)
+      have := (mem_normalizer_iff.mp (hKO hνN) p).mp (Subgroup.mem_sup_left (mem_inf.mp hp).2)
       rwa [inv_inv] at this
   have htop : GeneralizedFitting.subgroup X = ⊤ := GSLit.generalizedFitting_eq_top_of_simple
   let eF : GeneralizedFitting.subgroup X ≃* X := (MulEquiv.subgroupCongr htop).trans topEquiv

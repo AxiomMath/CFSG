@@ -1,22 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB.InnU6
-
-theorem card_comap_of_surjective {G S : Type} [Group G] [Group S] [Finite G] [Finite S]
-    {π : G →* S} (hπ : Function.Surjective π) (H : Subgroup S) :
-    Nat.card (H.comap π) = Nat.card π.ker * Nat.card H := by
-  have h1 := Subgroup.card_mul_index (H.comap π)
-  have h2 := Subgroup.card_mul_index H
-  have h3 := Subgroup.card_ker_mul_card_range π
-  rw [MonoidHom.range_eq_top.2 hπ, Subgroup.card_top] at h3
-  rw [Subgroup.index_comap_of_surjective (H := H) hπ] at h1
-  have key : Nat.card (H.comap π) * H.index = (Nat.card π.ker * Nat.card H) * H.index := by
-    rw [h1, mul_assoc, h2, h3]
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) key
 
 theorem exists_two_normal {G S : Type} [Group G] [Group S] [Finite G] {π : G →* S}
     (hπ : Function.Surjective π) (hk : Nat.card π.ker = 3)

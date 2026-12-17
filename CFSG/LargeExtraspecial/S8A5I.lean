@@ -1,12 +1,15 @@
 module
 
 public import CFSG.LargeExtraspecial.S8A5B
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -72,23 +75,6 @@ theorem card_omegaGroup_minus_four {V : Type*} [AddCommGroup V] [Module (ZMod 2)
   rw [hcard]
   norm_num
 
-theorem commutatorElement_mul_mul_of_commute {X : Type*} [Group X] {a b z w : X}
-    (hza : Commute z a) (hzb : Commute z b) (hwa : Commute w a) (hwb : Commute w b)
-    (hzw : Commute z w) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  have hzc : Commute z (a * b * a⁻¹ * b⁻¹) :=
-    ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have hwc : Commute w (a * b * a⁻¹ * b⁻¹) :=
-    ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹ = z * (a * w) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by
-        group
-    _ = z * (w * a) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by rw [← hwa.eq]
-    _ = z * w * (a * b * a⁻¹) * (z⁻¹ * b⁻¹) * w⁻¹ := by group
-    _ = z * w * (a * b * a⁻¹) * (b⁻¹ * z⁻¹) * w⁻¹ := by rw [(hzb.inv_inv).eq]
-    _ = (z * w) * (a * b * a⁻¹ * b⁻¹) * z⁻¹ * w⁻¹ := by group
-    _ = w * (z * (a * b * a⁻¹ * b⁻¹) * z⁻¹) * w⁻¹ := by rw [hzw.eq]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hzc.eq, mul_inv_cancel_right, hwc.eq, mul_inv_cancel_right]
-
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem Rbar_le_commutator_sup_Nbar' (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
@@ -117,7 +103,7 @@ theorem Rbar_le_commutator_sup_Nbar' (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
     exact ⟨c, hc, rfl⟩
   have e : r = (c : S.O) * ((c⁻¹ * ⟨r, hr⟩ : Rbar S g t) : S.O) := by simp
   rw [e]
-  exact mul_mem (mem_sup_left hc') (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left hc') (Subgroup.mem_sup_right h1)
 
 variable {H : Hyp4 S g} {C : Cons311 S g} {t : S.O} {ht : t ∈ S.Lbar g} {ht1 : t ≠ 1}
   {hVQ : ¬ V S g t ≤ S.Qa g}
@@ -142,7 +128,7 @@ theorem eq_t_of_commute_Rbar (D : Std H C ht ht1 hVQ) {σ : S.O}
   have hfχ : ∀ x : S.Qt, (f (χ (Submodule.Quotient.mk x)) : S.Qt) =
       (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x := by
     intro x
-    rw [hf, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, hψ,
+    rw [hf, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, hψ,
       Submodule.liftQ_apply, hψ₀ap]
   have hsurj : ∀ v : Vt S g t, ∃ x : S.Qt, χ (Submodule.Quotient.mk x) = v := by
     intro v
@@ -163,7 +149,7 @@ theorem eq_t_of_commute_Rbar (D : Std H C ht ht1 hVQ) {σ : S.O}
     intro x
     rw [← hfχ, hc, LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul,
       coe_chi_apply_mk]
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exfalso
     apply hσ1
     apply Subtype.ext
@@ -235,7 +221,7 @@ theorem eq_t_of_commSpace_eq_of_comm (D : Std H C ht ht1 hVQ) (hm2 : D.m = 2)
         rw [commutatorElement_def, commutatorElement_def]
         group
       rw [h1, hza, hzb]
-      exact commutatorElement_mul_mul_of_commute (hta.zpow_left i).inv_left
+      exact commutatorElement_mul_left_central (hta.zpow_left i).inv_left
         (htb.zpow_left i).inv_left (hta.zpow_left j).inv_left (htb.zpow_left j).inv_left
         (((Commute.refl t).zpow_zpow i j).inv_left.inv_right)
     calc ⁅a, b⁆ * σ = σ * ⁅a, b⁆ * σ⁻¹ * σ := by rw [e]
@@ -260,7 +246,7 @@ theorem apply_sub_mem_Vt_of_comm_Nbar (D : Std H C ht ht1 hVQ) {σ : S.O} (hσM 
   have hfixA := clSub_inf_fixSub_Abar Hk Ck htk ht1 hVQk (card_Abar_mul H hk D.hA)
   rw [Nbar_mul, Vt_mul] at hfixA
   have hσp : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa ((k : G) * g)) :=
-    apply_mem_clSub_of_apply_cl_eq hakQ (conj_ne_z' S k.2 H.conj_ne) hσM hσc hp
+    S6.apply_mem_clSub_of_fix hakQ (conj_ne_z' S k.2 H.conj_ne) hσM hσc hp
   have hmem : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p ∈ S.clSub (S.QG ⊓ S.Qa ((k : G) * g)) ⊓
       fixSub S (S.Lbar ((k : G) * g) ⊓ Nbar S g t) := by
     refine ⟨Submodule.sub_mem _ hσp hp, (mem_fixSub S).mpr fun α hα => ?_⟩
@@ -307,7 +293,7 @@ theorem not_comm_Nbar_of_bad (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     rw [← hcs] at h1
     obtain ⟨y, hy⟩ := mem_commSpace.mp h1
     rw [OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq, sub_self] at hy
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne hy.symm
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne hy.symm
   exact hσ1 (eq_t_of_commSpace_eq_of_comm D hm2 hmin hσM hσt hσ1' hσV hcs hN)
 
 theorem exists_Nbar_conj_eq_mul_of_bad (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
@@ -328,7 +314,7 @@ theorem exists_Nbar_conj_eq_mul_of_bad (hCE : CentralExtInput.{u}) (hNo : NoA2 S
   have hz' : n * σ * n⁻¹ * σ⁻¹ ∈ zpowers t := by
     have := inv_mem hz
     rwa [show (σ * n * σ⁻¹ * n⁻¹)⁻¹ = n * σ * n⁻¹ * σ⁻¹ by group] at this
-  rcases eq_one_or_eq_of_mem_zpowers htt hz' with h | h
+  rcases mem_zpowers_involution htt hz' with h | h
   · exfalso
     apply hne
     calc n * σ = n * σ * n⁻¹ * σ⁻¹ * (σ * n) := by group

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -10,24 +13,6 @@ open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem pCoreOf_centralizer_ne_bot {v : G} (hv1 : v ≠ 1) (hv2 : v ^ 2 = 1) :
-    pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hvC : v ∈ Subgroup.centralizer ({v} : Set G) := mem_centralizer_of_mul_conj_eq (by group)
-  have hC : Subgroup.centralizer ({v} : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hP : IsPGroup 2 (Subgroup.zpowers v) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hv2 hv1, pow_one])
-  have hle : Subgroup.zpowers v ≤ pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2) (Subgroup.zpowers_le.mpr hvC) hC
-      hP
-  intro h
-  rw [h] at hle
-  exact hv1 ((Subgroup.mem_bot).mp (hle (Subgroup.mem_zpowers v)))
 
 theorem isSubnormal_L_fsuM (hyp : Hyp10 G T L I) : IsSubnormal L (fsuM T L) :=
   IsSubnormal.step (SecA.le_fsuL0 T L) (SecA.normal_fsuL0 hyp.fsu.maximal.1)
@@ -51,9 +36,9 @@ theorem exists_cComp_gt (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   obtain ⟨-, -, hV2, -⟩ := hdec t ht htn
   have hvV : v ∈ fsuVM T L I := commutator_le_left_of_le_normalizer
     ((SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)) hv
-  have hH := pCoreOf_centralizer_ne_bot hv1 ((SecA.isElemAbelian_fsuVM hyp).2 v hvV)
+  have hH := H13.kzPCoreCentralizerNeBot_kz3 hv1 ((SecA.isElemAbelian_fsuVM hyp).2 v hvV)
   have hLH : L ≤ Subgroup.centralizer ({v} : Set G) := fun l hl =>
-    mem_centralizer_of_mul_conj_eq (by
+    mem_centralizer_singleton_of_conj_eq (by
       rw [Subgroup.mem_centralizer_iff.mp (hV2 hv) l hl, mul_inv_cancel_right])
   have hLloc : L ∈ lFamily (T ⊓ Subgroup.centralizer ({v} : Set G)) :=
     cComp_mem_of_le hyp.fsu.maximal.1.2.1 le_sup_left (sup_le_sup_left inf_le_left _)
@@ -86,6 +71,6 @@ theorem exists_cComp_gt (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hJs : IsSubnormal J (Subgroup.centralizer ({v} : Set G)) :=
     IsSubnormal.step (le_of_mem_cComp hJ) hJn (IsSubnormal.refl _)
   exact not_subnormal_of_mem_cComp hJ (lt_of_le_of_ne hLJ hLJne) hyp.fsu.maximal.1.2.1.1
-    hyp.fsu.maximal.1.2.1.2.1 (A3.subnormal_trans hLJs hJs)
+    hyp.fsu.maximal.1.2.1.2.1 (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hLJs hJs)
 
 end CFSG.Quasithin.Vol2.Ch10.SecC

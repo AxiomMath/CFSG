@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeLS
 import CFSG.CGT.PushingUpLit.BHS5.AmbientConj
 import CFSG.Quasithin.Background.C41PfU
 public import CFSG.Quasithin.Background.Module
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -446,7 +447,7 @@ theorem naturalSectionOn_top_of_offender
   have hqC : CFSG.IsQuasisimple ↥(autL W L) :=
     CFSG.Quasithin.C41Pf.isQuasisimple_of_mulEquiv_alt (by omega) e
   have hq : CFSG.Open.IsQuasisimple ↥(autL W L) :=
-    CFSG.Quasithin.B1Red.isQuasisimple_to_open hqC
+    GLTheoremA.T263.DX.open_of_native hqC
   have hnorm : ∀ y ∈ autTop W, ∀ l ∈ autL W L, y * l * y⁻¹ ∈ autL W L :=
     InternalSec.autOn_normal_of (U := W) (Y := ⊤) (L := L)
       (by rw [Subgroup.normalizer_eq_top L])

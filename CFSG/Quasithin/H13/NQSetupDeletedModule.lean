@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesAlt
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.Quasithin.H13.NQTermInternalModule
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,9 +43,6 @@ theorem card_filter_fix_twoVecFive :
       6 := by
   decide +kernel
 
-theorem eq_one_of_ne_zero_zmod_two : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by
-  decide
-
 theorem card_altStab_weight_two {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (hΩ : Fintype.card Ω = 5) (v : Ω → ZMod 2)
     (hv : (Finset.univ.filter fun ω => v ω ≠ 0).card = 2) : Nat.card (altStab v) = 6 := by
@@ -59,7 +58,7 @@ theorem card_altStab_weight_two {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     rw [← Finset.sum_filter_ne_zero]
     have h1 : ∑ ω ∈ Finset.univ.filter (fun ω => v ω ≠ 0), v ω =
         ∑ ω ∈ Finset.univ.filter (fun ω => v ω ≠ 0), (1 : ZMod 2) :=
-      Finset.sum_congr rfl fun ω hω => eq_one_of_ne_zero_zmod_two _ (Finset.mem_filter.mp hω).2
+      Finset.sum_congr rfl fun ω hω => zmod2_eq_one _ (Finset.mem_filter.mp hω).2
     rw [h1, Finset.sum_const, hv]
     decide
   set e₁ : Ω ≃ Fin 5 := Fintype.equivFinOfCardEq hΩ

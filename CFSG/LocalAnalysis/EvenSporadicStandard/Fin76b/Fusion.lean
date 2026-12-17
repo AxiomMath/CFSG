@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Config
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem z_not_square : ¬ ∃ g : G, g * g = z := by
   obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (zpowers_le.2 h.z_cent) hgz
   have hcz : c * a = a * c := by
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl
     · simp
     · exact (h.z_comm_of_mem_A ha).symm
   have hsq : (a * c) * (a * c) = a * a * (c * c) := by
@@ -47,7 +49,7 @@ theorem z_not_square : ¬ ∃ g : G, g * g = z := by
       _ = a * (a * c) * c := by rw [hcz]
       _ = a * a * (c * c) := by group
   have hcc : c * c = 1 := by
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl
     · simp
     · exact h.z_sq
   rw [hsq, hcc, mul_one] at hg
@@ -96,13 +98,13 @@ theorem center_T {x : G} (hx : x ∈ T₀ ⊔ zpowers z)
     (hc : ∀ y ∈ T₀ ⊔ zpowers z, y * x = x * y) : x = 1 ∨ x = z ∨ x = t ∨ x = z * t := by
   obtain ⟨s, hs, hxs | hxs⟩ := (h.mem_T_iff).1 hx
   · have hsc : ∀ y ∈ T₀, y * s = s * y := fun y hy => by
-      have := hc y (mem_sup_left hy)
+      have := hc y (Subgroup.mem_sup_left hy)
       rwa [hxs] at this
     rcases h.center_le s hs hsc with h1 | h1
     · exact Or.inl (hxs.trans h1)
     · exact Or.inr (Or.inr (Or.inl (hxs.trans h1)))
   · have hsc : ∀ y ∈ T₀, y * s = s * y := fun y hy => by
-      have h1 := hc y (mem_sup_left hy)
+      have h1 := hc y (Subgroup.mem_sup_left hy)
       rw [hxs] at h1
       have h2 : y * s * z = s * y * z := by
         calc y * s * z = y * (s * z) := by group
@@ -141,8 +143,8 @@ variable {G : Type*} [Group G] {A : Subgroup G} {z t : G} {T₀ : Subgroup G}
 include h in
 theorem normalizer_dichotomy {x : G} (hx : x ∈ normalizer ((T₀ ⊔ zpowers z : Subgroup G) : Set G)) :
     (x * z * x⁻¹ = z ∧ x * t * x⁻¹ = t) ∨ (x * z * x⁻¹ = z * t ∧ x * t * x⁻¹ = t) := by
-  have hzT : z ∈ T₀ ⊔ zpowers z := mem_sup_right (mem_zpowers z)
-  have htT : t ∈ T₀ ⊔ zpowers z := mem_sup_left h.t_mem
+  have hzT : z ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
+  have htT : t ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_left h.t_mem
   obtain ⟨hz1, hz2⟩ := conj_central_of_normalizer hx hzT (h.z_central_T)
   obtain ⟨ht1, ht2⟩ := conj_central_of_normalizer hx htT (h.t_central_T)
   have hz1' := h.center_T hz1 hz2
@@ -176,7 +178,7 @@ theorem normalizer_dichotomy {x : G} (hx : x ∈ normalizer ((T₀ ⊔ zpowers z
     obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
       (zpowers_le.2 h.z_cent) hxc
     have hct : c * t * c⁻¹ = t := by
-      rcases mem_zpowers_sq_eq_one h.z_sq hc with hc1 | hc1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with hc1 | hc1
       · rw [hc1]; simp
       · have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right h.z_sq
         rw [hc1, hzi, ← h.t_comm_z, mul_assoc, h.z_sq, mul_one]
@@ -339,8 +341,8 @@ theorem false_of_sylow [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b
     (hT : ¬ 2 ∣ (T₀ ⊔ zpowers z).index) : False := by
   have hT2 := h.T_pgroup
   have hrel := h.T₀_relIndex_T
-  have hzT : z ∈ T₀ ⊔ zpowers z := mem_sup_right (mem_zpowers z)
-  have hztT : z * t ∈ T₀ ⊔ zpowers z := mul_mem hzT (mem_sup_left h.t_mem)
+  have hzT : z ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
+  have hztT : z * t ∈ T₀ ⊔ zpowers z := mul_mem hzT (Subgroup.mem_sup_left h.t_mem)
   have hztT₀ : z * t ∉ T₀ := fun hm => h.z_not_mem_T₀ (by
     simpa [h.t_sq] using mul_mem hm (inv_mem h.t_mem))
   obtain ⟨g, hg⟩ := exists_conj_mem_complement hnonab hT2 hT le_sup_left hrel hzT
@@ -433,7 +435,7 @@ theorem mem_T_of_two_group [Finite G] {x : G} (hx : x ∈ centralizer ({z} : Set
     rw [hj, hi]; exact Nat.le_of_dvd (by positivity) hdvd2
   have heq : T = T' := Subgroup.eq_of_le_of_card_ge le_sup_left hle
   rw [heq]
-  exact mem_sup_right (mem_zpowers x)
+  exact Subgroup.mem_sup_right (mem_zpowers x)
 
 end InnerConfig
 
@@ -460,7 +462,7 @@ theorem exists_swap [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b �
       exact mem_subgroupOf.1 this
     have : Group.IsNilpotent (Q : Subgroup G) := Q.isPGroup.isNilpotent
     have hnc : NormalizerCondition (Q : Subgroup G) := Group.normalizerCondition_of_isNilpotent
-    obtain ⟨y, hyN, hyn⟩ := IsConcreteLE.exists_of_lt (hnc TQ hTQne)
+    obtain ⟨y, hyN, hyn⟩ := exists_mem_notMem_of_lt (hnc TQ hTQne)
     have hxN : (y : G) ∈ normalizer ((T₀ ⊔ zpowers z : Subgroup G) : Set G) := by
       have : y ∈ (normalizer ((T₀ ⊔ zpowers z : Subgroup G) : Set G)).subgroupOf
           (Q : Subgroup G) := by

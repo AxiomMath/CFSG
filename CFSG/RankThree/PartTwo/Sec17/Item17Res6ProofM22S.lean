@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofM22
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -156,11 +157,11 @@ theorem oTwoCY0_eq_kimg [(kerAO2 A Y₀).Normal] {a : ↥Y₀} (ha : (a : G) ∈
     exact mk_inclusion_eq_iff_mk_eq _ _
   have hmemY : ∀ x, x ∈ imgY0 A Y₀ Y₀ ↔ ∃ y : ↥Y₀, ι y = x := by
     intro x
-    rw [mem_imgY0_iff' le_rfl]
+    rw [mem_imgY0_iff le_rfl]
     exact ⟨fun ⟨y, _, hy⟩ => ⟨y, hy⟩, fun ⟨y, hy⟩ => ⟨y, y.2, hy⟩⟩
   have hmemTα : ∀ x, x ∈ imgY0 A Y₀ T ↔ ∃ y : ↥Y₀, κ y ∈ V ∧ ι y = x := by
     intro x
-    rw [mem_imgY0_iff' hTY]
+    rw [mem_imgY0_iff hTY]
     exact ⟨fun ⟨y, hyT, hy⟩ => ⟨y, (hmemT y).mp hyT, hy⟩,
       fun ⟨y, hyV, hy⟩ => ⟨y, (hmemT y).mpr hyV, hy⟩⟩
   have hκsurj : ∀ z, ∃ y : ↥Y₀, κ y = z := QuotientGroup.mk'_surjective _
@@ -269,7 +270,7 @@ theorem item1717One_of_m22
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hSQ : S ∈ scriptQ A (lB A) := h.mem_qStar_two.prop.1.1
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hSQ.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 h.le_normalizer_y0
   have hZ : Subgroup.center (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀) = ⊥ := by
     obtain ⟨e⟩ := hΛ
     obtain ⟨⟨-, hM22z⟩, -⟩ := Sec13.sporadicModels131
@@ -287,7 +288,7 @@ theorem item1717One_of_m22
     · intro h3
       have hd := Subgroup.card_map_dvd (S.subgroupOf M) (actQ Y₀)
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv] at hd
-      exact Proof171.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
+      exact Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2 (h3.trans hd)
     · rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
       have hbAL : (b : G) ∈ A ⊓ L := Subgroup.mem_subgroupOf.mp hb
       refine Subgroup.mem_normalizer_fintype fun z hz => ?_
@@ -304,7 +305,7 @@ theorem item1717One_of_m22
   have hR2 : IsPGroup 2 R := ((hS2.to_le inf_le_left).comap_subtype).map _
   have hRmax : R ∈ maxInvariantPiSubgroups ⊤ B (piCompl 3) := by
     refine ⟨⟨le_top, (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr
-      (Proof171.not_three_dvd_of_isPGroup_two hR2), hBR⟩, fun X hX hRX => ?_⟩
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hR2), hBR⟩, fun X hX hRX => ?_⟩
     have hX3 : ¬ 3 ∣ Nat.card X := (isPiSubgroup_piCompl_iff Nat.prime_three X).mp hX.2.1
     exact le_kimg_of_le h h142 hLsurj hAnorm (isPGroup_two_of_m22 hΛ hB9 X hX.2.2 hX3) hX.2.2
       hRX
@@ -326,7 +327,7 @@ theorem item1717One_of_m22
   have hιeq : ∀ y y' : ↥Y₀, ι y = ι y' ↔ κ y = κ y' := fun y y' => mk_inclusion_eq_iff_mk_eq y y'
   have hmemα : ∀ x, x ∈ imgY0 A Y₀ (S ⊓ Y₀) → ∃ y : ↥Y₀, κ y ∈ R ∧ ι y = x := by
     intro x hx
-    obtain ⟨y, hy, rfl⟩ := (mem_imgY0_iff' inf_le_right x).mp hx
+    obtain ⟨y, hy, rfl⟩ := (mem_imgY0_iff inf_le_right x).mp hx
     exact ⟨y, mem_kimg.mpr ⟨y, hy, rfl⟩, rfl⟩
   have hRcomm : ∀ u ∈ R, ∀ v ∈ R, u * v = v * u := fun u hu v hv =>
     congrArg Subtype.val (hRel.toIsMulCommutative.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
@@ -391,8 +392,8 @@ theorem item1717One_of_m22
       exact hy'
     rw [hOa, hOb]
     refine le_bot_iff.mp fun x hx => ?_
-    obtain ⟨y, hyTa, rfl⟩ := (mem_imgY0_iff' hTaY x).mp hx.1
-    obtain ⟨y', hy'Tb, hy'e⟩ := (mem_imgY0_iff' hTbY _).mp hx.2
+    obtain ⟨y, hyTa, rfl⟩ := (mem_imgY0_iff hTaY x).mp hx.1
+    obtain ⟨y', hy'Tb, hy'e⟩ := (mem_imgY0_iff hTbY _).mp hx.2
     have hyy' : κ y' = κ y := (hιeq y' y).mp hy'e
     have hy0 : κ y ∈ Va ⊓ Vb := ⟨hmemTa y hyTa, hyy' ▸ hmemTb y' hy'Tb⟩
     rw [hθ0, Subgroup.mem_bot] at hy0

@@ -6,6 +6,7 @@ public import CFSG.LieType.SteinbergBRSemidirectSLEven
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.Quasithin.Vol2.Ch10SecA312AB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,11 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.A312A
 open CFSG.Open CFSG.SectionRank CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem isSimpleGroup_of_stated {Y : Type} [Group Y] {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
-    {n p f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y t n p f) : IsSimpleGroup Y :=
-  (CFSG.LieType.Simplicity.fam_classical_converse Y
-    ((CFSG.Milestones.fam_classical_model_membership_alltags Y).2 ⟨t, n, p, f, h⟩)).2.2
 
 theorem isSimpleGroup_alt {Y : Type} [Group Y] {n : ℕ} (hn : n = 5 ∨ n = 6) (h : IsAlt n Y) :
     IsSimpleGroup Y := by
@@ -31,7 +27,7 @@ theorem isQuasisimple_of_isSL2 {Y : Type} [Group Y] {p : ℕ} (hp : p.Prime) (hp
     (h : IsSL2 p Y) : CFSG.IsQuasisimple Y := by
   obtain ⟨e⟩ := h
   have : Fact p.Prime := ⟨hp⟩
-  have hq := CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le (K := ZMod p)
+  have hq := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (F := ZMod p)
     (by rw [Nat.card_eq_fintype_card, ZMod.card]; omega)
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq
 
@@ -39,7 +35,7 @@ theorem not_isPGroup_quotient {T B : Subgroup X} (hB : B ∈ lFamily T) (W : Sub
     [W.Normal] (hW : IsPGroup 2 W) : ¬ IsPGroup 2 (↥B ⧸ W) := by
   intro hQ
   have hBc : quasithinIsCComponent B (B ⊔ T) := hB
-  apply not_isPGroup_of_perfect hBc.2.1 hBc.1
+  apply not_isPGroup_two_of_perfect hBc.2.1 hBc.1
   intro b
   obtain ⟨k, hk⟩ := hQ (QuotientGroup.mk b)
   have hmem : b ^ 2 ^ k ∈ W := by
@@ -85,14 +81,14 @@ theorem false_of_hat_types {B : Subgroup X} (W : Subgroup ↥B) [W.Normal] (hW :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hq, hZ3, ⟨eA⟩⟩ := hH
   have hWle : W ≤ CFSG.pCore 2 ↥B :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance hW
+    SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance hW
   have hle : CFSG.pCore 2 ↥B ≤ W := by
     set N := (CFSG.pCore 2 ↥B).map (QuotientGroup.mk' W) with hN
     have hn : N.Normal :=
       (inferInstance : (CFSG.pCore 2 ↥B).Normal).map _ (QuotientGroup.mk'_surjective W)
     have hNp : IsPGroup 2 N := (CFSG.pCore_isPGroup (p := 2) (G := ↥B)).map _
     have hbot : N = ⊥ := by
-      rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hn with h | h
+      rcases LocalCores.quasisimple_normal_subgroups hq hn with h | h
       · exfalso
         apply not_isPGroup_two_of_quasisimple hq
         rw [h] at hNp
@@ -139,10 +135,10 @@ theorem false_of_list {T B V : Subgroup X} (hB : B ∈ lFamily T)
       (⟨-, p, hp, hp3, hSL, -⟩ | ⟨h6, -⟩ | ⟨hH, -⟩) | ⟨p, hp, hp3, ⟨W, hWn, hW, hY⟩, -⟩ |
       ⟨h6, -⟩ | ⟨h5, -⟩ | ⟨⟨W, hWn, hW, hY⟩, -⟩ | ⟨⟨W, hWn, hW, hY⟩ | ⟨W, hWn, hW, hY⟩, -⟩
   · exact hsimp (isSimpleGroup_alt (Or.inl rfl) h5)
-  · exact hsimp (isSimpleGroup_of_stated h32)
+  · exact hsimp (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h32)
   · exact hsimp (isSimpleGroup_alt (Or.inr rfl) h6)
   · exact hquas hH.1
-  · exact hsimp (isSimpleGroup_of_stated h2)
+  · exact hsimp (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h2)
   · exact hsimp (isSimpleGroup_alt (Or.inl rfl) h5)
   · exact hquas (isQuasisimple_of_isSL2 hp hp3 hSL)
   · exact hsimp (isSimpleGroup_alt (Or.inr rfl) h6)
@@ -160,7 +156,7 @@ theorem false_of_list {T B V : Subgroup X} (hB : B ∈ lFamily T)
   · have : CFSG.IsExtraspecial 2 ↥W := hW.1
     have hW2 : IsPGroup 2 W := IsPGroup.of_card hW.2
     exact false_of_center_card_two W hW2 (CFSG.IsExtraspecial.center_order_p 2 ↥W)
-      (isSimpleGroup_of_stated hY) (not_isPGroup_quotient hB W hW2) hVB hV hBV hcomm hV1 hc
+      (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hY) (not_isPGroup_quotient hB W hW2) hVB hV hBV hcomm hV1 hc
   · have hW2 : IsPGroup 2 W := fun w =>
       ⟨1, by rw [pow_one]; exact pow_eq_one_of_elemAbelian hW w⟩
     exact false_of_hat_types W hW2 hY htypes

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4Nor
 public import CFSG.Quasithin.Vol2.KGFactC31J4
 import CFSG.Adapters.StatedQuasisimple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -51,7 +53,7 @@ theorem concl_of_L5block [Finite A] {S M₀ R M V : Subgroup A} (h : Setup S M�
     rw [Subgroup.coe_pow, pow_one, pow_two, Subgroup.coe_one]
     exact hsq g g.2)⟩
   have hH2 : ¬ IsPGroup 2 ↥H := fun h2 =>
-    h.hM₀ne (eq_bot_of_perfect_of_isPGroup h.hper (by rw [hM₀eq]; exact h2))
+    h.hM₀ne (eq_bot_of_perfect_two h.hper (by rw [hM₀eq]; exact h2))
   have hOE : pCoreOf 2 H = E := pCoreOf_eq_of_max hEH hEn hE2 hmax hH2
   have hVE : V = E := by
     have hVO := h.hVO
@@ -96,7 +98,7 @@ theorem m4Branch
   intro A _ _ S M₀ R M V h hS κ hκ hNR hB
   have hF := CFSG.Sporadic.J4.j4Facts
   have hc := chkF_true
-  have hk := chkKW_true
+  have hk := CertificateChecks.KernelJ4M4F.chkKW_ok
   have hO := map_pCoreOf_le h hκ hNR
   rw [pCoreOf_M4 hF.mat hc hcard] at hO
   have hRX : R ≤ CFSG.Quasithin.KGJ4.M4.map κ := Subgroup.le_normalizer.trans hNR

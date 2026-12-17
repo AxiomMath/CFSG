@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Residuals
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25PerfInputs
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
 public import CFSG.Quasithin.H13.NQCatLieOverRank1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -88,7 +91,7 @@ theorem le_M_of_act (hI : In625) (d : Dat625 T M L V n l DL K) (kf1 : OutTwoNilp
       simpa using this
     exact d.mem_M_of_mem_KT hI kf1 h23 ht₀ ht₀K hy.2 (hact y hy) (hact _ hyt)
   intro h hh
-  obtain ⟨y, hy, t, ht, rfl⟩ := exists_mul_of_mem_sup_ch625 hTKT (hH₂ hh)
+  obtain ⟨y, hy, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTKT (hH₂ hh)
   have hyY : y ∈ Y := by
     refine ⟨?_, hy⟩
     have e : y = (y * t) * t⁻¹ := by group
@@ -274,7 +277,7 @@ theorem res625Lie_of (h331 : Stmt3_3_1) (he22 : E2.E22StatementNoN)
   ·
     have hX₁top : X₁ = ⊤ := by
       rw [hXtop] at hX₁sub
-      rcases (A3.subnormal_top_iff.mp hX₁sub).eq_bot_or_top_of_isSimpleGroup hsimp with h0 | h0
+      rcases (IsSubnormal.top_iff.mp hX₁sub).eq_bot_or_top_of_isSimpleGroup hsimp with h0 | h0
       · exact absurd h0 hX₁ne
       · exact h0
     set f₁ : ↥K₁ →* KBar K :=
@@ -316,7 +319,7 @@ theorem res625Lie_of (h331 : Stmt3_3_1) (he22 : E2.E22StatementNoN)
         Is3D4 2 k (KBar K) ∨ Is2F4 k (KBar K)) → False := by
       intro h2
       obtain ⟨B, _, f, hf, m, hB⟩ := hP (KBar K) hsimp ⟨k, hk, h2⟩ _ hSyl X hSX hXtop X₁ hX₁X
-        (E2.isSubnormal_subgroupOf_of_open hX₁sub) hX₁perf hX₁ne
+        (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hX₁sub) hX₁perf hX₁ne
       exact hno K₁ hK₁c ⟨B, inferInstance, f.comp g, hf.comp hgs, m, hB.1, Or.inl hB⟩
     rcases htype with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
     · exact hrank1 (Or.inl h1)

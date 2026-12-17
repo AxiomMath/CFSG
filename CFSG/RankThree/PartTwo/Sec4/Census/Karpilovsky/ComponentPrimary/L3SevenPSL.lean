@@ -87,13 +87,9 @@ theorem htr_mem : ∀ (i j : Fin 3) (hij : i ≠ j),
   obtain ⟨x, -, rfl⟩ := List.mem_map.1 hy
   exact Subgroup.subset_closure ⟨_, rfl⟩
 
-theorem card_pg_le :
-    Finite (PG 4 l37Rels) ∧ Nat.card (PG 4 l37Rels) ≤ 1876896 :=
-  Certificates.certificate291420
-
 theorem nonempty_pg_equiv :
     Nonempty (PG 4 l37Rels ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 7)) := by
-  obtain ⟨hfin, hcard⟩ := card_pg_le
+  obtain ⟨hfin, hcard⟩ := Certificates.certificate291420
   exact Coordinator.L37.nonempty_mulEquiv_psl_of_presented l37Rels gSL hrel_central htr_mem hcard
 
 theorem quot_projSL {G : Type*} [Group G] (h : Fin 4 → G)

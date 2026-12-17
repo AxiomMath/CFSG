@@ -5,6 +5,8 @@ public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 import CFSG.Adapters.LieModelSimple
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -13,28 +15,6 @@ namespace CFSG.SeitzReduction.F4Pilot
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
-
-theorem statedClassicalModel_of_lieModel_psp {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSp n p f) : StatedClassicalModel X .PSp n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem isSimpleGroup_of_lieModel_PSp {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSp n p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-
-theorem center_eq_bot_of_isQuasisimple {X : Type*} [Group X] (hq : IsQuasisimple X)
-    (hs : IsSimpleGroup X) : center X = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    have : Nontrivial (X ⧸ center X) := hq.2.1.toNontrivial
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (X ⧸ center X)
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    rw [QuotientGroup.eq, h]
-    exact mem_top _
 
 section Induced
 
@@ -150,11 +130,6 @@ theorem isComponent_map_fixedProjection {D : Subgroup (fixedSubgroup τ)} (hD : 
     MonoidHom.ext fun _ => rfl
   rwa [map_map, hcomp] at htrans
 
-theorem isPGroup_zpowers_of_pow_eq_one {u : K} {k : ℕ} (hu : u ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers u) := by
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hu)
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 end Image
 
 section TwoFree
@@ -199,7 +174,7 @@ theorem odd_card_center_of_twoFree {D : Subgroup (fixedSubgroup τ)} (hτ : orde
         have h' : τ z = z⁻¹ := eq_inv_of_mul_eq_one_right h
         rw [h', hzinv]
       · rw [map_mul, hττ, ← hcomm]
-  have hU := hodd (zpowers w) (isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hw2))
+  have hU := hodd (zpowers w) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using hw2))
     (by
       rw [zpowers_le, mem_centralizer_iff]
       intro h _
@@ -297,7 +272,7 @@ theorem twoFree_centerQuotientAut {D : Subgroup (fixedSubgroup τ)} (hD : IsComp
     have h2 : u * ι d * u⁻¹ * (ι d)⁻¹ = 1 := congrArg Subtype.val h1
     calc u * ι d = (u * ι d * u⁻¹ * (ι d)⁻¹) * (ι d * u) := by group
       _ = ι d * u := by rw [h2, one_mul]
-  have hU1 := hodd (zpowers u) (isPGroup_zpowers_of_pow_eq_one hun)
+  have hU1 := hodd (zpowers u) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hun)
     (by
       rw [zpowers_le, mem_centralizer_iff]
       rintro _ ⟨g, hg, rfl⟩
@@ -311,10 +286,10 @@ end TwoFree
 theorem catSp6Covers : CatSp6Covers := by
   intro K _ _ hK τ hτ f D hD hD6
   have : Group.IsPerfect K := hK.1
-  have hZD : center D = ⊥ := center_eq_bot_of_isQuasisimple hD.1 (isSimpleGroup_of_lieModel_PSp hD6)
+  have hZD : center D = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1 (ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hD6)
   obtain ⟨hD', ⟨e⟩⟩ := isComponent_map_fixedProjection hD hZD
   refine ⟨orderOf_centerQuotientAut hτ, centerQuotientAut_mem_range,
-    D.map (centerFixedProjection τ), hD', LieType.CurtisTits.lieModel_of_mulEquiv e hD6,
+    D.map (centerFixedProjection τ), hD', LieModel.of_mulEquiv e hD6,
     fun hodd => ⟨odd_card_center_of_twoFree hτ hodd, twoFree_centerQuotientAut hD hτ hodd⟩⟩
 
 end CFSG.SeitzReduction.F4Pilot

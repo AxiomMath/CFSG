@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.DiagPlanes
 public import CFSG.LieType.SeitzGeneration.UnitaryTwoInnerEx
 public import CFSG.RankThree.PartOne.CTP.SeitzUToral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -125,7 +126,7 @@ theorem exists_plane_psu_diag (hU : UnitaryFieldData ℓ f K) (hn : 5 ≤ n) (hp
     exact hgen₀
   · rintro x ⟨hx, hx1⟩
     refine ⟨fun h1 => hx1 ?_, hmap ▸ Subgroup.mem_map_of_mem π hx⟩
-    obtain ⟨i, j, rfl⟩ := exists_zpow_pair_of_mem_closure hab hx
+    obtain ⟨i, j, rfl⟩ := StandardType.mem_closure_pair_zpow_mul hab hx
     obtain ⟨hi, hj⟩ := hind i j h1
     rw [zpow_eq_one_of_dvd hap hi, zpow_eq_one_of_dvd hbp hj, one_mul]
 

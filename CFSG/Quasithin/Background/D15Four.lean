@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.D15Twelve
 public import CFSG.Quasithin.Background.D14Normal
 public import CFSG.Quasithin.Vol2.Ch3Sec1D12
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -21,10 +24,10 @@ theorem commutator_pCoreOf_le (h : D11Hyp G₁ G₂ T V M₂) (hmp : MinParaboli
   set R := pCoreOf 2 G₁ with hRdef
   set R₂ := pCoreOf 2 G₂ with hR₂def
   set P := oTwoUpper G₂ with hPdef
-  have hRT : R ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₁
+  have hRT : R ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₁
   have hRG₂ : R ≤ G₂ := hRT.trans h.sylow₂.1
   have hR2 : IsPGroup 2 R := pCoreOf_isPGroup 2 G₁
-  have hPres : P = twoResidual G₂ := (F6.twoResidual_eq_oTwoUpper G₂).symm
+  have hPres : P = twoResidual G₂ := (H13.twoResidual_eq_oTwoUpper_bridge G₂).symm
   have hYG₂ : conjClosure R G₂ ≤ G₂ := conjClosure_le fun g hg r hr =>
     G₂.mul_mem (G₂.mul_mem hg (hRG₂ hr)) (G₂.inv_mem hg)
   rcases hmp.le_kerIn_or_twoResidual_le hYG₂ (le_normalizer_conjClosure R G₂) with hker | hres
@@ -38,7 +41,7 @@ theorem commutator_pCoreOf_le (h : D11Hyp G₁ G₂ T V M₂) (hmp : MinParaboli
   have hx' : g⁻¹ * x * g ∈ R₂ :=
     (Subgroup.mem_normalizer_iff''.mp (le_normalizer_pCoreOf 2 G₂ hg) x).mp hx
   have hxG₁ : g⁻¹ * x * g ∈ G₁ :=
-    ((B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂).trans h.sylow₁.1) hx'
+    ((pCoreOf_le_of_isSylowTwoOf h.sylow₂).trans h.sylow₁.1) hx'
   have hc : ⁅g⁻¹ * x * g, r⁆ ∈ R ⊓ R₂ := by
     refine ⟨?_, ?_⟩
     · have h1 : (g⁻¹ * x * g) * r * (g⁻¹ * x * g)⁻¹ ∈ R :=
@@ -90,7 +93,7 @@ theorem commutator_le_centerOf (h : D11Hyp G₁ G₂ T V M₂)
   set R₂ := pCoreOf 2 G₂ with hR₂def
   set U := conjClosure V G₂ with hUdef
   set P := oTwoUpper G₂ with hPdef
-  rw [F6.twoResidual_eq_oTwoUpper G₂]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge G₂]
   have hRR₂ : ¬ R ≤ R₂ := fun hle =>
     h.not_thompsonJ_le_pCoreOf hnff ((B6.thompsonJ_le _).trans hle)
   have hR₂P : ⁅R₂, P⁆ ≤ R ⊓ R₂ := commutator_pCoreOf_le h hmp hRR₂ hC
@@ -105,7 +108,7 @@ theorem commutator_le_centerOf (h : D11Hyp G₁ G₂ T V M₂)
   set I := ⁅U, P⁆ with hIdef
   have hIU : I ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp (hPG₂.trans hG₂U)
   have hG₂I : G₂ ≤ Subgroup.normalizer (I : Set G) :=
-    D14.le_normalizer_commutator hG₂U (le_normalizer_oTwoUpper G₂)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hG₂U (le_normalizer_oTwoUpper G₂)
   set W := I ⊓ Subgroup.centralizer (R₂ : Set G) with hWdef
   have hWU : W ≤ U := inf_le_left.trans hIU
   have hG₂W : G₂ ≤ Subgroup.normalizer (W : Set G) := fun g hg =>

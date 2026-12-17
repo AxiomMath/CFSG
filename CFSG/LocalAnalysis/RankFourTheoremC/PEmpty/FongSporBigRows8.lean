@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigSecSound
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalTransport
-public import Certificates.Certificate40347
 public import CFSG.Sporadic.Bridge.HNSurj
+import Certificates.Kernel.MatCert.HN11.Glue
+public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData7
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Blueprint CFSG.SectionRank
 
 theorem secW_HN_11 : SecW NativeSporadic.HN 11 :=
   SClaim.secW_of_check (specP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2 hn_11_claims
-    Certificates.certificate40347
+    CertificateChecks.KernelMC.HN11.sec
 
 theorem row_HN_11 :
     KFactSporLocalRow .HN 11 := by

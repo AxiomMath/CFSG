@@ -31,12 +31,12 @@ theorem sign_eq_one
 
 theorem four_dvd_support_of_even_involution
     {X : Type*} [Fintype X] [DecidableEq X] (g : Equiv.Perm X)
-    (h2 : g ^ 2 = 1) (heven : g.sign = 1) : 4 ∣ g.support.card := by
-  have hd := Equiv.Perm.two_dvd_card_support h2
+    (h2 : g ^ 2 = 1) (heven : g.sign = 1) : 4 ∣ g.supportFinset.card := by
+  have hd := Equiv.Perm.two_dvd_card_supportFinset h2
   have hs := Equiv.Perm.sign_of_pow_two_eq_one h2
   rw [g.card_fixedPoints, g.sum_cycleType,
-    Nat.sub_sub_self (Finset.card_le_univ g.support), heven] at hs
-  have hp : Even (g.support.card / 2) :=
+    Nat.sub_sub_self (Finset.card_le_univ g.supportFinset), heven] at hs
+  have hp : Even (g.supportFinset.card / 2) :=
     (neg_one_pow_eq_one_iff_even (by decide : (-1 : ℤˣ) ≠ 1)).mp hs.symm
   obtain ⟨k, hk⟩ := hp
   refine ⟨k, ?_⟩
@@ -56,7 +56,7 @@ theorem fixed_card_mod_four
     rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
     rfl
   rw [hf, hc, p.sum_cycleType]
-  have hle := Finset.card_le_univ p.support
+  have hle := Finset.card_le_univ p.supportFinset
   omega
 
 end FiveTransitive.SimpleActionEven

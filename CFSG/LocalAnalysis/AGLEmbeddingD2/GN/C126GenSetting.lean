@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -33,29 +37,6 @@ structure GenSetting (H T M V Y : Subgroup G) (hV : IsElemAbelian 2 V) : Prop wh
 omit [Finite G] in
 theorem charTwo_of_pCore_le {X U : Subgroup G} (hF : CharTwo X) (hQU : pCoreOf 2 X ≤ U)
     (hUX : U ≤ X) : CharTwo U := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hF hUX hQU
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hB
-  have h2 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h3 := Subgroup.relIndex_mul_card A B
-  have h4 : A ⊓ (B ⊔ A) = A := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
-theorem twoResidual_mono {A B : Subgroup G} (h : A ≤ B) : twoResidual A ≤ twoResidual B := by
-  have hBn : A ≤ Subgroup.normalizer (twoResidual B : Set G) :=
-    h.trans (le_normalizer_twoResidual B)
-  have hn : A ≤ Subgroup.normalizer ((A ⊓ twoResidual B : Subgroup G) : Set G) := fun g hg =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg, hBn hg⟩
-  have h2 : ∀ y ∈ A, ∃ k : ℕ, y ^ 2 ^ k ∈ A ⊓ twoResidual B := fun y hy => by
-    obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient B y (h hy)
-    exact ⟨k, A.pow_mem hy _, hk⟩
-  exact (twoResidual_le_of_isTwoQuotient inf_le_left hn h2).trans inf_le_right
 
 @[expose] def R₁ (H T : Subgroup G) : Subgroup G := pCoreOf 2 H ⊔ baum T
 
@@ -90,10 +71,10 @@ omit [Finite G] in
 theorem not_H_le_C : ¬ H ≤ Subgroup.centralizer (V : Set G) := fun h =>
   s.hJ ((thompsonJ_le T).trans (s.hT.1.trans h))
 
-theorem Q_le_T : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf s.hT
+theorem Q_le_T : pCoreOf 2 H ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf s.hT
 
 theorem Q_le_C : pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) :=
-  MinParabolic.pCoreOf_le_centralizer s.red
+  A4.pCoreOf_le_centralizer_of_isTwoReducedIn s.red
 
 theorem T_inf_C : T ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 H :=
   s.min.inf_centralizer_eq_pCoreOf s.red s.not_H_le_C
@@ -103,7 +84,7 @@ theorem R_le_T : R₁ H T ≤ T := sup_le s.Q_le_T (C1GN.baum_le T)
 theorem R_pGroup : IsPGroup 2 (R₁ H T) := s.hT.2.1.to_le s.R_le_T
 
 theorem thompsonJ_R : thompsonJ (R₁ H T) = thompsonJ T :=
-  B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum T).trans (baum_le_R₁ H T)) s.R_le_T
+  GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' T).trans (baum_le_R₁ H T)) s.R_le_T
 
 theorem baum_R : baum (R₁ H T) = baum T := by
   ext x
@@ -182,11 +163,6 @@ theorem exists_order_three : ∃ x ∈ Y, orderOf x = 3 := by
   exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
 end GenSetting
-theorem isSolvable_of_isPGroup_two {K : Subgroup G} (h : IsPGroup 2 K) :
-    Group.IsSolvable ↥K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := h.isNilpotent
-  infer_instance
 
 namespace GenSetting
 
@@ -207,7 +183,7 @@ theorem P₁_le_normalizer : Y ⊔ R₁ H T ≤ Subgroup.normalizer (Y : Set G) 
 omit [Finite G] in
 theorem card_P₁ : Nat.card ↥(Y ⊔ R₁ H T) * Nat.card ↥(Y ⊓ R₁ H T) =
     Nat.card Y * Nat.card (R₁ H T) :=
-  card_sup_mul_card_inf_of_le_normalizer s.R_le_normalizer
+  GroupTheory.card_sup_mul_card_inf_of_normalizes s.R_le_normalizer
 
 theorem relIndex_R_P₁ : (R₁ H T).relIndex (Y ⊔ R₁ H T) = 3 := by
   have h1 := Subgroup.relIndex_mul_card (R₁ H T) (Y ⊔ R₁ H T)
@@ -255,7 +231,7 @@ theorem not_Y_le_normalizer_baum : ¬ Y ≤ Subgroup.normalizer (baum T : Set G)
   have hS : baum T ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 ((C1GN.baum_le T).trans s.hT.1) hH
       (s.hT.2.1.to_le (C1GN.baum_le T))
-  exact s.hJ ((B6.thompsonJ_le_baum T).trans (hS.trans s.Q_le_C))
+  exact s.hJ ((C5.thompsonJ_le_baum' T).trans (hS.trans s.Q_le_C))
 
 theorem not_P₁_le_normalizer : ¬ Y ⊔ R₁ H T ≤ Subgroup.normalizer (R₁ H T : Set G) := by
   intro h
@@ -306,12 +282,12 @@ theorem isSolvable_Y : Group.IsSolvable ↥Y := by
     isSolvable_of_isPGroup_two ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
   have h3 : Group.IsSolvable ↥(Subgroup.zpowers x) := inferInstance
   rw [s.Y_eq_sup hxY hx3]
-  exact A3.isSolvable_sup_of_le_normalizer hN
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hN
 
 theorem isSolvable_P₁ : Group.IsSolvable ↥(Y ⊔ R₁ H T) := by
   have h1 := s.isSolvable_Y
   have h2 := isSolvable_of_isPGroup_two s.R_pGroup
-  exact A3.isSolvable_sup_of_le_normalizer s.R_le_normalizer
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer s.R_le_normalizer
 
 theorem charTwo_P₁ : CharTwo (Y ⊔ R₁ H T) :=
   charTwo_of_pCore_le s.charTwo ((pCoreOf_le_R₁ H T).trans le_sup_right) s.P₁_le
@@ -319,7 +295,7 @@ theorem charTwo_P₁ : CharTwo (Y ⊔ R₁ H T) :=
 theorem twoResidual_P₁ : twoResidual (Y ⊔ R₁ H T) = Y := by
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left s.P₁_le_normalizer
     (isTwoQuotient_of_sup_eq s.R_pGroup s.P₁_le_normalizer (sup_comm _ _))) ?_
-  have := twoResidual_mono (le_sup_left : Y ≤ Y ⊔ R₁ H T)
+  have := ASVolI.burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ R₁ H T)
   rwa [s.Y_res] at this
 
 end GenSetting

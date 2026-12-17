@@ -6,16 +6,6 @@ public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
-theorem gzNo_isElemAbelian {K : Type*} [Group K] {E : Subgroup K} (hE : ∀ e ∈ E, e ^ 2 = 1) :
-    CFSG.Open.IsElemAbelian 2 E := by
-  have hinv : ∀ e ∈ E, e⁻¹ = e := fun e he =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hE e he)
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, hE⟩
-  apply Subtype.ext
-  have h1 := hinv ((a : K) * b) (mul_mem a.2 b.2)
-  rw [mul_inv_rev, hinv a a.2, hinv b b.2] at h1
-  exact h1.symm
-
 private theorem commute_of_mul_left {K : Type*} [Group K] {z w g : K} (hz2 : z ^ 2 = 1)
     (hzw : z * w = w * z) (hg : (z * g) * w = w * (z * g)) : g * w = w * g := by
   have hzz : z * z = 1 := by rw [← sq]; exact hz2

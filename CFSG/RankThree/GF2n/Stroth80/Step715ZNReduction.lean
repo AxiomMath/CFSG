@@ -63,7 +63,7 @@ theorem step715ZN_of_model (hModel : Sec715ZNModelStatement) (hSplit : Sec715Spl
   intro G _ _ M Q Z B hc n t hs hn4 Z0 hZ0
   have : (Q.subgroupOf M).Normal := hc.normal_Q_in_M
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hQCN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQCN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   obtain ⟨Zn, hZn⟩ := exists_isCentrePre hQCN
   by_cases hEq : Z0 = Zn
   · rw [hEq]

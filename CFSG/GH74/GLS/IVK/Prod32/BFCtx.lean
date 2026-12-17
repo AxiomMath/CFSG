@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.IVK.Prod32.LangDefs
 public import CFSG.GH74.GLS.IVK.Prod32.CaPart
 public import CFSG.GH74.GLS.IVK.Prod32.Compat
 public import CFSG.GH74.GLS.IVK.Prod32.Kernel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Lifted.SL2Aut
 
 public section
 
@@ -208,7 +211,7 @@ theorem preSub_sup (u : ↥Γ₀ →* G) (hcomm : ∀ x y : G, x * y = y * x) {S
   apply le_antisymm
   · intro x hx
     obtain ⟨hxΓ, hux⟩ := mem_preSub.mp hx
-    obtain ⟨p, hp, q, hq, hpq⟩ := (mem_sup_of_comm (fun x _ y _ => hcomm x y) (u ⟨x, hxΓ⟩)).mp hux
+    obtain ⟨p, hp, q, hq, hpq⟩ := (mem_sup_iff_of_comm' (fun x _ y _ => hcomm x y) (u ⟨x, hxΓ⟩)).mp hux
     obtain ⟨x₁, hx₁⟩ := h₁ hp
     obtain ⟨x₂, hx₂⟩ := h₂ hq
     have hk : u (⟨x, hxΓ⟩⁻¹ * (x₁ * x₂)) = 1 := by
@@ -307,7 +310,7 @@ theorem diagOutE_of_coord {K : Subgroup H} (ê : ↥K ≃* SpecialLinearGroup (F
     rw [hdet, squareClassMap_eq_one_iff]
     rwa [Matrix.GeneralLinearGroup.val_det_apply]
   · have h3 : ê ⟨y * x * y⁻¹, hx⟩ = α (ê x) := by
-      rw [hα, congr_apply_eq, MulEquiv.symm_apply_apply]
+      rw [hα, congr_apply', MulEquiv.symm_apply_apply]
       congr 1
     show SpecialLinearGroup.toGL (ê ⟨y * x * y⁻¹, hx⟩) =
       G * SpecialLinearGroup.toGL (ê x) * G⁻¹

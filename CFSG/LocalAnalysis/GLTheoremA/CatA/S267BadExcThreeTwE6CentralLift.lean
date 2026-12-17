@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcOuterNat
 import CFSG.LieType.SemisimpleCentralizers.HeldLangCoverLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcOuter
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFactsCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -41,10 +43,6 @@ private theorem center_le_ker_chevQuotHom_twE6 :
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz s]
   rw [MonoidHom.mem_ker]
   exact (QuotientGroup.eq_one_iff _).2 hz'
-
-private theorem zmod_three_eq_one_of_pow (a : ZMod 3) (h : a ^ 3 = 1) : a = 1 := by
-  revert a
-  decide
 
 end Quot
 
@@ -118,7 +116,7 @@ theorem exists_twistedE6Sc_mulEquiv {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective πL hL).toEquiv]
   have hkerL3 : 3 ≤ Nat.card πL.ker := by
     have hp3 : IsPGroup 3 (Subgroup.center ↥S) :=
-      CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+      HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
         Nat.prime_three hcore
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hp3
@@ -158,7 +156,7 @@ open CFSG.LieType.Universal.Unitary (SU SUid antidiag conjTr conjEquiv)
 open CFSG.ClassicalInvolution.Phan (Su)
 open TwE6Conc (twE6Phi twE6Phi_apply twE6R0 leviSU leviSU_mem_leviJ rootSL2_commute_of_mem_leviJ
   fixQ rootSL2_highRoot_mem map_compSL2_fixQ compSL2 orderOf_compSL2 sub_inv_ne_zero_of_orderOf
-  splitHom powHom powHom_apply pow_eq_one_of_fin orderOf_twE6R0)
+  splitHom powHom powHom_apply orderOf_twE6R0)
 open TwE6Outer (suidMap entrywise_leviSU)
 
 private theorem five_le_pow_of_three_dvd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
@@ -249,7 +247,7 @@ private theorem commute_of_mem_center_of_card_three {Ω : Type} [Group Ω] {S : 
       exact this
     have h5 : k ≡ 1 [ZMOD 3] := (ZMod.intCast_eq_intCast_iff k 1 3).1 (by
       push_cast
-      exact zmod_three_eq_one_of_pow _ h2)
+      exact cube_one _ h2)
     rw [← hk']
     have h6 : z ^ k = z ^ (1 : ℤ) := by
       rw [zpow_eq_zpow_iff_modEq, hord]

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenHat
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadMonoCalc
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeToral
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,10 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (e6Inndiag)
 open CFSG.StandardType.TableBExc.E6Three (hatGroup hatAut monoHat psiHat psiHat_eq xHat mem_xHat
   mapsRootLines_rootDiagUnit finite_hatGroup not_three_dvd_index_xHat modelHomE6)
-
-theorem cen_mulAut_congr_apply {G : Type*} [Group G] (φ X : MulAut G) :
-    MulAut.congr φ X = φ * X * φ⁻¹ :=
-  MulEquiv.ext fun _ => rfl
 
 section Mono
 
@@ -86,7 +83,7 @@ theorem e6_exists_conj_bmMono_sylow {K : Type} [Field K] [Finite K] (hK : 3 ∣ 
   have hX : (MulAut.congr (hatAut .E6 K c)).toMonoidHom (hatAut .E6 K p) =
       hatAut .E6 K (c * p * c⁻¹) := by
     rw [map_mul, map_mul, map_inv]
-    exact cen_mulAut_congr_apply _ _
+    exact mulAut_congr_eq _ _
   rw [hX]
   exact cen_bmMono_hatAut hym
 

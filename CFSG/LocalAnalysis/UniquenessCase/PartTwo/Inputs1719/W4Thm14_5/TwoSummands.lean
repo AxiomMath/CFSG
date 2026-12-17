@@ -13,20 +13,6 @@ open CFSG.Quasithin
 
 variable {W : Type} [CommGroup W]
 
-theorem le_stabSub_of_stableUnder {H : Subgroup (MulAut W)} {I : Subgroup W}
-    (h : StableUnder H I) : H ≤ stabSub I := by
-  intro g hg u
-  refine ⟨fun hu => ?_, h g hg u⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hu
-  rwa [MulAut.inv_apply, MulEquiv.symm_apply_apply] at this
-
-theorem stableUnder_sup {H : Subgroup (MulAut W)} {A B : Subgroup W} (hA : StableUnder H A)
-    (hB : StableUnder H B) : StableUnder H (A ⊔ B) := by
-  intro x hx w hw
-  obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.mp hw
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA x hx y hy) (hB x hx z hz)
-
 theorem eq_or_eq_top_of_le {H : Subgroup (MulAut W)} {I₁ I₂ : Subgroup W} (htop : I₁ ⊔ I₂ = ⊤)
     (h₂inv : StableUnder H I₂) (h₂ : ∀ J, StableUnder H J → J ≤ I₂ → J = ⊥ ∨ J = I₂)
     {J : Subgroup W} (hJ : StableUnder H J) (hJ₁ : I₁ ≤ J) : J = I₁ ∨ J = ⊤ := by
@@ -65,7 +51,7 @@ theorem inf_eq_bot_and_sup_eq_top {H : Subgroup (MulAut W)} {I₁ I₂ : Subgrou
     · exact h
     · exact absurd (h ▸ inf_le_right) hUle
   · rcases eq_or_eq_top_of_le (I₁ := I₂) (I₂ := I₁) (by rw [sup_comm]; exact htop) h₁inv h₁
-        (stableUnder_sup hUinv h₂inv) le_sup_right with h | h
+        (WeakClosure81.GF2Reps136.w1369_stableUnder_sup hUinv h₂inv) le_sup_right with h | h
     · exact absurd (h ▸ le_sup_left) hUle
     · exact h
 
@@ -307,7 +293,7 @@ private theorem card_irrSubs_odd [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
   have hZN : Subgroup.zpowers τ ≤ Subgroup.normalizer (H : Set (MulAut W)) :=
     Subgroup.zpowers_le.mpr hτN
   have hZp : IsPGroup 2 ↥(Subgroup.zpowers τ) :=
-    E3.isPGroup_of_isElemAbelian2 (StabLat.isElemAbelian2_zpowers (by rw [sq]; exact hττ))
+    IsElemAbelian2.isPGroup (StabLat.isElemAbelian2_zpowers (by rw [sq]; exact hττ))
   let := irrAction H
   let : MulAction ↥(Subgroup.zpowers τ) ↥(irrSubs H) :=
     MulAction.compHom _ (Subgroup.inclusion hZN)
@@ -327,7 +313,7 @@ private theorem card_irrSubs_odd [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     · rintro rfl ⟨z, hz⟩
       apply Subtype.ext
       change I₂.map z.toMonoidHom = I₂
-      have hτs : τ ∈ stabSub I₂ := StabLat.mem_stabSub_of_map_eq (by
+      have hτs : τ ∈ stabSub I₂ := s16n9b_mem_stabSub_of_map_eq (by
         ext v
         constructor
         · rintro ⟨u, hu, rfl⟩
@@ -376,7 +362,7 @@ theorem exists_conj_le_stabSub [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {H : Subgr
     obtain ⟨a, ha, ha₁, ha₂⟩ := hperm
     have hodd := card_irrSubs_odd hW h₁ h₁' hI₁ hI₂ (map_mem_irrSubs (hAN ha) hI₁) ha₁ ha₂
     obtain ⟨U, hU, hAU⟩ := exists_fixed_of_odd hAN
-      (E3.isPGroup_of_isElemAbelian2 hA.2.2.1) hodd
+      (IsElemAbelian2.isPGroup hA.2.2.1) hodd
     by_cases hU₂ : U = I₂
     · subst hU₂
       exact ⟨1, fun h _ => by rw [one_mul, mul_one], Or.inr (by rw [hconj1]; exact hAU)⟩

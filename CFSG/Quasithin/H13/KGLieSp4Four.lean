@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.KGLieSL3Four
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -46,7 +50,7 @@ theorem exists_pairTrace_sp4 [Finite K] (hK : Nat.card K = 4) (u₀ : Fin 2 ⊕ 
     (φ : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] K) (hu : u₀ ≠ 0) (hφ : φ ≠ 0) (hφu : φ u₀ = 0) :
     ∃ γ : ↥(StatedSp 2 K), pairTrace φ u₀ γ ^ 2 + pairTrace φ u₀ γ + 1 = 0 := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hB1 : ∃ y : Fin 2 ⊕ Fin 2 → K, y ⬝ᵥ (spJ K *ᵥ u₀) ≠ 0 := by
     obtain ⟨k, hk⟩ : ∃ k, u₀ k ≠ 0 := by
@@ -78,7 +82,7 @@ theorem exists_pairTrace_sp4 [Finite K] (hK : Nat.card K = 4) (u₀ : Fin 2 ⊕ 
           exact hy₂
       · exact ⟨y₂, h3, hy₂⟩
     · exact ⟨y₁, hy₁, h1⟩
-  obtain ⟨ω, hω⟩ := exists_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   set d := y ⬝ᵥ (spJ K *ᵥ u₀) * φ y with hd'
   have hd : d ≠ 0 := mul_ne_zero hyB hyφ
   set c := ω * d⁻¹ with hc

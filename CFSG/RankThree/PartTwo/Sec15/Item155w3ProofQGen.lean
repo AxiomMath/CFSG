@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item143Proof
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -86,13 +87,6 @@ theorem nine_le_card_map_actQ_of_nhj (h134 : Item134) (h48 : Sec4.Item4_8)
     hBtriv
 
 end Certs
-
-theorem two_pow_mod_three_ne_zero (n : ℕ) : 2 ^ n % 3 ≠ 0 := by
-  intro h
-  have h3 : 3 ∣ 2 ^ n := Nat.dvd_of_mod_eq_zero h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
 
 end Proof155w3
 

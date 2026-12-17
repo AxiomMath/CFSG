@@ -9,8 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.OddTranspositions.PartThree.PlusFrame in
-theorem certificate1383004 : frameCheck () = true :=
-  KernelPlusFr.frame
-
 end Certificates

@@ -7,6 +7,8 @@ import CFSG.GroupTheory.ConjugatePairSubnormality
 import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 import CFSG.LocalAnalysis.SteinbergBQControlSylowPromotion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,13 +26,8 @@ theorem normal_of_isDirectProduct {S : Set (Subgroup G)} {N : Subgroup G}
 private def conjOrbit (H A : Subgroup G) : Set (Subgroup G) :=
   {B | ∃ h ∈ H, B = A.map (MulAut.conj h).toMonoidHom}
 
-private theorem map_conj_one_eq (B : Subgroup G) :
-    B.map (MulAut.conj (1 : G)).toMonoidHom = B := by
-  ext y
-  simp
-
 private theorem self_mem_conjOrbit (H A : Subgroup G) : A ∈ conjOrbit H A :=
-  ⟨1, one_mem H, (map_conj_one_eq A).symm⟩
+  ⟨1, one_mem H, (conj_map_one A).symm⟩
 
 private theorem conjOrbit_subset {S : Set (Subgroup G)} {H A : Subgroup G}
     (hSG : ∀ g : G, ∀ J ∈ S, J.map (MulAut.conj g).toMonoidHom ∈ S) (hA : A ∈ S) :
@@ -46,7 +43,7 @@ private theorem map_conj_mem_conjOrbit {H A B : Subgroup G} (hB : B ∈ conjOrbi
 private theorem of_map_conj_mem_conjOrbit {H A B : Subgroup G} {k : G} (hk : k ∈ H)
     (hB : B.map (MulAut.conj k).toMonoidHom ∈ conjOrbit H A) : B ∈ conjOrbit H A := by
   have := map_conj_mem_conjOrbit hB (inv_mem hk)
-  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one_eq] at this
+  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, conj_map_one] at this
 
 private theorem sSup_conjOrbit_le {S : Set (Subgroup G)} {N H A : Subgroup G}
     (hN : IsDirectProduct S N)
@@ -89,7 +86,7 @@ private theorem normalizer_inf_sup_eq {A I : Subgroup G} (hIA : I ≤ normalizer
   obtain ⟨i, hi, a, ha, rfl⟩ := hy
   have haN : a ∈ normalizer (I : Set G) := by
     simpa using mul_mem (inv_mem (le_normalizer hi)) hyN
-  exact mul_mem (mem_sup_right hi) (mem_sup_left ⟨ha, haN⟩)
+  exact mul_mem (Subgroup.mem_sup_right hi) (Subgroup.mem_sup_left ⟨ha, haN⟩)
 
 private theorem inf_normalizer_inf_eq (H A : Subgroup G) :
     A ⊓ normalizer ((H ⊓ normalizer (A : Set G) : Subgroup G) : Set G) ⊓
@@ -134,27 +131,17 @@ private theorem inv_mul_mul_mem_normalizer {A B : Subgroup G} {h u w : G}
   refine mem_normalizer_iff_map_conj_eq.mpr ?_
   change A.map (MulAut.conj (w⁻¹ * h * u)).toMonoidHom = A
   rw [mul_assoc, ← Subgroup.map_conj_map_conj, ← Subgroup.map_conj_map_conj, ← hu, hw,
-    Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one_eq]
+    Subgroup.map_conj_map_conj, inv_mul_cancel, conj_map_one]
 
 variable [Finite G]
 
-private theorem mem_normalizer_of_forall_conj_mem {X : Subgroup G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ normalizer (X : Set G) := by
-  let f : X → X := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hf : Function.Surjective f := Finite.injective_iff_surjective.mp fun a b hab =>
-    Subtype.ext (by simpa [f] using congrArg Subtype.val hab)
-  refine mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := hf ⟨_, hx⟩
-  have hyx : (y : G) = x := by simpa [f] using congrArg Subtype.val hy
-  exact hyx ▸ y.2
 
-
-private theorem mem_normalizer_sSup {T : Set (Subgroup G)} {k : G}
+public theorem mem_normalizer_sSup {T : Set (Subgroup G)} {k : G}
     (h : ∀ B ∈ T, B.map (MulAut.conj k).toMonoidHom ∈ T) :
     k ∈ normalizer ((sSup T : Subgroup G) : Set G) := by
   have hle : (sSup T).map (MulAut.conj k).toMonoidHom ≤ sSup T :=
     map_le_iff_le_comap.mpr (sSup_le fun B hB => map_le_iff_le_comap.mp (le_sSup (h B hB)))
-  exact mem_normalizer_of_forall_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
+  exact CFSG.mem_normalizer_of_forall_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
 
 
 variable {S : Set (Subgroup G)} {N H : Subgroup G}
@@ -194,7 +181,7 @@ theorem mem_normalizer_of_forall_coord (hN : IsDirectProduct S N)
       ((hN.coord (hSG h B hB) ⟨x, hxN⟩ : B.map (MulAut.conj h).toMonoidHom) : G)⁻¹ ∈ H) :
     x ∈ normalizer (H : Set G) := by
   have hn := normal_of_isDirectProduct hN hSG
-  refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
+  refine CFSG.mem_normalizer_of_forall_conj_mem fun k hk => ?_
   have hy : k⁻¹ * x * k⁻¹⁻¹ ∈ N := hn.conj_mem x hxN k⁻¹
   have hw : k⁻¹ * x * k⁻¹⁻¹ * x⁻¹ ∈ H := by
     refine hN.mem_of_coord_mem (mul_mem hy (inv_mem hxN)) fun J hJ => ?_
@@ -218,7 +205,7 @@ theorem coord_mem_normalizer_of_isPIsolatedOver (hN : IsDirectProduct S N)
     ((hN.coord hA ⟨x, hxN⟩ : A) : G) ∈
       normalizer ((H ⊓ normalizer (A : Set G) : Subgroup G) : Set G) := by
   have haA := le_normalizer (hN.coord hA ⟨x, hxN⟩).2
-  refine inv_mem_iff.mp (mem_normalizer_of_forall_conj_mem fun i hi => ?_)
+  refine inv_mem_iff.mp (CFSG.mem_normalizer_of_forall_conj_mem fun i hi => ?_)
   obtain ⟨hiH, hiA⟩ := mem_inf.mp hi
   have hc := coord_inv_mul_conj_mem hN hSG hH hiso hxN hxH hiH hA
   rw [hN.coord_val_congr (hSG i A hA) hA (mem_normalizer_iff_map_conj_eq.mp hiA) ⟨x, hxN⟩] at hc
@@ -368,7 +355,7 @@ private theorem isSubnormal_sup_conjOrbit (hN : IsDirectProduct S N)
     · exact inf_normalizer_le_normalizer_sup _ _ (mem_inf.mpr
         ⟨inf_normalizer_le_normalizer_inf (mem_inf.mpr ⟨hHE hh, le_normalizer (le_normalizer hh)⟩),
           le_normalizer hh⟩)
-  exact isSubnormal_subgroupOf_trans hXW hWN h2.isSubnormal h1.isSubnormal
+  exact fj_isSubnormal_subgroupOf_trans hXW hWN h2.isSubnormal h1.isSubnormal
 
 private theorem two_dvd_relIndex_inf_normalizer {A : Subgroup G} (hH : IsPGroup 2 H)
     (hKA : 2 ∣ (H ⊓ A).relIndex A) :

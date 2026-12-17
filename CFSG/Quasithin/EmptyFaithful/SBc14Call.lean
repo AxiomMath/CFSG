@@ -7,6 +7,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc13J3
 public import CFSG.Quasithin.EmptyFaithful.SBc13JRaMain
 public import CFSG.Quasithin.EmptyFaithful.SBc13JM5Main
 public import CFSG.Quasithin.EmptyFaithful.S146C26Solv
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -95,7 +96,7 @@ theorem input14615JP_proved (h5 : Stage1461Five) (h36 : A36ForSQTK) (h38 : A38Fo
   obtain ⟨k, hkK, hk5'⟩ := hdec.swap.exists_order_p_P14 hp hred.odd
   have hk5 : orderOf k = 5 := by rw [hk5', hp5]
   have hk₂ : k ∈ K₂ := hset.oTwo₂ hkK
-  exact (BlueprintB2.pRank_eq_open_pRank 5 J).le.trans
+  exact (SectionRank.pRank_coe_eq_openPRank 5 J).le.trans
     (SBc13.pRank_le_one_of_commutes h36 hX hJc hJq (hK₂X hk₂) hk5 (hK₂N hk₂) fun x hx =>
       hK₂c (Subgroup.commutator_mem_commutator hx hk₂))
 

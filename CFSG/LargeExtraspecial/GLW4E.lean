@@ -86,14 +86,14 @@ theorem Emap_add_swap_of_mul_eq {a b t : S.O} (htV : ∀ x, dm t x ∈ V)
 theorem Emap_conj (r a b : S.O) (x : S.Qt) :
     Emap (r * a * r⁻¹) (r * b * r⁻¹) x = (r : S.Qt ≃ₗ[ZMod 2] S.Qt)
       (Emap a b (((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) x)) := by
-  simp only [Emap_apply, dm_apply, Config.mul_apply, map_sub, Config.apply_inv_apply,
-    Config.inv_apply_apply]
+  simp only [Emap_apply, dm_apply, Config.mul_apply, map_sub, S4.apply_inv_apply_O,
+    S4.inv_apply_apply_O]
 
 theorem polar_dm (c : S.O) (u w : S.Qt) : polar S.q (dm c u) w = polar S.q u (dm c⁻¹ w) := by
   rw [dm_apply, dm_apply, polar_sub_left, polar_sub_right]
   congr 1
   rw [← Config.polar_apply_apply c u (((c⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w),
-    Config.apply_inv_apply]
+    S4.apply_inv_apply_O]
 
 theorem polar_Emap (a b : S.O) (x y : S.Qt) :
     polar S.q (Emap a b x) y = polar S.q x (Emap b⁻¹ a⁻¹ y) := by

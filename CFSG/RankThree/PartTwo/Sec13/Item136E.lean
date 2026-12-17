@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -132,7 +134,7 @@ theorem exists_elemAbelian_heis [Finite X] {Q Λ Ab U : Subgroup X} {z : X}
       _root_.one_zpow]
   refine ⟨hexp, hcomm, ?_⟩
   have hAbUcard : 81 ≤ Nat.card (Ab ⊔ U : Subgroup X) := by
-    have h1 := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf hUn
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hUn
     have h2 : Nat.card (Ab ⊓ U : Subgroup X) ≤ 3 := by
       rw [← hcardz]
       exact Subgroup.card_le_of_le fun a ha => hAbUz a ha.1 ha.2
@@ -144,7 +146,7 @@ theorem exists_elemAbelian_heis [Finite X] {Q Λ Ab U : Subgroup X} {z : X}
     intro l hl
     exact (hUΛ u hu l hl).symm
   have hinter : 9 ≤ Nat.card ((Ab ⊔ U) ⊓ Λ : Subgroup X) := by
-    have h1 := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf hsupΛ
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hsupΛ
     have h2 : Nat.card ((Ab ⊔ U) ⊔ Λ : Subgroup X) ≤ Nat.card Q :=
       Subgroup.card_le_of_le (sup_le (sup_le hAbQ hUQ) hΛQ)
     have hΛpos : 0 < Nat.card Λ := Nat.card_pos
@@ -165,7 +167,7 @@ theorem exists_elemAbelian_heis [Finite X] {Q Λ Ab U : Subgroup X} {z : X}
   have hzu : z * u = u * z := hzc u (hUQ huU)
   have hlu : l * u = u * l := (hUΛ u huU l hlΛ.2).symm
   set D := Subgroup.zpowers z ⊔ Subgroup.zpowers l with hD
-  have hDab : CFSG.Assembly.IsElemAbelian 3 D := isElemAbelian_zpowers_sup hz3 hl3 hzl
+  have hDab : CFSG.Assembly.IsElemAbelian 3 D := Sec12.Hering129C.isElemAbelian_zpowers_sup_three hz3 hl3 hzl
   have hD9 : Nat.card D = 9 := Sec4.card_zpowers_sup_zpowers hl3 hzo hlz hzl.symm
   have hDΛ : D ≤ Λ := sup_le (Subgroup.zpowers_le.mpr hzΛ) (Subgroup.zpowers_le.mpr hlΛ.2)
   have hDu : ∀ x ∈ D, ∀ y ∈ Subgroup.zpowers u, x * y = y * x := by
@@ -176,7 +178,7 @@ theorem exists_elemAbelian_heis [Finite X] {Q Λ Ab U : Subgroup X} {z : X}
     exact (hUΛ u huU x hxΛ).symm
   set E := D ⊔ Subgroup.zpowers u with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_sup hDab (isElemAbelian_zpowers hu3) hDu
+    isElemAbelian_sup hDab (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hu3) hDu
   have hDu0 : D ⊓ Subgroup.zpowers u = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -184,7 +186,7 @@ theorem exists_elemAbelian_heis [Finite X] {Q Λ Ab U : Subgroup X} {z : X}
     by_contra hx1
     have hxz : x ∈ Subgroup.zpowers z :=
       hUΛz x ((Subgroup.zpowers_le.mpr huU) hx.2) (hDΛ hx.1)
-    have hxo : orderOf x = 3 := orderOf_eq_prime ((isElemAbelian_zpowers hu3).2 x hx.2) hx1
+    have hxo : orderOf x = 3 := orderOf_eq_prime ((Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hu3).2 x hx.2) hx1
     have heq : Subgroup.zpowers x = Subgroup.zpowers u :=
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hx.2) (by
         rw [Nat.card_zpowers, Nat.card_zpowers, hxo]
@@ -217,46 +219,6 @@ theorem exists_elemAbelian_heis [Finite X] {Q Λ Ab U : Subgroup X} {z : X}
 end HeisE
 
 section Center
-
-theorem card_center_of_isSLThreePi {X : Type} [Group X] (hX : Sec4.IsSLThreePi X) :
-    Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨q, K, _, _, hcase⟩ := hX
-  have hcenter : ∀ {Y : Type} [Group Y] (e : X ≃* Y),
-      Nat.card (Subgroup.center X) = Nat.card (Subgroup.center Y) := by
-    intro Y _ e
-    rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hp⟩
-  have hnc : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  rcases hcase with ⟨hK, hq, ⟨e⟩⟩ | ⟨hK, hq, ⟨e⟩⟩
-  · have hpf : PiField true (ringChar K) n K := ⟨hp, n.2, hnc⟩
-    have hq' : ModThree true (ringChar K ^ (n : ℕ)) := by
-      change ringChar K ^ (n : ℕ) % 3 = 1
-      rw [← hnc, hK]
-      exact hq
-    rw [hcenter e]
-    exact KFacts.card_center_slPi hpf hq'
-  ·
-    have hqd : q ∣ ringChar K ^ (n : ℕ) := ⟨q, by rw [← hnc, hK, sq]⟩
-    obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow hp).mp hqd
-    have hm1 : 1 ≤ m := by
-      rcases Nat.eq_zero_or_pos m with h0 | h0
-      · rw [h0, pow_zero] at hm
-        rw [hm] at hq
-        norm_num at hq
-      · exact h0
-    have hpf : PiField false (ringChar K) m K := ⟨hp, hm1, by
-      rw [hK, hm]
-      rfl⟩
-    have hq' : ModThree false (ringChar K ^ m) := by
-      change ringChar K ^ m % 3 = 2
-      rw [← hm]
-      exact hq
-    rw [hcenter e]
-    have h := KFacts.card_center_slPi hpf hq'
-    rw [← hm] at h
-    exact h
 
 end Center
 
@@ -483,22 +445,6 @@ theorem exists_U_of_isHeisCentral (h : Sec13Data G A c L) (hcL : c ∈ L)
     exact ⟨_, h2, by simp [commutatorElement_def]⟩
 
 omit [Finite G] in
-theorem closure_le_centralizer_closure {X : Type*} [Group X] {s : Set X}
-    (hs : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) :
-    Subgroup.closure s ≤ Subgroup.centralizer (Subgroup.closure s : Set X) := by
-  have h1 : Subgroup.closure s ≤ Subgroup.centralizer s := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact hs y hy x hx
-  rw [Subgroup.closure_le]
-  intro y hy
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro w hw
-  exact (Subgroup.mem_centralizer_iff.mp (h1 hw) y hy).symm
-
-omit [Finite G] in
 theorem commutator_mem_of_mem_closure {X : Type*} [Group X] {Z S : Subgroup X}
     (hZ : ∀ w ∈ Z, ∀ x : X, w * x = x * w) {u : X}
     (hS : ∀ g ∈ S, g * u * g⁻¹ * u⁻¹ ∈ Z) :
@@ -598,7 +544,7 @@ theorem exists_U_of_isSLThreePiTwo (h : Sec13Data G A c L) (hcL : c ∈ L)
         rw [h1]
         exact Subgroup.one_mem _
       · rw [Set.image_pair]
-    have hab := closure_le_centralizer_closure (s := ({f u, f a} : Set (Q ⧸ L₀))) (by
+    have hab := closure_le_centralizer_closure_of_forall_comm (s := ({f u, f a} : Set (Q ⧸ L₀))) (by
       intro x hx y hy
       rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
       · rfl
@@ -640,7 +586,7 @@ theorem exists_U_of_isSLThreePiTwo (h : Sec13Data G A c L) (hcL : c ∈ L)
   have huz : u ∉ Subgroup.zpowers z := fun hu => huL₀ (hzpowL₀ hu)
   have hzu : z * u = u * z := hzc u
   set U := Subgroup.zpowers z ⊔ Subgroup.zpowers u with hU
-  have hUab : CFSG.Assembly.IsElemAbelian 3 U := isElemAbelian_zpowers_sup hz3 hu3 hzu
+  have hUab : CFSG.Assembly.IsElemAbelian 3 U := Sec12.Hering129C.isElemAbelian_zpowers_sup_three hz3 hu3 hzu
   have hzcen : ∀ w ∈ Subgroup.zpowers z, ∀ x : Q, w * x = x * w := by
     intro w hw x
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
@@ -706,16 +652,6 @@ theorem exists_U_of_isSLThreePiTwo (h : Sec13Data G A c L) (hcL : c ∈ L)
     exact hall
 
 omit [Finite G] in
-theorem map_inf_comap_eq {M M' : Type*} [Group M] [Group M'] (f : M →* M') (H : Subgroup M)
-    (K : Subgroup M') : (H ⊓ K.comap f).map f = H.map f ⊓ K := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨hyH, hyK⟩, rfl⟩
-    exact ⟨⟨y, hyH, rfl⟩, hyK⟩
-  · rintro ⟨⟨y, hyH, rfl⟩, hyK⟩
-    exact ⟨y, ⟨hyH, hyK⟩, rfl⟩
-
-omit [Finite G] in
 theorem isElemAbelian_of_injOn {M M' : Type*} [Group M] [Group M'] (f : M →* M')
     {E : Subgroup M} (hinj : Set.InjOn f E) (hE : CFSG.Assembly.IsElemAbelian 3 (E.map f)) :
     CFSG.Assembly.IsElemAbelian 3 E := by
@@ -770,7 +706,7 @@ theorem exists_E_of_U (h : Sec13Data G A c L) (hcL : c ∈ L) {U : Subgroup (lBa
     rw [hAb, ← Nat.card_congr (MonoidHom.ofInjective (aBarHom_injective h)).toEquiv,
       h.card_eq]
   have hQcard : Nat.card (⊤ : Subgroup (lBarA c L A)) ≤ 9 * Nat.card Λ := by
-    have h1 := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf hAbΛ
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAbΛ
     have h2 : Ab ⊔ Λ = ⊤ := by rw [sup_comm]; exact lBar_sup_range_aBarHom h
     have h3 : 3 ≤ Nat.card (Ab ⊓ Λ : Subgroup (lBarA c L A)) := by
       have := Subgroup.card_le_of_le (Subgroup.zpowers_le.mpr (show z ∈ Ab ⊓ Λ from ⟨hzAb, hzΛ⟩))
@@ -829,7 +765,7 @@ theorem exists_E_of_U (h : Sec13Data G A c L) (hcL : c ∈ L) {U : Subgroup (lBa
     rw [← card_map_eq_of_injOn π hinjE, hE₁map, hEbar,
       Subgroup.card_map_of_injective (lBarA c L A).subtype_injective, hEb27]
   have hE₁ab : CFSG.Assembly.IsElemAbelian 3 E₁ :=
-    isElemAbelian_of_injOn π hinjE (by rw [hE₁map]; exact isElemAbelian_map hEbab _)
+    isElemAbelian_of_injOn π hinjE (by rw [hE₁map]; exact Quasithin.H.ZTrans.isElemAbelian_map_hom hEbab _)
   have hEmem : ∀ e ∈ E₁, ∃ eb ∈ Eb, ((eb : lBarA c L A) : _) = π e := by
     rintro e ⟨-, he⟩
     obtain ⟨eb, heb, hebe⟩ := he
@@ -895,7 +831,7 @@ theorem exists_E_of_U (h : Sec13Data G A c L) (hcL : c ∈ L) {U : Subgroup (lBa
   set E := E₁.map (Subgroup.normalizer (Subgroup.zpowers c : Set G)).subtype with hE
   have hLAN : L ⊔ A ≤ Subgroup.normalizer (L : Set G) :=
     sup_le Subgroup.le_normalizer h.le_normalizer
-  have hEexp : ∀ x ∈ E, x ^ 3 = 1 := (isElemAbelian_map hE₁ab _).2
+  have hEexp : ∀ x ∈ E, x ^ 3 = 1 := (Quasithin.H.ZTrans.isElemAbelian_map_hom hE₁ab _).2
   have hEcard : Nat.card E = 27 := by
     rw [hE, Subgroup.card_map_of_injective Subtype.coe_injective, hE₁card]
   have hcardInf : ∀ T : Subgroup (lBarA c L A), Nat.card (Eb ⊓ T : Subgroup _) ≤
@@ -906,7 +842,7 @@ theorem exists_E_of_U (h : Sec13Data G A c L) (hcL : c ∈ L) {U : Subgroup (lBa
       ← card_map_eq_of_injOn π (hinjE.mono inf_le_left), map_inf_comap_eq, hE₁map, hEbar,
       ← Subgroup.map_inf_eq _ _ _ (lBarA c L A).subtype_injective,
       Subgroup.card_map_of_injective (lBarA c L A).subtype_injective]
-  refine ⟨E, le_inf ?_ ?_, isElemAbelian_map hE₁ab _, hEcard, ?_, ?_, ?_⟩
+  refine ⟨E, le_inf ?_ ?_, Quasithin.H.ZTrans.isElemAbelian_map_hom hE₁ab _, hEcard, ?_, ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hSM (hE₁S he))
   · rw [← hAmap]

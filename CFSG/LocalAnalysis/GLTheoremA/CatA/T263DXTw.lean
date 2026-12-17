@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXUntw
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResOutF4
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OutTriD4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 
 public section
 
@@ -14,31 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 
-private theorem ringChar_eq_two_of_card_eq_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := n) (by rwa [← Nat.card_eq_fintype_card])
-  exact ringChar.eq K 2
-
-
-private theorem mem_range_twistedE6InndiagConj_of_mem_innAutDerived {ℓ f : ℕ} (hℓ : ℓ.Prime)
-    (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K)
-    (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) {β : MulAut ↥(twistedE6RootGroup K σ)}
-    (hβ : β ∈ innAutDerived ↥(twistedE6RootGroup K σ)) :
-    β ∈ (twistedE6InndiagConj K σ).range := by
-  obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -⟩, -⟩ :=
-    twisted_E6_all_characteristic_exact_automorphism_normal_form hℓ hf K hK σ hσ
-  have hKf : Nat.card K = ℓ ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
-  have hcyc : IsCyclic (RingAut K) :=
-    (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic hℓ K hKf).2
-  have hΘ : innAutDerived ↥(twistedE6RootGroup K σ) ≤ Θ.ker := by
-    refine sup_le ?_ ?_
-    · rw [hker]
-      exact le_sup_left
-    · exact CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ
-        fun x y => hcyc.isMulCommutative.is_comm.comm x y
-  rw [range_twistedE6InndiagConj, ← hker]
-  exact hΘ hβ
 
 theorem exists_comp_of_two_twistedE6 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f))
@@ -49,7 +26,7 @@ theorem exists_comp_of_two_twistedE6 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field 
     ∃ J : Subgroup ↥(twistedE6RootGroup K σ), IsComponentOf J (fixSubgroup β) ∧
       p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) ∧ ⁅P, J⁆ ≠ ⊥ ∧
       P ≤ J ⊔ (fixSubgroup β ⊓ Subgroup.centralizer (J : Set ↥(twistedE6RootGroup K σ))) := by
-  have hK2 : ringChar K = 2 := ringChar_eq_two_of_card_eq_pow (n := f * 2)
+  have hK2 : ringChar K = 2 := exc_ringChar_two (n := f * 2)
     (by rw [hK, ← pow_mul])
   have : Finite ↥(twistedE6RootGroup K σ) := Subtype.finite
   obtain ⟨h, rfl⟩ := mem_range_twistedE6InndiagConj_of_mem_innAutDerived Nat.prime_two hf hK σ hσ
@@ -78,7 +55,7 @@ theorem exists_comp_of_two_trialityD4 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field
       IsComponentOf J (fixSubgroup β) ∧ p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) ∧ ⁅P, J⁆ ≠ ⊥ ∧
       P ≤ J ⊔ (fixSubgroup β ⊓
         Subgroup.centralizer (J : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) := by
-  have hK2 : ringChar K = 2 := ringChar_eq_two_of_card_eq_pow (n := f * 3)
+  have hK2 : ringChar K = 2 := exc_ringChar_two (n := f * 3)
     (by rw [hK, ← pow_mul])
   have : Finite ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := Subtype.finite
   have hβinn : β ∈ (MulAut.conj : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*

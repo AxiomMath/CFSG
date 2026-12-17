@@ -295,7 +295,7 @@ theorem rho_apply_eq (hP : Pair X E) (hsymp : IsSymplecticType E) (d : E) (v : S
   have key : (rho hP d).toLinearMap =
       LinearMap.id + ((sympForm E).flip (bar d)).smulRight (bar d) := by
     refine LinearMap.ext_on_range (span_range_bar E) fun f => ?_
-    simp only [LinearEquiv.coe_coe, LinearMap.add_apply, LinearMap.id_apply,
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.add_apply, LinearMap.id_apply,
       LinearMap.smulRight_apply, rho_bar]
     rw [LinearMap.BilinForm.flip_apply, sympForm_bar]
     by_cases hfd : (f : X) * d = d * f

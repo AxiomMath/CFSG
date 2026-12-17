@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265FSmall
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -27,7 +28,7 @@ private theorem s265f_pSimple_equiv {p : ℕ} (hp : p.Prime) {L : Subgroup G} {b
     (hperf : ∀ T : Subgroup (PSimple p L), T ≤ FP.fixSub (indAut p L b hb) → ⁅T, T⁆ = T → T ≤ E)
     {J : Subgroup G} (hJ : GLAPComponent p (L ⊓ cx b) J) : Nonempty (PSimple p J ≃* ↥E) := by
   rw [FR.fixSub_indAut hb] at hEC hperf
-  have hap : IsPGroup p (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup p (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hT : chevTransfer p L J = E :=
     FR.eq_core_of_glaPComponent hE hEC hperf (glaPComponent_chevTransfer hp hb hap hJ)
   have hEcomp : GLAPComponent p (fixSubgroup (chevAut p L ⟨b, hb⟩)) E := by
@@ -44,20 +45,6 @@ section Cert
 
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s265f_simple_of_datum {lab : LargeEvenLabel} {D : Type} [Group D]
-    (hΛ : LargeEvenInLambda2 lab) (hG : lab.tag ≠ .G2der) (hna : ∃ x y : D, x * y ≠ y * x)
-    (hdat : CFSG.Assembly.LargeEvenRawDatum lab (fun R' _ _ _ => Nonempty (D ≃* R'))) :
-    IsSimpleGroup D ∧ MarkedModel lab D := by
-  have hQ : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), Nonempty (D ≃* R) →
-      ∃ a b : R, a * b ≠ b * a := by
-    intro R _ I F ⟨e⟩
-    obtain ⟨x, y, h⟩ := hna
-    exact ⟨e x, e y, fun h' => h (e.injective (by rw [map_mul, map_mul]; exact h'))⟩
-  obtain ⟨R', _, I', F', ⟨e'⟩, hMR⟩ :=
-    Canonical.largeEvenRawDatum_exists (Canonical.largeEvenRawDatum_markedModel hΛ hQ hdat)
-  have hMD : MarkedModel lab D := MarkedModel.of_mulEquiv e'.symm hMR
-  exact ⟨(FR.simple_chev_of_markedModel hG hMD).1, hMD⟩
 
 omit [Finite G] in
 private theorem s265f_twF4_cent_card {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G} {b : G}
@@ -117,7 +104,7 @@ theorem s265f_ident_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G
   have hcardI : Nat.card (PSimple p (Ipart p L b)) = Nat.card E := by
     rw [hIeq]
     exact Nat.card_congr e.toEquiv
-  have hEperfect : ⁅E, E⁆ = E := s265f_perfect_of_simple_sub hEs hEna
+  have hEperfect : ⁅E, E⁆ = E := perfect_of_simple_sub hEs hEna
   have hED : E ≤ D := hEperfect ▸ (Subgroup.commutator_mono hEC hEC).trans hD.2.1
   rcases hdat with hdat | hexc
   · by_cases hΛ : LargeEvenInLambda2 ⟨lab.tag, lab.rank, lab.n / p⟩
@@ -135,8 +122,8 @@ theorem s265f_ident_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G
         obtain ⟨x, y, hxy⟩ := hEna
         exact ⟨⟨x, hED x.2⟩, ⟨y, hED y.2⟩, fun h =>
           hxy (Subtype.ext (congrArg (fun z : ↥D => (z : PSimple p L)) h))⟩
-      obtain ⟨hDs, hMD⟩ := s265f_simple_of_datum hΛ hG hna' hdat
-      have hDE : D ≤ E := hEperf D hD.1 (s265f_perfect_of_simple_sub hDs hna')
+      obtain ⟨hDs, hMD⟩ := I91T.simple_of_datum hΛ hG hna' hdat
+      have hDE : D ≤ E := hEperf D hD.1 (perfect_of_simple_sub hDs hna')
       have hDeq : D = E := le_antisymm hDE hED
       subst hDeq
       refine ⟨lab, hlab, hM, hpn, Or.inl ⟨hΛ, ?_⟩⟩

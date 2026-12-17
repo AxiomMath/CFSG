@@ -38,7 +38,7 @@ def excOK (t : LargeEvenLieTag) (f : ℕ) : Prop :=
 theorem excOrd_G2_ne_Suzuki {g f : ℕ} (hg : 2 ≤ g) (hf : 1 ≤ f) :
     ordG2 (2 ^ g) ≠ ordSuzuki (2 ^ f) := by
   intro h
-  have h1 := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' (by omega : 1 ≤ g)
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 (by omega : 1 ≤ g)
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordSuzuki' hf)
   have hk := (hZ (g * 6) (by omega) (by omega)).mp (Or.inl dvd_rfl)
@@ -48,7 +48,7 @@ theorem excOrd_G2_ne_Suzuki {g f : ℕ} (hg : 2 ≤ g) (hf : 1 ≤ f) :
     omega
 
 theorem ordG2_ne_ordTits {g : ℕ} (hg : 1 ≤ g) : ordG2 (2 ^ g) ≠ ordTits := by
-  have h := (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' hg).ne_of_ne
+  have h := (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg).ne_of_ne
     (show Odd (3 ^ 3 * 5 ^ 2 * 13) by decide) (show g * 6 ≠ 11 by omega)
   intro he
   apply h
@@ -65,11 +65,11 @@ theorem ordSuzuki_ne_ordTits {g : ℕ} (hg : 1 ≤ g) : ordSuzuki (2 ^ g) ≠ or
 
 theorem same_G2 {f f' : ℕ} (hf : excOK .G2 f) (hf' : excOK .G2 f') (h : excOrd .G2 f = excOrd .G2 f') :
     f = f' := by
-  have h1 := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' (by simp only [excOK] at hf; omega :
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 (by simp only [excOK] at hf; omega :
     1 ≤ f)
   have h2 : ordG2 (2 ^ f) = ordG2 (2 ^ f') := h
   rw [h2] at h1
-  have hN := (h1.transfer (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2'
+  have hN := (h1.transfer (RankThree.PartTwo.Sec8.Item8ModelProof.profG2
     (by simp only [excOK] at hf'; omega : 1 ≤ f'))).1
   omega
 
@@ -633,23 +633,6 @@ theorem labelOf_model {G : Type} [Group G] [Finite G] {K : Subgroup G}
   subst hP'
   exact ⟨⟨hL, (θ.isSimpleGroup_congr).2 hs⟩, hlab', CFSG.StandardType.MarkedModel.of_mulEquiv θ.symm hm⟩
 
-theorem card_of_B2der {R : Type} [Group R] (hm : CFSG.StandardType.MarkedModel ⟨.B2der, 0, 1⟩ R) :
-    Nat.card R = 360 := by
-  have hm' : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hm
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm'.statedClassicalModel (by decide)
-  have hodd : Odd (Nat.card K) := by rw [hK]; decide
-  rw [Nat.card_congr e.toEquiv, CFSG.GH74.GLS.Stage4.card_statedProj_statedSL_two_of_odd hodd, hK]
-  norm_num
-
-theorem card_of_G2der {R : Type} [Group R] (hm : CFSG.StandardType.MarkedModel ⟨.G2der, 0, 1⟩ R) :
-    Nat.card R = 6048 := by
-  have hm' : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hm
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm'.statedClassicalModel (by decide)
-  have h := CFSG.Quasithin.S146zY.FiveOdd.card_statedProj_statedSU_three (K := K) (p := 3)
-    (by norm_num) (by rw [hK]; norm_num)
-  rw [Nat.card_congr e.toEquiv, show (3 : ℕ) ^ 1 = 3 from rfl, h]
-  norm_num
-
 theorem evenLieOrder_of_excLab {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) (hE : IsExcLab lab) :
     CFSG.SeitzReduction.F4Pilot.evenLieOrder (CFSG.StandardType.markTag lab)
       (CFSG.StandardType.markRank lab) (CFSG.StandardType.markDeg lab) = excOrd lab.tag lab.n := by
@@ -740,7 +723,7 @@ theorem evenRank_le_three_B2der {Q : Type} [Group Q] [Finite Q]
     (hGA : CFSG.Open.GriessAllModelsStatement) (hQ : CFSG.Open.IsQuasisimple Q)
     (hM : CFSG.StandardType.MarkedModel ⟨.B2der, 0, 1⟩ (Q ⧸ Subgroup.center Q)) :
     CFSG.Open.evenRank Q ≤ 3 := by
-  have hR := card_of_B2der hM
+  have hR := StandardType.TableCRes.tcDict_card_B2der hM
   have hM' : CFSG.Blueprint.LieModel (Q ⧸ Subgroup.center Q) .PSL 2 3 2 := hM
   have hZ := card_center_dvd_of_model hGA hQ (CFSG.Models.LieModel.of_blueprint (by decide) hM')
     (by decide) (show CFSG.LocalAnalysis.GLTheoremA.multProd .PSL 2 3 2 ∣ 6 from by decide)
@@ -755,7 +738,7 @@ theorem evenRank_le_three_G2der {Q : Type} [Group Q] [Finite Q]
     (hGA : CFSG.Open.GriessAllModelsStatement) (hQ : CFSG.Open.IsQuasisimple Q)
     (hM : CFSG.StandardType.MarkedModel ⟨.G2der, 0, 1⟩ (Q ⧸ Subgroup.center Q)) :
     CFSG.Open.evenRank Q ≤ 3 := by
-  have hR := card_of_G2der hM
+  have hR := StandardType.TableCRes.tcDict_card_G2der hM
   have hM' : CFSG.Blueprint.LieModel (Q ⧸ Subgroup.center Q) .PSU 3 3 1 := hM
   have hZ := card_center_dvd_of_model hGA hQ (CFSG.Models.LieModel.of_blueprint (by decide) hM')
     (by decide) (show CFSG.LocalAnalysis.GLTheoremA.multProd .PSU 3 3 1 ∣ 1 from by decide)

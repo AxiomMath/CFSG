@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinCentralizerLam
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinLeviPlane
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.StandardType.SpJoin
 open CFSG.Open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl Matrix
 
 variable {G : Type} [Group G]
-
-private theorem natCard_eq_two_or_four_le (F : Type) [Field F] [Finite F] [CharP F 2] :
-    Nat.card F = 2 ∨ 4 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨k, -, hk⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hk]
-  rcases Nat.lt_or_ge (k : ℕ) 2 with h | h
-  · left
-    have hk1 : (k : ℕ) = 1 := by
-      have := k.pos
-      omega
-    rw [hk1]
-    norm_num
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (k : ℕ) := Nat.pow_le_pow_right (by norm_num) h
 
 theorem isSimpleGroup_statedSp_of_three_le {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}
     (hm : 3 ≤ m) : IsSimpleGroup (StatedSp m F) := by

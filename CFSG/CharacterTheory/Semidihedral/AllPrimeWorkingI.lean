@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.AllPrimeLayerFacts
 public import CFSG.CharacterTheory.Semidihedral.SmallerRecognitionOddCoreControl
 public import CFSG.GroupTheory.QuasiDihedralFusion.QGroup
 public import CFSG.GroupTheory.PCore.CommutingBalance
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,65 +16,6 @@ open CFSG.Semidihedral.SmallerRecognitionOddCoreControl
 section Wreath
 
 open CFSG.Wreathed (Wreath)
-
-private theorem wreath_half_involution (k : ℕ) :
-    orderOf (Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0) = 2 ∧
-      Wreathed.element (2 ^ (k + 1)) 0 0 1 *
-          Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 *
-          (Wreathed.element (2 ^ (k + 1)) 0 0 1)⁻¹ ≠
-        Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 := by
-  refine ⟨(Wreathed.element_base_involution_iff k _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
-  rw [Wreathed.conjugate_base_by_swap]
-  intro h
-  rw [Wreathed.element_eq_iff] at h
-  exact Wreathed.half_residue_ne_zero k h.1.symm
-
-private theorem wreath_not_embed_semidihedral {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
-    (ι : Wreath (2 ^ (k + 1)) →* SemidihedralGroup n) (hι : Function.Injective ι) : False := by
-  have := presentation_finite n (by omega)
-  obtain ⟨hx2, hxw⟩ := wreath_half_involution k
-  set x := Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 with hx
-  set y := Wreathed.element (2 ^ (k + 1)) 1 0 0 with hy
-  set w := Wreathed.element (2 ^ (k + 1)) 0 0 1 with hw
-  have hxy : x * y = y * x := by
-    rw [hx, hy, Wreathed.element_base_mul, Wreathed.element_base_mul, Wreathed.element_eq_iff]
-    exact ⟨add_comm _ _, rfl, rfl⟩
-  have hy2 : y ^ 2 ≠ 1 := by
-    rw [hy, Wreathed.element_base_pow]
-    intro h2
-    rw [Wreathed.element_base_eq_one_iff] at h2
-    have h2' : ((2 : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by simpa [nsmul_eq_mul] using h2.1
-    rw [ZMod.natCast_eq_zero_iff] at h2'
-    have hle := Nat.le_of_dvd (by norm_num) h2'
-    have h4 : 2 ^ 2 ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  have hX2 : orderOf (ι x) = 2 := by rw [orderOf_injective ι hι, hx2]
-  have hXz : ι x ∉ Subgroup.zpowers (z n) := by
-    intro h
-    rcases (KleinFourOddKernel.mem_zpowers_involution _ _ (orderOf_z n (by omega))).mp h with
-      h1 | h1
-    · rw [h1, orderOf_one] at hX2
-      omega
-    · apply hxw
-      apply hι
-      rw [map_mul, map_mul, map_inv, h1,
-        Subgroup.mem_center_iff.mp (z_mem_center n hn) (ι w), mul_inv_cancel_right]
-  obtain ⟨h1, -, -⟩ := Local.semidihedral_four_subgroup_centralizers n hn
-    (MulEquiv.refl (SemidihedralGroup n))
-  have hz : (MulEquiv.refl (SemidihedralGroup n)) (r n) ^ (2 ^ (n - 1) / 2) = z n := by
-    rw [MulEquiv.refl_apply, two_pow_div_two hn]
-    rfl
-  rw [hz] at h1
-  obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
-  have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxy]
-  rw [hC] at hYC
-  have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
-    Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
-  apply hy2
-  apply hι
-  rw [map_pow, map_one, pow_two]
-  exact hYsq
 
 private theorem wreath_central_mem_kleinFour (k : ℕ) (V : Subgroup (Wreath (2 ^ (k + 1))))
     (hV : IsKleinFour V) :
@@ -119,9 +61,9 @@ private theorem wreath_central_mem_kleinFour (k : ℕ) (V : Subgroup (Wreath (2 
     change Wreathed.element _ a₁ b₁ e₁ ≠ 1 at hv₁1
     change Wreathed.element _ a₂ b₂ e₂ ≠ 1 at hv₂1
     change Wreathed.element _ a₂ b₂ e₂ ≠ Wreathed.element _ a₁ b₁ e₁ at hv₂₁
-    rcases Wreathed.swap_exponent_cases e₁ with rfl | rfl
+    rcases zmod2_cases e₁ with rfl | rfl
     · exact ⟨a₁, b₁, hv₁, hv₁1⟩
-    rcases Wreathed.swap_exponent_cases e₂ with rfl | rfl
+    rcases zmod2_cases e₂ with rfl | rfl
     · exact ⟨a₂, b₂, hv₂, hv₂1⟩
     refine ⟨a₁ + b₂, b₁ + a₂, ?_, ?_⟩
     · have hmem := V.mul_mem hv₁ hv₂
@@ -146,7 +88,7 @@ private theorem wreath_central_mem_kleinFour (k : ℕ) (V : Subgroup (Wreath (2 
       · exact fun h0 => hh h0.symm
     have hVbase : ∀ a' b' e', Wreathed.element (2 ^ (k + 1)) a' b' e' ∈ V → e' = 0 := by
       intro a' b' e' hv
-      rcases Wreathed.swap_exponent_cases e' with rfl | rfl
+      rcases zmod2_cases e' with rfl | rfl
       · rfl
       · exfalso
         have hc := hcomm _ hv _ hw
@@ -179,19 +121,12 @@ section WorkingI
 
 variable {G : Type} [Group G]
 
-private theorem centralizer_singleton_eq_inf_subgroupOf (H : Subgroup G) (t : H) :
-    Subgroup.centralizer ({t} : Set H) =
-      (H ⊓ Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf H := by
-  ext c
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-    SetLike.coe_mem, true_and, Submonoid.commute_coe_coe]
-
 private theorem map_pPrimeCore_centralizer_eq_oddCoreIn (H : Subgroup G) (t : H) :
     ((CFSG.pPrimeCore 2 (Subgroup.centralizer ({t} : Set H))).map
       (Subgroup.centralizer ({t} : Set H)).subtype).map H.subtype =
         oddCoreIn (H ⊓ Subgroup.centralizer ({(t : G)} : Set G)) := by
   rw [centralizer_singleton_eq_inf_subgroupOf, oddCoreIn,
-    QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+    ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   exact CFSG.pPrimeCore_map_subgroupOf 2 _ H inf_le_left
 
 private theorem not_hasWreathedSylow [Finite G] {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G)
@@ -217,7 +152,7 @@ private theorem not_hasWreathedSylow [Finite G] {n : ℕ} (hn : 4 ≤ n) (S : Sy
     have h1 := f'.symm.injective hab
     exact congrArg (fun u : (S' : Subgroup G) => (u : G)) h1
   obtain ⟨k, rfl⟩ : ∃ k, h = k + 1 := ⟨h - 1, by omega⟩
-  exact wreath_not_embed_semidihedral hn (by omega) ψ hψ
+  exact TotallyInverted.OmnibusDConjugacyQD.dq_wreath_not_embed hn (by omega) ψ hψ
 
 private theorem qd_odd_core_commutator_control
     [Finite G] {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G)
@@ -259,7 +194,7 @@ theorem semidihedral_workingHypothesisI
   have hcontrol := Subgroup.map_mono (f := H.subtype)
     (qd_odd_core_commutator_control hn S fS hsd H hH hQD t ht _ hA hAC)
   have hR : oddCoreIn H = (CFSG.pPrimeCore 2 H).map H.subtype := by
-    rw [oddCoreIn, QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+    rw [oddCoreIn, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   rw [hR]
   rwa [Subgroup.map_commutator, map_pPrimeCore_centralizer_eq_oddCoreIn,
     Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hT₁H] at hcontrol
@@ -338,7 +273,7 @@ theorem qgroup_no_three {G : Type} [Group G] [Finite G] (K : Subgroup G)
   have hdisj : Disjoint (T₁.subgroupOf K) (CFSG.oddCore K) := by
     apply Subgroup.disjoint_of_coprime_natCard
     rw [IsKleinFour.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr CFSG.ABGLocalTools.odd_card_oddCore)
+    exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore)
   have hfix : ∀ g ∈ Subgroup.normalizer ((T₁.subgroupOf K : Subgroup K) : Set K),
       g * x * g⁻¹ = x := by
     intro g hg
@@ -358,7 +293,7 @@ theorem qgroup_no_three {G : Type} [Group G] [Finite G] (K : Subgroup G)
   have hφx : (φ : MulAut (T₁.subgroupOf K)) ⟨x, hxV⟩ = ⟨x, hxV⟩ := by
     rw [← hgφ]
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [nmh_coe]
     exact hfix g g.2
   have hsq := kleinFour_mulAut_mul_self (φ : MulAut (T₁.subgroupOf K)) (x := ⟨x, hxV⟩)
     (fun h => hx1 (congrArg Subtype.val h)) hφx

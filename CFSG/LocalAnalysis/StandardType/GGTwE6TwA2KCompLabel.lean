@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6TwA2KDefs
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeTableZClass
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.HardMathSupport.Timmesfeld.CrossChar
 open scoped MatrixGroups
-
-private theorem ggHasLabel_of_centerQuotEquiv {G H : Type} [Group G] [Group H]
-    {X : Subgroup G} {Y : Subgroup H} {lab : LargeEvenLabel}
-    (θ : ↥X ⧸ Subgroup.center ↥X ≃* ↥Y ⧸ Subgroup.center ↥Y)
-    (h : GGHasLabel lab (↥X ⧸ Subgroup.center ↥X)) :
-    GGHasLabel lab (↥Y ⧸ Subgroup.center ↥Y) := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R' _ I F ⟨ψ⟩
-  exact ⟨θ.symm.trans ψ⟩
 
 theorem exists_rationalComponent_label_of_langSetup
     {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -53,11 +44,11 @@ theorem exists_rationalComponent_label_of_langSetup
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_three (by rw [ringChar.eq (AlgebraicClosure K) 2]; norm_num)
   have : Finite ↥(twistedE6RootGroup K σ) := Subtype.finite
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime
       S Nat.prime_three h3L (fun hG2 => absurd hG2 (by decide)) hT hap h1
   obtain ⟨i, hQS, hJR⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S Nat.prime_three

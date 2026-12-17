@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoFusion
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -14,22 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3 CFSG.RankThree.PartOne.KE
 
-
-theorem iform_neg_neg' {τ : Tag}
-    (x y : Fin τ.rank → ℤ) : iform (-x) (-y) = iform x y := by
-  simp only [iform, Pi.neg_apply]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
-theorem rootChar_neg' {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ)
-    (v : Fin τ.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
-theorem rootChar_pow_eq_one' {τ : Tag} {L : Type} [Field L] {a : Fin τ.rank → Lˣ} {p : ℕ}
-    (hap : ∀ i, a i ^ p = 1) (v : Fin τ.rank → ℤ) : rootChar a v ^ p = 1 := by
-  rw [rootChar, ← Finset.prod_pow]
-  refine Finset.prod_eq_one fun i _ => ?_
-  rw [← zpow_natCast (a i ^ v i) p, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hap i,
-    one_zpow]
 
 theorem rootChar_torV_subLin_e6Omega3 {K : Type} [Field K] {ω : Kˣ} (hω3 : ω ^ 3 = 1)
     (y : Fin 5 → ZMod 3) :
@@ -79,7 +64,7 @@ theorem frobRootMap_neg [IsAlgClosed L] {g0 : ModGL TwistTag.E6.tag L}
     FrobRootMap (stdDatum hg0C hg0) (Equiv.neg (Fin TwistTag.E6.tag.rank → ℤ)) where
   isRoot_iff γ := ⟨fun h => by simpa using IsRoot.neg h, fun h => IsRoot.neg h⟩
   neg_eq γ := rfl
-  iform_eq γ δ := iform_neg_neg' γ δ
+  iform_eq γ δ := StandardType.LangRat.j4cSix_iform_neg_neg γ δ
   map_rootSubgroup γ hγ := by
     have h := map_twFrob_rootSubgroup TwistTag.E6 (iterateFrobenius_surjective (L := L))
       twE6W0 hγ
@@ -102,24 +87,18 @@ theorem frobRootMap_neg [IsAlgClosed L] {g0 : ModGL TwistTag.E6.tag L}
       rw [← rootDiagUnit_pow, rootDiagUnit_one]
       exact h3
     have hap : ∀ i, a i ^ 3 = 1 := fun i => by simpa using congrFun ha3 i
-    have h4 := rootChar_pow_eq_one' hap γ
+    have h4 := CTTorus.rootChar_pow_eq_one hap γ
     change rootChar a (-γ) = rootChar a γ ^ 2
-    rw [rootChar_neg']
+    rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv]
     apply inv_eq_of_mul_eq_one_left
     rw [← pow_succ]
     exact h4
 
 end Datum
 
-theorem natCast_three_ne_zero_of_charTwo {L : Type} [Field L] [CharP L 2] : ((3 : ℕ) : L) ≠ 0 := by
-  have h2 : ((2 : ℕ) : L) = 0 := CharP.cast_eq_zero L 2
-  have e : ((3 : ℕ) : L) = ((2 : ℕ) : L) + 1 := by norm_num
-  rw [e, h2, zero_add]
-  exact one_ne_zero
-
 theorem exists_orderOf_three {L : Type} [Field L] [CharP L 2] [IsAlgClosed L] :
     ∃ ω : Lˣ, orderOf ω = 3 := by
-  have : NeZero ((3 : ℕ) : L) := ⟨natCast_three_ne_zero_of_charTwo⟩
+  have : NeZero ((3 : ℕ) : L) := ⟨ggTw_cast_three_ne_zero⟩
   obtain ⟨ζ₀, hζ₀⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L 3
   have hu : IsUnit ζ₀ := hζ₀.isUnit (by norm_num)
   have hζ : IsPrimitiveRoot ((hu.unit : Lˣ) : L) 3 := by simpa using hζ₀

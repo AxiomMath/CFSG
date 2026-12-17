@@ -82,3 +82,41 @@ structure FF79APStruct (β : MulAut H) (K L : Subgroup H) : Prop where
 end AP
 
 end CFSG.RankThree.PartTwo.Sec21.FF79
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G] {b : G} {J : Subgroup G} {A : Subgroup G} {a : G}
+
+public theorem sec34_a_cen_b (hU : FF79Sec34UFacts b a J A) : a ∈ Cen b := by
+  have : a ∈ U34 b a J A ⊓ Cen b := by rw [hU.cenU_b]; exact Subgroup.mem_zpowers a
+  exact this.2
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem cqImg_elemAb {U T : Subgroup G} (hT : IsElementaryAbelian 3 T) (hTC : T ≤ CenS U) :
+    IsElementaryAbelian 3 (cqImg U T) := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : IsElementaryAbelian 3 (T.subgroupOf (CenS U)) := IsElementaryAbelian.subgroupOf hTC
+  unfold cqImg
+  exact IsElementaryAbelian.map _
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G] {b : G} {J : Subgroup G} {A : Subgroup G} {a : G}
+
+public theorem sec34_UleC (hU : FF79Sec34UFacts b a J A) : U34 b a J A ≤ CenS (U34 b a J A) :=
+  le_cenS_of_le (hU.elemU.1.toIsMulCommutative) le_rfl
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4

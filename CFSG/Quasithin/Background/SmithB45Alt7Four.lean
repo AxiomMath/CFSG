@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45Alt7Ind
 public import CFSG.Quasithin.Background.SmithB45HatA6Six
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_four_offender {i : ℕ} (hi : i < 2) (Ψ : Vec 4 ≃ₗ[ZMod 2] A
     · exact (ι.symm e1).2
     · exact (ι.symm e2).2
   refine ⟨E, hEL, B45HatA6.isElemAbelian2_closure_pair hu11 hu22 hu12,
-    B45HatA6.card_closure_pair_eq_four hu11 hu22 hu12 hu1n hu2n hu12n, ?_⟩
+    w183k3_card_closure_pair hu11 hu22 hu12 hu1n hu2n hu12n, ?_⟩
   have hreg : ∀ v ∈ [5, 10, 15], ∀ j < 2,
       wapp 4 (indBlk true i) (regW.getD j []) v = v := by
     have h := regOK_true
@@ -107,7 +108,7 @@ theorem exists_four_offender {i : ℕ} (hi : i < 2) (Ψ : Vec 4 ≃ₗ[ZMod 2] A
       (fun b => ((rho7 ι (gen7 b) : Additive V ≃ₗ[ZMod 2] Additive V) :
         Additive V →ₗ[ZMod 2] Additive V)) Ψ.toLinearMap (fun b s => hΨ b s)
       (regW.getD j []) (toVec 4 v)
-    simp only [LinearEquiv.coe_coe] at hw
+    simp only [LinearEquiv.coe_toLinearMap] at hw
     rw [rho7_eval7, ← hw, ← toVec_wapp, hreg v hv j hj]
   have hmem : ∀ v ∈ [0, 5, 10, 15], Additive.toMul (Ψ (toVec 4 v)) ∈ fixV E := by
     intro v hv

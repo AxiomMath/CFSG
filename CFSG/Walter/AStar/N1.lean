@@ -125,7 +125,7 @@ theorem sylow_le_of_centralizer_eq_bot {W : Type} [Group W] [Finite W] (S : Sylo
     have := hzfix ⟨n⁻¹, inv_mem hn⟩
     rwa [inv_inv] at this
   obtain ⟨hfact, -⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution S z hzZ hzord hwc
+    Adapters.glauberman_zStar S z hzZ hzord hwc
   have hodd := oddCore_eq_bot_of_centralizer_eq_bot L hLnonab hC
   have hzC : (z : W) ∈ Subgroup.centralizer (L : Set W) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -141,14 +141,6 @@ theorem sylow_le_of_centralizer_eq_bot {W : Type} [Group W] [Finite W] (S : Sylo
     rw [orderOf_eq_one_iff]
     exact Subtype.ext hzC
   omega
-
-theorem center_eq_bot_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
 
 theorem exists_inner_of_sylow_le_normalizer {Y : Type} [Group Y] [Finite Y]
     (hY : HasAbelianSylowTwo Y) (K : Subgroup Y) [IsSimpleGroup K]
@@ -180,7 +172,7 @@ theorem exists_inner_of_sylow_le_normalizer {Y : Type} [Group Y] [Finite Y]
     intro x hxK hxC
     have hmem : (⟨x, hxK⟩ : K') ∈ Subgroup.center K' := Subgroup.mem_center_iff.mpr fun y =>
       Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxC) y y.2)
-    rw [center_eq_bot_of_isSimpleGroup hK'nonab, Subgroup.mem_bot] at hmem
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hK'nonab, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   set ψ : K' →* H ⧸ C := π.comp K'.subtype with hψ
   have hψinj : Function.Injective ψ := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InPartII3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -85,7 +87,7 @@ theorem Lin2Data.exists_BNA : ∃ B : Subgroup G, Lin2BPropsNA T S (thompsonJ S)
   have hRB : R ⊓ B = ⊥ := hBcomp.2.1
   have hsupB : R ⊔ B = K := hBcomp.sup_eq hRK
   have hcardK : Nat.card K = Nat.card R * Nat.card B := hBcomp.card_mul hRK hKN
-  have hRS : R ≤ S := thompsonJ_le_self S
+  have hRS : R ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : R ≤ T := hRS.trans h.S_le_T
   have hBN : B ≤ Subgroup.normalizer (R : Set G) := hBK.trans hKN
   have hFr : ∀ t ∈ T, ∃ r' ∈ R, conjR B t = conjR B r' := by
@@ -158,7 +160,7 @@ theorem Lin2Data.exists_BNA : ∃ B : Subgroup G, Lin2BPropsNA T S (thompsonJ S)
   have hTKR : T ⊓ K = R := dat.T_inf_K h hx₀ hx₀S
   have hTDcard : Nat.card (T ⊔ D : Subgroup G) = Nat.card T * Nat.card B := by
     rw [hTDK]
-    have hc := card_sup_mul_card_inf hTK
+    have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hTK
     rw [hTKR, hcardK] at hc
     apply Nat.eq_of_mul_eq_mul_right hRpos
     rw [hc]
@@ -186,7 +188,7 @@ theorem Lin2Data.exists_BNA : ∃ B : Subgroup G, Lin2BPropsNA T S (thompsonJ S)
     · intro hx
       have hx' : x⁻¹ ∈ T ⊔ D := Subgroup.inv_mem _ hx
       rw [hTDK, sup_comm] at hx'
-      obtain ⟨k, hk, t, ht, hkt⟩ := (mem_sup_iff_of_le_normalizer hTK).1 hx'
+      obtain ⟨k, hk, t, ht, hkt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTK).1 hx'
       obtain ⟨r₁, hr₁, b, hb, rfl⟩ := hBcomp.2.2 k hk
       have hr₂ : b⁻¹ * r₁ * b ∈ R := by
         have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ (hBN hb)) r₁).1 hr₁
@@ -252,7 +254,7 @@ theorem Lin2Data.exists_BNA : ∃ B : Subgroup G, Lin2BPropsNA T S (thompsonJ S)
         _ = B := conjR_eq_of_mem_normalizer hx.2
     have hEBo := dat.conjR_D_le_normalizer_Bo h hx.1 hxS
     have hEN : conjR D x ≤ Subgroup.normalizer (D : Set G) := by
-      refine le_normalizer_of_conj_mem fun e he d hd => ?_
+      refine le_normalizer_of_forall_conj fun e he d hd => ?_
       have h1 : e * d * e⁻¹ ∈ Bo :=
         (Subgroup.mem_normalizer_iff.1 (hEBo he) d).1 (dat.D_le_Bo h hd)
       have h2 : e * d * e⁻¹ ∈ B :=
@@ -271,7 +273,7 @@ theorem Lin2Data.exists_BNA : ∃ B : Subgroup G, Lin2BPropsNA T S (thompsonJ S)
           exact sup_le_sup le_rfl le_sup_left
         · exact le_sup_right.trans le_sup_right
     have hB'N : D ⊔ conjR D x ≤ Subgroup.normalizer (R : Set G) := hB'le.trans hBN
-    have hc := card_sup_mul_card_inf hB'N
+    have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hB'N
     have hbot : (D ⊔ conjR D x) ⊓ R = ⊥ := by
       rw [eq_bot_iff, ← hRB]
       exact fun z hz => ⟨hz.2, hB'le hz.1⟩

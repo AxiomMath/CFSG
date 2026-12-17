@@ -119,7 +119,7 @@ theorem card_eq_four_of_scalar [Finite K] (hK : ringChar K ≠ 2)
   have hyN : projH _ (⟨signGL K {a, b}, hsΩ⟩ : matrixDerived (oQ (diagGL hw))) ∈ N :=
     ⟨_, mem_subgroupOf.2 (hOI hs), rfl⟩
   have hNO : ¬ N.subgroupOf L ≤ pPrimeCore 2 ↥L := fun hle =>
-    Burgoyne.C.not_mem_pPrimeCore_of_orderOf (a := ⟨_, hNL hyN⟩)
+    FooteLit.not_mem_pPrimeCore_two_of_orderOf (a := ⟨_, hNL hyN⟩)
       (by rw [Subgroup.orderOf_mk]; exact hy2) (hle (mem_subgroupOf.2 hyN))
   have hNtop := eq_top_of_normal_not_le_core h.primeResidual_L h.simple_L (N.subgroupOf L) hNO
   have hLN : L ≤ N := Subgroup.subgroupOf_eq_top.1 hNtop

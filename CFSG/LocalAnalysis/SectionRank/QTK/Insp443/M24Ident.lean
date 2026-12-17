@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CentConfig
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M24Lat
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.RefConfig
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M24ConclSextet
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem refData_o :
       rw [card_eSub, card_Mo] at h1
       have h2 : Nat.card (E16.eNHom basis_o Mo_le).range =
           Nat.card ↥(StatedSL 4 (ZMod 2)) := by
-        rw [E16.card_statedSL4]
+        rw [StatedAPI.card_statedSL_four_zmod_two]
         omega
       rw [← MonoidHom.range_eq_top]
       exact Subgroup.eq_top_of_card_eq _ h2

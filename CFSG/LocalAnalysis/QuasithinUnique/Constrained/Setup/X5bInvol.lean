@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrderSupport
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddUnitary
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryBasics
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -319,14 +321,14 @@ theorem involutions_isConj (h : UnitaryFieldData 2 f K) [FiniteDimensional K V]
   have hBv : B v (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) =
       h.bar μ * B w x := by
     have := hgiso v (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x)
-    rw [generalLinearGroup_apply_inv_apply, hgv, map_smulₛₗ, LinearMap.smul_apply,
+    rw [coe_apply_inv_apply, hgv, map_smulₛₗ, LinearMap.smul_apply,
       smul_eq_mul] at this
     exact this.symm
   change ((g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)
       (((s : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)
         (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x)) =
     ((t : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x
-  rw [hs, ht, map_add, map_smul, hgv, hBv, generalLinearGroup_apply_inv_apply]
+  rw [hs, ht, map_add, map_smul, hgv, hBv, coe_apply_inv_apply]
   have hμd : c * (μ * h.bar μ) = d := by
     have : μ * h.bar μ = d / c := hμ
     rw [this]; field_simp

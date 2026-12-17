@@ -71,7 +71,7 @@ theorem eq_closure_swaps {A : Subgroup (Equiv.Perm (Fin n))}
     (hswap : ∀ x y : Fin n, x ≠ y → (∃ a ∈ A, a x = y) → Equiv.swap x y ∈ A) :
     A = Subgroup.closure {t : Equiv.Perm (Fin n) | t ∈ A ∧ t.IsSwap} := by
   apply le_antisymm
-  · have key : ∀ m : ℕ, ∀ a ∈ A, a.support.card = m →
+  · have key : ∀ m : ℕ, ∀ a ∈ A, a.supportFinset.card = m →
         a ∈ Subgroup.closure {t : Equiv.Perm (Fin n) | t ∈ A ∧ t.IsSwap} := by
       intro m
       induction m using Nat.strong_induction_on with
@@ -89,11 +89,11 @@ theorem eq_closure_swaps {A : Subgroup (Equiv.Perm (Fin n))}
           have hsT : Equiv.swap x (a x) ∈
               Subgroup.closure {t : Equiv.Perm (Fin n) | t ∈ A ∧ t.IsSwap} :=
             Subgroup.subset_closure ⟨hs, x, a x, hxy, rfl⟩
-          have hlt : (Equiv.swap x (a x) * a).support.card < m := by
+          have hlt : (Equiv.swap x (a x) * a).supportFinset.card < m := by
             rw [← hm]
             apply Finset.card_lt_card
             refine ⟨fun z hz => ?_, fun hsub => ?_⟩
-            · rw [Equiv.Perm.mem_support] at hz ⊢
+            · rw [Equiv.Perm.mem_supportFinset_iff] at hz ⊢
               intro haz
               apply hz
               have hzx : z ≠ x := fun h => hx (h ▸ haz)
@@ -103,9 +103,9 @@ theorem eq_closure_swaps {A : Subgroup (Equiv.Perm (Fin n))}
                 have : a (a x) = a x := by rw [← h]; exact haz
                 exact (a.injective this)
               rw [Equiv.Perm.mul_apply, haz, Equiv.swap_apply_of_ne_of_ne hzx hzy]
-            · have h1 : x ∈ a.support := Equiv.Perm.mem_support.2 hx
+            · have h1 : x ∈ a.supportFinset := Equiv.Perm.mem_supportFinset_iff.2 hx
               have h2 := hsub h1
-              rw [Equiv.Perm.mem_support, Equiv.Perm.mul_apply, Equiv.swap_apply_right] at h2
+              rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mul_apply, Equiv.swap_apply_right] at h2
               exact h2 rfl
           have h3 := ih _ hlt (Equiv.swap x (a x) * a) (A.mul_mem hs ha) rfl
           have h4 : a = (Equiv.swap x (a x))⁻¹ * (Equiv.swap x (a x) * a) := by
@@ -122,7 +122,7 @@ theorem vcoord_comm_apply (a : Equiv.Perm (Fin n)) (v : ↥(coreMod n)) (i : Fin
 theorem isQuadratic_of_orbSize_le_two {A : Subgroup (Equiv.Perm (Fin n))}
     (h2 : ∀ q : OrbQ A, orbSize A q ≤ 2) : IsQuadratic (A.map (coreAct n)) := by
   unfold IsQuadratic
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   intro x hx v
   obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
   rw [mem_fixV_map_iff]

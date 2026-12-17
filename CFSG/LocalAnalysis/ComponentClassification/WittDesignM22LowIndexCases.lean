@@ -2,15 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22LowIndex
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22LowIndex
-public import Certificates.Certificate2037
 public import Certificates.Certificate2038
 public import Certificates.Certificate2195
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22LowIndexCasesInputs
-public import Certificates.Certificate2034
 public import Certificates.Certificate2031
-public import Certificates.Certificate2033
-public import Certificates.Certificate3029
-public import Certificates.Certificate2035
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import Certificates.Kernel.LocalComp.M22Hexads
+import Certificates.Kernel.LocalComp.WittA2034
 
 public noncomputable section
 
@@ -186,7 +186,7 @@ theorem word_check : ∀ x, ofTable wTab (ofTable zTab (ofTable zTab (ofTable wT
       List.formPerm [0, 12] (List.formPerm [1, 7] (List.formPerm [2, 15] (List.formPerm [3, 11]
         (List.formPerm [5, 21] (List.formPerm [6, 16] (List.formPerm [8, 9]
           (List.formPerm [10, 13] x))))))) :=
-  Certificates.certificate2034.1
+  CertificateChecks.KernelLC.Witt.facts2034.1
 
 theorem word_a : w₁ * z₀ * z₀ * w₁ * c₄ * z₀ * w₁ * c₄ * c₄ * c₄ * z₀ * w₁ * c₄ =
     CFSG.Sporadic.Mathieu.m22a := by
@@ -214,7 +214,7 @@ theorem closure_z₀_w₁_c₄ : Subgroup.closure ({z₀, w₁, c₄} : Set M22)
       rw [z₀, ← mul_assoc, hsq, one_mul]
     rw [this]
     exact K.mul_mem ha hz
-  rw [eq_top_iff, ← CFSG.Sporadic.Mathieu.closure_pair_eq_top CFSG.Sporadic.Mathieu.m22_eq _ _,
+  rw [eq_top_iff, ← closure_pair_top CFSG.Sporadic.Mathieu.m22_eq _ _,
     Subgroup.closure_le]
   intro y hy
   rcases hy with rfl | rfl
@@ -349,7 +349,7 @@ theorem conj_apply_eq_self_iff (g u : M22) (z : Fin 22) :
 
 theorem fixed_tables : (∀ z, ofTable yTab z = z ↔ z = 4) ∧
     (∀ z, ofTable wTab z = z ↔ z = 8 ∨ z = 12) :=
-  Certificates.certificate2034.2.1
+  CertificateChecks.KernelLC.Witt.facts2034.2.1
 
 theorem fix_conj_y₀ (g : M22) (z : Fin 22) :
     ((g * y₀ * g⁻¹ : M22) : Equiv.Perm (Fin 22)) z = z ↔ z = (g : Equiv.Perm (Fin 22)) 4 := by
@@ -391,15 +391,10 @@ theorem card_mod_five_le {H : Subgroup M22} {O : Finset (Fin 22)}
 
 theorem orbits_y₀ : ∀ z : Fin 22, z ≠ 4 →
     (Finset.univ.image fun k : Fin 7 => (ofTable yTab)^[k] z) ∈ [orbY1, orbY2, orbY3] :=
-  Certificates.certificate2034.2.2.1
+  CertificateChecks.KernelLC.Witt.facts2034.2.2.1
 
 theorem card_orbY : orbY1.card = 7 ∧ orbY2.card = 7 ∧ orbY3.card = 7 :=
-  Certificates.certificate2034.2.2.2.1
-
-theorem count_orbY : m22Count (fun f => ∀ x ∈ orbY1, f x ∈ orbY1) = 2520 ∧
-    m22Count (fun f => ∀ x ∈ orbY2, f x ∈ orbY2) = 168 ∧
-    m22Count (fun f => ∀ x ∈ orbY3, f x ∈ orbY3) = 2520 :=
-  Certificates.certificate2034.2.2.2.2.1
+  CertificateChecks.KernelLC.Witt.facts2034.2.2.2.1
 
 theorem card_stabilizer_orbY {C : Finset (Fin 22)} (hC : C = orbY1 ∨ C = orbY2 ∨ C = orbY3) :
     Nat.card (stabilizer M22 C) ≤ 2520 := by
@@ -408,10 +403,10 @@ theorem card_stabilizer_orbY {C : Finset (Fin 22)} (hC : C = orbY1 ∨ C = orbY2
     rw [← card_m22_subtype]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_stabilizer_finset_iff)
   rcases hC with rfl | rfl | rfl
-  · rw [e, count_orbY.1]
-  · rw [e, count_orbY.2.1]
+  · rw [e, CertificateChecks.KernelLC.Witt.count_orbY.1]
+  · rw [e, CertificateChecks.KernelLC.Witt.count_orbY.2.1]
     norm_num
-  · rw [e, count_orbY.2.2]
+  · rw [e, CertificateChecks.KernelLC.Witt.count_orbY.2.2]
 
 theorem invariant_seven {C : Finset (Fin 22)} (hinv : ∀ z ∈ C, ofTable yTab z ∈ C)
     (h4 : (4 : Fin 22) ∉ C) (hcard : C.card = 7) : C = orbY1 ∨ C = orbY2 ∨ C = orbY3 := by
@@ -543,11 +538,6 @@ theorem index_ne_66 (H : Subgroup M22) : H.index ≠ 66 := by
 @[expose] def sylowTwoGroup : Subgroup M22 :=
   stabilizer M22 hexad0 ⊓ stabilizer M22 pairX2 ⊓ stabilizer M22 pairPartition
 
-theorem count_P2 : m22Count InP2 = 128 ∧ m22Count (fun f => InP2 f ∧ f 0 = 0) = 64 ∧
-    m22Count (fun f => InP2 f ∧ f 2 = 2) = 32 ∧ m22Count (fun f => InP2 f ∧ f 3 = 3) = 8 ∧
-    m22Count (fun f => ∀ x ∈ pairX2, f x ∈ pairX2) = 1920 :=
-  Certificates.certificate2034.2.2.2.2.2
-
 theorem smul_finset_eq_image (g : M22) (s : Finset (Fin 22)) :
     g • s = s.image ⇑(g : Equiv.Perm (Fin 22)) := by
   rw [Subgroup.smul_def, Finset.smul_finset_def]
@@ -559,7 +549,7 @@ theorem mem_sylowTwoGroup {g : M22} : g ∈ sylowTwoGroup ↔ InP2 ⇑(g : Equiv
   simp only [smul_finset_eq_image]
 
 theorem card_sylowTwoGroup : Nat.card sylowTwoGroup = 128 := by
-  rw [← count_P2.1, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_P2.1, ← card_m22_subtype]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_sylowTwoGroup)
 
 theorem card_stabilizer_P2 (z : Fin 22) :
@@ -600,17 +590,17 @@ theorem orbit_P2 {z : Fin 22} {S : Finset (Fin 22)} (hz : z ∈ S)
 
 theorem orbit_P2_zero : orbit sylowTwoGroup (0 : Fin 22) = ↑pairX2 :=
   orbit_P2 (by decide) (fun h hh => (P2_preserves hh).1)
-    (by rw [card_stabilizer_P2, count_P2.2.1]; rfl)
+    (by rw [card_stabilizer_P2, CertificateChecks.KernelLC.Witt.count_P2.2.1]; rfl)
 
 theorem orbit_P2_two : orbit sylowTwoGroup (2 : Fin 22) = ↑quadX4 :=
   orbit_P2 (by decide) (fun h hh => (P2_preserves hh).2.1)
-    (by rw [card_stabilizer_P2, count_P2.2.2.1]; rfl)
+    (by rw [card_stabilizer_P2, CertificateChecks.KernelLC.Witt.count_P2.2.2.1]; rfl)
 
 theorem orbit_P2_three : orbit sylowTwoGroup (3 : Fin 22) = ↑hexad0ᶜ :=
   orbit_P2 (by decide) (fun h hh y hy => by
       rw [Finset.mem_compl] at hy ⊢
       exact (P2_preserves hh).2.2 y hy)
-    (by rw [card_stabilizer_P2, count_P2.2.2.2.1, Finset.card_compl]; rfl)
+    (by rw [card_stabilizer_P2, CertificateChecks.KernelLC.Witt.count_P2.2.2.2.1, Finset.card_compl]; rfl)
 
 theorem P2_invariant_cases {O : Finset (Fin 22)}
     (hO : ∀ h ∈ sylowTwoGroup, ∀ z ∈ O, (h : Equiv.Perm (Fin 22)) z ∈ O) (h0 : (0 : Fin 22) ∈ O) :
@@ -670,14 +660,6 @@ theorem P2_invariant_cases {O : Finset (Fin 22)}
     · have : z ∉ O := fun h => h3 ((hX16 z hz).1 h)
       exact ⟨fun h => absurd h this, fun h => absurd (hdisj z h).2 hz⟩
 
-theorem factorization_two_pow_mul {e m : ℕ} (hm : ¬2 ∣ m) : (2 ^ e * m).factorization 2 = e := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem eq_stabilizer_hexad_of_index_77 (H : Subgroup M22) (h77 : H.index = 77) :
     ∃ B ∈ hexads, H = stabilizer M22 B := by
   have hcard : Nat.card H = 5760 := by
@@ -687,7 +669,7 @@ theorem eq_stabilizer_hexad_of_index_77 (H : Subgroup M22) (h77 : H.index = 77) 
   obtain ⟨QH⟩ : Nonempty (Sylow 2 H) := inferInstance
   have hQH : Nat.card QH = 128 := by
     rw [QH.card_eq_multiplicity, hcard, show (5760 : ℕ) = 2 ^ 7 * 45 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   set Q := (QH : Subgroup H).map H.subtype
   have hQ : Nat.card Q = 128 := by
@@ -696,7 +678,7 @@ theorem eq_stabilizer_hexad_of_index_77 (H : Subgroup M22) (h77 : H.index = 77) 
   have hQle : Q ≤ H := Subgroup.map_subtype_le _
   have h2M : (2 : ℕ) ^ (Nat.card M22).factorization 2 = 128 := by
     rw [card_M22', show (443520 : ℕ) = 2 ^ 7 * 3465 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   set QS := Sylow.ofCard Q (by rw [hQ, h2M])
   set PS := Sylow.ofCard sylowTwoGroup (by rw [card_sylowTwoGroup, h2M])
@@ -737,11 +719,11 @@ theorem eq_stabilizer_hexad_of_index_77 (H : Subgroup M22) (h77 : H.index = 77) 
     rw [hOeq _ e] at hle
     have := Subgroup.card_le_of_le hle
     have h1920 : Nat.card (stabilizer M22 pairX2) = 1920 := by
-      rw [← count_P2.2.2.2.2, ← card_m22_subtype]
+      rw [← CertificateChecks.KernelLC.Witt.count_P2.2.2.2.2, ← card_m22_subtype]
       exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_stabilizer_finset_iff)
     rw [card_stabilizer_smul, h1920, hcard] at this
     norm_num at this
-  · have hB : g • hexad0 ∈ hexads := smul_mem_hexads g hexad0_mem
+  · have hB : g • hexad0 ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' g hexad0_mem
     refine ⟨g • hexad0, hB, ?_⟩
     have hle : H ≤ stabilizer M22 O := le_stabilizer_of_invariant hO
     rw [hOeq _ e] at hle

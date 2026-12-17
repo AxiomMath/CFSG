@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Alg
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Frame
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,10 +14,6 @@ open scoped MatrixGroups
 section Conj
 
 variable {K V : Type*} [Group K] [Group V]
-
-theorem orderOf_conj_eq (k x : K) : orderOf (k⁻¹ * x * k) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj k⁻¹).toMonoidHom (MulAut.conj k⁻¹).injective x
-  simpa [MulAut.conj_apply, mul_assoc] using h
 
 theorem mem_centralizer_conj_iff (Y : Subgroup K) (k e : K) :
     e ∈ Subgroup.centralizer ((Y.map (MulAut.conj k).toMonoidHom : Subgroup K) : Set K) ↔
@@ -44,7 +42,7 @@ theorem NatQ.conj {θ : K →* MulAut V} {Y : Subgroup K} {m : ℕ} (h : NatQ θ
   refine ⟨fun e he hco v => ?_, fun e he y hy hy1 hyo hyc v hv => ?_⟩
   · rw [hfix]
     have he' := (mem_centralizer_conj_iff Y k e).mp he
-    have hco' : Nat.Coprime (orderOf (k⁻¹ * e * k)) m := by rwa [orderOf_conj_eq]
+    have hco' : Nat.Coprime (orderOf (k⁻¹ * e * k)) m := by rwa [orderOf_conj_inv]
     have h1 := h.triv _ he' hco' (θ k⁻¹ v)
     have e1 : θ (k⁻¹ * e * k) (θ k⁻¹ v) = θ k⁻¹ (θ e v) := by
       rw [← MulAut.mul_apply, ← map_mul, ← MulAut.mul_apply, ← map_mul]
@@ -56,7 +54,7 @@ theorem NatQ.conj {θ : K →* MulAut V} {Y : Subgroup K} {m : ℕ} (h : NatQ θ
     have he' := (mem_centralizer_conj_iff Y k e).mp he
     have hy₀1 : y₀ ≠ 1 := fun hh => hy1 (by simp [hh])
     have hord : orderOf ((MulAut.conj k).toMonoidHom y₀) = orderOf y₀ := by
-      have := orderOf_conj_eq k⁻¹ y₀
+      have := orderOf_conj_inv k⁻¹ y₀
       rw [inv_inv] at this
       simpa [MulAut.conj_apply] using this
     rw [hord] at hyo hyc
@@ -153,7 +151,7 @@ theorem NatQData.exists_scalar (D : NatQData θ Y n) {e : K}
     have e1 : θ e (θ (y : K) (s w)) = θ (y : K) (θ e (s w)) := by
       rw [← MulAut.mul_apply, ← map_mul, hcomm y, map_mul, MulAut.mul_apply]
     rw [e1, D.Ψ_equiv, toAdd_ofAdd]
-  obtain ⟨ℓ, hℓ⟩ := exists_smul_of_comm_sl2 E hEadd hEcomm
+  obtain ⟨ℓ, hℓ⟩ := schur_vec E hEadd hEcomm
   refine ⟨ℓ, fun v => ?_⟩
   rw [← hE v, hℓ]
 

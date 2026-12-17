@@ -25,19 +25,6 @@ theorem pCoreOf_le_genFitting' {Γ : Type*} [Group Γ] [Finite Γ] (H : Subgroup
       (le_normalizer_pCoreOf 2 H)
   · exact (pCoreOf_isPGroup 2 H).isNilpotent
 
-theorem centerOf_le_genFitting' {W : Type} [CommGroup W] (G : Subgroup (MulAut W)) :
-    centerOf G ≤ quasithinGenFitting G := by
-  unfold quasithinGenFitting
-  refine le_sup_of_le_left (le_sSup ⟨inf_le_left, ?_, ?_⟩)
-  · refine ⟨fun x hx g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    have hz : (g : MulAut W) * (x : MulAut W) * (g : MulAut W)⁻¹ = (x : MulAut W) :=
-      mul_inv_eq_iff_eq_mul.2 (Subgroup.mem_centralizer_iff.1 hx.2 (g : MulAut W) g.2)
-    simpa [hz] using hx
-  · have : IsMulCommutative ↥(centerOf G) := ⟨⟨fun a b => Subtype.ext
-      (Subgroup.mem_centralizer_iff.1 b.2.2 _ a.2.1)⟩⟩
-    infer_instance
-
 end Fitting
 
 section Hyp

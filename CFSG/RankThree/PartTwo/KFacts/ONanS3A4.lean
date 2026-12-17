@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -22,22 +24,6 @@ def s3a4Y : S3A4 := (1, a4Cyc)
 
 def s3a4E : Subgroup S3A4 := Subgroup.closure {s3a4X, s3a4Y}
 
-theorem eq_of_mem_zpowers_of_pow_three {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk : x ^ k = x ^ (k % 3) := by
-    have e : k = 3 * (k / 3) + k % 3 := (Int.mul_ediv_add_emod k 3).symm
-    conv_lhs => rw [e]
-    rw [zpow_add, zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hx, one_zpow,
-      one_mul]
-  rw [hk]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  interval_cases (k % 3)
-  · left; exact zpow_zero x
-  · right; left; exact zpow_one x
-  · right; right; exact zpow_natCast x 2
-
 theorem s3a4X_pow_three : s3a4X ^ 3 = 1 := by decide
 
 theorem s3a4Y_pow_three : s3a4Y ^ 3 = 1 := by decide
@@ -48,7 +34,7 @@ theorem s3a4X_ne_one : s3a4X ≠ 1 := by decide
 
 theorem s3a4Y_not_mem_zpowers : s3a4Y ∉ Subgroup.zpowers s3a4X := by
   intro h
-  rcases eq_of_mem_zpowers_of_pow_three s3a4X_pow_three h with h | h | h
+  rcases mem_zpowers_cube s3a4X_pow_three h with h | h | h
   · exact absurd h (by decide)
   · exact absurd h (by decide)
   · exact absurd h (by decide)

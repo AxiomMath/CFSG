@@ -7,6 +7,9 @@ public import Certificates.Kernel.Ru7130.Orb
 public import CFSG.Certificates.Kernel.PcReachSound
 public import CFSG.Quasithin.Background.A312SporRuBase
 import all CFSG.Quasithin.Background.A312SporRuBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 set_option maxRecDepth 200000
 
@@ -127,11 +130,9 @@ theorem Hl_mem : ∀ j < Hl.toArray.size, Hl.toArray.getD j 1 ∈ ruC := by
 
 theorem hm : mask 12 = 4095 := rfl
 
-theorem nRu : ruData.n = 4060 := rfl
+theorem n0 : 0 < ruData.n := by rw [CFSG.KD.LQT.C4143.n_eq]; norm_num
 
-theorem n0 : 0 < ruData.n := by rw [nRu]; norm_num
-
-theorem n2 : 2 < ruData.n := by rw [nRu]; norm_num
+theorem n2 : 2 < ruData.n := by rw [CFSG.KD.LQT.C4143.n_eq]; norm_num
 
 theorem act_code {c : Nat} {g : GRu} (h : Rep 4060 12 c (tab ruData.n g).toArray) {p : Nat}
     (hp : p < ruData.n) :
@@ -229,10 +230,10 @@ theorem Rl_odd : ∀ x ∈ Rl, ∃ m, m % 2 = 1 ∧ x ^ m = 1 := by
   refine ⟨(ruQuot2.getD i default).m, ?_, ?_⟩
   · have : ∀ j < 2, (ruQuot2.getD j default).m % 2 = 1 := by decide
     exact this i hi'
-  · apply base_property ru_facts
+  · apply base_property CFSG.Sporadic.Ru.ruFacts
     intro b hb
     have hb' : b ∈ [0, 1, 2, 3, 4] := by rw [← ruB_eq]; exact hb
-    have hbn : b < ruData.n := base_lt ru_facts b hb
+    have hbn : b < ruData.n := base_lt CFSG.Sporadic.Ru.ruFacts b hb
     rw [← act_code (rep_pow' (hR i hi) _) hbn]
     have e := List.all_eq_true.1 rOrd i (List.mem_range.2 hi')
     exact beq_iff_eq.mp (List.all_eq_true.1 e b hb')
@@ -264,7 +265,7 @@ theorem ruC_le : ruC ≤ Subgroup.closure {x | x ∈ Rl} := by
 theorem Cl_comm : ∀ l < Cl.toArray.size, ∀ i,
     Cl.toArray.getD l 1 * ruV i = ruV i * Cl.toArray.getD l 1 := by
   intro l hl i
-  apply eq_of_tabArr_eq (base_lt ru_facts) (base_property ru_facts)
+  apply eq_of_tabArr_eq (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
   rw [tabArr_mul, tabArr_mul, ru_hv i]
   have hiV : (i : Nat) < Vs.length := by simp [Vs, ruVWords]
   have hV := rV.2 i hiV
@@ -302,7 +303,7 @@ section Psi
 
 theorem ruE8K : E8Basis ruV ∧ ∀ l < ruQuotL2.toArray.size, ∀ i : Fin 3,
     ruLetter l * ruV i * (ruLetter l)⁻¹ = e8Elt ruV fun r => ruMat l r i := by
-  refine e8_of_check (B := ruB) (base_lt ru_facts) (base_property ru_facts) ru_hv
+  refine e8_of_check (B := ruB) (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts) ru_hv
     (fun l hl => ?_) ru_hM e8Check_ru
   rw [ruLetter, ruE2_hel l (by rw [ruE2_size]; exact ruQuotL2_size ▸ hl)]
 
@@ -363,9 +364,9 @@ theorem psiK_surjective : Function.Surjective psiK := by
   exact MonoidHom.range_eq_top.mp (eq_top_of_orders_sl32 h3 h4 h7 o3 o4 o7)
 
 theorem psiK_ker_card : Nat.card psiK.ker = 2048 := by
-  have h1 := card_eq_card_ker_mul_card_range psiK
+  have h1 := elation_count_card psiK
   rw [MonoidHom.range_eq_top.mpr psiK_surjective, Subgroup.card_top,
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree, ru_member_card 2 (by norm_num)] at h1
+    Quasithin.E9P2.FinL3.card_sl3, ru_member_card 2 (by norm_num)] at h1
   have h2 : (#[1, 15, 21, 3, 3] : Array ℕ)[2]! * 16384 = 2048 * 168 := rfl
   rw [h2] at h1
   exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h1).symm

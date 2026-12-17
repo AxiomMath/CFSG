@@ -3,15 +3,11 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 import CFSG.RankThree.PartOne.K159.AutSzIso
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 
 public section
 
 namespace CFSG.AGLEmbedding
-
-theorem card_sylow_three_of_isCaseTwoGroup {K : Type} [Group K] [Finite K]
-    (hK : IsCaseTwoGroup 3 K) (T : Sylow 3 K) : Nat.card T = 9 := by
-  obtain ⟨ε₀⟩ := KFactProofs.L28Local.nonempty_equiv_G8 hK
-  exact KFactProofs.L28Local.card_sylow_three ε₀ T
 
 theorem card_sylow_five_of_isCaseTwoGroup
     {K : Type} [Group K] [Finite K] (hK : IsCaseTwoGroup 5 K) (T : Sylow 5 K) :

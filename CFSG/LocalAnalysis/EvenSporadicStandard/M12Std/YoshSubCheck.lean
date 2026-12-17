@@ -34,7 +34,7 @@ theorem card_tsub {gens : Array Table} {size : ℕ} (h : tsubOK gens size = true
 
 theorem tp_eq_of_rep {T : Table} {g : Equiv.Perm (Fin 16)} (hp : permOK 16 T = true)
     (hT : Rep 16 T g) : tp 16 T = g :=
-  rep_unique (rep_tp hp) hT
+  TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hp) hT
 
 theorem tsub_le_of_rep {gens : Array Table} {K : Subgroup (Equiv.Perm (Fin 16))}
     (hperm : ∀ T ∈ gens, permOK 16 T = true) (h : ∀ T ∈ gens, ∃ g ∈ K, Rep 16 T g) :

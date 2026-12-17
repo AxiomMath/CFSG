@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q3Aa
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -38,14 +41,6 @@ theorem mem_smul_iff (g : MulAut W) (H : Subgroup W) (w : W) : w ∈ g • H ↔
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   rfl
 
-theorem card_smul (g : MulAut W) (H : Subgroup W) : Nat.card ↥(g • H) = Nat.card ↥H := by
-  rw [Subgroup.pointwise_smul_def]
-  exact Subgroup.card_map_of_injective (fun a b (h : g • a = g • b) => g.injective h)
-
-theorem apply_comm {g : MulAut W} (hg : g * z = z * g) (v : W) : g (z v) = z (g v) := by
-  have := congrArg (fun k : MulAut W => k v) hg
-  simpa only [MulAut.mul_apply] using this
-
 theorem z_mem_fixSub {x : MulAut W} (hxz : x * z = z * x) {w : W} (hw : w ∈ fixSub x) :
     z w ∈ fixSub x := by
   show x (z w) = z w
@@ -62,22 +57,6 @@ end NoFinite
 section Mod5
 
 variable {W : Type} [CommGroup W] [Finite W] {z : MulAut W}
-
-theorem card_modEq_fixed {α : Type*} [Finite α] (f : α → α) (hf : f^[5] = id) :
-    Nat.card α ≡ Nat.card {a // f a = a} [MOD 5] := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have hp : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  let g : Function.End α := f
-  have h5 : g ^ 5 ^ 1 = (1 : Function.End α) := by
-    rw [pow_one]
-    funext a
-    exact congrFun hf a
-  have h := Equiv.Perm.card_fixedPoints_modEq (α := α) (f := g) (p := 5) (n := 1) h5
-  have e : Nat.card {a // f a = a} = Nat.card ↑(Function.fixedPoints g) :=
-    Nat.card_congr (Equiv.refl _)
-  rw [e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact h
 
 theorem card_modEq_inf (x : MulAut W) (hx : x ^ 5 = 1) (H : Subgroup W) (hH : ∀ h ∈ H, x h ∈ H) :
     Nat.card ↥H ≡ Nat.card ↥(H ⊓ fixSub x) [MOD 5] := by
@@ -134,13 +113,6 @@ theorem le_fixSub_of_inv {x : MulAut W} (hx : x ^ 5 = 1) {o : Subgroup W} (ho : 
   have heq : o ⊓ fixSub x = o :=
     Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [ho, h4])
   exact heq.symm.le.trans inf_le_right
-
-theorem smul_eq_of_le {g : MulAut W} {H : Subgroup W} (h : ∀ w ∈ H, g w ∈ H) : g • H = H := by
-  apply Subgroup.eq_of_le_of_card_ge
-  · intro w hw
-    obtain ⟨s, hs, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hw
-    exact h s hs
-  · rw [card_smul]
 
 end Mod5
 

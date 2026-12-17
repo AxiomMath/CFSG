@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.M12
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.McL
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofThreeFive
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem not_five_dvd_card_centralizer_of_mem_nine
       Equiv.Perm (Fin 3) × alternatingGroup (Fin 4)) →
       ¬ 5 ∣ Nat.card (Subgroup.centralizer ({u} : Set G12)) := fun u ⟨e⟩ h =>
     not_five_dvd_card_of_equiv e
-      (h.trans (Subgroup.card_dvd_of_le (centralizer_le_normalizer_zpowers u)))
+      (h.trans (Subgroup.card_dvd_of_le (ggSix_centralizer_le_normalizer_zpowers u)))
   have hZE : v ∈ (Subgroup.center P0).map P0.subtype → v ∈ E := by
     intro h
     rw [CFSG.RankThree.PartTwo.Toolkit.M12.center_P0] at h

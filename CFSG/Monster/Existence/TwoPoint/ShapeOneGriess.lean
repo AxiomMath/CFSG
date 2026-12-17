@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.TwoPoint.ShapeOne
 public import CFSG.Monster.Existence.TwoPoint.StdE6Model
 public import CFSG.Monster.Existence.AssemblyHS
 import all CFSG.Monster.Existence.TwoA
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,18 +43,6 @@ theorem centToDA_uIn : centToDA (uIn uGriess_mul_tGriess) = uHatA := by
   rw [uHatA_eq]
   show piA (centTEquiv _) = piA uA
   congr 1
-
-theorem tGriess_ne_one : tGriess ≠ 1 := by
-  intro h
-  have := orderOf_tGriess
-  rw [h, orderOf_one] at this
-  norm_num at this
-
-theorem uGriess_ne_one : uGriess ≠ 1 := by
-  intro h
-  have h2 : rhoEquiv rTwo = rhoEquiv 1 :=
-    (congrArg Subtype.val h).trans Short.rhoEquiv_one.symm
-  exact ne_one_of_isShortCoord isShortCoord_rTwo (rhoEquiv_injective h2)
 
 theorem uGriess_ne_tGriess : uGriess ≠ tGriess := by
   intro h
@@ -119,7 +108,7 @@ theorem twoPointShape_tGriess_uGriess
       hperf := commutator_kDA K hperf
       hcard := by rw [hcard, hKDA, hKcard]; ring
       hZ := by rw [natCard_center_kDA, hZ] }
-  exact D.twoPointShape_one (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact D.twoPointShape_one (Blueprint.LieModel.of_mulEquiv
     ((kDAQuotEquiv K).trans e).symm lieModel_stdGroup)
 
 end CFSG.Monster.Existence

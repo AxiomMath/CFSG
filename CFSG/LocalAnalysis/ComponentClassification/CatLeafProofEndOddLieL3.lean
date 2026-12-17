@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL1
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCU
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 
 public noncomputable section
 
@@ -13,23 +14,13 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.C (uBlockProjEquiv subsingleton_statedSU_of_le_one
-  statedSUCongr uBlock_mono isSolvable_SL_two_of_card_three commutator_le_uBlock_sup
-  isSubnormal_map_mk le_map_commutator_of_perfect_mk)
+  statedSUCongr uBlock_mono commutator_le_uBlock_sup isSubnormal_map_mk
+  le_map_commutator_of_perfect_mk)
 open CFSG.ComponentClassification.Burgoyne.PSL (signMat compInd)
 open CFSG.ComponentClassification.CatLeafProof.EndOddCore
 open scoped MatrixGroups commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ}
-
-theorem two_ne_zero_of_unitary (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hu.prime⟩
-  have := hu.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := hu.prime.two_le
-  exact hp2 (by omega)
 
 variable [Finite K]
 
@@ -58,7 +49,7 @@ theorem quatBlock_uBlock (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2) {F : Type
       (eI rfl).injective.subsingleton
     exact quatBlock_of_isSolvable inferInstance
   by_cases h23 : I.card = 2 ∧ p ^ f = 3
-  · have hs : Group.IsSolvable SL(2, F) := isSolvable_SL_two_of_card_three (by rw [hF, h23.2])
+  · have hs : Group.IsSolvable SL(2, F) := CatalogueBOrthogonalFourSplitComponents.specialLinearTwo_three_solvable (by rw [hF, h23.2])
     have e3 := (eI h23.1).trans e₂
     exact quatBlock_of_isSolvable
       (Group.isSolvable_of_isSolvable_injective (f := e3.toMonoidHom) e3.injective)
@@ -95,7 +86,7 @@ theorem false_of_config_psu_split (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2) 
     {A : StatedSU n (p ^ f) K}
     (hA : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = l • signMat K J)
     {L D : Subgroup (StatedProj (StatedSU n (p ^ f) K))} (h : Config (projH _ A) L D) : False := by
-  have h2 := two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   have hcent : ∀ g : StatedSU n (p ^ f) K, g ∈ centralizer ({A} : Set _) ↔
       ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * compInd K J =
         compInd K J * ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by

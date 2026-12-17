@@ -70,3 +70,15 @@ end Loc49
     ∀ a ∈ c.nbrP, ∀ b ∈ c.nbrP, ∃ g ∈ c.G1 ⊓ c.G3, g • a = b
 
 end CFSG.Quasithin.H13.AS91
+
+end
+
+namespace CFSG.Quasithin.H13.AS91.Loc49
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
+
+public theorem E_comm {e e' : G} (he : e ∈ c.E) (he' : e' ∈ c.E) : e * e' = e' * e :=
+  congrArg Subtype.val
+    (c.E_elem.1.is_comm.comm (⟨e, he⟩ : ↥c.E) (⟨e', he'⟩ : ↥c.E))
+
+end CFSG.Quasithin.H13.AS91.Loc49

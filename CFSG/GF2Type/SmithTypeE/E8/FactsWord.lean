@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.SmithTypeE.E8.FactsForm
 public import CFSG.GF2Type.SmithTypeE.E8.FactsRel
 public import CFSG.GF2Type.SmithTypeE.E8.E23Four
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.GF2Type.SmithTypeE.E8.ModFacts
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -124,7 +126,7 @@ theorem word_core {r : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRootInvol r)
   refine ⟨l₀.map fun s => g * s * g⁻¹, ?_, ?_⟩
   · intro s hs
     obtain ⟨s₀, hs₀, rfl⟩ := List.mem_map.1 hs
-    exact ⟨isRootInvol_conj (hl₀ s₀ hs₀).1 g, conj_comm g (hl₀ s₀ hs₀).2⟩
+    exact ⟨isRootInvol_conj (hl₀ s₀ hs₀).1 g, conj_mul_conj_comm g (hl₀ s₀ hs₀).2⟩
   · rw [list_prod_conj, rep_mul_apply, rep_mul_apply, hl₀w, rep_inv_apply]
 
 theorem plane_core {r r' : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRootInvol r)
@@ -176,7 +178,7 @@ theorem plane_core {r r' : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRootInvol r)
       exact absurd h1 (by decide)
   · exfalso
     apply hncomm
-    exact conj_comm g (pinnedElt_commute hθ hβ (fun h0 => hneg (eq_neg_of_add_eq_zero_right h0))
+    exact conj_mul_conj_comm g (pinnedElt_commute hθ hβ (fun h0 => hneg (eq_neg_of_add_eq_zero_right h0))
       hroot)
 
 end CFSG.GF2Type.SmithTypeE.E8.F

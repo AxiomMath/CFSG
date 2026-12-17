@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -89,7 +90,7 @@ theorem localRank_le_of_forall_pow_five_mem {G : Type*} [Group G] [Finite G] (N 
     intro u
     have := Subgroup.mem_normalizer_iff.mp (hEN he) (u : G)
     exact this
-  · exact CentralCoverObstruction.isElementaryAbelian_of_mulEquiv_of_isElementaryAbelian
+  · exact IsElementaryAbelian.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hEN').symm hE
   · exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEN').toEquiv).trans hEc
 

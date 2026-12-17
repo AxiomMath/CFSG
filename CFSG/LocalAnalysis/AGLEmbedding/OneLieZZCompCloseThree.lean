@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJ
 import CFSG.LocalAnalysis.AGLEmbedding.UPrimeComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.ZZPrimeDefs
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_mem_eq_commutator_of_isCyclic {Y : Type*} [Group Y] [Finite Y] {p
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hbg : g * w ^ m = w ^ m * g := ((Commute.zpow_right hwg m) : _)
     have heq : Subgroup.zpowers (w ^ m) = Subgroup.zpowers a :=
-      eq_of_le_of_card_eq_of_isCyclic hOc (Subgroup.zpowers_le.mpr (O.zpow_mem hwO m))
+      eq_of_le_of_isCyclic hOc (Subgroup.zpowers_le.mpr (O.zpow_mem hwO m))
         (Subgroup.zpowers_le.mpr haO) (by rw [Nat.card_zpowers, Nat.card_zpowers, hbp, hap])
     have haw : a ∈ Subgroup.zpowers (w ^ m) := heq ▸ Subgroup.mem_zpowers a
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp haw
@@ -156,7 +158,7 @@ theorem D1OneLieData.inf_d1PlusCore_le_of_mem (hd : D1OneLieData p P M H R Rbar 
     obtain ⟨Q, hQ⟩ := hzp.exists_le_sylow
     obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq (H ⧸ primeComplementCore (G := H) p) Rbar Q
     have hmem : π ⟨a, haH⟩ ∈ ((c • Rbar : Sylow p _) : Subgroup _) := hQ (Subgroup.mem_zpowers _)
-    rw [coe_smul_sylow_eq_map_conj] at hmem
+    rw [coe_sylow_smul_eq_map] at hmem
     obtain ⟨y, hyR, hyc⟩ := hmem
     have hyC : y ∈ C := by
       have e : y = c⁻¹ * π ⟨a, haH⟩ * c⁻¹⁻¹ := by

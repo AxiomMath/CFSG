@@ -25,7 +25,7 @@ theorem no_conj_z_class_mem (hTI : CFSG.LargeExtraspecial.WeaklyClosedTITransiti
   have hno := hnoAll h hQ hne
   have H := S14.hyp4_of hTI (by omega) hQ hne hno hirr
   have C := S14.cons311_of hTI (by omega) hQ hne hno hirr
-  have hw0 : S.cl (h * S.z * h⁻¹) ≠ 0 := S4.cl_conj_z_ne_zero S hQ hne
+  have hw0 : S.cl (h * S.z * h⁻¹) ≠ 0 := Setting.cl_conj_z_ne_zero S hQ hne
   have hfix : ∀ x ∈ S.Lbar h,
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (h * S.z * h⁻¹)) = S.cl (h * S.z * h⁻¹) := by
     have hmem : S.cl (h * S.z * h⁻¹) ∈ S4.fixSub S (S.Lbar h) := by

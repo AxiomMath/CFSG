@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -11,27 +13,6 @@ open CFSG.GH74.GLS.Bg.Thompson (IsSylowIn)
 
 section Sylow
 
-theorem mem_zpowers_of_mul_self_eq_one {G : Type*} [Group G] {x y : G} (hx : x * x = 1) :
-    y ∈ zpowers x ↔ y = 1 ∨ y = x := by
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-    obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, zpow_two, hx, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-theorem isPGroup_zpowers_of_mul_self {G : Type*} [Group G] {x : G} (hx : x * x = 1) :
-    IsPGroup 2 ↥(zpowers x) := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, hx])
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 theorem exists_conj_mem_of_isSylowIn {A : Type*} [Group A] [Finite A] {C P : Subgroup A}
     (hP : IsSylowIn 2 P C) {x : A} (hxC : x ∈ C) (hx : x * x = 1) :
     ∃ c ∈ C, c * x * c⁻¹ ∈ P := by
@@ -40,7 +21,7 @@ theorem exists_conj_mem_of_isSylowIn {A : Type*} [Group A] [Finite A] {C P : Sub
   have hP2' : IsPGroup 2 ↥(P.subgroupOf C) := hP2.of_equiv (subgroupOfEquivOfLe hPC).symm
   let S : Sylow 2 ↥C := hP2'.toSylow hidx
   have hX : IsPGroup 2 ↥(zpowers (⟨x, hxC⟩ : ↥C)) :=
-    isPGroup_zpowers_of_mul_self (Subtype.ext hx)
+    isPGroup_two_zpowers_of_mul_self (Subtype.ext hx)
   obtain ⟨T, hT⟩ := hX.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥C) S T
   have hxT : (⟨x, hxC⟩ : ↥C) ∈ (T : Subgroup ↥C) := hT (mem_zpowers _)
@@ -92,7 +73,7 @@ theorem mem_comap_zpowers {a b : A} (hb : b * b ∈ I) :
   have hb' : (QuotientGroup.mk b : A ⧸ I) * QuotientGroup.mk b = 1 := by
     rw [← QuotientGroup.mk_mul]
     exact (QuotientGroup.eq_one_iff _).mpr hb
-  rw [mem_comap, QuotientGroup.mk'_apply, mem_zpowers_of_mul_self_eq_one hb',
+  rw [mem_comap, QuotientGroup.mk'_apply, mem_zpowers_iff_of_mul_self hb',
     QuotientGroup.eq_one_iff, eq_comm, QuotientGroup.eq]
 
 namespace OutData
@@ -262,7 +243,7 @@ theorem exists_isU4Complement [Finite A] (h : OutData I D φ) {C P : Subgroup A}
       refine ⟨P ⊓ I, isU4Complement_inf (one_mem P) (fun s hs => ⟨0, by simpa using
         (⟨hs, hPI hs⟩ : s ∈ P ⊓ I)⟩) fun ⟨s, hs, hsV⟩ => absurd ⟨hs, hPI hs⟩ hsV⟩
     ·
-      obtain ⟨δ₁, hδ₁P, hδ₁I⟩ := IsConcreteLE.not_le_iff_exists.mp hPI
+      obtain ⟨δ₁, hδ₁P, hδ₁I⟩ := not_le_iff_exists_mem_notMem.mp hPI
       refine ⟨P ⊓ I, isU4Complement_inf hδ₁P (fun s hs => ?_) fun _ =>
         hinvol δ₁ (hPC hδ₁P) hδ₁I (h.diag δ₁ (hPD hδ₁P) hδ₁I)⟩
       by_cases hsI : s ∈ I
@@ -311,7 +292,7 @@ theorem exists_isU4Complement [Finite A] (h : OutData I D φ) {C P : Subgroup A}
       have hmem : (QuotientGroup.mk s : A ⧸ D) ∈ zpowers (QuotientGroup.mk s₁ : A ⧸ D) := by
         rw [← QuotientGroup.eq.mpr hk, QuotientGroup.mk_zpow]
         exact zpow_mem_zpowers _ k
-      rcases (mem_zpowers_of_mul_self_eq_one hmk).mp hmem with h1 | h1
+      rcases (mem_zpowers_iff_of_mul_self hmk).mp hmem with h1 | h1
       · exact Or.inl ((QuotientGroup.eq_one_iff s).mp h1)
       · exact Or.inr (by rw [hts]; exact QuotientGroup.eq.mp h1.symm)
     by_cases hPD' : ∃ δ₁ ∈ P, δ₁ ∈ D ∧ δ₁ ∉ I

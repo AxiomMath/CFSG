@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallL3
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -177,12 +179,6 @@ theorem lift_pow_eq_one (h3 : (3 : K) = 0) (A : SpecialLinearGroup (Fin 3) K) (n
   rw [← map_pow, proj_eq_one_iff, scalars_three_eq_bot h3, Subgroup.mem_bot] at hA
   exact hA
 
-theorem mul_conj_mul_inv {G : Type} [Group G] (φ : MulAut G) (x : G) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  apply MulEquiv.ext
-  intro z
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
 theorem matrix_of_inner (_h3 : (3 : K) = 0) :
     ∀ y : MulAut (projectiveSL 3 K), ∃ M : SpecialLinearGroup (Fin 3) K,
       y ∈ inner (projectiveSL 3 K) → MulAut.conj (proj 3 K M) = y := by
@@ -193,20 +189,6 @@ theorem matrix_of_inner (_h3 : (3 : K) = 0) :
     exact ⟨M, fun _ => rfl⟩
   · exact ⟨1, fun h => absurd h hy⟩
 
-
-theorem map_entry (τ : K ≃+* K) (A : SpecialLinearGroup (Fin 3) K) (i j : Fin 3) :
-    (SpecialLinearGroup.map τ.toRingHom A : Matrix (Fin 3) (Fin 3) K) i j =
-      τ ((A : Matrix (Fin 3) (Fin 3) K) i j) := by
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  simp [Matrix.map_apply]
-
-theorem conj_pow_eq {G : Type} [Group G] (x h : G) (n : ℕ) :
-    (h⁻¹ * x * h) ^ n = h⁻¹ * x ^ n * h := by
-  induction n with
-  | zero => group
-  | succ k ih =>
-    rw [pow_succ, ih, pow_succ]
-    group
 
 theorem f2_T [Finite K] [CharP K 3] (hcard : Nat.card K = 3 ^ 3)
     (E : Subgroup (MulAut (projectiveSL 3 K))) (hE : IsElemAbelian 3 E) (_hEcard : Nat.card E = 3 ^ 3)
@@ -221,7 +203,7 @@ theorem f2_T [Finite K] [CharP K 3] (hcard : Nat.card K = 3 ^ 3)
   intro W hW hWI hWC
   by_contra hW0
   obtain ⟨b, hbE, hbI⟩ : ∃ b ∈ E, b ∉ OI (projectiveSL 3 K) := by
-    obtain ⟨b, hb, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+    obtain ⟨b, hb, hbn⟩ := not_le_iff_exists_mem_notMem.1 hnot
     exact ⟨b, hb, hbn⟩
   have hb3 : b ^ 3 = 1 := hE.2 b hbE
   have hb1 : b ≠ 1 := fun h => hbI (h ▸ (OI (projectiveSL 3 K)).one_mem)
@@ -238,7 +220,7 @@ theorem f2_T [Finite K] [CharP K 3] (hcard : Nat.card K = 3 ^ 3)
   have hbh' : h⁻¹ * b * h = f := by rw [hbh]; group
   have hcf : ∀ x ∈ E, f * (h⁻¹ * x * h) = (h⁻¹ * x * h) * f := by
     intro x hx
-    have hxb : x * b = b * x := isElemAbelian_commute hE hx hbE
+    have hxb : x * b = b * x := RankThreeUC.S15.tiPair_comm hE hx hbE
     calc f * (h⁻¹ * x * h) = (h⁻¹ * b * h) * (h⁻¹ * x * h) := by rw [hbh']
       _ = h⁻¹ * (b * x) * h := by group
       _ = h⁻¹ * (x * b) * h := by rw [hxb]
@@ -287,7 +269,7 @@ theorem f2_T [Finite K] [CharP K 3] (hcard : Nat.card K = 3 ^ 3)
       apply conj_injective h3
       simp only [map_mul]
       rw [hMc x1, hMc y1]
-      have hc := isElemAbelian_commute hE x1.2.1 y1.2.1
+      have hc := RankThreeUC.S15.tiPair_comm hE x1.2.1 y1.2.1
       calc h⁻¹ * (x1 : MulAut (projectiveSL 3 K)) * h * (h⁻¹ * (y1 : MulAut (projectiveSL 3 K)) * h)
           = h⁻¹ * ((x1 : MulAut (projectiveSL 3 K)) * (y1 : MulAut (projectiveSL 3 K))) * h := by group
         _ = h⁻¹ * ((y1 : MulAut (projectiveSL 3 K)) * (x1 : MulAut (projectiveSL 3 K))) * h := by rw [hc]
@@ -299,7 +281,7 @@ theorem f2_T [Finite K] [CharP K 3] (hcard : Nat.card K = 3 ^ 3)
     obtain ⟨x1, -, rfl⟩ := Finset.mem_image.1 hx
     have hx3 : (x1 : MulAut (projectiveSL 3 K)) ^ 3 = 1 := hE.2 _ x1.2.1
     have hc3 : (h⁻¹ * (x1 : MulAut (projectiveSL 3 K)) * h) ^ 3 = 1 := by
-      rw [conj_pow_eq, hx3]
+      rw [GLTheoremB.MovingAround.Lemma118T.conj_pow_eq, hx3]
       group
     have hM3 : proj 3 K (Mof (h⁻¹ * (x1 : MulAut (projectiveSL 3 K)) * h)) ^ 3 = 1 := by
       apply eq_one_of_conj_eq_one h3
@@ -350,7 +332,7 @@ theorem f2_T [Finite K] [CharP K 3] (hcard : Nat.card K = 3 ^ 3)
   set B := Mof tp with hBdef
   have hBconj : MulAut.conj (proj 3 K B) = tp := hMof tp htp_in
   have htpsq : tp ^ 2 = 1 := by
-    rw [htp, conj_pow_eq, ht0sq]
+    rw [htp, GLTheoremB.MovingAround.Lemma118T.conj_pow_eq, ht0sq]
     group
   have hB2 : ((B : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
       ((B : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.CuspidalCharacters
+import CFSG.Shared.CharacterTheory.Blocks.NormTwo
 
 public section
 
@@ -136,7 +137,7 @@ include hpodd hψ
 theorem cuspidalCharacter_mem_blocksIrr (lam : nonsplitTorus F b m hm heven E basis →* ℂˣ)
     (hlam : lam.comp (minusWeylConj h2 y hy) ≠ lam) :
     cuspidalCharacter hb ψ lam ∈ BlocksIrr (CentralExtension F b m hm heven) := by
-  apply mem_blocksIrr_of_virtual_norm_one (cuspidalCharacter_mem_blocksVChar hb ψ lam)
+  apply PSL2Table.mem_blocksIrr_of_norm_one (cuspidalCharacter_mem_blocksVChar hb ψ lam)
   · rw [inner_cuspidal hpodd hb y hy h2 hψ, ite_eq_left rfl, ite_eq_right (Ne.symm hlam),
       add_zero]
   · rw [cuspidalCharacter_one, Complex.sub_re, Complex.natCast_re, Complex.one_re]

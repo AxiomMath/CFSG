@@ -9,7 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.MarkingClassical
 public import CFSG.LocalAnalysis.StandardType.GGHalfRowData
 public import CFSG.Adapters.LieModelOrders
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,22 +18,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
 
 namespace GGHalfCtx
-
-private theorem ggHalfGraphNbr_map_conj_map' {A : Type} {G : Type} [Group A] [Group G]
-    (φ : A →* G) (s : A) (H : Subgroup A) :
-    (H.map (MulAut.conj s).toMonoidHom).map φ =
-      (H.map φ).map (MulAut.conj (φ s)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv]
-
-private theorem ggHalfGraphNbr_mem_normalizer_zpowers_of_commute {G : Type} [Group G] {a b : G}
-    (h : a * b = b * a) : a ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  simp only [MulAut.conj_apply, _root_.MonoidHom.coe_ofClass]
-  rw [show a * b * a⁻¹ = b from by rw [h]; group]
 
 private theorem ggHalfGraphNbr_statedClassicalModel_of_label_A {Q : Type} [Group Q]
     (h : GGHasLabel ⟨.A, 5, 1⟩ Q) : CFSG.Open.StatedClassicalModel Q .PSL 6 2 1 := by
@@ -47,22 +31,7 @@ private theorem ggHalfGraphNbr_statedClassicalModel_of_label_A {Q : Type} [Group
     ⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩
   have hSM : CFSG.Open.StatedClassicalModel (LargeEvenProj (LargeEvenSLGroup (Fin 6) K))
       .PSL 6 2 1 := statedClassicalModel_linear 6 1 hK hadm
-  exact statedClassicalModel_of_mulEquiv' e.symm hSM
-
-private theorem ggHalfGraphNbr_statedClassicalModel_of_label_twD {Q : Type} [Group Q]
-    (h : GGHasLabel ⟨.twD, 4, 1⟩ Q) : CFSG.Open.StatedClassicalModel Q .POmegaMinus 4 2 1 := by
-  unfold GGHasLabel at h
-  dsimp only [LargeEvenRawDatum, LargeEvenRecipeOmegaMinus] at h
-  obtain ⟨K, hF, hFin, hK, b, c, hbc, hne⟩ := h
-  let : Field K := hF
-  let : Finite K := hFin
-  obtain ⟨e⟩ := hne
-  have hadm : CFSG.Open.StatedLieAdmissible .POmegaMinus 4 2 1 :=
-    ⟨Nat.prime_two, le_rfl, le_rfl⟩
-  have hSM : CFSG.Open.StatedClassicalModel
-      (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (4 - 1) b c))) .POmegaMinus 4 2 1 :=
-    statedClassicalModel_omegaMinus 4 1 hK b c hbc hadm
-  exact statedClassicalModel_of_mulEquiv' e.symm hSM
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hSM
 
 private theorem ggHalfGraphNbr_mixed_le_range
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
@@ -89,7 +58,7 @@ private theorem ggHalfGraphNbr_mixed_le_range
     rw [← map_mul, ← map_mul, hru]
   have hr'_norm : φ r ∈ Subgroup.normalizer (Subgroup.zpowers y' : Set G) := by
     rw [hzy]
-    exact ggHalfGraphNbr_mem_normalizer_zpowers_of_commute hru'
+    exact CGT.Hall82.Setting.normalizer_zpowers_of_commute hru'
   have hPperf' : ⁅P.map φ, P.map φ⁆ = P.map φ := by
     rw [← Subgroup.map_commutator, hPperf]
   have hP3' : 3 ∣ Nat.card ↥(P.map φ) := by
@@ -98,14 +67,14 @@ private theorem ggHalfGraphNbr_mixed_le_range
   have hPle' : P.map φ ≤ J ⊓ J.map (MulAut.conj (φ r)).toMonoidHom := by
     refine (Subgroup.map_mono hPle).trans ?_
     rw [Subgroup.map_inf m.J0 (m.J0.map (MulAut.conj r).toMonoidHom) φ hinj, hJ,
-      ggHalfGraphNbr_map_conj_map', hJ]
+      k330c_map_conj_map, hJ]
   have hconj : K'.map (MulAut.conj (φ r)).toMonoidHom = K' :=
     pComponent_conj_eq_of_perfect_common hK'p hJK' hr'_norm hPle' hPperf' hP3'
   have hJmap : m.J0.map φ ≤ K' := by
     rw [hJ]
     exact hJK'
   have hJr' : (m.J0.map (MulAut.conj r).toMonoidHom).map φ ≤ K' := by
-    rw [ggHalfGraphNbr_map_conj_map' φ r m.J0, hJ]
+    rw [k330c_map_conj_map φ r m.J0, hJ]
     exact (Subgroup.map_mono hJK').trans (le_of_eq hconj)
   have hHle : (m.J0 ⊔ m.J0.map (MulAut.conj r).toMonoidHom).map φ ≤ K' := by
     rw [Subgroup.map_sup]
@@ -161,7 +130,7 @@ private theorem ggHalfGraphNbr_mixed_le_range
     have hlabtwD : GGHasLabel ⟨.twD, 4, 1⟩ (↥K' ⧸ Subgroup.center ↥K') := htwD ▸ hlab
     have hmodeltwD : CFSG.Open.StatedClassicalModel
         (↥K' ⧸ Subgroup.center ↥K') .POmegaMinus 4 2 1 :=
-      ggHalfGraphNbr_statedClassicalModel_of_label_twD hlabtwD
+      ggHalfKGCAssembly_twD_model hlabtwD
     have : Group.IsPerfect ↥K' := ⟨hKq.1⟩
     have hZbot : Subgroup.center ↥K' = ⊥ :=
       HalfRowData.center_eq_bot_of_pomegaMinus_two hmodeltwD

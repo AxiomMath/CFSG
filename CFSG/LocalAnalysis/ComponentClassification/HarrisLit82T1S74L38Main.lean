@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreBalance
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_of_isCoverOf {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Pr
     (hp2 : p ≠ 2) (hY : IsCoverOf .POmegaOdd 3 p f 2 Y) :
     Nat.card Y = (p ^ f) ^ 9 * (((p ^ f) ^ 2 - 1) * (((p ^ f) ^ 4 - 1) * ((p ^ f) ^ 6 - 1))) := by
   obtain ⟨-, hZ, hm⟩ := hY
-  have hsc := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hm
+  have hsc := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm
   have hc := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 hsc).2.2.2.1 rfl
   have hodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hev : 2 ∣ (p ^ f) ^ (3 * 3) * ∏ i ∈ Finset.Icc 1 3, ((p ^ f) ^ (2 * i) - 1) := by
@@ -25,7 +26,7 @@ theorem card_of_isCoverOf {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Pr
     refine Dvd.dvd.mul_right ?_ _
     exact even_iff_two_dvd.mp (Nat.Odd.sub_odd hodd.pow odd_one)
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center Y), hc, hZ, Open.ordBC,
-    ClassicalInvolution.gcd_two_sub_one_of_odd hodd, Nat.div_mul_cancel hev,
+    gcd_two_sub_one_of_odd hodd, Nat.div_mul_cancel hev,
     show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_singleton]
 
@@ -95,7 +96,7 @@ theorem exists_sylow_mulEquiv {z : G} {Lb : Subgroup (CentQuot z)} (hLn : Lb.Nor
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hs
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hS'p) s
-    have h1 := eq_one_of_mem_pPrimeCore_of_two_pow hs ⟨k, by
+    have h1 := GH74.Generic.BProg.B3.S3Sec29I1.eq_one_of_mem_pPrimeCore hs ⟨k, by
       change orderOf (s : ↥(cen z)) = 2 ^ k
       rw [Subgroup.orderOf_coe, hk]⟩
     exact mem_bot.mpr (Subtype.ext h1)

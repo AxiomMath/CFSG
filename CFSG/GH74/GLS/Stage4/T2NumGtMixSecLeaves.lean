@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage4.T2LeafO
 public import CFSG.GH74.GLS.Stage4.T2NumGtMixSecCtx
 public import CFSG.GH74.GLS.Stage4.T2LeafC
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -109,7 +112,7 @@ theorem mixSec_oddCent (hOC5 : T2OC5) (hOC3 : T2OC3)
   have hdS : m * s * m⁻¹ * s⁻¹ ∈ N.S := N.S.mul_mem (hmS s hs) (N.S.inv_mem hs)
   have hdK : ∀ k ∈ N.K₁ ⊔ N.K₂, (m * s * m⁻¹ * s⁻¹) * k = k * (m * s * m⁻¹ * s⁻¹) := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hx
     have h1 := hd₁ s hs a ha
     have h2 := hd₂ s hs b hb
     calc (m * s * m⁻¹ * s⁻¹) * (a * b) = ((m * s * m⁻¹ * s⁻¹) * a) * b := by group
@@ -119,7 +122,7 @@ theorem mixSec_oddCent (hOC5 : T2OC5) (hOC3 : T2OC3)
       _ = (a * b) * (m * s * m⁻¹ * s⁻¹) := by group
   have hdz : m * s * m⁻¹ * s⁻¹ ∈ Subgroup.zpowers N.z :=
     t2C_centK_C₁ hSet hRem ctx.C _ (ctx.SC₁ hdS) hdK
-  rcases t2C_zpowers_cases ctx.zz hdz with h | h
+  rcases zpowers_cases ctx.zz hdz with h | h
   · calc m * s = (m * s * m⁻¹ * s⁻¹) * s * m := by group
       _ = s * m := by rw [h]; group
   · exfalso
@@ -168,7 +171,7 @@ theorem mixSec_FComm (hC3 : T2C3)
     hfn₂' hfS hfS'
   have hcK : ∀ x ∈ N.K₁ ⊔ N.K₂, (f * f' * f⁻¹ * f'⁻¹) * x = x * (f * f' * f⁻¹ * f'⁻¹) := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hx
     have h1 := hc₁ a ha
     have h2 := hc₂ b hb
     calc (f * f' * f⁻¹ * f'⁻¹) * (a * b) = ((f * f' * f⁻¹ * f'⁻¹) * a) * b := by group

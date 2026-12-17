@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3SCUNG
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUModel4
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUSuGen
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -37,7 +38,7 @@ theorem chainFrameEndPos_of_psu
   have hbC := hBC hbB
   have hz1 := C.hKz.ne_one
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian hz1
+    not_subset_center_of_ne_one hs.nonabelian hz1
   rcases C.eq_i₀_or_i₁ j with rfl | rfl
   · exfalso
     obtain ⟨y, hy, hne⟩ := hmov _ (oddQuotMk_mem_modOdd haB haC)

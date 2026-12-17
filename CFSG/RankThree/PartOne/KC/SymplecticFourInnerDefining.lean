@@ -60,12 +60,12 @@ theorem normalPrimeComplementsTrivial_of_unipotent {p f : ℕ} (hp : p.Prime) (h
     simp [expMat, Finset.sum_range_succ]
   have hdim : Module.finrank K (Fin 2 ⊕ Fin 2 → K) = 4 := by simp
   have hf4 : (Matrix.toLin' N) ^ 4 = 0 := by
-    rw [← Matrix.toLin'_pow]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow]
     have : N ^ 4 = 0 := hN4
-    rw [this, map_zero]
+    rw [this, Matrix.mulVecLin_zero]
   have hfne : Matrix.toLin' N ≠ 0 := fun h => hNne ((Matrix.toLin'.map_eq_zero_iff).mp h)
   obtain ⟨c, hli, hc⟩ := KCNilpotent.exists_chain_four hdim (Matrix.toLin' N) hf4 hfne
-  simp only [Matrix.toLin'_apply] at hc
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hc
   rcases hc with ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩
   ·
     have hN3c : (N ^ 3) *ᵥ c 3 = c 0 := by

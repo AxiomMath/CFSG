@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -33,21 +34,6 @@ theorem mem_normalizer_oddCore_of_mem_normalizer {K : Subgroup G} {g : G}
   have := mem_normalizer_oddCoreOf_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hg) hx
   have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
   rwa [e] at this
-
-theorem mem_normalizer_of_forall_commutator_mem [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, ⁅g, k⁆ ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  have hle : conjSub g K ≤ K := by
-    intro y hy
-    rw [mem_conjSub_iff] at hy
-    have h1 := K.mul_mem (h _ hy) hy
-    have e : ⁅g, g⁻¹ * y * g⁆ * (g⁻¹ * y * g) = y := by
-      rw [commutatorElement_def]
-      group
-    rwa [e] at h1
-  have hcard : Nat.card (conjSub g K) = Nat.card K :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  exact mem_normalizer_iff_conjSub_eq.mpr
-    (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard]))
 
 theorem le_normalizer_of_commutator_le_oddCoreOf {K J : Subgroup G} (h : ⁅J, K⁆ ≤ oddCoreOf K) :
     J ≤ Subgroup.normalizer (K : Set G) := by
@@ -230,3 +216,21 @@ theorem inf_le_oddCoreOf_of_le_normalizer [Finite G] {K X : Subgroup G}
   exact mem_oddCoreOf_iff.mpr ⟨hx.1, hle (show (⟨x, hx.1⟩ : ↥K) ∈ X.subgroupOf K from hx.2)⟩
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3AM
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem conj_mem_oddCoreOf_of_mem_tri {Y : Subgroup G} {y o : G} (hy : y ∈ Y)
+    (ho : o ∈ oddCoreOf Y) : y * o * y⁻¹ ∈ oddCoreOf Y := by
+  obtain ⟨hoY, hoN⟩ := mem_oddCoreOf_iff.mp ho
+  refine mem_oddCoreOf_iff.mpr ⟨Y.mul_mem (Y.mul_mem hy hoY) (Y.inv_mem hy), ?_⟩
+  exact (classicalInvolutionOddCore_normal ↥Y).conj_mem _ hoN ⟨y, hy⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3AM

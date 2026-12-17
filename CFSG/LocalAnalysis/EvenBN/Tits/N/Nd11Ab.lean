@@ -124,22 +124,6 @@ theorem commutator_le_closure_of_central {G : Type*} [Group G] {Γ Z : Subgroup 
   rw [hgen] at hg hh
   exact key g h hg hh
 
-theorem card_eq_card_inf_ker_mul_card_map {Γ Γ' : Type*} [Group Γ] [Group Γ'] (φ : Γ →* Γ')
-    (S : Subgroup Γ) :
-    Nat.card S = Nat.card (S ⊓ φ.ker : Subgroup Γ) * Nat.card (S.map φ) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp S.subtype)
-  have hker : (φ.comp S.subtype).ker.map S.subtype = S ⊓ φ.ker := by
-    ext x
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact Subgroup.mem_inf.2 ⟨s.2, hs⟩
-    · intro hx
-      obtain ⟨hxS, hxk⟩ := Subgroup.mem_inf.1 hx
-      exact ⟨⟨x, hxS⟩, hxk, rfl⟩
-  have hrange : (φ.comp S.subtype).range = S.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← h, hrange, ← hker, Subgroup.card_map_of_injective S.subtype_injective]
-
 theorem card_eq_two_mul_card_inf_centralizer {G : Type*} [Group G] [Finite G] (M' : Subgroup G)
     (z z₀ : G) (hzz : z * z = 1) (hz1 : z ≠ 1) (hzc : ∀ m ∈ M', m * z = z * m)
     (hcomm : ∀ m ∈ M', m * z₀ * m⁻¹ * z₀⁻¹ ∈ zpowers z) {m₀ : G} (hm₀ : m₀ ∈ M')

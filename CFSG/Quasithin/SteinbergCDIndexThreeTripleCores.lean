@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCDCentralThreeA6Centralizer
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,28 +13,12 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H]
 
-theorem mem_of_odd_orderOf_of_two_pow_mem {N : Subgroup H} {x : H} (hx : Odd (orderOf x))
-    {k : ℕ} (h : x ^ 2 ^ k ∈ N) : x ∈ N := by
-  have hcop : Nat.Coprime (2 ^ k) (orderOf x) := (Nat.coprime_two_left.2 hx).pow_left k
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 hcop
-  have hexp : (((2 ^ k : ℕ) : ℤ) * a + (orderOf x : ℤ) * b) = 1 := by
-    rw [← hab]
-    ring
-  have h1 : x = (x ^ 2 ^ k) ^ a := by
-    calc x = x ^ (1 : ℤ) := (zpow_one x).symm
-      _ = x ^ (((2 ^ k : ℕ) : ℤ) * a + (orderOf x : ℤ) * b) := by rw [hexp]
-      _ = (x ^ 2 ^ k) ^ a := by
-        rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, pow_orderOf_eq_one,
-          one_zpow, mul_one]
-  rw [h1]
-  exact zpow_mem h a
-
 theorem mem_pResidual_of_odd {X : Type*} [Group X] {x : X} (hx : Odd (orderOf x)) :
     x ∈ pResidual 2 X := by
   simp only [pResidual, Subgroup.mem_iInf]
   intro N _ hpow
   obtain ⟨j, hj⟩ := hpow x
-  exact mem_of_odd_orderOf_of_two_pow_mem hx hj
+  exact mem_of_pow_two_mem hx hj
 
 theorem pResidualOf_le_of {G N : Subgroup H} (hNG : N ≤ G)
     (hGN : G ≤ normalizer (N : Set H)) (h2 : ∀ g ∈ G, ∃ k : ℕ, g ^ 2 ^ k ∈ N) :

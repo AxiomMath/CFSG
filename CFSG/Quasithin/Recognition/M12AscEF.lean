@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.M12AscModel
 public import CFSG.Quasithin.Recognition.M12AscStrong
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem E_ne_fSub [Finite G] [IsSimpleGroup G] (hyp : Asc03Hyp G z) {g : G}
   have hsF : s ∈ m.fSub := m.conj_mem_fSub hyp hgz hsQ
   have hs1 : s ≠ 1 := asc_conj_ne_one hyp g
   obtain ⟨hzQ', -, -, -, -⟩ := config_of_conj hyp hgz hsQ
-  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (mem_map_conj_iff _ g z).2 hzQ'
+  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (ffTorus_mem_map_conj_iff _ g z).2 hzQ'
   have hmoves : ∃ q' ∈ (ascQ z).map (MulAut.conj g).toMonoidHom, q' * z * q'⁻¹ = s * z := by
     by_contra hno
     push Not at hno

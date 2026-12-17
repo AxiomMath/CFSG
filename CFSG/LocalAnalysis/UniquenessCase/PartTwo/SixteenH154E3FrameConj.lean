@@ -9,25 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16h_e3_sumOfNat_map_conj {W : Type} [CommGroup W] (x : MulAut W)
-    {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
-    (hN : ∀ H U, N H U ⊥ →
-      N (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥)
-    {H : Subgroup (MulAut W)} {U : Subgroup W} {k : ℕ}
-    (h : SumOfNat N H U ⊥ k) :
-    SumOfNat N (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥ k := by
-  obtain ⟨I, -, hind, hsup, hnat⟩ := h
-  refine ⟨fun i => (I i).map x.toMonoidHom, fun i => bot_le, ?_, ?_,
-    fun i => hN _ _ (hnat i)⟩
-  · intro i
-    have hle := Subgroup.map_mono (f := x.toMonoidHom) (hind i)
-    rw [Subgroup.map_inf_eq _ _ x.toMonoidHom x.injective, Subgroup.map_sup,
-      Subgroup.map_bot] at hle
-    simp only [Subgroup.map_iSup x.toMonoidHom] at hle
-    simpa using hle
-  · have h := congrArg (fun V : Subgroup W => V.map x.toMonoidHom) hsup
-    rwa [Subgroup.map_sup, Subgroup.map_bot, Subgroup.map_iSup x.toMonoidHom] at h
-
 theorem s16h_e3_frame_sum_conj {W : Type} [CommGroup W] [Finite W]
     {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup W} (F : s16h_E3Frame X L L' T U U')
     {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
@@ -35,7 +16,7 @@ theorem s16h_e3_frame_sum_conj {W : Type} [CommGroup W] [Finite W]
       N (H.map (MulAut.conj f).toMonoidHom) (I.map f.toMonoidHom) ⊥) {k : ℕ}
     (hS : SumOfNat N L U ⊥ k) : SumOfNat N L' U' ⊥ k := by
   obtain ⟨t, _, hLt, hUt⟩ := F.swap
-  have h := s16h_e3_sumOfNat_map_conj t (fun H U h => hmap t H U h) hS
+  have h := s16h_e3_sumOfNat_map t (fun H U h => hmap t H U h) hS
   simpa only [hLt, hUt] using h
 
 private theorem s16h_e3_conj_surjective {W : Type} [CommGroup W] (x : MulAut W)

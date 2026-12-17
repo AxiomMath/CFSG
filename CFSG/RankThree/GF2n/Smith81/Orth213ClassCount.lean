@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Smith81.Orth213ClassDefs
 import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 import CFSG.RankThree.GF2n.Smith81.OrthRootLA
 import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,12 +45,6 @@ theorem card_mul_card_singular_shift (q : V → K) (P : V → Prop) (w : V)
     show v' + μ • w + (-μ) • w = v'
     rw [neg_smul, add_neg_cancel_right]
 
-private theorem map_add_smul_eq (Q : QuadraticForm K V) (v w : V) (μ : K) :
-    Q (v + μ • w) = Q v + μ * polar Q v w + μ ^ 2 * Q w := by
-  rw [QuadraticMap.map_add Q v (μ • w), QuadraticMap.map_smul, polar_smul_right]
-  simp only [smul_eq_mul]
-  ring
-
 private theorem bijective_add_mul {a b : K} (hb : b ≠ 0) :
     Function.Bijective fun μ : K => a + μ * b :=
   ((Equiv.mulRight₀ b hb).trans (Equiv.addLeft a)).bijective
@@ -69,21 +65,11 @@ end Square
 
 section Split
 
-private theorem card_split_aux {α : Type*} [Finite α] (A B : α → Prop) :
-    Nat.card {a // A a ∧ B a} + Nat.card {a // A a ∧ ¬ B a} = Nat.card {a // A a} :=
-  Set.ncard_inter_add_ncard_sdiff_eq_ncard {a | A a} {a | B a}
-
-private theorem card_compl_aux {α : Type*} [Finite α] (B : α → Prop) :
-    Nat.card {a // B a} + Nat.card {a // ¬ B a} = Nat.card α := by
-  classical
-  rw [← Nat.card_sum]
-  exact Nat.card_congr (Equiv.sumCompl B)
-
 variable {K : Type} [Field K] [Finite K] {ι : Type} [Fintype ι]
 
 theorem nSing_split (qU : QuadraticForm K (ι → K)) (P R : (ι → K) → Prop) :
     nSing qU (fun s => P s ∧ R s) + nSing qU (fun s => P s ∧ ¬ R s) = nSing qU P := by
-  have h := card_split_aux (fun s => P s ∧ qU s = 0) R
+  have h := card_subtype_and_add_card_subtype_and_not (fun s => P s ∧ qU s = 0) R
   have e1 : Nat.card {a // (P a ∧ qU a = 0) ∧ R a} = nSing qU (fun s => P s ∧ R s) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun a => by tauto)
   have e2 : Nat.card {a // (P a ∧ qU a = 0) ∧ ¬ R a} = nSing qU (fun s => P s ∧ ¬ R s) :=
@@ -161,13 +147,13 @@ theorem nSing_perp_one (hnd : ∀ v, (∀ w, polar qU v w = 0) → v = 0) {u : �
   have hP : ∀ v, ¬ polar qU v u = 0 → ∀ μ : K, ¬ polar qU (v + μ • u) u = 0 := by
     intro v hv μ
     rw [polar_add_left, polar_smul_left,
-      CFSG.ComponentClassification.UnbalancedCatalog.polar_self_charTwo, smul_zero, add_zero]
+      polar_self_char_two, smul_zero, add_zero]
     exact hv
   have hq : ∀ v, ¬ polar qU v u = 0 → Function.Bijective fun μ : K => qU (v + μ • u) := by
     intro v hv
     have hform : (fun μ : K => qU (v + μ • u)) = fun μ => qU v + μ * polar qU v u := by
       funext μ
-      rw [map_add_smul_eq qU, hqu]
+      rw [omegaA2_map_add_smul qU, hqu]
       ring
     rw [hform]
     exact bijective_add_mul hv
@@ -176,7 +162,7 @@ theorem nSing_perp_one (hnd : ∀ v, (∀ w, polar qU v w = 0) → v = 0) {u : �
   simp only [true_and] at hsplit
   rw [← hsplit]
   congr 1
-  have hcount := card_compl_aux (fun s : ι → K => polar qU s u = 0)
+  have hcount := card_subtype_add_compl (fun s : ι → K => polar qU s u = 0)
   rw [natCard_perp_one hnd hu0, CFSG.Timmesfeld.ClassicalOrders.card_coord_fun ι] at hcount
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι = k + 2 := ⟨Fintype.card ι - 2, by omega⟩
   obtain ⟨r, hr⟩ : ∃ r, Nat.card K = r + 1 :=
@@ -209,14 +195,14 @@ theorem nSing_perp_two (hnd : ∀ v, (∀ w, polar qU v w = 0) → v = 0) {u w :
     · rw [polar_add_left, polar_smul_left, hwu, hv1]
       simp
     · rw [polar_add_left, polar_smul_left,
-        CFSG.ComponentClassification.UnbalancedCatalog.polar_self_charTwo, smul_zero, add_zero]
+        polar_self_char_two, smul_zero, add_zero]
       exact hv2
   have hq : ∀ v, (polar qU v u = 0 ∧ ¬ polar qU v w = 0) →
       Function.Bijective fun μ : K => qU (v + μ • w) := by
     rintro v ⟨-, hv2⟩
     have hform : (fun μ : K => qU (v + μ • w)) = fun μ => qU v + μ * polar qU v w := by
       funext μ
-      rw [map_add_smul_eq qU, hqw]
+      rw [omegaA2_map_add_smul qU, hqw]
       ring
     rw [hform]
     exact bijective_add_mul hv2
@@ -225,7 +211,7 @@ theorem nSing_perp_two (hnd : ∀ v, (∀ w, polar qU v w = 0) → v = 0) {u w :
   have hsplit := nSing_split qU (fun s => polar qU s u = 0) (fun s => polar qU s w = 0)
   rw [← hsplit]
   congr 1
-  have hcount := card_split_aux (fun s : ι → K => polar qU s u = 0)
+  have hcount := card_subtype_and_add_card_subtype_and_not (fun s : ι → K => polar qU s u = 0)
     (fun s => polar qU s w = 0)
   rw [natCard_perp_one hnd hu0, natCard_perp_two hnd hind] at hcount
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι = k + 3 := ⟨Fintype.card ι - 3, by omega⟩
@@ -274,14 +260,14 @@ theorem nSing_perp_two_nonsing (hnd : ∀ v, (∀ w, polar qU v w = 0) → v = 0
     · rw [polar_add_left, polar_smul_left, hwu, hv1]
       simp
     · rw [polar_add_left, polar_smul_left,
-        CFSG.ComponentClassification.UnbalancedCatalog.polar_self_charTwo, hv2]
+        polar_self_char_two, hv2]
       simp
   have hq : ∀ v, (polar qU v u = 0 ∧ polar qU v w = 0) →
       Function.Bijective fun μ : K => qU (v + μ • w) := by
     rintro v ⟨-, hv2⟩
     have hform : (fun μ : K => qU (v + μ • w)) = fun μ => qU v + μ ^ 2 * qU w := by
       funext μ
-      rw [map_add_smul_eq qU, hv2]
+      rw [omegaA2_map_add_smul qU, hv2]
       ring
     rw [hform]
     exact bijective_add_sq_mul hqw

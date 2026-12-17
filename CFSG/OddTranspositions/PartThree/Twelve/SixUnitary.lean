@@ -24,6 +24,8 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizePieces
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -107,7 +109,7 @@ theorem isUnitaryTransvection_quotient_solvableRadical [Finite X] {s : X} {k f :
     exact hr
   · have : Group.IsSolvable (X ⧸ Subgroup.center X) :=
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (Subgroup.center X))
-    exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect this
+    exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect this
 
 end UnitaryShape
 
@@ -605,7 +607,7 @@ theorem localPivot_of_mem_u (hC : HypothesisC D)
     rw [← mem_commSet_map_iff φ hφD, MulEquiv.apply_symm_apply, ← hd]
     exact hy
   have hxy' : ¬ Commute (φ.symm x) (φ.symm y) := fun h =>
-    hxy (by simpa using (commute_map_iff φ).mpr h)
+    hxy (by simpa using (RankThree.PartOne.KFOUT3.commute_map_iff φ).mpr h)
   have h := (localPivot_pivot_u hC hMZ hα hs hn hf hU hx' hy' hxy').map φ hφD
   rwa [MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply, ← hd] at h
 

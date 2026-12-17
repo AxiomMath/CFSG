@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6NI
 public import CFSG.GH74.GLS.C3.Layer1.BkIvk6Split
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,7 +49,7 @@ theorem b_ivk_6_big :
     have hu1 : u ≠ 1 := fun h => hw1 (by rw [h, map_one])
     have hu2 : u ^ 2 = 1 := hinj (by rw [map_pow, hBsq _ hwB, map_one])
     exact ⟨u, orderOf_eq_prime hu2 hu1, hwB⟩
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := CFSG.QuasithinUnique.Unc25Small.exists_two_nonid hB4
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_nonid hB4
   have hex : ∃ w₁ ∈ B, ∃ w₂ ∈ B, w₁ ≠ 1 ∧ w₂ ≠ 1 ∧ w₁ ≠ w₂ ∧ w₁ ∈ innDiagSub e ∧
       IsCoatom (fixedSubgroup K w₁) := by
     by_cases hinn : ∃ u : K, orderOf u = 2 ∧ MulAut.conj u ∈ B
@@ -58,7 +59,7 @@ theorem b_ivk_6_big :
         rw [this, orderOf_one] at hu
         omega
       have hcoat : IsCoatom (fixedSubgroup K (MulAut.conj u)) := by
-        rw [Lemma118.fixedSubgroup_conj]
+        rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
         exact isCoatom_centralizer_of_inner hF hq e hu
       by_cases hau : a = MulAut.conj u
       · exact ⟨MulAut.conj u, huB, b, hb, hw₁1, hb1, fun h => hab (hau.trans h), 

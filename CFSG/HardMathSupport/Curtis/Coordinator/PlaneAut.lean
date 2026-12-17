@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,14 +58,6 @@ theorem eq_zpowers_of_card_prime (hp : p.Prime) {H : Subgroup G} (hH : Nat.card 
   have hz : Subgroup.zpowers g ≤ H := by rw [Subgroup.zpowers_le]; exact hg
   have hzc : Nat.card (Subgroup.zpowers g) = p := by rw [Nat.card_zpowers, hord]
   exact (Subgroup.eq_of_le_of_card_ge hz (by rw [hzc, hH])).symm
-
-theorem exists_ne_one_of_card_prime (hp : p.Prime) {H : Subgroup G} (hH : Nat.card H = p) :
-    ∃ g ∈ H, g ≠ 1 := by
-  by_contra hno
-  push Not at hno
-  have hbot : H = ⊥ := (Subgroup.eq_bot_iff_forall H).mpr hno
-  rw [hbot, Subgroup.card_bot] at hH
-  exact hp.one_lt.ne hH
 
 theorem coprime_six_pow (hp : p.Prime) (hp5 : 5 ≤ p) (k : ℕ) : Nat.Coprime 6 (p ^ k) := by
   refine Nat.Coprime.pow_right _ ?_

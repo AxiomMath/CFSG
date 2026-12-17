@@ -89,7 +89,7 @@ theorem field_psp_component_model {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] 
         center (StatedSp r (CatalogueBLinearTwoDescent.fixedSubfield K σ)) :=
     ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
       (QuotientGroup.congr _ _ Θ (Subgroup.map_center_eq Θ))
-  exact ⟨f / 2, by omega, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨f / 2, by omega, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, LieType.Universal.Symplectic.statedClassicalModel_center_quotient r _ hadm
       hk⟩)⟩
 

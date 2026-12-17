@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -15,30 +16,6 @@ theorem sq_one_of_nil (h2 : ∀ x : R, x + x = 0) {α : R} (hα : α * α = 0) :
     (1 + α) * (1 + α) = 1 := by
   have e : (1 + α) * (1 + α) = 1 + (α + α) + α * α := by noncomm_ring
   rw [e, h2, hα]; simp
-
-theorem aba_eq_bab (h2 : ∀ x : R, x + x = 0) {α β : R} (hα : α * α = 0) (hβ : β * β = 0)
-    (h1 : α * β * α = α) (h1' : β * α * β = β) :
-    (1 + α) * (1 + β) * (1 + α) = (1 + β) * (1 + α) * (1 + β) := by
-  have e1 : (1 + α) * (1 + β) * (1 + α) =
-      1 + (α + α) + β + α * β + β * α + α * α + α * β * α := by noncomm_ring
-  have e2 : (1 + β) * (1 + α) * (1 + β) =
-      1 + (β + β) + α + α * β + β * α + β * β + β * α * β := by noncomm_ring
-  rw [e1, e2, h2, h2, hα, hβ, h1, h1']
-  abel
-
-theorem cube_eq_one (h2 : ∀ x : R, x + x = 0) {α β : R} (hα : α * α = 0) (hβ : β * β = 0)
-    (h1 : α * β * α = α) (h1' : β * α * β = β) : ((1 + α) * (1 + β)) ^ 3 = 1 := by
-  have hA := sq_one_of_nil h2 hα
-  have hB := sq_one_of_nil h2 hβ
-  have e := aba_eq_bab h2 hα hβ h1 h1'
-  have : ((1 + α) * (1 + β)) ^ 3 =
-      ((1 + α) * (1 + β) * (1 + α)) * ((1 + β) * (1 + α) * (1 + β)) := by noncomm_ring
-  rw [this, ← e]
-  calc (1 + α) * (1 + β) * (1 + α) * ((1 + α) * (1 + β) * (1 + α))
-      = (1 + α) * (1 + β) * ((1 + α) * (1 + α)) * (1 + β) * (1 + α) := by noncomm_ring
-    _ = 1 := by rw [hA]; calc (1 + α) * (1 + β) * 1 * (1 + β) * (1 + α)
-          = (1 + α) * ((1 + β) * (1 + β)) * (1 + α) := by noncomm_ring
-        _ = 1 := by rw [hB]; rw [mul_one]; exact hA
 
 theorem fourth_eq_one (h2 : ∀ x : R, x + x = 0) {α β : R} (hα : α * α = 0) (hβ : β * β = 0)
     (h1 : α * β * α = 0) (h1' : β * α * β = 0) : ((1 + α) * (1 + β)) ^ 4 = 1 := by

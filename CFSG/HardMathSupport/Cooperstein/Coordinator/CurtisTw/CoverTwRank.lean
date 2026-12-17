@@ -257,16 +257,6 @@ variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 2]
 
 instance finite_fixedGroup_inst : Finite ↥(TwistedE6.fixedGroup K σ) := finite_fixedGroup σ
 
-theorem uSL_zero' {F : Type*} [Field F] : (uSL (0 : F) : SL2 F) = 1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_uSL]
-
-theorem vSL_zero' {F : Type*} [Field F] : (vSL (0 : F) : SL2 F) = 1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_vSL]
-
 include hf hK hσ in
 theorem mem_fixedGroup_of_pLift {P : Subgroup ↥(graphFixedRootGroup TwistTag.E6 K σ)}
     (hP : IsPGroup 2 P) {g : ↥(graphFixedRootGroup TwistTag.E6 K σ)} (hg : g ∈ P)
@@ -395,7 +385,7 @@ include hf hK hσ in
       exact hc
   x_zero s := Subtype.ext (by
     show minOrbitHom σ s (uSL 0) = 1
-    rw [uSL_zero', map_one])
+    rw [LieType.Chevalley.uSL_zero_eq_one, map_one])
   x_inj s c d h := by
     have h1 := congrArg (coverHom hf hK σ hσ) h
     rw [coverHom_hatX, coverHom_hatX] at h1
@@ -413,7 +403,7 @@ include hf hK hσ in
     rw [HSL_mul, map_mul])
   hh_one s := Subtype.ext (by
     show minOrbitHom σ s (HSL 1) = 1
-    rw [HSL_one, map_one])
+    rw [RankThree.Automorphisms.HSL_one_eq_one, map_one])
   phi_id s u := Subtype.ext (by
     show minOrbitHom σ s (uSL (u : orbitField TwistTag.E6 K σ s)) *
       (((twistedE6CoverData hf hK σ hσ).nhat s : ↥(TwistedE6.fixedGroup K σ)) :

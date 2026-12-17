@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP1Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -25,45 +29,6 @@ open QuaternionGroup
 
 variable {n : ℕ}
 
-private theorem quat_inv_a (i : ZMod (2 * n)) : (a i : QuaternionGroup n)⁻¹ = a (-i) := rfl
-
-private theorem quat_inv_xa (i : ZMod (2 * n)) :
-    (xa i : QuaternionGroup n)⁻¹ = xa ((n : ZMod (2 * n)) + i) := rfl
-
-private theorem quat_n_add_n : (n : ZMod (2 * n)) + n = 0 := by
-  rw [← Nat.cast_add, ← two_mul, ZMod.natCast_self]
-
-private theorem quat_n_ne_zero [NeZero n] : (n : ZMod (2 * n)) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  intro h
-  have := Nat.le_of_dvd (NeZero.pos n) h
-  have := NeZero.pos n
-  omega
-
-private theorem quat_add_self_eq_zero_iff [NeZero n] (i : ZMod (2 * n)) :
-    i + i = 0 ↔ i = 0 ∨ i = n := by
-  constructor
-  · intro h
-    have hv := ZMod.val_lt i
-    rw [← ZMod.natCast_zmod_val i, ← Nat.cast_add, ZMod.natCast_eq_zero_iff] at h
-    obtain ⟨k, hk⟩ := h
-    have hk2 : k < 2 := by
-      by_contra hk2
-      have : 2 * n * 2 ≤ 2 * n * k := Nat.mul_le_mul_left _ (not_lt.mp hk2)
-      omega
-    interval_cases k
-    · left
-      rw [← ZMod.natCast_zmod_val i]
-      have : i.val = 0 := by omega
-      rw [this, Nat.cast_zero]
-    · right
-      rw [← ZMod.natCast_zmod_val i]
-      have : i.val = n := by omega
-      rw [this]
-  · rintro (rfl | rfl)
-    · exact add_zero 0
-    · exact quat_n_add_n
-
 private theorem quat_one_ne_add_self (i : ZMod (2 * n)) : (1 : ZMod (2 * n)) ≠ i + i := by
   intro h
   have h2 := congrArg (ZMod.castHom (dvd_mul_right 2 n) (ZMod 2)) h
@@ -72,29 +37,17 @@ private theorem quat_one_ne_add_self (i : ZMod (2 * n)) : (1 : ZMod (2 * n)) ≠
   revert c
   decide
 
-private theorem quat_mul_self_eq_one_iff [NeZero n] (w : QuaternionGroup n) :
-    w * w = 1 ↔ w = a 0 ∨ w = a n := by
-  rcases w with i | i
-  · rw [a_mul_a, one_def, a.injEq, quat_add_self_eq_zero_iff, a.injEq, a.injEq]
-  · rw [xa_mul_xa, one_def, a.injEq, add_sub_cancel_right]
-    simp only [reduceCtorEq, or_self, iff_false]
-    exact quat_n_ne_zero
-
 private theorem quat_a_n_mul_comm (p : QuaternionGroup n) : a n * p = p * a n := by
   rcases p with j | j
   · rw [a_mul_a, a_mul_a, add_comm]
   · rw [a_mul_xa, xa_mul_a]
     congr 1
-    linear_combination (-1 : ZMod (2 * n)) * quat_n_add_n
-
-private theorem quat_a_n_ne_one [NeZero n] : (a n : QuaternionGroup n) ≠ 1 := by
-  rw [one_def, Ne, a.injEq]
-  exact quat_n_ne_zero
+    linear_combination (-1 : ZMod (2 * n)) * n_add_n
 
 private theorem quat_aut_a_n [NeZero n] (φ : MulAut (QuaternionGroup n)) : φ (a n) = a n := by
   have h : φ (a n) * φ (a n) = 1 := by
-    rw [← map_mul, a_mul_a, quat_n_add_n, a_zero, map_one]
-  rcases (quat_mul_self_eq_one_iff _).mp h with h0 | h0
+    rw [← map_mul, a_mul_a, n_add_n, a_zero, map_one]
+  rcases (CGT.PushingUpLit.SolKNA.R4.Z2Big.QuatAutH.mul_self_eq_one_iff _).mp h with h0 | h0
   · exfalso
     apply quat_a_n_ne_one (n := n)
     apply φ.injective
@@ -119,7 +72,7 @@ private def quatNegAut : MulAut (QuaternionGroup n) where
     · congr 1; ring
     · congr 1; ring
     · congr 1; ring
-    · congr 1; linear_combination (-1 : ZMod (2 * n)) * quat_n_add_n
+    · congr 1; linear_combination (-1 : ZMod (2 * n)) * n_add_n
 
 private theorem quatNegAut_apply (w : QuaternionGroup n) : quatNegAut w = quatNegFun w := rfl
 
@@ -187,13 +140,13 @@ private theorem autSign_eq_neg_one_iff (φ : MulAut (QuaternionGroup (2 ^ k))) (
   by_cases hall : ∀ w, φ w = w → w * w = 1
   · have hle : S ≤ Subgroup.zpowers (a (2 ^ k : ℕ)) := by
       intro w hw
-      rcases (quat_mul_self_eq_one_iff w).mp (hall w hw) with rfl | rfl
+      rcases (CGT.PushingUpLit.SolKNA.R4.Z2Big.QuatAutH.mul_self_eq_one_iff w).mp (hall w hw) with rfl | rfl
       · rw [a_zero]
         exact Subgroup.one_mem _
       · exact Subgroup.mem_zpowers _
     have hord : orderOf (a (2 ^ k : ℕ) : QuaternionGroup (2 ^ k)) = 2 := by
       apply orderOf_eq_prime
-      · rw [sq, a_mul_a, quat_n_add_n, a_zero]
+      · rw [sq, a_mul_a, n_add_n, a_zero]
       · exact quat_a_n_ne_one
     have h2 : Nat.card S ∣ 2 := by
       have := Subgroup.card_dvd_of_le hle
@@ -360,17 +313,17 @@ private theorem stab_power_quat {r : ℕ} (hr : 3 ≤ r) (φ : MulAut (QuatGrp r
   obtain ⟨y, hyx⟩ : ∃ y : QuatGrp r, y * x * y⁻¹ = x⁻¹ := by
     rcases x with i | i
     · refine ⟨xa 0, ?_⟩
-      rw [quat_inv_xa, xa_mul_a, xa_mul_xa, quat_inv_a]
+      rw [inv_xa, xa_mul_a, xa_mul_xa, inv_a]
       congr 1
-      linear_combination quat_n_add_n
+      linear_combination n_add_n
     · have h4 : (4 : ℕ) = 2 ^ (r - 1) := by rw [← hxo, orderOf_xa]
       have hn : 2 ^ (r - 2) = 2 := by omega
       refine ⟨a 1, ?_⟩
-      rw [a_mul_xa, quat_inv_a, xa_mul_a, quat_inv_xa]
+      rw [a_mul_xa, inv_a, xa_mul_a, inv_xa]
       congr 1
       have hc : ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2))) = 2 := by
         rw [congrArg (Nat.cast : ℕ → ZMod (2 * 2 ^ (r - 2))) hn, Nat.cast_ofNat]
-      linear_combination (-1 : ZMod (2 * 2 ^ (r - 2))) * quat_n_add_n + hc
+      linear_combination (-1 : ZMod (2 * 2 ^ (r - 2))) * n_add_n + hc
   have hx2 : x ≠ x⁻¹ := by
     intro h
     have h1 : x ^ 2 = 1 := by
@@ -524,23 +477,6 @@ theorem QuatAutFacts.not_outer_triple (hQ : QuatAutFacts r) {R : Subgroup G}
   rw [map_mul]
   exact (Subgroup.mul_mem_iff_of_index_two hidx).mpr (iff_of_false k₁ k₂)
 
-open scoped Pointwise in
-private theorem mem_or_mul_mem_of_mem_sup {R : Subgroup G} {y : G} (hy : y * y = 1)
-    (hyR : y ∈ Subgroup.normalizer (R : Set G)) {g : G} (hg : g ∈ R ⊔ Subgroup.zpowers y) :
-    g ∈ R ∨ g * y ∈ R := by
-  have hg' : g ∈ (R : Set G) * (Subgroup.zpowers y : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left R _ (Subgroup.zpowers_le.mpr hyR)]
-    exact hg
-  obtain ⟨s, hs, t, ht, rfl⟩ := Set.mem_mul.mp hg'
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  rcases Int.even_or_odd' k with ⟨l, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hy, one_zpow, mul_one]
-    exact hs
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hy, one_zpow, one_mul, zpow_one, mul_assoc, hy, mul_one]
-    exact hs
-
 private theorem dvd_of_dvd_mul_two_sub {m t : ℤ} (h : 8 * m ∣ t * (2 - 4 * m)) : 4 * m ∣ t := by
   have h' : 4 * m ∣ t * (1 - 2 * m) := by
     have h2 : (2 : ℤ) * (4 * m) ∣ 2 * (t * (1 - 2 * m)) := by
@@ -561,7 +497,7 @@ theorem outer_of_isSemidihedral [Finite G] (hr : 3 ≤ r) {R : Subgroup G} (e : 
     have hq : e ⟨g, hg⟩ * e ⟨g, hg⟩ = 1 := by
       rw [← map_mul, show (⟨g, hg⟩ : ↥R) * ⟨g, hg⟩ = 1 from Subtype.ext hgg, map_one]
     have hc : e ⟨g, hg⟩ * e ⟨h, hh⟩ = e ⟨h, hh⟩ * e ⟨g, hg⟩ := by
-      rcases (quat_mul_self_eq_one_iff _).mp hq with h0 | h0
+      rcases (CGT.PushingUpLit.SolKNA.R4.Z2Big.QuatAutH.mul_self_eq_one_iff _).mp hq with h0 | h0
       · rw [h0, QuaternionGroup.a_zero, one_mul, mul_one]
       · rw [h0]
         exact quat_a_n_mul_comm _

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2Hat
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2Img
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_mem_conjClosure_conjSubgroup_eq (h15 : W16Fifteen G) (hS : Std15 
   have hh'' : h ∈ (↑(R ⊔ conjClosure V H) : Set G) := hh'
   rw [Subgroup.coe_mul_of_left_le_normalizer_right R (conjClosure V H) hnorm] at hh''
   obtain ⟨r, hr, k, hk, rfl⟩ := hh''
-  have hrM : r ∈ M := (c.sylow.le.trans (cTilde_le_M M V₀ V)) hr
+  have hrM : r ∈ M := (c.sylow.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)) hr
   have hrV : r ∈ normalizer (V : Set G) := by
     rw [c.cex.hyp.h6.normalizer_eq]
     exact hrM
@@ -73,7 +74,7 @@ theorem comm_le_of_relIndex_two_pow (h1 : W16One G) (h5 : W16Five G) (h15 : W16F
   have hCHnormH : H ≤ Subgroup.normalizer (CH : Set G) := by
     intro h hh
     rw [hCH]
-    exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hh)
+    exact mem_N_CLE (Subgroup.le_normalizer hh)
       (le_normalizer_conjClosure (U ⊔ V₀) H hh)
   have hYnormCH : Y ≤ Subgroup.normalizer (CH : Set G) := hYH.trans hCHnormH
   have hXsub : ((CH ⊔ Y).subgroupOf H).Normal := by
@@ -88,7 +89,7 @@ theorem comm_le_of_relIndex_two_pow (h1 : W16One G) (h5 : W16Five G) (h15 : W16F
     refine ⟨k, ?_⟩
     have hk' : (conjClosure V H ⊓ CH).relIndex Y = 2 ^ k := by rw [hCH]; exact hk
     have h1 : CH.relIndex (CH ⊔ Y) = CH.relIndex Y := by
-      have h := B2F.relIndex_sup_eq_of_le_normalizer' (D := CH) (T := Y) hYnormCH
+      have h := relIndex_sup_of_le_normalizer_ctl (D := CH) (T := Y) hYnormCH
       rw [sup_comm] at h
       exact h
     have hinf : CH ⊓ Y = (conjClosure V H ⊓ CH) ⊓ Y := by
@@ -115,7 +116,7 @@ theorem comm_le_of_relIndex_two_pow (h1 : W16One G) (h5 : W16Five G) (h15 : W16F
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro i hi
-    exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hi
+    exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hi
       (le_conjClosure (U ⊔ V₀) H (Subgroup.mem_sup_right hw))
   have hUCH : U ≤ CH := by
     rw [hCH]
@@ -123,7 +124,7 @@ theorem comm_le_of_relIndex_two_pow (h1 : W16One G) (h5 : W16Five G) (h15 : W16F
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro i hi
-    exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hi
+    exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hi
       (le_sup_left.trans (le_conjClosure (U ⊔ V₀) H) hu)
   have hsupCH : U ⊔ V₀ ≤ CH := sup_le hUCH hV₀CH
   have hYnorm : H ≤ Subgroup.normalizer (Y : Set G) :=
@@ -184,7 +185,7 @@ theorem inf_centralizer_conjClosure_eq_bot (c : Cfg1620 M V₀ V U S R H g B) :
     intro r hr
     have hxV : x ∈ V := hx.1
     have hxK : x ∈ centralizer (conjClosure V H : Set G) := hx.2
-    have hrM : r ∈ M := (c.sylow.le.trans (cTilde_le_M M V₀ V)) hr
+    have hrM : r ∈ M := (c.sylow.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)) hr
     have hrV : r ∈ Subgroup.normalizer (V : Set G) := by
       rw [c.cex.hyp.h6.normalizer_eq]
       exact hrM
@@ -205,7 +206,7 @@ theorem inf_centralizer_conjClosure_eq_bot (c : Cfg1620 M V₀ V U S R H g B) :
         ((centralizer (conjClosure V H : Set G)).inv_mem hxK)
     have hcV₀ : ⁅r, x⁆ ∈ V₀ := by
       rw [commutatorElement_def]
-      exact (FourteenTwo.mem_cTilde_iff_comm.1 (c.sylow.le hr)).2.2 x hxV
+      exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (c.sylow.le hr)).2.2 x hxV
     have hbot : ⁅r, x⁆ ∈ (⊥ : Subgroup G) := by
       have hmem : ⁅r, x⁆ ∈ U ⊓ V₀ := ⟨hCU ⟨hcV, hcK⟩, hcV₀⟩
       rwa [c.cex.inf_eq_bot] at hmem
@@ -276,19 +277,19 @@ theorem eq_one_of_mul_of_comm_mem (c : Cfg1620 M V₀ V U S R H g B) {b v y : G}
     have hb'T : b⁻¹ ∈ F11.CTilde M V₀ V :=
       (F11.CTilde M V₀ V).inv_mem (c.sylow.le (c.B_le hb))
     have hd : b⁻¹ * u * b * u⁻¹ ∈ V₀ := by
-      simpa using (FourteenTwo.mem_cTilde_iff_comm.1 hb'T).2.2 u (c.cex.le hu)
+      simpa using (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hb'T).2.2 u (c.cex.le hu)
     have hXeq : y⁻¹ * u * y = b⁻¹ * u * b := by
       rw [hby]
       have hv' : v⁻¹ * u * v = u := by
         calc v⁻¹ * u * v = v⁻¹ * (u * v) := by rw [mul_assoc]
           _ = v⁻¹ * (v * u) := by
-                rw [B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hv (c.cex.le hu)]
+                rw [RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hv (c.cex.le hu)]
           _ = u := by group
       rw [show (v * y)⁻¹ * u * (v * y) = y⁻¹ * (v⁻¹ * u * v) * y by group, hv']
     have hXuV₀ : u⁻¹ * (y⁻¹ * u * y) ∈ V₀ := by
       rw [hXeq, show b⁻¹ * u * b = (b⁻¹ * u * b * u⁻¹) * u by group]
       have hcomm : (b⁻¹ * u * b * u⁻¹) * u = u * (b⁻¹ * u * b * u⁻¹) :=
-        B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hd) (c.cex.le hu)
+        RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hd) (c.cex.le hu)
       rw [hcomm, show u⁻¹ * (u * (b⁻¹ * u * b * u⁻¹)) = b⁻¹ * u * b * u⁻¹ by group]
       exact hd
     have hbot : u⁻¹ * (y⁻¹ * u * y) ∈ (⊥ : Subgroup G) := by
@@ -305,7 +306,7 @@ theorem eq_one_of_mul_of_comm_mem (c : Cfg1620 M V₀ V U S R H g B) {b v y : G}
       have := congrArg (fun z => y * z) (hfix u hu)
       simpa [mul_assoc] using this
     have huv : u * v = v * u :=
-      B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.le hu) hv
+      RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.le hu) hv
     rw [hby]
     calc u * (v * y) = (u * v) * y := by rw [mul_assoc]
       _ = (v * u) * y := by rw [huv]
@@ -337,21 +338,21 @@ theorem eq_one_of_conj_eq_of_mem_sup (c : Cfg1620 M V₀ V U S R H g B) {b k : G
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro i hi
-    exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hi
+    exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hi
       (le_conjClosure (U ⊔ V₀) H (Subgroup.mem_sup_right hw))
   constructor
   · intro v hv
     have hvK : v ∈ conjClosure V H := le_conjClosure V H hv
     have h1 : (k * v * k⁻¹)⁻¹ * (b * v * b⁻¹) ∈ CH := hbk v hvK
     have hCv : (b * v * b⁻¹) * v⁻¹ ∈ CH :=
-      hV₀CH ((FourteenTwo.mem_cTilde_iff_comm.1 (c.sylow.le (c.B_le hb))).2.2 v hv)
+      hV₀CH ((UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (c.sylow.le (c.B_le hb))).2.2 v hv)
     have hkH : k ∈ H := hKH hk
     have hbH : b ∈ H := c.mem.1 (c.B_le hb)
     have hvH : v ∈ H := hVH hv
     have hAH : k * v * k⁻¹ ∈ H := H.mul_mem (H.mul_mem hkH hvH) (H.inv_mem hkH)
     have hAnorm : k * v * k⁻¹ ∈ Subgroup.normalizer (CH : Set G) := by
       rw [hCH]
-      exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hAH)
+      exact mem_N_CLE (Subgroup.le_normalizer hAH)
         (le_normalizer_conjClosure (U ⊔ V₀) H hAH)
     have hCA : (b * v * b⁻¹) * (k * v * k⁻¹)⁻¹ ∈ CH := by
       have h := (Subgroup.mem_normalizer_iff.1 hAnorm
@@ -367,7 +368,7 @@ theorem eq_one_of_conj_eq_of_mem_sup (c : Cfg1620 M V₀ V U S R H g B) {b k : G
     have hVnormCH : V ≤ Subgroup.normalizer (CH : Set G) := by
       intro v hv
       rw [hCH]
-      exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer (hVH hv))
+      exact mem_N_CLE (Subgroup.le_normalizer (hVH hv))
         (le_normalizer_conjClosure (U ⊔ V₀) H (hVH hv))
     have hkvs' : k ∈ (↑(V ⊔ CH) : Set G) := hkvs
     rw [Subgroup.coe_mul_of_left_le_normalizer_right V CH hVnormCH] at hkvs'
@@ -389,14 +390,14 @@ theorem eq_one_of_conj_eq_of_mem_sup (c : Cfg1620 M V₀ V U S R H g B) {b k : G
         group
       have hxN : x ∈ Subgroup.normalizer (CH : Set G) := by
         rw [hCH]
-        exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hxH)
+        exact mem_N_CLE (Subgroup.le_normalizer hxH)
           (le_normalizer_conjClosure (U ⊔ V₀) H hxH)
       have hcx : cc * x * cc⁻¹ * x⁻¹ ∈ CH := by
         have h := (Subgroup.mem_normalizer_iff.1 hxN cc⁻¹).1 (CH.inv_mem hc)
         simpa [mul_assoc] using CH.mul_mem hc h
       have hv'N : v' ∈ Subgroup.normalizer (CH : Set G) := by
         rw [hCH]
-        exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hv'H)
+        exact mem_N_CLE (Subgroup.le_normalizer hv'H)
           (le_normalizer_conjClosure (U ⊔ V₀) H hv'H)
       have hA₁ : (k * x * k⁻¹) * (v' * x * v'⁻¹)⁻¹ ∈ CH := by
         rw [hAeq]
@@ -406,7 +407,7 @@ theorem eq_one_of_conj_eq_of_mem_sup (c : Cfg1620 M V₀ V U S R H g B) {b k : G
         rw [hCH]
         have hAH : k * x * k⁻¹ ∈ H :=
           H.mul_mem (H.mul_mem (hKH hk) hxH) (H.inv_mem (hKH hk))
-        exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hAH)
+        exact mem_N_CLE (Subgroup.le_normalizer hAH)
           (le_normalizer_conjClosure (U ⊔ V₀) H hAH)
       have hAE : (k * x * k⁻¹) * ((k * x * k⁻¹)⁻¹ * (b * x * b⁻¹)) * (k * x * k⁻¹)⁻¹
           ∈ CH :=
@@ -575,7 +576,7 @@ theorem not_le_sup_of_comm (h15 : W16Fifteen G) (hS : Std15 G)
     intro k hk
     have hLnormCH : L ≤ Subgroup.normalizer ((H ⊓ centralizer (I : Set G)) : Set G) := by
       intro l hl
-      exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer (hLH hl))
+      exact mem_N_CLE (Subgroup.le_normalizer (hLH hl))
         (le_normalizer_conjClosure (U ⊔ V₀) H (hLH hl))
     have hk' : k ∈ (↑(L ⊔ (H ⊓ centralizer (I : Set G))) : Set G) := hK_le hk
     rw [Subgroup.coe_mul_of_left_le_normalizer_right L (H ⊓ centralizer (I : Set G))

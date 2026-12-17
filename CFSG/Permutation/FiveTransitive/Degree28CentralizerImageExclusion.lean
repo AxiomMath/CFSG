@@ -70,7 +70,7 @@ theorem false_of_nontrivial_image
       congrArg (fun u : P => u * c.val.val) he
   apply Degree28CentralThree.false_of_local_fixed_three P hcard h5 hnotAlt H hH c.val hcN hcomm
   change Nat.card (Function.fixedPoints (psi c)) = 3
-  rw [hcval,Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,t.sum_cycleType,ht.card_support]
+  rw [hcval,Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,t.sum_cycleType,ht.card_supportFinset]
   have hFfin : Fintype.card F = 6 := by simpa only [Nat.card_eq_fintype_card] using hF
   omega
 

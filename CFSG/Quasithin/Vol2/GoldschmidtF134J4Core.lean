@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134J4Local
 public import CFSG.Quasithin.Vol2.GoldschmidtF134J4Nine
 public import CFSG.Quasithin.Vol2.GoldschmidtF134J4EOrbit
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.Quasithin.F134.J4E9
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
   CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs CFSG.QuasithinUnique.Setup.X1
-
-theorem eq_one_of_pow_three_of_isPGroup_two {G : Type*} [Group G] {S : Subgroup G}
-    (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S) (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨x, hx⟩
-  have h2 : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h3)
-    (orderOf_dvd_of_pow_eq_one h2))
 
 theorem exists_normalized
     {Pt : Subgroup J} (hPt : Nat.card Pt = 9) (hPt3 : ∀ x ∈ Pt, x ^ 3 = 1)
@@ -129,7 +123,7 @@ theorem exists_normalized
         exact Subtype.ext (by simpa using hPt3 _ (Subgroup.mem_subgroupOf.mp hx))
       · intro x hx hxw
         have hxS : x ∈ Sk := hxw
-        have := eq_one_of_pow_three_of_isPGroup_two hSkp hxS (Subtype.ext (by
+        have := RankThree.S4Free.eq_one_of_pow_three hSkp hxS (Subtype.ext (by
           simpa using hPt3 _ (Subgroup.mem_subgroupOf.mp hx)))
         exact this
       · intro e he

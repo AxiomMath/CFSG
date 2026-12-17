@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixFusion
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 @[expose] public section
 
@@ -38,13 +40,6 @@ theorem cen_conj (y x : G) : Cen (y * x * y⁻¹) = conjBy y (Cen x) := by
       _ = y * x * y⁻¹ * z := by group
 
 omit [Finite G] in
-theorem cen_le_cen_of_mem_zpowers {u x : G} (hx : x ∈ Subgroup.zpowers u) : Cen u ≤ Cen x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  intro z hz
-  rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-  exact (Commute.zpow_right hz k).eq
-
-omit [Finite G] in
 theorem inSubgroup_conj_mem {H : Subgroup G} {K : Subgroup H} (hK : K.Normal) {g o : G}
     (hg : g ∈ H) (ho : o ∈ K.map H.subtype) : g * o * g⁻¹ ∈ K.map H.subtype := by
   obtain ⟨o', ho', rfl⟩ := ho
@@ -63,16 +58,6 @@ theorem exists_conjBy_le_sylow {p : ℕ} [Fact p.Prime] {H A : Subgroup G} (hAH 
     exact Subgroup.smul_mem_pointwise_smul _ _ _ hx'
   exact ⟨_, this, rfl⟩
 
-theorem exists_isSylowOf_le {p : ℕ} [Fact p.Prime] {Y R : Subgroup G} (hRY : R ≤ Y)
-    (hR : IsPGroup p R) : ∃ Q : Subgroup G, IsSylowOf p Q Y ∧ R ≤ Q := by
-  obtain ⟨Q, hQ⟩ := (hR.comap_of_injective Y.subtype Subtype.coe_injective).exists_le_sylow
-  refine ⟨(Q : Subgroup Y).map Y.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩,
-    fun x hx => ⟨⟨x, hRY hx⟩, hQ (Subgroup.mem_comap.mpr hx), rfl⟩⟩
-  show Nat.Coprime p ((((Q : Subgroup Y).map Y.subtype).subgroupOf Y).index)
-  rw [show ((Q : Subgroup Y).map Y.subtype).subgroupOf Y = Q from
-    Subgroup.comap_map_eq_self_of_injective Subtype.coe_injective _]
-  exact (Nat.Prime.coprime_iff_not_dvd Fact.out).mpr Q.not_dvd_index
-
 theorem exists_conjBy_eq_of_unique {Y H A₁ A₂ : Subgroup G}
     (hS1 : ∀ Q : Subgroup G, IsSylowOf 3 Q Y → ∀ B₁ B₂ : Subgroup G, B₁ ≤ Q → B₂ ≤ Q →
       IsElemAb 3 4 B₁ → IsElemAb 3 4 B₂ → B₁ = B₂)
@@ -87,13 +72,6 @@ theorem exists_conjBy_eq_of_unique {Y H A₁ A₂ : Subgroup G}
   obtain ⟨Q', hQ', hRQ'⟩ := exists_isSylowOf_le ((Subgroup.map_subtype_le _).trans hHY)
     (Q.isPGroup.map H.subtype)
   exact ⟨c, hc, hS1 Q' hQ' _ _ (hcA.trans hRQ') (h₂R.trans hRQ') (isElemAb_conjBy e₁ c) e₂⟩
-
-omit [Finite G] in
-theorem conj_commute {a u v : G} (h : u * v = v * u) :
-    a * u * a⁻¹ * (a * v * a⁻¹) = a * v * a⁻¹ * (a * u * a⁻¹) := by
-  calc a * u * a⁻¹ * (a * v * a⁻¹) = a * (u * v) * a⁻¹ := by group
-    _ = a * (v * u) * a⁻¹ := by rw [h]
-    _ = a * v * a⁻¹ * (a * u * a⁻¹) := by group
 
 end Helpers
 
@@ -163,7 +141,7 @@ theorem ff81_holtHyp4 : FF81_holtHyp4 := by
   have hB4 := hB.mono.1
   obtain ⟨hbB, hb1B, hb2B, hb3B⟩ := hB.mem
   have hb3 := hB.hyp.ord
-  have hcomm := comm_of_isElemAb hB4
+  have hcomm := S59.comm_elemAb hB4
   have ht₀2 : t₀ * t₀ = 1 := by
     have := pow_orderOf_eq_one t₀
     rwa [h4.ht₀, sq] at this
@@ -320,7 +298,7 @@ theorem ff81_holtHyp4 : FF81_holtHyp4 := by
     have hQcard : Nat.card ((Q : Subgroup _).map (Subgroup.zpowers (s * l) ⊔ T).subtype) = 3 := by
       rw [Subgroup.card_map_of_injective (Subgroup.zpowers (s * l) ⊔ T).subtype_injective,
         Q.card_eq_multiplicity, hHcard, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2 ^ 7),
+        add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2 ^ 7),
         Nat.Prime.factorization_self Nat.prime_three]
       norm_num
     have hQl : (Q : Subgroup _).map (Subgroup.zpowers (s * l) ⊔ T).subtype =
@@ -452,7 +430,7 @@ theorem ff81_holtHyp4 : FF81_holtHyp4 := by
       exact ⟨t₀', hKp.le_sylow_of_normal P (Subgroup.mem_zpowers t₀'), ht₀'⟩
     have hScard : Nat.card S = 2 ^ 16 := by
       rw [hS, Subgroup.card_map_of_injective (Cen t₀).subtype_injective, P.card_eq_multiplicity,
-        hCtcard, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        hCtcard, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 2835)]
     have hYcard : Nat.card Y = 2 ^ 16 * 722925 := by
@@ -487,7 +465,7 @@ theorem ff81_holtHyp4 : FF81_holtHyp4 := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc g * t₀ = g * t₀ * g⁻¹ * g := by group
         _ = t₀ * g := by rw [← this]
-    obtain ⟨Tsyl, hTsyl⟩ := CFSG.StandardType.exists_sylow_eq_map_of_normalizer_le P hNS
+    obtain ⟨Tsyl, hTsyl⟩ := exists_sylow_eq_map_of_normalizer_le P hNS
     exact ⟨Tsyl, by rw [hTsyl]; exact ht₀S, by rw [hTsyl]; exact hSC⟩
   · refine ⟨((1 : G) : G ⧸ Y), ?_, ?_⟩
     · show t₀ • ((1 : G) : G ⧸ Y) = ((1 : G) : G ⧸ Y)

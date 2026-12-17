@@ -23,7 +23,7 @@ private theorem apply_basis_eq_of_toMatrix_diagSignMat {n : ℕ}
   ext k
   change (f.repr ((g : U →ₗ[ZMod p] U) (f j))) k =
     (f.repr ((if j = i then (-1 : ZMod p) else 1) • f j)) k
-  rw [map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+  rw [map_smul, Module.Basis.repr_self, smul_apply,
     ← LinearMap.toMatrix_apply f f (g : U →ₗ[ZMod p] U) k j, hg]
   rw [diagSignMat, Matrix.diagonal_apply]
   by_cases hk : k = j
@@ -78,7 +78,7 @@ private theorem repr_blockSucc_sub_f1_ne_zero (hp2 : p ≠ 2) {α : ZMod p}
     have hα1 : α = -1 := by linear_combination h
     rw [hα1] at hα
     simp at hα
-  rw [map_sub, Finsupp.sub_apply]
+  rw [map_sub, sub_apply]
   change (f.repr ((a : U →ₗ[ZMod p] U) (f 1))) 2 - (f.repr (f 1)) 2 ≠ 0
   rw [← LinearMap.toMatrix_apply f f (a : U →ₗ[ZMod p] U) 2 1, ha, Module.Basis.repr_self_apply]
   simp only [show (1 : Fin 4) ≠ 2 by decide, ite_false, sub_zero]
@@ -97,7 +97,7 @@ private theorem apply_f1_ne_of_toMatrix_blockSucc (hp2 : p ≠ 2) {α : ZMod p}
     a (f 1) ≠ f 1 := by
   intro h
   exact repr_blockSucc_sub_f1_ne_zero hp2 hα f ha
-    (by rw [h, sub_self, map_zero, Finsupp.zero_apply])
+    (by rw [h, sub_self, map_zero, zero_apply])
 
 private theorem not_movedSpace_le_span_of_toMatrix_blockSucc (hp2 : p ≠ 2) {α : ZMod p}
     (hα : α ^ 2 = α + 1) (f : Module.Basis (Fin 4) (ZMod p) U) {a : U ≃ₗ[ZMod p] U}
@@ -107,11 +107,11 @@ private theorem not_movedSpace_le_span_of_toMatrix_blockSucc (hp2 : p ≠ 2) {α
   have hmem : a (f 1) - f 1 ∈ Submodule.span (ZMod p) {f 0} := hle ⟨f 1, rfl⟩
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
   refine repr_blockSucc_sub_f1_ne_zero hp2 hα f ha ?_
-  rw [← hc, map_smul, Finsupp.smul_apply, Module.Basis.repr_self_apply]
+  rw [← hc, map_smul, smul_apply, Module.Basis.repr_self_apply]
   simp
 
 
-private theorem reflGen_closure_insert {K : Subgroup (U ≃ₗ[ZMod p] U)} (hK : ReflGen p K)
+public theorem reflGen_closure_insert {K : Subgroup (U ≃ₗ[ZMod p] U)} (hK : ReflGen p K)
     {x : U ≃ₗ[ZMod p] U} (hxr : IsRefl p x) :
     ReflGen p (Subgroup.closure (insert x (K : Set (U ≃ₗ[ZMod p] U)))) := by
   rw [ReflGen] at hK ⊢
@@ -152,24 +152,6 @@ private theorem reflGen_closure_pair {a b : U ≃ₗ[ZMod p] U} (har : IsRefl p 
 namespace PrimExtSetting
 
 variable {G H : Subgroup (U ≃ₗ[ZMod p] U)}
-
-private theorem reflGen_sup {K H : Subgroup (U ≃ₗ[ZMod p] U)}
-    (hKr : ReflGen p K) (hHr : ReflGen p H) : ReflGen p (K ⊔ H) := by
-  rw [ReflGen] at hKr hHr ⊢
-  apply le_antisymm
-  · rw [sup_le_iff]
-    constructor
-    · conv_lhs => rw [hKr]
-      apply Subgroup.closure_mono
-      intro t ht
-      exact ⟨Subgroup.mem_sup_left ht.1, ht.2⟩
-    · conv_lhs => rw [hHr]
-      apply Subgroup.closure_mono
-      intro t ht
-      exact ⟨Subgroup.mem_sup_right ht.1, ht.2⟩
-  · rw [Subgroup.closure_le]
-    intro t ht
-    exact ht.1
 
 private theorem commutatorSpace_eq_sup_inf_of_isCompl {K H : Subgroup (U ≃ₗ[ZMod p] U)}
     (hcompl : IsCompl (commutatorSpace K) (centralizerSpace K))
@@ -488,7 +470,7 @@ theorem eq_closure_h3Pair_of_le (hp5 : p ≠ 5) [Module.Finite (ZMod p) U]
   have hH₀H : Subgroup.closure {h₁, a} ≤ H := closure_pair_le_of_h3Mats hfH hh₁ ha
   obtain ⟨hp2, hfinU, hh₁K, hVh1, hVK, hVKleVH, hVHc_le⟩ :=
     h3Pair_commutator_data hp5 hα hh₁ ha hH₀K hH₀H hKs
-  have hYr : ReflGen p (K ⊔ H) := reflGen_sup hKr S.reflGen_H
+  have hYr : ReflGen p (K ⊔ H) := zs4d_reflGen_sup hKr S.reflGen_H
   have hYs : SplitSupport (K ⊔ H) 3 :=
     splitSupport_sup_three hp2 hh₁ S.splitSupport hKs hfinU hh₁K hVh1 hVKleVH hVHc_le
   have hYH : K ⊔ H = H :=

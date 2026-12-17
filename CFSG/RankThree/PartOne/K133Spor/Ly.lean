@@ -14,6 +14,7 @@ open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms TauCeti
   CFSG.RankThree.PartOne.S13K
 open CFSG.Sporadic.LySchreier (involution_centralizers_quasisimple)
 
+set_option maxRecDepth 100000 in
 theorem not_sq_dvd_card_Ly_aux {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp5 : p ≠ 5) :
     ¬ p ^ 2 ∣ 51765179004000000 := by
   have hs : Nat.Coprime p (2 ^ 8 * 3 ^ 7 * 5 ^ 6) :=
@@ -162,7 +163,7 @@ theorem goodRes_ly
     (hnab : ∃ a b : X, a * b ≠ b * a) (e : X ≃* NativeSporadic.Ly) {p : ℕ} (hp : p.Prime)
     (h5 : 5 ≤ p) : GoodRes p X := by
   have hout2 : Nat.card (Outer X) ∣ 2 :=
-    (CFSG.RankThree.PartOne.SPOR.outer_order_divides_two' (T := X) ⟨e⟩).1
+    (Sporadic.LySchreier.outer_order_divides_two (T := X) ⟨e⟩).1
   by_cases hp5 : p = 5
   · subst hp5
     have hnd : ¬ 5 ∣ Nat.card (Outer X) := fun h => by

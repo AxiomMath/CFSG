@@ -16,15 +16,6 @@ theorem conj_mem_map_conj_inv {A : Subgroup G} (t : G) {a : G} (ha : a ∈ A) :
     t⁻¹ * a * t ∈ A.map (MulAut.conj t⁻¹).toMonoidHom :=
   ⟨a, ha, by simp⟩
 
-theorem mem_map_conj_inv_iff {A : Subgroup G} {t x : G} :
-    x ∈ A.map (MulAut.conj t⁻¹).toMonoidHom ↔ t * x * t⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro hx
-    refine ⟨t * x * t⁻¹, hx, ?_⟩
-    simp [mul_assoc]
-
 section Diagonal
 
 variable {A : Subgroup G} {t : G} (hcomm : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
@@ -90,7 +81,7 @@ theorem inf_le_center_sup :
         (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hcomm hb) z hzAt).symm
     · exact mem_centralizer_singleton_iff.mpr
         (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hcomm hzA) b hb)
-  exact ⟨mem_sup_left hzA, mem_centralizer_iff.mpr fun g hg =>
+  exact ⟨Subgroup.mem_sup_left hzA, mem_centralizer_iff.mpr fun g hg =>
     mem_centralizer_singleton_iff.mp (hle hg)⟩
 
 theorem ker_diagonalHom_le_center : (diagonalHom A t hcomm).ker ≤ center A := by
@@ -239,25 +230,29 @@ theorem diagonal_identification [Finite G] [Group.IsPerfect A] {L : Subgroup G}
 
 end Diagonal
 
-theorem isPerfect_subgroup_iff_commutator_eq (H : Subgroup G) : Group.IsPerfect H ↔ ⁅H, H⁆ = H := by
-  have hmap : (commutator H).map H.subtype = ⁅H, H⁆ := by
-    rw [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
-  have htop : (⊤ : Subgroup H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, range_subtype]
-  constructor
-  · intro hH
-    rw [← hmap, hH.commutator_eq_top, htop]
-  · intro hH
-    refine ⟨map_injective H.subtype_injective ?_⟩
-    rw [hmap, htop, hH]
-
-theorem isPerfect_sup_of_isPerfect {K₁ K₂ : Subgroup G} [Group.IsPerfect K₁] [Group.IsPerfect K₂] :
-    Group.IsPerfect (K₁ ⊔ K₂ : Subgroup G) := by
-  rw [isPerfect_subgroup_iff_commutator_eq]
-  have h1 := (isPerfect_subgroup_iff_commutator_eq K₁).mp inferInstance
-  have h2 := (isPerfect_subgroup_iff_commutator_eq K₂).mp inferInstance
-  exact le_antisymm (commutator_le_self _) (sup_le (h1.ge.trans
-    (commutator_mono le_sup_left le_sup_left)) (h2.ge.trans
-    (commutator_mono le_sup_right le_sup_right)))
-
 end CFSG.LocalAnalysis.EvenBN.Common
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.ProductG0Aux
+
+public theorem isPerfect_of_injective {H K : Type*} [Group H] [Group K] (f : H →* K)
+    (hf : Function.Injective f) [Group.IsPerfect f.range] : Group.IsPerfect H := by
+  let e : H ≃* f.range := MulEquiv.ofBijective f.rangeRestrict
+    ⟨MonoidHom.rangeRestrict_injective_iff.2 hf, f.rangeRestrict_surjective⟩
+  exact Group.IsPerfect.ofSurjective (f := (e.symm : f.range →* H)) e.symm.surjective
+
+end CFSG.LocalAnalysis.EvenBN.G2.ProductG0Aux
+
+namespace CFSG.LocalAnalysis.EvenBN.U5
+open Subgroup
+variable {G : Type*} [Group G] {t : G}
+
+public theorem sec52_range_diag_le_of_le {A B : Subgroup G} (hBA : B ≤ A)
+    (hA : ⁅A, A.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥)
+    (hB : ⁅B, B.map (MulAut.conj t⁻¹).toMonoidHom⁆ = ⊥) :
+    (Common.diagonalHom B t hB).range ≤ (Common.diagonalHom A t hA).range := by
+  rintro _ ⟨b, rfl⟩
+  exact ⟨⟨b, hBA b.2⟩, rfl⟩
+
+end CFSG.LocalAnalysis.EvenBN.U5

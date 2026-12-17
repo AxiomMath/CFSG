@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -13,11 +14,6 @@ open Equiv Equiv.Perm
   {1, swap (π 0) (π 1), swap (π 2) (π 3), swap (π 0) (π 1) * swap (π 2) (π 3)}
 
 @[expose] def cyc3 (π : Perm (Fin 5)) : Perm (Fin 5) := swap (π 2) (π 3) * swap (π 3) (π 4)
-
-set_option synthInstance.maxSize 2000 in
-theorem inv_odd_isSwap : ∀ h : Perm (Fin 5), h ^ 2 = 1 → sign h = -1 →
-    ∃ x y : Fin 5, x ≠ y ∧ h = swap x y := by
-  decide +kernel
 
 theorem sign_mulEquiv (φ : Perm (Fin 5) ≃* Perm (Fin 5)) (g : Perm (Fin 5)) :
     sign (φ g) = sign g := by

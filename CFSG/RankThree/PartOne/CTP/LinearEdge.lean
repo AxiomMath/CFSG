@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.CTP.LinearModel
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
 public import CFSG.RankThree.PartOne.CTP.LinearCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,29 +20,6 @@ open scoped MatrixGroups
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {e : G} (hA : e ∈ Subgroup.normalizer (A : Set G))
-    (hB : e ∈ Subgroup.normalizer (B : Set G)) :
-    e ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have conj_mem : ∀ {e : G}, (∀ h ∈ A, e * h * e⁻¹ ∈ A) → (∀ h ∈ B, e * h * e⁻¹ ∈ B) →
-      ∀ x ∈ A ⊔ B, e * x * e⁻¹ ∈ A ⊔ B := by
-    intro e hA hB x hx
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj e).toMonoidHom := by
-      refine sup_le (fun h hh => ?_) (fun h hh => ?_)
-      · exact Subgroup.mem_sup_left (hA h hh)
-      · exact Subgroup.mem_sup_right (hB h hh)
-    exact hle hx
-  have hA1 : ∀ h ∈ A, e * h * e⁻¹ ∈ A := fun h hh => (Subgroup.mem_normalizer_iff.mp hA h).mp hh
-  have hB1 : ∀ h ∈ B, e * h * e⁻¹ ∈ B := fun h hh => (Subgroup.mem_normalizer_iff.mp hB h).mp hh
-  have hA2 : ∀ h ∈ A, e⁻¹ * h * e⁻¹⁻¹ ∈ A := fun h hh =>
-    (Subgroup.mem_normalizer_iff.mp (inv_mem hA) h).mp hh
-  have hB2 : ∀ h ∈ B, e⁻¹ * h * e⁻¹⁻¹ ∈ B := fun h hh =>
-    (Subgroup.mem_normalizer_iff.mp (inv_mem hB) h).mp hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨conj_mem hA1 hB1 x, fun hx => by
-    have := conj_mem hA2 hB2 _ hx
-    simpa [mul_assoc] using this⟩
 
 theorem EdgeTorus.symm {p : ℕ} {E A B : Subgroup G} (h : EdgeTorus p E A B) :
     EdgeTorus p E B A where
@@ -65,23 +44,6 @@ theorem map_range_eq {K : Type*} [Group K] {C : Subgroup G} {Γ : Type*} [Group 
 end Group
 
 section Center
-
-theorem center_sl2_eq_bot {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hA
-  obtain ⟨r, hr, hrA⟩ := hA
-  have hr' : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hr1 : r = 1 := by
-    have h3 : (r - 1) ^ 2 = 0 := by linear_combination hr' + (1 - r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h3)
-  subst hr1
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA]
-  simp
 
 end Center
 
@@ -198,7 +160,7 @@ theorem edge_aut_data {C D : Subgroup G} {KC KD : Type} [Field KC] [Field KD] [C
       apply ρD.injective
       apply Subtype.ext
       simpa [map_mul, map_inv] using h2.symm
-    rw [center_sl2_eq_bot (K := KD), Subgroup.mem_bot, inv_mul_eq_one] at hzD
+    rw [center_SL2_eq_bot' (F := KD), Subgroup.mem_bot, inv_mul_eq_one] at hzD
     subst hzD
     apply hyne
     have := hb'
@@ -219,7 +181,7 @@ theorem edge_half {p : ℕ} (hp : p.Prime) {E A B : Subgroup G} [CFSG.IsElementa
   have heA : e ∈ Subgroup.normalizer (A : Set G) := le_normalizer_of_dec hE.decA heE
   have heB : e ∈ Subgroup.normalizer (B : Set G) := le_normalizer_of_dec hE.decB heE
   have hX : e ∈ Subgroup.normalizer (θ.range : Set G) := by
-    rw [← hAB]; exact mem_normalizer_sup heA heB
+    rw [← hAB]; exact mem_normalizer_sup' heA heB
   obtain ⟨α, hα⟩ := exists_aut_of_conj θ hker hX
   have hep : e ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one e
   obtain ⟨h1, h2, h3⟩ := edge_aut_data θ ρA ρB φA φB hφA hφB hα hcen hnorm hmov

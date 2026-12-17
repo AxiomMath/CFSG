@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerCriterion
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,11 +13,6 @@ open CFSG.Open
 attribute [local instance] CFSG.LocalCores.layer_characteristic
 
 variable {G : Type*} [Group G]
-
-theorem open_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q := by
-  obtain ⟨hp, hs, -⟩ := h
-  exact ⟨hp.commutator_eq_top, hs⟩
 
 theorem isSubnormal_map {H K : Subgroup G} (h : IsSubnormal H K) {G' : Type*} [Group G']
     (f : G →* G') (_hf : Function.Injective f) : IsSubnormal (H.map f) (K.map f) := by
@@ -34,7 +31,7 @@ private theorem isComponentOf_map_of_injective {G' : Type*} [Group G'] {L K : Su
     IsComponentOf (L.map f) (K.map f) := by
   obtain ⟨hLK, hsub, hq⟩ := h
   exact ⟨Subgroup.map_mono hLK, isSubnormal_map hsub f hf,
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective L f hf) hq⟩
 
 theorem isComponentOf_map_subtype {C : Subgroup G} {L : Subgroup ↥C} (hL : CFSG.IsComponent L) :
@@ -53,11 +50,6 @@ theorem map_layer_le_glaLayer (C : Subgroup G) : (CFSG.layer ↥C).map C.subtype
     (le_sSup (show L.map C.subtype ∈ {K : Subgroup G | IsComponentOf K C} from
       isComponentOf_map_subtype hL'))
 
-private theorem isSolvable_quotient_of_eq {A : Type*} [Group A] {X Y : Subgroup A} [X.Normal]
-    [Y.Normal] (hXY : X = Y) (h : Group.IsSolvable (A ⧸ X)) : Group.IsSolvable (A ⧸ Y) := by
-  subst hXY
-  exact h
-
 theorem perfectInLayer_of_isSolvable_layer_quotient (β : MulAut G)
     (h : Group.IsSolvable (↥(fixSubgroup β) ⧸ CFSG.layer ↥(fixSubgroup β))) :
     PerfectInLayer β := by
@@ -69,7 +61,7 @@ theorem perfectInLayer_of_isSolvable_layer_quotient (β : MulAut G)
       (fixSubgroup β)).Normal := by
     rw [hN]
     infer_instance
-  have hsol := isSolvable_quotient_of_eq hN.symm h
+  have hsol := isSolvable_quotient_of_eq' hN.symm h
   exact (perfect_le_of_solvable_quotient (Subgroup.map_subtype_le (CFSG.layer ↥(fixSubgroup β)))
     hsol hPC hP).trans (map_layer_le_glaLayer (fixSubgroup β))
 
@@ -79,7 +71,7 @@ theorem isComponentOf_of_normal_normal {C N L : Subgroup G} (hLN : L ≤ N) (hNC
   exact ⟨hLN.trans hNC,
     CFSG.Open.IsSubnormal.step hLN hLn
       (CFSG.Open.IsSubnormal.step hNC hNn (CFSG.Open.IsSubnormal.refl C)),
-    open_isQuasisimple hL⟩
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL⟩
 
 private theorem glaLayer_map_le {S : Type*} [Group S] (e : S ≃* G) (H : Subgroup S) :
     GLALayer (H.map (e : S →* G)) ≤ (GLALayer H).map (e : S →* G) := by
@@ -126,5 +118,18 @@ theorem perfectInLayer_conj (γ β : MulAut G) (h : PerfectInLayer β) :
   refine perfectInLayer_of_congr (γ⁻¹ : G ≃* G) (γ * β * γ⁻¹) ?_
   rw [hc]
   exact h
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_of_conj_eq_exc {S : Type*} [Group S] {α δ ψ : MulAut S}
+    (h : ψ * α * ψ⁻¹ = δ) (hδ : PerfectInLayer δ) : PerfectInLayer α := by
+  have h1 := perfectInLayer_conj ψ⁻¹ δ hδ
+  rw [← h] at h1
+  have e : ψ⁻¹ * (ψ * α * ψ⁻¹) * ψ⁻¹⁻¹ = α := by group
+  rwa [e] at h1
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

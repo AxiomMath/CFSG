@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.E6SixSeven
 public import CFSG.Quasithin.Background.E6Nine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Fstar
 public import CFSG.Quasithin.H13.VolIC129Holds
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_torus_of_charTwo
   have hcgs : cgsIn K Q ≤ K ⊓ M := by
     refine le_inf (iSup_le fun C => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
       inf_le_left) ?_
-    exact (cgsIn_mono hKU).trans ((e6_5_two h hU).1.trans inf_le_right)
+    exact (AGLEmbedding.AscEightFour.cgsIn_mono hKU).trans ((e6_5_two h hU).1.trans inf_le_right)
   have hO2 : pCoreOf 2 K ≠ ⊥ := by
     intro h0
     apply h.Q_ne_bot
@@ -132,7 +133,7 @@ theorem e6_11_two
   · obtain ⟨L, hL⟩ : ∃ L : Subgroup G, IsComponentIn L (Subgroup.centralizer (U : Set G)) := by
       by_contra hno
       push Not at hno
-      exact hK (DoubleA3.charTwo_of_no_component hno hO)
+      exact hK (H13.Sec1216Gen.charTwo_of_no_component hno hO)
     exact hComp G T M V U L h hU hmax hn hO hL
 
 end E6

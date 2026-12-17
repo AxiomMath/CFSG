@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KF.FratRows
 public import CFSG.RankThree.PartOne.KF.SymCtxQuot
 public import CFSG.RankThree.PartOne.KF.LayerFrame
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -74,9 +79,9 @@ theorem kf1212LayerRow12 : KF1212LayerRow 12 := by
     (by rw [Subgroup.map_id]; exact hAε)
     (by
       rw [hKP]
-      exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv (kerEquiv hU) hQ)
+      exact LocalCores.isQuasisimple_of_mulEquiv (kerEquiv hU) hQ)
     (by
-      rw [hKP, ← card_center_mulEquiv (kerEquiv hU)]
+      rw [hKP, ← card_center_congr (kerEquiv hU)]
       exact not_dvd_card_center_range_suBlock12 hU h5)
     (by
       rw [hKP]
@@ -88,7 +93,7 @@ theorem kf1212LayerRow12 : KF1212LayerRow 12 := by
       ((projU K f).subgroupMap_surjective (rad5 f K)))
     (by
       rintro y ⟨a, ha, rfl⟩
-      refine mem_normalizer_of_conj_mem (fun v hv => ?_) (fun v hv => ?_)
+      refine mem_normalizer_of_both (fun v hv => ?_) (fun v hv => ?_)
       · obtain ⟨w, hw, rfl⟩ := hv
         exact ⟨a * w * a⁻¹, piSU_conj_rad5 ha hw, by simp⟩
       · obtain ⟨w, hw, rfl⟩ := hv
@@ -108,9 +113,9 @@ theorem kf1212LayerRow12 : KF1212LayerRow 12 := by
   have hZ := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := f)
     hF (n := 3) le_rfl hnq).2
   refine ⟨f, hf1, h5, hmod, ⟨Nat.prime_two, hf1, le_rfl, hnq⟩, K, hKf, hKfin, hF, ?_⟩
-  obtain ⟨e₁⟩ := exists_centerQuotient_mulEquiv
+  obtain ⟨e₁⟩ := nonempty_center_quot_mulEquiv
     ((MulEquiv.subgroupCongr hKP).trans (kerEquiv hU).symm)
-  obtain ⟨e₂⟩ := exists_centerQuotient_mulEquiv (MonoidHom.ofInjective (suBlock12_injective hU)).symm
+  obtain ⟨e₂⟩ := nonempty_center_quot_mulEquiv (MonoidHom.ofInjective (suBlock12_injective hU)).symm
   exact ⟨eqv.trans (e₁.trans (e₂.trans (QuotientGroup.quotientMulEquivOfEq hZ)))⟩
 
 end CFSG.RankThree.PartOne

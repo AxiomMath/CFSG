@@ -95,21 +95,11 @@ theorem image_eq_one_of_commute_of_isSimpleGroup {S : Type*} [Group S] [IsSimple
   exact hbc
 
 omit [Finite G] in
-theorem self_mem_conjSetOf (M L : Subgroup G) : L ∈ conjSetOf M L := by
-  refine ⟨1, M.one_mem, ?_⟩
-  ext x
-  constructor
-  · intro hx
-    exact ⟨x, hx, by simp⟩
-  · rintro ⟨y, hy, rfl⟩
-    simpa using hy
-
-omit [Finite G] in
 theorem exists_mem_conjSetOf_ne_of_conjClosure_ne {M L : Subgroup G} (hne : conjClosure M L ≠ L) :
     ∃ K ∈ conjSetOf M L, K ≠ L := by
   by_contra h
   push Not at h
-  refine hne (le_antisymm ?_ (TwelveTwentyThree.le_conjClosure M L))
+  refine hne (le_antisymm ?_ (InS3.Campbell340.le_conjClosure_self M L))
   unfold conjClosure
   exact iSup₂_le fun K hK => by rw [h K hK]
 
@@ -118,7 +108,7 @@ theorem conjSetOf_subset_calC_conjClosure {M L : Subgroup G} (hL : L ∈ calC M)
       ∀ K ∈ conjSetOf M L, K ∈ calC (conjClosure M L) := by
   obtain ⟨hXM, hMX, -⟩ :=
     uc22p22u_conjClosure_isProd (M := M) (X := M) (K := L) le_rfl Subgroup.le_normalizer hL
-  have hLX : L ≤ conjClosure M L := TwelveTwentyThree.le_conjClosure M L
+  have hLX : L ≤ conjClosure M L := InS3.Campbell340.le_conjClosure_self M L
   have hLc : L ∈ calC (conjClosure M L) := uc22p22u_calC_of_le hL hLX hXM
   refine ⟨hXM, hMX, ?_⟩
   rintro K ⟨g, hg, rfl⟩
@@ -130,7 +120,7 @@ theorem conjClosure_eq_self_of_isSimpleGroup_bar2 {M L : Subgroup G} (hL : L ∈
   set X := conjClosure M L with hXdef
   by_contra hne
   obtain ⟨K, hK, hKL⟩ := exists_mem_conjSetOf_ne_of_conjClosure_ne hne
-  have hLm := self_mem_conjSetOf M L
+  have hLm := PartOne.Section8.mem_conjSetOf_self M L
   have hcomm : ∀ K' ∈ conjSetOf M L, K' ≠ L → ∀ a b : ↥X, (a : G) ∈ L → (b : G) ∈ K' →
       uc22p21cPi X a * uc22p21cPi X b = uc22p21cPi X b * uc22p21cPi X a := by
     intro K' hK' hK'L a b ha hb
@@ -196,14 +186,14 @@ theorem conjClosure_eq_self_of_isSimpleGroup_barSub {D : Data G} {V₀ V : Subgr
     intro m x hy
     rw [← map_inv, ← map_mul, ← map_mul]
     rfl
-  have hLm := self_mem_conjSetOf D.M L
+  have hLm := PartOne.Section8.mem_conjSetOf_self D.M L
   have hL1 : ∃ a : ↥X, (a : G) ∈ L ∧ φ a ≠ 1 := by
     by_contra h
     push Not at h
     let Q : Subgroup G := ((actTil V₀ V hE).ker).map (stabTil V₀ V).subtype
     have hKQ : ∀ K ∈ conjSetOf D.M L, K ≤ Q := by
       rintro K ⟨g, hg, rfl⟩ k ⟨l, hl, rfl⟩
-      have hlX : l ∈ X := TwelveTwentyThree.le_conjClosure D.M L hl
+      have hlX : l ∈ X := InS3.Campbell340.le_conjClosure_self D.M L hl
       have hkS : (MulAut.conj g).toMonoidHom l ∈ stabTil V₀ V := hMS (D.M.mul_mem
         (D.M.mul_mem hg (hXM hlX)) (D.M.inv_mem hg))
       refine ⟨⟨_, hkS⟩, ?_, rfl⟩

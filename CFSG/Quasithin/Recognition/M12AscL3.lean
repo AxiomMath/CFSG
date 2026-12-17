@@ -27,7 +27,7 @@ theorem card_D : Nat.card c.D = 9 := by
   rw [← Nat.card_congr e.toEquiv]
   have : Nat.card ↥D6 = Nat.card {d // d ∈ D6l} := rfl
   rw [this, Nat.card_congr (Equiv.subtypeEquivRight (fun d => (List.mem_toFinset (l := D6l)).symm)),
-    Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup D6l_nodup]
+    Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup CertificateChecks.Batch17036.D6l_nodup_0]
   rfl
 
 instance finite_D
@@ -112,12 +112,6 @@ theorem rhoy_mem_K
     c.ρ σ * y ∈ h.K ↔ Equiv.Perm.sign σ = 1 ∧ NormEb σ = true := by
   rw [mem_K, h.rhoy_mem_L, h.rhoy_mem_normalizer]
 
-theorem card_normD : Nat.card {σ : Perm (Fin 6) // Equiv.Perm.sign σ = 1 ∧ NormDb σ = true} = 36 :=
-  Certificates.certificate17003.1
-
-theorem card_normE : Nat.card {σ : Perm (Fin 6) // Equiv.Perm.sign σ = 1 ∧ NormEb σ = true} = 36 :=
-  Certificates.certificate17003.2
-
 theorem K_card
     (h : OuterData c y) : Nat.card h.K = 72 := by
   let f : ({σ : Perm (Fin 6) // Equiv.Perm.sign σ = 1 ∧ NormDb σ = true} ⊕
@@ -140,7 +134,7 @@ theorem K_card
       obtain ⟨σ, hσ, rfl | rfl⟩ := hgL
       · refine ⟨Sum.inl ⟨σ, hσ, (c.rho_mem_normalizer σ).1 hgN⟩, rfl⟩
       · refine ⟨Sum.inr ⟨σ, hσ, (h.rhoy_mem_normalizer σ).1 hgN⟩, rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, card_normD, card_normE]
+  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, CertificateChecks.Batch17003.card_normD_0, CertificateChecks.Batch17003.card_normE_1]
 
 end OuterData
 

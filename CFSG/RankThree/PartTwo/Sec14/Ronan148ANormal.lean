@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
 import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem false_of_le_centralizer_of_rank_two {J A B₀ E : Subgroup Γ} {e : Γ} 
     exact hE3 _ (Subgroup.mem_subgroupOf.mp y.2)
   set e' : C := ⟨e, heJ⟩ with he'def
   have he'3 : e' ^ 3 = 1 := Subtype.ext (by simpa [he'def] using he3)
-  obtain ⟨P, hP⟩ := (Res2LBal.isPGroup_zpowers he'3).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_three_zpowers he'3).exists_le_sylow
   have he'P : e' ∈ (P : Subgroup C) := hP (Subgroup.mem_zpowers e')
   have : Finite (Sylow 3 C) := Finite.of_injective
     (fun Q : Sylow 3 C => ((Q : Subgroup C) : Set C)) (by
@@ -171,7 +172,7 @@ theorem map_conj_eq_of_rank_two {J A B₀ : Subgroup Γ} {e : Γ} (hJ : IsCompon
     J.map (MulAut.conj x).toMonoidHom = J := by
   by_contra hne
   set J' : Subgroup Γ := J.map (MulAut.conj x).toMonoidHom with hJ'def
-  have hJ' : IsComponent J' := Res2LBal.isComponent_conj hJ x
+  have hJ' : IsComponent J' := Sec4.dmr_conj_isComponent hJ x
   have hJ'C : J' ≤ Subgroup.centralizer (J : Set Γ) := fun y hy =>
     Res2LBal.mem_centralizer_of_mem_of_ne hJ hJ' (fun h => hne h.symm) hy
   have hinj : Function.Injective (MulAut.conj x).toMonoidHom := (MulAut.conj x).injective

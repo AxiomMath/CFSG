@@ -14,20 +14,10 @@ local instance e6PilotAlignToriNeZeroRank : NeZero Tag.E6.rank := ⟨by decide�
 
 variable {K : Type} [Field K]
 
-theorem symmetrizedCartan_E6 : Tag.symmetrizedCartan .E6 = Tag.cartan .E6 := by
-  decide +kernel
-
-theorem cartan_E6_transpose : (Tag.cartan .E6).transpose = Tag.cartan .E6 := by
-  decide +kernel
-
-theorem cartan_E6_symm (i j : Fin (Tag.rank .E6)) : Tag.cartan .E6 i j = Tag.cartan .E6 j i := by
-  conv_lhs => rw [← cartan_E6_transpose]
-  rfl
-
 theorem iform_single_right_E6 (δ : Fin (Tag.rank .E6) → ℤ) (l : Fin (Tag.rank .E6)) :
     iform δ (Pi.single l 1) = ∑ j, δ j * Tag.cartan .E6 j l := by
   simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, symmetrizedCartan_E6]
+    Finset.mem_univ, ite_true, ClassicalInvolution.Q3.e6_symmetrizedCartan]
 
 theorem iform_single_single_E6 (i j : Fin (Tag.rank .E6)) :
     iform (Pi.single i 1 : Fin (Tag.rank .E6) → ℤ) (Pi.single j 1) = Tag.cartan .E6 i j := by
@@ -43,7 +33,7 @@ theorem iform_reflect_single_E6 (i j : Fin (Tag.rank .E6)) (δ : Fin (Tag.rank .
       iform δ (Pi.single j 1) - iform δ (Pi.single i 1) * Tag.cartan .E6 i j := by
   have hc : ∑ k, Tag.cartan .E6 i k * δ k = iform δ (Pi.single i 1) := by
     rw [iform_single_right_E6]
-    exact Finset.sum_congr rfl fun k _ => by rw [cartan_E6_symm, mul_comm]
+    exact Finset.sum_congr rfl fun k _ => by rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm, mul_comm]
   rw [reflect, sub_eq_add_neg, ← neg_smul, iform_add_left, iform_smul_left,
     iform_single_single_E6, hc]
   ring
@@ -85,7 +75,7 @@ theorem antitone_leviTorus : Antitone (leviTorus K) := fun _ _ h => leviTorus_an
 
 theorem rootChar_corootTuple (δ : Fin (Tag.rank .E6) → ℤ) (c : Kˣ) (v : Fin (Tag.rank .E6) → ℤ) :
     rootChar (corootTuple δ c) v = c ^ iform δ v := by
-  rw [rootChar, F4Pilot.iform_eq_sum_mul_iform_single δ v, ← Finset.prod_zpow_eq_zpow_sum]
+  rw [rootChar, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right δ v, ← Finset.prod_zpow_eq_zpow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [corootTuple, ← zpow_mul, mul_comm]
 
@@ -273,10 +263,6 @@ theorem perpVec_check : ∀ J : Finset (Fin (Tag.rank .E6)), J.card ≤ 2 →
 section Roots
 
 
-theorem abs_iform_le_two {δ γ : Fin (Tag.rank .E6) → ℤ} (hδ : IsRoot .E6 δ) (hγ : IsRoot .E6 γ) :
-    |iform δ γ| ≤ 2 :=
-  iform_root_check δ (mem_rootFinset.2 hδ) γ (mem_rootFinset.2 hγ)
-
 theorem isRoot_of_mem_perpPositions {J : Finset (Fin (Tag.rank .E6))} {k : ℕ}
     (hk : k ∈ perpPositions J) :
     IsRoot .E6 (Tag.E6.rootCertificate.root k) ∧
@@ -341,7 +327,7 @@ theorem iform_eq_zero_of_commute_corootTuple {δ γ : Fin (Tag.rank .E6) → ℤ
   have h2 : c ^ iform δ γ = 1 := Units.ext h1
   rw [← orderOf_dvd_iff_zpow_eq_one] at h2
   refine Int.eq_zero_of_abs_lt_dvd h2 ?_
-  have := abs_iform_le_two hδ hγ
+  have := ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E6 hδ hγ
   omega
 
 theorem iform_eq_zero_of_rootSubgroup_le_centralizer_leviTorus_inf [Finite K]
@@ -384,3 +370,19 @@ theorem rootSubgroup_le_centralizer_leviTorus_iff [Finite K] (hq : 4 ≤ Nat.car
 end Kill
 
 end CFSG.SeitzReduction.E6Pilot
+
+end
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG
+open CFSG.Blueprint.Chevalley
+
+public lemma corootTuple_pow {L : Type} [Field L] (δ : Fin Tag.E6.rank → ℤ) (s : Lˣ) (r : ℕ) :
+    CFSG.SeitzReduction.E6Pilot.corootTuple δ (s ^ r) =
+      (CFSG.SeitzReduction.E6Pilot.corootTuple δ s) ^ r := by
+  induction r with
+  | zero => simp [CFSG.SeitzReduction.E6Pilot.corootTuple_one]
+  | succ r ih =>
+      rw [pow_succ, CFSG.SeitzReduction.E6Pilot.corootTuple_mul, ih, pow_succ]
+
+end CFSG.StandardType.E6ThreeModel

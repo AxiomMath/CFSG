@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUOuter
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUTransport
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,7 +55,7 @@ theorem seitz_model_primeForm (h : UnitaryFieldData ℓ f K) (hq : 2 < ℓ ^ f) 
       have hσ : orderOf (primeFormFieldFactor h hC hn hne2 x) = 3 :=
         orderOf_eq_prime (by rw [← map_pow, hD.2 x hxD, map_one]) hσ1
       obtain ⟨-, -, -, -, -, M, hM⟩ :=
-        unitary_prime_semilinear_field_descent' h hn hne2 hp hp2 x hxp _ rfl hσ
+        RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne2 hp hp2 x hxp _ rfl hσ
       have hpf := (dvd_and_card_fixSubfield_unitary h hp hp2 hσ).1
       have hf3 : f = 3 := by omega
       subst hf3
@@ -177,7 +178,7 @@ theorem seitz_model_U (h : UnitaryFieldData ℓ f K) (hq : 2 < ℓ ^ f) (hq8 : �
     refine ⟨MulAut.conj ((psuToPrimeForm h).symm x), hH ⟨_, rfl⟩, ?_⟩
     change MulAut.congr (psuToPrimeForm h) (MulAut.conj ((psuToPrimeForm h).symm x)) =
       MulAut.conj x
-    rw [congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   have hne' : localDeltaIn 3 (H.map φ.toMonoidHom) (D.map φ.toMonoidHom) ≠ ⊥ := by
     rw [localDeltaIn_map_mulEquiv]
     intro hb

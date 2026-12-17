@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PlaneCardAuxDescent
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PlaneCardAux
 public import CFSG.RankThree.PartOne.TCX.E.ExchangeModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem exchange_dvd {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup �
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
-  obtain ⟨ℓ, f, hℓ, hf, hkK⟩ := exists_prime_pow_card K
+  obtain ⟨ℓ, f, hℓ, hf, hkK⟩ := GH74.Generic.exists_prime_pow_card K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : CharP D.L ℓ := charP_langLevi D hℓ hkK
   set n := canonicalRep (coxeterSystem τ) D.L w with hn

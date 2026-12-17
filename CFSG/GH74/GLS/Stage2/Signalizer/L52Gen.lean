@@ -129,7 +129,7 @@ theorem centralizes_centralizer_layer {X : Type} [Group X] [Finite X] (hO : pPri
     have hecen : e ∈ (center ↥(layer X)).map (layer X).subtype :=
       ⟨⟨e, he⟩, Subgroup.mem_center_iff.2 (fun g => Subtype.ext (he_comm (g : X) g.2)), rfl⟩
     have heD : e ∈ pCore 2 X :=
-      hFD (CFSG.GH74.GLS.Stage2.Local.P34.center_layer_le_fitting (Y := X) hecen)
+      hFD (OddStandard.AltStdSec.center_layer_le_fitting (X := X) hecen)
     rw [← hue]
     exact (pCore 2 X).mul_mem (hFD hu) heD
   have hfa : f * a = a * f := hD f hfD

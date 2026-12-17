@@ -2,23 +2,12 @@ module
 
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.Projection
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.BlockResidues
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 open CFSG
 namespace CFSG.BrauerThirdMainTheorem.Helpers
-
-theorem centralizer_subgroupOf_iff {G : Type*} [Group G]
-    (subgroup overgroup : Subgroup G) (hsubgroup : subgroup ≤ overgroup) (element : overgroup) :
-    element ∈ Subgroup.centralizer (subgroup.subgroupOf overgroup : Set overgroup) ↔
-      element.val ∈ Subgroup.centralizer (subgroup : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hcentral factor hfactor
-    have hequal := hcentral ⟨factor, hsubgroup hfactor⟩ hfactor
-    exact congrArg Subtype.val hequal
-  · intro hcentral factor hfactor
-    exact Subtype.ext (hcentral factor.val hfactor)
 
 theorem brauerProj_transitive {G : Type*} [Group G]
     (small large overgroup finalGroup : Subgroup G)

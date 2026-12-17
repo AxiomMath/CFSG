@@ -5,6 +5,7 @@ import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.GroupTheory.Perm.DomMulAct
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -228,15 +229,6 @@ end Stab
 
 section Arith
 
-private theorem v2_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := by
-  simp only [Nat.padicValNat_def]
-  exact Nat.multiplicity_mul ha hb
-
-private theorem v2_pow (a k : ℕ) : padicValNat 2 (a ^ k) = k * padicValNat 2 a := by
-  simp only [Nat.padicValNat_def]
-  exact Nat.multiplicity_pow a k
-
 private theorem v2_fact_two_mul (a : ℕ) :
     padicValNat 2 (2 * a)! = padicValNat 2 a ! + a := by
   simp only [Nat.padicValNat_def]
@@ -284,7 +276,7 @@ private theorem odd_index_of_padicVal {n : ℕ} {H : Subgroup (Perm (Fin n))}
   have h2 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have h3 : Nat.card H ≠ 0 := Nat.card_pos.ne'
   have h4 := congrArg (padicValNat 2) h1
-  rw [v2_mul h3 h2, h] at h4
+  rw [padic_mul_m22f h3 h2, h] at h4
   rw [Nat.odd_iff]
   by_contra hodd
   have h5 := one_le_multiplicity_of_dvd h2 (by omega : 2 ∣ H.index)
@@ -293,11 +285,11 @@ private theorem odd_index_of_padicVal {n : ℕ} {H : Subgroup (Perm (Fin n))}
 
 private theorem v2_uniform (d k : ℕ) :
     padicValNat 2 (d ! ^ k * k !) = k * padicValNat 2 d ! + padicValNat 2 k ! := by
-  rw [v2_mul (pow_ne_zero _ d.factorial_ne_zero) k.factorial_ne_zero, v2_pow]
+  rw [padic_mul_m22f (pow_ne_zero _ d.factorial_ne_zero) k.factorial_ne_zero, v2_pow']
 
 private theorem v2_special (d k e : ℕ) : padicValNat 2 (d ! ^ k * k ! * e !) =
     k * padicValNat 2 d ! + padicValNat 2 k ! + padicValNat 2 e ! := by
-  rw [v2_mul (mul_ne_zero (pow_ne_zero _ d.factorial_ne_zero) k.factorial_ne_zero)
+  rw [padic_mul_m22f (mul_ne_zero (pow_ne_zero _ d.factorial_ne_zero) k.factorial_ne_zero)
     e.factorial_ne_zero, v2_uniform]
 
 private theorem v2_fact_odd {n : ℕ} (hn : n % 2 = 1) :
@@ -384,7 +376,7 @@ theorem odd_index_stabilizer_finset (h1 : n % 4 = 1) {Γ : Finset (Fin n)} {m : 
     Odd (MulAction.stabilizer (Perm (Fin n)) (Γ : Set (Fin n))).index := by
   refine odd_index_of_padicVal ?_
   rw [card_stabilizer_finset,
-    v2_mul Γ.card.factorial_ne_zero (n - Γ.card).factorial_ne_zero,
+    padic_mul_m22f Γ.card.factorial_ne_zero (n - Γ.card).factorial_ne_zero,
     v2_fact_odd (by omega : n % 2 = 1)]
   rcases hΓ with h | h
   · rw [h, v2_fact_one, zero_add]

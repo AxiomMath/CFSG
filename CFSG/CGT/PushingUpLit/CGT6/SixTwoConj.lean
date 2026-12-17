@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixTwoNat
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoSwap
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoJ
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoType
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -47,8 +48,8 @@ theorem card_le_relIndex_mul_card_of_isOffG {V A W : Subgroup G}
     exact Nat.le_of_mul_le_mul_left this hr1pos
   set Q : Subgroup G := V ⊓ Subgroup.centralizer (A : Set G) with hQ
   have hWQ : ∀ x ∈ W, ∀ y ∈ Q, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm' hV (hWV hx) (Subgroup.mem_inf.mp hy).1
-  have hprod := card_sup_mul_card_inf' hWQ
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV hx) (Subgroup.mem_inf.mp hy).1
+  have hprod := card_sup_mul_card_inf_of_forall_commute hWQ
   have hsup : Nat.card ↥(W ⊔ Q) ≤ Nat.card ↥(V ⊓ Subgroup.centralizer (A₀ : Set G)) := by
     refine Subgroup.card_le_of_le (sup_le ?_ ?_)
     · intro x hx
@@ -147,7 +148,7 @@ theorem offConj_of_arrowNat {V Y X : Subgroup G} [V.Normal] (hV : CFSG.Open.IsEl
   have h5 : 5 ≤ 2 * a + 1 := by omega
   have hodd : Odd (2 * a + 1) := ⟨a, rfl⟩
   have hUV : blockU X ≤ V := hUX
-  have hU2 : CFSG.Open.IsElemAbelian 2 (blockU X) := isElemAbelian_mono' hV hUV
+  have hU2 : CFSG.Open.IsElemAbelian 2 (blockU X) := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV hUV
   have hXU : X ≤ Subgroup.normalizer (blockU X : Set G) := le_normalizer_blockU X
   have hAU : A ≤ Subgroup.normalizer (blockU X : Set G) := fun g hg =>
     normalizer_le_normalizer_blockU X (hAN hg)
@@ -182,11 +183,11 @@ theorem offConj_of_arrowNat {V Y X : Subgroup G} [V.Normal] (hV : CFSG.Open.IsEl
       obtain ⟨a₂, ha₂, rfl⟩ := mem_autOn_iff.mp hg'
       exact (conjAct_comm_eq_one_iff (blockU X) a₁ a₂).mpr (hCUV (hA.2.2.1 _ ha₁ _ ha₂))
     · obtain ⟨a₁, ha₁, rfl⟩ := mem_autOn_iff.mp hg
-      rw [← map_pow, conjAct_eq_one_iff]
+      rw [← map_pow, Quasithin.conjAct_eq_one_iff''']
       exact hCUV (hA.2.2.2.1 _ ha₁)
   have hAw : Nat.card ↥(blockU X) ≤ Nat.card ↥(autOn A (blockU X)) *
       Nat.card ↥(@fixV ↥(blockU X) (commGroupOfElemAbelian hU2) (autOn A (blockU X))) := by
-    rw [card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU]
+    rw [AutOn.card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU]
     exact card_le_relIndex_mul_card_of_isOffG hV hA hUV
   have hEA : ⁅(autOn X (blockU X)), (autOn A (blockU X))⁆ ≠ ⊥ := by
     intro hbot
@@ -202,7 +203,7 @@ theorem offConj_of_arrowNat {V Y X : Subgroup G} [V.Normal] (hV : CFSG.Open.IsEl
         mem_autOn_iff.mpr ⟨⟨x, hXU hx⟩, hx, rfl⟩
       have h3' := Subgroup.commutator_mem_commutator h2 h1
       rw [hbot, Subgroup.mem_bot, ← map_commutatorElement] at h3'
-      have h4 := (conjAct_eq_one_iff (blockU X) _).mp h3'
+      have h4 := (Quasithin.conjAct_eq_one_iff''' (blockU X) _).mp h3'
       have h5 : ⁅a, x⁆ = ⁅x, a⁆⁻¹ := (commutatorElement_inv x a).symm
       rw [h5]
       exact (Subgroup.centralizer ((blockU X) : Set G)).inv_mem h4
@@ -275,7 +276,7 @@ theorem offConj_of_arrowNat {V Y X : Subgroup G} [V.Normal] (hV : CFSG.Open.IsEl
     rw [← F1 z, hιz, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, F1 y, F1 x, hxσ]
   have hDY : oTwoIn X ≤ Subgroup.normalizer (Y : Set G) :=
     h.oTwoIn_le_pCore.trans h.pCore_le_normalizer_Y
-  have hD2 : IsPGroup 2 ↥(oTwoIn X) := isPGroup_oTwoIn X
+  have hD2 : IsPGroup 2 ↥(oTwoIn X) := SixThree.isPGroup_oTwoIn X
   have hNXa : ∀ g ∈ A, (x : G) * g * (x : G)⁻¹ ∈ Subgroup.normalizer (X : Set G) := fun g hg =>
     mul_mem (mul_mem (Subgroup.le_normalizer x.2) (hAN hg))
       (inv_mem (Subgroup.le_normalizer x.2))
@@ -342,7 +343,7 @@ theorem offConj_of_arrowNat {V Y X : Subgroup G} [V.Normal] (hV : CFSG.Open.IsEl
         ⁅A.map (MulAut.conj (x : G)).toMonoidHom, Y⁆ :=
       Subgroup.commutator_mem_commutator ha'mem hyY
     have hz₀ := hle hcomm
-    obtain ⟨m, hm⟩ := (isPGroup_oTwoIn Y) ⟨_, hz₀⟩
+    obtain ⟨m, hm⟩ := (SixThree.isPGroup_oTwoIn Y) ⟨_, hz₀⟩
     have hpow : ⁅(x : G) * (w₀ : G) * (x : G)⁻¹, (w₂ : G)⁆ ^ 2 ^ m = 1 := congrArg Subtype.val hm
     have ha'N := hNXa (w₀ : G) ha₀A
     have hu : (x : G) * (w₀ : G) * (x : G)⁻¹ * (w₂ : G) * ((x : G) * (w₀ : G) * (x : G)⁻¹)⁻¹ ∈ X :=

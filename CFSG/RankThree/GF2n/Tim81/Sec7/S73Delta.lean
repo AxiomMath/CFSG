@@ -64,7 +64,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -83,8 +82,6 @@ public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB51LnRealB
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
@@ -104,22 +101,34 @@ public import CFSG.RankThree.GF2n.Statements
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.Blueprint.SourceExceptionalModels
 import CFSG.LieType.Chevalley.KernelComponentRoots
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.RankThree.PartOne.KE.Basic
 import CFSG.RankThree.PartOne.KE.SuzukiPlane
 import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Setup
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddCenterOfOddQuotientKernel
 import CFSG.Timmesfeld.Moufang.Three
 import CFSG.Timmesfeld.Special.TwoCore
+public import Certificates.Certificate7014
+import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -159,11 +168,11 @@ theorem L2Datum.exists_mem_conj_eq_inv (hD : L2Datum M V A B h) :
   have hA : Nat.card A = Nat.card V := by
     obtain ⟨g, hg, -⟩ := hD.memA
     rw [hg]
-    exact card_conjSubgroup g V
+    exact Stroth80.natCard_conjSubgroup g V
   have hB : Nat.card B = Nat.card V := by
     obtain ⟨g, hg, -⟩ := hD.memB
     rw [hg]
-    exact card_conjSubgroup g V
+    exact Stroth80.natCard_conjSubgroup g V
   exact ⟨hD.l2.exists_mem_conj_eq_inv hD.mem (by rw [hA]; exact hD.order),
     hD.l2.symm.exists_mem_conj_eq_inv (by rw [sup_comm]; exact hD.mem)
       (by rw [hB]; exact hD.order)⟩
@@ -189,7 +198,7 @@ theorem L2Datum.conj_inv_of_le_cenOf (hS : Sec6Hyp M V) (hD : L2Datum M V A B h)
     (s := (A : Set G)) (t := ((A ⊔ B : Subgroup G) : Set G)) fun z hz => Subgroup.mem_sup_left hz)
   have hgB : conjSubgroup g V ≤ cenOf B := hgX.trans (Subgroup.centralizer_le
     (s := (B : Set G)) (t := ((A ⊔ B : Subgroup G) : Set G)) fun z hz => Subgroup.mem_sup_right hz)
-  have hVg : conjSubgroup g V ≠ ⊥ := fun h0 => hH.ne_bot (conjSubgroup_eq_bot_iff.mp h0)
+  have hVg : conjSubgroup g V ≠ ⊥ := fun h0 => hH.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp h0)
   have hneA : conjSubgroup g V ≠ A := fun hA =>
     hVg (le_bot_iff.mp ((le_inf hA.le hgB).trans hD.l2.inf_cenOf_eq_bot.le))
   have hneB : conjSubgroup g V ≠ B := fun hB =>
@@ -199,7 +208,7 @@ theorem L2Datum.conj_inv_of_le_cenOf (hS : Sec6Hyp M V) (hD : L2Datum M V A B h)
     (hH.mem_sigmaAt_conjSubgroup_iff g).mp (hS.mem_sigmaAt_of_commute hg hD.memB
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hgB) hneB),
     hD.l2.conj g⁻¹, ?_, ?_⟩
-  · rw [← conjSubgroup_sup, mem_conjSubgroup, inv_inv,
+  · rw [← CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, mem_conjSubgroup, inv_inv,
       show g * (g⁻¹ * h * g) * g⁻¹ = h by group]
     exact hD.mem
   · rw [show g⁻¹ * h * g = MulAut.conj g⁻¹ h by simp, MulEquiv.orderOf_eq,
@@ -220,7 +229,7 @@ theorem Sec5Hyp.inSubgroup_pCore_hOf_inf_cenOf_ne_bot (hS : Sec5Hyp M V) {g : G}
   have hB : inSubgroup (pCore 2) (hOf M V g) ⊓ (hOf M V g ⊓ cenOf X) ≤
       inSubgroup (pCore 2) (hOf M V g ⊓ cenOf X) :=
     le_inSubgroup_pCore inf_le_right
-      (fun y hy => mem_normalizer_inf (hHQ hy.1) (Subgroup.le_normalizer hy))
+      (fun y hy => ABGLocalTools.mem_normalizer_inf (hHQ hy.1) (Subgroup.le_normalizer hy))
       (hQ2.to_le inf_le_left)
   have hV : V ≤ inSubgroup (pCore 2) (hOf M V g) ⊓ (hOf M V g ⊓ cenOf X) :=
     le_inf (hS.shape hg).le_pCore (le_inf (hS.toRootHyp.toHyp.le_Pc.trans le_sup_left) hVX)
@@ -257,7 +266,7 @@ theorem Sec7Hyp.exists_mem_conj_Pc_not_mem (hS : Sec7Hyp M V n f) (h72 : Sec7.St
       cenOf (conjSubgroup g⁻¹ A ⊔ conjSubgroup g⁻¹ B) := by
     change conjSubgroup g⁻¹ (Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G)) =
       Subgroup.centralizer ((conjSubgroup g⁻¹ A ⊔ conjSubgroup g⁻¹ B : Subgroup G) : Set G)
-    rw [← centralizer_conjSubgroup_eq, conjSubgroup_sup]
+    rw [← centralizer_conjSubgroup_eq, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
   have e3 : conjSubgroup g⁻¹ (cenOf V) = cenOf (conjSubgroup g⁻¹ V) := by
     change conjSubgroup g⁻¹ (Subgroup.centralizer (V : Set G)) =
       Subgroup.centralizer (conjSubgroup g⁻¹ V : Set G)
@@ -278,7 +287,7 @@ theorem Sec7Hyp.exists_mem_conj_Pc_not_mem (hS : Sec7Hyp M V n f) (h72 : Sec7.St
   have hVV : conjSubgroup g⁻¹ V ≤ V :=
     (le_inf hr0 (Subgroup.le_centralizer_iff.mp h2)).trans h8.le
   exact ne_of_mem_sigmaSet hR hmem
-    (Subgroup.eq_of_le_of_card_ge hVV (le_of_eq (card_conjSubgroup _ _).symm))
+    (Subgroup.eq_of_le_of_card_ge hVV (le_of_eq (Stroth80.natCard_conjSubgroup _ _).symm))
 
 theorem Sec7Hyp.exists_mem_cenOf_not_mem (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f)
     (hD : L2Datum M V A B h) : ∃ c ∈ cenOf (A ⊔ B), c ∉ M := by
@@ -300,10 +309,10 @@ theorem Sec7Hyp.stmt73delta (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f) :
     inf_le_inf_right _ le_sup_left, fun hle => hcM (hle hcH₀),
     hS.sec5.inSubgroup_pCore_hOf_inf_cenOf_ne_bot hg hVX, c, hcH₀, ?_, le_inf ?_ ?_⟩
   · intro heq
-    exact hcM (by rw [← hR.toHyp.normalizer_eq]; exact conjSubgroup_eq_self_iff.mp heq)
+    exact hcM (by rw [← hR.toHyp.normalizer_eq]; exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq)
   · exact (Tim79a.le_xOf (V := V) (H := hOf M V g) (Tim79a.conjSubgroup_mem_omegaOf hcH)).trans
       (hR.xOf_le_M (H := hOf M V g) le_sup_left (hS.sec5.shape hg).le_pCore)
   · exact (conjSubgroup_mono hVX).trans
-      (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hc.2)).le
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hc.2)).le
 
 end CFSG.RankThree.GF2n.Tim81

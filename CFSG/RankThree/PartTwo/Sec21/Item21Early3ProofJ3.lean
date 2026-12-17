@@ -12,6 +12,14 @@ import CFSG.LieType.Simplicity.Classical
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec21.Item21Early2ProofOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Monster.B.TwoA.Fischer.CliqueModuleIrred
+import CFSG.Shared.Sporadic.HS
+import CFSG.Shared.Sporadic.He.Simple
+import CFSG.Shared.Sporadic.J2
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -69,10 +77,6 @@ theorem card_quot_center_of_mulEquiv {X S : Type*} [Group X] [Group S]
     (hS : Subgroup.center S = ⊥) (e : X ≃* S) : Nat.card (X ⧸ Subgroup.center X) = Nat.card S :=
   Nat.card_congr (nonempty_quot_of_mulEquiv hS e).some.toEquiv
 
-theorem card_quot_center_of_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card X :=
-  Nat.card_congr (quotCenterEquivOfBot hZ).toEquiv
-
 theorem card_projSL_three_ne_j3 {n : ℕ} (hn : 2 ≤ n) (he : Even n) :
     Nat.card (projSL 3 (GaloisField 2 n)) ≠ 50232960 := by
   intro hY
@@ -80,7 +84,7 @@ theorem card_projSL_three_ne_j3 {n : ℕ} (hn : 2 ≤ n) (he : Even n) :
   rw [GaloisField.card 2 n (by omega), hY] at hc
   have hg : Nat.gcd 3 (2 ^ n - 1) = 3 :=
     Nat.gcd_eq_left (Nat.dvd_of_mod_eq_zero (by
-      have := two_pow_mod_three_of_even he
+      have := two_pow_mod_three_even he
       have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
       omega))
   rw [hg] at hc
@@ -171,25 +175,25 @@ theorem case211_eleven_of_card
     rw [Nat.card_congr f.toEquiv, KFacts.KS14.card_nativeM22] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
-    rw [card_quot_center_of_mulEquiv center_nativeM22_eq_bot e,
+    rw [card_quot_center_of_mulEquiv Quasithin.H13.J4.center_M22 e,
       KFacts.KS14.card_nativeM22] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
-    rw [card_quot_center_of_mulEquiv center_nativeM23_eq_bot e,
+    rw [card_quot_center_of_mulEquiv ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot e,
       CFSG.Sporadic.Schreier.m23_card] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
-    rw [card_quot_center_of_mulEquiv center_nativeHS_eq_bot e, CFSG.Sporadic.HS.card_HS] at hcard
+    rw [card_quot_center_of_mulEquiv Hering214.hs_center_eq_bot e, CFSG.Sporadic.HS.card_HS] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
     rw [card_quot_center_of_mulEquiv center_nativeM24_eq_bot e,
       CFSG.Sporadic.Mathieu.card_M24] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
-    rw [card_quot_center_of_mulEquiv center_nativeHe_eq_bot e, CFSG.Sporadic.He.card_He] at hcard
+    rw [card_quot_center_of_mulEquiv Sec4.Proof430.center_He_eq_bot e, CFSG.Sporadic.He.card_He] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
-    rw [card_quot_center_of_mulEquiv center_nativeJ2_eq_bot e,
+    rw [card_quot_center_of_mulEquiv Sec13.RonanStep131b.j2_center_eq_bot e,
       KFacts.KS14.card_nativeJ2] at hcard
     norm_num at hcard
   · obtain ⟨e⟩ := h
@@ -246,7 +250,7 @@ theorem case211_eleven_of_card
       (CFSG.LieType.Simplicity.fam_PSL_simplicity (lBar L) 4 2 1 h).2
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
     have hZ : Subgroup.center (lBar L) = ⊥ := by
-      refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
+      refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
       rw [hc, show CFSG.Open.ordA (4 - 1) (2 ^ 1) = 20160 by decide]
       norm_num
     rw [card_quot_center_of_bot hZ, hc,
@@ -257,7 +261,7 @@ theorem case211_eleven_of_card
       (CFSG.LieType.Simplicity.fam_PSL_simplicity (lBar L) 5 2 1 h).2
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
     have hZ : Subgroup.center (lBar L) = ⊥ := by
-      refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
+      refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
       rw [hc, show CFSG.Open.ordA (5 - 1) (2 ^ 1) = 9999360 by decide]
       norm_num
     rw [card_quot_center_of_bot hZ, hc,
@@ -268,7 +272,7 @@ theorem case211_eleven_of_card
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp (lBar L) 3 2 1 h
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two h).2.2.1 rfl
     have hZ : Subgroup.center (lBar L) = ⊥ := by
-      refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
+      refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
       rw [hc, show CFSG.Open.ordBC 3 (2 ^ 1) = 2 ^ 9 * 2835 by decide]
       norm_num
     rw [card_quot_center_of_bot hZ, hc,

@@ -59,6 +59,6 @@ theorem y1431_noCfg_pslTwo (hU : L2OrderUnique) (h1 : L2Aut3Classification) (hF 
       omega
     refine not_isInnerAut_descend_of_fieldAut hU hF hq c.pow_three hne hfld hs h3 h8 ?_
     obtain ⟨y, rfl⟩ := hinn
-    exact ⟨↑y, (CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj y).symm⟩
+    exact ⟨↑y, (RankThree.PartTwo.KFacts.centerDescend_conj y).symm⟩
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

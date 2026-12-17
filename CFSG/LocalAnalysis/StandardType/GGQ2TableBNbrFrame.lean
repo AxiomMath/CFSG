@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2AmbModelOfLin
 import CFSG.LocalAnalysis.StandardType.GGQ2CensusFrame
 import CFSG.LocalAnalysis.StandardType.GGQ2CensusBridge
 import CFSG.CGT.PushingUpLit.SYMB.ProdCard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

@@ -38,7 +38,7 @@ theorem nineteen_twentysix_orbit_one (D : Data G) {V₀ V : Subgroup G} {p : ℕ
   have hKq' : CFSG.Open.IsQuasisimple ↥K :=
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mp hKq
   have hcenter : Subgroup.center G = ⊥ :=
-    @CFSG.Walter.center_eq_bot_of_isSimpleGroup G _ D.standing.simple D.standing.nonab
+    @HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot G _ D.standing.simple D.standing.nonab
   have hHne_top : H ≠ ⊤ := by
     intro hHtop
     have hA0center : A₀ ≤ Subgroup.center G := by

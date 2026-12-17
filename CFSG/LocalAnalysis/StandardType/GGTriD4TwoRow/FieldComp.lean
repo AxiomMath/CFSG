@@ -1,8 +1,8 @@
 module
 
-public import Certificates.Certificate707011
 public import CFSG.LocalAnalysis.StandardType.GGTriD4TwoRow.Model
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import Certificates.Kernel.D4.FieldFacts
 
 public section
 
@@ -43,6 +43,6 @@ theorem exists_normalizer_moving_or_solvable
   have hBP : ¬ B ≤ d4P := fun h => by
     rw [inf_of_le_left h] at hBP9
     omega
-  exact Certificates.certificate707011 B hBG hB hBc hBP u huB huP hu1
+  exact CertificateChecks.KernelD4.field_facts B hBG hB hBc hBP u huB huP hu1
 
 end CFSG.RankThree.PartTwo.Sec4.Item434D42

@@ -15,19 +15,6 @@ open QuadraticMap Subgroup
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {t : OGroup Q}
 
-omit [FiniteDimensional (ZMod 3) V] in
-theorem fx_aut6_piOrth_mul_t_eq (htt : t * t = 1) :
-    (piOrth Q * t : OGroup Q) = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-  have h1 := blockHom_piOrth_piOrth htt
-  have h2 := blockHom_one_piOrth htt
-  calc piOrth Q * t
-      = blockHom htt (piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          blockHom htt (1, piOrth (Q.restrict (commSp t))) := by rw [h1, h2]
-    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          (1, piOrth (Q.restrict (commSp t)))) := (map_mul _ _ _).symm
-    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-          rw [Prod.mk_mul_mk, mul_one, piOrth_mul_self]
-
 theorem fx_aut6_involution_cases (D : Om6Par Q t) {b : OGroup (Q.restrict (fixSp t))}
     (hbb : b * b = 1) :
     b = 1 ∨ b = piOrth (Q.restrict (fixSp t)) ∨ ∃ α : ℤˣ, invType b = (1, α) := by
@@ -56,14 +43,10 @@ theorem fx_aut6_one_cases (D : Om6Par Q t) {g : OGroup Q} (hgg : g * g = 1)
     exact map_one _
   · right
     left
-    rw [← hbg, h, fx_aut6_piOrth_mul_t_eq D.htt]
+    rw [← hbg, h, piOrth_mul_t_eq_blockHom D.htt]
   · right
     right
     exact ⟨α, by rw [← hbg, ff_invType_blockHom_inl D.nd D.htt hbb, hα]⟩
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem fx_aut6_piOrth_comm (g : OGroup Q) : piOrth Q * g = g * piOrth Q :=
-  (Subgroup.mem_center_iff.mp piOrth_mem_center g).symm
 
 theorem fx_aut6_cent_cases (D : Om6Par Q t) {y : simGroup Q}
     (hy : ∀ u ∈ D.L ⊔ D.R, simAct Q y u = u) (hy2 : y * y ∈ piSim Q) :
@@ -105,7 +88,7 @@ theorem fx_aut6_cent_cases (D : Om6Par Q t) {y : simGroup Q}
   · set g : OGroup Q := piOrth Q * y₀ with hg
     have hπ2 : piOrth Q * piOrth Q = 1 := piOrth_mul_self
     have hgg : g * g = 1 := by
-      rw [hg, mul_assoc, ← mul_assoc y₀, ← fx_aut6_piOrth_comm y₀, mul_assoc, hsq, mul_one, hπ2]
+      rw [hg, mul_assoc, ← mul_assoc y₀, ← fg_pi_comm y₀, mul_assoc, hsq, mul_one, hπ2]
     have hgW : ∀ w ∈ commSp t, (g : V ≃ₗ[ZMod 3] V) w = w := by
       intro w hw
       change (piOrth Q : V ≃ₗ[ZMod 3] V) ((y : V ≃ₗ[ZMod 3] V) w) = w
@@ -128,6 +111,6 @@ theorem fx_aut6_cent_cases (D : Om6Par Q t) {y : simGroup Q}
       rw [hy0, this, ← map_mul, D.htt, map_one]
     · refine Or.inr (Or.inr ⟨g, hgg, ⟨α, hα⟩, orthToSim Q (piOrth Q),
         mem_piSim_iff.mpr (Or.inr rfl), ?_⟩)
-      rw [hy0, hy0g, fx_aut6_piOrth_comm g, map_mul]
+      rw [hy0, hy0g, fg_pi_comm g, map_mul]
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.Local.PrimeFreeFactorizationFixedSubgroupTransport
 import CFSG.FeitThompson.OddOrder.InvariantHallComplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -116,10 +117,10 @@ theorem FTS_type_I_exterior_power_centralizer
     exact ⟨⟨y ^ k, huM⟩, hKL (Subgroup.mem_zpowers _), rfl⟩
   have hXbot : (zpowers (y ^ k) : Subgroup G) ≠ ⊥ := fun h => hu1 (Subgroup.zpowers_eq_bot.1 h)
   have hcX : centIn (hallCoreIn M) ((zpowers (y ^ k) : Subgroup G) : Set G) ≠ ⊥ := by
-    rw [centIn_def, centralizer_coe_zpowers]
+    rw [centIn_def, centralizer_zpowers_om]
     exact hcu
   obtain ⟨hle, huniq⟩ := (h₁ G hG M hM hMI U hUcompl).2 _ hXU hXbot hcX
-  rw [centralizer_coe_zpowers] at hle huniq
+  rw [centralizer_zpowers_om] at hle huniq
   exact ⟨hM, hle, fun N hN hNle => huniq N hN hNle⟩
 
 end

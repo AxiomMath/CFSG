@@ -24,7 +24,7 @@ theorem kEbP : pebasis 23 5 wP = true ∧ pebasis 23 5 tP = true ∧ pebasis 23 
 theorem ebW (ws : List (List ℤ)) :
     ebasisOK 23 (ws.map (wordT 23 gensT)) = pebasis 23 5 (ws.map pw) := by
   rw [mapW]
-  exact ebasisOK_tabP hsz (ppL ws)
+  exact ebasisOK_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppL ws)
 
 theorem eb : ebasisOK 23 wT = true ∧ ebasisOK 23 tT = true ∧ ebasisOK 23 eT = true ∧
     ebasisOK 23 sT = true := by
@@ -51,7 +51,7 @@ theorem cnt : cbT.countP (commAll 23 wT) = 16 ∧ cbT.countP (commAll 23 tT) = 1
 theorem cntN (ws : List (List ℤ)) : cbT.countP (normAll 23 (ws.map (wordT 23 gensT))) =
     CB.countP fun c => pnormAll 23 5 (ws.map pw) c (pinv 23 5 c) := by
   rw [countP_cbT, mapW]
-  exact List.countP_congr fun c hc => by rw [normAll_tabP hsz (ppL ws) (ppCB c hc)]
+  exact List.countP_congr fun c hc => by rw [normAll_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppL ws) (ppCB c hc)]
 
 theorem normAll_mul {ws : List (List ℤ)} (hE : EBasis (bv ws)) {v : List ℤ}
     (hv : ev v ∈ eNorm hE) (g : Equiv.Perm (Fin 23)) :
@@ -79,7 +79,7 @@ theorem cos_t : cosetCount 23 cbT tCosetT (fun g => normAll 23 tT g && fixesAll 
       CB.countP fT := by
     rw [countP_cbT]
     exact List.countP_congr fun c hc => by
-      rw [mapW, normAll_tabP hsz (ppL tW) (ppCB c hc), fix_tabP (ppCB c hc), fT, tP]
+      rw [mapW, normAll_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppL tW) (ppCB c hc), fix_tabP (ppCB c hc), fT, tP]
   rw [tCosetT, tT, cosetCount_eq fun m hm => ?_, hc, Nat.eq_of_beq_eq_true kNU]
   · rfl
   have hm' : m < 15 := hm

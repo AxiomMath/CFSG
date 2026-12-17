@@ -59,7 +59,7 @@ theorem rckSZ_bigElem
   · intro x hx y hy
     exact congrArg Subtype.val (hel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
-private theorem rckSZ_halg : letI := ZMod.algebra GGL 2; Algebra.IsAlgebraic (ZMod 2) GGL := by
+public theorem rckSZ_halg : letI := ZMod.algebra GGL 2; Algebra.IsAlgebraic (ZMod 2) GGL := by
   have h : ZMod.algebra GGL 2 = (inferInstance : Algebra (ZMod 2) GGL) := Subsingleton.elim _ _
   rw [h]
   exact AlgebraicClosure.isAlgebraic (ZMod 2)

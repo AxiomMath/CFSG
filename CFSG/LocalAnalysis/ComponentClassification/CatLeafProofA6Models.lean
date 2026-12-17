@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Toral
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -31,12 +32,12 @@ theorem a6Safe_of_cover {M L : Type*} [Group M] [Group L] (hM : IsQuasisimple M)
   exact isPGroup_center_of_cover hM.1 σ hσ hker (h ⟨e.trans eA⟩)
 
 theorem a6CentreForm_of_isSolvable {G : Type} [Group G] [Group.IsSolvable G] : A6CentreForm G :=
-  fun L hL _ => absurd hL (OddInner.not_isComponent_of_isSolvable L)
+  fun L hL _ => absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
 
 theorem a6CentreForm_of_isQuasisimple {G : Type} [Group G] (hG : IsQuasisimple G)
     (h : A6Safe G) : A6CentreForm G := by
   intro L hL
-  obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple hG hL
+  obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple hG hL
   exact a6Safe_of_mulEquiv Subgroup.topEquiv h
 
 theorem a6CentreForm_of_commutator_le {X : Type} [Group X] [Finite X] {S : Subgroup X}
@@ -76,7 +77,7 @@ theorem a6CentreForm_GL
   intro L hL
   by_cases hsmall : n = 1 ∨ n = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k hsmall
-    exact absurd hL (OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, h22, h23⟩ := CatalogueBGeneralLinear.retained_parameters n k hn hsmall
   have : Group.IsPerfect L := hL.1.1
   have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
@@ -97,7 +98,7 @@ theorem a6CentreForm_statedSp
     · have : Group.IsSolvable (StatedSp 1 k) :=
         LieType.HighestRoot.isSolvable_of_mulEquiv (hk.trans h3) e.symm
       exact a6CentreForm_of_isSolvable
-    · have hq5 := OddInner.five_le_pow hp hp2 hj h3
+    · have hq5 := five_le_pow_of_ne_three hp hp2 hj h3
       have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl
         (Or.inr (by rw [hk]; omega)) (Or.inr (by rw [hk]; exact h3))
       exact a6CentreForm_of_isQuasisimple (LocalCores.isQuasisimple_of_mulEquiv e hSL)
@@ -127,7 +128,7 @@ theorem a6CentreForm_unitary
     (h : W →ₛₗ[sigma.toRingHom] W →ₗ[E] E) (hsym : h.IsSymm) (hnd : h.Nondegenerate)
     (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1) (hsig : ∀ z, sigma z = z ^ (ℓ ^ e)) :
     A6CentreForm (CatalogueBUnitaryIsometry.isometryGroup h) := by
-  have hq3 := OddInner.three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hfix := OddInner.card_fixedSubfield hsigma hne hE
   rcases Nat.lt_or_ge (Module.finrank E W) 3 with hW3 | hW3
   · have hd : Module.finrank E W = 2 := by omega
@@ -135,7 +136,7 @@ theorem a6CentreForm_unitary
     · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hd
         (hfix.trans h3)
       exact a6CentreForm_of_isSolvable
-    · have hq5 := OddInner.five_le_pow hℓ hℓ2 he h3
+    · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
       have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
         hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
       obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Equivariance
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512WrBase
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -75,7 +76,7 @@ theorem isSec_Vn (γ : Geo H M) : IsSec (stab γ) (Zv γ) (Vn γ) where
   normN := stab_le_normalizer_Vn γ
   normL := stab_le_normalizer_Zv C.hA γ
   comm := fun x hx y hy => by
-    have h := isMulCommutative_subgroup_iff.mp (C.isElemAbelian_Vn' γ).1 x hx y hy
+    have h := wsup_isMulCommutative_iff.mp (C.isElemAbelian_Vn' γ).1 x hx y hy
     rw [h]; simp
   sq := fun x hx => by
     rw [isElemAbelian_pow_eq_one (C.isElemAbelian_Vn' γ) hx]; exact one_mem _

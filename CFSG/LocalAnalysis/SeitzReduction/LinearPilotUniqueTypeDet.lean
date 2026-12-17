@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUnique
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,16 +13,12 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {n : ℕ} {K F : Type} [Field K] [Field F] [Finite F]
 
-theorem mulAut_congr_eq_mul {X : Type*} [Group X] (φ α : MulAut X) :
-    MulAut.congr φ α = φ * α * φ⁻¹ :=
-  MulEquiv.ext fun _ => rfl
-
 theorem card_perfectCore_fixedSubgroup_conj_fieldAut (hn : 3 ≤ n) (ι : K →+* F) {σ : F ≃+* F}
     (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι) (H : GL (Fin n) F) :
     Nat.card (perfectCore (fixedSubgroup
         (conjAut n F H * fieldAut n F σ * (conjAut n F H)⁻¹))) =
       Nat.card (projectiveSL n K) := by
-  rw [← mulAut_congr_eq_mul, card_perfectCore_fixedSubgroup_congr,
+  rw [← mulAut_congr_eq, card_perfectCore_fixedSubgroup_congr,
     perfectCore_fixedSubgroup_fieldAut hn ι hfix, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective (projMap_injective (by omega) ι), Subgroup.card_top]
 
@@ -111,7 +108,7 @@ theorem nonFieldInvolutionExclusion_of_classes [CharP F 2] (hn : 3 ≤ n) {e : �
   intro θ hθ hθ1 hnf h1
   rcases inner_or_graph_or_graphField_of_not_field hn he hF hσ1 hσσ hθ hθ1 hnf with
     ⟨y, hy, rfl⟩ | ⟨A, rfl⟩ | ⟨A, ρ, hρ, rfl⟩
-  · rw [LinearPilot.fixedSubgroup_mulAut_conj_eq] at h1
+  · rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h1
     exact absurd h1 (hI y hy)
   · exact hG A hθ h1
   · exact hGF A ρ hρ hθ h1

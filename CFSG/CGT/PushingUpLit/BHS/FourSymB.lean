@@ -6,6 +6,12 @@ public import CFSG.Permutation.SymmetricCoxeter
 public import CFSG.Timmesfeld.ARS.NaturalModule
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,14 +91,6 @@ section Rigid
 open Equiv CFSG.Permutation.SymmetricCoxeter
 
 variable {G : Type*} [Group G]
-
-theorem pow_three_of_braid {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * a = b * a * b) : (a * b) ^ 3 = 1 := by
-  calc (a * b) ^ 3 = (a * b * a) * (b * a * b) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (b * a * b) * (b * a * b) := by rw [hab]
-    _ = b * (a * (b * b) * a) * b := by simp only [mul_assoc]
-    _ = 1 := by rw [hb, mul_one, ha, mul_one, hb]
 
 theorem six_dvd_card_of_coxeter {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b * a = b * a * b) (ha1 : a ≠ 1) (hba : a ≠ b) {R : Subgroup G} (haR : a ∈ R)
@@ -213,10 +211,6 @@ section Words
 
 variable {G : Type*} [Group G] {a b : G}
 
-theorem eq_one_of_sq_cube {g : G} (h2 : g * g = 1) (h3 : g ^ 3 = 1) : g = 1 := by
-  rw [pow_three', h2, one_mul] at h3
-  exact h3
-
 theorem aba_ne_one (ha : a * a = 1) (hb : b ≠ 1) : a * b * a ≠ 1 := by
   intro h
   apply hb
@@ -251,27 +245,6 @@ section SLData
 
 open CFSG.Timmesfeld.RankOne CFSG.Timmesfeld.ARS.NaturalModule Matrix
 
-theorem gf2_eq_zero_or_one (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hKcard : Nat.card (GaloisField 2 1) = 2 := by simpa using GaloisField.card 2 1 one_ne_zero
-  have hKcard' : Fintype.card (GaloisField 2 1) = 2 := by rwa [← Nat.card_eq_fintype_card]
-  by_contra hc
-  push Not at hc
-  have h3 : ({0, 1, c} : Finset (GaloisField 2 1)).card = 3 :=
-    Finset.card_eq_three.2 ⟨0, 1, c, zero_ne_one, hc.1.symm, hc.2.symm, rfl⟩
-  have : ({0, 1, c} : Finset (GaloisField 2 1)).card ≤ Fintype.card (GaloisField 2 1) :=
-    Finset.card_le_univ _
-  omega
-
-theorem card_sl2_gf2 : Nat.card (SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 6 := by
-  classical
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hKcard : Nat.card (GaloisField 2 1) = 2 := by simpa using GaloisField.card 2 1 one_ne_zero
-  have hKcard' : Fintype.card (GaloisField 2 1) = 2 := by rwa [← Nat.card_eq_fintype_card]
-  rw [Matrix.card_SL_field (𝔽 := GaloisField 2 1) 2, hKcard']
-  decide
-
 theorem lowerElt_sq : lowerElt (GaloisField 2 1) 1 * lowerElt (GaloisField 2 1) 1 = 1 := by
   rw [lowerElt_mul, CharTwo.add_self_eq_zero, lowerElt_zero]
 
@@ -284,7 +257,7 @@ theorem lowerElt_upperElt_braid : lowerElt (GaloisField 2 1) 1 * upperElt (Galoi
   have h2 : (1 : GaloisField 2 1) + 1 = 0 := CharTwo.add_self_eq_zero 1
   apply Subtype.ext
   ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_lowerElt, coe_upperElt]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
 
 theorem lowerElt_ne_one : lowerElt (GaloisField 2 1) 1 ≠ 1 := by
@@ -406,7 +379,7 @@ theorem coord_surjective (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTransv x u) (hy : I
 theorem coord_eq_one_iff
     (hβ : ∀ v, Multiplicative.toAdd (β v) = ![eps x v, eps y v]) (v : V) :
     β v = 1 ↔ v ∈ fixV (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
-  rw [fixV_sup, Subgroup.mem_inf, Glauberman.mem_fixV_zpowers, Glauberman.mem_fixV_zpowers,
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, Subgroup.mem_inf, Quasithin.mem_fixV_zpowers_iff_apply, Quasithin.mem_fixV_zpowers_iff_apply,
     ← eps_eq_zero_iff, ← eps_eq_zero_iff]
   constructor
   · intro h
@@ -424,7 +397,7 @@ theorem coord_apply_x (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTransv x u) (hy : IsTr
     β (x v) = Multiplicative.ofAdd ((lowerElt (GaloisField 2 1) 1 :
       Matrix (Fin 2) (Fin 2) (GaloisField 2 1)) *ᵥ Multiplicative.toAdd (β v)) := by
   apply Multiplicative.toAdd.injective
-  rw [toAdd_ofAdd, hβ, hβ, lowerElt_mulVec]
+  rw [toAdd_ofAdd, hβ, hβ, Timmesfeld.Bridge.Higman.lowerElt_mulVec]
   have e1 : eps x (x v) = eps x v := by
     rw [eps_apply hV hx hx, eps_centre hV hx, mul_zero, add_zero]
   have e2 : eps y (x v) = eps x v + eps y v := by
@@ -512,11 +485,11 @@ theorem sylow_pair (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTransv x u) (hy : IsTrans
   · exfalso
     apply ha1'
     rw [h] at ha2 ⊢
-    exact LamPair.eq_one_of_sq_cube ha2 (hx.pow_three hV hy hxw hyu)
+    exact eq_one_of_sq_cube ha2 (hx.pow_three hV hy hxw hyu)
   · exfalso
     apply ha1'
     rw [h] at ha2 ⊢
-    exact LamPair.eq_one_of_sq_cube ha2 (hy.pow_three hV hx hyu hxw)
+    exact eq_one_of_sq_cube ha2 (hy.pow_three hV hx hyu hxw)
   · exact Or.inr (Or.inr (by rw [hSa, h]))
 
 theorem inf_pair (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTransv x u) (hy : IsTransv y w)
@@ -563,8 +536,8 @@ theorem exists_mulEquiv_sl_pair (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTransv x u)
   have hyL : y ∈ L := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have : Finite L := Nat.finite_of_card_ne_zero (by omega)
   have : Finite (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) :=
-    Nat.finite_of_card_ne_zero (by rw [LamPair.card_sl2_gf2]; norm_num)
-  obtain ⟨θ, h1, h2⟩ := LamPair.exists_mulEquiv_of_coxeter hcard LamPair.card_sl2_gf2
+    Nat.finite_of_card_ne_zero (by rw [card_specialLinear_two_galoisField_one]; norm_num)
+  obtain ⟨θ, h1, h2⟩ := LamPair.exists_mulEquiv_of_coxeter hcard card_specialLinear_two_galoisField_one
     (a := (⟨x, hxL⟩ : L)) (b := ⟨y, hyL⟩)
     (a' := CFSG.Timmesfeld.RankOne.lowerElt (GaloisField 2 1) 1)
     (b' := CFSG.Timmesfeld.RankOne.upperElt (GaloisField 2 1) 1)
@@ -677,7 +650,7 @@ theorem lamSet_of_pair (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTrans
     intro A
     constructor
     · rintro ⟨hAD, hAL⟩
-      have hAp : IsPGroup 2 A := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb A hAD).2
+      have hAp : IsPGroup 2 A := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb A hAD).2
       refine (LamPair.isSylowOf_two_iff_card hcard hAL hAp).2 ?_
       rcases LamPair.card_pgroup_of_card_six hcard hAL hAp with h1 | h1
       · exact absurd (Subgroup.eq_bot_of_card_eq A h1) (h.ne_bot A hAD)
@@ -700,7 +673,7 @@ theorem lamSet_of_pair (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTrans
     have hle : Subgroup.zpowers (x * y * x) ≤ M ⊓ L :=
       le_inf hmemX.2 (Subgroup.zpowers_le.2 hxyxL)
     rw [inf_pair hV hx hy hxw hyu huw hxM hyM] at hle
-    rcases eq_one_or_of_mem_zpowers hxx (Subgroup.zpowers_le.1 hle) with h1 | h1
+    rcases mem_zpowers_involution hxx (Subgroup.zpowers_le.1 hle) with h1 | h1
     · exact LamPair.aba_ne_one hxx hy.ne_one h1
     · exact LamPair.aba_ne_left hxx hxy h1
   have hconj : x * y * x * (x * y)⁻¹ = y := by
@@ -722,8 +695,8 @@ theorem lamSet_of_pair (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1) (hx : IsTrans
       le_inf hmem.2 (by
         rw [conjSub_self_of_mem hxyL]
         exact Subgroup.zpowers_le.2 hxyxL)
-    rw [← conjSub_inf, inf_pair hV hx hy hxw hyu huw hxM hyM, ← hYeq] at h1
-    rcases eq_one_or_of_mem_zpowers hyy (Subgroup.zpowers_le.1 h1) with h2 | h2
+    rw [← E2.E22N.plumb_conj_inf, inf_pair hV hx hy hxw hyu huw hxM hyM, ← hYeq] at h1
+    rcases mem_zpowers_involution hyy (Subgroup.zpowers_le.1 h1) with h2 | h2
     · exact LamPair.aba_ne_one hxx hy.ne_one h2
     · exact LamPair.aba_ne_right hyy hb hxy h2
   refine ⟨hLP, ⟨1, le_rfl, isSLNatSection_pair hV hx hy hxw hyu huw⟩, hsyl, ?_⟩

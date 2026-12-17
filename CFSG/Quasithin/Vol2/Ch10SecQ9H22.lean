@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H21
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H20
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 open Matrix
 
 variable {m k : ℕ}
-
-theorem perfect_subgroupOf {G : Type*} [Group G] {X K : Subgroup G} (hXK : X ≤ K)
-    (hperf : ⁅X, X⁆ = X) : ⁅X.subgroupOf K, X.subgroupOf K⁆ = X.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hXK, hperf]
 
 theorem topH_eq_one_of_perfect {X : Subgroup (Matrix.SpecialLinearGroup (Fin (2 + k)) (ZMod 2))}
     (hX : X ≤ stabStd 2 k) (hperf : ⁅X, X⁆ = X) (x : ↥(stabStd 2 k)) (hx : x.1 ∈ X) :

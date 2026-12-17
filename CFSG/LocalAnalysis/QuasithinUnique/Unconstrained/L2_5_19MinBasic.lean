@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,11 +18,6 @@ section Basic
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedSetting G T M}
   (N : Notation25 hs) {t zK : G}
 
-theorem Notation25.t_mem_centerOf_S (hf : Facts2511 N t zK) : t ∈ centerOf N.S := by
-  have h : t ∈ Subgroup.closure ({t, N.z} : Set G) := Subgroup.subset_closure (by simp)
-  rw [← hf.centerS_z] at h
-  exact h
-
 theorem Notation25.t_comm_of_mem_S (hf : Facts2511 N t zK) {s : G} (hs' : s ∈ N.S) :
     t * s = s * t :=
   (Subgroup.mem_centralizer_iff.mp (N.t_mem_centerOf_S hf).2 s hs').symm
@@ -30,10 +27,6 @@ theorem Notation25.t_mem_S (hf : Facts2511 N t zK) : t ∈ N.S := N.SC_le_S hf.t
 theorem Notation25.t_mem_centralizer_K (hf : Facts2511 N t zK) :
     t ∈ Subgroup.centralizer (N.K : Set G) :=
   Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr N.K_le_K0) hf.t_mem.2
-
-theorem Notation25.t_mul_self' (hf : Facts2511 N t zK) : t * t = 1 := by
-  have := hf.t_sq
-  rwa [sq] at this
 
 theorem Notation25.z_mul_self (hf : Facts2511 N t zK) : N.z * N.z = 1 := by
   have : N.z ^ 2 = 1 := by rw [← hf.z_order]; exact pow_orderOf_eq_one N.z
@@ -121,7 +114,7 @@ theorem Hyp2519.not_mem_centerOf_S {N : Notation25 hs} {i : G} (hi : Hyp2519 N i
     rw [hf.centerS_z]; exact Subgroup.subset_closure (by simp)
   have hcomm : t * N.z = N.z * t := N.t_comm_of_mem_S hf N.z_mem_S
   have hmem : i ∈ Subgroup.closure ({t, N.z} : Set G) := by rw [← hf.centerS_z]; exact hZ
-  rcases mem_closure_pair_of_involutions (N.t_mul_self' hf) (N.z_mul_self hf) hcomm hmem with
+  rcases closure_pair_subset (N.t_mul_self' hf) (N.z_mul_self hf) hcomm hmem with
     h1 | h1 | h1 | h1
   · exact hi.ne_one h1
   · exact hi.ne_t h h1

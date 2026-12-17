@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off10
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off9
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +29,7 @@ theorem Hyp3.exists_smallClass (h : Hyp3 H S x) {a : H} (ha : a ∈ S) (haQ : a 
       (Subgroup.closure_le _).2 fun t ht => Subgroup.mem_subgroupOf.2 (hcon t ht)
     exact Subgroup.mem_subgroupOf.1 (this hk)
   have hnorm : K.Normal := by
-    refine normal_of_gen (mul_mul_eq_one_of_orderOf h.ord) (h.sig.gen h.ord) K ?_ ?_
+    refine normal_of_gen (mul_self_mul_self_eq_one h.ord) (h.sig.gen h.ord) K ?_ ?_
     · intro s hs k hk
       have hn : (K.subgroupOf S).Normal := by rw [hKsub]; infer_instance
       have := hn.conj_mem ⟨k, hKS' hk⟩ (Subgroup.mem_subgroupOf.2 hk) ⟨s, hs⟩

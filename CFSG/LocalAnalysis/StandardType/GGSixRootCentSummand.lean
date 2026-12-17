@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandFourteen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -99,7 +100,7 @@ theorem ggSixRootCentralizerSummandInput_of_parts (hSch : SchreierFor InCatalog)
     have h2 := hch.2.2.2.2.1
     rw [h, orderOf_one] at h2
     exact absurd h2 (by norm_num)
-  have hNtop := ggStepTwo_centralizer_ne_top hctx.1.2.1 hr1
+  have hNtop := centralizer_ne_top hctx.1.2.1 hr1
   have hKP : KProper InCatalog G := hctx.1.2.2.1
   have hO2 := ggRCS_pCore_two_quot_eq_bot ↥(Subgroup.centralizer ({r} : Set G))
   have hOut : ∀ K : Subgroup (GGRCSNbar r), CFSG.IsComponent K →

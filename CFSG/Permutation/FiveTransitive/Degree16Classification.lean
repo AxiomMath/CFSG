@@ -79,7 +79,7 @@ theorem classification_of_five_transitive_of_card_eq_sixteen
         rw [S.card_eq_multiplicity, hPcardTwentyFour]
         rw [show 12579840 = 7 * 1797120 by norm_num,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           (show Nat.Prime 7 by norm_num).factorization,
           Finsupp.single_eq_same,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num)]

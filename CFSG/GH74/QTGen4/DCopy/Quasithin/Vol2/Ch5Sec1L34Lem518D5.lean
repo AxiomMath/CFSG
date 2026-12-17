@@ -4,6 +4,10 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Background.A3Structure314Cases
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem518D5S
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem518DL
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem518D5S331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,7 +41,7 @@ theorem a314Statement_bar_F4 (hQ : quasithinIsQTKECat G)
   have hL' : modO2Image X L ∈ cComp (⊤ : Subgroup (O2Q X)) := modO2Image_mem_cComp hL
   have hBbar : modO2Image X B ∈ lFamily (o2Img X T₀) := modO2Image_mem_lFamily hsyl hBX hB
   have hTL : IsSylowTwoOf (o2Img X T₀ ⊓ modO2Image X L) (modO2Image X L) :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hL') hsylbar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL') hsylbar
   have hB1 : modO2Image X B ∈ lFamily (o2Img X T₀ ⊓ modO2Image X L) :=
     cComp_mem_of_le hBbar le_sup_left (sup_le_sup_left inf_le_left _)
   have hAbar : IsAlt 5 (↥(modO2Image X B) ⧸ CFSG.solvableRadical ↥(modO2Image X B)) :=
@@ -77,16 +81,16 @@ theorem le_Mp_of_conj_F4 (h5114 : Stmt5_1_14_first_F4) {Y : Subgroup G} {a : G}
   have hYQ : Y ≤ Subgroup.normalizer (pCoreOf 2 Y : Set G) := le_normalizer_pCoreOf 2 Y
   have hHQ' : H ≤ Subgroup.normalizer
       (((pCoreOf 2 Y).map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G) := by
-    rw [eq_oTwoUpper_sup_of_isSylowTwoOf (hh.isSylowTwoOf h.hyp.hStar.1.1)]
-    refine sup_le (fun k hk => mem_normalizer_map_conj_inv (hYQ (hKY ?_)))
-      (fun y hy => mem_normalizer_map_conj_inv (hYQ (hTY y hy)))
+    rw [eq_oTwoUpper_sup_of_isSylowTwoOf' (hh.isSylowTwoOf h.hyp.hStar.1.1)]
+    refine sup_le (fun k hk => mem_normalizer_map_conj_inv_of_conj_mem (hYQ (hKY ?_)))
+      (fun y hy => mem_normalizer_map_conj_inv_of_conj_mem (hYQ (hTY y hy)))
     exact (Subgroup.mem_normalizer_iff.mp haMp k).mp hk
   have hQ'1 : (pCoreOf 2 Y).map (MulAut.conj a⁻¹).toMonoidHom ≠ ⊥ := fun h0 =>
     hO ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj a⁻¹).injective).mp h0)
   have hloc : IsTwoLocal (Subgroup.normalizer
       (((pCoreOf 2 Y).map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G)) :=
     ⟨_, hQ'1, (pCoreOf_isPGroup 2 Y).map _, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := (h.isUniqueM_F4 h5114).2 M' ⟨hM', hHQ'.trans hle⟩
   intro y hy
   have h1 : a⁻¹ * y * a⁻¹⁻¹ ∈ Subgroup.normalizer
@@ -152,7 +156,7 @@ theorem isSylowTwoOf_T₀_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 :
     (fun t ht => hfix t (hTMp ht) (hTTK ht)) (fun t ht => hswap t (hTMp ht) (hTTK ht))
   have hT₀1 : T ⊓ Subgroup.normalizer (U : Set G) ≠ ⊥ := by
     intro h0
-    apply pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
+    apply NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
     have hle := hOMS.trans hST₀
     rw [h0] at hle
     exact le_bot_iff.mp hle
@@ -161,9 +165,9 @@ theorem isSylowTwoOf_T₀_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 :
   have hT₀X : T ⊓ Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer
       ((oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔ sd5 T L H B D D₅ :
         Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le
+    Ch4.CentK.le_normalizer_sup_centKU5
       (fun x hx => Hyp5_1_14.mem_normalizer_oTwoUpper_inf (hTMp hx.1) hx.2)
-      (inf_le_left.trans (le_normalizer_sup_of_le (s.T_le_normalizer_z518 hF)
+      (inf_le_left.trans (Ch4.CentK.le_normalizer_sup_centKU5 (s.T_le_normalizer_z518 hF)
         (le_sup_right.trans hSN)))
   have hOX : pCoreOf 2 (oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔
       sd5 T L H B D D₅) ≤ pCoreOf 2 ((oTwoUpper (oTwoUpper H ⊓ Subgroup.normalizer (U : Set G)) ⊔
@@ -188,7 +192,7 @@ theorem isSylowTwoOf_T₀_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 :
     exact le_bot_iff.mp hOX
 
   by_contra hns
-  obtain ⟨T₁, hT₁, hT₀T₁⟩ := A4.exists_isSylowTwoOf_ge hT₀X₁ hT₀2
+  obtain ⟨T₁, hT₁, hT₀T₁⟩ := Loc442Q.exists_sylowTwo_ge hT₀X₁ hT₀2
   have hlt : T ⊓ Subgroup.normalizer (U : Set G) < T₁ := by
     refine lt_of_le_of_ne hT₀T₁ (fun heq => hns ?_)
     rw [← heq] at hT₁
@@ -206,7 +210,7 @@ theorem isSylowTwoOf_T₀_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 :
     (fun t ht => hswap' t (hTMp ht) (hTTK ht)) htT htU
   have hcT₁le : Nat.card T₁ ≤ 2 * Nat.card (T ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) := by
     rw [← hcT]
-    exact card_le_of_quasithinIsSylowTwo hh.sylow hT₁.2.1
+    exact card_le_of_isPGroup_of_quasithinIsSylowTwo hh.sylow hT₁.2.1
   obtain ⟨hrel2, hcT₁⟩ := relIndex_eq_two_of_lt hlt hT₁.2.1 hcT₁le
   have hT₁N : T₁ ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) : Set G) :=
@@ -229,7 +233,7 @@ theorem isSylowTwoOf_T₀_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt) (h5114 :
     intro hT₁U
     have hTUa : T ≤ Subgroup.normalizer
         ((U.map (MulAut.conj a⁻¹).toMonoidHom : Subgroup G) : Set G) := fun y hy =>
-      mem_normalizer_map_conj_inv (hT₁U (hconjT y hy))
+      mem_normalizer_map_conj_inv_of_conj_mem (hT₁U (hconjT y hy))
     rcases (hperm a⁻¹ (inv_mem haA.1) (inv_mem haA.2)).1 with h1 | h1
     · rw [h1] at hTUa
       exact htU (hTUa htT)
@@ -359,8 +363,8 @@ theorem D₅_le_normalizer_of_sylow_F4 (hF : L2TorusFact)
   have hb3' : orderOf b = 3 := by rw [← Subgroup.orderOf_mk b hbB]; exact hb3
   have hbX₁ : b ∈ X₁ := hK₂X₁ (hBK₂ hbB)
   have hBD : B ≤ Subgroup.normalizer (D₅ : Set G) := fun x hx =>
-    mem_normalizer_of_le_isCyclic (s.isCyclic_D hF) s.D₅_le (h.notation59.2.2 hx)
-  have hBC := le_centralizer_of_card_three_of_card_five hB3 s.card_D₅ hBD
+    mem_normalizer_of_le_cyclic (s.isCyclic_D hF) s.D₅_le (h.notation59.2.2 hx)
+  have hBC := centralizes_of_card_three hB3 s.card_D₅ hBD
   have hb : ∃ y ∈ modO2Image X₁ K₂, orderOf y = 3 ∧
       y ∈ Subgroup.normalizer ((o2Img X₁ T₀ ⊓ modO2Image X₁ K₂ : Subgroup (O2Q X₁)) :
         Set (O2Q X₁)) ∧ ∀ d ∈ modO2Image X₁ D₅, d * y = y * d := by
@@ -440,7 +444,7 @@ theorem false_of_setting_F4 (hTP : L34TwoParabolicFact)
     le_antisymm (sup_le ((oTwoUpper_le _).trans inf_le_left)
       ((oTwoUpper_le _).trans inf_le_left)) hK
   apply s.D₅_not_le
-  have h23 := le_normalizer_sup_of_le h2 h3
+  have h23 := Ch4.CentK.le_normalizer_sup_centKU5 h2 h3
   rw [hJ] at h23
   exact h23
 

@@ -2,22 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.P1Normalizer
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.P1SylowCrit
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern
-
-private theorem card_centralizer_eq_of_isConj {G : Type*} [Group G] {a b : G}
-    (h : IsConj a b) :
-    Nat.card ↥(Subgroup.centralizer ({a} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [Subgroup.nat_card_centralizer_nat_card_stabilizer a,
-    Subgroup.nat_card_centralizer_nat_card_stabilizer b]
-  have hg : b = ConjAct.toConjAct c • a := by rw [ConjAct.toConjAct_smul, hc]
-  exact Nat.card_congr (MulAction.stabilizerEquivStabilizer hg).toEquiv
 
 variable {G : Type} [Group G] {z : G} {ι : Perm (Fin 10) →* G}
 
@@ -142,7 +134,7 @@ theorem not_two_dvd_index_Tgrp_P1 (hC : CentData z ι) (hx : IsConj z (ι τ₀)
       · rw [huz]
       · rw [hut]; exact hx
       · rw [huzt]; exact hP1
-    rw [card_centralizer_eq_of_isConj hconj.symm, card_centralizer_of_centData hC]
+    rw [natCard_centralizer_eq_of_isConj hconj.symm, card_centralizer_of_centData hC]
   have hnot : ¬ 2 ^ (9 + 1) ∣ Nat.card ↥H := by
     rw [hHcard, Nat.card_perm, Nat.card_fin]
     norm_num

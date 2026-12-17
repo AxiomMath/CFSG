@@ -5,6 +5,8 @@ public import CFSG.Quasithin.SteinbergCCPerfectCentralization
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -97,7 +99,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
     rw [mem_inf, hCG]
     exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hMN h.1, h.2⟩⟩
   have hMCM : M ≤ normalizer (CM : Set G) := by
-    refine le_normalizer_of_conj_mem fun g hg c hc => ?_
+    refine le_normalizer_of_forall_conj fun g hg c hc => ?_
     obtain ⟨hcM, hc⟩ := (hCM c).mp hc
     refine (hCM _).mpr ⟨mul_mem (mul_mem hg hcM) (inv_mem hg), fun x hx => ?_⟩
     have hy : g⁻¹ * x * g⁻¹⁻¹ ∈ X := (mem_normalizer_iff.mp (hMN (inv_mem hg)) x).mp hx
@@ -109,7 +111,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
     rwa [e] at h1
   have hQT : Q ≤ T := by
     have h := eq_of_isSylowOf_of_le hT (sup_le hTM (hQX.trans hXM))
-      (hTp.to_sup_of_normal_right' hQp (le_normalizer_of_conj_mem fun t ht q hq =>
+      (hTp.to_sup_of_normal_right' hQp (le_normalizer_of_forall_conj fun t ht q hq =>
         hNQ t (hMN (hTM ht)) q hq)) le_sup_left
     rw [← h]
     exact le_sup_right
@@ -130,7 +132,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
     have hXB : X ⊓ B₀ ≤ Q := by
       have hn : ((X ⊓ B₀).subgroupOf X).Normal :=
         (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-          (le_normalizer_of_conj_mem fun g hg z hz => mem_inf.mpr
+          (le_normalizer_of_forall_conj fun g hg z hz => mem_inf.mpr
             ⟨mul_mem (mul_mem hg (mem_inf.mp hz).1) (inv_mem hg),
               (mem_normalizer_iff.mp (hXB₀ hg) z).mp (mem_inf.mp hz).2⟩)
       have h2 : IsPGroup p ((X ⊓ B₀).subgroupOf X) :=
@@ -156,7 +158,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
         (mem_normalizer_iff.mp (hMCM (hTM ht)) s).mp (mem_inf.mp hs).2⟩
     have hSn : ((T ⊓ CM).subgroupOf (X ⊔ T)).Normal :=
       (normal_subgroupOf_iff_le_normalizer hSXT).mpr
-        (sup_le (le_normalizer_of_conj_mem hXS) (le_normalizer_of_conj_mem hTS))
+        (sup_le (le_normalizer_of_forall_conj hXS) (le_normalizer_of_forall_conj hTS))
     have hS2 : IsPGroup p ((T ⊓ CM).subgroupOf (X ⊔ T)) :=
       (hTp.to_le inf_le_left).of_equiv (subgroupOfEquivOfLe hSXT).symm
     have h1 := le_pCore_of_normal_of_isPGroup hSn hS2
@@ -180,7 +182,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
     have hNB : B ⊓ normalizer (R : Set G) = R := by
       refine hmaxM _ (inf_le_right.trans hconf) (hBp.to_le inf_le_left) ?_
         (le_inf hRB le_normalizer)
-      refine le_normalizer_of_conj_mem fun x hx z hz => mem_inf.mpr
+      refine le_normalizer_of_forall_conj fun x hx z hz => mem_inf.mpr
         ⟨(mem_normalizer_iff.mp (hXB hx) z).mp (mem_inf.mp hz).1, ?_⟩
       exact mul_mem (mul_mem (hXR hx) (mem_inf.mp hz).2) (inv_mem (hXR hx))
     by_contra hne
@@ -189,7 +191,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
       refine lt_top_iff_ne_top.mpr fun htop => hne (le_antisymm (fun b hb => ?_) hRB)
       have h1 : (⟨b, hb⟩ : B) ∈ R.subgroupOf B := htop ▸ mem_top _
       exact mem_subgroupOf.mp h1
-    have h1 := CFSG.LocalAnalysis.ComponentInitial.p_group_normalizer_condition
+    have h1 := p_group_normalizer_condition
       (hBp'.of_equiv (MulEquiv.refl _)) hlt
     rw [← subgroupOf_normalizer_eq hRB] at h1
     have h2 : (normalizer (R : Set G)).subgroupOf B = R.subgroupOf B := by
@@ -221,7 +223,7 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
     have hRS : R ≤ (S : Subgroup CG).map CG.subtype := fun r hr =>
       ⟨⟨r, hRCM.trans hCMCG hr⟩, hS (mem_subgroupOf.mpr hr), rfl⟩
     have hXS : X ≤ normalizer (((S : Subgroup CG).map CG.subtype : Subgroup G) : Set G) := by
-      refine le_normalizer_of_conj_mem fun x hx y hy => ?_
+      refine le_normalizer_of_forall_conj fun x hx y hy => ?_
       obtain ⟨y', hy', rfl⟩ := hy
       have hc : ⁅x, (y' : G)⁆ ∈ Q := ((hCG y').mp y'.2).2 x hx
       change x * (y' : G) * x⁻¹ ∈ _
@@ -234,13 +236,13 @@ theorem prime_residual_sylow_normalizer_core_bootstrap {p : ℕ} (hp : p.Prime)
     refine hRsylM.of_le ?_ (iSup₂_le fun m hm => ?_)
     · have h1 : CFSG.conjugate R 1 = R := by
         ext z
-        rw [CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem, one_mul, inv_one,
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, one_mul, inv_one,
           mul_one]
       calc R = CFSG.conjugate R 1 := h1.symm
         _ ≤ ⨆ m ∈ M, CFSG.conjugate R m :=
           le_iSup₂ (f := fun m (_ : m ∈ M) => CFSG.conjugate R m) (1 : G) (one_mem M)
     · intro z hz
-      rw [CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem] at hz
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
       have h1 := (mem_normalizer_iff.mp (hMCM (inv_mem hm)) _).mp (hRCM hz)
       rwa [show m⁻¹ * (m * z * m⁻¹) * m⁻¹⁻¹ = z by group] at h1
   exact ⟨hCG, hCM, hR, hRsylM, hRsylG, hRO, hJ, hXR, hmax⟩

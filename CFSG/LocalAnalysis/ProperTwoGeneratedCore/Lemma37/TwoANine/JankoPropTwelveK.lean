@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveM
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,12 +27,12 @@ theorem card_I_sup_z (h : Hyp fr) :
   have hz2 : Nat.card (zpowers z) = 2 := by rw [Nat.card_zpowers, h.set.orderOf_z]
   have hzI : zpowers z ⊓ fr.I = ⊥ := disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by
     rw [hz2, h.p11.card_I]; norm_num))
-  rw [sup_comm, card_sup_of_inf_eq_bot (Subgroup.zpowers_le.mpr h.z_mem_normalizer_I) hzI, hz2]
+  rw [sup_comm, card_sup_mul (Subgroup.zpowers_le.mpr h.z_mem_normalizer_I) hzI, hz2]
 
 theorem K_le_normalizer_I (h : Hyp fr) : fr.K ≤ normalizer (fr.I : Set G) := by
   intro k hk
-  refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
-  have hkC := mem_normalizer_centralizer (fr.K_le_normalizer hk)
+  refine mem_normalizer_of_forall fun x hx => ?_
+  have hkC := mem_normalizer_centralizer_of (fr.K_le_normalizer hk)
   rw [h.p11.centralizer_E] at hkC
   have hV : fr.I ⊔ zpowers z ≤ normalizer (fr.I : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr h.z_mem_normalizer_I)
@@ -40,14 +48,14 @@ theorem I_eq_E_sup_S (h : Hyp fr) : fr.I = fr.E ⊔ fr.S := by
   rw [JankoFrame.I, h.p11.ZN_eq, ← sup_assoc, sup_eq_left.mpr h.P₁_le_E]
 
 theorem E_le_normalizer_S (h : Hyp fr) : fr.E ≤ normalizer (fr.S : Set G) :=
-  le_normalizer_of_commute fun e he s hs =>
+  q_normalizes_of_comm fun e he s hs =>
     h.p11.I_comm e ((le_sup_left : fr.E ≤ fr.I) he) s
       ((le_sup_right : fr.ZN ≤ fr.I) (h.S_le_ZN hs))
 
 theorem mem_S_of_mem_I_of_inv (h : Hyp fr) {x : G} (hx : x ∈ fr.I) (hxz : z * x * z⁻¹ = x⁻¹) :
     x ∈ fr.S := by
   rw [h.I_eq_E_sup_S] at hx
-  obtain ⟨e, he, s, hs, rfl⟩ := exists_mul_of_mem_sup h.E_le_normalizer_S hx
+  obtain ⟨e, he, s, hs, rfl⟩ := mem_sup_prod h.E_le_normalizer_S hx
   have hze : z * e * z⁻¹ = e := by
     rw [mul_inv_eq_iff_eq_mul]
     exact (Subgroup.mem_centralizer_singleton_iff.mp (fr.E_le he)).symm
@@ -70,12 +78,12 @@ theorem mem_S_of_mem_I_of_inv (h : Hyp fr) {x : G} (hx : x ∈ fr.I) (hxz : z * 
     rw [sq]
     nth_rewrite 2 [this]
     exact mul_inv_cancel e
-  rw [eq_one_of_sq_of_cube he2 (fr.E_pow_three e he), one_mul]
+  rw [stepA_eq_one_of_sq_cube he2 (fr.E_pow_three e he), one_mul]
   exact hs
 
 theorem K_le_normalizer_S (h : Hyp fr) : fr.K ≤ normalizer (fr.S : Set G) := by
   intro k hk
-  refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   have hsI : s ∈ fr.I := (le_sup_right : fr.ZN ≤ fr.I) (h.S_le_ZN hs)
   have hkI := (Subgroup.mem_normalizer_iff.mp (h.K_le_normalizer_I hk) s).mp hsI
   have hkz : k * z = z * k := Subgroup.mem_centralizer_singleton_iff.mp (fr.K_le hk)
@@ -107,7 +115,7 @@ theorem t_not_mem_centralizer_S (h : Hyp fr) : fr.t ∉ centralizer (fr.S : Set 
   rw [← Subgroup.mem_centralizer_iff.mp ht y ((le_sup_right : fr.P3bbar ≤ fr.S) hy),
     mul_inv_cancel_right] at h1
   have hy3 := h.pow_three_of_mem_M (h.p11.ZN_le_M (h.P3bbar_le_ZN hy))
-  refine hy1 (eq_one_of_sq_of_cube ?_ hy3)
+  refine hy1 (stepA_eq_one_of_sq_cube ?_ hy3)
   rw [sq]
   nth_rewrite 2 [h1]
   exact mul_inv_cancel y
@@ -128,9 +136,9 @@ theorem K_inf_centralizer_S (h : Hyp fr) : fr.K ⊓ centralizer (fr.S : Set G) =
     · exact h1 ▸ Subgroup.one_mem _
     · exact absurd (h1 ▸ hxC) h.t_not_mem_centralizer_S
   have hKK₀ : fr.K ≤ normalizer (K₀ : Set G) := fun k hk =>
-    inf_mem_normalizer (Subgroup.le_normalizer hk)
-      (mem_normalizer_centralizer (h.K_le_normalizer_S hk))
-  have hprod := card_sup_of_inf_eq_bot (fr.L_le_K.trans hKK₀) hK₀L
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk)
+      (mem_normalizer_centralizer_of (h.K_le_normalizer_S hk))
+  have hprod := card_sup_mul (fr.L_le_K.trans hKK₀) hK₀L
   have hd : Nat.card (fr.L ⊔ K₀ : Subgroup G) ∣ 48 :=
     fr.card_K ▸ Subgroup.card_dvd_of_le (sup_le fr.L_le_K inf_le_left)
   rw [hprod, fr.card_L] at hd

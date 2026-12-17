@@ -102,3 +102,13 @@ theorem noNonsolvableClassical_Ly_centralizer :
 end LyProof
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.ClassicalInvolution
+open CFSG.Blueprint.NativeSporadic
+
+public theorem noNonsolvableClassical_Ly : NoNonsolvableClassical (Carrier .Ly) :=
+  LyProof.noNonsolvableClassical_Ly_centralizer
+
+end CFSG.ClassicalInvolution

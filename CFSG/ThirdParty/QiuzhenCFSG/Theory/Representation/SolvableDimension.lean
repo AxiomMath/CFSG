@@ -20,6 +20,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.LinearAlgebra.BlockElemen
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ConjugateRep
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.CyclicQuotientExtension
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 namespace CFSG
 end CFSG
@@ -52,24 +53,6 @@ section
 open scoped Classical
 open _root_.Representation
 
-lemma CFSG.quotient_simple_of_coatom
-    {G : Type*} [Group G]
-    (N : Subgroup G) [N.Normal] (hN : IsCoatom N) :
-    IsSimpleGroup (G ⧸ N) := by
-  let e : Subgroup (G ⧸ N) ≃o Set.Ici N := QuotientGroup.comapMk'OrderIso N
-  have hsimple : IsSimpleOrder (Set.Ici N) :=
-    (Set.isSimpleOrder_Ici_iff_isCoatom (a := N)).2 hN
-  let : IsSimpleOrder (Set.Ici N) := hsimple
-  let : IsSimpleOrder (Subgroup (G ⧸ N)) := e.isSimpleOrder
-  refine {
-    toNontrivial := ?_
-    eq_bot_or_eq_top_of_normal := ?_
-  }
-  · rw [QuotientGroup.nontrivial_iff]
-    exact hN.1
-  · intro H _
-    simpa using (show H = ⊥ ∨ H = ⊤ from eq_bot_or_eq_top H)
-
 public lemma CFSG.exist_index_p_of_solvable
     (G : Type*) [Group G] [Finite G] [Group.IsSolvable G] [Nontrivial G] :
     ∃ H : Subgroup G, H.Normal ∧ H.index.Prime := by
@@ -88,7 +71,7 @@ public lemma CFSG.exist_index_p_of_solvable
   · exact (bot_ne_top hbot).elim
   refine ⟨Subgroup.comap (QuotientGroup.mk' N) M, ?_, ?_⟩
   · infer_instance
-  · have hsimp : IsSimpleGroup (A ⧸ M) := quotient_simple_of_coatom M hM
+  · have hsimp : IsSimpleGroup (A ⧸ M) := CFSG.quotient_simple_of_coatom M hM
     have hprime : Nat.Prime (Nat.card (A ⧸ M)) :=
       (CommGroup.is_simple_iff_prime_card (α := A ⧸ M)).1 hsimp
     rw [Subgroup.index_comap_of_surjective M (QuotientGroup.mk'_surjective N)]
@@ -213,39 +196,12 @@ noncomputable def CFSG.conjugateAut (g : G) : H ≃* H where
     apply Subtype.ext
     simp [mul_assoc]
 
-public theorem CFSG.conjugateRep_irreducible (g : G) [IsIrreducible ρ] :
-    IsIrreducible (conjugateRep ρ g) := by
-  exact
-    RepEquiv.irreducible_of_group_iso
-      (ρ := ρ) (σ := conjugateRep ρ g) (conjugateAut (G := G) (H := H) g)
-      (by
-        intro h v
-        simp [conjugateAut, conjugateRep_apply, mul_assoc])
-      inferInstance
-
 @[expose] public def CFSG.subrepInclusion {ρ' : Representation F H V} (S : Subrepresentation ρ') :
     S.toRepresentation →ₗ ρ' := by
   refine RepMap.mk S.toSubmodule.subtype ?_
   intro h
   ext v
   rfl
-
-omit [H.Normal] in
-public theorem CFSG.repMap_range_ne_bot_of_ne_zero
-    {V₁ : Type*} [AddCommGroup V₁] [Module F V₁]
-    {V₂ : Type*} [AddCommGroup V₂] [Module F V₂]
-    {ρ₁ : Representation F H V₁} {ρ₂ : Representation F H V₂}
-    (f : ρ₁ →ₗ ρ₂) (hf : f ≠ 0) :
-    f.range ≠ ⊥ := by
-  intro hbot
-  apply hf
-  apply Theory.Representation.RepMap.toLinearMap_injective
-  apply LinearMap.range_eq_bot.mp
-  calc
-    f.toLinearMap.range = f.range.toSubmodule := rfl
-    _ = (⊥ : Subrepresentation ρ₂).toSubmodule :=
-      congrArg Subrepresentation.toSubmodule hbot
-    _ = (⊥ : Submodule F V₂) := rfl
 
 
 set_option backward.isDefEq.respectTransparency false in
@@ -262,7 +218,7 @@ public noncomputable def CFSG.repEquivOfNeZeroOfSimple
       (ρ := ρ₁) (σ := ρ₂) f) with hfinj | hf0
     · exact hfinj
     · exact False.elim (hf hf0)
-  have hrange_ne : f.range ≠ ⊥ := repMap_range_ne_bot_of_ne_zero f hf
+  have hrange_ne : f.range ≠ ⊥ := CFSG.p22b_repMapRangeNeBotOfNeZero f hf
   have hrange_top : f.range = ⊤ := by
     rcases hρ₂.eq_bot_or_eq_top f.range with hbot | htop
     · exact False.elim (hrange_ne hbot)
@@ -681,7 +637,7 @@ public theorem CFSG.coindCosetSubrep_irreducible [Finite G] [IsIrreducible ρ] (
   have hIrr :
       IsSimpleOrder
         (Subrepresentation ((coindCosetSubrep (ρ := ρ) ((g : G ⧸ H))).toRepresentation)) := by
-    let : IsIrreducible (conjugateRep (ρ := ρ) g) := conjugateRep_irreducible (ρ := ρ) g
+    let : IsIrreducible (conjugateRep (ρ := ρ) g) := CFSG.p22b_conjugateRep_irreducible (ρ := ρ) g
     let o :
         Subrepresentation ((coindCosetSubrep (ρ := ρ) ((g : G ⧸ H))).toRepresentation) ≃o
           Subrepresentation (conjugateRep (ρ := ρ) g) :=
@@ -1206,91 +1162,6 @@ private theorem CFSG.coindMapFromRepMapAuxOfSubrepAuxAux_eval_one
     Theory.Representation.RepMap.coe_mk, Submodule.projectionOnto_apply_left]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem CFSG.semisimple_le_ker_of_forall_simple_submodule_le_ker {G : Type*} [Group G] {F : Type*}
-    [Field F] {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule] (H : Subgroup G)
-    (hsimple :
-      ∀ m : Submodule (MonoidAlgebra F G) ρ.asModule, IsSimpleModule (MonoidAlgebra F G) m →
-        H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker) :
-    H ≤ ρ.ker := by
-  classical
-  intro h hh
-  rw [MonoidHom.mem_ker]
-  ext v
-  let v' : ρ.asModule := ρ.asModuleEquiv.symm v
-  have hv :
-      v' ∈ sSup
-        {m : Submodule (MonoidAlgebra F G) ρ.asModule |
-          IsSimpleModule (MonoidAlgebra F G) m} := by
-    rw [IsSemisimpleModule.sSup_simples_eq_top]
-    trivial
-  obtain ⟨s, hs, hvs⟩ := Submodule.mem_sSup_iff_exists_finset.mp hv
-  have hsfix :
-      ∀ s : Finset (Submodule (MonoidAlgebra F G) ρ.asModule),
-        ↑s ⊆ {m : Submodule (MonoidAlgebra F G) ρ.asModule |
-          IsSimpleModule (MonoidAlgebra F G) m} →
-        ∀ x : ρ.asModule, x ∈ ⨆ m ∈ s, m → ρ h (ρ.asModuleEquiv x) = ρ.asModuleEquiv x := by
-    intro s hs x hx
-    induction s using Finset.induction_on generalizing x with
-    | empty =>
-        simp at hx
-        simp [hx]
-    | @insert q t hqt ih =>
-        rw [Finset.iSup_insert] at hx
-        have hx' : x ∈ q ⊔ ⨆ m ∈ t, m := by
-          simpa [hqt] using hx
-        obtain ⟨xq, hxq, xt, hxt, rfl⟩ := Submodule.mem_sup.mp hx'
-        have hq_simple : IsSimpleModule (MonoidAlgebra F G) q := hs (Finset.mem_insert_self q t)
-        have hq_fix : ρ h (ρ.asModuleEquiv xq) = ρ.asModuleEquiv xq := by
-          have hhq : h ∈ (Subrepresentation.ofSubmodule' q).toRepresentation.ker :=
-            hsimple q hq_simple hh
-          rw [MonoidHom.mem_ker] at hhq
-          have hhq' :
-              ((Subrepresentation.ofSubmodule' q).toRepresentation h) ⟨xq, hxq⟩ =
-                ⟨xq, hxq⟩ := by
-            simpa using congrArg (fun f => f ⟨xq, hxq⟩) hhq
-          have hhq'' := congrArg Subtype.val hhq'
-          change ρ h (ρ.asModuleEquiv xq) = ρ.asModuleEquiv xq
-          exact hhq''
-        have ht_fix : ρ h (ρ.asModuleEquiv xt) = ρ.asModuleEquiv xt :=
-          ih (by
-            intro m hm
-            exact hs (Finset.mem_insert_of_mem hm)) xt hxt
-        calc
-          ρ h (ρ.asModuleEquiv (xq + xt))
-              = ρ h (ρ.asModuleEquiv xq + ρ.asModuleEquiv xt) := by simp
-          _ = ρ h (ρ.asModuleEquiv xq) + ρ h (ρ.asModuleEquiv xt) := by simp
-          _ = ρ.asModuleEquiv xq + ρ.asModuleEquiv xt := by simp [hq_fix, ht_fix]
-          _ = ρ.asModuleEquiv (xq + xt) := by simp
-  simpa [v'] using hsfix s hs v' hvs
-
-set_option backward.isDefEq.respectTransparency false in
-/-- A semisimple representation on which a subgroup acts nontrivially has a simple
-constituent on which that subgroup still acts nontrivially. -/
-public theorem CFSG.exists_simple_submodule_not_le_ker_of_semisimple
-    {G : Type*} [Group G] {F : Type*} [Field F]
-    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule]
-    (H : Subgroup G) (hH : ¬ H ≤ ρ.ker) :
-    ∃ m : Submodule (MonoidAlgebra F G) ρ.asModule,
-      IsSimpleModule (MonoidAlgebra F G) m ∧
-        ¬ H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker := by
-  by_contra hcontra
-  push Not at hcontra
-  exact hH (semisimple_le_ker_of_forall_simple_submodule_le_ker ρ H hcontra)
-set_option backward.isDefEq.respectTransparency false in
-/-- A simple group-algebra submodule defines an irreducible subrepresentation. -/
-public theorem CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule {G : Type*} [Group G] {F : Type*} [Field F]
-    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    {m : Submodule (MonoidAlgebra F G) ρ.asModule}
-    (hm : IsSimpleModule (MonoidAlgebra F G) m) :
-    Representation.IsIrreducible (Subrepresentation.ofSubmodule' m).toRepresentation := by
-  rw [Subrepresentation.irreducible_iff_isAtom]
-  exact
-    ((Subrepresentation.subrepresentationSubmoduleOrderIso (ρ := ρ)).symm.isAtom_iff
-      (a := m)).2 <| (isSimpleModule_iff_isAtom).1 hm
-
-set_option backward.isDefEq.respectTransparency false in
 /-- An irreducible representation is equivalent to the coinduction of a simple constituent
 of its semisimple restriction when that constituent has no equivalent nontrivial conjugate. -/
 public noncomputable def CFSG.coindEquivOfSubrep_noNontrivialConj
@@ -1629,7 +1500,7 @@ lemma CFSG.lemma_2_3_algClosed
         have hA_irr (q : G ⧸ H) : IsIrreducible (A q).toRepresentation := by
           let g : G := quotientSection (G := G) (H := H) q
           let : IsIrreducible (conjugateRep σ g⁻¹) :=
-            conjugateRep_irreducible (G := G) (H := H) (ρ := σ) g⁻¹
+            CFSG.p22b_conjugateRep_irreducible (G := G) (H := H) (ρ := σ) g⁻¹
           exact (RepEquiv.irreducible_euqiv (eA q).symm).2 inferInstance
         have hA_dim (q : G ⧸ H) :
             Module.finrank F (A q).toSubmodule = Module.finrank F N.toSubmodule := by
@@ -2014,3 +1885,32 @@ public theorem CFSG.lemma_2_3
   have h := lemma_2_3_algClosed ρ'
   rw [Module.finrank_baseChange] at h
   exact h
+
+end
+
+section
+
+public theorem CFSG.theorem_3_5_coind_apply_baseFunctionAt
+    {F : Type*} [Field F] {G : Type*} [Group G] {H : Subgroup G} [H.Normal]
+    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F H V)
+    (g x : G) (v : V) :
+    coindRep (ρ := ρ) x (coindBaseFunctionAt (ρ := ρ) g v) =
+      coindBaseFunctionAt (ρ := ρ) (g * x⁻¹) v := by
+  classical
+  ext y
+  change (coindBaseFunctionAt (ρ := ρ) g v).1 (y * x) =
+    (coindBaseFunctionAt (ρ := ρ) (g * x⁻¹) v).1 y
+  unfold coindBaseFunctionAt
+  change (if hx : y * x * g⁻¹ ∈ H then ρ ⟨y * x * g⁻¹, hx⟩ v else 0) =
+    (if hx : y * (g * x⁻¹)⁻¹ ∈ H then ρ ⟨y * (g * x⁻¹)⁻¹, hx⟩ v else 0)
+  by_cases h1 : y * x * g⁻¹ ∈ H
+  · by_cases h2 : y * (g * x⁻¹)⁻¹ ∈ H
+    · simp [mul_assoc, mul_inv_rev]
+    · exfalso
+      exact h2 (by simpa [mul_assoc, mul_inv_rev] using h1)
+  · by_cases h2 : y * (g * x⁻¹)⁻¹ ∈ H
+    · exfalso
+      exact h1 (by simpa [mul_assoc, mul_inv_rev] using h2)
+    · simp [mul_assoc, mul_inv_rev]
+
+end

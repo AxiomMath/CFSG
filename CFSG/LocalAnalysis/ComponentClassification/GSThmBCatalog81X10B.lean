@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10A
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitIntrinsic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -36,13 +37,13 @@ theorem classical_of_SL2 {G : Type} [Group G] [Finite G] {z₀ : G} {J : Subgrou
     exact TBLit.pRank_two_SL2_le_one hchar
   have hA : IsQuasisimple (J ⧸ CFSG.oddCore J) :=
     LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two J)).symm
+      (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two J)).symm
       (TBLit.twoComponent_coreQuotient_quasisimple hJC hJ)
   obtain ⟨-, -, -, -, -, -, r, hr, hSJ, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hA
   obtain ⟨S⟩ : Nonempty (Sylow 2 J) := inferInstance
   obtain ⟨eS⟩ := hSJ S
-  refine ⟨TBLit.open_isSubnormal_of_isPComponent hJC hJ, ⟨S, r, hr, ⟨eS⟩⟩, ?_⟩
+  refine ⟨FooteLit.open_isSubnormal_of_isPComponent hJC hJ, ⟨S, r, hr, ⟨eS⟩⟩, ?_⟩
   exact .inl ⟨p, f, inferInstance, hp2, by omega,
     ⟨(QuotientGroup.quotientMulEquivOfEq (TBLit.classicalInvolutionOddCore_eq J)).trans e'⟩⟩
 

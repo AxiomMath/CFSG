@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.lemma_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 namespace CFSG
 end CFSG
@@ -226,26 +227,11 @@ private theorem lemma3_squareQuotient_nontrivial
       simp [hphi]
     exact (bot_ne_top : (⊥ : Subgroup A) ≠ ⊤) hbot
   obtain ⟨a, -, ha⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hsq_ne_top)
+    _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hsq_ne_top)
   refine ⟨(a : A ⧸ lemma3_squareRange A), ?_⟩
   intro hq
   rw [QuotientGroup.eq_one_iff] at hq
   exact ha hq
-private theorem lemma3_powerClosure_eq_range_map
-    {P : Type u} [Group P] {A : Subgroup P}
-    (hA_abelian : IsMulCommutative A) (n : ℕ) :
-    Subgroup.closure {x : P | ∃ a : A, (a : P) ^ n = x} =
-      (powMonoidHom n : A →* A).range.map A.subtype := by
-  let : IsMulCommutative A := hA_abelian
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro x ⟨a, rfl⟩
-    exact Subgroup.mem_map.mpr
-      ⟨a ^ n, MonoidHom.mem_range.mpr ⟨a, rfl⟩, rfl⟩
-  · rintro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    rcases MonoidHom.mem_range.mp hy with ⟨a, rfl⟩
-    exact Subgroup.subset_closure ⟨a, rfl⟩
 /-- The subgroup of squares is invariant under a group action by automorphisms. -/
 public theorem lemma3_squareRange_isInvariant
     {X A : Type*} [Group X] [CommGroup A] [MulDistribMulAction X A] :
@@ -294,7 +280,7 @@ private theorem lemma3_etaBar_idempotent
     (lemma3_etaBar eta).comp (lemma3_etaBar eta) = lemma3_etaBar eta := by
   apply MonoidHom.ext
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro a
   simp only [MonoidHom.comp_apply, lemma3_etaBar]
   apply (QuotientGroup.eq_iff_div_mem (N := lemma3_squareRange A)).2
@@ -362,7 +348,7 @@ private theorem lemma3_etaBar_mul
   let : IsMulCommutative A := hA_abelian
   apply MonoidHom.ext
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro a
   simp only [lemma3_etaBar]
   apply (QuotientGroup.eq_iff_div_mem (N := lemma3_squareRange A)).2
@@ -403,7 +389,7 @@ private theorem lemma3_etaBar_mul
 private theorem lemma3_squareQuotient_pow_two
     {A : Type*} [CommGroup A] (q : A ⧸ lemma3_squareRange A) :
     q ^ 2 = 1 := by
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro a
   change ((a ^ 2 : A) : A ⧸ lemma3_squareRange A) = 1
   rw [QuotientGroup.eq_one_iff]
@@ -532,7 +518,7 @@ private theorem lemma3_etaBar_smul
   let : MulDistribMulAction X (A ⧸ lemma3_squareRange A) :=
     quotientMulDistribMulAction (A := X) (G := A) _ (by infer_instance)
   intro q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro a
   simp only [lemma3_etaBar, MulAction.Quotient.smul_coe]
   apply (QuotientGroup.eq_iff_div_mem (N := lemma3_squareRange A)).2
@@ -732,7 +718,7 @@ private theorem lemma3_etaBar_eq_one_iff_mem
   · intro hu
     apply MonoidHom.ext
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro a
     simp only [lemma3_etaBar, MonoidHom.one_apply]
     change ((eta a : A) : A ⧸ lemma3_squareRange A) = 1
@@ -1000,9 +986,9 @@ private theorem lemma3_eta_mod_square_scalar
     (Q := A ⧸ lemma3_squareRange A) (ι := C)
     (fun u : C => lemma3_etaBar (eta u)) ?_ ?_ hq0 hcommon
   · intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro a ha q'
-    refine Quotient.inductionOn' q' ?_
+    refine Quotient.inductionOn q' ?_
     intro b hb
     obtain ⟨x, hx⟩ :=
       lemma3_squareQuotient_mk_transitive
@@ -1054,7 +1040,7 @@ public theorem lemma3_covering_phi_case_exponent_le_four
         lemma3_etaBar_eq_one_iff_mem
           _hP _hXtrans _hA_normal _hA_abelian _hA_X
             _hfrattini hA_ne he hA w (eta w) (hdef w)
-      obtain ⟨u0, huC, huA⟩ := _root_.IsConcreteLE.exists_of_lt _hAC
+      obtain ⟨u0, huC, huA⟩ := _root_.exists_mem_notMem_of_lt _hAC
       let u : C := ⟨u0, huC⟩
       have hu : (u : P) ∉ A := huA
       have hu2_mem : (u : P) ^ 2 ∈ A :=
@@ -1258,12 +1244,12 @@ public theorem lemma3_covering_phi_case_exponent_le_four
             D = (powMonoidHom (2 ^ sD) : A →* A).range := by
           apply Subgroup.map_injective A.subtype_injective
           exact hDp_pow.trans
-            (lemma3_powerClosure_eq_range_map _hA_abelian (2 ^ sD))
+            (lemma2_powerClosure_eq_range _hA_abelian (2 ^ sD))
         have hBpow :
             B = (powMonoidHom (2 ^ sB) : A →* A).range := by
           apply Subgroup.map_injective A.subtype_injective
           exact hBp_pow.trans
-            (lemma3_powerClosure_eq_range_map _hA_abelian (2 ^ sB))
+            (lemma2_powerClosure_eq_range _hA_abelian (2 ^ sB))
         have hDB : D < B := by
           apply lt_of_le_of_ne le_sup_left
           intro hEq

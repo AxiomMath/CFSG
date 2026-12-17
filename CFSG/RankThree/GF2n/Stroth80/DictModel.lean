@@ -325,3 +325,15 @@ theorem mem_img_conj (M₀ : QuadModel QF V K γ) (g : G) {S : Subgroup G} (e : 
 end QuadModel
 
 end CFSG.RankThree.GF2n.Tim79
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79.QuadModel
+open scoped commutatorElement
+variable {G : Type} [Group G] {QF : Subgroup G} {V : Subgroup G} {K : Type} [Field K] {γ : G → K}
+
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.modelB_nondegenerate (M₀ : QuadModel QF V K γ) : M₀.B.Nondegenerate := by
+  refine ⟨fun x hx => M₀.nondeg x hx, fun y hy => M₀.nondeg y fun f => ?_⟩
+  rw [B_comm, hy f, neg_zero]
+
+end CFSG.RankThree.GF2n.Tim79.QuadModel

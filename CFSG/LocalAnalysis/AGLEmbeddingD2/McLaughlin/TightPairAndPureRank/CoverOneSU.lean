@@ -450,7 +450,7 @@ theorem hasTorusSL2_su_short {k : Fin (n / 2)} (hk : k.val + 1 < n / 2) :
     intro hc
     have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F =>
       (A : Matrix (Fin 2) (Fin 2) F) 0 1) hc
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Rels_h hc0, coe_sl2Upper, Matrix.mul_apply,
+    simp [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Rels_h hc0, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_apply,
       Fin.sum_univ_two] at this
     apply hc2
     field_simp at this
@@ -464,7 +464,7 @@ theorem hasTorusSL2_su_short {k : Fin (n / 2)} (hk : k.val + 1 < n / 2) :
       change ((rankOneShortHom hk ⟨_, Subgroup.mem_sup_left hx⟩ :
         Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = _
       rw [coe_rankOneShortHom, toBlock_of_mem_pos hk hx, mat_apply, coe_rootHom, toAdd_ofAdd,
-        rootMatrix_apply_pq hpq hqp, coe_sl2Upper]
+        rootMatrix_apply_pq hpq hqp, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, e.symm_apply_eq.2 key.symm,
       Subgroup.coe_subtype]
     exact hx
@@ -475,7 +475,7 @@ theorem hasTorusSL2_su_short {k : Fin (n / 2)} (hk : k.val + 1 < n / 2) :
       change ((rankOneShortHom hk ⟨_, Subgroup.mem_sup_right hy⟩ :
         Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = _
       rw [coe_rankOneShortHom, toBlock_of_mem_neg hk hy, mat_apply, coe_rootHom, toAdd_ofAdd,
-        rootMatrix_apply_pq hpq.symm hpq', coe_sl2Lower]
+        rootMatrix_apply_pq hpq.symm hpq', HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
     rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, e.symm_apply_eq.2 key.symm,
       Subgroup.coe_subtype]
     exact hy

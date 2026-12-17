@@ -40,7 +40,7 @@ theorem factM2_three (E : Type) [Group E] [Finite E] [IsSimpleGroup E] (Ω : Set
   have ht : IsT6Tag StatedLieTag.G2 0 := Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
   have hadm := M.admissible
   have : Finite (modelUniv StatedLieTag.G2 0 3 e' Fact.out).K :=
-    ModelFacts.finite_modelUniv hp2 Fact.out (ih8_isFundTag_mf M.isFundTag) hadm
+    ModelFacts.finite_modelUniv hp2 Fact.out (isFundTag_modelFacts M.isFundTag) hadm
   have hker : Odd (Nat.card M.ψ.ker) :=
     S19M.odd_natCard_ker M.ker_le_center (S19M.factM3 3 e' Fact.out hp2 StatedLieTag.G2 0 ht hadm)
   obtain ⟨y, hy, hy1, rfl⟩ := S19M.exists_involution_lift M.surj hker hx hx1

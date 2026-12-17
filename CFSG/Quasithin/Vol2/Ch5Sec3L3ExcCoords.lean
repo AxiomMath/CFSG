@@ -229,12 +229,6 @@ theorem subImg_Z_b₂ (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F) (h527
 
 end L3Model
 
-theorem sec53S_le_K (h527 : Stmt5_2_7) (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
-    sec53S T L ≤ oTwoUpper H := by
-  obtain ⟨-, ⟨-, -, -, hST, hSK, -⟩, -⟩ := h527 G T M L V H B D L₂ n hyp
-  rw [show sec53S T L = T ⊓ L from rfl, ← hST, hSK]
-  exact inf_le_right
-
 theorem exists_sCoords (h527 : Stmt5_2_7) (hyp : Hyp5_2_4 G T M L V H B D L₂ n)
     (hty : IsOfLieType52 M L H B D T .PSL 3 f) (hf : 2 ≤ f) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ f ∧
@@ -274,7 +268,7 @@ theorem exists_sCoords (h527 : Stmt5_2_7) (hyp : Hyp5_2_4 G T M L V H B D L₂ n
   have hV₂L : pCoreOf 2 (oTwoUpper H) ≤ L :=
     (le_sup_right.trans hsup.le).trans (inf_le_right : sec53S T L ≤ L)
   have hV₁K : pCoreOf 2 L ≤ oTwoUpper H :=
-    (le_sup_left.trans hsup.le).trans (sec53S_le_K h527 hyp)
+    (le_sup_left.trans hsup.le).trans (Sec53F.sec53S_le_K h527 hyp)
   have hU12 : ∀ d, d ∈ Subgroup.normalizer ((projUnitriangular 3 F : Subgroup (projectiveSL 3 F)) :
       Set (projectiveSL 3 F)) → d ∈ Subgroup.normalizer (Mo.R₁ : Set (projectiveSL 3 F)) ∧
         d ∈ Subgroup.normalizer (Mo.R₂ : Set (projectiveSL 3 F)) := fun d hd => ⟨hUN₁ hd, hUN₂ hd⟩

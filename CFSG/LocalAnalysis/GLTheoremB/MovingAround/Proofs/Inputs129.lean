@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129k
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123a
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
 
 public section
 
@@ -296,9 +300,9 @@ theorem alt_le_base (hp : p.Prime) (hp2 : p ≠ 2) (hexp : ∀ v : V, v ^ p = 1)
     rwa [inv_mul_cancel_right, inv_mul_cancel_right] at this
   rw [← closure_three_cycles_eq_alternating (α := V), Subgroup.closure_le]
   intro g hg
-  obtain ⟨a, ha⟩ := hg.isCycle.nonempty_support
-  have hdec := (hg.eq_swap_mul_swap_iff_mem_support).2 ha
-  have hnd := (hg.nodup_iff_mem_support (a := a)).2 ha
+  obtain ⟨a, ha⟩ := hg.isCycle.nonempty_supportFinset
+  have hdec := (hg.eq_swap_mul_swap_iff_mem_supportFinset).2 ha
+  have hnd := (hg.nodup_iff_mem_supportFinset (a := a)).2 ha
   obtain ⟨hA, hBC⟩ := List.nodup_cons.1 hnd
   obtain ⟨hB, -⟩ := List.nodup_cons.1 hBC
   have hab : a ≠ g a := fun h => hA (List.mem_cons.2 (Or.inl h))
@@ -1085,8 +1089,8 @@ theorem input23_9_holds : Lemma129k.Input23_9 := by
         obtain ⟨b, -, rfl⟩ := hXB hy
         exact ⟨b, hy, rfl⟩
       have hX'el : CFSG.Open.IsElemAbelian p X' := hB.mono hX'B
-      have hcardB : Nat.card B = p ^ CFSG.Open.pRank p B := Lemma129.card_eq_pow_pRank hp hB
-      have hcardX : Nat.card X' = p ^ CFSG.Open.pRank p X' := Lemma129.card_eq_pow_pRank hp hX'el
+      have hcardB : Nat.card B = p ^ CFSG.Open.pRank p B := Claims1116.card_eq_pow_pRank' hp hB
+      have hcardX : Nat.card X' = p ^ CFSG.Open.pRank p X' := Claims1116.card_eq_pow_pRank' hp hX'el
       have hB'c : Nat.card B' = Nat.card B := Subgroup.card_map_of_injective (alternatingGroup (Fin n)).subtype_injective
       have hXc' : Nat.card X = Nat.card X' := by
         rw [← hXmap]
@@ -1207,7 +1211,7 @@ theorem arith_block {k j : ℕ} (hp : 3 ≤ p) (hj1 : 1 ≤ j) (hjk : j ≤ k) :
     k * p ^ j ≤ p ^ k * j := by
   obtain ⟨d, rfl⟩ : ∃ d, k = j + d := ⟨k - j, by omega⟩
   have h1 : 2 * d + 1 ≤ p ^ d :=
-    (Lemma129e.three_pow_ge d).trans (Nat.pow_le_pow_left hp d)
+    (three_pow_ge d).trans (Nat.pow_le_pow_left hp d)
   have h2 : j + d ≤ p ^ d * j := by nlinarith
   rw [pow_add]
   calc (j + d) * p ^ j ≤ (p ^ d * j) * p ^ j := Nat.mul_le_mul_right _ h2
@@ -1315,15 +1319,6 @@ theorem resO_apply_not_mem {O : Finset Ω} {f : Perm Ω} (hf : ∀ y, f y ∈ O 
     · have hsy : (s : Perm Ω) y ∉ O := fun h => hy ((hR s s.2 y).1 h)
       rw [Perm.mul_apply, resO_apply_not_mem _ hy, resO_apply_not_mem _ hy,
         resO_apply_not_mem _ hy]
-
-theorem addRight_pow_apply (a : ZMod p) (n : ℕ) (z : ZMod p) :
-    ((Equiv.addRight a) ^ n) z = z + n * a := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', Perm.mul_apply, ih, Equiv.coe_addRight]
-    push_cast
-    ring
 
 theorem exists_E (hp : p.Prime) (hp2 : p ≠ 2) (R : Subgroup (Perm Ω))
     (hR : CFSG.Open.IsElemAbelian p R) {k : ℕ} (hk : 1 ≤ k)
@@ -1464,7 +1459,7 @@ theorem exists_E (hp : p.Prime) (hp2 : p ≠ 2) (R : Subgroup (Perm Ω))
       _ ≤ p ^ k * e := Nat.mul_le_mul_left _ he
   · push Not at hmov
     by_cases hmp : m < p
-    · refine ⟨⊥, bot_le, CFSG.Open.isElemAbelian_bot p, bot_le, bot_le,
+    · refine ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, bot_le, bot_le,
         fun y => ⟨{y}, Finset.mem_singleton_self y, ?_, bot_le⟩, 0,
         by rw [Subgroup.card_bot, pow_zero], ?_⟩
       · rw [Finset.card_singleton]
@@ -1693,7 +1688,7 @@ theorem input23_5_holds : Lemma129e.Input23_5 := by
   have hEAcard : Nat.card EA = Nat.card E :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEalt).toEquiv
   have hEArank : CFSG.Open.pRank p EA = e := by
-    have h1 := Lemma129.card_eq_pow_pRank hp hEAel
+    have h1 := Claims1116.card_eq_pow_pRank' hp hEAel
     rw [hEAcard, hEcard] at h1
     exact (Nat.pow_right_injective hp.two_le h1).symm
   have hcore : CFSG.Open.GLBCore p 2 EA = ⊤ := by
@@ -1728,7 +1723,7 @@ theorem input23_5_holds : Lemma129e.Input23_5 := by
       have hFAcard : Nat.card FA = Nat.card F :=
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hFE.trans hEalt)).toEquiv
       have hFArank : 2 ≤ CFSG.Open.pRank p FA := by
-        have h1 := Lemma129.card_eq_pow_pRank hp hFAel
+        have h1 := Claims1116.card_eq_pow_pRank' hp hFAel
         rw [hFAcard] at h1
         rw [hEcard, h1, ← pow_add] at hFi
         have := (Nat.pow_le_pow_iff_right hp.one_lt).1 hFi
@@ -1806,7 +1801,7 @@ theorem le_normalizer_deltaTwo {p : ℕ} {X D : Subgroup G} (hDX : D ≤ X) (hD 
       d * z * d⁻¹ ∈ pCoreOf 2 (X ⊓ Subgroup.centralizer ({e} : Set G)) := by
     intro e he z
     have hdC : d ∈ X ⊓ Subgroup.centralizer ({e} : Set G) :=
-      ⟨hDX hd, Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hD hd he)⟩
+      ⟨hDX hd, Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hD hd he)⟩
     exact Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hdC) z
   simp only [Lemma129.deltaTwo, Subgroup.mem_iInf]
   exact ⟨fun h e he he1 => (hkey e he y).1 (h e he he1),
@@ -1822,7 +1817,7 @@ theorem inDelta_deltaTwo {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D : Subgrou
     push Not at h
     exact hD1 ((Subgroup.eq_bot_iff_forall D).2 h)
   refine ⟨hDX, hD, hD1, ?_, fun e he he1 =>
-    (hle e he he1).trans (Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _)⟩
+    (hle e he he1).trans (p131_pCore_le_glaPPrime hp hp2 _)⟩
   exact (hle e₀ he₀ he₀1).trans ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left)
 
 theorem input19_1_two_holds : Lemma129.Input19_1_two := by
@@ -1909,7 +1904,7 @@ theorem input19_1_two_holds : Lemma129.Input19_1_two := by
         have hI : ∀ ε : MulAut (barOf p K), ε ∈ Subgroup.normalizer
             ((innerAut (barOf p K) : Subgroup (MulAut (barOf p K))) : Set (MulAut (barOf p K))) := by
           intro ε
-          rw [(Subgroup.normalizer_eq_top_iff).2 (Lemma123.innerAut_normal _)]
+          rw [(Subgroup.normalizer_eq_top_iff).2 (Inputs27.innerAut_normal_local _)]
           exact Subgroup.mem_top _
         rw [Subgroup.mem_normalizer_iff]
         intro t

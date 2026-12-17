@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O2Geo
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -54,7 +55,7 @@ theorem not_image_eq_That (hB : B3FactsO H M S) (hBl : B3Block H M S) (hC1 : Ort
   have hΛ : ∀ (q : G) (hq : q ∈ Qv μ),
       Dx.Ψ ⟨q, hQx hq⟩ ∈ S5That ↔ Dy.Ψ ⟨q, hQy hq⟩ ∈ S5That := by
     intro q hq
-    have hqSx : q ∈ stab μ ⊓ stab x := ⟨N37.Qv_le_stab_self μ hq, hQx hq⟩
+    have hqSx : q ∈ stab μ ⊓ stab x := ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self μ hq, hQx hq⟩
     rw [← Dx.kerX ⟨q, hQx hq⟩ hqSx]
     constructor
     · intro h
@@ -118,10 +119,10 @@ theorem key (hB : B3FactsO H M S) (hBl : B3Block H M S) (hC1 : OrthC1 H M S) {x 
   have hNT : N ≤ S5That := by
     rintro _ ⟨v, hv, rfl⟩
     have hv' : (v : G) ∈ Vn x := Subgroup.mem_subgroupOf.mp hv
-    refine (Dy.kerU v ⟨N37.Qv_le_stab_self μ (hVxQ hv'), v.2⟩).mp fun u hu => ?_
+    refine (Dy.kerU v ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self μ (hVxQ hv'), v.2⟩).mp fun u hu => ?_
     have hc : (v : G) * u = u * (v : G) :=
-      N37.elemAbelian_comm (hBl.elemAbelian_vn x) hv' hu.1
-    rw [comm_eq_one_iff.mpr hc]
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hBl.elemAbelian_vn x) hv' hu.1
+    rw [comm_eq_one_iff'.mpr hc]
     exact (Zv y).one_mem
   have hNn : ∀ s ∈ S5Syl, ∀ b ∈ N, s * b * s⁻¹ ∈ N := by
     intro s hs b hb
@@ -134,7 +135,7 @@ theorem key (hB : B3FactsO H M S) (hBl : B3Block H M S) (hC1 : OrthC1 H M S) {x 
     exact ⟨_, hmem, by simp [map_mul, map_inv]⟩
   have hdist : dist x y = 2 := N37.dist_eq_two_of_nbrs hx hy hxy
   have hN0 : N ≠ ⊥ := by
-    obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hBl.not_vn_le_qv x y hxf hdist)
+    obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.mp (hBl.not_vn_le_qv x y hxf hdist)
     intro hbot
     have hmem : Dy.Ψ ⟨v, hVxy hvV⟩ ∈ N := ⟨_, Subgroup.mem_subgroupOf.mpr hvV, rfl⟩
     rw [hbot, Subgroup.mem_bot] at hmem

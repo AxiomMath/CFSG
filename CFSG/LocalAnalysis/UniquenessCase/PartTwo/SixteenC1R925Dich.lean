@@ -17,7 +17,7 @@ theorem r925_dich (hOdd : OddIdxAll) {Γ : Type} [Group Γ] [Finite Γ] {Y K M :
   have hDM : D ≤ M := hDY.trans h.y_le
   exact hOdd (ModO3p Γ) (K.map (toModO3p Γ)) (K.map (toModO3p Γ) ⊓ M.map (toModO3p Γ))
     (Y.map (toModO3p Γ)) (D.map (toModO3p Γ)) (r925_kbar_kgroup h) (r925_kbar_simple h)
-    (r925_kbar_nonabelian h) (r925_kbar_pRank h) inf_le_left
+    (r925_kbar_nonabelian h) (r925_kbar_pRank_aux h) inf_le_left
     (fun heq => hnot (inf_eq_left.mp heq))
     (r925_odd_relIndex_map (toModO3p Γ) (QuotientGroup.mk'_surjective _) h.normal_k h.m_odd)
     (r925_card_map_eq_three hJ hD3) (Subgroup.map_mono hDY)

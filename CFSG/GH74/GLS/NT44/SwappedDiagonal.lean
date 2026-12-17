@@ -6,6 +6,8 @@ import CFSG.GH74.GLS.Bg.Pu5.BalADiag
 import CFSG.GH74.GLS.Bg.Pu5.ZStructBasic
 import CFSG.GH74.GLS.Bg.Pu5.LPTPAbs
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 set_option autoImplicit false
 
@@ -46,8 +48,8 @@ theorem swapped_diagonal_involution_mem_layer_not_mem_core
   set D : Subgroup G := Cx ⊓ Cy with hD
   set z0 : G := u * (y * u * y⁻¹) with hz0def
   set v : G := y * u * y⁻¹ with hvdef
-  have hysq : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy2
-  have husq : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+  have hysq : y * y = 1 := mul_self_of_orderOf_eq_two hy2
+  have husq : u * u = 1 := mul_self_of_orderOf_eq_two hu2
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hysq
   have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right husq
   have hyCx : y ∈ Cx := by
@@ -79,8 +81,8 @@ theorem swapped_diagonal_involution_mem_layer_not_mem_core
   have huv : u * v = v * u :=
     comm_of_mem_cSec hT2 huT hvT huK (hlecs hvconj)
   have hv2 : orderOf v = 2 := by
-    rw [hvdef, orderOf_conj_eq' y u, hu2]
-  have hvsq : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv2
+    rw [hvdef, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq y u, hu2]
+  have hvsq : v * v = 1 := mul_self_of_orderOf_eq_two hv2
   have hz0eq : z0 = u * v := by
     rw [hz0def, hvdef]
   have hz0sq : z0 * z0 = 1 := by
@@ -180,7 +182,7 @@ theorem swapped_diagonal_involution_mem_layer_not_mem_core
       have hdvd : Nat.card ↥M ∣ Nat.card (pPrimeCoreOf 2 (IDiag y K)) := by
         rw [hcard]
         exact Subgroup.card_map_dvd _ _
-      exact (TwoThin.card_pPrimeCoreOf_odd (IDiag y K)).of_dvd_nat hdvd
+      exact (Stage2.Signalizer.L52Two.odd_card_O (IDiag y K)).of_dvd_nat hdvd
     have hcomm : ∀ q ∈ (swapDiag hAB).range, ⁅q, gbar⁆ ∈ M := by
       intro q hq
       have hqI : q ∈ ((IDiag y K).subgroupOf Cx).map π := by
@@ -194,7 +196,7 @@ theorem swapped_diagonal_involution_mem_layer_not_mem_core
         (show ⁅(c : G), z0⁆ ∈ (pPrimeCore 2 ↥(IDiag y K)).map (IDiag y K).subtype from hcO)
       have hmemM : ψ o ∈ M := Subgroup.mem_map_of_mem ψ ho
       have hcommI : ⁅(c : G), z0⁆ ∈ IDiag y K :=
-        TwoThin.pPrimeCoreOf_le (IDiag y K) hcO
+        Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (IDiag y K) hcO
       have hψ : ψ o = ⁅π c, gbar⁆ := by
         have h1 : (⟨(o : G), hIDCx o.2⟩ : ↥Cx) =
             ⟨⁅(c : G), z0⁆, hIDCx hcommI⟩ := Subtype.ext hoz
@@ -288,7 +290,7 @@ theorem swapped_diagonal_involution_mem_layer_not_mem_core
     rw [h1]
     exact (CFSG.GH74.GLS.Stage1.Thm2.Recip.O22 Cy).one_mem
   have hz0ord : orderOf z0 = 2 :=
-    orderOf_eq_two_of_mul_self_eq_one hz0sq hz0ne
+    orderOf_eq_two' hz0sq hz0ne
   have hconj : u * y * u⁻¹ = y * z0 := by
     calc u * y * u⁻¹ = u * y * u := by rw [huinv]
       _ = z0 * y := by rw [hz0def, hvdef]; group

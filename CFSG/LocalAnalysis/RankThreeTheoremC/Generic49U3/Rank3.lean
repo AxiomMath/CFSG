@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Struct
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.CenterCard
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Absorb
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -37,15 +38,15 @@ theorem u3_rank3_plane_cube {p : ℕ} [Fact p.Prime] {J E₂ : Subgroup G} {x c 
     sup_le (fun e he => Subgroup.mem_centralizer_singleton_iff.mpr (hxJc e (hE₂J he)))
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl))
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · refine CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hcp)
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hxp) ?_
+  · refine IsElemAbelian.sup_of_commute
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) ?_
     rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
     exact (Commute.zpow_zpow (hxJc c hcJ : Commute c x) m n).eq
   · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (Subgroup.zpowers c) hxp hxc
       (fun e he => hxJc e (hcz he)), Nat.card_zpowers, orderOf_eq_prime hcp hc1, sq]
-  · refine CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hE₂e
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hxp) ?_
+  · refine IsElemAbelian.sup_of_commute hE₂e
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) ?_
     rintro a ha b ⟨n, rfl⟩
     exact (Commute.zpow_right (hxJc a (hE₂J ha) : Commute a x) n).eq
   · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp E₂ hxp hxE₂
@@ -99,11 +100,11 @@ theorem u3_rank3_absorb (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLoca
     refine ⟨⟨fun a b => ?_⟩⟩
     exact Subtype.ext (hZc a.1 (hcon a.1 a.2) b.1 b.2)
   have hZe : IsElemAbelian p (u3ZT P x J : Subgroup G) :=
-    CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mpr
+    EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr
       ⟨fun a ha b hb => hZc a ha b (hZT hb), fun y hy => hTexp y (hZT hy)⟩
   have hE₂e : IsElemAbelian p (u3ZT P x J ⊔ Subgroup.zpowers t : Subgroup G) := by
-    refine CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hZe
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers (hTexp t htT)) ?_
+    refine IsElemAbelian.sup_of_commute hZe
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hTexp t htT)) ?_
     rintro a ha b ⟨n, rfl⟩
     exact (Commute.zpow_right (hZc a ha t htT : Commute a t) n).eq
   have hE₂c : Nat.card (u3ZT P x J ⊔ Subgroup.zpowers t : Subgroup G) = p ^ 2 := by

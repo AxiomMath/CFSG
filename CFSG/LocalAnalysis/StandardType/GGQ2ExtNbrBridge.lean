@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtCoverFrame
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6Frame
 public import CFSG.LocalAnalysis.StandardType.GGQTwoK1OfI1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.StandardType.GGQ2Frame
 
 open CFSG CFSG.Assembly Module
 open CFSG.StandardType.QTwoD6
-
-private theorem extNbrBr_reindex_refl {B : Type*} (M : CoxeterMatrix B) :
-    M.reindex (Equiv.refl B) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
 
 theorem extNbrBridge (R : RawFrameData) : ExtNbrBridge R := by
   intro hLB hP G _ _ B Bs x L D J hS hI1 y K hnb real hyBs k hkadm hkcomp _ W hW
@@ -42,13 +40,13 @@ theorem extNbrBridge (R : RawFrameData) : ExtNbrBridge R := by
     · intro hb
       have hb' := (ggQ2d6_model_span_iff (p := 3) real.coord hyBs b).mp hb
       have hby : (b : G) ∈ Subgroup.zpowers y :=
-        (ggQ2d6_zpowers_subtype_iff hyBs b).mpr hb'
+        (gg2ldml_zpowers_subtype_iff hyBs b).mpr hb'
       have htr := (hnb.1.2.2.2.2.2 (b : G)).mpr hby
       exact ⟨b.2, htr.2.1, htr.2.2⟩
     · intro hb
       have hby : (b : G) ∈ Subgroup.zpowers y := hK1 y K hnb (b : G) hb.1 hb.2.2
       have hb' : b ∈ Subgroup.zpowers (⟨y, hyBs⟩ : ↥Bs) :=
-        (ggQ2d6_zpowers_subtype_iff hyBs b).mp hby
+        (gg2ldml_zpowers_subtype_iff hyBs b).mp hby
       exact (ggQ2d6_model_span_iff (p := 3) real.coord hyBs b).mpr hb'
   let N : GGQ2NbrDatum 3 Bs K :=
     { Λ := W.ι
@@ -68,7 +66,7 @@ theorem extNbrBridge (R : RawFrameData) : ExtNbrBridge R := by
   refine ⟨N, Equiv.refl W.ι, ?_, ?_, ?_, ?_, ?_⟩
   · intro i j
     rfl
-  · exact (extNbrBr_reindex_refl W.coxeter).symm
+  · exact (ggBCDE_reindex_refl W.coxeter).symm
   · rfl
   · rfl
   · rfl

@@ -159,7 +159,7 @@ omit hK3 hN in
 theorem exists_not_mem_Ebar : ∃ x ∈ S.Lbar g, x ∉ Ebar S g K := by
   by_contra hcon
   push Not at hcon
-  apply cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  apply Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   apply hfpf
   intro k hk
   have hkN : k ∈ normalizer (S.Lbar g : Set S.O) := by

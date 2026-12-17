@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterSwapTOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_sylow : ∃ S : Sylow 2 G, (S : Subgroup G) = swapS₂ P U T := b
   have hL := hW.level
   obtain ⟨K, _, _, _, v, μ, hK, hc, hμ⟩ := hS.exists_coords
   have hcT : ∀ τ ∈ T, z * τ * z⁻¹ ∈ swapS₂ P U T := fun τ hτ =>
-    (mem_normalizer_iff.mp hzN τ).mp (hW.le_S₂ (mem_sup_right hτ))
+    (mem_normalizer_iff.mp hzN τ).mp (hW.le_S₂ (Subgroup.mem_sup_right hτ))
   have hSUP' : U ⊔ T ≤ P' := hW.le_S₂.trans hSP'
   rcases hW.conj_mem_cases hcT with h1 | h1
   · exact hzS (hW.le_S₂ (hL.muOne_mem_sup_of_conj hS hc hW.mu hK hμ hP'2 hSUP' hzP' h1))
@@ -51,7 +52,7 @@ theorem exists_sylow : ∃ S : Sylow 2 G, (S : Subgroup G) = swapS₂ P U T := b
       exact mul_mem (inv_mem h2) h1
     obtain ⟨c₁, hc₁T, hc₁⟩ := hL.muOneCent_exists_conj_eq hS hc hW.mu hK hμ hW.w_mem hW.w_sq
       hW.w_not_mem hW.w_cent hzTS h1
-    have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ (mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T)))
+    have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ (Subgroup.mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T)))
     have hy : s⁻¹ * c₁ * z ∈ T := by
       refine U3C1OuterLevelData.norm_mem_T_of_commute hS hP'2
         ((le_sup_right : T ≤ U ⊔ T).trans hSUP')
@@ -65,7 +66,7 @@ theorem exists_sylow : ∃ S : Sylow 2 G, (S : Subgroup G) = swapS₂ P U T := b
         _ = t * (s⁻¹ * c₁ * z) := by rw [e]
     apply hzS
     rw [show z = c₁⁻¹ * s * (s⁻¹ * c₁ * z) by group]
-    exact mul_mem (mul_mem (inv_mem hc₁S) hW.s_mem_S₂) (hW.le_S₂ (mem_sup_right hy))
+    exact mul_mem (mul_mem (inv_mem hc₁S) hW.s_mem_S₂) (hW.le_S₂ (Subgroup.mem_sup_right hy))
 
 theorem false : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -86,9 +87,9 @@ theorem false : False := by
   set H₀ := U₁ ⊔ zpowers (t * w) with hH₀def
   set Q := H₀ ⊔ zpowers s with hQdef
   have hU₁Q : U₁ ≤ Q := le_sup_left.trans le_sup_left
-  have htwQ : t * w ∈ Q := mem_sup_left (mem_sup_right (mem_zpowers _))
-  have hsQ : s ∈ Q := mem_sup_right (mem_zpowers s)
-  have htS₂ : t ∈ S₂ := hW.le_S₂ (mem_sup_right hW.t_mem)
+  have htwQ : t * w ∈ Q := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+  have hsQ : s ∈ Q := Subgroup.mem_sup_right (mem_zpowers s)
+  have htS₂ : t ∈ S₂ := hW.le_S₂ (Subgroup.mem_sup_right hW.t_mem)
   have htw' : t⁻¹ * w ∈ Q := by rw [htinv]; exact htwQ
   have htN : ∀ u ∈ U₁, t⁻¹ * u * t ∈ U₁ := fun u hu => by
     have := (mem_normalizer_iff.mp (hL.T_le (inv_mem hW.t_mem)) u).mp hu
@@ -127,12 +128,12 @@ theorem false : False := by
     rw [h2, inf_of_le_left le_sup_left, hL.muOne_card_U₁ hS] at h3
     omega
   have hH₀S : H₀ ≤ U ⊔ T :=
-    sup_le (hL.U₁_le.trans le_sup_left) (zpowers_le.mpr (mem_sup_right htwT))
+    sup_le (hL.U₁_le.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right htwT))
   have hsH₀ : s ∉ H₀ := fun h' => hsS (hH₀S h')
   have hsN : s ∈ normalizer (H₀ : Set G) := by
     refine mem_normalizer_of_forall_inv_mul_mul_mem fun y hy => ?_
     rw [hH₀def, sup_comm] at hy
-    obtain ⟨a, ha, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr htwN) hy
+    obtain ⟨a, ha, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr htwN) hy
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
     have e1 : s⁻¹ * (t * w) * s = t * w := by
       calc s⁻¹ * (t * w) * s = s⁻¹ * (s * (t * w) * s⁻¹) * s := by rw [hstw]
@@ -144,15 +145,15 @@ theorem false : False := by
       have := hW.conj_U₁ (inv_mem hW.s_mem_S₂) hu
       rwa [inv_inv] at this
     rw [show s⁻¹ * ((t * w) ^ k * u) * s = (s⁻¹ * (t * w) ^ k * s) * (s⁻¹ * u * s) by group, e2]
-    exact mul_mem (mem_sup_right (zpow_mem (mem_zpowers _) k)) (mem_sup_left hu')
+    exact mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k)) (Subgroup.mem_sup_left hu')
   have hss : s * s ∈ H₀ := by
     have htw₀ : t * w⁻¹ ∉ U₁ := hW.not_mem_U₁_of_mem_T (mul_mem hW.t_mem (inv_mem hW.w_mem))
       hW.t_mul_w_inv_not_mem_T₁
-    have hs2' : s * s ∈ U ⊔ T := by rw [← sq]; exact mem_sup_right hs2
+    have hs2' : s * s ∈ U ⊔ T := by rw [← sq]; exact Subgroup.mem_sup_right hs2
     have hst' : s * t⁻¹ * s⁻¹ = w⁻¹ := by rw [← hW.conj_t]; group
     have hsw' : s * w⁻¹ * s⁻¹ = t⁻¹ := by rw [← hW.conj_w]; group
     rcases hW.mem_U₁_cases hs2' with h1 | h1 | h1 | h1
-    · exact mem_sup_left h1
+    · exact Subgroup.mem_sup_left h1
     · exfalso
       have h2 : s * s * w⁻¹ ∈ U₁ := by
         have := hW.conj_s_U₁ _ h1
@@ -168,7 +169,7 @@ theorem false : False := by
       rw [show t * w⁻¹ = (s * s * t⁻¹)⁻¹ * (s * s * w⁻¹) by group]
       exact mul_mem (inv_mem h2) h1
     · rw [show s * s = (s * s * (t * w)⁻¹) * (t * w) by group]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers _))
   have hQcard : Nat.card Q = 4 * (2 ^ f) ^ 5 := by
     have h2 := relIndex_sup_zpowers_eq_two_of_mul_self_mem hsH₀ hsN hss
     have h3 := relIndex_mul_card (H := H₀) (K := Q)
@@ -188,7 +189,7 @@ theorem false : False := by
   have htQt : ∀ q ∈ Q, t * q * t⁻¹ ∈ Q := by
     intro q hq
     have hqS : q ∈ S₂ := (sup_le (sup_le (hL.U₁_le.trans le_sup_left |>.trans hW.le_S₂)
-      (zpowers_le.mpr (hW.le_S₂ (mem_sup_right htwT)))) (zpowers_le.mpr hW.s_mem_S₂)) hq
+      (zpowers_le.mpr (hW.le_S₂ (Subgroup.mem_sup_right htwT)))) (zpowers_le.mpr hW.s_mem_S₂)) hq
     rcases hcov _ (mul_mem (mul_mem htS₂ hqS) (inv_mem htS₂)) with h1 | h1
     · exact h1
     · exfalso

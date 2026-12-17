@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOResGrp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -12,8 +14,7 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (isSubnormal_subgroupOf_of_normalizes
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (isSubnormal_subgroupOf_of_normalizes)
 
 variable {K : Type} [Field K] {d : ℕ}
 
@@ -136,9 +137,9 @@ theorem cent_fix (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       have hl' : (l : GL (Fin d) K) ∈ L i := mem_subgroupOf.1 hl
       simpa using hLn _ hx' _ hl'
     have hc := commute_of_mem_pPrimeCore ((map_mono hLF).trans hle) hQim hQsub
-      (even_card_of_isQuasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
+      (GH74.GLS.Prop27.even_card_of_quasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change _ * conjProjH (matrixDerived (oQ R)) Y * _ = conjProjH (matrixDerived (oQ R)) Y
     rw [hc, mul_inv_cancel_right]
   have hFsup : F ≤ MonoidHom.eqLocus ((oκ (oQ R) g').toMonoidHom.comp

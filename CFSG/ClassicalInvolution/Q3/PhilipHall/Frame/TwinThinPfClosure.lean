@@ -61,11 +61,6 @@ theorem zOf_emb (α : Finset (Fin n)) (h : α.card = 4) : zOf (emb α h) = ofVec
   rw [zOf_vec_apply]
   exact if_congr (by rw [range_emb]; rfl) rfl rfl
 
-theorem ofVec_comm (v w : Fin n → ZMod 2) : ofVec v * ofVec w = ofVec w * ofVec v := by
-  refine Wr.ext (funext fun i => ?_) rfl
-  show v i + w ((1 : Equiv.Perm (Fin n)).symm i) = w i + v ((1 : Equiv.Perm (Fin n)).symm i)
-  exact add_comm _ _
-
 theorem ofPerm_comm_indV {σ : Equiv.Perm (Fin n)} {α : Finset (Fin n)}
     (hα : α.map σ.toEmbedding = α) : ofPerm σ * ofVec (indV α) = ofVec (indV α) * ofPerm σ := by
   refine Wr.ext (funext fun i => ?_) rfl

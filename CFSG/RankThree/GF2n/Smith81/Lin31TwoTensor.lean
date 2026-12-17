@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Lin31TwoAlg
 public import CFSG.ClassicalGroups.SpecialLinear.Transitive
 public import CFSG.RankThree.GF2n.Smith81.TiD2Alg
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -115,7 +116,7 @@ private theorem vanish_of_det_eq_zero [AddCommGroup K] (q : Matrix (Fin 2) (Fin 
     q X = 0 := by
   by_cases h0 : X = 0
   · rw [h0, hq0]
-  · obtain ⟨n, u, -, -, rfl⟩ := exists_vecMulVec_of_det_eq_zero h0 hX
+  · obtain ⟨n, u, -, -, rfl⟩ := ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero h0 hX
     exact vanish_vecMulVec q b hinv hadd hb hq0 ht0 ht1 n u
 
 private theorem eq_diag_det [Zero K] (q : Matrix (Fin 2) (Fin 2) F → K)

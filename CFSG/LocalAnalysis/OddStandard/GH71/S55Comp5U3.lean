@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Tr
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3U3
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Typ
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem not_dvd_index_two {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hrp : r ≠ 
     · exact (C5.cyc2_excl hp5 hq1 h1).2.2.2.2.1
   intro hd
   rcases (Nat.Prime.dvd_mul hp).1 hd with hd | hd
-  · exact C5.not_dvd_pow hp h.prime hrp (by rw [← pow_mul] at hd; exact hd)
+  · exact not_dvd_pow hp h.prime hrp (by rw [← pow_mul] at hd; exact hd)
   · exact h6 hd
 
 include h in
@@ -79,7 +80,7 @@ theorem comp5Concl_psu3_block (hr2 : r ≠ 2) {p : ℕ} (hp : p.Prime) (hp5 : 5 
     exact not_dvd_index_two h hp hp5 hrp hpq
   · have e3 := card_statedSU_three_int h
     rw [CFSG.RankThree.SubgroupLists.card_statedSU_two hK]
-    have hq3' := C5.three_le_pow h.prime hr2 h.one_le
+    have hq3' := three_le_prime_pow h.prime hr2 h.one_le
     generalize r ^ f = q at e3 hq3' ⊢
     have hq1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
     zify [hq1]
@@ -131,7 +132,7 @@ theorem comp5Concl_psu3
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K r := h.charP
   have hq1 : 1 ≤ r ^ f := Nat.one_le_pow _ _ h.prime.pos
-  rcases dvd_cases_three hp hq1 (C5.not_dvd_pow hp h.prime hrp) (dvd_card_three h hy) with
+  rcases dvd_cases_three hp hq1 (not_dvd_pow hp h.prime hrp) (dvd_card_three h hy) with
     h1 | h2 | h6
   · exact comp5Concl_psu3_block h hr2 hp hp5 hrp (Or.inl h1) hy hyr
   · exact comp5Concl_psu3_block h hr2 hp hp5 hrp (Or.inr h2) hy hyr

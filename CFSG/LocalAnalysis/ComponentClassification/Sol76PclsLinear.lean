@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsLift
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Sp4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,52 +54,6 @@ theorem slSign_not_mem_center {ε : Fin n → K} (hε : ∏ i, ε i = 1) {i j : 
   change r = (diagonal ε) j j at hj
   rw [diagonal_apply_eq] at hi hj
   exact hij (hi.symm.trans hj)
-
-theorem eq_one_or_neg_one_of_mul_self_sl2 (h2 : (2 : K) ≠ 0)
-    {A : Matrix.SpecialLinearGroup (Fin 2) K} (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  have hdet := A.prop
-  rw [det_fin_two] at hdet
-  have hm := congrArg
-    (fun B : Matrix.SpecialLinearGroup (Fin 2) K => (B : Matrix (Fin 2) (Fin 2) K)) hA
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at hm
-  have h00 := congrFun (congrFun hm 0) 0
-  have h01 := congrFun (congrFun hm 0) 1
-  have h10 := congrFun (congrFun hm 1) 0
-  have h11 := congrFun (congrFun hm 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  set a := (A : Matrix (Fin 2) (Fin 2) K) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) K) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) K) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) K) 1 1
-  have htr : a + d ≠ 0 := by
-    intro htr
-    have hd : d = -a := by linear_combination htr
-    rw [hd] at hdet
-    apply h2
-    linear_combination -h00 - hdet
-  have hb : b = 0 := by
-    have : b * (a + d) = 0 := by linear_combination h01
-    exact (mul_eq_zero.mp this).resolve_right htr
-  have hc : c = 0 := by
-    have : c * (a + d) = 0 := by linear_combination h10
-    exact (mul_eq_zero.mp this).resolve_right htr
-  rw [hb, hc] at hdet h00 h11
-  have had : a = d := by
-    have h1 : a * a = 1 := by linear_combination h00
-    have h2' : a * d = 1 := by linear_combination hdet
-    have : a * (a - d) = 0 := by linear_combination h1 - h2'
-    have ha0 : a ≠ 0 := fun h => by rw [h, zero_mul] at h1; exact zero_ne_one h1
-    exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left ha0)
-  have ha2 : a * a = 1 := by linear_combination h00
-  rcases mul_self_eq_one_iff.mp ha2 with ha | ha
-  · left
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [a, b, c, d, ← had, ha, hb, hc] at *
-  · right
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [a, b, c, d, ← had, ha, hb, hc] at *
 
 theorem prod_update_neg_one (i : Fin n) :
     ∏ j, (Function.update (1 : Fin n → K) i (-1)) j = -1 := by
@@ -191,13 +148,6 @@ section Covers
 
 variable {Q : Type} [Group Q]
 
-theorem ker_quotientMap {S : Type*} [Group S] (e : Q ⧸ center Q ≃* S) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (center Q))).ker = center Q := by
-  ext y
-  rw [MonoidHom.mem_ker]
-  change e (QuotientGroup.mk y) = 1 ↔ _
-  rw [map_eq_one_iff e e.injective, QuotientGroup.eq_one_iff]
-
 theorem surjective_of_lift {G S : Type*} [Group G] [Group S] (hperf : Group.IsPerfect Q)
     {πG : G →* S} {πQ : Q →* S} (hπG : Function.Surjective πG) (hkerQ : πQ.ker ≤ center Q)
     {τ : G →* Q} (hτ : ∀ g, πQ (τ g) = πG g) : Function.Surjective τ := by
@@ -210,7 +160,7 @@ theorem surjective_of_lift {G S : Type*} [Group G] [Group S] (hperf : Group.IsPe
     refine commutator_le.mpr fun y₁ _ y₂ _ => ?_
     obtain ⟨x₁, c₁, hc₁, rfl⟩ := hτZ y₁
     obtain ⟨x₂, c₂, hc₂, rfl⟩ := hτZ y₂
-    rw [commutatorElement_mul_central hc₁ hc₂, ← map_commutatorElement]
+    rw [sd_commutator_mul_central hc₁ hc₂, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hle
   exact MonoidHom.range_eq_top.mp hle
@@ -223,7 +173,7 @@ theorem three_le_pRank_of_PSL [Finite Q] (hO : pPrimeCore 2 Q = ⊥) {z : Q} (hz
   set πQ := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hπQ
   have hπQs : Function.Surjective πQ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hkerQ := ker_quotientMap e
-  have h2 : IsPGroup 2 πQ.ker := hkerQ ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 πQ.ker := hkerQ ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   set πG : Matrix.SpecialLinearGroup (Fin (m + 1)) K →* StatedProj (StatedSL (m + 1) K) :=
     (projectiveSpecialLinearGroupEquivStatedProj (m + 1) K).toMonoidHom.comp
       (QuotientGroup.mk' (center _)) with hπG
@@ -252,7 +202,7 @@ theorem three_le_pRank_of_PSp [Finite Q] (hO : pPrimeCore 2 Q = ⊥) {z : Q} (hz
   set πQ := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hπQ
   have hπQs : Function.Surjective πQ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hkerQ := ker_quotientMap e
-  have h2 : IsPGroup 2 πQ.ker := hkerQ ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 πQ.ker := hkerQ ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   set πG : StatedSp r K →* StatedProj (StatedSp r K) := QuotientGroup.mk' _ with hπG
   have hπG1 : ∀ x, πG x = 1 ↔ x ∈ (StatedScalars (Fin r ⊕ Fin r) K).subgroupOf (StatedSp r K) :=
     fun x => by rw [hπG, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -277,7 +227,7 @@ theorem pRank_le_one_of_PSL_two [Finite Q] (hQ : IsQuasisimple Q) (hO : pPrimeCo
   set πQ := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hπQ
   have hπQs : Function.Surjective πQ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hkerQ := ker_quotientMap e
-  have h2 : IsPGroup 2 πQ.ker := hkerQ ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2 : IsPGroup 2 πQ.ker := hkerQ ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   set πG : Matrix.SpecialLinearGroup (Fin 2) K →* StatedProj (StatedSL 2 K) :=
     (projectiveSpecialLinearGroupEquivStatedProj 2 K).toMonoidHom.comp
       (QuotientGroup.mk' (center _)) with hπG
@@ -332,7 +282,7 @@ theorem pRank_le_one_of_PSL_two [Finite Q] (hQ : IsQuasisimple Q) (hO : pPrimeCo
   · intro y hy
     obtain ⟨x, rfl⟩ := hτs y
     have hx2 : x * x = 1 := hτinj (by rw [map_mul, ← pow_two, hy, map_one])
-    rcases eq_one_or_neg_one_of_mul_self_sl2 h2K hx2 with rfl | rfl
+    rcases eq_one_or_neg_of_mul_self h2K hx2 with rfl | rfl
     · rw [map_one]; exact one_mem _
     · exact mem_zpowers _
 

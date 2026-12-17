@@ -151,8 +151,8 @@ theorem weyl_pair_conj (k : Fin D.rank) {β : Fin D.rank → ℤ} (hβ : β ∈ 
     (Steinberg.weylElement x k (Units.mk0 t ht) * Steinberg.weylElement x k (-1)) * x β u *
       (Steinberg.weylElement x k (Units.mk0 t ht) * Steinberg.weylElement x k (-1))⁻¹ =
       x β (t ^ (∑ m, D.cartan k m * β m) * u) := by
-  have hk : D.cartan k k = 2 := D.isFiniteType.apply_self k
-  have hβ' : reflection D.cartan k β ∈ D.roots := reflection_mem_roots k hβ
+  have hk : D.cartan k k = 2 := D.isFiniteType.isGeneralizedCartan.diag k
+  have hβ' : reflection D.cartan k β ∈ D.roots := StandardType.PsiDiag.reflection_mem_roots k hβ
   have hss : reflection D.cartan k (reflection D.cartan k β) = β := by
     have := congrArg (fun f => f β) (reflection_mul_self hk)
     simpa using this
@@ -182,24 +182,6 @@ end Torus
 
 section Inj
 
-theorem hElt_tv01_eq {t : F} (ht : t ≠ 0) :
-    (hElt (tv 0 1) (tv 1 0) t : SL(3, F)) =
-      (tv 0 1 t * tv 1 0 (-t⁻¹) * tv 0 1 t) * (tv 0 1 (-1) * tv 1 0 1 * tv 0 1 (-1)) := by
-  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
-  rw [cm_h01 ht]
-  simp only [map_mul, cm_tv01, cm_tv10, Matrix.mul_fin_three]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [ht]
-
-theorem hElt_tv12_eq {t : F} (ht : t ≠ 0) :
-    (hElt (tv 1 2) (tv 2 1) t : SL(3, F)) =
-      (tv 1 2 t * tv 2 1 (-t⁻¹) * tv 1 2 t) * (tv 1 2 (-1) * tv 2 1 1 * tv 1 2 (-1)) := by
-  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
-  rw [cm_h12 ht]
-  simp only [map_mul, cm_tv12, cm_tv21, Matrix.mul_fin_three]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [ht]
-
 variable (hE : Steinberg.ChevalleyExtras D F x C O)
 include hE
 
@@ -213,7 +195,7 @@ theorem injective_of_sl3_torus {i j k : Fin D.rank} {ρ : SL(3, F) →* K}
     refine ⟨tv 0 1 1, ?_⟩
     rw [(hi 1).1]
     intro h
-    have := x_injective' hE (single_mem_roots i) (h.trans (x_zero hE (single_mem_roots i)).symm)
+    have := x_injective' hE (single_mem_roots i) (h.trans (Steinberg.ChevalleyExtras.x_zero hE (single_mem_roots i)).symm)
     exact one_ne_zero this
   have hker : g ∈ Subgroup.center SL(3, F) :=
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple

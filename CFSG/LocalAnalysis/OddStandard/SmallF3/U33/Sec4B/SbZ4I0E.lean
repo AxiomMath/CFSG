@@ -33,7 +33,7 @@ theorem z4i_comm_E_mem_Y (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {e q : G}
   refine ⟨mul_mem haQ (inv_mem hq), ?_⟩
   rw [Commute.mul_pow hcommQ 2, conj_pow, inv_pow, heq, mul_inv_cancel]
 
-private theorem t_comm_Q_mem (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {q : G}
+public theorem t_comm_Q_mem (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {q : G}
     (hq : q ∈ ctxQ t tau x₁ x₂ rho) : t * q * t⁻¹ * q⁻¹ ∈ ctxYq t tau x₁ x₂ rho := by
   obtain ⟨V', v₁, v₂, hV, hVcard, hQeq, hbV, hYeq, -⟩ := hz.data_V
   have hcl : q ∈ Subgroup.closure ((baseGrp x₁ x₂ : Set G) ∪ (V' : Set G)) := by
@@ -91,10 +91,6 @@ private theorem t_comm_Q_mem (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {q : G}
       hcl
   exact key.2
 
-theorem z4i_t_comm_mem_Y (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {q : G}
-    (hq : q ∈ ctxQ t tau x₁ x₂ rho) : t * q * t⁻¹ * q⁻¹ ∈ ctxYq t tau x₁ x₂ rho :=
-  t_comm_Q_mem hz hq
-
 theorem z4i_comm_mem_V (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {k q : G}
     (hk : k ∈ ctxKI t tau x₁ x₂ rho) (hq : q ∈ ctxQ t tau x₁ x₂ rho) :
     k * q * k⁻¹ * q⁻¹ ∈ fourGrp x₁ x₂ := by
@@ -105,7 +101,7 @@ theorem z4i_comm_mem_V (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {k q : G}
   have huY : u ∈ ctxYq t tau x₁ x₂ rho := by
     rw [hu]; exact hz.z4i_comm_E_mem_Y hkE hq
   have hwY : w ∈ ctxYq t tau x₁ x₂ rho := by
-    rw [hw]; exact z4i_t_comm_mem_Y hz hq
+    rw [hw]; exact t_comm_Q_mem hz hq
   have hcC : c ∈ ctxCQ t tau x₁ x₂ rho := by
     rw [hc]; exact hk.2.2
   have huQ : u ∈ ctxQ t tau x₁ x₂ rho := hz.Y_le_Q huY

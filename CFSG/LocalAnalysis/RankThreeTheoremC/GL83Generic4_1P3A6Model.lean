@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowTransport
 import CFSG.Adapters.LinearFieldTransport
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -116,19 +117,10 @@ private theorem inv_conj_ut (h : SL29) (c : GF9 → GF9)
     QuotientGroup.mk (um (c a))
   rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc]
 
-theorem mem_normalizer_of_conj {K : Type} [Group K] {T₀ : Subgroup K} {n : K}
-    (h : ∀ t ∈ T₀, n * t * n⁻¹ ∈ T₀) (h' : ∀ t ∈ T₀, n⁻¹ * t * n ∈ T₀) :
-    n ∈ normalizer (T₀ : Set K) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
 private theorem mk_mem_normalizer (h : SL29) (c c' : GF9 → GF9)
     (hc : ∀ a, h * um a * h⁻¹ = um (c a)) (hc' : ∀ a, h⁻¹ * um a * h = um (c' a)) :
     (QuotientGroup.mk h : PSL29) ∈ normalizer (uHom.range : Set PSL29) := by
-  refine mem_normalizer_of_conj (fun t ht => ?_) (fun t ht => ?_)
+  refine mem_normalizer_of_conj' (fun t ht => ?_) (fun t ht => ?_)
   · obtain ⟨a, rfl⟩ := mem_range_iff.mp ht
     rw [conj_ut h c hc]
     exact mem_range_iff.mpr ⟨_, rfl⟩

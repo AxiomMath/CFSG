@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidM
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidMinusFacts
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusLevi
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,7 +81,7 @@ theorem orthMinus_m123 (h4 : 4 ≤ Nat.card K) {n : ℕ} (hn : 4 ≤ n) {b c : K
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 3 := ⟨n - 3, by omega⟩
   have hSL : commutator SL(2, K) = ⊤ :=
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4).commutator_eq_top
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨h1, h2, h3⟩ := minusSyl_spec hirr hSL ht0 ht1 (j + 1)
   have hperf : commutator (StatedOmega (StatedQuadMinus (j + 1) K b c)) = ⊤ :=
     commutator_statedOmega_quadMinus_eq_top (by omega) hirr

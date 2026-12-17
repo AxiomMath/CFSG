@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdPosC13UnitaryDvdNorm
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestTypeA
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -35,12 +37,12 @@ theorem unitDvd_swap_mem_reflSet {K : Type} [Field K] {n d p : ℕ} {L' : Type} 
     simp
   · obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
     have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
-    have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+    have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
     have ht₁p : ∀ k, TypeA.ggPairVec i j ζ k ^ p = 1 := fun k =>
       TypeA.pow_ggPairVec hζ.pow_eq_one k
     obtain ⟨D₁, hD₁⟩ := exists_diagSU hM.field hpq ht₁p (TypeA.prod_ggPairVec ζ hζ0)
     let a₁ : ↥A := ⟨MulAut.conj (φ D₁), conj_mem_of_selfCent hsc hdiag hD₁ ht₁p⟩
-    have ha₁acts : ActsDiagU φ (a₁ : MulAut L') (TypeA.ggPairVec i j ζ) := actsDiagU_conj hD₁
+    have ha₁acts : ActsDiagU φ (a₁ : MulAut L') (TypeA.ggPairVec i j ζ) := LineU.actsDiagU_conj hD₁
     have ha₁p : a₁ ^ p = 1 :=
       Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hA.2 _ a₁.2)
     have hact : ∀ (a : ↥A) (t : Fin d → K), ActsDiagU φ (a : MulAut L') t →
@@ -76,7 +78,7 @@ theorem unitDvd_swap_mem_reflSet {K : Type} [Field K] {n d p : ℕ} {L' : Type} 
         rw [hcontra]
         rfl
       rw [h1] at h
-      obtain ⟨m, hmi, hmj⟩ := exists_not_mem_two hd i j
+      obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hd i j
       have hr := h.ratio_eq hM.field hd hM.ker (actsDiagU_one φ) i m
       simp [TypeA.ggPairVec_apply, hij, hmi, hmj] at hr
       exact hζinv (eq_inv_of_mul_eq_one_left hr)

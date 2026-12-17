@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidPinned
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimple
+import CFSG.Mathlib.Algebra.Field.ULift
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -45,12 +47,6 @@ theorem norm_eq_list_prod {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem entrywise_pinnedX_units (ψ : L →+* L) (γ : Fin τ.rank → ℤ) (c : L) :
-    Units.map (entrywiseHom ψ) (pinnedX τ L γ c) = pinnedX τ L γ (ψ c) :=
-  Units.ext (by
-    rw [Units.coe_map]
-    exact entrywise_pinnedX ψ γ c)
-
 theorem conj_map_pinnedX_expand (hτ : τ ≠ .G2) (ψ : L →+* L) (g : ModGL τ L) {μ : L}
     (hμ : μ ≠ 0) (α : Fin τ.rank → ℤ) :
     ∃ a b : Module.End L (RootModule τ L), a ≠ 0 ∧
@@ -83,7 +79,7 @@ theorem conj_map_pinnedX_expand (hτ : τ ≠ .G2) (ψ : L →+* L) (g : ModGL �
     · refine (finrank_range_smul_le _ _).trans ?_
       refine (finrank_range_conj_le g' _).trans ?_
       exact h2
-  · rw [map_mul, map_mul, map_inv, entrywise_pinnedX_units, ← hg']
+  · rw [map_mul, map_mul, map_inv, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, ← hg']
     rw [Units.val_mul, Units.val_mul, hAB, map_mul]
     simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, smul_smul, mul_one, hgg]
     congr 2 <;> congr 1 <;> ring
@@ -336,15 +332,6 @@ section Untwist
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
 
-theorem outer_iterate_neg (n : ℕ) (γ : Fin τ.rank → ℤ) :
-    (S.ρ : (Fin τ.rank → ℤ) → _)^[n] (-γ) = -(S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ :=
-  rho_iterate_neg S n γ
-
-theorem outer_iterate_iform (n : ℕ) (γ δ : Fin τ.rank → ℤ) :
-    iform ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ) ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] δ) =
-      iform γ δ :=
-  iform_rho_iterate S n γ δ
-
 theorem outer_exists_untwist_root {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus)
     (i : KernelComponent (rootCharHom a)) {s : ℕ} (hs : 0 < s) {θ : Fin τ.rank → ℤ}
     (hθ : θ ∈ componentRoots (rootCharHom a) i) {w : WeylGroup τ}
@@ -376,7 +363,7 @@ theorem outer_exists_untwist_root {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit �
   have hφθ' : ∀ c, iterHom S.D.step s (pinnedX τ L (-θ) c) =
       pinnedX τ L (w • -θ) (μ' * σ c) := by
     intro c
-    rw [iterHom_eq_iterate, hμ', outer_iterate_neg S, hwθ, smul_neg, hσc]
+    rw [iterHom_eq_iterate, hμ', rho_iterate_neg S, hwθ, smul_neg, hσc]
   obtain ⟨gw, hgwS, hgwM, hgwmaps⟩ := exists_lift_mem_closure_reflections (L := L) i hw
   have hhM : gw⁻¹ ∈ monomialSubgroup τ L := inv_mem hgwM
   have hπ : weylQuotientHom τ L ⟨gw⁻¹, hhM⟩ = w⁻¹ := weylQuotientHom_eq hgwmaps.inv
@@ -396,24 +383,6 @@ end Untwist
 section Main
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
-
-theorem outer_fixSubfield_card {r n : ℕ} [Fact r.Prime] [CharP L r] (hn : 0 < n)
-    (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ (r ^ n)) :
-    Finite (fixSubfield σ) ∧ Nat.card (fixSubfield σ) = r ^ n := by
-  obtain ⟨hfinset, hcardset⟩ := ncard_pow_eq_self (L := L) r n hn
-  have hset : (fixSubfield σ : Set L) = {c : L | c ^ (r ^ n) = c} := by
-    ext c
-    show c ∈ fixSubfield σ ↔ _
-    rw [mem_fixSubfield, hσ]
-    rfl
-  refine ⟨?_, ?_⟩
-  · have h1 : (fixSubfield σ : Set L).Finite := by
-      rw [hset]
-      exact hfinset
-    exact h1.to_subtype
-  · have h1 : Nat.card (fixSubfield σ) = (fixSubfield σ : Set L).ncard :=
-      Nat.card_coe_set_eq (fixSubfield σ : Set L)
-    rw [h1, hset, hcardset]
 
 theorem outer_false_of_norm_fixed (hτ : τ ≠ .G2) {a : Fin τ.rank → Lˣ}
     (hT : rootDiagUnit τ a ∈ S.D.torus) (i : KernelComponent (rootCharHom a)) {s : ℕ} [NeZero s]
@@ -586,7 +555,7 @@ theorem outer_false_of_component_fixed_by_twist (hτ : τ ≠ .G2) {a : Fin τ.r
     rw [← hs]
     exact Set.mem_image_of_mem _ hθ
   obtain ⟨w, hw, hwθ⟩ := outer_exists_smul_eq (isRootComponent_componentRoots i) hθ hθs
-    (outer_iterate_iform S s θ θ).symm
+    (iform_rho_iterate S s θ θ).symm
   obtain ⟨σ, zu, hσ, hnorm, hz⟩ := outer_exists_untwist_root S hT i hs0 hθ hw hwθ.symm
   have hσ' : ∀ c, σ c = c ^ (r ^ (f * s)) := fun c => by rw [hσ, hq, ← pow_mul]
   have hfs : 0 < f * s := Nat.mul_pos (by omega) hs0
@@ -615,7 +584,7 @@ theorem outer_false_of_component_fixed_by_twist (hτ : τ ≠ .G2) {a : Fin τ.r
     refine (hnorm i _).1 ?_
     have h1 : rootSL2 τ L θ A ∈ rootRankOneGroup τ L θ := ⟨A, rfl⟩
     rw [(exceptional_Lang_root_rank_one_torus_transport τ L hθr).1] at h1
-    exact sup_le (rootSubgroup_le_rootSpan hθ) (rootSubgroup_le_rootSpan hneg) h1
+    exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hθ) (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hneg) h1
   let θ₀ : SL2 (fixSubfield σ) →* P.S 0 :=
     ((MulAut.conj zu).toMonoidHom.comp ((rootSL2 τ L θ).comp
       (Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype))).codRestrict (P.S 0)
@@ -664,3 +633,38 @@ theorem outer_false_of_component_fixed_by_twist_of_E (hτ : τ ≠ .G2) {a : Fin
 end Main
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterQ2Three
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open scoped MatrixGroups
+variable {τ : Tag}
+
+public theorem not_isRoot_add_of_orthogonal (hsl : SimplyLacedTag τ)
+    {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β)
+    (h0 : iform α β = 0) : ¬ IsRoot τ (α + β) := by
+  intro hr
+  have hαn : iform α α = 2 := outer_iform_self_of_simplyLaced hsl hα
+  have hβn : iform β β = 2 := outer_iform_self_of_simplyLaced hsl hβ
+  have h4 : iform (α + β) (α + β) = 4 := by
+    rw [iform_add_left, iform_add_right, iform_add_right, hαn, h0,
+      iform_comm β α, h0, hβn]
+    norm_num
+  have h2 := outer_iform_self_of_simplyLaced hsl hr
+  omega
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterQ2Three

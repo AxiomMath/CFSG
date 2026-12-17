@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS09U42T
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.ThreeC
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +23,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48
 open CFSG.RankThree.PartTwo.KFacts.KS21 (torusExt pow_mul_tau card_torusExt)
 open CFSG.RankThree.PartTwo.KFacts.KS21.DFT (rot3 rot3_fixed rot3_ne powVec powVec_apply)
 open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K ζ9 ζ9_pow_nine)
-open CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43 (factorization_three_25920)
 
 noncomputable section
 
@@ -223,14 +225,6 @@ theorem exists_sylow_central {α : MulAut SU4} (hα3 : α ^ 3 = 1) (hα1 : field
   · rw [ha]; exact tau4_mem_P₀ _
   · rw [ha]; exact tau4_const_central a
 
-theorem isSimple_of_u4two {S : Type} [Group S] (h : catalogIs S S9.isU4two) : IsSimpleGroup S := by
-  obtain ⟨eS⟩ := bridge_u4two h
-  have hPS : IsSimpleGroup CFSG.GH74.Exceptional.PSp43 :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 3) 2 (by norm_num)
-      (Or.inr (Or.inl ⟨by rw [Nat.card_eq_fintype_card, ZMod.card], le_rfl⟩))
-  have := hPS
-  exact MulEquiv.isSimpleGroup eS
-
 theorem isCentralIn_of_surj {G : Type} [Group G] [Finite G] {L : Subgroup G} {M : Type} [Group M]
     [Finite M] (φ : ↥L →* M) (hφ : Function.Surjective φ) (hker : ¬ 3 ∣ Nat.card φ.ker) {y : ↥L}
     (hy : IsPGroup 3 (Subgroup.zpowers y)) (Q : Sylow 3 M) (hyQ : φ y ∈ (Q : Subgroup M))
@@ -339,7 +333,7 @@ theorem finite_psp43_three {z : CFSG.GH74.Exceptional.PSp43} (hz1 : z ≠ 1)
     (hFc : ∀ f ∈ F, z * f = f * z) (hFcard : Nat.card F = 9) :
     ∃ y ∈ F, y ≠ 1 ∧ ∃ Q : Subgroup CFSG.GH74.Exceptional.PSp43, Nat.card Q = 81 ∧ y ∈ Q ∧
       ∀ q ∈ Q, q * y = y * q := by
-  have hinj : Function.Injective psi := psi_injective'
+  have hinj : Function.Injective psi := ComponentClassification.CatFactsSmall.PSp43.psi_injective
   have hPr := range_psi_eq
   set ψ := psi with hψ
   have hSP : S.map ψ ≤ P := by rw [← hPr]; exact Subgroup.map_le_range ψ S
@@ -369,8 +363,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.GLTheoremA.CatB CFSG.LocalAnalysis.GLTheoremA.CatB.U48
 open CFSG.LocalAnalysis.GLTheoremA.CatB.U48.Row49
-open CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43 (factorization_three_25920 factorization_two_25920
-  card_PSp43_eq card_subgroupOf_of_le)
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48 (SU4 fieldFactor4
   mem_range_conj_of_fieldFactor4_eq_one)
 
@@ -421,11 +413,11 @@ theorem i307At_two_holds (G : Type) [Group G] [Finite G] (X L : Subgroup G) (b y
   have hψk : ¬ 3 ∣ Nat.card ψ.ker :=
     restrictTo_ker (piOf L e) F hYL hπF (not_three_dvd_card_ker_piOf e)
   have hcardF' : Nat.card ↥F = 25920 := hcardF
-  have hsimp : IsSimpleGroup ↥F := isSimple_of_u4two hcatF
+  have hsimp : IsSimpleGroup ↥F := S10.isSimple_of_isU4two hcatF
   have hC : GLAPPrimeCore 3 ↥F = ⊥ := pPrimeCore_eq_bot_of_simple (by rw [hcardF']; norm_num)
   have hS : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup ↥F) := by
     have : IsSimpleGroup ↥(⊤ : Subgroup ↥F) := Subgroup.topEquiv.isSimpleGroup
-    refine isQuasisimple_of_simple_nonabelian ?_
+    refine RankThree.GF2n.Tim79a.bar_isQuasisimple ?_
     intro hcomm
     have hp := (@Group.is_simple_iff_prime_card ↥(⊤ : Subgroup ↥F) _ hcomm).1 inferInstance
     rw [Subgroup.card_top, hcardF'] at hp
@@ -497,11 +489,11 @@ theorem i307At_one_holds (G : Type) [Group G] [Finite G] (X K E : Subgroup G) (z
   have hrange : π.range = ⊤ := MonoidHom.range_eq_top_of_surjective π hπs
   have hKcard : Nat.card K = Nat.card π.ker * 25920 := by
     have h1 := π.ker.card_mul_index
-    rw [Subgroup.index_ker, hrange, Subgroup.card_top, card_PSp43_eq] at h1
+    rw [Subgroup.index_ker, hrange, Subgroup.card_top, LieType.Multipliers.U42.card_PSp43] at h1
     exact h1.symm
   have hKfac : (Nat.card K).factorization 2 = 6 := by
-    rw [hKcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd hk2, factorization_two_25920, zero_add]
+    rw [hKcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hk2, factorization_25920, zero_add]
   obtain ⟨hzK, P', hP'K, hP'2, hzP', hP'c, hmax⟩ := hzc
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hW2 : IsPGroup 2 (P'.subgroupOf K) := hP'2.of_equiv (Subgroup.subgroupOfEquivOfLe hP'K).symm
@@ -518,7 +510,7 @@ theorem i307At_one_holds (G : Type) [Group G] [Finite G] (X K E : Subgroup G) (z
   have hWinj : Function.Injective (π.comp W.subtype) :=
     injective_comp_subtype Nat.prime_two π hk2 hW2
   have hWcard : Nat.card (W.map π) = 64 := by
-    rw [← card_eq_of_injective_comp_subtype π hWinj, hWdef, card_subgroupOf_of_le hP'K, hP'card]
+    rw [← card_eq_of_injective_comp_subtype π hWinj, hWdef, UniquenessCase.PartTwo.card_subgroupOf_of_le hP'K, hP'card]
   have hSbc : ∀ s ∈ W.map π, π ⟨z, hzK⟩ * s = s * π ⟨z, hzK⟩ := by
     rintro _ ⟨w, hw, rfl⟩
     rw [← map_mul, ← map_mul]
@@ -539,11 +531,11 @@ theorem i307At_one_holds (G : Type) [Group G] [Finite G] (X K E : Subgroup G) (z
   have hEK : E ≤ K := fun x hx => (Subgroup.mem_inf.1 (hEc hx)).1
   set W3 := E.subgroupOf K with hW3def
   have hW3 : IsPGroup 3 W3 :=
-    (isPGroup_of_isElemAbelian hEel).of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel).of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
   have hW3inj : Function.Injective (π.comp W3.subtype) :=
     injective_comp_subtype Nat.prime_three π hk3 hW3
   have hEbcard : Nat.card (W3.map π) = 9 := by
-    rw [← card_eq_of_injective_comp_subtype π hW3inj, hW3def, card_subgroupOf_of_le hEK, hEcard]
+    rw [← card_eq_of_injective_comp_subtype π hW3inj, hW3def, UniquenessCase.PartTwo.card_subgroupOf_of_le hEK, hEcard]
     norm_num
   have hEbc : ∀ f ∈ W3.map π, π ⟨z, hzK⟩ * f = f * π ⟨z, hzK⟩ := by
     rintro _ ⟨a, ha, rfl⟩
@@ -558,10 +550,10 @@ theorem i307At_one_holds (G : Type) [Group G] [Finite G] (X K E : Subgroup G) (z
   have ha3 : a ^ 3 = 1 := Subtype.ext (by simpa using hEel.2 (a : G) haE)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h81 : (3 : ℕ) ^ (Nat.card CFSG.GH74.Exceptional.PSp43).factorization 3 = 81 := by
-    rw [card_PSp43_eq, factorization_three_25920]; norm_num
+    rw [LieType.Multipliers.U42.card_PSp43, factorization_three_25920]; norm_num
   let SQ : Sylow 3 CFSG.GH74.Exceptional.PSp43 := Sylow.ofCard Q (by rw [hQcard, h81])
   refine ⟨(a : G), haE, fun h1 => hyb1 ?_, isCentralIn_of_surj π hπs hk3
-    (isPGroup_zpowers_of_pow_eq_one ha3) SQ (hay ▸ hybQ) fun q hq => hay ▸ hQc q hq⟩
+    (ggIsPGroup_zpowers ha3) SQ (hay ▸ hybQ) fun q hq => hay ▸ hQc q hq⟩
   rw [← hay, show a = 1 from Subtype.ext h1, map_one]
 
 theorem i307At_holds (G : Type) [Group G] [Finite G] : I307At G :=

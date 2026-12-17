@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourHsyl
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR7iii
 public import CFSG.RankThree.PartOne.K159.Klein
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,7 +69,7 @@ theorem neighbour_data_pairTorus_four {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hq :
     (LinearPilot.card_map_symm e _).symm ▸ odd_card_pairTorus hKc k,
     (F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e (centralizer_pairTorus hq k)
       (isHypCoord_coordinateQuadPlus k).pairTorusOf_le_centralizer_pairPerpOf
-      (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_pairTorus k)) hDk).symm,
+      (le_centralizer_self_of_isCyclic (isCyclic_pairTorus k)) hDk).symm,
     le_inf (LinearPilot.map_symm_le_centralizer_map_symm e
       ((isHypCoord_coordinateQuadPlus k).pairPerpOf_le_centralizer hq))
       (LinearPilot.map_symm_le_centralizer_singleton e _ htC),
@@ -155,7 +158,7 @@ theorem exists_conj_eq_mul_longRoot_twoSided_plus_of_habel_four (hset : SeitzSet
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   have hLt : L ≤ centralizer ({t} : Set G) :=
-    SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC
+    le_centralizer_of_mem_centralizer htC
   obtain ⟨x, z, hz, hxz, hz1, ⟨U, hU⟩, ⟨U', hU'⟩, hact⟩ :=
     exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2
       (SeitzQ2.commutator_eq_top_of_standardSetting hset.standardSetting) ht hLt hCN hKt
@@ -182,7 +185,7 @@ theorem not_normal_neighbour_pairTorus_of_twoSided_four (hlevi : PlusFourLeviInp
     (hDe : D = ((pairPerp (K := K) k).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨i, j, hij, hik, hjk⟩ := exists_pair_ne_fin (by norm_num : 3 ≤ 4) k
   obtain ⟨hz₀D, hz₀L, hF3, hQz, hMN, hQM, hM, hJ⟩ := plusRootElt_decomp_four hlevi hq hij hik hjk
@@ -243,7 +246,7 @@ theorem not_normal_neighbour_pairTorus_of_habel_four (hlevi : PlusFourLeviInput)
     (hDe : D = ((pairPerp (K := K) k).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hKt := inf_centralizer_eq_zpowers_plus hset (by norm_num) hKc e htC ht
   exact not_normal_neighbour_pairTorus_of_twoSided_four hlevi hF6 hset hKc hq e htC ht

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7Gen
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1L3Frob
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupFactsL2Seven
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrobPair
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,19 +24,6 @@ theorem not_nine_dvd_card_of_isL2Odd_seven {Q : Type} [Group Q] [Finite Q] {X : 
   rw [h] at h9
   have := (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 9 2)).dvd_of_dvd_mul_right h9
   omega
-
-theorem two_pow_mod_seven (k : ℕ) : 2 ^ k % 7 = 2 ^ (k % 3) % 7 := by
-  conv_lhs => rw [← Nat.div_add_mod k 3, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem conj_pow_eq_of_conj_sq {G : Type*} [Group G] {a y : G} (h : y * a * y⁻¹ = a ^ 2) (k : ℕ) :
-    y ^ k * a * (y ^ k)⁻¹ = a ^ (2 ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc y ^ (k + 1) * a * (y ^ (k + 1))⁻¹ = y * (y ^ k * a * (y ^ k)⁻¹) * y⁻¹ := by group
-      _ = (y * a * y⁻¹) ^ (2 ^ k) := by rw [ih, conj_pow]
-      _ = a ^ (2 ^ (k + 1)) := by rw [h, ← pow_mul, pow_succ, mul_comm]
 
 theorem exists_frobenius_pair_of_isL2Odd_seven {Q : Type} [Group Q] [Finite Q] {X : Subgroup Q}
     (hX : IsL2Odd (Bar2 X) 7) :
@@ -74,7 +63,7 @@ theorem exists_frobenius_data {Q : Type} [Group Q] [Finite Q] {X : Subgroup Q}
       by simpa using congrArg Subtype.val h3⟩
   obtain ⟨x, y, hx7, hx1, hxy⟩ := exists_frobenius_pair_of_isL2Odd_seven hX
   have hxo : orderOf x = 7 := orderOf_eq_prime hx7 hx1
-  have hpow := conj_pow_eq_of_conj_sq hxy
+  have hpow := conj_pow_two_pow hxy
   obtain ⟨n, hn⟩ : ∃ n, orderOf y = n := ⟨_, rfl⟩
   have hyn : y ^ n = 1 := hn ▸ pow_orderOf_eq_one y
   have hndvd : n ∣ Nat.card ↥X := hn ▸ orderOf_dvd_natCard y
@@ -85,7 +74,7 @@ theorem exists_frobenius_data {Q : Type} [Group Q] [Finite Q] {X : Subgroup Q}
     have h3 : 2 ^ n ≡ 1 [MOD orderOf x] := pow_eq_pow_iff_modEq.1 h2
     rw [hxo] at h3
     have h4 : 2 ^ n % 7 = 1 := h3
-    rw [two_pow_mod_seven] at h4
+    rw [ggA8Nbr_two_pow_mod_seven] at h4
     have : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
     rcases this with h | h | h
     · omega
@@ -102,7 +91,7 @@ theorem exists_frobenius_data {Q : Type} [Group Q] [Finite Q] {X : Subgroup Q}
     rw [orderOf_pow_of_dvd hm0.ne' (by rw [hn, hm]; exact dvd_mul_left m 3), hn, hm]
     exact Nat.mul_div_cancel 3 hm0
   have hdx : y ^ m * x * (y ^ m)⁻¹ = x ^ (2 ^ (m % 3) % 7) := by
-    rw [hpow m, ← pow_mod_orderOf x (2 ^ m), hxo, two_pow_mod_seven]
+    rw [hpow m, ← pow_mod_orderOf x (2 ^ m), hxo, ggA8Nbr_two_pow_mod_seven]
   have : m % 3 = 1 ∨ m % 3 = 2 := by omega
   rcases this with h | h
   · rw [h] at hdx

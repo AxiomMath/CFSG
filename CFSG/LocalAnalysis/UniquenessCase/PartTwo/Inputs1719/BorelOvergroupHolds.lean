@@ -11,10 +11,14 @@ public import CFSG.Quasithin.Vol2.Ch1EightFourNum
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFour
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SU3
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -24,7 +28,6 @@ open Subgroup CFSG.Open
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-open CFSG.RankThree.PartTwo.Sec4.Census (odd_two_pow_add_one)
 
 theorem prod_le_normalizer_of_bender {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
     [IsSimpleGroup A] [IsSimpleGroup B]
@@ -71,7 +74,7 @@ theorem prod_le_normalizer_of_bender {A B : Type} [Group A] [Group B] [Finite A]
       exact h1.trans (Subgroup.card_map_dvd Y (MonoidHom.fst A B))
     have h2 : dA ∣ Nat.card ((UA : Subgroup A).prod (UB : Subgroup B)) * D :=
       hdvdY.trans hYdvd
-    rw [CFSG.LocalAnalysis.EvenBN.Common.card_prod_subgroup] at h2
+    rw [card_subgroup_prod] at h2
     have h3 : dA ∣ 1 := by
       have h4 : dA ∣ Nat.gcd dA (Nat.card UA * Nat.card UB * D) :=
         Nat.dvd_gcd (dvd_refl dA) h2
@@ -85,7 +88,7 @@ theorem prod_le_normalizer_of_bender {A B : Type} [Group A] [Group B] [Finite A]
       exact h1.trans (Subgroup.card_map_dvd Y (MonoidHom.snd A B))
     have h2 : dB ∣ Nat.card ((UA : Subgroup A).prod (UB : Subgroup B)) * D :=
       hdvdY.trans hYdvd
-    rw [CFSG.LocalAnalysis.EvenBN.Common.card_prod_subgroup] at h2
+    rw [card_subgroup_prod] at h2
     have h3 : dB ∣ 1 := by
       have h4 : dB ∣ Nat.gcd dB (Nat.card UA * Nat.card UB * D) :=
         Nat.dvd_gcd (dvd_refl dB) h2
@@ -110,7 +113,7 @@ theorem statedSp_le_normalizer {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 3
     Y ≤ Subgroup.normalizer ((U : Subgroup (StatedSp 2 K)) : Set (StatedSp 2 K)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨P₀, hP₀⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_sylow_unipotent (K := K) 2 2
   obtain ⟨g, hg⟩ := CFSG.CGT.Timmesfeld75.exists_conjSubgroup_eq_of_sylow P₀ U
@@ -165,7 +168,7 @@ theorem statedSp_le_normalizer {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 3
     ext i
     constructor
     · rintro ⟨k, rfl, -⟩
-      rcases CFSG.QuasithinUnique.Vol2Native.A312L.fin_two_cases k with rfl | rfl <;> simp
+      rcases fin_two_cases k with rfl | rfl <;> simp
     · intro hi
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hi
       rcases hi with rfl | rfl
@@ -177,7 +180,7 @@ theorem statedSp_le_normalizer {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 3
         (r := 2) (K := K)).1 Y' hUY').1
     rwa [hcuts, ← CFSG.QuasithinUnique.Setup.X7a.borelSubgroup_eq_flagStabilizer] at h1
   intro y hy
-  rw [← hg, CFSG.Quasithin.Vol2.KGNat.mem_normalizer_conjSubgroup,
+  rw [← hg, CGT.T75JM.mem_normalizer_conj,
     CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.normalizer_unipotent]
   exact hY'B ((hmemY' _).mpr (by rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]))
 
@@ -191,7 +194,7 @@ theorem isSp4_le_normalizer {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 �
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨e⟩⟩ :=
     (show StatedClassicalModel X .PSp 2 2 n from
       CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide))
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let e' : X ≃* StatedSp 2 K :=
     e.trans (CFSG.Quasithin.H13.Ch9.KGFF.projEquiv (K := K)).symm
   let U' : Sylow 2 (StatedSp 2 K) :=
@@ -220,10 +223,6 @@ theorem isSp4_le_normalizer {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 �
     hU'coe, Subgroup.comap_map_eq_self_of_injective e'.injective (U : Subgroup X)] at hYcomap
   exact hYcomap
 
-theorem odd_two_pow_sq_add_one {n : ℕ} (hn : 1 ≤ n) : Odd ((2 ^ n) ^ 2 + 1) := by
-  have hq : Even (2 ^ n) := (Nat.even_pow).mpr ⟨by norm_num, by omega⟩
-  exact ((Nat.even_pow).mpr ⟨hq, by norm_num⟩).add_one
-
 theorem coprime_two_pow_add_one_sub_one_sq {n : ℕ} (hn : 1 ≤ n) :
     Nat.Coprime (2 ^ n + 1) ((2 ^ n - 1) ^ 2) :=
   (uc22pwsu3_coprime_two_pow hn).symm.pow_right 2
@@ -238,7 +237,7 @@ theorem coprime_two_pow_sq_add_one_sub_one_sq {n : ℕ} (hn : 1 ≤ n) :
       have h1 : Nat.gcd ((2 ^ n) ^ 2 + 1) (2 ^ n - 1) ∣ (2 ^ n) ^ 2 + 1 :=
         Nat.gcd_dvd_left _ _
       have h2 : Nat.gcd ((2 ^ n) ^ 2 + 1) (2 ^ n - 1) ∣ (2 ^ n) ^ 2 - 1 := by
-        rw [CFSG.Quasithin.Ch1Four.sq_sub_one_eq]
+        rw [lv_sq_sub_one]
         exact dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) _
       have h3 := Nat.dvd_sub h1 h2
       rwa [show (2 ^ n) ^ 2 + 1 - ((2 ^ n) ^ 2 - 1) = 2 by
@@ -267,7 +266,7 @@ theorem div_gcd_three_dvd {q : ℕ} (hq : 1 ≤ q) :
       q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
   have hg : Nat.gcd 3 (q + 1) ∣ q + 1 := Nat.gcd_dvd_right 3 (q + 1)
   have hq3 : q + 1 ∣ q ^ 3 + 1 := by
-    rw [CFSG.Quasithin.Ch1Four.cube_add_one_eq hq]
+    rw [cube_add_one_factor hq]
     exact dvd_mul_right (q + 1) (q ^ 2 - q + 1)
   have hgN : Nat.gcd 3 (q + 1) ∣ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) :=
     dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (hg.trans hq3) (q ^ 2 - 1)) (q ^ 3)
@@ -278,7 +277,7 @@ theorem two_pow_add_one_dvd_card_of_isL2_psl_two {A : Type} [Group A] {n : ℕ} 
     2 ^ n + 1 ∣ Nat.card A := by
   rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two
       (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)),
-    CFSG.Quasithin.Ch1Four.sq_sub_one_eq]
+    lv_sq_sub_one]
   exact dvd_mul_of_dvd_right (dvd_mul_right (2 ^ n + 1) (2 ^ n - 1)) (2 ^ n)
 
 theorem card_of_isU3 {B : Type} [Group B] {n : ℕ} (h : IsU3 B n) :
@@ -288,7 +287,7 @@ theorem card_of_isU3 {B : Type} [Group B] {n : ℕ} (h : IsU3 B n) :
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
   have h1 : Nat.card B = ordTwistedA 2 (2 ^ n) := by
     simpa using (CFSG.Timmesfeld.card_statedClassicalModel_two hmodel).2.1 rfl
-  rw [h1, CFSG.Quasithin.H13.ordTwistedA_two_eq (2 ^ n) (Nat.one_le_two_pow)]
+  rw [h1, Quasithin.GoldS146R.ordTwistedA_two_eq' (2 ^ n) (Nat.one_le_two_pow)]
 
 theorem card_of_isSz_two_pow {A : Type} [Group A] {n : ℕ} (h : IsSz A n) :
     Nat.card A = (2 ^ n) ^ 2 * (2 ^ n - 1) * ((2 ^ n) ^ 2 + 1) := by
@@ -387,10 +386,10 @@ theorem isL2Square_le_normalizer {X : Type} [Group X] [Finite X] {n : ℕ} (hn :
     (CFSG.LargeExtraspecial.S8.fusionIsBenderGroup_of_lieModel_psl_two hB)
     hYdvd (two_pow_add_one_dvd_card_of_isL2_psl_two hA)
     (by have : 1 ≤ 2 ^ n := Nat.one_le_two_pow; omega)
-    (odd_two_pow_add_one (by omega)) (coprime_two_pow_add_one_sub_one_sq (by omega))
+    (odd_two_pow_add_one_of_pos (by omega)) (coprime_two_pow_add_one_sub_one_sq (by omega))
     (two_pow_add_one_dvd_card_of_isL2_psl_two hB)
     (by have : 1 ≤ 2 ^ n := Nat.one_le_two_pow; omega)
-    (odd_two_pow_add_one (by omega)) (coprime_two_pow_add_one_sub_one_sq (by omega))
+    (odd_two_pow_add_one_of_pos (by omega)) (coprime_two_pow_add_one_sub_one_sq (by omega))
 
 theorem isL2U3_le_normalizer {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n)
     (hX : S17.IsL2U3Product X n) (U : Sylow 2 X) (Y : Subgroup X)
@@ -417,15 +416,15 @@ theorem isL2U3_le_normalizer {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 �
     (CFSG.LargeExtraspecial.S8.fusionIsBenderGroup_of_lieModel_psl_two hA)
     (CFSG.LargeExtraspecial.S8.fusionIsBenderGroup_of_lieModel_psu_three hB)
     hYdvd hdA (by have : 1 ≤ 2 ^ n := Nat.one_le_two_pow; omega)
-    (odd_two_pow_add_one (by omega)) (coprime_two_pow_add_one_sub_one_sq (by omega))
+    (odd_two_pow_add_one_of_pos (by omega)) (coprime_two_pow_add_one_sub_one_sq (by omega))
     hdB (one_lt_div_gcd_three (q := 2 ^ n) (by
       have h8 : 8 ≤ 2 ^ n := by
         calc 8 = 2 ^ 3 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
       omega))
-    (Odd.of_dvd_nat (odd_two_pow_add_one (by omega)) (Nat.div_dvd_of_dvd hg))
+    (Odd.of_dvd_nat (odd_two_pow_add_one_of_pos (by omega)) (Nat.div_dvd_of_dvd hg))
     ((Nat.Coprime.of_dvd_left (Nat.div_dvd_of_dvd hg)
-      (uc22pwsu3_coprime_two_pow (n := n) (by omega)).symm).pow_right 2)
+      (uc22pwsu3_coprime_two_pow (f := n) (by omega)).symm).pow_right 2)
 
 theorem isSzSquare_le_normalizer {X : Type} [Group X] [Finite X]
     {n : ℕ} (hn : 3 ≤ n) (hX : IsSzSquare X n) (U : Sylow 2 X) (Y : Subgroup X)

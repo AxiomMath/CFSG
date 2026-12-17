@@ -43,7 +43,7 @@ theorem exists_twoLocal_eq_localRank {r : ℕ} (hr : 1 < r) (h : 1 ≤ localRank
     rw [Set.not_nonempty_iff_eq_empty] at hA
     have h0 : localRank r S = 0 := by
       change sSup A = 0
-      rw [hA, csSup_empty]
+      rw [hA, sSup_empty]
       rfl
     omega
   obtain ⟨H, ⟨R, hR, hR2, rfl⟩, hk⟩ := Nat.sSup_mem hne hbdd
@@ -54,7 +54,7 @@ theorem one_le_localRank_of_mem_normalizer {r : ℕ} (hr : 1 < r) {R : Subgroup 
     1 ≤ localRank r S := by
   have hxp : x ^ r = 1 := by rw [← hxr]; exact pow_orderOf_eq_one x
   have h1 : 1 ≤ CFSG.Open.pRank r (normalizer (R : Set S)) :=
-    le_pRank_of_le hr (zpowers_le.2 hx) (isElemAbelian_zpowers hxp)
+    le_pRank hr (zpowers_le.2 hx) (isElemAbelian_zpowers hxp)
       (by rw [Nat.card_zpowers, hxr, pow_one])
   refine h1.trans (le_csSup ⟨Nat.card S, fun k hk => ?_⟩ ⟨_, ⟨R, hR, hR2, rfl⟩, rfl⟩)
   obtain ⟨H, -, rfl⟩ := hk
@@ -78,8 +78,8 @@ theorem oddLocalWitness_of_two_le_localRank {r : ℕ} (hr : r.Prime) (hr2 : r �
   have h1 : 1 ≤ localRank r S := le_trans (by norm_num) h
   refine ⟨r, hr, hr2, ?_, h1⟩
   obtain ⟨R, -, -, hk⟩ := exists_twoLocal_eq_localRank hr.one_lt h1
-  obtain ⟨E, hEN, hE, hEc⟩ := exists_eq_pRank hr.one_lt (normalizer (R : Set S))
-  have := le_pRank_of_le hr.one_lt (le_top : E ≤ ⊤) hE hEc
+  obtain ⟨E, hEN, hE, hEc⟩ := exists_pRank hr.one_lt (normalizer (R : Set S))
+  have := le_pRank hr.one_lt (le_top : E ≤ ⊤) hE hEc
   omega
 
 end CFSG.SectionRank.QTK

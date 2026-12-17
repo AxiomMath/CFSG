@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Reduction
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma101
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -14,40 +15,6 @@ open scoped MatrixGroups
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le' {p : ℕ} {E D : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E)
-    (hDE : D ≤ E) : CFSG.Open.IsElemAbelian p D := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hE.2 x (hDE hx)⟩
-  simpa using congrArg Subtype.val (hE.1.is_comm.comm ⟨a.1, hDE a.2⟩ ⟨b.1, hDE b.2⟩)
-
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian' {p : ℕ} {D : Subgroup G}
-    (hD : CFSG.Open.IsElemAbelian p D) : IsPGroup p ↥D := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using hD.2 g.1 g.2)⟩
-
-omit [Finite G] in
-theorem le_centralizer_of_comm' {p : ℕ} {X D : Subgroup G} (hX : CFSG.Open.IsElemAbelian p X)
-    (hDX : D ≤ X) : X ≤ Subgroup.centralizer (D : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  exact congrArg Subtype.val (hX.1.is_comm.comm ⟨d, hDX hd⟩ ⟨x, hx⟩)
-
-theorem exists_elemAbelian_card_pow_of_le_pRank' {p : ℕ} [Fact p.Prime] {H : Subgroup G} {k : ℕ}
-    (hk : k ≤ CFSG.Open.pRank p H) :
-    ∃ D : Subgroup G, D ≤ H ∧ CFSG.Open.IsElemAbelian p D ∧ Nat.card D = p ^ k := by
-  obtain ⟨E, hEH, hE, hEcard⟩ :=
-    CFSG.SectionRank.exists_pRank (Fact.out : p.Prime).one_lt H
-  have hdvd : p ^ k ∣ Nat.card ↥E := by
-    rw [hEcard]
-    exact pow_dvd_pow p hk
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime p hdvd
-  have hKE : K.map E.subtype ≤ E := Subgroup.map_subtype_le K
-  refine ⟨K.map E.subtype, hKE.trans hEH, isElemAbelian_of_le' hE hKE, ?_⟩
-  rw [Subgroup.card_map_of_injective (f := E.subtype) Subtype.coe_injective, hK]
 
 theorem exists_conj_le_pGroup' {p : ℕ} [Fact p.Prime] {K X Y : Subgroup G}
     (hXK : X ≤ K) (hX : IsPGroup p ↥X) (hYK : Y ≤ K) (hY : IsPGroup p ↥Y) :
@@ -103,7 +70,7 @@ theorem lemma103_of_inputs (hI : Input31_8) (h101i : Lemma101_iStatement) :
   have hFM : F ≤ M := hF.1.1.1
   obtain ⟨y, hyM, S, hSp, hSM, hBS, hFS⟩ :=
     exists_conj_le_pGroup' (K := M) (X := B) (Y := F) hBM
-      (isPGroup_of_isElemAbelian' hB.1.1.2.1) hFM (isPGroup_of_isElemAbelian' hF.1.1.2.1)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1.1.2.1) hFM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF.1.1.2.1)
   have hF' : inDp p M (GLBConj y F) := (h101i h hyM hB hF).2
   obtain ⟨B3, hB3B, hB3el, hB3c⟩ := exists_elemAbelian_card_pow_of_le_pRank' (k := 3) hB.1.2
   obtain ⟨F3, hF3F, hF3el, hF3c⟩ := exists_elemAbelian_card_pow_of_le_pRank' (k := 3) hF'.1.2

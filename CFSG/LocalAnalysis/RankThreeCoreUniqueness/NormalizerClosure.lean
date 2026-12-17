@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -98,7 +99,7 @@ theorem normalizer_closure_transporter_mem
       hclosure _ (transporter • sourceSylow).isPGroup
     have himageSylow : primeGroup.map (MulAut.conj transporter).toMonoidHom ≤
         ((transporter • sourceSylow : Sylow prime G) : Subgroup G) := by
-      rw [sylow_conjugate_eq_map]
+      rw [sylow_smul_subgroup_eq]
       exact Subgroup.map_mono hsylowGroup
     have himageRank : threshold ≤ pRank prime
         (primeGroup.map (MulAut.conj transporter).toMonoidHom) := by

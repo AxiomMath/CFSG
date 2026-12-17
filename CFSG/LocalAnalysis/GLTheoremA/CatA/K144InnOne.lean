@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.Assembly
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
-public import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Blueprint.OddStandardExact
 import CFSG.ClassicalInvolution.Asc77.AscE184Basic
 import CFSG.ClassicalInvolution.Asc77.AscE184Graph

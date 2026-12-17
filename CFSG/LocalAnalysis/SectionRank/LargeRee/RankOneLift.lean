@@ -89,14 +89,14 @@ theorem sl2Weyl_mul_sl2Upper_mul_sl2Weyl (c : K) (hc : c ≠ 0) :
     sl2Weyl * sl2Upper c * sl2Weyl =
       sl2Diag (Units.mk0 c hc)⁻¹ * sl2Upper c * sl2Weyl * sl2Upper c⁻¹ := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Weyl, coe_sl2Diag, coe_sl2Upper]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Weyl, coe_sl2Diag, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq, hc, CharTwo.add_self_eq_zero]
 
 theorem sl2Weyl_mul_sl2Upper_zero_mul_sl2Weyl :
     (sl2Weyl : SpecialLinearGroup (Fin 2) K) * sl2Upper 0 * sl2Weyl = 1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Weyl, coe_sl2Upper,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Weyl, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
     Matrix.SpecialLinearGroup.coe_one]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 

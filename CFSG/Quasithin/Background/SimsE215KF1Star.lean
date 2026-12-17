@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SimsE215KF1
 import CFSG.Quasithin.Vol2.Ch3E213MOS2
 import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -55,7 +57,7 @@ theorem isSylowTwoOf_star_inf_star {H T M I : Subgroup Γ} (hT : IsSylowTwoOf T 
       exact hy
     · intro hx
       exact ⟨⟨x, hx.2⟩, hx, rfl⟩
-  have hSyl := E2P.isSylowTwoOf_map_hom hTI ρ
+  have hSyl := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hTI ρ
   rw [himage, hrange] at hSyl
   have hle : E2.star M H (T ⊓ I) ≤ E2.star M H T ⊓ E2.star M H I :=
     le_inf (Subgroup.map_mono (Subgroup.subgroupOf_mono H inf_le_left))
@@ -65,7 +67,7 @@ theorem isSylowTwoOf_star_inf_star {H T M I : Subgroup Γ} (hT : IsSylowTwoOf T 
       hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm
     exact hT2'.map _
   have heq : E2.star M H T ⊓ E2.star M H I = E2.star M H (T ⊓ I) :=
-    E2P.eq_of_isSylowTwoOf_le (K := E2.star M H I) hSyl (hT2.to_le inf_le_left) hle inf_le_right
+    H13.eq_of_sylow_le_kz2 (Gz := E2.star M H I) hSyl (hT2.to_le inf_le_left) hle inf_le_right
   rw [heq]
   exact hSyl
 
@@ -83,7 +85,7 @@ theorem card_star_eq_relIndex {H T M V : Subgroup Γ} (h : E2.Hyp28 H T M V) :
     refine le_antisymm ?_ ?_
     · intro x hx
       exact ⟨hx.2, h.minParabolic.le_pCoreOf_of_isPGroup_of_le_kerIn
-        ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) inf_le_left hx⟩
+        ((G92.isPGroup_two_of_elem h.elem).to_le inf_le_right) inf_le_left hx⟩
     · intro x hx
       exact ⟨h.minParabolic.pCoreOf_le_kerIn hx.2, hx.1⟩
   rw [hcard, hJ]
@@ -247,7 +249,7 @@ theorem not_isPGroup_of_isPSL_two_two {X : Type} [Group X] [Finite X] {k : ℕ}
   have hq : (2 ^ k) ^ 2 = 2 ^ (2 * k) := by rw [← pow_mul, mul_comm]
   refine not_isPGroup_of_odd_dvd_card (d := (2 ^ k) ^ 2 - 1) ?_ ?_ ?_
   · rw [hq]
-    exact Ch3E213M.odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   · have h4 : 4 ≤ (2 ^ k) ^ 2 := by
       rw [hq]
       exact le_trans (by norm_num : 4 ≤ 2 ^ 2) (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -280,32 +282,11 @@ theorem not_isPGroup_of_isSp4Full {X : Type} [Group X] [Finite X] {k : ℕ} (hk 
         Fintype.card_fin]
       norm_num
 
-theorem not_isPGroup_suzukiGroup {a : ℕ} {K : Type} [Field K] [Finite K] (ha : 1 ≤ a)
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ¬ IsPGroup 2 ↥(CFSG.Blueprint.suzukiGroup a K) := by
-  have hcard : Nat.card ↥(CFSG.Blueprint.suzukiGroup a K) =
-      ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 *
-        (2 ^ (2 * a + 1) - 1) := by
-    calc Nat.card ↥(CFSG.Blueprint.suzukiGroup a K)
-        = Nat.card ↥(CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup a) :=
-          Nat.card_congr (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup
-            hK).toEquiv
-      _ = ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 *
-            (2 ^ (2 * a + 1) - 1) :=
-          CFSG.SectionRank.card_suzukiMatrixGroup (m := a) (by omega)
-  refine not_isPGroup_of_odd_dvd_card (d := 2 ^ (2 * a + 1) - 1) ?_ ?_ ?_
-  · exact Ch3E213M.odd_two_pow_sub_one (by omega)
-  · have h8 : 8 ≤ 2 ^ (2 * a + 1) :=
-      le_trans (by norm_num : 8 ≤ 2 ^ 3) (Nat.pow_le_pow_right (by norm_num) (by omega))
-    omega
-  · rw [hcard]
-    exact ⟨((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2, by ring⟩
-
 theorem not_isPGroup_of_isSz {X : Type} [Group X] [Finite X] {n : ℕ} (h : IsSz n X) :
     ¬ IsPGroup 2 X := by
   obtain ⟨a, ha, hn, K, _, _, hK, ⟨e⟩⟩ := Ch3E213M.exists_equiv_suzukiGroup_of_isSz h
   intro hP
-  exact not_isPGroup_suzukiGroup ha (by rw [← hn]; exact hK) (hP.of_equiv e)
+  exact RankThree.S4Free.Stell34.not_isPGroup_suzuki ha (by rw [← hn]; exact hK) (hP.of_equiv e)
 
 theorem not_isPGroup_star_of_isInIHTV {H T M V I : Subgroup Γ} (hI : IsInIHTV H T M V I) :
     ¬ IsPGroup 2 ↥(E2.star M H I) := by

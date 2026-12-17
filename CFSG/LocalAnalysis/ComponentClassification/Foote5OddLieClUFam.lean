@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLRed
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -126,7 +128,7 @@ theorem oddLieCoreFamilyInput_psu_of (hsplit : ClU.USplitInput) (hpair : ClU.UPa
   obtain ⟨⟨hp, hf, hn, hq⟩, K, _, _, hKc, ⟨θ⟩⟩ := hcl
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hKc, ← pow_mul, mul_comm]⟩
   have hq' : ¬(n = 3 ∧ p ^ f = 2) := fun ⟨e1, e2⟩ => hq (by rw [e1, e2])
-  have hZ := center_eq_bot_of_mulEquiv θ (center_eq_bot_of_simple hna)
+  have hZ := kdSporC_center_eq_bot_of_equiv θ (center_eq_bot_of_nonabelian hna)
   have hinj : Function.Injective (MulAut.conj : StatedProj (StatedSU n (p ^ f) K) →*
       MulAut (StatedProj (StatedSU n (p ^ f) K))) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

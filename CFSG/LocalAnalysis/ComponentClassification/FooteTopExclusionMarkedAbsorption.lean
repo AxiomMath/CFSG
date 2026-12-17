@@ -72,7 +72,6 @@ public import CFSG.GroupTheory.PowMemSupOfPGroup
 public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 public import CFSG.GroupTheory.SwappedFactorsOffenders
 public import CFSG.LieType.Chevalley.CLSEvenTrialityFourGroup
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.SteinbergBRLieModelRankOneClassifier
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
@@ -129,7 +128,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNormalLS
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathGate5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathGate6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinRed
-public import CFSG.Mathlib.GroupTheory.FiniteCentralizerImage
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMGmatUnconditional
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
@@ -139,7 +137,6 @@ public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.C118WeakPair
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.E3OffenderB
@@ -183,18 +180,16 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Early3ProofExists
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
-public import CFSG.Sporadic.ThSchreier.NodeSchreierCase
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import Certificates.Certificate2329
-public import Certificates.Certificate2329Base
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -250,7 +245,7 @@ theorem isComponent_of_relativeIdentity (hO : pPrimeCore 2 B = ⊥) {a : B} (ha 
   obtain ⟨K, hK, -, hAK, -, -, -, -⟩ :=
     SeitzReduction.exists_isComponent_orbit_of_le_layer ha2 hAa hA hAE
   set σ : B →* B := (MulAut.conj a).toMonoidHom with hσ
-  have hKa : IsComponent (K.map σ) := FooteMarked.isComponent_map_conj hK a
+  have hKa : IsComponent (K.map σ) := RankThree.PartTwo.Sec4.dmr_conj_isComponent hK a
   obtain ⟨Q, hQe, haQ, hQK, hQKa⟩ : ∃ Q : Subgroup B, Even (Nat.card Q) ∧
       a ∈ normalizer (Q : Set B) ∧ Q ≤ centralizer (K : Set B) ∧
       Q ≤ centralizer ((K.map σ : Subgroup B) : Set B) := by
@@ -269,15 +264,15 @@ theorem isComponent_of_relativeIdentity (hO : pPrimeCore 2 B = ⊥) {a : B} (ha 
         rw [← FooteMarked.map_conj_map_conj_of_orderOf_eq_two ha Y, ← hσ, h, hσ,
           FooteMarked.map_conj_map_conj_of_orderOf_eq_two ha]
       refine ⟨Y ⊔ Y.map σ, ?_, ?_, ?_, ?_⟩
-      · obtain ⟨k, hk⟩ := (FooteMarked.even_card_of_isComponent hYc).two_dvd
+      · obtain ⟨k, hk⟩ := (LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.even_card_of_isComponent hYc).two_dvd
         exact even_iff_two_dvd.mpr
           ((Dvd.intro k hk.symm).trans (Subgroup.card_dvd_of_le le_sup_left))
-      · apply AS76b.mem_normalizer_of_map_conj_eq
+      · apply mem_normalizer_of_map_conj_eq_self
         rw [Subgroup.map_sup, hσ, FooteMarked.map_conj_map_conj_of_orderOf_eq_two ha, sup_comm]
-      · exact sup_le (FooteMarked.le_centralizer_of_isComponent_of_ne hYc hK hYK)
-          (FooteMarked.le_centralizer_of_isComponent_of_ne hYac hK hYaK)
-      · exact sup_le (FooteMarked.le_centralizer_of_isComponent_of_ne hYc hKa hYKa)
-          (FooteMarked.le_centralizer_of_isComponent_of_ne hYac hKa hYaKa)
+      · exact sup_le (LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hYc hK hYK)
+          (LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hYac hK hYaK)
+      · exact sup_le (LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hYc hKa hYKa)
+          (LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hYac hKa hYaKa)
     ·
       push Not at hout
       have hsub : 𝒦 ⊆ {K, K.map σ} := by
@@ -300,7 +295,7 @@ theorem isComponent_of_relativeIdentity (hO : pPrimeCore 2 B = ⊥) {a : B} (ha 
     exact mem_centralizer_iff.mp (hQKa hbQ) x hx
   have hbA : A ≤ centralizer ({b} : Set B) := hAK.trans (sup_le hbK hbKa)
   have hcorr : GrSLit.GSWeakCorr a A b K := by
-    refine ⟨ha, hb, hab, hAa, LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hA,
+    refine ⟨ha, hb, hab, hAa, GH74.E2.isPComponent_two_of_component hA,
       hbK, FooteMarked.isPComponent_subgroupOf_of_isComponent hK hbK, ?_, ?_, ?_⟩
     · refine Subgroup.centralizer_le_normalizer (A : Set B) (mem_centralizer_iff.mpr ?_)
       intro x hx
@@ -352,8 +347,8 @@ theorem isComponent_image_of_relativeIdentity {T : Type} [Group T] {𝓢 : Set (
   have h𝒦a : ∀ Y ∈ 𝒦, Y.map (MulAut.conj (π a)).toMonoidHom ∈ 𝒦 := by
     rintro Y ⟨K, hK, rfl⟩
     refine ⟨CFSG.conjugate K (a : G),
-      ⟨⟨FooteMarked.conjugate_le_of_mem hK.1.1 a.2,
-        FooteMarked.isPComponent_conjugate_subgroupOf a.2 hK.1.2⟩,
+      ⟨⟨UnbalancedCorr.conjugate_le_of_mem hK.1.1 a.2,
+        UnbalancedCorr.isPComponent_conjugate_subgroupOf a.2 hK.1.2⟩,
         FooteMarked.Marked.conjugate hFam hK.2 a⟩, ?_⟩
     exact FooteMarked.map_conjugate_subgroupOf_eq hK.1.1 ha
   have hcard : 𝒦.ncard = FooteMarked.markedCount 𝓢 T H := by
@@ -373,7 +368,7 @@ theorem isComponent_image_of_relativeIdentity {T : Type} [Group T] {𝓢 : Set (
       rintro Y ⟨K, hK, rfl⟩
       exact FooteMarked.map_baseKernel_le_centralizer hFam hK
   have hAc : IsComponent A :=
-    isComponent_of_relativeIdentity (oddCore_quotient_eq_bot H) (FooteMarked.orderOf_mk_eq_two ha)
+    isComponent_of_relativeIdentity (oddCore_quotient_eq_bot H) (Sol76.Sig.orderOf_mk_eq_two ha)
       hAa hA hRI h𝒦 h𝒦a h2 hbal
   refine ⟨hAc, ?_⟩
   subst hAdef

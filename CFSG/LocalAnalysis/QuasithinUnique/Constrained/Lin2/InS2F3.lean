@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,15 +22,6 @@ variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t
 @[expose] def s2K₂ (S L : Subgroup G) (t : G) : Subgroup G :=
   (thompsonJ S ⊓ conjR L t) ⊔
     (AppE.R1 S L ⊓ Subgroup.centralizer (blockU (conjR L t) : Set G))
-
-omit [Finite G] in
-theorem comm_of_sq {E : Subgroup G} (hsq : ∀ e ∈ E, e * e = 1) : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a :=
-  fun a ha b hb => by
-    have h1 : (a * b) * (a * b) = 1 := hsq _ (E.mul_mem ha hb)
-    have e1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-    have e2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-    have e3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h1
-    rw [← e3, mul_inv_rev, e1, e2]
 
 omit [Finite G] in
 theorem R₁_le_R1 {S L : Subgroup G} : thompsonJ S ⊓ L ≤ AppE.R1 S L := fun _ hr =>
@@ -45,7 +41,7 @@ theorem R1_conj_R₁ {S L : Subgroup G} :
 theorem R₁_le_normalizer_N₁ {S L : Subgroup G} : thompsonJ S ⊓ L ≤
     Subgroup.normalizer ((AppE.R1 S L ⊓ Subgroup.centralizer (blockU L : Set G) : Subgroup G) :
       Set G) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+  SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
     (fun _ hr => Subgroup.le_normalizer (R₁_le_R1 hr))
     (fun _ hr => CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer _
       (C1.le_normalizer_blockU L hr.2))
@@ -59,7 +55,7 @@ theorem R1_isPGroup : IsPGroup 2 (AppE.R1 S L) := B.sylow.isPGroup.to_le AppE.R1
 
 theorem R₂_le_R1 : thompsonJ S ⊓ conjR L t ≤ AppE.R1 S L := fun _ hr =>
   ⟨GammaExtra.thompsonJ_le_self S hr.1,
-    le_normalizer_of_commute (A := L) (B := conjR L t) (fun a ha b hb => B.comm_elem a ha b hb)
+    le_normalizer_of_elementwise_commute (A := L) (A' := conjR L t) (fun a ha b hb => B.comm_elem a ha b hb)
       hr.2⟩
 
 theorem R1_conj_R₂ : ∀ s ∈ AppE.R1 S L, ∀ r ∈ thompsonJ S ⊓ conjR L t,
@@ -74,7 +70,7 @@ theorem R1_conj_R₂ : ∀ s ∈ AppE.R1 S L, ∀ r ∈ thompsonJ S ⊓ conjR L 
 theorem R₂_le_normalizer_N₂ : thompsonJ S ⊓ conjR L t ≤
     Subgroup.normalizer ((AppE.R1 S L ⊓ Subgroup.centralizer (blockU (conjR L t) : Set G) :
       Subgroup G) : Set G) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+  SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
     (fun _ hr => Subgroup.le_normalizer (B.R₂_le_R1 hr))
     (fun _ hr => CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer _
       (C1.le_normalizer_blockU (conjR L t) hr.2))
@@ -101,7 +97,7 @@ theorem conjR_K₁ {w : G} (hwS : w ∈ S) (hw : w ∉ AppE.R1 S L) :
     have := B.dbl.R1_normal (S.inv_mem hwS) hh
     simpa [mul_assoc] using this
   unfold s2K₁ s2K₂
-  rw [conjR_sup, conjR_inf, conjR_inf, hwR, hwL, hwS₀, ← conjR_centralizer, ← DoubleA3.blockU_conjR,
+  rw [conjR_sup, conjR_inf, conjR_inf, hwR, hwL, hwS₀, ← conjR_centralizer, ← YG.DoubleA3.blockU_conjR,
     hwL]
 
 end S2Base
@@ -122,8 +118,8 @@ theorem K₁_inf_K₂_le_R : s2K₁ S L ⊓ s2K₂ S L t ≤ thompsonJ S := by
       (thompsonJ S ⊓ conjR L t) := by
     unfold s2K₂ at hk₂
     rwa [sup_comm] at hk₂
-  obtain ⟨c₁, hc₁, r₁, hr₁, hk₁e⟩ := (mem_sup_iff_of_le_normalizer R₁_le_normalizer_N₁).1 hk₁'
-  obtain ⟨c₂, hc₂, r₂, hr₂, hk₂e⟩ := (mem_sup_iff_of_le_normalizer hB.R₂_le_normalizer_N₂).1 hk₂'
+  obtain ⟨c₁, hc₁, r₁, hr₁, hk₁e⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' R₁_le_normalizer_N₁).1 hk₁'
+  obtain ⟨c₂, hc₂, r₂, hr₂, hk₂e⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hB.R₂_le_normalizer_N₂).1 hk₂'
   have hkk : c₁ * r₁ = c₂ * r₂ := hk₁e.symm.trans hk₂e
   set z : G := r₂⁻¹ * c₁ with hz
   have hz₁ : ∀ u ∈ blockU L, u * z = z * u := by
@@ -165,7 +161,7 @@ theorem K₁_inf_K₂_le_R : s2K₁ S L ⊓ s2K₂ S L t ≤ thompsonJ S := by
   have hzQ : z ∈ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
     rw [hB.pCore_eq_UU O.hC]
     exact C56.mem_centralizer_sup hz₁
-      (fun u hu => hz₂ u (by rw [DoubleA3.blockU_conjR]; exact hu))
+      (fun u hu => hz₂ u (by rw [YG.DoubleA3.blockU_conjR]; exact hu))
   have hzH : z ∈ H := H.mul_mem (H.inv_mem (hB.S_le_H (GammaExtra.thompsonJ_le_self S
     (hr₂.1)))) (hB.S_le_H (AppE.R1_le_S hc₁.1))
   have hzR : z ∈ thompsonJ S := hB.Q_le_R (hB.cs.charTwo ⟨hzH, hzQ⟩)
@@ -179,7 +175,7 @@ theorem K₁_inf_K₂_le_R : s2K₁ S L ⊓ s2K₂ S L t ≤ thompsonJ S := by
 theorem card_le_four_mul {E : Subgroup G} (hE : E ≤ S) (hsq : ∀ e ∈ E, e * e = 1) :
     Nat.card E ≤ 4 * Nat.card ↥(E ⊓ thompsonJ S) := by
   have hB := O.base
-  have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := comm_of_sq hsq
+  have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := abelian_of_sq hsq
   have hKK := O.K₁_inf_K₂_le_R
   by_cases hE₀ : E ≤ AppE.R1 S L
   · have h1 := hB.S0_facts₁ E hE₀ hsq

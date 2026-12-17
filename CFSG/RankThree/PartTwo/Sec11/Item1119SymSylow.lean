@@ -106,13 +106,13 @@ theorem sym1119_not_dvd_index (h113 : Item113) (h117 : Item117)
       exact hline _ hnh c hcd hc3 hcd' _ h1 (hnotd _ hnh)
     · right
       exact hline _ hnh e₀ he₀dc he₀3 he₀d _ h1 (hnotd _ hnh)
-  apply Item1119Sym.not_dvd_index_of_normalizer_maximal (sec11P R g) (sym1119_isPGroup_P h)
+  apply Item1119Sym.not_dvd_index_of_normalizer_maximal (sec11P R g) (Sec11Data.isPGroup_sec11P h)
   intro S hS3 hPS hSN
   have hgR : g ∉ R := fun hgR => h.g_not_mem (h.isSylowOf.le hgR)
   have hRlt : R < sec11P R g :=
     lt_of_le_of_ne (Item1119Proof.R_le_P R g) fun heq => hgR (heq ▸ Item1119Proof.g_mem_P R g)
   have hPR : Nat.card (sec11P R g) = 3 * Nat.card R := by
-    have h1 := Item1119Sym.three_mul_card_le_of_lt R (sec11P R g) (sym1119_isPGroup_P h) hRlt
+    have h1 := Item1119Sym.three_mul_card_le_of_lt R (sec11P R g) (Sec11Data.isPGroup_sec11P h) hRlt
     have h2 := Item1119Sym.relindex_le_three R g h.g_mem_normalizer hg3
     have h3 := Subgroup.relIndex_mul_card (H := R) (K := sec11P R g)
     rw [inf_eq_left.mpr (Item1119Proof.R_le_P R g)] at h3
@@ -202,7 +202,7 @@ theorem sym1119_false_of_B (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117
     · rw [Set.mem_singleton_iff] at hu
       rw [hu]
       exact (hNfix n hn).1
-  exact sym1119_false_of_sylow_fixed' (sec11P R g) (sym1119W0 A x) r (sym1119_isPGroup_P h) hidx
+  exact sym1119_false_of_sylow_fixed' (sec11P R g) (sym1119W0 A x) r (Sec11Data.isPGroup_sec11P h) hidx
     (by have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
         exact hctx.big.toTheoremFourHyp.oResidual_eq_top 3) hnoW (sym1119_W0_le_P h45 h) hPP hNW
     (Item1119Proof.R_le_P R g (sym1119_r_mem_R h)) (sym1119_r_not_mem_W0 h45 h hyr1)

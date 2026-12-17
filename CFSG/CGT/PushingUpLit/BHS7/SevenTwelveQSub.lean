@@ -57,7 +57,7 @@ theorem seven_twelve_q_sub (h : MinCex G T) : Seven12QSub G T := by
       exact (vSub G T).mul_mem hwV hyV
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact isElemAbelian_comm' hVab hv hcomm
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hVab hv hcomm
   obtain ⟨a, haΩ, hac⟩ : ∃ a ∈ N.Ω₀, a ≠ X.c :=
     Finset.exists_mem_ne (by have := N.hcard; omega) X.c
   obtain ⟨t₁, ht₁, ha1⟩ : ∃ t₁ ∈ X.T', t₁ a ≠ a := by

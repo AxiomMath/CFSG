@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item187Syl
 public import CFSG.RankThree.PartTwo.Sec18.Item187F0Basic
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_invariant_hall_of_coprime {p : ℕ} [Fact p.Prime] {A X U : Subgr
   · rw [← Subgroup.map_subgroupOf_eq_of_le hUX]
     exact Subgroup.map_mono hUP₀
   · intro a ha
-    apply DataConstruction.mem_normalizer_of_conj_mem
+    apply od_mem_normalizer_of_conj_subset
     rintro _ ⟨z, hz, rfl⟩
     exact ⟨_, hP₀inv ⟨a, ha⟩ z hz, rfl⟩
   · intro q hq

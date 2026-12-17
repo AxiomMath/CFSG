@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR4Lang
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearOuter
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,7 +20,7 @@ variable {X : Type*} [Group X]
 theorem sq_conj_mul_eq_one {α : MulAut X} (hα : α ^ 2 = 1) {z : X} (hz : α z = z⁻¹) :
     (MulAut.conj z * α) ^ 2 = 1 := by
   have h1 : α * MulAut.conj z = MulAut.conj (α z) * α := by
-    rw [← mulAut_mul_conj_mul_inv_eq_conj α z, inv_mul_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv α z, inv_mul_cancel_right]
   calc (MulAut.conj z * α) ^ 2 = MulAut.conj z * (α * MulAut.conj z) * α := by
         rw [sq]; group
     _ = MulAut.conj z * MulAut.conj (α z) * (α * α) := by rw [h1]; group
@@ -30,7 +34,7 @@ theorem exists_inv_apply_mul_eq_of_conj_eq
     calc α * (MulAut.conj x)⁻¹ = α * MulAut.conj x⁻¹ * α⁻¹ * α := by
           rw [map_inv, inv_mul_cancel_right]
       _ = MulAut.conj ((α x)⁻¹) * α := by
-          rw [mulAut_mul_conj_mul_inv_eq_conj α x⁻¹, map_inv]
+          rw [Fischer.mul_conj_mul_inv α x⁻¹, map_inv]
   have h2 : MulAut.conj (x * (α x)⁻¹) * α = MulAut.conj z * α := by
     rw [← h, map_mul, mul_assoc, ← h1, mul_assoc]
   have h3 : x * (α x)⁻¹ = z := hinj (mul_right_cancel h2)
@@ -154,13 +158,6 @@ theorem val_det_map (σ : K ≃+* K) (A : GL (Fin n) K) :
   rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.val_det_apply,
     GeneralLinearGroup.val_map_apply]
   exact (RingHom.map_det (σ : K →+* K) (A : Matrix (Fin n) (Fin n) K)).symm
-
-theorem det_inverseTranspose (A : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose A) =
-      (GeneralLinearGroup.det A)⁻¹ := by
-  ext
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    ← GeneralLinearGroup.val_det_apply, map_inv]
 
 theorem det_scalar_GL (c : Kˣ) :
     GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) = c ^ n := by
@@ -371,13 +368,6 @@ theorem isLangSurjective_of_sigma_ne_one [Finite K] {f : ℕ} (hf : 1 ≤ f)
     rw [hH]
     group
 
-theorem eq_one_of_sq_eq_one_charTwoField [CharP K 2] {x : K} (h : x ^ 2 = 1) : x = 1 := by
-  have h1 : (x + 1) ^ 2 = 0 := by
-    rw [add_sq, h, mul_one, one_pow, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_mul,
-      add_zero, CharTwo.add_self_eq_zero]
-  have h2 : x + 1 = 0 := pow_eq_zero_iff two_ne_zero |>.mp h1
-  rwa [CharTwo.add_eq_zero] at h2
-
 theorem isLangSurjective_dualAut_of_odd [Finite K] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) (hn : 3 ≤ n) (hodd : Odd n) : IsLangSurjective (dualAut n K) := by
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hK
@@ -394,7 +384,7 @@ theorem isLangSurjective_dualAut_of_odd [Finite K] {f : ℕ} (hf : 1 ≤ f)
   rcases hC with ⟨hC1, -⟩ | ⟨r, hr, -⟩
   · rw [hC1, Matrix.mul_one, SpecialLinearGroup.coe_GL_coe_matrix] at hA
     have hdet : (H : Matrix (Fin n) (Fin n) K).det = 1 := by
-      refine eq_one_of_sq_eq_one_charTwoField ?_
+      refine CFSG.eq_one_of_sq_eq_one ?_
       have h := congrArg Matrix.det hA
       rw [Z.2, det_mul, det_transpose] at h
       rw [sq, ← h]

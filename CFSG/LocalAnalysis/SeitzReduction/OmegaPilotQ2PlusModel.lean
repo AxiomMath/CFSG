@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandardAniso
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -131,17 +132,7 @@ theorem plusAnisoQuad₀_apply [CharP K 2] (b c : K) (v : Fin (m + 2) ⊕ Fin (m
       ∑ j : Fin m, v (.inl j.succ.succ) * v (.inr j.succ.succ) :=
   quadPlus_plusAnisoFun b c v
 
-theorem fin_one_ne_zero' : (1 : Fin (m + 2)) ≠ 0 := by
-  intro h
-  have := congrArg Fin.val h
-  simp at this
-
 theorem fin_succ_succ_ne_zero (j : Fin m) : (j.succ.succ : Fin (m + 2)) ≠ 0 := Fin.succ_ne_zero _
-
-theorem fin_succ_succ_ne_one (j : Fin m) : (j.succ.succ : Fin (m + 2)) ≠ 1 := by
-  intro h
-  have := congrArg Fin.val h
-  simp [Fin.val_succ] at this
 
 theorem isAnisoCoord_plusAnisoQuad₀ [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -174,17 +165,17 @@ theorem isHypCoord_plusAnisoQuad₀ [CharP K 2] (b c : K) (j : Fin m) :
   ne := Sum.inl_ne_inr
   map_left := by
     rw [plusAnisoQuad₀_apply]
-    simp [Pi.single_apply, fin_succ_succ_ne_one]
+    simp [Pi.single_apply, Fin.succ_succ_ne_one]
   map_right := by
     rw [plusAnisoQuad₀_apply]
-    simp [Pi.single_apply, fin_succ_succ_ne_one]
+    simp [Pi.single_apply, Fin.succ_succ_ne_one]
   polar_left v := by
     rw [QuadraticMap.polar, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply]
-    simp [Pi.single_apply, fin_succ_succ_ne_one, add_mul, ite_mul,
+    simp [Pi.single_apply, Fin.succ_succ_ne_one, add_mul, ite_mul,
       Finset.sum_add_distrib]
   polar_right v := by
     rw [QuadraticMap.polar, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply, plusAnisoQuad₀_apply]
-    simp [Pi.single_apply, fin_succ_succ_ne_one, mul_add, mul_ite,
+    simp [Pi.single_apply, Fin.succ_succ_ne_one, mul_add, mul_ite,
       Finset.sum_add_distrib]
 
 end Form

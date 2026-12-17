@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoOneLinear
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoUnitary
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepA2
 import CFSG.LocalAnalysis.StandardType.TableC.GramBlockRank
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -19,23 +20,15 @@ private abbrev l937z_sp_J (n : ℕ) (K : Type) [Field K] :
   Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) K) (1 : Matrix (Fin n) (Fin n) K)
     (-1 : Matrix (Fin n) (Fin n) K) 0
 
-private lemma l937z_sp_neg_one {n : ℕ} {K : Type} [Field K] [CharP K 2] :
-    (-1 : Matrix (Fin n) (Fin n) K) = 1 := by
-  ext i j
-  by_cases h : i = j
-  · subst h
-    simp [CharTwo.neg_eq]
-  · simp [h]
-
 private lemma l937z_sp_J_eq {n : ℕ} {K : Type} [Field K] [CharP K 2] :
     l937z_sp_J n K = Matrix.J (Fin n) K := by
-  have hneg : (-1 : Matrix (Fin n) (Fin n) K) = 1 := l937z_sp_neg_one
+  have hneg : (-1 : Matrix (Fin n) (Fin n) K) = 1 := spBlockNegOne_eq_one
   rw [l937z_sp_J, Matrix.J, Matrix.fromBlocks_inj]
   exact ⟨rfl, hneg.symm, hneg, rfl⟩
 
 private lemma l937z_sp_J_transpose {n : ℕ} {K : Type} [Field K] [CharP K 2] :
     Matrix.transpose ((l937z_sp_J n K).map (RingHom.id K)) = l937z_sp_J n K := by
-  have hneg : (-1 : Matrix (Fin n) (Fin n) K) = 1 := l937z_sp_neg_one
+  have hneg : (-1 : Matrix (Fin n) (Fin n) K) = 1 := spBlockNegOne_eq_one
   rw [show (⇑(RingHom.id K) : K → K) = id from rfl, Matrix.map_id, l937z_sp_J,
     Matrix.fromBlocks_transpose, Matrix.fromBlocks_inj]
   refine ⟨rfl, ?_, ?_, rfl⟩
@@ -44,7 +37,7 @@ private lemma l937z_sp_J_transpose {n : ℕ} {K : Type} [Field K] [CharP K 2] :
 
 private lemma l937z_sp_J_symm {n : ℕ} {K : Type} [Field K] [CharP K 2] :
     Matrix.transpose (l937z_sp_J n K) = l937z_sp_J n K := by
-  have hneg : (-1 : Matrix (Fin n) (Fin n) K) = 1 := l937z_sp_neg_one
+  have hneg : (-1 : Matrix (Fin n) (Fin n) K) = 1 := spBlockNegOne_eq_one
   rw [l937z_sp_J, Matrix.fromBlocks_transpose, Matrix.fromBlocks_inj]
   refine ⟨rfl, ?_, ?_, rfl⟩
   · simpa [Matrix.transpose_neg, Matrix.transpose_one] using hneg
@@ -126,7 +119,7 @@ private lemma l937z_sp_block_pCoreOf_eq_bot {K : Type} [Field K] [Fintype K] [Ch
           rw [Set.mem_singleton_iff] at hs hs'
           rw [hs, hs']
       obtain ⟨d, m, E, hEfield, hEfin, -, hEcard, -, -, ⟨iso⟩⟩ :=
-        blockGroup_iso_Sp_linear b hb hodd hε he hstar (Ne.symm hstarne) hsum
+        ClassicalBlocks.ggJS1_linear_strong b hb hodd hε he hstar (Ne.symm hstarne) hsum
       let : Field E := hEfield
       let : Fintype E := hEfin
       have : Finite E := Fintype.finite hEfin

@@ -23,7 +23,7 @@ theorem noN1_M23
     {Y : Type} [Group Y] (hY : NativeSporadic.IsSporadic Y .M23) {p : ℕ} {b : MulAut Y}
     {R₀ : Subgroup Y} : ¬ N1Config Y p b R₀ := by
   obtain ⟨e⟩ := hY
-  exact noN1_of_noP (e : Y ≃* ↥NativeSporadic.M23) m23_center_eq_bot'
+  exact noN1_of_noP (e : Y ≃* ↥NativeSporadic.M23) ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
     (by have := m23_mulAut_card; omega) (k := 7) (by rw [m23_card]; norm_num)
     (by rw [m23_card]; norm_num) Certificates.certificate5253.2.2.2.1
 

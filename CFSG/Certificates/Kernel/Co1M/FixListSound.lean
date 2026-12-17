@@ -3,6 +3,7 @@ module
 
 public import Certificates.Data.Kernel.Co1FixList
 public import CFSG.Certificates.Kernel.Co1FixCount
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,10 +43,6 @@ theorem spanK_lt : ∀ (F : List Nat), (∀ f ∈ F, f < 2 ^ 24) → ∀ acc < 2
     rcases hy with hy | hy
     · exact spanK_lt F hF' acc hacc y hy
     · exact spanK_lt F hF' _ (Nat.xor_lt_two_pow hacc (hF f List.mem_cons_self)) y hy
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem spanK_comb : ∀ (F : List Nat) (n : Nat), F.length = n → (∀ f ∈ F, f < 2 ^ 24) →
     ∀ acc < 2 ^ 24, ∀ c : Fin n → ZMod 2, ∃ y ∈ spanK F acc, vecOf acc + comb F n c = vecOf y

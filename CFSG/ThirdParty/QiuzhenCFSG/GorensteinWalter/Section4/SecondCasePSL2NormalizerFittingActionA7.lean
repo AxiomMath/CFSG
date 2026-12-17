@@ -13,6 +13,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePS
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -40,16 +41,6 @@ universe u
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 open scoped Pointwise
-
-/-- An involution does not lie in an odd-order subgroup. -/
-private theorem involution_not_mem_of_odd_card
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (hHodd : Odd (Nat.card H)) {t : G}
-    (ht : IsInvolution t) : t ∉ H := by
-  intro htH
-  have hdvd : orderOf t ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H htH
-  have hord2 : orderOf t = 2 := orderOf_eq_prime ht.2 ht.1
-  exact hHodd.not_two_dvd_nat (by simpa [hord2] using hdvd)
 
 /-- The `A₇`-quotient case of the Fact 1.10(ii) normalizer centralization:
 with `N = N_G(X)` a D-group whose quotient by `O₂'(N)` is `A₇`, the elements
@@ -205,7 +196,7 @@ public theorem secondCase_psl2_normalizer_fitting_action_of_a7_quotient
     have hkerCop : Nat.Coprime 2 (Nat.card f.ker) := Nat.coprime_two_left.mpr hkerEodd
     have hkerCore : f.ker ≤ pPrimeCore 2 (↥Ei) := le_sSup ⟨inferInstance, hkerCop⟩
     exact hkerCore.trans (pPrimeCore_le_center_of_isQuasisimple
-      (isQuasisimple_mulEquiv_local (Subgroup.subgroupOfEquivOfLe hEleN).symm
+      (isQuasisimple_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleN).symm
         d.E_component.2.2))
   have hcardQ : Nat.card (PSL2 K) ≤ Nat.card E7N := by
     have hle := card_central_quotient_le_card_image_of_central_kernel

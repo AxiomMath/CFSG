@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLAbs
 public import CFSG.ClassicalInvolution.Q3.TL4D1MBase
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -66,7 +67,7 @@ theorem permBar_eq_one_sq {k : ℕ} (x : AEQ k) (h : TL4.permBar k x = 1) : x * 
     refine Wr.ext (funext fun i => ?_) ?_
     · show w.vec i + w.vec (w.perm.symm i) = 0
       rw [hw]
-      exact Wr.zmod_two_add_self _
+      exact zmod2_add_self _
     · show w.perm * w.perm = 1
       rw [hw, mul_one]
   show mkQ k w * mkQ k w = 1
@@ -92,20 +93,20 @@ open Equiv Equiv.Perm Finset
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 theorem eq_one_of_sign_one_of_card_support_le_two {σ : Perm α} (hs : sign σ = 1)
-    (h : #σ.support ≤ 2) : σ = 1 := by
+    (h : #σ.supportFinset ≤ 2) : σ = 1 := by
   by_contra hne
-  have h0 : #σ.support ≠ 0 := fun h0 => hne (Equiv.Perm.card_support_eq_zero.mp h0)
-  have h1 : #σ.support ≠ 1 := Equiv.Perm.card_support_ne_one σ
-  have h2 : #σ.support = 2 := by omega
-  have h3 := (Equiv.Perm.card_support_eq_two.mp h2).sign_eq
+  have h0 : #σ.supportFinset ≠ 0 := fun h0 => hne (Equiv.Perm.card_supportFinset_eq_zero.mp h0)
+  have h1 : #σ.supportFinset ≠ 1 := Equiv.Perm.card_supportFinset_ne_one σ
+  have h2 : #σ.supportFinset = 2 := by omega
+  have h3 := (Equiv.Perm.card_supportFinset_eq_two.mp h2).sign_eq
   rw [hs] at h3
   exact absurd h3 (by decide)
 
-theorem false_of_pow_two_support_six {σ : Perm α} (h2 : σ ^ 2 = 1) (h6 : #σ.support = 6)
+theorem false_of_pow_two_support_six {σ : Perm α} (h2 : σ ^ 2 = 1) (h6 : #σ.supportFinset = 6)
     (hs : sign σ = 1) : False := by
   have hct : σ.cycleType = Multiset.replicate σ.cycleType.card 2 :=
     Equiv.Perm.cycleType_of_pow_prime_eq_one h2
-  have hsum : σ.cycleType.sum = #σ.support := Equiv.Perm.sum_cycleType σ
+  have hsum : σ.cycleType.sum = #σ.supportFinset := Equiv.Perm.sum_cycleType σ
   have hc : σ.cycleType.card = 3 := by
     have : σ.cycleType.sum = σ.cycleType.card * 2 := by
       conv_lhs => rw [hct]

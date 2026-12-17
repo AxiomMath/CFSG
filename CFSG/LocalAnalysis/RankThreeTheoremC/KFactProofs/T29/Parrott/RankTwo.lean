@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.NoE27Exc
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcThreeSplit
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Inner
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435Chev.Setup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,10 +52,6 @@ end Transport
 
 section Classical
 
-theorem orderOf_card_zmod_three_one {q : ℕ} (hq : q % 3 = 1) : orderOf (q : ZMod 3) = 1 := by
-  rw [orderOf_eq_one_iff, ← ZMod.natCast_mod, hq]
-  rfl
-
 theorem noE27_projSp_two {F : Type} [Field F] [Finite F] (hF : ¬ 3 ∣ Nat.card F) :
     NoE27 (StatedProj (StatedSp 2 F)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -93,7 +91,7 @@ theorem noE27Index_of_isRankTwoIndex (d : ValidLieTypeIndex) (hch : d.1.characte
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ :=
       CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     have hF3 : ¬ 3 ∣ Nat.card F := by
-      rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3
+      rw [hF]; exact not_three_dvd_pow q.prime_p hp3
     have hFq : Nat.card F % 3 = 2 := by rw [hF, ← PrimePower.card_def]; exact hq
     refine ⟨_, _, noE27_projSL hF3 ?_ ?_, ⟨f⟩⟩
     · rcases hr with rfl | rfl <;> norm_num
@@ -105,7 +103,7 @@ theorem noE27Index_of_isRankTwoIndex (d : ValidLieTypeIndex) (hch : d.1.characte
     refine noE27Index_of_model fun K _ e => ?_
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ :=
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
-    have hq3 : ¬ 3 ∣ q.p ^ q.exponent := not_three_dvd_prime_pow q.prime_p hp3
+    have hq3 : ¬ 3 ∣ q.p ^ q.exponent := not_three_dvd_pow q.prime_p hp3
     have hq1 : q.p ^ q.exponent % 3 = 1 := by rw [← PrimePower.card_def]; exact hq
     refine ⟨_, _, noE27_projSU hF hq3 (by omega) ?_ ?_, ⟨f⟩⟩
     · rcases hr with rfl | rfl <;> norm_num
@@ -116,7 +114,7 @@ theorem noE27Index_of_isRankTwoIndex (d : ValidLieTypeIndex) (hch : d.1.characte
     obtain rfl : r = 2 := hd
     refine noE27Index_of_model fun K _ e => ?_
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ := CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e
-    exact ⟨_, _, noE27_projSp_two (by rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3),
+    exact ⟨_, _, noE27_projSp_two (by rw [hF]; exact not_three_dvd_pow q.prime_p hp3),
       ⟨f⟩⟩
   | G2 q =>
     have hp3 : q.p ≠ 3 := by simpa [LieTypeIndex.characteristic_G2] using hch
@@ -125,7 +123,7 @@ theorem noE27Index_of_isRankTwoIndex (d : ValidLieTypeIndex) (hch : d.1.characte
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll.g2 q hv
     refine ⟨_, _, CFSG.HardMathSupport.Dickson.Sec6.I1431.noE27_adjointG2 F ?_, ⟨e.trans f⟩⟩
     rw [hF, PrimePower.card_def]
-    exact not_three_dvd_prime_pow q.prime_p hp3
+    exact not_three_dvd_pow q.prime_p hp3
   | trialityD4 q =>
     have hp3 : q.p ≠ 3 := by simpa [LieTypeIndex.characteristic_trialityD4] using hch
     exact noE27Index_of_rankLE2

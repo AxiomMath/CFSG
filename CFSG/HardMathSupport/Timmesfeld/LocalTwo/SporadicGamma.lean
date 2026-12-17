@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,7 +21,7 @@ theorem isLocallyBalancedAbs_of_inner_eq_top (hcen : Subgroup.center S = ⊥)
     (h : ∀ E : Subgroup S, IsElemAbelian p E → Nat.card E = p ^ k →
       localDeltaIn p (⊤ : Subgroup S) E = ⊥) : IsLocallyBalancedAbs p k S := by
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   have hsurj : Function.Surjective (MulAut.conj : S →* MulAut S) := by
     intro σ
     have : σ ∈ innerAut S := hinn ▸ Subgroup.mem_top σ
@@ -78,7 +81,7 @@ theorem conj_mem_oPrime_centralizer {y : S} (g d : S)
     (MulAut.conj g : S ≃* S).injective
   have hmap := map_glaPPrimeCoreOf_of_injective p (MulAut.conj g : S ≃* S).toMonoidHom hψ
     ((⊤ : Subgroup S) ⊓ Subgroup.centralizer ({d} : Set S))
-  have hc := map_inf_centralizer_of_injective (MulAut.conj g : S ≃* S).toMonoidHom hψ ⊤ d
+  have hc := map_inf_centralizer_singleton (MulAut.conj g : S ≃* S).toMonoidHom hψ ⊤ d
   rw [Subgroup.map_top_of_surjective _ (MulAut.conj g : S ≃* S).surjective] at hc
   have hs : (MulAut.conj g : S ≃* S).toMonoidHom d = g * d * g⁻¹ := by
     simp [MulAut.conj_apply]

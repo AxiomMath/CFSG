@@ -61,7 +61,7 @@ theorem eq_sup_zpowers_of_card {D : Subgroup Y} (hDc : Nat.card D = 3 ^ 2) {x z 
   have hlt : zpowers z < H := by
     refine lt_of_le_of_ne le_sup_right fun h => hxz ?_
     rw [h]
-    exact mem_sup_left (mem_zpowers x)
+    exact Subgroup.mem_sup_left (mem_zpowers x)
   have hc1 := Subgroup.card_lt_of_lt hlt
   rw [Nat.card_zpowers, hz] at hc1
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 (hDp.to_le hHD)
@@ -90,7 +90,7 @@ theorem three_le_pRank_centralizer_of_commute {z : Y} (hz : orderOf z = 3)
       have := congrArg (fun H : Subgroup Y => Nat.card H) h
       simp only [Nat.card_zpowers, hz, hDc] at this
       norm_num at this
-    obtain ⟨x, hxD, hxz⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxD, hxz⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hx3 : x ^ 3 = 1 := hD.2 x hxD
     obtain ⟨w, hwx, hw3, hwD⟩ := hw x hx3 hxz
     have hDxz := eq_sup_zpowers_of_card hDc hz hzD hxD hxz

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisHomC
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisArith
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaDich
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 

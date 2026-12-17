@@ -6,6 +6,8 @@ import CFSG.LieType.Steinberg.CentralExt.PSLSmall
 import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultBound
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ADefs
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,11 +16,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open scoped MatrixGroups
 
-
-private theorem two_pow_sub_one_odd {m : ℕ} (hm : 0 < m) : Odd (2 ^ m - 1) := by
-  have h : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  obtain ⟨k, hk⟩ : Even (2 ^ m) := Nat.even_pow.mpr ⟨even_two, hm.ne'⟩
-  exact ⟨k - 1, by omega⟩
 
 private theorem nonempty_linPSL_statedProj (d : ℕ) (F : Type) [Field F] :
     Nonempty (LinPSL d F ≃* StatedProj (StatedSL d F)) :=
@@ -133,14 +130,14 @@ theorem lin_center_coprime {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Fini
     · omega
   have hp2 : p ≠ 2 := by
     rintro rfl
-    obtain ⟨k, hk⟩ := two_pow_sub_one_odd (by omega : 0 < n)
+    obtain ⟨k, hk⟩ := Timmesfeld.Orders.odd_two_pow_sub_one (by omega : 0 < n)
     obtain ⟨m, hm⟩ := hpdvd
     omega
   have hsmall : d = 2 → 4 ≤ 2 ^ n := by
     intro hd_eq
     subst hd_eq
     calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num) hn
+      _ ≤ 2 ^ n := pow_le_pow_right (by norm_num) hn
   have h29 : ¬ (d = 2 ∧ 2 ^ n = 9) := by
     rintro ⟨-, h⟩
     have hdvd : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
@@ -150,7 +147,7 @@ theorem lin_center_coprime {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Fini
     rintro ⟨-, h⟩
     have h4 : 4 ≤ 2 ^ n := by
       calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num) hn
+        _ ≤ 2 ^ n := pow_le_pow_right (by norm_num) hn
     omega
   have hrow := CFSG.LieType.Steinberg.CentralExt.SLClosed.griess_psl_of_ne 2 n d
     (by omega : 0 < n) hd2 hsmall h29 h42

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Index
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,31 +30,15 @@ private theorem signChar_eq_one_iff (F : Subgroup G) (u : G) : signChar F u = 1 
 private theorem signChar_one (F : Subgroup G) : signChar F 1 = 1 :=
   (signChar_eq_one_iff F 1).mpr F.one_mem
 
-private theorem commutator_mul_left' (y x p : G) :
-    ⁅y * x, p⁆ = y * ⁅x, p⁆ * y⁻¹ * ⁅y, p⁆ := by
-  simp only [commutatorElement_def]; group
-
-private theorem commutator_mul_right' (y p p' : G) :
-    ⁅y, p * p'⁆ = ⁅y, p⁆ * (p * ⁅y, p'⁆ * p⁻¹) := by
-  simp only [commutatorElement_def]; group
-
 section Finite
 
 variable [Finite G]
-
-private theorem index_subgroupOf_eq_two' {B F : Subgroup G} (hFB : F ≤ B)
-    (hF2 : Nat.card F * 2 = Nat.card B) : (F.subgroupOf B).index = 2 := by
-  have h1 := Subgroup.card_mul_index (F.subgroupOf B)
-  have h2 : Nat.card (F.subgroupOf B) = Nat.card F :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFB).toEquiv
-  rw [h2] at h1
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans hF2.symm)
 
 private theorem signChar_mul {B F : Subgroup G} (hFB : F ≤ B)
     (hF2 : Nat.card F * 2 = Nat.card B) {u v : G} (hu : u ∈ B) (hv : v ∈ B) :
     signChar F (u * v) = signChar F u * signChar F v := by
   have key : u * v ∈ F ↔ (u ∈ F ↔ v ∈ F) :=
-    Subgroup.mul_mem_iff_of_index_two (index_subgroupOf_eq_two' hFB hF2)
+    Subgroup.mul_mem_iff_of_index_two (index_subgroupOf_eq_two hFB hF2)
       (a := ⟨u, hu⟩) (b := ⟨v, hv⟩)
   unfold signChar
   by_cases h1 : u ∈ F
@@ -120,10 +106,10 @@ private theorem relIndex_le_relIndex {P B C F : Subgroup G}
     rw [← hBcent b hb x hx]; group
   have h2 : ∀ z ∈ P, ∀ p ∈ P, ∀ p' ∈ P, ⁅z, p * p'⁆ = ⁅z, p⁆ * ⁅z, p'⁆ :=
     fun z hz p hp p' hp' => by
-      rw [commutator_mul_right', hcen _ (hcommP z hz p' hp') p hp]
+      rw [cmE_mul_right, hcen _ (hcommP z hz p' hp') p hp]
   have h1 : ∀ z ∈ P, ∀ x ∈ P, ∀ p ∈ P, ⁅z * x, p⁆ = ⁅x, p⁆ * ⁅z, p⁆ :=
     fun z hz x hx p hp => by
-      rw [commutator_mul_left', hcen _ (hcommP x hx p hp) z hz]
+      rw [commutatorElement_mul_left', hcen _ (hcommP x hx p hp) z hz]
   have hone : ∀ n ∈ B, ∀ z ∈ P, ⁅n, z⁆ = 1 := fun n hn z hz =>
     commutatorElement_eq_one_iff_mul_comm.mpr (hBcent n hn z hz)
   have hCone : ∀ c ∈ C, ∀ c' ∈ C, ⁅c, c'⁆ = 1 := fun c hc c' hc' =>

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC41d
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 

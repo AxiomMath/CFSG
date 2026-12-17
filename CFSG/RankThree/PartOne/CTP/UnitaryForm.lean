@@ -196,11 +196,6 @@ theorem card_ublkGroup (hσ : IsUnitaryInvolution σ) (hc : IsCompl W ℓ)
   rw [← h1, Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective]
   exact (Nat.card_congr (MonoidHom.ofInjective (embSUid_injective σ 2)).toEquiv).symm
 
-private theorem conjTr_conjTr_of_invol (hinv : ∀ c, σ (σ c) = c) {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) F) : conjTr σ (conjTr σ A) = A := by
-  ext i j
-  simp [conjTr, hinv]
-
 private theorem det_conjTr_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) F) :
     (conjTr σ A).det = σ A.det := by
   rw [conjTr, Matrix.det_transpose]
@@ -240,7 +235,7 @@ theorem exists_su_diag_of_orthonormal (hσ : IsUnitaryInvolution σ) (b : Fin 3 
   set M : Matrix (Fin 3) (Fin 3) F := Q * D * conjTr σ Q with hMdef
   have hM : conjTr σ M * M = 1 := by
     have e : conjTr σ M * M = Q * (conjTr σ D * (conjTr σ Q * Q) * D) * conjTr σ Q := by
-      rw [hMdef, conjTr_mul, conjTr_mul, conjTr_conjTr_of_invol hσ.invol]
+      rw [hMdef, conjTr_mul, conjTr_mul, PartTwo.Sec4.conjTr_conjTr_of_invol hσ.invol]
       simp only [Matrix.mul_assoc]
     rw [e, hQQ, Matrix.mul_one, hDD, Matrix.mul_one, hQQ']
   have hdetM : M.det = 1 := by

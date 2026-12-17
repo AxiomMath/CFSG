@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.AschTight.S19KBridge
 public import CFSG.ClassicalInvolution.AschTight.S19KLinFL
 public import CFSG.ClassicalInvolution.AschTight.S19KUniIn
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutMain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -30,6 +31,6 @@ theorem factFL : S19T.FactFL := by
     exact flLin hodd (by rw [hcard]; exact hq)
       (ModelFacts.LinearAut.linearAutClassification hp2 hq le_rfl) θ hθ hker φ hφ
   · obtain ⟨θ, hθ, hker, rfl⟩ := exists_theta_psu hp2 M hL
-    exact flUni (ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq) hp2 hq hcard θ hθ hker φ hφ
+    exact flUni (card_K hq) hp2 hq hcard θ hθ hker φ hφ
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.S19K

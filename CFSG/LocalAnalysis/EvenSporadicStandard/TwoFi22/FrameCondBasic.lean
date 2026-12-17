@@ -17,12 +17,6 @@ theorem word_eq_of_add_eq_zero {v w : Word} (h : v + w = 0) : v = w :=
     _ = v + w + w := (add_assoc _ _ _).symm
     _ = w := by rw [h, zero_add]
 
-theorem hammingNorm_add_le (v w : Word) :
-    hammingNorm (v + w) ≤ hammingNorm v + hammingNorm w := by
-  have h := hammingDist_triangle (v + w) w 0
-  have h1 : hammingDist (v + w) w = hammingNorm v := by simp [hammingDist, hammingNorm]
-  rwa [h1, hammingDist_zero_right, hammingDist_zero_right] at h
-
 theorem hammingNorm_single (i : Fin 23) : hammingNorm (Pi.single i (1 : ZMod 2) : Word) = 1 := by
   rw [hammingNorm, Finset.card_eq_one]
   refine ⟨i, ?_⟩

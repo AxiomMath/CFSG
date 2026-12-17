@@ -4,7 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CF67SBasic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Cls3
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
-public import Certificates.Certificate5185
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.LocalComp.L34Ord.Glue
+public import Certificates.Data.CFSGNative.PSL3Four.L34Ord
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -16,9 +19,9 @@ open Subgroup CFSG CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
 theorem l34_ord_check
     {x : Equiv.Perm (Fin 42)} (hx : x ∈ S) :
     (x ^ 15 = 1 → x ^ 3 = 1 ∨ x ^ 5 = 1) ∧ (x ^ 21 = 1 → x ^ 3 = 1 ∨ x ^ 7 = 1) := by
-  have h : l34OrdCheck enumS.tabs = true := Certificates.certificate5185
+  have h : l34OrdCheck enumS.tabs = true := CertificateChecks.KernelLC.L34Ord.ord_true
   unfold l34OrdCheck at h
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   obtain ⟨k, hk, hrep⟩ := enumerates_S.exists_pos hx
   have hc := h k hk
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hc
@@ -68,27 +71,10 @@ theorem S_no_comm
         rw [show (7 : ℕ) = 3 * 2 + 1 by norm_num, pow_succ, pow_mul, hg3, one_pow, one_mul]
       exact hg1 (h7' ▸ h7)
 
-theorem center_S_eq_bot : Subgroup.center ↥S = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : conjAutS (⟨(z : Equiv.Perm (Fin 42)), S_le_R z.2⟩ : ↥R) = 1 := by
-    refine MulEquiv.ext fun t => Subtype.ext ?_
-    rw [conjAutS_apply]
-    have := Subgroup.mem_center_iff.mp hz t
-    have h2 : (t : Equiv.Perm (Fin 42)) * z = z * t := congrArg Subtype.val this
-    show _ = (t : Equiv.Perm (Fin 42))
-    calc (z : Equiv.Perm (Fin 42)) * t * (z : Equiv.Perm (Fin 42))⁻¹
-        = ((z : Equiv.Perm (Fin 42)) * t) * (z : Equiv.Perm (Fin 42))⁻¹ := rfl
-      _ = (t * z) * (z : Equiv.Perm (Fin 42))⁻¹ := by rw [h2]
-      _ = t := by group
-  have h2 : (⟨(z : Equiv.Perm (Fin 42)), S_le_R z.2⟩ : ↥R) = 1 := conjAutS_injective (by rw [h1, map_one])
-  have h3 : (z : Equiv.Perm (Fin 42)) = 1 := congrArg Subtype.val h2
-  exact Subgroup.mem_bot.mpr (Subtype.ext h3)
-
 theorem noN2_model : NoN2 ↥S := by
   classical
   intro r V Z h
-  have hc := center_S_eq_bot
+  have hc := EvenSporadicStandard.L34Q8.center_S_eq_bot
   have hinj := conj_injective_of_center_bot hc
   have hA : Nat.card (MulAut ↥S) = 241920 := by
     rw [← Nat.card_congr (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.Cls3.conjIso).toEquiv, card_R]
@@ -161,7 +147,7 @@ open CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 theorem noN2_L34 (Y : Type) [Group Y]
     (h : LieModel Y .PSL 3 2 2) : NoN2 Y := by
-  obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel h
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h
   exact NoN2.of_mulEquiv e CF67S.noN2_model
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

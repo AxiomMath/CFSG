@@ -37,8 +37,8 @@ theorem isBlock2_oTwoThreeIn {H B : Subgroup G} (hB : IsBlock2 H B) (hB3 : IsAlt
     IsBlock2 (oTwoThreeIn H) B := by
   have hle := le_oTwoThreeIn_of_isAltType_three hB hB3
   have hK : oTwoThreeIn H ≤ H := Subgroup.map_subtype_le _
-  exact ⟨hB.1, hle, (isSubnormal_iff_subgroupOf hle).mp
-    (A4.subnormal_of_le_of_le (IsBlock2.isSubnormal hB) hle hK)⟩
+  exact ⟨hB.1, hle, (IsSubnormal.iff_subgroupOf hle).mp
+    (A3.subnormal_of_le_of_le (IsBlock2.isSubnormal hB) hle hK)⟩
 
 end CFSG.Quasithin.C19Bridge
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecCL3F
 public import CFSG.Quasithin.Vol2.Ch10SecC8H1A
 public import CFSG.Quasithin.Vol2.Ch10SecBL32K
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -47,10 +49,6 @@ theorem coordOf_surj (D : L3Data Gm ⊤ Z) (x : L3.Vec) : ∃ w : W, coordOf D w
   exact ⟨u, by unfold coordOf; rw [show (⟨(u : W), Subgroup.mem_top _⟩ : ↥(⊤ : Subgroup W)) = u
     from rfl, hu, toAdd_ofAdd]⟩
 
-theorem vec_add_self' : ∀ c : L3.Vec, c + c = 0 := by decide
-
-theorem vec_neg_self' : ∀ c : L3.Vec, -c = c := by decide
-
 @[expose] def secSub (D : L3Data Gm ⊤ Z) (c : L3.Vec) : Subgroup W where
   carrier := {w | coordOf D w = 0 ∨ coordOf D w = c}
   one_mem' := Or.inl (coordOf_one D)
@@ -66,7 +64,7 @@ theorem vec_neg_self' : ∀ c : L3.Vec, -c = c := by decide
   inv_mem' := fun {a} ha => by
     change coordOf D a⁻¹ = 0 ∨ coordOf D a⁻¹ = c
     rw [coordOf_inv]
-    have hc : -c = c := vec_neg_self' c
+    have hc : -c = c := X3324.vec_neg c
     rcases ha with ha | ha <;> rw [ha]
     · left; exact neg_zero
     · right; exact hc
@@ -140,7 +138,7 @@ theorem π_not_fix_γ1 [Finite W] (hFF : ∀ a ∈ Gm, a ≠ 1 → a ^ 2 = 1 →
       Subgroup.zpowers_le.mpr hfix
     exact hst hg
   have hN : Subgroup.zpowers w ≤ Subgroup.normalizer (Z : Set W) :=
-    le_normalizer_of_comm (X := ⊤) (fun a _ b _ => mul_comm a b) le_top le_top
+    le_normalizer_of_le_of_abelian (X := ⊤) (fun a _ b _ => mul_comm a b) le_top le_top
   have hZw : Nat.card ↥(Z ⊔ Subgroup.zpowers w) = 4 := by
     rw [card_sup_zpowers hwZ (hsq w) hN, hZ2]
   have heq : Z ⊔ Subgroup.zpowers w = fixV (Subgroup.zpowers (D.π γ1 : MulAut W)) :=
@@ -197,7 +195,7 @@ theorem fixV_le_secSub [Finite W] (hFF : ∀ a ∈ Gm, a ≠ 1 → a ^ 2 = 1 →
   rw [← (hFF _ (D.π γ).2 ha1 ha2).1, commV, Subgroup.closure_le]
   rintro _ ⟨g, hg, v, rfl⟩
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rcases zpow_eq_one_or_self ha2 k with h | h
+  rcases rankBound_zpow_cases ha2 k with h | h
   · rw [h]
     left
     rw [MulAut.one_apply, mul_inv_cancel, coordOf_one]

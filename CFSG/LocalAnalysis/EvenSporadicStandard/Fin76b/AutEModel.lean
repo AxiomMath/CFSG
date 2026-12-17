@@ -66,14 +66,14 @@ theorem rootSet_eq_image_wRoots {n : ℕ} {X : Subgroup (Equiv.Perm (Fin n))} {t
     obtain ⟨T, hTW, hT⟩ := hWs.cover_mem hxK
     have hTr : T ∈ wRoots n tT W := by
       refine Array.mem_filter.2 ⟨hTW, ?_⟩
-      exact (tblEq_iff_eq (Rep.compT hT hT) ht).2 hxx
-    exact ⟨T, hTr, rep_unique (rep_tp (hrperm T hTr)) hT⟩
+      exact (KS.Tbl.tblEq_iff_eq (Rep.compT hT hT) ht).2 hxx
+    exact ⟨T, hTr, TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hrperm T hTr)) hT⟩
   · rintro ⟨r, hr, rfl⟩
     obtain ⟨h1, h2⟩ := Array.mem_filter.1 hr
     have hrr := rep_tp (hrperm r hr)
     obtain ⟨-, hmem⟩ := hWs.rep_mem h1
     rw [hcg, tablePerm_eq hrr] at hmem
-    exact ⟨hmem.1, (tblEq_iff_eq (Rep.compT hrr hrr) ht).1 h2⟩
+    exact ⟨hmem.1, (KS.Tbl.tblEq_iff_eq (Rep.compT hrr hrr) ht).1 h2⟩
 
 @[expose] def wAutCheck (n m capW : ℕ) (tT : Table) (cg : Array Table) : Bool :=
   let WE := mulClosureS n m cg capW
@@ -121,7 +121,7 @@ theorem autEFact_of_wAutCheck {n m capW : ℕ} (hn : n < 2 ^ 32)
     obtain ⟨hc, hceq⟩ := tblClosedOK_spec hclosed ha' hb'
     apply Subtype.ext
     rw [helt _ hc, Subgroup.coe_mul, helt _ ha', helt _ hb']
-    exact ((tblEq_iff_eq (Rep.compT (hEs.rep a ha') (hEs.rep b hb')) (hEs.rep _ hc)).1 hceq).symm
+    exact ((KS.Tbl.tblEq_iff_eq (Rep.compT (hEs.rep a ha') (hEs.rep b hb')) (hEs.rep _ hc)).1 hceq).symm
   · intro a b ha hb hab
     have ha' : a < El.size := by omega
     have hb' : b < El.size := by omega

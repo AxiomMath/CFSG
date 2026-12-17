@@ -2,7 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEleven
 public import Certificates.Certificate17700
-public import Certificates.Certificate17701
+import Certificates.Kernel.KDenseP.MW17701
+public import CFSG.HardMathSupport.Dickson.BMRows.M11SylowInputs
 
 public section
 
@@ -169,18 +170,15 @@ theorem m11PG_injective : Function.Injective m11PG := fun x y h =>
 section Card
 
 
-theorem finite_card_m11PG : Finite (PG 4 m11Rels) ∧ Nat.card (PG 4 m11Rels) ≤ 64 :=
-  Certificates.certificate17700
-
 theorem card_m11PG : Nat.card (PG 4 m11Rels) = 64 := by
-  have := finite_card_m11PG.1
+  have := Certificates.certificate17700.1
   have h := Nat.card_le_card_of_injective m11PG m11PG_injective
   simp only [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fin] at h
-  have := finite_card_m11PG.2
+  have := Certificates.certificate17700.2
   omega
 
 theorem m11PG_bijective : Function.Bijective m11PG := by
-  have := finite_card_m11PG.1
+  have := Certificates.certificate17700.1
   refine (Nat.bijective_iff_injective_and_card m11PG).2 ⟨m11PG_injective, ?_⟩
   rw [card_m11PG]
   simp
@@ -286,7 +284,7 @@ theorem m11_word_facts :
       gw m11aW * gw m11bW = gw m11cW ∧ gw m11aW * (gw m11uW * gw m11aW) = gw m11uW ∧
       gw gen11W0 * gw m11aW = gw m11aW * gw gen11W0 ∧
       gw gen11W0 * gw m11uW = gw m11uW * gw gen11W0 := by
-  have h : agreeAll m11Pairs = true := Certificates.certificate17701
+  have h : agreeAll m11Pairs = true := CertificateChecks.KernelKDenseP.MW.c17701
   have hp := agreeAll_sound h
   have p : ∀ i, (hi : i < m11Pairs.length) → gw (m11Pairs[i]).1 = gw (m11Pairs[i]).2 :=
     fun i hi => hp _ (List.getElem_mem hi)
@@ -339,7 +337,7 @@ theorem m11GmatHom_m11Z : m11GmatHom m11Z = xGmat := by
 
 
 theorem m11GmatHom_injective : Function.Injective m11GmatHom := by
-  have := finite_card_m11PG.1
+  have := Certificates.certificate17700.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := isPGroup_m11PG.isNilpotent
   rw [← MonoidHom.ker_eq_bot_iff]
@@ -351,7 +349,7 @@ theorem m11GmatHom_injective : Function.Injective m11GmatHom := by
   rcases m11PG_center (fun h => (Subgroup.mem_center_iff.1 hgc h).symm) with h | h
   · exact hg1' h
   · rw [h, MonoidHom.mem_ker, m11GmatHom_m11Z] at hgk
-    exact xGmat_ne_one hgk
+    exact M.xGmat_ne_one hgk
 
 @[expose] noncomputable def m11S : Subgroup Gmat := m11GmatHom.range
 
@@ -435,7 +433,7 @@ theorem card_centralizer_xGmat_inf_x11_dvd :
 theorem not_two_pow_seven_dvd_card_centralizer_x11 :
     ¬ 2 ^ 7 ∣ Nat.card (Subgroup.centralizer ({gw gen11W0} : Set Gmat)) :=
   not_two_pow_seven_dvd_card_centralizer_of m11S_le_centralizer card_m11S xGmat_mem_m11S
-    xGmat_ne_one xGmat_comm_m11S m11S_center card_centralizer_xGmat_inf_x11_dvd
+    M.xGmat_ne_one xGmat_comm_m11S m11S_center card_centralizer_xGmat_inf_x11_dvd
 
 end Gmat
 

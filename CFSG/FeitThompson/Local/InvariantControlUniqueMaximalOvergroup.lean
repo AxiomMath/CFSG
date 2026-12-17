@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Local.PrimeFixedKernelsEqualFitting
 import CFSG.FeitThompson.Local.NilpotentDerivedQuotientSylowNormalizer
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -134,7 +135,7 @@ theorem isUniqueMaximalOvergroup_of_control_le [IsSimpleGroup G] (hp : p.Prime)
       (forall_prime_elementaryAbelianPRank_mixedFitting_le_two hna hodd hsolv hH hM hHM
         hFM)).trans hFRD
   have hHnorm : H ≤ normalizer ((R ⊔ D : Subgroup G) : Set G) :=
-    le_normalizer_of_commutator_le (sup_le hRH hDH) hcomm
+    le_normalizer_of_commutator_self (sup_le hRH hDH) hcomm
   have hle : H ≤ M :=
     (le_sup_normalizer_of_le_normalizer hp (sup_le hRH hDH) hHnorm le_sup_left hRHcard).trans
       (sup_le (sup_le hRM hDM) hNR)

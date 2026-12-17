@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.Statements
 public import CFSG.Quasithin.Vol2.Ch8Sec3L0Cent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.Quasithin.Vol2.Ch10 CFSG.Quasithin.Vol2.Ch10.SecA
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem not_le_normalizer_of_lt (hlt : L < fsuL0 T L) :
-    ¬ T ≤ Subgroup.normalizer (L : Set G) := fun hT =>
-  hlt.ne (le_antisymm (le_conjClosure L T) (conjClosure_le fun _ hg z hz =>
-    (Subgroup.mem_normalizer_iff.mp (hT hg) z).mp hz))
 
 theorem pRank_fsuM_le_two (hfsu : FSU G T L I) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
     CFSG.Open.pRank r (fsuM T L) ≤ 2 :=
@@ -72,8 +68,8 @@ theorem conjugate_le_centralizer_conjugate {X Y : Subgroup G}
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  rw [SetLike.mem_coe, mem_conjugate_iff] at hy
-  rw [mem_conjugate_iff] at hx
+  rw [SetLike.mem_coe, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   have h1 := Subgroup.mem_centralizer_iff.mp (h hx) _ hy
   calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
     _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
@@ -93,12 +89,6 @@ theorem fsuVM_eq_sup_of_A (hA : Concl326A T L I) {t : G} (ht : t ∈ T)
     fsuVM T L I = fsuUL T L I ⊔ CFSG.conjugate (fsuUL T L I) t ⊔ fsuCVM T L I :=
   (hA t ht htn).1.symm
 
-omit [Finite G] in
-theorem mem_centralizer_of_le_centralizer_singleton {x : G} {A : Subgroup G}
-    (h : A ≤ Subgroup.centralizer ({x} : Set G)) : x ∈ Subgroup.centralizer (A : Set G) :=
-  Subgroup.mem_centralizer_iff.mpr fun _a ha =>
-    (Subgroup.mem_centralizer_iff.mp (h ha) x (Set.mem_singleton x)).symm
-
 theorem mem_centralizer_fsuVM_of_UL (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hfsu : FSU G T L I) (hlt : L < fsuL0 T L)
     (hA : Concl326A T L I) {x : G} (hx : x ∈ L)
@@ -106,7 +96,7 @@ theorem mem_centralizer_fsuVM_of_UL (h37 : Vol2Native.A37ForSQTKCat)
     x ∈ Subgroup.centralizer (fsuVM T L I : Set G) := by
   obtain ⟨t, ht, htn⟩ := Set.not_subset.mp (not_le_normalizer_of_lt hlt)
   rw [fsuVM_eq_sup_of_A hA ht htn]
-  refine mem_centralizer_of_le_centralizer_singleton (sup_le (sup_le ?_ ?_) ?_)
+  refine mem_centralizer_of_le_centralizer (sup_le (sup_le ?_ ?_) ?_)
   · intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro y hy

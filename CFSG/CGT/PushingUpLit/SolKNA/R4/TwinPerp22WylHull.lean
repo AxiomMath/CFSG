@@ -126,7 +126,7 @@ theorem mem_pCore_of_mem_twin (h : PerpHypR r n Y R S t) {J : Subgroup Y}
     rw [e]
     exact oddQuotMk_eq_one_of_mem hkC (hOJ hm)
   have hsubM : (modOdd t J).IsSubnormal := A7Q.Vertex.isSubnormal_modOdd hsub
-  have hsubO : IsSubnormal (modOdd t J) ⊤ := CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hsubM
+  have hsubO : IsSubnormal (modOdd t J) ⊤ := IsSubnormal.of_mathlib hsubM
   exact CFSG.RankThreeEvenClassification.Helpers.subnormal_pSubgroup_le_pCoreOf 2 hsubO hp
     (oddQuotMk_mem_modOdd hx hxC)
 
@@ -142,7 +142,7 @@ theorem tightInO2_t' (h : PerpHypR r n Y R S t)
     (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) :
     TightInO2 (oddQuotMk t ⟨F.t', t'_mem_centralizer F c hc⟩) := by
   have haC : ∀ i, F.a i ∈ Subgroup.centralizer ({t} : Set Y) := fun i =>
-    isUniqueInvolution_le_centralizer (F.hz i) (F.a_mem_K i)
+    PhilipHall.Frame.le_centralizer_of_unique (F.hz i) (F.a_mem_K i)
   have hmem : ∀ i, oddQuotMk t ⟨F.a i, haC i⟩ ∈ pCoreOf 2 (⊤ : Subgroup (OddQuot t)) := fun i =>
     mem_pCore_of_mem_twin h (F.ρ i).hK (F.hz i) (F.a_mem_K i) (haC i)
   have e : (⟨F.t', t'_mem_centralizer F c hc⟩ : ↥(Subgroup.centralizer ({t} : Set Y))) =

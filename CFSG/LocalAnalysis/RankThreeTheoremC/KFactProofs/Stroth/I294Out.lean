@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -109,22 +110,6 @@ theorem exists_commutator_of_isPlaneDiagonal_odd {X : Type*} [Group X] [Finite X
   calc d = (d' : X)⁻¹ * (g * d' * g⁻¹) := h3.symm
     _ = d'⁻¹ * g * d' * g⁻¹ := by group
 
-theorem i294_conjNormal_injective {Y : Type} [Group Y] {L : Subgroup Y}
-    [L.Normal] (hC : Subgroup.centralizer (L : Set Y) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Y →* MulAut L) := by
-  intro g g' hgg
-  have hcen : g'⁻¹ * g ∈ Subgroup.centralizer (L : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have h := congrArg (fun φ : MulAut L => ((φ ⟨l, hl⟩ : L) : Y)) hgg
-    simp only [MulAut.conjNormal_apply] at h
-    calc l * (g'⁻¹ * g) = g'⁻¹ * (g' * l * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * l * g⁻¹) * g := by rw [h]
-      _ = g'⁻¹ * g * l := by group
-  rw [hC, Subgroup.mem_bot] at hcen
-  calc g = g' * (g'⁻¹ * g) := by group
-    _ = g' := by rw [hcen, mul_one]
-
 theorem le_of_autCommInner {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} [L.Normal]
     (hC : centralizer (L : Set Y) = ⊥) (hO : AutCommInner ↥L) {p : ℕ} [Fact p.Prime]
     (hodd : p ≠ 2) {D : Subgroup Y} (hD : IsElemAbelian p D) (hcard : Nat.card D = p ^ 2)
@@ -141,7 +126,7 @@ theorem le_of_autCommInner {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} [L.N
   have h2 : MulAut.conjNormal (H := L) (l : Y) = MulAut.conjNormal (H := L) d := by
     rw [MulAut.conjNormal_val]
     exact hl.trans hcomm.symm
-  have h3 : (l : Y) = d := i294_conjNormal_injective hC h2
+  have h3 : (l : Y) = d := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC h2
   rw [← h3]
   exact l.2
 

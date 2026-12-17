@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallA10T
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallS10W
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma513
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -64,7 +66,7 @@ theorem eq_one_of_mem_TK_of_rhoW_eq_one {u : h.W} (hu : (u : H) ∈ h.T ⊓ h.K)
   have hB : (u : H) ∈ h.B := (rhoW_T_eq_one_iff hKa eK (t := ⟨u, hu.1⟩)).1 h1
   have hO := mem_oddCoreIn_K_of_rhoW_eq_one hKa eK (k := ⟨u, hu.2⟩) h1
   have hodd := odd_orderOf_of_mem_oddCoreIn_K hO
-  obtain ⟨e, he⟩ := (isPGroup_S h).to_le (h.B_le.trans inf_le_left) ⟨u, hB⟩
+  obtain ⟨e, he⟩ := (Hyp52.isPGroup_S h).to_le (h.B_le.trans inf_le_left) ⟨u, hB⟩
   have he' : (u : H) ^ 2 ^ e = 1 := by
     have := congrArg Subtype.val he
     simpa using this
@@ -82,8 +84,8 @@ variable (eJ : OddBar h.J ≃* alternatingGroup (Fin 6))
 theorem TK_le_W : h.T ⊓ h.K ≤ h.W := fun _ hu => T_le_W hu.1
 
 include eJ in
-theorem rhoW_TK_range {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
-    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem rhoW_TK_range {τ : Perm (Fin 10)} (h4 : τ.supportFinset.card = 4)
+    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     (hLcard : Nat.card (Lsub hKa eK) = 360) :
     ((rhoW h hKa eK).comp (inclusion TK_le_W)).range = fourGroup h4 := by
   ext v
@@ -103,13 +105,13 @@ theorem rhoW_TK_injective :
   exact Subtype.ext h2
 
 include eJ in
-theorem card_TK {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
-    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem card_TK {τ : Perm (Fin 10)} (h4 : τ.supportFinset.card = 4)
+    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     (hLcard : Nat.card (Lsub hKa eK) = 360) : Nat.card (h.T ⊓ h.K : Subgroup H) = 4 := by
   rw [Nat.card_congr (MonoidHom.ofInjective (rhoW_TK_injective hKa eK)).toEquiv,
     rhoW_TK_range hKa eK eJ h4 hL hLcard, card_fourGroup]
 
-theorem fourGroup_comm {τ : Perm (Fin 10)} (h4 : τ.support.card = 4) {σ σ' : Perm (Fin 10)}
+theorem fourGroup_comm {τ : Perm (Fin 10)} (h4 : τ.supportFinset.card = 4) {σ σ' : Perm (Fin 10)}
     (hσ : σ ∈ fourGroup h4) (hσ' : σ' ∈ fourGroup h4) : σ * σ' = σ' * σ := by
   have h1 := ((mem_fourGroup h4 _).1 (mul_mem hσ hσ')).2.2
   have h2 := ((mem_fourGroup h4 _).1 hσ).2.2
@@ -119,8 +121,8 @@ theorem fourGroup_comm {τ : Perm (Fin 10)} (h4 : τ.support.card = 4) {σ σ' :
     _ = σ' * σ := by rw [inv_eq_of_mul_eq_one_right h2, inv_eq_of_mul_eq_one_right h3]
 
 include eJ in
-theorem exists_lift_normalizer {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
-    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x)
+theorem exists_lift_normalizer {τ : Perm (Fin 10)} (h4 : τ.supportFinset.card = 4)
+    (hL : ∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x)
     (hLcard : Nat.card (Lsub hKa eK) = 360) {π : Perm (Fin 10)}
     (hπA : π ∈ alternatingGroup (Fin 10))
     (hπN : π ∈ normalizer (fourGroup h4 : Set (Perm (Fin 10)))) :
@@ -186,7 +188,7 @@ theorem exists_lift_normalizer {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 pPrimeCore_coprime_card
   have hfact : (Nat.card X).factorization 2 = 2 := by
     have hpos : Nat.card (pPrimeCore 2 h.K) ≠ 0 := Nat.card_pos.ne'
-    rw [hXcard, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
+    rw [hXcard, Nat.factorization_mul hpos (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, zero_add,
       show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same]
@@ -215,7 +217,7 @@ theorem exists_lift_normalizer {τ : Perm (Fin 10)} (h4 : τ.support.card = 4)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X PA PA'
   have hgK : (g : H) ∈ h.K := g.2.2
   refine ⟨⟨(g : H)⁻¹ * k, mul_mem (inv_mem hgK) k.2⟩, ?_, ?_⟩
-  · apply mem_normalizer_of_conj_le
+  · apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro u hu
     have hmem : (⟨(k : H) * u * (k : H)⁻¹, hkA ⟨u, hu, rfl⟩⟩ : X) ∈ (PA' : Subgroup X) := by
       rw [hPA', Sylow.coe_ofCard, mem_subgroupOf]
@@ -263,7 +265,7 @@ theorem exists_inv_D_JB : ∃ d ∈ h.D, d ∈ GSLit.fixedLayer h.J h.B ∧ orde
     norm_num at h8T
   set G' := h.D ⊔ h.B with hG'
   have hG'S : G' ≤ h.S := sup_le hDS hBS
-  have hG'2 : IsPGroup 2 G' := (isPGroup_S h).to_le hG'S
+  have hG'2 : IsPGroup 2 G' := (Hyp52.isPGroup_S h).to_le hG'S
   have : Group.IsNilpotent G' := hG'2.isNilpotent
   have hDn : (h.D.subgroupOf G').Normal := ⟨fun n hn g => by
     rw [mem_subgroupOf] at hn ⊢
@@ -281,9 +283,9 @@ theorem exists_inv_D_JB : ∃ d ∈ h.D, d ∈ GSLit.fixedLayer h.J h.B ∧ orde
   set E := h.D ⊓ centralizer (h.B : Set H) with hE
   have hyE : (y : H) ∈ E := by
     refine ⟨hyD, mem_centralizer_iff.2 fun b hb => ?_⟩
-    have := mem_center_iff.1 hyZ ⟨b, mem_sup_right hb⟩
+    have := mem_center_iff.1 hyZ ⟨b, Subgroup.mem_sup_right hb⟩
     exact congrArg Subtype.val this
-  have hE2 : IsPGroup 2 E := (isPGroup_S h).to_le (inf_le_left.trans hDS)
+  have hE2 : IsPGroup 2 E := (Hyp52.isPGroup_S h).to_le (inf_le_left.trans hDS)
   have hEnt : Nontrivial E := ⟨⟨⟨y, hyE⟩, 1, fun h1 => by
     have h2 : (y : H) = 1 := congrArg Subtype.val h1
     apply hy1
@@ -296,7 +298,7 @@ theorem exists_inv_D_JB : ∃ d ∈ h.D, d ∈ GSLit.fixedLayer h.J h.B ∧ orde
   have hd' : orderOf (d : H) = 2 := by rw [Subgroup.orderOf_coe, hd]
   refine ⟨d, d.2.1, ?_, hd'⟩
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hB2 : IsPGroup 2 h.B := (isPGroup_S h).to_le hBS
+  have hB2 : IsPGroup 2 h.B := (Hyp52.isPGroup_S h).to_le hBS
   rw [GSLit.fixedLayer_eq_closure (B5a.isQuasisimple_J h) hBJ hB2]
   exact subset_closure ⟨⟨h.D_le_J d.2.1, d.2.2⟩, 1, by rw [hd', pow_one]⟩
 
@@ -319,8 +321,8 @@ theorem exists_conj_D (haA : h.a ∈ h.T ⊓ h.K) : ∃ g ∈ h.K, g⁻¹ * h.a 
     rw [h2, orderOf_one] at h3
     exact absurd h3 (by norm_num)
   obtain ⟨hαA, hαfix, hα2⟩ := (mem_fourGroup h4 _).1 hαV
-  have hαs : (rhoW h hKa eK aW).support.card = 4 :=
-    support_card_eq_four hαA hα2 hα1 (S := τ.support) hαfix (by rw [h4]; norm_num)
+  have hαs : (rhoW h hKa eK aW).supportFinset.card = 4 :=
+    support_card_eq_four hαA hα2 hα1 (S := τ.supportFinset) hαfix (by rw [h4]; norm_num)
   have hδL : rhoW h hKa eK dW ∈ Lsub hKa eK :=
     ⟨wbarMk h.B dW, ⟨dW, hdJB, rfl⟩, rhoBar_mk _ _ _⟩
   obtain ⟨hδA, hδfix⟩ := (hL _).1 hδL
@@ -334,8 +336,8 @@ theorem exists_conj_D (haA : h.a ∈ h.T ⊓ h.K) : ∃ g ∈ h.K, g⁻¹ * h.a 
     have := odd_orderOf_of_mem_oddCoreIn_K hO
     rw [hd2] at this
     exact absurd this (by decide)
-  have hδs : (rhoW h hKa eK dW).support.card = 4 := by
-    refine support_card_eq_four hδA hδ2 hδ1 (S := τ.supportᶜ) (fun x hx => hδfix x ?_) ?_
+  have hδs : (rhoW h hKa eK dW).supportFinset.card = 4 := by
+    refine support_card_eq_four hδA hδ2 hδ1 (S := τ.supportFinsetᶜ) (fun x hx => hδfix x ?_) ?_
     · simpa using hx
     · rw [Finset.card_compl, Fintype.card_fin, h4]
       norm_num
@@ -407,7 +409,7 @@ theorem a10Local : Nat.card ↥(h.T ⊓ h.K) = 4 ∧ (∀ u ∈ h.T ⊓ h.K, u ^
     have h2 := hinjA _ _ (by simpa using pow_mem hu 2) (one_mem _) h1
     simpa using congrArg Subtype.val h2
   ·
-    apply mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro t ht
     obtain ⟨x, hxA, hxt⟩ := hsurjA _ (rhoW_T_mem_fourGroup hKa eK eJ h4 hL hLcard ⟨t, ht⟩)
     have hbT : (x : H)⁻¹ * t ∈ h.T := mul_mem (inv_mem hxA.1) ht

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB35
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
 public import CFSG.Quasithin.Vol2.Ch11SecE43Pre
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem kOf_eq_of_cComp' {L V₁ V₀ K₁ : Subgroup G} (hLK : LOf L V₁ ≤ K
   have hK'eq : conjClosure (LOf L V₁) K₁ = K₁ := by
     by_contra hne
     exact hK₁.2.2.2 _ (lt_of_le_of_ne hK'le hne) hK'1
-      (SecD.conjClosure_perfect (perfectCore_perfect _)) hsub
+      (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _)) hsub
   rw [← hK'eq]
   exact conjClosure_mono le_rfl hK₁G
 
@@ -105,6 +106,6 @@ theorem le_normalizer_fsuV_of_le (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n) {B :
     B ≤ Subgroup.normalizer (fsuV T I : Set G) := fun _ hb =>
   SecA.mem_normalizer_of_isTISetIn (h1103 G T L I n h).2.2.2.1 ((Subgroup.zpowers_le).mpr hzV)
     (fun h0 => hz1 (Subgroup.mem_bot.mp (h0 ▸ Subgroup.mem_zpowers z))) (hBM hb)
-    (centralizer_le_normalizer_zpowers z (hBz hb))
+    (ggCentralizer_le_normalizer_zpowers z (hBz hb))
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

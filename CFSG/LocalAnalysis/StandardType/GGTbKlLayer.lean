@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalRk2L4
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalTwo
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

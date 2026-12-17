@@ -28,21 +28,6 @@ theorem eq_one_of_comm_fixed_odd (hW2 : ∀ w : W, w ^ 2 = 1) {t : MulAut W} {k 
   rw [pow_succ, pow_mul, hW2, one_pow, one_mul] at hck
   exact hck
 
-theorem eq_bot_of_invariant_complement {H : Subgroup (MulAut W)} {Y Z : Subgroup W}
-    (hZ : Z ≤ fixV H) (hcomm : commV H = ⊤) (hY : ∀ h ∈ H, ∀ y ∈ Y, h y ∈ Y)
-    (hsup : ∀ w, ∃ y ∈ Y, ∃ z ∈ Z, w = y * z) (hinf : Y ⊓ Z = ⊥) : Z = ⊥ := by
-  have hYtop : Y = ⊤ := by
-    rw [eq_top_iff, ← hcomm]
-    refine (closure_le _).2 ?_
-    rintro _ ⟨h, hh, w, rfl⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := hsup w
-    have e : h (y * z) * (y * z)⁻¹ = h y * y⁻¹ := by
-      rw [map_mul, hZ hz h hh]
-      group
-    rw [e]
-    exact mul_mem (hY h hh y hy) (inv_mem hy)
-  rwa [hYtop, top_inf_eq] at hinf
-
 theorem commMap_range_inv {t h : MulAut W} (hht : h * t = t * h) {y : W}
     (hy : y ∈ (commMap t).range) : h y ∈ (commMap t).range := by
   obtain ⟨w, rfl⟩ := hy
@@ -71,23 +56,17 @@ theorem commMap_range_complement [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {H : Su
   have hN : (commMap t).range ≤ normalizer (Z : Set W) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   rw [hinf, card_bot, mul_one, mul_comm, hcard] at h
   exact eq_top_of_card_eq _ h
-
-theorem exists_mul_of_sup_eq_top {Y Z : Subgroup W} (h : Y ⊔ Z = ⊤) (w : W) :
-    ∃ y ∈ Y, ∃ z ∈ Z, w = y * z := by
-  have hw : w ∈ Y ⊔ Z := h ▸ mem_top w
-  obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup.1 hw
-  exact ⟨y, hy, z, hz, rfl⟩
 
 theorem eq_bot_of_central_fpf [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {H : Subgroup (MulAut W)}
     {Z : Subgroup W} (hZ : Z ≤ fixV H) (hcomm : commV H = ⊤) {t : MulAut W} (htH : t ∈ H)
     (htc : ∀ h ∈ H, h * t = t * h) {k : ℕ} (hk : Odd k) (htk : t ^ k = 1)
     (hfpf : ∀ w, t w = w → w ∈ Z) : Z = ⊥ := by
   obtain ⟨hinf, hsup, -⟩ := commMap_range_complement hW2 hZ htH hk htk hfpf
-  exact eq_bot_of_invariant_complement hZ hcomm
-    (fun h hh y hy => commMap_range_inv (htc h hh) hy) (exists_mul_of_sup_eq_top hsup) hinf
+  exact LocalAnalysis.UniquenessCase.PartTwo.s16c11_v1_eq_bot_of_invariant_complement hZ hcomm
+    (fun h hh y hy => commMap_range_inv (htc h hh) hy) (s16c11_v1_exists_mul_of_sup_eq_top hsup) hinf
 
 theorem eq_bot_of_two_fpf [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {H : Subgroup (MulAut W)}
     {Z : Subgroup W} (hZ : Z ≤ fixV H) (hcomm : commV H = ⊤) {t₁ t₂ : MulAut W} (h₁H : t₁ ∈ H)
@@ -99,7 +78,7 @@ theorem eq_bot_of_two_fpf [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {H : Subgroup 
   obtain ⟨-, -, hc₂⟩ := commMap_range_complement hW2 hZ h₂H hk₂ ht₂ hfpf₂
   have hle : (commMap t₂).range ≤ (commMap t₁).range := by
     rintro _ ⟨w, rfl⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_sup_eq_top hsup₁ w
+    obtain ⟨y, hy, z, hz, rfl⟩ := s16c11_v1_exists_mul_of_sup_eq_top hsup₁ w
     have e : commMap t₂ (y * z) = t₂ y * y⁻¹ := by
       rw [commMap_apply, map_mul, hZ hz t₂ h₂H]
       group
@@ -132,7 +111,7 @@ theorem eq_bot_of_two_fpf [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {H : Subgroup 
     | inv a _ ha =>
       intro y hy
       exact ⟨(ha y hy).2, by rw [inv_inv]; exact (ha y hy).1⟩
-  exact eq_bot_of_invariant_complement hZ hcomm (fun h hh y hy => (hinv h (hgen hh) y hy).1)
-    (exists_mul_of_sup_eq_top hsup₁) hinf₁
+  exact LocalAnalysis.UniquenessCase.PartTwo.s16c11_v1_eq_bot_of_invariant_complement hZ hcomm (fun h hh y hy => (hinv h (hgen hh) y hy).1)
+    (s16c11_v1_exists_mul_of_sup_eq_top hsup₁) hinf₁
 
 end CFSG.Quasithin.H13.VolI

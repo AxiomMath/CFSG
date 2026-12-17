@@ -4,6 +4,10 @@ public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -26,39 +30,6 @@ theorem exists_subgroup_card_pRank (K : Type*) [Group K] [Finite K] :
   obtain ⟨E, -, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (G := K) hp.out.one_lt ⊤
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
   exact ⟨E, (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p E).mpr hE, hcard⟩
-
-theorem card_sup_mul_card_inf_of_commute {H : Type*} [Group H] [Finite H] (L R : Subgroup H)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup H) * Nat.card (L ⊓ R : Subgroup H) = Nat.card L * Nat.card R := by
-  let μ : L × R →* H := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : H) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup H) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : H), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : H)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]
-  exact this
 
 theorem pair_isElementaryAbelian_card {H : Type*} [Group H] [Finite H] {t x : H}
     (ht : orderOf t = p) (hx : orderOf x = p) (hcomm : t * x = x * t) (hxt : x ∉ zpowers t) :
@@ -90,20 +61,11 @@ theorem pair_isElementaryAbelian_card {H : Type*} [Group H] [Finite H] {t x : H}
           rw [heq]
           exact mem_zpowers x
         exact hxt (mem_inf.mp hmem).1
-    have h := card_sup_mul_card_inf_of_commute _ _ hc
+    have h := k3_card_sup_mul_card_inf _ _ hc
     rw [hinf, card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, ht, hx] at h
     rw [h, pow_two]
 
 variable {G : Type*} [Group G]
-
-theorem mem_map_center_iff {T : Subgroup G} {x : G} :
-    x ∈ (center T).map T.subtype ↔ x ∈ T ∧ ∀ y ∈ T, y * x = x * y := by
-  constructor
-  · rintro ⟨x', hx', rfl⟩
-    refine ⟨x'.2, fun y hy => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.mp hx' ⟨y, hy⟩)
-  · rintro ⟨hxT, hx⟩
-    exact ⟨⟨x, hxT⟩, mem_center_iff.mpr fun y => Subtype.ext (hx y y.2), rfl⟩
 
 variable [Finite G]
 
@@ -134,9 +96,9 @@ theorem commute_of_normalizes {T : Subgroup G} (hrank : pRank p (center T) ≤ 1
     (ht : t ∈ (center T).map T.subtype) (hto : orderOf t = p)
     (hu : ∀ y ∈ T, u * y * u⁻¹ ∈ T) (hu' : ∀ y ∈ T, u⁻¹ * y * u ∈ T) {m : ℕ}
     (hum : u ^ (p ^ m) = 1) : u * t = t * u := by
-  have htT := (mem_map_center_iff.mp ht)
+  have htT := (Quasithin.SteinbergBQ.mem_map_center_subtype.mp ht)
   have hs : u * t * u⁻¹ ∈ (center T).map T.subtype := by
-    refine mem_map_center_iff.mpr ⟨hu t htT.1, fun y hy => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hu t htT.1, fun y hy => ?_⟩
     have hc := htT.2 _ (hu' y hy)
     calc y * (u * t * u⁻¹) = u * ((u⁻¹ * y * u) * t) * u⁻¹ := by group
       _ = u * (t * (u⁻¹ * y * u)) * u⁻¹ := by rw [hc]
@@ -200,7 +162,7 @@ theorem centralizer_sylow_rank_one_center {G : Type*} [Group G] [Finite G] {p : 
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, pow_one, ← ht, ← Subgroup.orderOf_coe tC]
     have htQ : tC ∈ (Q : Subgroup C) := hpC.le_sylow_of_normal Q (mem_zpowers tC)
-    refine mem_map_center_iff.mpr ⟨⟨tC, htQ, rfl⟩, fun y hy => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨⟨tC, htQ, rfl⟩, fun y hy => ?_⟩
     obtain ⟨c, -, rfl⟩ := mem_map.mp hy
     exact mem_centralizer_singleton_iff.mp c.2
   have hfirst : ∀ T : Subgroup G, (∃ Q : Sylow p C, (Q : Subgroup C).map C.subtype = T) →
@@ -220,9 +182,9 @@ theorem centralizer_sylow_rank_one_center {G : Type*} [Group G] [Finite G] {p : 
       intro g hg
       have : (⟨g, hg⟩ : P) ∈ T.subgroupOf P := htop ▸ mem_top _
       exact this
-    have hnc := CFSG.LocalAnalysis.ComponentInitial.p_group_normalizer_condition
+    have hnc := p_group_normalizer_condition
       (P := (P : Subgroup G)) P.isPGroup hlt
-    obtain ⟨u, hu_norm, hu_not⟩ := IsConcreteLE.exists_of_lt hnc
+    obtain ⟨u, hu_norm, hu_not⟩ := exists_mem_notMem_of_lt hnc
     have hconj : ∀ v ∈ normalizer ((T.subgroupOf P : Subgroup P) : Set P), ∀ y ∈ T,
         (v : G) * y * (v : G)⁻¹ ∈ T := by
       intro v hv y hy
@@ -291,6 +253,6 @@ theorem centralizer_sylow_rank_one_center {G : Type*} [Group G] [Finite G] {p : 
   · rw [show f = T.subtype.comp (center T).subtype from rfl, ← map_map]
     exact map_mono (map_subtype_le _)
   · rw [card_map_of_injective hf, hEcard]
-  · exact ⟨t'', mem_sup_left (mem_zpowers t''), ht't⟩
+  · exact ⟨t'', Subgroup.mem_sup_left (mem_zpowers t''), ht't⟩
 
 end CFSG.ComponentClassification.UnbalancedGS

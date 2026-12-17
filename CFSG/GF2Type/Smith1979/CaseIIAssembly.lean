@@ -31,7 +31,7 @@ theorem caseIIStmt_of_inputs (hU : Case2.U43Frob56Free) (hR : Case2.RderFacts) :
   have : IsSimpleGroup (timmesfeldLayer S.Mbar ⧸ center (timmesfeldLayer S.Mbar)) := hq.2
   have hS := CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog_holds
   have hcrit := Case2.critII_X D I.hCE hS hK hM hq hodd
-  have hfilter := Case2.filterIIInCatalog_of_bridge
+  have hfilter := Case2.filter_II_of_inCatalog
     CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge (Case25.inCatalog_layer_quotient hK hM hq)
     (Helpers.quasisimple_central_quotient_nonabelian _ hq) D.card_layer_quotient_dvd_orthPlus12
     hcrit.2 (Case2.not_two_pow_eleven_dvd_card_X D I.hCE)

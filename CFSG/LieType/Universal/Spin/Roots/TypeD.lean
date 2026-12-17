@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.RootSystem.Basic
 public import CFSG.LieType.Steinberg.Basic
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+import CFSG.Shared.Mathlib.Algebra.Ring.Int.Defs
 
 public section
 
@@ -16,14 +17,17 @@ open Matrix CFSG.LieType.RootSystem CFSG.LieType.Steinberg
       (i.val + 3 = n ∧ j.val + 1 = n) ∨ (j.val + 3 = n ∧ i.val + 1 = n) then -1
   else 0
 
-theorem cartanD_eq (n : ℕ) : cartanD n = CartanMatrix.D n := by
+theorem cartanD_eq (n : ℕ) : cartanD n = (CartanMatrix.D n).submatrix Fin.rev Fin.rev := by
   ext i j
-  simp only [cartanD, CartanMatrix.D, Matrix.of_apply]
+  have hi := i.isLt
+  have hj := j.isLt
+  simp only [cartanD, CartanMatrix.D, Matrix.submatrix_apply, Matrix.of_apply, Fin.val_rev,
+    Fin.ext_iff]
   split_ifs <;> omega
 
 theorem isFiniteType_cartanD (n : ℕ) : TauCeti.IsFiniteType (cartanD n) := by
   rw [cartanD_eq]
-  exact TauCeti.isFiniteType_cartanMatrix_D n
+  exact (TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective
 
 @[expose] def toStdD (n : ℕ) (v : Fin n → ℤ) : Fin n → ℤ := fun a =>
   v a - (if h : 0 < a.val then v ⟨a.val - 1, by omega⟩ else 0) +
@@ -247,22 +251,6 @@ private theorem stdReflD_of_succ {k k' : Fin n} (h : k.val + 1 = k'.val) (e : Fi
   congr 3
   exact Fin.ext h
 
-private theorem single_comp_swap (a p q : Fin n) (x : ℤ) :
-    Pi.single a x ∘ Equiv.swap p q = Pi.single (Equiv.swap p q a) x := by
-  rw [Pi.single_comp_equiv, Equiv.symm_swap]
-
-private theorem mul_single (f : Fin n → ℤ) (a : Fin n) (x : ℤ) :
-    (fun b => f b * (Pi.single a x : Fin n → ℤ) b) = Pi.single a (f a * x) := by
-  funext b
-  by_cases hb : b = a
-  · subst hb
-    simp
-  · simp [hb]
-
-private theorem sign_mul {u : ℤ} (hu : u = 1 ∨ u = -1) (c : ℤ) (hc : c = 1 ∨ c = -1) :
-    c * u = 1 ∨ c * u = -1 := by
-  rcases hc with rfl | rfl <;> rcases hu with rfl | rfl <;> simp
-
 private def IsStdRootD (e : Fin n → ℤ) : Prop :=
   ∃ (i j : Fin n) (s t : ℤ), i ≠ j ∧ (s = 1 ∨ s = -1) ∧ (t = 1 ∨ t = -1) ∧
     e = Pi.single i s + Pi.single j t
@@ -297,7 +285,7 @@ private theorem isStdRootD_stdReflD (k : Fin n) {e : Fin n → ℤ} (he : IsStdR
     obtain ⟨a, b, s, t, hab, hs, ht, rfl⟩ := he
     refine ⟨Equiv.swap k ⟨k.val + 1, h⟩ a, Equiv.swap k ⟨k.val + 1, h⟩ b, s, t,
       (Equiv.swap _ _).injective.ne hab, hs, ht, ?_⟩
-    rw [Pi.add_comp, single_comp_swap, single_comp_swap]
+    rw [Pi.add_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
   · rw [stdReflD_of_not_lt n h]
     exact isStdRootD_signedPerm n _ (fun c => by split_ifs <;> simp) _ he
 
@@ -342,8 +330,8 @@ private theorem isStdOrbitD_difference (d : ℕ) :
     intro i j hij
     have hj' : i.val + 1 + d < n := by omega
     have h := (ih i ⟨i.val + 1 + d, hj'⟩ rfl).stdReflD n ⟨i.val + 1 + d, hj'⟩
-    rw [stdReflD_of_succ n (k' := j) (by simp only; omega), Pi.sub_comp, single_comp_swap,
-      single_comp_swap, Equiv.swap_apply_left,
+    rw [stdReflD_of_succ n (k' := j) (by simp only; omega), Pi.sub_comp, Symplectic.single_comp_swap,
+      Symplectic.single_comp_swap, Equiv.swap_apply_left,
       Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne (by simp only; omega))
         (Fin.ne_of_val_ne (by omega))] at h
     exact h
@@ -398,8 +386,8 @@ private theorem isStdOrbitD_positiveSum (d : ℕ) :
       change i.val < j.val + 1
       have : i.val < j.val := hij
       omega) (by simp only; omega)).stdReflD n j
-    rw [stdReflD_of_succ n (k' := ⟨j.val + 1, hj'⟩) rfl, Pi.add_comp, single_comp_swap,
-      single_comp_swap, Equiv.swap_apply_right,
+    rw [stdReflD_of_succ n (k' := ⟨j.val + 1, hj'⟩) rfl, Pi.add_comp, Symplectic.single_comp_swap,
+      Symplectic.single_comp_swap, Equiv.swap_apply_right,
       Equiv.swap_apply_of_ne_of_ne hij.ne (Fin.ne_of_val_ne (by
         have : i.val < j.val := hij
         simp only
@@ -498,5 +486,67 @@ theorem ht_pos_iff_of_toStdD_eq_add (hn : n ≠ 1) {γ : Fin n → ℤ} {i j : F
   have hij' : i.val < j.val := hij
   have hj := j.isLt
   rcases hs₁ with rfl | rfl <;> rcases ht₁ with rfl | rfl <;> omega
+
+end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.StandardType
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Universal.Spin
+
+public theorem dro_roots_single {n : ℕ} (i : Fin n) :
+    Pi.single i (1 : ℤ) ∈ roots (isFiniteType_cartanD n) ∅ := by
+  refine Or.inl ⟨1, i, ?_⟩
+  rw [map_one, one_apply_eq_self]
+
+end CFSG.StandardType
+
+namespace CFSG.LieType.Universal.Spin
+open CFSG.LieType.RootSystem
+variable {n : ℕ}
+
+public theorem coxeterMatrix_cartanD_apply (i j : Fin n) :
+    coxeterMatrix (isFiniteType_cartanD n) i j =
+      TauCeti.coxeterOrder (cartanD n i j * cartanD n j i) :=
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+
+end CFSG.LieType.Universal.Spin
+
+namespace CFSG.LieType.Universal.Spin
+open CFSG.LieType.RootSystem
+variable {n : ℕ}
+
+public theorem coxeterMatrix_cartanD_of_adj {i j : Fin n} (hij : i ≠ j)
+    (h : (i.val + 1 = j.val ∧ j.val + 1 < n) ∨ (j.val + 1 = i.val ∧ i.val + 1 < n) ∨
+      (i.val + 3 = n ∧ j.val + 1 = n) ∨ (j.val + 3 = n ∧ i.val + 1 = n)) :
+    coxeterMatrix (isFiniteType_cartanD n) i j = 3 := by
+  have h' : (j.val + 1 = i.val ∧ i.val + 1 < n) ∨ (i.val + 1 = j.val ∧ j.val + 1 < n) ∨
+      (j.val + 3 = n ∧ i.val + 1 = n) ∨ (i.val + 3 = n ∧ j.val + 1 = n) := by
+    rcases h with h | h | h | h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inr (Or.inr h))
+    · exact Or.inr (Or.inr (Or.inl h))
+  have h1 : cartanD n i j = -1 := by
+    simp only [cartanD, Matrix.of_apply, ite_eq_right hij, ite_eq_left h]
+  have h2 : cartanD n j i = -1 := by
+    simp only [cartanD, Matrix.of_apply, ite_eq_right (Ne.symm hij), ite_eq_left h']
+  rw [coxeterMatrix_cartanD_apply, h1, h2, show (-1 : ℤ) * -1 = 1 by norm_num,
+    TauCeti.coxeterOrder_one]
+
+end CFSG.LieType.Universal.Spin
+
+namespace CFSG.LieType.Universal.Spin
+open CFSG.LieType.RootSystem
+variable {n : ℕ}
+
+public theorem coxeterMatrix_cartanD_of_not_adj {i j : Fin n} (hij : i ≠ j)
+    (h : ¬((i.val + 1 = j.val ∧ j.val + 1 < n) ∨ (j.val + 1 = i.val ∧ i.val + 1 < n) ∨
+      (i.val + 3 = n ∧ j.val + 1 = n) ∨ (j.val + 3 = n ∧ i.val + 1 = n))) :
+    coxeterMatrix (isFiniteType_cartanD n) i j = 2 := by
+  have h1 : cartanD n i j = 0 := by
+    simp only [cartanD, Matrix.of_apply, ite_eq_right hij, ite_eq_right h]
+  rw [coxeterMatrix_cartanD_apply, h1, zero_mul, TauCeti.coxeterOrder_zero]
 
 end CFSG.LieType.Universal.Spin

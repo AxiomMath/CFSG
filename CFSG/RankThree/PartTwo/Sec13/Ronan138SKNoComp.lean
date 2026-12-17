@@ -113,7 +113,7 @@ theorem isSolvable_eqLocus_m22
   obtain ⟨-, hZ, hinn, -, -⟩ := KFacts.KS14.ks18A7M22 X (Or.inr ⟨ψ⟩)
   refine isSolvable_eqLocus_of_inner hZ hinn (fun x hx3 hx1 => ?_) hτ3 hτ1
   have hcard := (KFacts.KP4.m22_centralizer_facts_of_orderOf ⟨ψ⟩ (orderOf_eq_prime hx3 hx1)).1
-  exact Sec4.Census.isSolvable_of_card_dvd_two_pow_mul_three_pow (a := 2) (b := 2)
+  exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 2) (b := 2)
     (by rw [hcard]; norm_num)
 
 theorem isSolvable_eqLocus_m12
@@ -128,7 +128,7 @@ theorem isSolvable_eqLocus_m12
     (by norm_num) (ψ x) hord
   have hmap : (Subgroup.centralizer ({x} : Set X)).map ψ.toMonoidHom =
       Subgroup.centralizer ({ψ x} : Set CFSG.Blueprint.NativeSporadic.M12) :=
-    CFSG.RankThree.PartTwo.map_centralizer_singleton ψ x
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv ψ x
   let e1 : Subgroup.centralizer ({x} : Set X) ≃*
       Subgroup.centralizer ({ψ x} : Set CFSG.Blueprint.NativeSporadic.M12) :=
     ((Subgroup.centralizer ({x} : Set X)).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
@@ -175,7 +175,7 @@ theorem residual_le_of_not_mem (h48 : Sec4.Item4_8) (hKF : KF138TypeTwo)
   have hL := hD.mem_thetaComponentsAt
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({e} : Set G)) :=
     hD.toPartTwoStanding.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one hD.toPartTwoStanding.toTheoremFourHyp he1)
+      (Sec17.Proof1711.centralizer_ne_top hD.toPartTwoStanding.toTheoremFourHyp he1)
   have hE27' : Late.IsE27 E := ⟨hH.2.2.2.1, hfr.hE27⟩
   obtain ⟨K', hK', hJK'⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48 hG4 hE27' hfr.hcE
     heE hfr.hc1 hL hJq

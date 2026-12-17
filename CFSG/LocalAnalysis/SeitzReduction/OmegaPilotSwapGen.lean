@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusTenBasic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +80,7 @@ theorem IsHypFrame.stabDerived_sup_stabDerived (h : IsHypFrame Q a b) (hm : 3 �
     (hrest : ∀ v : Fin d → K, (∀ k, v (a k) = 0 ∧ v (b k) = 0) → Q v = 0 → v = 0)
     {p p' : Fin m} (hpp' : p ≠ p') :
     stabDerived Q (a p) (b p) ⊔ stabDerived Q (a p') (b p') = ⊤ := by
-  obtain ⟨r, hrp, hrp'⟩ := exists_ne_ne_fin hm p p'
+  obtain ⟨r, hrp, hrp'⟩ := exists_ne_ne hm p p'
   obtain ⟨σ, hσ0, hσ1⟩ := exists_perm_fin_zero_one (by omega) (Ne.symm hrp)
   set T := stabDerived Q (a p) (b p) ⊔ stabDerived Q (a p') (b p') with hTdef
   have hEH : elementaryGroup Q ≤ T.map (orthDerived Q).subtype := by
@@ -229,7 +231,7 @@ theorem isSimpleGroup_minusOverlap_of_five_le (hq : 4 ≤ Nat.card K) (hn : 5 �
     IsSimpleGroup (minusOverlap (K := K) h1 b c a a') := by
   rw [minusOverlap_eq_stabPairsBar_of_five_le hq hn h1 hirr h]
   obtain ⟨hqs, hZ⟩ := isQuasisimple_minusStabPairsBar_of_five_le (K := K) hn hirr h
-  exact isSimpleGroup_of_isQuasisimple_of_center_eq_bot hqs hZ
+  exact GH74.GLS.LU.Local.isSimpleGroup_of_center_bot hqs hZ
 
 theorem center_minusOverlap_eq_bot_of_five_le (hq : 4 ≤ Nat.card K) (hn : 5 ≤ n) (h1 : 1 ≤ n)
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {a a' : Fin (n - 1)} (h : a ≠ a') :
@@ -243,7 +245,7 @@ theorem exists_ne_one_mem_minusOverlap_triple_of_five_le (hq : 4 ≤ Nat.card K)
     ∃ x : matrixProjectiveDerived (coordinateQuadMinus n K h1 b c), x ≠ 1 ∧
       x ∈ minusOverlap (K := K) h1 b c o k ∧ x ∈ minusOverlap (K := K) h1 b c o l ∧
         x ∈ minusOverlap (K := K) h1 b c k l := by
-  obtain ⟨j, hjo, hjk, hjl⟩ := exists_ne_ne_ne_fin (by omega) o k l
+  obtain ⟨j, hjo, hjk, hjl⟩ := exists_ne_three (by omega) o k l
   have hne : minusPairTorus (K := K) h1 b c j ≠ ⊥ :=
     ne_bot_of_one_lt_card (by rw [card_minusPairTorus]; omega)
   obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne

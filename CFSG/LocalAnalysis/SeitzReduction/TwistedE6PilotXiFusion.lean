@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotXiFusionF4
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerT
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotOuterFusionEta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -87,7 +92,7 @@ theorem exists_eqLocus_xiAut_eq_map (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
         (centralizer ({h' * frameT k * h'⁻¹} : Set (adjointGroup Tag.F4 k))).map ψ ∧
       ψ (h' * frameT k * h'⁻¹) =
         ⟨pinnedX TwistTag.E6.tag K e6HighestRoot 1, pinnedX_highRoot_one_mem σ⟩ := by
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   have h2k : (2 : k) = 0 := CharP.cast_eq_zero k 2
   set ι := algebraMap k K with hιdef
   set J := (twistedFixedGroup TwistTag.E6 k (RingHom.id k)).map (baseChangeGL ι) with hJdef
@@ -157,10 +162,10 @@ theorem commutator_eqLocus_xiAut (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
         (MonoidHom.id (graphFixedRootGroup TwistTag.E6 K σ))⁆ =
       (xiAut σ (apply_apply_eq hK hσ)).toMonoidHom.eqLocus
         (MonoidHom.id (graphFixedRootGroup TwistTag.E6 K σ)) := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   obtain ⟨ψ, h', -, hF, -⟩ := exists_eqLocus_xiAut_eq_map (by omega) hk hK σ hσ
-  rw [hF, ← map_commutator, centralizer_conj_eq_map, ← map_commutator,
+  rw [hF, ← map_commutator, Assembly.Dichotomy.centralizer_conj_eq, ← map_commutator,
     commutator_centralizer_frameT (four_le_card_of_two_le hf2 hk)]
 
 theorem isConj_of_mem_center_eqLocus_xiAut (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
@@ -172,8 +177,8 @@ theorem isConj_of_mem_center_eqLocus_xiAut (hf2 : 2 ≤ f) (hk : Nat.card k = 2 
     (hw1 : w ≠ 1) :
     IsConj (w : graphFixedRootGroup TwistTag.E6 K σ)
       ⟨pinnedX TwistTag.E6.tag K e6HighestRoot 1, pinnedX_highRoot_one_mem σ⟩ := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   obtain ⟨ψ, h', hψinj, hF, hψs⟩ := exists_eqLocus_xiAut_eq_map (by omega) hk hK σ hσ
   have hwF : (w : graphFixedRootGroup TwistTag.E6 K σ) ∈
       (centralizer ({h' * frameT k * h'⁻¹} : Set (adjointGroup Tag.F4 k))).map ψ := by
@@ -196,7 +201,7 @@ theorem isConj_of_mem_center_eqLocus_xiAut (hf2 : 2 ≤ f) (hk : Nat.card k = 2 
     intro v hv
     have hv' : h' * v * h'⁻¹ ∈
         centralizer ({h' * frameT k * h'⁻¹} : Set (adjointGroup Tag.F4 k)) := by
-      rw [centralizer_conj_eq_map]
+      rw [Assembly.Dichotomy.centralizer_conj_eq]
       exact ⟨v, hv, rfl⟩
     have h1 := hyc _ hv'
     calc h'⁻¹ * y * h' * v = h'⁻¹ * (y * (h' * v * h'⁻¹)) * h' := by group
@@ -265,8 +270,8 @@ theorem twistedFusionIn_xiAut (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     TwistedFusionIn (xiAut σ (apply_apply_eq hK hσ)) (classTU (apply_apply_eq hK hσ)) := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   have h2k : (2 : k) = 0 := CharP.cast_eq_zero k 2
   have h2K : (2 : K) = 0 := CharP.cast_eq_zero K 2
   set hσσ := apply_apply_eq hK hσ with hσσdef
@@ -280,7 +285,7 @@ theorem twistedFusionIn_xiAut (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
   have hc0 : (1 - (a : k) ^ 2) ≠ 0 := by
     intro h0
     apply ha
-    exact Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero h2k (by linear_combination -h0))
+    exact Units.ext (eq_one_of_mul_self_eq_one_char_two h2k (by linear_combination -h0))
   have hm : E6GraphLevi.thetaTorusHom K (Units.map ι.toMonoidHom a⁻¹) ∈
       graphFixedRootGroup TwistTag.E6 K σ :=
     E6GraphLevi.thetaRankOneGroup_le_graphFixedRootGroup h2K hσk

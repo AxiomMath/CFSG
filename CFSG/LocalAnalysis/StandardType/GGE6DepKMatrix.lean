@@ -40,14 +40,6 @@ theorem exists_actsAs {Bs : Subgroup G} (ι : Additive ↥Bs ≃+ Vec6) (φ : Mu
     ι (Additive.ofMul (φ (Additive.toMul (ι.symm (ι (Additive.ofMul b))))))
   rw [AddEquiv.symm_apply_apply, toMul_ofMul]
 
-theorem actsAs_inj {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs} {g g' : Mat6}
-    (h : ActsAs ι φ g) (h' : ActsAs ι φ g') : g = g' := by
-  refine matrix_eq_of_mulVec_eq fun v => ?_
-  have hgv := h (Additive.toMul (ι.symm v))
-  have hhv := h' (Additive.toMul (ι.symm v))
-  simp only [ofMul_toMul, AddEquiv.apply_symm_apply] at hgv hhv
-  rw [← hgv, ← hhv]
-
 theorem ggIsReflection_of_actsAs {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6} {φ : MulAut ↥Bs}
     {g : Mat6} (h : ActsAs ι φ g) (hg2 : g * g = 1)
     (hcard : Fintype.card {v : Vec6 // g.mulVec v = v} * 3 = 3 ^ 6) :

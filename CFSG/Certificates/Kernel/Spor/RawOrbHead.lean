@@ -8,6 +8,9 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -21,14 +24,11 @@ variable {n : Nat}
 @[expose] def PRep (n w P : Nat) (g : Equiv.Perm (Fin n)) : Prop :=
   ∀ x : Fin n, pg w (mask w) P x = g x
 
-theorem unpack_get {w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_ofFn_nat _ hi]
-
 theorem rep_unpack {w P : Nat} {g : Equiv.Perm (Fin n)} (h : PRep n w P g) :
-    Rep n (unpack n w P) g := fun x => by rw [unpack_get x.2, h x]
+    Rep n (unpack n w P) g := fun x => by rw [SporSch.unpack_getT x.2, h x]
 
 theorem prep_of_rep {w P : Nat} {g : Equiv.Perm (Fin n)} (h : Rep n (unpack n w P) g) :
-    PRep n w P g := fun x => by rw [← unpack_get x.2]; exact h x
+    PRep n w P g := fun x => by rw [← SporSch.unpack_getT x.2]; exact h x
 
 theorem prep_pcomp {w P Q : Nat} {g h : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32)
     (hP : PRep n w P g) (hQ : PRep n w Q h) : PRep n w (pcomp n w (mask w) P Q) (g * h) :=
@@ -54,7 +54,7 @@ theorem isInvA_unpack {w P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = true)
   unfold isInvA
   rw [allLt_iff]
   intro i hi
-  rw [unpack_get hi, unpack_get (h3 i hi).1, (h3 i hi).2]
+  rw [SporSch.unpack_getT hi, SporSch.unpack_getT (h3 i hi).1, (h3 i hi).2]
   simp [(h3 i hi).1]
 
 theorem prep_PS {w kS nb BP : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
@@ -66,13 +66,8 @@ theorem prep_PS {w kS nb BP : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)
   rw [hb.2.2.2.2.1 j hj]
   exact ⟨prep_of_rep hr.1, prep_of_rep hr.2⟩
 
-theorem shr_eq (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
-
 theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
   rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-theorem ble_dec (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, Nat.ble_eq, decide_eq_true_iff]
 
 theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
   rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
@@ -88,14 +83,14 @@ theorem wordK_cons (n w m idn : Nat) (S SI : Nat → Nat) (z : Int) (wd : List I
       strictN (icode z) (fun c => pcomp n w m (nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0),
         S (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)),
         SI (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)))) T)) := rfl
-  rw [e, strictN_eq, strictN_eq]
+  rw [e, QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem lettersK_cons (j : Nat) (z : Int) (wd : List Int) :
     lettersK j (z :: wd) = (decide (0 < icode z) && decide (icode z / 2 ≤ j) && lettersK j wd) := by
   have e : lettersK j (z :: wd) = strictB (icode z) (fun c =>
       bAnd(Nat.blt (nat_lit 0) c, bAnd(Nat.ble (Nat.shiftRight c (nat_lit 1)) j,
         lettersK j wd))) := rfl
-  rw [e, strictB_eq, bAnd_eq, bAnd_eq, shr_eq, blt_dec, ble_dec, Bool.and_assoc, Nat.pow_one]
+  rw [e, strictB_eq, bAnd_eq, bAnd_eq, sh_div, blt_dec, ble_dec, Bool.and_assoc, Nat.pow_one]
 
 theorem prep_wordK {w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {PS PSI : Nat → Nat}
     {gs : Nat → Equiv.Perm (Fin n)} {j : Nat} (hS : ∀ h < j, PRep n w (PS h) (gs h))
@@ -125,7 +120,7 @@ theorem prep_wordK {w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {PS PSI : 
         rw [Nat.and_one_is_mod]
         omega
       have e2 : Nat.shiftRight (k + k) 1 = k := by
-        rw [shr_eq]
+        rw [sh_div]
         omega
       have hz0 : (Int.ofNat k : Int) ≠ 0 := by simpa using hk0
       have hcons : toLetters j (Int.ofNat k :: wd) = (⟨k - 1, by omega⟩, true) ::
@@ -146,7 +141,7 @@ theorem prep_wordK {w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {PS PSI : 
         rw [Nat.and_one_is_mod]
         omega
       have e2 : Nat.shiftRight ((k + 1) + (k + 1) + 1) 1 = k + 1 := by
-        rw [shr_eq]
+        rw [sh_div]
         omega
       have hcons : toLetters j (Int.negSucc k :: wd) = (⟨k, by omega⟩, false) ::
           toLetters j wd := by
@@ -251,7 +246,7 @@ theorem rawHeadOK_of {w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {S : Array (Ar
       rw [bIf_eq, ite_eq_left (allN_iff.2 fun t ht => by
         rw [strictB_eq, beq_dec, decide_eq_true_iff]
         have e := hfix t ht
-        rwa [hbt t ht, hSj j (hS ▸ hj), unpack_get (hbt t ht ▸ hbl t ht)] at e),
+        rwa [hbt t ht, hSj j (hS ▸ hj), SporSch.unpack_getT (hbt t ht ▸ hbl t ht)] at e),
         beq_dec, decide_eq_true_iff] at this
       have hr1 : Rep n S[j]! 1 := by
         rw [hSj j (hS ▸ hj), this]
@@ -263,3 +258,225 @@ theorem rawHeadOK_of {w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {S : Array (Ar
 end CFSG.KS.Raw.Orb
 
 end
+
+namespace CFSG.KS.Suz27216
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+open scoped commutatorElement
+variable {n : Nat} {w : Nat}
+
+public theorem suzPrep_eq {w P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g)
+    (hh : PRep n w P h) : g = h :=
+  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
+
+end CFSG.KS.Suz27216
+
+namespace CFSG.KC.LQT.Cov.T
+
+public theorem foldl_scatter {n : Nat} {t : Array Nat} {R : Nat → Nat}
+    (ht : ∀ i < n, t[i]! < n ∧ R t[i]! = i) : ∀ k ≤ n,
+    (List.foldl (fun b a => b.setIfInBounds t[a]! a) (Array.replicate n 0) (List.range' 0 k)).size = n ∧
+    ∀ i < k, (List.foldl (fun b a => b.setIfInBounds t[a]! a) (Array.replicate n 0)
+      (List.range' 0 k))[t[i]!]! = i := by
+  intro k
+  induction k with
+  | zero => intro _; simp
+  | succ k ih =>
+    intro hk
+    obtain ⟨hs, hv⟩ := ih (by omega)
+    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil, Nat.zero_add,
+      Nat.one_mul]
+    refine ⟨by simp [hs], fun i hi => ?_⟩
+    have htk := ht k (by omega)
+    have hti := ht i (by omega)
+    rw [getElem!_pos _ _ (by simp [hs]; exact hti.1),
+      Array.getElem_setIfInBounds (by rw [hs]; exact hti.1)]
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
+    · have hne : t[k]! ≠ t[i]! := by
+        intro e
+        have := htk.2
+        rw [e, hti.2] at this
+        omega
+      simp only [hne, ↓reduceIte]
+      rw [← getElem!_pos _ _ (by rw [hs]; exact hti.1)]
+      exact hv i h
+    · subst h
+      simp
+
+end CFSG.KC.LQT.Cov.T
+
+namespace CFSG.KC.OrbGroup
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+variable {n : Nat} {w : Nat}
+
+public theorem _root_.CFSG.KS.SporSch.MOC.prep_inv_of_permOK {G GI : Nat} {g : Equiv.Perm (Fin n)} (hG : PRep n w G g)
+    (h : permOK n w (mask w) (n * w) G GI = true) : PRep n w GI g⁻¹ := by
+  intro x
+  have h3 := ((permOK_facts h).2.2 (g⁻¹ x) (g⁻¹ x).2).2
+  rw [hG (g⁻¹ x)] at h3
+  simpa using h3
+
+end CFSG.KC.OrbGroup
+
+namespace CFSG.KS.Suz27216
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+open scoped commutatorElement
+variable {n : Nat} {w : Nat}
+
+public theorem suzPrep_permOK {w P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = true) :
+    PRep n w P (CFSG.Monster.B.Co2.permOfArr n (unpack n w P)) ∧
+      PRep n w Q (CFSG.Monster.B.Co2.permOfArr n (unpack n w P))⁻¹ := by
+  have hr := CFSG.Monster.B.Co2.rep_permOfArr (isInvA_unpack h)
+  exact ⟨prep_of_rep hr.1, prep_of_rep hr.2⟩
+
+end CFSG.KS.Suz27216
+
+namespace CFSG.ClassicalInvolution.ListBridge
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+variable {n : Nat} {w : Nat}
+
+public theorem _root_.CFSG.KC.ThreeChain.code_eq_of_prep {P Q : Nat} {g : Equiv.Perm (Fin n)}
+    (hP : canonK n w (mask w) (n * w) P = true) (hQ : canonK n w (mask w) (n * w) Q = true)
+    (gP : PRep n w P g) (gQ : PRep n w Q g) : P = Q := by
+  obtain ⟨-, hw, hP1, -⟩ := CFSG.KS.PF.canon_facts hP
+  obtain ⟨-, -, hQ1, -⟩ := CFSG.KS.PF.canon_facts hQ
+  exact CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hP1 hQ1 fun i hi => by
+    rw [gP ⟨i, hi⟩, gQ ⟨i, hi⟩]
+
+end CFSG.ClassicalInvolution.ListBridge
+
+namespace CertificateChecks.KernelSp6Cover
+
+public theorem _root_.CFSG.ComponentClassification.RankTwoClassical.ExcO8W.hn240 : (240 : ℕ) < 2 ^ 32 := by norm_num
+
+end CertificateChecks.KernelSp6Cover
+
+namespace CertificateChecks.KernelSuzB17322
+open CFSG.KS hiding levels
+open CFSG.KC.Enum
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KD.SuzThree13637.prep_one13637 : Orb.PRep 1782 11 (pidn 1782 11) 1 := Orb.prep_pidn (by norm_num) (by norm_num)
+
+end CertificateChecks.KernelSuzB17322
+
+namespace CertificateChecks.KernelSpor.S129061
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KD.SuzThree13637.prep_eq13637 {P : Nat} {x y : Equiv.Perm (Fin 1782)} (hx : PRep 1782 11 P x)
+    (hy : PRep 1782 11 P y) : x = y :=
+  Equiv.ext fun p => Fin.ext ((hx p).symm.trans (hy p))
+
+end CertificateChecks.KernelSpor.S129061
+
+namespace CFSG.KC.OrbRow
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw.Orb
+variable {n : ℕ} {w : ℕ}
+
+public theorem _root_.CFSG.KS.Suz27216.suzPrep_inv {P Q : ℕ} {g : Equiv.Perm (Fin n)}
+    (h : permOK n w (mask w) (n * w) P Q = true) (hP : PRep n w P g) : PRep n w Q g⁻¹ := by
+  obtain ⟨-, -, h3⟩ := permOK_facts h
+  intro x
+  have := (h3 (g⁻¹ x) (g⁻¹ x).2).2
+  have e : pg w (mask w) P (g⁻¹ x) = x := by
+    rw [hP (g⁻¹ x)]
+    exact congrArg Fin.val (g.apply_symm_apply x)
+  rw [e] at this
+  exact this
+
+end CFSG.KC.OrbRow
+
+namespace CFSG.RankThree.Native.F2
+open CFSG.KC.Enum
+open CFSG.KS
+
+end CFSG.RankThree.Native.F2
+
+namespace CFSG.KLC.E8
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+
+public theorem _root_.CFSG.KLC.E8.unpack_pcomp' {P Q : Nat} (hQ : ∀ i < 240, pg 8 (mask 8) Q i < 240) :
+    unpack 240 8 (pcomp 240 8 (mask 8) P Q) = compA 240 (unpack 240 8 P) (unpack 240 8 Q) := by
+  apply arr_ext8 (SporSch.RuOrbKS.unpack_sizeR _ _ _) (by simp [compA])
+  intro i hi
+  rw [SporSch.unpack_getT hi, PF.pg_pcomp (by norm_num) hi, CertificateChecks.KernelSpor.OddCore.compA_get hi, SporSch.unpack_getT hi,
+    SporSch.unpack_getT (hQ i hi)]
+
+end CFSG.KLC.E8
+
+namespace CFSG.KLC.E8
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+
+public theorem _root_.CFSG.KLC.E8.unpack_pidn' : unpack 240 8 (pidn 240 8) = idA 240 := by
+  apply arr_ext8 (SporSch.RuOrbKS.unpack_sizeR _ _ _) (by simp [idA])
+  intro i hi
+  rw [SporSch.unpack_getT hi, PF.pg_pidn (by norm_num) (by norm_num) hi, idA, getElem!_ofFn_nat _ hi]
+
+end CFSG.KLC.E8
+
+namespace CertificateChecks.KernelSporSch.HeB14
+
+public theorem get3 (a b c : Array Nat) :
+    #[a, b, c].size = 3 ∧ #[a, b, c][0]! = a ∧ #[a, b, c][1]! = b ∧ #[a, b, c][2]! = c := by
+  simp
+
+end CertificateChecks.KernelSporSch.HeB14
+
+namespace CertificateChecks.KernelA45
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw.Orb
+set_option maxRecDepth 400000
+
+public theorem prep_pid : PRep 45 6 (pidn 45 6) 1 := prep_pidn (by norm_num) (by norm_num)
+
+end CertificateChecks.KernelA45
+
+namespace CertificateChecks.KernelCo2Cent
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+set_option maxRecDepth 400000
+
+public theorem prep_one : PRep 2300 12 (pidn 2300 12) 1 := prep_pidn (by norm_num) (by norm_num)
+
+end CertificateChecks.KernelCo2Cent
+
+namespace CertificateChecks.KernelCo3Cent
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Raw.Orb
+set_option maxRecDepth 400000
+
+public theorem prep_one : PRep 276 9 (pidn 276 9) 1 := prep_pidn (by norm_num) (by norm_num)
+
+end CertificateChecks.KernelCo3Cent

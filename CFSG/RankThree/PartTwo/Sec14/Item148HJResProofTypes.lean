@@ -58,7 +58,7 @@ theorem img148_eq_of_mem_sectionCentralizer {A Y : Subgroup G} [(ker148 A Y).Nor
   have hYde : Yd ≤ Subgroup.centralizer {d} := hYdYC.trans inf_le_right
   have hYdp : Group.IsPerfect Yd := isPerfect_of_mem_thetaComponentsIn hYd
   have hYdq : IsQuasisimple (↥Yd ⧸ aschbacherSolvableCore 3 ↥Yd) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd
+    Sec18.quasisimple_of_mem_thetaComponentsIn hYd
   have hYdαp : Group.IsPerfect ↥(img148 A Y Yd) := isPerfect_img148 hYdM
   obtain ⟨hJq, hJθ⟩ := img148_isQuasisimple (A := A) (Y := Y) hJ h3J
   have hJc : img148 A Y J ≤ Subgroup.centralizer {alpha148 A Y d hd} := by
@@ -215,7 +215,7 @@ theorem HJRes148.jalpha_config
   obtain ⟨Yd, hYd, hYBYd, hAYd, J', hJ', hYdJ', -⟩ := exists_yd_j148 h45 h48 h hY hB hYB hc
   have hYB1 : YB ≠ ⊥ := by
     have : Nontrivial (↥YB ⧸ aschbacherSolvableCore 3 ↥YB) :=
-      CFSG.LocalCores.isQuasisimple_nontrivial (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      CFSG.LocalCores.isQuasisimple_nontrivial (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
     have : Nontrivial ↥YB :=
       (QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥YB)).nontrivial
     exact (Subgroup.nontrivial_iff_ne_bot YB).mp this

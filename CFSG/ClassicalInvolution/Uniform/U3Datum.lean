@@ -142,7 +142,7 @@ theorem exists_omegaLieU_of_simple [IsSimpleGroup G] {Ω : Set (Subgroup G)} {n 
     (hne : Ω.Nonempty) : ∃ D : OmegaLieU p f Ω, D.card = 1 := by
   obtain ⟨K, hK⟩ := hne
   obtain ⟨z, hz⟩ := hΩ.classical K hK
-  have hO := ih8_oddCore_eq_bot_of_simple hz.orderOf_eq_two
+  have hO := Generic.oddCore_eq_bot_of_simple hz.orderOf_eq_two
   obtain ⟨D⟩ := exists_omegaLieU hn hΩ ⟨K, hK⟩ hO hlt
   exact ⟨D, D.card_eq_one_of_simple hΩ ⟨K, hK⟩⟩
 

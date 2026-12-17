@@ -59,7 +59,7 @@ theorem dvd_card_quotient_of_perfect {G : Type*} [Group G] [Finite G] {p : ℕ} 
   obtain ⟨P'⟩ : Nonempty (Sylow p N) := inferInstance
   have hfac : (Nat.card G).factorization p = (Nat.card N).factorization p := by
     have h := congrArg (fun m => m.factorization p) hcardN.symm
-    rw [Nat.factorization_mul (Nat.card_pos).ne' (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply,
+    rw [Nat.factorization_mul (Nat.card_pos).ne' (Subgroup.index_ne_zero_of_finite), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero] at h
     exact h
   have hcard : Nat.card (P'.toSubgroup.map N.subtype) = p ^ (Nat.card G).factorization p := by

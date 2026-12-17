@@ -27,20 +27,11 @@ private instance sbBasic_normal_oResidual (Y : Type) [Group Y] : (oResidual 2 Y)
     rwa [MulEquiv.orderOf_eq]
   exact key ⟨n, hn, rfl⟩
 
-private theorem sbBasic_exists_pow_mem_oResidual (x : X) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ oResidual 2 X := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, Subgroup.subset_closure ?_⟩
-  show Nat.Coprime (orderOf (x ^ 2 ^ k)) 2
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hn⟩, hn,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm.coprime_two_right
-
 private theorem sbBasic_isPGroup_quotient : IsPGroup 2 (X ⧸ oResidual 2 X) := by
   intro g
   induction g using QuotientGroup.induction_on with
   | H x =>
-    obtain ⟨k, hk⟩ := sbBasic_exists_pow_mem_oResidual x
+    obtain ⟨k, hk⟩ := sbkgrp_exists_pow_mem_oResidual x
     exact ⟨k, by rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]; exact hk⟩
 
 private theorem sbBasic_index_oResidual : ∃ n : ℕ, (oResidual 2 X).index = 2 ^ n := by
@@ -112,10 +103,6 @@ private theorem sbBasic_W_le_centralizer :
   exact fun x hx => hx.1.2
 
 omit [Finite X] in
-private theorem sbBasic_conjAct_apply (V : Subgroup X) (g : Subgroup.normalizer (V : Set X))
-    (v : V) : ((CFSG.Quasithin.conjAct V g v : V) : X) = (g : X) * v * (g : X)⁻¹ := rfl
-
-omit [Finite X] in
 theorem autOn_le_of_le_sup {S : Subgroup X} (hS : S ≤ oResidual 2 X ⊔ CFSG.pCore 2 X) :
     CFSG.Quasithin.autOn S (W315 X) ≤ CFSG.Quasithin.autOn (oResidual 2 X) (W315 X) := by
   rintro φ ⟨⟨s, hsN⟩, hsS, rfl⟩
@@ -138,7 +125,7 @@ theorem autOn_le_of_le_sup {S : Subgroup X} (hS : S ≤ oResidual 2 X ⊔ CFSG.p
     simpa using this
   refine ⟨⟨l, hlN⟩, hl, ?_⟩
   ext w
-  rw [sbBasic_conjAct_apply, sbBasic_conjAct_apply]
+  rw [Quasithin.H13.M22F.conjAct_apply_m22f, Quasithin.H13.M22F.conjAct_apply_m22f]
   have := hqW w w.2
   calc l * (w : X) * l⁻¹ = l * (q * w * q⁻¹) * l⁻¹ := by rw [this]
     _ = (l * q) * w * (l * q)⁻¹ := by group

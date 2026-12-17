@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -263,53 +264,6 @@ theorem isElemAbelian_closure_of_comm {G : Type*} [Group G] {p : ℕ} {S : Set G
     rw [hxy.mul_pow, ihx, ihy, one_mul]
   | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
-theorem card_closure_pair' {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {a b : G}
-    (hab : Commute a b) (ha : orderOf a = p) (hb : orderOf b = p)
-    (hind : b ∉ Subgroup.zpowers a) : Nat.card ↥(Subgroup.closure ({a, b} : Set G)) = p ^ 2 := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hcomm : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, Commute x y := by
-    intro x hx y hy
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact hab.zpow_zpow m n
-  have hcb : Nat.card ↥(Subgroup.zpowers b) = p := by rw [Nat.card_zpowers, hb]
-  have hca : Nat.card ↥(Subgroup.zpowers a) = p := by rw [Nat.card_zpowers, ha]
-  have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
-    have : Fact (Nat.card ↥(Subgroup.zpowers b)).Prime := ⟨by rw [hcb]; exact hp⟩
-    have h := Subgroup.eq_bot_or_eq_top_of_prime_card
-      ((Subgroup.zpowers a ⊓ Subgroup.zpowers b).subgroupOf (Subgroup.zpowers b))
-    rcases h with h | h
-    · rw [Subgroup.subgroupOf_eq_bot] at h
-      have h' := disjoint_iff.1 h
-      rwa [inf_assoc, inf_idem] at h'
-    · exfalso
-      apply hind
-      have hbb : (⟨b, Subgroup.mem_zpowers b⟩ : ↥(Subgroup.zpowers b)) ∈
-          (Subgroup.zpowers a ⊓ Subgroup.zpowers b).subgroupOf (Subgroup.zpowers b) := by
-        rw [h]; exact Subgroup.mem_top _
-      exact (Subgroup.mem_subgroupOf.1 hbb).1
-  let φ : Subgroup.zpowers a × Subgroup.zpowers b →* G :=
-    MonoidHom.noncommCoprod (Subgroup.zpowers a).subtype (Subgroup.zpowers b).subtype
-      fun x y => hcomm x x.2 y y.2
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ hxy
-    have hxy' : (x : G) * y = 1 := hxy
-    have hx : (x : G) = (y : G)⁻¹ := eq_inv_of_mul_eq_one_left hxy'
-    have hmem : (x : G) ∈ Subgroup.zpowers a ⊓ Subgroup.zpowers b :=
-      ⟨x.2, by rw [hx]; exact (Subgroup.zpowers b).inv_mem y.2⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    have hy : (y : G) = 1 := inv_eq_one.1 (hx.symm.trans hmem)
-    exact Prod.ext (Subtype.ext hmem) (Subtype.ext hy)
-  have hrange : φ.range = Subgroup.closure ({a, b} : Set G) := by
-    have h1 : φ.range = (Subgroup.zpowers a).subtype.range ⊔ (Subgroup.zpowers b).subtype.range :=
-      MonoidHom.noncommCoprod_range _ _ _
-    rw [h1, Subgroup.range_subtype, Subgroup.range_subtype, Set.insert_eq,
-      Subgroup.closure_union, ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure]
-  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod, hca, hcb,
-    sq]
-
 theorem exists_block_plane (hr : 3 ≤ r) {p : ℕ} (hp : p.Prime) (A : SL(2, K)) (hA : orderOf A = p) :
     ∃ E : Subgroup (StatedSp r K), IsElemAbelian p E ∧ Nat.card E = p ^ 2 ∧
       Subgroup.closure {g : StatedSp r K | ∃ x ∈ E, x ≠ 1 ∧ g * x = x * g} = ⊤ := by
@@ -341,7 +295,7 @@ theorem exists_block_plane (hr : 3 ≤ r) {p : ℕ} (hp : p.Prime) (A : SL(2, K)
         Subgroup.zpowers_le.2 (isSupp_longBlock k₀ A)
       exact this hmem
     exact hb1 (eq_one_of_isSupp_disjoint hdisj h0 (isSupp_longBlock k₁ A))
-  refine ⟨Subgroup.closure {a, b}, ?_, card_closure_pair' hp hab hao hbo hind, ?_⟩
+  refine ⟨Subgroup.closure {a, b}, ?_, card_closure_pair_sq hp hab hao hbo hind, ?_⟩
   · refine isElemAbelian_closure_of_comm ?_ ?_
     · intro x hx y hy
       rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>

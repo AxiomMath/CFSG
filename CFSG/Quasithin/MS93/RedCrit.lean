@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.RedHyp
 public import CFSG.Quasithin.MS93.S32Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -43,9 +46,6 @@ theorem commutator_sup_le_of {U C L : Subgroup G} (hUL : ⁅U, L⁆ ≤ U)
   exact (sup_le hUK hCK hx).2 l hl
 
 variable [Finite G] {M T L : Subgroup G}
-
-theorem PUHyp.Z0q_le_T (h : PUHyp M T L) : Z0q M T ≤ T :=
-  h.Z0q_le_pCoreOf.trans h.pCore_le
 
 theorem PUHyp.map_Z0q_le_pCoreOf (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     (φ : MulAut ↥T) :
@@ -97,7 +97,7 @@ theorem PUHyp.vq_not_le_charClosure (h : PUHyp M T L) (hb : 2 < critDist (puAmal
   refine h.noChar W (charClosureIn_le T _) h.charClosureIn_ne_bot
     (charClosureIn_characteristic T _) ?_
   rw [h.eq_sup]
-  refine sup_le (fun l hl => ?_) (le_normalizer_of_characteristic (charClosureIn_le T _)
+  refine sup_le (fun l hl => ?_) (le_normalizer_of_pair_char (charClosureIn_le T _)
     (charClosureIn_characteristic T _))
   rw [Subgroup.mem_normalizer_iff]
   intro w
@@ -105,11 +105,8 @@ theorem PUHyp.vq_not_le_charClosure (h : PUHyp M T L) (hb : 2 < critDist (puAmal
   have := key l⁻¹ (inv_mem hl) _ hw
   simpa [mul_assoc] using this
 
-theorem PUHyp.Uq_le_Vq (h : PUHyp M T L) : Uq M T L ≤ Vq M L :=
-  Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl
-
 theorem PUHyp.commutator_vq (h : PUHyp M T L) : ⁅Vq M L, L⁆ = Vq M L :=
-  (commutator_eq_commutator_commutator (pCoreOf_le' M) h.L_le (le_normalizer_pCoreOf M)
+  (commutator_eq_commutator_commutator (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le (AGLEmbeddingD2.le_normalizer_twoCore M)
     h.le_normalizer h.perfect).symm
 
 theorem PUHyp.commutator_uq (h : PUHyp M T L) : ⁅Uq M T L, L⁆ = Uq M T L :=
@@ -140,7 +137,7 @@ theorem PUHyp.false_of_two_lt_critDist (h : PUHyp M T L) (hb : 2 < critDist (puA
     calc U = ⁅U, L⁆ := h.commutator_uq.symm
       _ ≤ ⁅U ⊔ C, L⁆ := Subgroup.commutator_mono le_sup_left le_rfl
       _ ≤ ⁅U ⊔ C, L⁆ ⊔ C := le_sup_left
-  rcases hirr (U ⊔ C) le_sup_right (sup_le h.Uq_le_Vq hCV) (le_normalizer_sup hLU hLC) hfix
+  rcases hirr (U ⊔ C) le_sup_right (sup_le h.Uq_le_Vq hCV) (A1a.le_normalizer_sup hLU hLC) hfix
     with hWC | hWV
   · apply h.uq_ne_bot
     rw [← h.commutator_uq, Subgroup.commutator_eq_bot_iff_le_centralizer]

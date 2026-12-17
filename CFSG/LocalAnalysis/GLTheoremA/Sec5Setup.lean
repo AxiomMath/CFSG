@@ -11,22 +11,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_glaIsBmax {p : ℕ} (hp : 1 < p) (h : 0 < GLATwoLocalRank p G) :
-    ∃ B : Subgroup G, GLAIsBmax p B := by
-  classical
-  set S : Set ℕ := {k | ∃ H : Subgroup G, IsTwoLocal H ∧ CFSG.Open.pRank p H = k}
-  have hS : GLATwoLocalRank p G = sSup S := rfl
-  have hne : S.Nonempty := by
-    by_contra hS'
-    rw [Set.not_nonempty_iff_eq_empty] at hS'
-    rw [hS, hS'] at h
-    simp at h
-  obtain ⟨H, hH, hHk⟩ := Nat.sSup_mem hne (bddAbove_twoLocalPRanks hp)
-  obtain ⟨E, hEH, hE, hEc⟩ := CFSG.SectionRank.exists_pRank hp H
-  obtain ⟨P, hP, hP2, rfl⟩ := hH
-  refine ⟨E, hE, ?_, P, hP, hP2, hEH⟩
-  rw [hEc, hHk, ← hS]
-
 theorem four_le_glaTwoLocalRank_of_mem_mu {m : ℕ} (hctx : ThmACtx G m) {p : ℕ}
     (hp : p ∈ Mu G m) : 4 ≤ GLATwoLocalRank p G := by
   rw [hp.2.1]

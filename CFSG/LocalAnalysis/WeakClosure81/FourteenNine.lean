@@ -17,63 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mQuot_barSub_preBarSub_gen {V₀ V B : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hB : B ≤ stabTil V₀ V) {C : Subgroup (MulAut (Vtil V₀ V hV))}
-    (hC : C ≤ barSub V₀ V hV B) :
-    E3.mQuot (barSub V₀ V hV B) C = E3.mQuot B (preBarSub B V₀ V hV C) := by
-  let f : B →* MulAut (Vtil V₀ V hV) :=
-    { toFun := fun b => actTil V₀ V hV ⟨b.1, hB b.2⟩
-      map_one' := by
-        show actTil V₀ V hV ⟨(1 : B).1, hB (1 : B).2⟩ = 1
-        rw [show (⟨(1 : B).1, hB (1 : B).2⟩ : stabTil V₀ V) = 1 from
-          Subtype.ext (Subgroup.coe_one B)]
-        exact map_one (actTil V₀ V hV)
-      map_mul' := by
-        intro a b
-        show actTil V₀ V hV ⟨(a * b).1, hB (a * b).2⟩ =
-          actTil V₀ V hV ⟨a.1, hB a.2⟩ * actTil V₀ V hV ⟨b.1, hB b.2⟩
-        rw [show (⟨(a * b).1, hB (a * b).2⟩ : stabTil V₀ V) =
-          ⟨a.1, hB a.2⟩ * ⟨b.1, hB b.2⟩ from Subtype.ext rfl]
-        exact map_mul (actTil V₀ V hV) _ _ }
-  have hfrange : f.range = barSub V₀ V hV B := by
-    ext φ
-    constructor
-    · rintro ⟨b, rfl⟩
-      exact actTil_mem_barSub V₀ V hV b.2 (hB b.2)
-    · intro hφ
-      obtain ⟨g, hg, hgφ⟩ := (mem_barSub V₀ V hV B φ).1 hφ
-      exact ⟨⟨g.1, hg⟩, by simpa [f] using hgφ⟩
-  set D : Subgroup G := preBarSub B V₀ V hV C with hDdef
-  have hDB : D ≤ B := inf_le_left
-  have hmapD : map f (D.subgroupOf B) = barSub V₀ V hV D := by
-    ext φ
-    constructor
-    · rintro ⟨b, hb, rfl⟩
-      exact actTil_mem_barSub V₀ V hV hb (hB b.2)
-    · intro hφ
-      obtain ⟨g, hg, hgφ⟩ := (mem_barSub V₀ V hV D φ).1 hφ
-      exact ⟨⟨g.1, hDB hg⟩, hg, by simpa [f] using hgφ⟩
-  have hfD : map f (D.subgroupOf B) = C := by
-    rw [hmapD]
-    rw [barSub_preBarSub]
-    exact inf_eq_left.2 hC
-  have hker_le : f.ker ≤ D.subgroupOf B := by
-    intro b hb
-    rw [Subgroup.mem_subgroupOf]
-    refine (mem_preBarSub B V₀ V hV C).2 ⟨b.2, hB b.2, ?_⟩
-    have hb' : actTil V₀ V hV ⟨b.1, hB b.2⟩ = 1 := by simpa [f] using hb
-    rw [hb']
-    exact C.one_mem
-  have hr := Subgroup.relIndex_map_map f (D.subgroupOf B) (⊤ : Subgroup B)
-  rw [hfD, show map f (⊤ : Subgroup B) = f.range from (MonoidHom.range_eq_map f).symm,
-    hfrange] at hr
-  rw [sup_eq_left.2 hker_le, top_sup_eq] at hr
-  rw [Subgroup.relIndex_top_right] at hr
-  unfold E3.mQuot
-  rw [hr]
-  rfl
-
-omit [Finite G] in
 theorem barSub_eq_bot_iff {M V₀ V B : Subgroup G} (hV : IsElemAbelian 2 V)
     (hM : M ≤ Subgroup.normalizer (V : Set G))
     (hM₀ : M ≤ Subgroup.normalizer (V₀ : Set G)) (hBM : B ≤ M) :
@@ -148,7 +91,7 @@ theorem isElemAbelian2_barSub_BOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     obtain ⟨gb, hgb, rfl⟩ := (mem_barSub V₀ V hV (BOf M V g) b).1 hb
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hV g)
+    exact Subtype.ext (RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hV g)
       (hBle hga) (hBle hgb))
   · intro a ha
     obtain ⟨ga, hga, rfl⟩ := (mem_barSub V₀ V hV (BOf M V g) a).1 ha
@@ -171,7 +114,7 @@ private theorem conjSubgroup_BOf_eq_UOf {n : ℕ} {M V₀ V : Subgroup G} {g l :
     conjSubgroup_eq_iff_mem_normalizer.2 (hKnorm_L ((LOf V g).inv_mem hlL))
   have hBK : BOf M V g = conjSubgroup V g ⊓ K' := by
     rw [hK_eq]; exact (conjSubgroup_V_inf_sup_U_B_eq_B h).symm
-  rw [hBK, conjSubgroup_inf, conjSubgroup_conjSubgroup,
+  rw [hBK, UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_conjSubgroup,
     conjSubgroup_eq_iff_mem_normalizer.2 hgl, hKl]
   exact V_inf_K_eq_U h hKset'
 
@@ -210,7 +153,7 @@ theorem barSub_BOf_ne_bot {n : ℕ} {M V₀ V : Subgroup G} {g : G}
   have hNm := conjSubgroup_NOf_eq h ((LOf V g).inv_mem hlL)
   have hV0m := conjSubgroup_conjSubgroup_V₀_eq_V₀ h hlV
   have hUeq : UOf M V g = NOf M V g ⊔ V₀ := by
-    rw [← hBm, hB, conjSubgroup_sup, hNm, hV0m]
+    rw [← hBm, hB, nineThree_conj_sup, hNm, hV0m]
   have hVM : V ≤ M := by rw [← h.normalizer_eq]; exact Subgroup.le_normalizer
   obtain ⟨-, -, -, -, -, -, -, -, hne⟩ := h.inCalOStar
   refine hne ?_
@@ -323,12 +266,12 @@ theorem fourteen_nine_two {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       (six_four_three_of_gen h hgen hD hDnotCT).1 (Subgroup.mem_inf.2 ⟨hcV, hcC⟩)
     have hcMg : c ∈ conjSubgroup M g := (Subgroup.mem_inf.1 hcU).2
     have hVg := E3.isElemAbelian_conjSubgroup hV g
-    have hV0g : conjSubgroup V₀ g ≤ conjSubgroup V g := conjSubgroup_mono h.le g
+    have hV0g : conjSubgroup V₀ g ≤ conjSubgroup V g := nineThree_conj_mono h.le g
     have hMg : conjSubgroup M g ≤ Subgroup.normalizer (conjSubgroup V g : Set G) :=
-      (conjSubgroup_mono hM_le g).trans (le_of_eq (E3.conjSubgroup_normalizer V g))
+      (nineThree_conj_mono hM_le g).trans (le_of_eq (E3.conjSubgroup_normalizer V g))
     have hM0g : conjSubgroup M g ≤ Subgroup.normalizer (conjSubgroup V₀ g : Set G) :=
-      (conjSubgroup_mono hM0 g).trans (le_of_eq (E3.conjSubgroup_normalizer V₀ g))
-    have hVp : IsPGroup 2 V := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV
+      (nineThree_conj_mono hM0 g).trans (le_of_eq (E3.conjSubgroup_normalizer V₀ g))
+    have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hVp) (⟨c, hcV⟩ : V)
     have hck : orderOf c = 2 ^ k := (Subgroup.orderOf_coe (⟨c, hcV⟩ : V)).trans hk
     have hCtc : D ≤ Subgroup.centralizer ({c} : Set G) := by

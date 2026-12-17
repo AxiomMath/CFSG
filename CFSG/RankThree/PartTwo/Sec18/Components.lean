@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Sec18.Transport
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -108,15 +109,6 @@ theorem isSubnormal_subgroupOf_of_le {K X Y : Subgroup G} (hsn : (K.subgroupOf X
   ext y
   simp [Subgroup.mem_subgroupOf]
 
-omit [Finite G] in
-theorem commutator_subgroupOf_eq {K Y : Subgroup G} (hKY : K ≤ Y) (hK : ⁅K, K⁆ = K) :
-    ⁅K.subgroupOf Y, K.subgroupOf Y⁆ = K.subgroupOf Y := by
-  have hp : Group.IsPerfect K := (Subgroup.isPerfect_iff).mpr hK
-  have hp' : Group.IsPerfect (K.subgroupOf Y) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKY).symm.toMonoidHom)
-      (MulEquiv.surjective _)
-  exact (Subgroup.isPerfect_iff).mp hp'
-
 theorem inSubgroup_perfectResidual_eq_of_isSubnormal {K R Y : Subgroup G} (hKY : K ≤ Y)
     (hRY : R ≤ Y) (hYR : Y ≤ Subgroup.normalizer (R : Set G)) (hRs : Group.IsSolvable R)
     (hsn : (K.subgroupOf Y).IsSubnormal) (hK : ⁅K, K⁆ = K) (hKR : K ⊔ R = Y) :
@@ -128,7 +120,7 @@ theorem inSubgroup_perfectResidual_eq_of_isSubnormal {K R Y : Subgroup G} (hKY :
       (f := (Subgroup.subgroupOfEquivOfLe hRY).toMonoidHom) (MulEquiv.injective _)
   have hsup : K.subgroupOf Y ⊔ R.subgroupOf Y = ⊤ := by
     rw [← Subgroup.subgroupOf_sup hKY hRY, hKR, Subgroup.subgroupOf_self]
-  have h := perfectResidual_eq_of_isSubnormal hRs' hsn (commutator_subgroupOf_eq hKY hK) hsup
+  have h := perfectResidual_eq_of_isSubnormal hRs' hsn (perfect_subgroupOf hKY hK) hsup
   have h2 := congrArg (Subgroup.map Y.subtype) h
   rwa [← inSubgroup_perfectResidual_map Y.subtype Y.subtype_injective,
     ← MonoidHom.range_eq_map, Subgroup.range_subtype,
@@ -201,5 +193,32 @@ theorem mem_normalizer_of_eq_sup {X K L : Subgroup G} (hK : K ∈ oTwoComponents
   exact heq
 
 end Ambient
+
+end CFSG.RankThree.PartTwo.Sec18
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {X : Type*} {Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
+
+public theorem map_perfectResidual_eq {f : X →* Y} (hf : Function.Surjective f) :
+    (perfectResidual X).map f = perfectResidual Y := by
+  refine le_antisymm (map_perfectResidual_le f) ?_
+  have hXc := CFSG.perfect_residual_characterization (G := X)
+  have : (perfectResidual X).Characteristic := hXc.2.1
+  have hn : ((perfectResidual X).map f).Normal :=
+    (inferInstance : (perfectResidual X).Normal).map f hf
+  have hs : Group.IsSolvable (Y ⧸ (perfectResidual X).map f) := by
+    have := hXc.2.2.2.1
+    refine Group.isSolvable_of_surjective
+      (f := QuotientGroup.map _ _ f (Subgroup.le_comap_map f (perfectResidual X))) ?_
+    intro q
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
+    obtain ⟨x, rfl⟩ := hf y
+    exact ⟨x, rfl⟩
+  exact ((CFSG.perfect_residual_characterization (G := Y)).2.2.2.2.1 _).mp hs
 
 end CFSG.RankThree.PartTwo.Sec18

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S1372L76N3m
 public import CFSG.Quasithin.H13.A6S1372L76Of4
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
 public import CFSG.Quasithin.H13.A6S1372L76N3h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -65,7 +66,7 @@ theorem odd_mem_of_overgroups {A B : Subgroup SL3.S} (hAB : A ≤ B)
   rcases SL3.overgroups_SL3 (A ⊔ SL3.P0) le_sup_right with h | h | h | h
   · exfalso
     rw [h] at haY
-    exact ha1 (eq_one_of_pow_two_pow (j := 3) (by simpa using pow_eight_of_mem_P0 haY) ha3
+    exact ha1 (GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd (k := 3) (by simpa using pow_eight_of_mem_P0 haY) ha3
       (by decide))
   · rcases SL3.overgroups_SL3 (B ⊔ SL3.P0) le_sup_right with h' | h' | h' | h'
     · exfalso
@@ -123,7 +124,7 @@ theorem mem_of_odd_of_mul_QH {G : Type} [Group G] [Finite G] {H K : Subgroup G}
   have hqN : q ∈ Subgroup.normalizer (K : Set G) := P134.pCoreOf_le_normalizer_of_mem_cComp hK hq
   obtain ⟨a, ha⟩ := pCoreOf_isPGroup 2 H ⟨q, hq⟩
   have hqa : q ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨k', hk', he⟩ := U3.pow_mem_mul_of_normalizes' hk hqN (2 ^ a)
+  obtain ⟨k', hk', he⟩ := exists_pow_eq_mul hk hqN (2 ^ a)
   rw [hqa, mul_one] at he
   have hcop : Nat.Coprime (2 ^ a) (orderOf (k * q)) := (Odd.coprime_two_left hodd).pow_left a
   obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop

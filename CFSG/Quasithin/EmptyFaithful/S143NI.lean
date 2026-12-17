@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143NH
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,20 +21,6 @@ open A6Model
 section Coset
 
 variable {G : Type*} [Group G]
-
-theorem mem_of_not_mem_of_relIndex_two {H K : Subgroup G} (h : H.relIndex K = 2) {x y : G}
-    (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x * y⁻¹ ∈ H := by
-  obtain ⟨a₀, ha₀, hxor⟩ := Subgroup.relIndex_eq_two_iff.mp h
-  have h1 : x * a₀ ∈ H := by
-    rcases hxor x hx with ⟨h1, -⟩ | ⟨h1, _⟩
-    · exact h1
-    · exact absurd h1 hxH
-  have h2 : y * a₀ ∈ H := by
-    rcases hxor y hy with ⟨h1, -⟩ | ⟨h1, _⟩
-    · exact h1
-    · exact absurd h1 hyH
-  have := H.mul_mem h1 (H.inv_mem h2)
-  simpa [mul_assoc] using this
 
 end Coset
 
@@ -172,7 +162,7 @@ theorem tdOf_le_rq : tdOf T δ ≤ rOf T M ⊔ qOf T := by
   have ht'T : t' ∈ T := ht'.1
   have ht'δ : t' * δ = δ * t' := (Subgroup.mem_centralizer_iff.mp ht'.2 δ rfl).symm
   have hρ : t' * t⁻¹ ∈ rOf T M ⊔ qOf T :=
-    mem_of_not_mem_of_relIndex_two hrq ht'T htT ht'RQ htRQ
+    mul_inv_mem_of_relIndex_eq_two hrq ht'T htT ht'RQ htRQ
   have hρN : t' * t⁻¹ ∈ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) :=
     (c.isSylowTwoOf_rq_normalizer_Ac hrW hrV hr2).1 hρ
   have hδt' : δ * t'⁻¹ = t'⁻¹ * δ := by
@@ -283,7 +273,7 @@ theorem not_le_pCoreOf_gd :
     have hTH : T ≤ H := c.h1281.almostSpecialHyp_g1.T_le_H
     exact (c.Ac_le_rOf hrW hrV hr2).trans (le_sup_left.trans (hRQT.trans hTH))
   have hsub : IsSubnormal (oTwoUpper H) H :=
-    A4.subnormal_of_normal (oTwoUpper_le H)
+    A3.subnormal_of_normal (oTwoUpper_le H)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le H)).mpr
         (le_normalizer_oTwoUpper H))
   have hN1 : ∀ w ∈ oTwoUpper H, ∀ n ∈ O ⊓ oTwoUpper H, w * n * w⁻¹ ∈ O ⊓ oTwoUpper H := by
@@ -293,7 +283,7 @@ theorem not_le_pCoreOf_gd :
   have hN1le : O ⊓ oTwoUpper H ≤ pCoreOf 2 (oTwoUpper H) := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ ((pCoreOf_isPGroup 2 _).to_inf_left)
     intro w hw
-    refine mem_normalizer_of_conj_mem (fun n hn => hN1 w hw n hn) (fun n hn => ?_)
+    refine mem_normalizer_of_both (fun n hn => hN1 w hw n hn) (fun n hn => ?_)
     have := hN1 w⁻¹ ((oTwoUpper H).inv_mem hw) n hn
     simpa using this
   have hcomm : ∀ a' ∈ A, ∀ o ∈ oTwoUpper H, a' * o * a'⁻¹ * o⁻¹ ∈ pCoreOf 2 H := by
@@ -316,7 +306,7 @@ theorem not_le_pCoreOf_gd :
     refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
     obtain ⟨a', ha', rfl⟩ := hw
     have hq : a' * o * a'⁻¹ * o⁻¹ ∈ CFSG.Open.pCore 2 ↥H := by
-      refine (mem_pCore_iff _).mpr ?_
+      refine (szN4_mem_pCore_iff _).mpr ?_
       have := hcomm (a' : G) (Subgroup.mem_subgroupOf.mp ha') (o : G)
         (Subgroup.mem_subgroupOf.mp ho)
       simpa using this
@@ -434,7 +424,7 @@ theorem pCoreOf_gd_le_centralizer :
         (kdOf (kOf T M (c.Ac hrW hrV hr2)) δ).mul_mem
           ((kdOf (kOf T M (c.Ac hrW hrV hr2)) δ).mul_mem hk' hw.2)
           ((kdOf (kOf T M (c.Ac hrW hrV hr2)) δ).inv_mem hk')⟩
-    refine mem_normalizer_of_conj_mem (fun w hw => key k hk w hw) (fun w hw => ?_)
+    refine mem_normalizer_of_both (fun w hw => key k hk w hw) (fun w hw => ?_)
     have := key k⁻¹ ((kdOf (kOf T M (c.Ac hrW hrV hr2)) δ).inv_mem hk) w hw
     simpa using this
   intro o ho
@@ -486,7 +476,7 @@ theorem pCoreOf_gd_eq :
       le_pCoreOf_of_le_normalizer 2
         (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr fun h' hh' => by
           rw [Set.mem_singleton_iff] at hh'; subst hh'; rfl))
-        (centralizer_singleton_le_normalizer_zpowers δ) hzp
+        (ggCentralizer_le_normalizer_zpowers δ) hzp
     exact hle (Subgroup.mem_zpowers δ)
   have hinf := inf_A_pCoreOf_gd hS htT htRQ hM hP hVl hC1 hδD hδ hδA hcoc hy₅ hy₅o hemb hc18c
   have hOΓ := pCoreOf_gd_le_centralizer hS htT htRQ hM hP hVl hVr hC1 hδD hδ hδA hps hcoc hy₅ hy₅o

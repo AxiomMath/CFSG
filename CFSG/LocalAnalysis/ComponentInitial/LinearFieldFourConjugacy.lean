@@ -40,7 +40,7 @@ theorem exists_det_one_mul_eq (B : Matrix (Fin 3) (Fin 3) k) (hBB : B * B = 1) (
     exact hNu
   have hlt : k ∙ u < LinearMap.ker f :=
     Submodule.lt_of_le_of_finrank_lt_finrank hspan (by rw [finrank_span_singleton hv]; omega)
-  obtain ⟨w, hw, hwu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hw, hwu⟩ := exists_mem_notMem_of_lt hlt
   have hNw : N *ᵥ w = 0 := by rwa [LinearMap.mem_ker, hf, mulVecLin_apply] at hw
   set M : Matrix (Fin 3) (Fin 3) k := Matrix.of fun i j => ![u, w, v] j i with hM
   have hMc : ∀ c : Fin 3 → k, M *ᵥ c = c 0 • u + c 1 • w + c 2 • v := by

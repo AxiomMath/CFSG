@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixGW
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,8 +53,8 @@ theorem isThreeCycle_of_fixed_six {x : Perm (Fin 6)} (h3 : x ^ 3 = 1) (h1 : x �
   obtain ⟨k, hk⟩ := cycleType_prime_order (hord ▸ Nat.prime_three)
   rw [hord] at hk
   have hsum := sum_cycleType x
-  have hsub : x.support ⊆ Finset.univ.erase j := fun y hy =>
-    Finset.mem_erase.mpr ⟨fun h => (mem_support.mp hy) (h ▸ hj), Finset.mem_univ _⟩
+  have hsub : x.supportFinset ⊆ Finset.univ.erase j := fun y hy =>
+    Finset.mem_erase.mpr ⟨fun h => (mem_supportFinset_iff.mp hy) (h ▸ hj), Finset.mem_univ _⟩
   have hle := Finset.card_le_card hsub
   rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at hle
   rw [hk, Multiset.sum_replicate, smul_eq_mul] at hsum
@@ -218,10 +219,6 @@ theorem fix_of_commute_six {X : Perm (Fin 6)} (h1 : X * (a6c012 : Perm (Fin 6)) 
     have : X 1 = X 0 := by rw [e1, hfix _ h0]
     exact absurd (X.injective this) (by decide)
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 namespace Six
 
 variable {G : Type} [Group G] {A B : Subgroup G}
@@ -279,7 +276,7 @@ theorem exists_label
   have hfi : Function.Injective f := Subtype.coe_injective.comp (θ.injective.comp hj)
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hFcard : Nat.card f.range = 360 := by
-    rw [← card_alt6]
+    rw [← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact (Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv).symm
   have : Nontrivial f.range := Finite.one_lt_card_iff_nontrivial.mp (by rw [hFcard]; norm_num)
   have : IsSimpleGroup f.range :=

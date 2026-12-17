@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem16A8Cnt
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem24
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_two_pow_mem_of_sup {T L : Subgroup G} (hT2 : IsPGroup 2 ↥T)
   obtain ⟨t, htT, l, hl, rfl⟩ := hy'
   obtain ⟨a, ha⟩ := hT2 ⟨t, htT⟩
   have ha' : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨l', hl', hpow⟩ := Lem16A8.exists_pow_mul_eq (hTL htT) hl (2 ^ a)
+  obtain ⟨l', hl', hpow⟩ := exists_pow_mul_eq_pow_mul (hTL htT) hl (2 ^ a)
   rw [ha', one_mul] at hpow
   exact ⟨a, hpow ▸ hl'⟩
 
@@ -157,7 +159,7 @@ theorem exists_mul_mem_centralizer (h1222 : Stmt12_2_2) :
   set a : ↥V := ⟨v, c.vV⟩ with ha
   set h₀ : MulAut ↥V := A4.actionOn V T hTV ⟨t⁻¹, T.inv_mem ht⟩ with hh₀
   have hh₀A : h₀ ∈ autOn T V := (A4.mem_autOn_iff hTV).mpr ⟨_, rfl⟩
-  have hh₀N := Lem16.autOn_le_normalizer_of_le hLV hTV c.hyp.normalizes hh₀A
+  have hh₀N := autOn_le_normalizer hLV hTV c.hyp.normalizes hh₀A
   have hcard := Lem16.card_orbitIn_apply hh₀N a
   have hw : ((h₀ a : ↥V) : G) = t⁻¹ * v * t := by
     rw [hh₀, A4.actionOn_apply_coe, inv_inv]

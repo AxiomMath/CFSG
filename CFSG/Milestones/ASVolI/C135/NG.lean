@@ -10,9 +10,8 @@ open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A
 open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
-open CFSG.Quasithin.H13.Ch4 (mem_pCoreOf_iff')
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
-  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot fixAll)
+  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf fixAll)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -204,7 +203,7 @@ theorem inf_E_le_U {A : Subgroup G} (hAX : A ≤ X) (hA : IsElemAbelian 2 A)
     push Not at h
     exact hAT h
   obtain ⟨l, hl, t, ht, hlt⟩ := H.mem_mul (hAX haA)
-  have hae : a * e = e * a := CFSG.Quasithin.H13.Ch4.C135.mul_comm_of_isElemAbelian hA haA he.1
+  have hae : a * e = e * a := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA haA he.1
   have hte : t⁻¹ * e = e * t⁻¹ := H.T_comm_E ((pCoreOf 2 X).inv_mem ht) he.2
   have hla : l = a * t⁻¹ := by rw [hlt]; group
   have hle : l * e = e * l := by
@@ -217,7 +216,7 @@ theorem inf_E_le_U {A : Subgroup G} (hAX : A ≤ X) (hA : IsElemAbelian 2 A)
     intro h1
     have h2 : (⟨l, hl⟩ : ↥L) ∈ (slNat α).ker := h1
     rw [burnsideC135_slNat_ker H.surj] at h2
-    have h3 : l ∈ pCoreOf 2 L := (mem_pCoreOf_iff' ⟨l, hl⟩).mpr h2
+    have h3 : l ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨l, hl⟩).mpr h2
     have h4 : l ∈ pCoreOf 2 X := MS93.pCoreOf_le_pCoreOf_of_le_normalizer H.le H.normL h3
     apply haT
     rw [hlt]
@@ -234,9 +233,9 @@ theorem inf_E_le_U {A : Subgroup G} (hAX : A ≤ X) (hA : IsElemAbelian 2 A)
       have e1 : l * l = (a * t⁻¹ * a⁻¹) * (a * a) * t⁻¹ := by rw [hla]; group
       rw [e1, ha2, mul_one]
       exact (pCoreOf 2 X).mul_mem h1 htN
-    have h1 : l * l ∈ pCoreOf 2 L := MS93.inf_le_pCoreOf H.le ⟨hll, L.mul_mem hl hl⟩
+    have h1 : l * l ∈ pCoreOf 2 L := H13.L32A.C.pCoreOf_inf_le_of_le H.le ⟨hll, L.mul_mem hl hl⟩
     have h2 : (⟨l * l, L.mul_mem hl hl⟩ : ↥L) ∈ CFSG.pCore 2 ↥L :=
-      (mem_pCoreOf_iff' ⟨l * l, L.mul_mem hl hl⟩).mp h1
+      (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨l * l, L.mul_mem hl hl⟩).mp h1
     rw [← burnsideC135_slNat_ker H.surj] at h2
     exact h2
   exact H.mem_U_of_commute he.2 hl hl1 hl2 hle

@@ -22,9 +22,6 @@ open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Spor
 
 @[expose] noncomputable def kc : Subgroup NativeSporadic.Co1 := CFSG.Monster.GMS.co1Stab v₂
 
-theorem finite_co1_ct : Finite NativeSporadic.Co1 :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-
 theorem mem_kp_iff {g : NativeSporadic.Co1} : g ∈ kp ↔ co1Act g v₂ = v₂ ∧ co1Act g y₀ = y₀ :=
   Iff.rfl
 
@@ -114,7 +111,7 @@ theorem kp_eq_closure
     (hy : y₀ ∈ CFSG.Monster.GMS.co1Orbit 0)
     (hs : v₂ + y₀ ∈ CFSG.Monster.GMS.co1Orbit 1) :
     Subgroup.closure ({regA 13, regA 18} : Set NativeSporadic.Co1) = kp := by
-  have := finite_co1_ct
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_kp hy hs]; exact card_closure_two_ge)
   rw [Subgroup.closure_le]
   rintro g (rfl | hg)
@@ -126,7 +123,7 @@ theorem kc_eq_closure
     (hy : y₀ ∈ CFSG.Monster.GMS.co1Orbit 0)
     (hs : v₂ + y₀ ∈ CFSG.Monster.GMS.co1Orbit 1) :
     Subgroup.closure ({regA 13, regA 18, regA 23} : Set NativeSporadic.Co1) = kc := by
-  have := finite_co1_ct
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   refine Subgroup.eq_of_le_of_card_ge ?_ (by
     rw [card_kc]
     have h1 := card_closure_three_ge

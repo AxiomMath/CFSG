@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55HH
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55CentExt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Hyp89
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8K0Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,19 +45,14 @@ section Induced
 
 variable {Γ : Type} [Group Γ]
 
-theorem mem_normalizer_of_normal {K : Subgroup Γ} (hK : K.Normal) (a : Γ) :
-    a ∈ normalizer (K : Set Γ) := by
-  rw [Subgroup.normalizer_eq_top_iff.mpr hK]
-  exact Subgroup.mem_top a
-
 @[expose] noncomputable def bAut {K : Subgroup Γ} (hK : K.Normal) (a : Γ) :
     MulAut (↥K ⧸ center ↥K) :=
-  YCfg.yAct K ⟨a, mem_normalizer_of_normal hK a⟩
+  YCfg.yAct K ⟨a, normalizer_of_normal hK a⟩
 
 theorem bAut_mk {K : Subgroup Γ} (hK : K.Normal) (a : Γ) (x : ↥K) :
     bAut hK a (QuotientGroup.mk x) =
       QuotientGroup.mk (⟨a * (x : Γ) * a⁻¹, hK.conj_mem _ x.2 a⟩ : ↥K) :=
-  YCfg.yAct_apply_mk K ⟨a, mem_normalizer_of_normal hK a⟩ x
+  YCfg.yAct_apply_mk K ⟨a, normalizer_of_normal hK a⟩ x
 
 @[expose] noncomputable def bAutN (K : Subgroup Γ) (a : Γ) (ha : a ∈ normalizer (K : Set Γ)) :
     MulAut (↥K ⧸ center ↥K) :=
@@ -98,7 +94,7 @@ theorem Frame55.n1 [Finite Γ] (hf : Frame55 k p ρ K a P R) :
   have hfp := Fact.mk hf.prime
   have hKn := hf.normal
   have hperf : Group.IsPerfect ↥K := hf.quasi.1
-  have haN : a ∈ normalizer (K : Set Γ) := mem_normalizer_of_normal hKn a
+  have haN : a ∈ normalizer (K : Set Γ) := normalizer_of_normal hKn a
   have hpow : (⟨a, haN⟩ : ↥(normalizer (K : Set Γ))) ^ p = 1 :=
     Subtype.ext (by simpa using hf.toMod55.pow_prime)
   have hbp : bAut hKn a ^ p = 1 := by

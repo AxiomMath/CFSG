@@ -112,7 +112,7 @@ theorem v1Sub_eq_bot_of_case_one (c : A5Config18 D V₀ V L K)
       exact hcomm
     have hmem : mkTil ⊥ V hV (IntMod.mk hV ⟨x, hxV⟩) ∈
         CFSG.Quasithin.fixV (barSub ⊥ V hV L ⊔ barSub ⊥ V hV K) := by
-      rw [FixVLat.fixV_sup_eq]
+      rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact Subgroup.mem_inf.2 ⟨hfixL, mem_fixV.1 (hfixK hxT)⟩
     rw [hfix, Subgroup.mem_bot] at hmem
     have hmem1 : mkTil ⊥ V hV (IntMod.mk hV ⟨x, hxV⟩) = 1 := by

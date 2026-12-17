@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ44b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -8,27 +9,6 @@ namespace CFSG.Quasithin.RuType
 
 open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits CFSG.QuasithinUnique
 open scoped MatrixGroups
-
-theorem card_sup_mul_inf_of_normalizes {X : Type*} [Group X] {A B : Subgroup X}
-    (h : A ≤ Subgroup.normalizer (B : Set X)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e := Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card (B.subgroupOf A) = Nat.card ↥(A ⊓ B) :=
-    Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  have h4 : Nat.card (B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h3] at h1
-  rw [h4, ← e] at h2
-  rw [h1, h2]
-  ring
 
 theorem relIndex_normalizer_modEq_one {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     (P : Sylow p X) {K : Subgroup X} (hK : Subgroup.normalizer (P : Set X) ≤ K) :
@@ -78,12 +58,6 @@ theorem perm5_normalizer_maximal {β : Equiv.Perm (Fin 5)} (hβ : orderOf β = 5
     rw [h6] at hmul
     apply Subgroup.index_eq_one.mp
     rcases hN1 with h | h <;> omega
-
-theorem conj_mem_sup_of {X : Type*} [Group X] {A B C : Subgroup X} {g : X}
-    (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ C) (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ C) {x : X}
-    (hx : x ∈ A ⊔ B) : g * x * g⁻¹ ∈ C := by
-  have hle : A ⊔ B ≤ C.comap (MulAut.conj g).toMonoidHom := sup_le hA hB
-  exact hle hx
 
 namespace SL3
 
@@ -148,7 +122,7 @@ noncomputable abbrev Ygrp : Subgroup G := M.Q5 M.b5el_mem_H ⊔ M.Q0
 theorem conj_mem_Y {h : G} (hh : h ∈ ruH M.T) {k : ℕ} {q : G} (hq : q ∈ ruQ M.T)
     (hhb : h * M.b5el * h⁻¹ = M.b5el ^ k * q) {x : G} (hx : x ∈ M.Ygrp) :
     h * x * h⁻¹ ∈ M.Ygrp :=
-  conj_mem_sup_of (fun _ ha => Subgroup.mem_sup_left (M.conj_mem_Q5 M.b5el_mem_H hh hq hhb ha))
+  LocalAnalysis.EvenBN.Sp4.BothTrivialSlice.conj_mem_of_sup (fun _ ha => Subgroup.mem_sup_left (M.conj_mem_Q5 M.b5el_mem_H hh hq hhb ha))
     (fun _ hb => Subgroup.mem_sup_right (M.conj_mem_Q0 hh hb)) hx
 
 theorem exists_conj_b5el {h : G} (hh : h ∈ ruH M.T)
@@ -237,17 +211,17 @@ theorem Q5_le_H : M.Q5 M.b5el_mem_H ≤ ruH M.T :=
   (M.Q5_le_Q _).trans (pCoreOf_le 2 _)
 
 theorem Q5_le_normalizer_W : M.Q5 M.b5el_mem_H ≤ Subgroup.normalizer (M.W : Set G) :=
-  fun _ hq => mem_normalizer_of_conj_mem fun _ hw => M.conj_mem_W (M.T_le_G2 (M.Q5_le_T hq)) hw
+  fun _ hq => A4.mem_normalizer_of_conj_mem fun _ hw => M.conj_mem_W (M.T_le_G2 (M.Q5_le_T hq)) hw
 
 theorem Q5_le_normalizer_Q0 : M.Q5 M.b5el_mem_H ≤ Subgroup.normalizer (M.Q0 : Set G) :=
-  fun _ hq => mem_normalizer_of_conj_mem fun _ hx => M.conj_mem_Q0 (M.Q5_le_H hq) hx
+  fun _ hq => A4.mem_normalizer_of_conj_mem fun _ hx => M.conj_mem_Q0 (M.Q5_le_H hq) hx
 
 theorem Q5_inf_W :
     M.Q5 M.b5el_mem_H ⊓ M.W = M.Q5 M.b5el_mem_H ⊓ ruS M.L :=
   le_antisymm (inf_le_inf_left _ M.W_le_S) (le_inf inf_le_left M.Q5_inf_S_le_W)
 
 theorem card_Q5W : Nat.card M.Q5W = 2 ^ 11 := by
-  have h := card_sup_mul_inf_of_normalizes M.Q5_le_normalizer_W
+  have h := card_sup_mul_card_inf_of_normalizes M.Q5_le_normalizer_W
   rw [M.Q5_inf_W, M.card_Q5_inf_S M.b5el_mem_H M.orderOf_b5el,
     card_Q5 M.b5el_mem_H M.orderOf_b5el, M.card_W] at h
   have h' : Nat.card ↥(M.Q5 M.b5el_mem_H ⊔ M.W) * 2 ^ 7 = 2 ^ 11 * 2 ^ 7 := by
@@ -256,7 +230,7 @@ theorem card_Q5W : Nat.card M.Q5W = 2 ^ 11 := by
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h'
 
 theorem card_Y : Nat.card M.Ygrp = 2 ^ 10 := by
-  have h := card_sup_mul_inf_of_normalizes M.Q5_le_normalizer_Q0
+  have h := card_sup_mul_card_inf_of_normalizes M.Q5_le_normalizer_Q0
   rw [show M.Q5 M.b5el_mem_H ⊓ M.Q0 = M.Q0 ⊓ M.Q5 M.b5el_mem_H from inf_comm _ _,
     M.Q0_inf_Q5 M.b5el_mem_H M.orderOf_b5el, M.toRuData.card_U,
     card_Q5 M.b5el_mem_H M.orderOf_b5el, M.card_Q0] at h
@@ -298,7 +272,7 @@ theorem Agrp_conj_Q5_mem_Q5W {y q : G} (hy : y ∈ M.Agrp)
 
 theorem Agrp_conj_Q5W {y x : G} (hy : y ∈ M.Agrp)
     (hx : x ∈ M.Q5W) : y * x * y⁻¹ ∈ M.Q5W :=
-  conj_mem_sup_of (fun _ hq => M.Agrp_conj_Q5_mem_Q5W hy hq)
+  LocalAnalysis.EvenBN.Sp4.BothTrivialSlice.conj_mem_of_sup (fun _ hq => M.Agrp_conj_Q5_mem_Q5W hy hq)
     (fun _ hw => Subgroup.mem_sup_right (M.conj_mem_W (M.Agrp_le_G2 hy) hw)) hx
 
 theorem Agrp_conj_Y {y x : G} (hy : y ∈ M.Agrp)
@@ -374,10 +348,10 @@ theorem σ5_mem_normalizer_of_conj_Y {h : G}
     obtain ⟨h', rfl⟩ := M.σ5_surj π
     obtain ⟨k, q, hq, hk⟩ := M.exists_conj_b5el h'.2 hπ
     have hN : (h' : G) ∈ Subgroup.normalizer (M.Ygrp : Set G) :=
-      mem_normalizer_of_conj_mem fun x hx => M.conj_mem_Y h'.2 hq hk hx
+      A4.mem_normalizer_of_conj_mem fun x hx => M.conj_mem_Y h'.2 hq hk hx
     exact ⟨h', hN, rfl⟩
   rcases perm5_normalizer_maximal M.orderOf_σ5_b5el hle with hX | hX
-  · have hN : h ∈ Subgroup.normalizer (M.Ygrp : Set G) := mem_normalizer_of_conj_mem hY
+  · have hN : h ∈ Subgroup.normalizer (M.Ygrp : Set G) := A4.mem_normalizer_of_conj_mem hY
     exact hX ⟨⟨h, hh⟩, hN, rfl⟩
   · exfalso
     apply M.not_LT1_normalizes_Y

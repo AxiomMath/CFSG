@@ -57,7 +57,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22KFinB
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20r
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2K1
-public import CFSG.Milestones.ASVolI.B6Holds
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.UniquenessCase.UC22ListB
@@ -81,8 +80,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2213e
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU
-public import Certificates.Certificate7224
-public import Certificates.Certificate7226
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2213f
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ud
 import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
@@ -110,7 +107,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R77Three
 import CFSG.LocalAnalysis.UniquenessCase.UC6R869NS
 import CFSG.LocalAnalysis.UniquenessCase.UC6R869MCons
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvSound
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestNative
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.Sporadic.Ly.ThreeBSpec
@@ -130,7 +126,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TwoFixedA5
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
@@ -142,10 +137,8 @@ import CFSG.Milestones.ASVolI.C3
 import CFSG.Milestones.ASVolI.C4
 import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.B610Two
-import CFSG.Quasithin.Background.C116Three.L3Local
 import CFSG.Quasithin.Background.C126HoldsFinal
 import CFSG.Quasithin.Background.C129NativeMain
-import CFSG.Quasithin.Background.C2
 import CFSG.Quasithin.Background.C2PushH129
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
 import CFSG.Quasithin.Background.E6TwentyThreeD
@@ -171,10 +164,7 @@ import CFSG.Quasithin.EmptyFaithful.S1565E
 import CFSG.Quasithin.EmptyFaithful.S1565G
 import CFSG.Quasithin.EmptyFaithful.S1565J
 import CFSG.Quasithin.EmptyFaithful.S1565L17
-import CFSG.Quasithin.EmptyFaithful.S1565L18
-import CFSG.Quasithin.EmptyFaithful.S1565M1
 import CFSG.Quasithin.EmptyFaithful.S1565M11
-import CFSG.Quasithin.EmptyFaithful.S1565M12
 import CFSG.Quasithin.EmptyFaithful.S1565M13
 import CFSG.Quasithin.EmptyFaithful.S1565M3
 import CFSG.Quasithin.EmptyFaithful.SBd3L3

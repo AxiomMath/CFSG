@@ -3,69 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private lemma eq_one_of_mem_centralizer_of_center_eq_bot_inner {G : Type} [Group G] {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
-
-private lemma eq_of_conj_eq_of_center_eq_bot_inner {G : Type} [Group G] {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {u v : G} (huX : u ∈ X) (hvX : v ∈ X)
-    (h : ∀ y ∈ X, u * y * u⁻¹ = v * y * v⁻¹) : u = v := by
-  have huvX : u⁻¹ * v ∈ X := X.mul_mem (X.inv_mem huX) hvX
-  have huvC : u⁻¹ * v ∈ Subgroup.centralizer (X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    calc y * (u⁻¹ * v) = u⁻¹ * (u * y * u⁻¹) * v := by group
-      _ = u⁻¹ * (v * y * v⁻¹) * v := by rw [h y hy]
-      _ = (u⁻¹ * v) * y := by group
-  have h1 : u⁻¹ * v = 1 := eq_one_of_mem_centralizer_of_center_eq_bot_inner hX huvX huvC
-  calc u = u * 1 := by group
-    _ = u * (u⁻¹ * v) := by rw [← h1]
-    _ = v := by group
-
-private lemma mem_sup_of_commute {G : Type} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    ∀ x : G, x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, h * k = x}
-      mul_mem' := by
-        intro a b ha hb
-        obtain ⟨h1, hh1, k1, hk1, rfl⟩ := ha
-        obtain ⟨h2, hh2, k2, hk2, rfl⟩ := hb
-        refine ⟨h1 * h2, H.mul_mem hh1 hh2, k1 * k2, K.mul_mem hk1 hk2, ?_⟩
-        calc h1 * h2 * (k1 * k2) = h1 * (h2 * k1) * k2 := by group
-          _ = h1 * (k1 * h2) * k2 := by rw [hc h2 hh2 k1 hk1]
-          _ = h1 * k1 * (h2 * k2) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by group⟩
-      inv_mem' := by
-        intro a ha
-        obtain ⟨h, hh, k, hk, rfl⟩ := ha
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [mul_inv_rev]
-        exact hc h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk) }
-  have hHT : H ≤ T := fun h hh => ⟨h, hh, 1, K.one_mem, by group⟩
-  have hKT : K ≤ T := fun k hk => ⟨1, H.one_mem, k, hk, by group⟩
-  have hEq : H ⊔ K = T := le_antisymm (sup_le hHT hKT) (by
-    rintro x ⟨h, hh, k, hk, rfl⟩
-    exact Subgroup.mul_mem_sup hh hk)
-  intro x
-  rw [hEq]
-  constructor <;> intro hx <;> exact hx
 
 private lemma card_sup_of_disjoint_of_commute {G : Type} [Group G] {H K : Subgroup G}
     (hd : Disjoint H K) (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
@@ -93,7 +38,7 @@ private lemma card_sup_of_disjoint_of_commute {G : Type} [Group G] {H K : Subgro
     exact Prod.ext (Subtype.ext hheq) (Subtype.ext hkeq)
   have hf_surj : Function.Surjective f := by
     intro z
-    obtain ⟨h, hh, k, hk, hk_eq⟩ := (mem_sup_of_commute hc (z : G)).mp z.2
+    obtain ⟨h, hh, k, hk, hk_eq⟩ := (c23a_o2_mem_sup_of_comm hc (z : G)).mp z.2
     exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hk_eq⟩
   have hcard := Nat.card_eq_of_bijective f ⟨hf_inj, hf_surj⟩
   rw [Nat.card_prod] at hcard
@@ -139,7 +84,7 @@ theorem GGHalfJoin.innerPart {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
   have hτ_eq : ∀ (b : ↥Bs) (c : K'),
       (∀ l ∈ K', (b : G) * l * (b : G)⁻¹ = (c : G) * l * (c : G)⁻¹) → τfun b = c := by
     intro b c hc
-    exact Subtype.ext (eq_of_conj_eq_of_center_eq_bot_inner hZ (τfun b).2 c.2
+    exact Subtype.ext (eq_of_act_eq hZ (τfun b).2 c.2
       (fun l hl => (hτ_spec b l hl).symm.trans (hc l hl)))
   have hτ_one : τfun 1 = 1 := by
     apply hτ_eq

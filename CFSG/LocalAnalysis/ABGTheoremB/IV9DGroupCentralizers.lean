@@ -4,8 +4,6 @@ public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 import CFSG.LocalAnalysis.ABGTheoremB.SettingAPI
 import CFSG.GroupTheory.ABGDGroups.LinearOddCyclic
 public import Certificates.Certificate7
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -18,6 +16,13 @@ public import Certificates.Certificate12
 public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate44
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -33,28 +38,6 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-private theorem ii34ab_le_oddCoreIn_of_subgroupOf {H Y : Subgroup G} (hYH : Y ≤ H)
-    (h : Y.subgroupOf H ≤ CFSG.oddCore H) : Y ≤ oddCoreIn H :=
-  fun y hy => ⟨⟨y, hYH hy⟩, h hy, rfl⟩
-
-private theorem ii34ab_mem_normalizer_subgroupOf {H B : Subgroup G} {g : H}
-    (h : (g : G) ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((B.subgroupOf H : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp h b
-
-private theorem ii34ab_subgroupOf_le_normalizer {H A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf H ≤ Subgroup.normalizer ((B.subgroupOf H : Subgroup H) : Set H) :=
-  fun _ ha => ii34ab_mem_normalizer_subgroupOf (h ha)
-
-private theorem ii34ab_odd_card_subgroupOf {H Y : Subgroup G} (hYH : Y ≤ H)
-    (hY : Odd (Nat.card Y)) : Odd (Nat.card (Y.subgroupOf H)) := by
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYH).toEquiv]
-
 private theorem ii34ab_isKleinFour_map {H T : Subgroup G} [Finite G]
     (hT : IsKleinFour (T.subgroupOf H)) :
     IsKleinFour ((T.subgroupOf H).map (QuotientGroup.mk' (CFSG.oddCore H))) := by
@@ -62,16 +45,7 @@ private theorem ii34ab_isKleinFour_map {H T : Subgroup G} [Finite G]
   rw [QuotientGroup.ker_mk']
   apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
   rw [hT.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact (Nat.coprime_two_left.mpr (odd_card_oddCore H)).pow_left 2
-
-private theorem ii34ab_mem_of_mul_self_mem {K : Subgroup G} {y : G} (hy : Odd (orderOf y))
-    (h : y * y ∈ K) : y ∈ K := by
-  obtain ⟨m, hm⟩ := hy
-  have : y = (y * y) ^ (m + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (m + 1) = orderOf y + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  rw [this]
-  exact K.pow_mem h _
+  exact (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)).pow_left 2
 
 private theorem ii34ab_commutative_of_card_dvd_sq {r : ℕ} (hr : r.Prime) {Y : Subgroup G}
     (hY : Nat.card Y ∣ r ^ 2) : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := by
@@ -147,20 +121,13 @@ section Quotient
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-private theorem ii34ab_nonempty_comap_inl_mulEquiv {F : Type} [Field F]
-    {A : Subgroup (PGammaL2 F)} (hA : A ≤ pGammaL2PGLRange F) :
-    Nonempty (A.comap (SemidirectProduct.inl : PGL2 F →* PGammaL2 F) ≃* A) :=
-  ⟨((A.comap SemidirectProduct.inl).equivMapOfInjective _ SemidirectProduct.inl_injective).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hA))⟩
-
 private theorem ii34ab_isCyclic_of_le_linearCore {F : Type} [Field F] [Finite F]
     {ι : K →* PGammaL2 F} {L E : Subgroup K} {S : Sylow 2 K} (hd : IsLinearDecomposition ι L E S)
     {T X : Subgroup K} (hT : IsKleinFour T) (hXT : T ≤ Subgroup.normalizer (X : Set K))
     (hX : Odd (Nat.card X)) (hXL : X ≤ linearCore ι) : IsCyclic X := by
   have hF := hd.isOddPrimePower_card
   have hTL : T ≤ L := by
-    obtain ⟨P, hTP⟩ := (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hT).exists_le_sylow
+    obtain ⟨P, hTP⟩ := (isPGroup_two hT).exists_le_sylow
     exact hTP.trans (hd.sylow_le P)
   have hXL₀ : X.map ι ≤ pGammaL2PSLRange F := (Subgroup.map_mono hXL).trans hd.map_linearCore.le
   have hTPGL : T.map ι ≤ pGammaL2PGLRange F := by
@@ -178,8 +145,8 @@ private theorem ii34ab_isCyclic_of_le_linearCore {F : Type} [Field F] [Finite F]
   set T₁ := (T.map ι).comap (SemidirectProduct.inl : PGL2 F →* PGammaL2 F) with hT₁
   have hXPGL : X.map ι ≤ pGammaL2PGLRange F :=
     hXL₀.trans CFSG.ABGDGroups.pGammaL2PSLRange_le_pGLRange
-  obtain ⟨eX⟩ := ii34ab_nonempty_comap_inl_mulEquiv hXPGL
-  obtain ⟨eT⟩ := ii34ab_nonempty_comap_inl_mulEquiv hTPGL
+  obtain ⟨eX⟩ := ABGDGroups.nonempty_comap_inl_mulEquiv hXPGL
+  obtain ⟨eT⟩ := ABGDGroups.nonempty_comap_inl_mulEquiv hTPGL
   let eX' : X ≃* X.map ι := X.equivMapOfInjective ι hd.injective
   let eT' : T ≃* T.map ι := T.equivMapOfInjective ι hd.injective
   have hX₁J : X₁ ≤ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
@@ -244,7 +211,7 @@ private theorem ii34ab_commutative_of_linear {F : Type} [Field F] [Finite F]
       rw [orderOf_injective ι hd.injective]
       exact hY.of_dvd_nat (Subgroup.orderOf_dvd_natCard Y hy.1)
     change ι y ∈ pGammaL2PSLRange F
-    exact ii34ab_mem_of_mul_self_mem hodd (by rwa [← pow_two])
+    exact CFSG.mem_of_sq_mem_of_odd hodd (by rwa [← pow_two])
   have hTk : T ≤ Subgroup.normalizer ((ρ.ker : Subgroup K) : Set K) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top
@@ -260,7 +227,7 @@ private theorem ii34ab_commutative_of_linear {F : Type} [Field F] [Finite F]
     rw [hY₁, Subgroup.inf_subgroupOf_left, hφ, ← MonoidHom.comap_ker]
     rfl
   have hrange : Nat.card φ.range ∣ r := by
-    have : IsCyclic (F ≃+* F) := CFSG.ABGDGroups.isCyclic_ringEquiv F
+    have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
     rw [← IsCyclic.exponent_eq_card]
     refine Monoid.exponent_dvd_of_forall_pow_eq_one fun z => ?_
     obtain ⟨y, hy⟩ := z.2
@@ -320,15 +287,15 @@ theorem dGroup_exponent_commutator_le (_hσ : σ.IsValid) (_hII : σ.ChapterIIFa
     rw [hk]
     exact (hr.eq_two_or_odd'.resolve_left hr2).pow
   have hWbar : Odd (Nat.card ((W.subgroupOf H).map π)) :=
-    (ii34ab_odd_card_subgroupOf hWH hWodd).of_dvd_nat (Subgroup.card_map_dvd _ _)
+    (ii34_odd_card_subgroupOf hWH hWodd).of_dvd_nat (Subgroup.card_map_dvd _ _)
   have hTWbar : (σ.T.subgroupOf H).map π ≤
       Subgroup.normalizer (((W.subgroupOf H).map π : Subgroup _) : Set _) :=
-    (Subgroup.map_mono (ii34ab_subgroupOf_le_normalizer hTW)).trans (Subgroup.le_normalizer_map π)
+    (Subgroup.map_mono (le_normalizer_subgroupOf hTW)).trans (Subgroup.le_normalizer_map π)
   have hexpbar : ∀ y ∈ (W.subgroupOf H).map π, y ^ r = 1 := by
     rintro _ ⟨w, hw, rfl⟩
     rw [← map_pow, show w ^ r = 1 from Subtype.ext (hexp _ hw), map_one]
   have hcomm := ii34ab_commutative_of_exponent (CFSG.ABGDGroups.isDGroup_quotient_oddCore hHD)
-    (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H) hr (ii34ab_isKleinFour_map hT)
+    (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) hr (ii34ab_isKleinFour_map hT)
     hTWbar hWbar hexpbar
   rw [Subgroup.commutator_le]
   intro a ha b hb
@@ -373,16 +340,16 @@ theorem dGroup_le_oddCore_of_inverted (_hσ : σ.IsValid) (_hII : σ.ChapterIIFa
     rw [commutator_def]
     exact Subgroup.commutator_mono le_top le_top
   have hTWbar : (σ.T.subgroupOf H).map π ≤ Subgroup.normalizer (Wbar : Set _) :=
-    (Subgroup.map_mono (ii34ab_subgroupOf_le_normalizer hTW)).trans (Subgroup.le_normalizer_map π)
+    (Subgroup.map_mono (le_normalizer_subgroupOf hTW)).trans (Subgroup.le_normalizer_map π)
   have hWbarodd : Odd (Nat.card Wbar) :=
-    (ii34ab_odd_card_subgroupOf hWH hW).of_dvd_nat (Subgroup.card_map_dvd _ _)
+    (ii34_odd_card_subgroupOf hWH hW).of_dvd_nat (Subgroup.card_map_dvd _ _)
   have hcyc := ii34ab_isCyclic_of_le_commutator (CFSG.ABGDGroups.isDGroup_quotient_oddCore hHD)
-    (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H) (ii34ab_isKleinFour_map hT) hTWbar
+    (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) (ii34ab_isKleinFour_map hT) hTWbar
     hWbarodd hWbar_comm
   have hgN : π g' ∈ Subgroup.normalizer (Wbar : Set _) :=
     hTWbar ⟨g', show (g' : G) ∈ σ.T from σ.x₂_mem_T, rfl⟩
   have hvN : vbar ∈ Subgroup.normalizer (Wbar : Set _) :=
-    Subgroup.le_normalizer_map π ⟨v', ii34ab_mem_normalizer_subgroupOf hvW, rfl⟩
+    Subgroup.le_normalizer_map π ⟨v', uc22pwex_mem_normalizer_subgroupOf hvW, rfl⟩
   have hgv : π g' * vbar * (π g')⁻¹ = vbar⁻¹ := by
     rw [hvbar, ← map_inv, ← map_mul, ← map_mul, ← map_inv]
     congr 1
@@ -395,7 +362,7 @@ theorem dGroup_le_oddCore_of_inverted (_hσ : σ.IsValid) (_hII : σ.ChapterIIFa
       Subgroup.zpowers_le]
     exact hcent
   have hWbot : Wbar = ⊥ := le_bot_iff.mp (hbot ▸ hWbar_le)
-  apply ii34ab_le_oddCoreIn_of_subgroupOf hWH
+  apply TotallyInverted.Omnibus.le_oddCoreIn_of_subgroupOf hWH
   rwa [hWbar, Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hWbot
 
 end Setting

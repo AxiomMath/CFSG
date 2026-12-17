@@ -7,6 +7,11 @@ public import CFSG.Certificates.Kernel.Spor.BaseSep
 public import CFSG.Sporadic.Co1Block.TwoBD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSylow
 public import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -36,14 +41,14 @@ theorem downK_succ (S PAR PG : Nat → Nat) (f m p : Nat) :
     downK S PAR PG (f + 1) (m + 1) p = ap (S (t12 PG m)) (downK S PAR PG f (t12 PAR m) p) := by
   change strictN (Nat.sub (m + 1) 1) (fun k => strictN (t12 PAR k)
     (fun r => ap (S (t12 PG k)) (downK S PAR PG f r p))) = _
-  rw [strictN_eq, strictN_eq]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
   rfl
 
 theorem upK_succ (SI PAR PG : Nat → Nat) (f m p : Nat) :
     upK SI PAR PG (f + 1) (m + 1) p = upK SI PAR PG f (t12 PAR m) (ap (SI (t12 PG m)) p) := by
   change strictN (Nat.sub (m + 1) 1) (fun k => strictN (ap (SI (t12 PG k)) p)
     (fun q => strictN (t12 PAR k) (fun r => upK SI PAR PG f r q))) = _
-  rw [strictN_eq, strictN_eq, strictN_eq]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
   rfl
 
 variable {S SI : ℕ → ℕ} {γ : ℕ → Pm}
@@ -69,7 +74,7 @@ theorem eK_eq (hS : ∀ l, PtRep (S l) (γ l)) (hSI : ∀ l, PtRep (SI l) (γ l)
     eK S SI PAR PG f E node x =
       ((treeE γ PAR PG f node * e * (treeE γ PAR PG f node)⁻¹) x : ℕ) := by
   unfold eK
-  rw [strictN_eq, upK_eq hSI, hE, downK_eq hS]
+  rw [KS.QMdlK.strictN_q, upK_eq hSI, hE, downK_eq hS]
   rfl
 
 @[expose] noncomputable def wordE (a b : Pm) (W : ℕ) : ℕ → Pm
@@ -84,14 +89,14 @@ theorem wpt_eq {A B : ℕ} {a b : Pm} (hA : PtRep A a) (hB : PtRep B b) (W : ℕ
     rw [wpt_eq hA hB W L x]
     simp only [wordE, Equiv.Perm.mul_apply]
     by_cases h : Nat.land (Nat.shiftRight W L) 1 = 0
-    · rw [ite_eq_left h, nif_true (Nat.beq_eq_true_eq _ _ ▸ h), hA]
-    · rw [ite_eq_right h, nif_false (Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)), hB]
+    · rw [ite_eq_left h, nIf_true (Nat.beq_eq_true_eq _ _ ▸ h), hA]
+    · rw [ite_eq_right h, nIf_false (Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)), hB]
 
 @[expose] def keyE (g : Pm) : ℕ := ((g 0 : ℕ) * 2048 + g 1) * 2048 + g 2
 
 theorem keyOf_eq (f : ℕ → ℕ) : keyOf f = (f 0 * 2048 + f 1) * 2048 + f 2 := by
   unfold keyOf
-  rw [strictN_eq, strictN_eq, strictN_eq]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
   rfl
 
 theorem keyOf_pt {f : ℕ → ℕ} {g : Pm} (h : ∀ x : Fin 1365, f x = g x) : keyOf f = keyE g := by
@@ -115,7 +120,7 @@ theorem keyE_inj {g h : Pm} (e : keyE g = keyE h) : g 0 = h 0 ∧ g 1 = h 1 ∧ 
 theorem kpt_keyE (g : Pm) {t : ℕ} (ht : t < 3) : kpt (keyE g) t = (g ⟨t, by omega⟩ : ℕ) := by
   unfold kpt
   change Nat.land (Nat.shiftRight (keyE g) (11 * (2 - t))) (2 ^ 11 - 1) = _
-  rw [fld_eq]
+  rw [fld_eq_mod]
   unfold keyE
   have a0 := (g 0).2
   have a1 := (g 1).2
@@ -155,7 +160,7 @@ theorem closK_spec {G : ℕ → ℕ} {J : ℕ} {K CL : ℕ → ℕ} {n : ℕ} (h
   have h1 := allN_spec h i hi
   rw [strictB_eq] at h1
   have h2 := allN_spec h1 j hj
-  rw [strictB_eq, band_iff] at h2
+  rw [strictB_eq, band_true] at h2
   exact ⟨Nat.le_of_ble_eq_true h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem recK_spec {S TP TG : ℕ → ℕ} {f : ℕ} {K : ℕ → ℕ} {A B R0 R1 k r : ℕ}
@@ -229,7 +234,7 @@ theorem sortedK_injOn {K ORD : ℕ → ℕ} {n : ℕ} (h : sortedK K ORD n = tru
     have nrec : ∀ (c : Bool) (t e : ℕ), Bool.rec (motive := fun _ => ℕ) e t c =
         if c = true then t else e := fun c t e => by cases c <;> rfl
     intro x s hne
-    simp only [nrec, strictN_eq, Nat.beq_eq, Nat.blt_eq] at hne ⊢
+    simp only [nrec, KS.QMdlK.strictN_q, Nat.beq_eq, Nat.blt_eq] at hne ⊢
     split_ifs at hne ⊢ <;> omega
   obtain ⟨h1, h2⟩ := key
   have hlt : ∀ a < n, t12 ORD a < n := fun a ha => (h1 a (List.mem_range.2 ha)).1
@@ -251,10 +256,6 @@ theorem sortedK_injOn {K ORD : ℕ → ℕ} {n : ℕ} (h : sortedK K ORD n = tru
   obtain ⟨a, ha, rfl⟩ := hsurj i (Finset.mem_range.2 hi)
   obtain ⟨b, hb, rfl⟩ := hsurj j (Finset.mem_range.2 hj)
   rw [hinj a (Finset.mem_range.1 ha) b (Finset.mem_range.1 hb) e]
-
-theorem scanK_brec_true (t e : Bool) : Bool.rec (motive := fun _ => Bool) e t true = t := rfl
-
-theorem scanK_brec_false (t e : Bool) : Bool.rec (motive := fun _ => Bool) e t false = e := rfl
 
 theorem scanK_lrec {l : List Char} (h : List.rec (motive := fun _ => Bool) true
     (fun _ _ _ => false) l = true) : l = [] := by
@@ -283,12 +284,6 @@ theorem scanK_ne_space {c : Char} (h : c.isDigit = true) : c ≠ ' ' := by
 theorem scanK_of_toNat {c : Char} {k : ℕ} (h : c.toNat = k) : c = Char.ofNat k := by
   rw [← h, Char.ofNat_toNat]
 
-theorem scanK_isDigit {c : Char} (h1 : 48 ≤ c.toNat) (h2 : c.toNat ≤ 57) : c.isDigit = true := by
-  have e : c.toNat = c.val.toNat := rfl
-  simp only [Char.isDigit, ge_iff_le, Bool.and_eq_true, decide_eq_true_eq,
-    UInt32.le_iff_toNat_le]
-  constructor <;> simp <;> omega
-
 theorem scanK_split_single {d : List Char} (h : ∀ c ∈ d, c ≠ ' ') : d.splitOn ' ' = [d] :=
   List.splitOn_eq_singleton fun hm => h ' ' hm rfl
 
@@ -305,7 +300,7 @@ theorem scanRun_sound {F : ℕ → ℕ → Bool} {N : ℕ} : ∀ (cs d : List Ch
         F (i + t) (CFSG.KC.Str.decVal ((((d ++ cs).splitOn ' ').getD t []).filter Char.isDigit))
           = true
   | [], d, i, v, op, hd, hop, hv, h => by
-    rw [scanK_nil, band_iff, band_iff, Nat.beq_eq] at h
+    rw [scanK_nil, band_true, band_true, Nat.beq_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     have hne := hop.1 h1
     have hf : d.filter Char.isDigit = d := List.filter_eq_self.2 hd
@@ -322,9 +317,9 @@ theorem scanRun_sound {F : ℕ → ℕ → Bool} {N : ℕ} : ∀ (cs d : List Ch
     cases h32 : Nat.beq (Char.toNat ch) (nat_lit 32)
     · simp only [h32] at h
       cases h10 : Nat.beq (Char.toNat ch) (nat_lit 10)
-      · simp only [h10, band_iff, Nat.ble_eq] at h
+      · simp only [h10, band_true, Nat.ble_eq] at h
         obtain ⟨hlo, hhi, h⟩ := h
-        have hdig := scanK_isDigit hlo hhi
+        have hdig := isDigit_of_le hlo hhi
         have e : d ++ ch :: rest = (d ++ [ch]) ++ rest := by simp
         rw [e]
         refine scanRun_sound rest (d ++ [ch]) i _ true (fun c hc => ?_) (by simp) ?_ h
@@ -334,7 +329,7 @@ theorem scanRun_sound {F : ℕ → ℕ → Bool} {N : ℕ} : ∀ (cs d : List Ch
             exact hdig
         · rw [hv, CFSG.KC.Str.decVal, CFSG.KC.Str.decVal, List.foldl_append]
           rfl
-      · simp only [h10, band_iff, Nat.beq_eq] at h
+      · simp only [h10, band_true, Nat.beq_eq] at h
         obtain ⟨h1, h2, h3, h4⟩ := h
         have hne := hop.1 h1
         have hr := scanK_lrec h4
@@ -358,7 +353,7 @@ theorem scanRun_sound {F : ℕ → ℕ → Bool} {N : ℕ} : ∀ (cs d : List Ch
         · have ht0 : t = 0 := by simpa using ht
           subst ht0
           simpa [hf, ← hv] using h2
-    · simp only [h32, band_iff] at h
+    · simp only [h32, band_true] at h
       obtain ⟨h1, h2, h3⟩ := h
       have hch : ch = ' ' := scanK_of_toNat (Nat.eq_of_beq_eq_true h32)
       subst hch
@@ -404,7 +399,7 @@ open CFSG.Sporadic.Co1Block CFSG.Sporadic.Schreier.Tits CFSG.Certificates
 theorem twoBD_eq_one {g : Pm} (hg : g ∈ twoBD) (h0 : g 0 = 0) (h1 : g 1 = 1) (h2 : g 2 = 2) :
     g = 1 := by
   have hQ := (valid_ofArrays (n := 1365) (hn := by norm_num) (k := 2) (hk := twoBStrong_two_le)
-    (b := twoBChainBase) (hb := twoB_nodup) twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK).1
+    (b := twoBChainBase) (hb := twoB_nodup) CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK).1
   rw [← twoBQ_original] at hg
   refine RawSchreierDatum.eq_one_of_fixes_base _ hQ hg fun i => ?_
   have hm : twoBQ.base.get i ∈ twoBQ.base.toList := by simp [Vector.get, Vector.toList]
@@ -570,7 +565,7 @@ end Count
 open CFSG.KS.Raw
 
 theorem ap_eq_unpack (P : ℕ) {p : ℕ} (hp : p < 1365) : ap P p = (unpack 1365 11 P)[p]! := by
-  rw [CFSG.KC.BfsPin.unpack_get' hp, mask_eq]
+  rw [KS.SporSch.unpack_getT hp, L34Syl.SB.mask_eq]
   rfl
 
 theorem ptRep_of_rep {P : ℕ} {g : Pm}

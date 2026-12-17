@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.Basic
 public import Certificates.Certificate38750
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SmithD6Adj.Glue
 
 public section
 
@@ -11,24 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.SmithTypeE.E7
 
 open CFSG.SmithD6 CFSG.GF2Type.SmithTypeE.DMod
-
-theorem idQaCheck_holds : id7ChkQa = true :=
-  Certificates.certificate38750
-
-theorem bit_smul (b : Bool) (v : V) : bit b • v = if b then v else 0 := by
-  cases b <;> simp [bit]
-
-theorem decode32_foldl_xor (p : ℕ → Bool) (f : ℕ → ℕ) (n : ℕ) :
-    decode32 ((List.range n).foldl (fun acc t => if p t then acc ^^^ f t else acc) 0) =
-      ∑ t ∈ Finset.range n, bit (p t) • decode32 (f t) := by
-  induction n with
-  | zero => simp [decode32_zero]
-  | succ n ih =>
-    rw [List.range_succ, List.foldl_append, Finset.sum_range_succ, ← ih]
-    simp only [List.foldl_cons, List.foldl_nil, bit_smul]
-    split_ifs
-    · rw [decode32_xor]
-    · rw [add_zero]
 
 theorem foldl_xor_lt32 {p : ℕ → Bool} {f : ℕ → ℕ} {n : ℕ} (hf : ∀ t < n, f t < 2 ^ 32) :
     (List.range n).foldl (fun acc t => if p t then acc ^^^ f t else acc) 0 < 2 ^ 32 := by
@@ -42,21 +27,11 @@ theorem foldl_xor_lt32 {p : ℕ → Bool} {f : ℕ → ℕ} {n : ℕ} (hf : ∀ 
     · exact Nat.xor_lt_two_pow h (hf n (by omega))
     · exact h
 
-theorem getElem!_map_of_lt' {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) {a : Array α}
-    {k : ℕ} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by rwa [Array.size_map]), Array.getElem_map,
-    getElem!_pos a k hk]
-
-theorem getElem!_mem' {α : Type} [Inhabited α] {a : Array α} {k : ℕ} (hk : k < a.size) :
-    a[k]! ∈ a := by
-  rw [getElem!_pos a k hk]
-  exact Array.getElem_mem hk
-
 theorem qa_parts :
     id7QaGens.size = 16 ∧ id7QaDual.size = 16 ∧ (∀ g ∈ id7QaGens, id7QaGenOK g = true) ∧
       (∀ s < 16, ∀ t < 16, fB id7QaVecs[s]! id7QaDual[t]! = (s == t)) ∧
       ∀ j < 75735, adjW 0 j = (id7Proj (wt j) == wt j) := by
-  have h := idQaCheck_holds
+  have h := Certificates.certificate38750
   simp only [id7ChkQa, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Array.all_eq_true'] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -66,7 +41,7 @@ theorem qa_parts :
 section Qa
 
 theorem qaVecs_get {s : ℕ} (hs : s < 16) : id7QaVecs[s]! = id7QaVec id7QaGens[s]! := by
-  rw [id7QaVecs, getElem!_map_of_lt' _ (by rw [(qa_parts).1]; exact hs)]
+  rw [id7QaVecs, map_get! _ (by rw [(qa_parts).1]; exact hs)]
 
 theorem dec12_mem_planeSub_zero {c : ℕ} (hc : c &&& 63 = 0) : dec12 c ∈ planeSub 0 := by
   rw [planeSub, pbArr_zero, mem_planeSpan_fBasis_iff, fst_dec12_eq_zero_iff]
@@ -99,7 +74,7 @@ theorem qaVecs_spec {s : ℕ} (hs : s < 16) :
 theorem qaVecs_lt {s : ℕ} (hs : s < 16) : id7QaVecs[s]! < 2 ^ 32 := by
   obtain ⟨p, hp, -, k, hk, -, he⟩ := qaVecs_spec hs
   rw [he]
-  exact Nat.xor_lt_two_pow (applyCols_lt (size_tvCols p) (fun c hc => tvCols_lt p hc) _)
+  exact Nat.xor_lt_two_pow (CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size p) (fun c hc => CFSG.KD.SmithD6.tvCols_lt p hc) _)
     (wt_lt hk)
 
 theorem fModel_qa (s t : Fin 16) :

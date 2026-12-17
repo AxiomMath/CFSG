@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -44,7 +46,7 @@ private theorem polar_self_skew {ψ : V →ₗ[K] V} (h2 : (2 : K) ≠ 0)
 private theorem two_mul_map_skew {ψ : V →ₗ[K] V}
     (hskew : ∀ x y, polar Q (ψ x) y = - polar Q x (ψ y)) (x : V) :
     2 * Q (ψ x) = - polar Q x (ψ (ψ x)) := by
-  rw [← polar_self_eq_two_mul, hskew]
+  rw [← HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hskew]
 
 @[expose] noncomputable def expSkew (ψ : V →ₗ[K] V) (h2 : (2 : K) ≠ 0)
     (hψ : ∀ x, ψ (ψ (ψ x)) = 0) : V ≃ₗ[K] V :=

@@ -124,7 +124,7 @@ theorem flag_dichotomy (α : MulAut (SpecialLinearGroup (Fin 5) (ZMod 2)))
     exact hβp x
   have hU : (projUnitriangular 5 (ZMod 2)).map β.toMonoidHom = projUnitriangular 5 (ZMod 2) := by
     rw [projUnitriangular, hmap, hα]
-  have hinj := Subgroup.map_injective (proj_injective_zmod_two 5)
+  have hinj := Subgroup.map_injective (G11.P4GL.proj_inj 5)
   rcases automorphism_flag_dichotomy (by norm_num) β hU with h | h
   · left
     intro d hd
@@ -171,7 +171,7 @@ theorem flagStabilizer_full_eq_unitriangular :
     omega
   have h : upperTriangular 5 (ZMod 2) = flagStabilizer 5 (ZMod 2) {1, 2, 3, 4} := by
     rw [hset]
-    exact upperTriangular_eq_flagStabilizer_full 5
+    exact SzN2.upperTriangular_eq_flagStabilizer_full 5
   rw [← h]
   exact le_antisymm (upperTriangular_le_unitriangular hK2) (unitriangular_le_upperTriangular 5 _)
 
@@ -329,7 +329,7 @@ theorem nParam_eq_one_of_isPSL52
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := 5) (by norm_num)
   have hU : IsSylowTwoOf (unitriangular 5 (ZMod 2)) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   refine le_antisymm
     (Good.nParam_le_one_of_goodPair hU (fun 𝒜 h => l52_goodPair 𝒜 h) hLn φ hTs hFT) ?_
   refine Vol2.Ch11.SecE3.one_le_nParam_of_not_odd

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightCore
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightSylow
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,13 +20,8 @@ theorem IsAddPerm.mul {a b : Equiv.Perm (Wd F L)} (ha : IsAddPerm a) (hb : IsAdd
   simp only [Equiv.Perm.mul_apply]
   rw [hb, ha]
 
-theorem isPGroup_two_of_sq {G : Type*} [Group G] {H : Subgroup G} (h : ∀ a ∈ H, a * a = 1) :
-    IsPGroup 2 H := fun g => ⟨1, by
-  rw [pow_one, sq]
-  exact Subtype.ext (h g.1 g.2)⟩
-
-theorem isPGroup_S0 : IsPGroup 2 (S0 D) := isPGroup_two_of_sq fun a ⟨x, hx⟩ => by
-  rw [← hx, sigPerm_mul, add_self_L F, sigPerm_zero]
+theorem isPGroup_S0 : IsPGroup 2 (S0 D) := isPGroup_of_mul_self fun a ⟨x, hx⟩ => by
+  rw [← hx, sigPerm_mul, vec_add_self F, sigPerm_zero]
 
 theorem card_S0 : Nat.card (S0 D) = Nat.card L := by
   symm
@@ -52,7 +50,7 @@ theorem flag_main [Finite F] [Finite L] [Module.Finite F L] (hF : 3 ≤ Nat.card
         (S0 D : Set (Equiv.Perm (Wd F L)))))
     (hoff : Nat.card (Wd F L) ≤ Nat.card Ā * Nat.card (Fix Ā)) : Ā = ⊥ := by
   classical
-  have hĀ2 : IsPGroup 2 Ā := isPGroup_two_of_sq hsq
+  have hĀ2 : IsPGroup 2 Ā := isPGroup_of_mul_self hsq
   have hN : Ā ≤ Subgroup.normalizer (Γ : Set (Equiv.Perm (Wd F L))) := fun a ha => by
     rw [Subgroup.mem_normalizer_iff]
     intro g

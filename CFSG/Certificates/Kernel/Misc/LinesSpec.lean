@@ -6,6 +6,9 @@ import CFSG.Certificates.Kernel.Misc.LinesAlg
 import CFSG.Certificates.Kernel.Common.Harness
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -59,21 +62,8 @@ theorem chain_iff (l : List Nat) : ∀ prev,
       have := h1 q hq
       omega
 
-theorem plK_letLN'_gen (k : List Nat → Bool) (l : List Nat) : ∀ acc : List Nat,
-    (List.rec (motive := fun _ => List Nat → Bool) (fun acc => k acc.reverse)
-      (fun x _ ih acc => letB x fun x => ih (List.cons x acc)) l) acc = k (acc.reverse ++ l) := by
-  induction l with
-  | nil =>
-    intro acc
-    simp
-  | cons x l ih =>
-    intro acc
-    refine (letB_eq _ _).trans ?_
-    rw [ih]
-    simp
-
 theorem plK_letLN'_eq (l : List Nat) (k : List Nat → Bool) : plK.letLN' l k = k l := by
-  have := plK_letLN'_gen k l []
+  have := T46Pk.letLN'_gen k l []
   rw [List.reverse_nil, List.nil_append] at this
   exact this
 
@@ -195,7 +185,7 @@ theorem line5_spec {UP PP x y : Nat} (h : line5 UP PP x y = true) :
       (lineL UP PP x y).Nodup := by
   unfold line5 at h
   simp only [letB_eq, line3_a, line3_b, line3_c, andB_eq, notB_eq, allL_lqt_iff, Bool.and_eq_true,
-    Nat.blt_eq, Bool.not_eq_true', nat_beq_eq_false_iff, List.mem_cons, List.not_mem_nil,
+    Nat.blt_eq, Bool.not_eq_true', beq_false_iff, List.mem_cons, List.not_mem_nil,
     or_false] at h
   obtain ⟨⟨h1, h2, h3⟩, h4, ⟨h5, h6, h7⟩, h8⟩ := h
   refine ⟨h1, h2, h3, ?_⟩
@@ -502,11 +492,11 @@ theorem twinsK_spec {UL : List Nat} {UP PP : Nat} {PB : Nat → Nat} {PL : Nat �
     Bool.not_eq_true'] at ht
   have h1 := ht x hx
   rcases h1 with h1 | h1
-  · rw [(nat_beq_eq_false_iff _ _).2 hx0] at h1
+  · rw [(beq_false_iff _ _).2 hx0] at h1
     exact absurd h1 (by simp)
   have h2 := h1 y hy
   rcases h2 with h2 | h3
-  · rw [(nat_beq_eq_false_iff _ _).2 hy0, (nat_beq_eq_false_iff _ _).2 hyx] at h2
+  · rw [(beq_false_iff _ _).2 hy0, (beq_false_iff _ _).2 hyx] at h2
     exact absurd h2 (by simp)
   have hz : relB PB 0 0 = true := relB_refl H hperp (by norm_num)
   have hz' : (PB 0).testBit 0 = true := by rwa [relB, bitK_eq_testBit] at hz
@@ -554,22 +544,6 @@ theorem twinsK_spec {UL : List Nat} {UP PP : Nat} {PB : Nat → Nat} {PL : Nat �
       rw [← Nat.beq_eq]; exact hc
     exact ⟨fun _ => h3, fun _ => this⟩
 
-theorem anyL_iff' (l : List Nat) (f : Nat → Bool) : anyL l f = true ↔ ∃ x ∈ l, f x = true := by
-  induction l with
-  | nil => simp [anyL]
-  | cons x t ih =>
-    show orB (f x) (anyL t f) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih]
-    simp
-
-theorem land_shiftRight_one' (S n : Nat) :
-    Nat.land (Nat.shiftRight S n) 1 = if S.testBit n = true then 1 else 0 := by
-  have e : Nat.land (Nat.shiftRight S n) 1 = S / 2 ^ n % 2 := by
-    rw [show Nat.land (Nat.shiftRight S n) 1 = (S >>> n) &&& 1 from rfl, Nat.and_one_is_mod,
-      Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (S / 2 ^ n) with h | h <;> simp [h]
-
 theorem popK_rec_eq (S n : Nat) :
     Nat.rec (motive := fun _ => Nat) 0
       (fun i acc => Nat.add acc (Nat.land (Nat.shiftRight S i) 1)) n =
@@ -580,7 +554,7 @@ theorem popK_rec_eq (S n : Nat) :
     show Nat.add (Nat.rec (motive := fun _ => Nat) 0
       (fun i acc => Nat.add acc (Nat.land (Nat.shiftRight S i) 1)) n)
         (Nat.land (Nat.shiftRight S n) 1) = _
-    rw [ih, Finset.range_add_one, Finset.filter_insert, land_shiftRight_one']
+    rw [ih, Finset.range_add_one, Finset.filter_insert, ExcExtK.land_one_bit]
     by_cases h : S.testBit n = true
     · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
     · rw [ite_eq_right h, ite_eq_right h]
@@ -683,7 +657,7 @@ theorem ppK_spec {UP PP : Nat} {PB : Nat → Nat} {PL : Nat → List Nat}
     obtain ⟨b, hb, h2⟩ := h1
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at h2
     obtain ⟨h2b, h2c, h2d⟩ := h2
-    have hab' : a ≠ b := (nat_beq_eq_false_iff _ _).1 h2c
+    have hab' : a ≠ b := (beq_false_iff _ _).1 h2c
     have h3 : 3 ≤ popK (Nat.land (lineB UP PP a b) (Nat.land (PB 0) (PB q))) := by
       rwa [Nat.ble_eq] at h2d
     rw [popK_eq] at h3
@@ -712,7 +686,7 @@ theorem ppK_spec {UP PP : Nat} {PB : Nat → Nat} {PL : Nat → List Nat}
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at h2
     rcases h2 with h2 | h2
     · have hrab' : bitK (PB a) b = true := hrab
-      rw [hrab', (nat_beq_eq_false_iff a b).2 hab] at h2
+      rw [hrab', (beq_false_iff a b).2 hab] at h2
       exact absurd h2 (by simp)
     by_contra hno
     have hno' : ∀ w ∈ NS PB q, relB PB a w = relB PB b w := fun w hw => by

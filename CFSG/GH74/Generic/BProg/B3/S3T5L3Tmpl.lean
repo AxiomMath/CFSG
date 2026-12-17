@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.OddCoreSpan
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,13 +12,8 @@ open Subgroup CFSG CFSG.Assembly.Dichotomy
 
 variable {K : Type} [Group K]
 
-theorem aut_mul_conj_mul_inv (α : MulAut K) (k : K) :
-    α * MulAut.conj k * α⁻¹ = MulAut.conj (α k) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem conj_range_normal : (MulAut.conj : K →* MulAut K).range.Normal :=
-  ⟨fun _ ⟨k, hk⟩ α => ⟨α k, by rw [← hk, aut_mul_conj_mul_inv]⟩⟩
+  ⟨fun _ ⟨k, hk⟩ α => ⟨α k, by rw [← hk, mul_conj_mul_inv]⟩⟩
 
 theorem conj_injective_of (hZ : ∀ z : K, (∀ x, z * x = x * z) → z = 1) :
     Function.Injective (MulAut.conj : K →* MulAut K) := by
@@ -32,7 +28,7 @@ theorem conj_injective_of (hZ : ∀ z : K, (∀ x, z * x = x * z) → z = 1) :
 theorem apply_eq_of_commute (hZ : ∀ z : K, (∀ x, z * x = x * z) → z = 1) {α : MulAut K}
     {k : K} (h : α * MulAut.conj k = MulAut.conj k * α) : α k = k := by
   apply conj_injective_of hZ
-  rw [← aut_mul_conj_mul_inv, h, mul_inv_cancel_right]
+  rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
 
 theorem center_trivial_of_simple_perfect [IsSimpleGroup K] (hK : Group.IsPerfect K) :
     ∀ z : K, (∀ x, z * x = x * z) → z = 1 := by
@@ -49,12 +45,6 @@ theorem center_trivial_of_simple_perfect [IsSimpleGroup K] (hK : Group.IsPerfect
   intro z hz
   have hz' : z ∈ center K := mem_center_iff.2 fun x => (hz x).symm
   rwa [hcen, mem_bot] at hz'
-
-theorem odd_card_oddCore (C : Type*) [Group C] [Finite C] :
-    Odd (Nat.card (Assembly.oddCore C)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.1 pPrimeCore_coprime_card
 
 theorem eq_bot_of_simple_normal [Finite K] {S Q N : Subgroup K} (hQS : Q ≤ S)
     (hQn : ∀ s ∈ S, ∀ q ∈ Q, s * q * s⁻¹ ∈ Q) [IsSimpleGroup Q]
@@ -106,7 +96,7 @@ theorem involutionOddCore_eq_bot_of_fix [Finite K] (hZ : ∀ z : K, (∀ x, z * 
   let ι : C →* MulAut K := H.subtype.comp C.subtype
   have hι : Function.Injective ι :=
     (Subgroup.subtype_injective H).comp (Subgroup.subtype_injective C)
-  have hWodd : Odd (Nat.card W) := odd_card_oddCore C
+  have hWodd : Odd (Nat.card W) := CentralizerContainment.odd_card_oddCore C
   have hcomm : ∀ c : C, ι c * (u : MulAut K) = u * ι c := fun c => by
     have h := mem_centralizer_singleton_iff.1 c.2
     exact congrArg Subtype.val h
@@ -114,7 +104,7 @@ theorem involutionOddCore_eq_bot_of_fix [Finite K] (hZ : ∀ z : K, (∀ x, z * 
     intro c hc
     refine ⟨⟨⟨MulAut.conj c, hH ⟨c, rfl⟩⟩, mem_centralizer_singleton_iff.2 (Subtype.ext ?_)⟩, rfl⟩
     change MulAut.conj c * (u : MulAut K) = u * MulAut.conj c
-    have h := aut_mul_conj_mul_inv (u : MulAut K) c
+    have h := mul_conj_mul_inv (u : MulAut K) c
     rw [hc] at h
     calc MulAut.conj c * (u : MulAut K) = (u * MulAut.conj c * (u : MulAut K)⁻¹) * u := by
           rw [h]
@@ -146,7 +136,7 @@ theorem involutionOddCore_eq_bot_of_fix [Finite K] (hZ : ∀ z : K, (∀ x, z * 
       rwa [show w * (c' * w⁻¹ * c'⁻¹) = w * c' * w⁻¹ * c'⁻¹ by group] at this
     have hmem : ι w c * c⁻¹ ∈ N := by
       refine mem_comap.2 (mem_map.2 ⟨_, hx, ?_⟩)
-      rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc', aut_mul_conj_mul_inv, map_mul,
+      rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc', mul_conj_mul_inv, map_mul,
         map_inv]
     rw [hN1, mem_bot, mul_inv_eq_one] at hmem
     exact hmem
@@ -182,7 +172,7 @@ theorem involutionOddCore_eq_bot_of_pGroup [Finite K] {H : Subgroup (MulAut K)} 
   have hW1 : Nat.card W ≠ 1 := fun h => hne (by
     change W.map C.subtype = ⊥
     rw [card_eq_one.1 h, Subgroup.map_bot])
-  obtain ⟨p, hp, hp2, hX⟩ := exists_pCore_ne_bot (odd_card_oddCore C) hW1
+  obtain ⟨p, hp, hp2, hX⟩ := exists_pCore_ne_bot (CentralizerContainment.odd_card_oddCore C) hW1
   have : Fact p.Prime := ⟨hp⟩
   let ι : W →* MulAut K := (H.subtype.comp C.subtype).comp W.subtype
   have hι : Function.Injective ι := ((Subgroup.subtype_injective H).comp

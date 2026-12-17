@@ -4,41 +4,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocMFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.OddQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Prof
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ReachGen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction.Hyp
 
 open Subgroup CFSG.EvenSporadicStandard.Solomon78 CFSG.EvenSporadicStandard.Induction
-
-theorem centEquivOfIsConj {Y : Type} [Group Y] {u v : Y} (h : IsConj u v) :
-    Nonempty (↥(centralizer ({u} : Set Y)) ≃* ↥(centralizer ({v} : Set Y))) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  subst hc
-  exact ⟨centMapEquiv (MulAut.conj c) u⟩
-
-theorem center_eq_bot_of_fStarSimple {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y}
-    (hN : FStarSimple N) : center Y = ⊥ := by
-  have h1 : center Y ≤ centralizer (N : Set Y) := fun z hz =>
-    mem_centralizer_iff.2 fun n _ => (mem_center_iff.1 hz n)
-  have h2 : center Y ≤ N := h1.trans hN.centralizer_le
-  rw [eq_bot_iff]
-  intro z hz
-  have hzN : (⟨z, h2 hz⟩ : ↥N) ∈ center ↥N := by
-    rw [mem_center_iff]
-    intro g
-    exact Subtype.ext (mem_center_iff.1 hz g)
-  rw [center_eq_bot_of_simple hN.isSimpleGroup hN.nonabelian, Subgroup.mem_bot] at hzN
-  exact Subgroup.mem_bot.2 (congrArg Subtype.val hzN)
-
-theorem not_isSolvable_cq_of_isQuasisimple {X : Type} [Group X] (hq : CFSG.IsQuasisimple X) :
-    ¬ Group.IsSolvable (X ⧸ center X) := by
-  intro hs
-  have : Group.IsPerfect X := hq.1
-  have : Group.IsPerfect (X ⧸ center X) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center X)) QuotientGroup.mk_surjective
-  have : IsSimpleGroup (X ⧸ center X) := hq.2.1
-  exact Group.IsPerfect.not_isSolvable (X ⧸ center X) hs
 
 theorem canLoc_eq_of_even {H : Type} [Group H] {K₁ N₀ : Subgroup H} (h : CanLoc K₁ N₀)
     (hev : Even (Nat.card ↥(center ↥K₁))) : N₀ = K₁ := by

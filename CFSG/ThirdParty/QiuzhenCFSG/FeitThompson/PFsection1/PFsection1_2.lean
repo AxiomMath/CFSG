@@ -45,7 +45,7 @@ public theorem subgroupInKernel_iff
 
 /-! ## Small representation-theoretic nodes for Proposition (1.2) -/
 
-lemma invariants_eq_bot_of_nontrivial
+public lemma invariants_eq_bot_of_nontrivial
     {G V : Type*} [Group G]
     [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ G V) [Representation.IsIrreducible ρ]

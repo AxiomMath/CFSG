@@ -5,6 +5,11 @@ public import CFSG.CharacterTheory.Semidihedral.Local.PowerFusionTransfer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransferDerived
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Centralization
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -50,10 +55,6 @@ theorem isCyclic_of_le_center_of_perfect (hp : p.Prime) (hp3 : 3 < p) {Y : Type 
     have : IsCyclic (Z.subgroupOf P) := Subgroup.isCyclic_of_le hle
     exact (subgroupOfEquivOfLe hZP).isCyclic.mp this
 
-theorem inv_conj_pow {Y : Type*} [Group Y] (g b : Y) (n : ℕ) :
-    (g⁻¹ * b * g) ^ n = g⁻¹ * b ^ n * g := by
-  simpa using conj_pow (a := g⁻¹) (b := b) (i := n)
-
 theorem omega₁_eq_top_of_perfect_of_cube (hp : p.Prime) (hp3 : 3 < p) {Y : Type u} [Group Y]
     [Finite Y] [Group.IsPerfect Y] (P : Sylow p Y) (hPrank : pRank p (P : Subgroup Y) ≤ 2)
     (hE : Nat.card (omega₁ (P : Subgroup Y) (p := p)) = p ^ 3) {A : Subgroup (P : Subgroup Y)}
@@ -91,7 +92,7 @@ theorem omega₁_eq_top_of_perfect_of_cube (hp : p.Prime) (hp3 : 3 < p) {Y : Typ
   have ha' : orderOf (a : (P : Subgroup Y)) = p := by rw [orderOf_coe, ha]
   have haZ : (a : (P : Subgroup Y)) ∈ (center (omega₁ (P : Subgroup Y) (p := p))).map
       (omega₁ (P : Subgroup Y) (p := p)).subtype := by
-    rw [mem_map_center_iff]
+    rw [mem_map_subtype_center]
     have hap : (a : (P : Subgroup Y)) ^ p = 1 := by
       have h := pow_orderOf_eq_one (a : (P : Subgroup Y))
       rwa [ha'] at h
@@ -136,7 +137,7 @@ theorem omega₁_eq_top_of_perfect_of_cube (hp : p.Prime) (hp3 : 3 < p) {Y : Typ
     rw [hlamx, hlamx]
     rw [hlamx] at hc
     simp only [SubgroupClass.coe_pow] at hc ⊢
-    rw [inv_conj_pow, mul_assoc, ← hc, inv_mul_cancel_left]
+    rw [Wreathed.BrauerWong.inv_conj_pow, mul_assoc, ← hc, inv_mul_cancel_left]
   have ht := CFSG.Semidihedral.Local.power_fusion_transfer_detection P lam.ker x hxN hfus
   obtain ⟨-, -, -, -, -, hnt, -, hcommQ⟩ := ht
   have h1 := CFSG.SectionRank.Ccomm.perfect_hom_eq_one_of_range_comm (QuotientGroup.mk' _)
@@ -161,7 +162,7 @@ theorem perfect_rank_two_large_prime_center (hp : p.Prime) (hp3 : 3 < p) {Y : Ty
   have hBp : IsPGroup p B := fun b => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 b b.2)⟩
   have := hcyc B hBp
   rw [pow_one]
-  refine CFSG.RankThree.SubgroupLists.card_le_of_pow_eq_one_of_isCyclic fun b => ?_
+  refine Quasithin.A1c.card_le_of_isCyclic_exponent fun b => ?_
   exact Subtype.ext (hB.2 b b.2)
 
 theorem perfect_rank_two_large_prime_central_quotient_sylow (hp : p.Prime) (hp3 : 3 < p)

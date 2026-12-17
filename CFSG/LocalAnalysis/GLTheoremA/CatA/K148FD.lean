@@ -12,11 +12,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S10
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem k148f_cat_congr {S S' : Type} [Group S] [Group S'] {Q : TauCeti.CFSGIndex → Prop} (e : S ≃* S')
-    (h : catalogIs S Q) : catalogIs S' Q := by
-  obtain ⟨i, hi, ⟨e'⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans e'⟩⟩
-
 @[expose] noncomputable def k148f_psimple_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y :=
   QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)

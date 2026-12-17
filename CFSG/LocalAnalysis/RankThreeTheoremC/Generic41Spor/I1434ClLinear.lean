@@ -34,7 +34,7 @@ theorem five_eq_zero_of_card_five {F E : Type} [Field F] [Field E] [Algebra F E]
     (h : Nat.card E = 5) : (5 : F) = 0 := by
   have : Fintype E := Fintype.ofFinite E
   have h5 : ((5 : ℕ) : E) = 0 := by
-    have := FiniteField.cast_card_eq_zero E
+    have := Nat.cast_card_eq_zero E
     rwa [← Nat.card_eq_fintype_card, h] at this
   apply (algebraMap F E).injective
   rw [map_zero, map_ofNat]
@@ -81,7 +81,7 @@ theorem aeval_glA_eq_zero {A : GL (Fin n) F} {c : Fˣ}
     Polynomial.aeval (glA A : Module.End F (Fin n → F)) (X ^ 5 - C (c : F)) = 0 := by
   have h1 : ((glA A : LinearMap.GeneralLinearGroup F (Fin n → F)) : Module.End F (Fin n → F)) =
       Matrix.toLin' (A : Matrix (Fin n) (Fin n) F) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hA]
+  rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hA]
   ext v i
   by_cases hi : i = v <;> simp [hi]
 
@@ -159,7 +159,7 @@ theorem false_of_linear (hF5 : (5 : F) ≠ 0) {K : Type} [Group K] [Finite K]
     exact hc
   have hβ : LinearFlag.conjAut n F (Matrix.SpecialLinearGroup.toGL g) =
       MulAut.congr φ (MulAut.conj x) := by
-    rw [congr_conj_eq, ← hg, LinearFlag.conjAut_toGL]
+    rw [ggCongr_conj_eq, ← hg, LinearFlag.conjAut_toGL]
   have hpk : ((5 : ℕ) : F) ≠ 0 := by exact_mod_cast hF5
   have hlayer : PerfectInLayer (MulAut.congr φ (MulAut.conj x)) := by
     rw [← hβ]

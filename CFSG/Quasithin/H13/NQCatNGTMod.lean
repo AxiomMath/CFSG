@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FFC4Real
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -144,15 +145,6 @@ variable {V : Type*} [CommGroup V] [Finite V] {ι : Type} [Fintype ι] [Decidabl
   {K : Type} [Field K] {Γ : Subgroup (Matrix.GeneralLinearGroup ι K)} {L : Subgroup (MulAut V)}
   {U Z : Subgroup V} {π : ↥Γ →* ↥L}
 
-omit [Finite V] in
-theorem card_sup_mul_card_inf_comm (A B : Subgroup V) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h2 := Subgroup.relIndex_mul_card B A
-  rw [inf_eq_left.2 le_sup_right, Subgroup.relIndex_sup_right] at h1
-  rw [← h1, ← h2, inf_comm]
-  ring
-
 theorem secA_of_realizes (h : (FFModel.nat Γ).RealizesVia L U Z π) :
     ∀ Q : Subgroup (MulAut V), Q ≤ L → ∀ S : AddSubgroup (ι → K),
       (∀ γ : Γ, ((π γ : L) : MulAut V) ∈ Q → ∀ v ∈ S,
@@ -171,21 +163,6 @@ theorem secB_of_realizes (h : (FFModel.nat Γ).RealizesVia L U Z π) :
   intro Q _ W hZW hWU hinv hne
   obtain ⟨S, hcard, hS, h0⟩ := exists_sec_of_inv h Q hZW hWU hinv
   exact ⟨S, fun hS0 => hne (h0 hS0), hS, hcard.ge⟩
-
-omit [Finite V] in
-theorem inv_inf {Q : Subgroup (MulAut V)} {A B : Subgroup V}
-    (hA : ∀ q ∈ Q, ∀ a ∈ A, (q : MulAut V) a ∈ A) (hB : ∀ q ∈ Q, ∀ b ∈ B, (q : MulAut V) b ∈ B) :
-    ∀ q ∈ Q, ∀ x ∈ A ⊓ B, (q : MulAut V) x ∈ A ⊓ B :=
-  fun q hq x hx => ⟨hA q hq x hx.1, hB q hq x hx.2⟩
-
-omit [Finite V] in
-theorem inv_sup {Q : Subgroup (MulAut V)} {A B : Subgroup V}
-    (hA : ∀ q ∈ Q, ∀ a ∈ A, (q : MulAut V) a ∈ A) (hB : ∀ q ∈ Q, ∀ b ∈ B, (q : MulAut V) b ∈ B) :
-    ∀ q ∈ Q, ∀ x ∈ A ⊔ B, (q : MulAut V) x ∈ A ⊔ B := by
-  intro q hq x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.1 hx
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA q hq a ha) (hB q hq b hb)
 
 theorem secA_of_sum {I : Fin 2 → Subgroup V}
     (hI : ∀ i, (FFModel.nat Γ).RealizesVia L (I i) Z π) (hIU : ∀ i, I i ≤ U) :
@@ -215,7 +192,7 @@ theorem secB_of_sum {I : Fin 2 → Subgroup V}
   ·
     set W' := (W ⊔ I 0) ⊓ I 1 with hW'
     have hZW' : Z ≤ W' := le_inf ((hZI 0).trans le_sup_right) (hZI 1)
-    have hW'inv := inv_inf (inv_sup hinv (hIinv 0)) (hIinv 1)
+    have hW'inv := isInv_inf (isInv_sup hinv (hIinv 0)) (hIinv 1)
     have hW'ne : W' ≠ Z := by
       intro hW'Z
       apply hne
@@ -236,8 +213,8 @@ theorem secB_of_sum {I : Fin 2 → Subgroup V}
       calc W' ⊓ I 0 ≤ I 0 ⊓ I 1 := le_inf inf_le_right (inf_le_left.trans inf_le_right)
         _ = Z := hind
     have hcard : Nat.card W' ≤ Nat.card W := by
-      have h1 := card_sup_mul_card_inf_comm W (I 0)
-      have h2 := card_sup_mul_card_inf_comm W' (I 0)
+      have h1 := card_sup_mul_card_inf W (I 0)
+      have h2 := card_sup_mul_card_inf W' (I 0)
       rw [h0] at h1
       rw [hW'I] at h2
       have h3 : Nat.card ↥(W' ⊔ I 0) ≤ Nat.card ↥(W ⊔ I 0) :=
@@ -250,7 +227,7 @@ theorem secB_of_sum {I : Fin 2 → Subgroup V}
     obtain ⟨S, hcardS, hS, hS0⟩ := exists_sec_of_inv (hI 1) Q hZW' inf_le_right hW'inv
     exact ⟨S, fun h => hW'ne (hS0 h), hS, hcardS ▸ hcard⟩
   · obtain ⟨S, hcardS, hS, hS0⟩ := exists_sec_of_inv (hI 0) Q (le_inf hZW (hZI 0))
-      inf_le_right (inv_inf hinv (hIinv 0))
+      inf_le_right (isInv_inf hinv (hIinv 0))
     refine ⟨S, fun h => h0 (hS0 h), hS, ?_⟩
     rw [← hcardS]
     exact Subgroup.card_le_of_le inf_le_left
@@ -272,13 +249,13 @@ theorem secB_of_sum {I : Fin 2 → Subgroup V}
 
 theorem natTransfer_of_realizes (h : (FFModel.nat Γ).RealizesVia L U Z π) :
     NatTransfer L U Z Γ π :=
-  ⟨h.1, FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ) h, secA_of_realizes h,
+  ⟨h.1, FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ) h, secA_of_realizes h,
     secB_of_realizes h⟩
 
 theorem natTransfer_of_sum {I : Fin 2 → Subgroup V}
     (hI : ∀ i, (FFModel.nat Γ).RealizesVia L (I i) Z π) (hU : I 0 ⊔ I 1 = U)
     (hind : I 0 ⊓ I 1 = Z) : NatTransfer L U Z Γ π :=
-  ⟨(hI 0).1, FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ) (hI 0),
+  ⟨(hI 0).1, FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ) (hI 0),
     secA_of_sum hI (fun i => hU ▸ (by fin_cases i; exacts [le_sup_left, le_sup_right])),
     secB_of_sum hI hU hind⟩
 

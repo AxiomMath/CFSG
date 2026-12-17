@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Fusion
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIPlane
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame41Aux
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,39 +19,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def conjLinesIn (x : G) (S : Subgroup G) : Set (Subgroup G) :=
   {A | ∃ g : G, A = (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom ∧ A ≤ S}
 
-omit [Finite G] in
-theorem map_conj_zpowers (g a : G) :
-    (Subgroup.zpowers a).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers (g * a * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-omit [Finite G] in
-theorem map_conj_map_conj (g h : G) (A : Subgroup G) :
-    (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_one (A : Subgroup G) : A.map (MulAut.conj (1 : G)).toMonoidHom = A := by
-  ext y
-  simp [Subgroup.mem_map]
-
-omit [Finite G] in
-theorem map_conj_cancel (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [map_conj_map_conj]
-  ext y
-  simp [Subgroup.mem_map]
-
-omit [Finite G] in
-theorem map_conj_cancel' (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A := by
-  have := map_conj_cancel g⁻¹ A
-  rwa [inv_inv] at this
-
 theorem conjLinesIn_normalizer_trans {p : ℕ} [Fact p.Prime] {S : Subgroup G} {x : G}
     (hS : IsSylowOf p S (Subgroup.centralizer ({x} : Set G)))
     (hSab : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
@@ -58,7 +27,7 @@ theorem conjLinesIn_normalizer_trans {p : ℕ} [Fact p.Prime] {S : Subgroup G} {
   rintro A ⟨g', hAg, hAS⟩
   obtain ⟨h, rfl⟩ : ∃ h : G, g' = h⁻¹ := ⟨g'⁻¹, by simp⟩
   have hAy : A = Subgroup.zpowers (h⁻¹ * x * h) := by
-    rw [hAg, map_conj_zpowers, inv_inv]
+    rw [hAg, spw_zpowers_conj, inv_inv]
   have hyS : h⁻¹ * x * h ∈ S := hAS (hAy ▸ Subgroup.mem_zpowers _)
   have hB : (S.map (MulAut.conj h).toMonoidHom) ≤ Subgroup.centralizer ({x} : Set G) := by
     rintro _ ⟨s, hs, rfl⟩
@@ -72,14 +41,14 @@ theorem conjLinesIn_normalizer_trans {p : ℕ} [Fact p.Prime] {S : Subgroup G} {
   obtain ⟨k, hkC, hk⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_conj_le_of_isSylowOf hS hB hBp
   have hkx : k * x = x * k := Subgroup.mem_centralizer_singleton_iff.mp hkC
   have heq : S.map (MulAut.conj (k * h)).toMonoidHom = S := by
-    rw [← map_conj_map_conj]
+    rw [← a6vi_map_conj_mul]
     refine Subgroup.eq_of_le_of_card_ge hk ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj k).injective,
       Subgroup.card_map_of_injective (MulAut.conj h).injective]
   have hnorm : k * h ∈ Subgroup.normalizer (S : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
   refine ⟨(k * h)⁻¹, Subgroup.inv_mem _ hnorm, ?_⟩
-  rw [hAy, map_conj_zpowers]
+  rw [hAy, spw_zpowers_conj]
   congr 1
   calc h⁻¹ * x * h = h⁻¹ * (k⁻¹ * (k * x * k⁻¹) * k) * h := by group
     _ = h⁻¹ * (k⁻¹ * (x * k * k⁻¹) * k) * h := by rw [hkx]
@@ -138,12 +107,12 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
     refine u3f_false_of_lines hL33 hEC hEel hEcard hzE htE ht1 hzt (fun i hi => ?_)
     by_cases hi0 : i = 0
     · refine ⟨1, ?_⟩
-      rw [hi0, pow_zero, one_mul, map_conj_zpowers, one_mul, inv_one, mul_one]
+      rw [hi0, pow_zero, one_mul, spw_zpowers_conj, one_mul, inv_one, mul_one]
       exact hzgen z hzx hz1
     · obtain ⟨γ, hγ, hγt⟩ :=
         hPow t htT ht1 i (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hi0) hi)
       refine ⟨γ * g, ?_⟩
-      rw [map_conj_zpowers]
+      rw [spw_zpowers_conj]
       congr 1
       calc t ^ i * z = (γ * t * γ⁻¹) * (γ * z * γ⁻¹) := by rw [hγt, hΓz γ hγ z hzx]
         _ = γ * (t * z) * γ⁻¹ := by group
@@ -151,7 +120,7 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
         _ = (γ * g) * x * (γ * g)⁻¹ := by group
   have hstep1 : ∀ A ∈ conjLinesIn x S, A ≠ Subgroup.zpowers x → A ≤ T := by
     rintro A ⟨g, hAg, hAS⟩ hAx
-    have hAy : A = Subgroup.zpowers (g * x * g⁻¹) := by rw [hAg, map_conj_zpowers]
+    have hAy : A = Subgroup.zpowers (g * x * g⁻¹) := by rw [hAg, spw_zpowers_conj]
     have hyS : g * x * g⁻¹ ∈ S := hAS (hAy ▸ Subgroup.mem_zpowers _)
     have hyp : (g * x * g⁻¹) ^ p = 1 := by
       rw [conj_pow, hxp]
@@ -240,7 +209,7 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
         rw [Nat.card_zpowers, Nat.card_zpowers, hγto,
           orderOf_eq_prime (hTel.2 _ (hmem i)) (hne i)]
       refine ⟨γ * δ, ?_, ?_⟩
-      · rw [← hi, ← hseq, ← map_conj_zpowers, hδ, map_conj_map_conj]
+      · rw [← hi, ← hseq, ← spw_zpowers_conj, hδ, a6vi_map_conj_mul]
       · rw [← hi]
         exact (Subgroup.zpowers_le.mpr (hmem i)).trans (hTS)
     obtain ⟨s₁, hs₁T, hs₁1, hℓ₁eq, hℓ₁D, hℓ₁t⟩ := hgood ℓ₁ hℓ₁
@@ -252,7 +221,7 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
       obtain ⟨g, hg, hℓS⟩ := hℓD
       have hmemD : ℓ.map (MulAut.conj δ⁻¹).toMonoidHom ∈ conjLinesIn x S := by
         refine ⟨δ⁻¹ * g, ?_, ?_⟩
-        · rw [hg, map_conj_map_conj]
+        · rw [hg, a6vi_map_conj_mul]
         · rintro _ ⟨u, hu, rfl⟩
           have := (Subgroup.mem_normalizer_iff.mp hδinv u).mp (hℓS hu)
           exact this
@@ -260,7 +229,7 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
         intro h
         apply hℓt
         have h1 := congrArg (fun B : Subgroup G => B.map (MulAut.conj δ).toMonoidHom) h
-        simp only [map_conj_cancel'] at h1
+        simp only [pairMap_conj_conj_inv] at h1
         rw [h1, ← hδ]
       exact hstep1 _ hmemD hnex
     have hℓ₁δ := hconjD ℓ₁ hℓ₁D hℓ₁t
@@ -287,7 +256,7 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
       exact sup_le hℓ₁δ hℓ₂δ
     have hxle : Subgroup.zpowers x ≤ T := by
       have h1 : (Subgroup.zpowers t).map (MulAut.conj δ⁻¹).toMonoidHom = Subgroup.zpowers x := by
-        rw [hδ, map_conj_cancel]
+        rw [hδ, wj_map_conj_map_conj_inv]
       rw [← h1]
       exact (Subgroup.map_mono (Subgroup.zpowers_le.mpr htT)).trans hTδ
     exact hxT (Subgroup.zpowers_le.mp hxle)
@@ -298,7 +267,7 @@ theorem lines_core {p : ℕ} [Fact p.Prime] (h5 : 5 ≤ p) {S T Γ : Subgroup G}
     by_contra hASL
     have hAT : A ≤ T := hstep1 A hAD hAx
     obtain ⟨g, hAg, hAS⟩ := hAD
-    have hAy : A = Subgroup.zpowers (g * x * g⁻¹) := by rw [hAg, map_conj_zpowers]
+    have hAy : A = Subgroup.zpowers (g * x * g⁻¹) := by rw [hAg, spw_zpowers_conj]
     have hyT : g * x * g⁻¹ ∈ T := hAT (hAy ▸ Subgroup.mem_zpowers _)
     have hy1 : g * x * g⁻¹ ≠ 1 := by
       intro h

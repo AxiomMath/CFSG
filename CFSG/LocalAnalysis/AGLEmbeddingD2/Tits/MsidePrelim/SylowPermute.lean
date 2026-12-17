@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,12 +12,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.MsidePrelim
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_smul_eq_map' (g : G) (Y : Subgroup G) :
-    (MulAut.conj g : MulAut G) • Y = Subgroup.map (MulAut.conj g).toMonoidHom Y := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 theorem exists_conj_map_eq_of_card {p : ℕ} [Fact p.Prime] {σ P Q : Subgroup G} (hPσ : P ≤ σ)
     (hQσ : Q ≤ σ) {n : ℕ} (hP : Nat.card P = p ^ n) (hQ : Nat.card Q = p ^ n) {m : ℕ}
@@ -62,29 +59,10 @@ theorem exists_conj_map_eq_of_card {p : ℕ} [Fact p.Prime] {σ P Q : Subgroup G
     simpa [MulAut.smul_def] using this
 
 omit [Finite G] in
-theorem map_conj_eq_self_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : X.map (MulAut.conj g).toMonoidHom = X :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq_self {X : Subgroup G} {g : G}
-    (hg : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ Subgroup.normalizer (X : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr hg
-
-omit [Finite G] in
 theorem map_conj_sup_of_mem_normalizer {X V : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) :
     (X ⊔ V).map (MulAut.conj g).toMonoidHom = X.map (MulAut.conj g).toMonoidHom ⊔ V := by
-  rw [Subgroup.map_sup, map_conj_eq_self_of_mem_normalizer hg]
-
-omit [Finite G] in
-theorem map_conj_mul' (g₁ g₂ : G) (S : Subgroup G) :
-    S.map (MulAut.conj (g₁ * g₂)).toMonoidHom =
-      (S.map (MulAut.conj g₂).toMonoidHom).map (MulAut.conj g₁).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
+  rw [Subgroup.map_sup, map_conj_eq_self hg]
 
 theorem exists_conj_le_normalizer_sup {N₁ V A T : Subgroup G}
     (hN₁V : N₁ ≤ Subgroup.normalizer (V : Set G))
@@ -100,7 +78,7 @@ theorem exists_conj_le_normalizer_sup {N₁ V A T : Subgroup G}
   have hAN₁ : A ⊓ N₁ = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard (by rw [hA9]; exact Nat.Coprime.pow_left 2 hN₁3)).eq_bot
   have hLc : Nat.card L = 3 ^ 2 * Nat.card N₁ := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAN
     rw [sup_comm, inf_comm, hAN₁, Subgroup.card_bot, mul_one, hA9] at h
     rw [hL, h]
     ring
@@ -115,7 +93,7 @@ theorem exists_conj_le_normalizer_sup {N₁ V A T : Subgroup G}
       Set.mem_mul] at hgL
     obtain ⟨m, hm, a, ha, rfl⟩ := hgL
     refine ⟨m, hm, ?_⟩
-    rw [← hg, map_conj_mul', map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer ha)]
+    rw [← hg, swap_map_conj_mul, map_conj_eq_self (Subgroup.le_normalizer ha)]
   let actN : MulAction N₁ (Subgroup G) :=
     MulAction.compHom (Subgroup G) ((MulAut.conj : G →* MulAut G).comp N₁.subtype)
   set x₀ : Subgroup G := A ⊔ V with hx₀
@@ -126,7 +104,7 @@ theorem exists_conj_le_normalizer_sup {N₁ V A T : Subgroup G}
     intro v hv
     rw [MulAction.mem_stabilizer_iff, hsmulN]
     have hvx : (v : G) ∈ x₀ := Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mp hv)
-    exact map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer hvx)
+    exact map_conj_eq_self (Subgroup.le_normalizer hvx)
   have hΩdvd : Ω.ncard ∣ (V.subgroupOf N₁).index := by
     have h := Subgroup.index_dvd_of_le hstab
     rwa [MulAction.index_stabilizer] at h
@@ -149,13 +127,13 @@ theorem exists_conj_le_normalizer_sup {N₁ V A T : Subgroup G}
     { carrier := Ω
       smul_mem' := fun t Y hY => by
         obtain ⟨m, hm, rfl⟩ := hmemΩ Y hY
-        rw [hsmulT, map_conj_sup_of_mem_normalizer (hTV t.2), ← map_conj_mul']
+        rw [hsmulT, map_conj_sup_of_mem_normalizer (hTV t.2), ← swap_map_conj_mul]
         have hm' : (t : G) * m * (t : G)⁻¹ ∈ N₁ :=
           (Subgroup.mem_normalizer_iff.mp (hTN t.2) m).mp hm
         have he : A.map (MulAut.conj ((t : G) * m)).toMonoidHom =
             (A.map (MulAut.conj (t : G)).toMonoidHom).map
               (MulAut.conj ((t : G) * m * (t : G)⁻¹)).toMonoidHom := by
-          rw [← map_conj_mul']
+          rw [← swap_map_conj_mul]
           congr 2
           group
         have hEL : A.map (MulAut.conj ((t : G) * m)).toMonoidHom ≤ L := by
@@ -174,7 +152,7 @@ theorem exists_conj_le_normalizer_sup {N₁ V A T : Subgroup G}
   have hfix := hT.card_modEq_card_fixedPoints S
   have hSc : Nat.card S = Ω.ncard := Nat.card_coe_set_eq Ω
   obtain ⟨Y₁, hY₁⟩ : (MulAction.fixedPoints T S).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hE
     apply hΩodd
     rw [← hSc]

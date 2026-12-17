@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.Case4Orders
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCCommPhiCase4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +30,7 @@ theorem card_section_c134Q {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
     have h2 : 2 ^ n = 2 ^ 1 := by rw [← hFc, hF]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
   subst hn1
-  obtain ⟨hC4', -⟩ := isE2_card_sq hE2
+  obtain ⟨hC4', -⟩ := H13.C45.isE2_card_sq hE2
   have hC4 : Nat.card ↥(c134CQ G₀ L) = 4 := by rw [hC4']; norm_num
   have h8 : Nat.card F ^ 3 = 8 := by rw [Nat.card_eq_fintype_card, hF]; norm_num
   set Q := c134Q G₀ L with hQdef
@@ -92,7 +94,7 @@ theorem card_section_c134Q {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
       (hcom a (hA ha) k (hK hk)).symm)
   have hUQ : U ≤ Q := hUZ.trans hZQ
   have hZcard : Nat.card ↥Zq = Nat.card ↥C * Nat.card ↥U := by
-    have h1 := Stellmacher.CD.L3YC.card_sup_mul_card_inf (hcenQ C hCZ U hUQ)
+    have h1 := H13.L32A.TJ1.card_sup_mul_card_inf (hcenQ C hCZ U hUQ)
     rw [← hZeq, hCU, Subgroup.card_bot, mul_one] at h1
     exact h1
   have hdec : ∀ X : Subgroup G, C ≤ X → X ≤ Zq → X = C ⊔ (X ⊓ U) := by
@@ -100,7 +102,7 @@ theorem card_section_c134Q {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
     apply le_antisymm
     · intro x hx
       have hxZ : x ∈ C ⊔ U := by rw [← hZeq]; exact hXZ hx
-      obtain ⟨c, hc, u, hu, rfl⟩ := mem_sup_of_commute
+      obtain ⟨c, hc, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_comm
         (fun a ha b hb => hcom a (hCZ ha) b (hUQ hb)) hxZ
       have hu' : u ∈ X := by
         have := X.mul_mem (X.inv_mem (hCX hc)) hx
@@ -122,10 +124,10 @@ theorem card_section_c134Q {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
       fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hD'L hg, hZn hg⟩
     obtain ⟨-, s2, -, hs2⟩ := Stellmacher.CD.L3YC.card_section_pow hα.1 hnatΦ (D := D' ⊔ Zq) (sup_le hD'Φ hZΦ)
       le_sup_right hD''L
-    have hiso := Stellmacher.CD.L3YC.card_sup_mul_card_inf (D := D') (K := Zq)
+    have hiso := H13.L32A.TJ1.card_sup_mul_card_inf (X := D') (N := Zq)
       (hD'Q.trans hQZn)
     have hXcard : Nat.card ↥(D' ⊓ Zq) = Nat.card ↥C * Nat.card ↥((D' ⊓ Zq) ⊓ U) := by
-      have h1 := Stellmacher.CD.L3YC.card_sup_mul_card_inf (D := C) (K := (D' ⊓ Zq) ⊓ U)
+      have h1 := H13.L32A.TJ1.card_sup_mul_card_inf (X := C) (N := (D' ⊓ Zq) ⊓ U)
         (hcenQ C hCZ _ (inf_le_right.trans hUQ))
       have hbot : C ⊓ ((D' ⊓ Zq) ⊓ U) = ⊥ :=
         eq_bot_iff.mpr ((inf_le_inf_left _ inf_le_right).trans hCU.le)
@@ -151,7 +153,7 @@ theorem card_section_c134Q {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
     fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hDL hg, hΦL hg⟩
   obtain ⟨j, hj⟩ := Stellmacher.CD.L3YC.card_quot_pow_eight h hC4 (D := D ⊔ Φ)
     (sup_le hDQ hΦQ) le_sup_right hD₁L
-  have hiso := Stellmacher.CD.L3YC.card_sup_mul_card_inf (D := D) (K := Φ) (hDQ.trans hΦnorm)
+  have hiso := H13.L32A.TJ1.card_sup_mul_card_inf (X := D) (N := Φ) (hDQ.trans hΦnorm)
   obtain ⟨b, hb⟩ := hsecΦ (D ⊓ Φ) (le_inf hCD hCΦ) inf_le_right
     (fun g hg => Subgroup.inf_normalizer_le_normalizer_inf ⟨hDL hg, hΦL hg⟩)
   have hpos : 0 < Nat.card ↥(D ⊓ Φ) := Nat.card_pos
@@ -182,12 +184,6 @@ theorem card_eq_card_inf_ker_mul_card_map {Λ B : Type} [Group Λ] [Finite Λ] [
   exact h1.symm
 
 omit [Finite G] in
-theorem card_subgroupOf_of_le' {X L : Subgroup G} (h : X ≤ L) :
-    Nat.card ↥(X.subgroupOf L) = Nat.card ↥X := by
-  rw [← Subgroup.card_map_of_injective L.subtype_injective, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.mpr h]
-
-omit [Finite G] in
 theorem card_c134CQ_eq_four {G₀ R L : Subgroup G} (hq : IsLnTwoQuot L 3)
     (h : MS93.IsC134Case4Corr G₀ R L) : Nat.card ↥(c134CQ G₀ L) = 4 := by
   obtain ⟨⟨n, F, iF, fF, α, hFc, hα, hE2, -⟩, -⟩ := h
@@ -196,7 +192,7 @@ theorem card_c134CQ_eq_four {G₀ R L : Subgroup G} (hq : IsLnTwoQuot L 3)
     have h2 : 2 ^ n = 2 ^ 1 := by rw [← hFc, hF]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
   subst hn1
-  obtain ⟨hC4', -⟩ := isE2_card_sq hE2
+  obtain ⟨hC4', -⟩ := H13.C45.isE2_card_sq hE2
   rw [hC4']; norm_num
 
 theorem lemmaU_C_central {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
@@ -218,7 +214,7 @@ theorem lemmaU_C_central {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
       Nat.card_le_card_of_surjective _ (MonoidHom.subgroupMap_surjective π _)
     have hCL : c134CQ G₀ L ≤ L :=
       inf_le_left.trans ((MS93.commutator_le_pCoreOf hLG hGL).trans (pCoreOf_le 2 L))
-    rw [card_subgroupOf_of_le' hCL, card_c134CQ_eq_four hq h] at h1
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hCL, card_c134CQ_eq_four hq h] at h1
     exact h1
 
 theorem lemmaU_comm_frattini_le {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
@@ -371,7 +367,7 @@ theorem lemmaU_card_section {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
       have : π ⟨k.1, k.2⟩ = 1 := hk.1
       rw [this]; exact D'.one_mem
   rw [hmap, hker] at h2
-  rw [← card_subgroupOf_of_le' hQL, ← card_subgroupOf_of_le' hD₁L'] at hj
+  rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hQL, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hD₁L'] at hj
   rw [h1, h2] at hj
   have hpos : 0 < Nat.card ↥(π.ker ⊓ QL) := Nat.card_pos
   refine ⟨j, ?_⟩

@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure39Aut
 public import CFSG.Quasithin.Background.A3Structure312Embed
 public import CFSG.Quasithin.Background.A3Structure38Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,13 +42,6 @@ theorem cCompSpan_eq_perfectCore_of_quotient (N : Subgroup X) [N.Normal] (hN : G
         (perfectCore_eq_self_of_perfect (perfectCore_perfect _)).symm
     _ ≤ perfectCore (S ⊔ N) := perfectCore_mono h1
     _ ≤ S := perfectCore_le_of_sup_solvable le_sup_left Subgroup.normal_subgroupOf rfl hN
-
-theorem isSolvable_pCore_two_group (X : Type*) [Group X] [Finite X] :
-    Group.IsSolvable (CFSG.pCore 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : IsPGroup 2 (CFSG.pCore 2 X) := CFSG.pCore_isPGroup
-  have : Group.IsNilpotent (CFSG.pCore 2 X) := h.isNilpotent
-  infer_instance
 
 theorem cCompSpan_eq_perfectCore_of_pCore
     (h : cCompSpan (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X)) =
@@ -217,17 +211,17 @@ theorem normal_conjClosure_of_cComp (N : Subgroup X) [N.Normal] (hN : Group.IsSo
           Lb ⊔ Lb.map (MulAut.conj t').toMonoidHom := by
         rw [← hcl']
         intro x hx
-        rw [A38.mem_map_conj] at hx
+        rw [burnsideJ27_mem_map_conj] at hx
         have := mem_conjClosure (Subgroup.mem_top t) hx
         simpa [mul_assoc] using this
       have hTt : Lb.map (MulAut.conj t).toMonoidHom ≤
           conjClosure Lb (T.map (QuotientGroup.mk' N)) := by
         intro x hx
-        rw [A38.mem_map_conj] at hx
+        rw [burnsideJ27_mem_map_conj] at hx
         have := mem_conjClosure htT hx
         simpa [mul_assoc] using this
       rcases A38.eq_or_eq_of_le_sup h37 hLt hLbar hLt' hle with h | h
-      · exact absurd (A38.map_conj_eq_iff.mp h) htn
+      · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h) htn
       · have heq : conjClosure Lb (T.map (QuotientGroup.mk' N)) = conjClosure Lb ⊤ := by
           refine le_antisymm (conjClosure_mono le_rfl le_top) ?_
           rw [hcl', ← h]
@@ -280,15 +274,6 @@ theorem subgroupOf_mem_cComp_of_le {H Y L : Subgroup G} (hYH : Y ≤ H) (hL : L 
       have := A3.subnormal_map H.subtype hK'sub
       rwa [Subgroup.map_subgroupOf_eq_of_le hYH] at this
     exact not_subnormal_of_mem_cComp hL hKlt hKne hKperf hKsub
-
-omit [Finite G] in
-theorem isSylowTwoOf_top_subgroupOf {S H : Subgroup G} (hS : IsSylowTwoOf S H) :
-    IsSylowTwoOf (S.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  refine ⟨le_top, A4.isPGroup_subgroupOf_of_le hS.1 hS.2.1, ?_⟩
-  have h1 : ((S.subgroupOf H).subgroupOf (⊤ : Subgroup ↥H)).index = (S.subgroupOf H).index :=
-    Subgroup.relIndex_top_right _
-  rw [h1]
-  exact hS.2.2
 
 omit [Finite G] in
 theorem pCore_two_le_subgroupOf {S H : Subgroup G} (hS : IsSylowTwoOf S H) :

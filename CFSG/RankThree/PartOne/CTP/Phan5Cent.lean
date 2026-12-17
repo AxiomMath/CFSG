@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.Phan5Torus
 public import CFSG.RankThree.PartOne.CTP.Phan5Blocks
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -245,19 +247,6 @@ section Phan
 
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
-theorem not_three_dvd_of_five_dvd {f : ℕ} (h5 : 5 ∣ 2 ^ f + 1) : ¬ 3 ∣ 2 ^ f + 1 := by
-  have key : ∀ n : ℕ, 2 ^ n % 15 = 1 ∨ 2 ^ n % 15 = 2 ∨ 2 ^ n % 15 = 4 ∨ 2 ^ n % 15 = 8 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ]; omega
-  have := key f
-  omega
-
-theorem isCyclic_map_of_isCyclic {G H : Type*} [Group G] [Group H] (θ : G →* H) (C : Subgroup G)
-    [IsCyclic C] : IsCyclic ↥(C.map θ) :=
-  isCyclic_of_surjective (θ.subgroupMap C) (θ.subgroupMap_surjective C)
-
 theorem phan5_centralizer
     {N : Type} [Group N] [Finite N] {f : ℕ} {M : Fin 4 → Subgroup N}
     {B : Subgroup N} (hf : 2 ≤ f) (h5 : 5 ∣ 2 ^ f + 1) (h25 : 25 ∣ 2 ^ f + 1)
@@ -274,7 +263,7 @@ theorem phan5_centralizer
     (by norm_num) h5 hB hgen hmod hcomm hadj htor
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
     rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
-  have h3 := not_three_dvd_of_five_dvd h5
+  have h3 := not_three_dvd_succ h5
   have hf1 : 1 ≤ f := by omega
   have hY : Subgroup.centralizer ((M 0 ⊔ M 1 ⊔ M 3 : Subgroup N) : Set N) =
       (centBlocks (GaloisField 2 (2 * f)) f).map θ := by

@@ -62,15 +62,6 @@ theorem IsBenderType.ne_bot {B : Subgroup X} {n : ℕ} (h : IsBenderType B n) : 
   rw [hbot] at this
   exact (not_nontrivial_iff_subsingleton.mpr (by infer_instance)) this
 
-theorem le_of_isSylowOf_of_le_normalizer {E S K : Subgroup X} (hS : IsSylowOf 2 S K)
-    (hE : IsPGroup 2 E) (hEK : E ≤ K) (hN : K ≤ Subgroup.normalizer (E : Set X)) : E ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsup : IsPGroup 2 (S ⊔ E : Subgroup X) :=
-    IsPGroup.to_sup_of_normal_right' hS.isPGroup hE (hS.le.trans hN)
-  have heq := hS.eq_of_le le_sup_left (sup_le hS.le hEK) hsup
-  rw [← heq]
-  exact le_sup_right
-
 namespace Conf46
 
 variable {G T S Q H : Subgroup X} {g : X}
@@ -188,13 +179,13 @@ theorem normalizer_W_of_omegaOne (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
     have hconj : ∀ x ∈ G, rightConjugate T x ≤ S := by
       intro x _
       have hle : rightConjugate W₁ x ≤ S ⊓ C := by
-        refine le_of_isSylowOf_of_le_normalizer hSC (hW₁2.map _) ?_ ?_
+        refine FourEight.le_of_isSylowOf_of_normal hSC (hW₁2.map _) ?_ ?_
         · intro y hy
           have h1 := rightConjugate_le_rightConjugate hW₁C x hy
           rwa [(rightConjugate_eq_self_iff C x).mpr
             (by rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x)] at h1
         · intro y hy
-          rw [← rightConjugate_normalizer]
+          rw [← AS81.rightConjugate_normalizer]
           have h1 := rightConjugate_le_rightConjugate hN x
           rw [(rightConjugate_eq_self_iff C x).mpr
             (by rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x)] at h1

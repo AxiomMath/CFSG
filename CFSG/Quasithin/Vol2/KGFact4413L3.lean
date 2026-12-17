@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413One
 public import CFSG.Quasithin.SteinbergBSLinearThreeRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,7 +99,7 @@ theorem pow_eq_one_of_mem_dL3 {d : projectiveSL 3 F} (hd : d ∈ dL3 F) :
 variable [CharP F 2]
 
 theorem odd_orderOf_of_mem_dL3 {d : projectiveSL 3 F} (hd : d ∈ dL3 F) : Odd (orderOf d) :=
-  (RankThree.PartOne.K159.odd_card_sub_one (K := F)).of_dvd_nat
+  (odd_card_sub_one (F := F)).of_dvd_nat
     (orderOf_dvd_of_pow_eq_one (pow_eq_one_of_mem_dL3 hd))
 
 theorem odd_card_dL3 : Odd (Nat.card (dL3 F)) := by
@@ -106,13 +110,8 @@ theorem odd_card_dL3 : Odd (Nat.card (dL3 F)) := by
   rw [Subgroup.orderOf_coe, hz] at h1
   exact absurd h1 (by decide)
 
-theorem isPGroup_projUnitriangular_three : IsPGroup 2 (projUnitriangular 3 F) := by
-  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
-  rw [← hP]
-  exact P.isPGroup
-
 theorem dL3_inf : dL3 F ⊓ projUnitriangular 3 F = ⊥ :=
-  E2.BorelLift.inf_eq_bot_of_odd odd_card_dL3 isPGroup_projUnitriangular_three
+  LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd odd_card_dL3 isPGroup_projUnitriangular_three
 
 theorem dL3_le_normalizer :
     dL3 F ≤ Subgroup.normalizer (projUnitriangular 3 F : Set (projectiveSL 3 F)) := by
@@ -282,10 +281,10 @@ theorem exists_mem_normalizer_psl3 {α : MulAut (projectiveSL 3 F)}
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
   have huN' : (projUnitriangular 3 F).map (MulAut.conj u)⁻¹.toMonoidHom =
-      projUnitriangular 3 F := map_inv_eq_of_map_eq huN
+      projUnitriangular 3 F := map_inv_of_map_eq huN
   have hα₁U : (projUnitriangular 3 F).map α₁.toMonoidHom = projUnitriangular 3 F := by
-    rw [hα₁, CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
-      CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul, huN', hαU, huN]
+    rw [hα₁, map_mulAut_mul,
+      map_mulAut_mul, huN', hαU, huN]
   have huS : MulAut.conj u ∈ LinearFlag.semilinearAutGroup 3 F := by
     obtain ⟨g, rfl⟩ := proj_surjective 3 F u
     rw [conj_proj_eq_conjAut]

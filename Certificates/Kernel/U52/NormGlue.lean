@@ -21,37 +21,25 @@ theorem u52n_pisL {i : ℕ} (hi : i < 4) :
   rw [CFSG.ONSchreier.allBelowN_iff]
   intro j hj
   obtain ⟨-, -, h3⟩ := Raw.Orb.permOK_facts (allN_spec lpPerm i hi)
-  rw [Raw.Orb.unpack_get hj, Raw.Orb.unpack_get (h3 j hj).1, (h3 j hj).2]
+  rw [SporSch.unpack_getT hj, SporSch.unpack_getT (h3 j hj).1, (h3 j hj).2]
   simp [(h3 j hj).1]
-
-theorem u52n_recL : burnsideF48t_RecL 462 burnsideF48t_u52LArr (burnsideF48t_u52LInv ())
-    (fun i : Fin 4 => burnsideF48t_u52σ i) :=
-  fun i => CFSG.ONSchreier.prep_permOfArr (u52n_pisL i.2)
 
 theorem u52n_lpRep {c : ℕ} (hc : c < 4) : Raw.Orb.PRep 462 9 (LP c) (burnsideF48t_u52σ c) :=
   fun x => by
-    rw [← Raw.Orb.unpack_get x.2, ← l_eq c hc]
+    rw [← SporSch.unpack_getT x.2, ← l_eq c hc]
     exact (CFSG.ONSchreier.prep_permOfArr (u52n_pisL hc)).1 x
 
 theorem u52n_evRep (wd : List (Fin 4 × Bool)) :
     Raw.Orb.PRep 462 9 (evFK 462 9 (mask 9) (pidn 462 9) LP LPI wd)
       (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) wd) := fun x => by
-  rw [← Raw.Orb.unpack_get x.2, ← ev_eq]
-  exact burnsideF48t_prep_evA u52n_recL wd x
+  rw [← SporSch.unpack_getT x.2, ← ev_eq]
+  exact burnsideF48t_prep_evA CFSG.ASVolI.burnsideF48t_u52_recL wd x
 
 theorem u52n_evFK_shr (wd : List (Fin 4 × Bool)) :
     evFK 462 9 (mask 9) (pidn 462 9) LP LPI wd >>> (462 * 9) = 0 := by
   cases wd with
   | nil => exact CFSG.KS.PF.pidn_shr (by norm_num) (by norm_num)
   | cons l wd => exact CFSG.KS.PF.pcomp_shr (n := 462) (w := 9) _ _ (by norm_num) (by norm_num)
-
-theorem u52n_σ_mem_P1 {c : ℕ} (hc : c < 3) : burnsideF48t_u52σ c ∈ burnsideF48t_u52P1' := by
-  refine Subgroup.subset_closure ⟨c, by simpa [burnsideF48t_u52P1Arr] using hc, ?_⟩
-  refine permOfArr_eq_of_prep ?_
-  have e : burnsideF48t_u52P1Arr[c]! = burnsideF48t_u52LArr[c]! := by
-    interval_cases c <;> rfl
-  rw [e]
-  exact (CFSG.ONSchreier.prep_permOfArr (u52n_pisL (by omega))).1
 
 theorem u52n_σ_mem_P2 {c : ℕ} (hc : c < 2 ∨ c = 3) :
     burnsideF48t_u52σ c ∈ burnsideF48t_u52P2' := by
@@ -100,7 +88,7 @@ theorem u52n_KArrRep : ∀ s < (burnsideF48t_u52KArr ()).size,
   have hs2 : s < 2 := u52n_KArr_size ▸ hs
   unfold burnsideF48t_u52KArr
   rw [getD_map_toArray _ _ 0 (by simpa [burnsideF48t_u52KGenIdx] using hs2)]
-  exact burnsideF48t_prep_evA u52n_recL _
+  exact burnsideF48t_prep_evA CFSG.ASVolI.burnsideF48t_u52_recL _
 
 theorem u52n_K'_eq : burnsideF48t_u52K' = Subgroup.closure (Set.range
     fun s : Fin (burnsideF48t_u52KArr ()).size => u52nκ (burnsideF48t_u52KGenIdx.getD s 0)) :=
@@ -299,7 +287,7 @@ theorem u52n_red {H H' : Subgroup (Equiv.Perm (Fin 462))}
       have hprod := Raw.Orb.prep_pcomp (by norm_num) hrRep hPE
       have hk : u52nκ m' = (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) RW[j])⁻¹ *
           e i := by
-        refine PRep.unique' (u52n_klRep hm9) ?_
+        refine Suz27216.suzPrep_eq (u52n_klRep hm9) ?_
         rw [List.getD_eq_getElem _ _ hm', he]
         exact hprod
       rw [← hk]
@@ -330,7 +318,7 @@ theorem u52n_xred {x : Equiv.Perm (Fin 462)}
     nTreeP1 nGensP1 nStabP1 (by rw [burnsideF48t_u52_card_P1', hl1, hl2])
     (u52n_take_all hp1) (fun j hj c hc => ?_) nTestP1 hx hx2 hxK hxx
   · have hc3 : c < 3 := by simpa [okP1, Nat.blt_eq] using hc
-    exact ⟨by omega, u52n_σ_mem_P1 hc3⟩
+    exact ⟨by omega, CFSG.ASVolI.burnsideF48t_u52_σ_mem_P1' hc3⟩
   · have := u52n_take_all (b := 2) (k := 3) (EW := SWP1) (by simpa [okB] using hp2) j hj c hc
     exact this
 
@@ -341,7 +329,7 @@ theorem u52n_yred {y : Equiv.Perm (Fin 462)}
     ∃ w ∈ burnsideF48t_u52YW,
       (burnsideF48s_ev (fun l : Fin 4 => burnsideF48t_u52σ l) w)⁻¹ * y ∈ burnsideF48t_u52K' := by
   obtain ⟨-, -, hl1, -, -, hl2, -, -, hp1, -, hp2⟩ := nPref
-  refine u52n_red (ok := okP2) (fun c hc => ?_) (fun c hc => u52n_σ_mem_P1 (by omega))
+  refine u52n_red (ok := okP2) (fun c hc => ?_) (fun c hc => CFSG.ASVolI.burnsideF48t_u52_σ_mem_P1' (by omega))
     nTreeP2 nGensP2 nStabP2 (by rw [burnsideF48t_u52_card_P2', hl1, hl2])
     (u52n_take_all hp1) (fun j hj c hc => ?_) nTestP2 hy hy1 hyK hyy
   · have hc' : c < 2 ∨ c = 3 := by

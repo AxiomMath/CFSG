@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLinearEquationElevenData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLinearEquationElevenProductFamily
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.End
 
 namespace CFSG
 end CFSG
@@ -49,87 +50,6 @@ universe u
 
 /-! ## 0. Generic quotient helpers -/
 
-/-- If `H ∩ N = ⊥` then the image of `H` in `G/N` has the same cardinal
-as `H`. -/
-public theorem subgroup_card_of_quotient_injective
-    {G : Type u} [Group G] [Finite G] (N : Subgroup G) [N.Normal]
-    (H : Subgroup G) (hHZ : H ⊓ N = ⊥) :
-    Nat.card (H.map (QuotientGroup.mk' N)) = Nat.card H := by
-  classical
-  let f : H → H.map (QuotientGroup.mk' N) := fun x =>
-    ⟨(QuotientGroup.mk' N) (x : G), Subgroup.mem_map.mpr ⟨x, x.2, rfl⟩⟩
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have hq : (QuotientGroup.mk' N) (x : G) = (QuotientGroup.mk' N) (y : G) :=
-      congrArg Subtype.val hxy
-    have hdiv : (x : G) / (y : G) ∈ N := (QuotientGroup.eq_iff_div_mem (N := N)).mp hq
-    have hxyH : (x : G) / (y : G) ∈ H := H.div_mem x.2 y.2
-    have hboth : (x : G) / (y : G) ∈ H ⊓ N := ⟨hxyH, hdiv⟩
-    have h1 : (x : G) / (y : G) = 1 := Subgroup.mem_bot.mp (by rwa [hHZ] at hboth)
-    exact div_eq_one.mp h1
-  have hsurj : Function.Surjective f := by
-    intro y
-    rcases Subgroup.mem_map.mp y.2 with ⟨x, hx, hxy⟩
-    refine ⟨⟨x, hx⟩, ?_⟩
-    apply Subtype.ext
-    exact hxy
-  exact (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
-
-/-- Unfolding of the conjugation action. -/
-private lemma conj_mul_eq {G : Type u} [Group G] (g x : G) :
-    (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := by
-  rfl
-
-/-- For `e ∈ E`, the quotient of the conjugate `H^e` agrees with the
-conjugate of the quotient. -/
-public theorem subgroup_quotient_conj_comm
-    {G : Type u} [Group G] (E : Subgroup G) (H : Subgroup G)
-    (hHle : H ≤ E) (e : E) :
-    ((H.map (MulAut.conj (e : G)).toMonoidHom).subgroupOf E).map
-        (QuotientGroup.mk' (Subgroup.center E)) =
-      ((H.subgroupOf E).map (QuotientGroup.mk' (Subgroup.center E))).map
-        (MulAut.conj (QuotientGroup.mk' (Subgroup.center E) e)).toMonoidHom := by
-  let q : E →* E ⧸ Subgroup.center E := QuotientGroup.mk' (Subgroup.center E)
-  apply Subgroup.ext
-  intro z
-  constructor
-  · intro hz
-    rcases Subgroup.mem_map.mp hz with ⟨w, hw, hwz⟩
-    have hwG : (w : G) ∈ H.map (MulAut.conj (e : G)).toMonoidHom := Subgroup.mem_comap.mp hw
-    rcases Subgroup.mem_map.mp hwG with ⟨x, hx, hxw⟩
-    let xE : E := ⟨(x : G), hHle hx⟩
-    refine Subgroup.mem_map.mpr ⟨q xE, ?_, ?_⟩
-    · exact Subgroup.mem_map.mpr ⟨xE, Subgroup.mem_comap.mpr hx, rfl⟩
-    · calc
-        (MulAut.conj (q e)).toMonoidHom (q xE)
-            = q e * q xE * (q e)⁻¹ := by exact conj_mul_eq (q e) (q xE)
-        _ = q (⟨(e : G) * (x : G) * (e : G)⁻¹,
-              E.mul_mem (E.mul_mem e.2 (hHle hx)) (E.inv_mem e.2)⟩ : E) := by
-              change q (e * xE * e⁻¹) = q e * q xE * (q e)⁻¹
-              rw [map_mul, map_mul, map_inv]
-        _ = q w := by
-              congr 1
-              simpa [Subtype.ext_iff, mul_assoc] using (conj_mul_eq (e : G) (x : G)).trans hxw
-        _ = z := hwz
-  · intro hz
-    rcases Subgroup.mem_map.mp hz with ⟨y, hy, hyz⟩
-    rcases Subgroup.mem_map.mp hy with ⟨x, hx, hxy⟩
-    have hxG : (x : G) ∈ H := Subgroup.mem_comap.mp hx
-    let exe : E := ⟨(e : G) * (x : G) * (e : G)⁻¹,
-      E.mul_mem (E.mul_mem e.2 (hHle hxG)) (E.inv_mem e.2)⟩
-    refine Subgroup.mem_map.mpr ⟨exe, ?_, ?_⟩
-    · exact Subgroup.mem_comap.mpr
-        (Subgroup.mem_map.mpr ⟨(x : G), hxG, by exact conj_mul_eq (e : G) (x : G)⟩)
-    · calc
-        q exe = q e * q ⟨(x : G), hHle hxG⟩ * (q e)⁻¹ := by
-          change q (e * ⟨(x : G), hHle hxG⟩ * e⁻¹) = q e * q ⟨(x : G), hHle hxG⟩ * (q e)⁻¹
-          rw [map_mul, map_mul, map_inv]
-        _ = (MulAut.conj (q e)).toMonoidHom (q ⟨(x : G), hHle hxG⟩) := by
-              exact (conj_mul_eq (q e) (q ⟨(x : G), hHle hxG⟩)).symm
-        _ = (MulAut.conj (q e)).toMonoidHom y := by rw [hxy]
-        _ = z := hyz
-
 /-! ## 1. The quotient orbit and the lifting map -/
 
 /-- The quotient orbit of the image `P̄₀` of `P0` in `Ē = E/Z(E)`; an
@@ -168,7 +88,7 @@ public theorem secondCase_linearEquation11_quotientFamilyMap_injective
       rcases R.2 with ⟨e, he⟩
       refine ⟨qbar e, ?_⟩
       rw [he]
-      rw [subgroup_quotient_conj_comm E P0 hP0leE e]⟩
+      rw [quotient_conj_comm E P0 hP0leE e]⟩
   have hleft : Function.LeftInverse img τ := by
     intro T
     apply Subtype.ext
@@ -181,7 +101,7 @@ public theorem secondCase_linearEquation11_quotientFamilyMap_injective
     calc
       ((P0.map (MulAut.conj (e : G)).toMonoidHom).subgroupOf E).map qbar
           = P0bar.map (MulAut.conj (qbar e)).toMonoidHom := by
-              rw [subgroup_quotient_conj_comm E P0 hP0leE e]
+              rw [quotient_conj_comm E P0 hP0leE e]
       _ = P0bar.map (MulAut.conj g).toMonoidHom := by rw [hq_e]
       _ = T.1 := hg.symm
   exact hleft.injective

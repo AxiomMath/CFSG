@@ -27,6 +27,9 @@ import CFSG.Goldschmidt.Steps.G310Core2
 import CFSG.Goldschmidt.Steps.G37Core
 import CFSG.Goldschmidt75.TheoremB
 import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -90,7 +93,7 @@ theorem card_fix_le_D4two {S : Type} [Group S] [Finite S] (hcen : Subgroup.cente
       CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exactNormalAut_eq_conj_of_charTwo
         hring2 a
     have hα1 : α' = MulAut.conj (g * d) * entrywiseAdjointAut Tag.D4 σ := by
-      rw [hα'eq, tri_d4Graph_zero, mul_one,
+      rw [hα'eq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one,
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz.exactNormalAut_D4_eq_mul, hd,
         map_mul, mul_assoc]
     have hu : MulAut.congr e β = MulAut.conj ((isoAdj K).symm (g * d)) *
@@ -99,7 +102,7 @@ theorem card_fix_le_D4two {S : Type} [Group S] [Finite S] (hcen : Subgroup.cente
         rw [hcongr]
         ext x
         simp [MulAut.congr_apply]
-      rw [h1, hα1, map_mul, tri_congr_conj]
+      rw [h1, hα1, map_mul, congr_conj']
     by_cases hI : MulAut.congr e β ∈
         LargeEvenInnSet (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4)))
     · exact hnin (tri_innDiagKind_of_recipe hperf hlam' hK hsR hnaR θ hI hind)
@@ -111,7 +114,7 @@ theorem card_fix_le_D4two {S : Type} [Group S] [Finite S] (hcen : Subgroup.cente
       exact hI (huniq u' hind' ▸ hu')
   ·
     have hK2 : Nat.card K = 2 := by simpa using hK
-    have hσ1 : σ = 1 := CFSG.ClassicalInvolution.Q3.TL4.Vtx.ringEquiv_eq_one_of_card_two hK2 σ
+    have hσ1 : σ = 1 := StandardType.ggOmW6dB_ringEquiv_eq_one hK2 σ
     subst hσ1
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, hφ3, hφout, ⟨eD⟩⟩ :=

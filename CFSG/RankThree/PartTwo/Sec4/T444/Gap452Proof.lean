@@ -12,6 +12,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -26,7 +30,7 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 abbrev L34 : Type := LinearFlag.projectiveSL 3 (GaloisField 2 2)
 
 theorem card_L34 : Nat.card L34 = 20160 :=
-  KFacts.L34.card_projectiveSL KFacts.L34.card_galoisField_two_two
+  KFacts.L34.card_projectiveSL card_galoisField_two_two
 
 instance isSimpleGroup_L34 : IsSimpleGroup L34 := by
   have := (CFSG.LinearGroups.linear_projective_simple (K := GaloisField 2 2) (n := 3)
@@ -34,7 +38,7 @@ instance isSimpleGroup_L34 : IsSimpleGroup L34 := by
   exact (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center 3 _)).isSimpleGroup
 
 theorem center_L34 : Subgroup.center L34 = ⊥ :=
-  LinearThreeFourOuter.center_projectiveSL_three_eq_bot KFacts.L34.card_galoisField_two_two
+  LinearThreeFourOuter.center_projectiveSL_three_eq_bot card_galoisField_two_two
 
 theorem exists_mul_ne_L34 : ∃ a b : L34, a * b ≠ b * a := by
   by_contra h
@@ -53,12 +57,12 @@ theorem exists_elementary_sixteen_L34 : ∃ E : Subgroup L34, (∀ x ∈ E, ∀ 
     (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 :=
   ⟨FieldFourCover.projRad (GaloisField 2 2) 0,
     fun _ hx _ hy => FieldFourCover.commute_of_mem_projRad 0 hx hy,
-    fun _ hx => FieldFourCover.sq_eq_one_of_mem_projRad KFacts.L34.card_galoisField_two_two 0 hx,
-    by rw [FieldFourCover.card_projRad, KFacts.L34.card_galoisField_two_two]⟩
+    fun _ hx => FieldFourCover.sq_eq_one_of_mem_projRad card_galoisField_two_two 0 hx,
+    by rw [FieldFourCover.card_projRad, card_galoisField_two_two]⟩
 
 theorem exists_exponent_three_card_nine_L34 :
     ∃ E : Subgroup L34, Monoid.exponent E ∣ 3 ∧ Nat.card E = 9 := by
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have := KFacts.L34.isElementaryAbelian_eZero hk
   exact ⟨KFacts.L34.eZero _, CFSG.IsElementaryAbelian.exponent_dvd_p 3 _,
     KFacts.L34.card_eZero hk⟩
@@ -79,13 +83,6 @@ theorem map_eq_one_of_commute {G M : Type*} [Group G] [Group.IsPerfect G] [Monoi
   rw [Group.IsPerfect.commutator_eq_top] at hle
   have := congrArg Units.val (MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g)))
   rwa [MonoidHom.coe_toHomUnits, Units.val_one] at this
-
-theorem eq_one_of_isSolvable_range {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (f : G →* H) (hs : Group.IsSolvable f.range) (g : G) : f g = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  rcases subsingleton_or_nontrivial f.range with h | h
-  · exact congrArg Subtype.val (Subsingleton.elim (⟨f g, g, rfl⟩ : f.range) 1)
-  · exact absurd hs (Group.IsPerfect.not_isSolvable f.range)
 
 structure IsL34Cover {G : Type*} [Group G] (π : G →* L34) : Prop where
   surjective : Function.Surjective π
@@ -812,7 +809,7 @@ theorem even_finrank_of_eq_neg_one {K V : Type*} [Field K] [AddCommGroup V] [Mod
 
 theorem factorization_card_L34_three : (Nat.card L34).factorization 3 = 2 := by
   rw [card_L34, show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -892,7 +889,7 @@ theorem IsL34Cover.false_of_rep [Finite G] (hπ : IsL34Cover π)
     · have h1 := hπ.rep_eq_one_of_finrank_le_two hp5 (by omega) ρ1 z
       rw [hz1'] at h1
       exact neg_one_ne_one_end h2p (by omega) h1
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨T⟩ : Nonempty (Sylow 3 G) := inferInstance
   set E : Subgroup L34 := (T : Subgroup G).map π with hEdef
@@ -1043,27 +1040,6 @@ theorem IsL34Cover.false_of_rep [Finite G] (hπ : IsL34Cover π)
 
 end Cover
 
-theorem exists_isPGroup_map_eq {H K : Type*} [Group H] [Group K] [Finite H] {q : ℕ}
-    [Fact q.Prime] {f : H →* K} (hf : Function.Surjective f) {E : Subgroup K}
-    (hE : IsPGroup q E) : ∃ P : Subgroup H, IsPGroup q P ∧ P.map f = E := by
-  set W := E.comap f with hW
-  let ψ : W →* E := (f.comp W.subtype).codRestrict E fun w => w.2
-  have hψ : Function.Surjective ψ := by
-    intro e
-    obtain ⟨x, hx⟩ := hf e
-    exact ⟨⟨x, show f x ∈ E by rw [hx]; exact e.2⟩, Subtype.ext hx⟩
-  obtain ⟨T⟩ : Nonempty (Sylow q W) := inferInstance
-  have htop : ((T.mapSurjective hψ : Sylow q E) : Subgroup E) = ⊤ :=
-    ((T.mapSurjective hψ).maximal_isPGroup.eq_of_ge (hE.to_subgroup ⊤) le_top).symm
-  rw [Sylow.coe_mapSurjective] at htop
-  refine ⟨(T : Subgroup W).map W.subtype, T.isPGroup.map _, le_antisymm ?_ ?_⟩
-  · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact w.2
-  · intro e he
-    have : (⟨e, he⟩ : E) ∈ (T : Subgroup W).map ψ := htop ▸ Subgroup.mem_top _
-    obtain ⟨w, hw, hwe⟩ := this
-    exact ⟨w, ⟨w, hw, rfl⟩, congrArg Subtype.val hwe⟩
-
 theorem frattiniAction_conjNormal_eq_one {X : Type*} [Group X] {R : Subgroup X} [R.Normal]
     {D : Subgroup R} [D.Characteristic] {a : X}
     (ha : ∀ d ∈ D, a * ((d : R) : X) * a⁻¹ = d) :
@@ -1136,7 +1112,7 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
   obtain ⟨-, hWcomm, hWpow⟩ := SectionRank.Ccomm.frattini_quotient_elementary hDp
   have hWp : IsPGroup p (D ⧸ frattini D) := fun x => ⟨1, by rw [pow_one, hWpow]⟩
   obtain ⟨n, hn⟩ := hWp.exists_card_eq
-  obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWcomm hWpow hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hn
   let φ : X →* Module.End (ZMod p) (Fin n → ZMod p) :=
     { toFun := fun x => coordLin e (α x)
       map_one' := by rw [map_one, coordLin_one]; rfl
@@ -1206,7 +1182,7 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨E16, hE16c, hE16sq, hE16card⟩ := exists_elementary_sixteen_L34
   have hE16p : IsPGroup 2 E16 := IsPGroup.of_card (n := 4) (by rw [hE16card]; norm_num)
-  obtain ⟨P, hP2, hPE⟩ := exists_isPGroup_map_eq hπYs hE16p
+  obtain ⟨P, hP2, hPE⟩ := exists_isPGroup_map_eq_of_surjective hπYs hE16p
   by_cases hCodd : Odd (Nat.card C)
   ·
     have hPC : ∀ x ∈ P, πY x = 1 → x = 1 := by

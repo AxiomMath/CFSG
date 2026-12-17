@@ -12,10 +12,6 @@ open Equiv
 
 variable {G : Type} [Group G]
 
-theorem conjAct_apply_coe (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) (w : ↥W) :
-    ((conjAct W g w : ↥W) : G) = (g : G) * w * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe W (Subgroup.inclusion le_rfl g) w
-
 structure Data (K W : Subgroup G) : Type where
   normalizes : K ≤ Subgroup.normalizer (W : Set G)
   q : ↥K →* ↥(alternatingGroup (Fin 5))
@@ -79,10 +75,6 @@ theorem ofAdd_mem_coreMod {x : Fin 5 → ZMod 2} (hx : x ∈ ev5) :
     Multiplicative.ofAdd x ∈ G6.coreMod 5 := by
   rw [G6.mem_coreMod]
   exact mem_ev5.1 hx
-
-theorem conjAct_eq_one_iff (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) :
-    conjAct W g = 1 ↔ (g : G) ∈ Subgroup.centralizer (W : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
 
 @[expose] def coord (y : ↥(FFModel.altDn 5).sec) : Fin 5 → ZMod 2 :=
   Multiplicative.toAdd (show G6.PermMod 5 from y.1)
@@ -168,10 +160,10 @@ theorem exists_data {K W : Subgroup G} (h : IsA5ModuleUnder K W) : Nonempty (Dat
         exact π.map_one
       have h3 := congrArg Subtype.val h2
       rw [hfW] at h3
-      exact (conjAct_eq_one_iff W ⟨k, hKW k.2⟩).1 h3
+      exact (U3.GC137.conjAct_eq_one_iff_gc W ⟨k, hKW k.2⟩).1 h3
     · intro h1
       have h2 : fW k = 1 :=
-        Subtype.ext (by rw [hfW]; exact (conjAct_eq_one_iff W ⟨k, hKW k.2⟩).2 h1)
+        Subtype.ext (by rw [hfW]; exact (U3.GC137.conjAct_eq_one_iff_gc W ⟨k, hKW k.2⟩).2 h1)
       apply hπi
       rw [hπq, h2]
       exact π.map_one.symm
@@ -219,7 +211,7 @@ theorem exists_data {K W : Subgroup G} (h : IsA5ModuleUnder K W) : Nonempty (Dat
       apply Subtype.ext
       apply Subtype.ext
       rw [hπq, hfW]
-      exact conjAct_apply_coe W ⟨k, hKW k.2⟩ ⟨w, hw⟩
+      exact M22F.conjAct_apply_m22f W ⟨k, hKW k.2⟩ ⟨w, hw⟩
     rw [h2] at h1
     have h3 := congrArg e₀ h1
     rw [he₀] at h3
@@ -229,3 +221,16 @@ theorem exists_data {K W : Subgroup G} (h : IsA5ModuleUnder K W) : Nonempty (Dat
     exact coord_act (q k) m _
 
 end CFSG.Quasithin.H13.A5Mod
+
+end
+
+namespace CFSG.Quasithin.H13.A5Mod.Data
+variable {G : Type} [Group G] {K : Subgroup G} {W : Subgroup G} (d : Data K W)
+
+public theorem β_one : d.β 1 = 0 := by
+  have h := d.β_mul 1 W.one_mem 1 W.one_mem
+  rw [mul_one] at h
+  have h2 : d.β 1 + d.β 1 = d.β 1 + 0 := by rw [← h, add_zero]
+  exact add_left_cancel h2
+
+end CFSG.Quasithin.H13.A5Mod.Data

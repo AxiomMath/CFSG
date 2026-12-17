@@ -95,7 +95,7 @@ theorem u58_no_four_fix_u42 (hC : U58OddCentralizer)
   have hWkscm : CFSG.Open.StatedClassicalModel Wk .PSU 4 2 1 :=
     hWkB.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags])
   have hWksimple : IsSimpleGroup Wk :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWkscm
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWkscm
   have hWkcard : Nat.card Wk = 25920 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hWkscm
   have hWkZ : Wk ⊓ Subgroup.center K = ⊥ := by

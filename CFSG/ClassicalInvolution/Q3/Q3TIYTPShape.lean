@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLKLink
 public import CFSG.ClassicalInvolution.Q3.Q3TIYTPCore
 public import CFSG.ClassicalInvolution.Q3.Q3TY1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -48,7 +50,7 @@ theorem fund_eq_top_of_central_image {c : CompData} (hv : c.Valid) (ψ : c.G →
   · exfalso
     subst hc
     have hcen' : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 = ⊥ :=
-      center_m11_eq_bot m11Facts
+      center_m11_eq_bot MilestoneAssembly.m11Facts
     have hr : r ∈ Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 := by
       rw [Subgroup.mem_center_iff]
       intro y
@@ -76,7 +78,7 @@ theorem isolated_of_involution_eq (h3 : OddThreeFreeInput) (hR : RouteD3Setup K 
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z := h3 G K z hR
   have hnab := routeD3_nonabelian hR
   have hznc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnab hR.cls.ne_one
+    not_subset_center_of_ne_one hnab hR.cls.ne_one
   obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {z} hznc
   have hNf : locImg (conjClass3 K) z N ∈ locFamily (conjClass3 K) z :=
     mem_locFamily_iff.mpr ⟨N, hN, rfl⟩
@@ -121,7 +123,7 @@ theorem exists_member_involution_ne (hR : RouteD3Setup K z) :
   push Not at hno
   have hnab := routeD3_nonabelian hR
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨⟨1, conjSub_one K⟩, isSubnormal_le hR.cls.subnormal⟩
+    ⟨⟨1, conjSub_one K⟩, IsSubnormal.le hR.cls.subnormal⟩
   have hz : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, z ∈ N := by
     intro N hN
     obtain ⟨w, hw⟩ := hR.inClass.classical N hN.1
@@ -140,7 +142,7 @@ theorem exists_member_involution_ne (hR : RouteD3Setup K z) :
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subgroup.mem_centralizer_singleton_iff.mp (htop (Subgroup.mem_top g))
-  exact Balance.not_subset_center_of_ne_one hnab hR.cls.ne_one (Set.singleton_subset_iff.mpr hzc)
+  exact not_subset_center_of_ne_one hnab hR.cls.ne_one (Set.singleton_subset_iff.mpr hzc)
 
 theorem mem_sup_iff_of_commutes {K T : Subgroup G} (hKT : Commutes K T) {x : G} (hx : x ∈ K ⊔ T) :
     ∃ k ∈ K, ∃ t ∈ T, x = k * t := by
@@ -170,7 +172,7 @@ theorem exists_twinElt_of_productElt (hz : IsClassicalMember3 K z) (hzT : IsClas
     (hu2 : orderOf u = 2) (huK : u ∉ K) (huT : u ∉ T) : ∃ e : TwinElt K T z, e.u = u := by
   obtain ⟨k, hk, t', ht', rfl⟩ := mem_sup_iff_of_commutes hKT hu
   have hz2 : z * z = 1 := hz.isCentralInvolution.sq
-  have huu : (k * t') * (k * t') = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hu2
+  have huu : (k * t') * (k * t') = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hu2
   have hkt : k * t' = t' * k := hKT k hk t' ht'
   have hsq : (k * k) * (t' * t') = 1 := by
     calc (k * k) * (t' * t') = k * (k * t') * t' := by group

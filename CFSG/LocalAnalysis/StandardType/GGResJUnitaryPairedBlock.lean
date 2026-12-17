@@ -27,6 +27,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkUSplitOddE
 public import CFSG.GroupTheory.WeirSylow.CrossRankUnitary
 public import CFSG.GroupTheory.WeirSylow.UniqueE27Symplectic
 public import CFSG.GroupTheory.ElemAbelianRank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -46,15 +47,6 @@ theorem two_le_of_three_dvd_two_pow_sub_one {f : ℕ} {K : Type} [Field K]
       omega
     · norm_num at h
   · exact hf
-
-theorem not_three_dvd_two_pow_add_one {f : ℕ} (h : 3 ∣ 2 ^ f - 1) :
-    ¬ 3 ∣ 2 ^ f + 1 := by
-  intro h3
-  have hsub := Nat.dvd_sub h3 h
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_pow _ _ (by norm_num)
-  have h2 : 3 ∣ 2 := by
-    rwa [show 2 ^ f + 1 - (2 ^ f - 1) = 2 by omega] at hsub
-  norm_num at h2
 
 theorem finrank_rng_eq_two_of_three_dvd_sub_one {f n : ℕ} {K : Type} [Field K] [Finite K]
     (h : UnitaryFieldData 2 f K) {A : Subgroup ↥(unitarySU 2 f K n)}
@@ -139,7 +131,7 @@ theorem exists_maxElemAb_of_normalizedFamily {G : Type} [Group G] [Finite G]
   obtain ⟨P, hPmax, hUP⟩ :=
     OrdPNsU.exists_maxElemAb_containing (f := f) (n := n) (K := K)
       (p := 3) hK Nat.prime_three (by norm_num)
-      (not_three_dvd_two_pow_add_one hpq) U hpow hcomm
+      (tw3m_not_three_dvd_add_one hpq) U hpow hcomm
   let Q : Subgroup ↥(unitarySU 2 f K n) := Subgroup.closure (Set.range U)
   have hQ_le_P : Q ≤ P := by
     rw [Subgroup.closure_le]
@@ -206,7 +198,7 @@ theorem exists_maxElemAb_of_actualActors {G : Type} [Group G] [Finite G]
         (∀ p ∈ P, φ p = 1 → p = 1) := by
   classical
   have hn : 1 ≤ n := by omega
-  have hpq' : ¬ 3 ∣ 2 ^ f + 1 := not_three_dvd_two_pow_add_one hpq
+  have hpq' : ¬ 3 ∣ 2 ^ f + 1 := tw3m_not_three_dvd_add_one hpq
   obtain ⟨U, hpow, hcomm, hactU⟩ :=
     CFSG.StandardType.ResJUnitaryActor.exists_normalizedFamily_of_commuting_actors
       (f := f) (n := n) (K := K) hK hPerf hBs φ hker Y hYiso hYact hpq' hn hn3
@@ -532,7 +524,7 @@ private theorem GGResHyp.exists_opposite_unitary_setup
   obtain ⟨U, hpow, hcomm, hactU⟩ :=
     CFSG.StandardType.ResJUnitaryActor.exists_normalizedFamily_of_commuting_actors
       (f := f) (n := d) (K := F) hU hPerf hBs φU hφUker A hAiso hYact
-      (not_three_dvd_two_pow_add_one hpqF) (by omega) hd3
+      (tw3m_not_three_dvd_add_one hpqF) (by omega) hd3
   let hN0 : Bs ≤ Subgroup.normalizer (J : Set G) := GGResHyp.Bs_le_normalizer_J hH
   have hA9 : 9 ≤ Nat.card (ggGamma J hN0).range := by
     simpa using GGResHyp.sq_le_card_gamma_J (p := 3) hH
@@ -597,7 +589,7 @@ private theorem GGResHyp.exists_opposite_unitary_setup
     have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
     have hq : 2 ^ f = 3 * k + 1 := by omega
     rw [hq, Nat.add_comm (3 * k) 1, Nat.add_mul_mod_self_left]
-  have hord := CFSG.GroupTheory.WeirSylow.orderOf_neg_natCast_zmod_three_of_mod_eq_one hmod
+  have hord := orderOf_neg_natCast_mod_three hmod
   have htop_le_r : CFSG.Open.pRank 3 (⊤ : Subgroup (unitarySU 2 f F d)) ≤ r := by
     have hbound := CFSG.GroupTheory.WeirSylow.pRank_top_statedSU_le (p := 3) (L := F)
       (q := 2 ^ f) (n := d) (by norm_num) hFcard hnotdvd (by omega)

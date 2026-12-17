@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -115,13 +117,13 @@ theorem step1623E4_of :
     exact le_antisymm hWR (hmin ⟨hWQ, hW1⟩ hWR)
   have hRC : R ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ := by
     refine hno _ ⟨fun x hx => ?_, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
-      (hR2.to_le inf_le_left), le_normalizer_inf hAR
+      (hR2.to_le inf_le_left), le_normalizer_inf' hAR
         (h.A_le_centralizer.trans Subgroup.le_normalizer)⟩
-    exact Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hx.2
+    exact mem_normalizer_zpowers_uc6b hx.2
   have hcR : c ∈ Subgroup.normalizer (R : Set G) := hAR h.mem_A
   have hZ : (Subgroup.center ↥R).map R.subtype = R := by
     refine hdich _ (Subgroup.map_subtype_le _)
-      (hAR.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (hAR.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
     have : Nontrivial ↥R := (Subgroup.nontrivial_iff_ne_bot R).mpr hR1
     have hc := hR2.center_nontrivial
     intro hbot
@@ -231,7 +233,7 @@ theorem step1623E4_of :
       (Subgroup.mem_centralizer_iff.mp hcB.2 x hx)
   have hEB : ∀ E ≤ A, 9 ≤ Nat.card E → E ⊓ B ≠ ⊥ := by
     intro E hEA hE9 hEB
-    have hEel : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_of_le h.isElemAbelian hEA
+    have hEel : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian hEA
     have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 3 1
       Nat.prime_three E R ⟨hEel.1, hEel.2⟩ (by norm_num; exact hE9) (hEA.trans hAR)
       (by rw [hk]; exact Nat.Coprime.pow_right k (by norm_num))
@@ -246,7 +248,7 @@ theorem step1623E4_of :
       (show A ≤ Subgroup.centralizer (D : Set G) from fun y hy =>
         Subgroup.mem_centralizer_iff.mpr fun d hd => h.commute (hEA (hDE hd)) hy).trans
         Subgroup.le_normalizer
-    have hRD := hdich _ inf_le_left (le_normalizer_inf hAR hAD) (fun hb => hne (le_of_eq hb))
+    have hRD := hdich _ inf_le_left (le_normalizer_inf' hAR hAD) (fun hb => hne (le_of_eq hb))
     have hDB : D ≤ E ⊓ B := by
       refine le_inf hDE fun d hd => ⟨hEA (hDE hd), Subgroup.mem_centralizer_iff.mpr ?_⟩
       intro x hx

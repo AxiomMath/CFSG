@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDCoxMat
 public import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterD
 public import CFSG.LocalAnalysis.StandardType.GGOrthRk1GenComb
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,10 +21,7 @@ private lemma plh_prod_sign_pair (m : ℕ) {a b : Fin m} (hab : a ≠ b) :
   rw [Fintype.prod_ite_mem, Finset.prod_pair hab]
   decide
 
-private lemma plh_sq_unit {x : ZMod 3} (h : x = 1 ∨ x = -1) : x * x = 1 := by
-  rcases h with h | h <;> rw [h] <;> decide
-
-private lemma plh_dTau_action (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) (i : Fin m) :
+public lemma plh_dTau_action (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) (i : Fin m) :
     dTau m ε a b (dBasis m i) =
       (if ε then (if i = a ∨ i = b then (-1 : ZMod 3) else 1) else 1) •
         dBasis m (Equiv.swap a b i) := by
@@ -127,3 +125,42 @@ theorem dEven_equiv {m : ℕ} (hm : 4 ≤ m) :
 end CFSG.StandardType.QTwo
 
 end
+
+namespace CFSG.StandardType.QTwo
+
+public theorem plh_e_simple_of_lt {m : ℕ} {e : (ggCoxeterMatrixD m).Group ≃* dEven m}
+    (he : IsDEquiv m e) {j : Fin m} (hj : j.val + 1 < m) :
+    ((e ((ggCoxeterMatrixD m).simple j) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
+      dTau m false j ⟨j.val + 1, hj⟩ := by
+  have hdec : decide (j.val + 1 = m) = false := by
+    have hne : j.val + 1 ≠ m := by omega
+    simp [hne]
+  have hlo : OrthTorus.simpleLo j = j := Fin.ext (OrthTorus.simpleLo_of_lt hj)
+  have hhi : OrthTorus.simpleHi j = ⟨j.val + 1, hj⟩ :=
+    Fin.ext (OrthTorus.simpleHi_of_lt hj)
+  rw [he j, hdec, hlo, hhi]
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.QTwo.Sl
+
+public theorem _root_.CFSG.StandardType.QTwo.qtwoDB20_dSign_mem_dEven (m : ℕ) {a b : Fin m} (hab : a ≠ b) : dSign m a b ∈ dEven m := by
+  have h := (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m (Equiv.swap a b)))
+    (dTau_mem_dEven m true hab)
+  have hdt : (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b = dSign m a b := by
+    simp [dTau]
+  rwa [hdt] at h
+
+end CFSG.StandardType.QTwo.Sl
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+variable {m : ℕ}
+
+public theorem dSign_mem_dEven {a b : Fin m} (hab : a ≠ b) : dSign m a b ∈ dEven m := by
+  have h : dSign m a b = (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b := by
+    rw [dTau, ite_eq_left rfl, ← mul_assoc, inv_mul_cancel, one_mul]
+  rw [h]
+  exact (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m _)) (dTau_mem_dEven m true hab)
+
+end CFSG.StandardType.QTwo

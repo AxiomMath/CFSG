@@ -6,6 +6,7 @@ import TauCeti.LinearAlgebra.Matrix.OneSubVecMulVec
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.RingTheory.QuadraticAlgebra
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,37 +15,6 @@ open Matrix LinearMap
 namespace CFSG.LocalAnalysis.WeakClosure81.PSLOuter
 
 variable {k : Type*} [Field k] [Finite k] {n : ℕ}
-
-private theorem exists_sq_add_sq_of_finite_field (hk : ringChar k ≠ 2) (μ : k) :
-    ∃ b s : k, b ^ 2 + s ^ 2 = μ := by
-  classical
-  have h2 : (2 : k) ≠ 0 := Ring.two_ne_zero hk
-  by_cases h : IsSquare (-1 : k)
-  · obtain ⟨i, hi⟩ := h
-    refine ⟨(μ + 1) / 2, i * (μ - 1) / 2, ?_⟩
-    have hi2 : i ^ 2 = -1 := by rw [pow_two]; exact hi.symm
-    field_simp
-    ring_nf
-    rw [hi2]
-    ring
-  · let hfact : Fact (∀ r : k, r ^ 2 ≠ (-1 : k) + 0 * r) := ⟨by
-      intro r hr
-      apply h
-      refine ⟨r, ?_⟩
-      have hr' : r * r = -1 := by
-        rw [← pow_two]
-        simpa using hr
-      exact hr'.symm⟩
-    let hfield : Field (QuadraticAlgebra k (-1 : k) 0) :=
-      @QuadraticAlgebra.instField k _ (-1) 0 hfact
-    let hfin : Finite (QuadraticAlgebra k (-1 : k) 0) :=
-      Module.finite_of_finite k
-    obtain ⟨y, hy⟩ := @FiniteField.norm_surjective k (QuadraticAlgebra k (-1 : k) 0)
-      (inferInstance : Field k) hfield
-      (inferInstance : Algebra k (QuadraticAlgebra k (-1 : k) 0)) hfin μ
-    refine ⟨y.re, y.im, ?_⟩
-    rw [Algebra.norm_quadraticAlgebra_apply, QuadraticAlgebra.norm_def] at hy
-    simpa [pow_two] using hy
 
 omit [Finite k] in
 private lemma reflection_isometry {Φ : Matrix (Fin n) (Fin n) k} (hΦt : Φᵀ = Φ)
@@ -160,7 +130,7 @@ theorem orth_conj_or_inverted_unipotent_of_not_sq (hk : ringChar k ≠ 2) {n : �
       _ = (w ᵥ* (Aᵀ * Φ)) ⬝ᵥ v := Matrix.dotProduct_mulVec w (Aᵀ * Φ) v
       _ = ((A.mulVec w) ᵥ* Φ) ⬝ᵥ v := by rw [← Matrix.vecMul_mulVec]
       _ = (A.mulVec w) ⬝ᵥ Φ.mulVec v := (Matrix.dotProduct_mulVec (A.mulVec w) Φ v).symm
-  obtain ⟨b, s, hbs⟩ := exists_sq_add_sq_of_finite_field hk μ
+  obtain ⟨b, s, hbs⟩ := finite_odd_field_two_squares hk μ
   have hs : s ≠ 0 := by
     intro hs0
     apply hμ

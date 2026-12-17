@@ -43,7 +43,7 @@ variable {G : Type} [Group G] {Ψ : SL2F3 × SL2F3 →* G}
 theorem NrKer.twoCoreIn_range (h : NrKer Ψ) : twoCoreIn Ψ.range = nrQ Ψ := by
   refine le_antisymm (fun x hx => ?_) (le_twoCoreIn_of_normal nrQ_le_range ?_ ?_)
   · obtain ⟨m, hm⟩ := isPGroup_twoCoreIn Ψ.range ⟨x, hx⟩
-    refine h.mem_nrQ_of_two_pow (twoCoreIn_le_self _ hx) (m := m) ?_
+    refine h.mem_nrQ_of_two_pow (twoCoreIn_le _ hx) (m := m) ?_
     simpa using congrArg Subtype.val hm
   · intro g
     refine ⟨2, Subtype.ext ?_⟩

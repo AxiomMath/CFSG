@@ -561,11 +561,6 @@ theorem invS_sum (c k : ℕ) : invS c k = ∑ i ∈ Finset.range k, i * 16 ^ rd 
     rw [Nat.shiftLeft_eq, pow_mul, ih, Finset.sum_range_succ]
     norm_num
 
-theorem encF_sum (a : ℕ → ℕ) (k : ℕ) : encF a k = ∑ i ∈ Finset.range k, a i * 16 ^ i := by
-  induction k with
-  | zero => simp [encF_zero]
-  | succ k ih => rw [encF_succ, ih, Finset.sum_range_succ]
-
 theorem enc_inv (σ : P10) : enc σ⁻¹ = invPK (enc σ) := by
   rw [enc, invPK, encF_sum, invS_sum, Finset.sum_range, Finset.sum_range]
   refine (Equiv.sum_comp σ _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)

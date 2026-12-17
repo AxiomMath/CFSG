@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5TripleData
 public import CFSG.Quasithin.H13.A5RowsAlt
 public import CFSG.Quasithin.H13.A5Semilinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,24 +61,6 @@ theorem eq_conj_of_mk_eq (hperf : commutator X = ⊤) (α : MulAut X) (y : X)
   rw [MulAut.conj_apply]
   calc α x = (y * x * y⁻¹) * ((y * x * y⁻¹)⁻¹ * α x) := by group
     _ = y * x * y⁻¹ := by rw [h1, mul_one]
-
-omit [Finite X] in
-theorem commutator_mul_central_left {a b z : X} (hz : z ∈ Subgroup.center X) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-omit [Finite X] in
-theorem commutator_mul_central_right {a b z : X} (hz : z ∈ Subgroup.center X) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 omit [Finite X] in
 theorem commutator_inv_left_of_central {x y : X} (hc : ⁅x, y⁆ ∈ Subgroup.center X) :
@@ -138,19 +121,11 @@ theorem injective_27 {x y z : X} (hz : z ∈ Subgroup.center X) (hz3 : orderOf z
   exact Prod.ext rfl (Prod.ext rfl (Fin.ext h3))
 
 
-omit [Finite X] in
-theorem card_of_isHat (hX : IsHat X ↥(alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
-  obtain ⟨-, hZ3, ⟨θ⟩⟩ := hX
-  have h1 := (Subgroup.center X).card_mul_index
-  rw [hZ3, Subgroup.index, Nat.card_congr θ.toEquiv, nat_card_alternatingGroup,
-    Nat.card_fin] at h1
-  exact h1.symm.trans (by decide)
-
 theorem inv_center_of_outer (hX : IsHat X ↥(alternatingGroup (Fin 6))) (α : MulAut X)
     (hα2 : α * α = 1) (hout : ∀ y : X, α ≠ MulAut.conj y) (S : Subgroup X)
     (hS : Nat.card S = 8) (hSα : ∀ s ∈ S, α s = s) :
     ∀ z ∈ Subgroup.center X, α z = z⁻¹ := by
-  have hX1080 := card_of_isHat hX
+  have hX1080 := card_hat_six hX
   obtain ⟨hq, hZ3, ⟨θ⟩⟩ := hX
   have hperf : commutator X = ⊤ := Group.isPerfect_def.mp hq.1
   have hZpow : ∀ z ∈ Subgroup.center X, z ^ 3 = 1 := fun z hz => by
@@ -246,7 +221,7 @@ theorem inv_center_of_outer (hX : IsHat X ↥(alternatingGroup (Fin 6))) (α : M
       rw [map_commutatorElement]
       have e1 : α x = x⁻¹ * (x * α x) := by group
       have e2 : α y = y * (y⁻¹ * α y) := by group
-      rw [e1, e2, commutator_mul_central_left hz₁, commutator_mul_central_right hz₂,
+      rw [e1, e2, commutator_mul_central_left hz₁, commutator_mul_center_right hz₂,
         commutator_inv_left_of_central hcZ]
     have hc1 : ⁅x, y⁆ ≠ 1 := by
       intro hc
@@ -408,10 +383,10 @@ theorem factTripleA6Row1321 : FactTripleA6Row1321 := by
   have hGL : G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
     hB4.2.1 ▸ le_normalizer_quasithinGenFitting G
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let eπ : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   have hHatL : IsHat ↥L ↥(alternatingGroup (Fin 6)) := IsHat.of_mulEquiv eπ hHat
-  have hL1080 : Nat.card ↥L = 1080 := card_of_isHat hHatL
+  have hL1080 : Nat.card ↥L = 1080 := card_hat_six hHatL
   obtain ⟨E₀, hE₀⟩ := G64.RealizesVia.exists_secEquiv (D := FFModel.nat Γ₀) rfl hπ
   let E : V ≃* Multiplicative (Fin 3 → K) := E₀.trans Subgroup.topEquiv
   have hE : ∀ (γ : ↥Γ₀) (w : V), Multiplicative.toAdd (E (((π γ : ↥L) : MulAut V) w)) =

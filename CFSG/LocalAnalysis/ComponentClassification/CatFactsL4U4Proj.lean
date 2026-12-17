@@ -2,32 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Order
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInvolutionStructure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.CatFactsL4U4
 
 open Matrix CFSG.ComponentClassification.CatalogueBProjectiveInvolution
-
-theorem mem_of_index_le_two {G : Type*} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
-    (hN : N.index ≤ 2) {x : G} (hx : Odd (orderOf x)) : x ∈ N := by
-  have hi0 : N.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  set y : G ⧸ N := QuotientGroup.mk x with hy
-  have h1 : orderOf y ∣ orderOf x := orderOf_map_dvd (QuotientGroup.mk' N) x
-  have h2 : orderOf y ∣ N.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard y
-  have hodd : Odd (orderOf y) := Odd.of_dvd_nat hx h1
-  have hy1 : orderOf y = 1 := by
-    have hle : orderOf y ≤ 2 := (Nat.le_of_dvd (by omega) h2).trans hN
-    rcases Nat.lt_or_ge (orderOf y) 2 with h | h
-    · have : 0 < orderOf y := hodd.pos
-      omega
-    · have : orderOf y = 2 := le_antisymm hle h
-      rw [this] at hodd
-      exact absurd hodd (by decide)
-  have : y = 1 := orderOf_eq_one_iff.1 hy1
-  exact (QuotientGroup.eq_one_iff x).1 this
 
 variable {F : Type*} [Field F] [Fintype F]
 
@@ -111,11 +92,11 @@ theorem not_isSquare_of_comm_odd_order {n s e : ℕ} (hn : 2 ≤ n) (hq : Odd (F
     (by rw [hBg]; exact hgs)
   have hBm : (B ^ m) ^ s = 1 := Subtype.ext (by simpa using hm1)
   have he1 : (eC (B ^ m)).1 = 1 := by
-    apply eq_one_of_pow_eq_one_of_not_dvd hs
+    apply eq_one_of_pow_prime hs
       (not_dvd_card_GL hs hs2 hsq (by omega))
     rw [← Prod.pow_fst, ← map_pow, hBm, map_one, Prod.fst_one]
   have he2 : (eC (B ^ m)).2 = 1 := by
-    apply eq_one_of_pow_eq_one_of_not_dvd hs
+    apply eq_one_of_pow_prime hs
       (not_dvd_card_GL hs hs2 hsq (by omega))
     rw [← Prod.pow_snd, ← map_pow, hBm, map_one, Prod.snd_one]
   have hBm1 : B ^ m = 1 := eC.injective (by rw [map_one]; exact Prod.ext he1 he2)

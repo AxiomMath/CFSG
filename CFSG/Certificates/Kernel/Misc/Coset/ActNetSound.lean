@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.Coset.ActNet
 public import CFSG.Certificates.Kernel.Misc.Coset.ActSound
 public import CFSG.Certificates.Kernel.YModel.NetSem
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,7 +15,7 @@ theorem lineL_succ (A : ℕ → ℕ) (L c m : ℕ) :
     lineL A L c (m + 1) = lineL A L c m ||| (A (m * L + c) <<< (32 * m)) := by
   have e : lineL A L c (m + 1) = CFSG.KC.Loop.strictN (lineL A L c m) (fun a => Nat.lor a
       (Nat.shiftLeft (A (Nat.add (Nat.mul m L) c)) (Nat.mul (nat_lit 32) m))) := rfl
-  rw [e, CFSG.KC.Benes.strictN_eq]
+  rw [e, KS.Ord.strictN_eqO]
   rfl
 
 theorem lineL_spec (A : ℕ → ℕ) (L c : ℕ) : ∀ m, (∀ i < m, A (i * L + c) < 2 ^ 32) →
@@ -83,14 +84,10 @@ theorem relsOK_mem' {k m : ℕ} {Nf : ℕ → ℕ} : ∀ {rels : List (List ℕ)
 theorem walk_cons (A : ℕ → ℕ) (L c : ℕ) (r : List ℕ) (x : ℕ) :
     walk A L (c :: r) x = walk A L r (step A L x c) := rfl
 
-theorem brec_true' {a b : Bool} (ha : a = true) (hb : b = true) : (Bool.rec false b a : Bool) = true := by
-  subst ha
-  exact hb
-
 theorem allR_of {lo : ℕ} {p : ℕ → Bool} : ∀ n, (∀ x, lo ≤ x → x < lo + n → p x = true) →
     allR lo n p = true
   | 0, _ => rfl
-  | n + 1, h => brec_true' (h _ (by simp only [Nat.add_eq]; omega) (by simp only [Nat.add_eq]; omega))
+  | n + 1, h => oBandI (h _ (by simp only [Nat.add_eq]; omega) (by simp only [Nat.add_eq]; omega))
       (allR_of n fun x h1 h2 => h x h1 (by omega))
 
 section
@@ -149,7 +146,7 @@ theorem pointOK_all_of {rels : List (List ℕ)} (hk : k ≤ 32) (hN : N ≤ 2 ^ 
   unfold pointOK at hPx ⊢
   obtain ⟨p1, hp⟩ := CFSG.KC.Benes.andB_true hPx
   obtain ⟨p2, -⟩ := CFSG.KC.Benes.andB_true hp
-  refine brec_true' p1 (brec_true' p2 (relsAt_of fun r hr => ?_))
+  refine oBandI p1 (oBandI p2 (relsAt_of fun r hr => ?_))
   have hid := relsOK_mem' h3 (r.map invC) (by rw [invRels_eq]; exact List.mem_map_of_mem hr)
   have hwf := eq_of_idP (acts_wordAp hv (r.map invC)) (acts_id k k) hid
   obtain ⟨e1, e2⟩ := wF_walk hL hb r (hcodes r hr) x hx'

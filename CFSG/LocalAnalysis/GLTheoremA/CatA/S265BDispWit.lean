@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BRank
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HStdList
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Count
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -100,7 +101,7 @@ private theorem lieQuot_of_twE6 {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup
     | twistedE6 q =>
       have := f.injective.nontrivial
       obtain ⟨e⟩ := HStdList.centerQuot_equiv_of_pSimple hS f
-      exact ⟨⟨.twistedE6 q, hv⟩, I1431C2.cl_primePower_card_two (q := q) hi, ⟨e⟩⟩
+      exact ⟨⟨.twistedE6 q, hv⟩, primePower_card_two (Q := q) hi, ⟨e⟩⟩
     | _ => exact hi.elim
   | _ => exact hi.elim
 
@@ -117,7 +118,7 @@ theorem QSNL.false_of_twE6_u5two (hBal : Bal209TwoInnerCompType) (hLOB : LieOrde
   by_cases hin : ∃ k ∈ S, k⁻¹ * d₀ ∈ Subgroup.centralizer (S : Set Ω)
   ·
     have hdS : d₀ ∉ Subgroup.centralizer (S : Set Ω) := fun h =>
-      hdx ((hc.centB d₀ (hDB hd₀)).1 (CFSG.LocalAnalysis.GLTheoremA.centMod_of_mem_centralizer h))
+      hdx ((hc.centB d₀ (hDB hd₀)).1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer h))
     obtain ⟨⟨e, hv⟩, he, ⟨g⟩⟩ := hBal Ω S d₀ hc.quasi (lieQuot_of_twE6 hc.comp hc.quasi hS)
       hd3 hdS hin K hKc
     have h13 := CatDistinct.card_isU5two hLOB hK

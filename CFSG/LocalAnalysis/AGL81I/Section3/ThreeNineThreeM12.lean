@@ -111,7 +111,7 @@ theorem false_of_threeNineHyp_M12
   obtain ⟨e⟩ := hK
   dsimp only [CFSG.Blueprint.NativeSporadic.Carrier] at e
   have hcard : Nat.card ↥K = 95040 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Schreier.m12_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M12
   have hZ : Subgroup.center ↥K = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -120,7 +120,7 @@ theorem false_of_threeNineHyp_M12
       intro y
       have := hz (e.symm y)
       rw [← e.apply_symm_apply y, ← map_mul, ← map_mul, this]
-    rw [CFSG.ComponentClassification.M12Cover.m12_center, Subgroup.mem_bot] at hz'
+    rw [CFSG.Sporadic.Schreier.m12_center_eq_bot', Subgroup.mem_bot] at hz'
     rw [Subgroup.mem_bot]
     exact e.injective (by rw [hz', map_one])
   have hOut : Nat.card (Outer ↥K) = 2 := by

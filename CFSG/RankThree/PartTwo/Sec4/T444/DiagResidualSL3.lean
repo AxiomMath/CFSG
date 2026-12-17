@@ -260,12 +260,6 @@ theorem sq_eq_one_of_mem_projRad_zero {r : projectiveSL 3 F}
   rw [← map_pow, sq, FieldFourCover.unipU_mul]
   simp only [CharTwo.add_self_eq_zero, mul_zero, FieldFourCover.unipU_zero, map_one]
 
-omit [Finite F] [CharP F 2] in
-theorem isSimpleGroup_projectiveSL_three : IsSimpleGroup (projectiveSL 3 F) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  exact (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center 3 _)).isSimpleGroup
-
 omit [CharP F 2] in
 theorem card_projectiveSL_three_big (hq : 4 ≤ Nat.card F) : 5040 < Nat.card (projectiveSL 3 F) := by
   have h := CFSG.RankThree.PartTwo.KFacts.card_projectiveSL_mul_card_scalars (K := F) (n := 3)
@@ -292,13 +286,13 @@ theorem card_projectiveSL_three_big (hq : 4 ≤ Nat.card F) : 5040 < Nat.card (p
 
 theorem residualData_projectiveSL (hq : 4 ≤ Nat.card F) (h3 : 3 ∣ Nat.card F - 1) :
     ResidualData (projectiveSL 3 F) := by
-  obtain ⟨ω, hprim⟩ := Sec19.Item19Res5Proof.exists_isPrimitiveRoot_three h3
+  obtain ⟨ω, hprim⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three h3
   have hω : ω * ω + ω + 1 = 0 := by
     have := hprim.geom_sum_eq_zero (by norm_num : 1 < 3)
     simp [Finset.sum_range_succ] at this
     linear_combination this
-  have : IsSimpleGroup (projectiveSL 3 F) := isSimpleGroup_projectiveSL_three
-  refine ⟨isSimpleGroup_projectiveSL_three, ?_, card_projectiveSL_three_big hq, ?_,
+  have : IsSimpleGroup (projectiveSL 3 F) := Quasithin.H13.KGL34P.isSimpleGroup_projectiveSL_three
+  refine ⟨Quasithin.H13.KGL34P.isSimpleGroup_projectiveSL_three, ?_, card_projectiveSL_three_big hq, ?_,
     exists_e9_projectiveSL hω⟩
   · refine ⟨proj 3 F (fS hω), proj 3 F (hS hω), fun h => ?_⟩
     have h2 := rel_fa hω

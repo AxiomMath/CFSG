@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ29b
 public import CFSG.Quasithin.Recognition.RuTypeAutA6b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,8 +63,8 @@ theorem exists_inv_five_Cen
   obtain ⟨d, hd, hdB, hd2, -⟩ := M.exists_lift_inv e AutA6.dInv_mem_autA6
     AutA6.dInv_mul_self AutA6.dInv_not_mem_m10
   have hx5 : A6Models.tAdd * A6Models.tSq * A6Models.tInv ∈ A6Models.psl29 :=
-    mul_mem (mul_mem Out21.A6.tAdd_mem_psl29 Out21.A6.tSq_mem_psl29) Out21.A6.tInv_mem_psl29
-  obtain ⟨y5, hy5GB, hy5o, hy5c, hy5ρ⟩ := M.exists_comm_five_of_ρ e d hx5 x5_pow_five x5_ne_one
+    mul_mem (mul_mem Out21.A6.tAdd_mem_psl29 Out21.A6.tSq_mem_psl29) A6Fusion.tInv_mem
+  obtain ⟨y5, hy5GB, hy5o, hy5c, hy5ρ⟩ := M.exists_comm_five_of_ρ e d hx5 CertificateChecks.Batch17010.x5_pow_five_2 CertificateChecks.Batch17010.x5_ne_one_3
     (by rw [hd]; exact AutA6.dInv_comm)
   obtain ⟨xw, hxw⟩ := (M.ρ_bijective e).2
     ⟨AutA6.wInv, A6Facts.psl29_le_autA6 AutA6.wInv_mem_psl29⟩
@@ -192,7 +194,7 @@ theorem exists_inv_five_Cen
   · calc g⁻¹ * w1 * g * (g⁻¹ * w1 * g) = g⁻¹ * (w1 * w1) * g := by group
       _ = 1 := by rw [hw12]; group
   · exact hzw1.trans (isConj_iff.mpr ⟨g⁻¹, by group⟩)
-  · rw [show g⁻¹ * y5 * g = g⁻¹ * y5 * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq]
+  · rw [show g⁻¹ * y5 * g = g⁻¹ * y5 * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
     exact hy5o
   · calc g⁻¹ * w1 * g * (g⁻¹ * y5 * g) * (g⁻¹ * w1 * g)⁻¹ = g⁻¹ * (w1 * y5 * w1⁻¹) * g := by
           group
@@ -282,7 +284,7 @@ theorem isStronglyEmbedded_Ls
     refine Subgroup.mem_subgroupOf.mpr ⟨?_, hgLs⟩
     have hgL : (g : G)⁻¹ ∈ M.L := by
       rw [M.one.eq_normalizer]
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine A4.mem_normalizer_of_conj_mem fun v hv => ?_
       have hvLs : v ∈ Ls s := M.S1_le_Ls hs hs1 (M.V_le_S1 hv)
       have hmem : (g : G)⁻¹ * v * (g : G)⁻¹⁻¹ ∈ Ls s :=
         mul_mem (mul_mem (inv_mem hgLs) hvLs) (inv_mem (inv_mem hgLs))

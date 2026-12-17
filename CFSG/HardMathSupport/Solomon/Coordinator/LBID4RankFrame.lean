@@ -1,6 +1,8 @@
 module
 
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,12 +21,6 @@ theorem q_add (x y : V) : Q (x + y) = Q x + Q y + polar Q x y := by
 
 theorem q_sub (x y : V) : Q (x - y) = Q x + Q y - polar Q x y := by
   rw [sub_eq_add_neg, q_add, QuadraticMap.map_neg, polar_neg_right]; ring
-
-theorem q_smul (a : K) (x : V) : Q (a • x) = a ^ 2 * Q x := by
-  rw [QuadraticMap.map_smul, smul_eq_mul, pow_two]
-
-theorem polar_self_eq (x : V) : polar Q x x = 2 * Q x := by
-  rw [QuadraticMap.polar_self, two_nsmul, two_mul]
 
 @[expose] noncomputable def pol (b : V) : V →ₗ[K] K := (polarBilin Q).flip b
 
@@ -55,7 +51,7 @@ theorem polar_b'b : polar Q F.b' F.b = -F.c := by rw [polar_comm, F.polar_bb']
 theorem q_sub_sub (v : V) (l m : K) :
     Q (v - l • F.b - m • F.b') =
       Q v + F.c * (l ^ 2 - l * m + m ^ 2) - l * polar Q v F.b - m * polar Q v F.b' := by
-  simp only [q_sub, q_smul, F.q_b, F.q_b', polar_sub_left, polar_smul_left, polar_smul_right,
+  simp only [q_sub, ClassicalGroups.Orthogonal.map_smul_eq_sq, F.q_b, F.q_b', polar_sub_left, polar_smul_left, polar_smul_right,
     F.polar_bb', smul_eq_mul]
   ring
 
@@ -279,7 +275,7 @@ theorem sigL_sq (v : V) : F.sigL (F.sigL v) = v := by
 
 theorem q_sigL (v : V) : Q (F.sigL v) = Q v := by
   have hc := F.c_ne
-  rw [sigL_apply, q_add, q_smul, q_sub, F.q_b, F.q_b', F.polar_bb', polar_smul_right,
+  rw [sigL_apply, q_add, ClassicalGroups.Orthogonal.map_smul_eq_sq, q_sub, F.q_b, F.q_b', F.polar_bb', polar_smul_right,
     polar_sub_right, smul_eq_mul]
   field_simp
   ring

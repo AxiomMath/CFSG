@@ -101,7 +101,7 @@ public theorem secondCase_a7_equation6
     have hyInv : y ∈ invertedElements (c.U ⊓ w.M) (s : G) := by
       rw [← hK_eq]
       exact hy
-    exact secondCase_invertedElements_le_component c w d SM hSMcent SE
+    exact mem_E_of_inverted c w d SM hSMcent SE
       hSEamb hsSE hyInv.1.1 hyInv.1.2 hyInv.2
   have hK0leK : K0 ≤ K := by
     rw [hK0_def]

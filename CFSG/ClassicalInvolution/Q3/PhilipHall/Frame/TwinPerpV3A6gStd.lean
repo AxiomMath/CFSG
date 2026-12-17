@@ -80,20 +80,6 @@ theorem conjSub_sQ_aeBar8 : conjSub sQ aeBar8 = aeBar8 := conjSub_ofPerm_ae6AE8 
 
 theorem e29Sub_le_aeBar8 : e29Sub ≤ aeBar8 := e29Sub_le
 
-theorem card_agl32 : Nat.card agl32 = 1344 := by
-  have hbij : Function.Bijective (fun p : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ×
-      (Fin 3 → ZMod 2) => (⟨aperm p.1 p.2, aperm_mem_agl32 p.1 p.2⟩ : agl32)) := by
-    constructor
-    · rintro ⟨A, b⟩ ⟨A', b'⟩ hAb
-      have hv : aperm A b = aperm A' b' := congrArg Subtype.val hAb
-      obtain ⟨h1, h2⟩ := aperm_inj hv
-      rw [h1, h2]
-    · rintro ⟨σ, hσ⟩
-      obtain ⟨A, b, hAb⟩ := exists_aperm_eq hσ
-      exact ⟨(A, b), Subtype.ext hAb⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, card_sl3Two, Nat.card_fun]
-  simp
-
 theorem card_e29Sub : Nat.card e29Sub = 86016 := by
   have h := card_aeBarOver agl32 (fun σ hσ => Equiv.Perm.mem_alternatingGroup.mpr (agl32_sign σ hσ))
   unfold e29Sub

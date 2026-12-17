@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Line
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,18 +65,6 @@ theorem dotProduct_W3a (f : Fin 6 → ZMod 3) : f ⬝ᵥ w3a = f 0 - f 2 - f 3 -
 
 theorem dotProduct_W3b (f : Fin 6 → ZMod 3) : f ⬝ᵥ w3b = f 0 - f 3 - f 4 - f 5 := by
   simp only [w3b, dotProduct_sub, dotProduct_single_one]
-
-theorem one_add_eq_one : ∀ d : ZMod 3, (1 : ZMod 3) + d = 1 → d = 0 := by decide
-
-theorem one_add_two_eq_one : ∀ d : ZMod 3, ((1 : ZMod 3) + d) + d = 1 → d = 0 := by
-  decide
-
-theorem three_sum_eq_one : ∀ c d : ZMod 3, ((c + d) + d) + d = 1 → c = 1 := by
-  decide
-
-theorem four_sum_eq_one :
-    ∀ d : ZMod 3, ((((1 : ZMod 3) + d) + d) + d) + d = 1 → d = 0 := by
-  decide
 
 theorem five_sum_eq_one_one :
     ∀ d : ZMod 3, (((((1 : ZMod 3) + d) + d) + d) + d) + 1 * (1 * d) = 1 → d = 0 := by

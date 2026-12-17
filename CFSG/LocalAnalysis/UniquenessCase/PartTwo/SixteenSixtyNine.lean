@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22p
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenNine
 public import CFSG.LocalAnalysis.WeakClosure81.SixNine
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SixNine
 
 public section
 
@@ -19,50 +21,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16b_barSub_eq_bot_iff (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥ V)
-    {A : Subgroup G} (hAM : A ≤ D.M) :
-    barSub ⊥ V h.isElemAbelian A = ⊥ ↔ A ≤ centralizer (V : Set G) := by
-  have hM := h.pairFacts.le_normalizer
-  have hM₀ := h.pairFacts.le_normalizer₀
-  rw [barSub_eq_bot_iff h.isElemAbelian hM hM₀ hAM]
-  constructor
-  · intro hA a ha
-    have hc := ((mem_cTilde_iff_centralizes h.isElemAbelian hM hM₀).1 (hA ha)).2
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have h1 := Subgroup.mem_bot.1 (hc v hv)
-    have h2 : a * v * a⁻¹ = v := mul_inv_eq_one.1 h1
-    exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-  · intro hA a ha
-    refine (mem_cTilde_iff_centralizes h.isElemAbelian hM hM₀).2 ⟨hAM ha, fun v hv => ?_⟩
-    have h1 := Subgroup.mem_centralizer_iff.1 (hA ha) v hv
-    rw [Subgroup.mem_bot, ← h1]
-    simp
-
-private theorem s16b_comm_eq_bot_of_le_M (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
-    (hW : ⁅E3.wClos V 0 D.T, V⁆ = ⊥) {g : G} (hg : conjSubgroup V g ≤ D.M) :
-    ⁅V, conjSubgroup V g⁆ = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hV2 : IsPGroup 2 V := h.isElemAbelian.isPGroup
-  obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM hg
-    (E3.isPGroup_conjSubgroup hV2 g)
-  have hle : conjSubgroup V (g * m) ≤ D.T := by
-    rw [← conjSubgroup_conjSubgroup]
-    intro x hx
-    rw [mem_conjSubgroup_iff] at hx
-    have := hm _ hx
-    simpa [mul_assoc] using this
-  have hle0 : conjSubgroup V (g * m) ≤ E3.wClos V 0 D.T :=
-    E3.le_wClos ⟨hle, g * m, le_rfl, E3.mQuot_self _⟩
-  have h1 : ⁅V, conjSubgroup V (g * m)⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm]
-    exact le_bot_iff.1 ((Subgroup.commutator_mono hle0 le_rfl).trans hW.le)
-  have hVm : conjSubgroup V m⁻¹ = V :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (h.pairFacts.le_normalizer (by simpa using hmM))
-  have h2 := E3.conjSubgroup_commutator V (conjSubgroup V (g * m)) m⁻¹
-  rw [h1, E3.conjSubgroup_bot, hVm, conjSubgroup_conjSubgroup, mul_inv_cancel_right] at h2
-  exact h2.symm
-
 private theorem s16b_exists_gamma_barSub_ne_bot (D : Data G) {V : Subgroup G}
     (h : Hyp125 D ⊥ V) (hC : ¬ centralizer (E3.cClos V 1 D.T : Set G) ≤ D.M) :
     ∃ A ∈ E3.gammaSet V 1 D.T, barSub ⊥ V h.isElemAbelian A ≠ ⊥ := by
@@ -70,10 +28,10 @@ private theorem s16b_exists_gamma_barSub_ne_bot (D : Data G) {V : Subgroup G}
   have hcon' : ∀ A ∈ E3.gammaSet V 1 D.T, barSub ⊥ V h.isElemAbelian A = ⊥ := fun A hA =>
     by_contra fun hne => hcon ⟨A, hA, hne⟩
   apply hC
-  have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D h.inCalV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.inCalV
   have hW : E3.wClos V 1 D.T ≤ centralizer (V : Set G) :=
     E3.wClos_le_of_forall fun A hA =>
-      (s16b_barSub_eq_bot_iff D h (hA.1.trans D.sylowM.le)).1 (hcon' A hA)
+      (s16b_barSub_bot_iff_C D h (hA.1.trans D.sylowM.le)).1 (hcon' A hA)
   have hVc : V ≤ E3.cClos V 1 D.T := le_inf hVT (Subgroup.le_centralizer_iff.1 hW)
   exact (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hVc)).trans
     (centralizer_le_of_inCalV D h.inCalV)
@@ -91,7 +49,7 @@ private theorem s16b_mem_calO_one (D : Data G) {V : Subgroup G} (h : Hyp125 D �
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
     have h2 : V ≤ centralizer (A : Set G) :=
       h1.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hAg))
-    exact (s16b_barSub_eq_bot_iff D h hAM).2 (Subgroup.le_centralizer_iff.1 h2)
+    exact (s16b_barSub_bot_iff_C D h hAM).2 (Subgroup.le_centralizer_iff.1 h2)
   have hgM : ¬ conjSubgroup V g ≤ D.M := fun hg => hne (s16b_comm_eq_bot_of_le_M D h hW hg)
   have hgM' : ¬ V ≤ conjSubgroup D.M g := by
     intro hV

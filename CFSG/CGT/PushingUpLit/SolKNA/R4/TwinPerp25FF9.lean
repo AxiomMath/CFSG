@@ -78,7 +78,7 @@ theorem mem_zStarOf_ff_of_inO2 (hr : 5 ≤ r) (hP : PerpHypR r n Y R S t)
     imgX_mem_famF hcC le_top
   have hu₁ := isUniqueInvolution_imgF hT4 hJ₀ hbase.inv_core htC
   have hv₁ := isUniqueInvolution_imgF hT4 hL
-    (isUniqueInvolution_mono hzc (TwinADescent.coreAt_le_left b _) hzcm) hsC
+    (AscL62.isUniqueInvolution_of_le hzc (TwinADescent.coreAt_le_left b _) hzcm) hsC
   have hnorm : centBarMk b hsC ∈ Subgroup.normalizer
       ((imgX b ⊤ (tightCore R) : Subgroup (CentBar b)) : Set (CentBar b)) := by
     by_contra hnm
@@ -87,7 +87,7 @@ theorem mem_zStarOf_ff_of_inO2 (hr : 5 ≤ r) (hP : PerpHypR r n Y R S t)
     omega
   obtain ⟨X, hXle, hX2, hX4⟩ := hT4.exists_le_centralizer hJ₀ hL hu₁ hv₁ hQn hQ2 hzQ hsQ hnorm
   obtain ⟨x, hxX, hx4⟩ :=
-    exists_orderOf_four_of_uniqueInvolution hu₁ (hXle.trans inf_le_left) hX2 hX4
+    AscP1Nine3.exists_orderOf_four_of_four_le hu₁ (hXle.trans inf_le_left) hX2 hX4
   have hxJ := (hXle hxX).1
   have hxc := (hXle hxX).2
   obtain ⟨m, hmL, hm4, hmx⟩ := exists_order_four_lift

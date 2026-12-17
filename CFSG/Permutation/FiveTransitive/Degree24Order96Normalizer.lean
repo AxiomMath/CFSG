@@ -287,7 +287,7 @@ theorem order96_cyclic_orderThree_normalizer_fixed_action
   let N : Subgroup P := Subgroup.normalizer (R : Set P)
   have huOrder : orderOf uP = 3 := by
     simpa only [uP] using u.2.1
-  have hgSupport : g.support.card = 18 := by
+  have hgSupport : g.supportFinset.card = 18 := by
     simpa only [g, uP] using u.2.2
   have hfixedEq :
       F = Function.fixedPoints g := by
@@ -510,9 +510,9 @@ theorem order96_cyclic_orderThree_normalizer_extremal_data
       simpa only [orderOf_inv] using huOrder,
       by
         change
-          (((uP : Equiv.Perm X)⁻¹).support.card) =
+          (((uP : Equiv.Perm X)⁻¹).supportFinset.card) =
             18
-        rw [Equiv.Perm.support_inv]
+        rw [Equiv.Perm.supportFinset_inv]
         exact u.2.2⟩⟩
   have hpretrans :=
     order96_orderThree_support_conjugation_pretransitive

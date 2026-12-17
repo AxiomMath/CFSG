@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Inv
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Wit4
 import CFSG.GroupTheory.ConjKerCenter
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutBase
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -165,7 +166,7 @@ theorem fourGen_r₄ {B : Subgroup (MulAut S)}
     rw [hc]
     exact orderOf_r₄_x₃
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, center_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj, center_eq_bot]
   have hord : orderOf (β * (MulAut.conj xS * β * (MulAut.conj xS)⁻¹)) = 4 := by
     rw [mul_conj_mul_conj_inv hβ2 xS]
     exact (orderOf_injective (MulAut.conj : S →* MulAut S) hinj (β xS * xS⁻¹)).trans hordw

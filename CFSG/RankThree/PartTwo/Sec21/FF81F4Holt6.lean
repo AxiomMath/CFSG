@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Prop51
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop33
 import CFSG.RankThree.PartTwo.Sec21.FF81Fusion
 import CFSG.LocalAnalysis.StandardType.GGSixFusion
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 public section
 
@@ -55,7 +57,7 @@ theorem holt6_step2 (hB : FF81Basis b L B b₁ b₂ b₃) (ht₀b : t₀ * b * t
   have hwconj : y * (g * b * g⁻¹) * y⁻¹ = (y * g) * b * (y * g)⁻¹ := by group
   have hD : Subgroup.zpowers (y * (g * b * g⁻¹) * y⁻¹) ∈ ConjLines B b := by
     refine ⟨Subgroup.zpowers_le.mpr hyx, y * g, ?_⟩
-    rw [conjBy_zpowers, hwconj]
+    rw [S36.conjBy_zp, hwconj]
   obtain ⟨n, hn, hnD⟩ := hB.fus _ hD
   have hnY := hNBY hn
   have hwD : y * (g * b * g⁻¹) * y⁻¹ ∈ conjBy n (Subgroup.zpowers b) := by
@@ -246,7 +248,7 @@ theorem holt6_step6 (ht₀ : orderOf t₀ = 2) (hCtY : Cen t₀ ≤ Y)
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc g * t₀ = g * t₀ * g⁻¹ * g := by group
       _ = t₀ * g := by rw [← this]
-  obtain ⟨Tsyl, hTsyl⟩ := CFSG.StandardType.exists_sylow_eq_map_of_normalizer_le P hNS
+  obtain ⟨Tsyl, hTsyl⟩ := exists_sylow_eq_map_of_normalizer_le P hNS
   exact ⟨Tsyl, by rw [hTsyl]; exact ht₀S, by rw [hTsyl]; exact hSC⟩
 
 theorem holt6_step7 (hB4 : IsElemAb 3 4 B) (hBY : B ≤ Y) (hNBY : Nor B ≤ Y)

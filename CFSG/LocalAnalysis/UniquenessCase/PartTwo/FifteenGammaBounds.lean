@@ -9,7 +9,6 @@ public import CFSG.Adapters.LieModelSimple
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.L2.SLAut
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -55,9 +54,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.TwelveTwoBridge
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C2A3Orbits
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -75,8 +72,6 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -179,7 +174,7 @@ theorem mBar_le_gamma15 (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
       imgTil V₀ V hV (v1Sub D.M V₀ V hV L) at h0
     exact (h0.trans h1).trans (CFSG.Quasithin.fixV_anti (Subgroup.zpowers_le.mpr htL))
   have hfixB : B ≤ fixV (Subgroup.zpowers t) := by
-    have hsq := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hsq := s15_LP_vtil_sq_eq_one V₀ V hV
     exact (CFSG.Quasithin.commSub_zpowers_le_inf_fixV hsq ht2
       (W := (⊤ : Subgroup (Vtil V₀ V hV))) (fun _ _ _ _ => Subgroup.mem_top _)).trans inf_le_right
   have hne : B ⊔ U ≠ Wt := by
@@ -188,7 +183,7 @@ theorem mBar_le_gamma15 (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
   have hWt2 : IsPGroup 2 Wt :=
     CFSG.Quasithin.isPGroup_two_of_sq_eq_one
       (fun w : Wt => Subtype.ext (by
-        simpa using s15_Infra_vtil_sq_eq_one V₀ V hV (w : Vtil V₀ V hV)))
+        simpa using s15_LP_vtil_sq_eq_one V₀ V hV (w : Vtil V₀ V hV)))
   have hpos : 0 < E3.mQuot Wt (B ⊔ U) := by
     rcases Nat.eq_zero_or_pos (E3.mQuot Wt (B ⊔ U)) with h0 | h0
     · exact absurd ((E3.mQuot_eq_zero_iff hWt2 (sup_le hBW hUW)).1 h0) hne
@@ -290,12 +285,12 @@ theorem delta15_lt_of_quasisimple (hK : K_QuasisimpleFixHalf) (D : Data G)
   let U : Subgroup (Vtil ⊥ V hV) := wTil ⊥ V hV L
   have hUeq : CFSG.Quasithin.commSub U Lb = U := by
     simpa [Lb, U, wTil] using
-      s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+      s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_LP_vtil_sq_eq_one ⊥ V hV)
         (s15_Kbar_no_two_quotient h)
   have hStab : StableUnder Lb U := by
     intro x hx u hu
     exact CFSG.Quasithin.Asc81c.commSub_stable' hx (by simpa [U, wTil] using hu)
-  have hKW := hK (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) Lb hKg hq U hStab hUeq
+  have hKW := hK (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) Lb hKg hq U hStab hUeq
   let I : Subgroup (Vtil ⊥ V hV) :=
     imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L)
   have hIleU : I ≤ U := by

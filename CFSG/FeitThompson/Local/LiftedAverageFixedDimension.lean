@@ -37,7 +37,7 @@ theorem card_mul_trace_averagingMatrix (ρ : B →* GL n R) :
 theorem rank_averagingMatrix (ρ : B →* GL n R) :
     (averagingMatrix ρ).rank = finrank R (glRepresentation ρ).invariants := by
   rw [← range_mulVecLin_averagingMatrix ρ]
-  rfl
+  exact (Matrix.finrank_range_mulVecLin _).symm
 
 theorem map_averagingMatrix [Invertible (Fintype.card B : S)] (f : R →+* S) (ρ : B →* GL n R) :
     (averagingMatrix ρ).map f = averagingMatrix ((Matrix.GeneralLinearGroup.map f).comp ρ) := by

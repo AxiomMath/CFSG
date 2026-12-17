@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.ONanE68LieMod
 public import CFSG.Quasithin.Background.ONanE68LieBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 
@@ -162,40 +165,6 @@ section Normalizer
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) :
-      Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact and_congr (hA x) (hB x)
-
-theorem mem_normalizer_normalizer {A : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.normalizer (A : Set G) : Subgroup G) : Set G) := by
-  have hA' := Subgroup.mem_normalizer_iff.1 hA
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : ∀ y, y ∈ A ↔ g⁻¹ * y * g ∈ A := fun y => by
-    have := hA' (g⁻¹ * y * g)
-    rw [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at this
-    exact this.symm
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx y
-    have e1 : g⁻¹ * (g * x * g⁻¹ * y * (g * x * g⁻¹)⁻¹) * g = x * (g⁻¹ * y * g) * x⁻¹ := by group
-    have h2 := key (g * x * g⁻¹ * y * (g * x * g⁻¹)⁻¹)
-    rw [e1] at h2
-    exact ((key y).trans (hx _)).trans h2.symm
-  · intro hx y
-    have e1 : g * (x * y * x⁻¹) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by group
-    have h2 := hA' (x * y * x⁻¹)
-    rw [e1] at h2
-    exact ((hA' y).trans (hx _)).trans h2.symm
-
-theorem mem_normalizer_inf_le {Q L : Subgroup G} (hQN : Q ≤ Subgroup.normalizer (L : Set G)) :
-    Q ≤ Subgroup.normalizer ((Q ⊓ L : Subgroup G) : Set G) :=
-  fun _ hq => mem_normalizer_inf (Subgroup.le_normalizer hq) (hQN hq)
-
 variable {T V L : Subgroup G}
 
 theorem le_normalizer_borOf (hQN : T ⊓ Subgroup.centralizer (V : Set G) ≤
@@ -204,8 +173,8 @@ theorem le_normalizer_borOf (hQN : T ⊓ Subgroup.centralizer (V : Set G) ≤
   intro q hq
   have hL := hQN hq
   have hP : q ∈ Subgroup.normalizer (pgOf T V L : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hq) hL
-  exact mem_normalizer_inf hL (mem_normalizer_normalizer hP)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hq) hL
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hL (mem_normalizer_normalizer_of hP)
 
 end Normalizer
 
@@ -340,7 +309,7 @@ theorem borel_le_M_or_small (hInn : Ch1.EvenLieAutInner)
   have hQN' := le_normalizer_borOf (V := V) hQN
   have hKH : borOf T V L ≤ Subgroup.centralizer (U : Set G) := borOf_le_left.trans hL.1
   have hQP : T ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (pgOf T V L : Set G) :=
-    mem_normalizer_inf_le hQN
+    le_normalizer_inf_of_le_normalizer hQN
   have hDn : borOf T V L ⊔ (T ⊓ Subgroup.centralizer (V : Set G)) ≤
       Subgroup.normalizer (pgOf T V L : Set G) := sup_le borOf_le_normalizer hQP
   have hDK : pgOf T V L ≤ borOf T V L ⊔ (T ⊓ Subgroup.centralizer (V : Set G)) :=

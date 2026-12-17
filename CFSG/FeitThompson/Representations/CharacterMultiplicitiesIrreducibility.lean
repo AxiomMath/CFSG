@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Representations.IrreducibleCharacterOrthogonality
 import CFSG.FeitThompson.Representations.CharInnerProductIntertwiners
 public import CFSG.FeitThompson.Representations.ClassFunctionInnerProductNorms
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_fdRep_equiv [FiniteDimensional ℂ V] (ρ : Representation ℂ G 
 theorem character_mem_Irr_of_isIrreducible [FiniteDimensional ℂ V] (ρ : Representation ℂ G V)
     (h : ρ.IsIrreducible) : ρ.character ∈ Irr G := by
   obtain ⟨X, ⟨e⟩⟩ := exists_fdRep_equiv ρ
-  refine mem_Irr.2 ⟨X, Representation.isIrreducible_of_equiv e h, ?_⟩
+  refine mem_Irr.2 ⟨X, isIrreducible_of_equiv e h, ?_⟩
   rw [fdRepCharacter_eq, ← Representation.char_iso e]
 
 theorem character_eq_sum_of_isInternal [FiniteDimensional ℂ V] {ρ : Representation ℂ G V} {n : ℕ}
@@ -240,7 +241,7 @@ theorem isIrreducible_iff_cfInner_self_eq_one [Fintype G] [FiniteDimensional ℂ
   have hsurj' : Function.Surjective f.toLinearMap := hsurj
   have hinj : Function.Injective f.toLinearMap :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).2 hsurj'
-  exact Representation.isIrreducible_of_equiv (f.ofBijective ⟨hinj, hsurj⟩).symm hZi
+  exact isIrreducible_of_equiv (f.ofBijective ⟨hinj, hsurj⟩).symm hZi
 
 universe u v
 
@@ -327,3 +328,27 @@ theorem nonempty_iso_iff_character_eq' [Finite G] (Z Z' : FDRep ℂ G) :
 end
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson.FrobeniusQuotientLayer
+open Module
+open scoped Pointwise
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+
+public theorem exists_monoidHom_units_coe_eq {X : Type*} [Group X] {θ : X → ℂ} (hθ : θ ∈ Irr X)
+    (h1 : θ 1 = 1) : ∃ ψ : X →* ℂˣ, (fun x => (ψ x : ℂ)) = θ := by
+  obtain ⟨W, hW, rfl⟩ := mem_Irr.1 hθ
+  have hfr : finrank ℂ W.V = 1 := by
+    have h := W.char_one
+    rw [h1] at h
+    exact_mod_cast h.symm
+  obtain ⟨χ, hχ⟩ := Representation.exists_monoidHom_units_of_finrank_eq_one W.ρ hfr
+  refine ⟨χ, ?_⟩
+  funext g
+  have hg : W.ρ g = (χ g : ℂ) • LinearMap.id := by ext v; simpa using hχ g v
+  rw [FDRep.character, hg]
+  simp [hfr]
+
+end CFSG.FeitThompson.FrobeniusQuotientLayer

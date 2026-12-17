@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowBlock
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Fundamental
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -15,9 +16,6 @@ open scoped MatrixGroups
 section Abstract
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem a2l_finite_linearEquiv [Finite V] : Finite (V ≃ₗ[K] V) :=
-  Finite.of_injective (fun g : V ≃ₗ[K] V => (g : V → V)) DFunLike.coe_injective
 
 theorem a2l_coords_eq_zero (F : Frame Q) {x : V} (h1 : polar Q x F.f₁ = 0)
     (h2 : polar Q x F.f₂ = 0) (h3 : polar Q x F.e₂ = 0) (h4 : polar Q x F.e₁ = 0) :

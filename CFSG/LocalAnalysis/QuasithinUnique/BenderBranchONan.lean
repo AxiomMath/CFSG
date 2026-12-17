@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchTI
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -213,7 +215,7 @@ theorem isCompl_ofSub [Fact (IsElemAbelian 2 U)] (hd : UniqueFusionDatum T M U z
         (U ⊓ L) ⊔ (U ⊓ Subgroup.centralizer (L : Set G)) := by
       rw [hr.sup_eq]
       exact (Additive.toMul v : U).2
-    rw [mem_sup_iff_of_commute (H := U ⊓ L) (K := U ⊓ Subgroup.centralizer (L : Set G))
+    rw [mem_sup_iff_of_comm (A := U ⊓ L) (B := U ⊓ Subgroup.centralizer (L : Set G))
       (fun a ha c hc => mul_comm_of_mem hd ha.1 hc.1)] at hv
     obtain ⟨a, ha, c, hc, hac⟩ := hv
     have hv' : v = Additive.ofMul (⟨a, ha.1⟩ : U) + Additive.ofMul (⟨c, hc.1⟩ : U) := by
@@ -286,12 +288,12 @@ theorem isTI_rho [Fact (IsElemAbelian 2 U)] (hd : UniqueFusionDatum T M U z) {L 
     have hc : ((Additive.toMul v : U) : G) ∈ (U ⊓ Subgroup.centralizer (L : Set G)) ⊓
         CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) (m : G)⁻¹ := by
       refine ⟨⟨(Additive.toMul v : U).2, hv.1⟩, ?_⟩
-      rw [conjugate_inf, conjugate_U_eq hd (M.inv_mem m.2)]
+      rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, conjugate_U_eq hd (M.inv_mem m.2)]
       exact ⟨(Additive.toMul v : U).2, hv2⟩
     rw [hbot, Subgroup.mem_bot] at hc
     exact hv0 (Additive.toMul.injective (Subtype.ext (by simpa using hc)))
   obtain ⟨hL, -⟩ := hTI ((m : G)⁻¹) (M.inv_mem m.2) hV
-  rw [conjugate_centralizer, hL]
+  rw [ComponentClassification.GSLit.conjugate_centralizer, hL]
 
 theorem rhoNL_normalized [Fact (IsElemAbelian 2 U)] (hd : UniqueFusionDatum T M U z)
     {L : Subgroup G}
@@ -309,11 +311,11 @@ theorem rhoNL_normalized [Fact (IsElemAbelian 2 U)] (hd : UniqueFusionDatum T M 
   rw [hmap, ofSub_eq_ofSub_iff] at hx'
   have hconjC : CFSG.conjugate (U ⊓ Subgroup.centralizer (L : Set G)) (m : G)⁻¹ =
       U ⊓ Subgroup.centralizer (L : Set G) := by
-    rw [conjugate_inf, conjugate_U_eq hd (M.inv_mem m.2)]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, conjugate_U_eq hd (M.inv_mem m.2)]
     exact hx'
   have hmC : (m : G) ∈ Subgroup.normalizer ((U ⊓ Subgroup.centralizer (L : Set G) :
       Subgroup G) : Set G) := by
-    have := conjugate_eq_iff_mem_normalizer.mp hconjC
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hconjC
     simpa using (Subgroup.normalizer _).inv_mem this
   have hmL : (m : G) ∈ Subgroup.normalizer (L : Set G) := hnorm m m.2 hmC
   obtain ⟨n, hn, rfl⟩ := mem_rhoNL.mp hr

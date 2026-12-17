@@ -20,29 +20,6 @@ open scoped Pointwise
 
 variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ}
 
-theorem li_uRootMat_apply_diag (h : UnitaryFieldData p f K) {a b : Fin r ⊕ Fin r} (hab : a ≠ b)
-    (t : K) (x : HypIndex r ε) : uRootMat ε h a b t x x = 1 := by
-  have h1 : ¬(lineCoord (ε := ε) a = x ∧ lineCoord (ε := ε) b = x) := fun hh =>
-    hab (lineCoord_injective (hh.1.trans hh.2.symm))
-  have h2 : ¬(lineCoord (ε := ε) b.swap = x ∧ lineCoord (ε := ε) a.swap = x) := fun hh => by
-    have e : b.swap = a.swap := lineCoord_injective (hh.1.trans hh.2.symm)
-    have e' := congrArg Sum.swap e
-    rw [Sum.swap_swap, Sum.swap_swap] at e'
-    exact hab e'.symm
-  rw [uRootMat, Matrix.add_apply, one_apply_eq, uRootNil]
-  split_ifs <;> simp [h1, h2]
-
-theorem li_uRootSubgroup_le_U (h : UnitaryFieldData p f K) {α : Fin r → ℤ}
-    (hα : α ∈ posRoots r) : uRootSubgroup ε h α ≤ hypUnitriangular h r ε := by
-  refine iSup_le fun q => ?_
-  obtain ⟨⟨a, b⟩, hab, rfl⟩ := q
-  rintro _ ⟨t, rfl⟩
-  refine mem_hypUnitriangular.mpr ⟨?_, fun x => ?_⟩
-  · change (uRootMat ε h a b t.toAdd).BlockTriangular fullPos
-    exact uRootMat_blockTriangular h ((rootVec_mem_posRoots_iff hab).mp hα) _
-  · change uRootMat ε h a b t.toAdd x x = 1
-    exact li_uRootMat_apply_diag h hab _ x
-
 theorem li_root_mem (h : UnitaryFieldData p f K) {a b : Fin r ⊕ Fin r} (hab : a ≠ b)
     (t : uRootDom h a b) : uRootElt (ε := ε) h hab t ∈ uRootSubgroup ε h (rootVec a b) := by
   rw [uRootSubgroup_eq_range h hab]
@@ -53,7 +30,7 @@ theorem li_neg_simple (h : UnitaryFieldData p f K) {c : K} (hc : c ∈ h.traceZe
     (hn : ∀ k : Fin r, uWeylRep ε h k c hc ∈ A) (k : Fin r) :
     uRootSubgroup ε h (-simpleRootVec r k) ≤ A := by
   have hpos : uRootSubgroup ε h (simpleRootVec r k) ≤ A :=
-    (li_uRootSubgroup_le_U h (simpleRootVec_mem_posRoots k)).trans hU
+    (lg_uRootSubgroup_le_hypUnitriangular h (simpleRootVec_mem_posRoots k)).trans hU
   have hmap := map_conj_uRootSubgroup (simpleRefl_mem k) (uWeylRep ε h k c hc)
     (isLinePerm_uWeylRep hc hc0 k) (simpleRootVec r k)
   rw [epsAct_simpleRefl_simpleRootVec] at hmap
@@ -691,7 +668,7 @@ theorem li_short_all (h : UnitaryFieldData p f K) (A : Subgroup (hypSU h r ε)) 
       ∃ g ∈ A, g ∈ hypTorus h r ε ∧ li_M g (Sum.inl m) (Sum.inl m) = _s ∧
         ∀ i : Fin r, (i : ℕ) < m → li_M g (Sum.inl i) (Sum.inl i) = 1 := fun m _hm {_s} hs =>
   li_short_coroot h A m _hm
-    ((li_uRootSubgroup_le_U h (simpleRootVec_mem_posRoots m)).trans hU)
+    ((lg_uRootSubgroup_le_hypUnitriangular h (simpleRootVec_mem_posRoots m)).trans hU)
     (li_neg_simple h hc hc0 A hU hn m) hs
 
 theorem li_torus_eps0 (h : UnitaryFieldData p f K) (r : ℕ) (hr : 2 ≤ r) {c : K}
@@ -703,7 +680,7 @@ theorem li_torus_eps0 (h : UnitaryFieldData p f K) (r : ℕ) (hr : 2 ≤ r) {c :
     omega
   refine li_factor h A (by omega) (li_short_all h A hc hc0 hU hn) ?_
   refine li_base0 h ⟨r - 1, by omega⟩ hL hc hc0 A ?_ ?_ (hn _)
-  · exact (li_uRootSubgroup_le_U h (simpleRootVec_mem_posRoots _)).trans hU
+  · exact (lg_uRootSubgroup_le_hypUnitriangular h (simpleRootVec_mem_posRoots _)).trans hU
   · exact li_neg_simple h hc hc0 A hU hn _
 
 theorem psuTorusOvergroup_of_middle (hmid : li_middle) : PSUTorusOvergroup := by

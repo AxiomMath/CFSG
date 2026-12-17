@@ -40,16 +40,6 @@ theorem le_pPrimeCore_of_normal {G : Type} [Group G] {N : Subgroup G} (hN : N.No
     (h : ¬ 3 ∣ Nat.card N) : N ≤ CFSG.pPrimeCore 3 G :=
   le_sSup ⟨hN, (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h⟩
 
-theorem not_dvd_card_pPrimeCore (G : Type) [Group G] [Finite G] :
-    ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 G) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 CFSG.pPrimeCore_coprime_card
-
-theorem isLThreeTwoPow_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : IsLThreeTwoPow S') : IsLThreeTwoPow S := by
-  rcases h with ⟨d, hd, ⟨e'⟩⟩ | ⟨d, hd, ⟨e'⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.trans e'⟩⟩
-  · exact Or.inr ⟨d, hd, ⟨e.trans e'⟩⟩
-
 theorem isLThreeTwoPow_of_isLThreeOdd {S : Type} [Group S] (h : IsLThreeOdd S) :
     IsLThreeTwoPow S := by
   obtain ⟨n, -, h | h⟩ := h
@@ -108,26 +98,6 @@ theorem exists_noncomm_of_simple_of_dvd {S : Type} [Group S] [Finite S] [IsSimpl
   rw [hcard] at h3
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   omega
-
-theorem isQuasisimple_of_simple_noncomm {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  have hZ : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h' | h'
-    · exact h'
-    · obtain ⟨a, b, hab⟩ := h
-      exact absurd ((Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top b)) a) hab
-  have e : S ⧸ Subgroup.center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h' | h'
-    · obtain ⟨a, b, hab⟩ := h
-      have h1 : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h']
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h1) hab
-    · exact ⟨h'⟩
-  · obtain ⟨a, b, hab⟩ := h
-    exact ⟨e.symm a, e.symm b, fun hh => hab (e.symm.injective (by rw [map_mul, map_mul, hh]))⟩
 
 theorem pElementSubgroup_top_normal {Y : Type} [Group Y] (p : ℕ) :
     (pElementSubgroup p (⊤ : Subgroup Y)).Normal := by

@@ -89,13 +89,13 @@ theorem exists_stp_numerator (hodd : Odd p) {t : StatedLieTag} {n q : ℕ} (ht :
   | trialityD4 => exact absurd rfl ht3
   | twistedB2 =>
     exact ⟨_, ((Stp.pow_q hp3 hq1 (N := 2) (by norm_num)).mul (Stp.add_pow' hodd hq1 2)).mul
-      (Stp.sub_one hodd hq)⟩
+      (Stp.sub_prime_pow hodd hq)⟩
   | twistedG2 =>
     exact ⟨_, ((Stp.pow_q hp3 hq1 (N := 3) (by norm_num)).mul (Stp.add_pow' hodd hq1 3)).mul
-      (Stp.sub_one hodd hq)⟩
+      (Stp.sub_prime_pow hodd hq)⟩
   | twistedF4 =>
     exact ⟨_, ((((Stp.pow_q hp3 hq1 (N := 12) (by norm_num)).mul (Stp.add_pow' hodd hq1 6)).mul
-      (Stp.sub_pow' hodd hq 4)).mul (Stp.add_pow' hodd hq1 3)).mul (Stp.sub_one hodd hq)⟩
+      (Stp.sub_pow' hodd hq 4)).mul (Stp.add_pow' hodd hq1 3)).mul (Stp.sub_prime_pow hodd hq)⟩
   | Tits => exact absurd rfl ht
 
 end Step

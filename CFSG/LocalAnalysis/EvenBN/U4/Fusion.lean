@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolution
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.CentralizerZ2
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OrbitsTwo
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotZStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -20,51 +24,7 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {z : G} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  have hle : A ≤ normalizer (B : Set G) := fun a ha =>
-    centralizer_le_normalizer _ (mem_centralizer_iff.2 fun b hb => (hc a ha b hb).symm)
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A B hle] at hz
-  obtain ⟨a, ha, b, hb, rfl⟩ := hz
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem mem_normalizer_of_conj_le {K : Subgroup G} [Finite K] {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hinj : Function.Injective (fun k : K => (⟨g * k * g⁻¹, h k k.2⟩ : K)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only at this
-    exact Subtype.ext (by simpa using this)
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  obtain ⟨k, hk⟩ := hsurj ⟨g * n * g⁻¹, hn⟩
-  have : (k : G) = n := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← this]
-  exact k.2
-
 variable [Finite G]
-
-theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {T H X : Subgroup G}
-    (hT : IsSylowOf p T H) (hXH : X ≤ H) (hX : IsPGroup p X) :
-    ∃ c ∈ H, ∀ x ∈ X, c⁻¹ * x * c ∈ T := by
-  obtain ⟨S, rfl⟩ := hT
-  obtain ⟨Q, hQ⟩ := (hX.comap_subtype (K := H)).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H S Q
-  refine ⟨c, c.2, fun x hx => ?_⟩
-  have hxQ : (⟨x, hXH hx⟩ : H) ∈ (Q : Subgroup H) := hQ hx
-  rw [← hc, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  refine ⟨s, hs, ?_⟩
-  have : (c : G) * s * (c : G)⁻¹ = x := by
-    have := congrArg Subtype.val hsx
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  rw [Subgroup.subtype_apply, ← this]
-  group
 
 theorem exists_normalizer_conj_eq_of_weakly_closed_in {p : ℕ} [Fact p.Prime] {x g : G}
     {T R : Subgroup G} (hT : IsSylowOf p T (centralizer ({x} : Set G))) (hRT : R ≤ T)
@@ -102,7 +62,7 @@ theorem exists_normalizer_conj_eq_of_weakly_closed_in {p : ℕ} [Fact p.Prime] {
       exact hdvd
   have hRy : R ≤ centralizer ({y} : Set G) := fun r hr =>
     mem_centralizer_singleton_iff.2 (hy r hr)
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hT' hRy
+  obtain ⟨c, hcC, hc⟩ := TrialityD4.exists_conj_le_of_isSylowOf_D4 hT' hRy
     ((hT.isPGroup).to_le hRT)
   have hmT : ∀ r ∈ R, (c * g⁻¹)⁻¹ * r * (c * g⁻¹) ∈ T := by
     intro r hr
@@ -117,7 +77,7 @@ theorem exists_normalizer_conj_eq_of_weakly_closed_in {p : ℕ} [Fact p.Prime] {
     exact hs
   have hmR := hwc _ hmT
   have hmN : (c * g⁻¹)⁻¹ ∈ normalizer (R : Set G) :=
-    mem_normalizer_of_conj_le fun r hr => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => by
       have := hmR r hr
       simpa using this
   refine ⟨(c * g⁻¹)⁻¹, hmN, ?_⟩
@@ -190,7 +150,7 @@ theorem exists_lang_data (hf : 2 ≤ f) {β : MulAut (gramSU h (miyamotoJ4 K))}
     rw [show (μ : K) = 1 by linear_combination e - h2, one_pow]
   set c : K := ((μ : K) + 1)⁻¹ with hc
   have hcF : h.bar c = c := by rw [hc, map_inv₀, map_add, hμF, map_one]
-  obtain ⟨c₀, hc₀⟩ := exists_add_bar_eq_one h
+  obtain ⟨c₀, hc₀⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
   have hvP : miyamotoXGL h 0 0 c 0 ∈ miyamotoP h :=
     (miyamotoXGL_mem_P h).2 ⟨map_zero _, by simp⟩
   have hwP : miyamotoXGL h 1 1 c₀ c₀ ∈ miyamotoP h := (miyamotoXGL_mem_P h).2 ⟨map_one _, by
@@ -243,7 +203,7 @@ theorem exists_lang_data (hf : 2 ≤ f) {β : MulAut (gramSU h (miyamotoJ4 K))}
   ·
     have hz : miyamotoXGL h 0 0 0 1 ∈ miyamotoZ h := ⟨1, map_one _, rfl⟩
     apply Subtype.ext
-    rw [hβy m (by rw [glAut_bar_of_mem_N2 h hm]; exact (miyamotoN2_commute_Z h hm hz).symm),
+    rw [hβy m (by rw [glAut_bar_of_mem_N2 h hm]; exact (miyamotoN2_mul_comm_Z h hm hz).symm),
       glAut_bar_of_mem_N2 h hm]
   ·
     intro e
@@ -363,7 +323,7 @@ theorem mem_P_sup_zpowers_of_mul (hS : Setting h L η t Q T) {x l c : G} (hxT : 
     · rw [hS.eq_t_of_mem_kernel hc (orderOf_eq_prime (by rw [sq]; exact hcc) h1)]
       exact mem_zpowers _
   rw [hx]
-  exact mul_mem (mem_sup_left hlP) (mem_sup_right hct)
+  exact mul_mem (Subgroup.mem_sup_left hlP) (Subgroup.mem_sup_right hct)
 
 theorem P_comm_zpowers (hS : Setting h L η t Q T) :
     ∀ x ∈ miyamotoPG h L η, ∀ y ∈ zpowers t, x * y = y * x := by
@@ -378,7 +338,7 @@ theorem card_le_two_mul_card_inf_P (hS : Setting h L η t Q T) {H : Subgroup G}
   have hdec : ∀ x ∈ miyamotoPG h L η ⊔ zpowers t, x ∉ miyamotoPG h L η →
       ∃ p ∈ miyamotoPG h L η, x = p * t := by
     intro x hx hxP
-    obtain ⟨p, hp, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_commute hS.P_comm_zpowers hx
+    obtain ⟨p, hp, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.P_comm_zpowers hx
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
     rcases hS.zpow_t_eq i with h1 | h1
     · rw [h1, mul_one] at hxP
@@ -523,7 +483,7 @@ theorem card_le_two_mul_card_inf_ker (hS : Setting h L η t Q T) {H : Subgroup G
       obtain ⟨l, hl, c, hc, e'⟩ := (hS.fieldFactor_eq_one_iff _).1 h1
       have e'' : x⁻¹ * y = l * c := e'
       rw [e'']
-      exact mul_mem (mem_sup_left hl) (mem_sup_right hc)
+      exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc)
   have h2 : ({1, miyamotoBarEquiv h} : Set (K ≃+* K)).ncard ≤ 2 :=
     (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
   calc Nat.card H ≤ _ := key
@@ -546,7 +506,7 @@ theorem card_le_of_le_T_of_le_ker (hS : Setting h L η t Q T) {X : Subgroup G} (
   have : CharP K 2 := h.charP
   have hxx := hS.mul_self_of_isElementaryAbelian hX
   have hXP : X ≤ miyamotoPG h L η ⊔ zpowers t := fun x hx => by
-    obtain ⟨l, hl, c, hc, e⟩ := exists_mul_of_mem_sup_of_commute hS.L_comm_kernel (hXN hx)
+    obtain ⟨l, hl, c, hc, e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.L_comm_kernel (hXN hx)
     exact hS.mem_P_sup_zpowers_of_mul (hXT hx) (hxx x hx) hl hc e
   have hte : CFSG.IsElementaryAbelian 2 (zpowers t) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [← hS.t_two, pow_orderOf_eq_one])
@@ -585,7 +545,7 @@ theorem card_le_of_le_T (hS : Setting h L η t Q T) {X : Subgroup G} (hXT : X �
   have hσ₀ : hS.fieldFactor ⟨x₀, hS.T_le (hXT hx₀X)⟩ ≠ 1 := fun h1 => hx₀N (by
     obtain ⟨l, hl, c, hc, e⟩ := (hS.fieldFactor_eq_one_iff _).1 h1
     rw [show x₀ = l * c from e]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hc))
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc))
   have h1 := hS.card_le_two_mul_card_inf_ker (H := X) (hXT.trans hS.T_le) fun x hx => by
     rw [← map_mul]
     have : (⟨x, hS.T_le (hXT hx)⟩ : centralizer ({t} : Set G)) * ⟨x, hS.T_le (hXT hx)⟩ = 1 :=
@@ -594,7 +554,7 @@ theorem card_le_of_le_T (hS : Setting h L η t Q T) {X : Subgroup G} (hXT : X �
   rw [← hN] at h1
   have hX₀P : X ⊓ N ≤ miyamotoPG h L η ⊔ zpowers t := fun x hx => by
     obtain ⟨hxX, hxN⟩ := mem_inf.1 hx
-    obtain ⟨l, hl, c, hc, e⟩ := exists_mul_of_mem_sup_of_commute hS.L_comm_kernel hxN
+    obtain ⟨l, hl, c, hc, e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.L_comm_kernel hxN
     exact hS.mem_P_sup_zpowers_of_mul (hXT hxX) (hxx x hxX) hl hc e
   have h2 := hS.card_le_two_mul_card_inf_P hX₀P
   have h3 := hS.two_mul_card_lt_of_commute (hXT hx₀X) hσ₀
@@ -607,7 +567,7 @@ theorem card_le_of_le_centralizer (hS : Setting h L η t Q T) {X : Subgroup G}
     (hXC : X ≤ centralizer ({t} : Set G)) (hX : CFSG.IsElementaryAbelian 2 X) :
     Nat.card X ≤ 2 * (2 ^ f) ^ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf hS.T_sylow hXC (hX.isPGroup 2 X)
+  obtain ⟨c, -, hc⟩ := TrialityD4.exists_conj_le_of_isSylowOf_D4 hS.T_sylow hXC (hX.isPGroup 2 X)
   have hX'T : X.map (MulAut.conj c⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using hc x hx
@@ -623,7 +583,7 @@ theorem exists_conj_eq_B1 (hS : Setting h L η t Q T) {X : Subgroup G}
     (hcard : Nat.card X = 2 * (2 ^ f) ^ 4) :
     ∃ c ∈ centralizer ({t} : Set G), X.map (MulAut.conj c⁻¹).toMonoidHom = miyamotoB1 h L η t := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hS.T_sylow hXC (hX.isPGroup 2 X)
+  obtain ⟨c, hcC, hc⟩ := TrialityD4.exists_conj_le_of_isSylowOf_D4 hS.T_sylow hXC (hX.isPGroup 2 X)
   have hX'T : X.map (MulAut.conj c⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using hc x hx
@@ -780,7 +740,7 @@ theorem exists_conj_mem_B1_of_inner (hS : Setting h L η t Q T) {x : G}
     (hxC : x ∈ centralizer ({t} : Set G)) (hxLC : x ∈ L ⊔ centralizer (L : Set G))
     (hx2 : x * x = 1) (hx1 : x ≠ 1) (hxt : x ≠ t) :
     ∃ m ∈ L, m⁻¹ * x * m ∈ miyamotoB1 h L η t ∧ m⁻¹ * x * m ≠ t := by
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute hS.L_comm_centralizer hxLC
+  obtain ⟨l, hl, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.L_comm_centralizer hxLC
   have hlc : l * c = c * l := hS.L_comm_centralizer l hl c hc
   have hcT : c ∈ centralizer ({t} : Set G) := by
     have h1 : l⁻¹ * (l * c) ∈ centralizer ({t} : Set G) :=
@@ -821,7 +781,7 @@ theorem exists_conj_mem_B1_of_inner (hS : Setting h L η t Q T) {x : G}
     rw [show m⁻¹ * (l * c) * m = (m⁻¹ * l * m) * (m⁻¹ * c * m) by group, hcm]
   refine ⟨m, hm, ?_, ?_⟩
   · rw [heq]
-    exact mul_mem (mem_sup_right hmA) (mem_sup_left hct)
+    exact mul_mem (Subgroup.mem_sup_right hmA) (Subgroup.mem_sup_left hct)
   · rw [heq]
     intro hEq
     have hmem : m⁻¹ * l * m ∈ L ⊓ centralizer (L : Set G) := by
@@ -859,14 +819,14 @@ theorem exists_conj_mem_B1 (hS : Setting h L η t Q T) :
   · obtain ⟨l, hl, c, hc, e⟩ := (hS.fieldFactor_eq_one_iff _).1 hin
     refine key g hsC ?_ hne
     rw [show g⁻¹ * t * g = l * c from e]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_inf.1 hc).1)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_inf.1 hc).1)
   · obtain ⟨y, hyL, hy1, g', hg'⟩ := hS.exists_conj_mul_of_outer hsC hin
     refine key g' ?_ ?_ ?_
     · rw [hg']
       refine mem_centralizer_singleton_iff.2 ?_
       rw [commute_iff_eq, mul_assoc, hS.comm_t_of_mem_L hyL]
     · rw [hg']
-      exact mul_mem (mem_sup_right hS.t_mem) (mem_sup_left hyL)
+      exact mul_mem (Subgroup.mem_sup_right hS.t_mem) (Subgroup.mem_sup_left hyL)
     · rw [hg']
       intro h1
       apply hy1
@@ -877,7 +837,7 @@ theorem B1_le_T (hS : Setting h L η t Q T) : miyamotoB1 h L η t ≤ T :=
   hS.B1_le_Q.trans hS.Q_le_T
 
 theorem t_mem_B1 (_hS : Setting h L η t Q T) : t ∈ miyamotoB1 h L η t :=
-  mem_sup_left (mem_zpowers t)
+  Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem B1_comm (hS : Setting h L η t Q T) :
     ∀ x ∈ miyamotoB1 h L η t, ∀ y ∈ miyamotoB1 h L η t, x * y = y * x :=
@@ -930,7 +890,7 @@ theorem R_le (hS : Setting h L η t Q T) :
   obtain ⟨hrT, hrB⟩ := mem_inf.1 hr
   have hrN : r ∈ normalizer (L : Set G) := hS.T_le_normalizer hrT
   have hrA : r ∈ centralizer (miyamotoA1G h L η : Set G) :=
-    mem_centralizer_iff.2 fun a ha => mem_centralizer_iff.1 hrB a (mem_sup_right ha)
+    mem_centralizer_iff.2 fun a ha => mem_centralizer_iff.1 hrB a (Subgroup.mem_sup_right ha)
   obtain ⟨a, haA, ha⟩ := (fixes_miyamotoA1_iff h _).1 fun g hg =>
     miyamotoAct_apply_of_mem_centralizer h L η ⟨r, hrN⟩ hrA hg
   obtain ⟨c, hcL, hrc⟩ := exists_eq_mul_of_miyamotoAct_eq_conj h L η ⟨r, hrN⟩ a ha
@@ -940,7 +900,7 @@ theorem R_le (hS : Setting h L η t Q T) :
     have := mul_mem (inv_mem (hS.L_le_centralizer (η.symm a).2)) (hS.T_le hrT)
     rwa [hrc', inv_mul_cancel_left] at this
   rw [hrc']
-  exact mul_mem (mem_sup_left haG) (mem_sup_right (mem_inf.2 ⟨hcL, hcC⟩))
+  exact mul_mem (Subgroup.mem_sup_left haG) (Subgroup.mem_sup_right (mem_inf.2 ⟨hcL, hcC⟩))
 
 theorem kernel_eq_zpowers' (hS : Setting h L η t Q T) :
     centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t := by
@@ -982,7 +942,7 @@ theorem kernel_eq_zpowers' (hS : Setting h L η t Q T) :
     hS.L_comm_kernel x (miyamotoPull_le h L η _ hx) y hy
   have hpow : ∀ z ∈ miyamotoA1G h L η ⊔ S, z ^ k = 1 ∨ z ^ k = t := by
     intro z hz
-    obtain ⟨a, ha, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hA₁S hz
+    obtain ⟨a, ha, s, hs, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA₁S hz
     rw [Commute.mul_pow (hA₁S a ha s hs) k]
     have hak : a ^ k = 1 := by
       obtain ⟨j, hj⟩ := hkeven
@@ -1025,7 +985,7 @@ theorem T_inf_centralizer_B1 (hS : Setting h L η t Q T) :
 
 theorem Q_eq (hS : Setting h L η t Q T) : Q = miyamotoPG h L η ⊔ zpowers t := by
   refine le_antisymm (fun q hq => ?_) (sup_le hS.P_le_Q ((zpowers_le).2 hS.t_mem_Q))
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute hS.L_comm_centralizer
+  obtain ⟨l, hl, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.L_comm_centralizer
     (hS.Q_le hq)
   have hcC : c ∈ centralizer ({t} : Set G) := by
     have := mul_mem (inv_mem (hS.L_le_centralizer hl)) (hS.Q_le_centralizer hq)
@@ -1033,7 +993,7 @@ theorem Q_eq (hS : Setting h L η t Q T) : Q = miyamotoPG h L η ⊔ zpowers t :
   have hck : c ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := mem_inf.2 ⟨hc, hcC⟩
   have hlP := hS.mem_P_of_mul (hS.Q_le_T hq) hl hck rfl
   rw [hS.kernel_eq_zpowers'] at hck
-  exact mul_mem (mem_sup_left hlP) (mem_sup_right hck)
+  exact mul_mem (Subgroup.mem_sup_left hlP) (Subgroup.mem_sup_right hck)
 
 theorem exists_normalizer_B1_conj_eq (hS : Setting h L η t Q T) {g : G}
     (hg : g⁻¹ * t * g ∈ miyamotoB1 h L η t) :
@@ -1092,7 +1052,7 @@ theorem conj_not_mem_L (hS : Setting h L η t Q T) (g : G) : g⁻¹ * t * g ∉ 
         exact ⟨1, map_one _, rfl⟩
       refine sup_le (le_inf (miyamotoUnipotent_le_SU h false true) fun a ha => ?_)
         (le_inf (miyamotoN2_le_gramSU h) fun n hn =>
-          mem_centralizer_singleton_iff.2 (miyamotoN2_commute_Z h hn hz1))
+          mem_centralizer_singleton_iff.2 (miyamotoN2_mul_comm_Z h hn hz1))
       obtain ⟨a', c, d, -, rfl⟩ := (mem_A2 h).1 ha
       refine mem_centralizer_singleton_iff.2 ?_
       rw [miyamotoZ1_eq h]
@@ -1102,7 +1062,7 @@ theorem conj_not_mem_L (hS : Setting h L η t Q T) (g : G) : g⁻¹ * t * g ∉ 
         (miyamotoN2_le_gramSU h)]
       unfold miyamotoZ1G
       rw [symm_mem_miyamotoPull_iff h L η]
-      refine mem_sup_left ?_
+      refine Subgroup.mem_sup_left ?_
       change miyamotoZ1 K ∈ miyamotoA2 h
       rw [miyamotoZ1_eq h, miyamotoXGL_mem_A2 h]
       refine ⟨rfl, ?_⟩
@@ -1120,7 +1080,7 @@ theorem conj_not_mem_L (hS : Setting h L η t Q T) (g : G) : g⁻¹ * t * g ∉ 
     · rw [hz]
       unfold miyamotoZ2G
       rw [symm_mem_miyamotoPull_iff h L η]
-      refine mem_sup_left (mem_inf.2 ⟨?_, ?_⟩)
+      refine Subgroup.mem_sup_left (mem_inf.2 ⟨?_, ?_⟩)
       · change LocalAnalysis.miyamotoZ2 K ∈ miyamotoA1 h
         rw [miyamotoZ2_eq h]
         exact (miyamotoXGL_mem_A1 h).2 ⟨rfl, map_zero _, map_zero _⟩

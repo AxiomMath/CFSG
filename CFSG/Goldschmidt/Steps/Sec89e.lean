@@ -8,6 +8,9 @@ import CFSG.Goldschmidt.Steps.Sec89d
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,11 +40,6 @@ theorem sq_mem_of_commutator_le (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   calc w * s ^ 2 = w * (w⁻¹ * s ^ 2 * w) := by rw [e2]
     _ = s ^ 2 * w := by group
 
-omit [Finite G] in
-theorem isElemAbelian_of_sq {C : Subgroup G} (hC : ∀ c ∈ C, c ^ 2 = 1) : IsElemAbelian 2 C :=
-  ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_sq_eq_one (hC _ a.2) (hC _ b.2)
-    (hC _ (C.mul_mem a.2 b.2)))⟩⟩, hC⟩
-
 theorem card_le_thirtyTwo (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     (hrank : CFSG.Open.pRank 2 (S : Subgroup G) ≤ 3)
     (hL : ∀ t ∈ (S : Subgroup G), t ^ 2 = 1 → t ∉ A → ∀ z ∈ (S : Subgroup G), z * t = t * z →
@@ -55,7 +53,7 @@ theorem card_le_thirtyTwo (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     (sq_mem_of_commutator_le hset h4 hZ hD hc.1)
   have hC8 : Nat.card C ≤ 8 := by
     obtain ⟨k, hk⟩ := (S.isPGroup.to_le (inf_le_left : C ≤ _)).exists_card_eq
-    have hk3 := CFSG.SectionRank.le_pRank one_lt_two inf_le_left (isElemAbelian_of_sq hC2) hk
+    have hk3 := CFSG.SectionRank.le_pRank one_lt_two inf_le_left (Quasithin.H13.Lem3331.isElemAbelian_of_sq_eq_one hC2) hk
     rw [hk]
     calc 2 ^ k ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) (hk3.trans hrank)
       _ = 8 := by norm_num
@@ -156,7 +154,7 @@ theorem false_of_commutator_le (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   have hφA : A.subgroupOf (S : Subgroup G) ≤ (A.subgroupOf (S : Subgroup G)).comap φ :=
     fun a ha => by
       rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf, hφ]
-      exact conj_mem_of_mem_normalizer hxA ha
+      exact Quasithin.Asc94.conj_mem_of_normalizer hxA ha
   set f := QuotientGroup.map _ _ φ hφA with hf
   have hiter : ∀ (n : ℕ) (s : (S : Subgroup G)),
       ((φ^[n] s : (S : Subgroup G)) : G) = (x ^ n)⁻¹ * s * x ^ n := by

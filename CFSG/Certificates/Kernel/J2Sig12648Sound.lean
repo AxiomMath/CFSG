@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.J2Sig12648
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Gen
 public import CFSG.Certificates.Kernel.Misc.ArrEnumSound
 import CFSG.Certificates.Kernel.Misc.ArrEnumOps
+import CFSG.Init.Prelude
 
 public section
 
@@ -16,31 +17,21 @@ open CFSG.ComponentClassification.J2Cover CFSG.Certificates.Native CFSG.Monster.
 @[expose] def PR (p : ℕ) (g : GJ) : Prop :=
   permB 315 9 p = true ∧ CFSG.Monster.B.Co2.Rep 315 (unpack 315 9 p) g.1
 
-theorem hw9 : szOK 315 9 = true := by decide
-
 theorem PR_mul {p q : ℕ} {g h : GJ} (hp : PR p g) (hq : PR q h) : PR (m9 p q) (g * h) := by
-  refine ⟨permB_pcomp hw9 hp.1 hq.1, ?_⟩
+  refine ⟨Wit3.permB_mul CertificateChecks.KernelJ2Fix280.c111603W hp.1 hq.1, ?_⟩
   change CFSG.Monster.B.Co2.Rep 315 (unpack 315 9 (pcomp 315 9 (mask 9) p q)) (g * h).1
-  rw [← comp_unpack hw9 hp.1 hq.1]
+  rw [← comp_unpack CertificateChecks.KernelJ2Fix280.c111603W hp.1 hq.1]
   exact CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.rep_mul hp.2 hq.2
 
 theorem PR_beq {p q : ℕ} {g h : GJ} (hp : PR p g) (hq : PR q h) : Nat.beq p q = true ↔ g = h := by
-  rw [← eqA_unpack hw9 hp.1 hq.1]
+  rw [← CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelJ2Fix280.c111603W hp.1 hq.1]
   exact ⟨fun e => CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.eq_of_rep hp.2 hq.2 e,
     fun e => (CFSG.Monster.B.Co2.eqA_iff hp.2 hq.2).2 (by rw [e])⟩
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bIf_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp_all
 
 theorem p40_spec {I p : ℕ} {g : GJ} (hI : PR I 1) (hp : PR p g) (h : g ^ 40 = 1) :
     p40 I p = true := by
   unfold p40
-  simp only [strictB_eq']
+  simp only [CFSG.KS.Raw.strictB_eq]
   have h2 : PR (m9 p p) (g ^ 2) := by
     have := PR_mul hp hp
     rwa [← pow_two] at this
@@ -61,7 +52,7 @@ theorem p40_spec {I p : ℕ} {g : GJ} (hI : PR I 1) (hp : PR p g) (h : g ^ 40 = 
 theorem p4_true {I p : ℕ} {g : GJ} (hI : PR I 1) (hp : PR p g) (h : g ^ 4 = 1) :
     p4 I p = true := by
   unfold p4
-  simp only [strictB_eq']
+  simp only [CFSG.KS.Raw.strictB_eq]
   have h2 : PR (m9 p p) (g ^ 2) := by
     have := PR_mul hp hp
     rwa [← pow_two] at this
@@ -76,7 +67,7 @@ theorem inVs_spec {V : ℕ → ℕ} {T : ℕ → GJ} {lo p : ℕ} {g : GJ} (hp :
   | cnt + 1, hV, h => by
     change Bool.rec (motive := fun _ => Bool) (inVs V lo cnt p) true
       (Nat.beq p (V (Nat.add lo cnt))) = true at h
-    rcases bIf_true h with ⟨hc, -⟩ | ⟨-, he⟩
+    rcases bIf_cases h with ⟨hc, -⟩ | ⟨-, he⟩
     · exact ⟨cnt, Nat.lt_succ_self _, (PR_beq hp (hV cnt (Nat.lt_succ_self _))).1 hc⟩
     · obtain ⟨j, hj, e⟩ := inVs_spec hp (fun j hj => hV j (by omega)) he
       exact ⟨j, by omega, e⟩
@@ -101,7 +92,7 @@ theorem wval_spec {L0 L1 L2 I c : ℕ} {g0 g1 g2 : GJ} (hI : PR I 1) (h0 : PR L0
   have hm1 : g1 ∈ H := Subgroup.subset_closure (by simp)
   have hm2 : g2 ∈ H := Subgroup.subset_closure (by simp)
   unfold wval
-  simp only [strictN_eq']
+  simp only [CFSG.KS.PF.strictN_eqP]
   obtain ⟨u1, hu1, p1⟩ := wst_spec (d := fldO c 0 2) h0 h1 h2 hm0 hm1 hm2 hI H.one_mem
   obtain ⟨u2, hu2, p2⟩ := wst_spec (d := fldO c 2 2) h0 h1 h2 hm0 hm1 hm2 p1 hu1
   obtain ⟨u3, hu3, p3⟩ := wst_spec (d := fldO c 4 2) h0 h1 h2 hm0 hm1 hm2 p2 hu2
@@ -120,7 +111,7 @@ theorem witK_spec {X XI X2 X2I I c p : ℕ} {x g : GJ} (hI : PR I 1) (hX : PR X 
   obtain ⟨v, hv, hpv⟩ := wval_spec (c := c) hI hp hL1 hL2
   refine ⟨v, hv, ?_⟩
   unfold witK at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   change Bool.rec (motive := fun _ => Bool) false _ _ = true at h
   cases e1 : Nat.beq (m9 (wval p (m9 X (m9 p XI)) (m9 X2 (m9 p X2I)) I c)
       (m9 (wval p (m9 X (m9 p XI)) (m9 X2 (m9 p X2I)) I c)
@@ -165,7 +156,7 @@ theorem wK_sound {I G GI lo c : ℕ} {V : ℕ → ℕ} {T : ℕ → GJ} {a h : G
   unfold wK at hw
   rw [p4_true hI hc h4] at hw
   change strictB _ _ = true at hw
-  rw [strictB_eq'] at hw
+  rw [CFSG.KS.Raw.strictB_eq] at hw
   have hh : PR (m9 G (m9 c GI)) (a * h * a⁻¹) := by
     rw [mul_assoc]
     exact PR_mul hG (PR_mul hc hGI)

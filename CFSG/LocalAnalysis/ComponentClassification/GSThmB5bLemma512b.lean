@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -260,28 +262,6 @@ theorem mem_zpowers_half_of_sq_eq_one {G : Type*} [Group G] {c u : G} (hc2 : 2 �
   rw [hm, show 2 * m / 2 = m by omega, hj, zpow_mul, zpow_natCast]
   exact zpow_mem (mem_zpowers _) j
 
-theorem eq_of_orderOf_eq_two_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    {w w' : C} (hw : orderOf w = 2) (hw' : orderOf w' = 2) : w = w' := by
-  classical
-  have : Fintype C := Fintype.ofFinite C
-  by_contra hne
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have h1 : w ≠ 1 := fun h => by rw [h, orderOf_one] at hw; exact absurd hw (by norm_num)
-  have h1' : w' ≠ 1 := fun h => by rw [h, orderOf_one] at hw'; exact absurd hw' (by norm_num)
-  have hsub : ({1, w, w'} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hy with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [← hw, pow_orderOf_eq_one]
-    · rw [← hw', pow_orderOf_eq_one]
-  have hcard : ({1, w, w'} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm h1, Ne.symm h1']),
-      Finset.card_pair hne]
-  have := Finset.card_le_card hsub
-  omega
-
 theorem isCyclic_of_not_mem_involution {m : ℕ}
     {Y : Subgroup (Multiplicative (ZMod 2) × Multiplicative (ZMod (2 ^ m)))}
     {u : Multiplicative (ZMod 2) × Multiplicative (ZMod (2 ^ m))} (hu : orderOf u = 2)
@@ -336,7 +316,7 @@ theorem isCyclic_of_not_mem_involution {m : ℕ}
     have hw : orderOf (y.2 ^ 2 ^ (j - 1)) = 2 := by
       rw [orderOf_pow_of_dvd (by positivity) (hj ▸ pow_dvd_pow 2 (Nat.sub_le j 1)), hj,
         Nat.pow_div (Nat.sub_le j 1) (by norm_num), show j - (j - 1) = 1 by omega, pow_one]
-    have hw' : y.2 ^ 2 ^ (j - 1) = u.2 := eq_of_orderOf_eq_two_of_isCyclic hw hu2
+    have hw' : y.2 ^ 2 ^ (j - 1) = u.2 := eq_of_orderOf_two_of_isCyclic hw hu2
     have hwY : y ^ 2 ^ (j - 1) ∈ Y := pow_mem hy _
     rcases hZ2 u.1 with h1 | h1
     · apply huY
@@ -463,8 +443,8 @@ theorem commutator_conclusions {d c : H} (hd : d ∈ h.D) (hdn : ∀ s ∈ h.S, 
     · exact hdc.symm
     · exact Commute.refl _
   have hcm := Subgroup.isMulCommutative_closure hpair
-  refine ⟨fun u hu v hv => ?_, hle.trans (sup_le (zpowers_le.mpr (mem_sup_left hd))
-    (zpowers_le.mpr (mem_sup_right hc))), ?_⟩
+  refine ⟨fun u hu v hv => ?_, hle.trans (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hd))
+    (zpowers_le.mpr (Subgroup.mem_sup_right hc))), ?_⟩
   · have hu' := hX ▸ hle hu
     have hv' := hX ▸ hle hv
     exact congrArg Subtype.val (hcm.is_comm.comm (⟨u, hu'⟩ : closure ({d, c} : Set H)) ⟨v, hv'⟩)
@@ -510,7 +490,7 @@ theorem commutator_conclusions {d c : H} (hd : d ∈ h.D) (hdn : ∀ s ∈ h.S, 
               _ = 1 := by rw [he]; group
           rw [this, orderOf_one] at hz2
           exact absurd hz2 (by norm_num)
-        have h5 := eq_of_mem_zpowers_of_orderOf_eq_two hz2 h3 h4
+        have h5 := eq_of_mem_zpowers_of_ne_one hz2 h3 h4
         calc s * z = (s * z * s⁻¹) * s := by group
           _ = z * s := by rw [h5]
     refine ⟨z, hz2, hzD, mem_centralizer_iff.mpr fun s hs => hzS s hs, fun u hu hu2 => ?_⟩
@@ -543,7 +523,7 @@ theorem commutator_conclusions {d c : H} (hd : d ∈ h.D) (hdn : ∀ s ∈ h.S, 
     rw [hca] at h2
     have hcl : zpowers z ⊔ zpowers h.a ≤ closure {z, h.a} := by
       rw [zpowers_eq_closure, zpowers_eq_closure, ← Subgroup.closure_union, Set.singleton_union]
-    exact hcl (mul_mem (mem_sup_left h1) (mem_sup_right h2))
+    exact hcl (mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2))
 
 theorem commutator_le_of_card_ge {d p : H} (hd : d ∈ h.D)
     (hdle : ⁅h.S, h.S⁆ ≤ zpowers d ⊔ h.P) (hp : p ∈ h.P)
@@ -562,7 +542,7 @@ theorem commutator_le_of_card_ge {d p : H} (hd : d ∈ h.D)
   intro y hy
   have hy1 := hdle hy
   have hdN : zpowers d ≤ normalizer (h.P : Set H) := zpowers_le.mpr (by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_both
     · intro x hx; exact h.toHyp52.conj_mem_P (h.toHyp52.D_le_S hd) hx
     · intro x hx
       have := h.toHyp52.conj_mem_P (inv_mem (h.toHyp52.D_le_S hd)) hx
@@ -580,7 +560,7 @@ theorem commutator_le_of_card_ge {d p : H} (hd : d ∈ h.D)
     have := mul_mem (inv_mem hup) (hcen hy)
     rwa [inv_mul_cancel_left] at this
   rw [hpc] at hqp
-  exact mul_mem (mem_sup_left hu) (mem_sup_right hqp)
+  exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hqp)
 
 end Hyp59
 

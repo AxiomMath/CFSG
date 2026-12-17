@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB1
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -8,10 +9,6 @@ namespace CFSG.Quasithin.Ch3E213M.OLB
 
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Disconnected.AschTight.S19K
 open scoped MatrixGroups
-
-theorem three_eq_zero_gf3 : (3 : GaloisField 3 1) = 0 := by
-  have := CharP.cast_eq_zero (GaloisField 3 1) 3
-  exact_mod_cast this
 
 theorem ne_zero_or_ne_zero {M : Matrix (Fin 3) (Fin 3) (GaloisField 3 1)}
     (hne : ¬ (M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 0 0 = M 1 1)) :
@@ -68,9 +65,9 @@ theorem eq_one_or_eq_rootInv {X : Type} [Group X] {K : Subgroup X}
       rw [h] at hdet
       simp at hdet
     have hm : M 2 2 = 1 := by
-      rw [sq_eq_one_of_ne_zero hl0, one_mul] at hdet
+      rw [Q3.Q3T8.Asc77.E4G3.fin3_sq_eq_one hl0, one_mul] at hdet
       exact hdet
-    rcases eq_zero_or_one_or_neg_one (M 0 0) with h | h | h
+    rcases ModelFacts.TG3.eq_zero_or_one_or_neg_one_three (M 0 0) with h | h | h
     · exact hl0 h
     · apply hne.1
       apply Subtype.ext
@@ -103,7 +100,7 @@ theorem eq_one_or_eq_rootInv {X : Type} [Group X] {K : Subgroup X}
     have h3 : N + N + N = 0 := by
       ext i j
       simp only [Matrix.add_apply, Matrix.zero_apply]
-      linear_combination (N i j) * three_eq_zero_gf3
+      linear_combination (N i j) * three_eq_zero_three
     have h3N : (1 + N) * (1 + N) * (1 + N) = 1 := by
       have h1 : (1 + N) * (1 + N) * (1 + N) =
           1 + (N + N + N) + (N * N + N * N + N * N) + N * N * N := by noncomm_ring
@@ -112,7 +109,7 @@ theorem eq_one_or_eq_rootInv {X : Type} [Group X] {K : Subgroup X}
     have hdet : (1 + N).det = 1 := by
       have h1 := congrArg Matrix.det h3N
       rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_one] at h1
-      rcases eq_zero_or_one_or_neg_one (1 + N).det with h | h | h
+      rcases ModelFacts.TG3.eq_zero_or_one_or_neg_one_three (1 + N).det with h | h | h
       · rw [h] at h1
         simp at h1
       · exact h

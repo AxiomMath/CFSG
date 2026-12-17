@@ -41,7 +41,7 @@ theorem isCharTwoModel_spinPlus (hn : 4 ≤ n) :
   isSymm := by
     change (Spin.cartanD n).IsSymm
     rw [Spin.cartanD_eq]
-    exact CartanMatrix.D_isSymm n
+    exact (CartanMatrix.D_isSymm n).submatrix Fin.rev
   steinberg := SpinPlusModel.isCharTwoSteinberg K (Nat.le_of_succ_le hn)
   isQuasisimple :=
     (CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.isChevComponent_spinPlus (F := K) hn).1
@@ -53,8 +53,9 @@ theorem isCharTwoModel_spinPlus (hn : 4 ≤ n) :
 
 theorem hasCharTwoModel_D (hn : 4 ≤ n) : HasCharTwoModel K (CartanMatrix.D n) :=
   ⟨_, _, Spin.plusDatum n K (Nat.le_of_succ_le hn), SpinPlus.x n K (Nat.le_of_succ_le hn),
-    Equiv.refl _, fun i j => by
-      change Spin.cartanD n i j = _
-      rw [Spin.cartanD_eq], isCharTwoModel_spinPlus K hn⟩
+    Fin.revPerm, fun i j => by
+      change Spin.cartanD n (Fin.rev i) (Fin.rev j) = _
+      rw [Spin.cartanD_eq, Matrix.submatrix_apply, Fin.rev_rev, Fin.rev_rev],
+    isCharTwoModel_spinPlus K hn⟩
 
 end CFSG.GroupTheory.GomiLeviExc

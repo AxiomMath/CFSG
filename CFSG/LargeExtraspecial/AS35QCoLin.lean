@@ -1,6 +1,13 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,10 +18,6 @@ namespace CFSG.LargeExtraspecial.AS35QCo
 open Module CFSG.RankThree.OrthogonalInvolutions
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem natCard_submodule [FiniteDimensional (ZMod 2) V] (W : Submodule (ZMod 2) V) :
-    Nat.card W = 2 ^ finrank (ZMod 2) W := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 theorem two_pow_modEq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime]
     {g : V ≃ₗ[ZMod 2] V} (hg : g ^ p = 1) {W : Submodule (ZMod 2) V}
@@ -57,16 +60,6 @@ theorem two_pow_mod_three (a : ℕ) : 2 ^ a % 3 = 2 ^ (a % 2) % 3 := by
   rw [Nat.mul_mod, Nat.pow_mod]
   norm_num
 
-theorem two_pow_mod_five (a : ℕ) : 2 ^ a % 5 = 2 ^ (a % 4) % 5 := by
-  conv_lhs => rw [← Nat.div_add_mod a 4, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_seven (a : ℕ) : 2 ^ a % 7 = 2 ^ (a % 3) % 7 := by
-  conv_lhs => rw [← Nat.div_add_mod a 3, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem mod_two_of_pow_three [FiniteDimensional (ZMod 2) V] {g : V ≃ₗ[ZMod 2] V}
     (hg : g ^ 3 = 1) {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, g w ∈ W) :
     finrank (ZMod 2) W % 2 = finrank (ZMod 2) ↥(W ⊓ fixSpace g) % 2 := by
@@ -97,19 +90,11 @@ theorem mod_three_of_pow_seven [FiniteDimensional (ZMod 2) V] {g : V ≃ₗ[ZMod
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have h := two_pow_modEq hg hW
   unfold Nat.ModEq at h
-  rw [two_pow_mod_seven, two_pow_mod_seven (finrank (ZMod 2) ↥(W ⊓ fixSpace g))] at h
+  rw [ggA8Nbr_two_pow_mod_seven, ggA8Nbr_two_pow_mod_seven (finrank (ZMod 2) ↥(W ⊓ fixSpace g))] at h
   have h1 := Nat.mod_lt (finrank (ZMod 2) W) (show 0 < 3 by norm_num)
   have h2 := Nat.mod_lt (finrank (ZMod 2) ↥(W ⊓ fixSpace g)) (show 0 < 3 by norm_num)
   interval_cases (finrank (ZMod 2) W % 3) <;>
     interval_cases (finrank (ZMod 2) ↥(W ⊓ fixSpace g) % 3) <;> simp_all
-
-theorem two_nsmul_eq_zero (v : V) : (2 : ℕ) • v = 0 := by
-  rw [two_nsmul, ← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem odd_nsmul_eq {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
-  obtain ⟨m, rfl⟩ := hn
-  have h : (2 * m) • v = 0 := by rw [mul_comm, mul_nsmul, two_nsmul_eq_zero]
-  rw [add_nsmul, one_nsmul, h, zero_add]
 
 theorem fixSpace_inf_commSpace {g : V ≃ₗ[ZMod 2] V} {n : ℕ} (hn : Odd n) (hg : g ^ n = 1) :
     fixSpace g ⊓ commSpace g = ⊥ := by
@@ -126,7 +111,7 @@ theorem fixSpace_inf_commSpace {g : V ≃ₗ[ZMod 2] V} {n : ℕ} (hn : Odd n) (
     | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hvf, hgw,
         add_nsmul, one_nsmul]; abel
   have h := key n
-  rw [hg, odd_nsmul_eq hn] at h
+  rw [hg, odd_nsmul_eq_self hn] at h
   have h' : w = w + v := h
   rw [left_eq_add] at h'
   rw [h', Submodule.mem_bot]
@@ -181,12 +166,6 @@ theorem apply_mem_fixSpace {g k : V ≃ₗ[ZMod 2] V} (h : g * k = k * g) {v : V
   rw [mem_fixSpace] at hv ⊢
   rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp, hv]
 
-theorem apply_mem_commSpace {g k : V ≃ₗ[ZMod 2] V} (h : g * k = k * g) {v : V}
-    (hv : v ∈ commSpace k) : g v ∈ commSpace k := by
-  obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
-  refine mem_commSpace.mpr ⟨g w, ?_⟩
-  rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, h]
-
 theorem fixSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
     fixSpace (P * g * P⁻¹) = (fixSpace g).map (P : V →ₗ[ZMod 2] V) := by
   ext v
@@ -202,43 +181,6 @@ theorem fixSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
     rw [mem_fixSpace] at hw
     simp [hw]
 
-theorem commSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
-    commSpace (P * g * P⁻¹) = (commSpace g).map (P : V →ₗ[ZMod 2] V) := by
-  ext v
-  rw [Submodule.mem_map, mem_commSpace]
-  constructor
-  · rintro ⟨w, rfl⟩
-    refine ⟨g (P⁻¹ w) - P⁻¹ w, sub_mem_commSpace _ _, ?_⟩
-    simp [mul_apply_eq_comp]
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨x, rfl⟩ := mem_commSpace.mp hw
-    refine ⟨P x, ?_⟩
-    simp [mul_apply_eq_comp]
-
-theorem one_apply' (v : V) : (1 : V ≃ₗ[ZMod 2] V) v = v := rfl
-
-theorem neg_eq_self' (v : V) : -v = v :=
-  neg_eq_of_add_eq_zero_left (by rw [← two_nsmul]; exact two_nsmul_eq_zero v)
-
-theorem mul_inv_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel, one_apply']
-
-theorem inv_mul_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : g⁻¹ (g v) = v := by
-  rw [← mul_apply_eq_comp, inv_mul_cancel, one_apply']
-
-theorem fixSpace_inv (g : V ≃ₗ[ZMod 2] V) : fixSpace g⁻¹ = fixSpace g := by
-  ext v
-  rw [mem_fixSpace, mem_fixSpace]
-  constructor
-  · intro h
-    have := congrArg g h
-    rw [mul_inv_apply] at this
-    exact this.symm
-  · intro h
-    have := congrArg (g⁻¹ : V ≃ₗ[ZMod 2] V) h
-    rw [inv_mul_apply] at this
-    exact this.symm
-
 theorem commSpace_inv (g : V ≃ₗ[ZMod 2] V) : commSpace g⁻¹ = commSpace g := by
   ext v
   rw [mem_commSpace, mem_commSpace]
@@ -253,10 +195,6 @@ end Invariance
 section OrderThree
 
 omit [FiniteDimensional (ZMod 2) V]
-
-theorem pow_three_apply {g : V ≃ₗ[ZMod 2] V} (hg : g ^ 3 = 1) (v : V) : g (g (g v)) = v := by
-  have := congrArg (fun h : V ≃ₗ[ZMod 2] V => h v) hg
-  simpa [pow_succ, mul_apply_eq_comp] using this
 
 theorem sq_add_add_eq_zero {g : V ≃ₗ[ZMod 2] V} (hg : g ^ 3 = 1) {U : Submodule (ZMod 2) V}
     (hU : ∀ u ∈ U, g u ∈ U) (hfree : U ⊓ fixSpace g = ⊥) {u : V} (hu : u ∈ U) :
@@ -280,7 +218,7 @@ theorem le_sup_fix_comm {g : V ≃ₗ[ZMod 2] V} (hg : g ^ 3 = 1) {U : Submodule
     refine mem_commSpace.mpr ⟨g u, ?_⟩
     rw [sub_eq_add_neg, neg_eq_self', add_comm]
   have e : u = (u + g u + g (g u)) + (g u + g (g u)) := by
-    have h := two_nsmul_eq_zero (g u + g (g u))
+    have h := two_nsmul_zero (g u + g (g u))
     rw [two_nsmul] at h
     calc u = u + ((g u + g (g u)) + (g u + g (g u))) := by rw [h, add_zero]
       _ = (u + g u + g (g u)) + (g u + g (g u)) := by abel
@@ -296,7 +234,7 @@ theorem le_fixSpace_of_inf_commSpace {g : V ≃ₗ[ZMod 2] V} (hg : g ^ 3 = 1)
   exact (Submodule.mem_inf.mp this).2
 
 theorem eq_add_of_add_add {a b c : V} (h : a + b + c = 0) : a = b + c := by
-  have h2 := two_nsmul_eq_zero (b + c)
+  have h2 := two_nsmul_zero (b + c)
   rw [two_nsmul] at h2
   calc a = a + b + c + (b + c) := by rw [add_assoc a b c, add_assoc, h2, add_zero]
     _ = b + c := by rw [h, zero_add]
@@ -315,7 +253,7 @@ theorem split_aux {A B : V ≃ₗ[ZMod 2] V} (hA : A ^ 3 = 1) (hB : B ^ 3 = 1)
   have t3 : A (B (A (B x))) = A (B x) + B x + (A x + x) := by
     rw [← hc (B x), hBx, map_add, map_add, hABx, hAx]
   rw [map_add, map_add, map_add, t1, t2, t3, hAx]
-  have h2 := two_nsmul_eq_zero (A (B x))
+  have h2 := two_nsmul_zero (A (B x))
   rw [two_nsmul] at h2
   calc A x + x + B x = A x + x + B x + (A (B x) + A (B x)) := by rw [h2, add_zero]
     _ = A (B x) + (A (B x) + B x + (A x + x)) := by abel
@@ -345,7 +283,7 @@ theorem le_sup_split {A B : V ≃ₗ[ZMod 2] V} (hA : A ^ 3 = 1) (hB : B ^ 3 = 1
     rw [mem_fixSpace, mul_apply_eq_comp, mul_apply_eq_comp]
     exact split_aux hA hB hc hAx hBx hABx
   have e : x = (x + y + A (B y)) + (y + A (B y)) := by
-    have h := two_nsmul_eq_zero (y + A (B y))
+    have h := two_nsmul_zero (y + A (B y))
     rw [two_nsmul] at h
     calc x = x + ((y + A (B y)) + (y + A (B y))) := by rw [h, add_zero]
       _ = (x + y + A (B y)) + (y + A (B y)) := by abel
@@ -406,9 +344,9 @@ theorem finrank_split {A B S : V ≃ₗ[ZMod 2] V} (hA : A ^ 3 = 1) (hB : B ^ 3 
   have hBS : ∀ v, B (S v) = S (B (B v)) := fun v => by
     have e1 : S (B (S v)) = B (B v) := by
       rw [← mul_apply_eq_comp S B, hSB, mul_apply_eq_comp, mul_apply_eq_comp,
-        ← mul_apply_eq_comp S S, hS2, one_apply']
+        ← mul_apply_eq_comp S S, hS2, one_apply_two]
     have := congrArg S e1
-    rwa [← mul_apply_eq_comp S S, hS2, one_apply'] at this
+    rwa [← mul_apply_eq_comp S S, hS2, one_apply_two] at this
   have hSA' : ∀ v, S (A v) = A (S v) := fun v => by
     rw [← mul_apply_eq_comp, hSA, mul_apply_eq_comp]
   have hSB' : ∀ v, S (B v) = B (B (S v)) := fun v => by

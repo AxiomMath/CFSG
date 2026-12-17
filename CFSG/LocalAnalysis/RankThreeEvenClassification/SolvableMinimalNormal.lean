@@ -94,7 +94,7 @@ theorem minimal_normal_solvable_elementary {G : Type u} [Group G] [Finite G]
     have hvalue : (preimage : G) = member := hpreimageEq
     simpa only [Subgroup.coe_pow, Subgroup.coe_one, hvalue] using hambientPower
   have hab : IsElemAbelian prime subgroup := ⟨hcomm, hpower⟩
-  obtain ⟨dimension, hdimension⟩ := (isElemAbelian_isPGroup prime subgroup hab).exists_card_eq
+  obtain ⟨dimension, hdimension⟩ := (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime subgroup hab).exists_card_eq
   have hdimensionPos : 0 < dimension := by
     by_contra hnot
     have hzero : dimension = 0 := by omega

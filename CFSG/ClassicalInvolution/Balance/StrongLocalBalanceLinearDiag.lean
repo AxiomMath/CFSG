@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceLinearBlocks
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -74,18 +75,6 @@ theorem exists_pair_same (hn : 3 ≤ n) (σ : Fin n → Bool) : ∃ i j : Fin n,
   obtain ⟨i, j, hij, h⟩ := Fintype.exists_ne_map_eq_of_card_lt σ (by simp; omega)
   exact ⟨i, j, hij, h⟩
 
-theorem exists_third (hn : 3 ≤ n) (l m : Fin n) : ∃ t : Fin n, t ≠ l ∧ t ≠ m := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {l, m} := fun t _ => by
-    by_cases htl : t = l
-    · simp [htl]
-    · simp [h t htl]
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_le_two (a := l) (b := m)
-  simp only [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem diag_of_fixes_blocks (hn : 3 ≤ n) (σ : Fin n → Bool) (α : SL(n, k) →* SL(n, k))
     (g : GL (Fin n) k) (φ : k ≃+* k)
     (hα : ∀ x, ((α x : SL(n, k)) : Matrix (Fin n) (Fin n) k) =
@@ -115,7 +104,7 @@ theorem diag_of_fixes_blocks (hn : 3 ≤ n) (σ : Fin n → Bool) (α : SL(n, k)
       · obtain ⟨j, hjm, hσ⟩ := hm
         exact (hblock m j hjm.symm hσ.symm).2.1 l hlm
       · exfalso
-        obtain ⟨t, htl, htm⟩ := exists_third hn l m
+        obtain ⟨t, htl, htm⟩ := exists_ne_ne hn l m
         have hσlm : σ l ≠ σ m := fun h => hl ⟨m, hlm.symm, h.symm⟩
         by_cases h : σ t = σ l
         · exact hl ⟨t, htl, h⟩

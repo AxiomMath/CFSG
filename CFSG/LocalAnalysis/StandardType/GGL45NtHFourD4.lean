@@ -2,34 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtDefs
 public import CFSG.LocalAnalysis.StandardType.GGL45HFourD4Three
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggL45NtHFourD4_exists_mul_ne {R : Type*} [Group R] [IsSimpleGroup R]
-    (hperf : commutator R = ⊤) : ∃ a b : R, a * b ≠ b * a := by
-  have : Group.IsPerfect R := Group.isPerfect_def.mpr hperf
-  have : Nontrivial R := IsSimpleGroup.toNontrivial
-  have hnc : ¬ IsMulCommutative R := Group.IsPerfect.not_isMulCommutative R
-  rw [isMulCommutative_iff] at hnc
-  push Not at hnc
-  exact hnc
-
-private theorem ggL45NtHFourD4_commutator_eq_top_of_centerQuot {K R : Type*} [Group K] [Group R]
-    (hK : commutator K = ⊤) (θ : K ⧸ Subgroup.center K ≃* R) : commutator R = ⊤ := by
-  have : Group.IsPerfect K := Group.isPerfect_def.mpr hK
-  have hQ : Group.IsPerfect (K ⧸ Subgroup.center K) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center K))
-      (QuotientGroup.mk'_surjective (Subgroup.center K))
-  exact (Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective).commutator_eq_top
-
-private theorem ggL45NtHFourD4_isSimpleGroup_recipe (K : Type) [Field K] [Finite K] [CharP K 2] :
-    IsSimpleGroup (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4))) :=
-  CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadPlus
-    (K := K) (n := 4) (by norm_num)
 
 private theorem ggL45NtHFourD4_eq_inducedAut {X : Type*} [Group X] {R : Type} [Group R]
     (θ : X ⧸ Subgroup.center X ≃* R) (α : MulAut X) (φ : MulAut R)
@@ -50,14 +29,14 @@ theorem ggL45H4Raw_d4_three {lab : LargeEvenLabel} (ht : lab.tag = .D) (h4 : lab
   have hsimple : LargeEvenLabelAll lab (fun R _ _ _ => IsSimpleGroup R) :=
     largeEvenLabelAll_omegaPlus ht (by omega) (fun K _ _ _ _ => by
       rw [h4]
-      exact ggL45NtHFourD4_isSimpleGroup_recipe K)
+      exact ggL45_isSimpleGroup_recipe K)
   refine LargeEvenLabelAll.mono ?_
     (largeEvenLabelAll_and (largeEvenLabelAll_and hmod hfield) hsimple)
   rintro R _ I F ⟨⟨hA, hB⟩, hC⟩
   intro K _ _ θ hK ψ E hyp
   obtain ⟨hψ, ⟨f, hf, u, hu, hord, hind⟩, hE, _hcard, hD4, hEI, hEψ, _hsat, _hrk, _hpi⟩ := hyp
   have hnc : ∃ a b : R, a * b ≠ b * a :=
-    ggL45NtHFourD4_exists_mul_ne (ggL45NtHFourD4_commutator_eq_top_of_centerQuot hK θ)
+    exists_ne_comm (ggL45_commutator_eq_top_of_centerQuot hK θ)
   obtain ⟨hBmul, hBinv, _hBconj, hBf⟩ := hB hC hnc
   have hfI : f ∉ I := hBf f hf hord
   have hψbar_eq : ggInducedAut θ ψ = u * f * u⁻¹ :=

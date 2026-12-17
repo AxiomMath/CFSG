@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Transport
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Core
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
 
 omit [Finite G] in
 theorem commBar_conj {c w : G} (hc : c ∈ Cz z) (hw : w ∈ commBar z) : c * w * c⁻¹ ∈ commBar z :=
-  conj_mem_sup_of (fun _ hw => conj_mem_commutator_self hc hw) (fun _ hw => Oz_conj hc hw) hw
+  conj_mem_sup_of_forall (fun _ hw => twE6Two_conj_mem_commutator hc hw) (fun _ hw => Oz_conj hc hw) hw
 
 omit [Finite G] in
 theorem conj_mem_zpowers {c : G} (hc : c ∈ Cz z) {w : G} (hw : w ∈ zpowers z) :
@@ -32,14 +36,14 @@ theorem exists_extremal (hII : II4_4_4_center) (h15 : IG_15_16_ext) (hE : P_norm
   have hM := m4_of_std hII hC.std
   obtain ⟨x, hxP, hx2, hxz, hxn⟩ := hE G z S K₁ K₂ hC
   have hz2 : orderOf z = 2 := hC.std.orderOf_z
-  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two hz2
+  have hz2' : z * z = 1 := mul_self_of_orderOf_eq_two hz2
+  have hz1 : z ≠ 1 := fendel_ne_one hz2
   have hz' : ∀ s ∈ S, s * z * s⁻¹ = z := fun s hs => by
     have := Subgroup.mem_centralizer_singleton_iff.1 (S_le_Cz hM hs)
     rw [this]; group
   have hidx := relIndex_centralizer_le_two hz' hz2' hz1 hxn
   obtain ⟨c, hcC, hcQ, hcext⟩ := h15 G (Cz z) S (S ⊓ centralizer ({x} : Set G)) (Oz z) a
-    hC.std.sylow inf_le_left hidx (TwoThin.pPrimeCoreOf_le (Cz z)) (fun y hy n hn => Oz_conj hy hn)
+    hC.std.sylow inf_le_left hidx (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z)) (fun y hy n hn => Oz_conj hy hn)
     card_Oz_odd ha.mem ha.inv hcomm
   refine ⟨c⁻¹ * a * c, x, ?_⟩
   have hf1 : InducesFAut (c⁻¹ * a * c⁻¹⁻¹) (K₁.map (MulAut.conj c⁻¹).toMonoidHom) :=
@@ -56,7 +60,7 @@ theorem exists_extremal (hII : II4_4_4_center) (h15 : IG_15_16_ext) (hE : P_norm
     · rw [h1] at hf1; rw [h2] at hf2; exact ⟨hf1, hf2⟩
     · rw [h1] at hf1; rw [h2] at hf2; exact ⟨hf2, hf1⟩
   refine ⟨hC, ⟨hcQ.1, ?_, ?_, hFA.1, hFA.2⟩, ?_, hcext, hxP, hx2, hxz, hxn, ?_⟩
-  · have := orderOf_conj_eq c⁻¹ a
+  · have := Monster.GMS.orderOf_conj_aux c⁻¹ a
     rw [inv_inv] at this
     rw [this]; exact ha.inv
   · intro hmem

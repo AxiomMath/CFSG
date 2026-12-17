@@ -41,13 +41,6 @@ private theorem nonempty_mulEquiv_omegaMinus8_zmod_two {K : Type} [Field K] [Fin
   exact ⟨((CFSG.Adapters.RankTwoModelTransports.glCongr (ι := OmegaIdx) φ).subgroupMap
     (omegaMinus8 K b c)).trans (MulEquiv.subgroupCongr hmap)⟩
 
-private theorem statedClassicalModel_of_hasLabel_twD41 {X : Type} [Group X]
-    (hX : GGHasLabel ⟨.twD, 4, 1⟩ X) :
-    CFSG.Open.StatedClassicalModel X .POmegaMinus 4 2 1 := by
-  obtain ⟨K, hF, hfin, hK, b, c, hbc, ⟨e⟩⟩ := hX
-  exact ⟨by simp only [CFSG.Open.StatedLieAdmissible]; norm_num, K, hF, hfin, hK, b, c, hbc,
-    ⟨e.trans (omegaMinusProjEquiv 4 b c)⟩⟩
-
 private theorem exists_mulEquiv_omegaMinus8_two {Y : Type} [Group Y] (hZ : Subgroup.center Y = ⊥)
     (hL : CFSG.Open.StatedClassicalModel (Y ⧸ Subgroup.center Y) .POmegaMinus 4 2 1) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), Nat.card K = 2 ∧
@@ -88,7 +81,7 @@ theorem nonempty_mulEquiv_twoOmega_of_marking {X : Type} [Group X]
   dsimp only at ht hr hm
   subst ht hr hm
   obtain ⟨K, _, _, _, hK, b, c, hbc, ⟨e⟩⟩ :=
-    exists_mulEquiv_omegaMinus8_two hZ (statedClassicalModel_of_hasLabel_twD41 hHas)
+    exists_mulEquiv_omegaMinus8_two hZ (ggHalfKGCAssembly_twD_model hHas)
   obtain ⟨e₂⟩ := nonempty_mulEquiv_omegaMinus8_zmod_two hK hbc
   exact ⟨(e.trans e₂).trans (omegaEquiv (toModelIso (K := ZMod 2) (b := 1) (c := 1)
     (by decide +kernel) (by decide +kernel)))⟩

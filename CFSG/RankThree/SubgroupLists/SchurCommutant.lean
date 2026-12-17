@@ -4,6 +4,7 @@ public import CFSG.RepresentationTheory.UniqueVectorOrbitTwisting
 public import Mathlib.RingTheory.LittleWedderburn
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -28,10 +29,6 @@ theorem mem_commutant {G : Subgroup (GL σ K)} {M : Matrix σ σ K} :
     M ∈ commutant G ↔ ∀ g ∈ G, (g : Matrix σ σ K) * M = M * g := by
   simp [commutant, Subalgebra.mem_centralizer_iff]
 
-theorem scalar_mulVec_eq_smul (a : K) (v : σ → K) : Matrix.scalar σ a *ᵥ v = a • v := by
-  ext i
-  simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
-
 theorem not_irreducibleOn_of_forall_scalar (hσ : 2 ≤ Fintype.card σ) {G : Subgroup (GL σ K)}
     (hG : ∀ g ∈ G, ∃ a : K, (g : Matrix σ σ K) = Matrix.scalar σ a) : ¬ IsIrreducibleOn G := by
   classical
@@ -46,7 +43,7 @@ theorem not_irreducibleOn_of_forall_scalar (hσ : 2 ≤ Fintype.card σ) {G : Su
       intro g hg w hw
       obtain ⟨a, ha⟩ := hG g hg
       obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.mp hw
-      rw [ha, Matrix.mulVec_smul, scalar_mulVec_eq_smul]
+      rw [ha, Matrix.mulVec_smul, CFSG.scalar_mulVec]
       exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)))
       with h | h
   · exact hv₀0 (by simpa using h)
@@ -67,7 +64,7 @@ theorem isUnit_of_mem_commutant {G : Subgroup (GL σ K)} (hG : IsIrreducibleOn G
   let W : Submodule K (σ → K) := LinearMap.ker (Matrix.toLin' M)
   have hW : ∀ g ∈ G, ∀ w ∈ W, (g : Matrix σ σ K) *ᵥ w ∈ W := by
     intro g hg w hw
-    simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+    simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     have := (mem_commutant.mp hM) g hg
     rw [Matrix.mulVec_mulVec, ← this, ← Matrix.mulVec_mulVec, hw, Matrix.mulVec_zero]
   rcases hG W hW with h | h
@@ -79,7 +76,7 @@ theorem isUnit_of_mem_commutant {G : Subgroup (GL σ K)} (hG : IsIrreducibleOn G
     apply h0
     ext i j
     have : Pi.single j 1 ∈ W := h ▸ Submodule.mem_top
-    simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply] at this
+    simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     have := congrFun this i
     simpa [Matrix.mulVec_single] using this
 

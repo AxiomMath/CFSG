@@ -106,3 +106,15 @@ structure Hyp15215 (T Mc M : Subgroup G) (B₀ : Subgroup (MulAut (V154 T Mc M))
 end Finite
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem oTwoUpper_conjSub_P (g : G) (X : Subgroup G) :
+    oTwoUpper (conjSub g X) = conjSub g (oTwoUpper X) :=
+  oTwoUpper_map (MulAut.conj g).toMonoidHom X
+
+end CFSG.Quasithin

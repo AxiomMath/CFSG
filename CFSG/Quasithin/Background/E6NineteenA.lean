@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.E6Nineteen
 public import CFSG.Quasithin.Background.GoldschmidtTDE68CovBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -20,16 +24,6 @@ section Core
 
 variable {X : Type*} [Group X]
 
-theorem eq_one_of_sq_of_odd {M : Type*} [Monoid M] {δ : M} (hodd : Odd (orderOf δ))
-    (h : δ * δ = 1) : δ = 1 := by
-  have hd := orderOf_dvd_of_pow_eq_one (show δ ^ 2 = 1 by rw [pow_two]; exact h)
-  have h1 : orderOf δ = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
-    · exact h1
-    · rw [h2] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.1 h1
-
 theorem eq_one_of_eq_one_or_eq {α β δ : MulAut X} (hβ : β = 1 ∨ β = α) (hodd : Odd (orderOf δ))
     (hδα : δ * α = α * δ) (hinv : β⁻¹ * δ * β = δ⁻¹) : δ = 1 := by
   apply eq_one_of_sq_of_odd hodd
@@ -40,24 +34,6 @@ theorem eq_one_of_eq_one_or_eq {α β δ : MulAut X} (hβ : β = 1 ∨ β = α) 
   calc δ * δ = δ * δ⁻¹ := by rw [← h1]
     _ = 1 := mul_inv_cancel δ
 
-theorem mulAut_mul_conj_mul_inv (φ : MulAut X) (g : X) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem conj_eq_one_iff_mem_center (g : X) : MulAut.conj g = 1 ↔ g ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut X => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x, mul_inv_cancel_right]
-
 variable [Finite X]
 
 theorem mem_center_of_conj (hZ : Subgroup.center X = ⊥) {S : Subgroup X} (hS : IsSylowTwoOf S ⊤)
@@ -66,7 +42,7 @@ theorem mem_center_of_conj (hZ : Subgroup.center X = ⊥) {S : Subgroup X} (hS :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htt : t * t = 1 := by
     have h1 : MulAut.conj (t * t) = 1 := by rw [map_mul, h2]
-    rw [conj_eq_one_iff_mem_center, hZ, Subgroup.mem_bot] at h1
+    rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hZ, Subgroup.mem_bot] at h1
     exact h1
   have hC : t ∈ Subgroup.centralizer (S : Set X) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -166,9 +142,9 @@ theorem eq_one_of_charTwo (hZ : Subgroup.center X = ⊥) {S : Subgroup X} (hS : 
   set C := Subgroup.centralizer ({t} : Set X) with hCdef
   have hδt : δ t = t := by
     have h1 : MulAut.conj (δ t) = MulAut.conj t := by
-      rw [← mulAut_mul_conj_mul_inv, hδα, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, hδα, mul_inv_cancel_right]
     have h2 : MulAut.conj (δ t * t⁻¹) = 1 := by rw [map_mul, h1, map_inv, mul_inv_cancel]
-    rw [conj_eq_one_iff_mem_center, hZ, Subgroup.mem_bot, mul_inv_eq_one] at h2
+    rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hZ, Subgroup.mem_bot, mul_inv_eq_one] at h2
     exact h2
   have hδt' : δ⁻¹ t = t := by
     calc δ⁻¹ t = δ⁻¹ (δ t) := by rw [hδt]
@@ -219,7 +195,7 @@ theorem eq_one_of_charTwo (hZ : Subgroup.center X = ⊥) {S : Subgroup X} (hS : 
     have h2 : γ⁻¹ * δ⁻¹ * γ = δ := by
       rw [show γ⁻¹ * δ⁻¹ * γ = (γ⁻¹ * δ * γ)⁻¹ by group, hinv, inv_inv]
     have h3 : MulAut.conj (w : X) = (δ * γ * δ⁻¹)⁻¹ * γ := by
-      rw [mulAut_mul_conj_mul_inv, hw, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
+      rw [Fischer.mul_conj_mul_inv, hw, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
       rfl
     rw [h3]
     calc δ * δ = δ * (γ⁻¹ * δ⁻¹ * γ) := by rw [h2]

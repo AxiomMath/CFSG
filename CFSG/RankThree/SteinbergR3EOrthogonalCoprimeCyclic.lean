@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SteinbergR3ECoprimeRankOne
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

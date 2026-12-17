@@ -28,7 +28,7 @@ theorem QG_inf_Qa_le_L0 {g : G} : S.QG ⊓ S.Qa g ≤ S.L0 g :=
 theorem exists_involution_L0 {g : G} (H : S4.Hyp4 S g) (C : S4.Cons311 S g) {t : S.O}
     (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1) :
     ∃ r : G, r ∈ S.L0 g ∧ r * r = 1 ∧ ∃ hr : r ∈ S.M, S.ρ ⟨r, hr⟩ = t := by
-  obtain ⟨y, hyL, hyρ⟩ := (S4.mem_Lbar S).mp ht
+  obtain ⟨y, hyL, hyρ⟩ := (Setting.mem_Lbar_iff S).mp ht
   have hyQa : (y : G) ∈ (S.conjBy g).QG := hyL.1
   have hyV : (y : G) ∉ (S.QG ⊓ S.Qa g : Subgroup G) := fun h =>
     ht1 (by rw [← hyρ]; exact (S.ρ_eq_one_iff y).mpr h.1)

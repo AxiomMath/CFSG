@@ -16,28 +16,17 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G]
 
-private lemma evalWord_append {n : ℕ} (g : Fin n → Mat6) (l₁ l₂ : List (Fin n)) :
+public lemma evalWord_append {n : ℕ} (g : Fin n → Mat6) (l₁ l₂ : List (Fin n)) :
     evalWord g (l₁ ++ l₂) = evalWord g l₁ * evalWord g l₂ := by
   induction l₁ with
   | nil => simp [evalWord]
   | cons i l ih =>
       simp only [List.cons_append, evalWord, ih, mul_assoc]
 
-private lemma evalWord_singleton (i : Fin 6) : evalWord gensL [i] = gensL i := by
-  simp [evalWord]
-
-private lemma evalWord_mem_closureL (l : List (Fin 6)) : evalWord gensL l ∈ closureL := by
-  induction l with
-  | nil => exact Submonoid.one_mem _
-  | cons i l ih =>
-      have hi : gensL i ∈ closureL :=
-        Submonoid.subset_closure (show gensL i ∈ Set.range gensL from ⟨i, rfl⟩)
-      exact Submonoid.mul_mem closureL hi ih
-
 private lemma gensL_mul_self : ∀ i : Fin 6, gensL i * gensL i = 1 := by
   decide +kernel
 
-private lemma evalWord_reverse_both (l : List (Fin 6)) :
+public lemma evalWord_reverse_both (l : List (Fin 6)) :
     evalWord gensL l * evalWord gensL l.reverse = 1 ∧
       evalWord gensL l.reverse * evalWord gensL l = 1 := by
   induction l with
@@ -64,16 +53,6 @@ private lemma evalWord_reverse_both (l : List (Fin 6)) :
           _ = 1 := by
                   rw [gensL_mul_self i, mul_one, h2]
 
-private theorem closureL_fix_x {g : Mat6} (hg : g ∈ closureL) :
-    g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  induction hg using Submonoid.closure_induction with
-  | mem g hg =>
-    obtain ⟨i, rfl⟩ := hg
-    revert i
-    decide +kernel
-  | one => rw [Matrix.one_mulVec]
-  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
-
 theorem exists_word_of_mem_closureL {k : Mat6} (hk : k ∈ closureL) :
     ∃ word : List (Fin 6), evalWord gensL word = k := by
   induction hk using Submonoid.closure_induction with
@@ -86,22 +65,14 @@ theorem exists_word_of_mem_closureL {k : Mat6} (hk : k ∈ closureL) :
       obtain ⟨w₂, hw₂⟩ := ihh
       exact ⟨w₁ ++ w₂, by rw [evalWord_append, hw₁, hw₂]⟩
 
-theorem evalWord_gensL_mem (word : List (Fin 6)) : evalWord gensL word ∈ closureL :=
-  evalWord_mem_closureL word
-
-theorem evalWord_gensL_mul_reverse (word : List (Fin 6)) :
-    evalWord gensL word * evalWord gensL word.reverse = 1 ∧
-      evalWord gensL word.reverse * evalWord gensL word = 1 :=
-  evalWord_reverse_both word
-
 theorem closureL_exists_inv {k : Mat6} (hk : k ∈ closureL) :
     ∃ k' ∈ closureL, k * k' = 1 ∧ k' * k = 1 := by
   obtain ⟨w, hw⟩ := exists_word_of_mem_closureL hk
-  refine ⟨evalWord gensL w.reverse, evalWord_gensL_mem w.reverse, ?_, ?_⟩
+  refine ⟨evalWord gensL w.reverse, evalWord_mem_closureL w.reverse, ?_, ?_⟩
   · rw [← hw]
-    exact (evalWord_gensL_mul_reverse w).1
+    exact (evalWord_reverse_both w).1
   · rw [← hw]
-    exact (evalWord_gensL_mul_reverse w).2
+    exact (evalWord_reverse_both w).2
 
 theorem ggE6DepCoord_change {Bs L : Subgroup G} {x : G} {hxBs : x ∈ Bs}
     {ι : Additive ↥Bs ≃+ Vec6} (h : GGE6DepCoord Bs L x hxBs ι) {k : Mat6} (hk : k ∈ closureL) :
@@ -181,3 +152,41 @@ end E6Dep
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.E6Dep
+open CFSG
+variable {G : Type} [Group G]
+
+public theorem actsAsK_eq_of {Bs : Subgroup G} {κ : Additive ↥Bs →+ Vec6}
+    (hH : ∀ v : Vec6, v 5 = 0 → ∃ b : ↥Bs, κ (Additive.ofMul b) = v)
+    {φ : MulAut ↥Bs} {g h : Mat6} (hg : g ∈ closureL) (hh : h ∈ closureL)
+    (hgact : ActsAsK κ φ g) (hhact : ActsAsK κ φ h) : g = h := by
+  have key : ∀ v : Vec6, g.mulVec v = h.mulVec v := by
+    intro v
+    have hv5 : hpart v 5 = 0 := by
+      simp [hpart, Pi.single_eq_same]
+    obtain ⟨b, hb⟩ := hH (hpart v) hv5
+    have hgb : g.mulVec (hpart v) = h.mulVec (hpart v) := by
+      rw [← hb, ← hgact b, hhact b]
+    have hge : g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) :=
+      closureL_fix_x hg
+    have hhe : h.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) :=
+      closureL_fix_x hh
+    have hv : hpart v + (v 5) • Pi.single 5 (1 : ZMod 3) = v := by
+      simp only [hpart]
+      exact sub_add_cancel v (v 5 • Pi.single 5 (1 : ZMod 3))
+    calc
+      g.mulVec v = g.mulVec (hpart v + (v 5) • Pi.single 5 (1 : ZMod 3)) :=
+            (congrArg (fun w => g.mulVec w) hv).symm
+      _ = g.mulVec (hpart v) + (v 5) • g.mulVec (Pi.single 5 (1 : ZMod 3)) := by
+            rw [Matrix.mulVec_add, Matrix.mulVec_smul]
+      _ = h.mulVec (hpart v) + (v 5) • h.mulVec (Pi.single 5 (1 : ZMod 3)) := by
+            rw [hgb, hge, hhe]
+      _ = h.mulVec (hpart v + (v 5) • Pi.single 5 (1 : ZMod 3)) := by
+            rw [Matrix.mulVec_add, Matrix.mulVec_smul]
+      _ = h.mulVec v := congrArg (fun w => h.mulVec w) hv
+  refine Matrix.ext fun i j => ?_
+  have := congrFun (key (Pi.single j (1 : ZMod 3))) i
+  simpa [Matrix.mulVec_single_one] using this
+
+end CFSG.StandardType.E6Dep

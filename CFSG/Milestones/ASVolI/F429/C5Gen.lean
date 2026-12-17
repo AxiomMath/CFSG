@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.Gen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,66 +14,6 @@ open CFSG.LieType.BorelTits (pCoreOf_le pCoreOf_isPGroup le_pCoreOf_of_le_normal
 section Generic
 
 variable {E : Type} [Group E]
-
-theorem burnsideF429_oPPrime_le (P : Subgroup E) : oPPrime 2 P ≤ P :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-theorem burnsideF429_le_normalizer_oPPrime {P T : Subgroup E}
-    (hT : T ≤ Subgroup.normalizer (P : Set E)) :
-    T ≤ Subgroup.normalizer ((oPPrime 2 P : Subgroup E) : Set E) := by
-  have key : ∀ s : E, s ∈ Subgroup.normalizer (P : Set E) →
-      ∀ x ∈ oPPrime 2 P, s * x * s⁻¹ ∈ oPPrime 2 P := by
-    intro s hs x hx
-    have hmap : (oPPrime 2 P).map (MulAut.conj s).toMonoidHom ≤ oPPrime 2 P := by
-      unfold oPPrime
-      rw [MonoidHom.map_closure]
-      refine Subgroup.closure_mono ?_
-      rintro _ ⟨y, ⟨hyP, k, hk⟩, rfl⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.1 hs y).1 hyP, k, ?_⟩
-      rw [← hk]
-      exact orderOf_injective (MulAut.conj s).toMonoidHom (MulEquiv.injective _) y
-    exact hmap ⟨x, hx, rfl⟩
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key t (hT ht) x
-  · intro hx
-    have := key t⁻¹ (Subgroup.inv_mem _ (hT ht)) _ hx
-    simpa [mul_assoc] using this
-
-theorem burnsideF429_relIndex_sup [Finite E] {L T : Subgroup E}
-    (hTL : T ≤ Subgroup.normalizer (L : Set E)) :
-    T.relIndex (L ⊔ T) = (L ⊓ T).relIndex L := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hTL
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hTL
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient T L hTL
-  have h1 : L.relIndex T = L.relIndex (T ⊔ L) := by
-    unfold Subgroup.relIndex Subgroup.index
-    exact Nat.card_congr e.toEquiv
-  have hSp : 0 < Nat.card ↥(L ⊓ T) := Nat.card_pos
-  have hc1 := Subgroup.relIndex_mul_card L (T ⊔ L)
-  have hc2 := Subgroup.relIndex_mul_card L T
-  have hc3 := Subgroup.relIndex_mul_card T (T ⊔ L)
-  have hc4 := Subgroup.relIndex_mul_card (L ⊓ T) L
-  rw [inf_eq_left.2 le_sup_right] at hc1
-  rw [inf_eq_left.2 le_sup_left] at hc3
-  rw [inf_eq_left.2 inf_le_left] at hc4
-  rw [sup_comm]
-  have hpos : 0 < L.relIndex T := by
-    rcases Nat.eq_zero_or_pos (L.relIndex T) with h | h
-    · have : Nat.card T = 0 := by rw [← hc2, h, zero_mul]
-      exact absurd this Nat.card_pos.ne'
-    · exact h
-  have key : T.relIndex (T ⊔ L) * (L.relIndex T * Nat.card ↥(L ⊓ T)) =
-      (L ⊓ T).relIndex L * (L.relIndex T * Nat.card ↥(L ⊓ T)) := by
-    calc T.relIndex (T ⊔ L) * (L.relIndex T * Nat.card ↥(L ⊓ T))
-        = T.relIndex (T ⊔ L) * Nat.card T := by rw [hc2]
-      _ = Nat.card ↥(T ⊔ L) := hc3
-      _ = L.relIndex (T ⊔ L) * Nat.card L := hc1.symm
-      _ = L.relIndex T * ((L ⊓ T).relIndex L * Nat.card ↥(L ⊓ T)) := by rw [h1, hc4]
-      _ = (L ⊓ T).relIndex L * (L.relIndex T * Nat.card ↥(L ⊓ T)) := by ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hpos hSp) key
 
 end Generic
 
@@ -94,7 +35,7 @@ theorem burnsideF429_c5_of_key (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {M : Subgrou
   set L := oPPrime 2 (Gp ⊓ M) with hLdef
   have hSyl : ChF.IsSylowOf 2 S (Gp ⊓ M) := burnsideF429_sylowBar_inf hyp hM
   have hSL : S ≤ L := burnsideF429_sbar_le_oPPrime hSyl.1
-  have hLP : L ≤ Gp ⊓ M := burnsideF429_oPPrime_le _
+  have hLP : L ≤ Gp ⊓ M := burnsideF4d_oPPrime_le _
   have hSylL : ChF.IsSylowOf 2 S L := burnsideF429_isSylowOf_of_le hSyl hSL hLP
   have hTP : T ≤ Subgroup.normalizer ((Gp ⊓ M : Subgroup E) : Set E) := by
     intro t ht

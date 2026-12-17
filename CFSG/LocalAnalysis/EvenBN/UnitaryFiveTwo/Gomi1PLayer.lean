@@ -4,6 +4,13 @@ public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -13,63 +20,6 @@ open Subgroup CFSG CFSG.ABGLocalTools
 open scoped commutatorElement Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem zpow_eq_one_or_self {t : X} (ht2 : t * t = 1) (n : ℤ) : t ^ n = 1 ∨ t ^ n = t := by
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, show t ^ (2 : ℤ) = 1 by rw [zpow_two]; exact ht2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, show t ^ (2 : ℤ) = 1 by rw [zpow_two]; exact ht2, one_zpow,
-      one_mul]
-
-omit [Finite X] in
-theorem mem_sup_zpowers_iff {K : Subgroup X} {t : X} (ht2 : t * t = 1)
-    (hK : ∀ k ∈ K, k * t = t * k) {x : X} :
-    x ∈ K ⊔ zpowers t ↔ ∃ k ∈ K, x = k ∨ x = k * t := by
-  have hc : ∀ k ∈ K, ∀ h ∈ zpowers t, k * h = h * k := by
-    intro k hk h hh
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hh
-    exact (Commute.zpow_right (show Commute k t from hK k hk) n).eq
-  have hnorm : K ≤ normalizer (zpowers t : Set X) := by
-    intro k hk
-    rw [mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      have : k * h * k⁻¹ = h := by rw [hc k hk h hh]; group
-      rw [this]
-      exact hh
-    · intro hh
-      have h1 : k⁻¹ * (k * h * k⁻¹) * k = h := by group
-      have hc' : k⁻¹ * (k * h * k⁻¹) = (k * h * k⁻¹) * k⁻¹ := by
-        have := hc k⁻¹ (K.inv_mem hk) _ hh
-        exact this
-      rw [hc', mul_assoc, inv_mul_cancel, mul_one] at h1
-      rw [← h1]
-      exact hh
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right K (zpowers t) hnorm
-  have hx : x ∈ (↑(K ⊔ zpowers t) : Set X) ↔ x ∈ (K : Set X) * (zpowers t : Set X) := by
-    rw [hmul]
-  constructor
-  · intro h
-    have h' := hx.mp h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp h'
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
-    rcases zpow_eq_one_or_self ht2 n with h1 | h1
-    · exact ⟨a, ha, Or.inl (by rw [h1, mul_one])⟩
-    · exact ⟨a, ha, Or.inr (by rw [h1])⟩
-  · rintro ⟨k, hk, rfl | rfl⟩
-    · exact mem_sup_left hk
-    · exact mul_mem (mem_sup_left hk) (mem_sup_right (mem_zpowers t))
-
-theorem isPGroup_zpowers_of_mul_self {t : X} (ht2 : t * t = 1) : IsPGroup 2 (zpowers t) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card]
-  have hdvd : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact ht2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact ⟨0, by rw [Nat.card_zpowers, h]; rfl⟩
-  · exact ⟨1, by rw [Nat.card_zpowers, h]; rfl⟩
 
 theorem pCore_two_eq_bot {t : X} {Y : Subgroup X} [IsSimpleGroup Y] (hY2 : ¬ IsPGroup 2 Y)
     (ht2 : t * t = 1) (htn : ∀ y ∈ Y, t * y * t⁻¹ ∈ Y)
@@ -94,7 +44,7 @@ theorem pCore_two_eq_bot {t : X} {Y : Subgroup X} [IsSimpleGroup Y] (hY2 : ¬ Is
     rw [hYQ, mem_bot] at this
     exact congrArg Subtype.val this
   set P : Subgroup X := Q ⊔ zpowers t with hP
-  have hPp : IsPGroup 2 P := hQp.to_sup_of_normal_left (isPGroup_zpowers_of_mul_self ht2)
+  have hPp : IsPGroup 2 P := hQp.to_sup_of_normal_left (isPGroup_two_zpowers_of_sq ht2)
   have : Group.IsNilpotent P := hPp.isNilpotent
   have hQP : Q ≤ P := le_sup_left
   have : (Q.subgroupOf P).Normal := inferInstance
@@ -116,7 +66,7 @@ theorem pCore_two_eq_bot {t : X} {Y : Subgroup X} [IsSimpleGroup Y] (hY2 : ¬ Is
     intro w hw
     rw [mem_bot]
     obtain ⟨hwQ, hwc⟩ := hw
-    have htP : t ∈ P := mem_sup_right (mem_zpowers t)
+    have htP : t ∈ P := Subgroup.mem_sup_right (mem_zpowers t)
     have hwt : (⟨t, htP⟩ : P) * w = w * ⟨t, htP⟩ := mem_center_iff.mp hwc ⟨t, htP⟩
     have hwt' : t * (w : X) = (w : X) * t := congrArg Subtype.val hwt
     by_contra hw1
@@ -124,7 +74,7 @@ theorem pCore_two_eq_bot {t : X} {Y : Subgroup X} [IsSimpleGroup Y] (hY2 : ¬ Is
   have hzC : z ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr hzt.symm
   have hKt : ∀ k ∈ Y ⊓ centralizer ({t} : Set X), k * t = t * k := fun k hk =>
     mem_centralizer_singleton_iff.mp hk.2
-  obtain ⟨k, hk, hzk | hzk⟩ := (mem_sup_zpowers_iff ht2 hKt).mp (hcent hzC)
+  obtain ⟨k, hk, hzk | hzk⟩ := (y6b_mem_sup_invol ht2 hKt).mp (hcent hzC)
   · exact hz1 (by rw [hzk]; exact hYQ' k hk.1 (hzk ▸ hzQ))
   ·
     have hzY : ∀ y ∈ Y, z * y * z⁻¹ ∈ Y := by
@@ -168,17 +118,6 @@ theorem eq_one_of_mem_layer_of_commute (hF : fittingSubgroup X = ⊥) {x : X} (h
   have hx' : x ∈ (center (layer X)).map (layer X).subtype :=
     (LocalCores.mem_map_center_iff (layer X)).mpr ⟨hx, mem_centralizer_iff.mpr hc⟩
   exact mem_bot.mp (h hx')
-
-theorem centralizer_layer_eq_bot (hF : fittingSubgroup X = ⊥) :
-    centralizer (layer X : Set X) = ⊥ := by
-  have h1 : CFSG.Open.genFittingFStar X = layer X := by
-    rw [CFSG.Open.genFittingFStar.eq_sup, CFSG.Adapters.genFittingFitting_eq_foundations, hF,
-      CFSG.Adapters.genFittingLayer_eq_foundations, bot_sup_eq]
-  have h2 := CFSG.Adapters.generalized_fitting_self_centralizing X
-  rw [h1] at h2
-  refine eq_bot_iff.mpr fun x hx => ?_
-  rw [mem_bot]
-  exact eq_one_of_mem_layer_of_commute hF (h2 hx) (mem_centralizer_iff.mp hx)
 
 omit [Finite X] in
 theorem layer_le_commutator : layer X ≤ commutator X := by
@@ -248,7 +187,7 @@ theorem le_of_normal_of_not_mem {t : X} {Y L : Subgroup X} [IsSimpleGroup Y] [L.
       rw [h, mem_bot] at this
       exact congrArg Subtype.val this
     · exact absurd (subgroupOf_eq_top.mp h) hYL
-  obtain ⟨k, hk, hxk | hxk⟩ := (mem_sup_zpowers_iff ht2 hKt).mp (hcent hxC)
+  obtain ⟨k, hk, hxk | hxk⟩ := (y6b_mem_sup_invol ht2 hKt).mp (hcent hxC)
   · exact hx1 (by rw [hxk]; exact hYL' k hk.1 (hxk ▸ hxL))
   · have hk1 : k = 1 := by
       apply hZ k hk
@@ -291,27 +230,6 @@ theorem normalizes_sSup {A : Subgroup X} {𝒮 : Set (Subgroup X)}
       exact le_sSup hT (h T hT a ha y hy)
   exact hle hx
 
-theorem even_card_of_isComponent {K : Subgroup X} (hK : IsComponent K) : Even (Nat.card K) := by
-  by_contra hodd
-  have hsol : Group.IsSolvable K := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.mp hodd)
-  have : Nontrivial K := LocalCores.isQuasisimple_nontrivial hK.1
-  have : Group.IsPerfect K := hK.1.1
-  exact Group.IsPerfect.not_isSolvable K hsol
-
-omit [Finite X] in
-theorem conj_mem_centralizer_of_mem_normalizer {S : Subgroup X} {y x : X}
-    (hy : y ∈ normalizer (S : Set X)) (hx : x ∈ centralizer (S : Set X)) :
-    y * x * y⁻¹ ∈ centralizer (S : Set X) := by
-  rw [mem_centralizer_iff]
-  intro s hs
-  have hy' : y⁻¹ ∈ normalizer (S : Set X) := inv_mem hy
-  have hs' : y⁻¹ * s * y⁻¹⁻¹ ∈ S := (mem_normalizer_iff.mp hy' s).mp hs
-  rw [inv_inv] at hs'
-  have h1 := mem_centralizer_iff.mp hx _ hs'
-  calc s * (y * x * y⁻¹) = y * ((y⁻¹ * s * y) * x) * y⁻¹ := by group
-    _ = y * (x * (y⁻¹ * s * y)) * y⁻¹ := by rw [h1]
-    _ = (y * x * y⁻¹) * s := by group
-
 theorem isSimpleGroup_layer_of_sylow {Y U : Subgroup X} [IsSimpleGroup Y]
     (hF : fittingSubgroup X = ⊥) (hYL : Y ≤ layer X) (hUY : U ≤ Y)
     (hU : IsSylowOf 2 U (layer X)) : IsSimpleGroup (layer X) := by
@@ -328,7 +246,7 @@ theorem isSimpleGroup_layer_of_sylow {Y U : Subgroup X} [IsSimpleGroup Y]
         rw [mem_centralizer_singleton_iff]
         exact (mem_centralizer_iff.mp (hcon K hK hy) z hz)
       exact mem_centralizer_singleton_iff.mp (hle hl)
-    rw [centralizer_layer_eq_bot hF] at hYC
+    rw [OddStandard.AltStdSec.centralizer_layer_eq_bot hF] at hYC
     have hY1 : ∀ y : Y, y = 1 := fun y => Subtype.ext (mem_bot.mp (hYC y.2))
     obtain ⟨a, b, hab⟩ := exists_pair_ne Y
     exact hab ((hY1 a).trans (hY1 b).symm)
@@ -350,7 +268,7 @@ theorem isSimpleGroup_layer_of_sylow {Y U : Subgroup X} [IsSimpleGroup Y]
     have hn : ((Y ⊓ centralizer (S : Set X)).subgroupOf Y).Normal := by
       refine (Subgroup.normal_subgroupOf_iff inf_le_left).mpr fun h k hh hk => ?_
       refine ⟨Y.mul_mem (Y.mul_mem hk hh.1) (Y.inv_mem hk), ?_⟩
-      exact conj_mem_centralizer_of_mem_normalizer
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer
         (LocalCores.layer_le_normalizer hS (hYL hk)) hh.2
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Y ⊓ centralizer (S : Set X)).subgroupOf Y)
       with h | h
@@ -413,7 +331,7 @@ theorem mem_sup_zpowers_iff_of_normalizes {U : Subgroup X} {t : X} (ht2 : t * t 
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
     rw [mem_normalizer_iff]
     intro h
-    rcases zpow_eq_one_or_self ht2 n with h1 | h1
+    rcases zpow_eq_one_or_eq ht2 n with h1 | h1
     · rw [h1]; simp
     · rw [h1]
       refine ⟨fun hh => htn h hh, fun hh => ?_⟩
@@ -432,20 +350,20 @@ theorem mem_sup_zpowers_iff_of_normalizes {U : Subgroup X} {t : X} (ht2 : t * t 
   · intro h
     obtain ⟨b, hb, a, ha, rfl⟩ := Set.mem_mul.mp (hx.mp h)
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
-    rcases zpow_eq_one_or_self ht2 n with h1 | h1
+    rcases zpow_eq_one_or_eq ht2 n with h1 | h1
     · exact ⟨a, ha, Or.inl (by rw [h1, one_mul])⟩
     · refine ⟨t * a * t⁻¹, htn a ha, Or.inr ?_⟩
       rw [h1]
       group
   · rintro ⟨u, hu, rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
 
 omit [Finite X] in
 theorem index_eq_two_of_normalizes {U : Subgroup X} {t : X} (ht2 : t * t = 1)
     (htn : ∀ u ∈ U, t * u * t⁻¹ ∈ U) (htU : t ∉ U) :
     (U.subgroupOf (U ⊔ zpowers t)).index = 2 := by
-  have htM : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htM : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨t, htM⟩, fun b => ?_⟩
   obtain ⟨x, hxM⟩ := b

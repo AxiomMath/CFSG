@@ -6,6 +6,10 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SplitLineFix
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Subnormal
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.AlgebraicZMod
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.SectionRank.LargeRee.Suzuki
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,27 +22,6 @@ open CFSG.LieType.AlgebraicGroups CFSG.RankThree.PartOne.KE
 open scoped MatrixGroups Matrix
 
 section Algebra
-
-theorem open_isQuasisimple_of_native {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-theorem mem_centralizer_singleton_of_conj_eq {G : Type*} [Group G] {d x : G}
-    (h : d * x * d⁻¹ = x) : x ∈ Subgroup.centralizer ({d} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  rw [Set.mem_singleton_iff] at hg
-  subst hg
-  calc g * x = (g * x * g⁻¹) * g := by group
-    _ = x * g := by rw [h]
-
-theorem conj_eq_of_mem_centralizer_singleton {G : Type*} [Group G] {d x : G}
-    (h : x ∈ Subgroup.centralizer ({d} : Set G)) : d * x * d⁻¹ = x := by
-  rw [Subgroup.mem_centralizer_iff] at h
-  have := h d (Set.mem_singleton d)
-  calc d * x * d⁻¹ = (d * x) * d⁻¹ := rfl
-    _ = (x * d) * d⁻¹ := by rw [this]
-    _ = x := by group
 
 end Algebra
 
@@ -136,7 +119,7 @@ theorem rationalComponent_le {χ : Multiplicative (Fin τ.rank → ℤ) →* Lˣ
     rw [hR, ← h.range]
   have h3 : rationalSpan S.ρ S.Γ χ i ≤ S.D.model := by
     refine inf_le_right.trans ?_
-    exact commutator_le_self_of_subgroup S.D.model
+    exact Subgroup.commutator_le_self S.D.model
   refine le_inf (h1.trans h2) (h1.trans (h3.trans inf_le_right))
 
 theorem componentOrbitLength_eq_one_frame (hρ : ∀ γ, IsRoot τ γ → S.ρ γ = -γ) {a : Fin τ.rank → Lˣ}
@@ -169,7 +152,7 @@ theorem conj_block_mem_of_centralizes (h : IsSLFrame ψ σ) (hν : 3 ≤ ν) (b 
     (hY : ψ Y ∈ Subgroup.centralizer ({rootDiagUnit τ b} : Set (ModGL τ L))) {Z : SL(ν, L)}
     (hZ : Z ∈ (slEmbed e he).range) : Y * Z * Y⁻¹ ∈ (slEmbed e he).range := by
   classical
-  have hconj := conj_eq_of_mem_centralizer_singleton hY
+  have hconj := EvenSmallLie.OmegaEight.Stage2.conj_eq_of_mem_centralizer hY
   have htor := h.torus k₀ b Y
   rw [hconj] at htor
   have hker : conjDiagn (fun i => rootChar b (σ i k₀)) Y * Y⁻¹ ∈ ψ.ker := by
@@ -229,7 +212,7 @@ theorem block_component (hq2 : S.D.q = 2) (hAlg : S.IsAlgebraic)
     have hKC : K ≤ Subgroup.centralizer ({rootDiagUnit τ b} : Set (ModGL τ L)) := by
       intro y hy
       obtain ⟨⟨A, rfl⟩, -⟩ := hKle hy
-      exact mem_centralizer_singleton_of_conj_eq (commute_frame h (by omega) b hb A)
+      exact mem_centralizer_singleton_of_conj (commute_frame h (by omega) b hb A)
     have hs1 := componentOrbitLength_eq_one_frame S hρ i h hΨ
     have hKq : CFSG.IsQuasisimple ↥K := by
       have hneq : (ν, S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)) ≠
@@ -282,7 +265,7 @@ theorem block_component (hq2 : S.D.q = 2) (hAlg : S.IsAlgebraic)
         exact congrArg (fun z : ↥K => (z : ModGL τ L)) h1
       rw [hcenter] at hxc
       exact Subgroup.mem_bot.1 hxc
-    refine ⟨K, ?_, open_isQuasisimple_of_native hKq,
+    refine ⟨K, ?_, T263.DX.open_of_native hKq,
       three_dvd_quot_center_of_noncentral hxK3 hxKc⟩
     rw [inf_eq_left.2 hKC] at hKb
     exact hKb
@@ -323,7 +306,7 @@ theorem block_component (hq2 : S.D.q = 2) (hAlg : S.IsAlgebraic)
         Subgroup.centralizer ({rootDiagUnit τ b} : Set (ModGL τ L)) := by
       intro y hy
       obtain ⟨⟨A, rfl⟩, -⟩ := hy
-      exact mem_centralizer_singleton_of_conj_eq (commute_block h e he (by omega) b hb A)
+      exact mem_centralizer_singleton_of_conj (commute_block h e he (by omega) b hb A)
     have hMKC : blockFix ψ e he S.D.step ≤
         K ⊓ Subgroup.centralizer ({rootDiagUnit τ b} : Set (ModGL τ L)) := le_inf hMK hMC
     have hnormal : ((blockFix ψ e he S.D.step).subgroupOf
@@ -341,7 +324,7 @@ theorem block_component (hq2 : S.D.q = 2) (hAlg : S.IsAlgebraic)
         rfl
       · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hyf hxf) (Subgroup.inv_mem _ hyf)
     exact ⟨blockFix ψ e he S.D.step, CFSG.Open.IsSubnormal.step hMKC hnormal hKb,
-      open_isQuasisimple_of_native hqs, h3⟩
+      T263.DX.open_of_native hqs, h3⟩
 
 end Lang
 

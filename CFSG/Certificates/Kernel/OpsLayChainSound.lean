@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.LocalQTSecLemmas
 import CFSG.Certificates.Kernel.OpsLayMcertSound
 import CFSG.Certificates.Kernel.CosetLat.MatEnc
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -87,16 +88,13 @@ theorem chain_conj {c : Lay} (hc : c.ok = true) {a y V W Z x Y2 : Nat}
   · rw [(SecS.mul_sound c hc hca cx).2, (SecS.mul_sound c hc cxx hca).2, mxx]
     exact g2
 
-theorem strictB_chain (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem chunkV_mul3 {c : Lay} {i j s0 s1 s2 : Nat} {S' : List Nat}
     (h : chunkV c (4, [[0, i, j, 3]], [0, 1, 2, 3]) [s0, s1, s2] S' = true) :
     S' = [s0, s1, s2, c.mul ([s0, s1, s2, c.ONE].getD i c.ONE)
       ([s0, s1, s2, c.ONE].getD j c.ONE)] := by
   change strictB (c.mul (getR c [s0, s1, s2, c.ONE] i) (getR c [s0, s1, s2, c.ONE] j))
     (fun v => eqL ([0, 1, 2, 3].map (getR c ([s0, s1, s2, c.ONE].set 3 v))) S') = true at h
-  rw [strictB_chain] at h
+  rw [CFSG.KC.LQT.SecS.strictB_eq] at h
   exact (eq_of_eqL h).symm
 
 theorem chunkV_mul4 {c : Lay} {i j s0 s1 s2 s3 : Nat} {S' : List Nat}
@@ -105,7 +103,7 @@ theorem chunkV_mul4 {c : Lay} {i j s0 s1 s2 s3 : Nat} {S' : List Nat}
       ([s0, s1, s2, s3].getD j c.ONE)] := by
   change strictB (c.mul (getR c [s0, s1, s2, s3] i) (getR c [s0, s1, s2, s3] j))
     (fun v => eqL ([0, 1, 2, 3].map (getR c ([s0, s1, s2, s3].set 3 v))) S') = true at h
-  rw [strictB_chain] at h
+  rw [CFSG.KC.LQT.SecS.strictB_eq] at h
   exact (eq_of_eqL h).symm
 
 theorem chunkV_pow4 {c : Lay} {e i s0 s1 s2 s3 : Nat} {S' : List Nat}
@@ -113,7 +111,7 @@ theorem chunkV_pow4 {c : Lay} {e i s0 s1 s2 s3 : Nat} {S' : List Nat}
     S' = [s0, s1, s2, powK c ([s0, s1, s2, s3].getD i c.ONE) (e + 1)] := by
   change strictB (powK c (getR c [s0, s1, s2, s3] i) (e + 1))
     (fun v => eqL ([0, 1, 2, 3].map (getR c ([s0, s1, s2, s3].set 3 v))) S') = true at h
-  rw [strictB_chain] at h
+  rw [CFSG.KC.LQT.SecS.strictB_eq] at h
   exact (eq_of_eqL h).symm
 
 theorem chunkV_mul3_02 {c : Lay} {s0 s1 s2 : Nat} {S' : List Nat}

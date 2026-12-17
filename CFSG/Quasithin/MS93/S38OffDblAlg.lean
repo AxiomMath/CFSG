@@ -13,21 +13,6 @@ variable {F : Type} [Field F]
 
 section Conj
 
-theorem mulVec_inv_mulVec (x : SL3 F) (v : Fin 3 → F) :
-    ((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ((x : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, inv_mul_cancel, coe_one_SL3, Matrix.one_mulVec]
-
-theorem mulVec_mulVec_inv (x : SL3 F) (v : Fin 3 → F) :
-    (x : Matrix (Fin 3) (Fin 3) F) *ᵥ (((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
-
-theorem mulVec_conj_apply (x g : SL3 F) (v : Fin 3 → F) :
-    (((MulAut.conj x).toMonoidHom g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      (x : Matrix (Fin 3) (Fin 3) F) *ᵥ ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ
-        (((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)) := by
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, coe_mul_SL3, coe_mul_SL3,
-    ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-
 end Conj
 
 section Axis
@@ -46,10 +31,10 @@ theorem map_conj_eq_qLn [Finite F] [CharP F 2] {A : Subgroup (SL3 F)} {x : SL3 F
     rw [hA', finrank_fixN_map_conj, hfix]
   rcases le_qPt_or_le_qLn_of_mul_self_eq_one hx h2' with hP | hL
   · exfalso
-    have hEq : A' = qPt := Subgroup.eq_of_le_of_card_ge hP (by rw [card_qPt, hcard'])
+    have hEq : A' = qPt := Subgroup.eq_of_le_of_card_ge hP (by rw [AS.card_qPt, hcard'])
     rw [hEq, fixN_qPt, finrank_pt0] at hfix'
     exact absurd hfix' (by decide)
-  · exact Subgroup.eq_of_le_of_card_ge hL (by rw [card_qLn, hcard'])
+  · exact Subgroup.eq_of_le_of_card_ge hL (by rw [ML3.card_qLn, hcard'])
 
 theorem isPGroup_of_mul_self {A : Subgroup (SL3 F)} (h2 : ∀ g ∈ A, g * g = 1) :
     IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by
@@ -84,7 +69,7 @@ theorem exists_eq_smul_uniTri_of_commute {ψ : (Fin 3 → F) ≃+ (Fin 3 → F)}
   obtain ⟨w, hw⟩ : ∃ w, ψ e2 = w := ⟨_, rfl⟩
   have key : ∀ b c : F, σ b • ψ e0 + σ c • ψ e1 = w 2 • ![b, c, 0] := by
     intro b c
-    have h1 := hc (uniTri 0 b c) (mem_qLn_iff_uniTri.mpr ⟨b, c, rfl⟩) e2
+    have h1 := hc (uniTri 0 b c) (ML3.mem_qLn_iff_uniTri.mpr ⟨b, c, rfl⟩) e2
     have he : ((uniTri 0 b c : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ e2 =
         e2 + b • e0 + c • e1 := by
       rw [uniTri_mulVec]
@@ -152,17 +137,17 @@ theorem exists_eq_smul_of_commute [Finite F] [CharP F 2] {A : Subgroup (SL3 F)}
     intro g hg v
     rw [← hq] at hg
     obtain ⟨Y, hY, rfl⟩ := hg
-    rw [hψ', hψ', mulVec_conj_apply, mulVec_conj_apply, ← hXi, ← hX, mulVec_inv_mulVec,
+    rw [hψ', hψ', mulVec_conj, mulVec_conj, ← hXi, ← hX, mulVec_inv_mulVec,
       hc Y hY]
     simp only [hX, hXi, mulVec_inv_mulVec]
   obtain ⟨μ, b, c, hbc⟩ := exists_eq_smul_uniTri_of_commute hσ' hc'
   have hmem : uniTri 0 b c ∈ Subgroup.map (MulAut.conj x).toMonoidHom A := by
     rw [hq]
-    exact mem_qLn_iff_uniTri.mpr ⟨b, c, rfl⟩
+    exact ML3.mem_qLn_iff_uniTri.mpr ⟨b, c, rfl⟩
   obtain ⟨X₀, hX₀, hX₀e⟩ := hmem
   refine ⟨μ, X₀, hX₀, fun v => ?_⟩
   have h1 := hbc (X *ᵥ v)
-  rw [hψ', hXi, hX, mulVec_inv_mulVec, ← hX₀e, mulVec_conj_apply, mulVec_inv_mulVec] at h1
+  rw [hψ', hXi, hX, mulVec_inv_mulVec, ← hX₀e, mulVec_conj, mulVec_inv_mulVec] at h1
   have h2 := congrArg (fun z => Xi *ᵥ z) h1
   simp only [hXi, mulVec_inv_mulVec, Matrix.mulVec_smul] at h2
   exact h2

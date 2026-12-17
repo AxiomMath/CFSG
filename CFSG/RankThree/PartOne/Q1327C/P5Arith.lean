@@ -1,19 +1,11 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.RankThree.PartOne.Q1327C
-
-theorem mod_four_of_dvd_five {f : ℕ} (h : 5 ∣ 2 ^ f + 1) : f % 4 = 2 := by
-  have h1 : (2 ^ f + 1) % 5 = 0 := Nat.mod_eq_zero_of_dvd h
-  have h2 : 2 ^ f % 5 = 2 ^ (f % 4) % 5 := by
-    conv_lhs => rw [← Nat.div_add_mod f 4, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have : f % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  interval_cases hr : f % 4 <;> omega
 
 theorem thirteen_dvd_of_mod_four {f : ℕ} (h : f % 4 = 2) : 13 ∣ (2 ^ f) ^ 3 + 1 := by
   have h1 : (2 ^ f) ^ 3 = 2 ^ (12 * (f / 4) + 6) := by

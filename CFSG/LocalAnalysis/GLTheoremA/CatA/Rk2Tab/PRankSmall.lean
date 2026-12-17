@@ -8,18 +8,6 @@ public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
-theorem pRank_eq_zero_of_not_dvd_card {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {H : Subgroup G} (hH : ¬ p ∣ Nat.card H) : CFSG.Open.pRank p H = 0 := by
-  refine le_antisymm ?_ (Nat.zero_le _)
-  refine CFSG.SectionRank.pRank_le hp.one_lt (fun E hEH hE => ?_)
-  rw [pow_zero]
-  have : Fact p.Prime := ⟨hp⟩
-  have hEp : IsPGroup p ↥E := hE.isPGroup
-  have hdvd : Nat.card E ∣ Nat.card H := Subgroup.card_dvd_of_le hEH
-  rcases hEp.card_eq_or_dvd with h | h
-  · omega
-  · exact absurd (dvd_trans h hdvd) hH
-
 theorem pRank_le_one_of_card_dvd_prime {G : Type*} [Group G] [Finite G] {p q : ℕ}
     (hp : p.Prime) (hq : q.Prime) {H : Subgroup G} (h : Nat.card H ∣ q) :
     CFSG.Open.pRank p H ≤ 1 := by

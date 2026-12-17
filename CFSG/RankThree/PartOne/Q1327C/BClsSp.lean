@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.Q1327C.BDefs
 public import CFSG.RankThree.PartOne.KF.ClsPSp
 public import CFSG.RankThree.PartOne.Q1327C.BBase
 public import CFSG.RankThree.PartOne.Q1327C.BRows
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -76,7 +77,7 @@ theorem bTag_PSp
         have hK2 : Nat.card K = 2 := by simpa using hK
         have := localRank_statedSp_four_le_one (K := K) hK2 hp hp5
         omega
-      · obtain ⟨r, hr, hr2, -, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+      · obtain ⟨r, hr, hr2, -, hrd⟩ := exists_prime_ne_five_dvd_two_pow_sub_one hf2
         have hrK : r ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; exact hrd
         have h4 := le_localRank_statedSp_torus (K := K) hr hr2 hrK (by norm_num : 1 ≤ 4)
         have h3 := hle3 r hr hr2

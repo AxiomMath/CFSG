@@ -21,18 +21,13 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem conjAct_coe {G : Type} [Group G] (V : Subgroup G) (g : Subgroup.normalizer (V : Set G))
-    (v : V) : ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g v
-
 noncomputable abbrev conjOf (V H : Subgroup G) (hH : H ≤ Subgroup.normalizer (V : Set G)) :
     ↥H →* MulAut ↥V :=
   (conjAct V).comp (Subgroup.inclusion hH)
 
 theorem conjOf_coe {V H : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Set G)) (h : ↥H)
     (v : V) : ((conjOf V H hH h v : V) : G) = h * v * (h : G)⁻¹ :=
-  conjAct_coe V (Subgroup.inclusion hH h) v
+  M22F.conjAct_apply_m22f V (Subgroup.inclusion hH h) v
 
 theorem map_conjOf {V H S : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Set G)) (hSH : S ≤ H) :
     (S.subgroupOf H).map (conjOf V H hH) = autOn S V := by
@@ -63,21 +58,10 @@ theorem conjOf_eq_one_iff {V H : Subgroup G} (hH : H ≤ Subgroup.normalizer (V 
     rw [conjOf_coe, MulAut.one_apply]
     rw [← Subgroup.mem_centralizer_iff.mp hc v v.2, mul_inv_cancel_right]
 
-theorem autOn_le_normalizer {V H P : Subgroup G} (hHP : H ≤ Subgroup.normalizer (P : Set G)) :
-    autOn H V ≤ Subgroup.normalizer (autOn P V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hHP
-
-omit [Group G] in
-theorem perfectCore_subgroupOf {G : Type} [Group G] [Finite G] {H K : Subgroup G} (hHK : H ≤ K) :
-    (perfectCore H).subgroupOf K = perfectCore (H.subgroupOf K) := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le ((perfectCore_le H).trans hHK), map_perfectCore,
-    Subgroup.map_subgroupOf_eq_of_le hHK]
-
 theorem autOn_perfectCore [Finite G] {V H : Subgroup G}
     (hH : H ≤ Subgroup.normalizer (V : Set G)) :
     autOn (perfectCore H) V = perfectCore (autOn H V) := by
-  rw [autOn, autOn, perfectCore_subgroupOf hH, map_perfectCore]
+  rw [autOn, autOn, LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore hH, map_perfectCore]
 
 theorem isSylowTwoOf_autOn [Finite G] {V L S : Subgroup G}
     (hL : L ≤ Subgroup.normalizer (V : Set G)) (hS : IsSylowTwoOf S L) :
@@ -90,7 +74,7 @@ theorem exists_hom_perfectCore [Finite G] {H : Subgroup G} {S : Type} [Group S] 
     ∃ ψ : ↥(perfectCore H) →* S, Function.Surjective ψ ∧ IsPGroup 2 ↥ψ.ker := by
   refine ⟨f.comp (Subgroup.inclusion (perfectCore_le H)), ?_, ?_⟩
   · rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, Subgroup.inclusion_range,
-      perfectCore_subgroupOf le_rfl, Subgroup.subgroupOf_self, map_perfectCore,
+      LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore le_rfl, Subgroup.subgroupOf_self, map_perfectCore,
       ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hf]
     exact perfectCore_eq_self_of_perfect hS
   · rw [← MonoidHom.comap_ker]
@@ -111,7 +95,7 @@ noncomputable def glEquivSL3 :
 
 theorem commutator_sl3 : commutator (SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊤ :=
   Group.isPerfect_def.mp
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) le_rfl)
+    (ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) le_rfl)
 
 theorem ffJ_eq_of_b51 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     (h51 : AsB51) {X K : Subgroup (MulAut W)} (hB : B51Hyp X K)

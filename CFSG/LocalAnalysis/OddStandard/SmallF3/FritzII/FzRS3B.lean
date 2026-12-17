@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma36
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,51 +12,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma fzrAux_exists_fixed_of_card_mod_three {H : Type} [Group H] {S : Set H}
-    [Finite S] {c : H} (hS : ∀ s ∈ S, c * s * c⁻¹ ∈ S) (hc3 : c ^ 3 = 1)
-    (hmod : Nat.card S % 3 ≠ 0) : ∃ s ∈ S, c * s * c⁻¹ = s := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype S := Fintype.ofFinite S
-  have hc3' : c * c * c = 1 := by rw [← hc3, pow_succ, pow_succ, pow_one]
-  let f : Function.End ↥S := fun s => ⟨c * s.1 * c⁻¹, hS s.1 s.2⟩
-  have hf : f ^ 3 ^ 1 = 1 := by
-    rw [pow_one]
-    funext w
-    apply Subtype.ext
-    show c * (c * (c * (w : H) * c⁻¹) * c⁻¹) * c⁻¹ = w
-    have : c * (c * (c * (w : H) * c⁻¹) * c⁻¹) * c⁻¹
-        = (c * c * c) * w * (c * c * c)⁻¹ := by group
-    rw [this, hc3']
-    simp
-  have key := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) hf
-  have key' : Nat.card S ≡ Nat.card (Function.fixedPoints f) [MOD 3] := by
-    convert key using 2
-    · exact Nat.card_eq_fintype_card
-    · rw [Nat.card_eq_fintype_card]
-  by_contra hne
-  push Not at hne
-  have h0 : Nat.card (Function.fixedPoints f) = 0 := by
-    rw [Nat.card_eq_zero]
-    left
-    refine ⟨fun ⟨s, hs⟩ => ?_⟩
-    exact hne s s.2 (congrArg Subtype.val hs)
-  rw [h0] at key'
-  exact hmod (by simpa [Nat.ModEq] using key')
-
-private lemma fzrAux_conj_sq {H : Type} [Group H] {rho a : H} (hr3 : rho ^ 3 = 1) :
-    rho * (rho * a * rho⁻¹) * rho⁻¹ = rho⁻¹ * a * rho := by
-  have hrinv : rho⁻¹ = rho ^ 2 := by
-    have h : rho * rho ^ 2 = 1 := by rw [← pow_succ', hr3]
-    exact inv_eq_of_mul_eq_one_right h
-  have hsq : rho * rho = rho⁻¹ := by
-    rw [← pow_two]; exact hrinv.symm
-  have h4 : rho⁻¹ * rho⁻¹ = rho := by
-    rw [← mul_inv_rev, hsq, inv_inv]
-  calc rho * (rho * a * rho⁻¹) * rho⁻¹
-      = (rho * rho) * a * (rho⁻¹ * rho⁻¹) := by group
-    _ = rho⁻¹ * a * rho := by rw [hsq, h4]
 
 theorem fzr_fpf_section {M N : Subgroup G} {rho : G} (hM : IsPGroup 2 M) (hNM : N ≤ M)
     (hcomm : ∀ a ∈ M, ∀ b ∈ M, ⁅a, b⁆ ∈ N) (hrN : ∀ x ∈ N, rho * x * rho⁻¹ ∈ N)
@@ -100,7 +57,7 @@ theorem fzr_fpf_section {M N : Subgroup G} {rho : G} (hM : IsPGroup 2 M) (hNM : 
     have : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
   obtain ⟨c₀, hc₀C, hc₀fix⟩ :=
-    fzrAux_exists_fixed_of_card_mod_three hC_inv hr3 hmod
+    exists_fixed_of_card_mod_three hC_inv hr3 hmod
   have hc₀M : c₀ ∈ M := hc₀C.1
   have hc₀N : m⁻¹ * c₀ ∈ N := hc₀C.2
   have hc₀1 : c₀ = 1 := hfpf c₀ hc₀M hc₀fix

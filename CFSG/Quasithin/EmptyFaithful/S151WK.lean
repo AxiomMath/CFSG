@@ -11,16 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique.Fin257
   CFSG.QuasithinUnique.Borel252 CFSG.QuasithinUnique.Borel252.A6
 
-theorem wk_card_Sa : Nat.card Sa = 24 := by
-  obtain ⟨-, hs, -, -, hsn, -, -, -, -, -⟩ := sizes_ok
-  rw [card_of_list R6.enc_inj Sa saL hsn mem_Sa (fun r hr => (sound_Sa r hr).imp fun x hx => hx.2)]
-  exact hs
-
-theorem wk_card_Sb : Nat.card Sb = 24 := by
-  obtain ⟨-, -, hs, -, -, hsn, -, -, -, -⟩ := sizes_ok
-  rw [card_of_list R6.enc_inj Sb sbL hsn mem_Sb (fun r hr => (sound_Sb r hr).imp fun x hx => hx.2)]
-  exact hs
-
 theorem rank2Data_A6 : Rank2Data U6 := by
   have hD := borelData_A6
   have hsup : Ka ⊔ Kb = ⊤ := by
@@ -48,8 +38,8 @@ theorem rank2Data_A6 : Rank2Data U6 := by
   refine ⟨normalizer_U6.le, Ka, Kb, ?_, hmaxKa, hmaxKb, U6_lt_Ka.le, U6_lt_Kb.le, ?_, ?_, ?_, ?_, ?_⟩
   · have := hD.ne_norm
     rwa [normalizer_Ra, normalizer_Rb] at this
-  · rw [hcU, Ka, card_sub Sa_le_A6, wk_card_Sa]
-  · rw [hcU, Kb, card_sub Sb_le_A6, wk_card_Sb]
+  · rw [hcU, Ka, card_sub Sa_le_A6, GoldS146R.card_Sa]
+  · rw [hcU, Kb, card_sub Sb_le_A6, GoldS146R.card_Sb]
   · have := hD.charTwo₁
     rwa [normalizer_Ra] at this
   · have := hD.charTwo₂

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -25,15 +29,6 @@ variable {G : Type} [Group G]
     List (Subgroup G) → Subgroup G → Multiset β
   | [], _ => 0
   | S :: l, D => f S D ::ₘ facMultiset f l S
-
-omit [Group G] in
-theorem mem_normalizer_inf_of {G : Type} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hH x, hK x]
 
 variable {Y : Subgroup G}
 
@@ -125,36 +120,18 @@ theorem exists_ySeries_inf [Finite G] {C T : Subgroup G}
     obtain ⟨l₁, hl₁⟩ := ih S₁ hS.2
     obtain ⟨hlt, hSS₁, hYS₁, hYS, -⟩ := hS.1
     obtain ⟨l₂, hl₂⟩ := exists_ySeries (Y := Y) _ rfl (inf_le_inf_right T hlt.le)
-      (fun g hg => mem_normalizer_inf_of (hSS₁ hg.1) (Subgroup.le_normalizer hg.2))
-      (fun g hg => mem_normalizer_inf_of (hYS₁ hg) (hYT hg))
-      (fun g hg => mem_normalizer_inf_of (hYS hg) (hYT hg))
+      (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSS₁ hg.1) (Subgroup.le_normalizer hg.2))
+      (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYS₁ hg) (hYT hg))
+      (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYS hg) (hYT hg))
     exact ⟨l₂ ++ l₁, hl₂.append hl₁⟩
-
-omit [Group G] in
-theorem mem_normalizer_sup_of {G : Type} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hH, Subgroup.mem_normalizer_iff_map_conj_eq.mp hK]
-
-omit [Group G] in
-theorem mem_normalizer_of_conj_mem_of {G : Type} [Group G] [Finite G] {K : Subgroup G} {m : G}
-    (h : ∀ k ∈ K, m * k * m⁻¹ ∈ K) : m ∈ Subgroup.normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj m).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have hcard : Nat.card ↥(K.map (MulAut.conj m).toMonoidHom) = Nat.card K :=
-    Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj m))
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hle hcard.ge
 
 theorem IsYSimple.sup_eq {S S' D : Subgroup G} (h : IsYSimple Y S D) (h' : IsYSimple Y S' D)
     (hne : S ≠ S') : S ⊔ S' = D := by
   have hSS'D : S ⊔ S' ≤ D := _root_.sup_le h.1.le h'.1.le
   have hDN : D ≤ Subgroup.normalizer ((S ⊔ S' : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_sup_of (h.2.1 hd) (h'.2.1 hd)
+    mem_normalizer_sup_of_mem (h.2.1 hd) (h'.2.1 hd)
   have hYN : Y ≤ Subgroup.normalizer ((S ⊔ S' : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_sup_of (h.2.2.1 hy) (h'.2.2.1 hy)
+    mem_normalizer_sup_of_mem (h.2.2.1 hy) (h'.2.2.1 hy)
   rcases h.2.2.2.2 (S ⊔ S') le_sup_left hSS'D hDN hYN with h1 | h1
   · exfalso
     have hS'S : S' ≤ S := by
@@ -168,8 +145,8 @@ theorem IsYSimple.sup_eq {S S' D : Subgroup G} (h : IsYSimple Y S D) (h' : IsYSi
 theorem IsYSimple.inf_right [Finite G] {S S' D : Subgroup G} (h : IsYSimple Y S D)
     (h' : IsYSimple Y S' D) (hne : S ≠ S') : IsYSimple Y (S ⊓ S') S' := by
   have hsup := h.sup_eq h' hne
-  refine ⟨?_, fun g hg => mem_normalizer_inf_of (h.2.1 (h'.1.le hg)) (Subgroup.le_normalizer hg),
-    fun y hy => mem_normalizer_inf_of (h.2.2.1 hy) (h'.2.2.1 hy), h'.2.2.1, ?_⟩
+  refine ⟨?_, fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.2.1 (h'.1.le hg)) (Subgroup.le_normalizer hg),
+    fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.2.2.1 hy) (h'.2.2.1 hy), h'.2.2.1, ?_⟩
   · refine lt_of_le_of_ne inf_le_right fun heq => ?_
     have hS'S : S' ≤ S := by
       rw [← heq]
@@ -181,7 +158,7 @@ theorem IsYSimple.inf_right [Finite G] {S S' D : Subgroup G} (h : IsYSimple Y S 
     have hJSset : ((J ⊔ S : Subgroup G) : Set G) = (J : Set G) * (S : Set G) :=
       Subgroup.coe_mul_of_left_le_normalizer_right J S hJS
     have hSN : S ≤ Subgroup.normalizer ((J ⊔ S : Subgroup G) : Set G) := fun s hs =>
-      mem_normalizer_of_conj_mem_of fun k hk => by
+      mem_normalizer_of_forall_conj_mem fun k hk => by
         have hk' : k ∈ (J : Set G) * (S : Set G) := by
           rw [← hJSset]
           exact hk
@@ -196,12 +173,12 @@ theorem IsYSimple.inf_right [Finite G] {S S' D : Subgroup G} (h : IsYSimple Y S 
           simpa using this
         exact S.mul_mem (S.mul_mem hjs' ht) (S.inv_mem hs)
     have hS'N : S' ≤ Subgroup.normalizer ((J ⊔ S : Subgroup G) : Set G) := fun s' hs' =>
-      mem_normalizer_sup_of (hS'J hs') (h.2.1 (h'.1.le hs'))
+      mem_normalizer_sup_of_mem (hS'J hs') (h.2.1 (h'.1.le hs'))
     have hDN : D ≤ Subgroup.normalizer ((J ⊔ S : Subgroup G) : Set G) := by
       rw [← hsup]
       exact _root_.sup_le hSN hS'N
     have hYN : Y ≤ Subgroup.normalizer ((J ⊔ S : Subgroup G) : Set G) := fun y hy =>
-      mem_normalizer_sup_of (hYJ hy) (h.2.2.1 hy)
+      mem_normalizer_sup_of_mem (hYJ hy) (h.2.2.1 hy)
     rcases h.2.2.2.2 (J ⊔ S) le_sup_right hJSD hDN hYN with h1 | h1
     · left
       refine le_antisymm (le_inf ?_ hJS') hEJ

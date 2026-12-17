@@ -115,8 +115,8 @@ theorem conj_zt_of_mem_sylow (hs : Std8 Ω K J S R T W z t)
   have hzt : z * t = t * z := Q3.Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
-  have hRsyl : IsSylow2In R K := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   rcases fix_or_swap hs hC hsS with ⟨hR', hT'⟩ | ⟨hR', hT'⟩
   · have hK' : conjSub s K = K := Q3.Q3CL.T8.conjSub_eq_of_conjSub_eq hΩ hK hRΩ hRK hR'
     have hJ' : conjSub s J = J := Q3.Q3CL.T8.conjSub_eq_of_conjSub_eq hΩ hJΩ hTΩ hTJ hT'
@@ -166,8 +166,8 @@ theorem conj_zt_mul_inv_mem_of_orderFour (hs : Std8 Ω K J S R T W z t)
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
-  have hRsyl : IsSylow2In R K := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=

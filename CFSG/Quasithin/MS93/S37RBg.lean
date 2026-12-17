@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S37RSm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -107,7 +110,7 @@ include hq h1 hgen hind hg₁ hg₂
 
 theorem exists_scalar' : ∃ μ ω : F, ω ≠ 0 ∧ ω ≠ 1 ∧
     (∀ w, Θ (sc μ w) = (ω • (Θ w).1, ω * (Θ w).2)) ∧ ∀ y, Φ (μ • y) = ω • Φ y := by
-  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one' (F := F)
+  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one' (E := F)
     (by rw [Nat.card_eq_fintype_card]; omega)
   obtain ⟨ω, hω0, hω1, hω⟩ := exists_scalar hq Φ Φ' Θ h1 hgen hind hg₁ hg₂ hμ0 hμ1
   have hΘ : ∀ w, Θ (sc μ w) = (ω • (Θ w).1, ω * (Θ w).2) := fun w => by
@@ -128,7 +131,7 @@ theorem eq_zero_of_scalar {B : F} {C'' : F × F × F} (hB : ∀ y, (Θ (lc C'' y
   obtain ⟨μ, ω, hω0, hω1, hΘ, hΦ⟩ := exists_scalar' hq Φ Φ' Θ h1 hgen hind hg₁ hg₂
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hs : sqrtF ω + ω ≠ 0 := fun h => by
-    have e := eq_of_add_eq_zero' h
+    have e := eq_of_add_eq_zero_char_two h
     have e2 : ω + ω ^ 2 = 0 := by
       have := congrArg (· ^ 2) e
       simp only [sqrtF_sq] at this

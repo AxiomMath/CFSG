@@ -1,41 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6.EmbG23
 
 open scoped commutatorElement
-
-theorem commutator_mul_central {L : Type*} [Group L] {a b z w : L}
-    (hz : z ∈ Subgroup.center L) (hw : w ∈ Subgroup.center L) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have cc : ∀ {c : L}, c ∈ Subgroup.center L → ∀ x, c * x * c⁻¹ = x := by
-    intro c hc x
-    have := Subgroup.mem_center_iff.1 hc x
-    rw [← this]
-    simp
-  simp only [commutatorElement_def, mul_inv_rev]
-  have h1 := cc hz (b * w)
-  have h2 := cc hw a⁻¹
-  calc a * z * (b * w) * (z⁻¹ * a⁻¹) * (w⁻¹ * b⁻¹)
-      = a * (z * (b * w) * z⁻¹) * a⁻¹ * (w⁻¹ * b⁻¹) := by simp only [mul_assoc]
-    _ = a * (b * w) * a⁻¹ * (w⁻¹ * b⁻¹) := by rw [h1]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by simp only [mul_assoc]
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h2]
-
-theorem eq_one_of_pow_eight {L : Type*} [Group L] {z : L} (hz : Odd (orderOf z))
-    (h8 : z ^ 8 = 1) : z = 1 := by
-  have hdvd : orderOf z ∣ 2 ^ 3 := by simpa using orderOf_dvd_of_pow_eq_one h8
-  obtain ⟨i, -, hzi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hi0 : i = 0 := by
-    by_contra hne
-    have h2 : Even (2 ^ i) := Nat.even_pow.2 ⟨even_two, hne⟩
-    rw [← hzi] at h2
-    exact (Nat.not_even_iff_odd.2 hz) h2
-  rw [hi0, pow_zero] at hzi
-  exact orderOf_eq_one_iff.1 hzi
 
 theorem lift_generation {L : Type*} [Group L] [Group.IsPerfect L]
     (hodd : ∀ z ∈ Subgroup.center L, Odd (orderOf z))
@@ -114,7 +87,7 @@ theorem lift_generation {L : Type*} [Group L] [Group.IsPerfect L]
     obtain ⟨d₁, hd₁, z₁, hz₁, rfl⟩ := hdec g₁
     obtain ⟨d₂, hd₂, z₂, hz₂, rfl⟩ := hdec g₂
     show ⁅d₁ * z₁, d₂ * z₂⁆ ∈ D
-    rw [commutator_mul_central hz₁ hz₂, commutatorElement_def]
+    rw [commutatorElement_mul_center hz₁ hz₂, commutatorElement_def]
     exact D.mul_mem (D.mul_mem (D.mul_mem hd₁ hd₂) (D.inv_mem hd₁)) (D.inv_mem hd₂)
   rw [eq_top_iff]
   intro x _

@@ -140,7 +140,7 @@ theorem ggTBJNbr_unitaryRankThree_of_label
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hcomp
   exact ggTBJUnitaryRankThree_of_component hRig hH hpq hLab hΛ (hH.2.2.1.2 y K hnb)
-    (Subgroup.zpowers_le.mpr hx) hcomp' (ggResHyp_J_ne_K hH)
+    (Subgroup.zpowers_le.mpr hx) hcomp' (SympMinus.sympMinus_J_ne_K hH)
 
 theorem ggTBJLeftOn_unitaryRankThree
     (hRig : GGLabelRigidInput) :

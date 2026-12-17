@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Datum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpData
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComplementConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -58,7 +62,7 @@ theorem exists_mem_normalizer_split {T B₀ Inn : Subgroup H} [Inn.Normal] (hTI 
   have cT : Nat.card T' = Nat.card T := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTN0).toEquiv
   have cB : Nat.card B' = Nat.card B₀ := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN0).toEquiv
   have cK : Nat.card K' = Nat.card B₀ := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKN0).toEquiv, card_conjSub]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKN0).toEquiv, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hcop' : Nat.Coprime (Nat.card T') (Nat.card B') := by rw [cT, cB]; exact hcop
   have hcopK : Nat.Coprime (Nat.card T') (Nat.card K') := by rw [cT, cK]; exact hcop
   have hcardG : Nat.card ↥N0 = Nat.card T * Nat.card B₀ := hcard
@@ -81,7 +85,7 @@ theorem exists_mem_normalizer_split {T B₀ Inn : Subgroup H} [Inn.Normal] (hTI 
     conv_lhs => rw [hB0]
     rw [Subgroup.map_map]
     rfl
-  apply mem_normalizer_of_conjSub_eq
+  apply mem_normalizer_of_conjSub_eq152
   rw [conjSub_mul, ← h1]
   exact conjSub_conjSub_inv _ _
 
@@ -161,14 +165,14 @@ theorem frattini_split {T M Inn : Subgroup H} [Inn.Normal] (hSyl : IsSylowTwoOf 
   have hTM0 : T ≤ M0 := le_inf hTM hTI
   have hS0 : IsSylowTwoOf T M0 := F7.isSylowTwoOf_mono_right hSyl hTM0 le_top
   have hcM : conjSub m M0 = M0 := by
-    rw [hM0, conjSub_inf, conjSub_eq_of_normal_subgroup (Inn := Inn), conjSub_eq_of_mem_normalizer
+    rw [hM0, conjSub_inf, conjSub_eq_of_normal_subgroup (Inn := Inn), conjSub_eq_self152
       (Subgroup.le_normalizer hm)]
   have hS1 : IsSylowTwoOf (conjSub m T) M0 := by
     have := F7.isSylowTwoOf_conj hS0 m
     rwa [hcM] at this
   obtain ⟨x, hx, hxT⟩ := IsSylowTwoOf.exists_conj hS0 hS1
   refine ⟨x, hx, ?_⟩
-  apply mem_normalizer_of_conjSub_eq
+  apply mem_normalizer_of_conjSub_eq152
   rw [conjSub_mul, show conjSub m T = conjSub x T from hxT]
   exact conjSub_conjSub_inv _ _
 
@@ -187,7 +191,7 @@ theorem star_stable {T B₀ M : Subgroup H} {s : H} (hNM : Subgroup.normalizer (
   have hgM : g ∈ M := hg ▸ M.mul_mem hbM hsM
   have hS1 : IsSylowTwoOf (conjSub g T) M := by
     have := F7.isSylowTwoOf_conj hSyl g
-    rwa [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hgM)] at this
+    rwa [conjSub_eq_self152 (Subgroup.le_normalizer hgM)] at this
   have hinvB : ∀ c ∈ B₀, ∀ y ∈ Subgroup.normalizer (B₀ : Set H), y⁻¹ * c * y ∈ B₀ := by
     intro c hc y hy
     have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (B₀ : Set H)).inv_mem hy) c).mp
@@ -195,21 +199,21 @@ theorem star_stable {T B₀ M : Subgroup H} {s : H} (hNM : Subgroup.normalizer (
     simpa using this
   have hBT' : B₀ ≤ Subgroup.normalizer ((conjSub g T : Subgroup H) : Set H) := by
     intro c hc
-    apply mem_normalizer_of_conjSub_eq
+    apply mem_normalizer_of_conjSub_eq152
     have hc'' : s⁻¹ * (b⁻¹ * c * b) * s ∈ B₀ := hinvB _ (hinvB c hc b hbB) s hsB
     have e : c * g = g * (s⁻¹ * (b⁻¹ * c * b) * s) := by rw [hg]; group
     have h2 : conjSub c (conjSub g T) = conjSub (g * (s⁻¹ * (b⁻¹ * c * b) * s)) T := by
       rw [← conjSub_mul, e]
-    rw [h2, conjSub_mul, conjSub_eq_of_mem_normalizer (hBN hc'')]
+    rw [h2, conjSub_mul, conjSub_eq_self152 (hBN hc'')]
   rcases hs _ hS1 hBT' with h | h
   · exfalso
-    have hgN : g ∈ Subgroup.normalizer (T : Set H) := mem_normalizer_of_conjSub_eq h
+    have hgN : g ∈ Subgroup.normalizer (T : Set H) := mem_normalizer_of_conjSub_eq152 h
     apply hsN
     have := (Subgroup.normalizer (T : Set H)).mul_mem
       ((Subgroup.normalizer (T : Set H)).inv_mem hbT) hgN
     simpa [hg] using this
   · refine ⟨?_, ?_⟩
-    · apply mem_normalizer_of_conjSub_eq
+    · apply mem_normalizer_of_conjSub_eq152
       have : conjSub (s⁻¹ * b * s) T = conjSub s⁻¹ (conjSub g T) := by
         rw [← conjSub_mul]; congr 1; rw [hg]; group
       rw [this, h, conjSub_conjSub_inv]
@@ -224,7 +228,7 @@ theorem sylow_eq_of_centralizes {T M N Z : Subgroup H} (hSyl : IsSylowTwoOf T M)
   obtain ⟨x, hxZ, hx1⟩ := hZne
   have hT₁N : T₁ ≤ N := fun y hy => hcent x hxZ hx1 y (hT₁.1 hy) (hcz y hy x hxZ)
   have hT₁T : T₁ ≤ T := hNT T₁ hT₁N hT₁.2.1
-  exact (eq_of_isSylowTwoOf_of_isPGroup hT₁ hT₁T hSyl.1 hSyl.2.1).symm
+  exact (BenC.eq_of_isSylowTwoOf hT₁ hT₁T hSyl.1 hSyl.2.1).symm
 
 theorem sylow_cases {T M N Z B₀ : Subgroup H} {s : H} (hSyl : IsSylowTwoOf T M)
     (hNT : ∀ X : Subgroup H, X ≤ N → IsPGroup 2 X → X ≤ T) (hZ : Z = centerOf T)
@@ -236,7 +240,7 @@ theorem sylow_cases {T M N Z B₀ : Subgroup H} {s : H} (hSyl : IsSylowTwoOf T M
     T'' = T ∨ T'' = conjSub s T := by
   have hZcent : ∀ {X : Subgroup H}, ∀ t ∈ X, ∀ z ∈ centerOf X, t * z = z * t := by
     intro X t ht z hz
-    exact (mem_centerOf_iff.mp hz).2 t ht
+    exact (A1c.mem_centerOf_iff.mp hz).2 t ht
   obtain ⟨g, hgM, hgT⟩ := IsSylowTwoOf.exists_conj hSyl hT''
   have hT''eq : T'' = conjSub g T := hgT
   have hZ'' : conjSub g Z = centerOf T'' := by rw [hZ, hT''eq, centerOf_conjSub]
@@ -245,7 +249,7 @@ theorem sylow_cases {T M N Z B₀ : Subgroup H} {s : H} (hSyl : IsSylowTwoOf T M
     rw [hZ'']
     rw [hZ''] at hz
     have h1 : c * z * c⁻¹ ∈ conjSub c (centerOf T'') := mul_mem_conjSub hz
-    rwa [← centerOf_conjSub, conjSub_eq_of_mem_normalizer (hB hc)] at h1
+    rwa [← centerOf_conjSub, conjSub_eq_self152 (hB hc)] at h1
   rcases hfix g hgM hstab with h | h
   · left
     refine sylow_eq_of_centralizes hSyl hNT hZne hcent hT'' ?_
@@ -256,7 +260,7 @@ theorem sylow_cases {T M N Z B₀ : Subgroup H} {s : H} (hSyl : IsSylowTwoOf T M
     have hs1M : s⁻¹ ∈ M := M.inv_mem hsM
     have hT₁ : IsSylowTwoOf (conjSub s⁻¹ T'') M := by
       have := F7.isSylowTwoOf_conj hT'' s⁻¹
-      rwa [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hs1M)] at this
+      rwa [conjSub_eq_self152 (Subgroup.le_normalizer hs1M)] at this
     have hZ₁ : Z = centerOf (conjSub s⁻¹ T'') := by
       rw [centerOf_conjSub, ← hZ'', h, conjSub_conjSub_inv]
     have hT₁T : conjSub s⁻¹ T'' = T := by
@@ -275,14 +279,14 @@ include hΦ
 
 theorem Frame.map {S Q₁ Q₂ : Subgroup P} (F : Frame S Q₁ Q₂) :
     Frame (S.map Φ) (Q₁.map Φ) (Q₂.map Φ) := by
-  have hcen : centerOf (S.map Φ) = (centerOf S).map Φ := centerOf_map_of_injective Φ hΦ S
+  have hcen : centerOf (S.map Φ) = (centerOf S).map Φ := ASVolI.burnsideB46_centerOf_map Φ hΦ S
   have hmem : ∀ (X : Subgroup P) (a : P), Φ a ∈ X.map Φ ↔ a ∈ X := fun X a =>
     Subgroup.mem_map_iff_mem hΦ
   have hcard : ∀ X : Subgroup P, Nat.card (X.map Φ) = Nat.card X := fun X =>
     Subgroup.card_map_of_injective hΦ
   have hea : ∀ X : Subgroup P, IsElemAbelian 2 X → IsElemAbelian 2 (X.map Φ) := by
     intro X hX
-    rw [F7.isElemAbelian_iff] at hX ⊢
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hX ⊢
     refine ⟨?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul, hX.1 a ha b hb]
@@ -321,7 +325,7 @@ theorem Frame.map {S Q₁ Q₂ : Subgroup P} (F : Frame S Q₁ Q₂) :
       have : Φ a ∈ S.map Φ := hA ha
       exact (hmem S a).mp this
     have hAe' : IsElemAbelian 2 (A.comap Φ) := by
-      rw [F7.isElemAbelian_iff] at hAe ⊢
+      rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hAe ⊢
       refine ⟨fun a ha b hb => hΦ ?_, fun a ha => hΦ ?_⟩
       · rw [map_mul, map_mul]; exact hAe.1 _ ha _ hb
       · rw [map_pow, map_one]; exact hAe.2 _ ha
@@ -368,9 +372,9 @@ theorem Frame.toSpShape {S Q₁ Q₂ : Subgroup G} (F : Frame S Q₁ Q₂)
     · exact h2
   · intro j; fin_cases j
     · intro x hx y hy
-      exact F7.isElemAbelian_comm F.Q₁_ea hx hy
+      exact StandardType.a8nr_comm_of_mem F.Q₁_ea hx hy
     · intro x hx y hy
-      exact F7.isElemAbelian_comm F.Q₂_ea hx hy
+      exact StandardType.a8nr_comm_of_mem F.Q₂_ea hx hy
   · intro j; fin_cases j
     · exact hZ
     · exact hZ'
@@ -422,23 +426,6 @@ structure L3DData {P : Type} [Group P] (U R₁ R₂ B₀ : Subgroup P) (s₁ s�
   half₂ : L3Half U R₂ R₁ B₀ s₂
   rot : (s₁ * s₂) ^ 3 = 1
   Z_big : ∃ x ∈ centerOf U, ∃ y ∈ centerOf U, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y
-
-theorem borelData_swap {M : Type} [Group M] {U R₁ R₂ : Subgroup M} (h : BorelData M U R₁ R₂) :
-    BorelData M U R₂ R₁ where
-  center_trivial := h.center_trivial
-  sylow := h.sylow
-  le₁ := h.le₂
-  le₂ := h.le₁
-  sup := by rw [sup_comm]; exact h.sup
-  cent₁ := h.cent₂
-  cent₂ := h.cent₁
-  lt₁ := h.lt₂
-  lt₂ := h.lt₁
-  lt_top₁ := h.lt_top₂
-  lt_top₂ := h.lt_top₁
-  core₁ := h.core₂
-  core₂ := h.core₁
-  only := fun X hX hXt => (h.only X hX hXt).symm
 
 theorem L3DData.swap {P : Type} [Group P] {U R₁ R₂ B₀ : Subgroup P} {s₁ s₂ : P}
     (h : L3DData U R₁ R₂ B₀ s₁ s₂) : L3DData U R₂ R₁ B₀ s₂ s₁ where
@@ -505,7 +492,7 @@ theorem le_of_le_normalizer_of_pgroup [Finite H] {T : Subgroup H} (hSyl : IsSylo
   have hSylN : IsSylowTwoOf T (Subgroup.normalizer (T : Set H)) :=
     F7.isSylowTwoOf_mono_right hSyl Subgroup.le_normalizer le_top
   obtain ⟨x, hx, hXx⟩ := F7.isSylowTwoOf_exists_conj_le hSylN hX hXp
-  rwa [conjSub_eq_of_mem_normalizer hx] at hXx
+  rwa [conjSub_eq_self152 hx] at hXx
 
 theorem fix_transport [Finite H] (Φ : P →* H) (hΦ : Function.Injective Φ) [Φ.range.Normal]
     {U R B₀ : Subgroup P} {s : P} (hSyl : IsSylowTwoOf (U.map Φ) ⊤)
@@ -521,17 +508,17 @@ theorem fix_transport [Finite H] (Φ : P →* H) (hΦ : Function.Injective Φ) [
   intro m hm hstab
   have hTM : U.map Φ ≤ Subgroup.normalizer ((R.map Φ : Subgroup H) : Set H) := by
     rintro _ ⟨u, hu, rfl⟩
-    exact map_mem_normalizer_map Φ (hUR hu)
+    exact map_mem_normalizer Φ (hUR hu)
   have hTI : U.map Φ ≤ Φ.range := Subgroup.map_le_range Φ U
   obtain ⟨x, hx, hxm⟩ := frattini_split hSyl hTM hTI hm
   have hx' : x ∈ (Subgroup.normalizer (R : Set P)).map Φ := by
     rw [← normalizer_map_inf_range Φ hΦ R]; exact hx
   obtain ⟨p, hp, rfl⟩ := hx'
-  have hcen : centerOf (U.map Φ) = (centerOf U).map Φ := centerOf_map_of_injective Φ hΦ U
+  have hcen : centerOf (U.map Φ) = (centerOf U).map Φ := ASVolI.burnsideB46_centerOf_map Φ hΦ U
   have hn : conjSub ((Φ p)⁻¹ * m) (centerOf (U.map Φ)) = centerOf (U.map Φ) := by
     rw [← centerOf_conjSub]
     congr 1
-    exact conjSub_eq_of_mem_normalizer hxm
+    exact conjSub_eq_self152 hxm
   have hmx : conjSub m (centerOf (U.map Φ)) = (conjSub p (centerOf U)).map Φ := by
     have : m = Φ p * ((Φ p)⁻¹ * m) := by group
     conv_lhs => rw [this, conjSub_mul, hn, hcen, conjSub_map_apply]
@@ -592,7 +579,7 @@ theorem half_stable (Φ : P →* H) (hΦ : Function.Injective Φ) [Φ.range.Norm
   have hUR : U ≤ Subgroup.normalizer (R : Set P) := Subgroup.le_normalizer.trans hNUR
   have hTM : T ≤ M := Subgroup.le_normalizer.trans hNM
   have hSylM : IsSylowTwoOf T M := F7.isSylowTwoOf_mono_right hSyl hTM le_top
-  have hsM : Φ s ∈ M := map_mem_normalizer_map Φ hH.s_mem
+  have hsM : Φ s ∈ M := map_mem_normalizer Φ hH.s_mem
   have hsN : Φ s ∉ Subgroup.normalizer (T : Set H) := by
     intro h
     have h1 : Φ s ∈ Subgroup.normalizer (T : Set H) ⊓ Φ.range := ⟨h, s, rfl⟩
@@ -603,7 +590,7 @@ theorem half_stable (Φ : P →* H) (hΦ : Function.Injective Φ) [Φ.range.Norm
     exact hH.s_not (hNUR' ht)
   have hNT : ∀ X : Subgroup H, X ≤ Subgroup.normalizer (T : Set H) → IsPGroup 2 X → X ≤ T :=
     fun X hX hXp => le_of_le_normalizer_of_pgroup hSyl hX hXp
-  have hZeq : centerOf T = (centerOf U).map Φ := centerOf_map_of_injective Φ hΦ U
+  have hZeq : centerOf T = (centerOf U).map Φ := ASVolI.burnsideB46_centerOf_map Φ hΦ U
   have hZneH : ∃ x ∈ centerOf T, x ≠ 1 := by
     obtain ⟨x, hx, hx1⟩ := hZne
     exact ⟨Φ x, by rw [hZeq]; exact Subgroup.mem_map_of_mem Φ hx,
@@ -614,7 +601,7 @@ theorem half_stable (Φ : P →* H) (hΦ : Function.Injective Φ) [Φ.range.Norm
     fun T'' hT'' hB => sylow_cases (T := T) (M := M) (N := Subgroup.normalizer (T : Set H))
       (Z := centerOf T) (B₀ := B₀.map Φ) (s := Φ s) hSylM hNT rfl hZneH hcentH hsM hfixH hT'' hB
   have hsB : Φ s ∈ Subgroup.normalizer ((B₀.map Φ : Subgroup H) : Set H) :=
-    map_mem_normalizer_map Φ (mem_normalizer_of_half hH)
+    map_mem_normalizer Φ (mem_normalizer_of_half hH)
   have hs : s⁻¹ = s := inv_eq_of_mul_eq_one_right hH.s_sq
   exact star_stable (T := T) (B₀ := B₀.map Φ) (M := M) (s := Φ s) hNM hsM hsN hsB hB₀N hSylM
     hcases hb
@@ -638,17 +625,17 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
   set B₀' : Subgroup H := B₀.map Φ with hB₀'
   have hSyl : IsSylowTwoOf T ⊤ := isSylowTwoOf_map_of_odd Φ hΦ hodd hD.borel.sylow
   have hTp : IsPGroup 2 T := hSyl.2.1
-  have hcenT : centerOf T = (centerOf U).map Φ := centerOf_map_of_injective Φ hΦ U
+  have hcenT : centerOf T = (centerOf U).map Φ := ASVolI.burnsideB46_centerOf_map Φ hΦ U
   have hUN₁ : U ≤ Subgroup.normalizer (R₁ : Set P) :=
     Subgroup.le_normalizer.trans hD.borel.lt₁.le
   have hUN₂ : U ≤ Subgroup.normalizer (R₂ : Set P) :=
     Subgroup.le_normalizer.trans hD.borel.lt₂.le
   have hTN₁ : T ≤ N₁ := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [h₁]; exact map_mem_normalizer_map Φ (hUN₁ hu)
+    rw [h₁]; exact map_mem_normalizer Φ (hUN₁ hu)
   have hTN₂ : T ≤ N₂ := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [h₂]; exact map_mem_normalizer_map Φ (hUN₂ hu)
+    rw [h₂]; exact map_mem_normalizer Φ (hUN₂ hu)
   have hF : Frame T Q₁ Q₂ := Frame.map Φ hΦ hD.frame
   have hSh : SpShape T ![Q₁, Q₂] := hF.toSpShape (h₁ ▸ hTN₁) (h₂ ▸ hTN₂)
   have hnormT : ∀ n ∈ Subgroup.normalizer (T : Set H), n ∈ N₁ ∧ n ∈ N₂ := fun n hn =>
@@ -658,7 +645,7 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
     apply le_antisymm
     · intro n hn
       rw [hTsup]
-      exact mem_normalizer_sup (h₁ ▸ hn.1) (h₂ ▸ hn.2)
+      exact mem_normalizer_sup' (h₁ ▸ hn.1) (h₂ ▸ hn.2)
     · exact fun n hn => ⟨(hnormT n hn).1, (hnormT n hn).2⟩
   have hTle : T ≤ N₁ ⊓ N₂ := le_inf hTN₁ hTN₂
   have hS_eq : T = pCoreOf 2 (N₁ ⊓ N₂) := by
@@ -667,7 +654,7 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
     · exact F7.isSylowTwoOf_pCoreOf_le (F7.isSylowTwoOf_mono_right hSyl hTle le_top)
   have hB₀N : B₀' ≤ Subgroup.normalizer (T : Set H) := by
     rintro _ ⟨b, hb, rfl⟩
-    exact map_mem_normalizer_map Φ (hD.B₀_le hb)
+    exact map_mem_normalizer Φ (hD.B₀_le hb)
   have hB₀I : B₀' ≤ Φ.range := Subgroup.map_le_range Φ B₀
   have hTI : T ≤ Φ.range := Subgroup.map_le_range Φ U
   have hodd₀ : Odd (Nat.card B₀') := by
@@ -704,7 +691,7 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
     have hx1' : x' ≠ 1 := fun h => hx1 (by rw [h, map_one])
     have hUC : U ≤ Subgroup.centralizer ({x'} : Set P) := fun u hu => by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (mem_centerOf_iff.mp hx').2 u hu
+      exact (A1c.mem_centerOf_iff.mp hx').2 u hu
     have hcP : pCoreOf 2 (Subgroup.centralizer ({x'} : Set P)) = U := by
       apply le_antisymm
       · exact F7.isSylowTwoOf_pCoreOf_le (F7.isSylowTwoOf_mono_right hD.borel.sylow hUC le_top)
@@ -739,7 +726,7 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
     obtain ⟨x', hx', rfl⟩ := hx
     have hx1' : x' ≠ 1 := fun h => hx1 (by rw [h, map_one])
     obtain ⟨m, hm, hmx⟩ := hcv x' hx' hx1'
-    refine ⟨Φ m, by rw [hN']; exact map_mem_normalizer_map Φ hm, ?_⟩
+    refine ⟨Φ m, by rw [hN']; exact map_mem_normalizer Φ hm, ?_⟩
     rw [hcenT, ← map_mul, ← map_inv, ← map_mul]
     exact Subgroup.mem_map_of_mem Φ hmx
   have hnonsolv : ∀ (R : Subgroup P) (N' : Subgroup H), N' = Subgroup.normalizer
@@ -749,7 +736,7 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
     apply hns
     let f : ↥(Subgroup.normalizer (R : Set P)) →* ↥N' :=
       (Φ.comp (Subgroup.normalizer (R : Set P)).subtype).codRestrict N'
-        (fun x => by rw [hN']; exact map_mem_normalizer_map Φ x.2)
+        (fun x => by rw [hN']; exact map_mem_normalizer Φ x.2)
     exact Group.isSolvable_of_isSolvable_injective (f := f) (fun a b hab => Subtype.ext
       (hΦ (congrArg Subtype.val hab)))
   have hnot : ∀ (R' : Subgroup P) (N'' : Subgroup H) (s : P), N'' = Subgroup.normalizer
@@ -792,14 +779,14 @@ theorem exists_l3Datum_of_data {P H : Type} [Group P] [Group H] [Finite P] [Fini
     cov₁ := hcov R₁ N₁ h₁ hD.half₁.cov
     cov₂ := hcov R₂ N₂ h₂ hD.half₂.cov
     nonsolv := hnonsolv R₁ N₁ h₁ hD.half₁.nonsolv
-    s₁_mem := by rw [h₁]; exact map_mem_normalizer_map Φ hD.half₁.s_mem
+    s₁_mem := by rw [h₁]; exact map_mem_normalizer Φ hD.half₁.s_mem
     s₁_not := hnot R₂ N₂ s₁ h₂ hD.half₁.s_not
     s₁_sq := by rw [← map_mul, hD.half₁.s_sq, map_one]
     s₁_norm := fun b hb => by
       have e : Φ s₁ * b * (Φ s₁)⁻¹ = (Φ s₁)⁻¹ * b * Φ s₁ := by rw [hinv₁]
       rw [e]
       exact hstab₁ hb
-    s₂_mem := by rw [h₂]; exact map_mem_normalizer_map Φ hD.half₂.s_mem
+    s₂_mem := by rw [h₂]; exact map_mem_normalizer Φ hD.half₂.s_mem
     s₂_not := hnot R₁ N₁ s₂ h₁ hD.half₂.s_not
     s₂_sq := by rw [← map_mul, hD.half₂.s_sq, map_one]
     s₂_norm := fun b hb => by

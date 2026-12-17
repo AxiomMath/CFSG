@@ -5,6 +5,9 @@ import CFSG.ClassicalInvolution.Asc77.AscMuTabSmallC
 import CFSG.ClassicalInvolution.Q3.Q3TIYRk1
 import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2All
 public import CFSG.ClassicalInvolution.RouteD.MultiStarModel
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -62,7 +65,7 @@ theorem padicValNat_card_sl2 (p e : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 
       padicValNat 2 ((p ^ e) ^ 2 - 1) := by
   have hcardF : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e (by omega)
   have hcard : Nat.card SL(2, GaloisField p e) = p ^ e * ((p ^ e) ^ 2 - 1) := by
-    rw [card_sl2_field, hcardF]
+    rw [card_specialLinear_two, hcardF]
   have hodd : Odd (p ^ e) := odd_pow_of_ne_two p hp2 e
   have hne : (p ^ e) ^ 2 - 1 ≠ 0 := by
     have h2 : 2 ≤ p ^ e := by
@@ -141,7 +144,7 @@ theorem no_three_g2d4 {p : ℕ} [Fact p.Prime] {t : StatedLieTag} {n e : ℕ}
   have hs3 : 3 ≤ s := by
     have hodd : Odd (p ^ e) := odd_pow_of_ne_two p hp2 e
     have h8 : 2 ^ 3 ∣ (p ^ e) ^ 2 - 1 := by
-      simpa using eight_dvd_sq_sub_one hodd
+      simpa using Nat.eight_dvd_sq_sub_one_of_odd hodd
     have hne : (p ^ e) ^ 2 - 1 ≠ 0 := by
       have h2 : 2 ≤ p ^ e := by
         calc 2 ≤ p := (Fact.out : p.Prime).two_le

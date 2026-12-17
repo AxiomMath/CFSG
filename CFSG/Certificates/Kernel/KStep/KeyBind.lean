@@ -15,7 +15,7 @@ open CFSG.KC.MonsterConv.Perm CFSG.KC.Benes CFSG.KC.KDense.KeysAux CFSG.KC.KDens
 
 theorem testBit_plane {X b p : ℕ} (hp : p < SX) : (plane SX b X).testBit p = X.testBit (b * SX + p) := by
   unfold plane
-  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, SortAux.testBit_ones,
+  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones',
     decide_eq_true hp, Bool.and_true, Nat.add_comm]
 
 theorem keyA_bit {F : Fix} {KT : ℕ} (h5 : keyPlanesOK F KT = true) {b p : ℕ} (hb : b < 12)
@@ -51,7 +51,7 @@ theorem fold_lt (KT o : ℕ) :
     (Nat.mul b SX))]
   rintro (h | ⟨j, hj, h⟩)
   · simp at h
-  · rw [testBit_shl, SortAux.testBit_rawPlane (by decide) SortAux.SX_pow, nmul] at h
+  · rw [testBit_shl, SortAux.testBit_rawPlane (by decide) PermAux.SX_eq, nmul] at h
     obtain ⟨h1, h2⟩ := h
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h2
     have : i < (j + 1) * SX := by
@@ -83,10 +83,10 @@ theorem keyBind_of {F : Fix} {KT TH OCT DU1 : ℕ} (h1 : thOK TH = true) (h2 : o
   have hk := keysOK_sound TH OCT DU1 KT h1 h2 h3 h4
   refine ⟨fun q hq b hb => ?_, fun q hq b hb => ?_, fun p hp hn b hb => ?_,
     fun p hp hn b hb => ?_, keyA_lt h5, keyD_lt h5⟩
-  · rw [keyA_bit h5 hb (xposK_lt' hq), keyQ, hk q hq, ← KeysAux.testBit_keyRecAt _ _ _ (by omega)]
+  · rw [keyA_bit h5 hb (xposK_lt' hq), keyQ, hk q hq, ← CFSG.KC.KDense.KeysOKAux.testBit_keyRecAt' _ _ _ (by omega)]
     change _ = (keyRecAt KT (xposK q) % 2 ^ 12).testBit b
     rw [Nat.testBit_mod_two_pow, decide_eq_true hb, Bool.true_and]
-  · rw [keyD_bit h5 hb (xposK_lt' hq), keyQ, hk q hq, ← KeysAux.testBit_keyRecAt _ _ _ (by omega)]
+  · rw [keyD_bit h5 hb (xposK_lt' hq), keyQ, hk q hq, ← CFSG.KC.KDense.KeysOKAux.testBit_keyRecAt' _ _ _ (by omega)]
     change _ = (keyRecAt KT (xposK q) / 2 ^ 12 % 2 ^ 12).testBit b
     rw [Nat.testBit_mod_two_pow, decide_eq_true hb, Bool.true_and, Nat.testBit_div_two_pow]
   · rw [keyA_bit h5 hb hp]

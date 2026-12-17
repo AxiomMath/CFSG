@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TrichotomySetup
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.LocalAnalysis.OddStandard.SwapPartner.InputLShape
 
 public section
 

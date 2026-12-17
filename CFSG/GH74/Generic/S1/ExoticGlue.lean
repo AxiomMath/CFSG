@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S1.Glue
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,13 +58,13 @@ theorem s1ExoticExcluded_of_explicit (hL : GraphLinRefine) (hU : GraphUniRefine)
       apply hnotA
       have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel ↥K) (fun h => ⟨F, inferInstance,
         inferInstance, h, Or.inl ⟨e⟩⟩)
-      rwa [congr_symm_congr] at h1
+      rwa [mulAut_congr_symm_congr] at h1
     · exact Or.inl ⟨F, inferInstance, inferInstance, e, hF, hE⟩
   · rcases hU F q hF hq (MulAut.congr e α) (congr_mul_self_eq_one e hα2) hG with hA | hE
     · exfalso
       apply hnotA
       have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel ↥K) (fun h => h.elim)
-      rwa [congr_symm_congr] at h1
+      rwa [mulAut_congr_symm_congr] at h1
     · exact Or.inr ⟨q, F, inferInstance, inferInstance, e, hF, hq, hE⟩
 
 end CFSG.GH74.Generic.S1

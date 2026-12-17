@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13824f
 public import CFSG.Quasithin.H13.A6S13827Gi
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -88,9 +89,9 @@ theorem eight_le_relIndex_VH_u33
     _ ≤ W₁.relIndex (W₂ ⊓ (conjClosure V H ⊓ F8.Dγ S.V3 (fsuV1 T V) H (g : G))) := h1
     _ ≤ (conjClosure S.V3 H).relIndex
           (W₂ ⊓ (conjClosure V H ⊓ F8.Dγ S.V3 (fsuV1 T V) H (g : G))) :=
-        Subgroup.relIndex_le_of_le_left hUW₁ (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_left hUW₁ (Stroth.s1_relIndex_ne_zero _ _)
     _ ≤ (conjClosure S.V3 H).relIndex (conjClosure V H ⊓ F8.Dγ S.V3 (fsuV1 T V) H (g : G)) :=
-        Subgroup.relIndex_le_of_le_right inf_le_right (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_right inf_le_right (Stroth.s1_relIndex_ne_zero _ _)
 
 end DK
 

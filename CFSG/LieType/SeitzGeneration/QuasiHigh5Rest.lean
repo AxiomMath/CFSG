@@ -38,6 +38,11 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithNF
 public import CFSG.RankThree.PartTwo.Sec19.Step1914Split
 public import CFSG.RankThree.PartTwo.Sec19.Step1914TriSeitz434
 public import CFSG.RankThree.PartTwo.Sec19.Step199Proof
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -157,7 +162,7 @@ theorem exists_su_lift
     show piG h n (ε.symm (ε g)) = piG h n g
     rw [MulEquiv.symm_apply_apply]
   refine ⟨φ, ?_, hφθ⟩
-  have htop : φ.range = ⊤ := eq_top_of_map_eq_top_of_perfect ρ hker (by
+  have htop : φ.range = ⊤ := eq_top_of_map_eq_top_central ρ hker (by
     rw [← MonoidHom.range_comp, eq_top_iff]
     rintro x -
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective
@@ -249,10 +254,6 @@ theorem closure_liftCent_of_family [Finite Kf] [Fact ℓ.Prime] [CharP Kf ℓ]
     Subgroup.closure (liftCent h n Ē) = ⊤ :=
   closure_eq_top_of_sUid h (fun i => ((W i : GL (Fin n) Kf) : Matrix (Fin n) (Fin n) Kf)) _
     (fun i _g hg => ⟨W i, hW i, hW1 i, hg⟩) htop
-
-theorem scalar_mem_GU (h : UnitaryFieldData ℓ f Kf) {c : Kfˣ} (hc : h.norm (c : Kf) = 1) :
-    GeneralLinearGroup.scalar (Fin n) c ∈ primeFormUnitary h (idGram Kf n) :=
-  scalar_mem_primeFormUnitary_one h hc
 
 theorem conjHom_ne_one_of_qcomm (h : UnitaryFieldData ℓ f Kf) (hn : 3 ≤ n)
     {W₀ W₁ : primeFormUnitary h (idGram Kf n)} {ζ : Kf} (hζ1 : ζ ≠ 1)
@@ -790,7 +791,7 @@ theorem closure_liftCent_eq_top
               mul_inv_cancel₀ (pow_ne_zero a α.ne_zero), mul_one]
           exact hboth ⟨⟨μ, hμ⟩, pth_power_of_pow_coprime hp β.ne_zero hpb hβb⟩
       · rw [hYm]
-        exact word_comm_left hBAm a b
+        exact planeW_comm_caseI hBAm a b
       · have hprim : IsPrimitiveRoot (c : Kf) p :=
           isPrimitiveRoot_of_pow_eq_one_ne_one hp hcp hc1
         have hcop : Nat.Coprime b p := ((Nat.Prime.coprime_iff_not_dvd hp).2 hpb).symm
@@ -1076,7 +1077,7 @@ theorem seitzHyperGamma_eq_top_unitary_field
   have hcyc : IsCyclic (Kf ≃+* Kf) :=
     isCyclic_ringEquiv_of_card h.prime (by have := h.one_le; omega) hKcard
   have hfinAut : Finite (Kf ≃+* Kf) := Finite.of_injective _ DFunLike.coe_injective
-  have hτ : ι x₀ ∈ Subgroup.zpowers σ := OuterSUField.mem_zpowers_of_pow_eq_one hp hσord hτp
+  have hτ : ι x₀ ∈ Subgroup.zpowers σ := mem_zpowers_of_pow_eq_one_of_isCyclic hp hσord hτp
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hτ
   set b := x₀ * (fσ ^ j)⁻¹ with hbdef
   have hbE : b ∈ E' := E'.mul_mem hx₀E (E'.inv_mem (zpow_mem hfσE j))
@@ -1326,7 +1327,7 @@ theorem seitzCoverFamExcRest_two_of_rest
     refine seitzHyperGamma_eq_top_linear hp hp2 hq.1 e (by simpa using hpd) hci ?_ hE hcard
     rintro ⟨rfl, rfl, hq4⟩
     exact hL34 ⟨rfl, CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.isLThreeFour_of_index
-      ⟨.A 2 q, hv⟩ q rfl (primePower_card_four_aux hq4) e⟩
+      ⟨.A 2 q, hv⟩ q rfl (primePower_card_four hq4) e⟩
   | twistedA m q =>
     obtain ⟨e⟩ := hd
     exact seitzHyperGamma_eq_top_unitary hp hp2 hq.1 e (by simpa using hpd) hci hE hcard hex

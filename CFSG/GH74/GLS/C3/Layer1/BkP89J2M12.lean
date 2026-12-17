@@ -1,8 +1,11 @@
 module
 
-public import Certificates.Certificate5154
 public import CFSG.GH74.Generic.S45.LEvSporSpec
 public import CFSG.GH74.GLS.C3.Layer1.St1P14Rank
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import Certificates.Kernel.Sporadic.OddCore.M12SylF
+public import Certificates.Data.GH74M12RankCheck
+public meta import Certificates.Data.GH74M12RankCheck
 
 public section
 
@@ -11,8 +14,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.GH74.Generic.S45.EvSpor CFSG.GH74.GLS.Stage1.Thm6.Sec13 CFSG.GH74.GLS.C3.Layer1.P14
 
 namespace CFSG.GH74.GLS.C3.Layer1.Bk.M12
-
-theorem hn24 : (24 : ℕ) < 2 ^ 32 := by norm_num
 
 theorem rep_m12A1T : Rep 24 m12A1T m12A1 := by
   show ∀ i < 24, ap m12A1T i = idx 24 m12A1 i
@@ -56,12 +57,12 @@ theorem evalWord_rep_aux (w : List ℕ) (hw : ∀ i ∈ w, i < 4) (acc : Table)
     · have hl : letter 2 = m12A1⁻¹ := by simp [letter]
       rw [hl]
       refine ih hw' _ _ ?_ ?_
-      · simpa [hsz, m12DGens] using Rep.compT hacc (rep_invT_of_rep hn24 rep_m12A1T)
+      · simpa [hsz, m12DGens] using Rep.compT hacc (Sporadic.Th.rep_invT_of_rep hn24 rep_m12A1T)
       · exact m12D.originalSubgroup.mul_mem hg (m12D.originalSubgroup.inv_mem hA)
     · have hl : letter 3 = m12B1⁻¹ := by simp [letter]
       rw [hl]
       refine ih hw' _ _ ?_ ?_
-      · simpa [hsz, m12DGens] using Rep.compT hacc (rep_invT_of_rep hn24 rep_m12B1T)
+      · simpa [hsz, m12DGens] using Rep.compT hacc (Sporadic.Th.rep_invT_of_rep hn24 rep_m12B1T)
       · exact m12D.originalSubgroup.mul_mem hg (m12D.originalSubgroup.inv_mem hB)
 
 theorem evalWord_rep {w : List ℕ} (hw : ∀ i ∈ w, i < 4) :
@@ -89,33 +90,33 @@ theorem m12_data_perm :
     wperm m12WX * wperm m12WB * (wperm m12WX)⁻¹ = (wperm m12WB)⁻¹ ∧
     Nat.card ↥(closure ({wperm m12WA, wperm m12WB, wperm m12WY, wperm m12WX} :
       Set (Equiv.Perm (Fin 24)))) = 64 := by
-  have h := Certificates.certificate5154
+  have h := CertificateChecks.KernelSpor.M12Syl.m12_ok
   simp only [m12DataOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
   have hA := rep_m12TA
   have hB := rep_m12TB
   have hY := rep_m12TY
   have hX := rep_m12TX
-  have hAi := rep_invT_of_rep hn24 hA
-  have hBi := rep_invT_of_rep hn24 hB
-  have hYi := rep_invT_of_rep hn24 hY
-  have hXi := rep_invT_of_rep hn24 hX
+  have hAi := Sporadic.Th.rep_invT_of_rep hn24 hA
+  have hBi := Sporadic.Th.rep_invT_of_rep hn24 hB
+  have hYi := Sporadic.Th.rep_invT_of_rep hn24 hY
+  have hXi := Sporadic.Th.rep_invT_of_rep hn24 hX
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact (tblEq_iff_eq (Rep.powT hn24 hA 4) (Rep.idT hn24)).1 h1
-  · exact (tblEq_iff_eq (Rep.powT hn24 hB 4) (Rep.idT hn24)).1 h2
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.powT hn24 hA 4) (Rep.idT hn24)).1 h1
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.powT hn24 hB 4) (Rep.idT hn24)).1 h2
   · exact (commTT_iff hA hB).1 h3
-  · exact (tblEq_iff_eq (Rep.compT hY hY) (Rep.idT hn24)).1 h4
-  · exact (tblEq_iff_eq (Rep.compT hX hX) (Rep.idT hn24)).1 h5
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT hY hY) (Rep.idT hn24)).1 h4
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT hX hX) (Rep.idT hn24)).1 h5
   · exact (commTT_iff hY hX).1 h6
-  · exact (tblEq_iff_eq (Rep.compT (Rep.compT hY hA) hYi) hB).1 h7
-  · exact (tblEq_iff_eq (Rep.compT (Rep.compT hY hB) hYi) hA).1 h8
-  · exact (tblEq_iff_eq (Rep.compT (Rep.compT hX hA) hXi) hAi).1 h9
-  · exact (tblEq_iff_eq (Rep.compT (Rep.compT hX hB) hXi) hBi).1 h10
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hY hA) hYi) hB).1 h7
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hY hB) hYi) hA).1 h8
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hX hA) hXi) hAi).1 h9
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hX hB) hXi) hBi).1 h10
   · obtain ⟨-, hcard, hrep⟩ := enumOK_spec hn24 h11
-    have hta : tp 24 m12TA = wperm m12WA := rep_unique (hrep m12TA (by simp)) hA
-    have htb : tp 24 m12TB = wperm m12WB := rep_unique (hrep m12TB (by simp)) hB
-    have hty : tp 24 m12TY = wperm m12WY := rep_unique (hrep m12TY (by simp)) hY
-    have htx : tp 24 m12TX = wperm m12WX := rep_unique (hrep m12TX (by simp)) hX
+    have hta : tp 24 m12TA = wperm m12WA := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep m12TA (by simp)) hA
+    have htb : tp 24 m12TB = wperm m12WB := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep m12TB (by simp)) hB
+    have hty : tp 24 m12TY = wperm m12WY := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep m12TY (by simp)) hY
+    have htx : tp 24 m12TX = wperm m12WX := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep m12TX (by simp)) hX
     have hset : tp 24 '' {t | t ∈ ([m12TA, m12TB, m12TY, m12TX] : List Table).toArray} =
         {wperm m12WA, wperm m12WB, wperm m12WY, wperm m12WX} := by
       ext g

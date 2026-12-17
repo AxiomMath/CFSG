@@ -49,10 +49,4 @@ theorem card_hopfMultiplier_eq_of_cells {n : ℕ} (hn : n ≠ 0)
 
 end Multiplier
 
-theorem card_hopfMultiplier_eq_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (hopfMultiplier X) = Nat.card (hopfMultiplier Y) :=
-  Nat.card_congr ((hopfMultiplierEquivGriess X).symm.trans
-    ((CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).trans
-      (hopfMultiplierEquivGriess Y))).toEquiv
-
 end CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator

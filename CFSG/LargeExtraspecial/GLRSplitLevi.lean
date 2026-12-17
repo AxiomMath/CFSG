@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRSplitDemp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.LargeExtraspecial.GLR
 open Subgroup Module QuadraticMap CFSG.RankThree.Literature.FSmith
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} (C : Config S)
-
-theorem mem_normalizer_of_forall_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  let f : H → H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hf : Function.Injective f := fun a b hab => Subtype.ext (by
-    have := congrArg Subtype.val hab
-    simpa [f] using this)
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g * y * g⁻¹, hy⟩
-  have : (x : G) = y := by
-    have := congrArg Subtype.val hx
-    simpa [f] using this
-  exact this ▸ x.2
 
 namespace Config
 
@@ -300,7 +286,7 @@ theorem nonempty_levi (h5 : 5 ≤ S.width) : Nonempty (Levi C) := by
       ⟨hk, ?_, ?_⟩, ?_⟩
     · rw [hk']
       exact S.M.mul_mem (S.M.inv_mem haM) (S.M.mul_mem hqM hxM)
-    · refine mem_normalizer_of_forall_conj_mem fun h hh => ?_
+    · refine mem_normalizer_of_forall fun h hh => ?_
       have hy := hqx h hh
       have hyA := hH₀.1 hy
       have : k * h * k⁻¹ = (q * x) * h * (q * x)⁻¹ := by

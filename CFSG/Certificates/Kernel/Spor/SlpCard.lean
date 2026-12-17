@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PChainSound
 public import CFSG.Certificates.Kernel.Spor.PresCard
 import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -163,11 +164,11 @@ theorem slpLetters_get {n : Nat} {gens : Int → Table} {words : Array (List Int
       · rcases Nat.lt_or_ge l (2 * m + 1) with h' | h'
         · have : l = 2 * m := by omega
           subst this
-          rw [TBfs.push_lt (by simp; omega), ← ih1, TBfs.push_eq, hTm x hx, ih1]
+          rw [TBfs.push_lt (by simp; omega), ← ih1, BfsReplay.push_eq, hTm x hx, ih1]
         · have : l = 2 * m + 1 := by omega
           subst this
           have e : (A.push (wordT n (CFSG.Sporadic.Fi23.Native.slpLetterT gens A) words[m]!)).size = 2 * m + 1 := by simp [ih1]
-          rw [← e, TBfs.push_eq, hI.2 x hx, e]
+          rw [← e, BfsReplay.push_eq, hI.2 x hx, e]
   have hfold : CFSG.Sporadic.Fi23.Native.slpLetters n gens words = (words.toList.take words.size).foldl
       (fun L' w => let T := wordT n (CFSG.Sporadic.Fi23.Native.slpLetterT gens L') w;
         (L'.push T).push (invT n T)) #[] := by

@@ -58,11 +58,6 @@ theorem a_not_mem_nbrStab_j : L.z (ℓ.vert (j + 4)) ∉ nbrStab Γ G (ℓ.vert 
 
 end LineData
 
-omit L in
-theorem adj_j_j2 (ℓ : Line Γ) (j : ℤ) : Γ.Adj (ℓ.vert (j + 1)) (ℓ.vert (j + 2)) := by
-  have := ℓ.adj (j + 1)
-  rwa [show j + 1 + 1 = j + 2 by omega] at this
-
 namespace LineData
 
 variable (D : LineData L ℓ j) (F : FanTree Γ G) {m : V}
@@ -71,10 +66,10 @@ include D F
 theorem nbrSet_lam1 (hm : Γ.Adj (ℓ.vert (j + 1)) m) (hm1 : m ≠ ℓ.vert j)
     (hm2 : m ≠ ℓ.vert (j + 2)) :
     Γ.neighborSet (ℓ.vert (j + 1)) = {ℓ.vert j, ℓ.vert (j + 2), m} :=
-  neighborSet_eq_three F D.val (ℓ.adj j).symm (adj_j_j2 ℓ j) hm (ℓ.nb j) hm1.symm hm2.symm
+  neighborSet_eq_three F D.val (ℓ.adj j).symm (Line.adj_add_two ℓ j) hm (ℓ.nb j) hm1.symm hm2.symm
 
 theorem a_fix_m (hm : Γ.Adj (ℓ.vert (j + 1)) m) : L.z (ℓ.vert (j + 4)) • m = m :=
-  F.frobenius_two (ℓ.vert (j + 1)) (ℓ.vert j) (ℓ.vert (j + 2)) (ℓ.adj j).symm (adj_j_j2 ℓ j)
+  F.frobenius_two (ℓ.vert (j + 1)) (ℓ.vert j) (ℓ.vert (j + 2)) (ℓ.adj j).symm (Line.adj_add_two ℓ j)
     (ℓ.nb j) _ (MulAction.mem_stabilizer_iff.2 (D.a_fix F (by omega) (by omega)))
     (D.a_fix F (by omega) (by omega)) (D.a_fix F (by omega) (by omega)) m hm
 

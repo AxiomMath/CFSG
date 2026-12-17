@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,44 +12,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open Equiv Equiv.Perm Subgroup
 
-theorem a8_pair2 {G : Type*} [Group G] (S : Set G) (hinv : ∀ s ∈ S, s * s = 1)
-    (hc : ∀ s ∈ S, ∀ u ∈ S, s * u = u * s) : IsPGroup 2 (closure S) := by
-  have h1 : ∀ x ∈ closure S, ∀ s ∈ S, x * s = s * x := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact fun s hs => hc x hx s hs
-    | one => exact fun s _ => by simp
-    | mul x y _ _ hx hy =>
-      exact fun s hs => by rw [mul_assoc, hy s hs, ← mul_assoc, hx s hs, mul_assoc]
-    | inv x _ hx => exact fun s hs => (Commute.inv_left (hx s hs : Commute x s))
-  have h2 : ∀ x ∈ closure S, ∀ y ∈ closure S, x * y = y * x := by
-    intro x hx y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy => exact h1 x hx y hy
-    | one => simp
-    | mul y z _ _ hy hz => rw [← mul_assoc, hy, mul_assoc, hz, mul_assoc]
-    | inv y _ hy => exact (Commute.inv_right (hy : Commute x y))
-  have h3 : ∀ x ∈ closure S, x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact hinv x hx
-    | one => simp
-    | mul x y hx' hy hx hy' =>
-      have hxy : y * x = x * y := (h2 x hx' y hy).symm
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hxy]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hx, hy', mul_one]
-    | inv x hx' hx => rw [← mul_inv_rev, hx, inv_one]
-  exact fun g => ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext (h3 g.1 g.2)⟩
-
 section Klein
 
 variable {a b c d : Fin 8}
-
-theorem a8_app_inv (n : Perm (Fin 8)) (x : Fin 8) : n (n⁻¹ x) = x := by simp [Perm.inv_def]
-
-theorem a8_inv_app (n : Perm (Fin 8)) (x : Fin 8) : n⁻¹ (n x) = x := by simp [Perm.inv_def]
 
 theorem a8_kl_AB (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
     (hcd : c ≠ d) : swap a b * swap c d * (swap a c * swap b d) = swap a d * swap b c := by
@@ -136,7 +103,7 @@ theorem a8_kW_isPGroup (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b 
   have hB := a8_kl_sq a c b d hac hbd hab had hbc.symm hcd
   have hC := a8_kl_sq a d b c had hbc hab hac hbd.symm hcd.symm
   have hAB := a8_kl_AB hab hac had hbc hbd hcd
-  refine a8_pair2 _ ?_ ?_
+  refine isPGroup_two_closure_of_comm _ ?_ ?_
   · rintro s (rfl | rfl)
     · exact hA
     · exact hB
@@ -198,18 +165,18 @@ theorem a8_kW_conjA (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠
     intro x h1 h2 h3 h4
     have hy : ¬(n⁻¹ x = a ∨ n⁻¹ x = b ∨ n⁻¹ x = c ∨ n⁻¹ x = d) := fun hF => by
       have := (hn (n⁻¹ x)).1 hF
-      rw [a8_app_inv] at this
+      rw [perm_apply_inv] at this
       tauto
     have hA' := a8_dt_fix hab hcd hac had hbc hbd (n⁻¹ x) ⟨by tauto, by tauto, by tauto, by tauto⟩
     show n ((swap a b * swap c d) (n⁻¹ x)) = x
-    rw [hA', a8_app_inv]
+    rw [hA', perm_apply_inv]
   have hfp : ∀ x, (x = a ∨ x = b ∨ x = c ∨ x = d) → (n * (swap a b * swap c d) * n⁻¹) x ≠ x := by
     intro x hx h
     have hmem : n⁻¹ x = a ∨ n⁻¹ x = b ∨ n⁻¹ x = c ∨ n⁻¹ x = d :=
-      (hn (n⁻¹ x)).2 (by rw [a8_app_inv]; exact hx)
+      (hn (n⁻¹ x)).2 (by rw [perm_apply_inv]; exact hx)
     have h' : n ((swap a b * swap c d) (n⁻¹ x)) = x := h
     have h2 : n⁻¹ (n ((swap a b * swap c d) (n⁻¹ x))) = n⁻¹ x := by rw [h']
-    rw [a8_inv_app] at h2
+    rw [ae8k_inv_apply] at h2
     exact a8_dt_fp hab hcd hac had hbc hbd (n⁻¹ x) hmem h2
   rcases a8_klein_classify hab hac had hbc hbd hcd _ hσ hout hfp with h | h | h <;>
     rw [h] <;> assumption
@@ -255,7 +222,7 @@ theorem a8_card_four_dvd {G : Type*} [Group G] [Finite G] (H : Subgroup G) (hH :
   exact (pow_dvd_pow 2 hn2 : 2 ^ 2 ∣ 2 ^ n)
 
 theorem a8_sign_involution (σ : Perm (Fin 8)) (hσ : σ ^ 2 = 1) :
-    sign σ = (-1 : ℤˣ) ^ (σ.support.card / 2) := by
+    sign σ = (-1 : ℤˣ) ^ (σ.supportFinset.card / 2) := by
   have hall : ∀ c ∈ σ.cycleType, c = 2 := fun c hc => by
     have h1 : c ∣ 2 := (dvd_of_mem_cycleType hc).trans (orderOf_dvd_of_pow_eq_one hσ)
     exact le_antisymm (Nat.le_of_dvd (by norm_num) h1) (two_le_of_mem_cycleType hc)
@@ -293,18 +260,6 @@ theorem a8_card_alt_inf (C : Subgroup (Perm (Fin 8))) (x : Perm (Fin 8)) (hx : x
 
 theorem a8_cent3 (g : Perm (Fin 8)) (hc : g.cycleType = {3}) :
     Nat.card (centralizer {g}) = 360 := by
-  rw [Equiv.Perm.nat_card_centralizer, hc]; decide
-
-theorem a8_cent33 (g : Perm (Fin 8)) (hc : g.cycleType = {3, 3}) :
-    Nat.card (centralizer {g}) = 36 := by
-  rw [Equiv.Perm.nat_card_centralizer, hc]; decide
-
-theorem a8_cent5 (g : Perm (Fin 8)) (hc : g.cycleType = {5}) :
-    Nat.card (centralizer {g}) = 30 := by
-  rw [Equiv.Perm.nat_card_centralizer, hc]; decide
-
-theorem a8_cent7 (g : Perm (Fin 8)) (hc : g.cycleType = {7}) :
-    Nat.card (centralizer {g}) = 7 := by
   rw [Equiv.Perm.nat_card_centralizer, hc]; decide
 
 section Pair
@@ -345,7 +300,7 @@ theorem a8_pair_comm (t : Perm (Fin 8)) (ht : t * t = 1) (y z : Fin 8) :
   closure (Set.range fun y : Fin 8 => swap y (t y)) ⊓ alternatingGroup (Fin 8)
 
 theorem a8_pW_isPGroup (t : Perm (Fin 8)) (ht : t * t = 1) : IsPGroup 2 (a8_pW t) := by
-  refine IsPGroup.to_le (a8_pair2 _ ?_ ?_) inf_le_left
+  refine IsPGroup.to_le (isPGroup_two_closure_of_comm _ ?_ ?_) inf_le_left
   · rintro s ⟨y, rfl⟩
     exact swap_mul_self _ _
   · rintro s ⟨y, rfl⟩ u ⟨z, rfl⟩

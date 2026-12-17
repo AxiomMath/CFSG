@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixTCPSUDualPair
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoPSLRoot
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.DualPairEquivPSU
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.StdBasis
 
 public section
 
@@ -280,7 +282,7 @@ private theorem bmDPU_transv_tcConjTr {g k : ℕ} (i j : Fin (k + 1)) (c : PSUF 
     Matrix.vecMulVec (Pi.single j (1 : PSUF g)) (Pi.single i (1 : PSUF g))
   rw [tcConjTr_add, tcConjTr_one, hsmul, hN]
 
-private theorem bmDPU_vecMul_single_R {n g k : ℕ}
+public theorem bmDPU_vecMul_single_R {n g k : ℕ}
     {Q : Matrix (Fin n) (Fin (k + 1)) (PSUF g)}
     {R : Matrix (Fin (k + 1)) (Fin n) (PSUF g)}
     (hqj : tcConjTr (PSUσ g) Q * Unitary.antidiag n = R) (j : Fin (k + 1)) :
@@ -312,40 +314,6 @@ private theorem bmDPU_vecMul_single_R {n g k : ℕ}
             congr 1
             funext l'
             exact congrFun (bmDPU_map_single j) l'
-          rw [hmap]
-
-private theorem bmDPU_vecMul_single_W {n g k : ℕ}
-    {P : Matrix (Fin n) (Fin (k + 1)) (PSUF g)}
-    {W : Matrix (Fin (k + 1)) (Fin n) (PSUF g)}
-    (hpj : tcConjTr (PSUσ g) P * Unitary.antidiag n = W) (i : Fin (k + 1)) :
-    Matrix.vecMul (Pi.single i (1 : PSUF g)) W =
-      Matrix.vecMul (fun l : Fin n => PSUσ g (Matrix.mulVec P (Pi.single i (1 : PSUF g)) l))
-        (Unitary.antidiag n) := by
-  calc Matrix.vecMul (Pi.single i (1 : PSUF g)) W
-      = Matrix.vecMul (Pi.single i (1 : PSUF g))
-          (tcConjTr (PSUσ g) P * Unitary.antidiag n) := by
-          rw [← hpj]
-          rfl
-    _ = Matrix.vecMul
-          (Matrix.vecMul (Pi.single i (1 : PSUF g)) (tcConjTr (PSUσ g) P))
-          (Unitary.antidiag n) := (Matrix.vecMul_vecMul _ _ _).symm
-    _ = Matrix.vecMul
-          (Matrix.mulVec (P.map (PSUσ g)) (Pi.single i (1 : PSUF g)))
-          (Unitary.antidiag n) := by
-          rw [show tcConjTr (PSUσ g) P = Matrix.transpose (P.map (PSUσ g)) from rfl,
-            Matrix.vecMul_transpose]
-    _ = Matrix.vecMul
-          (fun l : Fin n => PSUσ g (Matrix.mulVec P (Pi.single i (1 : PSUF g)) l))
-          (Unitary.antidiag n) := by
-          have hmap : (fun l : Fin n =>
-                PSUσ g (Matrix.mulVec P (Pi.single i (1 : PSUF g)) l)) =
-              Matrix.mulVec (P.map (PSUσ g)) (Pi.single i (1 : PSUF g)) := by
-            funext l
-            refine (RingHom.map_mulVec (PSUσ g).toRingHom P
-              (Pi.single i (1 : PSUF g)) l).trans ?_
-            congr 1
-            funext l'
-            exact congrFun (bmDPU_map_single i) l'
           rw [hmap]
 
 private theorem bmDPU_transv_mul_R {n g k : ℕ}
@@ -409,7 +377,7 @@ private theorem bmDPU_transv_dpEmb {n g k : ℕ}
             (Matrix.vecMul (fun l : Fin n => PSUσ g (Matrix.mulVec P (Pi.single i (1 : PSUF g)) l))
               (Unitary.antidiag n)) := by
   rw [bmDPU_dpEmb_transv_expand c, bmDPU_vecMul_single_R hD.qj j,
-    bmDPU_vecMul_single_W hD.pj i]
+    bmDPU_vecMul_single_R hD.pj i]
 
 private theorem bmDPU_transv_image {n g k : ℕ}
     {P Q : Matrix (Fin n) (Fin (k + 1)) (PSUF g)}
@@ -538,78 +506,6 @@ private theorem bmDPU_range_conj {n g k : ℕ}
     ((dualPairEmbSU hD).comp (MulAut.conj u).toMonoidHom).range = (dualPairEmbSU hD).range := by
   rw [MonoidHom.range_comp,
     MonoidHom.range_eq_top.mpr (MulAut.conj u).surjective, Subgroup.map_top]
-
-private lemma bmDPU_vecMulVec_eq_of_indep {F : Type} [Field F] {n : ℕ} {x y a b : Fin n → F}
-    (hlin : LinearIndependent F ![x, y])
-    (h : Matrix.vecMulVec x a = Matrix.vecMulVec y b) : a = 0 ∧ b = 0 := by
-  have key : ∀ (p q : F), p • x + q • y = 0 → p = 0 ∧ q = 0 := by
-    intro p q hpq
-    have hg : (∑ i : Fin 2, (![p, q] : Fin 2 → F) i • ![x, y] i) = 0 := by
-      simpa [Fin.sum_univ_two] using hpq
-    have h0 := (Fintype.linearIndependent_iff.mp hlin) ![p, q] hg
-    exact ⟨by simpa using h0 0, by simpa using h0 1⟩
-  have hcol : ∀ j, a j • x = b j • y := by
-    intro j
-    funext i
-    have hi := congrFun (congrFun h i) j
-    simp only [Matrix.vecMulVec_apply] at hi
-    simp only [Pi.smul_apply]
-    calc a j * x i = x i * a j := mul_comm _ _
-      _ = y i * b j := hi
-      _ = b j * y i := mul_comm _ _
-  have hzero : ∀ j, a j = 0 ∧ b j = 0 := by
-    intro j
-    have h1 : a j • x + (-(b j)) • y = 0 := by
-      rw [neg_smul, ← sub_eq_add_neg, hcol j, sub_self]
-    exact ⟨(key _ _ h1).1, neg_eq_zero.mp (key _ _ h1).2⟩
-  exact ⟨funext fun j => (hzero j).1, funext fun j => (hzero j).2⟩
-
-private lemma bmDPU_anti_symm {F : Type} [Field F] (r : ℕ) :
-    Matrix.transpose (Unitary.antidiag r : Matrix (Fin r) (Fin r) F) = Unitary.antidiag r := by
-  ext i j
-  simp only [Matrix.transpose_apply, Unitary.antidiag, Matrix.of_apply]
-  by_cases h : i = Fin.rev j
-  · have h' : j = Fin.rev i := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h, ite_eq_left h']
-  · have h' : j ≠ Fin.rev i := fun hh => h (by rw [hh, Fin.rev_rev])
-    rw [ite_eq_right h, ite_eq_right h']
-
-private lemma bmDPU_anti_vecMul {F : Type} [Field F] {r : ℕ} (v : Fin r → F) :
-    Matrix.vecMul v (Unitary.antidiag r) =
-      Matrix.mulVec (Unitary.antidiag r : Matrix (Fin r) (Fin r) F) v := by
-  ext j
-  simp only [Matrix.vecMul_apply, Matrix.mulVec_apply, dotProduct, Matrix.col_apply,
-    Matrix.row_apply]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hsymm : (Unitary.antidiag r : Matrix (Fin r) (Fin r) F) i j =
-      (Unitary.antidiag r : Matrix (Fin r) (Fin r) F) j i := by
-    have h := congrFun (congrFun (bmDPU_anti_symm (F := F) r) j) i
-    simpa [Matrix.transpose_apply] using h
-  rw [hsymm, mul_comm]
-
-private lemma bmDPU_map_dotProduct {F : Type} [Field F] {ι : Type} [Fintype ι] (σ : F →+* F)
-    (x y : ι → F) :
-    σ (x ⬝ᵥ y) = (fun i => σ (x i)) ⬝ᵥ (fun i => σ (y i)) := by
-  simp only [dotProduct]
-  rw [map_sum]
-  exact Finset.sum_congr rfl (fun i _ => by rw [map_mul])
-
-private lemma bmDPU_vecMul_Utranspose_apply {F : Type} [Field F] {n r : ℕ} (σ : F ≃+* F)
-    (U : Matrix (Fin n) (Fin r) F) (v : Fin r → F) (i : Fin n) :
-    Matrix.vecMul (fun i => σ (v i)) (Matrix.transpose (U.map σ.toRingHom)) i =
-      σ (Matrix.mulVec U v i) := by
-  simp only [Matrix.vecMul, Matrix.mulVec, Matrix.transpose_apply, Matrix.map_apply]
-  rw [show σ ((fun j => U i j) ⬝ᵥ v) = (fun j => σ (U i j)) ⬝ᵥ (fun j => σ (v j)) from
-    bmDPU_map_dotProduct σ.toRingHom _ _]
-  rw [dotProduct_comm]
-  rfl
-
-private lemma bmDPU_vecMul_Utranspose {F : Type} [Field F] {n r : ℕ} (σ : F ≃+* F)
-    (U : Matrix (Fin n) (Fin r) F) (v : Fin r → F) :
-    Matrix.vecMul (fun i => σ (v i)) (Matrix.transpose (U.map σ.toRingHom)) =
-      fun i => σ (Matrix.mulVec U v i) := by
-  funext i
-  exact bmDPU_vecMul_Utranspose_apply σ U v i
 
 private lemma bmDPU_one_sub_vec_of_vecMul_one_sub {g n : ℕ} (σ : PSUF g ≃+* PSUF g)
     {e : Matrix (Fin n) (Fin n) (PSUF g)}
@@ -1138,7 +1034,7 @@ private lemma bmDPU_pair_N_gen_mem {n g : ℕ} (v₀ w₀ : Fin n → PSUF g) (c
     abel
   · rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, hsq, add_zero]
     abel
-  · simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+  · simp only [RingEquiv.toRingHom_eq_coe]
     unfold bmDPU_pair_N
     abel
 
@@ -1252,7 +1148,7 @@ private lemma bmDPU_pair_comap_eq_closure_of_mem {n g k : ℕ}
         1 + bmDPU_pair_N v₀ w₀ c := by
       rw [huc]
       unfold bmDPU_pair_N
-      simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      simp only [RingEquiv.toRingHom_eq_coe]
       abel
     rw [huN, bmDPU_pair_N_preimage c hD hv hw]
   have hK : unitPairGroup (PSUσ g).toRingHom (Unitary.antidiag n) v₀ w₀ =
@@ -1383,7 +1279,7 @@ private lemma bmDPU_pair_closure_matTransv_zero_right_gen {g k : ℕ}
       exact ⟨d, by rw [hB]; simpa using hd⟩
   rw [hS]
 
-private lemma bmDPU_pair_closure_matTransv_zero_right_data {g k : ℕ}
+public lemma bmDPU_pair_closure_matTransv_zero_right_data {g k : ℕ}
     {x y' : Fin (k + 1) → PSUF g}
     (hx : x ≠ 0) (hy' : (fun i => PSUσ g (y' i)) ≠ 0)
     (hiso' : (fun i => PSUσ g (y' i)) ⬝ᵥ x = 0) :
@@ -1444,14 +1340,6 @@ private lemma bmDPU_pair_closure_matTransv_prop_gen {g k : ℕ}
       abel
   rw [hS]
 
-private lemma bmDPU_pair_closure_matTransv_prop_data {g k : ℕ}
-    {x' y : Fin (k + 1) → PSUF g}
-    (hx' : x' ≠ 0) (hy : (fun i => PSUσ g (y i)) ≠ 0)
-    (hiso : (fun i => PSUσ g (y i)) ⬝ᵥ x' = 0) :
-    ∃ a φ : Fin (k + 1) → PSUF g, a ≠ 0 ∧ φ ≠ 0 ∧ φ ⬝ᵥ a = 0 ∧
-      Matrix.vecMulVec x' (fun i => PSUσ g (y i)) = Matrix.vecMulVec a φ :=
-  ⟨x', (fun i => PSUσ g (y i)), hx', hy, hiso, rfl⟩
-
 private lemma bmDPU_pair_closure_matTransv_prop {g k : ℕ}
     {x y x' y' : Fin (k + 1) → PSUF g}
     (hprop : ∃ lam : PSUF g, lam ≠ 0 ∧
@@ -1468,7 +1356,7 @@ private lemma bmDPU_pair_closure_matTransv_prop {g k : ℕ}
         matTransvGroup a φ := by
   obtain ⟨lam, hlam, hAB, hsurj⟩ := hprop
   obtain ⟨a, φ, ha, hφ, hφa, hB⟩ :=
-    bmDPU_pair_closure_matTransv_prop_data hx' hy hiso
+    bmDPU_pair_closure_matTransv_zero_right_data hx' hy hiso
   refine ⟨a, φ, ha, hφ, hφa, ?_⟩
   rw [bmDPU_pair_closure_matTransv_prop_gen hAB hsurj]
   rw [hB]
@@ -1927,7 +1815,7 @@ private lemma bmDPU_rank {n g k : ℕ}
     (hM : PSUDualPairModel n g S e P Q R W hD) :
     k + 1 = Module.finrank (PSUF g) (LinearMap.range (Matrix.toLin' e)) := by
   have hRP : (Matrix.toLin' R).comp (Matrix.toLin' P) = LinearMap.id := by
-    rw [← Matrix.toLin'_mul, hD.rp, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply' R, Matrix.toLin'_apply' P, ← Matrix.mulVecLin_mul, hD.rp, Matrix.mulVecLin_one]
   have hP_inj : Function.Injective (Matrix.toLin' P) := by
     intro x y hxy
     have h := congrArg (Matrix.toLin' R) hxy
@@ -1937,13 +1825,13 @@ private lemma bmDPU_rank {n g k : ℕ}
     simpa only [hRP, LinearMap.id_apply] using h2
   have hrange : LinearMap.range (Matrix.toLin' e) = LinearMap.range (Matrix.toLin' P) := by
     apply le_antisymm
-    · rw [hM.e_eq, Matrix.toLin'_mul]
+    · rw [hM.e_eq, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
       exact LinearMap.range_comp_le_range _ _
     · have hcomp : (Matrix.toLin' e).comp (Matrix.toLin' P) = Matrix.toLin' P := by
         calc (Matrix.toLin' e).comp (Matrix.toLin' P)
             = (Matrix.toLin' (P * R)).comp (Matrix.toLin' P) := by rw [hM.e_eq]
           _ = ((Matrix.toLin' P).comp (Matrix.toLin' R)).comp (Matrix.toLin' P) := by
-                rw [Matrix.toLin'_mul]
+                simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
           _ = (Matrix.toLin' P).comp ((Matrix.toLin' R).comp (Matrix.toLin' P)) := by
                 rw [LinearMap.comp_assoc]
           _ = (Matrix.toLin' P).comp LinearMap.id := by rw [hRP]

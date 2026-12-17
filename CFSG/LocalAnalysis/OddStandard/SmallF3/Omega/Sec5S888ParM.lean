@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888ParO
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888ParB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Trans
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888D1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -18,20 +20,11 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private lemma s888parm_zpow_eq_one_or_self {G : Type} [Group G] {a : G} (ha : a * a = 1)
-    {x : G} (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : a ^ (2 : ℕ) = 1 := by rwa [pow_two]
-  rw [zpow_eq_zpow_emod' k h2]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left; show a ^ (k % 2) = 1; rw [hk]; simp
-  · right; show a ^ (k % 2) = a; rw [hk]; simp
-
 private lemma s888parm_w2_apply {G : Type} [Group G] {z n q : G} (hz2 : z * z = 1)
     (hqz : q * z = z * q) (hnz : n * z = z * n)
     (hcomm : n * q * n⁻¹ * q⁻¹ ∈ Subgroup.zpowers z) :
     n⁻¹ * q * n = q ∨ n⁻¹ * q * n = q * z := by
-  rcases s888parm_zpow_eq_one_or_self hz2 hcomm with h1 | hz
+  rcases zpowers_cases hz2 hcomm with h1 | hz
   · left
     have h2 : n * q * n⁻¹ = q := by
       have h := congrArg (fun y => y * q) h1
@@ -134,7 +127,7 @@ theorem asc82Lemma518Parity_of (h514 : Asc82Lemma514) (h515b : Asc82Lemma515b)
   apply par_even_of_xor_iff (fun i => ParNt K z w i)
   have hwz : w * z = z * w := by
     have hmem : w * z * w⁻¹ ∈ K 0 :=
-      (sec5b_mem_conjugate_iff (H := K 0) (g := w) (x := z)).mp
+      (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := K 0) (g := w) (x := z)).mp
         (by rw [hwK 0]; exact hq.z_mem 0)
     have hsq : (w * z * w⁻¹) * (w * z * w⁻¹) = 1 := by
       rw [show (w * z * w⁻¹) * (w * z * w⁻¹) = w * (z * z) * w⁻¹ by group, hq.z_sq]
@@ -181,7 +174,7 @@ theorem asc82Lemma518Parity_of (h514 : Asc82Lemma514) (h515b : Asc82Lemma515b)
   have hD : ∀ x ∈ Sec5B517Q8.pair hq 2 3, x * t' = t' * x → x ∈ D → x = 1 ∨ x = t' :=
     par_inf_cent_le h52a h37 c'' hq h23 ht'pair
   have hg_norm : g ∈ normalizer (L' : Set G) := by
-    rw [← sec5b513_conjugate_eq_iff]
+    rw [← sec63P_conjugate_eq_iff]
     exact sec5_conj_L h52a c'' (Subgroup.mem_centralizer_singleton_iff.mpr hgt')
   have hgK : ∀ l, CFSG.conjugate (K l) g = K l := by
     intro l
@@ -192,7 +185,7 @@ theorem asc82Lemma518Parity_of (h514 : Asc82Lemma514) (h515b : Asc82Lemma515b)
   have hyt' : y * t' = t' * y := hyprops.2.2.2.1
   have hy_sq : y * y = 1 := hyprops.2.2.1
   have hy_norm : y ∈ normalizer (L' : Set G) := by
-    rw [← sec5b513_conjugate_eq_iff]
+    rw [← sec63P_conjugate_eq_iff]
     exact sec5_conj_L h52a c'' (Subgroup.mem_centralizer_singleton_iff.mpr hyt')
   have hy2 : y * y ∈ D := by rw [hy_sq]; exact D.one_mem
   have hyne : y ∉ D := by

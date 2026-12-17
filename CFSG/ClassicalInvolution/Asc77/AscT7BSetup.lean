@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7AFrame
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
 public import CFSG.ClassicalInvolution.Asc77.WP2Thm7b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,9 +30,9 @@ theorem mem_closure_pair {a b x : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a 
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_zpow (show Commute a b from hc) i j).eq
   rw [hcl] at hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm hx
-  rcases T7A.eq_one_or_eq_of_mem_zpowers ha2 ha' with h1 | h1 <;>
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hb2 hb' with h2 | h2
+  obtain ⟨a', ha', b', hb', rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm hx
+  rcases eq_one_or_eq_of_mem_zpowers_two ha2 ha' with h1 | h1 <;>
+    rcases eq_one_or_eq_of_mem_zpowers_two hb2 hb' with h2 | h2
   · left; rw [h1, h2, one_mul]
   · right; right; left; rw [h1, h2, one_mul]
   · right; left; rw [h1, h2, mul_one]
@@ -73,14 +74,14 @@ theorem natCard_closure_three_eq_eight {a b c : G} (ha : a * a = 1) (hb : b * b 
   have hinf : Subgroup.closure ({a, b} : Set G) ⊓ Subgroup.zpowers c = ⊥ := by
     rw [eq_bot_iff]
     intro e he
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hc2 he.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hc2 he.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
       apply hnot
       rw [← h1]
       exact he.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hc2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num
@@ -137,9 +138,9 @@ theorem isElemAbelian2_B (hΩ : HypOmegaMod p f Ω) {K K' K₃ : Subgroup G}
     (o₃ : orderOf u₃ = 4) (c₁₂ : u₁ * u₂ = u₂ * u₁) (c₁₃ : u₁ * u₃ = u₃ * u₁)
     (c₂₃ : u₂ * u₃ = u₃ * u₂) :
     IsElemAbelian2 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) 3 := by
-  have s₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz h₁ o₁
-  have s₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four hz' h₂ o₂
-  have s₃ : u₃ * u₃ = z := T7A.sq_eq_of_orderOf_four hz₃ h₃ o₃
+  have s₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz h₁ o₁
+  have s₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' h₂ o₂
+  have s₃ : u₃ * u₃ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz₃ h₃ o₃
   have zc₁ : z * u₁ = u₁ * z := e189_commute_of_mem hz h₁
   have zc₂ : z * u₂ = u₂ * z := e189_commute_of_mem hz' h₂
   have zc₃ : z * u₃ = u₃ * z := e189_commute_of_mem hz₃ h₃
@@ -182,7 +183,7 @@ theorem isElemAbelian2_B (hΩ : HypOmegaMod p f Ω) {K K' K₃ : Subgroup G}
     · exact q₁₂
     · exact hz2
     · exact q₂₃
-  refine ⟨?_, fun x hx => T7A.sq_closure hsq hcomm x hx⟩
+  refine ⟨?_, fun x hx => sq_closure hsq hcomm x hx⟩
   have hne12 : u₁ * u₂ ≠ z := by
     intro he
     refine T7A.not_mem_inf_of_orderOf_four hΩ hK hK' hKK' o₂ ?_ h₂

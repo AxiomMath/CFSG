@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.GroupTheory.ChiefSectionPGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,68 +17,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
-
-private theorem k89m2_card_of_IsA6Z3 {Y : Type} [Group Y] (h : IsA6Z3 Y) : Nat.card Y = 1080 := by
-  obtain ⟨-, hz, e⟩ := h
-  have hq : Nat.card (Y ⧸ Subgroup.center Y) = 360 := by
-    obtain ⟨e⟩ := e
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-    norm_num
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y)
-  rw [hq, hz] at hcard
-  omega
-
-private theorem k89m2_mem_normalizer_zpowers {G : Type} [Group G] {g y : G}
-    (hg : g * y = y * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) := by
-  have hc : Commute g y := hg
-  have hfix : ∀ s ∈ Subgroup.zpowers y, g * s * g⁻¹ = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    exact (hc.zpow_right k).mul_inv_cancel
-  have hfix' : ∀ s ∈ Subgroup.zpowers y, g⁻¹ * s * g = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    exact (hc.zpow_right k).inv_mul_cancel
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hfix h hh]
-    exact hh
-  · intro hh
-    have h2 : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g * h * g⁻¹ := hfix' _ hh
-    rw [h2]
-    exact hh
-
-private theorem k89m2_le_normalizer_centralizer {G : Type} [Group G] {K T : Subgroup G}
-    (hKT : K ≤ normalizer (T : Set G)) :
-    K ≤ normalizer (centralizer (T : Set G) : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro t ht
-    have hkt : k⁻¹ * t * k ∈ T := by
-      have h := (Subgroup.mem_normalizer_iff.mp (hKT hk)) (k⁻¹ * t * k)
-      rw [show k * (k⁻¹ * t * k) * k⁻¹ = t by group] at h
-      exact h.mpr ht
-    calc t * (k * x * k⁻¹) = k * ((k⁻¹ * t * k) * x) * k⁻¹ := by group
-      _ = k * (x * (k⁻¹ * t * k)) * k⁻¹ := by rw [hx (k⁻¹ * t * k) hkt]
-      _ = (k * x * k⁻¹) * t := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro t ht
-    have hkt : k * t * k⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp (hKT hk) t).mp ht
-    have h2 := hx (k * t * k⁻¹) hkt
-    have h4 : k⁻¹ * ((k * x * k⁻¹) * (k * t * k⁻¹)) * k = x * t := by group
-    have h5 : k⁻¹ * ((k * t * k⁻¹) * (k * x * k⁻¹)) * k = t * x := by group
-    rw [← h2, h5] at h4
-    exact h4
 
 private noncomputable def k89m2_conjRep {actors target : Type*} [Group actors] [CommGroup target]
     (prime : ℕ) [Module (ZMod prime) (Additive target)] (action : actors →* MulAut target) :
@@ -157,7 +98,7 @@ private theorem k89m2_minimal_elementary {G : Type} [Group G] [Finite G]
       IsPGroup 2 A ∧ (∀ x ∈ A, x ^ 2 = 1) ∧ (∀ x ∈ A, ∀ y ∈ A, x * y = y * x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨A, ⟨hAU, hAne, hKNA⟩, hAmin⟩ :=
-    CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup.exists_minimal_subgroup
+    RankThree.S4Free.Stell.exists_minimal_subgroup
       (fun A : Subgroup G => A ≤ U ∧ A ≠ ⊥ ∧ K ≤ normalizer (A : Set G))
       ⟨U, le_rfl, hUne, hKN⟩
   have hA2 : IsPGroup 2 A := hU2.to_le hAU
@@ -246,7 +187,7 @@ theorem s889_mod2 {G : Type} [Group G] [Finite G] (D : Data G) (hSg : SigmaStd D
     have hgz : g * z = z * g :=
       ((Subgroup.mem_centralizer_iff.mp hg) z (Set.mem_singleton z)).symm
     have hgn : g ∈ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) :=
-      k89m2_mem_normalizer_zpowers hgz
+      CGT.Hall82.Setting.normalizer_zpowers_of_commute hgz
     rw [hzp, hZ] at hgn
     exact h887 L P hS hgn
   have hCUz : U ⊓ centralizer ({z} : Set G) = ⊥ := by
@@ -284,9 +225,9 @@ theorem s889_mod2 {G : Type} [Group G] [Finite G] (D : Data G) (hSg : SigmaStd D
     have hnorm : (Tg.subgroupOf K).Normal := by rw [hEq]; exact CFSG.pCore_normal
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hTgK).mp hnorm
   have hTgNcent : K ≤ normalizer (centralizer (Tg : Set G) : Set G) :=
-    k89m2_le_normalizer_centralizer hTgN
+    le_normalizer_centralizer_of_le_normalizer hTgN
   have hKNC : K ≤ normalizer ((A ⊓ centralizer (Tg : Set G) : Subgroup G) : Set G) :=
-    fun x hx => r889_mem_normalizer_inf (hKNA hx) (hTgNcent hx)
+    fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKNA hx) (hTgNcent hx)
   have hAnontriv : Nontrivial ↥A := by
     obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hAne
     exact ⟨a, 1, ha⟩

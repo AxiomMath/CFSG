@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -92,7 +93,7 @@ theorem card_commutator_mul (h : Hyp611Nat G T M L V n) {s : G} (hs : s ∈ ch6S
   have hsN : s ∈ Subgroup.normalizer (V : Set G) := h.toHyp611.T_le_normalizer hs.1
   have hs2 := h.sq_mem_centralizer hs
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm hV hx hy
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy
   have hconjV : ∀ y ∈ V, s * y⁻¹ * s⁻¹ ∈ V := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp hsN _).mp (V.inv_mem hy)
   let φ : ↥Y →* G := MonoidHom.mk' (fun y => ⁅(y : G), s⁆) (by
@@ -168,7 +169,7 @@ theorem exists_transvection (h : Hyp611Nat G T M L V n) {v : Fin 2 → h.data.K}
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   set u := ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) h.data.K) :
     Matrix (Fin 2) (Fin 2) h.data.K).mulVec w with hu
-  have hw : (B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec u = w := mulVec_inv_mulVec B w
+  have hw : (B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec u = w := orthPlus_sl_mulVec_inv_mulVec B w
   have hX : (sl2X b : Matrix (Fin 2) (Fin 2) h.data.K).mulVec u = u + (b * u 1) • ![1, 0] := by
     rw [sl2X_mulVec]
     funext i
@@ -216,7 +217,7 @@ theorem ZS_le_commutator_of_ne (h : Hyp611Nat G T M L V n) {Y : Subgroup G}
       (g : G) ∈ Subgroup.centralizer (V : Set G) → conjAct V g = 1 := by
     intro g hg
     ext x
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have := Subgroup.mem_centralizer_iff.mp hg x x.2
     calc (g : G) * x * (g : G)⁻¹ = x * g * (g : G)⁻¹ := by rw [this]
       _ = x := by group
@@ -225,7 +226,7 @@ theorem ZS_le_commutator_of_ne (h : Hyp611Nat G T M L V n) {Y : Subgroup G}
   have hg₁S := hS₀ hg₁S₀
   have hg₂S := hS₀ hg₂S₀
   obtain ⟨v, hv, hle⟩ := h.exists_line
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   set f : (Fin 2 → h.data.K) →+ h.data.K :=
     { toFun := fun w => ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) h.data.K) :
         Matrix (Fin 2) (Fin 2) h.data.K).mulVec w 1
@@ -272,7 +273,7 @@ theorem ZS_le_commutator_of_ne (h : Hyp611Nat G T M L V n) {Y : Subgroup G}
       fin_cases i
       · simp
       · simp [hu1]
-    calc w = (B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec u := (mulVec_inv_mulVec B w).symm
+    calc w = (B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec u := (orthPlus_sl_mulVec_inv_mulVec B w).symm
       _ = (B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec (u 0 • ![1, 0]) := by rw [← hu']
       _ = u 0 • v := by rw [Matrix.mulVec_smul, hB]
   have hrel : (Y.subgroupOf V).index = 2 := hY2
@@ -299,7 +300,7 @@ theorem ZS_le_commutator_of_ne (h : Hyp611Nat G T M L V n) {Y : Subgroup G}
     set y₀ : ↥V := h.data.E.symm (Multiplicative.ofAdd
       ((B : Matrix (Fin 2) (Fin 2) h.data.K).mulVec ![0, x])) with hy₀
     have hfy₀ : f (Multiplicative.toAdd (h.data.E y₀)) = x := by
-      rw [hy₀, MulEquiv.apply_symm_apply, toAdd_ofAdd, hfv, inv_mulVec_mulVec]
+      rw [hy₀, MulEquiv.apply_symm_apply, toAdd_ofAdd, hfv, sl2_inv_mulVec_mulVec]
       simp
     rcases ha y₀ with ⟨h1, -⟩ | ⟨h1, -⟩
     · right
@@ -366,8 +367,8 @@ theorem ZS_eq_commutator (h : Hyp611Nat G T M L V n) {Y : Subgroup G}
       show (1 : ↥(autOn S₀ V)) ^ (0 : ℤ) = x
       rw [zpow_zero]
       exact Subtype.ext (hex x x.2).symm
-  obtain ⟨g₁, hg₁S₀, rfl⟩ := mem_autOn_iff.mp ha₁
-  obtain ⟨g₂, hg₂S₀, rfl⟩ := mem_autOn_iff.mp ha₂
+  obtain ⟨g₁, hg₁S₀, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp ha₁
+  obtain ⟨g₂, hg₂S₀, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp ha₂
   exact h.ZS_le_commutator_of_ne hZY hY2 hS₀ hg₁S₀ hg₂S₀ ha₁1 ha₂1 ha₁₂
 
 end Hyp611Nat

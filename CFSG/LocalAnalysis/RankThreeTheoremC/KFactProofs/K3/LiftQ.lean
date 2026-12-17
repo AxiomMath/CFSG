@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.Parts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.LiftHeart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,19 +18,19 @@ theorem k3_triData {H : Type} [Group H] [Finite H] (hH : primeComplementCore (G 
     (S : Sylow 3 H) (hSW : Nonempty ((S : Subgroup H) ≃* W3)) {L : Subgroup H}
     (hL : IsComponentOf L ⊤) (hnot : ¬ (S : Subgroup H) ≤ Subgroup.normalizer (L : Set H)) :
     ∃ (g : H) (L₂ L₃ : Subgroup H), g ∈ (S : Subgroup H) ∧ TriData L L₂ L₃ g := by
-  obtain ⟨g, hgS, hgL⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨g, hgS, hgL⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hg3 : ∃ n : ℕ, g ^ 3 ^ n = 1 := by
     obtain ⟨n, hn⟩ := S.isPGroup (⟨g, hgS⟩ : (S : Subgroup H))
     exact ⟨n, congrArg Subtype.val hn⟩
   obtain ⟨hne12, hne13, hne23⟩ := conj_three_distinct hg3 hgL
-  have hc2 : IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ := isComponentOf_map_conj hL g
+  have hc2 : IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hL g
   have hc3 : IsComponentOf (L.map (MulAut.conj (g * g)).toMonoidHom) ⊤ :=
-    isComponentOf_map_conj hL (g * g)
+    RankThreeUC.S15.isComponentOf_conj_aux hL (g * g)
   have hrank : CFSG.Open.pRank 3 (⊤ : Subgroup H) ≤ 3 := pRank_top_le_three_of_wreath S hSW
   have hc4 : IsComponentOf ((L.map (MulAut.conj (g * g)).toMonoidHom).map
-      (MulAut.conj g).toMonoidHom) ⊤ := isComponentOf_map_conj hc3 g
+      (MulAut.conj g).toMonoidHom) ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hc3 g
   have hcyc2 : (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      L.map (MulAut.conj (g * g)).toMonoidHom := cc_map_conj_map L g g
+      L.map (MulAut.conj (g * g)).toMonoidHom := UniquenessCase.UC22.uc22p22d_map_conj_map_conj L g g
   have hinj : ∀ A B : Subgroup H, A.map (MulAut.conj g).toMonoidHom = B.map (MulAut.conj g).toMonoidHom →
       A = B := fun A B h => Subgroup.map_injective (MulAut.conj g).injective h
   have h4 : (L.map (MulAut.conj (g * g)).toMonoidHom).map (MulAut.conj g).toMonoidHom = L := by
@@ -52,11 +55,11 @@ theorem k3_triData {H : Type} [Group H] [Finite H] (hH : primeComplementCore (G 
     exists_order_three_component hH hL, exists_order_three_component hH hc2,
     exists_order_three_component hH hc3⟩
   · intro a ha b hb
-    exact component_commute hL hc2 hne12.symm ha hb
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc2 hne12.symm ha hb
   · intro a ha c hc
-    exact component_commute hL hc3 hne13.symm ha hc
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc3 hne13.symm ha hc
   · intro b hb c hc
-    exact component_commute hc2 hc3 hne23.symm hb hc
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hc2 hc3 hne23.symm hb hc
 
 theorem k3LiftQ_holds : K3LiftQ := by
   intro X _ _ hcat S hSW L hLc hall hnot q hq hq5 hqd hqM

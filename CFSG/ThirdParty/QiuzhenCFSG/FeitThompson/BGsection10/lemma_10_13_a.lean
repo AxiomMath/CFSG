@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.lemma_5_2_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.theorem_5_3
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -49,7 +51,7 @@ private theorem CFSG.section10_omegaOneCenter_le_rankTwoMaximal
       section10_omega1Z_isElementaryAbelian_pre (p := p.val) P
     let : IsElementaryAbelian p.val (Ω₁Z p.val P) := hΩelem
     change IsElementaryAbelian p.val ((Ω₁Z p.val P).map P.subtype)
-    exact section10_isElementaryAbelian_map_pre
+    exact CFSG.section10_isElementaryAbelian_map_early
       (G := P) (p := p.val) (A := Ω₁Z p.val P) (G' := G) P.subtype
   have hsupElem : IsElementaryAbelian p.val (A ⊔ Z0 : Subgroup G) := by
     let : IsElementaryAbelian p.val A := hA.1.2
@@ -133,7 +135,7 @@ public theorem CFSG.section10_omegaOneCenter_ne_bot_of_nontrivial_pSubgroup
     simpa [Ω₁Z] using
       omega₁_map_subtype_ne_bot (M := Subgroup.center P) (p := p.val) hpdvd_center
   simpa [section10OmegaOneCenter] using
-    section10_map_subtype_ne_bot_of_ne_bot (G := G) (M := P) hΩlocal_ne_bot
+    CFSG.map_subtype_ne_bot_of_ne_bot (G := G) (L := P) hΩlocal_ne_bot
 
 omit [IsMinCE G] in
 private theorem CFSG.section10_omegaOneCenter_card_eq_prime_or_prime_sq_of_le_rankTwoMaximal
@@ -154,7 +156,7 @@ private theorem CFSG.section10_omegaOneCenter_card_eq_prime_or_prime_sq_of_le_ra
       section10_omega1Z_isElementaryAbelian_pre (p := p.val) P
     let : IsElementaryAbelian p.val (Ω₁Z p.val P) := hΩelem
     change IsElementaryAbelian p.val ((Ω₁Z p.val P).map P.subtype)
-    exact section10_isElementaryAbelian_map_pre
+    exact CFSG.section10_isElementaryAbelian_map_early
       (G := P) (p := p.val) (A := Ω₁Z p.val P) (G' := G) P.subtype
   have hZp : IsPGroup p.val Z := by
     let : IsElementaryAbelian p.val Z := hZelem
@@ -205,7 +207,7 @@ private theorem CFSG.section10_omegaOneCenter_le_of_le_rankTwoMaximal
   change x ∈ (Ω₁Z p.val S).map S.subtype at hx
   rcases Subgroup.mem_map.mp hx with ⟨xS, hxSΩ, hx_eq⟩
   have hxS_center : xS ∈ Subgroup.center S :=
-    section10_omega1Z_le_center_pre p.val S hxSΩ
+    CFSG.omega1Z_le_center p.val S hxSΩ
   have hxP : x ∈ P := by
     exact hAleP
       (section10_omegaOneCenter_le_rankTwoMaximal (G := G) hA hAleS (by
@@ -344,8 +346,8 @@ private theorem CFSG.section10_rankTwo_eq_sup_of_distinct_prime_order
       exact ⟨x, hxX, y, hyY, hxy⟩
   have hsup_card : Nat.card (X ⊔ Y : Subgroup G) = p.val ^ 2 := by
     have hmul := hcomp.card_mul_card
-    rw [natCard_subgroupOf_eq X (X ⊔ Y : Subgroup G) le_sup_left,
-      natCard_subgroupOf_eq Y (X ⊔ Y : Subgroup G) le_sup_right,
+    rw [CFSG.rankThree_card_subgroupOf_eq X (X ⊔ Y : Subgroup G) le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq Y (X ⊔ Y : Subgroup G) le_sup_right,
       hX.2, hY.2] at hmul
     simpa [pow_two] using hmul.symm
   exact
@@ -522,7 +524,7 @@ private theorem CFSG.section10_exists_prime_order_complement_to_prime_order_in_r
   classical
   let : IsElementaryAbelian p.val A := hA.1.2
   have hZsub_card : Nat.card (Z.subgroupOf A) = p.val := by
-    simpa using natCard_subgroupOf_eq Z A hZ.1 |>.trans hZ.2
+    simpa using CFSG.rankThree_card_subgroupOf_eq Z A hZ.1 |>.trans hZ.2
   obtain ⟨z, hzZ, hzne⟩ : ∃ z : G, z ∈ Z ∧ z ≠ 1 := by
     by_contra h
     have hZbot : Z = ⊥ := by
@@ -646,7 +648,7 @@ private theorem CFSG.section10_high_rank_sylow_centralizer_split_of_prime_order
   let BS : Subgroup S := B.subgroupOf (S : Subgroup G)
   have hBS_card : Nat.card BS = p.val := by
     simpa [BS] using
-      natCard_subgroupOf_eq B (S : Subgroup G) (hB.1.trans hAleS)
+      CFSG.rankThree_card_subgroupOf_eq B (S : Subgroup G) (hB.1.trans hAleS)
         |>.trans hB.2
   have hcentBS_rank_le :
       groupRank (Subgroup.centralizer (BS : Set S)) ≤ 2 := by
@@ -698,13 +700,13 @@ private theorem CFSG.section10_high_rank_sylow_centralizer_split_of_prime_order
     refine Subgroup.mem_map_of_mem (S : Subgroup G).subtype ?_
     refine ⟨?_, ?_⟩
     · exact
-        ((section10_omega1Z_le_center_pre p.val S).trans
+        ((CFSG.omega1Z_le_center p.val S).trans
           (Subgroup.center_le_centralizer (Ω₁Z₂ p.val S : Set S))) hzΩ
     · change zS ∈ Subgroup.centralizer (BS : Set S)
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
       exact (Subgroup.mem_center_iff.mp
-        (section10_omega1Z_le_center_pre p.val S hzΩ)) b
+        (CFSG.omega1Z_le_center p.val S hzΩ)) b
   have hYleC : Y ≤ subgroupCentralizerIn (S : Subgroup G) A := by
     intro y hy
     rcases Subgroup.mem_map.mp hy with ⟨yS, hyYS, rfl⟩
@@ -725,7 +727,7 @@ private theorem CFSG.section10_high_rank_sylow_centralizer_split_of_prime_order
       have hcommS :
           zS * yS = yS * zS := by
         exact (Subgroup.mem_center_iff.mp
-          (section10_omega1Z_le_center_pre p.val S hzΩ) yS).symm
+          (CFSG.omega1Z_le_center p.val S hzΩ) yS).symm
       rw [← hz_eq]
       exact congrArg (fun t : S => (t : G)) hcommS
   have hdisj : Disjoint B Y := by
@@ -889,7 +891,7 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
     let A₀S : Subgroup S := A₀.subgroupOf (S : Subgroup G)
     have hA₀S_card : Nat.card A₀S = p.val := by
       simpa [A₀S] using
-        natCard_subgroupOf_eq A₀ (S : Subgroup G) (hA₀.1.trans hAleS)
+        CFSG.rankThree_card_subgroupOf_eq A₀ (S : Subgroup G) (hA₀.1.trans hAleS)
           |>.trans hA₀.2
     have hcentA₀S_rank_le :
         groupRank (Subgroup.centralizer (A₀S : Set S)) ≤ 2 := by
@@ -941,13 +943,13 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
       refine Subgroup.mem_map_of_mem (S : Subgroup G).subtype ?_
       refine ⟨?_, ?_⟩
       · exact
-          ((section10_omega1Z_le_center_pre p.val S).trans
+          ((CFSG.omega1Z_le_center p.val S).trans
             (Subgroup.center_le_centralizer (Ω₁Z₂ p.val S : Set S))) hzΩ
       · change zS ∈ Subgroup.centralizer (A₀S : Set S)
         rw [Subgroup.mem_centralizer_iff]
         intro a ha
         exact (Subgroup.mem_center_iff.mp
-          (section10_omega1Z_le_center_pre p.val S hzΩ)) a
+          (CFSG.omega1Z_le_center p.val S hzΩ)) a
     have hYleC : Y ≤ subgroupCentralizerIn (S : Subgroup G) A := by
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨yS, hyYS, rfl⟩
@@ -968,7 +970,7 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
         have hcommS :
             zS * yS = yS * zS := by
           exact (Subgroup.mem_center_iff.mp
-            (section10_omega1Z_le_center_pre p.val S hzΩ) yS).symm
+            (CFSG.omega1Z_le_center p.val S hzΩ) yS).symm
         rw [← hz_eq]
         exact congrArg (fun t : S => (t : G)) hcommS
     have hdisj : Disjoint A₀ Y := by
@@ -1043,13 +1045,13 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
       have hS₁p : IsPGroup p.val S₁ := S.isPGroup.to_subgroup S₁
       let : Fact (IsPGroup p.val S₁) := ⟨hS₁p⟩
       have hS₁extra : IsExtraspecial p.val S₁ :=
-        section10_isExtraspecial_of_noncommutative_card_p3_exponent_p
+        CFSG.isExtraspecial_of_noncommutative_card_p3_exponent_p
           (K := S₁) (p := p.val) hS₁card hS₁exp hS₁noncomm
       let : IsExtraspecial p.val S₁ := hS₁extra
       have hder_center :
           (derivedSubgroup S₁).map S₁.subtype =
             (Subgroup.center S₁).map S₁.subtype :=
-        section10_derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
+        CFSG.derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
           (R := S) (p := p.val) S₁
       have hΩder :
           (omega₁ (G := S₂) (p := p.val)).map S₂.subtype =
@@ -1094,15 +1096,15 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
           have hzS₁ : zS ∈ S₁ := by
             have hzω : zS ∈ omega₁ (G := S) (p := p.val) := by
               exact
-                section10_omega1_map_subtype_le
-                  (R := S) (p := p.val) (Subgroup.center S) hzΩ
+                CFSG.omega₁_subgroup_map_le_global
+                  (G := S) (p := p.val) (Subgroup.center S) hzΩ
             simpa [homegaS] using hzω
           have hzcenterS₁ : (⟨zS, hzS₁⟩ : S₁) ∈ Subgroup.center S₁ := by
             rw [Subgroup.mem_center_iff]
             intro y
             apply Subtype.ext
             have hzcenterS : zS ∈ Subgroup.center S :=
-              section10_omega1Z_le_center_pre p.val S hzΩ
+              CFSG.omega1Z_le_center p.val S hzΩ
             exact Subgroup.mem_center_iff.mp hzcenterS y
           exact Subgroup.mem_map_of_mem (S : Subgroup G).subtype
             (Subgroup.mem_map_of_mem S₁.subtype hzcenterS₁)
@@ -1132,7 +1134,7 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
           let : IsElementaryAbelian p.val (Ω₁Z p.val S) := hΩelem
           change IsElementaryAbelian p.val
             ((Ω₁Z p.val S).map (S : Subgroup G).subtype)
-          exact section10_isElementaryAbelian_map_pre
+          exact CFSG.section10_isElementaryAbelian_map_early
             (G := S) (p := p.val) (A := Ω₁Z p.val S)
             (G' := G) (S : Subgroup G).subtype
         have hZ₁p : IsPGroup p.val Z₁G := by
@@ -1160,8 +1162,8 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
         rcases Subgroup.mem_map.mp hz with ⟨zS, hzΩ, rfl⟩
         have hzS₁ : zS ∈ S₁ := by
           have hzω : zS ∈ omega₁ (G := S) (p := p.val) :=
-            section10_omega1_map_subtype_le
-              (R := S) (p := p.val) (Subgroup.center S) hzΩ
+            CFSG.omega₁_subgroup_map_le_global
+              (G := S) (p := p.val) (Subgroup.center S) hzΩ
           simpa [homegaS] using hzω
         have hzcenterS₁ :
             (⟨zS, hzS₁⟩ : S₁) ∈ Subgroup.center S₁ := by
@@ -1169,7 +1171,7 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
           intro y
           apply Subtype.ext
           have hzcenterS : zS ∈ Subgroup.center S :=
-            section10_omega1Z_le_center_pre p.val S hzΩ
+            CFSG.omega1Z_le_center p.val S hzΩ
           exact Subgroup.mem_center_iff.mp hzcenterS y
         have hzS_center_map :
             zS ∈ (Subgroup.center S₁).map S₁.subtype :=
@@ -1387,7 +1389,7 @@ private theorem CFSG.section10_lemma_10_13_sylow_structural_package
               rw [← hxS₂_eq]
               exact (congrArg (fun z : S₂ => (z : S))
                 ((Subgroup.mem_center_iff.mp
-                  (section10_omega1Z_le_center_pre p.val S₂ hxΩS₂)) ⟨s₂, hs₂⟩)).symm
+                  (CFSG.omega1Z_le_center p.val S₂ hxΩS₂)) ⟨s₂, hs₂⟩)).symm
             rw [← hs_eq]
             symm
             calc
@@ -1723,7 +1725,7 @@ private theorem CFSG.section10_prime_order_subgroups_card_rank_two
       {X : Subgroup G // X ∈ section10PrimeOrderSubgroupsIn p A} ≃
         {X : Subgroup A // Nat.card X = p.val} := {
     toFun X := ⟨X.1.subgroupOf A, by
-      simpa using (natCard_subgroupOf_eq X.1 A X.2.1).trans X.2.2⟩
+      simpa using (CFSG.rankThree_card_subgroupOf_eq X.1 A X.2.1).trans X.2.2⟩
     invFun X := ⟨X.1.map A.subtype, by
       constructor
       · intro x hx
@@ -1884,17 +1886,17 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
       have hnorm_le :
           Subgroup.normalizer (C : Set G) ≤ Subgroup.normalizer (ΩC : Set G) := by
         simpa [ΩC] using
-          section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+          CFSG.normalizer_le_normalizer_map_characteristic
             (G := G) C (omega₁ (G := C) (p := p.val))
       exact hnorm_le hx_normC
     have hΩCelem : IsElementaryAbelian p.val ΩC := by
       have hΩelemC : IsElementaryAbelian p.val (omega₁ (G := C) (p := p.val)) := by
         let : IsMulCommutative C := hCcomm
-        exact section10_omega1_isElementaryAbelian_of_commutative_pre
+        exact IsElementaryAbelian.omega₁_of_isMulCommutative
           (p := p.val) C
       let : IsElementaryAbelian p.val (omega₁ (G := C) (p := p.val)) := hΩelemC
       simpa [ΩC] using
-        section10_isElementaryAbelian_map_pre
+        CFSG.section10_isElementaryAbelian_map_early
           (G := C) (p := p.val) (A := omega₁ (G := C) (p := p.val))
           (G' := G) C.subtype
     have hA_le_ΩC : A ≤ ΩC := by
@@ -1914,7 +1916,7 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
     have hAeqΩC : A = ΩC := hA.2.2 ΩC hA_le_ΩC hΩCelem
     simpa [hAeqΩC] using hnormΩ
   have hx_in_NPA : (xP : G) ∈ subgroupNormalizerIn P (A : Set G) := by
-    exact section10_mem_subgroupNormalizerIn.mpr ⟨hx_normA, xP.property⟩
+    exact CFSG.mem_subgroupNormalizerIn.mpr ⟨hx_normA, xP.property⟩
   let xN : subgroupNormalizerIn P (A : Set G) := ⟨(xP : G), hx_in_NPA⟩
   have hx_not_centralizes_A : (xP : G) ∉ Subgroup.centralizer (A : Set G) := by
     intro hxcent
@@ -1937,7 +1939,7 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
       exact (Subgroup.mem_normalizer_iff.mp hx_normA q₀).1 (hQ.1 hq₀)
     · exact (section10_conjBy_card Q (xP : G)).trans hQ.2
   have hx_conj_Z₀ : Z₀.conjBy (xP : G) = Z₀ := by
-    exact section10_conjBy_eq_of_mem_normalizer
+    exact CFSG.conjBy_eq_of_mem_normalizer_local
       ((centralizer_le_normalizer (R := Z₀)) hx_centralizes_Z₀)
   have hx_conj_target_ne_Z₀ :
       ∀ Q : Subgroup G,
@@ -1948,14 +1950,14 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
     have hback : Q = Z₀ := by
       calc
         Q = (Q.conjBy (xP : G)).conjBy ((xP : G)⁻¹) := by
-          exact (section10_conjBy_inv Q (xP : G)).symm
+          exact (Subgroup.conjBy_inv Q (xP : G)).symm
         _ = Z₀.conjBy ((xP : G)⁻¹) := by rw [hQconj]
         _ = Z₀ := by
           have hxinv_normZ :
               ((xP : G)⁻¹) ∈ Subgroup.normalizer (Z₀ : Set G) :=
             (Subgroup.normalizer (Z₀ : Set G)).inv_mem
               ((centralizer_le_normalizer (R := Z₀)) hx_centralizes_Z₀)
-          exact section10_conjBy_eq_of_mem_normalizer hxinv_normZ
+          exact CFSG.conjBy_eq_of_mem_normalizer_local hxinv_normZ
     exact hQne hback
   have hx_fixed_prime_order_subgroup_centralizes :
       ∀ Q : Subgroup G,
@@ -1964,7 +1966,7 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
         (xP : G) ∈ Subgroup.centralizer (Q : Set G) := by
     intro Q hQ hQfix
     have hx_normQ : (xP : G) ∈ Subgroup.normalizer (Q : Set G) :=
-      section10_mem_normalizer_of_conjBy_eq hQfix
+      CFSG.mem_normalizer_of_conjBy_eq_local hQfix
     let R : Subgroup G := Subgroup.zpowers (xP : G)
     have hRnormQ : R ≤ Subgroup.normalizer (Q : Set G) := by
       rw [Subgroup.zpowers_le]
@@ -2081,7 +2083,7 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
         Q.conjBy (k : G) ∈ section10PrimeOrderSubgroupsIn p A := by
     intro k Q hQ
     have hk_normA : (k : G) ∈ Subgroup.normalizer (A : Set G) :=
-      (section10_mem_subgroupNormalizerIn.mp k.property).1
+      (CFSG.mem_subgroupNormalizerIn.mp k.property).1
     constructor
     · intro q hq
       rw [Subgroup.conjBy, Subgroup.mem_map] at hq
@@ -2091,14 +2093,14 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
   have hK_conj_Z₀ :
       ∀ k : subgroupNormalizerIn P (A : Set G), Z₀.conjBy (k : G) = Z₀ := by
     intro k
-    have hkP : (k : G) ∈ P := (section10_mem_subgroupNormalizerIn.mp k.property).2
+    have hkP : (k : G) ∈ P := (CFSG.mem_subgroupNormalizerIn.mp k.property).2
     have hk_centZ : (k : G) ∈ Subgroup.centralizer (Z₀ : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
       exact (Subgroup.mem_centralizer_iff.mp
         (section10_omegaOneCenter_le_centralizer (G := G) (p := p) P
           (by simpa [Z₀] using hz)) (k : G) hkP).symm
-    exact section10_conjBy_eq_of_mem_normalizer
+    exact CFSG.conjBy_eq_of_mem_normalizer_local
       ((centralizer_le_normalizer (R := Z₀)) hk_centZ)
   have hK_conj_ne_Z₀ :
       ∀ k : subgroupNormalizerIn P (A : Set G), ∀ Q : Subgroup G,
@@ -2107,14 +2109,14 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
     have hback : Q = Z₀ := by
       calc
         Q = (Q.conjBy (k : G)).conjBy ((k : G)⁻¹) := by
-          exact (section10_conjBy_inv Q (k : G)).symm
+          exact (Subgroup.conjBy_inv Q (k : G)).symm
         _ = Z₀.conjBy ((k : G)⁻¹) := by rw [hQconj]
         _ = Z₀ := by
           have hk_inv : ((k : G)⁻¹) ∈ Subgroup.normalizer (Z₀ : Set G) := by
             have hk_norm : (k : G) ∈ Subgroup.normalizer (Z₀ : Set G) :=
-              section10_mem_normalizer_of_conjBy_eq (hK_conj_Z₀ k)
+              CFSG.mem_normalizer_of_conjBy_eq_local (hK_conj_Z₀ k)
             exact (Subgroup.normalizer (Z₀ : Set G)).inv_mem hk_norm
-          exact section10_conjBy_eq_of_mem_normalizer hk_inv
+          exact CFSG.conjBy_eq_of_mem_normalizer_local hk_inv
     exact hQne hback
   let : MulAction (subgroupNormalizerIn P (A : Set G)) Ωsub := {
     smul := fun k Q =>
@@ -2124,11 +2126,11 @@ private theorem CFSG.section10_lemma_10_13_transitivity_from_split
     one_smul := by
       intro Q
       apply Subtype.ext
-      exact section10_conjBy_one Q.1
+      exact Subgroup.conjBy_one Q.1
     mul_smul := by
       intro k₁ k₂ Q
       apply Subtype.ext
-      exact section10_conjBy_mul Q.1 (k₁ : G) (k₂ : G) }
+      exact Subgroup.conjBy_mul Q.1 (k₁ : G) (k₂ : G) }
   have hKp : IsPGroup p.val (subgroupNormalizerIn P (A : Set G)) :=
     hPp.to_le (section10_subgroupNormalizerIn_le P (A : Set G))
   have hΩcard : Nat.card Ωsub = p.val := by

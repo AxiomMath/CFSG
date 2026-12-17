@@ -3,6 +3,9 @@ module
 public import CFSG.FeitThompson.Local.PrimeCubeNonabelianCommutatorCentre
 public import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -50,11 +53,6 @@ theorem closure_pair_eq_of_mul_ne_mul (hp : p.Prime) (hB : Nat.card ↥B = p ^ 3
         rw [closure_pair_eq_top_of_mul_ne_mul hp hB hxy']
     _ = B := by rw [← MonoidHom.range_eq_map, Subgroup.subtype_range]
 
-theorem exists_mul_ne_mul_of_not_isMulCommutative {G : Type*} [Group G]
-    (hnab : ¬ IsMulCommutative G) : ∃ x y : G, x * y ≠ y * x := by
-  by_contra h
-  exact hnab (isMulCommutative_iff.mpr (by simpa using h))
-
 theorem center_eq_zpowers_commutatorElement {G : Type*} [Group G] (hp : p.Prime)
     (hG : Nat.card G = p ^ 3) (hnab : ¬ IsMulCommutative G) {x y : G} (hxy : x * y ≠ y * x) :
     center G = zpowers ⁅x, y⁆ := by
@@ -90,17 +88,17 @@ theorem commutatorElement_mem_map_center {b : R} (hb : b ∈ B) (r : R) :
 
 theorem commutatorElement_mem_of_mem {b : R} (hb : b ∈ B) (r : R) : ⁅b, r⁆ ∈ B := by
   have := commutatorElement_mem_map_center hBR hb r
-  rw [map_center_subtype_eq_inf_centralizer, mem_inf] at this
+  rw [center_map_subtype_eq_inf_centralizer, mem_inf] at this
   exact this.1
 
 theorem normal_of_commutator_le_map_center : B.Normal :=
   Subgroup.commutator_top_right_le_iff.mp fun _ hg => by
-    rw [map_center_subtype_eq_inf_centralizer] at hBR; exact (mem_inf.mp (hBR hg)).1
+    rw [center_map_subtype_eq_inf_centralizer] at hBR; exact (mem_inf.mp (hBR hg)).1
 
 theorem commute_commutatorElement_of_mem {b : R} (hb : b ∈ B) (r : R) {b' : R} (hb' : b' ∈ B) :
     Commute ⁅b, r⁆ b' := by
   have := commutatorElement_mem_map_center hBR hb r
-  rw [map_center_subtype_eq_inf_centralizer, mem_inf, mem_centralizer_iff] at this
+  rw [center_map_subtype_eq_inf_centralizer, mem_inf, mem_centralizer_iff] at this
   exact (this.2 b' hb').symm
 
 def commutatorHomLeft (r : R) : ↥B →* R :=
@@ -197,7 +195,7 @@ theorem exists_mem_mul_mem_centralizer (hp : p.Prime) (hB : Nat.card ↥B = p ^ 
     (hnab : ¬ IsMulCommutative ↥B)
     (hBR : ⁅B, (⊤ : Subgroup R)⁆ ≤ (center ↥B).map B.subtype) (r : R) :
     ∃ b ∈ B, ∃ c ∈ centralizer (B : Set R), r = b * c := by
-  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy'⟩ := exists_mul_ne_mul_of_not_isMulCommutative hnab
+  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy'⟩ := exists_mul_ne_mul hnab
   have hxy : x * y ≠ y * x := by simpa [Subtype.ext_iff] using hxy'
   have hgen : closure ({x, y} : Set R) = B := closure_pair_eq_of_mul_ne_mul hp hB hx hy hxy
   have hZ : (center ↥B).map B.subtype = zpowers ⁅x, y⁆ :=

@@ -41,7 +41,7 @@ theorem isTIWithNormalizer_of_normalizer_eq {A : Set G} {M : Subgroup G} (hne : 
     intro g hg
     have hg' : g⁻¹ ∉ M := fun h => hg (by simpa using inv_mem h)
     have himg : conjSet g⁻¹ A = MulAut.conj g '' A := by
-      refine Set.image_congr' fun x => ?_
+      refine Set.image_congr' rfl fun x => ?_
       simp [mul_assoc]
     rw [Set.disjoint_iff_inter_eq_empty, ← himg]
     exact hdisj g⁻¹ hg'

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGStab
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGCodes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GKit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitBTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -60,31 +61,6 @@ theorem omegaPlaneE9_model : OmegaPlaneE9 s16c1b_ΩM := by
     rw [h3]
     exact (Subgroup.mem_toAddSubgroup' P _).1 h2
 
-private lemma s16c1g_congr_apply {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
-    (φ : MulAut W) (x : W) : MulAut.congr e φ (e x) = e (φ x) := by
-  simp [MulAut.congr, MulEquiv.trans_apply]
-
-private lemma s16c1g_stabilizer_map_congr {W W' : Type} [CommGroup W] [CommGroup W']
-    (e : W ≃* W') (w : W) :
-    (MulAction.stabilizer (MulAut W) w).map (MulAut.congr e).toMonoidHom =
-      MulAction.stabilizer (MulAut W') (e w) := by
-  ext φ
-  rw [Subgroup.mem_map_equiv, MulAction.mem_stabilizer_iff, MulAction.mem_stabilizer_iff,
-    MulAut.smul_def, MulAut.smul_def]
-  constructor
-  · intro h
-    simpa [MulAut.congr, MulEquiv.trans_apply] using congrArg e h
-  · intro h
-    apply e.injective
-    simpa [MulAut.congr, MulEquiv.trans_apply] using h
-
-private theorem s16c1g_ptCent_map_congr {W W' : Type} [CommGroup W] [CommGroup W']
-    (e : W ≃* W') (H : Subgroup (MulAut W)) (w : W) :
-    ptCent (H.map (MulAut.congr e).toMonoidHom) (e w) =
-      (ptCent H w).map (MulAut.congr e).toMonoidHom := by
-  rw [ptCent, ptCent, Subgroup.map_inf _ _ _ (MulAut.congr e).injective,
-    s16c1g_stabilizer_map_congr e w]
-
 theorem omegaPlaneE9_congr {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
     {H : Subgroup (MulAut W)} (h : OmegaPlaneE9 (H.map (MulAut.congr e).toMonoidHom)) :
     OmegaPlaneE9 H := by
@@ -103,7 +79,7 @@ theorem omegaPlaneE9_congr {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃
     rintro - ⟨w, hw, rfl⟩ hw1
     have hw1' : w ≠ 1 := fun h1 => hw1 (by rw [h1, map_one])
     change Nat.card (ptCent (H.map c) (e w)) = 960
-    rw [s16c1g_ptCent_map_congr e H w,
+    rw [s16c1_ptCent_map_congr e H w,
       Subgroup.card_map_of_injective (f := c) (MulAut.congr e).injective]
     exact hP960 w hw hw1'
   obtain ⟨E', hE'le, hE'P, hE'nc, hE'st⟩ := h (P.map e.toMonoidHom) hP'4 hP'960
@@ -115,7 +91,7 @@ theorem omegaPlaneE9_congr {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃
   · rintro - ⟨x', hx', rfl⟩ u hu
     obtain ⟨v, hv, hvx⟩ := hE'st x' hx' (e u) ⟨u, hu, rfl⟩
     have h2 : e (s x' u) = x' (e u) := by
-      have h3 := s16c1g_congr_apply e (s x') u
+      have h3 := spinAt_congr_apply e (s x') u
       have h4 : MulAut.congr e (s x') = x' := by
         change MulAut.congr e ((MulAut.congr e).symm x') = x'
         exact MulEquiv.apply_symm_apply (MulAut.congr e) x'

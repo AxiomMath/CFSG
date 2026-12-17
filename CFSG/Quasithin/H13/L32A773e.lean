@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A773d
 public import CFSG.Quasithin.H13.L32A772
 public import CFSG.Quasithin.H13.L32A773b
 public import CFSG.Quasithin.H13.L32A773c
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem eq_kz_of_normal {N : Subgroup G} (hNK : N ≤ kz T V)
 omit C in
 theorem mem_pCoreOf_kz {x : G} :
     x ∈ pCoreOf 2 (kz T V) ↔ x ∈ kz T V ∧ x ∈ pCoreOf 2 (hz T V) := by
-  rw [show kz T V = oTwoUpper (hz T V) from rfl, pCoreOf_oTwoUpper_eq, Subgroup.mem_inf]
+  rw [show kz T V = oTwoUpper (hz T V) from rfl, ASVolI.burnsideC56_pCoreOf_oTwoUpper, Subgroup.mem_inf]
 
 theorem comm_mem_fsuV1_of_mem_Q {c : G} (hc : c ∈ pCoreOf 2 (L ⊔ T))
     (hcL : ∀ l ∈ L, l * c * l⁻¹ * c⁻¹ ∈ V) {q : G} (hq : q ∈ pCoreOf 2 (kz T V)) :
@@ -43,11 +44,11 @@ theorem comm_mem_fsuV1_of_mem_Q {c : G} (hc : c ∈ pCoreOf 2 (L ⊔ T))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe ha hb
+    StandardType.a8nr_comm_of_mem hUe ha hb
   have hKH : kz T V ≤ hz T V := oTwoUpper_le _
   have hTH : T ≤ hz T V := le_sup_right.trans C.hF.L₁T_le_H
   have hQHT : pCoreOf 2 (hz T V) ≤ T := pCoreOf_le_of_le C.hyp hTH
-  have hV1U : fsuV1 T V ≤ fsuU T V := fun x hx => v_le_fsuU (Subgroup.mem_inf.mp hx).1
+  have hV1U : fsuV1 T V ≤ fsuU T V := fun x hx => L1447.V_le_U (Subgroup.mem_inf.mp hx).1
   have hcen : ∀ h ∈ hz T V, ∀ v ∈ fsuV1 T V, h * v * h⁻¹ = v := fun h hh v hv => by
     rw [(Subgroup.mem_centralizer_iff.mp hh v hv).symm, mul_inv_cancel_right]
   have hOK : ∀ {x : G}, x ∈ pCoreOf 2 (kz T V) → x ∈ kz T V := fun hx =>
@@ -121,7 +122,7 @@ theorem comm_mem_fsuV1_of_mem_Q {c : G} (hc : c ∈ pCoreOf 2 (L ⊔ T))
       k ∈ kz T V ∧ ∀ w ∈ pCoreOf 2 (kz T V), k * w * k⁻¹ * w⁻¹ ∈ W := Iff.rfl
   have hK₀ : K₀ = kz T V := by
     refine C.eq_kz_of_normal (fun k hk => (hmemK₀.mp hk).1)
-      (le_normalizer_of_conj_mem' fun k hk k₀ hk₀ => hmemK₀.mpr
+      (le_normalizer_of_conj fun k hk k₀ hk₀ => hmemK₀.mpr
         ⟨mul_mem (mul_mem hk (hmemK₀.mp hk₀).1) (inv_mem hk), fun w hw => ?_⟩)
       fun s hs => hmemK₀.mpr ⟨C.sL_le_kz hs, fun w hw => ?_⟩
     · have hw' : k⁻¹ * w * k ∈ pCoreOf 2 (kz T V) := by

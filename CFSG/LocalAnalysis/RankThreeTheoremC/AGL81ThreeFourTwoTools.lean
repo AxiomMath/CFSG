@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourOneOf
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -69,21 +70,6 @@ theorem le_centralizer_of_isSubnormal_of_perfect {J H N : Subgroup G} (hJ : IsSu
   rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
   exact commutator_eq_bot_of_iterate_eq_bot hJp d hbot
 
-private theorem eq_bot_of_perfect_of_le_of_isSolvable {J S : Subgroup G} (hJS : J ≤ S)
-    (hS : Group.IsSolvable S) (hJ : ⁅J, J⁆ = J) : J = ⊥ := by
-  have : Group.IsSolvable J :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJS)
-  have : Group.IsPerfect J := Subgroup.isPerfect_iff.mpr hJ
-  by_contra hne
-  have : Nontrivial J := (Subgroup.nontrivial_iff_ne_bot J).mpr hne
-  exact Group.IsPerfect.not_isSolvable J inferInstance
-
-private theorem eq_bot_of_perfect_of_isPGroup {q : ℕ} [Fact q.Prime] {J : Subgroup G} [Finite J]
-    (hJq : IsPGroup q J) (hJ : ⁅J, J⁆ = J) : J = ⊥ := by
-  have : Group.IsNilpotent J := hJq.isNilpotent
-  exact eq_bot_of_perfect_of_le_of_isSolvable le_rfl
-    (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective le_rfl)) hJ
-
 theorem commutator_inf_eq_bot_of_quasisimple_quotient [Finite G] {p q : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) {J N : Subgroup G} (hJN : J ≤ normalizer (N : Set G))
     (hN : IsPGroup p N) {Q : Type*} [Group Q] (f : J →* Q) (hf : Function.Surjective f)
@@ -95,7 +81,7 @@ theorem commutator_inf_eq_bot_of_quasisimple_quotient [Finite G] {p q : ℕ} (hp
   have hMp : IsPGroup p M := hN.comap_of_injective J.subtype J.subtype_injective
   have hMc : M.map f ≤ center Q := by
     have : (M.map f).Normal := hMn.map f hf
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ (M.map f) with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ (M.map f) with
       h | h
     · exact h
     · exfalso
@@ -134,7 +120,7 @@ theorem eq_bot_of_isSubnormal_of_quasisimple_quotient [Finite G] {p q : ℕ} (hp
     (hfk : IsPGroup q f.ker) (hQ : CFSG.Open.IsQuasisimple Q) (hNH : N ≤ H)
     (hHN : H ≤ normalizer (N : Set G)) (hN : IsPGroup p N)
     (hCN : Group.IsSolvable (centralizer (N : Set G) ⊓ H : Subgroup G)) : J = ⊥ :=
-  eq_bot_of_perfect_of_le_of_isSolvable
+  eq_bot_of_commutator_eq_self_of_le
     (le_inf (le_centralizer_of_isSubnormal_of_quasisimple_quotient hp hq hpq hJ hJp f hf hfk hQ
       hNH hHN hN) hJ.le) hCN hJp
 
@@ -224,7 +210,7 @@ theorem exists_quasisimple_quotient_range {I G : Type*} [Group I] [Finite I] [Gr
     simp only [SubgroupClass.coe_pow, MonoidHom.coe_rangeRestrict, OneMemClass.coe_one]
     exact hk
   have hMc : M ≤ center T := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hT M with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hT M with h | h
     · exact h
     · exfalso
       have : Finite κ.range := Finite.of_surjective κ.rangeRestrict κ.rangeRestrict_surjective
@@ -237,7 +223,7 @@ theorem exists_quasisimple_quotient_range {I G : Type*} [Group I] [Finite I] [Gr
         exact hk
       have hrp : ⁅κ.range, κ.range⁆ = κ.range := by
         rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def, hI]
-      exact hκ (eq_bot_of_perfect_of_isPGroup hrq hrp)
+      exact hκ (ComponentClassification.CatFactsL4U4.eq_bot_of_commutator_eq_of_isPGroup hrq hrp)
   exact ⟨T ⧸ M, inferInstance, f, hfs, hfk,
     CFSG.ComponentClassification.Quasisimple.central_quotient hT M hMc⟩
 

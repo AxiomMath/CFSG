@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.C134Case4FixM
 public import CFSG.Quasithin.Vol2.Ch3Sec3Case4FixCore
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C23
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +45,7 @@ theorem card_Q_ge_of_case4CorrW [Finite G] {T R L : Subgroup G}
   have hCN : C ≤ Subgroup.normalizer (U : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
       (Subgroup.mem_centralizer_iff.mp (hCZ ha).2 b (hUZ hb).1))
-  have hprod := C45.card_sup_mul_card_inf hCN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hCN
   rw [hCU, Subgroup.card_bot, mul_one, hU8] at hprod
   have hC2 : 1 < Nat.card ↥C := (Subgroup.one_lt_card_iff_ne_bot C).mpr hCne
   have hle : Nat.card ↥(C ⊔ U) ≤ Nat.card ↥Q :=
@@ -82,12 +86,12 @@ theorem not_isC134Case4CorrW
     refine h.toSetup331.normalizer_le h38 h39 (Subgroup.zpowers_ne_bot.mpr hc1) ?_ ?_
     · refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, orderOf_eq_prime hc2 hc1, pow_one]
-    · refine sup_le (fun l hl => C45.mem_normalizer_zpowers ?_)
-        (fun t ht => C45.mem_normalizer_zpowers ?_)
+    · refine sup_le (fun l hl => CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_)
+        (fun t ht => CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_)
       · exact Subgroup.mem_centralizer_iff.mp hcCQ.2 l hl
       · exact Subgroup.mem_centralizer_iff.mp (hZC hcZ) t ht
   have hCZM : Subgroup.centralizer (Z : Set G) ≤ M := fun x hx =>
-    hNc (C45.mem_normalizer_zpowers (Subgroup.mem_centralizer_iff.mp hx c hcZ).symm)
+    hNc (CGT.Hall82.Setting.normalizer_zpowers_of_commute (Subgroup.mem_centralizer_iff.mp hx c hcZ).symm)
   set U := ⁅centerOf Q, L⁆ with hUdef
   obtain ⟨⟨n, F, _, _, α, hFc, hα, -, -, hU, -, -⟩, -⟩ := hi
   have hF := Mod3323.card_eq_two hFc (C45.card_sl_eq hα₂ hα)
@@ -95,7 +99,7 @@ theorem not_isC134Case4CorrW
   have hβi : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hβk, Subgroup.bot_subgroupOf]
   have hTU : T ≤ Subgroup.normalizer (U : Set G) := fun t ht =>
-    SBd5.mem_normalizer_commutator_of (C23.mem_normalizer_centerOf (hTQ ht)) (hTL ht)
+    mem_normalizer_commutator_of_mem (C23.mem_normalizer_centerOf (hTQ ht)) (hTL ht)
   have hinner : ∀ t ∈ T, ∃ l ∈ L, ∃ c ∈ qL L T, t = l * c := fun t ht =>
     Mod3323.exists_eq_mul_of_natural hTL hT2 hα₂ hF hα (by norm_num) hLU β hβs hβi hβe ht (hTU ht)
   set H := L ⊓ Subgroup.centralizer (Z : Set G) ⊔ T with hH
@@ -150,7 +154,7 @@ theorem not_isC134Case4CorrW
       intro hDR
       have hCLT : C ≤ L ⊔ T := hCR.trans ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hHLT)
       exact h.not_le_normalizer h38 h39 hC1 hCLT hLTC
-        (hDR.trans (Hyp331.normalizer_le_normalizer_of_characteristic hCR hchar))
+        (hDR.trans (normalizer_le_normalizer_of_characteristic hCR hchar))
   obtain ⟨z₀, ⟨hz₀Z, hz₀VL⟩, hz₀1⟩ := Ctx3324.exists_z₀ h h38 h39 hTL
   have hVL := Ctx3324.vL_le h
   have hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G) :=
@@ -192,7 +196,7 @@ theorem not_isC134Case4CorrW
       Multiplicative.toAdd (βW v) = L3.act (α₃ ℓ) (Multiplicative.toAdd (βW u)) :=
     fun ℓ u v huv => Ctx3324.z2_equiv hF β hβe ℓ u v huv 0
   have hLVL : L ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun ℓ hℓ =>
-    Main3324.mem_normalizer_comm (hLV hℓ) (Subgroup.le_normalizer hℓ)
+    mem_normalizer_commutator_of_mem (hLV hℓ) (Subgroup.le_normalizer hℓ)
   have hUVL : U ≤ ⁅vPlus L T, L⁆ :=
     Ctx3324.le_of_conj_z₀ βW α₃ hLU hα₃s hβWe hz₀U hz₀1 hz₀VL hLVL
   have hqU : qL L T ≤ Subgroup.centralizer (U : Set G) :=
@@ -264,7 +268,7 @@ theorem not_isC134Case4CorrW
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by decide)
   have hYZ : Y ≤ Subgroup.centralizer (Z : Set G) := conjClosure_le fun d hd x hx => by
     have hdZ : d ∈ Subgroup.normalizer (Z : Set G) :=
-      Hyp331.normalizer_le_normalizer_of_characteristic hZT
+      normalizer_le_normalizer_of_characteristic hZT
         (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T) (h.DN hd)
     rw [Subgroup.mem_centralizer_iff]
     intro z hz

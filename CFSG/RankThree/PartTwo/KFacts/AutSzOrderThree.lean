@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutSz
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -130,7 +131,7 @@ theorem isField_sz_of_pow_three_eq_one (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 
   set I := (MulAut.conj : suzukiGroup a K →* MulAut (suzukiGroup a K)).range with hI
   have hIn : I.Normal := ⟨fun d hd β => by
     obtain ⟨y, rfl⟩ := hd
-    exact ⟨β y, (mul_mulAutConj_mul_inv β y).symm⟩⟩
+    exact ⟨β y, (Fischer.mul_conj_mul_inv β y).symm⟩⟩
   have hgI : MulAut.conj g ∈ I := ⟨g, rfl⟩
   have hφI : szFieldAut a K σ ∉ I := fun h => hout (mul_mem hgI h)
   have hφ3I : szFieldAut a K σ ^ 3 ∈ I := by

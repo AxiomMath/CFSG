@@ -5,6 +5,9 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneModels
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,29 +19,11 @@ namespace Unc25G2
 
 variable {G : Type} [Group G]
 
-theorem card_alternatingGroup_fin_six' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_alternatingGroup_fin_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem card_alt_cases {m : ℕ} (hm : m = 6 ∨ m = 7) :
     Nat.card (alternatingGroup (Fin m)) = 360 ∨ Nat.card (alternatingGroup (Fin m)) = 2520 := by
   rcases hm with rfl | rfl
-  · exact Or.inl card_alternatingGroup_fin_six'
-  · exact Or.inr card_alternatingGroup_fin_seven
-
-theorem center_eq_bot_of_simple {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
-    (hs : IsSimpleGroup ↥L) : Subgroup.center ↥L = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥L) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := by
-      rw [h]; exact QuotientGroup.subsingleton_quotient_top
-    exact hab (Subsingleton.elim _ _)
+  · exact Or.inl CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
+  · exact Or.inr card_alt7
 
 theorem not_centralQuotientAlt_of_center_bot {L : Subgroup G} (hZ : Subgroup.center ↥L = ⊥)
     {m : ℕ} (hcard : Nat.card ↥L ≠ Nat.card (alternatingGroup (Fin m))) :
@@ -68,16 +53,10 @@ theorem sixteen_dvd_of_pow {q k : ℕ} (hq : 4 ≤ q) (hq2 : ∃ a, q = 2 ^ a) (
   exact (pow_dvd_pow 2 (by nlinarith : 4 ≤ a * k))
 
 
-theorem charP_two_of_card_eq' {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem not_centralQuotientAlt_of_bender [Finite G] {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L)
     (hB : fusionIsBenderGroup ↥L) {m : ℕ} (hm : m = 6 ∨ m = 7) : ¬ CentralQuotientAlt L m := by
   have hs : IsSimpleGroup ↥L := RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
-  refine not_centralQuotientAlt_of_center_bot (center_eq_bot_of_simple hq hs) ?_
+  refine not_centralQuotientAlt_of_center_bot (A5.G3.center_eq_bot_of_simple hq hs) ?_
   rcases hB with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   ·
     have hf0 : f ≠ 0 := by omega
@@ -139,7 +118,7 @@ theorem not_centralQuotientAlt_of_psl_three [Finite G] {L : Subgroup G}
     (h : StatedClassicalModel ↥L .PSL 3 2 n) {m : ℕ} (hm : m = 6 ∨ m = 7) :
     ¬ CentralQuotientAlt L m := by
   have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 n h).2
-  refine not_centralQuotientAlt_of_center_bot (center_eq_bot_of_simple hq hs) ?_
+  refine not_centralQuotientAlt_of_center_bot (A5.G3.center_eq_bot_of_simple hq hs) ?_
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have e' : ↥L ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 3 K) := e
   have hN : Nat.card ↥L = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) /
@@ -171,10 +150,10 @@ theorem not_centralQuotientAlt_of_psp_four [Finite G] {L : Subgroup G}
     ¬ CentralQuotientAlt L m := by
   have hs : IsSimpleGroup ↥L :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ 2 2 n h
-  refine not_centralQuotientAlt_of_center_bot (center_eq_bot_of_simple hq hs) ?_
+  refine not_centralQuotientAlt_of_center_bot (A5.G3.center_eq_bot_of_simple hq hs) ?_
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have e' : ↥L ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K) := e
-  have := charP_two_of_card_eq' hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   apply ne_alt_of_sixteen_dvd _ hm
   rw [Nat.card_congr e'.toEquiv,
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, hK]
@@ -187,7 +166,7 @@ theorem not_centralQuotientAlt_of_psl_three_three [Finite G] {L : Subgroup G}
     (hq : CFSG.IsQuasisimple ↥L) (h : StatedClassicalModel ↥L .PSL 3 3 1) {m : ℕ}
     (hm : m = 6 ∨ m = 7) : ¬ CentralQuotientAlt L m := by
   have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 3 1 h).2
-  refine not_centralQuotientAlt_of_center_bot (center_eq_bot_of_simple hq hs) ?_
+  refine not_centralQuotientAlt_of_center_bot (A5.G3.center_eq_bot_of_simple hq hs) ?_
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have e' : ↥L ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 3 K) := e
   have hN : Nat.card ↥L = 5616 := by
@@ -204,7 +183,7 @@ theorem not_centralQuotientAlt_of_m11 [Finite G] {L : Subgroup G}
   obtain ⟨e⟩ := h
   have hs : IsSimpleGroup ↥L :=
     e.isSimpleGroup_congr.mpr CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
-  refine not_centralQuotientAlt_of_center_bot (center_eq_bot_of_simple hq hs) ?_
+  refine not_centralQuotientAlt_of_center_bot (A5.G3.center_eq_bot_of_simple hq hs) ?_
   have hN : Nat.card ↥L = 7920 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.Mathieu.card_M11
@@ -216,7 +195,7 @@ theorem not_centralQuotientAlt_of_psl_two [Finite G] {L : Subgroup G}
     (h : StatedClassicalModel ↥L .PSL 2 p 1) {m : ℕ} (hm : m = 6 ∨ m = 7) :
     ¬ CentralQuotientAlt L m := by
   have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 h).2
-  refine not_centralQuotientAlt_of_center_bot (center_eq_bot_of_simple hq hs) ?_
+  refine not_centralQuotientAlt_of_center_bot (A5.G3.center_eq_bot_of_simple hq hs) ?_
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have e' : ↥L ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 2 K) := e
   have h3 : 3 ≤ p := three_le_of_isFermatOrMersenne hp

@@ -37,14 +37,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_TwoLines_pow_mod {G : Type*} [Group G] (x : G) (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hx, one_pow, one_mul]
 
 theorem aux_TwoLines_mul3 {G : Type*} [Group G] (x y z : G)
     (hxy : x * y = y * x) (hxz : x * z = z * x) (hyz : y * z = z * y)

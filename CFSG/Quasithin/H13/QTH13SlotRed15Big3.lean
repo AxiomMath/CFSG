@@ -40,6 +40,8 @@ public import CFSG.Quasithin.Vol2.Ch7Input755Strong
 public import CFSG.Quasithin.Vol2.Ch7TableM22Hat
 public import CFSG.Quasithin.Vol2.GoldschmidtTDOutMain
 public import CFSG.Yardstones.M64f425cd8476.Definitions
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 

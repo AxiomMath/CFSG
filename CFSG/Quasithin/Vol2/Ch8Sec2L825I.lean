@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L825H
 public import CFSG.Quasithin.Vol2.Ch7Lem756Two
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825F
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825G
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem ch82A_facts_82 {V : Subgroup G} {h : G} (hV : IsElemAbelian 2 V)
   have hVh : IsElemAbelian 2 (B6.conjSub h V) := by
     rw [conjSub_eq_conjSubgroup_82]
     exact isElemAbelian_conjSubgroup hV _
-  exact ⟨B2F.isElemAbelian_mono inf_le_left hVh, hA7 ▸ inf_le_right⟩
+  exact ⟨Fan86.Sigma3.elem_mono inf_le_left hVh, hA7 ▸ inf_le_right⟩
 
 theorem false_of_code_two_82 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G}
     (hV : IsElemAbelian 2 V) (hVT : V ≤ T) (hTV : T ≤ Subgroup.normalizer (V : Set G))
@@ -91,7 +92,7 @@ theorem false_of_code_two_82 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G}
       (by rw [Nat.card_zpowers, hxo]; norm_num)
   have hfix : fixV (autI hV (ch82A V h) ⊔ Subgroup.zpowers (convI hV ⟨x, hXN hxX⟩)) =
       (ch82ZI V h).comap (E3.valHom hV) := by
-    rw [fixV_sup_82, ← autI_zpowers_82 hV (hXN hxX), fixV_autI_eq_comap hV hAN,
+    rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, ← Vol2.Ch11.SecB.autI_zpowers hV (hXN hxX), fixV_autI_eq_comap hV hAN,
       fixV_autI_eq_comap hV (Subgroup.zpowers_le.mpr (hXN hxX)), hxV, ← Subgroup.comap_inf]
     congr 1
     exact inf_eq_right.mpr (ch82ZI_le_ch82U_82 hP)

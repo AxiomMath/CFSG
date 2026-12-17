@@ -61,7 +61,7 @@ theorem Conf.theta_CE_le_J (h38 : Vol2Native.A38ForSQTKCat) (h318 : A318Facts)
   · rw [h1]
     exact J.one_mem
   · exact C10P4F.Conf.mem_J_of_orderOf_three' c h38 h318 h36' hE eJ
-      (CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 (C10P4F.isQuasisimple_of_open' hq))
+      (CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 (B1Red.isQuasisimple_of_open hq))
       (C10P4F.center_SL_eq_bot 5) C10P4F.three_dvd_card_SL5 C10P4F.two_le_pRank_SL5 hK7L5
       hx.1.2 (orderOf_eq_prime hx.2 h1)
 

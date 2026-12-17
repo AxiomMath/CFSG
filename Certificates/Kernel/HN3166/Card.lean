@@ -6,9 +6,9 @@ import all Certificates.Kernel.HN3166.CardBase
 
 public import Certificates.Kernel.HN3166.Ord
 public import CFSG.Sporadic.Presentation.HNInputs
-public import Certificates.Certificate9208
-public import CFSG.Sporadic.Presentation.HN
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.HN.Bridge
+import Certificates.Kernel.Sporadic.HNBr.Rels
 
 public section
 
@@ -20,8 +20,8 @@ local notation "Dt" => CFSG.Sporadic.HN.Native.hnData
 
 theorem card_J :
     Nat.card (J Dt) = 273030912000000 := by
-  obtain ⟨φ, hφ⟩ := Certificates.certificate9208
-  have hfc := CFSG.Sporadic.Presentation.HN.finite_card_le
+  obtain ⟨φ, hφ⟩ := KernelSpor.HNRels.le_range
+  have hfc := KernelBounds.hn
   revert hfc
   change Finite TauCeti.SporadicName.HN.presentation.Group ∧
       Nat.card TauCeti.SporadicName.HN.presentation.Group ≤ 273030912000000 → _

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IZ0B
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -19,17 +21,6 @@ namespace ZEData
 
 variable {Q Y V V' B K : Subgroup H} {ρ t τ l : H}
 
-private lemma z4i_pow_add_fin {G : Type*} [Group G] (x : G) (hx : x * x = 1)
-    (a a' : Fin 2) : x ^ (a : ℕ) * x ^ (a' : ℕ) = x ^ ((a + a' : Fin 2) : ℕ) := by
-  rw [← pow_add, pow_eq_pow_mod (n := 2) ((a : ℕ) + (a' : ℕ))
-      (by simpa [pow_two] using hx), ← Fin.val_add]
-
-private lemma z4i_mul_pair_comm {G : Type*} [Group G] {a₁ a₂ b₁ b₂ : G}
-    (h : Commute a₂ b₁) : a₁ * a₂ * (b₁ * b₂) = (a₁ * b₁) * (a₂ * b₂) := by
-  calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-    _ = a₁ * (b₁ * a₂) * b₂ := by rw [h.eq]
-    _ = (a₁ * b₁) * (a₂ * b₂) := by group
-
 omit [Finite H] in
 private lemma mem_closure_pair_iff (h : ZEData Q Y V V' B K ρ t τ l) {x : H} :
     x ∈ closure ({t, τ} : Set H) ↔ ∃ a b : Fin 2, x = t ^ (a : ℕ) * τ ^ (b : ℕ) := by
@@ -40,7 +31,7 @@ private lemma mem_closure_pair_iff (h : ZEData Q Y V V' B K ρ t τ l) {x : H} :
         rintro x y ⟨a, b, rfl⟩ ⟨a', b', rfl⟩
         exact ⟨a + a', b + b', by
           rw [z4i_mul_pair_comm ((show Commute τ t from h.t_tau.symm).pow_pow b a'),
-            z4i_pow_add_fin t h.t_sq a a', z4i_pow_add_fin τ h.tau_sq b b']⟩
+            zj_pow_add_fin t h.t_sq a a', zj_pow_add_fin τ h.tau_sq b b']⟩
       inv_mem' := by
         rintro x ⟨a, b, rfl⟩
         exact ⟨a, b, by
@@ -69,7 +60,7 @@ private lemma mem_zpowers_tau_iff (h : ZEData Q Y V V' B K ρ t τ l) {x : H} :
       one_mem' := ⟨0, by simp⟩
       mul_mem' := by
         rintro x y ⟨b, rfl⟩ ⟨b', rfl⟩
-        exact ⟨b + b', by rw [z4i_pow_add_fin τ h.tau_sq b b']⟩
+        exact ⟨b + b', by rw [zj_pow_add_fin τ h.tau_sq b b']⟩
       inv_mem' := by
         rintro x ⟨b, rfl⟩
         exact ⟨b, by rw [← inv_pow, inv_eq_of_mul_eq_one_right h.tau_sq]⟩ }

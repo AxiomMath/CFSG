@@ -22,6 +22,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I713.Chain
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -73,7 +75,7 @@ theorem rk2_split_low_E7 {K : Type} [Group K] [Finite K] {lab : GLALabel}
   have hbound : 7 ≤ CFSG.Open.twoLocalPrimeRank p K :=
     le_twoLocalPrimeRank_of_center_quotient θ hp hp2 hZ hX hX2 hE hEcard' hXE
   have hz0 : CFSG.Open.pRank p (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card hp hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp hZ
   rw [hz0]
   omega
 
@@ -119,7 +121,7 @@ theorem rk2_split_low_E8 {K : Type} [Group K] [Finite K] {lab : GLALabel}
   have hbound : 8 ≤ CFSG.Open.twoLocalPrimeRank p K :=
     le_twoLocalPrimeRank_of_center_quotient θ hp hp2 hZ hX hX2 hE hEcard' hXE
   have hz0 : CFSG.Open.pRank p (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card hp hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp hZ
   rw [hz0]
   omega
 
@@ -197,7 +199,7 @@ theorem rk2_split_low_BC {K : Type} [Group K] [Finite K] {lab : GLALabel}
       (spSiegel_ne_bot hℓ) (isPGroup_spSiegel (F := F) lab.rank)
       hE hEcard hEnorm
   have hz0 : CFSG.Open.pRank p (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card hp hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp hZ
   rw [hz0]
   omega
 
@@ -263,7 +265,7 @@ theorem rk2_split_low_D_three {K : Type} [Group K] [Finite K] {lab : GLALabel}
   have hbound : 2 ≤ CFSG.Open.twoLocalPrimeRank p K :=
     le_twoLocalPrimeRank_of_center_quotient e₀ hp hp2 hZ hX hX2 hE hEcard hEX
   have hz0 : CFSG.Open.pRank p (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card hp hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp hZ
   rw [hrank, hz0]
   omega
 
@@ -353,7 +355,7 @@ theorem rk2_split_low_D_ge_four {K : Type} [Group K] [Finite K] {lab : GLALabel}
       (posUnip_subgroupOf_nontrivial_isPGroup (ℓ := lab.rank) (by omega)).2
       hE hEcard hEnorm
   have hz0 : CFSG.Open.pRank p (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card hp hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp hZ
   rw [hz0]
   omega
 
@@ -407,7 +409,7 @@ theorem rk2_split_low_A_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
   have hZ : ¬ 3 ∣ Nat.card (Subgroup.center K) :=
     not_three_dvd_center_of_psl_two_one hQ hM'
   have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card Nat.prime_three hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three hZ
   rw [hz0]
   rw [Nat.add_zero]
   by_cases hrank_two : lab.rank = 2
@@ -505,7 +507,7 @@ theorem rk2_split_low_BC_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
     le_twoLocalPrimeRank_of_center_quotient e Nat.prime_three (by norm_num) hZ
       hX0 hX2 hE hEcard hEN
   have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card Nat.prime_three hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three hZ
   rw [hz0]
   omega
 
@@ -579,7 +581,7 @@ theorem rk2_split_low_E7_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
     le_twoLocalPrimeRank_of_center_quotient θ Nat.prime_three (by norm_num) hZ
       hX0 hX2 hE hEcard hEN
   have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card Nat.prime_three hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three hZ
   rw [hz0]
   omega
 
@@ -617,7 +619,7 @@ theorem rk2_split_low_E8_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
     le_twoLocalPrimeRank_of_center_quotient θ Nat.prime_three (by norm_num) hZ
       hX0 hX2 hE hEcard hEN
   have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card Nat.prime_three hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three hZ
   rw [hz0]
   omega
 
@@ -690,7 +692,7 @@ theorem rk2_split_low_D_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
     le_twoLocalPrimeRank_of_center_quotient (e.trans (φ₁.trans φ₂)) Nat.prime_three
       (by norm_num) hZ hU hU2 hE hEcard hEU
   have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card Nat.prime_three hZ
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three hZ
   rw [hz0]
   omega
 
@@ -737,7 +739,7 @@ theorem rk2_split_low_BCD_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
         le_twoLocalPrimeRank_of_center_quotient eP Nat.prime_three (by norm_num) hZ
           hX hX2 hE hEcard hEX
       have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-        pRank_eq_zero_of_not_dvd_card Nat.prime_three hZ
+        HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three hZ
       rw [h3, hz0]
       omega
     · exact rk2_split_low_D_one hK hD hn hge
@@ -798,10 +800,10 @@ private theorem d5_prod_eq_one_of_prod_eq_one {F : Type} [Field F]
       rw [← hcoe, h, OneMemClass.coe_one]
     rw [hL] at hroot
     simp only [Units.val_one, one_apply_eq_self] at hroot
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E6 _)] at hroot
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E6 _)] at hroot
     have hcoord := congrArg (fun v : RootModule .E6 F =>
       v (Sum.inr ⟨Pi.single (e6D5Chain j) 1, isRoot_single .E6 _⟩)) hroot
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hcoord
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hcoord
     rw [← List.prod_ofFn (f := fun i : Fin 5 =>
       (ζ ^ a i) ^ (Tag.cartan .E6 (e6D5Chain i) (e6D5Chain j)))]
     exact Units.ext hcoord.symm
@@ -858,7 +860,7 @@ private theorem d5_card_closure {F : Type} [Field F] [Finite F]
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, Commute x y := by
     intro x hx y hy
     dsimp only [E] at hx hy ⊢
-    exact CFSG.RankThree.CentralCover.commute_of_mem_closure (S := Set.range h) hS hx hy
+    exact commute_of_mem_closure_pairwise (S := Set.range h) hS hx hy
   have : IsMulCommutative E := ⟨⟨fun x y => Subtype.ext (hEcomm x x.2 y y.2).eq⟩⟩
   let : CommGroup E := IsMulCommutative.instCommGroup
   have hle : Nat.card E ≤ p ^ 5 :=

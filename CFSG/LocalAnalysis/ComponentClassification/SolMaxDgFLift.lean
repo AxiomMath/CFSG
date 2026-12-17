@@ -12,32 +12,6 @@ open scoped Pointwise
 
 variable {X : Type} [Group X]
 
-theorem DgF.eq_one_of_mem_coreActionKernel {N : Subgroup X} {r : ℕ}
-    {ψ : ↥N ⧸ Open.fusionZStar ↥N ≃* alternatingGroup (Fin r)}
-    {ρ : ↥(normalizer (N : Set X)) →* Perm (Fin r)} (hρ : IsPermActionZ ψ ρ) (hr : 4 ≤ r)
-    {g : X} (hg : g ∈ UnbalancedLayer.coreActionKernel N) : ρ ⟨g, hg.1⟩ = 1 := by
-  apply GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup r hr
-  rw [map_one]
-  refine MulEquiv.ext fun b => Subtype.ext ?_
-  obtain ⟨q, rfl⟩ := ψ.surjective b
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  change ρ _ * _ * (ρ _)⁻¹ = (ψ (x : ↥N ⧸ Open.fusionZStar ↥N) : Perm (Fin r))
-  rw [← hρ]
-  have hgi : g⁻¹ ∈ UnbalancedLayer.coreActionKernel N := inv_mem hg
-  have h1 := hgi.2 x x.2
-  rw [inv_inv] at h1
-  obtain ⟨o, ho, hoeq⟩ := h1
-  have h2 : ((N.normalizerMonoidHom ⟨g, hg.1⟩ x : ↥N) : ↥N ⧸ Open.fusionZStar ↥N) =
-      (x : ↥N ⧸ Open.fusionZStar ↥N) := by
-    apply QuotientGroup.eq.mpr
-    have h4 : (N.normalizerMonoidHom ⟨g, hg.1⟩ x)⁻¹ * x = o⁻¹ := Subtype.ext (by
-      change (g * (x : X) * g⁻¹)⁻¹ * x = ((o : X))⁻¹
-      rw [show (o : X) = (x : X)⁻¹ * g * x * g⁻¹ from hoeq]
-      group)
-    rw [h4]
-    exact Sol78.pPrimeCore_le_fusionZStar _ (inv_mem ho)
-  rw [h2]
-
 theorem DgF.exists_lift_sqrt [Finite X] {c a : X} {M' : Subgroup X}
     {ψ : ↥M' ⧸ Open.fusionZStar ↥M' ≃* alternatingGroup (Fin 7)}
     {ρ' : ↥(normalizer (M' : Set X)) →* Perm (Fin 7)} (hρ' : IsPermActionZ ψ ρ')
@@ -49,7 +23,7 @@ theorem DgF.exists_lift_sqrt [Finite X] {c a : X} {M' : Subgroup X}
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hρcak : ∀ (g : X) (hg : g ∈ UnbalancedLayer.coreActionKernel M'), ρ' ⟨g, hg.1⟩ = 1 :=
-    fun g hg => DgF.eq_one_of_mem_coreActionKernel hρ' (by norm_num) hg
+    fun g hg => IsPermActionZ.eq_one_of_mem_coreActionKernel hρ' (by norm_num) hg
   obtain ⟨q, hq⟩ := ψ.surjective ⟨w, Perm.mem_alternatingGroup.mpr hwA⟩
   obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective q
   have hρg₀ : ρ' ⟨g₀, le_normalizer g₀.2⟩ = w := by
@@ -75,7 +49,7 @@ theorem DgF.exists_lift_sqrt [Finite X] {c a : X} {M' : Subgroup X}
     rw [QuotientGroup.mk_mul, map_mul, hq, ← hρa]
     exact hw2
   have hz := QuotientGroup.eq.mp hsq
-  have hO : Open.fusionOddCore ↥M' = pPrimeCore 2 ↥M' := GSLit.oddCore_eq_pPrimeCore_two _
+  have hO : Open.fusionOddCore ↥M' = pPrimeCore 2 ↥M' := BMCase.gmat_oddCore_eq_pPrimeCore_two _
   have hzc : ∀ z ∈ Open.fusionZStar ↥M', ∀ y : ↥M', (z * y)⁻¹ * (y * z) ∈ pPrimeCore 2 ↥M' := by
     intro z hz' y
     have h1 : QuotientGroup.mk' (Open.fusionOddCore ↥M') z ∈

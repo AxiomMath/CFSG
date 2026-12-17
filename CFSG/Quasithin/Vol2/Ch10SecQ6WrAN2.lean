@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrAN
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem hypFix_Ncl_wrT {A : Subgroup SymFiveWrTwo} (hc : ∀ a ∈ A, ∀ b ∈ 
     rfl
   have hgP : ∀ g ∈ A, ∀ u, gP g (tens u u) = tens (pv (g.left zs) u) (pv (g.left zs) u) := by
     intro g hg u
-    rcases zmod2_cases g.right with hr | hr
+    rcases zmodTwo_cases g.right with hr | hr
     · rw [gP_tens_base hr, hcoord g hg]
     · rw [gP_tens_swap hr, hcoord g hg]
   by_cases hD : D = ⊥
@@ -47,7 +48,7 @@ theorem hypFix_Ncl_wrT {A : Subgroup SymFiveWrTwo} (hc : ∀ a ∈ A, ∀ b ∈ 
         rw [hD, Subgroup.mem_bot] at h1
         exact h1
       funext q
-      rcases zmod2_cases q with rfl | rfl
+      rcases zmodTwo_cases q with rfl | rfl
       · rw [hcoord g hg, hz]
         rfl
       · exact hz
@@ -55,7 +56,7 @@ theorem hypFix_Ncl_wrT {A : Subgroup SymFiveWrTwo} (hc : ∀ a ∈ A, ∀ b ∈ 
       tens_mem_Ncl (isO_wv 4) (isO_wv 3), fun b hb => ?_, wrT, hT, gP_wrT_tens_ne⟩
     · rw [Subgroup.mem_bot] at h
       exact zs_ne_one (congrArg RegularWreathProduct.right h)
-    · rcases zmod2_cases g.right with hr | hr
+    · rcases zmodTwo_cases g.right with hr | hr
       · exact Or.inl (Subgroup.mem_bot.mpr (RegularWreathProduct.ext (hA1 g hg) hr))
       · right
         rw [show g = wrT from RegularWreathProduct.ext (hA1 g hg) hr, wrT_mul_self]
@@ -102,7 +103,7 @@ theorem exists_conj_wrT {t : SymFiveWrTwo} (htz : t.right = zs) (ht2 : t * t = 1
     rfl
   refine ⟨wrBaseHom k, RegularWreathProduct.ext (funext fun q => ?_) ?_⟩
   · rw [key, wrT_left]
-    rcases zmod2_cases q with rfl | rfl
+    rcases zmodTwo_cases q with rfl | rfl
     · rw [zs_inv_mul_one]
       simp [k]
     · rw [zs_inv_mul_zs]
@@ -116,7 +117,7 @@ theorem hypFix_Ncl {A : Subgroup SymFiveWrTwo} (hc : ∀ a ∈ A, ∀ b ∈ A, a
   · exact hypFix_Ncl_base hc h2 hA hbase
   · push Not at hbase
     obtain ⟨t, htA, ht⟩ := hbase
-    have htz : t.right = zs := (zmod2_cases t.right).resolve_left ht
+    have htz : t.right = zs := (zmodTwo_cases t.right).resolve_left ht
     obtain ⟨c, hct⟩ := exists_conj_wrT htz (h2 t htA)
     apply hypFix_of_conj (fun g v hv => gP_mem_Ncl g hv) c
     apply hypFix_Ncl_wrT

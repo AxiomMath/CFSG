@@ -24,7 +24,7 @@ theorem exists_fix_of_pump [Finite X] {M Jc : Subgroup X} {t : X} {r : ℕ}
     (hJcpc : IsPComponent 2 (Jc.subgroupOf (M ⊓ centralizer ({t} : Set X))))
     (eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 5)) (hperf : ⁅Jc, Jc⁆ = Jc)
     (hJcK : ¬ Jc ≤ UnbalancedLayer.coreActionKernel M) :
-    ∃ τ : Perm (Fin r), r - τ.support.card = 5 ∧
+    ∃ τ : Perm (Fin r), r - τ.supportFinset.card = 5 ∧
       (∀ (z : X) (hz : z ∈ Jc), ρ ⟨z, le_normalizer (hJcM hz)⟩ ∈
         (fixAlt τ).map (alternatingGroup (Fin r)).subtype) ∧
       (∀ b ∈ fixAlt τ, ∃ (z : X) (hz : z ∈ Jc),
@@ -50,16 +50,16 @@ theorem exists_fix_of_pump [Finite X] {M Jc : Subgroup X} {t : X} {r : ℕ}
 
 theorem mul_inv_mem_cak_of_four [Finite X] {J Jc : Subgroup X}
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 9)) {e₀ : X} (he₀ : e₀ ∈ J)
-    (hs4 : (coreImage θ he₀).support.card = 4) (hJcJ : Jc ≤ J)
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) (hJcJ : Jc ≤ J)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx)
     {a j j₀ : X} (hjJc : j ∈ Jc) (hj2 : j * j = 1) (hθj : coreImage θ (hJcJ hjJc) ≠ 1)
     (hajK : a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel Jc) (hj₀ : j₀ ∈ J)
     (haj₀ : a * j₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hj₀4 : (coreImage θ hj₀).support.card ≤ 4) :
+    (hj₀4 : (coreImage θ hj₀).supportFinset.card ≤ 4) :
     a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel J := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -103,7 +103,7 @@ theorem mul_inv_mem_cak_of_four [Finite X] {J Jc : Subgroup X}
           coreImage θ hj₀ := by group
       _ = θj⁻¹ * (θj * coreImage θ (hJcJ hl) * θj⁻¹) * coreImage θ hj₀ := by rw [h6]
       _ = coreImage θ (hJcJ hl) * (θj⁻¹ * coreImage θ hj₀) := by group
-  have hπfix : ∀ v, v ∉ (coreImage θ he₀).support → π v = v := by
+  have hπfix : ∀ v, v ∉ (coreImage θ he₀).supportFinset → π v = v := by
     intro v hv
     refine apply_eq_of_commute_fixAlt (by omega) (fun b hb => ?_) hv
     obtain ⟨φ, hφ⟩ := exists_fixAlt_equiv (coreImage θ he₀)
@@ -116,29 +116,29 @@ theorem mul_inv_mem_cak_of_four [Finite X] {J Jc : Subgroup X}
       exact h2
     rw [h1]
     exact hcomm l l.2
-  have hθjsupp : θj.support ⊆ (coreImage θ he₀).supportᶜ := by
+  have hθjsupp : θj.supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ := by
     intro v hv
     rw [Finset.mem_compl]
     intro hvτ
     have h1 := hχ ⟨j, hjJc⟩ hjJ
     rw [← hθjdef] at h1
-    rw [Perm.mem_support, ← h1] at hv
+    rw [Perm.mem_supportFinset_iff, ← h1] at hv
     apply hv
     refine Perm.ofSubtype_apply_of_not_mem _ ?_
     intro hvF
     exact (Finset.mem_compl.mp hvF) hvτ
-  have hπsupp : π.support ⊆ (coreImage θ he₀).support := by
+  have hπsupp : π.supportFinset ⊆ (coreImage θ he₀).supportFinset := by
     intro v hv
     by_contra hvτ
-    exact (Perm.mem_support.mp hv) (hπfix v hvτ)
+    exact (Perm.mem_supportFinset_iff.mp hv) (hπfix v hvτ)
   have hdisj : θj.Disjoint π := by
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     exact Finset.disjoint_of_subset_left hθjsupp
       (Finset.disjoint_of_subset_right hπsupp disjoint_compl_left)
   have hmul : coreImage θ hj₀ = θj * π := by
     rw [hπdef]
     group
-  have hcard := hdisj.card_support_mul
+  have hcard := hdisj.card_supportFinset_mul
   rw [← hmul] at hcard
   have hθj2 : θj * θj = 1 := by
     have h1 : (⟨j, hjJ⟩ : ↥J) * ⟨j, hjJ⟩ = 1 := Subtype.ext hj2
@@ -146,11 +146,11 @@ theorem mul_inv_mem_cak_of_four [Finite X] {J Jc : Subgroup X}
         θ ((⟨j, hjJ⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) = 1 := by
       rw [← map_mul, ← QuotientGroup.mk_mul, h1, QuotientGroup.mk_one, map_one]
     exact congrArg Subtype.val h2
-  have h4 : 4 ≤ θj.support.card :=
+  have h4 : 4 ≤ θj.supportFinset.card :=
     four_le_card_support_of_mem_alternatingGroup (coreImage_mem θ hjJ) hθj2 hθj
   have hπ1 : π = 1 := by
-    have h0 : π.support.card = 0 := by omega
-    exact Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
+    have h0 : π.supportFinset.card = 0 := by omega
+    exact Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
   have hj₀j : coreImage θ hj₀ = θj := by rw [hmul, hπ1, mul_one]
   have h1 : θ ((⟨j₀, hj₀⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) =
       θ ((⟨j, hjJ⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) := Subtype.ext hj₀j

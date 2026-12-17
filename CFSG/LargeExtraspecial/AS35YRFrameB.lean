@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YRFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -18,8 +20,6 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZM
 namespace Frame
 
 variable {F : Frame q}
-
-theorem zmod2_cases_YR : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
 
 theorem q_eq_zero_of_mem_ell {z : V} (hz : z ∈ F.ell) : q z = 0 := by
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hz
@@ -96,7 +96,7 @@ theorem eq_one_or_eq_t {p : V ≃ₗ[ZMod 2] V} (hp : F.InU p) (hc : F.tau p F.c
     conv_lhs => rw [ec, F.eq_of_mem_ell hNc, hβ, zero_smul, add_zero]
   have hpc' : p F.c' = F.c' + polar q (p F.c - F.c) F.c' • F.b := by
     conv_lhs => rw [ec', F.eq_of_mem_ell hNc', hγ, zero_smul, zero_add, ← hαδ]
-  rcases zmod2_cases_YR (polar q (p F.c - F.c) F.c') with h0 | h1
+  rcases zmod2_cases (polar q (p F.c - F.c) F.c') with h0 | h1
   · left
     rw [h0, zero_smul, add_zero] at hpc hpc'
     refine LinearEquiv.toLinearMap_injective (F.linearMap_ext (fun u ha hb => ?_) ?_ ?_)
@@ -106,12 +106,12 @@ theorem eq_one_or_eq_t {p : V ≃ₗ[ZMod 2] V} (hp : F.InU p) (hc : F.tau p F.c
   · right
     rw [h1, one_smul] at hpc hpc'
     refine LinearEquiv.toLinearMap_injective (F.linearMap_ext (fun u ha hb => ?_) ?_ ?_)
-    · simp only [LinearEquiv.coe_coe]
+    · simp only [LinearEquiv.coe_toLinearMap]
       rw [hperp u ha hb, F.t_apply, ha, hb, zero_smul, zero_smul, add_zero, add_zero]
-    · simp only [LinearEquiv.coe_coe]
+    · simp only [LinearEquiv.coe_toLinearMap]
       rw [hpc, F.t_apply, polar_comm q F.c F.a, F.ac, polar_comm q F.c F.b, F.bc, zero_smul,
         add_zero, one_smul]
-    · simp only [LinearEquiv.coe_coe]
+    · simp only [LinearEquiv.coe_toLinearMap]
       rw [hpc', F.t_apply, polar_comm q F.c' F.a, F.ac', polar_comm q F.c' F.b, F.bc',
         zero_smul, add_zero, one_smul]
 
@@ -147,7 +147,7 @@ theorem commute_of_polar {p₁ p₂ : V ≃ₗ[ZMod 2] V} (h₁ : F.InU p₁) (h
     exact sub_eq_zero.mp (F.eq_zero_of_mem_ell hmem hzc hzc')
   refine LinearEquiv.toLinearMap_injective (F.linearMap_ext (fun u ha hb => ?_) ?_ ?_)
   ·
-    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
+    simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
     have hz₁ := h₁.sub_mem u ha hb
     have hz₂ := h₂.sub_mem u ha hb
     have e₁ : p₁ (p₂ u) = p₁ u + (p₂ u - u) := by
@@ -160,9 +160,9 @@ theorem commute_of_polar {p₁ p₂ : V ≃ₗ[ZMod 2] V} (h₁ : F.InU p₁) (h
       abel
     rw [e₁, e₂]
     abel
-  · simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
+  · simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
     exact key F.c (polar_comm _ _ _) (h.trans rfl)
-  · simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
+  · simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
     refine key F.c' ?_ (polar_comm _ _ _)
     rw [polar_comm q (F.tau p₂ F.c'), polar_comm q (F.tau p₁ F.c')]
     exact h.symm

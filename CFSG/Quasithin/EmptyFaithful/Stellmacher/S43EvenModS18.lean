@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Fe
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,13 +21,6 @@ theorem idx_one (W : Model n) : idx W 1 = 1 := by
   intro w _
   rw [mem_fixW_zpowers, map_one]
   rfl
-
-theorem card_sup_le_mul {A : Type*} [CommGroup A] [Finite A] (U V : Subgroup A) :
-    Nat.card ↥(U ⊔ V) ≤ Nat.card U * Nat.card V := by
-  have h1 := Subgroup.relIndex_mul_card U (U ⊔ V)
-  rw [inf_eq_left.mpr le_sup_left, Subgroup.relIndex_sup_left] at h1
-  rw [← h1, mul_comm]
-  exact Nat.mul_le_mul_left _ (Nat.le_of_dvd Nat.card_pos (Subgroup.relIndex_dvd_card _ _))
 
 @[expose] def restrictCongr (W : Model n) {U V : Subgroup W.W} (h : U = V)
     (hU : IsInvSub W ⊤ U) (hV : IsInvSub W ⊤ V) : (W.restrict U hU).Iso (W.restrict V hV) where
@@ -77,9 +72,9 @@ theorem card_commW_top_le (W : Model 5) {t : Perm (Fin 5)} (ht : t.IsSwap) :
     exact idx_conj W g _
   rw [h5]
   simp only [hΓ, iSup_insert, iSup_singleton]
-  refine (card_sup_le_mul _ _).trans ?_
-  refine (Nat.mul_le_mul_left _ ((card_sup_le_mul _ _).trans
-    (Nat.mul_le_mul_left _ (card_sup_le_mul _ _)))).trans (le_of_eq ?_)
+  refine (card_sup_le _ _).trans ?_
+  refine (Nat.mul_le_mul_left _ ((card_sup_le _ _).trans
+    (Nat.mul_le_mul_left _ (card_sup_le _ _)))).trans (le_of_eq ?_)
   rw [hsw 0 1 (by decide), hsw 1 2 (by decide), hsw 2 3 (by decide), hsw 3 4 (by decide)]
   ring
 
@@ -122,7 +117,7 @@ theorem not_commW_le_of_iso_orth (W : Model 5) {C : Subgroup W.W} (hC : IsInvSub
     exact hle (Subgroup.subset_closure ⟨b, hb, w, Subgroup.mem_top w, rfl⟩)
   have h2 : fixW orth B = ⊤ := (e.fixW_eq_top_iff B).mpr hfix
   have h3 : fixW orth (alternatingGroup (Fin 5)) = ⊤ :=
-    eq_top_iff.mpr (h2 ▸ fixW_antitone orth hB)
+    eq_top_iff.mpr (h2 ▸ F53Push.fixW_anti orth hB)
   rw [fixW_orth_alt5] at h3
   have h4 := card_orth
   rw [← Subgroup.card_top (G := orth.W), ← h3, Subgroup.card_bot] at h4

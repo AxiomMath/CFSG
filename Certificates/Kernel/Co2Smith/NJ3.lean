@@ -4,6 +4,8 @@ public import Certificates.Kernel.Co2Smith.NJ3K
 public import CFSG.Sporadic.Co2Smith.GlNJInputs
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -38,16 +40,6 @@ theorem sort_eq (l : List Nat) : l.mergeSort (fun a b => decide (a ≤ b)) = njS
   rw [njSort_eq]
   have e : (fun a b : Nat => decide (a ≤ b)) = fun a b => decide ((· ≤ ·) a b) := rfl
   rw [e, List.mergeSort_eq_insertionSort]
-
-theorem get!_eq_getD {α : Type} [Inhabited α] (l : List α) (i : Nat) :
-    l[i]! = l.getD i default := by
-  simp only [List.getD_eq_getElem?_getD, getElem!_def]
-  cases l[i]? <;> rfl
-
-theorem toArray_get! {α : Type} [Inhabited α] (l : List α) (i : Nat) :
-    l.toArray[i]! = l.getD i default := by
-  rw [← get!_eq_getD]
-  simp [getElem!_def]
 
 theorem card_filter_fin {n : Nat} (l : List Nat) (hn : l.length = n) (p : Nat → Bool) :
     (Finset.univ.filter fun k : Fin n => p (l.getD k.val 0) = true).card = l.countP p := by
@@ -88,7 +80,7 @@ theorem N_eq {x : Nat} (hx : x < 1024) : glNJN glNJOmT x = njNK x := by
   have e : ∀ k : Fin 77, glNJOmT[glNJOm[k.val]! ^^^ x]! = true ↔
       (fun m => glNJOmT[m ^^^ x]!) (glNJOm.getD k.val 0) = true := by
     intro k
-    rw [get!_eq_getD]
+    rw [CFSG.getElem!_getD]
     rfl
   simp only [e]
   refine (card_filter_fin glNJOm om_length (fun m => glNJOmT[m ^^^ x]!)).trans ?_
@@ -119,7 +111,7 @@ theorem refineStep_eq (nb : List (List Nat)) (c : List Nat) :
   · simp [refineStep, njStepK]
   · intro i h1 h2
     simp only [refineStep, njStepK, nbrColours, Array.getElem_ofFn, List.getElem_toArray,
-      List.getElem_map, List.getElem_range, toArray_get!, sort_eq]
+      List.getElem_map, List.getElem_range, CFSG.toArray_get!, sort_eq]
     rfl
 
 theorem refineIter_eq (nb : List (List Nat)) (c : List Nat) :
@@ -155,7 +147,7 @@ theorem classCount_eq (s v : Nat) :
   have e : ∀ w : Fin 77, (njColK njNbK s).toArray[w.val]! = (njColK njNbK s).toArray[v]! ↔
       (fun x => x == (njColK njNbK s).getD v 0) ((njColK njNbK s).getD w.val 0) = true := by
     intro w
-    rw [toArray_get!, toArray_get!, beq_iff_eq]
+    rw [CFSG.toArray_get!, CFSG.toArray_get!, beq_iff_eq]
     rfl
   simp only [e]
   exact card_filter_fin (njColK njNbK s) (colK_length _ _) (fun x => x == (njColK njNbK s).getD v 0)
@@ -166,7 +158,7 @@ theorem nj3_ok : glNJ3OK = true := by
   dsimp only
   rw [nbr_eq]
   simp only [colour_eq, classCount_eq]
-  simp only [List.size_toArray, toArray_get!, colK_length, beq_self_eq_true,
+  simp only [List.size_toArray, CFSG.toArray_get!, colK_length, beq_self_eq_true,
     Bool.and_true]
   rfl
 

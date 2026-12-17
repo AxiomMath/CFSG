@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporM12Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -49,7 +51,7 @@ theorem m12_localPair
   have hS₀2 : IsPGroup 2 S₀ := by
     intro g
     exact ⟨6, Subtype.ext (hpow _ ((hS₀ _).1 g.2))⟩
-  have hXcard : Nat.card X12 = 95040 := m12_card
+  have hXcard : Nat.card X12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   have hS₀i : ¬ 2 ∣ S₀.index := by
     have h := Subgroup.card_mul_index S₀
     rw [hS₀card, hXcard] at h

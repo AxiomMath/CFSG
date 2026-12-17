@@ -15,14 +15,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley (conjGL)
 
 
-theorem rootSL2_single {τ : Tag} {M : Type} [Field M] (i : Fin τ.rank) (A : SL2 M) :
-    rootSL2 τ M (Pi.single i 1) A = simpleRootSL2 τ M i A := by
-  rw [rootSL2_apply, pinnedData_single]
-  simp [pinnedWeyl, pinnedData_single]
-
-theorem conjGL_one_apply {M : Type*} [Field M] (A : SL2 M) : conjGL (1 : GL (Fin 2) M) A = A :=
-  Subtype.ext (by simp [conjGL])
-
 theorem mem_inner_of_odd_fix_orbitGroup {p f : ℕ} [Fact p.Prime] {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = p ^ f) {L : Type} [Field L] [Algebra K L] [IsAlgClosed L]
     [CharP L p] (D : OrthogonalSemilinearFixedRootDatum .E7 p L) (hDe : D.e = f)
@@ -61,7 +53,7 @@ theorem mem_inner_of_odd_fix_orbitGroup {p f : ℕ} [Fact p.Prime] {K : Type} [F
         (adjointGroup .E7 K).map (baseChangeGL (algebraMap K L)) := by
     intro B
     have h1 := hH _ (hρ B)
-    rw [conjGL_one_apply, ← rootSL2_single]
+    rw [RankThree.PartOne.KE.conjGL_one, ← RankThree.PartOne.KD4T.rootSL2_single_apply']
     have e : h * rootSL2 .E7 L (Pi.single (e7Node 4) 1)
           (Matrix.SpecialLinearGroup.map (algebraMap K L) B) * h⁻¹ =
         g₁⁻¹ * (u * rootSL2 .E7 L (Pi.single (e7Node 4) 1)
@@ -74,7 +66,7 @@ theorem mem_inner_of_odd_fix_orbitGroup {p f : ℕ} [Fact p.Prime] {K : Type} [F
         (conjGL 1 (Matrix.SpecialLinearGroup.map (algebraMap K L) B)) * h⁻¹ → η t = t := by
     intro η hη t B ht
     have htQ : β t = t := hfix t ⟨_, hρ B, by
-      rw [ht, conjGL_one_apply, ← rootSL2_single, hh]
+      rw [ht, RankThree.PartOne.KE.conjGL_one, ← RankThree.PartOne.KD4T.rootSL2_single_apply', hh]
       group⟩
     have hβt : β ∈ MulAction.stabilizer (MulAut (adjointGroup .E7 K)) t := by
       rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]

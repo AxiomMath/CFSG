@@ -15,11 +15,6 @@ section GraphFieldConj
 
 variable {K : Type} [Field K]
 
-theorem fixedSubgroup_inv_eq_ctp {P : Type*} [Group P] (β : MulAut P) :
-    fixedSubgroup β⁻¹ = fixedSubgroup β := by
-  rw [← fixedCommutingProduct_fixedSubgroup_eq, ← fixedCommutingProduct_fixedSubgroup_eq]
-  exact fixedSubgroup_inv_eq β
-
 theorem ne_inv_of_cube {T : K ≃+* K} (hT3 : T ^ 3 = 1) (hT1 : T ≠ 1) : T ≠ T⁻¹ := by
   intro h
   apply hT1
@@ -73,7 +68,7 @@ theorem exists_conj_fixedSubgroup_D4_graphField {ℓ f e : ℕ} [Fact ℓ.Prime]
     have hψ' : ψ * β⁻¹ * ψ⁻¹ = d4Twist (-(ε : ℤ)) T := hψ
     refine ⟨ψ, ?_⟩
     have hconj : ψ * β⁻¹ * ψ⁻¹ = (ψ * β * ψ⁻¹)⁻¹ := by group
-    rw [← fixedSubgroup_inv_eq_ctp, ← hconj, hψ']
+    rw [← Parrott.D4Graph.fixedSubgroup_inv, ← hconj, hψ']
     rcases hε with rfl | rfl
     · have hshift : d4Twist (-((1 : ℕ) : ℤ)) T = d4Twist 2 T := by
         rw [← d4Twist_add_three]

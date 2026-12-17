@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14412a
 public import CFSG.Quasithin.H13.L32NLem144Bb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -20,16 +23,16 @@ theorem form_of_quadOfN {U : Subgroup G} (D : HatModelU U) (e : D.V ≃ₗ[ZMod 
   obtain ⟨v, hv, rfl⟩ := D.π_surj y
   have hsq : ∀ w ∈ U, w * w ∈ centerOf U := fun w hw => by
     rw [← L128A.HatU.π_eq_zero_iff D (U.mul_mem hw hw), D.π_mul w hw w hw]
-    exact add_self_zmod2 _
+    exact f2_add_self _
   have hq' : ∀ w ∈ U, quadOf Q (e (D.π w)) = ind (w * w) := fun w hw =>
-    L128A.HatU.zmod_two_eq_of_iff (by rw [hq w hw, ind_eq_zero])
+    zmod_two_eq_of_iff (by rw [hq w hw, ind_eq_zero])
   have hB : D.B (D.π u) (D.π v) = ind (u * v * u⁻¹ * v⁻¹) :=
-    L128A.HatU.zmod_two_eq_of_iff (by rw [D.B_spec u hu v hv, ind_eq_zero])
+    zmod_two_eq_of_iff (by rw [D.B_spec u hu v hv, ind_eq_zero])
   have hc : u⁻¹ * v * u * v⁻¹ ∈ centerOf U := by
     have := hcomm u⁻¹ (U.inv_mem hu) v hv
     simpa using this
   have hcd : ind (u⁻¹ * v * u * v⁻¹) = ind (u * v * u⁻¹ * v⁻¹) := by
-    apply L128A.HatU.zmod_two_eq_of_iff
+    apply zmod_two_eq_of_iff
     rw [ind_eq_zero, ind_eq_zero]
     constructor
     · intro h
@@ -109,7 +112,7 @@ theorem card_imgTN (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) {Γ : Subgroup (G
   have hmul := Subgroup.relIndex_mul_relIndex (pCoreOf 2 (l32nH T V)) T (l32nH T V) C.QT C.TH
   rw [hH, ← hT] at hmul
   have hodd : ¬ 2 ∣ T.relIndex (l32nH T V) :=
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow C.TH).2.2
+    (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.TH).2.2
   have h2 : IsPGroup 2 ↥(imgN D e T) := by
     rw [imgN_eq_map]
     exact (C.hyp.fsu.sylow.1.of_equiv
@@ -237,9 +240,9 @@ theorem mulVec_add_mem_hatEN (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) {a : G}
     rw [h2]
     exact Subgroup.inv_mem _ (by simpa [commutatorElement_def] using h1)
   have hcU : w * u * w⁻¹ * u⁻¹ ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem hwN hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' hwN hu) (Subgroup.inv_mem _ hu)
   refine ⟨D.π (w * u * w⁻¹ * u⁻¹), L128A.HatU.π_mem_hat D hcommE hcU, ?_⟩
-  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self_zmod2, LinearEquiv.coe_coe,
+  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self', LinearEquiv.coe_toLinearMap,
     map_add, ← matOfN_mulVec, hev]
 
 theorem card_img_L1TN (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :

@@ -20,7 +20,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KC.PermAd
   CFSG.EvenSporadicStandard.HSStd CFSG.EvenSporadicStandard.HSStd.FiveY
   CFSG.EvenSporadicStandard.HSStd.PumpHS
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP)
 
 theorem cliquePermG : ∀ k < 3, CFSG.KC.Misc.ArrEnum.permB 100 7 (X3Cls.hsW k) = true :=
   fun k hk => allN_spec X3Cls.x3Perm k hk
@@ -75,9 +75,9 @@ theorem fixedA_eq (p : ℕ) : fixedA (unpack 100 7 p) = CFSG.KC.PermAdj.fixedK 1
   simp only [List.any_eq_true, List.mem_range, beq_iff_eq, Nat.beq_eq]
   constructor
   · rintro ⟨i, hi, h⟩
-    exact ⟨i, hi, by rwa [unpack_get' hi] at h⟩
+    exact ⟨i, hi, by rwa [SporSch.unpack_getT hi] at h⟩
   · rintro ⟨i, hi, h⟩
-    exact ⟨i, hi, by rwa [unpack_get' hi]⟩
+    exact ⟨i, hi, by rwa [SporSch.unpack_getT hi]⟩
 
 end CertificateChecks.KernelMisc.HS100.Clique
 

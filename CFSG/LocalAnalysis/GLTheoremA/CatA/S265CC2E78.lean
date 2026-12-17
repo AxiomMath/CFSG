@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CC1
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF0
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6TNA
-import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Weyl
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieLiftGood
 import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTorus
 import CFSG.LieType.SeitzGeneration.ExcPlaneModel
@@ -21,7 +20,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2ModelDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24LineLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFiveQ2Fin
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisCore
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoCycFive
@@ -41,6 +39,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3NFAxis
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenSp4Close
 public import CFSG.RankThree.PartOne.TCX.LayerEngineG
+import Certificates.Kernel.X2E6Syl.Assembly
 
 public section
 
@@ -62,7 +61,7 @@ theorem three_pow_seven_le_card {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup �
   have hc := h.cfg
   have hx3 : x ^ 3 = 1 := hc.elem.2 x hc.xB
   have hxz : x ∈ Subgroup.center Ω := Subgroup.mem_center_iff.2 hc.xcen
-  have hD : IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx3
+  have hD : IsElemAbelian 3 (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
   have hDC : Subgroup.zpowers x ≤ Subgroup.centralizer (S : Set Ω) :=
     (Subgroup.zpowers_le.2 hxz).trans (Subgroup.center_le_centralizer _)
   have hxD : Nat.card (Subgroup.zpowers x) = 3 := by
@@ -87,7 +86,7 @@ theorem three_pow_seven_le_card {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup �
       let : Finite K := hKfin
       have hK2 : Nat.card K = 2 := hKcard.trans hi
       have hcharK : CharP K 2 :=
-        CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hK2]; norm_num)
+        HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK2]; norm_num)
       have hlift : GGTorusLift 3 6 (↥S ⧸ Subgroup.center ↥S) :=
         TableBF4.ggTorusLift_of_mulEquiv
           ((S9.nonempty_pSimple_equiv (p := 3) hc.prime hc.comp hc.quasi).some.symm.trans
@@ -103,7 +102,7 @@ theorem three_pow_seven_le_card {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup �
       let : Finite K := hKfin
       have hK2 : Nat.card K = 2 := hKcard.trans hi
       have hcharK : CharP K 2 :=
-        CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hK2]; norm_num)
+        HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK2]; norm_num)
       have hlift : GGTorusLift 3 7 (↥S ⧸ Subgroup.center ↥S) :=
         TableBF4.ggTorusLift_of_mulEquiv
           ((S9.nonempty_pSimple_equiv (p := 3) hc.prime hc.comp hc.quasi).some.symm.trans
@@ -127,7 +126,7 @@ theorem five_le_pRank_range {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
     KD264Lie.kd264Rho (h.nlAct h3K).norm eK with hρdef
   have hcard := KD264Lie.card_range_kd264Rho_mul (⟨hKq.1⟩ : Group.IsPerfect ↥K)
     (h.nlAct h3K).norm eK
-  obtain ⟨e, he⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hc.elem
+  obtain ⟨e, he⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hc.elem
   have hcard9 : Nat.card ρ.range * 9 = 3 ^ e := by
     have h1 : Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set Ω)) = 9 := by
       rw [← hDK]
@@ -149,7 +148,7 @@ theorem five_le_pRank_range {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
       rwa [Subgroup.subgroupOf_self] at h1
     have h1 := CFSG.Open.IsElemAbelian.map htop ρ
     rwa [← MonoidHom.range_eq_map] at h1
-  obtain ⟨n, hn⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hρab
+  obtain ⟨n, hn⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hρab
   have hpr : CFSG.Open.pRank 3 ρ.range = n :=
     KD264Lie.X2E6.pRank_eq_of_card_eq Nat.prime_three hρab hn
   have h5n : 5 ≤ n := by
@@ -183,7 +182,7 @@ theorem exists_good_of_rank_five {d : TauCeti.ValidLieTypeIndex} {q : TauCeti.Pr
   have hrow : KD264Lie.KD264X2E6Row :=
     KD264Lie.X2E6.kd264X2E6Row_of_localP
       (KD264Lie.X2E6.x2e6LocalP_of_torusGoodP _ KD264Lie.X2E6.T.x2e6TorusGood9_holds)
-      KD264Lie.X2E6.x2e6WeylCore_of_certificate
+      KD.X2E6Syl.x2e6WeylCore
   exact hrow d q hns h2 h3 hd hq A hA h5
 
 end Step3
@@ -223,7 +222,7 @@ theorem false_of_te6_data {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
     rwa [← MonoidHom.range_eq_map] at h1
   obtain ⟨F, hFA, hFel, hFpr, hFgood⟩ := exists_good_of_rank_five hd hq (A := ρ.range) hρab h5
   have hFcard : Nat.card ↥F = 9 := by
-    obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hFel
+    obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hFel
     have hk2 : CFSG.Open.pRank 3 F = k :=
       KD264Lie.X2E6.pRank_eq_of_card_eq Nat.prime_three hFel hk
     rw [hk, ← hk2, hFpr]
@@ -252,7 +251,7 @@ theorem false_of_te6_data {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
     exact Subgroup.one_mem ⊥
   have hFB : (F.comap ρ).map B.subtype ≤ B := Subgroup.map_subtype_le _
   have hFel' : IsElemAbelian 3 ((F.comap ρ).map B.subtype) := hc.elem.mono hFB
-  have hFp : IsPGroup 3 ↥((F.comap ρ).map B.subtype) := isPGroup_of_isElemAbelian hFel'
+  have hFp : IsPGroup 3 ↥((F.comap ρ).map B.subtype) := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel'
   have hFN : (F.comap ρ).map B.subtype ≤ Subgroup.normalizer (K : Set Ω) := hFB.trans hBN
   have hFe : (F.comap ρ).map B.subtype ≤ Subgroup.centralizer ({e} : Set Ω) := by
     intro f hf
@@ -260,7 +259,7 @@ theorem false_of_te6_data {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
     intro g hg
     rw [Set.mem_singleton_iff] at hg
     subst hg
-    exact (isElemAbelian_commute hFel' hf heF).symm
+    exact (RankThreeUC.S15.tiPair_comm hFel' hf heF).symm
   have hlayer : GLAPLayer 3 (K ⊓ Subgroup.centralizer
       (((F.comap ρ).map B.subtype : Subgroup Ω) : Set Ω)) ≠ ⊥ :=
     KD264Lie.kd264LiftGood_holds (p := 3) Nat.prime_three (Y := Ω) (K := K) (B := B) hBN
@@ -268,7 +267,7 @@ theorem false_of_te6_data {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
   have hle := CFSG.HardMathSupport.Solomon.Proving.kZeroOf_le_layer_inf_centralizer
     (CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog
       CFSG.RankThree.PartOne.SPOR.schreierFor_catalog)
-    (HDesc.isKGroup_of_le hc.kgroup ((K ⊓ Subgroup.centralizer ({e} : Set Ω)) ⊔
+    (openIsKGroup_subgroup_held hc.kgroup ((K ⊓ Subgroup.centralizer ({e} : Set Ω)) ⊔
       ((F.comap ρ).map B.subtype)))
     hFp heF hFN hFe
   have hbot : GLAPLayer 3 (K ⊓ Subgroup.centralizer ({e} : Set Ω)) = ⊥ :=

@@ -41,12 +41,9 @@ public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorLie
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsThree
@@ -78,26 +75,29 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -360,7 +360,7 @@ theorem hyperGen_of_nonab_two_gu (hp : p.Prime) (hp2 : p ≠ 2)
   set rm : Matrix (Fin n) (Fin n) K := ((r : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hrm
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hpowT : ∀ (M : Matrix (Fin n) (Fin n) K) (c : K), M ^ p = c • 1 →
       (Matrix.toLin' M) ^ p = algebraMap K (Module.End K (Fin n → K)) c := by
     intro M c hM
@@ -424,8 +424,9 @@ theorem hyperGen_of_nonab_two_gu (hp : p.Prime) (hp2 : p ≠ 2)
   have hYr_lin : Matrix.toLin' Ym * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Ym := by
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrY]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrY]
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
     W ij.1 ⊓ Module.End.eigenspace (Matrix.toLin' rm) (ρ * ζ ^ (ij.2 : ℕ)) with hJ
   have hJtop : ⨆ ij, J ij = ⊤ :=
@@ -640,8 +641,8 @@ theorem indep_three_gu {r : primeFormUnitary h (idGram K n)} (hp : p.Prime) (hp3
     rw [Algebra.algebraMap_eq_smul_one]
     exact h2
   have hv0 : r⁻¹ • w ≠ 0 := fun h1 => hw (by simpa using congrArg (fun u => r • u) h1)
-  have hT1 : T (r⁻¹ • w) = w := by rw [hT, Matrix.toLin'_apply, ← smul_def_gu, smul_inv_smul]
-  have hT2 : T w = r • w := by rw [hT, Matrix.toLin'_apply, ← smul_def_gu]
+  have hT1 : T (r⁻¹ • w) = w := by rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← smul_def_gu, smul_inv_smul]
+  have hT2 : T w = r • w := by rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← smul_def_gu]
   set c : Fin 3 → K := ![x, y, z] with hc
   have haev : Polynomial.aeval T (∑ i : Fin 3, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ))
       (r⁻¹ • w) = x • (r⁻¹ • w) + y • w + z • (r • w) := by
@@ -760,7 +761,7 @@ theorem exists_mem_eq_four_tv_gu [NeZero p] (hp : p.Prime)
     intro v
     rw [Fin.val_zero, pow_zero, mul_one]
   have hmemU : ∀ v, v ∈ Module.End.eigenspace (Matrix.toLin' Bm) lam ↔ Bm *ᵥ v = lam • v :=
-    fun v => by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    fun v => by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hxsU : ∀ i, Bm *ᵥ xs i = lam • xs i := fun i =>
     (hmemU _).1 (hspan ▸ Submodule.subset_span ⟨i, rfl⟩)
   have horthU : ∀ (j : Fin p) (v : Fin n → K), j ≠ 0 → Bm *ᵥ v = (lam * ζ ^ (j : ℕ)) • v →
@@ -1148,7 +1149,7 @@ theorem allCenters_eigen_pow_gu [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2)
     exact h2
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hμN := bar_mul_eq_one_of_gu_pow h hp hp2 hpq hn hμ hBp
   set lam := μ * ζ ^ (l : ℕ) with hlam
   have hlamN : h.bar lam * lam = 1 := by
@@ -1175,7 +1176,7 @@ theorem allCenters_eigen_pow_gu [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2)
   have hstab : ∀ s ∈ U, Matrix.toLin' rm s ∈ U := by
     intro s hs
     rw [hU, hmemE] at hs ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hrBm, ← mulVec_mulVec, hs, mulVec_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hrBm, ← mulVec_mulVec, hs, mulVec_smul]
   have hdim : p ≤ Module.finrank K U := NonPth.p_le_finrank_of_stable hp hrT hα hstab hU0
   have hsup : ⨆ j : Fin p, Module.End.eigenspace (Matrix.toLin' Bm) (lam * ζ ^ (j : ℕ)) = ⊤ :=
     NonPth.iSup_eigenspace_eq_top_p hp hpK hζ hlam0 (hpowT _ _ hBl)
@@ -1424,7 +1425,7 @@ theorem hyperGen_of_nonab_pow_gu (hp : p.Prime) (hp2 : p ≠ 2)
     exact h2
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hα0 : α ≠ 0 := scalar_ne_zero_of_matPow hn hrp
   have hβ0 : β ≠ 0 := scalar_ne_zero_of_matPow hn hXp
   obtain ⟨a, b, hab, ξ, hξ⟩ :=
@@ -1526,7 +1527,7 @@ theorem hyperGen_of_nonab_pow_gu (hp : p.Prime) (hp2 : p ≠ 2)
       omega
     refine NonPth.p_le_finrank_of_stable hp hrT hα (fun s hs => ?_) hW0
     rw [hW, hmemE] at hs ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hrYc.eq, ← mulVec_mulVec, hs, mulVec_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hrYc.eq, ← mulVec_mulVec, hs, mulVec_smul]
   have hON : ∀ l, HasONBasis σ₀ (W l) := by
     intro l
     refine Nonsplit.hasONBasis_of_separatingLeft h (W l) (hWsep l) ?_

@@ -6,6 +6,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBTEvenF4Noninner
 public import CFSG.RankThree.Chevalley.SteinbergCFOddF4NoninnerLocalCore
 public import CFSG.RankThree.PartOne.KE.Endpoint
 public import CFSG.RankThree.PartOne.KE.EndpointStatements
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem outer_commutator_odd_of_hom {C : Type*} [Group C] {A : Type*} [Group A]
     have h2 : a ∈ (MulAut.conj : C →* MulAut C).range := hker ▸ h1
     exact (QuotientGroup.eq_one_iff (N := inner C) a).2 h2
   have hc : commutator (Outer C) = ⊥ :=
-    eq_bot_iff.2 (hker' ▸ commutator_le_ker_of_comm Θ' hA)
+    eq_bot_iff.2 (hker' ▸ excres_commutator_le_ker Θ' hA)
   rw [hc, Subgroup.card_bot]
   omega
 

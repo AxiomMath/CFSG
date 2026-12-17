@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,39 +10,11 @@ open Subgroup
 
 namespace CFSG.GF2Type.Widths1112
 
-theorem mem_closure_pair_iff {G : Type*} [Group G] {a b x : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    x ∈ closure ({a, b} : Set G) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-
 theorem card_closure_pair_le_four {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
     (hb : b * b = 1) (hab : a * b = b * a) : Nat.card (closure ({a, b} : Set G)) ≤ 4 := by
   have hsub : (closure ({a, b} : Set G) : Set G) ⊆ ({1, a, b, a * b} : Set G) := by
     intro x hx
-    rcases (mem_closure_pair_iff ha hb hab).1 hx with h | h | h | h <;> simp [h]
+    rcases (mem_closure_pair_of_invol ha hb hab).1 hx with h | h | h | h <;> simp [h]
   have h1 := Set.ncard_insert_le (1 : G) ({a, b, a * b} : Set G)
   have h2 := Set.ncard_insert_le a ({b, a * b} : Set G)
   have h3 := Set.ncard_insert_le b ({a * b} : Set G)
@@ -343,7 +317,7 @@ theorem central_final {G : Type*} [Group G] {x z : G} (hx2 : orderOf x = 2) (hz2
     rw [hz2, pow_two] at h
     exact h
   have hT : ∀ t, t ∈ closure ({x, z} : Set G) ↔ t = 1 ∨ t = x ∨ t = z ∨ t = x * z :=
-    fun t => mem_closure_pair_iff hxx hzz hxz
+    fun t => mem_closure_pair_of_invol hxx hzz hxz
   have hWz : ∀ w ∈ W, w ∈ centralizer ({z} : Set G) := by
     intro w hw
     have hPx : ∀ p ∈ Qx, p * x = x * p := fun p hp =>
@@ -664,7 +638,7 @@ private theorem idx_mulAut_card_le {A : Type*} [Group A] [Finite A]
     rw [← hd] at h5
     norm_num at h5
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hd
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hd
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2)]
   interval_cases d <;> decide

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25Nu4
 public import CFSG.ClassicalInvolution.Asc77.AscC25V36
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25End
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25Nu2
+import CFSG.Shared.ClassicalInvolution.SmallCases.Hat2A7M3
 
 public section
 
@@ -39,17 +40,6 @@ section Main
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G)}
   {K K' W : Subgroup G} {S : Sylow 2 G} {R R' : Subgroup G} {z t u₁ u₂ t' t₀ : G}
 
-
-theorem Eps.c25_11_mirror (h11 : A7C25_11) : Hat2A7M.Asc77.C25_11 :=
-  fun G _ _ _ Ω K K' W S R R' z t u₁ u₂ h => h11 G Ω K K' W S R R' z t u₁ u₂ (Hyp25A7.of_mirror h)
-
-theorem Eps.nc4_conj_z (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t') {c g y₀ : G}
-    (hy₀ : y₀ ∈ conjSub c K') (hy4 : orderOf y₀ = 4)
-    (hcomm : (g * z * g⁻¹) * y₀ = y₀ * (g * z * g⁻¹)) : g * z * g⁻¹ = c * z * c⁻¹ := by
-  by_contra hne
-  have hJ : conjSub c K' ∈ Ω := h.hΩ.conjInvariant c K' h.hK'
-  have ha : IsUniqueInvolution (conjSub c K') (c * z * c⁻¹) := h.hz'.conj c
-  exact Hat2A7M.Asc77.T7ER.not_commute_of_conj h.hs h.hyp.hW h.hyp.hE4 hJ ha hne hy₀ hy4 hcomm
 
 theorem a7_false_of_swap_data (h11 : A7C25_11) (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t')
     {a : G} (haS : a ∈ (S : Subgroup G)) (ha2 : a * a = 1) (hFa : IsFAut R a)
@@ -96,10 +86,10 @@ theorem a7_false_of_swap_data (h11 : A7C25_11) (h : Hyp25T Ω K K' W S R R' z t 
   have haN : a ∈ N' := ⟨haC, haK⟩
   obtain ⟨y, hyR', hy4, hya⟩ := Eps.exists_order_four_of_isFAut hF'
   have hy4' : y ^ 4 = 1 := by rw [← hy4]; exact pow_orderOf_eq_one y
-  have hyz : y * z = z * y := C25V.comm_z_of_mem h.hzR' hyR'
+  have hyz : y * z = z * y := Q3.Sec13.comm_uniqueInvolution h.hzR' hyR'
   have hnc4 : ∀ g : G, (g * z * g⁻¹) * y = y * (g * z * g⁻¹) → g * z * g⁻¹ = z := by
     intro g hg
-    have := Eps.nc4_conj_z h (c := 1) (g := g) (y₀ := y)
+    have := N.eq_conj_z_of_commute_order_four h (c := 1) (g := g) (y₀ := y)
       (by rw [conjSub_one]; exact h.hyp.hR'.2.1 hyR') hy4 hg
     simpa using this
   have hT : ∀ (B : Type) [CommGroup B] (π : ↥C →* B), π ⟨a, haN.1⟩ = 1 :=
@@ -125,7 +115,7 @@ theorem a7_false_of_swap_data (h11 : A7C25_11) (h : Hyp25T Ω K K' W S R R' z t 
     have hcomm : (g * z * g⁻¹) * y₁ = y₁ * (g * z * g⁻¹) := by
       rw [hg, mul_assoc a z t₀]
       exact hcm.eq.symm
-    have h1 := Eps.nc4_conj_z h hy₁K hy₁4 hcomm
+    have h1 := N.eq_conj_z_of_commute_order_four h hy₁K hy₁4 hcomm
     exact hlast c₁ hc₁a (by rw [← mul_assoc, ← hg]; exact h1)
   ·
     have e1 : c₀⁻¹ * (a * c₀) = a := by rw [← hcac]; group

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4316U35A
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -112,7 +114,7 @@ theorem rho_eq_one_of_mem_pCoreOf {k : G} (hk : k ∈ pCoreOf 2 KZ) (hkG : k ∈
   rw [s.rho_KZ hkK]
   have h1 : (QuotientGroup.mk ⟨k, hkK⟩ : ModO2 KZ) = 1 := by
     rw [QuotientGroup.eq_one_iff]
-    exact (mem_pCoreOf_iff' _).mp hk
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hk
   rw [h1, map_one]
 
 theorem rho_mem_inn_of_mem_Q (h135 : AsC135Three) (hR : L2RankOneSylowFact)
@@ -174,7 +176,7 @@ theorem rho_mem_inn_of_mem_Q (h135 : AsC135Three) (hR : L2RankOneSylowFact)
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ2
       rw [s.card_Y, hk, hm]
       exact Nat.Coprime.pow_right _ (by norm_num)
-    have h1 := Setting4311.le_commutator_sup_centralizer' hYN inferInstance hcop
+    have h1 := S126Cop.le_comm_sup_inf hYN inferInstance hcop
     rw [s.q4311_inf_centralizer_Y, sup_bot_eq] at h1
     exact h1
   obtain ⟨g, hg, hge⟩ := hcomm (hQY hq)
@@ -192,7 +194,7 @@ theorem rho_eq_one_of_mem_Q (h135 : AsC135Three) (hR : L2RankOneSylowFact)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF4 : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, s.card_F, hm]; norm_num
   have hinj : Function.Injective (MulAut.conj : ModO2 KZ →* MulAut (ModO2 KZ)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, L4315.ker_conj, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   obtain ⟨z, hz⟩ := s.rho_mem_inn_of_mem_Q h135 hR hC h37 h38 h39 hm hQL hq hqG
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective z
   have hkΓ : (k : G) ∈ KZ ⊔ Subgroup.zpowers y := Subgroup.mem_sup_left k.2
@@ -233,7 +235,7 @@ theorem rho_eq_one_of_mem_Q (h135 : AsC135Three) (hR : L2RankOneSylowFact)
           QuotientGroup.mk_inv, h2]
         group
       rw [QuotientGroup.eq_one_iff] at h4
-      exact (mem_pCoreOf_iff' _).mpr h4
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h4
     have h5 : α' (⟨k, hkΓ⟩ * ⟨l, hl⟩ * (⟨k, hkΓ⟩ : ↥(KZ ⊔ Subgroup.zpowers y))⁻¹ *
         (⟨l, hl⟩ : ↥(KZ ⊔ Subgroup.zpowers y))⁻¹) = 1 := (hα'k _).mpr h3
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h5
@@ -254,7 +256,7 @@ theorem rho_eq_one_of_mem_Q (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     rw [← hz, ← map_pow] at h1
     have h2 := hinj (h1.trans (map_one _).symm)
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h2
-    have h3 : ((k ^ (2 ^ j) : ↥KZ) : G) ∈ pCoreOf 2 KZ := (mem_pCoreOf_iff' _).mpr h2
+    have h3 : ((k ^ (2 ^ j) : ↥KZ) : G) ∈ pCoreOf 2 KZ := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
     have h4 := (hα'k (⟨k, hkΓ⟩ ^ (2 ^ j))).mpr (by simpa using h3)
     rwa [map_pow] at h4
   obtain ⟨k₁, hk₁, ho, -⟩ := s.exists_k₁ h135 hR hC h37 h38 h39 hm
@@ -280,7 +282,7 @@ theorem rho_eq_one_of_mem_Q (h135 : AsC135Three) (hR : L2RankOneSylowFact)
   rw [← hz]
   have : (QuotientGroup.mk k : ModO2 KZ) = 1 := by
     rw [QuotientGroup.eq_one_iff]
-    exact (mem_pCoreOf_iff' _).mp hkO
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hkO
   rw [this, map_one]
 
 theorem pCoreOf_K₂_not_le (h135 : AsC135Three) (hR : L2RankOneSylowFact)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.GH74.Uniqueness.SU.SU7Gen2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,8 +30,8 @@ theorem exists_cent_lift {X : Type*} [Group X] [Finite X] {O : Subgroup X} [O.No
     rw [pow_one, pow_two]
     calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
       _ = 1 := by rw [ha]; group
-  obtain ⟨k, hk, hkS⟩ := exists_conj_mem_of_two_element hO (isPGroup_zpowers_of_pow
-    (show a ^ (2 ^ 1) = 1 by rw [pow_one, pow_two]; exact ha)) (isPGroup_zpowers_of_pow hy2) hyS
+  obtain ⟨k, hk, hkS⟩ := exists_conj_mem_of_two_element hO (GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two
+    (show a ^ (2 ^ 1) = 1 by rw [pow_one, pow_two]; exact ha)) (GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hy2) hyS
   have hk1 : k⁻¹ * (g * a * g⁻¹) * k ≠ 1 := by
     intro h
     apply ha1
@@ -64,7 +66,7 @@ theorem odd_normal_cent_eq_bot {Y : Type*} [Group Y] [Finite Y] {P Q : Subgroup 
   rw [eq_bot_iff]
   intro q hq
   rw [Subgroup.mem_bot]
-  have hPQ : P ⊓ Q = ⊥ := inf_eq_bot_of_isPGroup hP2 hQodd
+  have hPQ : P ⊓ Q = ⊥ := Quasithin.RonanF13.inf_eq_bot_of_odd hP2 hQodd
   have stepA : ∀ s ∈ P, s * a = a * s → q * s = s * q := by
     intro s hsP hsa
     have h1 : s * q⁻¹ * s⁻¹ ∈ Q := hQn s hsa q⁻¹ (Q.inv_mem hq)

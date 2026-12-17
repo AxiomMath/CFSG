@@ -50,7 +50,7 @@ theorem exists_thirdKind [Finite G] (hS : Setup G D) (hdisc : Disconnected D)
       have huv2 : u * v * (u * v) = 1 := htri.uv_mul_self hD
       have huvi : (u * v)⁻¹ = u * v := inv_eq_of_mul_eq_one_right huv2
       have hcomm : Commute x (u * v * x * (u * v)⁻¹) := by
-        rw [huvi, commute_iff_mul_sq_eq_one hx2]
+        rw [huvi, commute_iff_sq_eq_one hx2]
         ·
           have e : x * (u * v * x * (u * v)) = (x * (u * v)) ^ 2 := by rw [pow_two]; group
           have hconj : orderOf (x * (u * v)) = 4 := by

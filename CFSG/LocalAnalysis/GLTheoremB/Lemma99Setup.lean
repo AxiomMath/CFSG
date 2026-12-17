@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -13,47 +15,6 @@ section Conj
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem inf_glaPPrimeCoreOf_le {p : ℕ} (hp : p.Prime) {H A : Subgroup G} (hHA : H ≤ A) :
-    H ⊓ GLAPPrimeCoreOf p A ≤ GLAPPrimeCoreOf p H := by
-  set O := GLAPPrimeCoreOf p A with hO
-  set N0 : Subgroup ↥H := O.subgroupOf H with hN0
-  have hnorm : N0.Normal := by
-    refine ⟨fun n hn h' => ?_⟩
-    show ((h' * n * h'⁻¹ : ↥H) : G) ∈ O
-    have := (Subgroup.mem_normalizer_iff.1
-      (le_normalizer_glaPPrimeCoreOf p A (hHA h'.2)) (n : G)).1 hn
-    simpa using this
-  have hdvd : Nat.card N0 ∣ Nat.card O := by
-    have h1 : N0.map H.subtype = H ⊓ O := by
-      rw [hN0, ← Subgroup.inf_subgroupOf_right O H]
-      rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_right : O ⊓ H ≤ H)]
-      exact inf_comm _ _
-    have h2 : Nat.card (N0.map H.subtype) = Nat.card N0 :=
-      Subgroup.card_map_of_injective H.subtype_injective
-    rw [← h2, h1]
-    exact Subgroup.card_dvd_of_le inf_le_right
-  have hcop : Nat.Coprime p (Nat.card N0) :=
-    (Nat.Prime.coprime_iff_not_dvd hp).2 fun hd =>
-      not_dvd_card_glaPPrimeCoreOf hp A (hd.trans hdvd)
-  have hle : N0 ≤ GLAPPrimeCore p ↥H := le_sSup ⟨hnorm, hcop⟩
-  intro x hx
-  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx.2), rfl⟩
-
-omit [Finite G] in
-theorem barX_gLBConj_eq (p : ℕ) {M : Subgroup G} {g : G} (hg : g ∈ M) (K : Subgroup G) :
-    barX p M (GLBConj g K) =
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩) (barX p M K) := by
-  refine le_antisymm (barX_le_gLBConj p hg K) ?_
-  have h := barX_le_gLBConj p (M.inv_mem hg) (GLBConj g K)
-  rw [gLBConj_inv_gLBConj] at h
-  have h2 := gLBConj_mono (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩) h
-  have e : QuotientGroup.mk' (GLAPPrimeCore p ↥M) (⟨g⁻¹, M.inv_mem hg⟩ : ↥M) =
-      (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩)⁻¹ := by
-    rw [← map_inv]
-    rfl
-  rw [e, gLBConj_gLBConj_inv] at h2
-  exact h2
-
 theorem barX_eq_of_barX_eq {p : ℕ} (hp : p.Prime) {M A K₁ K₂ : Subgroup G} (hAM : A ≤ M)
     (h₁ : K₁ ≤ A) (h₂ : K₂ ≤ A) (h : barX p M K₁ = barX p M K₂) :
     barX p A K₁ = barX p A K₂ := by
@@ -62,7 +23,7 @@ theorem barX_eq_of_barX_eq {p : ℕ} (hp : p.Prime) {M A K₁ K₂ : Subgroup G}
     intro J K hJ hK hle
     refine barX_le_of_forall hJ fun k hk => ?_
     obtain ⟨j, hj, hjk⟩ := exists_of_barX_le (X := M) hle hk (hAM (hK hk))
-    exact ⟨j, hj, inf_glaPPrimeCoreOf_le hp hAM
+    exact ⟨j, hj, HardMathSupport.Solomon.LocalBalance.Lemma55Ns.inf_gLAPPrimeCoreOf_le hp hAM
       ⟨A.mul_mem (A.inv_mem (hJ hj)) (hK hk), hjk⟩⟩
   exact le_antisymm (key h₂ h₁ h.le) (key h₁ h₂ h.ge)
 
@@ -74,7 +35,7 @@ theorem gLBConj_eq_of_barX_eq {p : ℕ} (hp : p.Prime) {M A K : Subgroup G} (hAM
     have := glaPComponent_gLBConj hK g
     rwa [mem_normalizer_iff_gLBConj_eq.1 hgA] at this
   have hbar : barX p M (GLBConj g K) = barX p M K := by
-    rw [barX_gLBConj_eq p hgM K]
+    rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hgM K]
     exact h
   exact glaPComponent_unique hK' hK (barX_eq_of_barX_eq hp hAM hK'.1 hK.1 hbar)
 
@@ -129,7 +90,7 @@ theorem pRank_le_glaTwoLocalRank {X : Type*} [Group X] [Finite X] {q : ℕ} (hq 
 theorem glaIsBmax_subgroupOf (hSt : GLStanding G m p) {B M : Subgroup G} (hB : IsBOneMax p B)
     (hM : IsTwoLocal M) (hBM : B ≤ M) : GLAIsBmax p (B.subgroupOf M) := by
   have hp := hSt.prime
-  have hBel : IsElemAbelian p (B.subgroupOf M) := isElemAbelian_subgroupOf hB.1.1 M
+  have hBel : IsElemAbelian p (B.subgroupOf M) := IsElemAbelian.subgroupOf hB.1.1 M
   obtain ⟨P, hP, hP2, hPle⟩ := exists_ne_bot_le_pCoreOf hM
   set U : Subgroup ↥M := (pCoreOf 2 M).subgroupOf M with hU
   have hOM : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
@@ -144,7 +105,7 @@ theorem glaIsBmax_subgroupOf (hSt : GLStanding G m p) {B M : Subgroup G} (hB : I
   have hU2 : IsPGroup 2 U :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).of_equiv (Subgroup.subgroupOfEquivOfLe hOM).symm
   have hBU : B.subgroupOf M ≤ Subgroup.normalizer (U : Set ↥M) := by
-    rw [hU, normalizer_subgroupOf_eq hOM]
+    rw [hU, normalizer_subgroupOf hOM]
     intro b _
     exact (Subgroup.mem_subgroupOf).2 (le_normalizer_pCoreOf 2 M b.2)
   have hcard : Nat.card (B.subgroupOf M) = p ^ m := by
@@ -172,7 +133,7 @@ theorem glaPPrimeCore_eq_pCore_two_of_block {p : ℕ} (hp : p.Prime) (hp2 : p �
     GLAPPrimeCore p ↥L = CFSG.pCore 2 ↥L := by
   set Q := ↥L ⧸ GLAPPrimeCore p ↥L with hQ
   have hQq : CFSG.Open.IsQuasisimple Q :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivBarX hp hL.1 hL.2.1).symm hL.2.2.1.2.2
   have hnt : Nontrivial Q := by
     have h1 : Nontrivial (Q ⧸ Subgroup.center Q) := hQq.2.toNontrivial
@@ -209,7 +170,7 @@ theorem isPGroup_two_inf_glaPPrimeCoreOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     (hL : GLAPComponent p M L) (hbl : IsGLBlock M L) : IsPGroup 2 ↥(L ⊓ GLAPPrimeCoreOf p M) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le ?_
-  refine (inf_glaPPrimeCoreOf_le hp hL.1).trans ?_
+  refine (HardMathSupport.Solomon.LocalBalance.Lemma55Ns.inf_gLAPPrimeCoreOf_le hp hL.1).trans ?_
   unfold GLAPPrimeCoreOf pCoreOf
   rw [glaPPrimeCore_eq_pCore_two_of_block hp hp2 hL hbl]
 
@@ -218,7 +179,7 @@ theorem center_quotient_eq_bot_of_block {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     Subgroup.center (↥L ⧸ GLAPPrimeCore p ↥L) = ⊥ := by
   set Q := ↥L ⧸ GLAPPrimeCore p ↥L with hQ
   have hQq : CFSG.Open.IsQuasisimple Q :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivBarX hp hL.1 hL.2.1).symm hL.2.2.1.2.2
   have e : Q ≃* (↥L ⧸ CFSG.pCore 2 ↥L) :=
     QuotientGroup.quotientMulEquivOfEq (glaPPrimeCore_eq_pCore_two_of_block hp hp2 hL hbl)

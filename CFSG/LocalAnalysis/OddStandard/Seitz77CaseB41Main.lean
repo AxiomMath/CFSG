@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Mod
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseBDefs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_conj_M₁ {y : G} (hy : y ∈ H₁) :
     ∃ m ∈ perfectResidualOf H₁, ∀ f ∈ F₁, y * f * y⁻¹ = m * f * m⁻¹ := by
   obtain ⟨k, hk, m, hm, rfl⟩ := S.perf₁ y hy
   refine ⟨m, hm, fun f hf => ?_⟩
-  have hmf : m * f * m⁻¹ ∈ F₁ := S.normF₁ m (mem_sup_left (prOf_le H₁ hm)) f hf
+  have hmf : m * f * m⁻¹ ∈ F₁ := S.normF₁ m (Subgroup.mem_sup_left (prOf_le H₁ hm)) f hf
   have hcomm : m * f * m⁻¹ * k = k * (m * f * m⁻¹) := S.W_central _ (S.F₁_le hmf) k hk
   calc k * m * f * (k * m)⁻¹ = k * (m * f * m⁻¹) * k⁻¹ := by group
     _ = m * f * m⁻¹ * k * k⁻¹ := by rw [← hcomm]
@@ -99,8 +100,8 @@ theorem CaseB.exists_factors (c : CaseB A R t) :
   have hninf : c.Ninf = perfectResidualOf H₁ ⊔ perfectResidualOf H₂ := by
     rw [← S.prOf_sup]
     refine le_antisymm ?_ ?_
-    · exact le_prOf c.Ninf_perfect (E.perf_le c.Ninf (prOf_le c.N) c.Ninf_perfect)
-    · exact le_prOf (prOf_perfect _) (le_trans (prOf_le _) hsup_le)
+    · exact QuasithinUnique.Id2519.le_perfectResidualOf c.Ninf_perfect (E.perf_le c.Ninf (prOf_le c.N) c.Ninf_perfect)
+    · exact QuasithinUnique.Id2519.le_perfectResidualOf (prOf_perfect _) (le_trans (prOf_le _) hsup_le)
   have hNH : c.Ninf ≤ H₁ ⊔ H₂ := by
     rw [hninf]
     exact sup_le_sup (prOf_le H₁) (prOf_le H₂)
@@ -177,7 +178,7 @@ theorem CaseB.Factors.inf_central {c : CaseB A R t} {M₁ M₂ : Subgroup G} (F 
     (hZ : c.OddCoreCentral) {z n : G} (hz : z ∈ M₁ ⊓ M₂) (hn : n ∈ c.Ninf) :
     z * n = n * z := by
   rw [F.ninf_eq] at hn
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_forall_comm (fun x hx y hy => F.comm_elem hZ hx hy) hn
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun x hx y hy => F.comm_elem hZ hx hy) hn
   have h1 : a * z = z * a := F.comm_elem hZ ha hz.2
   have h2 : z * b = b * z := F.comm_elem hZ hz.1 hb
   calc z * (a * b) = (z * a) * b := by group

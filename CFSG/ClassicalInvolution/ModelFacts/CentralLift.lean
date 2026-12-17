@@ -51,19 +51,16 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -90,10 +87,6 @@ theorem centralLift_of_centralTwoSplit {p : ℕ}
 section Models
 
 variable {p e : ℕ} [Fact p.Prime]
-
-theorem ringChar_galoisField_ne_two (hp2 : p ≠ 2) : ringChar (GaloisField p e) ≠ 2 := by
-  rw [ringChar.eq (GaloisField p e) p]
-  exact hp2
 
 theorem finite_spinGroup_of_ker {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type} [Field K]
     [Finite K] (Q : QuadraticForm K (σ → K)) {x : spinGroup Q}
@@ -272,39 +265,6 @@ open CFSG.LieType.Steinberg.TwistedD4 CFSG.Blueprint.Chevalley CFSG.LieType.Chev
 
 variable {K : Type} [Field K]
 
-theorem xPar_pow' {τ : Tag} {F : RootOperatorFamily τ} (γ : Fin τ.rank → ℤ) (c : K) (n : ℕ) :
-    (xPar F γ c) ^ n = xPar F γ (n • c) := by
-  induction n with
-  | zero => simp [xPar_zero]
-  | succ n ih => rw [pow_succ, ih, ← xPar_add, succ_nsmul]
-
-theorem isPGroup_twistedRootGroup (σ : K →+* K) (hσ : ∀ c, σ (σ (σ c)) = c) {p : ℕ}
-    [Fact p.Prime] [CharP K p] {β : Fin (Tag.rank .G2) → ℤ} (hβ : IsRoot .G2 β) :
-    IsPGroup p (twistedRootGroup σ β) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨x, hx⟩
-  have hpc : ∀ c : K, p • c = 0 := fun c => by
-    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-  have hxp : (⟨x, hx⟩ : twistedRootGroup σ β) ^ p = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    have hg := (mem_twistedRootGroup (σ := σ)).1 hx
-    obtain ⟨α, hα, hproj⟩ := exists_proj_eq hβ
-    show ((x : twistedGroup σ) : adjointGroup d4 K) ^ p = 1
-    by_cases hfix : rho α = α
-    · obtain ⟨c, -, hc⟩ := (mem_twistedRootSubgroupD4_iff_of_fixed hσ hα hproj hfix _).1 hg
-      rw [hc, xPar_pow', hpc, xPar_zero]
-    · obtain ⟨c, hc⟩ := (mem_twistedRootSubgroupD4_iff_of_orbit hσ hα hproj hfix _).1 hg
-      have hadd : ∀ n : ℕ, xOrbit σ α c ^ n = xOrbit σ α (n • c) := fun n => by
-        induction n with
-        | zero => simp [xOrbit_zero]
-        | succ n ih => rw [pow_succ, ih, ← xOrbit_add σ hα hfix, succ_nsmul]
-      rw [hc, hadd, hpc, xOrbit_zero]
-  have hdvd : orderOf (⟨x, hx⟩ : twistedRootGroup σ β) ∣ p := orderOf_dvd_of_pow_eq_one hxp
-  rcases (Nat.dvd_prime Fact.out).1 hdvd with h | h
-  · exact ⟨0, by rw [h, pow_zero]⟩
-  · exact ⟨1, by rw [h, pow_one]⟩
-
 section Rank
 
 variable (σ : K →+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
@@ -336,7 +296,7 @@ theorem centralTwoSplit_twistedD4 [Finite K] (σ : K →+* K) (hσ : ∀ c, σ (
   have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K _⟩
   have hX : ∀ γ ∈ (twistedDatum σ).roots,
       IsPGroup (ringChar K) ((twistedDatum σ).rootGroup γ) := fun γ hγ =>
-    isPGroup_twistedRootGroup σ hσ (isRoot_of_mem_twistedDatum_roots σ hγ)
+    HighestRoot.isPGroup_twistedD4_rootGroup σ hσ (isRoot_of_mem_twistedDatum_roots σ hγ)
   have hkF : ringChar (fixedField σ) ≠ 2 := by
     rw [ringChar.eq (fixedField σ) (ringChar K)]
     exact hk
@@ -375,3 +335,18 @@ theorem finite_and_centralTwoSplit_modelUniv_twistedD4 {p n e : ℕ} (hp2 : p �
     centralTwoSplit_twistedD4 _ hσ hk⟩
 
 end CFSG.ClassicalInvolution.ModelFacts
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcHigh
+open scoped MatrixGroups commutatorElement
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+
+public theorem finite_spinGroup_quadPlus_four (K : Type) [Field K] [Finite K] :
+    Finite (spinGroup (Spin.quadPlus 4 K)) := by
+  have : Nonempty (Fin 4 ⊕ Fin 4) := ⟨Sum.inl 0⟩
+  exact CFSG.ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _
+    coe_ker_spinMatrix_quadPlus
+
+end CFSG.LieType.SeitzGeneration.ExcHigh

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSubgroupSylowCounting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -58,14 +59,6 @@ theorem sylow_subgroupOf_extension_ambient_image [Finite G]
     exact (Subgroup.subgroupOfEquivOfLe_apply_coe hBK a).symm
   rw [hhom]
 
-theorem centralizer_in_subgroup_eq_ambient_restriction
-    (K : Subgroup G) (t : K) :
-    Subgroup.centralizer ({t} : Set K) =
-      (Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf K := by
-  ext a
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf]
-  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-
 theorem normalizer_in_subgroup_iff_ambient_image
     (K : Subgroup G) (U : Subgroup K) (t : K) :
     t ∈ Subgroup.normalizer (U : Set K) ↔
@@ -86,6 +79,6 @@ theorem conjugacyWithin_ambient_image_card_eq_internal_relIndex
   change (Subgroup.centralizer ({(t : G)} : Set G)).relIndex (U.map K.subtype) = _
   rw [← Subgroup.relIndex_comap]
   change ((Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf K).relIndex U = _
-  rw [← centralizer_in_subgroup_eq_ambient_restriction]
+  rw [← centralizer_subgroupOf_singleton]
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry

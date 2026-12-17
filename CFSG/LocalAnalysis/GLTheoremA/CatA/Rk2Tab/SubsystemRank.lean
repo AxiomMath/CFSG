@@ -72,30 +72,6 @@ section Product
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem card_comap_of_le_range {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
-    {H : Subgroup Y} (hH : H ≤ f.range) :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let f' : ↥(H.comap f) →* ↥H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hsurj : Function.Surjective f' := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hH hy
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f'.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f' hsurj).toEquiv] at h1
-  rw [h1, mul_comm]
-  congr 1
-  refine Nat.card_congr
-    { toFun := fun x => ⟨((x : ↥(H.comap f)) : X), ?_⟩
-      invFun := fun y => ⟨⟨y, ?_⟩, ?_⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-  · have h2 : f' x = 1 := x.2
-    exact congrArg Subtype.val h2
-  · rw [Subgroup.mem_comap, y.2]
-    exact H.one_mem
-  · apply Subtype.ext
-    exact y.2
-
 omit [Finite G] in
 theorem card_ker_noncommCoprod_dvd {A B : Subgroup G}
     (hcomm : ∀ x ∈ A, ∀ y ∈ B, Commute x y) :
@@ -205,5 +181,31 @@ theorem card_le_pow_add_of_le_sup_of_not_dvd_inf {p : ℕ} (hp : p.Prime) {A B :
   exact Nat.pow_le_pow_right hp.pos hEtr
 
 end Product
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Open
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+
+public theorem transfer_bound {τ : Tag} {K : Type} [Field K] {p k : ℕ}
+    {J : Set (Fin τ.rank)}
+    (h : ∀ E : Subgroup (ModGL τ K), E ≤ subsystemGroup τ K J → IsElemAbelian p E →
+      Nat.card E ≤ p ^ k) :
+    ∀ F : Subgroup (subsystemGroup τ K J), IsElemAbelian p F → Nat.card F ≤ p ^ k := by
+  intro F hF
+  have hF' : IsElemAbelian p (F.map (subsystemGroup τ K J).subtype) := hF.map _
+  have hcard : Nat.card (F.map (subsystemGroup τ K J).subtype) = Nat.card F :=
+    Subgroup.card_map_of_injective (subsystemGroup τ K J).subtype_injective
+  have hle : F.map (subsystemGroup τ K J).subtype ≤ subsystemGroup τ K J := by
+    simpa [Subgroup.range_subtype] using Subgroup.map_le_range (subsystemGroup τ K J).subtype F
+  rw [← hcard]
+  exact h _ hle hF'
 
 end CFSG.LocalAnalysis.GLTheoremA

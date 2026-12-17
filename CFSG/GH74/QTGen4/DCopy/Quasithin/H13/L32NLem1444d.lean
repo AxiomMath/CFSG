@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444a
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_setup2_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h12
     (hext : CFSG.IsExtraspecialPGroup 2 ↥(fsuU T V)) (h32 : Nat.card ↥(fsuU T V) = 2 ^ 5)
     (hV₂ : IsL32NPlane T V V₂) (hgP : g ∈ p128 T L V) (hgH : g ∉ l32nH T V) :
     ∃ D : HatModelU (fsuU T V), Setup2 G T L V V₂ g D := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨hVe, hV8, hVN, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hs := h.setting1282One_F4 h13322 hV hV₂

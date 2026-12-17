@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.FOC.Transfer
 import CFSG.RankThree.PartOne.S11c.Sec66TorusPSL
 import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.RankThree.PartOne.FOC
 
 open Subgroup CFSG
 open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut LocalRankLeTwo LocalRankAut)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 section Transport
 
@@ -81,7 +81,7 @@ theorem FieldInnerT.of_mulEquiv (e : T ≃* T') {p : ℕ} (hp : p.Prime) (h : Fi
     simp only [MulEquiv.symm_apply_apply]
     exact Subgroup.mem_normalizer_iff.mp hxN g
   · intro hmem
-    obtain ⟨a, ha, b, hb, hab⟩ := PlaneInner.exists_mul_of_mem_sup_centralizer hmem
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_centralizer' hmem
     apply hxnot
     have ha' : e.symm a ∈ E := Subgroup.mem_map_equiv.mp ha
     have hb' : e.symm b ∈ Subgroup.centralizer (E : Set T) := by
@@ -97,7 +97,7 @@ theorem FieldInnerT.of_mulEquiv (e : T ≃* T') {p : ℕ} (hp : p.Prime) (h : Fi
     rw [hx]
     exact Subgroup.mul_mem_sup ha' hb'
   · obtain ⟨t, n, f, hf, hmodel⟩ := hLie
-    exact ⟨t, n, f, hf, lieModel_of_mulEquiv
+    exact ⟨t, n, f, hf, Blueprint.LieModel.of_mulEquiv
       (Sec66T.centerQuotientCongr (Subgroup.equivMapOfInjective E e.toMonoidHom e.injective))
       hmodel⟩
 

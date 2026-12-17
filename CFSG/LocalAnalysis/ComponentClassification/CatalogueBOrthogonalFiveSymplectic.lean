@@ -52,7 +52,7 @@ instance symplecticKernelFinite : Finite (symplecticMultiplier (K := K)).ker :=
 theorem symplecticKernel_quasisimple (hodd : Odd (Nat.card K)) :
     CFSG.IsQuasisimple (symplecticMultiplier (K := K)).ker :=
   CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv symplecticKernelEquiv
+    (Open.IsQuasisimple.of_mulEquiv symplecticKernelEquiv
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (CatalogueBAlternatingIsometry.symplectic_quasisimple K 2 (by decide) hodd
           (Or.inl (by decide)))))

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K159H.O3Phi
 public import CFSG.RankThree.PartOne.K159H.O3Group
 import CFSG.RankThree.PartOne.KFCL.L4Block
+import CFSG.Mathlib.Data.Fin.Basic
 
 public noncomputable section
 
@@ -14,9 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail CFSG.LocalAnalysis.Compo
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] {A : Type} [AddCommGroup A] [Module K A] {r : ℕ}
-
-theorem sl2_isSimpleGroup [CharP K 2] (h4 : 4 ≤ Nat.card K) : IsSimpleGroup SL(2, K) :=
-  CFSG.RankThree.PartOne.KFCL.L4.sl2_isSimpleGroup h4
 
 theorem sl2_isPerfect [CharP K 2] (h4 : 4 ≤ Nat.card K) : Group.IsPerfect SL(2, K) := by
   classical
@@ -148,7 +146,7 @@ theorem isSimpleGroup_Blong (hab : coordIdx a ≠ coordIdx b) (h4 : 4 ≤ Nat.ca
   have e : SL(2, K) ≃* ↥(Blong qA a b) :=
     (MonoidHom.ofInjective (PhiH_injective (K := K) (A := A) hab)).trans
       (MulEquiv.subgroupCongr (PhiH_range hab))
-  have := sl2_isSimpleGroup (K := K) h4
+  have := Quasithin.H.Om4.sl2_isSimple (K := K) h4
   exact e.symm.isSimpleGroup
 
 theorem Blong_perfect (hab : coordIdx a ≠ coordIdx b) (h4 : 4 ≤ Nat.card K) :
@@ -164,16 +162,16 @@ omit [CharP K 2] in
 theorem phi_hypVec_other (hab : coordIdx a ≠ coordIdx b) (g : Matrix (Fin 2) (Fin 2) K) {c : Fin r ⊕ Fin r}
     (hca : c ≠ a) (hcb : c ≠ b) (hca' : c ≠ a.swap) (hcb' : c ≠ b.swap) :
     phi (A := A) a b g (hypVec K A c) = hypVec K A c := by
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h2'' : a.swap ≠ a := swap_ne_self'' a
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h2'' : a.swap ≠ a := swap_ne_self a
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   have h3' : b.swap ≠ a := h3.symm
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   have h4' : a.swap ≠ b := h4.symm
-  have h5' : b ≠ b.swap := (swap_ne_self'' b).symm
-  have h5 : b.swap ≠ b := swap_ne_self'' b
+  have h5' : b ≠ b.swap := (swap_ne_self b).symm
+  have h5 : b.swap ≠ b := swap_ne_self b
   have h6 : a.swap ≠ b.swap := fun e => h1 (by simpa using congrArg Sum.swap e)
   have h6' : b.swap ≠ a.swap := h6.symm
   refine Prod.ext (funext fun c' => ?_) rfl
@@ -195,16 +193,16 @@ theorem phi_hypVec_other (hab : coordIdx a ≠ coordIdx b) (g : Matrix (Fin 2) (
 theorem torH_mem_Blong_iff (hab : coordIdx a ≠ coordIdx b) (d : Fin r → Kˣ) :
     torH K A r d ∈ Blong qA a b ↔
       (∀ c, c ≠ a → c ≠ b → c ≠ a.swap → c ≠ b.swap → wt d c = 1) ∧ wt d a * wt d b = 1 := by
-  have h1 : a ≠ b := ne_of_coordIdx' hab
+  have h1 : a ≠ b := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_of_coordIdx_ne hab
   have h1' : b ≠ a := h1.symm
-  have h2' : a ≠ a.swap := (swap_ne_self'' a).symm
-  have h2'' : a.swap ≠ a := swap_ne_self'' a
-  have h3 : a ≠ b.swap := ne_swap_of_coordIdx' hab
+  have h2' : a ≠ a.swap := (swap_ne_self a).symm
+  have h2'' : a.swap ≠ a := swap_ne_self a
+  have h3 : a ≠ b.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne hab
   have h3' : b.swap ≠ a := h3.symm
-  have h4 : b ≠ a.swap := ne_swap_of_coordIdx' (Ne.symm hab)
+  have h4 : b ≠ a.swap := CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.ne_swap_of_coordIdx_ne (Ne.symm hab)
   have h4' : a.swap ≠ b := h4.symm
-  have h5' : b ≠ b.swap := (swap_ne_self'' b).symm
-  have h5 : b.swap ≠ b := swap_ne_self'' b
+  have h5' : b ≠ b.swap := (swap_ne_self b).symm
+  have h5 : b.swap ≠ b := swap_ne_self b
   have h6 : a.swap ≠ b.swap := fun e => h1 (by simpa using congrArg Sum.swap e)
   have h6' : b.swap ≠ a.swap := h6.symm
   rw [← PhiH_range hab]

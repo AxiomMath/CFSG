@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem519
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,8 +38,8 @@ theorem stmt5_1_19_of_inputs_F4 (h513 : Stmt5_1_3_F4) (h515 : Stmt5_1_15_F4) (h5
     refine (Subgroup.eq_of_le_of_card_ge hD₃ ?_).symm
     rw [hDcard, h3, hn2]
     norm_num
-  obtain ⟨d, hdD₃, hd1⟩ := exists_ne_one_of_card_prime Nat.prime_three h3
-  have hd3 := pow_three_of_mem_of_card_three h3 hdD₃
+  obtain ⟨d, hdD₃, hd1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_three h3
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hdD₃
   have hdD : d ∈ D := hD₃ hdD₃
   have hdBorel : d ∈ borelL T L := hN.2.1.1 hdD
   have hdL : d ∈ L := hdBorel.1
@@ -65,11 +68,11 @@ theorem stmt5_1_19_of_inputs_F4 (h513 : Stmt5_1_3_F4) (h515 : Stmt5_1_15_F4) (h5
     obtain ⟨W₁, W₂, hLW₁, hLW₂, hinf, hsup, hN₁, hN₂⟩ := hc1
     have hW₂N : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := by
       intro y hy
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       have hxV : x ∈ V := hsup ▸ Subgroup.mem_sup_left hx
       have hyV : y ∈ V := hsup ▸ Subgroup.mem_sup_right hy
-      rw [comm_of_mem_of_isElemAbelian hred.2.2.1 hyV hxV, mul_assoc, mul_inv_cancel, mul_one]
+      rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hred.2.2.1 hyV hxV, mul_assoc, mul_inv_cancel, mul_one]
       exact hx
     have hset : ((W₁ ⊔ W₂ : Subgroup G) : Set G) = (W₁ : Set G) * (W₂ : Set G) :=
       Subgroup.coe_mul_of_right_le_normalizer_left _ _ hW₂N
@@ -122,11 +125,11 @@ theorem stmt5_1_19_of_inputs_F4 (h513 : Stmt5_1_3_F4) (h515 : Stmt5_1_15_F4) (h5
       rw [e]
       exact V.mul_mem hv this
     have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-      le_normalizer_commutator_of hTV hh.T_le_normalizer
+      A5.le_normalizer_commutator hTV hh.T_le_normalizer
     have hTC : T ≤ Subgroup.normalizer
         ((W ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
       intro t ht
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro c hc
       obtain ⟨hcW, hcL⟩ := Subgroup.mem_inf.mp hc
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hTW ht) c).mp hcW, ?_⟩
@@ -167,7 +170,7 @@ theorem stmt5_1_19_of_inputs_F4 (h513 : Stmt5_1_3_F4) (h515 : Stmt5_1_15_F4) (h5
       have hord : orderOf d = 3 := orderOf_eq_prime hd3 hd1
       have hzC : z ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
         Subgroup.centralizer_le (fun x hx => (Subgroup.mem_inf.mp hx).1)
-          (quasithinOmegaOneCenter_le_inf T hzZ).2
+          (SzF53B2.B2Base.zb_le_S T hzZ).2
       exact hz1 (hOrth G L V (T ⊓ L) m d z (hnm ▸ hc4) hme hS hCV hdBorel hord hzV hzC
         (hdfix z hzZ))
     have hmod : n % 4 = 2 := by

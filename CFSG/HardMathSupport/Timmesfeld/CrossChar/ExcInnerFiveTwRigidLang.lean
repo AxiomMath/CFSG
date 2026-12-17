@@ -68,7 +68,7 @@ theorem mem_bigComponentSet_of_twistedSL2 {τ : Tag} {L : Type} [Field L] [IsAlg
     rw [← hXp]
     exact Subgroup.commutator_mono (le_inf hXspan hXΓ) (le_inf hXspan hXΓ)
   have hRΓ : rationalComponent S.ρ S.Γ (rootCharHom a) i₀ ≤ S.Γ :=
-    (commutator_self_le_self _).trans inf_le_right
+    (Subgroup.commutator_le_self _).trans inf_le_right
   have : Finite (rationalComponent S.ρ S.Γ (rootCharHom a) i₀) :=
     Finite.of_injective (Subgroup.inclusion hRΓ) (Subgroup.inclusion_injective hRΓ)
   obtain ⟨ζ, hζord, hζq⟩ := exists_orderOf_eq_of_dvd_card_add_one K₀ (L := L) hpK₀
@@ -130,19 +130,11 @@ theorem twistedE6LangTorusPlaneBalance_neg_of_components (v : WeylGroup TwistTag
       exact setupRigid_twistedE6_neg hℓ hf hK hσ hFr hv hg0C hg0 hq4 hq8 hp2 hpq1 S hSD)
     hsub hin hsu htw hex
 
-theorem toMat_twE6TwoMat : toMat TwistTag.E6.tag.rank twE6TwoMat = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-theorem twE6PhiTwoWeyl_smul_neg (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    twE6PhiTwoWeyl • x = -permLattice TwistTag.E6.perm x := by
-  rw [twE6PhiTwoWeyl_smul, toMat_twE6TwoMat, Matrix.neg_mulVec, Matrix.one_mulVec]
-
 theorem twistedE6LangTorusPlaneBalance_two_five_of_components (hsub : LangSubnormal)
     (hin : LangComponentsQuasisimple .inner) (hsu : LangComponentsQuasisimple .suN)
     (htw : LangComponentsQuasisimple .twoD) (hex : LangComponentsQuasisimple .exc) :
     TwistedE6LangTorusPlaneBalance twE6PhiTwoWeyl 5 fun q => 5 ∣ q + 1 :=
-  twistedE6LangTorusPlaneBalance_neg_of_components twE6PhiTwoWeyl twE6PhiTwoWeyl_smul_neg
+  twistedE6LangTorusPlaneBalance_neg_of_components twE6PhiTwoWeyl StandardType.ExcFrames.twE6PhiTwoWeyl_smul_neg'
     Nat.prime_five (by norm_num) (fun q _ (hq : 5 ∣ q + 1) =>
       ⟨by omega, Or.inl le_rfl, hq, by omega, by omega⟩) hsub hin hsu htw hex
 

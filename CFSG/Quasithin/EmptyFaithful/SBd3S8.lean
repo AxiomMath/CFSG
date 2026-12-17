@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd3S8Enum
 public import CFSG.Quasithin.EmptyFaithful.SBd3Transport
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -376,7 +377,7 @@ theorem s8_std {K D : Subgroup S8} (hK : IsMaxParabolic2 (alternatingGroup (Fin 
 theorem pCoreOf_map_XS (c : S8 ≃* S8) (K Sb : Subgroup S8) :
     pCoreOf 2 (oPrimeResidualOf 3 (K.map c.toMonoidHom) ⊔ Sb.map c.toMonoidHom) =
       (pCoreOf 2 (oPrimeResidualOf 3 K ⊔ Sb)).map c.toMonoidHom := by
-  rw [← SBd3T.map_oPrimeResidualOf c.toMonoidHom 3 Nat.prime_three K, ← Subgroup.map_sup,
+  rw [← A38c5.map_oPrimeResidualOf c.toMonoidHom 3 Nat.prime_three K, ← Subgroup.map_sup,
     pCoreOf_map_mulEquiv]
 
 theorem s8_irreducible {Λ K Sb D : Subgroup S8} (hΛn : Λ.Normal) (hΛp : ⁅Λ, Λ⁆ = Λ)
@@ -405,16 +406,16 @@ theorem s8_irreducible {Λ K Sb D : Subgroup S8} (hΛn : Λ.Normal) (hΛp : ⁅�
     rwa [hA] at this
   have hT : Tstd ≤ Subgroup.normalizer ((K.map c.toMonoidHom : Subgroup S8) : Set S8) := by
     rw [← hSb]
-    exact (SBd3T.map_le_normalizer_map_iff c.toMonoidHom hcinj _ _).2 hSK
+    exact (SimsD1.TransGrp.le_normalizer_map_iff c.toMonoidHom hcinj _ _).2 hSK
   have hD1' : D.map c.toMonoidHom ≤
       pCoreOf 2 (oPrimeResidualOf 3 (K.map c.toMonoidHom) ⊔ Tstd) := by
     rw [← hSb, pCoreOf_map_XS]
     exact Subgroup.map_mono hD1
   have hD2' : oPrimeResidualOf 3 (K.map c.toMonoidHom) ⊔ Tstd ≤
       Subgroup.normalizer ((D.map c.toMonoidHom : Subgroup S8) : Set S8) := by
-    rw [← hSb, ← SBd3T.map_oPrimeResidualOf c.toMonoidHom 3 Nat.prime_three K,
+    rw [← hSb, ← A38c5.map_oPrimeResidualOf c.toMonoidHom 3 Nat.prime_three K,
       ← Subgroup.map_sup]
-    exact (SBd3T.map_le_normalizer_map_iff c.toMonoidHom hcinj _ _).2 hD2
+    exact (SimsD1.TransGrp.le_normalizer_map_iff c.toMonoidHom hcinj _ _).2 hD2
   rcases s8_std hK' hT hD1' hD2' with h | h
   · left
     apply Subgroup.map_injective hcinj

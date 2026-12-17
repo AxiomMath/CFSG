@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -94,7 +96,7 @@ theorem le_centralizer_or_le_of_inner {K Y₀ : Subgroup Y} [K.Normal] (σ : I�
   right
   set C := centralizer (K : Set Y) with hCdef
   have : C.Normal := by rw [hCdef]; infer_instance
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hσC : (CFSG.pCore 2 I₀).map σ ≤ C := (map_pCore_two_le_pCoreOf σ hσs).trans hO2
   have hrkC' : CFSG.Open.pRank 3 C ≤ 1 := by
     rwa [CFSG.SectionRank.pRank_coe_eq_openPRank] at hrkC

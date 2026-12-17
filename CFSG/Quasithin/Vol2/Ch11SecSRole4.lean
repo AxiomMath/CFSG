@@ -29,7 +29,7 @@ theorem lOf_two_eq_J (hPT : FactParabTwo) (hLevi : FactL34Levi) (hT : FactPGL34T
   have hSI : QuasithinUnique.IsSylowTwoOf (T ⊓ J) J :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer hJ.normal)
-  have hOT : pCoreOf 2 J ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSI).trans inf_le_left
+  have hOT : pCoreOf 2 J ≤ T := (F53Push.pCoreOf_le_of_sylow hSI).trans inf_le_left
   have hL₁J : LOf J U₁ ≤ J := (perfectCore_le _).trans inf_le_left
   have hL₂J' : LOf J U₂ ≤ J := (perfectCore_le _).trans inf_le_left
   obtain ⟨cJ, -, -⟩ := cartan_of hC hN hG2 h1102 hJ hU₁ hU₂ hcart

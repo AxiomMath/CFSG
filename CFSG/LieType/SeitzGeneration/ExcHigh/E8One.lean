@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E6Low
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,7 +110,7 @@ theorem seitzExcHighE8One_of_ge_seven :
   rintro ⟨d, hv⟩ p hp hp2 hpd hex E hE hc ⟨hin, hF, ⟨⟨-, q, hdq, -, hord⟩, hp7⟩, hr, hn⟩
   obtain rfl : d = .E8 q := hdq
   refine absurd (normalizesRSubgroup_E8_of_dvd_sub_one q hv hp hp7
-    (dvd_sub_one_of_orderOf_eq_one ?_ hord) (IsPGroup.of_card hc) hin) hn
+    (dvd_sub_one_of_orderOf_eq_one' ?_ hord) (IsPGroup.of_card hc) hin) hn
   rw [PrimePower.card_def]
   exact Nat.one_le_pow _ _ q.prime_p.pos
 

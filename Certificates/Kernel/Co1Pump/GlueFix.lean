@@ -27,14 +27,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -43,13 +35,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -59,15 +46,16 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+import CFSG.Certificates.Kernel.SporSch.Co1FullSound
+import Certificates.Kernel.Co1FiveL.GlueT
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -81,33 +69,22 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 open CFSG.KC.Co1Pairs CFSG.KD.Co1Pairs CFSG.KD.Co1PumpFix CertificateChecks.KernelCo1Pairs
 open CFSG.Sporadic.SmallF2 (toVecD toVecD_injective rowsMatrix rowsMatrix_mulVec toVecD_xor)
 open CFSG.Sporadic.Co1Block (certX ncard_certX mulVec_mem_certX certX_finite)
-open CFSG.KS.Co1PumpFix (entsK_sound grayWs blockOK_sound)
+open CFSG.KS.Co1PumpFix (grayWs blockOK_sound)
 open scoped Matrix
-
-theorem actK_lt' (X v : Nat) : actK X v < 2 ^ 24 := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [ActL.actK_eq_foldr, ActL.testBit_foldr_or]
-  have : ¬ i < 24 := by omega
-  simp [this]
-
-theorem rows_mulVec (M v : ℕ) :
-    rowsMatrix 24 (unpack 24 24 M) *ᵥ toVecD 24 v = toVecD 24 (actK M v) := by
-  rw [rowsMatrix_mulVec, ActL.vecMulN_unpack]
 
 theorem fix_facts {M J : ℕ} {F : List (ℕ × ℕ × ℕ)} (h : entsK M J F 0 = true) :
     Nat.card ↥{v : Vec24 | rowsMatrix 24 (unpack 24 24 M) *ᵥ v = v} = 2 ^ popK J ∧
       ∀ (S : Set Vec24) (mem : ℕ → Bool), (∀ x < 2 ^ 24, mem x = true ↔ toVecD 24 x ∈ S) →
         (S ∩ {v : Vec24 | rowsMatrix 24 (unpack 24 24 M) *ᵥ v = v}).ncard =
           cntK mem J F 0 0 0 := by
-  obtain ⟨L, hnd, hlen, hlt, hiff, hcnt⟩ := entsK_sound h
+  obtain ⟨L, hnd, hlen, hlt, hiff, hcnt⟩ := CFSG.KS.Co1PumpFix.entsK_fixed h
   have hfix : ∀ v : Vec24, rowsMatrix 24 (unpack 24 24 M) *ᵥ v = v ↔ ∃ x ∈ L, toVecD 24 x = v := by
     intro v
     obtain ⟨x, hx, rfl⟩ := CFSG.KC.Co1Orb.toVecD_surj24 v
-    rw [rows_mulVec]
+    rw [SporSch.M24.actK_sound]
     constructor
     · intro e
-      exact ⟨x, (hiff x hx).1 (toVecD_injective (actK_lt' M x) hx e), rfl⟩
+      exact ⟨x, (hiff x hx).1 (toVecD_injective (CFSG.KS.SporSch.M24.actK_lt M x) hx e), rfl⟩
     · rintro ⟨y, hy, e⟩
       rw [← toVecD_injective (hlt y hy) hx e, (hiff y (hlt y hy)).2 hy]
   have hinj : ∀ P : ℕ → Prop, Set.InjOn (toVecD 24) {x | x ∈ L ∧ P x} :=
@@ -245,7 +222,7 @@ theorem w_facts :
           {v : Vec24 | rowsMatrix 24 (unpack 24 24 R2) *ᵥ v = v} := by
         rintro _ (⟨w, hw, rfl⟩ | rfl)
         · change _ = _
-          rw [rows_mulVec, (hws w hw).1]
+          rw [SporSch.M24.actK_sound, (hws w hw).1]
         · exact hv
       have hfin : {v : Vec24 | rowsMatrix 24 (unpack 24 24 R2) *ᵥ v = v}.Finite := Set.toFinite _
       have hle := Set.ncard_le_ncard hsub hfin
@@ -263,7 +240,7 @@ theorem w_facts :
       rw [e2, Set.ncard_coe_finset, List.toFinset_card_of_nodup wsW_nodup, wsW_length] at hle
       omega
     · rintro ⟨w, hw, rfl⟩
-      rw [rows_mulVec, (hws w hw).1]
+      rw [SporSch.M24.actK_sound, (hws w hw).1]
   obtain ⟨S, hI, hcard, hblk⟩ := ch36909orb
   have hS := mem_certX_iff_orb hI.2 hcard
   intro x hx hxW
@@ -296,9 +273,6 @@ theorem w_facts :
     _ ≤ _ := Set.ncard_image_le (Set.toFinite _)
     _ = _ := Set.ncard_coe_finset _
     _ ≤ 9 := h9
-
-theorem gRows_eq' : Co1F.gRows = CertificateChecks.KernelCo1FiveK.rs :=
-  congrArg Prod.fst CertificateChecks.KernelCo1FiveK.gDag_eq
 
 theorem aw_nil (Js : List ℕ) (k : ℕ) : ch36909aw [] Js k = Nat.beq k 125 := rfl
 
@@ -337,7 +311,7 @@ theorem a0_facts : ∀ k < 125, k ≠ 0 →
         < 27 ∨
       54 < (certX ∩ {v : Vec24 | rowsMatrix 24 (Timmesfeld.Co1Five.a0Row Co1F.gRows k) *ᵥ v = v}).ncard) := by
   intro k hk hk0
-  rw [gRows_eq', CertificateChecks.KernelCo1FiveK.AT_eq hk]
+  rw [KernelCo1FiveL.gRows_eq, CertificateChecks.KernelCo1FiveK.AT_eq hk]
   obtain ⟨J, F, h⟩ := aw_spec FA JA 1 ch36909a k (by omega) hk
   have h' : (entsK (CertificateChecks.KernelCo1FiveK.AT k) J F 0 && (Nat.ble (popK J) 8 &&
       CFSG.KC.F2Set24.strict (cntK ch36909X J F 0 0 0) fun n =>

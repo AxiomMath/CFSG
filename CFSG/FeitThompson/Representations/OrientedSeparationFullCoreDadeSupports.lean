@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Representations.DadeMapWellDefinedLinear
 import CFSG.FeitThompson.Representations.EqualDegreeBlocksImagesSupportedPairs
 import CFSG.FeitThompson.Representations.DadeMapPreservesGenChars
 import CFSG.FeitThompson.Representations.DadeMapPreservesInnerProduct
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 public section
 
@@ -19,14 +20,6 @@ open scoped ComplexConjugate
 noncomputable section
 
 variable {G : Type*} [Group G] {L : Subgroup G}
-
-theorem eq_zero_of_mem_span_of_forall_eq_zero {α : Type*} {S : Set (α → ℂ)} {x : α}
-    (hS : ∀ s ∈ S, s x = 0) {f : α → ℂ} (hf : f ∈ Submodule.span ℤ S) : f x = 0 := by
-  have h : Submodule.span ℤ S ≤ LinearMap.ker (LinearMap.proj x : (α → ℂ) →ₗ[ℤ] ℂ) := by
-    rw [Submodule.span_le]
-    intro g hg
-    simpa using hS g hg
-  simpa using h hf
 
 def dadeMapFun (L : Subgroup G) (A : Set G) (J : G → Subgroup G) (f : ↥L → ℂ) : G → ℂ :=
   dadeSupportExtension A J (extendByZero L f)
@@ -151,7 +144,7 @@ theorem mem_dadeDomain_of_mem_charSpanZero_irrDetect [Finite G] [Finite ↥L]
   intro x hx
   by_cases hx1 : x = 1
   · rw [hx1]; exact h1
-  · refine eq_zero_of_mem_span_of_forall_eq_zero (fun χ hχ => ?_) hspan
+  · refine apply_eq_zero_of_mem_span_int (fun χ hχ => ?_) hspan
     refine eq_zero_of_notMem_insert_one_coreCentralizerSupport hχ ?_
     simp only [Set.mem_insert_iff]
     push Not

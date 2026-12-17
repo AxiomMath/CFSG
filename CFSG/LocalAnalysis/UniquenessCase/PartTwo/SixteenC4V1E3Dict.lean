@@ -16,66 +16,12 @@ variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {V L : Subgroup G} {hV : IsElemAbelian 2 V}
 
 omit [Finite G] in
-private theorem s16c4v1e3_commutator_le_of_le_stabTil {V₀ V X : Subgroup G}
-    (hX : X ≤ stabTil V₀ V) : ⁅V, X⁆ ≤ V :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp
-    (hX.trans (stabTil_le_normalizer V₀ V))
-
-omit [Finite G] in
-private theorem s16c4v1e3_mkTil_commutator_mem_commSub {V₀ V X : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hX : X ≤ stabTil V₀ V)
-    {W : Subgroup (Vtil V₀ V hV)} {v x : G} (hv : v ∈ V) (hx : x ∈ X)
-    (hW : mkTil V₀ V hV (IntMod.mk hV ⟨v, hv⟩) ∈ W) :
-    mkTil V₀ V hV (IntMod.mk hV ⟨⁅v, x⁆, s16c4v1e3_commutator_le_of_le_stabTil hX
-      (Subgroup.commutator_mem_commutator hv hx)⟩) ∈
-      commSub W (barSub V₀ V hV X) := by
-  classical
-  have hcommV : ⁅V, X⁆ ≤ V := s16c4v1e3_commutator_le_of_le_stabTil hX
-  have hsq : ∀ w : Vtil V₀ V hV, w⁻¹ = w := by
-    intro w
-    obtain ⟨y, rfl⟩ := mkTil_surjective V₀ V hV w
-    have h2 : (mkTil V₀ V hV y) ^ 2 = 1 := by
-      rw [← map_pow, IntMod.sq_eq_one y, map_one]
-    rw [pow_two] at h2
-    exact inv_eq_of_mul_eq_one_right h2
-  have hmul : ∀ a b : Vtil V₀ V hV, a * b = b * a := fun a b => mul_comm a b
-  set xb : MulAut (Vtil V₀ V hV) := actTil V₀ V hV ⟨x, hX hx⟩ with hxb
-  set a : Vtil V₀ V hV := mkTil V₀ V hV (IntMod.mk hV ⟨v, hv⟩) with ha
-  have hmem3 : x * v⁻¹ * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer V₀ V (hX hx)) v⁻¹).1 (V.inv_mem hv)
-  have hc : mkTil V₀ V hV (IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩) = xb a⁻¹ := by
-    rw [hxb, ha, ← map_inv, actTil_mk]
-    rw [show (actStab V₀ V hV ⟨x, hX hx⟩) (IntMod.mk hV ⟨v, hv⟩)⁻¹ =
-        IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩ from by
-      rw [map_inv]
-      apply IntMod.val_injective
-      rw [IntMod.val_inv, actStab_apply_val]
-      group
-      rfl]
-  have h1 : ⁅v, x⁆ = v * (x * v⁻¹ * x⁻¹) := by rw [commutatorElement_def]; group
-  have hval : v * (x * v⁻¹ * x⁻¹) ∈ V := V.mul_mem hv hmem3
-  have h2 : mkTil V₀ V hV (IntMod.mk hV ⟨⁅v, x⁆, hcommV
-      (Subgroup.commutator_mem_commutator hv hx)⟩) = xb a * a⁻¹ := by
-    have h3 : IntMod.mk hV ⟨⁅v, x⁆, hcommV
-        (Subgroup.commutator_mem_commutator hv hx)⟩ =
-        IntMod.mk hV ⟨v * (x * v⁻¹ * x⁻¹), hval⟩ := Subtype.ext h1
-    rw [h3]
-    have h4 : IntMod.mk hV ⟨v * (x * v⁻¹ * x⁻¹), hval⟩ =
-        IntMod.mk hV ⟨v, hv⟩ * IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩ := rfl
-    rw [h4, map_mul, hc]
-    simp only [hsq]
-    change a * xb a = xb a * a
-    exact hmul a (xb a)
-  rw [h2]
-  exact Subgroup.subset_closure ⟨xb, actTil_mem_barSub V₀ V hV hx (hX hx), a, hW, rfl⟩
-
-omit [Finite G] in
 private theorem s16c4v1e3_imgTil_commutator_eq_commSub {V₀ V A X : Subgroup G}
     (hV : IsElemAbelian 2 V) (hA : A ≤ V) (hX : X ≤ stabTil V₀ V) :
     imgTil V₀ V hV ⁅A, X⁆ = commSub (imgTil V₀ V hV A) (barSub V₀ V hV X) := by
   classical
   have hcommV : ⁅A, X⁆ ≤ V := (Subgroup.commutator_mono hA le_rfl).trans
-    (s16c4v1e3_commutator_le_of_le_stabTil hX)
+    (S18.commutator_le_of_le_stabTil_general hX)
   apply le_antisymm
   · rw [imgTil, Subgroup.map_le_iff_le_comap]
     intro w hw

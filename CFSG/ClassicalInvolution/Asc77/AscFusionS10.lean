@@ -16,7 +16,7 @@ open scoped commutatorElement
 theorem diagCentral (p f : ℕ) [Fact p.Prime] : DiagCentral p f := by
   intro G _ _ _ hnab hp2 hq K₀ z₀ h₀ hbelow K hK z hKz J hJ t hJt hne hzt hzJ htK q hqK hq2 hcomm
   have hKne : K ≠ conjSub t K := fun h =>
-    htK (AscHypOmega.mem_normalizer_of_conjSub_eq h.symm)
+    htK (ih8_mem_normalizer_of_conjSub_eq h.symm)
   exact diag_centralizes_of_bad hp2 hq h₀ hK hKz hJt.sq hzt.symm hKne hJ hJt hqK hq2 hcomm hzJ
     fun x hxJ hx4 hxz => htK (bstar hp2 hq h₀ hJ hK hJt hKz hxJ hx4 hxz.symm)
 

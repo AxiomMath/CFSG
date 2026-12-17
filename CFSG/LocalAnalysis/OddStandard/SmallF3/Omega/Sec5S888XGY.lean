@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GY2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888E2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -31,32 +34,6 @@ private lemma s888_pow_sub_two_le_of_mul_le {n k t : ℕ} (ht : 0 < t)
     exact Nat.le_of_mul_le_mul_left h2 (Nat.pow_pos (by norm_num))
   · rw [Nat.sub_eq_zero_of_le (by omega : n ≤ 2 * k), pow_zero]
     exact ht
-
-private lemma s888_relIndex_pos {Y : Type*} [Group Y] [Finite Y] (H K : Subgroup Y) :
-    0 < H.relIndex K := by
-  have h := Subgroup.relIndex_mul_card (H := H) (K := K)
-  have hK : Nat.card K ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨⟨1, K.one_mem⟩⟩, inferInstance⟩
-  by_contra hle
-  have hz : H.relIndex K = 0 := Nat.eq_zero_of_not_pos hle
-  rw [hz, zero_mul] at h
-  exact hK h.symm
-
-private lemma s888_card_pos {Y : Type*} [Group Y] [Finite Y] (H : Subgroup Y) :
-    0 < Nat.card H :=
-  Nat.pos_of_ne_zero (Nat.card_ne_zero.mpr ⟨⟨⟨1, H.one_mem⟩⟩, inferInstance⟩)
-
-private lemma s888_conjugate_injective {Y : Type*} [Group Y] (g : Y) :
-    Function.Injective fun H : Subgroup Y => CFSG.conjugate H g := by
-  intro A B h
-  exact Subgroup.map_injective (MulAut.conj g⁻¹).injective h
-
-private lemma s888_relIndex_conjugate {Y : Type*} [Group Y] (A B : Subgroup Y) (g : Y) :
-    (CFSG.conjugate A g).relIndex (CFSG.conjugate B g) = A.relIndex B :=
-  Subgroup.relIndex_map_map_of_injective A B (MulAut.conj g⁻¹).injective
-
-private lemma s888_card_conjugate {Y : Type*} [Group Y] (A : Subgroup Y) (g : Y) :
-    Nat.card (CFSG.conjugate A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
 private lemma s888_card_inf_centralizer {Y : Type*} [Group Y] (u : Y) (V : Subgroup Y) :
     Nat.card ↥(V ⊓ centralizer ({u} : Set Y)) =
@@ -133,14 +110,14 @@ theorem exists_member_of_conj [Finite X] (hS : PlaneSys V W) {T : Subgroup X}
     have h1 : Xm ⊓ V = CFSG.conjugate V₀ g := by
       rw [inf_comm]; exact hinter
     rw [h1, hXmdef]
-    exact (s888_relIndex_conjugate V₀ V₂ g).trans hV0V2
+    exact (Quasithin.H13.A7.relIndex_conjugate_conjugate V₀ V₂ g).trans hV0V2
   set CV : Subgroup X := V ⊓ centralizer ({u} : Set X) with hCVdef
   have hV₀C' : V₀ ≤ CV := by rw [hCVdef]; exact hV₀C
   have hCV₂' : CV ≤ V₂ := by rw [hCVdef]; exact hCV₂
   have hCVleV : CV ≤ V := hCV₂'.trans hV₂V
   have hidx' : V₂.relIndex V * V₀.relIndex CV ≤ V₀.relIndex CV * V₀.relIndex CV := by
     rw [hCVdef]; exact hidx
-  have hcpos : 0 < V₀.relIndex CV := s888_relIndex_pos V₀ CV
+  have hcpos : 0 < V₀.relIndex CV := relIndex_pos_of_finite V₀ CV
   have ha_le_c : V₂.relIndex V ≤ V₀.relIndex CV :=
     Nat.le_of_mul_le_mul_right hidx' hcpos
   have hrelC : V₀.relIndex CV * CV.relIndex V₂ = 2 ^ k := by
@@ -160,9 +137,9 @@ theorem exists_member_of_conj [Finite X] (hS : PlaneSys V W) {T : Subgroup X}
       rw [← hcvcard]
       exact Nat.mul_le_mul_right _ hCVle
     exact s888_pow_sub_le_of_mul_le hk8 h2
-  have hV0pos : 0 < Nat.card V₀ := s888_card_pos V₀
+  have hV0pos : 0 < Nat.card V₀ := Quasithin.card_subgroup_pos V₀
   have hc2one : 1 ≤ CV.relIndex V₂ :=
-    Nat.one_le_iff_ne_zero.mpr (ne_of_gt (s888_relIndex_pos CV V₂))
+    Nat.one_le_iff_ne_zero.mpr (ne_of_gt (relIndex_pos_of_finite CV V₂))
   have hb_le : V₀.relIndex CV ≤ 2 ^ k := by
     calc V₀.relIndex CV = V₀.relIndex CV * 1 := (mul_one _).symm
       _ ≤ V₀.relIndex CV * CV.relIndex V₂ := Nat.mul_le_mul_left _ hc2one
@@ -190,7 +167,7 @@ theorem exists_member_of_conj [Finite X] (hS : PlaneSys V W) {T : Subgroup X}
     exact hcardCV
   · have h1 : Xm ⊓ V = CFSG.conjugate V₀ g := by
       rw [inf_comm]; exact hinter
-    rw [h1, s888_card_conjugate]
+    rw [h1, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     exact hV0bound
 
 end CFSG.OddStandard.SmallF3.Omega

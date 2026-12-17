@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Rank2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -27,8 +29,8 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
       ∀ v ∈ LinearMap.ker (eCyc ρ z), G v = v) :
     ∀ v, G v = v := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
-  have h2 : ∀ v : V, v + v = 0 := two_smul_eq_zero K
+  have : CharP K 2 := charP_two_of_card_two' hK
+  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_mod K
   set r₀ := finrank K (LinearMap.range (e0 ρ)) with hr₀def
   set r : Z3 → ℕ := fun φ => finrank K (LinearMap.range (isoP ρ φ)) with hrdef
   have hr₀ : Even r₀ := by rw [hr₀def, range_e0]; exact hp0
@@ -237,7 +239,7 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
       · push Not at hbig
         have hcomm_le : commSpace G ≤ LinearMap.range (e0 ρ) := by
           rintro _ ⟨w, rfl⟩
-          rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hdecomp w]
+          rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, hdecomp w]
           exact Submodule.sub_mem _ (hGW _ ⟨w, rfl⟩) ⟨w, rfl⟩
         have hle := Submodule.finrank_mono hcomm_le
         have hm1 : finrank K (commSpace G) ≠ 1 := by
@@ -267,7 +269,7 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
               obtain ⟨x, hx⟩ := mem_commSpace.1 hu
               refine ⟨⟨e0 ρ x, ⟨x, rfl⟩⟩, Subtype.ext ?_⟩
               change (G : V →ₗ[K] V) (e0 ρ x) - e0 ρ x = u
-              rw [LinearEquiv.coe_coe, ← hdecomp x, hx]
+              rw [LinearEquiv.coe_toLinearMap, ← hdecomp x, hx]
             have hinjf : Function.Injective f := LinearMap.injective_iff_surjective.2 hsurj
             have h1 : f ⟨w, hw⟩ = 0 := Subtype.ext (by
               change (G : V →ₗ[K] V) w - w = 0

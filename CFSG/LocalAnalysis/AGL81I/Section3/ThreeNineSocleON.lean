@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSocleCore
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporON
-public import Certificates.Certificate5185
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523ON.CentralizerM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import Certificates.Data.CFSGNative.PSL3Four.L34Ord
 
 public section
 
@@ -23,9 +25,9 @@ theorem nonempty_mulEquiv_M1
   have hsK : IsSimpleGroup ↥K :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.ON.isSimpleGroup_ON e
   have hcK : Nat.card ↥K = 460815505920 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   obtain ⟨θ⟩ : Nonempty (↥K ≃* ↥Pv) := ⟨e.trans onEquivPv⟩
   have hO : Nat.card (Outer ↥K) ∣ 2 := by
     rw [Nat.card_congr (equivalence θ).toEquiv]
@@ -48,7 +50,7 @@ theorem nonempty_mulEquiv_M1
         (S : Subgroup ↥K).map φ.toMonoidHom := by
       rw [Subgroup.map_map]
       rfl
-    rw [← h1, hg', map_map_equiv]
+    rw [← h1, hg', map_map_mulEquiv]
     convert Subgroup.map_id (on7F 0)
     ext x
     simp

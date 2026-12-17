@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearSubgroup
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelSubgroupTorus
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

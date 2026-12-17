@@ -17,12 +17,12 @@ variable {Γ : Type} [Group Γ] [Finite Γ] {G T : Subgroup Γ}
 
 omit [Finite Γ] in
 theorem zSub_le : zSub T ≤ T :=
-  (C1GN.omegaOneCenterOf_le_self (baum T)).trans (C1GN.baum_le T)
+  (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (baum T)).trans (C1GN.baum_le T)
 
 omit [Finite Γ] in
 theorem le_normalizer_zSub : T ≤ Subgroup.normalizer (zSub T : Set Γ) := by
   intro t ht
-  refine BHS.mem_normalizer_of_conjSub_eq ?_
+  refine FourOneTools.mem_normalizer_of_conjSub_eq ?_
   have h1 : zSub (A1b.conjSub t T) = A1b.conjSub t (zSub T) := by
     unfold zSub
     rw [baum_conjSub, omegaOneCenterOf_conjSub]
@@ -32,10 +32,10 @@ omit [Finite Γ] in
 theorem zSub_le_centralizer_thompsonJ : zSub T ≤ Subgroup.centralizer (thompsonJ T : Set Γ) := by
   intro z hz
   have h1 : z ∈ Subgroup.centralizer (baum T : Set Γ) :=
-    (C1GN.omegaOneCenterOf_le_centerOf (baum T) hz).2
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum T) hz).2
   rw [Subgroup.mem_centralizer_iff] at h1 ⊢
   intro j hj
-  exact h1 j (B6.thompsonJ_le_baum T hj)
+  exact h1 j (C5.thompsonJ_le_baum' T hj)
 
 theorem branch_z_false (h : MinCex G T) {H P : Subgroup Γ}
     (hTH : T ≤ H) (hNH : G ⊓ Subgroup.normalizer (T : Set Γ) ≤ H)
@@ -86,7 +86,7 @@ theorem branch_z_false (h : MinCex G T) {H P : Subgroup Γ}
       Subgroup.commutator_mem_commutator hw hq
     rw [hQ, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1
-  have hWe : IsElemAbelian 2 W := isElemAbelian_mono' hV hW.le_V
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV hW.le_V
   have hWT : W ≤ T := hW.le_V.trans ((vSub_le_pCoreOf h.charTwo hT).trans hT.pCoreOf_le)
   have hker : P ⊓ Subgroup.centralizer (W : Set Γ) ≤ P ⊓ H := by
     set N' : Subgroup Γ := P ⊓ Subgroup.centralizer (W : Set Γ) with hN'

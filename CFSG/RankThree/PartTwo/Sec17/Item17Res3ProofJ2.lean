@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,12 +51,12 @@ theorem j2_eq_bot_of_le_normalizer (h415 : Sec4.Item4_15)
     obtain ⟨-, ⟨e⟩, -⟩ := h4 E ⟨hEP, hE9⟩ a ha haZ
     have h72 : Nat.card (Subgroup.normalizer (Subgroup.zpowers a : Set X)) = 72 := by
       rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_perm, Nat.card_eq_fintype_card,
-        Fintype.card_fin, KFacts.KS14.card_alternatingGroup_four]
+        Fintype.card_fin, card_alternatingGroup_four]
       norm_num
     have hCN : R ⊓ Subgroup.centralizer ({a} : Set X) ≤
         Subgroup.normalizer (Subgroup.zpowers a : Set X) := by
       refine inf_le_right.trans ?_
-      rw [← KFacts.KS14.centralizer_zpowers_eq]
+      rw [← centralizer_zpowers']
       exact Subgroup.centralizer_le_normalizer _
     refine eq_bot_of_isPGroup_of_card_dvd hp (hR.to_le inf_le_left)
       (h72 ▸ Subgroup.card_dvd_of_le hCN) ?_

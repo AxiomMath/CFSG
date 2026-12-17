@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Top3
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94S3E16
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94S3E16b
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 
 public section
@@ -50,15 +54,11 @@ theorem card_centralizer_involution_M12'
 
 
 theorem sixtyfour_dvd_of_odd {q : ℕ} (hq : q % 2 = 1) : 64 ∣ (q ^ 6 - 1) * (q ^ 2 - 1) := by
-  have h1 : 8 ∣ q ^ 2 - 1 := eight_dvd_sq_sub_one hq
+  have h1 : 8 ∣ q ^ 2 - 1 := kl5_eight_dvd_sq_sub_one hq
   have hq3 : q ^ 3 % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_iff.mpr hq).pow)
-  have h2 : 8 ∣ (q ^ 3) ^ 2 - 1 := eight_dvd_sq_sub_one hq3
+  have h2 : 8 ∣ (q ^ 3) ^ 2 - 1 := kl5_eight_dvd_sq_sub_one hq3
   rw [← pow_mul] at h2
   exact (by norm_num : (64 : ℕ) = 8 * 8) ▸ mul_dvd_mul h2 h1
-
-theorem card_alt_fin (n : ℕ) (hn : 2 ≤ n) : Nat.card (alternatingGroup (Fin n)) = Nat.factorial n / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
 
 
 theorem card_centralizer_eq_of_top {K : Type} [Group K] [Finite K] {z : K}
@@ -202,7 +202,7 @@ theorem classify_g2_three
     obtain ⟨n, hn8, hn11, ⟨e⟩⟩ := h9
     have hcn : Nat.card K = Nat.factorial n / 2 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_alt_fin n (by omega)
+      exact Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     interval_cases n
     · exact (let ⟨E, hE2, hE16⟩ := e16_alt_eight_nine (by norm_num) (by norm_num) e
         false_of_E16 htwo E hE2 hE16)
@@ -221,7 +221,7 @@ theorem classify_g2_three
       have hzord' : orderOf (e z) = 2 := by rw [MulEquiv.orderOf_eq]; exact hz
       have hC := card_centralizer_involution_M12' hzord'
       have hcardC : Nat.card ↥(centralizer ({z} : Set K)) =
-          Nat.card ↥(centralizer ({e z} : Set NativeSporadic.M12)) := card_centralizer_equiv e z
+          Nat.card ↥(centralizer ({e z} : Set NativeSporadic.M12)) := card_centralizer_mulEquiv_ex e z
       have hle : Nat.card Y' ≤ Nat.card ↥(centralizer ({z} : Set K)) :=
         Subgroup.card_le_of_le hY'C
       omega

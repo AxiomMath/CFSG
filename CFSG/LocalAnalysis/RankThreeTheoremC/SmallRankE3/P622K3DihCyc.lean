@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -89,12 +91,6 @@ theorem isCyclic_of_two_group_of_quotient_cyclic {H : Type} [Group H] {p : ℕ} 
   rw [show Nat.gcd (2 ^ a) (p ^ b) = 1 from Nat.Coprime.pow a b hcop, pow_one] at hg
   exact Subtype.ext (by simpa using hg)
 
-private theorem dihedral_rotation_or_reflection {n : ℕ} (w : DihedralGroup n) :
-    (∃ i : ZMod n, w = DihedralGroup.r i) ∨ (∃ j : ZMod n, w = DihedralGroup.sr j) := by
-  cases w with
-  | r i => exact Or.inl ⟨i, rfl⟩
-  | sr j => exact Or.inr ⟨j, rfl⟩
-
 theorem commute_of_dihedral {H : Type} [Group H] {n : ℕ} (e : H ≃* DihedralGroup n) (z : H)
     (hz : orderOf z = 3) (R : Subgroup H) (hR : IsPGroup 2 R)
     (hzN : z ∈ Subgroup.normalizer (R : Set H)) : ∀ y ∈ R, z * y = y * z := by
@@ -104,7 +100,7 @@ theorem commute_of_dihedral {H : Type} [Group H] {n : ℕ} (e : H ≃* DihedralG
     rw [← hz]
     exact orderOf_injective e.toMonoidHom e.injective z
   obtain ⟨i, hi⟩ : ∃ i : ZMod n, e z = DihedralGroup.r i := by
-    rcases dihedral_rotation_or_reflection (e z) with ⟨i, hi⟩ | ⟨j, hj⟩
+    rcases GorensteinWalter.dihedralGroup_cases (e z) with ⟨i, hi⟩ | ⟨j, hj⟩
     · exact ⟨i, hi⟩
     · rw [hj, DihedralGroup.orderOf_sr] at hezord
       norm_num at hezord
@@ -117,7 +113,7 @@ theorem commute_of_dihedral {H : Type} [Group H] {n : ℕ} (e : H ≃* DihedralG
     exact DihedralGroup.r.inj h
   have h3' : i * 3 = 0 := by exact_mod_cast h3
   intro y hy
-  rcases dihedral_rotation_or_reflection (e y) with ⟨j, hj⟩ | ⟨j, hj⟩
+  rcases GorensteinWalter.dihedralGroup_cases (e y) with ⟨j, hj⟩ | ⟨j, hj⟩
   ·
     apply e.injective
     rw [map_mul, map_mul, hi, hj, DihedralGroup.r_mul_r, DihedralGroup.r_mul_r, add_comm]

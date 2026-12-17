@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2Proof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

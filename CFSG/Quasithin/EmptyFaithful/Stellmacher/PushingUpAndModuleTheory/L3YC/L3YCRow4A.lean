@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4AHyp
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.Quasithin
 open Matrix CFSG.QuasithinUnique.Vol2Native.A312L CFSG.Quasithin.C48Pf.FMod
 
 namespace Stellmacher.PU.L3YC
-
-theorem blk4_mul (y y' : Fin 3 → ZMod 2) (A A' : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
-    blk4 y A * blk4 y' A' = blk4 (y' + y ᵥ* A') (A * A') := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [blk4, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_four,
-      Fin.sum_univ_three] <;> ring
 
 theorem blk4'_mul (A A' : Matrix (Fin 3) (Fin 3) (ZMod 2)) (x x' : Fin 3 → ZMod 2) :
     blk4' A x * blk4' A' x' = blk4' (A * A') (A *ᵥ x' + x) := by
@@ -129,7 +124,7 @@ theorem generate_V4hyp (T : Subgroup B)
 
 theorem add_add_self_fn (p q : Fin 3 → ZMod 2) : p + q + q = p := by
   ext i
-  simp [add_assoc, Heis.zmod2_add_self]
+  simp [add_assoc, zmod2_add_self]
 
 theorem ptStab_eq_blk4SL (M : SpecialLinearGroup (Fin 4) (ZMod 2)) (hM : M ∈ ptStab) :
     ∃ (y : Fin 3 → ZMod 2) (A : SpecialLinearGroup (Fin 3) (ZMod 2)), M = blk4SL y A := by

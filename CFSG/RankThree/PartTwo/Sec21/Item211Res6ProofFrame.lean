@@ -120,17 +120,13 @@ theorem adjugate_transpose_two (X : Matrix (Fin 2) (Fin 2) K) :
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem blockMat_transpose (X : Matrix (Fin 2) (Fin 2) K) : (blockMat X)ᵀ = blockMat Xᵀ := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem dualAut_iota (A : SL(2, K)) :
     dualAut 3 K (iota A) = iota (CatalogueBHigherLinearAction.slConjugation 2 K jTwo A) := by
   rw [iota_apply, iota_apply, dualAut_proj, ← map_inv]
   congr 1
   apply Subtype.ext
   change ((blockEmb A⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K)ᵀ = _
-  rw [coe_blockEmb, coe_blockEmb, blockMat_transpose,
+  rw [coe_blockEmb, coe_blockEmb, Item211Lie3Proof.blockMat_transpose,
     CatalogueBHigherLinearAction.slConjugation_matrix, jTwo_conj,
     Matrix.SpecialLinearGroup.coe_inv, adjugate_transpose_two]
 

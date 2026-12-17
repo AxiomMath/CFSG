@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafGLR
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafU34Exp
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
 
 public section
 
@@ -16,7 +18,7 @@ theorem autU34NoQ16Q16_holds :
   intro F _ hF
   obtain ⟨e⟩ := (CFSG.RankTwoShapes.statedClassicalModel_PSU_three_two_iff F 2 (by norm_num)).1 hF
   have : Finite F := Finite.of_equiv _ e.toEquiv.symm
-  have : Finite (MulAut F) := Nobq.finite_mulAut_of_finite F
+  have : Finite (MulAut F) := finite_mulAut_of_finite F
   have hB : BenderType F 2 3 ((2 ^ 2 + 1) / Nat.gcd 3 (2 ^ 2 + 1)) :=
     BenderType.unitary 2 (by norm_num) e
   have hZ : Subgroup.center F = ⊥ := hB.center_eq_bot
@@ -38,7 +40,7 @@ theorem autU34NoQ16Q16_holds :
   intro x y x' y' hq
   obtain ⟨g, hg, hg8⟩ := Q16Q16.exists_orderOf_eight_of_out
     (CFSG.ComponentClassification.OuterAutomorphisms.inner F)
-    (CFSG.GH74.GLS.IVK.Proofs2.centralizer_inner_eq_bot_of_center_eq_bot hZ) hO hq
+    (GH74.Generic.S45.centralizer_inner_bot hZ) hO hq
   obtain ⟨c, rfl⟩ := MonoidHom.mem_range.1 hg
   rw [orderOf_injective MulAut.conj hinj c] at hg8
   exact no_orderOf_eight_of_benderType hB hg8

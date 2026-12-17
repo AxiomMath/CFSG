@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.TAIL.Sylow1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -88,7 +89,7 @@ theorem Q_card : Nat.card (Qsub K P) = 7 ^ 4 := by
 theorem Q_normal : ((Qsub K P).subgroupOf P).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (Qsub_le K P)]
   intro x hx
-  refine mem_normalizer_of_conj_mem (Qsub K P) fun q hq => ?_
+  refine ksm_mem_normalizer_of_map_le (Qsub K P) fun q hq => ?_
   exact Subgroup.mem_inf.mpr ⟨P.mul_mem (P.mul_mem hx (Subgroup.mem_inf.mp hq).1) (P.inv_mem hx),
     conj_mem_KC (h.P_le_normalizer_K hP hx) (Subgroup.mem_inf.mp hq).2⟩
 

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.CertF8.Pack64
 public import CFSG.Certificates.Kernel.CertF8.F512Sound
 public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.Pair
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -17,9 +19,6 @@ open CFSG.KC.G28 (fld)
 @[expose] def w64E : GF64 := ⟨0, 1⟩
 
 theorem toNat64_lt : ∀ a : GF64, a.toNat < 2 ^ 6 := by decide +kernel
-
-theorem toNat64_inj {a b : GF64} (h : a.toNat = b.toNat) : a = b := by
-  rw [← GF64.ofNat'_toNat a, h, GF64.ofNat'_toNat]
 
 theorem lin_PX6 : ∀ a : GF64, lin M6 PX6 a.toNat = (x64E * a).toNat := by decide +kernel
 
@@ -44,7 +43,7 @@ theorem enc64_bit_add (u v : GF64) {q : ℕ} (hq : q < 6) :
     ⟨q / 3, q % 3, by omega, by omega, by omega⟩
   rw [enc64_pk, enc64_pk, enc64_pk, testBit_pk (lt_enc64 _) _ hk, testBit_pk (lt_enc64 _) _ hk,
     testBit_pk (lt_enc64 _) _ hk]
-  interval_cases i <;> simp [GF64.lo_add, GF64.hi_add, toNat_add8, Nat.testBit_xor]
+  interval_cases i <;> simp [GF64.lo_add, GF64.hi_add, D42K.toNat_add, Nat.testBit_xor]
 
 @[expose] def bas64 (b : ℕ) : GF64 := x64E ^ (b % 3) * w64E ^ (b / 3)
 
@@ -178,7 +177,7 @@ theorem codeA64_mulArr (A B : Array GF64) :
       Nat.add_zero, Nat.mul_one, Nat.zero_add, Nat.reduceMul]
   · have hc := CFSG.KC.Misc.G2U.pk_lt (codeA64_lt_list (mulArr A B))
     rw [List.length_map, List.length_range] at hc
-    rw [codeA64, bit_hi_of_lt hc (by omega), mulG_bit_hi (by norm_num) L8w_eq _ _ (by omega)]
+    rw [codeA64, bit_hi hc (by omega), mulG_bit_hi (by norm_num) L8w_eq _ _ (by omega)]
 
 theorem codeA64_ext {x y : ℕ} {E : ℕ → ℕ} (hx : Rep 6 64 x E) (hy : Rep 6 64 y E)
     (hx' : ∀ p, 6 * 64 ≤ p → x.testBit p = false) (hy' : ∀ p, 6 * 64 ≤ p → y.testBit p = false) :
@@ -194,7 +193,7 @@ theorem codeA64_hi (A : Array GF64) (p : ℕ) (hp : 6 * 64 ≤ p) :
     (codeA64 A).testBit p = false := by
   have hc := CFSG.KC.Misc.G2U.pk_lt (codeA64_lt_list A)
   rw [List.length_map, List.length_range] at hc
-  exact bit_hi_of_lt hc hp
+  exact bit_hi hc hp
 
 theorem linT64_hi (y b b' : ℕ) (hb' : b' < 6) (p : ℕ) (hp : 6 * 64 ≤ p) :
     (Nat.shiftLeft (Nat.land (Nat.shiftRight y b) M6) b').testBit p = false := by
@@ -248,7 +247,7 @@ theorem codeA64_inj {A B : Array GF64} (hA : A.size = 64) (hB : B.size = 64)
   have e := congrArg (fun l => l.getD (8 * i.val + j.val) 0) hl
   rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega),
     List.getElem_map, List.getElem_map, List.getElem_range] at e
-  exact toNat64_inj e
+  exact U38PG.toNat_inj e
 
 theorem codePr64_inj {p q : Pr} (hp : p.1.size = 64) (hq : q.1.size = 64)
     (h : codePr64 p = codePr64 q) : p = q := by

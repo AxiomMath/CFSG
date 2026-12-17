@@ -25,9 +25,6 @@ private theorem proj_poly :
     ∀ x e : F4, x ≠ 0 → e ≠ 0 → e * x ^ 2 + e ^ 2 * x + 1 = if x = e then 1 else 0 := by
   decide
 
-theorem F4_card_four : Nat.card F4 = 4 := by
-  rw [Nat.card_eq_fintype_card, F4.card]
-
 theorem coord_eq_zero_of_single {d : Fin 6 → F4} {D : GL (Fin 6) F4}
     (hD : (D : Matrix (Fin 6) (Fin 6) F4) = Matrix.diagonal d) (hd0 : ∀ i, d i ≠ 0)
     {W : Submodule F4 (Fin 6 → F4)} (hWiso : IsTotallyIsotropicSU 2 W)

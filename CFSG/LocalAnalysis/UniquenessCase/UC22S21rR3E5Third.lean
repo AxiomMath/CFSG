@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FSmallGlue
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2121E3S13
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XC
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
 
 public section
 
@@ -74,7 +76,7 @@ private theorem uc22r3h_layer_le {D : Data G} {L K : Subgroup G}
     CFSG.layer (Bar2 D.M) ≤ barImage D.M L ⊔ barImage D.M K := by
   rw [CFSG.layer.eq_sSup]
   refine sSup_le fun C hC => ?_
-  obtain ⟨L'', hL'', rfl⟩ := PartTwo.s13_exists_calC_of_component D.M hC
+  obtain ⟨L'', hL'', rfl⟩ := uc22p21c_exists_calC_of_component D.M hC
   rcases hno L'' hL'' with rfl | rfl
   · exact le_sup_left
   · exact le_sup_right
@@ -100,7 +102,7 @@ private theorem uc22r3h_inf_eq_bot {D : Data G} {E : Subgroup G} {p : ℕ} (hpp 
   have hc : uc22p21cPi D.M (Subgroup.inclusion hEM e) ∈ centE D.M := by
     rw [centE, mem_centralizer_iff]
     intro h hh
-    obtain ⟨a, ha, b, hb, rfl⟩ := u4x_mem_sup hcomm (hlayer hh)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hlayer hh)
     rw [mul_assoc, ← hN₂ e he.2 b hb, ← mul_assoc, ← hN₁ e he.1 a ha, mul_assoc]
   have hmem : (e : G) ∈ barPreimage D.M (centE D.M) :=
     Subgroup.mem_map.2 ⟨Subgroup.inclusion hEM e, hc, rfl⟩
@@ -132,7 +134,7 @@ theorem uc22r3h_exists_other_member_of_inner {D : Data G}
   have hmemK : K ∈ conjSetOf D.M L := by rw [hset]; simp
   have hc2 : (conjSetOf D.M L).ncard = 2 := by rw [hset]; exact Set.ncard_pair hne.symm
   have hcK : (conjSetOf D.M K).ncard = 2 := by rw [uc22p2214_conjSetOf_eq hmemK]; exact hc2
-  have hSK := uc22s21ru4e_shape_conj hmemK hS
+  have hSK := shape_conj hmemK hS
   obtain ⟨N₁, hN₁i, hN₁⟩ :=
     uc22r3h_exists_action hpp hp2 hE hEM hinn hL hc2 hS (Or.inl rfl)
   obtain ⟨N₂, hN₂i, hN₂⟩ :=

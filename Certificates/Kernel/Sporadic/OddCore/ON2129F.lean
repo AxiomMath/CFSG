@@ -42,11 +42,6 @@ theorem idCanon : canonK 32 6 (mask 6) (32 * 6) (pidn 32 6) = true ∧ idK 32 6 
 
 theorem idTab_eq : idTab 32 = unpack 32 6 (pidn 32 6) := (idK_sound idCanon.2).symm
 
-theorem comp_unpack {p q : Nat} (hp : canonK 32 6 (mask 6) (32 * 6) p = true)
-    (hq : canonK 32 6 (mask 6) (32 * 6) q = true) :
-    comp 32 (unpack 32 6 p) (unpack 32 6 q) = unpack 32 6 (pcomp 32 6 (mask 6) p q) :=
-  compA_unpack hp hq
-
 theorem rec_get {cnt i : Nat} {T PL : Nat → Nat} (hi : i < cnt) :
     (penumRec 32 6 cnt T PL).tabs[i]! = unpack 32 6 (T i) := by
   rw [getElem!_pos _ i (by simp [penumRec, hi])]
@@ -61,7 +56,7 @@ theorem sq_gensOK : GensOK 32 6 SQE.k SQE.G sqTabs := by
     have hc := penumPt_canon (t32_pt hj')
     have he := Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (allN_spec sq_gens j hj)).1
     rw [sqTabs, t32Enum_eq, getElem!_pos _ j (by simp [penumRec]; exact hj'), Array.getElem_map,
-      ← getElem!_pos _ j (by simp [penumRec]; exact hj'), rec_get hj', comp_unpack hc hc, he]
+      ← getElem!_pos _ j (by simp [penumRec]; exact hj'), rec_get hj', KernelLC.HeZS.cmp32 hc hc, he]
 
 theorem sqEnum_eq : sqEnum = penumRec 32 6 SQE.cnt SQE.T SQE.PL ∧
     enumOK 32 sqTabs (penumRec 32 6 SQE.cnt SQE.T SQE.PL) = true :=
@@ -77,7 +72,7 @@ theorem omegaTabs_eq : omegaTabs = (omSel.map fun i => unpack 32 6 (SQE.T i)).to
   intro i hi
   have hi' : i < SQE.cnt := List.mem_range.1 hi
   have hc := penumPt_canon (sq_pt hi')
-  rw [comp_unpack hc hc, idTab_eq, beq_unpack (canonK_pcomp hc hc) idCanon.1]
+  rw [KernelLC.HeZS.cmp32 hc hc, idTab_eq, beq_unpack (canonK_pcomp hc hc) idCanon.1]
 
 theorem om_gensOK : GensOK 32 6 OME.k OME.G omegaTabs := by
   rw [omegaTabs_eq]
@@ -114,7 +109,7 @@ theorem facts2129 : enumOK 32 sqTabs sqEnum = true ∧ sqEnum.tabs.size = 64 ∧
     have hca := penumPt_canon (om_pt ha')
     have hcb := penumPt_canon (om_pt hb')
     simp only [penumRec, Array.getElem_ofFn]
-    rw [comp_unpack hca hcb, comp_unpack hcb hca,
+    rw [KernelLC.HeZS.cmp32 hca hcb, KernelLC.HeZS.cmp32 hcb hca,
       beq_unpack (canonK_pcomp hca hcb) (canonK_pcomp hcb hca)]
     exact allN_spec (allN_spec hcomm a ha') b hb'
   · rw [Array.all_eq_true]
@@ -122,7 +117,7 @@ theorem facts2129 : enumOK 32 sqTabs sqEnum = true ∧ sqEnum.tabs.size = 64 ∧
     have ha' : a < OME.cnt := by simpa [penumRec] using ha
     have hca := penumPt_canon (om_pt ha')
     simp only [penumRec, Array.getElem_ofFn]
-    rw [comp_unpack hca hca, idTab_eq, beq_unpack (canonK_pcomp hca hca) idCanon.1]
+    rw [KernelLC.HeZS.cmp32 hca hca, idTab_eq, beq_unpack (canonK_pcomp hca hca) idCanon.1]
     exact allN_spec hsq a ha'
 
 end CertificateChecks.KernelSpor.ON2129

@@ -57,7 +57,7 @@ theorem triKernelCompAction {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p�
   · obtain ⟨ν, ψ, σf, π, hν, hψ, hΨ, hπ⟩ := h
     have hnorm : ∀ x y, x ≠ y → iform (σf x y) (σf x y) = 2 * 1 := by
       intro x y hxy
-      have h := iform_self_simplyLaced (τ := Tag.D4) (Or.inl rfl) (hψ.isRoot x y hxy)
+      have h := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (τ := Tag.D4) (Or.inl rfl) (hψ.isRoot x y hxy)
       simpa using h
     have hinner : twistInner (componentRoots (rootCharHom a) i)
         ((S.ρ : (Fin Tag.D4.rank → ℤ) → _)^[componentOrbitLength S.ρ

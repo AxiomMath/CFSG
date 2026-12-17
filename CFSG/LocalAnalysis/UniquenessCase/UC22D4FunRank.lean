@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22D4FunCentralizer
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F2Even2G2Fun
 import CFSG.ClassicalInvolution.AschTight.S19COrd
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -56,7 +59,7 @@ theorem d4_pRank_centralizer_of_mem_slLong {X : Type} [Group X] [Finite X] {p f 
   have hu : Function.Injective u := fun s t h =>
     CFSG.SectionRank.OddCover.pslU_injective (congrArg CFSG.SectionRank.OddCover.pslMk h)
   refine CFSG.SectionRank.le_pRank_of_injective hp.out.one_lt (fun a b => mul_comm a b)
-    CFSG.SectionRank.OddCover.multiplicative_pow_char_eq_one ?_
+    multiplicative_pow_char ?_
     (ψ.toMonoidHom.comp ((slB _ hσ).comp u)) (ψ.injective.comp ((slB_injective hσ).comp hu)) ?_
   · rw [show Nat.card (Multiplicative (GaloisField p (3 * f))) = Nat.card (GaloisField p (3 * f))
       from Nat.card_congr Multiplicative.toAdd, GaloisField.card p (3 * f) (by omega)]
@@ -107,8 +110,8 @@ theorem d4_pRank_centralizer_of_mem_long {X : Type} [Group X] [Finite X] [IsSimp
     obtain ⟨eK⟩ := eK
     obtain ⟨eS⟩ := d4_slB_map_equiv hσ ψ
     have hcard := Nat.card_congr (eK.symm.trans eS).toEquiv
-    rw [CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.card_sl2,
-      CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.card_sl2,
+    rw [WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two,
+      WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two,
       GaloisField.card p f (by omega), GaloisField.card p (3 * f) (by omega)] at hcard
     have h1 : p ^ f < p ^ (3 * f) := Nat.pow_lt_pow_right hp.one_lt (by omega)
     have h2 : (p ^ f) ^ 2 < (p ^ (3 * f)) ^ 2 := Nat.pow_lt_pow_left h1 two_ne_zero

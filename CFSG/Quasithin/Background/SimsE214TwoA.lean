@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.E2FourteenA
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_4
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem mem_center_of_sq_eq_one {X : Type} [Group X] [Finite X] {k : ℕ} (hk : 
     have := hS.2.2
     rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
   have hSE := (hB (hS.2.1.toSylow hidx)).1
-  have hM := CFSG.ComponentClassification.AschbacherToolkit.Bender.isStronglyEmbedded_of_fusion
+  have hM := ShultStronglyClosedTI.native_strong_embedding_of_order_conditions
     hSE
   obtain ⟨z, hz, hz1⟩ : ∃ z ∈ S ⊓ Subgroup.centralizer (S : Set X), z ≠ 1 := by
     by_contra hno
@@ -115,7 +118,7 @@ theorem star_eq_and_comm {T M V I : Subgroup G} {g : G} (hp : E2.Pair I (T ⊓ I
   have hv1 : sq ⟨v, hvI⟩ ≠ 1 := by
     rw [hsq, QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
     exact hvJ
-  obtain ⟨w, hw, hw1, hwv⟩ := E2.exists_mem_ne_of_two_lt_card hc4 (sq ⟨v, hvI⟩)
+  obtain ⟨w, hw, hw1, hwv⟩ := exists_mem_ne_one_ne hc4 (sq ⟨v, hvI⟩)
   obtain ⟨⟨u, huI⟩, hu, rfl⟩ := hw
   replace hu : u ∈ V := hu
   have hus : sq ⟨u, huI⟩ ∈ E2.star (M ⊓ I) I V := ⟨⟨u, huI⟩, Subgroup.mem_subgroupOf.2 hu, rfl⟩

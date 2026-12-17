@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksIdem
 public import CFSG.LocalAnalysis.StandardType.GGTorCPlane
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -161,17 +162,17 @@ theorem sl2W_conj_eq_inv [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   have hsq := mul_self_add_self_eq_one hK h3 h1
   set A : Matrix (Fin 2) (Fin 2) K := (h : Matrix (Fin 2) (Fin 2) K) with hA
   have hxx : ∀ x : K, x * x = x := fun x => by
-    rcases eq_zero_or_eq_one hK x with hx | hx <;> rw [hx] <;> simp
+    rcases eq_zero_or_one_of_card_two hK x with hx | hx <;> rw [hx] <;> simp
   have h00 : A 0 0 * A 0 0 + A 0 1 * A 1 0 + A 0 0 = 1 := by
     have := congrFun (congrFun hsq 0) 0
     simpa [Matrix.mul_apply, Fin.sum_univ_two] using this
   have hbc : A 0 1 * A 1 0 = 1 := by
     rw [hxx, add_comm (A 0 0) _, add_assoc, CharTwo.add_self_eq_zero, add_zero] at h00
     exact h00
-  have hb : A 0 1 = 1 := (eq_zero_or_eq_one hK _).resolve_left fun h0 => by
+  have hb : A 0 1 = 1 := (eq_zero_or_one_of_card_two hK _).resolve_left fun h0 => by
     rw [h0, zero_mul] at hbc
     exact zero_ne_one hbc
-  have hc : A 1 0 = 1 := (eq_zero_or_eq_one hK _).resolve_left fun h0 => by
+  have hc : A 1 0 = 1 := (eq_zero_or_one_of_card_two hK _).resolve_left fun h0 => by
     rw [h0, mul_zero] at hbc
     exact zero_ne_one hbc
   apply Subtype.ext

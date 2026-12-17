@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE187Conj
 public import CFSG.ClassicalInvolution.Asc77.AscSix63
 public import CFSG.ClassicalInvolution.Asc77.AscSteps182
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,11 +18,6 @@ structure E187Hyps (p f : ℕ) [Fact p.Prime] : Prop where
   e6 : E18_6 p f
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem orderOf_conj_mul_inv_eq (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) u
-  simpa [MulAut.conj_apply] using this
 
 theorem mem_dstarComp_of_twin (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' : Subgroup G}
     (hK : K ∈ Ω) (hK' : K' ∈ twinSet Ω K) : K' ∈ dstarComp Ω K := by

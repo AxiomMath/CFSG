@@ -1,15 +1,17 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TGSetting
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
 namespace CFSG.StandardType.GGL45TG
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
-open GGL45TA (scalar_mem_center map_scalar scalar_injective semi semi_apply semi_semi
-  semi_one_one semi_scalar ggL45TA_comm_mul_center_left ggL45TA_comm_mul_center_right
-  ggL45TA_comm_mul_left ggL45TA_comm_mul_right)
+open GGL45TA (scalar_mem_center map_scalar semi semi_apply semi_semi semi_one_one semi_scalar
+  ggL45TA_comm_mul_center_left ggL45TA_comm_mul_center_right ggL45TA_comm_mul_left
+  ggL45TA_comm_mul_right)
 
 variable {d : ℕ} {k : Type} [Field k] {K : Type} [Group K] {D : GData d k} {π : D.H →* K}
 
@@ -76,10 +78,6 @@ theorem units_map_eq (S : GSetting p q₀ d k D K ψ E) {σ : k ≃+* k} {m : �
     Units.val_one])
 
 omit [Finite k] in
-theorem inv_pow_eq_one {σ : k ≃+* k} {n : ℕ} (hσ : σ ^ n = 1) : σ⁻¹ ^ n = 1 := by
-  rw [inv_pow, hσ, inv_one]
-
-omit [Finite k] in
 theorem semi_mem (g : GL (Fin d) k) (hg : g ∈ D.A) (σ : k ≃+* k) {y : GL (Fin d) k}
     (hy : y ∈ D.A) : semi g σ y ∈ D.A :=
   D.A.mul_mem (D.A.mul_mem hg (D.map_memA σ y hy)) (D.A.inv_mem hg)
@@ -98,7 +96,7 @@ theorem exists_semi_eq (S : GSetting p q₀ d k D K ψ E) {γ : MulAut K} {g : G
   refine ⟨c, ?_, heq⟩
   have hd1 : 1 ≤ d := le_trans (by norm_num) S.three_le
   have hcomm : Commute (Matrix.GeneralLinearGroup.scalar (Fin d) c) y := (hcen y).symm
-  apply scalar_injective (k := k) hd1
+  apply scalar_injective_of_pos (k := k) hd1
   have h2 : (semi g σ y) ^ p = 1 := by rw [← map_pow, hy, map_one]
   rw [heq, hcomm.mul_pow, hy, mul_one] at h2
   rw [map_pow, h2, map_one]
@@ -118,7 +116,7 @@ theorem commute_of_mem_P (S : GSetting p q₀ d k D K ψ E) {γ : MulAut K} (hγ
     rw [inv_one, map_one]; exact D.A.one_mem
   have hcomp := ((hγ.mul h1A hψ.inv).mul hg'A hγ.inv).mul D.A.one_mem hψ
   have hsig : σ * τ⁻¹ * σ⁻¹ * τ = 1 := by
-    rw [ringEquiv_mul_comm_of_finite σ τ⁻¹, mul_assoc τ⁻¹, mul_inv_cancel, mul_one,
+    rw [ComponentClassification.UnbalancedCatalog.ringAut_commute σ τ⁻¹, mul_assoc τ⁻¹, mul_inv_cancel, mul_one,
       inv_mul_cancel]
   set W := g * Matrix.GeneralLinearGroup.map σ.toRingHom
       (Matrix.GeneralLinearGroup.map τ⁻¹.toRingHom 1⁻¹) *
@@ -170,7 +168,7 @@ theorem commute_of_mem_P (S : GSetting p q₀ d k D K ψ E) {γ : MulAut K} (hγ
     have h := semi_semi (Matrix.GeneralLinearGroup.map τ⁻¹.toRingHom 1⁻¹) 1 τ⁻¹ τ y
     rw [hc₁, hsemi_mul _ τ⁻¹ 1 (inv_pow_eq_one hτp) c₁ hc₁p, hc₃, inv_one, map_one, one_mul,
       inv_mul_cancel, semi_one_one, ← mul_assoc, ← map_mul] at h
-    apply scalar_injective (k := k) hd1
+    apply scalar_injective_of_pos (k := k) hd1
     rw [map_one]
     calc sc (c₁ * c₃) = sc (c₁ * c₃) * y * y⁻¹ := by group
       _ = 1 := by rw [h, mul_inv_cancel]
@@ -178,7 +176,7 @@ theorem commute_of_mem_P (S : GSetting p q₀ d k D K ψ E) {γ : MulAut K} (hγ
     have h := semi_semi g (Matrix.GeneralLinearGroup.map σ⁻¹.toRingHom g⁻¹) σ σ⁻¹ y
     rw [hc₂, hsemi_mul g σ m hσm c₂ hc₂p, hc₄, ← mul_assoc, ← map_mul, ← YS09Field.glMap_mul,
       mul_inv_cancel, YS09Field.glMap_one, mul_inv_cancel, semi_one_one] at h
-    apply scalar_injective (k := k) hd1
+    apply scalar_injective_of_pos (k := k) hd1
     rw [map_one]
     calc sc (c₂ * c₄) = sc (c₂ * c₄) * y * y⁻¹ := by group
       _ = 1 := by rw [h, mul_inv_cancel]

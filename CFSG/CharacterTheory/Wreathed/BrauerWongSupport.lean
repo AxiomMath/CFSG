@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralizerFusion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem pow_val_add {m : ℕ} [NeZero m] (x : G) (hx : x ^ m = 1) (a b : ZMod m)
 
 theorem pow_val_swap_add (x : G) (hx : x ^ 2 = 1) (e : ZMod 2) :
     x ^ (1 + e).val = x * x ^ e.val := by
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [add_zero, ZMod.val_zero, pow_zero, mul_one, show (1 : ZMod 2).val = 1 from rfl, pow_one]
   · rw [show (1 + 1 : ZMod 2) = 0 by decide, ZMod.val_zero, pow_zero,
       show (1 : ZMod 2).val = 1 from rfl, pow_one, ← pow_two, hx]
@@ -68,7 +69,7 @@ theorem presentationFun_mul (hS₁ : S₁ ^ 2 ^ n = 1) (hS₂ : S₂ ^ 2 ^ n = 1
     | succ i ih =>
         rw [pow_succ, pow_succ, ← mul_assoc, ih, mul_assoc, presentation_swap_right hT hconj,
           mul_assoc]
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [element_base_mul, presentationFun_element, presentationFun_element,
       presentationFun_element, pow_val_add _ hS₁, pow_val_add _ hS₂, ZMod.val_zero, pow_zero,
       mul_one]

@@ -107,7 +107,7 @@ theorem false_of_icosa_pair_aux (hp5 : 5 ≤ p)
     (hvM : v ∈ (cliffSpace : Submodule K _)) (hvd : cliffB v ⟪d⟫ = 0) (hve : cliffB v ⟪e⟫ = 0)
     (hvf : cliffB v ⟪f⟫ = 0) (hvf₂ : cliffB v ⟪f₂⟫ = 0) (hQv : cliffB v v ≠ 0) : False := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hM : ∀ x : GL V₄ K, IsNCInv x → ⟪x⟫ ∈ (cliffSpace : Submodule K _) := fun x hx =>
     (mem_cliffSpace_of_involution h2 hx.1 hx.2.1 hx.2.2.1 hx.2.2.2).1
   have hsq : ∀ x : GL V₄ K, IsNCInv x → ⟪x⟫ * ⟪x⟫ = 1 := fun x hx => by

@@ -3,33 +3,16 @@ module
 public import Certificates.Data.Kernel.HMathieu.PredQK
 public import CFSG.Certificates.Kernel.HMathieu.PredSound
 public import CFSG.Certificates.Kernel.HMathieu.MatSearch
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
 namespace CFSG.KC.HMathieu
 
 open CFSG.KC.Loop CFSG.KC.Enum CFSG.Quasithin.H.Mathieu CFSG.Quasithin.B45Mat
-
-theorem bltQ (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  by_cases h : a < b
-  · simp [h]
-  · rw [decide_eq_false h]
-    exact Bool.eq_false_iff.mpr fun h' => h (by simpa using h')
-
-theorem bleQ (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  by_cases h : a ≤ b
-  · simp [h]
-  · rw [decide_eq_false h]
-    exact Bool.eq_false_iff.mpr fun h' => h (by simpa using h')
-
-theorem beqQ (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  by_cases h : a = b
-  · simp [h]
-  · rw [decide_eq_false h]
-    exact Bool.eq_false_iff.mpr fun h' => h (by simpa using h')
-
-theorem shlQ (y : Nat) : Nat.shiftLeft 1 y = 2 ^ y :=
-  (Nat.shiftLeft_eq 1 y).trans (Nat.one_mul _)
 
 theorem actMK_eq (cs : List Nat) (m : Nat) : actMK cs m = actM cs m := by
   induction cs generalizing m with
@@ -39,7 +22,7 @@ theorem actMK_eq (cs : List Nat) (m : Nat) : actMK cs m = actM cs m := by
       (actMK cs (Nat.shiftRight m 1)) = _
     have h1 : Nat.land m 1 = m % 2 := Nat.and_one_is_mod m
     have h2 : Nat.shiftRight m 1 = m / 2 := Nat.shiftRight_eq_div_pow m 1
-    rw [h1, h2, ih, actM, beqQ]
+    rw [h1, h2, ih, actM, cen_beq]
     by_cases h : m % 2 = 1
     · rw [ite_eq_left h, decide_eq_true h]
       rfl
@@ -52,7 +35,7 @@ theorem fixLstQ_eq (M F : List Nat) : fixLstQ M F = F.filter fun m => actM M m =
   | cons f F ih =>
     change Bool.rec (motive := fun _ => List Nat) (fixLstQ M F) (f :: fixLstQ M F)
       (Nat.beq (actMK M f) f) = _
-    rw [ih, List.filter_cons, actMK_eq, beqQ]
+    rw [ih, List.filter_cons, actMK_eq, cen_beq]
     by_cases h : actM M f = f
     · rw [decide_eq_true h, ite_eq_left (by simp [h])]
     · rw [decide_eq_false h, ite_eq_right (by simpa using h)]
@@ -80,8 +63,6 @@ theorem nAllK_eq (n : Nat) (f : Nat → Bool) : nAllK n f = (List.range n).all f
     rw [ih, List.range_succ, List.all_append, List.all_cons, List.all_nil, Bool.and_true]
     cases f n <;> simp
 
-theorem strictB_eqQ (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem quadK_eq (n : Nat) (Ms : List (List Nat)) : quadK n Ms = quadBasisOK n actM Ms := by
   unfold quadK quadBasisOK
   rw [lAllK_eq]
@@ -90,7 +71,7 @@ theorem quadK_eq (n : Nat) (Ms : List (List Nat)) : quadK n Ms = quadBasisOK n a
   refine congrArg _ (funext fun t => ?_)
   rw [nAllK_eq]
   refine congrArg _ (funext fun j => ?_)
-  rw [strictB_eqQ, actMK_eq, actMK_eq, shlQ, beqQ]
+  rw [KS.PackFld.strictB_eqP, actMK_eq, actMK_eq, shl_one, cen_beq]
   by_cases h : actM s (Nat.xor (actM t (2 ^ j)) (2 ^ j)) = Nat.xor (actM t (2 ^ j)) (2 ^ j)
   · rw [decide_eq_true h]
     exact (beq_iff_eq.mpr h).symm
@@ -106,7 +87,7 @@ theorem cmpQK_eq (n : Nat) (strict : Bool) {k : Nat} (hk : 0 < k) (c : Nat) :
   · change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool)
       (Nat.blt c (Nat.shiftLeft 1 (Nat.succ (Nat.sub n (Nat.mul 2 k))))) true (Nat.beq c 0))
       (Nat.ble (Nat.mul 2 k) n) = _
-    rw [ite_eq_right Bool.false_ne_true, e2, es, shlQ, bltQ, bleQ, beqQ]
+    rw [ite_eq_right Bool.false_ne_true, e2, es, shl_one, blt_eq_decide, ble_dec, cen_beq]
     by_cases h1 : 2 * k ≤ n
     · rw [decide_eq_true h1]
       by_cases hc : c = 0
@@ -125,7 +106,7 @@ theorem cmpQK_eq (n : Nat) (strict : Bool) {k : Nat} (hk : 0 < k) (c : Nat) :
   · change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool)
       (Nat.blt c (Nat.shiftLeft 1 (Nat.sub n (Nat.mul 2 k)))) true (Nat.beq c 0))
       (Nat.blt (Nat.mul 2 k) n) = _
-    rw [ite_eq_left rfl, e2, es, shlQ, bltQ, bltQ, beqQ]
+    rw [ite_eq_left rfl, e2, es, shl_one, blt_eq_decide, blt_eq_decide, cen_beq]
     by_cases h1 : 2 * k < n
     · rw [decide_eq_true h1]
       by_cases hc : c = 0

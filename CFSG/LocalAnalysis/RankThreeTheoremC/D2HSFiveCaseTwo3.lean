@@ -75,7 +75,7 @@ theorem d2HSFiveCaseTwo3_of (hHS : KFactHSFiveOver)
       g ∈ Subgroup.normalizer (barM M L₁ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro g
     have hc : IsComponentOf ((barM M L₁).map (MulAut.conj g).toMonoidHom) ⊤ :=
-      isComponentOf_map_conj_top hL₁.component g
+      AGLEmbedding.isComponentOf_top_map_conj hL₁.component g
     rcases hcomps _ hc with h0 | h1
     · exfalso
       have hcard' : Nat.card ((barM M L₁).map (MulAut.conj g).toMonoidHom) =

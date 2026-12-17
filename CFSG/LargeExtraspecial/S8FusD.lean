@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.S8FusB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +26,7 @@ theorem exists_apply_eq_one_eq_zero {U : Type*} [AddCommGroup U] [Module (ZMod 2
     (h12 : c₁ ≠ c₂) : ∃ w, β c₁ w = 1 ∧ β c₂ w = 0 := by
   have h3 : c₁ + c₂ ≠ 0 := fun h => h12 (by
     have := eq_neg_of_add_eq_zero_left h
-    rwa [vec_neg] at this)
+    rwa [neg_eq_self'] at this)
   obtain ⟨w, hw1, hw2⟩ := exists_apply_eq_one_both hnd h1 h3
   refine ⟨w, hw1, ?_⟩
   rw [map_add, LinearMap.add_apply, hw1] at hw2
@@ -65,9 +70,9 @@ theorem center_eq_of_mul {N V : Type*} [Group N] [AddCommGroup V] [Module (ZMod 
     rwa [add_sub_cancel_right] at h4
   obtain ⟨a₁, ha₁⟩ := Submodule.mem_span_singleton.mp hm1
   obtain ⟨a₂, ha₂⟩ := Submodule.mem_span_singleton.mp hm3
-  rcases zmod2_eq_zero_or_eq_one a₁ with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one a₁ with rfl | rfl
   · rw [zero_smul] at ha₁; exact hc0 ha₁.symm
-  rcases zmod2_eq_zero_or_eq_one a₂ with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one a₂ with rfl | rfl
   · rw [zero_smul] at ha₂; exact hc₀0 ha₂.symm
   rw [one_smul] at ha₁ ha₂
   exact hne (ha₁.symm.trans ha₂)
@@ -167,7 +172,7 @@ theorem exists_center_of_fusion_beta {x τ : S.O} (hxM : x ∈ S.Mbar) (hxτ : �
     have h2 : ((n * n : Nbar S g t) : S.Qt ≃ₗ[ZMod 2] S.Qt)
         ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
       have htt := mul_self_of_mem_Lbar S H.conj_mem ht
-      rcases eq_one_or_eq_of_mem_zpowers htt hnn with h0 | h0
+      rcases mem_zpowers_involution htt hnn with h0 | h0
       · change ((n * n : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _ = _
         rw [h0]; rfl
       · change ((n * n : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _ = _
@@ -186,7 +191,7 @@ theorem exists_center_of_fusion_beta {x τ : S.O} (hxM : x ∈ S.Mbar) (hxτ : �
         Vt S g t ⊓ commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
       rw [Submodule.coe_sub, map_sub, hφx]
       refine ⟨hN n n.2 _ (hV1W (hmemV1 v v.2)), sub_mem ?_ (hmemV1 v v.2)⟩
-      exact apply_mem_commSpace_of_commute (hcN n n.2) (hmemV1 v v.2)
+      exact S7.apply_mem_commSpace_of_comm (hcN n n.2) (hmemV1 v v.2)
     refine hanis _ hd ?_
     obtain ⟨k, hk, hkv⟩ := exists_of_mem_orbit horb H.conj_mem
     obtain ⟨k', hk'⟩ := MonoidHom.mem_range.mp (S.Mbar.mul_mem hxM (Rbar_le_Mbar hk))
@@ -251,7 +256,7 @@ theorem exists_Abar_fix_of_fusion_beta (H : Hyp4 S g) (C : Cons311 S g) {t : S.O
   have h1 := apply_sub_mem_clSub_of_mem_Wt (C.mul k) (cl_mem_Vt htk) (conj_mem_QG' S k.2
     H.conj_mem) (hV1W hw) hα.1
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hd α hα.2 w hw)
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul] at hc
     exact sub_eq_zero.mp hc.symm
   · rw [one_smul] at hc

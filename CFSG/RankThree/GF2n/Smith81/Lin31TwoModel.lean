@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinSetup
 public import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVIEquiv
 public import CFSG.RankThree.GF2n.Smith81.Lin31TwoTensor
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -42,24 +44,12 @@ structure TensorModel (M Q Z B : Subgroup G) where
 attribute [instance] TensorModel.instFieldK TensorModel.instFiniteK TensorModel.instCharK
   TensorModel.instFieldF TensorModel.instFiniteF TensorModel.instCharF
 
-private theorem charP_two_of_natCard_eq_two_pow {K : Type} [Field K] [Finite K] {k : ℕ}
-    (h : Nat.card K = 2 ^ k) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 2 ^ k := by
-    rw [← h, Nat.card_eq_fintype_card, hn]
-    exact dvd_pow_self _ n.ne_zero
-  have h2 : ringChar K ∣ 2 := hp.dvd_of_dvd_pow hdvd
-  have : ringChar K = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
-  exact ringChar.eq_iff.mp this
-
 theorem exists_tensorModel (hc : Ctx M Q Z B) {V₁ V₂ : Subgroup G}
     (hS : LinSetup M Q Z B 2 V₁ V₂) : Nonempty (TensorModel M Q Z B) := by
   obtain ⟨n, γ, M₀, hn, gm⟩ := stroth_globalModelDataGF hc.hyp
   obtain ⟨F, hF, hFfin, hFcard, φ, hrange, hker, hZV₁, hV₁Q, hZV₂, hV₂Q, hinf, hsup,
     hact₁, hact₂, -, -⟩ := hS
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (hFcard.trans hn)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFcard.trans hn)
   obtain ⟨ρH, hρπ, -, hρQ⟩ := exists_actionHom_H0 hc.hyp gm
   have hSH : Lgen M (LB M Q B) ≤ H0 M Z := Lgen_le_H0 hc
   let ρ := ρH.comp (Subgroup.inclusion hSH)
@@ -91,8 +81,8 @@ theorem exists_tensorModel (hc : Ctx M Q Z B) {V₁ V₂ : Subgroup G}
     act := fun s x hx => by rw [hρπ' s x hx]; exact hact s _ }⟩
 
 omit [Finite G] in
-private theorem Q_le_Lgen_LB : Q ≤ Lgen M (LB M Q B) :=
-  (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_self M (LB M Q B))
+public theorem Q_le_Lgen_LB : Q ≤ Lgen M (LB M Q B) :=
+  (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_aux M (LB M Q B))
 
 namespace TensorModel
 
@@ -279,7 +269,7 @@ theorem exists_plane_of_ctx {C : Subgroup G} (hC : Ctx M Q Z C) :
   obtain ⟨b, hb0, hbQ, hbC, -, -⟩ := hC.dictB TM.gm
   have hΦb : TM.Φ b ≠ 0 := fun h => hb0 (TM.Φ.map_eq_zero_iff.mp h)
   have hdet : (TM.Φ b).det = 0 := by rw [← TM.qf, hbQ, map_zero]
-  obtain ⟨n, u, -, hu, hnu⟩ := exists_vecMulVec_of_det_eq_zero hΦb hdet
+  obtain ⟨n, u, -, hu, hnu⟩ := ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero hΦb hdet
   refine ⟨u, hu, fun c hc => ?_⟩
   have hcQ : c ∈ Q := hC.le hc
   obtain ⟨t, ht⟩ := (hbC _).mp (TM.M₀.pi_mem_img hc hcQ)

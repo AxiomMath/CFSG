@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.WeakBalance
 public import CFSG.ClassicalInvolution.Q3.StrongBalance
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +23,7 @@ theorem exists_mem_signalizerFunctorEk_of_mem {A : Subgroup G} (hA : IsElemAbeli
   have hsq : ∀ y ∈ A, y * y = 1 := fun y hy => by
     rw [← pow_two]
     exact hA.2 y hy
-  obtain ⟨n, hn⟩ := (isPGroup_two_of_mul_self_eq_one hsq).exists_card_eq
+  obtain ⟨n, hn⟩ := (isPGroup_of_mul_self hsq).exists_card_eq
   have h4 : 2 ^ (1 + 1) ∣ Nat.card ↥A := by
     rw [hn]
     refine Nat.pow_dvd_pow 2 ?_

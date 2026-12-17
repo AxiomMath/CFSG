@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3310
 public import CFSG.Quasithin.Vol2.Ch3Sec3Sec
 public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.Quasithin.H13.LinearOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,7 +34,7 @@ theorem eq_one_of_two_of_commute {X K : Subgroup Ω}
   set Z := C ⊓ K with hZ
   have hCX : C ≤ X := inf_le_left
   have hXC : X ≤ Subgroup.normalizer (C : Set Ω) := fun y hy =>
-    mem_normalizer_inf (Subgroup.le_normalizer hy)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy)
       (B2F.normalizer_le_normalizer_centralizer K (hXK hy))
   have hxC : x ∈ C := ⟨hx, Subgroup.mem_centralizer_iff.mpr fun k hk => hc k hk⟩
   have hx2 : IsPGroup 2 ↥(Subgroup.zpowers x) := by
@@ -37,11 +43,11 @@ theorem eq_one_of_two_of_commute {X K : Subgroup Ω}
     refine ⟨e, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, OneMemClass.coe_one]
     rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxe, one_zpow]
-  obtain ⟨S, hS, hxS⟩ := A4.exists_isSylowTwoOf_ge
+  obtain ⟨S, hS, hxS⟩ := Loc442Q.exists_sylowTwo_ge
     ((Subgroup.zpowers_le).mpr hxC) hx2
   have hZC : Z ≤ C := inf_le_left
   have hCZ : C ≤ Subgroup.normalizer (Z : Set Ω) := fun y hy =>
-    mem_normalizer_inf (Subgroup.le_normalizer hy) (hXK (hCX hy))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy) (hXK (hCX hy))
   have h2C : ∀ c ∈ C, ∃ e : ℕ, c ^ 2 ^ e ∈ Z := fun c hc => by
     obtain ⟨e, he⟩ := h2 c (hCX hc)
     exact ⟨e, C.pow_mem hc _, he⟩
@@ -52,11 +58,11 @@ theorem eq_one_of_two_of_commute {X K : Subgroup Ω}
     intro c hc
     have hc' : c ∈ (Z : Set Ω) * (S : Set Ω) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right Z S
-        (le_normalizer_of_commute fun s hs z hz => (hZS z hz s hs).symm)]
+        (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun s hs z hz => (hZS z hz s hs).symm)]
       exact hCZS hc
     obtain ⟨z, hz, s, hs, rfl⟩ := hc'
     exact Subgroup.mul_mem _
-      (le_normalizer_of_commute (fun s hs z hz => (hZS z hz s hs).symm) hz)
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (fun s hs z hz => (hZS z hz s hs).symm) hz)
       (Subgroup.le_normalizer hs)
   have hSO : S ≤ pCoreOf 2 C := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hS.1 hSn hS.2.1
   have hOC : pCoreOf 2 C ≤ pCoreOf 2 X :=
@@ -64,16 +70,6 @@ theorem eq_one_of_two_of_commute {X K : Subgroup Ω}
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hCX).mpr hXC)
   have := (hSO.trans (hOC.trans hO.le)) (hxS (Subgroup.mem_zpowers x))
   exact Subgroup.mem_bot.mp this
-
-omit [Finite Ω] in
-theorem commutator_eq_self_of_isPerfect {Q : Subgroup Ω} (h : Group.IsPerfect ↥Q) :
-    ⁅Q, Q⁆ = Q := by
-  have h1 := Group.isPerfect_def.mp h
-  rw [commutator_def] at h1
-  calc ⁅Q, Q⁆ = (⁅(⊤ : Subgroup ↥Q), (⊤ : Subgroup ↥Q)⁆ : Subgroup ↥Q).map Q.subtype := by
-        rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    _ = (⊤ : Subgroup ↥Q).map Q.subtype := by rw [h1]
-    _ = Q := by rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem commutator_eq_of_two {X K A : Subgroup Ω}
     (hXK : X ≤ Subgroup.normalizer (K : Set Ω)) (h2 : ∀ x ∈ X, ∃ e : ℕ, x ^ 2 ^ e ∈ K)
@@ -83,10 +79,10 @@ theorem commutator_eq_of_two {X K A : Subgroup Ω}
   have hn : (⁅K, A⁆.subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKA).mpr
       (Subgroup.normalizer_commutator_ge_left K A)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-      (B1Red.isQuasisimple_to_open hq) (⁅K, A⁆.subgroupOf K) with hc | ht
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) (⁅K, A⁆.subgroupOf K) with hc | ht
   · exfalso
-    have hperf : ⁅K, K⁆ = K := commutator_eq_self_of_isPerfect hq.1
+    have hperf : ⁅K, K⁆ = K := commutator_eq_self_of_perfect hq.1
     have h1 : ⁅⁅K, A⁆, K⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro y hy
@@ -133,14 +129,6 @@ theorem one_lt_of_lieModel {X : Type} [Group X] {n : ℕ} (hL : LieModel X .PSL 
       rw [this, pow_one]
   all_goals exact absurd h0 (by norm_num)
 
-theorem one_le_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    1 ≤ n := by
-  have hK1 : 1 < Nat.card F := Finite.one_lt_card
-  rcases Nat.eq_zero_or_pos n with rfl | h
-  · rw [hF, pow_zero] at hK1
-    omega
-  · exact h
-
 theorem lemma_3_3_8_of_le
     (h : Hyp331 G T M L D) (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat)
     (h51 : AsB51) (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
@@ -175,12 +163,12 @@ theorem lemma_3_3_8_of_le
   have hO2 : pCoreOf 2 (autOn (L ⊔ T) V) = ⊥ :=
     CFSG.QuasithinUnique.Setup.pCoreOf_autOn_eq_bot hred.2.2
   have hMH : Mp ≤ L ⊔ T := by
-    rw [hMpdef, ← conjClosure_sup_eq]
+    rw [hMpdef, ← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact le_sup_left
   have hHM : L ⊔ T ≤ Subgroup.normalizer (Mp : Set G) := sup_le_normalizer_conjClosure L T
   have hMV : Mp ≤ Subgroup.normalizer (V : Set G) := hMH.trans hHV
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hred.2.1.2 v v.2)
-  have hMpT : Mp ⊔ T = L ⊔ T := conjClosure_sup_eq L T
+  have hMpT : Mp ⊔ T = L ⊔ T := Vol2.Ch10.CW.conjClosure_sup_eq_sup L T
   rw [hMpT]
   obtain ⟨hKX, hXK, h2X, -⟩ := h.autOn_data
   set K := autOn Mp V with hKdef
@@ -209,9 +197,9 @@ theorem lemma_3_3_8_of_le
   obtain ⟨hP1, hP2, -, -, -, -⟩ := h51 ↥V hV2 _ _ hB51
   have hcomm : commV K = commVPlus L T Mp := by
     apply Subgroup.map_injective V.subtype_injective
-    rw [map_commV_autOn hMV, Subgroup.map_subgroupOf_eq_of_le
+    rw [NQRigid.commV_autOn_map hMV, Subgroup.map_subgroupOf_eq_of_le
       (commutator_le_left_of_le_normalizer hMV)]
-  have hfix : fixV K = cvPlus L T := fixV_autOn hMV
+  have hfix : fixV K = cvPlus L T := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hMV
   have hCinv : ∀ k : ↥K, ∀ c ∈ fixV K, (k : MulAut ↥V) c ∈ fixV K := by
     intro k c hc
     rw [(mem_fixV.mp hc) k k.2]
@@ -224,7 +212,7 @@ theorem lemma_3_3_8_of_le
     rwa [hcomm, hfix] at this
   have hcard : Nat.card ↥⁅V, Mp⁆ = Nat.card ↥(commV K) := by
     have := Subgroup.card_map_of_injective (K := commV K) (f := V.subtype) V.subtype_injective
-    rw [map_commV_autOn hMV] at this
+    rw [NQRigid.commV_autOn_map hMV] at this
     exact this
   have hnt : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have hperf : Group.IsPerfect ↥K := hq.1
@@ -252,7 +240,7 @@ theorem lemma_3_3_8_of_le
       rcases Nat.lt_or_ge 1 n with h1 | h1
       · exact h1
       · exfalso
-        have hn1 : n = 1 := le_antisymm h1 (one_le_of_card hF)
+        have hn1 : n = 1 := le_antisymm h1 (one_le_of_card_field hF)
         rw [hn1, pow_one] at hF
         exact not_isPerfect_statedSp_two hF (Group.IsPerfect.ofSurjective
           (f := e.toMonoidHom) e.surjective)
@@ -269,7 +257,7 @@ theorem lemma_3_3_8_of_le
     intro F _ _ n hF hR
     obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (zornQ_faithful le_rfl) hR
     have hG : ⁅quasithinG2 F, quasithinG2 F⁆ = quasithinG2 F :=
-      Ch3Sec3.commutator_eq_self_of_isPerfect (Group.IsPerfect.ofSurjective
+      commutator_eq_self_of_perfect (Group.IsPerfect.ofSurjective
         (f := e.toMonoidHom) e.surjective)
     refine Or.inr (Or.inr (Or.inr ⟨n, F, inferInstance, inferInstance, hF,
       ⟨e.trans (MulEquiv.subgroupCongr hG.symm)⟩, F, inferInstance, inferInstance, hF, ?_⟩))
@@ -279,7 +267,7 @@ theorem lemma_3_3_8_of_le
       (FFModel.zornQ ⁅quasithinG2 F, quasithinG2 F⁆).Realizes K (commV K) (fixV K ⊓ commV K) →
       Case3_3_8_four T L := by
     intro F _ _ hF hR
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (zornQ_faithful (commutator_self_le _)) hR
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (zornQ_faithful (sd_commutator_self_le _)) hR
     exact Or.inr (Or.inr (Or.inr ⟨1, F, inferInstance, inferInstance, hF, ⟨e⟩,
       F, inferInstance, inferInstance, hF, htrans hR⟩))
   have t7 : ∀ n : ℕ, (n = 4 ∨ n = 5) → Nonempty (↥K ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) →
@@ -305,7 +293,7 @@ theorem lemma_3_3_8_of_le
       (FFModel.nat (StatedSL n (ZMod 2))).RealizesVia K U ⊥ π →
       Nonempty (↥K ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
     intro n U π hπ
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     exact ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm.trans (statedSLEquivZModTwo (by simp))⟩
   by_cases hZ : fixV K ⊓ commV K = ⊥
   ·
@@ -332,7 +320,7 @@ theorem lemma_3_3_8_of_le
         rw [← hcomm]
         exact hR
       · rw [hZ] at hR
-        obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (a7Four_faithful α) hR
+        obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (FFC.a7Four_faithful α) hR
         obtain ⟨π, hπ⟩ := hR
         have hc := G64.RealizesVia.card_eq hπ
         refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨e⟩, ?_⟩))))
@@ -361,7 +349,7 @@ theorem lemma_3_3_8_of_le
           (t7 5 (Or.inr rfl) (t7ext 5 (by norm_num) hR)))))))
     ·
       obtain ⟨-, n, F, _, _, hF, I, π, hind, hsup, hreal, -, -⟩ := hii
-      have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) (hreal 0)
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
       have hDS : DirectSumOfCopies K (commV K) ⊥ (FFModel.nat (StatedSL 3 F)) 2 :=
         ⟨I, π, fun _ => bot_le, fun i => by rw [bot_sup_eq]; exact (hind i).eq_bot,
           by rw [bot_sup_eq, hsup], hreal⟩

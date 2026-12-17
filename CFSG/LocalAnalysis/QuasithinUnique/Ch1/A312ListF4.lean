@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFamilies
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualRee
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ReeRankOne
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersParabolic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem ree_structure
     reeFixedPosUnipotent_le_normalizer j
   have hn : canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement j) ∈
       Subgroup.normalizer (F4.reeFixedOrbitComplementUnipotent K a j : Set (ModGL F4.tag K)) :=
-    mem_normalizer_of_map_eq (map_conj_reeFixedOrbitComplementUnipotent j)
+    mem_normalizer_of_map_conj_eq' (map_conj_reeFixedOrbitComplementUnipotent j)
   have hnM : canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement j) ∈
       F4.reeLocalBlock K a j := canonicalRep_fixedOrbitElement_mem_reeLocalBlock j
   have hMnorm : F4.reeLocalBlock K a j ≤
@@ -71,7 +73,7 @@ theorem ree_levi_hom
     reeFixedOrbitComplementUnipotent_le j
   have hV2 : IsPGroup 2 ↥(F4.reeFixedOrbitComplementUnipotent K a j) :=
     IsPGroup.of_injective hUp (Subgroup.inclusion hVU) (Subgroup.inclusion_injective hVU)
-  have hMperf : ⁅M, M⁆ = M := perfect_of_isSimpleGroup_nonabelian hnab
+  have hMperf : ⁅M, M⁆ = M := commutator_eq_of_simple hnab
   have hNP := reePosWeylGroup_le_reeParabolic (K := K) (a := a) j
   exact exists_levi_hom_final (C := F4.reeGamma K a) hNP (reeParabolic_le F4 K a _)
     (perfectCore_eq_of_commutator_le hNP (commutator_reeParabolic_le_reePosWeylGroup j))

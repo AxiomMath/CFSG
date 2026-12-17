@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43CLift
 public import CFSG.Quasithin.H13.GoldschmidtU43CTwo
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,13 +35,13 @@ theorem exists_lift : ∃ n : ↥(Hz z), n ∈ Subgroup.normalizer (R : Set ↥(
     exact (d.Eg_comm_sq ha hE hE).2
   · obtain ⟨v, hv, i, j, hnG⟩ := (d.mem_Eg_iff ha _).1 hE
     refine ⟨v, hv, i, ?_⟩
-    rcases zmod_two_cases j with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j with rfl | rfl
     · exfalso
       rw [zp_zero, mul_one] at hnG
       have hnU : (n : G) ∈ Uz z := by
         rw [hnG]
         exact mul_mem (d.Vg_le_U hv) (by
-          rcases zmod_two_cases i with rfl | rfl
+          rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
           · rw [zp_zero]; exact one_mem _
           · rw [zp_one]; exact ha.mem.1)
       have hker : n ∈ h.act.ker := by

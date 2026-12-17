@@ -6,6 +6,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.Quasithin.Background.B1MoreNineC
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
 
 public section
 
@@ -19,14 +21,6 @@ namespace LRed4
 section Irr
 
 variable {V : Type} [CommGroup V]
-
-theorem fixed_top_eq_fixV (A : Subgroup (MulAut V)) : XMod.fixed ↥A (⊤ : Subgroup V) = fixV A := by
-  ext v
-  constructor
-  · rintro ⟨-, h⟩ x hx
-    exact h ⟨x, hx⟩
-  · intro h
-    exact ⟨Subgroup.mem_top _, fun a => h a a.2⟩
 
 theorem irr_dichotomy {A : Subgroup (MulAut V)} (hirr : XMod.IsIrrSec ↥A (fixV A) ⊤) {U : Subgroup V}
     (hU : XMod.IsInv ↥A U) : U ≤ fixV A ∨ U ⊔ fixV A = ⊤ := by
@@ -52,11 +46,6 @@ end Irr
 section TwoGroup
 
 variable {V : Type} [CommGroup V]
-
-theorem commV_invariant_of_normalizer {L : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut V))) {u : V} (hu : u ∈ commV L) :
-    g u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hg hu
 
 variable [Finite V]
 
@@ -115,7 +104,7 @@ theorem commV_eq_top_of_sup_two (hV : ∀ v : V, v ^ 2 = 1) {L T : Subgroup (Mul
     refine hrange.le.trans ?_
     rw [commV, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨w, ⟨x, hx, v, rfl⟩, rfl⟩
-    obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).1 hx
+    obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).1 hx
     set t' : ↥T := ⟨t, ht⟩ with ht'
     have hsplit : (l * t) v * v⁻¹ = (l (t v) * (t v)⁻¹) * (t v * v⁻¹) := by
       rw [MulAut.mul_apply]
@@ -136,7 +125,7 @@ theorem commV_eq_top_of_sup_two (hV : ∀ v : V, v ^ 2 = 1) {L T : Subgroup (Mul
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) ((show f v ∈ Vb from ⟨v, rfl⟩))
   have hVb0 : Vb = ⊥ := by
     by_contra hne
-    have hlt := CFSG.Quasithin.H13.L1296.commutator_lt_self
+    have hlt := commutator_lt_self
       (T := (⊤ : Subgroup ((V ⋊[φ] ↥T) ⧸ N))) (V := Vb) hTop le_top
       (Subgroup.le_normalizer_of_normal (H := Vb)) hne
     exact lt_irrefl _ (lt_of_le_of_lt hle hlt)

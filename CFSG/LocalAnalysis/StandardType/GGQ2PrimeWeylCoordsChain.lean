@@ -74,8 +74,6 @@ theorem exists_chain_of_weylA5 {G : Type} [Group G] {Bs : Subgroup G} [Finite Bs
   rw [← hweq c hc, hs c hc, hEF]
   exact (E' (adj ⟨c, hc⟩)).2
 
-theorem zmod3_three : (3 : ZMod 3) = 0 := by decide
-
 @[expose] def adjSwap7 (i : Fin (5 + 1)) : Equiv.Perm (Fin (5 + 1 + 1)) :=
   Equiv.swap i.castSucc i.succ
 

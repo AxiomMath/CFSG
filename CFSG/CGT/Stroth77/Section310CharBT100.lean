@@ -167,7 +167,7 @@ theorem bound_inv (dD : StrothWeakTypeData D (.t100 m)) (hm : 2 ≤ m) {e : G} {
     exact mem_omegaIn_one_of_mul_self hzD (dD.mul_self_eq_one_of_inv_shape
       (by change 3 ≤ m + 1; omega) (j := j) (t := t) (by rw [hj]; rfl) hc ha hb hzD hze)
   have h8 : Nat.card (omegaIn 1 D) = 8 :=
-    natCard_omegaIn_one_of_pos dD.e (t100_one_le_k (by omega))
+    card_omegaIn_one_eq_eight dD.e (t100_one_le_k (by omega))
   have h1 := Subgroup.card_le_of_le hle
   rw [h8] at h1
   rw [card_D dD]

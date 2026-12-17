@@ -152,31 +152,6 @@ theorem commute_or_anticommute_of_mk {n : Type} [Fintype n] [DecidableEq n] [Non
   · right
     rw [e, h5, neg_one_smul]
 
-theorem exists_ne_one_ne {M : Type} [Group M] {T : Subgroup M} (hT4 : Nat.card T = 4) (u : M) :
-    ∃ t ∈ T, t ≠ 1 ∧ t ≠ u := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : ∀ t ∈ T, t = 1 ∨ t = u := fun t ht => by
-    by_cases h1 : t = 1
-    · exact Or.inl h1
-    · exact Or.inr (h t ht h1)
-  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hT4]; norm_num)
-  have : Fintype T := Fintype.ofFinite T
-  have hle : Fintype.card T ≤ 2 := by
-    calc Fintype.card T ≤ Fintype.card ({1, u} : Finset M) := by
-          refine Fintype.card_le_of_injective (fun t => ⟨t.1, ?_⟩) ?_
-          · rcases hsub t.1 t.2 with h | h
-            · simp [h]
-            · simp [h]
-          · intro a b hab
-            exact Subtype.ext (by simpa using congrArg Subtype.val hab)
-      _ ≤ 2 := by
-          rw [Fintype.card_coe]
-          exact Finset.card_le_two
-  rw [← Nat.card_eq_fintype_card, hT4] at hle
-  omega
-
 theorem quat_of_commuting_involutions {M : Type} [Group M] {R : Type*} [CommRing R] [IsDomain R]
     (h2 : (2 : R) ≠ 0) (ι : SL(2, R) →* M) (hιker : ∀ x, ι x = 1 ↔ x = 1 ∨ x = -1)
     {U V : SL(2, R)} (hU2 : ι U * ι U = 1) (hV2 : ι V * ι V = 1)

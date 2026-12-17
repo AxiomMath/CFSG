@@ -8,38 +8,16 @@ public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveEndSporadic
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.UFrontierCoreBranches
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveOrderTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.OddStandard
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
-
-set_option linter.unusedVariables false in
-theorem oddLieType_of_lieModel_odd {G : Type} [Group G]
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : LieModel G t n p f) (hp : p.Prime) (hp2 : p ≠ 2) (ht : t ≠ .twistedB2) :
-    OddLieType G :=
-  ⟨t, n, p, f, hp, hp2, CFSG.Blueprint.LieModel.admissible h, h⟩
-
-theorem ne_two_of_pow_mod_four' {p f : ℕ} (hf : 1 ≤ f)
-    (h : p ^ f % 4 = 3 ∨ p ^ f % 4 = 1) : p ≠ 2 := by
-  rintro rfl
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rcases g with _ | g
-  · simp at h
-  · have : 2 ^ (g + 1 + 1) = 4 * 2 ^ g := by ring
-    rw [this] at h
-    omega
-
-theorem isPerfect_of_simple_nonabelian' {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · have hcomm := (commutator_eq_bot_iff G).mp h
-    obtain ⟨x, y, hxy⟩ := hnonab
-    exact (hxy (hcomm.is_comm.comm x y)).elim
-  · exact h
 
 theorem smallAltFiveCyclic_of_inputs
     (hU : KProperSimpleUnbalancedUOutcome)
@@ -49,7 +27,7 @@ theorem smallAltFiveCyclic_of_inputs
   obtain ⟨θ⟩ := hθ
   have := hS.simple
   have hL := hS.standard
-  have : Group.IsPerfect G := isPerfect_of_simple_nonabelian' hS.nonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hS.nonab
   have hcard2 := small_alt_five_original_cyclic_sylow_centralizer_has_order_two hL hodd θ S hcyc
   by_cases hbal : ∀ z : G, orderOf z = 2 → CFSG.oddCore (centralizer ({z} : Set G)) = ⊥
   swap
@@ -93,9 +71,9 @@ theorem smallAltFiveCyclic_of_inputs
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp hp2 (by decide)))
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp hp2 (by decide)))
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp
-      (ne_two_of_pow_mod_four' hf (Or.inl hm)) (by decide)))
+      (ne_two_of_pow_mod_four hf (Or.inl hm)) (by decide)))
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp
-      (ne_two_of_pow_mod_four' hf (Or.inr hm)) (by decide)))
+      (ne_two_of_pow_mod_four hf (Or.inr hm)) (by decide)))
   · exact (fiveConfig_false_of_even_items h1 t hF).elim
   · by_cases h9 : 9 ≤ n
     · exact Or.inl ⟨n, h9, ⟨eA⟩⟩

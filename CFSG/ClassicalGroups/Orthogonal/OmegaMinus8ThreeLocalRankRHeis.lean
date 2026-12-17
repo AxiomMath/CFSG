@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalFrame
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalHeisenberg
 import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalRankR
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -151,13 +152,6 @@ theorem cmEquiv_apply_heisE (a : K × K) {t : Fin 3 → ZMod 3} (h0 : t 0 = 0) (
   · rw [h1', map_add, cmEquiv_apply_planeVec, cmEquiv_apply_planeVec, h0, h1, rotPow_zero]
     rfl
 
-theorem two_ne_zero_of_charP_ne_two {p : ℕ} (hp : p.Prime) [CharP K p] (hp2 : p ≠ 2) :
-    (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
-
 theorem exists_heisenberg_pair_model [Finite K] (h3 : (3 : K) ≠ 0)
     (hbc : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {p : ℕ} (hp : p.Prime) [CharP K p] (hp2 : p ≠ 2) :
     ∃ S T : ModelSpace K ≃ₗ[K] ModelSpace K, S ∈ modelOmega b c ∧ T ∈ modelOmega b c ∧
@@ -167,7 +161,7 @@ theorem exists_heisenberg_pair_model [Finite K] (h3 : (3 : K) ≠ 0)
   obtain ⟨a, ha⟩ := exists_rotForm_eq h3 (-1)
   have h := heisData_model (b := b) (c := c) h3 hbc ha
   obtain ⟨S, T, hS, hT, hSo, hTo, hST, hTS, hSg, hTg, hTk⟩ :=
-    exists_heisenberg_pair (two_ne_zero_of_charP_ne_two hp hp2) h3 hp h
+    exists_heisenberg_pair (kl3cl_two_ne_zero hp hp2) h3 hp h
   have hodd : Odd p := hp.odd_of_ne_two hp2
   refine ⟨S, T, mem_modelOmega_of_odd h3 hbc hS (by rw [hSo]; exact hodd),
     mem_modelOmega_of_odd h3 hbc hT (by rw [hTo]; exact hodd), hSo, hTo, hST, hTS, hSg, hTg, ?_⟩

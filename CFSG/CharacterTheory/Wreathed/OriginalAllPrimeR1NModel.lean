@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeR1NLinear
+import CFSG.Shared.CharacterTheory.Wreathed.CentralSL2.SemilinearInvolutions
 
 public section
 
@@ -115,7 +116,7 @@ theorem conj_inl_specialInclusion_of_right_eq_one
     (Z : SpecialLinearGroup (Fin 2) F) :
     h * SemidirectProduct.inl (specialInclusion F b m hm heven Z) * h⁻¹ =
       SemidirectProduct.inl (specialInclusion F b m hm heven (matrixConjugation F G Z)) := by
-  rw [conj_inl_specialInclusion hG, hr]
+  rw [Sec11W.conj_inl_specialInclusion_eq hG, hr]
   simp only [OneMemClass.coe_one, fieldSL_one, MulAut.one_apply]
 
 theorem toGL_weyl_trace : (SpecialLinearGroup.toGL (weyl F)).val 0 0 +

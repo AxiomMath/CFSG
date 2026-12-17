@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseA3Setup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +23,7 @@ theorem d0_mem_NV : d₀ ∈ NV V := C.L_le hd.mem_L
 include C hd in
 theorem d0_mem_normalizer_zs :
     d₀ ∈ Subgroup.normalizer ((zs T L V : Subgroup G) : Set G) :=
-  mem_normalizer_inf_centralizer (C.L_le hd.mem_L) hd.mem_normalizer
+  mem_normalizer_inf_centralizer_of_mem (C.L_le hd.mem_L) hd.mem_normalizer
 
 include C hd in
 theorem conj_z_mem_zs : d₀ * z * d₀⁻¹ ∈ zs T L V :=
@@ -95,8 +97,8 @@ theorem inter_mem_V {x : G} (hxD : x ∈ D) (hxc : x ∈ conjSubgroup D d₀⁻�
   have hyV : y ∉ V := fun hy => hxV ((Subgroup.mem_normalizer_iff.mp hdN y).mp hy)
   have h2 := C.relIndex_two hyD hyL hyV
   have hxy : d₀ * y * d₀⁻¹ * y ∈ V :=
-    mul_mem_of_relIndex_eq_two h2 ⟨hxD, hxL⟩ ⟨hyD, hyL⟩ hxV hyV
-  have hyy : y * y ∈ V := mul_mem_of_relIndex_eq_two h2 ⟨hyD, hyL⟩ ⟨hyD, hyL⟩ hyV hyV
+    mul_mem_of_relIndex_two h2 ⟨hxD, hxL⟩ ⟨hyD, hyL⟩ hxV hyV
+  have hyy : y * y ∈ V := mul_mem_of_relIndex_two h2 ⟨hyD, hyL⟩ ⟨hyD, hyL⟩ hyV hyV
   have hyN : y ∈ NV V := C.T_le (C.D_le_T hyD)
   have hxN : d₀ * y * d₀⁻¹ ∈ NV V := (NV V).mul_mem ((NV V).mul_mem hdN hyN) ((NV V).inv_mem hdN)
   have hw2 : φ ⟨y, hyN⟩ * φ ⟨y, hyN⟩ = 1 := by

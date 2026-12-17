@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S10.HyperplaneObstructionTwoLocal
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.GroupTheory.SteinbergBMFaithfulPlaneTwoGroupWitness
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -29,7 +30,7 @@ theorem section_ten_hyperplane_local_residual_obstruction :
   have hvan := sectionTenSetup_vanishing hS
   have he : evenRank G ≤ 3 := (sectionTenSetup_evenRank_eq hS).le
   obtain ⟨-, -, -, hG, -, -, hAe, hAcard, ⟨Q₀, hQ₀1, hQ₀2, hAQ₀⟩, -⟩ := id hS
-  have hBe : IsElementaryAbelian p B := SteinbergBM.isElementaryAbelian_of_le hAe hBA
+  have hBe : IsElementaryAbelian p B := IsElementaryAbelian.of_le hAe hBA
   have hAL : A ≤ normalizer (L : Set G) :=
     selected_prime_elements_normalize_theta_components.2 G he p hp hp3 A hAe L hL
   have hBL : B ≤ normalizer (L : Set G) := hBA.trans hAL

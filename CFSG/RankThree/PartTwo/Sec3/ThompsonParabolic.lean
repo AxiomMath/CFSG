@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 public import CFSG.RankThree.PartTwo.Sec3.SectionModuleBound
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -88,7 +90,7 @@ theorem mem_omegaG_pOne {T P A₁ : Subgroup G} (hr : 2 ≤ CFSG.pRank 2 T)
       rw [← this]
       exact hKA hxK
   have hDcard : Nat.card ↥(K ⊔ Subgroup.zpowers e) = 2 ^ (CFSG.pRank 2 T - 1) := by
-    have h := card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hinf, Subgroup.card_bot, mul_one, hKcard, hzp] at h
     rw [h, ← pow_succ]
     congr 1
@@ -263,7 +265,7 @@ theorem relIndex_centralizer_le_two {T P A : Subgroup G} (hPT : P ≤ T)
   have hAPle : A ⊓ P ≤ pOne T P := le_pOne hAP inf_le_right
   have hcomm : ∀ a ∈ A ⊓ P, ∀ w ∈ W, a * w = w * a := fun a ha w hw =>
     (hw.2.1 a (hAPle ha)).symm
-  have hD := card_sup_mul_card_inf_of_commute hcomm
+  have hD := card_sup_mul_card_inf_of_forall_commute hcomm
   have hDel : IsElemTwo ((A ⊓ P) ⊔ W) := isElemTwo_sup hAP.2.1 (isElemTwo_omegaG _) hcomm
   have hDT : (A ⊓ P) ⊔ W ≤ T :=
     sup_le (inf_le_left.trans hA.1) ((omegaG_le _).trans ((pOne_le T P).trans hPT))
@@ -292,7 +294,7 @@ theorem relIndex_centralizer_le_two {T P A : Subgroup G} (hPT : P ≤ T)
     intro a ha
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hA.2.1.1 a ha.1 t htA
-  exact (Subgroup.relIndex_le_of_le_left hcent (relIndex_ne_zero_of_finite _ _)).trans hrel
+  exact (Subgroup.relIndex_le_of_le_left hcent (relIndex_ne_zero_of_finite' _ _)).trans hrel
 
 omit [Finite G] in
 theorem centralizes_of_inv_mod {W Q X : Subgroup G} (hQ2 : IsPGroup 2 Q) {t : G}
@@ -369,7 +371,7 @@ theorem sup_mem_famG {T Q P X A : Subgroup G} (hPT : P ≤ T) (hQ2 : IsPGroup 2 
   have hAPle : A ⊓ P ≤ pOne T P := le_pOne hAP inf_le_right
   have hcomm : ∀ a ∈ A ⊓ P, ∀ w ∈ W, a * w = w * a := fun a ha w hw =>
     (hw.2.1 a (hAPle ha)).symm
-  have hD := card_sup_mul_card_inf_of_commute hcomm
+  have hD := card_sup_mul_card_inf_of_forall_commute hcomm
   have hDel : IsElemTwo ((A ⊓ P) ⊔ W) := isElemTwo_sup hAP.2.1 (isElemTwo_omegaG _) hcomm
   have hDT : (A ⊓ P) ⊔ W ≤ T :=
     sup_le (inf_le_left.trans hA.1) ((omegaG_le _).trans ((pOne_le T P).trans hPT))

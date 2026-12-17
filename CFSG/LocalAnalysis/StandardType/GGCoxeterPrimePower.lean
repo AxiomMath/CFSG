@@ -99,7 +99,7 @@ theorem linearIndependent_coroots_E6_three {V : Type} [AddCommGroup V] [Module (
     (hM : M = CoxeterMatrix.E₆.reindex e) (hC : GGIntCartan M C) (h : I → V)
     (α : I → Module.Dual (ZMod 3) V) (hpair : ∀ i j, α i (h j) = (C i j : ZMod 3)) :
     LinearIndependent (ZMod 3) (fun k : Fin 5 => h (e k.castSucc)) := by
-  apply linearIndependent_of_det_ne_zero (fun k : Fin 5 => h (e k.castSucc))
+  apply alg_linearIndependent_of_det_ne_zero (fun k : Fin 5 => h (e k.castSucc))
     (fun k : Fin 5 => α (e k.castSucc))
   have hCE := ggQ2_cartan_E₆ e hM hC
   have hmat : (Matrix.of fun i j : Fin 5 => α (e i.castSucc) (h (e j.castSucc))) =
@@ -196,7 +196,7 @@ theorem not_prime_pow_dvd_card_closure_of_span_lt
     have hdet' : (Matrix.of fun i j => α i (h j)).det ≠ 0 := by
       rw [hmatrix, ← Int.cast_det C]
       exact hdet
-    have hind := linearIndependent_of_det_ne_zero h α hdet'
+    have hind := alg_linearIndependent_of_det_ne_zero h α hdet'
     have hle := card_le_finrank_of_linearIndependent_mem (W := W) h hind hmemW
     apply ggWeylTypeData_not_pow_rank_dvd hdata hp2
     exact dvd_trans (pow_dvd_pow p (by omega)) hW

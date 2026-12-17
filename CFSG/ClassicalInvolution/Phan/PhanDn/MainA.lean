@@ -73,9 +73,6 @@ theorem phanDInput2_of_dChamberSystem :
     CFSG.ClassicalInvolution.Phan.PhanDInput2 :=
   phanDInput2_of_phanDUniversal phanDUniversal_of_dChamberSystem
 
-theorem phanDInput2_holds : CFSG.ClassicalInvolution.Phan.PhanDInput2 :=
-  phanDInput2_of_dChamberSystem
-
 end CFSG.ClassicalInvolution.PhanDn
 
 end

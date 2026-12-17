@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.FiveClosure
 public import CFSG.RankThree.PartOne.LIT.OrthogonalTransport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,12 +17,6 @@ theorem orthGL_mem_soGL {A : M3} (h : Aᵀ * A = 1) (hd : A.det = 1) :
     orthGL A h ∈ soGL (1 : M3) := by
   rw [mem_soGL]
   exact ⟨by simpa using h, hd⟩
-
-theorem commutator_mem_of_index_two {G : Type*} [Group G] {K : Subgroup G} (hK : K.index = 2)
-    (a b : G) : a * b * a⁻¹ * b⁻¹ ∈ K := by
-  have h := fun x y : G => Subgroup.mul_mem_iff_of_index_two hK (a := x) (b := y)
-  rw [h, h, h, inv_mem_iff, inv_mem_iff]
-  tauto
 
 @[expose] def x1M : M3 := !![0, 0, 1; 0, 1, 0; 4, 0, 0]
 
@@ -189,17 +186,6 @@ theorem exists_center_mul_so {g : GL (Fin 3) (ZMod 5)}
     show P = (u • (1 : M3)) * (u⁻¹ • P)
     rw [Matrix.smul_mul, Matrix.one_mul, smul_smul, mul_inv_cancel₀ hu0, one_smul]
 
-theorem commutator_center_mul_left {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G)
-    (a b : G) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g : G, g * z = z * g := Subgroup.mem_center_iff.mp hz
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * b * (z * a)⁻¹ * b⁻¹ = (z * (a * b * a⁻¹) * z⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [← hz' (a * b * a⁻¹), mul_inv_cancel_right]
-
-theorem commutator_center_mul_right {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G)
-    (a b : G) : ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv, commutator_center_mul_left hz, commutatorElement_inv]
-
 theorem perfect_normalizer_le (Λ : Subgroup (GL (Fin 3) (ZMod 5)))
     (hΛ : Λ ≤ Subgroup.normalizer (omegaGL (1 : M3) : Set (GL (Fin 3) (ZMod 5))))
     (hperf : Group.IsPerfect Λ) : Λ ≤ omegaGL (1 : M3) := by
@@ -210,7 +196,7 @@ theorem perfect_normalizer_le (Λ : Subgroup (GL (Fin 3) (ZMod 5)))
       intro x hx y hy
       obtain ⟨z₁, hz₁, s₁, hs₁, rfl⟩ := exists_center_mul_so (hΛ hx)
       obtain ⟨z₂, hz₂, s₂, hs₂, rfl⟩ := exists_center_mul_so (hΛ hy)
-      rw [commutator_center_mul_left hz₁, commutator_center_mul_right hz₂]
+      rw [commutatorElement_central_mul_left hz₁, comm_central_mul_right hz₂]
       exact Subgroup.commutator_mem_commutator hs₁ hs₂
 
 end CFSG.RankThree.PartOne.LIT

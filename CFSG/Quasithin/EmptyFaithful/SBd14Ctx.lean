@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.SBd4Close
 public import CFSG.Quasithin.EmptyFaithful.SBd9Borel
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -199,7 +201,7 @@ theorem RestHyp.S_le_D (r : RestHyp T Mc M V₁ V₂ Yp I L t) (ht'T : t' ∈ T)
   have hyp : Hyp153 G T Mc M := r.ctx.hyp.hyp
   have hTS := Hyp153.T_le_normalizer_Sgp153 hyp r.ctx.hyp.decomp
   intro s hs
-  refine SBd4.mem_normalizer_conjSub (r.S_le_YL ?_)
+  refine S153F.mem_normalizer_conjSub_of_conj (r.S_le_YL ?_)
   have := (Subgroup.mem_normalizer_iff.mp (hTS (inv_mem ht'T)) s).mp hs
   simpa using this
 
@@ -425,7 +427,7 @@ theorem RestHyp.exists_outer (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : Sta
     obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 Yp ⟨(y₂ ^ m * y₁ ^ n)⁻¹ * y, hcmem⟩
     have hck : ((y₂ ^ m * y₁ ^ n)⁻¹ * y) ^ (2 ^ k) = 1 := by
       simpa using congrArg Subtype.val hk
-    obtain ⟨nn, hnn, hpow⟩ := pow_mul_form hn₀N0 hcN (2 ^ k)
+    obtain ⟨nn, hnn, hpow⟩ := exists_pow_eq_mul hn₀N0 hcN (2 ^ k)
     have hyc : y = (y₂ ^ m * y₁ ^ n) * ((y₂ ^ m * y₁ ^ n)⁻¹ * y) := by group
     have hy2k : y ^ (2 ^ k) = nn := by
       calc y ^ (2 ^ k) = ((y₂ ^ m * y₁ ^ n) * ((y₂ ^ m * y₁ ^ n)⁻¹ * y)) ^ (2 ^ k) := by
@@ -441,10 +443,6 @@ theorem RestHyp.exists_outer (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : Sta
 end Outer
 
 section Main
-
-omit [Finite G] in
-theorem card_conjSub' (g : G) (H : Subgroup G) : Nat.card ↥(B6.conjSub g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
 
 theorem RestHyp.exists_pair (r : RestHyp T Mc M V₁ V₂ Yp I L t) {t' : G}
     (hc2 : B6.conjSub t' V₂ = V₁) :

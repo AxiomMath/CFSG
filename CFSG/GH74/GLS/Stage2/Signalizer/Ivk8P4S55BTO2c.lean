@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTO2s
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTStmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem step_out {N X : Subgroup M} [N.Normal] [hXn : X.Normal] (hNX : N ≤ X)
         with hS₂
       have hJ₁S : J₁ ≤ S₂ := by
         intro j hj
-        refine ⟨⟨j, mem_normalizer_of_mem_centralizer (hJ₁₂ hj)⟩, ?_, rfl⟩
+        refine ⟨⟨j, mem_normalizer_of_mem_centralizer' (hJ₁₂ hj)⟩, ?_, rfl⟩
         show actJ J₂ _ ∈ O₂
         rw [actJ_eq_one_of_mem_centralizer (hJ₁₂ hj)]
         exact O₂.one_mem

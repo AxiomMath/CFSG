@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Excl2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,13 +25,6 @@ structure DihRel (c r s : K) (m : ℕ) : Prop where
   c_nmem : c ∉ closure ({r, s} : Set K)
 
 @[expose] def z0 (r : K) (m : ℕ) : K := r ^ (2 ^ (m - 1))
-
-theorem mul_zpow_of_inv {r s : K} (hsr : s * r * s⁻¹ = r⁻¹) (i : ℤ) :
-    s * r ^ i = r ^ (-i) * s := by
-  have h := conj_zpow (a := s) (b := r) (i := i)
-  rw [hsr, inv_zpow'] at h
-  calc s * r ^ i = (s * r ^ i * s⁻¹) * s := by group
-    _ = r ^ (-i) * s := by rw [← h]
 
 theorem zpow_mul_sq {r s : K} (hs : s ^ 2 = 1) (hsr : s * r * s⁻¹ = r⁻¹) (i : ℤ) :
     (r ^ i * s) ^ 2 = 1 := by
@@ -141,7 +136,7 @@ theorem eq_z0_of_sq_eq_one {j : ℤ} (hne : r ^ j ≠ 1) (hsq : (r ^ j) ^ 2 = 1)
   obtain ⟨k, hk⟩ := h2
   have h3 : r ^ j = (z0 r m) ^ k := by
     rw [hk, zpow_mul, DihRel.z0_eq_zpow]
-  rcases zpow_eq_one_or_self h.orderOf_z0 k with h4 | h4
+  rcases zpow_involution h.orderOf_z0 k with h4 | h4
   · exact absurd (h3.trans h4) hne
   · exact h3.trans h4
 
@@ -203,11 +198,11 @@ theorem exists_form {x : K} (hx : x ∈ closure ({c, r, s} : Set K)) :
   obtain ⟨a, d, hd, rfl⟩ := key
   obtain ⟨i, hi | hi⟩ := exists_zpow_of_mem_closure_dih h.s_sq h.srs hd
   · refine ⟨i, ?_⟩
-    rcases zpow_eq_one_or_self h.orderOf_c a with ha | ha
+    rcases zpow_involution h.orderOf_c a with ha | ha
     · exact Or.inl (by rw [ha, hi, one_mul])
     · exact Or.inr (Or.inr (Or.inl (by rw [ha, hi])))
   · refine ⟨i, ?_⟩
-    rcases zpow_eq_one_or_self h.orderOf_c a with ha | ha
+    rcases zpow_involution h.orderOf_c a with ha | ha
     · exact Or.inr (Or.inl (by rw [ha, hi, one_mul]))
     · exact Or.inr (Or.inr (Or.inr (by rw [ha, hi])))
 

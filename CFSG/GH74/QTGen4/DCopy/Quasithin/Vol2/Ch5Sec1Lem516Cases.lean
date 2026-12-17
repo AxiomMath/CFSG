@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem516R
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem516TD
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Cases
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -145,7 +146,7 @@ theorem case_quot_F4 (h331 : Stmt3_3_1_F4) (hC58 : TheoremC58) (h316 : Theorem31
     Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans hLTR)
   have hLTRL : L ⊔ T ≤ Subgroup.normalizer
       ((⁅reducedAggregate (L ⊔ T), L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of hLTR (sup_le Subgroup.le_normalizer h.T_le_normalizer)
+    A5.le_normalizer_commutator hLTR (sup_le Subgroup.le_normalizer h.T_le_normalizer)
   obtain ⟨hZH, hCR, hn4⟩ :=
     h.natQuot_F4 h331 hC58 h316 h317 hR1 hQuot hV hH hD hO hRLR hLTRL hnat
   have hnat' : IsNatModCh5 L ⁅reducedAggregate (L ⊔ T), L⁆ n :=

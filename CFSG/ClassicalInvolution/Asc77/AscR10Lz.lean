@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10Fix
 public import CFSG.ClassicalInvolution.Asc77.AscT3XSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem Std20.r_false_of_le_inf_centralizer (d : Std20 p f K K' J S R R' W V z t
     rintro ⟨-, w, hw₁, hw₂⟩
     exact hu₁ ((hI₁.eq hw₁).trans (hI.eq hw₂).symm)
   obtain ⟨V₀, hV, hRV⟩ := IsSylow2In.exists_ge hR2 (le_inf hRK hRz)
-  have hzV : z ∈ V₀ := hRV (mem_of_le_member hI hRK hR2 (by omega))
+  have hzV : z ∈ V₀ := hRV (AscL62.mem_of_uniqueInvolution_of_pGroup hI hRK hR2 (by omega))
   have hcard : Nat.card R₀ ≤ Nat.card V₀ := Subgroup.card_le_of_le hRV
   rcases Asc77.l6_2 p f d.branch.odd d.branch.five G _ hΩ _ hJ₁ _ hI₁ _ hJ₂ htwin _
     hI V₀ hV hzV with ⟨hV1, -⟩ | ⟨hV1, -⟩ | ⟨hV3, -⟩ | ⟨hV4, hVc⟩
@@ -51,10 +53,10 @@ theorem Std20.r_false_of_le_inf_centralizer (d : Std20 p f K K' J S R R' W V z t
     omega
   · obtain ⟨-, -, -, hcyc, -⟩ := hV3
     obtain ⟨x, hx, y, hy, hxy⟩ := hRnc
-    exact hxy (commute_of_isCyclic hcyc (hRV hx) (hRV hy))
+    exact hxy (mul_comm_of_isCyclic hcyc (hRV hx) (hRV hy))
   · have hVJ₂ : V₀ ≤ K := hV.1.trans inf_le_left
     have hVN : V₀ ≤ Subgroup.normalizer (conjSub g K : Set G) :=
-      le_normalizer_of_commutator_le (hVc.trans (oddCoreOf_le_self _))
+      late_le_normalizer_of_comm_le (hVc.trans (oddCoreOf_le_self _))
     have hnbr : K ∈ omegaNbr (CoreAssembly.conjClass K) (conjSub g K) :=
       ⟨hJ₂, hJne.symm, V₀, hV4, hVJ₂, hVN⟩
     have h1 := omegaNbr_conj hΩ.conjInvariant hnbr g⁻¹

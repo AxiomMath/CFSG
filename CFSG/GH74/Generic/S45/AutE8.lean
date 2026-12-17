@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S45.GL42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,27 +13,6 @@ open Subgroup MulAction
 section Prelim
 
 variable {R : Type} [Group R]
-
-theorem card_range_mul_card_ker {G N : Type*} [Group G] [Group N] [Finite G] (h : G →* N) :
-    Nat.card h.range * Nat.card h.ker = Nat.card G := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup h.ker
-  have e := Nat.card_congr (QuotientGroup.quotientKerEquivRange h).toEquiv
-  rw [← e]
-  exact h1.symm
-
-theorem card_le_two_of_forall (S : Subgroup R) (r₀ : R)
-    (hS : ∀ x ∈ S, x = 1 ∨ x = r₀) : Nat.card S ≤ 2 := by
-  have hsub : (S : Set R) ⊆ {1, r₀} := by
-    intro x hx
-    rcases hS x hx with h | h
-    · exact Or.inl h
-    · exact Or.inr h
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, r₀} : Set R).ncard ≤ 2 := by
-    calc ({1, r₀} : Set R).ncard ≤ ({r₀} : Set R).ncard + 1 := Set.ncard_insert_le _ _
-      _ = 2 := by rw [Set.ncard_singleton]
-  have h3 : (S : Set R).ncard = Nat.card S := (Nat.card_coe_set_eq (S : Set R)).symm
-  omega
 
 theorem card_ne_one_ne [Finite R] (r₀ : R) (hr₀ : r₀ ≠ 1) :
     Nat.card {x : R // x ≠ 1 ∧ x ≠ r₀} + 2 = Nat.card R := by
@@ -328,9 +309,9 @@ theorem card_le_21 (hR : Nat.card R = 8) (hsq : ∀ x : R, x * x = 1) {A : Subgr
       apply hfix
       show (f : MulAut R) (y * (f : MulAut R) y) = y * (f : MulAut R) y
       rw [map_mul, hff', hcomm]
-    have hc1 := card_le_two_of_forall hh.ker r₀ hker
-    have hc2 := card_le_two_of_forall hh.range r₀ hrange
-    have hc3 := card_range_mul_card_ker hh
+    have hc1 := sec5c_card_le_two hh.ker r₀ hker
+    have hc2 := sec5c_card_le_two hh.range r₀ hrange
+    have hc3 := StandardType.TableB.card_range_mul_card_ker hh
     rw [hR] at hc3
     have := Nat.mul_le_mul hc2 hc1
     omega
@@ -404,10 +385,6 @@ theorem mem_zpowers_of_subgroup_card_21 {G : Type*} [Group G] [Finite G] {B : Su
     (by rw [← ha]; exact Subgroup.orderOf_mk a haB) (by rw [← hc]; exact Subgroup.orderOf_mk c hcB)
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h
   exact mem_zpowers_iff.2 ⟨k, congrArg Subtype.val hk⟩
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (f b : G) : orderOf (f * b * f⁻¹) = orderOf b := by
-  have h := orderOf_injective (MulAut.conj f).toMonoidHom (MulAut.conj f).injective b
-  simpa [MulAut.conj_apply] using h
 
 end Order21
 

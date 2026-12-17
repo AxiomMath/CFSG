@@ -14,10 +14,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {K : Type} [Field K]
 
-theorem isElementaryAbelian_of_mulEquiv' {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : IsElementaryAbelian p G) : IsElementaryAbelian p H :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e h
-
 theorem g2_elementary_two [Finite K] (hK : Odd (Nat.card K)) {R : Subgroup (ModGL .G2 K)}
     (hR : R ≤ adjointGroup .G2 K) [Finite R] [IsElementaryAbelian 2 R] :
     Nat.card R ≤ 8 ∧ (Nat.card R = 8 → ∀ z ∈ adjointGroup .G2 K,
@@ -37,11 +33,11 @@ theorem g2_elementary_two [Finite K] (hK : Odd (Nat.card K)) {R : Subgroup (ModG
     ⟨hR hr, Subgroup.mem_centralizer_singleton_iff.2 (hcomm r hr t htR)⟩
   obtain ⟨b, L, _, ψ, ι, hb, hb1, hψ, hι, himg, -⟩ :=
     exists_involution_transport hK (hR htR) ht2 ht1
-  have hK2 := ringChar_ne_two_of_odd_card hK
+  have hK2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   obtain ⟨α, β, h, hS⟩ := exists_g2_pair hK hb hb1
   obtain ⟨R₀, hR₀X, hR₀, ⟨eR⟩⟩ := exists_corresponding_subgroup hψ hι himg hRle
   have : Finite R₀ := Finite.of_equiv R eR.toEquiv
-  have : IsElementaryAbelian 2 R₀ := isElementaryAbelian_of_mulEquiv' eR inferInstance
+  have : IsElementaryAbelian 2 R₀ := IsElementaryAbelian.of_mulEquiv eR inferInstance
   have hcard : Nat.card R₀ = Nat.card R := (Nat.card_congr eR.toEquiv).symm
   obtain ⟨hle, hcen⟩ := g2_toral_elementary_two hK2 hb h hS hR₀X
   refine ⟨hcard ▸ hle, fun h8 z hz hzc hodd => ?_⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Grp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,58 +12,16 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem mem_zpowers_of_sq {y : G} (hy : y * y = 1) {g : G} : g ∈ zpowers y ↔ g = 1 ∨ g = y := by
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-    rcases Int.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩
-    · left
-      rw [hm, ← two_mul, zpow_mul, zpow_two]
-      simp [hy]
-    · right
-      rw [hm, zpow_add, zpow_mul, zpow_one, zpow_two]
-      simp [hy]
-  · rintro (h | h)
-    · rw [h]; exact one_mem _
-    · rw [h]; exact mem_zpowers _
-
-theorem mem_sup_of_sq_comm {y₁ y₂ : G} (h1 : y₁ * y₁ = 1) (h2 : y₂ * y₂ = 1)
-    (hc : y₁ * y₂ = y₂ * y₁) {g : G} :
-    g ∈ zpowers y₁ ⊔ zpowers y₂ ↔ g = 1 ∨ g = y₁ ∨ g = y₂ ∨ g = y₁ * y₂ := by
-  have hcomm : ∀ g ∈ zpowers y₁, ∀ g' ∈ zpowers y₂, g * g' = g' * g := by
-    intro g hg g' hg'
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hg
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hg'
-    exact ((show Commute y₁ y₂ from hc).zpow_zpow i j).eq
-  rw [mem_sup_iff_of_commute hcomm]
-  constructor
-  · rintro ⟨p, hp, q, hq, rfl⟩
-    rcases (mem_zpowers_of_sq h1).1 hp with h | h <;> rcases (mem_zpowers_of_sq h2).1 hq with h' | h' <;>
-      rw [h, h']
-    · left; exact mul_one 1
-    · right; right; left; exact one_mul _
-    · right; left; exact mul_one _
-    · right; right; right; rfl
-  · rintro (h | h | h | h)
-    · exact ⟨1, one_mem _, 1, one_mem _, by rw [h, mul_one]⟩
-    · exact ⟨y₁, mem_zpowers _, 1, one_mem _, by rw [h, mul_one]⟩
-    · exact ⟨1, one_mem _, y₂, mem_zpowers _, by rw [h, one_mul]⟩
-    · exact ⟨y₁, mem_zpowers _, y₂, mem_zpowers _, h⟩
-
 theorem zpowers_inf_zpowers_of_sq {x w : G} (hx : x * x = 1) (hw : w * w = 1) (hne : x ≠ w) :
     zpowers x ⊓ zpowers w = ⊥ := by
   rw [eq_bot_iff]
   rintro g ⟨hg1, hg2⟩
   rw [mem_bot]
-  rcases (mem_zpowers_of_sq hx).1 hg1 with e | e
+  rcases (mem_zpowers_iff_of_sq hx).1 hg1 with e | e
   · exact e
-  · rcases (mem_zpowers_of_sq hw).1 hg2 with e' | e'
+  · rcases (mem_zpowers_iff_of_sq hw).1 hg2 with e' | e'
     · exact e'
     · exact absurd (e.symm.trans e') hne
-
-theorem card_zpowers_of_sq {y : G} (hy : y * y = 1) (hne : y ≠ 1) : Nat.card ↥(zpowers y) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two]; exact hy) hne
 
 structure DihPair (r s : G) (M : ℕ) : Prop where
   one_le : 1 ≤ M
@@ -111,7 +71,7 @@ theorem zpow_half (h : DihPair r s M) {k : ℤ} (e : r ^ k * r ^ k = 1) : r ^ k 
   have h4 : r ^ k ∈ zpowers (r ^ M) := by
     rw [hm, zpow_mul, zpow_natCast]
     exact zpow_mem (mem_zpowers _) m
-  exact (mem_zpowers_of_sq h.rM_sq).1 h4
+  exact (mem_zpowers_iff_of_sq h.rM_sq).1 h4
 
 theorem mem_iff (h : DihPair r s M) {g : G} :
     g ∈ zpowers r ⊔ zpowers s ↔ ∃ i : ℤ, g = r ^ i ∨ g = r ^ i * s := by
@@ -124,15 +84,15 @@ theorem mem_iff (h : DihPair r s M) {g : G} :
       rw [hi, ← h.s_zpow, zpow_natCast]
   · rintro ⟨i, hi | hi⟩
     · rw [hi]
-      exact mem_sup_left (zpow_mem (mem_zpowers r) i)
+      exact Subgroup.mem_sup_left (zpow_mem (mem_zpowers r) i)
     · rw [hi]
-      exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers r) i)) (mem_sup_right (mem_zpowers s))
+      exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers r) i)) (Subgroup.mem_sup_right (mem_zpowers s))
 
 theorem zpow_mem_D (_h : DihPair r s M) (i : ℤ) : r ^ i ∈ zpowers r ⊔ zpowers s :=
-  mem_sup_left (zpow_mem (mem_zpowers r) i)
+  Subgroup.mem_sup_left (zpow_mem (mem_zpowers r) i)
 
 theorem refl_mem_D (h : DihPair r s M) (i : ℤ) : r ^ i * s ∈ zpowers r ⊔ zpowers s :=
-  mul_mem (h.zpow_mem_D i) (mem_sup_right (mem_zpowers s))
+  mul_mem (h.zpow_mem_D i) (Subgroup.mem_sup_right (mem_zpowers s))
 
 theorem refl_sq (h : DihPair r s M) (k : ℤ) : (r ^ k * s) * (r ^ k * s) = 1 := by
   calc (r ^ k * s) * (r ^ k * s) = r ^ k * (s * r ^ k) * s := by simp only [mul_assoc]
@@ -263,10 +223,10 @@ theorem central_iff (h : DihPair r s M) (hM : 2 ≤ M) {g : G} (hg : g ∈ zpowe
     (∀ d ∈ zpowers r ⊔ zpowers s, d * g = g * d) ↔ g = 1 ∨ g = r ^ M := by
   constructor
   · intro hc
-    have h0 := hc s (mem_sup_right (mem_zpowers s))
+    have h0 := hc s (Subgroup.mem_sup_right (mem_zpowers s))
     have h0' : g * (r ^ (0 : ℤ) * s) = (r ^ (0 : ℤ) * s) * g := by
       rw [zpow_zero, one_mul]; exact h0.symm
-    have hr := hc r (mem_sup_left (mem_zpowers r))
+    have hr := hc r (Subgroup.mem_sup_left (mem_zpowers r))
     rcases (h.centralizer_refl 0 hg).1 h0' with h1 | h1 | h1 | h1
     · exact Or.inl h1
     · exact Or.inr h1

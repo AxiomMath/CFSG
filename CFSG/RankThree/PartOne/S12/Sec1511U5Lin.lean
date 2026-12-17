@@ -130,7 +130,7 @@ theorem ce_eq_smul_basis {ι κ : Type*} [Fintype κ] [DecidableEq κ] (f : ι �
       rw [map_smul, chr_spec (hb l) i, smul_smul]
     have h2 := congrArg (fun w => b.repr w k) h1
     have h3 := congrArg (fun w => b.repr w k) (chr_spec hv i)
-    simp only [Basis.repr_sum_self, map_smul, Finsupp.smul_apply, smul_eq_mul] at h2 h3
+    simp only [Basis.repr_sum_self, map_smul, _root_.smul_apply, smul_eq_mul] at h2 h3
     rw [← h2, h3]
   have hchr : ∀ k, b.repr v k ≠ 0 → chr f (b k) = chr f v := fun k hk => by
     funext i

@@ -6,6 +6,8 @@ import CFSG.ClassicalGroups.Orthogonal.Represents
 import CFSG.LieType.Universal.SpinOmega.Reflections
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -73,7 +75,7 @@ private lemma zs_exists_eq_reflect_of_isRefl [Module.Finite (ZMod p) U] (hp : p 
     exact smul_of_ker_le hker hφne
   have hlamQ : lam = Q a := by
     rw [hlam, QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hφ,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hφ,
       mul_div_cancel_left₀ (Q a) h2]
   have hQa_ne : Q a ≠ 0 := by
     intro h0
@@ -95,7 +97,7 @@ private lemma zs_classRefl_of_eq_reflect [Module.Finite (ZMod p) U] (hp : p ≠ 
   · rw [isRefl_iff hp]
     refine ⟨a, (Q a)⁻¹ • QuadraticMap.polarBilin Q a, ?_, ?_⟩
     · rw [LinearMap.smul_apply, QuadraticMap.polarBilin_apply_apply,
-        CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, smul_eq_mul,
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, smul_eq_mul,
         ← mul_assoc, mul_comm ((Q a)⁻¹) 2, mul_assoc, inv_mul_cancel₀ hQa, mul_one]
     · ext x
       rw [Module.reflection_apply, CFSG.ClassicalGroups.Orthogonal.reflect_apply hQa,
@@ -104,7 +106,7 @@ private lemma zs_classRefl_of_eq_reflect [Module.Finite (ZMod p) U] (hp : p ≠ 
   · exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
       (CFSG.ClassicalGroups.Orthogonal.reflect_mem_orthogonalGroup Q a)
   · rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply hQa,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       mul_div_cancel_right₀ (2 : ZMod p) hQa, two_smul]
     abel
 
@@ -147,7 +149,7 @@ theorem conj_mem_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
             (g.symm : U →ₗ[ZMod p] U) := by
       ext v
       simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-        LinearEquiv.coe_coe, mul_apply_eq_comp, LinearEquiv.coe_inv, map_sub,
+        LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, LinearEquiv.coe_inv, map_sub,
         LinearEquiv.apply_symm_apply]
     have hrange : LinearMap.range
         (((g * t * g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - LinearMap.id)
@@ -200,7 +202,7 @@ theorem conj_mem_closure_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
     rw [show g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ by group]
     exact inv_mem iha
 
-private lemma zs_reflect_mul_apply {Q : QuadraticForm (ZMod p) U} {u w v : U}
+public lemma zs_reflect_mul_apply {Q : QuadraticForm (ZMod p) U} {u w v : U}
     (hu : Q u ≠ 0) (hw : Q w ≠ 0) (huw : QuadraticMap.polar Q u w = 0) :
     (CFSG.ClassicalGroups.Orthogonal.reflect Q u *
       CFSG.ClassicalGroups.Orthogonal.reflect Q w) v =
@@ -243,8 +245,8 @@ private lemma zs_plane_mul {Q : QuadraticForm (ZMod p) U} {a z : U} {c d : ZMod 
       CFSG.ClassicalGroups.Orthogonal.polar_smul_left_eq,
       CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq]
     rw [show QuadraticMap.polar Q z a = 0 by rw [QuadraticMap.polar_comm]; exact hz, hz,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, ha, hzQ]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, ha, hzQ]
     ring
   ext v
   rw [zs_reflect_mul_apply ha_ne hz_ne hz, zs_reflect_mul_apply hx_ne hy_ne hxy]
@@ -286,7 +288,7 @@ private lemma zs_perp_radical_le_one [Module.Finite (ZMod p) U] [DecidableEq U]
     have hBaa : QuadraticMap.polarBilin Q a a = 0 :=
       (LinearMap.BilinForm.mem_orthogonal_iff.mp (hWorth ▸ haP)) a haW
     rw [QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul] at hBaa
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hBaa
     exact ha ((mul_eq_zero.mp hBaa).resolve_left h2)
   have hlt : Module.finrank (ZMod p) (W ⊓ P : Submodule (ZMod p) U) <
       Module.finrank (ZMod p) P :=

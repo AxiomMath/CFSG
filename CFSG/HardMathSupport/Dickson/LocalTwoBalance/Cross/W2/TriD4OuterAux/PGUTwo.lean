@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -93,13 +94,6 @@ variable {f : ℕ} {K : Type} [Field K]
 
 open CFSG.RankThree.PartTwo.KFacts CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary
 
-theorem coe_diagTau_eq_diagonal {τ : K} (hτ : τ ^ 3 = 1) :
-    ((Sec4.diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      Matrix.diagonal ![τ, τ ^ 2, 1] := by
-  rw [Sec4.coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem coe_diagTau_inv_eq_diagonal {τ : K} (hτ : τ ^ 3 = 1) :
     (((Sec4.diagTau hτ)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       Matrix.diagonal ![τ ^ 2, τ, 1] := by
@@ -171,7 +165,7 @@ theorem eq_one_of_commute_mod_scalars_diagTau (hK : PiField false 2 f K)
     exact (Sec4.mem_glPi_false hK.unitary).1 hx
   have hYd : (y : Matrix (Fin 3) (Fin 3) K) =
       diagonal d * (x : Matrix (Fin 3) (Fin 3) K) * diagonal e := by
-    rw [hy, Units.val_mul, Units.val_mul, hv, coe_diagTau_eq_diagonal hτ,
+    rw [hy, Units.val_mul, Units.val_mul, hv, Sec4.coe_diagTau_eq_diagonal hτ,
       coe_diagTau_inv_eq_diagonal hτ]
   have hcd : (x : Matrix (Fin 3) (Fin 3) K) * (diagonal d * x * diagonal e) =
       (diagonal d * x * diagonal e) * x := by
@@ -199,13 +193,6 @@ theorem exists_smul_of_mk_eq {a b : GL (Fin 3) K}
     group
   rw [h3, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     ← Matrix.smul_eq_diagonal_mul]
-
-theorem units_pow_three_of_card_four [Finite K] (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  have h := FiniteField.pow_card_sub_one_eq_one (u : K) u.ne_zero
-  rw [hc] at h
-  exact Units.ext (by simpa using h)
 
 theorem pgu_two_no_normal_two_group (hK : PiField false 2 1 K) (hq : ModThree false (2 ^ 1))
     (N : Subgroup ↥(projImage (glPi false 3 (2 ^ 1) K))) [hNn : N.Normal]
@@ -251,7 +238,7 @@ theorem pgu_two_no_normal_two_group (hK : PiField false 2 1 K) (hq : ModThree fa
   obtain ⟨u, hu⟩ := hw2
   have hx2 : w ^ 3 * w ^ 3 = 1 := by
     have h3 : (w * w) ^ 3 = 1 := by
-      rw [← hu, ← map_pow, units_pow_three_of_card_four hK4 u, map_one]
+      rw [← hu, ← map_pow, StandardType.USixTwo.cube_unit_eq_one hK4 u, map_one]
     calc w ^ 3 * w ^ 3 = (w * w) ^ 3 := by rw [← pow_add, ← sq, ← pow_mul]
       _ = 1 := h3
   have hxG : w ^ 3 ∈ glPi false 3 (2 ^ 1) K := pow_mem hwG 3
@@ -406,7 +393,7 @@ theorem pgu_two_center_trivial [Finite K] (hK : PiField false 2 1 K) (hq : ModTh
       simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
         Units.val_one] at h
       exact Units.ext (by simpa [Matrix.mul_apply, Matrix.diagonal_apply] using h)
-    have hu3 := units_pow_three_of_card_four hK4 u
+    have hu3 := StandardType.USixTwo.cube_unit_eq_one hK4 u
     have hu1 : u = 1 := by
       calc u = u ^ 3 * (u * u)⁻¹ := by group
         _ = 1 := by rw [hu3, hu2]; simp

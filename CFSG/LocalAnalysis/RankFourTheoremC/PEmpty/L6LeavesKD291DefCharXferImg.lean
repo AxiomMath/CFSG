@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291DefCharLev
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,9 +22,9 @@ theorem rankThreeCent_of_witness_img {p : ℕ} [hp : Fact p.Prime] {G S : Type} 
   have hPc : (P : Subgroup S) = U.map π := by
     rw [hP, IsPGroup.toSylow_coe]
   have hcA : Nat.card (A.map π) = Nat.card A :=
-    card_map_eq_of_injOn_subgroup π (fun u hu => hinj u (hAU hu))
+    card_map_of_ker π (fun u hu => hinj u (hAU hu))
   have hcB : Nat.card (B.map π) = Nat.card B :=
-    card_map_eq_of_injOn_subgroup π (fun u hu => hinj u (hAU (hBA hu)))
+    card_map_of_ker π (fun u hu => hinj u (hAU (hBA hu)))
   refine KD291Lvl.three_le_pRank_of_witness P (A := A.map π) (B := B.map π) ?_
     (CFSG.SectionRank.isElemAbelian_map hA π) (Subgroup.map_mono hBA) ?_ ?_ ?_ hy
   · rw [hPc]

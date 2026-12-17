@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.Defs
 public import CFSG.GroupTheory.ABGDGroups.HomocyclicSylow
 import CFSG.Walter.AStar.Subnormal
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -11,18 +13,9 @@ namespace CFSG.ABGDGroups
 
 open CFSG.RankTwoShapes CFSG.QuasiDihedralFusion
 
-private theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] :
-    CFSG.oddCore G = pPrimeCore 2 G :=
-  (oddCore_eq_piCore G).trans (pPrimeCore_eq_piCore G 2).symm
-
-private theorem odd_card_oddCore_aux (G : Type*) [Group G] [Finite G] :
-    Odd (Nat.card (CFSG.oddCore G)) := by
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
 private theorem oddCore_eq_bot_of_normal {H : Type*} [Group H] [Finite H]
     (hO : CFSG.oddCore H = ⊥) (K : Subgroup H) [K.Normal] : CFSG.oddCore K = ⊥ := by
-  rw [oddCore_eq_pPrimeCore_two] at hO ⊢
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hO ⊢
   have hN : ((pPrimeCore 2 K).map K.subtype).Normal :=
     ConjAct.normal_of_characteristic_of_normal
   have hle : (pPrimeCore 2 K).map K.subtype ≤ pPrimeCore 2 H := by
@@ -31,49 +24,12 @@ private theorem oddCore_eq_bot_of_normal {H : Type*} [Group H] [Finite H]
     exact pPrimeCore_coprime_card
   rwa [hO, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective] at hle
 
-private theorem oddCore_quotient_oddCore_eq_bot (H : Type*) [Group H] [Finite H] :
-    CFSG.oddCore (H ⧸ CFSG.oddCore H) = ⊥ := by
-  rw [oddCore_eq_piCore (H ⧸ CFSG.oddCore H)]
-  let f := QuotientGroup.quotientMulEquivOfEq (oddCore_eq_piCore H)
-  apply (Subgroup.map_eq_bot_iff_of_injective _ (f := f.toMonoidHom) f.injective).mp
-  rw [LocalCores.piCore_map_mulEquiv]
-  exact LocalCores.prime_set_core_quotient {q : Nat.Primes | q.val ≠ 2}
-
 private theorem inf_oddCore_eq_bot {H : Type*} [Group H] [Finite H] {P : Subgroup H}
     (hP : IsPGroup 2 P) : P ⊓ CFSG.oddCore H = ⊥ := by
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
   apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
   rw [hk]
-  exact (Nat.coprime_two_left.mpr (odd_card_oddCore_aux H)).pow_left k
-
-private theorem nonempty_mulEquiv_map {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (P : Subgroup G) (hP : P ⊓ f.ker = ⊥) : Nonempty (P ≃* P.map f) := by
-  have hinj : Function.Injective (f.comp P.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    have hx' : (x : G) ∈ P ⊓ f.ker := ⟨x.2, hx⟩
-    rw [hP, Subgroup.mem_bot] at hx'
-    exact Subgroup.mem_bot.mpr (Subtype.ext hx')
-  have hrange : (f.comp P.subtype).range = P.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)⟩
-
-private theorem two_pow_sq (n : ℕ) : (2 ^ n) ^ 2 = 4 ^ n := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num
-
-private theorem nonempty_base_mulEquiv (m : ℕ) :
-    Nonempty (Wreathed.baseSubgroup m ≃* Multiplicative (ZMod m) × Multiplicative (ZMod m)) := by
-  refine ⟨MulEquiv.mk' ((Wreathed.baseCoordinateEquiv m).trans
-    (Multiplicative.ofAdd.prodCongr Multiplicative.ofAdd)) fun x y => ?_⟩
-  obtain ⟨⟨a, b⟩, rfl⟩ := (Wreathed.baseCoordinateEquiv m).symm.surjective x
-  obtain ⟨⟨c, d⟩, rfl⟩ := (Wreathed.baseCoordinateEquiv m).symm.surjective y
-  have hmul : (Wreathed.baseCoordinateEquiv m).symm (a, b) *
-      (Wreathed.baseCoordinateEquiv m).symm (c, d) =
-      (Wreathed.baseCoordinateEquiv m).symm (a + c, b + d) :=
-    Subtype.ext (Wreathed.element_base_mul m a b c d 0)
-  simp only [Equiv.trans_apply, hmul, Equiv.apply_symm_apply]
-  rfl
+  exact (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)).pow_left k
 
 private theorem not_hasSemidihedralSylow_of_hasWreathedSylow {H : Type*} [Group H] [Finite H]
     {m n : ℕ} (hW : HasWreathedSylow H n) : ¬ HasSemidihedralSylow H m := by
@@ -417,8 +373,8 @@ private theorem le_oddCore_of_quotient {H : Type*} [Group H] [Finite H]
     rw [QuotientGroup.ker_mk']
     apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
     rw [hT.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_left.mpr (odd_card_oddCore_aux H)).pow_left 2
-  obtain ⟨f⟩ := nonempty_mulEquiv_map π T hTO
+    exact (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)).pow_left 2
+  obtain ⟨f⟩ := nonempty_equiv_map_of_inf_ker π T hTO
   have hT' : IsKleinFour (T.map π) :=
     ⟨by rw [← Nat.card_congr f.toEquiv]; exact hT.card_four,
       by rw [← Monoid.exponent_eq_of_mulEquiv f]; exact hT.exponent_two⟩
@@ -441,14 +397,14 @@ theorem isDGroupData_quotient_oddCore {H : Type*} [Group H] [Finite H] {K : Subg
     refine ⟨hW.1, fun Q => ?_⟩
     obtain ⟨P, rfl⟩ := Sylow.mapSurjective_surjective hπ 2 Q
     obtain ⟨e⟩ := hW.2 P
-    obtain ⟨f⟩ := nonempty_mulEquiv_map π P (hdisj P P.isPGroup)
+    obtain ⟨f⟩ := nonempty_equiv_map_of_inf_ker π P (hdisj P P.isPGroup)
     exact ⟨(MulEquiv.subgroupCongr (Sylow.coe_mapSurjective hπ P)).trans (f.symm.trans e)⟩
   have hKn : K.Normal := hK.normal
   have hOK : CFSG.oddCore H ≤ K := by
     have hdvd := Subgroup.relIndex_dvd_index_of_normal K (CFSG.oddCore H)
     rw [hK.index_eq_two] at hdvd
     have hodd : Odd (K.relIndex (CFSG.oddCore H)) :=
-      (odd_card_oddCore_aux H).of_dvd_nat (Subgroup.relIndex_dvd_card _ _)
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.relIndex_dvd_card _ _)
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
     · exact Subgroup.relIndex_eq_one.mp h
     · rw [h] at hodd
@@ -471,7 +427,7 @@ theorem wreathed_dGroup_odd_four_invariant_le_oddCore {H : Type} [Group H] [Fini
   refine le_oddCore_of_quotient (fun T' X' hT' hX' hXT' => ?_) hT hX hXT
   obtain ⟨hK', hW'⟩ := isDGroupData_quotient_oddCore hK hW
   obtain ⟨U, hUn, -, hU, hC, -, hU6, -⟩ :=
-    wreathed_dGroup_structure (oddCore_quotient_oddCore_eq_bot H) hK' hW'
+    wreathed_dGroup_structure (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) hK' hW'
   exact pgl_n_23_odd_four_invariant_trivial hUn hU hC hU6 hT' hX' hXT'
 
 theorem homocyclic_sylow_odd_four_invariant_le_oddCore {H : Type} [Group H] [Finite H]
@@ -484,12 +440,12 @@ theorem homocyclic_sylow_odd_four_invariant_le_oddCore {H : Type} [Group H] [Fin
   have hUO : (U : Subgroup H) ⊓ π.ker = ⊥ := by
     rw [QuotientGroup.ker_mk']
     exact inf_oddCore_eq_bot U.isPGroup
-  obtain ⟨f⟩ := nonempty_mulEquiv_map π U hUO
+  obtain ⟨f⟩ := nonempty_equiv_map_of_inf_ker π U hUO
   let Ubar : Sylow 2 (H ⧸ CFSG.oddCore H) := U.mapSurjective hπ
   let ebar : (Ubar : Subgroup (H ⧸ CFSG.oddCore H)) ≃* HomocyclicGroup n :=
     (MulEquiv.subgroupCongr (Sylow.coe_mapSurjective hπ U)).trans (f.symm.trans e)
   obtain ⟨hnormal, hcent, hindex⟩ :=
-    homocyclic_sylow_normal_of_oddCore_eq_bot (oddCore_quotient_oddCore_eq_bot H) Ubar hn ebar
+    homocyclic_sylow_normal_of_oddCore_eq_bot (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H) Ubar hn ebar
   have := hnormal
   exact odd_four_invariant_eq_bot_of_homocyclic ebar hcent
     (by rcases hindex with h | h <;> rw [h] <;> norm_num) hT' hX' hXT'

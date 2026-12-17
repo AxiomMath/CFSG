@@ -9,7 +9,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Classes
@@ -17,7 +16,6 @@ public import CFSG.GH74.Statements
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -99,7 +97,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -112,17 +109,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-public import Certificates.Certificate1
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000
 public import Certificates.Certificate1952
-public import Certificates.Certificate2
-public import Certificates.Certificate2265
 public import Certificates.Certificate3
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
@@ -137,11 +130,16 @@ public import Certificates.Certificate8117
 public import Certificates.Certificate9
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -171,7 +169,7 @@ theorem ggG2_rawDatum
   refine ⟨k, inferInstance, inferInstance, hk, ?_⟩
   have : IsSimpleGroup ↥(adjointGroup Tag.G2 k) := hs
   exact ⟨MulEquiv.isSimpleGroup (e₁.trans e₂),
-    nonabelian_of_mulEquiv (e₁.trans e₂).symm hnab,
+    exists_noncomm_of_mulEquiv' (e₁.trans e₂).symm hnab,
     ⟨e.trans (e₁.trans e₂).symm⟩⟩
 
 theorem ggG2der_rawDatum
@@ -179,8 +177,8 @@ theorem ggG2der_rawDatum
     (hk : Nat.card k = 2) (e : Y ≃* ↥⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆) :
     LargeEvenRawDatum ⟨.G2der, 0, 1⟩ fun R₀ _ _ _ =>
       IsSimpleGroup R₀ ∧ (∃ a b : R₀, a * b ≠ b * a) ∧ Nonempty (Y ≃* R₀) := by
-  obtain ⟨hDs, hDcard⟩ := ExcCopy.g2Two_derived_exc hk
-  obtain ⟨eD⟩ := nonempty_commutator_subgroup_equiv (adjointGroup Tag.G2 k)
+  obtain ⟨hDs, hDcard⟩ := QuasithinUnique.Id2519.g2Two_derived hk
+  obtain ⟨eD⟩ := commutator_subgroup_equiv (adjointGroup Tag.G2 k)
   have : IsSimpleGroup ↥(commutator ↥(adjointGroup Tag.G2 k)) := hDs
   have hDs' : IsSimpleGroup ↥⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆ :=
     MulEquiv.isSimpleGroup eD
@@ -211,7 +209,7 @@ theorem ggG2der_rawDatum
   dsimp only [LargeEvenRawDatum]
   refine ⟨k, inferInstance, inferInstance, hk, ?_⟩
   exact ⟨MulEquiv.isSimpleGroup (e₁.trans e₂),
-    nonabelian_of_mulEquiv (e₁.trans e₂).symm hDnc,
+    exists_noncomm_of_mulEquiv' (e₁.trans e₂).symm hDnc,
     ⟨e.trans (e₁.trans e₂).symm⟩⟩
 
 end CFSG.StandardType

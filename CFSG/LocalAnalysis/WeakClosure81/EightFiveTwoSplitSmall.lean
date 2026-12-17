@@ -61,11 +61,6 @@ theorem one_le_of_isSpGp {Y : Type} [Group Y] {m n : ℕ} (h : IsSpGp Y m n) : 1
   rw [hcard] at h1
   exact Nat.one_le_iff_ne_zero.2 (Nat.one_lt_two_pow_iff.1 h1)
 
-theorem three_le_of_isPSUGp {Y : Type} [Group Y] {m n : ℕ} (h : IsPSUGp Y m n) :
-    3 ≤ m ∧ 1 ≤ n := by
-  have h1 := CFSG.Blueprint.LieModel.admissible h
-  exact ⟨h1.2.2.1, h1.2.1⟩
-
 theorem eq_bot_of_subsingleton_quot {X : Type} [Group X] [Finite X] {S : Subgroup X}
     (hS : BarSituation X S) (h : Subsingleton (X ⧸ Subgroup.center X)) : S = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -75,7 +70,7 @@ theorem eq_bot_of_subsingleton_quot {X : Type} [Group X] [Finite X] {S : Subgrou
     have h1 := Subgroup.mem_center_iff.1 (hc g) n
     rwa [show g * n * g⁻¹ = n by rw [← h1]; group]⟩
   exact le_bot_iff.1 (hS.pCore_eq_bot ▸ CFSG.LieType.BorelTits.le_pCore 2 hnormS
-    (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hS.elemAbelian))
+    (G92.isPGroup_two_of_elem hS.elemAbelian))
 
 end CFSG.LocalAnalysis.WeakClosure81
 

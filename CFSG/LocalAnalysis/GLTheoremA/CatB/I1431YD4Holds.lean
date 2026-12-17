@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTFinZ
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma103
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU5Holds
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1210
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,8 +57,8 @@ theorem i1431YD4Two_holds : I1431YD4Two := by
     intro t htT ht1
     have hcen := hπk t ht1
     obtain ⟨j, hj⟩ := hT2 ⟨t, htT⟩
-    obtain ⟨k, hk⟩ := pow_three_of_mem_center hZ hcen
-    exact eq_one_of_pow_two_three (by simpa using congrArg Subtype.val hj) hk
+    obtain ⟨k, hk⟩ := I1431YU4.pow_three_of_mem_center hZ hcen
+    exact Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (by simpa using congrArg Subtype.val hj) hk
   have hT0' : T.map π ≠ ⊥ := by
     intro hbot
     obtain ⟨⟨t, htT⟩, ht1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hT0
@@ -81,7 +83,7 @@ theorem i1431YD4Two_holds : I1431YD4Two := by
     exact ⟨i, isU4two_of_isPSp43 hi, ⟨e⟩⟩
   have hT4s : IsSimpleGroup (PSimple 3 I) :=
     CFSG.LocalAnalysis.GLTheoremA.S10.isSimple_of_isU4two hIcat
-  have hT4c : Nat.card (PSimple 3 I) = 25920 := card_of_catalogIs_u4two hIcat
+  have hT4c : Nat.card (PSimple 3 I) = 25920 := U48.card_of_isU4two hIcat
   have hT4nc := not_comm_of_card_25920 hT4c
   let Ψ : ↥I →* PSimple 3 I :=
     (QuotientGroup.mk' (Subgroup.center (PQuot 3 I))).comp (QuotientGroup.mk' (GLAPPrimeCore 3 ↥I))
@@ -121,7 +123,7 @@ theorem i1431YD4Two_holds : I1431YD4Two := by
   ·
     subst hg1
     have hσ1 : σ = 1 := by
-      refine mulAut_eq_one_of_central hQ.1 σ fun x => hπk _ ?_
+      refine eq_one_of_perfect_of_central_ratio hQ.1 σ fun x => hπk _ ?_
       have h := hgπ x
       simp only [one_mul, inv_one, mul_one] at h
       rw [map_mul, map_inv, ← h, inv_mul_cancel]

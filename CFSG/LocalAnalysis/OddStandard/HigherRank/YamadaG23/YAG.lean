@@ -15,48 +15,15 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem b₁_mem_A (s : Setting3 G L) : s.fr.b₁ ∈ s.fr.A :=
-  Subgroup.subset_closure (by simp)
-
-private theorem z_mem_A (s : Setting3 G L) : s.fr.z ∈ s.fr.A := by
-  rw [SFrame.z]
-  exact Subgroup.pow_mem s.fr.A (b₁_mem_A s) 2
-
-private theorem A_le_S (s : Setting3 G L) : s.fr.A ≤ s.fr.S :=
-  Subgroup.closure_mono (by
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-    tauto)
-
-private theorem z_mem_S (s : Setting3 G L) : s.fr.z ∈ s.fr.S := A_le_S s (z_mem_A s)
-
 private theorem Z_le_S (s : Setting3 G L) : s.fr.Z ≤ s.fr.S := by
   rw [SFrame.Z]
-  exact Subgroup.zpowers_le.mpr (z_mem_S s)
+  exact Subgroup.zpowers_le.mpr (s3_z_mem_S s)
 
 private theorem commutator_mem_A (s : Setting3 G L) {a b : G} (ha : a ∈ s.fr.A)
     (hb : b ∈ s.fr.A) : ⁅a, b⁆ ∈ s.fr.A := by
   rw [commutatorElement_def]
   exact s.fr.A.mul_mem (s.fr.A.mul_mem (s.fr.A.mul_mem ha hb) (s.fr.A.inv_mem ha))
     (s.fr.A.inv_mem hb)
-
-omit [Finite G] in
-private theorem actsAs_pow {g : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L g α) (n : ℕ) :
-    ActsAs L (g ^ n) (α ^ n) := by
-  induction n with
-  | zero => simpa using actsAs_one L
-  | succ n ih =>
-      rw [pow_succ, pow_succ]
-      exact actsAs_mul L ih h
-
-private theorem actsAs_comm {a b : G} {α β : MulAut (L ⧸ center L)}
-    (ha : ActsAs L a α) (hb : ActsAs L b β) : ActsAs L ⁅a, b⁆ ⁅α, β⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : ActsAs L (a * b) (α * β) := actsAs_mul L ha hb
-  have h2 : ActsAs L a⁻¹ α⁻¹ := actsAs_inv L ha
-  have h3 : ActsAs L b⁻¹ β⁻¹ := actsAs_inv L hb
-  have h12 : ActsAs L ((a * b) * a⁻¹) ((α * β) * α⁻¹) := actsAs_mul L h1 h2
-  exact actsAs_mul L h12 h3
 
 omit [Finite G] in
 private theorem jOn_mem {V : Subgroup G} (hV : V ≤ normalizer (L : Set G))
@@ -196,7 +163,7 @@ theorem lfactsA_of_setting (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center �
       exact actsAs_mul L hb₀ ha₀
     exact hne (actsAs_unique L h1 h2)
   ·
-    exact z_mem_A s
+    exact s3_z_mem_A s
   ·
     have hz'2 : s.fr'.z ^ 2 = 1 := by
       rw [← hz'ord]
@@ -205,7 +172,7 @@ theorem lfactsA_of_setting (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center �
       rw [← hz'2]
       exact actsAs_pow hact_z 2
     have hz2 : s.fr.z ^ 2 = 1 :=
-      s3_inj_on_S s hS hZ (s.fr.S.pow_mem (z_mem_S s) 2) (s.fr.S.one_mem) haz (actsAs_one L)
+      s3_inj_on_S s hS hZ (s.fr.S.pow_mem (s3_z_mem_S s) 2) (s.fr.S.one_mem) haz (actsAs_one L)
     refine orderOf_eq_prime hz2 ?_
     intro hz1
     have hz'ne : s.fr'.z ≠ 1 := (orderOf_eq_prime_iff.mp hz'ord).2
@@ -214,9 +181,9 @@ theorem lfactsA_of_setting (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center �
       exact actsAs_unique L h1 (actsAs_one L))
   ·
     exact le_antisymm (cen_le_Z hS hZ s (A_le_S s) (s3_jSub_A s) (le_of_eq hcenA'))
-      (Z_le_cen hS hZ s (A_le_S s) (z_mem_A s) (s3_jSub_A s) (le_of_eq hcenA'.symm))
+      (Z_le_cen hS hZ s (A_le_S s) (s3_z_mem_A s) (s3_jSub_A s) (le_of_eq hcenA'.symm))
   ·
     exact le_antisymm (cen_le_Z hS hZ s le_rfl (s3_jSub_S s) (le_of_eq hcenS'))
-      (Z_le_cen hS hZ s le_rfl (z_mem_S s) (s3_jSub_S s) (le_of_eq hcenS'.symm))
+      (Z_le_cen hS hZ s le_rfl (s3_z_mem_S s) (s3_jSub_S s) (le_of_eq hcenS'.symm))
 
 end CFSG.OddStandard.HigherRank.YamadaG23

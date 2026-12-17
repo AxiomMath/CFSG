@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.KG14726LSylow
 public import CFSG.Quasithin.H13.KG14726CPar
 public import CFSG.Quasithin.Vol2.RootDataG2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_prime_commute_gX_rC
       ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ orderOf ℓ = p := by
   obtain ⟨ρ, hρ, -, hrange⟩ := rankOne_data (K := K) i1
   obtain ⟨p, hp, hp5, A, hA⟩ := exists_prime_orderOf_sl2 hK hf
-  have hK4 : 4 ≤ Nat.card K := RootData.G2.four_le_card hK hf
+  have hK4 : 4 ≤ Nat.card K := four_le_of_card hK hf
   have hLP : ρ.range ≤ parabolicSubgroup Tag.G2 K {i1} := by
     rw [hrange]
     refine (Subgroup.closure_le _).2 ?_

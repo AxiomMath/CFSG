@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iL44E16
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iL44Exc
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iPull
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -32,7 +33,7 @@ theorem center_SL2 : Subgroup.center (SpecialLinearGroup (Fin 2) F4) = ⊥ := by
   rfl
 
 @[expose] noncomputable def equivSL2 : projSL 2 F4 ≃* SpecialLinearGroup (Fin 2) F4 :=
-  (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL 2 F4)).symm.trans
+  (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 2 F4)).symm.trans
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSL 2 F4)).symm.trans
       ((projectiveSpecialLinearGroupEquivStatedProj 2 F4).symm.trans
         ((QuotientGroup.quotientMulEquivOfEq center_SL2).trans QuotientGroup.quotientBot)))
@@ -87,7 +88,7 @@ theorem l44ExceptionModel : L44ExceptionModel := by
   intro G _ _ I A hAI hAe hI44 hA27 B hBA hB3 X hX huniq h60
   obtain ⟨e⟩ := hI44
   obtain ⟨Φ₁, hΦ₁A⟩ := exists_Phi hAI hAe e hA27
-  obtain ⟨b, hbB, hb1, hBb⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, hbB, hb1, hBb⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA hbB
   obtain ⟨Φ, i, b₀, hb₀I, hzp, hΦb₀, hΦA⟩ := exists_std_pos hAI Φ₁ hΦ₁A hAe hbA hb1
   have hBb₀ : B = Subgroup.zpowers b₀ := hBb.trans hzp.symm

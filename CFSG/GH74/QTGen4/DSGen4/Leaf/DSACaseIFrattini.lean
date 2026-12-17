@@ -10,27 +10,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-theorem dsaCaseI_omega1_centerOf_le {G : Type} [Group G] (Q : Subgroup G) :
-    dsOmega1 (centerOf Q) ≤ Q := by
-  unfold dsOmega1
-  rw [Subgroup.closure_le]
-  intro x hx
-  exact (inf_le_left : centerOf Q ≤ Q) hx.1
-
-theorem dsaCaseI_le_of_sup_frattini {G : Type} [Group G] [Finite G] {Q M : Subgroup G}
-    (hM : M ≤ Q) (h : M ⊔ dsFrattini Q = Q) : Q ≤ M := by
-  have hA : M.subgroupOf Q ⊔ frattini ↥Q = ⊤ := by
-    apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hM,
-      ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact h
-  have hAtop : M.subgroupOf Q = ⊤ := frattini_nongenerating hA
-  intro x hx
-  have hmem : (⟨x, hx⟩ : ↥Q) ∈ M.subgroupOf Q := by
-    rw [hAtop]
-    exact Subgroup.mem_top _
-  exact Subgroup.mem_subgroupOf.mp hmem
-
 theorem dsaCaseI_comm_mem {G : Type} [Group G] {Q Z : Subgroup G} {z q : G}
     (hzN : z ∈ Subgroup.normalizer (Q : Set G)) (hqN : q ∈ Subgroup.normalizer (Z : Set G))
     (hz : z ∈ Z) (hq : q ∈ Q) : ⁅z, q⁆ ∈ Z ⊓ Q := by
@@ -55,10 +34,10 @@ theorem dsaCaseI_half (hDSANoField : DSLeaf LeafDSANoField)
   obtain ⟨-, -, hZa_Om, -, -, hZa_N, -⟩ := zi_structure hZiStructure hZS
   obtain ⟨-, -, hZb_Om, -, -, hZb_N, -⟩ := zi_structure hZiStructure hZS.symm
   obtain ⟨-, hNoff2, -, -, hint_eq, -, -⟩ := dsa_case_i_offender hDSACaseIOffender h ca cb
-  have hZa_Q : dsZi La S ≤ dsQ La Lb S := hZa_Om.trans (dsaCaseI_omega1_centerOf_le _)
+  have hZa_Q : dsZi La S ≤ dsQ La Lb S := hZa_Om.trans (DSACaseIIQQ.dsOmega1_centerOf_le _)
   have hQa_S : dsQ La Lb S ≤ S := (sylow_s hSylowS h.hyp).2.2
   have hQb_S : dsQ Lb La S ≤ S := (sylow_s hSylowS h.hyp.symm).2.2
-  have hZb_S : dsZi Lb S ≤ S := (hZb_Om.trans (dsaCaseI_omega1_centerOf_le _)).trans hQb_S
+  have hZb_S : dsZi Lb S ≤ S := (hZb_Om.trans (DSACaseIIQQ.dsOmega1_centerOf_le _)).trans hQb_S
   have hS_B : S ≤ bigB La Lb S := le_sup_right
   have hS_Pa : S ≤ La ⊔ bigB La Lb S := hS_B.trans le_sup_right
   have hS_Pb : S ≤ Lb ⊔ bigB Lb La S := (le_sup_right : S ≤ bigB Lb La S).trans le_sup_right
@@ -70,7 +49,7 @@ theorem dsaCaseI_half (hDSANoField : DSLeaf LeafDSANoField)
   have hC := frattini_chief hFrattiniChief hA5
   have hΦ_Q : dsFrattini (dsQ La Lb S) ≤ dsQ La Lb S := Subgroup.map_subtype_le _
   have hX := hC.irred (dsFrattini (dsQ La Lb S) ⊔ dsZi La S) le_sup_left (sup_le hΦ_Q hZa_Q)
-    (CFSG.Quasithin.F1.le_normalizer_sup hC.norm_K hZa_N)
+    (A1a.le_normalizer_sup hC.norm_K hZa_N)
   rcases hX with hX | hX
   ·
     exfalso
@@ -83,7 +62,7 @@ theorem dsaCaseI_half (hDSANoField : DSLeaf LeafDSANoField)
     exact hNoff2 hZbQ
   ·
     have hsup : dsZi La S ⊔ dsFrattini (dsQ La Lb S) = dsQ La Lb S := (sup_comm _ _).trans hX
-    exact (le_antisymm hZa_Q (dsaCaseI_le_of_sup_frattini hZa_Q hsup)).symm
+    exact (le_antisymm hZa_Q (DSBA5.le_of_sup_dsFrattini_eq hZa_Q hsup)).symm
 
 theorem leafDSACaseIFrattini (hDSANoField : DSLeaf LeafDSANoField)
     (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender) (hFrattiniChief : DSLeaf LeafFrattiniChief)

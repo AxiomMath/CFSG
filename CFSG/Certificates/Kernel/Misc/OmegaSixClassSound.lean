@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Misc.OmegaSixC
 public import CFSG.Certificates.Kernel.Misc.OmegaSixSound
 public import CFSG.Certificates.Kernel.Misc.ConjEnumSound
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -13,14 +16,6 @@ open Matrix CFSG.CGT.Foote82.OmegaSix CFSG.CGT.Foote82.CaseIIClassAux
   CFSG.KD.YamakiRepF CFSG.KD.BfsK CFSG.KC.BfsEnum CFSG.KC.ConjEnum CFSG.KC.YamakiRep
   CFSG.KC.YamakiRepF CFSG.KC.Loop
 open CFSG.KD.Sp62 (MULF ONE)
-
-theorem strictN_eqO (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem nIf_eqO (c : Bool) (t e : ℕ) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_iffO (a b : Bool) : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
 
 section Orbit
 
@@ -48,7 +43,7 @@ theorem orbit_inv {gs gsInv : Array (Array ℕ)} {x : Array ℕ} {fuel : ℕ} (h
       conjTreeOK (conjEnum gs gsInv x fuel) gs gsInv x = true ∧
       (∀ t < n, recX R 5 t < 2 ^ 36) ∧ ∀ m < n, recF R 5 2 m < n := by
   unfold headC at hh
-  simp only [bAnd_iffO, Nat.beq_eq] at hh
+  simp only [bAnd_eq_true, Nat.beq_eq] at hh
   obtain ⟨h0, hC0, hCn⟩ := hh
   have hBi := build_of_rows hr
   have hSi := step_of_rows (by norm_num) (by norm_num) hr
@@ -168,43 +163,6 @@ theorem clsAt_arrF {RA RB : ℕ → ℕ} {nA nB X : ℕ} {EA EB : Enum} (hX : X 
         simp
     · simp
 
-theorem sumBelow_eq_sumO (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : ℕ → ℕ) (k : ℕ),
-      Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have hgen : ∀ h, sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
-        omega
-      simp only [e, nIf_eqO, Nat.blt_eq]
-  rw [hgen hi, show 64 * hi = m + (64 * hi - m) by omega, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
-
 theorem centCount_eq {E : Enum} {R : ℕ → ℕ} {o n Y : ℕ} (hsz : E.elems.size = n)
     (hel : ∀ t < n, E.elems[t]! = arrF (recX R o t)) (_hlt : ∀ t < n, recX R o t < 2 ^ 36)
     (_hY : Y < 2 ^ 36) :
@@ -213,10 +171,10 @@ theorem centCount_eq {E : Enum} {R : ℕ → ℕ} {o n Y : ℕ} (hsz : E.elems.s
     change n ≤ 64 * (n >>> 6 + 1)
     rw [Nat.shiftRight_eq_div_pow, show (2 : ℕ) ^ 6 = 64 from rfl]
     omega
-  rw [cntK, sumBelow_eq_sumO _ _ _ hm, hsz, Nat.count_eq_card_filter_range, Finset.card_filter]
+  rw [cntK, Co2HeavyK.sumBelow_eq_sum _ _ _ hm, hsz, Nat.count_eq_card_filter_range, Finset.card_filter]
   refine Finset.sum_congr rfl fun t ht => ?_
   have ht' := Finset.mem_range.1 ht
-  rw [strictN_eqO, commN, nIf_eqO, hel t ht', commB, arrF_mul, arrF_mul,
+  rw [KS.Ord.strictN_eqO, commN, nIf_eq, hel t ht', commB, arrF_mul, arrF_mul,
     beq_arrF (CFSG.KC.Sp62.MULF_lt _ _) (CFSG.KC.Sp62.MULF_lt _ _)]
 
 @[expose] def omClsBody (E EA EB : Enum) (xa xb : Array ℕ) : Bool :=
@@ -270,7 +228,7 @@ theorem orbitO {S : ℕ → ℕ} {n fuel L m : ℕ} (hA : aMat = matF (R 0)) (hB
         (arrF (S 4)) = true ∧
       (∀ t < n, recX S 5 t < 2 ^ 36) ∧ ∀ m < n, recF S 5 2 m < n := by
   unfold hdrC at hd
-  simp only [bAnd_iffO, Nat.beq_eq] at hd
+  simp only [bAnd_eq_true, Nat.beq_eq] at hd
   obtain ⟨d0, d1, d2, d3, -⟩ := hd
   have hg : ∀ j < 2, (genA6 ())[j]! = arrF (S j) := by
     intro j hj

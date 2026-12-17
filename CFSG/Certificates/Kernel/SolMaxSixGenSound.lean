@@ -53,7 +53,7 @@ theorem closure_eq_alternatingGroup_of_entryWitK {e : Swaps × List Swaps} {T S 
       (fun q => evW (e.2.map permOf) (T.getD q.val []))
       (fun q => evW (e.2.map permOf) (S.getD q.val []))
       (fun q => ⟨evW_mem hgs _, ht q⟩) (fun q hq => ?_) (evW_mem hgs C)
-      (card_support_eq_three_iff.1 hc)
+      (card_supportFinset_eq_three_iff.1 hc)
     rcases hs q with h0 | h1
     · exact absurd h0 hq
     · exact ⟨evW_mem hgs _, h1.1, h1.2⟩

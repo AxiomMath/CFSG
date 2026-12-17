@@ -10,7 +10,6 @@ public import CFSG.Quasithin.Background.B1MoreElevenF
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B1MoreTen
 public import CFSG.Quasithin.Background.B1MoreTwelveC
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -53,7 +52,7 @@ theorem TwelveHyp.autSub_ffJ_le (h : TwelveHyp T K) :
       (mem_stabSub.1 (h.le_stabSub (hAH ha)) w).2 hw
     have hoff := isFFStarOffender_autSub (H := T ⊔ K) (A := A) (U := 𝐔)
       ⟨hAH, hA.2.1, hA.2.2.1, hA.2.2.2⟩ hAU hnt
-    exact B6.le_ffJ hoff (mem_autSub.2 ⟨⟨g, hgst⟩, hgA, rfl⟩)
+    exact B19.le_ffJ hoff (mem_autSub.2 ⟨⟨g, hgst⟩, hgA, rfl⟩)
 
 theorem TwelveHyp.autSub_le_ffJ (h : TwelveHyp T K) {K' : Subgroup (MulAut V)}
     (hK' : K' ∈ conjSetUnder T K) : autSub K' 𝐔 ≤ ffJ (autSub (T ⊔ K) 𝐔) := by
@@ -160,7 +159,7 @@ theorem TwelveHyp.exists_block (h : TwelveHyp T K)
     have haA' : resHom 𝐔 ⟨a, has⟩ ∈ autSub A 𝐔 := mem_autSub.2 ⟨⟨a, has⟩, haA, rfl⟩
     have hkK' : resHom 𝐔 ⟨k, hks⟩ ∈ autSub K' 𝐔 := mem_autSub.2 ⟨⟨k, hks⟩, hkK, rfl⟩
     have := Subgroup.mem_centralizer_iff.1 (hle haA') _ hkK'
-    exact h.noncomm_resHom hK' (B6.le_ffJ hA haA) hkK has hks hak this.symm
+    exact h.noncomm_resHom hK' (B19.le_ffJ hA haA) hkK has hks hak this.symm
   obtain ⟨G₀, hG₀, s, hsa, k', hk', hsk'⟩ := hex
   have hsG₀ : s ∈ G₀ := by
     rcases haf G₀ hG₀ with h0 | hsyl
@@ -171,7 +170,7 @@ theorem TwelveHyp.exists_block (h : TwelveHyp T K)
   have hsA : s ∈ autSub A 𝐔 := by
     rw [hAeq]
     exact Subgroup.mem_iSup_of_mem G₀ (Subgroup.mem_iSup_of_mem hG₀ hsa)
-  have hsJ : s ∈ autSub (ffJ T) 𝐔 := autSub_mono (B6.le_ffJ hA) 𝐔 hsA
+  have hsJ : s ∈ autSub (ffJ T) 𝐔 := autSub_mono (B19.le_ffJ hA) 𝐔 hsA
   have hnorm : ∀ x ∈ autSub K' 𝐔, s * x * s⁻¹ ∈ autSub K' 𝐔 := fun x hx =>
     autSub_conj_mem (X := ffJ T) (Y := K')
       (fun y hy z hz => conj_mem_of_commutator_eq hcommK' hy hz) hsJ hx

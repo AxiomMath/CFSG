@@ -190,7 +190,7 @@ theorem normalizer_stable {y : MulAut W} (hy : y ∈ Subgroup.normalizer (X : Se
   intro u hu
   have hX : X.map (MulAut.conj y).toMonoidHom = X :=
     Subgroup.mem_normalizer_iff_map_conj_eq.1 hy
-  have h1 := commSub_map_conj X y
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj X y
   rw [hX] at h1
   rw [h1]
   exact ⟨u, hu, rfl⟩
@@ -301,9 +301,6 @@ theorem resN_mul_inv' {y y' : MulAut W} (hy : y ∈ Subgroup.normalizer (X : Set
 
 variable [Finite W]
 
-theorem finite_mulAut : Finite (MulAut W) :=
-  Finite.of_injective (fun e : MulAut W => (e : W → W)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 theorem finite_singerRing (h : Hyp101 G X) : Finite (singerRing h) := by
   have : Finite (AddMonoid.End (Additive (commSub (⊤ : Subgroup W) X))) :=
     FunLike.finite (AddMonoid.End (Additive (commSub (⊤ : Subgroup W) X)))
@@ -311,7 +308,7 @@ theorem finite_singerRing (h : Hyp101 G X) : Finite (singerRing h) := by
 
 theorem card_singerRing (h : Hyp101 G X) :
     Nat.card (singerRing h) = Nat.card (commSub (⊤ : Subgroup W) X) := by
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   rw [card_commSub h, ← Finite.card_option]
   let e : Option X → singerRing h := fun o => o.elim 0 fun x => ⟨rho X x, rho_mem h x⟩
   have he : Function.Bijective e := by
@@ -345,7 +342,7 @@ theorem card_dvd_rk (hW : ∀ w : W, w ^ 2 = 1) (h : Hyp101 G X) {Y : Subgroup (
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, r = n := ⟨r.val, (ZMod.natCast_zmod_val r).symm⟩
     rw [map_natCast]
     exact map_natCast (conjRingEquiv h hy) n
-  let σ : Y → Gal(singerRing h/ZMod 2) := fun y => AlgEquiv.ofRingEquiv (hcomm y (hYN y.2))
+  let σ : Y → Gal(singerRing h/ZMod 2) := fun y => AlgEquiv.ofCommutes _ (hcomm y (hYN y.2))
   let φ : Y →* Gal(singerRing h/ZMod 2) :=
     { toFun := σ
       map_one' := AlgEquiv.ext fun f => Subtype.ext (by
@@ -397,7 +394,7 @@ theorem sq_card_centralizer_le (hW : ∀ w : W, w ^ 2 = 1) (h : Hyp101 G X) {y :
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, r = n := ⟨r.val, (ZMod.natCast_zmod_val r).symm⟩
     rw [map_natCast]
     exact map_natCast (conjRingEquiv h hy) n
-  let σ : Gal(singerRing h/ZMod 2) := AlgEquiv.ofRingEquiv hcomm
+  let σ : Gal(singerRing h/ZMod 2) := AlgEquiv.ofCommutes _ hcomm
   have hσx : ∀ x : X, σ ⟨rho X x, rho_mem h x⟩ = ⟨rho X x, rho_mem h x⟩ ↔
       y * (x : MulAut W) = x * y := by
     intro x
@@ -444,7 +441,7 @@ theorem sq_card_centralizer_le (hW : ∀ w : W, w ^ 2 = 1) (h : Hyp101 G X) {y :
   have hcen : ∀ x : ↥(X ⊓ Subgroup.centralizer {y}), y * (x : MulAut W) = x * y := fun x =>
     Subgroup.mem_centralizer_iff.1 x.2.2 y (Set.mem_singleton y)
   have hcardK : Nat.card K = Nat.card ↥(X ⊓ Subgroup.centralizer {y}) + 1 := by
-    have := finite_mulAut (W := W)
+    have := finite_mulAut_z (W := W)
     rw [← Finite.card_option]
     let e : Option ↥(X ⊓ Subgroup.centralizer {y}) → K := fun o => o.elim 0 fun x =>
       ⟨⟨rho X ⟨x, x.2.1⟩, rho_mem h _⟩, (hmemK _).2 ((hσx ⟨x, x.2.1⟩).2 (hcen x))⟩

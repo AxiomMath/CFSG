@@ -28,7 +28,7 @@ theorem ggStdPair_L_of_dvd {G : Type} [Group G] [Finite G] {p : ℕ}
     exact Subgroup.mem_centralizer_singleton_iff.mp (hS.2.2.2.1.1 hl)
   obtain ⟨hJL, hLpc, huniq⟩ := eq_of_le_of_stdSub hI hStdSub hpJ
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hIDAll.1
+    ggInnerDiagOn_le_normalizer hIDAll.1
   have hF1 : ∀ b ∈ Bs, (⁅L, Subgroup.zpowers b⁆ : Subgroup G) ≤
       LargeEvenPPrimeCoreOf p L → b ∈ Subgroup.zpowers x := by
     intro b hb hcomm
@@ -77,7 +77,7 @@ theorem ggStdPair_nbr_of_dvd {G : Type} [Group G] [Finite G] (hLB : GGLBalanceIn
   have hJq : CFSG.Assembly.IsQuasisimple ↥J := hStdSub.1.2.2.2.2.2.1.2.2
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJq
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hIDAll.1
+    ggInnerDiagOn_le_normalizer hIDAll.1
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBsabel.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
@@ -135,7 +135,7 @@ theorem ggQ2_stdPair_le_G0_component {G : Type} [Group G] [Finite G] {p : ℕ}
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hStdSub.1.2.2.2.1))
   have hLinfD_sn : IsSubnormal (L ⊓ Subgroup.centralizer (D : Set G))
       (Subgroup.centralizer (D : Set G)) := by
-    have h := LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hS.2.2.2.1.2.1
+    have h := IsSubnormal.inf hS.2.2.2.1.2.1
       (Subgroup.centralizer (D : Set G))
     rwa [hCD_le] at h
   have hJcompD : IsComponentOf J (Subgroup.centralizer (D : Set G)) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecGTransv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,14 +11,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {k : Type} [Field k]
-
-theorem sq_eq_one_of_mem_center {z : SL(2, k)} (hz : z ∈ Subgroup.center SL(2, k)) :
-    z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrz, ← map_pow, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
 
 @[expose] def wElt : SL(2, k) := ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
@@ -110,7 +103,7 @@ theorem exists_orderOf_eq [Finite k] {p : ℕ} (hp : p.Prime) (hk : Nat.card k =
   have : Fintype k := Fintype.ofFinite k
   have hpk : (p : k) = 0 := by
     rw [← hk, ← Fintype.card_eq_nat_card]
-    exact FiniteField.cast_card_eq_zero k
+    exact Nat.cast_card_eq_zero k
   have htp : (tElt : SL(2, k)) ^ p = 1 := by
     ext i j
     rw [coe_tElt_pow, hpk]

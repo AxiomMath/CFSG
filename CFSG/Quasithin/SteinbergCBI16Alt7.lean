@@ -60,7 +60,7 @@ theorem rels7_perm : ∀ r ∈ rels7, wordEval (fun i => (gens7 i : Perm (Fin 7)
   decide +kernel
 
 theorem rels7_eq : ∀ r ∈ rels7, wordEval gens7 r = 1 := fun r hr =>
-  Subtype.ext ((val_wordEval gens7 r).trans (rels7_perm r hr))
+  Subtype.ext ((JonesParshall.coe_wordEval_sub gens7 r).trans (rels7_perm r hr))
 
 theorem class7 : ∀ v₀ < 2 ^ 6, ∀ v₁ < 2 ^ 6, (∀ r ∈ rels7, foxCode cols7 [v₀, v₁] r = 0) →
     ∃ x < 2 ^ 6, ∃ ε < 2, v₀ = mApp (cols7.getD 0 []) x ^^^ x ^^^ ε * [0, 0].getD 0 0 ∧

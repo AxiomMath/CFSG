@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithD310UCount
 public import CFSG.Quasithin.Background.SmithD39TwoClif
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,12 +13,6 @@ section Modules
 
 variable {R : Type*} [Ring R] {M S : Type*} [AddCommGroup M] [Module R M] [AddCommGroup S]
   [Module R S]
-
-theorem card_ne_zero_add_one {H : Type*} [Zero H] [Finite H] :
-    Nat.card {h : H // h ≠ 0} + 1 = Nat.card H := by
-  classical
-  have h1 := Nat.card_congr (Equiv.optionSubtypeNe (0 : H))
-  rwa [Finite.card_option] at h1
 
 theorem nonempty_linearEquiv_of_isSimpleModule {Q : Type*} [AddCommGroup Q] [Module R Q]
     [IsSimpleModule R Q] (hQ : IsIsotypicOfType R Q S) : Nonempty (Q ≃ₗ[R] S) := by
@@ -90,7 +85,7 @@ theorem card_simple_mul_card_units [Finite M] [Finite S] [IsSimpleModule R S]
     rw [← Nat.card_prod]
     exact Nat.card_eq_of_bijective Φ ⟨hinjΦ, hsurjΦ⟩
   rw [hcard]
-  exact card_ne_zero_add_one
+  exact ClassicalGroups.Orthogonal.OmegaSiegel.cpl_natCard_ne_zero
 
 theorem card_coatom_mul_card_units [Finite M] [Finite S] [IsSimpleModule R S]
     [IsSemisimpleModule R M] (hM : IsIsotypicOfType R M S) :
@@ -156,7 +151,7 @@ theorem card_coatom_mul_card_units [Finite M] [Finite S] [IsSimpleModule R S]
     rw [← Nat.card_prod]
     exact Nat.card_eq_of_bijective Φ ⟨hinjΦ, hsurjΦ⟩
   rw [hcard]
-  exact card_ne_zero_add_one
+  exact ClassicalGroups.Orthogonal.OmegaSiegel.cpl_natCard_ne_zero
 
 end Modules
 

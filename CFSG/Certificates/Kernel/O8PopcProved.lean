@@ -9,6 +9,7 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,10 +17,7 @@ namespace CFSG.KC.O8
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M
 
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem testBit_orN' (f : ℕ → ℕ) (p : ℕ) : ∀ n,
+public theorem testBit_orN' (f : ℕ → ℕ) (p : ℕ) : ∀ n,
     (orN n f).testBit p = (List.range n).any fun i => (f i).testBit p
   | 0 => by
     have e : orN 0 f = 0 := rfl
@@ -34,10 +32,6 @@ private theorem pw2_eq (w : ℕ) : pw2 w = 2 ^ w := by
   rw [pw2]
   change 1 <<< w = 2 ^ w
   rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-private theorem maskN_eq (w : ℕ) : maskN w = 2 ^ w - 1 := by
-  rw [maskN, ← pw2_eq]
-  rfl
 
 private def bsum (W : ℕ) (c : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
@@ -164,7 +158,7 @@ private theorem bsum_shr_and {W n : ℕ} (hW : 0 < W) {c : ℕ → ℕ} (hc : �
 private theorem swarK_getD {k : ℕ} (hk : k < 12) :
     swarK.getD k 0 = orN (4096 / (2 * 2 ^ k)) fun j => (2 ^ 2 ^ k - 1) <<< (2 * 2 ^ k * j) := by
   simp only [swarK, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk,
-    Option.map_some, Option.getD_some, pw2_eq, maskN_eq]
+    Option.map_some, Option.getD_some, pw2_eq, U6.CountPf.maskN_eq]
   rfl
 
 private theorem div_mul_4096 : ∀ k < 12, 4096 / 2 ^ (k + 1) * 2 ^ (k + 1) = 4096 := by
@@ -268,7 +262,7 @@ private theorem popc_steps (x : ℕ) (hx : x < 2 ^ 4096) : ∀ m ≤ 12,
   | m + 1, hm => by
     rw [List.range_succ, List.map_append, List.foldl_append, popc_steps x hx m (by omega)]
     simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
-    rw [strictN_eq', step_eq]
+    rw [KS.Ord.strictN_eqO, step_eq]
     have hM : ∀ p, (swarK.getD m 0).testBit p =
         (decide (p < 2 * 2 ^ m * (4096 / 2 ^ (m + 1))) &&
           decide (p % (2 * 2 ^ m) < 2 ^ m)) := by

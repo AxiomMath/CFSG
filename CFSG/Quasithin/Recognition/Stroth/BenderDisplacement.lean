@@ -28,7 +28,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
@@ -77,7 +76,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124B51Hyp
@@ -91,10 +89,8 @@ public import CFSG.Quasithin.Background.C1GNA7
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackBasic
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F6CatSetting
@@ -127,7 +123,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -153,10 +148,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.W67.Statements
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -170,7 +163,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -179,7 +171,6 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
 public import Certificates.Certificate96
 public import Certificates.Certificate97
@@ -187,10 +178,11 @@ public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -459,7 +451,7 @@ private theorem le_sup_of_trivial_section
   have hRH : R ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hCnorm : K.Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hCH).2 ?_
-    exact Subgroup.le_normalizer_inf Subgroup.le_normalizer
+    exact section13_le_normalizer_inf Subgroup.le_normalizer
       (CFSG.GroupTheory.FT63ChII.le_normalizer_centralizer hHU)
   have hRnorm : L.Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hRH).2 ?_
@@ -551,14 +543,14 @@ private theorem pCoreOf_trivial_on_section
     intro a b
     exact (IsMulCommutative.is_comm (M := ↥U)).comm a b
   have hUnorm : (U'.subgroupOf U).Normal :=
-    CFSG.Quasithin.H13.C1294.IDIrr.subgroupOf_normal_of_comm
+    subgroupOf_normal_of_comm
       (fun a ha b hb => congrArg Subtype.val (hUcomm ⟨a, ha⟩ ⟨b, hb⟩))
   have : (U'.subgroupOf U).Normal := hUnorm
   let hWcomm : CommGroup W :=
     { (inferInstance : Group W) with
       mul_comm := by
         intro x y
-        refine Quotient.inductionOn₂' x y ?_
+        refine Quotient.inductionOn₂ x y ?_
         intro a b
         change (QuotientGroup.mk (a * b) : W) = QuotientGroup.mk (b * a)
         rw [QuotientGroup.eq]
@@ -1145,7 +1137,7 @@ theorem sq_le_relIndex_centralizer_of_sq_mem
     have : IsMulCommutative ↥U := hUelem.1
     exact fun a b => (IsMulCommutative.is_comm (M := ↥U)).comm a b
   have : (U'.subgroupOf U).Normal :=
-    CFSG.Quasithin.H13.C1294.IDIrr.subgroupOf_normal_of_comm
+    subgroupOf_normal_of_comm
       (fun a ha b hb => congrArg Subtype.val (hUcomm ⟨a, ha⟩ ⟨b, hb⟩))
   have hUsec : ∀ a ∈ U, ∀ b ∈ U, a * b * a⁻¹ * b⁻¹ ∈ U' ∧ a * a ∈ U' := by
     intro a ha b hb

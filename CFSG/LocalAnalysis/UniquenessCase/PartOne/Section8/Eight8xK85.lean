@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22DataExt
 public import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xKLeaves
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -25,9 +26,8 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R76Sig)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08 (IsSU5)
 open CFSG.LocalAnalysis.UniquenessCase.UC6 (R6_3)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846
-  (SigmaStd card_map_of_disjoint_ker exists_lift_pGroup isElemAbelian_of_disjoint_ker le_pRank'
-    not_solvable_of_mem_calC sp_of_mem_sig)
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd exists_lift_pGroup
+  isElemAbelian_of_disjoint_ker not_solvable_of_mem_calC sp_of_mem_sig)
 
 @[expose] def imBar2 {G : Type} [Group G] (M A : Subgroup G) : Subgroup (Bar2 M) :=
   (A.subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
@@ -62,15 +62,6 @@ theorem normalizer_of_set880_of_two_le_pRank {G : Type} [Group G] [Finite G] (D 
       exact h2
     exact (hIns (Bar2 L) hset.list p hp h5 hr).1 hcov
 
-private theorem k85a_mem_pCore_iff {G : Type} [Group G] {L : Subgroup G} (l : ↥L) :
-    l ∈ CFSG.pCore 2 ↥L ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 L := by
-  constructor
-  · intro hl
-    exact ⟨l, hl, rfl⟩
-  · rintro ⟨n, hn, hnl⟩
-    have hnl' : n = l := Subtype.ext hnl
-    rwa [← hnl']
-
 theorem exists_bar2_embedding {G : Type} [Group G] [Finite G] {L M : Subgroup G} (hLM : L ≤ M)
     (hN : M ≤ normalizer (L : Set G)) :
     ∃ ι : Bar2 L →* Bar2 M, Function.Injective ι ∧ ι.range.Normal ∧
@@ -88,10 +79,10 @@ theorem exists_bar2_embedding {G : Type} [Group G] [Finite G] {L M : Subgroup G}
   let f : ↥L →* Bar2 M := (QuotientGroup.mk' O_M).comp j
   have hker : O_L ≤ f.ker := by
     intro x hx
-    have hxO : (x : G) ∈ CFSG.Open.pCoreOf 2 L := (k85a_mem_pCore_iff x).mp hx
+    have hxO : (x : G) ∈ CFSG.Open.pCoreOf 2 L := (Quasithin.szN4_mem_pCore_iff x).mp hx
     have hxM : ((j x : ↥M) : G) ∈ CFSG.Open.pCoreOf 2 M := by
       simpa [j] using hOle hxO
-    have hjO : j x ∈ O_M := (k85a_mem_pCore_iff (j x)).mpr hxM
+    have hjO : j x ∈ O_M := (Quasithin.szN4_mem_pCore_iff (j x)).mpr hxM
     show f x = 1
     show QuotientGroup.mk' O_M (j x) = 1
     exact (QuotientGroup.eq_one_iff (j x)).mpr hjO
@@ -127,25 +118,6 @@ theorem exists_bar2_embedding {G : Type} [Group G] [Finite G] {L M : Subgroup G}
     exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 hN).map
       (QuotientGroup.mk' O_M) (QuotientGroup.mk'_surjective O_M)
 
-private theorem k85a_factorization_three_bar2 {G : Type} [Group G] [Finite G] {L : Subgroup G} :
-    (Nat.card ↥L).factorization 3 = (Nat.card (Bar2 L)).factorization 3 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let O : Subgroup ↥L := CFSG.pCore 2 ↥L
-  have hcardmul : Nat.card O * Nat.card (Bar2 L) = Nat.card ↥L := by
-    have hh := Subgroup.card_ker_mul_card_of_surjective (f := QuotientGroup.mk' O)
-      (QuotientGroup.mk'_surjective O)
-    simpa [O, Bar2, QuotientGroup.ker_mk'] using hh
-  obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
-  have h3O : ¬ 3 ∣ Nat.card O := by
-    rw [hn]
-    intro h3
-    have h32 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-    norm_num at h32
-  have hfacO : (Nat.card O).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd h3O
-  have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
-  have hB0 : Nat.card (Bar2 L) ≠ 0 := Nat.card_pos.ne'
-  rw [← hcardmul, Nat.factorization_mul hO0 hB0, Finsupp.add_apply, hfacO, zero_add]
-
 theorem isSylowOf_imBar2 {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
     (hQ : IsSylowOf 3 Q L) : IsSylowOf 3 (imBar2 L Q) (⊤ : Subgroup (Bar2 L)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -158,35 +130,15 @@ theorem isSylowOf_imBar2 {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
     have hdisj' : Disjoint (Q.subgroupOf L) (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).ker := by
       rwa [QuotientGroup.ker_mk']
     have h1 : Nat.card (imBar2 L Q) = Nat.card (Q.subgroupOf L) :=
-      card_map_of_disjoint_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (Q.subgroupOf L) hdisj'
+      RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (Q.subgroupOf L) hdisj'
     have h2 : Nat.card (Q.subgroupOf L) = Nat.card Q :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQL).toEquiv
     exact h1.trans h2
-  have hfac := k85a_factorization_three_bar2 (L := L)
+  have hfac := k891xshape_factorization_three_bar2 (L := L)
   have hQcard : Nat.card Q = 3 ^ (Nat.card (⊤ : Subgroup (Bar2 L))).factorization 3 := by
     rw [Subgroup.card_top, ← hfac]
     exact hQ.card_eq
   exact CFSG.ABGLocalTools.isSylowOf_of_card le_top (hcard.trans hQcard)
-
-private theorem k85a_centralizer_subgroupOf_map {G : Type} [Group G] {M A : Subgroup G}
-    (hAM : A ≤ M) :
-    (Subgroup.centralizer (A.subgroupOf M : Set ↥M)).map M.subtype =
-      M ⊓ Subgroup.centralizer (A : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    refine ⟨m.2, ?_⟩
-    intro a ha
-    have hy : (⟨a, hAM ha⟩ : ↥M) ∈ A.subgroupOf M := by
-      rw [Subgroup.mem_subgroupOf]
-      exact ha
-    exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hm) ⟨a, hAM ha⟩ hy)
-  · rintro ⟨hgM, hgc⟩
-    refine ⟨⟨g, hgM⟩, ?_, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro y hy
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.mp hgc) (y : G) (Subgroup.mem_subgroupOf.mp hy)
 
 theorem pRank_centralizer_imBar2 {G : Type} [Group G] [Finite G] {M A : Subgroup G} (hAM : A ≤ M)
     (hA : IsPGroup 3 A) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -213,7 +165,7 @@ theorem pRank_centralizer_imBar2 {G : Type} [Group G] [Finite G] {M A : Subgroup
   have hE : IsPGroup 3 E := hA.comap_subtype (K := M)
   have hstep := CFSG.GroupTheory.CoprimeTransport.pRank_centralizer_map_mk_eq
     (N := N) (s := 3) (p := p) hs hp' hE
-  have hmap := k85a_centralizer_subgroupOf_map hAM
+  have hmap := map_subtype_centralizer_of_subgroupOf hAM
   have hsub := CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp M.subtype
     M.subtype_injective (Subgroup.centralizer (E : Set ↥M))
   change CFSG.Open.pRank p (Subgroup.centralizer
@@ -395,7 +347,7 @@ theorem exists_e9_of_imBar2 {G : Type} [Group G] [Finite G] {L Q : Subgroup G} (
       show (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) l ∈ E'
       exact hl.symm ▸ hy
   have hcard : Nat.card E₀ = 9 := by
-    rw [← card_map_of_disjoint_ker π E₀ hdisj, hmap, hE'card]
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E₀ hdisj, hmap, hE'card]
   have hab : IsElemAbelian 3 E₀ :=
     isElemAbelian_of_disjoint_ker π E₀ hdisj (hmap.symm ▸ hE'ab)
   have hxE₀ : (⟨x, hxL⟩ : ↥L) ∈ E₀ := by
@@ -438,7 +390,7 @@ private theorem k85c_cyclic {G : Type} [Group G] [Finite G] {M Q Q' : Subgroup G
         CFSG.GorensteinWalter.normalizer_le_normalizer_of_le_cyclic hcyc
           (Subgroup.zpowers_le.mpr hxQ')
     _ ≤ CFSG.Open.rankThreeGamma 1 3 E :=
-        CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hxpowE hzpowrank
+        GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hxpowE hzpowrank
     _ ≤ M := hE9 E hEQ hEel hEcard
 
 open CFSG.LocalAnalysis.RankThreeUC in
@@ -496,7 +448,7 @@ theorem rankThreeGamma_le_of_forall_e9 {G : Type} [Group G] [Finite G] {M Q : Su
     rankThreeGamma 1 3 Q ≤ M := by
   classical
   unfold CFSG.Open.rankThreeGamma
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q' hQ'Q hQ'rank
   by_cases hcyc : IsCyclic Q'
   · exact k85c_cyclic hE9contain hE9 hcyc hQ'Q hQ'rank
@@ -578,10 +530,10 @@ theorem exists_sigma_prime_of_u5 {G : Type} [Group G] [Finite G] (D : Data G) (h
     (isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hEbel)).map _
   have hcard : Nat.card (Q.map L.subtype) = r ^ 4 := by
     rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← card_map_of_disjoint_ker π Q hQdisj, hQmap, hEbcard]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hEbcard]
   have hLM : L ≤ D.M := hL.1.le
   have h4M : 4 ≤ CFSG.Open.pRank r D.M :=
-    le_pRank' hr ((Subgroup.map_subtype_le Q).trans hLM) hel hcard
+    GLTheoremA.S11.y10xE_le_pRank hr ((Subgroup.map_subtype_le Q).trans hLM) hel hcard
   have hmem : r ∈ D.sig := hSg.four_mem r hr hr2 h4M
   exact ⟨r, hr, hr7, hrd, hmem, sp_of_mem_sig hSg (not_solvable_of_mem_calC hL) hmem⟩
 

@@ -164,3 +164,44 @@ theorem eY_maskFin_mem_golayC {m : ℕ} (_h : m < 2 ^ 24) :
     synd_eq_syndM]
 
 end CFSG.Quasithin.H13.AS91.M24G
+
+end
+
+namespace CFSG.Quasithin.H13.AS91.M24G
+open scoped Pointwise
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Monster.Code
+
+public theorem img_eq_permM {a : Array ℕ} {σ : Equiv.Perm (Fin 24)} (h : RepT a σ) (x : ℕ) :
+    Native.img a x = permM a x := by
+  have hasarr : HasArr σ a := fun i => (h i).symm
+  have hlt : permM a x < 2 ^ 24 := by
+    refine actM_lt (cs := permCols a) (fun c hc => ?_) x
+    simp only [permCols, List.mem_map, List.mem_range] at hc
+    obtain ⟨j, hj, rfl⟩ := hc
+    have hj' : a[j]! < 24 := by
+      have h1 := h ⟨j, hj⟩
+      simp only at h1
+      rw [h1]
+      exact (σ ⟨j, hj⟩).2
+    exact Nat.pow_lt_pow_right (by norm_num) hj'
+  apply KC.BvecLoop.bvec_inj (img_lt h x) hlt
+  rw [← permWord_bvec hasarr x]
+  funext i
+  have key : (Native.img a x).testBit i = x.testBit ((σ⁻¹ i : Fin 24) : ℕ) := by
+    rw [Bool.eq_iff_iff, testBit_img]
+    constructor
+    · rintro ⟨i', hi', hx, hai⟩
+      have h1 := h ⟨i', hi'⟩
+      simp only at h1
+      have h2 : σ ⟨i', hi'⟩ = i := Fin.ext (h1.symm.trans hai)
+      have h3 : (σ⁻¹ i : Fin 24) = ⟨i', hi'⟩ := by rw [← h2]; simp
+      rw [h3]
+      exact hx
+    · intro hx
+      refine ⟨((σ⁻¹ i : Fin 24) : ℕ), (σ⁻¹ i).2, hx, ?_⟩
+      rw [h (σ⁻¹ i)]
+      simp
+  simp only [bvec_apply, permWord, Function.comp_apply, key]
+
+end CFSG.Quasithin.H13.AS91.M24G

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G105Perm
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,10 +22,6 @@ abbrev NZ (U : Submodule (ZMod 2) V) : Type := {u : U // u ≠ 0}
   map_mul' g h := by
     ext u
     simp
-
-theorem zmod2_eq_zero_or_one (s : ZMod 2) : s = 0 ∨ s = 1 := by
-  revert s
-  decide
 
 theorem card_NZ [Finite V] (U : Submodule (ZMod 2) V) (hU : Module.finrank (ZMod 2) U = 2) :
     Nat.card (NZ U) = 3 := by
@@ -82,7 +79,7 @@ theorem exists_transvection_of_involution [Finite V] (U : Submodule (ZMod 2) V)
   set T : U →ₗ[ZMod 2] U := (g : U →ₗ[ZMod 2] U) - LinearMap.id with hTdef
   have hT : ∀ x, T (T x) = 0 := by
     intro x
-    simp only [hTdef, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub,
+    simp only [hTdef, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub,
       hgg]
     have := two (g x - x)
     calc x - g x - (g x - x) = -((g x - x) + (g x - x)) := by abel
@@ -116,8 +113,8 @@ theorem exists_transvection_of_involution [Finite V] (U : Submodule (ZMod 2) V)
   have hli : LinearIndependent (ZMod 2) ![u₀, f] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases zmod2_eq_zero_or_one s with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_one t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;>
+      rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · simp only [zero_smul, one_smul, zero_add] at hst
       exact absurd hst hf0

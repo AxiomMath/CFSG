@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.KleinFourOddKernel
 public import CFSG.CharacterTheory.Semidihedral.MatrixTorus
 public import CFSG.CharacterTheory.Semidihedral.CentralizerResidual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +39,7 @@ theorem centered_involution_isConj_s [Finite G] (n : ℕ) (hn : 4 ≤ n)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx]; norm_num)
   obtain ⟨y, hxy⟩ := InvolutionFusion.exists_ambient_conjugate_mem_sylow P x htwo
   have hy : orderOf y = 2 :=
-    (Subgroup.orderOf_coe y).symm.trans ((conjugate_orderOf_eq hxy).symm.trans hx)
+    (Subgroup.orderOf_coe y).symm.trans ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy).symm.trans hx)
   have ha : orderOf (e.symm y) = 2 := (equiv_orderOf e.symm y).trans hy
   rcases (involution_iff n (by omega) (e.symm y)).mp ha with hz | ⟨j, hj⟩
   · have hyz : (y : involutionCentralizer n S f) = centralInvolution n S f := by
@@ -172,28 +174,8 @@ section OriginalModel
 variable (F : Type*) [Field F] (a : Fˣ) (A : Subgroup (F ≃+* F))
     (hfix : ∀ sigma : A, (sigma : F ≃+* F) (a : F) = a)
 
-theorem originalU_ne_one : MatrixTorus.originalU F a A hfix ≠ 1 := by
-  intro h
-  have he := congrArg (fun g : MatrixTorus.OriginalH F a A hfix => g.left.right) h
-  change (Multiplicative.ofAdd (1 : ZMod 2) : MatrixCoverData.C2) = 1 at he
-  have h10 : (1 : ZMod 2) = 0 := congrArg Multiplicative.toAdd he
-  exact one_ne_zero h10
-
-theorem originalU_square : (MatrixTorus.originalU F a A hfix) ^ 2 = 1 := by
-  change (SemidirectProduct.inl (MatrixCoverData.u F a) :
-    MatrixTorus.OriginalH F a A hfix) ^ 2 = 1
-  rw [← map_pow, MatrixCoverData.u_square, map_one]
-
 theorem originalU_order : orderOf (MatrixTorus.originalU F a A hfix) = 2 :=
   orderOf_eq_prime_iff.mpr ⟨originalU_square F a A hfix, originalU_ne_one F a A hfix⟩
-
-theorem originalU_ne_originalZ :
-    MatrixTorus.originalU F a A hfix ≠ MatrixTorus.originalZ F a A hfix := by
-  intro h
-  have he := congrArg (fun g : MatrixTorus.OriginalH F a A hfix => g.left.right) h
-  change (Multiplicative.ofAdd (1 : ZMod 2) : MatrixCoverData.C2) = 1 at he
-  have h10 : (1 : ZMod 2) = 0 := congrArg Multiplicative.toAdd he
-  exact one_ne_zero h10
 
 theorem originalZ_order [Finite F] (hodd : Odd (Nat.card F)) :
     orderOf (MatrixTorus.originalZ F a A hfix) = 2 := by
@@ -269,11 +251,6 @@ theorem exists_original_aligned_equiv [Finite G] (n : ℕ) (hn : 4 ≤ n)
   · intro g
     exact conjugatedOriginalEquiv_apply F a A hfix t psi0 c g
 
-
-theorem aligned_originalFieldAction_pair (sigma : A) (x : MatrixCoverData.M F a) :
-    MatrixTorus.originalFieldAction F a A hfix sigma x =
-      ⟨Matrix.SpecialLinearGroup.map (sigma : F ≃+* F).toRingHom x.left, x.right⟩ :=
-  MatrixTorus.originalFieldAction_pair F a A hfix sigma x
 
 theorem exists_matrixFieldModel_aligned_equiv [Finite G] (n : ℕ) (hn : 4 ≤ n)
     (S0 : Sylow 2 G) (f0 : SemidihedralGroup n ≃* S0)
@@ -355,7 +332,7 @@ theorem actual_four_group_involution_alignment [Finite G] [Finite F]
     originalU_order F a A hfix, originalU_ne_originalZ F a A hfix,
     originalZ_order F a A hfix hodd,
     exists_original_aligned_equiv F a A hfix n hn S0 f0 hG t ht psi0 hz s hs hst,
-    aligned_originalFieldAction_pair F a A hfix⟩
+    MatrixTorus.originalFieldAction_pair F a A hfix⟩
   intro x y hx hy hxt hyt
   exact ⟨actual_noncentral_involutions_isConj n hn S0 f0 hG t ht x y hx hy hxt hyt,
     exists_actual_noncentral_involution_conjugator n hn S0 f0 hG t ht x y hx hy hxt hyt⟩

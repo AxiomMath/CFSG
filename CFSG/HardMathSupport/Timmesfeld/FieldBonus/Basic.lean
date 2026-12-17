@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.FieldBonusIso
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Witness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,21 +41,6 @@ theorem exists_not_inner_of_pRank_one {X : Type} [Group X] [Finite X]
     exact (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) (innerAutEquiv hZ)).symm
   omega
 
-theorem mem_normalizer_map_of_mem {F X : Type} [Group F] [Group X] (ι : F →* X)
-    {P : Subgroup F} {x : F}
-    (hx : x ∈ Subgroup.normalizer (P : Set F)) :
-    ι x ∈ Subgroup.normalizer ((P.map ι : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨x * y * x⁻¹, (hx y).1 hy, by simp⟩
-  · rintro ⟨y, hy, hyg⟩
-    refine ⟨x⁻¹ * y * x, (hx _).2 (by simpa [mul_assoc] using hy), ?_⟩
-    have h1 : h = (ι x)⁻¹ * (ι x * h * (ι x)⁻¹) * ι x := by group
-    rw [h1, ← hyg]
-    simp
-
 theorem fieldBonus_of_outerFixedWitness {X : Type} [Group X] [Finite X]
     (hZ : Subgroup.center X = ⊥) (hm : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 1)
     (hw : GLATwoLocalRank 3 X = 1) (hO : OuterFixedWitness X)
@@ -91,7 +77,7 @@ theorem fieldBonus_of_outerFixedWitness {X : Type} [Group X] [Finite X]
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
   · rw [Subgroup.zpowers_le]
-    exact mem_normalizer_map_of_mem ι hxN
+    exact ka_map_mem_normalizer ι hxN
   · rw [Nat.card_zpowers, hxo, hw, pow_one]
   · rw [Nat.card_zpowers, hxo, hm, pow_one]
   · intro e he
@@ -120,7 +106,7 @@ theorem FBCore.conj {L : Type} [Group L] [Finite L] {p : ℕ} {ψ : MulAut L} (u
     show u (ψ (u⁻¹ (u e))) = u e
     rw [MulAut.inv_apply, MulEquiv.symm_apply_apply, he]
   refine ⟨T.map u.toMonoidHom, ?_, hT2.map u.toMonoidHom, ?_, E₁.map u.toMonoidHom,
-    E₂.map u.toMonoidHom, isElemAbelian_map u ha1, isElemAbelian_map u ha2, ?_, ?_, ?_, ?_, ?_⟩
+    E₂.map u.toMonoidHom, LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map u ha1, LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map u ha2, ?_, ?_, ?_, ?_, ?_⟩
   · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective T u.injective]
   · ext y
     constructor
@@ -141,7 +127,7 @@ theorem FBCore.conj {L : Type} [Group L] [Finite L] {p : ℕ} {ψ : MulAut L} (u
       rw [MulAut.inv_apply, MulEquiv.symm_apply_apply]
   · intro y hy
     obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← normalizer_map_mulEquiv u T]
+    rw [← map_normalizer_equiv u T]
     exact Subgroup.mem_map.2 ⟨y', hn hy', rfl⟩
   · rw [Subgroup.card_map_of_injective u.injective, hc1]
   · rw [Subgroup.card_map_of_injective u.injective, hc2]

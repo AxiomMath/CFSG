@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,7 +38,7 @@ theorem involution_mem_dihedralSubgroup (n : ℕ) (hn : 3 ≤ n)
   obtain ⟨⟨i, e⟩, rfl⟩ := (coordinateEquiv n hn).symm.surjective g
   change orderOf (element n hn i e) = 2 at hg
   change element n hn i e ∈ dihedralSubgroup n
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [(rotation_involution_iff n hn i).mp hg, ← z_eq_element n hn]
     exact z_mem_dihedralSubgroup n hn
   · rw [element_mem_dihedralSubgroup_iff n hn]
@@ -51,7 +52,7 @@ theorem quaternion_unique_involution (n : ℕ) (hn : 3 ≤ n)
   change element n hn i e ∈ quaternionSubgroup n at hQ
   change element n hn i e = z n
   rw [element_mem_quaternionSubgroup_iff n hn] at hQ
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [(rotation_involution_iff n hn i).mp hg, ← z_eq_element n hn]
   · have heven := (outside_involution_iff n hn i).mp hg
     simp only [ZMod.val_one_eq_one_mod, show (1 % 2 : ℕ) = 1 by decide] at hQ
@@ -86,7 +87,7 @@ theorem dihedral_order_four_iff (n : ℕ) (hn : 4 ≤ n)
     element n (by omega) i e = r n ^ (-((2 ^ (n - 3) : ℕ) : ℤ))
   rw [element_mem_dihedralSubgroup_iff n (by omega)] at hg
   rw [r_pow_eq_element n (by omega), negative_quarter_eq_element n hn]
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [rotation_order_four_iff n hn]
     simp only [element_eq_iff, eq_self, and_true]
   · rw [outside_order_four_iff n (by omega), hg]

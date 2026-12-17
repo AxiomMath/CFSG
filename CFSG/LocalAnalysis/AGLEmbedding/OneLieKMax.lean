@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCaseBCentralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieKMaxIndex
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieZNAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem twoCore_le_of_sylowTwo {H₁ N₁ T : Subgroup G} (hH₁ : IsTwoLocal H�
 omit [Finite G] in
 theorem le_normalizer_sylowTwo_of_commutator_le {N₁ J T : Subgroup G} (hTN : T ≤ N₁)
     (hNJ : ⁅N₁, J⁆ ≤ T) : J ≤ Subgroup.normalizer (T : Set G) := by
-  refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+  refine le_normalizer_of_forall_conj fun j hj t ht => ?_
   have hc := hNJ (Subgroup.commutator_mem_commutator (N₁.inv_mem (hTN ht)) hj)
   rw [commutatorElement_def, inv_inv] at hc
   have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group

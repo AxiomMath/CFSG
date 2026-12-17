@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,31 +16,15 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G]
 
-private theorem card_sup_of_inf_eq_bot_of_commute {X Y : Subgroup G}
-    (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hXY : X ⊓ Y = ⊥) :
-    Nat.card (X ⊔ Y : Subgroup G) = Nat.card X * Nat.card Y := by
-  have h := (CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
-    (A := X) (B := Y) hc)
-  rwa [hXY, Subgroup.card_bot, mul_one] at h
-
-private theorem eq_one_or_eq_of_sq_eq_one {a x : G} (ha : a ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, zpow_ofNat, ha, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, zpow_ofNat, ha, one_zpow, one_mul, zpow_one]
-
 private theorem zpowers_inf_zpowers_eq_bot {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
     (ha1 : a ≠ 1) (_hb1 : b ≠ 1) (hab : a ≠ b) :
     Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxa, hxb⟩ := Subgroup.mem_inf.mp hx
-  rcases eq_one_or_eq_of_sq_eq_one ha hxa with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq ha hxa with rfl | rfl
   · exact Subgroup.mem_bot.mpr rfl
-  · rcases eq_one_or_eq_of_sq_eq_one hb hxb with h | h
+  · rcases eq_one_or_eq_of_mem_zpowers_of_sq hb hxb with h | h
     · exact Subgroup.mem_bot.mpr h
     · exact absurd h hab
 
@@ -103,34 +90,15 @@ theorem isE3_closure_of_commuting {u₁ u₂ u₃ : G} (h1 : u₁ ^ 2 = 1) (h2 :
     intro x hx
     obtain ⟨hxH, hxB⟩ := Subgroup.mem_inf.mp hx
     rw [hH, ← Subgroup.zpowers_eq_closure] at hxH
-    rcases eq_one_or_eq_of_sq_eq_one h1 hxH with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq h1 hxH with h | h
     · exact Subgroup.mem_bot.mpr h
     · exact absurd (h ▸ hxB) n1
   have hcardB : Nat.card B = 4 := by
-    rw [hB_eq, card_sup_of_inf_eq_bot_of_commute hcomm23
+    rw [hB_eq, card_sup_eq_mul hcomm23
       (zpowers_inf_zpowers_eq_bot h2 h3 n2 n3 n23), Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_prime h2 n2, orderOf_eq_prime h3 n3]
   have hcardA : Nat.card A = 8 := by
-    rw [hAeq, card_sup_of_inf_eq_bot_of_commute hcommHA hHB, hcardH, hcardB]
+    rw [hAeq, card_sup_eq_mul hcommHA hHB, hcardH, hcardB]
   exact ⟨hA2, hcardA⟩
-
-theorem card_le_eight_of_pRank [Finite G] {X : Subgroup G} (hX : pRank 2 X = 3) :
-    ∀ E : Subgroup G, E ≤ X → IsElemAbelian 2 E → Nat.card E ≤ 8 := by
-  intro E hEX hE
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 E := fun x => ⟨1, by
-    apply Subtype.ext
-    simpa using hE.2 x x.2⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP
-  have hX' : CFSG.Open.pRank 2 X = 3 := by
-    rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 2) X,
-      ← CFSG.SectionRank.pRank_eq_open_pRank_top 2 ↥X]
-    exact hX
-  have hk_le : k ≤ CFSG.Open.pRank 2 X :=
-    CFSG.SectionRank.le_pRank (p := 2) (by norm_num) hEX hE hk
-  rw [hX'] at hk_le
-  calc Nat.card E = 2 ^ k := hk
-    _ ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hk_le
-    _ = 8 := by norm_num
 
 end CFSG.OddStandard.HigherRank.YamadaG23

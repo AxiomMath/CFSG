@@ -25,11 +25,6 @@ theorem unit23230All : ∀ s < 180, unit23230 s = true := chunks fun j hj => by
   | 2, _ => exact k30c2
   | 3, _ => exact k30c3
 
-theorem nf_of' {a : Bool} (h : notB a = false) : a = true := by
-  cases a
-  · exact absurd h (by decide)
-  · rfl
-
 theorem memL_of {N x j : Nat} {T : Nat → Nat} (hj : j < N) (e : T j = x) : memL N T x = true := by
   unfold memL
   cases h : allN N fun q => notB (Nat.beq (T q) x)
@@ -56,24 +51,24 @@ theorem wTab_eq {x s : Nat} (hx : Cn x) (hs : Cn s) :
   generalize ppowK x 944 = xi at cxi ⊢
   generalize ppowK s 7 = si at csi ⊢
   unfold wK
-  rw [comp_unpack' csi hx, comp_unpack' (canonK_pcomp csi hx) hs,
-    comp_unpack' (canonK_pcomp (canonK_pcomp csi hx) hs) cxi,
-    comp_unpack' cxi (canonK_pcomp (canonK_pcomp (canonK_pcomp csi hx) hs) cxi),
-    comp_unpack' (canonK_pcomp cxi (canonK_pcomp (canonK_pcomp (canonK_pcomp csi hx) hs) cxi)) hx,
-    comp_unpack' hx csi, comp_unpack' (canonK_pcomp hx csi) cxi,
-    comp_unpack' (canonK_pcomp (canonK_pcomp hx csi) cxi) hs,
-    comp_unpack' (canonK_pcomp (canonK_pcomp cxi (canonK_pcomp (canonK_pcomp
+  rw [CFSG.KD.LQT.HO.comp_unp csi hx, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp csi hx) hs,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp (canonK_pcomp csi hx) hs) cxi,
+    CFSG.KD.LQT.HO.comp_unp cxi (canonK_pcomp (canonK_pcomp (canonK_pcomp csi hx) hs) cxi),
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp cxi (canonK_pcomp (canonK_pcomp (canonK_pcomp csi hx) hs) cxi)) hx,
+    CFSG.KD.LQT.HO.comp_unp hx csi, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp hx csi) cxi,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp (canonK_pcomp hx csi) cxi) hs,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp (canonK_pcomp cxi (canonK_pcomp (canonK_pcomp
       (canonK_pcomp csi hx) hs) cxi)) hx) (canonK_pcomp (canonK_pcomp (canonK_pcomp hx csi) cxi) hs)]
 
 theorem witness_of {x : Nat} (hx : Cn x) (h : witU (pidn 42 6) x (ppowK x 944) = true) :
     ((pts 42 6 72 L34C4.P).any fun s => tpow s 8 == unpack 42 6 (pidn 42 6) &&
       !(DD2.1.contains (wTab (unpack 42 6 x) s))) = true := by
   unfold witU at h
-  obtain ⟨a, ha, hf⟩ := ex_of_notB_allN h
-  rw [sapp] at hf
-  obtain ⟨h8, h7⟩ := andB_iff.1 (nf_of' hf)
-  rw [sapp, notB_iff] at h7
-  have cs : Cn (L34C4.P a) := CFSG.KS.Raw.Orb.allN_iff.1 k30c a ha
+  obtain ⟨a, ha, hf⟩ := L34Fix.exists_of_notB_allN h
+  rw [CFSG.KS.PF.strictB_eqP] at hf
+  obtain ⟨h8, h7⟩ := CFSG.KC.SortTree.andB_true_iff.1 (L34RC.nf_of hf)
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.U45.notB45] at h7
+  have cs : Cn (L34C4.P a) := CFSG.KS.Raw.Orb.allN_iff.1 L34Scan.kCanon4 a ha
   rw [← Array.any_toList]
   refine pts_toList_any ⟨a, ha, ?_⟩
   rw [hpowT cs 8, beq_unpack (ppowK_cn cs 8) cn_pidn, h8, Bool.true_and, wTab_eq hx cs]
@@ -104,23 +99,23 @@ theorem unitary_true : unitaryCheck = true := by
     (by decide) (by decide) (fun s hs => by
       have h1 := unit23230All s hs
       unfold unit23230 at h1
-      rwa [sapp, sapp] at h1) i hi
+      rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1) i hi
   have cr : Cn (RP 3) := cnRP (by decide)
   unfold unitPt at h
   unfold unitaryAt
   rw [hc4, hd2, r4_eq, idTab42, hpowT hx 945, beq_unpack (ppowK_cn hx 945) cn_pidn]
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · rw [ncomm_of hx cr h]
     simp only [Bool.true_or]
-  · rcases orB_iff.1 h with h | h
+  · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
     · obtain ⟨q, hq, e⟩ := memL_spec h
       have hm : (pts 42 6 72 L34C4.P).contains (unpack 42 6 (L34R.T i)) = true := by
         rw [Array.contains_iff_mem, ← e]
         exact Array.mem_toList_iff.1 (pts_mem hq)
       rw [hm]
       simp only [Bool.or_true, Bool.true_or]
-    · rcases orB_iff.1 h with h | h
-      · simp only [with945_eq hx, notB_iff] at h
+    · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+      · simp only [with945_eq hx, CFSG.KC.U45.notB45] at h
         rw [h]
         simp only [Bool.not_false, Bool.or_true, Bool.true_or]
       · rw [with944_eq hx] at h

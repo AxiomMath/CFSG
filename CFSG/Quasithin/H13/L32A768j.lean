@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.L32A767s
 public import CFSG.Quasithin.H13.L32A768d
 public import CFSG.Quasithin.H13.L32A768f
 public import CFSG.Quasithin.H13.L32AKG1468
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.BorelTits.Basic
 
 public section
 
@@ -14,50 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem pCore_le_center_of_quasisimple {X : Type} [Group X] [Finite X]
-    (hq : CFSG.IsQuasisimple X) : CFSG.pCore 2 X ≤ Subgroup.center X := by
-  have hq' : CFSG.Open.IsQuasisimple X := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
-      (CFSG.pCore 2 X) with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 (⊤ : Subgroup X) := h ▸ CFSG.pCore_isPGroup (p := 2) (G := X)
-    have := (hp.of_equiv Subgroup.topEquiv).isNilpotent
-    have : Group.IsPerfect X := hq.1
-    have : Nontrivial X := CFSG.ComponentClassification.Quasisimple.nontrivial hq'
-    exact Group.IsPerfect.not_isSolvable X inferInstance
-
-omit [Finite G] in
-theorem map_centralizer_singleton_subtype {I : Subgroup G} (z : ↥I) :
-    (Subgroup.centralizer ({z} : Set ↥I)).map I.subtype =
-      I ⊓ Subgroup.centralizer ({(z : G)} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp (SetLike.mem_coe.mp hx)
-    exact Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val hx')⟩
-  · intro hg
-    obtain ⟨hgI, hgz⟩ := Subgroup.mem_inf.mp hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hgz
-    exact ⟨⟨g, hgI⟩, SetLike.mem_coe.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subtype.ext hgz)), rfl⟩
-
-omit [Finite G] in
-theorem map_centralizer_subtype {I : Subgroup G} (S : Subgroup ↥I) :
-    (Subgroup.centralizer (S : Set ↥I)).map I.subtype =
-      I ⊓ Subgroup.centralizer ((S.map I.subtype : Subgroup G) : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨s, hs, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx s hs)
-  · intro hg
-    obtain ⟨hgI, hgC⟩ := Subgroup.mem_inf.mp hg
-    refine ⟨⟨g, hgI⟩, Subgroup.mem_centralizer_iff.mpr fun s hs => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hgC s ⟨s, hs, rfl⟩
 
 namespace Ctx764
 
@@ -96,7 +56,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
   have hker : φ.ker = CFSG.pCore 2 ↥I := QuotientGroup.ker_mk' _
   have hkerZ : φ.ker ≤ Subgroup.center ↥I := by
     rw [hker]
-    exact pCore_le_center_of_quasisimple hq
+    exact GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hq
   have hker2 : IsPGroup 2 φ.ker := by
     rw [hker]
     exact CFSG.pCore_isPGroup
@@ -118,7 +78,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
   have hKYmap : KY.map I.subtype = kz T V := Subgroup.map_subgroupOf_eq_of_le hKI
   have hB : oTwoUpper (Subgroup.centralizer ({zY} : Set ↥I)) = KY := by
     apply Subgroup.map_injective I.subtype_injective
-    rw [oTwoUpper_map_of_injective _ I.subtype_injective, map_centralizer_singleton_subtype,
+    rw [R3c5.map_oTwoUpper_of_injective _ I.subtype_injective, LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer,
       hKYmap, show ((zY : ↥I) : G) = z from rfl, ← hHz]
     exact oTwoUpper_inf_hz_eq hKI
   have hK0 : oTwoUpper (Subgroup.centralizer ({x₀} : Set (↥I ⧸ CFSG.pCore 2 ↥I))) =
@@ -137,7 +97,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
   set UY := (fsuU T V).subgroupOf I with hUY
   have hUYmap : UY.map I.subtype = fsuU T V := Subgroup.map_subgroupOf_eq_of_le (hUK.trans hKI)
   have hpK : (pCoreOf 2 KY).map I.subtype = pCoreOf 2 (kz T V) := by
-    rw [← pCoreOf_map_eq I.subtype hsub2 KY, hKYmap]
+    rw [← KGRu.pCoreOf_map_eq I.subtype hsub2 KY, hKYmap]
   have hUO : UY ≤ pCoreOf 2 KY := by
     rw [← Subgroup.map_le_map_iff_of_injective I.subtype_injective, hUYmap, hpK]
     exact C.fsuU_le_pCoreOf_kz
@@ -145,7 +105,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
       a * w * a⁻¹ * w⁻¹ = 1 := by
     intro a ha w hw hk
     have hwK : (w : G) ∈ pCoreOf 2 (kz T V) := hpK ▸ ⟨w, hw, rfl⟩
-    have h1 := C.comm_Q (pCoreOf_kz_le hwK) (Subgroup.mem_subgroupOf.mp ha)
+    have h1 := C.comm_Q (pCoreOf_kz_le_QH hwK) (Subgroup.mem_subgroupOf.mp ha)
     have h2 : (a : G) * w * (a : G)⁻¹ * (w : G)⁻¹ ∈ fsuV1 T V := by
       have := inv_mem h1
       rwa [show ((w : G) * a * (w : G)⁻¹ * (a : G)⁻¹)⁻¹ = (a : G) * w * (a : G)⁻¹ * (w : G)⁻¹ by
@@ -162,7 +122,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
         simpa using this
   have hA1 : UY.map φ ≤ pCoreOf 2 (oTwoUpper (Subgroup.centralizer
       ({x₀} : Set (↥I ⧸ CFSG.pCore 2 ↥I)))) := by
-    rw [hK0, pCoreOf_map_eq φ hker2 KY]
+    rw [hK0, KGRu.pCoreOf_map_eq φ hker2 KY]
     exact Subgroup.map_mono hUO
   have hA2 : ∀ a ∈ UY.map φ, ∀ b ∈ UY.map φ, a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -184,7 +144,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
       ({x₀} : Set (↥I ⧸ CFSG.pCore 2 ↥I)))) : Set (↥I ⧸ CFSG.pCore 2 ↥I))).relIndex (UY.map φ) := by
     rw [hK0, relIndex_centralizer_map φ hkerZ hker2 hcommY,
       ← Subgroup.relIndex_map_map_of_injective _ _ I.subtype_injective,
-      Subgroup.map_inf_eq _ _ _ I.subtype_injective, map_centralizer_subtype, hpK, hUYmap,
+      Subgroup.map_inf_eq _ _ _ I.subtype_injective, LocalAnalysis.GLTheoremA.Y10F.map_centralizer_subtype, hpK, hUYmap,
       ← inf_assoc, inf_eq_left.mpr (hUK.trans hKI)]
     have hle : fsuU T V ⊓ Subgroup.centralizer (pCoreOf 2 (kz T V) : Set G) ≤ u0 T V :=
       fun w hw => C.mem_u0_of_centralizer_kz h13314 (Subgroup.mem_inf.mp hw).1
@@ -248,7 +208,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
         rw [(hxc.zpow_right k).eq, mul_inv_cancel_right]
         exact Subgroup.zpow_mem_zpowers _ k
       have hzp2 : IsPGroup 2 (Subgroup.zpowers (p * z * p⁻¹ * z⁻¹)) := fun y =>
-        ⟨1, Subtype.ext (by simpa using (isElemAbelian_zpowers_of_pow hsq).2 y y.2)⟩
+        ⟨1, Subtype.ext (by simpa using (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hsq).2 y y.2)⟩
       exact le_pCoreOf_of_le_normalizer 2 (Subgroup.zpowers_le.mpr hcI) hzpI hzp2
         (Subgroup.mem_zpowers _)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -261,7 +221,7 @@ theorem false_of_ident (h13314 : A6.Stmt13_3_14) (hIdent : KG1468Ident) {z : G}
       rintro _ ⟨p, hp, rfl⟩
       have hpP : (p : G) ∈ P := Subgroup.mem_subgroupOf.mp hp
       have hmem : p * zY * p⁻¹ * zY⁻¹ ∈ φ.ker := by
-        rw [hker, ← pCoreOf_subgroupOf_self, Subgroup.mem_subgroupOf]
+        rw [hker, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
         exact hpz p hpP
       have e : φ p * φ zY * (φ p)⁻¹ * (φ zY)⁻¹ = 1 := by
         rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]

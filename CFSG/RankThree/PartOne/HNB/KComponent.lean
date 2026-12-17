@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.KS.Lines
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,10 +17,10 @@ open scoped Pointwise
 theorem mem_thetaComponents_of_simple {H : Type} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
     {S : Subgroup H} (hs : IsSimpleGroup S) (hn : ∃ a b : S, a * b ≠ b * a)
     (hsn : S.IsSubnormal) : S ∈ thetaComponents p H := by
-  have hq : IsQuasisimple S := isQuasisimple_of_isSimpleGroup hn
+  have hq : IsQuasisimple S := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hn
   refine ⟨hq.1, hsn, ?_⟩
   have hθ : aschbacherSolvableCore p S = ⊥ :=
-    SteinbergBM.eq_bot_of_normal_of_isSolvable_of_isSimpleGroup hn _
+    eq_bot_of_solvable_normal_of_simple hn _
       (solvable_prime_complement_core_characterization hp).1
   have e : (S ⧸ aschbacherSolvableCore p S) ≃* S :=
     (QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot

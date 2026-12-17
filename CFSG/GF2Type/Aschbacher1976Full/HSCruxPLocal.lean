@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxInterfaces
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransNT
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCardBound
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -17,10 +19,10 @@ namespace PLocalAux
 
 theorem sq_Fz_of_isConj {z : G} (hset : HSSetting G z) {p : G} (hp : IsConj z p) {x : G}
     (hx : x ∈ Fz p) : x ^ 2 = 1 ∨ x ^ 2 = p := by
-  obtain ⟨g, rfl⟩ := Transport.exists_eq_of_isConj hp
+  obtain ⟨g, rfl⟩ := exists_inv_conj hp
   obtain ⟨⟨-, -, hz, -⟩, hZ4⟩ := hset
   obtain ⟨Z, A, hD⟩ := Width.exists_Z4Data hZ4
-  rw [Transport.Fz_eq, Width.mem_conjugate_iff] at hx
+  rw [Transport.Fz_eq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   have key : x ^ 2 = g⁻¹ * (g * x * g⁻¹) ^ 2 * g := by
     rw [conj_pow]
     group
@@ -47,7 +49,7 @@ theorem cruxPLocal_holds : CruxPLocalStmt := by
   have hzF : z ∈ Fz z := hD.sup_eq ▸ Subgroup.mem_sup_left hD.mem_z
   unfold PLocalFacts
   intro u hu
-  obtain ⟨g, hg⟩ := Transport.exists_eq_of_isConj hu.1
+  obtain ⟨g, hg⟩ := exists_inv_conj hu.1
   have hFu : Fz u = conjugate (Fz z) g := by
     rw [hg]
     exact Transport.Fz_eq z g
@@ -60,7 +62,7 @@ theorem cruxPLocal_holds : CruxPLocalStmt := by
     intro x hx
     exact Subgroup.mem_centralizer_singleton_iff.mpr (Width.Z_comm_F hD hx huF)
   have huFu : u ∈ Fz u := by
-    rw [hFu, Width.mem_conjugate_iff, hg, show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
+    rw [hFu, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hg, show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
     exact hzF
   have huzFu : u * z ∈ Fz u := (Fz u).mul_mem huFu hzFu
   have hcomm_u : ∀ c ∈ Fz u, c * z * c⁻¹ = z ∨ c * z * c⁻¹ = u * z := by
@@ -75,12 +77,12 @@ theorem cruxPLocal_holds : CruxPLocalStmt := by
     push Not at hcon
     have hs : g * z * g⁻¹ ∈ Fz z := by
       have h := hzFu
-      rw [hFu, Width.mem_conjugate_iff] at h
+      rw [hFu, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h
       exact h
     have hsc : ∀ x ∈ Fz z, x * (g * z * g⁻¹) = (g * z * g⁻¹) * x := by
       intro x hx
       have hy : g⁻¹ * x * g ∈ Fz u := by
-        rw [hFu, Width.mem_conjugate_iff, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
+        rw [hFu, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
         exact hx
       have h2 : (g⁻¹ * x * g) * z = z * (g⁻¹ * x * g) := by
         have h1 := hcon _ hy
@@ -140,7 +142,7 @@ theorem cruxPLocal_holds : CruxPLocalStmt := by
   have hindex : (Subgroup.centralizer {zK} : Subgroup ↥(Fz u)).index = 2 := by
     rw [Subgroup.index_centralizer_eq_ncard, hclass, Set.ncard_pair hne]
   have hK64 : Nat.card ↥(Fz u) = 64 := by
-    rw [hFu, Width.card_conjugate']
+    rw [hFu, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact hcardF
   have hcentK : Nat.card ↥(Subgroup.centralizer {zK} : Subgroup ↥(Fz u)) = 32 := by
     have h := Subgroup.card_mul_index (H := (Subgroup.centralizer {zK} : Subgroup ↥(Fz u)))
@@ -216,7 +218,7 @@ theorem cruxPLocal_holds : CruxPLocalStmt := by
     intro c hc hcu p hp
     obtain ⟨hpu, hpz⟩ := Subgroup.mem_inf.mp hp
     refine Subgroup.mem_inf.mpr ⟨?_, (Hz z).mul_mem ((Hz z).mul_mem hc hpz) ((Hz z).inv_mem hc)⟩
-    exact Width.Fz_conj_mem (Subgroup.mem_centralizer_singleton_iff.mpr hcu) hpu
+    exact LeafQ8.Fz_conj_mem (Subgroup.mem_centralizer_singleton_iff.mpr hcu) hpu
   have hP2 : IsPGroup 2 ↥(Fz u ⊓ Hz z : Subgroup G) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact IsPGroup.iff_card.mpr ⟨5, by rw [hcardP]; norm_num⟩

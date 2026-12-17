@@ -19,10 +19,6 @@ private theorem co_aux : ∀ g h : Matrix (Fin 2) (Fin 2) (ZMod 3),
     h = 1 ∨ h = -1 := by
   decide +kernel
 
-private theorem gl_center_iff (g : GL (Fin 2) (ZMod 3)) :
-    conjAut g = 1 ↔ g = 1 ∨ g = -1 := by
-  rw [← MonoidHom.mem_ker, conjAut3_ker, Aut.mem_center_gl3_iff]
-
 theorem mulAut_eq_one_of_odd_commute_involution (τ α : MulAut SL(2, ZMod 3)) (hτ2 : τ * τ = 1)
     (hτ1 : τ ≠ 1) (hcomm : α * τ = τ * α) (hodd : Odd (orderOf α)) : α = 1 := by
   obtain ⟨g, rfl⟩ := conjAut3_surjective τ

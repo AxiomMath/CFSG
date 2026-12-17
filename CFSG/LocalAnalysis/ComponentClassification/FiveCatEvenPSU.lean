@@ -18,7 +18,7 @@ theorem evenFiveOuter_PSU (hO : LieOrderFormulasInput) : EvenFiveOuter .PSU := b
   have : Finite J := Finite.of_equiv _ ψ.symm.toEquiv
   rcases even_unitary_outer_fixed_cases hadm hm α hα hαo with
     hch | ⟨k, _, _, hk, r, hr, hnr, ⟨Φ⟩⟩
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP hch P)
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P)
   · have : Finite (GL (Fin r ⊕ Fin r) k) := Finite.of_injective Units.val Units.val_injective
     refine EvenFiveConc.of_mulEquiv Φ (fun M hM hA => ?_) hP
     obtain ⟨hr1, hf2⟩ := statedSp_five hO hadm.2.1 hk hr M hM hA

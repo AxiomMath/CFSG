@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Transvection.PlaneGroup
 public import CFSG.Timmesfeld.Transvection.RankThreeComm
 public import CFSG.Timmesfeld.Transvection.CoprimeSplit
 public import CFSG.Timmesfeld.Transvection.Sp4Root
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,24 +69,9 @@ theorem mem_shortRootGroup {P Q P' Q' : Subgroup G} {x : G} :
       (x ∈ lineGroup Δ P P' ∧ x ∈ lineStab Δ Q P') ∧ x ∈ lineStab Δ P Q' := by
   simp only [shortRootGroup, Subgroup.mem_inf]
 
-theorem commutatorElement_mul_right' (x m n : G) :
-    ⁅x, m * n⁆ = ⁅x, m⁆ * (m * ⁅x, n⁆ * m⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_left' (u v y : G) :
-    ⁅u * v, y⁆ = u * ⁅v, y⁆ * u⁻¹ * ⁅u, y⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_commutatorElement (h a b : G) :
-    h * ⁅a, b⁆ * h⁻¹ = ⁅h * a * h⁻¹, h * b * h⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 end RankThree
 
-open RankThree
+open CFSG.Timmesfeld.Transvection.RankThree
 
 namespace IsFrame
 
@@ -278,7 +264,7 @@ theorem commutator_mul_left (hij : i ≠ j) (hik : i ≠ k) {x x' y : G}
     (hx : x ∈ shortRootGroup Δ (Q i) (P i) (P j) (Q j))
     (hxy : ⁅x, y⁆ ∈ lineGroup Δ (Q i) (P k)) (hx'y : ⁅x', y⁆ ∈ lineGroup Δ (Q i) (P k)) :
     ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  rw [commutatorElement_mul_left', (hF.commute_left_of_mem_lineGroup hΔ hij hik hx hx'y).eq,
+  rw [commutatorElement_mul_left_eq_conj_mul, (hF.commute_left_of_mem_lineGroup hΔ hij hik hx hx'y).eq,
     mul_inv_cancel_right]
   exact (commute_of_mem_lineGroup hΔ (hF.memQ i) (hF.memP k) (hF.commuting_QP hik) hx'y hxy).eq
 
@@ -340,7 +326,7 @@ theorem commutator_mem_commSub_right (hik : i ≠ k) (hjk : j ≠ k) {hk : G}
           rw [(hF.commute_right_of_mem_lineGroup hΔ hik hjk m.2 (hall _ hm')).eq,
             mul_inv_cancel_right]
       _ = a * (hk * a * hk⁻¹) := by
-          rw [conj_commutatorElement, hkx, hminv]
+          rw [conj_commutatorElement_eq, hkx, hminv]
       _ = a * hk * a⁻¹ * hk⁻¹ := by rw [hainv]; group
   rw [hxy]
   exact Subgroup.subset_closure ⟨a, ha, rfl⟩
@@ -392,12 +378,12 @@ theorem commutator_mem_commSub_left (hij : i ≠ j) (hik : i ≠ k) {hi : G}
   have hxy : ⁅x, y⁆ = (b * hi * b⁻¹ * hi⁻¹)⁻¹ := by
     calc ⁅x, y⁆ = ⁅(m : G) * (hi * (m : G)⁻¹ * hi⁻¹), y⁆ := by rw [hxm]; group
       _ = (m : G) * ⁅hi * (m : G)⁻¹ * hi⁻¹, y⁆ * (m : G)⁻¹ * b :=
-          commutatorElement_mul_left' _ _ _
+          commutatorElement_mul_left_eq_conj_mul _ _ _
       _ = ⁅hi * (m : G)⁻¹ * hi⁻¹, y⁆ * b := by
           rw [(hF.commute_left_of_mem_lineGroup hΔ hij hik m.2 (hall _ hm')).eq,
             mul_inv_cancel_right]
       _ = hi * b * hi⁻¹ * b := by
-          rw [conj_commutatorElement, hiy, hminv]
+          rw [conj_commutatorElement_eq, hiy, hminv]
       _ = (b * hi * b⁻¹ * hi⁻¹)⁻¹ := by
           rw [show (b * hi * b⁻¹ * hi⁻¹)⁻¹ = hi * b * hi⁻¹ * b⁻¹ by group, hbinv]
   rw [hxy]
@@ -433,7 +419,7 @@ theorem eq_one_of_commutator_eq_one (hij : i ≠ j) (hik : i ≠ k)
     (mem_lineStab_iff.1 hyS (P j)).2 (left_mem_lineOf (hF.memP j))
   have hPjy1 : conjSub (P j) y ≠ P j := fun e => hy1 (hyreg y hy e)
   have hC' : conjSub (P i) x ∈ lineOf Δ (P i) (conjSub (P j) y) := by
-    have := conjSub_mem_lineOf_conjSub hΔ.root hC y
+    have := conjSub_mem_lineOf hΔ.root hC y
     rwa [hCy, hyPi] at this
   have hQPjy : Commuting (Q i) (conjSub (P j) y) :=
     hPjy.2 (Q i) (hF.memQ i) (hF.commuting_QP hij) (hF.commuting_QP hik)

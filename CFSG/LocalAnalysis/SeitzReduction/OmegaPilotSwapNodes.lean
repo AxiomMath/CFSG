@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalGen
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -31,7 +34,7 @@ theorem perfect_le_pairPerp_of_le (hq : 4 ≤ Nat.card K)
   have hXX : modelToG e (pairTorus (K := K) a) ≤
       centralizer (modelToG e (pairTorus (K := K) a) : Set G) :=
     UnitaryPilot.modelToG_le_centralizer e
-      (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_pairTorus a))
+      (le_centralizer_self_of_isCyclic (isCyclic_pairTorus a))
   have hXD : modelToG e (pairTorus (K := K) a) ≤
       centralizer (modelToG e (pairPerp (K := K) a) : Set G) :=
     UnitaryPilot.modelToG_le_centralizer e
@@ -40,13 +43,13 @@ theorem perfect_le_pairPerp_of_le (hq : 4 ≤ Nat.card K)
       x * y = y * x := fun x hx y hy => mem_centralizer_iff.1 (hXX hy) x hx
   rw [← hH]
   exact (Subgroup.commutator_mono hle hle).trans
-    (F4Pilot.commutator_sup_le_of_comm_of_le_normalizer hab
+    (shift_commutator_sup_le hab
       (hXD.trans (centralizer_le_normalizer _)))
 
 theorem compl_plusNodeSet_inter_nonempty (hn : 5 ≤ n) (j j' : Fin n) :
     ((plusNodeSet n j)ᶜ ∩ (plusNodeSet n j')ᶜ).Nonempty := by
   classical
-  rw [← Finset.compl_union, Finset.nonempty_iff_ne_empty, Ne, Finset.compl_eq_empty_iff]
+  rw [← Finset.compl_union, ← Finset.ne_empty_iff_nonempty, Ne, Finset.compl_eq_empty_iff]
   intro h
   have h1 := Finset.card_union_le (plusNodeSet n j) (plusNodeSet n j')
   rw [h, Finset.card_univ, Fintype.card_fin] at h1
@@ -98,7 +101,7 @@ theorem false_of_swapCase_omega_plus_of_swapPairExclusion (hset : SeitzSetting G
             (oddCore (centralizer (modelToG e (pairTorus (K := K) k) : Set G)))
               ⟨t, htX⟩)).toMonoidHom ≠ Kc)
     (hP : SwapPairExclusion (matrixProjectiveDerived (coordinateQuadPlus n K))) : False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set X : Fin n → Subgroup G := fun k => modelToG e (pairTorus (K := K) k) with hXdef
   set D : Fin n → Subgroup G := fun k => modelToG e (pairPerp (K := K) k) with hDdef
   have hdata : ∀ k : Fin n, X k ≤ L ∧ t ∈ centralizer (X k : Set G) ∧
@@ -149,7 +152,7 @@ theorem false_of_swapRow_omega_plus_of_swapPairExclusion (hset : SeitzSetting G 
     (hrow : ∀ k : Fin n, OmegaRowAt t (modelToG e (pairTorus (K := K) k))
       (modelToG e (pairPerp (K := K) k)) .swap)
     (hP : SwapPairExclusion (matrixProjectiveDerived (coordinateQuadPlus n K))) : False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   refine false_of_swapCase_omega_plus_of_swapPairExclusion hset hKc hq hn e ht hKt (m := m)
     (f' := f') (fun k htX => ?_) hP
   obtain ⟨hcomp, -, -⟩ :=
@@ -158,7 +161,7 @@ theorem false_of_swapRow_omega_plus_of_swapPairExclusion (hset : SeitzSetting G 
   have hs : (QuotientGroup.mk' (oddCore (centralizer
       (modelToG e (pairTorus (K := K) k) : Set G))) ⟨t, htX⟩) ^ 2 = 1 := by
     rw [← map_pow, sq, LinearPilot.mk_mul_mk_eq_one ht htX, map_one]
-  exact swapCase_of_neighbourOvergroupOmega hs (commutator_eq_self_of_isQuasisimple_open hcomp.2.2)
+  exact swapCase_of_neighbourOvergroupOmega hs (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2)
     (ne_bot_of_isQuasisimple hcomp.2.2) (hHR8 k htX) hr
 
 theorem two_le_of_four_le_card {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hq : 4 ≤ Nat.card K) :

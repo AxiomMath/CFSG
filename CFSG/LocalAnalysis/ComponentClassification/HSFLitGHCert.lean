@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitGHCertCheck
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitGHCertRel
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.HSGH.Facts
 
 public section
 
@@ -24,13 +26,6 @@ namespace GHCert
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Th
 open CFSG.Sporadic.HS.Native (hsData)
 
-theorem mem_nfCodes {k : ℕ} {c : ℤ} (hc : c ∈ nfCodes k) :
-    ∃ i : ℕ, i < 9 ∧ c = (i : ℤ) + 1 := by
-  simp only [nfCodes, List.mem_filterMap, List.mem_range] at hc
-  obtain ⟨i, hi, h⟩ := hc
-  split_ifs at h with hb
-  · exact ⟨i, hi, (Option.some.inj h).symm⟩
-
 theorem gensG9_pos (i : ℕ) : gensG9 ((i : ℤ) + 1) = ghG i := by
   simp [gensG9]
 
@@ -43,7 +38,7 @@ theorem ghRel_ghG :
     GHRel (ghG 0) (ghG 1) (ghG 2) (ghG 3) (ghG 4) (ghG 5) (ghG 6) (ghG 7) (ghG 8) := by
   refine ghRel_of_lift_eq_one fun r hr => ?_
   rw [ghFam_ghG]
-  exact ghG_rels r (ghWordsD_eq ▸ hr)
+  exact CertificateChecks.KernelHSGH.rels r (ghWordsD_eq ▸ hr)
 
 noncomputable abbrev ghSet : Set (J hsData) :=
   {ghG 0, ghG 1, ghG 2, ghG 3, ghG 4, ghG 5, ghG 6, ghG 7, ghG 8}
@@ -51,7 +46,7 @@ noncomputable abbrev ghSet : Set (J hsData) :=
 theorem nfG_mem (k : ℕ) : nfG k ∈ Subgroup.closure ghSet := by
   refine (Subgroup.closure ghSet).list_prod_mem fun g hg => ?_
   obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hg
-  obtain ⟨i, hi, rfl⟩ := mem_nfCodes hc
+  obtain ⟨i, hi, rfl⟩ := CertificateChecks.KernelHSGH.mem_nfCodes' hc
   rw [gensG9_pos]
   apply Subgroup.subset_closure
   interval_cases i <;> simp
@@ -60,7 +55,7 @@ theorem card_closure_ghG : Nat.card (Subgroup.closure ghSet) = 512 := by
   refine le_antisymm (ghRel_card_closure_le ghPresentationBound ghRel_ghG) ?_
   let F : Fin 512 → Subgroup.closure ghSet := fun k => ⟨nfG k, nfG_mem k⟩
   have hF : Function.Injective F := fun k k' h =>
-    Fin.ext (nfG_inj k k.isLt k' k'.isLt (congrArg Subtype.val h))
+    Fin.ext (CertificateChecks.KernelHSGH.nf_inj k k.isLt k' k'.isLt (congrArg Subtype.val h))
   have := Nat.card_le_card_of_injective F hF
   rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
 

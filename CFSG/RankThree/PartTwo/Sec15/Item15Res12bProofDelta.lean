@@ -35,7 +35,7 @@ theorem step1523DeltaY4R_of_res12b
     have := congrArg (fun K : Subgroup G => Nat.card K) heq
     simp only [hd3, hB9] at this
     omega
-  obtain ⟨b, hbB, hbd⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbB, hbd⟩ := exists_mem_notMem_of_lt hlt
   exact hΩB _ (omega_of_onType h134 h48 h hJ D.mem_d D.ne_d D.central_d D.type_k b (hB.1 hbB) hbd)
     (Subgroup.zpowers_le.mpr hbB)
 

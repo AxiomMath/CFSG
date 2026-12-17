@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.TwD5ReflKDec
 public import CFSG.Certificates.Kernel.TwD5ReflKSound
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Coxeter
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -107,15 +109,6 @@ theorem reflK_fix_iff {k : ℕ} (hk : keyOK k = true) (y : Fin 6 → ZMod 3) :
 
 @[expose] def sgn (b : ℕ) : ZMod 3 := if b = 1 then -1 else 1
 
-theorem tb_lor (x y b : ℕ) : Nat.testBit (Nat.lor x y) b = (Nat.testBit x b || Nat.testBit y b) :=
-  Nat.testBit_lor x y b
-
-theorem tb_shl (a b : ℕ) : Nat.testBit (Nat.shiftLeft 1 a) b = decide (a = b) := by
-  change Nat.testBit (1 <<< a) b = _
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
-theorem shl_eq (a k : ℕ) : Nat.shiftLeft a k = a * 2 ^ k := Nat.shiftLeft_eq a k
-
 theorem lane_eq (hc j : ℕ) : lane hc j = hc / 2 ^ (3 * j) % 8 := by
   change (hc >>> (3 * j)) &&& (2 ^ 3 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
@@ -140,7 +133,7 @@ theorem or63_iff (l0 l1 l2 l3 l4 l5 : ℕ) :
       (Nat.lor (Nat.shiftLeft 1 l4) (Nat.shiftLeft 1 l5))) b =
       decide (l0 = b ∨ l1 = b ∨ l2 = b ∨ l3 = b ∨ l4 = b ∨ l5 = b) := by
     intro b
-    simp only [tb_lor, tb_shl]
+    simp only [tb_lor, testBit_one_shiftLeft]
     rw [Bool.eq_iff_iff]
     simp only [Bool.or_eq_true, decide_eq_true_eq]
     tauto
@@ -220,10 +213,6 @@ theorem mem_HS {fx : Bool} {M : Matrix (Fin 6) (Fin 6) (ZMod 3)} :
       rw [Fin.prod_univ_succ, hs0 rfl, one_mul] at hp
       exact hp
 
-theorem sign_mul {a b : ZMod 3} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> decide
-
 theorem sign_sq {a : ZMod 3} (ha : a = 1 ∨ a = -1) : a * a = 1 := by
   rcases ha with rfl | rfl <;> decide
 
@@ -232,7 +221,7 @@ theorem HS_mul {fx : Bool} {A B : Matrix (Fin 6) (Fin 6) (ZMod 3)} (hA : A ∈ H
   obtain ⟨σ, s, hs, h0, hp, hf, rfl⟩ := mem_HS.mp hA
   obtain ⟨τ, t, ht, h0', hp', hf', rfl⟩ := mem_HS.mp hB
   rw [spMat_mul]
-  refine mem_HS.mpr ⟨σ * τ, _, fun j => sign_mul (hs _) (ht j), ?_, ?_, ?_, rfl⟩
+  refine mem_HS.mpr ⟨σ * τ, _, fun j => StandardType.QTwo.p9uRMS_sign_mul (hs _) (ht j), ?_, ?_, ?_, rfl⟩
   · rw [Equiv.Perm.mul_apply, h0', h0]
   · rw [Finset.prod_mul_distrib, Equiv.prod_comp τ s, hp, hp', one_mul]
   · intro hfx
@@ -404,7 +393,7 @@ theorem colsCode_eq (col : ℕ → ℕ) :
       (Nat.shiftLeft (uk (col 4)) 12 + Nat.shiftLeft (us (col 4)) 22) +
       (Nat.shiftLeft (uk (col 5)) 15 + Nat.shiftLeft (us (col 5)) 23) := rfl
   rw [e]
-  simp only [shl_eq, codeN]
+  simp only [k7_shl, codeN]
   ring
 
 theorem uk_us_lt : ∀ c, c < 729 → uk c < 8 ∧ us c < 2 := by decide +kernel

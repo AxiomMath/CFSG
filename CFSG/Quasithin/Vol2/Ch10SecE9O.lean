@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122APerfect
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LA
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.E9
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_sup_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
 
 omit [Finite G] in
 theorem exists_pow_of_mem_zpowers {y g : G} (hy : IsOfFinOrder y)
@@ -48,7 +43,7 @@ theorem exists_elemAbelian_of_centralizes {X R : Subgroup G} {y : G} (hR2 : IsPG
         Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hcard])
       exact hyn ((this ▸ inf_le_left : Subgroup.zpowers y ≤ X) (Subgroup.mem_zpowers y))
   have hHX : X.relIndex H = 3 := by
-    rw [hH, sup_comm, relIndex_sup_of_le_normalizer hzX]
+    rw [hH, sup_comm, relIndex_sup_right_of_le_normalizer hzX]
     have h1 := Subgroup.relIndex_mul_card X (Subgroup.zpowers y)
     rw [hXz, Subgroup.card_bot, mul_one, Nat.card_zpowers, hy3] at h1
     exact h1

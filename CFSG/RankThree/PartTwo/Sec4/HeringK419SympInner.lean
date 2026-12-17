@@ -1,20 +1,15 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419SympBasic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.HeringK419
 
 open CFSG.LieType.BorelTits
-
-theorem add_self_eq_zero' (K : Type*) {V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
-    [Module K V] (a : V) : a + a = 0 := by
-  rw [← two_smul K a, CharTwo.two_eq_zero, zero_smul]
-
-theorem neg_eq' (K : Type*) {V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
-    (a : V) : -a = a :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero' K a)
 
 namespace SympData
 
@@ -82,12 +77,6 @@ theorem siegel_mem_lineFlagKernel {v y : V} (hvy : D.F.β v y = 0) {s : H}
     rw [hs, add_assoc, add_sub_cancel_left]
     refine add_mem (Submodule.smul_mem _ _ hymem) (Submodule.smul_mem _ _ hvmem)
 
-theorem eq_one_of_mul_self_eq_one {c : K} (h : c * c = 1) : c = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (c - 1) ^ 2 = 0 := by linear_combination h + (1 - c) * h2
-  have := pow_eq_zero_iff (two_ne_zero) |>.mp this
-  exact sub_eq_zero.mp this
-
 omit [CharP K 2] in
 theorem rep_cube {k : H} (hk3 : k ^ 3 = 1) (x : V) :
     D.ρ k (D.ρ k (D.ρ k x)) = x := by
@@ -123,7 +112,7 @@ theorem exists_move_of_eigen_ne_one {k : H} {v : V} (hv0 : v ≠ 0) {c : K}
       rcases mul_eq_zero.mp h4 with h5 | h5
       · exact sub_eq_zero.mp h5
       · exact absurd h5 hx
-    exact hc1 (eq_one_of_mul_self_eq_one this)
+    exact hc1 (eq_one_of_mul_self_charTwo this)
   · exact hv0 h3
 
 theorem exists_move_of_fixed {k : H} (hk3 : k ^ 3 = 1) (hk1 : k ≠ 1) {v : V} (hv0 : v ≠ 0)
@@ -183,7 +172,7 @@ theorem exists_move_of_no_eigen [Finite K] [FiniteDimensional K V] {k : H} (hk3 
     intro w
     by_cases hu : D.ρ k (D.ρ k w) + D.ρ k w + w = 0
     · have h1 : D.ρ k (D.ρ k w) + (D.ρ k w + w) = 0 := by rw [← add_assoc]; exact hu
-      have h2 := add_self_eq_zero' K (D.ρ k w + w)
+      have h2 := add_self_eq_zero_of_charTwo K (D.ρ k w + w)
       linear_combination (norm := module) h1 - h2
     · exfalso
       refine hnev _ hu 1 ?_
@@ -222,7 +211,7 @@ theorem exists_move_of_no_eigen [Finite K] [FiniteDimensional K V] {k : H} (hk3 
       intro hz0
       have hx₁c : x₁ = c • y := by
         have : x₁ = -(c • y) := eq_neg_of_add_eq_zero_left hz0
-        rwa [neg_eq' K] at this
+        rwa [Quasithin.InvolMat.neg_eq_self K] at this
       have h := hy2
       rw [hx₁c, map_smul, D.β_smul_left, D.β_swap] at h
       have hc0 : c = 0 := by

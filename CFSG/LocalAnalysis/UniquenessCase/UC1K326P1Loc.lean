@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423StepsProof432Tools
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.I414Comp
 public import CFSG.Goldschmidt.Steps.G310Comp
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGenericCatalog
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -52,7 +54,7 @@ theorem comp_center_isPGroup (hO : CFSG.pPrimeCore 3 G = ⊥) {L : Subgroup G}
 
 theorem comp_isSylowOf_inf (hP : IsSylowOf 3 P ⊤) {L : Subgroup G}
     (hL : CFSG.Open.IsComponentOf L ⊤) : IsSylowOf 3 (P ⊓ L) L :=
-  CFSG.GH74.GLS.Stage2.Final.Thm6.I414.isSylowOf_inf_of_isSubnormal hP
+  RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal hP
     (CFSG.Goldschmidt.G310.isSubnormal_of_isComponentOf hL)
 
 omit [Finite G] in
@@ -88,7 +90,7 @@ theorem comp_sylow_not_commutative {L T : Subgroup G} (hq : CFSG.Open.IsQuasisim
 theorem exists_elemAbelian_nine {T : Subgroup G} (hT : IsPGroup 3 ↥T)
     (hnc : ¬ IsMulCommutative ↥T) :
     ∃ E : Subgroup G, E ≤ T ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card ↥E = 9 :=
-  CFSG.LocalAnalysis.RankThreeTheoremC.exists_E9_le_of_not_isCyclic hT
+  RankThreeTheoremC.SmallRankE3.p622_exists_elemAbelian_nine hT
     (fun hc => hnc (@IsCyclic.isMulCommutative _ _ hc))
 
 theorem pRank_top_le_three (h : Hyp326 G n P) : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3 := by

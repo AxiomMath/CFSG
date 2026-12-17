@@ -53,7 +53,7 @@ theorem descent_core_alg {k₀ : Type*} [Field k₀] {n : ℕ} (hn : 1 ≤ n) {F
       intro x
       have := hid x
       rw [matRepE_apply] at this
-      simpa [Matrix.toLin'_apply] using this
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hmat' : matRep b g = 1 := by
       have : (matRep b g).map ιD = (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by
         rw [hmat, Matrix.map_one ιD (map_zero ιD) (map_one ιD)]

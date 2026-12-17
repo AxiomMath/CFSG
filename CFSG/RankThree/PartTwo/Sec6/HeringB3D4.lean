@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FD4
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofEvenDesc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -28,8 +34,8 @@ theorem perfSubnormalBot_of_pgl {X : Type} [Group X] {C : Subgroup X} {f : ℕ} 
   · obtain ⟨Q, hQC, hQcomm, hQs, -, ⟨ι⟩⟩ := Sec8.Hering418.exists_core_of_pgl hPi hq2 Φ
     have hmod : Sec4.ModThree π (2 ^ f) := by
       cases π
-      · exact two_pow_mod_three_of_odd hpar
-      · exact two_pow_mod_three_of_even hpar
+      · exact two_pow_mod_three_odd hpar
+      · exact two_pow_mod_three_even hpar
     have hcardP := Sec13.card_projImage_slPi_mul_three hPi hmod
     have h9 : 9 ∣ (2 ^ f) ^ 3 * ((2 ^ f) ^ 2 - 1) *
         cond π ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1) := by
@@ -87,22 +93,7 @@ section D4
 variable {K : Type} [Field K] [Finite K] {f : ℕ} {σ : K ≃+* K}
 
 theorem d4_ringChar_two (hK : Nat.card K = (2 ^ f) ^ 3) : ringChar K = 2 :=
-  ringChar_eq_of_card_pow Nat.prime_two (f := f * 3) (by rw [hK, pow_mul])
-
-theorem d4_sigma_pow_three (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f) :
-    σ ^ 3 = 1 := by
-  ext c
-  rw [pow_three, RingAut.mul_apply, RingAut.mul_apply]
-  exact ringEquiv_cube_apply_eq hK hσ c
-
-omit [Field K] [Finite K] in
-theorem d4_four_le_card (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3) : 4 ≤ Nat.card K := by
-  rw [hK]
-  have h2 : 2 ≤ 2 ^ f := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  calc 4 ≤ 2 ^ 3 := by norm_num
-    _ ≤ (2 ^ f) ^ 3 := Nat.pow_le_pow_left h2 3
+  ringChar_eq_of_card Nat.prime_two (f := f * 3) (by rw [hK, pow_mul])
 
 theorem exists_order_three_d4 (hσ3 : σ ^ 3 = 1) (hK3 : ¬ 3 ∣ Nat.card K) :
     ∃ x ∈ d4ShortSL2 K σ.toRingHom, x ≠ 1 ∧ x ^ 3 = 1 := by
@@ -110,7 +101,7 @@ theorem exists_order_three_d4 (hσ3 : σ ^ 3 = 1) (hK3 : ¬ 3 ∣ Nat.card K) :
   have hcard := KS11Lie4Proof.card_d4ShortSL2 (K := K) hσ3
   have h3 : 3 ∣ Nat.card (d4ShortSL2 K σ.toRingHom) := by
     rw [hcard]
-    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one hK3) _
+    exact Dvd.dvd.mul_left (rest_three_dvd_sq_sub_one hK3) _
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
   have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   refine ⟨(x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom), x.2, ?_, ?_⟩
@@ -193,7 +184,7 @@ theorem b3Fix_d4_of_outer (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3)
       rcases hγ with rfl | rfl
       · exact ⟨autFix_conj_equiv γ _⟩
       · exact ⟨(autFix_conj_equiv γ _).trans
-          (MulEquiv.subgroupCongr (Sec8.Item8KFacts2Proof.autFix_inv _))⟩
+          (MulEquiv.subgroupCongr (Sec8.Item8ModelProof.autFix_inv _))⟩
     have e2 : Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ) ≃*
         adjointGroup .G2 (fixSubfield σ) :=
       (MulEquiv.subgroupCongr (by ext; rfl)).trans ψ
@@ -209,7 +200,7 @@ theorem b3Fix_d4_of_outer (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3)
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
       have hs : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) :=
-        CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 (by omega)
+        Quasithin.H13.isSimpleGroup_adjointGroup_G2 (by omega)
       obtain ⟨x, hx1, hx3⟩ := exists_order_three_adjointG2 (K := fixSubfield σ) hk₀3
       exact b3Fix_of_perfSubnormalBot (perfSubnormalBot_of_grp
         (perfSubnormalBotGrp_of_mulEquiv Φ (perfSubnormalBotGrp_of_isSimpleGroup hs

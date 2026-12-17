@@ -15,12 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.Ext
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 variable {ρ : Representation (ZMod 2) G V}
 
-theorem two_le_of_isL2 {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) : 2 ≤ n := by
-  obtain ⟨-, h1, -, h2, -⟩ := CFSG.Blueprint.LieModel.admissible h
-  by_contra hlt
-  obtain rfl : n = 1 := by omega
-  exact h2 rfl
-
 theorem not_isL2Odd_two {X : Type} [Group X] : ¬ IsL2Odd X 2 := fun h => by
   obtain ⟨-, -, -, h2, -⟩ := CFSG.Blueprint.LieModel.admissible h
   exact h2 rfl

@@ -4,6 +4,8 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,30 +14,6 @@ namespace CFSG.StandardType.ElementaryAbelianNine
 @[expose] def line {H : Type*} [Group H] (a b : H) : Fin 4 → Subgroup H :=
   ![Subgroup.zpowers a, Subgroup.zpowers b, Subgroup.zpowers (a * b),
     Subgroup.zpowers (a * b ^ 2)]
-
-theorem pow_mod_three_eq_of_cube_eq_one {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1)
-    (i : ℕ) : x ^ i = x ^ (i % 3) := by
-  have h : x ^ i = x ^ (i / 3 * 3) * x ^ (i % 3) := by
-    rw [← pow_add, Nat.div_add_mod']
-  rw [h, mul_comm (i / 3) 3, pow_mul, hx, one_pow, one_mul]
-
-theorem zpowers_sq_eq_zpowers_of_cube_eq_one {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
-  have hx2 : x ^ 2 = x⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ]
-    exact hx
-  rw [hx2, Subgroup.zpowers_inv]
-
-theorem zpowers_eq_of_mem_zpowers_of_cube_eq_one {G : Type*} [Group G] {x y : G}
-    (hx : x ^ 3 = 1) (hx1 : x ≠ 1) (hy : y ^ 3 = 1) (hy1 : y ≠ 1)
-    (hyx : y ∈ Subgroup.zpowers x) : Subgroup.zpowers y = Subgroup.zpowers x := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hx3 : orderOf x = 3 := orderOf_eq_prime (p := 3) hx hx1
-  have hy3 : orderOf y = 3 := orderOf_eq_prime (p := 3) hy hy1
-  have : Finite ↥(Subgroup.zpowers x) :=
-    Nat.finite_of_card_ne_zero (by rw [Nat.card_zpowers, hx3]; norm_num)
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hyx) ?_
-  simp [Nat.card_zpowers, hx3, hy3]
 
 theorem exists_generators {H : Type*} [Group H] (hcomm : ∀ x y : H, x * y = y * x)
     (hexp : ∀ x : H, x ^ 3 = 1) (hcard : Nat.card H = 9) :
@@ -240,8 +218,8 @@ theorem exists_line_eq {H : Type*} [Group H] (hcomm : ∀ x y : H, x * y = y * x
   set r : ℕ := i % 3 with hr
   set s : ℕ := j % 3 with hs
   have hmrs : (m : H) = a ^ r * b ^ s := by
-    rw [hmij, hr, hs, ← pow_mod_three_eq_of_cube_eq_one (hexp a) i,
-      ← pow_mod_three_eq_of_cube_eq_one (hexp b) j]
+    rw [hmij, hr, hs, ← pow_mod_three (hexp a) i,
+      ← pow_mod_three (hexp b) j]
   have hrlt : r < 3 := by rw [hr]; exact Nat.mod_lt i (by norm_num)
   have hslt : s < 3 := by rw [hs]; exact Nat.mod_lt j (by norm_num)
   interval_cases r <;> interval_cases s
@@ -252,7 +230,7 @@ theorem exists_line_eq {H : Type*} [Group H] (hcomm : ∀ x y : H, x * y = y * x
     simp [line]
   · refine ⟨1, ?_⟩
     rw [← hzm, hmrs]
-    simp [line, zpowers_sq_eq_zpowers_of_cube_eq_one (hexp b)]
+    simp [line, CFSG.zpowers_sq_eq (hexp b)]
   · refine ⟨0, ?_⟩
     rw [← hzm, hmrs]
     simp [line]
@@ -264,7 +242,7 @@ theorem exists_line_eq {H : Type*} [Group H] (hcomm : ∀ x y : H, x * y = y * x
     simp [line]
   · refine ⟨0, ?_⟩
     rw [← hzm, hmrs]
-    simp [line, zpowers_sq_eq_zpowers_of_cube_eq_one (hexp a)]
+    simp [line, CFSG.zpowers_sq_eq (hexp a)]
   · refine ⟨3, ?_⟩
     rw [← hzm, hmrs]
     simp only [pow_one]
@@ -272,12 +250,12 @@ theorem exists_line_eq {H : Type*} [Group H] (hcomm : ∀ x y : H, x * y = y * x
       rw [mul_pow]
       congr 1
       rw [← pow_mul, show (2 : ℕ) * 2 = 3 + 1 by norm_num, pow_add, hexp b, one_mul, pow_one]
-    rw [h, zpowers_sq_eq_zpowers_of_cube_eq_one (hexp (a * b ^ 2))]
+    rw [h, CFSG.zpowers_sq_eq (hexp (a * b ^ 2))]
     simp [line]
   · refine ⟨2, ?_⟩
     rw [← hzm, hmrs]
     have h : a ^ 2 * b ^ 2 = (a * b) ^ 2 := (mul_pow a b 2).symm
-    rw [h, zpowers_sq_eq_zpowers_of_cube_eq_one (hexp (a * b))]
+    rw [h, CFSG.zpowers_sq_eq (hexp (a * b))]
     simp [line]
 
 theorem line_facts {H : Type*} [Group H] (hcomm : ∀ x y : H, x * y = y * x)

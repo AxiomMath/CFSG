@@ -14,29 +14,15 @@ namespace CertificateChecks.KernelSporSch.HePt
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.Mathieu
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.HeldB
 
-theorem nget_get (l : List Nat) {i : Nat} (hi : i < l.length) : nget l i = l[i] := by
-  induction l generalizing i with
-  | nil => exact absurd hi (Nat.not_lt_zero _)
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih (by simpa using hi)
-
 theorem list_get {F : Array Nat} {D : List Nat} (hD : F.toList = D) {a : Nat} (ha : a < D.length) :
     F[a]! = nget D a := by
   have hs : a < F.size := by rw [← Array.length_toList, hD]; exact ha
-  rw [getElem!_pos F a hs, nget_get D ha, ← Array.getElem_toList]
+  rw [getElem!_pos F a hs, CFSG.KS.PEnum.nget_get D ha, ← Array.getElem_toList]
   simp only [hD]
-
-theorem canon_lt {n w p a : Nat} (hp : canonK n w (mask w) (n * w) p = true) (ha : a < n) :
-    pg w (mask w) p a < n := by
-  unfold canonK at hp
-  simp only [bAnd_iff] at hp
-  exact Eq.mp Nat.blt_eq (allN_spec hp.2.2 a ha)
 
 theorem nget_lt {D : List Nat} {n k : Nat} (hlt : ∀ x ∈ D, x < n) (hk : k < D.length) :
     nget D k < n := by
-  rw [nget_get D hk]
+  rw [CFSG.KS.PEnum.nget_get D hk]
   exact hlt _ (List.getElem_mem _)
 
 theorem inc_ok {F : Array Nat} {D : List Nat} (hD : F.toList = D) {n m : Nat} (hm : D.length = m)
@@ -58,7 +44,7 @@ theorem fixes_ok {F : Array Nat} {D : List Nat} (hD : F.toList = D) {n w m : Nat
   unfold fixesOK
   rw [CertificateChecks.KernelSpor.OddCore.allLt_iff]
   intro k hk
-  rw [list_get hD (by omega), ht, CFSG.KC.Misc.PairCount.unpack_get (nget_lt hlt (by omega)),
+  rw [list_get hD (by omega), ht, SporSch.unpack_getT (nget_lt hlt (by omega)),
     Nat.eq_of_beq_eq_true (allN_spec h k hk)]
   exact beq_self_eq_true _
 
@@ -72,9 +58,9 @@ theorem agree_ok {F : Array Nat} {D : List Nat} (hD : F.toList = D) {n w m wσ :
   unfold agreeOK
   rw [CertificateChecks.KernelSpor.OddCore.allLt_iff]
   intro k hk
-  have hs := canon_lt hσc hk
-  rw [list_get hD (by omega), hg, CFSG.KC.Misc.PairCount.unpack_get (nget_lt hlt (by omega)), hσ,
-    CFSG.KC.Misc.PairCount.unpack_get hk, list_get hD (by omega),
+  have hs := CFSG.KC.L34KSnd.canon_lt hσc hk
+  rw [list_get hD (by omega), hg, SporSch.unpack_getT (nget_lt hlt (by omega)), hσ,
+    SporSch.unpack_getT hk, list_get hD (by omega),
     Nat.eq_of_beq_eq_true (allN_spec h k hk)]
   exact beq_self_eq_true _
 
@@ -91,7 +77,7 @@ theorem fixList_ok {F : Array Nat} {D : List Nat} (hD : F.toList = D) {n w m : N
   · rw [list_get hD (by omega)]
     exact nget_lt hlt (by omega)
   · rw [list_get hD (by omega), ht,
-      CFSG.KC.Misc.PairCount.unpack_get (nget_lt hlt (by omega)),
+      SporSch.unpack_getT (nget_lt hlt (by omega)),
       Nat.eq_of_beq_eq_true (allN_spec h k hk)]
   · rw [list_get hD (by omega), list_get hD (by omega)]
     exact hinc k hk

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C57Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCStd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSplit
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -66,16 +67,6 @@ theorem im_conj_mem (D : PiData K) {S A : Subgroup G}
   rw [this]
   exact D.pi_mem_im (K := A) (y := s * y * s⁻¹) (by simpa using h1)
 
-omit [Finite G] in
-theorem le_normalizer_thompsonJ (R : Subgroup G) :
-    R ≤ Subgroup.normalizer (thompsonJ R : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => thompsonJ_conj_mem hr hy, fun hy => ?_⟩
-  have := thompsonJ_conj_mem (inv_mem hr) hy
-  simpa [mul_assoc] using this
-
 namespace Setup
 
 variable {H M₀ R : Subgroup G} (h : Setup H M₀ R K)
@@ -93,7 +84,7 @@ theorem exists_thompsonJ_pi_ne_one (P : A5Pi K) :
     obtain ⟨ℓ, rfl⟩ := P.hα a
     apply ha
     have h1 : ℓ ∈ P.α.ker := by
-      rw [P.hαk, mem_pCore_iff_mem_blockQ]
+      rw [P.hαk, ModA5.mem_pCore_iff_mem_blockQ']
       exact hle ℓ.2
     exact h1
   apply hLQ
@@ -146,7 +137,7 @@ theorem swapGen_imJ (D : PiData K) :
     have := D.swapGen_im hU h.blockU_le_R h.R_le_normalizer_K hA _ hmem
     refine Subgroup.closure_mono ?_ this
     intro s hs
-    exact ⟨D.im_mono (GammaExtra.le_thompsonJ hA) hs.1, hs.2⟩
+    exact ⟨D.im_mono (B6.le_thompsonJ hA) hs.1, hs.2⟩
   intro g hg
   obtain ⟨y, hy, rfl⟩ := (D.mem_im).1 hg
   obtain ⟨y', hy', hyy⟩ := Subgroup.mem_map.1 (hW hy)
@@ -217,7 +208,7 @@ theorem exists_std (h5 : IsAltType K 5) :
   have hJ1 : ∃ j ∈ D.im (thompsonJ R), j ≠ 1 := ⟨D.π y₀, D.pi_mem_im hy₀J, hy₀⟩
   have hJR : thompsonJ R ≤ R := GammaExtra.thompsonJ_le_self R
   have hJn : ∀ d ∈ D.im R, ∀ j ∈ D.im (thompsonJ R), d * j * d⁻¹ ∈ D.im (thompsonJ R) :=
-    im_conj_mem D (le_normalizer_thompsonJ R)
+    im_conj_mem D (A5BaumHyp.T_le_normalizer_thompsonJ R)
   obtain ⟨τ₁, τ₂, hτ₁, hτ₂, hdisj, hJeq, -, -⟩ :=
     swap_core (D.im R) (D.im (thompsonJ R)) (h.card_im_R P) (D.im_mono hJR) hJn hJ1
       (h.swapGen_imJ D)
@@ -238,7 +229,7 @@ theorem exists_std (h5 : IsAltType K 5) :
   have hJ' : (P.conj ρ).im (thompsonJ R) = Estd := by rw [A5Pi.im_conj, hJeq, hcl]
   have hnorm' : ∀ d ∈ (P.conj ρ).im R, ∀ j ∈ (P.conj ρ).im (thompsonJ R),
       d * j * d⁻¹ ∈ (P.conj ρ).im (thompsonJ R) :=
-    im_conj_mem (P.conj ρ).toPiData (le_normalizer_thompsonJ R)
+    im_conj_mem (P.conj ρ).toPiData (A5BaumHyp.T_le_normalizer_thompsonJ R)
   have hle : (P.conj ρ).im R ≤ Dstd := by
     intro d hd
     rw [mem_Dstd, mem_Dset]

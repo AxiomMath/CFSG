@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26Holds
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterRank
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -17,7 +18,7 @@ theorem sporadicOutOdd_holds : SporadicOutOdd := by
   | sporadic s =>
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
     exact CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s p hp hp2
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s p hp hp2
   | cyclic _ _ => exact (hi : False).elim
   | alternating _ _ => exact (hi : False).elim
   | lie _ => exact (hi : False).elim

@@ -22,10 +22,6 @@ variable {G : Type} [Group G]
   haveI : (CFSG.Open.pCore 2 ↥K).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic 2
   SteinbergBS.conjQuotientHom K (CFSG.Open.pCore 2 ↥K)
 
-theorem mem_pCore_iff_coe (K : Subgroup G) (x : ↥K) :
-    x ∈ CFSG.Open.pCore 2 ↥K ↔ (x : G) ∈ pCoreOf 2 K :=
-  (Subgroup.mem_map_iff_mem K.subtype_injective).symm
-
 theorem actHom_mk (K : Subgroup G) {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) {k : G}
     (hk : k ∈ K) :
     actHom K ⟨g, hg⟩ (QuotientGroup.mk ⟨k, hk⟩) =
@@ -42,7 +38,7 @@ theorem actHom_eq_one_iff (K : Subgroup G) {g : G} (hg : g ∈ Subgroup.normaliz
   constructor
   · intro h k hk
     have h1 := DFunLike.congr_fun h (QuotientGroup.mk ⟨k, hk⟩ : OTwoQuot K)
-    rw [actHom_mk, MulAut.one_apply, QuotientGroup.eq, mem_pCore_iff_coe] at h1
+    rw [actHom_mk, MulAut.one_apply, QuotientGroup.eq, ASVolI.burnsideJ7_mem_pCore_iff] at h1
     have h2 : (g * k * g⁻¹)⁻¹ * k ∈ pCoreOf 2 K := h1
     have h3 := (Subgroup.mem_normalizer_iff.mp (hKO hk) _).mp ((pCoreOf 2 K).inv_mem h2)
     have e : g * k * g⁻¹ * k⁻¹ = k * ((g * k * g⁻¹)⁻¹ * k)⁻¹ * k⁻¹ := by group
@@ -52,7 +48,7 @@ theorem actHom_eq_one_iff (K : Subgroup G) {g : G} (hg : g ∈ Subgroup.normaliz
     refine MulEquiv.ext fun v => ?_
     induction v using QuotientGroup.induction_on with | H x => ?_
     obtain ⟨k, hk⟩ := x
-    rw [actHom_mk, MulAut.one_apply, QuotientGroup.eq, mem_pCore_iff_coe]
+    rw [actHom_mk, MulAut.one_apply, QuotientGroup.eq, ASVolI.burnsideJ7_mem_pCore_iff]
     have h3 := (Subgroup.mem_normalizer_iff.mp (hKO (K.inv_mem hk)) _).mp
       ((pCoreOf 2 K).inv_mem (h k hk))
     have e : (g * k * g⁻¹)⁻¹ * k = k⁻¹ * (g * k * g⁻¹ * k⁻¹)⁻¹ * k⁻¹⁻¹ := by group
@@ -89,17 +85,11 @@ section Counting
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_eq_card_range_mul_card_ker {X N : Type} [Group X] [Group N] (ψ : X →* N) :
-    Nat.card X = Nat.card ψ.range * Nat.card ψ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv]
-
 theorem not_sixteen_dvd_card_range {X T Q : Subgroup G} {N : Type} [Group N] (ψ : ↥X →* N)
     (hT : IsSylowTwoOf T X) (hQX : Q ≤ X) (hker : ∀ q : ↥X, (q : G) ∈ Q → ψ q = 1)
     (hcard : Nat.card T = 8 * Nat.card Q) : ¬ 16 ∣ Nat.card ψ.range := by
   intro h16
-  have h1 := card_eq_card_range_mul_card_ker ψ
+  have h1 := ClassicalInvolution.RouteD.Gaps.card_eq_range_mul_ker ψ
   have hle : Q.subgroupOf X ≤ ψ.ker := fun q hq =>
     MonoidHom.mem_ker.mpr (hker q (Subgroup.mem_subgroupOf.mp hq))
   have hQ : Nat.card Q ∣ Nat.card ψ.ker := by

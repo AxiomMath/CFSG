@@ -7,6 +7,9 @@ public import CFSG.Quasithin.EmptyFaithful.S153QPA1
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent1
 public import CFSG.Quasithin.H13.NQS1312L
 public import CFSG.Quasithin.H13.NQS1312Y
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,9 +48,9 @@ theorem sixteen_le_relIndex_of_lperp {V : Subgroup G} [IsElementaryAbelian 2 V]
 theorem sixteen_le_relIndex_fixSub_V {V : Subgroup G} [IsElementaryAbelian 2 V]
     {Φ : Additive V ≃ₗ[ZMod 2] W6} (hV64 : Nat.card V = 64) {k₁ : G}
     (hk₁ : k₁ ∈ normalizer (V : Set G)) (hτ : tau Φ ⟨k₁, hk₁⟩ = kGL) :
-    16 ≤ (fixSub V ⊥ k₁ (le_normalizer_bot_line V)).relIndex V := by
+    16 ≤ (fixSub V ⊥ k₁ (le_normalizer_bot V)).relIndex V := by
   classical
-  set F := fixSub V ⊥ k₁ (le_normalizer_bot_line V) with hF
+  set F := fixSub V ⊥ k₁ (le_normalizer_bot V) with hF
   have hsub : (F : Set G) ⊆ ↑({ptOf Φ (vecOf 0), ptOf Φ (vecOf 15), ptOf Φ (vecOf 52),
       ptOf Φ (vecOf 59)} : Finset G) := by
     intro v hv
@@ -126,7 +129,7 @@ theorem relIndex_fixSub_le_sixteen_of_sum {K W : Subgroup G} {F : Type} [Field F
         (moduleAct false (α a : Matrix.GeneralLinearGroup (Fin 3) F)).mulVec
           (Multiplicative.toAdd (β u) i))
     {k : G} (hkK : k ∈ K) (hk3 : k ^ 3 = 1) :
-    (fixSub W ⊥ k (le_normalizer_bot_line W)).relIndex W ≤ 16 := by
+    (fixSub W ⊥ k (le_normalizer_bot W)).relIndex W ≤ 16 := by
   classical
   set M : Matrix (Fin 3) (Fin 3) F :=
     ((α ⟨k, hkK⟩ : Matrix.GeneralLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hM
@@ -158,7 +161,7 @@ theorem relIndex_fixSub_le_sixteen_of_sum {K W : Subgroup G} {F : Type} [Field F
       · simpa using hMv
       · simp
     exact congrArg Subtype.val (hβi h1)
-  set C := fixSub W ⊥ k (le_normalizer_bot_line W) with hC
+  set C := fixSub W ⊥ k (le_normalizer_bot W) with hC
   have huC : (u : G) ∈ C := mem_fixSub_bot.2 ⟨u.2, hfix⟩
   have hC2 : 1 < Nat.card C := by
     refine (Subgroup.one_lt_card_iff_ne_bot C).2 fun h => hu1 ?_
@@ -183,15 +186,15 @@ theorem relIndex_fixSub_le_sixteen_of_sum {K W : Subgroup G} {F : Type} [Field F
   interval_cases e <;> simp_all [Nat.ModEq]
 
 theorem relIndex_fixSub_bot_mono {X Y : Subgroup G} {k : G} (hXY : X ≤ Y) :
-    (fixSub X ⊥ k (le_normalizer_bot_line X)).relIndex X ≤
-      (fixSub Y ⊥ k (le_normalizer_bot_line Y)).relIndex Y := by
-  have h : fixSub X ⊥ k (le_normalizer_bot_line X) =
-      fixSub Y ⊥ k (le_normalizer_bot_line Y) ⊓ X := by
+    (fixSub X ⊥ k (le_normalizer_bot X)).relIndex X ≤
+      (fixSub Y ⊥ k (le_normalizer_bot Y)).relIndex Y := by
+  have h : fixSub X ⊥ k (le_normalizer_bot X) =
+      fixSub Y ⊥ k (le_normalizer_bot Y) ⊓ X := by
     ext a
     rw [Subgroup.mem_inf, mem_fixSub_bot, mem_fixSub_bot]
     exact ⟨fun ⟨h1, h2⟩ => ⟨⟨hXY h1, h2⟩, h1⟩, fun ⟨⟨_, h2⟩, h1⟩ => ⟨h1, h2⟩⟩
   rw [h, Subgroup.inf_relIndex_right]
-  exact Subgroup.relIndex_le_of_le_right hXY (relIndex_pos_line _ _).ne'
+  exact Subgroup.relIndex_le_of_le_right hXY (relIndex_pos' _ _).ne'
 
 theorem relIndex_inf_pCoreOf_le_eight {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 P)
     (h168 : (pCoreOf 2 K).relIndex K = 168) : (P ⊓ pCoreOf 2 K).relIndex P ≤ 8 := by
@@ -235,15 +238,15 @@ theorem exists_sl3F2_line {K VK Mx : Subgroup G} (hKV : K ≤ normalizer (VK : S
   set π := SBc17.actOn hKV with hπ
   refine ⟨e₃.toMonoidHom.comp π, ((autOn (Mx ⊓ K) VK).subgroupOf (autOn K VK)).map e₃.toMonoidHom,
     QP.isMaxParabolic2_top_of_mulEquiv hmax e₃, fun y => ?_, fun m hm => ?_, ?_⟩
-  · rw [coe_mem_pCoreOf_iff_line, ← hker, MonoidHom.mem_ker, MonoidHom.comp_apply,
+  · rw [GC137.mem_pCoreOf_iff_gc, ← hker, MonoidHom.mem_ker, MonoidHom.comp_apply,
       MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff]
   · refine ⟨π ⟨m, hm.2⟩, ?_, rfl⟩
     show ((π ⟨m, hm.2⟩ : ↥(autOn K VK)) : MulAut ↥VK) ∈ autOn (Mx ⊓ K) VK
     rw [hπ, SBc17.coe_actOn]
-    exact SBc17.mem_autOn_iff.2 ⟨m, hKV hm.2, hm, rfl⟩
+    exact FLc.mem_autOn_iff.2 ⟨m, hKV hm.2, hm, rfl⟩
   · rintro _ ⟨s, hs, rfl⟩
     have hs' : (s : MulAut ↥VK) ∈ autOn (Mx ⊓ K) VK := hs
-    obtain ⟨b, hbV, hb, hbs⟩ := SBc17.mem_autOn_iff.mp hs'
+    obtain ⟨b, hbV, hb, hbs⟩ := FLc.mem_autOn_iff.mp hs'
     refine ⟨b, hb, ?_⟩
     have hsπ : s = π ⟨b, hb.2⟩ :=
       Subtype.ext (by rw [hπ, SBc17.coe_actOn]; exact hbs.symm)
@@ -354,7 +357,7 @@ theorem exists_mem_not_fixSub_line
   have huQ : u ∈ pCoreOf 2 (L ⊔ T) := by
     have h1 : u ∈ L ⊓ centralizer (V : Set G) := ⟨huL, hRC huR⟩
     rw [hCL] at h1
-    exact SBc17.pCoreOf_le_pCoreOf_sup hTL h1
+    exact pCoreOf_le_pCoreOf_sup_of_normalizer hTL h1
   refine ⟨u, huQ, fun hw => ?_⟩
   have hwK : u⁻¹ * (k₁ * u * k₁⁻¹) ∈ K :=
     K.mul_mem (K.inv_mem huK) (K.mul_mem (K.mul_mem hk₁K huK) (K.inv_mem hk₁K))

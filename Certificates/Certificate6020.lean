@@ -83,7 +83,7 @@ noncomputable def kap : Module.End (ZMod 2) L2 := modTwoEnd gA.1.2
 
 theorem kap_vecX (x : ℕ) : kap (vecX x) = vecX (kapA x) := by
   have h := phi0_conjQ gA (pauliQ (pauliOf x))
-  rw [conjQ_gA_pauliOf, phi0_coordOf_pauliOf, coordOf_pauliQ] at h
+  rw [conjQ_gA_pauliOf, phi0_coordOf_pauliOf, ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ'] at h
   rw [kap, ← h, ← kapX_eq_kapA, kapX, vecX_packP]
 
 theorem sub_one_vecX (x : ℕ) :
@@ -177,8 +177,5 @@ end CertificateChecks.Batch6020
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.Monster CFSG.Monster.Existence CFSG.Monster.B.TwoA.Census in
-theorem certificate6020 : ((Finset.range (2 ^ 24)).filter fun x => kapX (tT 1) (tD 1) x = x).card = 2 ^ 16 := CertificateChecks.Batch6020.fix_count
 
 end Certificates

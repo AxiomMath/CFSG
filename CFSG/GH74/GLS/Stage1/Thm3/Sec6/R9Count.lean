@@ -2,13 +2,21 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Abs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9CaseA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1
 
 open Subgroup CFSG.GH74.GLS.Stage1.Thm3.Sec4.M CFSG.GH74.GLS CFSG.GH74
-open CFSG.GH74.GLS.Stage1.Thm3.Sec6.B (relIndex_ne_zero' sq_mem_of_relIndex_le_two)
+open CFSG.GH74.GLS.Stage1.Thm3.Sec6.B (relIndex_ne_zero')
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -19,12 +27,12 @@ theorem not_le_sup_cyclic {A B C : Subgroup G} {z : G}
     (hBnc : ∃ b ∈ B, ∃ b' ∈ B, b * b' ≠ b' * b) : ¬ (B ≤ A ⊔ C) := by
   intro hBAC
   obtain ⟨c₀, hc₀C, hgen⟩ := exists_gen_of_cyclic hC
-  obtain ⟨a₀, ha₀, b₀, hb₀, hc₀⟩ := mem_sup_of_commute hcomm (hCR hc₀C)
+  obtain ⟨a₀, ha₀, b₀, hb₀, hc₀⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hCR hc₀C)
   have hzcomm : ∀ b ∈ B, z * b = b * z := fun b hb => hcomm z hz b hb
   have key : ∀ b ∈ B, ∃ e : G, (e = 1 ∨ e = z) ∧ ∃ k : ℤ, b = e * b₀ ^ k := by
     intro b hb
     have hbm : b ∈ C ⊔ A := by rw [sup_comm]; exact hBAC hb
-    obtain ⟨c, hc, a, ha, hba⟩ := mem_sup_of_le_normalizer hCnA hbm
+    obtain ⟨c, hc, a, ha, hba⟩ := mem_sup_of_normalizer hCnA hbm
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (hgen c hc)
     have hcomm0 : a₀ * b₀ = b₀ * a₀ := hcomm a₀ ha₀ b₀ hb₀
     have hck : c = a₀ ^ k * b₀ ^ k := by
@@ -89,14 +97,14 @@ theorem cyc_bound {A B C : Subgroup G} {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1)
     ext x
     constructor
     · intro hx
-      exact (mem_zpowers_of_sq hz2).2 (hinf x hx.1 hx.2)
+      exact (mem_zpowers_iff_of_mul_self hz2).2 (hinf x hx.1 hx.2)
     · intro hx
-      rcases (mem_zpowers_of_sq hz2).1 hx with rfl | rfl
+      rcases (mem_zpowers_iff_of_mul_self hz2).1 hx with rfl | rfl
       · exact ⟨one_mem _, one_mem _⟩
       · exact ⟨hzA, hzB⟩
   have hcardAB : Nat.card ↥(A ⊓ B) = 2 := by
     rw [hAB, Nat.card_zpowers]
-    exact orderOf_two_of_sq_one hz2 hz1
+    exact OddStandard.Solomon75.sca_orderOf_two hz2 hz1
   have hRc := card_sup_mul_card_inf (A := A) (B := B) hBnA
   rw [hcardAB] at hRc
   have hAC : A ⊓ C = ⊥ := by
@@ -133,7 +141,7 @@ theorem cyc_bound_sq {A B C S : Subgroup G} {z : G} (hz2 : z * z = 1) (hz1 : z �
   have hCeq : C = zpowers c₀ := le_antisymm (fun c hc => hgen c hc) (zpowers_le.2 hc₀C)
   have hC₂C : zpowers (c₀ * c₀) ≤ C := zpowers_le.2 (mul_mem hc₀C hc₀C)
   have hC₂R : zpowers (c₀ * c₀) ≤ A ⊔ B :=
-    zpowers_le.2 (sq_mem_of_relIndex_le_two hidx (hCS hc₀C))
+    zpowers_le.2 (mul_self_mem_of_relIndex_le_two hidx (hCS hc₀C))
   have hb := cyc_bound hz2 hz1 hzA hzB hcomm hinf (fun c hc a ha => hCn c (hC₂C hc) a ha)
     (inferInstance : IsCyclic ↥(zpowers (c₀ * c₀))) hC₂R (fun c hc hcA => hCA c (hC₂C hc) hcA) hBnc
   have hcardC : Nat.card ↥C = orderOf c₀ := by rw [hCeq, Nat.card_zpowers]
@@ -224,12 +232,12 @@ theorem count_AB {S P Q : Subgroup G} {z : G} {FA : G → Prop} (h : Cfg1 G z S 
     intro c hc hcP
     by_contra hc1
     have hzc : z ∈ C₁ := Subgroup.zpowers_le.2 hc (z_mem_zpowers_of_mem (isPGroup_of_quat hnP) hPinv hcP hc1)
-    exact hxz (B.cyclic_invol_unique hC₁c hzc hz'₁ hz2 hz'2 hz1 hz'1).symm
+    exact hxz (cyc_inv_unique hC₁c hzc hz'₁ hz2 hz'2 hz1 hz'1).symm
   have hC₂Q : ∀ c ∈ C₂, c ∈ Q → c = 1 := by
     intro c hc hcQ
     by_contra hc1
     have hzc : z ∈ C₂ := Subgroup.zpowers_le.2 hc (z_mem_zpowers_of_mem (isPGroup_of_quat hnQ) hQinv hcQ hc1)
-    exact hxz (B.cyclic_invol_unique hC₂c hzc hz'₂ hz2 hz'2 hz1 hz'1).symm
+    exact hxz (cyc_inv_unique hC₂c hzc hz'₂ hz2 hz'2 hz1 hz'1).symm
   have hcommPQ : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a := fun a ha b hb => h.PQ_comm a ha b hb
   have hcommQP : ∀ a ∈ Q, ∀ b ∈ P, a * b = b * a := fun a ha b hb => (h.PQ_comm b hb a ha).symm
   have hinfPQ : ∀ y ∈ P, y ∈ Q → y = 1 ∨ y = z := fun y hy hy' => h.PQ_inf y hy hy'

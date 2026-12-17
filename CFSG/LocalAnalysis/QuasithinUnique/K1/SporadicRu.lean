@@ -8,8 +8,6 @@ public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRuInputs
 public import Certificates.Certificate4143
-public import Certificates.Certificate3172
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -21,6 +19,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+import Certificates.Kernel.LocalQT.Base.C4143
+import Certificates.Kernel.LocalQT.Base.C4143H
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -30,14 +31,6 @@ open CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.Th.Native (ap)
 open CFSG.Blueprint.NativeSporadic (Carrier)
 open CFSG.Sporadic.Ru.Native (ruData)
-
-theorem ru_valid : slpValidAux ruProg 2 = true :=
-  Certificates.certificate4143.1
-
-theorem ru_cert :
-    BaseCertS ruData.n ruB ruSLP ruQp 154 187 191 189 193
-      ruEnum.1 ruEnum.2.1 ruEnum.2.2 14 :=
-  Certificates.certificate4143.2
 
 theorem ru_group_noStronglyClosedElemAbelian : NoStronglyClosedElemAbelian (J ruData) := by
   have hF : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts
@@ -52,11 +45,11 @@ theorem ru_group_noStronglyClosedElemAbelian : NoStronglyClosedElemAbelian (J ru
   have hcard : Nat.card (J ruData) = 2 ^ 14 * 8906625 := by
     rw [hcard0]; norm_num
   refine noStronglyClosedElemAbelian_of_baseCertS (n := ruData.n) ruB
-    (base_lt hF) (base_property hF) (a ruData) (b ruData) ruProg ru_valid ruQp
+    (base_lt hF) (base_property hF) (a ruData) (b ruData) ruProg KD.LQT.C4143.valid ruQp
     154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2 14 8906625 hcard
     (by decide) ?_
   rw [ha, hb, Array.toArray_toList, Array.toArray_toList]
-  exact ru_cert
+  exact KD.LQT.C4143.cert
 
 theorem ru_noStronglyClosedElemAbelian : NoStronglyClosedElemAbelian (Carrier .Ru) := by
   have hF : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts

@@ -10,25 +10,6 @@ open Module CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] {n : ℕ} {d : List ℕ}
 
-private theorem q2cFA_getD_mono {d : List ℕ} (hd : IsCut n d) (i : ℕ) :
-    ∀ {j : ℕ}, i ≤ j → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
-  have aux : ∀ k j, j = i + k → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
-    intro k; induction k with
-    | zero => intro j hj _; rw [hj, Nat.add_zero]
-    | succ k ih =>
-      intro j hj hjlen
-      have hprev : d.getD (i + k) 0 ≤ d.getD j 0 := by
-        have hstep : d.getD (i + k) 0 < d.getD (i + k + 1) 0 := hd.strict (i + k) (by omega)
-        rw [show j = i + k + 1 from by omega]; exact hstep.le
-      exact le_trans (ih (i + k) rfl (by omega)) hprev
-  intro j hij hj
-  exact aux (j - i) j (by omega) hj
-
-private theorem q2cFA_getD_le {d : List ℕ} (hd : IsCut n d) {i : ℕ} (hi : i < d.length) :
-    d.getD i 0 ≤ n := by
-  have h := q2cFA_getD_mono hd i (show i ≤ d.length - 1 by omega) le_rfl
-  rwa [hd.last] at h
-
 private def q2cFA_cutBlock (d : List ℕ) (j : ℕ) : ℕ :=
   Nat.findGreatest (fun b => d.getD b 0 ≤ j) (d.length - 1)
 
@@ -57,7 +38,7 @@ private theorem q2cFA_cutBlock_eq_self {d : List ℕ} (hd : IsCut n d) {b j : �
   refine (Nat.findGreatest_eq_iff (P := fun b => d.getD b 0 ≤ j) (k := d.length - 1)).2
     ⟨by omega, fun _ => h1, ?_⟩
   intro b' hbb' hb'k hPb'
-  have hmono := q2cFA_getD_mono hd (b + 1) (show b + 1 ≤ b' by omega) hb'k
+  have hmono := plr_getD_mono hd (b + 1) (show b + 1 ≤ b' by omega) hb'k
   omega
 
 private theorem q2cFA_S_zero (hd : IsCut n d) {S : ℕ → ℕ → Submodule K (Fin n → K)}
@@ -65,7 +46,7 @@ private theorem q2cFA_S_zero (hd : IsCut n d) {S : ℕ → ℕ → Submodule K (
     (hdim : ∀ b s, b + 1 < d.length → s ≤ blockSize d b →
       finrank K (S b s) = d.getD b 0 + s)
     {b : ℕ} (hb : b + 1 < d.length) : S b 0 = Vsub n (d.getD b 0) := by
-  have hbn : d.getD b 0 ≤ n := q2cFA_getD_le hd (by omega)
+  have hbn : d.getD b 0 ≤ n := q2cFPt_le_last hd (by omega)
   exact (Submodule.eq_of_le_of_finrank_eq (hlo b 0 hb (Nat.zero_le _))
     (by rw [finrank_Vsub hbn, hdim b 0 hb (Nat.zero_le _)]; omega)).symm
 
@@ -76,7 +57,7 @@ private theorem q2cFA_S_last (hd : IsCut n d) {S : ℕ → ℕ → Submodule K (
       finrank K (S b s) = d.getD b 0 + s)
     {b : ℕ} (hb : b + 1 < d.length) :
     S b (blockSize d b) = Vsub n (d.getD (b + 1) 0) := by
-  have hbn : d.getD (b + 1) 0 ≤ n := q2cFA_getD_le hd hb
+  have hbn : d.getD (b + 1) 0 ≤ n := q2cFPt_le_last hd hb
   have hle : d.getD b 0 ≤ d.getD (b + 1) 0 := (hd.strict b hb).le
   refine Submodule.eq_of_le_of_finrank_eq (hhi b (blockSize d b) hb le_rfl) ?_
   rw [hdim b (blockSize d b) hb le_rfl, finrank_Vsub hbn]
@@ -104,14 +85,14 @@ theorem exists_flag_of_blocks (hd : IsCut n d) (S : ℕ → ℕ → Submodule K 
         omega
       rw [hyE, ite_eq_left hin, q2cFA_cutBlock_eq_self hd hi1 le_rfl (hd.strict i hi1),
         Nat.sub_self, q2cFA_S_zero hd hlo hdim hi1]
-    · rw [show d.getD i 0 = n from by have := q2cFA_getD_le hd hi; omega, hyE,
+    · rw [show d.getD i 0 = n from by have := q2cFPt_le_last hd hi; omega, hyE,
         ite_eq_right (by omega : ¬ n < n)]
   have hmain : ∀ b s, b + 1 < d.length → s ≤ blockSize d b →
       yE (d.getD b 0 + s) = S b s := by
     intro b s hb hs
     have hb' : b < d.length := by omega
     have hle : d.getD b 0 ≤ d.getD (b + 1) 0 := (hd.strict b hb).le
-    have hbn : d.getD (b + 1) 0 ≤ n := q2cFA_getD_le hd hb
+    have hbn : d.getD (b + 1) 0 ≤ n := q2cFPt_le_last hd hb
     by_cases hsm : s = blockSize d b
     · subst hsm
       rw [show d.getD b 0 + blockSize d b = d.getD (b + 1) 0 by
@@ -152,7 +133,7 @@ theorem exists_flag_of_blocks (hd : IsCut n d) (S : ℕ → ℕ → Submodule K 
         have hcle2 := q2cFA_cutBlock_le hd (j + 1)
         refine le_trans (hhi (q2cFA_cutBlock d j) (j - d.getD (q2cFA_cutBlock d j) 0) hb1
             (by simp only [blockSize]; omega))
-          (le_trans (Vsub_mono (q2cFA_getD_mono hd (q2cFA_cutBlock d j + 1)
+          (le_trans (Vsub_mono (plr_getD_mono hd (q2cFA_cutBlock d j + 1)
               (show q2cFA_cutBlock d j + 1 ≤ q2cFA_cutBlock d (j + 1) by omega)
               (Nat.findGreatest_le _)))
             (hlo (q2cFA_cutBlock d (j + 1)) (j + 1 - d.getD (q2cFA_cutBlock d (j + 1)) 0)

@@ -27,9 +27,9 @@ theorem B_le_N_V {x : G} (hx : x ∈ normalizer (S : Set G)) :
     (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_baum S hx) b).1 hb
   have hU : conjR (blockU L) (x * b * x⁻¹) = blockU L :=
     C5.conjSubgroup_eq_self (C1.mem_normalizer_blockU (C.hBN hxb))
-  rw [WDbl.conjR_conjR]
+  rw [DoubleA3.conjR_conjR_eq]
   have e : x * b = (x * b * x⁻¹) * x := by group
-  rw [e, ← WDbl.conjR_conjR, hU]
+  rw [e, ← DoubleA3.conjR_conjR_eq, hU]
 
 theorem U_le_N_V {x : G} (hx : x ∈ normalizer (S : Set G)) :
     blockU L ≤ normalizer (conjR (blockU L) x : Set G) :=

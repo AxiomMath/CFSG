@@ -6,7 +6,7 @@ import CFSG.LieType.BorelTits.Basic
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Open.Defs
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,15 +15,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open CFSG.Open CFSG.SignalizerFunctorTheorem
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma conj_eq_self_of_mem_centralizer_zpowers {t c x : G}
-    (hc : c ∈ Subgroup.centralizer ({t} : Set G)) (hx : x ∈ Subgroup.zpowers t) :
-    c * x * c⁻¹ = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hct : c * t * c⁻¹ = t := by
-    rw [Subgroup.mem_centralizer_singleton_iff.mp hc, mul_inv_cancel_right]
-  rw [← conj_zpow, hct]
 
 theorem pCoreOf_centralizer_le_zpowers_of_hyperplane_conj {t e : G} {E : Subgroup G}
     (hE : IsElemAbelian 3 E) (hE1 : E ≠ ⊥) (hEt : E ≤ Subgroup.centralizer ({t} : Set G))
@@ -91,7 +82,7 @@ theorem pCoreOf_centralizer_le_zpowers_of_hyperplane_conj {t e : G} {E : Subgrou
   have hyZ : y ∈ Subgroup.zpowers t := hO2 Q hQ2 hQD hDnorm hyQ
   have hxeq : x = y := by
     calc x = c * y * c⁻¹ := by rw [hydef]; group
-      _ = y := conj_eq_self_of_mem_centralizer_zpowers hcC hyZ
+      _ = y := conj_eq_of_mem_centralizer_of_mem_zpowers hcC hyZ
   rwa [hxeq]
 
 theorem not_isCharTwoType_of_hyperplane_conj {t e : G} (ht : orderOf t = 2) {E : Subgroup G}
@@ -173,7 +164,7 @@ theorem not_isCharTwoType_of_hyperplane_conj {t e : G} (ht : orderOf t = 2) {E :
     have hxy : x * y = y * x := by
       calc x * y = (x * y * x⁻¹) * x := by group
         _ = y * x := by
-              rw [conj_eq_self_of_mem_centralizer_zpowers (hEt hxE) hyZ]
+              rw [conj_eq_of_mem_centralizer_of_mem_zpowers (hEt hxE) hyZ]
     exact hxy.symm
   have hEcore : E ≤ pCoreOf 2 N := by
     intro x hxE

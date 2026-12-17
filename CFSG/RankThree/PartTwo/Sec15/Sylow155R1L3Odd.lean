@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec15.Lempken155L3NotLeMeets
 import CFSG.RankThree.PartTwo.Sec15.Lempken155L3NotLeO2
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13
 public import CFSG.RankThree.PartTwo.Sec15.Praeger155R1Item1730Final
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -58,7 +59,7 @@ theorem res1L112InPt_l3Odd_of_316
   ·
     obtain ⟨⟨φ⟩, -⟩ := h2
     exact (Sec14.not_isoLThreePi_alternating_seven p e
-      (Proof1511.isoLThreePi_of_mulEquiv φ hiso)).elim
+      (isoLThreePi_of_mulEquiv' φ hiso)).elim
   ·
     obtain ⟨⟨h5, ⟨φU⟩⟩, -, -, -, -, hsimpL, hodd⟩ := h3
     have h9 := card_inf_eq_nine_of_meets hR (Res1H1.item1511R_of_item316 h316 G A c L hR) he hiso

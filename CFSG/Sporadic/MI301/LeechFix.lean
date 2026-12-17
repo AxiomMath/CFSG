@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 import CFSG.LargeExtraspecial.BridgeNat
 import CFSG.LargeExtraspecial.S3Qa
 import CFSG.Monster.NormalChain
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -131,7 +132,7 @@ theorem centerOf_rowR0_leech :
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact L.z_mul_self) L.z_ne_one
   ext x
   unfold S8.centerOf
-  rw [CFSG.Monster.mem_map_center_iff, mem_zpowers_iff_of_orderOf_two hz2]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype, mem_zpowers_iff_of_orderOf_two hz2]
   constructor
   · rintro ⟨hx, hxc⟩
     obtain ⟨hxQ, hxd⟩ := Subgroup.mem_inf.1 hx
@@ -168,14 +169,14 @@ theorem isExtraSpec2_rowR0_leech (hf : 2 ≤ (co1Fix (L.φ ⟨d, hd⟩)).ncard) 
     intro x hx
     rw [← mem_zpowers_iff_of_orderOf_two hz2, ← hcen]
     unfold S8.centerOf
-    rw [CFSG.Monster.mem_map_center_iff]
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
     exact ⟨fun h => ⟨hx, fun y hy => (h y hy).symm⟩, fun h y hy => (h.2 y hy).symm⟩
   have hnc : ∃ x ∈ R₀, ∃ y ∈ R₀, x * y ≠ y * x := by
     have hnle : ¬ R₀ ≤ Subgroup.zpowers z := fun hle => by
       have h4 := Subgroup.card_le_of_le hle
       rw [hR₀, card_rowR0_leech L hd hodd, Nat.card_zpowers, hz2] at h4
       omega
-    obtain ⟨x, hx, hxz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨x, hx, hxz⟩ := not_le_iff_exists_mem_notMem.1 hnle
     by_contra hall
     push Not at hall
     exact hxz ((mem_zpowers_iff_of_orderOf_two hz2).2 ((hZ x hx).1 fun y hy => hall x hx y hy))

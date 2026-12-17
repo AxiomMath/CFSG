@@ -2,6 +2,13 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,12 +87,6 @@ section Elementary
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_of_odd_of_two_pow {g : G} (hg : Odd (orderOf g)) {k : ℕ} (h : g ^ 2 ^ k = 1) :
-    g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : Nat.Coprime (orderOf g) (2 ^ k) := Nat.Coprime.pow_right k hg.coprime_two_right
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
 theorem pow_four_of_pow_two_pow {s : S3} {k : ℕ} (h : s ^ 2 ^ k = 1) : s ^ 4 = 1 := by
   have h1 : orderOf s ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
   have h2 : orderOf s ∣ 12 := orderOf_dvd_of_pow_eq_one (S3_pow_twelve s)
@@ -95,21 +96,6 @@ theorem pow_four_of_pow_two_pow {s : S3} {k : ℕ} (h : s ^ 2 ^ k = 1) : s ^ 4 =
       rw [hjeq]; exact Nat.Coprime.pow_left j (by norm_num)
     exact hc.dvd_of_dvd_mul_right (show orderOf s ∣ 4 * 3 from h2)
   exact orderOf_dvd_iff_pow_eq_one.mp h3
-
-theorem exists_pow_eq_one_of_mem {T : Subgroup G} (hT : IsPGroup 2 T) {a : G} (ha : a ∈ T) :
-    ∃ k : ℕ, a ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨a, ha⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem comm_mem_of_mem_normalizer {T : Subgroup G} {a b : G} (ha : a ∈ T)
-    (hb : b ∈ normalizer (T : Set G)) : ⁅a, b⁆ ∈ T := by
-  have e : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact mul_mem ha ((Subgroup.mem_normalizer_iff.mp hb a⁻¹).mp (inv_mem ha))
-
-theorem comm_le_of_le_normalizer {T U : Subgroup G} (h : U ≤ normalizer (T : Set G)) :
-    ⁅T, U⁆ ≤ T :=
-  Subgroup.commutator_le.mpr fun _ ha _ hb => comm_mem_of_mem_normalizer ha (h hb)
 
 theorem mem_of_mul_odd {K : Subgroup G} {a k y : G} (ha : a ∈ K) (hk : k ∈ normalizer (K : Set G))
     (hy : y = a * k) (hodd : Odd (orderOf k)) {j : ℕ} (hyj : y ^ 2 ^ j = 1) : y ∈ K := by
@@ -146,7 +132,7 @@ theorem odd_orderOf_of_mem_ker {g : G} (hg : g ∈ E.π.ker) : Odd (orderOf g) :
 
 theorem eq_one_of_mem_ker_of_two_pow {g : G} (hg : g ∈ E.π.ker) {k : ℕ} (h : g ^ 2 ^ k = 1) :
     g = 1 :=
-  eq_one_of_odd_of_two_pow (E.odd_orderOf_of_mem_ker hg) h
+  eq_one_of_odd_orderOf (E.odd_orderOf_of_mem_ker hg) h
 
 theorem pow_four_of_two_pow {g : G} {k : ℕ} (h : g ^ 2 ^ k = 1) : E.π g ^ 4 = 1 :=
   pow_four_of_pow_two_pow (k := k) (by rw [← map_pow, h, map_one])
@@ -154,7 +140,7 @@ theorem pow_four_of_two_pow {g : G} {k : ℕ} (h : g ^ 2 ^ k = 1) : E.π g ^ 4 =
 theorem inj_on {T : Subgroup G} (hT : IsPGroup 2 T) {a b : G} (ha : a ∈ T) (hb : b ∈ T)
     (h : E.π a = E.π b) : a = b := by
   have hc : a⁻¹ * b ∈ T := mul_mem (inv_mem ha) hb
-  obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hT hc
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hT hc
   have hker : a⁻¹ * b ∈ E.π.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
   have := E.eq_one_of_mem_ker_of_two_pow hker hk
@@ -162,7 +148,7 @@ theorem inj_on {T : Subgroup G} (hT : IsPGroup 2 T) {a b : G} (ha : a ∈ T) (hb
 
 theorem map_le_Q8 {T : Subgroup G} (hT : IsPGroup 2 T) : T.map E.π ≤ Q8 := by
   rintro _ ⟨a, ha, rfl⟩
-  obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hT ha
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hT ha
   exact E.pow_four_of_two_pow hk
 
 theorem card_map {T : Subgroup G} (hT : IsPGroup 2 T) : Nat.card (T.map E.π) = Nat.card T := by
@@ -213,7 +199,7 @@ theorem card_sylow (P : Sylow 2 G) : Nat.card P = 8 := by
     rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 3 by norm_num)]
-  rw [Nat.factorization_mul hne (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul hne (by norm_num), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, h24]
   norm_num
 
@@ -242,7 +228,7 @@ omit [Finite G] in
 theorem w3_comm {P : Subgroup G} (hP : IsPGroup 2 P) {w : G} (hw : w ∈ normalizer (P : Set G))
     (h3 : E.π w ^ 3 = 1) {a : G} (ha : a ∈ P) : w ^ 3 * a = a * w ^ 3 := by
   have hw3 : w ^ 3 ∈ normalizer (P : Set G) := pow_mem hw 3
-  have hcm : ⁅a, w ^ 3⁆ ∈ P := comm_mem_of_mem_normalizer ha hw3
+  have hcm : ⁅a, w ^ 3⁆ ∈ P := commutator_mem_of_left ha hw3
   have h1 : E.π ⁅a, w ^ 3⁆ = E.π 1 := by
     rw [map_commutatorElement, map_pow, h3, commutatorElement_one_right, map_one]
   have h2 := E.inj_on hP hcm (one_mem P) h1
@@ -310,7 +296,7 @@ theorem T_analysis {T : Subgroup G} (hT : IsPGroup 2 T) (hT0 : T ≠ ⊥) {w : G
     rw [← hc, eq_bot_iff]
     refine Subgroup.commutator_le.mpr (fun a ha b hb => ?_)
     have h1' : ⁅a, b⁆ ∈ T :=
-      comm_mem_of_mem_normalizer ha ((Subgroup.zpowers_le.mpr hw) hb)
+      commutator_mem_of_left ha ((Subgroup.zpowers_le.mpr hw) hb)
     have h2' : E.π ⁅a, b⁆ = 1 := by
       rw [map_commutatorElement]
       exact commutatorElement_eq_one_iff_mul_comm.mpr (S3_central _ (hcon a ha) _).symm

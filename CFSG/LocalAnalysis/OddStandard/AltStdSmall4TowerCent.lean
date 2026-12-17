@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerHyp
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusMainSetup
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusFin
 public import CFSG.LocalAnalysis.OddStandard.AltStdEvenFusFin
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
 
 public section
 
@@ -14,19 +16,6 @@ open Subgroup Equiv Fus Fus.Main Fus.FinCode Fus.FinData
 section Count
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem PInv.of_mulEquiv {S : Subgroup X} {S' : Subgroup Y} (e : S ≃* S') (h : PInv S) :
-    PInv S' := by
-  refine ⟨(Nat.card_congr e.toEquiv).symm.trans h.1, Eq.trans ?_ h.2⟩
-  refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, ne_eq]
-  rw [← map_pow, MulEquiv.map_eq_one_iff, MulEquiv.map_eq_one_iff]
-
-theorem card_sq_eq_one_congr (e : X ≃* Y) :
-    Nat.card {x : X // x ^ 2 = 1} = Nat.card {y : Y // y ^ 2 = 1} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
-    rw [← map_pow, MulEquiv.map_eq_one_iff])
 
 theorem card_sq_eq_one_eq_succ [Finite X] :
     Nat.card {x : X // x ^ 2 = 1} = Nat.card {x : X // x ^ 2 = 1 ∧ x ≠ 1} + 1 := by
@@ -127,31 +116,23 @@ theorem card_sq_eq_one_of_codes (hm : m ≤ 16) {R : Subgroup (Perm (Fin m))} {c
       exact ⟨⟨c, List.mem_toFinset.2 hc⟩, hce, rfl⟩
   rw [hfil, List.toFinset_card_of_nodup (hnd.filter _)]
 
-private theorem e11_eq : enc (1 : Perm (Fin 11)) = e11 := by decide +kernel
-
-private theorem e9_eq : enc (1 : Perm (Fin 9)) = e9 := by decide +kernel
-
-private theorem e8_eq : enc (1 : Perm (Fin 8)) = e8 := by decide +kernel
-
-private theorem e10_eq : enc (1 : Perm (Fin 10)) = e10 := by decide +kernel
-
 theorem card_sq_rBar11 : Nat.card {σ : rBar11 // σ ^ 2 = 1} = 44 := by
-  rw [card_sq_eq_one_of_codes (by norm_num) e11_eq mem_rBar11_iff
+  rw [card_sq_eq_one_of_codes (by norm_num) FinData.e11_eq mem_rBar11_iff
     (nodup_of_nodupB (by decide +kernel)) (fusR11.card.trans (by decide +kernel))]
   decide +kernel
 
 theorem card_sq_rBarS9 : Nat.card {σ : rBarS9 // σ ^ 2 = 1} = 44 := by
-  rw [card_sq_eq_one_of_codes (by norm_num) e9_eq mem_rBarS9_iff
+  rw [card_sq_eq_one_of_codes (by norm_num) FinData.e9_eq mem_rBarS9_iff
     (nodup_of_nodupB (by decide +kernel)) (fusRS9.card.trans (by decide +kernel))]
   decide +kernel
 
 theorem card_sq_rBarS8 : Nat.card {σ : rBarS8 // σ ^ 2 = 1} = 44 := by
-  rw [card_sq_eq_one_of_codes (by norm_num) e8_eq mem_rBarS8_iff
+  rw [card_sq_eq_one_of_codes (by norm_num) FinData.e8_eq mem_rBarS8_iff
     (nodup_of_nodupB (by decide +kernel)) (fusRS8.card.trans (by decide +kernel))]
   decide +kernel
 
 theorem card_sq_rBar10 : Nat.card {σ : rBar10 // σ ^ 2 = 1} = 44 := by
-  rw [card_sq_eq_one_of_codes (by norm_num) e10_eq mem_rBar10_iff
+  rw [card_sq_eq_one_of_codes (by norm_num) FinData.e10_eq mem_rBar10_iff
     (nodup_of_nodupB (by decide +kernel)) (fusR10.card.trans (by decide +kernel))]
   decide +kernel
 
@@ -188,7 +169,7 @@ theorem pinv_sSyl {cc : Subgroup (Perm (Fin n)) → Prop} (hH : IsHStar c H Nbar
   have h1 := card_sq_eq_one_of_sup (S := sSyl c H Rbar) rStar_le_sSyl z_mem_sSyl (z_mul_self c)
     hH.z_not_mem_rStar (fun r hr => mem_centralizer_singleton_iff.1 (rStar_le_cent hr))
     (fun x hx => mem_sSyl_iff.1 hx)
-  rw [card_sq_eq_one_congr e, h44, card_sq_eq_one_eq_succ] at h1
+  rw [card_sqOne_congr e, h44, card_sq_eq_one_eq_succ] at h1
   omega
 
 theorem card_le_of_sylow {C S : Subgroup G} {N : ℕ} (hk : ∀ P : Sylow 2 C, Nat.card P ≤ N)

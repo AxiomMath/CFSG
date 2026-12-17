@@ -201,7 +201,7 @@ theorem sec25b_of_a {g : G} (hgX : g ∈ xOf V H)
   have hB2 : IsPGroup 2 ↥B := hc.isPGroup_V.of_equiv
     (V.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)
   have hVB : IsPGroup 2 ↥(V ⊔ B) := IsPGroup.to_sup_of_normal_right' hc.isPGroup_V hB2 hVN
-  have hW2 : IsPGroup 2 ↥W := CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
+  have hW2 : IsPGroup 2 ↥W := Quasithin.G92.isPGroup_two_of_elem
     hc.wOf_isElemAbelian
   have hVBH : V ⊔ B ≤ H := sup_le hc.V_le_H (hBX.trans hXH)
   have hVBW : IsPGroup 2 ↥(V ⊔ B ⊔ W) := IsPGroup.to_sup_of_normal_right' hVB hW2

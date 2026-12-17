@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SuzRecog.SuzL34Cert.CheckClosure
 import Certificates.Kernel.Sporadic.OddCore.SuzClF
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.SuzClF
 
 public section
 

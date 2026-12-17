@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -72,7 +73,7 @@ theorem perfect_SL [Finite F] [CharP F 2] (k : ℕ) (h : ¬ (k = 2 ∧ Nat.card 
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ (m : ℕ) := Nat.pow_le_pow_right (by norm_num) hm1
       exact Group.isPerfect_def.1
-        (LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4).1
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4).1
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
     exact Group.isPerfect_def.1
       (LieType.Universal.SpecialLinear.isQuasisimple m F (by omega)).1

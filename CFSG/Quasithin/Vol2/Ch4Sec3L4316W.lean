@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4316U35
 public import CFSG.Quasithin.Vol2.Ch11SecB414A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -47,7 +49,7 @@ theorem conj_eq_of_perfect [Finite G] {K A B : Subgroup G} (hKp : ⁅K, K⁆ = K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 ↥ψ.range := hB.to_le hrange
   have : Group.IsNilpotent ↥ψ.range := hp.isNilpotent
-  have hbot := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hperf
+  have hbot := eq_bot_of_perfect_of_isSolvable hperf
   have h1 : ψ ⟨k, hk⟩ = 1 := by
     have h2 : ψ ⟨k, hk⟩ ∈ ψ.range := ⟨_, rfl⟩
     rw [hbot] at h2
@@ -55,10 +57,6 @@ theorem conj_eq_of_perfect [Finite G] {K A B : Subgroup G} (hKp : ⁅K, K⁆ = K
   have h2 : a⁻¹ * (k * a * k⁻¹) = 1 := h1
   calc k * a * k⁻¹ = a * (a⁻¹ * (k * a * k⁻¹)) := by group
     _ = a := by rw [h2, mul_one]
-
-theorem le_normalizer_of_conj [Finite G] {Γ J : Subgroup G}
-    (h : ∀ g ∈ Γ, ∀ a ∈ J, g * a * g⁻¹ ∈ J) : Γ ≤ Subgroup.normalizer (J : Set G) :=
-  fun g hg => CFSG.Quasithin.A4.mem_normalizer_of_conj_mem (h g hg)
 
 theorem exists_chief [Finite G] {Γ K N : Subgroup G} (hN : IsPGroup 2 ↥N) (hNΓ : N ≤ Γ)
     (hΓN : Γ ≤ Subgroup.normalizer (N : Set G)) (hKp : ⁅K, K⁆ = K)
@@ -86,7 +84,7 @@ theorem exists_chief [Finite G] {Γ K N : Subgroup G} (hN : IsPGroup 2 ↥N) (hN
     rintro _ ⟨x, -, rfl⟩
     exact x.2
   have hΓΦ : Γ ≤ Subgroup.normalizer (Φ : Set G) :=
-    hΦ ▸ hΓA.trans (normalizer_le_normalizer_map_of_characteristic (frattini ↥A))
+    hΦ ▸ hΓA.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini ↥A))
   have hΦlt : Φ < A := by
     refine lt_of_le_of_ne hΦA fun h => ?_
     have hnt : Nontrivial ↥A := by
@@ -175,7 +173,7 @@ theorem forall_comm_mem_of_isPGroup [Finite G] {Γ N A B : Subgroup G} (hN : IsP
     B.mul_mem (hconjB q (hNΓ hq) b hb) (B.inv_mem hb)⟩
   have hJA : J ≤ A := fun a ha => ha.1
   have hΓJ : Γ ≤ Subgroup.normalizer (J : Set G) := by
-    refine le_normalizer_of_conj fun g hg a ha => ⟨hconjA g hg a ha.1, fun q hq => ?_⟩
+    refine CFSG.le_normalizer_of_conj_mem fun g hg a ha => ⟨hconjA g hg a ha.1, fun q hq => ?_⟩
     have h1 := hconjB g hg _ (ha.2 (g⁻¹ * q * g) (by
       have := hconjN g⁻¹ (Γ.inv_mem hg) q hq
       rwa [inv_inv] at this))
@@ -196,7 +194,7 @@ theorem forall_comm_mem_of_isPGroup [Finite G] {Γ N A B : Subgroup G} (hN : IsP
     have hn : ((A.subgroupOf N).map π).Normal :=
       Subgroup.Normal.map hAN' π (QuotientGroup.mk'_surjective _)
     have hne : (A.subgroupOf N).map π ≠ ⊥ := by
-      obtain ⟨a, ha, haB⟩ := IsConcreteLE.exists_of_lt hBA
+      obtain ⟨a, ha, haB⟩ := exists_mem_notMem_of_lt hBA
       intro h
       have h1 : π ⟨a, hAN ha⟩ ∈ (A.subgroupOf N).map π := ⟨⟨a, hAN ha⟩, ha, rfl⟩
       rw [h, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
@@ -406,7 +404,7 @@ theorem exists_W (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C5
     have h2 : IsPGroup 2 ↥KZ := hN2.to_le hle
     have : Group.IsNilpotent ↥KZ := h2.isNilpotent
     exact ne_bot_of_mem_cComp s.KZ_mem
-      (CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hKp)
+      (eq_bot_of_perfect_of_isSolvable hKp)
   obtain ⟨A, B, hAN, hBA, hΓA, hΓB, hsq, hcomm, hirr, k₀, hk₀, a₀, ha₀, hka₀⟩ :=
     L4316.exists_chief hN2 hNΓ hΓN hKp hK
   refine ⟨A, B, hAN, hBA, hΓA, hΓB, hsq, hcomm, hirr, fun γ => ?_, k₀, hk₀, a₀, ha₀, hka₀⟩
@@ -440,7 +438,7 @@ theorem exists_W (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C5
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hδe']
       have hDm : (D.map (QuotientGroup.mk' (CFSG.pCore 2 ↥KZ))).Normal :=
         hDn.map _ (QuotientGroup.mk'_surjective _)
-      rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
         (D.map (QuotientGroup.mk' (CFSG.pCore 2 ↥KZ))) with hc | htop
       · intro δ hδ hδK
         have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥KZ) ⟨δ, hδK⟩ ∈ Subgroup.center (ModO2 KZ) :=
@@ -448,7 +446,7 @@ theorem exists_W (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C5
             rw [hD, SetLike.mem_coe, Subgroup.mem_subgroupOf]
             exact ⟨δ, hδ, rfl⟩, rfl⟩
         rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-        exact (mem_pCoreOf_iff' _).mpr h1
+        exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
       · exfalso
         apply hka₀
         have hk₀C : (⟨k₀, hKΓ hk₀⟩ : ↥(KZ ⊔ Subgroup.zpowers y)) ∈ C := by
@@ -457,7 +455,7 @@ theorem exists_W (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C5
           rw [hD, SetLike.mem_coe, Subgroup.mem_subgroupOf] at hd
           obtain ⟨δ, hδ, hδe⟩ := hd
           rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hde
-          have hn : ((d⁻¹ * ⟨k₀, hk₀⟩ : ↥KZ) : G) ∈ N := (mem_pCoreOf_iff' _).mpr hde
+          have hn : ((d⁻¹ * ⟨k₀, hk₀⟩ : ↥KZ) : G) ∈ N := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hde
           have hnC : (⟨((d⁻¹ * ⟨k₀, hk₀⟩ : ↥KZ) : G), hNΓ hn⟩ :
               ↥(KZ ⊔ Subgroup.zpowers y)) ∈ C :=
             (hmemC _).mpr (hNW _ hn)

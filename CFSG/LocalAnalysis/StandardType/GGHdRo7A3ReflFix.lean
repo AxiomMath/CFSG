@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -23,32 +25,11 @@ private lemma hdRo7A3ReflFixAux_card_pair {α : Type*} [DecidableEq α] (a b : �
   rw [h]
   simpa using List.toFinset_card_le [a, b]
 
-private lemma hdRo7A3ReflFixAux_card_four {α : Type*} [DecidableEq α] (a b c d : α) :
-    ({a, b, c, d} : Finset α).card ≤ 4 := by
-  have h : ({a, b, c, d} : Finset α) = [a, b, c, d].toFinset := by simp
-  rw [h]
-  simpa using List.toFinset_card_le [a, b, c, d]
-
 private lemma hdRo7A3ReflFixAux_card_six {α : Type*} [DecidableEq α] (a b c d e f : α) :
     ({a, b, c, d, e, f} : Finset α).card ≤ 6 := by
   have h : ({a, b, c, d, e, f} : Finset α) = [a, b, c, d, e, f].toFinset := by simp
   rw [h]
   simpa using List.toFinset_card_le [a, b, c, d, e, f]
-
-private lemma hdRo7A3ReflFixAux_card_eight {α : Type*} [DecidableEq α]
-    (a b c d e f g h : α) :
-    ({a, b, c, d, e, f, g, h} : Finset α).card ≤ 8 := by
-  have h1 : ({a, b, c, d, e, f, g, h} : Finset α) = [a, b, c, d, e, f, g, h].toFinset := by simp
-  rw [h1]
-  simpa using List.toFinset_card_le [a, b, c, d, e, f, g, h]
-
-private lemma hdRo7A3ReflFixAux_mem_notMem {α : Type*} [Fintype α] {S : Finset α}
-    (h : S.card < Fintype.card α) : ∃ x, x ∉ S := by
-  by_contra hc
-  push Not at hc
-  have hcard : S.card = Fintype.card α := by
-    rw [Finset.eq_univ_of_forall hc, Finset.card_univ]
-  omega
 
 private lemma hdRo7A3ReflFixAux_sub_apply_ne {p : ℕ} {m : ℕ} {i j k : Fin m} (hik : k ≠ i)
     (hjk : k ≠ j) : (Pi.single i (1 : ZMod p) - Pi.single j 1 : Fin m → ZMod p) k = 0 := by
@@ -115,7 +96,7 @@ private lemma hdRo7A3ReflFixAux_four_orbits {m : ℕ} (hm : 9 ≤ m) (σ : Equiv
     rcases hx with rfl | rfl | rfl | rfl <;> simp [hσ']
   obtain ⟨x₃, hx₃, hsx₃⟩ := hdRo7A3ReflFixAux_step hm σ hσ'
     ({x₁, σ x₁, x₂, σ x₂} : Finset (Fin m)) hS2inv (by
-      have := hdRo7A3ReflFixAux_card_four x₁ (σ x₁) x₂ (σ x₂); omega)
+      have := ClassicalInvolution.Phan.PhanE.plh_card_insert_four x₁ (σ x₁) x₂ (σ x₂); omega)
   have hS3inv : ∀ x ∈ ({x₁, σ x₁, x₂, σ x₂, x₃, σ x₃} : Finset (Fin m)),
       σ x ∈ ({x₁, σ x₁, x₂, σ x₂, x₃, σ x₃} : Finset (Fin m)) := by
     intro x hx
@@ -262,7 +243,7 @@ private lemma hdRo7A3ReflFixAux_not_neg {p m : ℕ} [Fact p.Prime] {V : Type} [A
       rw [map_add, map_smul, map_smul, hab]
     obtain ⟨c, hc⟩ := hfr.1 _ hmem hzero
     have hcard : ({x₁, σ x₁, x₂, σ x₂, x₃, σ x₃, x₄, σ x₄} : Finset (Fin m)).card < m := by
-      have := hdRo7A3ReflFixAux_card_eight x₁ (σ x₁) x₂ (σ x₂) x₃ (σ x₃) x₄ (σ x₄)
+      have := card_eight_le x₁ (σ x₁) x₂ (σ x₂) x₃ (σ x₃) x₄ (σ x₄)
       omega
     have hw : a • v₁ + b • v₂ = 0 := by
       refine hdRo7A3ReflFixAux_const_eq_zero hcard ?_ ⟨c, hc⟩

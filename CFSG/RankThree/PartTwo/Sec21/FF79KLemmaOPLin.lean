@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79KLemmaOPLinB
 
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141c2
 public import CFSG.RankThree.PartTwo.Sec21.FF79KLemmaOLinCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,7 +18,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Movin
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
-open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110h (sl_a5 a5Center_map)
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110h (sl_a5)
 
 namespace LemmaOLin
 
@@ -77,14 +80,14 @@ theorem lemmaO_linear_P {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.P
   have hK' := InputsL33.isComponentOf_map_congr e' hK
   have hL : Nonempty ((↥K ⧸ Subgroup.center ↥K) ≃* alternatingGroup (Fin 5)) := by
     obtain ⟨eA⟩ := hA
-    exact Claims1110h.nonempty_centerQuot_equiv_of_surjective eA.toMonoidHom eA.surjective
+    exact nonempty_centerQuot_equiv_of_surjective eA.toMonoidHom eA.surjective
       (by rw [(MonoidHom.ker_eq_bot_iff _).2 eA.injective]; exact bot_le)
       (Claims1110e.center_eq_bot_of_isAltType_five ⟨MulEquiv.refl _⟩)
   have hL' := a5Center_map e' hL
   have hcases := (Nat.lt_or_ge r 2).elim
     (fun hr2 => by
       obtain rfl : r = 1 := by omega
-      exact Inputs141c.projectiveSL_cases_two (MulAut.congr e' α) hβ')
+      exact HardMathSupport.Solomon.Coordinator.LieComp.linear_cases_three_two (MulAut.congr e' α) hβ')
     (fun hr2 => Inputs141c.projectiveSL_cases_of_three_le (by omega) hchar3
       (MulAut.congr e' α) hβ')
   rcases hcases with ⟨A, c, hA3, hβA⟩ | ⟨h, σ, hσ, hβh⟩
@@ -111,7 +114,7 @@ theorem lemmaO_linear_P {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.P
     exact hnot (hB t u v ht htu htv huv hu hv3)
   · have hβφ : MulAut.congr (h⁻¹ : MulAut _) (MulAut.congr e' α) =
         LinearFlag.fieldAut (r + 1) (GaloisField q.p q.exponent) σ := by
-      rw [InputsL33.congr_self_eq, hβh]
+      rw [mulAut_congr_eq, hβh]
       group
     have hK'' := InputsL33.isComponentOf_map_congr (h⁻¹ : MulAut _) hK'
     rw [hβφ] at hK''

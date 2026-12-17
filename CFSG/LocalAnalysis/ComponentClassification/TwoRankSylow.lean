@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -46,3 +47,20 @@ theorem positive {G : Type*} [Group G] [Finite G] (heven : Even (Nat.card G)) : 
   rfl
 
 end CFSG.ComponentClassification.TwoRankSylow
+
+end
+
+namespace CFSG.ComponentClassification.InvolutionGeneratedSubgroup
+open CFSG.Open
+
+public theorem sylow_rank_eq {G : Type*} [Group G] [Finite G] (ambient : Subgroup G) (sylow : Sylow 2 ambient) :
+    pRank 2 ((sylow : Subgroup ambient).map ambient.subtype) = pRank 2 ambient := by
+  rw [← TwoRankTransport.subgroup, ← TwoRankTransport.subgroup]
+  let equivalence := (sylow : Subgroup ambient).equivMapOfInjective ambient.subtype ambient.subtype_injective
+  have hfirst := TwoRankTransport.injective equivalence.toMonoidHom equivalence.injective
+  have hsecond := TwoRankTransport.injective equivalence.symm.toMonoidHom equivalence.symm.injective
+  have heq : twoRank ((sylow : Subgroup ambient).map ambient.subtype) = twoRank (sylow : Subgroup ambient) :=
+    le_antisymm hsecond hfirst
+  rw [heq, TwoRankSylow.invariant]
+
+end CFSG.ComponentClassification.InvolutionGeneratedSubgroup

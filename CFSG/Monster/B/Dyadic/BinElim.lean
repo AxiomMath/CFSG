@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.CFSGNative.MonsterB.BinaryElim
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Init.Data.Array.Set
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -16,15 +19,6 @@ structure TableInv (d : ℕ) (T : Array ℕ) (S : Submodule (ZMod 2) (Fin d → 
 
 @[expose] noncomputable def entrySpan (d : ℕ) (T : Array ℕ) : Submodule (ZMod 2) (Fin d → ZMod 2) :=
   Submodule.span (ZMod 2) (Set.range fun p : Fin d => toVecD d T[(p : ℕ)]!)
-
-theorem getD_eq_get! (T : Array ℕ) (p : ℕ) : T[p]?.getD 0 = T[p]! := by
-  by_cases h : p < T.size
-  · rw [getElem?_pos T p h, Option.getD_some, getElem!_pos T p h]
-  · rw [getElem?_neg T p h, Option.getD_none, getElem!_neg T p h]
-    rfl
-
-theorem size_set! (T : Array ℕ) (p v : ℕ) : (T.set! p v).size = T.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
 
 theorem get!_set! (T : Array ℕ) (p q v : ℕ) (hp : p < T.size) :
     (T.set! p v)[q]! = if p = q then v else T[q]! := by
@@ -76,7 +70,7 @@ theorem insertVec_spec {d : ℕ} {S : Submodule (ZMod 2) (Fin d → ZMod 2)} :
       by_cases ht : T[Nat.log2 v]! = 0
       · rw [ite_eq_left ht, Option.some.injEq] at h
         subst h
-        refine ⟨⟨by rw [size_set!, hT.size], fun q hq => ?_, fun q hq => ?_⟩,
+        refine ⟨⟨by rw [size_set!', hT.size], fun q hq => ?_, fun q hq => ?_⟩,
           fun q hq hq0 => ?_, ?_⟩
         · rw [get!_set! _ _ _ _ hps]
           split

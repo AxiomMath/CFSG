@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux3
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_cyclic_of_abelian_chief {p : ℕ} (hp : p.Prime) {A X : Subgroup 
   have hCA : C ≤ A := inf_le_left
   obtain ⟨E, hEA, hE1, hE2⟩ := exists_isCompl_of_le hp hA (D := C) (F := A) hCA le_rfl
   have : Fact p.Prime := ⟨hp⟩
-  have hEel : IsElemAbelian p E := ⟨isMulCommutative_of_le hA.1 hEA, fun x hx => hA.2 x (hEA hx)⟩
+  have hEel : IsElemAbelian p E := ⟨section15_isMulCommutative_of_le hA.1 hEA, fun x hx => hA.2 x (hEA hx)⟩
   have hEcard : p ^ 2 ≤ Nat.card E := by
     by_contra hlt
     push Not at hlt
@@ -58,7 +60,7 @@ theorem exists_cyclic_of_abelian_chief {p : ℕ} (hp : p.Prime) {A X : Subgroup 
   have hAa : Admits A (X ⊓ Subgroup.centralizer {a}) := by
     have := admits_cenIn hA.1 hAX (S := Subgroup.zpowers a) (Subgroup.zpowers_le.mpr (hEA ha))
     unfold cenIn at this
-    rwa [centralizer_zpowers_eq] at this
+    rwa [centralizer_zpowers_om] at this
   rcases hmin _ inf_le_left hAa with h | h
   · rw [h]
   · exfalso

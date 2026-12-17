@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Frame
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Step3
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupDescent
 public import CFSG.RankThree.PartOne.KE.A2Shape
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Coordinates
+import CFSG.Shared.Mathlib.LinearAlgebra.Dual.Lemmas
 
 public noncomputable section
 
@@ -17,70 +19,6 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {K L : Type} [Field K] [Field L]
 
-theorem pinnedX_mem_Qθ_of_Deg1 {β : Fin τ.rank → ℤ} (hβ : β ∈ Deg1 τ) (t : K) :
-    pinnedX τ K β t ∈ Qθ τ K :=
-  pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff β).2 (Or.inl hβ)) t
-
-theorem pinnedX_highRoot_mem_Qθ (t : K) : pinnedX τ K (highRoot τ) t ∈ Qθ τ K :=
-  pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff (highRoot τ)).2 (Or.inr rfl)) t
-
-theorem Qθ_induction {P : ModGL τ K → Prop}
-    (hone : P 1) (hmul : ∀ x y, x ∈ Qθ τ K → y ∈ Qθ τ K → P x → P y → P (x * y))
-    (hinv : ∀ x, x ∈ Qθ τ K → P x → P x⁻¹)
-    (h₁ : ∀ β ∈ Deg1 τ, ∀ t : K, P (pinnedX τ K β t))
-    (h₂ : ∀ t : K, P (pinnedX τ K (highRoot τ) t)) :
-    ∀ x ∈ Qθ τ K, P x := by
-  let H : Subgroup (ModGL τ K) :=
-    { carrier := {x | x ∈ Qθ τ K ∧ P x}
-      mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, hmul x y hx.1 hy.1 hx.2 hy.2⟩
-      one_mem' := ⟨one_mem _, hone⟩
-      inv_mem' := fun {x} hx => ⟨inv_mem hx.1, hinv x hx.1 hx.2⟩ }
-  have hle : Qθ τ K ≤ H := by
-    show rootSpan τ K (parabolicRadicalRoots τ (Jθ τ)) ≤ H
-    refine iSup₂_le fun α hα => ?_
-    intro g hg
-    obtain ⟨t, rfl⟩ := mem_rootSubgroup.1 hg
-    rcases (CoordAux.mem_radRoots_iff α).1 hα with h | rfl
-    · exact ⟨pinnedX_mem_Qθ_of_Deg1 h t, h₁ α h t⟩
-    · exact ⟨pinnedX_highRoot_mem_Qθ t, h₂ t⟩
-  exact fun x hx => (hle hx).2
-
-theorem coord_baseChange (f : K →+* L) {q : ModGL τ K} (hq : q ∈ Qθ τ K) :
-    baseChangeGL f q ∈ Qθ τ L ∧
-      heisCoord τ L (baseChangeGL f q) = fun β => f (heisCoord τ K q β) := by
-  refine Qθ_induction (P := fun x => baseChangeGL f x ∈ Qθ τ L ∧
-      heisCoord τ L (baseChangeGL f x) = fun β => f (heisCoord τ K x β)) ?_ ?_ ?_ ?_ ?_ q hq
-  · refine ⟨by rw [map_one]; exact one_mem _, ?_⟩
-    rw [map_one, heisCoord_one, heisCoord_one]
-    funext β
-    simp
-  · rintro x y hx hy ⟨hxQ, hxc⟩ ⟨hyQ, hyc⟩
-    refine ⟨by rw [map_mul]; exact mul_mem hxQ hyQ, ?_⟩
-    rw [map_mul, (heisCoord_spec τ L).mul _ hxQ _ hyQ, (heisCoord_spec τ K).mul _ hx _ hy, hxc,
-      hyc]
-    funext β
-    simp only [Pi.add_apply, map_add]
-  · rintro x hx ⟨hxQ, hxc⟩
-    refine ⟨by rw [map_inv]; exact inv_mem hxQ, ?_⟩
-    rw [map_inv, heisCoord_inv hxQ, heisCoord_inv hx, hxc]
-    funext β
-    simp only [Pi.neg_apply, map_neg]
-  · intro β hβ t
-    rw [baseChangeGL_pinnedX]
-    refine ⟨pinnedX_mem_Qθ_of_Deg1 hβ _, ?_⟩
-    rw [(heisCoord_spec τ L).pinnedX_deg1 β hβ, (heisCoord_spec τ K).pinnedX_deg1 β hβ]
-    funext γ
-    by_cases h : γ = β
-    · subst h
-      simp
-    · rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h, map_zero]
-  · intro t
-    rw [baseChangeGL_pinnedX]
-    refine ⟨pinnedX_highRoot_mem_Qθ _, ?_⟩
-    rw [(heisCoord_spec τ L).pinnedX_highRoot, (heisCoord_spec τ K).pinnedX_highRoot]
-    funext γ
-    simp
-
 theorem coord_frob (Fr : L →+* L) {q : ModGL τ L} (hq : q ∈ Qθ τ L) :
     Units.map (entrywiseHom Fr) q ∈ Qθ τ L ∧
       heisCoord τ L (Units.map (entrywiseHom Fr) q) = fun β => Fr (heisCoord τ L q β) := by
@@ -93,7 +31,7 @@ theorem scalarTorus_conj_Qθ (c : Kˣ) {q : ModGL τ K} (hq : q ∈ Qθ τ K) :
       heisCoord τ K (rootTorusSL2 τ K (highRoot τ) c * q * (rootTorusSL2 τ K (highRoot τ) c)⁻¹) =
         (c : K) • heisCoord τ K q := by
   set h := rootTorusSL2 τ K (highRoot τ) c
-  refine Qθ_induction (P := fun x => h * x * h⁻¹ ∈ Qθ τ K ∧
+  refine IrredF4Aux.Aux5.Qθ_ind (P := fun x => h * x * h⁻¹ ∈ Qθ τ K ∧
       heisCoord τ K (h * x * h⁻¹) = (c : K) • heisCoord τ K x) ?_ ?_ ?_ ?_ ?_ q hq
   · rw [mul_one, mul_inv_cancel, heisCoord_one, smul_zero]
     exact ⟨one_mem _, rfl⟩
@@ -120,40 +58,8 @@ theorem scalarTorus_conj_Qθ (c : Kˣ) {q : ModGL τ K} (hq : q ∈ Qθ τ K) :
     · simp [hγ]
   · intro t
     rw [ScalarTorusAux.torus_conj_pinnedX (isRoot_highRoot τ) (isRoot_highRoot τ) c t]
-    refine ⟨pinnedX_highRoot_mem_Qθ _, ?_⟩
+    refine ⟨IrredF4Aux.Aux5.Xθ_mem _, ?_⟩
     rw [(heisCoord_spec τ K).pinnedX_highRoot, (heisCoord_spec τ K).pinnedX_highRoot, smul_zero]
-
-open CFSG.LieType.Steinberg.Adjoint in
-theorem scalarTorus_comm_pinnedX_of_deg_zero {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (h0 : α (iθ τ) = 0) (c : Lˣ) (z : L) :
-    rootTorusSL2 τ L (highRoot τ) c * pinnedX τ L α z =
-      pinnedX τ L α z * rootTorusSL2 τ L (highRoot τ) c := by
-  have hconj := ScalarTorusAux.torus_conj_pinnedX (isRoot_highRoot τ) hα c z
-  have h1 : iform (highRoot τ) α = 0 := by rw [iform_highRoot_apply, h0, mul_zero]
-  rw [h1, mul_zero, Int.zero_ediv, zpow_zero, Units.val_one, one_mul] at hconj
-  exact mul_inv_eq_iff_eq_mul.1 hconj
-
-theorem Lθ_comm_scalarTorus {l : ModGL τ L} (hl : l ∈ Lθ τ L) (c : Lˣ) :
-    l * rootTorusSL2 τ L (highRoot τ) c = rootTorusSL2 τ L (highRoot τ) c * l := by
-  obtain ⟨-, hdH, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L (isRoot_highRoot τ)
-  have hle : Lθ τ L ≤ Subgroup.centralizer {rootTorusSL2 τ L (highRoot τ) c} := by
-    refine sup_le (fun t ht => ?_) ((Subgroup.closure_le _).2 ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      rintro _ rfl
-      exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup (hdH c))
-        (torusGroup_le_diagonalGroup ht)
-    · rintro _ ⟨j, hj, s, rfl | rfl⟩
-      · rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-        rintro _ rfl
-        rw [← pinnedX_single]
-        refine scalarTorus_comm_pinnedX_of_deg_zero (isRoot_single τ j) ?_ c s
-        exact Pi.single_eq_of_ne (Ne.symm hj) 1
-      · rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-        rintro _ rfl
-        rw [← pinnedX_neg_single]
-        refine scalarTorus_comm_pinnedX_of_deg_zero (isRoot_neg_single τ j) ?_ c s
-        rw [Pi.neg_apply, Pi.single_eq_of_ne (Ne.symm hj) 1, neg_zero]
-  exact ((Subgroup.mem_centralizer_iff.1 (hle hl)) _ rfl).symm
 
 theorem levi_conj_pinnedX_Deg1 {l : ModGL τ L} (hl : l ∈ Lθ τ L) {β : Fin τ.rank → ℤ}
     (hβ : β ∈ Deg1 τ) (z : L) :
@@ -170,7 +76,7 @@ theorem levi_conj_pinnedX_Deg1 {l : ModGL τ L} (hl : l ∈ Lθ τ L) {β : Fin 
     have hconj := ScalarTorusAux.torus_conj_pinnedX (isRoot_highRoot τ)
       (CoordAux.mem_Deg1.1 hβ).1 (Units.mk0 z hz) 1
     rw [ScalarTorusAux.exponent_of_Deg1 hβ, zpow_one, Units.val_mk0, mul_one] at hconj
-    have hc : l * h = h * l := Lθ_comm_scalarTorus hl _
+    have hc : l * h = h * l := IrE8.HeisActAux.comm_torus hl _
     have e : l * pinnedX τ L β z * l⁻¹ = h * (l * pinnedX τ L β 1 * l⁻¹) * h⁻¹ := by
       rw [← hconj]
       calc l * (h * pinnedX τ L β 1 * h⁻¹) * l⁻¹
@@ -201,7 +107,7 @@ theorem levi_action {l : ModGL τ L} (hl : l ∈ Lθ τ L) :
       rw [Pi.single_eq_of_ne hγ, zero_smul]
     · intro h
       exact absurd (mem_rootFinset.2 (CoordAux.mem_Deg1.1 hβ).1) h
-  refine ⟨F, Qθ_induction (P := fun q => l * q * l⁻¹ ∈ Qθ τ L ∧
+  refine ⟨F, IrredF4Aux.Aux5.Qθ_ind (P := fun q => l * q * l⁻¹ ∈ Qθ τ L ∧
       heisCoord τ L (l * q * l⁻¹) = F (heisCoord τ L q)) ?_ ?_ ?_ ?_ ?_⟩
   · refine ⟨by rw [mul_one, mul_inv_cancel]; exact one_mem _, ?_⟩
     rw [mul_one, mul_inv_cancel, heisCoord_one, map_zero]
@@ -223,14 +129,8 @@ theorem levi_action {l : ModGL τ L} (hl : l ∈ Lθ τ L) :
       Lθ_conj_mem_Uθ hl (mem_rootSubgroup.2 ⟨t, rfl⟩)
     obtain ⟨t', ht'⟩ := mem_rootSubgroup.1 hU
     rw [← ht']
-    refine ⟨pinnedX_highRoot_mem_Qθ _, ?_⟩
+    refine ⟨IrredF4Aux.Aux5.Xθ_mem _, ?_⟩
     rw [(heisCoord_spec τ L).pinnedX_highRoot, (heisCoord_spec τ L).pinnedX_highRoot, map_zero]
-
-theorem degθ_smul_of_fix {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ)
-    (β : Fin τ.rank → ℤ) : (w • β) (iθ τ) = β (iθ τ) := by
-  have h := CFSG.LieType.Chevalley.iform_smul w (highRoot τ) β
-  rw [hw, iform_highRoot_apply, iform_highRoot_apply] at h
-  exact mul_left_cancel₀ (cθ_ne_zero τ) h
 
 open Classical in
 theorem coord_conj_n {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ) :
@@ -261,7 +161,7 @@ theorem coord_conj_n {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ) :
     rw [smul_inv_smul, ← mul_assoc, hεε, one_mul] at h1
     rw [← h1]
     group
-  refine Qθ_induction ?_ ?_ ?_ ?_ ?_
+  refine IrredF4Aux.Aux5.Qθ_ind ?_ ?_ ?_ ?_ ?_
   · refine ⟨by rw [mul_one, inv_mul_cancel]; exact one_mem _, fun α => ?_⟩
     rw [mul_one, inv_mul_cancel, heisCoord_one, Pi.zero_apply, Pi.zero_apply, mul_zero, ite_self]
   · rintro x y hx hy ⟨hxQ, hxc⟩ ⟨hyQ, hyc⟩
@@ -283,7 +183,7 @@ theorem coord_conj_n {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ) :
     have hμr : IsRoot τ μ := (CoordAux.mem_Deg1.1 hμ).1
     have hαD : w⁻¹ • μ ∈ Deg1 τ :=
       CoordAux.mem_Deg1.2 ⟨IsRoot.smul hμr w⁻¹, by
-        rw [degθ_smul_of_fix hw' μ]; exact (CoordAux.mem_Deg1.1 hμ).2⟩
+        rw [CoordsAux.degθ_smul_of_fix hw' μ]; exact (CoordAux.mem_Deg1.1 hμ).2⟩
     rw [hconj μ hμr t]
     refine ⟨pinnedX_mem_Qθ_of_Deg1 hαD _, fun γ => ?_⟩
     rw [(heisCoord_spec τ L).pinnedX_deg1 _ hαD, (heisCoord_spec τ L).pinnedX_deg1 μ hμ]
@@ -298,37 +198,9 @@ theorem coord_conj_n {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ) :
   · intro t
     have hθ := isRoot_highRoot τ
     rw [hconj _ hθ t, hw']
-    refine ⟨pinnedX_highRoot_mem_Qθ _, fun γ => ?_⟩
+    refine ⟨IrredF4Aux.Aux5.Xθ_mem _, fun γ => ?_⟩
     rw [(heisCoord_spec τ L).pinnedX_highRoot, (heisCoord_spec τ L).pinnedX_highRoot,
       Pi.zero_apply, Pi.zero_apply, mul_zero, ite_self]
-
-theorem sep {E M : Type*} [Field E] [AddCommGroup M] [Module E M] (N : Submodule E M)
-    (A : Finset E) (d : ℕ) (hA : d < A.card) (w : ℕ → M)
-    (h : ∀ a ∈ A, ∑ k ∈ Finset.range (d + 1), a ^ k • w k ∈ N) : ∀ k ≤ d, w k ∈ N := by
-  classical
-  intro k hk
-  have key : ∀ φ : Module.Dual E (M ⧸ N), φ (N.mkQ (w k)) = 0 := by
-    intro φ
-    have hpoly : ∑ j ∈ Finset.range (d + 1),
-        Polynomial.C (φ (N.mkQ (w j))) * Polynomial.X ^ j = 0 := by
-      refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ A (fun a ha => ?_) ?_
-      · have h1 : N.mkQ (∑ j ∈ Finset.range (d + 1), a ^ j • w j) = 0 := by
-          rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-          exact h a ha
-        have h2 := congrArg φ h1
-        simp only [map_sum, map_smul, smul_eq_mul, map_zero] at h2
-        rw [Polynomial.eval_finsetSum]
-        refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) h2
-        rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
-          mul_comm]
-      · refine lt_of_le_of_lt (Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj => ?_) hA
-        exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
-          (Nat.lt_add_one_iff.1 (Finset.mem_range.1 hj))
-    have hk' : k < d + 1 := Nat.lt_add_one_iff.2 hk
-    have := congrArg (fun p => p.coeff k) hpoly
-    simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, hk'] using this
-  have := (Module.forall_dual_apply_eq_zero_iff E (N.mkQ (w k))).1 key
-  rwa [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at this
 
 theorem sep_inj {E M ι : Type*} [Field E] [AddCommGroup M] [Module E M] [Fintype ι]
     (N : Submodule E M) (A : Finset E) (d : ℕ) (hA : d < A.card) (ex : ι → ℕ)
@@ -353,45 +225,6 @@ theorem sep_inj {E M ι : Type*} [Field E] [AddCommGroup M] [Module E M] [Fintyp
       simp [Nat.lt_add_one_iff.2 (hd j)]
     rw [hsum]
     exact h a ha
-
-theorem mem_of_mem_span_map {F E X : Type} [Field F] [Field E] [Algebra F E]
-    (W : Submodule F (X → F)) {u : X → F}
-    (h : (fun x => algebraMap F E (u x)) ∈
-      Submodule.span E ((fun w : X → F => fun x => algebraMap F E (w x)) '' (W : Set (X → F)))) :
-    u ∈ W := by
-  obtain ⟨φ, hφ⟩ := LinearMap.exists_leftInverse_of_injective (Algebra.linearMap F E)
-    (LinearMap.ker_eq_bot.2 (algebraMap F E).injective)
-  have hφ1 : ∀ k : F, φ (algebraMap F E k) = k := fun k => by
-    simpa using LinearMap.congr_fun hφ k
-  let S : Submodule E (X → E) :=
-    { carrier := {c | ∀ ψ : E →ₗ[F] F, (fun x => ψ (c x)) ∈ W}
-      zero_mem' := fun ψ => by
-        have e : (fun x => ψ ((0 : X → E) x)) = 0 := by
-          funext x; simp
-        show (fun x => ψ ((0 : X → E) x)) ∈ W
-        rw [e]
-        exact W.zero_mem
-      add_mem' := fun {c c'} hc hc' ψ => by
-        have e : (fun x => ψ ((c + c') x)) = (fun x => ψ (c x)) + (fun x => ψ (c' x)) := by
-          funext x; simp
-        show (fun x => ψ ((c + c') x)) ∈ W
-        rw [e]
-        exact W.add_mem (hc ψ) (hc' ψ)
-      smul_mem' := fun s c hc ψ => by
-        have := hc (ψ ∘ₗ LinearMap.mulLeft F s)
-        simpa using this }
-  have hS : Submodule.span E
-      ((fun w : X → F => fun x => algebraMap F E (w x)) '' (W : Set (X → F))) ≤ S := by
-    refine Submodule.span_le.2 ?_
-    rintro _ ⟨w, hw, rfl⟩ ψ
-    have e : (fun x => ψ (algebraMap F E (w x))) = (ψ 1) • w := by
-      funext x
-      simp [Algebra.algebraMap_eq_smul_one, mul_comm]
-    show (fun x => ψ (algebraMap F E (w x))) ∈ W
-    rw [e]
-    exact W.smul_mem _ hw
-  have := hS h φ
-  simpa [hφ1] using this
 
 theorem exists_two_indep {E : Type} [Field E] (q : ℕ) (hq : 2 ≤ q) (e : E) (he : e ≠ 0)
     (A : Finset E) (hA : q < A.card) :
@@ -475,12 +308,8 @@ theorem natCast_card_eq_zero (F : Type) [Field F] [Finite F] (E : Type) [Field E
   have : Fintype F := Fintype.ofFinite F
   have h : ((Nat.card F : ℕ) : F) = 0 := by
     rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero F
+    exact Nat.cast_card_eq_zero F
   rw [← map_natCast (algebraMap F E), h, map_zero]
-
-theorem exists_radList (σ : Tag) : ∃ l : List (Fin σ.rank → ℤ), l.Nodup ∧
-    ∀ α, α ∈ l ↔ α ∈ parabolicRadicalRoots σ (Jθ σ) :=
-  exists_list_of_finite ((finite_setOf_isRoot σ).subset fun _ h => h.1.1)
 
 theorem exists_rational_Qθ {F : Type} [Field F] [Finite F] {w : WeylGroup τ} (D : LangLevi τ F w)
     {y : ModGL τ D.L} (hy : y ∈ Qθ τ D.L) (hfix : Units.map (entrywiseHom D.Fr) y = y) :
@@ -509,84 +338,5 @@ theorem exists_rational_Qθ {F : Type} [Field F] [Finite F] {w : WeylGroup τ} (
     refine List.map_congr_left fun α hα => ?_
     simp only [Function.comp, baseChangeGL_pinnedX, hd α hα]
 
-
-theorem comm_Qθ_pinnedX_of {F : Type} [Field F] {γ β : Fin τ.rank → ℤ}
-    (hβ : β ∈ Deg1 τ) (hsum : γ + β = highRoot τ) (N c : F)
-    (hform : ∀ s : F, pinnedX τ F γ s * pinnedX τ F β c * (pinnedX τ F γ s)⁻¹ *
-      (pinnedX τ F β c)⁻¹ = pinnedX τ F (highRoot τ) (N * s * c))
-    {q : ModGL τ F} (hq : q ∈ Qθ τ F) :
-    q * pinnedX τ F β c * q⁻¹ * (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F q γ) := by
-  have hs := heisCoord_spec τ F
-  refine Qθ_induction (P := fun x => x * pinnedX τ F β c * x⁻¹ * (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F x γ)) ?_ ?_ ?_ ?_ ?_ q hq
-  · show 1 * pinnedX τ F β c * 1⁻¹ * (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F 1 γ)
-    rw [heisCoord_one, Pi.zero_apply, mul_zero, pinnedX_zero, one_mul, inv_one, mul_one,
-      mul_inv_cancel]
-  · intro x z hx hz ex ez
-    have hcomm : x * pinnedX τ F (highRoot τ) (N * c * heisCoord τ F z γ) =
-        pinnedX τ F (highRoot τ) (N * c * heisCoord τ F z γ) * x :=
-      (CoordAux.Uθ_comm (mem_rootSubgroup.2 ⟨_, rfl⟩)
-        (parabolicRadical_le_posUnipotent (Jθ τ) hx)).symm
-    show x * z * pinnedX τ F β c * (x * z)⁻¹ * (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F (x * z) γ)
-    calc x * z * pinnedX τ F β c * (x * z)⁻¹ * (pinnedX τ F β c)⁻¹
-        = x * (z * pinnedX τ F β c * z⁻¹ * (pinnedX τ F β c)⁻¹) * x⁻¹ *
-            (x * pinnedX τ F β c * x⁻¹ * (pinnedX τ F β c)⁻¹) := by group
-      _ = x * pinnedX τ F (highRoot τ) (N * c * heisCoord τ F z γ) * x⁻¹ *
-            pinnedX τ F (highRoot τ) (N * c * heisCoord τ F x γ) := by rw [ex, ez]
-      _ = pinnedX τ F (highRoot τ) (N * c * heisCoord τ F z γ) *
-            pinnedX τ F (highRoot τ) (N * c * heisCoord τ F x γ) := by
-          rw [hcomm, mul_inv_cancel_right]
-      _ = pinnedX τ F (highRoot τ) (N * c * heisCoord τ F (x * z) γ) := by
-          rw [← pinnedX_add, hs.mul _ hx _ hz, Pi.add_apply]
-          congr 1
-          ring
-  · intro x hx ex
-    have hcomm : x⁻¹ * pinnedX τ F (highRoot τ) (-(N * c * heisCoord τ F x γ)) =
-        pinnedX τ F (highRoot τ) (-(N * c * heisCoord τ F x γ)) * x⁻¹ :=
-      (CoordAux.Uθ_comm (mem_rootSubgroup.2 ⟨_, rfl⟩)
-        (parabolicRadical_le_posUnipotent (Jθ τ) (inv_mem hx))).symm
-    show x⁻¹ * pinnedX τ F β c * x⁻¹⁻¹ * (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F x⁻¹ γ)
-    calc x⁻¹ * pinnedX τ F β c * x⁻¹⁻¹ * (pinnedX τ F β c)⁻¹
-        = x⁻¹ * (x * pinnedX τ F β c * x⁻¹ * (pinnedX τ F β c)⁻¹)⁻¹ * x := by group
-      _ = x⁻¹ * pinnedX τ F (highRoot τ) (-(N * c * heisCoord τ F x γ)) * x := by
-          rw [ex, pinnedX_neg]
-      _ = pinnedX τ F (highRoot τ) (-(N * c * heisCoord τ F x γ)) := by
-          rw [hcomm, inv_mul_cancel_right]
-      _ = pinnedX τ F (highRoot τ) (N * c * heisCoord τ F x⁻¹ γ) := by
-          rw [heisCoord_inv hx, Pi.neg_apply]
-          congr 1
-          ring
-  · intro δ hδ t
-    show pinnedX τ F δ t * pinnedX τ F β c * (pinnedX τ F δ t)⁻¹ * (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F (pinnedX τ F δ t) γ)
-    rw [hs.pinnedX_deg1 δ hδ t]
-    rcases eq_or_ne δ γ with rfl | hne
-    · rw [hform t, Pi.single_eq_same]
-      congr 1
-      ring
-    · have hnot : δ + β ∉ rootFinset τ := by
-        intro hr
-        have h2 := CoordAux.eq_highRoot_of_two_le (mem_rootFinset.1 hr) (by
-          rw [Pi.add_apply, (CoordAux.mem_Deg1.1 hδ).2, (CoordAux.mem_Deg1.1 hβ).2]
-          norm_num)
-        rw [← hsum] at h2
-        exact hne (add_right_cancel h2)
-      rw [(CoordAux.commute_pinnedX_of_not_isRoot_add hδ hβ hnot t c).eq, mul_inv_cancel_right,
-        mul_inv_cancel, Pi.single_eq_of_ne hne.symm, mul_zero, pinnedX_zero]
-  · intro t
-    show pinnedX τ F (highRoot τ) t * pinnedX τ F β c * (pinnedX τ F (highRoot τ) t)⁻¹ *
-        (pinnedX τ F β c)⁻¹ =
-      pinnedX τ F (highRoot τ) (N * c * heisCoord τ F (pinnedX τ F (highRoot τ) t) γ)
-    rw [CoordAux.Uθ_comm (mem_rootSubgroup.2 ⟨t, rfl⟩) (CoordAux.pinnedX_mem_pos hβ c),
-      mul_inv_cancel_right, mul_inv_cancel, hs.pinnedX_highRoot, Pi.zero_apply, mul_zero,
-      pinnedX_zero]
-
-theorem Qθ_comm_highRoot {F : Type} [Field F] {q : ModGL τ F} (hq : q ∈ Qθ τ F) (s : F) :
-    pinnedX τ F (highRoot τ) s * q = q * pinnedX τ F (highRoot τ) s :=
-  CoordAux.Uθ_comm (mem_rootSubgroup.2 ⟨s, rfl⟩) (parabolicRadical_le_posUnipotent (Jθ τ) hq)
 
 end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux

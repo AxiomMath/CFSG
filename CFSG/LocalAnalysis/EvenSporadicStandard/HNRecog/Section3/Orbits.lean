@@ -150,3 +150,28 @@ structure TableVIIFacts (a z : G) : Prop where
   shape_5A : ∀ c ∈ orb5A a a, IsShapeU35 ↥(Gxy a c)
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+open CFSG.EvenSporadicStandard.HNRecog
+variable {G : Type} [Group G] {a : G} {z : G}
+
+public theorem sixA_not_isConj (hT : TableVFacts a z) : ¬ IsConj a z := by
+  intro hac
+  obtain ⟨c, hc⟩ := (hT.partition.orbit 0).nonempty
+  have hc' : c ∈ orb2A a a := hc
+  exact Set.disjoint_left.mp (hT.partition.disjoint 0 1 (by decide)) hc
+    ⟨hc'.1, hac.symm.trans hc'.2⟩
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+open CFSG.EvenSporadicStandard.HNRecog
+variable {G : Type} [Group G]
+
+public theorem sixA_conj_fix {y k : G} (hk : k ∈ Gx y) : k * y * k⁻¹ = y := by
+  have h : k * y = y * k := (mem_Gx.mp hk).symm
+  rw [h, mul_assoc, mul_inv_cancel, mul_one]
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3

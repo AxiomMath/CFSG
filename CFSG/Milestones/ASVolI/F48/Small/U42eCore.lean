@@ -4,9 +4,8 @@ public import CFSG.Milestones.ASVolI.F48.Small.Eng
 public import CFSG.Milestones.ASVolI.F48.Small.AutBase
 public import Certificates.Certificate7552
 public import Certificates.Certificate7553
-public import Certificates.Certificate7554
-public import Certificates.Certificate7555
-public import Certificates.Certificate7556
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.F48Small.U42eGlue
 
 public section
 
@@ -28,8 +27,8 @@ theorem burnsideF48s_u42e_checks : burnsideF48s_u42eCheckGens () = true ∧
     burnsideF48s_u42eCheckClosed () = true ∧ burnsideF48s_u42eCheckCand () = true ∧
     burnsideF48s_u42eCheckClass () = true :=
   ⟨Certificates.certificate7553.1, Certificates.certificate7553.2.1,
-    Certificates.certificate7553.2.2, Certificates.certificate7554,
-    Certificates.certificate7555, Certificates.certificate7556⟩
+    Certificates.certificate7553.2.2, CertificateChecks.KernelF48S.checkClosed,
+    CertificateChecks.KernelF48S.checkCand, CertificateChecks.KernelF48S.checkClass⟩
 
 theorem burnsideF48s_u42e_rep :
     burnsideF48s_eRec burnsideF48s_u42eG burnsideF48s_u42eLS burnsideF48s_u42eLSi := by
@@ -252,11 +251,6 @@ end Classes
 
 section Model
 
-theorem burnsideF48s_u42e_getD0 {Ws : List (List (Fin 5 × Bool))} (hn : 0 < Ws.length)
-    (h : Ws.getD 0 [(0, true)] = []) : Ws.getD 0 [] = [] := by
-  rw [List.getD_eq_getElem _ _ hn] at h ⊢
-  exact h
-
 theorem burnsideF48s_u42e_model {j : ℕ} (hj : j < 7) : burnsideF48s_EModel burnsideF48s_u42eG
     burnsideF48s_u42eLS burnsideF48s_u42eLSi burnsideF48s_u42eP1 burnsideF48s_u42eP2
     (burnsideF48s_u42eK j) burnsideF48s_u42eP1W burnsideF48s_u42eP2W (burnsideF48s_u42eKW j)
@@ -323,7 +317,7 @@ theorem burnsideF48s_u42e_cands {j : ℕ} (hj : j < 7) : burnsideF48s_ECands bur
   obtain ⟨-, r2, -, -, -, -, -⟩ := burnsideF48s_u42e_rels
   have hcand := burnsideF48s_u42e_checks.2.2.2.2.1
   simp only [burnsideF48s_u42eCheckCand, List.all_eq_true] at hcand
-  have hX : Nat.card ↥QA45.originalSubgroup = 51840 := card_A
+  have hX : Nat.card ↥QA45.originalSubgroup = 51840 := RankThree.GF2n.Parrott.card_QA45
   refine ⟨a5, a6, fun t ht => fun l hl => ⟨burnsideF48s_u42e_G_mem1 (hKTW _ (List.mem_append_left _
     (List.mem_append_right _ (burnsideF48s_e_getD_mem _ ht []))) l hl).2,
       burnsideF48s_u42e_G_mem2 (hKTW _ (List.mem_append_left _
@@ -587,7 +581,7 @@ theorem burnsideF48s_u42e_qe
     {c : ↥(M₁ ⊓ M₂)} (hcK : (c : E) ∈ K') (hrel : (β.φ1 a * β.φ2 b) ^ 4 = β.φ12 c) :
     Amalgam.Completion.IsQuasiEquivalent β.toCompletion (incl M₁ M₂).toCompletion :=
   burnsideF48s_e_qe_of_core (burnsideF48s_u42e_ecore hB) θ hA hM1 hM2 hgen β hβ
-    (by rw [card_A]; exact hcard) haM hbM hK'le
+    (by rw [RankThree.GF2n.Parrott.card_QA45]; exact hcard) haM hbM hK'le
     (by rw [← hK'card]; exact Nat.card_congr (Equiv.subtypeEquiv θ.toEquiv fun z => Iff.rfl))
     haK hbK ha2 hb2 hcK hrel
 

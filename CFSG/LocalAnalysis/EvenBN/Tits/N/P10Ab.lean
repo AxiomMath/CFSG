@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Step08
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P05Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,20 +26,6 @@ theorem node10_sq_t_mul_f_mul_u {Γ : Type*} [Group Γ] {t f ε u : Γ} (ht : t 
     _ = (f * ε * f) * (u * u) := by group
     _ = (ε * f * f) * (u * u) := by rw [← hεf]
     _ = ε * (u * u) := by rw [mul_assoc ε, hf, mul_one]
-
-theorem node10_isElemAbelian_of_sq {Γ : Type*} [Group Γ] {V : Subgroup Γ}
-    (h : ∀ x ∈ V, x * x = 1) : CFSG.Open.IsElemAbelian 2 V := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have h1 := h a a.2
-    have h2 := h b b.2
-    have h3 := h (a * b) (mul_mem a.2 b.2)
-    have h4 : (a : Γ) * b * (b * a) = 1 := by
-      calc (a : Γ) * b * (b * a) = a * (b * b) * a := by group
-        _ = 1 := by rw [h2, mul_one, h1]
-    show (a : Γ) * b = b * a
-    rw [eq_inv_of_mul_eq_one_right h4, inv_eq_of_mul_eq_one_right h3]
-  · rw [pow_two]
-    exact h x hx
 
 end Generic
 
@@ -179,7 +166,7 @@ theorem node10_card_V_inf_P_ge (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G}
       norm_num
   have hRV : (d.s56Q2 ⊓ d.s56P) ≤ normalizer (d.s56V : Set G) :=
     inf_le_left.trans ((Q2_le_M d).trans (hd.s56_M_le_normalizer_V h49))
-  have hprod := S56.card_sup_mul_card_inf_of_le_normalizer hRV
+  have hprod := card_sup_mul_card_inf_of_normalizes hRV
   have hsup : Nat.card (d.s56Q2 ⊓ d.s56P ⊔ d.s56V : Subgroup G) ≤ Nat.card d.s56Q2 :=
     Subgroup.card_le_of_le (sup_le inf_le_left (Data.s56_V_le_Q2 d))
   have hinf : (d.s56Q2 ⊓ d.s56P) ⊓ d.s56V = d.s56V ⊓ d.s56P := by
@@ -275,12 +262,12 @@ theorem node10_sq_all (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S
   · exact node10_sq_of_eps_eq h49 hd hx hz.mem_V (by rw [hez, hz.eps]) hsq
   rcases d.mem_zL_or_vL (X := Model.hatE) (fun y hy hy1 => Model.hatE_long_or_short hy hy1) hε he1
     with hzL | hvL
-  · have hmem : d.s56Eps x ∈ (d.zL ∩ d.A) \ {d.z} := ⟨⟨hzL, mem_sup_left hε⟩, hez⟩
+  · have hmem : d.s56Eps x ∈ (d.zL ∩ d.A) \ {d.z} := ⟨⟨hzL, Subgroup.mem_sup_left hε⟩, hez⟩
     rw [← hd.orbits_A.2.2.1] at hmem
     obtain ⟨g, hg, hge⟩ := hmem
     obtain ⟨w, hwV, hwε, hw2⟩ := h11
     exact node10_sq_of_conj h49 hd hg hx hwV (by rw [hwε, hge]) hw2
-  · have hmem : d.s56Eps x ∈ d.vL ∩ d.A := ⟨hvL, mem_sup_left hε⟩
+  · have hmem : d.s56Eps x ∈ d.vL ∩ d.A := ⟨hvL, Subgroup.mem_sup_left hε⟩
     rw [← hd.orbits_A.2.2.2.2.1] at hmem
     obtain ⟨g, hg, hge⟩ := hmem
     obtain ⟨w, hwV, hwε, hw2⟩ := h10

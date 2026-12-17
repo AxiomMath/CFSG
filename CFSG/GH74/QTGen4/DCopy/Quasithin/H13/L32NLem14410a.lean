@@ -30,7 +30,7 @@ theorem false_of_A5_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222
     (hiso : IsModelIso D (l32nH T V) e₀ (q5 true) (g5 false true))
     (hW8 : Nat.card ↥(D.img (CFSG.conjugate (l32nW T V V₂) g)) = 2 ^ 3) : False := by
   have B := exists_base_F4 h1332 h1334 h1222 h12213 h12811 h12812 h37 h38 h39 h hext hV₂ hgP hgH
-  have himgH := img8_eq_of_iso hiso
+  have himgH := L1442E8.img8_eq_of_iso hiso
   have hT8 := B.card_imgT_F4 e₀ himgH (m := 3) (k := 45) (by rw [card_gA]; norm_num) (by decide)
   obtain ⟨e, himgH', hform, himgT⟩ := B.exists_normalized_F4 e₀ himgH (form5 hext hiso)
     PA_le_gA (IsPGroup.of_card (n := 3) (by rw [card_PA]; norm_num)) (by rw [relIndex_PA]; decide)

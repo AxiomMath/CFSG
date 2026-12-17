@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameLieD
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -68,8 +71,8 @@ theorem mem_modOdd_of_commutes {e : G}
   have hsq := hfd.sq_gen
   have hzB : z ∈ B := L.z_mem_B
   have hz1 : z ≠ 1 := C.hKz.ne_one
-  have hcB := ChainFrame.commutes_closure hcg
-  have hsqB : ∀ x ∈ B, x * x = 1 := ChainFrame.sq_closure hsq hcg
+  have hcB := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcg
+  have hsqB : ∀ x ∈ B, x * x = 1 := sq_closure hsq hcg
   have hesq : e * e = 1 := hsqB e heB
   have hze : z * e = e * z := hcB z hzB e heB
   set F : Subgroup G := Subgroup.closure ({z, e} : Set G) with hF
@@ -197,14 +200,14 @@ theorem isComponentOf_range (j : Fin C.D.card) : IsComponentOf (C.psi j).range �
     · refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simpa using C.conj_psi_range j g.2 _ hn
-    · exact isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    · exact Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   · have hK : CFSG.Open.IsQuasisimple
         (modelUniv (C.D.tag j) (C.D.rank j) p (C.D.exp j) Fact.out).K :=
       (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero _ _ _ _ _ (C.D.isFundTag j)
         (C.D.admissible j)).1
     have hq : CFSG.Open.IsQuasisimple ↥((⊤ : Subgroup (compModel C.D j).K).map (C.psi j)) :=
       isQuasisimple_map_of_ker_le_center _ (C.psi_ker j)
-        (Components.quasisimple_of_equiv Subgroup.topEquiv hK)
+        (Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hK)
     rwa [Subgroup.map_top] at hq
 
 theorem isComponent_range (j : Fin C.D.card) : CFSG.IsComponent (C.psi j).range :=
@@ -348,7 +351,7 @@ theorem tbar_ne_zbar : oddQuotMk z ⟨L.t, L.ht⟩ ≠ oddQuotMk z ⟨z, ChainLi
   have hcen := oddQuotMk_central (ChainLift.hzC (z := z)) (C.psi C.i₁ r)
   rw [← h, L.htbar] at hcen
   rw [map_mul, map_mul, map_mul, map_inv, map_inv]
-  exact ChainFrame.commutator_eq_one_of_comm hcen
+  exact comm_rel hcen
 
 theorem link_z_star : InvolutionLinkStar p f Ω (Subgroup.closure ({z, L.t, L.z'} : Set G))
     ({C.K, L.J} : Set (Subgroup G)) z := by

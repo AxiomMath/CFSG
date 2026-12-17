@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightBenderCase
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transport2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -55,10 +58,10 @@ theorem oddCore_eq_bot_of_le_normalizer [Finite X] {G G₁ : Subgroup X}
   have : (CFSG.oddCore G₁).Characteristic := OddCore.characteristic G₁
   have hOG : (CFSG.oddCore G₁).map G₁.subtype ≤ G := (Subgroup.map_subtype_le _).trans hG₁
   have hGO : G ≤ Subgroup.normalizer (((CFSG.oddCore G₁).map G₁.subtype : Subgroup X) : Set X) :=
-    fun g hg => mem_normalizer_map_of_characteristic (CFSG.oddCore G₁) (hN hg)
+    fun g hg => mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore G₁) (hN hg)
   have hodd : Odd (Nat.card ((CFSG.oddCore G₁).map G₁.subtype)) := by
     rw [Subgroup.card_map_of_injective G₁.subtype_injective]
-    exact odd_card_oddCore G₁
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G₁
   have hle := le_map_oddCore hOG hGO hodd
   rw [hO, Subgroup.map_bot, le_bot_iff] at hle
   exact (Subgroup.map_eq_bot_iff_of_injective _ G₁.subtype_injective).mp hle
@@ -87,7 +90,7 @@ theorem conclusion_of_normal [Finite X] {G T S Q H G₁ : Subgroup X}
   have hTle : T ≤ S ⊓ (G₁ ⊔ T) ⊓ (H ⊓ (G₁ ⊔ T)) :=
     le_inf (le_inf h.le le_sup_right) (le_inf h43.le_H le_sup_right)
   refine le_trans ?_ hidx
-  apply Subgroup.relIndex_le_of_le_right _ (Elem47.relIndex_ne_zero_of_finite _ _)
+  apply Subgroup.relIndex_le_of_le_right _ (Quasithin.Stroth.s1_relIndex_ne_zero _ _)
   exact le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_left)
 
 theorem le_pCoreOf_of_normal [Finite X] {G T K Y : Subgroup X} (hKGT : K ≤ G ⊔ T)
@@ -107,7 +110,7 @@ theorem le_normalizer_of_le_pCoreOf [Finite X] {G T S : Subgroup X} (h : SylowFr
     (hT : T ≤ pCoreOf 2 (G ⊔ T)) :
     G ≤ Subgroup.normalizer (relativeWeakClosure G T S : Set X) := by
   have hF := h.toFrame
-  have hO2S : pCoreOf 2 (G ⊔ T) ≤ S := pCoreOf_le_of_isSylowOf h.sylow
+  have hO2S : pCoreOf 2 (G ⊔ T) ≤ S := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf h.sylow
   have hO2N : G ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 (G ⊔ T) : Set X) :=
     LieType.BorelTits.le_normalizer_pCoreOf 2 (G ⊔ T)
   have hconj : ∀ x ∈ G, rightConjugate T x ≤ S := by

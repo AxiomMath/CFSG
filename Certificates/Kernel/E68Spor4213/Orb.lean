@@ -4,8 +4,8 @@ public import Certificates.Data.Kernel.SporLatOrbN
 public import Certificates.Data.Kernel.E68Orb.Data
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieuInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.M23
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 set_option maxRecDepth 100000
 

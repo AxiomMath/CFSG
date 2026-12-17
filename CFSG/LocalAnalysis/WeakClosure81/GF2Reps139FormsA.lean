@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139Defs
 import CFSG.GroupTheory.WeirSylow.UniqueE27Orthogonal
+import CFSG.Mathlib.LinearAlgebra.SymplecticGroup
 
 public section
 
@@ -166,14 +167,6 @@ private noncomputable def w1369_Gsp (n : ℕ) (F : Type) [Field F] :
 private lemma w1369_Gsp_apply (n : ℕ) (F : Type) [Field F] (v w : Fin n ⊕ Fin n → F) :
     w1369_Gsp n F v w = v ⬝ᵥ (Matrix.J (Fin n) F *ᵥ w) := rfl
 
-private lemma w1369_Jsp_eq_J (n : ℕ) (F : Type) [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      Matrix.J (Fin n) F := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.J, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-      Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, CharTwo.neg_eq]
-
 private lemma w1369_J_mulVec_eq_zero (n : ℕ) (F : Type) [Field F] [CharP F 2]
     (v : Fin n ⊕ Fin n → F) (hv : Matrix.J (Fin n) F *ᵥ v = 0) : v = 0 := by
   have h2 : Matrix.J (Fin n) F *ᵥ (Matrix.J (Fin n) F *ᵥ v) = 0 := by
@@ -229,7 +222,7 @@ private lemma w1369_Gsp_inv (n : ℕ) (F : Type) [Field F] [CharP F 2]
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
   have hJ : Aᵀ * Matrix.J (Fin n) F * A = Matrix.J (Fin n) F := by
     have hmem := (CFSG.Open.StatedAPI.mem_statedSp_iff (n := n) (K := F)).1 γ.2
-    rwa [w1369_Jsp_eq_J n F] at hmem
+    rwa [psp_Jm_eq_J n F] at hmem
   rw [w1369_Gsp_apply, w1369_Gsp_apply]
   calc (A *ᵥ x) ⬝ᵥ (Matrix.J (Fin n) F *ᵥ (A *ᵥ y))
       = x ⬝ᵥ (Aᵀ *ᵥ (Matrix.J (Fin n) F *ᵥ (A *ᵥ y))) :=
@@ -321,7 +314,7 @@ private lemma w1369_Gplus_inv (n : ℕ) (F : Type) [Field F] [CharP F 2]
   have hQ : ∀ v, CFSG.Open.StatedQuadPlus n F (A.mulVec v) =
       CFSG.Open.StatedQuadPlus n F v :=
     CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore (CFSG.Open.StatedQuadPlus n F) γ.2)
+      (RankFourTheoremC.crossExcCl_statedOmega_le (CFSG.Open.StatedQuadPlus n F) γ.2)
   rw [w1369_Gplus_polar, w1369_Gplus_polar, ← Matrix.mulVec_add,
     hQ (x + y), hQ x, hQ y]
 private noncomputable def w1369_GminusInner (d : ℕ) (F : Type) [CommRing F] (b : F)
@@ -350,14 +343,6 @@ private lemma w1369_Gminus_apply (d : ℕ) (F : Type) [CommRing F] (b : F)
       b * (v (Sum.inr (Sum.inr 0)) * w (Sum.inr (Sum.inr 1)) +
         v (Sum.inr (Sum.inr 1)) * w (Sum.inr (Sum.inr 0))) := rfl
 
-private lemma w1369_b_ne_zero {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-    (h : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  have : ExpChar F 2 := inferInstance
-  have hbij := PerfectRing.bijective_frobenius (R := F) (p := 2)
-  obtain ⟨s, hs⟩ := hbij.2 c
-  have hs' : s ^ 2 = c := hs
-  exact h s (by rw [hs', hb, zero_mul, add_zero]; exact CharTwo.add_self_eq_zero c)
 private lemma w1369_Gminus_polar (n : ℕ) (F : Type) [Field F] [CharP F 2] (b c : F)
     (v w : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F) :
     w1369_Gminus (n - 1) F b v w = CFSG.Open.StatedQuadMinus n F b c (v + w)
@@ -476,7 +461,7 @@ private lemma w1369_Gminus_inv (n : ℕ) (F : Type) [Field F] [CharP F 2] (b c :
   have hQ : ∀ v, CFSG.Open.StatedQuadMinus n F b c (A.mulVec v) =
       CFSG.Open.StatedQuadMinus n F b c v :=
     CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+      (RankFourTheoremC.crossExcCl_statedOmega_le
         (CFSG.Open.StatedQuadMinus n F b c) γ.2)
   rw [w1369_Gminus_polar, w1369_Gminus_polar, ← Matrix.mulVec_add,
     hQ (x + y), hQ x, hQ y]
@@ -523,7 +508,7 @@ theorem hasSympForm_of_natOmegaMinus {K : Subgroup (MulAut W)} {m a : ℕ}
   let : Fintype F := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := a) (by
     rw [← Nat.card_eq_fintype_card]; exact hFcard)
-  have hb : b ≠ 0 := w1369_b_ne_zero hbc
+  have hb : b ≠ 0 := ne_zero_of_irr hbc
   obtain ⟨π, β, hπsurj, hβ⟩ := w1369_realizes_nat (F := F)
     (Γ := CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus (m / 2) F b c)) (H := K) hreal
   exact w1369_hasSympForm_of_model (F := F)

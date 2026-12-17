@@ -17,12 +17,12 @@ theorem isOddPrimePower_card_of_odd {F : Type*} [Field F] [Finite F] (hodd : Odd
     IsOddPrimePower (Nat.card F) := by
   obtain ⟨f, hf, hq⟩ := card_eq_ringChar_pow (F := F)
   refine ⟨ringChar F, f, ringChar_prime, ?_, hf, hq⟩
-  exact ringChar_prime.odd_of_ne_two (ringChar_ne_two_of_odd_card hodd)
+  exact ringChar_prime.odd_of_ne_two (ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd)
 
 theorem sl2FieldAutomorphism : SL2FieldAutomorphism := by
   intro F _ _ p _ hp hodd hpq α hαp hαinner
   have hpp : p.Prime := Fact.out
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have hq2 : 2 ≤ Nat.card F := Finite.one_lt_card
   rcases (show Nat.card F = 3 ∨ 3 < Nat.card F by
       obtain ⟨k, hk⟩ := hodd

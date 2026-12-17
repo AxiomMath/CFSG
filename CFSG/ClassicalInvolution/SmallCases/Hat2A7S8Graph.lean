@@ -366,17 +366,6 @@ section Graph
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem omegaNbr_subset_omegaStarNbr_gen (hΩ : HypOmegaGen Ω) (K : Subgroup G) :
-    omegaNbr Ω K ⊆ omegaStarNbr Ω K := by
-  rintro J ⟨hJ, hJK, R, hR, hRJ, hRN⟩
-  obtain ⟨U, hUR, hUc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR).exists_cyclic_index_two
-  have hrel : U.relIndex R = 2 := by
-    have h1 := Subgroup.relIndex_mul_card U R
-    rw [inf_eq_left.mpr hUR, hcard] at h1
-    have hU0 : 0 < Nat.card U := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hU0 h1
-  exact ⟨hJ, hJK, U, ⟨R, hR, hUR, hUc, hrel⟩, hUR.trans hRJ, hUR.trans hRN⟩
-
 theorem commutator_mem_oddCore_of_action_eq_one {K : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G))
     (h : Hat2A7.oddQuotAut K (Hat2A7.conjOn K g hg) = 1) (k : ↥K) :
@@ -428,7 +417,7 @@ theorem omegaNbr_of_omegaStarNbr (hΩ : HypOmegaGen Ω) (hw : ∀ L ∈ Ω, A7Wi
     have : Nat.card V = 2 := by rw [hV1, Nat.card_zpowers, ht2]
     omega
   · exfalso
-    have hR2 : IsPGroup 2 R := Sec7.isPGroup_of_mem_RSet hR
+    have hR2 : IsPGroup 2 R := AschTight.isPGroup_of_mem_rSet hR
     have hVunique : ∀ x ∈ V, orderOf x = 2 → x = t := fun x hx hx2 => by
       have hxx : x * x = 1 := by
         have := pow_orderOf_eq_one x
@@ -526,8 +515,8 @@ theorem dComp_eq_dstarComp (hΩ : HypOmegaGen Ω) (hw : ∀ L ∈ Ω, A7Witness 
     obtain ⟨hN, hadj⟩ := hMN
     refine ⟨hN, ?_⟩
     rcases hadj with h1 | h1
-    · exact Or.inl (omegaNbr_subset_omegaStarNbr_gen hΩ M h1)
-    · exact Or.inr (omegaNbr_subset_omegaStarNbr_gen hΩ N h1)
+    · exact Or.inl (Q3.Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ M h1)
+    · exact Or.inr (Q3.Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ N h1)
   · intro h0
     have h : Relation.ReflTransGen (dstarAdj Ω) K J := h0
     clear h0

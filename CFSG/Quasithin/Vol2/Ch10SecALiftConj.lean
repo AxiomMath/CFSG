@@ -1,24 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecALiftCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecA
 
 variable {F : Type} [Field F] [CharP F 2] {M : Type} [CommGroup M]
-
-omit [CharP F 2] in
-theorem coe_inv_mul_SL (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (g : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-omit [CharP F 2] in
-theorem coe_mul_inv_SL (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (g : Matrix (Fin 2) (Fin 2) F) *
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 theorem fix_of_natural_conj (hM : ∀ m : M, m ^ 2 = 1)
     (ρ : Matrix.SpecialLinearGroup (Fin 2) F →* MulAut M) {Z : Subgroup M}

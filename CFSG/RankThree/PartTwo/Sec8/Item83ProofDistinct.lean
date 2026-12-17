@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.KFacts.K71OddChar
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -16,11 +18,6 @@ open CFSG.Open (ordTrialityD4)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.Ree
 open CFSG.Assembly.RankThreeEven (projSU projSp)
-
-theorem padicValNat_two_pow_mul_odd {a r : ℕ} (hr : Odd r) : padicValNat 2 (2 ^ a * r) = a := by
-  have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hr.pos.ne',
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2, add_zero]
 
 theorem ordTrialityD4_lt_sp4 {x : ℤ} (hx : 2 ≤ x) :
     x ^ 12 * ((x ^ 8 + x ^ 4 + 1) * (x ^ 6 - 1) * (x ^ 2 - 1)) <
@@ -77,7 +74,7 @@ theorem kF83D4Distinct :
       rw [Nat.card_congr e.toEquiv]
       rw [show (2 ^ (3 * n)) ^ 3 * (((2 ^ (3 * n)) ^ 2 - 1) * ((2 ^ (3 * n)) ^ 3 + 1)) =
         (2 ^ (3 * n)) ^ 3 * ((2 ^ (3 * n)) ^ 2 - 1) * ((2 ^ (3 * n)) ^ 3 + 1) by ring]
-      exact card_unitarySU_three hU
+      exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU
     have hodd : Odd (((2 ^ (3 * n)) ^ 2 - 1) * ((2 ^ (3 * n)) ^ 3 + 1)) :=
       (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)).mul
         (Timmesfeld.Orders.odd_pow_add_one (by omega) (by norm_num))

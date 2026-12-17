@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.M12AscModel
 public import CFSG.GH74.M12.HypAsc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem mem_ascQ_conj (z c q : G) : q ∈ ascQ (c * z * c⁻¹) ↔ c⁻¹ * q *
 theorem ascQ_conj_eq (z c : G) :
     ascQ (c * z * c⁻¹) = (ascQ z).map (MulAut.conj c).toMonoidHom := by
   ext q
-  rw [mem_ascQ_conj, mem_map_conj_iff]
+  rw [mem_ascQ_conj, ffTorus_mem_map_conj_iff]
 
 theorem asc03Hyp_conj [Finite G] (hyp : Asc03Hyp G z) (c : G) : Asc03Hyp G (c * z * c⁻¹) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCInd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ theorem exists_minusPair (Q : QuadraticForm (ZMod 2) X)
   obtain ⟨a, haQ⟩ : ∃ a : X, Q a = 1 := by
     by_contra hno
     push Not at hno
-    have hQ0 : ∀ x, Q x = 0 := fun x => (zmod_two_cases (Q x)).resolve_right (hno x)
+    have hQ0 : ∀ x, Q x = 0 := fun x => (zmod2_cases (Q x)).resolve_right (hno x)
     have : ∀ x : X, x = 0 := fun x => hnd1 x (fun y => by
       rw [polar_eq Q, hQ0, hQ0, hQ0]; simp)
     have h1 : finrank (ZMod 2) X = 0 := by
@@ -53,11 +55,11 @@ theorem exists_minusPair (Q : QuadraticForm (ZMod 2) X)
   obtain ⟨b₀, hb₀⟩ : ∃ b₀ : X, polar Q a b₀ = 1 := by
     by_contra hno
     push Not at hno
-    exact ha0 (hnd1 a (fun y => (zmod_two_cases _).resolve_right (hno y)))
+    exact ha0 (hnd1 a (fun y => (zmod2_cases _).resolve_right (hno y)))
   by_contra hcon
   push Not at hcon
   have hQb : ∀ b, polar Q a b = 1 → Q b = 0 := fun b hb =>
-    (zmod_two_cases (Q b)).resolve_right (fun h1 => hcon a b ⟨haQ, h1, hb⟩)
+    (zmod2_cases (Q b)).resolve_right (fun h1 => hcon a b ⟨haQ, h1, hb⟩)
   have hQb₀ := hQb b₀ hb₀
   have hQA : ∀ c ∈ A, Q c = polar Q b₀ c := by
     intro c hc
@@ -65,7 +67,7 @@ theorem exists_minusPair (Q : QuadraticForm (ZMod 2) X)
       rw [polar_add_right, hb₀, (hmemA c).1 hc, add_zero]
     have h2 := hQb _ h1
     rw [QuadraticMap.map_add Q, hQb₀, zero_add] at h2
-    have := vec_add_self (polar Q b₀ c)
+    have := add_self_V (polar Q b₀ c)
     generalize Q c = u at h2 ⊢
     generalize polar Q b₀ c = w at h2 ⊢
     revert u w

@@ -42,7 +42,7 @@ theorem hyp51_edgeFrame (h4 : Thm4RBelow 3 n) (h5 : Thm5RBelowF 3 n)
   have htu : t ≠ u := fun h' => hJ.2.1 (eq_core_of_isUniqueInvolution hL hJ.1 (h' ▸ hu))
   have he1 : e ≠ 1 := fun h' => heE (h' ▸ Subgroup.one_mem _)
   have hBe : IsElemAbelian 2 (Subgroup.closure ({t, u, e} : Set Y)) :=
-    T8T.isElemAbelian_closure_three ht.sq hu.sq he2 ctu cte cue
+    ConnectedA2.isElemAbelian_closure_triple ht.sq hu.sq he2 ctu cte cue
   have hB8 : Nat.card ↥(Subgroup.closure ({t, u, e} : Set Y)) = 8 :=
     T8T.natCard_closure_three ht.sq hu.sq he2 ctu cte cue ht.ne_one hu.ne_one htu he1 heE
   have hBelow : CIT3Below (Nat.card Y) := by
@@ -133,7 +133,7 @@ theorem hyp51_edgeFrame (h4 : Thm4RBelow 3 n) (h5 : Thm5RBelowF 3 n)
       (S1916.normalizer_le_centralizer_of_isUniqueInvolution ht
         (Subgroup.le_normalizer (hR₀.1 hx)))
   obtain ⟨-, -, T, hTR, hTJ, hTN⟩ := id hJ
-  have hT : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ.1 hTR hTJ
+  have hT : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ.1 hTR hTJ
   have hTc : ∀ x ∈ T, x * (e' * e) = e' * e * x := fun x hx => hcent x
     (Subgroup.mem_centralizer_singleton_iff.mp
       (S1916.normalizer_le_centralizer_of_isUniqueInvolution ht (hTN hx)))

@@ -46,14 +46,6 @@ theorem OddConfig.sup_inf_le (h : OddConfig p L P T) : P ⊔ (T ⊓ L) ≤ L :=
 
 end Config
 
-theorem card_map_of_injOn {G G' : Type*} [Group G] [Group G'] (f : G →* G') (K : Subgroup G)
-    (hinj : ∀ x ∈ K, ∀ y ∈ K, f x = f y → x = y) : Nat.card (K.map f) = Nat.card K := by
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun x : K => (⟨f x, Subgroup.mem_map_of_mem f x.2⟩ : K.map f))
-    ⟨fun a b hab => Subtype.ext (hinj a a.2 b b.2 (congrArg Subtype.val hab)), ?_⟩)).symm
-  rintro ⟨_, x, hx, rfl⟩
-  exact ⟨⟨x, hx⟩, rfl⟩
-
 variable {A : Type} [Group A] {p : ℕ} {L P T : Subgroup A}
 
 theorem OddConfig.exists_model [Finite A] [hp : Fact p.Prime] (hp5 : 5 ≤ p)
@@ -102,8 +94,8 @@ theorem OddConfig.exists_model [Finite A] [hp : Fact p.Prime] (hp5 : 5 ≤ p)
     exact inv_mul_eq_one.mp h2
   have hinjS : ∀ x ∈ S₁, ∀ y ∈ S₁, π x = π y → x = y :=
     fun x hx y hy => hinj x (hS₁H₁ hx) y (hS₁H₁ hy)
-  have hcardŜ : Nat.card (S₁.map π) = Nat.card S₁ := card_map_of_injOn π S₁ hinjS
-  have hcardĤ : Nat.card (H₁.map π) = Nat.card H₁ := card_map_of_injOn π H₁ hinj
+  have hcardŜ : Nat.card (S₁.map π) = Nat.card S₁ := EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π S₁ hinjS
+  have hcardĤ : Nat.card (H₁.map π) = Nat.card H₁ := EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π H₁ hinj
   refine ⟨H₁.map π, S₁.map π, hS₁p.map π, ?_, Subgroup.map_mono hS₁H₁, ?_⟩
   ·
     have hq := Subgroup.card_eq_card_quotient_mul_card_subgroup Z

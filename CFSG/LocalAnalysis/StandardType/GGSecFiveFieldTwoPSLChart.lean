@@ -10,7 +10,7 @@ public section
 namespace CFSG.StandardType.FieldTwoPSL
 
 open CFSG.Assembly CFSG.LieType.Universal CFSG.StandardType.ClassicalPosition Matrix
-open CFSG.LieType.Steinberg (sl2Upper coe_sl2Upper)
+open CFSG.LieType.Steinberg (sl2Upper)
 open CFSG.StandardType.PsiDiagChar (sl2Diag coe_sl2Diag)
 open CFSG.StandardType.RankOneXfer (sl2UpperUniSub mem_sl2UpperUniSub_iff)
 
@@ -84,7 +84,7 @@ private theorem slChart_sl2Upper {F : Type} [Field F] {m : ℕ} (hm : 1 ≤ m) (
   refine SelectedRoot.SelPSU.eq_embM_of_entries (sl2Coords_injective hm) _ _ ?_ ?_
   · intro r s
     fin_cases r <;> fin_cases s <;>
-      simp [Matrix.transvection, coe_sl2Upper, sl2Coords_ne hm, (sl2Coords_ne hm).symm]
+      simp [Matrix.transvection, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, sl2Coords_ne hm, (sl2Coords_ne hm).symm]
   · intro x y hxy
     have hsingle : Matrix.single (sl2Coords m hm 0) (sl2Coords m hm 1) t x y = 0 := by
       rw [Matrix.single_apply, ite_eq_right]

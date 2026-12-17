@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch1Chief
 public import CFSG.Quasithin.H13.L32NLem1434
 public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.Quasithin.H13.L32AHStr
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -36,14 +40,6 @@ theorem isLocal_kz (h : Hyp147 G T L V) (h63 : Thm14_7_63) : quasithinIsLocal T 
   refine ⟨h.fsu.sylow.1, hC, (isSylowTwoOf_of_le h le_sup_right).2.2, ?_⟩
   rw [← hHK]
   exact hHz.1.2
-
-omit [Finite G] in
-private theorem mem_normalizer_inf' {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  exact fun x => ⟨fun hx => ⟨(hA x).mp hx.1, (hB x).mp hx.2⟩,
-    fun hx => ⟨(hA x).mpr hx.1, (hB x).mpr hx.2⟩⟩
 
 theorem lemma14_7_67_three (h : Hyp147 G T L V) (h63 : Thm14_7_63) (h36 : A36ForSQTK)
     (h1434 : Lemma1434One) : quasithinIsMaximalLocal T (kz T V) := by
@@ -85,10 +81,10 @@ theorem lemma14_7_67_three (h : Hyp147 G T L V) (h63 : Thm14_7_63) (h36 : A36For
         Fintype.card_fin]
       rfl
     · right
-      obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h3
-      rw [Nat.card_congr e3.toEquiv, card_SL_three_two']
+      obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h3
+      rw [Nat.card_congr e3.toEquiv, E9P2.FinL3.card_sl3]
   have hPI : (pCoreOf 2 I).relIndex I = Nat.card (↥I ⧸ CFSG.pCore 2 ↥I) := by
-    rw [Subgroup.relIndex, pCoreOf_subgroupOf]
+    rw [Subgroup.relIndex, subgroupOf_pCoreOf_eq]
     rfl
   rw [← hPI] at hidx
   set P := pCoreOf 2 I with hP
@@ -98,19 +94,19 @@ theorem lemma14_7_67_three (h : Hyp147 G T L V) (h63 : Thm14_7_63) (h36 : A36For
   have hKQ : kz T V ≤ Subgroup.normalizer (Q : Set G) :=
     (oTwoUpper_le _).trans (le_normalizer_pCoreOf 2 _)
   have hO2K : pCoreOf 2 (kz T V) ≤ Q :=
-    A4.pCoreOf_le_of_subnormal 2 (A4.subnormal_of_normal (oTwoUpper_le _)
+    A4.pCoreOf_le_of_subnormal 2 (A3.subnormal_of_normal (oTwoUpper_le _)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le _)).mpr
         (le_normalizer_oTwoUpper _)))
   have hKP : kz T V ⊓ P ≤ kz T V ⊓ Q := by
     refine le_inf inf_le_left (le_trans ?_ hO2K)
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun k hk => ?_)
       ((pCoreOf_isPGroup 2 I).to_le inf_le_right)
-    exact mem_normalizer_inf' (Subgroup.le_normalizer hk) (hKN hk)
+    exact mem_normalizer_inf_of (Subgroup.le_normalizer hk) (hKN hk)
   have h60 : Q.relIndex (kz T V) = 60 := by
-    rw [← A4.relIndex_sup_eq_of_le_normalizer' hKQ]
+    rw [← relIndex_sup_of_le_normalizer_ctl hKQ]
     exact relIndex_kz_sup h h63
   have hdvd : 60 ∣ P.relIndex (kz T V ⊔ P) := by
-    rw [A4.relIndex_sup_eq_of_le_normalizer' hKN, ← Subgroup.inf_relIndex_left,
+    rw [relIndex_sup_of_le_normalizer_ctl hKN, ← Subgroup.inf_relIndex_left,
       ← Subgroup.relIndex_mul_relIndex _ _ _ hKP inf_le_left, Subgroup.inf_relIndex_left, h60]
     exact Dvd.intro_left _ rfl
   have hle : kz T V ⊔ P ≤ I := sup_le hKI (pCoreOf_le 2 I)
@@ -136,7 +132,7 @@ theorem lemma14_7_67_three (h : Hyp147 G T L V) (h63 : Thm14_7_63) (h36 : A36For
   have hINK : I ≤ Subgroup.normalizer (kz T V : Set G) :=
     hIK.trans (sup_le Subgroup.le_normalizer (hPT.trans hTK))
   have hsn : IsSubnormal (kz T V) (I ⊔ T) :=
-    A4.subnormal_trans (A4.subnormal_of_normal hKI
+    IsSubnormal.trans (A3.subnormal_of_normal hKI
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hKI).mpr hINK)) (subnormal_of_mem_cComp hIc)
   exact hIc.2.2.2 (kz T V) hlt hC.1 hC.2.1 hsn
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAModels
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,32 +11,18 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecA
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
-theorem eq_of_two_pow_mul_odd {k l A B : ℕ} (hA : Odd A) (hB : Odd B)
-    (h : 2 ^ k * A = 2 ^ l * B) : k = l := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := congrArg (multiplicity 2) h
-  rw [Nat.multiplicity_mul (by positivity) hA.pos.ne',
-    Nat.multiplicity_mul (by positivity) hB.pos.ne',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hA; omega),
-    multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hB; omega)] at h1
-  simpa using h1
-
-theorem odd_two_pow_sub_one_of_pos {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_two_pow) ((Nat.even_pow' (by omega)).mpr even_two) odd_one
-
 theorem omegaPlus_orth_card_ne {n a : ℕ} (hn : 2 ≤ n) (ha : 1 ≤ a) :
     (2 ^ n * ((2 ^ n) ^ 2 - 1)) ^ 2 ≠ 2 ^ (2 * a) * ((2 ^ (2 * a)) ^ 2 - 1) := by
   intro h
   have hx : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
-  have hodd1 : Odd ((2 ^ (2 * n) - 1) ^ 2) := (odd_two_pow_sub_one_of_pos (by omega)).pow
+  have hodd1 : Odd ((2 ^ (2 * n) - 1) ^ 2) := (odd_two_pow_sub_one' (by omega)).pow
   have hodd2 : Odd ((2 ^ (2 * a)) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one_of_pos (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have h' : 2 ^ (2 * n) * (2 ^ (2 * n) - 1) ^ 2 = 2 ^ (2 * a) * ((2 ^ (2 * a)) ^ 2 - 1) := by
     rw [← h, hx]
     ring
-  have hna : n = a := by have := eq_of_two_pow_mul_odd hodd1 hodd2 h'; omega
+  have hna : n = a := by have := eq_of_pow_mul_odd hodd1 hodd2 h'; omega
   subst hna
   have h2 : (2 ^ (2 * n) - 1) ^ 2 = (2 ^ (2 * n)) ^ 2 - 1 :=
     Nat.eq_of_mul_eq_mul_left (by positivity) h'
@@ -53,9 +40,9 @@ theorem l3Wreath_orth_card_ne {a : ℕ} (ha : 1 < a) :
   intro h
   have hodd2 : Odd ((2 ^ (2 * a)) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one_of_pos (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have h' : 2 ^ 6 * 441 = 2 ^ (2 * a) * ((2 ^ (2 * a)) ^ 2 - 1) := by rw [← h]; norm_num
-  have h3 : a = 3 := by have := eq_of_two_pow_mul_odd (by decide) hodd2 h'; omega
+  have h3 : a = 3 := by have := eq_of_pow_mul_odd (by decide) hodd2 h'; omega
   subst h3
   norm_num at h
 
@@ -66,11 +53,6 @@ theorem card_fsuV_of_omegaPlus [IsMulCommutative ↥(fsuV T I)] {n : ℕ}
   obtain ⟨-, -, K, _, _, hK, π, hπ⟩ := h
   rw [card_eq_of_realizesVia_tensorPair hπ, hK, Fintype.card_fin, ← pow_mul]
   ring_nf
-
-theorem card_fsuV_of_l3Wreath [IsMulCommutative ↥(fsuV T I)] (h : Row711L3Wreath T L I) :
-    Nat.card ↥(fsuV T I) = 2 ^ 9 := by
-  obtain ⟨-, π, hπ⟩ := h
-  rw [card_eq_of_realizesVia_tensorPair hπ, Nat.card_zmod, Fintype.card_fin]
 
 theorem card_autOn_of_omegaPlus [IsMulCommutative ↥(fsuV T I)] {n : ℕ}
     (h : Row711OmegaPlus T L I n) :
@@ -118,7 +100,7 @@ theorem stmt10_1_0_of (h326 : TmpL6_3_2_6) (hnFF : AS_p696_notFF) :
       · rw [card_fsuV_of_omegaPlus hn] at hV
         have := Nat.pow_right_injective (le_refl 2) hV
         omega
-      · rw [card_fsuV_of_l3Wreath hw] at hV
+      · rw [H13.card_fsuV_wreath hw] at hV
         norm_num at hV
     · have hA := card_autOn_of_orth hOrth
       rcases hrow with ⟨n, hn⟩ | hw

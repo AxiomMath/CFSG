@@ -5,6 +5,12 @@ public import CFSG.Sporadic.Th.TableSpec
 public import Certificates.Data.RouteP.Bridge
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Control.Id
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -55,13 +61,6 @@ theorem bodyL_eq (g1 g2 : Table) (h : Nat) (b : LS) :
 @[expose] def stepL (g1 g2 : Table) (b : LS) (h : Nat) : LS :=
   if h < b.2.1.size then bodyL g1 g2 h b else b
 
-theorem foldl_fixedL {β : Type} (g : β → Nat → β) (b : β) :
-    ∀ l : List Nat, (∀ h ∈ l, g b h = b) → l.foldl g b = b
-  | [], _ => rfl
-  | h :: l, H => by
-    rw [List.foldl_cons, H h (List.mem_cons_self ..)]
-    exact foldl_fixedL g b l fun h' hh' => H h' (List.mem_cons_of_mem _ hh')
-
 theorem forIn_range'_breakL {β : Type} (f : Nat → β → β) (c : Nat → β → Prop)
     [∀ h b, Decidable (c h b)] (hmono : ∀ h h' b, h ≤ h' → ¬ c h b → ¬ c h' b) :
     ∀ (k s : Nat) (b : β),
@@ -75,14 +74,9 @@ theorem forIn_range'_breakL {β : Type} (f : Nat → β → β) (c : Nat → β 
     · simp only [hc, ite_true, pure_bind]
       exact forIn_range'_breakL f c hmono k (s + 1) (f s b)
     · simp only [hc, ite_false, pure_bind]
-      refine (foldl_fixedL _ b _ fun h hh => ?_).symm
+      refine (foldl_fixedT _ b _ fun h hh => ?_).symm
       rw [List.mem_range'_1] at hh
       exact ite_eq_right (hmono s h b (by omega) hc)
-
-theorem ite_pure_yieldL {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
 
 @[expose] def finalL (b : LS) : Table × Table × Table := (b.2.1, b.2.2, b.1)
 
@@ -90,7 +84,7 @@ theorem localBFS_eq_foldl (n root : Nat) (g1 g2 : Table) :
     localBFS n root g1 g2 = finalL ((List.range n).foldl (stepL g1 g2) (initL n root)) := by
   unfold localBFS
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-    ite_pure_yieldL, Nat.sub_zero,
+    ite_pure_yield, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one, Prod.eta]
   rw [List.range_eq_range']
   exact congrArg finalL (forIn_range'_breakL (β := LS) (fun h b => bodyL g1 g2 h b)
@@ -100,14 +94,10 @@ theorem localBFS_eq_foldl (n root : Nat) (g1 g2 : Table) :
 
 @[expose] def packPL (h l : Nat) : UInt32 := UInt32.ofNat (h ||| (l <<< 30))
 
-theorem toNat_ofNat_ltL {k : Nat} (hk : k < 2 ^ 32) : (UInt32.ofNat k).toNat = k := by
-  rw [UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hk
-
 theorem ofNat_ne_none32L {k : Nat} (hk : k + 1 < 2 ^ 32) : UInt32.ofNat k ≠ none32 () := by
   intro h
   have h1 := congrArg UInt32.toNat h
-  rw [toNat_ofNat_ltL (by omega)] at h1
+  rw [toNat_ofNat_lt (by omega)] at h1
   have h2 : (none32 ()).toNat = 4294967295 := rfl
   rw [h2] at h1
   omega
@@ -124,15 +114,10 @@ structure RelL (n : Nat) (s : BS) (b : LS) : Prop where
   nodup : s.pts.Nodup
   lt : ∀ p ∈ s.pts, p < n
 
-theorem length_le_of_nodupL {n : Nat} {l : List Nat} (hl : l.Nodup) (h : ∀ p ∈ l, p < n) :
-    l.length ≤ n := by
-  have := hl.length_le_of_subset (l₂ := List.range n) fun p hp => List.mem_range.2 (h p hp)
-  simpa using this
-
 theorem letterL_rel {n : Nat} (hn : n < 2 ^ 32) {g : Table} {F : Nat → Nat → Nat} {l : Nat}
     {s : BS} {b : LS} (hs : RelL n s b) {h p : Nat} (hg : ap g p = F l p) (hq : F l p < n) :
     RelL n (BS.letter F h p s l) (letterL g (l <<< 30) h p b) := by
-  have hlen : s.pts.length ≤ n := length_le_of_nodupL hs.nodup hs.lt
+  have hlen : s.pts.length ≤ n := length_le_of_nodupT hs.nodup hs.lt
   have hv := hs.pos _ hq
   unfold BS.letter letterL
   rw [hg]
@@ -177,16 +162,13 @@ theorem letterL_rel {n : Nat} (hn : n < 2 ^ 32) {g : Table} {F : Nat → Nat →
       · rw [List.mem_singleton] at hq'
         exact hq' ▸ hq
 
-theorem getD_memL {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 theorem ap_mapOfNatL {n : Nat} (hn : n < 2 ^ 32) {l : List Nat} (hl : ∀ p ∈ l, p < n)
     {h : Nat} (hh : h < l.length) : ap ((l.map UInt32.ofNat).toArray) h = l.getD h 0 := by
   unfold ap
   rw [getElem!_pos _ h (by simpa using hh)]
   simp only [List.getElem_toArray, List.getElem_map]
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hh, Option.getD_some,
-    toNat_ofNat_ltL (Nat.lt_trans (hl _ (List.getElem_mem hh)) hn)]
+    toNat_ofNat_lt (Nat.lt_trans (hl _ (List.getElem_mem hh)) hn)]
 
 theorem stepL_rel {n : Nat} (hn : n < 2 ^ 32) {g1 g2 : Table}
     (h1 : ∀ x < n, ap g1 x < n) (h2 : ∀ x < n, ap g2 x < n) {s : BS} {b : LS}
@@ -200,7 +182,7 @@ theorem stepL_rel {n : Nat} (hn : n < 2 ^ 32) {g1 g2 : Table}
       rw [hs.pts]
       exact ap_mapOfNatL hn hs.lt hh
     rw [hap]
-    have hp := hs.lt _ (getD_memL hh)
+    have hp := hs.lt _ (getD_mem hh)
     simp only [List.foldl_cons, List.foldl_nil]
     have e1 : ap g1 (s.pts.getD h 0) = lF g1 g2 1 (s.pts.getD h 0) := by simp [lF]
     have e2 : ap g2 (s.pts.getD h 0) = lF g1 g2 2 (s.pts.getD h 0) := by simp [lF]
@@ -236,14 +218,6 @@ theorem runL_rel {n root : Nat} (hn : n < 2 ^ 32) (hr : root < n) {g1 g2 : Table
       List.foldl_cons, List.foldl_nil]
     exact stepL_rel hn h1 h2 ih k
 
-theorem getD_idxOfL {l : List Nat} {q : Nat} (hq : q ∈ l) : l.getD (l.idxOf q) 0 = q := by
-  simp [List.getD_eq_getElem?_getD, List.idxOf_lt_length_of_mem hq]
-
-theorem idxOf_getDL {l : List Nat} (hnd : l.Nodup) {k : Nat} (hk : k < l.length) :
-    l.idxOf (l.getD k 0) = k := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  exact List.Nodup.idxOf_getElem hnd k hk
-
 private theorem treePar_eq (x : Nat) : treePar x = x &&& 0x3FFFFFFF := rfl
 
 private theorem treeLab_eq (x : Nat) : treeLab x = x >>> 30 := rfl
@@ -272,7 +246,7 @@ theorem treeCheck_of {n : Nat} (hn : n < 2 ^ 30) (h0 : 0 < n) {g1 g2 : Table}
   have hmem : ∀ x < n, x ∈ s.pts := by
     refine hall (· ∈ s.pts) ?_ ?_
     · rw [← hok.root]
-      exact getD_memL hok.pos
+      exact getD_mem hok.pos
     · intro x hx
       exact ⟨by simpa [lF] using hcl x hx 1 (by simp), by simpa [lF] using hcl x hx 2 (by simp)⟩
   have hlen : s.pts.length = n := by
@@ -286,14 +260,14 @@ theorem treeCheck_of {n : Nat} (hn : n < 2 ^ 30) (h0 : 0 < n) {g1 g2 : Table}
     exact ap_mapOfNatL hn32 hok.lt (by omega)
   have hpos : ∀ x < n, ap b.1 x = s.pts.idxOf x := fun x hx => by
     unfold ap
-    rw [hrel.pos x hx, ite_eq_left (hmem x hx), toNat_ofNat_ltL]
+    rw [hrel.pos x hx, ite_eq_left (hmem x hx), toNat_ofNat_lt]
     have := List.idxOf_lt_length_of_mem (hmem x hx)
     omega
   have hpl : ∀ k < n, ((b.2.2)[k]!).toNat = s.par.getD k 0 ||| (s.lab.getD k 0 <<< 30) := by
     intro k hk
     rw [hrel.pl, getElem!_pos _ k (by simp [hok.len_par, hok.len_lab, hlen, hk])]
     simp only [List.getElem_toArray, List.getElem_zipWith, packPL]
-    rw [toNat_ofNat_ltL]
+    rw [toNat_ofNat_lt]
     · simp [List.getD_eq_getElem?_getD, hok.len_par, hok.len_lab, hlen, hk]
     · by_cases hk0 : k = 0
       · subst hk0
@@ -319,10 +293,10 @@ theorem treeCheck_of {n : Nat} (hn : n < 2 ^ 30) (h0 : 0 < n) {g1 g2 : Table}
   unfold CFSG.Sporadic.Th.Native.treeOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   refine ⟨⟨h0, by rw [hpts 0 h0, hok.root]⟩, ?_⟩
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro k _ hk
   have hkl : k < s.pts.length := by omega
-  have hkmem := getD_memL hkl
+  have hkmem := getD_mem hkl
   have hkn := hok.lt _ hkmem
   unfold treeCheckAt
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Bool.or_eq_true]
@@ -333,10 +307,10 @@ theorem treeCheck_of {n : Nat} (hn : n < 2 ^ 30) (h0 : 0 < n) {g1 g2 : Table}
   · rw [hpos _ hkn, idxOf_getDL hok.nodup hkl]
   · rw [hpos _ ha, ← hlen]; exact List.idxOf_lt_length_of_mem (hmem _ ha)
   · rw [hpos _ ha, hpts _ (by rw [← hlen]; exact List.idxOf_lt_length_of_mem (hmem _ ha)),
-      getD_idxOfL (hmem _ ha)]
+      getD_idxOfT (hmem _ ha)]
   · rw [hpos _ hb, ← hlen]; exact List.idxOf_lt_length_of_mem (hmem _ hb)
   · rw [hpos _ hb, hpts _ (by rw [← hlen]; exact List.idxOf_lt_length_of_mem (hmem _ hb)),
-      getD_idxOfL (hmem _ hb)]
+      getD_idxOfT (hmem _ hb)]
   · by_cases hk0 : k = 0
     · exact Or.inl hk0
     · right

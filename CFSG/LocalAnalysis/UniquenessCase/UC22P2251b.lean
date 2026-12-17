@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.Quasithin.EmptyFaithful.S146zXGIdent
 import CFSG.Quasithin.H13.KG14726Alt
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.A5Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S22c
 
 public section
 
@@ -42,7 +45,7 @@ omit [Finite X] in
 theorem isSimpleGroup (h : LayerShape22 X) : IsSimpleGroup X := by
   rcases h with ⟨n, hn, h⟩ | h
   · exact P22y.isSimpleGroup_of_isL2Ev h hn
-  · exact PartTwo.isSimpleGroup_of_isL3 h
+  · exact PartTwo.s168e3_isSimpleGroup_of_isL3 h
 
 omit [Finite X] in
 theorem center_eq_bot (h : LayerShape22 X) : center X = ⊥ := by
@@ -99,23 +102,13 @@ theorem card [Finite X] (h : BadShape22 X) : Nat.card X = 60 ∨ Nat.card X = 16
     norm_num
   · exact Or.inr (PartTwo.card_eq_of_isL3 h)
 
-theorem nonempty_mulEquiv_alt_five_of_isL2Ev_two (h : IsL2Ev X 2) :
-    Nonempty (X ≃* alternatingGroup (Fin 5)) := by
-  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := P22y.exists_equiv_sl2 h
-  have := Fintype.ofFinite F
-  have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  have hcard : Fintype.card F = Fintype.card (GaloisField 2 2) := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, GaloisField.card 2 2 two_ne_zero]
-  obtain ⟨e₂⟩ := CFSG.Quasithin.S146zX.nonempty_mulEquiv_sl_two_four_of_alt_five
-  exact ⟨e.trans ((P22s.slMapEquiv (FiniteField.ringEquivOfCardEq hcard)).trans e₂)⟩
-
 theorem card_mulAut_dvd [Finite X] (h : BadShape22 X) :
     Nat.card (MulAut X) ∣ 120 ∨ Nat.card (MulAut X) ∣ 336 := by
   rcases h with h | h
-  · obtain ⟨e⟩ := nonempty_mulEquiv_alt_five_of_isL2Ev_two h
+  · obtain ⟨e⟩ := P2251f.nonempty_mulEquiv_alt_five h
     left
     rw [Nat.card_congr (MulAut.congr e).toEquiv,
-      CFSG.Quasithin.H13.KG14726.card_mulAut_alternatingGroup (by norm_num) (by norm_num)]
+      GLTheoremB.MovingAround.Input236gt.card_mulAut_alt (by norm_num) (by norm_num)]
     decide
   · exact Or.inr (PartTwo.card_mulAut_dvd_of_isL3 h)
 
@@ -197,14 +190,6 @@ theorem card_of_bad {Z : Type} [Group Z] [Finite Z] (h : FactorShape22 Z)
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
 
-theorem normal_commutator_subgroupOf (Y : Subgroup X) : (⁅Y, Y⁆.subgroupOf Y).Normal := by
-  have h : ⁅Y, Y⁆.subgroupOf Y = commutator ↥Y := by
-    apply Subgroup.map_injective Y.subtype_injective
-    rw [Subgroup.map_subtype_commutator, Subgroup.subgroupOf_map_subtype,
-      inf_eq_left.2 (Subgroup.commutator_le_self Y)]
-  rw [h]
-  infer_instance
-
 theorem ker_eq_bot_of_layerShape {Y : Type} [Group Y] [Finite X] (hX : commutator X = ⊤)
     (hO : CFSG.pCore 2 X = ⊥) (ψ : X →* Y) (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ center X)
     (hY : LayerShape22 Y) : ψ.ker = ⊥ := by
@@ -250,7 +235,7 @@ theorem uc22p2251b_isComponentOf (D : Data G) {m : ℕ} {Nb : Fin m → Subgroup
     (hNb : NbarSplit D Nb) (i : Fin m) (hi : ¬ IsL2Ev ↥(Nb i) 1) : IsComponentOf ⁅Nb i, Nb i⁆ ⊤ := by
   refine ⟨le_top, ?_, (layerShape_commutator (hNb.2 i) hi).isQuasisimple⟩
   exact CFSG.Open.IsSubnormal.of_mathlib (Subgroup.IsSubnormal.step _ _ (Subgroup.commutator_le_self _)
-    (P22k8.isSubnormal_nb D hNb i) (normal_commutator_subgroupOf (Nb i)))
+    (P22k8.isSubnormal_nb D hNb i) (ggRCS_commutator_subgroupOf_normal (Nb i)))
 
 theorem uc22p2251b_exists_lift (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h119 : R119W D)
     (hU : ¬ IsTI D.U) {Lb : Subgroup (MBar D.M D.U)} (hLb : IsComponentOf Lb ⊤) (hsh : LayerShape22 ↥Lb) :

@@ -5,6 +5,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.GLS.C3.Layer1.P34RealCtx
 public import CFSG.GH74.GLS.C3.Layer1.Thm1A7Loc
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P38Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ theorem exists_mem_zpowers_of_commute_of_autLevelC' {X A : Type} [Group X] [Fini
   let e : ↥P ≃* ↥(P.map φ) := (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
   obtain ⟨n, hn3, hn⟩ := hdih
   have hdihB : ∃ n : ℕ, 3 ≤ n ∧ IsDihedralTwoGroup ↥(P.map φ) n :=
-    ⟨n, hn3, isDihedralTwoGroup_of_equiv e.symm hn⟩
+    ⟨n, hn3, P34Real.isDihedralTwoGroup_of_equiv' e.symm hn⟩
   have hf₀1 : φ f₀ ≠ 1 := fun h => hf₀out (h ▸ (innAut A).one_mem)
   have hff : f₀ * f₀ = 1 := by
     have := pow_orderOf_eq_one f₀
@@ -141,7 +143,7 @@ theorem Env31.hPker (E : Env31 x y K T f z) :
     exact hφ
   have h3 := E.hcen h2
   have h4 : (⟨p, hpK⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-  have h5 : p ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
+  have h5 : p ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
   have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K E.hPK.isPGroup
   have h7 : p ∈ (T ⊓ K) ⊓ pPrimeCoreOf 2 K := ⟨hpP, h5⟩
   rw [h6, Subgroup.mem_bot] at h7
@@ -247,11 +249,11 @@ theorem Env31.hCTP (E : Env31 x y K T f z) :
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hPC, inf_eq_left.2 E.hKC]
     exact h
   have hSyl : IsSylowOf 2 (((T ⊓ K).subgroupOf C).map φ) (innAut (kBar K)) := by
-    have := isSylowOf_map_hom φ hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map φ hSylK
     rwa [hφ, map_actHom_K E.hKC E.hKN] at this
   have hdih : ∃ n : ℕ, 3 ≤ n ∧ IsDihedralTwoGroup ↥((T ⊓ K).subgroupOf C) n := by
     obtain ⟨n, hn3, hn⟩ := E.hdih
-    exact ⟨n, hn3, isDihedralTwoGroup_of_equiv (Subgroup.subgroupOfEquivOfLe hPC) hn⟩
+    exact ⟨n, hn3, P34Real.isDihedralTwoGroup_of_equiv' (Subgroup.subgroupOfEquivOfLe hPC) hn⟩
   have hzu : ∀ w ∈ (T ⊓ K).subgroupOf C, (∀ p ∈ (T ⊓ K).subgroupOf C, w * p = p * w) →
       w = 1 ∨ w = ⟨z, E.hTC E.hzP.1⟩ := by
     intro w hw hwc
@@ -283,7 +285,7 @@ theorem Env31.hCTP (E : Env31 x y K T f z) :
       show φ _ * φ _ = φ _ * φ _
       rw [← map_mul, ← map_mul, hzfC]
     exact (Commute.zpow_zpow this i j).eq
-  obtain ⟨a, ha, b, hb, hab⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hresult
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hresult
   have hzz : φ ⟨z, E.hTC E.hzP.1⟩ * φ ⟨z, E.hTC E.hzP.1⟩ = 1 := by
     rw [← map_mul]
     have : (⟨z, E.hTC E.hzP.1⟩ : ↥C) * ⟨z, E.hTC E.hzP.1⟩ = 1 := Subtype.ext E.hz2'
@@ -292,8 +294,8 @@ theorem Env31.hCTP (E : Env31 x y K T f z) :
     rw [← map_mul]
     have : (⟨f, hfC⟩ : ↥C) * ⟨f, hfC⟩ = 1 := Subtype.ext E.hf2'
     rw [this, map_one]
-  have hza : a = 1 ∨ a = φ ⟨z, E.hTC E.hzP.1⟩ := Thm1P310.eq_one_or_eq_of_mem_zpowers hzz ha
-  have hfb : b = 1 ∨ b = φ ⟨f, hfC⟩ := Thm1P310.eq_one_or_eq_of_mem_zpowers hff hb
+  have hza : a = 1 ∨ a = φ ⟨z, E.hTC E.hzP.1⟩ := eq_one_or_eq_of_mem_zpowers_of_mul_self hzz ha
+  have hfb : b = 1 ∨ b = φ ⟨f, hfC⟩ := eq_one_or_eq_of_mem_zpowers_of_mul_self hff hb
   have hker : ∀ g : G, g ∈ T → ∀ hg : g ∈ C, φ ⟨g, hg⟩ = 1 → g ∈ T ⊓ CxK x K := by
     intro g hgT hg h1
     have h2 : (⟨g, hg⟩ : ↥C) ∈ (Back.actHom E.hKN).ker := h1

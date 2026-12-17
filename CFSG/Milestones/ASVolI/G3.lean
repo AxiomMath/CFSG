@@ -56,11 +56,6 @@ open CFSG.Open CFSG.ASVolI.ChG
               fixingSubgroup (MulAut V) (spanPts (Δ ⟨0, hs⟩) : Set V))) ∧
         8 ≤ Nat.card (spanPts (Δ ⟨0, hs⟩))
 
-private theorem isElemAbelian_two_of_isElemAbelian2 {V : Type} [CommGroup V]
-    {A : Subgroup (MulAut V)} (h : CFSG.Quasithin.IsElemAbelian2 A) :
-    CFSG.Open.IsElemAbelian 2 A :=
-  ⟨⟨⟨fun a b => Subtype.ext (h.1 a.1 a.2 b.1 b.2)⟩⟩, fun x hx => h.2 x hx⟩
-
 theorem as_G_3_1 : G_3_1 := by
   intro V _ _ hV Gm hO2 Δ₀ hne hcard hinv htrans hrel s hs Δ hdisj hunion hneΔ hGinv hGtrans
   obtain ⟨⟨h1, h2, h3, h4, h5, h6, h7⟩, ⟨hB1, hB2, hB3, hB4⟩, hC⟩ :=

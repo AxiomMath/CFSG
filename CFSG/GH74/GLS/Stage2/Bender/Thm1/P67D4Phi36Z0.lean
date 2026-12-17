@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KGD.D4T36Plane
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,7 +75,7 @@ theorem d4_phi36_Z0_trivial {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : T
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine d4Q_exists_ne_one_ker_of_card_sq hp hEcard χ fun q => ?_
+    refine exists_ne_one_ker hp hEcard χ fun q => ?_
     have h1 : rootDiagUnit TwistTag.D4.tag (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hEexp q q.2)

@@ -90,7 +90,7 @@ theorem seitzHyperGamma_eq_top_of_l364 {K : Type} [Group K] [Finite K]
     by_cases hL : LiftsCommute (E.map (modelAut θ))
     · exact gen_toral (by rw [hK]; norm_num) _ hE' hc' hb hL
     · exact CFSG.HardMathSupport.Dickson.Sec6.Heis.heisP hK hE' hc' hb hL
-  exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf (isPGroup_of_isElemAbelian hE)
+  exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     θ (closure_hyperLiftSet_of_genP hE' hc' hgen)
 
 @[expose] def SeitzCoverCubeRest4 : Prop :=

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTU5
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabG2
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabSmallF
 public import CFSG.ClassicalInvolution.Q3.Q3MTG2Chart
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,10 +21,6 @@ open scoped MatrixGroups
 
 
 section Core
-
-theorem natCard_galoisField_three_one : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
 
 theorem eq_of_isMaxPGroup_le_normalizer_g2_three :
     ∀ Q ∈ fundamentalSubgroups StatedLieTag.G2 (modelUniv StatedLieTag.G2 0 3 1 Fact.out).D,
@@ -43,7 +40,7 @@ theorem eq_of_isMaxPGroup_le_normalizer_g2_three :
           T ≤ conjSub g Q → IsPGroup 2 T → R ≤ T → T = R) →
         R ≤ Subgroup.normalizer (Q : Set ↥(adjointGroup Tag.G2 (GaloisField 3 1))) →
         conjSub g Q = Q
-  have h3 := natCard_galoisField_three_one
+  have h3 := Q3Z.natCard_galoisField_three
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by
     rw [h3]
     decide
@@ -88,7 +85,7 @@ theorem g2_omegaStarNbr_nonempty_three (M : Ih8Model 3 1 Ω .G2 0 e)
     RouteD.G2D4.injective_of_ker_le_center hp2 (Or.inl rfl) 0 he M.ψ M.ker_le_center
   obtain rfl : e = 1 := M.exp_eq_f (by decide)
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by
-    rw [natCard_galoisField_three_one]
+    rw [Q3Z.natCard_galoisField_three]
     decide
   obtain ⟨K₀, hK₀⟩ := hne
   obtain ⟨R, hR, -⟩ := (M.mem_iff K₀).mp hK₀

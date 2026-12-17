@@ -76,7 +76,7 @@ theorem card_le_four_of_fix_three (hF : Fintype.card F = 4)
       exact Subgroup.mem_bot.2 (eq_one_of_fix fun v => hfix g hg v (by rw [hUt]; trivial))
     rw [hY, Subgroup.card_bot]
     norm_num
-  · obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hUt)
+  · obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hUt)
     have hfull : U ⊔ Submodule.span F {x} = ⊤ := by
       apply Submodule.eq_top_of_finrank_eq
       have h1 := finrank_lt_sup_span hx
@@ -123,7 +123,7 @@ theorem sp4PlaneFixFact_holds : Sp4PlaneFixFact := by
       have h1 := finrank_top F (Fin 2 ⊕ Fin 2 → F)
       rw [← h, hW2, Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin] at h1
       omega
-    obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hWt)
+    obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hWt)
     let Y : Subgroup ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) :=
       { carrier := {g | g ∈ X ∧ mat g *ᵥ x = x}
         one_mem' := ⟨X.one_mem, one_mulVec x⟩

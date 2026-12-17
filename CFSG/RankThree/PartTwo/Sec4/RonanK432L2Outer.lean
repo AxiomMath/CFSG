@@ -7,6 +7,7 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeSL2Sections
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
 
 public section
 
@@ -42,60 +43,16 @@ theorem three_dvd_of_card_relations {N N₀ i g a : ℕ} (ha : 2 ≤ a) (_hg : 0
 open CFSG.GorensteinWalter CFSG.RankThree.PartTwo.KFacts
   CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 
-theorem card_psl2_mul_gcd (F : Type) [Field F] [Finite F] :
-    Nat.card (PSL2 F) * Nat.gcd 2 (Nat.card F - 1) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  by_cases hodd : Odd (Nat.card F)
-  · have h2 : Nat.gcd 2 (Nat.card F - 1) = 2 := by
-      obtain ⟨k, hk⟩ := hodd
-      rw [hk]
-      simp
-    rw [h2]
-    exact CFSG.Semidihedral.AllPrime.SL2Sections.card_psl2_mul_two hodd
-  · have : Fintype F := Fintype.ofFinite F
-    set p := ringChar F with hp
-    have hpr : p.Prime := CharP.char_is_prime F p
-    obtain ⟨n, -, hn⟩ := FiniteField.card F p
-    have hcard : Nat.card F = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-    have hp2 : p = 2 := by
-      by_contra h
-      apply hodd
-      rw [hcard]
-      exact Odd.pow (hpr.odd_of_ne_two h)
-    have : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-    have hGF : Nat.card (GaloisField 2 n) = 2 ^ (n : ℕ) := GaloisField.card 2 n n.ne_zero
-    have eF : F ≃+* GaloisField 2 n :=
-      FiniteField.ringEquivOfCardEq (by
-        rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hcard, hGF, hp2])
-    have h1 : Nat.card (PSL2 F) = Nat.card (PSL2 (GaloisField 2 n)) :=
-      Nat.card_congr (psl2RingEquiv eF).toEquiv
-    have h2 : Nat.gcd 2 (Nat.card F - 1) = 1 := by
-      have hpos : 1 ≤ Nat.card F := Nat.card_pos
-      have hev : Nat.card F % 2 = 0 := by
-        have := Nat.not_odd_iff.mp hodd
-        omega
-      have hodd1 : Odd (Nat.card F - 1) := by
-        rw [Nat.odd_iff]
-        omega
-      exact Nat.coprime_two_left.mpr hodd1
-    rw [h2, mul_one, h1, CFSG.Walter.psl2_even_card n.ne_zero, hcard, hp2]
-
 
 section Outer
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem isInnerAut_of_mem_range_pglAction {α : MulAut (PSL2 K)} (hD : α ∈ (pglAction K).range)
-    (h3 : α ^ 3 = 1) : α ∈ (MulAut.conj : PSL2 K →* MulAut (PSL2 K)).range := by
-  obtain ⟨g, rfl⟩ := hD
-  have hg : g ^ 3 = 1 := pglAction_injective (by rw [map_pow, h3, map_one])
-  obtain ⟨x, hx⟩ := exists_toPGL_eq_of_pow_odd (by decide : Odd 3) hg
-  exact ⟨x, by rw [← hx, pglAction_toPGL]⟩
-
 theorem outerRow_psl2 : OuterRow (PSL2 K) := by
   intro _ α hα3 hout hwc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ := psl2_center_eq_bot K
-  have hD : α ∉ (pglAction K).range := fun hD => hout (isInnerAut_of_mem_range_pglAction hD hα3)
+  have hD : α ∉ (pglAction K).range := fun hD => hout (Res413Cover.mem_range_conj_of_mem_range_pglAction hD hα3)
   have hord : orderOf α = 3 := orderOf_eq_prime hα3 fun h1 => hout ⟨1, by rw [h1]; simp⟩
   have hfield := isField_psl2_of_orderOf_prime Nat.prime_three hord hD
   obtain ⟨τ, hτ3, d, hd⟩ := exists_fixed_iff_of_isField hfield hα3
@@ -135,8 +92,8 @@ theorem outerRow_psl2 : OuterRow (PSL2 K) := by
         obtain ⟨k, hk⟩ := h1
         rw [hk]; simp
       rw [e1, e2]
-  have hc1 := card_psl2_mul_gcd K
-  have hc0 := card_psl2_mul_gcd (GH74.GLS.IVK.fixedField τ)
+  have hc1 := Item434RowsProof.SeitzL2.card_psl2_mul_gcd K
+  have hc0 := Item434RowsProof.SeitzL2.card_psl2_mul_gcd (GH74.GLS.IVK.fixedField τ)
   rw [hg, ← hq] at hc1
   rw [← hcardStab] at hc0
   have hN : Nat.card (PSL2 K) = Nat.card Stab * Stab.index := (Subgroup.card_mul_index Stab).symm

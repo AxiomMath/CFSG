@@ -5,8 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec5L6
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Lower
 public import CFSG.Quasithin.Background.B3Four2
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B3Q
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -96,7 +97,7 @@ theorem eq_map_urad (F : Frame125 T L V) (hV : IsElemAbelian 2 V) {K : Subgroup 
   have h1 : ∀ u ∈ E, IsUpperTri u := by
     intro u hu
     have hmem : psiL F u ∈ autOn T V := A4.autOn_mono hKT hu
-    obtain ⟨t, htN, htT, hta⟩ := mem_autOn_iff_exists.mp hmem
+    obtain ⟨t, htN, htT, hta⟩ := FLc.mem_autOn_iff.mp hmem
     obtain ⟨u', hu', hact⟩ := F.borel t htT
     have heq : psiL F u' = psiL F u := by
       rw [← hta]
@@ -218,7 +219,7 @@ theorem gammaCheck_eq_top (F : Frame125 T L V) (hV : IsElemAbelian 2 V) {K : Sub
     simp at this
   have hv₁ : IntMod.mk hV v₁ ∈
       fixV (Subgroup.zpowers (psiI F hV (S125L7m.Ub ![1, 0, 0, 0]))) := by
-    refine S125L6a.mem_fixV_zpowers_iff.2 ((psiI_fix_iff F hV _ _).2 ?_)
+    refine mem_fixV_zpowers_iff_apply.2 ((psiI_fix_iff F hV _ _).2 ?_)
     change JonesParshall.wedgeRep _ (Multiplicative.toAdd (F.e v₁)) = Multiplicative.toAdd (F.e v₁)
     rw [hv₁def, MulEquiv.apply_symm_apply, toAdd_ofAdd]
     exact coordSub_le_fixSub _ hlamS
@@ -232,7 +233,7 @@ theorem gammaCheck_eq_top (F : Frame125 T L V) (hV : IsElemAbelian 2 V) {K : Sub
       have h1' : IntMod.mk hV v₂ = 1 := h1
       rw [h1']
       exact Subgroup.one_mem _
-    · refine hX c hc0 (S125L6a.mem_fixV_zpowers_iff.2 ((psiI_fix_iff F hV _ _).2 ?_))
+    · refine hX c hc0 (mem_fixV_zpowers_iff_apply.2 ((psiI_fix_iff F hV _ _).2 ?_))
       change JonesParshall.wedgeRep _ (Multiplicative.toAdd (F.e v₂)) =
         Multiplicative.toAdd (F.e v₂)
       rw [hv₂def, MulEquiv.apply_symm_apply, toAdd_ofAdd, S125ZV.wedgeRep_apply]
@@ -257,7 +258,7 @@ theorem commutator_eq_V6 (F : Frame125 T L V) {K : Subgroup G}
   · rw [Subgroup.commutator_le]
     intro g hg k hk
     have hmem : conjAct V ⟨k, hKN hk⟩ ∈ autOn K V :=
-      mem_autOn_iff_exists.mpr ⟨k, hKN hk, hk, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨k, hKN hk, hk, rfl⟩
     rw [hAeq] at hmem
     obtain ⟨u, ⟨b, hb⟩, hu⟩ := hmem
     set v : ↥V := ⟨g, hg⟩
@@ -279,7 +280,7 @@ theorem commutator_eq_V6 (F : Frame125 T L V) {K : Subgroup G}
     rw [S125Ir.mem_coordOf]
     have hmem : psiL F (S125L7m.Ub (S125L7m.bsrc l)) ∈ autOn K V :=
       hAeq ▸ Subgroup.mem_map_of_mem _ (S125L7m.Ub_mem _)
-    obtain ⟨k, hkN, hk, hku⟩ := mem_autOn_iff_exists.mp hmem
+    obtain ⟨k, hkN, hk, hku⟩ := FLc.mem_autOn_iff.mp hmem
     set v₀ : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single (S125L7m.src l) 1))
     have he : F.e.symm (Multiplicative.ofAdd (Pi.single l 1)) =
         v₀ * (psiL F (S125L7m.Ub (S125L7m.bsrc l)) v₀)⁻¹ := by
@@ -291,24 +292,6 @@ theorem commutator_eq_V6 (F : Frame125 T L V) {K : Subgroup G}
       exact S125L7m.single_eq_comm l hl
     rw [he, ← hku, hcomm v₀ k hk]
     exact Subgroup.commutator_mem_commutator v₀.2 hk
-
-omit [Finite G] in
-theorem commutator_le_left' {H K : Subgroup G} (hK : K ≤ Subgroup.normalizer (H : Set G)) :
-    ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  have h1 : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.1 (hK hk) h⁻¹).1 (H.inv_mem hh)
-  rw [commutatorElement_def, show h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) by group]
-  exact H.mul_mem hh h1
-
-omit [Finite G] in
-theorem commutator_le_right' {H K : Subgroup G} (hH : H ≤ Subgroup.normalizer (K : Set G)) :
-    ⁅H, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  have h1 : h * k * h⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (hH hh) k).1 hk
-  rw [commutatorElement_def]
-  exact K.mul_mem h1 (K.inv_mem hk)
 
 omit [Finite G] in
 theorem V6_ne_bot (F : Frame125 T L V) : F.V6 ≠ ⊥ := by
@@ -437,7 +420,7 @@ theorem comm_eq_bot (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
     have hTI := hE.tiSet.2 g hgM hgN
     apply V6_ne_bot F
     rw [eq_bot_iff, ← hTI, ← hc]
-    exact le_inf (commutator_le_left' (hgT.trans hf.T_le)) (commutator_le_right' hVN)
+    exact le_inf (commutator_le_left_of_le_normalizer (hgT.trans hf.T_le)) (commutator_le_right_of_le_normalizer hVN)
   apply hne
   have hVg : conjSubgroup V g = V := by
     ext x

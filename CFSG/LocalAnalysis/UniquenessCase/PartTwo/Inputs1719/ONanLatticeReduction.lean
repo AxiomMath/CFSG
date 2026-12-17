@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20b
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Defs
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,12 +90,6 @@ theorem onl_calNIn_of_chain {G : Type} [Group G] {S M H : Subgroup G} (hSM : S �
     · exact absurd rfl hXY.ne
     · rfl
 
-theorem onl_isSolvable_of_card {G : Type} [Group G] [Finite G] {a : ℕ}
-    (h : Nat.card G = 2 ^ a * 3) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := a) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h, pow_one])
-
 @[expose] def onl_Concl (Y : Type) [Group Y] (S : Subgroup Y) : Prop :=
   ∃ H₁ H₂ M₁ M₂ : Subgroup Y, S ≤ H₁ ∧ S ≤ H₂ ∧ H₁ ⊔ H₂ = ⊤ ∧
     3 ∣ Nat.card ↥H₁ ∧ 3 ∣ Nat.card ↥H₂ ∧
@@ -122,7 +117,7 @@ theorem onl_concl_of_model {Γ : Type} [Group Γ] [Finite Γ] {U B C P : Subgrou
     with hpl
   have hα : ∀ t ∈ S, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (SporB.le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   have hnorm : ∀ X : Subgroup Γ,
       (∀ α : MulAut Γ, U.map α.toMonoidHom = U → X.map α.toMonoidHom = X) →
       S ≤ Subgroup.normalizer (pl X : Set Y) := fun X hX t ht =>
@@ -179,7 +174,7 @@ theorem onl_concl_of_model {Γ : Type} [Group Γ] [Finite Γ] {U B C P : Subgrou
     have hXeq : X = S ⊔ X₀ := by
       refine le_antisymm (fun x hx => ?_) (sup_le hSX inf_le_left)
       have hx' : x ∈ pl C ⊔ S := by rw [sup_comm]; exact hXH hx
-      obtain ⟨n, hn, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hnC hx'
+      obtain ⟨n, hn, s, hs, rfl⟩ := sixK_mem_sup_factor hnC hx'
       have hnX : n ∈ X := by
         have := X.mul_mem hx (X.inv_mem (hSX hs))
         simpa using this
@@ -213,7 +208,7 @@ theorem onl_concl_of_model {Γ : Type} [Group Γ] [Finite Γ] {U B C P : Subgrou
       intro q
       obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective _ q
       have hx' : x ∈ pl C ⊔ S := by rw [sup_comm]; exact hx
-      obtain ⟨n, hn, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hnC hx'
+      obtain ⟨n, hn, s, hs, rfl⟩ := sixK_mem_sup_factor hnC hx'
       refine ⟨⟨s, hs⟩, ?_⟩
       simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply]
       rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]

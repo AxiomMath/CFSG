@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshModelChecks
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshIndexArith
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshNoExtraFusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshFuseNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -153,7 +154,7 @@ theorem yosh6 [Finite G] (hG : IsSimpleGroup G) (M : ModelChecks) (he2 : orderOf
     rwa [hD] at this
   have hCL : ∀ g : G, g * e = e * g → (∀ x ∈ EG E, g * x * g⁻¹ ∈ EG E) → g ∈ Nn e₀ := by
     intro g hge hgE
-    have hinv := conj_inv_mem (EG E) g hgE
+    have hinv := conj_mem_inv_of_finite (EG E) g hgE
     have hgc : g * cG e₀ * g⁻¹ = cG e₀ := by
       have hc'E : g * cG e₀ * g⁻¹ ∈ EG E := hgE _ F.cE
       have hcen : ∀ x ∈ EG E, (g * cG e₀ * g⁻¹) * x = x * (g * cG e₀ * g⁻¹) := by

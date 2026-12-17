@@ -106,16 +106,6 @@ theorem exists_lift_psiOf {A Y : Subgroup G} (hA3 : IsPGroup 3 A)
     rw [hmeq a ha]
   rw [h1, map_mul, map_mul, map_inv, hy₀]
 
-omit [Finite G] in
-theorem zpowers_subgroupOf {Y : Subgroup G} {c : G} (hc : c ∈ Y) :
-    Subgroup.zpowers (⟨c, hc⟩ : ↥Y) = (Subgroup.zpowers c).subgroupOf Y := by
-  ext x
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
 theorem exists_threeCycle_point (hK7 : A7CentralizerThreeCycle) {A Y : Subgroup G}
     (hA3 : IsPGroup 3 A) (hAY : A ≤ Y)
     (e : ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y ≃* alternatingGroup (Fin 10)) (hK : Print148FourK A Y) :

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtClass
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtMu
 public import CFSG.GH74.Generic.S1.UniGraph
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData_2
 
 public section
 
@@ -59,20 +61,6 @@ theorem rho_sq_scalar_U {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.car
   have hu1 := (u * u).mul_inv
   rw [Units.val_mul, hl, h0, zero_smul, zero_mul] at hu1
   exact zero_ne_one hu1
-
-theorem index_le_two_of_cover' {A : Type} [Group A] (H : Subgroup A) (b₀ : A)
-    (h : ∀ b : A, b ∈ H ∨ b * b₀ ∈ H) : H.index ≤ 2 := by
-  by_cases hb : b₀ ∈ H
-  · have : H = ⊤ := eq_top_iff.2 fun b _ => (h b).elim id fun hb' => by
-      simpa using H.mul_mem hb' (H.inv_mem hb)
-    rw [this, Subgroup.index_top]
-    omega
-  · have : H.index = 2 := by
-      refine Subgroup.index_eq_two_iff.2 ⟨b₀, fun b => ?_⟩
-      by_cases hbH : b ∈ H
-      · exact Or.inr ⟨hbH, fun hh => hb (by simpa using H.mul_mem (H.inv_mem hbH) hh)⟩
-      · exact Or.inl ⟨(h b).resolve_left hbH, hbH⟩
-    omega
 
 theorem mem_gammaAct_of_fix' {J : Type} [Group J] {A : Type} [Group A] [Finite A]
     (hA : CFSG.IsElementaryAbelian 2 A) (α : A →* MulAut J) (x : MulAut J)
@@ -166,7 +154,7 @@ theorem core_split {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : N
     (hcomm : ∀ b, ρ b * N = N * ρ b) (hN1 : ∀ l : K, (N : Matrix (Fin 4) (Fin 4) K) ≠ l • (1 : Matrix (Fin 4) (Fin 4) K))
     (hab : ∀ a b, ρ a * ρ b = ρ b * ρ a) : gammaAct α = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have h := GenLocDiagU.unitaryFieldData_of_card hp hK
   have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hq0 : p ^ f ≠ 0 := by omega
@@ -254,7 +242,7 @@ theorem core_split {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : N
       group
       rfl
   have hHP : ((Subgroup.zpowers (α a₀)).comap α).index ≤ 2 := by
-    refine index_le_two_of_cover' _ b₀ (fun b => ?_)
+    refine index_le_two_of_cover _ b₀ (fun b => ?_)
     rcases four b with h | h | h | h
     · left; show α b ∈ Subgroup.zpowers (α a₀); rw [h]; exact one_mem _
     · left; show α b ∈ Subgroup.zpowers (α a₀); rw [h]; exact Subgroup.mem_zpowers _
@@ -262,7 +250,7 @@ theorem core_split {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : N
     · right; show α (b * b₀) ∈ Subgroup.zpowers (α a₀)
       rw [map_mul, h, mul_assoc, hQQ, mul_one]; exact Subgroup.mem_zpowers _
   have hHQ : ((Subgroup.zpowers (α b₀)).comap α).index ≤ 2 := by
-    refine index_le_two_of_cover' _ a₀ (fun b => ?_)
+    refine index_le_two_of_cover _ a₀ (fun b => ?_)
     rcases four b with h | h | h | h
     · left; show α b ∈ Subgroup.zpowers (α b₀); rw [h]; exact one_mem _
     · right; show α (b * a₀) ∈ Subgroup.zpowers (α b₀); rw [map_mul, h, hPP]; exact one_mem _
@@ -270,7 +258,7 @@ theorem core_split {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : N
     · right; show α (b * a₀) ∈ Subgroup.zpowers (α b₀)
       rw [map_mul, h, hPQ, mul_assoc, hPP, mul_one]; exact Subgroup.mem_zpowers _
   have hHPQ : ((Subgroup.zpowers (α a₀ * α b₀)).comap α).index ≤ 2 := by
-    refine index_le_two_of_cover' _ a₀ (fun b => ?_)
+    refine index_le_two_of_cover _ a₀ (fun b => ?_)
     rcases four b with h | h | h | h
     · left; show α b ∈ Subgroup.zpowers (α a₀ * α b₀); rw [h]; exact one_mem _
     · right; show α (b * a₀) ∈ Subgroup.zpowers (α a₀ * α b₀); rw [map_mul, h, hPP]; exact one_mem _
@@ -312,7 +300,7 @@ theorem gammaAct_su4_ext_aux {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 
       c • (1 : Matrix (Fin 4) (Fin 4) K)) :
     gammaAct α = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have h := GenLocDiagU.unitaryFieldData_of_card hp hK
   have hA' := hA.1
   have hρ' : ∀ (a : A) (g : ↥(StatedSU 4 (p ^ f) K)),
@@ -340,7 +328,7 @@ theorem gammaAct_su4_ext_aux {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 
         refine MulEquiv.ext fun g => Subtype.ext ?_
         rw [hρ' b g, hρ' a₀ g, conj_congr (ρ b) (ρ a₀) hl h1 g]
     have hidx : α.ker.index ≤ 2 := by
-      refine index_le_two_of_cover' _ a₀ (fun b => ?_)
+      refine index_le_two_of_cover _ a₀ (fun b => ?_)
       rcases hcls b with h | h
       · left; exact MonoidHom.mem_ker.2 h
       · right; rw [MonoidHom.mem_ker, map_mul, h, hPP]

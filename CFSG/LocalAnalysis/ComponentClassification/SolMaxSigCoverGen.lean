@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigCoverMember
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -87,15 +90,15 @@ theorem false_of_isTwoComponentIn_centralizer (hT13 : Sol76T13.SolomonThm13Simpl
   have hTCK : T ≤ centralizer (K : Set X) := le_centralizer_iff.mp hKC
   have hTKn : T ≤ normalizer (K : Set X) :=
     hTCK.trans (Subgroup.centralizer_le_normalizer (K : Set X))
-  have hTP : T ≤ normalizer (P : Set X) := Sol76T13.le_normalizer_sup hTKn hTM
+  have hTP : T ≤ normalizer (P : Set X) := le_normalizer_sup_of hTKn hTM
   have hTO : T ≤ normalizer (O : Set X) := fun τ hτ =>
     mem_normalizer_iff_map_conj_eq.mpr (Sol76.map_conj_oddCoreIn (hTP hτ))
-  have hTJJ : T ≤ normalizer (JJ : Set X) := Sol76T13.le_normalizer_sup hTKn hTO
+  have hTJJ : T ≤ normalizer (JJ : Set X) := le_normalizer_sup_of hTKn hTO
   have hTK₂ : T ≤ normalizer (K₂ : Set X) := fun τ hτ =>
-    Sol78H.mem_normalizer_oddResidualIn (hTJJ hτ)
+    FooteLit.mem_normalizer_oddResidualIn (hTJJ hτ)
   have hK₂O : K₂ ⊓ O ≤ FooteLit.oddCoreIn K₂ :=
     Sol78H.le_oddCoreIn_of_normal inf_le_left
-      (fun k hk => mem_normalizer_inf_of_mem (le_normalizer hk) (hPO (hK₂P.1 hk)))
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk) (hPO (hK₂P.1 hk)))
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
         (Sol76.coprime_card_oddCoreIn P))
   have hTK₂K : T ≤ UnbalancedLayer.coreActionKernel K₂ := by
@@ -104,7 +107,7 @@ theorem false_of_isTwoComponentIn_centralizer (hT13 : Sol76T13.SolomonThm13Simpl
     have hkJJ : k ∈ O ⊔ K := by
       rw [sup_comm]
       exact hK₂JJ hk
-    obtain ⟨o, ho, a, ha, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hKO hkJJ
+    obtain ⟨o, ho, a, ha, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hKO hkJJ
     have haτ : a * τ = τ * a := (mem_centralizer_iff.mp (hKC ha) τ hτ).symm
     refine hK₂O (mem_inf.mpr ⟨?_, ?_⟩)
     · have h1 : τ⁻¹ * (o * a) * τ⁻¹⁻¹ ∈ K₂ :=
@@ -129,14 +132,14 @@ theorem false_of_isTwoComponentIn_centralizer (hT13 : Sol76T13.SolomonThm13Simpl
   have hKU : K ≤ U := le_inf hKK₂ hKC
   have hUC : U ≤ C := inf_le_right
   have hKpcU : IsPComponent 2 (K.subgroupOf U) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hKU hUC hKpc
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hKU hUC hKpc
   have hOUK : FooteLit.oddCoreIn U ≤ normalizer (K : Set X) :=
     UnbalancedCorr.pPrimeCore_le_normalizer_of_isPComponent hKU hKpcU
   have hOCK : FooteLit.oddCoreIn C ≤ normalizer (K : Set X) :=
     UnbalancedCorr.pPrimeCore_le_normalizer_of_isPComponent hKC hKpc
   have hUOU : U ⊓ O ≤ FooteLit.oddCoreIn U :=
     Sol78H.le_oddCoreIn_of_normal inf_le_left
-      (fun u hu => mem_normalizer_inf_of_mem (le_normalizer hu) (hPO (hK₂P.1 (mem_inf.mp hu).1)))
+      (fun u hu => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hu) (hPO (hK₂P.1 (mem_inf.mp hu).1)))
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
         (Sol76.coprime_card_oddCoreIn P))
   have hfix : FooteLit.oddResidualIn (FooteLit.oddCoreIn C ⊔ U) = K := by
@@ -148,13 +151,13 @@ theorem false_of_isTwoComponentIn_centralizer (hT13 : Sol76T13.SolomonThm13Simpl
         have hkJJ : k ∈ O ⊔ K := by
           rw [sup_comm]
           exact hK₂JJ (mem_inf.mp hk).1
-        obtain ⟨o, ho, a, ha, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hKO hkJJ
+        obtain ⟨o, ho, a, ha, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hKO hkJJ
         have hoU : o ∈ U := by
           have h1 := mul_mem hk (inv_mem (hKU ha))
           rwa [mul_inv_cancel_right] at h1
-        exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hoU, ho⟩)) (mem_sup_right (mem_sup_left ha))
+        exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hoU, ho⟩)) (Subgroup.mem_sup_right (Subgroup.mem_sup_left ha))
       have hUON : U ⊓ O ≤ normalizer ((K ⊔ FooteLit.oddCoreIn C : Subgroup X) : Set X) :=
-        Sol76T13.le_normalizer_sup (hUOU.trans hOUK)
+        le_normalizer_sup_of (hUOU.trans hOUK)
           ((inf_le_left.trans hUC).trans (Sol76.le_normalizer_oddCoreIn C))
       have hUOodd : FooteLit.oddResidualIn (U ⊓ O) ≤ K ⊔ FooteLit.oddCoreIn C := by
         rw [FooteLit.oddResidualIn_eq_bot_of_odd ((Nat.coprime_two_left.mp
@@ -171,7 +174,7 @@ theorem false_of_isTwoComponentIn_centralizer (hT13 : Sol76T13.SolomonThm13Simpl
         _ ≤ FooteLit.oddResidualIn (FooteLit.oddCoreIn C ⊔ U) :=
           FooteLit.oddResidualIn_mono (le_sup_of_le_right hKU)
   have hmK₂ : FooteLit.IsSolomonMember K₂ := by
-    refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hK₂P.1 hK₂P.2, T, hT1, hT2, hTK₂K, ?_⟩
+    refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK₂P.1 hK₂P.2, T, hT1, hT2, hTK₂K, ?_⟩
     show FooteLit.IsTwoComponentIn (FooteLit.oddResidualIn (FooteLit.oddCoreIn C ⊔ U)) C
     rw [hfix]
     exact ⟨hKC, hKpc⟩
@@ -208,8 +211,8 @@ theorem false_of_cover_of_isTwoComponentIn (h33 : Sol78.BalanceLemmaInput)
         normalizer ((N ⊓ UnbalancedLayer.coreActionKernel M : Subgroup X) : Set X) := by
       intro o ho
       have hoN : o ∈ N := map_subtype_le _ ho
-      exact mem_normalizer_inf_of_mem (le_normalizer hoN)
-        (mem_normalizer_coreActionKernel (hHN (hNH hoN)))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hoN)
+        (FooteLit.mem_normalizer_coreActionKernel (hHN (hNH hoN)))
     have hR : FooteLit.oddResidualIn (FooteLit.oddCoreIn N) ≤
         N ⊓ UnbalancedLayer.coreActionKernel M := by
       rw [FooteLit.oddResidualIn_eq_bot_of_odd

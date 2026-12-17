@@ -236,3 +236,22 @@ open CFSG.PSL3Four.Native CFSG.Sporadic.SuzRecog CFSG.Sporadic.SuzRecog.C1Model
     y * l1Elt i * y⁻¹ = l1Elt (tabPerm16 tbarTabs[j]! i)
 
 end CFSG.Sporadic.SuzRecog.SuzL34Cert
+
+end
+
+namespace CFSG.Sporadic.SuzRecog.SuzL34.LocalData
+open Subgroup
+open CFSG.Sporadic.SuzRecog
+open CFSG.Sporadic.SuzOddCore
+open CFSG.ComponentClassification.AS81.SuzB0
+open CFSG.Sporadic.SuzRecog.SuzL34Cert
+open CFSG.Open
+open scoped Pointwise
+
+public theorem l1_elemAbelian (hF1 : F1Prop) :
+    CFSG.Open.IsElemAbelian 2 (decSubgroup l1Decs) := by
+  simp only [F1Prop] at hF1
+  obtain ⟨-, -, -, -, h, -⟩ := hF1
+  exact h
+
+end CFSG.Sporadic.SuzRecog.SuzL34.LocalData

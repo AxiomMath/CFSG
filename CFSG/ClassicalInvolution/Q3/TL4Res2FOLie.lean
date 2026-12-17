@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D4NCCor
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {W : Type} [Group W]
-
-theorem not_forall_commute_of_isComponent {Q : Subgroup W} (hQ : CFSG.IsComponent Q) :
-    ¬ ∀ x ∈ Q, ∀ y ∈ Q, x * y = y * x := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hQ.1.2.2
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have hxy : x * y = y * x := Subtype.ext (h x x.2 y y.2)
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxy]
 
 theorem autOddFreeInner_of_lieSystemMod3 [Finite W] (hO : classicalInvolutionOddCore W = ⊥)
     {Λ : Set (Subgroup W)} (hΛ : LieSystemMod3 Λ) (hnc : ∀ M ∈ Λ, ¬ M ≤ Subgroup.center W)
@@ -40,7 +31,7 @@ theorem autOddFreeInner_of_lieSystemMod3 [Finite W] (hO : classicalInvolutionOdd
   have hY : e.toMonoidHom.range.Normal := by
     rw [MonoidHom.range_eq_top.mpr e.surjective]
     infer_instance
-  rcases Q3CH.eq_range_or_commutes ModelFacts.modelClauseZero m11Facts D e.toMonoidHom hθ hnc'
+  rcases Q3CH.eq_range_or_commutes ModelFacts.modelClauseZero MilestoneAssembly.m11Facts D e.toMonoidHom hθ hnc'
       hY ((CFSG.isComponent_iff_open Q).mp hQ) with ⟨i, rfl⟩ | hcomm
   · have hq : CFSG.Open.IsQuasisimple ↥(e.toMonoidHom.comp (D.hom i)).range :=
       ((CFSG.isComponent_iff_open _).mp hQ).2.2
@@ -51,6 +42,6 @@ theorem autOddFreeInner_of_lieSystemMod3 [Finite W] (hO : classicalInvolutionOdd
     · exact absurd hc (Q3CH.kind_ne_sl23_of_isQuasisimple D _ hq)
     · exact Or.inr hc
   · exact absurd (fun x hx y _ => hcomm x hx y ⟨e.symm y, e.apply_symm_apply y⟩)
-      (not_forall_commute_of_isComponent hQ)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.Ad.not_comm_of_isComponent hQ)
 
 end CFSG.ClassicalInvolution.Q3.TL4

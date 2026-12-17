@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S8.ExtraSpec
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Common
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,7 +52,7 @@ theorem inf_cx_eq_cfgN {M R : Subgroup G} {x : G} (hNM : Subgroup.normalizer (R 
       inf_le_left.trans (le_normalizer_pCoreOf 2 M)
     have h2 : M ⊓ cx x ≤ Subgroup.normalizer (cx x : Set G) :=
       inf_le_right.trans Subgroup.le_normalizer
-    have h3 := le_normalizer_inf h1 h2
+    have h3 := le_normalizer_inf' h1 h2
     rw [← hR] at h3
     exact ⟨hg.2, h3 hg⟩
   · intro g hg
@@ -117,7 +118,7 @@ theorem five_transfer_component {M L N : Subgroup G} {x : G} (hxM : x ∈ M) (hx
   have hker : ¬ 5 ∣ Nat.card (QuotientGroup.mk' (GLAPPrimeCore 5 ↥M)).ker := by
     rw [QuotientGroup.ker_mk']
     exact hcop
-  have hy : IsPGroup 5 (Subgroup.zpowers x') := isPGroup_zpowers_of_pow_eq_one hx'5
+  have hy : IsPGroup 5 (Subgroup.zpowers x') := ggIsPGroup_zpowers hx'5
   refine ⟨?_, ?_⟩
   · apply orderOf_eq_prime
     · rw [← QuotientGroup.mk_pow, hx'5, QuotientGroup.mk_one]
@@ -133,9 +134,9 @@ theorem five_transfer_component {M L N : Subgroup G} {x : G} (hxM : x ∈ M) (hx
     have hNx : N ≤ cx x := hMN ▸ inf_le_right
     have hn : ((L ⊓ N).subgroupOf N).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-      exact le_normalizer_inf (hNx.trans hLn) Subgroup.le_normalizer
+      exact le_normalizer_inf' (hNx.trans hLn) Subgroup.le_normalizer
     have h1 : GLAPComponent 5 N J₀ :=
-      CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns.glaPComponent_of_normal_sub hp5 inf_le_right hn hJ₀
+      HardMathSupport.Solomon.LocalBalance.l28b_T3_component_of_normal hp5 inf_le_right hn hJ₀
     have h2 := glaPComponent_subgroupOf hp5 hNM h1
     have h3 : N.subgroupOf M = (⊤ : Subgroup ↥M) ⊓ Subgroup.centralizer ({x'} : Set ↥M) := by
       rw [← hMN]

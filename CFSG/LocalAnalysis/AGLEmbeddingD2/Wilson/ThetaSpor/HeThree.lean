@@ -17,7 +17,8 @@ public meta import CFSG.Sporadic.HeldB.OuterArithCheck
 public meta import Certificates.Data.CFSGNative.HeldB.Tests
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public import Certificates.Data.CFSGNative.He.Certificate
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeCheck
+import Certificates.Kernel.Co2Chain.He12636S
+import Certificates.Kernel.SporSch.HeT.CntGlue
 
 public section
 
@@ -35,7 +36,7 @@ theorem counts_parts :
         (heBlock0.filter fun t0 => heThreeBB[t0[0]!]! == t0[0]!) [heBlock1, heBlock2] = 504 ∧
     countWPar 1 (fun w => fixB heBase w 3) (heBlock0.filter fun t0 => t0[0]! == 0)
         [heBlock1, heBlock2] = 12609 := by
-  have h := heThree_counts
+  have h := CertificateChecks.KernelCo2Chain.He12636.blocks
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -47,8 +48,8 @@ theorem card_cent_A :
     (g := commB (heThreeArr (heThreeWordsA.getD 0 [])) heBase)
     (fun x => bOf heThreeWordsA * x = x * bOf heThreeWordsA) _ (by norm_num)
     (fun w x hw hx => commB_iff_heP (rep_bOf hd) bOf_mem hw hx)
-    fun t0 _ t1 h1 t2 h2 => commB_prune hd.zero (heBlock12_fix0 h1 h2).1
-      (heBlock12_fix0 h1 h2).2).trans counts_parts.1
+    fun t0 _ t1 h1 t2 h2 => commB_prune hd.zero (CertificateChecks.KernelSporSch.HeCn.heBlock12_fix0' h1 h2).1
+      (CertificateChecks.KernelSporSch.HeCn.heBlock12_fix0' h1 h2).2).trans counts_parts.1
 
 theorem card_cent_B :
     Nat.card (centralizerIn heP (bOf heThreeWordsB)) = 504 := by
@@ -58,62 +59,8 @@ theorem card_cent_B :
     (g := commB (heThreeArr (heThreeWordsB.getD 0 [])) heBase)
     (fun x => bOf heThreeWordsB * x = x * bOf heThreeWordsB) _ (by norm_num)
     (fun w x hw hx => commB_iff_heP (rep_bOf hd) bOf_mem hw hx)
-    fun t0 _ t1 h1 t2 h2 => commB_prune hd.zero (heBlock12_fix0 h1 h2).1
-      (heBlock12_fix0 h1 h2).2).trans counts_parts.2.1
-
-theorem card_heP_cube0 :
-    Nat.card {x : heP // (x : Equiv.Perm (Fin 8330)) ^ 3 = 1 ∧
-      (x : Equiv.Perm (Fin 8330)) 0 = 0} = 12609 :=
-  (card_heP_eq_count_filter (f := fun w => fixB heBase w 3)
-    (g := fun w => fixB heBase w 3 && (evR w 0 == 0))
-    (fun x => x ^ 3 = 1 ∧ x 0 = 0) _ (by norm_num)
-    (fun w x hw hx => by
-      have h := CFSG.Sporadic.Schreier.fixB_iff_eq_one heP_baseFaithful heBase_lt hw hx 3
-      rw [Bool.and_eq_true, h, evR_zero_iff hw])
-    fun t0 _ t1 h1 t2 h2 => zero_prune (fun w => fixB heBase w 3) (t0 := t0)
-      (heBlock12_fix0 h1 h2).1 (heBlock12_fix0 h1 h2).2).trans counts_parts.2.2
-
-theorem ncard_heThrees_zero :
-    {x | x ∈ heThrees ∧ x 0 = 0}.ncard = 12608 := by
-  have h1 : {x : Equiv.Perm (Fin 8330) | x ∈ heP ∧ x ^ 3 = 1 ∧ x 0 = 0}.ncard = 12609 := by
-    rw [← card_heP_cube0, ← Nat.card_coe_set_eq]
-    exact Nat.card_congr {
-      toFun := fun x => ⟨⟨x, x.2.1⟩, x.2.2⟩
-      invFun := fun x => ⟨x.1, x.1.2, x.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  have h2 : {x : Equiv.Perm (Fin 8330) | x ∈ heP ∧ x ^ 3 = 1 ∧ x 0 = 0} =
-      insert 1 {x | x ∈ heThrees ∧ x 0 = 0} := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff]
-    constructor
-    · rintro ⟨hx, hx3, hx0⟩
-      by_cases h : x = 1
-      · exact Or.inl h
-      · exact Or.inr ⟨⟨hx, orderOf_eq_prime hx3 h⟩, hx0⟩
-    · rintro (rfl | ⟨⟨hx, hx3⟩, hx0⟩)
-      · exact ⟨heP.one_mem, one_pow 3, rfl⟩
-      · refine ⟨hx, ?_, hx0⟩
-        rw [← hx3]
-        exact pow_orderOf_eq_one x
-  have h3 : (1 : Equiv.Perm (Fin 8330)) ∉ {x | x ∈ heThrees ∧ x 0 = 0} := fun h => by
-    have := h.1.2
-    rw [orderOf_one] at this
-    exact absurd this (by norm_num)
-  rw [h2, Set.ncard_insert_of_notMem h3 (Set.toFinite _)] at h1
-  omega
-
-theorem ncard_conjClass_A :
-    (conjClass heP (bOf heThreeWordsA)).ncard = 533120 := by
-  have h := ncard_conjClass_mul_card heP (bOf heThreeWordsA)
-  rw [card_cent_A, card_heP] at h
-  exact Nat.eq_of_mul_eq_mul_right (by norm_num) (h.trans (by norm_num))
-
-theorem ncard_conjClass_B :
-    (conjClass heP (bOf heThreeWordsB)).ncard = 7996800 := by
-  have h := ncard_conjClass_mul_card heP (bOf heThreeWordsB)
-  rw [card_cent_B, card_heP] at h
-  exact Nat.eq_of_mul_eq_mul_right (by norm_num) (h.trans (by norm_num))
+    fun t0 _ t1 h1 t2 h2 => commB_prune hd.zero (CertificateChecks.KernelSporSch.HeCn.heBlock12_fix0' h1 h2).1
+      (CertificateChecks.KernelSporSch.HeCn.heBlock12_fix0' h1 h2).2).trans counts_parts.2.1
 
 theorem three_conj_cases
     {s : Equiv.Perm (Fin 8330)} (hs : s ∈ heP) (hs3 : orderOf s = 3) :
@@ -131,8 +78,8 @@ theorem three_conj_cases
       ⟨d⁻¹ * c, heP.mul_mem (heP.inv_mem hd) hc, by
         rw [show bOf heThreeWordsB = d⁻¹ * (d * bOf heThreeWordsB * d⁻¹) * d by group, ← hx]
         group⟩
-    have hle := Set.ncard_le_ncard (conjClass_subset_of_mem hmem) (Set.toFinite _)
-    rw [ncard_conjClass_A, ncard_conjClass_B] at hle
+    have hle := Set.ncard_le_ncard (CFSG.Sporadic.HeldB.conjClass_subset_of_mem hmem) (Set.toFinite _)
+    rw [CertificateChecks.KernelCo2Chain.He12636.ncard_A, CertificateChecks.KernelCo2Chain.He12636.ncard_B] at hle
     omega
   have hYX : h0f.toFinset ∪ h1f.toFinset ⊆ hXf.toFinset := by
     rw [Finset.union_subset_iff, Set.Finite.toFinset_subset_toFinset,
@@ -140,7 +87,7 @@ theorem three_conj_cases
     exact ⟨conjClass_subset_heThrees bOf_mem (orderOf_bOf bigDataA),
       conjClass_subset_heThrees bOf_mem (orderOf_bOf bigDataB)⟩
   have hfilter : (hXf.toFinset.filter fun x => x 0 = 0).card = 12608 := by
-    rw [← ncard_heThrees_zero, ← Set.ncard_coe_finset]
+    rw [← CertificateChecks.KernelCo2Chain.He12636.ncard_threes_zero, ← Set.ncard_coe_finset]
     apply congrArg Set.ncard
     ext x
     simp only [Finset.coe_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
@@ -153,8 +100,8 @@ theorem three_conj_cases
       exact heThrees_conj hx hh
   have hsumY : ∑ x ∈ h0f.toFinset ∪ h1f.toFinset, fixCard x =
       533120 * 77 + 7996800 * 8 := by
-    rw [Finset.sum_union hdisj, sum_fixCard_conjClass, sum_fixCard_conjClass,
-      ncard_conjClass_A, ncard_conjClass_B, fixCard_bOf bigDataA, fixCard_bOf bigDataB]
+    rw [Finset.sum_union hdisj, CFSG.Sporadic.HeldB.sum_fixCard_conjClass, CFSG.Sporadic.HeldB.sum_fixCard_conjClass,
+      CertificateChecks.KernelCo2Chain.He12636.ncard_A, CertificateChecks.KernelCo2Chain.He12636.ncard_B, fixCard_bOf bigDataA, fixCard_bOf bigDataB]
   have hrest : ∑ x ∈ hXf.toFinset \ (h0f.toFinset ∪ h1f.toFinset), fixCard x = 0 := by
     have h := Finset.sum_sdiff hYX (f := fixCard)
     omega

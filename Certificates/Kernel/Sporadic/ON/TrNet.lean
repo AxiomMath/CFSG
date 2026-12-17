@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sporadic.ON.TrPt
 public import Certificates.Kernel.Sporadic.ON.TrNetData
 public import CFSG.Certificates.Kernel.BenesW
 public import CFSG.Certificates.Kernel.BabyMonster.Native.DyLane
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -124,12 +125,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.KS.TW CFSG.KS.Words CFSG.KS.FLGen CFSG
 
 @[expose] noncomputable def eidS (_ : Nat) : Bool := eidOK
 
-theorem band_tt {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem onesN_eq (k : Nat) : CFSG.KC.BM.onesN k = 2 ^ k - 1 := by
   change 1 <<< k - 1 = _
   rw [Nat.shiftLeft_eq, Nat.one_mul]
@@ -137,16 +132,14 @@ theorem onesN_eq (k : Nat) : CFSG.KC.BM.onesN k = 2 ^ k - 1 := by
 theorem land_ones (x k : Nat) : Nat.land x (2 ^ k - 1) = x % 2 ^ k :=
   Nat.and_two_pow_sub_one_eq_mod x k
 
-theorem shr_eq (x k : Nat) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-
 theorem fld18_eq (x f : Nat) :
     Nat.land (Nat.shiftRight x (Nat.mul 18 f)) 262143 = fw 18 x f := by
-  rw [show (262143 : Nat) = 2 ^ 18 - 1 from rfl, land_ones, shr_eq]
+  rw [show (262143 : Nat) = 2 ^ 18 - 1 from rfl, land_ones, PF.shr_eq]
   rfl
 
 theorem chk_gen (R a w : Nat) :
     Nat.land (Nat.shiftRight R (Nat.mul w a)) (CFSG.KC.BM.onesN w) = R / 2 ^ (w * a) % 2 ^ w := by
-  rw [onesN_eq, land_ones, shr_eq]
+  rw [onesN_eq, land_ones, PF.shr_eq]
   rfl
 
 theorem chk_eq (R a : Nat) : chk R a = R / 2 ^ (9216 * a) % 2 ^ 9216 := chk_gen R a 9216
@@ -164,16 +157,16 @@ theorem fw_chunk (x a b w : Nat) (hb : 18 * b + 18 ≤ w) :
 
 theorem tb_eq (X : Nat → Nat) (f : Nat) : tb X f = fw 18 (X (f / 512)) (f % 512) := by
   unfold tb rget
-  rw [CFSG.KS.TW.strictN_eq']
+  rw [QMdlK.strictN_q]
   change Nat.land (Nat.shiftRight (X (Nat.shiftRight f 9)) (Nat.mul 18 (Nat.land f 511)))
     (Nat.sub (Nat.shiftLeft 1 18) 1) = _
-  rw [show Nat.sub (Nat.shiftLeft 1 18) 1 = 262143 from rfl, fld18_eq, shr_eq,
+  rw [show Nat.sub (Nat.shiftLeft 1 18) 1 = 262143 from rfl, fld18_eq, PF.shr_eq,
     show (511 : Nat) = 2 ^ 9 - 1 from rfl, land_ones]
 
 theorem leaf_gen {X : Nat → Nat} {R N W : Nat} (h : leafG X R N W = true) :
     ∀ f, f / 512 < N ∨ (f / 512 = N ∧ 18 * (f % 512) + 18 ≤ W) → fw 18 R f = tb X f := by
   intro f hf
-  obtain ⟨h1, h2⟩ := band_tt h
+  obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true h
   rw [tb_eq, show fw 18 R f = fw 18 R (512 * (f / 512) + f % 512) by rw [Nat.div_add_mod]]
   rcases hf with ha | ⟨ha, hw⟩
   · have e := Nat.eq_of_beq_eq_true (allBlk_spec h1 (f / 512) ha)
@@ -181,7 +174,7 @@ theorem leaf_gen {X : Nat → Nat} {R N W : Nat} (h : leafG X R N W = true) :
     rw [← e, chk_eq]
     exact fw_chunk R (f / 512) (f % 512) 9216 (by omega)
   · have e := Nat.eq_of_beq_eq_true h2
-    rw [ha, ← e, onesN_eq, land_ones, shr_eq]
+    rw [ha, ← e, onesN_eq, land_ones, PF.shr_eq]
     exact fw_chunk R N (f % 512) W hw
 
 theorem leaf_rng (f : Nat) (hf : f < 245520) :
@@ -213,9 +206,12 @@ theorem rr_gen (S : Nat) : Nat.div (Nat.sub (Nat.shiftLeft 1 S) 1) 262143 =
   change (1 <<< S - 1) / 262143 = _
   rw [Nat.shiftLeft_eq, Nat.one_mul]
 
+set_option exponentiation.threshold 5000000 in
 theorem testBit_Rr (q : Nat) : Rr.testBit q = true → q % 18 = 0 := by
   intro h
-  have e : Rr = 1 * ((2 ^ 4718592 - 1) / (2 ^ 18 - 1)) := rr_gen 4718592
+  have e : Rr = 1 * ((2 ^ 4718592 - 1) / (2 ^ 18 - 1)) := by
+    unfold Rr
+    rw [rr_gen]
   rw [e, CFSG.KC.Benes.testBit_mul_div (W := 4718592) (L := 18) (n := 262144) (c := 1)
     (by decide) rfl (by decide)] at h
   obtain ⟨-, h⟩ := Bool.and_eq_true_iff.1 h
@@ -232,9 +228,9 @@ theorem netV_of : ∀ (cl Ds : List Nat), subRL Rr cl = true → validL (mapW cl
   | [], _, _, _ => trivial
   | _ :: _, [], _, _ => trivial
   | c :: cl, D :: Ds, hs, hv => by
-    obtain ⟨hc, hs'⟩ := band_tt hs
-    obtain ⟨hd, hr⟩ := band_tt hv
-    obtain ⟨hm, hv'⟩ := band_tt hr
+    obtain ⟨hc, hs'⟩ := CFSG.KC.Benes.andB_true hs
+    obtain ⟨hd, hr⟩ := CFSG.KC.Benes.andB_true hv
+    obtain ⟨hm, hv'⟩ := CFSG.KC.Benes.andB_true hr
     have hc' := Nat.eq_of_beq_eq_true hc
     change Aligned 18 (wid c) ∧ (∃ d, D = 18 * d) ∧ CFSG.KC.Benes.ValidIn 4718592 D (wid c) ∧
       NetV 18 4718592 (mapW cl) Ds
@@ -247,7 +243,7 @@ theorem netV_of : ∀ (cl Ds : List Nat), subRL Rr cl = true → validL (mapW cl
       change D % 18 = 0 at this
       omega
     · change Bool.rec (motive := fun _ => Bool) false _ _ = true at hd
-      obtain ⟨d1, d2⟩ := band_tt hd
+      obtain ⟨d1, d2⟩ := CFSG.KC.Benes.andB_true hd
       exact CFSG.KC.Benes.validIn_of_dsw (Nat.eq_of_beq_eq_true d1) (Nat.eq_of_beq_eq_true d2)
 
 theorem netOK_sound (hE : eidOK = true) {X : Nat → Nat} {cl : List Nat}
@@ -255,8 +251,8 @@ theorem netOK_sound (hE : eidOK = true) {X : Nat → Nat} {cl : List Nat}
     ∀ x, ∀ f < 245520, fw 18 (CFSG.KC.BM.benes (mapW cl) Ds18 x) f = fw 18 x (tb X f) := by
   unfold netOK at h
   simp only [forceL_eq, forceN_eq] at h
-  obtain ⟨hs, hr⟩ := band_tt h
-  obtain ⟨hv, hl⟩ := band_tt hr
+  obtain ⟨hs, hr⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hv, hl⟩ := CFSG.KC.Benes.andB_true hr
   obtain ⟨P, hP, hlt, -⟩ := benes_fw (W := 18) (S := 4718592) (n := 262144) (by decide) rfl
     (mapW cl) Ds18 (netV_of cl Ds18 hs hv)
   intro x f hf
@@ -319,7 +315,7 @@ theorem trace_gen' (TT UU : Nat → Nat → Nat) (W : Nat) : ∀ (L k v : Nat),
   | 0, k, v => rfl
   | L + 1, k, v => by
     simp only []
-    rw [CFSG.KS.TW.strictN_eq', CFSG.KS.TW.strictN_eq', trace_gen' TT UU W L (k + 1), traceG]
+    rw [QMdlK.strictN_q, QMdlK.strictN_q, trace_gen' TT UU W L (k + 1), traceG]
     rfl
 
 theorem traceG_congr {G1 G2 : Nat → Nat → Nat} {m : Nat}
@@ -344,7 +340,7 @@ theorem agreeP_lt : ∀ h < 7, ∀ v < 245520, TB h v = TT h v ∧ UB h v = UU h
   have h1 := allBlk_spec hp h hh
   have h2 := allBlk_spec ha h hh
   rw [Nat.add_eq, Nat.zero_add] at h1 h2
-  rw [strictB_eq] at h1
+  rw [PackFld.strictB_eqP] at h1
   obtain ⟨a1, h4⟩ := bAnd_iff.1 h1
   obtain ⟨a2, -⟩ := bAnd_iff.1 h4
   obtain ⟨b1, b2⟩ := bAnd_iff.1 h2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L1110QCtx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L111Na
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L1110Q8
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 
 public section
 
@@ -65,13 +66,6 @@ theorem Sec113Frame.symm {z : G} {K0 N K1 K2 Q1 Q2 : Subgroup G}
     rw [sup_comm]
     exact F.pocket1 k hk
 
-theorem sec113_conj_mem_twoCoreIn {X : Subgroup G} {x y : G} (hx : x ∈ X)
-    (hy : y ∈ twoCoreIn X) : x * y * x⁻¹ ∈ twoCoreIn X := by
-  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hy
-  refine Subgroup.mem_map.mpr ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, ?_, ?_⟩
-  · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem m hm ⟨x, hx⟩
-  · simp
-
 theorem sec113_frame [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 : Subgroup G} (hctx : Sec10Ctx G t L S z K1 K2) :
     Sec113Frame z (secK0 t z) (oddCoreIn (secK0 t z)) K1 K2 (twoCoreIn K1) (twoCoreIn K2) := by
@@ -88,10 +82,10 @@ theorem sec113_frame [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z 
       K2_le := hK2
       N_le := Subgroup.map_subtype_le (CFSG.oddCore (secK0 t z))
       N_norm := fun k hk n hn => CFSG.ClassicalInvolution.Balance.conj_mem_oddCoreIn hk hn
-      Q1_le := twoCoreIn_le_self K1
-      Q2_le := twoCoreIn_le_self K2
-      Q1_norm := fun k hk q hq => sec113_conj_mem_twoCoreIn hk hq
-      Q2_norm := fun k hk q hq => sec113_conj_mem_twoCoreIn hk hq
+      Q1_le := twoCoreIn_le K1
+      Q2_le := twoCoreIn_le K2
+      Q1_norm := fun k hk q hq => conj_mem_twoCoreIn hk hq
+      Q2_norm := fun k hk q hq => conj_mem_twoCoreIn hk hq
       comm := sec10Z_comm hP5 hpsp hctx
       decomp := fun g hg => sec11_K0_decomp hp.r10.lK0 hctx hg
       Q_inf_N := fun y hy hyN => sec11_Q_inf_oddCore (by rw [hQsup]; exact hy) hyN
@@ -144,7 +138,7 @@ theorem mem_sup_iff {k : G} :
     exact N.mul_mem hn (F.N_norm q hqK0 n⁻¹ (N.inv_mem hn))
   · rintro ⟨hk0, hkq⟩
     obtain ⟨n, hn, kk, hkk, rfl⟩ := F.decomp k hk0
-    obtain ⟨k1, hk1, k2, hk2, rfl⟩ := exists_mul_of_mem_sup_of_commute F.comm hkk
+    obtain ⟨k1, hk1, k2, hk2, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.comm hkk
     have hk2z : k2 ∈ zpowers z := by
       refine F.cent2 k2 hk2 fun q hq => ?_
       have hq2 : q ∈ K2 := F.Q2_le hq

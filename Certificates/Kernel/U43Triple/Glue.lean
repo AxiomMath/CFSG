@@ -9,6 +9,7 @@ import Certificates.Kernel.Multipliers.BindListSound
 import Certificates.Kernel.U43Triple.Checks
 import Certificates.Kernel.U43Triple.Cls
 import Certificates.Kernel.U43Triple.Bind
+import CFSG.Init.Core
 
 set_option maxRecDepth 400000
 
@@ -64,7 +65,7 @@ theorem exists_d : ∀ i : Fin 3, ∃ d : X₀, wcode 10 (psi d) = A i := by
   have h := (allN_iff _ _).1 genD i i.isLt
   unfold wWordAt at h
   obtain ⟨h1, h2⟩ := CFSG.KC.LQT.P.andB_iff.1 h
-  rw [CFSG.KC.LQT.P.beq_iff] at h2
+  rw [CFSG.beq_eq_true] at h2
   obtain ⟨g, hg, hgw⟩ := wword_mem hw10 hn820 [psi xElt, psi yElt] X_code h1
   obtain ⟨d, rfl⟩ := hxy hg
   exact ⟨d, hgw.trans h2⟩
@@ -90,15 +91,9 @@ theorem word_gsD {d : Fin 3 → X₀} (hd : ∀ i, wcode 10 (psi (d i)) = A i) {
     ∃ g ∈ Subgroup.closure {g | g ∈ gsD d}, wcode 10 g = C j := by
   unfold wWordAt at h
   obtain ⟨h1, h2⟩ := CFSG.KC.LQT.P.andB_iff.1 h
-  rw [CFSG.KC.LQT.P.beq_iff] at h2
+  rw [CFSG.beq_eq_true] at h2
   obtain ⟨g, hg, hgw⟩ := wword_mem hw10 hn820 (gsD d) (gsD_A hd) h1
   exact ⟨g, hg, hgw.trans h2⟩
-
-theorem ne_of_bif {a b : ℕ}
-    (h : Bool.rec (motive := fun _ => Bool) true false (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact Bool.false_ne_true h
 
 theorem sq_of_sqIdK {p : ℕ} {g : Perm (Fin 820)} (hp : p = wcode 10 g)
     (h : CFSG.KS.Prim.sqIdK 820 10 (mask 10) 8200 (pidn 820 10) p = true) : g * g = 1 := by
@@ -115,7 +110,7 @@ theorem ne_of_neIdK {p : ℕ} {g : Perm (Fin 820)} (hp : p = wcode 10 g)
   unfold CFSG.KS.Prim.neIdK at h
   rw [bAnd_iff] at h
   intro e
-  apply ne_of_bif h.2
+  apply CFSG.ne_of_bIf h.2
   rw [hp, e, henc.enc_one]
 
 theorem inv_d {d : Fin 3 → X₀}

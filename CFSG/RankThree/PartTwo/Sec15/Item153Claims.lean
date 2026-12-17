@@ -6,6 +6,7 @@ import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.RankThree.PartTwo.Sec14.Item1411
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -238,7 +239,7 @@ theorem oPrimeResidualOf_delta_le_of_forall_conj {A : Subgroup G}
   rw [heq]
   have hA : A ≤ Subgroup.normalizer (Y : Set G) := by
     have := horb 1 M.one_mem
-    rwa [Late.map_conj_one] at this
+    rwa [LieType.Steinberg.map_conj_one] at this
   have hQ : ∀ Q ∈ collectionIn (scriptQZero A LB) M, Q ≤ Subgroup.normalizer (Y : Set G) := by
     rintro Q ⟨⟨-, hQA⟩, hQM⟩
     rw [hQA, Subgroup.commutator_le]
@@ -256,7 +257,7 @@ theorem oPrimeResidualOf_delta_le_of_forall_conj {A : Subgroup G}
           rw [Late.map_conj_map_conj, Late.map_conj_map_conj, Late.map_conj_map_conj,
             commutatorElement_def]
       _ = Y := by
-          rw [e1, e2, Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+          rw [e1, e2, Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   have hle : deltaZero A LB M ≤ deltaZero A LB (Subgroup.normalizer (Y : Set G)) :=
     sSup_le fun Q hQ' => le_deltaZero hQ'.1 (hQ Q hQ')
   exact (oPrimeResidualOf_mono 3 (inSubgroup_oResidual_le_self 2 _)).trans

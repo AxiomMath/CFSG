@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EKey
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -18,11 +22,6 @@ open GoldAmL3
 open scoped commutatorElement
 
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-omit [Finite D] in
-theorem comm_mul_left_of_comm {x y ζ : D} (h : x * ⁅y, ζ⁆ = ⁅y, ζ⁆ * x) :
-    ⁅x * y, ζ⁆ = ⁅y, ζ⁆ * ⁅x, ζ⁆ := by
-  rw [comm_mul_left, conj_eq_of_comm h]
 
 theorem Ctx.centerP_le_K (c : Ctx A B z V) {ζ : D} (hζ : ζ ∈ centerOf (pCoreOf 2 B)) :
     ζ ∈ Ksub A B := by
@@ -53,7 +52,7 @@ theorem ω_mem_P : g.ω ∈ pCoreOf 2 B := by
   rw [c.hyp.pCoreOf_eq_centralizerMod]
   refine ⟨hωT.2, ?_, fun u hu => ?_⟩
   · have hc : g.ω * z = z * g.ω := Subgroup.mem_centralizer_iff.mp c.hyp.natural.z_mem.2 g.ω hωT
-    exact mem_normalizer_zpowers_of_mul_comm hc
+    exact normalizer_zpowers_of_commute hc
   · obtain ⟨v, hv, h | h⟩ := g.U_form hu
     · rw [h]
       have : g.ω * v * g.ω⁻¹ * v⁻¹ = 1 := by
@@ -72,16 +71,16 @@ theorem centerP_le_M {ζ : D} (hζ : ζ ∈ centerOf (pCoreOf 2 B)) : ζ ∈ Msu
   have hζK := c.centerP_le_K hζ
   have hζQ : ζ ∈ pCoreOf 2 A := c.K_le_Q hζK
   have h0 : ⁅g.u₀, ζ⁆ = 1 :=
-    comm_eq_one_iff.mpr (c.hyp.comm_of_mem_coreIn hζK g.u₀ g.u₀_mem)
+    commutatorElement_eq_one_iff_mul_comm.mpr (c.hyp.comm_of_mem_coreIn hζK g.u₀ g.u₀_mem)
   have hωζ : ⁅g.ω, ζ⁆ = 1 :=
-    comm_eq_one_iff.mpr (Subgroup.mem_centralizer_iff.mp hζ.2 g.ω g.ω_mem_P)
+    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_centralizer_iff.mp hζ.2 g.ω g.ω_mem_P)
   have h1V : ⁅g.u₁, ζ⁆ ∈ V := c.comm_W_Q g.u₁_mem_W hζQ
   have h2V : ⁅g.u₂, ζ⁆ ∈ V := c.comm_W_Q g.u₂_mem_W hζQ
   have hu₁₂ : g.u₁ * g.u₂ ∈ Wsub A B V := (Wsub A B V).mul_mem g.u₁_mem_W g.u₂_mem_W
   have hprod : ⁅g.ω, ζ⁆ = (⁅g.u₂, ζ⁆ * ⁅g.u₁, ζ⁆) * ⁅g.u₀, ζ⁆ := by
     unfold ω
-    rw [comm_mul_left_of_comm (c.V_comm (c.comm_W_Q hu₁₂ hζQ) g.u₀_mem_Q).symm,
-      comm_mul_left_of_comm (c.V_comm h2V g.u₁_mem_Q).symm]
+    rw [commutatorElement_mul_left_of_comm (c.V_comm (c.comm_W_Q hu₁₂ hζQ) g.u₀_mem_Q).symm,
+      commutatorElement_mul_left_of_comm (c.V_comm h2V g.u₁_mem_Q).symm]
   rw [h0, mul_one] at hprod
   rw [hωζ] at hprod
   have h12 : ⁅g.u₁, ζ⁆ = ⁅g.u₂, ζ⁆ := by
@@ -140,8 +139,8 @@ theorem Ctx.centerT_le_centerP (c : Ctx A B z V) {ω : D} (hω : ω ∈ centerOf
 omit [Finite D] in
 theorem Ctx.centerP_conj (_c : Ctx A B z V) {x ζ : D} (hx : x ∈ B)
     (hζ : ζ ∈ centerOf (pCoreOf 2 B)) : x * ζ * x⁻¹ ∈ centerOf (pCoreOf 2 B) := by
-  refine ⟨pCoreOf_conj_mem hx hζ.1, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩
-  have hp' : x⁻¹ * p * x⁻¹⁻¹ ∈ pCoreOf 2 B := pCoreOf_conj_mem (B.inv_mem hx) hp
+  refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hx hζ.1, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩
+  have hp' : x⁻¹ * p * x⁻¹⁻¹ ∈ pCoreOf 2 B := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (B.inv_mem hx) hp
   have h := Subgroup.mem_centralizer_iff.mp hζ.2 _ hp'
   calc p * (x * ζ * x⁻¹) = x * ((x⁻¹ * p * x⁻¹⁻¹) * ζ) * x⁻¹ := by group
     _ = x * (ζ * (x⁻¹ * p * x⁻¹⁻¹)) * x⁻¹ := by rw [h]
@@ -154,7 +153,7 @@ theorem Gen.centerT_central_B {c : Ctx A B z V} (g : Gen c) {ω : D}
   have hTC : A ⊓ B ≤ C := fun t ht => ⟨ht.2, Subgroup.mem_centralizer_iff.mpr fun ζ hζ =>
     (Subgroup.mem_centralizer_iff.mp (g.centerP_le_centerT hζ).2 t ht).symm⟩
   have hN : B ≤ Subgroup.normalizer (C : Set D) := by
-    refine le_normalizer_of_conj fun x hx g' hg' => ⟨B.mul_mem (B.mul_mem hx hg'.1) (B.inv_mem hx),
+    refine le_normalizer_of_forall_conj fun x hx g' hg' => ⟨B.mul_mem (B.mul_mem hx hg'.1) (B.inv_mem hx),
       Subgroup.mem_centralizer_iff.mpr fun ζ hζ => ?_⟩
     have hζ' : x⁻¹ * ζ * x⁻¹⁻¹ ∈ centerOf (pCoreOf 2 B) := c.centerP_conj (B.inv_mem hx) hζ
     have h := Subgroup.mem_centralizer_iff.mp hg'.2 _ hζ'

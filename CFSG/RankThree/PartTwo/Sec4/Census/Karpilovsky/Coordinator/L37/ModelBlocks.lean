@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.ModelChar
+import Certificates.Kernel.Misc.Coset.C8144Index
 
 public section
 
@@ -75,7 +76,7 @@ theorem card_mH_ge :
   classical
   set G0 := genSub {r : FreeGroup (Fin 8) | r ∈ (coverRels 1 1 1).map FreeGroup.mk}
     (subsetOf 8 [0, 1, 2, 3, 4, 5]) with hG0
-  obtain ⟨-, hidx⟩ := index_FHat_one_le
+  obtain ⟨-, hidx⟩ := CertificateChecks.KernelMiscCoset.C8144.index_one_le
   have hmul := G0.card_mul_index
   have hFcard : Nat.card (FHat 1 1 1) = 1382446517760 := card_FHat_one
   rw [hFcard] at hmul

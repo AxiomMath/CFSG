@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S10TwoD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,23 +25,8 @@ theorem conj_τ₂_of_Γ₁ {s : Gm} (hs : s.2 = 1) : s * τ₂ * s⁻¹ = τ₂
 theorem orderOf_τ₂ : orderOf τ₂ = 2 :=
   orderOf_eq_prime (by rw [_root_.sq]; exact τ₂_sq) τ₂_ne_one
 
-theorem mem_zpowers_of_orderOf_two {X : Type*} [Group X] {w : X} (hw : orderOf w = 2) {γ : X}
-    (h : γ ∈ zpowers w) : γ = 1 ∨ γ = w := by
-  have h2 : Nat.card (zpowers w) = 2 := by rw [Nat.card_zpowers, hw]
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : zpowers w)).mp h2
-  have hw1 : w ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at hw
-    exact absurd hw (by norm_num)
-  by_cases h1 : γ = 1
-  · exact Or.inl h1
-  · right
-    have a1 := huniq ⟨γ, h⟩ fun h' => h1 (congrArg Subtype.val h')
-    have a2 := huniq ⟨w, mem_zpowers w⟩ fun h' => hw1 (congrArg Subtype.val h')
-    exact congrArg Subtype.val (a1.trans a2.symm)
-
 theorem mem_zpowers_τ₂ {γ : Gm} (h : γ ∈ zpowers τ₂) : γ = 1 ∨ γ = τ₂ :=
-  mem_zpowers_of_orderOf_two orderOf_τ₂ h
+  GH72.eq_one_or_eq_of_mem_zpowers orderOf_τ₂ h
 
 theorem exists_Lbar_inf_π_eq_τ₂ (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F : Frame X)
     {k : S.M} (hk : S.ρ k ∈ Rbar S g t) (hs : (F.π ⟨S.ρ k, hk⟩).2 = 1)
@@ -65,7 +53,7 @@ theorem exists_Lbar_inf_π_eq_τ₂ (hCE : CentralExtInput.{u}) (X : Hyp10 S g t
   obtain ⟨Lt', hLtd'⟩ : ∃ L : Subgroup S.O, L = S.Lbar ((k : G) * g) ⊓ Y₂ := ⟨_, rfl⟩
   have hLt : 2 * Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) ≤ Nat.card Lt := by
     have hcomm : ∀ {x : S.O}, x ∈ S.Lbar g → l₀ * x = x * l₀ := fun {x} hx =>
-      S4.Lbar_comm S X.haQ hl₀ hx
+      Setting.Lbar_comm S X.haQ hl₀ hx
     have hnorm : zpowers l₀ ≤ normalizer (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) := by
       rw [zpowers_le, mem_normalizer_iff]
       intro x
@@ -78,7 +66,7 @@ theorem exists_Lbar_inf_π_eq_τ₂ (hCE : CentralExtInput.{u}) (X : Hyp10 S g t
           rw [mul_assoc, ← hcomm hx.1, ← mul_assoc, inv_mul_cancel, one_mul]
         rw [e, e2]
         exact hx
-    have h1 := card_sup_mul_card_inf hnorm
+    have h1 := card_sup_mul_card_inf_of_normalizes hnorm
     have hord : orderOf l₀ = 2 := by
       refine orderOf_eq_prime (by rw [_root_.sq]; exact S4.mul_self_of_mem_Lbar S X.haQ hl₀) ?_
       rintro rfl
@@ -86,7 +74,7 @@ theorem exists_Lbar_inf_π_eq_τ₂ (hCE : CentralExtInput.{u}) (X : Hyp10 S g t
     have hbot : zpowers l₀ ⊓ (S.Lbar g ⊓ Nbar S g t) = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rcases mem_zpowers_of_orderOf_two hord hx.1 with h0 | h0
+      rcases GH72.eq_one_or_eq_of_mem_zpowers hord hx.1 with h0 | h0
       · rw [h0]; exact one_mem _
       · exact absurd (h0 ▸ hx.2.2) hl₀N
     rw [hbot, card_bot, mul_one, Nat.card_zpowers, hord] at h1
@@ -193,7 +181,7 @@ theorem comm_h_of_mem_inf (X : Hyp10 S g t) (F : Frame X) {x : S.O} (hxL : x ∈
     rw [hrd, map_mul, map_mul, map_mul, map_inv, hπx, τ₁_inv _ hs hs3, mul_inv_cancel]
   set n₀ := h * (x * h * x⁻¹) with hn₀d
   have e1 : x * h * x⁻¹ = h⁻¹ * n₀ := by rw [hn₀d]; group
-  have hxy : x * y = y * x := S4.Lbar_comm S X.haQ hxL hy.1
+  have hxy : x * y = y * x := Setting.Lbar_comm S X.haQ hxL hy.1
   have e2 : x * y * x⁻¹ = y := by rw [hxy, mul_inv_cancel_right]
   have hny := hyN n₀ hn₀
   have e3 : x * (h * y * h⁻¹) * x⁻¹ = h⁻¹ * y * h := by
@@ -204,7 +192,7 @@ theorem comm_h_of_mem_inf (X : Hyp10 S g t) (F : Frame X) {x : S.O} (hxL : x ∈
   have hv : h⁻¹ * y * h ∈ S.Lbar g := by
     have := (mem_Lbar_mul_iff S k g).mp hy.2
     rwa [← hh] at this
-  have hxv : x * (h⁻¹ * y * h) = (h⁻¹ * y * h) * x := S4.Lbar_comm S X.haQ hxL hv
+  have hxv : x * (h⁻¹ * y * h) = (h⁻¹ * y * h) * x := Setting.Lbar_comm S X.haQ hxL hv
   have e4 : h * y * h⁻¹ = h⁻¹ * y * h := by
     calc h * y * h⁻¹ = x⁻¹ * (x * (h * y * h⁻¹) * x⁻¹) * x := by group
       _ = x⁻¹ * (h⁻¹ * y * h) * x := by rw [e3]

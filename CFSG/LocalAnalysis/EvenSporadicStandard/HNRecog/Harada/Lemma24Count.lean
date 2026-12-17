@@ -2,33 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24CountAlt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24CountPSp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 
 open Subgroup
-
-private lemma map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (e : G →* H) =
-      Subgroup.centralizer ({e x} : Set H) := by
-  refine le_antisymm ?_ ?_
-  · simpa [Set.image_singleton] using
-      Subgroup.map_centralizer_le_centralizer_image ({x} : Set G) (e : G →* H)
-  · intro y hy
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    have h := congrArg (⇑e.symm) hy
-    rw [commute_iff_eq]
-    simpa using h
-
-private lemma card_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  rw [← map_centralizer_singleton e x]
-  exact Subgroup.card_map_of_injective e.injective
 
 theorem no_X0_of_conclusion {X : Type} [Group X] [Finite X]
     (hconc : Nonempty (X ≃* alternatingGroup (Fin 8)) ∨ Nonempty (X ≃* alternatingGroup (Fin 9)) ∨
@@ -49,7 +29,7 @@ theorem no_X0_of_conclusion {X : Type} [Group X] [Finite X]
     have hx8 : (e x) ^ 2 = 1 := by rw [← map_pow, hx, map_one]
     have hx81 : e x ≠ 1 := fun h => hx1 (e.injective (by rw [h, map_one]))
     have hC8 : Nat.card (Subgroup.centralizer ({e x} : Set (alternatingGroup (Fin 8)))) = 480 := by
-      rw [card_centralizer_singleton_mulEquiv e x, hC]
+      rw [card_centralizer_equiv e x, hC]
     exact not_card_centralizer_A8 (e x) hx8 hx81 hC8
   ·
     obtain ⟨e⟩ := hA9
@@ -60,7 +40,7 @@ theorem no_X0_of_conclusion {X : Type} [Group X] [Finite X]
       intro h
       exact hx1 (e.injective (by rw [h, map_one]))
     have hyC : Nat.card (Subgroup.centralizer ({y} : Set (alternatingGroup (Fin 9)))) = 480 := by
-      rw [hy, card_centralizer_singleton_mulEquiv e x, hC]
+      rw [hy, card_centralizer_equiv e x, hC]
     set S : Set (alternatingGroup (Fin 9)) :=
       {c : alternatingGroup (Fin 9) |
         c ∈ Subgroup.centralizer ({y} : Set (alternatingGroup (Fin 9))) ∧ c ^ 2 = 1 ∧ c ≠ 1 ∧
@@ -78,7 +58,7 @@ theorem no_X0_of_conclusion {X : Type} [Group X] [Finite X]
       · rw [← map_pow, hd2, map_one]
       · intro h
         exact hd1 (e.injective (by rw [h, map_one]))
-      · rw [card_centralizer_singleton_mulEquiv e d, hdK]
+      · rw [card_centralizer_equiv e d, hdK]
     have himgcard : (e '' I).ncard = 46 := by
       rw [Set.ncard_image_of_injective I e.injective, hIcard]
     have hle : (e '' I).ncard ≤ S.ncard := Set.ncard_le_ncard himage (Set.toFinite S)

@@ -23,7 +23,7 @@ theorem hss33Step3At_of (hA : F53Amalgam H M S) (h28 : Hss28At H M) (h113a : Hss
   let P : CritPath α β α' := critPathOf hc
   have hU1 := fun (ν : Geo H M) (hν : vtype ν = false) (ξ : Geo H M) (hξ : ξ ∈ nbrs ν) =>
     C.comm_Ctilde_Qv_all P hν hξ
-  obtain ⟨l, hl, hlγ⟩ := exists_mem_nbrs_ne hA α' (ν := P.γ) (mem_nbrs_comm (P.γ_adj (by omega)))
+  obtain ⟨l, hl, hlγ⟩ := exists_nbr_ne hA α' (ν := P.γ) (S42B1.nbrs_symm (P.γ_adj (by omega)))
   have h1 := C.comm_inter_le_Ctilde P hl hlγ
   rw [C.Ctilde_γ_eq_Zv hU1 P, ← C.Zv_beta_eq_Zv_γ P] at h1
   exact C.not_comm_inter_le_Zv_beta P C.vhatDataBeta hl hlγ h1

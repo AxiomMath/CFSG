@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2UniqDiv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,7 +18,7 @@ private theorem cl24_two_mul_N {τ : StatedLieTag} {n n' j d : ℕ}
   have hE' : cl24E .PSL n' = n' := rfl
   have hN' : lieSylowExponent .PSL n' = n' * (n' - 1) / 2 := rfl
   rw [hE', hN'] at hcross
-  have htri : 2 * (n' * (n' - 1) / 2) = n' * (n' - 1) := cl24_tri n'
+  have htri : 2 * (n' * (n' - 1) / 2) = n' * (n' - 1) := two_mul_choose n'
   have key : (2 * lieSylowExponent τ n) * n' = ((n' - 1) * cl24E τ n) * n' := by
     calc (2 * lieSylowExponent τ n) * n'
         = 2 * (lieSylowExponent τ n * n') := by ring
@@ -46,7 +47,7 @@ theorem cl24_finPSL_cla {τ : StatedLieTag} {n n' j d : ℕ}
   ·
     have hn2 : 2 ≤ n := hadm.2.2.1
     have h1 : n * (n - 1) = (n' - 1) * n := by
-      rw [← cl24_tri n]
+      rw [← two_mul_choose n]
       simpa only [lieSylowExponent, cl24E] using h2N
     have h2 : n * (n - 1) = n * (n' - 1) := by rw [h1]; ring
     have hnm1 : n - 1 = n' - 1 := Nat.mul_left_cancel (by omega : 0 < n) h2
@@ -69,7 +70,7 @@ theorem cl24_finPSL_cla {τ : StatedLieTag} {n n' j d : ℕ}
       simp only [lieSylowExponent] at h2N
       simp only [cl24E] at hE
       have h1 : n * (n - 1) = (n' - 1) * (2 * (n - 1)) := by
-        rw [← cl24_tri n]; exact h2N
+        rw [← two_mul_choose n]; exact h2N
       have h2 : n * (n - 1) = (2 * (n' - 1)) * (n - 1) := by rw [h1]; ring
       have hn_eq : n = 2 * (n' - 1) := Nat.mul_right_cancel (by omega : 0 < n - 1) h2
       have hn1 : n - 1 = 2 * n' - 3 := by omega
@@ -133,7 +134,7 @@ theorem cl24_finPSL_cla {τ : StatedLieTag} {n n' j d : ℕ}
       simp only [lieSylowExponent] at h2N
       simp only [cl24E] at hE
       have h1 : n * (n - 1) = (n' - 1) * (2 * n) := by
-        rw [← cl24_tri n]; exact h2N
+        rw [← two_mul_choose n]; exact h2N
       have h2 : n * (n - 1) = n * (2 * (n' - 1)) := by rw [h1]; ring
       have hn_eq : n - 1 = 2 * (n' - 1) := Nat.mul_left_cancel (by omega : 0 < n) h2
       have hn2 : n = 2 * n' - 1 := by omega
@@ -276,7 +277,7 @@ theorem cl24_finPSL_cla {τ : StatedLieTag} {n n' j d : ℕ}
       calc (n * (n - 1)) * (2 * j) = 2 * (n * (n - 1) * j) := by ring
         _ = 2 * ((n * (n - 1) / 2) * d) := hmul
         _ = (2 * (n * (n - 1) / 2)) * d := by ring
-        _ = (n * (n - 1)) * d := by rw [cl24_tri n]
+        _ = (n * (n - 1)) * d := by rw [two_mul_choose n]
     have hd_eq : 2 * j = d := Nat.mul_left_cancel hprodpos h2
     have hD4 : lieOrderDivisor .POmegaMinus n (3 ^ j) ≤ 4 := by
       simp only [lieOrderDivisor]

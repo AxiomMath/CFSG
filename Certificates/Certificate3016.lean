@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.MonsterB.PermISound
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.SortTreeMul
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -36,7 +39,7 @@ theorem kNg : ngenJ 0 = 14 ∧ ngenJ 1 = 17 ∧ ngenJ 2 = 17 := by decide +kerne
 theorem permR_succ (P n m : ℕ) :
     permR P n (m + 1) = if n.testBit m then permR P n m + 2 ^ fget P m 5 else permR P n m := by
   change nIf(bit n m, Nat.add (permR P n m) (pw2 (fget P m 5)), permR P n m) = _
-  rw [CFSG.KC.U6Orb.bit_eq, CFSG.KC.U6Orb.pw2_eq]
+  rw [CFSG.KC.F2Mat.bit_eq_testBit, CFSG.KC.U6Orb.pw2_eq]
   cases n.testBit m <;> rfl
 
 theorem permR_eq {p : Array ℕ} (hp : PermArr p = true) (n : ℕ) :
@@ -52,23 +55,13 @@ theorem permR_eq {p : Array ℕ} (hp : PermArr p = true) (n : ℕ) :
           (by rw [PermArr_size hp]; omega)]
   exact key 24 le_rfl
 
-theorem ble_false {a b : ℕ} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  cases e : Nat.ble a b
-  · rfl
-  · exact absurd (ble_iff.1 e) h
-
-theorem blt_false {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (blt_iff.1 e) h
-
 theorem canIK_eq (n : ℕ) : canIK n = canI n := by
   change nIf(Nat.ble n (n ^^^ 16777215), n, n ^^^ 16777215) = min n (n ^^^ OM)
   have hOM : OM = 16777215 := by decide
   rw [hOM, Nat.min_def]
   by_cases hle : n ≤ n ^^^ 16777215
-  · rw [ble_iff.2 hle, ite_eq_left hle]
-  · rw [ble_false hle, ite_eq_right hle]
+  · rw [CFSG.ble_gl.2 hle, ite_eq_left hle]
+  · rw [CFSG.ble_ne hle, ite_eq_right hle]
 
 theorem actJR_eq {j : ℕ} (hj : j < 3) {k : ℕ} (hk : k < ngenJ j) (n : ℕ) :
     actJ j k n = actJR j k n := by
@@ -76,13 +69,13 @@ theorem actJR_eq {j : ℕ} (hj : j < 3) {k : ℕ} (hk : k < ngenJ j) (n : ℕ) :
   by_cases h : k < 12
   · rw [ite_eq_left h]
     change _ = nIf(Nat.blt k 12, _, _)
-    rw [blt_iff.2 h]
+    rw [CFSG.blt_eq_true.2 h]
     change _ = canIK (Nat.xor n (fget XJ (12 * j + k) 24))
     rw [canIK_eq, kX j hj k h, Nat.xor_assoc]
     rfl
   · rw [ite_eq_right h]
     change _ = nIf(Nat.blt k 12, _, _)
-    rw [blt_false h]
+    rw [CFSG.blt_false h]
     change _ = canIK (permR (fget PJ (5 * j + (k - 12)) 120) n 24)
     have ht : k - 12 < (centGenArrs j).length := by rw [ngenJ] at hk; omega
     have hmem : (centGenArrs j).getD (k - 12) #[] ∈ centGenArrs j := by
@@ -163,10 +156,6 @@ theorem combI_inj {a b : ℕ} (ha : a < 4096) (hb : b < 4096) (h : combI a = com
   have e2 := h' b (List.mem_range.2 hb)
   rw [beq_iff_eq] at e1 e2
   rw [← e1, ← e2, h]
-
-theorem validList_nodup : validList.Nodup :=
-  ((List.nodup_range).map_on fun _ ha _ hb e =>
-    combI_inj (List.mem_range.1 ha) (List.mem_range.1 hb) e).filter _
 
 theorem mem_elig {j t : ℕ} {o n : ℕ} (hV : validRec j o n = true) (ht : t < n) :
     valF 24 (recI o t) ∈ eligList j := by

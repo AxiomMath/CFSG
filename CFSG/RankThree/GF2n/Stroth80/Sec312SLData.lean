@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310SLDirect
 public import CFSG.RankThree.GF2n.Stroth80.Sec311Lines
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -39,7 +40,7 @@ theorem stroth310SLTransvConj_of_34 (h34 : Stroth34Statement) :
   have hS : ∀ (c : GaloisField 2 n') (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V :=
     fun c e he => hc.smul_mem_img_Vt h t c he
   obtain ⟨m, φ, hnorm, ψ, c, hker, hequiv, -, -, hSeq⟩ :=
-    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) sec39_Z_le_Vt (hc.Rt_le_H0 t)
+    exists_natural_data_of_subspace hc.hyp (hc.Vt_le_Q t) aux_Z_le_Vt (hc.Rt_le_H0 t)
       (hc.Rt_normalizes_Vt hs.mem) (fun _ => Ctx.mem_CN (hc := hc)) h hS
   have hm2 : 2 ≤ m := by
     have := hc.two_le_finrank_Vt h35 hs.mem hR h hS
@@ -59,11 +60,11 @@ theorem stroth310SLTransvConj_of_34 (h34 : Stroth34Statement) :
     have h35C := stroth_3_5 h34 hC hs.width hs.n_gt hnoC (hs.gen.conj_of_mem hm')
     have hVC : V ≤ QB (conjSubgroup m' B) :=
       hc.Vt_le_QB_conj hs.width hs.n_gt hs.noA2 h35 hs.mem hV hm' htm'
-    have hCV : conjSubgroup m' B ≤ V := sec39_conjB_le_Vt hm' htm'
+    have hCV : conjSubgroup m' B ≤ V := aux_le_Vt hm' htm'
     have hLC : LB M Q (conjSubgroup m' B) = conjSubgroup m' (LB M Q B) := hc.LB_conj hm'
     have hLR : LB M Q (conjSubgroup m' B) ≤ R := by
       rw [hLC]
-      exact conjSubgroup_le_Rt hm' htm'
+      exact aux_le_Rt hm' htm'
     obtain ⟨b, hbV', -, hu0, hBb, hP1, hP2, -⟩ := hC.matrix_elation_data hs.width hs.n_gt hnoC
       h35C.2.2.1 h35C.2.2.2 h hCV (le_inf (hc.Vt_le_Q t) hVC) hS (hc.Rt_le_H0 t)
       (hc.Rt_normalizes_Vt hs.mem) hLR φ c hSeq
@@ -85,7 +86,7 @@ theorem stroth310SLTransvConj_of_34 (h34 : Stroth34Statement) :
       have hRΓ : R ≤ Γ := by
         refine iSup₂_le fun m' hm' => iSup_le fun htm' => ?_
         intro l hl
-        have hlR : l ∈ R := conjSubgroup_le_Rt hm' htm' hl
+        have hlR : l ∈ R := aux_le_Rt hm' htm' hl
         refine ⟨⟨l, hlR⟩, ?_, rfl⟩
         obtain ⟨-, hu0, -, hP1, hP2⟩ := hu m' hm' htm'
         obtain ⟨f, hf0, hfm⟩ := hP1 ⟨l, hlR⟩ hl

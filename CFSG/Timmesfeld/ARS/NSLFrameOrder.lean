@@ -49,7 +49,7 @@ theorem NSLFrameData.lieModel_of (h : Hyp G R) (F : NSLFrameData G R)
     (hm : LieModel (F.K ⧸ Subgroup.center F.K) t n p f) : LieModel G t n p f := by
   obtain ⟨x, hx, hx1⟩ := h.root.exists_ne_one F.mem
   obtain ⟨k, -, rfl⟩ := Subgroup.mem_map.1 hx
-  exact lieModel_of_center_eq_bot h.center
+  exact LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot h.center
     (lieModel_quotient_of_surjective hK hm F.surj ⟨k, hx1⟩)
 
 theorem NSLType.three_le_of_cartanC {n : ℕ} {i₀ : Fin n}

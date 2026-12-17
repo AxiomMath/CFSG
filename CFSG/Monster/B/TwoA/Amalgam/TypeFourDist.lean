@@ -4,6 +4,7 @@ public import CFSG.Monster.B.TwoA.Amalgam.TypeFourDistBase
 public import CFSG.Monster.B.TwoA.Amalgam.EightOrbits
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeDefs
 public import CFSG.Monster.B.TwoA.Amalgam.TriangleCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -18,13 +19,10 @@ open CFSG.LieType.Chevalley.CosetBuilding CFSG.Monster.B.Geometry CFSG.Monster.B
 open CFSG.Fischer CFSG.Monster CFSG.Monster.B CFSG.Monster.B.Short CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Sp8 CFSG.Monster.B.TwoA.Unitary
 
-theorem orderOf_mul_comm' {M : Type*} [Group M] (a b : M) : orderOf (a * b) = orderOf (b * a) := by
-  rw [show b * a = MulAut.conj b (a * b) by rw [MulAut.conj_apply]; group, MulEquiv.orderOf_eq]
-
 theorem labelThree_comm
     {x y : CVert} : LabelThree x y ↔ LabelThree y x := by
   show (lblOrd x y = 3 ∨ lblOrd x y = 6) ↔ (lblOrd y x = 3 ∨ lblOrd y x = 6)
-  rw [lblOrd, lblOrd, orderOf_mul_comm']
+  rw [lblOrd, lblOrd, burnsideF4n_orderOf_mul_comm]
 
 theorem not_labelThree_of_adj
     {x y : CVert} (h : cgraph.Adj x y) : ¬ LabelThree x y := by

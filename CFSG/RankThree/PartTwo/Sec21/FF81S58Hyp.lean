@@ -34,6 +34,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228ResProofOne
 public import CFSG.RankThree.PartTwo.Sec21.Item233
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProof
 public import CFSG.RankThree.PartTwo.Sec8.Hering418Orders
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF81J
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -54,7 +56,7 @@ theorem isQuasisimple_of_model {H : Type} [Group H] (hH : StatedClassicalModel H
   intro hcomm
   have : IsMulCommutative H := ⟨⟨fun a b => hcomm a b⟩⟩
   have hp := (Group.is_simple_iff_prime_card (α := H)).mp inferInstance
-  rw [card_of_model hH] at hp
+  rw [card_of_model_sp6 hH] at hp
   norm_num at hp
 
 theorem ffNotWeaklyClosed_β (hB : FF81Basis b L B b₁ b₂ b₃) : FFNotWeaklyClosed (β' b₂ b₃) := by
@@ -74,7 +76,7 @@ theorem ffNotWeaklyClosed_β (hB : FF81Basis b L B b₁ b₂ b₃) : FFNotWeakly
   refine ⟨n⁻¹, ?_, ?_⟩
   · rw [hz, Subgroup.zpowers_le]
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    exact comm_of_isElemAb hB.elem _ (Subgroup.mul_mem _ hm3 (Subgroup.pow_mem _ hm1 2)) _
+    exact S59.comm_elemAb hB.elem _ (Subgroup.mul_mem _ hm3 (Subgroup.pow_mem _ hm1 2)) _
       (Subgroup.mul_mem _ hm2 (Subgroup.pow_mem _ hm3 2))
   · intro heq
     rw [hz] at heq

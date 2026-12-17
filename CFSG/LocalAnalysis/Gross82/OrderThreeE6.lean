@@ -73,7 +73,7 @@ private theorem false_of_not_inner_E6 (hLie : LieOrderFormulasInput) {K : Type} 
     exact h3.trans (Nat.gcd_dvd_right 3 (ℓ ^ f - 1))
   have hβp : (MulAut.congr θ α) ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.E6 F) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   obtain ⟨P', hfix'⟩ := exists_sylow_fix_congr θ P hfix
   by_cases hmem : MulAut.congr θ α ∈ e6Inndiag F
   · exact hβout (e6InndiagSylowThree_holds F h3q P' (MulAut.congr θ α) hmem

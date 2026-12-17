@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,8 +43,6 @@ theorem ap_enc4 (t : Tup) (r0 r1 r2 r3 : ZMod 2) :
   rcases h r0 with rfl | rfl <;> rcases h r1 with rfl | rfl <;> rcases h r2 with rfl | rfl <;>
     rcases h r3 with rfl | rfl <;> rfl
 
-theorem zmod_val_one : (1 : ZMod 2).val = 1 := by decide
-
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 @[expose] noncomputable def cc (bs : Module.Basis (Fin 2 ⊕ Fin 2) (ZMod 2) V) (x : V) : ℕ :=
@@ -55,7 +54,7 @@ theorem cc_lt (x : V) : cc bs x < 16 := enc4_lt _ _ _ _
 
 theorem cc_add (x y : V) : cc bs (x + y) = cc bs x ^^^ cc bs y := by
   unfold cc
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply]
+  simp only [map_add, FunLike.coe_add, Pi.add_apply]
   exact enc4_add _ _ _ _ _ _ _ _
 
 theorem cc_zero : cc bs (0 : V) = 0 := by
@@ -147,7 +146,7 @@ theorem tupOf_mem_L (g : V ≃ₗ[ZMod 2] V) (hg : ∀ x y, β (g x) (g y) = β 
   have c23 := hb (.inr 0) (.inr 1)
   have c13 := hb (.inl 1) (.inr 1)
   simp only [h1, h2, h3, h4] at c02 c01 c03 c21 c23 c13
-  simp [zmod_val_one] at c02 c01 c03 c21 c23 c13
+  simp [val_one2] at c02 c01 c03 c21 c23 c13
   unfold L
   simp only [List.mem_flatMap, List.mem_filter, List.mem_map, List.mem_range, Bool.and_eq_true,
     beq_iff_eq]
@@ -175,19 +174,19 @@ end Form
 
 theorem cc_b0 : cc bs (bs (.inl 0)) = 1 := by
   have h : bs.repr (bs (.inl 0)) = Finsupp.single (.inl 0) 1 := Module.Basis.repr_self bs _
-  simp [cc, h, enc4, zmod_val_one]
+  simp [cc, h, enc4, val_one2]
 
 theorem cc_b1 : cc bs (bs (.inl 1)) = 2 := by
   have h : bs.repr (bs (.inl 1)) = Finsupp.single (.inl 1) 1 := Module.Basis.repr_self bs _
-  simp [cc, h, enc4, zmod_val_one]
+  simp [cc, h, enc4, val_one2]
 
 theorem cc_b2 : cc bs (bs (.inr 0)) = 4 := by
   have h : bs.repr (bs (.inr 0)) = Finsupp.single (.inr 0) 1 := Module.Basis.repr_self bs _
-  simp [cc, h, enc4, zmod_val_one]
+  simp [cc, h, enc4, val_one2]
 
 theorem cc_b3 : cc bs (bs (.inr 1)) = 8 := by
   have h : bs.repr (bs (.inr 1)) = Finsupp.single (.inr 1) 1 := Module.Basis.repr_self bs _
-  simp [cc, h, enc4, zmod_val_one]
+  simp [cc, h, enc4, val_one2]
 
 theorem tupOf_pow_two (g : V ≃ₗ[ZMod 2] V) : tupOf bs (g ^ 2) = sq (tupOf bs g) := by
   show (⟨cc bs ((g ^ 2) (bs (.inl 0))), cc bs ((g ^ 2) (bs (.inl 1))),

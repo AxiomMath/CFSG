@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.H93.A2Basic.A2Action
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.AppendixH.H9.ModelBasic
 
 public section
 
@@ -20,25 +23,25 @@ theorem A2fst_add (ε a b a' b' : Fin 4 → ZMod 2) :
     A2fst ε (a + a') (b + b') = A2fst ε a b + A2fst ε a' b' := by
   unfold A2fst
   split_ifs
-  · exact A2vec_add_vec ε a a'
-  · exact A2vec_add_vec ε b b'
+  · exact A2Coords.A2vec_add ε a a'
+  · exact A2Coords.A2vec_add ε b b'
 
 theorem A2snd_add (ε a b a' b' : Fin 4 → ZMod 2) :
     A2snd ε (a + a') (b + b') = A2snd ε a b + A2snd ε a' b' := by
   unfold A2snd
   split_ifs
-  · exact A2vec_add_vec ε b b'
-  · exact A2vec_add_vec ε a a'
+  · exact A2Coords.A2vec_add ε b b'
+  · exact A2Coords.A2vec_add ε a a'
 
 theorem A2fst_comp (ε ε' a b : Fin 4 → ZMod 2) :
     A2fst ε (A2fst ε' a b) (A2snd ε' a b) = A2fst (ε + ε') a b := by
-  rcases zmod_two_cases (ε 3) with h3 | h3 <;> rcases zmod_two_cases (ε' 3) with h3' | h3' <;>
-    simp [A2fst, A2snd, h3, h3', A2vec_add_eps, A2_one_add_one]
+  rcases zmod2_cases (ε 3) with h3 | h3 <;> rcases zmod2_cases (ε' 3) with h3' | h3' <;>
+    simp [A2fst, A2snd, h3, h3', A2vec_add_eps, one_add_one_zmod_two]
 
 theorem A2snd_comp (ε ε' a b : Fin 4 → ZMod 2) :
     A2snd ε (A2fst ε' a b) (A2snd ε' a b) = A2snd (ε + ε') a b := by
-  rcases zmod_two_cases (ε 3) with h3 | h3 <;> rcases zmod_two_cases (ε' 3) with h3' | h3' <;>
-    simp [A2fst, A2snd, h3, h3', A2vec_add_eps, A2_one_add_one]
+  rcases zmod2_cases (ε 3) with h3 | h3 <;> rcases zmod2_cases (ε' 3) with h3' | h3' <;>
+    simp [A2fst, A2snd, h3, h3', A2vec_add_eps, one_add_one_zmod_two]
 
 theorem A2fst_zero (a b : Fin 4 → ZMod 2) : A2fst 0 a b = a := by
   simp [A2fst, A2vec_zero_eps]
@@ -63,7 +66,7 @@ theorem a2Fun_zero (x : PairN 4) : a2Fun 0 x = x := by
   rw [a2Fun_pairVec, A2fst_zero, A2snd_zero]
 
 theorem a2Fun_self (ε : Fin 4 → ZMod 2) (x : PairN 4) : a2Fun ε (a2Fun ε x) = x := by
-  rw [a2Fun_comp, A2eps_add_self, a2Fun_zero]
+  rw [a2Fun_comp, A2_add_self, a2Fun_zero]
 
 @[expose] def a2Aut (ε : Fin 4 → ZMod 2) : MulAut (PairN 4) where
   toFun := a2Fun ε
@@ -137,7 +140,7 @@ theorem a2Hom_single_two :
   apply MulEquiv.ext
   intro x
   obtain ⟨a, b, rfl⟩ := pairVec_surj x
-  rw [a2Hom_apply, A2g_pairActN_gZJ_pairVec, A2fst_single_two, A2snd_single_two]
+  rw [a2Hom_apply, A1FixedPoints.pairActN_gZJ_pairVec, A2fst_single_two, A2snd_single_two]
 
 theorem a2Hom_single_three :
     a2Hom (Multiplicative.ofAdd (Pi.single 3 1)) = swapN 4 := by
@@ -158,7 +161,7 @@ theorem a2Hom_mem_of_gens {H : Subgroup (MulAut (PairN 4))} (ε : Fin 4 → ZMod
       a2Hom (Multiplicative.ofAdd (Pi.single i 1)) = g →
       ∀ c : ZMod 2, (c = 1 → g ∈ H) → a2Hom (Multiplicative.ofAdd (Pi.single i c)) ∈ H := by
     intro i g hg c hc
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Pi.single_zero, ofAdd_zero, map_one]
       exact H.one_mem
     · rw [hg]
@@ -199,7 +202,7 @@ theorem a2Hom_mem_Lg_iff (ε : Fin 4 → ZMod 2) :
     have h4 : A2snd ε (Pi.single 0 1) 0 = A2vec ε (Pi.single 0 1) := by simp [A2snd, h3]
     rw [h4] at h2
     have h5 := A2vec_self ε (Pi.single 0 1)
-    rw [← h2, A2vec_zero_vec] at h5
+    rw [← h2, A2Coords.A2vec_zero] at h5
     have h6 := congrFun h5 0
     simp at h6
   · intro h3

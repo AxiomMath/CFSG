@@ -3,6 +3,11 @@ module
 public import CFSG.Monster.Existence.BabyAmbient
 public import CFSG.Monster.Existence.BabyTableIVCore
 public import CFSG.Monster.Existence.BabyTableIVLabels
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Monster.B.TwoA.Amalgam.NativeChain
 
 public section
 
@@ -42,7 +47,7 @@ theorem babyToShat_babyRep_zero :
 theorem orderOf_babyRep
     {i : ℕ} (hi : i < 14) : orderOf (babyRep i) = 2 := by
   rw [babyRep, MulEquiv.orderOf_eq]
-  exact CTIB.orderOf_two_iff.2 ⟨CTIB.rs_mul_self hi, CTIB.rs_ne_one hi⟩
+  exact orderOf_two_iff.2 ⟨CTIB.rs_mul_self hi, CTIB.rs_ne_one hi⟩
 
 theorem babyInv_zero_babyRep_one :
     BabyInv 0 (babyRep 1) :=
@@ -61,7 +66,7 @@ theorem isConj_clabelS_babyToShat_babyRep_one
     IsConj (clabelS v) (babyToShat (babyRep 1)) := by
   have h1 : IsConj (CTIB.sEquiv (CTIB.rs 1)) (CTIB.sEquiv CTIB.labelS) :=
     CTIB.sEquiv.toMonoidHom.map_isConj (CTIB.isConj_labelS_of_rank
-      (CTIB.orderOf_two_iff.2 ⟨CTIB.rs_mul_self (by norm_num), CTIB.rs_ne_one (by norm_num)⟩)
+      (orderOf_two_iff.2 ⟨CTIB.rs_mul_self (by norm_num), CTIB.rs_ne_one (by norm_num)⟩)
       CTIB.rank_four.1)
   rw [CTIB.sEquiv_labelS, CTIB.cS_inv] at h1
   have h2 : CTIB.cS = clabelS cv0 := Subtype.ext clabel_cv0.symm
@@ -136,3 +141,15 @@ theorem babyTableIV_of_rep_three
   babyTableIV_of_ne_rep_three (by rw [h3]; decide)
 
 end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven
+open CFSG.Blueprint
+
+public theorem babyInv_zero_of_rank_1860 {X : NativeSporadic.B} (hX : orderOf X = 2)
+    (hr : Matrix.rank (X.val.val - 1) = 1860) : CFSG.Monster.GMS.BabyInv 0 X :=
+  CFSG.Monster.GMS.BabyInv.of_isConj CFSG.Monster.Existence.babyInv_zero_babyRep_one
+    (CFSG.Monster.Existence.isConj_rep_one_of_rank hX hr).symm
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven

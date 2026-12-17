@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,15 +50,15 @@ theorem fix_inf_move : fixSpace x ⊓ moveSpace x = ⊥ := by
   rw [mem_fixSpace] at h1
   rw [mem_moveSpace, h1, h1] at h2
   rw [Submodule.mem_bot]
-  have := add_self_eq_zero' v
+  have := f2_add_self v
   rw [add_assoc, this, add_zero] at h2
   exact h2
 
 theorem exists_fix_move (hx3 : ∀ v, x (x (x v)) = v) (v : V) :
     ∃ c ∈ fixSpace x, ∃ m ∈ moveSpace x, v = c + m := by
-  have h1 := add_self_eq_zero' v
-  have h2 := add_self_eq_zero' (x v)
-  have h3 := add_self_eq_zero' (x (x v))
+  have h1 := f2_add_self v
+  have h2 := f2_add_self (x v)
+  have h3 := f2_add_self (x (x v))
   refine ⟨v + x v + x (x v), ?_, x v + x (x v), ?_, ?_⟩
   · rw [mem_fixSpace, map_add, map_add, hx3]
     abel
@@ -88,14 +90,14 @@ theorem polar_fix_move (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {c m 
     (hc : c ∈ fixSpace x) (hm : m ∈ moveSpace x) : polar Q c m = 0 := by
   rw [mem_fixSpace] at hc
   rw [mem_moveSpace] at hm
-  have hm' : m = x (x m) + x m := (eq_of_add_eq_zero' hm).symm
+  have hm' : m = x (x m) + x m := (eq_of_add_eq_zero_V hm).symm
   have h1 : polar Q c (x (x m)) = polar Q c (x m) := by
     have := polar_map_of_mem hx c (x m)
     rwa [hc] at this
   calc polar Q c m = polar Q c (x (x m)) + polar Q c (x m) := by
         conv_lhs => rw [hm']
         rw [polar_add_right]
-    _ = 0 := by rw [h1]; exact add_self_eq_zero'' _
+    _ = 0 := by rw [h1]; exact two_add_self _
 
 theorem polarNondegOn_fix (hQ : (polarBilin Q).Nondegenerate)
     (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hx3 : ∀ v, x (x (x v)) = v) :
@@ -134,7 +136,7 @@ theorem exists_aniso_pairs_move [FiniteDimensional (ZMod 2) V]
     by_contra hcon
     push Not at hcon
     have hQ0 : ∀ w ∈ W, Q w = 0 := fun w hw => by
-      rcases zmod_two_cases (Q w) with h | h
+      rcases zmod2_cases (Q w) with h | h
       · exact h
       · exact absurd h (hcon w hw)
     apply hv0
@@ -144,7 +146,7 @@ theorem exists_aniso_pairs_move [FiniteDimensional (ZMod 2) V]
   obtain ⟨v₁, hv₁W, hv₁Q⟩ := hQ1
   have hv₁M := hWM hv₁W
   rw [mem_moveSpace] at hv₁M
-  have hxx : x (x v₁) = x v₁ + v₁ := eq_of_add_eq_zero' (by rw [← add_assoc]; exact hv₁M)
+  have hxx : x (x v₁) = x v₁ + v₁ := eq_of_add_eq_zero_V (by rw [← add_assoc]; exact hv₁M)
   have hQb : Q (x v₁) = 1 := by rw [map_of_mem hx]; exact hv₁Q
   have hpol : polar Q v₁ (x v₁) = 1 := by
     have h := QuadraticMap.map_add Q v₁ (x v₁)

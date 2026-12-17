@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL5Def
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -47,28 +50,10 @@ theorem ka_outc5_conjAut_inner_of_det {F : Type} [Field F] [Finite F] (M : GL (F
   ka_conjAut_inner_of_det_pow5 M μ (by
     rw [← Matrix.GeneralLinearGroup.val_det_apply, h, Units.val_pow_eq_pow_val])
 
-theorem ka_pl5_pow_three {F : Type} [Field F] [Finite F] (hcard : Nat.card F = 3) (x : F) :
-    x ^ 3 = x := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hcard] at h
-
-theorem ka_pl5_ringEquiv_eq_one {F : Type} [Field F] [Finite F] (hcard : Nat.card F = 3)
-    (σ : F ≃+* F) : σ = 1 := by
-  have hfix : ∀ x : F, σ x = x := by
-    intro x
-    have h : x * ((x - 1) * (x + 1)) = 0 := by linear_combination ka_pl5_pow_three hcard x
-    rcases mul_eq_zero.1 h with h0 | h1
-    · rw [h0, map_zero]
-    · rcases mul_eq_zero.1 h1 with h2 | h3
-      · rw [sub_eq_zero.1 h2, map_one]
-      · rw [eq_neg_of_add_eq_zero_left h3, map_neg, map_one]
-  exact RingEquiv.ext hfix
-
 theorem ka_pl5_unit_pow_five {F : Type} [Field F] [Finite F] (hcard : Nat.card F = 3) (u : Fˣ) :
     u ^ 5 = u := by
   have h3 : u ^ 3 = u :=
-    Units.ext (by rw [Units.val_pow_eq_pow_val]; exact ka_pl5_pow_three hcard u)
+    Units.ext (by rw [Units.val_pow_eq_pow_val]; exact kaQ3I_pow_three hcard u)
   calc u ^ 5 = u ^ 3 * u ^ 2 := by rw [← pow_add]
     _ = u * u ^ 2 := by rw [h3]
     _ = u ^ 3 := by rw [← pow_succ']
@@ -81,7 +66,7 @@ theorem ka_pl5_three_odd_inner {F : Type} [Field F] [Finite F] (hcard : Nat.card
     ka_outc5_conjAut_inner_of_det A (GeneralLinearGroup.det A)
       (ka_pl5_unit_pow_five hcard _).symm
   obtain ⟨A, σ, ε, hε, he⟩ := (automorphism_generation (K := F) (n := 5) (by norm_num)).2 e
-  have hσ : σ = 1 := ka_pl5_ringEquiv_eq_one hcard σ
+  have hσ : σ = 1 := ringEquiv_eq_one hcard σ
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hε with rfl | rfl
   · rw [pow_zero, mul_one, hσ, map_one, mul_one] at he
     rw [he]
@@ -103,7 +88,7 @@ theorem ka_outCyc_pl5_three {F : Type} [Field F] [Finite F] (hcard : Nat.card F 
     rw [eq_bot_iff]
     intro e he
     exact (Subgroup.mem_bot).2
-      (hPinn e he (ka_pl5_three_odd_inner hcard e (ka_odd_of_mem_pGroup hp hp2 hPp he)))
+      (hPinn e he (ka_pl5_three_odd_inner hcard e (odd_orderOf_of_isPGroup hp hp2 hPp he)))
   rw [hbot]
   infer_instance
 
@@ -158,29 +143,6 @@ theorem ka_outCentral_pl5 {F : Type} [Field F] [Finite F] (_hodd : ringChar F �
     simp only [map_mul, map_inv, Matrix.GeneralLinearGroup.map_det,
       ka_outc5_det_inverseTranspose]
     rw [mul_inv_cancel_comm, hσ, ← mul_inv, hdB, inv_one, one_pow]
-
-theorem ka_pl5_sq_fixed {G : Type*} [Group G] (θ : MulAut G) {Z : Subgroup G}
-    (hZ : Z ≤ center G) (hθ2 : ∀ x, θ (θ x) = x) (hZθ : ∀ z ∈ Z, θ z = z) {g : G}
-    (hg : g⁻¹ * θ g ∈ Z) : θ (g * g) = g * g := by
-  obtain ⟨t, htdef⟩ : ∃ t : G, t = g⁻¹ * θ g := ⟨_, rfl⟩
-  have ht : t ∈ Z := htdef ▸ hg
-  have hθg : θ g = g * t := by rw [htdef]; group
-  have hθt : θ t = t := hZθ t ht
-  have htc : ∀ x : G, x * t = t * x := fun x => Subgroup.mem_center_iff.mp (hZ ht) x
-  have h1 : g = g * t * t := by
-    calc g = θ (θ g) := (hθ2 g).symm
-      _ = θ (g * t) := congrArg θ hθg
-      _ = θ g * θ t := map_mul θ g t
-      _ = g * t * t := by rw [hθg, hθt]
-  have htt : t * t = 1 := by
-    refine mul_left_cancel (a := g) ?_
-    rw [mul_one, ← mul_assoc]
-    exact h1.symm
-  rw [map_mul, hθg]
-  calc g * t * (g * t) = g * (t * g) * t := by group
-    _ = g * (g * t) * t := by rw [← htc g]
-    _ = g * g * (t * t) := by group
-    _ = g * g := by rw [htt, mul_one]
 
 theorem ka_pl5_slConj_scalar {F : Type} [Field F] (B : GL (Fin 5) F) {t : SL(5, F)}
     (ht : t ∈ scalars 5 F) : CatalogueBHigherLinearAction.slConjugation 5 F B t = t := by

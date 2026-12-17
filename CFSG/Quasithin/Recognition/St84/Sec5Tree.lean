@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Sec5Basic
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteFinal
 import CFSG.Quasithin.Recognition.GoldschmidtFan86OrbitTreeDef
 import CFSG.Holt.Fixed
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -209,7 +210,7 @@ private theorem exists_conj_K_eq_K (Y : Setup Γ G) {u w : V} (huw : Γ.Adj u w)
       rw [disjoint_iff, hSinfKg]
     have h1 := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
       S (conjSub g₀ Y.K) hnormalKg hdisj
-    rw [hSsupKg, card_conjSub] at h1
+    rw [hSsupKg, Loc442Q.card_conjSub_eq] at h1
     rw [h1, mul_comm]
   have hsupK : S ⊔ Y.K = F := by
     have hnormalK : Y.K ≤ Subgroup.normalizer (S : Set G) := hKF.trans hFnormal
@@ -779,9 +780,9 @@ private theorem not_isCycle_of_height_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀
   have hmem : ∀ k, k ≤ c.length → (c.getVert k).1 = Y.vert 1 ∨ (c.getVert k).1 = Y.vert (-1) :=
     fun k hk => dt_height_one Y H (hall k hk)
   have hinj := hc.getVert_injOn'
-  have h0 : (0:ℕ) ≤ c.length - 1 := by omega
-  have h1' : (1:ℕ) ≤ c.length - 1 := by omega
-  have h2' : (2:ℕ) ≤ c.length - 1 := by omega
+  have h0 : (0:ℕ) ∈ Set.Iio c.length := by simp only [Set.mem_Iio]; omega
+  have h1' : (1:ℕ) ∈ Set.Iio c.length := by simp only [Set.mem_Iio]; omega
+  have h2' : (2:ℕ) ∈ Set.Iio c.length := by simp only [Set.mem_Iio]; omega
   rcases hmem 0 (by omega) with e0 | e0 <;>
     rcases hmem 1 (by omega) with e1 | e1 <;>
     rcases hmem 2 (by omega) with e2 | e2
@@ -839,8 +840,8 @@ private theorem dt_isAcyclic (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) :
       have h2 := dist_add_two_of_adj_of_le Y H hnext hA3 (hbound _ (by omega))
       have heq2 : c.getVert 0 = c.getVert 2 := dt_unique_height Y H hprev hnext h1 h2
       have hinj := hc.getVert_injOn'
-        (show 0 ≤ c.length - 1 from by omega)
-        (show 2 ≤ c.length - 1 from by omega) heq2
+        (show 0 ∈ Set.Iio c.length from by simp only [Set.mem_Iio]; omega)
+        (show 2 ∈ Set.Iio c.length from by simp only [Set.mem_Iio]; omega) heq2
       omega
     · rcases lt_or_eq_of_le hile with hlt | heq
       ·
@@ -1223,7 +1224,7 @@ theorem le_eight_of_regular (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {a : ℤ} (h
   have hRK : R ≤ Y.K :=
     fun g hg => Y.mem_K_of_fixes_odd_vert H (hRN hg) ha (harcFix g hg)
   have hRbot : R = ⊥ := by
-    have h := inf_eq_bot_of_odd_of_isPGroup Y.odd_card_K (pCoreOf_isPGroup' A)
+    have h := inf_eq_bot_of_odd_of_isPGroup Y.odd_card_K (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
     rw [inf_comm, inf_eq_left.mpr hRK] at h
     exact h
   exact hRne hRbot

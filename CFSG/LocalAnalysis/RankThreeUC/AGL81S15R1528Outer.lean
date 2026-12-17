@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526F1
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankBase
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515A
 import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
 
 public section
 
@@ -310,24 +312,6 @@ end XLevel
 
 section Row1527
 
-theorem mem_of_odd_order_of_index_le_two {X : Type} [Group X] [Finite X] {N : Subgroup X}
-    (hidx : N.index ≤ 2) {x : X} (hx : Odd (orderOf x)) : x ∈ N := by
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have hsq : x ^ 2 ∈ N := by
-    rcases (by omega : N.index = 1 ∨ N.index = 2) with h1 | h2
-    · rw [Subgroup.index_eq_one.1 h1]
-      exact Subgroup.mem_top _
-    · have := Subgroup.normal_of_index_eq_two h2
-      have := Subgroup.pow_index_mem N x
-      rwa [h2] at this
-  obtain ⟨m, hm⟩ := hx
-  have : x = (x ^ 2) ^ (m + 1) := by
-    rw [← pow_mul]
-    calc x = x ^ (orderOf x) * x := by rw [pow_orderOf_eq_one, one_mul]
-      _ = x ^ (2 * (m + 1)) := by rw [← pow_succ, hm]; ring_nf
-  rw [this]
-  exact Subgroup.pow_mem _ hsq m.succ
-
 theorem index_normalizer_I_le_two_of_row1527 (hKSML3 : KSML3) {G : Type} [Group G] [Finite G]
     {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M} (ctx : S15CtxGen G M T T₁ T₂)
     (h7 : 7 ∈ sigmaSet G M) (h27 : Row1527 G M T T₁ T₂)
@@ -337,7 +321,7 @@ theorem index_normalizer_I_le_two_of_row1527 (hKSML3 : KSML3) {G : Type} [Group 
     (hIc : CFSG.IsPComponent 7 (I.subgroupOf (cMHat L))) (hI1 : CFSG.Open.pRank 7 I = 1) :
     (Subgroup.normalizer (I : Set ↥M)).index ≤ 2 := by
   have hS : IsSimpleGroup ↥(Ystar (T.subgroupOf M) T₁ T₂) := hLN_aux_isSimpleGroup h27
-  have hLsY : Ls = Ystar (T.subgroupOf M) T₁ T₂ := hLN_aux_eq_ystar_of_simple hS hLs
+  have hLsY : Ls = Ystar (T.subgroupOf M) T₁ T₂ := eq_ystar_of_simple hS hLs
   have h3 : IsLThreeOfExp 1 ↥Ls := by
     rw [hLsY]
     exact h27
@@ -378,7 +362,7 @@ theorem mem_normalizer_I_of_odd_order_of_row1527 (hKSML3 : KSML3) {G : Type} [Gr
     (hLn : L.Normal) {I : Subgroup ↥M} (hI : I ≤ cMHat L)
     (hIc : CFSG.IsPComponent 7 (I.subgroupOf (cMHat L))) (hI1 : CFSG.Open.pRank 7 I = 1)
     {x : ↥M} (hx : Odd (orderOf x)) : x ∈ Subgroup.normalizer (I : Set ↥M) :=
-  mem_of_odd_order_of_index_le_two
+  mem_of_odd_of_index_le_two
     (index_normalizer_I_le_two_of_row1527 hKSML3 ctx h7 h27 hLs hL hLn hI hIc hI1) hx
 
 theorem mem_normalizer_I_of_three_pow_of_row1527 (hKSML3 : KSML3) {G : Type} [Group G] [Finite G]

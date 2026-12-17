@@ -9,6 +9,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -115,20 +116,11 @@ private theorem exists_pair_mem {m : ℕ} (hm : 3 ≤ m) {N : Subgroup (G6.PermM
     · simp [hai, hak, hτa a hai haj hak]
       exact (CharTwo.add_self_eq_zero _).symm
 
-private theorem exists_alt_two {m : ℕ} (hm : 4 ≤ m) {a b c d : Fin m} (hab : a ≠ b)
-    (hcd : c ≠ d) : ∃ τ ∈ alternatingGroup (Fin m), τ a = c ∧ τ b = d := by
-  have h := alternatingGroup.isMultiplyPretransitive (Fin m)
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at h
-  have h2 : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin m)) (Fin m) 2 :=
-    MulAction.isMultiplyPretransitive_of_le (n := m - 2) (by omega) (by simp)
-  obtain ⟨g, hg1, hg2⟩ := (MulAction.is_two_pretransitive_iff.mp h2) hab hcd
-  exact ⟨g, g.2, hg1, hg2⟩
-
 private theorem unitVec_mul_mem {m : ℕ} (hm : 4 ≤ m) {N : Subgroup (G6.PermMod m)}
     (hN : ∀ σ ∈ alternatingGroup (Fin m), ∀ x ∈ N, G6.permAct m σ x ∈ N)
     {a b : Fin m} (hab : a ≠ b) (hmem : unitVec a * unitVec b ∈ N) {c d : Fin m} (hcd : c ≠ d) :
     unitVec c * unitVec d ∈ N := by
-  obtain ⟨τ, hτ, rfl, rfl⟩ := exists_alt_two hm hab hcd
+  obtain ⟨τ, hτ, rfl, rfl⟩ := exists_alt_pair hm hab hcd
   have := hN τ hτ _ hmem
   rwa [map_mul, permAct_unitVec, permAct_unitVec] at this
 

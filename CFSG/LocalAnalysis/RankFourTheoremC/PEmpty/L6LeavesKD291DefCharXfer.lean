@@ -2,25 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291Level
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291R3ExRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291DC
 
 open Subgroup CFSG.Open
-
-theorem eq_of_dvd_add_sub {p i i' : ℕ} (hi : i < p) (hi' : i' < p) (h : p ∣ i + (p - i')) :
-    i = i' := by
-  rcases le_or_gt i' i with hle | hlt
-  · have h1 : i + (p - i') = p + (i - i') := by omega
-    rw [h1] at h
-    have h2 : p ∣ i - i' := (Nat.dvd_add_right (dvd_refl p)).mp h
-    have h3 : i - i' < p := by omega
-    have := Nat.eq_zero_of_dvd_of_lt h2 h3
-    omega
-  · have h1 : 0 < i + (p - i') := by omega
-    have h2 : i + (p - i') < p := by omega
-    exact absurd (Nat.le_of_dvd h1 h) (by omega)
 
 theorem card_mul_le_of_independent {p : ℕ} [hp : Fact p.Prime] {G : Type} [Group G] [Finite G]
     {A B : Subgroup G} (hA : IsElemAbelian p A) (hBA : B ≤ A) {a₁ a₂ : G} (h₁ : a₁ ∈ A)
@@ -102,9 +91,9 @@ theorem rankThreeCent_of_witness_map {p : ℕ} [hp : Fact p.Prime] {G S : Type} 
   have hPc : (P : Subgroup S) = U.map π := by
     rw [hP, Sylow.coe_mapSurjective, IsPGroup.toSylow_coe]
   have hcA : Nat.card (A.map π) = Nat.card A :=
-    card_map_eq_of_injOn_subgroup π (fun u hu => hinj u (hAU hu))
+    card_map_of_ker π (fun u hu => hinj u (hAU hu))
   have hcB : Nat.card (B.map π) = Nat.card B :=
-    card_map_eq_of_injOn_subgroup π (fun u hu => hinj u (hAU (hBA hu)))
+    card_map_of_ker π (fun u hu => hinj u (hAU (hBA hu)))
   refine KD291Lvl.three_le_pRank_of_witness P (A := A.map π) (B := B.map π) ?_
     (CFSG.SectionRank.isElemAbelian_map hA π) (Subgroup.map_mono hBA) ?_ ?_ ?_ hy
   · rw [hPc]

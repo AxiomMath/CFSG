@@ -2,6 +2,12 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W1
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigDefs
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -17,27 +23,6 @@ section Normalize
 
 variable {X : Type} [Group X] [Finite X] {F : Type} [Field F]
 
-theorem zmod_add_self_eq_zero {N : ℕ} [NeZero N] (i : ZMod (2 * N)) (hi : i + i = 0) :
-    i = 0 ∨ i = (N : ZMod (2 * N)) := by
-  have : NeZero (2 * N) := ⟨by have := NeZero.ne N; omega⟩
-  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hdvd : 2 * N ∣ i.val + i.val := by
-    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, ZMod.natCast_zmod_val, hi]
-  obtain ⟨k, hk⟩ := hdvd
-  have hlt : i.val < 2 * N := ZMod.val_lt i
-  have hk2 : k < 2 := by
-    by_contra h
-    push Not at h
-    have : 2 * N * 2 ≤ 2 * N * k := Nat.mul_le_mul_left (2 * N) h
-    omega
-  interval_cases k
-  · left
-    have h0 : i.val = 0 := by omega
-    rw [← ZMod.natCast_zmod_val i, h0, Nat.cast_zero]
-  · right
-    have h1 : i.val = N := by omega
-    rw [← ZMod.natCast_zmod_val i, h1]
-
 theorem quaternion_a_add_self {N : ℕ} [NeZero N] :
     (((N : ℕ) : ZMod (2 * N)) + ((N : ℕ) : ZMod (2 * N))) = 0 := by
   rw [← Nat.cast_add, show N + N = 2 * N by ring, ZMod.natCast_self]
@@ -48,17 +33,6 @@ theorem quaternion_a_mul_self {N : ℕ} [NeZero N] :
   rw [QuaternionGroup.a_mul_a, QuaternionGroup.one_def]
   congr 1
   exact quaternion_a_add_self
-
-theorem quaternion_a_ne_one {N : ℕ} [NeZero N] :
-    (QuaternionGroup.a ((N : ℕ) : ZMod (2 * N)) : QuaternionGroup N) ≠ 1 := by
-  intro h
-  have h0 : ((N : ℕ) : ZMod (2 * N)) = 0 := by
-    rw [QuaternionGroup.one_def] at h
-    exact QuaternionGroup.a.inj h
-  rw [ZMod.natCast_eq_zero_iff] at h0
-  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have := Nat.le_of_dvd hN h0
-  omega
 
 theorem quaternion_a_central {N : ℕ} [NeZero N] (x : QuaternionGroup N) :
     x * QuaternionGroup.a ((N : ℕ) : ZMod (2 * N)) =
@@ -72,27 +46,6 @@ theorem quaternion_a_central {N : ℕ} [NeZero N] (x : QuaternionGroup N) :
       eq_neg_of_add_eq_zero_left quaternion_a_add_self
     rw [sub_eq_add_neg, ← hneg]
 
-theorem quaternion_sq_eq_one_iff {N : ℕ} [NeZero N] (x : QuaternionGroup N) :
-    x * x = 1 ↔ x = 1 ∨ x = QuaternionGroup.a ((N : ℕ) : ZMod (2 * N)) := by
-  constructor
-  · intro hx
-    cases x with
-    | a i =>
-      rw [QuaternionGroup.a_mul_a, QuaternionGroup.one_def] at hx
-      rcases zmod_add_self_eq_zero i (QuaternionGroup.a.inj hx) with rfl | rfl
-      · exact Or.inl QuaternionGroup.one_def.symm
-      · exact Or.inr rfl
-    | xa i =>
-      rw [← pow_two, QuaternionGroup.xa_sq, QuaternionGroup.one_def] at hx
-      have h0 : ((N : ℕ) : ZMod (2 * N)) = 0 := QuaternionGroup.a.inj hx
-      rw [ZMod.natCast_eq_zero_iff] at h0
-      have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-      have := Nat.le_of_dvd hN h0
-      omega
-  · rintro (rfl | rfl)
-    · rw [one_mul]
-    · exact quaternion_a_mul_self
-
 omit [Finite X] in
 theorem mulAut_conj_conj (n m : X) :
     (MulAut.conj (MulAut.conj n : MulAut X)) (MulAut.conj m) = MulAut.conj (n * m * n⁻¹) := by
@@ -104,7 +57,7 @@ theorem mulAut_conj_conj (n m : X) :
   inner := by
     intro m hm
     have hmem : n * m * n⁻¹ ∈ genFittingFStar X :=
-      (CFSG.ClassicalInvolution.genFittingFStar_normal X).conj_mem m hm n
+      (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem m hm n
     obtain ⟨g, hg⟩ := E.inner (n * m * n⁻¹) hmem
     refine ⟨g, ?_⟩
     change E.ρ ((MulAut.conj (MulAut.conj n : MulAut X)) (MulAut.conj m)) =
@@ -116,7 +69,7 @@ theorem mulAut_conj_conj (n m : X) :
     obtain ⟨n', hn', hg⟩ := E.onto g
     refine ⟨n⁻¹ * n' * n, ?_, ?_⟩
     · simpa [mul_assoc] using
-        (CFSG.ClassicalInvolution.genFittingFStar_normal X).conj_mem n' hn' n⁻¹
+        (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem n' hn' n⁻¹
     · change E.ρ ((MulAut.conj (MulAut.conj n : MulAut X)) (MulAut.conj (n⁻¹ * n' * n))) =
         SemidirectProduct.inl (Matrix.ProjectiveSpecialLinearGroup.toPGL g)
       rw [mulAut_conj_conj, show n * (n⁻¹ * n' * n) * n⁻¹ = n' by group]
@@ -199,7 +152,7 @@ theorem quatInvolution_ne_one {Q : Subgroup X} {r : ℕ} (_hr : 4 ≤ r)
     simpa [quatInvolution] using h
   have h2 := congrArg e h1
   rw [MulEquiv.apply_symm_apply, map_one] at h2
-  exact quaternion_a_ne_one h2
+  exact LinkDisc.B2b.quat_a_n_ne_one h2
 
 omit [Finite X] in
 theorem quatInvolution_mem {Q : Subgroup X} {r : ℕ} (_hr : 4 ≤ r)
@@ -234,7 +187,7 @@ theorem eq_quatInvolution_of_sq {Q : Subgroup X} {r : ℕ} (hr : 4 ≤ r)
     rw [← map_mul, hy', map_one]
   have hew : e (e.symm (QuaternionGroup.a A)) = QuaternionGroup.a A := MulEquiv.apply_symm_apply e _
   have heq : e y' = QuaternionGroup.a A := by
-    rcases (quaternion_sq_eq_one_iff (e y')).mp hy'e with h | h
+    rcases (GH74.GLS.Stage1.Thm3.Sec8.Basic.sq_eq_one_iff (e y')).mp hy'e with h | h
     · exfalso
       apply hy1
       have h1 : y' = 1 := by

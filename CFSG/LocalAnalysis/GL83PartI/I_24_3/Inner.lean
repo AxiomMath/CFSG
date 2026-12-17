@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
 import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
 import CFSG.LocalAnalysis.ComponentClassification.Components
 import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -47,7 +49,7 @@ theorem three_le_pRank_of_mem_centralizer {p : ℕ} (hp : p.Prime) {D H : Subgro
   have hDx : D ≤ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup X) : Set X) :=
     Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hxC)
   have hJ := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p hD
-    (isElemAbelian_zpowers hxp1) hDx
+    (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp1) hDx
   have hJH : D ⊔ Subgroup.zpowers x ≤ H := sup_le hDH (Subgroup.zpowers_le.mpr hxH)
   by_contra hlt
   have heq := CFSG.PreuniquenessRankFour.Helpers.elementary_subgroup_eq_of_rank_bound p hp hJ
@@ -63,7 +65,7 @@ theorem isCyclic_inf_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (R : S
   by_contra hncyc
   have hC0p : IsPGroup p ↥((R : Subgroup X) ⊓ Subgroup.centralizer (K : Set X)) :=
     R.isPGroup.to_le inf_le_left
-  obtain ⟨D, hDC0, hD, hDcard⟩ := exists_isElemAbelian_card_sq_of_not_isCyclic hp2 hC0p hncyc
+  obtain ⟨D, hDC0, hD, hDcard⟩ := CFSG.Quasithin.A1c.exists_isElemAbelian_card_sq hp2 hC0p hncyc
   have hDR : D ≤ (R : Subgroup X) := hDC0.trans inf_le_left
   have hDC : D ≤ Subgroup.centralizer (K : Set X) := hDC0.trans inf_le_right
   have hKD : K ≤ Subgroup.centralizer (D : Set X) := Subgroup.le_centralizer_iff.mp hDC
@@ -167,7 +169,7 @@ theorem false_of_inner
     (hK4 : ¬ p ^ 4 ∣ Nat.card K) : False := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨P, hP⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hTcard : Nat.card ↥((R : Subgroup X) ⊓ K) ≤ p ^ 3 := card_le_of_sylow_map P hP hK4
   have hTp : IsPGroup p ↥((R : Subgroup X) ⊓ K) := R.isPGroup.to_le inf_le_left
@@ -219,6 +221,6 @@ theorem false_of_inner
   have : IsMulCommutative B := hBel.1
   have hBcomm : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b := fun b hb b' hb' =>
     congrArg Subtype.val (mul_comm' (⟨b, hb⟩ : B) ⟨b', hb'⟩)
-  exact hxy (mul_comm_of_mem_sup hBcomm hC0comm hBC0 (hTle hxT) (hTle hyT))
+  exact hxy (CFSG.sup_comm_of hBcomm hC0comm hBC0 (hTle hxT) (hTle hyT))
 
 end GL83.I243

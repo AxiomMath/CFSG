@@ -103,8 +103,8 @@ theorem Sec3.commute_commutator_of_aut [IsSimpleGroup G] (hD : AutInvolDichotomy
     obtain ⟨k, t, ht, -, hbk⟩ := hbD
     rw [hbk]
     calc k⁻¹ * t * k * (k⁻¹ * t * k) = k⁻¹ * (t * t) * k := by group
-      _ = 1 := by rw [elemAbelian_mul_self hT.1 ht]; group
-  have hxx : x * x = 1 := elemAbelian_mul_self hT.1 hxT
+      _ = 1 := by rw [Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht]; group
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hxT
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hbX : b ∈ Subgroup.normalizer ((T ⊔ T₁ : Subgroup G) : Set G) := by
@@ -272,7 +272,7 @@ theorem Cfg313.commutator_mem_famF (hD : AutInvolDichotomy) (h312 : Lemma312Stmt
   · obtain ⟨gi, hgi⟩ := c.conj i
     have hglob_i : Sec3Global (Ts i) := hgi ▸ hglob.conj gi
     have hiso_i : Sec3IsoGlobal (Ts i) := hgi ▸ hiso.conj gi
-    have h16_i : Nat.card (Ts i) ≠ 16 := by rw [hgi, card_conjSubgroup]; exact h16
+    have h16_i : Nat.card (Ts i) ≠ 16 := by rw [hgi, RankThree.GF2n.Stroth80.natCard_conjSubgroup]; exact h16
     obtain ⟨g, hg⟩ := c.exists_conj i j
     have hne : conjSubgroup g (Ts i) ≠ Ts i := fun h => hij (c.inj (hg.trans h)).symm
     have hL : normIn (Ts i) (conjSubgroup g (Ts i)) ≠ ⊥ := by
@@ -352,7 +352,7 @@ theorem lemma313_of (hD : AutInvolDichotomy) (h312 : Lemma312Stmt) : Lemma313Stm
       mem_normalizer_of_conjSubgroup_eq (c.conj_iSup_famF hD h312 hnab hglob hiso h16 x hx)
   have hQcore : (⨆ j, famF Ts j) ≤ pCoreOf 2 (⨆ i, Ts i) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQR hRQ
-      (isPGroup_two_of_isElemAbelian c.isElemAbelian_iSup_famF)
+      (Quasithin.G92.isPGroup_two_of_elem c.isElemAbelian_iSup_famF)
   have hRN := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (⨆ i, Ts i)
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 (hne i₀)
   have hu1' : u ≠ 1 := fun h => hu1 (Subtype.ext h)

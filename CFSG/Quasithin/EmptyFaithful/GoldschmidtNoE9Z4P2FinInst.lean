@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2FinInv
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2FinL3
 public import CFSG.Quasithin.EmptyFaithful.S152He4Layer
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
 
 public section
 
@@ -13,36 +15,10 @@ namespace CFSG.Quasithin.E9P2.FinInst
 
 open CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix
 
-theorem upperTriangular_eq_unitriangular (n : ℕ) :
-    upperTriangular n (ZMod 2) = unitriangular n (ZMod 2) := by
-  apply le_antisymm
-  · intro A hA
-    refine ⟨hA, fun i => ?_⟩
-    have hdet : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det =
-        ∏ i, (A : Matrix (Fin n) (Fin n) (ZMod 2)) i i :=
-      det_of_isUpperTriangular (mem_upperTriangular_iff_isUpperTriangular.1 hA)
-    rw [A.prop] at hdet
-    have hne : (A : Matrix (Fin n) (Fin n) (ZMod 2)) i i ≠ 0 := by
-      intro h0
-      rw [Finset.prod_eq_zero (f := fun j => (A : Matrix (Fin n) (Fin n) (ZMod 2)) j j)
-        (Finset.mem_univ i) h0] at hdet
-      exact one_ne_zero hdet
-    revert hne
-    generalize (A : Matrix (Fin n) (Fin n) (ZMod 2)) i i = x
-    revert x
-    decide
-  · exact fun A hA => hA.1
-
-theorem isSylowTwoOf_unitriangular {n : ℕ} (hn : 1 ≤ n) :
-    IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 hn
-  rw [← hP]
-  exact E9P2.FinInv.isSylowTwoOf_top_of_sylow P
-
 theorem normalizer_unitriangular_eq (n : ℕ) :
     Subgroup.normalizer (unitriangular n (ZMod 2) : Set (SpecialLinearGroup (Fin n) (ZMod 2))) =
       unitriangular n (ZMod 2) := by
-  rw [normalizer_unitriangular, upperTriangular_eq_unitriangular]
+  rw [normalizer_unitriangular, H13.L32A.C.Lin.upper_eq_uni]
 
 theorem card_eq_of_isSylowTwoOf {n : ℕ} (hn : 1 ≤ n)
     {U : Subgroup (SpecialLinearGroup (Fin n) (ZMod 2))} (hU : IsSylowTwoOf U ⊤) :
@@ -85,7 +61,7 @@ theorem binCrit_sl5 : BinCrit (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) :=
 theorem binCrit_sl3_prod : BinCrit (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ×
     Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) where
   card_sylow U hU := by
-    rw [eq_prod_map hU, card_prod,
+    rw [eq_prod_map hU, card_subgroup_prod,
       card_eq_of_isSylowTwoOf (by omega) (isSylowTwoOf_map_fst hU),
       card_eq_of_isSylowTwoOf (by omega) (isSylowTwoOf_map_snd hU)]
     exact ⟨3, by norm_num⟩

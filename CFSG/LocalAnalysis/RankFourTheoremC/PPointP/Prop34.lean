@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.BorelData
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.FusionMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallCentralizer
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma33
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,33 +17,6 @@ section Transitive
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_centralizer_singleton (x g : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * x * g⁻¹} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw0 : w ∈ centralizer ({x} : Set G) := hw
-    have hw' : x * w = w * x := mem_centralizer_iff.mp hw0 x (Set.mem_singleton x)
-    refine mem_centralizer_iff.mpr fun a ha => ?_
-    rw [Set.mem_singleton_iff.mp ha]
-    show g * x * g⁻¹ * (g * w * g⁻¹) = g * w * g⁻¹ * (g * x * g⁻¹)
-    calc g * x * g⁻¹ * (g * w * g⁻¹) = g * (x * w) * g⁻¹ := by group
-      _ = g * (w * x) * g⁻¹ := by rw [hw']
-      _ = g * w * g⁻¹ * (g * x * g⁻¹) := by group
-  · intro hz
-    have hz' : g * x * g⁻¹ * z = z * (g * x * g⁻¹) :=
-      mem_centralizer_iff.mp hz _ (Set.mem_singleton _)
-    refine ⟨g⁻¹ * z * g, ?_, by show g * (g⁻¹ * z * g) * g⁻¹ = z; group⟩
-    refine mem_centralizer_iff.mpr fun a ha => ?_
-    rw [Set.mem_singleton_iff.mp ha]
-    have : g * (x * (g⁻¹ * z * g)) * g⁻¹ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by
-      calc g * (x * (g⁻¹ * z * g)) * g⁻¹ = (g * x * g⁻¹) * z := by group
-        _ = z * (g * x * g⁻¹) := hz'
-        _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel this)
-
 theorem exists_mem_normalizer_conj {p : ℕ} [Fact p.Prime] {x : G} {Q W : Subgroup G}
     (hQ : CFSG.ABGLocalTools.IsSylowOf p Q (centralizer ({x} : Set G))) (hWQ : W ≤ Q)
     (hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (hW1 : ∀ y ∈ Q, y ^ p = 1 → y ∈ W)
@@ -52,11 +26,11 @@ theorem exists_mem_normalizer_conj {p : ℕ} [Fact p.Prime] {x : G} {Q W : Subgr
   have hS' : CFSG.ABGLocalTools.IsSylowOf p (Q.map (MulAut.conj g).toMonoidHom)
       (centralizer ({y} : Set G)) := by
     have hle : Q.map (MulAut.conj g).toMonoidHom ≤ centralizer ({y} : Set G) := by
-      rw [← map_centralizer_singleton]
+      rw [← map_centralizer_singleton_conj]
       exact Subgroup.map_mono hQ.le
     have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
     have hcardC : Nat.card (centralizer ({y} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-      rw [← map_centralizer_singleton, Subgroup.card_map_of_injective hinj]
+      rw [← map_centralizer_singleton_conj, Subgroup.card_map_of_injective hinj]
     refine CFSG.ABGLocalTools.isSylowOf_of_card hle ?_
     rw [Subgroup.card_map_of_injective hinj, hcardC]
     exact hQ.card_eq

@@ -17,7 +17,7 @@ theorem spT_map (σ : K ≃+* K) (c a : Fin r ⊕ Fin r → K) :
   ext i j
   simp only [spT, Matrix.map_apply, vecMulVec_apply, map_mul]
   have h := RingHom.map_mulVec (σ : K →+* K) (formJ r K) c j
-  rw [RingEquiv.coe_toRingHom,
+  rw [RingHom.coe_coe,
     CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.formJ_map] at h
   rw [h]
   rfl
@@ -158,5 +158,29 @@ theorem exists_inv_of_unipSp (A : gsp r K) (σ : K ≃+* K) {p : ℕ}
   refine ⟨proj r K (unipSp N hs hN), hgood.1, ?_, Or.inl hgood.2⟩
   rw [conjAut_fieldAut_unipSp A σ hs hN (isSp_neg hs) (neg_mul_self_neg hN) h, ← map_inv,
     unipSp_inv]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.spT_smul_right (c a : Fin r ⊕ Fin r → K) (s : K) :
+    spT c (s • a) = s • spT c a := by
+  simp only [spT, smul_vecMulVec]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.spT_smul_left (c a : Fin r ⊕ Fin r → K) (s : K) :
+    spT (s • c) a = s • spT c a := by
+  simp only [spT, Matrix.mulVec_smul, vecMulVec_smul]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

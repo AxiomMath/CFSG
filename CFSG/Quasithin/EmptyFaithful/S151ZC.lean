@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZB
 public import CFSG.Quasithin.EmptyFaithful.S151ZA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -78,9 +79,9 @@ theorem input15122Rank2Block_of (h118 : TheoremC118) (h126 : TheoremC126)
     exact hK.ne (hMLpar.2.2 K hKpar hKne hK.le).symm
   obtain ⟨P, hP⟩ := hother _ hMLmax hBML
   have hSML : S ≤ Subgroup.normalizer ((mZ1516 Mc Z₁ ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ hs)) (hSN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ hs)) (hSN hs)
   have hSB : S ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hSP : S ≤ Subgroup.normalizer (P : Set G) := by
     intro s hs
     have hmax' := zb_isMax_conj (hSN hs) hP.max
@@ -132,10 +133,10 @@ theorem input15122Rank2Block_of (h118 : TheoremC118) (h126 : TheoremC126)
     have hzl' : ZL2 S L := hzl G T Mc M Z₁ Z₂ V₁ V₂ L hc h2B htype
     have hZ₁T : Z₁ ≤ T := hSet.z1_le_T hq hMf
     have hZS : quasithinOmegaOneCenter T ≤ S := fun z hz =>
-      ⟨(zb_omega_le_center T hz).1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
-        Subgroup.mem_centralizer_iff.mp (zb_omega_le_center T hz).2 y (hZ₁T hy)⟩
+      ⟨(SzF53B2.B2Base.zb_le_S T hz).1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
+        Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 y (hZ₁T hy)⟩
     have hZc : ∀ z ∈ quasithinOmegaOneCenter T, ∀ c ∈ S, z * c = c * z := fun z hz c hc' =>
-      (Subgroup.mem_centralizer_iff.mp (zb_omega_le_center T hz).2 c (s1516_le T Z₁ hc')).symm
+      (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 c (s1516_le T Z₁ hc')).symm
     have hX : ¬ ∀ x ∈ oPrimeResidualOf 3 P, ∀ z ∈ quasithinOmegaOneCenter T, x * z = z * x := by
       intro hall
       apply hnot

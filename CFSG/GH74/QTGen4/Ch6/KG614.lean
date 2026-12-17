@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.OrderOverH
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Excl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,19 +11,11 @@ namespace CFSG.GH74.QTGen4
 
 open CFSG.Quasithin CFSG.Open
 
-theorem sq_sub_one_eq' (q : ℕ) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · have : (q + 1) * (q - 1) = q ^ 2 - 1 := by
-      zify [Nat.one_le_pow 2 q hq, hq]
-      ring
-    omega
-
 theorem pow_three_dvd_pslOrd (q : ℕ) : q ^ 3 ∣ CFSG.Quasithin.H13.L34.pslOrd q := by
   unfold CFSG.Quasithin.H13.L34.pslOrd
   have hg : Nat.gcd 3 (q - 1) ∣ (q ^ 2 - 1) * (q ^ 3 - 1) := by
     refine Dvd.dvd.mul_right ((Nat.gcd_dvd_right 3 (q - 1)).trans ?_) _
-    exact ⟨q + 1, by rw [sq_sub_one_eq', mul_comm]⟩
+    exact ⟨q + 1, by rw [lv_sq_sub_one, mul_comm]⟩
   rw [Nat.mul_div_assoc _ hg]
   exact Dvd.intro _ rfl
 
@@ -30,7 +23,7 @@ theorem pow_three_dvd_psuOrd (q : ℕ) : q ^ 3 ∣ CFSG.Quasithin.H13.L34.psuOrd
   unfold CFSG.Quasithin.H13.L34.psuOrd
   have hg : Nat.gcd 3 (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
     refine Dvd.dvd.mul_right ((Nat.gcd_dvd_right 3 (q + 1)).trans ?_) _
-    exact ⟨q - 1, sq_sub_one_eq' q⟩
+    exact ⟨q - 1, lv_sq_sub_one q⟩
   rw [Nat.mul_div_assoc _ hg]
   exact Dvd.intro _ rfl
 

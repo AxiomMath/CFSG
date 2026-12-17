@@ -8,6 +8,12 @@ public import CFSG.Monster.SteinbergMHmatInnerAut
 public import CFSG.Sporadic.Schreier.Co1OddInner
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.RankThree.PartOne.SPOR.OuterM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -21,7 +27,7 @@ open scoped commutatorElement
 theorem centDer_tStar :
     centDer Gmat tStar = Cgen := by
   rw [centDer, AxisCount.HS.centralizer_tStar_eq_Cgen]
-  exact commutator_self_of_commutator_eq_top short_centralizer_generated_perfect_cover.1
+  exact commutator_self_eq_of_commutator_eq_top short_centralizer_generated_perfect_cover.1
 
 theorem isQuasisimple_Cgen :
     CFSG.Open.IsQuasisimple ↥Cgen := by
@@ -54,7 +60,7 @@ theorem yWitness_tStar
     rw [h, orderOf_one] at this
     exact absurd this (by norm_num)
   refine yWitness_of_perfect ht ht1 hbE (P := Cgen) centDer_tStar.ge
-    (commutator_self_of_commutator_eq_top short_centralizer_generated_perfect_cover.1)
+    (commutator_self_eq_of_commutator_eq_top short_centralizer_generated_perfect_cover.1)
     (fourProp_of_quasisimple isQuasisimple_Cgen
       ⟨TwoA.Census.cSqrt, Jstar_le_Cgen TwoA.Census.cSqrt_mem_Jstar,
         by rw [TwoA.Census.orderOf_cSqrt]⟩)
@@ -100,7 +106,7 @@ theorem invariant_le_or_eq_Qmat {M : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} (hMQ 
         have hc := comm_Qmat m₂ (hMQ hm₂) m₁ (hMQ hm₁)
         have hcM : m₂ * m₁ * m₂⁻¹ * m₁⁻¹ ∈ M :=
           M.mul_mem (M.mul_mem (M.mul_mem hm₂ hm₁) (inv_mem hm₂)) (inv_mem hm₁)
-        rcases eq_one_or_eq_of_mem_zpowers hx2 hc with h1 | h1
+        rcases mem_zpowers_of_sq hx2 hc with h1 | h1
         · calc m₂ * m₁ = (m₂ * m₁ * m₂⁻¹ * m₁⁻¹) * (m₁ * m₂) := by group
             _ = m₁ * m₂ := by rw [h1, one_mul]
         · exact absurd (h1 ▸ hcM) hxM
@@ -130,10 +136,6 @@ theorem invariant_le_or_eq_Qmat {M : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} (hMQ 
     rw [← h]
     exact hRM
 
-theorem natCard_Qmat : Nat.card Qmat = 2 ^ 25 := by
-  rw [← natCard_rhoQvis]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe rhoQ_le_Gvis).toEquiv).symm
-
 theorem exists_four_dvd_orderOf_Qmat : ∃ y ∈ Qmat, 4 ∣ orderOf y := by
   by_contra hcon
   push Not at hcon
@@ -154,7 +156,7 @@ theorem exists_four_dvd_orderOf_Qmat : ∃ y ∈ Qmat, 4 ∣ orderOf y := by
   apply hqz
   rw [← center_Qmat q hq]
   intro x hx
-  exact RankTwoSporadic.commute_of_sq_eq_one hsq hx hq
+  exact FooteLit.commute_of_sq_eq_one hsq hx hq
 
 theorem yWitness_xmat
     {E : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} (hEG : E ≤ Gmat) (hE : IsElemAbelian 2 E)
@@ -215,14 +217,6 @@ theorem yCensus_Gmat :
     rcases ht₀ with rfl | rfl
     · exact yWitness_xmat hEG hE' hE4' ⟨_, ht, rfl⟩
     · exact yWitness_tStar hEG hE' hE4' ⟨_, ht, rfl⟩
-
-theorem center_Gmat :
-    center ↥Gmat = ⊥ := by
-  obtain ⟨-, hs, ⟨g, h, hgh⟩, -⟩ := generated_group_Co1_local_recognition_hypotheses
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥Gmat) with hc | hc
-  · exact hc
-  · exact absurd (mem_center_iff.mp (hc ▸ mem_top g) h).symm hgh
 
 theorem autModel_Gmat :
     AutModel ↥Gmat ↥Gmat ⊤ :=

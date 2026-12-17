@@ -165,7 +165,7 @@ theorem s16nt_sl_six_seven_two_false
     simpa using h
   have haut : Nat.card (MulAut ↥(lBar V₀ V hV L)) ∣
       2 * Nat.card ↥(lBar V₀ V hV L) :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.card_mulAut_dvd_of_outer hout
+    RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd hout
   have hsumStar := s16nt_star_sum c hs hsum
   have hF : s16e_two_Fam D V₀ V L hV
       (fun H U Z => BinaryNaturalSL H U Z (m + 1) 1) :=

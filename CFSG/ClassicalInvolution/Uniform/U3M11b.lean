@@ -67,7 +67,7 @@ section Sylow
 
 theorem m11_sylow_card (P : Sylow 2 ↥NativeSporadic.M11) :
     Nat.card (P : Subgroup ↥NativeSporadic.M11) = 16 := by
-  rw [Sylow.card_eq_multiplicity P, card_m11_kernel]
+  rw [Sylow.card_eq_multiplicity P, CFSG.Sporadic.Mathieu.card_M11]
   have h : (Nat.factorization 7920) 2 = 4 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h1 : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
@@ -82,7 +82,7 @@ theorem m11_sylow_center_le_two (P : Sylow 2 ↥NativeSporadic.M11) :
   have hS : IsPGroup 2 m11SdS := IsPGroup.of_card (n := 4) (by rw [card_m11SdS]; norm_num)
   have hidx : ¬ 2 ∣ m11SdS.index := by
     have h := Subgroup.card_mul_index m11SdS
-    rw [card_m11SdS, card_m11_kernel] at h
+    rw [card_m11SdS, CFSG.Sporadic.Mathieu.card_M11] at h
     have : m11SdS.index = 495 := by omega
     rw [this]
     norm_num

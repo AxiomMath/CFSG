@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.Fi24E
 public import CFSG.Certificates.Kernel.Spor.Fi24ThreeOSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -18,11 +19,6 @@ abbrev Sig (NW : Nat → Nat → Nat) (NT : Nat → Nat) (ws : List (List Nat)) 
 
 abbrev FX (NW : Nat → Nat → Nat) (NT : Nat → Nat) (cs : List Nat) (y : Nat) : Prop :=
   y < 306936 ∧ cP NW NT cs y = y
-
-theorem andT : ∀ {a b : Bool}, andB a b = true → a = true ∧ b = true
-  | true, true, _ => ⟨rfl, rfl⟩
-  | true, false, h => by cases h
-  | false, _, h => by cases h
 
 theorem mem_selW {w : List Nat} {v : Nat} :
     ∀ {ws : List (List Nat)} {j : Nat}, w ∈ selW ws v j → w ∈ ws
@@ -50,19 +46,12 @@ theorem vC_inW (ws : List (List Nat)) (v : Nat) : InW (ws.map dW) (vC ws v) :=
 
 theorem testBit_ptsM (y : Nat) : ptsM.testBit y = decide (y < 306936) := by
   unfold ptsM
-  exact CFSG.KS.Fi24FixP.testBit_ones _ _
-
-theorem beq_bitN (F p : Nat) : Nat.beq (bitN F p) 1 = F.testBit p := by
-  have e : bitN F p = F / 2 ^ p % 2 := by
-    change (F >>> p) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (F / 2 ^ p) with h | h <;> rw [h] <;> rfl
+  exact E8TenTwoBits.ones_testBit _ _
 
 theorem testBit_same (F p : Nat) {x : Nat} (hx : x < 306936) :
     (same F p).testBit x = true ↔ (F.testBit x = true ↔ F.testBit p = true) := by
   unfold same
-  rw [beq_bitN]
+  rw [KD.Fi24ThreeO.bitN_one]
   rcases Bool.eq_false_or_eq_true (F.testBit p) with hp | hp <;> rw [hp]
   · change F.testBit x = true ↔ _
     simp
@@ -77,7 +66,7 @@ theorem testBit_same_hi {F p x : Nat} (hF : ∀ y, F.testBit y = true → y < 30
     · rfl
     · exact absurd (hF x h) (by omega)
   unfold same
-  rw [beq_bitN]
+  rw [KD.Fi24ThreeO.bitN_one]
   rcases Bool.eq_false_or_eq_true (F.testBit p) with hp | hp <;> rw [hp]
   · exact hFx
   · change (ptsM ^^^ F).testBit x = false
@@ -124,7 +113,7 @@ theorem testBit_sigs (hV : VN NW NT) {p q : Nat} (hp : p < 306936) (hq : q < 306
           strictN (fixC NW NT (dW w)) (fun F =>
             Nat.land a (Nat.lor (same F p) (Nat.shiftLeft (same F q) 524288)))) := rfl
       rw [e0]
-      simp only [Fi24NetPt.strictN_eq]
+      simp only [Ord.strictN_eqO]
     obtain ⟨ih1, ih2⟩ := testBit_sigs hV hp hq ws hx
     have hF : ∀ y, (fixC NW NT (dW w)).testBit y = true → y < 306936 :=
       fun y h => ((testBit_fixC hV _ y).1 h).1
@@ -152,7 +141,7 @@ theorem testBit_cutP (hV : VN NW NT) {ws : List (List Nat)} {F q S : Nat} (hq : 
       have e0 : cutP NW NT ws F q S (t :: tv) = strictN (cutP NW NT ws F q S tv) (fun a =>
           strictN (wkC NW NT (vC ws t) F) (fun C => Nat.land a (same C q))) := rfl
       rw [e0]
-      simp only [Fi24NetPt.strictN_eq]
+      simp only [Ord.strictN_eqO]
     rw [e, nland, Nat.testBit_and, Bool.and_eq_true, testBit_cutP hV hq tv hx, testBit_same _ _ hx,
       testBit_wkC hV _ _ (by omega), testBit_wkC hV _ _ hq, List.forall_mem_cons]
     tauto
@@ -176,7 +165,7 @@ theorem testBit_pl1 : ∀ (pp : List (Nat × Nat)) (x : Nat), (pl1 pp).testBit x
 theorem ppOK_spec {ws : List (List Nat)} {p q : Nat} {pp : List (Nat × Nat)}
     (h : ppOK NW NT ws p q pp = true) :
     ∀ e ∈ pp, cP NW NT (vC ws e.2) p = p ∧ cP NW NT (vC ws e.2) q = e.1 := fun e he => by
-  obtain ⟨h1, h2⟩ := andT (CFSG.KS.Fi24ThreeO.allL_spec h e he)
+  obtain ⟨h1, h2⟩ := Fi24FreeK.and_t (CFSG.KS.Fi24ThreeO.allL_spec h e he)
   rw [← ptC_eq, ← ptC_eq]
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
@@ -191,15 +180,15 @@ theorem sigOK_spec (hV : VN NW NT) {ws : List (List Nat)} {p q : Nat} {c tv : Li
       ∀ e ∈ pp, cP NW NT (vC ws e.2) p = p ∧ cP NW NT (vC ws e.2) q = e.1 := by
   unfold sigOK passOK at h
   rw [letB_eq'] at h
-  obtain ⟨h1, h23⟩ := andT h
-  obtain ⟨h2, h3⟩ := andT h23
+  obtain ⟨h1, h23⟩ := Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := Fi24FreeK.and_t h23
   rw [letB_eq', letB_eq'] at h2
   have hlo : ∀ x < 524288, (Nat.land (sigs NW NT ws p q) (ones 524288)).testBit x =
       (sigs NW NT ws p q).testBit x := fun x hx => by
-    rw [nland, Nat.testBit_and, CFSG.KS.Fi24FixP.testBit_ones, decide_eq_true hx, Bool.and_true]
+    rw [nland, Nat.testBit_and, E8TenTwoBits.ones_testBit, decide_eq_true hx, Bool.and_true]
   refine ⟨?_, fun x hx hs ht => ?_, ppOK_spec h3⟩
   · have e := Nat.eq_of_beq_eq_true h1
-    rw [CFSG.KS.Fi24FixP.popcount_19, CFSG.KS.Fi24FixP.sum_bits] at e
+    rw [CFSG.KS.Fi24FixP.popcount_19, sum_bits] at e
     rw [← e]
     refine congrArg Finset.card (Finset.ext fun x => ?_)
     simp only [mem_filter, mem_range]
@@ -232,7 +221,7 @@ theorem testBit_fixAll (hV : VN NW NT) : ∀ (css : List (List Nat)) (x : Nat),
       have e0 : fixAll NW NT (cs :: css) =
           strictN (fixAll NW NT css) (fun a => Nat.land (fixC NW NT cs) a) := rfl
       rw [e0]
-      simp only [Fi24NetPt.strictN_eq]
+      simp only [Ord.strictN_eqO]
     rw [e, nland, Nat.testBit_and, Bool.and_eq_true, testBit_fixC hV, testBit_fixAll hV css x,
       List.forall_mem_cons]
     tauto

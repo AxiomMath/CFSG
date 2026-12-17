@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Uniform.UIH8
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
 public import CFSG.ClassicalInvolution.Q3.OddCentralizerModels
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -66,7 +67,7 @@ theorem thm2BelowU_of_citBelowT {n : ℕ} (hn : CITBelowT (.sl2 p f) n) : Thm2Be
     rw [hK', range_castHom]
     exact hQ
   ·
-    have hM := Q3.m11Facts
+    have hM := MilestoneAssembly.m11Facts
     have hker := castHom_ker_le_center hc (D.hom i) (D.ker_le_center i)
     have hQ' : (castHom hc (D.hom i)).range.Normal := by
       rw [range_castHom]

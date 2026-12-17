@@ -13,13 +13,10 @@ open CFSG.KS.SporSch CFSG.AGLEmbeddingD2.Wilson.Census219 CFSG.Monster.B.Co2
 
 variable {n : Nat}
 
-private theorem bnot_eq (b : Bool) : Bool.rec (motive := fun _ => Bool) true false b = !b := by
-  cases b <;> rfl
-
 private theorem memF_iff {bs : List Nat} {N : Nat} {t : Nat → Nat → Nat} {f : Nat → Nat} :
     memF bs N t f = true ↔ ∃ i < N, eqOnL bs (t i) f = true := by
   unfold memF
-  simp only [bnot_eq, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, CFSG.KS.Raw.Orb.allN_iff]
+  simp only [TitsDSound.bNotD, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, CFSG.KS.Raw.Orb.allN_iff]
   push Not
   simp
 
@@ -87,7 +84,7 @@ theorem tcOK_of_F {m ngQ ngK NQ NK NS : Nat} {ps bs : List Nat} {x : Array Nat} 
     (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hrx 3) rep_idA).2
       (eq_of_eqOnL hF (hxr.powF 3) RepF.one (H.pow_mem hxH 3) H.one_mem c2)
   have g5 : eqA n x (idA n) = false := by
-    rw [bnot_eq, Bool.not_eq_true'] at c3
+    rw [TitsDSound.bNotD, Bool.not_eq_true'] at c3
     rw [Bool.eq_false_iff]
     intro h1
     have e : permOfArr n x = 1 := (eqA_iff hrx rep_idA).1 h1
@@ -134,7 +131,7 @@ theorem tcOK_of_F {m ngQ ngK NQ NK NS : Nat} {ps bs : List Nat} {x : Array Nat} 
         rw [Bool.eq_false_iff]
         intro e
         exact hjk (Nat.eq_of_beq_eq_true e)
-      rw [hb, bnot_eq, Bool.not_eq_true'] at d
+      rw [hb, TitsDSound.bNotD, Bool.not_eq_true'] at d
       obtain ⟨⟨hvj, -, -⟩, hrij⟩ := hR j hj
       obtain ⟨⟨hvk, hrk, -⟩, -⟩ := hR k hk
       have hnot : cK.pts.toList.any (eqA n (compA n (invCand n D.reps[j]!) D.reps[k]!)) =

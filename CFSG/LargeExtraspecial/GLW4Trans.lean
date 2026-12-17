@@ -34,7 +34,7 @@ theorem false_of_sylowIn_le [IsSimpleGroup G] (C : Config S) (h4 : S.width = 4) 
     calc (x⁻¹ * τ * x) * (x⁻¹ * τ * x) = x⁻¹ * (τ * τ) * x := by group
       _ = 1 := by rw [hττ, mul_one, inv_mul_cancel]
   have h34 := lt_factorization_card_centralizer_four C h4 (C.X_le_normalizer hyX) hyy
-  rw [card_centralizer_conj] at h34
+  rw [ComponentClassification.CatFactsSp4.card_centralizer_conj'] at h34
   omega
 
 end CFSG.LargeExtraspecial.GLW4

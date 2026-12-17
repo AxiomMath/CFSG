@@ -17,14 +17,10 @@ import CFSG.Certificates.FusionF2
 import CFSG.Certificates.WordSubgroupHom
 import CFSG.ClassicalGroups.SpecialLinear.InvariantForms
 import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GroupTheory.HuppertProduct.Quotient
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
@@ -85,8 +81,6 @@ import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -159,16 +153,17 @@ import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import Certificates.Certificate9530
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -183,18 +178,6 @@ local notation "ιP" => Fin 2 ⊕ Fin 2
 
 variable {K : Type} [Field K]
 
-private theorem exists_ne_zero_one_of_four_le [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  have hK' : 4 ≤ Fintype.card K := by rwa [Nat.card_eq_fintype_card] at hK
-  have hcard : ({0, 1} : Finset K).card < Fintype.card K := by
-    rw [Finset.card_pair (zero_ne_one (α := K))]
-    omega
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
-  exact ⟨c, hc.1, hc.2⟩
-
 private theorem quadPlus_e1P_eq_zero : (quadPlus 2 K) (KTabC.e1P K) = 0 := by
   rw [quadPlus_apply, Fin.sum_univ_two]
   simp [KTabC.e1P]
@@ -206,7 +189,7 @@ private theorem e1P_ne_zero : KTabC.e1P K ≠ 0 := by
 
 private theorem rootGroupGL_e1P_le_statedOmega [Finite K] (hK : 4 ≤ Nat.card K) :
     rootGroupGL (quadPlus 2 K) (KTabC.e1P K) ≤ StatedOmega (StatedQuadPlus 2 K) := by
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one_of_four_le (K := K) hK
+  obtain ⟨c, hc0, hc1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one (F := K) hK
   intro A hA
   rw [statedOmega_eq_comap (coe_quadPlus 2 K), Subgroup.mem_comap,
     MulEquiv.coe_toMonoidHom]
@@ -226,7 +209,7 @@ private theorem mem_lineStabilizer_of_mem_statedOmega_of_fix {A : GL ιP K}
   refine (mem_lineStabilizer_iff (Q := quadPlus 2 K)).mpr ⟨?_, 1, ?_⟩
   · intro x
     have h := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore (StatedQuadPlus 2 K) hA) x
+      (RankFourTheoremC.crossExcCl_statedOmega_le (StatedQuadPlus 2 K) hA) x
     simpa only [coe_quadPlus] using h
   · simpa using hfix
 
@@ -261,7 +244,7 @@ theorem mem_normalizer_of_fix_e1P [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
   have hPmem : Nat.card ↥P ∣ Nat.card K ^ 2 * (Nat.card K ^ 2 - 1) ^ 2 := by
     have h := Subgroup.card_dvd_of_le (H := P) hPΓ
     rwa [CFSG.RankThree.GF2n.Smith81.Smith23E1.kfs_natCard_plus hK] at h
-  obtain ⟨m, hm1, hqm⟩ := CFSG.RankThree.GF2n.Smith81.Smith23E1.kfs_card_eq_two_pow K
+  obtain ⟨m, hm1, hqm⟩ := spHomTriv_card K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := hP2.exists_card_eq
   have hPle : Nat.card ↥P ≤ Nat.card K ^ 2 := by

@@ -17,7 +17,7 @@ theorem u4Split_of_centSplitOn {G : Type} [Group G] [Finite G] (h : CentSplitOn 
     (hKperf : Group.IsPerfect ↥K) (hU4 : HasU4Quot K) : U4Split s K := by
   obtain ⟨Y, Ygrp, hYcat, f, hf⟩ := hU4
   let : Group Y := Ygrp
-  have hYcard : Nat.card Y = 25920 := card_of_catalogIs_u4two hYcat
+  have hYcard : Nat.card Y = 25920 := U48.card_of_isU4two hYcat
   have hdvd : Nat.card Y ∣ Nat.card ↥K := Subgroup.card_dvd_of_surjective hf
   have h5K : 5 ∣ Nat.card ↥K := dvd_trans (by rw [hYcard]; norm_num) hdvd
   rcases h s hs with hno | ⟨K₀, hsplit⟩
@@ -102,7 +102,7 @@ theorem CentShapeOn.of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G
     exact Subgroup.map_comap_eq_self hrange
   have hCmap : Subgroup.map (e : G →* G') (Subgroup.centralizer ({s} : Set G)) =
       Subgroup.centralizer ({s'} : Set G') := by
-    rw [HSubT.map_centralizer_singleton, hse']
+    rw [t1428_map_centralizer, hse']
   have hK : K ≤ Subgroup.centralizer ({s} : Set G) := by
     rw [← Subgroup.map_le_map_iff_of_injective (f := (e : G →* G')) e.injective, hmap,
       hCmap]

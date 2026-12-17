@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec19.Item19ResProofAutCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -38,7 +40,7 @@ theorem card_le_of_inf_thetaQuotCentralizer {L P : Subgroup G} {c : G} (hP3 : Is
     (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi (L ⧸ aschbacherSolvableCore 3 L) p e)
     (h9 : ¬ (p ^ e % 9 = 1 ∨ p ^ e % 9 = 8)) : Nat.card P ≤ 81 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hq2 := two_lt_of_mulEquiv hLq hK hq ψ
   set f : P →* MulAut (L ⧸ aschbacherSolvableCore 3 L) :=
     (Sec4.thetaQuotMulAut L).comp (L.normalizerMonoidHom.comp (Subgroup.inclusion hPL)) with hf
@@ -55,7 +57,7 @@ theorem card_le_of_inf_thetaQuotCentralizer {L P : Subgroup G} {c : G} (hP3 : Is
     omega
   have hrange : Nat.card f.range ≤ 27 := by
     have h1 := Sec13.Item138Proof.factorization_card_three_eq_two he hiso h9
-    have := Sec19.Item19ResProof.finite_mulAut (L ⧸ aschbacherSolvableCore 3 L)
+    have := finite_mulAut_of_finite (L ⧸ aschbacherSolvableCore 3 L)
     exact Sec19.Item19ResProof.card_le_of_isPGroup h1
       (Sec19.Item19ResProof.not_nine_dvd_card_outer he hiso (by omega)
         (fun h => h9 (Or.inl h)) (fun h => h9 (Or.inr h)))

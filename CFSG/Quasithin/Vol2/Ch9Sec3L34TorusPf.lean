@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3L34KGT
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34KG1
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinL34PfB
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.RingTheory.Polynomial.DegreeLT
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -15,26 +20,11 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter
 
 variable {k : Type} [Field k]
 
-theorem apply_self_ne_zero {D : GL (Fin 3) k}
-    (hD : (D : Matrix (Fin 3) (Fin 3) k).IsUpperTriangular) (i : Fin 3) :
-    (D : Matrix (Fin 3) (Fin 3) k) i i ≠ 0 := by
-  intro h0
-  have hdet := (GeneralLinearGroup.det D).ne_zero
-  rw [GeneralLinearGroup.val_det_apply, Matrix.det_of_isUpperTriangular hD] at hdet
-  exact hdet (Finset.prod_eq_zero (Finset.mem_univ i) h0)
-
 theorem cube_apply_self {M : Matrix (Fin 3) (Fin 3) k} (hM : M.IsUpperTriangular) (i : Fin 3) :
     (M ^ 3) i i = M i i ^ 3 := by
   rw [pow_succ, pow_two, mul_apply_self_of_isUpperTriangular (hM.mul hM) hM,
     mul_apply_self_of_isUpperTriangular hM hM]
   ring
-
-theorem eq_one_of_two_pow_of_three {G : Type*} [Group G] {x : G} {m : ℕ} (h2 : x ^ 2 ^ m = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.gcd (2 ^ m) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.pow_left _ (by norm_num : Nat.Coprime 2 3)] at h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
 
 theorem exists_upper_of_mem (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2)
     {E : Subgroup (MulAut (projectiveSL 3 k))} (hE9 : Nat.card E = 9)
@@ -61,7 +51,7 @@ theorem exists_upper_of_mem (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a,
     exact LinearFieldFour.pow_three_eq_one hk (apply_self_ne_zero hD i)
   obtain ⟨m, hm⟩ := exists_pow_conjAut_eq_one hD3 (by rw [hdiag, hdiag]) (by rw [hdiag, hdiag])
   rw [map_pow] at hm
-  refine eq_one_of_two_pow_of_three hm ?_
+  refine eq_one_of_pow_two_pow_of_pow_three hm ?_
   rw [← pow_mul]
   exact h9
 
@@ -78,7 +68,7 @@ theorem eq_one_of_mem_of_diag (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ 
   have := LinearFieldFour.charP_two_of_card_eq_four hk
   obtain ⟨-, -, -, h3⟩ := exists_upper_of_mem hk hσ hE9 hEU hDE
   obtain ⟨m, hm⟩ := exists_pow_conjAut_eq_one hD h0 h1
-  exact eq_one_of_two_pow_of_three hm h3
+  exact eq_one_of_pow_two_pow_of_pow_three hm h3
 
 theorem exists_mem_diag_eq (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2)
     {E : Subgroup (MulAut (projectiveSL 3 k))} (hE9 : Nat.card E = 9)
@@ -150,7 +140,7 @@ theorem torus_a (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 
     (FieldFourCover.projRad k i).map α.toMonoidHom = FieldFourCover.projRad k i := by
   have := LinearFieldFour.finite_of_card_eq_four hk
   obtain ⟨⟨A, a, b⟩, rfl⟩ := exists_nf hσ hk α
-  rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · exact map_projRad_of_nf hk hαU i
   · exfalso
     have hA := isUpperTriangular_of_map_nf_one hk hσ hαU
@@ -199,14 +189,6 @@ theorem cube_roots_cases {x y z : k} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^
     linear_combination -x * h2 + hx
   linear_combination (-x * z) * hy + y ^ 2 * hxyz
 
-theorem pow_apply_self {M : Matrix (Fin 3) (Fin 3) k} (hM : M.IsUpperTriangular) (n : ℕ)
-    (i : Fin 3) : (M ^ n) i i = M i i ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_apply_self_of_isUpperTriangular (hM.pow n) hM, ih, pow_succ]
-
-theorem ringEquiv_one_apply (t : k) : (1 : k ≃+* k) t = t := rfl
-
 theorem inv_eq_sq_of_cube {t : k} (h : t ^ 3 = 1) : t⁻¹ = t ^ 2 :=
   inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact h)
 
@@ -229,7 +211,7 @@ theorem exists_pow_diag_const (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ 
         (σ ^ a.val) (((D : Matrix (Fin 3) (Fin 3) k) (Fin.rev i) (Fin.rev i))⁻¹) := by
     intro n i
     rw [Units.val_mul, mul_apply_self_of_isUpperTriangular (isUpperTriangular_inv (hDn n)) hX,
-      inv_apply_self_of_upper (hDn n), hXd, Units.val_pow_eq_pow_val, pow_apply_self hD]
+      inv_apply_self_of_upper (hDn n), hXd, Units.val_pow_eq_pow_val, P31X.l3r_pow_diag hD]
   have hc : ∀ i, (D : Matrix (Fin 3) (Fin 3) k) i i ^ 3 = 1 := fun i =>
     LinearFieldFour.pow_three_eq_one hk (apply_self_ne_zero hD i)
   have r0 : Fin.rev (0 : Fin 3) = 2 := rfl
@@ -263,7 +245,7 @@ theorem exists_pow_diag_const (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ 
     · exact e1
     · rfl
   rcases cube_roots_cases hx3 hy3 hz3 hxy hyz with h | h <;>
-    rcases zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
   · refine ⟨1, fin 1 ?_ ?_⟩
     · rw [h0, h2]
       simp only [ZMod.val_zero, pow_zero, ringEquiv_one_apply, pow_one]
@@ -314,7 +296,7 @@ theorem torus_b (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 
   have := LinearFieldFour.charP_two_of_card_eq_four hk
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨⟨A, a, b⟩, rfl⟩ := exists_nf hσ hk g
-  rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · exfalso
     obtain ⟨i, hi⟩ := hmove
     exact hi (map_projRad_of_nf hk hgU i)
@@ -347,7 +329,7 @@ theorem torus_b (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 
     obtain ⟨n, rfl⟩ := hpow e he
     have h11 : ((D ^ n : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) 1 1 =
         ((D ^ n : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) 2 2 := by
-      rw [Units.val_pow_eq_pow_val, pow_apply_self hD, pow_apply_self hD, hyz]
+      rw [Units.val_pow_eq_pow_val, P31X.l3r_pow_diag hD, P31X.l3r_pow_diag hD, hyz]
     exact conjAut_mul_inv_mem_projRad_zero hk (hDn n) h11
       (apply_one_two_eq_zero (hDn n) h11 (h3n n)) hw
   by_cases hxy : (D : Matrix (Fin 3) (Fin 3) k) 0 0 = (D : Matrix (Fin 3) (Fin 3) k) 1 1
@@ -356,7 +338,7 @@ theorem torus_b (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 
     obtain ⟨n, rfl⟩ := hpow e he
     have h00 : ((D ^ n : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) 0 0 =
         ((D ^ n : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) 1 1 := by
-      rw [Units.val_pow_eq_pow_val, pow_apply_self hD, pow_apply_self hD, hxy]
+      rw [Units.val_pow_eq_pow_val, P31X.l3r_pow_diag hD, P31X.l3r_pow_diag hD, hxy]
     exact conjAut_mul_inv_mem_projRad_one hk (hDn n) h00
       (apply_zero_one_eq_zero (hDn n) h00 (h3n n)) hw
   exfalso

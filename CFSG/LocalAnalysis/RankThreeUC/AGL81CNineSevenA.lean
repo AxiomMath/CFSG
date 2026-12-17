@@ -15,12 +15,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -71,6 +67,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -236,7 +233,7 @@ theorem starImg_le_centralizer_pCore (h : NineCore G M p Q H E k) {S : Subgroup 
   have hEel : IsElemAbelian p Es := (h.stdE.2.2.1.subgroupOf H).map π
   have : Nontrivial Es := by
     rw [← Finite.one_lt_card_iff_nontrivial, hEsc, h.stdE.2.2.2.1]
-    exact one_lt_pow' hp.one_lt (by omega)
+    exact one_lt_pow hp.one_lt (by omega)
   have hEsY : Es ≤ Ys := by
     refine Subgroup.map_mono fun e he => ?_
     rw [mem_subgroupOf] at he ⊢

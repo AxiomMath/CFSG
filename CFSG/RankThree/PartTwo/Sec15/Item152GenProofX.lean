@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.RankThree.PartTwo.Sec14.Item14J2
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -33,7 +34,7 @@ theorem isSimpleGroup_theta_quot_of_ctx152
     IsSimpleGroup (↥X ⧸ aschbacherSolvableCore 3 ↥X) ∧
       Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) = 60 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hctx.mem_comp
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hctx.mem_comp
   have hθ : Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) = 60 ∧
       CFSG.pPrimeCore 3 ↥X = aschbacherSolvableCore 3 ↥X := by
     rcases hctx.sl25 with he | he
@@ -110,7 +111,7 @@ theorem map_inf_centralizer_eq {X W : Subgroup G} {d : G} (hWX : W ≤ X)
       (W.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θX := inSubgroup (aschbacherSolvableCore 3) X with hθX
-  obtain ⟨-, hθ3⟩ := Sec6.theta_solvable_and_not_dvd X
+  obtain ⟨-, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X
   have hWθ : W ≤ Subgroup.normalizer (θX : Set G) := hWX.trans (Sec6.le_normalizer_theta X)
   have hZW : Subgroup.zpowers d ≤ Subgroup.normalizer (W : Set G) := Subgroup.zpowers_le.mpr hdW
   have hZC : Subgroup.zpowers d ≤ Sec4.thetaQuotCentralizer X := Subgroup.zpowers_le.mpr hdC
@@ -330,7 +331,7 @@ theorem card_map_eq_sixty
     have hF'p : Group.IsPerfect (F.subgroupOf C) :=
       Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hDz).symm.toMonoidHom)
         (MulEquiv.surjective _)
-    have : Group.IsPerfect (alternatingGroup (Fin 6)) := Sec14.alternatingGroup_six_isPerfect
+    have : Group.IsPerfect (alternatingGroup (Fin 6)) := alternatingGroup_six_isPerfect
     have hQp : Group.IsPerfect (↥C ⧸ Z) :=
       Group.IsPerfect.ofSurjective (f := eA.symm.toMonoidHom) eA.symm.surjective
     have hQ360 : Nat.card (↥C ⧸ Z) = 360 := by rw [Nat.card_congr eA.toEquiv, hA6]
@@ -347,13 +348,13 @@ theorem step152GenX_of
   have hS13 := h.toSec13Data
   obtain ⟨hXs, hX60⟩ := isSimpleGroup_theta_quot_of_ctx152 hctx
   have hXp : Group.IsPerfect (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
-    (isQuasisimple_theta_of_mem_thetaComponentsIn hctx.mem_comp).1
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hctx.mem_comp).1
   have hdA := hD.mem_d
   have hd3 : d ^ 3 = 1 := (Late.isE27_of_mem_partTwoE hS13.mem_partTwoE).1.2 d hdA
   obtain ⟨hdL, S3, hdS3, hS3d⟩ := hD.central_d
   have hdX : d ∈ Subgroup.normalizer (X : Set G) := hctx.norm_x hdA
   have hdXL : d ∈ Subgroup.normalizer ((X ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hctx.norm_x hS13.le_normalizer hdA
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hctx.norm_x hS13.le_normalizer hdA
   have hdsc : d ∈ Late.sectionCentralizer A X ((aschbacherSolvableCore 3 ↥X).map X.subtype) := by
     rw [hD.cent]
     exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)

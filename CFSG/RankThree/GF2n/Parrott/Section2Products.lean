@@ -86,7 +86,7 @@ theorem CJ_eq_sup_inf_sigma1Commutator_of_le (h : Tim79a.ParrottHyp z) {x : ↥(
   have hA_N : A ≤ Subgroup.normalizer (P : Set G) :=
     CJ_sigma1_le_normalizer_sigma1Commutator (z := z) D
   have hJ : J z = A ⊔ P := by
-    have h := J_eq_centralizer_commutator_sigma1Nine (z := z) h D
+    have h := J_eq_sup_centralizer_commutator_sigma1Nine (z := z) h D
     simpa only [A, P, sigma1Commutator, CJ, inf_comm] using h
   apply le_antisymm
   · intro c hc

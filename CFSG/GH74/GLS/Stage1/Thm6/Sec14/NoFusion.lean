@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import Mathlib.Data.Set.Finite.Lemmas
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -42,13 +45,6 @@ theorem mem_normalizer_of_mem {A T : Subgroup X} (hAT : A ≤ T) (h : A.relIndex
   · intro ha
     have := conj_mem_of_relIndex_two hAT h (T.inv_mem ht) ha
     simpa [mul_assoc] using this
-
-theorem card_of_relIndex_two {A T : Subgroup X} (hAT : A ≤ T) (h : A.relIndex T = 2) :
-    Nat.card T = 2 * Nat.card A := by
-  have := Subgroup.relIndex_mul_card (H := A) (K := T)
-  have h2 : A ⊓ T = A := inf_eq_left.2 hAT
-  rw [h2, h] at this
-  omega
 
 section Psi
 
@@ -188,7 +184,7 @@ theorem card_normalizer_ge (hw2 : w * w = 1) (hcard : Nat.card A = 16)
       ((rb b * kA k : ↥A) : X) * e * ((rb b * kA k : ↥A) : X)⁻¹ ∈ B ⊔ Subgroup.zpowers w := by
     intro b k e he
     set r : ↥A := rb b * kA k with hr
-    obtain ⟨a, ha, c, hc, rfl⟩ := mem_sup_of_commute hBcz he
+    obtain ⟨a, ha, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hBcz he
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
     have h1 : (r : X) * (a * w ^ m) * (r : X)⁻¹ =
         ((r : X) * a * (r : X)⁻¹) * ((r : X) * w * (r : X)⁻¹) ^ m := by
@@ -464,7 +460,7 @@ theorem no_fusion (hT : IsSylow2In T ⊤) (hAT : A ≤ T) (hidx : A.relIndex T =
   set E : Subgroup X := B ⊔ Subgroup.zpowers w₀ with hE
   have hEc : ∀ e ∈ E, c₀ * e * c₀⁻¹ ∈ A := by
     intro e he
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hBcz he
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hBcz he
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     have h1 : c₀ * (a * w₀ ^ m) * c₀⁻¹ = (c₀ * a * c₀⁻¹) * (c₀ * w₀ * c₀⁻¹) ^ m := by
       rw [conj_zpow]; group

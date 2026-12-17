@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FA
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318G
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -180,7 +182,7 @@ variable {T M L D : Subgroup G} {α : ↥L →* SL4}
 omit [Finite G] in
 theorem Q_le_Y {Y : Subgroup G} (hTY : T ≤ Subgroup.normalizer (Y : Set G)) :
     c134Q (Y ⊔ T) Y ≤ Y :=
-  Ch3Sec3.commutator_le_right_of_le_normalizer
+  commutator_le_right_of_le_normalizer
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (sup_le Subgroup.le_normalizer hTY))
 
 omit [Finite G] in
@@ -218,9 +220,9 @@ theorem commV_le (hD : FData G T M L D α) {Y : Subgroup G} (hYL : Y ≤ L)
     (((Hyp331.vPlus_reduced hD.hyp.toSetup331).1.trans inf_le_left)).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hD.hyp.toSetup331.isSylowTwoOf)
   have h1 : ⁅vPlus L T, Y⁆ ≤ vPlus L T :=
-    Ch1Sec3.commutator_le_left_of_le_normalizer (hYL.trans hLV)
+    comm_le_of_le_normalizer (hYL.trans hLV)
   have h2 : ⁅vPlus L T, Y⁆ ≤ Y :=
-    Ch3Sec3.commutator_le_right_of_le_normalizer (hVT.trans hTY)
+    commutator_le_right_of_le_normalizer (hVT.trans hTY)
   have hab := (Hyp331.vPlus_reduced hD.hyp.toSetup331).2.1
   intro x hx
   have hxL : x ∈ L := hYL (h2 hx)
@@ -235,7 +237,7 @@ theorem commV_le (hD : FData G T M L D α) {Y : Subgroup G} (hYL : Y ≤ L)
 theorem comm_pCoreOf_le (hD : FData G T M L D α) {Y : Subgroup G} (hYL : Y ≤ L) :
     ⁅pCoreOf 2 L, Y⁆ ≤ c134Q (Y ⊔ T) Y ⊓ pCoreOf 2 L :=
   le_inf (Subgroup.commutator_mono (hD.pCoreOf_L_le hYL) le_rfl)
-    (Ch1Sec3.commutator_le_left_of_le_normalizer
+    (comm_le_of_le_normalizer
       (hYL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)))
 
 omit [Finite G] in
@@ -407,14 +409,14 @@ theorem not_case3 (hD : FData G T M L D α) {Y : Subgroup G} (hYL : Y ≤ L)
 theorem not_case5_one (hD : FData G T M L D α)
     (h5 : IsC134Case5 (liftCore α (FLc.QI 4 {1}) ⊔ T) T (liftCore α (FLc.QI 4 {1}))) : False := by
   obtain ⟨ψ, hψs, hψk, hψe⟩ := hD.exists_levi_one
-  exact not_case5_of (isSylowTwoOf_of_quasithinIsSylowTwo hD.hyp.sylow le_sup_right)
+  exact not_case5_of (isSylowTwoOf_of_isSylowTwo hD.hyp.sylow le_sup_right)
     (hD.le_normalizer_Y {1}) hψs hψk
     (fun y hy => blkAt_mem_ut _ (hD.mem_Ut _ hy) (hψe y)) h5
 
 theorem not_case5_three (hD : FData G T M L D α)
     (h5 : IsC134Case5 (liftCore α (FLc.QI 4 {3}) ⊔ T) T (liftCore α (FLc.QI 4 {3}))) : False := by
   obtain ⟨ψ, hψs, hψk, hψe⟩ := hD.exists_levi_three
-  exact not_case5_of (isSylowTwoOf_of_quasithinIsSylowTwo hD.hyp.sylow le_sup_right)
+  exact not_case5_of (isSylowTwoOf_of_isSylowTwo hD.hyp.sylow le_sup_right)
     (hD.le_normalizer_Y {3}) hψs hψk
     (fun y hy => blkAt_mem_ut _ (hD.mem_Ut _ hy) (hψe y)) h5
 

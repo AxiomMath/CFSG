@@ -4,6 +4,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7FrameFamily
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7FrameProd
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TwoSevenLang
 public import CFSG.RankThree.PartOne.KE.SuzukiDescent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -16,15 +18,6 @@ open CFSG CFSG.LieType CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.Chevalley
 open scoped MatrixGroups
 
-
-theorem frame_not_seven_dvd_two_pow_add_one (e : ℕ) : ¬ 7 ∣ 2 ^ e + 1 := by
-  have h : 2 ^ e % 7 = 1 ∨ 2 ^ e % 7 = 2 ∨ 2 ^ e % 7 = 4 := by
-    induction e with
-    | zero => norm_num
-    | succ n ih => rw [pow_succ]; omega
-  intro hd
-  generalize 2 ^ e = x at h hd
-  omega
 
 theorem e7SevenFrameDatum_holds : E7SevenFrameDatum := by
   refine ⟨frameW, frameW_smul, ?_⟩
@@ -41,7 +34,7 @@ theorem e7SevenFrameDatum_holds : E7SevenFrameDatum := by
   have hℓ2 : ringChar K ≠ 2 := by
     intro h2
     rw [hq, h2] at h7
-    exact frame_not_seven_dvd_two_pow_add_one _ h7
+    exact not_seven_dvd_two_pow_add_one _ h7
   have h2L : (2 : AlgebraicClosure K) ≠ 0 := by
     intro h
     have h' : ((2 : ℕ) : AlgebraicClosure K) = 0 := by rw [Nat.cast_ofNat]; exact h
@@ -70,7 +63,7 @@ theorem e7SevenFrameDatum_holds : E7SevenFrameDatum := by
       rw [← hty]
       exact mul_mem (mul_mem hzS htS) (inv_mem hzS)
     refine mem_e7FrameGroup_of_frameSpan Fr (fun c => ?_)
-      (fun c hc => RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
+      (fun c hc => Chevalley.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
       (by rw [pow_succ, hy7, one_mul]) hyS
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
 

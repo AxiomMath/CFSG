@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR8Lift
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotXiFusion
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotTorusConj
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -48,10 +51,10 @@ theorem exists_conj_eq_w1C_of_le_leviY (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
   obtain ⟨d, hd⟩ := hT X₀ hX₀J hX₀c
   refine ⟨c * d, ?_⟩
   have h1 : X'' = X₀.map (MulAut.conj c).toMonoidHom := by
-    rw [hX₀, E6Pilot.map_conj_map_conj_eq_conj_mul, mul_inv_cancel]
+    rw [hX₀, Subgroup.map_conj_map_conj, mul_inv_cancel]
     ext x
     simp
-  rw [h1, hd, E6Pilot.map_conj_map_conj_eq_conj_mul]
+  rw [h1, hd, Subgroup.map_conj_map_conj]
 
 end Position
 
@@ -109,8 +112,8 @@ theorem w1C_centralizer_data (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
   have hf : 1 ≤ f := by omega
   obtain ⟨-, hYD, -, hYodd, -⟩ := centralizer_w1Torus_inf_eq hf2 hk hK hσ (k := k)
   refine ⟨centralizer_shortRootTorus_subgroupOf hf2 hk hK hσ,
-    subgroupOf_le_centralizer_subgroupOf hYD,
-    subgroupOf_le_centralizer_subgroupOf (w1Complement_le_centralizer_self σ), ?_,
+    FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hYD,
+    FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (w1Complement_le_centralizer_self σ), ?_,
     isQuasisimple_omegaMinusLevi_subgroupOf hf hK hσ⟩
   rw [Nat.card_congr (subgroupOfEquivOfLe (w1Complement_le_C0 σ)).toEquiv]
   exact Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 hYodd)
@@ -205,7 +208,7 @@ theorem commutator_ne_bot_of_le_sup_conj {Y : Type*} [Group Y] {s : Y} (hs : s *
     (hsD : s ∈ centralizer (D : Set Y)) (hDp : ⁅D, D⁆ = D) (hD : D ≠ ⊥) :
     ⁅Kc, D⁆ ≠ ⊥ ∧ ⁅Kc.map (MulAut.conj s).toMonoidHom, D⁆ ≠ ⊥ := by
   have hss : (Kc.map (MulAut.conj s).toMonoidHom).map (MulAut.conj s).toMonoidHom = Kc := by
-    rw [F4Pilot.map_conj_map_conj_eq_map_conj_mul, hs, map_one]
+    rw [szz_map_conj_mul, hs, map_one]
     ext x
     simp
   refine ⟨fun hb => hD (UnitaryPilot.eq_bot_of_le_sup_of_commutator_eq_bot hDKK hDp hb
@@ -248,10 +251,10 @@ theorem hasBLift_neighbour_2E6_Y (hset : SeitzSetting G L) [CharP K 2] (hf2 : 2 
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hDt (mem_subgroupOf.1 hd)))
   obtain ⟨h1, h2⟩ := commutator_ne_bot_of_le_sup_conj hss hDKK hτD
-    (commutator_eq_self_of_isQuasisimple' hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
   exact LinearPilot.hasBLift_of_isComponent_of_le_centralizer
     (le_centralizer_oddCore_2E6_Y_of_two_le hset hf2 hk hK hσ e htC ht hX hDe) hKc
-    (F4Pilot.isComponent_map_conj hKc _) h1 h2
+    (CGT.PushingUpLit.CGT6.isComponent_map_conj hKc _) h1 h2
 
 end Lift
 
@@ -301,7 +304,7 @@ theorem exists_isComponent_2E6_Y_of_leafInputs (hGLS : GLS3OddLieAutComponentsIn
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hDt (mem_subgroupOf.1 hd)))
   obtain ⟨h1, -⟩ := commutator_ne_bot_of_le_sup_conj hss hDKK hτD
-    (commutator_eq_self_of_isQuasisimple' hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
   exact ⟨Kc, hKc, by rw [commutator_comm]; exact h1⟩
 
 theorem neighbourCore_field_2E6_Y_of_leafInputs (hGLS : GLS3OddLieAutComponentsInput)

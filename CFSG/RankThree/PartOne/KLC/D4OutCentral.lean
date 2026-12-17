@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KLC.ThreePoint
 public import CFSG.RankThree.PartOne.S11d.OutStructure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -123,7 +124,7 @@ theorem inner_smul_pointFamily_coordinate (g : matrixProjectiveDerived (coordina
   set φ := plusCoordinateEquiv 4 K with hφ
   have hF := statedPointFamily_eq_conjugacyFamily (K := K) (n := 4) (by omega)
   have hg : MulAut.conj g = MulAut.congr φ (MulAut.conj (φ.symm g)) := by
-    rw [automorphismTransport_conj, φ.apply_symm_apply]
+    rw [congr_mulAutConj, φ.apply_symm_apply]
   rw [← plusCoordinate_pointFamily, hg, ← familyTransport_automorphism, hF, conj_conjugacyFamily]
 
 end Transport

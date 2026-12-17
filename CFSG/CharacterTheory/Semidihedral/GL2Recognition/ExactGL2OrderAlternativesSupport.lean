@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.SevenCharacterSylowSupport
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -16,7 +18,7 @@ theorem card_sylow_two_of_card_eq_7920 {G : Type*} [Group G] [Finite G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h : Nat.factorization 7920 2 = 4 := by
     have h' : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
-    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [S.card_eq_multiplicity, hG, h]
@@ -46,8 +48,8 @@ theorem seven_character_sylow_support_degree_profile_7920 {G : Type} [Group G] [
   have hcirr : ∀ k, c k ∈ CFSG.BlocksIrr G := by
     intro k
     fin_cases k
-    exacts [principal_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
-  choose lab hlab using fun k => exists_label_of_mem_blocksIrr basis (hcirr k)
+    exacts [DirectProduct.one_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
+  choose lab hlab using fun k => Walter.WardLocal.mem_range_basis basis (hcirr k)
   have hlabinj : Function.Injective lab := fun i j h => hcinj (by rw [← hlab i, ← hlab j, h])
   let d : Fin 8 → ℕ := ![1, 10, 11, 10, 10, 55, 44, 45]
   have hcdeg : ∀ k, c k 1 = d k := by
@@ -66,7 +68,7 @@ theorem seven_character_sylow_support_degree_profile_7920 {G : Type} [Group G] [
   have hlabdeg : ∀ k, Module.finrank ℂ (basis.representation (lab k)).vector = d k := by
     intro k
     have h := hcdeg k
-    rw [← hlab k, label_character_one] at h
+    rw [← hlab k, GH74.GLS.Stage4.Q3n.character_one_eq_finrank'] at h
     exact_mod_cast h
   let T : Finset basis.index := Finset.univ.map ⟨lab, hlabinj⟩
   let R : Finset basis.index := Finset.univ \ T
@@ -99,7 +101,7 @@ theorem seven_character_sylow_support_degree_profile_7920 {G : Type} [Group G] [
     have hpos : 0 < Module.finrank ℂ (basis.representation l).vector := by
       have h := irreducible_character_degree_ne_zero (basis.representation l)
         (basis.irreducible l)
-      rw [label_character_one] at h
+      rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank'] at h
       exact Nat.pos_of_ne_zero (by exact_mod_cast h)
     have hml := hm l hl
     rw [hS16] at hml
@@ -128,19 +130,19 @@ theorem seven_character_sylow_support_degree_profile_7920 {G : Type} [Group G] [
     · exact Or.inr (Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hl⟩)
   have hdegcases : ∀ ψ ∈ CFSG.BlocksIrr G, (∃ k, ψ = c k) ∨ ψ 1 = 16 := by
     intro ψ hψ
-    obtain ⟨l, rfl⟩ := exists_label_of_mem_blocksIrr basis hψ
+    obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basis hψ
     rcases hlabelcases l with ⟨k, rfl⟩ | hl
     · exact Or.inl ⟨k, hlab k⟩
     · right
-      rw [label_character_one, hR16 l hl]
+      rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hR16 l hl]
       norm_num
   obtain ⟨l₁, l₂, hl12, hR12⟩ := Finset.card_eq_two.mp hRcard
   have hl₁R : l₁ ∈ R := by rw [hR12]; simp
   have hl₂R : l₂ ∈ R := by rw [hR12]; simp
   refine ⟨?_, hclasses, ?_, (basis.representation l₁).character, label_mem_blocksIrr basis l₁,
     (basis.representation l₂).character, label_mem_blocksIrr basis l₂,
-    fun h => hl12 (basis.distinct h), by rw [label_character_one, hR16 l₁ hl₁R]; norm_num,
-    by rw [label_character_one, hR16 l₂ hl₂R]; norm_num, ?_⟩
+    fun h => hl12 (basis.distinct h), by rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hR16 l₁ hl₁R]; norm_num,
+    by rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hR16 l₂ hl₂R]; norm_num, ?_⟩
   ·
     refine commutator_eq_top_of_linear_eq_one basis fun l hl => ?_
     rcases hdegcases _ (label_mem_blocksIrr basis l) with ⟨k, hk⟩ | h16
@@ -176,7 +178,7 @@ theorem seven_character_sylow_support_degree_profile_7920 {G : Type} [Group G] [
           (basis.representation l).character) l = ((16 : ℕ) : ℂ) := by
         intro l hl
         simp only [Function.comp_apply]
-        rw [label_character_one, hR16 l hl]
+        rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hR16 l hl]
       rw [Multiset.map_congr rfl hc, Multiset.map_const', Finset.card_val, hRcard]
     rw [hTval, hRval, ← Multiset.map_add]
     have hnat : ({1, 10, 11, 10, 10, 55, 44, 45} : Multiset ℕ) + Multiset.replicate 2 16 =
@@ -185,7 +187,7 @@ theorem seven_character_sylow_support_degree_profile_7920 {G : Type} [Group G] [
     simp
   ·
     intro ψ hψ
-    obtain ⟨l, rfl⟩ := exists_label_of_mem_blocksIrr basis hψ
+    obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basis hψ
     rcases hlabelcases l with ⟨k, rfl⟩ | hl
     · rw [hlab k]
       fin_cases k

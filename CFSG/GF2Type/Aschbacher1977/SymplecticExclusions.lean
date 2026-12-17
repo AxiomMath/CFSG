@@ -4,6 +4,9 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.LargeExtraspecial.S3Basic
 import CFSG.Adapters.ClassicalCatalogReverse
 import CFSG.LargeExtraspecial.AS35WSp4Gen
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,15 +19,9 @@ open CFSG CFSG.Blueprint CFSG.LargeExtraspecial Subgroup
 
 variable {G : Type} [Group G]
 
-theorem lieModel_PSU_four_two_of_PSp_two_three (h : LieModel G .PSp 2 3 1) :
-    LieModel G .PSU 4 2 1 :=
-  Or.inl ⟨by decide,
-    CFSG.ClassicalModels.statedClassicalModel_PSU_four_two_of_PSp_two_three
-      (h.statedClassicalModel (by decide))⟩
-
 theorem lieModel_PSp_two_three_one {p f : ℕ} (hp : p.Prime) (h : LieModel G .PSp 2 p f)
     (h3 : p ^ f = 3) : LieModel G .PSp 2 3 1 := by
-  obtain ⟨rfl, rfl⟩ := CFSG.GH74.Generic.eq_three_of_pow_eq_three hp h.admissible.2.1 h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp h.admissible.2.1 h3
   exact h
 
 variable [Finite G]
@@ -73,7 +70,7 @@ theorem false_of_isSimpleGroup_normal_le_M (S : Setting G) {N : Subgroup G} (hNM
       intro n hn
       have : (⟨n, hn⟩ : N) ∈ R.subgroupOf N := by rw [h1]; exact Subgroup.mem_top _
       exact this
-    exact AS35W.not_isPGroup_of_simple hs hna (S.isPGroup_QG.to_le hle)
+    exact not_isPGroup_of_simple hs hna (S.isPGroup_QG.to_le hle)
 
 theorem false_of_mulEquiv_isSimpleGroup_normal {P : Type} [Group P] (S : Setting G) (σ : G ≃* P)
     {L : Subgroup P} (hLC : L ≤ centralizer ({σ S.z} : Set P))
@@ -128,7 +125,7 @@ theorem not_lieModel_PSp_two_of_ne_three (S : Setting G) (hw : S.width = 2) {p f
     rw [MulAut.conj_apply, inv_inv]
   rw [← hσz] at hg
   rcases hg with hg | hg
-  · have hcard := CFSG.GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv σ S.z
+  · have hcard := card_centralizer_congr σ S.z
     rw [hg] at hcard
     have hdvd1 : Nat.card K ^ 2 ∣
         Nat.card ↥(centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))) :=

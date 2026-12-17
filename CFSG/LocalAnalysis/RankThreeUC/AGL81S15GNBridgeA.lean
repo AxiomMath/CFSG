@@ -11,11 +11,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.LocalAnalysis.RankT
 
 variable {G : Type} [Group G]
 
-theorem omegaOneCenterOf_le_subgroup (T : Subgroup G) :
-    CFSG.Quasithin.omegaOneCenterOf T ≤ T := by
-  rw [CFSG.Quasithin.omegaOneCenterOf, CFSG.Quasithin.omegaOneOf, Subgroup.closure_le]
-  exact fun x hx => hx.1.1
-
 theorem map_omegaOneCenterOf_subgroupOf {M T : Subgroup G} (hTM : T ≤ M) :
     (CFSG.Quasithin.omegaOneCenterOf (T.subgroupOf M)).map M.subtype =
       CFSG.Quasithin.omegaOneCenterOf T := by
@@ -45,12 +40,6 @@ theorem uCore_eq_iSup_omegaOneCenterOf (M T : Subgroup G) :
       ⨆ m : M, (CFSG.Quasithin.omegaOneCenterOf T).map (MulAut.conj (m : G)).toMonoidHom := by
   rw [uCore, omegaOneCenterIn_eq_quasithinOmegaOneCenter, CFSG.Quasithin.omegaOneCenterOf_eq]
 
-theorem uCore_le_of_le {M T : Subgroup G} (hTM : T ≤ M) : uCore M T ≤ M := by
-  rw [uCore_eq_iSup_omegaOneCenterOf]
-  refine iSup_le fun m => ?_
-  rintro _ ⟨z, hz, rfl⟩
-  exact M.mul_mem (M.mul_mem m.2 (hTM (omegaOneCenterOf_le_subgroup T hz))) (M.inv_mem m.2)
-
 theorem omegaOneCenterOf_le_uCore (M T : Subgroup G) :
     CFSG.Quasithin.omegaOneCenterOf T ≤ uCore M T := by
   rw [uCore_eq_iSup_omegaOneCenterOf]
@@ -63,7 +52,7 @@ theorem map_gnV_eq_uCore {M T : Subgroup G} (hTM : T ≤ M) :
   change (Subgroup.normalClosure (CFSG.Quasithin.omegaOneCenterOf (T.subgroupOf M) : Set ↥M)).map
     M.subtype = uCore M T
   apply le_antisymm
-  · have hUM : uCore M T ≤ M := uCore_le_of_le hTM
+  · have hUM : uCore M T ≤ M := UniquenessCase.UC22.uc22p22e_uCore_le hTM
     have : ((uCore M T).subgroupOf M).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hUM).mpr (le_normalizer_uCore M T)
     have hle : Subgroup.normalClosure (CFSG.Quasithin.omegaOneCenterOf (T.subgroupOf M) : Set ↥M) ≤
@@ -101,7 +90,7 @@ theorem gnC_subgroupOf_eq {M T : Subgroup G} (hTM : T ≤ M) :
   rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
   constructor
   · intro hx g hg
-    have hgM : g ∈ M := uCore_le_of_le hTM hg
+    have hgM : g ∈ M := UniquenessCase.UC22.uc22p22e_uCore_le hTM hg
     exact congrArg Subtype.val (hx ⟨g, hgM⟩ (Subgroup.mem_subgroupOf.mpr hg))
   · intro hx h hh
     exact Subtype.ext (hx (h : G) (Subgroup.mem_subgroupOf.mp hh))

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A714a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open CFSG.Quasithin
 section Gen
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem pow_mod_three_eq {x : Γ} (hx : x ^ 3 = 1) (m : ℕ) : x ^ (m % 3) = x ^ m := by
-  conv_rhs => rw [← Nat.div_add_mod m 3, pow_add, pow_mul, hx, one_pow, one_mul]
 
 theorem three_le_pRank {y a c : Γ} (hy : y ^ 3 = 1) (ha : a ^ 3 = 1) (hc : c ^ 3 = 1)
     (hya : y * a = a * y) (hyc : y * c = c * y) (hac : a * c = c * a)
@@ -33,7 +30,7 @@ theorem three_le_pRank {y a c : Γ} (hy : y ^ 3 = 1) (ha : a ^ 3 = 1) (hc : c ^ 
       map_one' := by simp
       map_mul' := fun v w => by
         simp only [toAdd_mul, Pi.add_apply, ZMod.val_add]
-        rw [pow_mod_three_eq hy, pow_mod_three_eq ha, pow_mod_three_eq hc, pow_add, pow_add,
+        rw [pow_mod3 hy, pow_mod3 ha, pow_mod3 hc, pow_add, pow_add,
           pow_add]
         have h1 := (hcy.pow_pow (Multiplicative.toAdd w 0).val (Multiplicative.toAdd v 1).val).eq
         have h2 := (hcc.pow_pow (Multiplicative.toAdd w 0).val (Multiplicative.toAdd v 2).val).eq

@@ -145,12 +145,12 @@ theorem odd_center_two_factor_diagonal_normalizer_generation {H : Type*} [Group 
         rintro _ ⟨u, hu, rfl⟩
         show (MulAut.conj z).toMonoidHom (δ u) ∈ Q
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hzδ u hu]
-        exact mem_sup_left (subset_closure ⟨u, hu, rfl⟩)
+        exact Subgroup.mem_sup_left (subset_closure ⟨u, hu, rfl⟩)
       · rw [zpowers_le]
         show (MulAut.conj z).toMonoidHom t ∈ Q
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hzt]
-        exact mul_mem (mem_sup_left (subset_closure ⟨z, hzU, rfl⟩))
-          (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (subset_closure ⟨z, hzU, rfl⟩))
+          (Subgroup.mem_sup_right (mem_zpowers t))
     intro x hx
     have h := hle hx
     rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
@@ -165,7 +165,7 @@ theorem odd_center_two_factor_diagonal_normalizer_generation {H : Type*} [Group 
         _ = x := by rw [hzz, inv_one, one_mul, mul_one]
     rwa [e] at h
   set K := closure (δ '' (A : Set H) ∪ (P ⊓ normalizer (Q : Set H) : Subgroup H)) with hK
-  have hzK : z ∈ K := subset_closure (Or.inr ⟨mem_sup_left hzU, hzN⟩)
+  have hzK : z ∈ K := subset_closure (Or.inr ⟨Subgroup.mem_sup_left hzU, hzN⟩)
   have hδK : ∀ a ∈ A, δ a ∈ K := fun a ha => subset_closure (Or.inl ⟨a, ha, rfl⟩)
   have hconjK : ∀ a ∈ A, a * z * a⁻¹ ∈ K := fun a ha => by
     have h1 : δ a * z * (δ a)⁻¹ = a * z * a⁻¹ := by
@@ -233,7 +233,7 @@ theorem odd_center_two_factor_diagonal_normalizer_generation {H : Type*} [Group 
   refine le_antisymm ?_ (sup_le hAK hAtK)
   rw [closure_le]
   rintro x (⟨a, ha, rfl⟩ | ⟨hx, -⟩)
-  · exact mul_mem (mem_sup_left ha) (mem_sup_right (hconjA a ha))
+  · exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (hconjA a ha))
   · exact sup_le_sup hUA hUtA hx
 
 end CFSG.LocalAnalysis

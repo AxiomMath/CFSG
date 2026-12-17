@@ -33,7 +33,7 @@ theorem ggSpinPlusInnerAction_of_mp (hMp : GGInnerDiagMpInput) {Bs X : Subgroup 
         ψ.range = X → ∀ b ∈ Bs, GGPsiInnerDiag (ggU .POmegaPlus n f).D ψ b := by
     intro hrk ψ hker hrange b hb
     have hmk := hMp G .POmegaPlus n f ψ hadm hrk hker X hrange _ hmark
-    exact largeEvenMarking_elim_const
+    exact GGDichotomy.marking_elim_const
       (Q := GGPsiInnerDiag (ggU .POmegaPlus n f).D ψ b)
       (largeEvenMarking_mono (fun _ _ _ _ _ _ h => h.2 b (h.1.1 hb) (h.1.2 b hb)) hmk)
   rw [hggU] at key
@@ -80,7 +80,7 @@ theorem ggSpinMinusInnerAction_of_mp (hMp : GGInnerDiagMpInput) {Bs X : Subgroup
     exact bot_le
   have hQ : ∀ b ∈ Bs, GGPsiInnerDiag (ggU .POmegaMinus n f).D ψ b := by
     have hmk := hMp G .POmegaMinus n f ψ hadm hrk hker X hrange _ hmark
-    exact largeEvenMarking_elim_const
+    exact GGDichotomy.marking_elim_const
       (Q := ∀ b ∈ Bs, GGPsiInnerDiag (ggU .POmegaMinus n f).D ψ b)
       (largeEvenMarking_mono (fun _ _ _ _ _ _ h b hb => h.2 b (h.1.1 hb) (h.1.2 b hb)) hmk)
   obtain ⟨g, hg, hbg⟩ :=

@@ -34,7 +34,7 @@ theorem cube_of_pairNC
       CFSG.Sporadic.Co2.card_Co2]
     norm_num
   · exact absurd rfl hHN
-  · rw [show Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 from card_Th]
+  · rw [show Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 from CFSG.Sporadic.Th.card_nativeTh_kernel]
     norm_num
 
 end CFSG.RankThree.PartOne.Q1327S

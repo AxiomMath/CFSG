@@ -36,3 +36,18 @@ open scoped commutatorElement
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open CFSG.Quasithin
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public lemma nonempty_bar2_map_subtype (L : Subgroup (MulAut W)) (Z : Subgroup ↥L) :
+    Nonempty (Bar2 Z ≃* Bar2 (Z.map L.subtype)) := by
+  let e : ↥Z ≃* ↥(Z.map L.subtype) := Z.equivMapOfInjective L.subtype L.subtype_injective
+  exact ⟨QuotientGroup.congr (CFSG.pCore 2 ↥Z) (CFSG.pCore 2 ↥(Z.map L.subtype)) e
+    (CFSG.pCore_map_iso 2 e)⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

@@ -3,6 +3,7 @@ module
 import CFSG.CGT.Foote82.Lemma61
 public import CFSG.CGT.Foote82.T66.CaseIIDim
 public import CFSG.CGT.Foote82.T66.CaseIIU
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -50,7 +51,7 @@ theorem finrank_V₀ (hs : CaseIISplit) : Module.finrank (ZMod 2) ↥(commSpace 
   have h1 : Nat.card ↥(commSpace (HH G L v) ⊤) = 64 := by
     rw [Nat.card_congr (Equiv.ofBijective β hβ)]
     simp
-  have h2 := card_eq_two_pow_finrank ↥(commSpace (HH G L v) ⊤)
+  have h2 := Quasithin.H.SL3Rep.natCard_eq_two_pow ↥(commSpace (HH G L v) ⊤)
   rw [h1] at h2
   have : (64 : ℕ) = 2 ^ 6 := by norm_num
   rw [this] at h2
@@ -82,7 +83,7 @@ theorem finrank_VL_le (hs : CaseIISplit) :
 
 theorem card_VL_le (hs : CaseIISplit) :
     Nat.card ↥(commSpace L ⊤) ≤ 32 * Nat.card ↥(fixedSpace L ⊓ commSpace L ⊤) := by
-  rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank]
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow, Quasithin.H.SL3Rep.natCard_eq_two_pow]
   have h := c.finrank_VL_le hs
   calc 2 ^ Module.finrank (ZMod 2) ↥(commSpace L ⊤)
       ≤ 2 ^ (5 + Module.finrank (ZMod 2) ↥(fixedSpace L ⊓ commSpace L ⊤)) :=

@@ -67,7 +67,7 @@ theorem sympMinus_block_zero {K : Type} [Field K] [Finite K] [CharP K 2]
       have := hm3 hK2
       omega
     have hQ : CFSG.Assembly.IsQuasisimple ↥(⊤ : Subgroup (StatedSp m K)) :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv
+      Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
         (isQuasisimple_statedSp_of_not_small (K := K) hm h1 h2)
     have hcent : Subgroup.centralizer ({spPlaneTorus m ζ f₀} : Set (StatedSp m K)) = ⊤ := by
       rw [hx1]

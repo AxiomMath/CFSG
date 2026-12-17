@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S5A55SpG
 public import CFSG.Quasithin.MS93.S5A55A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,10 +42,6 @@ theorem isCandSp_map_conj' {R A : Subgroup (Sp4 F)} (hA : IsCandSp R A) (φ : Sp
   · rw [hcard]
     exact hA.2.2
 
-theorem map_conj_inv_map_conj (K : Subgroup (Sp4 F)) (φ : Sp4 F) :
-    (K.map (MulAut.conj φ).toMonoidHom).map (MulAut.conj φ⁻¹).toMonoidHom = K := by
-  rw [map_conj_map_conj', inv_mul_cancel, map_conj_one]
-
 theorem candMax_map_conj {R A₀ : Subgroup (Sp4 F)} (hA : candMax R = {A₀}) (φ : Sp4 F) :
     candMax (R.map (MulAut.conj φ).toMonoidHom) = {A₀.map (MulAut.conj φ).toMonoidHom} := by
   have hA₀ : A₀ ∈ candMax R := hA ▸ Set.mem_singleton A₀
@@ -62,7 +59,7 @@ theorem candMax_map_conj {R A₀ : Subgroup (Sp4 F)} (hA : candMax R = {A₀}) (
       have := hB.2 _ (isCandSp_map_conj' hC φ)
       rwa [MSP.card_map_conj] at this
     rw [hA, Set.mem_singleton_iff] at hmem
-    rw [← hmem, map_conj_map_conj', mul_inv_cancel, map_conj_one]
+    rw [← hmem, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
   · rintro rfl
     refine ⟨isCandSp_map_conj' hA₀.1 φ, fun C hC => ?_⟩
     rw [MSP.card_map_conj]
@@ -73,7 +70,7 @@ theorem map_conj_commutator (φ : Sp4 F) :
     (commutator (Sp4 F)).map (MulAut.conj φ).toMonoidHom = commutator (Sp4 F) := by
   have hN : (commutator (Sp4 F)).Normal := inferInstance
   ext x
-  rw [mem_map_conj]
+  rw [mem_map_conj_iff']
   constructor
   · intro h
     have := hN.conj_mem _ h φ
@@ -84,12 +81,7 @@ theorem map_conj_commutator (φ : Sp4 F) :
 
 theorem map_conj_map_conj_inv (K : Subgroup (Sp4 F)) (φ : Sp4 F) :
     (K.map (MulAut.conj φ⁻¹).toMonoidHom).map (MulAut.conj φ).toMonoidHom = K := by
-  rw [map_conj_map_conj', mul_inv_cancel, map_conj_one]
-
-theorem isPoint_map {p : Submodule F (V4 F)} (hp : IsPoint p) (g : Sp4 F) :
-    IsPoint (p.map (mulVecLin (mat g))) := by
-  have := (Submodule.equivMapOfInjective (mulVecLin (mat g)) (mulVec_mat_injective g) p).finrank_eq
-  exact this.symm.trans hp
+  rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
 
 variable [Fintype F] [CharP F 2]
 
@@ -232,7 +224,7 @@ theorem sp4Case55_of_std (hstd : Sp4Case55Std F) (R A₀ D Z : Subgroup (Sp4 F))
       ((K.map (MulAut.conj φ⁻¹).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom).map
         (MulAut.conj φ).toMonoidHom = K.map (MulAut.conj (φ * g * φ⁻¹)⁻¹).toMonoidHom := by
     intro K
-    rw [map_conj_map_conj', map_conj_map_conj']
+    rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
     congr 3
     group
   refine ⟨φ * g * φ⁻¹, ?_, ?_⟩

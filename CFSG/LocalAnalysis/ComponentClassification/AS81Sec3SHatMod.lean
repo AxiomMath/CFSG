@@ -173,7 +173,7 @@ theorem card_commutator (n : ↥(nSHat Q₀ Q Zs)) (hnS : (n : G) ∉ sec3SHat (
     have hz := (hT.theta_eq_iff u.2 (comm_mem_SHat_of n hs)).mp hθ
     rw [show (u : G) = (s * (n : G) * s⁻¹ * (n : G)⁻¹) *
       ((s * (n : G) * s⁻¹ * (n : G)⁻¹)⁻¹ * u) by group]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hz)
   calc 2 ^ 6 = 4 * Nat.card f.range := by rw [hrange]; norm_num
     _ = Nat.card {u : ↥(sec3SHat (Q₀ ⊔ Q) Zs) // theta z e t u ∈ f.range} :=
         (hT.card_theta fun v => v ∈ f.range).symm

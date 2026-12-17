@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Def
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six3a
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellTwoTools
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : 
 private theorem exists_conj_mem_inf_Six3b {x : G} (hx : x ∈ Hone S)
     (hx2 : ∃ n : ℕ, x ^ (2 ^ n) = 1) :
     ∃ c ∈ Hone S, c⁻¹ * x * c ∈ (S : Subgroup G) ⊓ Hone S := by
-  obtain ⟨P, hP⟩ := exists_sylow_map_eq_inf_of_normal S (Hone S)
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S (Hone S)
   have hx2' : ∃ n : ℕ, (⟨x, hx⟩ : ↥(Hone S)) ^ (2 ^ n) = 1 := by
     obtain ⟨n, hn⟩ := hx2
     exact ⟨n, Subtype.ext (by simpa using hn)⟩

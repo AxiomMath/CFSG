@@ -16,7 +16,6 @@ public import CFSG.Monster.Code.Weights
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -30,7 +29,6 @@ public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -151,25 +149,25 @@ theorem hmc6 : hmF (mem6, mkX 8 C (chainF C) cert.depth mem6) = true :=
   (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp memH3).2).2).2
 theorem q0 : closedX 8 C (chainF C) cert.depth mem0
     (mkX 8 C (chainF C) cert.depth mem0) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc0)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc0)).1
 theorem q1 : closedX 8 C (chainF C) cert.depth mem1
     (mkX 8 C (chainF C) cert.depth mem1) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc1)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc1)).1
 theorem q2 : closedX 8 C (chainF C) cert.depth mem2
     (mkX 8 C (chainF C) cert.depth mem2) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc2)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc2)).1
 theorem q3 : closedX 8 C (chainF C) cert.depth mem3
     (mkX 8 C (chainF C) cert.depth mem3) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc3)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc3)).1
 theorem q4 : closedX 8 C (chainF C) cert.depth mem4
     (mkX 8 C (chainF C) cert.depth mem4) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc4)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc4)).1
 theorem q5 : closedX 8 C (chainF C) cert.depth mem5
     (mkX 8 C (chainF C) cert.depth mem5) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc5)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc5)).1
 theorem q6 : closedX 8 C (chainF C) cert.depth mem6
     (mkX 8 C (chainF C) cert.depth mem6) = true :=
-  (Bool.and_eq_true_iff.mp ((CFSG.KC.LQT.L.andB_eq _ _).symm.trans hmc6)).1
+  (Bool.and_eq_true_iff.mp ((KC.Misc.E6Std.andB_eq' _ _).symm.trans hmc6)).1
 theorem m7g : CFSG.KC.LQT.P.allL mem7.1 (inC 8 C (chainF C)) = true := by quickRfl
 theorem m7w : wordsC 8 C mem7.1 mem7.2.2 cert.depth = true := by quickRfl
 theorem m7 : grpC 8 C (chainF C) mem7.1 mem7.2.2 cert.depth = true :=
@@ -183,7 +181,7 @@ theorem s7 : CFSG.KC.Ord.orB (Nat.beq (sizeX (chainF C) (mkX 8 C (chainF C) cert
     = true := by
   quickRfl
 theorem hmc7 : hmF (mem7, mkX 8 C (chainF C) cert.depth mem7) = true :=
-  (CFSG.KC.LQT.L.andB_eq _ _).trans (Bool.and_eq_true_iff.mpr ⟨q7, s7⟩)
+  (KC.Misc.E6Std.andB_eq' _ _).trans (Bool.and_eq_true_iff.mpr ⟨q7, s7⟩)
 theorem p1c : allA (membersX 8 C (chainF C) cert.depth ms) (fun p =>
     closedX 8 C (chainF C) cert.depth p.1 p.2) = true :=
   allA_cons q0 (allA_cons q1 (allA_cons q2 (allA_cons q3 (allA_cons q4 (allA_cons q5 (allA_cons q6 (allA_cons q7 rfl)))))))

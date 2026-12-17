@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.S9.Planes.NormalPlane
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -20,14 +21,14 @@ theorem isElementaryAbelian_inf_centralizer_sup {p : ℕ} {A V : Subgroup G}
     IsElementaryAbelian p ↥((A ⊓ centralizer (V : Set G)) ⊔ V) := by
   have := hV
   have : IsElementaryAbelian p ↥(A ⊓ centralizer (V : Set G)) :=
-    isElementaryAbelian_of_le inf_le_left hA
+    Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left hA
   rw [sup_comm]
   exact IsElementaryAbelian.sup_of_le_centralizer (E := V) (C := A ⊓ centralizer (V : Set G))
     inf_le_right
 
 theorem le_centralizer_of_isElementaryAbelian {p : ℕ} {V : Subgroup G}
     (hV : IsElementaryAbelian p V) : V ≤ centralizer (V : Set G) := fun x hx =>
-  mem_centralizer_iff.2 fun h hh => ((isElementaryAbelian_iff p V).1 hV).1 h hh x hx
+  mem_centralizer_iff.2 fun h hh => ((PartTwo.Sec21.FF79.isElementaryAbelian_iff p V).1 hV).1 h hh x hx
 
 end CFSG.RankThree.PartOne.Planes
 
@@ -67,9 +68,9 @@ theorem oddPLargeElementaryCommutingPath :
     obtain ⟨A, hAle, hAe, hAc⟩ := (Planes.le_pRank_iff hp _ 3).1 hY
     have hAP : A ≤ P := hAle.trans inf_le_left
     obtain ⟨hB, -⟩ := Planes.normalPlane_concrete hp hP hVP hVn hV hVc hAP hAe hAc
-    have hAcomm := ((Planes.isElementaryAbelian_iff p A).1 hAe).1
+    have hAcomm := ((PartTwo.Sec21.FF79.isElementaryAbelian_iff p A).1 hAe).1
     refine ⟨A ⊓ centralizer (V : Set G), inf_le_left.trans hAP,
-      Planes.isElementaryAbelian_of_le inf_le_left hAe, hB, ?_, ?_, ?_⟩
+      Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left hAe, hB, ?_, ?_, ?_⟩
     · rw [Subgroup.commutator_eq_bot_iff_le_centralizer, ← Subgroup.le_centralizer_iff]
       exact inf_le_left.trans (hAle.trans inf_le_right)
     · rw [Subgroup.commutator_eq_bot_iff_le_centralizer]

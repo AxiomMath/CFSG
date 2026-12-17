@@ -6,6 +6,7 @@ public import CFSG.Open.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.LocalAnalysis.ComponentClassification.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.TwoResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,43 +21,13 @@ theorem core_map_le {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
   · exact Subgroup.Normal.map inferInstance quotient hsurjective
   · exact (OddCore.odd_card G).of_dvd_nat ((componentClassificationOddCore G).card_map_dvd quotient)
 
-theorem odd_card_preimage {G H : Type*} [Group G] [Finite G] [Group H]
-    (quotient : G →* H) (hsurjective : Function.Surjective quotient)
-    (hoddKernel : Odd (Nat.card quotient.ker)) (subgroup : Subgroup H)
-    (hoddSubgroup : Odd (Nat.card subgroup)) : Odd (Nat.card (subgroup.comap quotient)) := by
-  let preimage := subgroup.comap quotient
-  let restriction : preimage →* subgroup :=
-    (quotient.domRestrict preimage).codRestrict subgroup fun element => element.property
-  have hrestriction : Function.Surjective restriction := by
-    intro element
-    obtain ⟨lift, hlift⟩ := hsurjective element.val
-    have hmem : lift ∈ preimage := by
-      change quotient lift ∈ subgroup
-      rw [hlift]
-      exact element.property
-    exact ⟨⟨lift, hmem⟩, Subtype.ext hlift⟩
-  have hkernel : restriction.ker = quotient.ker.subgroupOf preimage := by
-    ext element
-    change restriction element = 1 ↔ quotient element.val = 1
-    exact ⟨fun hone => congrArg Subtype.val hone, fun hone => Subtype.ext hone⟩
-  have hkernelCard : Nat.card restriction.ker = Nat.card quotient.ker := by
-    rw [hkernel]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.ker_le_comap quotient subgroup)).toEquiv
-  have hcard : Nat.card preimage = Nat.card subgroup * Nat.card quotient.ker := by
-    have hcard := restriction.ker.card_eq_card_quotient_mul_card_subgroup
-    rw [Nat.card_congr (QuotientGroup.liftEquiv restriction.ker hrestriction rfl).toEquiv,
-      hkernelCard] at hcard
-    exact hcard
-  rw [hcard]
-  exact hoddSubgroup.mul hoddKernel
-
 theorem core_preimage {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
     (quotient : G →* H) (hsurjective : Function.Surjective quotient)
     (hoddKernel : Odd (Nat.card quotient.ker)) :
     (componentClassificationOddCore H).comap quotient = componentClassificationOddCore G := by
   apply le_antisymm
   · exact OddCore.maximal G _ (Subgroup.Normal.comap inferInstance quotient)
-      (odd_card_preimage quotient hsurjective hoddKernel _ (OddCore.odd_card H))
+      (odd_preimage quotient hsurjective hoddKernel _ (OddCore.odd_card H))
   · exact Subgroup.map_le_iff_le_comap.mp (core_map_le quotient hsurjective)
 
 theorem core_image {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]

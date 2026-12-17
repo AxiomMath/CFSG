@@ -35,7 +35,7 @@ private theorem res822R4_card_quotient {X Q : Type} [Group X] [Finite X] [Group 
     obtain ⟨b', rfl⟩ := hψ b
     rw [MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top a'), MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top b')]
   have hle : ψ.ker ≤ Subgroup.center X :=
-    CFSG.Quasithin.Vol2.Ch11.SecA.le_center_of_normal_ne_top hX hne
+    RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hX hne
   have hd1 : Nat.card ψ.ker ∣ Nat.card (Subgroup.center X) := Subgroup.card_dvd_of_le hle
   have hX2 : Nat.card X = Nat.card Q * Nat.card ψ.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
@@ -69,10 +69,6 @@ private theorem res822R4_threeRank2 {X : Type} [Group X] [Finite X]
   exact FFC.ThreeRank2.of_surjective_pgroup_ker (QuotientGroup.mk' (Subgroup.center X))
     (QuotientGroup.mk'_surjective _) hp (hM.of_mulEquiv e.symm)
 
-private theorem res822R4_mem_pCore_iff (L : Subgroup G) {z : G} (hz : z ∈ L) :
-    (⟨z, hz⟩ : ↥L) ∈ CFSG.pCore 2 ↥L ↔ z ∈ CFSG.Open.pCoreOf 2 L :=
-  res822_mem_pCoreOf_iff L hz
-
 private theorem res822R4_starImage_quot [Finite G] {L M : Subgroup G}
     (hLM : L ≤ M) (hMN : M ≤ Subgroup.normalizer (L : Set G))
     (h3 : 3 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L)) :
@@ -94,7 +90,7 @@ private theorem res822R4_starImage_quot [Finite G] {L M : Subgroup G}
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (Subgroup.inclusion hLM x) : ↥M ⧸ CFSG.pPrimeCore 3 ↥M) = 1
     rw [QuotientGroup.eq_one_iff]
-    have hxO : (x : G) ∈ CFSG.Open.pCoreOf 2 L := (res822R4_mem_pCore_iff L x.2).mp hx
+    have hxO : (x : G) ∈ CFSG.Open.pCoreOf 2 L := (res822_mem_pCoreOf_iff L x.2).mp hx
     have hOn : ((CFSG.Open.pCoreOf 2 L).subgroupOf M).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLM)).mpr
@@ -146,7 +142,7 @@ theorem input822ThreeInL_of
     (h711n : Stmt7_1_1_normal) : Input822ThreeInL := by
   intro G _ _ T L I hyp _ _ hc hrow hrowM _ y hyM hy3
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLM : L ≤ fsuM T L :=
     (CFSG.Quasithin.Vol2.Ch10.SecA.le_fsuL0 T L).trans (CFSG.Quasithin.Vol2.Ch10.SecA.fsuL0_le_fsuM T L)
   have hMN : fsuM T L ≤ Subgroup.normalizer (L : Set G) :=

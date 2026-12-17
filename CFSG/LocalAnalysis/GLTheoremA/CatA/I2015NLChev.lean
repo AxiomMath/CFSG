@@ -5,6 +5,7 @@ import CFSG.SignalizerFunctorTheorem.NonLocalExc.Chevalley
 import CFSG.LieType.Simplicity.Exceptional
 import CFSG.LieType.Chevalley.OppositeNoncommutativity
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLCore
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 

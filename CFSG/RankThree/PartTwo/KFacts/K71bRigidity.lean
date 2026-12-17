@@ -7,6 +7,7 @@ public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.RankThree.PartTwo.KFacts.AutPSUOrderThree
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,13 +31,6 @@ theorem mem_zpowers_of_conj {X : Type*} [Group X] {α β γ φ : MulAut X}
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
   rw [hα, conj_zpow, hk]
   group
-
-theorem exists_pow_eq_of_mem_zpowers {M : Type*} [Group M] {α β : M} (h3 : α ^ 3 = 1)
-    (h : β ∈ Subgroup.zpowers α) : ∃ i : ℕ, β = α ^ i := by
-  have hfin : IsOfFinOrder α := isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by norm_num, h3⟩
-  rw [← hfin.mem_powers_iff_mem_zpowers] at h
-  obtain ⟨i, hi⟩ := (Submonoid.mem_powers_iff _ _).mp h
-  exact ⟨i, hi.symm⟩
 
 theorem fixes_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {α β : MulAut X}
     (hβ : ∀ z, α z = z → β z = z) :
@@ -94,7 +88,7 @@ theorem mem_zpowers_of_fixes_projectiveSL {K : Type} [Field K] [Finite K] {n : �
     exact CFSG.ComponentClassification.CatalogueBHigherLinearField.fixedField_coe K σ (B i j)
   set β' := (conjAut n K H)⁻¹ * β * conjAut n K H with hβ'
   have h2 : β' * MulAut.conj (proj n K g) * β'⁻¹ = MulAut.conj (proj n K g) := by
-    rw [mul_mulAutConj_mul_inv, hfix _ hgfix]
+    rw [Fischer.mul_conj_mul_inv, hfix _ hgfix]
   rw [hconj]
   calc MulAut.conj (proj n K g) * β' =
       (β' * MulAut.conj (proj n K g) * β'⁻¹) * β' := by rw [h2]

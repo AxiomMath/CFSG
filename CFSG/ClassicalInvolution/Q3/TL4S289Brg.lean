@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Lay
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -34,7 +35,7 @@ theorem oddCoreOf_eq_inf [Finite G] (hΛ : Λ ≤ Subgroup.centralizer ({a} : Se
     (hN : ∀ c ∈ Subgroup.centralizer ({a} : Set G), ∀ y ∈ Λ, c * y * c⁻¹ ∈ Λ) :
     oddCoreOf Λ = Λ ⊓ oddCoreOf (Subgroup.centralizer ({a} : Set G)) := by
   refine le_antisymm (le_inf (oddCoreOf_le_self Λ) ?_) (inf_oddCoreOf_le hΛ)
-  refine le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self Λ).trans hΛ) (fun c hc => ?_)
+  refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self Λ).trans hΛ) (fun c hc => ?_)
     (oddCoreOf_odd_natCard Λ)
   refine mem_normalizer_oddCore_of_mem_normalizer ?_
   rw [Subgroup.mem_normalizer_iff]
@@ -98,7 +99,7 @@ theorem le_of_moved {Q : Type} [Group Q] [Finite Q] {N L : Subgroup Q} (hN : N.N
 
 theorem eq_top_of_isComponent {Q : Type} [Group Q] (hQ : IsQuasisimple Q) {K : Subgroup Q}
     (hK : IsComponent K) : K = ⊤ := by
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQ hK.2 with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQ hK.2 with h | h
   · exact h
   · exfalso
     have : Nontrivial K := LocalCores.isQuasisimple_nontrivial hK.1
@@ -119,7 +120,7 @@ theorem eq_of_isQuasisimple [Finite G] (hΛ : Λ ≤ Subgroup.centralizer ({a} :
     (hL : IsComponent L) (hLN : L ≤ modOdd a Λ) : L = modOdd a Λ := by
   have h1 := eq_top_of_isComponent hq (isComponent_transfer hΛ hN hL hLN)
   have h2 : L.subgroupOf (modOdd a Λ) = ⊤ := by
-    have h4 := LocalCores.map_map_symm (vtxEquiv hΛ hN).symm (L.subgroupOf (modOdd a Λ))
+    have h4 := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (vtxEquiv hΛ hN).symm (L.subgroupOf (modOdd a Λ))
     rw [MulEquiv.symm_symm, h1,
       Subgroup.map_top_of_surjective _ (MulEquiv.surjective (vtxEquiv hΛ hN))] at h4
     exact h4.symm

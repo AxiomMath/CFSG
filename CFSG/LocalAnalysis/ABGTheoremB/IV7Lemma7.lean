@@ -6,6 +6,12 @@ import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.LocalAnalysis.ABGTheoremB.IV2
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.QuasiDihedralFusion.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -19,15 +25,6 @@ universe u
 section Schur
 
 variable {X : Type*} [Group X]
-
-private theorem commutatorElement_mul_mul_of_mem_center {a b z w : X}
-    (hz : z ∈ Subgroup.center X) (hw : w ∈ Subgroup.center X) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [Subgroup.mem_center_iff] at hz hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (b * w * z) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hz (b * w)]; group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hw a⁻¹]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 private theorem commutator_inf_ker_eq_bot_of_central_pGroup_sl2 [Finite X] {F : Type} [Field F]
     [Finite F] {p f r : ℕ} [Fact p.Prime] [Fact r.Prime] (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f)
@@ -56,7 +53,7 @@ private theorem commutator_inf_ker_eq_bot_of_central_pGroup_sl2 [Finite X] {F : 
     obtain ⟨e₂, he₂, hk₂⟩ := hdecomp b
     have ha : a = e₁ * (e₁⁻¹ * a) := by group
     have hb : b = e₂ * (e₂⁻¹ * b) := by group
-    rw [ha, hb, commutatorElement_mul_mul_of_mem_center (hcen hk₁) (hcen hk₂)]
+    rw [ha, hb, commutatorElement_mul_center (hcen hk₁) (hcen hk₂)]
     exact Subgroup.commutator_mem_commutator he₁ he₂
   have : Group.IsPerfect (commutator X) := Subgroup.isPerfect_iff.mpr hperf
   set E := commutator X
@@ -235,35 +232,6 @@ section General
 
 variable {G : Type u} [Group G]
 
-private theorem normalizer_le_normalizer_centralizer' [Finite G] (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (T : Set G) : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_fintype fun c hc => ?_
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc ⊢
-  intro t ht
-  have ht' : g⁻¹ * t * g ∈ T := by
-    have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) t).mp ht
-    simpa using h
-  have h := hc _ ht'
-  calc t * (g * c * g⁻¹) = g * ((g⁻¹ * t * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * t * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * t := by group
-
-private theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
-
-private theorem isSylowOf_map_conj' [Finite G] {r : ℕ} [Fact r.Prime] {P C : Subgroup G}
-    (hP : IsSylowOf r P C) {g : G} (hg : g ∈ Subgroup.normalizer (C : Set G)) :
-    IsSylowOf r (P.map (MulAut.conj g).toMonoidHom) C := by
-  refine isSylowOf_of_card ?_ ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp (hP.le hy)
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hP.card_eq]
-
 private theorem exists_conj_eq_of_isSylowOf' [Finite G] {r : ℕ} [Fact r.Prime] {P Q C : Subgroup G}
     (hP : IsSylowOf r P C) (hQ : IsSylowOf r Q C) :
     ∃ c ∈ C, Q.map (MulAut.conj c).toMonoidHom = P := by
@@ -278,91 +246,6 @@ private theorem exists_conj_eq_of_isSylowOf' [Finite G] {r : ℕ} [Fact r.Prime]
   rw [← hc, hsmul, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-private theorem mem_normalizer_subgroupOf_iff' {T H : Subgroup G} (hTH : T ≤ H) {g : H} :
-    g ∈ Subgroup.normalizer (T.subgroupOf H : Set H) ↔
-      (g : G) ∈ Subgroup.normalizer (T : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hTH, Subgroup.mem_subgroupOf]
-
-private theorem mem_centralizer_subgroupOf_iff' {T H : Subgroup G} (hTH : T ≤ H) {g : H} :
-    g ∈ Subgroup.centralizer (T.subgroupOf H : Set H) ↔
-      (g : G) ∈ Subgroup.centralizer (T : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h t ht
-    exact congrArg Subtype.val (h ⟨t, hTH ht⟩ ht)
-  · intro h t ht
-    exact Subtype.ext (h _ ht)
-
-private theorem exists_of_three_dvd_automizerIndex' {K : Type*} [Group K] [Finite K]
-    {T : Subgroup K} (h : 3 ∣ automizerIndex T) :
-    ∃ g ∈ Subgroup.normalizer (T : Set K), g ^ 3 ∈ Subgroup.centralizer (T : Set K) ∧
-      g ∉ Subgroup.centralizer (T : Set K) := by
-  set Nt := Subgroup.normalizer (T : Set K)
-  set Ct := Subgroup.centralizer (T : Set K)
-  have hCN : Ct ≤ Nt := Subgroup.centralizer_le_normalizer _
-  have : (Ct.subgroupOf Nt).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hCN).mpr
-      (normalizer_le_normalizer_centralizer' T)
-  have h3 : 3 ∣ Nat.card (Nt ⧸ Ct.subgroupOf Nt) := by
-    rw [← Subgroup.index_eq_card]
-    exact h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-  refine ⟨g, g.2, ?_, ?_⟩
-  · have : ((g ^ 3 : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := by
-      rw [QuotientGroup.mk_pow, ← hq, pow_orderOf_eq_one]
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at this
-    simpa using this
-  · intro hg
-    have : ((g : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := (QuotientGroup.eq_one_iff _).mpr hg
-    rw [this, orderOf_one] at hq
-    exact absurd hq (by norm_num)
-
-private theorem three_dvd_automizerIndex_of' {K : Type*} [Group K] [Finite K] {T : Subgroup K}
-    {g : K} (hg : g ∈ Subgroup.normalizer (T : Set K))
-    (h3 : g ^ 3 ∈ Subgroup.centralizer (T : Set K))
-    (h1 : g ∉ Subgroup.centralizer (T : Set K)) : 3 ∣ automizerIndex T := by
-  set Nt := Subgroup.normalizer (T : Set K)
-  set Ct := Subgroup.centralizer (T : Set K)
-  have hCN : Ct ≤ Nt := Subgroup.centralizer_le_normalizer _
-  have : (Ct.subgroupOf Nt).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hCN).mpr
-      (normalizer_le_normalizer_centralizer' T)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf ((⟨g, hg⟩ : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 3 := by
-    apply orderOf_eq_prime
-    · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using h3
-    · rw [Ne, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      exact h1
-  have := orderOf_dvd_natCard ((⟨g, hg⟩ : Nt) : Nt ⧸ Ct.subgroupOf Nt)
-  rw [hord, ← Subgroup.index_eq_card] at this
-  exact this
-
-private theorem exists_of_three_dvd_automizerIndex_subgroupOf' [Finite G] {T H : Subgroup G}
-    (hTH : T ≤ H) (h : 3 ∣ automizerIndex (T.subgroupOf H)) :
-    ∃ g ∈ H, g ∈ Subgroup.normalizer (T : Set G) ∧ g ^ 3 ∈ Subgroup.centralizer (T : Set G) ∧
-      g ∉ Subgroup.centralizer (T : Set G) := by
-  obtain ⟨g, hgN, hg3, hg1⟩ := exists_of_three_dvd_automizerIndex' h
-  refine ⟨g, g.2, (mem_normalizer_subgroupOf_iff' hTH).mp hgN, ?_, ?_⟩
-  · simpa using (mem_centralizer_subgroupOf_iff' hTH).mp hg3
-  · exact fun h' => hg1 ((mem_centralizer_subgroupOf_iff' hTH).mpr h')
-
-private theorem three_dvd_automizerIndex_subgroupOf_of' [Finite G] {T H : Subgroup G}
-    (hTH : T ≤ H) {g : G} (hgH : g ∈ H) (hg : g ∈ Subgroup.normalizer (T : Set G))
-    (h3 : g ^ 3 ∈ Subgroup.centralizer (T : Set G)) (h1 : g ∉ Subgroup.centralizer (T : Set G)) :
-    3 ∣ automizerIndex (T.subgroupOf H) :=
-  three_dvd_automizerIndex_of' (g := ⟨g, hgH⟩) ((mem_normalizer_subgroupOf_iff' hTH).mpr hg)
-    ((mem_centralizer_subgroupOf_iff' hTH).mpr (by simpa using h3))
-    (fun h' => h1 ((mem_centralizer_subgroupOf_iff' hTH).mp h'))
-
-private theorem three_dvd_automizerIndex_mono [Finite G] {T K H : Subgroup G} (hTK : T ≤ K)
-    (hKH : K ≤ H) (h : 3 ∣ automizerIndex (T.subgroupOf K)) :
-    3 ∣ automizerIndex (T.subgroupOf H) := by
-  obtain ⟨g, hgK, hgN, hg3, hg1⟩ := exists_of_three_dvd_automizerIndex_subgroupOf' hTK h
-  exact three_dvd_automizerIndex_subgroupOf_of' (hTK.trans hKH) (hKH hgK) hgN hg3 hg1
-
 private theorem mul_pow_three_mem {M : Subgroup G} {c g : G} (hc : c ∈ M)
     (hg : g ∈ Subgroup.normalizer (M : Set G)) (h3 : g ^ 3 ∈ M) : (c * g) ^ 3 ∈ M := by
   have h1 : g * c * g⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp hg c).mp hc
@@ -371,18 +254,6 @@ private theorem mul_pow_three_mem {M : Subgroup G} {c g : G} (hc : c ∈ M)
     simp only [pow_succ, pow_zero, one_mul]; group
   rw [heq]
   exact M.mul_mem (M.mul_mem (M.mul_mem hc h1) h2) h3
-
-private theorem centerOf_ne_bot_of_isPGroup [Finite G] {r : ℕ} [Fact r.Prime] {H : Subgroup G}
-    (hH : IsPGroup r H) (hne : H ≠ ⊥) : centerOf H ≠ ⊥ := by
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
-  obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hH.bot_lt_center.ne'
-  intro hbot
-  have hmem : ((z : H) : G) ∈ centerOf H := by
-    refine ⟨(z : H).2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    have := (Subgroup.mem_center_iff.mp z.2) ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact hz1 (Subtype.ext (Subtype.ext hmem))
 
 private theorem exists_centralizer_mul_inv_mem [Finite G] {r : ℕ} [Fact r.Prime]
     {A M : Subgroup G} (hA : IsPGroup r A) (hAM : A ≤ Subgroup.normalizer (M : Set G))
@@ -418,9 +289,6 @@ namespace Setting
 
 variable {G : Type u} [Group G] [Finite G] (σ : Setting G)
 
-private theorem L_le_N' (hσ : σ.IsValid) : σ.L ≤ σ.N :=
-  sup_le hσ.L₀_le_N (σ.S_le_N hσ)
-
 private theorem le_L₀_of_le_L (hσ : σ.IsValid) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     {U : Subgroup G} (hU : IsPGroup r U) (hUL : U ≤ σ.L) : U ≤ σ.L₀ := by
   have : Fact r.Prime := ⟨hr⟩
@@ -429,8 +297,8 @@ private theorem le_L₀_of_le_L (hσ : σ.IsValid) {r : ℕ} (hr : r.Prime) (hr2
     (L_le_N' σ hσ).trans hσ.N_le_normalizer_L₀
   have hU' : U ≤ Subgroup.normalizer (σ.L₀ : Set G) := hUL.trans hLN
   have hS' : (σ.S : Subgroup G) ≤ Subgroup.normalizer (σ.L₀ : Set G) := le_sup_right.trans hLN
-  have h1 := relIndex_sup_right_of_le_normalizer hU'
-  have h2 := relIndex_sup_right_of_le_normalizer hS'
+  have h1 := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hU'
+  have h2 := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hS'
   have hdvd : σ.L₀.relIndex (U ⊔ σ.L₀) ∣ σ.L₀.relIndex ((σ.S : Subgroup G) ⊔ σ.L₀) := by
     have hle2 : U ⊔ σ.L₀ ≤ (σ.S : Subgroup G) ⊔ σ.L₀ := by
       refine sup_le ?_ le_sup_right
@@ -479,14 +347,6 @@ private theorem inf_L₀_ne_bot (hσ : σ.IsValid) {r : ℕ} (hr : r.Prime) (hr2
   rw [hx1, orderOf_one] at hxo
   exact hr.one_lt.ne hxo
 
-private theorem inf_ON_le_of_isSylowOf {r : ℕ} (hr : r.Prime) {P R : Subgroup G}
-    (hP : IsPGroup r P) (hR : IsSylowOf r R σ.ON) (hRP : P ≤ Subgroup.normalizer (R : Set G)) :
-    P ⊓ σ.ON ≤ R := by
-  have : Fact r.Prime := ⟨hr⟩
-  have h1 : IsPGroup r ((P ⊓ σ.ON ⊔ R : Subgroup G)) :=
-    IsPGroup.to_sup_of_normal_right' (hP.to_le inf_le_left) hR.isPGroup (inf_le_left.trans hRP)
-  exact le_sup_left.trans (hR.eq_of_le le_sup_right (sup_le inf_le_right hR.le) h1).le
-
 private theorem le_centerOf_of_isSylowOf {r : ℕ} (hr : r.Prime) {R U : Subgroup G}
     (hR : IsSylowOf r R σ.ON) (hU : IsPGroup r U) (hUON : U ≤ σ.ON)
     (hUR : U ≤ Subgroup.centralizer (R : Set G)) : U ≤ centerOf R := by
@@ -515,11 +375,11 @@ private theorem three_dvd_automizerIndex_normalizer (hII : σ.ChapterIIFacts) {r
     3 ∣ automizerIndex (σ.T.subgroupOf (Subgroup.normalizer (P : Set G))) := by
   have : Fact r.Prime := ⟨hr⟩
   have h6 : 3 ∣ automizerIndex σ.T := by rw [hII.automizer_T]; norm_num
-  obtain ⟨g, hgN, hg3, hg1⟩ := exists_of_three_dvd_automizerIndex' h6
+  obtain ⟨g, hgN, hg3, hg1⟩ := Semidihedral.AllPrime.qdd_exists_of_three_dvd_automizerIndex h6
   have hgC : g ∈ Subgroup.normalizer (σ.C : Set G) := normalizer_le_normalizer_centralizer' σ.T hgN
   obtain ⟨c, hcC, hc⟩ := exists_conj_eq_of_isSylowOf' hP (isSylowOf_map_conj' hP hgC)
   have hcT : c ∈ Subgroup.centralizer (σ.T : Set G) := hcC
-  refine three_dvd_automizerIndex_subgroupOf_of' hTP (g := c * g) ?_
+  refine three_dvd_automizerIndex_subgroupOf_of hTP (g := c * g) ?_
     (Subgroup.mul_mem _ (Subgroup.centralizer_le_normalizer _ hcT) hgN)
     (mul_pow_three_mem hcT (normalizer_le_normalizer_centralizer' σ.T hgN) hg3) ?_
   · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -630,7 +490,7 @@ private theorem exists_sl2_section_centralizer (hσ : σ.IsValid) {r : ℕ} (hr 
       normalizer_le_normalizer_centralizer' R (hRP hg)
     have hgX₀ : g ∈ Subgroup.normalizer (X₀ : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hgL₀, hgCR⟩
-    exact mem_normalizer_commutator hgX₀ hgX₀
+    exact mem_normalizer_commutator' hgX₀ hgX₀
   have hPN : P ≤ Subgroup.normalizer (σ.ON : Set G) :=
     (hPC.trans σ.C_le_N).trans σ.N_le_normalizer_ON
   have hPJON : P ≤ Subgroup.normalizer ((J₀ ⊓ σ.ON : Subgroup G) : Set G) :=
@@ -733,7 +593,7 @@ theorem center_le_L₀_of_not_constrained (hσ : σ.IsValid) (hII : σ.ChapterII
     have hx' : x ∈ P ⊓ σ.ON := ⟨hx.1, hPL ⟨hx.1, (le_sup_left : σ.L₀ ≤ σ.L) hx.2⟩⟩
     rwa [hbot] at hx'
   have hcov := (σ.not_constrained_iff_covers hσ hII hrp hr.dvd_ON hR).mp hnc
-  have hPONR : P ⊓ σ.ON ≤ R := inf_ON_le_of_isSylowOf σ hrp hP.isPGroup hR hRP
+  have hPONR : P ⊓ σ.ON ≤ R := inf_ON_le_of_le_normalizer σ hrp hP.isPGroup hR hRP
   set A := centerOf (P ⊓ σ.ON)
   have hAP : A ≤ P := inf_le_left.trans inf_le_left
   have hAR : A ≤ R := inf_le_left.trans hPONR

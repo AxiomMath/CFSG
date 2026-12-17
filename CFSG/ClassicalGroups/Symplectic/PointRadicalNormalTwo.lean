@@ -65,7 +65,7 @@ theorem le_LspGL_and_transvections_or_eq (hK : 2 < Nat.card K) {u : Fin m ⊕ Fi
     rw [this, map_one]
   have hS'L : S' ≤ Lsp (spForm m K) spForm_isAlt u := by
     rw [Lsp_eq_pCoreOf_pointStabilizer spForm_isAlt spForm_nondegenerate hu]
-    exact le_pCoreOf hS'fix hS'n hS'p
+    exact ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hS'fix hS'n hS'p
   have hSL : S ≤ LspGL m K u := by
     intro s hs
     have hsSp : s ∈ StatedSp m K := hS hs

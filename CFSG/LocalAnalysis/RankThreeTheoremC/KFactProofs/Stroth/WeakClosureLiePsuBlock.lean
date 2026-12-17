@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.Unitary
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,29 +14,6 @@ open CFSG.Open CFSG.GroupTheory.WeirSylow Module
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
 variable {p₀ f : ℕ} {L : Type} [Field L] [Fintype L] (h : UnitaryFieldData p₀ f L)
-
-private theorem suBlock_exists_hom {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H)
-    {n : ℕ} [NeZero n] (hn : orderOf g = n) :
-    ∃ ρ : Multiplicative (ZMod n) →* H, Function.Injective ρ ∧
-      ∀ c, ((ρ c : H) : G) ∈ Subgroup.zpowers g := by
-  have hcard : Nat.card (Multiplicative (ZMod n)) = Nat.card (Subgroup.zpowers g) := by
-    rw [Nat.card_zpowers, hn, Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-  let e := mulEquivOfCyclicCardEq hcard
-  exact ⟨(Subgroup.inclusion (Subgroup.zpowers_le.2 hg)).comp e.toMonoidHom,
-    (Subgroup.inclusion_injective (Subgroup.zpowers_le.2 hg)).comp e.injective,
-    fun c => (e c).2⟩
-
-private theorem suBlock_conj_zpow_of_mem {G : Type*} [Group G] {φ g : G} {μ : ℤ}
-    (hφ : φ * g * φ⁻¹ = g ^ μ) {x : G} (hx : x ∈ Subgroup.zpowers g) :
-    φ * x * φ⁻¹ = x ^ μ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← conj_zpow, hφ, ← zpow_mul, ← zpow_mul, mul_comm μ k]
-
-private theorem suBlock_sq_sub_one (a : ℕ) : a ^ 2 - 1 = (a + 1) * (a - 1) := by
-  rcases a with _ | b
-  · norm_num
-  · rw [Nat.add_sub_cancel]
-    exact Nat.sub_eq_of_eq_add (by ring)
 
 private theorem suBlock_q_pos {q : ℕ} (hq : Fintype.card L = q ^ 2) : 0 < q := by
   rcases Nat.eq_zero_or_pos q with h0 | h0
@@ -105,9 +86,9 @@ theorem exists_suBlock_odd {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
   have hτ : ∀ c : L, τ (algebraMap L M c) = algebraMap L M (h.bar c) := fun c => by
     rw [hτpow, ← map_pow, pow_pow_odd_eq hq he, unitaryBar_eq_pow h hqf]
   have hττ : ∀ x, τ (τ x) = x := fun x => by
-    rw [hτpow, hτpow, ← pow_mul, ← sq, ← hMcard, pow_natCard_eq]
+    rw [hτpow, hτpow, ← pow_mul, ← sq, ← hMcard, pow_natCard]
   have hdvdM : m ∣ Nat.card M - 1 := by
-    rw [hMcard, suBlock_sq_sub_one]
+    rw [hMcard, lv_sq_sub_one]
     exact dvd_mul_of_dvd_left hm _
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq hdvdM
   have hζτ : τ ζ * ζ = 1 := by
@@ -119,7 +100,7 @@ theorem exists_suBlock_odd {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
     traceHerm_isSymm h hτ hττ, traceHerm_separatingLeft h hτ⟩
   have hgmem : DistribMulAction.toModuleAut L M ζ ∈ S₀.isom := fun x y =>
     traceHerm_toModuleAut h hτ hζτ x y
-  obtain ⟨ρ, hρ, hrange⟩ := suBlock_exists_hom hgmem (n := m)
+  obtain ⟨ρ, hρ, hrange⟩ := spBlock_exists_hom hgmem (n := m)
     (by rw [orderOf_toModuleAut, hζ])
   let φL : M ≃ₐ[L] M := FiniteField.frobeniusAlgEquivOfAlgebraic L M
   have hφpow : ∀ x : M, φL x = x ^ q ^ 2 := fun x => by
@@ -225,7 +206,7 @@ theorem exists_suBlock_even {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p
     hypHerm_isSymm h hτ μ, hypHerm_separatingLeft h hτ μ hμ hτs⟩
   have hgmem : twistUnitsHom L N (Units.map τ.toMonoidHom) ζ ∈ S₀.isom := fun v w =>
     hypHerm_twistUnitsHom h hτ μ ζ v w
-  obtain ⟨ρ, hρ, hrange⟩ := suBlock_exists_hom hgmem (n := m)
+  obtain ⟨ρ, hρ, hrange⟩ := spBlock_exists_hom hgmem (n := m)
     (by rw [orderOf_injective _ (twistUnitsHom_injective _) ζ, hζ])
   let φG : (N × N) ≃ₗ[L] (N × N) := φN.toLinearEquiv.prodCongr φN.toLinearEquiv
   have hφG : ∀ w : N × N, φG w = (φN w.1, φN w.2) := fun w => rfl
@@ -280,7 +261,7 @@ theorem exists_suBlock_two {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
   have hp : Fact p₀.Prime := ⟨h.prime⟩
   have hq1 : 1 ≤ q := suBlock_q_pos hq
   have hdvd : m ∣ Nat.card L - 1 := by
-    rw [Nat.card_eq_fintype_card, hq, suBlock_sq_sub_one]
+    rw [Nat.card_eq_fintype_card, hq, lv_sq_sub_one]
     exact dvd_mul_of_dvd_right hm _
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq hdvd
   have hζq1 : (ζ : L) ^ (q - 1) = 1 := by
@@ -317,7 +298,7 @@ theorem exists_suBlock_two {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
   have hgmem : gT ∈ S₀.isom := by
     rw [← hgeq]
     exact fun v w => hypHerm_twistUnitsHom h hτ2 LinearMap.id ζ v w
-  obtain ⟨ρ, hρ, hrange⟩ := suBlock_exists_hom hgmem (n := m)
+  obtain ⟨ρ, hρ, hrange⟩ := spBlock_exists_hom hgmem (n := m)
     (by rw [← hgeq, orderOf_injective _ (twistUnitsHom_injective _) ζ, hζ])
   have hgTapp : ∀ v : L × L, gT v = ((ζ : L) * v.1, ((ζ⁻¹ : Lˣ) : L) * v.2) := fun v => by
     rw [hgT]

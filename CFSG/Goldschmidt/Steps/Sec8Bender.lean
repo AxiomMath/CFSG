@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_17iii
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
 import CFSG.Walter.Bender1970.S3.FStar
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem qCoreOf_le_of_mem (hsimple : IsSimpleGroup G) {H M : Subgroup G} (hH : I
   obtain ⟨hXF, hXsub, hXC, hXN⟩ := benderX H hp hP
   have hRA := pResidualOf_generalizedFitting_isNormalIn H q
   have hN := normalizer_eq_of_nontrivial_normal_in_coatom hsimple hH hRA.1 hres
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (le_normalizer_of_isNormalIn hRA))
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hRA))
   calc qCoreOf M q
       ≤ Subgroup.centralizer (pResidualOf (generalizedFittingSubgroupOf H) q : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp

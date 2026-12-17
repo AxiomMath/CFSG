@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertD4Bridge
 public import CFSG.Quasithin.Background.A3FactsA134
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -119,20 +120,13 @@ theorem coe_d4ψ (A : GL (Fin 8) (ZMod 2)) :
       (A : Matrix (Fin 8) (Fin 8) (ZMod 2)).map d4φ := by
   simp [d4ψ, Matrix.GeneralLinearGroup.map]
 
-theorem map_rootElt {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
-    (pos : List (Fin 8 × Fin 8)) (t : K) :
-    (quasithinRootElt pos t).map f = quasithinRootElt pos (f t) := by
-  ext r c
-  simp only [quasithinRootElt, Matrix.map_apply, Matrix.of_apply]
-  split_ifs <;> simp
-
 theorem d4ψ_genU_mem (s : Bool) : d4ψ (d4GenU s) ∈ quasithinTrialityD4Two := by
   refine Subgroup.subset_closure (Or.inl ⟨1, s, ?_⟩)
   show ((d4ψ (d4GenU s) : GL (Fin 8) (GaloisField 2 3)) :
     Matrix (Fin 8) (Fin 8) (GaloisField 2 3)) = _
   rw [coe_d4ψ]
   change (d4Gen s).map d4φ = _
-  simp only [d4Gen, Matrix.map_mul, map_rootElt, map_one, one_pow]
+  simp only [d4Gen, Matrix.map_mul, d4b_map_rootElt, map_one, one_pow]
 
 theorem d4ψ_midU_mem (s : Bool) : d4ψ (d4MidU s) ∈ quasithinTrialityD4Two := by
   refine Subgroup.subset_closure (Or.inr ⟨s, ?_⟩)
@@ -140,7 +134,7 @@ theorem d4ψ_midU_mem (s : Bool) : d4ψ (d4MidU s) ∈ quasithinTrialityD4Two :=
     Matrix (Fin 8) (Fin 8) (GaloisField 2 3)) = _
   rw [coe_d4ψ]
   change (d4Mid s).map d4φ = _
-  simp only [d4Mid, map_rootElt, map_one]
+  simp only [d4Mid, d4b_map_rootElt, map_one]
 
 theorem d4ψ_X_mem : d4ψ d4X ∈ quasithinTrialityD4Two := by
   rw [d4X, map_mul]
@@ -159,7 +153,7 @@ theorem oddRankTwo_quasithinTrialityD4Two : OddRankTwo quasithinTrialityD4Two :=
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (GL (Fin 8) (GaloisField 2 3)) :=
     Finite.of_injective Units.val Units.val_injective
-  refine ⟨3, Nat.prime_three, by norm_num, two_le_pRank_of_gens
+  refine ⟨3, Nat.prime_three, by norm_num, SectionRank.two_le_pRank_top_of_commute
     (x := (⟨d4ψ d4X, d4ψ_X_mem⟩ : quasithinTrialityD4Two))
     (y := (⟨d4ψ d4Y, d4ψ_Y_mem⟩ : quasithinTrialityD4Two)) ?_ ?_ ?_ ?_ ?_⟩
   · refine Subtype.ext ?_

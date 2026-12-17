@@ -129,26 +129,6 @@ theorem Rsub_le {Θ Θ' : Subgroup (MulAut V)} {M : Subgroup V} (hM : ∀ g ∈ 
   unfold Rsub
   exact inf_le_left.trans (commSub_le_of_invariant hM)
 
-omit [Finite V] in
-private theorem fixV_sup_RT (X Y : Subgroup (MulAut V)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y := by
-  ext v
-  rw [Subgroup.mem_inf]
-  constructor
-  · intro hv
-    exact ⟨fun x hx => hv x (Subgroup.mem_sup_left hx), fun x hx => hv x (Subgroup.mem_sup_right hx)⟩
-  · rintro ⟨hA, hB⟩ x hx
-    rw [Subgroup.sup_eq_closure] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact hA x hx
-      · exact hB x hx
-    | one => rfl
-    | mul x y _ _ hx hy => rw [MulAut.mul_apply, hy, hx]
-    | inv x _ hx =>
-      calc x⁻¹ v = x⁻¹ (x v) := by rw [hx]
-        _ = v := by simp
-
 theorem Rsub_inf_fixV_eq_bot [IsF2Space V] {Θ Θ₁ Θ₂ : Subgroup (MulAut V)}
     (hΘ : Odd (Nat.card Θ)) (hsup : Θ₁ ⊔ Θ₂ = Θ) {M : Subgroup V}
     (hM : ∀ g ∈ Θ, ∀ w ∈ M, g w ∈ M) : Rsub Θ Θ₁ M ⊓ fixV Θ₂ = ⊥ := by
@@ -220,7 +200,7 @@ theorem avgMap_of_mem_Rsub_ne [IsF2Space V] {c : ℕ} {Θ : Subgroup (MulAut V)}
   rw [Rsub_inf_fixV_eq_bot hT.odd (hT.Θi_sup i j hij) hM, Subgroup.mem_bot] at hmem
   exact hmem
 
-private theorem EE_apply_eq_prod {c : ℕ} {Θi : Fin c → Subgroup (MulAut V)} (x : V) :
+public theorem EE_apply_eq_prod {c : ℕ} {Θi : Fin c → Subgroup (MulAut V)} (x : V) :
     EE Θi x = ∏ i, avgMap (Θi i) x := by
   unfold EE
   exact MonoidHom.finsetProd_apply _ _ _

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 set_option linter.unusedSectionVars false
 
@@ -90,23 +92,7 @@ theorem no_elemAbelian_27 {T A : Subgroup G} (hidx : A.relIndex T = 3)
   exact hcomp c (hET hcE) hcA (hE.2 c hcE) (hEc c hcE a0 ha.2) (hEc c hcE b0 hb.2)
 
 theorem isElemAbelian_zpowers' {a : G} (ha : a ^ 3 = 1) : IsElemAbelian 3 (Subgroup.zpowers a) :=
-  CFSG.Open.isElemAbelian_zpowers ha
-
-theorem mem_normalizer_of_conj_le {Q : Subgroup G} {g : G} (h : ∀ x ∈ Q, g * x * g⁻¹ ∈ Q) :
-    g ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : Q → Q := fun q => ⟨g * q * g⁻¹, h q q.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel this))
-  obtain ⟨q, hq⟩ := Finite.injective_iff_surjective.mp hinj ⟨g * x * g⁻¹, hx⟩
-  have : g * (q : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hq
-  have hqx : (q : G) = x := mul_left_cancel (mul_right_cancel this)
-  rw [← hqx]
-  exact q.2
+  Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha
 
 @[expose] def conjSub (x : G) (A : Subgroup G) : Subgroup G := A.map (MulAut.conj x).toMonoidHom
 
@@ -444,7 +430,7 @@ theorem quasi_of_simple {A : Type*} [Group A] [Finite A] {V N W : Subgroup A} {z
     exact W.mul_mem hw h1
   have hnormU : V ≤ Subgroup.normalizer ((⁅W, V⁆ : Subgroup A) : Set A) := by
     intro v hv
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     intro x hx
     have hmap : (⁅W, V⁆).map (MulAut.conj v).toMonoidHom ≤ ⁅W, V⁆ := by
       rw [Subgroup.map_commutator]

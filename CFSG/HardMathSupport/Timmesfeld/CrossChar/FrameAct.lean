@@ -70,13 +70,6 @@ private theorem u3frame_conjDiagn_slConj {L : Type} [Field L] (d : Fin 3 → Lˣ
   rw [CFSG.RankThree.PartOne.KE.coe_conjDiagn,
     CatalogueBHigherLinearAction.slConjugation_matrix]
 
-private theorem u3frame_slConj_toGL {L : Type} [Field L] (Y X : SL(3, L)) :
-    CatalogueBHigherLinearAction.slConjugation 3 L (Matrix.SpecialLinearGroup.toGL Y) X =
-      Y * X * Y⁻¹ := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  rw [CatalogueBHigherLinearAction.toGL_slConjugation]
-  simp only [map_mul, map_inv]
-
 theorem exists_frameAct_of_mem_toralRootGroup
     {τ : Tag} {L : Type} [Field L] {a : Fin τ.rank → Lˣ}
     (i : KernelComponent (rootCharHom a)) {ψ : SL(3, L) →* ModGL τ L}
@@ -108,7 +101,7 @@ theorem exists_frameAct_of_mem_toralRootGroup
       rw [hrange] at hg
       obtain ⟨Y, rfl⟩ := hg
       refine ⟨Matrix.SpecialLinearGroup.toGL Y, u3frame_frameAct_false_iff.mpr fun X => ?_⟩
-      rw [u3frame_slConj_toGL Y X]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_2.GraphLiftAux.slConjugation_toGL_apply_three Y X]
       simp only [map_mul, map_inv]
     · intro g hg
       refine ⟨1, u3frame_frameAct_false_iff.mpr fun X => ?_⟩
@@ -202,7 +195,7 @@ private theorem u3frame_core
       · rw [hda a ha0, hda b hb0, ← hcocycle a 0 b ha0 (Ne.symm hb0) hab,
           eq_inv_of_mul_eq_one_left (hGinv 0 b (Ne.symm hb0))]
   let P : GL (Fin 3) L := TauCeti.permutationGL π
-  let D : GL (Fin 3) L := TauCeti.diagGL d
+  let D : GL (Fin 3) L := Matrix.GeneralLinearGroup.diagonal d
   let B : GL (Fin 3) L := P * D
   have htoGL : ∀ (i j : Fin 3) (hij : i ≠ j) (t : L),
       Matrix.SpecialLinearGroup.toGL (Matrix.SpecialLinearGroup.transvection hij t) =
@@ -226,7 +219,7 @@ private theorem u3frame_core
       TauCeti.transvectionUnit (π.injective.ne hij) ((G i j : L) * t)
     have hD : D * TauCeti.transvectionUnit hij t * D⁻¹ =
         TauCeti.transvectionUnit hij ((d i : L) * t * ((d j)⁻¹ : Lˣ)) :=
-      TauCeti.diagGL_mul_transvectionUnit_mul_inv (A := L) (N := 3) hij d t
+      TauCeti.diagGL_mul_transvectionUnit_mul_inv (A := L) (n := Fin 3) hij d t
     have hP : P * TauCeti.transvectionUnit hij ((d i : L) * t * ((d j)⁻¹ : Lˣ)) * P⁻¹ =
         TauCeti.transvectionUnit (π.injective.ne hij)
           ((d i : L) * t * ((d j)⁻¹ : Lˣ)) := by

@@ -19,6 +19,7 @@ import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 public import Certificates.Kernel.ThCent.Leaves
 import CFSG.Goldschmidt.Statements
 import CFSG.Goldschmidt.StatementsH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -132,38 +133,6 @@ theorem pRank_map_eq_of_ker {H D : Type} [Group H] [Group D] [Finite H] [Finite 
   rw [MonoidHom.range_comp, Subgroup.range_subtype]
   exact Subgroup.map_mono hEU
 
-theorem mem_normalizer_of_map_conj_eq {D : Type} [Group D] {K : Subgroup D} {a b : D}
-    (h : K.map (MulAut.conj a).toMonoidHom = K.map (MulAut.conj b).toMonoidHom) :
-    b⁻¹ * a ∈ Subgroup.normalizer (K : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : a * x * a⁻¹ ∈ K.map (MulAut.conj a).toMonoidHom := ⟨x, hx, rfl⟩
-    rw [h] at h1
-    obtain ⟨k, hk, hkx⟩ := h1
-    have hkx' : b * k * b⁻¹ = a * x * a⁻¹ := hkx
-    have : b⁻¹ * a * x * (b⁻¹ * a)⁻¹ = k := by
-      calc b⁻¹ * a * x * (b⁻¹ * a)⁻¹ = b⁻¹ * (a * x * a⁻¹) * b := by group
-        _ = b⁻¹ * (b * k * b⁻¹) * b := by rw [hkx']
-        _ = k := by group
-    rw [this]
-    exact hk
-  · intro hx
-    have h1 : b * (b⁻¹ * a * x * (b⁻¹ * a)⁻¹) * b⁻¹ ∈ K.map (MulAut.conj b).toMonoidHom :=
-      ⟨_, hx, rfl⟩
-    rw [← h] at h1
-    obtain ⟨k, hk, hkx⟩ := h1
-    have hkx' : a * k * a⁻¹ = b * (b⁻¹ * a * x * (b⁻¹ * a)⁻¹) * b⁻¹ := hkx
-    have : a * k * a⁻¹ = a * x * a⁻¹ := by
-      rw [hkx']
-      group
-    have hkx2 : k = x := by
-      have := mul_left_cancel (mul_right_cancel this)
-      exact this
-    rw [← hkx2]
-    exact hk
-
 theorem orderSeven_mem_normalizer {H : Type} [Group H] [Finite H] {I : Subgroup H}
     (hIc : CFSG.IsPComponent 7 I) (hI1 : CFSG.Open.pRank 7 I = 1)
     (hH6 : CFSG.Open.pRank 7 (⊤ : Subgroup H) ≤ 6) {e : H} (he : orderOf e = 7) :
@@ -199,7 +168,7 @@ theorem orderSeven_mem_normalizer {H : Type} [Group H] [Finite H] {I : Subgroup 
   set g : H ⧸ CFSG.pPrimeCore 7 H := π e with hg
   let A : ℕ → Subgroup (H ⧸ CFSG.pPrimeCore 7 H) := fun i => K.map (MulAut.conj (g ^ i)).toMonoidHom
   have hAc : ∀ i, CFSG.IsComponent (A i) := fun i =>
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent (MulAut.conj (g ^ i)) hKc
+    LocalCores.isComponent_map_mulEquiv (MulAut.conj (g ^ i)) hKc
   have hArank : ∀ i, CFSG.Open.pRank 7 (A i) = 1 := fun i => by
     show CFSG.Open.pRank 7 (K.map (MulAut.conj (g ^ i)).toMonoidHom) = 1
     rw [CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_map_of_injective 7
@@ -214,7 +183,7 @@ theorem orderSeven_mem_normalizer {H : Type} [Group H] [Finite H] {I : Subgroup 
     exact (Subgroup.zpowers_le.2 h) this
   have hdist : ∀ a b : ℕ, a < b → b < 7 → A a ≠ A b := by
     intro a b hab hb7 heq
-    have h := mem_normalizer_of_map_conj_eq heq
+    have h := Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq heq
     obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hab.le
     have h2 : g ^ c ∈ Subgroup.normalizer (K : Set _) := by
       have : ((g ^ (a + c))⁻¹ * g ^ a)⁻¹ = g ^ c := by
@@ -447,22 +416,6 @@ theorem exists_order_seven_not_mem {X : Type} [Group X] [Finite X] {C I : Subgro
   have := CFSG.SectionRank.le_pRank (by norm_num : 1 < 7) hEI hE hcard
   omega
 
-theorem mem_normalizer_of_subgroupOf {X : Type} [Group X] {C I : Subgroup X} (hI : I ≤ C) {e : X}
-    (heC : e ∈ C)
-    (h : (⟨e, heC⟩ : ↥C) ∈ Subgroup.normalizer ((I.subgroupOf C : Subgroup ↥C) : Set ↥C)) :
-    e ∈ Subgroup.normalizer (I : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro x
-  constructor
-  · intro hx
-    exact (h ⟨x, hI hx⟩).1 hx
-  · intro hx
-    have hxC : x ∈ C := by
-      have h1 : e * x * e⁻¹ ∈ C := hI hx
-      have h2 := C.mul_mem (C.mul_mem (C.inv_mem heC) h1) heC
-      simpa [mul_assoc] using h2
-    exact (h ⟨x, hxC⟩).2 hx
-
 theorem mem_centralizer_of_order_seven {X : Type} [Group X] [Finite X]
     {Q : Subgroup X} (hQ3 : IsPGroup 3 Q) (hQ2 : CFSG.Open.pRank 3 Q ≤ 2) {y : X}
     (hy : orderOf y = 7) (hyN : y ∈ Subgroup.normalizer (Q : Set X)) :
@@ -505,8 +458,8 @@ theorem two_le_pRank_centralizer_final {X : Type} [Group X] [Finite X] {L Q : Su
     (hyQ : y ∈ Subgroup.centralizer (Q : Set X)) :
     2 ≤ CFSG.Open.pRank 7 (Subgroup.centralizer (Q : Set X)) := by
   have hF3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hN7 : ¬ 7 ∣ Nat.card (CFSG.pCore 2 X) := pRank_barO2_eq_aux_notDvdCard (by norm_num) (by norm_num)
-  have hN3 : ¬ 3 ∣ Nat.card (CFSG.pCore 2 X) := pRank_barO2_eq_aux_notDvdCard (by norm_num) (by norm_num)
+  have hN7 : ¬ 7 ∣ Nat.card (CFSG.pCore 2 X) := Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne (by norm_num) (by norm_num)
+  have hN3 : ¬ 3 ∣ Nat.card (CFSG.pCore 2 X) := Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne (by norm_num) (by norm_num)
   let π : X →* X ⧸ CFSG.pCore 2 X := QuotientGroup.mk' (CFSG.pCore 2 X)
   have hord : ∀ z : X, orderOf z = 7 → (π z) ^ 7 = 1 ∧ π z ≠ 1 := by
     intro z hz

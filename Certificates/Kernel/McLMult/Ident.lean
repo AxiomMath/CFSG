@@ -2,12 +2,13 @@ module
 
 public import Certificates.Kernel.McLMult.Facts
 public import Certificates.Kernel.McLRels.Tabs
-public import CFSG.Certificates.Kernel.Misc.Coset.MemSound
 public import CFSG.Sporadic.Recognition.McLMultiplierGlue
 public import CFSG.Sporadic.Recognition.CoverTransferWords
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Certificates.Kernel.Misc.Coset.MemProved
+public import CFSG.Certificates.Kernel.Misc.Coset.MemDefs
 
 public section
 
@@ -50,7 +51,7 @@ theorem mk_eq_one_of_walk {S : List (Fin 6)} (hm : S.length < 128)
     (hc : (encW ((renumber S w).get hs)).map Mem.codeN = cs) (hw : Mem.memOK F nF cs refs = true) :
     PresentedGroup.mk (wordSet mclRels) (FreeGroup.mk w) = 1 := by
   refine mk_eq_one_of_renumber (Option.some_get hs).symm ?_
-  have hmem := Mem.memOK_sound (pgGen (restrictWords S mclRels)) (sword_rels _ hrels) h hm htop
+  have hmem := Mem.memOK_sound_proved (pgGen (restrictWords S mclRels)) (sword_rels _ hrels) h hm htop
     (u := encW ((renumber S w).get hs)) (by
       intro l hl
       obtain ⟨x, -, rfl⟩ := List.mem_map.1 hl
@@ -129,11 +130,6 @@ theorem mk_mclCommW (i : Fin 6) :
   have e : FreeGroup.mk (mclIdW i) = (FreeGroup.of i)⁻¹ * mclCommW i := rfl
   rw [e, map_mul, map_inv, inv_mul_eq_one] at h1
   exact h1.symm
-
-theorem isPresentation_mclGen :
-    IsPresentation mclGen (wordSet mclRels) :=
-  isPresentation_mclGen_of mclEvalY_rels mclEvalY_surjA mclEvalY_surjB card_mclCover_le
-    three_dvd_orderOf_mclR0 mk_mclCommW
 
 end CertificateChecks.KernelMcLMult
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaO2Even
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowUniqueReduce
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowUniqueStep
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem omegaInv_statedScalars_subgroupOf_eq_bot [CharP K 2] (hQ : ⇑Q = Q₀)
     exact omega_le_orthogonalGroup (Subgroup.mem_comap.1 h1)
   obtain ⟨v, hv⟩ := hne
   have h2 := map_of_mem hAO v
-  rw [hc, map_smul_eq_sq, hQ] at h2
+  rw [hc, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQ] at h2
   have hc1 : c ^ 2 = 1 := by
     have e : (c ^ 2 - 1) * Q₀ v = 0 := by linear_combination h2
     exact sub_eq_zero.1 ((mul_eq_zero.1 e).resolve_right hv)

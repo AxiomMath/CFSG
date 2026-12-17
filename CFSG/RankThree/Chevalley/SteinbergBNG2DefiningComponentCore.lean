@@ -4,6 +4,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBNComponentLocalCoreReduction
 public import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
 public import CFSG.RankThree.Chevalley.SteinbergCFG2DefiningComponentField
 public import CFSG.RankThree.Chevalley.SteinbergCFPrimeFieldG2LocalCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +38,7 @@ theorem G2_defining_prime_actual_component_local_core_product_centralizes {X : T
   have hES : E ≤ normalizer (S : Set (X ⧸ N)) := fun x hx =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore p _
       (le_normalizer (mem_centralizer_singleton_iff.mpr
-        (SteinbergBY.mul_comm_of_isMulCommutative hx ht)))
+        (suzPlane_mul_comm_of_mem hx ht)))
   have hSE : ⁅S, E⁆ ≤ S := le_normalizer_iff_commutator_le_left.mp hES
   have hIS : thetaT p E ≤ S := fun x hx => by
     simp only [thetaT, mem_iInf] at hx

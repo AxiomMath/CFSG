@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKClassEq
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -23,10 +24,6 @@ open CFSG.Monster.B.Mathieu
 
 variable {n w : Nat} {gens : List (Equiv.Perm (Fin n))} {words : List (List Int)} {k : Nat}
   {bv : Vector (Fin n) k} {PS PSI LR TR TRI : Nat → Nat} {kS BP NS CH : Nat}
-
-theorem prep_perm_eq {P : Nat} {x y : Equiv.Perm (Fin n)} (hx : PRep n w P x)
-    (hy : PRep n w P y) : x = y :=
-  Equiv.ext fun i => Fin.ext ((hx i).symm.trans (hy i))
 
 section Chain
 
@@ -164,12 +161,12 @@ theorem repK_of_conjLowK (hk64 : k ≤ 64) {XL CL : List Nat} {CJ : List (List (
         have hex : ∃ y, PRep n w p.2 y := ⟨y, py⟩
         have hfy : f p.2 = y := by
           simp only [f, dite_eq_left hex]
-          exact prep_perm_eq hex.choose_spec py
+          exact Suz27216.suzPrep_eq hex.choose_spec py
         rw [Finset.mem_coe, hfy]
         have e1 := prep_pcomp h32 pg' (hxs i hi).1
         have e2 := prep_pcomp h32 py pg'
         rw [Nat.eq_of_beq_eq_true he] at e1
-        have hgx := prep_perm_eq e1 e2
+        have hgx := Suz27216.suzPrep_eq e1 e2
         simp only [C, Finset.mem_filter, hGs]
         refine ⟨hyG, g, hgG, ?_⟩
         rw [hgx]
@@ -184,10 +181,10 @@ theorem repK_of_conjLowK (hk64 : k ≤ 64) {XL CL : List Nat} {CJ : List (List (
         have hex' : ∃ y, PRep n w p'.2 y := ⟨y', py'⟩
         have hfy : f p.2 = y := by
           simp only [f, dite_eq_left hex]
-          exact prep_perm_eq hex.choose_spec py
+          exact Suz27216.suzPrep_eq hex.choose_spec py
         have hfy' : f p'.2 = y' := by
           simp only [f, dite_eq_left hex']
-          exact prep_perm_eq hex'.choose_spec py'
+          exact Suz27216.suzPrep_eq hex'.choose_spec py'
         rw [hfy, hfy'] at e
         rw [e] at py
         obtain ⟨-, hw, hp0, -⟩ := PF.canon_facts hq.1.1.2

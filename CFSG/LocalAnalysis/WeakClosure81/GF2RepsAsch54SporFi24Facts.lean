@@ -40,16 +40,13 @@ theorem W_letter : ∀ j < W.size, ∀ z ∈ W[j]!, z ≠ 0 ∧ (z.natAbs ≤ 2 
 
 theorem slpOK_W : CFSG.Sporadic.Fi23.Native.slpOK W = true := by
   unfold CFSG.Sporadic.Fi23.Native.slpOK
-  refine allIn_eq_true.2 fun j _ hj => List.all_eq_true.2 fun z hz => ?_
+  refine KS.PK.mth_allIn_iff.2 fun j _ hj => List.all_eq_true.2 fun z hz => ?_
   obtain ⟨h1, h2⟩ := W_letter j hj z hz
   simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq]
   exact ⟨h1, h2⟩
 
 
 @[expose] noncomputable def line (j : ℕ) : J := slpG genG W j
-
-theorem chainWords_size' : (CFSG.Sporadic.Fi24.Native.chainWords ()).size = 13 :=
-  actionFacts.words_size
 
 theorem line_eq_gs {j : ℕ} (hj : j < 13) : line j = gs j :=
   slpG_append genG (CFSG.Sporadic.Fi24.Native.chainWords ()) (pairLines ()) j

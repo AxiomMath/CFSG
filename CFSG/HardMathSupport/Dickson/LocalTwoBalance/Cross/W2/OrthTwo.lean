@@ -22,7 +22,7 @@ theorem orthTwoInnerPlaneBalance_D (r : ℕ) (q : TauCeti.PrimePower)
   have hr4 : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hK : Nat.card F = 2 := card_fixedField_eq_two_of_card (Or.inl rfl) hq2
   rcases (show r = 4 ∨ 5 ≤ r by omega) with rfl | hr5
   · let e₁ := Carrier.SpinD.typeDGroupEquivStatedProj_of_valid 4 q hv
@@ -47,7 +47,7 @@ theorem orthTwoInnerPlaneBalance_twistedD (r : ℕ) (q : TauCeti.PrimePower)
   have hr4 : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hK : Nat.card F = 2 := card_fixedField_eq_two_of_card (Or.inr rfl) hq2
   obtain ⟨b, c, hirr, ⟨e₁⟩⟩ := Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid r q hv
   obtain ⟨hQ, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadMinus (n := r) (K := F) (b := b)

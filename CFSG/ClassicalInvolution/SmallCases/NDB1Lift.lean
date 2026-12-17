@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 public import CFSG.ClassicalInvolution.Asc77.AscL62Pair
 public import CFSG.ClassicalInvolution.Generic.TypeCSmallSetupFrame
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -46,23 +48,12 @@ theorem exists_conj_le_of_le_sup {X N S : Subgroup H} [N.Normal] (hN : Odd (Nat.
   rw [← hnx, conjSub_mul, conjSub_eq_self_of_mem hx] at hbS
   exact hbS
 
-theorem inf_eq_bot_of_isPGroup {N P : Subgroup H} (hN : Odd (Nat.card N)) (hP : IsPGroup 2 P) :
-    N ⊓ P = ⊥ := by
-  have h1 : IsPGroup 2 ↥(N ⊓ P) := hP.to_le inf_le_right
-  obtain ⟨k, hk⟩ := h1.exists_card_eq
-  have h3 : Odd (Nat.card ↥(N ⊓ P)) := hN.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  rw [hk] at h3
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr h3) (even_iff_two_dvd.mpr (dvd_pow_self 2 hk0))
-  exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, hk0, pow_zero])
-
 theorem injOn_of_isPGroup (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N)) {P : Subgroup H}
     (hP : IsPGroup 2 P) {a b : H} (ha : a ∈ P) (hb : b ∈ P)
     (h : QuotientGroup.mk' N a = QuotientGroup.mk' N b) : a = b := by
   have h1 : a⁻¹ * b ∈ N := QuotientGroup.eq.mp h
   have h3 : a⁻¹ * b ∈ N ⊓ P := ⟨h1, P.mul_mem (P.inv_mem ha) hb⟩
-  rw [inf_eq_bot_of_isPGroup hN hP, Subgroup.mem_bot] at h3
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hN hP, Subgroup.mem_bot] at h3
   exact inv_mul_eq_one.mp h3
 
 theorem natCard_map_of_isPGroup (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N))
@@ -102,12 +93,6 @@ theorem exists_lift_ge (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N))
   exact hle
 
 end Odd
-
-theorem isPGroup_sup_of_commute {M : Type*} [Group M] {A B : Subgroup M} (hA : IsPGroup 2 A)
-    (hB : IsPGroup 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsPGroup 2 ↥(A ⊔ B) :=
-  hA.to_sup_of_normal_right' hB fun a ha =>
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      (hAB a ha b hb).symm)
 
 section Quaternion
 
@@ -160,7 +145,7 @@ theorem exists_sq_eq_of_isSylow2In {K : Subgroup G} {z : G} (hp2 : p ≠ 2) (hq 
     rw [← Subgroup.orderOf_coe]
     exact hz'2
   have hez : e zT = QuaternionGroup.a ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2))) :=
-    CFSG.ClassicalInvolution.QuaternionStructure.quaternionGroup_eq_a_of_orderOf_eq_two
+    quaternionGroup_eq_a_of_orderOf_eq_two
       ((e.orderOf_eq zT).trans hzT2)
   have h1 : e.symm (QuaternionGroup.xa 0) * e.symm (QuaternionGroup.xa 0) = zT := by
     apply e.injective

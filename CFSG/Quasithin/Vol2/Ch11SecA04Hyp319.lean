@@ -14,9 +14,6 @@ open scoped Matrix
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_subgroupOf {V H : Subgroup G} (hV : IsElemAbelian 2 V) :
-    IsElemAbelian 2 (V.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hV H
-
 @[expose] noncomputable def quotPCoreSubgroupOfEquiv {L H : Subgroup G} (hLH : L ≤ H) :
     (↥(L.subgroupOf H) ⧸ CFSG.pCore 2 ↥(L.subgroupOf H)) ≃* (↥L ⧸ CFSG.pCore 2 ↥L) :=
   QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hLH) (by

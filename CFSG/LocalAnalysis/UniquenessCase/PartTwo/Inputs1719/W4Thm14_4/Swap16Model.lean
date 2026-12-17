@@ -25,7 +25,7 @@ theorem exists_sqModel_of_swap16 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
       Nat.card F = 2 ∧ IsMatModel L₁ L₂ β ρ σ ∧ AlternatingNatural L₁ (matColSub β 0) ⊥ 5 := by
   classical
   have : Nontrivial W := by
-    obtain ⟨w, -, hw⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨w, -, hw⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     exact ⟨w, 1, by simpa using hw⟩
   have hL₁ne : L₁ ≠ ⊥ := ne_bot_of_isAlt_five ha₁
   have hgX₂₁ : g ∈ Subgroup.normalizer ((L₂ ⊔ L₁ : Subgroup (MulAut W)) : Set (MulAut W)) := by

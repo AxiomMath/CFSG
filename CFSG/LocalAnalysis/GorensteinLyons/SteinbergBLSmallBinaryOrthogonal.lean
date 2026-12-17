@@ -3,6 +3,13 @@ module
 public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
+public import Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -14,36 +21,13 @@ open Module TauCeti.QuadraticMap QuadraticMap CFSG.LinearAlgebra
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem eq_one_of_ne_zero {a : ZMod 2} (ha : a ≠ 0) : a = 1 :=
-  (zmod_two_cases a).resolve_left ha
-
-theorem eq_of_add_eq_zero {x y : V} (h : x + y = 0) : x = y := by
-  rw [eq_neg_of_add_eq_zero_left h, neg_eq_of_add_eq_zero_right (zmod2_vec_add_self y)]
-
-theorem add_add_cancel (x y : V) : x + y + y = x := by
-  rw [add_assoc, zmod2_vec_add_self, add_zero]
-
 variable (q : QuadraticForm (ZMod 2) V)
-
-theorem map_add_polar (x y : V) : q (x + y) = q x + q y + polar q x y := by
-  rw [polar]
-  ring
 
 variable {q}
 
 theorem eq_zero_of_polar (hb : (polarBilin q).Nondegenerate) {x : V}
     (h : ∀ y, polar q x y = 0) : x = 0 :=
   hb.1 x fun y => by rw [polarBilin_apply_apply]; exact h y
-
-theorem exists_polar_eq_one (hb : (polarBilin q).Nondegenerate) {x : V} (hx : x ≠ 0) :
-    ∃ y, polar q x y = 1 := by
-  by_contra h
-  push Not at h
-  exact hx (eq_zero_of_polar hb fun y => (zmod_two_cases _).resolve_right (h y))
 
 @[expose] def nonzeroPerm : (V ≃ₗ[ZMod 2] V) →* Equiv.Perm {v : V // v ≠ 0} where
   toFun g := g.toEquiv.subtypeEquiv fun v => by simp
@@ -75,7 +59,7 @@ theorem eq_of_finrank_two (hV : finrank (ZMod 2) V = 2) {s w : V} (hs : s ≠ 0)
     refine LinearIndependent.pair_iff.2 fun a c h => ?_
     have hc : c = 0 := by
       have := congrArg (polar q s) h
-      rw [polar_add_right, polar_smul_right, polar_smul_right, zmod2_polar_self, hsw,
+      rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_zmod, hsw,
         polar_zero_right] at this
       simpa using this
     subst hc
@@ -87,35 +71,35 @@ theorem eq_of_finrank_two (hV : finrank (ZMod 2) V = 2) {s w : V} (hs : s ≠ 0)
   have hv : v ∈ Submodule.span (ZMod 2) (Set.range ![s, w]) := htop ▸ Submodule.mem_top
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).1 hv
   rw [Fin.sum_univ_two]
-  rcases zmod_two_cases (c 0) with h0 | h0 <;> rcases zmod_two_cases (c 1) with h1 | h1 <;>
+  rcases zmod2_cases (c 0) with h0 | h0 <;> rcases zmod2_cases (c 1) with h1 | h1 <;>
     simp [h0, h1]
 
 theorem exists_two_singular (hb : (polarBilin q).Nondegenerate) (hV : finrank (ZMod 2) V = 2)
     {s : V} (hs : s ≠ 0) (hqs : q s = 0) :
     ∃ t : V, q t = 0 ∧ t ≠ s ∧ t ≠ 0 ∧ q (s + t) = 1 ∧
       ∀ v : V, v = 0 ∨ v = s ∨ v = t ∨ v = s + t := by
-  obtain ⟨w, hw⟩ := exists_polar_eq_one hb hs
+  obtain ⟨w, hw⟩ := GF2Type.Widths1112.exists_polar_eq_one hb hs
   have hw0 : w ≠ 0 := by
     rintro rfl
     rw [polar_zero_right] at hw
     exact zero_ne_one hw
   have hws : w ≠ s := by
     rintro rfl
-    rw [zmod2_polar_self] at hw
+    rw [polar_self_zmod] at hw
     exact zero_ne_one hw
-  have hsw0 : s + w ≠ 0 := fun h => hws (eq_of_add_eq_zero h).symm
+  have hsw0 : s + w ≠ 0 := fun h => hws (eq_of_add_eq_zero_V h).symm
   have hsws : s + w ≠ s := fun h => hw0 (by simpa using h)
-  have hqsw : q (s + w) = q w + 1 := by rw [map_add_polar, hqs, hw, zero_add]
+  have hqsw : q (s + w) = q w + 1 := by rw [q_add, hqs, hw, zero_add]
   have hall := eq_of_finrank_two hV hs hw
-  rcases zmod_two_cases (q w) with hq | hq
+  rcases zmod2_cases (q w) with hq | hq
   · refine ⟨w, hq, hws, hw0, by rw [hqsw, hq, zero_add], fun v => ?_⟩
     rcases hall v with h | h | h | h <;> simp [h]
   · refine ⟨s + w, by rw [hqsw, hq]; rfl, hsws, hsw0, ?_, fun v => ?_⟩
-    · rw [← add_assoc, zmod2_vec_add_self, zero_add, hq]
+    · rw [← add_assoc, f2_add_self, zero_add, hq]
     · rcases hall v with h | h | h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr (Or.inr (by rw [h, ← add_assoc, zmod2_vec_add_self, zero_add])))
+      · exact Or.inr (Or.inr (Or.inr (by rw [h, ← add_assoc, f2_add_self, zero_add])))
       · exact Or.inr (Or.inr (Or.inl h))
 
 theorem two_dim_singular (hb : (polarBilin q).Nondegenerate) (hV : finrank (ZMod 2) V = 2)
@@ -169,10 +153,10 @@ theorem two_dim_singular (hb : (polarBilin q).Nondegenerate) (hV : finrank (ZMod
       have hgt : (g : V ≃ₗ[ZMod 2] V) t = (g' : V ≃ₗ[ZMod 2] V) t := by
         have e1 : (g : V ≃ₗ[ZMod 2] V) t =
             (g : V ≃ₗ[ZMod 2] V) (s + t) + (g : V ≃ₗ[ZMod 2] V) s := by
-          rw [map_add, add_comm ((g : V ≃ₗ[ZMod 2] V) s), add_add_cancel]
+          rw [map_add, add_comm ((g : V ≃ₗ[ZMod 2] V) s), add_add_self]
         have e2 : (g' : V ≃ₗ[ZMod 2] V) t =
             (g' : V ≃ₗ[ZMod 2] V) (s + t) + (g' : V ≃ₗ[ZMod 2] V) s := by
-          rw [map_add, add_comm ((g' : V ≃ₗ[ZMod 2] V) s), add_add_cancel]
+          rw [map_add, add_comm ((g' : V ≃ₗ[ZMod 2] V) s), add_add_self]
         rw [e1, e2, hgn, hgs]
       apply Subtype.ext
       refine LinearEquiv.ext fun v => ?_
@@ -223,20 +207,20 @@ theorem exists_singular (hV : 3 ≤ finrank (ZMod 2) V) :
     omega
   have hv0 : v ≠ 0 := fun h => hvu (h ▸ Submodule.zero_mem _)
   have huv : u + v ≠ 0 := fun h => hvu (by
-    rw [← eq_of_add_eq_zero h]
+    rw [← eq_of_add_eq_zero_V h]
     exact Submodule.mem_span_singleton_self u)
   have hpol : polar q u v = 0 := by
     have := LinearMap.mem_ker.1 hvK
     rwa [polarBilin_apply_apply] at this
   have h := hcon (u + v) huv
-  rw [map_add_polar, hpol, eq_one_of_ne_zero (hcon u hu), eq_one_of_ne_zero (hcon v hv0)] at h
+  rw [q_add, hpol, zmod_two_eq_one (hcon u hu), zmod_two_eq_one (hcon v hv0)] at h
   exact h rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem card_filter_polar_eq_one [Fintype V] [DecidableEq V] (hb : (polarBilin q).Nondegenerate)
     (hV : finrank (ZMod 2) V = 4) {s : V} (hs : s ≠ 0) :
     (Finset.univ.filter fun t : V => polar q s t = 1).card = 8 := by
-  obtain ⟨w, hw⟩ := exists_polar_eq_one hb hs
+  obtain ⟨w, hw⟩ := GF2Type.Widths1112.exists_polar_eq_one hb hs
   have hbij : (Finset.univ.filter fun t : V => polar q s t = 0).card =
       (Finset.univ.filter fun t : V => polar q s t = 1).card := by
     refine Finset.card_nbij' (· + w) (· + w) ?_ ?_ ?_ ?_
@@ -248,16 +232,16 @@ theorem card_filter_polar_eq_one [Fintype V] [DecidableEq V] (hb : (polarBilin q
       rw [polar_add_right, ht, hw]
       rfl
     · intro t _
-      exact add_add_cancel t w
+      exact add_add_self t w
     · intro t _
-      exact add_add_cancel t w
+      exact add_add_self t w
   have hsum := Finset.card_filter_add_card_filter_not (s := Finset.univ)
     (fun t : V => polar q s t = 0)
   have hneg : (Finset.univ.filter fun t : V => ¬ polar q s t = 0) =
       Finset.univ.filter fun t : V => polar q s t = 1 := by
     ext t
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨eq_one_of_ne_zero, fun h => h ▸ one_ne_zero⟩
+    exact ⟨zmod_two_eq_one, fun h => h ▸ one_ne_zero⟩
   rw [hneg, Finset.card_univ, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card, hV] at hsum
   omega
 
@@ -273,19 +257,19 @@ theorem natCard_rSub (hb : (polarBilin q).Nondegenerate) (hV : finrank (ZMod 2) 
     · intro t ht
       simp only [hH, Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and,
         Set.mem_ofPred_eq] at ht ⊢
-      refine ⟨by rw [polar_add_right, ht.1, zmod2_polar_self, add_zero], ?_⟩
-      rw [map_add_polar, ht.2, hqs, polar_comm, ht.1]
+      refine ⟨by rw [polar_add_right, ht.1, polar_self_zmod, add_zero], ?_⟩
+      rw [q_add, ht.2, hqs, polar_comm, ht.1]
       exact one_ne_zero
     · intro t ht
       simp only [hH, Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and,
         Set.mem_ofPred_eq] at ht ⊢
-      refine ⟨by rw [polar_add_right, ht.1, zmod2_polar_self, add_zero], ?_⟩
-      rw [map_add_polar, eq_one_of_ne_zero ht.2, hqs, polar_comm, ht.1]
+      refine ⟨by rw [polar_add_right, ht.1, polar_self_zmod, add_zero], ?_⟩
+      rw [q_add, zmod_two_eq_one ht.2, hqs, polar_comm, ht.1]
       rfl
     · intro t _
-      exact add_add_cancel t s
+      exact add_add_self t s
     · intro t _
-      exact add_add_cancel t s
+      exact add_add_self t s
   have hsum := Finset.card_filter_add_card_filter_not (s := H) (fun t : V => q t = 0)
   have hR : Nat.card {t : V // q t = 0 ∧ polar q s t = 1} = (H.filter fun t => q t = 0).card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -305,23 +289,23 @@ theorem two_dvd_natCard_singular (hb : (polarBilin q).Nondegenerate)
   have hA : 2 ∣ (Z.filter fun t => polar q s t = 0).card := by
     let σ : Equiv.Perm {t : V // q t = 0 ∧ polar q s t = 0} :=
       { toFun := fun t => ⟨t + s, by
-          rw [map_add_polar, t.2.1, hqs, polar_comm, t.2.2, add_zero, add_zero],
-          by rw [polar_add_right, t.2.2, zmod2_polar_self, add_zero]⟩
+          rw [q_add, t.2.1, hqs, polar_comm, t.2.2, add_zero, add_zero],
+          by rw [polar_add_right, t.2.2, polar_self_zmod, add_zero]⟩
         invFun := fun t => ⟨t + s, by
-          rw [map_add_polar, t.2.1, hqs, polar_comm, t.2.2, add_zero, add_zero],
-          by rw [polar_add_right, t.2.2, zmod2_polar_self, add_zero]⟩
-        left_inv := fun t => Subtype.ext (add_add_cancel t.1 s)
-        right_inv := fun t => Subtype.ext (add_add_cancel t.1 s) }
+          rw [q_add, t.2.1, hqs, polar_comm, t.2.2, add_zero, add_zero],
+          by rw [polar_add_right, t.2.2, polar_self_zmod, add_zero]⟩
+        left_inv := fun t => Subtype.ext (add_add_self t.1 s)
+        right_inv := fun t => Subtype.ext (add_add_self t.1 s) }
     have hσ : σ ^ 2 = 1 := by
       ext t
-      exact add_add_cancel t.1 s
-    have hsupp : σ.support = Finset.univ := by
+      exact add_add_self t.1 s
+    have hsupp : σ.supportFinset = Finset.univ := by
       ext t
-      simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true, ne_eq]
+      simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true, ne_eq]
       intro h
       have h' : (t : V) + s = t := congrArg Subtype.val h
       exact hs (by simpa using h')
-    have h2 := Equiv.Perm.two_dvd_card_support hσ
+    have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ
     rw [hsupp, Finset.card_univ, Fintype.card_subtype] at h2
     convert h2 using 2
     ext t
@@ -333,7 +317,7 @@ theorem two_dvd_natCard_singular (hb : (polarBilin q).Nondegenerate)
     congr 1
     ext t
     simp only [hZ, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fun h => ⟨h.1, eq_one_of_ne_zero h.2⟩, fun h => ⟨h.1, h.2 ▸ one_ne_zero⟩⟩
+    exact ⟨fun h => ⟨h.1, zmod_two_eq_one h.2⟩, fun h => ⟨h.1, h.2 ▸ one_ne_zero⟩⟩
   have hZcard : Nat.card {t : V // q t = 0} = Z.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype, hZ]
   rw [hZcard]
@@ -395,26 +379,26 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem span_insert_rSet (hb : (polarBilin q).Nondegenerate) {s : V} (hs : s ≠ 0)
     (hqs : q s = 0) :
     Submodule.span (ZMod 2) (insert s {t : V | q t = 0 ∧ polar q s t = 1}) = ⊤ := by
-  obtain ⟨w, hw⟩ := exists_polar_eq_one hb hs
+  obtain ⟨w, hw⟩ := GF2Type.Widths1112.exists_polar_eq_one hb hs
   have hsS : s ∈ Submodule.span (ZMod 2) (insert s {t : V | q t = 0 ∧ polar q s t = 1}) :=
     Submodule.subset_span (Set.mem_insert _ _)
   have h1 : ∀ u, polar q s u = 1 →
       u ∈ Submodule.span (ZMod 2) (insert s {t : V | q t = 0 ∧ polar q s t = 1}) := by
     intro u hu
-    rcases zmod_two_cases (q u) with hq | hq
+    rcases zmod2_cases (q u) with hq | hq
     · exact Submodule.subset_span (Set.mem_insert_of_mem _ ⟨hq, hu⟩)
     · have hmem : u + s ∈
           Submodule.span (ZMod 2) (insert s {t : V | q t = 0 ∧ polar q s t = 1}) := by
         refine Submodule.subset_span (Set.mem_insert_of_mem _ ⟨?_, ?_⟩)
-        · calc q (u + s) = 1 + 0 + 1 := by rw [map_add_polar, hq, hqs, polar_comm, hu]
+        · calc q (u + s) = 1 + 0 + 1 := by rw [q_add, hq, hqs, polar_comm, hu]
             _ = 0 := rfl
-        · rw [polar_add_right, hu, zmod2_polar_self, add_zero]
+        · rw [polar_add_right, hu, polar_self_zmod, add_zero]
       have := Submodule.add_mem _ hmem hsS
-      rwa [add_add_cancel] at this
+      rwa [add_add_self] at this
   refine eq_top_iff.2 fun u _ => ?_
-  rcases zmod_two_cases (polar q s u) with h0 | h0
+  rcases zmod2_cases (polar q s u) with h0 | h0
   · have := Submodule.add_mem _ (h1 (u + w) (by rw [polar_add_right, h0, hw, zero_add])) (h1 w hw)
-    rwa [add_add_cancel] at this
+    rwa [add_add_self] at this
   · exact h1 u h0
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -456,12 +440,6 @@ theorem d8Perm_injective : Function.Injective d8Perm := by
   intro x y h
   revert x y
   decide +kernel
-
-theorem factorization_twentyFour : (24 : ℕ).factorization 2 = 3 := by
-  have hprod : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [hprod, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 3)]
 
 theorem exists_dihedral_of_perm_four {G : Type*} [Group G] (hG : IsPGroup 2 G)
     (ψ : G →* Equiv.Perm (Fin 4)) (hψ : Function.Injective ψ) :
@@ -579,12 +557,6 @@ section Stab
 
 variable [FiniteDimensional (ZMod 2) V]
 
-theorem natCard_submodule (W : Submodule (ZMod 2) V) :
-    Nat.card W = 2 ^ finrank (ZMod 2) W := by
-  have : Finite V := Module.finite_of_finite (ZMod 2)
-  have := Fintype.ofFinite W
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
-
 theorem card_pointwiseStab_hyperplane (hb : (polarBilin q).Nondegenerate)
     (hV : finrank (ZMod 2) V = 4) (W : Submodule (ZMod 2) V) (hW : finrank (ZMod 2) W = 3) :
     Nat.card (pointwiseStab q W) ≤ 2 := by
@@ -663,7 +635,7 @@ theorem card_pointwiseStab_plane (hb : (polarBilin q).Nondegenerate)
     hWW ▸ sub_mem_orthogonal hg x
   have hNx : ∀ g ∈ pointwiseStab q W, ∀ x, polar q x ((g : V ≃ₗ[ZMod 2] V) x - x) = 0 := by
     intro g hg x
-    have h1 := map_add_polar q x ((g : V ≃ₗ[ZMod 2] V) x - x)
+    have h1 := q_add q x ((g : V ≃ₗ[ZMod 2] V) x - x)
     rw [add_sub_cancel, map_app_of_mem_orthogonalGroup g.2, hq _ (hN g hg x), add_zero] at h1
     linear_combination -h1
   have hsymm : ∀ g ∈ pointwiseStab q W,

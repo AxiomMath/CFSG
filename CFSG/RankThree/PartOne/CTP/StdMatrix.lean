@@ -173,7 +173,7 @@ theorem residual_centralizer_diagU_zero_one [Finite F] (hF : UnitaryFieldData 2 
       exact Group.IsPerfect.ofSurjective (f := (Subgroup.equivMapOfInjective _
         (primeFormUnitary hF (idGram F 3)).subtype (Subgroup.subtype_injective _)).toMonoidHom)
         (Subgroup.equivMapOfInjective _ _ (Subgroup.subtype_injective _)).surjective
-    exact le_inSubgroup_perfectResidual_of_isPerfect hle hperf
+    exact U4F.le_inSubgroup_perfectResidual_of_perfect hle hperf
 
 theorem coordPerm_diagU {n : ℕ} (σ : Equiv.Perm (Fin n)) (d : Fin n → Fˣ) :
     coordPerm F σ (diagU d) = diagU (d ∘ σ.symm) := by

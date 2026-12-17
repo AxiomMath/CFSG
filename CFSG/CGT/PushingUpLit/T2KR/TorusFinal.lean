@@ -15,16 +15,17 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.GroupTheory.Index
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -64,12 +65,12 @@ theorem print65Torus_of_lemma214 (hL214 : Lemma214) (hSz : SzTwoPointTorus) : Pr
     have hPQ : normIn (QOf L M) (Aof L M g) ≤ QOf L M := normIn_le _ _
     have h1 : (star D (normIn (QOf L M) (Aof L M g))).relIndex (star D (QOf L M)) *
         Nat.card (star D (normIn (QOf L M) (Aof L M g))) = Nat.card (star D (QOf L M)) :=
-      PairFacts.relIndex_mul_card_of_le (star_mono (D := D) hPQ)
+      relIndex_mul_card_of_le (star_mono (D := D) hPQ)
     have h4 := Subgroup.relIndex_mul_relIndex D (normIn (QOf L M) (Aof L M g)) (QOf L M) hDP hPQ
     have e1 := card_star hPH
     have e2 := card_star hQH
     have hpos : 0 < D.relIndex (normIn (QOf L M) (Aof L M g)) := by
-      have := PairFacts.relIndex_pos' D (normIn (QOf L M) (Aof L M g))
+      have := relIndex_pos' D (normIn (QOf L M) (Aof L M g))
       omega
     have h5 : (star D (normIn (QOf L M) (Aof L M g))).relIndex (star D (QOf L M)) =
         (normIn (QOf L M) (Aof L M g)).relIndex (QOf L M) := by

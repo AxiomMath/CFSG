@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrderSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnipotentThree
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,14 +20,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel
 
-private theorem eq_one_of_pow_three_eq_one {K : Type} [Field K] [CharP K 3] {x : K}
-    (hx : x ^ 3 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h : (x - 1) ^ 3 = 0 := by
-    rw [sub_pow_char, hx]
-    simp
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h)
-
 private theorem det_eq_one_of_pow_three_eq_one {n : ℕ} {K : Type} [Field K] [CharP K 3]
     {U : GL (Fin n) K} (hU : U ^ 3 = 1) : (U : Matrix (Fin n) (Fin n) K).det = 1 := by
   have h1 : (Matrix.GeneralLinearGroup.det (n := Fin n) (R := K) U) ^ 3 = 1 := by
@@ -33,28 +27,8 @@ private theorem det_eq_one_of_pow_three_eq_one {n : ℕ} {K : Type} [Field K] [C
   have h2 : ((Matrix.GeneralLinearGroup.det (n := Fin n) (R := K) U : Kˣ) : K) ^ 3 = 1 := by
     have := congrArg (fun x : Kˣ => (x : K)) h1
     simpa using this
-  have h3 := eq_one_of_pow_three_eq_one h2
+  have h3 := eq_one_of_pow_three_eq_one_of_charP h2
   simpa using h3
-
-private theorem primeFormConjHom_scalar_eq_one {ℓ f n : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData ℓ f K) (c : Kˣ) (hc : h.norm (c : K) = 1) :
-    primeFormConjHom h (idGram K n)
-      ⟨Matrix.GeneralLinearGroup.scalar (Fin n) c, scalar_mem_primeFormUnitary_one h hc⟩ = 1 := by
-  refine MulEquiv.ext fun x => QuotientGroup.induction_on x fun g => ?_
-  rw [primeFormConjHom_mk, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  change Matrix.GeneralLinearGroup.scalar (Fin n) c * (g : GL (Fin n) K) *
-    (Matrix.GeneralLinearGroup.scalar (Fin n) c)⁻¹ = g
-  rw [Matrix.GeneralLinearGroup.scalar_commute, mul_inv_cancel_right]
-
-private theorem primeFormConjHom_eq_conj {ℓ f n : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData ℓ f K) (u : gramSU h (idGram K n)) :
-    primeFormConjHom h (idGram K n) ⟨(u : GL (Fin n) K), u.2.1⟩ =
-      MulAut.conj (u : primeFormP h (idGram K n)) := by
-  refine MulEquiv.ext fun x => QuotientGroup.induction_on x fun g => ?_
-  rw [primeFormConjHom_mk, MulAut.conj_apply]
-  rfl
 
 private theorem exists_conj_of_cube_scalar {ℓ f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData ℓ f K) (hℓ : ℓ = 3) (A : primeFormUnitary h (idGram K n)) {c : Kˣ}
@@ -76,7 +50,7 @@ private theorem exists_conj_of_cube_scalar {ℓ f n : ℕ} {K : Type} [Field K]
     rw [Units.val_pow_eq_pow_val]
     exact hl₀
   have hNl : h.norm (l : K) = 1 := by
-    apply eq_one_of_pow_three_eq_one
+    apply eq_one_of_pow_three_eq_one_of_charP
     have hN : h.norm ((l : K) ^ 3) = (h.norm (l : K)) ^ 3 := by
       simp only [UnitaryFieldData.norm, map_pow, mul_pow]
     rw [← hN, ← Units.val_pow_eq_pow_val, hlc]
@@ -100,16 +74,6 @@ private theorem exists_conj_of_cube_scalar {ℓ f n : ℕ} {K : Type} [Field K]
       rw [mul_inv_cancel_left]
     rw [hAU, map_mul, primeFormConjHom_scalar_eq_one h l hNl, one_mul]
     exact primeFormConjHom_eq_conj h u
-
-private theorem congr_conj_apply {S G : Type} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem congr_self_eq {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
 
 theorem lieCompCase_unitary (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConstrainedInner 3)
     (hSL : SLFactorFacts) (hA6 : SLAltSixFacts) (hSU : SUFactorFacts) (hSU6 : SUAltSixFacts)
@@ -151,13 +115,13 @@ theorem lieCompCase_unitary (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConstraine
       right
       obtain ⟨u, hu3, hu⟩ := exists_conj_of_cube_scalar h hq3 A hc1 hA3
       have hS : IsChevOfChar 3 S :=
-        ⟨⟨.twistedA r q, hv⟩, YS08.isChevIndexOfChar_of_lieIndexChar_eq (by
+        ⟨⟨.twistedA r q, hv⟩, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' (by
           show q.p = 3
           exact hq3), ⟨e⟩⟩
       set s' := (u : primeFormP h (idGram K (r + 1))) with hs'
       have hβs : β = MulAut.conj (e'.symm s') := by
         apply (MulAut.congr e').injective
-        rw [← hA, hu, congr_conj_apply, MulEquiv.apply_symm_apply]
+        rw [← hA, hu, congr_conj', MulEquiv.apply_symm_apply]
       have hs1 : e'.symm s' ≠ 1 := by
         intro h1
         apply hβ1
@@ -178,7 +142,7 @@ theorem lieCompCase_unitary (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConstraine
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' β)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' Nat.prime_three
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' Nat.prime_three
         (by norm_num) (MulAut.congr e' β) hord _ rfl hσp
     have h1 := lieCompExport_primeFormFieldHom hSU hSU6 h hn3 hC
       (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' β)) hσp

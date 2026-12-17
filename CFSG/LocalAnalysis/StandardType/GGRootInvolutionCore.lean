@@ -137,21 +137,6 @@ section MaxHeight
 variable {U : Type*} [Group U] {D : UniversalRootDatum U} {n : Fin D.rank → U}
   {H : Fin D.rank → Subgroup U}
 
-omit [Group U] in
-private theorem ht_neg_eq {ι : Type*} [Fintype ι] (v : ι → ℤ) : ht (-v) = -ht v := by
-  rw [← htHom_apply, ← htHom_apply, map_neg]
-
-omit [Group U] in
-private theorem ht_nsmul_add_eq {ι : Type*} [Fintype ι] (a b : ℕ) (v w : ι → ℤ) :
-    ht (a • v + b • w) = a * ht v + b * ht w := by
-  rw [← htHom_apply, map_add, map_nsmul, map_nsmul, htHom_apply, htHom_apply, nsmul_eq_mul,
-    nsmul_eq_mul]
-
-omit [Group U] in
-private theorem ht_two_nsmul_eq {ι : Type*} [Fintype ι] (v : ι → ℤ) : ht (2 • v) = 2 * ht v := by
-  rw [← htHom_apply, map_nsmul, htHom_apply, nsmul_eq_mul]
-  rfl
-
 theorem posUnipotent_le_centralizer_of_maxHeight (hext : SteinbergExtras D n H)
     {γ₀ : Fin D.rank → ℤ} (hγ₀ : γ₀ ∈ D.roots) (hmax : ∀ δ ∈ D.roots, ht δ ≤ ht γ₀)
     (hab : ∀ x ∈ D.rootGroup γ₀, ∀ y ∈ D.rootGroup γ₀, x * y = y * x)
@@ -160,7 +145,7 @@ theorem posUnipotent_le_centralizer_of_maxHeight (hext : SteinbergExtras D n H)
     posUnipotent D ≤ Subgroup.centralizer (D.rootGroup γ₀ : Set U) := by
   have h0 : 0 ≤ ht γ₀ := by
     have := hmax _ ((RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem γ₀ hγ₀)
-    rw [ht_neg_eq] at this
+    rw [LieType.Steinberg.ht_neg] at this
     omega
   refine iSup₂_le fun δ hδ => ?_
   obtain ⟨hδr, hδpos⟩ := hδ
@@ -174,7 +159,7 @@ theorem posUnipotent_le_centralizer_of_maxHeight (hext : SteinbergExtras D n H)
       exfalso
       obtain ⟨hεr, a, b, ha, hb, rfl⟩ := hε
       have hle := hmax _ hεr
-      rw [ht_nsmul_add_eq] at hle
+      rw [LieType.TitsSimplicity.ht_nsmul_add_nsmul] at hle
       have h1 : (1 : ℤ) ≤ a := by exact_mod_cast ha
       have h2 : (1 : ℤ) ≤ b := by exact_mod_cast hb
       nlinarith
@@ -184,15 +169,15 @@ theorem posUnipotent_le_centralizer_of_maxHeight (hext : SteinbergExtras D n H)
       e | e | e | e | e | e
     · subst e
       exact hab x hx y hy
-    · rw [e, ht_neg_eq] at h0
+    · rw [e, LieType.Steinberg.ht_neg] at h0
       omega
     · exact hhalf δ hδr e x hx y hy
-    · rw [e, ht_neg_eq, ht_two_nsmul_eq] at h0
+    · rw [e, LieType.Steinberg.ht_neg, LieType.Steinberg.ht_two_smul] at h0
       omega
     · have hle := hmax δ hδr
-      rw [e, ht_two_nsmul_eq] at hle hδpos
+      rw [e, LieType.Steinberg.ht_two_smul] at hle hδpos
       omega
-    · rw [e, ht_neg_eq, ht_two_nsmul_eq] at hδpos
+    · rw [e, LieType.Steinberg.ht_neg, LieType.Steinberg.ht_two_smul] at hδpos
       omega
 
 theorem posUnipotent_le_centralizer_of_nextHeight (hext : SteinbergExtras D n H)
@@ -216,7 +201,7 @@ theorem posUnipotent_le_centralizer_of_nextHeight (hext : SteinbergExtras D n H)
       exfalso
       obtain ⟨hεr, a, b, ha, hb, rfl⟩ := hε
       have hlt : ht γ₁ < ht (a • γ₁ + b • δ) := by
-        rw [ht_nsmul_add_eq]
+        rw [LieType.TitsSimplicity.ht_nsmul_add_nsmul]
         have h1 : (1 : ℤ) ≤ a := by exact_mod_cast ha
         have h2 : (1 : ℤ) ≤ b := by exact_mod_cast hb
         nlinarith
@@ -226,14 +211,14 @@ theorem posUnipotent_le_centralizer_of_nextHeight (hext : SteinbergExtras D n H)
   · rcases eq_or_eq_neg_of_not_linIndepPair D.isFiniteType hD hγ₁ hδr hli with e | e
     · subst e
       exact hab x hx y hy
-    · rw [e, ht_neg_eq] at hδpos
+    · rw [e, LieType.Steinberg.ht_neg] at hδpos
       omega
 
 theorem ht_pos_of_maxHeight {γ₀ : Fin D.rank → ℤ} (hγ₀ : γ₀ ∈ D.roots)
     (hmax : ∀ δ ∈ D.roots, ht δ ≤ ht γ₀) : 0 < ht γ₀ := by
   have h0 : 0 ≤ ht γ₀ := by
     have := hmax _ ((RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem γ₀ hγ₀)
-    rw [ht_neg_eq] at this
+    rw [LieType.Steinberg.ht_neg] at this
     omega
   rcases (RootSystem.ofCartan D.isFiniteType D.divisible).mem_pos_or_mem_neg hγ₀ with h | h
   · exact h.2
@@ -275,7 +260,7 @@ theorem ggSimpleConj_of_cartan_eq {i j : Fin D.rank} (hij : D.cartan i j = -1)
     rw [reflection_apply_coroot, coroot_single, hji]
     module
   have h2 : coroot D.cartan i (Pi.single i 1 + Pi.single j 1) = 1 := by
-    rw [map_add, coroot_single, coroot_single, D.isFiniteType.apply_self i, hij]
+    rw [map_add, coroot_single, coroot_single, D.isFiniteType.isGeneralizedCartan.diag i, hij]
     norm_num
   rw [weylAction_mul_apply, weylAction_simple, weylAction_simple, h1, reflection_apply_coroot, h2]
   module

@@ -26,7 +26,7 @@ theorem X₂sub_le_closure : X₂sub ≤ closure {x₂SU 1, x₂SU F4.ω} := by
   have hω : x₂SU F4.ω ∈ closure {x₂SU 1, x₂SU F4.ω} :=
     subset_closure (Set.mem_insert_of_mem _ rfl)
   rw [hg']
-  rcases F4_cases c with rfl | rfl | rfl | rfl
+  rcases LargeExtraspecial.SMod20.Aut.F4_cases c with rfl | rfl | rfl | rfl
   · rw [show x₂SU 0 = 1 from ext_mat (by rw [mat_x₂SU, x₂Mat_zero, mat_one])]
     exact one_mem _
   · exact h1

@@ -14,6 +14,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.H13.StatementsL2
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -147,9 +148,7 @@ private theorem s16c11_v1_mem_fixV_blocks_eight (v : ↥(coreMod 8)) :
     ((and_congr h4 h5).trans ((and_congr (s16c11_v1_p123_fixed_iff _)
       (s16c11_v1_p456_fixed_iff _)).trans h8))
 
-private theorem s16c11_v1_three (a : ZMod 2) : a + a + a = a := by revert a; decide
-
-private theorem s16c11_v1_neg_two (a : ZMod 2) : -a = a := by revert a; decide
+public theorem s16c11_v1_neg_two (a : ZMod 2) : -a = a := by revert a; decide
 
 private theorem s16c11_v1_sum_eight (x : Fin 8 → ZMod 2) :
     ∑ i, x i = x 0 + x 1 + x 2 + x 3 + x 4 + x 5 + x 6 + x 7 := by
@@ -167,8 +166,8 @@ private theorem s16c11_v1_eight_seven (x : Fin 8 → ZMod 2)
   have h4 : x 4 = x 3 := h34.symm
   have h5 : x 5 = x 4 := h45.symm
   rw [h1, h2, h4, h5, h1, h4] at hsum'
-  have h3a : x 0 + x 0 + x 0 = x 0 := s16c11_v1_three (x 0)
-  have h3b : x 3 + x 3 + x 3 = x 3 := s16c11_v1_three (x 3)
+  have h3a : x 0 + x 0 + x 0 = x 0 := zmod_two_add_self_thrice (x 0)
+  have h3b : x 3 + x 3 + x 3 = x 3 := zmod_two_add_self_thrice (x 3)
   have hkey : x 0 + x 3 + x 6 + x 7 = 0 := by
     linear_combination hsum' - h3a - h3b
   have hneg : x 0 + x 3 + x 6 = -x 7 := eq_neg_of_add_eq_zero_left hkey

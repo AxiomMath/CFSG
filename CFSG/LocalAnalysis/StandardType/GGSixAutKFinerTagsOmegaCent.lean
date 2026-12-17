@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsOmegaReg
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmegaCent
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_coreFamily_orthFree_excThree {K : Type} [Field K] [Finite K] [Cha
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   set b := Module.finBasis K W with hb
   set M := LinearMap.BilinForm.toMatrix b (polarBilin Q) with hM
   have hMt : Mᵀ = M := by
@@ -46,7 +47,7 @@ theorem exists_coreFamily_orthFree_excThree {K : Type} [Field K] [Finite K] [Cha
     exact (hU a).mpr (polar_map_of_mem (hAO ha))
   have hcard : (Nat.card A' : K) ≠ 0 := by
     rw [hA', Nat.card_congr (A.equivMapOfInjective _ (matEquiv b).injective).toEquiv.symm]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨Y₀, hY₀⟩ := exists_add_gramAdj_eq_one hMd hMt hd
   obtain ⟨Y, hYc, hY⟩ := exists_avg_add_eq_one hadj (gramAdj_smul M) hA'U hcard hY₀
   obtain ⟨β, S, hS, hSp⟩ := exists_coreFamily_adjCent_excThree hcard hadj
@@ -109,7 +110,7 @@ theorem exists_subCoreFamily_orthCent_excThree {K : Type} [Field K] [Finite K] [
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨β₀, S₀, hS₀, hp₀⟩ := exists_subCoreFamily_orthRegular_excThree (Q.restrict (fixSp A))
     (nondegenerate_polarBilin_restrict (polarNondegOn_fixSp hQ hA hAO)) hK4
   have hA₁O : freeGroup A ≤ TauCeti.QuadraticMap.orthogonalGroup (Q.restrict (freeSp A)) := by

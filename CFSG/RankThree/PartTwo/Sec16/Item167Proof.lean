@@ -13,6 +13,7 @@ import CFSG.RankThree.PGroups.SolvableTrivialComplementCore
 import CFSG.RankThree.PartTwo.Sec16.Item167ProofGL2
 public import CFSG.RankThree.PartTwo.Sec14.Item146General
 public import CFSG.RankThree.PartTwo.Sec16.Item169HJ
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -24,20 +25,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem oPrimeResidualOf_three_eq_bot_of_not_dvd {Y : Subgroup G}
-    (hY : ¬ 3 ∣ Nat.card Y) : oPrimeResidualOf 3 Y = ⊥ := by
-  rw [oPrimeResidualOf_eq_closure, eq_bot_iff, Subgroup.closure_le]
-  rintro x ⟨hx, k, hk⟩
-  have h1 : orderOf x ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card Y := by
-    rw [← Subgroup.orderOf_mk (ha := hx)]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card Y) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hY)
-  have h3 : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
-  exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp h3)
 
 section One
 
@@ -74,7 +61,7 @@ theorem exists_overgroup_of_mem_scriptY1 (hsimp : IsSimpleGroup G)
   have hZN : Z ≤ N := sup_le hYN hTN
   have hAN : A ≤ N := hY2.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_sup hY2.1.2 (hAN.trans hNT)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hY2.1.2 (hAN.trans hNT)
   have hZtop : Z ≠ ⊤ := fun h => hN2.1.1 (top_le_iff.mp (h ▸ hZN))
   have hcharZ : IsCharacteristicP 2 ↥Z := by
     have hle : CFSG.pCore 2 ↥N ≤ Z.subgroupOf N := fun x hx =>
@@ -105,7 +92,7 @@ theorem exists_overgroup_of_mem_scriptY1 (hsimp : IsSimpleGroup G)
     intro h0
     rw [h0] at hPO
     exact hY2.2 (le_bot_iff.mp hPO)
-  · exact oPrimeResidualOf_three_eq_bot_of_not_dvd fun h3 =>
+  · exact Proof176Steps.oPrimeResidualOf_eq_bot fun h3 =>
       hZ3 (h3.trans (Subgroup.card_dvd_of_le (delta_le Z)))
 
 theorem rank3II_16_7_1 (hsimp : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
@@ -249,7 +236,7 @@ theorem pPrimeCoreOf_inf_deltaZero_eq_bot {LB : Subgroup G → Subgroup G} {Y : 
     rw [pPrimeCoreOf, pPrimeCore_eq_bot_of_isCharacteristicP ↥X 2 hcharX, Subgroup.map_bot]
   rw [eq_bot_iff, ← hOX]
   refine le_pPrimeCoreOf inf_le_right ?_ ?_
-  · exact Late.le_normalizer_inf (hXY.trans (le_normalizer_pPrimeCoreOf 2 Y))
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXY.trans (le_normalizer_pPrimeCoreOf 2 Y))
       Subgroup.le_normalizer
   · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       (coprime_card_pPrimeCoreOf 2 Y)
@@ -421,7 +408,7 @@ theorem rank3II_16_7_3_of_nonempty (h : Sec15R G A c L) (h149 : Item149 A (lB A)
     · exact hY₀Y.1 h1
   have hmem3 : Y ⊔ Y₀ ∈ scriptY3 A (lB A) := by
     refine ⟨⟨⟨fun htop => hMtop (top_le_iff.mp (htop ▸ sup_le hYM Subgroup.le_normalizer)),
-      le_normalizer_sup hAY hY₀Y.2⟩, fun h0 => hY₀2.2 ?_⟩, ?_⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAY hY₀Y.2⟩, fun h0 => hY₀2.2 ?_⟩, ?_⟩
     · have hle : Q ≤ CFSG.Open.pCoreOf 2 (Y ⊔ Y₀) :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
           ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀).trans le_sup_right)
@@ -436,7 +423,7 @@ theorem rank3II_16_7_3_of_nonempty (h : Sec15R G A c L) (h149 : Item149 A (lB A)
   apply hY3'
   have hY₀3 : 3 ∣ Nat.card Y₀ := by
     by_contra h3
-    exact hY₀1 (hY₀o.trans (oPrimeResidualOf_three_eq_bot_of_not_dvd h3))
+    exact hY₀1 (hY₀o.trans (Proof176Steps.oPrimeResidualOf_eq_bot h3))
   exact hY₀3.trans (Subgroup.card_dvd_of_le hY₀le)
 
 end Three
@@ -549,13 +536,13 @@ theorem step167TwoSolv_of (hG : TheoremFourHyp G)
   have := hsolX
   have hle := Crit167.oResidual_le_fittingSubgroup Crit167.ks167GL2 h2 h3 hrank hA β hgen
   unfold Two167
-  rw [CFSG.RankThree.PGroups.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
+  rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
   refine le_antisymm (fun f hf => ?_) hle
   apply Subgroup.subset_closure
   obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos f).ne'
   have hfm : (f ^ m) ^ 2 ^ a = 1 := by
     rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
-  have hfm1 := Crit167.eq_one_of_mem_fittingSubgroup h2
+  have hfm1 := CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow h2
     (Subgroup.pow_mem _ hf m) hfm
   have hdvd : orderOf f ∣ m := orderOf_dvd_of_pow_eq_one hfm1
   exact Nat.Coprime.coprime_dvd_left hdvd (Nat.coprime_two_right.mpr hm)
@@ -588,7 +575,7 @@ theorem rank3II_16_7_of (h : Sec15R G A c L)
     · by_cases h0 : scriptY0 A (lB A) = ∅
       · exact Or.inr ⟨h0, hemp Y hY hH h0 hF⟩
       · exact absurd (rank3II_16_7_3_of_nonempty h h149 h163 h146 h153 hM hV hO2 hY hH
-          (Set.nonempty_iff_ne_empty.mpr h0)) hF
+          (Set.ne_empty_iff_nonempty.mp h0)) hF
 
 end Item
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6YAD
 public import CFSG.ClassicalInvolution.Q3.Q3T6XQuot
+import CFSG.Shared.ClassicalInvolution.Q3.Q3T6BTwinP
 
 public section
 
@@ -55,18 +56,6 @@ theorem twinProd_imgz_le {z : F} {K J : Subgroup F} :
   rw [imgz_conjSub z J ⟨k, hC⟩]
   exact imgz_mono z (le_twinProd ⟨k, hkK, rfl⟩)
 
-theorem commutator_mem_oddCoreOf_Cz {z a b : F} (ha : a ∈ Cz z) (hb : b ∈ Cz z)
-    (h : piz z ⟨a, ha⟩ * piz z ⟨b, hb⟩ = piz z ⟨b, hb⟩ * piz z ⟨a, ha⟩) :
-    ⁅a, b⁆ ∈ oddCoreOf (Cz z) := by
-  have hc : ⁅a, b⁆ ∈ Cz z := by
-    rw [commutatorElement_def]
-    exact (Cz z).mul_mem ((Cz z).mul_mem ((Cz z).mul_mem ha hb) ((Cz z).inv_mem ha))
-      ((Cz z).inv_mem hb)
-  refine (mem_oddCoreOf_Cz_iff z).mpr ⟨hc, ?_⟩
-  have e : (⟨⁅a, b⁆, hc⟩ : ↥(Cz z)) = ⁅(⟨a, ha⟩ : ↥(Cz z)), ⟨b, hb⟩⁆ := rfl
-  rw [e, map_commutatorElement]
-  exact commutatorElement_eq_one_iff_mul_comm.mpr h
-
 end Lift
 
 section Members
@@ -78,16 +67,6 @@ theorem oddCoreOf_eq_Cz (hJ : Mem3 J t) : oddCoreOf J = oddCoreOf (Cz t) :=
 
 theorem oddCoreOf_Cz_le (hJ : Mem3 J t) : oddCoreOf (Cz t) ≤ J :=
   (oddCoreOf_eq_Cz hJ) ▸ oddCoreOf_le_self J
-
-theorem commutator_mem_oddCoreOf_of_img (hJ : Mem3 J t) {a b : F} (ha : a ∈ Cz t) (hb : b ∈ J)
-    (h : ⁅piz t ⟨a, ha⟩, piz t ⟨b, hJ.le_centralizer hb⟩⁆ ∈ oddCoreOf (imgz t J)) :
-    ⁅a, b⁆ ∈ oddCoreOf J := by
-  have hOJ : oddCoreOf (imgz t J) = ⊥ := Mem3.oddCoreOf_eq_bot (Mem3.imgz hJ) (exAt_zb t)
-  rw [hOJ, Subgroup.mem_bot] at h
-  have h1 := commutator_mem_oddCoreOf_Cz ha (hJ.le_centralizer hb)
-    (commutatorElement_eq_one_iff_mul_comm.mp h)
-  rw [oddCoreOf_eq_Cz hJ]
-  exact h1
 
 end Members
 
@@ -121,13 +100,13 @@ theorem abstract_dichotomy' {K J : Subgroup F} {z t : F} (hJ : Mem3 J t)
     have : (⟨z, hz⟩ * ⟨z, hz⟩ : ↥(Cz t)) = 1 := Subtype.ext hz2
     rw [this, map_one]
   have hzJ' : piz t ⟨z, hz⟩ ∈ Subgroup.normalizer (imgz t J : Set (Qz t)) :=
-    AscHypOmega.mem_normalizer_of_conjSub_eq
+    Asc77.ih8_mem_normalizer_of_conjSub_eq
       ((conjSub_eq_iff_imgz t hJt hOJ ⟨z, hz⟩).mp (conjSub_eq_of_mem_normalizer hzJ))
   have hnt' : ¬ ∀ j ∈ imgz t J, ⁅piz t ⟨z, hz⟩, j⁆ ∈ oddCoreOf (imgz t J) := by
     intro h
     apply hnt
     intro j hj
-    exact commutator_mem_oddCoreOf_of_img hJ hz hj (h _ (piz_mem_imgz (hJt hj) hj))
+    exact Q3T6X.comm_mem_oddCoreOf_of_imgz hJ hz hj (h _ (piz_mem_imgz (hJt hj) hj))
   have htK' : ∀ k ∈ imgz t K, k * zb t = zb t * k := by
     intro k _
     have : k ∈ Subgroup.centralizer ({zb t} : Set (Qz t)) := by
@@ -187,9 +166,9 @@ theorem abstract_dichotomy' {K J : Subgroup F} {z t : F} (hJ : Mem3 J t)
     have hkC : k ∈ Cz t := Subgroup.mem_centralizer_singleton_iff.mpr (htK k hk)
     obtain ⟨hkN, hkc⟩ := hI _ (piz_mem_imgz hkC hk)
     refine ⟨?_, fun j hj => ?_⟩
-    · exact AscHypOmega.mem_normalizer_of_conjSub_eq
+    · exact Asc77.ih8_mem_normalizer_of_conjSub_eq
         ((conjSub_eq_iff_imgz t hJt hOJ ⟨k, hkC⟩).mpr (conjSub_eq_of_mem_normalizer hkN))
-    · exact commutator_mem_oddCoreOf_of_img hJ hkC hj (hkc _ (piz_mem_imgz (hJt hj) hj))
+    · exact Q3T6X.comm_mem_oddCoreOf_of_imgz hJ hkC hj (hkc _ (piz_mem_imgz (hJt hj) hj))
   · right
     obtain ⟨k, hC, hkK, hkd⟩ := (mem_imgz_iff t).mp hd'K
     obtain ⟨m, hm2, hmπ⟩ := exists_pow_lift_involution t (a₀ := ⟨k, hC⟩) (by rw [hkd]; exact hd'2)

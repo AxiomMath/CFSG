@@ -110,13 +110,13 @@ theorem offender_excludes_odd_three {W : Type} [AddCommGroup W] [Module (ZMod 2)
         fun L' hperf' hirr' ⟨e'⟩ A hA hA1 hAe =>
           CFSG.QuasithinUnique.Setup.Family.primeLinearThreeExclusion ℓ hℓ hℓ2 (Multiplicative W)
             NQBlock.multiplicative_mul_self L' hperf' ⟨inferInstance, hirr'⟩
-            (CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv (e'.trans e).symm
+            (Open.StatedAPI.statedClassicalModel_of_mulEquiv (e'.trans e).symm
               hS) A hA hA1 hAe
     · exact NQBlock.offender_lt_of_mulAut_exclusion L₁ B₁ hirr hLq.1 hBe hB1 hBN
         fun L' hperf' hirr' ⟨e'⟩ A hA hA1 hAe =>
           CFSG.QuasithinUnique.Setup.Family.primeUnitaryThreeExclusion ℓ hℓ hℓ5 (Multiplicative W)
             NQBlock.multiplicative_mul_self L' hperf' ⟨inferInstance, hirr'⟩
-            (CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv (e'.trans e).symm
+            (Open.StatedAPI.statedClassicalModel_of_mulEquiv (e'.trans e).symm
               hS) A hA hA1 hAe
   omega
 

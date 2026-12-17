@@ -8,6 +8,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate123
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public noncomputable section
 

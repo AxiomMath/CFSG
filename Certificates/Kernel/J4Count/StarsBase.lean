@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4QuotBase
 public import Certificates.Kernel.J4Q.Mat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4CheckInputs
 
 @[expose] public section
 

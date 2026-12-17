@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnOrthFix
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 public import CFSG.RankThree.PartOne.S15K.OrthModel
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,7 +54,7 @@ theorem noL34Layer_conj_projOrth_two (hO : LieOrderFormulasInput)
   obtain ⟨hcomp, hIT, hIZ⟩ := exists_component_of_isLThreeFour_two hPIL hA hT3
   have hcomp' : CFSG.Open.IsComponentOf A
       (Subgroup.centralizer ({b} : Set (ProjOrthDerived Q))) := by
-    rw [← fixSubgroup_conj_eq_centralizer']
+    rw [← Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact hcomp
   set xe : V ≃ₗ[K] V := (x : V ≃ₗ[K] V) with hxe
   rcases hcases A hcomp' with ⟨h, hh, hne1, hq, hAeq⟩ | ⟨hlist, n, C, hsup, hC, hCc, i, hAeq⟩
@@ -67,7 +70,7 @@ theorem noL34Layer_conj_projOrth_two (hO : LieOrderFormulasInput)
         (((specialBlock Q xe h).subgroupOf (orthDerived Q)).equivMapOfInjective _ hinj)).trans
         (MulEquiv.subgroupCongr hAeq.symm))
     have hLF : IsLThreeFour (↥(specialBlock Q xe h) ⧸ Subgroup.center ↥(specialBlock Q xe h)) :=
-      IsLThreeFour.of_mulEquiv
+      I28_8.isLThreeFour_of_equiv
         (QuotientGroup.congr _ _ eF.symm (Subgroup.map_center_eq eF.symm)) hIT
     have hZF : ∀ z ∈ Subgroup.center ↥(specialBlock Q xe h), z ^ 3 = 1 → z = 1 := by
       intro z hz hz3
@@ -80,7 +83,7 @@ theorem noL34Layer_conj_projOrth_two (hO : LieOrderFormulasInput)
       by_contra hlt
       have hpos := hx.primaryMultiplicity_pos hhp
       have h1 : primaryMultiplicity xe.toLinearMap h = 1 := by omega
-      exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hhp h1)
+      exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hhp h1)
     by_cases hself : h = reciprocalPolynomial h
     · exact false_of_specialBlock_selfDual hO hf₀ hK hx hhp hne1 hself hm hLF
     · obtain ⟨z, hzF, hzc, hz3, hz1⟩ :=
@@ -142,12 +145,12 @@ theorem noL34Layer_conj_omega_two (hO : LieOrderFormulasInput) {t : StatedLieTag
   obtain ⟨K, _, _, V, _, _, _, Q, hQ, hT, -, hK, ⟨ε⟩⟩ := exists_projOrth_model_two ht hG
   have : Finite (ProjOrthDerived Q) := Finite.of_equiv G ε.toEquiv
   refine noL34Layer_congr ε ?_
-  rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj]
+  rw [congr_mulAutConj]
   have hb : (ε a) ^ 3 = 1 := by rw [← map_pow, ha3, map_one]
   have hb1 : ε a ≠ 1 := fun h => ha1 (ε.injective (h.trans (map_one ε).symm))
   have hPIL' : PerfectInLayer (MulAut.conj (ε a)) := by
     refine perfectInLayer_of_congr ε.symm (MulAut.conj (ε a)) ?_
-    rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj, MulEquiv.symm_apply_apply]
+    rw [congr_mulAutConj, MulEquiv.symm_apply_apply]
     exact hPIL
   exact noL34Layer_conj_projOrth_two hO hQ hT hf hK hb hb1 hPIL'
 
@@ -158,7 +161,7 @@ theorem not_up34Pumpup_conj_omega_two (hO : LieOrderFormulasInput) {t : StatedLi
   intro hx
   have := hs
   obtain ⟨hx3, hx1, hnl⟩ := (up34Pumpup_iff _).1 hx
-  have hcen : Subgroup.center S = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hcen : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hxcube : x ^ 3 = 1 := by
     have h1 : MulAut.conj (x ^ 3) = 1 := by rw [map_pow]; exact hx3
     have h2 : x ^ 3 ∈ Subgroup.center S := by

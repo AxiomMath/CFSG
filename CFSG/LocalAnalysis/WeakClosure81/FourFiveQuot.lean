@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E1SolvProduct
 public import CFSG.Quasithin.Background.E1Sec7Two
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -21,7 +22,7 @@ theorem fourFive_eGen_map_le {N T : Subgroup Q} [N.Normal] (hT : IsSylowIn 2 T �
   refine iSup₂_le fun B hB => iSup_le fun hBT => iSup₂_le fun K hK => ?_
   obtain ⟨A₀, hA₀, rfl⟩ := hB
   obtain ⟨n, hn, hnA⟩ := E1.exists_mem_conj_le_of_map_le hT
-    (E1.isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) hBT
+    (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) hBT
   have hAΩ : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (Subgroup.mem_top n)
   have hAT : conjSub n A₀ ≤ T := by
     intro y hy

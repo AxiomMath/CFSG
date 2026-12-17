@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelTransp
 import CFSG.GroupTheory.WeirSylow.UniqueE27GLFour
 import CFSG.GroupTheory.WeirSylow.UniqueE27LinearFour
 import CFSG.GroupTheory.WeirSylow.UniqueE27UnitaryFour
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -70,7 +71,7 @@ private theorem k7L4Mech_su_second {Y : Type} [Group Y] [Finite Y] {f : ℕ} {K 
     (H := StatedSU 4 (2 ^ f) K)
     (fun c hc => scalar_pow_four_eq_one_of_mem_statedSL
       (CFSG.Open.StatedAPI.statedSU_le_statedSL 4 (2 ^ f) K hc)) hD
-    (isSumZeroCoords_statedSU (neg_one_pow_eq_neg_one_of_card_eq_sq hK) hq3 ζ)
+    (isSumZeroCoords_statedSU (neg_one_pow_eq hK) hq3 ζ)
     hUS (center Y) hZ e (r := p) (f := 1) hp (by omega) hroot hA h27).1 X hXA hX3
   exact CFSG.GroupTheory.dvd_card_of_one_le_pRank hp h
 

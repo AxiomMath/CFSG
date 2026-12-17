@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -11,30 +18,13 @@ namespace CFSG.ComponentClassification.AS76b
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmbedding
 
-theorem card_comap_mk' {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
-    (V : Subgroup (H ⧸ N)) :
-    Nat.card (V.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card V := by
-  have hNV : N ≤ V.comap (QuotientGroup.mk' N) := by
-    intro n hn
-    rw [mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff n).mpr hn]
-    exact one_mem _
-  have h1 := relIndex_mul_card N (V.comap (QuotientGroup.mk' N))
-  rw [inf_eq_left.mpr hNV] at h1
-  have h2 : N.relIndex (V.comap (QuotientGroup.mk' N)) = Nat.card V := by
-    have h := relIndex_comap (H := (⊥ : Subgroup (H ⧸ N))) (QuotientGroup.mk' N)
-      (V.comap (QuotientGroup.mk' N))
-    rw [MonoidHom.comap_bot, QuotientGroup.ker_mk', map_comap_eq_self_of_surjective
-      (QuotientGroup.mk'_surjective N), relIndex_bot_left] at h
-    exact h
-  rw [← h1, h2, mul_comm]
-
 theorem pPrimeCore_quotient_assemblyOddCore_eq_bot (H : Type*) [Group H] [Finite H] :
     CFSG.pPrimeCore 2 (H ⧸ CFSG.Assembly.oddCore H) = ⊥ := by
   rw [CFSG.pPrimeCore_eq_bot_iff]
   intro V hV hcop
   set N := CFSG.Assembly.oddCore H
   have hodd : Odd (Nat.card (V.comap (QuotientGroup.mk' N))) := by
-    rw [card_comap_mk']
+    rw [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
     exact (odd_card_assemblyOddCore H).mul (Nat.coprime_two_left.mp hcop)
   have hle : V.comap (QuotientGroup.mk' N) ≤ N := le_assemblyOddCore (hV.comap _) hodd
   rw [eq_bot_iff]
@@ -44,13 +34,6 @@ theorem pPrimeCore_quotient_assemblyOddCore_eq_bot (H : Type*) [Group H] [Finite
   exact hle hv
 
 variable {G : Type} [Group G]
-
-theorem oUpperTwoPrime_le (X : Subgroup G) : oUpperTwoPrime X ≤ X :=
-  (closure_le _).mpr fun _ hx => hx.1
-
-theorem mem_oUpperTwoPrime {X : Subgroup G} {x : G} (hx : x ∈ X) {n : ℕ}
-    (hn : x ^ 2 ^ n = 1) : x ∈ oUpperTwoPrime X :=
-  subset_closure ⟨hx, n, hn⟩
 
 theorem map_conj_oUpperTwoPrime_le {X : Subgroup G} {w : G}
     (hw : w ∈ normalizer (X : Set G)) :
@@ -63,7 +46,7 @@ theorem map_conj_oUpperTwoPrime_le {X : Subgroup G} {w : G}
 
 theorem normalizer_le_normalizer_oUpperTwoPrime [Finite G] (X : Subgroup G) :
     normalizer (X : Set G) ≤ normalizer (oUpperTwoPrime X : Set G) := fun _ hw =>
-  mem_normalizer_of_map_conj_le (map_conj_oUpperTwoPrime_le hw)
+  mem_normalizer_of_map_le (map_conj_oUpperTwoPrime_le hw)
 
 theorem twoPrimeLayerIn_le (K : Subgroup G) : twoPrimeLayerIn K ≤ K :=
   map_subtype_le _
@@ -89,7 +72,7 @@ theorem twoPrimeLayerIn_eq_oddCoreIn_iff (K : Subgroup G) :
 theorem card_twoPrimeLayerIn (K : Subgroup G) :
     Nat.card (twoPrimeLayerIn K) = Nat.card (CFSG.Assembly.oddCore K) *
       Nat.card (CFSG.layer (K ⧸ CFSG.Assembly.oddCore K)) := by
-  rw [twoPrimeLayerIn, card_map_of_injective K.subtype_injective, card_comap_mk']
+  rw [twoPrimeLayerIn, card_map_of_injective K.subtype_injective, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
 
 theorem le_normalizer_twoPrimeLayerIn (K : Subgroup G) :
     K ≤ normalizer (twoPrimeLayerIn K : Set G) := by
@@ -99,7 +82,7 @@ theorem le_normalizer_twoPrimeLayerIn (K : Subgroup G) :
   have : ((CFSG.layer (K ⧸ CFSG.Assembly.oddCore K)).comap
       (QuotientGroup.mk' (CFSG.Assembly.oddCore K))).Normal :=
     Subgroup.Normal.comap inferInstance _
-  exact le_normalizer_map_subtype_of_normal K _
+  exact uc22s218_le_normalizer_map_subtype K _
 
 variable [Finite G]
 
@@ -119,7 +102,7 @@ theorem mem_sup_of_mk_mem {K R : Subgroup G} {k : G} (hk : k ∈ K)
   have hmem : r⁻¹ * ⟨k, hk⟩ ∈ CFSG.Assembly.oddCore K := QuotientGroup.eq.mp hrk
   have hk' : k = (r : G) * ((r⁻¹ * ⟨k, hk⟩ : K) : G) := by simp
   rw [hk']
-  exact mul_mem (mem_sup_right (mem_subgroupOf.mp hr)) (mem_sup_left ⟨_, hmem, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.mp hr)) (Subgroup.mem_sup_left ⟨_, hmem, rfl⟩)
 
 theorem twoElements_le_of_layer_eq_bot {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hRe : IsElemAbelian 2 R) (hL : CFSG.layer (K ⧸ CFSG.Assembly.oddCore K) = ⊥) :
@@ -152,14 +135,14 @@ theorem twoElements_le_of_layer_eq_bot {K R : Subgroup G} (hR : IsSylowOf 2 R K)
   intro k hk n hkn
   apply mem_sup_of_mk_mem hk
   rw [← hS]
-  have hz := isPGroup_zpowers_of_pow_eq_one
-    (x := QuotientGroup.mk' N (⟨k, hk⟩ : K)) (n := n) (by
+  have hz := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two
+    (a := QuotientGroup.mk' N (⟨k, hk⟩ : K)) (k := n) (by
       rw [← map_pow]
       have : (⟨k, hk⟩ : K) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hkn)
       rw [this, map_one])
   have heq := S.maximal_isPGroup.eq_of_ge (hz.to_sup_of_normal_right S.isPGroup) le_sup_right
   rw [← heq]
-  exact mem_sup_left (mem_zpowers _)
+  exact Subgroup.mem_sup_left (mem_zpowers _)
 
 theorem twoElements_le_of_sq_mem {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hsq : ∀ k ∈ oUpperTwoPrime K, k ^ 2 ∈ oddCoreIn K) :
@@ -170,7 +153,7 @@ theorem twoElements_le_of_sq_mem {K R : Subgroup G} (hR : IsSylowOf 2 R K)
   set M := ((oUpperTwoPrime K).subgroupOf K).map (QuotientGroup.mk' N) with hM
   have hMn : M.Normal := by
     have : ((oUpperTwoPrime K).subgroupOf K).Normal :=
-      (normal_subgroupOf_iff_le_normalizer (oUpperTwoPrime_le K)).mpr
+      (normal_subgroupOf_iff_le_normalizer (AS81.oUpper_le' K)).mpr
         ((le_normalizer).trans (normalizer_le_normalizer_oUpperTwoPrime K))
     exact this.map _ (QuotientGroup.mk'_surjective N)
   have hMp : IsPGroup 2 M := by
@@ -212,3 +195,26 @@ theorem false_of_pRank_twoPrimeLayerIn_eq_one {K R : Subgroup G} (hR : IsSylowOf
   omega
 
 end CFSG.ComponentClassification.AS76b
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA
+open CFSG.ComponentClassification.AS76b (oUpperTwoPrime mem_oUpperTwoPrime
+  normalizer_le_normalizer_oUpperTwoPrime)
+variable {G : Type} [Group G] {K : Subgroup G}
+
+omit [Group G] in
+public theorem le_oUpperTwoPrime_of_isPGroup {G : Type} [Group G] {K P : Subgroup G} (hPK : P ≤ K)
+    (hP : IsPGroup 2 P) : P ≤ oUpperTwoPrime K := fun x hx => by
+  obtain ⟨m, hm⟩ := hP ⟨x, hx⟩
+  exact mem_oUpperTwoPrime (hPK hx) (n := m) (by simpa using congrArg Subtype.val hm)
+
+end CFSG.CGT.PushingUpLit.SolKNA
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ComponentClassification.AS76b
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {T : Type} [Group T]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUniquePair
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section Twist
 
 variable {G : Type*} [Group G] {t : G} {D : Subgroup G}
-
-theorem swapParam_flip_injective (P : SwapParam t D) (hinj : Function.Injective P.Ψ) :
-    Function.Injective P.flip.Ψ :=
-  hinj.comp (MulEquiv.prodComm : D × D ≃* D × D).injective
-
-theorem swapParam_flip_range (P : SwapParam t D) : P.flip.Ψ.range = P.Ψ.range := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, b⟩, rfl⟩
-    exact ⟨(b, a), rfl⟩
-  · rintro ⟨⟨a, b⟩, rfl⟩
-    exact ⟨(b, a), rfl⟩
 
 theorem swapParam_twist_one (P : SwapParam t D) : P.twist 1 = P := by
   rw [SeitzQ2.SwapParam.twist, ite_eq_left rfl]
@@ -85,15 +74,6 @@ end Coherent
 section FinThree
 
 variable {G : Type*} [Group G]
-
-theorem iSup_fin_three_subgroup (f : Fin 3 → Subgroup G) : ⨆ k, f k = f 0 ⊔ f 1 ⊔ f 2 := by
-  apply le_antisymm
-  · refine iSup_le fun k => ?_
-    fin_cases k
-    · exact le_sup_left.trans le_sup_left
-    · exact le_sup_right.trans le_sup_left
-    · exact le_sup_right
-  · exact sup_le (sup_le (le_iSup f 0) (le_iSup f 1)) (le_iSup f 2)
 
 theorem sup_three_sup_three_subgroup (a b c a' b' c' : Subgroup G) :
     a ⊔ b ⊔ c ⊔ (a' ⊔ b' ⊔ c') = a ⊔ a' ⊔ (b ⊔ b') ⊔ (c ⊔ c') := by

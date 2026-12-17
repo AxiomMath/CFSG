@@ -18,7 +18,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   else []
 
 theorem cell_D7_b0 :
-    GGResQTwoShapeCoverage (CartanMatrix.D 7) 0 (GGResIDisp.D7.shapes_D7_b0) (wits_D7_b0) := by
+    GGResQTwoShapeCoverage ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 0
+        (GGResIDisp.D7.shapes_D7_b0) (wits_D7_b0) := by
   intro s hs
   simp only [GGResIDisp.D7.shapes_D7_b0, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl

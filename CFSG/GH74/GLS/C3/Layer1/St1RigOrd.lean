@@ -103,12 +103,6 @@ theorem centralizes_of_mem_CxK {t q : G} {K' : Subgroup G}
   have := map_eq_of_mem_cSec hK' hq (Subgroup.mem_inf.mp hqC).2 m hm
   simpa [sbar, map_mul, map_inv] using this
 
-theorem pRank_of_isSylowOf {Q C : Subgroup G} (h : IsSylowOf 2 Q C) :
-    pRank 2 ↥Q = pRank 2 ↥C := by
-  obtain ⟨T, rfl⟩ := h
-  rw [pRank_two_subgroup_eq_open, pRank_two_subgroup_eq_open]
-  exact CFSG.ProperTwoGeneratedCore.sylow_image_two_rank_eq C T
-
 theorem isTwoTerminal_of_noDiag_of_immediate {x : G} {K : Subgroup G}
     (hILo : IsILo 2 x K)
     (hrig_imm : ∀ (t : G) (K' : Subgroup G), PumpUpLT 2 x K t K' →
@@ -137,7 +131,7 @@ theorem isTwoTerminal_of_noDiag_of_immediate {x : G} {K : Subgroup G}
       rw [← hvert] at hw
       exact hcent q hqY hqC w hw
     have hQcard : Nat.card ↥Q = 2 ^ sylVal x K := hQ.card_eq
-    have hrkQ : pRank 2 ↥Q = pRank 2 ↥(CxK x K) := pRank_of_isSylowOf hQ
+    have hrkQ : pRank 2 ↥Q = pRank 2 ↥(CxK x K) := pRank_eq_of_isSylowOf hQ
     have hQrk : pRank 2 ↥Q ≤ pRank 2 ↥(CxK x' K') := by
       rw [pRank_two_subgroup_eq_open, pRank_two_subgroup_eq_open]
       exact CFSG.SectionRank.pRank_mono Nat.one_lt_two hQle

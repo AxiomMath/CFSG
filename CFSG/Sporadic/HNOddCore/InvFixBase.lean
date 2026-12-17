@@ -2,14 +2,14 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.InvDefs
-public import CFSG.Sporadic.HNOddCore.XCheckBase
-public import CFSG.Sporadic.HNOddCore.DCheckBase
 public import CFSG.Sporadic.HNOddCore.Restrict
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.Finset.Card
+public meta import Certificates.Kernel.SporSch.HN.CTab
 
 @[expose] public noncomputable section
 
@@ -17,24 +17,6 @@ namespace CFSG.Sporadic.HNOddCore
 
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native CFSG.Sporadic.F5.Native Equiv
-
-theorem isChain_of_zip_tail' : ∀ {L : List ℕ}, (∀ p ∈ L.zip L.tail, p.1 < p.2) →
-    L.IsChain (· < ·)
-  | [], _ => List.isChain_nil
-  | [_], _ => List.isChain_singleton _
-  | a :: b :: L, h => by
-    rw [List.isChain_cons]
-    refine ⟨fun y hy => ?_, isChain_of_zip_tail' fun p hp => h p ?_⟩
-    · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-      subst hy
-      exact h (a, b) (by simp)
-    · rw [List.tail_cons, List.zip_cons_cons]
-      exact List.mem_cons_of_mem _ hp
-
-theorem card_filter_range_eq_countP' (n : ℕ) (p : ℕ → Prop) [DecidablePred p] :
-    ((Finset.range n).filter p).card = (List.range n).countP fun i => decide (p i) := by
-  rw [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card, List.countP_eq_length_filter]
 
 theorem fixList_spec {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)} {L : List ℕ} (hrep : PRep n t g)
     (h : fixListOK n t L = true) :
@@ -44,14 +26,14 @@ theorem fixList_spec {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)} {L : List ℕ}
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hsort, hfix⟩, hcount⟩ := h
   have hnodup : L.Nodup :=
-    ((isChain_of_zip_tail' hsort).pairwise).imp fun h => ne_of_lt h
+    ((isChain_of_zip_tail hsort).pairwise).imp fun h => ne_of_lt h
   have hfixed : ∀ x : Fin n, g x = x ↔ t[x.val]! = x.val := by
     intro x
     rw [hrep x]
     exact ⟨fun e => by rw [e], fun e => Fin.ext e⟩
   set S := (Finset.range n).filter fun i => t[i]! = i
   have hS : S.card = L.length := by
-    rw [card_filter_range_eq_countP', ← hcount]
+    rw [card_filter_range_eq_countP, ← hcount]
     congr 1
   have hsub : L.toFinset ⊆ S := by
     intro x hx
@@ -82,10 +64,5 @@ theorem fixList_spec {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)} {L : List ℕ}
 theorem card_fix_eq {n : ℕ} {g : Perm (Fin n)} :
     Nat.card {x : Fin n // g x = x} = (Finset.univ.filter fun x : Fin n => g x = x).card := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-theorem cTab_eq : cTab hnsData.n (natTab (hnsData.orbit ()).alpha) (natTab (hnsData.orbit ()).beta)
-    hStrongArr = cRec := by
-  rw [cRec_eq, cABTab_eq, kTab_eq, wTab_eq, dTab_eq, uTab_eq, parTab_eq]
-  rfl
 
 end CFSG.Sporadic.HNOddCore

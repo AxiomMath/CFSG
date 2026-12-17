@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2610Local
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2610Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCore
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs95
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,28 +19,6 @@ open CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_zpowers_eq_bot {H : Type} [Group H] [Finite H] {E : Subgroup H} {x : H} (hx3 : orderOf x = 3)
-    (hxE : x ∉ E) : E ⊓ Subgroup.zpowers x = ⊥ := by
-  classical
-  rw [eq_bot_iff]
-  rintro g ⟨hgE, hgx⟩
-  rw [Subgroup.mem_bot]
-  by_contra hg1
-  have hdvd : orderOf g ∣ 3 := by
-    rw [← hx3]
-    exact orderOf_dvd_of_mem_zpowers hgx
-  have hord : orderOf g = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hg1
-    · exact h
-  apply hxE
-  have hle : Subgroup.zpowers g ≤ Subgroup.zpowers x := Subgroup.zpowers_le.2 hgx
-  have hcard : Nat.card ↥(Subgroup.zpowers x) ≤ Nat.card ↥(Subgroup.zpowers g) := by
-    rw [Nat.card_zpowers, Nat.card_zpowers, hord, hx3]
-  have heq : Subgroup.zpowers g = Subgroup.zpowers x := Subgroup.eq_of_le_of_card_ge hle hcard
-  have hxg : x ∈ Subgroup.zpowers g := heq ▸ Subgroup.mem_zpowers x
-  exact (Subgroup.zpowers_le.2 hgE) hxg
 
 theorem psi_ne_one_of_pow {p : ℕ} (hp : p.Prime) {L : Subgroup G} {y : NL L} (hy : y ^ p = 1)
     (hy1 : y ≠ 1) : psi p L y ≠ 1 := by
@@ -54,7 +36,7 @@ theorem isElemAbelian_Ev {p : ℕ} {L E : Subgroup G} (hE : IsElemAbelian p E) :
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
   · apply Subtype.ext
     apply Subtype.ext
-    exact isElemAbelian_commute hE ((mem_Ev (L := L) (a : NL L)).1 a.2)
+    exact RankThreeUC.S15.tiPair_comm hE ((mem_Ev (L := L) (a : NL L)).1 a.2)
       ((mem_Ev (L := L) (b : NL L)).1 b.2)
   · apply Subtype.ext
     exact hE.2 _ ((mem_Ev (L := L) a).1 ha)
@@ -72,18 +54,6 @@ theorem Ev_map_subtype (L E : Subgroup G) (hE : E ≤ Subgroup.normalizer (L : S
 omit [Finite G] in
 theorem Ev_mono {L E F : Subgroup G} (h : E ≤ F) : Ev L E ≤ Ev L F := fun x hx =>
   (mem_Ev x).2 (h ((mem_Ev x).1 hx))
-
-theorem isElemAbelian_map_hom {H K : Type} [Group H] [Group K] {p : ℕ} (f : H →* K) {E : Subgroup H}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · apply Subtype.ext
-    obtain ⟨x, hx, hxa⟩ := (Subgroup.mem_map).1 a.2
-    obtain ⟨y, hy, hyb⟩ := (Subgroup.mem_map).1 b.2
-    change (a : K) * (b : K) = (b : K) * (a : K)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, isElemAbelian_commute hE hx hy]
-  · intro w hw
-    obtain ⟨x, hx, hxw⟩ := (Subgroup.mem_map).1 hw
-    rw [← hxw, ← map_pow, hE.2 x hx, map_one]
 
 omit [Finite G] in
 theorem Yv_map_subtype {L : Subgroup G} (E : Subgroup (NL L)) :
@@ -121,26 +91,13 @@ theorem coprime_inf_ker_psi (p : ℕ) [Fact p.Prime] (L : Subgroup G) (A : Subgr
   exact (Nat.Coprime.coprime_dvd_left (Subgroup.card_dvd_of_le inf_le_right)
     (coprime_card_Np p L).symm).symm
 
-omit [Finite G] in
-theorem exists_comp_of_layer_ne_bot {p : ℕ} {X : Subgroup G} (h : GLAPLayer p X ≠ ⊥) :
-    ∃ J : Subgroup G, GLAPComponent p X J := by
-  by_contra hno
-  push Not at hno
-  apply h
-  have hempty : {J : Subgroup G | GLAPComponent p X J} = ∅ := by
-    ext J
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    exact hno J
-  show sSup {J : Subgroup G | GLAPComponent p X J} = ⊥
-  rw [hempty, sSup_empty]
-
 theorem layer_ne_bot_of_comp {p : ℕ} (hp : p.Prime) {X J : Subgroup G} (hJ : GLAPComponent p X J) :
     GLAPLayer p X ≠ ⊥ := by
   intro hbot
   have hle : J ≤ GLAPLayer p X := le_sSup hJ
   rw [hbot, le_bot_iff] at hle
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hJ
-  obtain ⟨a, b, hab⟩ := isQuasisimple_nontrivial hq
+  obtain ⟨a, b, hab⟩ := ComponentClassification.Quasisimple.nontrivial hq
   apply hab
   subst hle
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
@@ -193,26 +150,6 @@ theorem inf_centralizer_K_eq_zpowers {L B : Subgroup G} {x : G}
       (psi_mem_centralizer_iff _).2 (fun l hl => hxB.2.2 l hl)
     exact Subgroup.mem_inf.2 ⟨zpow_mem (Subgroup.mem_map_of_mem _ hxE) k,
       zpow_mem hxcent k⟩
-
-theorem mem_normalizer_of_comm {N : Type} [Group N] {H : Subgroup N} {g : N}
-    (hg : ∀ h ∈ H, g * h = h * g) : g ∈ Subgroup.normalizer (H : Set N) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : g * h * g⁻¹ = h := by rw [hg h hh]; group
-    rw [e]
-    exact hh
-  · intro hh
-    have hc : g * (g * h * g⁻¹) = (g * h * g⁻¹) * g := hg _ hh
-    have e : h = g⁻¹ * (g * h * g⁻¹) * g := by group
-    rw [e]
-    have e2 : g⁻¹ * (g * h * g⁻¹) * g = g * h * g⁻¹ := by
-      calc g⁻¹ * (g * h * g⁻¹) * g = g⁻¹ * ((g * h * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * h * g⁻¹)) := by rw [hc.symm]
-        _ = g * h * g⁻¹ := by group
-    rw [e2]
-    exact hh
 
 theorem map_zpowers_eq {H N : Type} [Group H] [Group N] (f : H →* N) (z : H) :
     (Subgroup.zpowers z).map f = Subgroup.zpowers (f z) := by
@@ -268,7 +205,7 @@ theorem layer_mono {L : Subgroup G} (hLB : LBalanceAt (Gam 3 L) 3)
     intro h hh
     obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.1 hh
     obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hf
-    rw [← map_mul, ← map_mul, isElemAbelian_commute hEel (hDE hd) he]
+    rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hEel (hDE hd) he]
   · exact IsPGroup.iff_card.2 ⟨3, by rw [card_map_psi Nat.prime_three E hEel hcop, hEcard]⟩
   · intro f _
     rw [Subgroup.normalizer_eq_top (Kgrp 3 L)]
@@ -315,7 +252,7 @@ theorem comp_of_layer {Q : TauCeti.CFSGIndex → Prop} (hfact : FactShape Q) {L 
   have hker : Nat.card ↥((E.map (psi 3 L)) ⊓ Subgroup.centralizer ((Kgrp 3 L : Subgroup (Gam 3 L)) : Set (Gam 3 L))) = 3 := by
     rw [inf_centralizer_K_eq_zpowers hxN hBx hBN E hEB hxE, Nat.card_zpowers,
       orderOf_eq_prime hpsi hpsi1]
-  obtain ⟨J', hJ'⟩ := exists_comp_of_layer_ne_bot hlayer
+  obtain ⟨J', hJ'⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hlayer
   rw [← map_inf_centralizer_eq hp E hEp hcop] at hJ'
   obtain ⟨Jv, hJv, -⟩ := exists_glaPComponent_map_eq hp (psi 3 L) (coprime_inf_ker_psi 3 L _) hJ'
   have hJG := glaPComponent_map hp (Subgroup.subtype (Subgroup.normalizer (L : Set G)))
@@ -333,7 +270,7 @@ theorem comp_of_layer {Q : TauCeti.CFSGIndex → Prop} (hfact : FactShape Q) {L 
   have e_ps : PSimple 3 (Jv.map (Subgroup.subtype (Subgroup.normalizer (L : Set G)))) ≃*
       PSimple 3 (Jv.map (psi 3 L)) := quotCenterCongr (e1.trans e2)
   exact ⟨Jv.map (Subgroup.subtype (Subgroup.normalizer (L : Set G))), hJG,
-    fun h => hnot (catalogIs_of_mulEquiv e_ps h)⟩
+    fun h => hnot (I2018.catalogIs_congr' e_ps h)⟩
 
 theorem exists_D {H : Type} [Group H] [Finite H] {E₀ : Subgroup H}
     (hcard : Nat.card ↥E₀ = 3 ^ 3) : ∃ D : Subgroup H, D ≤ E₀ ∧ Nat.card ↥D = 3 ^ 2 := by
@@ -367,10 +304,10 @@ theorem core {Q : TauCeti.CFSGIndex → Prop} (hfact : FactShape Q)
     show sSup {J : Subgroup G | GLAPComponent 3 (L ⊓ Subgroup.centralizer (E₀ : Set G)) J} = ⊥
     rw [hempty, sSup_empty]
   have hK_qs : CFSG.Open.IsQuasisimple ↥(Kgrp 3 L) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (pQuotEquivK 3 L)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (pQuotEquivK 3 L)
       (isQuasisimple_pQuot_of_glaPComponent hp hL)
   have hK_cat : catalogIs (↥(Kgrp 3 L) ⧸ Subgroup.center ↥(Kgrp 3 L)) Q :=
-    catalogIs_of_mulEquiv (quotCenterCongr (pQuotEquivK 3 L)) hQ
+    I2018.catalogIs_congr' (quotCenterCongr (pQuotEquivK 3 L)) hQ
   have hLk : CFSG.Open.IsKGroup ↥L :=
     hX.of_injective (Subgroup.inclusion hL.1) (Subgroup.inclusion_injective _)
   have hPQ : CFSG.Open.IsKGroup (↥L ⧸ GLAPPrimeCore 3 ↥L) := hLk.quotient (GLAPPrimeCore 3 ↥L)
@@ -413,21 +350,21 @@ theorem core {Q : TauCeti.CFSGIndex → Prop} (hfact : FactShape Q)
       · exact fun h => hx (congrArg Subtype.val h)
     have hx'notin : (⟨x, hxN⟩ : NL L) ∉ Ev L D := fun h => hxE (hDE₀ ((mem_Ev _).1 h))
     have hinf : Ev L D ⊓ Subgroup.zpowers (⟨x, hxN⟩ : NL L) = ⊥ :=
-      inf_zpowers_eq_bot hx'ord hx'notin
+      inf_zpowers_eq_bot_of_not_mem' hx'ord hx'notin
     have hcomm : ∀ h ∈ Ev L B, (⟨x, hxN⟩ : NL L) * h = h * (⟨x, hxN⟩ : NL L) := fun h hh =>
-      isElemAbelian_commute (isElemAbelian_Ev hB) hx'B hh
+      RankThreeUC.S15.tiPair_comm (isElemAbelian_Ev hB) hx'B hh
     have hnorm : Subgroup.zpowers (⟨x, hxN⟩ : NL L) ≤ Subgroup.normalizer (Ev L D : Set (NL L)) := by
       rw [Subgroup.zpowers_le]
-      exact mem_normalizer_of_comm fun h hh => hcomm h (hDvB hh)
+      exact normalizer_of_commute fun h hh => hcomm h (hDvB hh)
     have hcard_sup : Nat.card ↥(Ev L D ⊔ Subgroup.zpowers (⟨x, hxN⟩ : NL L)) = 3 ^ 3 := by
-      have key := card_sup_mul_card_inf_of_le_normalizer hnorm
+      have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
       rw [hinf, Subgroup.card_bot, hDv_card, Nat.card_zpowers, hx'ord] at key
       norm_num at key
       omega
     have hE_le : Ev L D ⊔ Subgroup.zpowers (⟨x, hxN⟩ : NL L) ≤ Ev L B :=
       sup_le hDvB (Subgroup.zpowers_le.2 hx'B)
     have hE_el : IsElemAbelian 3 (Ev L D ⊔ Subgroup.zpowers (⟨x, hxN⟩ : NL L)) :=
-      isElemAbelian_mono (isElemAbelian_Ev hB) hE_le
+      MovingAround.l1110_isElemAbelian_of_le (isElemAbelian_Ev hB) hE_le
     have hxE' : (⟨x, hxN⟩ : NL L) ∈ Ev L D ⊔ Subgroup.zpowers (⟨x, hxN⟩ : NL L) :=
       Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     have hxcent : psi 3 L ⟨x, hxN⟩ ∈
@@ -459,7 +396,7 @@ theorem core {Q : TauCeti.CFSGIndex → Prop} (hfact : FactShape Q)
     refine ⟨(Ev L D ⊔ Subgroup.zpowers (⟨x, hxN⟩ : NL L)).map
       (Subgroup.subtype (Subgroup.normalizer (L : Set G))), ?_, ?_, ?_, ?_, J, hJ, hJn⟩
     · exact (Subgroup.map_mono hE_le).trans (Ev_map_subtype L B hBN).le
-    · exact isElemAbelian_map_hom _ hE_el
+    · exact S9.l94t_isElemAbelian_map _ hE_el
     · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
       exact hcard_sup
     · rw [hBx]

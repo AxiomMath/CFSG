@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoLeviSection
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -27,8 +30,8 @@ theorem leviA6Free_holds :
   intro X _ _ t n f hfam hmodel S P hP hNS hTits Y hYP φ hφ
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := isSimpleGroup_alt6
   exact false_of_char2LeviFamily_of_surjective (H := alternatingGroup (Fin 6))
-    exists_noncomm_alt6 ⟨a6Four, ⟨2, a6Four_pow_four⟩, a6Four_sq_ne_one⟩
-    (by rw [card_alt6]; norm_num) (by rw [card_alt6]; norm_num)
+    LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian ⟨a6Four, ⟨2, a6Four_pow_four⟩, a6Four_sq_ne_one⟩
+    (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num) (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     hfam hmodel S hP hNS hTits hYP φ hφ
 
 end CFSG.Quasithin.H13.K1262Two

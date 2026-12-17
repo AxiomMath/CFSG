@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGL281Act
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGL281Cent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 
 public section
 
@@ -16,14 +17,9 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem fg_isSimpleGroup_oddCore_l281 [Finite G] {L : Subgroup G} (h : IsL281 L) :
-    IsSimpleGroup (L ⧸ oddCore L) :=
-  (CFSG.LieType.Simplicity.fam_classical_converse (L ⧸ oddCore L)
-    ⟨.PSL, 2, 3, 4, h.statedClassicalModel_of_ne_zero (by norm_num : (2 : ℕ) ≠ 0)⟩).2.2
-
 theorem fg_center_eq_oddCore_l281 [Finite G] {L : Subgroup G} (hq : IsQuasisimple L)
     (h : IsL281 L) : center ↥L = oddCore ↥L :=
-  center_eq_oddCore_of_simple hq (fg_isSimpleGroup_oddCore_l281 h)
+  center_eq_oddCore_of_simple hq (simple_oddCore_of_l281 h)
 
 theorem fg_exists_psl_of_l281 [Finite G] {L : Subgroup G} (hq : IsQuasisimple L)
     (h : IsL281 L) :

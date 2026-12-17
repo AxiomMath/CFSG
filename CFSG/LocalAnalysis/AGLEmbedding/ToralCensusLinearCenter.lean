@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.GKFCover
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -84,16 +86,6 @@ theorem exceptionalOrders_psl_two_dvd (n f : ℕ) :
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
   split <;> first | omega | norm_num
 
-theorem card_multiplicative_zmod_eq (k : ℕ) : Nat.card (Multiplicative (ZMod k)) = k := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
-theorem exists_mul_ne_mul_of_perfect_nontrivial (X : Type*) [Group X] [Nontrivial X]
-    [Group.IsPerfect X] :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact Group.IsPerfect.not_isSolvable X (Group.isSolvable_of_comm hcon)
-
 end ToralCensus
 
 open ToralCensus in
@@ -116,8 +108,8 @@ theorem oddCenterLinear_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) :
     (MulEquiv.refl (↥L ⧸ Subgroup.center ↥L))
   rw [← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv,
     Nat.card_congr g.toEquiv, Nat.card_prod, Nat.card_prod, Nat.card_prod,
-    card_multiplicative_zmod_eq, card_multiplicative_zmod_eq, card_multiplicative_zmod_eq,
-    card_multiplicative_zmod_eq] at hdvd
+    card_multiplicative_zmod, card_multiplicative_zmod, card_multiplicative_zmod,
+    card_multiplicative_zmod] at hdvd
   have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSL n 2 f =
       (Nat.gcd n (2 ^ (f : ℕ) - 1), 1) := rfl
   rw [hgen, mul_one] at hdvd

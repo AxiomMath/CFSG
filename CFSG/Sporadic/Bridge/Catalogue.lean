@@ -26,6 +26,7 @@ public import CFSG.Sporadic.Presentation.Co2Exact
 public import CFSG.Sporadic.Bridge.Fi22Surj
 public import CFSG.Sporadic.Bridge.BBound
 public import CFSG.Sporadic.Presentation.McLExact
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -34,35 +35,19 @@ namespace CFSG.Sporadic.Bridge
 theorem sporadicRep_iff_tauCeti (G : Type) [Group G] :
     Models.SporadicRep G ↔ ∃ s : TauCeti.SporadicName, Nonempty (G ≃* s.Group) := Iff.rfl
 
-theorem nonempty_carrier_mulEquiv_group
-    (s : TauCeti.SporadicName) :
-    Nonempty (Blueprint.NativeSporadic.Carrier s ≃* s.Group) := by
-  cases s
-  case M11 => exact M11.nonempty_mulEquiv
-  case M12 => exact M12.nonempty_mulEquiv
-  case M22 => exact M22.nonempty_mulEquiv
-  case J1 => exact J1.nonempty_mulEquiv
-  case J2 => exact J2.nonempty_mulEquiv
-  case ONan => exact ON.nonempty_mulEquiv
-  case M23 => exact M23.nonempty_mulEquiv
-  case Fi23 => exact Fi23.nonempty_mulEquiv
-  case Co3 => exact Co3.nonempty_mulEquiv
-  case HN => exact HN.nonempty_mulEquiv
-  case J3 => exact J3.nonempty_mulEquiv
-  case Suz => exact Suz.nonempty_mulEquiv
-  case Co1 => exact Co1.nonempty_mulEquiv
-  case HS => exact HS.nonempty_mulEquiv
-  case M24 => exact M24.nonempty_mulEquiv
-  case Fi24Prime => exact Fi24.nonempty_mulEquiv
-  case Ly => exact Ly.nonempty_mulEquiv
-  case He => exact He.nonempty_mulEquiv
-  case Th => exact Th.nonempty_mulEquiv
-  case J4 => exact J4.nonempty_mulEquiv
-  case McL => exact McL.nonempty_mulEquiv
-  case Ru => exact Ru.nonempty_mulEquiv
-  case Co2 => exact Co2.nonempty_mulEquiv
-  case Fi22 => exact Fi22.nonempty_mulEquiv
-  case B => exact B.nonempty_mulEquiv
-  case M => exact Y443.nonempty_mulEquiv
-
 end CFSG.Sporadic.Bridge
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.BMRows
+open CFSG.Blueprint
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem isKGroup_carrier_of_mulEquiv {T : Type} [Group T] (hT : CFSG.Open.IsKGroup T)
+    {s : TauCeti.SporadicName} (e : T ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
+    CFSG.Open.IsKGroup (NativeSporadic.Carrier s) := by
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
+  exact hT.of_surjective (e.trans b.symm).toMonoidHom (e.trans b.symm).surjective
+
+end CFSG.HardMathSupport.Dickson.BMRows

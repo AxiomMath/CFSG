@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzC4S8CComm
 public import CFSG.Quasithin.EmptyFaithful.SzC4S8CMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -161,7 +162,7 @@ theorem rigid_core (hF : Fintype.card F = 2) {α : ↥L →* ↥(StatedSL 3 F)}
         Nat.card (Multiplicative (Fin 1 → Fin 3 → F)) :=
       card_monoidHom_le (p := 2) (fun a b => mul_comm a b)
         (fun a => by rw [pow_two]; exact mul_self_eq_one hF a)
-        (card_zpowers_two hc2 hc1)
+        (card_zpowers_of_involution hc2 hc1)
     omega
   intro q hq
   exact (Subgroup.mem_centralizer_iff.mp hxZ.2 q hq).symm

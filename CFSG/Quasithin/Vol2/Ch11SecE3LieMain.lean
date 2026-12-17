@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE3LieL2Up
 public import CFSG.Quasithin.Vol2.Ch11SecE3LieSzLow
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
 public import CFSG.Quasithin.Vol2.Ch11SecBNPLie
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -60,7 +61,7 @@ theorem nParam_eq_of_typeLie (hC : E114LieCited) {T : Subgroup G} (hSQ : SQTKGro
       subst h1n
       refine le_antisymm (h1 (Or.inl h)) ?_
       exact one_le_nParam_of_not_odd (not_odd_of_card (H := CFSG.generalizedFitting G)
-        (Or.inl (CFSG.QuasithinUnique.Id2519.card_of_psl_three_two h)))
+        (Or.inl (StatedAPI.card_of_statedClassicalModel_psl_three_two h)))
     · exact hC G T hSQ hFs hT hFT n hn2 (Or.inr (Or.inl h))
   · exact hC G T hSQ hFs hT hFT n (two_le_of_isPSU_or_isPSp4 (Or.inr h)) (Or.inr (Or.inr h))
   · refine le_antisymm (h1 (Or.inr h)) ?_

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.G23Ctx.Inversion
 public import CFSG.Quasithin.Recognition.G23Ctx.Sylow
 public import CFSG.GH74.QTGen4.Recog.G23.MLettersI
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -144,11 +146,11 @@ theorem Cfg.oddCore_G [Finite G] (c : Cfg G T H H₁ H₂ M z) {N : Subgroup G} 
   obtain ⟨m₂, -, hm₂⟩ := G23Two.exists_conj_eq c.two hzV c.isZ.ne_one hazV haz1
   have hnorm : ∀ t : G, ∀ n ∈ N, t * n * t⁻¹ ∈ N := fun t n hn => hN.conj_mem n hn t
   have hz_inv : ∀ n ∈ N, z * n * z⁻¹ = n⁻¹ := by
-    refine fpf_inverts (by simpa using hzz) (hnorm z) fun n hn hfn => ?_
+    refine eq_inv_of_forall_ne (by simpa using hzz) (hnorm z) fun n hn hfn => ?_
     exact (hfix 1 n hn (by simpa using hfn))
   have ha_inv : ∀ n ∈ N, a * n * a⁻¹ = n⁻¹ := by
     have haa : a * a = 1 := ha2
-    refine fpf_inverts haa (hnorm a) fun n hn hfn => ?_
+    refine eq_inv_of_forall_ne haa (hnorm a) fun n hn hfn => ?_
     exact hfix m₁ n hn (by rw [hm₁]; exact hfn)
   rw [Subgroup.eq_bot_iff_forall]
   intro n hn
@@ -158,7 +160,7 @@ theorem Cfg.oddCore_G [Finite G] (c : Cfg G T H H₁ H₂ M z) {N : Subgroup G} 
     simp
   have hazaz : (a * z) * (a * z) = 1 := G23Two.sq_fitting c.two hazV
   have h2 : ∀ n ∈ N, (a * z) * n * (a * z)⁻¹ = n⁻¹ := by
-    refine fpf_inverts hazaz (hnorm _) fun n hn hfn => ?_
+    refine eq_inv_of_forall_ne hazaz (hnorm _) fun n hn hfn => ?_
     exact hfix m₂ n hn (by rw [hm₂]; exact hfn)
   have hnn : n * n = 1 := by
     have h3 : n = n⁻¹ := h1.symm.trans (h2 n hn)
@@ -264,7 +266,7 @@ theorem Cfg.M_le [Finite G] (c : Cfg G T H H₁ H₂ M z) {N : Subgroup G} (hN :
     (hzN : z ∈ N) : M ≤ N := by
   have hVN := c.fitting_le hN hzN
   obtain ⟨u, huV, hu1, g, hgT, hgV⟩ := c.exists_conj_not_mem_fitting
-  have : IsSimpleGroup SL(3, ZMod 2) := isSimpleGroup_sl3
+  have : IsSimpleGroup SL(3, ZMod 2) := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact le_of_surj_simple (g23QuotMap c.two) (g23QuotMap_surjective c.two) (g23QuotMap_ker c.two)
     hN hVN (c.tM hgT) (hN.conj_mem u (hVN huV) g) hgV
 

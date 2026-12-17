@@ -35,18 +35,12 @@ theorem internalIntersectionSwap_odd_core {X : Type u} [Group X] {K N : Subgroup
   rw [← h]
   exact (Subgroup.mem_map_iff_mem (internalIntersectionSwap K N).injective).symm
 
-theorem odd_core_of_factorizing_subgroup
-    {X : Type u} [Group X] [Finite X] (B : Subgroup X)
-    (hfactor : CFSG.oddCore X ⊔ B = ⊤) :
-    CFSG.oddCore B = (CFSG.oddCore X).subgroupOf B :=
-  covering_odd_core_eq_kernel_intersection B hfactor
-
 theorem component_factorization_core_intersection
     {X : Type u} [Group X] [Finite X] (K N : Subgroup X)
     (hcore : CFSG.oddCore (K.subgroupOf N) = (CFSG.oddCore N).subgroupOf (K.subgroupOf N))
     (hfactor : CFSG.oddCore K ⊔ N.subgroupOf K = ⊤) :
     (CFSG.oddCore K).map K.subtype ⊓ N = (CFSG.oddCore N).map N.subtype ⊓ K := by
-  have hcoreK := odd_core_of_factorizing_subgroup (N.subgroupOf K) hfactor
+  have hcoreK := FullSylowCoveringObstruction.covering_odd_core_eq_kernel_intersection (N.subgroupOf K) hfactor
   ext g
   constructor
   · rintro ⟨⟨k, hk, rfl⟩, hn⟩

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012P5One
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Sz
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Orth
 public import CFSG.Quasithin.Vol2.Ch10SecA1011
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -19,7 +21,7 @@ theorem not_case_three_of_case_four {n : ℕ} (h4 : Ch10.Case10_1_1Four T L I n)
   obtain ⟨hn, ⟨K, _, _, hK, ⟨e⟩⟩, -⟩ := h4
   rintro ⟨⟨e'⟩, -⟩
   have h1 := (Nat.card_congr e.toEquiv).symm.trans (Nat.card_congr e'.toEquiv)
-  rw [card_SL_two_pow hK, card_SL_three_zmod_two] at h1
+  rw [card_SL_two_pow hK, E9P2.FinL3.card_sl3] at h1
   have h2 : 2 ^ (2 * n) * (4 ^ (2 * n) - 1) = 2 ^ 3 * 21 := h1.trans (by norm_num)
   obtain ⟨h3, -⟩ := two_pow_mul_odd_inj (odd_four_pow_sub_one (by omega)) (by decide) h2
   omega

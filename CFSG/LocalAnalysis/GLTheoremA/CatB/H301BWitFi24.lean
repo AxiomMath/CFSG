@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi24Rank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -59,7 +60,7 @@ private theorem coverWitness_of_spec {Y : Type} [Group Y] [Finite Y]
   have hEe : IsElemAbelian 3 (Ebar.comap π) :=
     ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, hcube⟩
   have hEc : 3 ^ (r + 1) ≤ Nat.card (Ebar.comap π) := by
-    have h := H1420.WitFi24.card_comap_center Ebar
+    have h := EvenSporadicStandard.Induction.Cover.card_comap_mk Ebar
     rw [hZ] at h
     calc 3 ^ (r + 1) = 3 * 3 ^ r := by ring
       _ ≤ 3 * Nat.card Ebar := Nat.mul_le_mul_left 3 hEbar_card
@@ -68,10 +69,10 @@ private theorem coverWitness_of_spec {Y : Type} [Group Y] [Finite Y]
   have hw2 : 2 ∣ orderOf w := by
     by_contra hodd
     obtain ⟨k, hk⟩ : Odd (orderOf w) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 hodd)
-    have hpow := H1420.WitFi24.actsBy_pow D hw (orderOf w + 1)
+    have hpow := R3.actsBy_pow D hw (orderOf w + 1)
     rw [pow_succ, pow_orderOf_eq_one, one_mul, hk,
       show 2 * k + 1 + 1 = 2 * (k + 1) by ring, pow_mul, sq, hA2, one_pow] at hpow
-    exact hA1 (H1420.WitFi24.actsBy_unique D hw hpow)
+    exact hA1 (HardMathSupport.Timmesfeld.SporadicRank.actsBy_unique D hw hpow)
   set u := w ^ (orderOf w / 2) with hu
   have hu2 : orderOf u = 2 := orderOf_pow_orderOf_div (orderOf_pos w).ne' hw2
   have hR : Subgroup.zpowers u ≠ ⊥ := fun h => by
@@ -124,7 +125,7 @@ private theorem coverWitness_of_modCheckV {M V : Type} [Inhabited M] {O : Ops M 
   let D' := DS.map ψ.toMonoidHom ψ.injective
   have hA : D'.NoAlt := fun B hB hinv => noAlt_of_altOK halt B hB hinv
   have hF : D'.NoFun := fun v hv' => noFun_of_funOK hfun v hv'
-  exact coverWitness_of_spec hZ D' hA hF (H1420.WitFi24.actsBy_pow D' (actsBy_g D' j) k) hA2
+  exact coverWitness_of_spec hZ D' hA hF (R3.actsBy_pow D' (actsBy_g D' j) k) hA2
     hA1 v hv hind
 
 end Cert

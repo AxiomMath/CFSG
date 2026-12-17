@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.EmptyFaithful.S146F7
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
 
 public section
 
@@ -23,24 +24,10 @@ theorem twoPart_eq_of_card_eq_odd_mul {X Q : Subgroup G} (hQ : IsPGroup 2 Q) {a 
   have hm0 : m ≠ 0 := fun h0 => hm (h0 ▸ dvd_zero 2)
   have h6 : Nat.card X = m * 2 ^ (a + k) := by rw [hX, hk]; ring
   unfold twoPart
-  rw [h6, Nat.factorization_mul hm0 (by positivity), Finsupp.add_apply,
+  rw [h6, Nat.factorization_mul hm0 (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, hk]
   ring
-
-theorem isPGroup_two_sup_of_le_normalizer {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) (hpA : IsPGroup 2 A) (hpB : IsPGroup 2 B) :
-    IsPGroup 2 ↥(A ⊔ B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨i, hi⟩ := IsPGroup.iff_card.1 hpA
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hpB
-  have h := QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer hA
-  have hdvd : Nat.card (A ⊔ B : Subgroup G) ∣ 2 ^ (i + j) := by
-    refine ⟨Nat.card (A ⊓ B : Subgroup G), ?_⟩
-    rw [pow_add, ← hi, ← hj]
-    exact h.symm
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact IsPGroup.iff_card.2 ⟨m, hm⟩
 
 end Counting
 
@@ -101,7 +88,7 @@ theorem IsDec12.isSylowTwoOf_sup (S : Setting146 G T M) {PQ : Subgroup G}
   have hV'2 : IsPGroup 2 V' := fun x => ⟨1, Subtype.ext (by simpa using hV'.2 x x.2)⟩
   have hV'N : V' ≤ Subgroup.normalizer (Q : Set G) :=
     (hV'H.trans (h.le₁.trans h.le)).trans (le_normalizer_pCoreOf 2 H)
-  have hR2 : IsPGroup 2 ↥(V' ⊔ Q) := isPGroup_two_sup_of_le_normalizer hV'N hV'2 hQ2
+  have hR2 : IsPGroup 2 ↥(V' ⊔ Q) := szN10_isPGroup_sup hV'N hV'2 hQ2
   have hRH₁ : V' ⊔ Q ≤ H₁ := sup_le hV'H h.Q₁
   have hRle : Nat.card ↥(V' ⊔ Q) ≤ 2 * Nat.card Q := by
     have := card_le_twoPart hRH₁ hR2
@@ -155,7 +142,7 @@ theorem IsDec12.isSylowTwoOf_sup (S : Setting146 G T M) {PQ : Subgroup G}
   have htw₀ : twoPart H₀ = 2 ^ 2 * Nat.card Q :=
     twoPart_eq_of_card_eq_odd_mul hQ2 (by norm_num : ¬ 2 ∣ 9) (by rw [hH₀]; ring)
   refine isSylowTwoOf_of_card_eq (sup_le (hRH₁.trans h.le₁) (inf_le_right.trans h.le₂))
-    (isPGroup_two_sup_of_le_normalizer hRT₂N hR2 hT₂.isPGroup) ?_
+    (szN10_isPGroup_sup hRT₂N hR2 hT₂.isPGroup) ?_
   rw [hcardS, htw₀]
   ring
 
@@ -180,7 +167,7 @@ theorem input14617Gamma_proved : Input14617Gamma := by
       have hxH : x ∈ H := hH₁H (hV'H hx)
       refine mem_centralizerMod.mpr ⟨hxH, S.normalizer_Z.ge (hHG hxH), fun v hv => ?_⟩
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-      have hc : Commute w x := isElemAbelian_comm hV' hwV' hx
+      have hc : Commute w x := StandardType.a8nr_comm_of_mem hV' hwV' hx
       have hc' : Commute (w ^ k) x := hc.zpow_left k
       have : x * w ^ k * x⁻¹ * (w ^ k)⁻¹ = 1 := by
         rw [← hc'.eq]

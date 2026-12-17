@@ -26,7 +26,7 @@ private theorem l10se6r_inner_range
     exact h
   have hadj : GGRootNormInner
       ((adjDatum (rootOperatorFamily .E6) (GaloisField 2 f)).rootGroup β) :=
-    ExcInner.ggRootNormInner_adj_E6 hf (mem_adjDatum_roots.2 hβ')
+    ExcInner.l10se6i_inner_root hf (mem_adjDatum_roots.2 hβ')
   let π0 : (ggU .E6 n f).K →* ↥(adjointGroup .E6 (GaloisField 2 f)) :=
     e6Isogeny (GaloisField 2 f)
   have hmapadj : (((ggU .E6 n f).D).rootGroup β).map π0 =

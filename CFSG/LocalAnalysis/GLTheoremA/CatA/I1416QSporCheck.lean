@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCheck
+import Certificates.Kernel.B3S3.HSFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -16,14 +19,14 @@ theorem qcompOK_three_of_card_dvd_360 {Q : Type} [Group Q]
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 360) : QCompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 360 :=
     (three_mul_card_pSimple_dvd_cent hk3 hI.1).trans hk
   have hd : Nat.card (PSimple 3 I) ∣ 3000 :=
     (Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 3) (h3.trans (by norm_num : 360 ∣ 3 * 120))).trans
       (by norm_num)
-  obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (KDSpor.card_eq_sixty_of_dvd_3000 hnab hd)
   exact qtypeOK_A5 (Or.inl rfl) fA
 
@@ -39,7 +42,7 @@ theorem qrow_three_of_check {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine qrow_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -67,7 +70,7 @@ theorem qrow_HS_three
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     I1416QRow .HS 3 := by
-  have h := Certificates.certificate13514
+  have h := CertificateChecks.KernelB3S3.HS.hs_ok
   obtain ⟨hvA, hvB⟩ := check_valid h
   have e : CFSG.Blueprint.NativeSporadic.HS ≃* ↥CFSG.Sporadic.Schreier.hsP :=
     CFSG.Sporadic.Schreier.hsPermEquiv

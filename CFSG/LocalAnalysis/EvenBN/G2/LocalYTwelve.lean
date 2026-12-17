@@ -10,6 +10,10 @@ import CFSG.Walter.J1Props.Elt
 import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.Local
 import CFSG.Dihedral.DisconnectedInvolutionGraph.SimpleGroupReductions
 import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -41,12 +45,6 @@ theorem exists_card_eq_mul_self {X : Type*} [Group X] (A : Subgroup X) [Finite A
   have h1 := φ.ker.card_mul_index
   rw [Subgroup.index_ker, ← hker] at h1
   exact h1.symm
-
-theorem factorization_eight_mul_odd {u : ℕ} (hu : Odd u) : (8 * u).factorization 2 = 3 := by
-  rw [Nat.factorization_mul (by norm_num) (by rintro rfl; simp at hu), Finsupp.add_apply,
-    show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
-    Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h))]
 
 theorem ordRee_eq_eight_mul (m : ℕ) : ∃ u, Odd u ∧ CFSG.Open.ordRee (3 ^ (2 * m + 1)) = 8 * u := by
   set q := 3 ^ (2 * m + 1) with hq
@@ -149,10 +147,10 @@ theorem layer_eq_bot_of_sylow (hW : CFSG.Walter.WalterOrderForm) {X : Type} [Gro
     intro x hxL hxC
     have hmem : (⟨x, hxL⟩ : L) ∈ center L := mem_center_iff.mpr fun y =>
       Subtype.ext ((mem_centralizer_iff.mp hxC) y y.2)
-    rw [CFSG.Walter.center_eq_bot_of_isSimpleGroup hnonab, mem_bot] at hmem
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnonab, mem_bot] at hmem
     exact congrArg Subtype.val hmem
   obtain ⟨Q, hQ⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P
-    (CFSG.Walter.isSubnormal_of_isComponentOf hL)
+    (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hL)
   have hQmem : ∀ x : L, x ∈ (Q : Subgroup L) ↔ (x : X) ∈ (P : Subgroup X) := by
     intro x
     constructor
@@ -312,7 +310,7 @@ theorem false_of_simple_inf_sylow (hW : CFSG.Walter.WalterOrderForm) {X : Type} 
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M.subgroupOf J) with h | h
     · exfalso
       rw [subgroupOf_eq_bot] at h
-      exact hz1 (h.le_bot ⟨mem_sup_right hzP, hzJ⟩)
+      exact hz1 (h.le_bot ⟨Subgroup.mem_sup_right hzP, hzJ⟩)
     · rwa [subgroupOf_eq_top] at h
   have hMM : ⁅M, M⁆ ≤ O := by
     set π := QuotientGroup.mk' O
@@ -329,7 +327,7 @@ theorem false_of_simple_inf_sylow (hW : CFSG.Walter.WalterOrderForm) {X : Type} 
     rwa [QuotientGroup.ker_mk'] at h2
   have hJJ : ⁅J, J⁆ = J := by
     have h1 : commutator J = ⊤ :=
-      (CFSG.DisconnectedInvolutionGraph.Helpers.simple_nonabelian_perfect hJ).commutator_eq_top
+      (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hJ).commutator_eq_top
     have h2 := congrArg (Subgroup.map J.subtype) h1
     rwa [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h2
   have hzO : z ∈ O := hMM (commutator_mono hJM hJM (hJJ.symm ▸ hzJ))

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46R468N1
 public import CFSG.Quasithin.MS93.S46R468C4T
 public import CFSG.Quasithin.MS93.S46R468B3
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_line_of_coord (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
         (Usup (puAmalgam c.pu.le) x ℓ).map
           (MulAut.conj (k : (puAmalgam c.pu.le).Universal)).toMonoidHom := by
       rw [← usup_smul, hkx]
-    rw [hU, mem_map_conj_iff_coord hψ (usup_le_uloc' c.pu hfull hx hxℓ)
+    rw [hU, mem_map_conj_iff_coord hψ (S46.usup_le_uloc c.pu hfull hx hxℓ)
       (mem_usup_iff c.pu c.via h464' hsq hx hxℓ hψ) k y, hk, ← hW, Submodule.map_sup,
       Submodule.map_span, Submodule.map_span, Set.image_singleton, Set.image_singleton,
       Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hAu, hAw]
@@ -108,7 +109,7 @@ theorem exists_third_line (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
       have h1 := hW2
       rw [he, finrank_top, Module.finrank_fin_fun] at h1
       omega
-    obtain ⟨z, -, hz⟩ := IsConcreteLE.exists_of_lt hWt
+    obtain ⟨z, -, hz⟩ := exists_mem_notMem_of_lt hWt
     exact ⟨z, hz⟩
   obtain ⟨w, hwℓ, hwn⟩ : ∃ w, w ∉ Wℓ ∧ w ∉ Wn := by
     obtain ⟨z₁, hz₁⟩ := htop hWℓ2
@@ -127,20 +128,20 @@ theorem exists_third_line (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
       have h1 := finrank_span_singleton (K := F) hu0
       rw [he, hWℓ2] at h1
       omega
-  obtain ⟨a, haℓ, hau⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a, haℓ, hau⟩ := exists_mem_notMem_of_lt hlt
   have hli : ∀ {b : Fin 3 → F}, b ∉ F ∙ u → LinearIndependent F ![u, b] := fun {b} hb =>
     (LinearIndependent.pair_iff' hu0).mpr fun t ht => hb (ht ▸ Submodule.smul_mem _ t
       (Submodule.mem_span_singleton_self u))
   have hwu : w ∉ F ∙ u := fun h => hwℓ (((Submodule.span_singleton_le_iff_mem _ _).mpr huℓ) h)
   obtain ⟨m, hxm, hm⟩ := exists_line_of_coord h464 h465 c hx hxℓ hψs hψ huℓ haℓ (hli hau) (hli hwu)
-  have hUm : Usup (puAmalgam c.pu.le) x m ≤ Uloc c.pu.le L x := usup_le_uloc' c.pu hfull hx hxm
+  have hUm : Usup (puAmalgam c.pu.le) x m ≤ Uloc c.pu.le L x := S46.usup_le_uloc c.pu hfull hx hxm
   refine ⟨m, hxm, fun y hy => ?_, fun he => hwℓ ?_, fun he => hwn ?_⟩
   · have hyU := hPU hy
     exact (hm ⟨y, hyU⟩).mpr (Submodule.mem_sup_left ((hPp ⟨y, hyU⟩).mp hy))
-  · have h1 := (S45.eq_iff_of_natVec_iff hψ hUm (usup_le_uloc' c.pu hfull hx hxℓ) hm hmℓ).mp he
+  · have h1 := (S45.eq_iff_of_natVec_iff hψ hUm (S46.usup_le_uloc c.pu hfull hx hxℓ) hm hmℓ).mp he
     rw [hWℓ, ← h1]
     exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self w)
-  · have h1 := (S45.eq_iff_of_natVec_iff hψ hUm (usup_le_uloc' c.pu hfull hx hxn) hm hmn).mp he
+  · have h1 := (S45.eq_iff_of_natVec_iff hψ hUm (S46.usup_le_uloc c.pu hfull hx hxn) hm hmn).mp he
     rw [hWn, ← h1]
     exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self w)
 
@@ -181,7 +182,7 @@ theorem commutator_pencil_le_vv_of_key (h464 : I464) (h465 : I465) (h466a : I466
           (Subgroup.inv_mem _ ha') }
   have hVx : ∀ {n}, (puAmalgam c.pu.le).treeGraph.Adj x n →
       Vv (puAmalgam c.pu.le) n ≤ Qv _ x := fun hxn =>
-    (I466b.vv_le_vv_of_adj c.pu hx hxn).trans (vv_le_qv c.pu hb hx)
+    (I467.vv_adj_le_vv c.pu hx hxn).trans (vv_le_qv c.pu hb hx)
   have hle : Vv (puAmalgam c.pu.le) m ⊔ Vv _ l ⊔ ptSub _ x P ≤ S := by
     refine sup_le (sup_le (fun v hv => ⟨hVx hxm hv, hZl (zh_le_zm _ hxm
       (commutator_vv_qv_le_zh c.pu h464' hm (Subgroup.commutator_mem_commutator hv ht.1)))⟩)

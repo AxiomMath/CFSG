@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.GroupTheory.PCore.CharacteristicPPrimeCore
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,44 +25,6 @@ theorem isCharacteristicP_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A �
   have h1 := hb (e a) ⟨a, ha, rfl⟩
   apply e.injective
   simpa using h1
-
-theorem map_normalizer_subgroupOf {P Q : Subgroup G} (hQP : Q ≤ P) :
-    (normalizer ((Q.subgroupOf P : Subgroup P) : Set P)).map P.subtype =
-      normalizer (Q : Set G) ⊓ P := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨?_, x.2⟩
-    rw [mem_normalizer_iff]
-    intro q
-    by_cases hq : q ∈ P
-    · exact (mem_normalizer_iff.1 hx ⟨q, hq⟩)
-    · have h1 : q ∉ Q := fun h => hq (hQP h)
-      have h2 : (x : G) * q * (x : G)⁻¹ ∉ Q := fun h => hq (by
-        have := P.mul_mem (P.mul_mem (P.inv_mem x.2) (hQP h)) x.2
-        simpa [mul_assoc] using this)
-      exact ⟨fun h => absurd h h1, fun h => absurd h h2⟩
-  · rintro ⟨hg, hgP⟩
-    refine Subgroup.mem_map.2 ⟨⟨g, hgP⟩, ?_, rfl⟩
-    rw [mem_normalizer_iff]
-    intro q
-    exact mem_normalizer_iff.1 hg q
-
-theorem map_centralizer_subgroupOf {P Q : Subgroup G} (hQP : Q ≤ P) :
-    (centralizer ((Q.subgroupOf P : Subgroup P) : Set P)).map P.subtype =
-      centralizer (Q : Set G) ⊓ P := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨?_, x.2⟩
-    rw [mem_centralizer_iff]
-    intro q hq
-    exact congrArg Subtype.val (mem_centralizer_iff.1 hx ⟨q, hQP hq⟩ hq)
-  · rintro ⟨hg, hgP⟩
-    refine Subgroup.mem_map.2 ⟨⟨g, hgP⟩, ?_, rfl⟩
-    rw [mem_centralizer_iff]
-    intro q hq
-    exact Subtype.ext (mem_centralizer_iff.1 hg q hq)
 
 variable [Finite G] [Fact p.Prime]
 
@@ -92,7 +56,7 @@ theorem parabolic_containing_subgroup_local_characteristic_transfer {P U Q H : S
       have hchar : IsCharacteristicP p (normalizer ((Q.subgroupOf P : Subgroup P) : Set P)) := by
         unfold IsCharacteristicP
         exact hloc
-      have heq := map_normalizer_subgroupOf hQP
+      have heq := map_subtype_normalizer_subgroupOf_eq_inf hQP
       rw [inf_of_le_left hHP] at heq
       exact isCharacteristicP_of_mulEquiv
         (((normalizer ((Q.subgroupOf P : Subgroup P) : Set P)).equivMapOfInjective P.subtype
@@ -102,7 +66,7 @@ theorem parabolic_containing_subgroup_local_characteristic_transfer {P U Q H : S
       have hchar : IsCharacteristicP p (centralizer ((Q.subgroupOf P : Subgroup P) : Set P)) := by
         unfold IsCharacteristicP
         exact hloc
-      have heq := map_centralizer_subgroupOf hQP
+      have heq := map_subtype_centralizer_subgroupOf_eq_inf hQP
       rw [inf_of_le_left hHP] at heq
       exact isCharacteristicP_of_mulEquiv
         (((centralizer ((Q.subgroupOf P : Subgroup P) : Set P)).equivMapOfInjective P.subtype

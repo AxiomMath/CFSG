@@ -1,15 +1,11 @@
 module
 
 public import Certificates.Data.Kernel.L5.EngWit
+import CFSG.Init.Data.List.Basic
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Layer2.L5.Fus
-
-theorem all_of_take_drop {α : Type} {f : α → Bool} {L : List α} (c : Nat)
-    (h1 : (L.take c).all f = true) (h2 : (L.drop c).all f = true) : L.all f = true := by
-  rw [← List.take_append_drop c L]
-  simp only [List.all_append, h1, h2, Bool.and_self]
 
 variable {n : Nat} [Group (Idx n)]
 
@@ -24,7 +20,7 @@ theorem allWit_of_parts (e : Eng n) (ws : List (List Nat)) (c : Nat)
     allWit e ws = true := by
   unfold allWit
   rw [h0, Bool.true_and]
-  exact all_of_take_drop c h1 (all_of_take_drop c h2 (all_of_take_drop c h3 h4))
+  exact all_take_drop c h1 (all_take_drop c h2 (all_take_drop c h3 h4))
 
 end CFSG.GH74.GLS.C3.Layer2.L5.Fus
 

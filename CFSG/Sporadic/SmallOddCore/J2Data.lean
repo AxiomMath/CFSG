@@ -5,7 +5,7 @@ public import CFSG.Sporadic.Schreier.PairJ2Cert
 public meta import Certificates.Data.CFSGNative.SmallOddCore.Check
 public meta import CFSG.Sporadic.SmallOddCore.CentData
 public import CFSG.Sporadic.SmallOddCore.J2DataInputs
-public import Certificates.Certificate2279
+import Certificates.Kernel.Sporadic.OddCore.J2Cent
 
 public section
 
@@ -53,8 +53,20 @@ theorem ctuc_j2_involution_centralizer_data :
       j2R = j2P ⊔ zpowers j2u ∧ j2Rows.length = 3 ∧ j2SylowGenTbls.length = 8 ∧
       j2Rows.map (fun r => (r.outer, r.classSize, r.centOrder)) =
         [(true, 1800, 336), (false, 2520, 240), (false, 315, 1920)] := by
-  have h : (List.range 42).all (fun k => permOK 315 (j2CentTbl k)) = true := Certificates.certificate2279
+  have h : (List.range 42).all (fun k => permOK 315 (j2CentTbl k)) = true := CertificateChecks.KernelSpor.OddCore.j2_permOK_all
   rw [List.all_eq_true] at h
   exact ⟨fun k hk => rep_tp (h k (List.mem_range.mpr hk)), rfl, rfl, rfl, rfl⟩
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2
+open Subgroup
+open CFSG
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.Schreier
+
+public theorem le_j2R : j2P ≤ j2R := le_sup_left
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2

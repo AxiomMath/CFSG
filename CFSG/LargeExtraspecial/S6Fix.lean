@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S6Pkg
 public import CFSG.LargeExtraspecial.S2Three
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization_3
 
 public section
 
@@ -53,8 +54,8 @@ theorem finrank_le_of_swap (y : U →ₗ[ZMod 2] U) (hyy : ∀ u, y (y u) = u)
     intro w hw
     rw [Submodule.ker_mkQ] at hw
     exact hw.2
-  have e1 := S2.finrank_map_add_finrank_inf_ker X.mkQ F
-  have e2 := S2.finrank_map_add_finrank_inf_ker φ B
+  have e1 := finrank_map_add_finrank_inf_ker_of X.mkQ F
+  have e2 := finrank_map_add_finrank_inf_ker_of φ B
   have i1 := Submodule.finrank_mono hFmap
   have i2 := Submodule.finrank_mono hker
   have i3 := Submodule.finrank_mono hFX

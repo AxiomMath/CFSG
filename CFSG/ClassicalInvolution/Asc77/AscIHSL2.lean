@@ -1,35 +1,13 @@
 module
 
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.ClassicalInvolution.Asc77
 
 open scoped MatrixGroups
-
-theorem sq_eq_one_of_mem_center_quaternion {N : ℕ} (hN : 2 ≤ N) {x : QuaternionGroup N}
-    (hx : x ∈ Subgroup.center (QuaternionGroup N)) : x ^ 2 = 1 := by
-  have : NeZero N := ⟨by omega⟩
-  cases x with
-  | a i =>
-    have h := Subgroup.mem_center_iff.mp hx (QuaternionGroup.xa 0)
-    rw [QuaternionGroup.xa_mul_a, QuaternionGroup.a_mul_xa] at h
-    have h2 : (i : ZMod (2 * N)) + i = 0 := by
-      have := QuaternionGroup.xa.inj h
-      linear_combination this
-    rw [sq, QuaternionGroup.a_mul_a, h2, QuaternionGroup.a_zero]
-  | xa i =>
-    exfalso
-    have h := Subgroup.mem_center_iff.mp hx (QuaternionGroup.a 1)
-    rw [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at h
-    have h2 : ((2 : ℕ) : ZMod (2 * N)) = 0 := by
-      have := QuaternionGroup.xa.inj h
-      push_cast
-      linear_combination -this
-    have := (ZMod.natCast_eq_zero_iff 2 (2 * N)).mp h2
-    have := Nat.le_of_dvd (by norm_num) this
-    omega
 
 section SL2
 

@@ -38,7 +38,7 @@ theorem Cex16.conjImgSpace_img_eq (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G
   have hI_le_S : I ≤ S := (Cex16.iSub16_le_pCoreOf h hF).trans (h.pCoreOf_le_S h1 hS hF)
   have hU_le : U ≤ pCoreOf 2 H := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (h.le.trans hV_le_H) ?_
-      (B2F.isPGroup_of_isElemAbelian (h.hyp.h6.elemAbelian.mono h.le))
+      (G92.isPGroup_two_of_elem (h.hyp.h6.elemAbelian.mono h.le))
     exact hF.2.1.trans (Subgroup.centralizer_le_normalizer (U : Set G))
   have hI_norm : ∀ x ∈ H, x ∈ Subgroup.normalizer (I : Set G) :=
     fun x hx => CFSG.Quasithin.le_normalizer_conjClosure _ _ hx

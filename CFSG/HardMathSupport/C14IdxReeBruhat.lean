@@ -30,7 +30,7 @@ private lemma canonicalRep_inv_charTwo
     (w : WeylGroup ReeTag.F4.tag) :
     canonicalRep (coxeterSystem ReeTag.F4.tag) K w⁻¹ =
       (canonicalRep (coxeterSystem ReeTag.F4.tag) K w)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo,
+  rw [eq_inv_iff_mul_eq_one, ← StandardType.KG87B.canonicalRep_mul_two,
     inv_mul_cancel, canonicalRep_one]
 
 theorem exists_reeTwistFixed_bruhat_factor {L : Type} [Field L]
@@ -97,7 +97,7 @@ theorem exists_reeTwistFixed_bruhat_factor {L : Type} [Field L]
       rw [canonicalRep_one]
       exact one_mem _
     | mul y z _ _ hy hz =>
-      rw [CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+      rw [StandardType.KG87B.canonicalRep_mul_two]
       exact mul_mem hy hz
     | inv y _ hy =>
       rw [canonicalRep_inv_charTwo]
@@ -168,14 +168,14 @@ theorem exists_reeTwistFixed_bruhat_factor {L : Type} [Field L]
     have hFx : (F x : ModGL τ L) ∈ rootSubgroup τ L (ReeTag.F4.dualRoot γ) :=
       hF.mem_rootSubgroup hγr hx
     have hFx' : (F x : ModGL τ L) ∈ rootSpan τ L ({ReeTag.F4.dualRoot γ} : Set _) := by
-      rwa [rootSpan_singleton]
+      rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton]
     have hconj := conj_mem_rootSpan_of_mapsRootLines
       (canonicalRep_mem_monomialSubgroup L w) (mapsRootLines_canonicalRep (R := L) w)
       (S := {ReeTag.F4.dualRoot γ}) (fun α hα => by
         rw [Set.mem_singleton_iff.1 hα]; exact hdγr) hFx'
     have hconj' : nw * (F x : ModGL τ L) * nw⁻¹ ∈
         rootSubgroup τ L (w • ReeTag.F4.dualRoot γ) := by
-      rwa [Set.image_singleton, rootSpan_singleton] at hconj
+      rwa [Set.image_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hconj
     have hσx : (σ x : ModGL τ L) = nw * (F x : ModGL τ L) * nw⁻¹ := by
       rw [hσ_coe x, Fext_of_mem F x.2]
     rw [hσx]
@@ -339,9 +339,9 @@ theorem exists_reeTwistFixed_bruhat_factor {L : Type} [Field L]
       canonicalRep (coxeterSystem τ) L x' := by
     rw [hσ_coe, hF.fext_canonicalRep]
     dsimp only [nw]
-    rw [← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo w (ReeTag.F4.weylPerm x),
+    rw [← StandardType.KG87B.canonicalRep_mul_two w (ReeTag.F4.weylPerm x),
       ← canonicalRep_inv_charTwo w,
-      ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo
+      ← StandardType.KG87B.canonicalRep_mul_two
         (w * ReeTag.F4.weylPerm x) w⁻¹]
   have hs_eq : (σ b' : ModGL τ L) * canonicalRep (coxeterSystem τ) L x' *
       (σ u' : ModGL τ L) = s := by

@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.LieType.Ree.SuzukiTwoNormalFive
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,16 +35,6 @@ section Basic
 
 variable {a : ℕ} {K : Type} [Field K]
 
-theorem suzuki_center_eq_bot [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Subgroup.center (suzukiGroup a K) = ⊥ := by
-  obtain ⟨-, -, hsimple⟩ := suzuki_simple ha hK
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (suzukiGroup a K)) with
-    h | h
-  · exact h
-  · have h1 := (suzuki_perfect ha hK).1
-    rw [(commutator_eq_bot_iff_center_eq_top _).2 h] at h1
-    exact absurd h1 bot_ne_top
-
 theorem suzuki_conj_injective [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Function.Injective (MulAut.conj : suzukiGroup a K →* MulAut (suzukiGroup a K)) := by
   rw [injective_iff_map_eq_one]
@@ -49,13 +44,8 @@ theorem suzuki_conj_injective [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc y * g = g * y * g⁻¹ * g := by rw [this]
       _ = g * y := by group
-  rw [suzuki_center_eq_bot ha hK, Subgroup.mem_bot] at hgZ
+  rw [Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK, Subgroup.mem_bot] at hgZ
   exact hgZ
-
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem conj_mem_centralizer_iff {G : Type*} [Group G] (hinj : Function.Injective
     (MulAut.conj : G →* MulAut G)) (α : MulAut G) (g : G) :
@@ -66,10 +56,10 @@ theorem conj_mem_centralizer_iff {G : Type*} [Group G] (hinj : Function.Injectiv
     have h1 : α * MulAut.conj g * α⁻¹ = MulAut.conj g := by
       rw [show α * MulAut.conj g * α⁻¹ = MulAut.conj g * α * α⁻¹ by rw [h]]
       group
-    rw [mulAut_mul_conj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hinj h1
   · intro h
-    have h1 := mulAut_mul_conj_mul_inv α g
+    have h1 := Fischer.mul_conj_mul_inv α g
     rw [h] at h1
     calc MulAut.conj g * α = α * MulAut.conj g * α⁻¹ * α := by rw [h1]
       _ = α * MulAut.conj g := by group
@@ -183,17 +173,6 @@ theorem eq_five_of_prime_dvd_twenty {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : 
   have hle : p ≤ 20 := Nat.le_of_dvd (by norm_num) h
   interval_cases p <;> first | rfl | omega | (exfalso; revert hp; norm_num)
 
-theorem map_conj_eq_self_of_mem {M : Type*} [Group M] {B : Subgroup M} {g : M} (hg : g ∈ B) :
-    B.map (MulAut.conj g).toMonoidHom = B := by
-  ext y
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact B.mul_mem (B.mul_mem hg hz) (B.inv_mem hg)
-  · intro hy
-    refine ⟨g⁻¹ * y * g, B.mul_mem (B.mul_mem (B.inv_mem hg) hy) hg, ?_⟩
-    group
-
 theorem suzuki_theta_centralizer_odd_outer [Finite K] (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     {B : Subgroup (MulAut (suzukiGroup a K))} (hB : inner (suzukiGroup a K) ≤ B)
@@ -245,7 +224,7 @@ theorem suzuki_theta_centralizer_odd_outer [Finite K] (ha : 1 ≤ a)
       obtain ⟨y, hyA, hyI, hy1⟩ := suzuki_exists_inner_in_plane ha hK hp hAcard (A := A)
       obtain ⟨g, rfl⟩ := hyI
       have hcomm : σh * MulAut.conj g = MulAut.conj g * σh :=
-        SteinbergBY.mul_comm_of_isMulCommutative hσA hyA
+        suzPlane_mul_comm_of_mem hσA hyA
       have hgH : g ∈ H := (conj_mem_centralizer_iff hinj σh g).1
         (Subgroup.mem_centralizer_singleton_iff.2 hcomm.symm)
       have hyp : (MulAut.conj g : MulAut (suzukiGroup a K)) ^ p = 1 :=
@@ -311,7 +290,7 @@ theorem suzuki_theta_centralizer_odd_of_descent (hdesc : SuzukiPrimeFieldCosetDe
       rw [hφ, MulAut.conj_apply]
       exact hconj
     have hhB : (MulAut.conj h : MulAut (suzukiGroup a K)) ∈ B := hB ⟨h, rfl⟩
-    have hφB : B.map φ.toMonoidHom = B := map_conj_eq_self_of_mem hhB
+    have hφB : B.map φ.toMonoidHom = B := map_conj_self_of_mem hhB
     have : IsElementaryAbelian p (A.map φ.toMonoidHom) := IsElementaryAbelian.map φ.toMonoidHom
     have hA'card : Nat.card (A.map φ.toMonoidHom) = p ^ 2 := by
       rw [Subgroup.card_map_of_injective φ.injective, hAcard]
@@ -342,7 +321,7 @@ theorem suzuki_planeLocalCoreOdd_of_descent (hdesc : SuzukiPrimeFieldCosetDescen
   have hAC : A ≤ B ⊓ Subgroup.centralizer ({t} : Set (MulAut (suzukiGroup a K))) := by
     intro x hx
     exact Subgroup.mem_inf.2 ⟨hAB hx, Subgroup.mem_centralizer_singleton_iff.2
-      (SteinbergBY.mul_comm_of_isMulCommutative hx htA)⟩
+      (suzPlane_mul_comm_of_mem hx htA)⟩
   have hAS : A ≤ Subgroup.normalizer (S : Set (MulAut (suzukiGroup a K))) := fun x hx =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore
       p _ (Subgroup.le_normalizer (hAC hx))

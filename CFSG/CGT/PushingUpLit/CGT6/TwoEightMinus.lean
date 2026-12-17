@@ -7,6 +7,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.TwoEightCard
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightNat
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightSL
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightMinusField
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -54,7 +56,7 @@ theorem coe_Bval_mul (x v : Fq (2 * n)) :
   Q := Qval n
   alt x := Subtype.ext (by
     rw [minusB_apply, coe_Bval, mul_comm (sigR n x) x]
-    exact F_add_self _)
+    exact add_self_K _)
   nondeg := by
     have key : ∀ x : Fq (2 * n), (∀ y, minusB n x y = 0) → x = 0 := by
       intro x hx
@@ -508,7 +510,7 @@ theorem twoEight_minus {V : Type} [CommGroup V] [Finite V] {E A : Subgroup (MulA
   have hAE : ∀ a ∈ A, ∀ e ∈ E, a * e * a⁻¹ ∈ E := fun a ha e he =>
     (Subgroup.mem_normalizer_iff.mp (hAN ha) e).mp he
   have hPA : ∀ a ∈ A, ∀ p ∈ commV E, a p ∈ commV E := fun a ha p hp =>
-    G6.apply_mem_commV (fun x hx => hAE a ha x hx) hp
+    Quasithin.commV_apply_mem_of_normalizes (fun x hx => hAE a ha x hx) hp
   have hequiv : ∀ (e : ↥E) (p : ↥(commV E)) (hp : (e : MulAut V) p ∈ commV E),
       φ ⟨(e : MulAut V) p, hp⟩ = minusHom n (θ e) (φ p) := by
     intro e p hp

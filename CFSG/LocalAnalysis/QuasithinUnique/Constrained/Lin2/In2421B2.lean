@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421B2N
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421B2F
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421ZNeB
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_B2_S (hn : n = 2) (hc : centerOf L ≠ ⊥) {x : G} (hx : x ∈
   obtain ⟨i, hi, j, hj, hij⟩ := hnab
   have hw1 : ⁅i, j⁆ ≠ 1 := fun h => hij (commutatorElement_eq_one_iff_mul_comm.1 h)
   have hwmem := E.commutator_inf_centralizer_le hcfg a (Subgroup.commutator_mem_commutator hi hj)
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hI2 : IsPGroup 2 ↥(thompsonJ S ⊓ Subgroup.centralizer ({a} : Set G)) :=
     hcfg.sylowT.isPGroup.to_le (inf_le_left.trans hRT)
   obtain ⟨m, -, hIT, hRmg⟩ := E.exists_le_conjR_T_of_delta hcfg hc hx hxS hu hg inf_le_right hI2
@@ -47,10 +48,10 @@ theorem false_of_B2_T (hn : n = 2) (hc : centerOf L ≠ ⊥) {x : G} (hx : x ∈
     (hu : u ∈ lin2Delta (thompsonJ S) (lin2Z L (thompsonJ S)) x) (hg : a = g⁻¹ * u * g) :
     False := by
   set Z := lin2Z L (thompsonJ S) with hZdef
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   set Ea := centerOf (thompsonJ S) ⊓ Subgroup.centralizer ({a} : Set G) with hEa
   have hEael : IsElemAbelian 2 Ea :=
-    IsElemAbelian.mono inf_le_left (E.centerOf_R_isElemAbelian hcfg)
+    Fan86.Sigma3.elem_mono inf_le_left (E.centerOf_R_isElemAbelian hcfg)
   have hnorm : ∀ v ∈ centerOf (thompsonJ S), a * v * a⁻¹ ∈ centerOf (thompsonJ S) := by
     intro v hv
     have h1 := centerOf_normalized (E.TnR hcfg haT)

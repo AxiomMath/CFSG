@@ -29,11 +29,11 @@ theorem exists_cComp_F4 (h37 : A37ForSQTK) (h39 : A39ForSQTK) (hRest : Lemma1432
     ∃ K₀ ∈ cComp (Subgroup.centralizer ({t} : Set G)), L.map (MulAut.conj h).toMonoidHom ≤ K₀ := by
   have hTX : T ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp htZ x hx)
-  have hTS := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTX
+  have hTS := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTX
   have htp : IsPGroup 2 ↥(Subgroup.zpowers t) :=
     S.hyp.fsu.sylow.1.to_le (Subgroup.zpowers_le.mpr htT)
   have hO : pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) ≠ ⊥ := fun hb =>
-    ht1 (by have := mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
+    ht1 (by have := Vol2.Ch10.SecB.mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
   exact lemma_1_2_5_exists S.hyp.fsu.qtke S.hyp.fsu.simple S.hyp.fsu.nonabelian h37 h39 hO hTS
     (sup_le S.QT (Subgroup.zpowers_le.mpr hσT)) (relIndex_R_le_F4 S hRest hσT hσQ)
     (isLocal_R S hσW hσQ hσ2 hhH hσh hσT) htL

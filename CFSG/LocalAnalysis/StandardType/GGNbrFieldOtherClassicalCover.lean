@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalUnitDvd
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalUnitFiveMinus
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFieldVacOther
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylOpenLabels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,15 +32,6 @@ theorem ggFermat_dvd_two_pow_add_one_iff {p n : ℕ} (hp : p.Prime) (hpn : p ∣
   rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_add,
     ggFermat_two_pow_cast hp hpn]
 
-theorem ggFermat_dvd_two_pow_sub_one_iff {p n : ℕ} (hp : p.Prime) (hpn : p ∣ n) :
-    p ∣ 2 ^ n - 1 ↔ p ∣ 2 ^ (n / p) - 1 := by
-  have h1 : ((2 ^ n - 1 : ℕ) : ZMod p) = ((2 ^ n : ℕ) : ZMod p) - 1 := by
-    rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_one]
-  have h2 : ((2 ^ (n / p) - 1 : ℕ) : ZMod p) = ((2 ^ (n / p) : ℕ) : ZMod p) - 1 := by
-    rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_one]
-  rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff, h1, h2,
-    ggFermat_two_pow_cast hp hpn]
-
 theorem ggFermat_eq_three_of_div_eq_one {p n : ℕ} (hp : p.Prime) (hpn : p ∣ n)
     (h1 : n / p = 1) (h : p ∣ 2 ^ n + 1 ∨ p ∣ 2 ^ n - 1) : p = 3 ∧ n = 3 := by
   have hn : n = p := by
@@ -50,16 +42,9 @@ theorem ggFermat_eq_three_of_div_eq_one {p n : ℕ} (hp : p.Prime) (hpn : p ∣ 
   · rw [ggFermat_dvd_two_pow_add_one_iff hp hpn, h1] at h
     have h3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (by simpa using h)
     exact ⟨h3, hn.trans h3⟩
-  · rw [ggFermat_dvd_two_pow_sub_one_iff hp hpn, h1] at h
+  · rw [ggDvd_two_pow_sub_one_iff hp hpn, h1] at h
     have h' : p = 1 := by simpa using h
     exact absurd h' hp.one_lt.ne'
-
-theorem ggThree_dvd_two_pow_sub_or_add (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  have h : ¬ 3 ∣ 2 ^ n := fun h => by
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-    omega
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
 
 @[expose] def GGFieldOtherC9Label (p : ℕ) (lab : LargeEvenLabel) : Prop :=
   GGNbrWeylFieldOtherOpenLabel p lab ∧ ¬ GGFieldFixLabel p lab ∧ ¬ GGFieldFixNsLabel p lab ∧
@@ -124,7 +109,7 @@ theorem ggFieldOtherC9Label_classical_cover {p : ℕ} (hp : p.Prime) (hp2 : p �
           by_contra h3
           exact hVA2 ⟨hFL, rfl, rfl, h3, hminus, hplus⟩
         subst hp3'
-        rcases ggThree_dvd_two_pow_sub_or_add n with h | h
+        rcases ltqS1_three_dvd n with h | h
         · exact hminus h
         · exact hplus h
     ·
@@ -160,7 +145,7 @@ theorem ggFieldOtherC9Label_classical_cover {p : ℕ} (hp : p.Prime) (hp2 : p �
     have hsubp : p ∣ 2 ^ n + 1 → p ∣ 2 ^ (n / p) + 1 :=
       (ggFermat_dvd_two_pow_add_one_iff hp hdvd).mp
     have hsubm : p ∣ 2 ^ n - 1 → p ∣ 2 ^ (n / p) - 1 :=
-      (ggFermat_dvd_two_pow_sub_one_iff hp hdvd).mp
+      (ggDvd_two_pow_sub_one_iff hp hdvd).mp
     rcases (show l = 2 ∨ l = 3 ∨ l = 4 ∨ l = 5 ∨ 6 ≤ l by omega) with
       rfl | rfl | rfl | rfl | hl6
     ·
@@ -241,7 +226,7 @@ theorem ggFieldOtherC9Label_classical_cover {p : ℕ} (hp : p.Prime) (hp2 : p �
     have hsubp : p ∣ 2 ^ n + 1 → p ∣ 2 ^ (n / p) + 1 :=
       (ggFermat_dvd_two_pow_add_one_iff hp hdvd).mp
     have hsubm : p ∣ 2 ^ n - 1 → p ∣ 2 ^ (n / p) - 1 :=
-      (ggFermat_dvd_two_pow_sub_one_iff hp hdvd).mp
+      (ggDvd_two_pow_sub_one_iff hp hdvd).mp
     rcases (show l = 2 ∨ l = 3 ∨ 4 ≤ l by omega) with rfl | rfl | hl4
     ·
       by_cases h2 : 2 ≤ n / p
@@ -272,7 +257,7 @@ theorem ggFieldOtherC9Label_classical_cover {p : ℕ} (hp : p.Prime) (hp2 : p �
     have hsubp : p ∣ 2 ^ n + 1 → p ∣ 2 ^ (n / p) + 1 :=
       (ggFermat_dvd_two_pow_add_one_iff hp hdvd).mp
     have hsubm : p ∣ 2 ^ n - 1 → p ∣ 2 ^ (n / p) - 1 :=
-      (ggFermat_dvd_two_pow_sub_one_iff hp hdvd).mp
+      (ggDvd_two_pow_sub_one_iff hp hdvd).mp
     rcases (show l = 2 ∨ l = 3 ∨ 4 ≤ l by omega) with rfl | rfl | hl4
     ·
       by_cases h2 : 2 ≤ n / p
@@ -352,7 +337,7 @@ theorem ggFieldOtherC9Label_classical_cover {p : ℕ} (hp : p.Prime) (hp2 : p �
           by_contra h
           exact hVO ⟨hOther, Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, rfl, h, hplus⟩))⟩
         exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hdvd, ⟨hminus, Or.inr rfl, rfl⟩,
-          ⟨(ggFermat_dvd_two_pow_sub_one_iff hp hdvd).mp hminus, Or.inr rfl, rfl⟩⟩))))))))))
+          ⟨(ggDvd_two_pow_sub_one_iff hp hdvd).mp hminus, Or.inr rfl, rfl⟩⟩))))))))))
     ·
       have hdvd : p ∣ n := by
         by_contra h

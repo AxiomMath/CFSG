@@ -83,8 +83,8 @@ theorem IsWC.map_quotient_central_odd {T : Subgroup G} (hT : IsWC T) (Z : Subgro
         exact Subgroup.mem_map_of_mem _ hx
       have hxc := Subgroup.mem_centralizer_iff.1 (hgb hxm) (QuotientGroup.mk' Z t)
         (Set.mem_singleton _)
-      have hxx : x * x = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hT.1 g) hx
-      have htt : t * t = 1 := elemAbelian_mul_self hT.1 ht
+      have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hT.1 g) hx
+      have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht
       have hz : x * t * x * t ∈ Z := by
         have h1 : QuotientGroup.mk' Z (t * x) = QuotientGroup.mk' Z (x * t) := by
           rw [map_mul, map_mul]; exact hxc

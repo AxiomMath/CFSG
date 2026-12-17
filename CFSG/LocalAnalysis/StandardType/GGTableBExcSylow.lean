@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4ThreeWeyl
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -279,13 +282,13 @@ theorem range_chevTorus_eq_torusPow {p : ℕ} [NeZero p] {ζ : Kˣ} (hζo : orde
   have hle : (chevTorus τ ζ hζ).range ≤ torusPow τ K p := by
     rintro _ ⟨x, rfl⟩
     refine ⟨(torusCoordHom τ K (chevTorusExp τ ζ hζ x)).2, ?_⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   have : Finite (torusPow τ K p) := Nat.finite_of_card_ne_zero (by
     rw [hV]
     exact pow_ne_zero _ (NeZero.ne p))
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [hV, ← Nat.card_congr (MonoidHom.ofInjective (chevTorus_injective hζo hζ hdet)).toEquiv,
-    card_multiplicative_fin_zmod]
+    SectionRank.OddCover.card_multiplicative_zmod]
 
 
 theorem le_torusPow_or_card_lt_of_le_weylX [Finite K] {p : ℕ} (hp : p.Prime)
@@ -414,7 +417,7 @@ theorem ggExcToralRankInput_of_weylX [Finite K] {p : ℕ} (hp : p.Prime)
   intro E hE hcard
   have : Finite (adjointGroup τ K) := generated_group_finite τ K
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hcard' : Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   refine ⟨g, ?_⟩

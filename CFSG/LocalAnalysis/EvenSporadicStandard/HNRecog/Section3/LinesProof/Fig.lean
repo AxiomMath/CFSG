@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.CubeEn
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -109,7 +110,7 @@ theorem lines_fig (hp : IsConj a p) (hb : b' ∈ orb2A p p) (hPic : A8Pictures p
     rw [hφs] at h
     exact ⟨h24, h.1, hp.trans h.2.1, hp.trans h.2.2.1, hp.trans h.2.2.2⟩
 
-private theorem lines_not_isConj_z_one (h : IsF5Type a z) : ¬ IsConj z 1 := by
+public theorem lines_not_isConj_z_one (h : IsF5Type a z) : ¬ IsConj z 1 := by
   intro hz
   have hzo := h.orderOf_z
   rw [isConj_one_left.mp hz, orderOf_one] at hzo

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36C
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,29 +11,21 @@ open CFSG Subgroup Equiv
 
 variable {α : Type*} [DecidableEq α]
 
-theorem swap_mul_swap_mul_self {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d * (swap a b * swap c d) = 1 := by
-  calc swap a b * swap c d * (swap a b * swap c d) =
-      swap a b * (swap c d * swap a b) * swap c d := by group
-    _ = swap a b * (swap a b * swap c d) * swap c d := by
-        rw [swap_mul_swap_comm_of_ne hac had hbc hbd]
-    _ = 1 := by rw [← mul_assoc, swap_mul_self, one_mul, swap_mul_self]
-
 variable [Fintype α]
 
 theorem card_support_swap_mul_swap {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) : (swap a b * swap c d).support.card = 4 := by
-  have hdisj' : Disjoint (swap a b).support (swap c d).support := by
-    rw [Perm.support_swap hab, Perm.support_swap hcd]
+    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) : (swap a b * swap c d).supportFinset.card = 4 := by
+  have hdisj' : Disjoint (swap a b).supportFinset (swap c d).supportFinset := by
+    rw [Perm.supportFinset_swap hab, Perm.supportFinset_swap hcd]
     simp [Finset.disjoint_left, hac, had, hbc, hbd]
-  have hdisj : (swap a b).Disjoint (swap c d) := Perm.disjoint_iff_disjoint_support.mpr hdisj'
-  rw [hdisj.support_mul, Finset.card_union_of_disjoint hdisj', Perm.support_swap hab,
-    Perm.support_swap hcd, Finset.card_pair hab, Finset.card_pair hcd]
+  have hdisj : (swap a b).Disjoint (swap c d) := Perm.disjoint_iff_disjoint_supportFinset.mpr hdisj'
+  rw [hdisj.supportFinset_mul, Finset.card_union_of_disjoint hdisj', Perm.supportFinset_swap hab,
+    Perm.supportFinset_swap hcd, Finset.card_pair hab, Finset.card_pair hcd]
 
 theorem four_dvd_card_support_of_mem_alternating {σ : Perm α} (hσ : σ * σ = 1)
-    (hA : σ ∈ alternatingGroup α) : 4 ∣ σ.support.card := by
+    (hA : σ ∈ alternatingGroup α) : 4 ∣ σ.supportFinset.card := by
   by_cases h1 : σ = 1
-  · rw [h1, Perm.support_one, Finset.card_empty]
+  · rw [h1, Perm.supportFinset_one, Finset.card_empty]
     exact dvd_zero 4
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσ) h1
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
@@ -53,44 +46,44 @@ theorem four_dvd_card_support_of_mem_alternating {σ : Perm α} (hσ : σ * σ =
 
 theorem exists_four_mem_oddCentGen {σ : Perm α} (hσ : σ * σ = 1)
     (hcard : 9 ≤ Fintype.card α) :
-    ∃ δ ∈ oddCentGen σ, δ * δ = 1 ∧ δ.support.card = 4 := by
+    ∃ δ ∈ oddCentGen σ, δ * δ = 1 ∧ δ.supportFinset.card = 4 := by
   classical
   have hσσ : ∀ v, σ (σ v) = v := fun v => by rw [← Perm.mul_apply, hσ, Perm.one_apply]
-  by_cases h6 : 6 ≤ σ.support.card
+  by_cases h6 : 6 ≤ σ.supportFinset.card
   ·
-    obtain ⟨a₁, ha₁⟩ := Finset.card_pos.mp (by omega : 0 < σ.support.card)
-    have h₁ : σ a₁ ≠ a₁ := Perm.mem_support.mp ha₁
+    obtain ⟨a₁, ha₁⟩ := Finset.card_pos.mp (by omega : 0 < σ.supportFinset.card)
+    have h₁ : σ a₁ ≠ a₁ := Perm.mem_supportFinset_iff.mp ha₁
     obtain ⟨a₂, ha₂, ha₂n⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a₁, σ a₁}) (t := σ.support) (lt_of_le_of_lt Finset.card_le_two (by omega))
+      (s := {a₁, σ a₁}) (t := σ.supportFinset) (lt_of_le_of_lt Finset.card_le_two (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha₂n
-    have h₂ : σ a₂ ≠ a₂ := Perm.mem_support.mp ha₂
+    have h₂ : σ a₂ ≠ a₂ := Perm.mem_supportFinset_iff.mp ha₂
     obtain ⟨a₃, ha₃, ha₃n⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a₁, σ a₁, a₂, σ a₂}) (t := σ.support) (lt_of_le_of_lt Finset.card_le_four (by omega))
+      (s := {a₁, σ a₁, a₂, σ a₂}) (t := σ.supportFinset) (lt_of_le_of_lt Finset.card_le_four (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha₃n
-    have h₃ : σ a₃ ≠ a₃ := Perm.mem_support.mp ha₃
+    have h₃ : σ a₃ ≠ a₃ := Perm.mem_supportFinset_iff.mp ha₃
     have hmem := pair_mem_oddCentGen hσ h₁ h₂ h₃ ha₂n.1 ha₂n.2 ha₃n.1 ha₃n.2.1 ha₃n.2.2.1
       ha₃n.2.2.2
     have hac : a₂ ≠ a₃ := Ne.symm ha₃n.2.2.1
     have hbc : σ a₂ ≠ a₃ := Ne.symm ha₃n.2.2.2
     have had : a₂ ≠ σ a₃ := fun h => ha₃n.2.2.2 (by rw [h, hσσ])
     have hbd : σ a₂ ≠ σ a₃ := fun h => hac (σ.injective h)
-    exact ⟨_, hmem, swap_mul_swap_mul_self hac had hbc hbd,
+    exact ⟨_, hmem, swap_swap_sq hac had hbc hbd,
       card_support_swap_mul_swap (Ne.symm h₂) (Ne.symm h₃) hac had hbc hbd⟩
   ·
     push Not at h6
-    have hF : 4 ≤ (σ.supportᶜ).card := by
+    have hF : 4 ≤ (σ.supportFinsetᶜ).card := by
       rw [Finset.card_compl]
       omega
-    have hfix : ∀ x ∈ σ.supportᶜ, σ x = x := fun x hx => by
-      rw [Finset.mem_compl, Perm.mem_support, not_not] at hx
+    have hfix : ∀ x ∈ σ.supportFinsetᶜ, σ x = x := fun x hx => by
+      rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at hx
       exact hx
-    obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < (σ.supportᶜ).card)
+    obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < (σ.supportFinsetᶜ).card)
     obtain ⟨b, hb, hbn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a}) (t := σ.supportᶜ) (by rw [Finset.card_singleton]; omega)
+      (s := {a}) (t := σ.supportFinsetᶜ) (by rw [Finset.card_singleton]; omega)
     obtain ⟨c, hc, hcn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a, b}) (t := σ.supportᶜ) (lt_of_le_of_lt Finset.card_le_two (by omega))
+      (s := {a, b}) (t := σ.supportFinsetᶜ) (lt_of_le_of_lt Finset.card_le_two (by omega))
     obtain ⟨d, hd, hdn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a, b, c}) (t := σ.supportᶜ) (lt_of_le_of_lt Finset.card_le_three (by omega))
+      (s := {a, b, c}) (t := σ.supportFinsetᶜ) (lt_of_le_of_lt Finset.card_le_three (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hbn hcn hdn
     have hab : a ≠ b := Ne.symm hbn
     have hac : a ≠ c := Ne.symm hcn.1
@@ -99,7 +92,7 @@ theorem exists_four_mem_oddCentGen {σ : Perm α} (hσ : σ * σ = 1)
     have hbd : b ≠ d := Ne.symm hdn.2.1
     have hcd : c ≠ d := Ne.symm hdn.2.2
     exact ⟨_, fix_pair_mem_oddCentGen (hfix a ha) (hfix b hb) (hfix c hc) (hfix d hd) hab hac had
-      hbc hbd hcd, swap_mul_swap_mul_self hac had hbc hbd,
+      hbc hbd hcd, swap_swap_sq hac had hbc hbd,
       card_support_swap_mul_swap hab hcd hac had hbc hbd⟩
 
 theorem card_support_mul_pair {σ ν : Perm α} (hν : ν * ν = 1)
@@ -108,7 +101,7 @@ theorem card_support_mul_pair {σ ν : Perm α} (hν : ν * ν = 1)
     (ν * (swap a (σ a) * swap b (σ b))) * (ν * (swap a (σ a) * swap b (σ b))) = 1 ∧
       (∀ x, (ν * (swap a (σ a) * swap b (σ b))) x ≠ x →
         (ν * (swap a (σ a) * swap b (σ b))) x = σ x) ∧
-      (ν * (swap a (σ a) * swap b (σ b))).support.card + 4 = ν.support.card := by
+      (ν * (swap a (σ a) * swap b (σ b))).supportFinset.card + 4 = ν.supportFinset.card := by
   have hνν : ∀ v, ν (ν v) = v := fun v => by rw [← Perm.mul_apply, hν, Perm.one_apply]
   have hνa : ν a = σ a := hνσ a ha
   have hνb : ν b = σ b := hνσ b hb
@@ -124,7 +117,7 @@ theorem card_support_mul_pair {σ ν : Perm α} (hν : ν * ν = 1)
     have h4 := swap_mul_comm_of_involution hν b
     rw [hδ, mul_assoc, h4, ← mul_assoc, h3, mul_assoc]
   have hδδ : δ * δ = 1 :=
-    swap_mul_swap_mul_self (Ne.symm hba) (Ne.symm hσab) (Ne.symm hbσa) (Ne.symm hσaσb)
+    swap_swap_sq (Ne.symm hba) (Ne.symm hσab) (Ne.symm hbσa) (Ne.symm hσaσb)
   have hva : (ν * δ) a = a := by
     rw [Perm.mul_apply, hδ, Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hba) (Ne.symm hσab),
       swap_apply_left, hνν]
@@ -155,9 +148,9 @@ theorem card_support_mul_pair {σ ν : Perm α} (hν : ν * ν = 1)
     · exact absurd (by rw [hxσb]; exact hvσb) hx
     rw [hvx x hxa hxσa hxb hxσb] at hx ⊢
     exact hνσ x hx
-  · have hsupp : (ν * δ).support = ν.support \ {a, ν a, b, ν b} := by
+  · have hsupp : (ν * δ).supportFinset = ν.supportFinset \ {a, ν a, b, ν b} := by
       ext x
-      simp only [Perm.mem_support, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+      simp only [Perm.mem_supportFinset_iff, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
       constructor
       · intro hx
         by_cases hxa : x = a
@@ -174,10 +167,10 @@ theorem card_support_mul_pair {σ ν : Perm α} (hν : ν * ν = 1)
         push Not at hxn
         rw [hvx x hxn.1 hxn.2.1 hxn.2.2.1 hxn.2.2.2]
         exact hx
-    have hsub : ({a, ν a, b, ν b} : Finset α) ⊆ ν.support := by
+    have hsub : ({a, ν a, b, ν b} : Finset α) ⊆ ν.supportFinset := by
       intro x hx
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rw [Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff]
       rcases hx with rfl | rfl | rfl | rfl
       · exact ha
       · rw [hνν]; exact h1
@@ -196,34 +189,34 @@ theorem card_support_mul_pair {σ ν : Perm α} (hν : ν * ν = 1)
     omega
 
 theorem mem_oddCentGen_self {σ : Perm α} (hσ : σ * σ = 1) (hσA : σ ∈ alternatingGroup α)
-    (h8 : 8 ≤ σ.support.card) : σ ∈ oddCentGen σ := by
+    (h8 : 8 ≤ σ.supportFinset.card) : σ ∈ oddCentGen σ := by
   classical
   have hσσ : ∀ v, σ (σ v) = v := fun v => by rw [← Perm.mul_apply, hσ, Perm.one_apply]
   have key : ∀ k : ℕ, ∀ ν : Perm α, ν * ν = 1 → (∀ x, ν x ≠ x → ν x = σ x) →
-      ν.support.card = 4 * k → ν ∈ oddCentGen σ := by
+      ν.supportFinset.card = 4 * k → ν ∈ oddCentGen σ := by
     intro k
     induction k with
     | zero =>
       intro ν _ _ hc
-      rw [mul_zero, Finset.card_eq_zero, Perm.support_eq_empty_iff] at hc
+      rw [mul_zero, Finset.card_eq_zero, Perm.supportFinset_eq_empty_iff] at hc
       rw [hc]
       exact one_mem _
     | succ k ih =>
       intro ν hν hνσ hc
-      obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < ν.support.card)
-      have ha' : ν a ≠ a := Perm.mem_support.mp ha
+      obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < ν.supportFinset.card)
+      have ha' : ν a ≠ a := Perm.mem_supportFinset_iff.mp ha
       have hνa : ν a = σ a := hνσ a ha'
       obtain ⟨b, hb, hbn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-        (s := {a, σ a}) (t := ν.support) (lt_of_le_of_lt Finset.card_le_two (by omega))
+        (s := {a, σ a}) (t := ν.supportFinset) (lt_of_le_of_lt Finset.card_le_two (by omega))
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hbn
-      have hb' : ν b ≠ b := Perm.mem_support.mp hb
+      have hb' : ν b ≠ b := Perm.mem_supportFinset_iff.mp hb
       have hνb : ν b = σ b := hνσ b hb'
       have hσa : σ a ≠ a := hνa ▸ ha'
       have hσb : σ b ≠ b := hνb ▸ hb'
       obtain ⟨c, hc', hcn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-        (s := {a, σ a, b, σ b}) (t := σ.support) (lt_of_le_of_lt Finset.card_le_four (by omega))
+        (s := {a, σ a, b, σ b}) (t := σ.supportFinset) (lt_of_le_of_lt Finset.card_le_four (by omega))
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcn
-      have hσc : σ c ≠ c := Perm.mem_support.mp hc'
+      have hσc : σ c ≠ c := Perm.mem_supportFinset_iff.mp hc'
       have hac : a ≠ c := Ne.symm hcn.1
       have haσc : a ≠ σ c := fun h => hcn.2.1 (by rw [h, hσσ])
       have hbc : b ≠ c := Ne.symm hcn.2.2.1
@@ -234,7 +227,7 @@ theorem mem_oddCentGen_self {σ : Perm α} (hσ : σ * σ = 1) (hσA : σ ∈ al
       have hδδ : swap a (σ a) * swap b (σ b) * (swap a (σ a) * swap b (σ b)) = 1 := by
         have had : a ≠ σ b := fun h => hbn.2 (by rw [h, hσσ])
         have hbd : σ a ≠ σ b := fun h => hbn.1 (σ.injective h).symm
-        exact swap_mul_swap_mul_self (Ne.symm hbn.1) had (Ne.symm hbn.2) hbd
+        exact swap_swap_sq (Ne.symm hbn.1) had (Ne.symm hbn.2) hbd
       have hνeq : ν = ν * (swap a (σ a) * swap b (σ b)) * (swap a (σ a) * swap b (σ b)) := by
         rw [mul_assoc, hδδ, mul_one]
       rw [hνeq]

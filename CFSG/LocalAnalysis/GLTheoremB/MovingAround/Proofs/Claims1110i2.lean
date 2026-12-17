@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110g
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts6
 import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.Models.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,9 +16,8 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110i
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut IsFiTwentyTwo)
-open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
-  (mem_gLAPPrimeCoreOf_iff le_normalizer_gLAPPrimeCoreOf mem_normalizer_gLAPPrimeCoreOf
-    card_gLAPPrimeCoreOf_coprime)
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (mem_gLAPPrimeCoreOf_iff
+  mem_normalizer_gLAPPrimeCoreOf card_gLAPPrimeCoreOf_coprime)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
@@ -55,7 +58,7 @@ theorem card_le_of_isD4Comp {Y L F : Subgroup G} (hL : IsD4Comp Y L)
   obtain ⟨eT⟩ := CFSG.Blueprint.EvenSource.nonempty_mulEquiv_of_statedClassicalModel hTm
     CFSG.EvenSmallLie.OmegaEight.statedClassicalModel_omegaT
   have hAut : Nat.card (MulAut T) = 1045094400 := by
-    rw [CFSG.LargeExtraspecial.S12Tri.card_mulAut_congr eT, CFSG.EvenSmallLie.OmegaEight.card_mulAut_omegaT]
+    rw [card_mulAut_congr eT, CFSG.EvenSmallLie.OmegaEight.card_mulAut_omegaT]
   have hq : CFSG.Open.IsQuasisimple (barOf 5 L) := Lemma1313.isQuasisimple_barOf_of_pComp hL.1
   set φ : ↥F →* MulAut T :=
     (CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot (barOf 5 L)).comp
@@ -80,7 +83,7 @@ theorem card_le_of_isD4Comp {Y L F : Subgroup G} (hL : IsD4Comp Y L)
     exact Subtype.ext (Subtype.ext h')
   have hrc : Nat.card ↥φ.range ≤ 5 ^ 2 := by
     have hp : IsPGroup 5 ↥φ.range :=
-      (Claims1110.isPGroup_of_elemAb hF).of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF).of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
     obtain ⟨k, hk⟩ := hp.exists_card_eq
     have hdvd : 5 ^ k ∣ 1045094400 := hk ▸ hAut ▸ Subgroup.card_subgroup_dvd_card φ.range
     have hk2 : k ≤ 2 := by
@@ -133,7 +136,7 @@ theorem inputFi22GammaThree_holds :
   have hcardP : Nat.card fi22P = 5 ^ 2 * 2582470066176 := by rw [card_fi22P]; norm_num
   have hm5 : ¬ 5 ∣ 2582470066176 := by norm_num
   have hf : (Nat.card fi22P).factorization 5 = 2 := by
-    rw [hcardP, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hcardP, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm5, add_zero, Nat.Prime.factorization_pow (by norm_num)]
     simp
   have hP'c : Nat.card (P.map φ.toMonoidHom) = 5 ^ (Nat.card fi22P).factorization 5 := by
@@ -160,7 +163,7 @@ theorem inputFi22GammaThree_holds :
     rw [Nat.card_congr φ.toEquiv, card_fi22P]
   rw [hcardΓ, hcardX, show (1045094400 : ℕ) = 3 ^ 6 * 1433600 by norm_num,
     show (64561751654400 : ℕ) = 3 ^ 9 * 3280076800 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 1433600),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 3280076800),
     Nat.Prime.factorization_pow Nat.prime_three, Nat.Prime.factorization_pow Nat.prime_three]
@@ -174,11 +177,11 @@ theorem pRank_le_of_isSylowIn {p : ℕ} [Fact p.Prime] {X Q : Subgroup G} (hQ : 
     CFSG.Open.pRank p X ≤ CFSG.Open.pRank p Q := by
   obtain ⟨E, hEX, hEel, hEc⟩ := CFSG.SectionRank.exists_pRank (Fact.out : p.Prime).one_lt X
   obtain ⟨x, -, S, hSp, hSX, hQS, hES⟩ :=
-    exists_conj_le_pGroup' hQ.1 hQ.2.1 hEX (Claims1110.isPGroup_of_elemAb hEel)
+    exists_conj_le_pGroup' hQ.1 hQ.2.1 hEX (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
   have hSQ : S = Q := hQ.2.2 S hSX hSp hQS
   rw [hSQ] at hES
   exact CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt hES (Claims1110.isElemAbelian_conj x hEel)
-    (by rw [Claims1110.card_conj, hEc])
+    (by rw [Lemma1112b.card_glbConj, hEc])
 
 omit [Finite G] in
 theorem conj_mem_centModIn_of_gLBConj {R L : Subgroup G} {g c : G} (hg : g ∈ R)
@@ -203,7 +206,7 @@ theorem conj_mem_centModIn_of_gLBConj {R L : Subgroup G} {g c : G} (hg : g ∈ R
     rintro x y ⟨hxX, hx⟩ ⟨hyX, hy⟩
     refine ⟨X.mul_mem hxX hyX, ?_⟩
     have h2 : x * (z * y * z⁻¹ * y⁻¹) * x⁻¹ ∈ GLAPPrimeCoreOf 5 X :=
-      (Subgroup.mem_normalizer_iff.1 (le_normalizer_gLAPPrimeCoreOf 5 X hxX) _).1 hy
+      (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf 5 X hxX) _).1 hy
     have e : z * (x * y) * z⁻¹ * (x * y)⁻¹ = (z * x * z⁻¹ * x⁻¹) * (x * (z * y * z⁻¹ * y⁻¹) * x⁻¹) := by
       group
     rw [e]
@@ -213,7 +216,7 @@ theorem conj_mem_centModIn_of_gLBConj {R L : Subgroup G} {g c : G} (hg : g ∈ R
     rintro x ⟨hxX, hx⟩
     refine ⟨X.inv_mem hxX, ?_⟩
     have h2 : x⁻¹ * (z * x * z⁻¹ * x⁻¹)⁻¹ * x⁻¹⁻¹ ∈ GLAPPrimeCoreOf 5 X :=
-      (Subgroup.mem_normalizer_iff.1 (le_normalizer_gLAPPrimeCoreOf 5 X (X.inv_mem hxX)) _).1
+      (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf 5 X (X.inv_mem hxX)) _).1
         (Subgroup.inv_mem _ hx)
     have e : z * x⁻¹ * z⁻¹ * x⁻¹⁻¹ = x⁻¹ * (z * x * z⁻¹ * x⁻¹)⁻¹ * x⁻¹⁻¹ := by group
     rw [e]
@@ -228,40 +231,12 @@ theorem le_sup_normalizer_of_isSylowIn {p : ℕ} [Fact p.Prime] {M J S : Subgrou
     have h1 := gLBConj_mono g hS.1
     rwa [gLBConj_eq_of_mem_normalizer (hMJ hg)] at h1
   obtain ⟨j, hjJ, hj⟩ := Claims1110.exists_conj_eq_of_card hS.1 hS' hS.2.1
-    (Claims1110.isPGroup_conj g hS.2.1) hSc (by rw [Claims1110.card_conj, hSc])
+    (Claims1110.isPGroup_conj g hS.2.1) hSc (by rw [Lemma1112b.card_glbConj, hSc])
   rw [gLBConj_gLBConj] at hj
   have hgj : g * j ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_iff_gLBConj_eq.2 hj
   have e : g = (g * j) * j⁻¹ := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hgj) (Subgroup.mem_sup_left (J.inv_mem hjJ))
-
-theorem exists_mem_normalizer_of_lt_of_isPGroup {p : ℕ} [Fact p.Prime] {Q Q' : Subgroup G} (hQ' : IsPGroup p ↥Q')
-    (hlt : Q < Q') : ∃ x ∈ Q', x ∉ Q ∧ x ∈ Subgroup.normalizer (Q : Set G) := by
-  have : Group.IsNilpotent ↥Q' := hQ'.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥Q')
-  set H : Subgroup ↥Q' := Q.subgroupOf Q' with hH
-  have hHtop : H < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply (lt_iff_le_not_ge.1 hlt).2
-    intro x hx
-    have : (⟨x, hx⟩ : ↥Q') ∈ H := htop ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.1 this
-  obtain ⟨⟨x, hxQ'⟩, hxN, hxH⟩ := _root_.IsConcreteLE.exists_of_lt (hnc H hHtop)
-  refine ⟨x, hxQ', fun hxQ => hxH (Subgroup.mem_subgroupOf.2 hxQ), ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 := (Subgroup.mem_normalizer_iff.1 hxN ⟨y, hlt.le hy⟩).1 (Subgroup.mem_subgroupOf.2 hy)
-    simpa using Subgroup.mem_subgroupOf.1 h1
-  · intro hy
-    have hyQ' : y ∈ Q' := by
-      have h1 : x * y * x⁻¹ ∈ Q' := hlt.le hy
-      have h2 := Q'.mul_mem (Q'.mul_mem (Q'.inv_mem hxQ') h1) hxQ'
-      simpa [mul_assoc] using h2
-    have h1 := (Subgroup.mem_normalizer_iff.1 hxN ⟨y, hyQ'⟩).2 (Subgroup.mem_subgroupOf.2 (by simpa using hy))
-    exact Subgroup.mem_subgroupOf.1 h1
 
 omit [Finite G] in
 theorem le_normalizer_iSup_of_invariant {Y : Subgroup G} {𝒟 : Set (Subgroup G)}
@@ -334,7 +309,7 @@ theorem eq_one_of_forall_centModIn {M R K₁ A₀ : Subgroup G} {𝒞 𝒟 : Set
     rw [e] at h1
     exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal 5 (h𝒞M L hL).2.1 h1
   exact hz1 (eq_one_of_comm_mem_coprime (card_gLAPPrimeCoreOf_coprime 5 M)
-    (hK₁M.trans (le_normalizer_gLAPPrimeCoreOf 5 M)) hs hnab (hA₀K₁ hzA) (hA₀el.2 z hzA)
+    (hK₁M.trans (le_normalizer_glaPPrimeCoreOf 5 M)) hs hnab (hA₀K₁ hzA) (hA₀el.2 z hzA)
     fun k hk => ((hK₁𝒞.trans hle) hk).2)
 
 theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
@@ -359,7 +334,7 @@ theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
   have hK₁M : K₁ ≤ M := hK₁.1.trans inf_le_left
   have hZ₁ : Subgroup.center (barOf 5 K₁) = ⊥ := by
     have := hs
-    exact CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hlieZ : CFSG.Models.LieModel (barOf 5 K₁ ⧸ Subgroup.center (barOf 5 K₁)) .POmegaPlus 4 2 1 :=
     CFSG.Models.LieModel.of_mulEquiv
       (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ₁.symm)) hlie
@@ -392,12 +367,12 @@ theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
     have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hS.standing hS.bOne hS.pre
     have hBel : IsElemAbelian 5 B := hS.bOne.1.1
     obtain ⟨y, -, T, hTp, hTM, hRT, hBT⟩ :=
-      exists_conj_le_pGroup' hR.1 hR.2.1 hBM (Claims1110.isPGroup_of_elemAb hBel)
+      exists_conj_le_pGroup' hR.1 hR.2.1 hBM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel)
     have hTR : T = R := hR.2.2 T hTM hTp hRT
     rw [hTR] at hBT
     set F := GLBConj y B with hFdef
     have hFel : IsElemAbelian 5 F := Claims1110.isElemAbelian_conj y hBel
-    have hFc : Nat.card ↥F = 5 ^ m := by rw [hFdef, Claims1110.card_conj, hS.standing.card_eq hS.bOne]
+    have hFc : Nat.card ↥F = 5 ^ m := by rw [hFdef, Lemma1112b.card_glbConj, hS.standing.card_eq hS.bOne]
     have hFM : F ≤ M := hBT.trans hR.1
     have hFrk : CFSG.Open.pRank 5 F = m := by
       have h1 := l1110_card_eq_pow_pRank hFel
@@ -498,7 +473,7 @@ theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
   have hQK : IsSylowIn 3 K Q := by
     refine ⟨hQ.1.trans inf_le_left, hQ.2.1, fun Q' hQ'K hQ'p hQQ' => ?_⟩
     by_contra hne
-    obtain ⟨x, hxQ', hxQ, hxN⟩ := exists_mem_normalizer_of_lt_of_isPGroup hQ'p (lt_of_le_of_ne hQQ' (Ne.symm hne))
+    obtain ⟨x, hxQ', hxQ, hxN⟩ := UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hQ'p (lt_of_le_of_ne hQQ' (Ne.symm hne))
     have hle : Q ⊔ Subgroup.zpowers x ≤ K ⊓ M :=
       sup_le hQ.1 ((Subgroup.zpowers_le).2 ⟨hQ'K hxQ', hQN hxN⟩)
     have hp3 : IsPGroup 3 ↥(Q ⊔ Subgroup.zpowers x) :=
@@ -523,7 +498,7 @@ theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
         QuotientGroup.eq_one_iff] at hx
       have hx5 : (x : ↥K) ^ 5 = 1 :=
         Subtype.ext (by simpa using hA0el.2 _ (Subgroup.mem_subgroupOf.1 x.2))
-      exact Subgroup.mem_bot.2 (Subtype.ext (Claims1110.eq_one_of_dvd_coprime hOcop
+      exact Subgroup.mem_bot.2 (Subtype.ext (GroupTheory.FrobeniusNormalComplement.orderOf_eq_one_of_dvd hOcop
         (orderOf_dvd_of_pow_eq_one hx5) (Subgroup.orderOf_dvd_natCard _ hx)))
     have h1 : (π.comp A₀'.subtype).range = A₀'.map π := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -537,7 +512,7 @@ theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
     exact Subgroup.mem_subgroupOf.2 ⟨o.2, hoM⟩
   have hcardKM : Nat.card ↥(K ⊓ M) =
       Nat.card ↥(Claims1110b.gammaK0 (A₀'.map π)) * Nat.card ↥(GLAPPrimeCore 5 ↥K) := by
-    have h1 := Claims1110e.card_map_mul_card_inf_ker π HK
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π HK
     have hkerπ : π.ker = GLAPPrimeCore 5 ↥K := QuotientGroup.ker_mk' _
     have hY' : HK.map π = Claims1110b.gammaK0 (A₀'.map π) := hY
     rw [hker, hkerπ, hY'] at h1
@@ -550,10 +525,10 @@ theorem step6WreathClaim_of_inputs (h119 : Lemma119Statement)
   have e1 : (Nat.card ↥(K ⊓ M)).factorization 3 =
       (Nat.card ↥(Claims1110b.gammaK0 (A₀'.map π))).factorization 3 +
         (Nat.card ↥(GLAPPrimeCore 5 ↥K)).factorization 3 := by
-    rw [hcardKM, Nat.factorization_mul hΓ0 hO0, Finsupp.add_apply]
+    rw [hcardKM, Nat.factorization_mul hΓ0 hO0, add_apply]
   have e2 : (Nat.card ↥K).factorization 3 =
       (Nat.card (barOf 5 K)).factorization 3 + (Nat.card ↥(GLAPPrimeCore 5 ↥K)).factorization 3 := by
-    rw [hcardK, Nat.factorization_mul hK0 hO0, Finsupp.add_apply]
+    rw [hcardK, Nat.factorization_mul hK0 hO0, add_apply]
   have hlt' : (Nat.card ↥(Claims1110b.gammaK0 (A₀'.map π))).factorization 3 <
       (Nat.card (barOf 5 K)).factorization 3 := hlt
   omega

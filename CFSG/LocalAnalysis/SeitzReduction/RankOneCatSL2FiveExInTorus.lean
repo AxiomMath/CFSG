@@ -182,24 +182,6 @@ theorem pow_eq_self_of_mem_fourDiagGroup {y : ModGL τ L} (hy : y ∈ fourDiagGr
   rw [← Nat.div_add_mod n 4, hn, pow_add, pow_mul, pow_four_of_mem_fourDiagGroup hy, one_pow,
     one_mul, pow_one]
 
-theorem sq_mod_four_of_odd {q : ℕ} (hq : Odd q) : (q ^ 2) % 4 = 1 := by
-  obtain ⟨r, rfl⟩ := hq
-  have : (2 * r + 1) ^ 2 = 4 * (r * r + r) + 1 := by ring
-  rw [this]
-  omega
-
-theorem one_le_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hK : Nat.card K = p ^ f) :
-    1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with h0 | h0
-  · rw [h0, pow_zero] at hK
-    exact absurd hK (Finite.one_lt_card).ne'
-  · exact h0
-
-theorem odd_card {K : Type} {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) :
-    Odd (Nat.card K) := by
-  rw [hK]
-  exact (hp.eq_two_or_odd'.resolve_left hp2).pow
-
 end FourDiag
 
 end FiveExIn

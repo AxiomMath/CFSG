@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qza
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22qo
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -25,7 +27,7 @@ theorem uc22p22qzb_le_centralizer_layer {M P P₀ : Subgroup G} {p : ℕ} (h5 : 
   have hp : p.Prime := hf.out
   set C : Subgroup G := centralizer (P₀ : Set G) with hC
   set E : Subgroup G := rankThreeLayer C with hE
-  have hEC : E ≤ C := uc22p22q_layer_le C
+  have hEC : E ≤ C := RankThreeTheoremC.rankThreeLayer_le C
   refine sup_le ?_ fun z hz => mem_centralizer_iff.2 fun l hl =>
     ((mem_centralizer_iff.1 (hEC hl)) z hz).symm
   have h25 : 5 ≤ p ^ n := h5.trans (Nat.le_self_pow (by omega) p)
@@ -86,9 +88,9 @@ theorem uc22p22qzb_inter_layer (hS : Standing4 G) (hU : uniqueFourUnique G) (S :
   have hpσ : p ∈ (UC6.dataOfSetup4 hS hU S).sig := hH.mem_sig2.1
   set X : Subgroup G := centralizer (P₀ : Set G) with hX
   set E : Subgroup G := rankThreeLayer X with hE
-  have hEX : E ≤ X := uc22p22q_layer_le X
+  have hEX : E ≤ X := RankThreeTheoremC.rankThreeLayer_le X
   have hXE : X ≤ normalizer (E : Set G) := fun x hx =>
-    uc22p22qk_mem_normalizer fun y hy => uc22p22qo_layer_conj hx hy
+    mem_normalizer_of_forall_conj_mem fun y hy => uc22p22qo_layer_conj hx hy
   have h25 : 5 ≤ p ^ n := h5.trans (Nat.le_self_pow (by omega) p)
   have hLie : LieModel ↥E .PSL 2 p n :=
     Or.inl ⟨by decide, CFSG.Assembly.LowTwoRank.statedClassicalModel_psl_two_of_mulEquiv _ p n h25 e⟩
@@ -117,7 +119,7 @@ theorem uc22p22qzb_centralizer_layer_le (hS : Standing4 G) (hU : uniqueFourUniqu
   have hpσ : p ∈ (UC6.dataOfSetup4 hS hU S).sig := hH.mem_sig2.1
   have hp : p.Prime := ((UC6.dataOfSetup4 hS hU S).sig_prime p hpσ).1
   have hnc : ¬ IsCyclic ↥(P ⊓ rankThreeLayer (centralizer (P₀ : Set G))) :=
-    uc22p22n_not_isCyclic_of_card hp hel (by rw [hcard]; exact Nat.pow_le_pow_right hp.pos hn)
+    PartTwo.s16k_not_isCyclic_of_elemAbelian hp hel (by rw [hcard]; exact Nat.pow_le_pow_right hp.pos hn)
   have hSM : P ⊓ rankThreeLayer (centralizer (P₀ : Set G)) ≤ (UC6.dataOfSetup4 hS hU S).M :=
     inf_le_left.trans hH.sylow.le
   have hNS := uc22p22q_normalizer_le_of_noncyclic (UC6.dataOfSetup4 hS hU S) (UC6.r6_1_dataOfSetup4 hS hU S)
@@ -149,7 +151,7 @@ theorem uc22p22qzb_not_two_dvd (hS : Standing4 G) (hU : uniqueFourUnique G) (S :
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht', pow_one])
   have hEH : E ≤ normalizer ((zpowers (t : G) : Subgroup G) : Set G) := by
     intro l hl
-    refine uc22p22qk_mem_normalizer fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hw
     have h1 : l * (t : G) = (t : G) * l := mem_centralizer_iff.1 t.2 l hl
     have h3 : l * (t : G) ^ i = (t : G) ^ i * l := Commute.zpow_right h1 i
@@ -195,7 +197,7 @@ theorem uc22p22qzb_frobenius_iff (hS : Standing4 G) (hU : uniqueFourUnique G) (S
     hTR.trans (sup_le_sup_left hP₀D _)
   refine ⟨hT1, fun hbot => hV1 (le_bot_iff.1 (hE1.trans hbot.le)), hTle, ?_, le_sup_right, ?_, ?_, hfpf⟩
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hTle]
-    exact (sup_le hQM hE2).trans (UC6.le_normalizer_pCoreOf 2 _)
+    exact (sup_le hQM hE2).trans (LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   · apply le_antisymm
     · exact sup_le ((le_sup_left.trans hReq.le).trans (sup_le_sup_left hE1 _)) le_sup_right
     · exact sup_le hTle le_sup_right
@@ -203,7 +205,7 @@ theorem uc22p22qzb_frobenius_iff (hS : Standing4 G) (hU : uniqueFourUnique G) (S
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hpg : IsPGroup 2 ↥(pCoreOf 2 (UC6.dataOfSetup4 hS hU S).M ⊓
         centralizer (rankThreeLayer (centralizer (P₀ : Set G)) : Set G)) :=
-      (uc22p22qh_isPGroup_pCoreOf _).to_inf_left
+      (Quasithin.H13.I1277.pcore_isPGroup _).to_inf_left
     obtain ⟨k, hk⟩ := hpg.exists_card_eq
     have hdvd := Subgroup.card_dvd_of_le (inf_le_right (a := pCoreOf 2 (UC6.dataOfSetup4 hS hU S).M)
       (b := centralizer (rankThreeLayer (centralizer (P₀ : Set G)) : Set G)))

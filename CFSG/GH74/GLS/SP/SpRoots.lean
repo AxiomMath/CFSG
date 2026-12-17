@@ -19,11 +19,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem nodup_intList (i j : ℤ) : (intList i j).Nodup := by
-  refine List.Nodup.map (fun a b h => ?_) List.nodup_range
-  have : (a : ℤ) = b := by simpa using h
-  exact_mod_cast this
-
 theorem pairwise_le_intList (i j : ℤ) : (intList i j).Pairwise (· ≤ ·) := by
   unfold intList
   rw [List.pairwise_map]
@@ -75,7 +70,7 @@ theorem OctComm.symm' (hC : OctComm A n) {a b : ℤ} (ha : 1 ≤ a) (hb : 1 ≤ 
 
 theorem OctComm.carrier_eq (hC : OctComm A n) {i j : ℤ} (hi : 1 ≤ i) (hj : j ≤ n) :
     ((⨆ k ∈ intList i j, A k : Subgroup G) : Set G) = chainProd A (intList i j) := by
-  refine carrier_iSup_eq_chainProd A (nodup_intList i j) (fun v => v) (pairwise_le_intList i j) ?_
+  refine carrier_iSup_eq_chainProd A (BNPair.intList_nodup i j) (fun v => v) (pairwise_le_intList i j) ?_
   intro a ha b hb hab x hx y hy
   rw [mem_intList_iff] at ha hb
   have h := hC.symm' (by omega) (by omega) (by omega) (by omega) hab hx hy
@@ -89,7 +84,7 @@ theorem OctComm.carrier_eq_reverse (hC : OctComm A n) {i j : ℤ} (hi : 1 ≤ i)
   have hjoin : (⨆ k ∈ intList i j, A k : Subgroup G) = ⨆ k ∈ (intList i j).reverse, A k := by
     simp only [List.mem_reverse]
   rw [hjoin]
-  refine carrier_iSup_eq_chainProd A (List.nodup_reverse.2 (nodup_intList i j)) (fun v => -v) ?_ ?_
+  refine carrier_iSup_eq_chainProd A (List.nodup_reverse.2 (BNPair.intList_nodup i j)) (fun v => -v) ?_ ?_
   · rw [List.pairwise_reverse]
     exact (pairwise_le_intList i j).imp fun {a b} hab => show -b ≤ -a by omega
   · intro a ha b hb hab x hx y hy

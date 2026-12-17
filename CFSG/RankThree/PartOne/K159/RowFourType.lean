@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
 public import CFSG.RankThree.PartOne.KC.OrthogonalPairedModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.RingTheory.TensorProduct.MvPolynomial
 
 public section
 
@@ -96,16 +99,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.PartOne.KCPrimary
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-
-omit [CharP K 2] in
-theorem not_dvd_card_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1) :
-    ¬ p ∣ Nat.card K - 1 := by
-  intro h
-  have hq : 1 ≤ Nat.card K := Nat.card_pos
-  have h2 : p ∣ (Nat.card K + 1) - (Nat.card K - 1) := Nat.dvd_sub hpq h
-  have h3 : (Nat.card K + 1) - (Nat.card K - 1) = 2 := by omega
-  rw [h3] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
 
 omit [CharP K 2] in
 theorem natDegree_eq_two_of_dvd_card_add_one (hx : OddOrderIsometry Q p x) (hp : p.Prime)
@@ -206,11 +199,6 @@ theorem reciprocalPolynomial_eq_of_dvd_card_add_one (hx : OddOrderIsometry Q p x
       (monic_reciprocalPolynomial h0)
   rw [e2, ← e1]
 
-omit [CharP K 2] in
-theorem reciprocalPolynomial_eq_of_mem (hx : OddOrderIsometry Q p x) (hpq : p ∣ Nat.card K + 1)
-    {h : K[X]} (hh : h ∈ primaryFactors x.toLinearMap) : reciprocalPolynomial h = h :=
-  reciprocalPolynomial_eq_of_dvd_card_add_one hx hpq hh
-
 end Factors
 
 section Plane
@@ -223,13 +211,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V]
 @[expose] def RegOn (Q : QuadraticForm K V) (U : Submodule K V) : Prop :=
   ∀ u ∈ U, (∀ w ∈ U, polar Q u w = 0) → u = 0
 
-theorem vec_add_self (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
-    (w : V) : w + w = 0 := by
-  rw [← two_smul K w, CharTwo.two_eq_zero, zero_smul]
-
-theorem neg_eq_self_vec (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
-    (w : V) : -w = w := neg_eq_of_add_eq_zero_right (vec_add_self K w)
-
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem pow_apply_mem {U : Submodule K V} (hxU : ∀ u ∈ U, x u ∈ U) (n : ℕ) {u : V} (hu : u ∈ U) :
     (x.toLinearMap ^ n) u ∈ U := by
@@ -238,18 +219,6 @@ theorem pow_apply_mem {U : Submodule K V} (hxU : ∀ u ∈ U, x u ∈ U) (n : �
   | succ n ih =>
     rw [pow_succ, mul_apply_eq_comp]
     exact ih (hxU u hu)
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-theorem aeval_mem {U : Submodule K V} (hxU : ∀ u ∈ U, x u ∈ U) (f : K[X]) {u : V} (hu : u ∈ U) :
-    aeval x.toLinearMap f u ∈ U := by
-  induction f using Polynomial.induction_on' with
-  | add f g hf hg =>
-    rw [map_add, LinearMap.add_apply]
-    exact U.add_mem hf hg
-  | monomial n c =>
-    rw [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp, LinearMap.smul_apply,
-      one_apply_eq_self]
-    exact U.smul_mem c (pow_apply_mem hxU n hu)
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem primaryProjection_mem_of_invariant {U : Submodule K V}
@@ -295,7 +264,7 @@ theorem exists_vector (hx : OddOrderIsometry Q p x) (hpq : p ∣ Nat.card K + 1)
     exact hu₁0 (hreg u₁ hu₁ hcon)
   obtain ⟨a, ha, b, hb, hab⟩ := exists_polar_primaries hx hpol
   have hself : ∀ h ∈ primaryFactors x.toLinearMap, reciprocalPolynomial h = h := fun h hh =>
-    reciprocalPolynomial_eq_of_mem hx hpq hh
+    reciprocalPolynomial_eq_of_dvd_card_add_one hx hpq hh
   have hab' : a = b := by
     by_contra hne
     apply hab
@@ -362,7 +331,7 @@ theorem exists_plane (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2 : p ≠ 2
       rw [pow_two, mul_apply_eq_comp]
       rfl
     rw [h2] at h1
-    simp only [LinearEquiv.coe_coe] at h1
+    simp only [LinearEquiv.coe_toLinearMap] at h1
     calc x (x v) + c • x v + e • v = h.coeff 0 • v + h.coeff 1 • x v + x (x v) := by
           rw [hc, he]
           abel
@@ -372,7 +341,7 @@ theorem exists_plane (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2 : p ≠ 2
     have : x w = -(c • w + e • v) := by
       rw [eq_neg_iff_add_eq_zero, ← add_assoc]
       exact hvv
-    rw [this, neg_eq_self_vec K]
+    rw [this, vec_neg_eq K]
   have hQw : Q w = Q v := TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hx.mem v
   have hQxw : Q (x w) = Q v := by
     rw [TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hx.mem w, hQw]
@@ -467,10 +436,6 @@ structure PlaneData (Q : QuadraticForm K V) (x : V ≃ₗ[K] V) (v : V) (c : K) 
 section PlaneData
 
 variable {v : V} {c : K}
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem polar_self_zero (w : V) : polar Q w w = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem PlaneData.polar_xv_v (hd : PlaneData Q x v c) : polar Q (x v) v = c * Q v := by

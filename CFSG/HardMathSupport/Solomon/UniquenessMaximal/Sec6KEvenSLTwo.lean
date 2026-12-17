@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6GInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KNoSLReduce
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,18 +17,9 @@ theorem isSLThreeFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
   obtain ⟨K, hF, hfin, hK, ⟨e'⟩⟩ := h
   exact ⟨K, hF, hfin, hK, ⟨e.trans e'⟩⟩
 
-theorem isLThreeFour_quot_center_of_isSLThreeFour {X : Type} [Group X] (h : IsSLThreeFour X) :
-    IsLThreeFour (X ⧸ Subgroup.center X) := by
-  obtain ⟨F, _, _, hcard, ⟨e⟩⟩ := h
-  have e₁ : X ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
-    e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm
-  exact ⟨F, inferInstance, inferInstance, hcard,
-      ⟨(QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)).trans
-        (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F)⟩⟩
-
 theorem eq_bot_of_normal_isPGroup_two {X : Type} [Group X] [Finite X] (h : IsSLThreeFour X)
     (O : Subgroup X) [O.Normal] (hO : IsPGroup 2 O) : O = ⊥ := by
-  have hL := isLThreeFour_quot_center_of_isSLThreeFour h
+  have hL := MovingAround.Sec13c.isLThreeFour_quotient_center_of_SL h
   obtain ⟨hs, -⟩ := isSimpleGroup_of_isLThreeFour hL
   have hc := card_lThreeFour hL
   have hO' : IsPGroup 2 (O.map (QuotientGroup.mk' (Subgroup.center X))) := hO.map _
@@ -137,7 +129,7 @@ end Tri
 theorem exists_nonabelian_isPGroup_two {X : Type} [Group X] (h : IsSLThreeFour X) :
     ∃ A : Subgroup X, IsPGroup 2 A ∧ ∃ a ∈ A, ∃ b ∈ A, a * b ≠ b * a := by
   obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := h
-  have h2 := NoSLReduce.two_eq_zero_of_card_four hK
+  have h2 := two_eq_zero_of_card_four hK
   let A0 : Subgroup ↥(CFSG.Open.StatedSL 3 K) := (uniTri K).subgroupOf _
   refine ⟨A0.comap e.toMonoidHom, ?_, ?_⟩
   · intro g

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Late.Defs
 import CFSG.RankThree.PartTwo.Sec3.Sims321Action
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -47,7 +48,7 @@ theorem Hyp1921.exists_ne_one_mem_sectionCentralizer_of (h : Hyp1921 G A M N L)
     ∃ c ∈ sectionCentralizer A L (CFSG.Open.pCoreOf 2 L), c ≠ 1 := by
   obtain ⟨φ⟩ := h.quotient_iso
   have hE27 : IsE27 A := isE27_of_mem_partTwoE h.mem_partTwoE
-  have hk4 : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+  have hk4 : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   have : Finite (MulAut (projectiveSL 3 (GaloisField 2 2))) :=
     Nat.finite_of_card_ne_zero (by rw [KFacts.L34.card_mulAut hk4]; norm_num)
   let β : A →* MulAut (projectiveSL 3 (GaloisField 2 2)) :=

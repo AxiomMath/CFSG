@@ -5,7 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2Exit
 public import CFSG.ClassicalInvolution.Q3.TL4OddLieZ2
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import Certificates.Certificate55123
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL4E3MuPass
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3
@@ -18,6 +17,8 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -36,9 +37,9 @@ theorem linkZ2Model_l33 {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
   obtain ⟨ψ, hψ, hker, -⟩ := hsh
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (le_of_eq TL4.center_sl3_eq_bot)
+    exact hker.trans (le_of_eq center_sl_three_eq_bot)
   have hpinj : Function.Injective (proj 3 (GaloisField 3 1)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_eq_center, TL4.center_sl3_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_eq_center, center_sl_three_eq_bot]
   let e : X ≃* projectiveSL 3 (GaloisField 3 1) :=
     (MulEquiv.ofBijective ψ ⟨hinj, hψ⟩).symm.trans
       (MulEquiv.ofBijective (proj 3 (GaloisField 3 1)) ⟨hpinj, proj_surjective 3 _⟩)
@@ -58,7 +59,7 @@ theorem linkZ2Model_l33 {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
       eq_top_iff.mpr fun x _ => Subgroup.mem_center_iff.mpr fun y => by
         have h1 := congrArg e (hc (e.symm y) (e.symm x))
         simpa only [map_mul, MulEquiv.apply_symm_apply] using h1
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)] at hZ
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)] at hZ
     exact bot_ne_top hZ
   have hl : LieModel X .PSL 3 3 1 :=
     Or.inl ⟨by decide, ⟨Nat.prime_three, le_rfl, by decide⟩, GaloisField 3 1, inferInstance,

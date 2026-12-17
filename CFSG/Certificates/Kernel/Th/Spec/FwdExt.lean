@@ -195,7 +195,7 @@ theorem fwd_ext (p : TauCeti.GroupPresentation) (hp1 : p.generatorCount = 8)
     obtain ⟨k, hk', hkr⟩ := List.mem_iff_getElem.1 hmem
     have hk39 : k < 39 := by simpa [Hsw.list] using hk'
     have hsel : Hsw.sel k = Dce.enT v := by
-      rw [hsw_sel k hk39, List.getD_eq_getElem _ _ hk', hkr]
+      rw [srSel k hk39, List.getD_eq_getElem _ _ hk', hkr]
     exact wordProd_eq_one x hx hxi hk hl (hp2 v hv) hsel (hrel k hk39)
   have hψgen : ∀ i < 8, presHom p x hrels (presGen p i) = x i := fun i hi =>
     presHom_presGen p x hrels (by rw [hp1]; exact hi)

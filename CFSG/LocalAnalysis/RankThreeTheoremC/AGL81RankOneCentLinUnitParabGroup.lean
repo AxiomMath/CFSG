@@ -13,37 +13,13 @@ open scoped commutatorElement
 @[expose] def SolvNormalCentral (G : Type*) [Group G] : Prop :=
   ∀ N : Subgroup G, N.Normal → Group.IsSolvable ↥N → N ≤ Subgroup.center G
 
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
-theorem not_isSolvable_of_isQuasisimple {G : Type*} [Group G] (hG : CFSG.Open.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hsolv
-  obtain ⟨hp, hs⟩ := hG
-  have : Nontrivial G := (QuotientGroup.mk'_surjective (Subgroup.center G)).nontrivial
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial G).ne hp
-
 theorem solvNormalCentral_of_isQuasisimple {G : Type*} [Group G]
     (hG : CFSG.Open.IsQuasisimple G) : SolvNormalCentral G := by
   intro N hN hNs
-  rcases normal_eq_top_or_le_center hG hN with htop | hc
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hG hN with htop | hc
   · exfalso
     subst htop
-    exact not_isSolvable_of_isQuasisimple hG
+    exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hG
       (Group.isSolvable_of_surjective (f := (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G).toMonoidHom)
         Subgroup.topEquiv.surjective)
   · exact hc
@@ -85,9 +61,9 @@ theorem commute_of_solvable_of_isQuasisimple {H : Type*} [Group H] {S N : Subgro
       ((Subgroup.inclusion_injective (inf_le_left : N ⊓ S ≤ N)).comp
         (Subgroup.subgroupOfEquivOfLe (inf_le_right : N ⊓ S ≤ S)).injective)
   have hTcenter : (N ⊓ S).subgroupOf S ≤ Subgroup.center ↥S := by
-    rcases normal_eq_top_or_le_center hS hTn with htop | hc
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hS hTn with htop | hc
     · exfalso
-      apply not_isSolvable_of_isQuasisimple hS
+      apply ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hS
       rw [htop] at hTsolv
       exact Group.isSolvable_of_surjective
         (f := (Subgroup.topEquiv : (⊤ : Subgroup ↥S) ≃* ↥S).toMonoidHom)

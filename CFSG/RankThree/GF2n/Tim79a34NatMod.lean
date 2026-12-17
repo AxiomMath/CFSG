@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34TwLower
 public import CFSG.RankThree.GF2n.Tim79a34TwZR
 public import CFSG.RankThree.GF2n.Tim79a34IW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,34 +17,6 @@ open Matrix
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem nm_two_elt {K : Subgroup G} (hK : Nat.card K = 2) :
-    ∃ a ∈ K, a ≠ 1 ∧ ∀ b ∈ K, b = 1 ∨ b = a := by
-  obtain ⟨x, y, hxy, huniv⟩ := Nat.card_eq_two_iff.mp hK
-  have hmem : ∀ b : ↥K, b = x ∨ b = y := fun b => by
-    have hb : b ∈ ({x, y} : Set ↥K) := by rw [huniv]; exact Set.mem_univ b
-    simpa using hb
-  have key : ∃ a : ↥K, a ≠ 1 ∧ ∀ b : ↥K, b = 1 ∨ b = a := by
-    rcases hmem 1 with h1 | h1
-    · refine ⟨y, fun h => hxy (h1.symm.trans h.symm), fun b => ?_⟩
-      rcases hmem b with hb | hb
-      · left
-        rw [hb]
-        exact h1.symm
-      · right
-        rw [hb]
-    · refine ⟨x, fun h => hxy (h.trans h1), fun b => ?_⟩
-      rcases hmem b with hb | hb
-      · right
-        rw [hb]
-      · left
-        rw [hb]
-        exact h1.symm
-  obtain ⟨a, ha1, ha⟩ := key
-  refine ⟨a, a.2, fun h => ha1 (Subtype.ext h), fun b hb => ?_⟩
-  rcases ha ⟨b, hb⟩ with h | h
-  · exact Or.inl (congrArg Subtype.val h)
-  · exact Or.inr (congrArg Subtype.val h)
 
 theorem nm_sq_eq_one {K : Subgroup G} {a : G} (ha : a ∈ K) (ha1 : a ≠ 1)
     (hK : ∀ b ∈ K, b = 1 ∨ b = a) : a * a = 1 := by
@@ -115,8 +90,8 @@ theorem nm_card_omega [Finite G] {M Q P V H : Subgroup G} (_hc : MinCex M V Q P 
   have e : conjSubgroup g V ⊓ wOf V H = conjSubgroup g (V ⊓ wOf V H) := by
     rw [CFSG.RankThree.GF2n.conjSubgroup_inf, hWc]
   refine ⟨?_, ?_⟩
-  · rw [CFSG.RankThree.GF2n.card_conjSubgroup, hV4]
-  · rw [e, CFSG.RankThree.GF2n.card_conjSubgroup, hVW]
+  · rw [Stroth80.natCard_conjSubgroup, hV4]
+  · rw [e, Stroth80.natCard_conjSubgroup, hVW]
 
 theorem nm_noCommute {M Q P V H : Subgroup G} [Finite G] (hc : MinCex M V Q P H)
     (hdat : Sec23Data V H) {n : ℕ} (Φ : ↥(StatedSp n (GaloisField 2 1)) →* XbarZ V H)
@@ -256,7 +231,7 @@ theorem nm_dy_iff [Finite G] {M Q P V H : Subgroup G} (hc : MinCex M V Q P H)
     rw [map_mul, map_mul, map_inv, ht₁d]
     exact hc'
   · rintro ⟨v, hv, t, htm, rfl⟩
-    obtain ⟨h, hh⟩ := twZR_exists_mat_mulVec_eq ha₀ hv
+    obtain ⟨h, hh⟩ := exists_mat_mulVec_eq_of_ne_zero ha₀ hv
     rw [hDy]
     refine isConj_iff.mpr ⟨Φ h, ?_⟩
     have hk : h * t₁ * h⁻¹ = t := by
@@ -279,7 +254,7 @@ theorem nm_exists_point [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q P
     {U : Subgroup G} (hU : U ∈ omegaOf V H) :
     ∃ y : ↥(xOf V H), (y : G) ∈ U ∧ (y : G) ∉ wOf V H ∧ xToXbar hc.V_le_H y ∈ Dy V H := by
   obtain ⟨g, hg, rfl⟩ := hU
-  obtain ⟨y0, hy0, hy0W⟩ := IsConcreteLE.not_le_iff_exists.mp (nm_not_conj_le_wOf hc hg)
+  obtain ⟨y0, hy0, hy0W⟩ := not_le_iff_exists_mem_notMem.mp (nm_not_conj_le_wOf hc hg)
   have hyX : y0 ∈ xOf V H := le_xOf (conjSubgroup_mem_omegaOf hg) hy0
   refine ⟨⟨y0, hyX⟩, hy0, hy0W, ?_⟩
   have hy1 : y0 ≠ 1 := fun h => hy0W (by rw [h]; exact one_mem _)
@@ -309,7 +284,7 @@ theorem nm_conjX [Finite G] {M Q P V H : Subgroup G} (hH : TwoEndHyp M V Q P H) 
   have hCP : cPbar V H P ≤ P := fun c hcC => (inf_le_left : P ⊓ cX V H ≤ P) hcC
   have hCN : cPbar V H P ≤ Subgroup.normalizer (xOf V H : Set G) := fun c hcC =>
     H_le_normalizer_xOf V H (hc.PleH (hCP hcC))
-  obtain ⟨v, hv, c, hcC, hvc⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hCN hsup
+  obtain ⟨v, hv, c, hcC, hvc⟩ := exists_mul_of_sup hCN hsup
   have hcV : conjSubgroup c V = V := by
     have hcQ : c ∈ Q ⊓ Subgroup.centralizer (V : Set G) := by
       rw [← hc.hP]
@@ -415,8 +390,8 @@ theorem nm_psi_prod {n : ℕ} {z v w : Fin n ⊕ Fin n → GaloisField 2 1} (A :
       (if CaseM.spForm z v = 0 then (1 : G) else A) *
       (if CaseM.spForm z w = 0 then (1 : G) else A) = 1 := by
   rw [ModelRank.spForm_add_right]
-  rcases twl_gf2 (CaseM.spForm z v) with h1 | h1 <;>
-    rcases twl_gf2 (CaseM.spForm z w) with h2 | h2 <;>
+  rcases gf2_eq_zero_or_one (CaseM.spForm z v) with h1 | h1 <;>
+    rcases gf2_eq_zero_or_one (CaseM.spForm z w) with h2 | h2 <;>
     simp [h1, h2, hA, CharTwo.add_self_eq_zero]
 
 theorem naturalModule_holds (hU : MemberUniqueStatement) : NaturalModuleStatement := by
@@ -455,7 +430,7 @@ theorem naturalModule_holds (hU : MemberUniqueStatement) : NaturalModuleStatemen
         ∀ b ∈ conjSubgroup (xs v : G) V ⊓ wOf V H, b = 1 ∨ b = a := by
     intro v _
     have hU := (nm_card_omega hc hV4 hVW (conjSubgroup_mem_omegaOf (hxH v))).2
-    exact nm_two_elt hU
+    exact exists_gen_of_card_two hU
   choose! af hafmem hafne hafun using hA
   obtain ⟨aG, haG⟩ : ∃ aG : (Fin n ⊕ Fin n → GaloisField 2 1) → G,
       ∀ v, aG v = if v = 0 then 1 else af v := ⟨_, fun v => rfl⟩

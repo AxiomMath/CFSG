@@ -42,7 +42,7 @@ theorem spin_hfam (hF : Nat.card F = 2) (hn : 4 ≤ n) {Y : Type} [Group Y] [Fin
   subst hM
   have hn3 : 3 ≤ n := by omega
   have hinj := borelQuotient_injective_of_one h
-  have hH := borelQuotient_torus_eq_bot_of_one h
+  have hH := McLaughlin.TightPairAndPureRank.borelQuotient_torus_eq_bot h
   let a : Fin n := ⟨0, by omega⟩
   let b : Fin n := ⟨n - 2, by omega⟩
   let c : Fin n := ⟨n - 1, by omega⟩

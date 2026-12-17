@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11G2Q8OffReal
 public import CFSG.Quasithin.Vol2.Ch11G2Q8RadLift
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Weyl
 public import CFSG.Quasithin.Background.G64Linear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -101,13 +103,13 @@ theorem eq_rhoG_of_smul
     obtain ⟨w, rfl⟩ := hf.surj x
     have h1 := congrArg f (show φ (φ w) = w by
       rw [← MulAut.mul_apply, hφ1, MulAut.one_apply])
-    rw [hγ, hγ, g2Act_smul, smul_smul] at h1
+    rw [hγ, hγ, JonesParshall.g2Act_smul, smul_smul] at h1
     rw [g2Act_mul_apply]
     conv_rhs => rw [← h1]
     rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc hc), one_smul]
   have hcc : (c * c)⁻¹ = 1 := scalar_eq_one hsq'
   have h3 : c * c = 1 := by rw [← inv_inv (c * c), hcc, inv_one]
-  have hc1' : c = 1 := eq_of_mul_self_eq_charTwo (by rw [h3, one_mul])
+  have hc1' : c = 1 := eq_of_mul_self_eq (by rw [h3, one_mul])
   exact eq_rhoG_of_autOn hf hc0 hc1 hcomm hXN hφ fun w => by rw [hγ, hc1', one_smul]
 
 theorem exists_g2Hom_rad [Finite K]
@@ -135,13 +137,13 @@ theorem exists_g2Hom_rad [Finite K]
       mul_mem' := by
         rintro φ ψ ⟨hφ, c, γ, hc, hcγ⟩ ⟨hψ, d, δ, hd, hdδ⟩
         refine ⟨Ā.mul_mem hφ hψ, c * d, γ * δ, mul_ne_zero hc hd, fun w => ?_⟩
-        rw [MulAut.mul_apply, hcγ, hdδ, g2Act_smul, smul_smul, g2Act_mul_apply]
+        rw [MulAut.mul_apply, hcγ, hdδ, JonesParshall.g2Act_smul, smul_smul, g2Act_mul_apply]
       inv_mem' := by
         rintro φ ⟨hφ, c, γ, hc, hcγ⟩
         refine ⟨Ā.inv_mem hφ, c⁻¹, γ⁻¹, inv_ne_zero hc, fun w => ?_⟩
         have h1 := hcγ (φ⁻¹ w)
         rw [MulAut.apply_inv_self] at h1
-        rw [h1, g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ hc, one_smul] }
+        rw [h1, JonesParshall.g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ hc, one_smul] }
   have hBĀ : B ≤ Ā := fun φ hφ => hφ.1
   choose c γ σ hc hrep using fun φ : ↥Ā => exists_frob_of_mem hf hc0 hc1 hK hn hXN (hĀX φ.2)
   obtain ⟨θ, hθ⟩ := IsCyclic.exists_zpow_surjective (G := Kˣ)
@@ -159,9 +161,9 @@ theorem exists_g2Hom_rad [Finite K]
       have h3 : frobQ (σ ψ) (f u) = (c ψ / c φ) • g2Act ((γ φ)⁻¹ * γ ψ) (frobQ (σ ψ) (f w)) := by
         calc frobQ (σ ψ) (f u)
             = (c φ)⁻¹ • g2Act (γ φ)⁻¹ (c φ • g2Act (γ φ) (frobQ (σ ψ) (f u))) := by
-              rw [g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ (hc φ), one_smul]
+              rw [JonesParshall.g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ (hc φ), one_smul]
           _ = (c φ)⁻¹ • g2Act (γ φ)⁻¹ (c ψ • g2Act (γ ψ) (frobQ (σ ψ) (f w))) := by rw [h1]
-          _ = _ := by rw [g2Act_smul, smul_smul, g2Act_mul_apply, div_eq_inv_mul]
+          _ = _ := by rw [JonesParshall.g2Act_smul, smul_smul, g2Act_mul_apply, div_eq_inv_mul]
       rw [← hu]
       have h5 := congrArg (frobQ ((σ φ).symm : K →+* K)) h3
       rw [hσ, frobQ_symm', frobQ_smul, ← hσ, ← g2Act_frobConj (σ φ).symm, frobQ_symm'] at h5
@@ -213,12 +215,12 @@ theorem exists_g2Hom_rad [Finite K]
         rw [hbρ, IsCoord.actG hf hc0 hc1]
       have h1 : g2Act γb x₀ = x₀ := by rw [← hv₀, ← hbact, hx₀fix b hbĀ v₀ hv₀, hv₀]
       rw [hbρ]
-      exact rhoG_fix hK hn hf hc0 hc1 hsq hZfix (by rw [hv', g2Act_smul, h1])
+      exact rhoG_fix hK hn hf hc0 hc1 hsq hZfix (by rw [hv', JonesParshall.g2Act_smul, h1])
     have h1 := hfixB v' hv'B φ φ.2
     have h3 := congrArg f h1
     have h4 : c φ • g2Act (γ φ) (frobQ (σ φ) x₀) = x₀ := by
       rw [← hv₀, ← hrep, hx₀fix φ φ.2 v₀ hv₀, hv₀]
-    rw [hrep, hv', frobQ_smul, g2Act_smul, smul_comm, h4] at h3
+    rw [hrep, hv', frobQ_smul, JonesParshall.g2Act_smul, smul_comm, h4] at h3
     have h5 : (σ φ t - t) • x₀ = 0 := by
       rw [sub_smul, sub_eq_zero]
       exact h3
@@ -237,7 +239,7 @@ theorem exists_g2Hom_rad [Finite K]
               obtain ⟨w, rfl⟩ := hsurj x
               rw [← hact]
               rfl
-            map_mul' := fun φ ψ => cayley_ext fun x => by
+            map_mul' := fun φ ψ => cayley_ext_Q fun x => by
               obtain ⟨w, rfl⟩ := hsurj x
               rw [← hact, g2Act_mul_apply, ← hact, ← hact]
               rfl }, fun φ ψ h => ?_, hact, hρ⟩

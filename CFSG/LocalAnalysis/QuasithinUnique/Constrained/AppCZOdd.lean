@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesAltOddSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem blockZ_eq_bot_of_alt_odd (hL : IsShort2 L) {m : ℕ} (hm : Odd m) (h5 : 
   have hker : α.ker ≤ ρ₀.ker := by
     intro ℓ hℓ
     rw [hαk] at hℓ
-    have hQ : (ℓ : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ ℓ).1 hℓ
+    have hQ : (ℓ : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' ℓ).1 hℓ
     rw [MonoidHom.mem_ker]
     have h1 : κ ℓ = 1 :=
       (convI_eq_one_iff hU (Subgroup.inclusion hLN ℓ)).2
@@ -65,7 +66,7 @@ theorem blockZ_eq_bot_of_alt_odd (hL : IsShort2 L) {m : ℕ} (hm : Odd m) (h5 : 
     { toFun := π₀
       map_add' := π₀.map_add
       map_smul' := fun c e => by
-        rcases SL2Modules.zmod2_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp only [zero_smul, map_zero]
         · simp only [one_smul, RingHom.id_apply] }
   have hπapp : ∀ e, ((π e : ↥(SL2Modules.evenWeight (Fin m))) : Fin m → ZMod 2) =

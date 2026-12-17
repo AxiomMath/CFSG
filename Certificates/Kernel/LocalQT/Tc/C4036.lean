@@ -2,12 +2,10 @@ module
 
 public import Certificates.Kernel.SporSch.Ru.Gens
 public import Certificates.Data.Kernel.LocalQT.Tc
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuCheckInputs
 meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BfsPinUnpack
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -16,7 +14,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuData
 public import CFSG.LocalAnalysis.SectionRank.SQT
-meta import CFSG.Foundations
 meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -25,6 +22,8 @@ meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuData
 meta import CFSG.LocalAnalysis.SectionRank.SQT
+meta import CFSG.Foundations.Catalog
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -52,10 +51,6 @@ theorem gens_eq : [ruA0P, ruA1P] = ([A0, A1].zip [A0I, A1I]).map
   unfold ruA0P ruA1P
   rw [(inv_of a0_eq pA0).1, (inv_of a1_eq pA1).1, a0_eq, a1_eq]
   rfl
-
-theorem a0p_eq : ruA0P = (unpack 4060 12 A0, unpack 4060 12 A0I) := by
-  unfold ruA0P
-  rw [(inv_of a0_eq pA0).1, a0_eq]
 
 theorem zt_eq : ruZtP = (unpack 4060 12 Zt, unpack 4060 12 Zt) := by
   unfold ruZtP ruZtArr

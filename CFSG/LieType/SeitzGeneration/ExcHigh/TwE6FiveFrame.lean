@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveFrameKer
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoAssembly
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -16,12 +20,6 @@ theorem fiveZpowers_pow_eq_one {G : Type*} [Group G] {c : G} (hc : c ^ 5 = 1) {g
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
 
-theorem fiveZpowers_commute {G : Type*} [Group G] {c : G} {g h : G}
-    (hg : g ∈ Subgroup.zpowers c) (hh : h ∈ Subgroup.zpowers c) : g * h = h * g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  rw [← zpow_add, ← zpow_add, add_comm]
-
 theorem card_pi_fiveZpowers {G : Type*} [Group G] {c : G} (hc : orderOf c = 5) (n : ℕ) :
     Nat.card ↥(Subgroup.pi Set.univ fun _ : Fin n => Subgroup.zpowers c) = 5 ^ n := by
   let e : ↥(Subgroup.pi Set.univ fun _ : Fin n => Subgroup.zpowers c) ≃
@@ -32,11 +30,6 @@ theorem card_pi_fiveZpowers {G : Type*} [Group G] {c : G} (hc : orderOf c = 5) (
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_pi]
   simp [Nat.card_zpowers, hc]
-
-theorem nat_sq_sub_one_eq_mul (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  have h : (m + 1) ^ 2 = m * (m + 1 + 1) + 1 := by ring
-  rw [h, Nat.add_sub_cancel, Nat.add_sub_cancel]
 
 
 theorem exists_elemAbelian_six {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Type) [Field K]
@@ -50,7 +43,7 @@ theorem exists_elemAbelian_six {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
     CFSG.RankThree.Chevalley.card_eqLocusField_of_pow hℓ hf hK hσ'
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hSL : 5 ∣ Nat.card SL(2, RingHom.eqLocusField σ.toRingHom (RingHom.id K)) := by
-    rw [card_specialLinear_fin_two, hkcard, nat_sq_sub_one_eq_mul (ℓ ^ f) (by omega)]
+    rw [card_specialLinearGroup_two, hkcard, sq_sub_one (ℓ ^ f) (by omega)]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_left h5 (ℓ ^ f - 1)) (ℓ ^ f)
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' 5 hSL
   have hN : 5 ∣ Nat.card (normOne σ.toRingHom) := h5.trans (dvd_card_normOne hq2 hK hσ')
@@ -71,7 +64,7 @@ theorem exists_elemAbelian_six {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
       ∀ g ∈ Subgroup.pi Set.univ fun _ : Fin 4 => Subgroup.zpowers c, f * g = g * f := by
     intro f hf g hg
     funext i
-    exact fiveZpowers_commute ((Subgroup.mem_pi _).1 hf i (Set.mem_univ i))
+    exact comm_of_zpowers ((Subgroup.mem_pi _).1 hf i (Set.mem_univ i))
       ((Subgroup.mem_pi _).1 hg i (Set.mem_univ i))
   have hQpow : ∀ x ∈ Q, x ^ 5 = 1 := by
     rintro ⟨f, s, t⟩ hx
@@ -87,7 +80,7 @@ theorem exists_elemAbelian_six {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
     obtain ⟨hs, ht⟩ := Subgroup.mem_prod.1 hst
     obtain ⟨hs', ht'⟩ := Subgroup.mem_prod.1 hst'
     exact Prod.ext (hPcomm f hf g hg)
-      (Prod.ext (fiveZpowers_commute hs hs') (fiveZpowers_commute ht ht'))
+      (Prod.ext (comm_of_zpowers hs hs') (comm_of_zpowers ht ht'))
   have hQel : IsElemAbelian 5 Q :=
     ⟨⟨⟨fun a b => Subtype.ext (hQcomm a.1 a.2 b.1 b.2)⟩⟩, fun x hx => hQpow x hx⟩
   have hQcard : Nat.card ↥Q = 5 ^ 6 := by
@@ -101,7 +94,7 @@ theorem exists_elemAbelian_six {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
     exact frameTorusMap_eq_one_of_pow σ.toRingHom Nat.prime_five (le_refl 5) x (m := 1)
       (by rw [pow_one]; exact hQpow x hxQ) (MonoidHom.mem_ker.1 hxk)
   have hcard : Nat.card ↥(Q.map (frameTorusMap σ.toRingHom)) = 5 ^ 6 := by
-    rw [card_map_eq_of_disjoint_ker (frameTorusMap σ.toRingHom) hdisj, hQcard]
+    rw [card_map_of_disjoint_ker (frameTorusMap σ.toRingHom) hdisj, hQcard]
   have hel : IsElemAbelian 5 (Q.map (frameTorusMap σ.toRingHom)) :=
     CFSG.Open.IsElemAbelian.map hQel (frameTorusMap σ.toRingHom)
   have hle : Q.map (frameTorusMap σ.toRingHom) ≤ frameTorusGroup σ.toRingHom := by

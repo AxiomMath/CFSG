@@ -743,7 +743,7 @@ theorem pow_two_eq_one_of_kappa_of_wall [Finite K] [CharP K 2] (hQ : Q.polarBili
       push Not at hc
       exact hWL (le_antisymm hWL' hc)
     have hperp := ShearRigidity.mem_iff_forall_of_perp (B := polarBilin Q) hQn
-      (polarBilin_isAlt Q) hL u
+      (orthRoot_isAlt Q) hL u
     rw [hperp] at huW
     push Not at huW
     obtain ⟨l, hl, hlu⟩ := huW

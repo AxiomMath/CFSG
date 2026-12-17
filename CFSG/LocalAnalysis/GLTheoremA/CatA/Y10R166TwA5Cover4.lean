@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwA5Cover3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwA5Cover2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166SUBlocks4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166SUBlocks3
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,24 +18,6 @@ open CFSG.Open CFSG.ClassicalGroups.UnitaryFlag CFSG.SeitzReduction.UnitaryPilot
 open Matrix
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
-
-omit [Finite F] [CharP F 2] in
-private theorem omega_cube {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by rw [hω, mul_zero]
-  have h' : ω ^ 3 - 1 = 0 := by linear_combination h
-  exact sub_eq_zero.mp h'
-
-omit [Finite F] in
-private theorem omega_ne_one {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  intro h
-  have h3 : (3 : F) = 0 := by
-    have h' := hω
-    rw [h] at h'
-    norm_num at h'
-    exact h'
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h1 : (1 : F) = 0 := by linear_combination h3 - h2
-  exact one_ne_zero h1
 
 omit [Finite F] in
 private theorem omega_norm (h : UnitaryFieldData 2 n F) {ω : F} (hω : ω ^ 2 + ω + 1 = 0)
@@ -203,7 +188,7 @@ theorem twA5CoverWitness (n p : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2]
   have hωnorm : h.norm ω = 1 := omega_norm h hω hbar
   have hqd : 3 ∣ 2 ^ (2 * n) - 1 := by
     have h3 : 3 ∣ 2 ^ n + 1 :=
-      CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.three_dvd_pow_add_one hodd
+      three_dvd_two_pow_add_one hodd
     have hpow : 2 ^ (2 * n) = (2 ^ n) ^ 2 := by rw [← pow_mul, mul_comm n 2]
     have hsq : (2 ^ n) ^ 2 - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
       simpa using Nat.sq_sub_sq (2 ^ n) 1

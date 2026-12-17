@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,33 +67,6 @@ theorem le_of_normal_pGroup {N : Subgroup H} (hN : N.Normal) (hp : IsPGroup 2 �
   exact IsPGroup.le_sylow_of_normal hp (hp'.toSylow hi)
 
 omit [Finite H] in
-theorem exists_pow_mem_of_sup_eq_top (hK : K.Normal) (hKT : K ⊔ T = ⊤) (hT : IsPGroup 2 ↥T)
-    (x : H) : ∃ a : ℕ, x ^ 2 ^ a ∈ K := by
-  have hx : x ∈ ((K ⊔ T : Subgroup H) : Set H) := by rw [hKT]; trivial
-  rw [Subgroup.normal_mul] at hx
-  obtain ⟨k, hk, t, ht, rfl⟩ := hx
-  obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
-  refine ⟨a, ?_⟩
-  have h1 : (QuotientGroup.mk' K) ((k * t) ^ 2 ^ a) = 1 := by
-    have hk1 : (QuotientGroup.mk' K) k = 1 := (QuotientGroup.eq_one_iff k).mpr hk
-    have hkt : (QuotientGroup.mk' K) (k * t) = (QuotientGroup.mk' K) t := by
-      rw [map_mul, hk1, one_mul]
-    rw [map_pow, hkt, ← map_pow]
-    have : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    rw [this, map_one]
-  exact (QuotientGroup.eq_one_iff _).mp h1
-
-theorem eq_one_of_commutes {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) {x : X} (hx : ∀ n : X, n * x = x * n) : x = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · have hxc : x ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr hx
-    rw [h] at hxc
-    exact hxc
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center X := by rw [h]; trivial
-    exact (hab (Subgroup.mem_center_iff.mp ha b).symm).elim
-
-omit [Finite H] in
 theorem centralizer_map_eq_bot (hK : K.Normal) (hKT : K ⊔ T = ⊤) (hT : IsPGroup 2 ↥T)
     (hcen : ∀ x ∈ K.map (QuotientGroup.mk' (CFSG.pCore 2 H)),
       (∀ n ∈ K.map (QuotientGroup.mk' (CFSG.pCore 2 H)), n * x = x * n) → x = 1) :
@@ -114,7 +90,7 @@ theorem centralizer_map_eq_bot (hK : K.Normal) (hKT : K ⊔ T = ⊤) (hT : IsPGr
   have hC'n : C'.Normal := hCn.comap π
   have hp : IsPGroup 2 ↥C' := by
     intro x
-    obtain ⟨a, ha⟩ := exists_pow_mem_of_sup_eq_top hK hKT hT x.1
+    obtain ⟨a, ha⟩ := pow_mem_of_sup hK hKT hT x.1
     have hyC : π (x.1 ^ 2 ^ a) ∈ C := by
       rw [map_pow]
       exact pow_mem x.2 _
@@ -158,7 +134,7 @@ theorem not_normal_of_quotient (hK : K.Normal) (hT : IsSylowTwoOf T ⊤)
   have hdvd : f.ker.index ∣ ((T ⊓ K).subgroupOf K).index := Subgroup.index_dvd_of_le hle
   have hidx : f.ker.index = 168 := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hf, Subgroup.card_top]
-    exact L239.card_sl_three hK2
+    exact card_sl_three hK2
   rw [hidx] at hdvd
   exact hSK.2.2 ((by norm_num : 2 ∣ 168).trans hdvd)
 
@@ -218,7 +194,7 @@ theorem nParam_le_one_of_pgl7
     simpa using congrArg θ h
   have hcen : ∀ x ∈ N, (∀ n ∈ N, n * x = x * n) → x = 1 := by
     intro x hx hc
-    have := eq_one_of_commutes hncN (x := (⟨x, hx⟩ : ↥N)) fun n =>
+    have := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hncN (x := (⟨x, hx⟩ : ↥N)) fun n =>
       Subtype.ext (hc n.1 n.2)
     simpa using congrArg Subtype.val this
   have hC := centralizer_map_eq_bot hK hKT hT.2.1 hcen
@@ -228,7 +204,7 @@ theorem nParam_le_one_of_pgl7
     IsPSL.of_mulEquiv (θ.symm.trans (MulEquiv.subgroupCongr hFN.symm)) isPSL_sl3_two
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact E22L2.nParam_le_one_of_psl2_prime (p := 7) (Or.inr rfl) le_rfl
-    (statedClassicalModel_psl_two_seven_of_three_two hpsl)
+    (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hpsl)
 
 end Basic
 
@@ -275,7 +251,7 @@ theorem nParam_le_one_of_pgl7'
       have hpS := hpK.of_surjective f hf
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hpS
       have hK2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
-      rw [L239.card_sl_three hK2] at hn
+      rw [card_sl_three hK2] at hn
       have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
       have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
       omega

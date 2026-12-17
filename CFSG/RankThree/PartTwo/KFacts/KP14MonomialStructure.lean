@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP14Monomial
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -333,8 +334,6 @@ theorem closure_monoRefl : Subgroup.closure monoRefl = monomial := by
     exact mul_mem (mul_mem (hd _ (by simp [diagRefl])) (hd _ (by simp [diagRefl])))
       (hd _ (by simp [diagRefl]))
 
-theorem perm_pow_twelve : ∀ σ : Equiv.Perm (Fin 4), σ ^ 12 = 1 := by decide +kernel
-
 theorem units_int_pow_twelve (u : ℤˣ) : u ^ 12 = 1 := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> decide
 
@@ -342,7 +341,7 @@ theorem pow_twelve_eq_one {g : GL (Fin 3) (ZMod 3)} (hg : g ∈ monomial) : g ^ 
   have h : (⟨g, hg⟩ : monomial) ^ 12 = 1 := theta_injective (by
     rw [map_pow, map_one]
     exact Prod.ext (by rw [Prod.pow_fst, Prod.fst_one]; exact units_int_pow_twelve _)
-      (by rw [Prod.pow_snd, Prod.snd_one]; exact perm_pow_twelve _))
+      (by rw [Prod.pow_snd, Prod.snd_one]; exact perm4_pow_twelve _))
   have := congrArg Subtype.val h
   rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
 

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsC198Crit
 public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
 import CFSG.RankThree.PartTwo.Sec4.LThreePiEigen
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Iso
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,13 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
 open Matrix
 
 variable {K : Type} [Field K]
-
-private theorem entry_eq_zero_of_commute_diagonal {d : Fin 3 → K} {M : Matrix (Fin 3) (Fin 3) K}
-    (h : M * diagonal d = diagonal d * M) {i j : Fin 3} (hij : d i ≠ d j) : M i j = 0 := by
-  have e := congrFun (congrFun h i) j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at e
-  have : M i j * (d j - d i) = 0 := by rw [mul_sub, e, mul_comm, sub_self]
-  exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr (Ne.symm hij))
 
 private theorem conj_commute_of_commute {x G g : GL (Fin 3) K} {Λ : Matrix (Fin 3) (Fin 3) K}
     (hxG : (x : Matrix (Fin 3) (Fin 3) K) * G = G * Λ) (hg : g * x = x * g) :
@@ -56,22 +52,12 @@ private theorem conj_commute_of_commute {x G g : GL (Fin 3) K} {Λ : Matrix (Fin
           rw [hGi]
           simp only [Matrix.mul_assoc]
 
-private theorem eq_diagonal_of_commute {d : Fin 3 → K} (hd : Function.Injective d)
-    {M : Matrix (Fin 3) (Fin 3) K} (h : M * diagonal d = diagonal d * M) :
-    M = diagonal (fun i => M i i) := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp
-  · rw [entry_eq_zero_of_commute_diagonal h (fun e => hij (hd e))]
-    simp [Matrix.diagonal_apply_ne _ hij]
-
 private theorem commute_of_commute_regular {x G : GL (Fin 3) K} {d : Fin 3 → K}
     (hd : Function.Injective d)
     (hxG : (x : Matrix (Fin 3) (Fin 3) K) * G = G * diagonal d)
     {g h : GL (Fin 3) K} (hg : g * x = x * g) (hh : h * x = x * h) : g * h = h * g := by
-  have hg₁ := eq_diagonal_of_commute hd (conj_commute_of_commute hxG hg)
-  have hh₁ := eq_diagonal_of_commute hd (conj_commute_of_commute hxG hh)
+  have hg₁ := eq_diagonal_of_commute_diagonal hd (conj_commute_of_commute hxG hg)
+  have hh₁ := eq_diagonal_of_commute_diagonal hd (conj_commute_of_commute hxG hh)
   obtain ⟨g₁, hg₁def⟩ : ∃ g₁ : GL (Fin 3) K, g₁ = G⁻¹ * g * G := ⟨_, rfl⟩
   obtain ⟨h₁, hh₁def⟩ : ∃ h₁ : GL (Fin 3) K, h₁ = G⁻¹ * h * G := ⟨_, rfl⟩
   rw [← hg₁def] at hg₁
@@ -85,13 +71,6 @@ private theorem commute_of_commute_regular {x G : GL (Fin 3) K} {d : Fin 3 → K
   have e1 : g * h = G * (g₁ * h₁) * G⁻¹ := by rw [hg₁def, hh₁def]; group
   have e2 : h * g = G * (h₁ * g₁) * G⁻¹ := by rw [hg₁def, hh₁def]; group
   rw [e1, e2, hc]
-
-omit [Field K] in
-private theorem injective_vec3 {p q r : K} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
-    Function.Injective ![p, q, r] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;>
-    first | exact absurd hij ‹_› | exact absurd hij.symm ‹_›
 
 private theorem regular_or_diagE (h3 : (3 : K) ≠ 0) {τ μ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     (hμ : μ ≠ 0) (x : GL (Fin 3) K)
@@ -183,18 +162,6 @@ private theorem regular_or_diagE (h3 : (3 : K) ≠ 0) {τ μ : K} (hτ : τ ^ 3 
       exact hτ2 (by simpa [inv_ne_zero hκ0] using e)
     · rw [mul_pow, ← pow_mul, mul_comm 2 3, pow_mul, hτ, one_pow, mul_one]
 
-private theorem coe_scalar_eq (u : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (u : K) • 1 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-private theorem scalar_comm (w : Kˣ) (a : GL (Fin 3) K) :
-    a * GeneralLinearGroup.scalar (Fin 3) w = GeneralLinearGroup.scalar (Fin 3) w * a := by
-  have : GeneralLinearGroup.scalar (Fin 3) w ∈ Subgroup.center (GL (Fin 3) K) := by
-    rw [GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨w, rfl⟩
-  exact Subgroup.mem_center_iff.mp this a
-
 private theorem commutator_commute_matrix {n : Type} [Fintype n] [DecidableEq n]
     {A Ai B Bi X : Matrix n n K} {u v : K} (hu : u ≠ 0) (hv : v ≠ 0)
     (hA : A * Ai = 1) (hAi : Ai * A = 1) (hB : B * Bi = 1) (hBi : Bi * B = 1)
@@ -241,7 +208,7 @@ private theorem twist_matrix {x g : GL (Fin 3) K} {u : Kˣ}
     calc g * x = g * x * g⁻¹ * g := by group
       _ = _ := by rw [hg]
   have h2 := congrArg Units.val h1
-  rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq, Matrix.mul_smul,
+  rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq_smul, Matrix.mul_smul,
     Matrix.mul_one, Matrix.smul_mul] at h2
   exact h2
 
@@ -276,7 +243,7 @@ private theorem twist_eq_one_of_diagE (h3 : (3 : K) ≠ 0) {x G : GL (Fin 3) K} 
     have : (3 : K) * 3 = 0 := by rw [← h9']; norm_num
     exact mul_self_eq_zero.mp this
   have htr2 := congrArg (fun m : GL (Fin 3) K => (m : Matrix (Fin 3) (Fin 3) K).trace) hg
-  simp only [Units.val_mul, coe_scalar_eq, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul,
+  simp only [Units.val_mul, coe_scalar_eq_smul, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul,
     Matrix.trace_units_conj, smul_eq_mul] at htr2
   have hu : (u : K) = 1 := by
     have h0 : ((u : K) - 1) * (a + b + b) = 0 := by
@@ -312,9 +279,9 @@ private theorem d1_scalar (G : GL (Fin 3) K) (u : Kˣ) :
     d1 G (GeneralLinearGroup.scalar (Fin 3) u) = u := by
   have e : G⁻¹ * GeneralLinearGroup.scalar (Fin 3) u * G =
       GeneralLinearGroup.scalar (Fin 3) u := by
-    rw [mul_assoc, ← scalar_comm, ← mul_assoc, inv_mul_cancel, one_mul]
+    rw [mul_assoc, ← glScalar_comm, ← mul_assoc, inv_mul_cancel, one_mul]
   unfold d1
-  rw [e, coe_scalar_eq]
+  rw [e, coe_scalar_eq_smul]
   simp
 
 private theorem conj_entry_zero {a b : K} (hab : a ≠ b)
@@ -323,8 +290,8 @@ private theorem conj_entry_zero {a b : K} (hab : a ≠ b)
     ((G⁻¹ * g * G : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 1 = 0 ∧
       ((G⁻¹ * g * G : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 2 = 0 := by
   have h := conj_commute_of_commute hxG hg
-  exact ⟨entry_eq_zero_of_commute_diagonal h (by simpa using hab),
-    entry_eq_zero_of_commute_diagonal h (by simpa using hab)⟩
+  exact ⟨Sec4.RonanKChevTwo.entry_eq_zero_of_commute_diag h (by simpa using hab),
+    Sec4.RonanKChevTwo.entry_eq_zero_of_commute_diag h (by simpa using hab)⟩
 
 private noncomputable def dHom0 {a b : K} (hab : a ≠ b)
     (hxG : (x : Matrix (Fin 3) (Fin 3) K) * G = G * diagonal ![a, b, b]) :
@@ -411,7 +378,7 @@ private theorem exists_twist {S : Subgroup (ProjGenLinGroup (Fin 3) K)} {c : S}
       _ = _ := by rw [hu]
   calc g' * x * g'⁻¹ = x * g' * GeneralLinearGroup.scalar (Fin 3) u⁻¹ * g'⁻¹ := by rw [h2]
     _ = x * (g' * GeneralLinearGroup.scalar (Fin 3) u⁻¹) * g'⁻¹ := by rw [mul_assoc x]
-    _ = x * (GeneralLinearGroup.scalar (Fin 3) u⁻¹ * g') * g'⁻¹ := by rw [scalar_comm]
+    _ = x * (GeneralLinearGroup.scalar (Fin 3) u⁻¹ * g') * g'⁻¹ := by rw [glScalar_comm]
     _ = x * GeneralLinearGroup.scalar (Fin 3) u⁻¹ := by group
 
 private theorem false_of_datum {S : Subgroup (ProjGenLinGroup (Fin 3) K)} [Finite S] {c : S}
@@ -470,7 +437,7 @@ private theorem noLocalDatum_of_isAlgClosed {K : Type} [Field K] [IsAlgClosed K]
     exact l.ne_zero (by rw [← hμ]; norm_num)
   have hx3' : (x : Matrix (Fin 3) (Fin 3) K) ^ 3 = μ ^ 3 • (1 : Matrix (Fin 3) (Fin 3) K) := by
     have := congrArg Units.val hl
-    rw [coe_scalar_eq, Units.val_pow_eq_pow_val] at this
+    rw [coe_scalar_eq_smul, Units.val_pow_eq_pow_val] at this
     rw [← this, hμ]
   have hxs : ∀ s : K, (x : Matrix (Fin 3) (Fin 3) K) ≠ s • 1 := by
     intro s hs
@@ -479,7 +446,7 @@ private theorem noLocalDatum_of_isAlgClosed {K : Type} [Field K] [IsAlgClosed K]
       exact Units.ne_zero x (by simp at hs)
     have hxsc : x = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 s hs0) := by
       apply Units.ext
-      rw [hs, coe_scalar_eq]
+      rw [hs, coe_scalar_eq_smul]
       rfl
     have hc1 : c = 1 := by
       apply Subtype.ext
@@ -530,7 +497,7 @@ private theorem noLocalDatum_of_isAlgClosed {K : Type} [Field K] [IsAlgClosed K]
         Subgroup.mem_centralizer_singleton_iff.mpr rfl
       have hwmem : GeneralLinearGroup.scalar (Fin 3) w ∈
           Subgroup.centralizer ({x} : Set (GL (Fin 3) K)) :=
-        Subgroup.mem_centralizer_singleton_iff.mpr (scalar_comm w x).symm
+        Subgroup.mem_centralizer_singleton_iff.mpr (glScalar_comm w x).symm
       have heq : (⟨x, hxmem⟩ : Subgroup.centralizer ({x} : Set (GL (Fin 3) K))) =
           k * ⟨GeneralLinearGroup.scalar (Fin 3) w, hwmem⟩ := Subtype.ext hw.symm
       refine hψ2 ⟨x, hxmem⟩ rfl ?_
@@ -568,14 +535,6 @@ theorem noLocalDatum_of_le_projGL {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
   have : Finite (S.map (ProjGenLinGroup.map (n := Fin 3) (algebraMap K (AlgebraicClosure K)))) :=
     Finite.of_equiv S e.toEquiv
   exact NoLocalDatum.of_mulEquiv e (noLocalDatum_of_isAlgClosed h3' _)
-
-private theorem three_ne_zero_of_ringChar {F : Type} [Field F] (h : ringChar F ≠ 3) :
-    (3 : F) ≠ 0 := by
-  intro h0
-  have hd : ringChar F ∣ 3 := (ringChar.spec F 3).mp (by exact_mod_cast h0)
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-  · exact absurd h1 CharP.ringChar_ne_one
-  · exact h h3
 
 private theorem three_ne_zero_galoisField (p n : ℕ) [Fact p.Prime] (hp : p ≠ 3) :
     (3 : GaloisField p n) ≠ 0 := by

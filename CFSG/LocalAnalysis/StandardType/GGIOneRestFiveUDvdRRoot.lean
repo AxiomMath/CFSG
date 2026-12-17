@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveUDvdEndNode
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdSwap
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvd63Model
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveUnitaryDvd
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -97,7 +98,7 @@ theorem endNode_of_model {n d p : ℕ} {K : Type} [Field K] [Finite K]
   obtain ⟨s, t, hst, hpair⟩ :=
     SmallU.exists_pair hM hK (by omega) hp hpq hψ hker hZ hAp hdiag hU1 hU2 hAU
   obtain ⟨ν, hν⟩ := SmallU.exists_nu_actsU hM hd3 hdiag s
-  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_of_dvd hp (TableBUE.dvd_card_sub_one hK hpq)
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp (TableBUE.dvd_card_sub_one hK hpq)
   set F : Finset (Fin d) := ({s, t} : Finset (Fin d))ᶜ with hFdef
   have hs1 : ∀ g : ↥A, ν g s = 1 := fun g => (hν g).2
   have ht1 : ∀ g : ↥A, ν g t = 1 := fun g => by
@@ -127,7 +128,7 @@ theorem endNode_of_model {n d p : ℕ} {K : Type} [Field K] [Finite K]
     exists_zmod_span hζ F ν hpow hF hinj (d - 3) hr
   have hFcard : Fintype.card ↥F = d - 2 := by
     rw [Fintype.card_coe, hFdef, Finset.card_compl, Fintype.card_fin, Finset.card_pair hst]
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have h3F : 2 < Fintype.card ↥F := by omega
   have hdim : Fintype.card ↥F - 1 ≤ Module.finrank (ZMod p) M := by omega
   have hnode : ∃ g : ↥A, ∃ T : Finset (Fin d), T.card ≤ 2 ∧ (∀ i, ν g i ≠ 1 → i ∈ T) ∧

@@ -28,13 +28,13 @@ theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {Q : Subgroup G} 
 
 theorem factorization_PG_two : (Nat.card PG).factorization 2 = 9 := by
   rw [show Nat.card PG = 44352000 from card_hs100P, show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 
 theorem factorization_PG_five : (Nat.card PG).factorization 5 = 3 := by
   rw [show Nat.card PG = 44352000 from card_hs100P, show (44352000 : ℕ) = 5 ^ 3 * 354816 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 

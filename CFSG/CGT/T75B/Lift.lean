@@ -21,10 +21,9 @@ public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -136,7 +135,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.exists_pi
     have hK : t ∈ T ⊓ sec4Ker T T₁ T₂ := ⟨htT, hact⟩
     rw [h.inf_sec4Ker_eq] at hK
     exact htN (normIn_le_sec4N_left hK)
-  obtain ⟨Q, hQ⟩ := (isPGroup_two_of_isElemAbelian hT'.1).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT'.1).exists_le_sylow
   exact ⟨f, _, inferInstance, inferInstance, π, e, hf, hsurj, hker, Q,
     eq_center_sylow_of_strongWC hB hT' hbot hQ⟩
 
@@ -217,17 +216,6 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.conj_eq_conj_of_map_eq (h : Sec4Hyp
     rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
   rw [← e2, this]
 
-theorem commutator_mul_central {H : Type*} [Group H] {a b z z' : H} (hz : ∀ g, z * g = g * z)
-    (hz' : ∀ g, z' * g = g * z') : ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have hconj : ∀ g, z * g * z⁻¹ = g := fun g => by rw [hz g]; group
-  have hconj' : ∀ g, z' * g * z'⁻¹ = g := fun g => by rw [hz' g]; group
-  simp only [commutatorElement_def]
-  calc a * z * (b * z') * (a * z)⁻¹ * (b * z')⁻¹
-      = a * (z * (b * z') * z⁻¹) * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * (b * z') * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [hconj]
-    _ = a * b * (z' * a⁻¹ * z'⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hconj']
-
 theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.actsTriv_of_pi_conj (h : Sec4Hyp T T₁ a T₂)
     (hq : 2 * Nat.card (normIn T T₁) < Nat.card T) {P : Type*} [Group P]
     (π : ↥(sec4Y T T₁ T₂) →* P)
@@ -257,7 +245,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.actsTriv_of_pi_conj (h : Sec4Hyp T 
     have e1 : φ a = a * (a⁻¹ * φ a) := by group
     have e2 : φ b = b * (b⁻¹ * φ b) := by group
     rw [e1, e2]
-    exact commutator_mul_central (fun g => (Subgroup.mem_center_iff.1 (hcen a) g).symm)
+    exact commutatorElement_mul_central_central (fun g => (Subgroup.mem_center_iff.1 (hcen a) g).symm)
       (fun g => (Subgroup.mem_center_iff.1 (hcen b) g).symm)
   have hle : commutator (↥(sec4Y T T₁ T₂) ⧸ (sec4N T T₁ T₂).subgroupOf (sec4Y T T₁ T₂)) ≤
       MonoidHom.eqLocus φ.toMonoidHom (MonoidHom.id _) := by

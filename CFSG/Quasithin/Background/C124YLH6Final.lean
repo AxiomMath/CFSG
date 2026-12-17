@@ -51,13 +51,13 @@ theorem exists_package {K1 : Subgroup (MulAut W)} (hK1 : K1 ≤ Ls) (hw : WOff U
   have hYcard : Nat.card (Y'.map C.phi) = 60 := by rw [Subgroup.card_map_of_injective hφ, hY60]
   refine ⟨(S : Subgroup ↥Γ₀).map C.phi, Y'.map C.phi, ?_, Subgroup.map_mono hS,
     fun B hB hwB => C.unique_in_sylow hS8 hS hw hB hwB, ?_⟩
-  · refine isSylowTwoOf_of_card (C.map_phi_le _) (a := 3) (m := 135) ?_ ?_ (by norm_num)
+  · refine A7.isSylowTwoOf_of_card_mul (C.map_phi_le _) (a := 3) (m := 135) ?_ ?_ (by norm_num)
     · rw [Subgroup.card_map_of_injective hφ, hS8]
       norm_num
     · rw [C.card_Ls]
       norm_num
   · refine ⟨C.map_phi_le _, hw, C.tight_model h4 h16, ?_, C.map_phi_le _,
-      isSylowTwoOf_of_card (Subgroup.map_mono hKY) (a := 2) (m := 15)
+      A7.isSylowTwoOf_of_card_mul (Subgroup.map_mono hKY) (a := 2) (m := 15)
         (by rw [hKcard]; norm_num) (by rw [hYcard]; norm_num) (by norm_num), ?_, ?_,
       C.gen_map hYgen⟩
     · intro x hx _ _ hfix

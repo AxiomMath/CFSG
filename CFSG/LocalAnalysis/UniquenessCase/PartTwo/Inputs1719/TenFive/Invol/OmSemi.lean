@@ -117,7 +117,7 @@ theorem exists_eichler_inv_semilinear [Finite K] (hK2 : ringChar K ≠ 2) (hd : 
             dsimp only [T']
             rw [polar_smul_right]
       _ = l⁻¹ • ((l * μ⁻¹) • (μ * g.val.right (polar Q u y))) := by
-            rw [polar_coordinateSemilinearMap]
+            rw [WeakClosure81.POmegaOuter.polar_similarity]
       _ = g.val.right (polar Q u y) := by
             simp only [smul_eq_mul]
             rw [show l⁻¹ * ((l * μ⁻¹) * (μ * g.val.right (polar Q u y)))

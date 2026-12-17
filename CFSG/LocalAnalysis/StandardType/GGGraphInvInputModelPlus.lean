@@ -170,7 +170,7 @@ private theorem ggOmW6cC_sq_eq_one {K : Type} [Field K] [CharP K 2] {n : ℕ}
   obtain ⟨hnd, hT3⟩ := regular_coordinateQuadPlus n K hn3
   have hAP := coordinate_plus_point_action_properties n K hn3
   have hQne : ∃ v, (coordinateQuadPlus n K) v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (by omega) _ hnd
+    cM1_exists_Q_ne_zero (by omega) _ hnd
   refine CFSG.StandardType.RecipeFieldOmega.eq_one_of_conjAct_eq_one hnd hT3 hAP hQne ?_ ?_
   · rw [SubmonoidClass.coe_pow]
     exact hS.pow 2
@@ -219,7 +219,7 @@ private theorem ggOmW6cC_isometry_fieldMap {K : Type} [Field K] {n : ℕ} (σ : 
       coordinateQuadPlus n K (Matrix.mulVec A.val (fun i => σ (v i))) =
         σ (coordinateQuadPlus n K v) := by
   intro v
-  have h1 := map_mulVec_of_mem (Q := coordinateQuadPlus n K) hA (fun i => σ (v i))
+  have h1 := ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem (Q := coordinateQuadPlus n K) hA (fun i => σ (v i))
   exact h1.trans (CFSG.SeitzReduction.E7Pilot.coordinateQuadPlus_fieldMap n σ v)
 
 private theorem ggOmW6cC_conjAct_apply_val {K : Type} [Field K] {n : ℕ}
@@ -412,7 +412,7 @@ private theorem ggOmW6c_field_false {K : Type} [Field K] [Finite K] [CharP K 2] 
   have : IsMulCommutative
       ↥(Subgroup.centralizer ({b} : Set (matrixDerived (coordinateQuadPlus n K)))) :=
     ⟨⟨fun x y => Subtype.ext (hcomm x x.2 y y.2)⟩⟩
-  exact ggGraphInv_component_false_of_solvable (inferInstance) hL
+  exact ggFieldOuterInvPSp_false_of_component (inferInstance) hL
 
 private theorem ggOmW6c_graph_clauses {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hn4 : 4 ≤ n) (b : matrixDerived (coordinateQuadPlus n K)) (hodd : Odd (orderOf b))

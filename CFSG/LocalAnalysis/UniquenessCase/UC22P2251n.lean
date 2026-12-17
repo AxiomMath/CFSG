@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22xh
 import CFSG.RankThree.PartOne.S11c.OuterInner
 import CFSG.RankThree.PartOne.S8.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,7 +44,7 @@ theorem uc22p2251n_calCGS_le (D : Data G) (Ch : Choice2011 G) (hx : DataExt D) (
   obtain ⟨P, hPM, hPp, hPbar, hnJ⟩ :=
     uc22k_exists_p_normalizing_jOf_bar D hpp (P2251n.not_dvd_card_of_not_dvd D hNb hS3 hpp hp5 hpi)
   have hPJ : P ≤ normalizer (jOf D.T : Set G) := fun y hy =>
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (hnJ y hy)
+    mem_normalizer_of_forall (hnJ y hy)
   have hrk : 1 < CFSG.pRank p (MBar D.M D.U) :=
     uc22p22n_one_lt_pRank_mbar D hx h61 (uc22p22e_inCalV_U D) c.hU p hp
   have hnc : ¬ IsCyclic ↥(mbarImage D.M D.U P) := by

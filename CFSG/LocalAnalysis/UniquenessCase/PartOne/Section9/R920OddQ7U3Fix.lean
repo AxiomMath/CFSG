@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.Invariant
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddCountSU
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -226,7 +227,7 @@ theorem exists_ca_ne_zero : ∃ x ∈ rootU hF, ca x ≠ 0 := by
       (congrArg Subtype.val hxy))
   have h1 := Nat.card_le_card_of_injective φ hφ
   rw [card_rootGroup_three hF, card_traceZero hF] at h1
-  have hq2 := two_le_prime_pow_of_card hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have h3 : (p ^ f) ^ 3 = p ^ f * (p ^ f) ^ 2 := by ring
   have h4 : 4 ≤ (p ^ f) ^ 2 := by nlinarith
   nlinarith

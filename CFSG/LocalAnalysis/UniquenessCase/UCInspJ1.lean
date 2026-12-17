@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCK461
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspPair
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -86,7 +87,7 @@ theorem inspJ1_core (D : Subgroup J) (hD : Nat.card D = 3) :
   have hfac := factorization_three_card_J
   have hb : Nat.card (Subgroup.zpowers (CFSG.Sporadic.J1.b : J)) =
       3 ^ (Nat.card J).factorization 3 := by
-    rw [card_zpowers_three b_cube b_ne_one, hfac, pow_one]
+    rw [card_zpowers_of_cube_one b_cube b_ne_one, hfac, pow_one]
   have hD' : Nat.card D = 3 ^ (Nat.card J).factorization 3 := by rw [hD, hfac, pow_one]
   obtain ⟨P₀, hP₀⟩ : ∃ P₀ : Sylow 3 J,
       (P₀ : Subgroup J) = Subgroup.zpowers (CFSG.Sporadic.J1.b : J) := ⟨Sylow.ofCard _ hb, rfl⟩

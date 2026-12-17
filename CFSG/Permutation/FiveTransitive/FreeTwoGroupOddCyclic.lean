@@ -45,9 +45,9 @@ private theorem order_eq_card
     intro he
     rw [he, toPerm_one, map_one] at hsign
     norm_num at hsign
-  have hs : σ.support = Finset.univ := by
+  have hs : σ.supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact fun h => hg (hfree g x h)
   have hct := cycle_type hfree g
   have hcard : σ.cycleType.card * orderOf g = Nat.card X := by

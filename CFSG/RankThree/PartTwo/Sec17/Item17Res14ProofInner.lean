@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -104,7 +107,7 @@ theorem le_sup_cQuot_of_sec17Y1 (hL3 : Claim1720InnerL3) (hJ : KS1717J2Inner)
       obtain ⟨e⟩ := Proof17Res6.nonempty_quot_equiv_of_theta hs.le_y0 hY hθ φL
       obtain ⟨⟨-, hM22z⟩, -⟩ := Sec13.sporadicModels131
       exact Proof17Res6.le_sup_cQuot_of_inner h h142' hLsurj hAnorm hSM
-        (Proof17Res6.center_eq_bot_of_equiv' e hM22z)
+        (GorensteinWalter.center_eq_bot_of_mulEquiv e hM22z)
         (Proof17Res6.actQ_le_range_of h hSM fun Q hQ3 hQN =>
           KFacts.KP4.m22_aut_threePrime_le_range ⟨e⟩ hB9 hQ3 hQN)
     · obtain ⟨⟨f⟩, -⟩ := hs.j2_local hJ2
@@ -112,7 +115,7 @@ theorem le_sup_cQuot_of_sec17Y1 (hL3 : Claim1720InnerL3) (hJ : KS1717J2Inner)
       set e := e₀.trans f with he
       obtain ⟨-, -, -, hJ2z⟩ := Sec13.sporadicModels131
       exact Proof17Res6.le_sup_cQuot_of_inner h h142' hLsurj hAnorm hSM
-        (Proof17Res6.center_eq_bot_of_equiv' e hJ2z)
+        (GorensteinWalter.center_eq_bot_of_mulEquiv e hJ2z)
         (Proof17Res6.actQ_le_range_of h hSM fun Q hQ3 hQN =>
           hJ _ ⟨e⟩ _ hB9 Q hQ3 hQN)
   · obtain ⟨g, hP⟩ := Proof17Res4.exists_a10Pic hs φ φL hT.1
@@ -128,11 +131,11 @@ theorem le_sup_cQuot_of_map_conj {S : Subgroup G} {g : G}
     S ≤ (S ⊓ Y₀) ⊔ (S ⊓ cQuot Y₀) := by
   set f := (MulAut.conj g⁻¹).toMonoidHom with hf
   have hgi : g⁻¹ ∈ Subgroup.normalizer (Y₀ : Set G) := inv_mem hg
-  have hY : Y₀.map f = Y₀ := Late.map_conj_eq_of_mem_normalizer hgi
+  have hY : Y₀.map f = Y₀ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgi
   have hC : (cQuot Y₀).map f = cQuot Y₀ :=
-    Late.map_conj_eq_of_mem_normalizer (HeadProof.normalizer_le_normalizer_cQuot Y₀ hgi)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (HeadProof.normalizer_le_normalizer_cQuot Y₀ hgi)
   have hSS : (S.map (MulAut.conj g).toMonoidHom).map f = S := by
-    rw [hf, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hf, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have h1 := Subgroup.map_mono (f := f) hS
   rw [hSS, Subgroup.map_sup] at h1
   refine h1.trans (sup_le_sup ?_ ?_)
@@ -169,11 +172,11 @@ theorem exists_sec17Y1 (h : Sec17Std G A c L Y₀) (h166 : Item166 A (lB A))
   have hS'2 : IsPGroup 2 S' := (isPiSubgroup_piOf_iff Nat.prime_two S').mp hS'G.prop.2
   have hS'L : S' ⊓ L ∈ scriptQPi A (lB A) L (piOf 2) :=
     ⟨⟨mem_scriptQ_of_le hS'Q inf_le_left
-        (Late.le_normalizer_inf hS'Q.1.2.2 h.toSec13Data.le_normalizer), inf_le_right⟩,
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS'Q.1.2.2 h.toSec13Data.le_normalizer), inf_le_right⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hS'2.to_le inf_le_left)⟩
   have hTS' : T ≤ S' ⊓ L := le_inf (hS₀w ▸ hTS₀) hT.prop.1.2
   have hS'LT : S' ⊓ L = T := le_antisymm (hT.2 hS'L hTS') hTS'
-  have hY'1 : Y' ∈ scriptY1Star A (lB A) := map_conj_mem_scriptY1Star hwA hY
+  have hY'1 : Y' ∈ scriptY1Star A (lB A) := HeadProof.map_conj_mem_scriptY1Star hwA hY
   have hY'M : ¬ Y' ≤ M := by
     intro hle
     apply hYM

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116
 import CFSG.RankThree.PartTwo.Sec9.Hyp92Never
 import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
 import CFSG.RankThree.PartTwo.KFacts.K71bOutAbelian
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec9.Notation
 
 public section
 
@@ -49,7 +53,7 @@ theorem Hyp91.thetaQuot_facts_of_item96 (h96 : Item96) (h : Hyp91 G A c L a R) :
   rcases h96 G A c L a R h with he | hl
   · obtain ⟨e⟩ := he
     set e' := e.trans (Sec4.projSLEquivPSL (GaloisField 3 3))
-    refine ⟨KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
+    refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e'
         (GorensteinWalter.psl2_center_eq_bot _), ?_,
       KFacts.isInnerAut_commutator_of_mulEquiv_psl2_all e'⟩
     rw [Nat.card_congr e'.toEquiv]
@@ -71,14 +75,14 @@ theorem Hyp91.normalizer_zpowers_le_normalizer_of_center (h45 : Sec4.Item4_5)
       have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
       rw [MonoidHom.map_zpowers] at h1
       exact h1
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-      GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hz]
+    rw [centralizer_singleton_eq_centralizer_zpowers,
+      centralizer_singleton_eq_centralizer_zpowers, hz]
   have hLnc : Ln ∈ thetaComponentsAt 3 c := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt
     rw [thetaComponentsAt_eq_thetaComponentsIn, hcn] at h1
     exact h1
   have hZn : Subgroup.center (Ln ⧸ aschbacherSolvableCore 3 Ln) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (Sec13.thetaQuotEquiv (MulAut.conj n) L).symm hZ
   have h3n : 3 ∣ Nat.card Ln := by
     rw [hLn, Subgroup.card_map_of_injective (MulAut.conj n).injective]
@@ -102,10 +106,10 @@ theorem item98_of (h45 : Sec4.Item4_5) (h96 : Item96) : Item98 := by
   have hcA := h.mem_A
   have haA := h.a_mem
   have hco : orderOf c = 3 := orderOf_eq_prime (hexp c hcA) h.ne_one
-  have hAR : A ≤ R := Sec10.le_of_hyp91 h
+  have hAR : A ≤ R := Sec11.Item1133Proof.le_R h
   have hRH := h.isSylowOf.le
   have hRC : R ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec11.le_centralizer_of_le_normalizer_zpowers hco h.isSylowOf.isPGroup hRH
+    Sec12.le_centralizer_of_isPGroup hco h.isSylowOf.isPGroup hRH
   have hc3 : ∀ g : G, (g * c * g⁻¹) ^ 3 = 1 := fun g => by
     rw [conj_pow, hexp c hcA, mul_one, mul_inv_cancel]
   have hH : ∀ g : G, (∀ x ∈ A, g * c * g⁻¹ * x = x * (g * c * g⁻¹)) →
@@ -118,7 +122,7 @@ theorem item98_of (h45 : Sec4.Item4_5) (h96 : Item96) : Item98 := by
       rfl
     have h2 := hcon g (by rw [h1, Subgroup.zpowers_le]; exact hgA)
     rw [h1] at h2
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [← h2]
     exact Subgroup.mem_zpowers _
   have hconj : ∀ g : G, (∀ x ∈ A, g⁻¹ * x * g ∈ R) →

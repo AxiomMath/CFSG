@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.SignalizerFunctorTheorem.McBride.Thompson.SolvableFPF
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -33,16 +34,6 @@ theorem sup_eq_of_mem_hyperplanes [Finite Γ] {p : ℕ} (hp : p.Prime) {A B E : 
       have : p * k = p * 1 := by rw [mul_one]; nth_rw 2 [h2]; rw [hmp]
       exact Nat.eq_of_mul_eq_mul_left hp.pos this
     exact Subgroup.eq_of_le_of_card_ge hsup (by rw [hk, hk1, mul_one])
-
-theorem exists_hyperplane_not_le [Finite Γ] {p : ℕ} (hp : p.Prime) {A Y T : Subgroup Γ}
-    (hA : IsElemAbelian p A) (hpA : p ≤ Nat.card A) (hAY : A ≤ Subgroup.normalizer (Y : Set Γ))
-    (hY : Nat.Coprime p (Nat.card Y)) (hYT : ¬ Y ≤ T) :
-    ∃ B ∈ Coprime.hyperplanes p A, ¬ (Y ⊓ Subgroup.centralizer (B : Set Γ) ≤ T) := by
-  by_contra hcon
-  push Not at hcon
-  apply hYT
-  rw [← iSup_centralizer_hyperplanes hp hA hpA hAY hY]
-  exact iSup₂_le hcon
 
 theorem inf_centralizer_ne_bot_of_hyperplane [Finite Γ] {p : ℕ} (hp : p.Prime) {A B Z : Subgroup Γ}
     (hA : IsElemAbelian p A) (hB : B ∈ Coprime.hyperplanes p A)
@@ -122,7 +113,7 @@ theorem commute_sSup_sSup (hL : IsDirectProduct S L) {T₁ T₂ : Set (Subgroup 
 
 theorem le_normalizer_sSup (hL : IsDirectProduct S L) {T : Set (Subgroup Γ)} (hT : T ⊆ S) :
     L ≤ Subgroup.normalizer ((sSup T : Subgroup Γ) : Set Γ) := by
-  refine Thm210.le_normalizer_of_conj_mem fun c hc x hx => ?_
+  refine le_normalizer_of_forall_conj fun c hc x hx => ?_
   have hle : sSup T ≤ (sSup T).comap (MulAut.conj c).toMonoidHom := by
     refine sSup_le fun K hK y hy => ?_
     have hcK : c ∈ Subgroup.normalizer (K : Set Γ) := hL.le_normalizer (hT hK) hc
@@ -147,16 +138,5 @@ theorem projIn_iSup_le (hL : IsDirectProduct S L) {J : Subgroup Γ} (hJ : J ∈ 
   exact hy'
 
 end DirectProduct
-
-theorem eq_bot_or_eq_of_le_normalizer {J P : Subgroup Γ} (hs : IsSimpleGroup ↥J) (hPJ : P ≤ J)
-    (hN : J ≤ Subgroup.normalizer (P : Set Γ)) : P = ⊥ ∨ P = J := by
-  have hnorm : (P.subgroupOf J).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hPJ).2 hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P.subgroupOf J) with h | h
-  · left
-    rw [← Subgroup.map_subgroupOf_eq_of_le hPJ, h, Subgroup.map_bot]
-  · right
-    refine le_antisymm hPJ fun x hx => ?_
-    have : (⟨x, hx⟩ : ↥J) ∈ P.subgroupOf J := by rw [h]; trivial
-    exact this
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210g

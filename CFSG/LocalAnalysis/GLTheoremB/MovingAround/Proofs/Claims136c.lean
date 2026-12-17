@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims136b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -98,9 +103,6 @@ open Equiv
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 omit [Fintype α] [DecidableEq α] in
-theorem perm_inv_apply_self (f : Perm α) (x : α) : f⁻¹ (f x) = x := Perm.inv_eq_iff_eq.2 rfl
-
-omit [Fintype α] [DecidableEq α] in
 theorem zpow_apply_eq_self {P : Subgroup (Perm α)} {ω : α} {π₁ : Perm α} (hπ3 : π₁ ^ 3 = 1)
     (hπP : ∀ g ∈ P, π₁ * g = g * π₁) (hπω : π₁ ω = ω ∨ ∀ g ∈ P, π₁ ω ≠ g ω) (j : ℤ)
     {g : Perm α} (hg : g ∈ P) (hj : (π₁ ^ j) ω = g ω) : (π₁ ^ j) ω = ω := by
@@ -126,7 +128,7 @@ theorem zpow_apply_eq_self {P : Subgroup (Perm α)} {ω : α} {π₁ : Perm α} 
         simpa [pow_three, Perm.mul_apply] using this
       have e1 : g (π₁ ω) = ω := by
         rw [← Perm.mul_apply, ← hπP g hg, Perm.mul_apply, ← hj, h3']
-      calc π₁ ω = g⁻¹ (g (π₁ ω)) := (perm_inv_apply_self g (π₁ ω)).symm
+      calc π₁ ω = g⁻¹ (g (π₁ ω)) := (sylInvApply g (π₁ ω)).symm
         _ = g⁻¹ ω := by rw [e1]
 
 theorem perm_core {P : Subgroup (Perm α)} (hPab : ∀ g ∈ P, ∀ h ∈ P, g * h = h * g) {ω : α}
@@ -148,7 +150,7 @@ theorem perm_core {P : Subgroup (Perm α)} (hPab : ∀ g ∈ P, ∀ h ∈ P, g *
     exact ((hcomm i j).eq).symm
   have hdec : ∀ h ∈ H, ∃ i j : ℤ, h = γ ^ i * π₁ ^ j := by
     intro h hh
-    obtain ⟨_, ⟨i, rfl⟩, _, ⟨j, rfl⟩, hu⟩ := exists_mul_of_mem_sup hc hh
+    obtain ⟨_, ⟨i, rfl⟩, _, ⟨j, rfl⟩, hu⟩ := exists_mul_of_mem_sup_of_le_centralizer' hc hh
     exact ⟨i, j, hu⟩
   have hβγc : Commute β γ := hPab β hβ γ hγ
   have hβπ : Commute β π₁ := (hπP β hβ).symm
@@ -179,7 +181,7 @@ theorem perm_core {P : Subgroup (Perm α)} (hPab : ∀ g ∈ P, ∀ h ∈ P, g *
       rw [Perm.mul_apply] at hhω
       have hgP : (γ ^ i)⁻¹ * β ∈ P := P.mul_mem (P.inv_mem (hγi i)) hβ
       have hj : (π₁ ^ j) ω = ((γ ^ i)⁻¹ * β) ω := by
-        rw [Perm.mul_apply, ← hhω, perm_inv_apply_self]
+        rw [Perm.mul_apply, ← hhω, sylInvApply]
       have hj' := zpow_apply_eq_self hπ3 hπP hπω j hgP hj
       rw [hj'] at hj
       have h1 := hreg _ hgP hj.symm
@@ -190,7 +192,7 @@ theorem perm_core {P : Subgroup (Perm α)} (hPab : ∀ g ∈ P, ∀ h ∈ P, g *
       rw [Perm.mul_apply] at hhω
       have hgP : (γ ^ i)⁻¹ * β⁻¹ ∈ P := P.mul_mem (P.inv_mem (hγi i)) (P.inv_mem hβ)
       have hj : (π₁ ^ j) ω = ((γ ^ i)⁻¹ * β⁻¹) ω := by
-        rw [Perm.mul_apply, ← hhω, perm_inv_apply_self]
+        rw [Perm.mul_apply, ← hhω, sylInvApply]
       have hj' := zpow_apply_eq_self hπ3 hπP hπω j hgP hj
       rw [hj'] at hj
       have h1 := inv_mul_eq_one.1 (hreg _ hgP hj.symm)
@@ -213,11 +215,11 @@ theorem card_plane {B : Subgroup G} (hB : IsElemAbelian 3 B) {x y : G} (hxB : x 
   have hle : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ B :=
     sup_le ((Subgroup.zpowers_le).2 hxB) ((Subgroup.zpowers_le).2 hyB)
   have hxy : x * y = y * x := congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hxB⟩ ⟨y, hyB⟩)
-  have h9 := Claims136b.card_sup_zpowers_le hxy (hB.2 x hxB) (hB.2 y hyB)
+  have h9 := card_zpowers_sup_zpowers_le hxy (hB.2 x hxB) (hB.2 y hyB)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (hBp.to_le hle)
   have hlt : Subgroup.zpowers x < Subgroup.zpowers x ⊔ Subgroup.zpowers y :=
     lt_of_le_of_ne le_sup_left fun h => hyx (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers y))
-  have h1 := card_lt_of_lt' hlt
+  have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   have hx3 : Nat.card ↥(Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hB.2 x hxB) hx1
@@ -406,7 +408,7 @@ theorem final_step (hP95 : Prop95) (h111 : Prop111Statement) (h121 : Prop121_of_
   have hRp : IsPGroup 3 ↥R := by
     have hel := CFSG.SectionRank.isElemAbelian_map hS0el (Cg d).subtype
     exact fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hel.2 g.1 g.2)⟩
-  have hbp : IsPGroup 3 ↥(Subgroup.zpowers b) := l119_isPGroup_zpowers hb3
+  have hbp : IsPGroup 3 ↥(Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   obtain ⟨w, hwW, S, hSp, hSW, hbS, hRS⟩ := exists_conj_le_pGroup' (K := W)
     ((Subgroup.zpowers_le).2 (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))) hbp
     (hRU.trans le_sup_left) hRp
@@ -499,7 +501,7 @@ theorem iiHardCaseAltMainTwo_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
   have h9 : 9 ≤ Nat.card ↥(B ⊓ L) := by
     have h2 := Claims136.two_le_pRank_of_alt7 eL
     have hBLel : IsElemAbelian 3 (B ⊓ L) := CFSG.Open.IsElemAbelian.mono hBel inf_le_left
-    rw [Claims136.card_eq_pow_pRank3 hBLel, hrk]
+    rw [Claims126.card_eq_three_pow_pRank hBLel, hrk]
     calc 9 = 3 ^ 2 := by norm_num
       _ ≤ 3 ^ CFSG.Open.pRank 3 L := Nat.pow_le_pow_right (by norm_num) h2
   obtain ⟨b₁, hb₁BL, hb₁b⟩ : ∃ b₁ ∈ B ⊓ L, b₁ ∉ Subgroup.zpowers b := by
@@ -547,7 +549,7 @@ theorem iiHardCaseAltMainTwo_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
       exact hBcomm z hz.1.2 y ((Subgroup.zpowers_le.2 hbBL.1) hy)
-    obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup hc hmem
+    obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup_of_le_centralizer' hc hmem
     have hzL : z ∈ L := by
       have e : z = y⁻¹ * b₁ := by rw [hyz]; group
       rw [e]
@@ -761,7 +763,7 @@ theorem iiHardCaseAltMainTwo_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
         exact Bs.mul_mem hy₀ hmem
       · have e : (⟨y₀⁻¹ * b₁, ha₁K⟩ : ↥(Subgroup.normalizer (K : Set G))) =
             (⟨y₀, hBsN hy₀⟩ : ↥(Subgroup.normalizer (K : Set G)))⁻¹ * ⟨b₁, hb₁K⟩ := Subtype.ext rfl
-        rw [e, map_mul, map_inv, Perm.mul_apply, hgω, perm_inv_apply_self]
+        rw [e, map_mul, map_inv, Perm.mul_apply, hgω, sylInvApply]
     · push Not at hT
       exact case1 b₁ hb₁B hb₁d hb₁K hb₁Bs (Or.inr hT)
   ·
@@ -793,7 +795,7 @@ theorem iiHardCaseAltMainTwo_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
     have hcomm : ∀ u v, embBar hK u * c (embBar hK v) = c (embBar hK v) * embBar hK u := by
       intro u v
       rw [hcapp]
-      refine CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.components_commute hKbar
+      refine RankThreeTheoremC.commute_of_isComponentOf_ne hKbar
         (isComponentOf_gLBConj hKbar ν) hneK _ (embBar_mem hK u) _ ?_
       rw [mem_gLBConj]
       have e : ν * (ν⁻¹ * embBar hK v * ν) * ν⁻¹ = embBar hK v := by group

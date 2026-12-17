@@ -16,18 +16,6 @@ theorem xOp_single_inl (i j : Fin τ.rank) (c : L) :
       hVec τ L j + (((τ.cartan j i).natAbs : L) * c) • rootVec τ L (Pi.single i 1) := by
   rw [xOp, Finsupp.linearCombination_single, one_smul]
 
-theorem rootVec_eq_single {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ L β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 := by
-  rw [rootVec, dite_eq_left hβ]
-
-theorem xOp_rootVec_neg_single'
-    (i : Fin τ.rank) (c : L) :
-    xOp τ L i c (rootVec τ L (-Pi.single i 1)) =
-      rootVec τ L (-Pi.single i 1) + c • hVec τ L i + c ^ 2 • rootVec τ L (Pi.single i 1) := by
-  rw [rootVec_eq_single (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
-    one_smul]
-  exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
-
 theorem xOp_eq_quadratic
     (hτ : τ ≠ .G2) (i : Fin τ.rank) (c : L) :
     xOp τ L i c = 1 + c • xCoeff τ L i 1 + c ^ 2 • xCoeff τ L i 2 := by
@@ -88,8 +76,8 @@ theorem eq_of_conj_xUnit_of
     ← xOp_eq_quadratic_of hA3] at hc
   have hv := congrArg (fun A : Module.End L (RootModule τ L) =>
     A (Finsupp.single (Sum.inl i) 1) (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩)) hc
-  simp only [xOp_single_inl, τ.cartan_self, rootVec_eq_single (isRoot_single τ i),
-    Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
+  simp only [xOp_single_inl, τ.cartan_self, LieType.Chevalley.rootVec_eq_single (isRoot_single τ i),
+    add_apply, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
     hVec] at hv
   rw [Finsupp.single_eq_of_ne (by simp), zero_add, zero_add] at hv
   norm_num at hv
@@ -132,7 +120,7 @@ theorem apply_single_eq_zero_of_commute
   have e := congrArg (fun g : ModGL τ L =>
     (g : Module.End L (RootModule τ L)) (Finsupp.single b 1) a) (htor j)
   simp only [Units.val_mul, mul_apply_eq_comp] at e
-  rw [torusElt_single_eq, map_smul, Finsupp.smul_apply, smul_eq_mul, torusElt_apply_eq] at e
+  rw [torusElt_single_eq, map_smul, smul_apply, smul_eq_mul, torusElt_apply_eq] at e
   set ma := ∑ k, τ.cartan j k * a.latticeWeight k
   set mb := ∑ k, τ.cartan j k * b.latticeWeight k
   have hm : ∑ k, τ.cartan j k * (a.latticeWeight k - b.latticeWeight k) = ma - mb := by
@@ -162,11 +150,11 @@ theorem diagonal_of_commute
     · exact absurd e.symm hβ.ne_zero
     · exact congrArg Sum.inr (Subtype.ext e)
   ext a
-  rw [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  rw [smul_apply, Finsupp.single_apply, smul_eq_mul]
   by_cases hab : b = a
   · subst hab
     rw [ite_eq_left rfl, mul_one]
-  rw [ite_eq_right hab, mul_zero]
+  rw [ite_eq_right (Ne.symm hab), mul_zero]
   rcases b with i | ⟨β, hβ⟩
   · rcases a with k | ⟨α, hα⟩
     ·
@@ -178,34 +166,34 @@ theorem diagonal_of_commute
           ((h : Module.End L (RootModule τ L)) (rootVec τ L (-Pi.single i 1))
             (Sum.inr ⟨-Pi.single i 1, isRoot_neg_single τ i⟩)) •
               rootVec τ L (-Pi.single i 1) := by
-        rw [rootVec_eq_single (isRoot_neg_single τ i)]
+        rw [LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i)]
         ext a
-        rw [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+        rw [smul_apply, Finsupp.single_apply, smul_eq_mul]
         split_ifs with ha
         · subst ha
           rw [mul_one]
         · rw [mul_zero]
-          exact hroot _ _ a (Ne.symm ha)
+          exact hroot _ _ a ha
       have hr1 : (h : Module.End L (RootModule τ L)) (rootVec τ L (-Pi.single i 1))
           (Sum.inl k) = 0 := by
-        rw [rootVec_eq_single (isRoot_neg_single τ i)]
+        rw [LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i)]
         exact hroot _ _ _ (by simp)
       have hr2 : (h : Module.End L (RootModule τ L)) (rootVec τ L (Pi.single i 1))
           (Sum.inl k) = 0 := by
-        rw [rootVec_eq_single (isRoot_single τ i)]
+        rw [LieType.Chevalley.rootVec_eq_single (isRoot_single τ i)]
         exact hroot _ _ _ (by simp)
       have hv1 : rootVec τ L (-Pi.single i 1) (Sum.inl k) = 0 := by
-        rw [rootVec_eq_single (isRoot_neg_single τ i)]
+        rw [LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i)]
         simp
       have hv2 : rootVec τ L (Pi.single i 1) (Sum.inl k) = 0 := by
-        rw [rootVec_eq_single (isRoot_single τ i)]
+        rw [LieType.Chevalley.rootVec_eq_single (isRoot_single τ i)]
         simp
       have hv3 : hVec τ L i (Sum.inl k) = 0 := by
-        rw [hVec, Finsupp.single_apply, ite_eq_right fun e => hk (Sum.inl_injective e)]
-      rw [xOp_rootVec_neg_single', one_smul, one_pow, one_smul, map_add, map_add,
-        Finsupp.add_apply, Finsupp.add_apply, hr1, hr2, zero_add, add_zero, hm, map_smul,
-        xOp_rootVec_neg_single', one_smul, one_pow, one_smul, Finsupp.smul_apply,
-        Finsupp.add_apply, Finsupp.add_apply, hv1, hv2, hv3, add_zero, add_zero,
+        rw [hVec, Finsupp.single_apply, ite_eq_right fun e => hk (Sum.inl_injective e).symm]
+      rw [LieType.Chevalley.xOp_rootVec_neg_single', one_smul, one_pow, one_smul, map_add, map_add,
+        add_apply, add_apply, hr1, hr2, zero_add, add_zero, hm, map_smul,
+        LieType.Chevalley.xOp_rootVec_neg_single', one_smul, one_pow, one_smul, smul_apply,
+        add_apply, add_apply, hv1, hv2, hv3, add_zero, add_zero,
         smul_zero] at e
       exact e
     · exact apply_single_eq_zero_of_commute ht htor fun e => hα.ne_zero e
@@ -217,7 +205,7 @@ theorem bigCellDet_ne_zero_of_diagonal (h : ModGL τ L)
     bigCellDet (natMat τ L (h : Module.End L (RootModule τ L))) ≠ 0 := by
   have hdiag : ∀ i j, i ≠ j → natMat τ L (h : Module.End L (RootModule τ L)) i j = 0 := by
     intro i j hij
-    rw [natMat_apply, hd, Finsupp.smul_apply, Finsupp.single_eq_of_ne, smul_zero]
+    rw [natMat_apply, hd, smul_apply, Finsupp.single_eq_of_ne, smul_zero]
     exact fun e => hij ((posEquiv τ).symm.injective e)
   have hne : ∀ i, natMat τ L (h : Module.End L (RootModule τ L)) i i ≠ 0 := by
     intro i hi

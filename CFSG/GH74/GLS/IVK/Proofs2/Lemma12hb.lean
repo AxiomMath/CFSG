@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.GH74.GLS.IVK.L2.Lemma12hc
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hbM
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,31 +17,6 @@ namespace Lemma12hb
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K] (e : K ≃* L2 F)
 
-omit [Finite K] in
-theorem mul_conj_mul_inv (f : MulAut K) (a : K) : f * MulAut.conj a * f⁻¹ = MulAut.conj (f a) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
-
-omit [Finite F] [Finite K] in
-theorem conj_twist (f : MulAut K) (a b : K) :
-    MulAut.conj a * (MulAut.conj b * f) * (MulAut.conj a)⁻¹ =
-      MulAut.conj (a * b * (f a)⁻¹) * f := by
-  have h := mul_conj_mul_inv f a⁻¹
-  have h2 : f * MulAut.conj a⁻¹ = MulAut.conj (f a⁻¹) * f := by
-    rw [← h]; group
-  calc MulAut.conj a * (MulAut.conj b * f) * (MulAut.conj a)⁻¹
-      = MulAut.conj a * MulAut.conj b * (f * MulAut.conj a⁻¹) := by
-        rw [map_inv]; group
-    _ = MulAut.conj a * MulAut.conj b * (MulAut.conj (f a⁻¹) * f) := by rw [h2]
-    _ = MulAut.conj (a * b * (f a)⁻¹) * f := by
-        rw [map_inv f a, map_mul, map_mul]; group
-
-omit [Finite F] [Finite K] in
-theorem toPSL_fieldAut (σ : F ≃+* F) (k : K) :
-    toPSL e (fieldAutHom e σ k) = psl2FieldAut F σ (toPSL e k) := by
-  rw [fieldAutHom_apply']
-  simp
-
 omit [Finite F] [Finite K] in
 theorem mem_fixed_iff (σ : F ≃+* F) (k : K) :
     k ∈ fixedSubgroup K (fieldAutHom e σ) ↔ psl2FieldAut F σ (toPSL e k) = toPSL e k := by
@@ -49,10 +25,10 @@ theorem mem_fixed_iff (σ : F ≃+* F) (k : K) :
   rw [h1]
   constructor
   · intro h
-    rw [← toPSL_fieldAut e σ k, h]
+    rw [← toPSL_fieldAutHom e σ k, h]
   · intro h
     apply (toPSL e).injective
-    rw [toPSL_fieldAut e σ k]
+    rw [toPSL_fieldAutHom e σ k]
     exact h
 
 omit [Finite F] in
@@ -155,7 +131,7 @@ theorem ivk_1_2h_b : IVK_1_2h_b := by
       rwa [← this]
     have hk1 : k ≠ 1 := fun h => hx1 (by rw [h, map_one])
     have hg : psl2FieldAut F σ (toPSL e k) = toPSL e k := by
-      rw [← toPSL_fieldAut, hfk]
+      rw [← toPSL_fieldAutHom, hfk]
     have hg2 : toPSL e k * toPSL e k = 1 := by rw [← map_mul, hkk, map_one]
     have hg1 : toPSL e k ≠ 1 := fun h => hk1 ((toPSL e).injective (by rw [h, map_one]))
     have hne := twisted_ne_one_of_mem (σ := σ) hσ2 hσ1 hchar (toPSL e k) hg hg2 hg1
@@ -172,7 +148,7 @@ theorem ivk_1_2h_b : IVK_1_2h_b := by
         have := mul_right_cancel (hdx.trans (one_mul _).symm)
         simpa using this
       have h3 := congrArg (toPSL e) h2
-      rw [map_mul, map_mul, map_inv, toPSL_fieldAut, map_one] at h3
+      rw [map_mul, map_mul, map_inv, toPSL_fieldAutHom, map_one] at h3
       exact h3
     · have hmem : d⁻¹ ∈ innAut K ⊔ Subgroup.zpowers N.t := by
         rw [innAut_sup_zpowers_eq e hF N.t_mem_diag N.t_not_mem_inn]
@@ -223,7 +199,7 @@ theorem ivk_1_2h_b : IVK_1_2h_b := by
     have hkL : k ∉ (oResidual 2 ↥(fixedSubgroup K (fieldAutHom e σ))).map
         (fixedSubgroup K (fieldAutHom e σ)).subtype := fun h => hxL ⟨k, h, rfl⟩
     have hg : psl2FieldAut F σ (toPSL e k) = toPSL e k := by
-      rw [← toPSL_fieldAut, hfk]
+      rw [← toPSL_fieldAutHom, hfk]
     have hg2 : toPSL e k * toPSL e k = 1 := by rw [← map_mul, hkk, map_one]
     have hg1 : toPSL e k ≠ 1 := fun h => hk1 ((toPSL e).injective (by rw [h, map_one]))
     obtain ⟨c, hc⟩ := exists_twisted_eq_one (σ := σ) hσ2 hσ1 hchar (toPSL e k) hg hg2 hg1
@@ -232,7 +208,7 @@ theorem ivk_1_2h_b : IVK_1_2h_b := by
     rw [conj_twist]
     have h1 : (toPSL e).symm c * k * (fieldAutHom e σ ((toPSL e).symm c))⁻¹ = 1 := by
       apply (toPSL e).injective
-      rw [map_mul, map_mul, map_inv, toPSL_fieldAut, MulEquiv.apply_symm_apply, map_one]
+      rw [map_mul, map_mul, map_inv, toPSL_fieldAutHom, MulEquiv.apply_symm_apply, map_one]
       exact hc
     rw [h1, map_one, one_mul]
 

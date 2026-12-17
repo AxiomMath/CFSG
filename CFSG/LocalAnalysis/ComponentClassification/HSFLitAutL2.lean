@@ -18,7 +18,7 @@ theorem exists_l2Model'
     ∃ (n : ℕ) (M : AutModel (Jhat J) (Perm (Fin n))), L2ModelFacts M.P M.A ∧
       Nat.card M.A ≤ 2 * Nat.card M.P := by
   rcases h with h5 | h7
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GSThmB.statedClassicalModel_of_lieModel_ne_zero
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero
       (by norm_num) h5
     obtain ⟨e'⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five F
       (Or.inr (by simpa using hF))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2PSet
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -21,8 +22,8 @@ variable {K X₁ X₂ Y : Type} [Group K] [AddCommGroup X₁] [Module (ZMod 2) X
 theorem isIrreducible_of_equiv {σ₁ : Representation (ZMod 2) K X₁}
     {σ₂ : Representation (ZMod 2) K X₂} (h : σ₁.IsIrreducible) (f : X₂ ≃ₗ[ZMod 2] X₁)
     (hf : ∀ g x, f (σ₂ g x) = σ₁ g (f x)) : σ₂.IsIrreducible := by
-  obtain ⟨hnt, hU⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ₁).mp h
-  refine (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ₂).mpr
+  obtain ⟨hnt, hU⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ₁).mp h
+  refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ₂).mpr
     ⟨f.toEquiv.nontrivial, fun U hU' => ?_⟩
   have hinv : ∀ g, ∀ u ∈ U.map (f : X₂ →ₗ[ZMod 2] X₁),
       σ₁ g u ∈ U.map (f : X₂ →ₗ[ZMod 2] X₁) := by
@@ -43,7 +44,7 @@ theorem eq_bot_or_eq_of_isIrreducible {U D : Submodule (ZMod 2) Y}
   have hD' : (D.comap U.subtype).map U.subtype = D := by
     rw [Submodule.map_comap_subtype]
     exact inf_eq_right.mpr hDU
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff τ).mp hirr).2 (D.comap U.subtype)
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff τ).mp hirr).2 (D.comap U.subtype)
       (fun k u hu => hD k u hu) with h | h
   · left
     rw [← hD', h, Submodule.map_bot]
@@ -162,17 +163,17 @@ theorem nat_or_orth_or_eight_or_split {Y : Type} [AddCommGroup Y] [Module (ZMod 
       omega
   ·
     right
-    have hVnt : Nontrivial Y := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ).mp hirr).1
+    have hVnt : Nontrivial Y := ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ).mp hirr).1
     obtain ⟨U, hU, hU0, hUt⟩ : ∃ U : Submodule (ZMod 2) Y, (∀ h, ∀ u ∈ U, π h u ∈ U) ∧
         U ≠ ⊥ ∧ U ≠ ⊤ := by
       by_contra hc
       push Not at hc
-      exact hπ ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff π).mpr
+      exact hπ ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff π).mpr
         ⟨hVnt, fun U hU => or_iff_not_imp_left.mpr (hc U hU)⟩)
     obtain ⟨U', hU'U, hU'⟩ := exists_irreducible_sub π hU hU0
     have hU'top : U'.toSubmodule ≠ ⊤ := fun h => hUt (top_le_iff.mp (by rw [← h]; exact hU'U))
     have : Nontrivial U'.toSubmodule :=
-      ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hU').1
+      ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hU').1
     have : Finite (Y ⧸ U'.toSubmodule) := Finite.of_surjective _ (Submodule.mkQ_surjective _)
     have : Nontrivial (Y ⧸ U'.toSubmodule) := Submodule.Quotient.nontrivial_iff.mpr hU'top
     have hNTU := NoTrivSec.sub hNT U'
@@ -290,7 +291,7 @@ theorem nat_or_orth_or_eight_or_split_sub [Finite V] (hLH : L ≤ H)
   let σ : Representation (ZMod 2) ↥H ↥A := restr ρ hA
   let t' : ↥H := ⟨t, htH⟩
   have hirr : σ.IsIrreducible := by
-    refine (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ).mpr
+    refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ).mpr
       ⟨Submodule.nontrivial_iff_ne_bot.mpr hA0, fun U hU => ?_⟩
     by_cases hU0 : U = ⊥
     · exact Or.inl hU0

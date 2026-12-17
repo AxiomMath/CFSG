@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5Four
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinear
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinearTwo
+import CFSG.LieType.Steinberg.CentralExt.Model
 
 public section
 
@@ -86,7 +87,7 @@ theorem z2a5_not_L225 [Finite Y] (h : Z2A5Hyp Y τ) {S : Subgroup Y} (hS : Fixed
   intro hL
   have := hS.normal
   obtain ⟨k, _, _, d⟩ := z2a5_datum h hS
-  have hM := OddClassicalRankOne.statedClassicalModel_of_lieModel (by decide) hL
+  have hM := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
   obtain ⟨-, -, -, -, F₀, _, _, hF₀, ⟨ψ⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.odd_linear_two_involution_fixed_normal_even_SL2_square_five
       hM (by norm_num) d.two_le k d.card_eq _ d.orderOf_eq _ d.le_fixed d.normal

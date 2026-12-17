@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Foundations.NormOneIndexBoundTwoQ
 import CFSG.FeitThompson.Foundations.GeomSumDivisorsCongruentOne
 import CFSG.FeitThompson.OddOrder.MobiusNormIteration
 import CFSG.FeitThompson.OddOrder.ScalarFreePlaneGroupOrderDividesPPlusOne
+import CFSG.Mathlib.Algebra.CharP.Two
 
 namespace CFSG.FeitThompson
 
@@ -16,13 +17,6 @@ public section
 
 set_option autoImplicit true
 set_option maxSynthPendingDepth 3
-
-theorem odd_geomSum {p q : ℕ} (hop : Odd p) (hoq : Odd q) :
-    Odd (∑ i ∈ Finset.range q, p ^ i) := by
-  rw [Nat.odd_iff, Finset.sum_nat_mod]
-  have h : ∀ i ∈ Finset.range q, p ^ i % 2 = 1 := fun i _ => Nat.odd_iff.1 hop.pow
-  rw [Finset.sum_congr rfl h]
-  simp [Nat.odd_iff.1 hoq]
 
 theorem eq_of_dvd_of_odd_of_le {q b : ℕ} (hq : q.Prime) (hoq : Odd q) (hob : Odd b)
     (hqb : q ∣ b) (hb : b ≤ 2 * q) : b = q := by

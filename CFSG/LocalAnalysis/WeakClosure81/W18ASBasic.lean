@@ -14,14 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup CFSG.LocalAnalysis.U
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem calNIn_eq_of_AS {H T : Subgroup G} {P : ∀ (X : Type) [Group X], Prop}
-    {M : Subgroup G} (hN : calNIn H T = {lGen P H T}) (hle : lGen P H T ≤ H ⊓ M)
-    (hTM : T ≤ H ⊓ M) (hlt : H ⊓ M < H) : calNIn H T = {H ⊓ M} := by
-  obtain ⟨X, hX, hMX⟩ := exists_mem_calNIn_of_lt hTM hlt
-  rw [hN, Set.mem_singleton_iff] at hX
-  subst hX
-  rw [hN, le_antisymm hle hMX]
-
 namespace MinCex183
 
 variable {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
@@ -31,9 +23,9 @@ theorem calNIn_eq_AS (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS) (h : MinCex183 D 
   obtain ⟨hTM, hlt⟩ := inf_lt h
   rcases not_and_or.mp h.fail with h1 | h2
   · obtain ⟨hK, hT, hTlt, h3, hno, hne⟩ := h.hyps_5_13 h1
-    exact calNIn_eq_of_AS (h5_13 G H D.T hK hT hTlt h3 hno hne).1 (h.lGen_one_le_inf h1) hTM hlt
+    exact calNIn_eq_of (h5_13 G H D.T hK hT hTlt h3 hno hne).1 (h.lGen_one_le_inf h1) hTM hlt
   · obtain ⟨hK, hT, hTlt, hno, hne, hp⟩ := h.hyps_5_11 h2
-    exact calNIn_eq_of_AS (h5_11 G H D.T hK hT hTlt hno hne hp).1.1 (h.lGen_zero_le_inf h2) hTM
+    exact calNIn_eq_of (h5_11 G H D.T hK hT hTlt hno hne hp).1.1 (h.lGen_zero_le_inf h2) hTM
       hlt
 
 theorem not_shape512Four_AS (h5_11 : Asch5_11AS)

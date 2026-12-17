@@ -5,6 +5,11 @@ import CFSG.RankThree.PartTwo.Sec14.Item1413Res5ProofPGL
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.L64Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -17,21 +22,6 @@ open scoped commutatorElement Pointwise
 namespace Wales1411W
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mul_pow_mul_inv_pow_mem {N : Subgroup G} {n s : G} (hn : n ∈ N)
-    (hs : s ∈ Subgroup.normalizer (N : Set G)) (j : ℕ) : (n * s) ^ j * (s ^ j)⁻¹ ∈ N := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have h1 : s ^ j * n * (s ^ j)⁻¹ ∈ N :=
-      (Subgroup.mem_normalizer_iff.mp (pow_mem hs j) n).mp hn
-    have heq : (n * s) ^ (j + 1) * (s ^ (j + 1))⁻¹ =
-        ((n * s) ^ j * (s ^ j)⁻¹) * (s ^ j * n * (s ^ j)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [heq]
-    exact mul_mem ih h1
 
 theorem le_sup_of_maximal_two {N S M P : Subgroup G} (hS2 : IsPGroup 2 S)
     (hSN : S ≤ Subgroup.normalizer (N : Set G)) (hMN : M ≤ Subgroup.normalizer (N : Set G))
@@ -50,7 +40,7 @@ theorem le_sup_of_maximal_two {N S M P : Subgroup G} (hS2 : IsPGroup 2 S)
     obtain ⟨k, hk⟩ := hS2 ⟨s, hs⟩
     have hsk : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hmem : (m : G) ^ 2 ^ k ∈ N := by
-      have h := mul_pow_mul_inv_pow_mem hn (hSN hs) (2 ^ k)
+      have h := mul_pow_mul_inv_mem hn (hSN hs) (2 ^ k)
       rwa [hsk, inv_one, mul_one, hns] at h
     refine ⟨k, Subtype.ext ?_⟩
     change (f m) ^ 2 ^ k = 1
@@ -104,14 +94,6 @@ theorem le_centralizer_zpowers (hAab : IsMulCommutative A) (heA : e ∈ A) :
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hAab
   exact Subgroup.centralizer_le (Subgroup.zpowers_le.mpr heA) |>.trans' hAC
 
-theorem not_three_dvd_card_sup_two {N R : Subgroup G} (hRN : R ≤ Subgroup.normalizer (N : Set G))
-    (hN3 : ¬ 3 ∣ Nat.card N) (hR2 : IsPGroup 2 R) : ¬ 3 ∣ Nat.card (N ⊔ R : Subgroup G) := by
-  intro h3
-  rw [sup_comm] at h3
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp (h3.trans (card_sup_dvd_card_mul hRN)) with h | h
-  · exact not_three_dvd_card_of_isPGroup hR2 h
-  · exact hN3 h
-
 theorem exists_red_member (hA3 : IsPGroup 3 A) (hAab : IsMulCommutative A)
     (hAY : A ≤ Subgroup.normalizer (Y : Set G))
     (hQY : ∀ Z : Subgroup G, Z ≤ Y → A ≤ Subgroup.normalizer (Z : Set G) → ¬ 3 ∣ Nat.card Z →
@@ -140,9 +122,9 @@ theorem exists_red_member (hA3 : IsPGroup 3 A) (hAab : IsMulCommutative A)
   set R₀ := N ⊔ S with hR₀
   have hR₀Y : R₀ ≤ Y := sup_le hNY hSY
   have hR₀3 : ¬ 3 ∣ Nat.card R₀ := not_three_dvd_card_sup_two (hSY.trans hYN) hN3 hS2
-  have hAR₀ : A ≤ Subgroup.normalizer (R₀ : Set G) := le_normalizer_sup_of_le hAN hAS
+  have hAR₀ : A ≤ Subgroup.normalizer (R₀ : Set G) := CFSG.le_normalizer_sup hAN hAS
   set P := R₀ ⊓ CE with hP
-  have hAP : A ≤ Subgroup.normalizer (P : Set G) := Late.le_normalizer_inf hAR₀ hACE
+  have hAP : A ≤ Subgroup.normalizer (P : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAR₀ hACE
   have hP3 : ¬ 3 ∣ Nat.card P := fun h => hR₀3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hAbot : A ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
     intro a _
@@ -161,7 +143,7 @@ theorem exists_red_member (hA3 : IsPGroup 3 A) (hAab : IsMulCommutative A)
   have hS'R₀ : S' ≤ R₀ := hS'P.trans inf_le_left
   have hS'CE : S' ≤ CE := hS'P.trans inf_le_right
   have hS'Y : S' ≤ Y := hS'R₀.trans hR₀Y
-  have hS'q : S' ∈ scriptQ A (lB A) := hQY S' hS'Y hAS' (not_three_dvd_card_of_isPGroup hS'2)
+  have hS'q : S' ∈ scriptQ A (lB A) := hQY S' hS'Y hAS' (not_three_dvd_of_isPGroup_two hS'2)
   have hSNS' : S ≤ N ⊔ S' := by
     have h1 : R₀ ≤ N ⊔ P := le_sup_inf_centralizer_of_commutator_le hA3 heA hAR₀ hR₀3
       ((Subgroup.commutator_mono hR₀Y le_rfl).trans htriv)
@@ -173,13 +155,13 @@ theorem exists_red_member (hA3 : IsPGroup 3 A) (hAab : IsMulCommutative A)
   set M := N ⊔ R with hM
   have hMY : M ≤ Y := sup_le hNY hRY
   have hM3 : ¬ 3 ∣ Nat.card M := not_three_dvd_card_sup_two (hRY.trans hYN) hN3 hR2
-  have hAM : A ≤ Subgroup.normalizer (M : Set G) := le_normalizer_sup_of_le hAN hAR
+  have hAM : A ≤ Subgroup.normalizer (M : Set G) := CFSG.le_normalizer_sup hAN hAR
   have hSM : S ≤ M := hSNS'.trans (sup_le_sup_left hS'R _)
   obtain ⟨S'', hS''syl, hSS'', hAS''⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     Nat.prime_three Nat.prime_two hA3 hM3 hAM hSM hS2 hAS
   obtain ⟨hS''M, hS''2, hS''max⟩ := hS''syl
   have hS''q : S'' ∈ scriptQ A (lB A) :=
-    hQY S'' (hS''M.trans hMY) hAS'' (not_three_dvd_card_of_isPGroup hS''2)
+    hQY S'' (hS''M.trans hMY) hAS'' (not_three_dvd_of_isPGroup_two hS''2)
   have hS''S : S'' = S := le_antisymm (hS.2 ⟨⟨hS''q, hS''M.trans hMY⟩,
     (isPiSubgroup_piOf_iff Nat.prime_two S'').mpr hS''2⟩ hSS'') hSS''
   subst hS''S
@@ -232,14 +214,14 @@ theorem isConjIn_of_trivial_mod (hA : Late.IsE27 A) (hbot : ∃ B, IsHyperplane 
   set Sn := S.map (MulAut.conj n).toMonoidHom with hSn
   have hSnZ : Sn ≤ N ⊔ T := by
     have h1 : Sn ≤ (N ⊔ S').map (MulAut.conj n).toMonoidHom := Subgroup.map_mono hSNS'
-    rw [Subgroup.map_sup, Sec13.map_conj_eq_of_mem_normalizer (hYN hnY), ← hnT] at h1
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (hYN hnY), ← hnT] at h1
     exact h1.trans (sup_le le_sup_left hT'NT)
   have hTY : T ≤ Y := hT.prop.1.2
   have hT2 : IsPGroup 2 T := (isPiSubgroup_piOf_iff Nat.prime_two T).mp hT.prop.2
   have hAT : A ≤ Subgroup.normalizer (T : Set G) := hT.prop.1.1.1.2.2
   have hZY : N ⊔ T ≤ Y := sup_le hNY hTY
   have hZq : N ⊔ T ∈ scriptQ A (lB A) :=
-    hQY _ hZY (le_normalizer_sup_of_le hAN hAT)
+    hQY _ hZY (CFSG.le_normalizer_sup hAN hAT)
       (not_three_dvd_card_sup_two (hTY.trans hYN) hN3 hT2)
   have hSnStar : Sn ∈ scriptQPiStar A (lB A) Y (piOf 2) := by
     refine Late.maximal_map_conj (W := Subgroup.normalizer (A : Set G) ⊓ Y) (fun R hR w hw => ?_)

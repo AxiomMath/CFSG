@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112A5
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.Quasithin.EmptyFaithful.S1421QA15Split
 public import CFSG.Quasithin.EmptyFaithful.S1421QA22Setup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,54 +120,6 @@ theorem false_of_l2sq (s : Core3Setup c z) (hO : Lemma115OrdClass)
   rw [h7800] at hc
   exact not_ordClass_7800 hc
 
-omit [Finite G] in
-theorem card_quot_center_eq {Y : Type} [Group Y] (h : Subgroup.center Y = ⊥) :
-    Nat.card (Y ⧸ Subgroup.center Y) = Nat.card Y :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).toEquiv
-
-omit [Finite G] in
-theorem card_quot_sl35 {X : Type} [Group X] (h : IsSL3 5 X) :
-    Nat.card (X ⧸ Subgroup.center X) = 372000 := by
-  obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := h
-  let e₁ : X ≃* Matrix.SpecialLinearGroup (Fin 3) K :=
-    eK.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm
-  let e₂ : X ⧸ Subgroup.center X ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K :=
-    QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)
-  rw [Nat.card_congr (e₂.trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K)).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num), hK]
-  decide
-
-omit [Finite G] in
-theorem card_psu35 {K : Type} [Field K] (hK : Nat.card K = 5 ^ 2) :
-    Nat.card (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 5 K)) =
-      126000 := by
-  have hK' : Nat.card K = (5 ^ 1) ^ 2 := by rw [hK]; norm_num
-  have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_five le_rfl hK'
-    (n := 3) (by norm_num)
-  have e : Nat.card (CFSG.Assembly.LowTwoRank.StatedProj
-        (CFSG.Assembly.LowTwoRank.StatedSU 3 5 K)) =
-      Nat.card (CFSG.Assembly.LowTwoRank.StatedProj
-        (CFSG.Assembly.LowTwoRank.StatedSU 3 (5 ^ 1) K)) := rfl
-  rw [e, h]
-  decide
-
-omit [Finite G] in
-theorem card_quot_su35 {X : Type} [Group X] (h : IsSU3 5 X) :
-    Nat.card (X ⧸ Subgroup.center X) = 126000 := by
-  obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := h
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hK' : Nat.card K = (5 ^ 1) ^ 2 := by rw [hK]; norm_num
-  have hZ : Subgroup.center ↥(CFSG.Assembly.LowTwoRank.StatedSU 3 5 K) =
-      (CFSG.Assembly.LowTwoRank.StatedScalars (Fin 3) K).subgroupOf
-        (CFSG.Assembly.LowTwoRank.StatedSU 3 5 K) :=
-    (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 5) (f := 1)
-      hK' le_rfl (by norm_num)).2
-  let e₂ : X ⧸ Subgroup.center X ≃*
-      CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 5 K) :=
-    QuotientGroup.congr _ _ eK (by rw [Subgroup.map_center_eq eK, hZ])
-  rw [Nat.card_congr e₂.toEquiv, card_psu35 hK]
-
 theorem false_of_sl3five (s : Core3Setup c z) (hO : Lemma115OrdClass) (b : Bool)
     (hX : IsSLEps3 b 5 (↥L ⧸ CFSG.pCore 2 ↥L) ∨ IsPSLEps3 b 5 1 (↥L ⧸ CFSG.pCore 2 ↥L)) :
     False := by
@@ -174,8 +128,8 @@ theorem false_of_sl3five (s : Core3Setup c z) (hO : Lemma115OrdClass) (b : Bool)
   cases b
   · rcases hX with hX | hX
     · have hq : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 126000 := by
-        rw [← card_quot_center_eq hZ]
-        exact card_quot_su35 hX
+        rw [← card_quotient_center_of_eq_bot hZ]
+        exact H13.NotLie.card_su35_quot hX
       rw [hq] at hc
       exact not_ordClass_126000 hc
     · obtain ⟨-, -, -, -, hN⟩ := R3c6.psu3Data hX
@@ -183,8 +137,8 @@ theorem false_of_sl3five (s : Core3Setup c z) (hO : Lemma115OrdClass) (b : Bool)
       exact hc.false_of_oddLike (oddLike_of_su3 (by norm_num) le_rfl rfl hN)
   · rcases hX with hX | hX
     · have hq : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 372000 := by
-        rw [← card_quot_center_eq hZ]
-        exact card_quot_sl35 hX
+        rw [← card_quotient_center_of_eq_bot hZ]
+        exact H13.NotLie.card_sl35_quot hX
       rw [hq] at hc
       exact not_ordClass_372000 hc
     · obtain ⟨-, -, -, -, hN⟩ := R3c6.psl3Data hX

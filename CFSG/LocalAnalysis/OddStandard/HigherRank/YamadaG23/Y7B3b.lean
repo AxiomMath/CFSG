@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7BAbsA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7BAbsC
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B3a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -58,7 +59,7 @@ theorem y7b_M7_comm_sq (c : Ctx7 G L) (hb : B6Std c) :
 theorem y7b_M7_le_NM5 (c : Ctx7 G L) (hb : B6Std c) :
     M7 c.s ≤ normalizer (M5 c.e : Set G) := by
   intro m hm
-  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hxM7 : x ∈ M7 c.s := y7b_M5_le_M7 c hb hx
   have hc : ⁅m, x⁆ ∈ M3 c.s := (y7b_M7_comm_sq c hb).1 m hm x hxM7
   have hM3M5 : M3 c.s ≤ M5 c.e := le_sup_left
@@ -69,7 +70,7 @@ theorem y7b_M7_le_NM5 (c : Ctx7 G L) (hb : B6Std c) :
 theorem y7b_M7_le_NV2 (c : Ctx7 G L) (hb : B6Std c) :
     M7 c.s ≤ normalizer (V2 c.e : Set G) := by
   intro m hm
-  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have hvc : v ∈ cen (M7 c.s) := hb.h75.2.1.2.2 hv
   have hcomm : m * v = v * m :=
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hvc).2 m hm
@@ -80,7 +81,7 @@ theorem y7b_M7_le_NV2 (c : Ctx7 G L) (hb : B6Std c) :
 theorem y7b_M7_le_NV1 (c : Ctx7 G L) (hb : B6Std c) :
     M7 c.s ≤ normalizer (V1 c.e : Set G) := by
   intro m hm
-  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have hvV2 : v ∈ V2 c.e := y7b_V1_le_V2 c hb.toB5Std hv
   have hvc : v ∈ cen (M7 c.s) := hb.h75.2.1.2.2 hvV2
   have hcomm : m * v = v * m :=
@@ -127,7 +128,7 @@ theorem y7b_H_inf_SM5 (c : Ctx7 G L) (hb : B6Std c) : c.s.H ⊓ SM5 c.e = c.s.fr
       c.s.S_le_R.trans (y7b_R_le_NM5 c hb5)
     have hxSM5' : x ∈ c.s.fr.S ⊔ M5 c.e := hxSM5
     obtain ⟨s0, hs0, m, hm, hxsm⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer hSN).mp hxSM5'
+      (mem_sup_exists_mul_of_le_normalizer_aux hSN).mp hxSM5'
     have hmH : m ∈ c.s.H := by
       have h1 : s0⁻¹ * (s0 * m) ∈ c.s.H :=
         c.s.H.mul_mem (c.s.H.inv_mem (hSH hs0)) (hxsm ▸ hxH)
@@ -168,7 +169,7 @@ theorem y7b_R5_inf_M6 (c : Ctx7 G L) (hb : B5Std c) : R5 c.e ⊓ M6 c.e = AM5 c.
     obtain ⟨hxR5, hxM6⟩ := Subgroup.mem_inf.mp hx
     have hxR5' : x ∈ c.s.R ⊔ M5 c.e := hxR5
     obtain ⟨r, hrR, m, hmM5, rfl⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer (y7b_R_le_NM5 c hb)).mp hxR5'
+      (mem_sup_exists_mul_of_le_normalizer_aux (y7b_R_le_NM5 c hb)).mp hxR5'
     have hmM6 : m ∈ M6 c.e := y7b_M5_le_M6 c hb hmM5
     have hrM6 : r ∈ M6 c.e := by
       have h1 : (r * m) * m⁻¹ ∈ M6 c.e := (M6 c.e).mul_mem hxM6 ((M6 c.e).inv_mem hmM6)
@@ -193,7 +194,7 @@ theorem y7b_R5_inf_M7 (c : Ctx7 G L) (hb : B6Std c) : R5 c.e ⊓ M7 c.s = BM5 c.
     obtain ⟨hxR5, hxM7⟩ := Subgroup.mem_inf.mp hx
     have hxR5' : x ∈ c.s.R ⊔ M5 c.e := hxR5
     obtain ⟨r, hrR, m, hmM5, rfl⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer (y7b_R_le_NM5 c hb5)).mp hxR5'
+      (mem_sup_exists_mul_of_le_normalizer_aux (y7b_R_le_NM5 c hb5)).mp hxR5'
     have hmM7 : m ∈ M7 c.s := y7b_M5_le_M7 c hb hmM5
     have hrM7 : r ∈ M7 c.s := by
       have h1 : (r * m) * m⁻¹ ∈ M7 c.s := (M7 c.s).mul_mem hxM7 ((M7 c.s).inv_mem hmM7)

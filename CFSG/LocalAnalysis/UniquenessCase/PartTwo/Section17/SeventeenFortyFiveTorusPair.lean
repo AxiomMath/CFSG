@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Diag2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFiftySeven
 public import CFSG.LocalAnalysis.RankThreeUC.Section12.IntermediateSylow.IntermediateSylow
 import CFSG.GH74.QTGen4.DSGen4.Leaf.DSACaseIIStep4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,7 +66,7 @@ theorem exists_inPStar_of_pair {D : Data G} {V₀ L : Subgroup G} (hL : L ∈ ca
   have hc2 : (conjSetOf D.M L).ncard = 2 := ncard_eq_two_of_p42 hL hxM hXsup hne
   obtain ⟨hKcalM, hKne⟩ := conjSubgroup_mem_calC_and_ne hL hxM hXsup hne
   have hLK : L ≠ K := hKne.symm
-  have hLmem : L ∈ conjSetOf D.M L := self_mem_conjSetOf D.M L
+  have hLmem : L ∈ conjSetOf D.M L := PartOne.Section8.mem_conjSetOf_self D.M L
   have hKmem : K ∈ conjSetOf D.M L := ⟨x⁻¹, D.M.inv_mem hxM, rfl⟩
   have hpairset : conjSetOf D.M L = {L, K} := by
     have hne' : L.map (MulAut.conj x⁻¹).toMonoidHom ≠ L := by
@@ -206,7 +209,7 @@ theorem exists_inPStar_of_pair {D : Data G} {V₀ L : Subgroup G} (hL : L ∈ ca
       rw [Subgroup.map_equiv_normalizer_eq, hmapT1]
     rw [hA']
     exact (Subgroup.map_mono hAN).trans (le_of_eq hmapN)
-  have hLX : L ≤ conjClosure D.M L := TwelveTwentyThree.le_conjClosure D.M L
+  have hLX : L ≤ conjClosure D.M L := InS3.Campbell340.le_conjClosure_self D.M L
   have hKX : K ≤ conjClosure D.M L := by
     rw [hXsup]
     exact le_sup_right
@@ -308,7 +311,7 @@ theorem exists_inPStar_of_pair {D : Data G} {V₀ L : Subgroup G} (hL : L ∈ ca
       _ = π b * π a := map_mul π b a
   have hQAne : QA ≠ QA' := by
     intro heq
-    obtain ⟨a, haA, haord⟩ := s13_exists_element_of_dvd A hr (by rw [hAcard])
+    obtain ⟨a, haA, haord⟩ := f2_exists_elt A hr (by rw [hAcard])
     have ha1 : a ≠ 1 := by
       intro h
       have hr1 : r = 1 := by simpa [h] using haord.symm
@@ -471,7 +474,7 @@ theorem exists_inPStar_of_pair {D : Data G} {V₀ L : Subgroup G} (hL : L ∈ ca
     have hdvd : Nat.card QA ∣ r := by
       have h := Subgroup.card_map_dvd (A.subgroupOf P) π
       rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAP).toEquiv, hAcard] at h
-    obtain ⟨a, haA, haord⟩ := s13_exists_element_of_dvd A hr (by rw [hAcard])
+    obtain ⟨a, haA, haord⟩ := f2_exists_elt A hr (by rw [hAcard])
     have ha1 : a ≠ 1 := by
       intro h
       have hr1 : r = 1 := by simpa [h] using haord.symm
@@ -502,7 +505,7 @@ theorem exists_inPStar_of_pair {D : Data G} {V₀ L : Subgroup G} (hL : L ∈ ca
     have hdvd : Nat.card QA' ∣ r := by
       have h := Subgroup.card_map_dvd (A'.subgroupOf P) π
       rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA'P).toEquiv, hA'card] at h
-    obtain ⟨a, haA, haord⟩ := s13_exists_element_of_dvd A' hr (by rw [hA'card])
+    obtain ⟨a, haA, haord⟩ := f2_exists_elt A' hr (by rw [hA'card])
     have ha1 : a ≠ 1 := by
       intro h
       have hr1 : r = 1 := by simpa [h] using haord.symm
@@ -683,10 +686,10 @@ theorem s17_45_pair_torus_inPStar {D : Data G}
   have hZ : Subgroup.center (Bar2 L) = ⊥ := by
     rcases hshape with hL2 | hSz
     · have : IsSimpleGroup (Bar2 L) := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
-      exact uc22p21k_center_eq_bot ctx.mem_calC.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple ctx.mem_calC.2.2
     · have : IsSimpleGroup (Bar2 L) :=
         CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hSz
-      exact uc22p21k_center_eq_bot ctx.mem_calC.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple ctx.mem_calC.2.2
   rcases hshape with hL2 | hSz
   · obtain ⟨g, hgL, hAg⟩ :=
       exists_conj_le_normalizer_T_of_isL2_bar2 (T := T1) (X := Y) (s := n)

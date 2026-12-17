@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,7 +22,7 @@ theorem fi24in_mem_vCandidates_iff {K : Subgroup G} {u : G} (hu : u ∈ K) {v : 
     v ∈ vCandidates K u ↔ v ∈ K ∧ ¬ (∀ k ∈ K, v * k = k * v) ∧ orderOf v = 2 := by
   have hsup : K ⊔ zpowers u = K := sup_eq_left.2 (zpowers_le.2 hu)
   unfold vCandidates
-  simp only [Set.mem_ofPred_eq, hsup, mem_center_map_iff]
+  simp only [Set.mem_ofPred_eq, hsup, mem_map_center_iff_ch615]
   constructor
   · rintro ⟨hvK, hvZ, h2⟩
     exact ⟨hvK, fun h => hvZ ⟨hvK, h⟩, h2⟩

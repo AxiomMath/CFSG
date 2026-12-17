@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.CentE
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,31 +12,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup
 open scoped Pointwise
-
-theorem isPerfect_alternatingGroup_five : Group.IsPerfect (alternatingGroup (Fin 5)) := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with
-    h | h
-  · exfalso
-    let a : alternatingGroup (Fin 5) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by
-        rw [Equiv.Perm.mem_alternatingGroup]; simp [Equiv.Perm.sign_mul]⟩
-    let b : alternatingGroup (Fin 5) :=
-      ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by
-        rw [Equiv.Perm.mem_alternatingGroup]; simp [Equiv.Perm.sign_mul]⟩
-    have hab : a * b ≠ b * a := by
-      intro hh
-      have := congrArg Subtype.val hh
-      revert this
-      decide
-    apply hab
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ commutator (alternatingGroup (Fin 5)) :=
-      commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact h
 
 theorem exists_lift_ker_of_solvable {P Γ : Type*} [Group P] [Group Γ] [Group.IsSolvable Γ]
     (N : Subgroup P) [N.Normal] (H : Subgroup P) (hNH : N ⊔ H = ⊤) (ρ : H →* Γ)
@@ -247,7 +225,7 @@ theorem B_centralizes_S (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E t)
       apply Subtype.ext
       simp
     rw [hp]
-    exact mul_mem (inv_mem (mem_sup_left h1)) (mem_sup_right h2)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left h1)) (Subgroup.mem_sup_right h2)
   let φ₀ : H →* normalizer (S : Set G) :=
     { toFun := fun c => ⟨(c.1 : G), c.2⟩
       map_one' := rfl
@@ -267,7 +245,7 @@ theorem B_centralizes_S (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E t)
     obtain ⟨l, hl, c, hc, hvlc⟩ :=
       exists_mul_of_mem_sup_of_le_centralizer (zpowers_le.2 h.z_cent) hv'
     have hcM : c ∈ M := by
-      rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl
       · exact M.one_mem
       · exact hzM
     have hlM : l ∈ M := by
@@ -276,7 +254,7 @@ theorem B_centralizes_S (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E t)
       exact M.mul_mem hvM (M.inv_mem hcM)
     have hl' : l = 1 ∨ l = t :=
       hW.cent l hl (fun e he => (mem_centralizer_iff.1 hlM e he).symm)
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl <;> rcases hl' with rfl | rfl <;>
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl <;> rcases hl' with rfl | rfl <;>
       simp [hvlc]
   have hVB : ∀ v, (v = 1 ∨ v = z ∨ v = t ∨ v = t * z) → ∀ b ∈ B, b * v = v * b := by
     intro v hv b hb

@@ -54,7 +54,7 @@ theorem noSp4Quot_of_isModO2Surj_two {L : Subgroup G} {F : Type} [Field F] [Fint
     (hF : Fintype.card F = 2) {α : ↥L →* ↥(StatedSL 3 F)} (hα : IsModO2Surj L α) :
     NoSp4Quot L := by
   refine noSp4Quot_of_not_dvd ?_
-  rw [card_quot_of_isModO2Surj hα, card_statedSL3_eq (n := 1) (by rw [hF, pow_one])]
+  rw [Vol2.Ch11.SecA.card_quot_of_modO2Surj hα, card_statedSL3_eq (n := 1) (by rw [hF, pow_one])]
   decide
 
 end Quot
@@ -75,7 +75,7 @@ theorem pCore_le_ker_of_natural_le {W Z : Subgroup G} (h : PUHyp M T L) (hWX : W
     intro u
     have hu := hWX u.2
     have hc := Subgroup.mem_centralizer_iff.mp
-      (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hu)) _ hoQ
+      (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hu)) _ hoQ
     rw [hc, mul_inv_cancel_right]
   have hfix : ∀ x : ι → F,
       ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F).mulVec x = x := by
@@ -88,11 +88,11 @@ theorem pCore_le_ker_of_natural_le {W Z : Subgroup G} (h : PUHyp M T L) (hWX : W
   apply Subtype.ext
   apply Units.ext
   show ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F) = 1
-  have : Matrix.toLin' ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F) =
-      Matrix.toLin' (1 : Matrix ι ι F) := by
+  have : Matrix.mulVecLin ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F) =
+      Matrix.mulVecLin (1 : Matrix ι ι F) := by
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hfix, Matrix.one_mulVec]
-  exact Matrix.toLin'.injective this
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hfix, Matrix.one_mulVec]
+  exact Matrix.mulVecLin_injective this
 
 theorem isSp4Full_of_isSp4U_of_noSp4 (h : PUHyp M T L) (hS : NoSp4Quot L)
     (hU : IsSp4U M T L) : IsSp4Full M T L := by

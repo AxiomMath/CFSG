@@ -39,8 +39,8 @@ theorem exists_conj_zpowers_u3Field_of_card_seven {p f : ℕ} {K : Type} [Field 
   have hf1 : 1 ≤ f := h.one_le
   have hpf_ge : 2 ≤ p ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num) hf1
-      _ ≤ p ^ f := pow_le_pow_left' hp2 f
+      _ ≤ 2 ^ f := pow_le_pow_right (by norm_num) hf1
+      _ ≤ p ^ f := pow_le_pow_left hp2 f
   have hpf_ne : p ^ f ≠ 2 := by
     intro h2
     rw [h2] at hq

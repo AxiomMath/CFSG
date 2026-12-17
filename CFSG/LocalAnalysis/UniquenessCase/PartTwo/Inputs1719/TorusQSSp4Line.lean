@@ -11,14 +11,6 @@ open scoped Matrix
 
 variable {K : Type} [Field K]
 
-private theorem sp4_eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] {H : Subgroup G}
-    (hH : ⁅H, H⁆ = H) (f : ↥H →* A) (x : ↥H) : f x = 1 := by
-  have : Group.IsPerfect ↥H := Subgroup.isPerfect_iff.mpr hH
-  have hx : x ∈ commutator ↥H := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact Subgroup.mem_top x
-  exact (MonoidHom.mem_ker).1 (Group.Abelianization.commutator_le_ker f hx)
-
 private def sp4ToSL {G : Type*} [Group G] (f : G →* Matrix (Fin 2) (Fin 2) K)
     (hf : ∀ g, (f g).det = 1) : G →* Matrix.SpecialLinearGroup (Fin 2) K where
   toFun g := ⟨f g, hf g⟩
@@ -46,26 +38,12 @@ private theorem sp4_range_eq_bot_or_top [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.c
   rintro t ht _ ⟨g, rfl⟩
   obtain ⟨a, rfl⟩ := CFSG.CGT.Timmesfeld75.mem_torus_iff.1 ht
   obtain ⟨g', e00, e01, e10, e11⟩ := hT a g
-  refine ⟨g', CFSG.CGT.Timmesfeld75.sl2_ext ?_ ?_ ?_ ?_⟩ <;> sl2_simp <;>
+  refine ⟨g', SL_ext_entries ?_ ?_ ?_ ?_⟩ <;> sl2_simp <;>
     simp only [coe_sp4ToSL]
   · rw [e00]; ring
   · rw [e01]; ring
   · rw [e10]; ring
   · rw [e11]; ring
-
-private theorem sp4_symp_entry {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
-    (hM : Mᵀ * Matrix.fromBlocks 0 1 (-1) 0 * M = Matrix.fromBlocks 0 1 (-1) 0)
-    (a b : Fin 2 ⊕ Fin 2) :
-    M (Sum.inl 0) a * M (Sum.inr 0) b - M (Sum.inr 0) a * M (Sum.inl 0) b +
-      (M (Sum.inl 1) a * M (Sum.inr 1) b - M (Sum.inr 1) a * M (Sum.inl 1) b) =
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) a b := by
-  rw [← hM]
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
-    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-    Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)]
-  ring
 
 private theorem sp4_torus_conj_apply (s : Fin 2 → Kˣ) (g : StatedSp 2 K) (x y : Fin 2 ⊕ Fin 2) :
     (((torusHom s * g * (torusHom s)⁻¹ : StatedSp 2 K) :

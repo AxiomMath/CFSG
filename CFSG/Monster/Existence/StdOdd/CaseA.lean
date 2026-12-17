@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.StdOdd.Coprime
 public import CFSG.Monster.Existence.StdOdd.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

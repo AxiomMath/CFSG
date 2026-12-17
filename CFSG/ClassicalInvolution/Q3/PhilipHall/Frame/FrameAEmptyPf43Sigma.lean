@@ -23,17 +23,9 @@ section Setup
 variable {T : Type} [Group T] [Finite T]
   {K : Subgroup T} {z : T} {J : Subgroup T} {zJ : T}
 
-theorem frame_dstarComp_ne (hs : FrameStd K z J zJ) :
-    sigmaOf K ≠ CoreAssembly.conjClass K :=
-  frame_dstarComp_ne_proved hs
-
-theorem frame_hs_stab (hs : FrameStd K z J zJ) (hσ : sigmaOf K ≠ CoreAssembly.conjClass K) :
-    sigmaGen K ≤ conjStab (aStar (CoreAssembly.conjClass K) K) :=
-  frame_hs_stab_proved hs hσ
-
 theorem frameCfg_exists (hs : FrameStd K z J zJ) : ∃ S : Subgroup T, FrameCfg K z J zJ S := by
-  have hσ := frame_dstarComp_ne hs
-  have hnorm := frame_hs_stab hs hσ
+  have hσ := sigmaOf_ne_conjClass hs
+  have hnorm := frame_hs_stab_proved hs hσ
   have hz := hs.datum.unique
   have hz2 : IsPGroup 2 ↥(Subgroup.zpowers z) :=
     IsPGroup.of_card (n := 1) (by

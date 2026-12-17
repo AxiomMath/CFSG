@@ -11,14 +11,6 @@ open CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS.Glauberman CFSG.RankThree.PartOne 
 
 variable {V : Type} [CommGroup V] {Γ : Type} [Group Γ]
 
-theorem sec_sq_eq_one' (hV : ∀ v : V, v ^ 2 = 1) (W U : Subgroup V) (s : Sec W U) : s ^ 2 = 1 := by
-  induction s using QuotientGroup.induction_on with
-  | H w =>
-    rw [← QuotientGroup.mk_pow]
-    have : (w ^ 2 : ↥W) = 1 := Subtype.ext (by simpa using hV (w : V))
-    rw [this]
-    rfl
-
 namespace ThreeFiveHyp
 
 variable {ρ : Γ →* MulAut V} {T M A : Subgroup Γ} (h : ThreeFiveHyp ρ T M A)
@@ -63,12 +55,12 @@ theorem isElemAbelian2_map_secF : IsElemAbelian2 (A.map (secF ρ T)) := by
 theorem isQuadratic_map_secF [Finite V] : IsQuadratic (A.map (secF ρ T)) := by
   have hq := h.quadratic
   show commV _ ≤ fixV _
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   rintro _ ⟨a, ha, rfl⟩ v
   induction v using QuotientGroup.induction_on with
   | H w =>
     have hc : ρ a w * (w : V)⁻¹ ∈ commV (A.map ρ) :=
-      G6.mem_commV_of_mem (Subgroup.mem_map_of_mem ρ ha) _
+      AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map_of_mem ρ ha) _
     set c : ↥(wMod ρ T) := ⟨ρ a w * (w : V)⁻¹, Subgroup.mul_mem _ (wMod_inv ρ T a w.2)
       (Subgroup.inv_mem _ w.2)⟩ with hcdef
     have h1 : secF ρ T a (QuotientGroup.mk w) * (QuotientGroup.mk w)⁻¹ = QuotientGroup.mk c := by
@@ -117,12 +109,6 @@ theorem fixV_map_secF [Finite V] : fixV ((⊤ : Subgroup Γ).map (secF ρ T)) = 
     exact this
 
 omit h in
-theorem fixV_range_le_fixV_map (ρ : Γ →* MulAut V) (X : Subgroup Γ) :
-    fixV ρ.range ≤ fixV (X.map ρ) := fun v hv x hx => by
-  obtain ⟨a, -, rfl⟩ := hx
-  exact hv _ ⟨a, rfl⟩
-
-omit h in
 theorem fixV_range_le_wMod (ρ : Γ →* MulAut V) (T : Subgroup Γ) :
     fixV ρ.range ≤ wMod ρ T := (fixV_range_le ρ T).trans (fixV_le_wMod ρ T)
 
@@ -138,7 +124,7 @@ theorem card_wMod_inf_le [Finite V] [Finite Γ] :
         Nat.card ↥(fixV ρ.range ⊓ fixV (A.map ρ)) :=
     card_inf_fixV_le_autSec (A := A.map ρ) (fixV_range_le_wMod ρ T) hAW
   rw [autSec_map_eq ρ _ _ (stab_wMod ρ T) (stab_fixV_range ρ) A,
-    inf_eq_left.2 (fixV_range_le_fixV_map ρ A)] at h1
+    inf_eq_left.2 (fixV_range_le ρ A)] at h1
   exact h1
 
 theorem sup_le_fixV_ker [Finite Γ] :
@@ -187,7 +173,7 @@ theorem card_le_map_secF [Finite V] [Finite Γ] :
   have hC := card_wMod_inf_le (ρ := ρ) (T := T) (A := A)
   have hkey := h.card_ker_mul_le
   have hA : Nat.card A = Nat.card (A.map f) * Nat.card ↥(A ⊓ f.ker) :=
-    (B1More.card_map_mul_card_inf_ker A f).symm
+    (S143.card_map_mul_card_inf_ker_of_hom A f).symm
   have ha₀pos : 0 < Nat.card ↥(A ⊓ f.ker) := Nat.card_pos
   have hYpos : 0 < Nat.card Y := Nat.card_pos
   have h3 : Nat.card ↥(A ⊓ f.ker) * (Nat.card (Sec W Y) * Nat.card Y) ≤

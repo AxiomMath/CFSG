@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate36407
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,24 +30,6 @@ theorem natCard_subgroup {L : List α} (hL : ∀ x, x ∈ L) (hnd : L.Nodup) (H 
 theorem natCard_centralizer {L : List α} (hL : ∀ x, x ∈ L) (hnd : L.Nodup) (x : α) :
     Nat.card (centralizer ({x} : Set α)) = (L.filter fun g => commB g x).length :=
   natCard_subgroup hL hnd _ _ fun g => (commB_iff g x).symm
-
-omit [DecidableEq α] in
-theorem natCard_centralizer_conj (g r : α) :
-    Nat.card (centralizer ({g * r * g⁻¹} : Set α)) = Nat.card (centralizer ({r} : Set α)) := by
-  refine Nat.card_congr ⟨fun y => ⟨g⁻¹ * y * g, ?_⟩, fun y => ⟨g * y * g⁻¹, ?_⟩, fun y => ?_,
-    fun y => ?_⟩
-  · have hy := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    calc g⁻¹ * ↑y * g * r = g⁻¹ * (↑y * (g * r * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * r * g⁻¹ * ↑y) * g := by rw [hy]
-      _ = r * (g⁻¹ * ↑y * g) := by group
-  · have hy := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    calc g * ↑y * g⁻¹ * (g * r * g⁻¹) = g * (↑y * r) * g⁻¹ := by group
-      _ = g * (r * ↑y) * g⁻¹ := by rw [hy]
-      _ = g * r * g⁻¹ * (g * ↑y * g⁻¹) := by group
-  · exact Subtype.ext (by group)
-  · exact Subtype.ext (by group)
 
 theorem mem_iff_of_checkE {L : List α} (hL : ∀ x, x ∈ L) (hnd : L.Nodup) {inE : α → Bool}
     {N : ℕ} (h : checkE L inE N = true) (x : α) :
@@ -77,7 +60,7 @@ theorem conj_or_exp_of_checkC {L : List α} (hL : ∀ x, x ∈ L) (hnd : L.Nodup
   obtain ⟨g, -, hg⟩ := hmem
   have hgx : g * r * g⁻¹ = x := hcode hg
   have hlen : (L.filter fun g => commB g r).length = N := by
-    rw [← natCard_centralizer hL hnd r, ← natCard_centralizer_conj g r, hgx, hC]
+    rw [← natCard_centralizer hL hnd r, ← nat_card_centralizer_conj g r, hgx, hC]
   have h1r := h1 r hr
   simp only [hlen, bne_self_eq_false, Bool.false_or, Bool.or_eq_true, List.any_eq_true,
     List.mem_filter, bne_iff_ne, ne_eq, List.mem_map] at h1r

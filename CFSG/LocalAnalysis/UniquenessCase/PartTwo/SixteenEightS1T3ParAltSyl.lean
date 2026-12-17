@@ -5,6 +5,8 @@ public import Mathlib.Data.Finite.Perm
 public import Mathlib.GroupTheory.Perm.DomMulAct
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -14,15 +16,11 @@ open Equiv
 open Nat
 open scoped Nat
 
-private theorem s16t3_alt_four_mul_div_add_mod (n : ℕ) :
-    4 * (n / 4) + n % 4 = n :=
-  Nat.div_add_mod n 4
-
-private theorem s16t3_alt_eq_four_mul_div_add_mod (n : ℕ) :
+public theorem s16t3_alt_eq_four_mul_div_add_mod (n : ℕ) :
     n = 4 * (n / 4) + n % 4 :=
   (s16t3_alt_four_mul_div_add_mod n).symm
 
-private theorem s16t3_alt_div_mul_add_mod (n : ℕ) :
+public theorem s16t3_alt_div_mul_add_mod (n : ℕ) :
     n / 4 * 4 + n % 4 = n := by
   rw [Nat.mul_comm]
   exact s16t3_alt_four_mul_div_add_mod n
@@ -284,7 +282,7 @@ private theorem s16t3_alt_prod_fibre (n : ℕ) :
   rw [hfirst, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     s16t3_alt_fibre_card_last]
 
-private theorem s16t3_alt_N0_card (n : ℕ) :
+public theorem s16t3_alt_N0_card (n : ℕ) :
     Nat.card ↥(s16t3AltN0 n) = 24 ^ (n / 4) * (n % 4)! := by
   have hiff : ∀ g : Perm (Fin n),
       g ∈ s16t3AltN0 n ↔ s16t3_alt_f n ∘ g = s16t3_alt_f n := by
@@ -381,13 +379,6 @@ private theorem s16t3_alt_padic_n (n : ℕ) :
   conv_lhs => rw [s16t3_alt_eq_four_mul_div_add_mod n]
   exact s16t3_alt_padic (n / 4) (n % 4) (Nat.mod_lt n (by norm_num : 0 < 4))
 
-private theorem s16t3_alt_padicValNat_24 : padicValNat 2 24 = 3 := by
-  have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [h]
-  simp only [Nat.padicValNat_def]
-  rw [Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 3)]
-
 private theorem s16t3_alt_padicValNat_le_of_dvd {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
     (h : a ∣ b) : padicValNat 2 a ≤ padicValNat 2 b := by
   simp only [Nat.padicValNat_def]
@@ -411,7 +402,7 @@ theorem s16t3_alt_sylow_normalizing (n : ℕ) :
     rw [Nat.multiplicity_mul (by positivity) (by positivity),
       Nat.multiplicity_mul (by positivity) (by positivity), Nat.multiplicity_pow,
       show multiplicity 2 24 = 3 from by
-        simpa only [Nat.padicValNat_def] using s16t3_alt_padicValNat_24]
+        simpa only [Nat.padicValNat_def] using padicValNat_two_twentyFour]
     ring
   have hN1eq : padicValNat 2 (Nat.card ↥N1)
       = padicValNat 2 (Nat.card (Equiv.Perm (Fin n))) := by

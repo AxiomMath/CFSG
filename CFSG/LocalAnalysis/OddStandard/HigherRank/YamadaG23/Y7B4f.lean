@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B3d
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B4e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,8 +17,8 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 theorem y7b_M6_le_U76 (c : Ctx7 G L) (hb : B6Std c) : M6 c.e ≤ U76 c.e := by
   unfold U76
   refine le_inf (y7b_M6_le_X76 c hb) fun m hm => ⟨?_, ?_, ?_⟩
-  · exact mem_normalizer_of_forall_conj_mem (y7b_M6_norm_M5 c hb.toB5Std m hm)
-  · exact mem_normalizer_of_forall_conj_mem
+  · exact mem_normalizer_of_forall (y7b_M6_norm_M5 c hb.toB5Std m hm)
+  · exact mem_normalizer_of_forall
       (y7b_norm_of_V1_le c hb.toB5Std (N := V1 c.e) le_rfl
         ((y7b_V1_le_M5 c hb.toB5Std).trans (y7b_M5_le_M6 c hb.toB5Std)) m hm)
   · intro k hk
@@ -40,7 +41,7 @@ theorem y7b_U76_le_M6 (c : Ctx7 G L) (hb : B6Std c) : U76 c.e ≤ M6 c.e := by
       (y7b_R_le_NV1 c hb.toB5Std htR)
   have htN_U : c.s.t ∈ normalizer (U76 c.e : Set G) := by
     unfold U76
-    exact mem_normalizer_inf htN_X htN_cs
+    exact mem_normalizer_inf_of htN_X htN_cs
   have htU : ∀ u ∈ U76 c.e, c.s.t * u * c.s.t⁻¹ ∈ U76 c.e := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp htN_U u).mp hu
   obtain ⟨u, huU, huM, huNorm, htu⟩ :=
@@ -68,7 +69,7 @@ theorem y7b_U76_le_M6 (c : Ctx7 G L) (hb : B6Std c) : U76 c.e ≤ M6 c.e := by
     rw [Subgroup.map_sup]
     exact sup_le hM6map hzmap
   have huN : u ∈ normalizer (C6 c.e : Set G) :=
-    mem_normalizer_of_forall_conj_mem fun y hy => by
+    mem_normalizer_of_forall fun y hy => by
       rw [hb.h71.2.2.1] at hy
       have h1 := hsupmap (Subgroup.mem_map_of_mem f hy)
       simpa [f, MulAut.conj_apply] using h1
@@ -76,7 +77,7 @@ theorem y7b_U76_le_M6 (c : Ctx7 G L) (hb : B6Std c) : U76 c.e ≤ M6 c.e := by
     rw [← hb.h73]
     exact huN
   obtain ⟨n, hn, m, hm, hu_eq⟩ :=
-    (mem_sup_iff_exists_mul_of_le_normalizer (y7b_NHA_le_NM6 c hb.toB5Std)).mp huNHA
+    (mem_sup_exists_mul_of_le_normalizer_aux (y7b_NHA_le_NM6 c hb.toB5Std)).mp huNHA
   have hn_eq : n = u * m⁻¹ := by rw [hu_eq]; group
   have hnU : n ∈ U76 c.e := by
     rw [hn_eq]
@@ -105,7 +106,7 @@ theorem y7b_X76_le_NM6 (c : Ctx7 G L) (hb : B6Std c) :
     mem_normalizer_centralizerSection hx.1.1.2 hx.1.2
   have hxN : x ∈ normalizer (U76 c.e : Set G) := by
     unfold U76
-    exact mem_normalizer_inf (Subgroup.le_normalizer hx) hxcs
+    exact mem_normalizer_inf_of (Subgroup.le_normalizer hx) hxcs
   rwa [y7b_U76_eq_M6 c hb] at hxN
 
 theorem y7b_M7_le_NM6 (c : Ctx7 G L) (hb : B6Std c) :

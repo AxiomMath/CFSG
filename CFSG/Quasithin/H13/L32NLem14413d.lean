@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14413c
 public import CFSG.Quasithin.H13.L32NItems144c
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

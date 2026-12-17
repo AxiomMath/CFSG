@@ -44,7 +44,7 @@ theorem normalizer_le_normalizer_zpowers_of_theta
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd₁1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d₁} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd₁1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd₁1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd₁1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -100,7 +100,7 @@ theorem zpowers_eq_of_theta_conj
     Subgroup.zpowers d = Subgroup.zpowers d₁ := by
   obtain ⟨-, hdB, -, hd1, -⟩ := Main148.lbConfig_points hB hA.2 hc
   have hdA : d ∈ A := hB.1 hdB
-  have hL₁' : L₁ ∈ lA A (w * b * w⁻¹) := lA_eq_of_zpowers_eq hbw ▸ hL₁
+  have hL₁' : L₁ ∈ lA A (w * b * w⁻¹) := Sec13.lA_congr hbw ▸ hL₁
   have hwi : w⁻¹ ∈ Subgroup.normalizer (A : Set G) := Subgroup.inv_mem _ hw
   have hL₁b : L₁.map (MulAut.conj w⁻¹).toMonoidHom ∈ lA A b := by
     have h := (map_conj_mem_lA_iff (L := L₁) (c := w * b * w⁻¹) hwi).mpr hL₁'
@@ -163,7 +163,7 @@ theorem zpowers_eq_of_isLBConfig_of_theta
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=

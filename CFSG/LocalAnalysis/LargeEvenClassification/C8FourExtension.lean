@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourPrimitiveSaving
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourAmbientConditions
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourActionCertificate
 public import CFSG.LocalAnalysis.LargeEvenClassification.LargeExponentFourGenerators
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -22,7 +23,7 @@ theorem c8FourConjugationAction_ker {S : Type*} [Group S]
     (c8FourConjugationAction A hcommutative coordinates).ker = A := by
   let e := c8FourAutomorphismEquiv hcommutative coordinates
   have hk : (MulAut.conjNormal (H := A)).ker = A :=
-    (conjNormal_ker_eq_centralizer A).trans hselfCentralizing
+    (ker_conjNormal A).trans hselfCentralizing
   ext s
   change e (MulAut.conjNormal (H := A) s) = 1 ↔ s ∈ A
   rw [← map_one e, e.injective.eq_iff]

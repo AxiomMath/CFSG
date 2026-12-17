@@ -45,7 +45,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -58,7 +57,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -80,11 +78,7 @@ public import CFSG.RankThree.GF2n.Tim79aSec2
 public import CFSG.RankThree.GF2n.Tim79aSec34Centre
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -103,10 +97,6 @@ variable {G : Type} [Group G] {M V Q P H : Subgroup G} {n f : ℕ}
 
 set_option hygiene false in
 local notation "ψG " v:max => ((Additive.toMul (ψ v) : ↥(wOf V H)) : G)
-
-omit Φ in
-theorem psiG_injective {u v : Fin n ⊕ Fin n → GaloisField 2 f} (h : ψG u = ψG v) : u = v :=
-  ψ.injective (Additive.toMul.injective (Subtype.ext h))
 
 omit Φ in
 theorem psiG_zero : ψG 0 = 1 := by
@@ -138,12 +128,12 @@ theorem exists_smul_of_psiG_mem_V [Finite G] (hH : BigEndHyp M V Q P H) (hf : 2 
   have hinj : Function.Injective φ := by
     intro l l' h
     have h1 : ψG (l • a) = ψG (l' • a) := congrArg (fun y : ↥(V ⊓ wOf V H) => (y : G)) h
-    exact smul_left_injective (GaloisField 2 f) ha (psiG_injective (ψ := ψ) h1)
+    exact smul_left_injective (GaloisField 2 f) ha (bigRI_psi_injective (ψ := ψ) h1)
   have hbij : Function.Bijective φ :=
     hinj.bijective_of_nat_card_le (by rw [hFcard, hH.module])
   obtain ⟨l, hl⟩ := hbij.2 ⟨ψG w, Subgroup.mem_inf.mpr ⟨hw, (Additive.toMul (ψ w)).2⟩⟩
   have h1 : ψG (l • a) = ψG w := congrArg (fun y : ↥(V ⊓ wOf V H) => (y : G)) hl
-  exact ⟨l, (psiG_injective (ψ := ψ) h1).symm⟩
+  exact ⟨l, (bigRI_psi_injective (ψ := ψ) h1).symm⟩
 
 theorem exists_lift_spTrans [Finite G] (hc : MinCex M V Q P H)
     {a : Fin n ⊕ Fin n → GaloisField 2 f} {T : Subgroup ↥(StatedSp n (GaloisField 2 f))}

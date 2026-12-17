@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.K128.D4Syl
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieCrossTags
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureVacuous
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,11 +22,6 @@ open scoped Matrix commutatorElement
 
 set_option linter.unusedSectionVars false
 
-
-theorem tw_not_dvd_six {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 6 := by
-  intro h
-  have := Nat.le_of_dvd (by norm_num) h
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
 theorem wcOn_trialityD4_class {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (F : Type) [Field F]
     (hF3 : Nat.card F = (ℓ ^ f) ^ 3) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
@@ -53,7 +49,7 @@ theorem wcOn_trialityD4_class {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (F
       exists_lang_triD4_data_of_class hF hℓ hf F hF3 σ hσ hp.out hp5 hpq hC he (by decide)
         ((coxeterSystem TwistTag.D4.tag).wordProd d4TwoWord) d4Two_hw (by norm_num) d4Two_pow
         (cyclotomic 6 ℤ) d4Two_det
-        (not_dvd_cyclotomic_eval_of_ne hp.out he (by norm_num) (tw_not_dvd_six hp.out hp5))
+        (not_dvd_cyclotomic_eval_of_ne hp.out he (by norm_num) (not_dvd_six hp.out hp5))
     have : Finite D.Γ := Finite.of_equiv K (eK.trans eΓ).toEquiv
     exact WCOn.of_mulEquiv (eK.trans eΓ) (WCOn.of_normalizerMovesLines S₀ fun _ _ =>
       d4Two_moves D hq2 hFr hΦ hn hMΓ hp2 hp5 he S₀ hS₀)

@@ -29,7 +29,7 @@ theorem closing_data_blockU_F4 (h1222 : Stmt12_2_2_F4)
   obtain ⟨he2U, -⟩ := S.e2_q_mem_blockU_F4 h1222 h517 hK₀G hK₀p hTK₀ hchar hLvK₀ hy₀ hy₀N hτ₀
   refine ⟨hcommA, he2U, fun y hy => (Subgroup.mem_normalizer_iff.mp (hKU (hLvK₀ hy)) _).mp he2U,
     C1.blockU_sq hshort, fun x hx x' hx' => C1.blockU_comm hshort x hx x'
-      (C1.blockU_le_blockQ hshort hx')⟩
+      (Ch4.G2Ru.blockU_le_blockQ hshort hx')⟩
 
 theorem false_of_blockModelU_F4 (h1222 : Stmt12_2_2_F4)
     (h517 : Stmt5_1_7_one_F4) (h132two : Stmt13_3_2_two_F4) (h132fsu : Stmt13_3_2_three_fsu_F4)

@@ -48,11 +48,11 @@ theorem OrthFrameCore.img_standardPair {K : Type} [Field K] [Finite K] [CharP K 
   have hpair' : UnitaryBlockStandardPair K 2 1
       (S'.map Θ.symm.toMonoidHom) (S₁'.map Θ.symm.toMonoidHom)
       (S₂'.map Θ.symm.toMonoidHom) :=
-    CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hpair Θ.symm.toMonoidHom Θ.symm.injective
+    ClassicalInvolution.Models.unitaryBlockStandardPair_map hpair Θ.symm.toMonoidHom Θ.symm.injective
   rw [← h, ← h₁, ← h₂, e S, e S₁, e S₂] at hpair'
   have hres := unitaryBlockStandardPair_restrict hpair' (orthDerived Φ.Q) hS
   simpa only [OrthFrameCore.img] using
-    CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hres Φ.ψ Φ.hinj
+    ClassicalInvolution.Models.unitaryBlockStandardPair_map hres Φ.ψ Φ.hinj
 
 omit [Finite G] in
 theorem OrthFrameCore.exists_hom_range_img {S₀ Y' : Type} [Group S₀] [Group Y']

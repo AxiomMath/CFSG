@@ -1,7 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25AE5Sq
-public import Certificates.Certificate397701
+import Certificates.Kernel.AE5Sq.Glue
+import Certificates.Kernel.AE5X.Glue
+public import Certificates.Data.AE5X
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5X
 
 open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open Certificates.AE117 Certificates.AE5Sq Certificates.AE5X
-open CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5Sq (finAll_iff mem_alphas card_of_mem_alphas ord4Pi_iff)
+open CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5Sq (mem_alphas card_of_mem_alphas ord4Pi_iff)
 
 @[expose] def permHom : Wr 5 →* Equiv.Perm (Fin 5) where
   toFun x := x.perm
@@ -48,7 +50,7 @@ theorem InV.comm {x y : AEQ 5} (hx : InV x) (hy : InV y) : x * y = y * x := by
 theorem check_parts :
     chkCent () = true ∧ chkOdd () = true ∧ chkInv () = true ∧ chkZV () = true ∧
       ∀ p ∈ labs, ∀ q ∈ labs, twin p q = true → chkTwin p q = true := by
-  have h := Certificates.certificate397701
+  have h := KD.AE5X.checkX_k
   simp only [checkX, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, h2, h3, h4, fun p hp q hq ht => ?_⟩
@@ -64,7 +66,7 @@ theorem mem_labs {α : Finset (Fin 5)} (h : α.card = 4) (b : Bool) : (α, b) �
 theorem spec_cent (x : AEQ 5) (h1 : x * mkQ 5 (a0 ()) = mkQ 5 (a0 ()) * x)
     (h2 : x * mkQ 5 (b0 ()) = mkQ 5 (b0 ()) * x) : x = 1 := by
   obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective x
-  have h := finAll_iff.1 check_parts.1 c (Finset.mem_univ c)
+  have h := KD.AE5Sq.finAll_iff'.1 check_parts.1 c (Finset.mem_univ c)
   have e1 : eqPi (c * a0 ()) (a0 () * c) = true := by
     rw [TL4.Mdl117.eqPi_iff, map_mul, map_mul]; exact h1
   have e2 : eqPi (c * b0 ()) (b0 () * c) = true := by
@@ -75,7 +77,7 @@ theorem spec_cent (x : AEQ 5) (h1 : x * mkQ 5 (a0 ()) = mkQ 5 (a0 ()) * x)
 theorem spec_odd {α : Finset (Fin 5)} (hα : α.card = 4) (b : Bool) (c : AEQ 5)
     (hc : ∀ x ∈ memBar α hα b, c * x = x * c) (h15 : c ^ 15 = 1) : c = 1 := by
   obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective c
-  have h := finAll_iff.1 ((List.all_eq_true.1 check_parts.2.1) (α, b) (mem_labs hα b)) c (Finset.mem_univ c)
+  have h := KD.AE5Sq.finAll_iff'.1 ((List.all_eq_true.1 check_parts.2.1) (α, b) (mem_labs hα b)) c (Finset.mem_univ c)
   have e1 : ((memL (α, b)).all fun m => eqPi (c * m) (m * c)) = true := by
     rw [List.all_eq_true]
     intro m hm

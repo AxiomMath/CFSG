@@ -55,11 +55,6 @@ theorem c10041_neg :
       !cbfsK [CT0, CT1, CT2] 0 0 27 400 OL OP OB) = true := by
   quickRfl
 
-open Certificates in
-open CFSG.Monster.GMS.S365 in
-theorem c10041 :
-    orbitCheck3 = true := c10041_orbit
-
 end CertificateChecks.KernelCo1M
 
 end

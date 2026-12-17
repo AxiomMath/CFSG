@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelve
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,36 +22,11 @@ theorem sevenTwelve_conjSubgroup_zpowers (t g : X) :
   change (MulAut.conj g⁻¹) t = g⁻¹ * t * g
   rw [MulAut.conj_apply, inv_inv]
 
-theorem sevenTwelve_map_conjSubgroup (φ : X →* X') (A : Subgroup X) (g : X) :
-    (conjSubgroup A g).map φ = conjSubgroup (A.map φ) (φ g) := by
-  rw [conjSubgroup, conjSubgroup, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, map_inv, MulAut.conj_inv_apply,
-    map_mul]
-
 theorem map_sevenTwelveGen (φ : X →* X') (S : Subgroup X) (g₂ g₃ : X) :
     (sevenTwelveGen S g₂ g₃).map φ = sevenTwelveGen (S.map φ) (φ g₂) (φ g₃) := by
   unfold sevenTwelveGen
-  rw [Subgroup.map_sup, Subgroup.map_sup, sevenTwelve_map_conjSubgroup,
-    sevenTwelve_map_conjSubgroup]
-
-private lemma sevenTwelveMap_zpowers_eq_of_sq_eq_one {a x : X'} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ha2 : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, ha]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, ha2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, ha2, one_zpow]
-    simp
-
-private lemma sevenTwelveMap_conj_sq_eq_one {t g : X} (ht : t * t = 1) :
-    (g⁻¹ * t * g) * (g⁻¹ * t * g) = 1 := by
-  rw [show (g⁻¹ * t * g) * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g by group, ht]
-  group
+  rw [Subgroup.map_sup, Subgroup.map_sup, spUCitedParQuot_conjSubgroup_map,
+    spUCitedParQuot_conjSubgroup_map]
 
 private lemma sevenTwelveMap_commute_of_commutator_mem_ker {φ : X →* X'}
     (hcen : φ.ker ≤ Subgroup.center X) (hinv : ∀ z ∈ φ.ker, z * z = 1 → z = 1)
@@ -79,7 +55,7 @@ private lemma sevenTwelveMap_eq_one_or_eq_of_map_mem {φ : X →* X'}
     {t x : X} (ht : t * t = 1) (hx : x * x = 1)
     (hmem : φ x ∈ Subgroup.zpowers (φ t)) : x = 1 ∨ x = t := by
   have hφt : φ t * φ t = 1 := by rw [← map_mul, ht, map_one]
-  rcases sevenTwelveMap_zpowers_eq_of_sq_eq_one hφt hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hφt hmem with h1 | h1
   · left
     exact hinv x (by rw [MonoidHom.mem_ker]; exact h1) hx
   · right
@@ -135,9 +111,9 @@ theorem sevenTwelveConfig_map (φ : X →* X') (hφ : Function.Surjective φ)
   have hS : (Subgroup.zpowers t).map φ = Subgroup.zpowers (φ t) := MonoidHom.map_zpowers φ t
   have hφt : φ t * φ t = 1 := by rw [← map_mul, ht, map_one]
   have hconj₂ : Subgroup.zpowers (φ x₂) = conjSubgroup (Subgroup.zpowers (φ t)) (φ g₂) := by
-    rw [← MonoidHom.map_zpowers, ← hx₂, sevenTwelve_map_conjSubgroup, hS]
+    rw [← MonoidHom.map_zpowers, ← hx₂, spUCitedParQuot_conjSubgroup_map, hS]
   have hconj₃ : Subgroup.zpowers (φ x₃) = conjSubgroup (Subgroup.zpowers (φ t)) (φ g₃) := by
-    rw [← MonoidHom.map_zpowers, ← hx₃, sevenTwelve_map_conjSubgroup, hS]
+    rw [← MonoidHom.map_zpowers, ← hx₃, spUCitedParQuot_conjSubgroup_map, hS]
   have hLmap : (sevenTwelveGen (Subgroup.zpowers t) g₂ g₃).map φ =
       sevenTwelveGen (Subgroup.zpowers (φ t)) (φ g₂) (φ g₃) := by
     rw [map_sevenTwelveGen, hS]
@@ -183,12 +159,12 @@ theorem sevenTwelveConfig_map (φ : X →* X') (hφ : Function.Surjective φ)
   ·
     simpa only [MonoidHom.map_zpowers] using Subgroup.map_mono (f := φ) h.le_w
   ·
-    simpa only [sevenTwelve_map_conjSubgroup, MonoidHom.map_zpowers] using
+    simpa only [spUCitedParQuot_conjSubgroup_map, MonoidHom.map_zpowers] using
       Subgroup.map_mono (f := φ) h.le_w₂
   ·
     have hmap := Subgroup.map_mono (f := φ) h.w_le
-    rwa [Subgroup.map_sup, Subgroup.map_sup, sevenTwelve_map_conjSubgroup,
-      sevenTwelve_map_conjSubgroup, MonoidHom.map_zpowers] at hmap
+    rwa [Subgroup.map_sup, Subgroup.map_sup, spUCitedParQuot_conjSubgroup_map,
+      spUCitedParQuot_conjSubgroup_map, MonoidHom.map_zpowers] at hmap
   ·
     exact h.t_two.map φ
   ·
@@ -204,8 +180,8 @@ theorem sevenTwelveConfig_map (φ : X →* X') (hφ : Function.Surjective φ)
     exact Subgroup.map_top_of_surjective φ hφ
   ·
     have hmap := Subgroup.mem_map_of_mem φ h.y_mem
-    rwa [Subgroup.map_sup, Subgroup.map_sup, sevenTwelve_map_conjSubgroup,
-      sevenTwelve_map_conjSubgroup, MonoidHom.map_zpowers] at hmap
+    rwa [Subgroup.map_sup, Subgroup.map_sup, spUCitedParQuot_conjSubgroup_map,
+      spUCitedParQuot_conjSubgroup_map, MonoidHom.map_zpowers] at hmap
   ·
     exact (Subgroup.le_normalizer_map (H := T) φ) (Subgroup.mem_map_of_mem φ h.y_t)
   ·

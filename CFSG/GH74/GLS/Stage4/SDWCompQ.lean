@@ -3,35 +3,11 @@ module
 public import CFSG.GroupTheory.QuasiDihedralFusion.Defs
 import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 import CFSG.GroupTheory.QuasiDihedralFusion.Structure
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Rest
-
-private theorem sdwQ_aux_eq_a_of_orderOf_eq_two {n : ℕ} [NeZero n] {c : QuaternionGroup n}
-    (hc : orderOf c = 2) : c = QuaternionGroup.a n := by
-  cases c with
-  | a i =>
-    have h2 : QuaternionGroup.a (i + i) = QuaternionGroup.a (0 : ZMod (2 * n)) := by
-      rw [← QuaternionGroup.a_mul_a, ← QuaternionGroup.one_def, ← sq, ← hc, pow_orderOf_eq_one]
-    have hii : i + i = 0 := QuaternionGroup.a.inj h2
-    have hi0 : i ≠ 0 := by
-      rintro rfl
-      rw [← QuaternionGroup.one_def, orderOf_one] at hc
-      exact absurd hc (by norm_num)
-    have hval := ZMod.val_add i i
-    rw [hii, ZMod.val_zero] at hval
-    have hpos : i.val ≠ 0 := fun h => hi0 ((ZMod.val_eq_zero i).mp h)
-    have hn : i.val = n := by
-      have h1 : 2 * n ∣ 2 * i.val := by
-        rw [two_mul i.val]
-        exact Nat.dvd_of_mod_eq_zero hval.symm
-      exact Nat.eq_of_dvd_of_lt_two_mul hpos (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h1)
-        (ZMod.val_lt i)
-    rw [← ZMod.natCast_zmod_val i, hn]
-  | xa i =>
-    rw [QuaternionGroup.orderOf_xa] at hc
-    exact absurd hc (by norm_num)
 
 private theorem sdwQ_aux_isPGroup_closure_pair {G : Type*} [Group G] {a b : G}
     (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : Commute a b) :
@@ -83,7 +59,7 @@ theorem sdw_not_klein_four_in_Q {X : Type} [Group X] [Finite X] {R : Sylow 2 X} 
   have hinv : ∀ (c : K₀) (hc : c ∈ (P : Subgroup K₀)), orderOf c = 2 →
       e ⟨c, hc⟩ = QuaternionGroup.a (2 ^ k : ℕ) := by
     intro c hc hc2
-    apply sdwQ_aux_eq_a_of_orderOf_eq_two
+    apply quaternionGroup_eq_a_of_orderOf_eq_two
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
     exact hc2
   have h1 := (hinv u' hu'P hu'2).trans (hinv v' hv'P hv'2).symm

@@ -11,18 +11,6 @@ open CFSG.RankThree.PartOne (pElementSubgroup)
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem s13_Thirteen4Q_pElementSubgroup_le (p : ℕ) (X : Subgroup Q) :
-    pElementSubgroup p X ≤ X :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-theorem s13_Thirteen4Q_pRank_bot {p : ℕ} (hp : 1 < p) :
-    CFSG.Open.pRank p (⊥ : Subgroup Q) = 0 := by
-  refine Nat.le_antisymm (CFSG.SectionRank.pRank_le hp ?_) (Nat.zero_le _)
-  intro E hE _
-  rw [le_bot_iff.mp hE]
-  simp
-
 theorem s13_Thirteen4Q_pRank_eq_zero_of_le_one {p : ℕ} (hp : p ≤ 1) (H : Subgroup Q) :
     CFSG.Open.pRank p H = 0 := by
   obtain rfl | rfl : p = 0 ∨ p = 1 := by omega
@@ -35,11 +23,11 @@ theorem s13_Thirteen4Q_pRank_eq_zero_of_le_one {p : ℕ} (hp : p ≤ 1) (H : Sub
   · have hu : {k | ∃ E : Subgroup Q, E ≤ H ∧ CFSG.Open.IsElemAbelian 1 E ∧
         Nat.card E = 1 ^ k} = Set.univ :=
       Set.eq_univ_of_forall fun k =>
-        ⟨⊥, bot_le, CFSG.SectionRank.isElemAbelian_bot 1, by simp⟩
+        ⟨⊥, bot_le, PartOne.Section8.isElemAbelian_bot_aux 1, by simp⟩
     change sSup {k | ∃ E : Subgroup Q, E ≤ H ∧ CFSG.Open.IsElemAbelian 1 E ∧
       Nat.card E = 1 ^ k} = 0
     rw [hu]
-    exact (csSup_of_not_bddAbove not_bddAbove_univ).trans csSup_empty
+    exact (csSup_of_not_bddAbove not_bddAbove_univ).trans sSup_empty
 
 theorem s13_Thirteen4Q_inf_pElementSubgroup_eq_bot (hns : s13_NormalSimple Q) {p : ℕ}
     (hp : p.Prime) {J : Subgroup Q}
@@ -73,7 +61,7 @@ theorem s13_rank_dichotomy (hns : s13_NormalSimple Q) {p r : ℕ} (hp : p.Prime)
     have hSrank : CFSG.Open.pRank p (pElementSubgroup p (Subgroup.centralizer
         (pElementSubgroup p (CFSG.layer Q) : Set Q))) = 0 := by
       rw [hS0]
-      exact s13_Thirteen4Q_pRank_bot hp.one_lt
+      exact s11_TenP_pRank_bot hp.one_lt
     omega
   · by_cases hle : CFSG.Open.pRank p (⊤ : Subgroup Q) ≤ CFSG.Open.pRank r (⊤ : Subgroup Q)
     · exact Or.inl hle
@@ -123,7 +111,7 @@ theorem s13_eq_one_of_mem_centralizer_layer (hns : s13_NormalSimple Q) {p r : �
     exact hc1 (Subgroup.mem_bot.mp this)
   obtain ⟨s, hs, hsorder⟩ := s13_exists_orderOf_of_pElementSubgroup_ne_bot hr hne
   have hsc : s ∈ Subgroup.zpowers c :=
-    s13_Thirteen4Q_pElementSubgroup_le r (Subgroup.zpowers c) hs
+    s13_Thirteen2_pElementSubgroup_le r (Subgroup.zpowers c) hs
   have hzpc : Subgroup.zpowers c ≤ Subgroup.centralizer (CFSG.layer Q : Set Q) :=
     Subgroup.zpowers_le.mpr hc
   have hs_cent : s ∈ Subgroup.centralizer (CFSG.layer Q : Set Q) := hzpc hsc
@@ -131,7 +119,7 @@ theorem s13_eq_one_of_mem_centralizer_layer (hns : s13_NormalSimple Q) {p r : �
     Subgroup.zpowers_le.mpr hs_cent
   have hBcent : Subgroup.zpowers s ≤
       Subgroup.centralizer (pElementSubgroup p (CFSG.layer Q) : Set Q) :=
-    hsz.trans (Subgroup.centralizer_le (s13_Thirteen4Q_pElementSubgroup_le p (CFSG.layer Q)))
+    hsz.trans (Subgroup.centralizer_le (s13_Thirteen2_pElementSubgroup_le p (CFSG.layer Q)))
   have hBcard : Nat.card (Subgroup.zpowers s) = r := by
     rw [Nat.card_zpowers, hsorder]
   have hdisj := s13_Thirteen4Q_inf_pElementSubgroup_eq_bot hns hp hBcent
@@ -180,7 +168,7 @@ theorem s13_exists_other_component {p : ℕ} {J₀ : Subgroup Q} (hJ₀ : CFSG.I
     rw [CFSG.layer.eq_sSup, hset, sSup_singleton]
   have hE_le : pElementSubgroup p (CFSG.layer Q) ≤ J₀ := by
     rw [hlayer]
-    exact s13_Thirteen4Q_pElementSubgroup_le p J₀
+    exact s13_Thirteen2_pElementSubgroup_le p J₀
   have hp1 : 1 < p := by
     by_contra hle
     have hle' : p ≤ 1 := by omega

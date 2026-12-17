@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A715f
 public import CFSG.Quasithin.H13.L32A714b
 public import CFSG.Quasithin.H13.L32A715e
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +25,7 @@ theorem pow_three_apply_of_pt {c : MulAut W} (hc3 : c ^ 3 = 1) (hfpf : ∀ w : W
   by_cases hx1 : x = 1
   · rw [hx1, map_one, map_one, map_one]
   have hfx1 : f x ≠ 1 := fun e => hx1 (f.injective (e.trans (map_one f).symm))
-  have hfc' : ∀ w : W, f (c w) = c (f w) := comm_apply hfc
+  have hfc' : ∀ w : W, f (c w) = c (f w) := CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hfc
   rcases pt_mem_cases hc3 hfpf ho hx hx1 (f x) (hfo x hx) with e | e | e | e
   · exact absurd e hfx1
   · rw [e, e, e]
@@ -40,7 +41,7 @@ theorem pow_three_eq_one_of_comm (hW2 : ∀ w : W, w * w = 1) {a c f : MulAut W}
   have hfw : ∀ j : ℕ, ∀ x ∈ wt a c j, f x ∈ wt a c j := by
     intro j x hx
     rw [mem_wt] at hx ⊢
-    rw [← comm_apply hfa, hx, comm_apply ((Commute.pow_right (show Commute f c from hfc) j).eq)]
+    rw [← CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hfa, hx, CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm ((Commute.pow_right (show Commute f c from hfc) j).eq)]
   have hfix : ∀ j, j < 3 → ∀ x ∈ wt a c j, (f ^ 3) x = x := fun j hj x hx =>
     pow_three_apply_of_pt hc3 hfpf (hpt j hj) hfc (hfw j) hx
   ext w

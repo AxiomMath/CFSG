@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapCommOrth
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightDich
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightDichOrth
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusStepA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -62,20 +66,20 @@ theorem stabTwoBar_two_three_le_sup (hq : 4 ≤ Nat.card K) :
   intro x hx
   obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_stabTwoBar hq (i := 2) (j := 3) (k := 0)
     (l := 1) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hx
-  exact mul_mem (mem_sup_left hy) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hz)
 
 theorem isSimpleGroup_leviFixBar_zero_one (hq : 4 ≤ Nat.card K) :
     IsSimpleGroup (leviFixBar (plusPair K 0) (plusPair K 1)) := by
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
   have hQ' := (isHypCoord_coordinateQuadPlus (K := K) (n := 4) 0).exists_ne_zero
-  have : IsSimpleGroup SL(2, K) := LinearPilot.isSimpleGroup_specialLinearGroup_two hq
+  have : IsSimpleGroup SL(2, K) := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo hq
   exact (leviFixBarEquiv (plusPair_orth (by decide)) hQ hT hQ').isSimpleGroup
 
 theorem plusZ_ne_one : plusZ K ≠ 1 :=
   rootPairElt_ne_one (regular_coordinateQuadPlus 4 K (by norm_num)).1
     (plusPair_orth_flip (K := K) (show (0 : Fin 4) ≠ 1 by decide))
     (plusPair_orth (show (0 : Fin 4) ≠ 2 by decide))
-    (orth_flipPair_left (plusPair_orth (show (1 : Fin 4) ≠ 2 by decide)))
+    (orth_flipPair (plusPair_orth (show (1 : Fin 4) ≠ 2 by decide)))
 
 theorem exists_mem_leviFixBar_mul_ne_plusZ :
     ∃ w ∈ leviFixBar (plusPair K 0) (plusPair K 1), plusZ K * w ≠ w * plusZ K := by
@@ -98,7 +102,7 @@ theorem exists_mem_leviFixBar_mul_ne_plusZ :
     intro y
     obtain ⟨y', rfl⟩ := ε.surjective y
     rw [← map_mul, ← map_mul, (mem_center_iff.mp hcen) y']
-  rw [center_SL2_eq_bot_of_charTwo, mem_bot] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at h1
   have h2 : (⟨plusZ K, plusZ_mem_leviFixBar⟩ : leviFixBar (plusPair K 0) (plusPair K 1)) = 1 :=
     ε.injective (by rw [h1, map_one])
   exact plusZ_ne_one (congrArg Subtype.val h2)
@@ -125,7 +129,7 @@ theorem centralizerPerfectCore_le_centralizer_stabTwoBar_swap (hset : SeitzSetti
     centralizerPerfectCore (modelToG e (pairTorus (K := K) a) ⊔
         modelToG e (pairTorus (K := K) b)) ≤
       centralizer (modelToG e (stabTwoBar K c d) : Set G) := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
   have hQ' : ∃ v, coordinateQuadPlus 4 K v ≠ 0 :=
     (isHypCoord_coordinateQuadPlus (K := K) (n := 4) 0).exists_ne_zero

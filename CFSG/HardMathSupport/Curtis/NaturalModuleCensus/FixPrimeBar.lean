@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.FixBar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,28 +14,6 @@ open CFSG.AGLEmbedding.ParabPrime (perfectJoin perfectJoin_le perfectJoin_perfec
 section Sup
 
 variable {Y : Type*} [Group Y]
-
-theorem exists_mul_of_mem_sup_of_commute {A C : Subgroup Y}
-    (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) {x : Y} (hx : x ∈ A ⊔ C) :
-    ∃ a ∈ A, ∃ c ∈ C, x = a * c := by
-  let S : Subgroup Y :=
-    { carrier := {x | ∃ a ∈ A, ∃ c ∈ C, x = a * c}
-      one_mem' := ⟨1, A.one_mem, 1, C.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, c, hc, rfl⟩ ⟨a', ha', c', hc', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', c * c', C.mul_mem hc hc', ?_⟩
-        calc a * c * (a' * c') = a * (c * a') * c' := by group
-          _ = a * (a' * c) * c' := by rw [← hAC a' ha' c hc]
-          _ = a * a' * (c * c') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, c, hc, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, C.inv_mem hc, ?_⟩
-        have h := hAC a ha c hc
-        calc (a * c)⁻¹ = c⁻¹ * a⁻¹ := mul_inv_rev _ _
-          _ = a⁻¹ * c⁻¹ := (Commute.inv_inv (show Commute a c from h)).eq.symm }
-  have hle : A ⊔ C ≤ S := sup_le (fun a ha => ⟨a, ha, 1, C.one_mem, by simp⟩)
-    (fun c hc => ⟨1, A.one_mem, c, hc, by simp⟩)
-  exact hle hx
 
 end Sup
 
@@ -65,8 +45,8 @@ theorem exists_fixBarData_of_census {p : ℕ} {u : Y} (hparab : CompParab L J) (
         (QuotientGroup.mk' (Subgroup.center ↥L) l) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJL : J ≤ L := hparab.parab.1
-  obtain ⟨a, ha, c, hc, huac⟩ := exists_mul_of_mem_sup_of_commute
-    (A := perfectJoin J) (C := Subgroup.centralizer (L : Set Y))
+  obtain ⟨a, ha, c, hc, huac⟩ := Solomon.Coordinator.i224_mem_sup_of_comm
+    (V := perfectJoin J) (R := Subgroup.centralizer (L : Set Y))
     (fun a ha c hc => (Subgroup.mem_centralizer_iff.1 hc) a
       ((perfectJoin_le J).trans hJL ha)) hjoin
   have haL : a ∈ L := hJL (perfectJoin_le J ha)

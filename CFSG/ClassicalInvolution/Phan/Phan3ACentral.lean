@@ -29,7 +29,7 @@ theorem ker_le_center_of_card_lt {G S : Type*} [Group G] [Finite G] [Group S]
     rw [Subgroup.index_ker, ← Nat.card_perm]
     exact Subgroup.card_le_card_group _
   have : (ρ.ker.map p).Normal := Subgroup.Normal.map inferInstance p hp
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hS (ρ.ker.map p) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hS (ρ.ker.map p) with h | h
   · exfalso
     have h1 : (ρ.ker.map p).index ≤ ρ.ker.index :=
       Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)

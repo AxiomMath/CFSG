@@ -170,10 +170,6 @@ theorem fixed_of_lift (h : UnitaryFieldData p f F) {J : Type} [Group J]
     group
   rw [← hg2, this]
 
-omit [Fact p.Prime] [Finite F] [CharP F p] in
-theorem glAut_one_apply' (g : GL (Fin 3) F) : glAut (1 : F ≃+* F) g = g := by
-  rw [map_one]; rfl
-
 theorem fixed_of_lift_one (h : UnitaryFieldData p f F) {J : Type} [Group J]
     {θ : ↥(unitarySU p f F 3) →* J} {x : MulAut J} {A' : GL (Fin 3) F} (hl : IsLift θ A' 1 x)
     (g : Su F p f 3)
@@ -181,7 +177,7 @@ theorem fixed_of_lift_one (h : UnitaryFieldData p f F) {J : Type} [Group J]
       ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * (A' : Matrix (Fin 3) (Fin 3) F)) :
     x (θ (suEquiv h 3 g)) = θ (suEquiv h 3 g) :=
   fixed_of_lift h hl g (by
-    rw [glAut_one_apply']
+    rw [GenLocU3Good.glAut_one_apply]
     apply Units.ext
     simpa only [Units.val_mul] using hg)
 

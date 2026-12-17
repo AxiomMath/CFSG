@@ -16,7 +16,7 @@ theorem gomiAtomsOnlyTop_of_psu_three_three
     (Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], hK⟩)
   obtain ⟨_, P₁, P₂, h⟩ := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.twoPar_u33
   obtain ⟨P₁', P₂', h'⟩ := h.exists_of_equiv e.symm
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (default : Sylow 2 K))
+    (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (default : Sylow 2 K))
   exact gomiAtomsOnlyTop_of_twoPar h'
 
 end CFSG.GroupTheory

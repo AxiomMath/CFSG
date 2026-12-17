@@ -133,7 +133,7 @@ theorem exists_sylow_centralizer_inf_C (h : FCHyp L K n φ t) (k : Axis) :
   rw [centralizer_J_inf_centralizer_S_inf_C φ hS k, exists_sylow_map_iff]
   have hc : ∀ x ∈ 𝐉[k], ∀ y ∈ zpowers t, x * y = y * x := fun x hx y hy =>
     (hS.zpowers_comm hy (pull_le φ _ hx)).symm
-  have hcard := card_sup_of_commute hc (J_inf_zpowers φ hS k)
+  have hcard := Quasithin.H13.S126L26.card_sup_of_comm hc (J_inf_zpowers φ hS k)
   have ht2 : Nat.card (zpowers t) = 2 := by rw [Nat.card_zpowers, h.setup.order_t]
   refine ⟨le_sup_right, IsPGroup.of_card (n := 1) (by rw [ht2, pow_one]), ?_⟩
   have h1 := card_mul_index ((zpowers t).subgroupOf (𝐉[k] ⊔ zpowers t))
@@ -402,7 +402,7 @@ theorem exists_W_kappa (h : FCHyp L K n φ t) (k : Axis) {u : G} (hu : u ∈ �
     ∃ w ∈ 𝐖[k], t⁻¹ * (w⁻¹ * t * w) = u ∧ w⁻¹ * t * w = t * u ∧ w * u = u * w := by
   obtain ⟨w, hw, hwu⟩ := exists_kappa_eq_W h k hu
   refine ⟨w, hw, hwu, by rw [← hwu, mul_inv_cancel_left], ?_⟩
-  exact comm_ZP h (F_le_H h (W_le_F k hw)) (pull_mono φ (rootU_le_center k) hu)
+  exact comm_ZP h (F_le_H h (W_le_F k hw)) (pull_mono φ (OneAxisRadical.rootU_le_center k) hu)
 
 theorem exists_conj_comm (h : FCHyp L K n φ t) (k : Axis) :
     ∃ g ∈ 𝐇𝐭[k], g⁻¹ * t * g ≠ t ∧ (g⁻¹ * t * g) * t = t * (g⁻¹ * t * g) := by

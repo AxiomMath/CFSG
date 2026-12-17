@@ -40,8 +40,8 @@ theorem dbl_of {k : Nat} (hk : k < WN 0) :
   have hq : k / 12 < 10 := by omega
   have h := dblAll (k / 12) hq
   unfold dblB at h
-  rw [CFSG.KC.B45P.RuSylS.bAnd_eq, CFSG.KC.B45P.RuSylS.bAnd_eq, CFSG.KC.LQT.TCK.sB,
-    CFSG.KC.LQT.TCK.sB, CFSG.KC.LQT.TCK.sB, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, CFSG.KS.PF.strictB_eqP,
+    CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h⟩ := h
   have h3 := allN_spec h (k % 12) (Nat.mod_lt _ (by norm_num))
   beta_reduce at h3

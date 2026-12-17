@@ -6,17 +6,13 @@ import CFSG.LocalAnalysis.AGLEmbedding.CoverAbelianSylow
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicAlpha
 import CFSG.Sporadic.Bridge.ONSurj
 import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG CFSG.Open CFSG.AGLEmbedding
-
-theorem ker_coverHom {K X : Type} [Group K] [Group X] (e : K ⧸ Subgroup.center K ≃* X) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))).ker = Subgroup.center K := by
-  ext x
-  simp
 
 theorem pow_three_eq_one_of_abelianSylowDatum {K X : Type} [Group K] [Finite K] [Group X]
     (hK : Open.IsQuasisimple K) (hZ : Subgroup.center K ≠ ⊥)
@@ -26,7 +22,7 @@ theorem pow_three_eq_one_of_abelianSylowDatum {K X : Type} [Group K] [Finite K] 
   have : Group.IsPerfect K := ⟨hK.1⟩
   have hπ : Function.Surjective (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))) :=
     e.surjective.comp (QuotientGroup.mk'_surjective _)
-  exact (coverAbelianSylowLemma K X _ hπ (ker_coverHom e) ‹_› 3 Nat.prime_three (by norm_num) hZ
+  exact (coverAbelianSylowLemma K X _ hπ (SectionRank.center_eq_ker_of_mulEquiv e) ‹_› 3 Nat.prime_three (by norm_num) hZ
     hZp hZc hS T).1
 
 @[expose] def ONanSylowThreeDatum : Prop :=

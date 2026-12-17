@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
 public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -38,7 +39,7 @@ theorem inputB0T_holds : CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.Inp
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : ¬ 3 ∣ Nat.card Δ := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop
   have hKΔ' : CFSG.IsKGroup ↥Δ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1t_isKGroup_of_open hKΔ
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKΔ
   have hSzΔ : SuzSections ↥Δ := suzSections_of_isKGroup hKΔ' h3
   have hB3 : IsPGroup 3 B := fun g => ⟨1, Subtype.ext (by simpa using hBel.2 g g.2)⟩
   have hEΔ : ⁅Δ, B⁆ ≤ Δ := (Subgroup.le_normalizer_iff_commutator_le_left).1 hBΔ

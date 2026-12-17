@@ -30,21 +30,21 @@ theorem sub_perfectCore_map {N : Subgroup G} (hN : N ≤ K₀) :
 
 theorem sub_centerOf_map {R : Subgroup G} (hR : R ≤ K₀) :
     (centerOf (R.subgroupOf K₀)).map K₀.subtype = centerOf R := by
-  rw [← centerOf_map_of_injective K₀.subtype K₀.subtype_injective, sub_map_subgroupOf K₀ hR]
+  rw [← ASVolI.burnsideB46_centerOf_map K₀.subtype K₀.subtype_injective, sub_map_subgroupOf K₀ hR]
 
 theorem sub_pCoreOf_map {N : Subgroup G} (hN : N ≤ K₀) :
     (pCoreOf 2 (N.subgroupOf K₀)).map K₀.subtype = pCoreOf 2 N := by
-  rw [← pCoreOf_map_of_injective K₀.subtype K₀.subtype_injective, sub_map_subgroupOf K₀ hN]
+  rw [← ASVolI.burnsideB46_pCoreOf_map K₀.subtype K₀.subtype_injective, sub_map_subgroupOf K₀ hN]
 
 theorem sub_mem_centerOf_perfectCore {N : Subgroup G} (hN : N ≤ K₀) (x : K₀) :
     x ∈ centerOf (perfectCore (N.subgroupOf K₀)) ↔ (x : G) ∈ centerOf (perfectCore N) := by
   refine sub_mem_iff_of_map K₀ ?_ x
-  rw [← centerOf_map_of_injective K₀.subtype K₀.subtype_injective, sub_perfectCore_map K₀ hN]
+  rw [← ASVolI.burnsideB46_centerOf_map K₀.subtype K₀.subtype_injective, sub_perfectCore_map K₀ hN]
 
 theorem sub_mem_centerOf_pCoreOf {N : Subgroup G} (hN : N ≤ K₀) (x : K₀) :
     x ∈ centerOf (pCoreOf 2 (N.subgroupOf K₀)) ↔ (x : G) ∈ centerOf (pCoreOf 2 N) := by
   refine sub_mem_iff_of_map K₀ ?_ x
-  rw [← centerOf_map_of_injective K₀.subtype K₀.subtype_injective, sub_pCoreOf_map K₀ hN]
+  rw [← ASVolI.burnsideB46_centerOf_map K₀.subtype K₀.subtype_injective, sub_pCoreOf_map K₀ hN]
 
 theorem sub_mem_centralizer {a x : K₀} :
     x ∈ Subgroup.centralizer ({a} : Set K₀) ↔

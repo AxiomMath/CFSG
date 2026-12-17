@@ -5,6 +5,8 @@ public import CFSG.Quasithin.SteinbergBTMaximalElementaryBestWeight
 public import CFSG.Quasithin.SteinbergBQThompsonSeedBaumannCentralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedGeneral
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,13 +80,6 @@ theorem exists_pow_mem_of_mul_eq_univ {G : Type*} [Group G] {p : ℕ} {L S : Sub
   rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_mul,
     (QuotientGroup.eq_one_iff l).mpr hl, one_mul, ← QuotientGroup.mk_pow, hs1,
     QuotientGroup.mk_one]
-
-theorem center_map_le_centralizer {E : Type*} [Group E] (Lb : Subgroup E) :
-    (center Lb).map Lb.subtype ≤ centralizer (Lb : Set E) := by
-  rintro _ ⟨z, hz, rfl⟩
-  rw [mem_centralizer_iff]
-  intro l hl
-  exact congrArg Subtype.val (mem_center_iff.mp hz ⟨l, hl⟩)
 
 theorem inf_le_center_of_normal {E : Type*} [Group E] {Lb N : Subgroup E}
     (hq : CFSG.IsQuasisimple Lb) (hN : N.Normal) (hNL : ¬ Lb ≤ N) :
@@ -246,21 +241,6 @@ theorem central_core_centralizer_le {G : Type*} [Group G] [Finite G] {p : ℕ} [
         centralizer_le_normalizer _
     _ ≤ M := hM _ hZc hZne
 
-theorem card_fixed_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (D : Subgroup (MulAut X)) :
-    Nat.card {y : Y // ∀ d ∈ D.map (MulAut.congr e).toMonoidHom, d y = y} =
-      Nat.card {x : X // ∀ d ∈ D, d x = x} := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨e.symm y.1, fun d hd => ?_⟩
-      invFun := fun x => ⟨e x.1, fun d hd => ?_⟩
-      left_inv := fun y => Subtype.ext (e.apply_symm_apply y.1)
-      right_inv := fun x => Subtype.ext (e.symm_apply_apply x.1) }
-  · have h : e (d (e.symm y.1)) = y.1 := y.2 _ ⟨d, hd, rfl⟩
-    simpa using congrArg e.symm h
-  · obtain ⟨d, hd, rfl⟩ := hd
-    change e (d (e.symm (e x.1))) = e x.1
-    rw [e.symm_apply_apply, x.2 d hd]
-
 open CFSG.Quasithin.SteinbergBT (conjActOn maximal_elementary_subgroup_original_best_weight) in
 theorem best_weight_of_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {S V : Subgroup G} [V.Normal] (hVS : V ≤ S) (hV : CFSG.IsElementaryAbelian p V)
@@ -303,7 +283,7 @@ theorem best_weight_of_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Pri
       exact ⟨_, ⟨d, hd, rfl⟩, by simp only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
   have h1 := hbest _ hD'
   rw [card_map_of_injective (f := (MulAut.congr e).symm.toMonoidHom)
-    (MulAut.congr e).symm.injective, ← card_fixed_congr e, hDD, ← card_fixed_congr e, ← hB] at h1
+    (MulAut.congr e).symm.injective, ← card_fixedPoints_map_congr e, hDD, ← card_fixedPoints_map_congr e, ← hB] at h1
   rw [hB, card_map_of_injective (f := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective,
     ← hB]
   exact h1

@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S4EightF2
 public import CFSG.LargeExtraspecial.S4SevenA
 public import CFSG.CGT.Timmesfeld75.StdPair
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -40,24 +43,6 @@ theorem coe_transvSL {u v : Fin m → K} (h : v ⬝ᵥ u = 0) :
       1 + vecMulVec u v :=
   GeneralLinearGroup.val_mkOfDetNeZero _ _
 
-theorem exists_ne_zero_dotProduct_eq_zero (hm : 3 ≤ m) (c c' : Fin m → K) :
-    ∃ b : Fin m → K, b ≠ 0 ∧ b ⬝ᵥ c = 0 ∧ b ⬝ᵥ c' = 0 := by
-  let δ : (Fin m → K) → (Fin m → K) →ₗ[K] K := fun x =>
-    { toFun := fun b => b ⬝ᵥ x
-      map_add' := fun y z => add_dotProduct y z x
-      map_smul' := fun r y => smul_dotProduct r y x }
-  have hr : ∀ x, finrank K (LinearMap.range (δ x)) ≤ 1 := fun x =>
-    (Submodule.finrank_le _).trans (by simp)
-  exact exists_ne_zero_mem_ker_inf (δ c) (δ c') (hr c) (hr c') (by simpa using hm)
-
-theorem vecMulVec_ne_zero {u v : Fin m → K} (hu : u ≠ 0) (hv : v ≠ 0) : vecMulVec u v ≠ 0 := by
-  intro h
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp hu
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hv
-  have := congrFun (congrFun h i) j
-  rw [vecMulVec_apply, Matrix.zero_apply] at this
-  exact mul_ne_zero hi hj this
-
 theorem eq_one_of_mem_scalars {X : GL (Fin m) K} (hX : X ∈ StatedScalars (Fin m) K)
     {c : Fin m → K} (hc : c ≠ 0) (hXc : (X : Matrix (Fin m) (Fin m) K) *ᵥ c = c) : X = 1 := by
   obtain ⟨u, rfl⟩ := hX
@@ -92,18 +77,9 @@ theorem eq_one_of_mem_scalars' {X : GL (Fin m) K} (hX : X ∈ StatedScalars (Fin
   have : u = 1 := Units.ext hu
   rw [this, map_one]
 
-theorem one_add_vecMulVec_mulVec (u v x : Fin m → K) :
-    (1 + vecMulVec u v) *ᵥ x = x + (v ⬝ᵥ x) • u := by
-  rw [add_mulVec, one_mulVec, vecMulVec_mulVec, op_smul_eq_smul]
-
 theorem vecMul_one_add_vecMulVec (u v x : Fin m → K) :
     x ᵥ* (1 + vecMulVec u v) = x + (x ⬝ᵥ u) • v := by
   rw [vecMul_add, vecMul_one, vecMul_vecMulVec]
-
-theorem inv_mulVec_mulVec (A : GL (Fin m) K) (x : Fin m → K) :
-    ((A⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *ᵥ ((A : Matrix (Fin m) (Fin m) K) *ᵥ x) =
-      x := by
-  rw [mulVec_mulVec, Units.inv_mul, one_mulVec]
 
 theorem vecMul_inv_vecMul (A : GL (Fin m) K) (x : Fin m → K) :
     (x ᵥ* ((A⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K)) ᵥ* (A : Matrix (Fin m) (Fin m) K) =
@@ -120,7 +96,7 @@ theorem inv_mul_one_add_vecMulVec_mul (A : GL (Fin m) K) (c b : Fin m → K) :
       (1 + vecMulVec ((A : Matrix (Fin m) (Fin m) K) *ᵥ c) b) * (A : Matrix (Fin m) (Fin m) K)) =
       1 + vecMulVec c (b ᵥ* (A : Matrix (Fin m) (Fin m) K)) := by
   have := conj_one_add_vecMulVec A⁻¹ ((A : Matrix (Fin m) (Fin m) K) *ᵥ c) b
-  rw [inv_inv, inv_mulVec_mulVec] at this
+  rw [inv_inv, gl_inv_mulVec_self] at this
   exact this
 
 section Proj
@@ -143,7 +119,7 @@ theorem mem_normalizer_transvImage {U : Subgroup (GL (Fin m) K)} {X : StatedSL m
     (h : ∀ Y : StatedSL m K, (Y : GL (Fin m) K) ∈ U →
       ((X * Y * X⁻¹ : StatedSL m K) : GL (Fin m) K) ∈ U) :
     psl m K X ∈ normalizer (transvImage m K U : Set (StatedProj (StatedSL m K))) := by
-  refine mem_normalizer_of_conj_le fun t ht => ?_
+  refine mem_normalizer_of_forall fun t ht => ?_
   obtain ⟨Y, hY, rfl⟩ := ht
   exact ⟨X * Y * X⁻¹, mem_subgroupOf.mpr (h Y (mem_subgroupOf.mp hY)), by
     simp only [map_mul, map_inv]⟩
@@ -163,15 +139,15 @@ theorem transvCenter_meet (hm : 3 ≤ m) {c : Fin m → K} (hc0 : c ≠ 0)
   obtain ⟨A, rfl⟩ := QuotientGroup.mk'_surjective _ g
   set c' := ((A : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *ᵥ c with hc'def
   have hc' : c' ≠ 0 := fun h => hc0 (by
-    rw [← inv_mulVec_mulVec (A : GL (Fin m) K) c, ← hc'def, h, mulVec_zero])
-  obtain ⟨b, hb0, hbc, hbc'⟩ := exists_ne_zero_dotProduct_eq_zero hm c c'
+    rw [← gl_inv_mulVec_self (A : GL (Fin m) K) c, ← hc'def, h, mulVec_zero])
+  obtain ⟨b, hb0, hbc, hbc'⟩ := exists_ne_zero_dotProduct_eq_zero_pair hm c c'
   set X := transvSL hbc' with hX
   have hXc : (((X : StatedSL m K) : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *ᵥ c = c := by
-    rw [hX, coe_transvSL, one_add_vecMulVec_mulVec, hbc, zero_smul, add_zero]
+    rw [hX, coe_transvSL, mulVec_one_add_vecMulVec, hbc, zero_smul, add_zero]
   have hXc' : ((((X : StatedSL m K) : GL (Fin m) K)⁻¹ : GL (Fin m) K) :
       Matrix (Fin m) (Fin m) K) *ᵥ c = c := by
     conv_lhs => rw [← hXc]
-    exact inv_mulVec_mulVec _ c
+    exact gl_inv_mulVec_self _ c
   refine (Subgroup.ne_bot_iff_exists_ne_one).mpr ⟨⟨psl m K X, mem_inf.mpr ⟨?_, ?_⟩⟩, ?_⟩
   · apply mem_conjSubgroup_transvImage
     refine ⟨b ᵥ* ((A : GL (Fin m) K) : Matrix (Fin m) (Fin m) K), ?_, ?_⟩
@@ -188,7 +164,7 @@ theorem transvCenter_meet (hm : 3 ≤ m) {c : Fin m → K} (hc0 : c ≠ 0)
       rw [conj_one_add_vecMulVec, hXc]
   · intro h1
     have h1' : psl m K X = 1 := congrArg Subtype.val h1
-    refine psl_ne_one (fun hsc => vecMulVec_ne_zero hc' hb0 ?_) h1'
+    refine psl_ne_one (fun hsc => GH74.GLS.Stage2.Signalizer.Ivk8.vecMulVec_ne_zero hc' hb0 ?_) h1'
     have h2 := congrArg (fun Y : GL (Fin m) K => (Y : Matrix (Fin m) (Fin m) K))
       (eq_one_of_mem_scalars hsc hc0 hXc)
     simp only [hX, coe_transvSL, Units.val_one] at h2
@@ -203,7 +179,7 @@ theorem transvAxis_meet (hm : 3 ≤ m) {a : Fin m → K} (ha0 : a ≠ 0)
     with ha'def
   have ha' : a' ≠ 0 := fun h => ha0 (by
     rw [← vecMul_inv_vecMul (A : GL (Fin m) K) a, ← ha'def, h, zero_vecMul])
-  obtain ⟨w, hw0, hwa, hwa'⟩ := exists_ne_zero_dotProduct_eq_zero hm a a'
+  obtain ⟨w, hw0, hwa, hwa'⟩ := exists_ne_zero_dotProduct_eq_zero_pair hm a a'
   have hw : a' ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact hwa'
   set X := transvSL hw with hX
   have haX : a ᵥ* (((X : StatedSL m K) : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) = a := by
@@ -229,7 +205,7 @@ theorem transvAxis_meet (hm : 3 ≤ m) {a : Fin m → K} (ha0 : a ≠ 0)
       rw [conj_one_add_vecMulVec, haX']
   · intro h1
     have h1' : psl m K X = 1 := congrArg Subtype.val h1
-    refine psl_ne_one (fun hsc => vecMulVec_ne_zero hw0 ha' ?_) h1'
+    refine psl_ne_one (fun hsc => GH74.GLS.Stage2.Signalizer.Ivk8.vecMulVec_ne_zero hw0 ha' ?_) h1'
     have h2 := congrArg (fun Y : GL (Fin m) K => (Y : Matrix (Fin m) (Fin m) K))
       (eq_one_of_mem_scalars' hsc ha0 haX)
     simp only [hX, coe_transvSL, Units.val_one] at h2

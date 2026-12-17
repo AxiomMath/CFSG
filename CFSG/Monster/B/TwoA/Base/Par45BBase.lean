@@ -4,6 +4,8 @@ module
 public import CFSG.Monster.B.TwoA.Base.Par45ABase
 public import CFSG.Monster.B.TwoA.Base.Flags
 public import CFSG.Monster.B.TwoA.Base.SevenPairCBase
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 @[expose] public noncomputable section
 
@@ -41,7 +43,7 @@ theorem normalizer_zpowers_xhat :
   · intro g hg
     rw [← centralizer_xhat, Subgroup.mem_centralizer_singleton_iff]
     have h1 : g * xhat * g⁻¹ ∈ Subgroup.zpowers xhat :=
-      conj_mem_of_normalizer hg (Subgroup.mem_zpowers _)
+      conj_mem_of_norm hg (Subgroup.mem_zpowers _)
     rcases (CFSG.Monster.B.Short.mem_zpowers_iff_of_orderOf_eq_two orderOf_xhat).1 h1 with
       h | h
     · rw [mul_inv_eq_one] at h

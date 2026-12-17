@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IBProj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2FiveInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Syl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -113,7 +114,7 @@ theorem Sec4FSetup.conj_cap_A (h : Sec4FSetup t L S z A B φ) :
     · exfalso
       have hx2 : orderOf x = 2 := by
         obtain ⟨g, hg⟩ := hxconj'
-        rw [hg, orderOf_conjugate_eq, h.ctx.involution]
+        rw [hg, GF2Type.CenterFour.orderOf_conj_eq', h.ctx.involution]
       obtain ⟨b, hb, hxb⟩ := h.mem_A_cases hxA
       have hL := h.omega7
       have htc : t ∈ centralizer (L : Set G) := h.t_mem_cent

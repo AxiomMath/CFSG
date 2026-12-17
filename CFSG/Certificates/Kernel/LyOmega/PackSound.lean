@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -112,19 +113,14 @@ theorem packR_lt {w n m : ℕ} {f π : ℕ → ℕ} (hf : ∀ t < n, f t < 2 ^ w
   rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (hf t ht) (Nat.pow_le_pow_right (by omega) h2))] at hbit
   exact absurd hbit (by simp)
 
-theorem fldW_eq' (r o w : ℕ) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, one_mul]
-  exact Nat.and_two_pow_sub_one_eq_mod _ _
-
 theorem sEnt_lt (X i j : ℕ) : sEnt X i j < 2 ^ 11 := by
   unfold sEnt
-  rw [fldW_eq']
+  rw [SporSch.HNXP.fldW_eq]
   exact Nat.mod_lt _ (by positivity)
 
 theorem sEnt_eq (X i j : ℕ) : sEnt X i j = X / 2 ^ (77 * i + 11 * j) % 2 ^ 11 := by
   unfold sEnt
-  rw [fldW_eq']
+  rw [SporSch.HNXP.fldW_eq]
   rfl
 
 theorem sTr_eq (X : ℕ) : sTr X = packR (fun t => sEnt X (t / 7) (t % 7))

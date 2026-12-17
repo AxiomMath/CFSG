@@ -80,31 +80,6 @@ theorem exists_Z_of_stable (h : quasithinQTFE14Cat G T Mc) {V : Subgroup G} (hVe
   rw [h1]
   rfl
 
-theorem centralizer_singleton_le_mc (h : quasithinQTFE14Cat G T Mc) {w : G}
-    (hw : w ∈ quasithinOmegaOneCenter T) (hw1 : w ≠ 1) :
-    Subgroup.centralizer ({w} : Set G) ≤ Mc := by
-  have hwT : w ∈ T := Subgroup.mem_closure.mp hw T (fun z hz => hz.1.1)
-  set P : Subgroup G := Subgroup.zpowers w
-  have hPp : IsPGroup 2 P := h.sylow.1.to_le (Subgroup.zpowers_le.mpr hwT)
-  have hP1 : P ≠ ⊥ := by
-    intro hb
-    exact hw1 ((Subgroup.zpowers_eq_bot).mp hb)
-  have hCN : Subgroup.centralizer ({w} : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-    have : Subgroup.centralizer ({w} : Set G) = Subgroup.centralizer (P : Set G) := by
-      change _ = Subgroup.centralizer ((Subgroup.zpowers w : Subgroup G) : Set G)
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [this]
-    exact Subgroup.centralizer_le_normalizer _
-  obtain ⟨M'', hM'', hNM''⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (P : Set G)) ⟨P, hP1, hPp, rfl⟩
-  have hCZ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M'' := by
-    refine le_trans ?_ (hCN.trans hNM'')
-    exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hw)
-  have hM''eq : M'' = Mc := h.mc_unique M'' hM'' hCZ
-  intro x hx
-  rw [← hM''eq]
-  exact hNM'' (hCN hx)
-
 theorem isSolvable_autI {V M : Subgroup G} (hV : IsElemAbelian 2 V)
     (hMN : M ≤ Subgroup.normalizer (V : Set G))
     (hper : perfectCore M ≤ Subgroup.centralizer (V : Set G)) :
@@ -133,7 +108,7 @@ theorem pRank_top_le_two (h : quasithinQTFE14Cat G T Mc) {M : Subgroup G}
   have h0 : (⊤ : Subgroup ↥M).map M.subtype = M := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [h0] at h1
-  have h2 := A1b.pRank_le_evenRank hp hp2 hM.1
+  have h2 := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 hM.1
   have h3 : CFSG.Open.evenRank G ≤ 2 := h.qtke.2.2
   omega
 
@@ -143,15 +118,9 @@ theorem conjAut_autI_thompsonJ {V H : Subgroup G} (hV : IsElemAbelian 2 V) :
   intro g hg
   obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hg
   have hyN : (y : G) ∈ Subgroup.normalizer (V : Set G) := y.2
-  rw [conjAut_eq_map, autI_cjSub hV hyN (thompsonJ H),
+  rw [B3.conjAut_eq_map_conj, autI_cjSub hV hyN (thompsonJ H),
     B2F.cjSub_eq_of_mem_normalizer
       (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ H (Subgroup.le_normalizer hy))]
-
-theorem omegaOneCenter_le_omegaOneCenterOf (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ omegaOneCenterOf (thompsonJ T) := by
-  rw [← (omegaOne_centralizer_thompsonJ T).1]
-  refine (Subgroup.closure_le _).2 fun z hz => Subgroup.subset_closure ⟨⟨hz.1.1, ?_⟩, hz.2⟩
-  exact Subgroup.centralizer_le (iSup₂_le fun _ hA => hA.1 : thompsonJ T ≤ T) hz.1.2
 
 theorem omegaOneCenterOf_inf_eq {T V : Subgroup G} (hVe : IsElemAbelian 2 V) (hVT : V ≤ T) :
     omegaOneCenterOf (thompsonJ T) ⊓ V = V ⊓ Subgroup.centralizer (thompsonJ T : Set G) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,20 +16,6 @@ section Basic
 
 variable {T T' : Type*} [Group T] [Group T']
 
-theorem commutator_le_self (X : Subgroup T) : ⁅X, X⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem map_subtype_commutator (X : Subgroup T) : (commutator ↥X).map X.subtype = ⁅X, X⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem commute_of_commutator_eq_bot {U V : Subgroup T} (hcomm : ⁅U, V⁆ = ⊥) {u v : T}
-    (hu : u ∈ U) (hv : v ∈ V) : Commute u v :=
-  (Subgroup.mem_centralizer_iff.mp
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm hu) v hv).symm
-
 theorem exists_mul_of_mem_sup {U V : Subgroup T} (hcomm : ⁅U, V⁆ = ⊥) {t : T}
     (ht : t ∈ U ⊔ V) : ∃ u ∈ U, ∃ v ∈ V, u * v = t := by
   have hUV : U ≤ Subgroup.centralizer (V : Set T) :=
@@ -37,15 +24,6 @@ theorem exists_mul_of_mem_sup {U V : Subgroup T} (hcomm : ⁅U, V⁆ = ⊥) {t :
   rw [Subgroup.coe_mul_of_left_le_normalizer_right U V
     (hUV.trans (Subgroup.centralizer_le_normalizer _))] at ht'
   exact Set.mem_mul.mp ht'
-
-theorem le_normalizer_of_conj {B H : Subgroup T} (h : ∀ b ∈ B, ∀ x ∈ H, b * x * b⁻¹ ∈ H) :
-    B ≤ Subgroup.normalizer (H : Set T) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h b hb x, fun hx => ?_⟩
-  have h1 := h b⁻¹ (inv_mem hb) _ hx
-  rwa [inv_inv, show b⁻¹ * (b * x * b⁻¹) * b = x by group] at h1
 
 theorem CubeComm.of_surjective (h : CubeComm T) {f : T →* T'} (hf : Function.Surjective f) :
     CubeComm T' := by
@@ -114,11 +92,11 @@ theorem CubeComm.prod (hT : CubeComm T) (hT' : CubeComm T') : CubeComm (T × T')
 theorem cubeComm_subgroup_iff {X : Subgroup T} : CubeComm ↥X ↔ ∀ x ∈ X, x ^ 3 ∈ ⁅X, X⁆ := by
   constructor
   · intro h x hx
-    rw [← map_subtype_commutator]
+    rw [← Subgroup.map_subtype_commutator]
     exact ⟨_, h ⟨x, hx⟩, rfl⟩
   · intro h x
     have hx := h x x.2
-    rw [← map_subtype_commutator] at hx
+    rw [← Subgroup.map_subtype_commutator] at hx
     obtain ⟨y, hy, hyx⟩ := hx
     have : y = x ^ 3 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hyx)
     exact this ▸ hy
@@ -133,7 +111,7 @@ theorem CubeComm.of_sup {U V : Subgroup T} (hsup : U ⊔ V = ⊤) (hcomm : ⁅U,
     (hU : CubeComm ↥U) (hV : CubeComm ↥V) : CubeComm T := by
   intro t
   obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup ▸ Subgroup.mem_top t)
-  rw [(commute_of_commutator_eq_bot hcomm hu hv).mul_pow]
+  rw [(commute_of_comm hcomm hu hv).mul_pow]
   exact mul_mem (pow_three_mem_commutator hU hu) (pow_three_mem_commutator hV hv)
 
 end Basic
@@ -142,7 +120,7 @@ theorem commutator_eq_self_of_cube {Γ : Type*} [Group Γ] {X : Subgroup Γ}
     {S : Set (Subgroup Γ)} (hXS : X ≤ sSup S) (hSX : ∀ Q ∈ S, Q ≤ X)
     (hS3 : ∀ Q ∈ S, Nat.Coprime (Nat.card Q) 3) (hcube : ∀ x ∈ X, x ^ 3 ∈ ⁅X, X⁆) :
     ⁅X, X⁆ = X := by
-  refine le_antisymm (commutator_le_self X) (hXS.trans (sSup_le fun Q hQ y hy => ?_))
+  refine le_antisymm (Subgroup.commutator_le_self X) (hXS.trans (sSup_le fun Q hQ y hy => ?_))
   have hco : Nat.Coprime 3 (orderOf y) :=
     (Nat.Coprime.coprime_dvd_left (Subgroup.orderOf_dvd_natCard Q hy) (hS3 Q hQ)).symm
   obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hco

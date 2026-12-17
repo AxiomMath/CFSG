@@ -27,7 +27,7 @@ theorem card_Nbar_sp (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 S g)
   have hN0 := Nbar_eq_N0bar_of_spCase hCE H hNo C ht ht1 hVQ hSp
   have : NQHyp S g t := timmesfeld_6_5_nqHyp H C ht ht1 hVQ hgen hN0 hh hb
   have htt := mul_self_of_mem_Lbar S H.conj_mem ht
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have hn := finrank_add_two_le_width H C ht ht1 hVQ hSp hA
   have h1 := card_inf_Nbar_eq ht1 htt htN (X := ⊤) (mem_top t)
   have h2 := card_inf_Nbar_eq ht1 htt htN ht

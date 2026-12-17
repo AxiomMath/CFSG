@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 variable {G : Type} [Group G] [Finite G]
 
 namespace Res8ON
-
-theorem isTripleCover_congr148 {X X' Y : Type*} [Group X] [Group X'] [Group Y] (e : X ≃* X')
-    (h : Sec4.IsTripleCover X Y) : Sec4.IsTripleCover X' Y := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).symm.trans φ⟩⟩
-  rw [← hc, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem commute_of_card_eq_three {Γ : Type*} [Group Γ] {Z : Subgroup Γ} (hZ : Nat.card Z = 3)
     {g : Γ} (hg : ∀ x ∈ Z, g * x * g⁻¹ ∈ Z) (hg3 : g ^ 3 = 1) {z : Γ} (hz : z ∈ Z) :
@@ -117,7 +110,7 @@ theorem isTripleCover_img148_of_theta {K : Subgroup G} (hKM : K ≤ Y ⊔ A)
     Sec4.IsTripleCover ↥(img148 A Y K) X := by
   obtain ⟨ψ⟩ := nonempty_img148_equiv_theta_of_quasisimple hKM hθ hKq
     (three_dvd_card_of_isTripleCover htc)
-  exact isTripleCover_congr148 ψ.symm htc
+  exact KFacts.KS14.isTripleCover_congr ψ.symm htc
 
 end Quot
 

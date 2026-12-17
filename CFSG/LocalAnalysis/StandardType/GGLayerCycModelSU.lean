@@ -68,7 +68,7 @@ theorem ggModelLayerCyclic_suNormalizerConj {d n : ℕ} {K : Type} [Field K] [Fi
   have hSdet : ∀ c, S c ≤ H₀ := by
     intro c
     refine le_inf (hS.1 c) ?_
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hS.2.2.1 c)]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin d) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔

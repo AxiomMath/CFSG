@@ -9,6 +9,9 @@ import CFSG.Quasithin.Vol2.Ch11SecU1L3IX
 import CFSG.Open.PGLModelStated
 import CFSG.Quasithin.Vol2.Ch11SecU1L3IV
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,8 +22,7 @@ open CFSG.PGLModel (projSL)
 open Matrix Subgroup CFSG.RepresentationTheory CFSG.RankThree.SubgroupLists
 open CFSG.Quasithin.A38c15 (glImage det_of_mem_glImage eq_top_of_stated_le_glImage
   isSolvable_of_cyclic_normal isSolvable_of_isTransitiveMonomial normalizes_gl32
-  scalar_of_commute_of_nonabelian alt5_nonabelian card_alt_five_fin omega_commutant_scalar
-  commute_inv_mul_forms)
+  scalar_of_commute_of_nonabelian omega_commutant_scalar)
 open CFSG.QuasithinUnique.Ch1 (soForm)
 open scoped MatrixGroups
 
@@ -35,14 +37,6 @@ private theorem not_dvd_168 {p : ℕ} (hpp : p.Prime) (hp3 : 3 < p) (hp : p % 3 
   intro h
   have : p ≤ 168 := Nat.le_of_dvd (by norm_num) h
   interval_cases p <;> first | omega | exact absurd hpp (by norm_num)
-
-private theorem p_dvd_card_omegaGL {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
-    {M : Matrix (Fin 3) (Fin 3) (ZMod p)} (hMt : Mᵀ = M) (hdet : M.det ≠ 0) :
-    p ∣ Nat.card (omegaGL M) := by
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.KF1322.nonempty_omegaGL_equiv_psl2 hp5 hMt hdet
-  obtain ⟨u, -, hu, hu1, -⟩ := exists_psl2_generators (F := ZMod p) (Nat.card_zmod p)
-  have h := orderOf_dvd_natCard u
-  rwa [orderOf_eq_prime hu hu1, ← Nat.card_congr e.toEquiv] at h
 
 private theorem isometry_of_normalizes_omegaGL {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hp : p % 3 = 2) {M₀ : Matrix (Fin 3) (Fin 3) (ZMod p)} (hM₀t : M₀ᵀ = M₀)
@@ -171,7 +165,7 @@ private theorem eq_top_of_omegaGL_normalizer {p : ℕ} [Fact p.Prime] (hp3 : 3 <
   ·
     exfalso
     have hnab : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := alt5_nonabelian
+      obtain ⟨a, b, hab⟩ := Sec15.Y4Core.alternatingGroup_five_nonabelian
       refine ⟨(e.symm a : GL (Fin 3) (ZMod p)), (e.symm a).2,
         (e.symm b : GL (Fin 3) (ZMod p)), (e.symm b).2, fun h => hab ?_⟩
       have h' : e.symm a * e.symm b = e.symm b * e.symm a := Subtype.ext h
@@ -193,7 +187,7 @@ private theorem eq_top_of_omegaGL_normalizer {p : ℕ} [Fact p.Prime] (hp3 : 3 <
       rw [F3L3.eq_one_of_scalar_det hp hc hzd, mul_one]
       exact hh
     have hcard : Nat.card (glImage M) = 60 := by
-      rw [le_antisymm hle hHS, Nat.card_congr e.toEquiv, card_alt_five_fin]
+      rw [le_antisymm hle hHS, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     rw [hcard] at hpdvdS
     exact not_dvd_sixty hp3 hp10 hpdvdS
   ·
@@ -213,7 +207,7 @@ private theorem eq_top_of_omegaGL_normalizer {p : ℕ} [Fact p.Prime] (hp3 : 3 <
       rw [F3L3.eq_one_of_scalar_det hp hc.symm hzd, mul_one]
       exact hh
     have hGL32 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-      CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+      LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
     have hcard : Nat.card (glImage M) = 168 := by
       rw [le_antisymm hle hHS, Nat.card_congr e.toEquiv, hGL32]
     rw [hcard] at hpdvdS

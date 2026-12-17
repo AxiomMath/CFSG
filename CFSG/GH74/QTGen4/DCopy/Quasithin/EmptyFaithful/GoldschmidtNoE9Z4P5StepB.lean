@@ -32,7 +32,7 @@ theorem stepB_E9_F4 (hcab : GoldschmidtCentralAbelianBound) (h9 : Stage1469W)
   have hL_eq : yOfL22 T M = lI T M I ⊔ pCoreOf 2 (yOfL22 T M) := by
     refine le_antisymm ?_ (sup_le hlIL (LieType.BorelTits.pCoreOf_le 2 _))
     refine le_sup_pCoreOf_of_S3 (X := yOfL22 T M ⊔ T) le_sup_left ?_ S.hyp1281.residual
-      (oTwoUpper_oTwoUpper _) hlIL S.facts.sThree (S.hyp.sylow.1.to_le inf_le_left)
+      (S15221.oTwoUpper_idem_eq _) hlIL S.facts.sThree (S.hyp.sylow.1.to_le inf_le_left)
       (inf_le_left.trans le_sup_right) hLT
     exact sup_le Subgroup.le_normalizer (S.hyp.m_max.1.2.trans S.hyp1281.normal)
 
@@ -52,7 +52,7 @@ theorem stepB_E9_F4 (hcab : GoldschmidtCentralAbelianBound) (h9 : Stage1469W)
   have hI₂H : oTwoUpper H₂ ⊔ (T ⊓ I) ≤ H :=
     sup_le ((oTwoUpper_le H₂).trans hH₂H) (inf_le_left.trans hTH)
   have hI₀eq := eq_sup_lI_sup (T := T) (M := M) (A := lI T M I) (B := T ⊓ I)
-    (C := oTwoUpper H₂) (oTwoUpper_oTwoUpper _) hlIL rfl hTI₀
+    (C := oTwoUpper H₂) (S15221.oTwoUpper_idem_eq _) hlIL rfl hTI₀
   have hcent : T ⊓ ((lI T M I ⊔ (T ⊓ I)) ⊔ (oTwoUpper H₂ ⊔ (T ⊓ I))) = tU T u →
       (lI T M I ⊔ (T ⊓ I)) ⊔ (oTwoUpper H₂ ⊔ (T ⊓ I)) ≤ Subgroup.centralizer ({u} : Set G) := by
     intro h

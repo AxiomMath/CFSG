@@ -6,6 +6,9 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec5Vt
 public import CFSG.RankThree.GF2n.Smith81.TiLane
 public import CFSG.RankThree.GF2n.Smith81.TiLemmaJ
 public import CFSG.RankThree.GF2n.Smith81.TiLemmaC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,45 +19,6 @@ section
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 open scoped commutatorElement MatrixGroups Matrix
-
-theorem mem_of_pow_mem_of_coprime {G : Type*} [Group G] {H : Subgroup G} {m : G} {a b : ℕ}
-    (hab : Nat.Coprime a b) (h1 : m ^ a ∈ H) (h2 : m ^ b ∈ H) : m ∈ H := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hab
-  have : m = (m ^ a) ^ u * (m ^ b) ^ v := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, mul_comm _ u,
-      mul_comm _ v, huv, zpow_one]
-  rw [this]
-  exact H.mul_mem (H.zpow_mem h1 u) (H.zpow_mem h2 v)
-
-theorem exists_centralized_ne_one {G : Type*} [Group G] [Finite G] {T D : Subgroup G}
-    (hT2 : IsPGroup 2 T) (hD2 : IsPGroup 2 D) (hDne : D ≠ ⊥)
-    (hTD : ∀ t ∈ T, ∀ d ∈ D, t * d * t⁻¹ ∈ D) :
-    ∃ b ∈ D, b ≠ 1 ∧ ∀ t ∈ T, t * b * t⁻¹ = b := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let : MulAction ↥T ↥D :=
-    { smul := fun t d => ⟨(t : G) * d * (t : G)⁻¹, hTD t t.2 d d.2⟩
-      one_smul := fun d => Subtype.ext (by
-        show (((1 : ↥T) : G)) * (d : G) * (((1 : ↥T) : G))⁻¹ = d
-        simp)
-      mul_smul := fun a b d => Subtype.ext (by
-        show (((a * b : ↥T) : G)) * (d : G) * (((a * b : ↥T) : G))⁻¹ =
-          (a : G) * ((b : G) * (d : G) * (b : G)⁻¹) * (a : G)⁻¹
-        simp [mul_assoc]) }
-  have hdvd : 2 ∣ Nat.card ↥D := by
-    rcases hD2.card_eq_or_dvd with h | h
-    · exact absurd (Subgroup.card_eq_one.mp h) hDne
-    · exact h
-  have h1 : (⟨1, D.one_mem⟩ : ↥D) ∈ MulAction.fixedPoints ↥T ↥D := by
-    rw [MulAction.mem_fixedPoints]
-    intro t
-    exact Subtype.ext (by
-      show (t : G) * 1 * (t : G)⁻¹ = 1
-      simp)
-  obtain ⟨b, hb, hb1⟩ := hT2.exists_fixed_point_of_prime_dvd_card_of_fixed_point ↥D hdvd h1
-  rw [MulAction.mem_fixedPoints] at hb
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun t ht => ?_⟩
-  exact congrArg Subtype.val (hb ⟨t, ht⟩)
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
@@ -72,7 +36,7 @@ theorem D3Data.exists_ctx_line (D : D3Data Q Z M₀ φS F) (hc : Ctx M Q Z B) (h
     (hB : ∀ v, v ∈ M₀.img B ↔ ∃ μ : K, v = μ • D.ptv w₁)
     {w : Fin 2 → F} (hw : w ≠ 0) :
     ∃ A : Subgroup G, Ctx M Q Z A ∧ ∀ v, v ∈ M₀.img A ↔ ∃ μ : K, v = μ • D.ptv w := by
-  obtain ⟨g, hg⟩ := D2.exists_sl_mulVec_eq hw₁ hw
+  obtain ⟨g, hg⟩ := CFSG.exists_SL_mulVec_eq hw₁ hw
   obtain ⟨m, hm⟩ := D.surj g
   have hmM : (m : G) ∈ M := hSM m.2
   have hkey : ∀ μ : K, φS m (μ • D.ptv w₁) = μ • D.ptv w := by
@@ -140,7 +104,7 @@ theorem mem_S_of_two_power {m : G} (hm : m ∈ H0 M Z) {k : ℕ} (hk : m ^ (2 ^ 
     R.D.cube_mem R.hK4 R.hc.Lgen_le_H0 R.hc.Q_le_Lgen
       (fun m hm s hs => R.hc.mem_Lgen_conj hm.1 hs)
       (fun m hm x hx => conj_mem_Q R.hc.hyp hm.1 hx) R.hcent R.φ (fun m => rfl) hm
-  exact mem_of_pow_mem_of_coprime (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2))
+  exact mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2))
     h3 (R.hc.Q_le_Lgen hk)
 
 include R in

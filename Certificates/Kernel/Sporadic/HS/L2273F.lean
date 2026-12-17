@@ -12,6 +12,10 @@ public meta import CFSG.Sporadic.SmallOddCore.ClassSimple
 public meta import Certificates.Data.CFSGNative.PSL3Four.Basic
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.OfFn
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutNodesCheckInputs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -35,14 +39,6 @@ theorem comp_pc {p q : Nat} (hp : Cn p) (hq : Cn q) :
 theorem beq_pc {p q : Nat} (hp : Cn p) (hq : Cn q) :
     (unpack 3850 12 p == unpack 3850 12 q) = Nat.beq p q :=
   CFSG.KD.LQT.HN.beq_pc hp hq
-
-theorem nget_getD' (L : List Nat) (i : Nat) : nget L i = L.getD i 0 := by
-  induction L generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
 
 theorem bIf_eq_of {q f r : Bool} (hfq : f = true → q = true) (hr : r = f) :
     r = Bool.rec (motive := fun _ => Bool) false f q := by
@@ -69,7 +65,7 @@ theorem invsOK_of {gens ginv : Array Tab} (hsz : ginv.size = gens.size)
     (h : ∀ k < gens.size, ginv[k]!.size = 3850 ∧ comp 3850 ginv[k]! gens[k]! = idTab 3850) :
     invsOK 3850 gens ginv = true := by
   unfold invsOK
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true]
+  simp only [Bool.and_eq_true, beq_iff_eq, BfsReplay.allBelow_iff]
   exact ⟨hsz, fun k hk => h k hk⟩
 
 theorem getElem!_map_inv {A : Array Tab} {k : Nat} (hk : k < A.size) :
@@ -130,15 +126,15 @@ theorem normal_of {gens ginv gs : Array Tab} {kG kS cnt k : Nat}
     obtain ⟨e, -, hc⟩ := hgil j hj
     refine ⟨?_, hc⟩
     rw [e]
-    exact unpack_size _ _ _
-  · rw [allBelow_eq_true]
+    exact SporSch.RuOrbKS.unpack_sizeR _ _ _
+  · rw [BfsReplay.allBelow_iff]
     intro j hj
     rw [hg] at hj
-    rw [allBelow_eq_true]
+    rw [BfsReplay.allBelow_iff]
     intro i hi
     rw [hs] at hi
     obtain ⟨n1, n2⟩ := hn j hj i hi
-    rw [strictB_app'] at n1 n2
+    rw [KC.C690.gcSB] at n1 n2
     obtain ⟨q1, e1⟩ := (bAnd_iff _ _).1 n1
     obtain ⟨q2, e2⟩ := (bAnd_iff _ _).1 n2
     obtain ⟨hgj, cg⟩ := hgl j hj
@@ -154,7 +150,7 @@ theorem notIn_of {cnt x : Nat} {T PL : Nat → Nat} (hT : ∀ q < cnt, Cn (T q))
     (h : notinK T cnt x = true) : notInOK (penumRec 3850 12 cnt T PL).tabs (unpack 3850 12 x) =
       true := by
   unfold notInOK
-  rw [allBelow_eq_true]
+  rw [BfsReplay.allBelow_iff]
   intro q hq
   have hq' : q < cnt := by simpa [penumRec] using hq
   rw [getElem!_pos _ q hq]
@@ -206,15 +202,9 @@ theorem q_normal : normalOK 3850 (penumRec 3850 12 Q.cnt Q.T Q.PL).tabs hsC1Tabs
       simp only [bAnd_iff] at h
       exact h
 
-theorem c1tabs_eq : hsC1Tabs = CFSG.QuasithinUnique.Id2519.HSAut.gensA0 := by
-  apply Array.ext (by simp [hsC1Tabs, CFSG.QuasithinUnique.Id2519.HSAut.gensA0])
-  intro i h1 _
-  have hi : i < 2 := by simpa [hsC1Tabs] using h1
-  interval_cases i <;> simp [hsC1Tabs, CFSG.QuasithinUnique.Id2519.HSAut.gensA0]
-
 theorem c1_enum : hsC1Enum = penumRec 3850 12 CFSG.KD.LQT.HN.A.cnt CFSG.KD.LQT.HN.A.T
     CFSG.KD.LQT.HN.A.PL := by
-  rw [hsC1Enum, c1tabs_eq]
+  rw [hsC1Enum, HS3850.c1Tabs_eq]
   exact CFSG.KD.LQT.HN.enum_eq.1
 
 theorem quick_of_full {t : Nat}
@@ -234,7 +224,7 @@ theorem comm_eq {t : Nat} (ht : Cn t) :
     apply Bool.eq_iff_iff.2
     rw [allN_iff]
     unfold commAll
-    rw [allBelow_eq_true]
+    rw [BfsReplay.allBelow_iff]
     have hs : hsQGens.size = 6 := by simp [hsQGens]
     rw [hs]
     refine forall_congr' fun j => imp_congr_right fun hj => ?_
@@ -332,7 +322,7 @@ theorem rep_eq {l : Nat} (hl : l < 7) :
 theorem o_pt {l i : Nat} (hl : l < 7) (hi : i < oC l) : penumPtK 3850 12 (mask 12) (3850 * 12) true
     (oG l) (oGI l) 2 (oC l) (oT l) (oPL l) (oPOS l) (oSRT l) (oSRI l) i = true := by
   have hc : oC l ≤ 90 := by
-    rw [(o_facts hl).2.2, nget_getD']
+    rw [(o_facts hl).2.2, PK.nget_eq]
     interval_cases l <;> decide
   have hs : i / 2 < 45 := by omega
   have h : oSl (i / 2) = true := OS.all (i / 2) hs
@@ -372,7 +362,7 @@ theorem orb_enum {l : Nat} (hl : l < 7) : hsDOrbits[l]! = orbRec l ∧
 
 theorem orb_size {l : Nat} (hl : l < 7) : (orbRec l).tabs.size = hsDClassSizes.getD l 0 := by
   simp only [orbRec, penumRec, Array.size_ofFn]
-  rw [(o_facts hl).2.2, nget_getD']
+  rw [(o_facts hl).2.2, PK.nget_eq]
 
 theorem invsD : invsOK 3850 hsDGens hsDInvs = true :=
   invsOK_of (by simp [hsDInvs]) fun k hk => by
@@ -380,23 +370,23 @@ theorem invsD : invsOK 3850 hsDGens hsDInvs = true :=
     obtain ⟨e, -, hc⟩ := dinvs_get hk2
     refine ⟨?_, hc⟩
     rw [e]
-    exact unpack_size _ _ _
+    exact SporSch.RuOrbKS.unpack_sizeR _ _ _
 
 theorem cover_at {k : Nat} (hk : k < D.cnt) :
     anyBelow hsDOrbits.size (fun l => found ((hsDOrbits.map fun e => indexOf e.tabs)[l]!)
       hsDOrbits[l]!.tabs (penumRec 3850 12 D.cnt D.T D.PL).tabs[k]!) = true := by
   have hc := allN_spec cover k (by rw [d_cnt] at hk; exact hk)
   unfold coverK at hc
-  simp only [strictB_app'] at hc
+  simp only [KC.C690.gcSB] at hc
   obtain ⟨hl, hq, he⟩ := (by simpa only [bAnd_iff] using hc :
     Nat.blt (Nat.shiftRight (COV k) 16) 7 = true ∧
     Nat.blt (Nat.land (COV k) 65535) (oC (Nat.shiftRight (COV k) 16)) = true ∧
     Nat.beq (oT (Nat.shiftRight (COV k) 16) (Nat.land (COV k) 65535)) (D.T k) = true)
   have hl' := Eq.mp Nat.blt_eq hl
-  rw [anyBelow_eq_true]
+  rw [MaxD2.anyBelow_iff]
   have hsz : Nat.shiftRight (COV k) 16 < hsDOrbits.size := by simpa [hsDOrbits] using hl'
   refine ⟨Nat.shiftRight (COV k) 16, hsz, ?_⟩
-  rw [CFSG.Sporadic.SmallOddCore.getElem!_map_eq _ _ hsz, (orb_enum hl').1,
+  rw [getElem!_map_of_lt _ _ hsz, (orb_enum hl').1,
     getElem!_pos _ k (by simpa [penumRec] using hk)]
   simp only [penumRec, Array.getElem_ofFn]
   exact penum_found_sound (fun _ hx => o_pt hl' hx) (Eq.mp Nat.blt_eq hq)
@@ -430,7 +420,7 @@ theorem cosets : (∀ i < 8, ∀ j ∈ hsCosWords.getD i [], j < 4) ∧
     obtain ⟨e, -, hc⟩ := csI_get hk8
     refine ⟨?_, hc⟩
     rw [e]
-    exact unpack_size _ _ _
+    exact SporSch.RuOrbKS.unpack_sizeR _ _ _
   · obtain ⟨ei, ci, -⟩ := csI_get hi
     obtain ⟨ej, cj⟩ := cs_get hj
     rw [d_enum.1, ei, ej, comp_pc ci cj]
@@ -443,7 +433,7 @@ theorem cosets : (∀ i < 8, ∀ j ∈ hsCosWords.getD i [], j < 4) ∧
     rw [hb] at h
     exact h
   · unfold commAll
-    rw [allBelow_eq_true]
+    rw [BfsReplay.allBelow_iff]
     intro j hj
     have hj2 : j < 2 := by simpa [hsDGens] using hj
     obtain ⟨e1, c1⟩ := cs_get (i := 1) (by norm_num)
@@ -451,7 +441,7 @@ theorem cosets : (∀ i < 8, ∀ j ∈ hsCosWords.getD i [], j < 4) ∧
     rw [e1, ed, comp_pc c1 cd, comp_pc cd c1, beq_pc (cPc c1 cd) (cPc cd c1)]
     exact allN_spec cs_comm j hj2
   · have h := allN_spec cs_bad i hi
-    rw [strictB_app', nget_getD'] at h
+    rw [KC.C690.gcSB, PK.nget_eq] at h
     simp only [bAnd_iff] at h
     obtain ⟨hl, hn⟩ := h
     have hl' : hsCosCls.getD i 0 < 7 := Eq.mp Nat.blt_eq hl
@@ -480,9 +470,9 @@ theorem basic : (∀ k < 2, permOK 3850 (hsCentTbl (k + 6)) = true ∧
     · exact CFSG.KD.LQT.HN.cent_perm (by norm_num) c6
     · exact CFSG.KD.LQT.HN.cent_perm (by norm_num) c7
   · rw [hsCentTbl_eq (by omega)]
-    exact unpack_size _ _ _
+    exact SporSch.RuOrbKS.unpack_sizeR _ _ _
   · rw [hsCentTbl_eq (by omega)]
-    exact unpack_size _ _ _
+    exact SporSch.RuOrbKS.unpack_sizeR _ _ _
 
 open _root_.CFSG.Certificates in
 open CFSG CFSG.Sporadic CFSG.Sporadic.SmallOddCore CFSG.PSL3Four.Native in
@@ -532,7 +522,7 @@ theorem facts2273 : ((∀ k < 2, permOK 3850 (hsCentTbl (k + 6)) = true ∧
     exact q_cnt
   · rw [q_enum.1]
     exact q_normal
-  · rw [c1_enum, c1tabs_eq]
+  · rw [c1_enum, HS3850.c1Tabs_eq]
     exact CFSG.KD.LQT.HN.enum_eq.2
   · rw [c1_enum]
     simp only [penumRec, Array.size_ofFn]
@@ -562,7 +552,7 @@ theorem facts2273 : ((∀ k < 2, permOK 3850 (hsCentTbl (k + 6)) = true ∧
     exact h
   · rw [d_enum.1]
     unfold coverAllOK
-    rw [allBelow_eq_true]
+    rw [BfsReplay.allBelow_iff]
     intro k hk
     have hk' : k < D.cnt := by simpa [penumRec] using hk
     exact cover_at hk'

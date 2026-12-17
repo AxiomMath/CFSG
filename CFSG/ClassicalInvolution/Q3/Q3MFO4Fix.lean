@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3MFO4Core
 public import CFSG.ClassicalInvolution.Asc77.AscCX9X2
 public import CFSG.ClassicalInvolution.Q3.Q3NMDiag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -83,17 +84,17 @@ theorem isSim_one_of_odd (hF : Nat.card F = 3) {m n : F} (hm : m ≠ 0) {g : SL(
     rw [← sub_eq_zero, ← sub_smul] at h4
     exact sub_eq_zero.mp ((smul_eq_zero.mp h4).resolve_right (spForm_ne_zero hm))
   have hss : (s : F) * s = 1 := by
-    rcases eq_zero_or_one_or_neg_one_of_card hF (s : F) with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF (s : F) with h | h | h
     · exact absurd h s.ne_zero
     · rw [h]; ring
     · rw [h]; ring
-  rcases eq_zero_or_one_or_neg_one_of_card hF c with h | h | h
+  rcases eq_zero_or_one_or_neg_one hF c with h | h | h
   · exact absurd h hc0
   · exact h
   · exfalso
     have h5 : (-1 : F) ^ k = 1 := by rw [← h, h3, hss]
     rw [hodd.neg_one_pow] at h5
-    exact two_ne_zero_of_card hF (by linear_combination -h5)
+    exact two_ne_zero_of_card_three hF (by linear_combination -h5)
 
 theorem oddCoreIn_fixed_graph (hF : Nat.card F = 3) {m n : F} (hm : m ≠ 0) (hn : n ≠ 0)
     (A : GL (Fin 4) F) (hA : (A : Matrix (Fin 4) (Fin 4) F) = spForm m n)
@@ -161,7 +162,7 @@ theorem oddCoreIn_fixed_eq_bot_proj4 (hF : Nat.card F = 3)
     oddCoreIn (fixedSubgroup ρ) = ⊥ := by
   obtain ⟨-, hgen⟩ := automorphism_generation (K := F) (n := 4) (by norm_num)
   obtain ⟨A, σ, ε, hε, hρ⟩ := hgen ρ
-  have hσ := ringEquiv_eq_refl hF σ
+  have hσ := ringEquiv_eq_refl_of_card_three hF σ
   subst hσ
   have hσ1 : fieldAut 4 F (RingEquiv.refl F) = 1 := map_one _
   interval_cases ε

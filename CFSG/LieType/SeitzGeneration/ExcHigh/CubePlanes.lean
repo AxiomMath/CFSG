@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.HardMathSupport.Lang.AnisoE6.CatBridge
 public import CFSG.HardMathSupport.Malle.SeitzCube.E7High
 public import CFSG.HardMathSupport.Lang.TwE6Step3.SylowTorusSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_conj_of_sylowTorus_cube {G : Type*} [Group G] {p m : ℕ} (hp : p
   have key : ∀ {X : Subgroup G}, IsElemAbelian p X → Nat.card X = p ^ m →
       ∃ a : G, X = V0.map (MulAut.conj a).toMonoidHom := by
     intro X hX hXc
-    obtain ⟨a, ha⟩ := hconj X (isPGroup_of_isElemAbelian hX)
+    obtain ⟨a, ha⟩ := hconj X (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX)
     refine ⟨a, ?_⟩
     have hle : X ≤ V0.map (MulAut.conj a).toMonoidHom := by
       intro x hx
@@ -93,7 +94,7 @@ theorem planeGen_of_hyperRegime {d : ValidLieTypeIndex} {p m : ℕ} (hp : p.Prim
     (hin : InnerPlane d p E) (hN : ¬ NormalizesRSubgroup d E) : PlaneGen E := by
   obtain ⟨E', hE'el, hE'c, hE'map⟩ := exists_map_conj_eq hinj hin hE hEc
   obtain ⟨T, V0, -, hconj, hV0T, hV0tor, hV0el, hV0c⟩ := hS.exists_torus
-  obtain ⟨g, hg⟩ := hconj E' (isPGroup_of_isElemAbelian hE'el)
+  obtain ⟨g, hg⟩ := hconj E' (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE'el)
   set V : Subgroup (Cat d) := V0.map (MulAut.conj g).toMonoidHom with hVdef
   have hVel : IsElemAbelian p V := by
     exact CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hV0el _
@@ -161,18 +162,6 @@ theorem not_dvd_sq_sub_one_of_orderOf {p q e : ℕ} (hp : p.Prime) (hq : 1 ≤ q
   have h0 : ((q ^ 2 - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ p).2 hd
   rw [Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow, Nat.cast_one, sub_eq_zero] at h0
   exact h0
-
-theorem seven_le_of_orderOf_three {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
-    (h : orderOf ((q : ℕ) : ZMod p) = 3) : 7 ≤ p := by
-  have := Fact.mk hp
-  have h0 : ((q : ℕ) : ZMod p) ≠ 0 := by
-    intro h0
-    rw [h0, orderOf_zero] at h
-    omega
-  have h3 : 3 ∣ p - 1 := by
-    rw [← h]
-    exact orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one h0)
-  omega
 
 theorem seven_le_of_orderOf_six {p q : ℕ} (hp : p.Prime)
     (h : orderOf ((q : ℕ) : ZMod p) = 6) : 7 ≤ p := by

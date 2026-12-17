@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.BlockSL
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

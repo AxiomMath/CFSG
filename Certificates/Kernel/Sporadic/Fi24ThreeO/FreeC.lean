@@ -71,7 +71,11 @@ theorem ccov_t : CFSG.KD.Fi24ThreeO.ccov = true := by
   have hs : ∀ k, k < 15 → stepW NW NT swC (CKT k) = CKT (k + 1) :=
     fun k hk => Nat.eq_of_beq_eq_true (hb k hk)
   have hcd : cd = 15 := rfl
-  exact covW_chain NW NT swC CKT (Nat.eq_of_beq_eq_true ck0) (fun k hk => hs k (hcd ▸ hk)) ckF
+  have hs' : ∀ k, k < cd → stepW NW NT swC (CKT k) = CKT (k + 1) :=
+    fun k hk => hs k (by rw [hcd] at hk; exact hk)
+  unfold CFSG.KD.Fi24ThreeO.ccov
+  rw [hcd]
+  exact covW_chain NW NT swC CKT (Nat.eq_of_beq_eq_true ck0) (fun k hk => hs k hk) ckF
 
 end CFSG.KD.Fi24ThreeO.Ck
 

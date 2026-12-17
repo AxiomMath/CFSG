@@ -47,7 +47,7 @@ theorem noCfgS429_l62 {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* projSL 6 (GaloisField 2 1)) :
     NoCfgS429 S :=
   noCfgS429_of_model_e27 (e.trans (projSLEquivSLZMod (by norm_num)))
-    (center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e
       (Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (by norm_num)))
     L6.good429_e27

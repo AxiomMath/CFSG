@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalLocal
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -53,14 +55,14 @@ theorem cyc_of_exactShape {X : Type} [Group X] [Finite X] {t : X} {A : Subgroup 
       exact this
     have hgrow := Group.normalizerCondition_of_isNilpotent (G := (P : Subgroup K))
       ((zpowers t').subgroupOf (P : Subgroup K)) hlt
-    obtain ⟨⟨y, hyP⟩, hyN, hyH⟩ := IsConcreteLE.exists_of_lt hgrow
+    obtain ⟨⟨y, hyP⟩, hyN, hyH⟩ := exists_mem_notMem_of_lt hgrow
     apply hyH
     have hyt : y * t' * y⁻¹ ∈ zpowers t' :=
       (mem_normalizer_iff.1 hyN ⟨t', hP (mem_zpowers t')⟩).1 (mem_zpowers t')
     have hord : orderOf (y * t' * y⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact ht'2
     have hyt2 : y * t' * y⁻¹ = t' :=
-      CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.eq_of_orderOf_eq_two_of_isCyclic
+      LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic
         (inferInstance : IsCyclic (zpowers t')) hyt (mem_zpowers t') hord ht'2
     have hcomm : y * t' = t' * y := by
       have := congrArg (· * y) hyt2

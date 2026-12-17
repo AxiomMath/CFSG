@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Cls3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Excl
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,7 +19,7 @@ theorem conjR_mul_of_S {Y : Subgroup G} {x s : G} (hx : x ∈ normalizer (S : Se
     (hY : ∀ s' ∈ S, conjR Y s' = Y) : conjR Y (x * s) = conjR Y x := by
   have hxs : x * s * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 hx s).1 hs
   have e : x * s = (x * s * x⁻¹) * x := by group
-  rw [e, ← Dbl.conjR_conjR, hY _ hxs]
+  rw [e, ← DoubleA3.conjR_conjR_eq, hY _ hxs]
 
 omit [Finite G] in
 theorem conjR_blockU0_of_S {s : G} (hs : s ∈ S) : conjR (blockU0 S L) s = blockU0 S L :=
@@ -47,7 +48,7 @@ theorem exists_good {M₀ : Subgroup G} (hSM : S ≤ M₀) (hMT : M₀ ≤ T) (h
     by_contra hcon
     push Not at hcon
     exact hne (le_antisymm hSM hcon)
-  have hxN : x ∈ normalizer (S : Set G) := normalizer_of_relIndex_two hSM h2 hxM
+  have hxN : x ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two hSM h2 hxM
   have hnot := C56.not_conj_le_of_mem_diff D.hcs hSM hMT h2 hxM hxS
   have hVS : conjR (blockU L) x ≤ S := by
     have := C5.conjSubgroup_mono D.blockU_le_S x
@@ -90,9 +91,9 @@ theorem exists_good {M₀ : Subgroup G} (hSM : S ≤ M₀) (hMT : M₀ ≤ T) (h
             ⁅blockU L, conjR (blockU L) (x * t⁻¹)⁆ := by
           have e1 : conjR ⁅blockU2 L t, conjR (blockU L) x⁆ t⁻¹ =
               ⁅conjR (blockU2 L t) t⁻¹, conjR (conjR (blockU L) x) t⁻¹⁆ :=
-            C5.conjSubgroup_commutator _ _ t⁻¹
+            E3.conjSubgroup_commutator _ _ t⁻¹
           rw [e1, show conjR (blockU2 L t) t⁻¹ = blockU L from Dbl.conjR_conjR_inv (blockU L) t,
-            Dbl.conjR_conjR]
+            DoubleA3.conjR_conjR_eq]
         rw [hbot] at e
         exact Lin2.conjR_eq_bot_iff.1 e
       have hc : b ∈ centralizer (conjR (blockU L) x : Set G) :=
@@ -115,7 +116,7 @@ theorem c56DoubleA5 :
   intro G _ _ T M H S L hcs h5 hne M₀ hSM hMT h2
   obtain ⟨t, ⟨D⟩⟩ := exists_dbl hcs h5 hne
   obtain ⟨x₁, hx₁M, hx₁S, hgood⟩ := D.exists_good hSM hMT h2
-  have hx₁N : x₁ ∈ normalizer (S : Set G) := normalizer_of_relIndex_two hSM h2 hx₁M
+  have hx₁N : x₁ ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two hSM h2 hx₁M
   obtain ⟨C⟩ := D.nonempty_cfg
   obtain ⟨C'⟩ := D.swap.nonempty_cfg
   let X : Two T M H S L t x₁ := ⟨C, C', hx₁N, hgood, M₀, hSM, hMT, h2, hx₁M, hx₁S⟩

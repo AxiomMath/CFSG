@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ReflectedCyclicCharacteristic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ReflectedCyclicIndexTwoSubgroup
 import Mathlib.Tactic
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG

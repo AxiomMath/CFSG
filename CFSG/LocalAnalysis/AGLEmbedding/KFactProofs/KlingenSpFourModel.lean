@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.KlingenSpFourAlg
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKill
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,12 +43,6 @@ theorem lG_conj (g : SL(2, ZMod p)) (s t u : ZMod p) :
   simp only [lG, heisG, MonoidHom.comp_apply]
   rw [← map_mul, ← map_inv, ← map_mul, iotaSp_conj]
 
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out) Nat.prime_two).mp h2)
-
 theorem exists_klingenAlt (hp2 : p ≠ 2) :
     ∃ T : Sylow p (PSp4 p), KlingenAlt p (PSp4 p) T ∧
       3 ≤ Open.pRank p (T : Subgroup (PSp4 p)) := by
@@ -82,7 +77,7 @@ theorem exists_klingenAlt (hp2 : p ≠ 2) :
       exact hcomm.symm
     have hs : s = 0 := by
       have := eEl_xEl_comm h2
-      exact (mul_eq_zero.mp this).resolve_left (two_ne_zero_zmod p hp2)
+      exact (mul_eq_zero.mp this).resolve_left (e7Lift_two_ne_zero p hp2)
     subst hs
     rw [HeisData.map_center_E H hp2]
     exact ⟨u, rfl⟩

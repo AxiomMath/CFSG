@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3WordsLinExc
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L35Group
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -140,7 +141,7 @@ private theorem excl1412_conj_L3_5 : Excl1412 (MulAut.conj (proj 3 (GaloisField 
 
 private theorem dualAut_mul_inv_eq (X A : SL(3, GaloisField 5 1)) (h : X * X.transpose * A = 1) :
     dualAut 3 (GaloisField 5 1) (proj 3 _ X) * (proj 3 _ X)⁻¹ = proj 3 _ A := by
-  rw [dualAut_proj, ← map_inv, ← map_mul, inv_transpose_eq_transpose_inv_exc,
+  rw [dualAut_proj, ← map_inv, ← map_mul, slTranspose_inv,
     ← _root_.mul_inv_rev]
   exact congrArg _ (eq_inv_of_mul_eq_one_right h).symm
 

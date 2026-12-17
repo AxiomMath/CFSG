@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item222ProofStatements
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -104,7 +106,7 @@ theorem centralizerLineType_SU {b : ℕ} (hb : 0 < b) (hbe : Even b)
     rw [h3] at h
     exact Subtype.ext (by simpa using congrArg Subtype.val h)
   obtain ⟨g, hg⟩ := exists_conj_into_d8Tor_su (n := 4) (Or.inl rfl) d8Comb_four hF
-    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one hbe) _ hX
+    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one_of_even hbe) _ hX
   have hT : mapL (MulAut.conj g) ℓ ≤ d8Tor 3 (GaloisField 2 (2 * b)) 4 := by
     rw [mapL_conj g hℓ]
     rintro _ ⟨x, hx, rfl⟩

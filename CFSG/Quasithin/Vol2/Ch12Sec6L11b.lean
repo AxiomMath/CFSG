@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L11a
 public import CFSG.Quasithin.EmptyFaithful.S153LList3
 public import CFSG.Quasithin.Background.FFC4Ord3
 public import CFSG.Quasithin.Vol2.Ch12Sec6L3
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -124,7 +125,7 @@ theorem false_of_three_comm (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp1
     rw [h3'] at h2
     obtain ⟨e, he⟩ := (pCoreOf_isPGroup 2 H) ⟨_, h2⟩
     have he' : (y⁻¹) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-    have h4 : y⁻¹ = 1 := Sec1211Kv.eq_one_of_two_three he' (by rw [inv_pow, hy3, inv_one])
+    have h4 : y⁻¹ = 1 := cube_two_pow_eq_one he' (by rw [inv_pow, hy3, inv_one])
     exact hy1 (inv_eq_one.mp h4)
   have hord : orderOf yb = 3 := by
     refine orderOf_eq_prime ?_ hyb1

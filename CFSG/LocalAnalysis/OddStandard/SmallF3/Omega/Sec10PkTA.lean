@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10PkE
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_pair_of_pocket {K : Subgroup P45} (hK : IsSL23Mod K) {y : P45} (h
 
 theorem not_both_quaternion {K : Subgroup P45}
     (hK24 : Nat.card K = 24) (h1 : ∀ q ∈ Q1l, q ∈ K) (h2 : ∀ q ∈ Q2l, q ∈ K) : False := by
-  obtain ⟨s, hs, hsp⟩ := facts.prod
+  obtain ⟨s, hs, hsp⟩ := Certificates.certificate442010.prod
   have := card_finset_le_card (K := K) (s := s) fun p hp => by
     obtain ⟨q, hq, r, hr, rfl⟩ := hsp p hp
     exact K.mul_mem (h1 q hq) (h2 r hr)
@@ -57,7 +58,7 @@ theorem pocket_tA_cases
   obtain ⟨hK24, hgen⟩ := sl23_facts hK.2.2.2 hodd
   obtain ⟨a, b, haK, hbK, haa, hbb, hba⟩ := exists_pair_of_pocket hK.2.2.2 hK.1 orderOf_tA
   have hq8 := q8B_subset hK.1 haK hbK
-  have hcases := facts.pair a (hKC haK) b (hKC hbK) haa hbb hba
+  have hcases := Certificates.certificate442010.pair a (hKC haK) b (hKC hbK) haa hbb hba
   have hP : ∀ x ∈ K, x ∈ P0 := fun x hx => (Subgroup.mem_inf.1 (hKC hx)).1
   rcases hcases with h1 | h2
   · left
@@ -66,9 +67,9 @@ theorem pocket_tA_cases
       intro x hx hx3
       refine cent_KA (hP x hx) ?_
       by_contra hnc
-      obtain ⟨hQC, h1', h2', h3'⟩ := facts.subQ2
+      obtain ⟨hQC, h1', h2', h3'⟩ := Certificates.certificate442010.subQ2
       exact not_both_quaternion hK24 hQ1 (list_le_of_noncentral hKC hK.2.2.1 hK.1 hx
-        hQC h1' h2' h3' (facts.nsQ2 x (hKC hx) hx3 hnc))
+        hQC h1' h2' h3' (Certificates.certificate442010.nsQ2 x (hKC hx) hx3 hnc))
     exact Subgroup.eq_of_le_of_card_ge (hgen KA hcube) (by rw [hK24, card_KA])
   · right
     have hQ2 : ∀ q ∈ Q2l, q ∈ K := fun q hq => hq8 q (h2 q hq)
@@ -76,9 +77,9 @@ theorem pocket_tA_cases
       intro x hx hx3
       refine cent_KB (hP x hx) ?_
       by_contra hnc
-      obtain ⟨hQC, h1', h2', h3'⟩ := facts.subQ1
+      obtain ⟨hQC, h1', h2', h3'⟩ := Certificates.certificate442010.subQ1
       exact not_both_quaternion hK24 (list_le_of_noncentral hKC hK.2.2.1 hK.1 hx
-        hQC h1' h2' h3' (facts.nsQ1 x (hKC hx) hx3 hnc)) hQ2
+        hQC h1' h2' h3' (Certificates.certificate442010.nsQ1 x (hKC hx) hx3 hnc)) hQ2
     exact Subgroup.eq_of_le_of_card_ge (hgen KB hcube) (by rw [hK24, card_KB])
 
 end Pk

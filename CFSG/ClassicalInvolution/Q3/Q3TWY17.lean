@@ -54,7 +54,7 @@ theorem lift_b4_3 {X : Type} [Group X] (θ : spinGroup (quadOdd 4 𝔽₃) →* 
   classical
   have hm3 : 3 ≤ 4 := by norm_num
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hK : Nat.card 𝔽₃ = 3 ^ 1 := by rw [card_gf3]; norm_num
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have cq := centralQuot3_odd (m := 4) hm3

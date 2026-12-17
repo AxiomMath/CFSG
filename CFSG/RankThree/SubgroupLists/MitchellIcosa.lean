@@ -4,6 +4,7 @@ public import CFSG.RankThree.SubgroupLists.MitchellDicksonTwo
 public import CFSG.RankThree.SubgroupLists.MitchellFrame
 public import CFSG.RankThree.SubgroupLists.MitchellIcosaCore
 public import CFSG.RankThree.SubgroupLists.MitchellPlusImage
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -44,14 +45,14 @@ theorem plusImage_of_icosa_triple (hp5 : 5 ≤ p)
     (hwf : cliffB w ⟪f⟫ = 0) (huw : cliffB u w = 0) (hQw : cliffB w w ≠ 0) (φ : K →+* K')
     {k : GL V₄ K'} (hk : k ∈ StatedSp 2 K') {s : K'} (hs : s ≠ 0)
     (hku : frameMat φ k u = s • tStdMat) :
-    Nonempty (plusImage (two_ne_zero_of_charP (p := p) (by omega)) (frameGroup φ k G) ≃*
+    Nonempty (plusImage (PartOne.Census3.two_ne_zero_of_charP (p := p) (by omega)) (frameGroup φ k G) ≃*
         alternatingGroup (Fin 5)) ∧
       ∀ c ∈ frameGroup φ k G, c ∈ stdCent K' → ∃ h ∈ Subgroup.closure
           {frameHom φ k (d * e), frameHom φ k (d * f)},
         plusBlock ⟪c⟫ = plusBlock ⟪h⟫ ∨ plusBlock ⟪c⟫ = -plusBlock ⟪h⟫ := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
-  have h2' : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
+  have h2' : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨h5, hx5, hy3, hnc1, hnc2⟩ :=
     icosa_triple_core hp5 hU0 hneg hdG heG hfG hd he hf hθ hβ1 hfP hγ
   have hdM := (mem_cliffSpace_of_involution h2 hd.1 hd.2.1 hd.2.2.1 hd.2.2.2).1

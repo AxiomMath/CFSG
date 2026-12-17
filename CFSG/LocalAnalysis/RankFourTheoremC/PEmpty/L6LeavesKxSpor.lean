@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxCore
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L617PThree
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxEmb
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -26,16 +27,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_pCoreOf_of_normal {K V : Subgroup G} (hVK : V ≤ K) (hn : K ≤ normalizer (V : Set G))
-    (hV : IsPGroup 2 V) : V ≤ pCoreOf 2 K := by
-  have : (V.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hVK).mpr hn
-  have hp : IsPGroup 2 (V.subgroupOf K) :=
-    IsPGroup.of_equiv hV (Subgroup.subgroupOfEquivOfLe hVK).symm
-  have h : V.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨inferInstance, hp⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hVK]
-  exact Subgroup.map_mono h
-
 namespace KxCfg
 
 variable {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G} {T S L : Subgroup G}
@@ -46,7 +37,7 @@ theorem pCoreOf_inf_facts (c : KxCfg p P M x z T S L) :
   have hOM : pCoreOf 2 M ≤ M := pCoreOf_le 2 M
   have hO2 : IsPGroup 2 (pCoreOf 2 M) := pCoreOf_isPGroup 2 M
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) := localGroup_le_normalizer_pCoreOf 2 M
-  have hzM : z ∈ M := c.conf.config.B_le_M (mem_sup_right (mem_zpowers z))
+  have hzM : z ∈ M := c.conf.config.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))
   set Q₀ : Subgroup G := pCoreOf 2 M ⊓ centralizer ({x} : Set G) with hQ₀
   have hne : ⁅zpowers z, Q₀⁆ ≠ ⊥ := c.conf.config.commutator_pCoreOf_ne_bot
   have hQ₀2 : IsPGroup 2 Q₀ := hO2.to_le inf_le_left
@@ -70,7 +61,7 @@ theorem pCoreOf_inf_facts (c : KxCfg p P M x z T S L) :
   have hKV : L ⊓ M ≤ normalizer ((pCoreOf 2 M ⊓ L : Subgroup G) : Set G) := fun k hk =>
     inf_normalizer_le_normalizer_inf ⟨hMO hk.2, Subgroup.le_normalizer hk.1⟩
   have hV : pCoreOf 2 M ⊓ L ≤ pCoreOf 2 (L ⊓ M) :=
-    le_pCoreOf_of_normal hVK hKV (hO2.to_le inf_le_left)
+    StandardType.ggLe_pCoreOf_two hVK hKV (hO2.to_le inf_le_left)
   have hUY : U ≤ pCoreOf 2 (L ⊓ M) := fun u hu => hV ⟨hUO hu, hUL hu⟩
   exact ⟨fun h => hne (le_bot_iff.mp (h ▸ hUY)), y, hUY hy, hzy⟩
 
@@ -80,7 +71,7 @@ theorem normalizer_pCoreOf_inf_eq (c : KxCfg p P M x z T S L) :
   have hYK : pCoreOf 2 (L ⊓ M) ≤ L ⊓ M := pCoreOf_le 2 (L ⊓ M)
   have hKN : L ⊓ M ≤ normalizer ((pCoreOf 2 (L ⊓ M) : Subgroup G) : Set G) :=
     localGroup_le_normalizer_pCoreOf 2 (L ⊓ M)
-  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.conf.config.B_le_M (mem_sup_right (mem_zpowers z))⟩
+  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.conf.config.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))⟩
   have hYne : pCoreOf 2 (L ⊓ M) ⊓ M ≠ ⊥ := by
     rw [inf_eq_left.mpr (hYK.trans inf_le_right)]
     exact c.pCoreOf_inf_facts.1

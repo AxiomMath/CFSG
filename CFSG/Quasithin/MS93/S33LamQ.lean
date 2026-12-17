@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.MSPSix
 public import CFSG.Quasithin.MS93.MSPOrth
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,7 +63,7 @@ omit [Finite F] in
 theorem eq_one_or_eq_transv (hq : Nat.card F = 2) {v : MSP.V4 F} (hv : v ≠ 0) {g : MSP.Sp4 F}
     (hg : g ∈ MSP.xPoint (F ∙ v)) : g = 1 ∨ g = MSP.transv v 1 := by
   obtain ⟨c, rfl⟩ := (MSP.mem_xPoint_span hv).1 hg
-  rcases MSP.eq_zero_or_eq_one_of_card_two hq c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hq c with rfl | rfl
   · exact Or.inl (MSP.transv_zero v)
   · exact Or.inr rfl
 
@@ -128,7 +129,7 @@ theorem transv_add_not_mem_sup (hq : Nat.card F = 2) {v v' : MSP.V4 F} (hv : v �
   have e := congrArg (fun g : MSP.Sp4 F => MSP.mat g *ᵥ x) hab
   rw [hL, hR] at e
   have e2 := add_left_cancel e
-  rcases MSP.eq_zero_or_eq_one_of_card_two hq (MSP.form F v' x) with hc | hc
+  rcases eq_zero_or_eq_one_of_card hq (MSP.form F v' x) with hc | hc
   ·
     rw [hc, add_zero, one_smul, mul_zero, zero_smul, zero_add] at e2
     apply hind
@@ -138,9 +139,9 @@ theorem transv_add_not_mem_sup (hq : Nat.card F = 2) {v v' : MSP.V4 F} (hv : v �
   ·
     rw [hc, CharTwo.add_self_eq_zero, zero_smul, mul_one] at e2
     have e' : a • v + b • v' = 0 := by rw [add_comm]; exact e2.symm
-    rcases MSP.eq_zero_or_eq_one_of_card_two hq a with ha | ha
+    rcases eq_zero_or_eq_one_of_card hq a with ha | ha
     · rw [ha, zero_smul, zero_add] at e'
-      rcases MSP.eq_zero_or_eq_one_of_card_two hq b with hb | hb
+      rcases eq_zero_or_eq_one_of_card hq b with hb | hb
       · rw [ha, hb, MSP.transv_zero, MSP.transv_zero, one_mul] at hab
         have h0 : MSP.transv (v + v') 1 = MSP.transv (v + v') 0 := by rw [hab, MSP.transv_zero]
         exact one_ne_zero (MSP.transv_injective hsum h0)

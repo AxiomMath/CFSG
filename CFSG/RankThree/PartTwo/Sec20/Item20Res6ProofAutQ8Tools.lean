@@ -4,6 +4,9 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.RankThree.PartTwo.Sec20.Item20Res5ProofCyclic
 import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -79,20 +82,20 @@ theorem exists_conj_eq_of_sup [Finite G] {M B : Subgroup G} (hB3 : IsPGroup 3 B)
       (coprime_card_of_isPGroup Nat.prime_three (by norm_num) hO2)
   have hsyl : IsSylowOf 3 B (B ⊔ O) := Sec20.isSylowOf_sup_of_coprime hB3 hO3 hBO
   have hgP : (B.map (MulAut.conj g).toMonoidHom) ≤ B ⊔ O := by
-    have := Late.map_conj_eq_of_mem_normalizer (hBn hg)
+    have := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBn hg)
     rw [← this]
     exact Subgroup.map_mono le_sup_left
   have hsyl' : IsSylowOf 3 (B.map (MulAut.conj g).toMonoidHom) (B ⊔ O) := by
     apply CFSG.ABGLocalTools.isSylowOf_of_card hgP
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hsyl.card_eq
-  obtain ⟨y, hy, hyeq⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hsyl hsyl'
+  obtain ⟨y, hy, hyeq⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hsyl hsyl'
   have hy' : y ∈ ((O ⊔ B : Subgroup G) : Set G) := by rw [sup_comm]; exact hy
   rw [Subgroup.coe_mul_of_right_le_normalizer_left O B hBO] at hy'
   obtain ⟨o, ho, b, hb, hyob⟩ := hy'
   refine ⟨o, ho, ?_⟩
   have hyob' : y = o * b := hyob.symm
-  rw [hyeq, hyob', ← Res5.map_conj_map_conj, Late.map_conj_eq_of_mem_normalizer
+  rw [hyeq, hyob', ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
     (Subgroup.le_normalizer hb)]
 
 end Res6

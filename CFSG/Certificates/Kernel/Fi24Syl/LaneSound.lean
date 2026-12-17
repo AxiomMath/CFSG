@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.Fi24Syl.MatSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -22,26 +27,6 @@ open CFSG.KC.Ord CFSG.KC.Loop CFSG.KC.Fi24Syl CFSG.KS.Ord CFSG.KS.PackFld Matrix
 @[expose] noncomputable def fixC (Y : Matrix (Fin 7) (Fin 7) (ZMod 3)) : ℕ :=
   ∑ r ∈ Finset.range 2187, zF Y r
 
-private theorem shl' (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-private theorem shr' (a b : ℕ) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
-
-private theorem natRec_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add ih2 (F l)) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    rw [Finset.sum_range_succ, ← natRec_sum F k]
-    rfl
-
-private theorem natRec_sum' (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    rw [Finset.sum_range_succ, ← natRec_sum' F k]
-    exact Nat.add_comm _ _
-
 theorem sumBelow_eq {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
     sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
   have g : ∀ hi, sumBelow m hi f =
@@ -56,7 +41,7 @@ theorem sumBelow_eq {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
       have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
         change hi <<< 6 + l = _
         rw [Nat.shiftLeft_eq, Nat.mul_comm]
-      rw [e, natRec_sum', ih, Nat.mul_succ, Finset.sum_range_add]
+      rw [e, KC.Mols4.rec_sum, ih, Nat.mul_succ, Finset.sum_range_add]
       simp only [e2]
       exact Nat.add_comm _ _
   rw [g]
@@ -138,18 +123,18 @@ private theorem av_lt (t : ℕ) : av t < 3 := Nat.mod_lt _ (by norm_num)
 private theorem vecOf_eq (m : ℕ) :
     vecOf m = ∑ j ∈ Finset.range 7, m / 3 ^ j % 3 * 2 ^ (6 * j) := by
   unfold vecOf
-  rw [natRec_sum (fun j => Nat.shiftLeft (Nat.mod (Nat.div m (Nat.pow 3 j)) 3) (Nat.mul 6 j))]
+  rw [PK.natRec_sum (fun j => Nat.shiftLeft (Nat.mod (Nat.div m (Nat.pow 3 j)) 3) (Nat.mul 6 j))]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [shl']
+  rw [k7_shl]
   rfl
 
 private theorem AV_eq : sumBelow 2187 35 vecRow = pk 6 (7 * 2187) av := by
   rw [sumBelow_eq _ (by norm_num), pk_rows]
   refine Finset.sum_congr rfl fun r _ => ?_
   unfold vecRow
-  rw [shl', vecOf_eq, Finset.sum_mul]
+  rw [k7_shl, vecOf_eq, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j hj => ?_
-  obtain ⟨e1, e2⟩ := dm_eq (d := 7) (i := r) (Finset.mem_range.1 hj)
+  obtain ⟨e1, e2⟩ := Ord.dm_eq (d := 7) (i := r) (Finset.mem_range.1 hj)
   unfold av
   have e : 6 * j + Nat.mul 42 r = 6 * (7 * r + j) := by
     change 6 * j + 42 * r = _
@@ -159,7 +144,7 @@ private theorem AV_eq : sumBelow 2187 35 vecRow = pk 6 (7 * 2187) av := by
 
 private theorem CMa_eq : Nat.mul 63 (rep1 42 2187) =
     pk 6 (7 * 2187) (fun t => if t % 7 = 0 then 63 else 0) := by
-  change 63 * rep1 42 2187 = _
+  rw [Nat.mul_eq]
   rw [rep1_eq (Or.inl (by norm_num)), pk_rows, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_eq_single 0]
@@ -167,7 +152,7 @@ private theorem CMa_eq : Nat.mul 63 (rep1 42 2187) =
     have e2 : (7 * i + 0) % 7 = 0 := by simp
     rw [e, e2, ite_eq_left rfl]
   · intro j hj hj0
-    rw [(dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
+    rw [(Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
   · intro h0
     exact absurd (Finset.mem_range.2 (by norm_num)) h0
 
@@ -184,23 +169,17 @@ private theorem rows6 (g : ℕ → ℕ) :
     congr 2
     ring
   · intro j hj hj6
-    rw [(dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj6, Nat.zero_mul]
+    rw [(Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj6, Nat.zero_mul]
   · intro h0
     exact absurd (Finset.mem_range.2 (by norm_num)) h0
 
 private theorem TL_eq (c : ℕ) : Nat.mul c (Nat.shiftLeft (rep1 42 2187) 36) =
     pk 42 2187 (fun _ => c * 2 ^ 36) := by
-  change c * (rep1 42 2187 <<< 36) = _
-  rw [Nat.shiftLeft_eq, rep1_pk 42 2187 (by norm_num), pk_mul, Nat.mul_comm, pk_mul]
+  rw [Nat.mul_eq, Nat.shiftLeft_eq', Nat.shiftLeft_eq, rep1_pk 42 2187 (by norm_num), pk_mul, Nat.mul_comm, pk_mul]
   exact pk_congr fun _ _ => by ring
 
 private noncomputable def prodR (a b : ℕ → ℕ) (t : ℕ) : ℕ :=
   ∑ k ∈ Finset.range 7, a (7 * (t / 7) + k) * b (7 * k + t % 7)
-
-private theorem idx_lt' {d m i j : ℕ} (hi : i < m) (hj : j < d) : d * i + j < d * m := by
-  have := Nat.mul_le_mul_left d (Nat.succ_le_of_lt hi)
-  rw [Nat.mul_succ] at this
-  omega
 
 private theorem colm_eq {m k : ℕ} {a : ℕ → ℕ} (ha : ∀ t < 7 * m, a t < 2 ^ 6) (hk : k < 7) :
     (pk 6 (7 * m) a >>> (6 * k)) &&& pk 6 (7 * m) (fun t => if t % 7 = 0 then 63 else 0) =
@@ -211,7 +190,7 @@ private theorem colm_eq {m k : ℕ} {a : ℕ → ℕ} (ha : ∀ t < 7 * m, a t <
     intro t ht h0
     have h1 := Nat.div_add_mod t 7
     have h2 : t / 7 < m := (Nat.div_lt_iff_lt_mul (by norm_num)).2 (by linarith)
-    have := idx_lt' (d := 7) h2 hk
+    have := slj_idx (d := 7) h2 hk
     rw [h0] at h1
     omega
   have hF : Fld 6 ((pk 6 (7 * m) a >>> (6 * k)) &&&
@@ -239,7 +218,7 @@ private theorem colm_eq {m k : ℕ} {a : ℕ → ℕ} (ha : ∀ t < 7 * m, a t <
   · have e2 : (7 * i + 0) % 7 = 0 := by simp
     rw [e2, ite_eq_left rfl, Nat.add_zero]
   · intro j hj hj0
-    rw [(dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
+    rw [(Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
   · intro h0
     exact absurd (Finset.mem_range.2 (by norm_num)) h0
 
@@ -269,7 +248,7 @@ private theorem mulUm_pk {m : ℕ} {a b : ℕ → ℕ} (ha : ∀ t < 7 * m, a t 
     _ = _ := by
         rw [pk_rows]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj => ?_
-        obtain ⟨e1, e2⟩ := dm_eq (d := 7) (i := i) (Finset.mem_range.1 hj)
+        obtain ⟨e1, e2⟩ := Ord.dm_eq (d := 7) (i := i) (Finset.mem_range.1 hj)
         unfold prodR
         rw [e1, e2, Finset.sum_mul]
 
@@ -288,8 +267,7 @@ private theorem Y_eq {nn : ℕ → ℕ} (hnn : ∀ t, nn t < 3) :
       pk 6 (7 * 2187) (fun t => prodR av nn t % 3) := by
   have hL : rep1 6 15309 = pk 6 (7 * 2187) (fun _ => 1) := rep1_pk 6 _ (by norm_num)
   have hH : Nat.mul 32 (rep1 6 15309) = pk 6 (7 * 2187) (fun _ => 2 ^ (6 - 1)) := by
-    change 32 * _ = _
-    rw [hL, Nat.mul_comm, pk_mul]
+    rw [Nat.mul_eq, hL, Nat.mul_comm, pk_mul]
     exact pk_congr fun _ _ => by norm_num
   have hRM : RM = 2 ^ 42 - 1 := by decide +kernel
   rw [hH, hL, CMa_eq, AV_eq, hRM,
@@ -303,8 +281,7 @@ private theorem F1_eq {y : ℕ → ℕ} (hy : ∀ t, y t < 3) :
     Nat.land (Nat.add (pk 6 (7 * 2187) y) (Nat.mul 31 (rep1 6 15309))) (Nat.mul 32 (rep1 6 15309)) =
       pk 6 (7 * 2187) (fun t => if y t = 0 then 0 else 1) * 2 ^ 5 := by
   have hL : rep1 6 15309 = pk 6 (7 * 2187) (fun _ => 1) := rep1_pk 6 _ (by norm_num)
-  change (pk 6 (7 * 2187) y + 31 * rep1 6 15309) &&& (32 * rep1 6 15309) = _
-  rw [hL, Nat.mul_comm 31, Nat.mul_comm 32, pk_mul, pk_mul, pk_add, pk_mul]
+  rw [Nat.land_eq, Nat.add_eq, Nat.mul_eq, Nat.mul_eq, hL, Nat.mul_comm 31, Nat.mul_comm 32, pk_mul, pk_mul, pk_add, pk_mul]
   refine pk_of_fld (w := 6) (n := 7 * 2187) (g := fun t => (if y t = 0 then 0 else 1) * 2 ^ 5)
     (by norm_num) (fld_congr (fld_and (fld_pk (n := 7 * 2187)
     (g := fun t => y t + 1 * 31) fun t _ => by have := hy t; norm_num; omega)
@@ -428,7 +405,7 @@ private theorem fc_eq {z : ℕ → ℕ} (hz : ∀ r, z r ≤ 1) :
   have hRM : RM = 2 ^ 42 - 1 := by decide +kernel
   have land' : ∀ a b : ℕ, Nat.land a b = a &&& b := fun _ _ => rfl
   have mul' : ∀ a b : ℕ, Nat.mul a b = a * b := fun _ _ => rfl
-  rw [land', mul', shr', hRM, Nat.and_two_pow_sub_one_eq_mod, rep1_pk 42 _ (by norm_num),
+  rw [land', mul', sh_div, hRM, Nat.and_two_pow_sub_one_eq_mod, rep1_pk 42 _ (by norm_num),
     pk_mul_pk]
   have hb : ∀ s, (∑ i ∈ Finset.range 2187, ∑ j ∈ Finset.range 2187,
       if i + j = s then z i * 1 else 0) ≤ 2187 := by
@@ -454,12 +431,12 @@ private theorem fc_eq {z : ℕ → ℕ} (hz : ∀ r, z r ≤ 1) :
 private theorem prodR_cast {nn : ℕ → ℕ} (r i : ℕ) (_hr : r < 2187) (hi : i < 7) :
     ((prodR av nn (7 * r + i) % 3 : ℕ) : ZMod 3) =
       ∑ k : Fin 7, vrow r k * ((nn (7 * k.val + i) : ℕ) : ZMod 3) := by
-  obtain ⟨e1, e2⟩ := dm_eq (d := 7) (i := r) hi
+  obtain ⟨e1, e2⟩ := Ord.dm_eq (d := 7) (i := r) hi
   unfold prodR
   rw [ZMod.natCast_mod, e1, e2, Nat.cast_sum, Finset.sum_range (fun k =>
     ((av (7 * r + k) * nn (7 * k + i) : ℕ) : ZMod 3))]
   refine Finset.sum_congr rfl fun k _ => ?_
-  obtain ⟨f1, f2⟩ := dm_eq (d := 7) (i := r) k.isLt
+  obtain ⟨f1, f2⟩ := Ord.dm_eq (d := 7) (i := r) k.isLt
   rw [Nat.cast_mul]
   unfold av vrow
   rw [f1, f2]
@@ -481,7 +458,7 @@ private theorem cnt_zero {nn : ℕ → ℕ} {N : ℕ} (hN : N = pk 6 (7 * 7) nn)
     rw [h2, Nat.cast_zero] at h3
     rw [Pi.zero_apply, vecMul, dotProduct, h3]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [hN, mat7_apply, lane_pk hnn (idx_lt k.isLt i.isLt)]
+    rw [hN, mat7_apply, lane_pk hnn (lt_mul_of_lt k.isLt i.isLt)]
   · intro h i hi
     have h3 := prodR_cast (nn := nn) r i hr (Finset.mem_range.1 hi)
     have h4 := congrFun h ⟨i, Finset.mem_range.1 hi⟩
@@ -489,7 +466,7 @@ private theorem cnt_zero {nn : ℕ → ℕ} {N : ℕ} (hN : N = pk 6 (7 * 7) nn)
     have h5 : ((prodR av nn (7 * r + i) % 3 : ℕ) : ZMod 3) = 0 := by
       rw [h3, ← h4]
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [hN, mat7_apply, lane_pk hnn (idx_lt k.isLt (Finset.mem_range.1 hi))]
+      rw [hN, mat7_apply, lane_pk hnn (lt_mul_of_lt k.isLt (Finset.mem_range.1 hi))]
     have h6 : prodR av nn (7 * r + i) % 3 = 0 := by
       have := congrArg ZMod.val h5
       rwa [ZMod.val_natCast, ZMod.val_zero, Nat.mod_mod] at this
@@ -538,7 +515,7 @@ private theorem F1_eq' {y : ℕ → ℕ} (hy : ∀ t, y t < 3) :
 
 private theorem S_eq (fl : ℕ → ℕ) :
     Nat.shiftRight (pk 6 (7 * 2187) fl * 2 ^ 5) 5 = pk 6 (7 * 2187) fl := by
-  rw [shr', Nat.mul_div_cancel _ (by norm_num)]
+  rw [sh_div, Nat.mul_div_cancel _ (by norm_num)]
 
 private theorem E_eq' {fl : ℕ → ℕ} (hfl : ∀ t, fl t ≤ 1) :
     Nat.land (Nat.mul (pk 6 (7 * 2187) fl) LV7) (Nat.mul 63 (Nat.shiftLeft (rep1 42 2187) 36)) =
@@ -551,30 +528,19 @@ private theorem Z_eq' {cn : ℕ → ℕ} (hcn : ∀ r, cn r ≤ 7) :
         (Nat.mul 32 (Nat.shiftLeft (rep1 42 2187) 36)))) 41 =
       pk 42 2187 (zzF cn) := Z_eq hcn
 
-private theorem ble_true {a b : ℕ} (h : a ≤ b) : Nat.ble a b = true := by
-  rw [Nat.ble_eq]
-  exact h
-
-private theorem ble_false {a b : ℕ} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  cases e : Nat.ble a b with
-  | false => rfl
-  | true =>
-    rw [Nat.ble_eq] at e
-    exact absurd e h
-
 private theorem contrib_tail (Z c : ℕ) : Nat.add (Nat.add 0 Z)
     (Nat.add (Bool.rec (motive := fun _ => ℕ) 0 (Nat.shiftLeft Z 21) (Nat.ble 243 c))
       (Bool.rec (motive := fun _ => ℕ) (Nat.shiftLeft 1 91854) 0 (Nat.ble c 243))) =
     Z + ((if 243 ≤ c then Z * 2 ^ 21 else 0) + (if c ≤ 243 then 0 else 2 ^ 91854)) := by
-  rw [shl', shl', Nat.one_mul]
+  rw [k7_shl, k7_shl, Nat.one_mul]
   by_cases h1 : 243 ≤ c <;> by_cases h2 : c ≤ 243
   · rw [ite_eq_left h1, ite_eq_left h2, ble_true h1, ble_true h2]
     dsimp only
     simp only [Nat.add_eq, Nat.zero_add, Nat.add_zero]
-  · rw [ite_eq_left h1, ite_eq_right h2, ble_true h1, ble_false h2]
+  · rw [ite_eq_left h1, ite_eq_right h2, ble_true h1, ble_ne h2]
     dsimp only
     simp only [Nat.add_eq, Nat.zero_add]
-  · rw [ite_eq_right h1, ite_eq_left h2, ble_false h1, ble_true h2]
+  · rw [ite_eq_right h1, ite_eq_left h2, ble_ne h1, ble_true h2]
     dsimp only
     simp only [Nat.add_eq, Nat.zero_add, Nat.add_zero]
   · omega

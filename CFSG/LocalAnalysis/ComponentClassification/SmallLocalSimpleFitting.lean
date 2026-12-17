@@ -30,7 +30,7 @@ theorem simple_generalized_fitting_self_local (G : Type*) [Group G] [IsSimpleGro
   have hP : Group.IsPerfect G := ⟨Helpers.commutator_eq_top G hG⟩
   have hQ : CFSG.Open.IsQuasisimple G := Quasisimple.simple_of_perfect G
   have hcomp : CFSG.Open.IsComponentOf (⊤ : Subgroup G) ⊤ :=
-    ⟨le_rfl, .refl ⊤, Components.quasisimple_of_equiv topEquiv hQ⟩
+    ⟨le_rfl, .refl ⊤, Open.IsQuasisimple.of_mulEquiv topEquiv hQ⟩
   have hlayer : Layer.subgroup G = ⊤ := top_unique (Layer.component_le hcomp)
   refine ⟨hP, hQ, hcomp, hlayer, ?_⟩
   change Fitting.subgroup G ⊔ Layer.subgroup G = ⊤

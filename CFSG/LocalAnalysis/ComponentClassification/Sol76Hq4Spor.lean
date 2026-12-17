@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Reduction
 public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Cyc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -49,8 +51,8 @@ theorem eq_of_center_involution_of_sporadic (hB : EvenSporadicStandard.CentralTw
   by_cases hs : s = .M22
   · have : IsCyclic (center (Q ⧸ N)) := hM22 hs
     apply huv'
-    have := eq_of_involution_of_isCyclic (C := center (Q ⧸ N)) (x := ⟨u', hu'⟩)
-      (y := ⟨v', hv'⟩) (Subtype.ext hu2') (Subtype.ext hv2')
+    have := eq_of_mul_self_eq_one_of_isCyclic (G := center (Q ⧸ N)) (a := ⟨u', hu'⟩)
+      (b := ⟨v', hv'⟩) (Subtype.ext hu2') (Subtype.ext hv2')
       (fun h => hu1' (congrArg Subtype.val h)) (fun h => hv1' (congrArg Subtype.val h))
     exact congrArg Subtype.val this
   · have hle : EvenSporadicStandard.twoPartBound s ≤ 2 := by

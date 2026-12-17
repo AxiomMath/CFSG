@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74L38Spin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem connected_of_normalizes {T P : Subgroup (spinGroup (quadOdd 3 K))}
     (hT : IsSylowIn 2 T (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))))
     (hP : IsPGroup 2 P) (hTP : T ≤ P) (hnorm : ∀ x ∈ P, ∀ y ∈ T, x * y * x⁻¹ ∈ T) :
     ∀ U V : FourSub P, Relation.ReflTransGen (FourAdj P) U V := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨hzz, hz1, hzc, htt, ht1, htc, -, -, -, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨hzT, htT⟩ := spinZ_mem_of_isSylowIn hp hp2 hK hT
   have hztne : spinZ K ≠ tSeven K := fun h => htc (h ▸ hzc)
@@ -42,8 +43,8 @@ theorem connected_of_normalizes {T P : Subgroup (spinGroup (quadOdd 3 K))}
       hww hwV hcomm
     refine ⟨four (spinZ K) v hzz hvv (hcz v) ⊔ zpowers w,
       sup_le (four_le (hTP hzT) hvP) (zpowers_le.mpr hwP), hE, ?_, le_sup_left,
-      four_le (ha := hzz) (hb := hww) (hab := hcz w) (mem_sup_left left_mem_four)
-        (mem_sup_right (mem_zpowers w))⟩
+      four_le (ha := hzz) (hb := hww) (hab := hcz w) (Subgroup.mem_sup_left left_mem_four)
+        (Subgroup.mem_sup_right (mem_zpowers w))⟩
     rw [hEcard, card_four hzz hvv (hcz v) hz1 hv1 (Ne.symm hvz)]
   have hinT : ∀ (v : spinGroup (quadOdd 3 K)) (hvP : v ∈ P) (hvv : v * v = 1) (hv1 : v ≠ 1)
       (hvz : v ≠ spinZ K), v ∈ T →
@@ -107,9 +108,9 @@ theorem connected_of_normalizes {T P : Subgroup (spinGroup (quadOdd 3 K))}
       omega
     have hUeq := eq_four hUab hU4 hzU hvU hz1 hv1 (Ne.symm hvz)
     have heq : (⟨U, hUP, hUab, hU4⟩ : FourSub P) =
-        mk v (hUP hvU) (mul_self_eq_one_of_isElemAbelian hUab hvU) hv1 hvz := Subtype.ext hUeq
+        mk v (hUP hvU) (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hUab hvU) hv1 hvz := Subtype.ext hUeq
     rw [heq]
-    exact hall v (hUP hvU) (mul_self_eq_one_of_isElemAbelian hUab hvU) hv1 hvz
+    exact hall v (hUP hvU) (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hUab hvU) hv1 hvz
   · obtain ⟨v, hvU, hv1⟩ : ∃ v ∈ U, v ≠ 1 := by
       by_contra hcon
       push Not at hcon
@@ -118,12 +119,12 @@ theorem connected_of_normalizes {T P : Subgroup (spinGroup (quadOdd 3 K))}
       rw [hU4, Subgroup.card_bot] at h
       omega
     have hvz : v ≠ spinZ K := fun h => hzU (h ▸ hvU)
-    have hvv := mul_self_eq_one_of_isElemAbelian hUab hvU
+    have hvv := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hUab hvU
     obtain ⟨hE, hEcard⟩ := isElemAbelian_sup_zpowers hUab hzz hzU fun c _ => (hcz c).symm
     refine Relation.ReflTransGen.head ⟨U ⊔ zpowers (spinZ K),
       sup_le hUP (zpowers_le.mpr (hTP hzT)), hE, ?_, le_sup_left,
-      four_le (ha := hzz) (hb := hvv) (hab := hcz v) (mem_sup_right (mem_zpowers _))
-        (mem_sup_left hvU)⟩ (hall v (hUP hvU) hvv hv1 hvz)
+      four_le (ha := hzz) (hb := hvv) (hab := hcz v) (Subgroup.mem_sup_right (mem_zpowers _))
+        (Subgroup.mem_sup_left hvU)⟩ (hall v (hUP hvU) hvv hv1 hvz)
     rw [hEcard, hU4]
 
 theorem spin_sylow_connected [Finite (spinGroup (quadOdd 3 K))]
@@ -167,7 +168,7 @@ theorem spin_sylow_connected [Finite (spinGroup (quadOdd 3 K))]
     fun x hx y hy => conj_mem_of_card_sylow hT P₀ hTP₀ ho hcard hx hy
   obtain ⟨E, hET, hE, hE8⟩ := exists_eight_le hp hp2 hK h5 hT
   have hrank : 3 ≤ Open.pRank 2 (P₀ : Subgroup (spinGroup (quadOdd 3 K))) :=
-    le_pRank_of_le (hET.trans hTP₀) hE hE8
+    OddStandard.SmallF3.Omega.ffOutFFRankAutRed_le_pRank (hET.trans hTP₀) hE hE8
   refine ⟨connected_of_mulEquiv (Sylow.equiv P₀ P) hconn, ?_⟩
   rw [← CFSG.RankThreeEvenClassification.Helpers.pRank_eq_of_subgroup_equiv 2 Nat.prime_two _ _
     (Sylow.equiv P₀ P)]

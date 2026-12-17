@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDTwDFieldFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -178,7 +180,7 @@ theorem exists_inv_singular {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [← hSE g hgE v, hv]
     obtain ⟨Y₁, hY₁0, hY₁E, hY₁G, hY₁Q⟩ := ih a' (by omega) (fixedSpace g) (by omega)
       (Q.comp (fixedSpace g).subtype)
-      (nondeg_comp (fixedSpace_nondeg hQ hpK (hQE g hgE) (hpow g hgE)))
+      (LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' (fixedSpace_nondeg hQ hpK (hQE g hgE) (hpow g hgE)))
       (resHom E (fixedSpace g) hEU').range hEU.comm hEU.pow
       (by rintro _ ⟨t, rfl⟩ v; exact hQE t t.2 v) hEUcard (S.restrict (fixedSpace g) hfix)
       (by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrComp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,23 +48,6 @@ theorem fj_isQuasisimple_coverDerived {ρ : A →* P} (hρ : Function.Surjective
     ((commutator ↥(J.comap ρ)).equivMapOfInjective (J.comap ρ).subtype
       (J.comap ρ).subtype_injective) h1
 
-private theorem fj_commutator_mul_central {a b u v : A} (hu : u ∈ center A) (hv : v ∈ center A) :
-    ⁅a * u, b * v⁆ = ⁅a, b⁆ := by
-  have hu' : ∀ g : A, g * u = u * g := Subgroup.mem_center_iff.mp hu
-  have hv' : ∀ g : A, g * v = v * g := Subgroup.mem_center_iff.mp hv
-  have cu : ∀ g : A, u * g * u⁻¹ = g := fun g => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (hu' g).symm
-  have cv : ∀ g : A, v * g * v⁻¹ = g := fun g => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (hv' g).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * u * (b * v) * (a * u)⁻¹ * (b * v)⁻¹
-      = (a * (u * (b * v) * u⁻¹) * a⁻¹) * (b * v)⁻¹ := by group
-    _ = (a * (b * v) * a⁻¹) * (b * v)⁻¹ := by rw [cu]
-    _ = a * b * (v * a⁻¹ * v⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [cv]
-
 theorem fj_coverDerived_le_fixSub {ρ : A →* P} {σ : MulAut A} {β : MulAut P}
     (hker : ρ.ker ≤ center A) (hσβ : ∀ a, ρ (σ a) = β (ρ a)) {J : Subgroup P}
     (hJ : J ≤ fixSub β) : coverDerived ρ J ≤ fixSub σ := by
@@ -84,7 +68,7 @@ theorem fj_coverDerived_le_fixSub {ρ : A →* P} {σ : MulAut A} {β : MulAut P
   calc ⁅σ (a : A), σ (b : A)⁆
       = ⁅(a : A) * ((a : A)⁻¹ * σ (a : A)), (b : A) * ((b : A)⁻¹ * σ (b : A))⁆ := by
         rw [mul_inv_cancel_left, mul_inv_cancel_left]
-    _ = ⁅(a : A), (b : A)⁆ := fj_commutator_mul_central (hcen a a.2) (hcen b b.2)
+    _ = ⁅(a : A), (b : A)⁆ := sd_commutator_mul_central (hcen a a.2) (hcen b b.2)
 
 theorem fj_isComponentIn_coverDerived {ρ : A →* P} (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ center A) {σ : MulAut A} {β : MulAut P} (hσβ : ∀ a, ρ (σ a) = β (ρ a))

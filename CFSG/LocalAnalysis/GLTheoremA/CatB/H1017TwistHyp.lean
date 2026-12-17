@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017SylowQ
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1114
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem noTwist_of_hyperCent {r : ℕ} (hr : 1 ≤ r)
     have haD : ∀ b ∈ E, b ∈ Subgroup.centralizer (D : Set K) := fun b hb => by
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact comm_of_isElemAbelian' hE (hDE hd) hb
+      exact IsElemAbelian.comm hE (hDE hd) hb
     have hN : E ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (D : Set K) : Subgroup K) :
         Set K) := by
       intro b hb
@@ -83,21 +84,6 @@ theorem noTwist_of_hyperCent {r : ℕ} (hr : 1 ≤ r)
   have hTE : T ≤ Subgroup.centralizer (E : Set K) :=
     hgen.trans (iSup₂_le fun D hD => hcent D hD)
   exact (Subgroup.mem_centralizer_iff.1 (hTE ht) e heE)
-
-omit [Finite K] in
-theorem conj_mem_centerInf_of_normalizer {T : Subgroup K} {e : K}
-    (he : e ∈ Subgroup.normalizer (T : Set K)) {z : K}
-    (hz : z ∈ T ⊓ Subgroup.centralizer (T : Set K)) :
-    e * z * e⁻¹ ∈ T ⊓ Subgroup.centralizer (T : Set K) := by
-  refine ⟨(Subgroup.mem_normalizer_iff.1 he z).1 hz.1, Subgroup.mem_centralizer_iff.2 ?_⟩
-  intro y hy
-  have hy' : e⁻¹ * y * e ∈ T := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ he) y).1 hy
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.1 hz.2 _ hy'
-  calc y * (e * z * e⁻¹) = e * ((e⁻¹ * y * e) * z) * e⁻¹ := by group
-    _ = e * (z * (e⁻¹ * y * e)) * e⁻¹ := by rw [hc]
-    _ = e * z * e⁻¹ * y := by group
 
 theorem exists_central_involution_split {T : Subgroup K} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
     {e : K} (he3 : e ^ 3 = 1) (he : e ∈ Subgroup.normalizer (T : Set K)) :
@@ -129,9 +115,9 @@ theorem exists_central_involution_split {T : Subgroup K} (hT : IsPGroup 2 T) (hT
   · exact Or.inl ⟨v, v.2, hvo, hfix⟩
   have hcomm : ∀ {a b : K}, a ∈ Z → b ∈ Z → a * b = b * a := fun ha hb =>
     (Subgroup.mem_centralizer_iff.1 hb.2 _ ha.1)
-  have hv1 : e * (v : K) * e⁻¹ ∈ Z := conj_mem_centerInf_of_normalizer he v.2
+  have hv1 : e * (v : K) * e⁻¹ ∈ Z := conj_mem_inf_centralizer_self he v.2
   have hv2 : e ^ 2 * (v : K) * (e ^ 2)⁻¹ ∈ Z :=
-    conj_mem_centerInf_of_normalizer (Subgroup.pow_mem _ he 2) v.2
+    conj_mem_inf_centralizer_self (Subgroup.pow_mem _ he 2) v.2
   set w := (v : K) * (e * v * e⁻¹) * (e ^ 2 * v * (e ^ 2)⁻¹) with hw
   have hwZ : w ∈ Z := Subgroup.mul_mem _ (Subgroup.mul_mem _ v.2 hv1) hv2
   have hsq : ∀ {a : K}, a ∈ Z → a ^ 2 = 1 → ∀ {b : K}, b ∈ Z → b ^ 2 = 1 → (a * b) ^ 2 = 1 :=

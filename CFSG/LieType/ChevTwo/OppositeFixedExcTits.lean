@@ -86,11 +86,11 @@ theorem oppositeFixed_of_titsModel {S : Type} [Group S] (h : ReeTitsModel S .Tit
     ((MulEquiv.subgroupCongr (reeFixedGroup_eq_map_reeFixed ReeTag.F4 K 0)).trans
       ((reeFixed ReeTag.F4 K 0).equivMapOfInjective _ Subtype.val_injective).symm))
   let e1 : S ≃* ↥(commutator ↥(reeFixed ReeTag.F4 K 0)) :=
-    e'.trans ((QuotientGroup.quotientMulEquivOfEq (CFSG.Sporadic.Schreier.Tits.center_commutator_reeFixed hK2)).trans
+    e'.trans ((QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2)).trans
       QuotientGroup.quotientBot)
   have hT : OppositeFixed ↥(commutator ↥(reeFixed ReeTag.F4 K 0)) := by
     refine oppositeFixed_of_normal (commutator ↥(reeFixed ReeTag.F4 K 0))
-      (CFSG.Sporadic.Schreier.Tits.center_commutator_reeFixed hK2) ?_ ?_
+      (LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2) ?_ ?_
     · intro α hα
       have hα' : Odd (orderOf (MulAut.congr e1.symm α)) := by
         rwa [MulEquiv.orderOf_eq]

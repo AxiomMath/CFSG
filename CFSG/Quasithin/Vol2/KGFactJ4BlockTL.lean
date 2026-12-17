@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.C31.J4NP.Plane
 public import CFSG.Quasithin.Vol2.KGFactJ4BlockC
 public import CFSG.Quasithin.Vol2.KGFactJ4L5NSD
 public import CFSG.Quasithin.Vol2.KGFactJ4L5NSDB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -21,7 +23,7 @@ theorem le_conj_M4_of_twoLocal
     (h31 : 31 ∣ Nat.card X) :
     ∃ g : J, X ≤ CFSG.Quasithin.KGJ4.M4.map (MulAut.conj g).toMonoidHom := by
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have : Fact (Nat.Prime 31) := ⟨by norm_num⟩
   have hcz : Nat.card ↥(Subgroup.centralizer ({CFSG.Quasithin.J4Loc.z0} : Set J)) =
       21799895040 := CFSG.Sporadic.J4.QT2.card_centralizer_z0 hF
@@ -29,7 +31,7 @@ theorem le_conj_M4_of_twoLocal
   rcases hg with h | h | h | h
   · exfalso
     have := h31.trans (Subgroup.card_dvd_of_le (hXP.trans h))
-    rw [card_map_conj, card_Hj hF] at this
+    rw [card_map_conj, J4Facts.cardHj hF] at this
     norm_num at this
   · exfalso
     have := h31.trans (Subgroup.card_dvd_of_le (hXP.trans h))
@@ -73,10 +75,6 @@ theorem normalizer_M4_tl :
     CFSG.ASVolI.burnsideJ4NP_normalizer_F4] at h1
   exact h1
 
-theorem centralizer_F4_tl :
-    Subgroup.centralizer (F4 j4Facts.mat chkF_true : Set J) = F4 j4Facts.mat chkF_true :=
-  CFSG.ASVolI.burnsideJ4NP_centralizer_F4
-
 theorem blockConcl_M4_tl :
     BlockConcl CFSG.Quasithin.KGJ4.M4 := by
   have hO := pCoreOf_M4 j4Facts.mat chkF_true CFSG.Quasithin.J4M4Card.card_M4
@@ -84,7 +82,7 @@ theorem blockConcl_M4_tl :
   obtain ⟨h1, h2, h3, h5, h6⟩ := x_facts (isPGroup_F4 j4Facts.mat chkF_true) hx3 h4
   refine ⟨normalizer_M4_tl, ?_, ?_, x, hxM, hx3, ?_⟩
   · rw [hO]
-    exact centralizer_F4_tl
+    exact CFSG.ASVolI.burnsideJ4NP_centralizer_F4
   · rw [hO]
     exact m4_min j4Facts.mat chkF_true
   · rw [hO]
@@ -136,7 +134,7 @@ theorem exists_hom_map_eq_tl
       rw [Nat.card_congr e'.toEquiv]
       simp
     have hcB' : Nat.card B = 10239344640 := by
-      rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, F420.card_of_l52 hNQ, hcN]
+      rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, StatedAPI.card_of_statedClassicalModel_psl_five_two hNQ, hcN]
       norm_num
     have hcN₁ : Nat.card ↥((N.map B.subtype).map φ) = 2 ^ 10 := by
       rw [Subgroup.card_map_of_injective hφ.1,
@@ -163,7 +161,7 @@ theorem exists_hom_map_eq_tl
         group
       rw [e1]
       exact hm
-    · rw [G443J4.L52.card_map_conj, hcB, hcB', CFSG.Quasithin.J4M4Card.card_M4]
+    · rw [card_map_conj, hcB, hcB', CFSG.Quasithin.J4M4Card.card_M4]
 
 theorem j4BlockFacts_of_tl
     (hTL : CFSG.Quasithin.KGJ4.J4TwoLocalsKW) : J4BlockFacts := by
@@ -204,7 +202,7 @@ theorem j4L5BlockNotSelfDual_of_tl
       obtain ⟨e'⟩ := hNE
       rw [Nat.card_congr e'.toEquiv]
       simp
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, F420.card_of_l52 hNQ, hcN]
+    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Open.StatedAPI.card_of_statedClassicalModel_psl_five_two hNQ, hcN]
     norm_num
   have hcX : Nat.card ↥X = Nat.card ↥B := by
     rw [← hXB, Subgroup.card_map_of_injective K.subtype_injective]
@@ -212,7 +210,7 @@ theorem j4L5BlockNotSelfDual_of_tl
     rcases hfX with h | h
     · exfalso
       have h1 : Nat.card ↥(X.map f) = Nat.card ↥X := Subgroup.card_map_of_injective hf.1
-      rw [h, card_Hj j4Facts, hcX, hcB] at h1
+      rw [h, J4Facts.cardHj j4Facts, hcX, hcB] at h1
       norm_num at h1
     · exact h
   have hQK : (pCoreOf 2 X).map K.subtype = pCoreOf 2 B := by
@@ -272,7 +270,7 @@ theorem j4L5BlockNotSelfDual_of_tl
           Matrix.mul_one]
       rw [← h4, ← h3, Matrix.mul_one, hPQ]
   have hker : CFSG.pCore 2 ↥B ≤ ρ.ker := fun b hb =>
-    (hρker b).mpr ((mem_pCore_iff_mem_pCoreOf b).mp hb)
+    (hρker b).mpr ((szN4_mem_pCore_iff b).mp hb)
   have hord : orderOf (ρ y) = 31 := by
     have hinj : Function.Injective (QuotientGroup.lift (CFSG.pCore 2 ↥B) ρ hker) := by
       rw [injective_iff_map_eq_one]
@@ -280,7 +278,7 @@ theorem j4L5BlockNotSelfDual_of_tl
       obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective q
       rw [QuotientGroup.lift_mk] at hq
       exact (QuotientGroup.eq_one_iff b).mpr
-        ((mem_pCore_iff_mem_pCoreOf b).mpr ((hρker b).mp hq))
+        ((szN4_mem_pCore_iff b).mpr ((hρker b).mp hq))
     have h1 : ρ y = QuotientGroup.lift (CFSG.pCore 2 ↥B) ρ hker (y : ModO2 B) :=
       (QuotientGroup.lift_mk _ _ _).symm
     rw [h1, orderOf_injective _ hinj, hy, MulEquiv.orderOf_eq, orderOf_singer5]

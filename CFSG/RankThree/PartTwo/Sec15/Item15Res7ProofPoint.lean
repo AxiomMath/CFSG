@@ -54,7 +54,7 @@ theorem le_delta_of_map_eq_centralizer
   set H := delta A (lB A) Z with hHdef
   have hHZ : H ≤ Z := delta_le Z
   have hLN : L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hLc.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hLc.trans (ggCentralizer_le_normalizer_zpowers c)
   have hmem : ∀ R : Subgroup G, R ≤ Z → IsPGroup 2 R → A ≤ Subgroup.normalizer (R : Set G) →
       R ≤ H := by
     intro R hRZ hR2 hAR
@@ -69,7 +69,7 @@ theorem le_delta_of_map_eq_centralizer
       (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩).1 hRZ
   have hθH : Z ⊓ inSubgroup (aschbacherSolvableCore 3) L ≤ H :=
     hmem _ inf_le_left ((hθ2.map L.subtype).to_le inf_le_right)
-      (Late.le_normalizer_inf hAZ (hD.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta L)))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAZ (hD.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta L)))
   set H₀ := (H.subgroupOf L).map π with hH₀
   set z : ↥L ⧸ θ := π ⟨d, hdL⟩ with hz
   have hd3 : d ^ 3 = 1 := hA.1.2 d hdA
@@ -101,7 +101,7 @@ theorem le_delta_of_map_eq_centralizer
     set R := Z ⊓ (W.comap π).map L.subtype with hR
     have hR2 : IsPGroup 2 R := (isPGroup_map_comap π hW2 hker).to_le inf_le_right
     have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
-      Late.le_normalizer_inf hAZ
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAZ
         (hAinv _ (Subgroup.map_subtype_le _) (inf_le_normalizer_map_comap π hWA))
     have hRH := hmem R inf_le_left hR2 hAR
     intro w hw

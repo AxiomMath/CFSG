@@ -12,15 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule
 
 namespace GGHalfCtx
 
-private theorem ggHalfGraphE6_one_add_one_f2 : (1 : F2) + 1 = 0 := by
-  have h2 : (2 : F2) = 0 := CFSG.StandardType.GGHalf.gf2_two
-  linear_combination h2
-
-private theorem ggHalfGraphE6_tv_self {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) * SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, ggHalfGraphE6_one_add_one_f2]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
 private theorem ggHalfGraphE6_transvection_ne_one {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
     SpecialLinearGroup.transvection hij (1 : F2) ≠ 1 := by
   intro h
@@ -49,7 +40,7 @@ private theorem ggHalfGraphE6_omegaBlock_eq_tv (k : Fin 5) :
   have hxyx : weylRep 5 F2 k = x * y * x := by
     rw [weylRep_eq_slPerm]
     rw [slPerm_swap_eq_transvections gf2_two hkj, ← hx, ← hy]
-  have hxx : x * x = 1 := ggHalfGraphE6_tv_self hkj
+  have hxx : x * x = 1 := GGHalf.transvection_self_mul hkj
   calc omegaBlock 5 k
       = weylRep 5 F2 k *
           SpecialLinearGroup.transvection
@@ -83,55 +74,20 @@ private theorem ggHalfGraphE6_lab_surj {b : GGHalfBlk} {a : Fin 8} (ha : b.Lab a
     simp only [GGHalfBlk.lab, GGHalfBlk.off, Fin.val_mk]
     omega
 
-private theorem ggHalfGraphE6_f2_eq_zero_or_one (z : F2) : z = 0 ∨ z = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    have := GaloisField.card 2 1 (by omega)
-    simpa using this
-  by_cases hz : z = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq z hz).trans (huniq 1 one_ne_zero).symm)
-
-private theorem ggHalfGraphE6_closure_xm_eq_top
-    {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type*) [Field k] :
-    Subgroup.closure {g | ∃ (i : Fin τ.rank) (c : k),
-      g = hV.xm k (Pi.single i 1) c ∨ g = hV.xm k (-Pi.single i 1) c} = ⊤ := by
-  set S := Subgroup.closure {g | ∃ (i : Fin τ.rank) (c : k),
-      g = hV.xm k (Pi.single i 1) c ∨ g = hV.xm k (-Pi.single i 1) c}
-  have hn : ∀ i, hV.nm k i ∈ S := fun i =>
-    mul_mem (mul_mem (Subgroup.subset_closure ⟨i, _, Or.inl rfl⟩)
-      (Subgroup.subset_closure ⟨i, _, Or.inr rfl⟩)) (Subgroup.subset_closure ⟨i, _, Or.inl rfl⟩)
-  have hx : ∀ γ, IsRoot τ γ → ∀ c : k, hV.xm k γ c ∈ S := by
-    intro γ hγ
-    induction hγ with
-    | basis j => exact fun c => Subgroup.subset_closure ⟨j, c, Or.inl rfl⟩
-    | @reflect i v hv ih =>
-      intro c
-      obtain ⟨σ, hσ, h⟩ := hV.nm_conj_xm k hv i
-      have e : hV.xm k (reflect τ i v) c = hV.nm k i * hV.xm k v (σ * c) * (hV.nm k i)⁻¹ := by
-        rw [h, ← mul_assoc, hσ.mul_self, one_mul]
-      rw [e]
-      exact mul_mem (mul_mem (hn i) (ih _)) (inv_mem (hn i))
-  rw [eq_top_iff, ← hV.iSup_rootGroup k]
-  refine iSup₂_le fun γ hγ => ?_
-  intro g hg
-  obtain ⟨c, rfl⟩ := (hV.mem_rootGroup k).1 hg
-  exact hx γ hγ c
-
 private theorem ggHalfGraphE6_closure_simpleRoot_eq_top :
     Subgroup.closure {g : GGE6Two | ∃ i : Fin (Tag.rank .E6),
       g = ggE6x (GGHalfE6Model.simpleRoot i) ∨
         g = ggE6x (-(GGHalfE6Model.simpleRoot i))} = ⊤ := by
-  have h := ggHalfGraphE6_closure_xm_eq_top
+  have h := LieType.Steinberg.Isogeny.closure_xm_simple_eq_top
     (CFSG.LieType.Steinberg.Minuscule.e6Data_valid) (GaloisField 2 1)
   rw [eq_top_iff, ← h, Subgroup.closure_le]
   rintro z ⟨i, c, hz⟩
   rcases hz with rfl | rfl
-  · rcases ggHalfGraphE6_f2_eq_zero_or_one c with rfl | rfl
+  · rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · rw [CFSG.LieType.Steinberg.Minuscule.e6Data_valid.xm_zero]
       exact one_mem _
     · exact Subgroup.subset_closure ⟨i, Or.inl rfl⟩
-  · rcases ggHalfGraphE6_f2_eq_zero_or_one c with rfl | rfl
+  · rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · rw [CFSG.LieType.Steinberg.Minuscule.e6Data_valid.xm_zero]
       exact one_mem _
     · exact Subgroup.subset_closure ⟨i, Or.inr rfl⟩
@@ -147,15 +103,6 @@ private theorem ggHalfGraphE6_neg_mem_Y {m : GGHalfE6Model} {b : GGHalfBlk} {r :
     (hr : r ∈ m.Y b) (hfr : m.FrameOK b) : -r ∈ m.Y b := by
   obtain ⟨c, d, hc, hd, hcd, rfl⟩ := hr
   exact ⟨d, c, hd, hc, hcd.symm, hfr.2.1 c d hc hd hcd⟩
-
-private theorem ggHalfGraphE6_exists_lab_frame {m : GGHalfE6Model} {b : GGHalfBlk} {r : GGE6Root}
-    (hr : r ∈ m.Y b) : ∃ c d : Fin 6, c ≠ d ∧ m.frame b (b.lab c) (b.lab d) = r := by
-  obtain ⟨c₀, d₀, hc₀, hd₀, hcd₀, hframe⟩ := hr
-  obtain ⟨c, hc⟩ := ggHalfGraphE6_lab_surj hc₀
-  obtain ⟨d, hd⟩ := ggHalfGraphE6_lab_surj hd₀
-  refine ⟨c, d, ?_, ?_⟩
-  · intro hcd; exact hcd₀ (by rw [← hc, ← hd, hcd])
-  · rw [hc, hd, hframe]
 
 private theorem ggHalfGraphE6_conj_map_le {G : Type} [Group G] {H P : Subgroup G} {g : G}
     (hg : g ∈ P) (hH : H ≤ P) : H.map (MulAut.conj g).toMonoidHom ≤ P := by
@@ -212,7 +159,7 @@ theorem exists_e6_of_graph
   have hsimple (i : Fin (Tag.rank .E6)) :
       φ (ggE6x (GGHalfE6Model.simpleRoot i)) ∈ ggG0 p B x L D J := by
     obtain ⟨b, hb, -⟩ := hm.2.2.2.2.2.2.2.2.1 i i
-    obtain ⟨c, d, hcd, hframe⟩ := ggHalfGraphE6_exists_lab_frame hb
+    obtain ⟨c, d, hcd, hframe⟩ := ggHalfGraphClosure_mem_labels hb
     rw [← hframe, hsound b c d hcd]
     exact hblockle b (MonoidHom.mem_range.mpr ⟨slE c d, rfl⟩)
   have hnegSimple (i : Fin (Tag.rank .E6)) :
@@ -220,7 +167,7 @@ theorem exists_e6_of_graph
     obtain ⟨b, hb, -⟩ := hm.2.2.2.2.2.2.2.2.1 i i
     have hnb : -(GGHalfE6Model.simpleRoot i) ∈ m.Y b :=
       ggHalfGraphE6_neg_mem_Y hb (ggHalfGraphE6_frameOK hm b)
-    obtain ⟨c, d, hcd, hframe⟩ := ggHalfGraphE6_exists_lab_frame hnb
+    obtain ⟨c, d, hcd, hframe⟩ := ggHalfGraphClosure_mem_labels hnb
     rw [← hframe, hsound b c d hcd]
     exact hblockle b (MonoidHom.mem_range.mpr ⟨slE c d, rfl⟩)
   have hrange : φ.range ≤ ggG0 p B x L D J := by
@@ -304,7 +251,7 @@ theorem exists_e6_of_graph
         exact transvection_mem_slOn hcd 1 hc hd
       · rw [slOn, Subgroup.closure_le]
         rintro t ⟨a, b, hab, e, ha, hb, rfl⟩
-        rcases ggHalfGraphE6_f2_eq_zero_or_one e with rfl | rfl
+        rcases GGHalf.f2_eq_zero_or_one e with rfl | rfl
         · rw [SpecialLinearGroup.transvection_coeff_zero]
           exact one_mem _
         · refine Subgroup.subset_closure ⟨a, b, ha, hb, hab, ?_⟩

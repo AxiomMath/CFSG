@@ -18,7 +18,7 @@ variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
 theorem eq_id_or_eq_bar (hp2 : p ≠ 2) (τ : K ≃+* K) (hτ : ∀ x ∈ h.fixedField, τ x = x) :
     (∀ x, τ x = x) ∨ ∀ x, τ x = h.bar x := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨t, ht, ht0⟩ := h.exists_mem_traceZero_ne_zero
   have htb : h.bar t = -t := by
     have h1 : h.trace t = 0 := ht

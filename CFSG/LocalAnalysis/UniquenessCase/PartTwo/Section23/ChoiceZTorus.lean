@@ -118,7 +118,7 @@ theorem exists_noncyclic (P : UC22pwtPair h h' m a b α) {p : ℕ} (hp : p.Prime
   · change ¬ IsCyclic ↥(Subgroup.zpowers (h ^ (m / p)) ⊔ Subgroup.zpowers (h' ^ (m / p)))
     exact not_isCyclic_pow_div P hp hpm
   · intro z hz
-    obtain ⟨u, hu, v, hv, rfl⟩ := uc22pwt_exists_mul_of_comm hcomm hz
+    obtain ⟨u, hu, v, hv, rfl⟩ := RankThreeTheoremC.u3l42_decomp hcomm hz
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     rw [(hxy.zpow_zpow i j).mul_pow]

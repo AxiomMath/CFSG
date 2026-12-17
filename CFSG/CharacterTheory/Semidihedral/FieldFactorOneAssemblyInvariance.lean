@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactor
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,12 +21,6 @@ theorem centralizer_le_C_of_mem {t : G} {V : Subgroup G} (htV : t ∈ V) :
     Subgroup.centralizer (V : Set G) ≤ C t :=
   Subgroup.centralizer_le (Set.singleton_subset_iff.mpr htV)
 
-theorem centralizer_conj_mem_of_mem_normalizer {V : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ Subgroup.centralizer (V : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-  (Subgroup.mem_normalizer_iff.mp
-    (StationaryConfinement.normalizer_le_normalizer_centralizer' V hg) x).mp hx
-
 def restrictionStabilizer {t : G} (θ : C t →* ℂˣ) (V : Subgroup G) (htV : t ∈ V) :
     Subgroup G where
   carrier := {g | g ∈ Subgroup.normalizer (V : Set G) ∧ ∀ c c' : C t,
@@ -29,7 +28,7 @@ def restrictionStabilizer {t : G} (θ : C t →* ℂˣ) (V : Subgroup G) (htV : 
   mul_mem' := by
     rintro g h ⟨hgV, hg⟩ ⟨hhV, hh⟩
     refine ⟨Subgroup.mul_mem _ hgV hhV, fun c c' hc hc' => ?_⟩
-    have hcV := centralizer_conj_mem_of_mem_normalizer hhV hc
+    have hcV := conj_mem_centralizer_of_mem_normalizer hhV hc
     have e : (c' : G) = g * (h * (c : G) * h⁻¹) * g⁻¹ := by
       rw [hc']
       group
@@ -44,7 +43,7 @@ def restrictionStabilizer {t : G} (θ : C t →* ℂˣ) (V : Subgroup G) (htV : 
     refine ⟨Subgroup.inv_mem _ hgV, fun c c' hc hc' => ?_⟩
     have hc'V : (c' : G) ∈ Subgroup.centralizer (V : Set G) := by
       rw [hc']
-      exact centralizer_conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hgV) hc
+      exact conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ hgV) hc
     have e : (c : G) = g * (c' : G) * g⁻¹ := by
       rw [hc']
       group
@@ -196,7 +195,7 @@ theorem invariant_of_trivial_on_layer
   set D := C t ⊓ Subgroup.centralizer ({s₀} : Set G) with hDdef
   set R := (CFSG.pPrimeCore 2 D).map D.subtype with hRdef
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.index_ne_two_of_isSimpleGroup hGnonab
-  let : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  let : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hVS : V ≤ (S : Subgroup G) := by
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
@@ -221,7 +220,7 @@ theorem invariant_of_trivial_on_layer
   have hDM : D ≤ M := hDeq ▸ Subgroup.centralizer_le_normalizer _
   have hMD : M ≤ Subgroup.normalizer (D : Set G) := by
     rw [← hDeq]
-    exact StationaryConfinement.normalizer_le_normalizer_centralizer' _
+    exact normalizer_le_centralizer_normalizer _
   have hRn : M ≤ Subgroup.normalizer (R : Set G) :=
     CFSG.SignalizerFunctor.Helpers.characteristic_subgroup_map_normalized M D hMD
       (CFSG.pPrimeCore 2 D)
@@ -316,7 +315,7 @@ theorem invariant_of_trivial_on_layer
   have haP : a ∈ restrictionStabilizer θ V htV := by
     refine ⟨haM, fun c c' hc hc' => ?_⟩
     rw [hCV] at hc
-    obtain ⟨v, hv, x, hx, hvx⟩ := StationaryConfinement.mem_sup_of_commute hVR hc
+    obtain ⟨v, hv, x, hx, hvx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hVR hc
     have hvC : v ∈ C t := hVC hv
     have hxC : x ∈ C t := hRC hx
     have hv' : a * v * a⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp haM v).mp hv

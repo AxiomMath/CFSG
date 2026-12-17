@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
 import CFSG.Walter.PSL2Facts.Odd
 import CFSG.GH74.GLS.Stage1.Main.Out
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 set_option autoImplicit false
 
@@ -26,18 +28,18 @@ theorem card_dvd_eight_of_injective_mulAut_psl2
   have hqpos : 0 < p ^ f := pow_pos (Fact.out : p.Prime).pos f
   have hq2 : 0 < (p ^ f) ^ 2 - 1 := by
     have h25 : 25 ≤ (p ^ f) ^ 2 := by
-      simpa using pow_le_pow_left' h5 2
+      simpa using pow_le_pow_left h5 2
     omega
   have hprod : p ^ f * ((p ^ f) ^ 2 - 1) ≠ 0 :=
     mul_ne_zero (ne_of_gt hqpos) (ne_of_gt hq2)
   have hcard : Nat.card (MulAut K) = p ^ f * ((p ^ f) ^ 2 - 1) * f := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv, card_mulAut_psl2GF p f (by omega)]
-  have hfodd : Odd f := CFSG.Walter.odd_of_pow_mod_eight hp h8
+  have hfodd : Odd f := odd_of_pow_mod_eight hp h8
   have hffac : f.factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (Odd.not_two_dvd_nat hfodd)
   have hfac : (Nat.card (MulAut K)).factorization 2 = 3 := by
-    rw [hcard, Nat.factorization_mul hprod (ne_of_gt hf), Finsupp.add_apply,
-      CFSG.GH74.GLS.Stage1.Main.factorization_two_mul_sq_sub_one (p ^ f) h8, hffac,
+    rw [hcard, Nat.factorization_mul hprod (ne_of_gt hf), add_apply,
+      factorization_two_mul_sq_sub_one (p ^ f) h8, hffac,
       add_zero]
   have hcardne : Nat.card (MulAut K) ≠ 0 := by
     rw [hcard]

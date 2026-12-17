@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3SCUVCtx
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
 import CFSG.ClassicalInvolution.Asc77.WP3SCUNGa
 import CFSG.ClassicalInvolution.RouteD.NoG2D4Model
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -77,9 +78,6 @@ theorem zt_z_mem (hs : ChainFrameCore p f Ω K J K' z t z') :
 theorem zt_t_mem (hs : ChainFrameCore p f Ω K J K' z t z') :
     t ∈ Subgroup.centralizer ({z * t} : Set G) :=
   zt_le_centralizer hs (Subgroup.subset_closure (by simp))
-
-theorem zt_zt_mem (z t : G) : z * t ∈ Subgroup.centralizer ({z * t} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr rfl
 
 theorem zt_z'_mem (hs : ChainFrameCore p f Ω K J K' z t z') :
     z' ∈ Subgroup.centralizer ({z * t} : Set G) :=
@@ -294,8 +292,8 @@ theorem moved_data (hs : ChainFrameCore p f Ω K J K' z t z')
     rw [himg] at hU1
     have heq := hU1.eq hU2
     exact hfd.t_ne_z hp hq hΩ (eq_of_oddQuotMk_eq' htC hzC
-      (isCentralInvolution_of_isClassicalMember hJcl).sq
-      (isCentralInvolution_of_isClassicalMember hKcl).sq hzt.symm heq.symm)
+      (IsClassicalMember.isCentralInvolution hJcl).sq
+      (IsClassicalMember.isCentralInvolution hKcl).sq hzt.symm heq.symm)
   exact ⟨R_K, R_J, r_K, r_J, hR_K, hR_J, hmodK, hmodJ, hrK, hrKc, hrK1, hrJ, hrJc, hrJ1,
     hrKbar'.symm, hrJbar'.symm, hcenKJ, hKJ⟩
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.MonsterB.BfsReplayTSound
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 namespace CFSG.KC.Bfs
 
@@ -13,7 +15,7 @@ variable {α : Type} [Inhabited α]
 theorem rplExt_refl (a : Array α) : Ext a a := ⟨le_rfl, fun _ _ => rfl⟩
 
 theorem rplExt_push (a : Array α) (x : α) : Ext a (a.push x) :=
-  ⟨by rw [Array.size_push]; omega, fun _ hj => push_get_lt a x hj⟩
+  ⟨by rw [Array.size_push]; omega, fun _ hj => get!_push_lt a x hj⟩
 
 theorem rplExt_trans {a b c : Array α} (h1 : Ext a b) (h2 : Ext b c) : Ext a c :=
   ⟨le_trans h1.1 h2.1, fun j hj => by rw [h2.2 j (lt_of_lt_of_le hj h1.1), h1.2 j hj]⟩
@@ -56,10 +58,6 @@ theorem rplExt_gLoop (act : ℕ → α → α) (ngen : ℕ) (key : α → ℕ) :
     · exact ⟨rplExt_refl _, rplExt_refl _⟩
 
 end Ext
-
-theorem rpl_arr_ext {a b : Array ℕ} (hs : a.size = b.size) (h : ∀ j < a.size, a[j]! = b[j]!) :
-    a = b :=
-  Array.ext hs fun j h1 h2 => by rw [← getElem!_pos a j h1, ← getElem!_pos b j h2]; exact h j h1
 
 theorem rpl_row_size {act : ℕ → ℕ → ℕ} {ngen : ℕ} {valid : ℕ → Bool} {root : ℕ} {c : NatCert}
     (h : natCertOK act ngen valid root c = true) {i : ℕ} (hi : i < c.pts.size) :
@@ -121,12 +119,12 @@ theorem natBfs_eq_of_replayT {act : ℕ → ℕ → ℕ} {ngen : ℕ} {valid : �
     obtain ⟨a1, a2⟩ := (hr i hi).2 k hk
     obtain ⟨b1, b2⟩ := hE i hi k hk
     exact hinj _ a1 _ b1 (by rw [a2, b2])
-  · refine rpl_arr_ext (by rw [hc.par_size, hps]) fun j hj => ?_
+  · refine arr_ext! (by rw [hc.par_size, hps]) fun j hj => ?_
     rcases Nat.eq_zero_or_pos j with rfl | hj0
     · rw [hext.1.2 0 (by simp), hp0]
       rfl
     · exact (htree j hj0 (by rw [← hc.par_size]; exact hj)).1
-  · refine rpl_arr_ext (by rw [hc.lab_size, hls]) fun j hj => ?_
+  · refine arr_ext! (by rw [hc.lab_size, hls]) fun j hj => ?_
     rcases Nat.eq_zero_or_pos j with rfl | hj0
     · rw [hext.2.2 0 (by simp), hl0]
       rfl

@@ -117,72 +117,6 @@ private theorem l10lG3_model_of_untwist
       (MulEquiv.subgroupCongr (CFSG.Open.StatedAPI.statedSL_eq_range_toGL 3 k).symm)
   exact ⟨e3.symm.trans hSL⟩
 
-private theorem l10lG3_card_b2LeviRoots
-    : b2LeviRoots.ncard = 8 := by
-  have hb2eq : b2LeviRoots = parabolicRoots Tag.F4 nodesTU := by
-    ext γ
-    rw [CFSG.SeitzReduction.F4Pilot.mem_b2LeviRoots, CFSG.LieType.Chevalley.parabolicRoots]
-    constructor
-    · rintro ⟨hr, h0, h3⟩
-      refine ⟨hr, fun i hi => ?_⟩
-      have hi1 : i.val ≠ 1 := fun h => hi (by rw [mem_nodesTU]; exact Or.inl (Fin.ext h))
-      have hi2 : i.val ≠ 2 := fun h => hi (by rw [mem_nodesTU]; exact Or.inr (Fin.ext h))
-      have hival : i.val = 0 ∨ i.val = 3 := by
-        have hlt : i.val < 4 := i.isLt
-        omega
-      rcases hival with h | h
-      · rw [show i = 0 from Fin.ext h]; exact h0
-      · rw [show i = 3 from Fin.ext h]; exact h3
-    · rintro ⟨hr, hv⟩
-      exact ⟨hr, hv 0 (by rw [mem_nodesTU]; decide), hv 3 (by rw [mem_nodesTU]; decide)⟩
-  have hnodes : nodesTU = ({f4Index 1, f4Index 2} : Set (Fin Tag.F4.rank)) := by
-    have hf1 : f4Index (1 : Fin 4) = (1 : Fin Tag.F4.rank) := by decide
-    have hf2 : f4Index (2 : Fin 4) = (2 : Fin Tag.F4.rank) := by decide
-    ext j
-    rw [mem_nodesTU, hf1, hf2]
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  rw [hb2eq, hnodes, ncard_parabolicRoots_B2]
-
-private theorem l10lG3_compRank_f4LeviB3 :
-    compRank (parabolicRoots Tag.F4 f4LeviB3) = 3 := by
-  set C : Finset (Option (Fin Tag.F4.rank)) :=
-    (([1, 2, 3] : List ℕ).map (idxNode (r := Tag.F4.rank))).toFinset with hC
-  have hnone : none ∉ C := by rw [hC]; decide
-  have hCJ : ∀ j, some j ∈ C ↔ j ∈ f4LeviB3 := by
-    intro j; rw [hC, mem_f4LeviB3_narrow]; revert j; decide
-  have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
-      parabolicRoots Tag.F4 f4LeviB3 :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 hnone hCJ
-  have hcard : C.card = 3 := by rw [hC]; decide
-  calc compRank (parabolicRoots Tag.F4 f4LeviB3)
-      = compRank (kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank)))) := by rw [hroots]
-    _ = C.card := compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = 3 := hcard
-
-private theorem l10lG3_compRank_f4LeviC3 :
-    compRank (parabolicRoots Tag.F4 f4LeviC3) = 3 := by
-  set C : Finset (Option (Fin Tag.F4.rank)) :=
-    (([2, 3, 4] : List ℕ).map (idxNode (r := Tag.F4.rank))).toFinset with hC
-  have hnone : none ∉ C := by rw [hC]; decide
-  have hCJ : ∀ j, some j ∈ C ↔ j ∈ f4LeviC3 := by
-    intro j; rw [hC, mem_f4LeviC3_narrow]; revert j; decide
-  have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
-      parabolicRoots Tag.F4 f4LeviC3 :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 hnone hCJ
-  have hcard : C.card = 3 := by rw [hC]; decide
-  calc compRank (parabolicRoots Tag.F4 f4LeviC3)
-      = compRank (kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank)))) := by rw [hroots]
-    _ = C.card := compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = 3 := hcard
-
-private theorem l10lG3_ncard_pair (j : Fin Tag.F4.rank) :
-    ({Pi.single j (1 : ℤ), -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)).ncard = 2 := by
-  refine Set.ncard_pair ?_
-  intro h
-  have hc := congrFun h j
-  simp only [Pi.single_eq_same, Pi.neg_apply] at hc
-  norm_num at hc
-
 theorem ggLieF4A2in_fixedGroup_alg
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2] [Algebra (ZMod 2) Ω]
     [Algebra.IsAlgebraic (ZMod 2) Ω] {D : LangDatum Tag.F4 Ω}
@@ -217,8 +151,8 @@ theorem ggLieF4A2in_fixedGroup_alg
     exact TauCeti.card_frobeniusFixedSubfield (K := Ω) (p := 2) f (by omega : f ≠ 0)
   obtain ⟨ha, hd, hne⟩ : (∀ j, a₁ j ^ 3 = 1) ∧ (∀ j, a₂ j ^ 3 = 1) ∧
       (rootDiagUnit Tag.F4 a₁ ≠ 1 ∨ rootDiagUnit Tag.F4 a₂ ≠ 1) := by
-    refine ⟨pow_eq_one_of_rootDiagUnit_pow (a := a₁) h.pow₁,
-      pow_eq_one_of_rootDiagUnit_pow (a := a₂) h.pow₂, ?_⟩
+    refine ⟨LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) h.pow₁,
+      LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) h.pow₂, ?_⟩
     by_contra hc
     push Not at hc
     obtain ⟨hb₁, hb₂⟩ := hc
@@ -256,7 +190,7 @@ theorem ggLieF4A2in_fixedGroup_alg
   · exfalso
     have h2 : (componentRoots (jointChar a₁ a₂) i).ncard = 2 := by
       rw [hj, ncard_image_smul]
-      exact l10lG3_ncard_pair j
+      exact RCKRP.spB2_ncard_pair j
     omega
   ·
     let ρA : SL(3, Ω) →* ModGL Tag.F4 Ω :=
@@ -310,13 +244,13 @@ theorem ggLieF4A2in_fixedGroup_alg
     exfalso
     have h3 : compRank (componentRoots (jointChar a₁ a₂) i) = 3 := by
       rw [hb3, compRank_image]
-      exact l10lG3_compRank_f4LeviB3
+      exact F4ExplicitPos.SelectedLiteral.compRank_parabolicRoots_f4LeviB3
     omega
   ·
     exfalso
     have h3 : compRank (componentRoots (jointChar a₁ a₂) i) = 3 := by
       rw [hc3, compRank_image]
-      exact l10lG3_compRank_f4LeviC3
+      exact F4ExplicitPos.SelectedLiteral.compRank_parabolicRoots_f4LeviC3
     omega
 
 end CFSG.StandardType.LieCore

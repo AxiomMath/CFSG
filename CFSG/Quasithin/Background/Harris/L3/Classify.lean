@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SL3SmallNat
 public import CFSG.Quasithin.Background.SmithB45SL3Label
 public import CFSG.Quasithin.Background.SmithB45SL3Herm
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -10,21 +12,6 @@ namespace CFSG.Quasithin.G11.Harris.L3
 
 open CFSG.Quasithin CFSG.Quasithin.H.L3Nine CFSG.QuasithinUnique.Setup.X7a Matrix
 open scoped MatrixGroups
-
-theorem charP_two_of_card {F : Type} [Field F] [Fintype F] {f : ℕ}
-    (hF : Fintype.card F = 2 ^ f) : CharP F 2 := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  have hd : ringChar F ∣ 2 ^ f := by
-    rw [← hF, hn]
-    exact dvd_pow_self _ n.ne_zero
-  have h2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd)
-  rw [← h2]
-  exact ringChar.charP F
-
-theorem finrank_eq_of_natCard {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
-    {d : ℕ} (h : Nat.card W = 2 ^ d) : Module.finrank (ZMod 2) W = d := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod] at h
-  exact Nat.pow_right_injective (le_refl 2) h
 
 theorem sl3_small_classification' {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] [Fintype F]
     [CharP F 2] (hF : Fintype.card F = 2 ^ f) {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
@@ -50,7 +37,7 @@ theorem sl3_small_classification' {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] 
       ⟨-, -, -, hR4⟩ | hR5
   · left
     obtain ⟨ψ, hψ, E, hE⟩ := B42SL3.exists_natural_of_single hF ρ bas hirr hS hH W₀ e₀
-    refine ⟨⟨ψ, hψ, E, hE⟩, finrank_eq_of_natCard ?_⟩
+    refine ⟨⟨ψ, hψ, E, hE⟩, H13.C1294.finrank_of_natCard ?_⟩
     rw [Nat.card_congr E.toEquiv, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := F),
       hF, ← pow_mul, mul_comm]
   · right
@@ -61,7 +48,7 @@ theorem sl3_small_classification' {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] 
       rw [← card_HMod hm hK]
       exact (Nat.card_congr (Multiplicative.toAdd : Multiplicative W ≃ W).symm).symm.trans
         (Nat.card_congr E.toEquiv)
-    have h9 := finrank_eq_of_natCard hcard
+    have h9 := H13.C1294.finrank_of_natCard hcard
     exact ⟨m, hfm, by omega, h9, hK, ψ, hψ, E, hE⟩
   · omega
   · omega

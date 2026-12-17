@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Prod
 public import CFSG.Quasithin.Vol2.Ch10SecEProd
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -129,7 +132,7 @@ theorem fixV_inf_sup_eq {X : Subgroup (MulAut W)} (hX : X ≤ P₁ ⊔ P₂) :
   refine le_antisymm (fun w ⟨hw, hwW⟩ => ?_)
     (sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right))
   have hc : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a _ b _ => mul_comm a b
-  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := exists_mul_of_mem_sup hc hwW
+  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hwW
   have key : ∀ x ∈ X, x w₁ = w₁ ∧ x w₂ = w₂ := by
     intro x hxX
     obtain ⟨a, ha, hxa⟩ := h.exists_eq_mul ⟨x, hX hxX⟩

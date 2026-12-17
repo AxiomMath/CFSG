@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42Alt6Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,14 +20,6 @@ theorem comm_x0 : ∀ y : Perm (Fin 6), sign y = 1 → y * y = 1 → y ≠ 1 →
   unfold x0
   decide +kernel
 
-theorem length_le_card {G : Type*} [Group G] (K : Subgroup G) [Finite K] (l : List G)
-    (hl : l.Nodup) (hK : ∀ x ∈ l, x ∈ K) : l.length ≤ Nat.card K := by
-  let f : Fin l.length → K := fun i => ⟨l.get i, hK _ (List.get_mem l i)⟩
-  have hf : Function.Injective f := fun i j hij =>
-    (List.nodup_iff_injective_get.1 hl) (congrArg Subtype.val hij)
-  have := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-
 theorem n6Act_mul_apply (g h : Perm (Fin 6)) (a : N6) :
     n6Act (g * h) a = n6Act g (n6Act h a) := by
   rw [map_mul]
@@ -43,7 +36,7 @@ theorem n6Act_apply_inv (g : Perm (Fin 6)) (a : N6) : n6Act g (n6Act g⁻¹ a) =
 theorem card_kleinPairs6_ge : 4 ≤ Nat.card kleinPairs6 := by
   have m1 : swap 0 1 * swap 2 3 ∈ kleinPairs6 := Subgroup.subset_closure (by simp)
   have m2 : swap 2 3 * swap 4 5 ∈ kleinPairs6 := Subgroup.subset_closure (by simp)
-  have h := length_le_card kleinPairs6 [1, swap 0 1 * swap 2 3, swap 2 3 * swap 4 5,
+  have h := list_length_le_card kleinPairs6 [1, swap 0 1 * swap 2 3, swap 2 3 * swap 4 5,
       (swap 0 1 * swap 2 3) * (swap 2 3 * swap 4 5)] (by decide) (by
     intro x hx
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx

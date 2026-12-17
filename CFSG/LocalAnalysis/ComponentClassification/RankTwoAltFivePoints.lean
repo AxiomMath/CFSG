@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveQbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,17 +35,17 @@ theorem mem_ptOf (hz2 : z * z = 1) (hu2 : u * u = 1) (hzu : z * u = u * z) {y : 
     rw [coe_mul_of_left_le_normalizer_right _ _ hN] at hy'
     obtain ⟨a, ha, b, hb, hab⟩ := hy'
     have hab' : a * b = y := hab
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 ha with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq hu2 hb with rfl | rfl
+    rcases mem_zpowers_involution hz2 ha with rfl | rfl <;>
+      rcases mem_zpowers_involution hu2 hb with rfl | rfl
     · left; rw [← hab', one_mul]
     · right; right; left; rw [← hab', one_mul]
     · right; left; rw [← hab', mul_one]
     · right; right; right; exact hab'.symm
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mul_not_mem_zpowers (hu : u ∉ zpowers z) : z * u ∉ zpowers z := fun h => hu (by
   have := mul_mem (inv_mem (mem_zpowers z)) h
@@ -71,7 +75,7 @@ theorem card_ptOf (hz2 : z * z = 1) (hz1 : z ≠ 1) (hu2 : u * u = 1)
 theorem ptOf_mem_points {Q : Subgroup G} (hzQ : z ∈ Q) (huQ : u ∈ Q) (hz2 : z * z = 1)
     (hz1 : z ≠ 1) (hu2 : u * u = 1) (hzu : z * u = u * z) (hu : u ∉ zpowers z) :
     ptOf z u ∈ points Q z := by
-  refine ⟨sup_le (zpowers_le.mpr hzQ) (zpowers_le.mpr huQ), mem_sup_left (mem_zpowers z),
+  refine ⟨sup_le (zpowers_le.mpr hzQ) (zpowers_le.mpr huQ), Subgroup.mem_sup_left (mem_zpowers z),
     card_ptOf hz2 hz1 hu2 hzu hu, fun y hy => ?_⟩
   rcases (mem_ptOf hz2 hu2 hzu).mp hy with h | h | h | h <;> rw [h]
   · exact mul_one 1
@@ -129,7 +133,7 @@ theorem card_points [Finite G] {Q : Subgroup G} (hzQ : z ∈ Q) (hz2 : z * z = 1
         have hy : ptOf z ((y₀.1 : Q) : G) = (U : Subgroup G) := congrArg Subtype.val hy₀
         have hyU : ((y₀.1 : Q) : G) ∈ (U : Subgroup G) := by
           rw [← hy]
-          exact mem_sup_right (mem_zpowers _)
+          exact Subgroup.mem_sup_right (mem_zpowers _)
         rw [eq_ptOf_of_mem_points U.2 hz2 hz1 huU hu,
           mem_ptOf hz2 (hU2 u huU) (hzc u (hUQ huU))] at hyU
         rcases hyU with h1 | h1 | h1 | h1
@@ -147,17 +151,6 @@ end Points
 section Action
 
 variable {G : Type*} [Group G] {Q H : Subgroup G} {z : G}
-
-theorem map_conj_mul (a b : G) (U : Subgroup G) :
-    U.map (MulAut.conj (a * b)).toMonoidHom =
-      (U.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  ext y
-  simp only [mem_map_equiv, MulAut.conj_symm_apply]
-  rw [show (a * b)⁻¹ * y * (a * b) = b⁻¹ * (a⁻¹ * y * a) * b by group]
-
-theorem map_conj_one (U : Subgroup G) : U.map (MulAut.conj (1 : G)).toMonoidHom = U := by
-  ext y
-  simp only [mem_map_equiv, MulAut.conj_symm_apply, inv_one, one_mul, mul_one]
 
 theorem map_conj_mem_points {h : G} (hhQ : h ∈ normalizer (Q : Set G))
     (hhz : h ∈ centralizer ({z} : Set G)) {U : Subgroup G} (hU : U ∈ points Q z) :
@@ -184,16 +177,16 @@ theorem map_conj_mem_points {h : G} (hhQ : h ∈ normalizer (Q : Set G))
         map_conj_mem_points (inv_mem (hHQ h.2)) (inv_mem (hHz h.2)) U.2⟩
       left_inv := fun U => Subtype.ext (by
         dsimp only
-        rw [← map_conj_mul, inv_mul_cancel, map_conj_one])
+        rw [← LieType.Chevalley.map_conj_mul, inv_mul_cancel, map_conj_one'])
       right_inv := fun U => Subtype.ext (by
         dsimp only
-        rw [← map_conj_mul, mul_inv_cancel, map_conj_one]) }
+        rw [← LieType.Chevalley.map_conj_mul, mul_inv_cancel, map_conj_one']) }
   map_one' := Equiv.ext fun U => by
     rw [Equiv.Perm.one_apply]
-    exact Subtype.ext (map_conj_one U.1)
+    exact Subtype.ext (map_conj_one' U.1)
   map_mul' a b := Equiv.ext fun U => by
     rw [Equiv.Perm.mul_apply]
-    exact Subtype.ext (map_conj_mul (a : G) (b : G) U.1)
+    exact Subtype.ext (LieType.Chevalley.map_conj_mul (a : G) (b : G) U.1)
 
 theorem ptAction_apply (hHQ : H ≤ normalizer (Q : Set G)) (hHz : H ≤ centralizer ({z} : Set G))
     (h : H) (U : points Q z) :
@@ -233,7 +226,7 @@ theorem conj_eq_or_of_ptAction_eq_one (hHQ : H ≤ normalizer (Q : Set G))
   simp only [ptAction_apply, Equiv.Perm.one_apply] at h1
   have h2 : (h : G) * u * (h : G)⁻¹ ∈ ptOf z u := by
     rw [← h1]
-    exact ⟨u, mem_sup_right (mem_zpowers u), rfl⟩
+    exact ⟨u, Subgroup.mem_sup_right (mem_zpowers u), rfl⟩
   have hhz : (h : G) * z = z * h := mem_centralizer_singleton_iff.mp (hHz h.2)
   rcases (mem_ptOf hz2 hu2 (hzc u huQ)).mp h2 with h3 | h3 | h3 | h3
   · refine absurd ?_ hu

@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Background.HMathieuFacts22Base
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.HMathieuSyl22Greedy
-public import CFSG.Quasithin.Background.HMathieuSyl22Odd
 public import CFSG.Quasithin.Background.HMathieuNorm
 public import CFSG.Quasithin.Background.HMathieuTransfer
 public import CFSG.Quasithin.Background.HMathieuStdO
@@ -21,8 +20,9 @@ public import CFSG.Quasithin.Background.HMathieuMask
 public import CFSG.Quasithin.Background.HMathieuSyl22Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuPred
-public import CFSG.Quasithin.Background.HMathieuSyl22
 public import Certificates.Certificate7068
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -66,15 +66,15 @@ theorem cocode22_card_le
 theorem cocode22_pRank
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode22 L ⊤ ⊥) :
     CFSG.Open.pRank 2 M ≤ 5 := by
-  have : Finite (MulAut V) := finite_mulAut V
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank M
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness M
   exact cocode22_card_le hLM h hEM (isElemAbelian2_iff.2 hE) hEc
 
 theorem cocode22_rk_mem
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode22 L ⊤ ⊥)
     {A : Subgroup (MulAut V)} (hA : A ≤ M) (hA1 : A ≠ ⊥) (hAe : IsElemAbelian2 A) :
     Nat.card A = 2 ^ rk A ∧ rk A ∈ [1, 2, 3, 4, 5, 6] := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have hpg : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun a => Subtype.ext (hAe.2 a a.2)
   have hc := card_eq_two_pow_of_isPGroup hpg
   have hle := cocode22_card_le hLM h hA hAe hc
@@ -149,7 +149,7 @@ theorem cocode22_three_le_rkIdx
 theorem cocode22_mParam
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode22 L ⊤ ⊥) :
     3 ≤ E3.mParam M := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   unfold E3.mParam
   split_ifs with hev
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

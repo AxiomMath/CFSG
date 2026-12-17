@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3Quasi
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.WeakClosure81.W183Abs4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +41,7 @@ theorem centralizes_of_ne_one_centralizes_quasi (h : Assumption131 G Γ VA i)
     rcases quasi_normal_dichotomy hL inf_le_right hKn with hle | htop
     · have h2 : IsPGroup 2 ↥(A ⊓ L) :=
         IsPGroup.to_le (h.isElemAb A hA).isPGroup inf_le_left
-      have h3 := isPGroup_inf_odd_eq_bot (A := A ⊓ L) (N := quasiCentre L) h2 hqodd
+      have h3 := Quasithin.RonanF13.inf_eq_bot_of_odd (T := A ⊓ L) (D := quasiCentre L) h2 hqodd
       rwa [inf_eq_left.mpr hle] at h3
     · exfalso
       obtain ⟨a, ha, b, hb, hab⟩ := quasi_exists_noncomm hL

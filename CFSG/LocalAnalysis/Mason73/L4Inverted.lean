@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Powers2
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -69,9 +70,6 @@ theorem pow_two_pow_eq_one_of_pow_four {G : Type*} [Monoid G] (hn : 2 ≤ n) {x 
 
 theorem pow_four_eq_sq_sq {G : Type*} [Monoid G] (x : G) : x ^ 4 = (x ^ 2) ^ 2 := by
   rw [← pow_mul]
-
-theorem pow_four_eq_mul_mul {G : Type*} [Monoid G] (x : G) : x ^ 4 = x * x * (x * x) := by
-  rw [pow_four_eq_sq_sq, pow_two, pow_two]
 
 theorem R0_comm_s01 : ∀ σ : Fin81.R0, σ * s01 = s01 * σ →
     σ = 1 ∨ σ = s01 ∨ σ = s23 ∨ σ = zP := by
@@ -297,7 +295,7 @@ theorem pow_two_pow_eq_one_of_conj_eq_inv (hn : 3 ≤ n) {x y : L4Model n}
       rw [piT_el]
       exact Subtype.ext hπ
     have h4 := mul_self_mul_self_eq_one_of_piT_zP (by omega) hb
-    rw [pow_four_eq_mul_mul]
+    rw [kl_pow_four]
     exact h4
 
 end CFSG.LocalAnalysis.Mason73

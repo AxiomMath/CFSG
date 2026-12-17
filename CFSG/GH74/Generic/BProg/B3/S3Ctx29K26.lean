@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Defs
 public import CFSG.GH74.Generic.BProg.B3.S3L3Facts
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -25,10 +27,10 @@ theorem model_centerless_of_ctx {x : G} {K : Subgroup G}
   obtain ⟨eK⟩ := hat_equiv_imgBar hK
   have hcomp := isComponent_imgBar hK
   have hKnab : ∃ a b : ↥(S3.imgBar x K), a * b ≠ b * a :=
-    S45.exists_noncomm_of_isQuasisimple hcomp.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hcomp.1
   have hsimple : IsSimpleGroup ↥(S3.imgBar x K) :=
     (MulEquiv.isSimpleGroup_congr eK).mp (isSimpleGroup_of_qShape3 h3)
-  have hcen : center ↥(S3.imgBar x K) = ⊥ := center_eq_bot_of_isSimpleGroup hsimple hKnab
+  have hcen : center ↥(S3.imgBar x K) = ⊥ := sd_center_eq_bot_of_simple hsimple hKnab
   obtain ⟨p, f, hp, hp2, hq, hmod⟩ := h3
   have hpodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h5 : 5 ≤ p ^ f := by
@@ -36,8 +38,8 @@ theorem model_centerless_of_ctx {x : G} {K : Subgroup G}
     omega
   refine ⟨hcen, ?_⟩
   rcases hmod with hm | hm
-  · exact ⟨.PSL, p, f, Or.inl rfl, hp, hp2, h5, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eK hm⟩
-  · exact ⟨.PSU, p, f, Or.inr rfl, hp, hp2, h5, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eK hm⟩
+  · exact ⟨.PSL, p, f, Or.inl rfl, hp, hp2, h5, LieModel.of_mulEquiv eK hm⟩
+  · exact ⟨.PSU, p, f, Or.inr rfl, hp, hp2, h5, LieModel.of_mulEquiv eK hm⟩
 
 theorem exists_layerHyp' {x : G} {K : Subgroup G} {y : G}
     (hK : GLS.IsPCompIn 2 (centralizer ({x} : Set G)) K) (hyK : y ∈ K) (hy : orderOf y = 2)
@@ -73,7 +75,7 @@ theorem k26_proved (G : Type) [Group G] [Finite G] : K26 G := by
   have hyK : y ∈ K := hEK hyE
   have hAel : CFSG.IsElementaryAbelian 2 ↥A := hsrc.2.1
   have hEA : E ≤ A := hAE ▸ le_sup_left
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := Th2Sig6.isElementaryAbelian_of_le hAel hEA
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hEA
   have hy2 : y * y = 1 := by
     rw [← sq]
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) y hyE

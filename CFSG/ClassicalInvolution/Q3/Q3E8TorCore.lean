@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3E8TorStmt
 public import CFSG.ClassicalInvolution.Q3.Q3E8BF5HJ
 public import CFSG.ClassicalInvolution.ModelFacts.E7ModelLeviStab
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,27 +28,6 @@ local notation "M₇" => E7sc 3 1
 local notation "D₇" => e7Datum (GaloisField 3 1)
 
 section Small
-
-theorem gf3_cases (c : GaloisField 3 1) : c = 0 ∨ c = 1 ∨ c = -1 := by
-  have : Fintype (GaloisField 3 1) := Fintype.ofFinite _
-  have h : c ^ 3 = c := by
-    have hc := FiniteField.pow_card c
-    rw [← Nat.card_eq_fintype_card, card_gf3] at hc
-    exact hc
-  have h0 : c * (c - 1) * (c + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h0 with h1 | h1
-  · rcases mul_eq_zero.1 h1 with h2 | h2
-    · exact Or.inl h2
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h2))
-  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h1))
-
-theorem ringEquiv_gf3_eq_one (φ : GaloisField 3 1 ≃+* GaloisField 3 1) : φ = 1 := by
-  refine RingEquiv.ext fun c => ?_
-  rcases gf3_cases c with rfl | rfl | rfl
-  · exact map_zero φ
-  · exact map_one φ
-  · rw [map_neg, map_one]
-    rfl
 
 theorem exists_pow_card_hom {F L : Type} [Field F] [Finite F] [Field L] [Algebra F L] :
     ∃ Fr : L →+* L, ∀ c, Fr c = c ^ Nat.card F := by
@@ -85,7 +66,7 @@ theorem rational_of_diag_baseChange {F L : Type} [Field F] [Finite F] [Field L] 
     exact ⟨Units.mk0 c₀ hc0, Units.ext hc₀⟩
   choose a ha using hr
   refine ⟨a, baseChangeGL_injective (algebraMap F L) ?_⟩
-  rw [h, baseChangeGL_rootDiagUnit]
+  rw [h, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 2
   funext i
   exact (ha i).symm
@@ -187,8 +168,8 @@ theorem fixed_of_central_error {K : Type*} [Group K] (α : K →* K) {R : Subgro
     rw [map_commutatorElement]
     have e1 : α u = u * (u⁻¹ * α u) := by group
     have e2 : α v = v * (v⁻¹ * α v) := by group
-    rw [e1, e2, commutatorElement_mul_central_left (hcen u hu),
-      commutatorElement_mul_central_right (hcen v hv)]
+    rw [e1, e2, commutatorElement_mul_center_left (hcen u hu),
+      commutator_mul_central_right (hcen v hv)]
   have hle : ⁅R, R⁆ ≤ MonoidHom.eqLocus α (MonoidHom.id K) :=
     Subgroup.commutator_le.2 fun u hu v hv => hcomm u hu v hv
   intro y hy
@@ -280,7 +261,7 @@ theorem exists_diag_of_fixes_roots3 (Γ : Set (Fin Tag.E7.rank → ℤ)) (l : Fi
           e7Data_valid.xm (GaloisField 3 1) γ ((diagChar b γ : GaloisField 3 1) * c) := by
   have hS := torusSetup_E7 (GaloisField 3 1)
   obtain ⟨α, g, a, φ, ε, hαθ, h⟩ := excAut_E7 (p := 3) (F := GaloisField 3 1) θ hθ hker σ
-  have hφ : φ = 1 := ringEquiv_gf3_eq_one φ
+  have hφ : φ = 1 := RankThree.PartTwo.Sec4.Item434CharThree.ringAut_galois_three_eq_one φ
   subst hφ
   have hN : ∀ i c, α (e7Data_valid.xm (GaloisField 3 1) (Pi.single i 1) c) =
         g * e7Data_valid.xm (GaloisField 3 1) (Pi.single i 1) ((a i : GaloisField 3 1) * c) *
@@ -372,7 +353,7 @@ theorem exists_diag_of_fixes_roots3 (Γ : Set (Fin Tag.E7.rank → ℤ)) (l : Fi
   have hĝG : baseChangeGL ι ĝ ∈ adjointGroup .E7 k := by
     rw [hĝ, map_mul]
     refine mul_mem (baseChangeGL_mem_adjointGroup ι (εm_mem g)) ?_
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact parabolicLevi_le_adjointGroup .E7 k (∅ : Set (Fin (Tag.rank .E7)))
       (torusGroup_le_parabolicLevi _ (rootDiagUnit_mem_torusGroup _))
   obtain ⟨B, hB⟩ : ∃ B : ℕ, ∀ σ ∈ rootFinset .E7, |iform l σ| ≤ B := by

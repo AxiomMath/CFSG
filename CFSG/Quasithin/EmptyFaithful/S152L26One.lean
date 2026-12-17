@@ -34,7 +34,7 @@ theorem centralizer_le_centralizer_conjSub [Finite G] {M Mc ZS Z V U : Subgroup 
     Subgroup.centralizer (U : Set G) ≤ Subgroup.centralizer (conjSub m Z : Set G) := by
   have hZS' : conjSub m ZS ≤ V := by
     have := conjSub_mono m hZS
-    rwa [F7.conjSub_eq_of_mem_normalizer (hMV hm)] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hMV hm)] at this
   have hcard' : 2 < Nat.card (conjSub m ZS) := by
     have : Nat.card (conjSub m ZS) = Nat.card ZS :=
       Subgroup.card_map_of_injective (MulAut.conj m).injective

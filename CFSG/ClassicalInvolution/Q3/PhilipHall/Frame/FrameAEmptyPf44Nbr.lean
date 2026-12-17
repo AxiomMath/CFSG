@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf44Close
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSetupA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -43,7 +46,7 @@ theorem exists_aViol_conj_centralizes (hΩ : HypOmegaGen Ω) {L J Q V : Subgroup
   have hQLs : Q ≠ Ls := fun h => hQL (h ▸ hLsT)
   have h8 : 8 ≤ Nat.card V := Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hQ hV)
   have hVC : V ≤ Subgroup.centralizer ({zL} : Set G) := fun x hx =>
-    T3CII.mem_centralizer_singleton_of_conj_eq
+    mem_centralizer_singleton_of_conj_eq
       (hv.hzK.conj_eq (mem_normalizer_iff_conjSub_eq.mp (hVL hx)))
   have hVLs : V ≤ Subgroup.normalizer (Ls : Set G) :=
     Sec6Gen.le_normalizer_of_le_centralizer hΩ hLsΩ hQ (Ne.symm hQLs) hzLs hV.1 hV.2.1
@@ -61,7 +64,7 @@ theorem exists_aViol_conj_centralizes (hΩ : HypOmegaGen Ω) {L J Q V : Subgroup
   have hcN := T3CII.commutator_mem_oddCore_sup hLsN hLN hcL hcLs
   have hVN : V ≤ Subgroup.normalizer (oddCoreOf (L ⊔ Ls) : Set G) := fun x hx =>
     mem_normalizer_of_conjSub_eq (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer
-      (T3CII.mem_normalizer_sup (hVL hx) (hVLs hx)))
+      (mem_normalizer_sup_of_mem (hVL hx) (hVLs hx)))
   have hzJi : zJ⁻¹ ∈ Subgroup.normalizer (oddCoreOf (L ⊔ Ls) : Set G) :=
     mem_normalizer_of_conjSub_eq (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer
       (Subgroup.le_normalizer ((L ⊔ Ls).inv_mem hzJ)))

@@ -63,8 +63,8 @@ theorem psp4_field_false {A : Type} [Group A] {K : Subgroup A} {ℓ e : ℕ} {F 
       (FixedCommutingProduct.fixedSubgroup (projectiveSemilinearConjugation (pairedSympForm F 2) τσ
         (semilinearCoordMap (Am : GL (Fin 2 ⊕ Fin 2) F) τσ) μ (semilinearCoordMap_smul _ τσ)
         (semilinearCoordMap_form _ τσ μ hμ))) := by
-    rw [← map_fixedSubgroup_of_comm e' _ _ hint]
-    exact SymmetricLocal.isComponentOf_map_of_injective _ e'.injective hX
+    rw [← CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e' _ _ hint]
+    exact StandardType.E6ThreeModel.isComponentOf_map_of_injective _ e'.injective hX
   have hsquare := semilinearCoordMap_sq (Am : GL (Fin 2 ⊕ Fin 2) F) τσ hσ2 dd hdd
   have hinv : ∀ x, (semilinearCoordMap (Am : GL (Fin 2 ⊕ Fin 2) F) τσ).symm
       ((semilinearCoordMap (Am : GL (Fin 2 ⊕ Fin 2) F) τσ).symm x) = (dd : F)⁻¹ • x :=

@@ -7,6 +7,7 @@ public import TauCeti.Algebra.AlgebraicGroup.Derived.Connected
 public import TauCeti.Algebra.AlgebraicGroup.Solvable.Derived.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Solvable.Derived.Series
 public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Reduced
+import TauCeti.RingTheory.TensorProduct.Reduced
 
 public noncomputable section
 

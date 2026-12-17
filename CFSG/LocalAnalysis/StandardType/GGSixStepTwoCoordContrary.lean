@@ -20,14 +20,6 @@ variable {G : Type} [Group G] [Finite G] {U : Type} [Group U] {p : ℕ} {B Bs : 
   {x : G} {L D J : Subgroup G} {Δ : UniversalRootDatum U} {t : StatedLieTag} {n f : ℕ}
   {ψ : U →* G}
 
-theorem GGSixCtxV2.pow_four_le_card_bstar (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
-    p ^ 4 ≤ Nat.card Bs := by
-  have hB : Nat.card B = p ^ LargeEvenTwoLocalRank p G := h.sstar.1.2.1
-  have h4 : 4 ≤ LargeEvenTwoLocalRank p G := h.beta.2.2.2
-  calc p ^ 4 ≤ p ^ LargeEvenTwoLocalRank p G := Nat.pow_le_pow_right h.prime.pos h4
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card Bs := Subgroup.card_le_of_le h.bstar.1
-
 theorem GGSixCtxV2.four_le_of_range_eq (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {r : ℕ}
     {ι : Multiplicative (Fin r → ZMod p) →* G} (hι : ι.range = Bs) : 4 ≤ r := by
   have hp := h.prime

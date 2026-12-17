@@ -12,6 +12,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item426A6Setup
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.AutTrialityOrderThree
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -24,16 +28,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 namespace Step1915Proof
 
 section Orders
-
-theorem le_mul_of_four_le {q : ℕ} (hq : 4 ≤ q) :
-    64 * (15 * 63) ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  have h1 : 64 ≤ q ^ 3 := by
-    calc 64 = 4 ^ 3 := by norm_num
-      _ ≤ q ^ 3 := Nat.pow_le_pow_left hq 3
-  have h2 : 16 ≤ q ^ 2 := by
-    calc 16 = 4 ^ 2 := by norm_num
-      _ ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-  exact Nat.mul_le_mul h1 (Nat.mul_le_mul (by omega) (by omega))
 
 theorem le_card_of_isoLThreePi {Y : Type} [Group Y] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (h : Sec4.IsoLThreePi Y p e) (hq2 : p ^ e ≠ 2) : 20160 ≤ Nat.card Y := by
@@ -170,7 +164,7 @@ theorem mem_oTwoComponentsIn_of_card (hG : TheoremFourHyp G)
   · exfalso
     have hdvd := Step198Proof.card_quot_center_dvd hLK hLq (Sec4.oTwoP 3 K)
       (Sec4.isSolvable_oTwoP 3)
-    rw [Nat.card_congr e4.toEquiv, Sec4.Census.card_SL3_three] at hdvd
+    rw [Nat.card_congr e4.toEquiv, card_specialLinearGroup_fin_three_zmod_three] at hdvd
     rcases hcard with h | h
     · rw [h] at hdvd
       norm_num at hdvd
@@ -236,7 +230,7 @@ theorem eq_sup_of_central_of_mem_normalizer {K L : Subgroup G} {c : G}
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact (hyB c (Subgroup.mem_zpowers c)).symm
     · apply QuotientGroup.eq.mpr
-      rw [Sec18.mem_pCore_iff_mem_pCoreOf]
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       have h1 := O.inv_mem hy
       rwa [mul_inv_rev, inv_inv] at h1
   set C' : Subgroup K := (Subgroup.centralizer ({c} : Set G)).subgroupOf K with hC'
@@ -289,7 +283,7 @@ theorem eq_sup_of_central_of_mem_normalizer {K L : Subgroup G} {c : G}
     obtain ⟨l, hl, hlk⟩ := hq
     have h1 : l⁻¹ * ⟨k, hk⟩ ∈ P := QuotientGroup.eq.mp hlk
     have h2 : ((l⁻¹ * ⟨k, hk⟩ : K) : G) ∈ CFSG.Open.pCoreOf 2 K :=
-      (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
     have e : k = (l : G) * ((l⁻¹ * ⟨k, hk⟩ : K) : G) := by simp
     rw [e]
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp hl) h2
@@ -360,7 +354,7 @@ theorem step1915W_of
     have hD9 : Nat.card (A ⊓ E : Subgroup G) = 9 := step1916D_of h1913 G A c L E M hctx
     have hND : Subgroup.normalizer ((A ⊓ E : Subgroup G) : Set G) ≤ M :=
       (normalizer_le_gamma inf_le_right (two_le_pRank_of_elemAbelian
-        (isElemAbelian_of_le hA.1 inf_le_left) hD9.ge)).trans hctx.mem_scriptM.2
+        (Sec5.isElemAbelian_of_le hA.1 inf_le_left) hD9.ge)).trans hctx.mem_scriptM.2
     intro a ha
     refine hND ((Subgroup.centralizer_le_normalizer _) (Subgroup.mem_centralizer_iff.mpr ?_))
     intro d hd
@@ -369,11 +363,11 @@ theorem step1915W_of
   have hM2 : CFSG.Assembly.IsTwoLocal M := hctx.mem_scriptM.1.1
   have hMtop : M ≠ ⊤ := by
     have : IsSimpleGroup G := hst.isSimpleGroup
-    exact ne_top_of_pCoreOf_ne_bot hst.nonabelian
+    exact QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hst.nonabelian
       (pCoreOf_ne_bot_of_isMaximalTwoLocal hctx.mem_scriptM.1)
   have hM4 : SectionFourHyp M := hst.toTheoremFourHyp.sectionFourHyp hMtop
   obtain ⟨L', hL', hLL'⟩ := h48 M hM4 (E.subgroupOf M)
-    (Step198DProof.isElemAbelian_subgroupOf hE.1 M)
+    (Open.IsElemAbelian.subgroupOf hE.1 M)
     ⟨3, le_rfl, by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv, hE.2]; norm_num⟩
     ⟨c, hcM⟩ (Subgroup.mem_subgroupOf.mpr hcE) (fun h => hc1 (congrArg Subtype.val h))
     (L.subgroupOf M) (Step198Proof.subgroupOf_mem_thetaComponentsAt hL hLM hcM)

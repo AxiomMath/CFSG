@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofA7M22
 public import CFSG.RankThree.PartTwo.Sec10.Item1012Res2ProofTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -50,7 +54,7 @@ theorem isHeisCentral_and_autIn (hLp : Group.IsPerfect L)
   have hLC : L ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers c := by
     symm
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ⟨hcL, hcC⟩) ?_
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center,
+    rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective L.subtype_injective, hZ, Nat.card_zpowers, hc3]
   obtain ⟨v, hv1, hv2⟩ : ∃ v : A → L, (∀ a : A, ∀ x ∈ L,
       (a : G) * x * (a : G)⁻¹ = (v a : G) * x * (v a : G)⁻¹) ∧
@@ -256,9 +260,9 @@ theorem isHeisCentral_and_autIn (hLp : Group.IsPerfect L)
   have hcardAL : Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) =
       Nat.card A * Nat.card L := by
     have : ((L.subgroupOf (A ⊔ L))).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-    have h1 := card_sup_mul_card_inf_of_normal (A.subgroupOf (A ⊔ L)) (L.subgroupOf (A ⊔ L))
+    have h1 := card_sup_mul_card_inf_of_normal' (A.subgroupOf (A ⊔ L)) (L.subgroupOf (A ⊔ L))
     rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self,
-      Subgroup.card_top, ← inf_subgroupOf,
+      Subgroup.card_top, ← CFSG.RankThree.PartTwo.Sec4.inf_subgroupOf,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans le_sup_left)).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : A ≤ A ⊔ L)).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : L ≤ A ⊔ L)).toEquiv] at h1
@@ -318,14 +322,14 @@ theorem isHeisCentral_and_autIn (hLp : Group.IsPerfect L)
       _ = (a : G) * (v a : G)⁻¹ * x := by group
   have hZmem : ∀ x : L, (x : G) ∈ Subgroup.zpowers c → x ∈ Subgroup.center L := by
     intro x hx
-    rw [← hLC, CFSG.GroupTheory.inf_centralizer_eq_map_center] at hx
+    rw [← hLC, inf_centralizer_self_eq] at hx
     obtain ⟨y, hy, hyx⟩ := hx
     have : y = x := Subtype.ext hyx
     rw [← this]
     exact hy
   have hZmem' : ∀ x : L, x ∈ Subgroup.center L → (x : G) ∈ Subgroup.zpowers c := by
     intro x hx
-    rw [← hLC, CFSG.GroupTheory.inf_centralizer_eq_map_center]
+    rw [← hLC, inf_centralizer_self_eq]
     exact ⟨x, hx, rfl⟩
   have hAL : A ⊓ L = Subgroup.zpowers c := by
     have h3 : Nat.card (A ⊓ L : Subgroup G) = 3 := by
@@ -351,7 +355,7 @@ theorem isHeisCentral_and_autIn (hLp : Group.IsPerfect L)
       _ = l * v a * l⁻¹ * (v a : G)⁻¹ := by group
   set Pt : Subgroup L := ρ.range.comap (QuotientGroup.mk' (Subgroup.center L)) with hPt
   have hPt27 : Nat.card Pt = 27 := by
-    rw [hPt, CFSG.ABGLocalTools.card_comap_mk', hZ, hR9]
+    rw [hPt, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk, hZ, hR9]
   have hPtmem : ∀ b : A, v b ∈ Pt := fun b => ⟨b, hv2 b⟩
   have hPtrep : ∀ x : L, x ∈ Pt → ∃ b : A, ∃ z ∈ Subgroup.center L, x = v b * z := by
     intro x hx
@@ -506,7 +510,7 @@ theorem isHeisCentral_and_autIn (hLp : Group.IsPerfect L)
         ⟨g ^ 3, pow_mem hgN 3⟩ := Subtype.ext (by simp)
     rw [← map_pow, hpow]
     refine MulEquiv.ext fun a => Subtype.ext ?_
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     simp only [MulAut.one_apply]
     rw [hAcomm _ hx3A _ a.2, mul_inv_cancel_right]
   refine ⟨?_, hautEl, hautcard⟩
@@ -530,7 +534,7 @@ theorem isHeisCentral_and_autIn (hLp : Group.IsPerfect L)
       have h1 := hcomm.is_comm.comm ⟨⟨u, hu.1⟩, Subgroup.mem_subgroupOf.mpr hu⟩
         ⟨⟨u', hu'.1⟩, Subgroup.mem_subgroupOf.mpr hu'⟩
       exact congrArg (fun x : ↥(U.subgroupOf (A ⊔ L)) => ((x : ↥(A ⊔ L)) : G)) h1
-  · rw [← inf_subgroupOf, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe
+  · rw [← CFSG.RankThree.PartTwo.Sec4.inf_subgroupOf, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       ((inf_le_right : U ⊓ L ≤ L).trans le_sup_right)).toEquiv.symm, hUinf, Nat.card_zpowers,
       hc3]
 

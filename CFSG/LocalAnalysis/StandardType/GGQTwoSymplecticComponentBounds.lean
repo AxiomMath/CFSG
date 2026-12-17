@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourTwo
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeFixed2
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeRing
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -27,7 +29,7 @@ theorem fixedDim_ge_four_of_quasisimple_derived_fixed
       change Group.IsSolvable ↥(spFixedFactor t)
       rw [CFSG.LocalAnalysis.GLTheoremA.T173O.spFixedFactor_eq_bot_of_spFixedDim_eq_zero ht3 h0]
       infer_instance
-    exact SpFour.not_isQuasisimple_commutator_of_solvable hsol hQ
+    exact ggK1Df_solvable_not_quasi hsol hQ
   · have hmem : (X - 1 : K[X]) ∈ primaryFactors (spEnd t) := by
       by_contra hnot
       have hbot := primaryComponent_eq_bot_of_not_mem
@@ -35,7 +37,7 @@ theorem fixedDim_ge_four_of_quasisimple_derived_fixed
       change finrank K (primaryComponent (spEnd t) (X - 1)) = 2 at h2
       rw [hbot, finrank_bot] at h2
       omega
-    exact SpFour.not_isQuasisimple_commutator_of_solvable
+    exact ggK1Df_solvable_not_quasi
       (SpFour.fixedFactor_solvable_of_two hK blocks hmem h2) hQ
 
 theorem movingMultiplicity_ge_four_of_quasisimple_derived
@@ -56,7 +58,7 @@ theorem movingMultiplicity_ge_four_of_quasisimple_derived
   change CFSG.IsQuasisimple ↥⁅spSupported t {SpFin.h3 K}, spSupported t {SpFin.h3 K}⁆ at hQ
   by_contra h
   have hsmall : primaryMultiplicity (spEnd t) (SpFin.h3 K) ≤ 3 := by omega
-  exact SpFour.not_isQuasisimple_commutator_of_solvable
+  exact ggK1Df_solvable_not_quasi
     (SpFour.selfDual_solvable_of_le hK blocks hmem hsmall hpos) hQ
 
 end CFSG.StandardType.QTwoSymplecticCav

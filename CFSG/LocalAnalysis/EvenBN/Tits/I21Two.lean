@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Red
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -146,7 +147,7 @@ theorem mem_R_of_mem_centralizer_normalizer {g : G} (hgC : g ∈ centralizer ({t
     have h4 : 4 * i * 2 ^ (3 * j) * 2 ^ (j + 1) = 4 * i * (2 ^ (3 * j) * 2 ^ (j + 1)) := by ring
     rw [h4, Nat.add_mod, Nat.mul_mod (4 * i), this]
     omega
-  rw [pow_mod_of_pow_eq_one h.x_five, hexp, ← pow_mod_of_pow_eq_one h.x_five] at hx1
+  rw [pow_mod_of h.x_five, hexp, ← pow_mod_of h.x_five] at hx1
   have hxi : x ^ i = 1 := by
     have : x ^ i * x ^ (4 * i) = 1 := by
       rw [← pow_add, show i + 4 * i = 5 * i by ring, pow_mul, h.x_five, one_pow]

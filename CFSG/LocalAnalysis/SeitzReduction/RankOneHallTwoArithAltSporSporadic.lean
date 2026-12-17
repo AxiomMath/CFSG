@@ -70,7 +70,7 @@ theorem not_hallTwoArith_sporadic {T : Type} [Group T] [IsSimpleGroup T] (hs : S
       (CFSG.Sporadic.Suz.card_Suz.trans (by norm_num)) (by decide) (by decide)
   case ONan =>
     exact not_hallTwoArith_card_of_mulEquiv θ (e := 9) (h := 900030285)
-      (CFSG.Sporadic.ON.card_ON.trans (by norm_num)) (by decide) (by decide)
+      (CFSG.Sporadic.ON.card_ON_eq.trans (by norm_num)) (by decide) (by decide)
   case Co1 =>
     exact not_hallTwoArith_card_of_mulEquiv θ (e := 21) (h := 1982582476875)
       (CFSG.Sporadic.Co1.card_Co1.trans (by norm_num)) (by decide) (by decide)
@@ -94,7 +94,7 @@ theorem not_hallTwoArith_sporadic {T : Type} [Group T] [IsSimpleGroup T] (hs : S
       (CFSG.Sporadic.HN.card_HN.trans (by norm_num)) (by decide) (by decide)
   case Ly =>
     exact not_hallTwoArith_card_of_mulEquiv θ (e := 8) (h := 202207730484375)
-      (CFSG.Sporadic.Ly.card_Ly.trans (by norm_num)) (by decide) (by decide)
+      (CFSG.Sporadic.Ly.card_Ly'.trans (by norm_num)) (by decide) (by decide)
   case Th =>
     have hTh : Nat.card Th = 90745943887872000 := by
       have hJ : Nat.card CFSG.Sporadic.Th.J = 90745943887872000 :=

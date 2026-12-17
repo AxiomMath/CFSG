@@ -8,50 +8,15 @@ namespace CFSG.Quasithin.F53.Stellmacher.S35.F2a
 
 open Equiv CFSG.Quasithin CFSG.Quasithin.F53Mod CFSG.Quasithin.F53.Stellmacher.S35.Fin
 
-theorem cj_mul (g h : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) :
-    cj (g * h) B = cj g (cj h B) := by
-  ext σ
-  simp only [mem_cj]
-  have : (h⁻¹ * (g⁻¹ * σ * g) * h) = (g * h)⁻¹ * σ * (g * h) := by group
-  rw [this]
-
 theorem cj_one (B : Subgroup (Perm (Fin 5))) : cj 1 B = B := by
   ext σ; simp
 
 theorem cj_inv_cj (g : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) : cj g⁻¹ (cj g B) = B := by
-  rw [← cj_mul, inv_mul_cancel, cj_one]
+  rw [← B5.cj_mul, inv_mul_cancel, cj_one]
 
 theorem cj_injective (g : Perm (Fin 5)) : Function.Injective (cj g) := fun A B h => by
   have := congrArg (cj g⁻¹) h
   rwa [cj_inv_cj, cj_inv_cj] at this
-
-theorem cj_sup (g : Perm (Fin 5)) (A B : Subgroup (Perm (Fin 5))) :
-    cj g (A ⊔ B) = cj g A ⊔ cj g B :=
-  Subgroup.map_sup A B _
-
-theorem cj_top (g : Perm (Fin 5)) : cj g (⊤ : Subgroup (Perm (Fin 5))) = ⊤ := by
-  ext σ
-  exact ⟨fun _ => trivial, fun _ => mem_cj.mpr trivial⟩
-
-theorem cj_le_cj_iff (g : Perm (Fin 5)) {A B : Subgroup (Perm (Fin 5))} :
-    cj g A ≤ cj g B ↔ A ≤ B := by
-  constructor
-  · intro h x hx
-    exact mem_cj_conj.mp (h (mem_cj_conj.mpr hx))
-  · intro h σ hσ
-    rw [mem_cj] at hσ ⊢
-    exact h hσ
-
-theorem cj_ptStab (g : Perm (Fin 5)) (p : Fin 5) : cj g (ptStab p) = ptStab (g p) := by
-  ext σ
-  rw [mem_cj, mem_ptStab, mem_ptStab]
-  simp only [Perm.mul_apply]
-  constructor
-  · intro h
-    have h2 : g (g⁻¹ (σ (g p))) = g p := congrArg g (by simpa using h)
-    simpa using h2
-  · intro h
-    simp [h]
 
 theorem fixPt_cj {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) (g : Perm (Fin 5)) :
     fixPt (cj g D) = g (fixPt D) := by
@@ -203,7 +168,7 @@ theorem cj_S5Syl_eq_iff {k : Perm (Fin 5)} : cj k S5Syl = S5Syl ↔ k ∈ S5Syl 
 
 theorem cj_dc (s t r : Perm (Fin 5)) (ht : t ∈ S5Syl) :
     cj (s * r * t) S5Syl = cj s (cj r S5Syl) := by
-  rw [cj_mul, cj_mul, cj_S5Syl_of_mem ht]
+  rw [B5.cj_mul, B5.cj_mul, cj_S5Syl_of_mem ht]
 
 theorem sylPair_cases {D E : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
     (hE : Nat.card E = 8) :
@@ -218,9 +183,9 @@ theorem sylPair_cases {D E : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
   have hh : ∀ r : Perm (Fin 5), g⁻¹ * h = s * r * t → cj h S5Syl = cj (g * s) (cj r S5Syl) := by
     intro r hr
     have : h = g * (s * r * t) := by rw [← hr]; group
-    rw [this, cj_mul g, cj_dc s t r ht', ← cj_mul]
+    rw [this, B5.cj_mul g, cj_dc s t r ht', ← B5.cj_mul]
   refine ⟨g * s, ?_, ?_⟩
-  · rw [cj_mul, cj_S5Syl_of_mem hs']
+  · rw [B5.cj_mul, cj_S5Syl_of_mem hs']
   · rcases hk with hk | hk | hk | hk
     · left; rw [hh 1 (by rw [hk]; group), cj_one]
     · right; left; exact hh r2 (by rw [hk]; rfl)

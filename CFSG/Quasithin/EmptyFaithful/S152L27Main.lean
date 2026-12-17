@@ -11,13 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_pCoreOf_of_normalizer152 {K Mc : Subgroup G} (hKMc : K ≤ Mc)
-    (hn : Mc ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 Mc :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKMc)
-    (hn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-
 theorem comm_mem_pCoreOf152 {Kc Mc Y R V : Subgroup G} (hKcMc : Kc ≤ Mc)
     (hMcn : Mc ≤ Subgroup.normalizer (Kc : Set G)) (hKcY : Kc ≤ Y)
     (hYK : Y ≤ Subgroup.normalizer (Kc : Set G)) (hRY : R ≤ Y)
@@ -43,7 +36,7 @@ theorem comm_mem_pCoreOf152 {Kc Mc Y R V : Subgroup G} (hKcMc : Kc ≤ Mc)
   have hD2 : IsPGroup 2 (Kc ⊓ R : Subgroup G) := hR2.to_le inf_le_right
   have hDK : Kc ⊓ R ≤ pCoreOf 2 Kc :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hDn hD2
-  exact pCoreOf_le_pCoreOf_of_normalizer152 hKcMc hMcn (hDK ⟨hcK, hcR⟩)
+  exact S1549D.pCoreOf_le_pCoreOf_of_normalizes hKcMc hMcn (hDK ⟨hcK, hcR⟩)
 
 theorem oTwoUpper_le_centralizer_zS152 {T Mc M P : Subgroup G} (hs : Setting152 T Mc M)
     (h15209 : StageNotation15209) (h15211 : StageLemma15211) (h15213 : StageLemma15213)

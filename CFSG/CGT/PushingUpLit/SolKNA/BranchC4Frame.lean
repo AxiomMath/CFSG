@@ -5,6 +5,11 @@ public import CFSG.RankThree.GF2n.Basic
 import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma25
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,27 +19,14 @@ set_option linter.unusedSectionVars false
 
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
-open CFSG.RankThree.GF2n (card_conjSubgroup conjSubgroup_eq_self_iff le_normalizer_of_comm)
 
 variable {G : Type} [Group G]
 
 namespace C4Aux
 
-theorem conjSubgroup_mono {g : G} {A B : Subgroup G} (h : A ≤ B) :
-    conjSubgroup g A ≤ conjSubgroup g B :=
-  Subgroup.map_mono h
-
 theorem rightConjugate_inv_eq (Q : Subgroup G) (g : G) :
     rightConjugate Q g⁻¹ = conjSubgroup g Q := by
   simp only [rightConjugate, conjSubgroup, inv_inv]
-
-theorem exists_ne_one_of_one_lt_card {S : Subgroup G} (h : 1 < Nat.card ↥S) :
-    ∃ u ∈ S, u ≠ 1 := by
-  by_contra hcon
-  have : S = ⊥ := (Subgroup.eq_bot_iff_forall S).mpr fun u hu =>
-    by_contra fun h => hcon ⟨u, hu, h⟩
-  rw [this, Subgroup.card_bot] at h
-  exact lt_irrefl _ h
 
 theorem normalizer_of_tight [Finite G] {K : Subgroup G} (hK : TightlyEmbedded K)
     (h2 : IsPGroup 2 K) {x r : G} (hr : r ∈ K) (hr1 : r ≠ 1) (hx : x * r * x⁻¹ ∈ K) :
@@ -43,14 +35,10 @@ theorem normalizer_of_tight [Finite G] {K : Subgroup G} (hK : TightlyEmbedded K)
   have hodd := hK.2 x hxN
   have hmem : r ∈ K ⊓ rightConjugate K x := ⟨hr, (mem_rightConjugate_iff K x r).mpr hx⟩
   have hbot : K ⊓ rightConjugate K x = ⊥ :=
-    two_subgroup_of_odd_eq_bot (K ⊓ rightConjugate K x) (K ⊓ rightConjugate K x)
+    two_in_odd_eq_bot (K ⊓ rightConjugate K x) (K ⊓ rightConjugate K x)
       h2.to_inf_left hodd le_rfl
   rw [hbot, Subgroup.mem_bot] at hmem
   exact hr1 hmem
-
-theorem exists_ne_one_of_ne_bot {S : Subgroup G} (h : S ≠ ⊥) : ∃ u ∈ S, u ≠ 1 := by
-  by_contra hcon
-  exact h ((Subgroup.eq_bot_iff_forall S).mpr fun u hu => by_contra fun h' => hcon ⟨u, hu, h'⟩)
 
 end C4Aux
 
@@ -122,7 +110,7 @@ theorem P_sq {p : G} (hp : p ∈ P) : p * p = 1 := by
   exact D.A.P_sq hp
 
 theorem P_comm {p q : G} (hp : p ∈ P) (hq : q ∈ P) : p * q = q * p :=
-  comm_of_sq_eq_one (fun _ hx => D.P_sq hx) hp hq
+  four_comm (fun _ hx => D.P_sq hx) hp hq
 
 theorem Z_sq {z : G} (hz : z ∈ Z) : z * z = 1 :=
   D.P_sq (D.Z_le_P hz)
@@ -150,25 +138,25 @@ theorem inf_conj_R : R ⊓ conjSubgroup x R = ⊥ := by
 theorem inf_conj_Z : Z ⊓ conjSubgroup x Z = ⊥ := by
   rw [eq_bot_iff]
   calc Z ⊓ conjSubgroup x Z ≤ R ⊓ conjSubgroup x R :=
-        inf_le_inf D.Z_le_R (conjSubgroup_mono D.Z_le_R)
+        inf_le_inf D.Z_le_R (RankThree.GF2n.Stroth80.aux_conj_mono D.Z_le_R)
     _ = ⊥ := D.inf_conj_R
     _ ≤ ⊥ := le_rfl
 
 theorem card_Zx : Nat.card ↥(conjSubgroup x Z) = 4 := by
-  rw [card_conjSubgroup]
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   exact D.card_Z
 
 theorem Z_sup_Zx : Z ⊔ conjSubgroup x Z = P := by
   have hle : Z ⊔ conjSubgroup x Z ≤ P := sup_le D.Z_le_P D.Zx_le_P
   have hZx : conjSubgroup x Z ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_of_comm fun u hu z hz => D.P_comm (D.Zx_le_P hu) (D.Z_le_P hz)
+    shift_le_normalizer_of_comm fun u hu z hz => D.P_comm (D.Zx_le_P hu) (D.Z_le_P hz)
   have hcard := CFSG.ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer
     hZx D.inf_conj_Z
   rw [D.card_Z, D.card_Zx] at hcard
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [D.card_P, hcard])
 
 theorem cent_Zx {r : G} (hr : r ∈ R) (h : ∀ u ∈ conjSubgroup x Z, r * u = u * r) : r ∈ Z := by
-  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_one_lt_card (S := conjSubgroup x Z)
+  obtain ⟨u, hu, hu1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := conjSubgroup x Z)
     (by rw [D.card_Zx]; norm_num)
   have huP : u ∈ P := D.Zx_le_P hu
   have hP := D.P_eq
@@ -188,20 +176,20 @@ theorem not_conj_R_le_normalizer : ¬ conjSubgroup x R ≤ Subgroup.normalizer (
   intro hle
   have hTE : TightlyEmbedded (conjSubgroup x R) := by
     rw [← rightConjugate_inv_eq]
-    exact CFSG.ComponentClassification.AS76b.tightlyEmbedded_rightConjugate D.tight x⁻¹
+    exact LIT.Foote.tightlyEmbedded_conj D.tight x⁻¹
   have h2 : IsPGroup 2 (conjSubgroup x R) := D.A.two_R.map (MulAut.conj x).toMonoidHom
   have hS : IsPGroup 2 (R ⊔ conjSubgroup x R : Subgroup G) :=
     D.A.two_R.to_sup_of_normal_left' h2 hle
   have hTES : TightlyEmbedded ((conjSubgroup x R).subgroupOf (R ⊔ conjSubgroup x R)) :=
-    (CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.tightlyEmbedded_subgroupOf_iff
+    (StandardSubgroupAPI.tightlyEmbedded_subgroupOf_iff
       (le_sup_right : conjSubgroup x R ≤ R ⊔ conjSubgroup x R)).mpr
       ⟨hTE.1, fun g _ hg => hTE.2 g hg⟩
   have hcomm := CFSG.ComponentClassification.Asc76X.asc76Lemma23 G (R ⊔ conjSubgroup x R)
     (conjSubgroup x R) R hS le_sup_right hTES le_sup_left hle
-    (by rw [card_conjSubgroup]) (by rw [inf_comm]; exact D.inf_conj_R)
+    (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]) (by rw [inf_comm]; exact D.inf_conj_R)
   have hcent := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
   have hRZ : R ≤ Z := fun r hr => D.cent_Zx hr fun u hu =>
-    Subgroup.mem_centralizer_iff.mp (hcent (conjSubgroup_mono D.Z_le_R hu)) r hr
+    Subgroup.mem_centralizer_iff.mp (hcent (RankThree.GF2n.Stroth80.aux_conj_mono D.Z_le_R hu)) r hr
   have := Subgroup.card_le_of_le hRZ
   rw [D.card_R, D.card_Z] at this
   omega

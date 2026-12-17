@@ -19,7 +19,7 @@ theorem offender_le_normalizer_of_subnormal_sub (hG : CharTwo G) (hT : IsSylowOf
   classical
   set V₀ : Subgroup Γ := omegaOneCenterOf (pCoreOf 2 G) with hV₀def
   have hV₀e : IsElemAbelian 2 V₀ := isElemAbelian_omegaOneCenter_pCoreOf G
-  have hGV : G ≤ Subgroup.normalizer (V₀ : Set Γ) := le_normalizer_omegaOneCenter_pCoreOf G
+  have hGV : G ≤ Subgroup.normalizer (V₀ : Set Γ) := AGLEmbedding.L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two G
   have hV₀Q : V₀ ≤ pCoreOf 2 G := omegaOneCenter_le_pCoreOf G
   have hSG : S ≤ G := hS.1
   have hAS : A ≤ S := hA.1
@@ -135,7 +135,7 @@ theorem offender_le_normalizer_of_subnormal_sub (hG : CharTwo G) (hT : IsSylowOf
       exact pCoreOf_ne_bot hE (charTwo_of_isBTBlock hG hT hE) h7
     · exact hFE
   intro a ha
-  exact mem_normalizer_of_conjSub_le (key a ha) (key a⁻¹ (A.inv_mem ha))
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key a ha) (key a⁻¹ (A.inv_mem ha))
 
 
 theorem thompsonJ_le_normalizer_of_subnormal_sub (hG : CharTwo G) (hT : IsSylowOf 2 T G)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.SporSylow
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,14 +22,6 @@ theorem eightyOne_dvd_card_of_isPGroup {G : Type*} [Group G] {H : Subgroup G} [F
     norm_num at this
     omega
   exact (show 81 = 3 ^ 4 by norm_num) ▸ Nat.pow_dvd_pow 3 hn4
-
-theorem card_centralizer_map_equiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (x : G) :
-    Nat.card (centralizer ({φ x} : Set H)) = Nat.card (centralizer ({x} : Set G)) := by
-  refine Nat.card_congr (φ.symm.toEquiv.subtypeEquiv fun y => ?_)
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  show Commute y (φ x) ↔ φ.symm y * x = x * φ.symm y
-  rw [← φ.injective.eq_iff, map_mul, map_mul, MulEquiv.apply_symm_apply]
-  exact Iff.rfl
 
 section Kill
 
@@ -55,7 +48,7 @@ theorem E27Config.false_of_centralizer_kill (h : E27Config X K R T z) (hz : z �
     rw [h0, orderOf_one] at hord
     norm_num at hord
   have h81 := hkill (φ z₀) hmem h3 h1
-  rwa [card_centralizer_map_equiv] at h81
+  rwa [card_centralizer_equiv] at h81
 
 end Kill
 

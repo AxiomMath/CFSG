@@ -38,7 +38,7 @@ theorem s1611e3_v1_hard_ln_three {D : Data G} (h : S1611e3Std D) {V L : Subgroup
     s16e_two_fam_ln D hV (le_refl 3) hL hsum'
   have hfpf := s16c11_v1_z_fpf D (h.in10 h125) h.h1217 hc hs hF hK
   obtain ⟨J₀, hM⟩ :=
-    s16c11_v1_model_of_fpf (s15_Infra_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
+    s16c11_v1_model_of_fpf (s15_LP_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
   obtain ⟨hm3, hD1, hD2⟩ := s1611e3_v1_ln3_dimD h hc hs hsig hK hdir hL₀ hL hsum hV1 hM
   have hTI : S16C11TI D ⊥ V := by
     intro g _

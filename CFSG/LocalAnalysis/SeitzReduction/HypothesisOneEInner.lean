@@ -58,7 +58,7 @@ theorem torusElt_conj_pinnedX_coPair
   rw [torusElt_eq_rootDiagUnit, rootDiagUnit_conj_pinnedX _ hγ]
   congr 3
   simp only [rootChar, coPair, ← zpow_mul]
-  exact prod_zpow_eq_zpow_sum _ _ _
+  exact StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum _ _ _
 
 theorem odd_orderOf_torusElt
     {f : ℕ} (hf : 1 ≤ f) [Finite K] (hK : Nat.card K = 2 ^ f) (i : Fin τ.rank) (u : Kˣ) :

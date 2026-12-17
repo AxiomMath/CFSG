@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.GorensteinWalterLBalanceMilestoneDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -92,3 +93,20 @@ theorem primeCore_normal_intersection (p : ℕ) [Fact p.Prime] [Finite G]
     (Subgroup.card_dvd_of_le inf_le_left)
 
 end CFSG.ComponentClassification.LBalance
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggPhanNSAPairAux_exists_perm_three {n : ℕ} {a b c i j k : Fin n}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+    ∃ σ : Equiv.Perm (Fin n), σ a = i ∧ σ b = j ∧ σ c = k := by
+  obtain ⟨σ₁, hσ₁a, hσ₁b⟩ := exists_perm_pair hab hij
+  refine ⟨Equiv.swap (σ₁ c) k * σ₁, ?_, ?_, ?_⟩
+  · rw [Equiv.Perm.mul_apply, hσ₁a]
+    exact Equiv.swap_apply_of_ne_of_ne (fun h => hac (σ₁.injective (by rw [hσ₁a, h]))) hik
+  · rw [Equiv.Perm.mul_apply, hσ₁b]
+    exact Equiv.swap_apply_of_ne_of_ne (fun h => hbc (σ₁.injective (by rw [hσ₁b, h]))) hjk
+  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
+
+end CFSG.StandardType

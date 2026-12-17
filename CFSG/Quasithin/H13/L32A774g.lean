@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A774f
 public import CFSG.Quasithin.H13.L32A774b
 public import CFSG.Quasithin.H13.L32A774e
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -87,7 +88,7 @@ theorem eq_one_of_mem_pCoreOf {c : G} (hc : c ∈ pCoreOf 2 L) (hcL : ∀ l ∈ 
       rwa [commutatorElement_def, show (y * k * y⁻¹ * k⁻¹)⁻¹ = k * y * k⁻¹ * y⁻¹ by group]
         at this
     have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
-      F7.isElemAbelian_comm hUe ha hb
+      StandardType.a8nr_comm_of_mem hUe ha hb
     obtain ⟨a, haU, ha⟩ := exists_coboundary_of_odd (K := kz T V) (X := T ⊓ kz T V)
       (A := fsuU T V) (B := ⊥) C.odd_relIndex_kz hUc
       (fun a ha => by rw [← pow_two]; exact F7.isElemAbelian_pow_eq_one hUe ha) bot_le hKU
@@ -147,11 +148,11 @@ theorem eq_one_of_mem_pCoreOf {c : G} (hc : c ∈ pCoreOf 2 L) (hcL : ∀ l ∈ 
   have hZn : (L ⊔ T) ⊔ hz T V ≤ Subgroup.normalizer (Z₀ : Set G) := by
     have hH : hz T V = kz T V ⊔ T := (C.h63 G T L V C.hyp).2.2.1
     have hL : L ≤ Subgroup.normalizer (Z₀ : Set G) :=
-      le_normalizer_of_conj_mem' fun l hl y hy => by
+      le_normalizer_of_conj fun l hl y hy => by
         rw [(hmemZ.mp hy).2 l hl, mul_inv_cancel_right]
         exact hy
     have hT : T ≤ Subgroup.normalizer (Z₀ : Set G) :=
-      le_normalizer_of_conj_mem' fun t ht y hy => by
+      le_normalizer_of_conj fun t ht y hy => by
         obtain ⟨hyP, hyL⟩ := hmemZ.mp hy
         have htL : t ∈ Subgroup.normalizer (L : Set G) := C.hyp.normalizes C.h13322 ht
         refine hmemZ.mpr ⟨(Subgroup.mem_normalizer_iff.mp
@@ -165,7 +166,7 @@ theorem eq_one_of_mem_pCoreOf {c : G} (hc : c ∈ pCoreOf 2 L) (hcL : ∀ l ∈ 
           _ = t * (y * (t⁻¹ * l * t)) * t⁻¹ := by rw [h1]
           _ = t * y * t⁻¹ * l := by group
     have hK : kz T V ≤ Subgroup.normalizer (Z₀ : Set G) :=
-      le_normalizer_of_conj_mem' fun k hk y hy => by
+      le_normalizer_of_conj fun k hk y hy => by
         rw [hZK y hy k hk, mul_inv_cancel_right]
         exact hy
     rw [hH]

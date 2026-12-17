@@ -79,9 +79,9 @@ theorem le_normalizer_centralizerMod {H V₁ X U : Subgroup G}
     (hU : H ≤ Subgroup.normalizer (U : Set G)) :
     H ≤ Subgroup.normalizer (centralizerMod V₁ X U : Set G) := by
   intro h hh
-  apply mem_normalizer_of_conjSub_eq
-  rw [conjSub_centralizerMod, conjSub_eq_of_mem_normalizer (hV₁ hh),
-    conjSub_eq_of_mem_normalizer (hX hh), conjSub_eq_of_mem_normalizer (hU hh)]
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
+  rw [conjSub_centralizerMod, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hV₁ hh),
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hX hh), SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hU hh)]
 
 section Aux
 
@@ -209,7 +209,7 @@ theorem commutator_le_of_irreducible {X W W₁ P : Subgroup G} (hP : IsPGroup 2 
       have e : (u * z * u⁻¹ * z⁻¹)⁻¹ = z * u * z⁻¹ * u⁻¹ := by group
       rwa [e] at this
     have hUN : X ≤ Subgroup.normalizer ((W ⊓ centralizerMod W₁ ⊤ P : Subgroup G) : Set G) :=
-      le_normalizer_inf hXW (le_normalizer_centralizerMod hXW₁ (fun x _ => by
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXW (le_normalizer_centralizerMod hXW₁ (fun x _ => by
         rw [Subgroup.mem_normalizer_iff]; intro y; simp) hXP)
     have hW₁U : W₁ ≤ W ⊓ centralizerMod W₁ ⊤ P := by
       intro x hx
@@ -237,7 +237,7 @@ theorem V_le_pCoreOf_and_commutator_le {H T V V₁ X : Subgroup G} (hT : IsSylow
     (hirr : ∀ W : Subgroup G, V₁ ≤ W → W ≤ V → X ≤ Subgroup.normalizer (W : Set G) →
       W = V₁ ∨ W = V) :
     V ≤ pCoreOf 2 H ∧ ∀ v ∈ V, ∀ q ∈ pCoreOf 2 H, v * q * v⁻¹ * q⁻¹ ∈ V₁ := by
-  have hV2 : IsPGroup 2 V := isPGroup_of_isElemAbelian hVel
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hVel
   have hVH : V ≤ H := hVT.trans hT.1
   have hQT : pCoreOf 2 H ≤ T := isSylowTwoOf_pCoreOf_le hT
   have hQN : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H
@@ -265,7 +265,7 @@ theorem V_le_pCoreOf_and_commutator_le {H T V V₁ X : Subgroup G} (hT : IsSylow
       have hDN : H ≤ Subgroup.normalizer
           ((centralizerMod V₁ H (pCoreOf 2 H) ⊓ Subgroup.centralizer (V₁ : Set G) :
             Subgroup G) : Set G) :=
-        le_normalizer_inf (le_normalizer_centralizerMod hHV₁ Subgroup.le_normalizer hQN)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_centralizerMod hHV₁ Subgroup.le_normalizer hQN)
           (hHV₁.trans (normalizer_le_normalizer_centralizer V₁))
       have hDp : IsPGroup 2 (centralizerMod V₁ H (pCoreOf 2 H) ⊓
           Subgroup.centralizer (V₁ : Set G) : Subgroup G) := by
@@ -276,7 +276,7 @@ theorem V_le_pCoreOf_and_commutator_le {H T V V₁ X : Subgroup G} (hT : IsSylow
       have hDQ := le_pCoreOf_of_le_normalizer 2
         (inf_le_left.trans (centralizerMod_le_left _ _ _)) hDN hDp
       have hzcent : z ∈ Subgroup.centralizer (V₁ : Set G) :=
-        Subgroup.mem_centralizer_iff.mpr fun y hy => isElemAbelian_comm hVel (hV₁V hy) hzV
+        Subgroup.mem_centralizer_iff.mpr fun y hy => StandardType.a8nr_comm_of_mem hVel (hV₁V hy) hzV
       exact hDQ ⟨⟨hzH, hzN, hzC⟩, hzcent⟩
     have hYV : V ⊓ pCoreOf 2 H ⊓ centralizerMod V₁ ⊤ (pCoreOf 2 H) ≤ V :=
       inf_le_left.trans inf_le_left
@@ -289,7 +289,7 @@ theorem V_le_pCoreOf_and_commutator_le {H T V V₁ X : Subgroup G} (hT : IsSylow
       rw [e]; exact V₁.mul_mem hx h1
     have hXY : X ≤ Subgroup.normalizer
         ((V ⊓ pCoreOf 2 H ⊓ centralizerMod V₁ ⊤ (pCoreOf 2 H) : Subgroup G) : Set G) :=
-      le_normalizer_inf (le_normalizer_inf hXV (hXH.trans hQN))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXV (hXH.trans hQN))
         (hXH.trans (le_normalizer_centralizerMod hHV₁ (htop H) hQN))
     have hzY : z ∈ V ⊓ pCoreOf 2 H ⊓ centralizerMod V₁ ⊤ (pCoreOf 2 H) :=
       ⟨⟨hzV, hzQ⟩, Subgroup.mem_top _, hzN, hzC⟩
@@ -297,19 +297,6 @@ theorem V_le_pCoreOf_and_commutator_le {H T V V₁ X : Subgroup G} (hT : IsSylow
     · exact absurd (h ▸ hzY) hzV₁
     · have hVY : V ≤ V ⊓ pCoreOf 2 H ⊓ centralizerMod V₁ ⊤ (pCoreOf 2 H) := h.symm.le
       exact ⟨fun v hv => (hVY hv).1.2, fun v hv q hq => (hVY hv).2.2.2 q hq⟩
-
-omit [Finite G] in
-theorem pow_mul_mem_of_normalizes {L : Subgroup G} {l t : G} (hl : l ∈ L)
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (n : ℕ) : ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hc : t ^ n * l * (t ^ n)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht n) l).mp hl
-    refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), L.mul_mem hl' hc, ?_⟩
-    rw [pow_succ, h]
-    group
 
 theorem charTwo_sup_of_normalizes {L T : Subgroup G} (hT : IsPGroup 2 T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hL : CharTwo L) : CharTwo (L ⊔ T) :=
@@ -365,7 +352,7 @@ namespace HypF81
 
 variable {T V L V₁ H : Subgroup G}
 
-theorem isPGroup_V (h : HypF81 T V L V₁ H) : IsPGroup 2 V := isPGroup_of_isElemAbelian h.elemAbelian
+theorem isPGroup_V (h : HypF81 T V L V₁ H) : IsPGroup 2 V := G92.isPGroup_two_of_elem h.elemAbelian
 
 theorem V_le_pCoreOf_LT (h : HypF81 T V L V₁ H) : V ≤ pCoreOf 2 (L ⊔ T) :=
   le_pCoreOf_of_le_normalizer 2 h.reduced.1 h.reduced.2.1 h.isPGroup_V
@@ -583,7 +570,7 @@ theorem pCoreOf_LT_eq (h : HypF81 T V L V₁ H) :
   · exact le_pCoreOf_of_le_normalizer 2 (le_inf (pCoreOf_le 2 _) h1)
       (inf_le_left.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
   · exact pCoreOf_mono_of_le_normalizer inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (h.reduced.2.1.trans (normalizer_le_normalizer_centralizer V)))
 
 theorem amalgamHypV (h : HypF81 T V L V₁ H) : AmalgamHypV ((L ⊔ T) ⊔ H) (L ⊔ T) H T V :=
@@ -619,3 +606,21 @@ end F83
 end HypF81
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.L14332
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem inf_centralizerMod {V₁ X H U : Subgroup G} (hXH : X ≤ H) :
+    X ⊓ centralizerMod V₁ H U = centralizerMod V₁ X U := by
+  ext x
+  constructor
+  · rintro ⟨hx, -, hxN, hxc⟩
+    exact ⟨hx, hxN, hxc⟩
+  · rintro ⟨hx, hxN, hxc⟩
+    exact ⟨hx, hXH hx, hxN, hxc⟩
+
+end CFSG.Quasithin.H13.L14332

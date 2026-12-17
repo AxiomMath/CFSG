@@ -29,10 +29,6 @@ theorem inv_mul_co2CommW_mem (i : Fin 7) :
 theorem wordSet_co2Cover : wordSet co2Cover = coverRelators (wordSet co2Rels) co2CommW :=
   (coverRelators_wordSet co2Rels co2CommWord).symm
 
-theorem lift_of_eq_mk {m : ℕ} (R : Set (FreeGroup (Fin m))) (x : FreeGroup (Fin m)) :
-    FreeGroup.lift (fun i => (PresentedGroup.of i : PresentedGroup R)) x = PresentedGroup.mk R x :=
-  (FreeGroup.lift_unique (PresentedGroup.mk R) fun _ => rfl).symm
-
 theorem lift_co2Cover_co2RelsI :
     ∀ r ∈ wordSet co2Cover, FreeGroup.lift (fun i => (PresentedGroup.of i : PG 7 co2RelsI)) r = 1 := by
   intro r hr
@@ -122,7 +118,7 @@ theorem isPresentation_co2GenI (hTab : co2TabCheck = true)
   obtain ⟨hfin, hle⟩ := card_PG_co2RelsI_le hM hI
   have : Finite (PresentedGroup (wordSet co2RelsI)) := hfin
   exact IsPresentation.of_card_le (lift_co2Gen_co2RelsI hTab) (closure_co2Gen hTab) (by
-    rw [card_J]
+    rw [KD.SporCovF2.Co2Five.card_J]
     exact hle)
 
 theorem normalClosure_coverRelators_co2RelsI :

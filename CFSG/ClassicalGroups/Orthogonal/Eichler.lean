@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.GroupTheory.PGroup
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 public section
 
@@ -195,7 +199,7 @@ theorem eichler_apply_eq_of_polar_eq {u x y : V} (hu : Q u = 0) (hxy : Q x = Q y
     rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right, ← hxy,
       polar_comm]
     ring
-  rw [hQ, polar_self_eq_two_mul]
+  rw [hQ, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have : t⁻¹ * (polar Q x y - 2 * Q x) + t⁻¹ ^ 2 * (2 * Q x - polar Q x y) * t = 0 := by
     field_simp
     ring
@@ -287,3 +291,227 @@ theorem conj_mem_rootGroup_of_apply_eq_smul {g : V ≃ₗ[K] V}
   rw [polar_smul_right_eq, ← polar_smul_left_eq, ← hgu, polar_map_of_mem hg, hw]
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open Module
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem orthU_eichler_pow_nsmul {u w : V} (_hu : Q u = 0) (huw : polar Q u w = 0) (n : ℕ) :
+    eichler Q u w ^ n = eichler Q u (n • w) := by
+  induction n with
+  | zero => simp [eichler_zero_right]
+  | succ n ih =>
+    have hnw : polar Q u (n • w) = 0 := by
+      rw [← Nat.cast_smul_eq_nsmul K, polar_smul_right_eq, huw, mul_zero]
+    rw [pow_succ, ih, succ_nsmul, eichler_mul hnw huw]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem eichler_smul_mem_rootGroup_left {u w : V} (huw : polar Q u w = 0) (c : K) :
+    eichler Q u (c • w) ∈ rootGroup Q u :=
+  eichler_mem_rootGroup (by rw [polar_smul_right_eq, huw, mul_zero])
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2
+
+namespace CFSG.HardMathSupport.Lang.Coordinator.D4Bridge
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+variable {F : Type} [Field F]
+
+omit [Field F] in
+public theorem _root_.CFSG.SeitzReduction.OmegaPilot.eichler_eq_eichler_neg {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
+    {Q : QuadraticForm K W} {u w : W} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0) :
+    eichler Q u w = eichler Q w (-u) := by
+  have hwu : polar Q w (-u) = 0 := by rw [polar_neg_right, polar_comm, huw, neg_zero]
+  refine LinearEquiv.ext fun x => ?_
+  rw [eichler_apply hu huw, eichler_apply hw hwu, hw, QuadraticMap.map_neg, hu, polar_neg_right]
+  module
+
+end CFSG.HardMathSupport.Lang.Coordinator.D4Bridge
+
+namespace CFSG.RankThree.GF2n.Smith81.OrthC5
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type*} {V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Module K V] {q : QuadraticForm K V}
+
+omit [CharP K 2] in
+public theorem _root_.CFSG.SeitzReduction.OmegaPilot.eichler_apply_of_polar_left {a b x : V} (ha : q a = 0) (hb : polar q a b = 0)
+    (hx : polar q x a = 0) : eichler q a b x = x - polar q x b • a := by
+  rw [eichler_apply ha hb, hx]
+  simp
+
+end CFSG.RankThree.GF2n.Smith81.OrthC5
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped Matrix commutatorElement
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem eq_smul_of_commute_eichler (f : V →+ V) {u w x : V} (hu : Q u = 0)
+    (hw : polar Q u w = 0) (hxu : polar Q x u = 0) (hxw : polar Q x w = 1) (l : K)
+    (hE : f (eichler Q u (l • w) x) = eichler Q u (l • w) (f x)) :
+    f (l • u) = (-(l * polar Q (f x) u)) • w +
+      (l * polar Q (f x) w + l ^ 2 * Q w * polar Q (f x) u) • u := by
+  have hl : polar Q u (l • w) = 0 := by rw [polar_smul_right_eq, hw, mul_zero]
+  rw [eichler_apply hu hl x, eichler_apply hu hl (f x)] at hE
+  simp only [hxu, hxw, polar_smul_right_eq, map_smul_eq_sq, zero_smul, add_zero, mul_zero,
+    mul_one, map_sub] at hE
+  linear_combination (norm := module) (-1 : K) • hE
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open Module
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} [CharP K 2]
+
+omit [CharP K 2] in
+public theorem _root_.CFSG.ClassicalGroups.Orthogonal.eichler_sub_mem_span_pair (e e' v : V) :
+    eichler Q e e' v - v ∈ Submodule.span K {e, e'} := by
+  obtain ⟨a, b, h⟩ := eichler_apply_eq_add (Q := Q) e e' v
+  rw [h, add_assoc, add_sub_cancel_left]
+  exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+    (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+
+end CFSG.ClassicalGroups.Orthogonal
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open Module
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem _root_.CFSG.SeitzReduction.OmegaPilot.eichler_commute_of_apply_eq {g : V ≃ₗ[K] V}
+    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {u w : V} (hu : g u = u) (hw : g w = w) :
+    g * eichler Q u w = eichler Q u w * g := by
+  have hc := eichler_conj hg u w
+  rw [hu, hw] at hc
+  exact mul_inv_eq_iff_eq_mul.mp hc
+
+end CFSG.ClassicalGroups.Orthogonal
+
+namespace CFSG.StandardType.RootCentOmega
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem _root_.CFSG.ClassicalGroups.Orthogonal.eichler_mul_self_charTwo [CharP K 2] (u w : V) : eichler Q u w * eichler Q u w = 1 := by
+  by_cases hw : polar Q u w = 0
+  · rw [eichler_mul hw hw, ← two_smul K w, CharTwo.two_eq_zero, zero_smul, eichler_zero_right]
+  · rw [eichler_of_polar_ne_zero hw, one_mul]
+
+end CFSG.StandardType.RootCentOmega
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open Module
+variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGroup N] [Module K' N] [FiniteDimensional K' N] {QN : QuadraticForm K' N}
+
+omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
+public theorem eichler_mem_span {e : N} {w : ℕ → N} {k : ℕ} {Y : Subgroup (N ≃ₗ[K'] N)}
+    (hwe : ∀ j < k, polar QN e (w j) = 0) (hY : ∀ j < k, ∀ c : K', eichler QN e (c • w j) ∈ Y) :
+    ∀ x ∈ Submodule.span K' (w '' Set.Iio k),
+      polar QN e x = 0 ∧ ∀ c : K', eichler QN e (c • x) ∈ Y := by
+  intro x hx
+  induction hx using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨j, hj, rfl⟩ := hx
+    exact ⟨hwe j hj, fun c => hY j hj c⟩
+  | zero =>
+    refine ⟨by rw [polar_zero_right], fun c => ?_⟩
+    rw [smul_zero, eichler_zero_right]
+    exact Y.one_mem
+  | add x y hx hy ihx ihy =>
+    have h1 : ∀ c : K', polar QN e (c • x) = 0 := fun c => by
+      rw [polar_smul_right_eq, ihx.1, mul_zero]
+    have h2 : ∀ c : K', polar QN e (c • y) = 0 := fun c => by
+      rw [polar_smul_right_eq, ihy.1, mul_zero]
+    refine ⟨by rw [polar_add_right, ihx.1, ihy.1, add_zero], fun c => ?_⟩
+    rw [smul_add, ← eichler_mul (h1 c) (h2 c)]
+    exact Y.mul_mem (ihx.2 c) (ihy.2 c)
+  | smul a x hx ih =>
+    refine ⟨by rw [polar_smul_right_eq, ih.1, mul_zero], fun c => ?_⟩
+    rw [← mul_smul]
+    exact ih.2 (c * a)
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open scoped commutatorElement
+variable {K : Type*} [Field K] [CharP K 2] {N : Type*} [AddCommGroup N] [Module K N] {Q : QuadraticForm K N}
+
+public theorem _root_.CFSG.RankThree.GF2n.Smith81.eichler_apply_charTwo {a b : N} (ha : Q a = 0) (hb : Q b = 0)
+    (hab : polar Q a b = 0) (x : N) :
+    eichler Q a b x = x + polar Q x a • b + polar Q x b • a := by
+  rw [eichler_apply ha hab, hb, zero_mul, add_zero, sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+
+namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
+open CFSG
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+
+public theorem rootGroup_isPGroup_two {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V]
+    [Module K V] {Q : QuadraticForm K V} (u : V) : IsPGroup 2 (rootGroup Q u) := by
+  intro g
+  obtain ⟨w, hw, hwv⟩ := mem_rootGroup.mp g.2
+  have hww : w + w = 0 := by
+    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
+    have h : w + w = (2 : K) • w := by
+      rw [show (2 : K) = 1 + 1 by norm_num, add_smul, one_smul]
+    rw [h, h2, zero_smul]
+  have hsq : eichler Q u w * eichler Q u w = 1 := by
+    rw [eichler_mul hw hw, hww, eichler_zero_right]
+  have hg2 : g * g = 1 := by
+    refine Subtype.ext ?_
+    show (g : V ≃ₗ[K] V) * (g : V ≃ₗ[K] V) = 1
+    rw [show (g : V ≃ₗ[K] V) = eichler Q u w from hwv.symm]
+    exact hsq
+  refine ⟨1, ?_⟩
+  show g ^ 2 = 1
+  rw [pow_two]
+  exact hg2
+
+end CFSG.StandardType.GGQ2Frame.ExcPlacement
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open Module
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem orthU_eichler_pow_ringChar (u w : V) : eichler Q u w ^ ringChar K = 1 := by
+  by_cases hc : Q u = 0 ∧ polar Q u w = 0
+  · rw [orthU_eichler_pow_nsmul hc.1 hc.2]
+    have : ringChar K • w = 0 := by
+      rw [← Nat.cast_smul_eq_nsmul K, ringChar.Nat.cast_ringChar, zero_smul]
+    rw [this, eichler_zero_right]
+  · rw [eichler_of_not hc, one_pow]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+
+namespace CFSG.SeitzReduction.OmegaPilot
+open Subgroup
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open scoped MatrixGroups
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem eichler_smul_mem_rootGroup_right {u w : V} (hu : Q u = 0) (hw : Q w = 0)
+    (huw : polar Q u w = 0) (t : K) : eichler Q u (t • w) ∈ rootGroup Q w := by
+  have htw : Q (t • w) = 0 := by rw [QuadraticMap.map_smul, hw, smul_zero]
+  have hutw : polar Q u (t • w) = 0 := by rw [polar_smul_right_eq, huw, mul_zero]
+  rw [eichler_eq_eichler_neg hu htw hutw, eichler_smul_left]
+  refine eichler_mem_rootGroup ?_
+  rw [polar_smul_right_eq, polar_neg_right, polar_comm, huw, neg_zero, mul_zero]
+
+end CFSG.SeitzReduction.OmegaPilot

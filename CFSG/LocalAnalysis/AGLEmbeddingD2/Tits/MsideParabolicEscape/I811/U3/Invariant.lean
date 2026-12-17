@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.Root
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,15 +17,6 @@ section NormOne
 variable (hF : Nat.card F = (p ^ f) ^ 2)
 include hF
 
-omit [Fact (Nat.Prime p)] [CharP F p] in
-theorem two_le_q : 2 ≤ p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have h2 : p ^ f ≤ 1 := by omega
-  have h3 : (p ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-  omega
-
 omit hF in
 theorem unitaryInvolution_of_mem {ν : Fˣ} (hν : ν ∈ rootsOfUnity (p ^ f + 1) F) :
     unitaryInvolution F p f (ν : F) = ((ν⁻¹ : Fˣ) : F) := by
@@ -36,7 +28,7 @@ theorem unitaryInvolution_of_mem {ν : Fˣ} (hν : ν ∈ rootsOfUnity (p ^ f + 
 
 omit [Fact (Nat.Prime p)] [CharP F p] in
 theorem card_rootsOfUnity_q : Nat.card (rootsOfUnity (p ^ f + 1) F) = p ^ f + 1 := by
-  have hq := two_le_q hF
+  have hq := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
   have hcard : Nat.card Fˣ = (p ^ f - 1) * (p ^ f + 1) := by
     rw [Nat.card_units, hF]
@@ -109,7 +101,7 @@ theorem ca_tSU_conj_of_mem {μ : Fˣ} (hμ : μ ∈ rootsOfUnity (p ^ f + 1) F)
     {x : SU (unitaryInvolution F p f) 3} (hx : x ∈ rootU hF) :
     ca (tSU hF μ * x * (tSU hF μ)⁻¹) = ((μ ^ 3 : Fˣ) : F) * ca x := by
   rw [ca_tSU_conj hF μ hx]
-  have hq := two_le_q hF
+  have hq := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have h := (mem_rootsOfUnity _ _).1 hμ
   have e : (μ ^ (p ^ f - 1))⁻¹ = μ ^ 2 := by
     refine inv_eq_of_mul_eq_one_left ?_
@@ -303,7 +295,7 @@ theorem eq_top_of_card (R : Subfield F) (hR : p ^ f < Nat.card R) : R = ⊤ := b
   have := Fintype.ofFinite R
   have hpow := Module.natCard_eq_pow_finrank (K := R) (V := F)
   rw [hF] at hpow
-  have hq := two_le_q hF
+  have hq := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   set k := Module.finrank R F
   have hk1 : k = 1 := by
     rcases Nat.lt_or_ge k 2 with h | h

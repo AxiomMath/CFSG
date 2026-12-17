@@ -41,7 +41,7 @@ theorem exists_sl_of_det_one {g : (Fin n → k) ≃ₗ[k] (Fin n → k)} (hg : L
   · apply LinearEquiv.ext
     intro v
     show Matrix.toLin' (LinearMap.toMatrix' (g : (Fin n → k) →ₗ[k] (Fin n → k))) v = g v
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     rfl
 
 theorem exists_sl_rank_two {p : ℕ} (R U : Subgroup ((Fin n → k) ≃ₗ[k] (Fin n → k)))

@@ -3,26 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinCent
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinModule
 import Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.FF81.RootFusionLin
 
 open Matrix
-
-private theorem nor_zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  have h : x.val ≤ 1 := by
-    have := ZMod.val_lt x
-    omega
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp h with h0 | h1
-  · left
-    have := ZMod.natCast_zmod_val x
-    rw [h0] at this
-    simpa using this.symm
-  · right
-    have := ZMod.natCast_zmod_val x
-    rw [h1] at this
-    simpa using this.symm
 
 private theorem nor_two_pow_N_sub_one_lt (r m N : ℕ) (hr : 2 ≤ r) (hm : 1 ≤ m)
     (hN : 2 * r + m = N) : 2 ^ (N - 1) < 2 ^ (r * m + r * r) := by
@@ -53,7 +40,7 @@ private theorem nor_zSub_le_of_prod_mem (r m : ℕ) (hm : 1 ≤ m)
       have hmem : uGL 0 0 p * uGL 0 0 q ∈ D := D.mul_mem hp hq
       simpa [uGL_mul] using hmem
     · intro i j xx
-      rcases nor_zmod_two_eq_zero_or_one xx with h0 | h1
+      rcases zmod2_cases xx with h0 | h1
       · rw [h0, Matrix.single_zero, uGL_zero]
         exact D.one_mem
       · rw [h1]

@@ -30,11 +30,11 @@ theorem subOK_spec {N R : Nat} {X Y E D : Nat → Nat} (h : subOK N X Y E D R = 
       (∀ i < N, treeK 9 48 8 TG.G Orb.C Orb.M X D i = true) ∧
       (∀ i < N, Y (X i) = i ∧ X i < 6300) ∧ imgK 9 48 R (Orb.C 0) = Orb.M (X 0) := by
   unfold subOK at h
-  obtain ⟨h1, h2⟩ := band h
-  obtain ⟨h2, h3⟩ := band h2
-  obtain ⟨h3, h4⟩ := band h3
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h3
   refine ⟨allN_spec h1, allN_spec h2, fun i hi => ?_, Nat.eq_of_beq_eq_true h4⟩
-  obtain ⟨a, b⟩ := band (allN_spec h3 i hi)
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h3 i hi)
   exact ⟨Nat.eq_of_beq_eq_true a, Nat.blt_eq.mp b⟩
 
 theorem transOK_spec {N R : Nat} {X Y E D : Nat → Nat} (h : transOK N X Y E D R = true) :
@@ -42,11 +42,11 @@ theorem transOK_spec {N R : Nat} {X Y E D : Nat → Nat} (h : transOK N X Y E D 
       (∀ i < N, treeK 9 48 9 (tgR R) Orb.C Orb.M X D i = true) ∧
       (∀ i < N, Y (X i) = i ∧ X i < 6300) ∧ X 0 = 0 := by
   unfold transOK at h
-  obtain ⟨h1, h2⟩ := band h
-  obtain ⟨h2, h3⟩ := band h2
-  obtain ⟨h3, h4⟩ := band h3
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h3
   refine ⟨allN_spec h1, allN_spec h2, fun i hi => ?_, Nat.eq_of_beq_eq_true h4⟩
-  obtain ⟨a, b⟩ := band (allN_spec h3 i hi)
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h3 i hi)
   exact ⟨Nat.eq_of_beq_eq_true a, Nat.blt_eq.mp b⟩
 
 theorem sub_cert {N R : Nat} {X Y E D : Nat → Nat} {w : List Nat} (h : subOK N X Y E D R = true)

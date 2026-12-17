@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434F42Sylow
 import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_e9_le_e81_f42 {X : Type} [Group X]
     exact h.trans (by norm_num [CFSG.Open.ordF4])
   have : Finite (adjointGroup ReeTag.F4.tag K) :=
     Nat.finite_of_card_ne_zero (by rw [hG]; norm_num)
-  obtain ⟨Q, hQcard, hgood⟩ := f42_sound (K := K) f42Data Certificates.certificate9615
+  obtain ⟨Q, hQcard, hgood⟩ := f42_sound (K := K) f42Data CertificateChecks.Batch9615.f42_check
   have hQ : 3 * Nat.card Q = 3 ^ (Nat.card (adjointGroup ReeTag.F4.tag K)).factorization 3 := by
     rw [hQcard, hG, show (3311126603366400 : ℕ) = 3 ^ 6 * 4542011801600 by norm_num,
       Item434AltPerm.factorization_three_pow_mul 6 (by norm_num)]
@@ -109,9 +110,9 @@ theorem false_of_f42_27 (h : Ctx434Core G A M Q)
     · omega
     · exact hZ
   have hcen := Item434SmallTwoIV.center_eq_bot_of_layer_quotient h e₀
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hA27 : Nat.card (A.map (quotConj e₀)) = 27 := by
-    rw [Item434Spor.card_map_quotConj h e₀, h27']
+    rw [Item434Cover.card_map_quotConj_eq h e₀, h27']
   have hKe := isElemAbelian_map_quotConj h e₀
   have hX3 : ¬ 3 ∣ Nat.card (Outer (TauCeti.CFSGIndex.lie f4TwoIndex).Group) :=
     not_three_dvd_card_outer (MulEquiv.refl _)
@@ -121,7 +122,7 @@ theorem false_of_f42_27 (h : Ctx434Core G A M Q)
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hmap, hA27]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (by rw [hmap]; exact hKe)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (by rw [hmap]; exact hKe)
   obtain ⟨P₁, hP₁P, hP₁9, E, hEe, hE81, hP₁E⟩ := exists_e9_le_e81_f42 (MulEquiv.refl _) hPe hP27
   set F₁ := P₁.map (MulAut.conj : (TauCeti.CFSGIndex.lie f4TwoIndex).Group →* _) with hF₁
   have hF₁K : F₁ ≤ K := by

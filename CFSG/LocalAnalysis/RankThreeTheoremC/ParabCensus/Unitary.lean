@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneUnit
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniPosCover
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniBlocks
 public import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -69,7 +72,7 @@ theorem hypSU_one_zero_two_isSymThree (h : UnitaryFieldData 2 1 K) :
     apply charP_of_card_eq_prime_pow (f := 1)
     rw [← Nat.card_eq_fintype_card]
     simpa using hF
-  obtain ⟨e2⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm hF
+  obtain ⟨e2⟩ := TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two hF
   exact Or.inl ⟨e.trans e2⟩
 
 theorem hypSU_one_one_two_isSUThreeTwo (h : UnitaryFieldData 2 1 K) :
@@ -95,7 +98,7 @@ theorem center_hypSU_one_zero_eq_bot (h : UnitaryFieldData 2 f K) (_hf : 2 ≤ f
     exact hFcard
   refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
   have : Subsingleton ↥(Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) := by
-    rw [CFSG.Timmesfeld.RankOne.center_SL2_eq_bot F]
+    rw [center_sl_eq_bot F]
     infer_instance
   have h1 : (Subgroup.centerCongr e) (⟨x, hx⟩ : ↥(Subgroup.center (hypSU h 1 0))) =
       (Subgroup.centerCongr e) 1 := by
@@ -254,7 +257,7 @@ theorem hasLeviCensus_idxTwistedA {X : Type} [Group X] [Finite X] {L J : Subgrou
     exact LeviBlock.commutator_range_le_pi hU hε hI
   have hn : β.range ≤ Subgroup.normalizer (Subgroup.pi Set.univ S :
       Set (∀ j, LeviBlock.uniBlockGroup K s ε I j)) :=
-    le_normalizer_of_commutator_le hle hcomm
+    le_normalizer_of_commutator_self hle hcomm
   have hi : ¬ 2 ∣ (Subgroup.pi Set.univ S).relIndex β.range := by
     let T : ∀ j : Option ↥I, Subgroup (LeviBlock.uniBlockGroup K s ε I j) := fun j =>
       match j with

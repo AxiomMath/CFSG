@@ -43,15 +43,15 @@ theorem isD42Type_of_upD42Pumpup_of_simple_normal_comm {S : Type} [Group S] [Fin
     IsCatalogLieIso ↥J IsD42Index := by
   obtain ⟨-, -, I, hI, hD⟩ := h
   have := hs
-  have hq : CFSG.Open.IsQuasisimple ↥J := Up34Chev2.isQuasisimple_of_simple_up34 hnab
+  have hq : CFSG.Open.IsQuasisimple ↥J := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hIC : I ≤ fixSubgroup α := hI.1
   have hIJ : I ≤ J := by
     calc I = ⁅I, I⁆ := (glaPComponent_perfect hI).symm
       _ ≤ ⁅fixSubgroup α, fixSubgroup α⁆ := Subgroup.commutator_mono hIC hIC
       _ ≤ J := hcomm
-  have hsn : IsSubnormal I J := isSubnormal_of_le_of_le hI.2.1 hIJ hJC
+  have hsn : IsSubnormal I J := Quasithin.A3.subnormal_of_le_of_le hI.2.1 hIJ hJC
   have hIeq : I = J := eq_of_isSubnormal_of_quasisimple hq hsn
-    (glaPComponent_perfect hI) (glaPComponent_ne_bot hI)
+    (glaPComponent_perfect hI) (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hI)
   obtain ⟨e⟩ := Up34Chev2.barOf_equiv_of_component_eq hI hIeq hs
   exact IsCatalogLieIso.of_mulEquiv e hD
 
@@ -63,13 +63,13 @@ theorem isD42Type_of_component_of_normal_simple {S : Type} [Group S] [Finite S]
     (hs : IsSimpleGroup ↥J) (hnab : ∃ a b : ↥J, a * b ≠ b * a) :
     IsCatalogLieIso ↥J IsD42Index := by
   have := hs
-  have hq : CFSG.Open.IsQuasisimple ↥J := Up34Chev2.isQuasisimple_of_simple_up34 hnab
+  have hq : CFSG.Open.IsQuasisimple ↥J := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hIJ : I ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient
       hJC hsol hI.1 (glaPComponent_perfect hI)
-  have hsn : IsSubnormal I J := isSubnormal_of_le_of_le hI.2.1 hIJ hJC
+  have hsn : IsSubnormal I J := Quasithin.A3.subnormal_of_le_of_le hI.2.1 hIJ hJC
   have hIeq : I = J := eq_of_isSubnormal_of_quasisimple hq hsn
-    (glaPComponent_perfect hI) (glaPComponent_ne_bot hI)
+    (glaPComponent_perfect hI) (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hI)
   obtain ⟨e⟩ := Up34Chev2.barOf_equiv_of_component_eq hI hIeq hs
   exact IsCatalogLieIso.of_mulEquiv e hD
 

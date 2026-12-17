@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OrthModel
 public import CFSG.Open.StatedDefs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -81,7 +82,7 @@ private theorem s16c13bcA_dot_cross [CharP K 2] (b : K) {j k : Fin (n - 1)} (hjk
       s16c13bcA_dot_single_inr, Pi.single_apply]
     simp [hjk, hjk.symm]
   all_goals
-    rw [← two_eq_zero_K (K := K)]
+    rw [← RankThree.GF2n.Smith81.seg_two (K := K)]
     norm_num
 
 theorem s16c13bcA_dot_minusA_minusA [CharP K 2] (b : K) {j k : Fin (n - 1)} (hjk : j ≠ k) :

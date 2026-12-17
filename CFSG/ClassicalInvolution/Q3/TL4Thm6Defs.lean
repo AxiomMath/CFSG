@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4InductDefs
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Gen
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -54,9 +55,9 @@ theorem SmallSimpleLeaf6.of_noQ8Datum {P : ∀ (F : Type) [Group F], Prop}
     (h : ∀ (F : Type) [Group F], P F → TA3.NoQ8Datum F) : SmallSimpleLeaf6 P := by
   intro Y _ _ _ _ hnab hG hPF R S t hd hc _
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hG R S t hd hc.1
+    (centralizer_genFittingFStar_eq_bot hnab) hG R S t hd hc.1
 
 theorem SmallSimpleLeaf6.mono {P Q : ∀ (F : Type) [Group F], Prop}
     (hPQ : ∀ (F : Type) [Group F], P F → Q F) (h : SmallSimpleLeaf6 Q) : SmallSimpleLeaf6 P :=

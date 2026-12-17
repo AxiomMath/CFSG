@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShortCommPair
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShortCommConfig
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeOfTransvection
 import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,14 +32,14 @@ open scoped commutatorElement Pointwise
     have e : ⁅w, a * b⁆ = ⁅w, a⁆ * (a * ⁅w, b⁆ * a⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact W₂.mul_mem (ha' w hw) (TransvIrr.conj_mem_of_le_normalizer hW₂ ha (hb' w hw))
+    exact W₂.mul_mem (ha' w hw) (Quasithin.SzR1.MNU.Norm.conj_mem_Q hW₂ ha (hb' w hw))
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨M.inv_mem ha, fun w hw => ?_⟩
     have e : ⁅w, a⁻¹⁆ = a⁻¹ * ⁅w, a⁆⁻¹ * a⁻¹⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact TransvIrr.conj_mem_of_le_normalizer hW₂ (M.inv_mem ha) (W₂.inv_mem (ha' w hw))
+    exact Quasithin.SzR1.MNU.Norm.conj_mem_Q hW₂ (M.inv_mem ha) (W₂.inv_mem (ha' w hw))
 
 namespace ShortComm
 
@@ -156,7 +158,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
   have hset := TransvIrr.setting_of hX hA hL hsS hgen hsn hZ
   have hSL := le_normalizer_of_isWeakSBlock hX hA hL
   have hV2 : ∀ v ∈ blockV S L, v * v = 1 := fun v hv => by
-    have := (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v hv
+    have := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v hv
     simpa [pow_two] using this
   obtain ⟨z, hzZ, hz1, l, hlL, hl1, hl2⟩ := TransvIrr.exists_pair_of_setting hset hV2 hsn
     (fun T hTM hMT hCT x hx hxn => TransvIrr.normal_gen hX hA hL hTM hMT hCT hx hxn)
@@ -166,7 +168,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
     CFSG.AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self _ hx
   have hVQ : blockV S L ≤ pCoreOf 2 (L ⊔ S) := CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le _
   have hVel : CFSG.Open.IsElemAbelian 2 (blockV S L) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hQ2 : IsPGroup 2 (pCoreOf 2 (L ⊔ S)) :=
     CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (L ⊔ S)
   have hS2 : IsPGroup 2 S := hA.twoRadical.isPGroup
@@ -273,7 +275,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
     have hy' : y ∈ C ⊔ zpowers s := by rw [sup_comm]; exact hgen hy
     have hsN : zpowers s ≤ normalizer (C : Set G) := zpowers_le.mpr (hCnorm hsM)
     obtain ⟨c, hc, t, ht, rfl⟩ :=
-      CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer (N := C) (K := zpowers s) hsN hy'
+      ABGTheoremB.exists_mul_of_mem_sup (A := C) (B := zpowers s) hsN hy'
     have htS : t ∈ S := zpowers_le.mpr hsS ht
     have hcS : c ∈ S := by simpa using S.mul_mem hy (S.inv_mem htS)
     have hcQ : c ∈ Q := hSC ⟨hcS, hc.2⟩
@@ -282,7 +284,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
       ∀ y ∈ M, y ∈ normalizer (C' : Set G) → y ∈ normalizer (S : Set G) := by
     intro C' hCS hC1 hchar y hy hyN
     have hcgsM : CFSG.Quasithin.cgsIn M S = M ⊓ normalizer (S : Set G) :=
-      cgsIn_eq_of_le hA (sup_le hL.le hA.twoRadical.1)
+      AGLEmbedding.Asc81bHyp.cgsIn_eq_of_le hA (sup_le hL.le hA.twoRadical.1)
     have hle : M ⊓ normalizer (C' : Set G) ≤ CFSG.Quasithin.cgsIn M S :=
       le_iSup_of_le C' (le_iSup_of_le hCS (le_iSup_of_le hC1 (le_iSup_of_le hchar le_rfl)))
     rw [hcgsM] at hle
@@ -350,14 +352,14 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
   obtain ⟨k, hk⟩ := ShortComm.exists_baumann_commutator hQ2 hS2 hMQ hMV hQS hSM hVQ hVel hQC hsS
     hs2Q hSgen hsC (M.pow_mem huM 4) hx3 hsx hxC hcgs
   have hTn : M ≤ normalizer ((commKer' M Q V hMV : Subgroup G) : Set G) := by
-    apply TransvIrr.le_normalizer_of_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro m hm g ⟨hg, hg'⟩
     refine ⟨M.mul_mem (M.mul_mem hm hg) (M.inv_mem hm), fun w hw => ?_⟩
     have e : ⁅w, m * g * m⁻¹⁆ = m * ⁅m⁻¹ * w * m⁻¹⁻¹, g⁆ * m⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    have := hg' (m⁻¹ * w * m⁻¹⁻¹) (TransvIrr.conj_mem_of_le_normalizer hMQ (M.inv_mem hm) hw)
-    exact TransvIrr.conj_mem_of_le_normalizer hMV hm this
+    have := hg' (m⁻¹ * w * m⁻¹⁻¹) (Quasithin.SzR1.MNU.Norm.conj_mem_Q hMQ (M.inv_mem hm) hw)
+    exact Quasithin.SzR1.MNU.Norm.conj_mem_Q hMV hm this
   set T : Subgroup G := commKer' M Q V hMV with hTdef
   have hTM : T ≤ M := fun g hg => hg.1
   have hyT : (u ^ 4) ^ 2 ^ k ∈ T := ⟨M.pow_mem (M.pow_mem huM 4) _, hk⟩
@@ -401,7 +403,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
           (Subgroup.mem_sup_right hs2Q)
       have hyLQ : y ∈ L ⊔ Q := Subgroup.pow_mem _ (Subgroup.pow_mem _ huLQ 4) _
       obtain ⟨ℓ, hℓL, q₁, hq₁, hyℓ⟩ :=
-        CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer (N := L) (K := Q) (hQS.trans hSL) hyLQ
+        ABGTheoremB.exists_mul_of_mem_sup (A := L) (B := Q) (hQS.trans hSL) hyLQ
       have hℓM : ℓ ∈ M := hset.le hℓL
       have hℓP : ℓ ∈ P₀ := by
         have e : ℓ = y * q₁⁻¹ := by rw [hyℓ]; group
@@ -501,7 +503,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
       rintro _ ⟨l₂, hl₂, rfl⟩
       have hl₂' : (l₂ : G) ∈ T ⊔ Q := hLP (Subgroup.mem_subgroupOf.mp hl₂)
       obtain ⟨t, ht, q, hq, hlt⟩ :=
-        CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer (N := T) (K := Q)
+        ABGTheoremB.exists_mul_of_mem_sup (A := T) (B := Q)
           (hQM.trans hTn) hl₂'
       refine ⟨⟨q, hQM hq⟩, Subgroup.mem_subgroupOf.mpr hq, ?_⟩
       have h1 : l₂ = ⟨t, hTM ht⟩ * ⟨q, hQM hq⟩ := Subtype.ext hlt
@@ -511,7 +513,7 @@ theorem commutator_pCore_le_blockV {G : Type} [Group G] [Finite G]
       rw [h1, map_mul, h2, one_mul]
     have hPperf : ⁅(L.subgroupOf M).map ψ, (L.subgroupOf M).map ψ⁆ = (L.subgroupOf M).map ψ := by
       rw [← Subgroup.map_commutator, hLm]
-    have hPbot := ShortComm.eq_bot_of_perfect_of_isPGroup hPperf (hQ2'.to_le hPle)
+    have hPbot := eq_bot_of_perfect_of_isPGroup hPperf (hQ2'.to_le hPle)
     intro l₂ hl₂
     have h1 : ψ ⟨l₂, hset.le hl₂⟩ ∈ (L.subgroupOf M).map ψ :=
       ⟨⟨l₂, hset.le hl₂⟩, Subgroup.mem_subgroupOf.mpr hl₂, rfl⟩

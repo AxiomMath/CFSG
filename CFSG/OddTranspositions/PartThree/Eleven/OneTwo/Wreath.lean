@@ -26,19 +26,6 @@ private theorem card_l2Wreath (f n : ℕ) :
       Nat.card (CFSG.Theory.Comparator.PSL2Model f) ^ n * n.factorial := by
   rw [SemidirectProduct.card, Nat.card_fun, Nat.card_fin, Nat.card_perm, Nat.card_fin]
 
-private theorem commutator_le_of_index_le_two {G : Type*} [Group G] [Finite G] {K : Subgroup G}
-    [K.Normal] (h : K.index ≤ 2) : commutator G ≤ K := by
-  have hpos : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (by omega : K.index = 1 ∨ K.index = 2) with h1 | h2
-  · rw [Subgroup.index_eq_one] at h1
-    rw [h1]
-    exact le_top
-  · rw [← Subgroup.Normal.quotient_commutative_iff_commutator_le]
-    have hcard : Nat.card (G ⧸ K) = 2 := by rw [← Subgroup.index_eq_card]; exact h2
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic (G ⧸ K) := isCyclic_of_prime_card hcard
-    infer_instance
-
 theorem card_l2Wreath_two_two : Nat.card (L2Wreath 2 2) = 7200 := by
   rw [card_l2Wreath, CFSG.Timmesfeld.Bridge.OddTransp.card_psl2Model (by norm_num)]
   norm_num [Nat.factorial]

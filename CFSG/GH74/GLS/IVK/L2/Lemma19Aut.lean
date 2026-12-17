@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.SLAut
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -101,7 +103,7 @@ theorem actHom_eq_conj (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
     (hh : lam hodd h3 φ h = SemidirectProduct.inl
       (Matrix.ProjectiveSpecialLinearGroup.toPGL (QuotientGroup.mk' _ j))) :
     actHom φ h = MulAut.conj j := by
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   apply eq_conj_of_inv_mul_conj_mem_center hF2
   intro b
   have e : psl2MulAutOf (actHom φ h) = psl2MulAutOf (MulAut.conj j) := by

@@ -132,11 +132,6 @@ theorem restrict (hd : Q8TwinDatum R S t) {H : Subgroup Y}
     exact hd.order
   · exact isPGroup_two_quotient_subgroupOf R H hd.twoGroup
 
-omit [Finite Y] in
-theorem tightCore_idem (R : Subgroup Y) : tightCore (tightCore R) = tightCore R := by
-  refine le_antisymm (tightCore_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩
-
 theorem isPGroup_two_quotient_of_le {K : Subgroup Y} (hKR : K ≤ R)
     (h : IsPGroup 2 (R ⧸ classicalInvolutionOddCore R)) :
     IsPGroup 2 (K ⧸ classicalInvolutionOddCore K) := by
@@ -212,7 +207,7 @@ noncomputable def sylowEquiv (hd : Q8TwinDatum R S t) (hNodd : Odd (Nat.card ↥
           (congrArg Subtype.val hab)
         exact this
       have hS2 : IsPGroup 2 ↥((S : Subgroup R).map R.subtype) := hd.sylow_core.2.1
-      have hSN := OddQ.inf_eq_bot_of_two hS2 hNodd
+      have hSN := ComponentClassification.AS81.inf_eq_bot_of_isPGroup hS2 hNodd
       have ha : ((a : R) : Y) ∈ (S : Subgroup R).map R.subtype := ⟨a, a.2, rfl⟩
       have hb : ((b : R) : Y) ∈ (S : Subgroup R).map R.subtype := ⟨b, b.2, rfl⟩
       have := TwistQ.mk_inj hSN ha hb h
@@ -235,7 +230,7 @@ theorem oddQuot (hd : Q8TwinDatum R S t) (hNodd : Odd (Nat.card ↥N)) :
     have hZ : IsPGroup 2 ↥(Subgroup.zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hd.order, pow_one])
     have := Subgroup.mem_inf.mpr ⟨Subgroup.mem_zpowers t, h⟩
-    rw [OddQ.inf_eq_bot_of_two hZ hNodd, Subgroup.mem_bot] at this
+    rw [ComponentClassification.AS81.inf_eq_bot_of_isPGroup hZ hNodd, Subgroup.mem_bot] at this
     have ho := hd.order
     rw [this, orderOf_one] at ho
     omega

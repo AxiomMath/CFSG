@@ -2,6 +2,11 @@ module
 
 public import Mathlib.FieldTheory.Perfect
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -13,22 +18,10 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 
 section CharTwo
 
-theorem omegaInv_two_eq_zero [CharP K 2] : (2 : K) = 0 := CharTwo.two_eq_zero
-
-variable (K) in
-include K in
-theorem omegaInv_add_self [CharP K 2] (x : V) : x + x = 0 := by
-  rw [← two_smul K x, omegaInv_two_eq_zero, zero_smul]
-
 variable (K) in
 include K in
 theorem omegaInv_neg_eq [CharP K 2] (x : V) : -x = x := by
   rw [neg_eq_iff_add_eq_zero, omegaInv_add_self K]
-
-variable (K) in
-include K in
-theorem omegaInv_sub_eq_add [CharP K 2] (x y : V) : x - y = x + y := by
-  rw [sub_eq_add_neg, omegaInv_neg_eq K]
 
 end CharTwo
 
@@ -106,7 +99,7 @@ theorem map_omegaInvNil [CharP K 2] (hs : s ∈ TauCeti.QuadraticMap.orthogonalG
     rw [omegaInvNil_apply]
     abel
   rw [hsx, QuadraticMap.map_add Q] at h
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   linear_combination h - polar Q x (omegaInvNil s x) * h2
 
 theorem map_omegaInvNil_add [CharP K 2] (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -127,11 +120,6 @@ theorem omegaInvNil_eq_zero_iff (hQ : (polarBilin Q).Nondegenerate)
     rw [polar_omegaInvNil_left hs hss]
     exact h _ (omegaInvNil_mem_omegaInvSpace s y)
 
-theorem omegaInv_polarBilin_isRefl : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rw [polar_comm]
-  exact h
-
 theorem ker_omegaInvNil (hQ : (polarBilin Q).Nondegenerate)
     (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hss : s * s = 1) :
     LinearMap.ker (omegaInvNil s) =
@@ -146,7 +134,7 @@ theorem mem_omegaInvSpace_of_forall_polar [FiniteDimensional K V]
     (hQ : (polarBilin Q).Nondegenerate) (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hss : s * s = 1) {z : V} (hz : ∀ z', omegaInvNil s z' = 0 → polar Q z z' = 0) :
     z ∈ omegaInvSpace s := by
-  rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ omegaInv_polarBilin_isRefl (omegaInvSpace s),
+  rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ ClassicalGroups.Orthogonal.polarBilin_isRefl (omegaInvSpace s),
     ← ker_omegaInvNil hQ hs hss, LinearMap.BilinForm.mem_orthogonal_iff]
   intro z' hz'
   rw [polarBilin_apply_apply, polar_comm]

@@ -99,7 +99,7 @@ theorem eq_or_eq_of_isPComponent_swap
     exact mul_mem haK (S.mem_coreActionKernel_of_centralizer_swap hCH hMH hMpc hJM hkt
       (hKKM hk) (hKKMt hk))
   have h4 : 4 ∣ Nat.card K := GSThmB.Cent516.four_dvd_card_of_perfect
-    (UnbalancedCorr.commutator_eq_of_isPComponent hKH hKpc)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKH hKpc)
     (two_dvd_card_of_isPComponent_in hKH hKpc)
   obtain ⟨P₀, hP₀⟩ := Sylow.exists_subgroup_card_pow_prime 2 (n := 2) (G := ↥K)
     (by norm_num; exact h4)
@@ -109,7 +109,7 @@ theorem eq_or_eq_of_isPComponent_swap
     norm_num
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := 2) (by rw [hPcard]; norm_num)
   have hPK₀ : P ≤ K₀ := (map_subtype_le _).trans (le_sup_left.trans le_sup_right)
-  have h1 := card_le_two_of_centralizer_inf (mem_sup_left (mem_zpowers t)) S.pair.1.1
+  have h1 := card_le_two_of_centralizer_inf (Subgroup.mem_sup_left (mem_zpowers t)) S.pair.1.1
     (fun Q hQ hQ2 => hsmall Q (hQ.trans hcent) hQ2) hPK₀ hP2
   omega
 
@@ -132,7 +132,7 @@ theorem le_or_le_of_isPComponent_swap
   obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hMH hMpc htH
   have hJH : J ≤ H := hJM.trans (sup_le hMH hMtH)
   have hTpc' : IsPComponent 2 (T.subgroupOf (H ⊓ centralizer ({y} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le (le_inf hTH hTC) inf_le_right hTpc
+    GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hTH hTC) inf_le_right hTpc
   obtain ⟨M₁, hM₁H, hM₁pc, hTM₁, -⟩ := pump_location_in (hJH hyJ) hy (le_inf hTH hTC) hTpc'
   have hyM : M.map (MulAut.conj y).toMonoidHom = M :=
     mem_normalizer_iff_map_conj_eq.mp (hJN hyJ)

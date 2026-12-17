@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResDD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,14 +65,6 @@ theorem map_centralizer_pair_conj (a b c : G) :
     · show c * (c⁻¹ * x * c) * c⁻¹ = x
       group
 
-theorem map_conj_inv_map_conj (Y : Subgroup G) (c : G) :
-    (Y.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = Y := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id Y
-  ext x
-  simp
-  group
-
 variable [Finite G]
 
 theorem pLayerOf_conj_le (X : Subgroup G) (c : G) :
@@ -87,9 +80,9 @@ theorem pLayerOf_map_conj (X : Subgroup G) (c : G) :
       (pLayerOf 2 X).map (MulAut.conj c).toMonoidHom := by
   apply le_antisymm
   · have h1 := pLayerOf_conj_le (X.map (MulAut.conj c).toMonoidHom) c⁻¹
-    rw [map_conj_inv_map_conj] at h1
+    rw [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h1
     have h2 := Subgroup.map_mono (f := (MulAut.conj c).toMonoidHom) h1
-    have e := map_conj_inv_map_conj (pLayerOf 2 (X.map (MulAut.conj c).toMonoidHom)) c⁻¹
+    have e := StandardType.ggQ2s08t1c_map_conj_map_conj_inv (pLayerOf 2 (X.map (MulAut.conj c).toMonoidHom)) c⁻¹
     rw [inv_inv] at e
     rwa [e] at h2
   · exact pLayerOf_conj_le X c

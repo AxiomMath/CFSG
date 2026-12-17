@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,47 +12,6 @@ namespace CFSG.Quasithin.H13.KGL34P
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {k : Type} [Field k]
-
-theorem mem_stabilizer_flagSpace_one {g : SpecialLinearGroup (Fin 3) k} :
-    g ∈ stabilizer (flagSpace 3 k 1) ↔
-      (g : Matrix (Fin 3) (Fin 3) k) 1 0 = 0 ∧ (g : Matrix (Fin 3) (Fin 3) k) 2 0 = 0 := by
-  rw [mem_stabilizer]
-  have he : (Pi.single 0 1 : Fin 3 → k) ∈ flagSpace 3 k 1 := by
-    rw [mem_flagSpace]
-    intro j hj
-    have : j ≠ 0 := fun h => by subst h; simp at hj
-    simp [this]
-  constructor
-  · intro h
-    have hge : (g : Matrix (Fin 3) (Fin 3) k) *ᵥ Pi.single 0 1 ∈ flagSpace 3 k 1 := by
-      rw [← h]
-      exact ⟨_, he, rfl⟩
-    rw [mem_flagSpace] at hge
-    have h1 := hge 1 (by decide)
-    have h2 := hge 2 (by decide)
-    simp only [mulVec, dotProduct, Fin.sum_univ_three, Pi.single_apply] at h1 h2
-    simpa using And.intro h1 h2
-  · rintro ⟨h1, h2⟩
-    have hle : (flagSpace 3 k 1).map (mulVecLin (g : Matrix (Fin 3) (Fin 3) k)) ≤
-        flagSpace 3 k 1 := by
-      rintro _ ⟨v, hv, rfl⟩
-      rw [SetLike.mem_coe, mem_flagSpace] at hv
-      rw [mem_flagSpace]
-      intro j hj
-      have hv1 := hv 1 (by decide)
-      have hv2 := hv 2 (by decide)
-      simp only [mulVecLin_apply, mulVec, dotProduct, Fin.sum_univ_three, hv1, hv2, mul_zero,
-        add_zero]
-      fin_cases j
-      · simp at hj
-      · simp [h1]
-      · simp [h2]
-    have hinj : Function.Injective (mulVecLin (g : Matrix (Fin 3) (Fin 3) k)) := by
-      have hu : IsUnit (g : Matrix (Fin 3) (Fin 3) k) :=
-        (Matrix.isUnit_iff_isUnit_det _).mpr (by rw [g.2]; exact isUnit_one)
-      exact Matrix.mulVec_injective_iff_isUnit.mpr hu
-    exact Submodule.eq_of_le_of_finrank_eq hle
-      (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj _)).symm
 
 @[expose] def blk (g : Matrix (Fin 3) (Fin 3) k) : Matrix (Fin 2) (Fin 2) k :=
   !![g 1 1, g 1 2; g 2 1, g 2 2]
@@ -72,10 +32,6 @@ theorem det_eq_mul_det_blk {g : Matrix (Fin 3) (Fin 3) k} (hg1 : g 1 0 = 0) (hg2
 variable (hk : Nat.card k = 4)
 include hk
 
-theorem pow_three_eq_one_of_ne_zero {c : k} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := LinearThreeFourOuter.units_pow_three hk (Units.mk0 c hc)
-  simpa using congrArg Units.val this
-
 omit hk in
 theorem det_blk_ne_zero {g : SpecialLinearGroup (Fin 3) k} (hg : g ∈ stabilizer (flagSpace 3 k 1)) :
     (blk (g : Matrix (Fin 3) (Fin 3) k)).det ≠ 0 := by
@@ -89,7 +45,7 @@ theorem det_blk_ne_zero {g : SpecialLinearGroup (Fin 3) k} (hg : g ∈ stabilize
     ↥(stabilizer (flagSpace 3 k 1)) →* SpecialLinearGroup (Fin 2) k where
   toFun g := ⟨(blk (g : Matrix (Fin 3) (Fin 3) k)).det • blk (g : Matrix (Fin 3) (Fin 3) k), by
     rw [Matrix.det_smul, Fintype.card_fin, ← pow_succ]
-    exact pow_three_eq_one_of_ne_zero hk (det_blk_ne_zero g.2)⟩
+    exact pow_three_eq_one_of_card_four hk (det_blk_ne_zero g.2)⟩
   map_one' := by
     apply Subtype.ext
     simp [blk, Matrix.one_fin_two]
@@ -160,7 +116,7 @@ theorem exists_rad_of_levi_eq_one {g : ↥(stabilizer (flagSpace 3 k 1))} (hg : 
     simpa [blk] using this
   set l := d⁻¹ with hl
   have hl0 : l ≠ 0 := inv_ne_zero hd
-  have hl3 : l ^ 3 = 1 := pow_three_eq_one_of_ne_zero hk hl0
+  have hl3 : l ^ 3 = 1 := pow_three_eq_one_of_card_four hk hl0
   have hdet : a.det = a 0 0 * (blk a).det := det_eq_mul_det_blk h1 h2
   have ha00 : a 0 0 = l := by
     have h1' : a 0 0 * d = 1 := by rw [← hdet]; exact g.1.2
@@ -381,12 +337,6 @@ theorem conj_mem_radP {x y : projectiveSL 3 k} (hx : x ∈ projStabilizer (flagS
   have h2 : leviP hk (⟨x, hx⟩ * ⟨y, hyP⟩ * ⟨x, hx⟩⁻¹) = 1 := by
     rw [map_mul, map_mul, h1, mul_one, map_inv, mul_inv_cancel]
   exact (leviP_eq_one_iff hk).mp h2
-
-omit hk in
-theorem isSimpleGroup_projectiveSL_three : IsSimpleGroup (projectiveSL 3 k) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := k) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k).symm.isSimpleGroup
 
 theorem normalizer_radP : Subgroup.normalizer (radP (k := k) : Set (projectiveSL 3 k)) =
     projStabilizer (flagSpace 3 k 1) := by

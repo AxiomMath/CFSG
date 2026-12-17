@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4D1
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckA1C
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -155,7 +156,7 @@ theorem crossed_mem_W_iff_of_mem_D₁
     have hnA : n ∈ d.A₁ := by
       rw [← h.D₁_inf_H]
       exact Subgroup.mem_inf.2 ⟨hnD, (Subgroup.mem_inf.1 hn).2⟩
-    exact mul_mem (mem_sup_left hnA) (mem_sup_right hw)
+    exact mul_mem (Subgroup.mem_sup_left hnA) (Subgroup.mem_sup_right hw)
   · intro huAW
     obtain ⟨a, ha, w, hw, rfl⟩ := h.exists_eq_mul_of_mem_AW huAW
     have hat : a⁻¹ * d.t = d.t * a⁻¹ := h.t_comm_of_mem_L (d.pull_le_L _ (inv_mem ha))
@@ -215,7 +216,7 @@ theorem card_D₁
       Subtype.ext_iff]
     change (fun g => (u : G) * g * (u : G)⁻¹) '' (d.t • (d.W : Set G)) =
       d.t • (d.W : Set G) ↔ _
-    rw [conj_image_smul_coset (Subgroup.mem_inf.1 (D₁_le_XW u.2)).2, leftCoset_eq_iff,
+    rw [conj_image_smul (Subgroup.mem_inf.1 (D₁_le_XW u.2)).2, leftCoset_eq_iff,
       show ((u : G) * d.t * (u : G)⁻¹)⁻¹ * d.t = (u : G) * d.t * (u : G)⁻¹ * d.t by
         rw [mul_inv_rev, mul_inv_rev, inv_inv, h.t_inv]
         group]
@@ -225,7 +226,7 @@ theorem card_D₁
     obtain ⟨u, hu, w, hw, e⟩ := h.exists_D₁_conj_t ha
     refine ⟨⟨u, hu⟩, Subtype.ext ?_⟩
     change (fun g => u * g * u⁻¹) '' (d.t • (d.W : Set G)) = (S : Set G)
-    rw [conj_image_smul_coset (Subgroup.mem_inf.1 (D₁_le_XW hu)).2, hS,
+    rw [conj_image_smul (Subgroup.mem_inf.1 (D₁_le_XW hu)).2, hS,
       show u * d.t * u⁻¹ = a * w * d.t by rw [← e, mul_assoc _ d.t d.t, h.t_mul_t, mul_one],
       h.smul_coset_mul_t hw]
   have hidx := MulAction.index_stabilizer (G := d.D₁) (⟨_, tW_mem_OmW⟩ : d.OmW)

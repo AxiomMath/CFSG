@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3Simple
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -194,24 +198,6 @@ theorem F1exists_conj_zpowers_of_card_three (Q : Subgroup F1GL32) (hQ : Nat.card
   rw [← hQcoe, h1, Sylow.coe_subgroup_smul, hZcoe, Subgroup.pointwise_smul_def]
   rfl
 
-theorem F1map_centralizer_equiv {A B : Type} [Group A] [Group B] (f : A ≃* B)
-    (H : Subgroup A) :
-    (Subgroup.centralizer H).map f.toMonoidHom =
-      Subgroup.centralizer (H.map f.toMonoidHom) := by
-  apply le_antisymm
-  · rintro y ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hz
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hx w hw]
-  · intro y hy
-    refine Subgroup.mem_map.mpr ⟨f.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hz
-    apply f.injective
-    rw [map_mul, map_mul, f.apply_symm_apply]
-    exact hy (f z) (Subgroup.mem_map.mpr ⟨z, hz, rfl⟩)
-
 theorem F1exists_inverting_of_card_three_GL32 (Q : Subgroup F1GL32) (hQ : Nat.card Q = 3) :
     ∃ t ∈ Subgroup.normalizer (Q : Set F1GL32),
       orderOf t = 2 ∧ ∀ x ∈ Q, t * x * t⁻¹ = x⁻¹ := by
@@ -235,7 +221,7 @@ theorem F1exists_inverting_of_card_three_GL32 (Q : Subgroup F1GL32) (hQ : Nat.ca
 theorem F1centralizer_eq_of_card_three_GL32 (Q : Subgroup F1GL32) (hQ : Nat.card Q = 3) :
     Subgroup.centralizer (Q : Set F1GL32) = Q := by
   obtain ⟨g, rfl⟩ := F1exists_conj_zpowers_of_card_three Q hQ
-  rw [← F1map_centralizer_equiv (MulAut.conj g) (Subgroup.zpowers F1ga3),
+  rw [← map_centralizer_subgroup (MulAut.conj g) (Subgroup.zpowers F1ga3),
     F1centralizer_zpowers_ga3]
 
 omit [Finite Y] in
@@ -246,7 +232,7 @@ theorem F1centralizer_eq_via (e : Y ≃* F1GL32) {P : Subgroup Y} (hP : Nat.card
     rw [show Q = P.map e.toMonoidHom from rfl,
       Subgroup.card_map_of_injective e.injective, hP]
   have hmap : (Subgroup.centralizer (P : Set Y)).map e.toMonoidHom = P.map e.toMonoidHom := by
-    rw [F1map_centralizer_equiv]
+    rw [map_centralizer_subgroup]
     exact F1centralizer_eq_of_card_three_GL32 Q hQ
   exact le_antisymm ((Subgroup.map_le_map_iff_of_injective e.injective).mp hmap.le)
     ((Subgroup.map_le_map_iff_of_injective e.injective).mp hmap.ge)
@@ -273,17 +259,11 @@ theorem F1exists_inverting_via (e : Y ≃* F1GL32) {P : Subgroup Y} (hP : Nat.ca
 
 omit [Finite Y] in
 theorem card_eq_of_isL3 (h : IsL3 Y 1) : Nat.card Y = 168 :=
-  CFSG.SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two h
-
-omit [Finite Y] in
-theorem isSimpleGroup_of_isL3 (h : IsL3 Y 1) : IsSimpleGroup Y := by
-  obtain ⟨e⟩ := CFSG.SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel h
-  have : IsSimpleGroup F1GL32 := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
-  exact e.isSimpleGroup
+  Blueprint.LieModel.card_psl_three_two h
 
 omit [Finite Y] in
 theorem center_eq_bot_of_isL3 (h : IsL3 Y 1) : Subgroup.center Y = ⊥ := by
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with hc | hc
   · exact hc
   · exfalso
@@ -325,24 +305,24 @@ theorem card_sylow_three_of_isL3 (h : IsL3 Y 1) (P : Sylow 3 Y) : Nat.card P = 3
 omit [Finite Y] in
 theorem exists_inverting_of_isL3 (h : IsL3 Y 1) {P : Subgroup Y} (hP : Nat.card P = 3) :
     ∃ t ∈ normalizer (P : Set Y), orderOf t = 2 ∧ ∀ x ∈ P, t * x * t⁻¹ = x⁻¹ := by
-  obtain ⟨e⟩ := CFSG.SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel h
+  obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 h
   exact F1exists_inverting_via e hP
 
 omit [Finite Y] in
 theorem centralizer_eq_of_isL3 (h : IsL3 Y 1) {P : Subgroup Y} (hP : Nat.card P = 3) :
     centralizer (P : Set Y) = P := by
-  obtain ⟨e⟩ := CFSG.SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel h
+  obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 h
   exact F1centralizer_eq_via e hP
 
 theorem card_normalizer_seven_of_isL3 (h : IsL3 Y 1) {P : Subgroup Y} (hP : Nat.card P = 7) :
     Nat.card (normalizer (P : Set Y)) = 21 := by
-  have := isSimpleGroup_of_isL3 h
+  have := s168e3_isSimpleGroup_of_isL3 h
   exact CFSG.GF2Type.Aschbacher1976Full.HS.card_normalizer_of_card_seven_simple168
     (card_eq_of_isL3 h) P hP
 
 theorem centralizer_eq_of_isL3_seven (h : IsL3 Y 1) {P : Subgroup Y} (hP : Nat.card P = 7) :
     centralizer (P : Set Y) = P := by
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   have hN := card_normalizer_seven_of_isL3 h hP
   have hle : P ≤ centralizer (P : Set Y) := by
@@ -469,7 +449,7 @@ theorem card_sylow_three_of_isL3_bar2 {L P : Subgroup G} (h : IsL3 (Bar2 L) 1)
     have h3pow : (2 ^ k).factorization 3 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h => by
         exact absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num))
-    rw [hcardL, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hcardL, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       h3pow, show (168 : ℕ).factorization 3 = 1 by decide +kernel]
   rw [hfac, pow_one]
 

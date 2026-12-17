@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.EvenSporP12.Defs
 import all CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.P12Check
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -20,14 +22,6 @@ theorem ent_of_entB {a : Array Nat} (h : entB a = true) : Ent a := by
   simp only [entB, List.all_eq_true, decide_eq_true_eq] at h
   exact h v hv
 
-theorem all_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem encL_dig : ∀ (l : List Nat), (∀ v ∈ l, v < 16) → ∀ i, encL l / 16 ^ i % 16 = l.getD i 0
   | [], _, i => by simp [encL]
   | x :: xs, h, 0 => by
@@ -43,20 +37,12 @@ theorem encL_dig : ∀ (l : List Nat), (∀ v ∈ l, v < 16) → ∀ i, encL l /
     rw [e]
     exact ih
 
-theorem getElem!_eq_getD (a : Array Nat) (j : Nat) : a[j]! = a.toList.getD j 0 := by
-  rw [List.getD_eq_getElem?_getD]
-  by_cases h : j < a.size
-  · rw [getElem!_pos a j h]
-    simp [h]
-  · rw [getElem!_neg a j h]
-    simp [h]
-
 theorem dig_enc {a : Array Nat} (h : Ent a) (j : Nat) : dig (enc a) j = a[j]! := by
-  rw [getElem!_eq_getD]
+  rw [get!_nat]
   exact encL_dig _ h j
 
 theorem lt_of_ent {a : Array Nat} (h : Ent a) (j : Nat) : a[j]! < 16 := by
-  rw [getElem!_eq_getD, List.getD_eq_getElem?_getD]
+  rw [get!_nat, List.getD_eq_getElem?_getD]
   cases hj : a.toList[j]? with
   | none => simp
   | some v => simpa using h v (List.mem_of_getElem? hj)
@@ -321,10 +307,10 @@ theorem enumOK_eq (hn : n ≤ 16) {G : List (Array Nat)} (hG : ∀ g ∈ G, Ent 
   simp only [enumOK, enumOKK]
   rw [map_wordK hn hG L, List.length_map, allDistinct_eq hV]
   congr 2
-  apply all_congr'
+  apply all_eq_of
   intro k _
   rw [List.all_map (f := enc)]
-  apply all_congr'
+  apply all_eq_of
   intro v hv
   simp only [Function.comp_def]
   rw [contains_eq hV (val_pmul (hV v hv).2), enc_pmul (hV v hv).2 (ent_getD hG k), enc_getD]
@@ -333,10 +319,10 @@ theorem elemAbOK_eq {EG : List (Array Nat)} (hE : ∀ g ∈ EG, Ent g) :
     elemAbOK n EG = elemAbOKK n (EG.map enc) := by
   simp only [elemAbOK, elemAbOKK, List.all_map, Function.comp_def]
   congr 1
-  · exact all_congr' fun x hx => sqB_eq (hE x hx)
-  · apply all_congr'
+  · exact all_eq_of fun x hx => sqB_eq (hE x hx)
+  · apply all_eq_of
     intro x hx
-    apply all_congr'
+    apply all_eq_of
     intro y hy
     exact commB_eq (hE x hx) (hE y hy)
 
@@ -361,7 +347,7 @@ theorem tripleK_eq {Cx : List (Array Nat)} (hC : ∀ b ∈ Cx, Val n b) :
 theorem countOK_eq (hn : n ≤ 16) {PV EV : List (Array Nat)} (hP : ∀ b ∈ PV, Val n b)
     (hE : ∀ b ∈ EV, Val n b) : countOK n PV EV = countOKK n (PV.map enc) (EV.map enc) := by
   simp only [countOK, countOKK, List.all_map, Function.comp_def]
-  apply all_congr'
+  apply all_eq_of
   intro x hx
   have hC : ∀ b ∈ PV.filter (commB n x), Val n b := fun b hb => hP b (List.mem_filter.1 hb).1
   have hcnt : countAt n PV x = countAtK n (PV.map enc) (enc x) := by
@@ -389,7 +375,7 @@ theorem normOK_eq (hn : n ≤ 16) {EV EG : List (Array Nat)} (hV : ∀ b ∈ EV,
   simp only [normOK, normOKK, List.all_map, Function.comp_def]
   rw [beq_eq hccc (val_pid hn), enc_pmul hc hcc.2, enc_pmul hc hc, enc_pid]
   congr 1
-  apply all_congr'
+  apply all_eq_of
   intro u hu
   have hcu : Val n (pmul n c u) := val_pmul hc
   rw [contains_eq hV (val_pmul hcu.2), enc_pmul hcu.2 hcc.2, enc_pmul hc (hE u hu), enc_pmul hc hc]
@@ -426,14 +412,14 @@ theorem core_eq (hn : n ≤ 16) {PG EG CG : List (Array Nat)} (hP : ∀ g ∈ PG
   have hcont : (EG.all fun x => ((wordsOf n PG).map (wordArr n PG)).contains x) =
       ((EG.map enc).all fun x => (((wordsOf n PG).map (wordArr n PG)).map enc).contains x) := by
     rw [List.all_map (f := enc)]
-    apply all_congr'
+    apply all_eq_of
     intro x hx
     exact contains_eq hPV (hE x hx)
   have hnorm : (CG.all fun c => normOK n ((wordsOf n EG).map (wordArr n EG)) EG c) =
       ((CG.map enc).all fun c => normOKK n (((wordsOf n EG).map (wordArr n EG)).map enc)
         (EG.map enc) c) := by
     rw [List.all_map (f := enc)]
-    apply all_congr'
+    apply all_eq_of
     intro c hc
     exact normOK_eq hn hEV hE' (hC c hc)
   rw [map_wordK hn hP, map_wordK hn hE', ← wordsOf_eq hn hP, ← wordsOf_eq hn hE',

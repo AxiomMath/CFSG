@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOneFourCover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K7145Comp
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

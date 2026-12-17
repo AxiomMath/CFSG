@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.ARS.BasicTwoGroup
 public import CFSG.Timmesfeld.ARS.NaturalModule
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -371,7 +374,7 @@ theorem exists_isNaturalModule {K : Type*} [Field K] [Finite K] [CharP K 2]
     exact hXN x x.2 w (Subgroup.mem_sup_left hw)
   have hcardK : Nat.card K = Nat.card C := by
     rw [← card_upperUnipotent K, ← hφ, Subgroup.card_map_of_injective φ.injective,
-      card_subgroupOf_of_le le_sup_left, hR.card_eq hA hAC.1.1]
+      natCard_subgroupOf_eq_natCard_of_le le_sup_left, hR.card_eq hA hAC.1.1]
   have hcardS : Nat.card S = Nat.card K ^ 2 := hθ.card_eq hrange.symm
   have hSeq : S = C ⊔ ⁅B, C⁆ := Subgroup.eq_of_le_of_card_ge hSN (by
     rw [card_sup_commutator hR hiso hAC hBC, hcardS, hcardK])

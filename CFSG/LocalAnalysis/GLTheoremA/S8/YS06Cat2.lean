@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Shared
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112a
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112b
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.KDOutUsers
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -55,13 +56,13 @@ namespace S8
 theorem Inputs84Cat2.toInputs84Cat
     (hsimple : IsSimpleGroup G) (hKP : CFSG.Open.IsKProper G)
     (h : Inputs84Cat2 G p) : Inputs84Cat G p :=
-  ⟨h.i1016, h.i1425, input18_3_4_holds, L84.i112At_holds hsimple hKP, h.i1430, h.i106, h.i1431,
+  ⟨h.i1016, h.i1425, HardMathSupport.Solomon.Coordinator.input18_3_4_holds, L84.i112At_holds hsimple hKP, h.i1430, h.i106, h.i1431,
     h.kfacts, h.onfacts, lBalanceAt_holds G 3 Nat.prime_three⟩
 
 theorem Inputs8910Cat2.toInputs8910
     (hsimple : IsSimpleGroup G) (hKP : CFSG.Open.IsKProper G)
     (h : Inputs8910Cat2 G p) : Inputs8910 G p :=
-  ⟨⟨⟨h.cfgI, h.i301B⟩, input18_3_4_holds, i112StarAt_holds G p, i112RankAt_holds G,
+  ⟨⟨⟨h.cfgI, h.i301B⟩, HardMathSupport.Solomon.Coordinator.input18_3_4_holds, i112StarAt_holds G p, i112RankAt_holds G,
     L89.i112NormAt_holds hsimple hKP p, h.i1420, h.i1016, h.i1431, i71InnerAt_holds G, h.i2016,
     h.i1432⟩⟩
 

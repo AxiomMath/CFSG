@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -26,9 +28,6 @@ theorem normalizer_eq_of_one [Finite G] {p : ℕ} [Fact p.Prime] (P₀ : Sylow p
   have hpos : 0 < (U : Subgroup G).index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   exact (Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)).le
 
-theorem eq_one_of_odd_of_dvd_two_pow {m k : ℕ} (hm : Odd m) (hdvd : m ∣ 2 ^ k) : m = 1 :=
-  Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k hm.coprime_two_right) hdvd
-
 theorem eq_one_of_odd [Finite G] (U : Sylow 2 G) (hN : Subgroup.normalizer (U : Set G) = U)
     (hOut : IsPGroup 2 (Outer G)) (α : MulAut G) (hα : Odd (orderOf α))
     (hαU : (U : Subgroup G).map α.toMonoidHom = U) : α = 1 := by
@@ -36,7 +35,7 @@ theorem eq_one_of_odd [Finite G] (U : Sylow 2 G) (hN : Subgroup.normalizer (U : 
     obtain ⟨k, hk⟩ := hOut (QuotientGroup.mk' (inner G) α)
     have hdvd : orderOf (QuotientGroup.mk' (inner G) α) ∣ orderOf α := orderOf_map_dvd _ α
     have h1 : orderOf (QuotientGroup.mk' (inner G) α) = 1 :=
-      eq_one_of_odd_of_dvd_two_pow (hα.of_dvd_nat hdvd) (orderOf_dvd_of_pow_eq_one hk)
+      Quasithin.SBc15.L3.odd_dvd_two_pow (hα.of_dvd_nat hdvd) (orderOf_dvd_of_pow_eq_one hk)
     rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact h1
   obtain ⟨s, rfl⟩ := hinn
@@ -59,7 +58,7 @@ theorem eq_one_of_odd [Finite G] (U : Sylow 2 G) (hN : Subgroup.normalizer (U : 
   have hsk : s ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hdvd : orderOf (MulAut.conj s) ∣ 2 ^ k :=
     orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hsk, map_one])
-  exact orderOf_eq_one_iff.1 (eq_one_of_odd_of_dvd_two_pow hα hdvd)
+  exact orderOf_eq_one_iff.1 (Quasithin.SBc15.L3.odd_dvd_two_pow hα hdvd)
 
 theorem map_inner_congr {H : Type*} [Group H] (e : G ≃* H) :
     (inner G).map (MulAut.congr e).toMonoidHom = inner H := by

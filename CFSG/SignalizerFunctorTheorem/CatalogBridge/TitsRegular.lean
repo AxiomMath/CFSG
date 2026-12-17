@@ -221,8 +221,8 @@ theorem titsRegular_mem_posUnipotent (h2 : (2 : K) = 0) (i : Fin ReeTag.F4.tag.r
     titsRegular K i ∈ posUnipotent ReeTag.F4.tag K := by
   by_cases hi : i.val = 0 ∨ i.val = 3
   · simp only [titsRegular, hi, ↓reduceIte]
-    exact mul_mem (CFSG.LieType.Chevalley.xUnit_mem_posUnipotent _ 1)
-      (CFSG.LieType.Chevalley.xUnit_mem_posUnipotent _ 1)
+    exact mul_mem (NonLocalExc.xUnit_mem_posUnipotent _ 1)
+      (NonLocalExc.xUnit_mem_posUnipotent _ 1)
   · simp only [titsRegular, hi, ↓reduceIte]
     exact titsY_mem_posUnipotent h2
 

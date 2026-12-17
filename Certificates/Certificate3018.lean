@@ -6,6 +6,8 @@ public import Certificates.Kernel.MonsterB.Chain3018
 public import CFSG.Certificates.Kernel.MonsterB.PermGroupBfs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -181,7 +183,7 @@ theorem kWit : CFSG.KLie.CT.allN 1024 (fun i => orB (notB (invK (valF 120 (recS 
 
 theorem keyP_beq {x y : Array ℕ} (hx : PermArr x = true) (hy : PermArr y = true) :
     Nat.beq (keyP x) (keyP y) = (x == y) := by
-  rw [Bool.eq_iff_iff, beq_iff, beq_iff_eq]
+  rw [Bool.eq_iff_iff, CFSG.beq_eq_true, beq_iff_eq]
   exact ⟨keyP_inj hx hy, fun h => h ▸ rfl⟩
 
 theorem invK_keyP {x : Array ℕ} (hx : PermArr x = true) :
@@ -293,7 +295,7 @@ theorem covered : invCovered = true := by
   change witOK (fget W r 16) (keyP s) = true at hw
   rw [witOK] at hw
   cases h2 : Nat.beq (Nat.mod (fget W r 16) 2) 0 <;> rw [h2] at hw <;>
-    simp only [andB_true_iff, blt_iff, beq_iff] at hw
+    simp only [andB_true_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at hw
   · have hs2 : s ∈ orb2Cert.pts := (hm2 s).2 ⟨hps, _, hw.1, hw.2⟩
     obtain ⟨t, h1, h2, h3⟩ := found hnd2 hs2
     have h3' : orb2Cert.pts[t] = s := by rw [← getElem!_pos _ t h2]; exact h3

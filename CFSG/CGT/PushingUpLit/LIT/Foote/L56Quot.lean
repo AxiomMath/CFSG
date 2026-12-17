@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Trans
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,35 +17,12 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem card_map_mk_eq {N A : Subgroup X} [N.Normal] (h : A ⊓ N = ⊥) :
-    Nat.card ↥(A.map (QuotientGroup.mk' N)) = Nat.card A := by
-  let g : ↥A → ↥(A.map (QuotientGroup.mk' N)) := fun a =>
-    ⟨QuotientGroup.mk' N (a : X), a, a.2, rfl⟩
-  have hinj : Function.Injective g := by
-    intro a b hab
-    have h1 : QuotientGroup.mk' N (a : X) = QuotientGroup.mk' N (b : X) := congrArg Subtype.val hab
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at h1
-    have h2 : (a : X)⁻¹ * (b : X) ∈ N := QuotientGroup.eq.1 h1
-    have h3 : (a : X)⁻¹ * (b : X) ∈ A ⊓ N := ⟨A.mul_mem (A.inv_mem a.2) b.2, h2⟩
-    rw [h, Subgroup.mem_bot] at h3
-    exact Subtype.ext (inv_mul_eq_one.1 h3)
-  have hsurj : Function.Surjective g := by
-    rintro ⟨_, a, ha, rfl⟩
-    exact ⟨⟨a, ha⟩, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective g ⟨hinj, hsurj⟩)).symm
-
-theorem odd_card_oddCore' (Y : Type*) [Group Y] [Finite Y] : Odd (Nat.card (CFSG.oddCore Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [(CFSG.oddCore_eq_piCore Y).trans (CFSG.pPrimeCore_eq_piCore Y 2).symm]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem oddCore_le_center {Y : Type*} [Group Y] [Finite Y] (hq : CFSG.IsQuasisimple Y) :
     CFSG.oddCore Y ≤ Subgroup.center Y := by
   rcases LocalCores.quasisimple_normal_subgroups hq (CFSG.oddCore_normal (G := Y)) with h | h
   · exfalso
     have hodd : Odd (Nat.card Y) := by
-      have := odd_card_oddCore' Y
+      have := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
       rwa [h, Subgroup.card_top] at this
     have hperf : Group.IsPerfect Y := hq.1
     have hnt : Nontrivial Y := by

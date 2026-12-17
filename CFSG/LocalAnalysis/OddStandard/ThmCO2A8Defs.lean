@@ -22,3 +22,20 @@ structure Hyp {K : Type} [Group K] {A : Type} [Group A] (ρ : K →* MulAut A) (
   notinv : ¬ ∀ k : K, ∀ a ∈ Z, ρ k a ∈ Z
 
 end CFSG.OddStandard.ThmC.O2.A8
+
+end
+
+namespace CFSG.OddStandard.ThmC.O2.A8
+open CFSG
+open Subgroup
+variable {K : Type} [Group K] [Finite K] {A : Type} [Group A] [Finite A] {ρ : K →* MulAut A}
+
+omit [Finite A] in
+public theorem cs_exists_ne {W : Sylow 2 K} {Z' : Subgroup A} (h : Hyp ρ W Z') :
+    ∃ w ∈ (W : Subgroup K), w ≠ 1 := by
+  have h1 : 1 < Nat.card (W : Subgroup K) := by rw [h.cardV]; norm_num
+  have := Finite.one_lt_card_iff_nontrivial.1 h1
+  obtain ⟨⟨w, hw⟩, hw1⟩ := exists_ne (1 : (W : Subgroup K))
+  exact ⟨w, hw, fun h' => hw1 (Subtype.ext h')⟩
+
+end CFSG.OddStandard.ThmC.O2.A8

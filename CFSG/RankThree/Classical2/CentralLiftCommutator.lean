@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,23 +15,6 @@ section CentralLift
 
 variable {Y T : Type*} [Group Y] [Group T]
 
-theorem commutatorElement_mul_central_left {x y c : Y} (hc : c ∈ Subgroup.center Y) :
-    ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  have hcy : c * y = y * c := (Subgroup.mem_center_iff.mp hc y).symm
-  calc ⁅x * c, y⁆ = x * (c * y) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [commutatorElement_def]; group
-    _ = x * (y * c) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [hcy]
-    _ = ⁅x, y⁆ := by rw [commutatorElement_def]; group
-
-theorem commutatorElement_mul_central_right {x y c : Y} (hc : c ∈ Subgroup.center Y) :
-    ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_central_left hc, commutatorElement_inv]
-
-theorem eq_one_of_sq_eq_one_of_pow_eq_one {G : Type*} [Monoid G] {z : G} {p : ℕ} (hp : Odd p)
-    (h2 : z ^ 2 = 1) (hp1 : z ^ p = 1) : z = 1 := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hp1
-  exact hp1
-
 variable (φ : Y →* T)
 
 theorem commutatorElement_eq_of_map_eq (hker : φ.ker ≤ Subgroup.center Y) {x x' y y' : Y}
@@ -39,11 +25,7 @@ theorem commutatorElement_eq_of_map_eq (hker : φ.ker ≤ Subgroup.center Y) {x 
     hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hy, inv_mul_cancel])
   have h1 : x' = x * (x⁻¹ * x') := by group
   have h2 : y' = y * (y⁻¹ * y') := by group
-  rw [h1, h2, commutatorElement_mul_central_left hcx, commutatorElement_mul_central_right hcy]
-
-theorem commutatorElement_mem_ker {x y : Y} (h : Commute (φ x) (φ y)) : ⁅x, y⁆ ∈ φ.ker := by
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-  exact h.eq
+  rw [h1, h2, StandardType.TwoLocalAt.commutatorElement_mul_center_left hcx, StandardType.TwoLocalAt.commutatorElement_mul_center_right hcy]
 
 @[expose] noncomputable def liftComm (hφ : Function.Surjective φ) (s t : T) : Y :=
   ⁅Function.surjInv hφ s, Function.surjInv hφ t⁆
@@ -61,7 +43,7 @@ theorem liftComm_eq (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.c
 
 theorem liftComm_mem_ker (hφ : Function.Surjective φ) {s t : T} (h : Commute s t) :
     liftComm φ hφ s t ∈ φ.ker :=
-  commutatorElement_mem_ker φ (by rw [Function.surjInv_eq hφ s, Function.surjInv_eq hφ t]; exact h)
+  commutator_mem_ker φ (by rw [Function.surjInv_eq hφ s, Function.surjInv_eq hφ t]; exact h)
 
 theorem liftComm_mem_center (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center Y)
     {s t : T} (h : Commute s t) : liftComm φ hφ s t ∈ Subgroup.center Y :=
@@ -78,8 +60,8 @@ theorem liftComm_mul_left (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subg
   have hy : φ y = t := Function.surjInv_eq hφ t
   rw [liftComm_eq hφ hker (x := x * x') (y := y) (by rw [map_mul, hx, hx']) hy,
     liftComm_eq hφ hker hx hy, liftComm_eq hφ hker hx' hy]
-  exact CFSG.SectionRank.OddCover.commutatorElement_mul_left_of_mem_center
-    (hker (commutatorElement_mem_ker φ (by rw [hx', hy]; exact h)))
+  exact commutatorElement_mul_left_of_mem_center
+    (hker (commutator_mem_ker φ (by rw [hx', hy]; exact h)))
 
 theorem liftComm_mul_right (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center Y)
     {s t t' : T} (h : Commute s t') :
@@ -92,8 +74,8 @@ theorem liftComm_mul_right (hφ : Function.Surjective φ) (hker : φ.ker ≤ Sub
   have hy' : φ y' = t' := Function.surjInv_eq hφ t'
   rw [liftComm_eq hφ hker (x := x) (y := y * y') hx (by rw [map_mul, hy, hy']),
     liftComm_eq hφ hker hx hy, liftComm_eq hφ hker hx hy']
-  exact CFSG.SectionRank.OddCover.commutatorElement_mul_right_of_mem_center
-    (hker (commutatorElement_mem_ker φ (by rw [hx, hy']; exact h)))
+  exact commutatorElement_mul_right_of_mem_center
+    (hker (commutator_mem_ker φ (by rw [hx, hy']; exact h)))
 
 theorem liftComm_self (hφ : Function.Surjective φ) (s : T) : liftComm φ hφ s s = 1 :=
   commutatorElement_self _
@@ -196,8 +178,23 @@ theorem liftComm_eq_one_of_conj_swap (hφ : Function.Surjective φ)
     exact mul_inv_cancel _
   have hp1 : liftComm φ hφ s t ^ p = 1 := by
     rw [← liftComm_pow_left hφ hker h, hs, liftComm_one_left hφ hker]
-  exact eq_one_of_sq_eq_one_of_pow_eq_one hp h2 hp1
+  exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hp h2 hp1
 
 end CentralLift
 
 end CFSG.RankThree.Classical2
+
+end
+
+namespace CFSG.SeitzReduction.OmegaPilot
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16t3_odd_prod_pow_sub_one {q : ℕ} (hq : Even q) (hq1 : 1 ≤ q) (s : Finset ℕ) (e : ℕ → ℕ)
+    (he : ∀ i ∈ s, 1 ≤ e i) : Odd (∏ i ∈ s, (q ^ e i - 1)) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha]
+    exact (s16t3_odd_pow_sub_one hq hq1 (he a (Finset.mem_insert_self a s))).mul
+      (ih fun i hi => he i (Finset.mem_insert_of_mem hi))
+
+end CFSG.SeitzReduction.OmegaPilot

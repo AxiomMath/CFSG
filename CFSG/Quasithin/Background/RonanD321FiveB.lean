@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.RonanD321FiveP
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNVertex
 public import CFSG.Quasithin.Background.SmithD321SzK
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -10,21 +13,6 @@ namespace CFSG.Quasithin.RonanD321.Five
 
 open CFSG.Quasithin CFSG.Quasithin.SmithD321 CFSG.Quasithin.SmithD39Two CFSG.Open
   CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
-
-theorem five_not_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) : ¬ 5 ∣ 2 ^ n - 1 := by
-  obtain ⟨a, rfl⟩ := hn
-  have key : ∀ a : ℕ, 2 ^ (2 * a + 1) % 5 = 2 ∨ 2 ^ (2 * a + 1) % 5 = 3 := by
-    intro a
-    induction a with
-    | zero => left; rfl
-    | succ a ih =>
-      have e : 2 ^ (2 * (a + 1) + 1) = 2 ^ (2 * a + 1) * 4 := by ring
-      rw [e]
-      generalize 2 ^ (2 * a + 1) = x at ih ⊢
-      omega
-  have h := key a
-  generalize 2 ^ (2 * a + 1) = x at h ⊢
-  omega
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
@@ -56,7 +44,7 @@ theorem not_isComponentOf (hA23 : A23SQTKListFact)
     suzukiModel_of_le_of_not_dvd hA23 hSzF hB.hD.hyp.qsqtk (hKC.trans inf_le_left) hKq h3K
   have hSz : IsSz n (↥K ⧸ Subgroup.center ↥K) := hn
   obtain ⟨hnodd, hn3⟩ := odd_of_isSz hSz
-  obtain ⟨r, hr, hr2, hrd⟩ := exists_prime_dvd_two_pow_sub_one (by omega : 2 ≤ n)
+  obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one (by omega : 2 ≤ n)
   have hr5 : r ≠ 5 := by
     rintro rfl
     exact five_not_dvd_two_pow_sub_one hnodd hrd

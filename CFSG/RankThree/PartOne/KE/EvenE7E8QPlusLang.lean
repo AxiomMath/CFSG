@@ -76,7 +76,7 @@ theorem qplus_torus_data_of_isAlgClosure (τ : Tag) (hτ : τ = .E7 ∨ τ = .E8
   obtain ⟨θK, hθK⟩ := qplus_exists_hom_of_range ιK hιK
     ((MulAut.conj (g : ModGL τ L)).toMonoidHom.comp θL) hΘ
   have hFn : ∀ i, Units.map (entrywiseHom Fr) (weylElt τ L i 1) = weylElt τ L i 1 := fun i => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_weylElt_one]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_weylElt_one]
   have hn : ∀ i, ∃ u : adjointGroup τ K,
       ιK u = (g : ModGL τ L) * weylElt τ L i 1 * (g : ModGL τ L)⁻¹ := fun i =>
     hH _ (qplus_frobenius_fixed_mem hτ Fr hFr (hconj_mem _ (weylElt_mem_adjointGroup i 1))

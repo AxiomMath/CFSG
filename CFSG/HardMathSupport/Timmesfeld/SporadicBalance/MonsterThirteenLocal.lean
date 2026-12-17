@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteen
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Thirteen
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.D13Core
 public import Certificates.Certificate16957
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -22,47 +25,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.AxisCount CFSG.AGLEmbedding.Norton
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Thirteen
   CFSG.AGLEmbedding.Norton.GenD13 CFSG.AGLEmbedding.Norton.MON11_13
   CFSG.HardMathSupport.Timmesfeld.Proving
-
-theorem card_inf_centralizer_conj {H : Type*} [Group H] (K : Subgroup H) [K.Normal] (g a : H) :
-    Nat.card (K ⊓ Subgroup.centralizer ({g * a * g⁻¹} : Set H) : Subgroup H) =
-      Nat.card (K ⊓ Subgroup.centralizer ({a} : Set H) : Subgroup H) := by
-  refine Nat.card_congr ((MulAut.conj g⁻¹).toEquiv.subtypeEquiv fun y => ?_)
-  simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, MulAut.conj_apply, inv_inv,
-    Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨hK, hc⟩
-    refine ⟨by simpa using (inferInstance : K.Normal).conj_mem _ hK g⁻¹, ?_⟩
-    calc g⁻¹ * y * g * a = g⁻¹ * (y * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * y) * g := by rw [hc]
-      _ = a * (g⁻¹ * y * g) := by group
-  · rintro ⟨hK, hc⟩
-    refine ⟨?_, ?_⟩
-    · have := (inferInstance : K.Normal).conj_mem _ hK g
-      simpa [mul_assoc] using this
-    · calc y * (g * a * g⁻¹) = g * ((g⁻¹ * y * g) * a) * g⁻¹ := by group
-        _ = g * (a * (g⁻¹ * y * g)) * g⁻¹ := by rw [hc]
-        _ = g * a * g⁻¹ * y := by group
-
-theorem card_inf_centralizer_conj₂ {G : Type*} [Group G] (h u f : G) :
-    Nat.card (Subgroup.centralizer ({h * u * h⁻¹} : Set G) ⊓
-      Subgroup.centralizer ({h * f * h⁻¹} : Set G) : Subgroup G) =
-      Nat.card (Subgroup.centralizer ({u} : Set G) ⊓ Subgroup.centralizer ({f} : Set G) :
-        Subgroup G) := by
-  refine Nat.card_congr ((MulAut.conj h⁻¹).toEquiv.subtypeEquiv fun y => ?_)
-  simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, MulAut.conj_apply, inv_inv,
-    Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-  have key : ∀ a : G, y * (h * a * h⁻¹) = h * a * h⁻¹ * y ↔ h⁻¹ * y * h * a = a * (h⁻¹ * y * h) := by
-    intro a
-    constructor
-    · intro hc
-      calc h⁻¹ * y * h * a = h⁻¹ * (y * (h * a * h⁻¹)) * h := by group
-        _ = h⁻¹ * ((h * a * h⁻¹) * y) * h := by rw [hc]
-        _ = a * (h⁻¹ * y * h) := by group
-    · intro hc
-      calc y * (h * a * h⁻¹) = h * ((h⁻¹ * y * h) * a) * h⁻¹ := by group
-        _ = h * (a * (h⁻¹ * y * h)) * h⁻¹ := by rw [hc]
-        _ = h * a * h⁻¹ * y := by group
-  rw [key u, key f]
 
 theorem orderOf_image_prime {H Q : Type*} [Group H] [Group Q] {K : Subgroup H} [K.Normal]
     (hK : IsPGroup 2 K) (e : H ⧸ K ≃* Q) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {x : H}
@@ -162,22 +124,17 @@ theorem orderOf_image_co1
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1
       (hp.out.dvd_of_dvd_pow h3))
 
-theorem twoB_xGmat₁₃ : IsTwoBCentralizer xGmat := isTwoBCentralizer_Gmat xGmat (IsConj.refl _)
-
-theorem finite_cent_xGmat : Finite (cent xGmat) :=
-  Nat.finite_of_card_ne_zero (by rw [twoB_xGmat₁₃.2.2.2.2.1]; simp [twoBCentralizerOrder])
-
 theorem factorization_cent_xGmat_thirteen : (Nat.card (cent xGmat)).factorization 13 = 1 := by
-  rw [twoB_xGmat₁₃.2.2.2.2.1, twoBCentralizerOrder,
+  rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.twoB_xGmat.2.2.2.2.1, twoBCentralizerOrder,
     show (2 ^ 46 * 3 ^ 9 * 5 ^ 4 * 7 ^ 2 * 11 * 13 * 23 : ℕ) = 13 * 10731679932795102167040000 by
       norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 
 theorem c_mem_cent : gw genD13W1 ∈ cent xGmat := by
   rw [Subgroup.mem_centralizer_singleton_iff, ← rhoG_z_eq_xGmat]
-  exact thirteen_b_facts.1.symm
+  exact Certificates.certificate16958.1.symm
 
 @[expose] noncomputable def c13H : cent xGmat := ⟨gw genD13W1, c_mem_cent⟩
 
@@ -207,24 +164,24 @@ theorem card_pCore_inf_centralizer_c_le :
 
 theorem card_pCore_inf_centralizer_le_two {x : cent xGmat} (hx : orderOf x = 13) :
     Nat.card ↥(pCore 2 (cent xGmat) ⊓ Subgroup.centralizer ({x} : Set (cent xGmat))) ≤ 2 := by
-  have : Finite (cent xGmat) := finite_cent_xGmat
+  have : Finite (cent xGmat) := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmatCentXGmat
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_factorization_eq_one factorization_cent_xGmat_thirteen
+  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_card factorization_cent_xGmat_thirteen
     orderOf_c13H hx
   have hk1 : c13H ^ k ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hxk
     rw [hxk, orderOf_one] at hx
     norm_num at hx
-  rw [hxk, card_inf_centralizer_conj, centralizer_pow_eq_of_prime orderOf_c13H hk1]
+  rw [hxk, card_inf_centralizer_conj_normal, centralizer_pow_eq_of_prime orderOf_c13H hk1]
   exact card_pCore_inf_centralizer_c_le
 
 
 theorem card_centralizer_cent_xGmat_dvd {x : cent xGmat} (hx : orderOf x = 13) :
     Nat.card (Subgroup.centralizer ({x} : Set (cent xGmat))) ∣ 312 := by
-  have : Finite (cent xGmat) := finite_cent_xGmat
+  have : Finite (cent xGmat) := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmatCentXGmat
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨e⟩ := twoB_xGmat₁₃.2.2.2.1
+  obtain ⟨e⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.twoB_xGmat.2.2.2.1
   have h156 := (co1_thirteen_facts _ (orderOf_image_co1 e (by norm_num : 13 ≠ 2) hx)).1
   exact @card_centralizer_dvd_two_mul (cent xGmat) CFSG.Blueprint.NativeSporadic.Co1 _
     Units.instGroup _ (pCore 2 (cent xGmat)) _ pCore_isPGroup e x
@@ -235,9 +192,9 @@ theorem not_three_normalized {x : cent xGmat} (hx : orderOf x = 13)
     (hY3 : Nat.card Y = 3) {w : cent xGmat}
     (hw : w ∈ Subgroup.centralizer ({x} : Set (cent xGmat)))
     (hwY : ∀ y ∈ Y, w * y * w⁻¹ ∈ Y) (hw4 : w ^ 4 = 1) (hw2 : w ^ 2 ≠ 1) : False := by
-  have : Finite (cent xGmat) := finite_cent_xGmat
+  have : Finite (cent xGmat) := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmatCentXGmat
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨e⟩ := twoB_xGmat₁₃.2.2.2.1
+  obtain ⟨e⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.twoB_xGmat.2.2.2.1
   have hN := (co1_thirteen_facts _ (orderOf_image_co1 e (by norm_num : 13 ≠ 2) hx)).2
   exact @not_three_normalized_of (cent xGmat) CFSG.Blueprint.NativeSporadic.Co1 _ Units.instGroup _
     (pCore 2 (cent xGmat)) _ pCore_isPGroup e x hN (card_pCore_inf_centralizer_le_two hx) Y hYC
@@ -267,7 +224,7 @@ theorem card_inf_centralizer_dvd {u h f : Gmat} (hh : h * u * h⁻¹ = xGmat) (h
   have ho : orderOf (⟨h * f * h⁻¹, hf'⟩ : cent xGmat) = 13 := by
     rw [Subgroup.orderOf_mk, show h * f * h⁻¹ = (MulAut.conj h) f by simp [MulAut.conj_apply],
       MulEquiv.orderOf_eq, hfo]
-  rw [← card_inf_centralizer_conj₂ h u f, hh, card_cent_inf_eq hf']
+  rw [← GMS.card_centralizer_inf_conj h u f, hh, card_cent_inf_eq hf']
   exact card_centralizer_cent_xGmat_dvd ho
 
 theorem inf_centralizer_eq_bot_of_twoB {u h f w : Gmat} (hh : h * u * h⁻¹ = xGmat)

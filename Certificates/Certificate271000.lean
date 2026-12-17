@@ -27,12 +27,7 @@ open CFSG.RankThree.PartOne.SEITZX
 namespace Certificates
 
 set_option maxRecDepth 100000 in
-private theorem f4_two_inv_check : F4TwoInvCheck :=
+public theorem f4_two_inv_check : F4TwoInvCheck :=
   ⟨by decide +kernel, by decide +kernel⟩
-
-open CFSG.LieType.Simplicity.TitsBits in
-open CFSG.RankThree.PartOne.SEITZX in
-theorem certificate271000 : F4TwoInvCheck := by
-  exact f4_two_inv_check
 
 end Certificates

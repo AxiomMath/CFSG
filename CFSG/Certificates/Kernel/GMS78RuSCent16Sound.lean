@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.GMS78RuSCent16
 import CFSG.Certificates.Kernel.GMS78RuSC.Basic
 import CFSG.Certificates.Kernel.GMS78RuP.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -10,71 +14,46 @@ namespace CFSG.KC.GMS
 
 open CFSG.KLie.CT CFSG.KC.Loop
 
-private theorem ru16_land255 (x : Nat) : Nat.land x 255 = x % 256 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 8
-  simpa using this
-
-private theorem ru16_land7 (x : Nat) : Nat.land x 7 = x % 8 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 3
-  simpa using this
-
-private theorem ru16_land1 (x : Nat) : Nat.land x 1 = x % 2 := Nat.and_one_is_mod x
-
-private theorem ru16_shr (x k : Nat) : Nat.shiftRight x k = x / 2 ^ k :=
-  Nat.shiftRight_eq_div_pow x k
-
 private noncomputable def ru16_pd (p : Nat) : Nat := fget (nat_lit 3864) (Nat.shiftRight p 9) 3
 
 private theorem ru16_pd_lt (p : Nat) : ru16_pd p < 8 := SC.fget_lt _ _ 3
 
 private theorem ru16_pd_block {p i : Nat} (h1 : 512 * i ≤ p) (h2 : p < 512 * i + 512) :
     ru16_pd p = fget (nat_lit 3864) i 3 := by
-  have e : Nat.shiftRight p 9 = i := by rw [ru16_shr]; omega
+  have e : Nat.shiftRight p 9 = i := by rw [sh_div]; omega
   unfold ru16_pd
   rw [e]
-
-private theorem ru16_pack_eq {c T D : Nat} (hc : c < 256) (hT : T < 8) (_hD : D < 8) :
-    Nat.lor c (Nat.lor (Nat.shiftLeft T 8) (Nat.shiftLeft D 11)) = c + 256 * T + 2048 * D := by
-  have e1 : T <<< 8 = T * 256 := Nat.shiftLeft_eq T 8
-  have e2 : D <<< 11 = D * 2048 := Nat.shiftLeft_eq D 11
-  have h1 : (T <<< 8 ||| c) = T * 256 + c := by
-    rw [← Nat.shiftLeft_add_eq_or_of_lt (by omega) T, e1]
-  have h2 : (D <<< 11 ||| (T * 256 + c)) = D * 2048 + (T * 256 + c) := by
-    rw [← Nat.shiftLeft_add_eq_or_of_lt (by omega) D, e2]
-  change c ||| (T <<< 8 ||| D <<< 11) = _
-  rw [Nat.or_comm (T <<< 8), ← Nat.or_assoc, Nat.or_comm c, Nat.or_assoc, Nat.or_comm c, h1, h2]
-  omega
 
 private theorem ru16_lift_pack (p : Nat) : sLift16 p =
     Nat.land p 255 + 256 * (4 * Nat.land (Nat.shiftRight p 8) 1) + 2048 * ru16_pd p := by
   unfold sLift16
-  rw [ru16_pack_eq]
+  rw [pack_eq]
   · rfl
-  · simp only [ru16_land255]; omega
-  · simp only [ru16_land1, Nat.mul_eq]; omega
+  · simp only [land_255]; omega
+  · simp only [SlpM.chk_land, Nat.mul_eq]; omega
   · exact SC.fget_lt _ _ 3
 
 private theorem ru16_dec_c (p : Nat) : Nat.land (sLift16 p) 255 = Nat.land p 255 := by
-  rw [ru16_lift_pack]; simp only [ru16_land255, ru16_land1, ru16_shr]; omega
+  rw [ru16_lift_pack]; simp only [land_255, SlpM.chk_land, sh_div]; omega
 
 private theorem ru16_dec_t (p : Nat) :
     Nat.land (Nat.shiftRight (sLift16 p) 8) 7 = Nat.mul 4 (Nat.land (Nat.shiftRight p 8) 1) := by
   rw [ru16_lift_pack]
-  simp only [ru16_land255, ru16_land1, ru16_land7, ru16_shr, Nat.mul_eq]
+  simp only [land_255, SlpM.chk_land, ru16_land7, sh_div, Nat.mul_eq]
   omega
 
 private theorem ru16_dec_d (p : Nat) : Nat.land (Nat.shiftRight (sLift16 p) 11) 7 = ru16_pd p := by
   have := ru16_pd_lt p
   rw [ru16_lift_pack]
-  simp only [ru16_land255, ru16_land1, ru16_land7, ru16_shr]
+  simp only [land_255, SlpM.chk_land, ru16_land7, sh_div]
   omega
 
 private theorem ru16_enc_lor {c T D : Nat} (hc : c < 256) (hT : T < 8) (hD : D < 8) :
     sEnc16 (Nat.lor c (Nat.lor (Nat.shiftLeft T 8) (Nat.shiftLeft D 11))) % 256 = c ∧
     sEnc16 (Nat.lor c (Nat.lor (Nat.shiftLeft T 8) (Nat.shiftLeft D 11))) / 512 = D / 2 := by
-  rw [ru16_pack_eq hc hT hD]
+  rw [pack_eq hc hT hD]
   unfold sEnc16
-  simp only [ru16_land255, ru16_land1, ru16_shr, Nat.add_eq, Nat.mul_eq]
+  simp only [land_255, SlpM.chk_land, sh_div, Nat.add_eq, Nat.mul_eq]
   omega
 
 private theorem ru16_mul16K_fields (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO p q : Nat) :
@@ -85,12 +64,12 @@ private theorem ru16_mul16K_fields (GT : List (List Nat)) (DPR : List Nat) (LIN 
   unfold mul16K sMulK
   simp only [ru16_dec_c, ru16_dec_t, ru16_dec_d]
   refine ru16_enc_lor ?_ ?_ ?_
-  · exact Nat.xor_lt_two_pow (n := 8) (by rw [ru16_land255]; omega) (by rw [ru16_land255]; omega)
+  · exact Nat.xor_lt_two_pow (n := 8) (by rw [land_255]; omega) (by rw [land_255]; omega)
   · have h11 := SC.fget_lt (neGet 0 DPR (ru16_pd p)) (Nat.land q 255) 11
     refine Nat.xor_lt_two_pow (n := 3) (Nat.xor_lt_two_pow (n := 3) (Nat.xor_lt_two_pow (n := 3)
       (Nat.xor_lt_two_pow (n := 3) ?_ (SC.fget_lt _ _ 3)) ?_) (SC.fget_lt _ _ 3)) ?_
-    · simp only [ru16_land1, Nat.mul_eq]; omega
-    · rw [ru16_shr _ 8]; omega
+    · simp only [SlpM.chk_land, Nat.mul_eq]; omega
+    · rw [sh_div _ 8]; omega
     · have := SC.fget_lt DO (Nat.add (Nat.mul 8 (ru16_pd p)) (ru16_pd q)) 1
       omega
   · exact SC.fget_lt _ _ 3
@@ -110,7 +89,7 @@ private theorem ru16_comm_tests (GT : List (List Nat)) (DPR : List Nat) (LIN DM 
   · have := (ru16_mul16K_fields GT DPR LIN DM DO p u).2
     rw [h, (ru16_mul16K_fields GT DPR LIN DM DO u p).2] at this
     unfold cDTest16
-    rw [Nat.beq_eq, ru16_shr, ru16_shr]
+    rw [Nat.beq_eq, sh_div, sh_div]
     omega
   · have := (ru16_mul16K_fields GT DPR LIN DM DO p u).1
     rw [h, (ru16_mul16K_fields GT DPR LIN DM DO u p).1] at this
@@ -154,7 +133,7 @@ private theorem ru16_blockT (m : Nat → Nat → Nat) (DPR : List Nat) (DM u i j
     have e1 : ru16_pd (pc + (512 * i + 256 * j)) = fget (nat_lit 3864) i 3 :=
       ru16_pd_block (by omega) (by omega)
     have e2 : Nat.land (pc + (512 * i + 256 * j)) 255 = pc := by
-      rw [ru16_land255]; omega
+      rw [land_255]; omega
     rw [e1, e2] at h
     have hu : ru16_pd u = fget (nat_lit 3864) (Nat.shiftRight u 9) 3 := rfl
     rw [hu] at h
@@ -223,7 +202,7 @@ private theorem ru16_sKey_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ n : Nat,
   | n + 1 => by
     change strictN (sKey m n u) (fun a => Bool.rec (motive := fun _ => Nat) a
       (Nat.add a (ru16_keyV m u n)) (Nat.beq (m n u) (m u n))) = _
-    rw [P117.strictN_eq, ru16_sKey_eq m u n, List.range_succ, List.filter_append]
+    rw [KS.Ord.strictN_eqO, ru16_sKey_eq m u n, List.range_succ, List.filter_append]
     cases h : Nat.beq (m n u) (m u n)
     · simp [h]
     · simp [h, Nat.add_comm]
@@ -233,7 +212,7 @@ private theorem ru16_sKeyL_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ C : List
   | [] => rfl
   | p :: C => by
     change strictN (sKeyL m u C) (fun a => Nat.add a (ru16_keyV m u p)) = _
-    rw [P117.strictN_eq, ru16_sKeyL_eq m u C, List.map_cons, List.sum_cons]
+    rw [KS.Ord.strictN_eqO, ru16_sKeyL_eq m u C, List.map_cons, List.sum_cons]
     exact Nat.add_comm _ _
 
 private theorem ru16_sKeyL_filter (m : Nat → Nat → Nat) (u : Nat) :
@@ -244,7 +223,7 @@ theorem kKey16_sound (GT : List (List Nat)) (DPR : List Nat) (LIN DM DO u k : Na
     (h : kKey16 GT DPR LIN DM DO u k = true) :
     Nat.beq (sKey (mul16K GT DPR LIN DM DO) 2048 u) (kKeyPart k) = true := by
   unfold kKey16 at h
-  rw [SC.neStrictB_eq, SC.neStrictB_eq] at h
+  rw [CzJ.neStrictB_eq, CzJ.neStrictB_eq] at h
   beta_reduce at h
   have hm : ru16_CommTests (mul16K GT DPR LIN DM DO) DPR DM u := fun p hp =>
     ru16_comm_tests GT DPR LIN DM DO p u hp

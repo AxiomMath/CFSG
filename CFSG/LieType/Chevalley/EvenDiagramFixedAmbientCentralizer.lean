@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OddDiagramFixedAmbientCentralizer
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public noncomputable section
 

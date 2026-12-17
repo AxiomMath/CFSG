@@ -59,10 +59,6 @@ namespace Proof1510Steps
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem inSubgroup_theta_le (X : Subgroup G) : inSubgroup (aschbacherSolvableCore 3) X ≤ X :=
-  Subgroup.map_subtype_le _
-
 theorem exists_mem_inf_ne_one {A B S : Subgroup G} (hA : IsMulCommutative A)
     (h27 : Nat.card A = 27) (hBA : B ≤ A) (hB9 : Nat.card B = 9) (hSA : S ≤ A)
     (hS9 : Nat.card S = 9) : ∃ b ∈ B, b ∈ S ∧ b ≠ 1 := by
@@ -71,7 +67,7 @@ theorem exists_mem_inf_ne_one {A B S : Subgroup G} (hA : IsMulCommutative A)
   have hBS : B ≤ Subgroup.normalizer (S : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _
       ((Subgroup.centralizer_le (s := (S : Set G)) hSA) (hAA (hBA hx)))
-  have hcard := Sec6.card_sup_mul_card_inf hBS
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hBS
   have hle : Nat.card (B ⊔ S : Subgroup G) ≤ 27 := h27 ▸ Subgroup.card_le_of_le (sup_le hBA hSA)
   have hne : B ⊓ S ≠ ⊥ := by
     intro hbot
@@ -100,7 +96,7 @@ theorem commutator_theta_le_of_point {A L : Subgroup G} {c : G} (h : Sec15R G A 
   set S := A ⊓ L with hS
   set Y := inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (E : Set G)) with hY
   have hYc : Y ≤ Subgroup.centralizer ({c} : Set G) :=
-    (inSubgroup_theta_le _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcE))
+    (RonanStep131b.s1gen_theta_le _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcE))
   have hAE : A ≤ Subgroup.centralizer (E : Set G) :=
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr hD.isElemAbelian.1).trans
       (Subgroup.centralizer_le hEA)
@@ -118,7 +114,7 @@ theorem commutator_theta_le_of_point {A L : Subgroup G} {c : G} (h : Sec15R G A 
     exact L.mul_mem hs.2 h1
   have hYL : Y ⊓ L ≤ inSubgroup (aschbacherSolvableCore 3) L := by
     refine le_theta_of_le_normalizer inf_le_right h9 χ inf_le_right ?_ ?_
-    · exact fun h3' => not_three_dvd_card_theta _
+    · exact fun h3' => Sec11.not_three_dvd_card_inSubgroup_theta _
         (h3'.trans (Subgroup.card_dvd_of_le inf_le_left))
     · exact fun s hs =>
         Subgroup.inf_normalizer_le_normalizer_inf ⟨hAY hs.1, Subgroup.le_normalizer hs.2⟩
@@ -126,9 +122,9 @@ theorem commutator_theta_le_of_point {A L : Subgroup G} {c : G} (h : Sec15R G A 
     le_centralizer_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
   have hθ : inSubgroup (aschbacherSolvableCore 3) L ≤
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({c} : Set G)) :=
-    Sec6.le_theta_of_normal ((inSubgroup_theta_le L).trans hLc)
-      (hLN.trans (Sec6.normalizer_le_normalizer_theta L)) (isSolvable_theta L)
-      (not_three_dvd_card_theta L)
+    Sec6.le_theta_of_normal ((RonanStep131b.s1gen_theta_le L).trans hLc)
+      (hLN.trans (Sec6.normalizer_le_normalizer_theta L)) (Sec11.isSolvable_inSubgroup_theta L)
+      (Sec11.not_three_dvd_card_inSubgroup_theta L)
   have hcS : Subgroup.zpowers c ≤ Subgroup.normalizer (S : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hD.mem_A, hD.le_normalizer hD.mem_A⟩)
@@ -192,9 +188,9 @@ theorem centralizer_le_sup_of_point {A L : Subgroup G} {c : G} (h : Sec15R G A c
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
       (Nat.prime_three.dvd_of_dvd_pow h3')
     omega
-  have hSTbot : S ⊓ T = ⊥ := inf_eq_bot_of_coprime (isPGroup_of_card_nine h9) hT3
+  have hSTbot : S ⊓ T = ⊥ := inf_eq_bot_of_pGroup_of_not_dvd (isPGroup_of_card_nine h9) hT3
   have hMcard : Nat.card (S ⊔ T : Subgroup G) = 9 * Nat.card T := by
-    have := Sec6.card_sup_mul_card_inf hST
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hST
     rw [hSTbot, Subgroup.card_bot, mul_one, h9] at this
     exact this
   have hsyl : ∀ X : Subgroup G, X ≤ S ⊔ T → Nat.card X = 9 →

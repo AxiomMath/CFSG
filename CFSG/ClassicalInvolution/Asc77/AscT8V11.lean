@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,25 +19,6 @@ variable {G : Type*} [Group G]
 
 
 
-theorem comm_center_mul_left {c : G} (hc : c ∈ Subgroup.center G) (a b : G) :
-    ⁅c * a, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hc (a * b * a⁻¹)
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc c * a * b * (a⁻¹ * c⁻¹) * b⁻¹ = (c * (a * b * a⁻¹)) * c⁻¹ * b⁻¹ := by group
-    _ = ((a * b * a⁻¹) * c) * c⁻¹ * b⁻¹ := by rw [← h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_center_mul_right {c : G} (hc : c ∈ Subgroup.center G) (a b : G) :
-    ⁅a, c * b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hc (a * b * a⁻¹ * b⁻¹)
-  have h2 := Subgroup.mem_center_iff.mp hc a
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * (c * b) * a⁻¹ * (b⁻¹ * c⁻¹) = (a * c) * b * a⁻¹ * b⁻¹ * c⁻¹ := by group
-    _ = (c * a) * b * a⁻¹ * b⁻¹ * c⁻¹ := by rw [h2]
-    _ = (c * (a * b * a⁻¹ * b⁻¹)) * c⁻¹ := by group
-    _ = ((a * b * a⁻¹ * b⁻¹) * c) * c⁻¹ := by rw [← h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem eq_of_central_ratio (φ : G →* G) {P : Subgroup G} (hP : P ≤ ⁅P, P⁆)
     (h : ∀ p ∈ P, φ p * p⁻¹ ∈ Subgroup.center G) : ∀ p ∈ P, φ p = p := by
   have hfix : ∀ p ∈ ⁅P, P⁆, φ p = p := by
@@ -44,7 +28,7 @@ theorem eq_of_central_ratio (φ : G →* G) {P : Subgroup G} (hP : P ≤ ⁅P, P
       have hφa : φ a = (φ a * a⁻¹) * a := by group
       have hφb : φ b = (φ b * b⁻¹) * b := by group
       have e : φ ⁅a, b⁆ = ⁅φ a, φ b⁆ := by simp [commutatorElement_def]
-      rw [e, hφa, hφb, comm_center_mul_left (h a ha), comm_center_mul_right (h b hb)]
+      rw [e, hφa, hφb, commutatorElement_central_mul_left (h a ha), comm_central_mul_right (h b hb)]
     · intro a b _ _ ha hb
       rw [map_mul, ha, hb]
     · intro a _ ha
@@ -64,25 +48,6 @@ theorem top_le_commutator_of_perfect (hS : Group.IsPerfect S) :
     have := hS.commutator_eq_top
     rwa [commutator_def] at this
   rw [h]
-
-theorem mem_center_of_map_mem_center (hS : Group.IsPerfect S) (ψ : S →* X)
-    (hψ : ψ.ker ≤ Subgroup.center S) {s : S} (hs : ψ s ∈ Subgroup.center X) :
-    s ∈ Subgroup.center S := by
-  have h := eq_of_central_ratio (MulAut.conj s).toMonoidHom (P := ⊤)
-    (top_le_commutator_of_perfect hS) (fun y _ => by
-    have : (MulAut.conj s).toMonoidHom y * y⁻¹ ∈ ψ.ker := by
-      rw [MonoidHom.mem_ker]
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-      have := Subgroup.mem_center_iff.mp hs (ψ y)
-      calc ψ s * ψ y * (ψ s)⁻¹ * (ψ y)⁻¹ = (ψ y * ψ s) * (ψ s)⁻¹ * (ψ y)⁻¹ := by rw [this]
-        _ = 1 := by group
-    exact hψ this)
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have := h y (Subgroup.mem_top y)
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-  calc y * s = (s * y * s⁻¹) * s := by rw [this]
-    _ = s * y := by group
 
 theorem comm_of_map_comm (ψ : S →* X) (hψ : ψ.ker ≤ Subgroup.center S) {R : Subgroup S}
     (hR : R ≤ ⁅R, R⁆) {s : S} (hs : ∀ r ∈ R, ψ s * ψ r = ψ r * ψ s) :
@@ -132,7 +97,7 @@ theorem sq_eq_one_of_autVac (hS : Group.IsPerfect S) (ψ : S →* X) (hψs : Fun
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hs t]
     · intro hs
       have : ψ s ∈ Z := (QuotientGroup.eq_one_iff _).mp hs
-      exact mem_center_of_map_mem_center hS ψ hψ this
+      exact uni_mem_center_of_map hS ψ hψ this
   let e : P ≃* X ⧸ Z :=
     ((QuotientGroup.quotientKerEquivOfSurjective π hπ).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hker)).trans

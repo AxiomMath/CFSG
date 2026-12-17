@@ -17,14 +17,6 @@ open C3.Layer1 C3.Layer1.PumpCalc C3.Layer1.PumpRigid C3.Layer1.Iv251
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K A M P Q : Subgroup G}
 
-theorem pPrimeCoreOf_le_of_pCompIn {C J : Subgroup G} (hJ : IsPCompIn 2 C J) :
-    pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 C := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hJC, K', -, hsub, -⟩ := hJ
-  have h1 := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal (X := ↥C) 2 hsub
-  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hJC]
-  exact Subgroup.map_mono h1
-
 theorem pumpup_cover_data (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ Q) (hy : orderOf y = 2) :
     ∃ Hy Λ : Subgroup G, IsPCompIn 2 (centralizer ({y} : Set G)) Hy ∧ IsLam x y K Λ ∧ Λ ≤ K ⊓ Hy ∧
       (∀ k ∈ Hy, ∃ l ∈ Λ, ∃ o ∈ pPrimeCoreOf 2 Hy, k = l * o) ∧
@@ -45,26 +37,11 @@ theorem pumpup_cover_data (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ 
   obtain ⟨Λ, hΛ, hΛHy, hcov⟩ := T1Sylow.exists_cover hlt hxHy hle
   have hHyc : IsPCompIn 2 (centralizer ({y} : Set G)) Hy := hlt.2.1.2.2
   exact ⟨Hy, Λ, hHyc, hΛ, le_inf (hΛ.le.trans inf_le_left) hΛHy, hcov,
-    pPrimeCoreOf_le_of_pCompIn hHyc, ⟨e⟩⟩
+    Th2.Bal.pPrimeCoreOf_le_of_pCompIn hHyc, ⟨e⟩⟩
 
 theorem mem_centralizer_x_of_mem_Q (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ Q) :
     y ∈ centralizer ({x} : Set G) :=
   (Subgroup.mem_inf.1 (hs.sylowQ.le hyQ)).1
-
-theorem A_le_centralizer (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ Q) :
-    A ≤ centralizer ({y} : Set G) := by
-  have hKA : ∀ a ∈ A ⊓ K, a ∈ centralizer ({y} : Set G) := fun a ha =>
-    Subgroup.mem_centralizer_singleton_iff.2 (commute_Q_inf hs y hyQ a ha).symm
-  have hxy : x ∈ centralizer ({y} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.2
-      (Subgroup.mem_centralizer_singleton_iff.1 (mem_centralizer_x_of_mem_Q hs hyQ)).symm
-  obtain ⟨-, -, -, hcase⟩ := hs.src
-  rcases hcase with ⟨hAK, -⟩ | ⟨E, hEK, hAE, -, -, -, -⟩
-  · exact fun a ha => hKA a ⟨ha, hAK ha⟩
-  · rw [hAE]
-    refine sup_le (fun e he => hKA e ⟨?_, hEK he⟩) (Subgroup.zpowers_le.2 hxy)
-    rw [hAE]
-    exact Subgroup.mem_sup_left he
 
 theorem inf_K_le_pumpup (hs : Stage2Setup G x K A M P Q) {y : G} (hyQ : y ∈ Q) {Hy Λ : Subgroup G}
     (hΛ : IsLam x y K Λ) (hΛHy : Λ ≤ Hy) : A ⊓ K ≤ Hy := by

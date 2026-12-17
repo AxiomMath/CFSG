@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.HNB.Tools
 import CFSG.RankThree.GroupTheory.SteinbergBYMinimalCoprimeAction
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -83,10 +84,10 @@ theorem commutator_le_centralizer_of_hyperplanes {A B₀ V : Subgroup G} {c g : 
     have := hV.isNilpotent
     infer_instance
   have hUU : ⁅U, Z⁆ = U :=
-    RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable Z V hZV hcopV hsolvV
+    GL83.commutator_double_eq_self Z V hZV hcopV hsolvV
   have hZU : Z ≤ Subgroup.normalizer (U : Set G) := Subgroup.normalizer_commutator_ge_right V Z
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := fun a ha =>
-    RankThree.PartOne.HNB.mem_normalizer_zpowers_of_commute
+    normalizer_zpowers_of_commute
       (Subgroup.mem_centralizer_iff.mp hgA a ha)
   have hAU : A ≤ Subgroup.normalizer (U : Set G) := by
     intro a ha

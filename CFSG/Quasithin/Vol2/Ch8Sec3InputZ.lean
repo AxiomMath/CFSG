@@ -176,7 +176,7 @@ theorem input8_3_z : Input8_3_z := by
     rw [he] at h1
     exact h1.symm.trans card_img
   have hfac : (2 ^ 6 * 441 : ℕ).factorization 2 = 6 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hS := card_autOn_inf_of_sylow hT hTL₀ hTV
@@ -214,14 +214,14 @@ theorem input8_3_z : Input8_3_z := by
       refine ⟨⟨x, hxV⟩, ?_, rfl⟩
       rintro _ ⟨⟨t, htN⟩, htT, rfl⟩
       apply Subtype.ext
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      rw [F95gens_conjAct_apply]
       change t * x * t⁻¹ = x
       rw [Subgroup.mem_centralizer_iff.mp hxC t htT, mul_inv_cancel_right]
     · rintro ⟨⟨x, hxV⟩, hfix, rfl⟩
       refine ⟨hxV, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
       have h1 := hfix (conjAct (fsuV T I) ⟨t, hTV ht⟩) ⟨⟨t, hTV ht⟩, ht, rfl⟩
       have h2 := congrArg Subtype.val h1
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h2
+      rw [F95gens_conjAct_apply] at h2
       change t * x * t⁻¹ = x at h2
       calc t * x = t * x * t⁻¹ * t := by group
         _ = x * t := by rw [h2]

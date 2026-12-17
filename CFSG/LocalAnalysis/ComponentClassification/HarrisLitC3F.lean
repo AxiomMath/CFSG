@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3A
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitConn
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -12,14 +14,6 @@ open CFSG Subgroup
 section ElemTwo
 
 variable {H K : Type*} [Group H] [Group K]
-
-theorem isElemTwo_map (f : H →* K) {A : Subgroup H} (hA : GrSLit.IsElemTwo A) :
-    GrSLit.IsElemTwo (A.map f) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hA.1 a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, hA.2 a ha, map_one]
 
 theorem isElemTwo_comap_of_injective {f : H →* K} (hf : Function.Injective f) {A : Subgroup K}
     (hA : GrSLit.IsElemTwo A) : GrSLit.IsElemTwo (A.comap f) := by
@@ -58,7 +52,7 @@ theorem b_alternative (hLZ : center ↥(Lay Q x) = ⊥) {κ : ↥Q}
       (equivJp e hLZ)).toEquiv
   have hcardBP : 2 * Nat.card (Jp e x) ≤ Nat.card BP := by
     have hlt : Jp e x < BP := lt_of_le_of_ne le_sup_left fun h =>
-      hκJ (h ▸ mem_sup_right (mem_zpowers _))
+      hκJ (h ▸ Subgroup.mem_sup_right (mem_zpowers _))
     obtain ⟨n, hn⟩ := Subgroup.card_dvd_of_le hlt.le
     have hne : Nat.card (Jp e x) ≠ Nat.card BP := fun h =>
       hlt.ne (Subgroup.eq_of_le_of_card_ge hlt.le h.symm.le)
@@ -78,7 +72,7 @@ theorem b_alternative (hLZ : center ↥(Lay Q x) = ⊥) {κ : ↥Q}
     (MulEquiv.ofBijective g hbij).trans (MulEquiv.subgroupCongr hmap)
   let eB : ↥(BQ.map Q.subtype) ≃* ↥BP :=
     (BQ.equivMapOfInjective Q.subtype Q.subtype_injective).symm.trans eQ
-  refine ⟨BQ.map Q.subtype, ?_, Sporadic.HeldB.center_eq_bot_of_mulEquiv eB hBZ, ?_⟩
+  refine ⟨BQ.map Q.subtype, ?_, GorensteinWalter.center_eq_bot_of_mulEquiv eB hBZ, ?_⟩
   · rintro _ ⟨q, hq, rfl⟩
     have hle : BQ ≤ CQ Q x := sup_le LQ_le_CQ (zpowers_le.mpr hκx)
     exact ⟨q.2, hle hq⟩

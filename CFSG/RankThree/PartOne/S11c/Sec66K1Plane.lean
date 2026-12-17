@@ -4,17 +4,14 @@ public import CFSG.RankThree.PartOne.S9.Planes.AlphaPlanes
 public import CFSG.RankThree.GroupTheory.SteinbergBMMovingPlaneTwoSubgroupObstruction
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.PartOne.S11c.Sec66TDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne.Sec66T
 
 open Subgroup CFSG CFSG.RankThree.GroupTheory
-
-theorem mulAut_mul_conj_mul_inv' {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem exists_fixed_line_of_K1 {T : Type} [Group T] [Finite T] (hcenter : Subgroup.center T = ⊥)
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {α : MulAut T} {q : T} {U : Subgroup T}
@@ -52,7 +49,7 @@ theorem exists_fixed_line_of_K1 {T : Type} [Group T] [Finite T] (hcenter : Subgr
     rw [h, orderOf_one] at hβ₀ord
     exact hp.one_lt.ne hβ₀ord
   have hcomm : β₀ * α = α * β₀ := by
-    have h := mulAut_mul_conj_mul_inv' α q
+    have h := Fischer.mul_conj_mul_inv α q
     rw [hαq] at h
     rw [mul_inv_eq_iff_eq_mul] at h
     exact h.symm
@@ -110,8 +107,8 @@ theorem exists_fixed_line_of_K1 {T : Type} [Group T] [Finite T] (hcenter : Subgr
         rw [inv_mul_cancel]
         rfl
       rwa [h2] at h1⟩⟩
-  have hβ₀E : β₀ ∈ E := mem_sup_left (mem_zpowers β₀)
-  have hαE : α ∈ E := mem_sup_right (mem_zpowers α)
+  have hβ₀E : β₀ ∈ E := Subgroup.mem_sup_left (mem_zpowers β₀)
+  have hαE : α ∈ E := Subgroup.mem_sup_right (mem_zpowers α)
   have hcommA : commutatorAction ↥E ↥U ≠ ⊥ := by
     intro h0
     obtain ⟨u0, hu0, hmv0⟩ := hmv

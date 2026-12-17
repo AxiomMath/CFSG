@@ -18,6 +18,10 @@ import CFSG.Certificates.Kernel.Enum.ZCSound
 import CFSG.Certificates.Kernel.LocalQTCovTPrim
 import CFSG.Certificates.Kernel.BfsPinAlg
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Misc.ArrEnumUnpack
+import CFSG.Shared.Certificates.Kernel.Misc.PermClosSound
 
 set_option maxRecDepth 400000
 set_option quotPrecheck false
@@ -29,31 +33,23 @@ open CFSG.Monster.B.Co2 (Rep rep_compA rep_idA eqA_iff allLt_iff toLetters)
 open CFSG.KC.Enum (pg pcomp permOK pidn)
 open CFSG.KS (mask)
 open CFSG.KS.Raw (unpack)
-open CFSG.KS.Raw.Orb (PRep prep_pcomp prep_pidn rep_unpack unpack_get)
+open CFSG.KS.Raw.Orb (PRep prep_pcomp prep_pidn rep_unpack)
 open CFSG.KC.Misc.ConjTab (cj3 parentAt)
 open CFSG.KC.Misc.ArrEnum (allNP_iff rowsBind_arr)
 open CFSG.KC.Misc.Clos (allR allR_iff)
 open CFSG.KC.Misc.IdxMul
 open CFSG.KC.Ord (andB notB)
 open CFSG.KC.Loop (strictN)
-open CFSG.KC.LQT.P (andB_iff orB_iff notB_iff impB_iff beq_iff letB_eq allN_iff anyN_iff
-  anyL_iff)
+open CFSG.KC.LQT.P (andB_iff orB_iff notB_iff impB_iff allN_iff anyN_iff anyL_iff)
 open CertificateChecks.KernelNT44
 
 local notation "𝔖" => Equiv.Perm (Fin 2688)
 local notation "𝒫" => (parent ()).toList
 
-theorem i_tr : (inputs ()).tr = tr () := rfl
-theorem i_parent : (inputs ()).parent = parent () := rfl
-
 theorem arr_get {α : Type} [Inhabited α] {N i : ℕ} (f : ℕ → α) (h : i < N) :
     ((List.range N).map f).toArray[i]! = f i := by
   rw [getElem!_pos _ i (by simpa using h)]
   simp
-
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] {a : Array α} (f : α → β) {i : ℕ}
-    (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using h), getElem!_pos a i h, Array.getElem_map]
 
 theorem pg8_lt (P k : ℕ) : pg 8 (mask 8) P k < 256 := by
   unfold pg
@@ -61,18 +57,9 @@ theorem pg8_lt (P k : ℕ) : pg 8 (mask 8) P k < 256 := by
   have h2 : mask 8 = 255 := by decide
   omega
 
-theorem tr_size : (tr ()).size = 256 := by
-  simp only [tr, Array.size_append, List.size_toArray, List.length_cons, List.length_nil]
-
-theorem tr_eq : tr () = ((List.range 256).map fun i => unpack 4 8 (nt44Tr i)).toArray :=
-  rowsBind_arr tr_size nt44_tr_bind
-
 theorem tr_get {i k : ℕ} (hi : i < 256) (hk : k < 4) :
     ((tr ())[i]!)[k]! = pg 8 (mask 8) (nt44Tr i) k := by
-  rw [tr_eq, arr_get _ hi, unpack_get hk]
-
-theorem parent_size : (parent ()).size = 256 := by
-  simp only [parent, Array.size_append, List.size_toArray, List.length_cons, List.length_nil]
+  rw [tr_eq, arr_get _ hi, CFSG.KS.SporSch.unpack_getT hk]
 
 theorem par_get {i : ℕ} (hi : i < 256) : (parent ())[i]! = (𝒫).getD i [] := by
   have hs : i < (parent ()).size := by rw [parent_size]; exact hi
@@ -83,7 +70,7 @@ theorem pl_len : (𝒫).length = 256 := by
 
 theorem trf {x k : ℕ} (hx : x < 256) (hk : k < 4) :
     stepF 8 4 (nt44TF 0) x k = pg 8 (mask 8) (nt44Tr x) k :=
-  beq_iff.1 ((allN_iff _ _).1 ((allN_iff _ _).1 nt44_trf x hx) k hk)
+  CFSG.beq_eq_true.1 ((allN_iff _ _).1 ((allN_iff _ _).1 nt44_trf x hx) k hk)
 
 theorem step_val (i : Fin 256) (k : Fin 4) :
     (step (tr ()) i k).val = stepF 8 4 (nt44TF 0) i.val k.val := by
@@ -161,17 +148,17 @@ theorem pow_val (i : Fin 256) : ∀ e,
     rw [powIndex.eq_2, mul_val, pow_val i e]
     change nt44Mul (powK nt44Mul i.val e) i.val =
       strictN (powK nt44Mul i.val e) (fun a => nt44Mul a i.val)
-    rw [strictN_eq]
+    rw [CFSG.KS.Ord.strictN_eqO]
 
 theorem ord_mem {i : Fin 256} (h4 : powIndex (inputs ()).tr (inputs ()).parent i 4 = 0)
     (h2 : powIndex (inputs ()).tr (inputs ()).parent i 2 ≠ 0) :
     ∃ a < 84, pg 8 (mask 8) (nt44O4 0) a = i.val := by
   have h := (allN_iff _ _).1 nt44_ord i.val i.2
-  rw [ordAt, impB_iff, andB_iff, notB_iff, beq_iff, beq_iff, anyN_iff] at h
+  rw [ordAt, impB_iff, andB_iff, notB_iff, CFSG.beq_eq_true, CFSG.beq_eq_true, anyN_iff] at h
   have e4 : powK nt44Mul i.val 4 = 0 := by rw [← pow_val, h4]; rfl
   have e2 : ¬ powK nt44Mul i.val 2 = 0 := fun e => h2 (Fin.ext (by rw [pow_val, e]; rfl))
   obtain ⟨a, ha, e⟩ := h ⟨e4, e2⟩
-  exact ⟨a, ha, beq_iff.1 e⟩
+  exact ⟨a, ha, CFSG.beq_eq_true.1 e⟩
 
 theorem row_all : ∀ a < 84, nt44Row a = true := by
   intro a ha
@@ -209,7 +196,7 @@ theorem pair_ok : PairActorOK (inputs ()).tr (inputs ()).parent (actorSets ()) :
   rw [nt44Row, pairRow] at hr
   have h : pairAt nt44Mul nt44Am 3 (pg 8 (mask 8) (nt44O4 0) a) (pg 8 (mask 8) (nt44O4 0) b) =
       true := (allN_iff _ _).1 hr b hb
-  simp only [ea, eb, pairAt, orB_iff, notB_iff, beq_iff, letB_eq, anyN_iff, ← prods_val] at h
+  simp only [ea, eb, pairAt, orB_iff, notB_iff, CFSG.beq_eq_true, CFSG.KC.Misc.E6Std.letB_eq', anyN_iff, ← prods_val] at h
   have hcomm : nt44Mul i.val j.val = nt44Mul j.val i.val := by rw [← mul_val, ← mul_val, hc]
   rcases h with h | h
   · exact absurd hcomm h
@@ -231,7 +218,7 @@ theorem pair_ok : PairActorOK (inputs ()).tr (inputs ()).parent (actorSets ()) :
     rw [impB_iff] at hm
     obtain ⟨y, hy, ey⟩ := (anyL_iff _ _).1 (hm ((bitB_iff _ _).2 hb'))
     obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hy
-    have hzx : z = x := Fin.ext (beq_iff.1 ey)
+    have hzx : z = x := Fin.ext (CFSG.beq_eq_true.1 ey)
     rw [← hzx]
     exact hz
   have hl1 : (pairProducts (inputs ()).tr (inputs ()).parent i j).length = 16 := by
@@ -291,15 +278,6 @@ theorem inv_ks : ∀ i < 2, permOK 2688 12 (mask 12) (2688 * 12) (nt44KS i) (nt4
 theorem inv_p0 : ∀ i < 9, permOK 2688 12 (mask 12) (2688 * 12) (nt44P0 i) (nt44P0I i) = true :=
   fun i hi => allNP_iff.1 nt44_inv_p0 i hi
 
-theorem inv_l : ∀ i < 256, permOK 2688 12 (mask 12) (2688 * 12) (nt44L i) (nt44LI i) = true := by
-  intro i hi
-  rcases (by omega : i < 64 ∨ (64 ≤ i ∧ i < 128) ∨ (128 ≤ i ∧ i < 192) ∨ 192 ≤ i) with
-    h | h | h | h
-  · exact (allR_iff _ _ _).1 nt44_inv_l0 i (by omega) (by omega)
-  · exact (allR_iff _ _ _).1 nt44_inv_l1 i (by omega) (by omega)
-  · exact (allR_iff _ _ _).1 nt44_inv_l2 i (by omega) (by omega)
-  · exact (allR_iff _ _ _).1 nt44_inv_l3 i (by omega) (by omega)
-
 theorem l_rep {i : ℕ} (hi : i < 256) : Rep 2688 (lifts ())[i]! (pOf (nt44L i)) ∧
     Rep 2688 ((lifts ()).map (invCand 2688))[i]! (pOf (nt44L i))⁻¹ ∧
     (lifts ())[i]! = unpack 2688 12 (nt44L i) := by
@@ -310,7 +288,7 @@ theorem l_rep {i : ℕ} (hi : i < 256) : Rep 2688 (lifts ())[i]! (pOf (nt44L i))
   refine ⟨?_, ?_, e⟩
   · rw [e]
     exact rep_unpack (perm_of (inv_l i hi)).1
-  · rw [map_get _ hs, e, CFSG.KC.LQT.Cov.T.invCand_unpack (inv_l i hi)]
+  · rw [CFSG.getElem!_map_g _ hs, e, CFSG.KC.LQT.Cov.T.invCand_unpack (inv_l i hi)]
     exact rep_unpack (perm_of (inv_l i hi)).2
 
 theorem ks_rep {i : ℕ} (hi : i < 2) : Rep 2688 (ks ())[i]! (pOf (nt44KS i)) := by
@@ -345,7 +323,7 @@ theorem witK_ok (W : CommutatorWitness) {c ci t ti : ℕ} (hs : W.sIndex.val < 2
   obtain ⟨hp2, h⟩ := andB_iff.1 h
   obtain ⟨ht, h⟩ := andB_iff.1 h
   obtain ⟨hsc, h⟩ := andB_iff.1 h
-  rw [letB_eq] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
   obtain ⟨hv2, h⟩ := andB_iff.1 h
   obtain ⟨hv1, h⟩ := andB_iff.1 h
   obtain ⟨hk0, hk1⟩ := andB_iff.1 h
@@ -417,7 +395,7 @@ theorem witK_ok (W : CommutatorWitness) {c ci t ti : ℕ} (hs : W.sIndex.val < 2
     exact prep_pidn (by norm_num) (by norm_num)
   · rw [anyN_iff] at hv1
     obtain ⟨x, hx, hne⟩ := hv1
-    rw [notB_iff, beq_iff] at hne
+    rw [notB_iff, CFSG.beq_eq_true] at hne
     refine Bool.eq_false_iff.2 fun he => hne ?_
     have e1 := (eqA_iff rW rep_idA).1 he
     have := pV ⟨x, hx⟩
@@ -440,9 +418,9 @@ theorem wit_ok (W : CommutatorWitness) (L : List (Fin 256))
     WitnessOK (inputs ()) (liftInvArrays (inputs ())) L W := by
   obtain ⟨hss, h⟩ := andB_iff.1 h
   unfold witL at h
-  simp only [letB_eq] at h
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
   have hk := witK_ok W W.sIndex.2 W.aIndex.2 h
-  exact ⟨hm.1, hm.2.1, hk.1, Fin.ext (by rw [mul_val]; exact beq_iff.1 hss), hm.2.2, hk.2⟩
+  exact ⟨hm.1, hm.2.1, hk.1, Fin.ext (by rw [mul_val]; exact CFSG.beq_eq_true.1 hss), hm.2.2, hk.2⟩
 
 theorem wit_small : ∀ a : Fin 3, ((witnesses ())[a.val]!).sIndex ∈ (actorSets ())[a.val]! ∧
     ((witnesses ())[a.val]!).aIndex ∈ (actorSets ())[a.val]! ∧

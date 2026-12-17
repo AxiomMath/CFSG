@@ -17,13 +17,6 @@ section HypPairs
 variable {K V W : Type} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
   {Q : QuadraticForm K V}
 
-theorem hypPair_ext {P P' : HypPair Q} (h1 : P.e = P'.e) (h2 : P.f = P'.f) : P = P' := by
-  obtain ⟨e, f, a, b, c⟩ := P
-  obtain ⟨e', f', a', b', c'⟩ := P'
-  simp only at h1 h2
-  subst h1 h2
-  rfl
-
 theorem polar_isometryEquiv {Q' : QuadraticForm K W} (e : Q.IsometryEquiv Q') (x y : V) :
     polar Q' (e x) (e y) = polar Q x y := by
   simp only [polar, ← map_add e, QuadraticMap.IsometryEquiv.map_app]
@@ -322,7 +315,7 @@ theorem exists_frame_perp_emb (e : Q.IsometryEquiv (hypSum (hypSum Q₂))) :
         have := h Y
         rw [hF₀incl] at this
         have h2 := polar_isometryEquiv e x (ι₀ ((nestedFrame Q₂).incl Y))
-        simp only [ι₀, LinearEquiv.coe_coe, QuadraticMap.IsometryEquiv.coe_toLinearEquiv,
+        simp only [ι₀, LinearEquiv.coe_toLinearMap, QuadraticMap.IsometryEquiv.coe_toLinearEquiv,
           QuadraticMap.IsometryEquiv.apply_symm_apply] at h2
         rw [h2]
         exact this

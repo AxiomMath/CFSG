@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreEmbedding
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -22,7 +23,7 @@ theorem sz32_W1 {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {V Z : Subgroup 
     (hZcent _ hPu).2 hu
   have hR₀ : ((g⁻¹ • P : Sylow 5 G) : Subgroup G) =
       (P : Subgroup G).map (MulAut.conj g⁻¹).toMonoidHom :=
-    CFSG.RankThreeCoreUniqueness.Helpers.sylow_conjugate_eq_map 5 P g⁻¹
+    sylow_smul_subgroup_eq 5 P g⁻¹
   have hR₀C : ((g⁻¹ • P : Sylow 5 G) : Subgroup G) ≤ Subgroup.centralizer {b} := by
     intro r hr
     rw [hR₀] at hr

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S12.Sec1510Defs
 public import CFSG.RankThree.PartOne.S12.Sec12A
 public import CFSG.RankThree.PartOne.S15K.L0cCore
 public import CFSG.RankThree.PartOne.K159.CoverLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -74,8 +76,8 @@ theorem inf_mul_inf_of_inner [Finite G] {p : ℕ} (hp : p.Prime) {E Y : Subgroup
     · exact hTpow s hs
   set F : Subgroup G := Subgroup.closure S with hF
   have hFcomm : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
-    (commute_of_mem_closure' hScomm hx hy).eq
-  have hFpow : ∀ x ∈ F, x ^ p = 1 := fun x hx => pow_eq_one_of_mem_closure' hScomm hSpow hx
+    (commute_of_mem_closure_pairwise hScomm hx hy).eq
+  have hFpow : ∀ x ∈ F, x ^ p = 1 := fun x hx => CentralCover.pow_eq_one_of_mem_closure hScomm hSpow hx
   have hFE : ∀ x ∈ F, ∀ y ∈ E, x * y = y * x := by
     intro x hx y hy
     have hle : F ≤ Subgroup.centralizer ({y} : Set G) := by

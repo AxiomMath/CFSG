@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Para
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Codes
 public import CFSG.Fischer.T46Simple
 public import CFSG.Fischer.T46Unitary
+import Certificates.Kernel.UnitarySix.Sec3.G3600
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ theorem coe_psiT (B : SUJ) : (psiT B : Equiv.Perm (Fin 693)) = psi0 B := rfl
 
 theorem rep_psi0_yamGen {k : ℕ} (hk : k < 18) : Rep 693 (gA k) (psi0 (yamGen k)) := by
   intro x
-  rw [psi0_apply, ← (tabs_spec tabs_check hk).1, ← codesOf_yamMat hk, ← tabOfMat_eq_tabC ptsFacts,
+  rw [psi0_apply, ← (tabs_spec CertificateChecks.KernelU6.Sec3.tabs_k hk).1, ← codesOf_yamMat hk, ← tabOfMat_eq_tabC ptsFacts,
     tabOfMat, getElem!_pos _ _ (by simp)]
   simp only [Array.getElem_ofFn]
   rfl
@@ -47,22 +48,14 @@ theorem grp_le_T46 {c : ChainData} (hg : c.GensOK) : c.grp ≤ T46 :=
 theorem chL_eq_T46 : chL.grp = T46 :=
   Subgroup.eq_of_le_of_card_ge (grp_le_T46 gensOK_chL) (by rw [card_T46, card_chL])
 
-set_option maxRecDepth 10000 in
-theorem card_stabilizer_zero : Nat.card (MulAction.stabilizer T46 (0 : Fin 693)) = 13271040 := by
-  have h := Subgroup.card_mul_index (MulAction.stabilizer T46 (0 : Fin 693))
-  have horb : MulAction.orbit T46 (0 : Fin 693) = Set.univ := MulAction.orbit_eq_univ T46 0
-  rw [MulAction.index_stabilizer, horb, Set.ncard_univ, Nat.card_eq_fintype_card (α := Fin 693),
-    Fintype.card_fin, card_T46] at h
-  omega
-
 theorem stabilizer_zero_eq :
     (MulAction.stabilizer T46 (0 : Fin 693)).map T46.subtype = chK1A1.grp := by
   symm
   apply Subgroup.eq_of_le_of_card_ge
   · intro x hx
     refine ⟨⟨x, grp_le_T46 gensOK_chK1A1 hx⟩, MulAction.mem_stabilizer_iff.2 ?_, rfl⟩
-    exact K1A1_fix x hx
-  · rw [Subgroup.card_map_of_injective T46.subtype_injective, card_stabilizer_zero, card_chK1A1]
+    exact CFSG.EvenSmallLie.UnitarySix.YamadaSec3.K1A1_fix0 x hx
+  · rw [Subgroup.card_map_of_injective T46.subtype_injective, CFSG.Fischer.card_stabilizer_T46_zero, card_chK1A1]
 
 theorem normalizer_S_eq :
     Subgroup.normalizer (chS.grp : Set (Equiv.Perm (Fin 693))) ⊓ T46 = chSJ.grp := by

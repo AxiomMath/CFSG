@@ -1,26 +1,13 @@
 module
 
 public import CFSG.RankThree.PartOne.U4F.Torus
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartOne.U4F
 
 open Matrix CFSG CFSG.LieType.Universal.Unitary CFSG.RankThree.PartOne.KFU
-
-theorem le_inSubgroup_perfectResidual_of_perfect {H : Type*} [Group H] [Finite H]
-    {P X : Subgroup H} (hPX : P ≤ X) (hP : Group.IsPerfect ↥P) :
-    P ≤ inSubgroup perfectResidual X := by
-  have hperf : Group.IsPerfect (P.subgroupOf X) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hPX).symm.surjective
-  have h := (perfect_residual_transport (MonoidHom.id X)).2.2 (P.subgroupOf X) hperf
-  exact fun x hx => ⟨⟨x, hPX hx⟩, h hx, rfl⟩
-
-theorem isPerfect_map_conj {H : Type*} [Group H] {X : Subgroup H} (hX : Group.IsPerfect ↥X)
-    (g : H) : Group.IsPerfect ↥(X.map (MulAut.conj g).toMonoidHom) := by
-  have := hX
-  exact Group.IsPerfect.map _
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 

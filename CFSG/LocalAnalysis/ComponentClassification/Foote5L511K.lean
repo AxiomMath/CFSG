@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.DSDGroup
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -54,7 +56,7 @@ theorem dsd_card_le [Finite M] {A : Subgroup M} {u : M} (hu4 : orderOf u = 4)
     omega
   · push Not at hall
     obtain ⟨x₀, hx₀⟩ := hall
-    have h1 := card_le_two_mul_of_cover (P := ⊤) (S := A) (h := x₀) fun x _ => by
+    have h1 := ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or (K := ⊤) (C := A) (k₀ := x₀) fun x _ => by
       by_cases hx : x ∈ A
       · exact Or.inl hx
       · exact Or.inr (dsd_inv_mul_mem hu4 hinv hx₀ hx)
@@ -97,7 +99,7 @@ theorem dsd_exists_test [Finite M] (hM : IsPGroup 2 M) {A : Subgroup M} {u : M}
   by_contra hne
   push Not at hne
   obtain ⟨ha1, haz⟩ := hne
-  have haA : a ∉ A := fun haA => haz (GH74.GLS.Stage1.Thm3.Sec6.B.cyclic_invol_unique hA haA hzA
+  have haA : a ∉ A := fun haA => haz (cyc_inv_unique hA haA hzA
     ha2 hz2 ha1 hz1)
   set c := v * a * v⁻¹ * a⁻¹ with hc
   have hcA : c ∈ A := by
@@ -107,7 +109,7 @@ theorem dsd_exists_test [Finite M] (hM : IsPGroup 2 M) {A : Subgroup M} {u : M}
     by_cases hc1 : c = 1
     · intro g
       rw [hc1, mul_one, one_mul]
-    · have h1 := GH74.GLS.Stage1.Thm3.Sec6.B.cyclic_invol_unique hA hcA hzA hc2 hz2 hc1 hz1
+    · have h1 := cyc_inv_unique hA hcA hzA hc2 hz2 hc1 hz1
       intro g
       rw [h1]
       exact hzc g

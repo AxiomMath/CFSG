@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Basic
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem mul_subset : ∀ t ∈ S, ∀ x ∈ P, ∃ y ∈ P, ∃ s ∈ S, t * x =
     hPX.trans (le_normalizer_pCoreOf 2 X)
   have h1 : t * x * t⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hX.2.1 ht) x).mp (hPX hx)
   rw [← sup_of_setup hX h9 hPX hP3 hP9] at h1
-  obtain ⟨o, ho, y, hy, he⟩ := (mem_sup_iff_of_le_normalizer hPQ).1 h1
+  obtain ⟨o, ho, y, hy, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hPQ).1 h1
   have ho' : y⁻¹ * o * y ∈ pCoreOf 2 X := by
     have := (Subgroup.mem_normalizer_iff.mp (hPQ (P.inv_mem hy)) o).mp ho
     simpa using this
@@ -157,11 +158,6 @@ section Bar
 variable (hS : IsSylowTwoOf S H) (hXH : X ≤ H) (hX : IsXi S X)
   (h9 : (pCoreOf 2 X).relIndex X = 9) (hPX : P ≤ X) (hP3 : IsPGroup 3 P) (hP9 : Nat.card P = 9)
 
-omit [Finite G] in
-theorem sylow_bar (hS : IsSylowTwoOf S H) : IsSylowTwoOf (modO2Image H S) ⊤ :=
-  isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hS)
-    (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) (QuotientGroup.mk'_surjective _)
-
 include hXH hX h9 hPX hP3 hP9 in
 theorem card_bar : Nat.card (modO2Image H P) = 9 := by
   rw [card_modO2Image (hPX.trans hXH) (inf_pCoreOf_eq_bot (exp_of_setup hX h9 hPX hP3 hP9)),
@@ -194,7 +190,7 @@ theorem sup_bar : modO2Image H S ≤
     exact ht
   have hNQ : S ⊓ Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     inf_le_left.trans (hX.2.1.trans (normalizer_le_normalizer_pCoreOf 2 X))
-  obtain ⟨o, ho, n, hn, he⟩ := (mem_sup_iff_of_le_normalizer hNQ).1 ht'
+  obtain ⟨o, ho, n, hn, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNQ).1 ht'
   have hoH : o ∈ H := (pCoreOf_le 2 X).trans hXH ho
   have hnH : n ∈ H := hS.1 hn.1
   have e : t = ⟨o, hoH⟩ * ⟨n, hnH⟩ := Subtype.ext he
@@ -262,7 +258,7 @@ theorem le_normalizer_of_normal (hn : (modO2Image H P).Normal) :
       intro h hh
       rw [hM, Subgroup.map_sup]
       refine sup_le ?_ ?_
-      · rw [map_conj_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hh)]
+      · rw [map_conj_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hh)]
         exact le_sup_left
       · rintro _ ⟨z, hz, rfl⟩
         exact hconjP h hh z hz
@@ -271,7 +267,7 @@ theorem le_normalizer_of_normal (hn : (modO2Image H P).Normal) :
     rw [cl_of_setup hX h9 hPX hP3 hP9]
     exact conjClosure_le fun x hx z hz => hconjP x (hXH hx) z hz
   have hBX : B ⊔ X = M := le_antisymm (sup_le le_sup_left hXM) (sup_le_sup_left hPX B)
-  have hBS : B ≤ S := le_of_isSylowTwoOf hS le_sup_left
+  have hBS : B ≤ S := H13.NQCore.le_of_sylowTwo hS le_sup_left
     (sup_le hS.1 (pCoreOf_le 2 H)) (IsPGroup.to_sup_of_normal_right' hS.2.1
       (pCoreOf_isPGroup 2 H) (hS.1.trans (le_normalizer_pCoreOf 2 H))) |> le_trans le_sup_right
   have h5 : oTwoUpper (B ⊔ X) = X :=
@@ -302,7 +298,7 @@ theorem autCyclic_of_bar
     have hP3b : IsPGroup 3 Pb := fun x => ⟨1, Subtype.ext (by simpa using hexpb x x.2)⟩
     exact (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Pb Ob hP3b hO2).eq_bot
   obtain ⟨cb, ⟨hcbT, hcbN⟩, hcb⟩ := h
-  obtain ⟨ob, hob, nb, hnb, hcbe⟩ := (mem_sup_iff_of_le_normalizer hNO).1
+  obtain ⟨ob, hob, nb, hnb, hcbe⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNO).1
     (sup_bar hS hXH hX h9 hPX hP3 hP9 hcbT)
   obtain ⟨c, hc, rfl⟩ := hnb
   replace hcbe : cb = ob * π c := hcbe

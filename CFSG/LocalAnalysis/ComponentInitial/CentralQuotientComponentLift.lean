@@ -2,31 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBCentralQuotientDerived
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial.CentralQuotientLift
 
 open Subgroup CFSG.ComponentClassification
-
-theorem commutator_le_of_index_le_two {H : Type*} [Group H] [Finite H] {N : Subgroup H}
-    [N.Normal] (hidx : N.index ≤ 2) : _root_.commutator H ≤ N := by
-  rw [← Subgroup.Normal.quotient_commutative_iff_commutator_le]
-  have hpos : 0 < Nat.card (H ⧸ N) := Nat.card_pos
-  rw [Subgroup.index_eq_card] at hidx
-  rcases (by omega : Nat.card (H ⧸ N) = 1 ∨ Nat.card (H ⧸ N) = 2) with h1 | h2
-  · have : Subsingleton (H ⧸ N) := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime (Nat.card (H ⧸ N))) := ⟨by rw [h2]; exact Nat.prime_two⟩
-    have : IsCyclic (H ⧸ N) := isCyclic_of_prime_card rfl
-    exact IsCyclic.isMulCommutative
-
-theorem exists_mul_ne_of_isComponent {G : Type*} [Group G] {B : Subgroup G}
-    (hB : CFSG.IsComponent B) : ∃ x y : B, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hB.1
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨x, y, fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
 
 theorem fst_eq_or_snd_eq_of_isComponent_prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Finite G₁]
     [Finite G₂] {L : Subgroup (G₁ × G₂)} (hL : CFSG.IsComponent L) :
@@ -58,7 +40,7 @@ theorem eq_of_isComponent_of_quasisimple {X : Type*} [Group X] [Finite X] {S L :
   have hLS : L ≤ S := by
     rw [← hLL]
     exact (commutator_mono le_top le_top).trans (by rw [← _root_.commutator_def]; exact hSX)
-  rcases quasisimple_subnormal_subgroups hS hL.2.subgroupOf with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hS hL.2.subgroupOf with htop | hcen
   · apply le_antisymm hLS
     intro s hs
     have h1 : (⟨s, hs⟩ : S) ∈ L.subgroupOf S := htop ▸ mem_top _

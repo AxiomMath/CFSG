@@ -62,7 +62,7 @@ theorem le_M_of_concl_F4 {H₀ : Subgroup G} (S₀ : Setting147 G T L V H₀) (h
     obtain ⟨k, hk⟩ := h3 n hn
     refine ⟨k, Subtype.ext ?_⟩
     have h1 : n ^ 3 ^ k ∈ CFSG.pCore 2 ↥H₀ := by
-      rw [← mem_pCoreOf_iff]
+      rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       simpa using hRO hk
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← map_pow]
@@ -74,14 +74,14 @@ theorem le_M_of_concl_F4 {H₀ : Subgroup G} (S₀ : Setting147 G T L V H₀) (h
     hNP ⟨⟨n, hNH hn⟩, Subgroup.mem_subgroupOf.mpr hn, rfl⟩
   rcases hC with h | h
   · rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← mem_pCoreOf_iff] at hmem
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hmem
     exact le_sup_right.trans hLM (hOT hmem)
   · rw [h] at hmem
     obtain ⟨a, ha, hae⟩ := mem_modO2Image'.mp hmem
     have h1 : a⁻¹ * ⟨n, hNH hn⟩ ∈ CFSG.pCore 2 ↥H₀ := by
       rw [← QuotientGroup.eq]
       exact hae
-    rw [← mem_pCoreOf_iff] at h1
+    rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
     have e : n = (a : G) * ((a⁻¹ * ⟨n, hNH hn⟩ : ↥H₀) : G) := by simp
     rw [e]
     exact Subgroup.mul_mem _ (le_sup_left.trans hLM ha) (le_sup_right.trans hLM (hOT h1))

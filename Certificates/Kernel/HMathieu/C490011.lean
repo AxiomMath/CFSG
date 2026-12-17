@@ -7,6 +7,8 @@ public import Certificates.Data.Kernel.HMathieu.PredQK
 public import Certificates.Kernel.SporSch.Ru.RowsGen
 import CFSG.Certificates.Kernel.HMathieu.FixTabSound
 import CFSG.Certificates.Kernel.HMathieu.PredQKSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -129,7 +131,7 @@ theorem gRowS_sim {σ τ : Type} (m : Nat) (upd : σ → Nat → σ) (upd' : τ 
 theorem dropLtK_cons (a b : Nat) (bs : List Nat) :
     dropLtK a (b :: bs) = if b < a then dropLtK a bs else b :: bs := by
   change Bool.rec (motive := fun _ => List Nat) (b :: bs) (dropLtK a bs) (Nat.blt b a) = _
-  rw [bltQ]
+  rw [CFSG.blt_eq_decide]
   by_cases h : b < a <;> simp [h]
 
 theorem dropLtK_sub (a : Nat) : ∀ bs : List Nat, (dropLtK a bs).Sublist bs
@@ -176,7 +178,7 @@ theorem mergeFK_cons_cons {a b : Nat} {as bs rest : List Nat} (h : dropLtK a bs 
   rw [h]
   change Bool.rec (motive := fun _ => List Nat) (mergeFK as (b :: rest)) (a :: mergeFK as rest)
     (Nat.beq a b) = _
-  rw [beqQ]
+  rw [CFSG.cen_beq]
   by_cases hab : a = b <;> simp [hab]
 
 theorem mergeFK_eq : ∀ {as bs : List Nat}, as.Pairwise (· < ·) → bs.Pairwise (· < ·) →

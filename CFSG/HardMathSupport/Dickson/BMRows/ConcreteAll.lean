@@ -3,19 +3,13 @@ module
 import CFSG.HardMathSupport.Dickson.BMRows.NotSqDvd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.BMRows
 
 open CFSG.LocalAnalysis.GLTheoremA
-
-theorem prime_cases_B {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p = 3 ∨ p = 5 ∨ p = 7 ∨ 11 ≤ p := by
-  by_contra h
-  push Not at h
-  obtain ⟨h3, h5, h7, h11⟩ := h
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
 theorem prime_cases_M {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ 17 ≤ p := by

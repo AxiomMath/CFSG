@@ -18,28 +18,11 @@ theorem fget_lt (X i w : Nat) : fget X i w < 2 ^ w := by
   rw [fget_eq']
   exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
-theorem neStrictB_eq (y : Nat) (k : Nat → Bool) : neStrictB y k = k y := by cases y <;> rfl
-
-theorem neLen_eq {α : Type} : ∀ l : List α, neLen l = l.length
-  | [] => rfl
-  | _ :: l => by
-    change strictN (neLen l) Nat.succ = _
-    rw [P117.strictN_eq, neLen_eq l]
-    rfl
-
-theorem neGet_eq {α : Type} (d : α) : ∀ (l : List α) (k : Nat), neGet d l k = l.getD k d
-  | [], k => by cases k <;> rfl
-  | a :: l, 0 => rfl
-  | a :: l, k + 1 => by
-    change neGet d l k = _
-    rw [neGet_eq d l k]
-    rfl
-
 theorem allN_iff (f : Nat → Bool) : ∀ n, allN n f = true ↔ ∀ i < n, f i = true
   | 0 => ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | n + 1 => by
     change andB (f n) (allN n f) = true ↔ _
-    rw [P117.andB_iff, allN_iff f n]
+    rw [SortTree.andB_true_iff, allN_iff f n]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h

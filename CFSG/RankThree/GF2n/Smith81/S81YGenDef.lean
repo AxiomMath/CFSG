@@ -102,7 +102,7 @@ theorem phi_eq_of_mul_mem_Q_gen (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀) {
     have := Q.inv_mem hsx
     simpa [mul_inv_rev] using this
   have hxL : x ∈ Lgen M (LB M Q B) := by
-    have h1 : x * (s : G)⁻¹ ∈ Lgen M (LB M Q B) := Q_le_Lgen M Q B hxs
+    have h1 : x * (s : G)⁻¹ ∈ Lgen M (LB M Q B) := q_le_lgen M Q B hxs
     have h2 := (Lgen M (LB M Q B)).mul_mem h1 s.2
     simpa using h2
   refine ⟨hxL, ?_⟩

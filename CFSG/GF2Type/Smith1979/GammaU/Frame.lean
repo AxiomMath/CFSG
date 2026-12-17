@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate16982
-public import Certificates.Certificate16963
 public import Certificates.Certificate16964
+import Certificates.Kernel.GammaU.FrameC
+import Certificates.Kernel.GammaU.Orb16963
+public import CFSG.GF2Type.Smith1979.GammaU.FrameCensusDefs
+public import CFSG.GF2Type.Smith1979.GammaU.FrameLemma
 
 public section
 
@@ -33,9 +35,9 @@ theorem frameCensus
     (∃ n ∈ n2 i, ∀ l, l ∈ F ↔ RowsSet (compOf i) (n⁻¹ * l * n)) ∨
       Violation (n2 i ⊔ F) (compOf i) (idR :: hyp10 i) := by
   classical
-  have h1 := Certificates.certificate16963
+  have h1 := KD.GUO.stepAOrbitFacts
   have h2 := Certificates.certificate16964
-  have hFc := Certificates.certificate16982
+  have hFc := KD.GUFC.frameCensusFacts
   obtain ⟨T, m, hT, P, hPg, hNle, hcov, hpts⟩ := hFc i hi
   obtain ⟨g, hgP, U, hU, hxU⟩ := hcov x H.ne_zero H.q_eq
   subst hxU

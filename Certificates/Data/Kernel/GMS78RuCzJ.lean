@@ -217,3 +217,31 @@ open CFSG.KLie.CT CFSG.KC.Loop
 end CFSG.KC.GMS
 
 end
+
+namespace CFSG.KC.GMS.S17
+open CFSG.KLie.CT
+
+end CFSG.KC.GMS.S17
+
+namespace CFSG.KC.GMS.CzJ
+open CFSG.KLie.CT
+open CFSG.KC.GMS
+
+public theorem czAny_eq (p : Nat → Bool) (l : List Nat) : czAny p l = l.any p := by
+  induction l with
+  | nil => rfl
+  | cons x l ih =>
+    change orB (p x) (czAny p l) = _
+    rw [HeAutK.oB_eq, ih, List.any_cons]
+
+end CFSG.KC.GMS.CzJ
+
+namespace CFSG.KC.GMS.S17
+open CFSG.KLie.CT
+
+public theorem fget_eq' (X i w : Nat) : fget X i w = X / 2 ^ (i * w) % 2 ^ w := by
+  have h1 : maskN w = 2 ^ w - 1 := by simp [maskN, pw2, Nat.shiftLeft_eq]
+  change (X >>> (i * w)) &&& maskN w = _
+  rw [h1, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+
+end CFSG.KC.GMS.S17

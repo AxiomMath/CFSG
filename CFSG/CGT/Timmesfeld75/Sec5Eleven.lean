@@ -64,10 +64,6 @@ theorem isPrimitivePrimeDivisor_five : IsPrimitivePrimeDivisor 5 4 := by
   refine ⟨by norm_num, by norm_num, fun j hj0 hj => ?_⟩
   interval_cases j <;> norm_num
 
-theorem isPrimitivePrimeDivisor_seventeen : IsPrimitivePrimeDivisor 17 8 := by
-  refine ⟨by norm_num, by norm_num, fun j hj0 hj => ?_⟩
-  interval_cases j <;> norm_num
-
 theorem card_normIn_eq_pow {G : Type} [Group G] [Finite G] {T T₁ : Subgroup G} (hS3 : Sec3 T T₁)
     {n m : ℕ} (hq : Nat.card T / Nat.card (normIn T T₁) = 2 ^ m)
     (hT : Nat.card T = (2 ^ m) ^ n) (h4 : 4 < Nat.card T) :
@@ -184,7 +180,7 @@ theorem step511_core_of
     have : 2 ^ (m * n) ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   have hVc : ∀ a b : ↥T, a * b = b * a := fun a b => Subtype.ext (hTc a a.2 b b.2)
-  have hVsq : ∀ a : ↥T, a * a = 1 := fun a => Subtype.ext (elemAbelian_mul_self hTwc.1 a.2)
+  have hVsq : ∀ a : ↥T, a * a = 1 := fun a => Subtype.ext (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTwc.1 a.2)
   have hker := ker_actHBar_le_center hTc hL₁N hnine
   have htrρ : ∀ v w : ↥T, v ≠ 1 → w ≠ 1 →
       ∃ y : ↥(hBar T (normIn T₁ T)), actHBar T (normIn T₁ T) hTc y v = w := by

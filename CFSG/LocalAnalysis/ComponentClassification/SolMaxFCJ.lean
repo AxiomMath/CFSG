@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCI
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveN
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -11,24 +13,6 @@ open CFSG Subgroup Equiv
 open scoped Pointwise
 
 variable {X : Type} [Group X]
-
-theorem exists_conj_le_of_card_eq_of_le [Finite X] {H Sc B : Subgroup X} (hSH : Sc ≤ H)
-    (hScard : Nat.card Sc = 2 ^ (Nat.card H).factorization 2) (hBH : B ≤ H)
-    (hB2 : IsPGroup 2 B) : ∃ h ∈ H, ∀ b ∈ B, h * b * h⁻¹ ∈ Sc := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS₁ : Nat.card (Sc.subgroupOf H) = 2 ^ (Nat.card H).factorization 2 := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hSH).toEquiv, hScard]
-  have hB₁ : IsPGroup 2 (B.subgroupOf H) := hB2.of_equiv (subgroupOfEquivOfLe hBH).symm
-  obtain ⟨T, hT⟩ := hB₁.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H T (Sylow.ofCard _ hS₁)
-  refine ⟨h, h.2, fun b hb => ?_⟩
-  have key : ((h • T : Sylow 2 H) : Subgroup H) = Sc.subgroupOf H := by
-    rw [hh, Sylow.coe_ofCard]
-  rw [Sylow.coe_subgroup_smul] at key
-  have h1 : MulAut.conj h • (⟨b, hBH hb⟩ : H) ∈ MulAut.conj h • (T : Subgroup H) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ (hT (show (⟨b, hBH hb⟩ : H) ∈ B.subgroupOf H from hb))
-  rw [key] at h1
-  simpa [MulAut.smul_def, MulAut.conj_apply, mem_subgroupOf] using h1
 
 theorem apply_conj_of_mem_normalizer {M : Subgroup X} {G : Type*} [Group G]
     (ρ : ↥(normalizer (M : Set X)) →* G) {h y : X} (hh : h ∈ normalizer (M : Set X))
@@ -49,7 +33,7 @@ theorem apply_conj_of_mem_normalizer {M : Subgroup X} {G : Type*} [Group G]
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -69,9 +53,9 @@ theorem apply_conj_of_mem_normalizer {M : Subgroup X} {G : Type*} [Group G]
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card →
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card →
       (ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) → ∃ q ∈ Q, ∃ m ∈ S, m ∈ M ∧
         (∀ y ∈ Q, y * m = m * y) ∧ s = q * m) → False
 
@@ -94,7 +78,7 @@ theorem signalizerNineFusionCountCentralInput_of_split (h33 : Sol78.BalanceLemma
     le_normalizer_of_sylow_kernel hHN hQK hQcard hQS hSH hS2 hsS
   set B₀ := Q ⊔ zpowers s with hB₀def
   have hB₀2 : IsPGroup 2 B₀ :=
-    hQ2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNQ)
+    hQ2.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNQ)
   have hB₀H : B₀ ≤ H := sup_le (hQK.trans inf_le_left) (zpowers_le.mpr (hSH hsS))
   have hB₀N : B₀ ≤ normalizer (M : Set X) := hB₀H.trans hHN
   have hb : ∀ (y : X) (hy : y ∈ B₀),
@@ -136,7 +120,7 @@ theorem signalizerNineFusionCountCentralInput_of_split (h33 : Sol78.BalanceLemma
   have hB₁2 : IsPGroup 2 B₁ := hB₀2.to_sup_of_normal_left' hx₂2
     (zpowers_le.mpr (Subgroup.centralizer_le_normalizer (B₀ : Set X) hx₂C))
   have hB₁H : B₁ ≤ H := sup_le hB₀H (zpowers_le.mpr (hMH hx₂M))
-  obtain ⟨h, hhH, hh⟩ := exists_conj_le_of_card_eq_of_le hSH hScard hB₁H hB₁2
+  obtain ⟨h, hhH, hh⟩ := NineE32.exists_conj_le_of_card hSH hScard hB₁H hB₁2
   have hhN : h ∈ normalizer (M : Set X) := hHN hhH
   have hQB₁ : Q ≤ B₁ := le_sup_left.trans le_sup_left
   have hhQ : ∀ y ∈ Q, h * y * h⁻¹ ∈ Q := fun y hy => by
@@ -154,11 +138,11 @@ theorem signalizerNineFusionCountCentralInput_of_split (h33 : Sol78.BalanceLemma
     simpa [MulAut.conj_apply, mul_assoc] using hz
   set s'' := h * s * h⁻¹ with hs''def
   set mm := h * x₂ * h⁻¹ with hmmdef
-  have hs''S : s'' ∈ Sc := hh s (mem_sup_left (mem_sup_right (mem_zpowers s)))
-  have hmmS : mm ∈ Sc := hh x₂ (mem_sup_right (mem_zpowers x₂))
+  have hs''S : s'' ∈ Sc := hh s (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers s)))
+  have hmmS : mm ∈ Sc := hh x₂ (Subgroup.mem_sup_right (mem_zpowers x₂))
   have hmmM : mm ∈ M := (mem_normalizer_iff.mp hhN x₂).mp hx₂M
   have hmmC : ∀ y ∈ Q, y * mm = mm * y := fun y hy => by
-    have h1 := mem_centralizer_iff.mp hx₂C (h⁻¹ * y * h) (mem_sup_left (hhQ' y hy))
+    have h1 := mem_centralizer_iff.mp hx₂C (h⁻¹ * y * h) (Subgroup.mem_sup_left (hhQ' y hy))
     rw [hmmdef]
     calc y * (h * x₂ * h⁻¹) = h * ((h⁻¹ * y * h) * x₂) * h⁻¹ := by group
       _ = h * (x₂ * (h⁻¹ * y * h)) * h⁻¹ := by rw [h1]
@@ -205,12 +189,12 @@ theorem signalizerNineFusionCountCentralInput_of_split (h33 : Sol78.BalanceLemma
     rw [← map_mul]
     have h1 : (⟨s'', hs''N⟩ : ↥(normalizer (M : Set X))) * ⟨s'', hs''N⟩ = 1 := Subtype.ext hs''2
     rw [h1, map_one]
-  have h5'' : 5 ≤ (ρ ⟨s'', hs''N⟩).support.card := by
-    rw [hρs'', Perm.card_support_conj]
+  have h5'' : 5 ≤ (ρ ⟨s'', hs''N⟩).supportFinset.card := by
+    rw [hρs'', Perm.card_supportFinset_conj]
     exact h5
   have hd4'' : ∀ y ∈ Q, y * s'' = s'' * y → y ≠ 1 →
       ∀ hy : g'' * y * g''⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g'' * y * g''⁻¹, hy⟩).support.card := fun y hy hys hy1 hyN =>
+        6 ≤ (ρ ⟨g'' * y * g''⁻¹, hy⟩).supportFinset.card := fun y hy hys hy1 hyN =>
     S₀.six_le_card_support_of_commute h33 h35 hT13 hML hSch hMH hMpc hJM hHN hsup θ hρ hQK hQ2
       hQcard htQ hQS hSH hS2 hCQ hs''S hs''Q htQ hgs'' hs''2 hy hys hy1 hyN
   exact hFC X t J e E D S₀ hW M hMH hMpc hJM hHN hsup θ ρ hρ hNoA9 Q Sc hQK hQ2 hQcard htQ hQS

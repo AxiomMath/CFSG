@@ -4,29 +4,13 @@ public import CFSG.Assembly.OddCoreEliminationStatements
 import CFSG.Assembly.OddCoreElimination.IsolatedFour
 import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.Helpers
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Assembly.Dichotomy
 
 variable {G : Type*} [Group G] [Finite G]
-
-private theorem exists_mem_conj_mem_of_coprime_relIndex {p : ℕ} [Fact p.Prime]
-    {R A B : Subgroup G} (hAp : IsPGroup p A) (hA : Nat.Coprime p (A.relIndex R))
-    (hBR : B ≤ R) (hBp : IsPGroup p B) :
-    ∃ r ∈ R, ∀ y ∈ B, r⁻¹ * y * r ∈ A := by
-  let SA : Sylow p R := (hAp.comap_subtype (K := R)).toSylow
-    ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 hA)
-  obtain ⟨X, hX⟩ := (hBp.comap_subtype (K := R)).exists_le_sylow
-  obtain ⟨r, hr⟩ := MulAction.exists_smul_eq R X SA
-  refine ⟨((r⁻¹ : R) : G), (r⁻¹ : R).2, fun y hy => ?_⟩
-  have hmem : MulAut.conj r • (⟨y, hBR hy⟩ : R) ∈ ((r • X : Sylow p R) : Subgroup R) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _
-      (hX (show (⟨y, hBR hy⟩ : R) ∈ B.comap R.subtype from hy))
-  rw [hr] at hmem
-  have hA' : ((MulAut.conj r • (⟨y, hBR hy⟩ : R) : R) : G) ∈ A := hmem
-  simpa [MulAut.smul_def, MulAut.conj_apply] using hA'
 
 private theorem normalizer_le_of_centralizer_le {S U M D : Subgroup G} {z : G}
     (hS : IsPGroup 2 S) (hrank : 3 ≤ pRank 2 S) (hUS : U ≤ S)
@@ -122,7 +106,7 @@ private theorem normalizer_le_of_centralizer_le {S U M D : Subgroup G} {z : G}
     omega
   obtain ⟨-, hVS₀, z₀, hz₀, hVS₀eq, h1z, hstruct⟩ :=
     isolated_four_centralizer_structure hS hrank hUS hSU hU hU4 hVS hV hV4 hrank2
-  obtain ⟨v, hvV, hvS₀⟩ := IsConcreteLE.not_le_iff_exists.mp hVS₀
+  obtain ⟨v, hvV, hvS₀⟩ := not_le_iff_exists_mem_notMem.mp hVS₀
   obtain ⟨-, hCV, -, -, hsplit, hR4, hRinv, -⟩ := hstruct v hvV hvS₀ _ rfl
   set R := S ⊓ Subgroup.centralizer (U : Set G) ⊓ Subgroup.centralizer ({v} : Set G) with hR
   have hzCU : z ∈ Subgroup.centralizer (U : Set G) := Subgroup.centralizer_le hUS hzCS

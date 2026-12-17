@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalLocalComponents
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDickson
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 public import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -172,7 +174,7 @@ theorem orthogonal_high_Witt_or_binary_fixed_space_local_core_centralization
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_eq_bot hcenterT
+    conj_injective_of_center_bot hcenterT
   set xe : V ≃ₗ[K] V := (x : V ≃ₗ[K] V) with hxe
   set N : Subgroup (ProjOrthDerived Q) := Subgroup.centralizer ({a} : Set (ProjOrthDerived Q))
     with hN

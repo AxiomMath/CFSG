@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndM24Gen
 public import CFSG.Quasithin.Background.SmithB45MatIndM23
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Quasithin.Background.FFC4Real
 
 public section
 
@@ -84,7 +86,7 @@ theorem m24_exists_std
       mul_apply_eq_comp]
   have hsurj := indMap_surjective ρ closure_m24g hirr m24t ψ hK hψ0 (by norm_num)
   have hflag : m24FlagOK i = true := by
-    obtain ⟨-, h0, h1, h2⟩ := m24_ind_checks
+    obtain ⟨-, h0, h1, h2⟩ := Certificates.certificate260432
     interval_cases i
     · exact h0
     · exact h1
@@ -108,9 +110,10 @@ theorem forall_of_gens24 {X : Type*} [AddCommGroup X]
   have : Finite ↥AutPerm := Subgroup.instFiniteSubtypeMem AutPerm
   refine forall_of_closure closure_m24g (fun g => ∀ s, Ψ (Matrix.toLin' (mulAutMat n (R g)) s) =
     ρ g (Ψ s)) (fun s => ?_) (fun s ⟨z, hz⟩ => hz ▸ h z) (fun g g' hg hg' s => ?_)
-  · rw [map_one, map_one, Matrix.toLin'_one, map_one, LinearMap.id_apply, one_apply_eq_self]
-  · rw [map_mul, map_mul, Matrix.toLin'_mul, LinearMap.comp_apply, hg, hg', map_mul,
-      mul_apply_eq_comp]
+  · rw [map_one, map_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, map_one, LinearMap.id_apply,
+      one_apply_eq_self]
+  · rw [map_mul, map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
+      ← Matrix.toLin'_apply', ← Matrix.toLin'_apply', hg, hg', map_mul, mul_apply_eq_comp]
 
 theorem m24_conclude {X : Type} [AddCommGroup X]
     [Module (ZMod 2) X] [FiniteDimensional (ZMod 2) X] (ρ : Representation (ZMod 2) ↥AutPerm X)
@@ -320,15 +323,15 @@ theorem mathieuSmallIrr24_holds :
     obtain ⟨φ, hφ⟩ := exists_map_congrHom_eq_range' hV θ (rhoC11 AutPerm le_rfl) e.symm
       fun g v => by
         have h1 := he g (e.symm v)
-        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply] at h1
+        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
         rw [← autRepOfG_apply, ← h1, LinearEquiv.symm_apply_apply]
-    exact realizes_of_map_congrHom φ hφ CFSG.Quasithin.H13.A5.M12.codeCoords_realizes
+    exact M12.realizes_of_map_congrHom φ hφ CFSG.Quasithin.H13.A5.M12.codeCoords_realizes
   · right
     obtain ⟨φ, hφ⟩ := exists_map_congrHom_eq_range' hV θ (rho11 AutPerm le_rfl) e.symm
       fun g v => by
         have h1 := he g (e.symm v)
-        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply] at h1
+        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
         rw [← autRepOfG_apply, ← h1, LinearEquiv.symm_apply_apply]
-    exact realizes_of_map_congrHom φ hφ cocode24_rho11
+    exact M12.realizes_of_map_congrHom φ hφ cocode24_rho11
 
 end CFSG.Quasithin

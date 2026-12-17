@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveWords
-public import Certificates.Certificate9550
+import Certificates.Kernel.Sporadic.Fi22.FiveK
 
 public section
 
@@ -10,9 +10,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.Fi22Five
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.Sporadic.FischerOddCore
-
-theorem orb_check : orbCheck = true :=
-  Certificates.certificate9550
 
 def wordProdN {G : Type*} [Group G] (n₁ n₂ : G) (w : List Nat) : G :=
   w.foldr (fun k A => (if k = 1 then n₁ else n₂) * A) 1
@@ -50,7 +47,7 @@ theorem rep_nProd {N₁ N₂ : Equiv.Perm (Fin 3510)} (h₁ : Rep 3510 n1A N₁)
 
 theorem orbit_part :
     ∃ X Y : fi22P, Rep 3510 xA X.1 ∧ Rep 3510 yA Y.1 ∧ PlaneData X Y ∧ NormData X Y := by
-  have h := orb_check
+  have h := CertificateChecks.KernelSpor.Fi22FiveK.orb
   unfold orbCheck at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨hlx, hly, hl1, hl2, hx5, hy5, hcomm, hne, c1x, c1y, c2x, c2y, hconj⟩ := h

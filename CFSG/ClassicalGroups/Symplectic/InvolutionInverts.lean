@@ -3,6 +3,9 @@ module
 public import CFSG.Blueprint.Catalog
 import CFSG.ClassicalGroups.SpecialLinear.InvolutionInverts
 import CFSG.Quasithin.EmptyFaithful.R3cBase
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -314,22 +317,6 @@ private theorem bil_sub_one_right (hu : uᵀ * J * u = J) (hu2 : u * u = 1) (v w
   rw [Matrix.mulVec_mulVec, J_mul_sub_one hu hu2, ← Matrix.mulVec_mulVec,
     Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
 
-private theorem sub_one_mul_self_eq_zero (hu2 : u * u = 1) : (u - 1) * (u - 1) = 0 := by
-  calc (u - 1) * (u - 1) = (1 - u) + (1 - u) := by
-        simp only [Matrix.sub_mul, Matrix.mul_sub, hu2, Matrix.mul_one, Matrix.one_mul]
-        abel
-    _ = (2 : K) • (1 - u) := (two_smul K _).symm
-    _ = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
-
-omit [CharP K 2] in
-private theorem exists_mulVec_ne_zero {N : Matrix ι ι K} (hN : N ≠ 0) :
-    ∃ v : ι → K, N *ᵥ v ≠ 0 := by
-  by_contra h
-  push Not at h
-  exact hN (by
-    ext i j
-    simpa [Matrix.mulVec_single_one] using congrFun (h (Pi.single j 1)) i)
-
 omit [CharP K 2] in
 private theorem mulVec_eq_add_sub_one (u : Matrix ι ι K) (v : ι → K) :
     u *ᵥ v = v + (u - 1) *ᵥ v := by
@@ -337,7 +324,7 @@ private theorem mulVec_eq_add_sub_one (u : Matrix ι ι K) (v : ι → K) :
 
 private theorem exists_pair {N : Matrix ι ι K} (hN2 : N * N = 0) (hJ2 : J * J = 1)
     (hN0 : N ≠ 0) : ∃ x y : ι → K, x ⬝ᵥ J *ᵥ y = 0 ∧ x ⬝ᵥ J *ᵥ (N *ᵥ y) ≠ 0 := by
-  obtain ⟨y, hy⟩ := exists_mulVec_ne_zero hN0
+  obtain ⟨y, hy⟩ := ggA6cs_exists_mulVec_ne_zero hN0
   have hz : J *ᵥ (N *ᵥ y) ≠ 0 := by
     intro h
     apply hy
@@ -380,7 +367,7 @@ private theorem exists_inv_conj_of_bil_ne_zero (hJ : Jᵀ = J)
   set c : K := v ⬝ᵥ J *ᵥ w with hc
   have hc0 : c ≠ 0 := hv
   have hNw : (Um - 1) *ᵥ w = 0 := by
-    rw [hw, Matrix.mulVec_mulVec, sub_one_mul_self_eq_zero hu2', Matrix.zero_mulVec]
+    rw [hw, Matrix.mulVec_mulVec, timti_sub_one_mul_self hu2', Matrix.zero_mulVec]
   let A : Matrix ι (Fin 2) K := Matrix.of fun r k => ![v, w] k r
   have hcol0 : colVec A 0 = v := rfl
   have hcol1 : colVec A 1 = w := rfl
@@ -419,7 +406,7 @@ private theorem exists_inv_conj_of_forall_bil_eq_zero (hJ : Jᵀ = J)
     simpa using congrArg (fun x : GL ι K => (x : Matrix ι ι K)) hu2
   set Um : Matrix ι ι K := (u : Matrix ι ι K) with hUm
   set N : Matrix ι ι K := Um - 1 with hNdef
-  have hN2 : N * N = 0 := sub_one_mul_self_eq_zero hu2'
+  have hN2 : N * N = 0 := timti_sub_one_mul_self hu2'
   set c : K := x ⬝ᵥ J *ᵥ (N *ᵥ y) with hcdef
   have hsymm := bil_symm hJ
   have hNN : ∀ v : ι → K, N *ᵥ (N *ᵥ v) = 0 := fun v => by
@@ -511,7 +498,7 @@ private theorem exists_inv_conj_of_involution (hJ : Jᵀ = J)
     have hu2' : (u : Matrix ι ι K) * (u : Matrix ι ι K) = 1 := by
       simpa using congrArg (fun x : GL ι K => (x : Matrix ι ι K)) hu2
     have hN0 : ((u : Matrix ι ι K) - 1) ≠ 0 := fun h0 => hu1 (Units.ext (sub_eq_zero.mp h0))
-    obtain ⟨x, y, hxy, hc⟩ := exists_pair (sub_one_mul_self_eq_zero hu2') hJ2 hN0
+    obtain ⟨x, y, hxy, hc⟩ := exists_pair (timti_sub_one_mul_self hu2') hJ2 hN0
     exact exists_inv_conj_of_forall_bil_eq_zero hJ hJa hu hu2 h hxy hc
 
 end Cases
@@ -519,28 +506,6 @@ end Cases
 section StatedSp
 
 variable {K : Type} [Field K] [CharP K 2] {m : ℕ}
-
-private theorem neg_one_matrix_eq : (-1 : Matrix (Fin m) (Fin m) K) = 1 := by
-  ext i j
-  simp [Matrix.one_apply, CharTwo.neg_eq]
-
-private theorem fromBlocks_transpose_eq :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)ᵀ =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  rw [Matrix.fromBlocks_transpose]
-  simp [neg_one_matrix_eq]
-
-private theorem fromBlocks_mul_self :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  simp [neg_one_matrix_eq]
-
-omit [CharP K 2] in
-private theorem fromBlocks_alternating (v : Fin m ⊕ Fin m → K) :
-    v ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ v = 0 := by
-  simp [dotProduct, Matrix.mulVec, Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₂,
-    Matrix.fromBlocks_apply₂₁, Matrix.one_apply, mul_comm]
 
 end StatedSp
 
@@ -558,7 +523,7 @@ theorem exists_inv_conj_of_sq_eq_one_statedSp {u : GL (Fin m ⊕ Fin m) K}
   have huJ := StatedAPI.mem_statedSp_iff.1 hu
   obtain ⟨s, hs, hsJ, hrel⟩ := exists_inv_conj_of_involution (K := K)
     (J := (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K))
-    fromBlocks_transpose_eq fromBlocks_alternating fromBlocks_mul_self huJ
+    InvolutionInverts.fromBlocks_transpose_eq fromBlocks_alternating InvolutionInverts.fromBlocks_mul_self huJ
     (by rwa [pow_two] at hu2) hu1
   exact ⟨s, StatedAPI.mem_statedSp_iff.2 hsJ, hs, hrel⟩
 
@@ -596,7 +561,7 @@ theorem exists_inv_conj_of_lieModel_psp_of_orderOf_eq_two {Y : Type} [Group Y] {
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
   let : Field K := hKf
   have : Finite K := hKfin
-  have : CharP K 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hd' : orderOf (e d) = 2 := by rw [MulEquiv.orderOf_eq, hd]
   obtain ⟨τ, hτ, hrel⟩ := exists_inv_conj_statedProj_statedSp (d := e d) hd'
   refine ⟨e.symm τ, ?_, ?_⟩

@@ -69,7 +69,7 @@ theorem t_mem_S : t ∈ S := by
     sup_le c.SC (zpowers_le.2 htC)
   have heq := c.Smax _ hS' hle le_sup_left
   rw [← heq]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem cent_z_mem_S {v : G} (hv : v ∈ centralizer (E : Set G)) (hvz : v * z = z * v) : v ∈ S := by
   rcases c.hyp.centZ v hv hvz with h1 | h1 | h1 | h1

@@ -1,10 +1,7 @@
 module
 public import Certificates.Certificate707001
-public import Certificates.Certificate707002
 public import Certificates.Certificate707010
-public import Certificates.Certificate707011
 public import Certificates.Certificate707012
-public import Certificates.Certificate709545
 public import Certificates.Certificate709548
 public import Certificates.Certificate709549
 public import Certificates.Certificate709590
@@ -37,6 +34,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRefl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrOfEnnola
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeakNbr
+public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
 
 public section
 
@@ -102,7 +100,7 @@ theorem nsNbrQFourInputOf_E_holds
       (fun {ι : Type} (M : CoxeterMatrix ι) => GGIsWeylMatrixE M) :=
     ggRk1ResidualFrameInputExOf_holds ggLabelRigidInput_holds hRk hFix hWA hU62 hLB hSP hWI hTCJ
   have hGenF := ggGenResidualFrameInputOf_weylE_holds
-  have hD := CFSG.ClassicalInvolution.PhanDn.phanDInput2_holds
+  have hD := CFSG.ClassicalInvolution.PhanDn.phanDInput2_of_dChamberSystem
   have hPE := CFSG.ClassicalInvolution.Phan.PhanE.phanEInput2_holds
   have hT : GGTPNTransferBNoCorners :=
     ggTPNTransferBNoCorners_of_clauses ggNbrSubcomponentInput_proved

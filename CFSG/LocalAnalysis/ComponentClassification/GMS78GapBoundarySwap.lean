@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78GapBoundary
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4HomoDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,26 +16,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_mem_normalizer_of_not_le_of_isPGroup {P Y : Subgroup G} (hP : IsPGroup 2 P)
-    (hYP : Y ≤ P) (hne : ¬ P ≤ Y) : ∃ a ∈ P, a ∈ normalizer (Y : Set G) ∧ a ∉ Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set I := Y.subgroupOf P with hI
-  have hIlt : I < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne fun x hx => ?_
-    have : (⟨x, hx⟩ : P) ∈ I := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt := Group.normalizerCondition_of_isNilpotent (G := P) I hIlt
-  obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
-  have hxN' : (x : G) ∈ normalizer (Y : Set G) := by
-    have : x ∈ (normalizer (Y : Set G)).subgroupOf P := by
-      rw [subgroupOf_normalizer_eq hYP]
-      exact hxN
-    exact mem_subgroupOf.mp this
-  exact ⟨x, x.2, hxN', fun hx => hxI (mem_subgroupOf.mpr hx)⟩
-
 namespace Sec4Elem
 
 variable {L T U₁ : Subgroup G} {f : ℕ}
@@ -43,7 +26,7 @@ theorem S₀_le_normalizer_W
     U₁ ⊔ T ≤ normalizer ((U₁ ⊔ (T ⊓ centralizer (L : Set G)) : Subgroup G) : Set G) := by
   rw [← hE.sup_V_eq]
   intro x hx
-  exact mem_normalizer_sup (hE.S₀_le_normalizer hx) (hE.S₀_le_normalizer_V h hF hf e hx)
+  exact mem_normalizer_sup_of_mem (hE.S₀_le_normalizer hx) (hE.S₀_le_normalizer_V h hF hf e hx)
 
 theorem rightConjugate_V_eq_or
     (hE : Sec4Elem L T U₁ (2 ^ f)) (h : Sec3 G L T) (hF : Foundation) (hf : 3 ≤ f)
@@ -125,7 +108,7 @@ theorem eq_or_eq_of_card_of_le
   by_cases hES : E ≤ U₁ ⊔ T
   · exact hE.eq_or_eq_of_card h hF hf e hX hq hES hEel hcard
   exfalso
-  obtain ⟨x, hxE, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hES
+  obtain ⟨x, hxE, hxS⟩ := not_le_iff_exists_mem_notMem.mp hES
   have hxV : x ∉ normalizer (gmsV L T : Set G) := fun h1 => by
     rw [← hYV] at hxS
     exact hxS (mem_inf.mpr ⟨hEY hxE, h1⟩)

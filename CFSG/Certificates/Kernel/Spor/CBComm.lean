@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Spor.CBTrInv
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -38,12 +40,6 @@ open CFSG.KC.Enum CFSG.ONSchreier.Native
 @[expose] noncomputable def sumR2 (f : Nat → Nat) (lo nb : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
     (fun h ih => Nat.add (sumR f (Nat.add lo (Nat.shiftLeft h (nat_lit 6))) (nat_lit 64)) ih) nb
-
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nbeq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 
 theorem sumR_eq (f : Nat → Nat) (lo : Nat) :
     ∀ len, sumR f lo len = ∑ l ∈ Finset.range len, f (lo + l)
@@ -95,20 +91,6 @@ theorem ccF_ge {Z A : Nat → Nat} {STEP₁ INV₁ : Nat → Nat → Nat} {PAR�
   unfold ccF
   rw [hb]
 
-theorem sum_map_range (F : Nat → Nat) :
-    ∀ m, ((List.range m).map F).sum = ∑ k ∈ Finset.range m, F k
-  | 0 => rfl
-  | m + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, sum_map_range F m,
-      Finset.sum_range_succ]
-    simp
-
-theorem sum_slices (f : Nat → Nat) (c : Nat) :
-    ∀ nc, ∑ i ∈ Finset.range (c * nc), f i = ∑ s ∈ Finset.range nc, ∑ l ∈ Finset.range c, f (c * s + l)
-  | 0 => by simp
-  | nc + 1 => by
-    rw [Nat.mul_succ, Finset.sum_range_add, sum_slices f c nc, Finset.sum_range_succ]
-
 variable {n m r : Nat} {PAR LAB : Nat → Nat} {STEP INV : Nat → Nat → Nat}
 
 theorem trK_lt (hm : ∀ k < m, PAR k < m ∧ LAB k < r) (hs : ∀ j < r, ∀ x < n, STEP j x < n) :
@@ -119,15 +101,6 @@ theorem trK_lt (hm : ∀ k < m, PAR k < m ∧ LAB k < r) (hs : ∀ j < r, ∀ x 
     | zero => exact hp
     | succ k =>
       exact hs _ (hm _ hk).2 _ (trK_lt hm hs fuel (PAR (k + 1)) p (hm _ hk).1 hp)
-
-theorem trInvK_lt (hm : ∀ k < m, PAR k < m ∧ LAB k < r) (hs : ∀ j < r, ∀ x < n, INV j x < n) :
-    ∀ (fuel k p : Nat), k < m → p < n → trInvK PAR LAB INV fuel k p < n
-  | 0, _, _, _, hp => hp
-  | fuel + 1, k, p, hk, hp => by
-    cases k with
-    | zero => exact hp
-    | succ k =>
-      exact trInvK_lt hm hs fuel (PAR (k + 1)) _ (hm _ hk).1 (hs _ (hm _ hk).2 p hp)
 
 theorem trK_fix {b : Nat} (hm : ∀ k < m, PAR k < m ∧ LAB k < r) (hb : ∀ j < r, STEP j b = b) :
     ∀ (fuel k : Nat), k < m → trK STEP PAR LAB fuel k b = b
@@ -215,7 +188,7 @@ theorem commCount_eq {m₁ m₂ r₁ r₂ i₁ i₂ b₀ b₁ b₂ : Nat} {level
   have hlt₁ := trK_lt hm₁ (fun j hj x hx => (hs₁ j hj x hx).2.1)
   have hlt₂ := trK_lt hm₂ (fun j hj x hx => (hs₂ j hj x hx).2)
   unfold commCount
-  rw [hL₁, hL₂, Array.size_ofFn, Array.size_ofFn, sum_map_range]
+  rw [hL₁, hL₂, Array.size_ofFn, Array.size_ofFn, KC.SLDc.sum_map_range]
   refine Finset.sum_congr rfl fun k₁ hk₁ => ?_
   have hk₁ : k₁ < m₁ := Finset.mem_range.1 hk₁
   have hT : ∀ k₂ < m₂, ∀ p < n, tr2App levels stepsAll i₁ i₂ k₁ k₂ p =
@@ -230,7 +203,7 @@ theorem commCount_eq {m₁ m₂ r₁ r₂ i₁ i₂ b₀ b₁ b₂ : Nat} {level
         (trInvK PAR₁ LAB₁ INV₁ m₁ k₁ (Z (trK STEP₁ PAR₁ LAB₁ m₁ k₁ b₁)))) := by
     unfold ccF
     rw [hbl]
-    exact strictN_app _ _
+    exact QMdlK.strictN_q _ _
   rw [eF, cntK_eq]
   congr 1
   refine List.filter_congr fun k₂ hk₂ => ?_
@@ -260,7 +233,7 @@ theorem commCount_eq {m₁ m₂ r₁ r₂ i₁ i₂ b₀ b₁ b₂ : Nat} {level
     beq_iff_eq]
   rw [e₀, e₀', e₁, e₁', e₂, e₂']
   unfold ccQ
-  rw [bAnd_iff, nbeq_iff, nbeq_iff]
+  rw [bAnd_iff, beq_eq_true, beq_eq_true]
   have hAlt : A k₂ < n := by
     rw [hA k₂ hk₂]
     exact hlt₂ _ _ _ hk₂ zb₁

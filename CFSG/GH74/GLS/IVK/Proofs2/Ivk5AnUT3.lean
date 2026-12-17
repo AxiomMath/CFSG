@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.L23Models
 import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,17 +26,6 @@ theorem UT3_mem_center_iff (x : UT3 F4c) :
 
 namespace UT3Aux
 
-theorem mem_center_equiv_iff {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (g : G) :
-    g ∈ Subgroup.center G ↔ e g ∈ Subgroup.center G' := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h h'
-    obtain ⟨k, rfl⟩ := e.surjective h'
-    rw [← map_mul, ← map_mul, h k]
-  · intro h k
-    apply e.injective
-    rw [map_mul, map_mul, h (e k)]
-
 end UT3Aux
 
 theorem card_center_UT3 : Nat.card (Subgroup.center (UT3 F4c)) = 4 := by
@@ -45,11 +35,11 @@ theorem card_center_UT3 : Nat.card (Subgroup.center (UT3 F4c)) = 4 := by
 
 theorem mem_center_of_equiv_UT3_iff {G : Type} [Group G] (e : G ≃* UT3 F4c) (g : G) :
     g ∈ Subgroup.center G ↔ (e g).a = 0 ∧ (e g).b = 0 :=
-  (UT3Aux.mem_center_equiv_iff e g).trans (UT3_mem_center_iff (e g))
+  (mem_center_equiv_iff e g).trans (UT3_mem_center_iff (e g))
 
 theorem card_center_of_equiv_UT3 {G : Type} [Group G] (e : G ≃* UT3 F4c) :
     Nat.card (Subgroup.center G) = 4 :=
-  (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv (UT3Aux.mem_center_equiv_iff e))).trans
+  (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv (mem_center_equiv_iff e))).trans
     card_center_UT3
 
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk5An

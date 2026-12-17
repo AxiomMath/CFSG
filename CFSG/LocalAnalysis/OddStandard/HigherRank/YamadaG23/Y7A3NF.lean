@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2P3
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1P1
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem y7a_A_le_of_F (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {D : Subgroup G}
       k * x * k⁻¹ ∈ (D ⊓ c.s.fr.A) ⊔ V1 c.e := by
     intro k hk x hx
     obtain ⟨d, hd, v, hv, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hDA_comm hx
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDA_comm hx
     have hkx : k * (d * v) * k⁻¹ = (k * d * k⁻¹) * (k * v * k⁻¹) := by group
     rw [hkx]
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right (hkV k hk v hv))
@@ -53,7 +54,7 @@ theorem y7a_A_le_of_F (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {D : Subgroup G}
     y7a_A_le_of_b1b2 c hH le_sup_right (sup_le_sup_right inf_le_right _) hD1inv hb
   intro a ha
   obtain ⟨d, hd, v, hv, hav⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hDA_comm (hAD₁ ha)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDA_comm (hAD₁ ha)
   have hvA : v ∈ c.s.fr.A := by
     have hv_eq : v = d⁻¹ * a := by rw [hav]; group
     rw [hv_eq]

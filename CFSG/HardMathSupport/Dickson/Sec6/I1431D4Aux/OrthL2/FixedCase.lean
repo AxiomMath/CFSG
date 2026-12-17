@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSplitFourClause
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.OrthL2.LeviComm
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.Reduction
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OrthBlocksComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,12 +25,6 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
 
 theorem rhoImg_mono {L L' : Subgroup (V ≃ₗ[K] V)} (h : L ≤ L') : rhoImg Q L ≤ rhoImg Q L' :=
   Subgroup.map_mono (fun _ hz => h hz)
-
-theorem sup_le_normalizer_of_commute {G : Type*} [Group G] {L M : Subgroup G}
-    (h : ∀ u ∈ L, ∀ v ∈ M, u * v = v * u) : L ⊔ M ≤ Subgroup.normalizer (L : Set G) := by
-  have hM : M ≤ Subgroup.centralizer (L : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_iff.2 fun u hu => h u hu v hv
-  exact sup_le Subgroup.le_normalizer (hM.trans (Subgroup.centralizer_le_normalizer (L : Set G)))
 
 theorem rhoImg_sup {L L' : Subgroup (V ≃ₗ[K] V)} (hL : L ≤ orthDerived Q)
     (hL' : L' ≤ orthDerived Q) : rhoImg Q (L ⊔ L') = rhoImg Q L ⊔ rhoImg Q L' := by

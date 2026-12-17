@@ -8,9 +8,13 @@ public import CFSG.GroupTheory.PRankBound
 public import CFSG.RankThree.PartTwo.Sec21.FF79KOneTwo
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 @[expose] public section
 
@@ -23,15 +27,6 @@ private theorem statedClassicalModel_top_of_modelJ {J : Type} [Group J] {n : ℕ
     StatedClassicalModel (⊤ : Subgroup J) .PSL n 2 1 := by
   obtain ⟨hadm, K, hK, hfin, hcard, ⟨e⟩⟩ := h
   exact ⟨hadm, K, hK, hfin, hcard, ⟨Subgroup.topEquiv.trans e⟩⟩
-
-private theorem center_eq_bot_of_simple_aux {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h0 | h0
-  · exact h0
-  · exfalso
-    have : IsMulCommutative S :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top b) a)⟩⟩
-    exact h (Group.is_simple_iff_prime_card.1 inferInstance)
 
 theorem twentyThousand_dvd_card_of_modelJ (J : Type) [Group J] [Finite J]
     (hJ : StatedClassicalModel J .PSL 4 2 1 ∨ StatedClassicalModel J .PSL 5 2 1) :
@@ -109,18 +104,18 @@ theorem center_eq_bot_of_modelJ (J : Type) [Group J] [Finite J]
     (hJ : StatedClassicalModel J .PSL 4 2 1 ∨ StatedClassicalModel J .PSL 5 2 1) :
     Subgroup.center J = ⊥ := by
   rcases hJ with h4 | h5
-  · have hsimple := isSimpleGroup_of_statedClassicalModel h4
+  · have hsimple := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h4
     have hcard := card_of_statedClassicalModel_psl_four_two h4
     have hnotprime : ¬ (Nat.card J).Prime := by
       rw [hcard]
       exact Nat.not_prime_of_dvd_of_lt (by norm_num : 2 ∣ 20160) (by norm_num) (by norm_num)
-    exact @center_eq_bot_of_simple_aux J _ _ hsimple hnotprime
-  · have hsimple := isSimpleGroup_of_statedClassicalModel h5
+    exact @ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime J _ _ hsimple hnotprime
+  · have hsimple := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h5
     have hcard := card_of_statedClassicalModel_psl_five_two h5
     have hnotprime : ¬ (Nat.card J).Prime := by
       rw [hcard]
       exact Nat.not_prime_of_dvd_of_lt (by norm_num : 2 ∣ 9999360) (by norm_num) (by norm_num)
-    exact @center_eq_bot_of_simple_aux J _ _ hsimple hnotprime
+    exact @ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime J _ _ hsimple hnotprime
 
 end CFSG.StandardType.FF81.CatQ1
 

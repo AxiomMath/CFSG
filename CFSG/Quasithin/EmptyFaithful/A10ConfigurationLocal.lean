@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationSetup
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_2
 
 public section
 
@@ -312,13 +314,13 @@ theorem isWeaklyClosedIn_B [Finite G] (hT : quasithinIsSylowTwo T) (hM : quasith
   E.isWeaklyClosedIn_Ai hT hM 1 E.T_le_normalizer_B
 
 theorem A_commute : ∀ x ∈ E.A, ∀ y ∈ E.A, x * y = y * x := by
-  have h : IsElemAbelian 2 E.A := isElemAbelian_map isElemAbelian_A1 E.ι
+  have h : IsElemAbelian 2 E.A := ComponentClassification.RankTwoSporadic.isElemAbelian_map isElemAbelian_A1 E.ι
   have := h.1
   intro x hx y hy
   exact setLike_mul_comm hx hy
 
 theorem B_commute : ∀ x ∈ E.B, ∀ y ∈ E.B, x * y = y * x := by
-  have h : IsElemAbelian 2 E.B := isElemAbelian_map isElemAbelian_A2 E.ι
+  have h : IsElemAbelian 2 E.B := ComponentClassification.RankTwoSporadic.isElemAbelian_map isElemAbelian_A2 E.ι
   have := h.1
   intro x hx y hy
   exact setLike_mul_comm hx hy

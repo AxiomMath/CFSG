@@ -42,7 +42,7 @@ theorem exists_normalizer_thompsonJ_F4 (h1222 : Stmt12_2_2_F4)
         ⟨k, hGU hkG⟩ * ⟨g, hGU hgG⟩ * (⟨k, hGU hkG⟩)⁻¹ from rfl, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hkq _).mp hgq
     intro y hy
-    refine B6.mem_normalizer_of_forall_mem (key y hy) fun g hg => ?_
+    refine r5e_mem_normalizer_of_conj (key y hy) fun g hg => ?_
     have := key y⁻¹ (Y.inv_mem hy) g hg
     rwa [inv_inv] at this
   have hTY : S.Tv ≤ Y := by
@@ -50,7 +50,7 @@ theorem exists_normalizer_thompsonJ_F4 (h1222 : Stmt12_2_2_F4)
     have htG := S.Tv_le_Gv ht
     refine S.mem_preGv.2 ⟨htG, ?_⟩
     have hts : conjAct S.Uv ⟨t, hGU htG⟩ ∈ autOn S.Tv S.Uv :=
-      Setup.mem_autOn_iff.2 ⟨⟨t, hGU htG⟩, ht, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, hGU htG⟩, ht, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
     intro q
     rw [hQ, Subgroup.mem_inf, Subgroup.mem_inf,
@@ -63,14 +63,14 @@ theorem exists_normalizer_thompsonJ_F4 (h1222 : Stmt12_2_2_F4)
     have hjT : j ∈ S.Tv := B6.thompsonJ_le S.Tv hj
     have hjG := S.Tv_le_Gv hjT
     refine S.mem_preGv.2 ⟨hjG, ?_, ?_⟩
-    · exact Setup.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hjT, rfl⟩
-    · exact S.autOn_thompsonJ_le_JGv (Setup.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hj, rfl⟩)
+    · exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hjT, rfl⟩
+    · exact S.autOn_thompsonJ_le_JGv (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hj, rfl⟩)
   have hTX : IsSylowTwoOf (S.Tv ⊓ X) X := B6.isSylowTwoOf_inf_normal hTY' hXY hYX
-  obtain ⟨⟨g, hgN⟩, hgG, rfl⟩ := Setup.mem_autOn_iff.1 hxG
+  obtain ⟨⟨g, hgN⟩, hgG, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hxG
   have hgY : g ∈ Y := S.mem_preGv.2 ⟨hgG, hxN⟩
   obtain ⟨n, hnX, k, ⟨hkY, hkN⟩, hgnk⟩ := exists_mul_normalizer_of_sylow hXY hYX hTX hgY
   have hJ : thompsonJ (S.Tv ⊓ X) = thompsonJ S.Tv :=
-    B6.thompsonJ_eq_of_le (le_inf (B6.thompsonJ_le S.Tv) hJX) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (le_inf (B6.thompsonJ_le S.Tv) hJX) inf_le_left
   have hkJ : k ∈ Subgroup.normalizer (thompsonJ S.Tv : Set G) := by
     rw [← hJ]
     exact normalizer_le_normalizer_thompsonJ _ hkN
@@ -109,7 +109,7 @@ theorem exists_normalizer_baum_F4 (h1222 : Stmt12_2_2_F4)
         _ = h * (x * (h⁻¹ * e * h)) * h⁻¹ := by rw [hc]
         _ = h * x * h⁻¹ * e := by group
     intro h hh
-    refine B6.mem_normalizer_of_forall_mem (key h hh) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (key h hh) fun x hx => ?_
     have := key h⁻¹ (H.inv_mem hh) x hx
     rwa [inv_inv] at this
   have hTH : S.Tv ≤ H := le_inf S.Tv_le_Gv

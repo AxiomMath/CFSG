@@ -29,12 +29,12 @@ section FFJ
 variable {V : Type*} [CommGroup V]
 
 theorem ffJ_ffJ (X : Subgroup (MulAut V)) : ffJ (ffJ X) = ffJ X :=
-  le_antisymm (iSup₂_le fun _ hA => B6.le_ffJ ⟨hA.1.trans (B6.ffJ_le X), hA.2⟩)
-    (iSup₂_le fun _ hA => B6.le_ffJ ⟨B6.le_ffJ hA, hA.2⟩)
+  le_antisymm (iSup₂_le fun _ hA => B19.le_ffJ ⟨hA.1.trans (B6.ffJ_le X), hA.2⟩)
+    (iSup₂_le fun _ hA => B19.le_ffJ ⟨B19.le_ffJ hA, hA.2⟩)
 
 theorem ffJ_ne_bot [Finite V] {X : Subgroup (MulAut V)} (h : IsFFModule X) : ffJ X ≠ ⊥ := by
   obtain ⟨A, hA⟩ := B6.exists_isFFStarOffender h
-  exact fun hbot => hA.2.1 (le_bot_iff.mp (hbot ▸ B6.le_ffJ hA))
+  exact fun hbot => hA.2.1 (le_bot_iff.mp (hbot ▸ B19.le_ffJ hA))
 
 end FFJ
 
@@ -64,14 +64,6 @@ section Internal
 
 variable {G : Type*} [Group G]
 
-private theorem coe_conjAct_apply (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g v
-
-theorem conjAct_eq_one_iff {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  A4.normalizerMonoidHom_eq_one_iff
-
 theorem range_conjAct_comp_inclusion {H V : Subgroup G}
     (hH : H ≤ Subgroup.normalizer (V : Set G)) :
     ((conjAct V).comp (Subgroup.inclusion hH)).range = autOn H V := by
@@ -89,7 +81,7 @@ theorem le_normalizer_map_comap {H : Subgroup G} {Γ : Type*} [Group Γ] (f : H 
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hK ⟨m, rfl⟩) (f n)).mp hn
   intro m hm
-  exact B6.mem_normalizer_of_forall_mem (key ⟨m, hm⟩) (by simpa using key ⟨m, hm⟩⁻¹)
+  exact r5e_mem_normalizer_of_conj (key ⟨m, hm⟩) (by simpa using key ⟨m, hm⟩⁻¹)
 
 theorem pCore_autOn_eq_bot [Finite G] {H V : Subgroup G} (hV : IsTwoReducedIn H V) :
     pCore 2 (autOn H V) = ⊥ := by
@@ -110,11 +102,11 @@ theorem pCore_autOn_eq_bot [Finite G] {H V : Subgroup G} (hV : IsTwoReducedIn H 
     have h1 : κ (n ^ 2 ^ k) = 1 := by
       rw [map_pow]
       exact congrArg Subtype.val hk
-    exact (conjAct_eq_one_iff _).mp h1
+    exact (AutOn.conjAct_eq_one_iff _).mp h1
   have hPbot : P = ⊥ := by
     refine eq_bot_iff.mpr fun x hx => ?_
     obtain ⟨n, rfl⟩ : x ∈ κ.range := hrange ▸ hPX hx
-    exact Subgroup.mem_bot.mpr ((conjAct_eq_one_iff _).mpr (hQC ⟨n, hx, rfl⟩))
+    exact Subgroup.mem_bot.mpr ((AutOn.conjAct_eq_one_iff _).mpr (hQC ⟨n, hx, rfl⟩))
   exact (Subgroup.map_eq_bot_iff_of_injective _ (autOn H V).subtype_injective).mp hPbot
 
 theorem coe_mem_commutator_of_mem_commSub {A V U : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -128,7 +120,7 @@ theorem coe_mem_commutator_of_mem_commSub {A V U : Subgroup G} (hV : IsElemAbeli
     rw [Subgroup.mem_subgroupOf] at hy
     have h1 : ((conjAct V y w * w⁻¹ : V) : G) = ⁅(y : G), (w : G)⁆ := by
       show ((conjAct V y w : V) : G) * (w : G)⁻¹ = _
-      rw [coe_conjAct_apply, commutatorElement_def]
+      rw [AutOn.coe_conjAct_apply, commutatorElement_def]
     rw [h1, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hy (hWU w hw)
   | one => exact Subgroup.one_mem _
@@ -158,10 +150,10 @@ theorem qhatOf_autOn_le_two [Finite G] {A H V : Subgroup G} (hV : IsElemAbelian 
       ((A ⊓ Subgroup.centralizer (V : Set G)).relIndex A) ^ 2) :
     @qhatOf V (commGroupOfElemAbelian hV) _ (autOn H V) ≤ 2 := by
   let _ := commGroupOfElemAbelian hV
-  have hne : autOn A V ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hAN hnc
+  have hne : autOn A V ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hAN hnc
   have hel : IsElemAbelian2 (autOn A V) := isElemAbelian2_autOn hV hA hAN
   have hcard : Nat.card (autOn A V) = (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A :=
-    card_autOn_eq_relIndex hAN
+    AutOn.card_autOn_eq_relIndex hAN
   have hfix : Nat.card (fixV (autOn A V)) =
       Nat.card (V ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) := card_fixV_autOn_eq hV hAN
   have hindex : (fixV (autOn A V)).index = (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V := by
@@ -198,3 +190,17 @@ theorem qhatOf_autOn_le_two [Finite G] {A H V : Subgroup G} (hV : IsElemAbelian 
 end Internal
 
 end CFSG.Quasithin.EmptyFaithfulMultiple
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecE
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.twoResidual_eq_oTwoUpper' (X : Subgroup G) : twoResidual X = oTwoUpper X := by
+  unfold twoResidual
+  exact le_antisymm (iInf₂_le _ ⟨oTwoUpper_le X, le_normalizer_oTwoUpper X,
+    fun _ hx => exists_pow_mem_oTwoUpper X hx⟩)
+    (le_iInf₂ fun _ hN => oTwoUpper_le_of_pow_mem hN.2.2)
+
+end CFSG.Quasithin.Vol2.Ch10.SecE

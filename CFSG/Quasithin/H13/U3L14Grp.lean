@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,24 +13,6 @@ open Subgroup CFSG.Open CFSG.Quasithin
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem mem_map_conj_iff {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g⁻¹ * ((MulAut.conj g).toMonoidHom y) * g = y := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [this]
-    exact hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem conj_mem_map_conj {H : Subgroup G} {g y : G} (hy : y ∈ H) :
-    g * y * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
-  mem_map_conj_iff.2 (by simpa [mul_assoc] using hy)
 
 theorem comm_mem_pCoreOf_of_central {L : Subgroup G}
     (hperf : Group.IsPerfect (↥L ⧸ CFSG.pCore 2 ↥L))
@@ -102,31 +85,9 @@ theorem comm_mem_pCoreOf_of_central {L : Subgroup G}
 variable [Finite G]
 
 theorem isPGroup_of_oTwoUpper_eq_bot {X : Subgroup G} (h : oTwoUpper X = ⊥) : IsPGroup 2 X :=
-  isPGroup_two_of_odd_orderOf_eq_one fun y hy ho => by
+  isPGroup_two_of_forall_odd fun y hy ho => by
     have : y ∈ oTwoUpper X := mem_oTwoUpper_of_odd hy ho
     rw [h] at this
     exact this
-
-omit [Finite G] in
-theorem oTwoUpper_sup_eq {Y Q : Subgroup G} (hY : Y = oTwoUpper Y) (hQ : IsPGroup 2 Q)
-    (hQY : Q ≤ normalizer (Y : Set G)) : oTwoUpper (Y ⊔ Q) = Y := by
-  refine le_antisymm ?_ (hY.le.trans (oTwoUpper_mono le_sup_left))
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  have hmul : ((Y ⊔ Q : Subgroup G) : Set G) = (Y : Set G) * (Q : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left Y Q hQY
-  obtain ⟨y, hy, q, hq, rfl⟩ : x ∈ (Y : Set G) * (Q : Set G) := by rw [← hmul]; exact hx
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hQ hq
-  obtain ⟨y', hy', he⟩ := A4.exists_pow_mul_eq hy (hQY hq) (2 ^ k)
-  exact ⟨k, by rw [he, hk, mul_one]; exact hy'⟩
-
-theorem not_isPGroup_of_perfect {K : Subgroup G} (hK : ⁅K, K⁆ = K) (hK1 : K ≠ ⊥) :
-    ¬ IsPGroup 2 K := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent K := h2.isNilpotent
-  have hsolv : Group.IsSolvable K := inferInstance
-  have h1 := (isSolvable_iff_perfectCore_eq_bot K).1 hsolv
-  rw [perfectCore_eq_self_of_perfect hK] at h1
-  exact hK1 h1
 
 end CFSG.Quasithin.H13.U3

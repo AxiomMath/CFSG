@@ -34,24 +34,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
     ∃ b ∈ E, b ≠ 1 ∧ ¬ ((J ⊔ GLAPPrimeCoreOf 3 (K ⊓ Subgroup.centralizer ({b} : Set Y))).subgroupOf
       (K ⊓ Subgroup.centralizer ({b} : Set Y))).Normal
 
-private theorem ys08_isQuasisimple_native {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
-
-private theorem ys08_not_comm {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    (h : ∀ a b : Q, a * b = b * a) : False := by
-  have hc : Subgroup.center Q = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    exact fun y => h y x
-  have := hQ.2.toNontrivial
-  obtain ⟨z, hz⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
-  apply hz
-  rw [QuotientGroup.eq_one_iff, hc]
-  trivial
-
 theorem notNormal_of_central {Y : Type} [Group Y] [Finite Y] (K E J : Subgroup Y)
     (hKq : CFSG.Open.IsQuasisimple ↥K) (hK3 : GLAPPrimeCore 3 ↥K = ⊥)
     (hEK : ¬ E ≤ Subgroup.centralizer (K : Set Y))
@@ -83,14 +65,14 @@ theorem notNormal_of_central {Y : Type} [Group Y] [Finite Y] (K E J : Subgroup Y
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact hconj g g.2 x hx
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ys08_isQuasisimple_native hKq) hJn with h | h
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hKq) hJn with h | h
   · have hKJ : K ≤ J := Subgroup.subgroupOf_eq_top.mp h
     apply hEK
     intro e he
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     exact (Subgroup.mem_centralizer_iff.1 (hJ (hKJ hk)).2 e he).symm
-  · refine ys08_not_comm hJq fun a c => ?_
+  · refine UniquenessMaximal.not_forall_comm_of_quasisimple hJq fun a c => ?_
     have ha : (⟨a.1, hJK a.2⟩ : ↥K) ∈ Subgroup.center ↥K := h (Subgroup.mem_subgroupOf.2 a.2)
     have h1 := Subgroup.mem_center_iff.1 ha ⟨c.1, hJK c.2⟩
     exact Subtype.ext (by simpa using congrArg Subtype.val h1.symm)

@@ -25,7 +25,7 @@ theorem exists_commuting_order_three_lift_sigma2 (h : Tim79a.ParrottHyp z) :
         Set QA45.originalSubgroup) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
-    exact sigma1_commute_sigma2.symm
+    exact CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2.symm
   have hσ2map : (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) ∈
       (Subgroup.centralizer ({sigma1Nine (z := z) D} : Set ↥(H z))).map (qH D) := by
     rw [map_centralizer_sigma1Nine_eq (z := z) D h]
@@ -33,10 +33,10 @@ theorem exists_commuting_order_three_lift_sigma2 (h : Tim79a.ParrottHyp z) :
   obtain ⟨x, hxmem, hxq⟩ := Subgroup.mem_map.mp hσ2map
   have hσ2cube : (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) ^ 3 = 1 := by
     apply Subtype.ext
-    simpa using sigma2_cube
+    simpa using CertificateChecks.Parrott946.Alg.sigma2_cube
   have hσ2ne : (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) ≠ 1 := by
     intro h1
-    exact sigma2_ne_one (by simpa using congrArg Subtype.val h1)
+    exact CertificateChecks.Parrott946.Alg.sigma2_ne_one (by simpa using congrArg Subtype.val h1)
   have hσ2ord : orderOf (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) = 3 :=
     orderOf_eq_prime hσ2cube hσ2ne
   have hx3J : x ^ 3 ∈ (J z).subgroupOf (H z) := by

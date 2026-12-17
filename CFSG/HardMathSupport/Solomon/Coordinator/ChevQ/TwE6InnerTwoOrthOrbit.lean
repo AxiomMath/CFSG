@@ -16,21 +16,6 @@ section Core
 
 variable {G : Type*} [Group G]
 
-private theorem map_conj_map_conj' (X : Subgroup G) (g h : G) :
-    (X.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      X.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_one' (X : Subgroup G) :
-    X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  have h : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
 private theorem map_conj_eq_of_fix (X : Subgroup G) {c : G} (hc : ∀ a ∈ X, c * a * c⁻¹ = a) :
     X.map (MulAut.conj c).toMonoidHom = X := by
   ext a
@@ -73,7 +58,7 @@ theorem normalizesRGroup_of_conj_orbit {r : ℕ} [Fact r.Prime] (E₀ X : Subgro
     ((Subgroup.le_centralizer_iff.2 (sup_le h01 h02)).trans
       (Subgroup.centralizer_le_normalizer _))
   have hzR : (X ⊔ (X₁ ⊔ X₂)).map (MulAut.conj z).toMonoidHom = X ⊔ (X₁ ⊔ X₂) := by
-    rw [Subgroup.map_sup, Subgroup.map_sup, hX₁, hX₂, map_conj_map_conj', map_conj_map_conj',
+    rw [Subgroup.map_sup, Subgroup.map_sup, hX₁, hX₂, szz_map_conj_mul, szz_map_conj_mul,
       ← pow_two, show z * z ^ 2 = 1 by rw [← pow_succ']; exact hz3, map_conj_one', ← sup_assoc,
       sup_comm]
   have hcR : ∀ c : G, (∀ a ∈ X, c * a * c⁻¹ = a) → Commute c z →
@@ -83,7 +68,7 @@ theorem normalizesRGroup_of_conj_orbit {r : ℕ} [Fact r.Prime] (E₀ X : Subgro
     have hg : ∀ g : G, Commute c g →
         (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj c).toMonoidHom =
           X.map (MulAut.conj g).toMonoidHom := fun g hcg => by
-      rw [map_conj_map_conj', hcg.eq, ← map_conj_map_conj', hcX]
+      rw [szz_map_conj_mul, hcg.eq, ← szz_map_conj_mul, hcX]
     rw [Subgroup.map_sup, Subgroup.map_sup, hcX, hX₁, hX₂, hg z hcz,
       hg (z ^ 2) (hcz.pow_right 2)]
   have hN : ∀ g : G, (X ⊔ (X₁ ⊔ X₂)).map (MulAut.conj g).toMonoidHom = X ⊔ (X₁ ⊔ X₂) →
@@ -122,7 +107,7 @@ theorem commute_rootSpan_pair_of_iform_eq_zero {τ : Tag}
       exacts [hγ, IsRoot.neg hγ]
     have h0' : iform α δ = 0 := by
       rcases hα with rfl | rfl <;> rcases hδ with rfl | rfl <;>
-        simp [iform_neg_left, iform_neg_right, h0]
+        simp [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, h0]
     exact (simply_laced_orthogonal_root_commutation τ hτ).2 L α δ hαr hδr
       (by rw [dotProduct_mulVec_eq_iform]; exact h0') _
       (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨d, rfl⟩)

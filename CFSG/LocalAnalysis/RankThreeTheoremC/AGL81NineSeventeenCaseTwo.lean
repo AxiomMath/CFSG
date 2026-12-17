@@ -53,7 +53,7 @@ theorem exists_perfect_cover [Fact p.Prime] {M H N : Subgroup G}
   have hker : ρ.rangeRestrict.ker ≤ ψ.ker := by
     rw [MonoidHom.ker_rangeRestrict]
     exact le_ker_of_isSimpleGroup ψ hψs ρ.ker
-      (fun n hn => coprime_of_mk_inclusion_eq_one3 hW₀N n hn) hx1 hxk
+      (fun n hn => AGLEmbedding.coprime_of_mk_inclusion_eq_one hW₀N n hn) hx1 hxk
   obtain ⟨φ₀, hφ₀ρ, hφ₀s, -⟩ := exists_surjective_comp_eq ρ.rangeRestrict
     ρ.rangeRestrict_surjective ψ hψs hker
   obtain ⟨J, ⟨hJ, hJs⟩, hmin⟩ := Set.exists_min_image
@@ -249,7 +249,7 @@ theorem exists_surjective_cover [Fact p.Prime] {H N : Subgroup G}
   have hker : ρ.rangeRestrict.ker ≤ ψ.ker := by
     rw [MonoidHom.ker_rangeRestrict]
     exact le_ker_of_isSimpleGroup ψ hψs ρ.ker
-      (fun n hn => coprime_of_mk_inclusion_eq_one3 hW₀N n hn) hx1 hxk
+      (fun n hn => AGLEmbedding.coprime_of_mk_inclusion_eq_one hW₀N n hn) hx1 hxk
   obtain ⟨φ₀, -, hφ₀s, -⟩ := exists_surjective_comp_eq ρ.rangeRestrict
     ρ.rangeRestrict_surjective ψ hψs hker
   exact ⟨ρ.range, φ₀, hφ₀s⟩

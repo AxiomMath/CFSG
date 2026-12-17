@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLBasic
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7Rows
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ theorem cell125_l4eq (hF : GenericKnownFacts) : Cell125 OddL4Eq := by
   have hP2 := GLR.isPGroup_center hs
   obtain ⟨p, f, hp, hp2, -, ⟨h4, hm⟩ | ⟨h4, hm⟩⟩ := hL
   · obtain ⟨-, -, F, _, _, hFc, ⟨e⟩⟩ := lieModel_psl_data hm
-    have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hFc
+    have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hFc
     have hc3 : RankCertified (↥L ⧸ center ↥L) 3 := (rankCertified_PSL4 hF2).of_mulEquiv e.symm
     have hZ := GLR.center_ne_bot_of_mem hs (mem_of_rankCertified_three hs hc3)
     have hodd : Odd (Nat.card F) := by rw [hFc]; exact (hp.odd_of_ne_two hp2).pow

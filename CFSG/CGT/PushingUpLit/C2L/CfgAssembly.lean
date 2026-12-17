@@ -19,9 +19,9 @@ section First
 theorem oTwoIn_le_D (hs : Sec4Core G L M T n) (hN : Subgroup.normalizer (L : Set G) = M)
     (hin : SecondBlockInput G L M T n D D₂ a) : oTwoIn L ≤ D := by
   rw [← hin.D_eq]
-  refine le_oTwoIn_of_normal ((oTwoIn_le L).trans le_sup_left) ?_ (isPGroup_oTwoIn L)
-  refine sup_le (le_normalizer_oTwoIn L) ?_
-  refine le_trans ?_ (normalizer_le_normalizer_oTwoIn L)
+  refine le_oTwoIn_of_normal ((SixThree.oTwoIn_le L).trans le_sup_left) ?_ (SixThree.isPGroup_oTwoIn L)
+  refine sup_le (SixThree.le_normalizer_oTwoIn L) ?_
+  refine le_trans ?_ (ThreeFromEight.normalizer_le_normalizer_oTwoIn L)
   rw [hN]
   exact hs.sylow.le
 
@@ -41,7 +41,7 @@ theorem natExt_D (hs : Sec4Core G L M T n) (hN : Subgroup.normalizer (L : Set G)
             inf_le_inf_left L (Subgroup.centralizer_le (fun u hu => hUD hu))
         _ = oTwoIn L := hs.hyp.natBlock.inf_centralizer_blockU
     · intro o ho
-      exact ⟨oTwoIn_le L ho, Subgroup.mem_centralizer_iff.2 fun p hp => hcomm p hp o (hWD ho)⟩
+      exact ⟨SixThree.oTwoIn_le L ho, Subgroup.mem_centralizer_iff.2 fun p hp => hcomm p hp o (hWD ho)⟩
 
 theorem a78Side_first (hE1 : FooteNonsolvableSimple) (hs : Sec4Core G L M T n)
     (hin : SecondBlockInput G L M T n D D₂ a) : A78Side G L T T n := by
@@ -92,13 +92,6 @@ theorem conj_mem_zc {g x : G} (hg : g ∈ Subgroup.normalizer (T : Set G)) (hx :
     _ = g * (x * (g⁻¹ * t * g)) * g⁻¹ := by rw [hc]
     _ = (g * x * g⁻¹) * t := by group
 
-theorem le_of_normal_of_isSylowOf {K T' H : Subgroup G} (hT : IsSylowOf 2 T' K) (hHK : H ≤ K)
-    (hn : K ≤ Subgroup.normalizer (H : Set G)) (hH : IsPGroup 2 H) : H ≤ T' := by
-  have hsup : IsPGroup 2 (T' ⊔ H : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' hT.isPGroup hH (hT.le.trans hn)
-  have h := hT.eq_of_le le_sup_left (sup_le hT.le hHK) hsup
-  exact le_sup_right.trans h.le
-
 theorem BlockTwoFacts.le_normalizer
     (hf : BlockTwoFacts G (Subgroup.normalizer (D₂ : Set G)) D₂ T L₂ n) :
     Subgroup.normalizer (D₂ : Set G) ≤ Subgroup.normalizer (L₂ : Set G) :=
@@ -108,8 +101,8 @@ theorem oTwoIn_L₂ (hin : SecondBlockInput G L M T n D D₂ a)
     (hf : BlockTwoFacts G (Subgroup.normalizer (D₂ : Set G)) D₂ T L₂ n) : oTwoIn L₂ = D₂ := by
   apply le_antisymm
   · have h1 : oTwoIn L₂ ≤ oTwoIn (Subgroup.normalizer (D₂ : Set G)) :=
-      le_oTwoIn_of_normal ((oTwoIn_le L₂).trans hf.le_N)
-        (hf.le_normalizer.trans (normalizer_le_normalizer_oTwoIn L₂)) (isPGroup_oTwoIn L₂)
+      le_oTwoIn_of_normal ((SixThree.oTwoIn_le L₂).trans hf.le_N)
+        (hf.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn L₂)) (SixThree.isPGroup_oTwoIn L₂)
     rwa [hin.gomiH.oTwoIn_eq] at h1
   · exact le_oTwoIn_of_normal hf.D_le hf.le_N hin.gomiH.isPGroup
 
@@ -118,7 +111,7 @@ theorem normalizer_L₂ (hin : SecondBlockInput G L M T n D D₂ a)
     Subgroup.normalizer (L₂ : Set G) = Subgroup.normalizer (D₂ : Set G) := by
   apply le_antisymm
   · intro g hg
-    have : g ∈ Subgroup.normalizer (oTwoIn L₂ : Set G) := normalizer_le_normalizer_oTwoIn L₂ hg
+    have : g ∈ Subgroup.normalizer (oTwoIn L₂ : Set G) := ThreeFromEight.normalizer_le_normalizer_oTwoIn L₂ hg
     rwa [oTwoIn_L₂ hin hf] at this
   · exact hf.le_normalizer
 
@@ -134,25 +127,25 @@ theorem maximalTwoLocalsContaining_L₂ (hs : Sec4Core G L M T n)
       K = Subgroup.normalizer (D₂ : Set G) := by
     intro K hK hLK
     obtain ⟨P₀, hP₀ne, hP₀2, hKP₀⟩ := hK.1
-    have hH2 : IsPGroup 2 (oTwoIn K) := isPGroup_oTwoIn K
+    have hH2 : IsPGroup 2 (oTwoIn K) := SixThree.isPGroup_oTwoIn K
     have hP₀H : P₀ ≤ oTwoIn K :=
       le_oTwoIn_of_normal (hKP₀ ▸ Subgroup.le_normalizer) hKP₀.le hP₀2
     have hHne : oTwoIn K ≠ ⊥ := fun h => hP₀ne (le_bot_iff.1 (h ▸ hP₀H))
     have hKH : K = Subgroup.normalizer (oTwoIn K : Set G) := by
       by_contra hne
-      exact hK.2 _ (lt_of_le_of_ne (le_normalizer_oTwoIn K) hne)
+      exact hK.2 _ (lt_of_le_of_ne (SixThree.le_normalizer_oTwoIn K) hne)
         (CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hH2 hHne)
     have hcent : Subgroup.centralizer (oTwoIn K : Set G) ≤ oTwoIn K := by
       intro x hx
       have h1 := hs.hyp.charTwo K hK.1
-      rw [assembly_pCoreOf_two_eq_oTwoIn] at h1
+      rw [T2K.assembly_pCoreOf_eq_oTwoIn] at h1
       have hxK : x ∈ K := by
         rw [hKH]
         exact Subgroup.centralizer_le_normalizer _ hx
       exact h1 (Subgroup.mem_inf.2 ⟨hxK, hx⟩)
     have hTK : IsSylowOf 2 T K := hs.sylowG.of_le (hf.T_le.trans hLK) le_top
     have hHT : oTwoIn K ≤ T :=
-      le_of_normal_of_isSylowOf hTK (oTwoIn_le K) (le_normalizer_oTwoIn K) hH2
+      T2K.le_of_isPGroup_normal hTK (SixThree.oTwoIn_le K) (SixThree.le_normalizer_oTwoIn K) hH2
     have hXH : zc T ≤ oTwoIn K := fun x hx =>
       hcent (Subgroup.mem_centralizer_iff.2 fun h' hh' =>
         (Subgroup.mem_centralizer_iff.1 hx.2) h' (hHT hh'))
@@ -165,7 +158,7 @@ theorem maximalTwoLocalsContaining_L₂ (hs : Sec4Core G L M T n)
     have hTaL : T.map (MulAut.conj a).toMonoidHom ≤ L₂ := by
       rintro _ ⟨t, ht, rfl⟩
       exact hf.normal a hin.a_mem t (hf.T_le ht)
-    obtain ⟨h₀, hh₀, hh₀T⟩ := CFSG.CGT.PushingUpLit.T2KSW.exists_mem_conj_mem_of_isSylowOf hTL
+    obtain ⟨h₀, hh₀, hh₀T⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hTL
       hTaL (hs.sylowG.isPGroup.map _)
     have hg₀ : h₀⁻¹ * a ∈ Subgroup.normalizer (T : Set G) := by
       refine Subgroup.mem_normalizer_fintype fun t ht => ?_

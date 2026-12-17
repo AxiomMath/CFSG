@@ -16,13 +16,6 @@ open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Std (exists_elemAb_card)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
-private theorem linTwo_isPGroup_two_of_mul_self {G : Type*} [Group G] (H : Subgroup G)
-    (h : ∀ x ∈ H, x * x = 1) : IsPGroup 2 H := by
-  intro x
-  refine ⟨1, ?_⟩
-  rw [pow_one, pow_two]
-  exact Subtype.ext (h x x.2)
-
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem linTwo_Q_conj_mem {P : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     (hg : ∀ x ∈ P, g x ∈ P) (hg' : ∀ x ∈ P, g⁻¹ x ∈ P) {q : V ≃ₗ[ZMod 2] V}
@@ -44,7 +37,7 @@ private theorem linTwo_Q_conj_mem {P : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 
 theorem lin_two_twoLocalRank (hV : 3 ≤ Module.finrank (ZMod 2) V) :
     GLATwoLocalRank 3 (V ≃ₗ[ZMod 2] V) = Module.finrank (ZMod 2) V / 2 := by
   have hupper : GLATwoLocalRank 3 (V ≃ₗ[ZMod 2] V) ≤ Module.finrank (ZMod 2) V / 2 :=
-    glaTwoLocalRank_le_of_card_le Nat.prime_three
+    twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
       (fun _ E _ _ _ hE => CFSG.LocalAnalysis.GLTheoremA.S172A.GL.card_le_three_pow E hE)
   obtain ⟨E, hEel, hEcard⟩ := exists_elemAb_card V (Module.finrank (ZMod 2) V) rfl
   have : Fintype E := Fintype.ofFinite E
@@ -74,7 +67,7 @@ theorem lin_two_twoLocalRank (hV : 3 ≤ Module.finrank (ZMod 2) V) :
             Nat.pow_le_pow_right (by norm_num) hle
     exact absurd h1 (ne_of_gt h2)
   have hU2 : IsPGroup 2 U := by
-    refine linTwo_isPGroup_two_of_mul_self U ?_
+    refine isPGroup_two_of_forall_sq U ?_
     intro x hx
     rw [hU] at hx
     exact CFSG.ASVolI.burnsideB49x_gl_Q_mul_self hx

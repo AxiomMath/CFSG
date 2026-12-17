@@ -19,7 +19,7 @@ theorem sporadicTwoBalanceFive_J2 :
   let θ : S ≃* ↥j2P := e.trans (bJ.symm.trans j2PermEquiv)
   have hM := j2_autModel
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := by
     rw [Nat.card_congr (equivalence θ).toEquiv]
     exact j2_outer_card_le

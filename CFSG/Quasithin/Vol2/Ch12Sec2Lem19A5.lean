@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7One
 public import CFSG.Quasithin.Background.I62Conj
 public import CFSG.Quasithin.Vol2.Ch12Sec5L11
 public import CFSG.Quasithin.Vol2.Ch12Sec2Cases
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -164,9 +166,9 @@ theorem mem_normalizer_of_TI {V : Subgroup G}
     g ∈ Subgroup.normalizer (V : Set G) := by
   rcases hTI g with h | h
   · refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
-    rw [← BlueprintB2.mem_conjugate_iff, h]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
   · exfalso
-    have : x ∈ V ⊓ CFSG.conjugate V g := ⟨hx, BlueprintB2.mem_conjugate_iff.mpr hgx⟩
+    have : x ∈ V ⊓ CFSG.conjugate V g := ⟨hx, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr hgx⟩
     rw [h, Subgroup.mem_bot] at this
     exact hx1 this
 
@@ -174,23 +176,19 @@ omit [Finite G] in
 theorem isElemAbelian_conjugate {V : Subgroup G} (hV : IsElemAbelian 2 V) (g : G) :
     IsElemAbelian 2 (CFSG.conjugate V g) := by
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hx := BlueprintB2.mem_conjugate_iff.mp x.2
-    have hy := BlueprintB2.mem_conjugate_iff.mp y.2
+  · have hx := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp x.2
+    have hy := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp y.2
     have h := congrArg Subtype.val (hV.1.is_comm.comm ⟨_, hx⟩ ⟨_, hy⟩)
     simp only [Subgroup.coe_mul] at h ⊢
     calc (x : G) * y = g⁻¹ * (g * x * g⁻¹ * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * (g * y * g⁻¹ * (g * x * g⁻¹)) * g := by rw [h]
       _ = y * x := by group
-  · have h := hV.2 _ (BlueprintB2.mem_conjugate_iff.mp hx)
+  · have h := hV.2 _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx)
     rw [conj_pow, conj_eq_one_iff] at h
     exact h
 
 theorem zmod_two_sum_eq_zero : ∀ p q r t : ZMod 2, p + -q = r + -t → t + r + q + p = 0 := by
   decide
-
-omit [Finite G] in
-theorem card_conjugate (V : Subgroup G) (g : G) : Nat.card (CFSG.conjugate V g) = Nat.card V :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
 theorem false_of_A5Sum {T L V H : Subgroup G}
     (hH : Hyp1223 G T L V) (hHs : IsHStar T (Subgroup.normalizer (L : Set G)) H)
@@ -221,7 +219,7 @@ theorem false_of_A5Sum {T L V H : Subgroup G}
   have hO2' : pCoreOf 2 H ≤ Subgroup.centralizer (W : Set G) := fun x hx => (hO2 hx).2
   have hWT : W ≤ (S : Subgroup G) :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWred.1 hWred.2.1
-      (B2F.isPGroup_of_isElemAbelian hWred.2.2.1)).trans
+      (G92.isPGroup_two_of_elem hWred.2.2.1)).trans
     (A7.pCoreOf_le_of_le_normalizer S (hTH.trans Subgroup.le_normalizer))
   have hVe : IsElemAbelian 2 V := S125.isElemAbelian_of_hyp1223 hH
   have hVT : V ≤ (S : Subgroup G) := S125.le_of_hyp1223 hH
@@ -278,7 +276,7 @@ theorem false_of_A5Sum {T L V H : Subgroup G}
         (((S : Subgroup G) ⊓ K).subgroupOf K).map (A7.kHom eK) := by
       rw [hP2def, Sylow.coe_mapSurjective, hP1]
     have hP2c : Nat.card P2 = 4 :=
-      A7.nat_card_sylow_two_of_card_sixty SteinbergCB.nat_card_alternating_five P2
+      card_sylow_two_of_card_sixty card_alternatingGroup_fin_five P2
     have hSbe : Sb = (P2 : Subgroup ↥(alternatingGroup (Fin 5))).map
         (alternatingGroup (Fin 5)).subtype := by
       rw [hP2, Subgroup.map_map]
@@ -311,7 +309,7 @@ theorem false_of_A5Sum {T L V H : Subgroup G}
       exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hTM (hVT hv)) l).mp hl) (L.inv_mem hl)
     have h1 : V ≤ pCoreOf 2 L :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL (le_normalizer_of_hyp1223 hH)
-        (B2F.isPGroup_of_isElemAbelian hVe)
+        (G92.isPGroup_two_of_elem hVe)
     have h2 : pCoreOf 2 L ≤ pCoreOf 2 M :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans Subgroup.le_normalizer)
@@ -349,7 +347,7 @@ theorem false_of_A5Sum {T L V H : Subgroup G}
     exact ⟨hVT hv, hφker v (hVH hv) (h v hv)⟩
   have haφ : φ ⟨a, hVH haV⟩ ∈ Sb := hφR a (hVR haV)
   obtain ⟨u, huV, hu1, huφ⟩ : ∃ u, ∃ huV : u ∈ V, u ≠ 1 ∧ φ ⟨u, hVH huV⟩ = 1 := by
-    have hcard := B1More.card_map_mul_card_inf_ker (V.subgroupOf H) φ
+    have hcard := S143.card_map_mul_card_inf_ker_of_hom (V.subgroupOf H) φ
     have hV'c : Nat.card (V.subgroupOf H) = Nat.card V :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVH).toEquiv
     have hmap : (V.subgroupOf H).map φ ≤ Sb := by
@@ -372,14 +370,14 @@ theorem false_of_A5Sum {T L V H : Subgroup G}
     (mem_kerIn.mp (hker ⟨hVH huV, huW⟩) b hb).2
   set A := CFSG.conjugate V k⁻¹ with hAdef
   have hmemA : ∀ x, x ∈ A ↔ k⁻¹ * x * k ∈ V := fun x => by
-    rw [hAdef, BlueprintB2.mem_conjugate_iff, inv_inv]
+    rw [hAdef, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have hAR : A ≤ R := by
     intro x hx
     have h1 := hRconj k hkM hkH _ (hVR ((hmemA x).mp hx))
     rwa [show k * (k⁻¹ * x * k) * k⁻¹ = x by group] at h1
   have hVA2 : IsPGroup 2 ↥(V ⊔ A) := hR2.to_le (sup_le hVR hAR)
   have hAe : IsElemAbelian 2 A := isElemAbelian_conjugate hVe k⁻¹
-  have hcard : Nat.card V = Nat.card A := (card_conjugate V k⁻¹).symm
+  have hcard : Nat.card V = Nat.card A := (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card V k⁻¹).symm
   have hNA : ∀ g : G, k⁻¹ * g * k ∈ Subgroup.normalizer (V : Set G) →
       g ∈ Subgroup.normalizer (A : Set G) := by
     intro g hg

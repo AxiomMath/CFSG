@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBUniCard
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -47,37 +52,12 @@ private lemma ggJSf3_odd_pos {n : ℕ} (h : Odd n) : 0 < n := by
   rcases h with ⟨k, rfl⟩
   omega
 
-private lemma ggJSf3_factorization_odd {n : ℕ} (h : Odd n) : n.factorization 2 = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd h.not_two_dvd_nat
-
-private lemma ggJSf3_odd_two_pow_sub_one {g j : ℕ} (hg : 1 ≤ g) (hj : 1 ≤ j) :
-    Odd ((2 ^ g) ^ j - 1) := by
-  rw [← ZMod.natCast_ne_zero_iff_odd]
-  have hq : ((2 ^ g : ℕ) : ZMod 2) = 0 := by
-    rw [Nat.cast_pow, ZMod.natCast_self 2, zero_pow (by omega : g ≠ 0)]
-  have hqi : (((2 ^ g : ℕ) ^ j : ℕ) : ZMod 2) = 0 := by
-    rw [Nat.cast_pow, hq, zero_pow (by omega : j ≠ 0)]
-  have h1 : 1 ≤ (2 ^ g) ^ j :=
-    Nat.one_le_pow j (2 ^ g) (Nat.one_le_pow g 2 (by norm_num))
-  rw [Nat.cast_sub h1, hqi]
-  norm_num
-
-private lemma ggJSf3_odd_pow_add_one {g j : ℕ} (hg : 1 ≤ g) (hj : 1 ≤ j) :
-    Odd ((2 ^ g) ^ j + 1) := by
-  rw [← ZMod.natCast_ne_zero_iff_odd]
-  have hq : ((2 ^ g : ℕ) : ZMod 2) = 0 := by
-    rw [Nat.cast_pow, ZMod.natCast_self 2, zero_pow (by omega : g ≠ 0)]
-  have hqi : (((2 ^ g : ℕ) ^ j : ℕ) : ZMod 2) = 0 := by
-    rw [Nat.cast_pow, hq, zero_pow (by omega : j ≠ 0)]
-  rw [Nat.cast_add, hqi]
-  norm_num
-
 private lemma ggJSf3_odd_uFactor {g i : ℕ} (hg : 1 ≤ g) (hi : 1 ≤ i) :
     Odd (uFactor (2 ^ g) i) := by
   unfold uFactor
   split_ifs with hev
-  · exact ggJSf3_odd_two_pow_sub_one hg hi
-  · exact ggJSf3_odd_pow_add_one hg hi
+  · exact odd_pow_sub_one_two_pow hg hi
+  · exact LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hg hi
 
 private lemma ggJSf3_prod_uFactor_ne_zero {m g : ℕ} (hg : 1 ≤ g) :
     (∏ i ∈ Finset.Icc 1 m, uFactor (2 ^ g) i) ≠ 0 := by
@@ -89,21 +69,12 @@ private lemma ggJSf3_sum_uFactor_factorization {m g : ℕ} (hg : 1 ≤ g) :
     (∑ i ∈ Finset.Icc 1 m, (uFactor (2 ^ g) i).factorization 2) = 0 := by
   refine Finset.sum_eq_zero ?_
   intro i hi
-  exact ggJSf3_factorization_odd
+  exact factorization_two_of_odd
     (ggJSf3_odd_uFactor hg (Finset.mem_Icc.1 hi).1)
 
 private lemma ggJSf3_factorization_two_pow (g e : ℕ) :
     ((2 ^ g) ^ e).factorization 2 = g * e := by
   rw [← pow_mul, Nat.factorization_pow_self Nat.prime_two]
-
-private lemma ggJSf3_one_le_of_card_eq_sq {E : Type} [Field E] [Fintype E] {g : ℕ}
-    (hE : Fintype.card E = (2 ^ g) ^ 2) : 1 ≤ g := by
-  by_contra hg
-  have hg0 : g = 0 := by omega
-  rw [hg0] at hE
-  norm_num at hE
-  have h2 : 1 < Fintype.card E := Fintype.one_lt_card
-  omega
 
 theorem factorization_two_card_GUFull {E : Type} [Field E] [Fintype E] {m g : ℕ}
     (hE : Fintype.card E = (2 ^ g) ^ 2) :
@@ -115,7 +86,7 @@ theorem factorization_two_card_GUFull {E : Type} [Field E] [Fintype E] {m g : �
       Nat.card_of_subsingleton ⟨1, (GUFull 0 (2 ^ g) E).one_mem⟩
     rw [hcard]
     simp
-  · have hg : 1 ≤ g := ggJSf3_one_le_of_card_eq_sq hE
+  · have hg : 1 ≤ g := j2u_one_le_of_card hE
     let h : UnitaryFieldData 2 g E :=
       { prime := Nat.prime_two
         one_le := hg
@@ -154,8 +125,8 @@ theorem factorization_two_card_GUFull {E : Type} [Field E] [Fintype E] {m g : �
         (ggJSf3_odd_uFactor hg (Finset.mem_Icc.1 hi).1)).ne'
     have hprod : (∏ i ∈ Finset.Icc 1 m, uFactor (2 ^ g) i) ≠ 0 :=
       ggJSf3_prod_uFactor_ne_zero hg
-    rw [Nat.factorization_mul hpow hprod, Finsupp.add_apply,
-      Nat.factorization_prod hne, _root_.Finsupp.coe_finsetSum, Finset.sum_apply]
+    rw [Nat.factorization_mul hpow hprod, add_apply,
+      Nat.factorization_prod hne, FunLike.coe_sum, Finset.sum_apply]
     rw [ggJSf3_factorization_two_pow, ggJSf3_sum_uFactor_factorization hg]
     simp
 

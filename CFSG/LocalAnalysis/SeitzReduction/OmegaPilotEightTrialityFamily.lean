@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightTrialityAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,8 +76,6 @@ end Coordinates
 section Stated
 
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointAction (orthogonalPointAction)
-open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
-  (automorphismTransport_symm_apply)
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
@@ -224,8 +223,6 @@ end Stated
 
 section Family
 
-open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
-  (automorphismTransport_symm_apply)
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 

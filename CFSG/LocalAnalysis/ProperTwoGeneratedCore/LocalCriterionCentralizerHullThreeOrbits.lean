@@ -30,7 +30,7 @@ theorem entire_three_orbit_quotient
     ext s
     constructor
     · rintro ⟨q, rfl⟩
-      induction q using Quotient.inductionOn'
+      induction q using Quotient.inductionOn
       rename_i x
       rw [MulAction.orbitRel.Quotient.orbit_mk]
       rcases hcover x with hx | hx | hx

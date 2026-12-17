@@ -71,7 +71,7 @@ theorem descent_model (hp2 : p ≠ 2) {A : GL (Fin 4) K}
   have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg h.fixedField.subtype h0
     rw [map_ofNat, map_zero] at h1
-    exact two_ne_zero_of_odd h hp2 h1
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
   rcases hμ1 with hμ1 | hμ1
   swap
   ·
@@ -84,8 +84,8 @@ theorem descent_model (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     let F := (fixedCommutingEquiv h _ hτ₀ hτ₀B).trans Φ
     have hq := CatalogueBAlternatingIsometry.isometry_quasisimple_of_four_le B' halt hnd
       (by rw [hfinW, Module.finrank_fin_fun]) hKodd
-    have hYtop := OddClassSelector.eq_top_of_isComponent_of_quasisimple hq
-      (isComponent_map_of_isComponent F hY₁)
+    have hYtop := OddSelector.eq_top_of_isComponent_quasisimple hq
+      (LocalCores.isComponent_map_mulEquiv F hY₁)
     obtain ⟨m, hd, ⟨eSp⟩⟩ :=
       CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B' halt hnd
     have heq := CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := m)
@@ -99,7 +99,7 @@ theorem descent_model (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     have hns := (OddSelector.not_small_source_of_sp_cover hm h.prime hp2 h.one_le hK
       ((σ.comp eY.toMonoidHom).comp τ.toMonoidHom)
       (OddClassSelector.ker_comp_le_center τ.toMonoidHom τ.injective _ hσ₁k)).1 p (2 * f) hp2
-    exact hns (GSThmB.statedClassicalModel_of_lieModel_ne_zero (by norm_num) hXm)
+    exact hns (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hXm)
   have hc1 : c = 1 := by
     have := congrArg Units.val hμ1
     simpa using this
@@ -120,7 +120,7 @@ theorem descent_model (hp2 : p ≠ 2) {A : GL (Fin 4) K}
       TauCeti.QuadraticMap.orthogonalGroup (CatalogueBOrthogonalDescent.originalQuadratic B') :=
     (fixedCommutingEquiv h _ hτ₀ hτ₀B).trans
       (Φ.trans (MulEquiv.subgroupCongr (isometryGroup_eq_orthogonalGroup B' hsym h2)))
-  have hY' := isComponent_map_of_isComponent Φ' hY₁
+  have hY' := LocalCores.isComponent_map_mulEquiv Φ' hY₁
   by_cases hsplit : ∃ S : Submodule h.fixedField (fixW h (A : Matrix (Fin 4) (Fin 4) K)),
       finrank h.fixedField S = 2 ∧
         ∀ x ∈ S, CatalogueBOrthogonalDescent.originalQuadratic B' x = 0
@@ -140,7 +140,7 @@ theorem descent_model (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     rw [CatalogueBOrthogonalDescent.originalQuadratic_apply] at this
     exact this
   intro u hu
-  have hYeq := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hY' hquasi
+  have hYeq := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hY' hquasi
   have key := mem_iff_of_model (CatalogueBOddQuadratic.two_ne_zero_of_odd_card hKodd) ψW e he hc
     Φ' hYeq ⟨u, hu⟩
   have hΦ'w : ∀ w : fixW h (A : Matrix (Fin 4) (Fin 4) K),

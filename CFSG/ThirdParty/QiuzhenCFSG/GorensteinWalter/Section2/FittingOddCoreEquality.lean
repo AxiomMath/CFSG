@@ -27,18 +27,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem oddCoreOf_isNormalIn {G : Type u} [Group G]
-    (H : Subgroup G) : IsNormalIn (oddCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem y hy (⟨h, hh⟩ : ↥H)
-
 public theorem le_oddCoreOf_of_normal_of_coprime
     {G : Type u} [Group G] [Finite G]
     (H K : Subgroup G) (hKH : K ≤ H) (hKnormH : IsNormalIn K H)
@@ -48,7 +36,7 @@ public theorem le_oddCoreOf_of_normal_of_coprime
   let K' : Subgroup (↥H) := K.subgroupOf H
   have hK'norm : K'.Normal := by
     exact Subgroup.normal_subgroupOf_of_le_normalizer (H := H) (N := K)
-      (le_normalizer_of_isNormalIn hKnormH)
+      (le_normalizer_of_isNormalIn_local hKnormH)
   have hK'cop : Nat.Coprime 2 (Nat.card (↥K')) := by
     have e : K' ≃* K := Subgroup.subgroupOfEquivOfLe hKH
     have hcard : Nat.card (↥K') = Nat.card (↥K) := Nat.card_congr e.toEquiv
@@ -77,7 +65,7 @@ private theorem le_piCoreOf_fittingSubgroupOf_odd
     exact hKnormH.2 (f : G) (hFleH hf) k hk
   have hK'norm : K'.Normal := by
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hKF).2
-      (le_normalizer_of_isNormalIn hKnormF)
+      (le_normalizer_of_isNormalIn_local hKnormF)
   have hK'cop : Nat.Coprime 2 (Nat.card (↥K')) := by
     have e : K' ≃* K := Subgroup.subgroupOfEquivOfLe hKF
     have hcard : Nat.card (↥K') = Nat.card (↥K) := Nat.card_congr e.toEquiv
@@ -110,14 +98,14 @@ public theorem fittingSubgroupOf_oddCore_eq_oddPart_fittingSubgroupOf
     intro x hx
     rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
     exact y.2
-  have hUnormH : IsNormalIn U H := oddCoreOf_isNormalIn H
+  have hUnormH : IsNormalIn U H := oddCore_normal_in_local H
   have hFleH : F ≤ H := by
     simpa [F] using (fittingSubgroupOf_isNormalIn H).1
   have hFnil : Group.IsNilpotent (↥F) := by
     dsimp [F]
-    exact fittingSubgroupOf_isNilpotent H
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent H
   have hAnormH : IsNormalIn A H := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := H) (F := F) (K := piCore {q : ℕ | Odd q} (↥F))
       (piCore_characteristic {q : ℕ | Odd q})
       (by simpa [F] using fittingSubgroupOf_isNormalIn H)
@@ -151,7 +139,7 @@ public theorem fittingSubgroupOf_oddCore_eq_oddPart_fittingSubgroupOf
     le_fittingSubgroupOf_of_isNormalIn_nilpotent (L := U) (N := A)
       hA_le_U hAnormU hAnil
   have hBnormH : IsNormalIn B H := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := H) (F := U) (K := fittingSubgroup (↥U))
       (by infer_instance : (fittingSubgroup (↥U)).Characteristic) hUnormH
     simpa [B, fittingSubgroupOf] using h
@@ -160,7 +148,7 @@ public theorem fittingSubgroupOf_oddCore_eq_oddPart_fittingSubgroupOf
   have hBleH : B ≤ H := hBleU.trans hUleH
   have hBnil : Group.IsNilpotent B := by
     dsimp [B]
-    exact fittingSubgroupOf_isNilpotent U
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent U
   have hBF : B ≤ F :=
     le_fittingSubgroupOf_of_isNormalIn_nilpotent (L := H) (N := B)
       hBleH hBnormH hBnil
@@ -239,5 +227,28 @@ public theorem twoCoreOf_centralizes_oddCoreOf
         ((pPrimeCore 2 ↥H).map H.subtype : Set G) :=
     Subgroup.le_centralizer_iff.mp h
   simpa [twoCoreOf, oddCoreOf] using h'
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Theorem 2.6's equality `U = O(Ĥ)` identifies `F(U)` with the odd part
+of `F(Ĥ)`, and hence embeds it in `F(Ĥ)`. -/
+public theorem FU_le_fittingSubgroupOf_Hhat_of_centralizerStructure
+    {G : Type u} [Group G] [Finite G]
+    (c : CentralizerSetup G) (h26 : CentralizerStructure c) :
+    c.FU ≤ fittingSubgroupOf c.Hhat := by
+  have hFUeq :
+      c.FU = piCoreOf (fittingSubgroupOf c.Hhat) {q : ℕ | Odd q} := by
+    calc
+      c.FU = fittingSubgroupOf c.U := rfl
+      _ = fittingSubgroupOf (oddCoreOf c.Hhat) := by rw [h26.1]
+      _ = piCoreOf (fittingSubgroupOf c.Hhat) {q : ℕ | Odd q} :=
+        fittingSubgroupOf_oddCore_eq_oddPart_fittingSubgroupOf c.Hhat
+  rw [hFUeq]
+  exact piCoreOf_le _ _
 
 end CFSG.GorensteinWalter

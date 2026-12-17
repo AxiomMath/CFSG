@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec8.Hering88NAlphaPrime
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofXNormal
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofGammaInner
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,23 +20,12 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.LieType.Ree
 open Item86ResProof
 
-theorem five_dvd_two_pow_odd_sq_add_one (b : ℕ) : 5 ∣ (2 ^ (2 * b + 1)) ^ 2 + 1 := by
-  have h : (2 ^ (2 * b + 1)) ^ 2 + 1 = 4 * 16 ^ b + 1 := by
-    rw [← pow_mul, show (2 * b + 1) * 2 = 4 * b + 2 by ring, pow_add, pow_mul]
-    norm_num
-    ring
-  rw [h]
-  have h16 : 16 ^ b % 5 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
-
 theorem five_dvd_ordTwistedF4 (b : ℕ) : 5 ∣ CFSG.Open.ordTwistedF4 (2 ^ (2 * b + 1)) := by
   have hq : 2 ≤ 2 ^ (2 * b + 1) :=
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ (2 * b + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   rw [ordTwistedF4_eq_factored' hq]
-  exact (((dvd_pow (five_dvd_two_pow_odd_sq_add_one b) two_ne_zero).mul_left _).mul_right _).mul_right
+  exact (((dvd_pow (five_dvd_phi4 b) two_ne_zero).mul_left _).mul_right _).mul_right
     _
 
 theorem not_isUnitaryTwo_of_isGammaTypeRee {X : Type} [Group X] {n m : ℕ} (hn : 1 ≤ n)
@@ -65,7 +56,7 @@ theorem five_dvd_card_residual_of_ree {M : Subgroup G} {a : G} {n : ℕ}
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
   have hWM : inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G)) ≤ M :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hW_img : imageModTheta M
       (inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G))) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M) :=
@@ -88,7 +79,7 @@ theorem five_dvd_card_residual_of_ree {M : Subgroup G} {a : G} {n : ℕ}
         Nat.card_congr (ReeTag.reeFixedEquivReeGamma k' 0).symm.toEquiv]
       exact (Hering88N.card_commutator_reeFixed_zero hk2).1
     have hdvd : Nat.card (inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M)) ∣
-        35942400 := hC ▸ Subgroup.card_dvd_of_le (Item87Proof.residual_le _)
+        35942400 := hC ▸ Subgroup.card_dvd_of_le (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _)
     set N := Nat.card (inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M))
     obtain ⟨i, hi⟩ := hdvd
     have hi3 : i < 3 := by
@@ -108,7 +99,7 @@ theorem five_dvd_card_residual_of_ree {M : Subgroup G} {a : G} {n : ℕ}
     have : Group.IsPerfect (ReeTag.F4.reeGamma k' b') :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb1 hk'⟩
     have : IsSimpleGroup (ReeTag.F4.reeGamma k' b') :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb1 hk'
+      StandardType.gff_isSimpleGroup_reeGamma hb1 hk'
     have hCperf : Group.IsPerfect (barCentralizer (Subgroup.zpowers a) M) :=
       Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
     have hCres : inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M) =
@@ -149,7 +140,7 @@ theorem sec8Std_of_sec8Pair (h83 : Item83) (h45 : Sec4.Item4_5) (h : Sec8Pair G 
     { toHyp81 := h.toHyp81
       data83 :=
         { le_normalizer := fun u hu =>
-            Item812Res2.mem_normalizer_zpowers_of_commute (hAc u hu c h.mem_A)
+            LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc u hu c h.mem_A)
           c_mem := h.mem_A
           a_mem := h.a_mem
           isElemAbelian := h.mem_partTwoF.1

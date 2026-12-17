@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.F431.BCoreGen
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,7 +65,7 @@ theorem burnsideF4m_G2_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   let := fK
   have := finK
   have hf1 : 1 ≤ f := h.model.2.1
-  have : CharP K 2 := burnsideF4f_charP_of_card hf1 hcard
+  have : CharP K 2 := burnsideB49_charP_two hf1 hcard
   let Ψ : H13.F431.G2.C K ≃* ↥Gp := (H13.F431.G2.mk K).trans marking
   have hΨ : ∀ L : Subgroup (G2Native.Parent K),
       G2Native.fullImage K marking L = L.map Ψ.toMonoidHom := by

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S217U3A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 public import CFSG.Mathlib.Arithmetic.TwoPowSubOnePrimes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTen
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem commutator_le_kerM_of_minimal (D : Data G) (h107 : UC2_10_7w G) {s p : �
   have hBT : B ≤ normalizer (D.T : Set G) := hB.trans inf_le_right
   have hTM : D.T ≤ D.M := D.sylowM.le
   have hstar := hstar_of_inU D hU
-  have hp7 : 7 ≤ p := PartTwo.s13_seven_le_of_dvd hs hp hdvd
+  have hp7 : 7 ≤ p := seven_le_of_prime_dvd_two_pow_sub_one hs hp hdvd
   have hp2 : p ≠ 2 := by omega
   have hd := CFSG.not_exists_orderOf_two_eq_two_pow_of_odd hs hp hdvd
   have hTH : D.T ≤ H := le_sup_right.trans (hD₀.trans hD₀H)
@@ -123,7 +125,7 @@ theorem uc2_10_9_of_inputs (D : Data G) (h640 : UC6.R6_40_2 D) (h107 : UC2_10_7w
   have hBM : B ≤ D.M := hB.trans inf_le_left
   have hBT : B ≤ normalizer (D.T : Set G) := hB.trans inf_le_right
   have hTM : D.T ≤ D.M := D.sylowM.le
-  have hp7 : 7 ≤ p := PartTwo.s13_seven_le_of_dvd hs hp hdvd
+  have hp7 : 7 ≤ p := seven_le_of_prime_dvd_two_pow_sub_one hs hp hdvd
   have hp2 : p ≠ 2 := by omega
   have hstar := hstar_of_inU D hU
   have hB1 : B ≠ ⊥ := by
@@ -187,7 +189,7 @@ theorem uc2_10_9_of_inputs (D : Data G) (h640 : UC6.R6_40_2 D) (h107 : UC2_10_7w
     have hCV : H ⊓ centralizer (UC22.conjClosure H D.Z : Set G) ≤ kerM D.M H := by
       refine le_kerM_of_normal inf_le_left ?_
         ((inf_le_right.trans (centralizer_le hZV)).trans hCM)
-      exact (le_inf le_normalizer fun h hh => UC22.P22so.mem_normalizer_centralizer_of
+      exact (le_inf le_normalizer fun h hh => mem_normalizer_centralizer_of_mem_normalizer
         (uc22p22v_le_normalizer_conjClosure H D.Z hh)).trans inf_normalizer_le_normalizer_inf
     have hBY : B ≤ kerM D.M H := (le_inf hBH hBV).trans hCV
     exact hB1 (by

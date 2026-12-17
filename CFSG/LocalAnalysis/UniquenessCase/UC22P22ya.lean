@@ -10,6 +10,9 @@ public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import all CFSG.Quasithin.Background.A1bKrullSchmidt
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -125,48 +128,15 @@ end Remak
 
 section L2
 
-theorem one_le_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with h | h
-  · have h1 : 1 < Nat.card F := Finite.one_lt_card
-    rw [hF, h, pow_zero] at h1
-    omega
-  · exact h
-
-theorem charP_two_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    CharP F 2 :=
-  uc22p22d_charP_two (one_le_of_card hF) hF
-
-theorem center_sl2_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff (two_ne_zero) |>.1 hsq)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 theorem center_eq_bot_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) : Subgroup.center X = ⊥ := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   refine Sigma3Dec.center_eq_bot_of_mulEquiv
     (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm) fun y hy => ?_
   have hyc : y ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) :=
     Subgroup.mem_center_iff.2 fun z => (hy z).symm
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at hyc
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hyc
   exact hyc
-
-theorem isSimpleGroup_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  have e : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
-    (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot).trans QuotientGroup.quotientBot
-  have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) F) := e.symm.toEquiv.nontrivial
-  exact IsSimpleGroup.isSimpleGroup_of_surjective e.toMonoidHom e.surjective
 
 theorem card_of_isL2Ev_one {X : Type} [Group X] (h : IsL2Ev X 1) : Nat.card X = 6 := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
@@ -226,17 +196,17 @@ theorem isIndecomposable_of_isL2Ev {X : Type} [Group X] [Finite X] {n : ℕ} (h 
     CFSG.Quasithin.IsIndecomposableGroup X := by
   have hZ := center_eq_bot_of_isL2Ev h
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have hn := one_le_of_card hF
+  have hn := one_le_of_card_field hF
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   · have hn1 : n = 1 := by omega
     subst hn1
     exact isIndecomposable_of_card_six (card_of_isL2Ev_one ⟨F, inferInstance, inferInstance, hF, ⟨e⟩⟩) hZ
-  · have := charP_two_of_card hF
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-    have := isSimpleGroup_sl2 h4
+    have := isSimpleGroup_SL_two_of_charTwo h4
     let e' : X ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
       e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm
     have : Nontrivial X := e'.toEquiv.nontrivial

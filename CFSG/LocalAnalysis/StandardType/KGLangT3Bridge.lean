@@ -14,14 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
 
 
-private theorem l02qjbr_isComponentOf_map_of_injective {G G' : Type} [Group G] [Group G']
-    (f : G →* G') (hf : Function.Injective f) {L K : Subgroup G}
-    (h : IsComponentOf L K) : IsComponentOf (L.map f) (K.map f) := by
-  obtain ⟨hLK, hsub, hq⟩ := h
-  exact ⟨Subgroup.map_mono hLK, IsSubnormal.map f hsub,
-    Assembly.IsQuasisimple.of_mulEquiv
-      (Subgroup.equivMapOfInjective L f hf).symm hq⟩
-
 private lemma l02qjbr_map_symm_eq_comap {G H : Type} [Group G] [Group H]
     (e : G ≃* H) (N : Subgroup H) :
     N.map e.symm.toMonoidHom = N.comap e.toMonoidHom := by
@@ -47,41 +39,9 @@ private lemma l02qjbr_subgroupOf_map_eq {n : ℕ} (K : Type) [Field K] (k : Type
   have hcompmap : IsComponentOf
       ((J₀.subgroupOf (Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)))).map
         D.Θ.toMonoidHom) ⊤ := by
-    have h := l02qjbr_isComponentOf_map_of_injective D.Θ.toMonoidHom D.Θ.injective hcomp
+    have h := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map D.Θ.toMonoidHom D.Θ.injective hcomp
     simpa [Subgroup.map_top, MulEquiv.range_eq_top] using h
   exact (triD4LineN0_unique_component k K _).mp hcompmap
-
-private lemma l02qjbr_alpha_mem_centralizer {n : ℕ} {K : Type} [Field K] {k : Type} [Field k]
-    [Algebra k K] (D : TriD4LineKGXData n K k) (y : GGTriD4R n K)
-    (hy : y ∈ Subgroup.centralizer {D.z₀}) :
-    D.α y ∈ Subgroup.centralizer {D.z₀} := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-  calc D.α y * D.z₀ = D.α (y * D.z₀) := by rw [map_mul, D.α_z₀]
-    _ = D.α (D.z₀ * y) := by rw [hy]
-    _ = D.z₀ * D.α y := by rw [map_mul, D.α_z₀]
-
-private theorem l02qjbr_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (h : LargeEvenSLGroup (Fin d) K) :
-    TypeA.slKerEquiv d K (MulAut.conjNormal A h) =
-      slConjugation d K A (TypeA.slKerEquiv d K h) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have hc : ∀ h : LargeEvenSLGroup (Fin d) K,
-      Matrix.SpecialLinearGroup.toGL (TypeA.slKerEquiv d K h) = (h : GL (Fin d) K) :=
-    fun h => Units.ext (TypeA.coe_slKerEquiv h)
-  rw [toGL_slConjugation, hc, hc, MulAut.conjNormal_apply]
-
-private theorem l02qjbr_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (x : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A x) =
-      LinearFlag.conjAut d K A (TypeA.recipeEquiv d K x) := by
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [TableB.linConjAut_mk]
-  rw [show (TypeA.recipeEquiv d K) (↑(MulAut.conjNormal A h)) =
-      LinearFlag.proj d K (TypeA.slKerEquiv d K (MulAut.conjNormal A h))
-    from TypeA.recipeEquiv_mk (MulAut.conjNormal A h)]
-  rw [show (TypeA.recipeEquiv d K) (↑h) = LinearFlag.proj d K (TypeA.slKerEquiv d K h)
-    from TypeA.recipeEquiv_mk h]
-  rw [LinearFlag.conjAut_proj, l02qjbr_slKerEquiv_conjNormal]
 
 theorem kgLangT3_component_eq {n : ℕ} (K : Type) [Field K] (k : Type) [Field k] [Algebra k K]
     (D : TriD4LineKGXData n K k) (J₀ : Subgroup (GGTriD4R n K))
@@ -110,12 +70,12 @@ theorem kgLangT3_exists_component {n : ℕ} (K : Type) [Field K] (k : Type) [Fie
   let N : Subgroup (TriD4LineX k K) := triD4LineN0 k K
   have hN0comp : IsComponentOf N ⊤ := (triD4LineN0_unique_component k K N).mpr rfl
   have hcompL : IsComponentOf (N.comap D.Θ.toMonoidHom) ⊤ := by
-    have h := l02qjbr_isComponentOf_map_of_injective D.Θ.symm.toMonoidHom D.Θ.symm.injective
+    have h := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map D.Θ.symm.toMonoidHom D.Θ.symm.injective
       hN0comp
     rw [l02qjbr_map_symm_eq_comap D.Θ N] at h
     simpa [Subgroup.map_top, MulEquiv.range_eq_top] using h
   refine ⟨(N.comap D.Θ.toMonoidHom).map C.subtype, ?_⟩
-  have h := l02qjbr_isComponentOf_map_of_injective C.subtype C.subtype_injective hcompL
+  have h := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map C.subtype C.subtype_injective hcompL
   simpa [C, Subgroup.map_top, Subgroup.range_subtype] using h
 
 theorem kgLangT3_alpha_fix_component {n : ℕ} (K : Type) [Field K] (k : Type) [Field k]
@@ -125,7 +85,7 @@ theorem kgLangT3_alpha_fix_component {n : ℕ} (K : Type) [Field K] (k : Type) [
   intro j hj
   have hJle : j ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) := hJ.1 hj
   have hα : D.α j ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) :=
-    l02qjbr_alpha_mem_centralizer D j hJle
+    triD4Line_alpha_mem_centralizer D j hJle
   have hΘj : (D.Θ ⟨j, hJle⟩ : TriD4LineX k K) ∈ triD4LineN0 k K :=
     (kgLangT3_component_eq K k D J₀ hJ j hJle).mp hj
   have hfix : D.Θ ⟨D.α j, hα⟩ = D.Θ ⟨j, hJle⟩ := by
@@ -213,7 +173,7 @@ theorem kgLangT3_N0_equiv_psl3 (k K : Type) [Field k] [Field K] [Algebra k K] :
       (TypeA.recipeEquiv 3 k).symm
         (LinearFlag.conjAut 3 k g (LinearFlag.proj 3 k s)) := by
     apply (TypeA.recipeEquiv 3 k).injective
-    rw [l02qjbr_recipeEquiv_linConjAut, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
+    rw [kgLangS1ALinContAux_recipeEquiv_linConjAut, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
   rw [hbridge, ← hproj]
 
 theorem kgLangT3_component_equiv {n : ℕ} (K : Type) [Field K] (k : Type) [Field k] [Algebra k K]

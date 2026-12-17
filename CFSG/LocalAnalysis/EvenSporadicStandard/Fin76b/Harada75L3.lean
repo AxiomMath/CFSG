@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Exp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75F3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75V
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_sup_zpowers_of_sq [F.Normal] (ha2 : a * a = 1) {x : S}
     (hx : x ∈ F ⊔ Subgroup.zpowers a) : x ∈ F ∨ ∃ f ∈ F, x = f * a := by
   obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rcases zpow_eq_one_or_self a ha2 n with h | h
+  rcases zpow_parity a ha2 n with h | h
   · left
     rw [h, mul_one]
     exact hy

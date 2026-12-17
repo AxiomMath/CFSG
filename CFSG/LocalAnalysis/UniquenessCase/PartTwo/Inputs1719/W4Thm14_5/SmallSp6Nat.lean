@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
 import CFSG.LieType.SpecialLinear.BinaryDescent.Basic
 import CFSG.ClassicalGroups.Symplectic.StandardForm
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

@@ -34,15 +34,11 @@ theorem hyps : KHyps 4060 12 ruThreeLinesData GP GPI GT GTI RE.G RE.GI RE.T RE.P
   hkinds := k_kinds
   hwords := k_words
 
-theorem perm_gp : allN (nat_lit 2)
-    (fun j => permOK 4060 12 (mask 12) (Nat.mul 4060 12) (GP j) (GPI j)) = true :=
-  gensK_perm k_gens
-
 theorem tab_gp {j : Nat} (hj : j < 2) {P : Nat} (hP : ruArr4060 j = unpack 4060 12 P)
     (hb : Nat.beq (GP j) P = true) :
     TabRep (unpack 4060 12 (GP j)) (permOfArr 4060 (ruArr4060 j)) := by
   have hperm : invEqK 4060 12 (mask 12) (4060 * 12) (GP j) (GPI j) = true :=
-    PK.allN_iff.1 perm_gp j hj
+    PK.allN_iff.1 CertificateChecks.KernelCoreD2K.RuThree.k_gens_a j hj
   rw [hP, ← Nat.eq_of_beq_eq_true hb]
   exact ⟨size_u _, (rep_permOfArr (invEqK_sound hperm).2).1⟩
 

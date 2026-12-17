@@ -56,7 +56,7 @@ theorem exists_hermitian_rank_one (hσ : ∀ x, σ (σ x) = x) {N : Matrix ι ι
     have heq : (K ∙ u) = LinearMap.range N.mulVecLin := by
       refine Submodule.eq_of_le_of_finrank_eq hle ?_
       rw [finrank_span_singleton hv₀]
-      exact hr.symm
+      rw [Matrix.finrank_range_mulVecLin, hr]
     intro v
     have hv : N *ᵥ v ∈ (K ∙ u) := by
       rw [heq]
@@ -227,7 +227,7 @@ theorem exists_uLeviTheta_spec (hk : 2 ≤ k) (h : UnitaryFieldData 2 f K)
     rw [hE]
     refine Matrix.ext_of_mulVec_single fun i => ?_
     rw [← mulVec_mulVec, ← mulVec_mulVec, huc, mulVec_smul, hgi, ← hg, hform_mulVec_mulVec h,
-      smul_mulVec, vecMulVec_mulVec', smul_smul, hform, comp_uv₀]
+      smul_mulVec, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.vecMulVec_mulVec_wedge, smul_smul, hform, comp_uv₀]
   refine ⟨(MulAut.conj (uProj K (2 + k) f g⁻¹)).toMonoidHom.comp (quotModelHom e), ?_, ?_, ?_,
     ?_⟩
   · rw [← ker_quotModelHom (e := e)]

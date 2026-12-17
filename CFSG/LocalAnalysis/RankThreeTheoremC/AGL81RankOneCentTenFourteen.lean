@@ -5,6 +5,7 @@ import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterHolds
 import CFSG.Adapters.TauCetiExceptional.ReeBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CfgData
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec3InspWalterHolds
 
 public section
 
@@ -51,16 +52,6 @@ variable (G) in
 section List
 
 variable {S : Type} [Group S] [Finite S]
-
-theorem le_pRank_of_linTwo {p : ℕ} {d : TauCeti.ValidLieTypeIndex} {q : TauCeti.PrimePower}
-    (hq : q.p = p) (hd : d.1 = .A 1 q) (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) :
-    q.exponent ≤ Open.pRank p (⊤ : Subgroup S) := by
-  subst hq
-  have : Fact q.p.Prime := ⟨q.prime_p⟩
-  obtain ⟨b⟩ := CFSG.AGLEmbedding.nonempty_mulEquiv_psl2GF_of_isLinTwoIndex
-    (p := q.p) (n := q.exponent) ⟨q, hd, rfl, rfl⟩
-  have h := CFSG.Quasithin.H13.S3320.le_pRank_of_psl2 q.exponent_pos (e.trans b)
-  rwa [CFSG.SectionRank.pRank_eq_open_pRank_top] at h
 
 theorem le_pRank_of_unitary {p : ℕ} (hp2 : p ≠ 2) {d : TauCeti.ValidLieTypeIndex}
     {q : TauCeti.PrimePower} (hq : q.p = p) (hd : d.1 = .twistedA 2 q)

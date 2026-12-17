@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootSylowUnique
 import CFSG.LargeExtraspecial.Bender
 public import CFSG.CharacterTheory.PSL2Table.Basic
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -89,10 +90,6 @@ section Model
 open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearTwo
   CFSG.RankThree.PartTwo.KFacts
 
-theorem card_galoisField_three_three : Nat.card (GaloisField 3 3) = 27 := by
-  rw [GaloisField.card 3 3 (by norm_num)]
-  norm_num
-
 @[expose] noncomputable def weylSL (R : Type*) [CommRing R] : Matrix.SpecialLinearGroup (Fin 2) R :=
   ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
@@ -153,18 +150,6 @@ theorem exists_fixed_involution (α : MulAut (PSL2 (GaloisField 3 3))) (h3 : α 
   · rw [MulEquiv.orderOf_eq]
     exact orderOf_weylPSL h2
 
-theorem card_psl2_galoisField : Nat.card (PSL2 (GaloisField 3 3)) = 9828 := by
-  have : Fintype (GaloisField 3 3) := Fintype.ofFinite _
-  have h2 : (2 : GaloisField 3 3) ≠ 0 := by
-    have : ringChar (GaloisField 3 3) = 3 := ringChar.eq (GaloisField 3 3) 3
-    exact Ring.two_ne_zero (by rw [this]; norm_num)
-  have h : Nat.card (PSL2 (GaloisField 3 3)) * 2 =
-      Fintype.card (GaloisField 3 3) * (Fintype.card (GaloisField 3 3) ^ 2 - 1) :=
-    CFSG.PSL2Table.card_PSL h2
-  rw [← Nat.card_eq_fintype_card, card_galoisField_three_three] at h
-  norm_num at h
-  omega
-
 theorem statedClassicalModel_psl2_galoisField :
     CFSG.Open.StatedClassicalModel (PSL2 (GaloisField 3 3)) .PSL 2 3 3 :=
   ⟨⟨Nat.prime_three, by norm_num, le_rfl, by decide, by decide⟩, GaloisField 3 3, inferInstance,
@@ -203,7 +188,7 @@ theorem closure_eq_top_psl2_galoisField (α : MulAut (PSL2 (GaloisField 3 3))) (
       Set (PSL2 (GaloisField 3 3)))) = 351 := by
     have h := (normalizer ((S : Subgroup (PSL2 (GaloisField 3 3))) :
       Set (PSL2 (GaloisField 3 3)))).card_mul_index
-    rw [hidx, card_psl2_galoisField] at h
+    rw [hidx, RankThree.PartTwo.KFacts.card_psl2_27] at h
     omega
   have hdvd := orderOf_dvd_natCard (⟨c, hcN⟩ : normalizer ((S : Subgroup (PSL2 (GaloisField 3 3))) :
       Set (PSL2 (GaloisField 3 3))))

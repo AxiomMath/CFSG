@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
 
 public section
 
@@ -141,35 +143,6 @@ end Abelian
 section Quotient
 
 variable {G : Type*} [Group G]
-
-theorem fixed_mul_pow {N : Subgroup G} {σ : G →* G} (hσ : ∀ g, σ (σ g) = g) {k : ℕ}
-    (hk : Nat.card N = 2 * k + 1) {g : G} (hg : g⁻¹ * σ g ∈ N) :
-    σ (g * (g⁻¹ * σ g) ^ (k + 1)) = g * (g⁻¹ * σ g) ^ (k + 1) := by
-  have hnN : (g⁻¹ * σ g) ^ (2 * k + 1) = 1 := by
-    have h := pow_card_eq_one' (G := N) (x := ⟨g⁻¹ * σ g, hg⟩)
-    rw [hk] at h
-    simpa using congrArg Subtype.val h
-  have hσn : σ (g⁻¹ * σ g) = (g⁻¹ * σ g)⁻¹ := by
-    rw [map_mul, map_inv, hσ, mul_inv_rev, inv_inv]
-  have hσg : σ g = g * (g⁻¹ * σ g) := by group
-  generalize g⁻¹ * σ g = n at hnN hσn hσg ⊢
-  have key : n ^ (k + 1) * n ^ (k + 1) = n := by
-    rw [← pow_add, show k + 1 + (k + 1) = (2 * k + 1) + 1 by omega, pow_succ, hnN, one_mul]
-  rw [map_mul, map_pow, hσn, hσg, inv_pow, mul_assoc]
-  congr 1
-  rw [mul_inv_eq_iff_eq_mul]
-  exact key.symm
-
-theorem exists_fixed_lift {N : Subgroup G} [N.Normal] (hodd : Odd (Nat.card N)) {σ : G →* G}
-    (hσ : ∀ g, σ (σ g) = g) (hN : N ≤ N.comap σ) {x : G ⧸ N}
-    (hx : QuotientGroup.map N N σ hN x = x) : ∃ g : G, σ g = g ∧ (g : G ⧸ N) = x := by
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨k, hk⟩ := hodd
-  have hg : g⁻¹ * σ g ∈ N := by
-    rw [QuotientGroup.map_mk] at hx
-    exact QuotientGroup.eq.mp hx.symm
-  refine ⟨g * (g⁻¹ * σ g) ^ (k + 1), fixed_mul_pow hσ hk hg, ?_⟩
-  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr (N.pow_mem hg _), mul_one]
 
 theorem quotient_fixed_eq_one {N : Subgroup G} [N.Normal] (hodd : Odd (Nat.card N))
     {σ₁ σ₂ : G →* G} (h₁ : ∀ g, σ₁ (σ₁ g) = g) (h₂ : ∀ g, σ₂ (σ₂ g) = g)

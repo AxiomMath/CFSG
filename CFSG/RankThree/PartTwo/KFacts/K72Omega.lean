@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -147,13 +148,6 @@ section Aut
 
 variable {X : Type*} [Group X]
 
-theorem range_conj_normal : (MulAut.conj : X →* MulAut X).range.Normal := by
-  constructor
-  rintro _ ⟨x, rfl⟩ φ
-  refine ⟨φ x, ?_⟩
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem isCyclic_of_le_range_conj [Finite X] (hcyc : ∀ S : Sylow 3 X, IsCyclic S)
     {Q : Subgroup (MulAut X)} (hQ : IsPGroup 3 Q)
     (hQI : Q ≤ (MulAut.conj : X →* MulAut X).range) : IsCyclic Q := by
@@ -183,7 +177,7 @@ theorem commute_of_pow_three_eq_one_of_isPGroup [Finite X] (hcyc : ∀ S : Sylow
     {σ τ : MulAut X} (hσP : σ ∈ P) (hτP : τ ∈ P) (hσ : σ ^ 3 = 1) (hτ : τ ^ 3 = 1) :
     σ * τ = τ * σ := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
-  have hIn : I.Normal := range_conj_normal
+  have hIn : I.Normal := mulAut_conj_range_normal
   set X₀ : Subgroup P := I.subgroupOf P with hX₀
   have : X₀.Normal := hIn.subgroupOf P
   have hX₀p : IsPGroup 3 X₀ := hP.to_subgroup X₀

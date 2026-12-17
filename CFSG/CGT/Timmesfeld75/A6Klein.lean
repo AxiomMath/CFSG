@@ -149,23 +149,6 @@ private theorem KData.normalizer_iff (φ : K ≃* alternatingGroup (Fin 6)) {V :
     have := hn (psi φ h)
     simpa [map_mul, map_inv] using this
 
-private theorem mem_normalizer_conjSubgroup {V : Subgroup K} {k v : K} :
-    v ∈ Subgroup.normalizer ((conjSubgroup k V : Subgroup K) : Set K) ↔
-      k⁻¹ * v * k ∈ Subgroup.normalizer (V : Set K) := by
-  rw [mem_normalizer_iff_conjSubgroup_eq, mem_normalizer_iff_conjSubgroup_eq,
-    conjSubgroup_conjSubgroup]
-  constructor
-  · intro h
-    have := congrArg (conjSubgroup k⁻¹) h
-    rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup, inv_mul_cancel,
-      conjSubgroup_one, ← mul_assoc] at this
-    exact this
-  · intro h
-    have := congrArg (conjSubgroup k) h
-    rw [conjSubgroup_conjSubgroup] at this
-    have e : k * (k⁻¹ * v * k) = v * k := by group
-    rwa [e] at this
-
 private theorem conjSubgroup_eq_of_mem_normalizer {V : Subgroup K} {a b : K}
     (h : b⁻¹ * a ∈ Subgroup.normalizer (V : Set K)) :
     conjSubgroup a V = conjSubgroup b V := by
@@ -182,9 +165,9 @@ private theorem card_ne_one_iff {V : Subgroup K} (k : K) :
   constructor
   · rintro ⟨x, hx, hx1⟩
     exact ⟨x, (Subgroup.mem_inf.1 hx).1, hx1,
-      mem_normalizer_conjSubgroup.1 (Subgroup.mem_inf.1 hx).2⟩
+      RankThree.GF2n.Stroth80.mem_normalizer_conj_iff.1 (Subgroup.mem_inf.1 hx).2⟩
   · rintro ⟨v, hv, hv1, hn⟩
-    exact ⟨v, Subgroup.mem_inf.2 ⟨hv, mem_normalizer_conjSubgroup.2 hn⟩, hv1⟩
+    exact ⟨v, Subgroup.mem_inf.2 ⟨hv, RankThree.GF2n.Stroth80.mem_normalizer_conj_iff.2 hn⟩, hv1⟩
 
 end Transfer
 

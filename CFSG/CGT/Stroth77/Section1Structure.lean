@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Section1Module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,34 +28,6 @@ theorem mul_self_of_isE {n : ℕ} (hE : IsE n ↥E) {x : G} (hx : x ∈ E) : x *
 omit [Finite G] in
 theorem isPGroup_of_isE {n : ℕ} (hE : IsE n ↥E) : IsPGroup 2 E :=
   IsPGroup.of_card hE.2
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_set : Subgroup.centralizer (E : Set G) ≤
-    Subgroup.normalizer (E : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  rw [Subgroup.mem_centralizer_iff] at hc
-  constructor
-  · intro he
-    rw [← hc e he, mul_inv_cancel_right]
-    exact he
-  · intro he
-    have h := hc
-    by_contra hne
-    apply hne
-    have hce : c * e * c⁻¹ ∈ E := he
-    have hc' : ∀ x ∈ E, c⁻¹ * x = x * c⁻¹ := by
-      intro x hx
-      have := h x hx
-      calc c⁻¹ * x = c⁻¹ * x * c * c⁻¹ := by group
-        _ = c⁻¹ * (c * x) * c⁻¹ := by rw [mul_assoc c⁻¹ x c, ← this]
-        _ = x * c⁻¹ := by group
-    have := hc' _ hce
-    have e1 : e = c⁻¹ * (c * e * c⁻¹) * c := by group
-    rw [e1, this]
-    convert hce using 1
-    group
 
 theorem exists_odd_complement_centralizer (hE : IsE 4 ↥E)
     (hsyl : IsSylowIn 2 (Subgroup.centralizer (E : Set G)) E) :
@@ -154,7 +127,7 @@ theorem oddCore_normalizer_eq (hE : IsE 4 ↥E) {K : Subgroup G}
     CFSG.oddCore ↥(Subgroup.normalizer (E : Set G)) =
       K.subgroupOf (Subgroup.normalizer (E : Set G)) := by
   set N := Subgroup.normalizer (E : Set G) with hN
-  have hKN : K ≤ N := hKC.trans centralizer_le_normalizer_set
+  have hKN : K ≤ N := hKC.trans notation_centralizer_le_normalizer
   apply le_antisymm
   · refine sSup_le fun M hM => ?_
     obtain ⟨hMn, hModd⟩ := hM
@@ -240,7 +213,7 @@ theorem stroth10_aux (hE : IsE 4 ↥E) {N : Subgroup G} (hNE : N = Subgroup.norm
   have hO : CFSG.oddCore ↥N = K.subgroupOf N := by
     subst hNE
     exact oddCore_normalizer_eq hE hKC hKodd hKiff
-  have hKN : K ≤ N := hNE ▸ hKC.trans centralizer_le_normalizer_set
+  have hKN : K ≤ N := hNE ▸ hKC.trans notation_centralizer_le_normalizer
   have hEN : E ≤ N := hNE ▸ Subgroup.le_normalizer
   have hOmap : (CFSG.oddCore ↥N).map N.subtype = K := by
     rw [hO, Subgroup.subgroupOf_map_subtype, inf_of_le_left hKN]

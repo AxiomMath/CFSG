@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.MonsterExist.P5.Lattice
 public import Certificates.Kernel.MonsterExist.P5.Fixed
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -16,19 +17,6 @@ theorem lattice_zero : [0] ∈ lattice := by decide +kernel
 theorem lattice_length : lattice.length = 50 := by decide +kernel
 
 theorem latticeNodup : ∀ l ∈ lattice, l.Nodup := by decide +kernel
-
-theorem all_of_slices {α : Type} (f : α → Bool) (c : ℕ) :
-    ∀ (K : ℕ) (L : List α), L.length ≤ c * K →
-      (∀ k < K, ((L.drop (c * k)).take c).all f = true) → L.all f = true
-  | 0, L, hL, _ => by
-    rw [List.length_eq_zero_iff.1 (show L.length = 0 by omega)]
-    rfl
-  | K + 1, L, hL, h => by
-    rw [← List.take_append_drop c L, List.all_append, Bool.and_eq_true]
-    refine ⟨by simpa using h 0 (by omega), all_of_slices f c K _ (by simp; rw [Nat.mul_succ] at hL; omega)
-      fun k hk => ?_⟩
-    have := h (k + 1) (by omega)
-    rwa [List.drop_drop, show c + c * k = c * (k + 1) by ring]
 
 noncomputable abbrev closedAt (k : ℕ) : Bool :=
   ((lattice.drop (5 * k)).take 5).all fun l => (List.finRange 81).all (checkLatM lattice l)
@@ -46,7 +34,7 @@ theorem cl9 : closedAt 9 = true := by decide +kernel
 
 theorem latticeClosedB_true : latticeClosedB = true := by
   rw [latticeClosedB_eq]
-  refine all_of_slices _ 5 10 lattice (by rw [lattice_length]) fun k hk => ?_
+  refine CFSG.all_of_slices _ 5 10 lattice (by rw [lattice_length]) fun k hk => ?_
   interval_cases k
   exacts [cl0, cl1, cl2, cl3, cl4, cl5, cl6, cl7, cl8, cl9]
 
@@ -70,7 +58,7 @@ theorem el9 : elemAt 9 = true := by decide +kernel
 theorem elemCheckB_true : elemCheckB = true := by
   unfold elemCheckB elemAbL
   rw [tb_eq_tbF, fixedCardL_eq]
-  refine all_of_slices _ 5 10 lattice (by rw [lattice_length]) fun k hk => ?_
+  refine CFSG.all_of_slices _ 5 10 lattice (by rw [lattice_length]) fun k hk => ?_
   interval_cases k
   exacts [el0, el1, el2, el3, el4, el5, el6, el7, el8, el9]
 

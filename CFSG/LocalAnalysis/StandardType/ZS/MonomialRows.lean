@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.GGRCMonomialRefl
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -22,13 +24,13 @@ theorem eq_sign_or_eq_twist_of_isRefl (hp : p ≠ 2) (b : Module.Basis (Fin n) (
       ⟨i, hσ1, hci, hcj⟩ | ⟨i, j, hij, hσswap, hcprod, hck⟩
   · refine Or.inl ⟨i, ?_⟩
     refine b.ext' fun k => ?_
-    rw [diagMap_apply_basis, hrb k, hσ1]
+    rw [wMon_diagMap_apply, hrb k, hσ1]
     by_cases hk : k = i
     · subst hk; simp [hci]
     · simp [hcj k hk, hk]
   · refine Or.inr ⟨i, j, hij, Units.mk0 (c j) (hc j), ?_⟩
     refine b.ext' fun k => ?_
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, hrb k, hσswap]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply, hrb k, hσswap]
     by_cases hki : k = i
     · rw [hki]
       have hp : pairUnit p i j (Units.mk0 (c j) (hc j)) j = (Units.mk0 (c j) (hc j))⁻¹ := by
@@ -49,28 +51,6 @@ theorem eq_sign_or_eq_twist_of_isRefl (hp : p ≠ 2) (b : Module.Basis (Fin n) (
           simp [pairUnit, hki, hkj]
         rw [hp, hck k hki hkj]
         simp
-
-private theorem zsExistsPermPair {i₀ i₁ i j : Fin n} (hi : i₀ ≠ i₁) (hij : i ≠ j) :
-    ∃ τ : Equiv.Perm (Fin n), τ i₀ = i ∧ τ i₁ = j := by
-  refine ⟨Equiv.swap (Equiv.swap i₀ i i₁) j * Equiv.swap i₀ i, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne ?_ hij
-    rw [Equiv.swap_apply_def]
-    split_ifs with h1 h2
-    · exact (hi h1.symm).elim
-    · exact fun h => h1 (h2.trans h)
-    · exact fun h => h2 h.symm
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
-private theorem zsPermMapConjPairUnit (b : Module.Basis (Fin n) (ZMod p) U)
-    {i₀ i₁ i j : Fin n} (τ : Equiv.Perm (Fin n)) (hτ₀ : τ i₀ = i) (hτ₁ : τ i₁ = j)
-    (c : (ZMod p)ˣ) :
-    permMap p b τ * diagMap p b (pairUnit p i₀ i₁ c) * (permMap p b τ)⁻¹ =
-      diagMap p b (pairUnit p i j c) := by
-  rw [permMap_mul_diagMap_mul_inv]
-  congr 1
-  funext k
-  simp only [Function.comp_apply, pairUnit, Equiv.symm_apply_eq, hτ₀, hτ₁]
 
 private theorem zs_gmmn_le_of_diag (b : Module.Basis (Fin n) (ZMod p) U)
     {A : Subgroup (U ≃ₗ[ZMod p] U)} (hperm : ∀ σ, permMap p b σ ∈ A) {i₀ i₁ : Fin n}
@@ -95,7 +75,7 @@ private theorem zsTwistDiag_mem_gmmn (b : Module.Basis (Fin n) (ZMod p) U)
     { toFun := fun c => diagMap p b (pairUnit p i₀ i₁ c)
       map_one' := by rw [pairUnit_one, diagMap_one]
       map_mul' := fun c c' => by rw [pairUnit_mul, ← diagMap_mul] }
-  obtain ⟨τ, hτ₀, hτ₁⟩ := zsExistsPermPair hi hij
+  obtain ⟨τ, hτ₀, hτ₁⟩ := exists_perm_pair hi hij
   have hconj := zsPermMapConjPairUnit b τ hτ₀ hτ₁ u
   have hAu : diagMap p b (pairUnit p i₀ i₁ u) ∈ A := by
     have h1 : permMap p b τ * diagMap p b (pairUnit p i₀ i₁ u) *
@@ -199,7 +179,7 @@ private theorem zsSignMemOfExists (b : Module.Basis (Fin n) (ZMod p) U)
     exact A.mul_mem (A.mul_mem (hperm (Equiv.swap i k)) hi_mem)
       (A.inv_mem (hperm (Equiv.swap i k)))
 
-private theorem zsSignMemG2mmn (b : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : Fin n}
+public theorem zsSignMemG2mmn (b : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : Fin n}
     (ζ : (ZMod p)ˣ) :
     ∀ k, diagMap p b (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) ∈ g2mmn p b i₀ i₁ ζ := by
   intro k
@@ -281,7 +261,7 @@ private theorem zsTwistDiag_mem_g2mmn (b : Module.Basis (Fin n) (ZMod p) U)
     { toFun := fun c => diagMap p b (pairUnit p i₀ i₁ c)
       map_one' := by rw [pairUnit_one, diagMap_one]
       map_mul' := fun c c' => by rw [pairUnit_mul, ← diagMap_mul] }
-  obtain ⟨τ, hτ₀, hτ₁⟩ := zsExistsPermPair hi hij
+  obtain ⟨τ, hτ₀, hτ₁⟩ := exists_perm_pair hi hij
   have hconj := zsPermMapConjPairUnit b τ hτ₀ hτ₁ u
   have hAu : diagMap p b (pairUnit p i₀ i₁ u) ∈ A := by
     have h1 : permMap p b τ * diagMap p b (pairUnit p i₀ i₁ u) *
@@ -373,7 +353,7 @@ private theorem zsGmmnOne_fix_sum (b : Module.Basis (Fin n) (ZMod p) U) (i₀ i�
       permMap p b σ (∑ i : Fin n, b i) = ∑ i : Fin n, b i := by
     intro σ
     rw [map_sum]
-    simp only [permMap_apply_basis]
+    simp only [HdRo7C.hdRo7CGenAux_permMap_apply]
     rw [Equiv.sum_comp]
   intro a ha
   have ha' : a ∈ Subgroup.closure
@@ -431,11 +411,11 @@ theorem not_absIrred_gmmn_one (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) 
     have hc0 : c = 1 := by
       have h := congrArg (fun x => b.repr x (⟨0, by omega⟩ : Fin n)) hc
       simpa [map_smul, hw_repr, Module.Basis.repr_self, Finsupp.single_eq_same, smul_eq_mul,
-        Finsupp.smul_apply] using h
+        smul_apply] using h
     have hc1 : c = 0 := by
       have h := congrArg (fun x => b.repr x (⟨1, by omega⟩ : Fin n)) hc
       simpa [map_smul, hw_repr, Module.Basis.repr_self, Finsupp.single_eq_of_ne', hk0,
-        smul_eq_mul, Finsupp.smul_apply] using h
+        smul_eq_mul, smul_apply] using h
     exact one_ne_zero (hc0.symm.trans hc1)
 
 end CFSG.StandardType.ZS

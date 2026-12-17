@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.GroupTheory.Complement
 
 public section
 
@@ -366,7 +367,7 @@ private theorem normal_complement_le_centralizer_of_card_six_or_two_sixteen
       rw [A.card_eq_multiplicity, hQcard]
       rw [show 6 = 2 ^ 1 * 3 ^ 1 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         (show Nat.Prime 3 by norm_num).factorization_pow]
       norm_num
@@ -374,7 +375,7 @@ private theorem normal_complement_le_centralizer_of_card_six_or_two_sixteen
       rw [B.card_eq_multiplicity, hQcard]
       rw [show 6 = 2 ^ 1 * 3 ^ 1 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         (show Nat.Prime 3 by norm_num).factorization_pow]
       norm_num
@@ -385,7 +386,7 @@ private theorem normal_complement_le_centralizer_of_card_six_or_two_sixteen
       rw [A.card_eq_multiplicity, hQcard]
       rw [show 216 = 2 ^ 3 * 3 ^ 3 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         (show Nat.Prime 3 by norm_num).factorization_pow]
       norm_num
@@ -393,7 +394,7 @@ private theorem normal_complement_le_centralizer_of_card_six_or_two_sixteen
       rw [B.card_eq_multiplicity, hQcard]
       rw [show 216 = 2 ^ 3 * 3 ^ 3 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         (show Nat.Prime 3 by norm_num).factorization_pow]
       norm_num

@@ -36,7 +36,7 @@ theorem modelForm_regular [Finite K] (h3 : (3 : K) ≠ 0) (hbc : ∀ s : K, s ^ 
   · rintro _ ⟨y, hy, rfl⟩
     have key : ∀ x, modelForm b c ((toModelIso h3 hbc).toLinearEquiv x) = quadMinus 4 K b c x :=
       (toModelIso h3 hbc).map_app
-    rw [LinearEquiv.coe_coe, key]
+    rw [LinearEquiv.coe_toLinearMap, key]
     exact hT₀Q y hy
 
 theorem modelOmega_le_modelO (b c : K) : modelOmega b c ≤ modelO b c :=
@@ -372,7 +372,7 @@ theorem one_le_pRank_centralizer_c₀_of_model [Finite K] (h3 : (3 : K) ≠ 0)
   refine CFSG.SectionRank.le_pRank hp.one_lt
     (E := Subgroup.zpowers ((omegaEquiv (toModelIso h3 hbc)).symm ⟨x, hx⟩)) ?_ ?_ ?_
   · exact Subgroup.zpowers_le.2 (omegaEquiv_symm_mem_centralizer_c₀ h3 hbc S hx hxS)
-  · refine CFSG.Open.isElemAbelian_zpowers ?_
+  · refine Quasithin.isElemAbelian_zpowers_of_pow_eq_one ?_
     have := pow_orderOf_eq_one ((omegaEquiv (toModelIso h3 hbc)).symm ⟨x, hx⟩)
     rwa [hord, hxo] at this
   · rw [Nat.card_zpowers, hord, hxo, pow_one]

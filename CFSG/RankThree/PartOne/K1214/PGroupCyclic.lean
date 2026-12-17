@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K1214.OmegaAlg
 public import CFSG.RankThree.PartOne.KF.F128Cyclic
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.RankThree.PartOne.K1214
 open CFSG.RankThree.PartOne
 
 variable {G : Type*} [Group G]
-
-theorem conj_pow_eq_of_conj_eq {x g : G} {s : ℕ} (h : x * g * x⁻¹ = g ^ s) (n : ℕ) :
-    x ^ n * g * (x ^ n)⁻¹ = g ^ (s ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc x ^ (n + 1) * g * (x ^ (n + 1))⁻¹ = x * (x ^ n * g * (x ^ n)⁻¹) * x⁻¹ := by
-          rw [pow_succ']; group
-      _ = x * g ^ (s ^ n) * x⁻¹ := by rw [ih]
-      _ = (x * g * x⁻¹) ^ (s ^ n) := (conj_pow).symm
-      _ = (g ^ s) ^ (s ^ n) := by rw [h]
-      _ = g ^ (s ^ (n + 1)) := by rw [← pow_mul, mul_comm, ← pow_succ]
 
 theorem dvd_sub_one_of_dvd_pow_sub_one {p : ℕ} (hp : p.Prime) {u : ℤ} (h : (p : ℤ) ∣ u ^ p - 1) :
     (p : ℤ) ∣ u - 1 := by
@@ -50,7 +39,7 @@ theorem isCyclic_of_pow_eq_one_subset [Finite G] {p : ℕ} (hp : p.Prime) (hp2 :
   have := hG.isNilpotent
   have hlt : Subgroup.zpowers g < Subgroup.normalizer (Subgroup.zpowers g) :=
     Group.normalizerCondition_of_isNilpotent (Subgroup.zpowers g) (lt_top_iff_ne_top.2 hne)
-  obtain ⟨y, hyN, hyg⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyN, hyg⟩ := exists_mem_notMem_of_lt hlt
   have hexs : ∃ t : ℕ, y ^ (p ^ t) ∈ Subgroup.zpowers g := by
     obtain ⟨m, hm⟩ := hG y
     exact ⟨m, by rw [hm]; exact Subgroup.one_mem _⟩
@@ -87,7 +76,7 @@ theorem isCyclic_of_pow_eq_one_subset [Finite G] {p : ℕ} (hp : p.Prime) (hp2 :
     obtain ⟨a, ha⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hxp)
     exact ⟨a, ha.symm⟩
   have hgs : g ^ (s ^ p) = g := by
-    have h1 := conj_pow_eq_of_conj_eq hs p
+    have h1 := conj_pow_eq hs p
     have h2 : x ^ p * g * (x ^ p)⁻¹ = g := by rw [ha]; group
     exact h1.symm.trans h2
   have hmod : s ^ p ≡ 1 [MOD orderOf g] := by

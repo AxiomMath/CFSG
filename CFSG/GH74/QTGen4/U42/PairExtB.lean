@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.U42.PairExt
 public import CFSG.GH74.QTGen4.U42.U0Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -60,17 +61,6 @@ theorem nu_eq_one_iff (hU : ∀ h ∈ H, ∀ u ∈ U, h * u * h⁻¹ ∈ U) (e :
       rw [hc', mul_assoc, mul_inv_cancel, mul_one]
     simp only [nu, MulEquiv.trans_apply, hk, MulEquiv.apply_symm_apply, MulAut.one_apply]
 
-theorem mem_center_transfer {A C : Type*} [Group A] [Group C] (f : A ≃* C) (y : A) :
-    y ∈ Subgroup.center A ↔ f y ∈ Subgroup.center C := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro hy g
-    obtain ⟨a, rfl⟩ := f.surjective g
-    simpa [map_mul] using congrArg f (hy a)
-  · intro hy g
-    apply f.injective
-    simpa [map_mul] using hy (f g)
-
 theorem mem_zpowers_transfer (e : ↥U ≃* U0) (y : ↥U) :
     e y ∈ Subgroup.zpowers zc ↔ y ∈ Subgroup.zpowers (e.symm zc) := by
   rw [Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
@@ -82,7 +72,7 @@ theorem mem_zpowers_transfer (e : ↥U ≃* U0) (y : ↥U) :
 
 theorem mem_center_U_iff (e : ↥U ≃* U0) (y : ↥U) :
     y ∈ Subgroup.center ↥U ↔ y ∈ Subgroup.zpowers (e.symm zc) := by
-  rw [mem_center_transfer e y, center_U0, mem_zpowers_transfer]
+  rw [mem_center_equiv_iff e y, center_U0, mem_zpowers_transfer]
 
 variable {B T : Subgroup G}
 

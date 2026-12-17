@@ -63,7 +63,7 @@ theorem card_centralizer_of_normalizes_sylow
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥M)
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL, hc3] at h1
     omega
-  rw [CFSG.Sporadic.Recognition.JankoWong.card_centralizer_eq_of_isConj hconj]
+  rw [KC.OrbGroup.card_centralizer_of_isConj hconj]
   exact hcardM
 
 theorem lyInvariantThree_of_star_of_outer

@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S45QSylow
 public import CFSG.RankThree.Literature.FSmithOrthogonal
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -50,7 +53,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_hypPair_mem {W : Submodule (ZMod 2) V} (hW : PolarNondegOn Q W) {b : V}
     (hbW : b ∈ W) (hb0 : b ≠ 0) (hb : Q b = 0) : ∃ P : HypPair Q, P.e = b ∧ P.f ∈ W := by
   obtain ⟨y, hyW, hy⟩ := hW.exists_polar_ne_zero hbW hb0
-  have hy1 : polar Q b y = 1 := CFSG.RankThree.Literature.FSmith.zmod2_eq_one_of_ne_zero hy
+  have hy1 : polar Q b y = 1 := zmod_two_eq_one hy
   refine ⟨HypPair.ofPolarEqOne hb hy1, rfl, ?_⟩
   rw [HypPair.ofPolarEqOne_f]
   exact W.sub_mem hyW (W.smul_mem _ hbW)
@@ -87,7 +90,7 @@ theorem scalars_subgroupOf_eq_bot [Nontrivial V] (H : Subgroup (V ≃ₗ[ZMod 2]
   intro g hg
   obtain ⟨c, hc⟩ := mem_scalars.mp (mem_subgroupOf.mp hg)
   rw [mem_bot]
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h1 := hc ((g : V ≃ₗ[ZMod 2] V).symm v)
     rw [LinearEquiv.apply_symm_apply, zero_smul] at h1
@@ -147,7 +150,7 @@ theorem nonabelianSylowTwo_omegaGroup (hQ : (polarBilin Q).Nondegenerate)
     omega
   obtain ⟨u, huW, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWne
   obtain ⟨w, hwW, hw⟩ := hW.exists_polar_ne_zero huW hu0
-  have huw : polar Q u w = 1 := CFSG.RankThree.Literature.FSmith.zmod2_eq_one_of_ne_zero hw
+  have huw : polar Q u w = 1 := zmod_two_eq_one hw
   have hau := (HypPair.mem_perp.mp huW.1).1
   have hbu := (HypPair.mem_perp.mp huW.2).1
   have haw := (HypPair.mem_perp.mp hwW.1).1
@@ -156,8 +159,8 @@ theorem nonabelianSylowTwo_omegaGroup (hQ : (polarBilin Q).Nondegenerate)
   have hsq := eichler_pair_sq_apply P₁.Q_e P₂.Q_e hab hau haw hbu hbw huw
   set x := eichler Q P₁.e u
   set y := eichler Q P₂.e w
-  have hxx : x * x = 1 := CFSG.LargeExtraspecial.eichler_mul_self hau
-  have hyy : y * y = 1 := CFSG.LargeExtraspecial.eichler_mul_self hbw
+  have hxx : x * x = 1 := AS35YR.siegel_mul_self hau
+  have hyy : y * y = 1 := AS35YR.siegel_mul_self hbw
   have hT2 : (x * y) ^ 2 ≠ 1 := by
     intro h
     have h1 := hsq P₁.f

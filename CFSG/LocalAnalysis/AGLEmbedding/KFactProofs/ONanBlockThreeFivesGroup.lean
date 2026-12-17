@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -94,24 +97,12 @@ section Specific
 
 variable {Y : Type*} [Group Y]
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 5), Fintype.card_fin] at h
-  have h120 : Nat.factorial 5 = 120 := by decide
-  omega
-
 theorem false_of_not_five_dvd {P O J : Subgroup Y} (hJ : FiveSection P O J)
     (h5 : ¬ 5 ∣ Nat.card P) : False := by
   obtain ⟨hJP, φ, hφ, -⟩ := hJ
   have h1 := Subgroup.card_dvd_of_surjective hφ
-  rw [card_alternatingGroup_five] at h1
+  rw [card_alternatingGroup_fin_five] at h1
   exact h5 ((by norm_num : 5 ∣ 60).trans (h1.trans (Subgroup.card_dvd_of_le hJP)))
-
-theorem normal_subgroupOf_of_le_normalizer {P O : Subgroup Y} (hOP : O ≤ P)
-    (hN : P ≤ Subgroup.normalizer (O : Set Y)) : (O.subgroupOf P).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff hOP]
-  intro h k hh hk
-  exact (Subgroup.mem_normalizer_iff.mp (hN hk) h).mp hh
 
 theorem card_map_subgroupOf_dvd {P O : Subgroup Y} (hOP : O ≤ P) {Q : Type*} [Group Q]
     (ψ : ↥P →* Q) : Nat.card ((O.subgroupOf P).map ψ) ∣ Nat.card O := by
@@ -123,7 +114,7 @@ theorem false_of_hom_simple {P O : Subgroup Y} (hOP : O ≤ P)
     {Q : Type*} [Group Q] (hQ : IsSimpleGroup Q) (hnc : ∃ a b : Q, a * b ≠ b * a)
     (hcard : Nat.card Q ≠ 60) (ψ : ↥P →* Q) (hψ : Function.Surjective ψ)
     (hker : IsPGroup 2 ψ.ker) {J : Subgroup Y} (hJ : FiveSection P O J) : False := by
-  have hnorm := normal_subgroupOf_of_le_normalizer hOP hN
+  have hnorm := normal_subgroupOf_of_le_normalizer_set hOP hN
   have hNn : ((O.subgroupOf P).map ψ).Normal := hnorm.map ψ hψ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((O.subgroupOf P).map ψ) with h | h
   · have htop : IsSimpleGroup ↥(⊤ : Subgroup Q) := by
@@ -141,7 +132,7 @@ theorem false_of_hom_simple {P O : Subgroup Y} (hOP : O ≤ P)
   · obtain ⟨hJP, φ, hφ, hφk⟩ := hJ
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h3 : 3 ∣ Nat.card (alternatingGroup (Fin 5)) := by
-      rw [card_alternatingGroup_five]
+      rw [card_alternatingGroup_fin_five]
       norm_num
     obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' 3 h3
     obtain ⟨j, hj⟩ := hφ c
@@ -202,7 +193,7 @@ theorem false_of_hom_sub {P O : Subgroup Y} (hOP : O ≤ P)
     (h5 : ¬ 5 ∣ Nat.card O) {Q : Type*} [Group Q] (ψ : ↥P →* Q) (hψ : Function.Surjective ψ)
     (B : Subgroup Q) (hB : IsSimpleGroup ↥B) (h4B : 4 ∣ Nat.card B) (h5B : 5 ∣ Nat.card B)
     (h60 : Nat.card B ≠ 60) : False := by
-  have hnorm := normal_subgroupOf_of_le_normalizer hOP hN
+  have hnorm := normal_subgroupOf_of_le_normalizer_set hOP hN
   have hNn : ((O.subgroupOf P).map ψ).Normal := hnorm.map ψ hψ
   refine false_of_section hsec ψ hψ B hB (exists_noncomm_of_simple hB h4B) h60 ?_
   intro o ho hoB
@@ -244,9 +235,6 @@ section Five
 
 variable {Y : Type*} [Group Y]
 
-theorem alt_five_simple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
 theorem center_perm_five :
     ∀ σ : Perm (Fin 5), (∀ τ : Perm (Fin 5), τ * σ * τ⁻¹ = σ) → σ = 1 := by
   decide +kernel
@@ -254,14 +242,14 @@ theorem center_perm_five :
 theorem map_eq_bot_perm_five {P O : Subgroup Y} (hOP : O ≤ P)
     (hN : P ≤ Subgroup.normalizer (O : Set Y)) (h5 : ¬ 5 ∣ Nat.card O)
     (ψ : ↥P →* Perm (Fin 5)) (hψ : Function.Surjective ψ) : (O.subgroupOf P).map ψ = ⊥ := by
-  have hnorm := normal_subgroupOf_of_le_normalizer hOP hN
+  have hnorm := normal_subgroupOf_of_le_normalizer_set hOP hN
   have hNn : ((O.subgroupOf P).map ψ).Normal := hnorm.map ψ hψ
   have h5A : 5 ∣ Nat.card (alternatingGroup (Fin 5)) := by
-    rw [card_alternatingGroup_five]
+    rw [card_alternatingGroup_fin_five]
     norm_num
   have h5N : ¬ 5 ∣ Nat.card ((O.subgroupOf P).map ψ) := fun h =>
     h5 (h.trans (card_map_subgroupOf_dvd hOP ψ))
-  have hbot := inf_eq_bot_of_five hNn alt_five_simple h5A h5N
+  have hbot := inf_eq_bot_of_five hNn isSimpleGroup_alt5 h5A h5N
   rw [eq_bot_iff]
   intro σ hσ
   rw [Subgroup.mem_bot]
@@ -288,10 +276,10 @@ theorem range_eq_alternating {P O J : Subgroup Y} (hJ : FiveSection P O J)
     (ψ.comp (Subgroup.inclusion hJ.1)).range = alternatingGroup (Fin 5) := by
   obtain ⟨hJP, φ, hφ, hφk⟩ := hJ
   set ψJ := ψ.comp (Subgroup.inclusion hJP) with hψJ
-  have hA := alt_five_simple
+  have hA := isSimpleGroup_alt5
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3A : 3 ∣ Nat.card (alternatingGroup (Fin 5)) := by
-    rw [card_alternatingGroup_five]
+    rw [card_alternatingGroup_fin_five]
     norm_num
   have ha : φ.ker ≤ ψJ.ker := by
     intro x hx
@@ -326,7 +314,7 @@ theorem range_eq_alternating {P O J : Subgroup Y} (hJ : FiveSection P O J)
     have := hA
     exact e.isSimpleGroup
   have hRcard : Nat.card ψJ.range = 60 :=
-    (Nat.card_congr e.toEquiv).trans card_alternatingGroup_five
+    (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
   have hle : ψJ.range ≤ alternatingGroup (Fin 5) := by
     let s : ↥ψJ.range →* ℤˣ := Perm.sign.comp ψJ.range.subtype
     rcases hRs.eq_bot_or_eq_top_of_normal s.ker with h | h
@@ -346,7 +334,7 @@ theorem range_eq_alternating {P O J : Subgroup Y} (hJ : FiveSection P O J)
     · intro g hg
       have : (⟨g, hg⟩ : ↥ψJ.range) ∈ s.ker := h ▸ Subgroup.mem_top _
       exact Perm.mem_alternatingGroup.2 this
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_alternatingGroup_five, hRcard])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_alternatingGroup_fin_five, hRcard])
 
 theorem false_of_hom_perm_five {P O : Subgroup Y} (hOP : O ≤ P)
     (hN : P ≤ Subgroup.normalizer (O : Set Y)) (h5 : ¬ 5 ∣ Nat.card O)
@@ -361,8 +349,8 @@ theorem false_of_hom_perm_five {P O : Subgroup Y} (hOP : O ≤ P)
     exact this
   have e0 := range_eq_alternating h0 ψ hker hO
   have e1 := range_eq_alternating h1 ψ hker hO
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_simple alt_five_simple
-    (by rw [card_alternatingGroup_five]; norm_num)
+  obtain ⟨a, b, hab⟩ := exists_noncomm_of_simple isSimpleGroup_alt5
+    (by rw [card_alternatingGroup_fin_five]; norm_num)
   have ha : (a : Perm (Fin 5)) ∈ (ψ.comp (Subgroup.inclusion h0.1)).range := by rw [e0]; exact a.2
   have hb : (b : Perm (Fin 5)) ∈ (ψ.comp (Subgroup.inclusion h1.1)).range := by rw [e1]; exact b.2
   obtain ⟨x, hx⟩ := ha

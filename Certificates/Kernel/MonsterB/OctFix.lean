@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.CTIB.VisibleOctadInputs
 public import CFSG.Monster.B.TwoA.Census.CosetEnumBits
 public import CFSG.Certificates.Kernel.Common.XorBits
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -71,14 +72,6 @@ theorem parN_mod (x : ℕ) : Model.parN 12 (x % 2 ^ 12) = Model.parN 12 x :=
 theorem pairN_mod (a d : ℕ) : Model.pairN (a % 2 ^ 12) (d % 2 ^ 12) = Model.pairN a d := by
   rw [Model.pairN, Model.pairN, ← Nat.and_mod_two_pow, parN_mod]
 
-theorem pairN_zero (a : ℕ) : Model.pairN a 0 = false := by
-  rw [Model.pairN, Nat.and_zero]
-  rfl
-
-theorem pairN_zero' (d : ℕ) : Model.pairN 0 d = false := by
-  rw [Model.pairN, Nat.zero_and]
-  rfl
-
 @[expose] def red (x : Model.Pauli) : Model.Pauli := (x.1, x.2.1 % 2 ^ 12, x.2.2 % 2 ^ 12)
 
 theorem pauliQ_red (x : Model.Pauli) : pauliQ (red x) = pauliQ x := by
@@ -91,7 +84,7 @@ theorem red_inj {x y : Model.Pauli} (h : pauliQ x = pauliQ y) : red x = red y :=
     (by rw [pauliQ_red, pauliQ_red, h])
 
 theorem mul_lo_hi (A D : ℕ) : Model.Pauli.mul (false, A, 0) (false, 0, D) = (false, A, D) := by
-  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, pairN_zero',
+  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, CFSG.KC.WordRelK.pairN_zero_left,
     Bool.xor_false, Nat.xor_zero, Nat.zero_xor]
 
 theorem pauliQ_F (n : ℕ) : pauliQ (F n) = phi (pauliQ (false, lo n, hi n)) := by
@@ -108,7 +101,7 @@ theorem mul_codes (n m : ℕ) :
         (Model.Pauli.mul (false, lo n, hi n) (false, lo m, hi m)) =
       (false, lo (n ^^^ m), hi (n ^^^ m)) := by
   rw [lo_xor, hi_xor]
-  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, pairN_zero,
+  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, CFSG.KC.Rep4371X.pairN_zero,
     Bool.false_xor, Bool.xor_self, Nat.zero_xor]
 
 theorem F_xor (n m : ℕ) : red (F (n ^^^ m)) =
@@ -141,7 +134,7 @@ theorem pd_xor (n m : ℕ) : pd (n ^^^ m) = pd n ^^^ pd m := by
 theorem s_xor (n m : ℕ) : (F (n ^^^ m)).1 =
     (Model.pairN (lo m) (hi n) ^^ ((F n).1 ^^ (F m).1 ^^ Model.pairN (F m).2.1 (F n).2.2)) := by
   have h := congrArg (fun x : Model.Pauli => x.1) (F_xor n m)
-  simp only [red, Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, pairN_zero,
+  simp only [red, Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, CFSG.KC.Rep4371X.pairN_zero,
     Bool.xor_false] at h
   exact h
 
@@ -156,10 +149,10 @@ theorem fx_xor {n m : ℕ} (hn : fx n) (hm : fx m) :
 @[expose] def gd (n : ℕ) : ℕ := pd n ^^^ hi n
 
 theorem ga_xor (a b : ℕ) : ga (a ^^^ b) = ga a ^^^ ga b := by
-  rw [ga, ga, ga, pa_xor, lo_xor, xor_xor_xor]
+  rw [ga, ga, ga, pa_xor, lo_xor, CFSG.xor_xor_xor]
 
 theorem gd_xor (a b : ℕ) : gd (a ^^^ b) = gd a ^^^ gd b := by
-  rw [gd, gd, gd, pd_xor, hi_xor, xor_xor_xor]
+  rw [gd, gd, gd, pd_xor, hi_xor, CFSG.xor_xor_xor]
 
 theorem fx_iff (n : ℕ) : fx n ↔ ga n = 0 ∧ gd n = 0 := by
   have e : ∀ a b : ℕ, a ^^^ b = 0 ↔ a = b := fun a b =>

@@ -63,7 +63,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -89,21 +88,19 @@ import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
-import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Bridge.Catalogue
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Timmesfeld.Outcome
 import Certificates.Certificate9124
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
 
 public section
 
@@ -194,8 +191,8 @@ theorem card_automizer_inner_torus_dvd [CharP K 2] (hn : 3 ≤ n) (hK : Nat.card
         2 ^ F.s * F.s.factorial := by
   let A := E.map (MulAut.conj : StatedSp n K →* MulAut (StatedSp n K))
   have hc : Function.Injective (MulAut.conj : StatedSp n K →* MulAut (StatedSp n K)) :=
-    CFSG.LocalAnalysis.GLTheoremA.I131.conj_injective_of_center_eq_bot
-      (CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by omega))
+    conj_inj_of_center_bot
+      (Timmesfeld.Transvection.center_statedSp_eq_bot (by omega))
   let ι : E →* MulAut (StatedSp n K) := (MulAut.conj : StatedSp n K →* _).comp E.subtype
   let ρ : E ≃* A := (MonoidHom.ofInjective (f := ι) (hc.comp E.subtype_injective)).trans
     (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, Subgroup.range_subtype]))

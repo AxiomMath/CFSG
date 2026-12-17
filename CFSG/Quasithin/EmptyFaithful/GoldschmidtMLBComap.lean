@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAInv
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,9 +27,6 @@ theorem isSolvable_of_map [Finite W] (hk : IsPGroup 2 π.ker) {A : Subgroup W}
     infer_instance
   exact Group.isSolvable_of_ker_le_range (π.ker.subgroupOf A).subtype (π.subgroupMap A)
     (by rw [Subgroup.ker_subgroupMap, Subgroup.range_subtype])
-
-theorem isSolvable_map {A : Subgroup W} (h : Group.IsSolvable ↥A) : Group.IsSolvable ↥(A.map π) :=
-  Group.isSolvable_of_surjective (f := π.subgroupMap A) (π.subgroupMap_surjective A)
 
 theorem ker_le_sylow [Finite W] (hk : IsPGroup 2 π.ker) {S : Subgroup W} (hS : IsSylowTwoOf S ⊤) :
     π.ker ≤ S := by
@@ -64,7 +63,7 @@ theorem comap_pCoreOf_inf_le (hk : IsPGroup 2 π.ker) (A : Subgroup W) :
     (pCoreOf_isPGroup 2 (A.map π)).comap_of_ker_isPGroup π hk
   refine CFSG.QuasithinUnique.le_pCoreOf_of_le_normalizer inf_le_right (fun a ha => ?_)
     (hp.to_le inf_le_left)
-  refine mem_normalizer_inf ?_ (Subgroup.le_normalizer ha)
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (Subgroup.le_normalizer ha)
   have h1 : π a ∈ Subgroup.normalizer ((pCoreOf 2 (A.map π) : Subgroup Y) : Set Y) :=
     localGroup_le_normalizer_pCoreOf 2 (A.map π) ⟨a, ha, rfl⟩
   rw [Subgroup.mem_normalizer_iff] at h1 ⊢
@@ -81,7 +80,7 @@ theorem map_pCoreOf_le (hπ : Function.Surjective π) (A : Subgroup W) :
   have h2 : a ∈ Subgroup.normalizer (π.ker : Set W) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr π.normal_ker]
     exact Subgroup.mem_top _
-  have hsup := mem_normalizer_sup h1 h2
+  have hsup := b5_mem_normalizer_sup h1 h2
   have hmem : ∀ w, π w ∈ (pCoreOf 2 A).map π ↔ w ∈ pCoreOf 2 A ⊔ π.ker := fun w => by
     rw [← Subgroup.mem_comap, Subgroup.comap_map_eq]
   rw [Subgroup.mem_normalizer_iff]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Late.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -9,38 +10,6 @@ namespace CFSG.RankThree.PartTwo.Late
 open CFSG CFSG.RankThree.PartTwo
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      simpa [mul_assoc] using this
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-theorem exists_mem_normalizer_not_mem_of_lt {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
-    (hQ : IsPGroup p Q) (hPQ : P < Q) :
-    ∃ x ∈ Q, x ∉ P ∧ x ∈ Subgroup.normalizer (P : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
 
 theorem pCoreOf_le_pCore_of_isSubnormal {K : Type*} [Group K] [Finite K] (p : ℕ) [Fact p.Prime]
     {W : Subgroup K} (hW : W.IsSubnormal) : CFSG.Open.pCoreOf p W ≤ CFSG.Open.pCore p K := by
@@ -88,7 +57,7 @@ theorem rank3II_19_2 (h : Hyp191 G) {A₁ A₂ M₁ M₂ : Subgroup G} (hA₁ : 
     by_contra hne
     obtain ⟨x, hxQ, hxP, hxN⟩ :=
       exists_mem_normalizer_not_mem_of_lt hQ (lt_of_le_of_ne hPQ (Ne.symm hne))
-    have hPx : P.map (MulAut.conj x).toMonoidHom = P := map_conj_eq_of_mem_normalizer hxN
+    have hPx : P.map (MulAut.conj x).toMonoidHom = P := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxN
     have hxM₁ : x ∈ M₁ := by
       have hc := map_conj_mem_scriptM_gamma hM₁ x
       have heq : M₁ = M₁.map (MulAut.conj x).toMonoidHom := by
@@ -130,7 +99,7 @@ theorem rank3II_19_2 (h : Hyp191 G) {A₁ A₂ M₁ M₂ : Subgroup G} (hA₁ : 
       exact Subgroup.mem_map_of_mem _ hgaS
     simpa [MulAut.smul_def, MulAut.conj_apply] using hmemP
   have hgM₂ : M₂.map (MulAut.conj (g : G)).toMonoidHom = M₂ :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer g.2)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer g.2)
   have hM₂' : M₂ ∈ scriptM (gamma 2 (A₂.map (MulAut.conj (g : G)).toMonoidHom) : Set G) := by
     have := map_conj_mem_scriptM_gamma hM₂ (g : G)
     rwa [hgM₂] at this
@@ -163,7 +132,7 @@ theorem rank3II_19_3 (h : Hyp191 G) {A M X : Subgroup G} (hA : IsE27 A)
       refine mem_of_map_conj_le h hA hM ?_
       calc A.map (MulAut.conj y).toMonoidHom ≤ (R ⊓ M).map (MulAut.conj y).toMonoidHom :=
             Subgroup.map_mono (le_inf hAR (le_of_mem_scriptM_gamma hA hM))
-        _ = R ⊓ M := map_conj_eq_of_mem_normalizer hyN
+        _ = R ⊓ M := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyN
         _ ≤ M := inf_le_right
     exact hyRM ⟨hyR, hyM⟩
   intro g hg
@@ -172,7 +141,20 @@ theorem rank3II_19_3 (h : Hyp191 G) {A M X : Subgroup G} (hA : IsE27 A)
   refine mem_of_map_conj_le h hA hM ?_
   calc A.map (MulAut.conj g).toMonoidHom ≤ R.map (MulAut.conj g).toMonoidHom :=
         Subgroup.map_mono hAR
-    _ = R := map_conj_eq_of_mem_normalizer hgR
+    _ = R := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgR
     _ ≤ M := hRM
 
 end CFSG.RankThree.PartTwo.Late
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.Census1915ImageProof
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.RonanEps.pCore_eq_bot_of_isSubnormal_bot {Y : Type} [Group Y] [Finite Y] {W : Subgroup Y}
+    (hW : W.IsSubnormal) (h : CFSG.pCore 2 Y = ⊥) : CFSG.pCore 2 W = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h1 := Late.pCoreOf_le_pCore_of_isSubnormal 2 hW
+  rw [h] at h1
+  exact (Subgroup.map_eq_bot_iff_of_injective _ W.subtype_injective).mp (le_bot_iff.mp h1)
+
+end CFSG.RankThree.PartTwo.Sec19.Census1915ImageProof

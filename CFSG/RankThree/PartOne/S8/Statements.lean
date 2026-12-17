@@ -104,3 +104,20 @@ open scoped Pointwise
           localCoreProduct p E t ≤ Subgroup.centralizer (L : Set (X ⧸ N)))
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec20
+open CFSG
+open CFSG.RankThree
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isKGroupCat_of_ne_top (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridge)
+    (hK : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) {X : Subgroup G} (hX : X ≠ ⊤) :
+    CFSG.SectionRank.IsKGroupCat X :=
+  ((KCore.KProperNonab.kGroupNonab CFSG.Assembly.inCatalog_isoInvariant hK X hX).mono_of_finite
+    hbridge).kGroupAllSimple CFSG.SectionRank.catalog_isoInvariant
+    CFSG.SectionRank.catalog_containsAbelianSimple
+
+end CFSG.RankThree.PartTwo.Sec20

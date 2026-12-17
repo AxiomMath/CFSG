@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32A76S2h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2d
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 

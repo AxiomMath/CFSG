@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldUnipot
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.GroupTheory.PCore.NormalPCoreOf
 import CFSG.CGT.Timmesfeld75.L2Sylow
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -71,34 +74,6 @@ theorem eq_of_relIndex_le_two_of_conj_fixedPointFree {Q W N : Subgroup G} [Finit
     rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
   rw [hxe]
   exact N.mul_mem hcu (hWN hg)
-
-private theorem commutator_mem_of_index_le_two_U4qExt {X : Type*} [Group X] [Finite X]
-    {H : Subgroup X} (h : H.index ≤ 2) (a b : X) : a * b * a⁻¹ * b⁻¹ ∈ H := by
-  have h0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (show H.index = 1 ∨ H.index = 2 by omega) with h1 | h2
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact Subgroup.mem_top _
-  · rw [Subgroup.mul_mem_iff_of_index_two h2, Subgroup.mul_mem_iff_of_index_two h2,
-      Subgroup.mul_mem_iff_of_index_two h2, inv_mem_iff, inv_mem_iff]
-    tauto
-
-private theorem relIndex_inf_le_U4qExt [Finite G] {Q S L : Subgroup G} (hQS : Q ≤ S) :
-    (Q ⊓ L).relIndex Q ≤ (S ⊓ L).relIndex S := by
-  rw [Subgroup.inf_relIndex_left, Subgroup.inf_relIndex_left]
-  exact Subgroup.relIndex_le_of_le_right hQS Subgroup.index_ne_zero_of_finite
-
-private theorem card_mul_card_le_U4qExt [Finite G] (A B : Subgroup G) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by
-  have h1 := Subgroup.relIndex_mul_card A B
-  have h2 := Subgroup.relIndex_mul_card A (A ⊔ B)
-  have h3 : A.relIndex B ≤ A.relIndex (A ⊔ B) :=
-    Subgroup.relIndex_le_of_le_right le_sup_right Subgroup.index_ne_zero_of_finite
-  rw [inf_sup_self] at h2
-  rw [← h1, ← h2]
-  calc Nat.card A * (A.relIndex B * Nat.card ↥(A ⊓ B))
-      = A.relIndex B * Nat.card A * Nat.card ↥(A ⊓ B) := by ring
-    _ ≤ A.relIndex (A ⊔ B) * Nat.card A * Nat.card ↥(A ⊓ B) :=
-      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h3)
 
 private theorem charTwo_sup_of_le_U4qExt [Finite G] {Li B S S₀ : Subgroup G}
     (hC : CharTwo (Li ⊔ S ⊔ B))
@@ -231,11 +206,6 @@ end Torus
 
 section Fixed
 
-private theorem eq_zero_of_mul_eq_self_U4qExt {K : Type} [Field K] {a x : K} (ha : a ≠ 1)
-    (h : a * x = x) : x = 0 := by
-  have h' : (a - 1) * x = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr ha)
-
 private theorem mul_eq_diag_mul_U4qExt {F : Type} [Field F] {X A : SL(2, F)} {a : Fˣ}
     (hXA : X * A * X⁻¹ = diagSLU4qExt a) :
     (X : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) =
@@ -263,12 +233,12 @@ private theorem eq_zero_of_mul_eq_U4qExt {F : Type} [Field F] {X A : SL(2, F)} {
       simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
         zero_mul, add_zero] at h
-      exact eq_zero_of_mul_eq_self_U4qExt hs1 h
+      exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hs1 h
     · have h := e 1 j
       simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
         zero_mul, zero_add] at h
-      exact eq_zero_of_mul_eq_self_U4qExt hs2 h
+      exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hs2 h
   have hYM : Y = ((X⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) * M := by
     rw [hM, ← Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
       Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul]
@@ -315,9 +285,9 @@ private theorem eq_zero_of_conj_herm_eq_U4qExt {K : Type} [Field K] (σ : K →+
     Matrix.empty_val', Matrix.cons_val_fin_one] at e00 e01 e10 e11
   have h2' : σ t - t ≠ 0 := sub_ne_zero.mpr h2
   have hM00 : M 0 0 = 0 :=
-    eq_zero_of_mul_eq_self_U4qExt h1 (by linear_combination e00)
+    LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one h1 (by linear_combination e00)
   have hM11 : M 1 1 = 0 :=
-    eq_zero_of_mul_eq_self_U4qExt h1 (by
+    LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one h1 (by
       linear_combination (-((t : K) * σ t)) * e11 + (M 1 1 * σ t * σ ((t⁻¹ : Kˣ) : K)) * ht +
         M 1 1 * hσ)
   have hM01 : M 0 1 = 0 := by
@@ -423,11 +393,6 @@ theorem U4qLocalData.relIndex_inf_right_of_ext (hH : Hyp111 L1 L2 S)
     (hD : U4qLocalData L1 L2 S f) (hS2 : Nat.card S = 2 * 2 ^ (6 * f)) :
     (S ⊓ L2).relIndex S = 2 :=
   relIndex_eq_two_U4qExt inf_le_left (hD.card_inf_right_of_ext hH) hS2
-
-omit [Finite G] in
-private theorem mem_normalizer_bot_U4qExt (x : G) :
-    x ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) :=
-  Subgroup.le_normalizer_of_normal (H := ⊥) (K := ⊤) (Subgroup.mem_top x)
 
 theorem U4qLocalData.pCoreOf_right_le_left_of_ext (hH : Hyp111 L1 L2 S)
     (hD : U4qLocalData L1 L2 S f) (hf : 2 ≤ f) (hS2 : Nat.card S = 2 * 2 ^ (6 * f)) :
@@ -553,7 +518,7 @@ theorem U4qLocalData.pCoreOf_left_le_right_of_ext (hH : Hyp111 L1 L2 S)
 
 private theorem U4qLocalData.card_sup_ge_of_ext (hD : U4qLocalData L1 L2 S f) :
     2 ^ (6 * f) ≤ Nat.card ↥(pCoreOf 2 L1 ⊔ pCoreOf 2 L2) := by
-  have h := card_mul_card_le_U4qExt (pCoreOf 2 L1) (pCoreOf 2 L2)
+  have h := q13d_card_mul_le_card_sup_mul_card_inf (pCoreOf 2 L1) (pCoreOf 2 L2)
   rw [hD.card_left, hD.card_right, hD.card_inf,
     show 2 ^ (5 * f) * 2 ^ (4 * f) = 2 ^ (6 * f) * 2 ^ (3 * f) by
       rw [← pow_add, ← pow_add]; ring_nf] at h

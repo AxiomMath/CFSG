@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.K28Data
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.SylowConj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathInvol
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33 CFSG.Sporadic.Schreier CFSG.Certifi
 
 section Orders
 
-
-theorem card_P : Nat.card QP.originalSubgroup = 6048 := by
-  rw [card_group QP QP_ok, QP_valid.2]
-
-theorem card_A : Nat.card QA.originalSubgroup = 12096 := by
-  rw [card_group QA QA_ok, QA_valid.2]
 
 theorem T_le_P : wreathGrp fx₁ fx₂ flam ≤ QP.originalSubgroup := by
   rw [wreathGrp, Subgroup.closure_le]
@@ -36,9 +31,9 @@ theorem S_le_A : m12Grp fx₁ fx₂ flam ftau ≤ QA.originalSubgroup := by
   intro g hg
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
   rcases hg with rfl | rfl | rfl | rfl
-  · exact P_le_A fx₁_mem
-  · exact P_le_A fx₂_mem
-  · exact P_le_A flam_mem
+  · exact GH74.AS16.E2.u33_le fx₁_mem
+  · exact GH74.AS16.E2.u33_le fx₂_mem
+  · exact GH74.AS16.E2.u33_le flam_mem
   · exact ftau_mem_A
 
 theorem card_S : Nat.card (m12Grp fx₁ fx₂ flam ftau) = 64 :=
@@ -70,7 +65,7 @@ theorem mem_A_cases : ∀ a ∈ QA.originalSubgroup,
       have hrel : QP.originalSubgroup.relIndex QA.originalSubgroup = 2 := by
         have h := Subgroup.relIndex_mul_card (H := QP.originalSubgroup)
           (K := QA.originalSubgroup)
-        rw [inf_of_le_left P_le_A, card_P, card_A] at h
+        rw [inf_of_le_left GH74.AS16.E2.u33_le, LargeExtraspecial.AS35YR.card_QP, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.card_u33A] at h
         have h' : QP.originalSubgroup.relIndex QA.originalSubgroup * 6048 = 2 * 6048 := by
           rw [h]
         exact Nat.mul_right_cancel (by norm_num) h'
@@ -102,7 +97,7 @@ theorem invol_conj_fz {g : Pm} (hg : g ∈ QP.originalSubgroup) (h2 : g * g = 1)
     ∃ c ∈ QP.originalSubgroup, c * g * c⁻¹ = fz := by
   obtain ⟨c₁, hc₁, hc₁T⟩ := exists_conj_mem_sylow (Γ := QP.originalSubgroup)
     (Q := wreathGrp fx₁ fx₂ flam) (p := 2) (a := 5) (m := 189)
-    (by rw [card_P]; norm_num) (by norm_num) T_le_P (by rw [card_T]; norm_num)
+    (by rw [LargeExtraspecial.AS35YR.card_QP]; norm_num) (by norm_num) T_le_P (by rw [card_T]; norm_num)
     hg (by rw [pow_two]; exact h2)
   set g' : Pm := c₁ * g * c₁⁻¹ with hg'def
   have hg'T : g' ∈ wreathGrp fx₁ fx₂ flam := by rw [hg'def]; exact hc₁T
@@ -142,7 +137,7 @@ theorem outer_invol_conj_ftau {g : Pm} (hg : g ∈ QA.originalSubgroup)
     ∃ c ∈ QP.originalSubgroup, c * ftau * c⁻¹ = g := by
   obtain ⟨c₀, hc₀A, hc₀S⟩ := exists_conj_mem_sylow (Γ := QA.originalSubgroup)
     (Q := m12Grp fx₁ fx₂ flam ftau) (p := 2) (a := 6) (m := 189)
-    (by rw [card_A]; norm_num) (by norm_num) S_le_A (by rw [card_S]; norm_num)
+    (by rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.card_u33A]; norm_num) (by norm_num) S_le_A (by rw [card_S]; norm_num)
     hg (by rw [pow_two]; exact h2)
   set g' : Pm := c₀ * g * c₀⁻¹ with hg'def
   have hg'S : g' ∈ m12Grp fx₁ fx₂ flam ftau := by rw [hg'def]; exact hc₀S
@@ -168,7 +163,7 @@ theorem outer_invol_conj_ftau {g : Pm} (hg : g ∈ QA.originalSubgroup)
       exact hg'.symm
     let q : Pm := c₀⁻¹ * w
     have hqA : q ∈ QA.originalSubgroup :=
-      Subgroup.mul_mem _ (Subgroup.inv_mem _ hc₀A) (P_le_A hwP)
+      Subgroup.mul_mem _ (Subgroup.inv_mem _ hc₀A) (GH74.AS16.E2.u33_le hwP)
     have hqeq : q * ftau * q⁻¹ = g := by
       have h1 : g = c₀⁻¹ * g' * c₀ := by rw [hg'def]; group
       rw [h1, ← hwspec]
@@ -192,7 +187,7 @@ theorem outer_invol_conj_ftau {g : Pm} (hg : g ∈ QA.originalSubgroup)
       exact hg'.symm
     let q : Pm := c₀⁻¹ * w
     have hqA : q ∈ QA.originalSubgroup :=
-      Subgroup.mul_mem _ (Subgroup.inv_mem _ hc₀A) (P_le_A hwP)
+      Subgroup.mul_mem _ (Subgroup.inv_mem _ hc₀A) (GH74.AS16.E2.u33_le hwP)
     have hqeq : q * ftau * q⁻¹ = g := by
       have h1 : g = c₀⁻¹ * g' * c₀ := by rw [hg'def]; group
       rw [h1, ← hwspec]

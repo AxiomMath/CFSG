@@ -29,12 +29,6 @@ private theorem ns3_nonempty_mulEquiv_quotient {G : Type} [Group G] (hX : NSGrou
   have := hX.isSimple.toNontrivial
   exact nonempty_mulEquiv_of_surjective hGZ φ hφ
 
-private theorem ns3_scalars_comm {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) :
-    ∀ x ∈ (StatedScalars ι K).subgroupOf H, ∀ y ∈ (StatedScalars ι K).subgroupOf H,
-      x * y = y * x :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_mul_comm H
-
 theorem isShapeGroup_of_surjective_statedSL_two [Nontrivial X]
     {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
     (π : ↥(StatedSL 2 K) →* X) (hπ : Function.Surjective π) : Vol2.Ch10.SecA.IsShapeGroup X := by
@@ -55,7 +49,7 @@ theorem NSGroup.false_of_surjective_su3 (hX : NSGroup X)
       norm_num at this
     · exact h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ := ns3_scalars_comm (StatedSU 3 (2 ^ a) K)
+  have hZ := StatedAPI.statedScalars_subgroupOf_mul_comm (StatedSU 3 (2 ^ a) K)
   have : ((StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 (2 ^ a) K)).Normal :=
     Subgroup.Normal.subgroupOf (StatedScalars.normal (Fin 3) K) _
   rcases Nat.lt_or_ge a 2 with ha2 | ha2
@@ -85,7 +79,7 @@ theorem NSGroup.false_of_surjective_su3 (hX : NSGroup X)
 theorem NSGroup.false_of_surjective_sl3 (hX : NSGroup X)
     {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m))
     (π : ↥(StatedSL 3 K) →* X) (hπ : Function.Surjective π) : False := by
-  have hZ := ns3_scalars_comm (StatedSL 3 K)
+  have hZ := StatedAPI.statedScalars_subgroupOf_mul_comm (StatedSL 3 K)
   have : ((StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)).Normal :=
     Subgroup.Normal.subgroupOf (StatedScalars.normal (Fin 3) K) _
   have := (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := K) (by norm_num)

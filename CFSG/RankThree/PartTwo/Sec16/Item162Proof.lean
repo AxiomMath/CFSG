@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item16Statements
 import CFSG.RankThree.PartTwo.Sec15.Item15Steps
 public import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,7 +35,7 @@ theorem CE162.symm {A : Subgroup G} {LB : Subgroup G → Subgroup G} {Y₁ Y₂ 
   refine ⟨h.mem₂, h.mem₁, h.s₂, h.s₁, by rw [inf_comm]; exact h.ne_bot, ?_⟩
   rintro ⟨x, hx, hxY⟩
   refine h.not_conj ⟨x⁻¹, inv_mem hx, ?_⟩
-  rw [hxY, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+  rw [hxY, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
 
 omit [Finite G] in
 theorem MaxCE162.symm {A : Subgroup G} {LB : Subgroup G → Subgroup G}

@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Shapes
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.R2Aux.G2NoComp
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.R2Aux.TransportTop
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,26 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
   CFSG.GH74.GLS.Stage2.Bender.Thm1 CFSG.HardMathSupport.Dickson.Sec6.I923
   CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux
-
-theorem exc_mulAut_mul_conj {G : Type*} [Group G] (β : MulAut G) (x : G) :
-    β * MulAut.conj x = MulAut.conj (β x) * β :=
-  MulEquiv.ext fun y => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem exc_conj_injective {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut G => φ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    rw [mul_inv_eq_iff_eq_mul] at h
-    exact h.symm
-  rw [hZ] at this
-  exact this
 
 
 theorem exc_baseChange_mem_posUnipotent {τ : Tag} {k L : Type} [Field k] [Field L] (ι : k →+* L)
@@ -74,7 +57,7 @@ theorem exc_cent_classB {c : K} (hc : σ c = c) (hc0 : c ≠ 0)
   have hwz : w z = z := hfix z hzC
   have hwδ : w * δ₀ = δ₀ * w := by
     have h1 : w * MulAut.conj z = MulAut.conj z * w := by
-      rw [exc_mulAut_mul_conj, hwz]
+      rw [aut_mul_conj, hwz]
     have h2 : MulAut.conj z * (w * δ₀) = MulAut.conj z * (δ₀ * w) := by
       calc MulAut.conj z * (w * δ₀) = (MulAut.conj z * w) * δ₀ := by rw [mul_assoc]
         _ = (w * MulAut.conj z) * δ₀ := by rw [h1]
@@ -83,7 +66,7 @@ theorem exc_cent_classB {c : K} (hc : σ c = c) (hc0 : c ≠ 0)
         _ = MulAut.conj z * (δ₀ * w) := by rw [mul_assoc]
     exact mul_left_cancel h2
   have hZ := exceptional_fixed_center_trivial TwistTag.D4 K σ
-  have hinj := exc_conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hcommδ : ∀ φ : K ≃+* K, fieldActor (t := TwistTag.D4) σ φ * δ₀ =
       δ₀ * fieldActor σ φ := fun φ => by
     rw [hδ₀, ← fieldActor_mul (t := TwistTag.D4), ← fieldActor_mul (t := TwistTag.D4),
@@ -97,7 +80,7 @@ theorem exc_cent_classB {c : K} (hc : σ c = c) (hc0 : c ≠ 0)
         MulAut.conj g * (δ₀ * fieldActor (t := TwistTag.D4) σ φ) := by
       calc MulAut.conj (δ₀ g) * (δ₀ * fieldActor (t := TwistTag.D4) σ φ) =
           δ₀ * (MulAut.conj g * fieldActor (t := TwistTag.D4) σ φ) := by
-            rw [← mul_assoc, ← exc_mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * fieldActor (t := TwistTag.D4) σ φ * δ₀ := hβδ
         _ = MulAut.conj g * (δ₀ * fieldActor (t := TwistTag.D4) σ φ) := by
           rw [mul_assoc, hcommδ]
@@ -194,7 +177,7 @@ theorem exc_noComponent_classB {c : K} (hc : σ c = c) (hc0 : c ≠ 0) :
         (longElt σ (Or.inr (Or.inr rfl)) c hc) *
           fieldActor (t := TwistTag.D4) σ σ)) A := by
   classical
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : Finite (adjointGroup Tag.G2 (fixSubfield σ)) := generated_group_finite Tag.G2 _
   rw [fixSubgroup_conj_mul_fieldActor_eq hf hK σ hσ hc hc0]
   have hzJ := R2Aux.longElt_mem_fix hf hK σ hσ (Or.inr (Or.inr rfl)) hc

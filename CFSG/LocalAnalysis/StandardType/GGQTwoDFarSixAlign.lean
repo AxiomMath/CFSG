@@ -108,17 +108,6 @@ private theorem ofAddFun_single {r : ℕ} (j : Fin r) (s : ZMod 3) :
   · rw [Pi.single_eq_of_ne h, Pi.mulSingle_eq_of_ne h]
     rfl
 
-private theorem zmod3_eq_one_or_neg_one (x : ZMod 3) (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
-private theorem zmod3_eq_zero_of_eq_neg (x : ZMod 3) (h : x = -x) : x = 0 := by
-  have h2 : (2 : ZMod 3) * x = 0 := by
-    rw [two_mul]
-    nth_rewrite 1 [h]
-    exact neg_add_cancel x
-  exact (mul_eq_zero.mp h2).resolve_left (by decide)
-
 omit [Finite G] in
 private theorem coordHom_spec {Bs X : Subgroup G} (Φ : OrthFrameCore 3 Bs X)
     (β : Additive ↥Bs ≃+ DVec 6) (v : DVec 6) :
@@ -430,7 +419,7 @@ private theorem coordHom_single_i₀_eq_zero {Bs X : Subgroup G} (Φ : OrthFrame
     have hfun := Φ.Δ.τ_inj (h1.trans h2.symm)
     funext i
     exact Multiplicative.ofAdd.injective (congrFun hfun i)
-  rcases zmod3_eq_one_or_neg_one c hc with h1 | h1
+  rcases LargeExtraspecial.AS35W.nonzero_three c hc with h1 | h1
   · rwa [h1, one_smul] at hc0
   · rw [h1, neg_one_smul, map_neg] at hc0
     exact neg_eq_zero.mp hc0
@@ -522,7 +511,7 @@ private theorem isDRootVec_of_neg_eigen_false {r : ℕ} {w : Fin r → ZMod 3}
       · rw [hkj, hwj, h0]
         simp
       · exact hzero k hki hkj
-  have hwipm := zmod3_eq_one_or_neg_one (w i) hwi0
+  have hwipm := LargeExtraspecial.AS35W.nonzero_three (w i) hwi0
   have hwjpm : w j = 1 ∨ w j = -1 := by
     rcases hwipm with h' | h' <;> rw [hwj, h'] <;> simp
   refine ⟨i, j, hij, w i, w j, hwipm, hwjpm, ?_⟩
@@ -551,7 +540,7 @@ private theorem isDRootVec_of_neg_eigen_true {r : ℕ} {w : Fin r → ZMod 3}
       · rw [hkj, hwj, h0]
         simp
       · exact hzero k hki hkj
-  have hwipm := zmod3_eq_one_or_neg_one (w i) hwi0
+  have hwipm := LargeExtraspecial.AS35W.nonzero_three (w i) hwi0
   have hwjpm : w j = 1 ∨ w j = -1 := by
     rw [hwj]
     exact hwipm

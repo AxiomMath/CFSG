@@ -133,7 +133,7 @@ theorem sec7_comm_Z0_of_vanish [(Q.subgroupOf M).Normal] (h34 : Stroth34Statemen
       QuotientGroup.mk (⟨a, hZ0M ha⟩ : ↥M) * ζ := by
     refine hinj _ _ fun e => ?_
     have h4 := hcomm2 e
-    rw [act_mul_apply ρ, act_mul_apply ρ]
+    rw [toAdd_mul_apply ρ, toAdd_mul_apply ρ]
     exact h4
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
     Subgroup.mem_subgroupOf] at hmk

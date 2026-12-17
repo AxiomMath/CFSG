@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r ρ : G}
 theorem sec5p510c_exists_p (h52a : Asc82Lemma52a) (c : Sec5RCtx G t L S z r B A)
     (hne : ¬ S ⊓ centralizer (L : Set G) ≤ zpowers t) :
     ∃ p ∈ S ⊓ centralizer (L : Set G), p * p = t := by
-  rw [IsConcreteLE.not_le_iff_exists] at hne
+  rw [not_le_iff_exists_mem_notMem] at hne
   obtain ⟨x, hx, hxt⟩ := hne
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp c.sylow.2.1 ⟨x, hx.1⟩
@@ -68,7 +68,7 @@ theorem sec5p510c_comm_cases (h36 : Asc82Lemma36) (h52a : Asc82Lemma52a)
   have hrt : r ∈ centralizer ({t} : Set G) := c.sylow.1 hrS
   have hrt' : r * t = t * r := Subgroup.mem_centralizer_singleton_iff.mp hrt
   have hrN : r ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 c.toSec3SettingLB r hrt)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 c.toSec3SettingLB r hrt)
   have hx' : r * x * r⁻¹ ∈ S ⊓ centralizer (L : Set G) := by
     refine ⟨S.mul_mem (S.mul_mem hrS hx.1) (S.inv_mem hrS), ?_⟩
     show r * x * r⁻¹ ∈ centralizer (L : Set G)
@@ -166,7 +166,7 @@ theorem sec5p510c_no_inv (hy : Sec5B59Hyp) (h : Sec510Ctx G t L S z r ρ B A φ)
   have hxN : x ∈ normalizer (A : Set G) :=
     sec5p510c_mem_normalizer_A c hxB (hxr ▸ A.mul_mem htA hrA) (hxr' ▸ A.mul_mem htA hrA)
   have hrN : r ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 hy.h36 c.toSec3SettingLB r
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 hy.h36 c.toSec3SettingLB r
       (c.sylow.1 (c.A_le hrA)))
   obtain ⟨g, hg⟩ := c.conj_r
   have hrD : r ∈ conjClassIn (normalizer (A : Set G)) t := by

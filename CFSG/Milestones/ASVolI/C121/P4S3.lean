@@ -19,31 +19,6 @@ theorem burnsideC121_p4_sl2F2_gen : ∀ s x : C1Pack.SL2F2, s ^ 2 = 1 → s ≠ 
 
 variable {𝕎 : Type} [CommGroup 𝕎] [Finite 𝕎]
 
-omit [Finite 𝕎] in
-theorem burnsideC121_p4_le_stabSub_commV (G : Subgroup (MulAut 𝕎)) : G ≤ stabSub (commV G) := by
-  intro g hg u
-  have key : ∀ x ∈ G, ∀ v ∈ commV G, x v ∈ commV G := by
-    intro x hx v hv
-    induction hv using Subgroup.closure_induction with
-    | mem v hv =>
-      obtain ⟨y, hy, z, rfl⟩ := hv
-      have h1 : x (y z * z⁻¹) = (x * y * x⁻¹) (x z) * (x z)⁻¹ := by
-        simp [map_mul, map_inv]
-      rw [h1]
-      exact Subgroup.subset_closure ⟨_, G.mul_mem (G.mul_mem hx hy) (G.inv_mem hx), _, rfl⟩
-    | one => rw [map_one]; exact (commV G).one_mem
-    | mul a b _ _ ha hb => rw [map_mul]; exact (commV G).mul_mem ha hb
-    | inv a _ ha => rw [map_inv]; exact (commV G).inv_mem ha
-  refine ⟨fun hu => ?_, key g hg u⟩
-  have := key g⁻¹ (G.inv_mem hg) _ hu
-  simpa using this
-
-omit [Finite 𝕎] in
-theorem burnsideC121_p4_le_stabSub_bot (G : Subgroup (MulAut 𝕎)) :
-    G ≤ stabSub (⊥ : Subgroup 𝕎) := by
-  intro g _ u
-  simp
-
 theorem burnsideC121_p4_s3_natural (h2 : ∀ w : 𝕎, w ^ 2 = 1) {G : Subgroup (MulAut 𝕎)}
     (hG6 : Nat.card G = 6)
     (hO2 : ∀ Q : Subgroup (MulAut 𝕎), Q ≤ G → (Q.subgroupOf G).Normal → IsPGroup 2 Q → Q = ⊥)
@@ -76,8 +51,8 @@ theorem burnsideC121_p4_s3_natural (h2 : ∀ w : 𝕎, w ^ 2 = 1) {G : Subgroup 
     rw [hG6, Nat.card_congr e.toEquiv, C1Pack.card_sl2F2]
   have hnatG : ActsAsNaturalL2 G (commV G) := hHG ▸ hnat H hH
   obtain ⟨e, φ, hφ⟩ := hnatG
-  have hG₁ : G ≤ stabSub (commV G) := burnsideC121_p4_le_stabSub_commV G
-  have hG₂ : G ≤ stabSub (⊥ : Subgroup 𝕎) := burnsideC121_p4_le_stabSub_bot G
+  have hG₁ : G ≤ stabSub (commV G) := le_stabSub_commV_self G
+  have hG₂ : G ≤ stabSub (⊥ : Subgroup 𝕎) := d321x_le_stabSub_bot G
   have hbot : (⊥ : Subgroup 𝕎).subgroupOf (commV G) = ⊥ := Subgroup.bot_subgroupOf _
   let eM : Sec (commV G) ⊥ ≃* Multiplicative (Fin 2 → ZMod 2) :=
     ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot).trans φ

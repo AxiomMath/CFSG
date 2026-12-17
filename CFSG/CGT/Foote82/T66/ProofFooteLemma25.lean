@@ -9,6 +9,12 @@ import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.BookkeepingCocycle
 import CFSG.LocalAnalysis.AGLEmbedding.AltBetaGen
 import CFSG.Quasithin.Background.G11Bridge
 public import CFSG.CGT.Foote82.T66.CaseIPerm
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -23,11 +29,6 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator
 open Equiv Equiv.Perm
 
 namespace Lemma25Aux
-
-theorem vadd_self {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (w : V) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem zmod2_sub_eq_one : ∀ p q : ZMod 2, p ≠ q → q - p = 1 := by decide
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {H : Subgroup (GLV V)} {N : ℕ} {φ : ↥H ≃* Perm (Fin N)}
@@ -160,7 +161,7 @@ theorem map_fixedSpace_eq {t₁ t₂ : ↥H} (hs : sign (φ t₁) = sign (φ t�
       simp
     rw [e, mul_apply_eq_comp, h1]
   ext x
-  simp only [Submodule.mem_map, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨v, hv, rfl⟩
     exact ⟨v, hv, by rw [key v hv]⟩
@@ -257,7 +258,7 @@ theorem mem_sup_of_cob (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ
       abel
     rw [e]
     exact Submodule.smul_mem _ a (hgu g hg)
-  have hfix := trivial_of_commSpace_le_fixedSpace_of_perfect (altSub_perfect hN) hXinv hXc
+  have hfix := trivial_of_commSpace_le_fixedSpace (altSub_perfect hN) hXinv hXc
   have huV₁ : u ∈ fixedSpace (altSub H φ) := fun g hg =>
     hfix g hg u (by rw [hX]; exact Submodule.mem_sup_left (Submodule.mem_span_singleton_self u))
   have hv : v = (w : V) + u := by rw [hu]; abel
@@ -376,11 +377,11 @@ theorem alternatingGroup_le_of_threeCycles (hN : 5 ≤ N) {i j k : Fin N} (hij :
     ?_ ?_ ?_ ?_ ?_ (x := n) ?_ ?_
   · intro τ hτ hd
     refine h3 τ hτ ?_ ?_
-    · exact Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
-    · exact Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
+    · exact Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
+    · exact Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
   · intro τ hτ hd
-    have hτk : τ k = k := Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
-    have hτm : τ m = m := Perm.notMem_support.1 (Finset.disjoint_right.1 hd (by simp))
+    have hτk : τ k = k := Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
+    have hτm : τ m = m := Perm.notMem_supportFinset_iff.1 (Finset.disjoint_right.1 hd (by simp))
     have h3' : (g⁻¹ * τ * g).IsThreeCycle := by
       have e := Perm.cycleType_conj (σ := τ) (τ := g⁻¹)
       rw [inv_inv] at e
@@ -458,7 +459,7 @@ theorem eq_of_pow_three {g : GLV V} (hg3 : g ^ 3 = 1) {m : V} (hz : g (g m - m) 
     calc g (g m) = g (m + (g m - m)) := by rw [← e]
       _ = g m + (g m - m) := by rw [map_add, hz]
       _ = m + ((g m - m) + (g m - m)) := by abel
-      _ = m := by rw [vadd_self, add_zero]
+      _ = m := by rw [add_self_V, add_zero]
   calc g m = g (g (g m)) := by rw [h2]
     _ = m := h3
 
@@ -606,7 +607,7 @@ theorem finrank_map_swap_le_one (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (al
     have h0 := CaseIHeart.injOn hH hcA hcodd hC' hβ0
     exact Subtype.ext h0
   have hcard := Nat.card_le_card_of_injective F hF
-  rw [Nat.card_zmod, CaseIHeart.card_eq_two_pow] at hcard
+  rw [Nat.card_zmod, natCard_submodule_eq] at hcard
   by_contra hlt
   push Not at hlt
   have : 2 ^ 2 ≤ 2 ^ Module.finrank (ZMod 2) ↥((commSpace (altSub H φ) ⊤).map D) :=
@@ -638,7 +639,7 @@ theorem three_le (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) β) 
     exact LinearMap.map_le_range
   have hR₁V : R₁ ≤ fixedSpace (altSub H φ) := by
     rintro _ ⟨v, hv, rfl⟩
-    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     exact (fixedSpace (altSub H φ)).sub_mem (invariant_V₁ t ht v hv) hv
   set xs : Fin 3 → V := fun i => (x i : V) with hxs
   let Θ : Fin 3 → (↥(commSpace (altSub H φ) ⊤) →ₗ[ZMod 2] ZMod 2) := fun k =>
@@ -680,14 +681,6 @@ theorem three_le (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) β) 
   have h2 := Submodule.finrank_mono (sup_le hR₁R hXR)
   omega
 
-theorem inj3 {α : Type*} {x y z : α} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    Function.Injective ![x, y, z] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> first
-    | rfl
-    | exact absurd h hxy | exact absurd h hxz | exact absurd h hyz
-    | exact absurd h.symm hxy | exact absurd h.symm hxz | exact absurd h.symm hyz
-
 theorem pairFun_dual {τ : Perm (Fin N)} (a : Fin 3 → Fin N) (q r : Fin N)
     (ha : Function.Injective a) (haτ : ∀ k i, a k ≠ τ (a i)) (haq : ∀ k, a k ≠ q)
     (haτq : ∀ k, a k ≠ τ q) (hra : ∀ i, r ≠ a i) (hrτa : ∀ i, r ≠ τ (a i))
@@ -716,14 +709,14 @@ theorem lower_bound (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) �
       Module.finrank (ZMod 2) ↥(commSpace (Subgroup.zpowers (t : GLV V)) ⊤) := by
   classical
   set τ := φ t with hτdef
-  obtain ⟨hcard, hsgn⟩ := CaseIPerm.card_support_of_mul_self ht2
+  obtain ⟨hcard, hsgn⟩ := involution_cycle_data ht2
   have hmodd : Odd τ.cycleType.card := by
     rcases Nat.even_or_odd τ.cycleType.card with he | ho
     · rw [hsgn, he.neg_one_pow] at hsign
       exact absurd hsign (by decide)
     · exact ho
-  have hm1 : τ.cycleType.card ≠ 1 := fun h => hns (card_support_eq_two.1 (by rw [hcard, h]))
-  have h6 : 6 ≤ τ.support.card := by
+  have hm1 : τ.cycleType.card ≠ 1 := fun h => hns (card_supportFinset_eq_two.1 (by rw [hcard, h]))
+  have h6 : 6 ≤ τ.supportFinset.card := by
     obtain ⟨r, hr⟩ := hmodd
     omega
   have hinv : ∀ x, τ (τ x) = x := fun x => by rw [← Perm.mul_apply, ht2, Perm.one_apply]
@@ -738,12 +731,12 @@ theorem lower_bound (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) �
     refine three_le hH t.2 w hw (fun k => CaseIHeart.pairFun (a k) r) fun k i => ?_
     rw [hβw i]
     exact pairFun_dual a q r ha haτ haq haτq hra hrτa hrq k i
-  have hne_of_mem : ∀ {x}, x ∈ τ.support → τ x ≠ x := fun hx => Perm.mem_support.1 hx
-  obtain ⟨a₁, ha₁⟩ : ∃ a, a ∈ τ.support := Finset.card_pos.1 (by omega)
+  have hne_of_mem : ∀ {x}, x ∈ τ.supportFinset → τ x ≠ x := fun hx => Perm.mem_supportFinset_iff.1 hx
+  obtain ⟨a₁, ha₁⟩ : ∃ a, a ∈ τ.supportFinset := Finset.card_pos.1 (by omega)
   obtain ⟨a₂, ha₂, ha₂'⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := {a₁, τ a₁}) (t := τ.support) (lt_of_le_of_lt Finset.card_le_two (by omega))
+    (s := {a₁, τ a₁}) (t := τ.supportFinset) (lt_of_le_of_lt Finset.card_le_two (by omega))
   obtain ⟨a₃, ha₃, ha₃'⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := {a₁, τ a₁, a₂, τ a₂}) (t := τ.support) (lt_of_le_of_lt Finset.card_le_four (by omega))
+    (s := {a₁, τ a₁, a₂, τ a₂}) (t := τ.supportFinset) (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha₂' ha₃'
   obtain ⟨h21, h21'⟩ := ha₂'
   obtain ⟨h31, h31', h32, h32'⟩ := ha₃'
@@ -756,7 +749,7 @@ theorem lower_bound (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) �
   have m31' : τ a₃ ≠ τ a₁ := fun h => h31 (τ.injective h)
   have m32 : τ a₃ ≠ a₂ := fun h => h32' (by rw [← h, hinv])
   have m32' : τ a₃ ≠ τ a₂ := fun h => h32 (τ.injective h)
-  have hainj : Function.Injective ![a₁, a₂, a₃] := inj3 (Ne.symm h21) (Ne.symm h31) (Ne.symm h32)
+  have hainj : Function.Injective ![a₁, a₂, a₃] := vec3_injective (Ne.symm h21) (Ne.symm h31) (Ne.symm h32)
   have haτ : ∀ k i, ![a₁, a₂, a₃] k ≠ τ (![a₁, a₂, a₃] i) := by
     intro k i
     fin_cases k <;> fin_cases i <;> first | assumption | exact Ne.symm (by assumption)
@@ -779,20 +772,20 @@ theorem lower_bound (hH : CaseIHeart.HeartFor H N φ.toMonoidHom (altSub H φ) �
     exact (hda k).symm
   ·
     push Not at hfix
-    have hsupp : τ.support = Finset.univ :=
-      Finset.eq_univ_of_forall fun x => Perm.mem_support.2 (hfix x)
-    have hcardN : τ.support.card = N := by rw [hsupp, Finset.card_univ, Fintype.card_fin]
-    have h10 : 10 ≤ τ.support.card := by
+    have hsupp : τ.supportFinset = Finset.univ :=
+      Finset.eq_univ_of_forall fun x => Perm.mem_supportFinset_iff.2 (hfix x)
+    have hcardN : τ.supportFinset.card = N := by rw [hsupp, Finset.card_univ, Fintype.card_fin]
+    have h10 : 10 ≤ τ.supportFinset.card := by
       obtain ⟨r, hr⟩ := hmodd
       omega
     obtain ⟨a₄, ha₄, ha₄'⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a₁, τ a₁, a₂, τ a₂, a₃, τ a₃}) (t := τ.support)
+      (s := {a₁, τ a₁, a₂, τ a₂, a₃, τ a₃}) (t := τ.supportFinset)
       (lt_of_le_of_lt Finset.card_le_six (by omega))
     have hcard8 : ({a₁, τ a₁, a₂, τ a₂, a₃, τ a₃, a₄, τ a₄} : Finset (Fin N)).card ≤ 8 :=
       (Finset.card_insert_le _ _).trans (Nat.add_le_add_right ((Finset.card_insert_le _ _).trans
         (Nat.add_le_add_right Finset.card_le_six 1)) 1)
     obtain ⟨a₅, -, ha₅'⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {a₁, τ a₁, a₂, τ a₂, a₃, τ a₃, a₄, τ a₄}) (t := τ.support)
+      (s := {a₁, τ a₁, a₂, τ a₂, a₃, τ a₃, a₄, τ a₄}) (t := τ.supportFinset)
       (lt_of_le_of_lt hcard8 (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha₄' ha₅'
     obtain ⟨h41, h41', h42, h42', h43, h43'⟩ := ha₄'

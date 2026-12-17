@@ -826,7 +826,7 @@ public theorem CFSG.proposition_2_4_h
       rw [hz, Fin.val_add, hmval]
       apply Int.natCast_inj.mp
       rw [Int.toNat_of_nonneg (Int.emod_nonneg _ (Int.natCast_ne_zero.mpr (NeZero.ne h)))]
-      rw [Int.natCast_mod, Int.natCast_add, Int.toNat_of_nonneg hmnonneg]
+      rw [Int.natCast_emod, Int.natCast_add, Int.toNat_of_nonneg hmnonneg]
       rw [Int.add_emod, hmodi, add_comm]
     have hspace :
         End.eigenspace g.toLinearMap (ε ^ ((i : ℤ) + m)) =

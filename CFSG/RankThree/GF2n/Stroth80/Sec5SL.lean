@@ -126,7 +126,7 @@ theorem exists_range_pairing {T : M₀.E ≃ₗ[K] M₀.E} (hTB : ∀ e f, M₀.
     rw [hperp _ (by rw [← hg]; exact hι _) (s (S (ι u'))) (S (s (ι u'))) ?_, hSB]
     rw [hs _ hSU]
     have h0 := hs _ (hι u')
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] at h0 ⊢
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self] at h0 ⊢
     rw [← hST, ← map_sub, h0]
   · by_contra hcon
     push Not at hcon
@@ -160,7 +160,7 @@ theorem Ctx.smul_mem_img_Vt (hc : Ctx M Q Z B) {K : Type} [Field K] [Finite K] {
   have hS : ∀ e, e ∈ S ↔ ∀ c : K, c • e ∈ M₀.img V := fun e => Iff.rfl
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hle : V ≤ M₀.lift S := by
-    refine sec39_Vt_le (fun z hz => ⟨hZQ hz, (hS _).mpr fun c => ?_⟩) fun m hm htm => ?_
+    refine aux_Vt_le (fun z hz => ⟨hZQ hz, (hS _).mpr fun c => ?_⟩) fun m hm htm => ?_
     · rw [(M₀.π_ker z (hZQ hz)).mpr hz, smul_zero]
       exact (M₀.img V).zero_mem
     · obtain ⟨b, -, -, hB, -, -⟩ := (hc.conj_of_mem hm).dictB h
@@ -170,7 +170,7 @@ theorem Ctx.smul_mem_img_Vt (hc : Ctx M Q Z B) {K : Type} [Field K] [Finite K] {
       obtain ⟨s, hs⟩ := (hB _).mp (M₀.pi_mem_img hx hxQ)
       have hcx : c • M₀.π x ∈ M₀.img (conjSubgroup m B) :=
         (hB _).mpr ⟨c * s, by rw [hs, smul_smul]⟩
-      exact M₀.img_mono (sec39_conjB_le_Vt hm htm) hcx
+      exact M₀.img_mono (aux_le_Vt hm htm) hcx
   obtain ⟨x, hxV, -, rfl⟩ := he
   exact (hS _).mp (hle hxV).2 c
 
@@ -192,7 +192,7 @@ theorem Ctx.Vt_eq_Ut_of_Tt_le_Z (hc : Ctx M Q Z B)
     (M₀.mem_img_iff (le_sup_right : Z ≤ Ut Q Z t) hx).symm.trans
       (mem_img_comm_zpowers_sup_iff M₀ h.reg τ htQ1 htQ2 hτπ _)
   have hVQ : V ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVU : ∀ v ∈ M₀.img V, v ∈ LinearMap.range ((τ : M₀.E →ₗ[GaloisField 2 n] M₀.E) - 1) := by
     refine hc.img_Vt_le_of_invariant h35 h t _ ?_ fun l hl S hS _ v hv => ?_
     · intro hbot
@@ -205,7 +205,7 @@ theorem Ctx.Vt_eq_Ut_of_Tt_le_Z (hc : Ctx M Q Z B)
     · obtain ⟨w, rfl⟩ := hv
       have hcomm := hc.hyp.comm_action (hc.Rt_le_M t hl) htM (hc.Rt_comm_mem_Q hl) hS hτπ w
       refine ⟨S w, ?_⟩
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub]
       rw [hcomm]
   have hWF : ∀ x ∈ Wt Q V, τ (M₀.π x) = M₀.π x := by
     intro x hx
@@ -271,7 +271,7 @@ theorem Ctx.not_Tt_le_Z_of_SLNat (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5
   obtain ⟨hVU, -⟩ := hc.Vt_eq_Ut_of_Tt_le_Z h35 ht htQ hT0
   obtain ⟨K', _, _, hK', d, hd, φ', hrange, -, hRN, hZn, ψ, hψ⟩ := hsl
   set V := Vt M (LB M Q B) B Z t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hcardQ : Nat.card (↥V ⧸ Z.subgroupOf V) = Nat.card Z ^ d := by
     rw [Nat.card_congr ψ.toEquiv,

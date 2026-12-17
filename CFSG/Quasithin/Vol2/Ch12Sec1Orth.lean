@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA02Recog
 public import CFSG.Quasithin.Vol2.Ch11SecA02Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,26 +26,6 @@ theorem card_SL_two_ne {a : ℕ} (ha : 2 ≤ a) (N : ℕ)
       Nat.mul_le_mul h1 (Nat.sub_le_sub_right h2 1)
     omega
   · interval_cases a <;> norm_num [oSL2] at h <;> omega
-
-theorem one_le_of_card_field {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | h
-  · have := Finite.one_lt_card (α := K)
-    rw [hK, pow_zero] at this
-    exact absurd this (lt_irrefl 1)
-  · exact h
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem card_SL_four_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [OrderReductions.LinearOrders.card_specialLinear (ZMod 2) 4 (by norm_num), Nat.card_zmod]
-  decide
 
 theorem not_binaryOrthogonalFour {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)} {a : ℕ}
     (ha : 1 < a) (hO : BinaryOrthogonalFour H ⊤ ⊥ a)
@@ -119,7 +103,7 @@ theorem not_binaryOrthogonalFour {W : Type*} [CommGroup W] {H : Subgroup (MulAut
           (Nat.le_mul_of_pos_right _ (odd_oSp4 hn).pos)
       omega
   · obtain ⟨e⟩ := he
-    exact hnum 360 (Or.inl rfl) (by rw [Nat.card_congr e.toEquiv, card_alt_six])
+    exact hnum 360 (Or.inl rfl) (by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
   · obtain ⟨e⟩ := he
     exact hnum 20160 (Or.inr (Or.inr (Or.inl rfl)))
       (by rw [Nat.card_congr e.toEquiv, card_SL_four_two])
@@ -127,7 +111,7 @@ theorem not_binaryOrthogonalFour {W : Type*} [CommGroup W] {H : Subgroup (MulAut
     exact hnum 9999360 (Or.inr (Or.inr (Or.inr rfl)))
       (by rw [Nat.card_congr e.toEquiv, card_SL_five_two]; norm_num)
   · obtain ⟨e⟩ := he
-    exact hnum 2520 (Or.inr (Or.inl rfl)) (by rw [Nat.card_congr e.toEquiv, card_alt_seven])
+    exact hnum 2520 (Or.inr (Or.inl rfl)) (by rw [Nat.card_congr e.toEquiv, card_alt7])
 
 end Sec121
 

@@ -19,11 +19,9 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.Monster.B.Classical.PlaneAut
@@ -38,25 +36,13 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -72,6 +58,16 @@ import CFSG.GH74.Statements
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 import CFSG.RankThree.PartOne.N143.SectionCenter
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -275,8 +271,8 @@ theorem three_le_pRank_five_of_classical (hGA : GriessMultipliersAllModels)
     rcases hdd with ⟨q, hq7, hdq⟩ | ⟨q, hq3, hdq⟩
     · change d = .A 1 q at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq7
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq7
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := h
       have := Fintype.ofFinite F
@@ -284,7 +280,7 @@ theorem three_le_pRank_five_of_classical (hGA : GriessMultipliersAllModels)
         (not_dvd_card_GL_two_seven' (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)))
     · change d = .twistedA 2 q at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq3
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := h

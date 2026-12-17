@@ -226,13 +226,13 @@ L_{i+1}. -/
     (by
       apply MonoidHom.ext
       intro x
-      refine Quotient.inductionOn' x ?_
+      refine Quotient.inductionOn x ?_
       intro y
       simp [lowerCentralFactorEnd, lowerCentralSeriesMulAut])
     (by
       apply MonoidHom.ext
       intro x
-      refine Quotient.inductionOn' x ?_
+      refine Quotient.inductionOn x ?_
       intro y
       simp [lowerCentralFactorEnd, lowerCentralSeriesMulAut])
 
@@ -268,7 +268,7 @@ public instance lowerCentralFactorCommGroup {H : Type*} [Group H] (i : ℕ) :
 
 public theorem lowerCentralFactor_sq_eq_one {H : Type*} [Group H] (i : ℕ)
     (x : LowerCentralFactor H i) : x ^ 2 = 1 := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro y
   change QuotientGroup.mk' (lowerCentralFactorKernel H i) (y ^ 2) = 1
   apply (QuotientGroup.eq_one_iff (N := lowerCentralFactorKernel H i) (y ^ 2)).2

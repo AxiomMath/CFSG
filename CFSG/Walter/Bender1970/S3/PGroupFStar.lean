@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.Bender1970.S3.PCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GeneralizedFittingSubgroupConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,17 +49,6 @@ theorem isPGroup_generalizedFitting_map_conj {M : Subgroup G} {p : ℕ} (g : G)
   rw [he]
   exact h.map _
 
-theorem exists_conj_mem_sylow (T : Sylow 2 G) {s : G} (hs : orderOf s = 2) :
-    ∃ g : G, g * s * g⁻¹ ∈ (T : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (Subgroup.zpowers s) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs, pow_one])
-  obtain ⟨Q, hQ⟩ := hp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q T
-  refine ⟨g, ?_⟩
-  rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def]
-  exact ⟨s, hQ (Subgroup.mem_zpowers s), by simp⟩
-
 theorem bender1970_3_6_of_exists
     (hG : BenderCounterexample G) {t : G} (ht : orderOf t = 2)
     {H : Subgroup G} (hH : H ∈ benderM t) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -94,13 +86,13 @@ theorem bender1970_3_6_of_exists
     intro r hr
     exact hcommT r (hRT hr) t htT
   have htD : t ∈ Subgroup.normalizer (D : Set G) :=
-    mem_normalizer_inf (hPbarC htC) (Subgroup.le_normalizer htR)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPbarC htC) (Subgroup.le_normalizer htR)
   have hVD : V ≤ D := commutator_zpowers_le_of_mem_normalizer htD
   have hV1 : V ≠ ⊥ := by
     rw [hVdef, Subgroup.commutator_comm]
     exact hRt
   have hVt : t ∈ Subgroup.normalizer (V : Set G) :=
-    mem_normalizer_commutator htD (Subgroup.le_normalizer (Subgroup.mem_zpowers t))
+    mem_normalizer_commutator' htD (Subgroup.le_normalizer (Subgroup.mem_zpowers t))
   have hVA : V ∈ benderABar H := hPbarA V (hVD.trans inf_le_left) hV1 hVt
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers t)) (Nat.card D) := by
     obtain ⟨k, hk⟩ := ((qCoreOf_isPGroup H p).to_le (inf_le_left.trans hPbarP)).exists_card_eq
@@ -109,7 +101,7 @@ theorem bender1970_3_6_of_exists
   have hVtt : ⁅V, Subgroup.zpowers t⁆ = V :=
     le_antisymm (commutator_zpowers_le_of_mem_normalizer hVt)
       (commutator_le_commutator_commutator D _ (Subgroup.zpowers_le.mpr htD) hcop)
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow T hs
+  obtain ⟨g, hg⟩ := ProperTwoGeneratedCore.Lemma37.TwoANine.exists_conj_mem_sylow T hs
   have hgs : orderOf (g * s * g⁻¹) = 2 := by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hs]
   obtain ⟨n, -, hnR⟩ := bender1970_1_3 hG.nonabelian T hTab hRT hRr hg hgs
   set x := n * g with hx
@@ -121,7 +113,7 @@ theorem bender1970_3_6_of_exists
   have hM' : M' ∈ benderM s' := map_conj_mem_benderM x hM
   suffices hsuff : IsPGroup p (generalizedFittingSubgroupOf M') by
     have h := isPGroup_generalizedFitting_map_conj x⁻¹ hsuff
-    rwa [hM'def, map_conj_map_conj_inv] at h
+    rwa [hM'def, wj_map_conj_map_conj_inv] at h
   have hM'co := isCoatom_of_mem_benderM hM'
   have hM'A : IsAStar M' := hG.isAStar_of_isCoatom hM'co
   have hVs : V ≤ Subgroup.centralizer ({s'} : Set G) := by
@@ -135,7 +127,7 @@ theorem bender1970_3_6_of_exists
   set P₀ := Pbar ⊓ M' with hP₀def
   have hP₀ : IsPGroup p P₀ := (qCoreOf_isPGroup H p).to_le (inf_le_left.trans hPbarP)
   have hCP₀ : M' ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (P₀ : Set G) :=
-    fun c hc => mem_normalizer_inf (hPbarC hc.2) (Subgroup.le_normalizer hc.1)
+    fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPbarC hc.2) (Subgroup.le_normalizer hc.1)
   have h24 := bender1970_2_4_pGroup_subgroup hM'A htM ht hp hp2 inf_le_right hP₀ hCP₀
   have hVO : V ≤ qCoreOf M' p :=
     hVtt ▸ (Subgroup.commutator_mono (le_inf (hVD.trans inf_le_left) hVM) le_rfl).trans h24
@@ -188,7 +180,7 @@ theorem bender1970_3_6
   have hFH := generalizedFittingSubgroupOf_isNormalIn H
   have hFP : generalizedFittingSubgroupOf H ≤ qCoreOf H p :=
     le_qCoreOf_of_normal_isPGroup H _ p hFH.1
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hFH.1).mpr (le_normalizer_of_isNormalIn hFH))
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer hFH.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hFH))
       hF
   rw [commutator_zpowers_eq_bot_iff] at h
   have htC : t ∈ Subgroup.centralizer (generalizedFittingSubgroupOf H : Set G) := by

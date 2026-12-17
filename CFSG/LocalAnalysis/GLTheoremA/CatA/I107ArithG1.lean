@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107ArithF1
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107Arith
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Arith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,11 +42,6 @@ theorem three_le_of_dvd {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hd : p ∣ n
   have h1 := Nat.le_of_dvd (by omega) hd
   have h2 := hp.two_le
   omega
-
-theorem not_dvd_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := by
-  intro hd
-  have h2 : p ∣ 2 ^ 2 := by norm_num; exact hd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2))
 
 theorem not_dvd_five {p : ℕ} (hp : p.Prime) (hd5 : p ∣ 5) (hd33 : p ∣ 2 ^ 5 + 1) : False := by
   have h5 : p = 5 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 hd5
@@ -159,7 +155,7 @@ theorem fam_twA {lab : GLALabel} {p : ℕ} (hlab : GLAInLambda2 lab) (ht : lab.t
         refine ⟨hE3 h, ?_, ?_⟩
         · intro h4
           rw [h4] at hd
-          exact not_dvd_four hp hp2 hd
+          exact SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 hd
         · intro h5
           rw [h5] at hd hd2
           exact not_dvd_five hp hd hd2

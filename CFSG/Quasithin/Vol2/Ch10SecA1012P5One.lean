@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Vec
 public import CFSG.Quasithin.Vol2.Ch10SecATorusA
 public import CFSG.Quasithin.Vol2.Ch10SecALiftA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem exists_mem_centralizer_of_case_one (hyp : Ch10.Hyp10 G T L I) {n : ℕ}
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   set e : Fin 2 → F := ((c.g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) :
     Matrix (Fin 2) (Fin 2) F).mulVec (Pi.single 0 1) with he
   obtain ⟨u, hu⟩ := c.surj (Multiplicative.ofAdd e)
@@ -48,7 +50,7 @@ theorem exists_mem_centralizer_of_case_one (hyp : Ch10.Hyp10 G T L I) {n : ℕ}
     have h3 : c.β (φ u * u⁻¹) = 1 := by rw [map_mul, map_inv, h2, mul_inv_cancel]
     have h4 := (c.ker _).mp h3
     rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv, hφdef,
-      coe_conjAct_apply'] at h4
+      Ch4.G2Ru.conjAct_apply_coe] at h4
     refine ⟨?_, h4⟩
     have hUV := fsuUL_le_fsuVM T L I
     exact (fsuVM T L I).mul_mem (hUV ((Subgroup.mem_normalizer_iff.mp (hLU hs.2) _).mp u.2))

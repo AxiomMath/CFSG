@@ -8,6 +8,12 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreOrth
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactSeitzRankThree
 public import CFSG.HardMathSupport.Dickson.I271.Support.AmbBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,19 +31,8 @@ abbrev U4Group (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedA 3 q
 
 variable {q : TauCeti.PrimePower} {hv : (TauCeti.LieTypeIndex.twistedA 3 q).Valid}
 
-theorem u4_p_exponent (hq : q.card = 2) : q.p = 2 ∧ q.exponent = 1 := by
-  have hcard : q.p ^ q.exponent = 2 := by rw [← TauCeti.PrimePower.card_def]; exact hq
-  have hp : q.p = 2 := by
-    have hdvd : q.p ∣ 2 := by
-      rw [← hcard]
-      exact dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hdvd
-  refine ⟨hp, ?_⟩
-  rw [hp] at hcard
-  exact Nat.pow_right_injective (le_refl 2) (show 2 ^ q.exponent = 2 ^ 1 by simpa using hcard)
-
 theorem u4_statedModel (hq : q.card = 2) : StatedClassicalModel (U4Group q hv) .PSU 4 2 1 := by
-  obtain ⟨hp, hf⟩ := u4_p_exponent hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv
     (MulEquiv.refl (U4Group q hv))
   rw [hp, hf] at h
@@ -79,7 +74,7 @@ theorem u4_inner_of_pow_three (hq : q.card = 2) {S : Type}
   have hInnCard : Nat.card Inn = 25920 := by
     rw [← hSS]
     exact (Nat.card_congr (MonoidHom.ofInjective
-      (conj_injective_of_center_bot hZS)).toEquiv).symm
+      (conj_inj_of_center_bot hZS)).toEquiv).symm
   have hidx : Inn.index = 2 := by
     have h := Subgroup.index_mul_card Inn
     rw [hInnCard, hAutS] at h
@@ -102,7 +97,7 @@ theorem u4_coreFree {X : Type} [Group X] [Finite X] (hq : q.card = 2) {K : Subgr
     CFSG.GH74.Exceptional.statedClassicalModel_PSp_two_three_of_PSU_four_two
       (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm (u4_statedModel hq))
   exact CFSG.HardMathSupport.Timmesfeld.DefChar.innerCoreFree_PSp_two hK.2
-    (exists_noncomm_of_isQuasisimple hK) hm (by norm_num)
+    (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hK) hm (by norm_num)
 
 theorem u4_noComp {X : Type} [Group X] [Finite X] (hq : q.card = 2)
     {K : Subgroup X} (e : ↥K ⧸ Subgroup.center ↥K ≃* U4Group q hv) : NoCompInner 3 K := by
@@ -111,15 +106,15 @@ theorem u4_noComp {X : Type} [Group X] [Finite X] (hq : q.card = 2)
   have hβ'1 : MulAut.congr e β ≠ 1 := fun h =>
     hβ1 ((MulAut.congr e).injective (h.trans (map_one _).symm))
   have hsol := u42_fixSubgroup_solvable q hv hq (MulAut.congr e β) hβ' hβ'1
-  rw [fixSubgroup_congr] at hsol
+  rw [LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr] at hsol
   refine le_antisymm ?_ bot_le
   unfold GLAPLayer
   refine sSup_le fun L hL => ?_
   exfalso
   have h1 := glaPComponent_map Nat.prime_three e.toMonoidHom
-    (coprime_ker_of_mulEquiv e (fixSubgroup β)) hL
+    (coprime_ker_mulEquiv e (fixSubgroup β)) hL
   have hJ : L.map e.toMonoidHom = ⊥ :=
-    eq_bot_of_perfect_of_solvable hsol h1.1 (glaPComponent_perfect h1)
+    kdc_eq_bot_of_perfect_of_solvable hsol h1.1 (glaPComponent_perfect h1)
   exact glaPComponent_ne_bot' hL
     ((Subgroup.map_eq_bot_iff_of_injective (f := e.toMonoidHom) _ e.injective).1 hJ)
 
@@ -136,7 +131,7 @@ theorem u4_sylow_elem (hq : q.card = 2) :
     exact CFSG.AGLEmbeddingD2.three_le_pRank_psu_four_two (by rw [hF]; rfl)
   obtain ⟨E, -, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3)
     (⊤ : Subgroup (U4Group q hv))
-  obtain ⟨P₀, hEP⟩ := (isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨P₀, hEP⟩ := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_le_sylow
   have hP : Nat.card (P₀ : Subgroup (U4Group q hv)) = 81 := by
     rw [Sylow.card_eq_multiplicity, hG, show (25920 : ℕ).factorization 3 = 4 by decide +kernel]
     norm_num
@@ -188,7 +183,7 @@ theorem u4Case
   have hq : CFSG.Open.IsQuasisimple ↥K := i116e_isQuasisimple hcore hcomp
   have : Group.IsPerfect ↥K := ⟨hq.1⟩
   have hOK : GLAPPrimeCore 3 ↥K = ⊥ := i271h_primeCore_eq_bot hcore hcomp
-  have hZp : IsPGroup 3 (Subgroup.center ↥K) := isPGroup_center hp hOK
+  have hZp : IsPGroup 3 (Subgroup.center ↥K) := Lemma55Ns.t4_isPGroup_center hp hOK
   have h3K : 3 ∣ Nat.card K := i116e_dvd_card hp hcore hcomp
   have hZ : Subgroup.center ↥K = ⊥ := u4_center_eq_bot hq2 hq hZp e
   obtain ⟨r, hr⟩ := exists_pow_autOrderIn hp hBel hBN
@@ -197,7 +192,7 @@ theorem u4Case
     unfold autOrderIn
     rw [inf_of_le_left hBN, Subgroup.relIndex_eq_one]
   have hxC : x ∉ Subgroup.centralizer (K : Set X) := fun h =>
-    hx1 (eq_one_of_mem_centralizer hZ hxK h)
+    hx1 (thc_eq_one hZ hxK h)
   have hne1 : autOrderIn B K ≠ 1 := fun h => hxC ((hone.1 h) hxB)
   by_cases hr1 : r = 1
   ·
@@ -246,7 +241,7 @@ theorem u4Case
     obtain ⟨A, hAB, hAnc, hAf⟩ := exists_faithful_noncyclic hp hBel hBN h2
     have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
     have hZS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ :=
-      center_eq_bot_of_simple (exists_noncomm_of_isQuasisimple hq)
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq)
     have hin : ∀ a ∈ A, ∃ k ∈ K, k⁻¹ * a ∈ Subgroup.centralizer (K : Set X) := by
       intro a ha
       have haN : a ∈ Subgroup.normalizer (K : Set X) := hBN (hAB ha)
@@ -256,7 +251,7 @@ theorem u4Case
         have : (⟨a, haN⟩ : ↥(Subgroup.normalizer (K : Set X))) ^ 3 = 1 :=
           Subtype.ext (by simpa using hap)
         rw [this, map_one]
-      exact exists_inner_of_actHom_mem_innerAut' hq.1 haN
+      exact exists_inner_of_actHom_mem_innerAut hq.1 haN
         (u4_inner_of_pow_three hq2 hZS e _ hα)
     exact engineInner hp (by norm_num) hcore hcomp hscp (u4_coreFree hq2 hq e) (u4_noComp hq2 e)
       hBN ⟨A, hAB, hAnc, hAf, hin⟩

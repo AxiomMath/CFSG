@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.TwoPoint.Classes
 public import CFSG.Monster.Existence.TwoPoint.OrbitSum
 public import CFSG.Monster.GMS.OrbitCount
 public import CFSG.Monster.Existence.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,24 +71,11 @@ theorem isConj_of_mem_tableVIISet {a z₀ x y : G} {K : TableVIIClass}
 theorem orderOf_mul_of_mem_tableVIISet {a z₀ x y : G} (ha : orderOf a = 2) (hz : orderOf z₀ = 2)
     {K : TableVIIClass} (h : y ∈ tableVIISet a z₀ x K) : orderOf (x * y) = tableVIIOrder K := by
   cases K
-  · rw [← orderOf_eq_of_isConj h.2, ha]; rfl
-  · rw [← orderOf_eq_of_isConj h.2, hz]; rfl
+  · rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h.2, ha]; rfl
+  · rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h.2, hz]; rfl
   · exact h.2.1
   · exact h.2.1
   · exact h.2.1
-
-theorem conj_mem_tableVIISet {a z₀ x y c : G} (hc : c ∈ Subgroup.centralizer ({x} : Set G))
-    {K : TableVIIClass} (h : y ∈ tableVIISet a z₀ x K) : c * y * c⁻¹ ∈ tableVIISet a z₀ x K := by
-  have hy := isConj_of_mem_tableVIISet h
-  have hcx : c * x * c⁻¹ = x := by
-    have := Subgroup.mem_centralizer_singleton_iff.1 hc
-    rw [this, mul_inv_cancel_right]
-  have e : x * (c * y * c⁻¹) = c * (x * y) * c⁻¹ := by
-    calc x * (c * y * c⁻¹) = (c * x * c⁻¹) * (c * y * c⁻¹) := by rw [hcx]
-      _ = c * (x * y) * c⁻¹ := by group
-  refine (mem_tableVIISet_iff_of_isConj hy (hy.trans (isConj_iff.2 ⟨c, rfl⟩)) ?_ K).1 h
-  rw [e]
-  exact isConj_iff.2 ⟨c, rfl⟩
 
 variable {a z₀ : G}
 
@@ -97,7 +85,7 @@ theorem nineClass_conj {c y : G} (hc : c ∈ Subgroup.centralizer ({a} : Set G))
   · rw [nineClass_zero] at h ⊢
     rw [h, Subgroup.mem_centralizer_singleton_iff.1 hc, mul_inv_cancel_right]
   · rw [nineClass_even] at h ⊢
-    exact conj_mem_tableVIISet hc h
+    exact GMS.tableVIISet_conj hc h
   · rw [nineClass_odd] at h ⊢
     exact ⟨oddNbr.conj_mem hc h.1, OddNbrType.conj hc h.2⟩
 

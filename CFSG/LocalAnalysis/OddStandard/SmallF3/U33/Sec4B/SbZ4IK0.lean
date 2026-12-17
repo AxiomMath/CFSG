@@ -14,13 +14,6 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H] [Finite H]
 
-theorem z4i_map_eq_of_forall_mem {S : Type*} [Group S] [Finite S] (ρ : MulAut S)
-    (N : Subgroup S) (hN : ∀ n ∈ N, ρ n ∈ N) : N.map ρ.toMonoidHom = N := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro x ⟨n, hn, rfl⟩
-    exact hN n hn
-  · rw [Subgroup.card_map_of_injective ρ.injective]
-
 @[expose] noncomputable def z4i_quotAut {S : Type*} [Group S] (ρ : MulAut S) (N : Subgroup S)
     [N.Normal] (hN : N.map ρ.toMonoidHom = N) : MulAut (S ⧸ N) :=
   QuotientGroup.congr N N ρ hN
@@ -47,64 +40,6 @@ lemma z4i_quotAut_pow_three {S : Type*} [Group S] [Finite S] (ρ : MulAut S) (h�
   rw [hf 3 g, hρ]
   rfl
 
-theorem z4i_card_mod_three_of_fpf {S : Type*} [Group S] [Finite S] (ρ : MulAut S)
-    (hρ : ρ ^ 3 = 1) (hfpf : ∀ g : S, ρ g = g → g = 1) (H : Subgroup S)
-    (hH : ∀ h ∈ H, ρ h ∈ H) : Nat.card H % 3 = 1 := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  let f : Function.End H := fun h => ⟨ρ h, hH h h.2⟩
-  have hf : ∀ k : ℕ, ∀ h : H, ((f ^ k) h : S) = (ρ ^ k) h := by
-    intro k
-    induction k with
-    | zero => intro h; rfl
-    | succ k ih =>
-      intro h
-      rw [pow_succ, pow_succ]
-      show ((f ^ k) (f h) : S) = (ρ ^ k) (ρ h)
-      rw [ih]
-  have hf3 : f ^ 3 ^ 1 = 1 := by
-    funext h
-    apply Subtype.ext
-    rw [pow_one, hf 3 h, hρ]
-    rfl
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) hf3
-  have hfix : Fintype.card f.fixedPoints = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨⟨1, Subtype.ext (map_one ρ)⟩, ?_⟩
-    rintro ⟨y, hy⟩
-    exact Subtype.ext (Subtype.ext (hfpf y (congrArg Subtype.val hy)))
-  rw [Nat.card_eq_fintype_card]
-  have h2 : Fintype.card f.fixedPoints % 3 = 1 := by simp [hfix]
-  have h3 : Fintype.card H % 3 = Fintype.card f.fixedPoints % 3 := hmod
-  omega
-
-
-theorem z4i_mul_rho_rho_sq {S : Type*} [Group S] [Finite S] (ρ : MulAut S) (hρ : ρ ^ 3 = 1)
-    (hfpf : ∀ g : S, ρ g = g → g = 1) (g : S) : g * ρ g * ρ (ρ g) = 1 := by
-  have hρ3 : ∀ x : S, ρ (ρ (ρ x)) = x := by
-    intro x
-    have h := congrArg (fun f : MulAut S => f x) hρ
-    simpa [pow_succ, MulAut.mul_apply] using h
-  let c : S → S := fun x => x⁻¹ * ρ x
-  have hc_inj : Function.Injective c := by
-    intro p q hpq
-    simp only [c] at hpq
-    have h1 : q * p⁻¹ = ρ (q * p⁻¹) := by
-      rw [map_mul, map_inv]
-      calc q * p⁻¹ = q * (p⁻¹ * ρ p) * (ρ p)⁻¹ := by group
-        _ = q * (q⁻¹ * ρ q) * (ρ p)⁻¹ := by rw [hpq]
-        _ = ρ q * (ρ p)⁻¹ := by group
-    have h2 := hfpf (q * p⁻¹) h1.symm
-    exact (mul_inv_eq_one.mp h2).symm
-  have hc_surj : Function.Surjective c := Finite.injective_iff_surjective.mp hc_inj
-  have hc3 : ∀ x : S, c x * ρ (c x) * ρ (ρ (c x)) = 1 := by
-    intro x
-    simp only [c, map_mul, map_inv]
-    rw [hρ3 x]
-    group
-  obtain ⟨w, hw⟩ := hc_surj g
-  rw [← hw]
-  exact hc3 w
 
 @[expose] noncomputable def z4i_conjAut {S : Type*} [Group S] [Finite S] (ρ : S) (R : Subgroup S)
     (hR : ∀ x ∈ R, ρ * x * ρ⁻¹ ∈ R) : MulAut R :=

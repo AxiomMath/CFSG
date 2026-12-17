@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.KGFact68AltBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Datum
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -96,19 +100,6 @@ theorem pow_mul_inv_mem {S : Type} [Group S] {Q : Subgroup S} {ρ : MulAut S} {x
     rw [pow_succ, map_mul]
     group
 
-theorem conj_pow_mem {S : Type} [Group S] {G : Subgroup S} {y : S}
-    (hy : ∀ g ∈ G, y * g * y⁻¹ ∈ G) (u : ℕ) : ∀ g ∈ G, y ^ u * g * (y ^ u)⁻¹ ∈ G := by
-  induction u with
-  | zero =>
-    intro g hg
-    simpa using hg
-  | succ u ih =>
-    intro g hg
-    have := ih _ (hy g hg)
-    convert this using 1
-    rw [pow_succ]
-    group
-
 end Facts
 
 section Reduction
@@ -164,7 +155,7 @@ theorem e68Concl_of_quot {S : Type} [Group S] [Finite S] (h : E6.E68Hyp L A R z)
       exact hc (ψ g)
     rw [hq, Subgroup.mem_bot] at h1
     rw [Subgroup.mem_bot, ← ψ.apply_symm_apply c, h1, map_one]
-  have hinjS := conj_injective_of_center hZS
+  have hinjS := conj_inj_of_center_bot hZS
   let ind : MulAut ↥L →* MulAut S :=
     { toFun := fun α => MulAut.congr ψ (quotAut (Subgroup.center ↥L) α)
       map_one' := by simp only [quotAut_one, map_one]
@@ -281,7 +272,7 @@ theorem e68Concl_of_quot {S : Type} [Group S] [Finite S] (h : E6.E68Hyp L A R z)
         rw [← conjOn_mul, ← conjOn_mul]
         congr 1
       apply hinjS
-      rw [← mulAut_conj_conj, ← hag, ← map_mul, ← map_inv, ← map_mul, hcomm,
+      rw [← mul_conj_mul_inv, ← hag, ← map_mul, ← map_inv, ← map_mul, hcomm,
         mul_inv_cancel_right]
   have hCg : Subgroup.center ↥L = ⊥ → CentralizerCond G := by
     intro hZL g hg hg1 y hyg hy2 g' hg'
@@ -431,7 +422,7 @@ theorem e68Concl_of_quot {S : Type} [Group S] [Finite S] (h : E6.E68Hyp L A R z)
         have hxu : (xq ^ n) ^ u = xq := by
           rw [← pow_mul, ← pow_mod_orderOf, hu, pow_one]
         intro g hg
-        have := conj_pow_mem hxGn u g hg
+        have := LocalAnalysis.WeakClosure81.OddCentral.pow_conj_mem' hxGn u g hg
         rwa [hxu] at this
     rw [← hGcard, ← hcop.symm.dvd_mul_left, ← hxS hxG (n * j)]
     constructor

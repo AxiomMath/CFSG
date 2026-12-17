@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FA
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5EA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem hall_ch615 (c : Cx615C G T M L V H n) {D : Subgroup G}
     rw [injective_iff_map_eq_one]
     intro d hd
     rw [hφ] at hd
-    have hu := eq_unipSL_of_upper_ch615 (hc.upper (hDL d d.2) (hDN d d.2)) hd
+    have hu := eq_unipSL_of_upper (hc.upper (hDL d d.2) (hDN d d.2)) hd
     have hsq : autHom hLN ⟨(d : G) ^ 2, L.pow_mem (hDL d d.2) 2⟩ = 1 := by
       apply ψ.injective
       have e : (autHom hLN ⟨(d : G) ^ 2, L.pow_mem (hDL d d.2) 2⟩ : ↥(autOn L V)) =

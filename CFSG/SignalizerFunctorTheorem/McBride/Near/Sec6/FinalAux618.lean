@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.FinalAuxComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +126,7 @@ theorem kOf_thetaOf_mono
   obtain ⟨hB1, hBA, hBns⟩ := h.mem_rSet_iff.mp hB
   obtain ⟨hB'1, hB'A, hB'ns⟩ := h.mem_rSet_iff.mp hB'
   rw [← h.perfRes_thetaOf_eq_kOf hB'1 hB'A hB'ns, ← h.perfRes_thetaOf_eq_kOf hB1 hBA hBns]
-  exact perfRes_mono (thetaOf_anti hle)
+  exact Thm53A.perfRes_mono (thetaOf_anti hle)
 
 theorem le_projIn_kOf
     {B : Subgroup G} (hB : B ∈ rSetN p A θ 2) {e e' : G} (he : e ∈ B)
@@ -148,7 +149,7 @@ theorem le_projIn_kOf
       kOf (thetaOf θ B) := by
     have := kOf_apply_inf_centralizer_le hθ heA he1 he'A he'1
     rw [hBeq] at this
-    rwa [centralizer_zpowers_eq_singleton]
+    rwa [centralizer_zpowers_om]
   have hprojP : J ≤ projIn (lcal (θ e)) J
       (kOf (θ e) ⊓ Subgroup.centralizer ((Subgroup.zpowers e' : Subgroup G) : Set G)) := by
     rw [projIn_centralizer_eq hL hA' hJ]
@@ -227,7 +228,7 @@ theorem inf_centralizer_inf_kOf_eq_bot
       _ = (e * k) * z * k⁻¹ := by rw [hkc]
       _ = e * (k * z * k⁻¹) := by group
   have hZH : Z ≤ θ e := fun z hz => hX.2.2.1 e heA he1 ⟨hz.1, hz.2⟩
-  have hKeN : θ e ≤ Subgroup.normalizer (Ke : Set G) := Nonsolv.le_normalizer_kOf (θ e)
+  have hKeN : θ e ≤ Subgroup.normalizer (Ke : Set G) := Thm41Aux.le_normalizer_kOf (θ e)
   have hY : ∀ k ∈ K, ∀ y ∈ Z ⊓ Ke, k * y * k⁻¹ ∈ Z ⊓ Ke := by
     intro k hk y hy
     refine ⟨hKnZ k hk y hy.1, ?_⟩

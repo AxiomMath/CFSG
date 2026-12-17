@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step5c
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8E32Conf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
 namespace Eight
-
-theorem card_perm_six : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 end Eight
 
@@ -174,9 +171,9 @@ theorem πN_surjective (hq : h.IsQ3) (hF : Cat8.Q3Facts) : Function.Surjective L
   have hge : 720 ≤ Nat.card L.πN.range :=
     Nat.le_of_mul_le_mul_left (by rw [mul_comm]; exact h2) hpos
   have hle : Nat.card L.πN.range ≤ 720 := by
-    rw [← Eight.card_perm_six]
+    rw [← card_perm_six]
     exact card_le_card_group _
-  have heq : L.πN.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [Eight.card_perm_six]; omega)
+  have heq : L.πN.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [card_perm_six]; omega)
   exact MonoidHom.range_eq_top.mp heq
 
 theorem prod_eq_one (hq : h.IsQ3) (hF : Cat8.Q3Facts) :

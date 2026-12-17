@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2TwoPartArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ReflectedCyclicSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_3_split
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 namespace CFSG
 end CFSG
@@ -26,21 +28,6 @@ open BenderSuzuki.External
 open BenderSuzuki.MatrixGroups
 
 universe u
-
-private lemma gcd_sub_one_two_of_odd {q : ℕ} (hq : Odd q) :
-    Nat.gcd (q - 1) 2 = 2 := by
-  have h2 : 2 ∣ q - 1 := by
-    rcases hq with ⟨k, hk⟩
-    use k
-    omega
-  exact Nat.dvd_antisymm (Nat.gcd_dvd_right _ _)
-    (Nat.dvd_gcd h2 (dvd_refl 2))
-
-private lemma odd_card_field {K : Type u} [Field K] [Finite K]
-    (hodd : IsOddPrimePower (Nat.card K)) : Odd (Nat.card K) := by
-  rcases hodd with ⟨p, n, hp, hpOdd, hn, hcard⟩
-  rw [hcard]
-  exact hpOdd.pow
 
 private lemma one_lt_card_field {K : Type u} [Field K] [Finite K] :
     1 < Nat.card K :=
@@ -150,3 +137,12 @@ public theorem psl2_odd_hasDihedralSylowTwo_model
     exact ⟨(Sylow.equiv S T).symm.trans eS⟩
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.Quasithin.SmithC27
+
+public theorem odd_sl3 {m : ℕ} (hm : 1 ≤ m) : Odd (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) :=
+  (odd_pow_sub_one_two_pow hm (by norm_num)).mul (odd_pow_sub_one_two_pow hm (by norm_num))
+
+end CFSG.Quasithin.SmithC27

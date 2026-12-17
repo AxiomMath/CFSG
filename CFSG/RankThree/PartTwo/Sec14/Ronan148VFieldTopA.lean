@@ -107,7 +107,7 @@ theorem exists_twist_of_homology_linear {X : Type} [Group X] [Finite X] {J K E :
   obtain ⟨χ, τ, hτ, hχ⟩ := exists_fieldAut_model_linear hn hJ hq hind hσ3 hσN hKJ hKC hK
   set α := J.normalizerMonoidHom ⟨σ, hσN⟩ with hα
   have hαapp : ∀ x : ↥J, ((α x : ↥J) : X) = σ * x * σ⁻¹ := fun x =>
-    Sec4.normalizerMonoidHom_apply_coe hσN x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hσN x
   have hzσ : z * σ = σ * z := Subgroup.mem_centralizer_singleton_iff.mp (hEC hz)
   have hEcomm : ∀ x ∈ E, x * z = z * x := fun x hx =>
     congrArg Subtype.val (hEc.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)

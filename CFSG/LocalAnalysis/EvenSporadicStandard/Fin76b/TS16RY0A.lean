@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RY0
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +12,6 @@ open Subgroup
 section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem congr_conj_apply (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem map_rootGroup_of_equiv (e : X ≃* Y) (t : X) :
     (rootGroup X t).map e.toMonoidHom = rootGroup Y (e t) := by
@@ -58,7 +54,7 @@ theorem map_thetaSub_le (e : X ≃* Y) (t : X) (r : MulAut X) :
     show e c * e t = e t * e c
     rw [← map_mul, ← map_mul, this]
   · simp only [MulEquiv.coe_toMonoidHom]
-    exact (congr_conj_apply e c).symm
+    exact (congr_conj_eq e c).symm
 
 theorem quadSet_map (e : X ≃* Y) (t ξ : X) :
     ∀ a ∈ quadSet t ξ, MulAut.congr e a ∈ quadSet (e t) (e ξ) := by
@@ -66,10 +62,10 @@ theorem quadSet_map (e : X ≃* Y) (t ξ : X) :
   simp only [quadSet, Set.mem_insert_iff, Set.mem_singleton_iff] at ha ⊢
   rcases ha with rfl | rfl | rfl | rfl
   · left; exact map_one _
-  · right; left; exact congr_conj_apply e t
-  · right; right; left; exact congr_conj_apply e ξ
+  · right; left; exact congr_conj_eq e t
+  · right; right; left; exact congr_conj_eq e ξ
   · right; right; right
-    rw [map_mul, congr_conj_apply, congr_conj_apply]
+    rw [map_mul, congr_conj_eq, congr_conj_eq]
 
 theorem S16Model.of_mulEquiv (e : X ≃* Y) {t β : X} (h : S16Model X t β) :
     S16Model Y (e t) (e β) := by
@@ -134,25 +130,25 @@ theorem S16Model.of_mulEquiv (e : X ≃* Y) {t β : X} (h : S16Model X t β) :
       simp only [Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff]
       constructor
       · rintro (rfl | rfl | rfl)
-        · exact ⟨MulAut.conj v, Or.inl rfl, congr_conj_apply e v⟩
-        · exact ⟨MulAut.conj ξ, Or.inr (Or.inl rfl), congr_conj_apply e ξ⟩
+        · exact ⟨MulAut.conj v, Or.inl rfl, congr_conj_eq e v⟩
+        · exact ⟨MulAut.conj ξ, Or.inr (Or.inl rfl), congr_conj_eq e ξ⟩
         · exact ⟨r, Or.inr (Or.inr rfl), rfl⟩
       · rintro ⟨x, (rfl | rfl | rfl), rfl⟩
-        · left; exact congr_conj_apply e v
-        · right; left; exact congr_conj_apply e ξ
+        · left; exact congr_conj_eq e v
+        · right; left; exact congr_conj_eq e ξ
         · right; right; rfl
     rw [hY, Subgroup.card_map_of_injective (MulAut.congr e).injective]
     exact h.card_Y
   · obtain ⟨C, hCΘ, htC, hξC, hCc, hCcard, hsq, hcm⟩ := h.rank5
     refine ⟨C.map (MulAut.congr e).toMonoidHom, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · exact (Subgroup.map_mono hCΘ).trans (map_thetaSub_le e t r)
-    · exact ⟨_, htC, congr_conj_apply e t⟩
-    · exact ⟨_, hξC, congr_conj_apply e ξ⟩
+    · exact ⟨_, htC, congr_conj_eq e t⟩
+    · exact ⟨_, hξC, congr_conj_eq e ξ⟩
     · rintro _ ⟨c, hc, rfl⟩
       rw [mem_centralizer_singleton_iff]
       have := mem_centralizer_singleton_iff.1 (hCc hc)
       show MulAut.congr e c * MulAut.conj (e ξ) = MulAut.conj (e ξ) * MulAut.congr e c
-      rw [← congr_conj_apply e ξ, ← map_mul, ← map_mul, this]
+      rw [← congr_conj_eq e ξ, ← map_mul, ← map_mul, this]
     · rw [Subgroup.card_map_of_injective (MulAut.congr e).injective]
       exact hCcard
     · rintro _ ⟨c, hc, rfl⟩

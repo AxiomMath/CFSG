@@ -75,7 +75,7 @@ theorem closure_dSet (h : Hyp X S) : Subgroup.closure (dSet S) = ⊤ := by
 
 theorem eq_bot_of_normal_isPGroup (h : Hyp X S) (N : Subgroup X) (hN : N.Normal)
     (h2 : IsPGroup 2 N) : N = ⊥ := by
-  have hle : N ≤ CFSG.pCore 2 X := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN h2
+  have hle : N ≤ CFSG.pCore 2 X := SteinbergCC.le_pCore_of_normal_of_isPGroup hN h2
   rw [h.two] at hle
   exact le_bot_iff.mp hle
 

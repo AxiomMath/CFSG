@@ -66,7 +66,7 @@ private theorem leviM_le_closure_rootElements_ext
   · intro g hg
     have hroot : -Pi.single (e j) 1 ∈ D.roots :=
       Or.inl ⟨(coxeterMatrix D.isFiniteType).toCoxeterSystem.simple (e j), e j, by
-        rw [weylAction_simple, reflection_single_self (D.isFiniteType.apply_self (e j))]⟩
+        rw [weylAction_simple, reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag (e j))]⟩
     obtain ⟨c, hc⟩ := ((hpar (-Pi.single (e j) 1) hroot).1 g).mp hg
     rw [← hc]
     refine Subgroup.subset_closure ⟨-Pi.single j 1, ?_, c, ?_⟩

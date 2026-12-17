@@ -4,6 +4,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma66
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WreathSq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WreathS
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -39,7 +41,7 @@ theorem lemma67 (hZ : Fin76bNotZ2A6) (hBD : Fin76bBetaData)
       (hconf.econfig.le.trans hcfg.T₀_le (mem_subgroupOf.1 hd').1))
   have hDKN : ∀ d ∈ DK, (QuotientGroup.mk d : ↥K ⧸ fusionOddCore ↥K) ∈ N₁ ⊔ N₂ := by
     intro d hd'
-    apply commutator_le_of_index_two hidx
+    apply Wreathed.BrauerWong.commutator_le_of_index_two hidx
     have := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (fusionOddCore ↥K)) 1
     rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
     exact this ⟨d, hDK hd', rfl⟩

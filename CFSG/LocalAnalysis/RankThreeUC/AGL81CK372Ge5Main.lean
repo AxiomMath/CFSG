@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36ODCCent
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporPairs
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -54,7 +55,7 @@ theorem kFactThreeSevenTwoGe5_holds : KFactThreeSevenTwoGe5 :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
     CFSG.LocalAnalysis.UniquenessCase.UCK.k315Spor_holds
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicP2Table_holds
 
 end Holds

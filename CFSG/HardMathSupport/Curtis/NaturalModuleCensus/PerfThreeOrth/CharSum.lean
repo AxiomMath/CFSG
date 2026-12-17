@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedRestrict
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -15,24 +17,14 @@ variable {K : Type} [Field K]
 open scoped Classical in
 noncomputable def chi (a : K) : ℤ := if a = 0 then 1 else -1
 
-theorem eq_zero_or_eq_one_of_natCard_eq_two [Finite K] (hK : Nat.card K = 2) (a : K) :
-    a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : ({0, 1} : Finset K).card = Fintype.card K := by
-    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK]
-  have h := Finset.eq_univ_of_card _ hc
-  have ha : a ∈ ({0, 1} : Finset K) := h ▸ Finset.mem_univ a
-  simpa using ha
-
 theorem chi_zero : chi (0 : K) = 1 := by simp [chi]
 
 theorem chi_of_ne_zero {a : K} (ha : a ≠ 0) : chi a = -1 := by simp [chi, ha]
 
 theorem chi_add [Finite K] [CharP K 2] (hK : Nat.card K = 2) (a b : K) :
     chi (a + b) = chi a * chi b := by
-  rcases eq_zero_or_eq_one_of_natCard_eq_two hK a with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK b with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK a with rfl | rfl <;>
+    rcases eq_zero_or_one_of_card_two hK b with rfl | rfl
   · simp [chi_zero]
   · simp [chi_zero]
   · simp [chi_zero]

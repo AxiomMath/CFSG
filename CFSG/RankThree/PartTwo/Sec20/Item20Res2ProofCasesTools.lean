@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofSL3
 import CFSG.Quasithin.EmptyFaithful.SBc8Transfer
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_coords_fixed {K P : Subgroup G} {F : Type} [Field F] [Fintype F] 
     obtain ⟨p, hp, hpu⟩ := h
     have hfix := hx p (Subgroup.mem_subgroupOf.mp hp)
     have hu' : u = g⁻¹ * α p * g := by rw [hpu]; group
-    rw [hu', Res2.mulVec_mul_mul, Res2.mulVec_inv_mulVec, hfix]
+    rw [hu', Res2.mulVec_mul_mul, Quasithin.Vol2.KGNat.g_ginv_mulVec, hfix]
   obtain ⟨h1, h2⟩ := coords_eq_zero_of_unitriangular_fixed hU
   have hline := Res2.eq_smul_e0 h1 h2
   have hk' : ((g⁻¹ * α k * g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
@@ -66,12 +67,12 @@ theorem exists_coords_fixed {K P : Subgroup G} {F : Type} [Field F] [Fintype F] 
       (((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) =
         ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x := by
     rw [hline, mulVec_smul, hk']
-  rw [Res2.mulVec_mul_mul, Res2.mulVec_inv_mulVec] at this
+  rw [Res2.mulVec_mul_mul, Quasithin.Vol2.KGNat.g_ginv_mulVec] at this
   calc (α k : Matrix (Fin 3) (Fin 3) F) *ᵥ x
       = (g : Matrix (Fin 3) (Fin 3) F) *ᵥ (((g⁻¹ : SpecialLinearGroup (Fin 3) F) :
           Matrix (Fin 3) (Fin 3) F) *ᵥ ((α k : Matrix (Fin 3) (Fin 3) F) *ᵥ x)) :=
-        (Res2.mulVec_inv_mulVec g _).symm
-    _ = x := by rw [this, Res2.mulVec_inv_mulVec]
+        (Quasithin.Vol2.KGNat.g_ginv_mulVec g _).symm
+    _ = x := by rw [this, Quasithin.Vol2.KGNat.g_ginv_mulVec]
 
 omit [Finite G] in
 theorem omegaOneCenterOf_eq_zTwenty (T : Subgroup G) :
@@ -80,14 +81,14 @@ theorem omegaOneCenterOf_eq_zTwenty (T : Subgroup G) :
   · rw [CFSG.Quasithin.omegaOneCenterOf, CFSG.Quasithin.omegaOneOf, Subgroup.closure_le]
     rintro z ⟨⟨hzT, hzc⟩, hz2⟩
     refine ⟨⟨z, hzT⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff]
+    rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff]
     refine ⟨Subgroup.mem_center_iff.mpr fun t => Subtype.ext ?_, Subtype.ext (by simpa using hz2)⟩
     exact Subgroup.mem_centralizer_iff.mp hzc t t.2
   · intro z hz
     obtain ⟨hzT, hzc⟩ := mem_and_commute_of_mem_zTwenty hz
     have hz2 : z ^ 2 = 1 := by
       obtain ⟨w, hw, rfl⟩ := hz
-      rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hw
+      rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hw
       have := congrArg Subtype.val hw.2
       simpa using this
     exact Subgroup.subset_closure ⟨⟨hzT, Subgroup.mem_centralizer_iff.mpr fun t ht => hzc t ht⟩,
@@ -114,7 +115,7 @@ theorem sTwenty_eq_of_vstab {K T M N : Subgroup G}
   have hTM : T ≤ M := hTsyl.le
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := hTM.trans hMK
   have hKTM : KT ≤ M := sup_le hKM hTM
-  have hQT : Q ≤ T := pCoreOf_le_of_isSylowOf (hTsyl.of_le le_sup_right hKTM)
+  have hQT : Q ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hTsyl.of_le le_sup_right hKTM)
   have hQN : Q ≤ N := hQT.trans hTN
   have hKTQ : KT ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 KT
@@ -136,7 +137,7 @@ theorem sTwenty_eq_of_vstab {K T M N : Subgroup G}
   have hQKO : ∀ x ∈ Q, x ∈ K → x ∈ CFSG.Open.pCoreOf 2 K := by
     intro x hxQ hxK
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_right : Q ⊓ K ≤ K)
-      (fun k hk => mem_normalizer_inf_of_mem (hKTQ (hKKT hk)) (Subgroup.le_normalizer hk))
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKTQ (hKKT hk)) (Subgroup.le_normalizer hk))
       (hQ2.to_le inf_le_left) ⟨hxQ, hxK⟩
   have hOKN : CFSG.Open.pCoreOf 2 K ≤ N := by
     refine (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -215,7 +216,7 @@ theorem sTwenty_eq_of_vstab {K T M N : Subgroup G}
       exact N.mul_mem hyN (N.inv_mem (hQN ho))
     have hαkl : α ⟨k, hk⟩ ∈ lstab F := hIl ⟨⟨k, hk⟩, Subgroup.mem_subgroupOf.mpr ⟨hk, hkN⟩, rfl⟩
     have hkKu : k ∈ Subgroup.normalizer (Ku : Set G) := by
-      apply Sec20.mem_normalizer_of_map_conj_le
+      apply Sec21.Item2113Proof.mem_normalizer_of_map_le
       rintro _ ⟨x, hx, rfl⟩
       have hxK := hKuK hx
       have hkx : k * x * k⁻¹ ∈ K := K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk)
@@ -227,7 +228,7 @@ theorem sTwenty_eq_of_vstab {K T M N : Subgroup G}
       rw [he]
       exact conj_mem_urad hαkl ((hmemKu x hxK).mp hx)
     have hoKu : o ∈ Subgroup.normalizer (Ku : Set G) := by
-      apply Sec20.mem_normalizer_of_map_conj_le
+      apply Sec21.Item2113Proof.mem_normalizer_of_map_le
       rintro _ ⟨x, hx, rfl⟩
       have hxK := hKuK hx
       have hox : o * x * o⁻¹ ∈ K :=
@@ -275,11 +276,11 @@ theorem sTwenty_eq_of_vstab {K T M N : Subgroup G}
       obtain ⟨k₀, rfl⟩ := hαs h
       have hk₀Y1 : (k₀ : G) ∈ Y1 := ⟨hKKT k₀.2, hK0 k₀ hh⟩
       have hk₀R' : (k₀ : G) ∈ Subgroup.normalizer (R' : Set G) :=
-        mem_normalizer_inf_of_mem
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
           (Subgroup.inf_normalizer_le_normalizer_sup R Q
             ⟨CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y1 hk₀Y1, hKTQ (hKKT k₀.2)⟩)
           (Subgroup.le_normalizer k₀.2)
-      apply Sec20.mem_normalizer_of_map_conj_le
+      apply Sec21.Item2113Proof.mem_normalizer_of_map_le
       rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
       refine ⟨k₀ * x * k₀⁻¹, ?_, by simp⟩
       refine Subgroup.mem_subgroupOf.mpr ?_
@@ -306,10 +307,10 @@ theorem sTwenty_eq_of_vstab {K T M N : Subgroup G}
       obtain ⟨k₀, hk₀, rfl⟩ := hvI hh
       have hk₀KN : (k₀ : G) ∈ K ⊓ N := Subgroup.mem_subgroupOf.mp hk₀
       have hk₀S : (k₀ : G) ∈ Subgroup.normalizer ((S ⊓ K : Subgroup G) : Set G) :=
-        mem_normalizer_inf_of_mem
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
           (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ ⟨hKKT hk₀KN.1, hk₀KN.2⟩)
           (Subgroup.le_normalizer hk₀KN.1)
-      apply Sec20.mem_normalizer_of_map_conj_le
+      apply Sec21.Item2113Proof.mem_normalizer_of_map_le
       rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
       refine ⟨k₀ * x * k₀⁻¹, ?_, by simp⟩
       refine Subgroup.mem_subgroupOf.mpr ?_
@@ -338,7 +339,7 @@ theorem false_of_sTwenty_eq_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     obtain ⟨h1, h2, h3⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hTKT
     exact ⟨h1, h2, h3⟩
   have hST : sTwenty M N c T ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le (le_inf le_sup_right hTN)
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le (le_inf le_sup_right hTN)
       (inf_le_left.trans (sup_le hKM hT.sylow.le)))
   apply hcore T hsyl hST
   rw [omegaOneCenterOf_eq_zTwenty]

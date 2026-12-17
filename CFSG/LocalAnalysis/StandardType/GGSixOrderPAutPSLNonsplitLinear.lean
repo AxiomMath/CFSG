@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import Mathlib
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -49,14 +50,6 @@ section Decomp
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 
-theorem commute_aeval {A : Type*} [Ring A] [Algebra K A] {a b : A} (h : Commute a b)
-    (P : K[X]) : Commute (aeval a P) b := by
-  induction P using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add]; exact hp.add_left hq
-  | monomial n c =>
-    rw [aeval_monomial]
-    exact (Algebra.commute_algebraMap_left c b).mul_left (h.pow_left n)
-
 theorem exists_irreducible_ker_ne_bot [FiniteDimensional K V] {ℓ : ℕ} (hℓ : ℓ.Prime)
     {e : Module.End K V} (he : e ^ ℓ = 1) (he1 : e ≠ 1) :
     ∃ g : K[X], Irreducible g ∧ g ∣ cyclotomic ℓ K ∧ LinearMap.ker (aeval e g) ≠ ⊥ := by
@@ -70,7 +63,7 @@ theorem exists_irreducible_ker_ne_bot [FiniteDimensional K V] {ℓ : ℕ} (hℓ 
       have h1 := congrArg (aeval e) (cyclotomic_prime_mul_X_sub_one K ℓ)
       rw [map_mul, map_sub, aeval_X, map_one, map_sub, map_pow, aeval_X, map_one, he,
         sub_self] at h1
-      rw [← (commute_aeval (Commute.sub_right (Commute.refl e) (Commute.one_right e))
+      rw [← (GH74.GLS.Stage2.OddAut.commute_aeval (Commute.sub_right (Commute.refl e) (Commute.one_right e))
         (cyclotomic ℓ K)).eq, h1]
     refine sub_eq_zero.mp (LinearMap.ext fun v => ?_)
     obtain ⟨w, rfl⟩ := hsurj v
@@ -178,7 +171,7 @@ theorem exists_rank_of_aeval_eq_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (�
     intro x hx l
     obtain ⟨P, rfl⟩ := AdjoinRoot.mk_surjective l
     rw [hφmk]
-    exact (commute_aeval hx.symm P).symm
+    exact (GH74.GLS.Stage2.OddAut.commute_aeval hx.symm P).symm
   let toL : ∀ x : Module.End K W, Commute x e₁ → Module.End (AdjoinRoot g) W := fun x hx =>
     { toFun := x
       map_add' := x.map_add
@@ -318,5 +311,32 @@ theorem exists_ne_one_of_le_finrank {ℓ : ℕ} (hℓ : ℓ.Prime)
 end Rank
 
 end OrdPNS
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggK1Dm_ordQ_eq_one {K : Type} [Field K] [Finite K] {p nf : ℕ} (_hp : p.Prime)
+    (h1 : p ∣ 2 ^ nf - 1) (hK : Nat.card K = 2 ^ nf) : OrdPNS.ordQ K p = 1 := by
+  have hle : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
+  have hcast : ((Nat.card K : ℕ) : ZMod p) = 1 := by
+    rw [hK]
+    have hz : ((2 ^ nf - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ p).mpr h1
+    rw [Nat.cast_sub hle, Nat.cast_one] at hz
+    exact sub_eq_zero.mp hz
+  rw [OrdPNS.ordQ_def, hcast, orderOf_one]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open Polynomial
+
+public theorem ggK1Dm_natDegree_eq_one {K : Type} [Field K] [Finite K] {p nf : ℕ} (hp : p.Prime)
+    (hpK : (p : K) ≠ 0) (h1 : p ∣ 2 ^ nf - 1) (hK : Nat.card K = 2 ^ nf) {h : K[X]}
+    (hirr : Irreducible h) (hgd : h ∣ cyclotomic p K) : h.natDegree = 1 := by
+  rw [OrdPNS.natDegree_eq_ordQ hp hpK hirr hgd, ggK1Dm_ordQ_eq_one hp h1 hK]
 
 end CFSG.StandardType

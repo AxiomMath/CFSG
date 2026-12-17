@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111CVertA
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem noVc_of_autM12_right [Finite Z]
     have := Nat.mul_le_mul h2 (Nat.le_of_lt_succ (not_le.mp hlt))
     omega
   have hN4 : Nat.card ↥(V ⊓ N) ≤ 4 := card_inf_le_of_mulEquiv eN
-    (mul_self_eq_one_of_isElemAbelian hVe) (by rw [Nat.card_eq_fintype_card]; decide)
+    (SimsF5.atElem_sq hVe) (by rw [Nat.card_eq_fintype_card]; decide)
   obtain ⟨u, huV, huθ, huN⟩ : ∃ u ∈ V, θ u = 1 ∧ u ∉ N := by
     by_contra hno
     push Not at hno

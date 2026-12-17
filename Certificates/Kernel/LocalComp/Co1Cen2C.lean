@@ -6,6 +6,7 @@ public import Certificates.Kernel.Co1B.C2047
 public import CFSG.Certificates.Kernel.LocalCompCo1PWSound
 public import CFSG.Certificates.Kernel.Co1Seven.CenSound
 public import CFSG.Certificates.Kernel.SporSch.Co1MatWSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -22,9 +23,6 @@ open CertificateChecks.KernelCo1B.C2047 (IC QM RK iotaC_u qRows_get qRows_len gt
   root_getD roots_len)
 open CFSG.KC.Co1B (mulWK)
 
-theorem mulU (X Y : Nat) : mul (unpack 24 24 X) (unpack 24 24 Y) = unpack 24 24 (mulWK X Y) :=
-  CFSG.KS.SporSch.M24.mul_unpackW X Y
-
 theorem q_eq (h : allN 11 (fun l => Nat.beq (G.M (3 + l)) (QM l)) = true) :
     twoCQRows = (List.range 11).map fun l => unpack 24 24 (G.M (3 + l)) := by
   apply List.ext_getElem (by simp [qRows_len])
@@ -33,9 +31,6 @@ theorem q_eq (h : allN 11 (fun l => Nat.beq (G.M (3 + l)) (QM l)) = true) :
   have hq := qRows_get hl'
   rw [List.getElem?_eq_getElem hl, Option.getD_some] at hq
   rw [hq, List.getElem_map, List.getElem_range, Nat.eq_of_beq_eq_true (MatL.allN_iff.1 h l hl')]
-
-theorem map_range11 {α : Type} (f : Nat → α) :
-    (List.range 11).map f = [f 0, f 1, f 2, f 3, f 4, f 5, f 6, f 7, f 8, f 9, f 10] := rfl
 
 theorem map_range14 {α : Type} (f : Nat → α) : (List.range 14).map f =
     [f 0, f 1, f 2, f 3, f 4, f 5, f 6, f 7, f 8, f 9, f 10, f 11, f 12, f 13] := rfl
@@ -48,7 +43,7 @@ theorem base_eq : co1Cen2CBase = (List.range 14).map fun i => unpack 24 24 (G.M 
   have hb : PB = SB := rfl
   unfold co1Cen2CBase
   rw [aR_u, bR_u, iotaC_u, q_eq h3, ha, hb, ← h0, ← h1, ← h2]
-  simp only [map_range11, map_range14, Nat.reduceAdd]
+  simp only [CFSG.map_range11, map_range14, Nat.reduceAdd]
 
 theorem glob_eq : dag co1Cen2CBase (co1Cen2CGlobal.map decWord) =
     (rowsOf G.M G.N, rowsOf G.MI G.N, true) := dagWK_sound base_eq kG
@@ -163,7 +158,7 @@ theorem scan_ok : co1QcScanOK QTree.pts (unpack 24 24 IC)
     rw [← unpackR_eq_unpack (CertificateChecks.KernelCo1B.C2047.QT.P i), CFSG.KC.Co1F2.validRows_unpackR, unpackR_eq_unpack,
       Bool.true_and, List.any_map]
     unfold scanPt at h
-    simp only [Function.comp_def, commR, mulU, ← MatL.unpack_idM]
+    simp only [Function.comp_def, commR, CFSG.KS.SporSch.M24.mul_unpackW, ← MatL.unpack_idM]
     exact h
 
 theorem check : co1Cen2CCheck co1Cen2CGlobal co1Cen2CS1 co1Cen2CS2 co1Cen2CD1 co1Cen2CD2

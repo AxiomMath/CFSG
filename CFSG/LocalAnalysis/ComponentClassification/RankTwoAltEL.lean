@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -339,7 +341,7 @@ omit [Finite G] in
 omit [Finite G] in
 include hn in
 theorem isQuasisimple_LE : CFSG.Open.IsQuasisimple np.LE :=
-  Lemma22.isQuasisimple_of_mulEquiv (np.LEEquiv hn).symm
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (np.LEEquiv hn).symm
     (CatalogueBAlternating.alternating_quasisimple (by simp; omega))
 
 theorem normalizer_inf_le_normalizer_LE :
@@ -354,7 +356,7 @@ theorem normalizer_inf_le_normalizer_LE :
         normalizer (A : Set G)) = ⟨np.wE hn, le_normalizer (np.wE_mem hn)⟩ * ⟨x, hxN⟩ from
       Subtype.ext hxw.symm)
     rwa [map_mul, map_mul, np.ψA_wE hn] at h
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro ℓ hℓ
   obtain ⟨hℓA, hℓS⟩ := np.mem_LE_iff.mp hℓ
   have hmem : x * ℓ * x⁻¹ ∈ A := (mem_normalizer_iff.mp hxN ℓ).mp hℓA
@@ -547,7 +549,7 @@ theorem false_of_le_centralizer_LE (hBL : rightConjugate A g ≤ centralizer (np
     have h1 : (⟨x, le_normalizer hxB⟩ * ⟨x, le_normalizer hxB⟩ :
         normalizer (B : Set G)) = 1 := np.injB (mul_mem hxB hxB) (one_mem _) (by
       rw [map_mul, hxe, map_one np.ψB, ← sq]
-      exact PresentationLocal.swap_mul_swap_sq_eq_one (fourEmb_ne 0 _ le_rfl)
+      exact swap_mul_swap_sq (fourEmb_ne 0 _ le_rfl)
         (fourEmb_ne 0 _ (by norm_num)) (fourEmb_ne 1 _ le_rfl) (fourEmb_ne 1 _ (by norm_num)))
     exact congrArg Subtype.val h1
   have hxnR : x ∉ R := by
@@ -576,7 +578,7 @@ theorem not_normal_LE :
   have hBC := np.B_le_centralizer_W hn hc
   have hBN : rightConjugate A g ≤ normalizer (np.LE : Set G) := by
     intro b hb
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro ℓ hℓ
     exact hN.conj_mem ⟨ℓ, np.LE_le_centralizer hn hℓ⟩ hℓ ⟨b, hBC hb⟩
   exact np.false_of_le_centralizer_LE hn hc (np.le_centralizer_of_le_normalizer_LE hn hBN)

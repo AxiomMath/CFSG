@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 
 public section
 

@@ -52,8 +52,8 @@ theorem exists_g2_pair [Finite K] (hK : Odd (Nat.card K)) {a : Fin Tag.G2.rank �
         (g2Mul h K).range = rootSpan .G2 K (rootCharKernel a) := fun α β h hS => by
     refine ⟨α, β, h, ?_⟩
     obtain ⟨hα, hβ⟩ := g2_pair_isRoot h
-    rw [hS, g2Mul, MonoidHom.noncommCoprod_range, range_rootSL2_of_isRoot hα,
-      range_rootSL2_of_isRoot hβ]
+    rw [hS, g2Mul, MonoidHom.noncommCoprod_range, ComponentClassification.ExcSelector.range_rootSL2_eq hα,
+      ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
   rcases hcases with rfl | h | h | h
   · exact absurd rfl ha1
   · exact key _ _ (Or.inl ⟨rfl, rfl⟩)
@@ -110,7 +110,7 @@ theorem exists_involution_transport [Finite K] (hK : Odd (Nat.card K)) {t : ModG
   have hXK := map_baseChangeGL_toralCentralizer (algebraMap K L) b
   rw [hab] at hXK
   have hdb : baseChangeGL (algebraMap K L) (rootDiagUnit .G2 b) = rootDiagUnit .G2 a := by
-    rw [baseChangeGL_rootDiagUnit, hab]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hab]
   have hAt : (adjointGroup .G2 K ⊓ Subgroup.centralizer {t}).map (baseChangeGL (algebraMap K L)) =
       (adjointGroup .G2 K).map (baseChangeGL (algebraMap K L)) ⊓
         Subgroup.centralizer {baseChangeGL (algebraMap K L) t} := by
@@ -138,13 +138,6 @@ theorem exists_involution_transport [Finite K] (hK : Odd (Nat.card K)) {t : ModG
   · change h * baseChangeGL (algebraMap K L) t * h⁻¹ = _
     rw [hhx, hdb]
 
-theorem ringChar_ne_two_of_odd_card [Finite K] (hK : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  intro h2
-  have : Fintype K := Fintype.ofFinite K
-  have h := (FiniteField.even_card_iff_char_two (F := K)).1 h2
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff] at hK
-  omega
-
 theorem exists_corresponding_subgroup {M' : Type*} [Group M'] {M : Type*} [Group M]
     {ψ ι : M →* M'} (hψ : Function.Injective ψ) (hι : Function.Injective ι) {Y Z : Subgroup M}
     (himg : Y.map ψ = Z.map ι) {R : Subgroup M} (hR : R ≤ Y) :
@@ -169,7 +162,7 @@ theorem g2_involution_largePrime [Finite K] (hK : Odd (Nat.card K)) {t : ModGL .
     (hU2 : IsPGroup 2 U) (hPU : ∀ x ∈ P, ∀ u ∈ U, x * u * x⁻¹ ∈ U) :
     ∀ x ∈ P, ∀ u ∈ U, x * u = u * x := by
   obtain ⟨b, L, _, ψ, ι, hb, hb1, hψ, hι, himg, -⟩ := exists_involution_transport hK ht ht2 ht1
-  have hK2 := ringChar_ne_two_of_odd_card hK
+  have hK2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   obtain ⟨α, β, h, hS⟩ := exists_g2_pair hK hb hb1
   obtain ⟨P₀, hP₀X, hP₀, ⟨eP⟩⟩ := exists_corresponding_subgroup hψ hι himg hP
   obtain ⟨U₀, hU₀X, hU₀, ⟨eU⟩⟩ := exists_corresponding_subgroup hψ hι himg hU

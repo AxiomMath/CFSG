@@ -4,36 +4,31 @@ module
 public import CFSG.Sporadic.HNOddCore.SylABase
 
 public import CFSG.Sporadic.HNOddCore.FourPair
-public import CFSG.Sporadic.HNOddCore.PCheck
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.PCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.QCheck
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.HNOddCore.QCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
-public import CFSG.Sporadic.HNSchreier.SylowCheck
+import Certificates.Kernel.Sporadic.OddCore.HN2088
+public import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -75,7 +70,7 @@ theorem p_parts :
     (List.range 16384).countP (fun k => peq 800 (pcomp 800
       (pEnum InvData.pgenPerms InvData.parRecs)[k]! (pEnum InvData.pgenPerms InvData.parRecs)[k]!)
         (pid 800)) = 880 := by
-  have h := CFSG.Sporadic.HNOddCore.Native.sylow_cert
+  have h := CertificateChecks.KernelSpor.HN2088.facts2088
   unfold CFSG.Sporadic.HNOddCore.Native.sylowChecks sylowChecksE sylowChecksH at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, -⟩,
@@ -161,10 +156,10 @@ theorem prep_pE :
     by_cases hk0 : k = 0
     · subst hk0
       rw [liftC_zero, map_one]
-      exact prep_of_peq_right p_parts.2.2.2.2.2.2.1 prep_pid
+      exact CFSG.ONSchreier.prep_of_peq p_parts.2.2.2.2.2.2.1 prep_pid
     · obtain ⟨hpar, hlab, heq⟩ := p_parts.2.2.2.2.2.2.2.1 k hk (Nat.pos_of_ne_zero hk0)
       rw [liftC_succ hk (Nat.pos_of_ne_zero hk0), map_mul]
-      exact prep_of_peq_right heq (prep_pcomp (prep_pg hlab) (ih _ hpar (by omega)))
+      exact CFSG.ONSchreier.prep_of_peq heq (prep_pcomp (prep_pg hlab) (ih _ hpar (by omega)))
 
 theorem ePerm_eq
     {k : ℕ} (hk : k < 16384) : ePerm k = rho4 (liftC k) := by
@@ -192,7 +187,7 @@ theorem ePerm_mem :
 
 theorem Pbar_subset :
     (Pbar : Set (Perm (Fin 800))) ⊆ Set.range fun k : Fin 16384 => ePerm k := by
-  refine closure_subset_of_mul_mem (T := Set.range fun k : Fin 16384 => ePerm k)
+  refine closure_subset_of_left (T := Set.range fun k : Fin 16384 => ePerm k)
     ⟨0, show ePerm 0 = 1 by rw [ePerm_eq (by norm_num), liftC_zero, map_one]⟩ ?_
   rintro _ ⟨g, rfl⟩ _ ⟨k, rfl⟩
   obtain ⟨hlt, hp⟩ := p_parts.2.2.2.2.2.2.2.2.2.1 g g.2 k k.2

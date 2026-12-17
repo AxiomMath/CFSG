@@ -117,7 +117,7 @@ theorem shear_abs (hodd : Odd (Nat.card F₀)) (h3 : 3 ≤ Nat.card F₀) {Y S :
       show ((φ.symm v : ↥Y) : M) * ((φ.symm v : ↥Y) : M) = 1
       exact congrArg Subtype.val this
     have hV₂2 : IsPGroup 2 ↥V₂ := IsPGroup.of_card (n := 2) (by rw [hV₂card]; norm_num)
-    obtain ⟨k, hkY, hk⟩ := Thm1.exists_conj_le_of_isSylowOf hS hV₂Y hV₂2
+    obtain ⟨k, hkY, hk⟩ := U1a.exists_mem_conj_le hS hV₂Y hV₂2
     have hIn : ∀ y ∈ (oResidual 2 ↥Y).map Y.subtype, k⁻¹ * y * k ∈
         (oResidual 2 ↥Y).map Y.subtype := by
       rintro _ ⟨u, hu, rfl⟩

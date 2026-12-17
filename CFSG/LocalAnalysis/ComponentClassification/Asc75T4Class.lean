@@ -57,7 +57,7 @@ theorem trans {a b c : G} (hab : Linked (rightConjugate Q a) (rightConjugate Q b
   have hXc := coversLayer_zpowers_of_linked hS.tight (Ne.symm hBC) hbc.symm htK ht2
   have hXc' := centralizer_zpowers_ne_top hS.tight hS.proper (twoPrimeLayerIn_le _ htK)
     (orderOf_eq_prime (hE t htE) ht1')
-  rcases hS.star a c _ (isPGroup_zpowers_of_pow_eq_one ht2) hXc' hXa hXc with h | h
+  rcases hS.star a c _ (HSFLit.Sec8.isPGroup_zpowers_of_pow ht2) hXc' hXa hXc with h | h
   · rw [h]
     exact Linked.refl _
   · exact h

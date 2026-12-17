@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8LayNorm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23ExU29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,11 +46,11 @@ theorem oddCoreOf_centralizer_u_le_sigmaStarNorm (hc : P23Cfg n Y R S t K' W u e
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hut
     · exact ue_comm_u hc
   have hAN : A ≤ Subgroup.normalizer (Q : Set Y) := fun a ha => mem_normalizer_oddCoreOf (hAC ha)
-  have hcompl : ¬ 2 ∣ Nat.card Q := (odd_natCard_oddCoreOf _).not_two_dvd_nat
+  have hcompl : ¬ 2 ∣ Nat.card Q := (Asc77.oddCoreOf_odd_natCard _).not_two_dvd_nat
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane 2
     Nat.prime_two A Q (fun m => Subtype.ext (by simpa [pow_two] using hA.2 m m.2)) hA.1 hcompl hAN
   refine hgen.le.trans (iSup_le fun m => iSup_le fun hm => inf_le_right.trans ?_)
-  rcases C25Y.mem_closure_pair hz.sq (ue_sq hc) hue_t.symm m.2 with h | h | h | h
+  rcases mem_closure_pair_of_comm hz.sq (ue_sq hc) hue_t.symm m.2 with h | h | h | h
   · exact absurd (Subtype.ext h) hm
   · rw [h]
     exact R56.centralizer_t_le_sigmaStarNorm hc

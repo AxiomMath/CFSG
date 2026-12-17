@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofMono
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofCoreDefs
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -126,23 +130,17 @@ theorem mem_inndiagPi_iff_pglConj (β : MulAut (projImage (slPi π 3 (p ^ f) K))
 theorem conj_range_normal :
     ((MulAut.conj : projImage (slPi π 3 (p ^ f) K) →*
       MulAut (projImage (slPi π 3 (p ^ f) K))).range).Normal :=
-  ⟨fun _ ⟨w, hw⟩ g => ⟨g w, by rw [← hw, Res423Two.mulAut_mul_conj_mul_inv]⟩⟩
+  ⟨fun _ ⟨w, hw⟩ g => ⟨g w, by rw [← hw, mul_conj_mul_inv]⟩⟩
 
 end Conj
 
 section Std
 
-theorem diagUnits_one' : diagUnits (1 : Kˣ) 1 1 = 1 := by
-  apply Units.ext
-  rw [coe_diagUnits, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [diagonal]
-
 @[expose] noncomputable def stdDiag (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
     rootsOfUnity 3 K × rootsOfUnity 3 K →* glPi π 3 (p ^ f) K where
   toFun st := ⟨diagUnits 1 (st.1 : Kˣ) (st.2 : Kˣ), diagUnits_mem_glPi hK (one_mem _)
     (cube_root_mem_qSubPi hq st.1.2) (cube_root_mem_qSubPi hq st.2.2)⟩
-  map_one' := Subtype.ext diagUnits_one'
+  map_one' := Subtype.ext Sec12.KS128Move.diagUnits_one
   map_mul' st st' := Subtype.ext (by
     simp only [Prod.fst_mul, Prod.snd_mul, Subgroup.coe_mul, diagUnits_mul, mul_one])
 
@@ -258,7 +256,7 @@ theorem typeOne_stdPlane (hq2 : 2 < p ^ f) {st : rootsOfUnity 3 K × rootsOfUnit
     rw [map_mul, map_mul, map_inv, map_mul, mul_comm (GeneralLinearGroup.det
       (g : GL (Fin 3) K)), mul_assoc, mul_inv_cancel, mul_one] at h1
     have h2 : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) l) = l ^ 3 :=
-      Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
+      Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
     rw [h2] at h1
     exact mul_eq_right.mp h1.symm
   have hsc3 : GeneralLinearGroup.scalar (Fin 3) l ^ 3 = 1 := by
@@ -410,9 +408,6 @@ theorem exists_block_of_rowcol (hK : PiField π p f K) (hq : ModThree π (p ^ f)
 @[expose] def blockSet (π : Bool) (q : ℕ) (K : Type) [Field K] : Set (GL (Fin 3) K) :=
   {X | ∃ m : Fin 3, ∃ B ∈ slPi π 2 q K, X = cyc m * blockHom B * (cyc m)⁻¹}
 
-theorem exists_ne_ne : ∀ i j : Fin 3, i ≠ j → ∃ m : Fin 3, m ≠ i ∧ m ≠ j := by
-  decide
-
 theorem slPi_true_le_closure (hK : PiField true p f K) (hq : ModThree true (p ^ f)) :
     slPi true 3 (p ^ f) K ≤ Subgroup.closure (blockSet true (p ^ f) K) := by
   intro g hg
@@ -432,7 +427,7 @@ theorem slPi_true_le_closure (hK : PiField true p f K) (hq : ModThree true (p ^ 
   refine SpecialLinearGroup.diagonal_transvection_induction' (fun N =>
     SpecialLinearGroup.toGL N ∈ Subgroup.closure (blockSet true (p ^ f) K)) M ?_ ?_ ?_
   · intro i j hij c hc
-    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne i j hij
+    obtain ⟨m, hmi, hmj⟩ := exists_third i j hij
     refine hgen _ m (fun l => ?_) (fun l => ?_)
     · simp [SpecialLinearGroup.diag2n, Matrix.diagonal_apply, Matrix.one_apply, hmi, hmj]
     · by_cases hl : l = m
@@ -440,7 +435,7 @@ theorem slPi_true_le_closure (hK : PiField true p f K) (hq : ModThree true (p ^ 
         simp [SpecialLinearGroup.diag2n, hmi, hmj]
       · simp [SpecialLinearGroup.diag2n, hl]
   · intro i j hij a
-    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne i j hij
+    obtain ⟨m, hmi, hmj⟩ := exists_third i j hij
     refine hgen _ m (fun l => ?_) (fun l => ?_)
     · simp [SpecialLinearGroup.transvection, Matrix.transvection, Matrix.add_apply, Ne.symm hmi]
     · simp [SpecialLinearGroup.transvection, Matrix.transvection, Matrix.add_apply, Ne.symm hmj]

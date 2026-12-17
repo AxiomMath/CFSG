@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143FE
 public import CFSG.Quasithin.EmptyFaithful.S143FA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem lemma_14_3_18_b : S143.Lemma14318b := by
   exact
     { t_mem := htT
       t_nmem := htRQ
-      A_elem := ⟨⟨⟨fun a b => Subtype.ext (S143.mul_comm_of_sq_eq_one
+      A_elem := ⟨⟨⟨fun a b => Subtype.ext (comm_of_sq
         (fun x hx => c.sq_Ac hrW hrV hr2 hx) a.2 b.2)⟩⟩, fun x hx => by
           rw [sq]; exact c.sq_Ac hrW hrV hr2 hx⟩
       A_card := c.card_Ac hrW hrV hr2

@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.W67.Section6.Basic
 public import CFSG.Walter.W67.Section6.Core61
 public import CFSG.Walter.W67.Section6.R1512
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -107,8 +111,8 @@ theorem E_le_normalizer_K'
   by_cases h3 : 3 < s.p ^ (s.f / Nat.card X)
   · rw [hK'X h3]
     intro e he
-    exact mem_normalizer_inf (s.fr.E_le_normalizer_K he)
-      (Huppert.normalizer_le_normalizer_centralizer X (E_le_normalizer s hXE he))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (s.fr.E_le_normalizer_K he)
+      (normalizer_le_centralizer_normalizer X (E_le_normalizer s hXE he))
   · have hp3 : 3 ≤ s.p := by
       have := (Fact.out : s.p.Prime).two_le
       have := s.p_ne_two
@@ -147,7 +151,7 @@ theorem exists_data
     intro hsol
     apply hns
     rw [normalizer_eq s hXE hX]
-    exact isSolvable_sup_of_comm (E_le_normalizer_L s hXE hX) (E_comm s) hsol
+    exact isSolvable_sup_of_comm (E_le_normalizer_L s hXE hX) (Std.E_comm_all s) hsol
   have hrq : ¬ r ∣ hL.q * (hL.q ^ 2 - 1) := by
     rw [hq]
     exact fun h => not_dvd_q_mul s h41 h56 hJ hR hrσ (h.trans (q_mul_dvd s hXE hX))
@@ -224,7 +228,7 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
           (C ⊓ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G)) ⊔ Subgroup.zpowers J ⊔ D ⊔
             E := by
   have hJW := hD.J_mem
-  have hWcomm := comm_of_isCyclic hD.W_cyc
+  have hWcomm := comm_of_isCyclic_subgroup hD.W_cyc
   obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq W).mp hD.W_cyc
   have hoW : orderOf w = Nat.card W := by rw [← hw, Nat.card_zpowers]
   have h2W := hD.two_dvd_card_W
@@ -243,7 +247,7 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
         (Nat.card (Subgroup.zpowers (w ^ 2))) := by
       rw [Nat.card_zpowers, hJ, hDcard]
       rcases hD.W_card with h | ⟨-, -, h⟩ <;> rw [h] <;> decide
-    rw [card_sup_of_inf_eq_bot hDN (inf_eq_bot_of_coprime hcop), Nat.card_zpowers, hJ, hDcard]
+    rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hDN (inf_eq_bot_of_coprime hcop), Nat.card_zpowers, hJ, hDcard]
     omega
   have hWP₀ : W ≤ Subgroup.normalizer (P₀ : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun a ha =>
@@ -252,12 +256,12 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun a ha =>
       hEc a (hP₀E ha) e he)
   have hWNP : W ≤ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_sup (hWP₀ hx) (Subgroup.mem_inf.mp (hD.W_le_N hx)).2
+    mem_normalizer_sup_of_mem (hWP₀ hx) (Subgroup.mem_inf.mp (hD.W_le_N hx)).2
   have hENP : E ≤ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) := fun e he =>
-    mem_normalizer_sup (hEP₀ he) (hEP₁ he)
+    mem_normalizer_sup_of_mem (hEP₀ he) (hEP₁ he)
   have hNPL : Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) ⊓ L ≤
       Subgroup.normalizer (P₁ : Set G) := fun g hg => by
-    have := mem_normalizer_inf (Subgroup.mem_inf.mp hg).1
+    have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.mem_inf.mp hg).1
       (Subgroup.le_normalizer (Subgroup.mem_inf.mp hg).2)
     rwa [hPL] at this
   have h2 : Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) ⊓ L =
@@ -276,7 +280,7 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
   ·
     have hA1 : W ≤ Subgroup.normalizer
         ((C ⊓ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_inf (hD.C_norm (hD.W_le_N hx))
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hD.C_norm (hD.W_le_N hx))
         (Subgroup.le_normalizer (hWNP hx))
     have hA2 : C ⊓ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G) ⊓ W = ⊥ :=
       eq_bot_iff.mpr ((inf_le_inf_right W inf_le_left).trans hD.CW_inf.le)
@@ -284,12 +288,12 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
         (((C ⊓ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G)) ⊔ W : Subgroup G) :
           Set G) := by
       rw [← h2]
-      exact fun e he => mem_normalizer_inf (Subgroup.le_normalizer (hENP he)) (hEL he)
+      exact fun e he => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hENP he)) (hEL he)
     have hB2 : ((C ⊓ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G)) ⊔ W) ⊓ E = ⊥ := by
       rw [← h2]
       exact eq_bot_iff.mpr ((inf_le_inf_right E inf_le_right).trans hLE.le)
-    rw [inf_sup_of_le hENP hEL, h2, card_sup_of_inf_eq_bot hB1 hB2,
-      card_sup_of_inf_eq_bot hA1 hA2]
+    rw [inf_sup_of_le hENP hEL, h2, ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hB1 hB2,
+      ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hA1 hA2]
     have ha : Odd (Nat.card ↥(C ⊓ Subgroup.normalizer ((P₀ ⊔ P₁ : Subgroup G) : Set G))) :=
       hD.odd_card_C.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
     obtain ⟨m, hm, hWm⟩ : ∃ m, Odd m ∧ Nat.card W = 2 * m := by
@@ -298,7 +302,7 @@ theorem conclusion_b {L E P₀ P₁ C W : Subgroup G} {J : G} {p r : ℕ}
       · exact ⟨5, by decide, h⟩
     have hodd := (ha.mul hm).mul hEodd
     rw [hWm, show ∀ a b : ℕ, a * (2 * m) * b = 2 * (a * m * b) from fun a b => by ring,
-      Nat.factorization_mul two_ne_zero hodd.pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul two_ne_zero hodd.pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat]
   ·
@@ -419,9 +423,9 @@ theorem exists_P
   have hPcard : Nat.card ↥(P₀ ⊔ P₁) =
       r ^ (Nat.card (Subgroup.normalizer (X : Set G))).factorization r := by
     have hP₁P₀ : P₁ ⊓ P₀ = ⊥ := eq_bot_iff.mpr ((inf_le_inf hP₁L hP₀E).trans hLE.le)
-    rw [sup_comm, card_sup_of_inf_eq_bot hP₀N hP₁P₀, hP₀c, hP₁c, ← pow_add,
+    rw [sup_comm, ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hP₀N hP₁P₀, hP₀c, hP₁c, ← pow_add,
       card_normalizer s h41 h56 hJ hR hXE hX,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, add_comm]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, add_comm]
   exact ⟨P₀, P₁, hP₀E, hP₀c, hP₁L, hP₁c, hEP₁, hdata, hPE, hPL, hPJ, hPcard⟩
 
 end Sec6
@@ -471,6 +475,6 @@ theorem lemma_6_1_of
   · rw [hPL] at hne
     obtain ⟨C, W, hD, hEW⟩ := hdata hne
     rw [hM]
-    exact conclusion_b hEL hLE (E_comm s) s.orderOf_J s.fr.odd_card_E hP₀E hEP₁ hPL hD hEW
+    exact conclusion_b hEL hLE (Std.E_comm_all s) s.orderOf_J s.fr.odd_card_E hP₀E hEP₁ hPL hD hEW
 
 end CFSG.Walter.W67

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21LCaseAMod
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LCaseAGrp
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6Grp
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LThmDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,10 +37,10 @@ theorem caseA_pgl_transport (N : Subgroup Y) [N.Normal] (J : Subgroup Y) [J.Norm
   obtain ⟨eA⟩ := a6grp_equiv_A6 hLP
   have hJ360 : Nat.card J = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact a6grp_card_A6
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hL360 : Nat.card L = 360 := by
     rw [Nat.card_congr eA.toEquiv]
-    exact a6grp_card_A6
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hbij : Function.Bijective f := hinj.bijective_of_nat_card_le (by rw [hJ360, hL360])
   let φ : J ≃* L := MulEquiv.ofBijective f hbij
   unfold PGLTwoSquareOuter
@@ -91,7 +93,7 @@ theorem caseA_p1_p2 (J Y₀ : Subgroup Y) (hJY : J ≤ Y₀) {t : Y} (htY : t �
       have hjF : (j : Y) ∈ F := j.2.2
       refine ⟨j, hjF, hj1', ?_⟩
       rw [hJ j hjJ (hF j hjF) hj1']
-    · obtain ⟨f, hfF, hfY⟩ := IsConcreteLE.not_le_iff_exists.1 hFY
+    · obtain ⟨f, hfF, hfY⟩ := not_le_iff_exists_mem_notMem.1 hFY
       have hf1 : f ≠ 1 := fun h => hfY (h ▸ Y₀.one_mem)
       exact ⟨f, hfF, hf1, by rw [hout f (hF f hfF) hfY]⟩
 

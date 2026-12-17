@@ -2,20 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem starHom_isConj_conj {G : Type} [Group G] {u v : G} (h : IsConj u v) (c : G) :
-    IsConj u (c⁻¹ * v * c) :=
-  h.trans (isConj_iff.mpr ⟨c⁻¹, by simp⟩)
-
-private theorem starHom_orderOf_conj {G : Type} [Group G] (k x : G) :
-    orderOf (k * x * k⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj k) x)
 
 theorem s7_pair_of_hom {G : Type} [Group G] {a : G} (ρ : Sym 8 →* G)
     (hρ : Function.Injective ρ) (hT : ∀ τ : Sym 8, τ.IsSwap → IsConj a (ρ τ))
@@ -63,7 +58,7 @@ theorem s7_pair_conj {G : Type} [Group G] {a a' x' d' t' : G} (h : IsConj a a')
     refine ⟨starHom_isConj_conj hx c, ?_, ?_⟩
     · rw [show a * (c⁻¹ * x' * c) = c⁻¹ * (a' * x') * c by rw [ha]; group]
       rw [show orderOf (c⁻¹ * (a' * x') * c) = orderOf (a' * x') by
-            simpa using starHom_orderOf_conj c⁻¹ (a' * x')]
+            simpa using ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq c⁻¹ (a' * x')]
       exact ho
     · exact ⟨c⁻¹ * d' * c, hdmem⟩
   have htmem : c⁻¹ * t' * c ∈ orb2A a a ∩ orb2A a (c⁻¹ * x' * c) := by

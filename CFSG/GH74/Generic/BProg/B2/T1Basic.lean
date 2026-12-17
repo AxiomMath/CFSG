@@ -27,37 +27,10 @@ theorem inU0_A (hs : Stage2Setup G x K A M P Q) : InU0 M A := by
     rw [hr3]
     exact (gammaK_le_normalizer_thetaHalf_one hAe3 hbal.1 hbal.2).trans hs.le_M⟩
 
-theorem x_mem_Q (hs : Stage2Setup G x K A M P Q) : x ∈ Q := by
-  have hx2 : orderOf x = 2 := hs.pair.1.1.1.1
-  have hKC : K ≤ centralizer ({x} : Set G) := hs.pair.1.1.1.2.2.1
-  have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hxP : x ∈ P := by
-    obtain ⟨S, hS⟩ := hs.sylowP
-    have hcent : (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G))) ∈
-        Subgroup.center ↥(centralizer ({x} : Set G)) := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have hg : (g : G) ∈ centralizer ({x} : Set G) := g.2
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hg)
-    have hN : (zpowers (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G)))).Normal :=
-      normal_of_le_center (zpowers_le.2 hcent)
-    have hx'2 : orderOf (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G))) = 2 := by
-      rw [← orderOf_injective (centralizer ({x} : Set G)).subtype
-        (centralizer ({x} : Set G)).subtype_injective ⟨x, hxC⟩]
-      exact hx2
-    have hp : IsPGroup 2 (zpowers (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G)))) := by
-      refine IsPGroup.of_card (n := 1) ?_
-      rw [Nat.card_zpowers, hx'2, pow_one]
-    have hle := IsPGroup.le_sylow_of_normal hp S
-    rw [← hS]
-    exact ⟨⟨x, hxC⟩, hle (mem_zpowers _), rfl⟩
-  rw [hs.Q_eq]
-  exact ⟨hxP, mem_CxK_self hKC⟩
-
 theorem isE_inf_K (hs : Stage2Setup G x K A M P Q) : IsE 2 A (A ⊓ K) := by
   obtain ⟨-, hAel, hAcard, hcase⟩ := hs.src
   have hB : CFSG.IsElementaryAbelian 2 ↥(A ⊓ K) :=
-    Th2Sig6.isElementaryAbelian_of_le hAel inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel inf_le_left
   refine ⟨inf_le_left, hB, ?_⟩
   rcases hcase with ⟨hAK, -⟩ | ⟨E, hEK, hAE, -, -, hE4, -⟩
   · rw [inf_eq_left.2 hAK]
@@ -65,7 +38,7 @@ theorem isE_inf_K (hs : Stage2Setup G x K A M P Q) : IsE 2 A (A ⊓ K) := by
     omega
   · have hEA : E ≤ A := hAE ▸ le_sup_left
     have hle : Nat.card ↥E ≤ Nat.card ↥(A ⊓ K) := Subgroup.card_le_of_le (le_inf hEA hEK)
-    rw [hE4, Th2Sig6.card_eq_two_pow_pRank hB] at hle
+    rw [hE4, C3.Layer1.Back.card_eq_two_pow_pRank hB] at hle
     by_contra hlt
     have : 2 ^ pRank 2 ↥(A ⊓ K) ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
@@ -81,18 +54,6 @@ theorem centerlessS345 :
   · exact B1.PilotS3.center_trivial_of_simple_of_quasisimple (B1.PilotS3.isSimpleGroup_of_qShape3 h3) hq
   · exact B1.PilotS4.center_of_qShape4 h4
   · exact B1.PilotS5.center_of_isSporadic h5
-
-private theorem eq_one_of_two_pow_of_mem_pPrimeCoreOf {K : Subgroup G} {c : G}
-    (hc : c ∈ pPrimeCoreOf 2 K) {n : ℕ} (hcn : c ^ (2 ^ n) = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk, rfl⟩ := hc
-  have hkn : k ^ (2 ^ n) = 1 := Subtype.ext (by simpa using hcn)
-  have h1 : orderOf k ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hkn
-  have h2 : orderOf k ∣ Nat.card (pPrimeCore 2 ↥K) := Subgroup.orderOf_dvd_natCard _ hk
-  have h3 : orderOf k = 1 :=
-    Nat.eq_one_of_dvd_coprimes ((CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥K)).pow_left n) h1 h2
-  rw [orderOf_eq_one_iff.1 h3]
-  simp
 
 theorem commute_Q_inf (hs : Stage2Setup G x K A M P Q) :
     ∀ q ∈ Q, ∀ a ∈ A ⊓ K, q * a = a * q := by
@@ -129,3 +90,55 @@ theorem Q_le_M (hs : Stage2Setup G x K A M P Q) : Q ≤ M := by
   exact hs.le_M ((gammaK_le_normalizer_thetaHalf_one hAe3 hbal.1 hbal.2) (h2 h1))
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.SD.TwoA7
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open Subgroup
+open CFSG.GH74.Generic.BProg.B2
+variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup G} {A : Subgroup G} {M : Subgroup G} {P : Subgroup G} {Q : Subgroup G}
+
+public theorem A_le_centralizer_u (hs : Stage2Setup G x K A M P Q) {u : G} (hu : u ∈ Q) :
+    A ≤ centralizer ({u} : Set G) := by
+  have hux : u ∈ centralizer ({x} : Set G) := (hs.Q_eq ▸ hu : u ∈ P ⊓ CxK x K).2.1
+  obtain ⟨-, -, -, hcase⟩ := hs.src
+  rcases hcase with ⟨hAK, -⟩ | ⟨E, hEK, hAE, -, -, -, -⟩
+  · intro a ha
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_Q_inf hs u hu a ⟨ha, hAK ha⟩).symm
+  · have hEA : E ≤ A := hAE ▸ le_sup_left
+    rw [hAE]
+    refine sup_le (fun e he => ?_) (Subgroup.zpowers_le.mpr ?_)
+    · exact Subgroup.mem_centralizer_singleton_iff.mpr
+        (commute_Q_inf hs u hu e ⟨hEA he, hEK he⟩).symm
+    · exact mem_centralizer_symm hux
+
+end CFSG.GH74.Generic.BProg.B2.SD.TwoA7
+
+namespace CFSG.GH74.Generic.BProg.B2.Prop111
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup G} {A : Subgroup G} {M : Subgroup G} {P : Subgroup G} {Q : Subgroup G}
+
+public theorem normalizer_inf_le_M (hs : Stage2Setup G x K A M P Q) :
+    normalizer ((A ⊓ K : Subgroup G) : Set G) ≤ M := by
+  obtain ⟨-, hAel, hAcard, -⟩ := hs.src
+  have hr3 : pRank 2 ↥A = 3 := pRank_eq_of_card_eq_pow one_lt_two (by simpa using hAcard)
+  have hAe3 : IsE 3 ⊤ A := ⟨le_top, hAel, hr3.ge⟩
+  have hbal := hs.reg.1
+  have hE : IsE 2 A (A ⊓ K) := isE_inf_K hs
+  have h2 : normalizer ((A ⊓ K : Subgroup G) : Set G) ≤ gammaK 2 A 2 :=
+    le_iSup₂_of_le (A ⊓ K) inf_le_left (le_iSup_of_le hE.2.2 le_rfl)
+  exact fun g hg => hs.le_M ((gammaK_le_normalizer_thetaHalf_one hAe3 hbal.1 hbal.2) (h2 hg))
+
+end CFSG.GH74.Generic.BProg.B2.Prop111

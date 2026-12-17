@@ -49,9 +49,9 @@ theorem conjSub_le_conjSup (B : Subgroup (MulAut W)) {cs : List (MulAut W)} {c :
 theorem index_fixV_conjSup_le [Finite W] (B : Subgroup (MulAut W)) (cs : List (MulAut W)) :
     (fixV (conjSup B cs)).index ≤ (fixV B).index ^ cs.length := by
   induction cs with
-  | nil => simp [conjSup, fixV_bot]
+  | nil => simp [conjSup, CGT.PushingUpLit.CGT6.fixV_bot]
   | cons c cs ih =>
-    rw [conjSup, fixV_sup, List.length_cons, pow_succ]
+    rw [conjSup, LocalAnalysis.RankThreeUC.fixV_sup_RT, List.length_cons, pow_succ]
     refine Subgroup.index_inf_le.trans ?_
     rw [index_fixV_conjSub]
     calc (fixV B).index * (fixV (conjSup B cs)).index
@@ -141,7 +141,7 @@ theorem two_pow_le_index_pow_of_mem (hW : ∀ w : W, w * w = 1) {G : Subgroup (M
   have h1 := two_pow_orderOf_le_index_fixV hW hp2 hj'W
   have h2 : (fixV (Subgroup.zpowers ((j' : ↥G) : MulAut W))).index ≤
       (fixV (conjSup B (liftW cs'))).index :=
-    Subgroup.index_antitone (fixV_anti hle)
+    Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hle)
   have h3 := index_fixV_conjSup_le B (liftW cs')
   rw [length_liftW] at h3
   rw [List.length_map]
@@ -175,7 +175,7 @@ theorem card_le_index_pow_of_closure_eq_top {L : Subgroup (MulAut W)}
     exact Subgroup.mem_map.2 ⟨⟨g, hg⟩, Subgroup.mem_top _, rfl⟩
   have hfix : fixV (conjSup B (liftW cs')) = ⊥ :=
     eq_bot_iff.2 (fun v hv => by
-      have : v ∈ fixV L := fixV_anti hLle hv
+      have : v ∈ fixV L := LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hLle hv
       rw [fixV_eq_bot_of_irr hirr hL] at this
       exact this)
   have h3 := index_fixV_conjSup_le B (liftW cs')

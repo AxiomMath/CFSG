@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.ExcEndgame
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.Ctx
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

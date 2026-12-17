@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux1
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGappendixC.lemma_C_1
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,21 +18,11 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 
 variable {Γ : Type u} [Group Γ] {A X Y X₁ X₂ : Subgroup Γ}
 
-theorem commutator_self_le (K : Subgroup Γ) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.mpr fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
-theorem normalizer_le_normalizer_commutator (K : Subgroup Γ) :
-    Subgroup.normalizer (K : Set Γ) ≤ Subgroup.normalizer (⁅K, K⁆ : Subgroup Γ) := by
-  have := Thm211.normalizer_le_normalizer_map_subtype (commutator ↥K)
-  rwa [Subgroup.map_subtype_commutator] at this
-
 theorem qimg_commutator {R S₁ S₂ : Subgroup Γ} (h₁ : S₁ ≤ AChief.nrm R)
     (h₂ : S₂ ≤ AChief.nrm R) :
     AChief.qimg R ⁅S₁, S₂⁆ = ⁅AChief.qimg R S₁, AChief.qimg R S₂⁆ := by
   have hle : ⁅S₁, S₂⁆ ≤ AChief.nrm R :=
-    (Subgroup.commutator_mono h₁ h₂).trans (commutator_self_le _)
+    (Subgroup.commutator_mono h₁ h₂).trans (Subgroup.commutator_le_self _)
   have key : ⁅S₁, S₂⁆.subgroupOf (AChief.nrm R) =
       ⁅S₁.subgroupOf (AChief.nrm R), S₂.subgroupOf (AChief.nrm R)⁆ := by
     apply Subgroup.map_injective (AChief.nrm R).subtype_injective
@@ -51,18 +44,18 @@ theorem not_isSolvable_qimg_pair : ¬ Group.IsSolvable ↥(AChief.qimg X₂ X₁
   intro hsol
   have hX₁ := pair_le_nrm hP
   have hcomm : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) ⁅X₁, X₁⁆ :=
-    (pair_admits_H hP).trans (normalizer_le_normalizer_commutator X₁)
-  rcases chief_dichotomy (pair_chief hP) hcomm (commutator_self_le X₁) with h | h
+    (pair_admits_H hP).trans (normalizer_commutator_le_normalizer X₁)
+  rcases chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hcomm (Subgroup.commutator_le_self X₁) with h | h
   · refine absurd (fun g hg => ?_ : X₁ ≤ X₂) (not_le_of_gt (pair_lt hP))
     have hg' : g ∈ secCenIn (X₁ ⊔ cenIn X (A : Set Γ)) X₁ X₂ := by
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left hg, ?_⟩
       rw [mem_sectionCentralizer_iff]
       exact ⟨pair_admits_H₂ hP (le_H hg), pair_admits_H hP (le_H hg),
         fun y hy => h (Subgroup.commutator_mem_commutator hg hy)⟩
-    rwa [pair_secCenIn hP] at hg'
+    rwa [Thm32.secCen_of_mem_iPairsY hP] at hg'
   · have hT : AChief.qimg X₂ X₁ = ⁅AChief.qimg X₂ X₁, AChief.qimg X₂ X₁⁆ := by
       conv_lhs => rw [← h]
-      rw [SolQuot.qimg_sup ((commutator_self_le X₁).trans hX₁) Subgroup.le_normalizer,
+      rw [SolQuot.qimg_sup ((Subgroup.commutator_le_self X₁).trans hX₁) Subgroup.le_normalizer,
         SolQuot.qimg_self, sup_bot_eq, qimg_commutator hX₁ hX₁]
     have hperf : Group.IsPerfect ↥(AChief.qimg X₂ X₁) := Subgroup.isPerfect_iff.mpr hT.symm
     have hbot : AChief.qimg X₂ X₁ = ⊥ := by
@@ -79,7 +72,7 @@ theorem qimg_eq_of_sup_eq {N : Subgroup Γ} (hN : N ≤ X₁) (h : N ⊔ X₂ = 
 
 theorem le_of_solvable {N : Subgroup Γ} (hNX₁ : N ≤ X₁)
     (hN : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) N) (hs : Group.IsSolvable N) : N ≤ X₂ := by
-  rcases chief_dichotomy (pair_chief hP) hN hNX₁ with h | h
+  rcases chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hN hNX₁ with h | h
   · exact h
   · exfalso
     apply not_isSolvable_qimg_pair hP

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Core
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Facts
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,50 +17,6 @@ open scoped commutatorElement
 section Row
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_sup {p : ℕ} {P Q : Subgroup G} (hP : IsElemAbelian p P)
-    (hQ : IsElemAbelian p Q) (hPQ : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) :
-    IsElemAbelian p (P ⊔ Q) := by
-  set S : Set G := (P : Set G) ∪ (Q : Set G) with hSdef
-  have hSS : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s := by
-    intro s hs t ht
-    rcases hs with hs | hs <;> rcases ht with ht | ht
-    · exact isElemAbelian_commute hP hs ht
-    · exact hPQ s hs t ht
-    · exact (hPQ t ht s hs).symm
-    · exact isElemAbelian_commute hQ hs ht
-  have hcentS : ∀ s ∈ S, s ∈ Subgroup.centralizer S := fun s hs =>
-    Subgroup.mem_centralizer_iff.2 (fun t ht => hSS t ht s hs)
-  have hclC : Subgroup.closure S ≤ Subgroup.centralizer S := (Subgroup.closure_le _).2 hcentS
-  have hcommC : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := fun a ha b hb =>
-    (Subgroup.mem_centralizer_iff.1 (Subgroup.closure_le_centralizer_centralizer S ha) b
-      (hclC hb)).symm
-  rw [Subgroup.sup_eq_closure]
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcommC a.1 a.2 b.1 b.2)⟩⟩, ?_⟩
-  intro y hy
-  induction hy using Subgroup.closure_induction with
-  | mem s hs =>
-    rcases hs with hs | hs
-    · exact hP.2 s hs
-    · exact hQ.2 s hs
-  | one => exact one_pow p
-  | mul a b ha hb iha ihb =>
-    rw [(Commute.mul_pow (hcommC a ha b hb)), iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    show (a : G) * (b : G) = (b : G) * (a : G)
-    rw [← hk, ← hl]
-    exact (Commute.zpow_zpow_self x k l)
-  · intro y hy
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 theorem mem_of_center_card_three {p : ℕ} (hp : p.Prime) {x : G} {L : Subgroup G}
     (hx : orderOf x = p) (hL : GLAPComponent p (cx x) L) (hp3 : p = 3)
@@ -121,8 +79,8 @@ theorem mem_of_center_card_three {p : ℕ} (hp : p.Prime) {x : G} {L : Subgroup 
   set A : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers zG with hAdef
   have hxE : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   have hAab : IsElemAbelian 3 A :=
-    isElemAbelian_sup (isElemAbelian_zpowers hxE)
-      (isElemAbelian_zpowers (by rw [← hzG3]; exact pow_orderOf_eq_one zG))
+    RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup (idiag_elemAbelian_zpowers hxE)
+      (idiag_elemAbelian_zpowers (by rw [← hzG3]; exact pow_orderOf_eq_one zG))
       (fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -133,7 +91,7 @@ theorem mem_of_center_card_three {p : ℕ} (hp : p.Prime) {x : G} {L : Subgroup 
   have hAcM : ∀ a ∈ A, CentMod 3 L a := by
     intro a ha
     have hx' : Subgroup.zpowers x ≤ centModSubgroup 3 L :=
-      Subgroup.zpowers_le.2 (centMod_iff.1 (centMod_of_mem_centralizer hxC))
+      Subgroup.zpowers_le.2 (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxC))
     have hz' : Subgroup.zpowers zG ≤ centModSubgroup 3 L := Subgroup.zpowers_le.2 hzC
     exact centMod_iff.2 ((sup_le hx' hz') ha)
   have hcardA : Nat.card A = 9 := by
@@ -144,7 +102,7 @@ theorem mem_of_center_card_three {p : ℕ} (hp : p.Prime) {x : G} {L : Subgroup 
       intro h hh
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact (Commute.zpow_left (show Commute x zG from hxz) k).eq
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hzN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzN
     rw [Nat.card_zpowers, Nat.card_zpowers, hx, hzG3, ← hAdef] at h1
     have hdvd : Nat.card (Subgroup.zpowers x ⊓ Subgroup.zpowers zG : Subgroup G) ∣
         Nat.card (Subgroup.zpowers x) := Subgroup.card_dvd_of_le inf_le_left
@@ -163,15 +121,6 @@ theorem mem_of_center_card_three {p : ℕ} (hp : p.Prime) {x : G} {L : Subgroup 
     omega
   have hbound := hr1 A hAab hAle hAcM
   omega
-
-omit [Finite G] in
-theorem isPGroup_subgroupOf_of {p : ℕ} {L V : Subgroup G} (hV : IsPGroup p V) :
-    IsPGroup p (V.subgroupOf L) := by
-  intro g
-  obtain ⟨k, hk⟩ := hV ⟨g.1.1, Subgroup.mem_subgroupOf.1 g.2⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg Subtype.val hk
-  simpa using this
 
 theorem i1016Row_of_facts {p : ℕ} (hF : I1016RowFacts) : I1016RowAt G p := by
   intro x L row hx hxp hL hK hrow hr1 E V hE hEab hVL hV2 hVN hEN
@@ -194,7 +143,7 @@ theorem i1016Row_of_facts {p : ℕ} (hF : I1016RowFacts) : I1016RowAt G p := by
       Nat.card (Subgroup.center (PQuot (Row.prime row) L)) *
         Row.prime row ^ GLATwoLocalRank (Row.prime row) (PSimple (Row.prime row) L) := by
     have hA : IsElemAbelian (Row.prime row) ((L ⊓ E).subgroupOf L) :=
-      isElemAbelian_subgroupOf' (isElemAbelian_mono hEab inf_le_right)
+      RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hEab inf_le_right)
     have hW : IsPGroup 2 (V.subgroupOf L) := isPGroup_subgroupOf_of hV2
     have hW1 : V.subgroupOf L ≠ ⊥ := by
       intro h

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.NQRigidConjugate
 public import CFSG.Quasithin.H13.NQSetupPlaneAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem sylow_irreducible_of_qtnq
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLN : L ≤ normalizer (X : Set G) := by
     refine le_normalizer.trans ?_
-    exact NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar
+    exact normalizer_le_normalizer_of_characteristic hXL hXchar
   have hpow : ∀ w : X ⧸ CFSG.pCore 2 X, w ^ p = 1 := fun w => by
     rw [← hexp]
     exact Monoid.pow_exponent_eq_one w

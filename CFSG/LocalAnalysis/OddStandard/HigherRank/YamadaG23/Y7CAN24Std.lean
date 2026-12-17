@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAN24El
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAN24H1
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem n24_std (D : Subgroup (GL (Fin 6) (ZMod 2)))
     { toFun := P0, map_one' := hPone, map_mul' := hPmul }
   have hFP (d : ↥D) : (d : GL (Fin 6) (ZMod 2)) = n24El (P d) (Q d) := hF0 d
   have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup ↥D := hD.some.isSimpleGroup
   have hinj : Function.Injective P := by
     rw [← MonoidHom.ker_eq_bot_iff P]

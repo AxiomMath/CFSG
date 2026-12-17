@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Dichotomy
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutKSq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

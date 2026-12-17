@@ -16,20 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.KC.BfsPi
 open CFSG.Sporadic.Schreier.Tits CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Monster.B.Co2
 
-theorem allLt_eq_allN {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allLt n f = allN n g := by
-  cases hg : allN n g
-  · cases hf : allLt n f
-    · rfl
-    · have : allN n g = true := allN_of_forall fun i hi => by
-        rw [← h i hi]
-        exact allLt_spec hf hi
-      rw [this] at hg
-      exact absurd hg (by decide)
-  · exact allLt_iff.2 fun i hi => by
-      rw [h i hi]
-      exact allN_spec hg i hi
-
 theorem allL_spec {f : Nat → Bool} : ∀ {L : List Nat}, allL f L = true → ∀ x ∈ L, f x = true
   | [], _, x, hx => absurd hx (List.not_mem_nil)
   | y :: L, h, x, hx => by

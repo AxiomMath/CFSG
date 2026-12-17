@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FinalAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -54,11 +58,6 @@ abbrev I112fA : Type :=
   Multiplicative (ZMod 9) × Multiplicative (ZMod 9 × ZMod 9) × Multiplicative (ZMod 9 × ZMod 9)
 
 theorem i112f_cube_one (u : Multiplicative (ZMod 9)) (h : u ^ 3 = 1) : ∃ b, b ^ 3 = u := by
-  revert u
-  decide
-
-theorem i112f_cube_two (u : Multiplicative (ZMod 9 × ZMod 9)) (h : u ^ 3 = 1) :
-    ∃ b, b ^ 3 = u := by
   revert u
   decide
 
@@ -144,11 +143,11 @@ theorem i112f_exists_rank_five {X : Type*} [Group X] {L₁ L₂ L₃ P Q₂ Q₃
       rw [hw]
       exact (c₂.inv_right.mul_right c₁.inv_right).eq
     obtain ⟨u', hu'⟩ := i112f_cube_one u (i₁ (by rw [map_pow, hu3, map_one]))
-    obtain ⟨v', hv'⟩ := i112f_cube_two v (i₂ (by rw [map_pow, hv3, map_one]))
-    obtain ⟨w', hw'⟩ := i112f_cube_two w (i₃ (by rw [map_pow, hw3, map_one]))
+    obtain ⟨v', hv'⟩ := exists_cube_root_zmod9sq v (i₂ (by rw [map_pow, hv3, map_one]))
+    obtain ⟨w', hw'⟩ := exists_cube_root_zmod9sq w (i₃ (by rw [map_pow, hw3, map_one]))
     exact ⟨(u', v', w'), by rw [Prod.pow_mk, Prod.pow_mk, hu', hv', hw']⟩
   obtain ⟨F, hFr, hF3, hFc⟩ := i112f_exists_omega φ 3 hker
-  refine ⟨F, isElemAbelian_of_forall (fun a ha b hb => ?_) hF3, by rw [hFc, i112f_card_ker_pow],
+  refine ⟨F, i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) hF3, by rw [hFc, i112f_card_ker_pow],
     fun f hf => ?_⟩
   · obtain ⟨s, rfl⟩ := hFr ha
     obtain ⟨t, rfl⟩ := hFr hb
@@ -242,7 +241,7 @@ theorem i112f_exists_rank_five_J (hB : IsElemAbelian 3 B) (hL : CFSG.Open.IsComp
   · obtain ⟨a, ha, b, hb, c, hc, rfl⟩ := hF f hf
     refine mul_mem (mul_mem ?_ ?_) ?_
     · obtain ⟨a₀, ha₀, rfl⟩ := ha
-      exact mem_normalizer_map_subtype (hPT ha₀)
+      exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hPT ha₀)
     · exact i112f_mem_normalizer_of_commute fun l hl => h12 l hl b (hQ2 hb)
     · exact i112f_mem_normalizer_of_commute fun l hl => h13 l hl c (hQ3 hc)
   · obtain ⟨a, ha, b, hb, c, hc, rfl⟩ := hF f hf
@@ -268,7 +267,7 @@ theorem i112f_commute_of_powerMap (hB : IsElemAbelian 3 B) {x : X} (hxB : x ∈ 
       (y : X) * d * (y : X)⁻¹ = d ^ k := by
     intro g hg d hd
     have h1 := hQk _ (mem_gLBConj.1 hd)
-    have hyg : (y : X) * g = g * (y : X) := i116pI_comm hB hyB hg
+    have hyg : (y : X) * g = g * (y : X) := IsElemAbelian.comm hB hyB hg
     have hyg' : g⁻¹ * (y : X)⁻¹ = (y : X)⁻¹ * g⁻¹ := by
       rw [← mul_inv_rev, ← mul_inv_rev, hyg]
     have h2 : (y : X) * (g * d * g⁻¹) * (y : X)⁻¹ = g * ((y : X) * d * (y : X)⁻¹) * g⁻¹ := by
@@ -336,14 +335,14 @@ theorem i112f_count_five (hB : IsElemAbelian 3 B) (hL : CFSG.Open.IsComponentOf 
     5 + CFSG.Open.pRank 3 (i112Bc B L) ≤ GLATwoLocalRank 3 X +
       CFSG.Open.pRank 3 ((i112J B L ⊓ Subgroup.centralizer (i112J B L : Set X)) ⊓ B) := by
   have hp : (3 : ℕ).Prime := Nat.prime_three
-  obtain ⟨x, hxB, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hnL
+  obtain ⟨x, hxB, hxn⟩ := not_le_iff_exists_mem_notMem.1 hnL
   obtain ⟨F, hFa, hFc, hFJ, hFN, -⟩ := i112f_exists_rank_five_J hB hL hZ3 hxB hxn hPT eP eQ
   set T₁ : Subgroup X := T.map L.subtype with hT₁def
   have hT₁ : T₁ ≠ ⊥ := fun h =>
     hT ((Subgroup.map_eq_bot_iff_of_injective T L.subtype_injective).1 h)
   have hT₁2 : IsPGroup 2 T₁ := hT2.map _
-  have hBc : IsElemAbelian 3 (i112Bc B L) := isElemAbelian_of_le hB i112Bc_le_B
-  obtain ⟨b, hb⟩ := exists_card_eq_of_isElemAbelian hp hBc
+  have hBc : IsElemAbelian 3 (i112Bc B L) := IsElemAbelian.mono hB i112Bc_le_B
+  obtain ⟨b, hb⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hBc
   have hBcJ : i112Bc B L ≤ Subgroup.centralizer (i112J B L : Set X) := inf_le_right
   have hcomm : ∀ u ∈ F, ∀ v ∈ i112Bc B L, u * v = v * u := fun u hu v hv =>
     Subgroup.mem_centralizer_iff.1 (hBcJ hv) u (hFJ hu)
@@ -378,7 +377,7 @@ theorem i112f_count_six (hB : IsElemAbelian 3 B) (hL : CFSG.Open.IsComponentOf L
     have : y ^ 3 = 1 := Subtype.ext (by simpa using hy3)
     rw [this, map_one]
   have hk3 := i112f_mod_three eQ hψ3 hk
-  obtain ⟨x, hxB, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hnL
+  obtain ⟨x, hxB, hxn⟩ := not_le_iff_exists_mem_notMem.1 hnL
   obtain ⟨F, hFa, hFc, hFJ, hFN, hF⟩ := i112f_exists_rank_five_J hB hL hZ3 hxB hxn hPT eP eQ
   have hFy : ∀ f ∈ F, f * (y : X) = (y : X) * f := by
     intro f hf
@@ -390,14 +389,14 @@ theorem i112f_count_six (hB : IsElemAbelian 3 B) (hL : CFSG.Open.IsComponentOf L
   have hT₁2 : IsPGroup 2 T₁ := hT2.map _
   have hyN : (y : X) ∈ Subgroup.normalizer (T₁ : Set X) := i112_mem_normalizer_map hyT
   have hzp : IsElemAbelian 3 (Subgroup.zpowers (y : X)) := by
-    refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun u hu => ?_)
+    refine i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun u hu => ?_)
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow_self (y : X) i j).eq
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
   have hF'a : IsElemAbelian 3 (F ⊔ Subgroup.zpowers (y : X)) :=
-    isElemAbelian_sup_of_commute hFa hzp (fun f hf b hb => by
+    IsElemAbelian.sup_of_commute hFa hzp (fun f hf b hb => by
       obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (hFy f hf : Commute f (y : X)) z).eq)
   have hLc := hL
@@ -406,8 +405,8 @@ theorem i112f_count_six (hB : IsElemAbelian 3 B) (hL : CFSG.Open.IsComponentOf L
     norm_num
   have hF'N : F ⊔ Subgroup.zpowers (y : X) ≤ Subgroup.normalizer (T₁ : Set X) :=
     sup_le hFN (Subgroup.zpowers_le.2 hyN)
-  have hBc : IsElemAbelian 3 (i112Bc B L) := isElemAbelian_of_le hB i112Bc_le_B
-  obtain ⟨b, hb⟩ := exists_card_eq_of_isElemAbelian hp hBc
+  have hBc : IsElemAbelian 3 (i112Bc B L) := IsElemAbelian.mono hB i112Bc_le_B
+  obtain ⟨b, hb⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hBc
   have hBcJ : i112Bc B L ≤ Subgroup.centralizer (i112J B L : Set X) := inf_le_right
   have hF'cent : F ⊔ Subgroup.zpowers (y : X) ≤ Subgroup.centralizer (i112Bc B L : Set X) := by
     refine sup_le (fun f hf => ?_) (Subgroup.zpowers_le.2 ?_)
@@ -416,7 +415,7 @@ theorem i112f_count_six (hB : IsElemAbelian 3 B) (hL : CFSG.Open.IsComponentOf L
       exact (Subgroup.mem_centralizer_iff.1 (hBcJ hc) f (hFJ hf)).symm
     · rw [Subgroup.mem_centralizer_iff]
       intro c hc
-      exact i116pI_comm hB (i112Bc_le_B hc) hyB
+      exact IsElemAbelian.comm hB (i112Bc_le_B hc) hyB
   have hcomm : ∀ u ∈ F ⊔ Subgroup.zpowers (y : X), ∀ c ∈ i112Bc B L, u * c = c * u :=
     fun u hu c hc => (Subgroup.mem_centralizer_iff.1 (hF'cent hu) c hc).symm
   have hW : (F ⊔ Subgroup.zpowers (y : X)) ⊓ i112Bc B L ≤

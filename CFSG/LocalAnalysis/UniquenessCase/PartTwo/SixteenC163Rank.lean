@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yf
 import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -84,12 +88,12 @@ theorem le_pRank_of_layer {Y Z : Type} [Group Y] [Finite Y] [Group Z] {p n : ℕ
     by_cases hjl : j = l
     · rw [hjl]
     · have hmem : ⁅y j, y l⁆ ∈ ⁅⁅H j, H j⁆, H l⁆ :=
-        Subgroup.commutator_mem_commutator (hyH j) (commutator_self_le _ (hyH l))
+        Subgroup.commutator_mem_commutator (hyH j) (sd_commutator_self_le _ (hyH l))
       rw [hthree j l hjl, Subgroup.mem_bot] at hmem
       exact commutatorElement_eq_one_iff_mul_comm.1 hmem
   set A : Subgroup (Y ⧸ R) := Subgroup.closure (Set.range y) with hA
   have hAcomm : ∀ a b : ↥A, a * b = b * a := fun a b =>
-    Subtype.ext (closure_comm_of_comm hycomm a a.2 b b.2)
+    Subtype.ext (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hycomm a a.2 b b.2)
   set E : Subgroup Z := Subgroup.closure (Set.range s) with hE
   have hAE : A.map fs = E := by
     rw [hA, MonoidHom.map_closure, hE, ← Set.range_comp]

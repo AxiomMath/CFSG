@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS2
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR12
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem perfect_inner_centralizing_false (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K :
     (hgnt : ¬ ∀ y ∈ K, ⁅g, y⁆ ∈ oddCoreOf K) : False := by
   classical
   obtain ⟨e⟩ := hK.nonempty_equiv
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   have hF2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hodd
   set Θ : R →* MulAut SL(2, GaloisField p f) := actSL e R hRN with hΘ
@@ -78,7 +80,7 @@ theorem perfect_inner_centralizing_false (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K :
       exact (inv_mul_eq_one.mp h1).symm
     · right
       have h2 : h * G₀ = (G₀ * h) * (-1) := inv_mul_eq_iff_eq_mul.mp h1
-      rw [h2, ← sl2_neg_one_central (G₀ * h), mul_assoc]
+      rw [h2, ← neg_one_comm (G₀ * h), mul_assoc]
   set ψ : ↥(signNormalizer G₀) →* MulAut SL(2, GaloisField p f) :=
     (MulAut.conj : SL(2, GaloisField p f) →* MulAut SL(2, GaloisField p f)).comp
       (signNormalizer G₀).subtype with hψ
@@ -133,7 +135,7 @@ theorem inner_action_false (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G
   have hlayer := trivialCore_le_twoLayer hBb.sq hBb.ne_one hbcomm hab.symm
     (subnormal_subgroupOf_member hBmem) hJ₀B hJ₀fix hJ₀perf hJ₀qs hJ₀sub
   set Y : Subgroup G := Subgroup.centralizer ({a} : Set G) with hY
-  have hAY : A ≤ Y := isSubnormal_le hAmem.subnormal
+  have hAY : A ≤ Y := IsSubnormal.le hAmem.subnormal
   have hAcomp : TwoComponents.IsTwoComponent (A.subgroupOf Y) :=
     isTwoComponent_subgroupOf_of_perfect hAmem.subnormal hAmem.perfect.commutator_eq_top
       (isQuasisimple_oddQuot hq hAmem)

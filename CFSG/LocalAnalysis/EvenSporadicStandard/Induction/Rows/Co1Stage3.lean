@@ -49,8 +49,8 @@ theorem co1_rowIsK (hmult : OddMultTrivial .Co1) : ∀ s ∈ [TauCeti.SporadicNa
   obtain ⟨M⟩ := co1_outModel
   obtain ⟨eK⟩ := M.equiv_D huL hKL hKu Ψ hΨ hΨL hΨu hperf (hcard.trans card_twoBD.symm)
   have hqK : CFSG.Open.IsQuasisimple ↥K :=
-    isQuasisimple_of_mulEquiv' eK.symm
-      (isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm
+      (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩)
   have hker : eK.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff _).2 eK.injective
   exact ⟨((CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1).2 hqK, eK.toMonoidHom,
     eK.surjective, by rw [hker]; exact bot_le, by rw [hker, Subgroup.card_bot]; exact odd_one⟩

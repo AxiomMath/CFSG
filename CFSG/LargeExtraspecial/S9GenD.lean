@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S9GenA
 public import CFSG.LargeExtraspecial.S8FusA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -99,13 +101,13 @@ theorem conj_eq_or_eq_mul_t (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) [hN :
     {y x : S.O} (hy : y ∈ Nbar S g t) (hx : x ∈ Nbar S g t) (hxL : x ∈ S.Lbar g) :
     y * x * y⁻¹ = x ∨ y * x * y⁻¹ = x * t := by
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  rcases S8.eq_one_or_eq_of_mem_zpowers htt (hN.comm y hy x hx) with h | h
+  rcases mem_zpowers_involution htt (hN.comm y hy x hx) with h | h
   · left
     calc y * x * y⁻¹ = y * x * y⁻¹ * x⁻¹ * x := by group
       _ = x := by rw [h, one_mul]
   · right
     calc y * x * y⁻¹ = y * x * y⁻¹ * x⁻¹ * x := by group
-      _ = x * t := by rw [h, Lbar_comm S H.conj_mem ht hxL]
+      _ = x * t := by rw [h, Setting.Lbar_comm S H.conj_mem ht hxL]
 
 theorem mem_normalizer_Fbar_of_mem_Nbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     [NQHyp S g t] (hFN : conjL S g t ⊆ Nbar S g t) {y : S.O} (hy : y ∈ Nbar S g t) :
@@ -127,5 +129,22 @@ theorem mem_normalizer_Fbar_of_mem (t : S.O) {n : S.O} (hnM : n ∈ S.Mbar)
   refine mem_normalizer_iff.mpr fun x => ⟨conj_mem_Fbar hnM hnN, fun hx => ?_⟩
   have := conj_mem_Fbar (inv_mem hnM) (inv_mem hnN) hx
   rwa [show n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x by group] at this
+
+end CFSG.LargeExtraspecial.S9
+
+end
+
+namespace CFSG.LargeExtraspecial.S9
+open Subgroup
+open CFSG.LargeExtraspecial.S4
+open CFSG.LargeExtraspecial.S6
+universe u
+variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O} [hN : NQHyp S g t]
+
+public theorem nqMk_comm_eq (σ : S8.CMt S t) (n : Nbar S g t) :
+    nqMk (n * nConjC σ n⁻¹) = nqLinC σ (nqMk n) + nqMk n := by
+  rw [nqMk_mul, ← nqLinC_mk]
+  simp only [nqMk_inv]
+  exact add_comm _ _
 
 end CFSG.LargeExtraspecial.S9

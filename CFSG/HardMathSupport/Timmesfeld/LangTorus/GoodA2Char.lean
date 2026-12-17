@@ -61,8 +61,8 @@ include hsl
 theorem iform_self_A2 {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hβ' : IsRoot τ β')
     (hab : iform β β' = -1) (m n : ℤ) :
     iform (m • β + n • β') (m • β + n • β') = 2 * (m * m - m * n + n * n) := by
-  have h1 := SimplyLacedCover.iform_self_eq_two hsl hβ
-  have h2 := SimplyLacedCover.iform_self_eq_two hsl hβ'
+  have h1 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ
+  have h2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ'
   have h3 : iform β' β = -1 := by rw [iform_comm, hab]
   simp only [iform_add_left, iform_add_right, iform_smul_left, iform_smul_right, h1, h2, hab, h3]
   ring
@@ -72,7 +72,7 @@ theorem mem_A2roots_of_mem_closure {β β' : Fin τ.rank → ℤ} (hβ : IsRoot 
     (hmem : α ∈ A2lattice β β') : α ∈ A2roots β β' := by
   obtain ⟨m, n, rfl⟩ := AddSubgroup.mem_closure_pair.1 hmem
   have h := iform_self_A2 hsl hβ hβ' hab m n
-  rw [SimplyLacedCover.iform_self_eq_two hsl hα] at h
+  rw [StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hα] at h
   have h1 : m * m - m * n + n * n = 1 := by linarith
   have hn : n * n ≤ 1 := by nlinarith [sq_nonneg (2 * m - n)]
   have hn' : -1 ≤ n ∧ n ≤ 1 := by constructor <;> nlinarith
@@ -124,17 +124,12 @@ theorem componentRoots_quotChar_A2 {β β' : Fin τ.rank → ℤ} (hβ : IsRoot 
     have hαk : α ∈ kernelRoots (quotChar (A2lattice β β')) := by rw [hker]; exact hα
     refine ⟨hαk, mk_eq_of_iform_ne_zero (α := ⟨α, hαk⟩) (β := ⟨β, hβk⟩) ?_⟩
     change iform α β ≠ 0
-    have h11 := SimplyLacedCover.iform_self_eq_two hsl hβ
-    have h22 := SimplyLacedCover.iform_self_eq_two hsl hβ'
+    have h11 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ
+    have h22 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ'
     have h21 : iform β' β = -1 := by rw [iform_comm, hab]
     simp only [A2roots, Set.mem_insert_iff, Set.mem_singleton_iff] at hα
     rcases hα with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp [iform_add_left, SimplyLacedCover.iform_neg_left, h11, h21]
-
-theorem rootReflection_smul_two {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (v : Fin τ.rank → ℤ) :
-    rootReflection γ • v = v - iform γ v • γ := by
-  rw [rootReflection_smul hγ, corootPair, SimplyLacedCover.iform_self_eq_two hsl hγ,
-    Int.mul_ediv_cancel_left _ (by norm_num)]
+      simp [iform_add_left, CrossChar.iform_neg_fst, h11, h21]
 
 theorem A2_rotation {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hβ' : IsRoot τ β')
     (hab : iform β β' = -1) :
@@ -142,14 +137,14 @@ theorem A2_rotation {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hβ' : 
       w • β = β' ∧ w • β' = -(β + β') ∧ w • (-(β + β')) = β ∧ w • (-β) = -β' ∧
         w • (-β') = β + β' ∧ w • (β + β') = -β := by
   have hs : IsRoot τ (β + β') := SimplyLacedCover.isRoot_add hsl hβ hβ' hab
-  have h11 := SimplyLacedCover.iform_self_eq_two hsl hβ
-  have h22 := SimplyLacedCover.iform_self_eq_two hsl hβ'
+  have h11 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ
+  have h22 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ'
   have h21 : iform β' β = -1 := by rw [iform_comm, hab]
   refine ⟨rootReflection (β + β') * rootReflection β,
     mul_mem (Subgroup.subset_closure ⟨β + β', by simp [A2roots], rfl⟩)
       (Subgroup.subset_closure ⟨β, by simp [A2roots], rfl⟩), ?_⟩
-  simp only [mul_smul, rootReflection_smul_two hsl hβ, rootReflection_smul_two hsl hs, sub_eq_add_neg,
-    iform_add_left, iform_add_right, SimplyLacedCover.iform_neg_right, iform_smul_right, h11, h22, hab, h21]
+  simp only [mul_smul, StandardType.rootReflection_smul_eq_sub hsl hβ, StandardType.rootReflection_smul_eq_sub hsl hs, sub_eq_add_neg,
+    iform_add_left, iform_add_right, CrossChar.iform_neg_snd, iform_smul_right, h11, h22, hab, h21]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> module
 
 end A2

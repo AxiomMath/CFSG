@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront05
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bGamma
 public import CFSG.Quasithin.Background.L34BinMult
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.Bridge
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -93,7 +94,7 @@ theorem eq_zero_of_fixed (ρ : Representation (ZMod 2) G V) (hirr : ρ.IsIrreduc
           congr 2
           group
       _ = ρ g u := by rw [hu _ h1]
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 _ hinv with h | h
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 _ hinv with h | h
   · have : v ∈ fixSub ρ L := hv
     rw [h] at this
     exact (Submodule.mem_bot _).mp this
@@ -109,7 +110,7 @@ theorem commOn_eq_top_of_normal (ρ : Representation (ZMod 2) G V) (hirr : ρ.Is
     {L : Subgroup G} (hL : L.Normal) (hnt : ∃ l ∈ L, ρ l ≠ 1) : commOn ρ L ⊤ = ⊤ := by
   have hinv : ∀ g, ∀ u ∈ commOn ρ L ⊤, ρ g u ∈ commOn ρ L ⊤ := fun g u hu =>
     commOn_top_mapsTo (by rw [normalizer_eq_top_iff.mpr hL]; exact mem_top g) hu
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 _ hinv with h | h
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 _ hinv with h | h
   · exfalso
     obtain ⟨l, hl, hne⟩ := hnt
     apply hne
@@ -159,7 +160,7 @@ theorem exists_isCompl_of_normal [Finite V] (ρ : Representation (ZMod 2) G V)
     have h1 : sSup 𝒲 ≤ (sSup 𝒲).comap (ρ g) := sSup_le fun W hW =>
       Submodule.map_le_iff_le_comap.mp (le_sSup (hmap g W hW))
     exact h1 hv
-  obtain ⟨hVnt, hirr'⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+  obtain ⟨hVnt, hirr'⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
   have htop : sSup 𝒲 = ⊤ := by
     rcases hirr' _ hS with h | h
     · exfalso
@@ -268,7 +269,7 @@ theorem exists_irreducible_sub {X : Type} [AddCommGroup X] [Module (ZMod 2) X] [
   obtain ⟨U, hUU₀, hU, hU0, hmin⟩ :=
     exists_min_sub (fun M : Submodule (ZMod 2) X => ∀ h, ∀ u ∈ M, π h u ∈ M) hU₀ h0
   refine ⟨⟨U, fun h v hv => hU h v hv⟩, hUU₀, ?_⟩
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨Submodule.nontrivial_iff_ne_bot.mpr hU0, fun M hM => ?_⟩
   by_cases hM0 : M = ⊥
   · exact Or.inl hM0
@@ -312,7 +313,7 @@ theorem isIrreducible_of_disp_lt {c : ℕ}
     (hlt : 2 * (Module.finrank (ZMod 2) X - Module.finrank (ZMod 2) (repFixedSpace π {t})) <
       2 * c) :
     π.IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨inferInstance, fun U hU => ?_⟩
   by_contra hne
   rw [not_or] at hne
@@ -340,7 +341,7 @@ theorem irreducible_or_split (π : Representation (ZMod 2) H X) (hπ : π.IsIrre
         Module.finrank (ZMod 2) Y ≤
           Module.finrank (ZMod 2) X - Module.finrank (ZMod 2) (repFixedSpace π {t}) := by
   classical
-  obtain ⟨hnt, hirr⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff π).mp hπ
+  obtain ⟨hnt, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff π).mp hπ
   let PK : Submodule (ZMod 2) X → Prop := fun M => ∀ k, ∀ y ∈ M, π (ι k) y ∈ M
   obtain ⟨Y, -, hY, hY0, hmin⟩ := exists_min_sub PK (U₀ := ⊤) (fun _ _ _ => Submodule.mem_top)
     top_ne_bot
@@ -383,7 +384,7 @@ theorem irreducible_or_split (π : Representation (ZMod 2) H X) (hπ : π.IsIrre
     have heq : Y = tY := Submodule.eq_of_le_of_finrank_le hle (Submodule.finrank_map_le _ _)
     have hYtinv : ∀ u ∈ Y, π t u ∈ Y := fun u hu => heq ▸ ⟨u, hu, rfl⟩
     have hYtop : Y = ⊤ := (hirr Y (hgen Y hY hYtinv)).resolve_left hY0
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨hnt, fun M hM => ?_⟩
     by_cases hM0 : M = ⊥
     · exact Or.inl hM0
@@ -424,7 +425,7 @@ variable {G : Type} [Group G] (L : Subgroup G) (t : G)
 
 @[expose] def incL : ↥L →* ↥(L ⊔ zpowers t) := Subgroup.inclusion le_sup_left
 
-@[expose] def tElt : ↥(L ⊔ zpowers t) := ⟨t, mem_sup_right (mem_zpowers t)⟩
+@[expose] def tElt : ↥(L ⊔ zpowers t) := ⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩
 
 @[simp] theorem coe_incL (l : ↥L) : ((incL L t l : ↥(L ⊔ zpowers t)) : G) = l := rfl
 

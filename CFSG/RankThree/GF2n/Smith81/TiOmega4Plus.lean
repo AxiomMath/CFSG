@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.TiD2Alg
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -94,7 +95,7 @@ theorem pairGroup_eq_range : pairGroup K = (pairHom K).range := by
 theorem card_pairGroup [Finite K] [CharP K 2] :
     Nat.card (pairGroup K) = Nat.card K ^ 2 * (Nat.card K ^ 2 - 1) ^ 2 := by
   rw [pairGroup_eq_range, ← Nat.card_congr (MonoidHom.ofInjective pairHom_injective).toEquiv,
-    Nat.card_prod, card_sl2]
+    Nat.card_prod, card_specialLinear_two]
   ring
 
 theorem pairGroup_le_detIsom : pairGroup K ≤ detIsom K := by

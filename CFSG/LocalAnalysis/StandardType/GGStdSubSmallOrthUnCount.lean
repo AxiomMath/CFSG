@@ -25,7 +25,7 @@ theorem isoGroup_of_le (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {p : ℕ
   sep := hQ.1
   alt := fun v => by
     rw [QuadraticMap.polarBilin_apply_apply]
-    exact polar_self_eq_zero Q v
+    exact rckFlagOm_polar_self Q v
   comm := fun g hg h hh => TableB.IsElemAbelian.comm hA hg hh
   pow := fun g hg => hA.2 g hg
   pres := fun g hg u w => by

@@ -54,7 +54,7 @@ theorem coverActsTriviallyOnSmall_of_stronglyEmbeddedFive
       ↥(CFSG.generalizedFitting (↥H ⧸ CFSG.pPrimeCore p ↥H)) := by
   have : Fact p.Prime := ⟨hp⟩
   have hKQ : CFSG.Open.IsKGroup (↥H ⧸ CFSG.pPrimeCore p ↥H) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH _
+    Open.IsKGroup.quotient hKH _
   have hO : CFSG.pPrimeCore p (↥H ⧸ CFSG.pPrimeCore p ↥H) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot hp
   have hrank' : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (↥H ⧸ CFSG.pPrimeCore p ↥H)) :=
@@ -158,7 +158,7 @@ theorem pRank_pPrimeCore_le_three (k : S8Core G) {H : Subgroup G} (hH : k.Config
     CFSG.Open.pRank r ((CFSG.pPrimeCore k.q ↥H).map H.subtype) ≤ 3 :=
   pRank_le_three_of_normal_odd k.cstar k.maxLocal k.strong
     (Subgroup.map_subtype_le (CFSG.pPrimeCore k.q ↥H))
-    (CFSG.ABGLocalTools.le_normalizer_map_subtype H (CFSG.pPrimeCore k.q ↥H))
+    (le_normalizer_map_subtype' H (CFSG.pPrimeCore k.q ↥H))
     (k.pPrimeCore_le hH) hH.not_le
     (by
       rw [Subgroup.card_map_of_injective H.subtype_injective]

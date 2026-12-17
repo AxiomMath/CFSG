@@ -18,21 +18,12 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem sylow_three_isCyclic_of_isL2 {L : Subgroup G} {n : ℕ}
-    (hL2 : IsL2 (Bar2 L) n) (T : Sylow 3 ↥L) : IsCyclic ↥(T : Subgroup ↥L) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have htop : CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) ≤ 1 := by
-    rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) L]
-    exact le_of_eq (pRank_three_eq_one_of_isL2 hL2)
-  exact UCK.K31.isCyclic_of_pRank_le_one Nat.prime_three (by norm_num) T.isPGroup
-    ((CFSG.RankThreeCoreUniqueness.Helpers.pRank_mono 3 (by norm_num) le_top).trans htop)
-
 omit [Finite G] in
 private theorem L9_le_of_le_normalizer_of_isL2 {L H N : Subgroup G} (hLN : L ≤ N)
     (hHN : H ≤ normalizer (N : Set G)) : F09.L9 L H ≤ N := by
   refine iSup_le fun h => ?_
   rintro _ ⟨x, hx, rfl⟩
-  have hxL : x ∈ L := opp_le 3 L hx
+  have hxL : x ∈ L := F09.opp_le_self 3 L hx
   have := (Subgroup.mem_normalizer_iff.1 (hHN h.2) x).1 (hLN hxL)
   simpa [MulAut.conj_apply] using this
 
@@ -42,7 +33,7 @@ private theorem mem_uniqueSet_of_card_three_of_isL2 {D : Data G} {L D₃ : Subgr
     (hA : Nat.card A = 3) : A ∈ uniqueSet D.M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨j, hj⟩ := CFSG.AGLEmbeddingD2.exists_eq_map_conj_of_isCyclic (J := ↥L) (p := 3)
-    (sylow_three_isCyclic_of_isL2 hL2) (Y₀ := D₃.subgroupOf L) (Y₁ := A.subgroupOf L)
+    (isCyclic_sylow_three_of_isL2 hL2) (Y₀ := D₃.subgroupOf L) (Y₁ := A.subgroupOf L)
     (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hD₃L).toEquiv, hD₃])
     (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hA])
   have heq : A = D₃.map (MulAut.conj (j : G)).toMonoidHom := by
@@ -61,7 +52,7 @@ private theorem mem_uniqueSet_of_card_three_of_isL2 {D : Data G} {L D₃ : Subgr
       rw [← hj] at this
       simpa [MulAut.conj_apply] using Subgroup.mem_subgroupOf.1 this
   rw [heq]
-  exact PartTwo.conj_mem_uniqueSet hD₃U (hL.1.le j.2)
+  exact UC22.uc22s13a_conj_mem_uniqueSet hD₃U (hL.1.le j.2)
 
 private theorem exists_normal_pRank_eq_one_of_isL2 {D : Data G} (hK : UCK.K332Cyc) {n : ℕ}
     (hKM : 3 ∣ n → K332Meta) (h82 : F08.R82 D) (hSg : UC6S846.SigmaStd D) (hKF7 : KF7Use D)
@@ -75,9 +66,9 @@ private theorem exists_normal_pRank_eq_one_of_isL2 {D : Data G} (hK : UCK.K332Cy
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hLM : L ≤ D.M := CFSG.Open.IsSubnormal.le hL.1
   have hEp : IsPGroup 3 ↥D₃ := IsPGroup.of_card (n := 1) (by simpa using hD₃)
-  obtain ⟨P, hP, hEP⟩ := UC6.exists_isSylowOf_ge (hD₃L.trans hLH) hEp
+  obtain ⟨P, hP, hEP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (hD₃L.trans hLH) hEp
   have hPM : P ≤ D.M :=
-    le_of_mem_uniqueSet_of_isPGroup D.maxLocal hD₃U hEP hP.isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup D.maxLocal hD₃U hEP hP.isPGroup
   have hPH : P ≤ H := hP.le
   have hEH : D₃ ≤ H := hEP.trans hPH
   obtain ⟨Q, _, φ, hQmeta, hQcyc, hφker⟩ :=
@@ -128,12 +119,12 @@ private theorem exists_normal_pRank_eq_one_of_isL2 {D : Data G} (hK : UCK.K332Cy
   have hcl : CFSG.Open.pRank 3
       (Subgroup.normalClosure ((D₃.subgroupOf H : Subgroup ↥H) : Set ↥H)) = 1 := by
     by_cases h3 : 3 ∣ n
-    · exact hKM h3 ↥H hHK (P.subgroupOf H) (isSylowOf_subgroupOf_top hP) hrank
+    · exact hKM h3 ↥H hHK (P.subgroupOf H) (RankThreeTheoremC.GL83P3L28Cl.isSylowOf_subgroupOf hP) hrank
         (D₃.subgroupOf H)
         (fun x hx => Subgroup.mem_subgroupOf.2 (hEP (Subgroup.mem_subgroupOf.1 hx)))
         (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv]; exact hD₃)
         hwc Q hQmeta ψ hdisj
-    · exact hK ↥H hHK (P.subgroupOf H) (isSylowOf_subgroupOf_top hP) hrank
+    · exact hK ↥H hHK (P.subgroupOf H) (RankThreeTheoremC.GL83P3L28Cl.isSylowOf_subgroupOf hP) hrank
         (D₃.subgroupOf H)
         (fun x hx => Subgroup.mem_subgroupOf.2 (hEP (Subgroup.mem_subgroupOf.1 hx)))
         (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv]; exact hD₃)
@@ -200,7 +191,7 @@ theorem mem_calH9_of_isL2_not_sp {D : Data G} (hK : UCK.K332Cyc) {n : ℕ}
     le_iSup (fun h : ↥H => (Opp 3 L).map (MulAut.conj (h : G)).toMonoidHom) 1
       (Subgroup.mem_map.2 ⟨x, hD₃Opp hx, by simp⟩)
   have hge : 1 ≤ CFSG.Open.pRank 3 (F09.L9 L H) :=
-    UC6S846.le_pRank' Nat.prime_three hD₃L9
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hD₃L9
       (CFSG.GroupTheory.isElemAbelian_of_card_prime hD₃) (k := 1) (by simpa using hD₃)
   exact le_antisymm hle hge
 

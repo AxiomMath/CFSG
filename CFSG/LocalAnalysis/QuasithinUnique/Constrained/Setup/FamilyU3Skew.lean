@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Hilbert
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyL3Sym
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -101,7 +102,7 @@ theorem exists_skew_nilpotent (hFcard : Fintype.card F = p) (hp5 : 5 ≤ p) (hσ
     rw [← hMFmap, hXk, ← Matrix.transpose_map, ← Matrix.map_mul, ← Matrix.map_mul, hXs]
   set N₀ : Matrix (Fin 3) (Fin 3) K := ω • Xk with hN₀
   have hN₀σ : N₀.map σ = -N₀ := by
-    rw [hN₀, map_smul_ringEquiv, hXkσ, hω, neg_smul]
+    rw [hN₀, l3ao_h5_map_smul, hXkσ, hω, neg_smul]
   have hN₀M : N₀ᵀ * (Cbᵀ * C) = (Cbᵀ * C) * N₀ := by
     have := hXkM
     rw [hM] at this

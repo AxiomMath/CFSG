@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.S11.CatalogLeaves
 public import CFSG.RankThree.GroupTheory.SteinbergBMMovingPlaneTwoSubgroupObstruction
 public import CFSG.RankThree.Native.SuzFiveCentralizers
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -51,21 +55,12 @@ theorem suzPlane_prime_eq_five {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   have hp31 : p ≤ 31 := by nlinarith
   interval_cases p <;> omega
 
-theorem suzPlane_le_of_two_pow_dvd {n a m : ℕ} (hm : Odd m) (h : 2 ^ n ∣ 2 ^ a * m) :
-    n ≤ a := by
-  by_contra hna
-  push Not at hna
-  have h1 : 2 ^ (a + 1) ∣ 2 ^ a * m := (pow_dvd_pow 2 hna).trans h
-  rw [pow_succ] at h1
-  have h2 : 2 ∣ m := (Nat.mul_dvd_mul_iff_left (by positivity)).mp h1
-  exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h2)
-
 theorem suzPlane_card_le_of_le_card_600 {G : Type*} [Group G] [Finite G] {C R : Subgroup G}
     (hC : Nat.card C = 600) (hRC : R ≤ C) {n : ℕ} (hn : Nat.card R = 2 ^ n) : n ≤ 3 := by
   have h1 : 2 ^ n ∣ 2 ^ 3 * 75 := by
     have := Subgroup.card_dvd_of_le hRC
     rwa [hn, hC] at this
-  exact suzPlane_le_of_two_pow_dvd (by decide) h1
+  exact StandardType.ggAKFG_le_of_two_pow_dvd (by decide) h1
 
 theorem suzPlane_card_inf_eq_eight {G : Type*} [Group G] [Finite G] {C D R : Subgroup G}
     (hDC : D ≤ C) (hCD : C ≤ normalizer (D : Set G)) (hC : Nat.card C = 3600)
@@ -75,7 +70,7 @@ theorem suzPlane_card_inf_eq_eight {G : Type*} [Group G] [Finite G] {C D R : Sub
     have h1 : 2 ^ n ∣ 2 ^ 4 * 225 := by
       have := Subgroup.card_dvd_of_le hRC
       rwa [hn, hC] at this
-    exact suzPlane_le_of_two_pow_dvd (by decide) h1
+    exact StandardType.ggAKFG_le_of_two_pow_dvd (by decide) h1
   have hR16 : Nat.card R = 16 := by
     rw [hn] at h16 ⊢
     interval_cases n <;> simp_all
@@ -104,22 +99,6 @@ theorem suzPlane_card_inf_eq_eight {G : Type*} [Group G] [Finite G] {C D R : Sub
   rw [← hb] at hdvd hprod
   have hb10 : b ≤ 10 := Nat.le_of_dvd (by norm_num) hdvd
   interval_cases b <;> first | omega | (obtain rfl : a = 16 := (by omega); norm_num at hdvd360)
-
-theorem suzPlane_commutator_le_self {G : Type*} [Group G] (C : Subgroup G) : ⁅C, C⁆ ≤ C :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact C.mul_mem (C.mul_mem (C.mul_mem hg hh) (C.inv_mem hg)) (C.inv_mem hh)
-
-theorem suzPlane_le_normalizer_commutator_self {G : Type*} [Group G] (C : Subgroup G) :
-    C ≤ normalizer ((⁅C, C⁆ : Subgroup G) : Set G) := by
-  intro c hc
-  have hC : C.map (MulAut.conj c) = C :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hc)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator, hC]
-
-theorem suzPlane_mul_comm_of_mem {G : Type*} [Group G] {A : Subgroup G} [IsMulCommutative A]
-    {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val ((IsMulCommutative.is_comm (M := A)).comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem suzPlane_mem_suzM_of_pow_five {t : suzT} (h : t ^ 5 = 1) :
     (t : Equiv.Perm (Fin 1782)) ∈ suzM := by
@@ -287,9 +266,9 @@ theorem suzPlane_centralizes_suzM {p : ℕ} {E : Subgroup (MulAut suzM)} {U : Su
     have h2k : 2 ^ k ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) h3
     omega
   obtain ⟨hC3600, hD360, -, -⟩ := hgood i hi
-  have hDC : suzFiveD i ≤ suzFiveC i := suzPlane_commutator_le_self _
+  have hDC : suzFiveD i ≤ suzFiveC i := Subgroup.commutator_le_self _
   have hCnorm : suzFiveC i ≤ normalizer (suzFiveD i : Set (Equiv.Perm (Fin 1782))) :=
-    suzPlane_le_normalizer_commutator_self _
+    le_normalizer_commutator_self _
   obtain ⟨hRc16, hInf8⟩ := suzPlane_card_inf_eq_eight hDC hCnorm hC3600 hD360 hRcC hRk
     (by rw [hRcard]; exact h16')
   have hR16 : Nat.card R = 16 := hRcard ▸ hRc16

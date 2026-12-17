@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3StructureListNative
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Vol2.Ch10SecKRPb
 public import Certificates.Data.CFSGNative.H13.J4Chain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -53,8 +54,8 @@ theorem pCore_le_center : CFSG.pCore 2 ↥J ≤ Subgroup.center ↥J := by
 
 theorem not_le_center (hc : L.subgroupOf J ≤ Subgroup.center ↥J) : False := by
   apply h.l_ne_bot
-  apply SecB.KRP.eq_bot_of_subgroupOf_eq_bot h.le
-  rw [← SecB.KRP.perfect_subgroupOf h.le h.l_perfect,
+  apply ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot h.le
+  rw [← subgroupOf_perfect h.le h.l_perfect,
     Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
@@ -109,7 +110,7 @@ theorem quasi_QJ : CFSG.IsQuasisimple (QJ J) :=
 
 theorem sylow_T : IsSylowTwoOf (imJ J R) ⊤ := by
   have hRJ : IsSylowTwoOf (R ⊓ J) J :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp h.comp) h.syl
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp h.comp) h.syl
   have h1 : IsSylowTwoOf ((R ⊓ J).subgroupOf J) ⊤ := by
     rw [A312.isSylowTwoOf_top_iff_map, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
     exact hRJ

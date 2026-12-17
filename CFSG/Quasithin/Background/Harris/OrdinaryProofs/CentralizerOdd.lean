@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.SchurEnd
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.Quasithin.Background.Harris.OrdinaryProofs
 open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-lemma two_eq_zero_module_end : (2 : Module.End (ZMod 2) V) = 0 := by
-  calc (2 : Module.End (ZMod 2) V) = algebraMap (ZMod 2) (Module.End (ZMod 2) V) (2 : ZMod 2) :=
-        (map_ofNat _ 2).symm
-    _ = 0 := by
-        rw [show (2 : ZMod 2) = 0 from by decide, map_zero]
 
 lemma eq_one_of_sq_eq_one_mem_centralizer {H : Subgroup (GLV V)} (hH : IsIrr H ⊤)
     {g : GLV V} (hg : g ∈ Subgroup.centralizer (H : Set (GLV V))) (hsq : g * g = 1) :
@@ -34,13 +29,13 @@ lemma eq_one_of_sq_eq_one_mem_centralizer {H : Subgroup (GLV V)} (hH : IsIrr H �
     intro v
     have hv := congrArg (fun x : GLV V => (x : V →ₗ[ZMod 2] V) v) hsq
     simpa [mul_apply_eq_comp, hfdef] using hv
-  have h2f : f + f = 0 := by rw [← two_mul, two_eq_zero_module_end, zero_mul]
+  have h2f : f + f = 0 := by rw [← two_mul, sevenLin_two_eq_zero, zero_mul]
   let a : endCommutant H := ⟨f - 1, Subalgebra.sub_mem _ hfmem (Subalgebra.one_mem _)⟩
   have ha2 : a * a = 0 := by
     apply Subtype.ext
     change (f - 1) * (f - 1) = 0
     calc (f - 1) * (f - 1) = f * f - (f + f) + 1 := by noncomm_ring
-      _ = 0 := by rw [hff, h2f, sub_zero, one_add_one_eq_two, two_eq_zero_module_end]
+      _ = 0 := by rw [hff, h2f, sub_zero, one_add_one_eq_two, sevenLin_two_eq_zero]
   have ha0 : a = 0 := mul_self_eq_zero.mp ha2
   have hf1 : f = 1 := by
     have := congrArg Subtype.val ha0
@@ -85,3 +80,24 @@ lemma disjoint_of_two_group_odd {G : Type*} [Group G] [Finite G] {P K : Subgroup
 end CFSG.Quasithin.Background.Harris.OrdinaryProofs
 
 end
+
+namespace CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent
+open CFSG.Quasithin
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem odd_card_center_of_irr [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤) :
+    Odd (Nat.card (Subgroup.center ↥L)) := by
+  have hodd := OrdinaryProofs.centralizer_card_odd hL
+  have hle : (Subgroup.center ↥L).map L.subtype ≤ Subgroup.centralizer (L : Set (GLV V)) := by
+    rintro _ ⟨z, hz, rfl⟩
+    rw [Subgroup.mem_centralizer_iff]
+    intro g hg
+    have := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
+    simpa using this
+  have hdvd : Nat.card ((Subgroup.center ↥L).map L.subtype) ∣
+      Nat.card (Subgroup.centralizer (L : Set (GLV V))) := Subgroup.card_dvd_of_le hle
+  rw [Subgroup.card_map_of_injective L.subtype_injective] at hdvd
+  exact hodd.of_dvd_nat hdvd
+
+end CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3AEta
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AExcl
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInner
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +35,7 @@ theorem fixData_one {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X) (hT : 
     (he : (∃ z ∈ Subgroup.center X, z ≠ 1) → IsSLThreeEpsAny X) : FixData X 1 := by
   refine ⟨⊤, by rw [fixSub_one], le_top, fun a _ => ⟨0, by simp⟩, ?_, ?_, ?_, ?_, ?_,
     fun z _ => ?_, ?_⟩
-  · exact isQuasisimple_open_of_mulEquiv Subgroup.topEquiv hq
+  · exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hq
   · exact isL3Type_of_mulEquiv Subgroup.topEquiv.symm hT
   · intro z hz
     apply Subtype.ext
@@ -49,7 +51,7 @@ theorem fixData_one {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X) (hT : 
     intro g
     exact congrArg Subtype.val (hz ⟨g, trivial⟩)
   · exact Subgroup.mem_top z
-  · exact fun hz => ⟨by rw [fixSub_one], isSLThreeEpsAny_of_mulEquiv Subgroup.topEquiv.symm (he hz)⟩
+  · exact fun hz => ⟨by rw [fixSub_one], Lemma512Ns.isSLThreeEpsAny_congr Subgroup.topEquiv.symm (he hz)⟩
 
 theorem isL3Type_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField π p f K)
     (hq : ModThree π (p ^ f)) : IsL3Type ↥(slPi π 3 (p ^ f) K) := by
@@ -103,11 +105,6 @@ theorem congr_barEquivBot {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) (
   right_inv s := Subtype.ext (show h⁻¹ * (h * (s : GL (Fin 3) K) * h⁻¹) * h = s by group)
   map_mul' s t := Subtype.ext (show h⁻¹ * ((s : GL (Fin 3) K) * t) * h =
     h⁻¹ * s * h * (h⁻¹ * t * h) by group)
-
-theorem congr_symm_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : MulAut A) :
-    MulAut.congr e.symm (MulAut.congr e x) = x := by
-  ext a
-  simp [MulAut.congr_apply]
 
 structure EtaPkg {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField π p f K)
     (hq2 : 2 < p ^ f) where
@@ -210,14 +207,6 @@ theorem eq_one_of_inndiag_model {Y : Type*} [Group Y] (hY : CFSG.Open.IsQuasisim
     exact eq_one_of_centerDescend_eq_one hY
       (eq_one_of_inndiag_of_field g₁ (goodPinned_psu hF hq) e₁ et h₁ ⟨σ, rfl⟩ γ he)
 
-theorem congr_trans' {A B C : Type*} [Group A] [Group B] [Group C] (e₁ : A ≃* B) (e₂ : B ≃* C)
-    (x : MulAut A) : MulAut.congr (e₁.trans e₂) x = MulAut.congr e₂ (MulAut.congr e₁ x) := by
-  ext c
-  simp [MulAut.congr_apply]
-
-theorem congr_self {M : Type*} [Group M] (κ : MulAut M) (β : MulAut M) :
-    MulAut.congr κ β = κ * β * κ⁻¹ := rfl
-
 theorem fixData_cover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
     {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h8 : π = false → p ^ f ≠ 8) (hq2 : 2 < p ^ f) (e : Y ≃* ↥(slPi π 3 (p ^ f) K))
@@ -235,7 +224,7 @@ theorem fixData_cover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisim
   · exfalso
     apply hα
     refine eq_one_of_inndiag_model hY pkg.good ((barEquiv e).trans pkg.η) ?_ hf
-    rw [congr_trans', congr_barEquiv]
+    rw [congr_trans_apply, congr_barEquiv]
     exact pkg.conj_mem _ y hy (semiAct_one_iff.1 hS)
   · have hc : MulAut.congr (conjSL' hπ hH) (MulAut.congr e α) = frobSL hK σ := by
       refine MulEquiv.ext fun s => Subtype.ext ?_
@@ -252,7 +241,7 @@ theorem fixData_cover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisim
       have h3 : H⁻¹ * (H * (s : GL (Fin 3) K) * H⁻¹) * H = s := by group
       rw [h3]
       group
-    exact fixData_of_congr_eq (e.trans (conjSL' hπ hH)) (by rw [congr_trans', hc])
+    exact fixData_of_congr_eq (e.trans (conjSL' hπ hH)) (by rw [congr_trans_apply, hc])
       (fixData_frobSL hK hq h8 hσ)
 
 theorem fixData_proj {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
@@ -275,22 +264,22 @@ theorem fixData_proj {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimp
     rintro ⟨z, hz, hz1⟩
     rw [hcQ] at hz
     exact absurd (Subgroup.mem_bot.1 hz) hz1
-  have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+  have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
   set ε : Y ≃* pkg.M := e.trans pkg.η with hε
   have hβ3 : MulAut.congr ε α ^ 3 = 1 := by rw [← map_pow, h3, map_one]
   rcases pkg.dich _ hβ3 with hin | ⟨σ, hσ, κ, hκ, hβ⟩
   · exfalso
     apply hα
     refine eq_one_of_inndiag_model hY pkg.good ((barEquivBot hZ).trans ε) ?_ hf
-    rw [congr_trans', congr_barEquivBot]
+    rw [congr_trans_apply, congr_barEquivBot]
     exact hin
   · let e2 : Y ≃* (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)) :=
       (ε.trans κ⁻¹).trans pkg.η.symm
     have hc : MulAut.congr e2 α = centerDescend _ (frobSL hK σ) := by
       have h1 : MulAut.congr e2 α =
           MulAut.congr pkg.η.symm (MulAut.congr κ⁻¹ (MulAut.congr ε α)) := by
-        rw [congr_trans', congr_trans']
-      rw [h1, hβ, congr_self, inv_inv]
+        rw [congr_trans_apply, congr_trans_apply]
+      rw [h1, hβ, mulAut_congr_eq, inv_inv]
       have h2 : κ⁻¹ * (κ * MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) * κ⁻¹) * κ =
           MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) := by group
       rw [h2]

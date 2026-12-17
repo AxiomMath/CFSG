@@ -17,8 +17,7 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.Assembly.LowTwoRank (StatedSp)
 open CFSG.Timmesfeld.LieEmbed (a5Root c3ToF4 c3ToF4_single)
 open CFSG.LieType.Ree (ReeTag)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 
 local instance f4PilotQ2E6ChainTwNeZeroRankF4 : NeZero Tag.F4.rank := ⟨by decide⟩
 
@@ -154,7 +153,7 @@ theorem coe_twParamEquiv_uEmbed6_x_root221 (c : h.fixedField) :
         fixedGroup F h.barEquiv.toRingHom) : e6Data_valid.minGroup F) =
       e6Data_valid.xm F rootA5Top (c : F) := by
   have := fixedField_finite h
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rw [coe_twParamEquiv_uEmbed6, sp6ToSL6_x_root221, map_transvection,
     graphParamHom_transvection, a5Root_graphSwapPerm_zero_three.1]
   rfl
@@ -165,7 +164,7 @@ theorem coe_twParamEquiv_uEmbed6_x_neg_root221 (c : h.fixedField) :
         fixedGroup F h.barEquiv.toRingHom) : e6Data_valid.minGroup F) =
       e6Data_valid.xm F (-rootA5Top) (c : F) := by
   have := fixedField_finite h
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rw [coe_twParamEquiv_uEmbed6, sp6ToSL6_x_neg_root221, map_transvection,
     graphParamHom_transvection, a5Root_graphSwapPerm_zero_three.2]
   rfl

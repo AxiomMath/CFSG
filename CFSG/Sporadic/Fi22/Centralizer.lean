@@ -1,12 +1,14 @@
 module
 
 public import CFSG.Sporadic.Fi22.Transpositions
-public import CFSG.Sporadic.Fi22.CentCert
 public import CFSG.Fischer.T46
 public import CFSG.Perm.ChainSift
 import all CFSG.Fischer.F4
 public import CFSG.Blueprint.FischerDefs
 public import CFSG.Fischer.T46UnitaryBase
+import Certificates.Kernel.T46K.Letters
+public import Certificates.Certificate1004
+public meta import Certificates.Data.CFSGNative.Fi22.Centralizer
 
 public section
 
@@ -38,9 +40,9 @@ theorem centCert_parts :
     (∀ q ∈ chainQ, iterN (ap (wordTab orb (genTables orb (-2)) aWord)) 9 q = ap orb.alpha q) ∧
     (∀ k ∈ aWord2, k ∈ eaPts orb) ∧
     (∀ q ∈ chainQ, iterN (ap (wordTab orb (genTables orb (-2)) aWord2)) 11 q = ap orb.alpha q) := by
-  have h : centChecksK orb = true := cent_certificate
+  have h : centChecksK orb = true := Certificates.certificate1004
   unfold centChecksK centGenOK centTreeOK cPowOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', allIn_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', KS.PK.mth_allIn_iff,
     List.all_eq_true, Array.contains_iff_mem, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, ⟨⟨h6a, h6b⟩, h6c⟩⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   refine ⟨h1, h2, fun i hi => ?_, fun l hl => ?_, fun s hs => ?_, ⟨h6a, fun t ht1 ht2 => ?_,
@@ -349,14 +351,6 @@ section Propagation
 
 open CFSG.Fischer CFSG.KS.Fi22Cent Matrix
 
-private theorem cube_one : ∀ c : F4, c ≠ 0 → c ^ 2 * c = 1 := by decide
-
-private theorem tvM_smul {c : F4} (hc : c ≠ 0) (v : W) : tvM (c • v) = tvM v := by
-  rw [Matrix.ext_iff_mulVec]
-  intro x
-  rw [tvM_mulVec, tvM_mulVec, hermStd_smul_right, smul_smul, mul_right_comm, cube_one c hc,
-    one_mul]
-
 theorem tvPt_val (w u : Fin 693) :
     (tvPt w u).val = ptIdx ((tvM (uVec w)).mulVec (uVec u)) := by
   unfold tvPt
@@ -428,12 +422,6 @@ theorem idx_conjPt {k x : ℕ} (hk : k < 3510) (hx : x < 3510) :
     idx 3510 (conjPt k) x = cPt orb k x :=
   (rep_cTab k hk x hx).symm
 
-theorem idx_uPts {y : ℕ} (hy : y < 693) :
-    uPts.toList.idxOf uPts[y]! = y := by
-  have hs : y < uPts.toList.length := by rw [Array.length_toList, ptsFacts.size]; exact hy
-  rw [getElem!_pos uPts y (by rw [ptsFacts.size]; exact hy), ← Array.getElem_toList]
-  exact List.get_idxOf (uPts_nodup ptsFacts) ⟨y, hs⟩
-
 @[expose] def TvAt
     (i : ℕ) : Prop :=
   ∀ hi : i < 693, rho (starCa i hi) = tvPt ⟨phiData[i]!, phiData_lt hi⟩
@@ -495,7 +483,7 @@ theorem tvAt_gen
   have hm := h _ hj
   have hm4 : uPts[phiData[σc g (phiPos[u.val]!)]!]! < 4096 :=
     (mem_uPts.1 (uPts_get_mem ptsFacts (phiData_lt hs))).1
-  rw [ap_tvTable _ (phiData_lt hj) hm.symm hm4, idx_uPts (phiData_lt hs)]
+  rw [ap_tvTable _ (phiData_lt hj) hm.symm hm4, CertificateChecks.KernelT46.idx_uPts (phiData_lt hs)]
 
 theorem tvAt_all
     {i : ℕ} (hi : i < 693) : TvAt i := by
@@ -562,7 +550,7 @@ theorem piGU_tvGU_congr
     CFSG.Fischer.piGU (CFSG.Fischer.tvGU v hv) = CFSG.Fischer.piGU (CFSG.Fischer.tvGU w hw) := by
   subst h; rfl
 
-private theorem vecOfCode_zero : CFSG.Fischer.vecOfCode 0 = 0 := by
+public theorem vecOfCode_zero : CFSG.Fischer.vecOfCode 0 = 0 := by
   funext i; fin_cases i <;> rfl
 
 theorem tvGU_zero (h : CFSG.Fischer.hermStd 0 0 = 0) : CFSG.Fischer.tvGU 0 h = 1 := by
@@ -652,18 +640,6 @@ theorem ker_rho :
   apply Subgroup.eq_of_le_of_card_ge
   · rw [Subgroup.zpowers_le]; exact rho_aCa
   · rw [card_ker_rho, Nat.card_zpowers, orderOf_aCa]
-
-theorem rep_unique
-    {T : Table} {g h : J} (hg : Rep 3510 T g) (hh : Rep 3510 T h) : g = h := by
-  have : h⁻¹ * g = 1 := eq_one_of_fix_all fun i => by
-    have e : g • i = h • i := by
-      apply Fin.ext
-      have e := (hg i.val i.2).symm.trans (hh i.val i.2)
-      rw [idx_of_lt _ i.2, idx_of_lt _ i.2] at e
-      exact e
-    rw [mul_smul, e, inv_smul_smul]
-  rw [inv_mul_eq_one] at this
-  exact this.symm
 
 theorem rep_wordTab (w : List ℕ) (hw : ∀ k ∈ w, k < 3510) :
     Rep 3510 (wordTab orb (genTables orb (-2)) w) (w.map conjPt).prod := by

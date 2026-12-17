@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.L3OvDefs
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma18
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -61,7 +62,7 @@ theorem l3OvDickson_holds : L3OvDickson := by
       have : Fintype (PSL2MatrixGroup (GaloisField 2 1)) :=
         Fintype.ofFinite (PSL2MatrixGroup (GaloisField 2 1))
       have h6 : Nat.card (PSL2MatrixGroup (GaloisField 2 1)) = 6 := by
-        rw [CFSG.Walter.psl2_even_card (f := 1) one_ne_zero]
+        rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 1) one_ne_zero]
         norm_num
       have hpsl : Group.IsSolvable (PSL2MatrixGroup (GaloisField 2 1)) :=
         CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
@@ -90,7 +91,7 @@ theorem l3OvDickson_holds : L3OvDickson := by
       omega
     have hr3 : r ≠ 3 := by
       rintro rfl
-      have h2 : 2 ^ m % 3 = 2 := CFSG.two_pow_mod_three_of_odd hoddm
+      have h2 : 2 ^ m % 3 = 2 := GLTheoremA.T123C.two_pow_mod_three hoddm
       have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
       have h0' : (2 ^ m - 1) % 3 = 1 := by omega
       have h0 := Nat.mod_eq_zero_of_dvd hrdvd
@@ -102,7 +103,7 @@ theorem l3OvDickson_holds : L3OvDickson := by
     have hcardH : Nat.card H = 2 ^ m * ((2 ^ m) ^ 2 - 1) :=
       calc Nat.card H = Nat.card H' := Nat.card_congr eH.toEquiv
         _ = Nat.card (PSL2MatrixGroup (GaloisField 2 m)) := Nat.card_congr e.toEquiv
-        _ = 2 ^ m * ((2 ^ m) ^ 2 - 1) := CFSG.Walter.psl2_even_card hm0
+        _ = 2 ^ m * ((2 ^ m) ^ 2 - 1) := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm0
     have hdvdsq : 2 ^ m - 1 ∣ (2 ^ m) ^ 2 - 1 := by
       simpa using Nat.pow_sub_one_dvd_pow_sub_one (2 ^ m) (show 1 ∣ 2 by norm_num)
     exact ⟨r, hrprime, hr5, hrdvd.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hm), by

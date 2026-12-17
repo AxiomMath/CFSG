@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

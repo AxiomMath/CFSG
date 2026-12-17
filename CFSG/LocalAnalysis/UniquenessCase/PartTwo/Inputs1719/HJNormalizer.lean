@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalSection
 public import CFSG.CharacterTheory.Semidihedral.CentralizerAlternatives
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 
 @[expose] public section
@@ -88,12 +90,12 @@ private lemma exists_scalar_of_mem_centralizer {x : MulAut W12}
       (Matrix.mulVecLin (A12 : Matrix (Fin 12) (Fin 12) (ZMod 2))) = A12 := by
     change LinearMap.toMatrix' (Matrix.toLin'
       (A12 : Matrix (Fin 12) (Fin 12) (ZMod 2))) = A12
-    exact LinearMap.toMatrix'_toLin' _
+    exact Matrix.toMatrix'_mulVecLin _
   have hBmat : LinearMap.toMatrix'
       (Matrix.mulVecLin (B12 : Matrix (Fin 12) (Fin 12) (ZMod 2))) = B12 := by
     change LinearMap.toMatrix' (Matrix.toLin'
       (B12 : Matrix (Fin 12) (Fin 12) (ZMod 2))) = B12
-    exact LinearMap.toMatrix'_toLin' _
+    exact Matrix.toMatrix'_mulVecLin _
   have hXA : X * (A12 : Matrix (Fin 12) (Fin 12) (ZMod 2)) =
       (A12 : Matrix (Fin 12) (Fin 12) (ZMod 2)) * X := by
     have h := congrArg (fun f : V12 →ₗ[ZMod 2] V12 => LinearMap.toMatrix' f) hxA
@@ -315,7 +317,7 @@ theorem sq_mem_of_normal
             CFSG.ComponentClassification.J2Cover.card_P]
       _ = 2 * Nat.card ↥H := by rw [Nat.card_congr eP.toEquiv]
   have hcenter : Subgroup.center ↥H = ⊥ :=
-    CFSG.ComponentClassification.J2Cover.External.center_eq_bot_of_mulEquiv eP
+    GorensteinWalter.center_eq_bot_of_mulEquiv eP
       CFSG.ComponentClassification.J2Cover.center_P
   let Inn : Subgroup (MulAut ↥H) :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner ↥H

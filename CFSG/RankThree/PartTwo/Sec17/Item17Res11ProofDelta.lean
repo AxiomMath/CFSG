@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item17Res11ProofSeven
 import CFSG.RankThree.PartTwo.Sec17.Item17Res9ProofLd
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec6.Item64
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,13 +62,6 @@ namespace Proof17Res11
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem coprime_three_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) :
-    Nat.Coprime 3 (Nat.card P) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
-
 theorem lB_le_of_omega {A L : Subgroup G} {c : G} (hΩ : omegaA A = {Subgroup.zpowers c})
     (hLc : L ∈ lA A c) (D : Subgroup G) : lB A D ≤ L := by
   refine iSup_le fun b => iSup_le fun d => iSup_le fun L' => iSup_le fun hcfg => ?_
@@ -76,7 +70,7 @@ theorem lB_le_of_omega {A L : Subgroup G} {c : G} (hΩ : omegaA A = {Subgroup.zp
     rw [hΩ] at hbΩ
     exact hbΩ
   have hLL' : L = L' := by
-    have hL' : L ∈ lA A b := (CFSG.RankThree.PartTwo.Sec14.lA_eq_of_zpowers_eq hbc) ▸ hLc
+    have hL' : L ∈ lA A b := (Sec13.lA_congr hbc) ▸ hLc
     rw [hLb] at hL'
     exact hL'
   subst hLL'
@@ -94,7 +88,7 @@ theorem delta_le_of {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (hbal : Step1
   have hOA : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤
       Subgroup.normalizer (Y₀ : Set G) :=
     (pPrimeCoreOf_le 3 _).trans ((Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA)).trans
-      ((centralizer_singleton_le_normalizer_zpowers c).trans h.normalizer_c_le))
+      ((ggCentralizer_le_normalizer_zpowers c).trans h.normalizer_c_le))
   exact hΔ.trans (sup_le (sup_le hOM hOA) (h.le_y0.trans Subgroup.le_normalizer))
 
 theorem mem_scriptQ_of_le_of_commutator_eq_bot {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
@@ -118,10 +112,10 @@ theorem mem_scriptQ_of_le_of_commutator_eq_bot {A : Subgroup G} {c : G} {L Y₀ 
   by_cases hcD : c ∈ D
   · have hCD : Subgroup.centralizer (D : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) :=
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcD)).trans
-        ((centralizer_singleton_le_normalizer_zpowers c).trans h.normalizer_c_le)
+        ((ggCentralizer_le_normalizer_zpowers c).trans h.normalizer_c_le)
     have hle : V ⊓ Subgroup.centralizer (D : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (D : Set G)) :=
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf (hCD.trans hMV) Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCD.trans hMV) Subgroup.le_normalizer)
         (coprime_three_of_isPGroup_two (hV2.to_le inf_le_left))
     exact (inf_le_inf_right _ hZV).trans (hle.trans (le_sup_left.trans le_sup_left))
   · have hAle := le_sup_zpowers_of_not_mem hA hD hcA hcD
@@ -145,7 +139,7 @@ theorem step1712DeltaF_of_q8 (hQ8 : Step1712DeltaQ8) (h1514 : Item1514S17)
   have hcA : c ∈ A := h.toSec13Data.mem_A
   have hc3 : c ^ 3 = 1 := pow_three_of_std h hcA
   have hcord : orderOf c = 3 := h.toSec13Data.orderOf_eq
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hAM : A ≤ M := Subgroup.le_normalizer.trans h.normalizer_le
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := hAM.trans hMV
   have hVO : V ≤ CFSG.Open.pCoreOf 2 M :=
@@ -182,7 +176,7 @@ theorem step1712DeltaF_of_q8 (hQ8 : Step1712DeltaQ8) (h1514 : Item1514S17)
     have hwV : w ∈ Subgroup.normalizer (V : Set G) := hMV (h.normalizer_le hw)
     have hVf : ⁅V, Subgroup.zpowers (w * c * w⁻¹)⁆ = ⊥ := by
       have := congrArg (Subgroup.map (MulAut.conj w).toMonoidHom) hVc
-      rwa [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer hwV, hFeq,
+      rwa [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwV, hFeq,
         Subgroup.map_bot] at this
     exact hFaith G A c L Y₀ h V hV hVc _ hfA hfc hVf
   by_cases hR : ∃ R ∈ fourGroups A, R ≤ CFSG.Open.pCoreOf 2 M ∧ R = ⁅R, Subgroup.zpowers c⁆
@@ -191,7 +185,7 @@ theorem step1712DeltaF_of_q8 (hQ8 : Step1712DeltaQ8) (h1514 : Item1514S17)
     exact hQ8 G A c L Y₀ h V hV hVc hΩ hR
   obtain ⟨R, hR4, hRO2, hRc⟩ := hR
   obtain ⟨hAR, hRab, hRcard⟩ := mem_fourGroups_iff.mp hR4
-  have hR2 : IsPGroup 2 R := Sec5.isPGroup_of_isElemAbelian hRab
+  have hR2 : IsPGroup 2 R := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hRab
   have hRcomm : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hRab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hRsq : ∀ u ∈ R, u * u = 1 := fun u hu => by rw [← pow_two]; exact hRab.2 u hu
@@ -269,7 +263,7 @@ theorem step1712DeltaF_of_q8 (hQ8 : Step1712DeltaQ8) (h1514 : Item1514S17)
   have hAb₀ : A ≤ Subgroup.centralizer ({b₀} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha hb₀.1)
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_inf hAV (hAb₀.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAb₀.trans Subgroup.le_normalizer)
   have hZQ : Z ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le_of_commutator_eq_bot h hMV hV2 hVc inf_le_left hAZ
   have hZΔ : Z ≤ delta A (lB A) (Subgroup.centralizer ({b₀} : Set G)) := le_delta hZQ inf_le_right

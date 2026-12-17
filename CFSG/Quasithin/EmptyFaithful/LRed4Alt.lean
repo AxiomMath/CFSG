@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.HL42Aut
 public import CFSG.Quasithin.Background.B5FinS8
 public import CFSG.Quasithin.Background.F918F1
 import CFSG.Open.StatedZModTwo
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -46,7 +47,7 @@ theorem no_epi_sl5 {K : Type} [Group K] [Finite K] (hK : Nat.card K = 20160)
   · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hbot
     have h1 : Nat.card ↥(StatedSL 5 (ZMod 2)) = Nat.card K :=
       Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ⟩)
-    rw [card_statedSL_five_zmod1527d] at h1
+    rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
     omega
   · have hsub : Subsingleton K := ⟨fun a b => by
       obtain ⟨x, rfl⟩ := hπ a
@@ -77,7 +78,7 @@ theorem no_epi_sl5 {K : Type} [Group K] [Finite K] (hK : Nat.card K = 20160)
 theorem card_comm_s8 {V : Type} [CommGroup V] {X : Subgroup (MulAut V)}
     (θ : ↥X ≃* Equiv.Perm (Fin 8)) : Nat.card ↥⁅X, X⁆ = 20160 := by
   rw [Nat.card_congr (commEquivSL4 θ).toEquiv]
-  exact card_statedSL_four_zmod1527d
+  exact Open.StatedAPI.card_statedSL_four_zmod_two
 
 
 section Alt
@@ -151,13 +152,9 @@ theorem sym_of_alt {X : Subgroup (MulAut V)} (θ : ↥X ≃* Equiv.Perm (Fin 8))
 
 end Alt
 
-theorem isPSL_two_of_statedSL' {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
-    (e : X ≃* ↥(StatedSL n (ZMod 2))) : IsPSL n 2 1 X :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hn e
-
 theorem isPSL_comm_s8 {V : Type} [CommGroup V] {X : Subgroup (MulAut V)}
     (θ : ↥X ≃* Equiv.Perm (Fin 8)) : IsPSL 4 2 1 ↥⁅X, X⁆ :=
-  isPSL_two_of_statedSL' (by norm_num) (commEquivSL4 θ)
+  R3c2.isPSL_two_of_statedSL (by norm_num) (commEquivSL4 θ)
 
 end LRed4
 

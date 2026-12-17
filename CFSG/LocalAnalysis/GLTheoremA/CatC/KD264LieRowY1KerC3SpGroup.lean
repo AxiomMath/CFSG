@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4UKern
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,28 +26,13 @@ theorem not_three_dvd_of_sq_one {G : Type} [Group G] [Finite G] (h : ∀ x : G, 
   rw [h1, orderOf_one] at hx
   exact absurd hx (by norm_num)
 
-theorem three_not_dvd_card_of_char {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0) :
-    ¬ 3 ∣ Nat.card K := by
-  intro hdvd
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime (ringChar K)) := ⟨CharP.char_is_prime K (ringChar K)⟩
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hcard] at hdvd
-  have h3p : 3 ∣ ringChar K := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-  have heq : 3 = ringChar K := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 h3p
-  apply h3
-  have hc : ((3 : ℕ) : K) = 0 := by
-    rw [heq]
-    exact ringChar.spec K (ringChar K) |> fun _ => CharP.cast_eq_zero K (ringChar K)
-  simpa using hc
-
 theorem three_dvd_card_SL2_quot (K : Type) [Field K] [Finite K] (h3 : (3 : K) ≠ 0) :
     3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) K ⧸
       Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) := by
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) =
       Nat.card K * (Nat.card K ^ 2 - 1) := by
     rw [← card_statedSL 2 K, card_statedSL_two]
-  have hq : ¬ 3 ∣ Nat.card K := three_not_dvd_card_of_char h3
+  have hq : ¬ 3 ∣ Nat.card K := three_not_dvd_card h3
   have hq2 : Nat.card K ^ 2 % 3 = 1 := by
     have h1 : Nat.card K % 3 = 1 ∨ Nat.card K % 3 = 2 := by omega
     rw [Nat.pow_mod]

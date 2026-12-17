@@ -62,7 +62,7 @@ theorem exists_fourGroup_fixed_of_outside (hF : L2Field F) (u : MulAut K) (hu : 
   refine ⟨V₀.map ψ, ?_, ?_, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
     exact hψfix y
-  · rw [SU1.isElemAbelian_iff]
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨?_, ?_⟩
     · rintro _ ⟨a', ha', rfl⟩ _ ⟨b', hb', rfl⟩
       rw [← map_mul, ← map_mul, hV₀c a' ha' b' hb']

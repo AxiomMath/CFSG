@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,12 +17,6 @@ open DihedralGroup
 section OddPart
 
 variable {k : ℕ}
-
-theorem exists_r_of_odd {g : DihedralGroup k} (h : Odd (orderOf g)) : ∃ i, g = r i := by
-  rcases g with i | i
-  · exact ⟨i, rfl⟩
-  · rw [orderOf_sr] at h
-    exact absurd h (by decide)
 
 theorem orderOf_r_two_pow [NeZero k] {v k' : ℕ} (hk : k = 2 ^ v * k') :
     orderOf (r (((2 ^ v : ℕ)) : ZMod k)) = k' := by
@@ -70,10 +67,6 @@ theorem mem_zpowers_iff_odd [NeZero k] {v k' : ℕ} (hk' : Odd k') (hk : k = 2 ^
     rw [h1]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) m
 
-theorem orderOf_conj_eq {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) x
-  rwa [MulAut.conj_apply] at this
-
 theorem exists_odd_part [NeZero k] :
     ∃ X : Subgroup (DihedralGroup k), X.Normal ∧ IsCyclic X ∧ (∀ g, g ∈ X ↔ Odd (orderOf g)) ∧
       Odd (Nat.card X) ∧ ∃ s : ℕ, Nat.card (DihedralGroup k) = 2 ^ s * Nat.card X := by
@@ -83,7 +76,7 @@ theorem exists_odd_part [NeZero k] :
   refine ⟨Subgroup.zpowers (r (((2 ^ v : ℕ)) : ZMod k)), ⟨fun n hn g => ?_⟩, inferInstance,
     mem_zpowers_iff_odd hk' hk, hcard ▸ hk', v + 1, ?_⟩
   · rw [mem_zpowers_iff_odd hk' hk] at hn ⊢
-    rwa [orderOf_conj_eq]
+    rwa [Monster.GMS.orderOf_conj_aux]
   · rw [hcard, nat_card, hk]
     ring
 

@@ -38,7 +38,6 @@ public import CFSG.Quasithin.H13.A6S1372L76V
 public import CFSG.Quasithin.H13.A6S13827a
 public import CFSG.Quasithin.H13.A6S138Ia
 public import CFSG.Quasithin.H13.A7Nat1238QTabA7
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34Out
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UOver
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
@@ -50,6 +49,12 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -81,10 +86,10 @@ theorem rho_apply (hLK : L₁ ≤ K₁) (l : ↥L₁) :
 theorem ker_rho_le (hLK : L₁ ≤ K₁) : (rho hLK).ker ≤ CFSG.pCore 2 ↥L₁ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro l hl
-  rw [← A6.A6L74.mem_pCoreOf_iff]
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have hlO : (l : G) ∈ pCoreOf 2 K₁ := by
     rw [MonoidHom.mem_ker, rho_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← A6.A6L74.mem_pCoreOf_iff] at hl
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hl
     exact hl
   have hle : L₁ ⊓ pCoreOf 2 K₁ ≤ pCoreOf 2 L₁ := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun x hx => ?_) ?_
@@ -150,7 +155,7 @@ theorem eq_bot_of_isPGroup_seven (hLK : L₁ ≤ K₁)
       rw [← map_pow, hπ₂, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact ker_rho_le hLK h1
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (h7L.of_surjective eL.toMonoidHom eL.surjective)
-    rw [card_sl_three_zmod_two] at hn
+    rw [E9P2.FinL3.card_sl3] at hn
     have hn3 : n < 3 := by
       by_contra h
       have : 7 ^ 3 ≤ 7 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -188,7 +193,7 @@ theorem e49_facts (hK : ⁅K₁, K₁⁆ = K₁) (hLK : L₁ ≤ K₁)
     decide
   have hA : Nat.card ((↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ⧸ E) ≤ 2 * Nat.card (rho hLK).range := by
     have h1 := card_quot_le hLK
-    rw [Nat.card_congr eL.toEquiv, card_sl_three_zmod_two] at h1
+    rw [Nat.card_congr eL.toEquiv, E9P2.FinL3.card_sl3] at h1
     omega
   have hAQ := sup_eq_top_of_card hAE hA hQp
   obtain ⟨z, hzA, hz1, -, hzc, hzi, huniq⟩ :=
@@ -280,8 +285,8 @@ theorem phi_mem_uniRad (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G 
   have hact : S125Tr2.psi F (S125Pm.phi F hLV hTV x) ∈
       autOn (ri T L (F.sub {0})) V ⊓ autOn (li L (F.sub {0})) V := by
     rw [S125Pm.psi_phi]
-    exact ⟨mem_autOn_iff_exists.mpr ⟨x, hxN, hOY hx, rfl⟩,
-      mem_autOn_iff_exists.mpr ⟨x, hxN, hxL₁, rfl⟩⟩
+    exact ⟨FLc.mem_autOn_iff.mpr ⟨x, hxN, hOY hx, rfl⟩,
+      FLc.mem_autOn_iff.mpr ⟨x, hxN, hxL₁, rfl⟩⟩
   rw [hRL] at hact
   obtain ⟨u, hu, hue⟩ := hact
   have hu' : CFSG.LieType.SteinbergBR.BlockPar.reindexSL (ZMod 2) (by norm_num : 2 + 3 = 5) u =
@@ -347,7 +352,7 @@ theorem exists_rho_eq (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T
     have h1 : yL ^ n ∈ (rho hLK).ker := by
       rw [MonoidHom.mem_ker, map_pow, hn, pow_orderOf_eq_one]
     have h2 : ((yL ^ n : ↥(li L F.V1)) : G) ∈ pCoreOf 2 (li L F.V1) :=
-      (A6.A6L74.mem_pCoreOf_iff _).2 (ker_rho_le hLK h1)
+      (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 (ker_rho_le hLK h1)
     have h3 : (((y ^ n : ↥(L ⊔ T)) : G)) ∈ pCoreOf 2 (li L F.V1) := by
       simpa [hyL] using h2
     have h4 := phi_mem_uniRad h1222 F hH hf.normalizes hf.T_le h3
@@ -400,9 +405,9 @@ theorem centralizer_V6_le_of_e49
   have hTL₆ := S125K6.T_le_normalizer_l6 h1222 F hH
   have hO₆T : pCoreOf 2 L₆ ≤ T := by
     have hS : QuasithinUnique.IsSylowTwoOf T (L₆ ⊔ T) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
+      isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
     exact (E1.ThinA5.pCoreOf_le_pCoreOf le_sup_left (sup_le Subgroup.le_normalizer hTL₆)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hS)
+      (F53Push.pCoreOf_le_of_sylow hS)
   have hcomm : ∀ c ∈ Subgroup.centralizer (F.V6 : Set G), c * y * c⁻¹ * y⁻¹ ∈ T := by
     intro c hc
     have hcL₆ := hG₆N (Subgroup.centralizer_le_normalizer _ hc)
@@ -411,7 +416,7 @@ theorem centralizer_V6_le_of_e49
     · have hyN := S125K6.li_le_normalizer L F.V6 hy6
       have hci : y * c⁻¹ * y⁻¹ ∈ Subgroup.centralizer (F.V6 : Set G) :=
         (Subgroup.mem_normalizer_iff.mp
-          (CFSG.Quasithin.normalizer_le_normalizer_centralizer F.V6 hyN) c⁻¹).mp
+          (normalizer_le_centralizer_normalizer F.V6 hyN) c⁻¹).mp
           (Subgroup.inv_mem _ hc)
       have e : c * y * c⁻¹ * y⁻¹ = c * (y * c⁻¹ * y⁻¹) := by group
       rw [e]
@@ -439,7 +444,7 @@ theorem centralizer_V6_le_of_e49
       exact (Subgroup.mem_normalizer_iff.mp hN l).mp hl
     have hzX : z ∈ Subgroup.normalizer
         (((rho hLK).range.map α.toMonoidHom : Subgroup _) : Set (↥K₁ ⧸ CFSG.pCore 2 ↥K₁)) := by
-      apply S125St.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       rintro _ ⟨_, ⟨l, rfl⟩, rfl⟩
       have hl' := hyc l l.2
       refine ⟨rho hLK ⟨_, hl'⟩, ⟨⟨_, hl'⟩, rfl⟩, ?_⟩
@@ -461,7 +466,7 @@ theorem centralizer_V6_le_of_e49
       obtain ⟨l₀, hl₀⟩ := hmem
       rw [rho_apply, hα, rho_apply, autQ_mk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
         QuotientGroup.eq] at hl₀
-      have h2 := (A6.A6L74.mem_pCoreOf_iff _).2 hl₀
+      have h2 := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 hl₀
       have e : c⁻¹ * l * c⁻¹⁻¹ = (l₀ : G) *
           (((Subgroup.inclusion hLK l₀)⁻¹ *
             S125Hat7.conjK K₁ hcK (Subgroup.inclusion hLK ⟨l, hl⟩) : ↥K₁) : G) := by
@@ -471,9 +476,9 @@ theorem centralizer_V6_le_of_e49
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left l₀.2) (Subgroup.mem_sup_right h2)
     have hcO : c⁻¹ ∈ Subgroup.normalizer (O : Set G) :=
-      S125Fin.normalizer_le_normalizer_pCoreOf K₁ hcK
+      RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁ hcK
     have hcR : c⁻¹ ∈ Subgroup.normalizer ((li L F.V1 ⊔ O : Subgroup G) : Set G) :=
-      S125Fin.mem_normalizer_sup (fun l hl => hconj l hl)
+      mem_normalizer_sup_of' (fun l hl => hconj l hl)
         (fun o ho => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hcO o).mp ho))
     have hTM : T ≤ mi T L F.V1 := le_inf le_sup_right (S125L2G.T_le_V F hf.T_le).1
     have hL₁M : li L F.V1 ≤ mi T L F.V1 :=
@@ -503,7 +508,7 @@ theorem V_le_of_comm (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
     have hψ : S125Tr2.psi F t ∈ autOn (li L F.V1) V := by
       rw [S125L8.autOn_l1 h1222 F hH]
       exact ⟨t, ht, rfl⟩
-    obtain ⟨l, hlN, hlL, hl⟩ := mem_autOn_iff_exists.mp hψ
+    obtain ⟨l, hlN, hlL, hl⟩ := FLc.mem_autOn_iff.mp hψ
     set v : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single m 1)) with hv
     set b : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single k 1)) with hb
     have hact : conjAct V ⟨l, hlN⟩ v = v * b := by
@@ -514,7 +519,7 @@ theorem V_le_of_comm (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
         MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply, toAdd_ofAdd, hw, ofAdd_add]
     have hcoe : l * (v : G) * l⁻¹ = (v : G) * (b : G) := by
       have := congrArg Subtype.val hact
-      rwa [S125ZV.coe_conjAct_apply] at this
+      rwa [Ch4.G2Ru.conjAct_apply_coe] at this
     have hbG : (b : G) = (v : G)⁻¹ * l * v * l⁻¹ := by
       have h1 : (b : G) = (v : G)⁻¹ * (l * v * l⁻¹) := by
         rw [hcoe]
@@ -571,10 +576,10 @@ theorem V_le_pCoreOf_of_e49 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp1
             (rho hLK ⟨l, hl⟩)⁻¹ := by rw [hc]
         _ = 1 := by group
     rw [rho_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact (A6.A6L74.mem_pCoreOf_iff _).2 h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 h1
   exact hVO.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 K₁).trans hKG)
-    (hK₁n.trans (S125Fin.normalizer_le_normalizer_pCoreOf K₁))
+    (hK₁n.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁))
 
 end Beta
@@ -606,7 +611,7 @@ theorem exists_solvable_of_e49 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : H
     exact le_sSup ⟨hEn, hE7⟩
   have hTO : T ≤ Subgroup.normalizer (O₇ : Set G) := by
     intro t ht
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨k, hk, rfl⟩
     have hk' : π k ∈ P₇ := hk
     have h1 : S125Hat7.autQ K₁ (hTK ht) (π k) ∈ P₇ := by
@@ -697,7 +702,7 @@ theorem exists_solvable_of_e49 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : H
     rw [eq_bot_iff, ← hAE]
     exact le_inf le_rfl hAle
   have hc := card_quot_le hLK
-  rw [hbot, Subgroup.card_bot, Nat.card_congr eL.toEquiv, card_sl_three_zmod_two] at hc
+  rw [hbot, Subgroup.card_bot, Nat.card_congr eL.toEquiv, E9P2.FinL3.card_sl3] at hc
   omega
 
 end Gamma

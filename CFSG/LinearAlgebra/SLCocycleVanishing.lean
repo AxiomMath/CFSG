@@ -242,7 +242,7 @@ private lemma exists_coboundary_of_family
   change c g - ((g : Matrix (Fin N) (Fin N) F) *ᵥ a - a) = 0 at hg
   exact sub_eq_zero.mp hg
 
-private lemma coboundary_of_diag_data {F : Type*} [Field F] [Fintype F] [CharP F 2]
+public lemma coboundary_of_diag_data {F : Type*} [Field F] [Fintype F] [CharP F 2]
     (hF : 4 ≤ Fintype.card F) {N : ℕ} (hN : 3 ≤ N)
     (c : SpecialLinearGroup (Fin N) F → Fin N → F)
     (hc : ∀ g h, c (g * h) = c g + (g : Matrix (Fin N) (Fin N) F) *ᵥ c h) :
@@ -364,12 +364,5 @@ private lemma coboundary_of_diag_data {F : Type*} [Field F] [Fintype F] [CharP F
       rw [ite_eq_left (by simp), ite_eq_left (by simp)]
 
 end Helpers
-
-theorem exists_eq_mulVec_sub_of_cocycle_sl {F : Type*} [Field F] [Fintype F] [CharP F 2]
-    (hF : 4 ≤ Fintype.card F) {N : ℕ} (hN : 3 ≤ N)
-    (c : SpecialLinearGroup (Fin N) F → Fin N → F)
-    (hc : ∀ g h, c (g * h) = c g + (g : Matrix (Fin N) (Fin N) F) *ᵥ c h) :
-    ∃ a : Fin N → F, ∀ g, c g = (g : Matrix (Fin N) (Fin N) F) *ᵥ a - a :=
-  coboundary_of_diag_data hF hN c hc
 
 end CFSG.LinearAlgebra

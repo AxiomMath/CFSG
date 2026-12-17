@@ -27,18 +27,13 @@ theorem packP_lt (y : Model.Pauli) : packP y < 2 ^ 24 := by
   have : (2 : ℕ) ^ 24 = 16777216 := by norm_num
   omega
 
-theorem eb_deltaPair_zero_one : deltaPair 0 1 = toD 191 := by
-  have h : (Pi.single 0 1 + Pi.single 1 1 : Fin 24 → ZMod 2) = bvec 24 3 := by decide
-  have h2 : Model.dualN 3 = 191 := Certificates.certificate16006.1
-  rw [deltaPair, h, mk_bvec_eq_toD, h2]
-
 theorem eb_deltaPair_zero_two : deltaPair 0 2 = toD 127 := by
   have h : (Pi.single 0 1 + Pi.single 2 1 : Fin 24 → ZMod 2) = bvec 24 5 := by decide
   have h2 : Model.dualN 5 = 127 := Certificates.certificate16006.2
   rw [deltaPair, h, mk_bvec_eq_toD, h2]
 
 theorem vecX_ebCodeA : vecX ebCodeA = phi0 (coordOf rStar) := by
-  rw [ebCodeA, vecX_packP, coordOf_rStar, eb_deltaPair_zero_one, toC_zero]
+  rw [ebCodeA, vecX_packP, coordOf_rStar, CFSG.Monster.B.TwoA.Census.deltaPair_zero_one, toC_zero]
 
 theorem vecX_ebCodeB : vecX ebCodeB = phi0 (coordOf rTwo) := by
   rw [ebCodeB, vecX_packP, show coordOf rTwo = (0, deltaPair 0 2) from coordOf_DQ _,
@@ -113,7 +108,7 @@ theorem shortEnc_iff (n : ℕ) :
     shortEnc n = true ↔ IsShortCoord (coordOf (qOfEnc n)) := by
   have h1 : IsShortCoord (coordOf (qOfEnc n)) ↔
       phi0 (toC (pauliDec n).2.1, toD (pauliDec n).2.2) ∈ shortSet := by
-    rw [qOfEnc, coordOf_pauliQ]
+    rw [qOfEnc, ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ']
     exact Iff.rfl
   rw [h1, ← vecX_packP, ← isShortX_iff (packP_lt _), shortEnc]
 

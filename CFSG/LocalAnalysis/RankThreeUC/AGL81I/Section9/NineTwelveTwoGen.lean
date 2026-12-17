@@ -73,6 +73,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4R
 public import CFSG.RankThree.PartOne.S11d.PSLRankTwoLow
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -87,44 +90,6 @@ variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {p : ℕ} {Q H E : Sub
 variable {k : ℕ}
 
 section
-private theorem relPPrimeCore_eq_map_self {p : ℕ} (_hp : p.Prime) (C : Subgroup G) :
-    CFSG.Open.relPPrimeCore p C =
-      (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map C.subtype := by
-  have : Fact p.Prime := ⟨_hp⟩
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNC, hNn, hNc⟩ := hN
-    have h1 : N.subgroupOf C ≤
-        CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p := by
-      refine le_sSup ⟨hNn, ?_⟩
-      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
-      exact hNc
-    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
-      _ ≤ _ := Subgroup.map_mono h1
-  · refine le_sSup ⟨?_, ?_, ?_⟩
-    · rintro _ ⟨y, -, rfl⟩
-      exact y.2
-    · show (Subgroup.comap C.subtype
-        ((CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map
-          C.subtype)).Normal
-      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-      infer_instance
-    · rw [Subgroup.card_map_of_injective C.subtype_injective]
-      exact CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_coprime p
-
-omit [Finite G] in
-private theorem relPPrimeCore_le_self (p : ℕ) (C : Subgroup G) :
-    CFSG.Open.relPPrimeCore p C ≤ C :=
-  sSup_le fun _ hN => hN.1
-
-private theorem relPPrimeCore_normal_self {p : ℕ} (hp : p.Prime) (C : Subgroup G) :
-    ((CFSG.Open.relPPrimeCore p C).subgroupOf C).Normal := by
-  rw [relPPrimeCore_eq_map_self hp C]
-  show (Subgroup.comap C.subtype
-    ((CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map
-      C.subtype)).Normal
-  rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-  infer_instance
 
 private theorem kSub_generator_le (_h : NineSettingGen G M p Q H E k) (hL : pLayerIn p H ≤ M) :
     kSub p M H ≤ closure {x : G | x ∈ kSub p M H ∧ ∃ n : ℕ, x ^ p ^ n = 1} := by
@@ -165,16 +130,6 @@ theorem kSub_eq_of_forall_mem_centralizer (h : NineSettingGen G M p Q H E k) (hL
       (inf_relPPrimeCore_le_relPPrimeCore h.prime (kSub_le p M H) (kSub_normal_of_le hL)) _)
   · exact sup_le inf_le_left (relPPrimeCore_le_self p (kSub p M H))
 
-private theorem card_SL_three_zmod_three :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [Matrix.card_SL_field (n := 3) (𝔽 := ZMod 3), ZMod.card, Fin.prod_univ_three]
-  norm_num
-
-omit [Finite G] in
-private theorem starImg_mono' {A B : Subgroup G} (hAB : A ≤ B) :
-    starImg p H A ≤ starImg p H B :=
-  Subgroup.map_mono (Subgroup.comap_mono hAB)
-
 theorem kStar_eq_starImg_closure (h : NineSettingGen G M p Q H E k) (hL : pLayerIn p H ≤ M)
     {R : Subgroup G} (hR : CFSG.ABGLocalTools.IsSylowOf 3 R (CFSG.Open.relPPrimeCore p H)) :
     kStar p M H = starImg p H (closure {y : G | y ∈ kSub p M H ∧
@@ -201,10 +156,10 @@ theorem kStar_eq_starImg_closure (h : NineSettingGen G M p Q H E k) (hL : pLayer
     rw [Subgroup.subgroupOf_sup hK1H (inf_le_left.trans (kSub_le p M H)), Subgroup.map_sup,
       hinf, sup_bot_eq]
   rw [kStar_eq_starImg]
-  refine le_antisymm ?_ (starImg_mono' hK1K)
+  refine le_antisymm ?_ (starImg_mono hK1K)
   calc starImg p H (kSub p M H)
       ≤ starImg p H (closure S ⊔ (kSub p M H ⊓ CFSG.Open.relPPrimeCore p H)) :=
-        starImg_mono' (kSub_le_closure_pElem_sup h hL hR)
+        starImg_mono (kSub_le_closure_pElem_sup h hL hR)
     _ = starImg p H (closure S) := hsup
 
 private theorem exists_normal_index_of_card_range_eq_thirteen {R : Subgroup G} {S : Set G}
@@ -239,7 +194,7 @@ private theorem dvd_card_kStar_of_isSLType {R : Subgroup G} {S : Set G}
     27 ∣ Nat.card (kStar 13 M H) := by
   obtain ⟨e⟩ := hSL
   have hcardSL : Nat.card φ.range = 5616 :=
-    (Nat.card_congr e.toEquiv).trans card_SL_three_zmod_three
+    (Nat.card_congr e.toEquiv).trans card_specialLinearGroup_fin_three_zmod_three
   have h27 : 27 ∣ Nat.card φ.range := by rw [hcardSL]; norm_num
   have hφR : ∀ a : ↥(closure S), (a : G) ∈ R → φ a = 1 := by
     intro a haR
@@ -399,30 +354,6 @@ private theorem prime_eq_three_or_five (h72 : KFactOmegaNotCentral)
   · exact absurd h.prime (by norm_num)
   · exact Or.inr rfl
 
-private theorem index_ne_prime_of_commutator_eq_top {X : Type*} [Group X]
-    (hX : commutator X = ⊤) (N : Subgroup X) [N.Normal] {p : ℕ} (hp : p.Prime) :
-    N.index ≠ p := by
-  intro hidx
-  have : Fact p.Prime := ⟨hp⟩
-  have hcyc : IsCyclic (X ⧸ N) := isCyclic_of_prime_card (p := p) (by
-    rw [← Subgroup.index_eq_card, hidx])
-  have hle : commutator X ≤ N := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_commute]
-    exact mul_comm' _ _
-  rw [hX, top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at hidx
-  exact hp.one_lt.ne hidx
-
-private theorem commutator_eq_top_of_commutator_eq {X : Type*} [Group X] {K : Subgroup X}
-    (hK : ⁅K, K⁆ = K) : commutator K = ⊤ := by
-  have htop : (⊤ : Subgroup K).map K.subtype = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, htop, hK]
-
 private theorem false_of_p_eq_three {p : ℕ} {R : Subgroup G} (hp3 : p = 3)
     (hR3 : IsPGroup 3 ↥R) (hRO : R ≤ CFSG.Open.relPPrimeCore p H)
     {y : G} (hyC : y ∉ centralizer (R : Set G)) : False := by
@@ -497,7 +428,7 @@ theorem false_of_thirteen_of_pRank_le_two (hI : NineTenInputs) (h67 : SixSeven)
   · rcases h.exists_index_thirteen_or_dvd h67 hL hR hDab hD27 hDR hyK hyN hyp hyD with
       ⟨N, hN, hNi⟩ | h27
     · exact index_ne_prime_of_commutator_eq_top
-        (commutator_eq_top_of_commutator_eq hK) N (by norm_num) hNi
+        (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hK) N (by norm_num) hNi
     · exact not_dvd_card_kStar_thirteen h hH2 hp hL0 hrk h27
   · omega
 theorem nineTwelveTwoKer (hI : NineTenInputs) (h67 : SixSeven)

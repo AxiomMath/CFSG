@@ -12,11 +12,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Bk
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.Back
 open scoped commutatorElement
 
-theorem pRank_two_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) : CFSG.pRank 2 A = CFSG.pRank 2 B := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e
-
 section Action
 
 variable {G : Type} [Group G]
@@ -58,7 +53,7 @@ theorem le_of_barImg_eq_top {L S : Subgroup G} (hO : pPrimeCoreOf 2 L ≤ S)
   obtain ⟨g, hgS, hgl⟩ := mem_barImg_iff.1 hmem
   have h1 : g⁻¹ * (⟨l, hl⟩ : ↥L) ∈ pPrimeCore 2 ↥L := QuotientGroup.eq.1 hgl
   have h2 : (g : G)⁻¹ * l ∈ pPrimeCoreOf 2 L :=
-    Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨L.mul_mem (L.inv_mem g.2) hl, h1⟩
+    Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨L.mul_mem (L.inv_mem g.2) hl, h1⟩
   have e : l = (g : G) * ((g : G)⁻¹ * l) := by group
   rw [e]
   exact S.mul_mem hgS (hO h2)
@@ -83,12 +78,12 @@ theorem gammaAut_le_barImg [Finite G] {L M V : Subgroup G}
       Subtype.ext (by simp [div_eq_mul_inv])
     rw [hdiv] at hk'
     have hfixO : (v : G) * l' * (v : G)⁻¹ * (l' : G)⁻¹ ∈ pPrimeCoreOf 2 L :=
-      Back.Setup91.mem_pPrimeCoreOf_iff.2
+      Bg.Iii2.mem_pPrimeCoreOf_iff.2
         ⟨L.mul_mem (hLn v (hVM v.2) l' l'.2) (L.inv_mem l'.2), hk'⟩
     obtain ⟨c, hcγ, hcO⟩ := exists_mem_gammaIn_of_fixed hLn hVM v.2 hv2 l'.2 hfixO
     have hcL : c ∈ L := gammaIn_le L V hcγ
     refine mem_barImg_iff.2 ⟨⟨c, hcL⟩, hcγ, ?_⟩
-    obtain ⟨hh, hh2⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 hcO
+    obtain ⟨hh, hh2⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 hcO
     exact (QuotientGroup.eq.2 hh2).symm
   exact iSup_le fun w => iSup_le fun hw => iSup_le fun ho => hfix w hw ho
 
@@ -120,7 +115,7 @@ theorem le_sup_of_range_le_conj {L M V : Subgroup G} (hLM : L ≤ M)
   rw [Back.actHom_ker hLn, Subgroup.mem_subgroupOf] at h2
   have e : v = (v * (l : G)⁻¹) * l := by group
   rw [e]
-  exact (L ⊔ CMK M L).mul_mem (mem_sup_right h2) (mem_sup_left l.2)
+  exact (L ⊔ CMK M L).mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left l.2)
 
 theorem range_le_conj_of_le_sup {L M V : Subgroup G} (hLM : L ≤ M)
     (hLn : ∀ m ∈ M, ∀ l ∈ L, m * l * m⁻¹ ∈ L) (hVM : V ≤ M) (hV : V ≤ L ⊔ CMK M L) :
@@ -151,7 +146,7 @@ theorem b_lemma92_of_ivk6 (h6 : B_ivk_6) : B_lemma92 := by
     hV2.of_surjective (actV hLn V hVM).rangeRestrict (MonoidHom.rangeRestrict_surjective _)
   have hWr : 2 ≤ CFSG.pRank 2 ↥(actV hLn V hVM).range := by
     have : Finite ↥(actV hLn V hVM).range := Finite.of_equiv _ e.toEquiv
-    rw [← pRank_two_eq_of_mulEquiv e]
+    rw [← Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' e]
     exact hV
   obtain ⟨ha, ⟨hb1, hb2⟩, hc⟩ := h6 (kBar L) (actV hLn V hVM).range hshape hW2 hWr
     (gammaAut_ne_top hLn hVM hV hΓ hψ)

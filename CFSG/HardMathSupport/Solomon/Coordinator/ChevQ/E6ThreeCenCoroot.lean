@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenHat
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagAssembly
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE6Rank1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -20,36 +21,12 @@ open CFSG.HardMathSupport.Timmesfeld.Torality (familyCentralizer familyKernel
 open CFSG.ClassicalInvolution.ModelFacts.Levi (abs_iform_le_two_E6
   pinnedX_commute_of_iform_eq_zero_E6)
 
-theorem cen_iform_single {τ : Tag} (x : Fin τ.rank → ℤ) (j : Fin τ.rank) :
-    iform x (Pi.single j 1) = ∑ i, x i * τ.symmetrizedCartan i j := by
-  unfold iform
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro k _ hk
-    simp [hk]
-  · intro hj
-    exact absurd (Finset.mem_univ j) hj
-
-theorem cen_iform_eq_sum {τ : Tag} (β γ : Fin τ.rank → ℤ) :
-    ∑ j, iform β (Pi.single j 1) * γ j = iform β γ := by
-  simp only [cen_iform_single, Finset.sum_mul]
-  unfold iform
-  exact Finset.sum_comm
-
 theorem cen_rootChar_coroot {K : Type} [Field K] (u : Kˣ) (β γ : Fin Tag.E6.rank → ℤ) :
     rootChar (fun j => u ^ iform β (Pi.single j 1)) γ = u ^ iform β γ := by
   rw [← cen_iform_eq_sum β γ]
   unfold rootChar
   simp only [← zpow_mul]
   exact CFSG.LieType.Chevalley.prod_zpow_eq_zpow_sum _ _ _
-
-theorem cen_three_dvd_of_zpow_eq_one {G : Type*} [Group G] {ω : G} (hω3 : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) {m : ℤ} (h : ω ^ m = 1) : (3 : ℤ) ∣ m := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 := orderOf_dvd_iff_zpow_eq_one.2 h
-  rw [orderOf_eq_prime hω3 hω1] at h2
-  exact_mod_cast h2
 
 theorem cen_four_le_card {K : Type} [Field K] [Finite K] {ω : Kˣ} (hω3 : ω ^ 3 = 1)
     (hω1 : ω ≠ 1) : 4 ≤ Nat.card K := by
@@ -78,7 +55,7 @@ theorem cen_smul_eq_of_mem_rootCharStabilizer {K : Type} [Field K] {ω : Kˣ} (h
     intro j
     have h1 : rootChar a (w • Pi.single j 1) = rootChar a (Pi.single j 1) := hw (Pi.single j 1)
     rw [ha, ha, ← iform_smul w⁻¹ ρ, inv_smul_smul] at h1
-    have h2 := cen_three_dvd_of_zpow_eq_one hω3 hω1
+    have h2 := three_dvd_of_zpow_eq_one hω3 hω1
       (show ω ^ (iform (w⁻¹ • ρ) (Pi.single j 1) - iform ρ (Pi.single j 1)) = 1 by
         rw [zpow_sub, h1, mul_inv_cancel])
     rw [cen_iform_single, cen_iform_single, ← Finset.sum_sub_distrib] at h2
@@ -94,7 +71,7 @@ theorem cen_iform_eq_zero_of_rootChar {K : Type} [Field K] {ω : Kˣ} (hω3 : ω
     (ha : ∀ v, rootChar a v = ω ^ iform ρ v) (hα : IsRoot Tag.E6 α) (h : rootChar a α = 1) :
     iform α ρ = 0 := by
   rw [ha] at h
-  obtain ⟨k, hk⟩ := cen_three_dvd_of_zpow_eq_one hω3 hω1 h
+  obtain ⟨k, hk⟩ := three_dvd_of_zpow_eq_one hω3 hω1 h
   have h2 := abs_le.1 (abs_iform_le_two_E6 hρ hα)
   rw [iform_comm, hk]
   rw [hk] at h2

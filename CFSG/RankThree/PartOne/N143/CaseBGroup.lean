@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.N143.GroupLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -46,7 +48,7 @@ theorem card_sup_zpowers_of_normalizer {Y : Subgroup G} {z : G} (hz3 : z ^ 3 = 1
     exact h.symm
   have hH := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Y.subgroupOf (Subgroup.zpowers z ⊔ Y))
-  rw [← hc1, hKq, card_subgroupOf_of_le le_sup_right] at hH
+  rw [← hc1, hKq, natCard_subgroupOf le_sup_right] at hH
   exact hH
 
 theorem exists_commuting_of_normalizing {Y : Subgroup G} {z : G} (hz3 : z ^ 3 = 1) (hzY : z ∉ Y)
@@ -90,11 +92,11 @@ theorem exists_commuting_of_normalizing {Y : Subgroup G} {z : G} (hz3 : z ^ 3 = 
   let π : ↥H →* ↥H ⧸ Y.subgroupOf H := QuotientGroup.mk' (Y.subgroupOf H)
   have hq3 : Nat.card (↥H ⧸ Y.subgroupOf H) = 3 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Y.subgroupOf H)
-    rw [card_subgroupOf_of_le hYH, hHcard] at h
+    rw [natCard_subgroupOf hYH, hHcard] at h
     have hpos : 0 < Nat.card Y := Nat.card_pos
     have : 3 * Nat.card Y = Nat.card (↥H ⧸ Y.subgroupOf H) * Nat.card Y := h
     exact (Nat.eq_of_mul_eq_mul_right hpos this).symm
-  have hmap := card_eq_map_mul_inf_ker π (S : Subgroup ↥H)
+  have hmap := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (S : Subgroup ↥H)
   have hker : π.ker = Y.subgroupOf H := QuotientGroup.ker_mk' _
   rw [hker, hScard] at hmap
   have hmap_le : Nat.card ((S : Subgroup ↥H).map π) ≤ 3 :=
@@ -110,7 +112,7 @@ theorem exists_commuting_of_normalizing {Y : Subgroup G} {z : G} (hz3 : z ^ 3 = 
     rw [← hScard]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hTdvdY : Nat.card T ∣ Nat.card Y := by
-    rw [← card_subgroupOf_of_le hYH]
+    rw [← natCard_subgroupOf hYH]
     exact Subgroup.card_dvd_of_le inf_le_right
   have hT3 : Nat.card T = 3 := by
     have h9 : ¬ 9 ∣ Nat.card Y := by
@@ -305,9 +307,9 @@ theorem sylow_contra {N M P U : Subgroup G} {n : ℕ}
   classical
   have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hMpg : IsPGroup 3 (M.subgroupOf N) :=
-    IsPGroup.of_card (n := n) (by rw [card_subgroupOf_of_le hMN, hMcard])
+    IsPGroup.of_card (n := n) (by rw [natCard_subgroupOf hMN, hMcard])
   have hPpg : IsPGroup 3 (P.subgroupOf N) :=
-    IsPGroup.of_card (n := 3) (by rw [card_subgroupOf_of_le hPN, hPcard]; norm_num)
+    IsPGroup.of_card (n := 3) (by rw [natCard_subgroupOf hPN, hPcard]; norm_num)
   obtain ⟨SM, hSM⟩ := hMpg.exists_le_sylow
   obtain ⟨SP, hSP⟩ := hPpg.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥N) SM SP
@@ -319,7 +321,7 @@ theorem sylow_contra {N M P U : Subgroup G} {n : ℕ}
     rwa [Subgroup.card_map_of_injective N.subtype_injective] at h1
   have hMSM : M.subgroupOf N = (SM : Subgroup ↥N) := by
     refine Subgroup.eq_of_le_of_card_ge hSM ?_
-    rw [card_subgroupOf_of_le hMN, hMcard]
+    rw [natCard_subgroupOf hMN, hMcard]
     exact hSMle
   have hconj : ∀ y : ↥N, y ∈ (SP : Subgroup ↥N) → g⁻¹ * y * g ∈ (SM : Subgroup ↥N) := by
     intro y hy
@@ -350,7 +352,7 @@ theorem sylow_contra {N M P U : Subgroup G} {n : ℕ}
     (QuotientGroup.mk' (U.subgroupOf M)).comp (Subgroup.inclusion hP'M)
   have hqcard : Nat.card (↥M ⧸ U.subgroupOf M) = 3 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (U.subgroupOf M)
-    rw [card_subgroupOf_of_le hUM] at h
+    rw [natCard_subgroupOf hUM] at h
     have hpos : 0 < Nat.card U := Nat.card_pos
     have : 3 * Nat.card U = Nat.card (↥M ⧸ U.subgroupOf M) * Nat.card U := by
       rw [hUcard]

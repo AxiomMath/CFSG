@@ -26,7 +26,7 @@ theorem kTab23d_omegaMinusEight {W : Type} [CommGroup W] [Finite W] (H : Subgrou
   let : Field K := hKf
   have : Finite K := hKfin
   have : CharP K 2 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22d_charP_two (by omega) hcard
+    ASVolI.burnsideB49_charP_two (by omega) hcard
   have hline : KTabC.SylowFixedLine (StatedOmega (StatedQuadMinus 4 K b c))
       (Pi.single (Sum.inl ⟨0, by omega⟩) 1) :=
     sylowFixedLine_omegaMinus (K := K) (m := 4) (b := b) (c := c) (by norm_num) hirr

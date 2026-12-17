@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverTorus
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -157,10 +159,6 @@ theorem e8PosTable_minor : ∀ p ∈ e8PosTable, ∀ q ∈ e8PosTable, p.1 ≠ q
     forall_mem_take_drop _ 30 e8PosTable_minor1 <|
       forall_mem_take_drop _ 30 e8PosTable_minor2 e8PosTable_minor3
 
-theorem ofFn_getD_int {n : ℕ} (f : Fin n → ℤ) (k : ℕ) (hk : k < n) :
-    (List.ofFn f).getD k 0 = f ⟨k, hk⟩ := by
-  simp [List.getD_eq_getElem?_getD, hk]
-
 theorem mem_e8PosTable {n : ℕ} (hn : n < Tag.E8.rootCertificate.roots.length)
     (hp : 0 < height (τ := .E8) (Tag.E8.rootCertificate.root n)) :
     (List.ofFn (Tag.E8.rootCertificate.root n),
@@ -186,12 +184,6 @@ theorem isCoprime_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) (i : ℕ) :
     omega
   rw [h]
   ring
-
-theorem le_two_pow_sub_one {f : ℕ} (hf : 3 ≤ f) : (7 : ℤ) ≤ 2 ^ f - 1 := by
-  have h : (8 : ℤ) ≤ 2 ^ f := by
-    calc (8 : ℤ) = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ f := pow_le_pow_right₀ (by norm_num) hf
-  linarith
 
 theorem not_dvd_two_pow_add {f i j : ℕ} (hf : 3 ≤ f) (hi : i < f) (hj : j < f) :
     ¬ (2 ^ f - 1 : ℤ) ∣ 2 ^ i + 2 ^ j := by
@@ -245,7 +237,7 @@ theorem not_forall_dvd_of_minorBound {f : ℕ} (hf : 3 ≤ f) {α β : Fin τ.ra
     rw [e]
     exact dvd_sub (dvd_mul_of_dvd_left (h k) _) (dvd_mul_of_dvd_left (h k') _)
   have hD' := (isCoprime_two_pow_sub_one (by omega) i).dvd_of_dvd_mul_left hdvd
-  have h7 := le_two_pow_sub_one hf
+  have h7 := seven_le hf
   have habs := Int.le_of_dvd (abs_pos.2 hne) ((dvd_abs _ _).2 hD')
   omega
 

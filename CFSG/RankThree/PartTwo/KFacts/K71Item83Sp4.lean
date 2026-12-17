@@ -63,7 +63,7 @@ theorem exists_data83_of_sp4 {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
     exact conjAut_mem_inner_of_charTwo B
   obtain ⟨σ, -, H, hαH⟩ := sp4_even_order_three_field_descent α hα3 hnotin
   set φ : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-    (MulEquiv.ofBijective (proj 2 F) ⟨proj_injective_of_charTwo, proj_surjective⟩).trans
+    (MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩).trans
       (conjAut 2 F H) with hφ
   have hφapp : ∀ g, φ g = conjAut 2 F H (proj 2 F g) := fun g => rfl
   have hfixα : ∀ i : Fin 2, α (φ (planeSp i (ordThreeSL F))) = φ (planeSp i (ordThreeSL F)) := by

@@ -3,7 +3,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHSBase
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHSCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjWY
 public import CFSG.RankThree.Native.HSMcLAut
 public import CFSG.RankThree.Native.HSMcLAuxData
@@ -34,7 +33,6 @@ public meta import CFSG.Sporadic.SmallOddCore.McLWords
 public import CFSG.Sporadic.SmallOddCore.McL
 public import CFSG.Sporadic.SmallOddCore.AutCount
 public import CFSG.Sporadic.SmallOddCore.CountSplit
-public import CFSG.Sporadic.SmallOddCore.McLCountA
 public import CFSG.Sporadic.Schreier.PairMcLPairs
 public import CFSG.Sporadic.Schreier.PairHSCertInputs
 public import Certificates.Data.CFSGNative.HS.Data
@@ -42,6 +40,7 @@ public import CFSG.Sporadic.Schreier.PairHSFaithfulInputs
 public meta import CFSG.Sporadic.Schreier.PairF2Sep
 public meta import Certificates.Data.CFSGNative.HS.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
+public import Certificates.Certificate15000
 
 public section
 
@@ -52,7 +51,7 @@ open CFSG.ComponentClassification.RankTwoSporadic.Cert CFSG.RankThree.Native
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
 theorem hs_yCensus : YCensus (hs100P.subgroupOf hs100R) (fun _ => False) := by
-  obtain ⟨inX, inW, d, hX, hW, hc, hgen, hlen⟩ := hs_check
+  obtain ⟨inX, inW, d, hX, hW, hc, hgen, hlen⟩ := Certificates.certificate15000
   exact yCensus_pair_conjW_of (m := 86625) hs100P_le_R hs100P_normal_R hsPS_lt hsInP_iff
     rep_hs100U hs100U_mem_R hX hW hc hgen (by rw [hlen]; norm_num [card_hs100R]) (by decide)
 

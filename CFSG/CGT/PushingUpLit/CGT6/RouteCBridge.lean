@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.RouteCLin
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Eleven
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,20 +37,6 @@ theorem isSubnormal_subgroupOf_map_equiv {M M' : Type*} [Group M] [Group M'] (σ
   · rintro ⟨a, ha, rfl⟩
     rw [Subgroup.mem_subgroupOf] at ha
     exact ⟨a, ha, rfl⟩
-
-theorem map_centralizer_singleton {M M' : Type*} [Group M] [Group M'] (σ : M ≃* M') (s : M) :
-    (Subgroup.centralizer ({s} : Set M)).map σ.toMonoidHom =
-      Subgroup.centralizer ({σ s} : Set M') := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq,
-    MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
-  · intro hz
-    refine ⟨σ.symm z, ?_, by simp⟩
-    apply σ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz]
 
 end Transport
 
@@ -218,7 +205,7 @@ theorem Emb5Cfg.routeCHyp (cfg : Emb5Cfg G T Y) {y t g : MulAut V}
       exact (Subgroup.mem_centralizer_iff.mp hh' s₀ rfl).symm
     have hsub := cfg.cent s₀ ⟨hs₀G, hs₀C⟩ hs₀1 hs₀2
     have h2 := isSubnormal_subgroupOf_map_equiv σ hsub
-    rw [Subgroup.map_inf _ _ _ σ.injective, map_centralizer_singleton σ s₀, hy,
+    rw [Subgroup.map_inf _ _ _ σ.injective, map_centralizer_singleton_eq σ s₀, hy,
       MonoidHom.map_zpowers] at h2
     exact h2
 

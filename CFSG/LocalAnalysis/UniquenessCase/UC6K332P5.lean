@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item424Res7ProofLin
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofOuterLin
 import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalReal
 import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -218,7 +220,7 @@ theorem factorization_card_SL_five [Finite K] (hK : Nat.card K % 3 = 2) :
       · omega
     · omega
   have hR : q ^ 8 * (q ^ 2 + 1) * (q ^ 3 - 1) * (q ^ 5 - 1) ≠ 0 := fun h0 => hR3 (h0 ▸ dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero 2 hX) hR, Finsupp.add_apply, Nat.factorization_pow,
+  rw [Nat.factorization_mul (pow_ne_zero 2 hX) hR, add_apply, Nat.factorization_pow,
     Nat.factorization_eq_zero_of_not_dvd hR3]
   simp
 
@@ -438,9 +440,9 @@ theorem outerRow_projectiveSL_five_of_mod_two [Finite K] [Finite (projectiveSL 5
       rw [show blkSL t 1 = blkHom (t, 1) from rfl, ← map_pow, Prod.pow_mk, htN, one_pow]
       exact map_one _
     have hR : IsPGroup 3 (Subgroup.zpowers (proj 5 K (blkSL t 1))) :=
-      Z3Field.isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hXN, map_one])
+      a6vi_isPGroup_zpowers (by rw [← map_pow, hXN, map_one])
     have hZ : Subgroup.center (projectiveSL 5 K) = ⊥ :=
-      CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
+      SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
     refine r2_outerRow hZ hR fun τ hτ hout hfix => ?_
     by_cases hD : τ ∈ linearAutGroup 5 K
     · exact hout (Sec21.Item223CensusProof.isInnerAut_of_mem_linearAutGroup_of_pow_three

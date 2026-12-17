@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
 import CFSG.FeitThompson.Local.InvariantCyclicComplementPrimeLine
 import CFSG.FeitThompson.Local.AutomorphismsFixingPlaneQuotientAbelian
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -193,7 +195,7 @@ theorem exists_invariant_isCompl_of_isMulCommutative {R : Type*} [Group R] [Fini
 theorem nontrivial_quotient_frattini (K : Type*) [Group K] [Finite K] [Nontrivial K] :
     Nontrivial (K ⧸ frattini K) := by
   refine QuotientGroup.nontrivial_iff.2 fun hc => ?_
-  have : IsCoatomic (Subgroup K) := Finite.to_isCoatomic
+  have : IsCoatomic (Subgroup K) := inferInstance
   rcases eq_top_or_exists_le_coatom (⊥ : Subgroup K) with hb | ⟨M, hM, -⟩
   · exact absurd hb (by simp)
   · exact hM.1 (top_le_iff.1 (hc ▸ frattini_le_coatom hM))
@@ -258,7 +260,7 @@ theorem commutator_le_center : commutator K ≤ Subgroup.center K := by
   have := h.nontrivial
   obtain ⟨H, hH⟩ := exists_isOddCriticalExponentSubgroup h.prime h.odd h.isPGroup
   have h1 := hH.commutator_self_le_center
-  rw [h.eq_top_of_isOddCriticalExponentSubgroup hH, map_center_subtype_eq_inf_centralizer] at h1
+  rw [h.eq_top_of_isOddCriticalExponentSubgroup hH, center_map_subtype_eq_inf_centralizer] at h1
   rw [commutator_def]
   simpa [Subgroup.centralizer_univ] using h1
 

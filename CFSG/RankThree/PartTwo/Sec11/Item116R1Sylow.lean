@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedSylowConj
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ElementaryCore
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Rank
 public import CFSG.RankThree.PartTwo.Sec11.Item116ResidueT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,9 +32,9 @@ theorem exists_invariant_sylow_swap (h : ResidueConfig G A c L a R Y d) {n : G}
   have hexp : ∀ u ∈ A, u ^ 3 = 1 := hAe.2
   have haA := h.a_mem
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup 3 A hAe
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hAe
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) :=
-    CFSG.RankThreeEvenClassification.Helpers.commutative_plane_le_element_centralizer A hAe.1 a haA
+    abelian_actor_le_element_centralizer A hAe.1 a haA
   have hCθ : Subgroup.normalizer ((Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) ≤
       Subgroup.normalizer ((thetaCent a : Subgroup G) : Set G) :=
     Sec6.normalizer_le_normalizer_theta _
@@ -47,9 +49,9 @@ theorem exists_invariant_sylow_swap (h : ResidueConfig G A c L a R Y d) {n : G}
       _ = 1 := by rw [h1]; group)
   have hnC : n ∈ Subgroup.normalizer
       ((Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-    refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-    rw [map_centralizer_singleton, MulAut.conj_apply]
-    exact TheoremO.centralizer_eq_of_zpowers_eq
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
+    exact centralizer_singleton_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna' hna1)
   have hnθ : n ∈ Subgroup.normalizer ((thetaCent a : Subgroup G) : Set G) := hCθ hnC
   have hconjA : ∀ x ∈ A, n⁻¹ * x * n ∈ A := by

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3Heis
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3Pairs
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofD4
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusLayerAux
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -32,7 +33,7 @@ theorem layer_rep_odd (P : D4ParOdd ℓ f X σ) {x : C0 σ} (hx : IsClassX σ x)
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hv3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hv1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hv1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   obtain ⟨L, _, ρ₀, hρ₀⟩ :=
     d4ThreeASL3Model_holds X (ℓ ^ f) σ P.card P.frob P.not_three_dvd (g * x * g⁻¹) hg hv3 hv1
   obtain ⟨ρ, hρ⟩ := isSL3Model_comap (MulAut.conj g) (v := x) (ρ₀ := ρ₀) hρ₀
@@ -56,16 +57,16 @@ theorem layer_centralizer_scalar_odd (P : D4ParOdd ℓ f X σ) {x : C0 σ} (hx :
   obtain ⟨L, _, ρ, hρ⟩ := layer_rep_odd P hx
   refine ⟨L, _, ρ, hρ, ?_⟩
   obtain ⟨y, hy, p, hp, hu1, hu3, huc⟩ := hH
-  have hyC : y ∈ cenX σ x := layerSub_le_self (cenX σ x) hy
+  have hyC : y ∈ cenX σ x := Subgroup.commutator_le_self (cenX σ x) hy
   have hu : p * y * p⁻¹ * y⁻¹ ∈ layerSub σ x := by
-    have := Subgroup.commutator_mono (layerSub_le_self (cenX σ x)) (le_refl (cenX σ x))
+    have := Subgroup.commutator_mono (Subgroup.commutator_le_self (cenX σ x)) (le_refl (cenX σ x))
       (Subgroup.commutator_mem_commutator hp hyC)
     rwa [commutatorElement_def] at this
   obtain ⟨u, hup⟩ : ∃ u, p * y * p⁻¹ * y⁻¹ = u := ⟨_, rfl⟩
   rw [hup] at hu hu1 hu3 huc
   have hux : u ∈ Subgroup.zpowers x := hZD u hu huc
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hux
-  have hDC : layerSub σ x ≤ cenX σ x := layerSub_le_self _
+  have hDC : layerSub σ x ≤ cenX σ x := Subgroup.commutator_le_self _
   have hx3 : x ^ 3 = 1 := hx.1
   set y' : cenX σ x := ⟨y, hDC hy⟩ with hy'
   set p' : cenX σ x := ⟨p, hDC hp⟩ with hp'

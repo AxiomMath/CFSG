@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.B45Ind.M23
 public import Certificates.Data.Kernel.B45Ind.M24
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -31,13 +34,6 @@ theorem forceN_eq {α : Type} : ∀ (y : ℕ) (k : ℕ → α), forceN y k = k y
     (fun _ r cs v acc => r cs.tail (Nat.shiftRight v 1)
       (cond (Nat.beq (Nat.land v 1) 1) (Nat.xor acc (cs.headD 0)) acc)) d
 
-theorem headD_drop_getD' : ∀ (l : List ℕ) (j : ℕ), (l.drop j).headD 0 = l.getD j 0
-  | [], _ => by simp
-  | _ :: _, 0 => by simp
-  | _ :: l, j + 1 => by
-    rw [List.drop_succ_cons, headD_drop_getD' l j]
-    simp
-
 theorem foldl_eq_papK (L : List ℕ) (V : ℕ) : ∀ (d j acc : ℕ),
     (List.range' j d).foldl (fun acc i => if V.testBit i then acc ^^^ L.getD i 0 else acc) acc =
       papK d (L.drop j) (V >>> j) acc
@@ -49,7 +45,7 @@ theorem foldl_eq_papK (L : List ℕ) (V : ℕ) : ∀ (d j acc : ℕ),
     have hs : Nat.shiftRight (V >>> j) 1 = V >>> (j + 1) := (Nat.shiftRight_add V j 1).symm
     have hb : (if V.testBit j then acc ^^^ L.getD j 0 else acc) =
         cond (Nat.beq (Nat.land (V >>> j) 1) 1) (Nat.xor acc ((L.drop j).headD 0)) acc := by
-      rw [headD_drop_getD', show Nat.beq (Nat.land (V >>> j) 1) 1 = tbK V j from rfl,
+      rw [headD_drop, show Nat.beq (Nat.land (V >>> j) 1) 1 = tbK V j from rfl,
         ← testBit_eq_tbK]
       cases V.testBit j <;> rfl
     simp only [List.range'_succ, List.foldl_cons]
@@ -103,20 +99,6 @@ theorem flagCoreK_of {N : ℕ} {K : Bool → List ℕ} {P Pi ns : List ℕ} {blk
 @[expose] def invColsK (n : ℕ) (P : List ℕ) : List ℕ :=
   ((List.range n).foldl invStepK ((List.range n).map fun j => (P.getD j 0, 1 <<< j))).map (·.2)
 
-theorem decide_le_eq_ble (i k : ℕ) : decide (i ≤ k) = Nat.ble i k := by
-  cases h : Nat.ble i k
-  · have : ¬ i ≤ k := Nat.not_le_of_not_ble_eq_true (by simp [h])
-    simp [this]
-  · simp [Nat.le_of_ble_eq_true h]
-
-theorem bne_eq_not_beq (k i : ℕ) : (k != i) = !Nat.beq k i := by
-  cases h : Nat.beq k i
-  · have : k ≠ i := Nat.ne_of_beq_eq_false h
-    simp [this]
-  · have : k = i := Nat.eq_of_beq_eq_true h
-    subst this
-    simp
-
 theorem scanIdx_eq_scanK (i : ℕ) : ∀ (l : List (ℕ × ℕ)) (k : ℕ),
     scanIdx (fun e : ℕ × ℕ => e.1.testBit i) i k l = scanK i l k
   | [], _ => rfl
@@ -124,7 +106,7 @@ theorem scanIdx_eq_scanK (i : ℕ) : ∀ (l : List (ℕ × ℕ)) (k : ℕ),
     show (if (decide (i ≤ k) && e.1.testBit i) = true then some k
         else scanIdx (fun e : ℕ × ℕ => e.1.testBit i) i (k + 1) l) =
       cond (Nat.ble i k && tbK e.1 i) (some k) (scanK i l (Nat.succ k))
-    rw [scanIdx_eq_scanK i l (k + 1), testBit_eq_tbK, decide_le_eq_ble]
+    rw [scanIdx_eq_scanK i l (k + 1), testBit_eq_tbK, decLeN]
     cases (Nat.ble i k && tbK e.1 i) <;> rfl
 
 theorem mapIdxFrom_eq_elimK (i : ℕ) (p : ℕ × ℕ) : ∀ (l : List (ℕ × ℕ)) (k : ℕ),
@@ -141,7 +123,7 @@ theorem mapIdxFrom_eq_elimK (i : ℕ) (p : ℕ × ℕ) : ∀ (l : List (ℕ × �
           (a, b) :: elimK i p.1 p.2 l (Nat.succ k))
         (e :: elimK i p.1 p.2 l (Nat.succ k))
     simp only [forceN_eq]
-    rw [mapIdxFrom_eq_elimK i p l (k + 1), testBit_eq_tbK, bne_eq_not_beq]
+    rw [mapIdxFrom_eq_elimK i p l (k + 1), testBit_eq_tbK, bne_nbeq]
     cases (!Nat.beq k i && tbK e.1 i) <;> rfl
 
 theorem invStepL_eq_invStepK (st : List (ℕ × ℕ)) (i : ℕ) : invStepL st i = invStepK st i := by

@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.FullPrimePartBlock
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Walter.ReeOrder.Ward.Columns4
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -48,19 +50,6 @@ theorem charP_quotient {p : ℕ} [hp : Fact p.Prime] {m : Ideal ComplexAlgebraic
     Ideal.Quotient.eq_zero_iff_mem]
   exact hpm
 
-theorem mem_range_basis {S : Type} [Group S] [Fintype S]
-    (basis : FiniteIrreducibleCharacterBasis S) {χ : S → ℂ} (hχ : χ ∈ BlocksIrr S) :
-    ∃ label, (basis.representation label).character = χ := by
-  rw [blocksIrr_eq_irreducible_characters] at hχ
-  obtain ⟨data, hirr, rfl⟩ := hχ
-  exact finiteIrreducibleCharacterBasis_contains_irreducible basis data hirr
-
-theorem basis_mem_blocksIrr {S : Type} [Group S] [Fintype S]
-    (basis : FiniteIrreducibleCharacterBasis S) (l : basis.index) :
-    (basis.representation l).character ∈ BlocksIrr S :=
-  ⟨(basis.representation l).vector, inferInstance, inferInstance, inferInstance,
-    (basis.representation l).representation, basis.irreducible l, rfl⟩
-
 theorem defect_zero_vanish {G : Type} [Group G] [Fintype G] {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G)
     (p : ℕ) [Fact p.Prime] (hdeg : ((p ^ (Nat.card G).factorization p : ℕ) : ℤ) ∣ deg χ)
     {g : G} (hg : p ∣ orderOf g) : χ g = 0 := by
@@ -71,7 +60,7 @@ theorem defect_zero_vanish {G : Type} [Group G] [Fintype G] {χ : G → ℂ} (h�
   obtain ⟨label, rfl⟩ := mem_range_basis basis hχ
   have hdim : (deg (basis.representation label).character : ℂ) =
       (Module.finrank ℂ (basis.representation label).vector : ℂ) := by
-    rw [deg_eq (basis_mem_blocksIrr basis label)]
+    rw [deg_eq (GL2Columns.label_mem_blocksIrr basis label)]
     exact Representation.char_one _
   have hdim' : deg (basis.representation label).character =
       (Module.finrank ℂ (basis.representation label).vector : ℤ) := by exact_mod_cast hdim
@@ -111,14 +100,5 @@ theorem isIntegral_irr {G : Type} [Group G] [Fintype G] {χ : G → ℂ} (hχ : 
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
   obtain ⟨label, rfl⟩ := mem_range_basis basis hχ
   exact finite_character_value_isIntegral _ g
-
-theorem exists_int_of_isIntegral {z : ℂ} (hz : IsIntegral ℤ z) {r : ℚ} (hr : z = r) :
-    ∃ n : ℤ, z = n := by
-  have hrat : IsIntegral ℤ r := IsIntegral.tower_bot_of_field (B := ℂ) (by
-    simpa only [← hr, eq_ratCast] using hz)
-  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp hrat
-  refine ⟨n, ?_⟩
-  rw [hr, ← hn]
-  simp
 
 end CFSG.Walter.WardLocal

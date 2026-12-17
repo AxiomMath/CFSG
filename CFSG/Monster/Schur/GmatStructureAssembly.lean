@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.Schur.GmatStructureExtraspecial
 public import CFSG.Monster.Schur.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,37 +24,13 @@ structure IsLiftComplement (π : E →* G) (n : E) (Q : Subgroup G) (S : Subgrou
   inf : S ⊓ zpowers n = ⊥
   sup : S ⊔ zpowers n = Q.comap π
 
-theorem normal_zpowers_of_mem_center {n : E} (hn : n ∈ Subgroup.center E) :
-    (zpowers n).Normal :=
-  ⟨fun x hx g => by
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-    have hc : Commute g n := (mem_center_iff.1 hn g)
-    have : g * n ^ k * g⁻¹ = n ^ k := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact (hc.zpow_right k).eq
-    rw [this]
-    exact hx⟩
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {n : E} (hn2 : n * n = 1) {w : E}
-    (hw : w ∈ zpowers n) : w = 1 ∨ w = n := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hw
-  have h2 : n ^ 2 = 1 := by rw [pow_two]; exact hn2
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, add_zero, zpow_mul]
-    simp [h2]
-  · right
-    rw [hk, h, zpow_add, zpow_mul]
-    simp [h2]
-
 namespace CentralKernel
 
 variable {π : E →* G} {n : E} (hπ : CentralKernel π n)
 include hπ
 
 theorem eq_one_or_eq_of_mem_zpowers {w : E} (hw : w ∈ zpowers n) : w = 1 ∨ w = n :=
-  eq_one_or_eq_of_mem_zpowers_of_mul_self hπ.mul_self hw
+  RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hπ.mul_self hw
 
 theorem eq_or_eq_mul_of_map_eq {a b : E} (h : π a = π b) : b = a ∨ b = a * n := by
   have hmem : a⁻¹ * b ∈ π.ker := by
@@ -213,7 +191,7 @@ theorem lemmaC {Qx Qy Cx Cy : Subgroup G} {x y : G} {Sx Sy : Subgroup E} [Finite
     exact (Subgroup.eq_of_le_of_card_ge hZC hle).symm.le
   have hZle : Z ≤ Λ := by
     by_contra hnle
-    obtain ⟨u₀, hu₀Z, hu₀Λ⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨u₀, hu₀Z, hu₀Λ⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hlt : Λ < Z := lt_of_le_of_ne hΛZ fun h => hu₀Λ (h ▸ hu₀Z)
     obtain ⟨r, hrQy, hrΛ, a₀, ha₀Z, ha₀r⟩ :=
       hQyext.exists_mem_centralizer_not_mem_of_lt (A₁ := Λ) (A₂ := Z) hZQy hyΛ' hlt
@@ -396,7 +374,7 @@ theorem exists_complement_of_noPerfectDoubleCover {X A : Type} [Group X] [Group 
   refine ⟨D, ?_, hDsup⟩
   rw [eq_bot_iff]
   rintro w ⟨hwD, hwn⟩
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hn2 hwn with h | h
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hn2 hwn with h | h
   · rw [h]
     exact one_mem _
   · exfalso

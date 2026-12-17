@@ -11,6 +11,8 @@ import CFSG.Certificates.Kernel.Spor.RawSound
 import Certificates.Kernel.Sporadic.ON.Gen
 import Mathlib.Tactic.IntervalCases
 import CFSG.Sporadic.FischerOddCore.LabelSpec
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.Fi24Rank.Common
 
 #kon_join CertificateChecks.KernelFi24Rk.K.lay0All CertificateChecks.KernelFi24Rk.K.lay0 16
 #kon_join CertificateChecks.KernelFi24Rk.K.conj0All CertificateChecks.KernelFi24Rk.K.conj0 16
@@ -40,12 +42,7 @@ theorem chunk {m : Nat} {f : Nat → Bool} {g : Nat → Bool} (hm : 0 < m)
     exact Nat.div_add_mod i m
   rwa [e] at a
 
-theorem bIf_lt {a n : Nat} {b : Bool} (h : bIf(Nat.blt a n, b, true) = true) (ha : a < n) :
-    b = true := by
-  rwa [Nat.blt_eq.mpr ha] at h
-
 theorem szA : szOK 504 9 = true := by decide
-theorem szM : szOK 243 8 = true := by decide
 
 theorem rowsA_facts : (rowsOf 504 (unpack (504 * 5) 9 Fi24PlT.A.F)).size = 5 ∧
     ∀ k < 5, (rowsOf 504 (unpack (504 * 5) 9 Fi24PlT.A.F))[k]! = unpack 504 9 (D.AK k) ∧
@@ -55,22 +52,19 @@ theorem rowsG_facts : (rowsOf 504 (unpack (504 * 2) 9 T.G.F)).size = 2 ∧
       PP 504 9 (D.GK k) := rows_of (by decide) szA K.rowsG
 theorem rowsM_facts : (rowsOf 243 (unpack (243 * 2) 8 T.M.F)).size = 2 ∧
     ∀ k < 2, (rowsOf 243 (unpack (243 * 2) 8 T.M.F))[k]! = unpack 243 8 (D.MUK k) ∧
-      PP 243 8 (D.MUK k) := rows_of (by decide) szM K.rowsM
-
-theorem hexNums_same (d : Nat) (s : String) :
-    hexNums d s = CFSG.Sporadic.FischerOddCore.hexNums d s := rfl
+      PP 243 8 (D.MUK k) := rows_of (by decide) KernelFi22Rk.A.szM K.rowsM
 
 theorem ra_eq : kRA () = rowsOf 504 (unpack (504 * 5) 9 Fi24PlT.A.F) := by
   unfold kRA
-  rw [hexNums_same, CFSG.KS.HexNums.hexNums_of Fi24PlT.A.eq Fi24PlT.A.ok]
+  rw [KernelFi22Rk.A.hexNums_same, CFSG.KS.HexNums.hexNums_of Fi24PlT.A.eq Fi24PlT.A.ok]
 
 theorem rg_eq : kRG () = rowsOf 504 (unpack (504 * 2) 9 T.G.F) := by
   unfold kRG
-  rw [hexNums_same, CFSG.KS.HexNums.hexNums_of T.G.eq T.G.ok]
+  rw [KernelFi22Rk.A.hexNums_same, CFSG.KS.HexNums.hexNums_of T.G.eq T.G.ok]
 
 theorem rm_eq : kRMu () = rowsOf 243 (unpack (243 * 2) 8 T.M.F) := by
   unfold kRMu
-  rw [hexNums_same, CFSG.KS.HexNums.hexNums_of T.M.eq T.M.ok]
+  rw [KernelFi22Rk.A.hexNums_same, CFSG.KS.HexNums.hexNums_of T.M.eq T.M.ok]
 
 theorem A_size : (kRA ()).size = 5 := by
   rw [ra_eq]
@@ -107,8 +101,8 @@ theorem lay0_all : ∀ i < 243, D.IK i = pc 504 9 (D.PW (i % 3)) (D.J1 (i / 3)) 
       unfold K.lay0
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.lay0All i (by omega)
-  exact Nat.eq_of_beq_eq_true (bIf_lt h hi)
+      rw [CFSG.KS.PF.strictB_eqP]) K.lay0All i (by omega)
+  exact Nat.eq_of_beq_eq_true (CFSG.bIf_lt h hi)
 
 theorem iota_get {i : Nat} (hi : i < 243) :
     (iotas 504 (kRA ()))[i]! = unpack 504 9 (D.IK i) ∧
@@ -122,7 +116,7 @@ theorem iota_get {i : Nat} (hi : i < 243) :
 
 theorem iota_pt {i x : Nat} (hi : i < 243) (hx : x < 504) :
     ((iotas 504 (kRA ()))[i]!)[x]! = pg 9 (mask 9) (D.IK i) x := by
-  rw [(iota_get hi).1, get_unpack hx]
+  rw [(iota_get hi).1, SporSch.unpack_getT hx]
 
 theorem iota_lt {i x : Nat} (hi : i < 243) (hx : x < 504) : pg 9 (mask 9) (D.IK i) x < 504 := by
   have h := (iota_get hi).2
@@ -199,8 +193,8 @@ theorem stab_all : ∀ q < 504, stabAt 9 D.IK D.SMK q = true := by
       unfold K.stab
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.stabAll q (by omega)
-  exact bIf_lt h hq
+      rw [CFSG.KS.PF.strictB_eqP]) K.stabAll q (by omega)
+  exact CFSG.bIf_lt h hq
 
 theorem uniq_all : ∀ q < 504, uniqAtK 9 D.IK D.CLK D.POK D.STK D.WK q = true := by
   intro q hq
@@ -209,8 +203,8 @@ theorem uniq_all : ∀ q < 504, uniqAtK 9 D.IK D.CLK D.POK D.STK D.WK q = true :
       unfold K.uniq
       congr 1
       funext r
-      rw [CFSG.KC.Fi22RkS.strictB_eq]) K.uniqAll q (by omega)
-  exact bIf_lt h hq
+      rw [CFSG.KS.PF.strictB_eqP]) K.uniqAll q (by omega)
+  exact CFSG.bIf_lt h hq
 
 theorem uniq_ok : kUniqOK () = true := by
   unfold kUniqOK

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModHOut2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Quasithin.EmptyFaithful.ModHNS
 public import CFSG.Quasithin.EmptyFaithful.ModHOut1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,10 +30,10 @@ theorem ConfigData.of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') {
   obtain ⟨hS, hN, hsol, h9, ⟨φ, hφ⟩, hmin⟩ := h
   have hmapsup : (Yb ⊔ Sb).map e.toMonoidHom = Yb.map e.toMonoidHom ⊔ Sb.map e.toMonoidHom :=
     Subgroup.map_sup _ _ _
-  refine ⟨CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e hS, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hS, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff e Yb t₀).mpr (hN ht₀)
+    exact (mem_normalizer_map_mulEquiv e Yb t₀).mpr (hN ht₀)
   · exact Group.isSolvable_of_surjective (f := e.toMonoidHom.subgroupMap Yb)
       (e.toMonoidHom.subgroupMap_surjective Yb)
   · rw [Nat.card_congr (Yb.equivMapOfInjective e.toMonoidHom e.injective).toEquiv.symm]
@@ -64,22 +65,22 @@ theorem ConfigData.of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') {
         apply hZN
         rw [← hmapsup]
         exact ⟨g, hg, rfl⟩
-      exact (R3c11.mem_normalizer_map_equiv_iff e N g).1 h1
+      exact (mem_normalizer_map_mulEquiv e N g).1 h1
     have hNtop' : Subgroup.normalizer (N : Set Q) ≠ ⊤ := by
       intro ht
       apply hNtop
       rw [eq_top_iff]
       intro x _
       have h1 : e (e.symm x) ∈ Subgroup.normalizer ((N.map e.toMonoidHom : Subgroup Q') : Set Q') :=
-        (R3c11.mem_normalizer_map_equiv_iff e N (e.symm x)).2 (by rw [ht]; exact Subgroup.mem_top _)
+        (mem_normalizer_map_mulEquiv e N (e.symm x)).2 (by rw [ht]; exact Subgroup.mem_top _)
       rw [hNN] at h1
       simpa using h1
     intro x hx
     have h1 : e (e.symm x) ∈ Subgroup.normalizer ((N.map e.toMonoidHom : Subgroup Q') : Set Q') := by
       rw [hNN]
       simpa using hx
-    have h2 := hmin N hNp' hN1' hZN' hNtop' ((R3c11.mem_normalizer_map_equiv_iff e N (e.symm x)).1 h1)
-    have h3 := (R3c11.mem_normalizer_map_equiv_iff e Yb (e.symm x)).2 h2
+    have h2 := hmin N hNp' hN1' hZN' hNtop' ((mem_normalizer_map_mulEquiv e N (e.symm x)).1 h1)
+    have h3 := (mem_normalizer_map_mulEquiv e Yb (e.symm x)).2 h2
     simpa using h3
 
 theorem Config.of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (h : Config Q) : Config Q' := by
@@ -103,7 +104,7 @@ theorem config_of_ctx (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
   have hSM : Sgp153 T V₁ ≤ M := inf_le_left.trans c.hyp.hyp.T_le
   have hZ : centerOf L = CFSG.Open.pCoreOf 2 L := c.c33.center_eq
   have hpc := SBd13.pCore_eq_center_of_center_eq hZ
-  have hcen : IsPGroup 2 (Subgroup.center ↥L) := SBd11.isPGroup_center_of_center_eq hZ
+  have hcen : IsPGroup 2 (Subgroup.center ↥L) := S153H.isPGroup_two_center_szn hZ
   have hS2 : IsPGroup 2 ↥(Sgp153 T V₁) := c.facts.sylow.2.1
   have hker : IsPGroup 2 ρ.ker := ker_isPGroup hLI hN hIeq hS2 hSI hcen ρ hρ
   have hMIY : M ⊓ I ≤ Subgroup.normalizer (Yp : Set G) := fun x hx => by

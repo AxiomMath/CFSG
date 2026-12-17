@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndNodeLift
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem mem_coordBlockSL_of_commute (h2 : (2 : F) = 0) {g : SpecialLinearGroup (
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Matrix.SpecialLinearGroup.coe_one,
       Matrix.one_apply_eq, Finset.sum_eq_single i
         (fun k _ hk => by rw [hrow i hi k hk, zero_mul]) (by simp)] at h1
-    exact eq_one_of_mul_self_of_two h2 h1
+    exact eq_one_of_sq h2 h1
   rw [mem_coordBlockSL_iff]
   rintro a b (ha | hb)
   · by_cases hab : a = b

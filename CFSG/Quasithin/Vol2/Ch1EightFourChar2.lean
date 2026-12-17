@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch1EightFourNum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -159,8 +161,8 @@ theorem c2Shape_L {f d m : ℕ} (hf : 2 ≤ f) (hd : d = 1 ∨ (d = 3 ∧ 3 ≤ 
   norm_num at hq4
   have hq1 : 1 ≤ q := by omega
   have hq2 : q ≤ q ^ 2 := by nlinarith
-  have hB := (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 2)).mul
-    (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 3))
+  have hB := (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 2)).mul
+    (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 3))
   refine ⟨hfin, ?_, f, 3, d, ((q ^ 2 - 1) * (q ^ 3 - 1)), q ^ 2 + q + 1, by omega, by norm_num,
     hd.imp id (fun h => h.1), ?_, hB, ?_, ?_, ?_⟩
   ·
@@ -186,7 +188,7 @@ theorem c2Shape_L {f d m : ℕ} (hf : 2 ≤ f) (hd : d = 1 ∨ (d = 3 ∧ 3 ≤ 
     omega
   · intro p hp hpB
     rcases (Nat.Prime.dvd_mul hp).mp hpB with h | h
-    · rw [sq_sub_one_eq] at h
+    · rw [lv_sq_sub_one] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
       · have := Nat.le_of_dvd (by omega) h'
         omega
@@ -210,7 +212,7 @@ theorem c2Shape_U {f d m : ℕ} (hf : 2 ≤ f) (hd : d = 1 ∨ (d = 3 ∧ 3 ∣ 
   norm_num at hq4
   have hq1 : 1 ≤ q := by omega
   have hq2 : q ≤ q ^ 2 := by nlinarith
-  have hB := (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 2)).mul
+  have hB := (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 2)).mul
     (odd_pow_add_one_of_even hev (by norm_num : 1 ≤ 3))
   refine ⟨hfin, ?_, f, 3, d, ((q ^ 2 - 1) * (q ^ 3 + 1)), q ^ 2 + q + 1, by omega, by norm_num,
     hd.imp id (fun h => h.1), ?_, hB, ?_, ?_, ?_⟩
@@ -220,7 +222,7 @@ theorem c2Shape_U {f d m : ℕ} (hf : 2 ≤ f) (hd : d = 1 ∨ (d = 3 ∧ 3 ∣ 
       exact Dvd.dvd.mul_left (h2f.mul_right _) _
     · have h9 : 3 * 3 ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
         refine Nat.mul_dvd_mul h2f ?_
-        rw [cube_add_one_eq hq1]
+        rw [cube_add_one_factor hq1]
         exact h3.mul_right _
       have : 3 * 3 ∣ m * 3 := hm ▸ h9.mul_left _
       rw [mul_comm m 3] at this
@@ -239,13 +241,13 @@ theorem c2Shape_U {f d m : ℕ} (hf : 2 ≤ f) (hd : d = 1 ∨ (d = 3 ∧ 3 ∣ 
     omega
   · intro p hp hpB
     rcases (Nat.Prime.dvd_mul hp).mp hpB with h | h
-    · rw [sq_sub_one_eq] at h
+    · rw [lv_sq_sub_one] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
       · have := Nat.le_of_dvd (by omega) h'
         omega
       · have := Nat.le_of_dvd (by omega) h'
         omega
-    · rw [cube_add_one_eq hq1] at h
+    · rw [cube_add_one_factor hq1] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
       · have := Nat.le_of_dvd (by omega) h'
         omega
@@ -264,8 +266,8 @@ theorem c2Shape_Sp {f m : ℕ} (hf : 2 ≤ f)
   norm_num at hq4
   have hq1 : 1 ≤ q := by omega
   have hq2 : q ≤ q ^ 2 := by nlinarith
-  have hB := (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 2)).mul
-    (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 4))
+  have hB := (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 2)).mul
+    (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 4))
   refine ⟨hfin, ?_, f, 4, 1, ((q ^ 2 - 1) * (q ^ 4 - 1)), q ^ 2 + 1, by omega, by norm_num,
     Or.inl rfl, ?_, hB, ?_, ?_, ?_⟩
   · rw [hm]
@@ -281,13 +283,13 @@ theorem c2Shape_Sp {f m : ℕ} (hf : 2 ≤ f)
     omega
   · intro p hp hpB
     rcases (Nat.Prime.dvd_mul hp).mp hpB with h | h
-    · rw [sq_sub_one_eq] at h
+    · rw [lv_sq_sub_one] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
       · have := Nat.le_of_dvd (by omega) h'
         omega
       · have := Nat.le_of_dvd (by omega) h'
         omega
-    · rw [four_sub_one_eq hq1, sq_sub_one_eq] at h
+    · rw [four_sub_one_eq hq1, lv_sq_sub_one] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
       · rcases (Nat.Prime.dvd_mul hp).mp h' with h'' | h''
         · have := Nat.le_of_dvd (by omega) h''
@@ -309,8 +311,8 @@ theorem c2Shape_G2 {f m : ℕ} (hf : 2 ≤ f)
   have hq1 : 1 ≤ q := by omega
   have hq2 : q ≤ q ^ 2 := by nlinarith
   have hq3 : q ^ 2 ≤ q ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hB := (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 6)).mul
-    (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 2))
+  have hB := (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 6)).mul
+    (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 2))
   refine ⟨hfin, ?_, f, 6, 1, ((q ^ 6 - 1) * (q ^ 2 - 1)), q ^ 3 + 1, by omega, by norm_num,
     Or.inl rfl, ?_, hB, ?_, ?_, ?_⟩
   · rw [hm]
@@ -331,7 +333,7 @@ theorem c2Shape_G2 {f m : ℕ} (hf : 2 ≤ f)
       · have := Nat.le_of_dvd (by have := Nat.one_le_pow 3 q (by omega); omega) h'
         omega
       · exact Nat.le_of_dvd (by positivity) h'
-    · rw [sq_sub_one_eq] at h
+    · rw [lv_sq_sub_one] at h
       rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
       · have := Nat.le_of_dvd (by omega) h'
         omega
@@ -354,8 +356,8 @@ theorem c2Shape_D4 {f m : ℕ} (hf : 1 ≤ f)
     have e8 : Even (q ^ 8) := (Nat.even_pow' (by norm_num)).mpr hev
     have e4 : Even (q ^ 4) := (Nat.even_pow' (by norm_num)).mpr hev
     exact (e8.add e4).add_one
-  have hB := (hodd8.mul (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 6))).mul
-    (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 2))
+  have hB := (hodd8.mul (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 6))).mul
+    (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 2))
   have h68 : q ^ 6 ≤ q ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have h28 : q ^ 2 ≤ q ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
   refine ⟨hfin, ?_, f, 12, 1, ((q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1)), q ^ 8 + q ^ 4 + 1,
@@ -405,9 +407,9 @@ theorem c2Shape_F4 {f m : ℕ} (hf : 3 ≤ f)
   have hq1 : 1 ≤ q := by omega
   have hq2 : q ≤ q ^ 2 := by nlinarith
   have hB := (((odd_pow_add_one_of_even hev (by norm_num : 1 ≤ 6)).mul
-    (odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 4))).mul
+    (s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 4))).mul
     (odd_pow_add_one_of_even hev (by norm_num : 1 ≤ 3))).mul
-    (by simpa using odd_pow_sub_one_of_even hev hq1 (by norm_num : 1 ≤ 1))
+    (by simpa using s16t3_odd_pow_sub_one hev hq1 (by norm_num : 1 ≤ 1))
   have h3 : 3 ∣ q ^ 4 - 1 := by
     rw [four_sub_one_eq hq1]
     exact h2f.mul_right _

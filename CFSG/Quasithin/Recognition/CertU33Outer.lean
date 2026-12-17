@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.CertU33Simple
 public import CFSG.Quasithin.Recognition.CertU33DcPG
 public import CFSG.Quasithin.Recognition.CertU33Psu
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,19 +11,11 @@ namespace CFSG.Quasithin
 
 open CFSG.Sporadic.Bridge CFSG.Monster.B.Co2
 
-theorem mulAut_conj_range_normal {X : Type*} [Group X] :
-    ((MulAut.conj : X →* MulAut X).range).Normal := by
-  refine ⟨fun a ha f => ?_⟩
-  obtain ⟨g, rfl⟩ := ha
-  refine ⟨f g, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem not_isSimpleGroup_mulAut_of_outer {X : Type*} [Group X] (hX : ∃ x y : X, x * y ≠ y * x)
     (φ : MulAut X) (hφ : φ ∉ (MulAut.conj : X →* MulAut X).range) :
     ¬ IsSimpleGroup (MulAut X) := by
   intro hS
-  have hN := mulAut_conj_range_normal (X := X)
+  have hN := mulAut_conj_range_normal (K := X)
   rcases hS.eq_bot_or_eq_top_of_normal (MulAut.conj : X →* MulAut X).range with h | h
   · obtain ⟨x, y, hxy⟩ := hX
     have hx : (MulAut.conj x : MulAut X) ∈ (MulAut.conj : X →* MulAut X).range := ⟨x, rfl⟩
@@ -70,7 +63,7 @@ theorem u33Pi_conj_letters : ∀ k < 5, ∀ l ∈ u33W (u33PiConjW.getD k ""), l
 
 theorem u33Pi_conj (k : ℕ) (hk : k < 5) :
     u33Pi * u33GenP k * u33Pi = wordProd u33GenP (u33W (u33PiConjW.getD k "")) := by
-  have h := repL_mul (repL_mul u33_pi_rep (u33_genTab_rep k hk)) u33_pi_rep
+  have h := repL_mul (repL_mul u33_pi_rep (CertificateChecks.Batch19953.u33_genTab_rep_0 k hk)) u33_pi_rep
   rw [u33Pi_conj_L k hk] at h
   exact eq_of_repL h (u33_wordL_rep _ (u33Pi_conj_letters k hk))
 
@@ -80,7 +73,7 @@ theorem u33Pi_conj_mem
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨k, hk, rfl⟩ := hx
-    obtain ⟨hsz, -⟩ := u33Chain_check
+    obtain ⟨hsz, -⟩ := Certificates.certificate8080
     rw [hsz] at hk
     have hg : permOfArr 28 u33Gens[k]! = u33GenP k := by
       rw [show u33GenP k = u33Img ⟨k, hk⟩ by simp [u33GenP, hk]]
@@ -152,7 +145,7 @@ theorem u33XE_mem
   have hT : ∀ i < 32, u33Tel u33GenP i ∈ Subgroup.closure u33KGens := by
     intro i hi
     refine wordProd_mem_pred (P := fun k => k < 3) (K := Subgroup.closure u33KGens) ?_
-      (u33P_letters.1 i hi)
+      (CertificateChecks.Batch19953.u33P_letters_5.1 i hi)
     intro k hk
     apply Subgroup.subset_closure
     interval_cases k
@@ -177,15 +170,15 @@ theorem u33_card_K : Nat.card (Subgroup.closure u33KGens) = 64 := by
       · exact ⟨4, by norm_num, u33P_orders.1⟩
       · exact ⟨4, by norm_num, u33P_orders.2.1⟩
       · exact ⟨2, by norm_num, u33P_orders.2.2.1⟩
-      · exact ⟨2, by norm_num, u33Pi_sq⟩
+      · exact ⟨2, by norm_num, (pow_two _).trans u33Pi_sq⟩
     · exact ⟨0, by norm_num, by rw [u33X_zero]; exact repL_one 28⟩
     · rintro p ⟨i, hi, hp⟩ s (rfl | rfl | rfl | rfl)
       · obtain ⟨⟨j, hj, hj'⟩, -⟩ := u33X_closed i hi
-        exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (u33_genTab_rep 0 (by norm_num))⟩
+        exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (CertificateChecks.Batch19953.u33_genTab_rep_0 0 (by norm_num))⟩
       · obtain ⟨-, ⟨j, hj, hj'⟩, -⟩ := u33X_closed i hi
-        exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (u33_genTab_rep 1 (by norm_num))⟩
+        exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (CertificateChecks.Batch19953.u33_genTab_rep_0 1 (by norm_num))⟩
       · obtain ⟨-, -, ⟨j, hj, hj'⟩, -⟩ := u33X_closed i hi
-        exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (u33_genTab_rep 2 (by norm_num))⟩
+        exact ⟨j, hj, by rw [← hj']; exact repL_mul hp (CertificateChecks.Batch19953.u33_genTab_rep_0 2 (by norm_num))⟩
       · obtain ⟨-, -, -, ⟨j, hj, hj'⟩⟩ := u33X_closed i hi
         exact ⟨j, hj, by rw [← hj']; exact repL_mul hp u33_pi_rep⟩
   have hinj : Function.Injective (fun i : Fin 64 => u33XE i) := by

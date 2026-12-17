@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeA
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Count
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.A5Cycle
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

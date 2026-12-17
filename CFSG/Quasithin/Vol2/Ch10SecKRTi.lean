@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.H13.LocDblCComp
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -62,20 +63,5 @@ theorem eq_top_of_not_isSolvable {Y : Type} [Group Y] [Finite Y] (hperf : Group.
     exact ⟨⟨n, (hφk _).mp h1⟩, rfl⟩
 
 variable {G : Type} [Group G] [Finite G] {T L I H K M₁ J : Subgroup G} {n m : ℕ}
-
-omit [Finite G] in
-theorem le_sup_pCoreOf_of_le {X : Subgroup G} (hJM : J ≤ M₁)
-    (h : modO2Image M₁ J ≤ modO2Image M₁ X) : J ≤ X ⊔ pCoreOf 2 M₁ := by
-  intro j hj
-  have hjM : j ∈ M₁ := hJM hj
-  obtain ⟨k, hk, hkj⟩ := h ⟨⟨j, hjM⟩, hj, rfl⟩
-  have hq : k⁻¹ * ⟨j, hjM⟩ ∈ CFSG.pCore 2 ↥M₁ := QuotientGroup.eq.mp hkj
-  have hqG : ((k⁻¹ * ⟨j, hjM⟩ : ↥M₁) : G) ∈ pCoreOf 2 M₁ := by
-    exact ⟨_, hq, rfl⟩
-  have hj' : j = (k : G) * ((k⁻¹ * ⟨j, hjM⟩ : ↥M₁) : G) := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
-  rw [hj']
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (show (k : G) ∈ X from hk))
-    (Subgroup.mem_sup_right hqG)
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.KRT

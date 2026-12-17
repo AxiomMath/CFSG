@@ -29,13 +29,6 @@ variable {G : Type} [Group G] [Finite G]
 
 open CFSG.RankThree.PartTwo.Sec14.L3PGL (sigmaOf)
 
-theorem sigmaOf_comm_of_commute {L : Subgroup G} {a b : G}
-    (haN : a ∈ Subgroup.normalizer (L : Set G)) (hbN : b ∈ Subgroup.normalizer (L : Set G))
-    (hab : a * b = b * a) : sigmaOf L haN * sigmaOf L hbN = sigmaOf L hbN * sigmaOf L haN := by
-  rw [sigmaOf, sigmaOf, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
-  congr 2
-  exact Subtype.ext hab
-
 theorem sigmaOf_eq_conj {L : Subgroup G} {β : G} (hβL : β ∈ L)
     (z : ↥L ⧸ aschbacherSolvableCore 3 ↥L) :
     sigmaOf L (Subgroup.le_normalizer hβL) z =
@@ -67,7 +60,7 @@ theorem step142TypesL3InnerPowCent_proof :
   have hD := h.toSec13Data
   have : (ker142 A (lB A) c).Normal := ker142_normal hD.isElemAbelian.1 hD.mem_A
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
@@ -112,7 +105,7 @@ theorem step142TypesL3InnerPowCent_proof :
   have hEe : CFSG.Assembly.IsElemAbelian 3 Eb := by
     rw [hEb, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 πθ (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   have hpt : ∀ z ∈ Eb, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, πθ ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
     refine ⟨y', Subgroup.mem_subgroupOf.mp hy', fun hy1 => hz1 ?_, y'.2, rfl⟩
@@ -244,7 +237,7 @@ theorem step142TypesL3InnerPowCent_proof :
         simp
       rw [← hσx]
       show _ * _ = _ * _
-      rw [← map_mul, ← map_mul, sigmaOf_comm_of_commute hrN (Subgroup.le_normalizer hβ.2)
+      rw [← map_mul, ← map_mul, L3PGL.Base142.sigmaOf_comm hrN (Subgroup.le_normalizer hβ.2)
         ((Subgroup.mem_centralizer_iff.mp hrA β hβ.1).symm)]
     have hr₁A : r₁ ∈ Subgroup.centralizer (A : Set G) := pPrimeCoreOf_le 3 _ hr₁
     have hr₂A : r₂ ∈ Subgroup.centralizer (A : Set G) := pPrimeCoreOf_le 3 _ hr₂

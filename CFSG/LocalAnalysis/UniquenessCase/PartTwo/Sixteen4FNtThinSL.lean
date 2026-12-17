@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 import CFSG.CGT.T75N.L29Exc
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,24 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-private theorem w183_one_le_of_card {K : Type} [Field K] [Finite K] {a : ℕ}
-    (hK : Nat.card K = 2 ^ a) : 1 ≤ a := by
-  by_contra h
-  have h0 : a = 0 := by omega
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rw [h0, pow_zero] at hK
-  omega
-
-private theorem w183_subsingleton_specialLinear_of_lt_two {K : Type} [Field K] {m : ℕ}
-    (hm : m < 2) : Subsingleton (Matrix.SpecialLinearGroup (Fin m) K) := by
-  refine ⟨fun A B => Subtype.ext (Matrix.ext fun i j => ?_)⟩
-  have hi := i.isLt
-  obtain rfl : m = 1 := by omega
-  have hA := A.2
-  have hB := B.2
-  rw [Matrix.det_unique] at hA hB
-  rw [Subsingleton.elim i default, Subsingleton.elim j default, hA, hB]
-
 private theorem w183_two_le_of_isSLn {X : Type} [Group X] {n a : ℕ}
     (hq : CFSG.Open.IsQuasisimple X) (hshape : IsSLn X n a) : 2 ≤ n := by
   by_contra hlt
@@ -38,45 +23,13 @@ private theorem w183_two_le_of_isSLn {X : Type} [Group X] {n a : ℕ}
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := hshape
   let := hKf
   have : Subsingleton (Matrix.SpecialLinearGroup (Fin n) K) :=
-    w183_subsingleton_specialLinear_of_lt_two hn
+    subsingleton_specialLinear_of_lt_two hn
   have : Subsingleton ↥(StatedSL n K) :=
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n K).toEquiv.symm.subsingleton
   have hnt : Nontrivial X := by
     have : Nontrivial (X ⧸ Subgroup.center X) := hq.2.toNontrivial
     exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
   exact (not_subsingleton_iff_nontrivial (α := X)).mpr hnt e.toEquiv.subsingleton
-
-private theorem w183_sq_not_dvd_six {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ^ 2 ∣ 6 := by
-  intro hdiv
-  have hle : q ^ 2 ≤ 6 := Nat.le_of_dvd (by norm_num) hdiv
-  have hq3 : 3 ≤ q := by
-    have h2q : 2 ≤ q := hq.two_le
-    by_contra h
-    have : q = 2 := by omega
-    exact hq2 this
-  have h9 : 9 ≤ q ^ 2 := by
-    have h := Nat.pow_le_pow_left hq3 2
-    norm_num at h
-    exact h
-  exact absurd (h9.trans hle) (by norm_num)
-
-private theorem w183_sq_not_dvd_168 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ^ 2 ∣ 168 := by
-  intro hdiv
-  have hle : q ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) hdiv
-  have hq3 : 3 ≤ q := by
-    have h2q : 2 ≤ q := hq.two_le
-    by_contra h
-    have : q = 2 := by omega
-    exact hq2 this
-  have hqle : q ≤ 12 := by
-    by_contra h
-    have h13 : 13 ≤ q := by omega
-    have h169 : 13 ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left h13 2
-    norm_num at h169
-    exact absurd (h169.trans hle) (by norm_num)
-  interval_cases q <;> exact absurd hdiv (by norm_num)
 
 private theorem w183_statedClassicalModel_psl_two_of_isSLn {X : Type} [Group X] {m : ℕ}
     (hm : 2 ≤ m) (h : IsSLn X 2 m) : StatedClassicalModel X .PSL 2 2 m := by
@@ -118,7 +71,7 @@ theorem s16nt_range_sl {n a : ℕ} (hq : CFSG.Open.IsQuasisimple Y)
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := h
   let := hKf
   let := hKfin
-  have ha1 : 1 ≤ a := w183_one_le_of_card hKcard
+  have ha1 : 1 ≤ a := one_le_of_card_field hKcard
   rcases lt_or_eq_of_le ha1 with ha2 | ha1eq
   · rcases Nat.lt_or_ge n 3 with hn3 | hn3
     · have hn : n = 2 := by omega
@@ -150,7 +103,7 @@ theorem s16nt_range_sl {n a : ℕ} (hq : CFSG.Open.IsQuasisimple Y)
       obtain ⟨q, hqp, hq2, hqr⟩ := hnt
       have hsq : ¬ q ^ 2 ∣ Nat.card Y := by
         rw [hcardY]
-        exact w183_sq_not_dvd_168 hqp hq2
+        exact not_sq_dvd_168 hqp hq2
       have hle := CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd hqp hsq
       omega
 
@@ -171,7 +124,7 @@ theorem s16nt_false_l32
     exact CFSG.CGT.T75N.card_SL_three_two (F := ZMod 2) (by rw [Nat.card_zmod])
   have hsq : ¬ q ^ 2 ∣ Nat.card Y := by
     rw [hcardY]
-    exact w183_sq_not_dvd_168 hqp hq2
+    exact not_sq_dvd_168 hqp hq2
   have hle := CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd hqp hsq
   omega
 

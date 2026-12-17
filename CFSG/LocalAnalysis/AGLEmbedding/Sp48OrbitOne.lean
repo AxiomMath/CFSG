@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Gen
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Pkg
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -76,7 +78,7 @@ theorem D1Sp48Data₂.inf_blockCentralizer_eq_bot (h : D1Sp48Data₂ P M H R X U
   have hw3 : IsPGroup 3 (Subgroup.zpowers (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨w, hwM⟩)) := by
     obtain ⟨a, ha⟩ := h3.isPGroup_R ⟨w, hwC.1⟩
     have hwa : (⟨w, hwM⟩ : M) ^ 3 ^ a = 1 := Subtype.ext (by simpa using congrArg Subtype.val ha)
-    exact isPGroup_zpowers_of_pow_prime_pow_eq_one (by rw [← map_pow, hwa, map_one])
+    exact isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hwa, map_one])
   have h1 := eq_one_of_mem_center_component hO hL.component hwL hwCb hw3
   exact hw1 (eq_one_of_mem_pCoreOf_two Nat.prime_three (by norm_num) h3.isPGroup_R hwC.1
     (coe_mem_pCoreOf_two_of_mk_eq_one _ h1))
@@ -169,7 +171,7 @@ theorem D1Sp48Data₂.false_of_orbit_one (h : D1Sp48Data₂ P M H R X U A)
   have h81I : 3 ^ 4 ∣ Nat.card I := ha ▸ pow_dvd_pow 3 ha4
   have h81 : 3 ^ 4 ∣ Nat.card (R ⊓ Pi : Subgroup G) :=
     pow_dvd_card_of_isSylowOf (h.isSylowOf_Pi hB3 hL) (h81I.trans (hIdvd.trans
-      ((Subgroup.card_dvd_of_le hPLPi).trans (card_barM_dvd hPiM))))
+      ((Subgroup.card_dvd_of_le hPLPi).trans (LocalAnalysis.RankThreeTheoremC.card_barM_dvd hPiM))))
   have hUPi : U ≤ Pi := by
     rcases hcases with h1 | h1 | h1 | h1
     · rw [h1, h.card_X] at h81

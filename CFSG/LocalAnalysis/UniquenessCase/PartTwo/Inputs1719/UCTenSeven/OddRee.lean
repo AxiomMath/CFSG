@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.Od
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ReeSylowGenerationHolds
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem uc2_10_7OddRee_of_seven
     exact h7 A L hLn hLs hCL f hmod T B M hT hBT hBp hsup hTM hBM hstar
   right
   have h8 : 8 < p := by
-    have h7le : 7 ≤ p := PartTwo.s13_seven_le_of_dvd hs hp hdvd
+    have h7le : 7 ≤ p := seven_le_of_prime_dvd_two_pow_sub_one hs hp hdvd
     rcases Nat.lt_or_ge 8 p with h | h
     · exact h
     · interval_cases p

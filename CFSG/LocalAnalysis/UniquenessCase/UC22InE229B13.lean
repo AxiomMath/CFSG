@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Dev3
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229ZBU3
 import CFSG.LocalAnalysis.UniquenessCase.UC22S206c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229ZBThin
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -12,24 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem nonabelian_bar2 {M L : Subgroup G} (hL : L ∈ calC M) :
-    ∃ x y : Bar2 L, x * y ≠ y * x := by
-  by_contra h
-  push Not at h
-  have htop : Subgroup.center (Bar2 L) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact h y x
-  have : Subsingleton (Bar2 L ⧸ Subgroup.center (Bar2 L)) := by
-    rw [htop]
-    exact QuotientGroup.subsingleton_quotient_top
-  have : Nontrivial (Bar2 L ⧸ Subgroup.center (Bar2 L)) := hL.2.2.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (Bar2 L ⧸ Subgroup.center (Bar2 L)))
-  exact hab (Subsingleton.elim a b)
 
 theorem uc22ine229_exists_B₁_three_of_thin (hThin : PartTwo.ThinList13)
     (hOut : RankThreeTheoremC.KFactOutCyclic) {M : Subgroup G} (hK : CFSG.Open.IsKGroup ↥M)
@@ -92,13 +76,13 @@ theorem uc22ine229_exists_B₁_three_of_isSU3 (hG : GriessAllModelsStatement)
       (hBM.trans hN) hBel (by rw [hBc]; omega)
     exact ⟨B₀, hB₀B.trans hBM, hB₀el, hB₀c, hB₀Y⟩
   by_cases hn : Even n
-  · have hn3 : ¬ 3 ∣ 2 ^ n + 1 := uc22ine229k_not_dvd_two_pow_add_one_of_even hn
+  · have hn3 : ¬ 3 ∣ 2 ^ n + 1 := not_three_dvd_two_pow_add_one_of_even hn
     have hZ3 : ¬ 3 ∣ Nat.card (center (Bar2 Y)) := fun h =>
       hn3 ((h.trans (uc22ine229_card_center_dvd hG hX)).trans (Nat.gcd_dvd_right _ _))
     exact uc22ine229k_exists_B₀ hY hq hq2 hXY hXc hZ hZ3 hrank h4
       (fun R hR => uc22ine229k_card_le_of_even hX hn hR)
       (fun h3 R hR => uc22ine229k_card_le_of_even_not_dvd hX hn h3 hR)
   · exact uc22ine229k_exists_conj_nine hY hX
-      (uc22ine229k_dvd_two_pow_add_one_of_odd (Nat.not_even_iff_odd.1 hn)) hN
+      (three_dvd_two_pow_add_one (Nat.not_even_iff_odd.1 hn)) hN
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

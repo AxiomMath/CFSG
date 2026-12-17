@@ -9,6 +9,11 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Dickson
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.S3
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -142,12 +147,12 @@ theorem itemG_psl2Even
   obtain ⟨x, rfl⟩ := exists_conj_of_coprime_orderOf hp g hg
   refine ⟨x, ?_, rfl⟩
   have hxN : x ∈ Subgroup.normalizer (fixedNormalizer f : Set PSL(2, GaloisField 2 p)) :=
-    mem_normalizer_of_forall_conj_mem fun m hm => by
+    mem_normalizer_of_forall fun m hm => by
       simpa [MulAut.conj_apply] using hM m hm
   have hF := frame_psl2Even hp hcop f hf
   have hbot : fixedNormalizer f ≠ ⊥ := fun h0 =>
     hF.C0_ne_bot (le_bot_iff.mp (h0 ▸ Subgroup.le_normalizer))
-  rwa [normalizer_eq_of_isCoatom hF.simple (isCoatom_fixedNormalizer_psl2Even hp hcop f hf)
+  rwa [OddFrame.normalizer_eq_of_isCoatom hF.simple (isCoatom_fixedNormalizer_psl2Even hp hcop f hf)
     hbot] at hxN
 
 theorem itemO_psl2Even
@@ -162,14 +167,14 @@ theorem itemO_psl2Even
   have hMcard : Nat.card (fixedNormalizer f) ∣ 2 * (2 ^ p + 1) :=
     card_dvd_of_overgroup hp hodd h.card hcnc (fixed_le_fixedNormalizer f)
       (isCoatom_fixedNormalizer_psl2Even hp hcop f hf).1
-  have hodd1 := odd_two_pow_sub_one hp.pos
+  have hodd1 := Timmesfeld.Orders.odd_two_pow_sub_one hp.pos
   refine ⟨?_, ?_⟩
   · have h4 : 4 ≤ 2 ^ p := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) hp.two_le
     obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (show 2 ^ p - 1 ≠ 1 by omega)
     refine ⟨r, hr, ?_, fun hrM => ?_⟩
-    · rw [CFSG.Walter.psl2_even_card hp.ne_zero,
+    · rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hp.ne_zero,
         show (2 ^ p) ^ 2 - 1 = (2 ^ p + 1) * (2 ^ p - 1) by rw [← Nat.sq_sub_sq, one_pow]]
       exact (hrd.mul_left _).mul_left _
     · have h2 := hrM.trans hMcard

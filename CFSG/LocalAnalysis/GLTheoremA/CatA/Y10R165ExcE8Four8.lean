@@ -34,8 +34,8 @@ theorem centralizer_le_d8Chain_of_adjEmb_eq {K L : Type} [Field K] [Finite K] [C
   set y : ModGL .E8 L := g⁻¹ * adjEmb .E8 K L c * g with hy
   have hyA : y ∈ adjointGroup .E8 L := by
     refine mul_mem (mul_mem (inv_mem ?_) (adjEmb_mem c)) ?_
-    · exact (sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)) hM8
-    · exact (sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)) hM8
+    · exact (sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)) hM8
+    · exact (sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)) hM8
   have hyd : y * d = d * y := by
     have hcomm : adjEmb .E8 K L x * adjEmb .E8 K L c = adjEmb .E8 K L c * adjEmb .E8 K L x := by
       rw [← map_mul, ← map_mul, hcx]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.SteinbergBNPair
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Omega8Step3
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviFam
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinDOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -68,7 +69,7 @@ theorem statedClassicalModel_of_isOmegaEightPlus {L : Type} [Group L] (h : IsOme
     exact Nat.pow_right_injective (le_refl 2) h2
   let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid 4 q hv
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 ^ 1 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
       TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
@@ -105,12 +106,12 @@ theorem omega8_parabolic_le {X : Type} [Group X] [Finite X] {Lb P : Subgroup X}
   have hT₀L : T₀ ≤ Lb := hT₀.1
   have hNJ : Subgroup.normalizer ((T : Subgroup ↥Lb) : Set ↥Lb) ≤ P.subgroupOf Lb := by
     intro y hy
-    rw [hT, mem_normalizer_iff_map, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
+    rw [hT, mem_normalizer_map_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
     exact Subgroup.mem_subgroupOf.mpr (hN ⟨y.2, hy⟩)
   have h := normalizer_le_of_isOmegaEightPlus hΩ T hNJ
   rintro x ⟨hxL, hxN⟩
   have hx : (⟨x, hxL⟩ : ↥Lb) ∈ Subgroup.normalizer ((P.subgroupOf Lb : Subgroup ↥Lb) : Set ↥Lb) := by
-    rw [mem_normalizer_iff_map, Subgroup.map_subgroupOf_eq_of_le hPL]
+    rw [mem_normalizer_map_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hPL]
     exact hxN
   exact Subgroup.mem_subgroupOf.mp (h hx)
 
@@ -126,7 +127,7 @@ theorem omega8_parabolic_elemAbelian {X : Type} [Group X] [Finite X] {Lb P : Sub
   have hmodel := statedClassicalModel_of_isOmegaEightPlus hΩ
   have hNJ : Subgroup.normalizer ((T : Subgroup ↥Lb) : Set ↥Lb) ≤ P.subgroupOf Lb := by
     intro y hy
-    rw [hT, mem_normalizer_iff_map, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
+    rw [hT, mem_normalizer_map_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
     exact Subgroup.mem_subgroupOf.mpr (hN ⟨y.2, hy⟩)
   have hJ : P.subgroupOf Lb ≠ Subgroup.normalizer ((T : Subgroup ↥Lb) : Set ↥Lb) := by
     intro hJeq
@@ -170,3 +171,31 @@ theorem omega8_parabolic_elemAbelian {X : Type} [Group X] [Finite X] {Lb P : Sub
     _ = 9 := by norm_num
 
 end CFSG.AGLEmbeddingD2.McLaughlin.Lie
+
+end
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open CFSG.AGLEmbedding.ParabHub
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {W : Type} [Group W] [Finite W] {K : Type} [Group K] [Finite K] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {M : ℕ}
+
+public theorem exists_conj_borelQuotient {L S₀ : Subgroup W} (hS : IsSylowTwoOf S₀ L)
+    {π : K →* ↥L ⧸ Subgroup.center ↥L} (h : BorelQuotient D n H π M) :
+    ∃ π' : K →* ↥L ⧸ Subgroup.center ↥L, BorelQuotient D n H π' M ∧
+      (S₀.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L)) = (posUnipotent D).map π' := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨S, hSS⟩ := Lie.exists_sylow_of_isSylowTwoOf hS
+  set q : ↥L →* ↥L ⧸ Subgroup.center ↥L := QuotientGroup.mk' (Subgroup.center ↥L) with hq
+  have hqs : Function.Surjective q := QuotientGroup.mk'_surjective _
+  set T : Sylow 2 (↥L ⧸ Subgroup.center ↥L) := S.mapSurjective hqs with hT
+  have hTc : (T : Subgroup (↥L ⧸ Subgroup.center ↥L)) = (S : Subgroup ↥L).map q := by
+    rw [hT, Sylow.coe_mapSurjective]
+  obtain ⟨π', hπ', hker, hTπ⟩ := h.exists_conj_eq T
+  refine ⟨π', ⟨h.ct, h.extras, h.pGroup, hπ', h.odd, h.torus_pow,
+    fun z hz => h.ker_central z (hker ▸ hz), fun z hz => h.ker_pow z (hker ▸ hz)⟩, ?_⟩
+  rw [← hTπ, hTc, hSS]
+
+end CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank

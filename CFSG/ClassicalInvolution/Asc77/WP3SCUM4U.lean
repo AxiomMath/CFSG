@@ -72,7 +72,7 @@ theorem su4_dichotomy (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 �
           (r : GL (Fin (3 + 1)) K) * Y₀) ∧
         ∀ y : Su K p f (3 + 1),
           v * θ y * v⁻¹ = θ (conjSUid (unitaryInvolution K p f) (3 + 1) Y₀ y) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hn : 2 ≤ 3 + 1 := by norm_num
   set S₂ : Subgroup (Su K p f (3 + 1)) := (blockEmb2 K p f 3 ⟨2, by omega⟩).range with hS₂
   set S₀ : Subgroup (Su K p f (3 + 1)) := (blockEmb2 K p f 3 ⟨0, by omega⟩).range with hS₀

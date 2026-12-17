@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.MultiStarModel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_nc_pair_in_block_nbr_ne (hnab : ∃ a b : G, a * b ≠ b * a) {K 
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hyc.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
@@ -81,7 +82,7 @@ theorem exists_nc_pair_in_block_nbr_ne (hnab : ∃ a b : G, a * b ≠ b * a) {K 
     have hx'K : Commutes x' K := by
       by_contra hnc
       exact hx' (hKblk.trans (Linked.single ⟨hKy, hx'y, fun hc' =>
-        hnc (Gaps.commutes_symm hc')⟩))
+        hnc (Commutes.symm hc')⟩))
     have hx'z : x' ∈ centralizingMembers (conjClass K) {z} :=
       mem_centralizingMembers_of_commutes hx'y.1 h.cls.mem hx'K
     obtain ⟨j, hj, -⟩ := Gaps.exists_unique_comp hΩ hex D hx'z
@@ -275,17 +276,17 @@ theorem multiStar_of_modelFactsNe (hconn : ModelConnFactNe p) (hstar : ModelStar
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hyc.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨Dy⟩ := NonClassical.exists_lieSystemData h.ih hync
   have hKa₁ : Commutes K a₁ := (hKc a₁ ha₁V).1
-  have ha₁a₂ : Commutes a₁ a₂ := Gaps.commutes_symm (hKc a₁ ha₁V).2
+  have ha₁a₂ : Commutes a₁ a₂ := Commutes.symm (hKc a₁ ha₁V).2
   have hKy : K ∈ centralizingMembers (conjClass K) {y} :=
     mem_centralizingMembers_of_commutes (mem_conjClass_self K) hyc.mem (hKc c hcV).1
   have ha₁y : a₁ ∈ centralizingMembers (conjClass K) {y} :=
-    mem_centralizingMembers_of_commutes ha₁V.1.1 hyc.mem (Gaps.commutes_symm hca₁)
+    mem_centralizingMembers_of_commutes ha₁V.1.1 hyc.mem (Commutes.symm hca₁)
   have ha₂y : a₂ ∈ centralizingMembers (conjClass K) {y} :=
     mem_centralizingMembers_of_commutes ha₂.1.1 hyc.mem (hKc c hcV).2
   have hqy : q ∈ centralizingMembers (conjClass K) {y} :=

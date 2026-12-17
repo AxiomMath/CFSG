@@ -24,17 +24,6 @@ section Linear
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
 
-theorem LangSetup.rho_add (x y : Fin τ.rank → ℤ) : S.ρ (x + y) = S.ρ x + S.ρ y := by
-  have h : ∀ z, iform (S.ρ (x + y) - S.ρ x - S.ρ y) (S.ρ z) = 0 := by
-    intro z
-    rw [iform_sub_left, iform_sub_left, iform_rho, iform_rho, iform_rho, iform_add_left]
-    ring
-  have h0 := h (S.ρ.symm (S.ρ (x + y) - S.ρ x - S.ρ y))
-  rw [Equiv.apply_symm_apply] at h0
-  have h1 := eq_zero_of_iform_self_eq_zero h0
-  rw [sub_sub, sub_eq_zero] at h1
-  exact h1
-
 @[expose] noncomputable def LangSetup.rhoHom : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ) :=
   AddMonoidHom.mk' S.ρ S.rho_add
 
@@ -114,7 +103,7 @@ theorem LangSetup.exists_isGraphTwistT
     rw [S.rhoTwist_apply] at h1
     calc S.ρ γ = u • (u⁻¹ • S.ρ γ) := by rw [smul_inv_smul]
       _ = u • γ := by rw [h1]
-  have hτ := simplyLaced_of_five_le_rank (le_trans h5 (compRank_le Ψ))
+  have hτ := simplyLaced_of_five_le_rank (le_trans h5 (compRank_le_rank Ψ))
   have hsl : ∀ β ∈ Ψ, iform β β = 2 := fun β hβ => by
     rw [← dotProduct_mulVec_eq_iform]
     exact rootForm_self hτ (hΨ.isRoot β hβ)

@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -35,23 +38,7 @@ theorem isSimpleGroup_l3Two : IsSimpleGroup L3Two := by
 
 section Aux
 
-theorem eq_one_of_odd_of_dvd_two_pow {m k : ℕ} (hm : Odd m) (h : m ∣ 2 ^ k) : m = 1 := by
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
-  rcases i with _ | i
-  · rfl
-  · exfalso
-    have : Even (2 ^ (i + 1)) := (Nat.even_pow.mpr ⟨even_two, by omega⟩)
-    exact (Nat.not_even_iff_odd.mpr hm) this
-
 variable {X : Type} [Group X] [Finite X]
-
-theorem eq_one_of_odd_of_mem_pGroup {E : Subgroup X} (hE : IsPGroup 2 E) {n : X} (hn : n ∈ E)
-    (hodd : Odd (orderOf n)) : n = 1 := by
-  obtain ⟨k, hk⟩ := hE ⟨n, hn⟩
-  have h1 : orderOf n ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    simpa using congrArg Subtype.val hk
-  exact orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow hodd h1)
 
 end Aux
 
@@ -154,7 +141,47 @@ theorem oddCoreIn_centralizer_eq_bot_of_l3e8 (hO : classicalInvolutionOddCore X 
     have hdvd2 : orderOf (f n) ∣ orderOf n := orderOf_map_dvd f n
     have hodd : Odd (orderOf (f n)) := Odd.of_dvd_nat (hnodd n hn) hdvd2
     have h1 : f n = 1 :=
-      orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow (k := 2) hodd (by simpa using hdvd1))
+      orderOf_eq_one_iff.mp (Quasithin.SBc15.L3.odd_dvd_two_pow (k := 2) hodd (by simpa using hdvd1))
     exact hNE n hn ((hfker n).mp h1)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {X : Type} {X' : Type} [Group X] [Group X']
+
+public theorem isL3E8_of_mulEquiv (e : X ≃* X') (h : IsL3E8 X) : IsL3E8 X' := by
+  obtain ⟨E, hEn, hEab, hcard, ⟨q⟩⟩ := h
+  have : (E.map e.toMonoidHom).Normal := hEn.map _ e.surjective
+  have hEab' : IsElemAbelian 2 (E.map e.toMonoidHom) := by
+    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
+    · rcases a with ⟨_, x₁, hx₁, rfl⟩
+      rcases b with ⟨_, x₂, hx₂, rfl⟩
+      apply Subtype.ext
+      show e.toMonoidHom x₁ * e.toMonoidHom x₂ = e.toMonoidHom x₂ * e.toMonoidHom x₁
+      rw [← map_mul, ← map_mul]
+      congr 1
+      have := hEab.1.1.comm ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩
+      simpa using congrArg Subtype.val this
+    · obtain ⟨x, hx, rfl⟩ := hy
+      rw [← map_pow, hEab.2 x hx, map_one]
+  refine ⟨E.map e.toMonoidHom, inferInstance, hEab', ?_, ⟨?_⟩⟩
+  · rw [Subgroup.card_map_of_injective e.injective]
+    exact hcard
+  · exact (QuotientGroup.congr E (E.map e.toMonoidHom) e rfl).symm.trans q
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+public theorem l3Two_card : Nat.card L3Two = 168 := by
+  rw [Nat.card_eq_fintype_card]
+  decide +kernel
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

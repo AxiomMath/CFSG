@@ -23,6 +23,8 @@ import CFSG.RankThree.PartOne.KFOUT3.KtyWCtx
 import CFSG.RankThree.PartOne.S12.InputsKF2
 import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -152,7 +154,7 @@ theorem rckIIp_false_of_alt_eight_PSU
       obtain rfl : g = 0 := by omega
       have hcardG : Nat.card (ggU .PSU 4 (0 + 1)).K = 25920 := by
         rw [hGcard]
-        have h := CFSG.RankThree.PartOne.KFOUT3.card_suAnti (K := F) (f := 1)
+        have h := SCFourCover.natCard_su (F := F) (f := 1)
           hc (by norm_num) (k := 4) (by norm_num)
         rw [Finset.prod_Icc_succ_top (a := 2) (b := 3) (by norm_num),
           Finset.prod_Icc_succ_top (a := 2) (b := 2) (by norm_num)] at h

@@ -3,22 +3,13 @@ module
 public import CFSG.LargeExtraspecial.AS62Rels
 public import CFSG.Certificates.CosetTablePresented
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Idx
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
 namespace CFSG.LargeExtraspecial.AS62
 
 open CFSG.Quasithin CFSG.Quasithin.H13.F431.U42 U42F431 CFSG.CosetTable
-
-theorem freeLift_mk_cons {α H : Type*} [Group H] (f : α → H) (a : α × Bool)
-    (w : List (α × Bool)) :
-    FreeGroup.lift f (FreeGroup.mk (a :: w)) =
-      cond a.2 (f a.1) (f a.1)⁻¹ * FreeGroup.lift f (FreeGroup.mk w) := by
-  simp only [FreeGroup.lift_mk, List.map_cons, List.prod_cons]
-
-theorem hom_freeLift {α H K : Type*} [Group H] [Group K] (φ : H →* K) (f : α → H)
-    (x : FreeGroup α) : φ (FreeGroup.lift f x) = FreeGroup.lift (φ ∘ f) x :=
-  FreeGroup.lift_unique (φ.comp (FreeGroup.lift f)) fun a => by simp
 
 @[expose] def evalLs {α : Type*} (L : α × Bool → List ℕ) (w : List (α × Bool)) : List ℕ :=
   w.foldr (fun a acc => compL (L a) acc) (List.range 45)
@@ -30,7 +21,7 @@ theorem repL_evalLs {α : Type*} (g : α → P45) (L : α × Bool → List ℕ)
     rw [show FreeGroup.mk ([] : List (α × Bool)) = 1 from rfl, map_one]
     exact repL_one 45
   | a :: w => by
-    rw [freeLift_mk_cons]
+    rw [lift_mk_cons]
     exact repL_mul (hL a) (repL_evalLs g L hL w)
 
 theorem freeLift_eq_one_of_evalLs {α : Type*} {K : Subgroup Y} (f : α → K)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81XE7Grp
 public import CFSG.RankThree.GF2n.Smith81.S81XE7Def
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -245,9 +246,9 @@ theorem HasRaise.map_Fil {n : ℤ} {φ : Module.End K (V K)} (hφ : HasRaise n �
     rw [Finsupp.sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [Finsupp.smul_single_one]
-  rw [hsum, map_sum, _root_.Finsupp.finsetSum_apply]
+  rw [hsum, map_sum, sum_apply]
   refine Finset.sum_eq_zero fun b hb => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+  rw [map_smul, smul_apply, smul_eq_mul]
   have hvb : v b ≠ 0 := Finsupp.mem_support_iff.mp hb
   have hkb : k ≤ levH b := by
     by_contra hcon
@@ -491,7 +492,7 @@ theorem rootOp_raises_levH [CharP K 2] {γ : Rt} (hγ : IsRoot .E7 γ) {h : ℕ}
   · rw [ite_eq_left hb, Finsupp.single_apply] at hne
     by_cases hs : shift γ b = b'
     · rw [← hs, levH_shift hγ hb, hh]
-    · rw [ite_eq_right hs] at hne
+    · rw [ite_eq_right (Ne.symm hs)] at hne
       exact absurd rfl hne
   · rw [ite_eq_right hb] at hne
     exact absurd rfl hne
@@ -501,19 +502,6 @@ theorem exists_pr_neg_one {δ : Rt} (hδ : IsRoot .E7 δ) : ∃ b : Fin e7Data.d
   have hpos : 0 < (Finset.univ.filter fun a : Fin e7Data.d => pr a δ = -1).card := by omega
   obtain ⟨b, hb⟩ := Finset.card_pos.1 hpos
   exact ⟨b, (Finset.mem_filter.1 hb).2⟩
-
-theorem sum_ite_eq_of_nodup' {α M : Type*} [DecidableEq α] [AddCommMonoid M] (L : List α)
-    (hnd : L.Nodup) (δ : α) (f : α → M) :
-    (L.map fun γ => if γ = δ then f γ else 0).sum = if δ ∈ L then f δ else 0 := by
-  induction L with
-  | nil => simp
-  | cons x L ih =>
-    rw [List.nodup_cons] at hnd
-    simp only [List.map_cons, List.sum_cons, ih hnd.2]
-    by_cases hx : x = δ
-    · subst hx
-      simp [hnd.1]
-    · simp [hx, Ne.symm hx]
 
 set_option maxRecDepth 20000 in
 theorem PL_entry [CharP K 2] {L : List Rt} (hnd : L.Nodup) {h : ℕ} (hh : 1 ≤ h)
@@ -542,7 +530,7 @@ theorem PL_entry [CharP K 2] {L : List Rt} (hnd : L.Nodup) {h : ℕ} (hh : 1 ≤
           have h2 := wt_shift hδ hb
           rw [e] at h1
           exact add_left_cancel (h1.symm.trans h2)))
-        rw [ite_eq_right hne, ite_eq_right hγδ, mul_zero]
+        rw [ite_eq_right (Ne.symm hne), ite_eq_right hγδ, mul_zero]
     · rw [ite_eq_right hbγ]
       by_cases hγδ : γ = δ
       · exfalso
@@ -574,8 +562,8 @@ theorem Pl_mem_succ_imp (hR : Closed R) [CharP K 2] {h : ℕ} (hh : 1 ≤ h) {c 
     rw [e] at hlev
     have : 0 < D7 * (h : ℤ) := by positivity
     omega
-  simp only [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
-    Finsupp.single_apply, ite_eq_right hne.symm] at hcoord
+  simp only [LinearMap.sub_apply, one_apply_eq_self, sub_apply,
+    Finsupp.single_apply, ite_eq_right hne] at hcoord
   have e : Pl R h c = PL (Lay R h).toList c := rfl
   rw [e] at hcoord
   rw [hA] at hcoord
@@ -847,9 +835,9 @@ theorem HasRaiseL.map_Fil {lev : Fin e7Data.d → ℤ} {n : ℤ} {φ : Module.En
     rw [Finsupp.sum]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [Finsupp.smul_single_one]
-  rw [hsum, map_sum, _root_.Finsupp.finsetSum_apply]
+  rw [hsum, map_sum, sum_apply]
   refine Finset.sum_eq_zero fun b hb => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+  rw [map_smul, smul_apply, smul_eq_mul]
   have hvb : v b ≠ 0 := Finsupp.mem_support_iff.mp hb
   have hkb : k ≤ lev b := by
     by_contra hcon
@@ -965,7 +953,7 @@ theorem URge_inf_URge_eq_bot [CharP K 2] (f : (Fin (Tag.rank .E7) → ℤ) →+ 
   refine ext_single fun a => ?_
   refine Finsupp.ext fun b' => ?_
   have := key a b'
-  simp only [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply] at this
+  simp only [LinearMap.sub_apply, one_apply_eq_self, sub_apply] at this
   rw [one_apply_eq_self]
   exact sub_eq_zero.1 this
 
@@ -1122,5 +1110,33 @@ theorem prC_mul (hf : ∀ γ ∈ R, f γ = 0 ∨ f γ = 1) [CharP K 2] (hR : Clo
   map_mul' := prC_mul hf hR
 
 end Split
+
+end CFSG.RankThree.GF2n.Smith81.S81Z
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.S81Z
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.RankThree.GF2n.Smith81.E7Model
+open scoped commutatorElement
+
+public theorem pr_neg (a : Fin e7Data.d) (γ : Rt) : pr a (-γ) = - pr a γ := by
+  unfold pr
+  exact dotProduct_neg _ _
+
+end CFSG.RankThree.GF2n.Smith81.S81Z
+
+namespace CFSG.RankThree.GF2n.Smith81.S81Z
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.RankThree.GF2n.Smith81.E7Model
+open scoped commutatorElement
+
+public theorem pr_add (a : Fin e7Data.d) (γ δ : Rt) : pr a (γ + δ) = pr a γ + pr a δ := by
+  unfold pr
+  exact dotProduct_add _ _ _
 
 end CFSG.RankThree.GF2n.Smith81.S81Z

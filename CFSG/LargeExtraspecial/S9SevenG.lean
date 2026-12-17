@@ -61,13 +61,13 @@ theorem inv_mul_mem_of_mem_Lbar_mul (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL
     intro hfix
     apply hl'O
     refine X.mem_of_mem_Lbar_mul_cenU hLO hℓL hℓ hℓ'L hℓ'a hl'
-      (mem_cenU.mpr ⟨mem_sup_right hl', fun u hu => ?_⟩)
+      (mem_cenU.mpr ⟨Subgroup.mem_sup_right hl', fun u hu => ?_⟩)
     rw [hspan] at hu
     exact fix_of_fix_pair hfix (X.apply_cl_b_of_mem_Lbar_mul hl') hu
   have hl'a := X.apply_cl_a_eq hLO hℓL hℓ hl' hla
   have hmemL : ℓ'⁻¹ * l' ∈ S.Lbar ((k : G) * g) := mul_mem (inv_mem hℓ'L) hl'
   refine X.mem_of_mem_Lbar_mul_cenU hLO hℓL hℓ hℓ'L hℓ'a hmemL
-    (mem_cenU.mpr ⟨mem_sup_right hmemL, fun u hu => ?_⟩)
+    (mem_cenU.mpr ⟨Subgroup.mem_sup_right hmemL, fun u hu => ?_⟩)
   rw [hspan] at hu
   refine fix_of_fix_pair ?_ (X.apply_cl_b_of_mem_Lbar_mul hmemL) hu
   rw [Subgroup.coe_mul, mul_apply_eq_comp, hl'a, ← hℓ'a]
@@ -84,45 +84,45 @@ theorem mul_self_mem (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lb
     ⟨fun n hn x => by
       rw [mem_subgroupOf] at hn ⊢
       exact X.normal _ x.2 _ hn⟩
-  have hgen : closure ({⟨ℓ, mem_sup_left hℓL⟩, ⟨ℓ', mem_sup_right hℓ'L⟩} :
+  have hgen : closure ({⟨ℓ, Subgroup.mem_sup_left hℓL⟩, ⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩} :
       Set ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) ⊔
         O.subgroupOf (S.Lbar g ⊔ S.Lbar ((k : G) * g)) = ⊤ := by
-    set Y := closure ({⟨ℓ, mem_sup_left hℓL⟩, ⟨ℓ', mem_sup_right hℓ'L⟩} :
+    set Y := closure ({⟨ℓ, Subgroup.mem_sup_left hℓL⟩, ⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩} :
       Set ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) ⊔
         O.subgroupOf (S.Lbar g ⊔ S.Lbar ((k : G) * g)) with hY
-    have hℓY : (⟨ℓ, mem_sup_left hℓL⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) ∈ Y :=
-      mem_sup_left (subset_closure (Set.mem_insert _ _))
-    have hℓ'Y : (⟨ℓ', mem_sup_right hℓ'L⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) ∈ Y :=
-      mem_sup_left (subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
+    have hℓY : (⟨ℓ, Subgroup.mem_sup_left hℓL⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) ∈ Y :=
+      Subgroup.mem_sup_left (subset_closure (Set.mem_insert _ _))
+    have hℓ'Y : (⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) ∈ Y :=
+      Subgroup.mem_sup_left (subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
     have hOY : ∀ y : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g)), (y : S.O) ∈ O → y ∈ Y :=
-      fun y hy => mem_sup_right (mem_subgroupOf.mpr hy)
+      fun y hy => Subgroup.mem_sup_right (mem_subgroupOf.mpr hy)
     have hLY : S.Lbar g ≤ Y.map (S.Lbar g ⊔ S.Lbar ((k : G) * g)).subtype := by
       intro l hl
-      refine ⟨⟨l, mem_sup_left hl⟩, ?_, rfl⟩
+      refine ⟨⟨l, Subgroup.mem_sup_left hl⟩, ?_, rfl⟩
       by_cases hlO : l ∈ O
       · exact hOY _ hlO
-      · have e : (⟨l, mem_sup_left hl⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) =
-            ⟨ℓ, mem_sup_left hℓL⟩ * ⟨ℓ⁻¹ * l, mul_mem (inv_mem (mem_sup_left hℓL))
-              (mem_sup_left hl)⟩ := Subtype.ext (by simp)
+      · have e : (⟨l, Subgroup.mem_sup_left hl⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) =
+            ⟨ℓ, Subgroup.mem_sup_left hℓL⟩ * ⟨ℓ⁻¹ * l, mul_mem (inv_mem (Subgroup.mem_sup_left hℓL))
+              (Subgroup.mem_sup_left hl)⟩ := Subtype.ext (by simp)
         rw [e]
         exact mul_mem hℓY (hOY _ (hℓ l hl hlO))
     have hLbY : S.Lbar ((k : G) * g) ≤ Y.map (S.Lbar g ⊔ S.Lbar ((k : G) * g)).subtype := by
       intro l hl
-      refine ⟨⟨l, mem_sup_right hl⟩, ?_, rfl⟩
+      refine ⟨⟨l, Subgroup.mem_sup_right hl⟩, ?_, rfl⟩
       by_cases hlO : l ∈ O
       · exact hOY _ hlO
-      · have e : (⟨l, mem_sup_right hl⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) =
-            ⟨ℓ', mem_sup_right hℓ'L⟩ * ⟨ℓ'⁻¹ * l, mul_mem (inv_mem (mem_sup_right hℓ'L))
-              (mem_sup_right hl)⟩ := Subtype.ext (by simp)
+      · have e : (⟨l, Subgroup.mem_sup_right hl⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))) =
+            ⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩ * ⟨ℓ'⁻¹ * l, mul_mem (inv_mem (Subgroup.mem_sup_right hℓ'L))
+              (Subgroup.mem_sup_right hl)⟩ := Subtype.ext (by simp)
         rw [e]
         exact mul_mem hℓ'Y (hOY _ (X.inv_mul_mem_of_mem_Lbar_mul hLO hℓL hℓ hℓ'L hℓ'a hl hlO))
     refine eq_top_iff.mpr fun y _ => ?_
     obtain ⟨y', hy', hyy'⟩ := (sup_le hLY hLbY) y.2
     rwa [show y = y' from Subtype.ext hyy'.symm]
-  have hcomm := X.commutator_mem hLO hℓL hℓ hℓ'L hℓ'a hc (mem_sup_left hℓL)
+  have hcomm := X.commutator_mem hLO hℓL hℓ hℓ'L hℓ'a hc (Subgroup.mem_sup_left hℓL)
   have h := mul_self_mem_of_closure hN
-    (s := (⟨ℓ, mem_sup_left hℓL⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))))
-    (s' := ⟨ℓ', mem_sup_right hℓ'L⟩) (c := ⟨c, hcX⟩)
+    (s := (⟨ℓ, Subgroup.mem_sup_left hℓL⟩ : ↥(S.Lbar g ⊔ S.Lbar ((k : G) * g))))
+    (s' := ⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩) (c := ⟨c, hcX⟩)
     (mem_subgroupOf.mpr (by
       change ℓ * ℓ ∈ O
       rw [mul_self_of_mem_Lbar S H.conj_mem hℓL]

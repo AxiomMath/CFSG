@@ -11,7 +11,6 @@ public import CFSG.CGT.Timmesfeld75.Sec5Ten
 public import CFSG.CGT.Timmesfeld75.Sec6Five
 public import CFSG.CGT.Timmesfeld75.Step57Reduction
 public import CFSG.LieType.BorelTits.CompleteFlag
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorus
 
 public section
@@ -158,9 +157,9 @@ theorem Sec6Ctx.eq_of_normalized (hc : Sec6Ctx T T₁ n m) {b : G} (hbD : b ∈ 
       le_sup_of_map_subgroupOf_le hU'X himg.ge
     have hwcU : IsWC (conjSubgroup u T) := hP.wc.conj u
     have hU2 : IsPGroup 2 (conjSubgroup u T) :=
-      isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hP.wc.1 u)
+      Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hP.wc.1 u)
     have hM2 : IsPGroup 2 (cfgM T T₁) :=
-      isPGroup_two_of_isElemAbelian hS3.cfg.isElemAbelian_cfgM
+      Quasithin.G92.isPGroup_two_of_elem hS3.cfg.isElemAbelian_cfgM
     have hXN : T ⊔ T₁ ≤ Subgroup.normalizer (cfgM T T₁ : Set G) :=
       hS3.cfg.le_normalizer_cfgM
     have hPg : IsPGroup 2 ↥(conjSubgroup u T ⊔ cfgM T T₁) :=

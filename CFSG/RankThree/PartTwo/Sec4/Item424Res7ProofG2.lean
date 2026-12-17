@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item424Res7ProofDih
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res2ProofG2
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofG2Data
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,37 +24,11 @@ section Roots
 
 variable {K : Type} [Field K]
 
-theorem sq_add_add_one_of_cube {μ : K} (h3 : μ ^ 3 = 1) (h1 : μ ≠ 1) : μ ^ 2 + μ + 1 = 0 := by
-  have h : (μ - 1) * (μ ^ 2 + μ + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr h1)
-
-theorem cube_root_cases {μ x : K} (hμ : μ ^ 2 + μ + 1 = 0) (hx : x ^ 3 = 1) :
-    x = 1 ∨ x = μ ∨ x = μ ^ 2 := by
-  have h : (x - 1) * (x - μ) * (x - μ ^ 2) = 0 := by
-    linear_combination hx + (-x ^ 2 + μ * x - μ + 1) * hμ
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
-theorem three_ne_zero_of_ringChar (h : ringChar K ≠ 3) : (3 : K) ≠ 0 := by
-  intro h3
-  have hdvd : ringChar K ∣ 3 := (ringChar.spec K 3).mp (by exact_mod_cast h3)
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h1
-  · exact CharP.ringChar_ne_one h1
-  · exact h h1
-
 end Roots
 
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_conj_eq {m x y : G} (h : m * x * m⁻¹ = m * y * m⁻¹) : x = y := by
-  calc x = m⁻¹ * (m * x * m⁻¹) * m := by group
-    _ = m⁻¹ * (m * y * m⁻¹) * m := by rw [h]
-    _ = y := by group
 
 end Conj
 
@@ -121,17 +98,17 @@ theorem exists_rot_split (h31 : 3 ∣ Nat.card K - 1) {c' d' : adjointGroup .G2 
     rintro rfl
     apply hd1
     have hZ1 : Z = 1 := Subtype.ext (by rw [← hμZ, map_one]; rfl)
-    apply eq_of_conj_eq (m := m)
+    apply qdd_conj_injective (g := m)
     rw [← hZ, hZ1, map_one]
     group
-  have hω := sq_add_add_one_of_cube hμ3' hμ1
+  have hω := kds_quad hμ3' hμ1
   have hY3 : Y ^ 3 = 1 := hφinj (by rw [map_pow, hY, conj_pow, hc3, mul_one, mul_inv_cancel,
     map_one])
   have hYZ : ∀ k : ℕ, Y ≠ Z ^ k := by
     intro k hk
     apply hcd
     have h1 : m * c' * m⁻¹ = m * d' ^ k * m⁻¹ := by rw [← hY, hk, map_pow, hZ, conj_pow]
-    rw [eq_of_conj_eq h1]
+    rw [qdd_conj_injective h1]
     exact pow_mem (Subgroup.mem_zpowers d') k
   have hYns : ∀ ν : K, (Y : Matrix (Fin (2 + 1)) (Fin (2 + 1)) K) ≠
       Matrix.scalar (Fin (2 + 1)) ν := by
@@ -140,7 +117,7 @@ theorem exists_rot_split (h31 : 3 ∣ Nat.card K - 1) {c' d' : adjointGroup .G2 
       have h := Y.det_coe
       rw [hν, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_const] at h
       exact h
-    rcases cube_root_cases hω hν3 with rfl | rfl | rfl
+    rcases cube_roots_eq hω hν3 with rfl | rfl | rfl
     · exact hYZ 0 (Subtype.ext (by rw [hν, hpow, pow_zero]))
     · exact hYZ 1 (Subtype.ext (by rw [hν, hpow, pow_one]))
     · exact hYZ 2 (Subtype.ext (by rw [hν, hpow]))
@@ -171,7 +148,7 @@ theorem exists_rot_split (h31 : 3 ∣ Nat.card K - 1) {c' d' : adjointGroup .G2 
       _ = m⁻¹ * (m * d' ^ k * m⁻¹ * (m * c' * m⁻¹)) * m := by rw [conj_pow]
       _ = d' ^ k * c' := by group
   refine ⟨m⁻¹ * φ G * m, hgd, ?_⟩
-  rcases (cube_root_cases hω hl3).resolve_left hl1 with hl | hl
+  rcases (cube_roots_eq hω hl3).resolve_left hl1 with hl | hl
   · left
     rw [hgc 1 (by rw [hl, pow_one]), pow_one]
   · right
@@ -231,7 +208,7 @@ theorem exists_rot_nonsplit {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card
       Matrix (Fin 3) (Fin 3) L) = Matrix.scalar (Fin 3) (μ ^ k) := fun k => by
     rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hZmat, map_pow]
   have hμ3 : μ ^ 3 = 1 := by
-    have h := det_eq_one_of_mem_statedSU (ψ dd).2
+    have h := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (ψ dd).2
     rw [hZmat, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_const] at h
     exact h
   have hμ1 : μ ≠ 1 := by
@@ -240,7 +217,7 @@ theorem exists_rot_nonsplit {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card
     have h2 : ψ dd = 1 := Subtype.ext (Units.ext (by rw [hZmat, h1, map_one]; rfl))
     have h3' : dd = 1 := ψ.injective (by rw [h2, map_one])
     exact congrArg Subtype.val h3'
-  have hω := sq_add_add_one_of_cube hμ3 hμ1
+  have hω := kds_quad hμ3 hμ1
   set X₀ := ψ cc with hX₀
   have hX₀3 : X₀ ^ 3 = 1 := by
     rw [hX₀, ← map_pow]
@@ -269,7 +246,7 @@ theorem exists_rot_nonsplit {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card
       have h := hdet
       rw [hν, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_const] at h
       exact h
-    rcases cube_root_cases hω hν3 with rfl | rfl | rfl
+    rcases cube_roots_eq hω hν3 with rfl | rfl | rfl
     · exact hXZ 0 (Subtype.ext (Units.ext (by rw [hν, hpow, pow_zero])))
     · exact hXZ 1 (Subtype.ext (Units.ext (by rw [hν, hpow, pow_one])))
     · exact hXZ 2 (Subtype.ext (Units.ext (by rw [hν, hpow])))
@@ -311,7 +288,7 @@ theorem exists_rot_nonsplit {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card
     have h2 := congrArg Subtype.val h1
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow] using h2
   refine ⟨gc, hgcd, ?_⟩
-  rcases (cube_root_cases hω hl3).resolve_left hl1 with hl | hl
+  rcases (cube_roots_eq hω hl3).resolve_left hl1 with hl | hl
   · left
     rw [hgcc 1 (by rw [hl, pow_one]), pow_one]
   · right
@@ -362,7 +339,7 @@ theorem k424PairingG2_holds : K424PairingG2 := by
   obtain ⟨n₂, hn₂c, hn₂d⟩ := exists_inv_short h3K hcM hdS hed3 hed1
   obtain ⟨g, hgd, hgc⟩ : ∃ g : adjointGroup .G2 K, g * e d * g⁻¹ = e d ∧
       (g * e c * g⁻¹ = e d * e c ∨ g * e c * g⁻¹ = e d ^ 2 * e c) := by
-    have h3q := Sec11.Item1118Res2Proof.not_three_dvd_card hK3
+    have h3q := not_three_dvd_card hK3
     have hK1 : 1 ≤ Nat.card K := Nat.card_pos
     rcases (by omega : Nat.card K % 3 = 1 ∨ Nat.card K % 3 = 2) with hq | hq
     · exact exists_rot_split (by omega) hcM hdS hec3 hed3 hed1 hecd

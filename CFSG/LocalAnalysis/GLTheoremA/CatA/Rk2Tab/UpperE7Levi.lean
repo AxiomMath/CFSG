@@ -24,7 +24,6 @@ public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F9G2
@@ -65,6 +64,8 @@ public import CFSG.RankThree.PartOne.S15K.FamilyBlock
 public import CFSG.RankThree.PartOne.S15K.FamilyHerm
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -99,11 +100,6 @@ theorem e7PairCheck_correct {i j : Fin 7} (h : e7PairCheck i j = true) :
   simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true, decide_eq_true_eq] at hm
   exact hm
 
-theorem mem_a5Nodes_iff' (j : Fin Tag.E7.rank) :
-    j ∈ a5Nodes Tag.E7 ↔ (j.val = 1 ∨ j.val = 3 ∨ j.val = 4 ∨ j.val = 5 ∨
-      j.val = 6) := by
-  rw [CFSG.RankThree.PartOne.KA5L.mem_a5Nodes_iff]
-
 theorem fin_eq_of_val {b : Fin Tag.E7.rank} {k : ℕ} (hk : k < Tag.E7.rank)
     (h : b.val = k) : b = (⟨k, hk⟩ : Fin Tag.E7.rank) :=
   Fin.ext (by simpa using h)
@@ -119,7 +115,7 @@ theorem commute_A1_0_A5 {K : Type} [Field K] :
   intro a ha b hb
   have ha' : a = e7Index 0 := by simpa using ha
   subst ha'
-  rw [mem_a5Nodes_iff'] at hb
+  rw [CFSG.RankThree.PartOne.KA5L.mem_a5Nodes_iff] at hb
   rcases hb with h | h | h | h | h
   · have hb1 : b = (⟨1, by decide⟩ : Fin Tag.E7.rank) := fin_eq_of_val (by decide) (by simpa using h)
     subst hb1
@@ -141,18 +137,6 @@ theorem commute_A1_0_A5 {K : Type} [Field K] :
     subst hb1
     refine ⟨by decide, ?_⟩
     exact e7pc 0 6
-
-theorem commute_sup_right {G : Type*} [Group G] {A B C : Subgroup G}
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, Commute x y) (hAC : ∀ x ∈ A, ∀ y ∈ C, Commute x y) :
-    ∀ x ∈ A, ∀ y ∈ B ⊔ C, Commute x y := by
-  intro x hx y hy
-  have h1 : B ≤ Subgroup.centralizer ({x} : Set G) := by
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.2 (hAB x hx y hy).symm.eq
-  have h2 : C ≤ Subgroup.centralizer ({x} : Set G) := by
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.2 (hAC x hx y hy).symm.eq
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (sup_le h1 h2 hy)).symm
 
 theorem commute_A1_1_A2_13 {K : Type} [Field K] :
     ∀ x ∈ subsystemGroup Tag.E7 K ({e7Index 1} : Set (Fin Tag.E7.rank)),
@@ -268,7 +252,7 @@ theorem card_le_pow_four_subsystemGroup_e7A1A5 {K : Type} [Field K] [Finite K] [
     · left
       exact Fin.ext (by simpa [e7Index] using h0)
     · right
-      rw [mem_a5Nodes_iff']
+      rw [CFSG.RankThree.PartOne.KA5L.mem_a5Nodes_iff]
       fin_cases j <;> simp_all
   have hE' : E ≤ subsystemGroup Tag.E7 K ({e7Index 0} ∪ a5Nodes Tag.E7) :=
     hE.trans (CFSG.StandardType.F4Rest.subsystemGroup_mono hsub)
@@ -276,9 +260,9 @@ theorem card_le_pow_four_subsystemGroup_e7A1A5 {K : Type} [Field K] [Finite K] [
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp
     (commute_A1_0_A5 (K := K))
     (not_dvd_card_inf_subsystemGroup hp hpq (commute_A1_0_A5 (K := K)))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e7node hp hp2 hpq (e7Index 0) hF hFel))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_three_subsystemGroup_e7a5 hp hp2 hpq hF hFel))
     hE' hEel
   exact h.trans (by norm_num : p ^ (1 + 3) ≤ p ^ 4)
@@ -355,9 +339,9 @@ theorem card_le_pow_five_subsystemGroup_e7A1A2A3 {K : Type} [Field K] [Finite K]
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp
     (commute_A1_1_sup_A2_A3 (K := K))
     (not_dvd_card_inf_subsystemGroup hp hpq (commute_A1_1_sup_A2_A3 (K := K)))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e7node hp hp2 hpq (e7Index 1) hF hFel))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_three_subsystemGroup_e7A2A3 hp hp2 hpq hF hFel))
     hE' hEel
   exact h.trans (by
@@ -393,9 +377,9 @@ theorem card_le_pow_five_subsystemGroup_e7A2A4 {K : Type} [Field K] [Finite K] [
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp
     (commute_A2_56_A4 (K := K))
     (not_dvd_card_inf_subsystemGroup hp hpq (commute_A2_56_A4 (K := K)))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e7a2_56 hp hp2 hpq hF hFel))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_four_subsystemGroup_e7A4 hK hp hp2 hd hF hFel))
     hE' hEel
   exact h.trans (le_refl _)
@@ -426,9 +410,9 @@ theorem card_le_pow_five_subsystemGroup_e7A1D5 {K : Type} [Field K] [Finite K] [
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp
     (commute_A1_6_D5 (K := K))
     (not_dvd_card_inf_subsystemGroup hp hpq (commute_A1_6_D5 (K := K)))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e7node hp hp2 hpq (e7Index 6) hF hFel))
-    (bound_subgroup_of_ambient (fun F hF hFel =>
+    (transfer_bound (fun F hF hFel =>
       card_le_pow_four_subsystemGroup_e7D5 hK hp hp2 hd hF hFel))
     hE' hEel
   exact h.trans (le_refl _)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBC31A
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.C3Defs
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4Mat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,11 +23,6 @@ theorem subgroupOf_le_pCore (LH V : Subgroup G) (hVpc : V ≤ pCoreOf 2 LH) :
   obtain ⟨y, hy, hyw⟩ := Subgroup.mem_map.mp (hVpc (Subgroup.mem_subgroupOf.mp hw))
   have : y = w := Subtype.ext hyw
   exact this ▸ hy
-
-omit [Finite G] in
-theorem card_subgroupOf {LH V : Subgroup G} (hV : V ≤ LH) :
-    Nat.card ↥(V.subgroupOf LH) = Nat.card ↥V :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hV).toEquiv
 
 omit [Finite G] in
 theorem subgroupOf_central (LH V : Subgroup G) (hVcent : V ≤ Subgroup.centralizer
@@ -103,7 +99,7 @@ theorem card_V_le_D {LH V : Subgroup G} (hV : V ≤ LH) (hVpc : V ≤ pCoreOf 2 
     (isPGroup_ker_id LH) N hN
   have h := card_le_of_pCore_eq (MonoidHom.id ↥LH) (fun x => ⟨x, rfl⟩) N (hO hy)
     (V.subgroupOf LH) (subgroupOf_le_pCore LH V hVpc) (fun w _ h => h)
-  rwa [card_subgroupOf hV] at h
+  rwa [toAConfig_aux_card hV] at h
 
 theorem card_V_le_center_D {LH V : Subgroup G} (hV : V ≤ LH) (hVpc : V ≤ pCoreOf 2 LH)
     (hVcent : V ≤ Subgroup.centralizer (pCoreOf 2 LH : Set G))
@@ -115,7 +111,7 @@ theorem card_V_le_center_D {LH V : Subgroup G} (hV : V ≤ LH) (hVpc : V ≤ pCo
   have h := card_le_center_of_pCore_eq (MonoidHom.id ↥LH) (fun x => ⟨x, rfl⟩) N (hO hy)
     (V.subgroupOf LH) (subgroupOf_le_pCore LH V hVpc) (subgroupOf_central LH V hVcent)
     (fun w _ h => h)
-  rwa [card_subgroupOf hV] at h
+  rwa [toAConfig_aux_card hV] at h
 
 theorem card_V_le_I (K LH V : Subgroup G) (hLK : LH ≤ K) (hZ2 : IsPGroup 2 ↥(centerOf K))
     (hVinf : V ⊓ centerOf K = ⊥) (hV : V ≤ LH) (hVpc : V ≤ pCoreOf 2 LH)
@@ -133,7 +129,7 @@ theorem card_V_le_I (K LH V : Subgroup G) (hLK : LH ≤ K) (hZ2 : IsPGroup 2 ↥
     exact Subtype.ext h1
   have h := card_le_of_pCore_eq (phiImage K LH hLK) (phiImage_surjective K LH hLK) N (hO hy)
     (V.subgroupOf LH) (subgroupOf_le_pCore LH V hVpc) hWφ
-  rwa [card_subgroupOf hV] at h
+  rwa [toAConfig_aux_card hV] at h
 
 theorem card_V_le_center_I (K LH V : Subgroup G) (hLK : LH ≤ K) (hZ2 : IsPGroup 2 ↥(centerOf K))
     (hVinf : V ⊓ centerOf K = ⊥) (hV : V ≤ LH) (hVpc : V ≤ pCoreOf 2 LH)
@@ -153,7 +149,7 @@ theorem card_V_le_center_I (K LH V : Subgroup G) (hLK : LH ≤ K) (hZ2 : IsPGrou
   have h := card_le_center_of_pCore_eq (phiImage K LH hLK) (phiImage_surjective K LH hLK) N
     (hO hy) (V.subgroupOf LH) (subgroupOf_le_pCore LH V hVpc)
     (subgroupOf_central LH V hVcent) hWφ
-  rwa [card_subgroupOf hV] at h
+  rwa [toAConfig_aux_card hV] at h
 
 theorem false_of_prime_dvd {q y s e : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hy : y = s * 2 ^ e)
     (hqy : q ∣ y) (hqs : ¬ q ∣ s) : False := by

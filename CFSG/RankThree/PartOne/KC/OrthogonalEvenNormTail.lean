@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
 
 public section
 
@@ -70,12 +71,6 @@ theorem evenNormTail_nondegenerate (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (polarBilin (evenNormTailForm N r)).Nondegenerate :=
   nondegenerate_polarBilin_of_isometryEquiv (evenNormTailIsometry θ r).symm
     (nondegenerate_polarBilin_quadMinus_of_finite (r + 1) K hirr)
-
-omit [Finite K] [CharP K 2] in
-theorem polar_isometryEquiv {V V' : Type*} [AddCommGroup V] [Module K V] [AddCommGroup V']
-    [Module K V'] {Q : QuadraticForm K V} {Q' : QuadraticForm K V'} (e : Q.IsometryEquiv Q')
-    (a a' : V) : polar Q' (e a) (e a') = polar Q a a' := by
-  simp only [polar, ← map_add, e.map_app]
 
 omit [Finite K] [CharP K 2] in
 theorem card_nonzero_singular_add_one {V : Type*} [AddCommGroup V] [Module K V] [Finite V]

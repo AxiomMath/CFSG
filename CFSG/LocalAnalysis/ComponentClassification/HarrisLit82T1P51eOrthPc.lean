@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -45,7 +44,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructu
 public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -59,7 +57,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -72,6 +69,10 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -87,20 +88,6 @@ open CFSG.ClassicalGroups.UnitaryFlag (unitarySU)
 open CFSG.ComponentClassification.HarrisLit.T1.P51e.Comp (comp_map_mulEquiv)
 open scoped MatrixGroups commutatorElement
 
-theorem nonempty_centerQuotient_range {S G : Type*} [Group S] [Group G] (hS : IsQuasisimple S)
-    (φ : S →* G) (hne : φ.range ≠ ⊥) : Nonempty (S ⧸ center S ≃* φ.range ⧸ center φ.range) := by
-  have hker : φ.ker ≤ center S := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hS
-      (Subgroup.Normal.isSubnormal (MonoidHom.normal_ker φ)) with h | h
-    · exfalso
-      apply hne
-      rw [eq_bot_iff]
-      rintro _ ⟨x, rfl⟩
-      exact Subgroup.mem_bot.mpr (MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top x))
-    · exact h
-  exact LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hS φ.rangeRestrict
-    φ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
-
 theorem centralModel_of_range {S G : Type} [Group S] [Group G] (hS : IsQuasisimple S)
     (φ : S →* G) {L : Subgroup G} (hL : φ.range = L) (hne : L ≠ ⊥) {ℓ : ℕ} {t : StatedLieTag}
     {n f : ℕ} (h : CentralModel ℓ t n f S) : CentralModel ℓ t n f L := by
@@ -109,14 +96,6 @@ theorem centralModel_of_range {S G : Type} [Group S] [Group G] (hS : IsQuasisimp
   exact h.of_centerQuotient_equiv e.symm
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem one_le_of_card_eq [Finite K] {p f : ℕ} (hKc : Nat.card K = p ^ f) : 1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with h0 | h
-  · rw [h0, pow_zero] at hKc
-    have := Finite.one_lt_card (α := K)
-    omega
-  · exact h
 
 theorem centralModel_isoCent_unit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c) {p f : ℕ}
     (hp : p.Prime) (hKc : Nat.card K = p ^ f) {n : ℕ} (hn : 3 ≤ n) {R A : GL (Fin (2 * n)) K}
@@ -143,12 +122,12 @@ theorem centralModel_isoCent_unit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSqu
   have hq : p ^ f ≠ 2 := by
     rw [← hKc]
     intro h2
-    have := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     rw [h2] at this
     exact (by decide : ¬ Odd 2) this
   have hF : Nat.card (EAlg c) = (p ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
   have hadm : StatedLieAdmissible .PSU n p f :=
-    ⟨hp, one_le_of_card_eq hKc, hn, fun e => hq (Prod.ext_iff.1 e).2⟩
+    ⟨hp, one_le_of_card_eq_pow hKc, hn, fun e => hq (Prod.ext_iff.1 e).2⟩
   have hSU : CentralModel p .PSU n f
       (LieType.Universal.Unitary.SU (LieType.BorelTits.unitaryInvolution (EAlg c) p f) n) :=
     ⟨hadm, Or.inl ⟨by decide,
@@ -178,7 +157,7 @@ theorem centralModel_isoCent_anti [Finite K] (h2 : (2 : K) ≠ 0) {s : K} (hs : 
     (r := (s, -s)) (phiS_injective h2 hs) hW₀ (fun x => transpose_phiS_mul h2 hs x)
     (phiS_root h2 hs) (fun M hM => phiS_mem_range h2 hs hM) 1 hRG hA
   have hadm : StatedLieAdmissible .PSL n p f :=
-    ⟨hp, one_le_of_card_eq hKc, by omega, fun e => by have := (Prod.mk.inj e).1; omega,
+    ⟨hp, one_le_of_card_eq_pow hKc, by omega, fun e => by have := (Prod.mk.inj e).1; omega,
       fun e => by have := (Prod.mk.inj e).1; omega⟩
   rw [hZ, commutator_uGrp_swap_eq hn]
   set ι := (iotaS n).comp (SpecialLinearGroup.toGL : SL(n, K) →* GL (Fin n) K) with hι
@@ -286,23 +265,6 @@ theorem pc_comp_centralModel (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
   · exact Or.inl (centralModel_of_range hq _ hφ hne h)
   · exact Or.inr (centralModel_of_range hq _ hφ hne h)
 
-omit [Finite K] in
-theorem even_of_skew' (h2 : (2 : K) ≠ 0) {d : ℕ} {R S : GL (Fin d) K}
-    (hSR : (S : Matrix (Fin d) (Fin d) K)ᵀ * R = (-1 : K) • ((R : Matrix (Fin d) (Fin d) K) * S)) :
-    Even d := by
-  by_contra hodd
-  have hodd' : Odd d := Nat.not_even_iff_odd.1 hodd
-  have e := congrArg Matrix.det hSR
-  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_smul, Matrix.det_mul, Fintype.card_fin,
-    hodd'.neg_one_pow] at e
-  have hS := (Matrix.isUnits_det_units S).ne_zero
-  have hR := (Matrix.isUnits_det_units R).ne_zero
-  have : (2 : K) * ((S : Matrix (Fin d) (Fin d) K).det * (R : Matrix (Fin d) (Fin d) K).det) =
-      0 := by linear_combination e
-  rcases mul_eq_zero.1 this with h | h
-  · exact h2 h
-  · exact mul_ne_zero hS hR h
-
 theorem pc_comp_centralModel_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
     (hKc : Nat.card K = p ^ f) {d : ℕ} (hd : 7 ≤ d) {R : GL (Fin d) K}
     (hR : (R : Matrix (Fin d) (Fin d) K)ᵀ = R) {T : GL (Fin d) K}
@@ -325,7 +287,7 @@ theorem pc_comp_centralModel_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : 
       _ = (-1 : K) • (Rm * Tm) := by rw [Matrix.mul_neg, neg_one_smul]
   have hS2 : Tm * Tm = (-1 : K) • 1 := by rw [neg_one_smul]; exact hT2
   have hc0 : (-1 : K) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-  obtain ⟨n, hn⟩ := even_of_skew' h2 hε
+  obtain ⟨n, hn⟩ := even_of_skew h2 hε
   obtain rfl : d = 2 * n := by omega
   refine ⟨n, rfl, ?_⟩
   obtain ⟨H₁, hgram₁, hAH₁⟩ := exists_pc_basis hK hR hc0 hS2 hε (fun _ => 1)
@@ -366,3 +328,67 @@ theorem pc_comp_centralModel_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : 
   · exact Or.inr (h.of_mulEquiv eL)
 
 end CFSG.ComponentClassification.HarrisLit.T1.P51e.Orth
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P51Q
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.ComponentClassification.Burgoyne.O
+open CFSG.ComponentClassification.Burgoyne.Proj
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL)
+variable {K : Type} [Field K] [Finite K]
+
+public theorem exists_pc_model (hK : ringChar K ≠ 2) {n : ℕ} {R : GL (Fin (2 * n)) K}
+    (hR : (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R) {T : GL (Fin (2 * n)) K}
+    (hT : T ∈ matrixDerived (oQ R))
+    (hT2 : (T : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * T = -1) :
+    ∃ (R₁ : GL (Fin (2 * n)) K) (A : matrixDerived (oQ R₁))
+      (θ : StatedProj (matrixDerived (oQ R)) ≃* StatedProj (matrixDerived (oQ R₁))),
+      (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n (wMat 1 (-(-1 : K))) ∧
+        ((A : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) =
+          blkDiag n (jMat (-1 : K)) ∧ θ (projH _ ⟨T, hT⟩) = projH _ A := by
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
+  have hTiso : T ∈ matrixIsometries (oQ R) := matrixDerived_le_isometries _ hT
+  set Tm := (T : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hTm
+  set Rm := (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hRm
+  have hiso : Tmᵀ * Rm * Tm = Rm := (CatalogueBGraphForm.mem_isometryGroup _ _ _ _).1
+    ((mem_matrixIsometries_oQ h2 R hR T).1 hTiso)
+  have hTT' : Tm * (-Tm) = 1 := by rw [Matrix.mul_neg, hT2, neg_neg]
+  have hε : Tmᵀ * Rm = (-1 : K) • (Rm * Tm) := by
+    calc Tmᵀ * Rm = Tmᵀ * Rm * (Tm * (-Tm)) := by rw [hTT', Matrix.mul_one]
+      _ = Tmᵀ * Rm * Tm * (-Tm) := by rw [Matrix.mul_assoc (Tmᵀ * Rm)]
+      _ = Rm * (-Tm) := by rw [hiso]
+      _ = (-1 : K) • (Rm * Tm) := by rw [Matrix.mul_neg, neg_one_smul]
+  have hS2 : Tm * Tm = (-1 : K) • 1 := by rw [neg_one_smul]; exact hT2
+  have hc0 : (-1 : K) ≠ 0 := neg_ne_zero.mpr one_ne_zero
+  obtain ⟨H₁, hgram₁, hAH₁⟩ := exists_pc_basis hK hR hc0 hS2 hε (fun _ => 1)
+    (fun _ => one_ne_zero)
+  obtain ⟨R₁, hR₁⟩ : ∃ R₁, R₁ = CatalogueBGraphForm.glTranspose (2 * n) K H₁ * R * H₁ :=
+    ⟨_, rfl⟩
+  have hgramR₁ : (H₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ * R * H₁ = R₁ := by
+    rw [hR₁]
+    simp only [Units.val_mul, CatalogueBGraphForm.glTranspose_matrix]
+  have hR₁m : (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n (wMat 1 (-(-1 : K))) := by
+    rw [← hgramR₁, hgram₁]
+    simp only [one_smul]
+    rfl
+  obtain ⟨hS, -, -⟩ := exists_transport_of_gram hgramR₁ (g := linPair T hTiso)
+    (linPair_right T hTiso)
+  refine ⟨R₁, derivedTransport H₁⁻¹ 1 hS ⟨T, hT⟩, oTransport H₁⁻¹ 1 hS, hR₁m, ?_,
+    oTransport_proj _ _ _ _⟩
+  rw [coe_derivedTransport, Units.val_mul, Units.val_mul, inv_inv]
+  calc ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * Tm * H₁ =
+      ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * (Tm * H₁) := by
+        rw [Matrix.mul_assoc]
+    _ = ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) *
+        ((H₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * blkDiag n (jMat (-1 : K))) := by
+        rw [hAH₁]
+    _ = blkDiag n (jMat (-1 : K)) := by
+        rw [← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
+
+end CFSG.ComponentClassification.HarrisLit.T1.P51Q

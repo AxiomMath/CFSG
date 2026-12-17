@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Quasithin.Background.A1cBridge
 public import CFSG.Quasithin.Recognition.HSType17d
 public import CFSG.Quasithin.Recognition.HSTypeStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -15,13 +17,9 @@ section Transfer
 
 variable {G : Type*} [Group G]
 
-theorem zmod2_mul_self : ∀ u : Multiplicative (ZMod 2), u * u = 1 := by decide
-
-theorem zmod2_eq_one_or : ∀ a b : Multiplicative (ZMod 2), b ≠ 1 → a = 1 ∨ a = b := by decide
-
 theorem zmod2_pow_odd (u : Multiplicative (ZMod 2)) {n : ℕ} (hn : ¬ 2 ∣ n) : u ^ n = u := by
   obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := ⟨n / 2, by omega⟩
-  rw [pow_succ, pow_mul, sq, zmod2_mul_self, one_pow, one_mul]
+  rw [pow_succ, pow_mul, sq, z2_mul_self, one_pow, one_mul]
 
 theorem exists_transfer_hom [Finite G] {X P K : Subgroup G} (hPX : P ≤ X)
     (hodd : ¬ 2 ∣ P.relIndex X)
@@ -62,7 +60,7 @@ theorem exists_transfer_hom [Finite G] {X P K : Subgroup G} (hPX : P ≤ X)
   · intro x hx
     have h1 : (MonoidHom.transfer ϕ x) ^ orderOf x = 1 := by
       rw [← map_pow, pow_orderOf_eq_one, map_one]
-    have h2 : (MonoidHom.transfer ϕ x) ^ 2 = 1 := by rw [sq, zmod2_mul_self]
+    have h2 : (MonoidHom.transfer ϕ x) ^ 2 = 1 := by rw [sq, z2_mul_self]
     have hcop : Nat.Coprime (orderOf x) 2 :=
       (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hx))
     have := pow_gcd_eq_one.2 ⟨h1, h2⟩
@@ -533,7 +531,7 @@ theorem inf_T_eq_D [Finite G] (h : HSSetting z V) {t : G} (htK : t ∈ hsK z) (h
   have hTnorm : T ≤ Subgroup.normalizer (X : Set G) := le_normalizer_opResidual hTC
   have hXT : X ⊔ T = C := opResidual_sup_eq hTC hodd
   have hprod : Nat.card C * Nat.card ↥(X ⊓ T) = Nat.card X * Nat.card T := by
-    have := card_sup_mul_card_inf_of_le_normalizer hTnorm
+    have := card_sup_mul_card_inf_of_normalizes hTnorm
     rw [sup_comm, hXT, inf_comm] at this
     rw [this, mul_comm]
   have htX : t ∉ X := by

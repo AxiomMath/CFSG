@@ -12,10 +12,6 @@ open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem open_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 section Transl
 
 variable {V X : Subgroup G} [IsMulCommutative ↥V] (hXV : X ≤ Subgroup.normalizer (V : Set G))
@@ -36,7 +32,7 @@ theorem inv_autOn_iff {J : Subgroup G} (hJV : J ≤ V) :
     have key : ∀ g ∈ X, ∀ j ∈ J, g * j * g⁻¹ ∈ J := by
       intro g hg j hj
       have h1 := h _ (Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨g, hXV hg⟩, hg, rfl⟩) ⟨j, hJV hj⟩ hj
-      rw [Subgroup.mem_subgroupOf, Ch10.SecA.coe_conjAct_apply'] at h1
+      rw [Subgroup.mem_subgroupOf, H13.Ch4.G2Ru.conjAct_apply_coe] at h1
       exact h1
     intro j
     refine ⟨fun hj => key g hg j hj, fun hj => ?_⟩
@@ -44,7 +40,7 @@ theorem inv_autOn_iff {J : Subgroup G} (hJV : J ≤ V) :
     simpa [mul_assoc] using this
   · intro hJ x hx w hw
     obtain ⟨g, hgX, rfl⟩ := Ch10.SecA.mem_autOn_iff'.mp hx
-    rw [Subgroup.mem_subgroupOf, Ch10.SecA.coe_conjAct_apply']
+    rw [Subgroup.mem_subgroupOf, H13.Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp (hJ hgX) _).mp hw
 
 theorem commSub_autOn_eq {J : Subgroup G} (hJV : J ≤ V) :
@@ -54,7 +50,7 @@ theorem commSub_autOn_eq {J : Subgroup G} (hJV : J ≤ V) :
     rintro _ ⟨φ, hφ, v, hv, rfl⟩
     obtain ⟨g, hgX, rfl⟩ := Ch10.SecA.mem_autOn_iff'.mp hφ
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv,
-      Ch10.SecA.coe_conjAct_apply']
+      H13.Ch4.G2Ru.conjAct_apply_coe]
     have h : (g : G) * v * (g : G)⁻¹ * (v : G)⁻¹ = ⁅(v : G), (g : G)⁆⁻¹ := by
       rw [commutatorElement_def]
       group
@@ -70,7 +66,7 @@ theorem commSub_autOn_eq {J : Subgroup G} (hJV : J ≤ V) :
       refine ⟨(conjAct V ⟨l, hXV hl⟩ ⟨x, hJV hx⟩ * (⟨x, hJV hx⟩ : ↥V)⁻¹)⁻¹,
         Subgroup.inv_mem _ hmem, ?_⟩
       simp only [Subgroup.coe_subtype, Subgroup.coe_inv, Subgroup.coe_mul,
-        Ch10.SecA.coe_conjAct_apply']
+        H13.Ch4.G2Ru.conjAct_apply_coe]
       rw [commutatorElement_def]
       group
     intro v hv

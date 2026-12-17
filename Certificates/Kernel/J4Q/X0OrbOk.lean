@@ -1,14 +1,13 @@
 module
 
 public import Certificates.Kernel.J4Q.X0Orb
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
 namespace CertificateChecks.KernelJ4Q
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
-
-theorem orB_eq'' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
 
 theorem xAt_dec {k : Nat} (hk : k < 6720) :
     (Bool.rec (motive := fun _ => Bool)
@@ -27,11 +26,11 @@ theorem xAt_dec {k : Nat} (hk : k < 6720) :
   unfold xAtK at h
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2, h3⟩, h4, ⟨h5, h6, h7⟩, h9⟩ := h
-  refine ⟨h1, h2, h3, fun g hg => ?_, ⟨lt_of_blt h5, lt_of_blt h6, Nat.eq_of_beq_eq_true h7⟩, h9⟩
+  refine ⟨h1, h2, h3, fun g hg => ?_, ⟨CFSG.lt_of_blt h5, CFSG.lt_of_blt h6, Nat.eq_of_beq_eq_true h7⟩, h9⟩
   have hg' := allR_spec h4 g hg
   simp only [orB_eq'', Bool.and_eq_true, Bool.or_eq_true] at hg'
   obtain ⟨⟨a1, a2⟩, a3⟩ := hg'
-  refine ⟨lt_of_blt a1, ?_, Nat.eq_of_beq_eq_true a3⟩
+  refine ⟨CFSG.lt_of_blt a1, ?_, Nat.eq_of_beq_eq_true a3⟩
   rcases a2 with a2 | a2
   · exact Or.inl (Nat.eq_of_beq_eq_true a2)
   · exact Or.inr (Nat.le_of_ble_eq_true a2)
@@ -53,10 +52,10 @@ theorem x0Orb_ok : oOrbOK x0Step 16 idRows x0Orb 6720 = true ∧
     (SIGI := xSigI) hroot
     (fun k hk0 hk => by
       have h := (xAt_dec hk).1
-      rw [nbeq_false (Nat.pos_iff_ne_zero.1 hk0)] at h
+      rw [CFSG.KC.SlpM.chk_beq_false (Nat.pos_iff_ne_zero.1 hk0)] at h
       change andB _ _ = true at h
       simp only [andB_eq, Bool.and_eq_true] at h
-      exact ⟨lt_of_blt h.1, lt_of_blt h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩)
+      exact ⟨CFSG.lt_of_blt h.1, CFSG.lt_of_blt h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩)
     (fun k hk g hg => by
       have h := (xAt_dec hk).2.2.2.1 g hg
       exact ⟨h.1, h.2.2⟩)
@@ -64,13 +63,13 @@ theorem x0Orb_ok : oOrbOK x0Step 16 idRows x0Orb 6720 = true ∧
     (fun k hk => (xAt_dec hk).2.2.2.2.1.2)
     (fun i hi => by
       have h := (xAt_dec (k := i) (by omega)).2.2.2.2.2
-      rw [nbeq_false (by omega : Nat.succ i ≠ 6720)] at h
-      exact lt_of_blt h)
+      rw [CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ i ≠ 6720)] at h
+      exact CFSG.lt_of_blt h)
     (fun k hk0 hk => by
       have h := (xAt_dec (k := k) (by omega)).2.1
-      rw [nbeq_false (Nat.pos_iff_ne_zero.1 hk0), nbeq_false (by omega : Nat.succ k ≠ 6720)] at h
+      rw [CFSG.KC.SlpM.chk_beq_false (Nat.pos_iff_ne_zero.1 hk0), CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ k ≠ 6720)] at h
       rw [xPL_split, xPL_split]
-      exact lt_of_blt h)
+      exact CFSG.lt_of_blt h)
     (fun k hk g hg => by
       have h := ((xAt_dec hk).2.2.2.1 g hg).2.1
       rcases h with h | h

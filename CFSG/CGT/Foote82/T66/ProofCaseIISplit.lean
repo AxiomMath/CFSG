@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote82.T66.CitedCaseII
 public import CFSG.CGT.Foote82.T66.CertProofsH1OmegaMinusSix
 import CFSG.CGT.Foote82.T66.FaithfulBasic
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 

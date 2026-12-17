@@ -147,7 +147,7 @@ theorem isolatedFor_of_forall_lt (hJ9 : NoSimpleCentralizerTwoANine) {X : Type} 
   · refine MinimalCounterexample.false_of_janko ⟨ht, hJ, ⟨g, hg, hgt⟩, hO, fun H hH => IH H ?_⟩ hJ9
     rw [← Subgroup.card_top (G := X)]
     exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hH)
-  · exact hgt (conj_eq_of_quotient odd_card_pPrimeCore_two S ht hJ
+  · exact hgt (conj_eq_of_quotient GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd S ht hJ
       (IH _ (card_quotient_lt hO)) g hg)
 
 theorem isolatedFor_of_janko (hJ9 : NoSimpleCentralizerTwoANine) (X : Type) [Group X]

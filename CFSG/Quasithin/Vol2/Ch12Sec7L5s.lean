@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7ModL
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModO
 public import CFSG.Quasithin.Background.C58Blocks
 public import CFSG.Quasithin.Background.C1PackS15212A
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -28,24 +29,18 @@ theorem eq_oTwoUpper (h : Hyp1271 G T L V) : L = oTwoUpper L :=
       (le_normalizer_oTwoUpper L))
     fun _ hx => exists_pow_mem_oTwoUpper L hx).symm
 
-omit [Finite G] in
-theorem isSylowTwoOf_of_le {H : Subgroup G} (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) :
-    QuasithinUnique.IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
 theorem P1_le (h : Hyp1271 G T L V) (hTV1 : T ≤ Subgroup.normalizer (V1 T L V : Set G)) :
     P1 T L V ≤ lOne L (V1 T L V) ⊔ T := by
   set H' : Subgroup G := (L ⊔ T) ⊓ Subgroup.normalizer (V1 T L V : Set G) with hH'
   have hTH' : T ≤ H' := le_inf le_sup_right hTV1
-  have hsyl : QuasithinUnique.IsSylowTwoOf T H' := isSylowTwoOf_of_le h.hyp.sylow hTH'
+  have hsyl : QuasithinUnique.IsSylowTwoOf T H' := isSylowTwoOf_of_isSylowTwo h.hyp.sylow hTH'
   have hO : oTwoUpper H' ≤ lOne L (V1 T L V) := by
     have h1 : oTwoUpper H' ≤ L :=
-      C58.oTwoUpper_le_of_le_sup inf_le_left h.hyp.sylow.1 h.hyp.normalizes
+      SBd2.oTwoUpper_le_of_le_sup_two inf_le_left h.hyp.sylow.1 h.hyp.normalizes
     have h2 : oTwoUpper H' ≤ L ⊓ Subgroup.normalizer (V1 T L V : Set G) :=
       le_inf h1 ((oTwoUpper_le _).trans inf_le_right)
-    calc oTwoUpper H' = oTwoUpper (oTwoUpper H') := (S127.Mod.oTwoUpper_idem _).symm
-      _ ≤ oTwoUpper (L ⊓ Subgroup.normalizer (V1 T L V : Set G)) := S127.Mod.oTwoUpper_mono h2
+    calc oTwoUpper H' = oTwoUpper (oTwoUpper H') := (S15221.oTwoUpper_idem_eq _).symm
+      _ ≤ oTwoUpper (L ⊓ Subgroup.normalizer (V1 T L V : Set G)) := A6.L32HatStep.oTwoUpper_mono_gen h2
   have hP : P1 T L V ≤ H' :=
     le_inf (inf_le_left.trans (sup_le le_sup_left (CFSG.LieType.BorelTits.pCoreOf_le 2 _)))
       inf_le_right
@@ -76,11 +71,11 @@ theorem lemma12_7_13_of
     rw [hb, Subgroup.card_bot] at h4
     norm_num at h4
   have hsylLT : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_le h.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo h.hyp.sylow le_sup_right
   have hlL : lOne L (V1 T L V) ≤ L ⊓ Subgroup.normalizer (V1 T L V : Set G) := oTwoUpper_le _
   have hirr' : IsIrredOnSection (lOne L (V1 T L V) ⊔ T) V (V1 T L V) := by
     obtain ⟨hlt, -, -, hW⟩ := hirr
-    refine ⟨hlt, sup_le (hlL.trans (inf_le_left.trans (S127.Mod.L_le_normalizer h))) hTV,
+    refine ⟨hlt, sup_le (hlL.trans (inf_le_left.trans (L5.le_normalizer_V h))) hTV,
       sup_le (hlL.trans inf_le_right) hTV1, fun W h1 h2 h3 => hW W h1 h2 ?_⟩
     exact (P1_le h hTV1).trans h3
   have hyp : ∀ H : Subgroup G, InH (P1 T L V ⊔ T) H →
@@ -101,7 +96,7 @@ theorem lemma12_7_13_of
         sylow_LT := hsylLT
         H_le := hHN
         lOne_sup_le := sup_le hlH hTH
-        sylow_H := isSylowTwoOf_of_le h.hyp.sylow hTH
+        sylow_H := isSylowTwoOf_of_isSylowTwo h.hyp.sylow hTH
         charTwo := charTwo_of_inH h.hyp.qtke.2.1 (h.hyp.sylow.1.toSylow h.hyp.sylow.2)
           ⟨hTH, hH.2⟩
         irred := hirr' }
@@ -117,7 +112,7 @@ theorem lemma12_7_13_of
   have hA := hyp _ ⟨hP1N, hO2⟩ le_rfl
   intro v hv
   have h1 : tmk (V1 T L V) ⟨v, hA.V_le_N hv⟩ ∈ tildeOf (V1 T L V) V := secMk_mem_secImg hv
-  have h2 := omegaOneCenterOf_le _ (hA.G22_one.2 (hA.G22_one.1 h1))
+  have h2 := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hA.G22_one.2 (hA.G22_one.1 h1))
   exact (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 h2
 
 end CFSG.Quasithin.H13

@@ -100,3 +100,56 @@ end Setting15419
 @[expose] def Stmt15423 : Prop := ∀ s : Setting15419 G T, ¬ CharTwo s.I
 
 end CFSG.Quasithin.EmptyFaithfulMultiple
+
+end
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem commutator_L₁ : ⁅s.L₁, thompsonJ T⁆ = s.L₁ := by
+  rcases s.choice₁ with h | h <;> rw [h]
+  · exact s.dataX.2.2.2.2.2.2.2.2.2.1
+  · exact s.dataX.2.2.2.2.2.2.2.2.2.2.1
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem commutator_L₂ : ⁅s.L₂, thompsonJ T⁆ = s.L₂ := by
+  rcases s.choice₂ with h | h <;> rw [h]
+  · exact s.dataY.2.2.2.2.2.2.2.2.2.1
+  · exact s.dataY.2.2.2.2.2.2.2.2.2.2.1
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem _root_.CFSG.Quasithin.EmptyFaithfulMultiple.Setting15419.T₀_le : s.T₀ ≤ T := inf_le_left.trans inf_le_left
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem _root_.CFSG.Quasithin.EmptyFaithfulMultiple.Setting15419.baum_le_T₀ : baum T ≤ s.T₀ :=
+  le_inf (le_inf inf_le_left s.dataY.2.2.2.2.2.2.2.2.2.2.2.1) s.dataX.2.2.2.2.2.2.2.2.2.2.2.1
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem thompsonJ_le_T₀ : thompsonJ T ≤ s.T₀ := (C5.thompsonJ_le_baum' T).trans (Setting15419.baum_le_T₀ s)
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421

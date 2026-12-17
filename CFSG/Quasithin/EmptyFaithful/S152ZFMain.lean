@@ -21,18 +21,6 @@ theorem isQuasithinSub_mono {X Y : Subgroup G} (hXY : X ≤ Y) (hY : IsQuasithin
   exact (CFSG.SectionRank.pRank_mono hp.one_lt (inf_le_inf_right _ hXY)).trans
     (hY p hp hp2 R (hR.trans hXY) hR1 hR2)
 
-omit [Finite G] in
-theorem card_of_small {L : Subgroup G}
-    (hF : Nonempty (OTwoQuot L ≃* DihedralGroup 5) ∨
-      Nonempty (OTwoQuot L ≃* ↥(CFSG.Open.Sz 0))) :
-    Nat.card (OTwoQuot L) = 10 ∨ Nat.card (OTwoQuot L) = 20 := by
-  rcases hF with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · left
-    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
-  · right
-    rw [Nat.card_congr e.toEquiv]
-    exact card_sz_zero_eq_twenty
-
 @[expose] def twistFree (L2 S : Subgroup G) : Subgroup G :=
   (S ⊓ L2) ⊔ pCoreOf 2 (L2 ⊔ S)
 

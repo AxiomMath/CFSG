@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.CLS_connectivity_MacWilliams_four_generator
 public import CFSG.ClassicalInvolution.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,24 +13,6 @@ open CFSG.Open
 section MacWilliams
 
 variable {F : Type} [Group F]
-
-private theorem isElemAbelian_map_subtype {S : Subgroup F} {E' : Subgroup S} (h : IsElemAbelian 2 E') :
-    IsElemAbelian 2 (E'.map S.subtype) := by
-  obtain ⟨hcomm, hexp⟩ := h
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.mp b.2
-    have hab : (⟨a', ha'⟩ : E') * ⟨b', hb'⟩ = ⟨b', hb'⟩ * ⟨a', ha'⟩ :=
-      hcomm.is_comm.comm _ _
-    have h1 : a' * b' = b' * a' := congrArg Subtype.val hab
-    apply Subtype.ext
-    show (a : F) * (b : F) = (b : F) * (a : F)
-    rw [← ha, ← hb]
-    exact congrArg Subtype.val h1
-  · intro x hx
-    obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp hx
-    have h1 : x' ^ 2 = 1 := hexp x' hx'
-    simpa using congrArg Subtype.val h1
 
 theorem fourGenerated_of_sylow [Finite F] (S : Sylow 2 F)
     (h : ∀ P : Subgroup F, P ≤ (S : Subgroup F) →
@@ -105,11 +88,6 @@ section UniqueInvolution
 
 variable {G : Type*} [Group G]
 
-private theorem conj_mem_of_normal_subgroupOf {S E : Subgroup G} (hE : (E.subgroupOf S).Normal)
-    {q e : G} (hq : q ∈ S) (he : e ∈ E) (heS : e ∈ S) : q * e * q⁻¹ ∈ E := by
-  have h := hE.conj_mem ⟨e, heS⟩ (Subgroup.mem_subgroupOf.mpr he) ⟨q, hq⟩
-  exact Subgroup.mem_subgroupOf.mp h
-
 theorem card_lt_of_injective_of_forall_ne {α β : Type*} [Finite β] (f : α → β)
     (hf : Function.Injective f) (b : β) (hb : ∀ a, f a ≠ b) : Nat.card α < Nat.card β := by
   classical
@@ -173,7 +151,7 @@ theorem le_centralizer_of_normal_of_unique_involution [Finite G] {Q S E : Subgro
   intro e he
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact (commute_of_unique_involution_of_card_le hQ hu
-    (fun q hq e' he' => conj_mem_of_normal_subgroupOf hE (hQS hq) he' (hES he')) hcard e he).symm
+    (fun q hq e' he' => QuasithinUnique.Setup.Campbell.mem_conj_of_normal_subgroupOf hE (hQS hq) he' (hES he')) hcard e he).symm
 
 theorem le_centralizer_of_normal_of_quaternion_sylow [Finite G] {J S E : Subgroup G} {z : G}
     (hzJ : z ∈ J) (hz : orderOf z = 2) (hcent : J ≤ Subgroup.centralizer ({z} : Set G))

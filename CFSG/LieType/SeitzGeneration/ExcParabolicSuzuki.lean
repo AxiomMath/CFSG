@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeSuzuki
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 public import CFSG.LieType.Simplicity.Suzuki
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -20,7 +21,7 @@ theorem seitzExcParabolicFor_suzuki :
   exfalso
   have : Fact p.Prime := ⟨hp⟩
   have hmodel : SuzukiModel (Cat ⟨.suzuki m, hv⟩) 2 (2 * m + 1) :=
-    CFSG.SectionRank.suzukiModel_of_mulEquiv (MulEquiv.refl _)
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (MulEquiv.refl _)
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
   have hsimple := (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 (2 * m + 1) hmodel).2
   obtain ⟨-, a, ha, F, _, _, hfa, hF, ⟨e⟩⟩ := hmodel
@@ -41,7 +42,7 @@ theorem seitzExcParabolicFor_suzuki :
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hcyc := CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.odd_commutative_subgroup_cyclic
     _ hodd hE₀.1 hsyl
-  have := isElementaryAbelian_of_isElemAbelian hE₀
+  have := Open.IsElemAbelian.isElementaryAbelian hE₀
   exact IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hcard₀ hcyc
 
 end CFSG.LieType.SeitzGeneration

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEight
 public import CFSG.CGT.PushingUpLit.CGT6.EmbTY
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +42,7 @@ theorem noTwoQuotient_of_card_three {Y : Subgroup Γ} (h3 : Nat.card ↥Y = 3) :
 theorem oTwoIn_eq_bot_of_card_three {Y : Subgroup Γ} (h3 : Nat.card ↥Y = 3) : oTwoIn Y = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
-  have hxY : x ∈ Y := oTwoIn_le Y hx
+  have hxY : x ∈ Y := SixThree.oTwoIn_le Y hx
   obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn Y ⟨x, hx⟩
   have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hy3 : x ^ 3 = 1 := by
@@ -52,17 +55,6 @@ theorem oTwoIn_eq_bot_of_card_three {Y : Subgroup Γ} (h3 : Nat.card ↥Y = 3) :
   rw [hcop] at hord
   exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord))
 
-theorem le_oTwoIn_of_normal {M N : Subgroup Γ} (hNM : N ≤ M)
-    (hMN : M ≤ Subgroup.normalizer (N : Set Γ)) (hN : IsPGroup 2 ↥N) : N ≤ oTwoIn M := by
-  have hn : (N.subgroupOf M).Normal := by
-    refine ⟨fun n hn m => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact (Subgroup.mem_normalizer_iff.1 (hMN m.2) n).1 hn
-  have hp : IsPGroup 2 ↥(N.subgroupOf M) := hN.comap_of_injective M.subtype M.subtype_injective
-  have hle : N.subgroupOf M ≤ CFSG.pCore 2 ↥M := le_sSup ⟨hn, hp⟩
-  intro x hx
-  exact ⟨⟨x, hNM hx⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-
 theorem oTwoIn_le_of_isSubnormal {K H : Subgroup Γ} (hKH : K ≤ H)
     (hK : (K.subgroupOf H).IsSubnormal) : oTwoIn K ≤ oTwoIn H := by
   have key : ∀ Z : Subgroup ↥H, Z.IsSubnormal → oTwoIn (Z.map H.subtype) ≤ oTwoIn H := by
@@ -72,11 +64,11 @@ theorem oTwoIn_le_of_isSubnormal {K H : Subgroup Γ} (hKH : K ≤ H)
     | step Z Z' hle hZ' hN ih =>
       refine le_trans ?_ ih
       have hle' : Z.map H.subtype ≤ Z'.map H.subtype := Subgroup.map_mono hle
-      refine le_oTwoIn_of_normal ((oTwoIn_le _).trans hle') ?_ (SixThree.isPGroup_oTwoIn _)
+      refine C2L.le_oTwoIn_of_normal ((SixThree.oTwoIn_le _).trans hle') ?_ (SixThree.isPGroup_oTwoIn _)
       have hn : Z' ≤ Subgroup.normalizer (Z : Set ↥H) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
       exact ((Subgroup.map_mono hn).trans (Subgroup.le_normalizer_map _)).trans
-        (normalizer_le_normalizer_oTwoIn _)
+        (ThreeFromEight.normalizer_le_normalizer_oTwoIn _)
   have := key _ hK
   rwa [Subgroup.map_subgroupOf_eq_of_le hKH] at this
 
@@ -182,7 +174,7 @@ theorem Lift5.subnormal_of_not_perfect (hV : ∀ v : V, v ^ 2 = 1) {H Y X₁ : S
       exact h1
   have hYN : (Y.subgroupOf X₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hnorm
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hYX hXH hYN.isSubnormal hsubX
+  exact fj_isSubnormal_subgroupOf_trans hYX hXH hYN.isSubnormal hsubX
 
 theorem Emb5Pre.core (hV : ∀ v : V, v ^ 2 = 1) (h4 : Emb4All) (hM6 : Omega4OrderThree)
     {G T Y : Subgroup (MulAut V)} (h : Emb5Pre G T Y) (ho2 : pCore 2 ↥G = ⊥) {u : MulAut V}
@@ -199,18 +191,18 @@ theorem Emb5Pre.core (hV : ∀ v : V, v ^ 2 = 1) (h4 : Emb4All) (hM6 : Omega4Ord
   have hsm : Smaller H G :=
     Or.inl (lt_of_not_ge fun hge => hHne (Subgroup.eq_of_le_of_card_ge hHG hge))
   have hadm : Adm5 H S Y := ⟨hSH, hS1, hS2, hYH, hsub, h.adm.h3, h.adm.h4⟩
-  obtain ⟨X₁, hX₁⟩ := h.ih V hV H hsm (isKGroup_of_le h.kgroup hHG) S Y hadm
+  obtain ⟨X₁, hX₁⟩ := h.ih V hV H hsm (cbvIsKGroup h.kgroup hHG) S Y hadm
   by_cases hYX : Y = X₁
   · rw [hYX]
     exact hX₁.2.2.1
   by_cases hperf : ⁅X₁, X₁⁆ = X₁
   ·
     exfalso
-    have hcent := centralizer_zpowers_eq u
+    have hcent := centralizer_zpowers_om u
     have hadmG : Adm4 G (Subgroup.zpowers u) X₁ :=
       { hTG := Subgroup.zpowers_le.mpr huG
-        hT1 := zpowers_ne_bot hu1
-        hT2 := isPGroup_zpowers_of_sq hu2
+        hT1 := zpowers_ne_bot_of_ne_one hu1
+        hT2 := GroupTheory.isPGroup_zpowers_of_sq_eq_one hu2
         hYC := by rw [hcent]; exact hX₁.2.1
         hsub := by rw [hcent]; exact hX₁.2.2.1
         hperf := hperf
@@ -219,7 +211,7 @@ theorem Emb5Pre.core (hV : ∀ v : V, v ^ 2 = 1) (h4 : Emb4All) (hM6 : Omega4Ord
     exact h.nolift ⟨X', Lift5.trans hV hM6 h.adm.h3 h.adm.h4 (Or.inr hperf) hX₁ hHG hX'⟩
   ·
     have hHN : H ≤ Subgroup.normalizer (oTwoIn H : Set (MulAut V)) :=
-      Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn H)
+      Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn H)
     have hYH' : Y ≤ H := fun y hy => (hYH hy).1
     have hO : ⁅oTwoIn Y, Y⁆ = ⊥ := by
       rw [oTwoIn_eq_bot_of_card_three h.adm.h3]
@@ -227,7 +219,7 @@ theorem Emb5Pre.core (hV : ∀ v : V, v ^ 2 = 1) (h4 : Emb4All) (hM6 : Omega4Ord
     have hQY : ⁅oTwoIn H, Y⁆ = ⊥ :=
       commutator_eq_bot_of_centralizer (G₀ := H) (T := S) (Y := Y) (Q := oTwoIn H)
         (noTwoQuotient_of_card_three h.adm.h3) (Or.inr h.adm.h3) hO hS2
-        (SixThree.isPGroup_oTwoIn H) (oTwoIn_le H) (hSH.trans hHN) (hYH'.trans hHN) hYH hsub
+        (SixThree.isPGroup_oTwoIn H) (SixThree.oTwoIn_le H) (hSH.trans hHN) (hYH'.trans hHN) hYH hsub
     exact Lift5.subnormal_of_not_perfect hV h.adm.h3 hX₁ hperf hQY
 
 theorem Emb5Pre.cent (hV : ∀ v : V, v ^ 2 = 1) (h4 : Emb4All) (hM6 : Omega4OrderThree)

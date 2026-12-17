@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.SMod20CollMain
 public import CFSG.LargeExtraspecial.SMod20UaShared
 public import CFSG.LargeExtraspecial.S12InspSplit
 public import CFSG.LargeExtraspecial.GLRMain
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

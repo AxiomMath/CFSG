@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Class
 public import CFSG.ClassicalInvolution.AschTight.S19GSL2
 public import CFSG.ClassicalInvolution.AschTight.S19FSL2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -165,7 +166,7 @@ theorem d4_model_data (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) :
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
   have hoddK : Odd (Nat.card (GaloisField p (3 * e))) := by rw [hK3]; exact hpodd.pow.pow
   have h3 := RouteD.G2D4.map_twistedGroup_eq_graphFixedRootGroup p e hp2 he
-  refine ⟨sigma_three_of_card hK3 hσq, fun h => two_ne_zero_of_odd hoddK ?_, ?_, ?_, hoddK, ?_⟩
+  refine ⟨sigma_three_of_card hK3 hσq, fun h => two_ne_zero_of_odd_card' hoddK ?_, ?_, ?_, hoddK, ?_⟩
   · have h' := congrArg Units.val h
     rw [Units.val_neg, Units.val_one] at h'
     linear_combination -h'
@@ -240,7 +241,7 @@ theorem exists_inv_mem_second_derived_d4 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e
     have hU := isUniqueInvolution_range_sl2 hoddF (slLong_injective hσ3)
     obtain ⟨hne, hsq⟩ := conj_involution hU.ne_one hU.sq g
     exact ⟨_, ⟨_, ⟨-1, rfl⟩, rfl⟩, hne, hsq, mem_second_derived_of_partner
-      (two_ne_zero_of_odd hoddK) _ (slB _ hσ3) (fun C C' => (slLong_comm_slB hσ3 C' C).symm)
+      (two_ne_zero_of_odd_card' hoddK) _ (slB _ hσ3) (fun C C' => (slLong_comm_slB hσ3 C' C).symm)
       (slB_neg_one hσ3) g⟩
   · have hi' : i = ng 1 := Fin.ext h1
     subst hi'
@@ -249,7 +250,7 @@ theorem exists_inv_mem_second_derived_d4 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e
     obtain ⟨hne, hsq⟩ := conj_involution hU.ne_one hU.sq g
     obtain ⟨Φ', hcomm, hneg⟩ := exists_partner_slShort hσ3
     exact ⟨_, ⟨_, ⟨-1, rfl⟩, rfl⟩, hne, hsq,
-      mem_second_derived_of_partner (two_ne_zero_of_odd hoddF) _ Φ' hcomm hneg g⟩
+      mem_second_derived_of_partner (two_ne_zero_of_odd_card' hoddF) _ Φ' hcomm hneg g⟩
 
 end Model
 

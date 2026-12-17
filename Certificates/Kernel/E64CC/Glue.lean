@@ -8,6 +8,7 @@ public import Certificates.Kernel.E64CC.Res
 public import Certificates.Kernel.E64CC.Trip
 public import CFSG.Certificates.Kernel.E64CCSound
 public import CFSG.Certificates.Kernel.E64CCModel
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -137,7 +138,7 @@ theorem gen6_mem_Mt {m : Nat → Nat} (hm : ∀ j < 3, m j < 14) {l : Nat} (hl :
   obtain ⟨hix, heq⟩ := ixK_spec (PK.allN_iff.1 ix_ok _ hg)
   have h1 := rep_eqK' (rep_P hg) heq
   change phi (eW (2 * m (l / 2) + l % 2)) ∈ Mt
-  rw [← prep_eq (hc _ hix) h1]
+  rw [← Suz27216.suzPrep_eq (hc _ hix) h1]
   exact hmem _ hix
 
 theorem closure_le_Mt {m : Nat → Nat} (hm : ∀ j < 3, m j < 14) :
@@ -212,7 +213,7 @@ theorem triple {k₁ k₂ k₃ : Nat} (h₁ : k₁ < 14) (h₂ : k₂ < 14) (h�
   obtain ⟨r, hr0, hr, hrc, hs, hset⟩ := tripK_spec htr hj (by rw [hji]; exact hi0)
     (by rw [hji]; exact hk2 ▸ hb 1 (by norm_num)) (by rw [hji]; exact hk3 ▸ hb 2 (by norm_num))
   set st := CFSG.KD.E64CC.D (84 + fld(CFSG.KD.E64CC.D (328 + r), 14, 1023))
-  have hmask := mask3_iff (beq_true hset)
+  have hmask := mask3_iff (Nat.eq_of_beq_eq_true hset)
   have hst : ∀ j < 3, ∃ j' < 3, fget st j 4 = km j' := by
     intro j hj
     have := (hmask (fget st j 4)).1 (by interval_cases j <;> simp)

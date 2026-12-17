@@ -251,7 +251,7 @@ private theorem linePerm_inr_inl (m : Fin r) (k : Fin ε) :
 
 private theorem linePerm_hypPartner (m : Fin r) (a : HypIndex r ε) :
     linePerm (ε := ε) m (hypPartner a) = hypPartner (linePerm (ε := ε) m a) :=
-  weylPerm_hypPartner (swapSet_mem_hypWeyl {m}) a
+  weylPerm_hypPartner (UnitarySixFieldTwo.swapSet_mem_hypWeyl {m}) a
 
 private theorem pairPerm_inl (i j k : Fin r) :
     pairPerm (ε := ε) i j (.inl k) = .inl (Equiv.swap i j k) := by
@@ -358,10 +358,6 @@ private theorem mem_lineCoords_of_eq (hε : ε ≤ 1) {i : Fin (2 * r + ε)} {k 
       rw [← hypEquivFin_symm_rev hε]
       exact (Equiv.eq_symm_apply _).mpr ha
   rcases hk with hk | hk <;> rw [hk] at ha' <;> rcases ha' with rfl | rfl <;> simp [lineCoords]
-
-private theorem inr_inl_mem_lineCoords (k : Fin r) (z : Fin ε) :
-    (.inr (.inl z) : HypIndex r ε) ∈ lineCoords (ε := ε) k :=
-  Or.inr (Or.inl ⟨z, rfl⟩)
 
 private theorem symm_mem_lineBlock (h : UnitaryFieldData 2 n K) [Finite K] [CharP K 2]
     (hε : ε ≤ 1) {T : Set (Fin (2 * r + ε))} {k : Fin r}
@@ -574,7 +570,7 @@ theorem eq_top_of_levi_lineBlock (h : UnitaryFieldData 2 n K) (hε : ε ≤ 1)
             rw [← hz]
             exact (Equiv.eq_symm_apply _).mpr hx
           rw [hxz]
-          exact inr_inl_mem_lineCoords k z
+          exact mem_lineCoords_z k z
         · exact mem_lineCoords_of_eq hε hk (Or.inr hx)
       · rw [hg]
         exact heisenbergMatrix_apply_of_not_mem _ a b huv

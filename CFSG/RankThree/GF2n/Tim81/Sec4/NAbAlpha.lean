@@ -9,6 +9,8 @@ public import CFSG.GroupTheory.HuppertProduct.Quotient
 public import CFSG.GroupTheory.SuzukiTwoGroupsQuadratic
 public import CFSG.Quasithin.Vol2.Ch3E215MH
 public import CFSG.Quasithin.MS93.Sec2Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +35,7 @@ theorem RootHyp.le_normalizer_centralizer_V (h : RootHyp M V) :
     M ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
   have hMleNV : M ≤ Subgroup.normalizer (V : Set G) := by
     simp [← h.toHyp.normalizer_eq]
-  exact hMleNV.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup V)
+  exact hMleNV.trans (normalizer_le_centralizer_normalizer V)
 
 private theorem mem_center_suzukiU_of_mul_self
     {a : ℕ} {F : Type} [Field F] [Fintype F] [CharP F 2]
@@ -91,34 +93,6 @@ private theorem mem_center_conj_suzukiU_of_mul_self
   calc (g * y * g⁻¹) * (g * c * g⁻¹) = g * (y * (c : _)) * g⁻¹ := by group
     _ = g * (c * y) * g⁻¹ := by rw [hcomm]
     _ = (g * c * g⁻¹) * (g * y * g⁻¹) := by group
-
-private theorem inf_conj_szZ_eq_bot_of_ne
-    {a : ℕ} {F : Type} [Field F] [Fintype F] [CharP F 2]
-    (hF : Fintype.card F = 2 ^ (2 * a + 1)) {x y : CFSG.Blueprint.suzukiGroup a F}
-    (hne : conjSubgroup x (szZ a F) ≠ conjSubgroup y (szZ a F)) :
-    conjSubgroup x (szZ a F) ⊓ conjSubgroup y (szZ a F) = ⊥ := by
-  classical
-  rw [eq_bot_iff]
-  intro u hu
-  rw [Subgroup.mem_bot]
-  by_contra hu_ne
-  have huA : u ∈ conjSubgroup x (szZ a F) := (Subgroup.mem_inf.mp hu).1
-  have huB : u ∈ conjSubgroup y (szZ a F) := (Subgroup.mem_inf.mp hu).2
-  have hB : conjSubgroup y (szZ a F) =
-      conjSubgroup (y * x⁻¹) (conjSubgroup x (szZ a F)) := by
-    rw [conjSubgroup_conjSubgroup]
-    congr 1
-    group
-  have hu2 : u ∈ conjSubgroup (y * x⁻¹) (conjSubgroup x (szZ a F)) := by
-    rw [← hB]
-    exact huB
-  have hmem :=
-    CFSG.RankThree.GF2n.Tim81.CentralTI.mem_normalizer_conjSubgroup_szZ_of_inf_ne_bot
-      (a := a) hF hu_ne huA hu2
-  have hEq : conjSubgroup (y * x⁻¹) (conjSubgroup x (szZ a F)) = conjSubgroup x (szZ a F) :=
-    conjSubgroup_eq_self_iff.mpr hmem
-  rw [← hB] at hEq
-  exact hne hEq.symm
 
 private theorem sq_eq_one_of_mem_conj_szZ
     {a : ℕ} {F : Type} [Field F] [Fintype F] [CharP F 2]
@@ -187,12 +161,12 @@ private theorem isElemAbelian_zpowers_sup_conj_szZ
     exact sq_eq_one_of_mem_conj_szZ hK hw
   have hBp : IsPGroup 2 B := by
     rw [hB]
-    exact isPGroup_two_of_isElemAbelian
+    exact Quasithin.G92.isPGroup_two_of_elem
       (isElemAbelian_conjSubgroup (Sec2.isElemAbelian_szZ (a := a) (K := F) hK) y)
   have hz1 : z ≠ 1 := fun h => hzB' (h ▸ B.one_mem)
   have hzp : orderOf z = 2 := orderOf_eq_prime (by simpa [pow_two] using hz2) hz1
   have hZpE : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers z) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) (by
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by
       rw [← hzp]; exact pow_orderOf_eq_one z)
   have hZP : IsPGroup 2 (Subgroup.zpowers z) := hZpE.isPGroup
   set E : Subgroup (CFSG.Blueprint.suzukiGroup a F) := Subgroup.zpowers z ⊔ B with hE
@@ -266,10 +240,10 @@ private theorem false_of_mem_normalizer_conj_szZ_of_not_mem
       rw [heq]; exact Subgroup.mem_zpowers z
     exact hzB' (Subgroup.zpowers_le.mpr hwB hzmem)
   have hBcard : Nat.card B = 2 ^ (2 * a + 1) := by
-    rw [hB, card_conjSubgroup, Sec2.card_szZ (a := a) (K := F) hK]
+    rw [hB, Stroth80.natCard_conjSubgroup, Sec2.card_szZ (a := a) (K := F) hK]
   have hlow : 2 * Nat.card B ≤ Nat.card E := by
-    have h := CFSG.Timmesfeld.ARS.card_mul_card_le_card_sup
-      (H := Subgroup.zpowers z) (K := B) hdisj
+    have h := card_mul_card_le_card_sup
+      (A := Subgroup.zpowers z) (B := B) hdisj
     rw [Nat.card_zpowers, hzp, ← hE] at h
     exact h
   have hcontr : 2 ^ (2 * a + 2) ≤ 2 ^ (2 * a + 1) := by
@@ -306,7 +280,7 @@ private theorem inf_normalizer_conj_szZ_eq_bot
       rwa [hB] at hzN
     exact false_of_mem_normalizer_conj_szZ_of_not_mem hK hzB' hzN' (hAsq z hzA)
   have hzbot : z ∈ A ⊓ B := Subgroup.mem_inf.mpr ⟨hzA, hzB⟩
-  rw [show A ⊓ B = ⊥ from inf_conj_szZ_eq_bot_of_ne hF (by rwa [hA, hB] at hne)] at hzbot
+  rw [show A ⊓ B = ⊥ from CentralTI.inf_conjSubgroup_szZ_eq_bot_of_ne hF (by rwa [hA, hB] at hne)] at hzbot
   exact hzbot
 
 omit [Finite G] in
@@ -383,18 +357,18 @@ theorem RootHyp.mem_kOf_of_mem_normalizer_conjSubgroup_V
   have hxH : x ∈ H := hPH hxP
   have hxMh : x ∈ conjSubgroup h₀ M := by
     have h1 : x ∈ Subgroup.normalizer (conjSubgroup h₀ V : Set G) := hxN
-    rwa [normalizer_conjSubgroup, h.toHyp.normalizer_eq] at h1
+    rwa [Stroth80.normalizer_conj_aux, h.toHyp.normalizer_eq] at h1
   have hxNP : x ∈ Subgroup.normalizer (conjSubgroup h₀ (Pc M V) : Set G) := by
     have hle : conjSubgroup h₀ M ≤ conjSubgroup h₀ (Subgroup.normalizer (Pc M V : Set G)) :=
       Subgroup.map_mono (f := (MulAut.conj h₀).toMonoidHom) h.toHyp.le_normalizer_Pc
-    rw [normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact hle hxMh
   have hP'hH : conjSubgroup h₀ (Pc M V) ≤ H := by rw [hH]; exact le_sup_right
   have hNimg : piK V H ⟨x, hxH⟩ ∈ Subgroup.normalizer
       (imgK V H (conjSubgroup h₀ (Pc M V)) : Set (HBar V H)) := by
     rw [mem_normalizer_iff_conjSubgroup_eq]
     have hconj : conjSubgroup x (conjSubgroup h₀ (Pc M V)) = conjSubgroup h₀ (Pc M V) :=
-      conjSubgroup_eq_self_iff.mpr hxNP
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxNP
     calc conjSubgroup (piK V H ⟨x, hxH⟩) (imgK V H (conjSubgroup h₀ (Pc M V)))
         = imgK V H (conjSubgroup x (conjSubgroup h₀ (Pc M V))) :=
           (imgK_conjSubgroup (V := V) (H := H) hxH hP'hH).symm
@@ -430,7 +404,7 @@ theorem RootHyp.inf_commutator_kOf_ne_bot
     intro p hp
     rw [mem_normalizer_iff_conjSubgroup_eq]
     have hpK : conjSubgroup p (kOf V H) = kOf V H :=
-      conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (hPH hp))
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (hPH hp))
     calc conjSubgroup p ⁅kOf V H, kOf V H⁆
         = ⁅conjSubgroup p (kOf V H), conjSubgroup p (kOf V H)⁆ := by
           rw [conjSubgroup, Subgroup.map_commutator]
@@ -599,7 +573,7 @@ private theorem conj_sq_eq_mul_and_mem_conjSubgroup_Pc
     have h := hZ.2 ⁅x, y⁆ heZ
     rwa [pow_two] at h
   have hxNK : conjSubgroup x (kOf V H) = kOf V H :=
-    conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (hPH hxP))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (hPH hxP))
   have hKc : ⁅kOf V H, kOf V H⁆ ≤
       Subgroup.centralizer (kOf V H : Set G) :=
     RootHyp.commutator_kOf_le_center h hPH hH hnM hK
@@ -652,7 +626,7 @@ private theorem conjSubgroup_conjSubgroup_V_eq_of_mem_conjSubgroup_Pc (h : RootH
   have hne' : V ⊓ conjSubgroup (y₀⁻¹ * x * y₀)⁻¹ (Pc M V) ≠ ⊥ := by
     intro hbot
     apply hne0
-    rw [← hconj, hbot, conjSubgroup_eq_bot_iff.mpr rfl]
+    rw [← hconj, hbot, LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mpr rfl]
   have hG1inv : conjSubgroup (y₀⁻¹ * x * y₀)⁻¹ V = V :=
     RootHyp.conj_eq_of_inf_conj_Pc_ne_bot h hne'
   have hG1 : conjSubgroup (y₀⁻¹ * x * y₀) V = V := by
@@ -710,7 +684,7 @@ theorem RootHyp.le_Pc_inf_kOf_of_isElemAbelian
   have hVeq : conjSubgroup x (conjSubgroup y₀ V) = conjSubgroup y₀ V :=
     conjSubgroup_conjSubgroup_V_eq_of_mem_conjSubgroup_Pc h hwV hwQ hw1
   have hxN : x ∈ Subgroup.normalizer (conjSubgroup y₀ V : Set G) :=
-    conjSubgroup_eq_self_iff.mp hVeq
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVeq
   exact hxK (RootHyp.mem_kOf_of_mem_normalizer_conjSubgroup_V h hPH hVH hHy₀ hnM hL hxP hxN)
 
 omit [Finite G] in
@@ -753,13 +727,13 @@ private theorem iSup_conjSubgroup_le_kOf
     calc conjSubgroup (m : G) Z'
         ≤ conjSubgroup (m : G) (Subgroup.centralizer (V : Set G)) := Subgroup.map_mono hZ'C
       _ = Subgroup.centralizer (V : Set G) :=
-          conjSubgroup_eq_self_iff.mpr (h.le_normalizer_centralizer_V m.2)
+          LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_centralizer_V m.2)
   have hZm_N : Subgroup.centralizer (V : Set G) ≤
       Subgroup.normalizer (conjSubgroup (m : G) Z' : Set G) := by
     have h1 : conjSubgroup (m : G) (Subgroup.centralizer (V : Set G)) ≤
         conjSubgroup (m : G) (Subgroup.normalizer (Z' : Set G)) := Subgroup.map_mono hZ'N
-    rw [← normalizer_conjSubgroup] at h1
-    rwa [conjSubgroup_eq_self_iff.mpr (h.le_normalizer_centralizer_V m.2)] at h1
+    rw [← Stroth80.normalizer_conj_aux] at h1
+    rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_centralizer_V m.2)] at h1
   exact (RootHyp.le_Pc_inf_kOf_of_isElemAbelian h hPH hVH hH hnM hK hnab hL
     hZm_el hZm_C hZm_N).trans inf_le_right
 
@@ -808,7 +782,7 @@ private theorem center_map_eq_V_of_le_kOf (h : RootHyp M V) {F : Subgroup G}
       ((Subgroup.center F).map F.subtype : Set G) := by
     have : (Subgroup.center F).Characteristic := Subgroup.centerCharacteristic
     exact hF_normal.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (Subgroup.center F))
   exact h.toHyp.maxAb.le_of_ge ⟨hcenter_le_M, hcenter_normal, hcenter_comm⟩ hV_le_center
 
@@ -862,7 +836,7 @@ private theorem closure_conjSubgroup_le_of_le_normalizer {D L C : Subgroup G}
   rintro x ⟨c, hc, hx⟩
   have hle : conjSubgroup c L ≤ C := by
     calc conjSubgroup c L ≤ conjSubgroup c C := Subgroup.map_mono hL
-      _ = C := conjSubgroup_eq_self_iff.mpr (hD hc)
+      _ = C := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hD hc)
   exact hle hx
 
 omit [Finite G] in

@@ -40,29 +40,14 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.Quasithin.B69K
 
 open Equiv Equiv.Perm
-
-lemma evenb_inv_apply_self {m : ℕ} (f : Perm (Fin m)) (x : Fin m) : f⁻¹ (f x) = x := by
-  rw [Equiv.Perm.inv_def]
-  exact f.symm_apply_apply x
-
-lemma evenb_apply_inv_self {m : ℕ} (f : Perm (Fin m)) (x : Fin m) : f (f⁻¹ x) = x := by
-  rw [Equiv.Perm.inv_def]
-  exact f.apply_symm_apply x
-
-lemma evenb_inv_mul_mem_of_index_two {G : Type*} [Group G] {K : Subgroup G}
-    (hK : K.index = 2) {g τ : G} (hg : g ∉ K) (hτ : τ ∉ K) : g⁻¹ * τ ∈ K := by
-  obtain ⟨a, -, hab⟩ := Subgroup.index_eq_two_iff_exists_notMem_and'.1 hK
-  have h1 : a * g ∈ K := (hab g).resolve_right hg
-  have h2 : a * τ ∈ K := (hab τ).resolve_right hτ
-  have h3 := K.mul_mem (K.inv_mem h1) h2
-  have e : (a * g)⁻¹ * (a * τ) = g⁻¹ * τ := by group
-  rwa [e] at h3
 
 theorem exists_invariant_halves {m : ℕ} (hm : 2 ≤ m) (T' : Subgroup (Perm (Fin m)))
     (hT' : IsPGroup 2 T') (htrans : ∀ x y : Fin m, ∃ τ ∈ T', τ x = y) :
@@ -74,7 +59,7 @@ theorem exists_invariant_halves {m : ℕ} (hm : 2 ≤ m) (T' : Subgroup (Perm (F
   have : Group.IsNilpotent ↥T' := IsPGroup.isNilpotent hT'
   have : Finite (Subgroup ↥T') :=
     Finite.of_injective (fun H : Subgroup ↥T' => (H : Set ↥T')) SetLike.coe_injective
-  have : IsCoatomic (Subgroup ↥T') := Finite.to_isCoatomic
+  have : IsCoatomic (Subgroup ↥T') := inferInstance
   have hstab_ne_top : MulAction.stabilizer ↥T' x₀ ≠ ⊤ := by
     intro htop
     obtain ⟨τ, hτ, hτx⟩ := htrans x₀ y₁
@@ -99,7 +84,7 @@ theorem exists_invariant_halves {m : ℕ} (hm : 2 ≤ m) (T' : Subgroup (Perm (F
       have hkτ : k⁻¹ * τ ∈ K := by
         apply hstab
         rw [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, ← hkx,
-          evenb_inv_apply_self]
+          bk_inv_apply]
       have h := K.mul_mem hk hkτ
       rwa [mul_inv_cancel_left] at h
     · intro hτ
@@ -111,7 +96,7 @@ theorem exists_invariant_halves {m : ℕ} (hm : 2 ≤ m) (T' : Subgroup (Perm (F
     · rintro ⟨z, hz, hzτ⟩
       have hz' : z = ((σ⁻¹ * τ : ↥T') : Perm (Fin m)) x₀ := by
         rw [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, ← hzτ,
-          evenb_inv_apply_self]
+          bk_inv_apply]
       rw [hz'] at hz
       exact (memB _).1 hz
     · intro hστ

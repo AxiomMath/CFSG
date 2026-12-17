@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxBasic
 public import CFSG.GF2Type.Aschbacher1976Full.HSBadLocal2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -60,7 +62,7 @@ theorem inv_conj_mem {z k : G} {E : Subgroup G} (hE : IsCruxE z k E) (hk : k ∈
   obtain ⟨-, hEn, -, hkE, -, -⟩ := hE'
   rcases mem_E_or_kE hE hk hk2 hf with hfE | hfE
   · exact E.mul_mem (E.inv_mem hfE) (hEn h hh f hfE)
-  · have hkh : h * k * h⁻¹ ∈ Fz z := Width.Fz_conj_mem hh hk
+  · have hkh : h * k * h⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem hh hk
     have hkhE : k⁻¹ * (h * k * h⁻¹) ∈ E := by
       rcases mem_E_or_kE hE hk hk2 hkh with h1 | h1
       · exact absurd (by
@@ -109,7 +111,7 @@ theorem cruxL4_holds :
     ZF_conj_zpowers (h : G) hy
   have hmem : (h : G) * y * (h : G)⁻¹ ∈ ZF ((h : G) * u * (h : G)⁻¹) := hgen ▸ mem_zpowers _
   have hord : orderOf ((h : G) * y * (h : G)⁻¹) = 4 := by
-    have := Bad.orderOf_conj_inv y (h : G)⁻¹
+    have := CenterFour.orderOf_conj_eq' y (h : G)⁻¹
     rwa [inv_inv, hy4] at this
   rcases hfib u hu _ hv hPG with h1 | h1
   ·
@@ -125,7 +127,7 @@ theorem cruxL4_holds :
       rwa [inv_inv, ha] at this
     rw [h1, hay] at hmem
     have hord' : orderOf (a⁻¹ * y * a) = 4 := by
-      have := Bad.orderOf_conj_inv y a
+      have := CenterFour.orderOf_conj_eq' y a
       rwa [hy4] at this
     have hFH : Fz z ≤ Hz z := Subgroup.map_subtype_le _
     have hyH : y ∈ Hz z := hu.2.2 (hy ▸ mem_zpowers y)

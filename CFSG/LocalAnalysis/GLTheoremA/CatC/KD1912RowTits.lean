@@ -27,7 +27,7 @@ theorem oddCoreFact_five_titsD : OddCoreFact 5 titsD := by
     have hP : IsPGroup 2 (Outer titsD) :=
       IsPGroup.of_card (n := 1) (by rw [hcardOuter]; norm_num)
     exact CFSG.Quasithin.H13.OutTwoNilp.outTwoNilpotent_of_twoNilpotent_outer
-      (CFSG.Quasithin.H13.OutTwoNilp.twoNilpotent_of_isPGroup_two hP)
+      (Quasithin.H13.Ch838.twoNilpotent_of_isPGroup hP)
   · intro α hα
     have hα5 : α ^ 5 = 1 := by rw [← hα]; exact pow_orderOf_eq_one α
     obtain ⟨k, rfl⟩ := titsD_mem_inner_of_pow_eq_one Nat.prime_five (by norm_num) hα5

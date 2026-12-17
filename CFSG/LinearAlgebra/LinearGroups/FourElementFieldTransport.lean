@@ -9,10 +9,6 @@ namespace CFSG.LinearGroups
 
 open CFSG.Fischer
 
-theorem F4_ω_ne_zero : F4.ω ≠ 0 := by decide
-
-theorem F4_ω_ne_one : F4.ω ≠ 1 := by decide
-
 theorem F4_ω_sq : F4.ω ^ 2 + F4.ω + 1 = 0 := by decide
 
 @[expose] noncomputable def frobeniusF4 : F4 ≃+* F4 :=

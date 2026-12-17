@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma49Tools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSzEightSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,15 +17,7 @@ namespace CFSG.ComponentClassification.FooteLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ABGLocalTools
 
-theorem isPGroup_two_zpowers_of_sq_eq_one {Y : Type*} [Group Y] {y : Y} (hy : y ^ 2 = 1) :
-    IsPGroup 2 (zpowers y) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
-
-private theorem eq_one_of_mk_eq_one {G : Type*} [Group G] [Finite G] {K : Subgroup G}
+public theorem eq_one_of_mk_eq_one {G : Type*} [Group G] [Finite G] {K : Subgroup G}
     {Q : Subgroup ↥K} (hQ : IsPGroup 2 Q) {a : ↥K} (ha : a ∈ Q)
     (h1 : QuotientGroup.mk' (pPrimeCore 2 ↥K) a = 1) : a = 1 := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
@@ -33,7 +27,7 @@ private theorem eq_one_of_mk_eq_one {G : Type*} [Group G] [Finite G] {K : Subgro
     simpa using this)
   have h3 : orderOf a ∣ Nat.card (pPrimeCore 2 ↥K) := Subgroup.orderOf_dvd_natCard _ h1
   have hcop : Nat.Coprime (2 ^ k) (Nat.card (pPrimeCore 2 ↥K)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥K))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K))
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h2 h3)
 
 theorem exists_mem_normalizer_conj_of_isBender {X : Type*} [Group X]
@@ -88,7 +82,7 @@ theorem exists_mem_normalizer_conj_of_isBender_quotient {G : Type*}
     (hord x' hx'Q hx) (hord y' hy'Q hy)
   have : Fact (IsPGroup 2 ↥(Q : Subgroup ↥K)) := ⟨Q.isPGroup⟩
   have hnorm := CFSG.normalizer_map_quotient_eq_map_normalizer 2 (Q : Subgroup ↥K)
-    (pPrimeCore 2 ↥K) inferInstance (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥K))
+    (pPrimeCore 2 ↥K) inferInstance (Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K))
   have hn'' : n' ∈ (normalizer ((Q : Subgroup ↥K) : Set ↥K)).map ρ := by
     rw [hQ'c] at hn'
     rw [← hnorm]
@@ -156,11 +150,11 @@ theorem apply_eq_of_isCoverOverTwo_sz {Y : Type} [Group Y]
     rwa [h2] at h1
   have hyT : y ∈ (T : Subgroup Y) := by
     have hp : IsPGroup 2 ↥((T : Subgroup Y) ⊔ zpowers y) :=
-      T.isPGroup.to_sup_of_normal_left' (isPGroup_two_zpowers_of_sq_eq_one hy2)
+      T.isPGroup.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one hy2)
         (zpowers_le.mpr hyN)
     have h1 := T.maximal_isPGroup.eq_of_ge hp le_sup_left
     rw [← h1]
-    exact mem_sup_right (mem_zpowers y)
+    exact Subgroup.mem_sup_right (mem_zpowers y)
   obtain ⟨A, -, -, hA2, hAinv⟩ := exists_omega_of_isCoverOverTwo_sz h T
   have hc : y * x = x * y := commute_of_sq_eq_one hA2 (hAinv y hyT hy2) (hAinv x hxT hx)
   rw [MulAut.conj_apply, hc, mul_inv_cancel_right]

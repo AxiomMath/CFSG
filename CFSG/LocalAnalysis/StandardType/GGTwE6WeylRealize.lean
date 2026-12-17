@@ -23,12 +23,10 @@ public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -43,31 +41,15 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section WeylRealize
 
 
-private theorem perm_E6_symm : TwistTag.E6.perm.symm = TwistTag.E6.perm :=
-  Equiv.ext fun i => by fin_cases i <;> rfl
-
-private theorem permLattice_E6_invol (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm x) = x := by
-  have h := permLattice_symm_permLattice TwistTag.E6.perm x
-  rwa [perm_E6_symm] at h
-
-private theorem twE6PhiTwoWeyl_smul_neg' (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    twE6PhiTwoWeyl • x = -permLattice TwistTag.E6.perm x := by
-  have htomat : toMat TwistTag.E6.tag.rank twE6TwoMat =
-      (-1 : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> rfl
-  rw [twE6PhiTwoWeyl_smul, htomat, Matrix.neg_mulVec, Matrix.one_mulVec]
-
 theorem twE6PhiTwoWeyl_conj_weylTwist (v : WeylGroup TwistTag.E6.tag) :
     twE6PhiTwoWeyl * weylTwist TwistTag.E6 v * twE6PhiTwoWeyl⁻¹ = v := by
   have hinv : ∀ y : Fin TwistTag.E6.tag.rank → ℤ,
       twE6PhiTwoWeyl⁻¹ • y = -permLattice TwistTag.E6.perm y := by
     intro y
-    rw [inv_smul_eq_iff, twE6PhiTwoWeyl_smul_neg', permLattice_neg, permLattice_E6_invol, neg_neg]
+    rw [inv_smul_eq_iff, twE6PhiTwoWeyl_smul_neg', permLattice_neg, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, neg_neg]
   refine ext_single fun i => ?_
-  rw [mul_smul, mul_smul, hinv, weylTwist_smul, twE6PhiTwoWeyl_smul_neg', perm_E6_symm,
-    permLattice_neg, permLattice_E6_invol, smul_neg, neg_neg, permLattice_E6_invol]
+  rw [mul_smul, mul_smul, hinv, weylTwist_smul, twE6PhiTwoWeyl_smul_neg', LieType.Chevalley.E6_perm_symm_eq,
+    permLattice_neg, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, smul_neg, neg_neg, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
 
 theorem twistHom_conj_canonicalRep_twE6 {L : Type} [Field L] [CharP L 2] (Fr : L →+* L)
     {g₀ : ModGL TwistTag.E6.tag L}
@@ -92,19 +74,6 @@ theorem twistHom_conj_canonicalRep_twE6 {L : Type} [Field L] [CharP L 2] (Fr : L
     rw [← hinv, ← hmul, ← hmul, twE6PhiTwoWeyl_conj_weylTwist]
   rw [map_mul, map_mul, map_inv, hg₀, twistHom_canonicalRep, mul_inv_rev, ← key]
   group
-
-theorem torusAct_simple (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.rank) (x : Fin τ.rank → ZMod p) :
-    TableBExc.torusAct τ p (simple τ i) x =
-      x - (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
-  funext k
-  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
-    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  push_cast
-  simp only [ZMod.natCast_zmod_val]
-  congr 2
-  by_cases h : k = i
-  · subst h; simp
-  · simp [h]
 
 theorem torusAct_simple_E6 {p : ℕ} [NeZero p] (i : Fin 6) (s : Fin 6 → ZMod p) :
     TableBExc.torusAct Tag.E6 p (simple Tag.E6 i) s = TwE6TB.reflE6 p i s := by

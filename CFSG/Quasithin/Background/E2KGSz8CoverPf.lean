@@ -28,7 +28,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjugation
@@ -36,19 +35,19 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.Background.E2TenKG
 public import CFSG.Quasithin.Background.F7TwoDefs
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.GroupTheory.PresentedGroup
 
 public section
 
@@ -66,14 +65,6 @@ theorem two_dvd_orderOf_invWords {u : List (Fin 2 × Bool)}
     (hu : (u, 2) ∈ invWords) :
     2 ∣ orderOf (PresentedGroup.mk (wordSet (coverWords rels wWord)) (FreeGroup.mk u)) :=
   Certificates.certificate7262.2 u hu
-
-private theorem finite_presentedGroup_congr {ι : Type*} {S T : Set (FreeGroup ι)} (h : S = T)
-    [Finite (PresentedGroup S)] : Finite (PresentedGroup T) := by
-  subst h; infer_instance
-
-private theorem orderOf_presentedGroup_mk_congr {ι : Type*} {S T : Set (FreeGroup ι)} (h : S = T)
-    (x : FreeGroup ι) : orderOf (PresentedGroup.mk S x) = orderOf (PresentedGroup.mk T x) := by
-  subst h; rfl
 
 abbrev Sz8Cover : Type := PresentedCover (wordSet rels) fun i => FreeGroup.mk (wWord i)
 
@@ -95,7 +86,7 @@ private theorem sz8Mk_ne_one_of_dvd {u : List (Fin 2 × Bool)}
     (h : 2 ∣ orderOf (PresentedGroup.mk (wordSet (coverWords rels wWord)) (FreeGroup.mk u))) :
     sz8Mk u ≠ 1 := by
   have h' : 2 ∣ orderOf (sz8Mk u) := by
-    rw [sz8Mk, orderOf_presentedGroup_mk_congr (coverRelators_wordSet rels wWord)]
+    rw [sz8Mk, orderOf_mk_congr (coverRelators_wordSet rels wWord)]
     exact h
   intro h1
   rw [h1, orderOf_one] at h'
@@ -147,7 +138,7 @@ theorem kgSz8CoverInvolutions_holds :
   have hπmk : ∀ u, π (sz8Mk u) = e (FreeGroup.lift genSz (FreeGroup.mk u)) := fun u => by
     rw [hπ, sz8Mk, coverMap_mk, lift_mulEquiv]
   obtain ⟨hfin, -⟩ := card_cover_le
-  have : Finite Sz8Cover := finite_presentedGroup_congr (coverRelators_wordSet rels wWord).symm
+  have : Finite Sz8Cover := finite_congr (coverRelators_wordSet rels wWord).symm
   have : Group.IsPerfect K := hq.1
   have hqs := QuotientGroup.mk'_surjective (Subgroup.center K)
   have hqk : (QuotientGroup.mk' (Subgroup.center K)).ker ≤ Subgroup.center K :=

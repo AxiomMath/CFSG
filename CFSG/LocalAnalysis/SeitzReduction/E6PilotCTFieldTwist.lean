@@ -110,19 +110,6 @@ theorem a5Root_c4_check :
 
 section Scalars
 
-theorem scalars_four_eq_bot {K : Type*} [Field K] [CharP K 2] : scalars 4 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  have h4 : ((c : K) ^ 2) * ((c : K) ^ 2) = 1 := by
-    rw [← pow_add, ← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  have h1 : (c : K) * (c : K) = 1 := by
-    rw [← sq]
-    exact charTwo_eq_one_of_mul_self_eq_one h4
-  have h0 : (c : K) = 1 := charTwo_eq_one_of_mul_self_eq_one h1
-  rw [mem_bot]
-  apply Subtype.ext
-  rw [hA, h0, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 end Scalars
 
 section Model
@@ -171,8 +158,8 @@ theorem a3Hom_transvection_mem_of_single {i j : Fin 4} (hij : i ≠ j) (c : K)
     a3Hom K (SpecialLinearGroup.transvection hij c) ∈ a3Levi K := by
   refine CFSG.LieType.CurtisTits.rankOne_le_levi _ hl ?_
   rcases hγ with hγ | hγ
-  · exact mem_sup_left (a3Hom_transvection_mem_rootGroup hij c hγ)
-  · exact mem_sup_right (a3Hom_transvection_mem_rootGroup hij c hγ)
+  · exact Subgroup.mem_sup_left (a3Hom_transvection_mem_rootGroup hij c hγ)
+  · exact Subgroup.mem_sup_right (a3Hom_transvection_mem_rootGroup hij c hγ)
 
 theorem range_a3Hom : (a3Hom K).range = a3Levi K := by
   apply le_antisymm
@@ -283,7 +270,7 @@ theorem a3Model_surjective : Function.Surjective (a3Model K) := by
   exact ⟨A, rfl⟩
 
 theorem ker_a3Model : (a3Model K).ker = scalars 4 K := by
-  rw [scalars_four_eq_bot, MonoidHom.ker_eq_bot_iff]
+  rw [RankThree.PartOne.AUTSL.scalars_eq_bot_of_charTwo, MonoidHom.ker_eq_bot_iff]
   exact fun A B h => a3Hom_injective (congrArg Subtype.val h)
 
 variable (K) in

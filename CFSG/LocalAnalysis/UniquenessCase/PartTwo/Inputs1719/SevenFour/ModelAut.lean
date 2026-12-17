@@ -12,6 +12,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.E1Invariance
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
+import CFSG.Shared.GH74.GLS.IVK.L2.Transport
 
 public section
 
@@ -21,16 +22,6 @@ open Subgroup CFSG.Quasithin
 open CFSG.Blueprint (LieModel)
 
 variable {G : Type} [Group G] [Finite G] {Y L : Subgroup G} {p e : ℕ}
-
-private theorem center_eq_bot_of_mulEquiv_l2 {K : Type} [Group K] {F : Type} [Field F] [Finite F]
-    (e : K ≃* CFSG.GH74.GLS.IVK.L2 F) : Subgroup.center K = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have h1 : MulAut.conj z = MulAut.conj (1 : K) := by
-    ext x
-    rw [MulAut.conj_apply, MulAut.conj_apply, one_mul, inv_one, mul_one,
-      ← Subgroup.mem_center_iff.1 hz x, mul_assoc, mul_inv_cancel, mul_one]
-  exact CFSG.GH74.GLS.IVK.conj_injective_of_L2 e h1
 
 private theorem centralizer_genFitting_eq_bot {K : Subgroup ↥Y}
     (hK : K = CFSG.generalizedFitting ↥Y) (hFmap : K.map Y.subtype = L)
@@ -184,8 +175,8 @@ theorem field_type_of_not_mem (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal)
     intro hαD
     by_cases hαI : α ∈ CFSG.GH74.GLS.IVK.innAut K
     ·
-      have hmem := CFSG.StronglyEmbedded.UniqueCoset.mem_of_conjNormal_mem_inner
-        (F := K) hcen (g := (⟨t, htY⟩ : ↥Y)) hαI
+      have hmem := UCTenSeven.mem_of_conjNormal_mem_inner
+        (L := K) hcen (a := (⟨t, htY⟩ : ↥Y)) hαI
       have : t ∈ L := by
         rw [← hFmap]
         exact ⟨⟨t, htY⟩, hmem, rfl⟩
@@ -285,7 +276,7 @@ theorem field_type_of_not_mem (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal)
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ (p ^ k) ^ 2 := Nat.pow_le_pow_left h2 2
       omega
-    rw [Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) (by omega), add_apply,
       Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd, add_zero]
     intro hdvd

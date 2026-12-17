@@ -146,8 +146,8 @@ theorem basicT_sound {G P T0 T1 T2 T3 L3I B : List Nat} {CZ : List (List Nat)}
   apply basicF_sound
   unfold basicT at h
   unfold basicF
-  simp only [strictLA_eq, strictLLA_eq, strictB_eqC] at h ⊢
-  obtain ⟨ht, hx⟩ := rec_true h
+  simp only [strictLA_eq, strictLLA_eq, C690.gcSB] at h ⊢
+  obtain ⟨ht, hx⟩ := SporSch.Pf.band_t h
   rw [Bool.and_eq_true] at ht
   rw [qsAllT_eq hP hT ht.2] at hx
   rw [ht.1]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Action
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,22 +15,6 @@ open scoped MatrixGroups
 section Squares
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem ringChar_ne_two (hF : IsOddPrimePower (Nat.card F)) : ringChar F ≠ 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  intro h
-  have h1 := (FiniteField.even_card_iff_char_two (F := F)).mp h
-  have h2 := odd_card_of_isOddPrimePower hF
-  rw [Nat.card_eq_fintype_card] at h2
-  exact Nat.not_even_iff_odd.mpr h2 (Nat.even_iff.mpr h1)
-
-theorem isSquare_map_mul_inv (hF : ringChar F ≠ 2) (σ : F ≃+* F) {x : F} (hx : x ≠ 0) :
-    IsSquare (σ x * x⁻¹) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hσx : σ x ≠ 0 := (map_ne_zero σ).mpr hx
-  rw [FiniteField.isSquare_iff hF (mul_ne_zero hσx (inv_ne_zero hx)), mul_pow, inv_pow,
-    ← map_pow]
-  rcases FiniteField.pow_dichotomy hF hx with h | h <;> rw [h] <;> simp
 
 theorem mul_pgl2FieldAut_mem_range_toPGL (hF : ringChar F ≠ 2) (σ : F ≃+* F) (g : PGL2 F) :
     g * pgl2FieldAut F σ g ∈
@@ -156,7 +141,7 @@ theorem sq_mul_inv_not_mem {a : R}
   have h2 : ψ b ^ 2 ∈ pGammaL2PGLRange K := by
     have h3 := mul_mem (hPSLle h1) ha
     rwa [inv_mul_cancel_right] at h3
-  have h4 := sq_mem_pslRange_of_sq_mem_pglRange (ringChar_ne_two hK) (ψ b) h2
+  have h4 := sq_mem_pslRange_of_sq_mem_pglRange (Quasithin.F7Two.ringChar_ne_two_of_isOddPrimePower hK) (ψ b) h2
   apply ha'
   have h5 := mul_mem (inv_mem h1) h4
   rwa [_root_.mul_inv_rev, inv_inv, inv_mul_cancel_right] at h5

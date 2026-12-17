@@ -100,7 +100,7 @@ theorem exists_block_of_normal_section [∀ j, Finite (G j)] {S : ∀ j, Subgrou
     rw [this, map_one]
     exact Subgroup.one_mem _
   obtain ⟨j, hj⟩ : A.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hTnt (hF0.symm.trans hA)
   have hFe : F (A.erase j) = ⊥ := hmin _ (Finset.card_erase_lt_of_mem hj)

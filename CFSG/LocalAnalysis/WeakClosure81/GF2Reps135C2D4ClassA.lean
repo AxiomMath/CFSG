@@ -14,7 +14,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -46,7 +45,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Defs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -66,6 +64,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSyl
 import CFSG.Quasithin.Background.F9G2
 import CFSG.Quasithin.Background.F9Geometry
 import CFSG.Quasithin.Background.SmithB45TorCrit
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -87,25 +87,6 @@ variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card
 
 local notation "C₀" => graphFixedRootGroup TwistTag.D4 K σ.toRingHom
 local notation "Xr" => pinnedX TwistTag.D4.tag K
-
-omit [Finite W] in
-private theorem w183_classA_hnab_of_ctx (hctx : Is135Context Y L) :
-    ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
-  refine ⟨x', x'.2, y', y'.2, fun h => hxy ?_⟩
-  have hL : (x' * y' : ↥L) = y' * x' := Subtype.ext h
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hL]
-
-omit [Finite W] in
-private theorem w183_classA_ne_bot_of_ctx (hctx : Is135Context Y L) : L ≠ ⊥ := by
-  intro hbot
-  obtain ⟨a, ha, b, hb, hab⟩ := w183_classA_hnab_of_ctx hctx
-  rw [hbot] at ha hb
-  rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb] at hab
-  exact hab rfl
 
 include hf hK hσ in
 theorem w135c2_trialityD4_classA (hW : ∀ w : W, w ^ 2 = 1) (hctx : Is135Context Y L)

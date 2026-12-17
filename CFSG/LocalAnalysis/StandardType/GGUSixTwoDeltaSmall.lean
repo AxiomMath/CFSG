@@ -25,16 +25,16 @@ theorem ggStdSubTwoTorusDeltaSmall_sixTwo
   have hd3 : 3 ≤ 6 := by norm_num
   have hdq : ((6 : ℕ), 2 ^ 1) ≠ (3, 2) := by norm_num
   have hcen : Subgroup.center (UnitaryR K 1 6) = ⊥ := six_center_eq_bot hK
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hcen
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hcen
   have hAge : 3 ^ (6 - 2) ≤ Nat.card A :=
     card_ge_delta hK le_rfl hd3 hdq Nat.prime_three (by norm_num) hψ hker hZ hδ
-  have hA3 : IsPGroup 3 A := isPGroup_three_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 A := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hA
   obtain ⟨ψb, hψbmk, hψbs, hkerb, hperfb, hoddb, hAb, hcardAb, hAIb⟩ :=
     six_package hK hψ hker hperf hA hAI
   set Ab := A.map (qAutHom L') with hAbdef
   obtain ⟨φ, hM, hdiag⟩ := exists_diagModel_odd hK hψbs hkerb hperfb hoddb hAb hAIb
     (by rw [hcardAb]; simpa using hAge)
-  have hc := qAutHom_compat a
+  have hc := qAutHom_mk a
   obtain ⟨t₀, ht₀⟩ := hdiag _ (⟨a, ha, rfl⟩ : qAutHom L' a ∈ Ab)
   obtain ⟨σ, -, hσ⟩ := ActsU.of_actsDiagU ht₀
   have hEcompb := isComponentOf_layer_down qmk_surjective qmk_ker_le_center hc hEcomp

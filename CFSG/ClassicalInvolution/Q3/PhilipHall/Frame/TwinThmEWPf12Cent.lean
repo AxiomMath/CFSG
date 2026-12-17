@@ -24,12 +24,6 @@ section Cent
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem normal_two_central_Q8 (hΩ : HypOmegaGen Ω) (hcls : Q3CL.ClassicalClause Ω)
-    (h2 : ∀ L ∈ Ω, IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L)) {Q : Subgroup G} [Q.Normal]
-    (hQ2 : IsPGroup 2 ↥Q) {J : Subgroup G} (hJ : J ∈ Ω) (hJQ : J ⊓ Q = ⊥) :
-    J ≤ Subgroup.centralizer (Q : Set G) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.normal_two_central_Q8 hΩ hcls h2 hQ2 hJ hJQ
-
 @[expose] def E18_6NotO2Q8 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (Ω : Set (Subgroup G)) (K : Subgroup G) (S : Sylow 2 G)
     (R W H : Subgroup G), MinCexQ8 Ω K S R W H →
@@ -60,7 +54,7 @@ theorem e18_6O2Q8_of (h5 : E18_5Q8) (hN : E18_6NotO2Q8) : E18_6O2Q8 := by
     simpa [mul_assoc] using this
   refine ⟨?_, hmiss⟩
   have hJc : ∀ J ∈ Ω, J ≤ Subgroup.centralizer (Q : Set G) := fun J hJ =>
-    normal_two_central_Q8 hΩ c.stand.cls c.stand.two hQ2 hJ (hmiss J hJ)
+    TwinThmE.normal_two_central_Q8 hΩ c.stand.cls c.stand.two hQ2 hJ (hmiss J hJ)
   have hle : (⨆ J ∈ Ω, J) ≤ Subgroup.centralizer (Q : Set G) := iSup₂_le hJc
   intro q hq'
   rw [Subgroup.mem_center_iff]

@@ -69,7 +69,7 @@ theorem card_normIn_le_of_conj_conj [Finite G] (hc : Sec6Ctx T T₁ n m) {a b : 
   have e : normIn (conjSubgroup a T) (conjSubgroup b T) =
       conjSubgroup a (normIn T (conjSubgroup (a⁻¹ * b) T)) := by
     rw [← normIn_conj, conjSubgroup_conjSubgroup, mul_inv_cancel_left]
-  rw [e, card_conjSubgroup]
+  rw [e, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   exact hc.hy.pair.maximal (a⁻¹ * b) hne'
 
 theorem comm_of_inf_eq_bot {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a b : G} (ha : a ∈ A)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Split
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,19 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Sol
   CFSG.HardMathSupport.Solomon.LocalBalance.CaseThreeNs
   CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
-
-theorem noL2Layer_of_fix_eq {P : Type} [Group P] {ψ ψ' : MulAut P}
-    (h : fixSubgroup ψ = fixSubgroup ψ') (hψ' : NoL2Layer ψ') : NoL2Layer ψ := by
-  intro A hA r hr hT
-  rw [h] at hA
-  exact hψ' A hA r hr hT
-
-theorem mulAut_pow_apply_of_fixed {P : Type} [Group P] {β : MulAut P} {x : P} (h : β x = x)
-    (n : ℕ) : (β ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, h, ih]
 
 theorem fixSubgroup_pow_eq_of_pow_pow {P : Type} [Group P] {β : MulAut P} {r j : ℕ}
     (hrj : (β ^ r) ^ j = β) : fixSubgroup (β ^ r) = fixSubgroup β := by
@@ -86,7 +75,7 @@ theorem noL2Layer_of_conj_pow {P : Type} [Group P] [Finite P] {β η δ : MulAut
     rw [← hδ]
     group
   rw [h2] at h1
-  exact noL2Layer_of_fix_eq (fixSubgroup_pow_eq_of_pow_pow hrj).symm h1
+  exact D4Aux.noL2Layer_of_fixSubgroup_eq (fixSubgroup_pow_eq_of_pow_pow hrj).symm h1
 
 theorem noL2_of_simple_normal_comm {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     (S : Subgroup P) (hSle : S ≤ fixSubgroup ψ)
@@ -94,18 +83,18 @@ theorem noL2_of_simple_normal_comm {P : Type} [Group P] [Finite P] (ψ : MulAut 
     (hnab : ∃ a b : ↥S, a * b ≠ b * a) (hL2 : ∀ r : ℕ, 10 ≤ r → ¬ IsTypeL2 r ↥S) :
     NoL2Layer ψ := by
   intro A hA r hr hT
-  have hq : CFSG.Open.IsQuasisimple ↥S := isQuasisimple_of_simple hnab
+  have hq : CFSG.Open.IsQuasisimple ↥S := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup ψ := hA.1
   have hAS : A ≤ S := by
     have hperf := glaPComponent_perfect hA
     calc A = ⁅A, A⁆ := hperf.symm
       _ ≤ ⁅fixSubgroup ψ, fixSubgroup ψ⁆ := Subgroup.commutator_mono hAD hAD
       _ ≤ S := hcomm
-  have hsn : IsSubnormal A S := isSubnormal_of_le_of_le hA.2.1 hAS hSle
+  have hsn : IsSubnormal A S := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAS hSle
   have hAeq : A = S :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAeq
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥A) with h | h
@@ -127,21 +116,6 @@ theorem noL2_of_simple_normal_comm {P : Type} [Group P] [Finite P] (ψ : MulAut 
     (QuotientGroup.quotientMulEquivOfEq hcore).trans (QuotientGroup.quotientBot (G := ↥A))
   exact hL2 r hr (l2fld_isTypeL2_of_mulEquiv e hT)
 
-theorem congr_mem_inner_iff_of_equiv {G H : Type*} [Group G] [Group H] (θ : G ≃* H)
-    (α : MulAut G) :
-    MulAut.congr θ α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner H ↔
-      α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner G := by
-  have key : ∀ x : G, MulAut.congr θ (MulAut.conj x) = MulAut.conj (θ x) := fun x => by
-    ext y
-    simp [MulAut.congr_apply, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨θ.symm y, ?_⟩
-    apply (MulAut.congr θ).injective
-    rw [key, MulEquiv.apply_symm_apply, hy]
-  · rintro ⟨x, rfl⟩
-    exact ⟨θ x, (key x).symm⟩
-
 theorem noL2Layer_of_fixed_equiv {P : Type} [Group P] [Finite P] (ψ : MulAut P) {X : Type}
     [Group X] (e : ↥(fixSubgroup ψ) ≃* X) (hs : IsSimpleGroup X)
     (hnab : ∃ a b : X, a * b ≠ b * a) (hL2 : ∀ r : ℕ, 10 ≤ r → ¬ IsTypeL2 r X) :
@@ -151,12 +125,6 @@ theorem noL2Layer_of_fixed_equiv {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     hL2 r hr (l2fld_isTypeL2_of_mulEquiv e hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
-
-theorem nonempty_commutator_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nonempty (↥(commutator G) ≃* ↥(commutator H)) := by
-  refine ⟨(e.subgroupMap (commutator G)).trans (MulEquiv.subgroupCongr ?_)⟩
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
 
 theorem noL2Layer_of_fixed_commutator_equiv {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     {X : Type} [Group X] (e : ↥(commutator ↥(fixSubgroup ψ)) ≃* X) (hs : IsSimpleGroup X)
@@ -172,14 +140,5 @@ theorem noL2Layer_of_fixed_commutator_equiv {P : Type} [Group P] [Finite P] (ψ 
     hL2 r hr (l2fld_isTypeL2_of_mulEquiv e' hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨e'.symm a, e'.symm b, fun h => hab (e'.symm.injective (by simpa using h))⟩
-
-theorem exists_noncomm_of_center_bot {G : Type*} [Group G] [Nontrivial G]
-    (h : Subgroup.center G = ⊥) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hxc : x ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun g => (hcon g x)
-  rw [h, Subgroup.mem_bot] at hxc
-  exact hx hxc
 
 end CFSG.HardMathSupport.Dickson.Sec6.I923

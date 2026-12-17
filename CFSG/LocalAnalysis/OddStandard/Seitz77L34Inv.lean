@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Sylow
 public import CFSG.Sporadic.HN.Local.ClassCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,7 +14,7 @@ open Subgroup CFSG.ComponentClassification
 
 theorem card_isConj_r₁_S :
     Nat.card {s : PSL3Four.S // IsConj r₁S s} = 315 := by
-  have h1 := CFSG.Sporadic.HN.Local.card_conj_mul_card_centralizer r₁S
+  have h1 := card_isConj_mul_card_centralizer r₁S
   have hcent : Nat.card (centralizer ({r₁S} : Set PSL3Four.S)) = 64 := by
     rw [← PSL3Four.card_C₁]
     refine Nat.card_congr (Equiv.ofBijective (fun x => ⟨(x : PSL3Four.S).1, ?_, ?_⟩) ⟨?_, ?_⟩)

@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneStart
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3WFive
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3WThree
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public noncomputable section
 
@@ -20,20 +23,9 @@ open scoped commutatorElement
 
 local notation "actΓ" => CFSG.RankThree.PartOne.U5K.Hyp.act
 
-theorem isQuasisimple_of_isSimpleGroup' {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  refine ⟨CFSG.ComponentClassification.Helpers.commutator_eq_top X hnab, ?_⟩
-  exact ((QuotientGroup.congr (center X) ⊥ (MulEquiv.refl X) (by
-    rw [CFSG.ComponentClassification.Helpers.center_eq_bot X hnab]
-    exact map_bot _)).trans (QuotientGroup.quotientBot (G := X))).isSimpleGroup
-
 section Model
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
-
-theorem patSub_I₁_le_N₁sub : patSub h sI₁ isPattern_sI₁ ≤ N₁sub h := fun u hu => by
-  rw [eq_uSU_of_mem hu]
-  exact uSU_mem_N₁sub _
 
 theorem mul_self_of_mem_patSub_I₁ {u : hypSU h 2 1} (hu : u ∈ patSub h sI₁ isPattern_sI₁) :
     u * u = 1 := by
@@ -118,8 +110,8 @@ theorem Hyp.isQuasisimple_N₁ (hd : d.Hyp) : CFSG.Open.IsQuasisimple d.N₁ := 
     have := hd.four_le
     nlinarith
   have := GMSK.sl2_isSimpleGroup (CharTwo.two_eq_zero (R := K)) h4
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv d.N₁equiv.symm
-    (isQuasisimple_of_isSimpleGroup' GMSK.sl2_exists_mul_ne)
+  exact Open.IsQuasisimple.of_mulEquiv d.N₁equiv.symm
+    (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple exists_mul_ne_SL_two)
 
 theorem Hyp.commutator_N₁ (hd : d.Hyp) : ⁅d.N₁, d.N₁⁆ = d.N₁ := by
   have h1 : commutator d.N₁ = ⊤ := hd.isQuasisimple_N₁.1
@@ -150,7 +142,7 @@ theorem Hyp.conj_mem_N₁ (hd : d.Hyp) {c : G} (hcL : c ∈ normalizer (d.L : Se
     (hc : c ∈ centralizer (d.I₁ : Set G)) {n : G} (hn : n ∈ d.N₁) : c * n * c⁻¹ ∈ d.N₁ := by
   set M := d.L ⊓ centralizer (d.I₁ : Set G) with hM
   have hcM : c ∈ normalizer (M : Set G) :=
-    Common.mem_normalizer_inf hcL (le_normalizer hc)
+    mem_normalizer_inf_of_mem hcL (le_normalizer hc)
   have hmap : M.map (MulAut.conj c).toMonoidHom = M := by
     refine le_antisymm ?_ fun x hx => ?_
     · rintro _ ⟨x, hx, rfl⟩
@@ -167,12 +159,12 @@ theorem Hyp.conj_mem_N₁ (hd : d.Hyp) {c : G} (hcL : c ∈ normalizer (d.L : Se
 
 theorem Hyp.isSylowOf_zpowers_N₁ (hd : d.Hyp) :
     IsSylowOf 2 (zpowers d.t) (centralizer (d.I₁ : Set G) ⊓ centralizer (d.N₁ : Set G)) := by
-  refine CFSG.ComponentClassification.AS81.Sec2Quot.isSylowOf_of_forall_mem_normalizer
+  refine CGT.PushingUpLit.A78G0.isSylowOf_of_mem_normalizer
     (zpowers_le.2 ⟨hd.t_mem_centralizer_I₁, hd.t_mem_centralizer_N₁⟩) hd.isPGroup_zpowers_t
     fun c hc hcN ⟨k, hk⟩ => ?_
   obtain ⟨hcI, hcN₁⟩ := Subgroup.mem_inf.1 hc
   have hct : c ∈ centralizer ({d.t} : Set G) := by
-    rw [← CFSG.SeitzReduction.RankOne.normalizer_zpowers_eq_centralizer_of_involution hd.t_two]
+    rw [← normalizer_zpowers_eq_centralizer hd.t_two]
     exact hcN
   have hcL := hd.centralizer_le_normalizer hct
   obtain ⟨y, hy⟩ := Phi_surjective h (d.act ⟨c, hcL⟩)

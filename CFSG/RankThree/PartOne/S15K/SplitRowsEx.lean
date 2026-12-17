@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S15K.SplitRows
 public import CFSG.RankThree.PartOne.KF.F132AtEx
 public import CFSG.RankThree.PartOne.S15K.KF158A
 public import CFSG.RankThree.PartOne.S15K.LayerData
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,8 +14,8 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree CFSG.RankThree.LocalRank CFSG.Ra
 
 theorem split_of_rowDeg {r f g p : ℕ} (hr : r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 5 ∨ r = 6 ∨ r = 7)
     (hpf : p ∣ 2 ^ f - 1) (hdeg : S13K.KRowDeg r f g) : p ∣ 2 ^ g - 1 := by
-  have h2 : p ∣ 2 ^ (2 * f) - 1 := hpf.trans (S13K.two_pow_sub_one_dvd_mul f 2)
-  have h3 : p ∣ 2 ^ (3 * f) - 1 := hpf.trans (S13K.two_pow_sub_one_dvd_mul f 3)
+  have h2 : p ∣ 2 ^ (2 * f) - 1 := hpf.trans (two_pow_sub_one_dvd f 2)
+  have h3 : p ∣ 2 ^ (3 * f) - 1 := hpf.trans (two_pow_sub_one_dvd f 3)
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
   · simp only [S13K.KRowDeg] at hdeg
     subst hdeg

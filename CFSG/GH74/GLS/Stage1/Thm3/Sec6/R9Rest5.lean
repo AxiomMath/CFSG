@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Final46
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Final
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Lem64
 import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx67
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,7 +50,7 @@ theorem prop49_y (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uniq
       by_cases he1 : e = 1
       · exact Or.inl he1
       · exact Or.inr (hcon e he he1)
-    have h1 := B.card_subgroup_le_finset U _ hsub
+    have h1 := card_subgroup_le_finset U _ hsub
     have h2 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
     have h3 := hU4'.2
     omega
@@ -118,44 +120,6 @@ theorem isQuat_three {G : Type} [Group G] {Y : Subgroup G} {n : ℕ} (hY : IVK.I
   rw [this] at hY
   exact hY
 
-theorem mod8_of_two_val {q : ℕ} (hodd : Odd q) (h : (q ^ 2 - 1).factorization 2 = 3) :
-    q % 8 = 3 ∨ q % 8 = 5 := by
-  have hne : q ^ 2 - 1 ≠ 0 := by
-    intro h0; rw [h0] at h; simp at h
-  have hp : Nat.Prime 2 := Nat.prime_two
-  have h8 : 2 ^ 3 ∣ q ^ 2 - 1 := (hp.pow_dvd_iff_le_factorization hne).2 (by omega)
-  have h16 : ¬ 2 ^ 4 ∣ q ^ 2 - 1 := fun hd => by
-    have := (hp.pow_dvd_iff_le_factorization hne).1 hd
-    omega
-  have hq1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by rcases hodd with ⟨k, rfl⟩; omega)
-  have hmod : (q ^ 2) % 16 = ((q % 16) ^ 2) % 16 := Nat.pow_mod q 2 16
-  have hr : q % 16 < 16 := Nat.mod_lt _ (by norm_num)
-  have hodd' : q % 2 = 1 := Nat.odd_iff.1 hodd
-  norm_num at h8 h16
-  generalize hr' : q % 16 = r at hmod hr
-  have hq8 : q % 8 = r % 8 := by omega
-  rw [hq8]
-  interval_cases r <;> omega
-
-theorem two_val_mul_odd' {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := by rintro rfl; simp at hb
-  have h2 : ¬ 2 ∣ b := fun h => (Nat.not_even_iff_odd.2 hb) (even_iff_two_dvd.2 h)
-  rw [Nat.factorization_mul ha hb0]
-  simp [Nat.factorization_eq_zero_of_not_dvd h2]
-
-theorem two_val_pow_mul_odd' (e : ℕ) {m : ℕ} (hm : Odd m) : (2 ^ e * m).factorization 2 = e := by
-  rw [two_val_mul_odd' (by positivity) hm]
-  simp [Nat.Prime.factorization_pow Nat.prime_two]
-
-theorem card_statedSL_two' (F : Type) [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-theorem two_val_statedSL' (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (Nat.card (StatedSL 2 F)).factorization 2 = (Nat.card F ^ 2 - 1).factorization 2 :=
-  CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.two_val_statedSL F hodd
-
 theorem two_val_hatT {G : Type} [Group G] [Finite G] {z : G} {S K F : Subgroup G} (h : Std4r1 G z S K F)
     {e : ℕ} (he : Nat.card ↥(S ⊓ K) = 2 ^ e) : (Nat.card (HatT K)).factorization 2 = e := by
   have hsylK : M.Syl2In (S ⊓ K) K := h.syl_C.inf_normal h.K_le_C
@@ -165,9 +129,9 @@ theorem two_val_hatT {G : Type} [Group G] [Finite G] {z : G} {S K F : Subgroup G
   subst hee
   have h1 : Nat.card ↥K = Nat.card (HatT K) * Nat.card ↥(pPrimeCore 2 ↥K) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) := TwoThin.odd_card_pPrimeCore ↥K
-  have h2 : (Nat.card ↥K).factorization 2 = e' := by rw [hKc]; exact two_val_pow_mul_odd' e' hm
-  rw [h1, two_val_mul_odd' Nat.card_pos.ne' hodd] at h2
+  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K
+  have h2 : (Nat.card ↥K).factorization 2 = e' := by rw [hKc]; exact two_val_pow_mul_odd e' hm
+  rw [h1, factorization_two_mul_odd Nat.card_pos.ne' hodd] at h2
   exact h2
 
 theorem prop49_rest_of_local (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_unique)
@@ -193,14 +157,14 @@ theorem prop49_rest_of_local (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : I
   rcases hsl.1 with ⟨Fq, hF', hfin, ⟨hodd, h5⟩, ⟨eq⟩⟩ | h2A7
   · have hcardK : Nat.card (HatT K) = Nat.card (StatedSL 2 Fq) := Nat.card_congr eq.toEquiv
     have hv : (Nat.card Fq ^ 2 - 1).factorization 2 = 3 := by
-      rw [← two_val_statedSL' Fq hodd, ← hcardK]; exact hv3
+      rw [← Sec8.Basic.two_val_statedSL Fq hodd, ← hcardK]; exact hv3
     exact ⟨Nat.card Fq, mod8_of_two_val hodd hv, h5, ⟨Fq, hF', hfin, rfl, ⟨eq⟩⟩, hP3, hQ3, hSL2, hRconj⟩
   · exfalso
-    have h1 := card_of_doubleCoverAlt7 h2A7
+    have h1 := IVK.Lifted.card_of_double_cover_alt7 h2A7
     rw [h1] at hv3
     have : (5040 : ℕ).factorization 2 = 4 := by
       have : (5040 : ℕ) = 2 ^ 4 * 315 := by norm_num
-      rw [this]; exact two_val_pow_mul_odd' 4 (by decide)
+      rw [this]; exact two_val_pow_mul_odd 4 (by decide)
     omega
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec6

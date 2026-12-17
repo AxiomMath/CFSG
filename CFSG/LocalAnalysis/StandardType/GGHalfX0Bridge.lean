@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfE6CertDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
+import CFSG.Shared.Mathlib.Combinatorics.Colex
 
 public section
 
@@ -49,27 +52,6 @@ noncomputable def ggE6Bits
     (g : GGE6Two) : List ℕ :=
   (List.finRange 27).map fun a => ggHalfVecBits (ggE6Endo g (Finsupp.single a 1))
 
-private theorem gf2_eq_zero_or_one (x : GaloisField 2 1) : x = 0 ∨ x = 1 := by
-  classical
-  have hF : Nat.card (GaloisField 2 1) = 2 := by
-    simpa using GaloisField.card 2 1 (by norm_num)
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have h2 : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]; exact hF
-  have hc : ({(0 : GaloisField 2 1), 1} : Finset (GaloisField 2 1)).card = 2 :=
-    Finset.card_pair zero_ne_one
-  have hun : ({(0 : GaloisField 2 1), 1} : Finset (GaloisField 2 1)) = Finset.univ := by
-    apply Finset.eq_univ_of_card; rw [hc, h2]
-  have : x ∈ ({(0 : GaloisField 2 1), 1} : Finset (GaloisField 2 1)) := by
-    rw [hun]; exact Finset.mem_univ x
-  simpa using this
-
-private theorem charTwo_self (x : GaloisField 2 1) : x + x = 0 := by
-  have h2 : (2 : GaloisField 2 1) = 0 := CharTwo.two_eq_zero
-  calc x + x = (2 : ℕ) • x := (two_nsmul x).symm
-    _ = (2 : GaloisField 2 1) • x := nsmul_eq_mul 2 x
-    _ = 0 := by rw [h2, zero_smul]
-
 private noncomputable def bitOf (x : GaloisField 2 1) : Bool :=
   by classical exact if x = 0 then false else true
 
@@ -88,7 +70,7 @@ private theorem bitOf_add (x y : GaloisField 2 1) :
   · simp [bitOf]
   · simp [bitOf]
   · simp [bitOf]
-  · rw [charTwo_self]; simp [bitOf]
+  · rw [gf2_add_self]; simp [bitOf]
 
 private theorem bitOf_eq_true {x : GaloisField 2 1} : bitOf x = true ↔ x ≠ 0 := by
   classical
@@ -100,26 +82,6 @@ private theorem ite_bitOf (x : GaloisField 2 1) :
   · rw [bitOf_zero]; rfl
   · rw [bitOf_one]; rfl
 
-private theorem sum_range_two_pow (n : ℕ) :
-    (∑ i ∈ Finset.range n, 2 ^ i) = 2 ^ n - 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Finset.sum_range_succ, ih, pow_succ]; omega
-
-private theorem testBit_sum_two_pow (s : Finset ℕ) (j : ℕ) :
-    (∑ i ∈ s, 2 ^ i).testBit j = decide (j ∈ s) := by
-  classical
-  set L := s.sort (· ≤ ·) with hL
-  have hsum : ∑ i ∈ s, 2 ^ i = (L.map (fun i => 2 ^ i)).sum := by
-    rw [Finset.sum_eq_multiset_sum, ← Finset.sort_eq s (· ≤ ·)]
-    rw [hL, Multiset.map_coe, Multiset.sum_coe]
-  rw [hsum]
-  have hbit : ((L.map (fun i => 2 ^ i)).sum).bitIndices = L :=
-    Nat.bitIndices_sum_map_two_pow (Finset.sortedLT_sort s)
-  apply Bool.eq_iff_iff.2
-  rw [decide_eq_true_iff]
-  rw [← Nat.mem_bitIndices, hbit, Finset.mem_sort]
-
 private theorem testBit_ggHalfVecBits (v : Fin 27 →₀ GaloisField 2 1) (a : Fin 27) :
     (ggHalfVecBits v).testBit (a : ℕ) = bitOf (v a) := by
   classical
@@ -129,7 +91,7 @@ private theorem testBit_ggHalfVecBits (v : Fin 27 →₀ GaloisField 2 1) (a : F
     exact (Finset.sum_image (f := fun i : ℕ => 2 ^ i)
       (g := fun a : Fin 27 => (a : ℕ)) (s := v.support)
       (fun a _ b _ h => Fin.ext h)).symm
-  rw [hs, testBit_sum_two_pow]
+  rw [hs, testBit_sum_pow]
   apply Bool.eq_iff_iff.2
   rw [decide_eq_true_iff, Finset.mem_image]
   constructor
@@ -177,7 +139,7 @@ theorem ggHalfVecBits_add (v w : Fin 27 →₀ GaloisField 2 1) :
   · let a : Fin 27 := ⟨j, hj⟩
     have han : j = (a : ℕ) := rfl
     rw [han, testBit_ggHalfVecBits, testBit_ggHalfVecBits, testBit_ggHalfVecBits,
-      Finsupp.add_apply, bitOf_add]
+      add_apply, bitOf_add]
   · have hpow : 2 ^ 27 ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
     have h1 : (ggHalfVecBits (v + w)).testBit j = false :=
       Nat.testBit_lt_two_pow (lt_of_lt_of_le (ggHalfVecBits_lt (v + w)) hpow)
@@ -248,7 +210,7 @@ private theorem testBit_ggHalfApplyBits (A : List ℕ) (v j : ℕ) :
   intro i _
   cases hv : v.testBit i <;> simp
 
-private theorem ggHalfApplyBits_zero (A : List ℕ) : ggHalfApplyBits A 0 = 0 := by
+public theorem ggHalfApplyBits_zero (A : List ℕ) : ggHalfApplyBits A 0 = 0 := by
   simp [ggHalfApplyBits]
 
 private theorem foldl_range_false (g : ℕ → Bool) (n : ℕ) (h : ∀ i < n, g i = false) :

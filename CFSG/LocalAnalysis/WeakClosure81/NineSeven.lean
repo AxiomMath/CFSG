@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSix
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem isElemAbelian_subgroupOf {U H : Subgroup G} (h : IsElemAbelian 2 U) :
-    IsElemAbelian 2 (U.subgroupOf H) :=
-  h.comap H.subtype_injective
 
 omit [Finite G] in
 private theorem isTI_subgroupOf {U H : Subgroup G} (hTI : IsTI U) :
@@ -48,13 +44,6 @@ private theorem isTI_subgroupOf {U H : Subgroup G} (hTI : IsTI U) :
     exact CFSG.CGT.Timmesfeld75.mem_conjSubgroup.mpr (Subgroup.mem_subgroupOf.mpr hxC)
 
 omit [Finite G] in
-private theorem mem_normalizer_of_mem_normalizer_subgroupOf {U H : Subgroup G} (hUH : U ≤ H)
-    {m : ↥H} (hm : m ∈ Subgroup.normalizer ((U.subgroupOf H : Subgroup ↥H) : Set ↥H)) :
-    (m : G) ∈ Subgroup.normalizer (U : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUH] at hm
-  exact Subgroup.mem_subgroupOf.mp hm
-
-omit [Finite G] in
 private theorem mem_normalizer_subgroupOf_of_mem_normalizer {X H : Subgroup G} (hXH : X ≤ H)
     {a : ↥H}
     (ha : (a : G) ∈ Subgroup.normalizer (X : Set G)) :
@@ -63,7 +52,7 @@ private theorem mem_normalizer_subgroupOf_of_mem_normalizer {X H : Subgroup G} (
   exact Subgroup.mem_subgroupOf.mpr ha
 
 omit [Finite G] in
-private theorem subgroupOf_mem_omegaSet_top {U H E W : Subgroup G} {k : G}
+public theorem subgroupOf_mem_omegaSet_top {U H E W : Subgroup G} {k : G}
     (hUH : U ≤ H) (hWH : W ≤ H) (hW : W = conjSubgroup U k) (hk : k ∈ H)
     (hEH : E ≤ H) (hEW : E ⊓ W ≠ ⊥) (hWO : ¬ W ≤ pCoreOf 2 H) :
     W.subgroupOf H ∈ omegaSet (U.subgroupOf H) (⊤ : Subgroup ↥H) (E.subgroupOf H) := by
@@ -90,7 +79,7 @@ private theorem subgroupOf_mem_omegaSet_top {U H E W : Subgroup G} {k : G}
     rwa [Subgroup.mem_subgroupOf] at h2
 
 omit [Finite G] in
-private theorem map_subtype_mem_omegaIn_of_mem_omegaSet_top {V H E U : Subgroup G}
+public theorem map_subtype_mem_omegaIn_of_mem_omegaSet_top {V H E U : Subgroup G}
     {W' : Subgroup ↥H}
     (hU : U ∈ omegaIn V H E)
     (hW' : W' ∈ omegaSet (U.subgroupOf H) (⊤ : Subgroup ↥H) (E.subgroupOf H)) :
@@ -146,7 +135,7 @@ theorem seven_three_three_in {V H E J U U' : Subgroup G}
     (huv : u⁻¹ * v ∈ J) :
     ∃ j ∈ J, u = j⁻¹ * v * j := by
   have hV'e : IsElemAbelian 2 (U.subgroupOf H) :=
-    isElemAbelian_subgroupOf (isElemAbelian_of_mem_omegaSet hV hU.1)
+    ComponentInitial.isElemAbelian_two_subgroupOf (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU.1)
   have hV'TI : IsTI (U.subgroupOf H) :=
     isTI_subgroupOf (isTI_of_mem_omegaSet hU.1 hTI)
   have : IsMulCommutative E := hE
@@ -199,7 +188,7 @@ theorem seven_three_four_normalizer_in {V H E J U : Subgroup G}
     ∃ m ∈ H ⊓ normalizer (U : Set G), ∃ j ∈ J, h = m * j := by
   have hJleH : J ≤ H := hJ.trans (CFSG.LieType.BorelTits.pCoreOf_le (r := 2) H)
   have hV'e : IsElemAbelian 2 (U.subgroupOf H) :=
-    isElemAbelian_subgroupOf (isElemAbelian_of_mem_omegaSet hV hU.1)
+    ComponentInitial.isElemAbelian_two_subgroupOf (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU.1)
   have hV'TI : IsTI (U.subgroupOf H) :=
     isTI_subgroupOf (isTI_of_mem_omegaSet hU.1 hTI)
   have : IsMulCommutative E := hE
@@ -241,7 +230,7 @@ theorem seven_three_four_normalizer_in {V H E J U : Subgroup G}
     hV'mem (fun _ _ => le_top) hJ' hJnorm' hIJ'
     (show (⟨h, hh⟩ : ↥H) ∈ (⊤ : Subgroup ↥H) from trivial) hNh'
   refine ⟨(m' : G), ⟨m'.2, ?_⟩, (j' : G), Subgroup.mem_subgroupOf.mp hj', ?_⟩
-  · exact mem_normalizer_of_mem_normalizer_subgroupOf hU.2 (Subgroup.mem_inf.mp hm').2
+  · exact ggMem_normalizer_of_mem_normalizer_subgroupOf hU.2 (Subgroup.mem_inf.mp hm').2
   · have := congrArg (fun t : ↥H => (t : G)) heq
     simpa using this
 
@@ -256,7 +245,7 @@ theorem seven_six_one_relIndex_eq_two_in {V H E J A X U : Subgroup G}
     (hU : U ∈ omegaIn V H E) (hUA : U ≤ A) :
     J.relIndex U = 2 := by
   have hV'e : IsElemAbelian 2 (U.subgroupOf H) :=
-    isElemAbelian_subgroupOf (isElemAbelian_of_mem_omegaSet hV hU.1)
+    ComponentInitial.isElemAbelian_two_subgroupOf (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU.1)
   have hV'TI : IsTI (U.subgroupOf H) :=
     isTI_subgroupOf (isTI_of_mem_omegaSet hU.1 hTI)
   have : IsMulCommutative E := hE

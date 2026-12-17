@@ -49,7 +49,7 @@ theorem mem_Z_of_comm_R₀ {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc
         rw [e1]
         have := hZn _ (M.inv_mem (hQM (hVQ ha))) _ (Z.inv_mem (ha' e he))
         simpa using this }
-  have hZU : Z ≤ U := fun z hz => ⟨sec39_Z_le_Vt hz, fun e he => by
+  have hZU : Z ≤ U := fun z hz => ⟨aux_Z_le_Vt hz, fun e he => by
     have h1 := HS9.Rt_cent_Z91 hc t (hR₀R he) hz
     rw [commutatorElement_def, h1, mul_inv_cancel]
     exact Z.one_mem⟩
@@ -233,7 +233,7 @@ theorem sec92_alpha (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
       hle (h1 ▸ Subgroup.mem_top _)
     exact h2.1
   have hcommB : ∀ a ∈ LB', ∀ b ∈ LB', ρ a * ρ b = ρ b * ρ a := by
-    have h1 := comm_of_mul_self (L := LB'.map ρ) (fun u hu => by
+    have h1 := comm_of_sq_one (Q := LB'.map ρ) (fun u hu => by
       obtain ⟨a, ha, rfl⟩ := hu
       rw [← map_mul, hρQ]
       have := hc.sq_mem_Q_of_mem_LB (Subgroup.mem_subgroupOf.mp ha)
@@ -241,7 +241,7 @@ theorem sec92_alpha (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     intro a ha b hb
     exact h1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
   have hcommA : ∀ a ∈ LA', ∀ b ∈ LA', ρ a * ρ b = ρ b * ρ a := by
-    have h1 := comm_of_mul_self (L := LA'.map ρ) (fun u hu => by
+    have h1 := comm_of_sq_one (Q := LA'.map ρ) (fun u hu => by
       obtain ⟨a, ha, rfl⟩ := hu
       rw [← map_mul, hρQ]
       have := hcA.sq_mem_Q_of_mem_LB (Subgroup.mem_subgroupOf.mp ha)
@@ -257,7 +257,7 @@ theorem sec92_alpha (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hP : AlphaPair ρ ψ LB' LA' U₁ U₂ U₁' U₂' :=
     ⟨hcommB, hcommA, hprodB, hprodA, hNeq, hgen, hne U₂ hU₂c, hne U₁' hU₁'c⟩
   have : IsSimpleGroup ↥(StatedSL 2 K) :=
-    CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+    Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   refine ⟨fun g hg m hm w hw => ?_, fun m hm hmW => ?_⟩
   · set mR : ↥(Rt M (LB M Q B) t) := ⟨m, hNR hm⟩
     have hmk : mR ∈ ψ.ker := (hmemN mR).mpr hm

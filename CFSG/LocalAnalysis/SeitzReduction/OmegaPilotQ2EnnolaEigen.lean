@@ -49,7 +49,7 @@ theorem exists_gl_of_hypBasis' (Q₂ : QuadraticForm F (Fin m ⊕ Fin m → F))
   change Q₂ (P *ᵥ v) = StatedQuadPlus m F v
   rw [hPv, ← coe_quadPlus]
   conv_rhs => rw [eq_sum_smul_single v]
-  exact quad_sum_smul_eq_of_gram _ _ _ _ (fun l => by rw [hQ, quadPlus_single])
+  exact quad_sum_smul_eq_of_gram _ _ _ _ (fun l => by rw [hQ, LocalAnalysis.GLTheoremA.K155XOr.orth_quadPlus_single])
     (fun l l' _ => by rw [hB, polar_quadPlus_single]) v
 
 end HypGL

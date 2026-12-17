@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6b
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Z
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -15,39 +19,22 @@ namespace E6
 
 variable {G : Type} [Group G]
 
-theorem mem_zpowers_of_mul_self {w y : G} (hw : w * w = 1) (hy : y ∈ zpowers w) :
-    y = 1 ∨ y = w := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h1 : w = 1
-  · subst h1
-    rw [zpowers_one_eq_bot, mem_bot] at hy
-    exact Or.inl hy
-  · exact mem_zpowers_two (orderOf_eq_prime (by rw [sq, hw]) h1) hy
-
-theorem inf_zpowers_eq_bot {A : Subgroup G} {w : G} (hw : w * w = 1) (hwA : w ∉ A) :
-    A ⊓ zpowers w = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  rcases mem_zpowers_of_mul_self hw (mem_inf.mp hy).2 with rfl | rfl
-  · exact one_mem _
-  · exact absurd (mem_inf.mp hy).1 hwA
-
 theorem comm_zpowers {A : Subgroup G} {w : G} (hw : w * w = 1)
     (hAw : ∀ x ∈ A, x * w = w * x) : ∀ x ∈ A, ∀ y ∈ zpowers w, x * y = y * x := by
   intro x hx y hy
-  rcases mem_zpowers_of_mul_self hw hy with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw hy with rfl | rfl
   · rw [mul_one, one_mul]
   · exact hAw x hx
 
 theorem mul_self_of_mem_sup_zpowers {A : Subgroup G} {w : G} (hA : ∀ x ∈ A, x * x = 1)
     (hw : w * w = 1) (hAw : ∀ x ∈ A, x * w = w * x) : ∀ x ∈ A ⊔ zpowers w, x * x = 1 := by
   have hwN : zpowers w ≤ normalizer (A : Set G) :=
-    Seven.le_normalizer_of_commute (comm_zpowers hw hAw)
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (comm_zpowers hw hAw)
   intro x hx
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left A (zpowers w) hwN] at hx
   obtain ⟨a, ha, y, hy, rfl⟩ := hx
   beta_reduce
-  rcases mem_zpowers_of_mul_self hw hy with h1 | h1 <;> rw [h1]
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw hy with h1 | h1 <;> rw [h1]
   · rw [mul_one]
     exact hA a ha
   · calc a * w * (a * w) = a * (w * a) * w := by group
@@ -59,7 +46,7 @@ theorem card_sup_zpowers {A : Subgroup G} {w : G} (hw : w * w = 1) (hwA : w ∉ 
     (hAw : ∀ x ∈ A, x * w = w * x) : Nat.card ↥(A ⊔ zpowers w) = Nat.card A * 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hw1 : w ≠ 1 := fun h1 => hwA (h1 ▸ one_mem A)
-  rw [Seven.card_sup_of_commute (comm_zpowers hw hAw) (inf_zpowers_eq_bot hw hwA),
+  rw [card_sup_eq_mul (comm_zpowers hw hAw) (RankThree.GF2n.Tim79a.twZR_inf_zpowers_eq_bot hw hwA),
     Nat.card_zpowers, orderOf_eq_prime (by rw [sq, hw]) hw1]
 
 theorem comm_of_mem_sup_zpowers {A : Subgroup G} {w η : G} (hAη : ∀ x ∈ A, x * η = η * x)
@@ -74,15 +61,6 @@ theorem comm_of_mem_sup_zpowers {A : Subgroup G} {w η : G} (hAη : ∀ x ∈ A,
       exact hwη.symm
   intro x hx
   exact (mem_centralizer_iff.mp (hle hx) η rfl).symm
-
-theorem comm_of_mul_self {A : Subgroup G} (hA : ∀ x ∈ A, x * x = 1) :
-    ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
-  intro x hx y hy
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hA x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hA y hy)
-  calc x * y = x⁻¹ * y⁻¹ := by rw [hxi, hyi]
-    _ = (y * x)⁻¹ := by group
-    _ = y * x := inv_eq_of_mul_eq_one_right (hA _ (mul_mem hy hx))
 
 end E6
 
@@ -111,13 +89,13 @@ theorem card_elem_le_U {E : Subgroup H} (hEU : E ≤ h.U81 v) (hE : ∀ e ∈ E,
   push Not at hlt
   have hES : ¬ E ≤ h.S := fun hES => absurd (d.card_elem_le I.rk hES hE) (by omega)
   obtain ⟨w, hwE, hwS⟩ := Set.not_subset.mp hES
-  have hcomm := E6.comm_of_mul_self hE
+  have hcomm := abelian_of_sq hE
   have hw2 : w * w = 1 := hE w hwE
   set E₀ := E ⊓ h.S with hE₀
   have hEeq : E ≤ E₀ ⊔ zpowers w := by
     intro e he
     by_cases heS : e ∈ h.S
-    · exact mem_sup_left (mem_inf.mpr ⟨he, heS⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨he, heS⟩)
     · have h1 : w⁻¹ * e ∈ h.S := by
         rcases mem_U_cases hv (hEU he) with h2 | ⟨s₁, hs₁, rfl⟩
         · exact absurd h2 heS
@@ -127,8 +105,8 @@ theorem card_elem_le_U {E : Subgroup H} (hEU : E ≤ h.U81 v) (hE : ∀ e ∈ E,
         exact (mem_normalizer_iff.mp (inv_mem hv.mem_N) _).mp (mul_mem (inv_mem hs₂) hs₁)
       have he' : e = w * (w⁻¹ * e) := by group
       rw [he']
-      exact mul_mem (mem_sup_right (mem_zpowers w))
-        (mem_sup_left (mem_inf.mpr ⟨mul_mem (inv_mem hwE) he, h1⟩))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers w))
+        (Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem (inv_mem hwE) he, h1⟩))
   have hE₀w : ∀ x ∈ E₀, x * w = w * x := fun x hx => hcomm x (mem_inf.mp hx).1 w hwE
   have hcardE : Nat.card E ≤ Nat.card E₀ * 2 := by
     rw [← E6.card_sup_zpowers hw2 (fun h1 => hwS (mem_inf.mp h1).2) hE₀w]
@@ -154,7 +132,7 @@ theorem card_elem_le_U {E : Subgroup H} (hEU : E ≤ h.U81 v) (hE : ∀ e ∈ E,
     rw [E6.card_sup_zpowers hw2 (fun h1 => hwS (mem_inf.mp (hF'E₀ h1)).2) hF'w, hF'card]
   have hE'E : F' ⊔ zpowers w ≤ E := sup_le (hF'E₀.trans inf_le_left) (zpowers_le.mpr hwE)
   have hE'S := le_S_of_le_U hv I.rk (hE'E.trans hEU) (fun e he => hE e (hE'E he)) hE'card
-  exact hwS (hE'S (mem_sup_right (mem_zpowers w)))
+  exact hwS (hE'S (Subgroup.mem_sup_right (mem_zpowers w)))
 
 theorem card_elem_le_H {E : Subgroup H} (hE : ∀ e ∈ E, e * e = 1) : Nat.card E ≤ 32 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

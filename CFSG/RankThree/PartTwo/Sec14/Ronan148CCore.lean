@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148MCore
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148CLift
 import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -147,7 +148,7 @@ theorem core148Layer_of_rowsS
     calc img148 A Y Q = (Q.subgroupOf (Y ⊔ A)).map (QuotientGroup.mk' (ker148 A Y)) := rfl
       _ = (⁅Q, A⁆.subgroupOf (Y ⊔ A)).map (QuotientGroup.mk' (ker148 A Y)) := by rw [← hQ.2]
       _ = ⁅img148 A Y Q, img148 A Y A⁆ := by
-          rw [commutator_subgroupOf hQH hAH, Subgroup.map_commutator]
+          rw [commutator_subgroupOf_insp hQH hAH, Subgroup.map_commutator]
           rfl
   have hQB : ∀ b ∈ B.subgroupOf (Y ⊔ A), b ≠ 1 → img148 A Y Q ≤ pPrimeCoreOf 3
       (Subgroup.centralizer ({QuotientGroup.mk' (ker148 A Y) b} :

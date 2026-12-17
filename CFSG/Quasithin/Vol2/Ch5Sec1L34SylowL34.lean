@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModelL34
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +37,7 @@ theorem not_isMulCommutative_of_isSylowTwoOf {X : Type} [Group X] [Finite X]
   intro hcomm
   obtain ⟨k, _, _, hk, ⟨e⟩⟩ := exists_mulEquiv_projectiveSL_of_lieModel hX
   have : CharP k 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card (n := 2)
+    char_two_of_card (n := 2)
       (by rw [hk]; norm_num)
   set P := projectiveSL 3 k
   have hS2 : IsPGroup 2 (S.map e.toMonoidHom) := hS.2.1.map _

@@ -258,7 +258,7 @@ theorem ggTBJNbr_linMinus_of_marking (hI3 : GGNbrSubcomponentInput)
   let : Fact (Irreducible g) := hIrr
   have hpF : p ∣ Nat.card F + 1 := by rwa [hF]
   exact ggTBJ_linMinus_of_frame hH.1.2.1.2.1 hpF hgd hζ hm ψ A₁ ε hker hrange
-    hframe hsup hdisj (ggResHyp_J_ne_K hH) β hshape
+    hframe hsup hdisj (SympMinus.sympMinus_J_ne_K hH) β hshape
 
 theorem ggTBJLeftOn_linMinus (hRig : GGLabelRigidInput) :
     GGTBJLeftOn ggTBJLinMinusLabel := by

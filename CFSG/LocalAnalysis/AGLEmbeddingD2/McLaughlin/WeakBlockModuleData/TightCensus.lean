@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.B
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightModule
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofCensus194
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.AltTypes
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -109,14 +111,6 @@ theorem center_eq_bot_of_alt {X : Type*} [Group X] {N : ℕ} (hN : 5 ≤ N)
   rw [hcen, Subgroup.mem_bot] at h1
   exact e.injective (by rw [h1, map_one])
 
-theorem PrimePower.p_eq_two_of_card_eq_two {q : TauCeti.PrimePower} (h : q.card = 2) : q.p = 2 := by
-  have hdvd : q.p ∣ 2 := by
-    rw [← h, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ (Nat.pos_iff_ne_zero.mp q.exponent_pos)
-  have hle := Nat.le_of_dvd (by norm_num) hdvd
-  have := q.prime_p.two_le
-  omega
-
 omit [Finite G] in
 theorem pRank_top_quot_center_eq [Finite G] {M L : Subgroup G} (hLM : L ≤ M)
     (hZ : ¬ 3 ∣ Nat.card (barM M L ⊓
@@ -216,7 +210,7 @@ theorem tightRow_or_L5Two_of_block (hLF : LargeFieldParabolic) (h418 : Agl418)
     obtain ⟨-, hortho, -⟩ := h3
     rcases hortho with ⟨d, ⟨m, q, hq2, hD⟩, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
     · exfalso
-      have hp2 := PrimePower.p_eq_two_of_card_eq_two hq2
+      have hp2 := p_eq_two_of_card_eq_two hq2
       have hd : IsClassicalOrG2Index d.1 := by
         rcases hD with h | h | ⟨-, h⟩ <;> rw [h] <;> simp [IsClassicalOrG2Index, hp2]
       have : Finite (TauCeti.CFSGIndex.lie d).Group := Finite.of_equiv _ e.toEquiv

@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.CharP
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.ComponentClassification.UnbalancedGS
 namespace LinearDegree
 
 open Matrix
-
-theorem pow_card_eq_zero_of_isNilpotent {k : Type*} [Field k] {n : Type*} [Fintype n]
-    [DecidableEq n] {M : Matrix n n k} (hM : IsNilpotent M) : M ^ Fintype.card n = 0 := by
-  have h2 : M.charpoly = Polynomial.X ^ Fintype.card n := by
-    rw [← sub_eq_zero]
-    exact (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hM).eq_zero
-  have := Matrix.aeval_self_charpoly M
-  rw [h2] at this
-  simpa using this
 
 theorem pow_two_pow_eq_one_of_le {k : Type*} [Field k] [CharP k 2] {d : ℕ} (hd : 1 ≤ d)
     {x : GL (Fin d) k} {a : ℕ} (hx : x ^ (2 ^ a) = 1) {j : ℕ} (hj : d ≤ 2 ^ j) :

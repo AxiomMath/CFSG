@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113A7FF
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -31,27 +34,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
     L = ⁅L, thompsonJ T⁆ →
     ∀ V' : Subgroup G, IsCh5Module T L V' → quasithinOmegaOneCenter T ≤ V' →
       IsNatQuotCh5 L V' n → ⁅quasithinOmegaOneCenter T, L⁆ ≠ ⊥
-
-theorem sl2_mul_self_eq_one_of_fixed {K : Type} [Field K] [CharP K 2]
-    {A : Matrix (Fin 2) (Fin 2) K} (hdet : A.det = 1) {x : Fin 2 → K} (hx : x ≠ 0)
-    (hAx : A.mulVec x = x) : A * A = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (A - 1).det = 0 := by
-    rw [← Matrix.exists_mulVec_eq_zero_iff]
-    exact ⟨x, hx, by rw [Matrix.sub_mulVec, hAx, Matrix.one_mulVec, sub_self]⟩
-  rw [Matrix.det_fin_two] at hdet h1
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), sub_zero] at h1
-  have hsum : A 0 0 + A 1 1 = 0 := by linear_combination -h1 + hdet + h2
-  have e00 : A 0 0 * A 0 0 + A 0 1 * A 1 0 = 1 := by
-    linear_combination -hdet + A 0 0 * hsum - h2
-  have e01 : A 0 0 * A 0 1 + A 0 1 * A 1 1 = 0 := by linear_combination A 0 1 * hsum
-  have e10 : A 1 0 * A 0 0 + A 1 1 * A 1 0 = 0 := by linear_combination A 1 0 * hsum
-  have e11 : A 1 0 * A 0 1 + A 1 1 * A 1 1 = 1 := by
-    linear_combination -hdet + A 1 1 * hsum - h2
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, e00, e01, e10, e11]
 
 section Natural
 
@@ -108,8 +90,8 @@ theorem IsNatQuotCh5.mem_centralizer_of_conj_eq {L V : Subgroup G} {n : ℕ}
     apply Subtype.ext
     rw [← hx]
     exact toAdd_eq_zero.mp h0
-  have hdet := Vol2.Ch10.SecA.det_eq_one_of_mem_statedSL (Subtype.prop γ)
-  have hsq := sl2_mul_self_eq_one_of_fixed hdet hm0 hmv
+  have hdet := StatedAPI.det_of_mem_statedSL (Subtype.prop γ)
+  have hsq := sl2_mul_self_of_fix hdet hm0 hmv
   have hγ2 : γ * γ = 1 := Subtype.ext (Units.ext hsq)
   have ha2 : a * a = 1 := by rw [← hγ, ← map_mul, hγ2, map_one]
   have hd2 : d * d ∈ Subgroup.centralizer (V : Set G) := by
@@ -155,21 +137,21 @@ variable {T K Kh W : Subgroup G} {e : O2Q Kh ≃* alternatingGroup (Fin 7)}
 
 omit [Finite G] in
 theorem U_le (pk : A7Pack T K Kh W e) : ⁅W, Kh⁆ ≤ W :=
-  A7ZK.commutator_le_left_of_le_normalizer (le_sup_left.trans pk.red.2.1)
+  commutator_le_left_of_le_normalizer (le_sup_left.trans pk.red.2.1)
 
 omit [Finite G] in
 theorem le_normalizer (pk : A7Pack T K Kh W e) :
     Kh ≤ Subgroup.normalizer ((⁅W, Kh⁆ : Subgroup G) : Set G) :=
-  A7ZK.le_normalizer_commutator (le_sup_left.trans pk.red.2.1) Subgroup.le_normalizer
+  A5.le_normalizer_commutator (le_sup_left.trans pk.red.2.1) Subgroup.le_normalizer
 
 omit [Finite G] in
 theorem T_le_normalizer (pk : A7Pack T K Kh W e) :
     T ≤ Subgroup.normalizer ((⁅W, Kh⁆ : Subgroup G) : Set G) :=
-  A7ZK.le_normalizer_commutator (le_sup_right.trans pk.red.2.1) pk.T_le
+  A5.le_normalizer_commutator (le_sup_right.trans pk.red.2.1) pk.T_le
 
 omit [Finite G] in
 theorem elemAbelian (pk : A7Pack T K Kh W e) : IsElemAbelian 2 ⁅W, Kh⁆ :=
-  A7ZK.isElemAbelian_of_le pk.U_le pk.red.2.2.1
+  LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_of_le pk.U_le pk.red.2.2.1
 
 omit [Finite G] in
 theorem not_le_centralizer (pk : A7Pack T K Kh W e) :
@@ -293,7 +275,7 @@ theorem Main513.exists_a7Pack {T M L V H B D K₁ X Kh₁ : Subgroup G} {n : ℕ
   obtain ⟨hdec, hCU, hirr, hcardU⟩ := factA7FF_of h51 G (conjClosure Kh₁ T) T _ hKhperf ⟨e⟩ hTY
     hTKh (InternalSec.sqtkGroup_of_localSQTK hloc hmax.1.2.2.2) hW hKhW hJW
   have hWT : conjClosure (quasithinOmegaOneCenter T) (conjClosure Kh₁ T ⊔ T) ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hW).trans (F7.isSylowTwoOf_pCoreOf_le hTY)
+    (A4.le_pCoreOf_of_isTwoReducedIn hW).trans (F7.isSylowTwoOf_pCoreOf_le hTY)
   have hKKh : oTwoUpper H ≤ conjClosure Kh₁ T := m.lt.le
   have hTK : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) := by
     rw [m.closure]

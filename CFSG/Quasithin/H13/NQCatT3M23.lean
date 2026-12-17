@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.ModHM23b
 public import CFSG.Quasithin.H13.NQCatT3Lat
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
 public import Certificates.Certificate7160
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -131,7 +133,7 @@ theorem three_m23
   obtain ⟨hu3, hv3, huv, hu1, hv1, hvu, hvu2⟩ : M23T3.e9 := Certificates.certificate7160.2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc23 : Subgroup.center ↥NativeSporadic.M23 = ⊥ := m23_center_eq_bot'
+  have hc23 : Subgroup.center ↥NativeSporadic.M23 = ⊥ := ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
   have : IsSimpleGroup ↥NativeSporadic.M23 := CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2
   have : Finite ↥NativeSporadic.M23 := CFSG.Sporadic.Mathieu.fam_m23_simplicity.1
   obtain ⟨e₀⟩ : Nonempty (↥Q ≃* ↥NativeSporadic.M23) := hQ

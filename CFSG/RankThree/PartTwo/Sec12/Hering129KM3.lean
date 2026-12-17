@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KM2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -112,7 +113,7 @@ theorem hess_abstract {G : Type} [Group G] {Lh F : Subgroup G} {x₁ x₂ n₁ w
         rw [hord] at this
         exact_mod_cast this
       have hx2 : x₂ ^ j = 1 := by
-        rw [Sec4.zpow_emod_three h2 j, Int.emod_eq_zero_of_dvd h3'', zpow_zero]
+        rw [zpow_emod_three h2 j, Int.emod_eq_zero_of_dvd h3'', zpow_zero]
       rw [hx2, mul_one]
       exact Subgroup.zpow_mem_zpowers x₁ i
     · exact le_inf (Subgroup.zpowers_le.2 hx₁F) le_sup_right

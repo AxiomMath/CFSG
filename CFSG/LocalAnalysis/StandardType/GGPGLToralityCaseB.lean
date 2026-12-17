@@ -364,7 +364,7 @@ theorem CentralBlockModel.block_card_eq_prime {G : Subgroup (GL ι K)}
   rw [Finset.card_univ] at hcount
   have htotal : (∑ a : Fin D.numBlocks, p) =
       ∑ a : Fin D.numBlocks, Fintype.card {i // D.block i = a} := by
-    calc (∑ a : Fin D.numBlocks, p) = D.numBlocks * p := by simp [smul_eq_mul]
+    calc (∑ a : Fin D.numBlocks, p) = D.numBlocks * p := by simp
       _ = Fintype.card ι := hdim.symm
       _ = _ := by simpa only [Fintype.card_subtype] using hcount
   by_contra hne

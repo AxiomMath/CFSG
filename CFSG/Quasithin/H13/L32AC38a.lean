@@ -26,7 +26,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddModule
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCentralQuotient
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C124Core
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -35,7 +34,6 @@ public import CFSG.Quasithin.Background.C126A5Core4
 public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.FFC5Final
@@ -49,18 +47,16 @@ public import CFSG.Quasithin.H13.NQS1345
 public import CFSG.Quasithin.H13.U3S1348T
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -74,7 +70,7 @@ theorem hypF98_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3
     (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (hA39 : A39ForSQTK) (S : Setting147 G T L V H) :
     HypF98 T V L (fsuV1 T V) V H :=
   L1286.hypF98_of_abelian h1222 hA37 hA38 hA39
-    (S.hyp.hyp1281One (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334))
+    (S.hyp.hyp1281One (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334))
     (S.hyp.isTSub_V1 (stmtL32NModule_of_inputs h1332 h1334)) S.hyp.abelian S.hz
 
 theorem exists_transvection_of_eq (hF : HypF98 T V L (fsuV1 T V) V H)
@@ -111,7 +107,7 @@ theorem exists_transvection_of_eq (hF : HypF98 T V L (fsuV1 T V) V H)
       · right
         have hcu : c * u = u * c :=
           congrArg Subtype.val (hUab.1.1.1 ⟨c, hCU hcC⟩ ⟨u, hu⟩)
-        have e := eq_of_card_two hC hm hcC h1 hc1
+        have e := eq_of_card_two_subgroup hC hm hcC h1 hc1
         calc b * u * b⁻¹ = b * u * b⁻¹ * u⁻¹ * u := by group
           _ = u * c := by rw [e, hcu]
   rcases hF.F916_1 s hD with ⟨-, -, -, hT⟩ | ⟨-, -, -, -, hT⟩

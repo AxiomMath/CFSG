@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapSix
 import CFSG.LocalAnalysis.WeakClosure81.Orth6Minus.Core
 import CFSG.LocalAnalysis.WeakClosure81.Orth6Minus.Transport
 import CFSG.ClassicalGroups.Orthogonal.MatrixIsometry
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,29 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.ClassicalGroups.Orthogonal
 open Matrix
-
-private lemma natCast_three_eq_zero_of_card_eq_three {F : Type*} [Field F] [Finite F]
-    (hF : Nat.card F = 3) : (3 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 3 := by
-    rwa [← Nat.card_eq_fintype_card]
-  obtain ⟨p, hchar, n, hpprime, hpow⟩ := FiniteField.card' F
-  have hpow3 : 3 = p ^ (n : ℕ) := by rw [← hpow, hcard]
-  have hpdvd : p ∣ 3 := hpow3 ▸ dvd_pow_self p n.pos.ne'
-  have hp3 : p = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hpdvd with h | h
-    · exact absurd h hpprime.ne_one
-    · exact h
-  have : CharP F 3 := hp3 ▸ hchar
-  exact CharP.cast_eq_zero F 3
-
-private lemma map_mulAut_symm_map {G : Type*} [Group G] (H : Subgroup G) (e : MulAut G) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
 
 private lemma map_orthogonalMinus_eq_map_conj {F : Type*} [Field F] {b c : F}
     (P : GL Orth6Minus.Six F)
@@ -88,7 +66,7 @@ theorem orth6MinusOddTranspFact_holds : Orth6MinusOddTranspFact := by
       rw [← map_projOmegaMinus_eq_map_conj P hP]
       exact hOmegaN
     have hconj := Subgroup.map_mono (f := ca.symm.toMonoidHom) hmap
-    rw [map_mulAut_symm_map] at hconj
+    rw [map_automorphism_symm_map] at hconj
     rwa [hfr]
   have hhi : f.range ≤ (Orth6Minus.orthSix F).map Matrix.ProjGenLinGroup.mk := by
     have hmap : N ≤ ((Orth6Minus.orthSix F).map Matrix.ProjGenLinGroup.mk).map
@@ -96,10 +74,10 @@ theorem orth6MinusOddTranspFact_holds : Orth6MinusOddTranspFact := by
       rw [← map_orthogonalMinus_eq_map_conj P hP]
       exact hNhi
     have hconj := Subgroup.map_mono (f := ca.symm.toMonoidHom) hmap
-    rw [map_mulAut_symm_map] at hconj
+    rw [map_automorphism_symm_map] at hconj
     rwa [hfr]
   exact Orth6Minus.even_index_centralizer_of_isOddTransp
-    (natCast_three_eq_zero_of_card_eq_three hFcard) f (by
+    (three_eq_zero_of_card_eq_three hFcard) f (by
       intro x y hxy
       exact e.injective (Subtype.ext (ca.symm.injective hxy))) hlo hhi d hd.2.1
 

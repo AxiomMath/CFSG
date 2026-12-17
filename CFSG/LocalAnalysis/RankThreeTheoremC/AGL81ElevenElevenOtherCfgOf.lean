@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111AltSixIrred
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111WeakCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenThreeCfg
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -146,7 +148,7 @@ theorem eq_of_le_of_normIrredFrattini {X Y : Type*} [Group X] [Finite X] [Group 
     (hA : IsPGroup p A) (hSA : S.map K.subtype = A.map f) (hVA : V ≤ A)
     (hV1 : ¬ V ≤ (frattini ↥A).map A.subtype)
     (hVn : Subgroup.normalizer (A : Set X) ≤ Subgroup.normalizer (V : Set X)) : V = A := by
-  have hAker : A ⊓ f.ker = ⊥ := AltSixIrred.inf_eq_bot_of_isPGroup_of_coprime hA hker
+  have hAker : A ⊓ f.ker = ⊥ := inf_eq_bot_of_isPGroup_and_coprime_card hA hker
   have hinj : ∀ a ∈ A, f a = 1 → a = 1 := fun a ha h1 => by
     have hmem : a ∈ A ⊓ f.ker := ⟨ha, h1⟩
     rwa [hAker, Subgroup.mem_bot] at hmem

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Goldschmidt75.Sig31Main
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,26 +18,26 @@ theorem mem_center_of_stronglyClosed_zpowers (T : Sylow 2 G) {a : G} (ha : order
     (hcl : fusionStronglyClosed ((zpowers a : Subgroup G) : Set G) T)
     (hO : goldschmidtOddCore G = ⊥) : a ∈ center G := by
   let : Fintype G := Fintype.ofFinite G
-  have ha1 : a ≠ 1 := ne_one_of_orderOf_eq_two ha
+  have ha1 : a ≠ 1 := OddStandard.Solomon75.sca_ne_one ha
   have haa : a * a = 1 := by rw [← pow_two, ← ha, pow_orderOf_eq_one]
   have hiso : ∀ g : G, (g * a * g⁻¹) * a = a * (g * a * g⁻¹) → g * a * g⁻¹ = a := by
     intro g hcomm
-    have hb2 : orderOf (g * a * g⁻¹) = 2 := by rw [orderOf_conj_eq]; exact ha
-    have hpa := isPGroup_zpowers ha
-    have hpb := isPGroup_zpowers hb2
+    have hb2 : orderOf (g * a * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact ha
+    have hpa := isPGroup_zpowers_of_two ha
+    have hpb := isPGroup_zpowers_of_two hb2
     have hnorm : zpowers a ≤ normalizer ((zpowers (g * a * g⁻¹) : Subgroup G) : Set G) := by
       rw [zpowers_le]
       exact centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun w hw => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
         exact (Commute.zpow_left hcomm k).eq)
     obtain ⟨Q, hQ⟩ := (IsPGroup.to_sup_of_normal_right' hpa hpb hnorm).exists_le_sylow
-    have hclQ := stronglyClosed_of_le_sylow T Q hcl (fun x hx => hQ (mem_sup_left hx))
+    have hclQ := stronglyClosed_of_le_sylow T Q hcl (fun x hx => hQ (Subgroup.mem_sup_left hx))
     have hbQ : (g⁻¹)⁻¹ * a * g⁻¹ ∈ (Q : Subgroup G) := by
       rw [inv_inv]
-      exact hQ (mem_sup_right (mem_zpowers _))
+      exact hQ (Subgroup.mem_sup_right (mem_zpowers _))
     have hmem := hclQ a (mem_zpowers a) _ hbQ
     rw [inv_inv] at hmem
-    rcases eq_one_or_eq_of_mem_zpowers ha hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two ha hmem with h1 | h1
     · exfalso
       apply ha1
       have : a = g⁻¹ * (g * a * g⁻¹) * g := by group
@@ -74,21 +77,6 @@ theorem exists_minimal_normal {N : Subgroup G} (hNn : N.Normal) (hN : N ≠ ⊥)
       exact Subgroup.eq_of_le_of_card_ge hMN h.ge
     obtain ⟨N₀, h1, h2, h3, h4⟩ := ih _ hlt M hMn hM1 rfl
     exact ⟨N₀, h1, h2, h3.trans hMN, h4⟩
-
-omit [Finite G] in
-theorem exists_two_pow_mem {H S : Subgroup G} [H.Normal] (hS : IsPGroup 2 S) (hG : H ⊔ S = ⊤)
-    (g : G) : ∃ k : ℕ, g ^ (2 ^ k) ∈ H := by
-  have hg : g ∈ ((S ⊔ H : Subgroup G) : Set G) := by
-    rw [sup_comm, hG]
-    exact Subgroup.mem_top g
-  rw [mul_normal] at hg
-  obtain ⟨s, hs, x, hx, rfl⟩ := hg
-  obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
-  refine ⟨k, ?_⟩
-  rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_mul,
-    (QuotientGroup.eq_one_iff x).mpr hx, mul_one, ← QuotientGroup.mk_pow]
-  have : s ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  rw [this, QuotientGroup.mk_one]
 
 omit [Finite G] in
 theorem isNilpotent_of_commutator_le_center {D : Subgroup G} (hD : ⁅D, D⁆ ≤ center G) :

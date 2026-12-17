@@ -130,7 +130,7 @@ private theorem enc_mask (w len : Nat) : enc w (fun _ => mask w) len + 1 = 2 ^ (
   | zero => rw [enc_zero, Nat.mul_zero, Nat.pow_zero]
   | succ len ih =>
     have hm : mask w + 1 = 2 ^ w := by
-      rw [mask_eq]; exact Nat.sub_add_cancel (Nat.two_pow_pos w)
+      rw [Raw.Orb.mask_eq']; exact Nat.sub_add_cancel (Nat.two_pow_pos w)
     have e : 2 ^ (w * (len + 1)) = 2 ^ (w * len) * 2 ^ w := by rw [Nat.mul_succ, Nat.pow_add]
     rw [enc_succ, e, ← hm, ← ih]
     ring
@@ -151,11 +151,6 @@ private theorem enc_upd {w : Nat} {f : Nat → Nat} {r v : Nat} :
       have h2 : upd f r v len = v := ite_eq_left heq.symm
       rw [h1, h2, ← heq]
       omega
-
-private theorem enc_zero_fun (w len : Nat) : enc w (fun _ => 0) len = 0 := by
-  induction len with
-  | zero => rfl
-  | succ len ih => rw [enc_succ, ih, Nat.zero_mul]
 
 private theorem enc_single {w n i v : Nat} (hi : i < n) :
     enc w (fun k => if k = i then v else 0) n = v * 2 ^ (w * i) := by
@@ -201,13 +196,13 @@ theorem lInit_eq {r idn : Nat} (hr : r < n) (hw : n < 2 ^ w) (hidn : idn < 2 ^ (
         enc w (fun _ => mask w) n + 0 * 2 ^ (w * r) :=
       enc_upd (w := w) (f := fun _ => mask w) (r := r) (v := 0) hr
     have h2 := enc_mask w n
-    rw [mask_eq (n * w), Nat.mul_comm n w]
+    rw [Raw.Orb.mask_eq' (n * w), Nat.mul_comm n w]
     omega
   unfold recOf
   rw [hP, hT, lInit_unfold, Nat.mul_add (n * w) n n]
   generalize enc w (fun x => if x = r then 0 else mask w) n = E at hE ⊢
   have hElt : E < 2 ^ (n * w) := by
-    rw [mask_eq (n * w)] at hE
+    rw [Raw.Orb.mask_eq' (n * w)] at hE
     have := Nat.two_pow_pos (n * w)
     omega
   simp only [Nat.shiftLeft_eq]
@@ -286,7 +281,7 @@ theorem lAdd_eq {q t ti : Nat} (h : RecOK n w c P Pos T Ti) (hc : c < n) (_hc16 
   rw [lAdd_unfold, lcnt_recOf h]
   simp only [Nat.shiftLeft_eq]
   have hm : mask w + 1 = 2 ^ w := by
-    rw [mask_eq]; exact Nat.sub_add_cancel (Nat.two_pow_pos w)
+    rw [Raw.Orb.mask_eq']; exact Nat.sub_add_cancel (Nat.two_pow_pos w)
   have hcm : c ≤ mask w := by omega
   have e1 : enc w (upd P c q) n = enc w P n + q * 2 ^ (w * c) := by
     have h1 : enc w (upd P c q) n + P c * 2 ^ (w * c) = enc w P n + q * 2 ^ (w * c) :=

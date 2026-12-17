@@ -32,7 +32,7 @@ theorem piG_ge {k : ℕ} (h : ¬ k < 5) : piG k = 1 := by
 noncomputable def piX : XT →* PresentedGroup P.relatorSet :=
   PresentedGroup.toGroup (f := fun t : Fin 5 => piG t) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map]
+    rw [McLD.bval_map]
     rw [bval_congr (gen' := piG) fun k => by
       rw [lift_gF]
       split_ifs with h
@@ -93,7 +93,7 @@ theorem psi_rel {r : ℕ} (hr : r < 23) :
     have := hlet q hq
     exact (KB.andB_true (fi_inv ⟨_, by omega⟩)).1
   obtain ⟨-, hd⟩ := evalE_dec CFSG.KD.Co2KM.FIs (CFSG.KD.Co2KM.XRs r) hwf
-  rw [Nat.eq_of_beq_eq_true hhom, dec7_one] at hd
+  rw [Nat.eq_of_beq_eq_true hhom, Co2Kill.dec7_ONE7] at hd
   apply Units.ext
   rw [Units.val_one, hd.trans rfl]
   unfold bval
@@ -117,7 +117,7 @@ theorem psi_rel {r : ℕ} (hr : r < 23) :
 noncomputable def psiX : XT →* (Matrix (Fin 10) (Fin 10) (ZMod 7))ˣ :=
   PresentedGroup.toGroup (f := uG) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map]
+    rw [McLD.bval_map]
     rw [bval_congr (gen' := fun k => if h : k < 5 then uG ⟨k, h⟩ else 1) fun k => lift_gF uG k]
     exact psi_rel hr)
 
@@ -159,8 +159,8 @@ theorem co2_bound : Finite (PresentedGroup P.relatorSet) ∧
   obtain ⟨hfin, hcard⟩ := xt_card
   have hne : ν ≠ 1 := by
     rintro rfl
-    rw [map_one, Units.val_one, ← dec7_one] at hν2
-    have := dec7_inj wf7_one wf7_neg hν2
+    rw [map_one, Units.val_one, ← Co2Kill.dec7_ONE7] at hν2
+    have := dec7_inj Co2Kill.wf7_ONE7 wf7_neg hν2
     have hz := CFSG.KD.Co2KC.sZ
     rw [← this] at hz
     simp [notB] at hz

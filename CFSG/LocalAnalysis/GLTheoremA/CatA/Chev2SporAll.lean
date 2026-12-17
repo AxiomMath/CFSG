@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAll
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporRows
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 
 public section
 

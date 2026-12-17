@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SteinbergCHBinaryFlagBlocks
 public import Mathlib.Tactic.NormNum.Prime
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -95,7 +96,7 @@ theorem reflection_mulVec_single [Finite K] (hK : Nat.card K = 2) (i : ℕ) (hi 
     (reflection n K i hi hin : Matrix (Fin n) (Fin n) K) *ᵥ Pi.single x 1 =
       Pi.single (adjSwap n i x) 1 := by
   obtain ⟨u, hu⟩ := isMonomial_reflection (K := K) i hi hin
-  rw [coe_reflection, hu x, eq_one_of_ne_zero_of_card_two hK (u x).ne_zero, one_smul]
+  rw [coe_reflection, hu x, eq_one_of_ne_zero_of_card_eq_two hK (u x).ne_zero, one_smul]
 
 theorem seven_dvd_card_of_reflections [Finite K] (hK : Nat.card K = 2)
     {Y : Subgroup (SpecialLinearGroup (Fin n) K)} (hU : unitriangular n K ≤ Y) {j : ℕ}
@@ -117,7 +118,7 @@ theorem seven_dvd_card_of_reflections [Finite K] (hK : Nat.card K = 2)
   set t : SpecialLinearGroup (Fin n) K := SpecialLinearGroup.transvection hac.ne (1 : K) with ht
   set C : SpecialLinearGroup (Fin n) K :=
     reflection n K j hj (by omega) * reflection n K (j + 1) (by omega) hjn * t with hC
-  have hCY : C ∈ Y := mul_mem (mul_mem h1 h2) (hU (transvection_mem_unitriangular hac 1))
+  have hCY : C ∈ Y := mul_mem (mul_mem h1 h2) (hU (K1.transvection_mem_unitriangular hac 1))
   set M : Matrix (Fin n) (Fin n) K := (C : Matrix (Fin n) (Fin n) K) with hM
   have hs1 : adjSwap n j = Equiv.swap a b := by rw [adjSwap_of_lt hj (by omega)]
   have hs2 : adjSwap n (j + 1) = Equiv.swap b c := by

@@ -148,18 +148,11 @@ section Root
 
 variable {F : Type} [Field F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
 
-theorem unipotentElement_injective :
-    Function.Injective (unipotentElement F b m hm heven) := by
-  intro s t h
-  have h0 := congrArg (fun g : CentralExtension F b m hm heven => g • (some 0 : Omega F)) h
-  simp only [unipotentElement_smul_some, zero_add] at h0
-  exact Option.some.inj h0
-
 theorem card_unipotentSubgroup [Finite F] :
     Nat.card (unipotentSubgroup F b m hm heven) = Nat.card F := by
   have hinj : Function.Injective ((specialInclusion F b m hm heven).comp (upperHom F)) := by
     intro s t h
-    exact Multiplicative.toAdd.injective (unipotentElement_injective h)
+    exact Multiplicative.toAdd.injective (CentralSL2.unipotentElement_injective h)
   rw [unipotentSubgroup, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
   exact Nat.card_congr Multiplicative.toAdd
 

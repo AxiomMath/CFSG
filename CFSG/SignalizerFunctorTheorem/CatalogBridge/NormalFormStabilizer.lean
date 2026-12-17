@@ -2,15 +2,12 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.ASimple.Factors
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
-
-theorem mulAut_mul_conj_mul_inv' {Γ : Type*} [Group Γ] (s : MulAut Γ) (y : Γ) :
-    s * MulAut.conj y * s⁻¹ = MulAut.conj (s y) :=
-  MulEquiv.ext fun u => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem mem_zpowers_of_fixes_of_normalForm {Γ A : Type*} [Group Γ] [Group A]
     (hA : ∀ u v : A, u * v = v * u) (φ : A →* MulAut Γ)
@@ -46,7 +43,7 @@ theorem mem_zpowers_of_fixes_of_normalForm {Γ A : Type*} [Group Γ] [Group A]
       simp only [mul_inv_rev, mul_assoc]
     rw [h2, h1]
     have h3 : φ σ * (MulAut.conj x)⁻¹ * (φ σ)⁻¹ = (MulAut.conj (φ σ x))⁻¹ := by
-      rw [← mulAut_mul_conj_mul_inv' (φ σ) x]
+      rw [← Fischer.mul_conj_mul_inv (φ σ) x]
       group
     rw [show MulAut.conj x * φ σ * (MulAut.conj x)⁻¹ * (φ σ)⁻¹ =
       MulAut.conj x * (φ σ * (MulAut.conj x)⁻¹ * (φ σ)⁻¹) by simp only [mul_assoc], h3,

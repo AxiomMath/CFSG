@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsMaxEng
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremA
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] {τ : K →+* K}
 variable {p : ℕ} {Ω : Type} [Group Ω] {S B : Subgroup Ω}
 variable {H : Subgroup (GL ι K)} {β : (ι → K) →ₗ[K] (ι → K) →ₛₗ[τ] K}
-
-private theorem eq_one_of_mem_centralizer (hZ : Subgroup.center ↥S = ⊥) {g : Ω} (hgS : g ∈ S)
-    (hgC : g ∈ Subgroup.centralizer (S : Set Ω)) : g = 1 := by
-  have h : (⟨g, hgS⟩ : ↥S) ∈ Subgroup.center ↥S := Subgroup.mem_center_iff.2 fun s =>
-    Subtype.ext (Subgroup.mem_centralizer_iff.1 hgC s s.2)
-  rw [hZ, Subgroup.mem_bot] at h
-  exact congrArg Subtype.val h
 
 theorem comm_map_theta (hSn : S.Normal) (hZ : Subgroup.center ↥S = ⊥) (hB : IsElemAbelian p B)
     (Dat : ClsInner p S B H β) {x : Ω} (hx : x ∈ B) (y : ↥(innerPart S B)) :
@@ -46,7 +40,7 @@ theorem comm_map_theta (hSn : S.Normal) (hZ : Subgroup.center ↥S = ⊥) (hB : 
   have hmC : (x * s * x⁻¹)⁻¹ * s ∈ Subgroup.centralizer (S : Set Ω) := by
     rw [hsplit]
     exact Subgroup.mul_mem _ h2 (Subgroup.inv_mem _ hc)
-  have h3 := eq_one_of_mem_centralizer hZ hmS hmC
+  have h3 := thc_eq_one hZ hmS hmC
   have h4 : x * s * x⁻¹ = s := (inv_mul_eq_one.1 h3)
   calc x * s = x * s * x⁻¹ * x := by group
     _ = s * x := by rw [h4]
@@ -121,7 +115,7 @@ theorem inf_eq_map_of_involution (hp : p.Prime) [hSn : S.Normal] (hZ : Subgroup.
   have hc : (Dat.φ (Dat.θ y))⁻¹ * x ∈ Subgroup.centralizer (S : Set Ω) := Dat.θ_spec y
   have hcS : (Dat.φ (Dat.θ y))⁻¹ * x ∈ S :=
     S.mul_mem (S.inv_mem (hTS ⟨_, ⟨y, rfl⟩, rfl⟩)) hxS
-  have h1 := eq_one_of_mem_centralizer hZ hcS hc
+  have h1 := thc_eq_one hZ hcS hc
   have hx : x = Dat.φ (Dat.θ y) := (inv_mul_eq_one.1 h1).symm
   rw [hx]
   exact ⟨_, ⟨y, rfl⟩, rfl⟩
@@ -154,7 +148,7 @@ theorem innerPart_eq_sup_of_involution (hp : p.Prime) [hSn : S.Normal]
     · exact inf_le_inf_left _ le_sup_left
   · rw [eq_bot_iff, h0]
     rintro x ⟨⟨-, hxc⟩, -, hxS⟩
-    exact Subgroup.mem_bot.2 (eq_one_of_mem_centralizer hZ hxS hxc)
+    exact Subgroup.mem_bot.2 (thc_eq_one hZ hxS hxc)
   · rw [hT]
     have hres : Function.Injective (Dat.φ.domRestrict Dat.θ.range) := by
       refine (injective_iff_map_eq_one _).2 fun x hx => ?_

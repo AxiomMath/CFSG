@@ -21,6 +21,7 @@ public import CFSG.Quasithin.Background.G64ExtSq
 public import CFSG.Quasithin.Background.G64NatTop
 public import CFSG.Quasithin.Vol2.Ch3B513NC1Nat
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -154,7 +155,7 @@ private theorem s168e3_sp4_mbarGT_of_realization_and_rank
       _ ≤ rk ↥(commSub ⊤ (Subgroup.zpowers τ)) := hrkle
   have hcard : Nat.card ↥(commSub ⊤ (Subgroup.zpowers τ)) =
       2 ^ rk ↥(commSub ⊤ (Subgroup.zpowers τ)) :=
-    card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V hV) _
+    card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V hV) _
   rw [hcard]
   exact Nat.pow_le_pow_right (by norm_num) hnorig
 

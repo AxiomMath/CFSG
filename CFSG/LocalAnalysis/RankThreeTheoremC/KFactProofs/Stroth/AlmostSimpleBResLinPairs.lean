@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+public import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_two_indep_fixed_blocks_of_dvd {p e n : ℕ} (hp : p.Prime)
   have htoGL : SpecialLinearGroup.toGL g' = g := Units.ext rfl
   have hg' : orderOf g' = p := by
     have h1 := orderOf_injective SpecialLinearGroup.toGL
-      CFSG.LieType.SeitzGeneration.toGL_injective' g'
+      toGL_injective_SL g'
     rw [htoGL, hg] at h1
     exact h1.symm
   let σ₂ : (Fin e × Fin 2) ⊕ Fin (n - 2 * e) ≃ Fin n :=
@@ -110,10 +112,10 @@ theorem weights3_mul (x y : Fin 2 → Kˣ) : weights3 (x * y) = weights3 x * wei
 
 @[expose] noncomputable def diagThree : (Fin 2 → Kˣ) →* SpecialLinearGroup (Fin 3) K where
   toFun x := CFSG.LieType.SeitzGeneration.diagSLn (weights3 x) (prod_weights3 x)
-  map_one' := CFSG.LieType.SeitzGeneration.toGL_injective' (by
+  map_one' := toGL_injective_SL (by
     rw [CFSG.LieType.SeitzGeneration.toGL_diagSLn, map_one, weights3_one,
       CFSG.RankThree.PartOne.KFU.diagU_one])
-  map_mul' x y := CFSG.LieType.SeitzGeneration.toGL_injective' (by
+  map_mul' x y := toGL_injective_SL (by
     rw [map_mul, CFSG.LieType.SeitzGeneration.toGL_diagSLn,
       CFSG.LieType.SeitzGeneration.toGL_diagSLn, CFSG.LieType.SeitzGeneration.toGL_diagSLn,
       weights3_mul, CFSG.RankThree.PartOne.KFU.diagU_mul])

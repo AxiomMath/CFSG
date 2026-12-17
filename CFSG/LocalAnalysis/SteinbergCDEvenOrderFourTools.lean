@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,13 +36,6 @@ theorem orderOf_mk_eq_four {G : Type*} [Group G] {Z : Subgroup G} [Z.Normal] {g 
       exact h2 ((QuotientGroup.eq_one_iff _).1 hg))
     (by rw [← QuotientGroup.mk_pow, show 2 ^ (1 + 1) = 4 by norm_num, h4, QuotientGroup.mk_one])
   rw [h]
-  norm_num
-
-theorem orderOf_eq_four {G : Type*} [Group G] {g : G} (h4 : g ^ 4 = 1) (h2 : g ^ 2 ≠ 1) :
-    orderOf g = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [orderOf_eq_prime_pow (p := 2) (n := 1) (by rwa [pow_one])
-    (by rw [show 2 ^ (1 + 1) = 4 by norm_num, h4])]
   norm_num
 
 variable {k : Type*} [Field k]
@@ -181,7 +176,7 @@ theorem exists_orderOf_eq_four_projectiveSL (h2 : (2 : k) = 0) (hd : 3 ≤ d) :
     have h := congrFun (congrFun hc i₀) i₂
     rw [hA2] at h
     simp [vecMulVec_apply, h02] at h
-  refine ⟨A, orderOf_eq_four hA4 fun h => hnot (h ▸ one_mem _), orderOf_mk_eq_four hA4 hnot⟩
+  refine ⟨A, OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hA4 fun h => hnot (h ▸ one_mem _), orderOf_mk_eq_four hA4 hnot⟩
 
 end Linear
 
@@ -316,7 +311,7 @@ theorem exists_orderOf_eq_four_unitaryPSU (h : UnitaryFieldData 2 f F) (hd : 3 �
     simp [P, unitP, vecMulVec_apply, h01, Ne.symm h02, Ne.symm h12] at h1 h3
     rw [← h3, show (1 : F) + 1 = 2 by norm_num, h2] at h1
     exact one_ne_zero h1.symm
-  exact ⟨T, orderOf_eq_four hT4 fun h' => hnot (h' ▸ one_mem _), orderOf_mk_eq_four hT4 hnot⟩
+  exact ⟨T, OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hT4 fun h' => hnot (h' ▸ one_mem _), orderOf_mk_eq_four hT4 hnot⟩
 
 end Unitary
 

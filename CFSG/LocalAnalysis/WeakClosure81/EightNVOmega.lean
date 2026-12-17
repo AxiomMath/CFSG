@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightNineteenAux
 public import CFSG.Quasithin.Background.OddCoprimeFixV
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,9 +31,9 @@ theorem cGrp_le_centralizer_omegaOneCenterOf_pCoreOf {H T : Subgroup G} (hTH : I
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) H
   have hH_norm_Z0 : H ≤ normalizer (Z0 : Set G) :=
     hH_norm_Q.trans (normalizer_le_normalizer_omegaOneCenterOf Q)
-  have hZ0_le_Q : Z0 ≤ Q := omegaOneCenterOf_le Q
+  have hZ0_le_Q : Z0 ≤ Q := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Q
   have hZ0_le_H : Z0 ≤ H := hZ0_le_Q.trans hQ_le_H
-  have hZ0e : IsElemAbelian 2 Z0 := B2F.isElemAbelian_omegaOneCenterOf Q
+  have hZ0e : IsElemAbelian 2 Z0 := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
   have : IsMulCommutative ↥Z0 := hZ0e.1
   have hQ_le_C : Q ≤ C := by
     intro q hq
@@ -84,7 +85,7 @@ theorem cGrp_le_centralizer_omegaOneCenterOf_pCoreOf {H T : Subgroup G} (hTH : I
     have hW : IsPGroup 2 ↥(⁅Z0, C⁆ : Subgroup G) := hQ2.to_le (hY_le_Z0.trans hZ0_le_Q)
     have hAW : T ≤ normalizer (⁅Z0, C⁆ : Subgroup G) := hT_le_H.trans hH_norm_Y
     obtain ⟨z, hzne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-      (inf_centralizer_ne_bot_of_two_groups hTH.isPGroup hW hAW hYne)
+      (inf_centralizer_ne_bot_of_two hTH.isPGroup hW hAW hYne)
     have hzY : (z : G) ∈ ⁅Z0, C⁆ := (Subgroup.mem_inf.mp z.2).1
     have hzCT : (z : G) ∈ centralizer (T : Set G) := (Subgroup.mem_inf.mp z.2).2
     have hzZ0 : (z : G) ∈ Z0 := hY_le_Z0 hzY

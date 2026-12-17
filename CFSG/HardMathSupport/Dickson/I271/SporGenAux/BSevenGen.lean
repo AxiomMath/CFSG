@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.BSevenGenKit
 public import CFSG.Monster.Existence.BabyOrder
 public import Certificates.Certificate17430
+import Certificates.Kernel.BabyMonster.SevenGen
 
 public section
 
@@ -45,8 +46,6 @@ theorem vecMul_pow_of_fix {n : ℕ} {v : Fin n → ZMod 2} {X : Matrix (Fin n) (
 section Elements
 
 
-theorem fact17430 : CFSG.KC.BM.SevenGen.FactSevenGen := Certificates.certificate17430.1
-
 theorem seedA1_eq : bMat bA₁ = sm CFSG.KC.BM.Seeds.A1 :=
   bMat_bA₁.trans Certificates.certificate17430.2.1
 
@@ -62,11 +61,11 @@ theorem gens_mem : sm CFSG.KC.BM.Seven.g ∈ SM ∧ sm CFSG.KC.BM.SevenGen.gi �
     exact genA₂_mem
 
 theorem g_gi : sm CFSG.KC.BM.Seven.g * sm CFSG.KC.BM.SevenGen.gi = 1 := by
-  obtain ⟨-, -, -, ⟨h, -⟩, -⟩ := fact17430
+  obtain ⟨-, -, -, ⟨h, -⟩, -⟩ := CertificateChecks.KernelBM.SevenGen.factSevenGen_of
   exact h
 
 theorem s2_s2i : sm CFSG.KC.BM.SevenGen.s2 * sm CFSG.KC.BM.SevenGen.s2i = 1 := by
-  obtain ⟨-, -, -, ⟨-, h, -⟩, -⟩ := fact17430
+  obtain ⟨-, -, -, ⟨-, h, -⟩, -⟩ := CertificateChecks.KernelBM.SevenGen.factSevenGen_of
   exact h
 
 @[expose] noncomputable def sOne : NativeSporadic.B where
@@ -137,7 +136,7 @@ theorem bSevenGen_facts :
       sOne ^ 10 * sTwo ^ 10 = sTwo ^ 10 * sOne ^ 10 ∧ (∀ k < 7, sTwo ^ 10 ≠ (sOne ^ 10) ^ k) ∧
       Subgroup.closure ({sOne, sTwo} : Set NativeSporadic.B) = ⊤ := by
   obtain ⟨⟨hx, hy, hy5, hx1⟩, ⟨hcci, hs2, hf, hxf⟩, ⟨hvx, hvf⟩, ⟨-, -, hap, hbp⟩, hHHi, hA1H,
-    hA2H⟩ := fact17430
+    hA2H⟩ := CertificateChecks.KernelBM.SevenGen.factSevenGen_of
   exact facts_of bMat_sOne bMat_sOne_inv bMat_sTwo bMat_sTwo_inv hx hy hy5 hx1 hcci hs2 hf hxf
     hvx hvf hap hbp hHHi seedA1_eq seedA2_eq hA1H hA2H
 
@@ -146,17 +145,10 @@ end Elements
 section Pair
 
 
-theorem card_B_factorization_seven : (Nat.card NativeSporadic.B).factorization 7 = 2 := by
-  rw [CFSG.Monster.Existence.card_nativeB,
-    show CFSG.Open.monsterBabyOrder = 7 ^ 2 * 84791458800539310024032256000000 by decide,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem centGen_B_seven : CentGen 7 NativeSporadic.B := by
   have : Finite NativeSporadic.B := finite_B
   obtain ⟨he, he1, hf, hef, hfe, htop⟩ := bSevenGen_facts
-  exact centGen_of_data Nat.prime_seven card_B_factorization_seven htop he hf hef he1 hfe
+  exact centGen_of_data Nat.prime_seven Timmesfeld.SporadicBalance.factorization_B_seven htop he hf hef he1 hfe
     (Commute.self_pow sOne 10).eq (Commute.self_pow sTwo 10).eq
     (Subgroup.subset_closure (Set.mem_insert _ _))
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
@@ -166,7 +158,7 @@ theorem sporPair_B_seven
     (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges) : SporPair .B 7 :=
   haveI : Finite NativeSporadic.B := finite_B
   sporPair_seven_of_model (M := NativeSporadic.B) hSpM hOut hBr (MulEquiv.refl _)
-    card_B_factorization_seven centGen_B_seven
+    Timmesfeld.SporadicBalance.factorization_B_seven centGen_B_seven
 
 end Pair
 

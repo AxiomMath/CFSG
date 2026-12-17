@@ -30,7 +30,7 @@ abbrev i1 : Ix := ⟨1, by decide⟩
 theorem E_single_zero (k : ℕ) (hk : k < 72) (p : Ix) (h : tgt k p = 0) :
     e6Data.E K k (Finsupp.single p (1 : K)) = 0 := by
   ext i
-  rw [coe_E k hk, Finsupp.single_eq_pi_single, Matrix.mulVec_single_one]
+  rw [coe_E k hk, Finsupp.coe_single, Matrix.mulVec_single_one]
   simp [Em2_apply, h]
 
 theorem endo_xm_root (k : ℕ) (hk : k < 72) (c : K) (v : Fin e6Data.d →₀ K) :
@@ -242,7 +242,7 @@ theorem hecke_term_nonA {l : List (Fin Tag.E6.rank)} (hl : l ∈ orbs) (h0 : nd0
 
 theorem sum_const_e0 [Fintype K] (v : Fin e6Data.d →₀ K) : ∑ _c : K, v = 0 := by
   classical
-  rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul K, FiniteField.cast_card_eq_zero K,
+  rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul K, Nat.cast_card_eq_zero K,
     zero_smul]
 
 theorem heckeT_m26_nonA (j : Fin Tag.F4.rank) (hj : j.val ≠ 3) :

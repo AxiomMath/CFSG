@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Symplectic.OrthoGen
 public import CFSG.LargeExtraspecial.S12InspFamDefs
 public import CFSG.LargeExtraspecial.S12InspFamTools
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -97,7 +98,7 @@ theorem ncard_eq_ten_of_minus {Q : QuadraticForm (ZMod 2) (Fin (2 * 2) → ZMod 
     refine hmin ⟨plusPlane.map L.symm.toLinearMap, by
       rw [LinearEquiv.finrank_map_eq, finrank_plusPlane], ?_⟩
     rintro _ ⟨w, hw, rfl⟩
-    rw [← hL, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    rw [← hL, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     exact quadPlusFour_plusPlane w hw
   · omega
 
@@ -131,7 +132,7 @@ theorem orthTransvectionGL_add_mem {Q : QuadraticForm (ZMod 2) (ι → ZMod 2)}
     {K : Subgroup (GL ι (ZMod 2))} {a w : ι → ZMod 2} (ha : Q a = 1) (hpol : polar Q w a = 1)
     (hra : orthTransvectionGL Q a ∈ K) (hrw : orthTransvectionGL Q w ∈ K) :
     orthTransvectionGL Q (w + a) ∈ K := by
-  have e : reflect Q a w = w + a := by rw [reflect_apply_of_map_eq_one ha, hpol, one_smul]
+  have e : reflect Q a w = w + a := by rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha, hpol, one_smul]
   rw [← e, orthTransvectionGL_reflect]
   exact K.mul_mem (K.mul_mem hra hrw) (K.inv_mem hra)
 

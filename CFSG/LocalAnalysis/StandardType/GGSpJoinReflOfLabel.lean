@@ -82,7 +82,8 @@ theorem ggWeylJoin_typeB {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 4 ≤ 
     have h1 : n + 1 ≤ r := by simpa using hrk hD
     obtain ⟨h, α, hP⟩ := exists_cartan_pairing_D hp2 hNoTr hr hD hind ιV
     have h2 : r ≤ n + 1 := by
-      have := le_finrank_of_cartanD hp2 (by omega) h α hP
+      have := le_finrank_of_cartanD hp2 (by omega) (h ∘ Fin.rev) (α ∘ Fin.rev)
+        fun i j => by simp only [Function.comp_apply, hP, Matrix.submatrix_apply, Fin.rev_rev]
       omega
     obtain rfl : r = n + 1 := le_antisymm h2 h1
     exact not_weylOfType_D_of_orbit (by omega) hD hy' hfy' hcR

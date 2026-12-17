@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42Transport
 public import CFSG.Quasithin.Vol2.Ch10SecEBlockA5
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS12
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -22,7 +23,7 @@ variable {G : Type} [Group G]
 theorem coe_rhoL_apply {L V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G)) (l : ↥L)
     (v : ↥V) : ((((rhoL hLV l : ↥(autOn L V)) : MulAut ↥V) v : ↥V) : G) = l * v * (l : G)⁻¹ := by
   show ((conjAct V (⟨(l : G), hLV l.2⟩ : Subgroup.normalizer (V : Set G)) v : ↥V) : G) = _
-  exact SecA.coe_conjAct_apply' (⟨(l : G), hLV l.2⟩ : Subgroup.normalizer (V : Set G)) v
+  exact Ch4.G2Ru.conjAct_apply_coe (⟨(l : G), hLV l.2⟩ : Subgroup.normalizer (V : Set G)) v
 
 theorem rhoL_surjective {L V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G)) :
     Function.Surjective (rhoL hLV) := by
@@ -50,7 +51,7 @@ theorem isAltType_of_blockU_eq (h37 : Vol2Native.A37ForSQTKCat)
   have hle : CFSG.pCore 2 ↥L ≤ α.ker := by
     intro l hl
     have hlO : (l : G) ∈ pCoreOf 2 L := by
-      have h1 : l ∈ (pCoreOf 2 L).subgroupOf L := by rw [subgroupOf_pCoreOf]; exact hl
+      have h1 : l ∈ (pCoreOf 2 L).subgroupOf L := by rw [subgroupOf_pCoreOf_eq]; exact hl
       exact Subgroup.mem_subgroupOf.mp h1
     have hρ : rhoL hLV l = 1 := by
       apply Subtype.ext
@@ -69,10 +70,10 @@ theorem isAltType_of_blockU_eq (h37 : Vol2Native.A37ForSQTKCat)
     have h1 := (α.ker).card_mul_index
     have h2 := (CFSG.pCore 2 ↥L).card_mul_index
     have h3 : (α.ker).index = 60 := by
-      rw [Subgroup.index, ← SecB.card_alt5]
+      rw [Subgroup.index, ← card_alternatingGroup_fin_five]
       exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv
     have h4 : (CFSG.pCore 2 ↥L).index = 60 := by
-      rw [Subgroup.index, ← SecB.card_alt5]
+      rw [Subgroup.index, ← card_alternatingGroup_fin_five]
       exact Nat.card_congr e.toEquiv
     rw [h3] at h1
     rw [h4] at h2

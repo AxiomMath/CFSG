@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HTwo
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HLang
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HStd
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4U2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -117,7 +118,7 @@ theorem isSLThreePiAt_R_ge2 (hn : 2 ≤ n) {c : C0 σ}
       show inSubgroup perfectResidual ((⊤ : Subgroup (C0 σ)) ⊓
         Subgroup.centralizer ({c} : Set (C0 σ))) ≤ _
       rw [top_inf_eq]
-      exact inSubgroup_perfectResidual_le_commutator' _
+      exact Sec21.U4Lines.inSubgroup_perfectResidual_le_commutator _
     · have := hquasi.1
       exact le_inSubgroup_perfectResidual_of_isPerfect hRle hquasi.1
   exact isSLThreePiAt_congr (MulEquiv.subgroupCongr hres) hA.2.2
@@ -174,7 +175,7 @@ theorem conj_mem_commutator_centralizer {G : Type} [Group G] [Finite G] {c z t �
   have hcent : Subgroup.centralizer ({c} : Set G) =
       (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj γ₀⁻¹).toMonoidHom := by
     rw [← hc]
-    exact centralizer_conj_eq_map γ₀⁻¹ z
+    exact centralizer_conj_eq γ₀⁻¹ z
   rw [hcent, ← Subgroup.map_commutator]
   refine Subgroup.mem_map.2 ⟨t, ht, ?_⟩
   simp

@@ -44,20 +44,6 @@ theorem ncard_conj_mul_natCard_inf_centralizer {G : Type*} [Group G] (H : Subgro
   rw [hclass, ← h3, ← Nat.card_coe_set_eq, ← h1, mul_comm]
   exact h2
 
-theorem natCard_centralizer_eq_image {G H : Type*} [Group G] [Group H] (e : G ≃* H) (a : G) :
-    Nat.card (Subgroup.centralizer ({a} : Set G)) =
-      Nat.card (Subgroup.centralizer ({e a} : Set H)) :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    simp only [Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      show e x * e a = e a * e x
-      rw [← map_mul, ← map_mul, h]
-    · intro h
-      apply e.injective
-      rw [map_mul, map_mul]
-      exact h)
-
 theorem val_mapEquiv_submonoidCongr {M : Type*} [Monoid M] {S T : Submonoid M} (h : S = T)
     (u : Sˣ) : (((Units.mapEquiv (MulEquiv.submonoidCongr h) u : Tˣ) : T) : M) = ((u : S) : M) := by
   subst h

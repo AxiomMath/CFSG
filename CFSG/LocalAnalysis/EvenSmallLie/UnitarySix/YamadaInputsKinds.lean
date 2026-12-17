@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsCases
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsGraph
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsForms
+import CFSG.Shared.LocalAnalysis.ComponentInitial.BasicFacts
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_twoSubgroup_of_graph (hF : Nat.card F = 4) {r : ℕ} (hr : r = 2 
     (hHC : ∀ x, t * (ψ x : G) * t⁻¹ =
       ψ ((stdSL n F H 1 0 * stdSL n F C 1 1 * (stdSL n F H 1 0)⁻¹) x)) :
     ∃ Q ≤ K ⊓ centralizer ({t} : Set G), IsPGroup 2 Q ∧ Nat.card F ^ (r * r) ≤ Nat.card Q := by
-  have := charP_two_of_card_four hF
+  have := MatrixExtension.four_charP hF
   obtain ⟨Q₀, hfix, h2, hcard⟩ := exists_twoSubgroup_fixed_graph hr hn C hC
   have hQ₁ : ∀ x ∈ Q₀.map (stdSL n F H 1 0).toMonoidHom,
       (stdSL n F H 1 0 * stdSL n F C 1 1 * (stdSL n F H 1 0)⁻¹) x = x := by

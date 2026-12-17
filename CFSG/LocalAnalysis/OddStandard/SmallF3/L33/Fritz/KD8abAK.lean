@@ -35,10 +35,10 @@ theorem not_conjTo_of_QC {x : MA} (hx : MA.inQC x = true) : ¬ ConjTo t (H.ι x)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   have hE0 : ∀ e ∈ S.E0 S.y S.k,
       e ∈ S.Q0 S.y S.k H.G.D₁.w₁ H.G.D₁.w₂ ⊔ H.G.D₁.C₁ :=
-    fun e he => mem_sup_left (H.G.V₁.E0_le_Q0 he)
+    fun e he => Subgroup.mem_sup_left (H.G.V₁.E0_le_Q0 he)
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [H.ι_w₂]; exact mem_sup_left H.G.V₁.w₂_mem_Q0
-  · rw [H.ι_w₁]; exact mem_sup_left H.G.V₁.w₁N_mem_Q0
+  · rw [H.ι_w₂]; exact Subgroup.mem_sup_left H.G.V₁.w₂_mem_Q0
+  · rw [H.ι_w₁]; exact Subgroup.mem_sup_left H.G.V₁.w₁N_mem_Q0
   · rw [H.ι_v]; exact H.G.V₁.vN_mem_Q0C1 (H.G.P₁.option_of_elem H.h₁).1
   · rw [H.ι_z]; exact hE0 _ H.G.V₁.z_mem_E0
   · rw [H.ι_y]; exact hE0 _ H.G.V₁.yi_mem_E0
@@ -47,11 +47,11 @@ theorem not_conjTo_of_QC {x : MA} (hx : MA.inQC x = true) : ¬ ConjTo t (H.ι x)
 theorem not_conjTo_of_A2 {x : MA} (hx : inA2 x = true) : ¬ ConjTo t (H.ι x) := by
   set Q := S.Q0 (S.x * S.y) (S.z * S.k) H.G.D₂.w₁ H.G.D₂.w₂ ⊔ H.G.D₂.C₁ with hQ
   have hE0 : ∀ e ∈ S.E0 (S.x * S.y) (S.z * S.k), e ∈ Q :=
-    fun e he => mem_sup_left (H.G.V₂.E0_le_Q0 he)
+    fun e he => Subgroup.mem_sup_left (H.G.V₂.E0_le_Q0 he)
   have hzk : ∀ c ∈ (zpowers S.z ⊔ zpowers (S.z * S.k) : Subgroup X), c ∈ Q :=
     fun c hc => hE0 c (H.G.V₂.zk_le_E0 hc)
   have hw₂ : H.G.V₂.w₁c ∈ Q := by
-    rw [ISide.w₁c_of_elem _ H.h₂]; exact mem_sup_left H.G.V₂.w₁N_mem_Q0
+    rw [ISide.w₁c_of_elem _ H.h₂]; exact Subgroup.mem_sup_left H.G.V₂.w₁N_mem_Q0
   have hw : H.G.V₁.w₁c ∈ Q := by
     obtain ⟨c, hc, hw⟩ := H.G.P₁.exists_w₁W_same (H.h₁.trans H.h₂.symm)
     change H.G.V₁.w₁c = H.G.V₂.w₁c * c at hw

@@ -6,6 +6,9 @@ public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.Abel
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.BigOperators.RingEquiv
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,10 +17,6 @@ namespace CFSG.SeitzReduction.RankOne
 namespace SixNineCount
 
 open Finset
-
-theorem pow_eq_pow_mod_of_pow_eq_one {M : Type*} [Monoid M] {x : M} {l : ℕ} (hx : x ^ l = 1)
-    (n : ℕ) : x ^ n = x ^ (n % l) := by
-  conv_lhs => rw [← Nat.div_add_mod n l, pow_add, pow_mul, hx, one_pow, one_mul]
 
 theorem sum_range_mul_mod {M : Type*} [AddCommMonoid M] (f : ℕ → M) {l i : ℕ}
     (hcop : Nat.Coprime l i) :
@@ -51,12 +50,6 @@ theorem sum_range_pow_mul {R : Type*} [Semiring R] {a : R} {l : ℕ} (hl : l.Pri
   have h := sum_range_mul_mod (fun k => a ^ k) hcop
   rw [← h]
   exact sum_congr rfl fun j _ => pow_eq_pow_mod_of_pow_eq_one ha _
-
-theorem mul_geom_sum_eq_of_pow_eq_one {R : Type*} [Ring R] {x : R} {n : ℕ} (hx : x ^ n = 1) :
-    x * ∑ i ∈ range n, x ^ i = ∑ i ∈ range n, x ^ i := by
-  have h := mul_geom_sum x n
-  rw [hx, sub_self, sub_mul, one_mul, sub_eq_zero] at h
-  exact h
 
 theorem sum_geom_sum_mul_pow {R : Type*} [Ring R] {a b : R} (hab : Commute a b) {l : ℕ}
     (hl : l.Prime) (ha : a ^ l = 1) :
@@ -98,22 +91,12 @@ theorem eq_one_of_geom_sum_eq_zero {R : Type*} [Ring R] (h2 : (2 : R) = 0) {a b 
     at hid
   have hS : ∑ i ∈ range l, a ^ i = 1 := (add_neg_eq_zero.mp hid.symm).symm
   calc a = a * ∑ i ∈ range l, a ^ i := by rw [hS, mul_one]
-    _ = ∑ i ∈ range l, a ^ i := mul_geom_sum_eq_of_pow_eq_one ha
+    _ = ∑ i ∈ range l, a ^ i := self_mul_geom_sum ha
     _ = 1 := hS
 
 section Section
 
 variable {V : Type*} [AddCommGroup V]
-
-theorem odd_nsmul_eq (hV : ∀ v : V, v + v = 0) {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, one_nsmul, mul_comm, mul_nsmul, two_nsmul, hV]
-  simp
-
-theorem two_eq_zero_end (hV : ∀ v : V, v + v = 0) : (2 : AddMonoid.End V) = 0 := by
-  ext v
-  rw [AddMonoid.End.ofNat_apply, two_nsmul, hV]
-  rfl
 
 theorem pow_apply_mem {f : AddMonoid.End V} {W : AddSubgroup V} (hf : ∀ w ∈ W, f w ∈ W)
     (n : ℕ) : ∀ w ∈ W, (f ^ n) w ∈ W := by
@@ -144,7 +127,7 @@ theorem geom_sum_apply_mem_of_free {g : AddMonoid.End V} {n : ℕ} (hg : g ^ n =
   apply hfree _ (sum_apply_mem _ (fun i _ => pow_apply_mem hg₂ i) w hw)
   have e : g ((∑ i ∈ range n, g ^ i) w) = (∑ i ∈ range n, g ^ i) w := by
     change (g * ∑ i ∈ range n, g ^ i) w = _
-    rw [mul_geom_sum_eq_of_pow_eq_one hg]
+    rw [self_mul_geom_sum hg]
   rw [e, sub_self]
   exact W₁.zero_mem
 
@@ -172,7 +155,7 @@ theorem sub_mem_of_free (hV : ∀ v : V, v + v = 0) {a b : AddMonoid.End V} (hab
   have e1 : ((l : AddMonoid.End V) + (∑ i ∈ range l, b ^ i - 1) * ∑ i ∈ range l, a ^ i) w =
       l • w + ((∑ i ∈ range l, b ^ i) ((∑ i ∈ range l, a ^ i) w) -
         (∑ i ∈ range l, a ^ i) w) := rfl
-  rw [e1, odd_nsmul_eq hV (hl.odd_of_ne_two hl2)] at hL
+  rw [e1, nsmul_odd_eq hV (hl.odd_of_ne_two hl2)] at hL
   have hw1 : w - (∑ i ∈ range l, a ^ i) w ∈ W₁ := by
     have h3 := W₁.sub_mem hL hSb
     have e2 : w + ((∑ i ∈ range l, b ^ i) ((∑ i ∈ range l, a ^ i) w) -
@@ -181,7 +164,7 @@ theorem sub_mem_of_free (hV : ∀ v : V, v + v = 0) {a b : AddMonoid.End V} (hab
     rwa [e2] at h3
   have hfix : a ((∑ i ∈ range l, a ^ i) w) = (∑ i ∈ range l, a ^ i) w := by
     change (a * ∑ i ∈ range l, a ^ i) w = _
-    rw [mul_geom_sum_eq_of_pow_eq_one ha]
+    rw [self_mul_geom_sum ha]
   have e3 : a w - w = a (w - (∑ i ∈ range l, a ^ i) w) - (w - (∑ i ∈ range l, a ^ i) w) := by
     rw [map_sub, hfix]
     abel

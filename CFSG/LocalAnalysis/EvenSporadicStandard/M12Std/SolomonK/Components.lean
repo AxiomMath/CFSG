@@ -28,7 +28,7 @@ theorem exists_component (hP : P12Facts) (hK : SolomonA12HypK K) :
     eq_bot_of_normal_isPGroup hP hK (Q := pCore 2 K) inferInstance pCore_isPGroup
   have hodd_bot : oddCore K = ⊥ :=
     hK.fusionSimple.1 (oddCore K) (CFSG.oddCore_normal (G := K))
-      (CFSG.ABGLocalTools.odd_card_oddCore (H := K))
+      (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := K))
   have hfit_bot : fittingSubgroup K = ⊥ := by
     have hle := CFSG.WholeGroup.fittingSubgroup_le_pCore_two_sup_oddCore (G := K)
     rw [hpCore_bot, hodd_bot, bot_sup_eq] at hle

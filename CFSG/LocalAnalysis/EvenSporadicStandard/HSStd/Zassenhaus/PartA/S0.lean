@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSSpecial
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Misc.Perm.HS100.S0Glue
 
 public section
 
@@ -16,7 +18,7 @@ theorem s0 :
   intro G _ _ L t E W z hb
   obtain ⟨T₀, hzP, hstd⟩ := zas_std_Q_explicit
   obtain ⟨-, hL, -⟩ := hb.setting
-  have hLcard : Nat.card ↥L = 44352000 := card_eq_of_isSporadic_hs hL
+  have hLcard : Nat.card ↥L = 44352000 := Outer.card_of_hs hL
   obtain ⟨e₀⟩ := hL
   let σ : ↥L ≃* ↥hs100P := (e₀ : ↥L ≃* NativeSporadic.HS).trans hs100Equiv
   have hY : IsSporadic ↥hs100P .HS := ⟨hs100Equiv.symm⟩
@@ -42,7 +44,7 @@ theorem s0 :
       exact hz1 (congrArg Subtype.val h)
   have hcz' : Nat.card ↥(centralizer ({z'} : Set ↥L)) = 7680 :=
     (card_cent_L z').trans hb.z_class
-  have hcert := Certificates.certificate117041
+  have hcert := CertificateChecks.KernelMisc.HS100.S0.s0OK_true
   obtain ⟨hbs, hcl, -, -, -, -⟩ := s0_parts hcert
   obtain ⟨-, -, hZP, hZ2, hZ1, -⟩ := basic_spec hbs
   obtain ⟨hcZ, -, -, -, -⟩ := classes_spec hbs hcl
@@ -56,7 +58,7 @@ theorem s0 :
     · intro h
       exact hZ1 (congrArg Subtype.val h)
   have hcz₀ : Nat.card ↥(centralizer ({z₀} : Set ↥hs100P)) = 7680 :=
-    (s0_card_cent_subtype hs100P z₀).trans hcZ
+    (card_centralizer_subgroup hs100P z₀).trans hcZ
   have hσz2 : orderOf (σ z') = 2 := by rw [MulEquiv.orderOf_eq]; exact hzord
   obtain ⟨c, hc⟩ := isConj_iff.1 (isConj_of_card_centralizer_eq_hs hY (σ z') z₀ hσz2 hz₀2
     ((card_centralizer_equiv σ z').trans (hcz'.trans hcz₀.symm)))

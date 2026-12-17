@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExcTw
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2CubeIdxRoots
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2Inner
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgLinear
+import CFSG.Mathlib.Algebra.Module.NatInt
 
 public section
 
@@ -17,25 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 variable {τ : Tag} {M : Type*}
   [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
 
-private theorem rootReflection_smul_mem_componentRoots_kd264e6 {γ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ kernelRoots χ) {i : KernelComponent χ} {δ : Fin τ.rank → ℤ}
-    (hδ : δ ∈ componentRoots χ i) : rootReflection γ • δ ∈ componentRoots χ i := by
-  by_cases h0 : iform γ δ = 0
-  · rw [rootReflection_smul_of_iform_eq_zero hγ.1 h0]
-    exact hδ
-  · have hk : rootReflection γ • δ ∈ kernelRoots χ :=
-      smul_mem_kernelRoots (rootReflection_mem_charStabilizer hγ) hδ.1
-    have h1 : iform (rootReflection γ • δ) γ ≠ 0 := by
-      have e := iform_smul (rootReflection γ) δ γ
-      rw [rootReflection_smul_self hγ.1, ← neg_one_smul ℤ γ, iform_smul_right] at e
-      intro h
-      apply h0
-      rw [iform_comm, ← e, h, mul_zero]
-    refine ⟨hk, ?_⟩
-    have e1 : (⟦⟨_, hk⟩⟧ : KernelComponent χ) = ⟦⟨γ, hγ⟩⟧ := mk_eq_of_iform_ne_zero h1
-    have e2 : (⟦⟨γ, hγ⟩⟧ : KernelComponent χ) = ⟦⟨δ, hδ.1⟩⟧ := mk_eq_of_iform_ne_zero h0
-    exact e1.trans (e2.trans hδ.2)
-
 private theorem image_componentRoots_of_mem_kernelWeylGroup_kd264e6 {u : WeylGroup τ}
     (hu : u ∈ kernelWeylGroup χ) (i : KernelComponent χ) :
     (fun α => u • α) '' componentRoots χ i = componentRoots χ i := by
@@ -45,9 +27,9 @@ private theorem image_componentRoots_of_mem_kernelWeylGroup_kd264e6 {u : WeylGro
     rw [conj_simple_eq_rootReflection]
     refine Set.Subset.antisymm ?_ fun δ hδ => ?_
     · rintro _ ⟨δ, hδ, rfl⟩
-      exact rootReflection_smul_mem_componentRoots_kd264e6 hα hδ
+      exact StandardType.SCFourCover.rootReflection_smul_mem_componentRoots_classStab hα hδ
     · refine ⟨rootReflection (w • (Pi.single j 1 : Fin τ.rank → ℤ)) • δ,
-        rootReflection_smul_mem_componentRoots_kd264e6 hα hδ, ?_⟩
+        StandardType.SCFourCover.rootReflection_smul_mem_componentRoots_classStab hα hδ, ?_⟩
       simp only [smul_smul, rootReflection_mul_self hα.1, one_smul]
   | one => simp
   | mul x y _ _ hx hy =>
@@ -119,23 +101,6 @@ private theorem a2_factC_kd264e6 : ∀ s ∈ a2T_kd264e6, ∀ s' ∈ a2T_kd264e6
     s = s' := by
   decide +kernel
 
-private theorem smul_eq_of_sq_kd264e6 {G X : Type*} [Group G] [MulAction G X] {u : G} {n : ℕ}
-    (hn : Odd n) (hu : u ^ n = 1) {x : X} (h2 : (u * u) • x = x) : u • x = x := by
-  obtain ⟨m, rfl⟩ := hn
-  have hm : (u * u) ^ m • x = x :=
-    (MulAction.stabilizer G x).pow_mem (MulAction.mem_stabilizer_iff.2 h2) m
-  have e : u ^ (2 * m + 1) = u * (u * u) ^ m := by rw [pow_succ', pow_mul, sq]
-  have h := congrArg (fun g : G => g • x) hu
-  simp only [e, mul_smul, hm, one_smul] at h
-  exact h
-
-private theorem fix_of_pair_kd264e6 {G X : Type*} [Group G] [MulAction G X] {u : G} {n : ℕ}
-    (hn : Odd n) (hu : u ^ n = 1) {x y : X} (hx : u • x = x ∨ u • x = y)
-    (hy : u • x = y → u • y = x) : u • x = x := by
-  rcases hx with h | h
-  · exact h
-  · exact smul_eq_of_sq_kd264e6 hn hu (by rw [mul_smul, h, hy h])
-
 private theorem fix_two_of_fix_one_kd264e6 {G X : Type*} [Group G] [MulAction G X] {u : G}
     {n : ℕ} (hn : Odd n) (hun : u ^ n = 1) {a b c : X} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hb : u • b = a ∨ u • b = b ∨ u • b = c) (hc : u • c = a ∨ u • c = b ∨ u • c = c)
@@ -150,7 +115,7 @@ private theorem fix_two_of_fix_one_kd264e6 {G X : Type*} [Group G] [MulAction G 
   · exfalso
     rcases hc with hc | hc | hc
     · exact absurd (smul_left_cancel u (hc.trans ha.symm)) (Ne.symm hac)
-    · have h := smul_eq_of_sq_kd264e6 hn hun (x := b) (by rw [mul_smul, hb, hc])
+    · have h := a2idxW_smul_eq_of_sq hn hun (x := b) (by rw [mul_smul, hb, hc])
       exact hbc (h.symm.trans hb)
     · exact hbc (smul_left_cancel u (hb.trans hc.symm))
 
@@ -212,7 +177,7 @@ private theorem a2_eq_one_kd264e6 {u : WeylGroup Tag.E6} {n : ℕ} (hn : Odd n) 
     rcases a2_pair_kd264e6 x hx with hxT | ⟨y, hy, hxyT, huniq⟩
     · exact hfixT x hxT
     · have hsum : u • x + u • y = x + y := by rw [← smul_add, hfixT _ hxyT]
-      refine fix_of_pair_kd264e6 hn hun (y := y) (huniq _ (hP x hx) _ (hP y hy) hsum) fun h => ?_
+      refine HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.a2idxW_fix_of_pair hn hun (y := y) (huniq _ (hP x hx) _ (hP y hy) hsum) fun h => ?_
       rw [h] at hsum
       exact add_left_cancel (hsum.trans (add_comm x y))
   refine ext_single fun i => ?_
@@ -267,29 +232,19 @@ private theorem a2_align_kd264e6 {L : Type} [Field L] {ta : Fin Tag.E6.rank → 
       rw [smul_neg, smul_inv_smul, height_neg] at h'
       linarith
 
-private theorem iform_neg_left_kd264e6 (x y : Fin Tag.E6.rank → ℤ) :
-    iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left]
-  ring
-
-private theorem iform_neg_right_kd264e6 (x y : Fin Tag.E6.rank → ℤ) :
-    iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
 private theorem iform_sign_kd264e6 (z x s : Fin Tag.E6.rank → ℤ) (h : z = x ∨ z = -x) :
     (iform z s = 0 ↔ iform x s = 0) := by
   rcases h with rfl | rfl
   · exact Iff.rfl
-  · rw [iform_neg_left_kd264e6, neg_eq_zero]
+  · rw [StandardType.TableCRes.iform_neg_left_E6, neg_eq_zero]
 
 private theorem iform_sign2_kd264e6 (z x z' y : Fin Tag.E6.rank → ℤ) (h : z = x ∨ z = -x)
     (h' : z' = y ∨ z' = -y) : (iform z z' = 0 ↔ iform x y = 0) := by
   rcases h with rfl | rfl <;> rcases h' with rfl | rfl
   · exact Iff.rfl
-  · rw [iform_neg_right_kd264e6, neg_eq_zero]
-  · rw [iform_neg_left_kd264e6, neg_eq_zero]
-  · rw [iform_neg_left_kd264e6, iform_neg_right_kd264e6, neg_neg]
+  · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, neg_eq_zero]
+  · rw [StandardType.TableCRes.iform_neg_left_E6, neg_eq_zero]
+  · rw [StandardType.TableCRes.iform_neg_left_E6, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, neg_neg]
 
 
 theorem mem_kernelReflectionGroup_of_mapsTo_a2CubeClass {L : Type} [Field L]

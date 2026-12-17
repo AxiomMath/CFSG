@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TZCount
 public import CFSG.ClassicalInvolution.Q3.Q3TIYAtT
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -109,7 +110,7 @@ theorem eq_top_of_layers3 (hconn : RouteD.DeltaConnected (conjClass3 K))
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=
     fun N hN hNT => hT.comm_T N hN hNT
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, isSubnormal_le hKcls.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, Open.IsSubnormal.le hKcls.subnormal⟩
   have hKH : K ≤ H := (le_centralizingLayer hKz).trans hYz
   have hJH : J ≤ H := (le_centralizingLayer hJ).trans hYz
   have hneighK : ∀ L ∈ conjClass3 K, L ≠ K → Commutes K L →
@@ -149,7 +150,7 @@ theorem false_of_normalizes3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y 
     (h : ∀ N ∈ centralizingMembers (conjClass3 K) {t}, N ≠ J → N ≠ A.J₂ →
       N ≤ normX3 K T z) : False := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hJΦ : J ∈ phi3 K T z := ⟨hJ, hJK, hJT⟩
   have hJ₂Φ : A.J₂ ∈ phi3 K T z := ⟨A.hJ₂z, A.hJ₂K, A.hJ₂T⟩
   have hΦX : ∀ N ∈ phi3 K T z, N ≤ normX3 K T z := fun N hN =>

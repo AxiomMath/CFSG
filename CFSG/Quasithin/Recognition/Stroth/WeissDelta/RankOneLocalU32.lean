@@ -301,7 +301,7 @@ theorem exists_psu3_isotropicModel {X Ω : Type} [Group X] [Finite X] [Fintype �
     exact Iff.rfl
   have hstabN : (MulAction.stabilizer ↥N ω₀).map eN.toMonoidHom =
       MulAction.stabilizer G (eN x₀ • α) := by
-    rw [← hstab_sub ω₀, hx₀, UnitaryPointStructure.map_conj_map eN B' x₀, hB'map,
+    rw [← hstab_sub ω₀, hx₀, map_conj_map_equiv eN B' x₀, hB'map,
       hUP.eq_stabilizer]
     exact (MulAction.stabilizer_smul_eq_stabilizer_map_conj (eN x₀) α).symm
   obtain ⟨φ₀, hφ₀⟩ :=

@@ -23,8 +23,8 @@ theorem surjective_comap_of_isOpenMap {k R B : Type} [Field k] [IsAlgClosed k] [
   obtain ⟨x, rfl⟩ := hsurj y
   have hmem : (⟨m, hm.isPrime⟩ : PrimeSpectrum R) ∈
       Set.range (PrimeSpectrum.comap (φ : R →+* B)) := by
-    refine ⟨⟨RingHom.ker x, RingHom.ker_isPrime x⟩, PrimeSpectrum.ext ?_⟩
-    change Ideal.comap (φ : R →+* B) (RingHom.ker x) = m
+    refine ⟨⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime x.toRingHom⟩, PrimeSpectrum.ext ?_⟩
+    change Ideal.comap (φ : R →+* B) (RingHom.ker x.toRingHom) = m
     rw [← hy]
     ext r
     simp [RingHom.mem_ker]

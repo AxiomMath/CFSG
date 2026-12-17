@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ6O4d
 public import CFSG.Quasithin.Vol2.Ch10SecQ6Rk
 public import CFSG.Quasithin.Vol2.Ch10SecQ6O4b
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -69,7 +70,7 @@ theorem eq_one_of_centralizes_herm [CharP F 2] [Finite F] {n : ℕ} (hF : Nat.ca
       have := congrFun (congrFun (hw₁.symm.trans h2) 0) 0
       simpa using this
     rw [hl] at h3
-    exact eq_one_of_sq_eq_one_char_two (by rw [sq]; exact h3.symm)
+    exact eq_one_of_sq_eq_one (by rw [sq]; exact h3.symm)
   have hew1 : e w₁ = w₁ := hinj (by rw [hμ, hμ1, hw₁])
   have hfixc : ∀ c, sig n c = c → ∃ w, Ψ w = !![c, 0; 0, 0] ∧ e w = w := by
     intro c hc

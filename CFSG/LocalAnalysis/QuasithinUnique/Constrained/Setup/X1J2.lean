@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Pipe
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2Tab
+import CFSG.Shared.Certificates.Kernel.LocalQTPipeSound
 
 public section
 

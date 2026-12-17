@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherProjective
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGaussian
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 

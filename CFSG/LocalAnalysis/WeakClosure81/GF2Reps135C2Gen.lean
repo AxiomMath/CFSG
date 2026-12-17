@@ -9,24 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
-theorem w135c2_fixV_eq_bot {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
-    (hirr : IsIrrOn L ⊤ ⊥) (hL : L ≠ ⊥) : fixV L = ⊥ := by
-  obtain ⟨-, -, -, hJ⟩ := hirr
-  have hst : StableUnder L (fixV L) := fun x hx u hu => by
-    rw [hu x hx]; exact hu
-  rcases hJ (fixV L) hst bot_le le_top with h | h
-  · exact h
-  · exfalso
-    apply hL
-    rw [eq_bot_iff]
-    intro g hg
-    have : ∀ w, g w = w := fun w => by
-      have : w ∈ fixV L := by rw [h]; trivial
-      exact this g hg
-    rw [Subgroup.mem_bot]
-    ext w
-    simpa using this w
-
 theorem w135c2_card_le_of_generation (W : Type) [CommGroup W] [Finite W]
     (h2 : ∀ w : W, w ^ 2 = 1) (L : Subgroup (MulAut W)) (hirr : IsIrrOn L ⊤ ⊥) (hL : L ≠ ⊥)
     (T : Finset (MulAut W)) (hT : L ≤ Subgroup.closure (T : Set (MulAut W))) (c : ℕ)
@@ -47,7 +29,7 @@ theorem w135c2_card_le_of_generation (W : Type) [CommGroup W] [Finite W]
     exact Nat.pow_le_pow_right (by norm_num) this
   let f : T → Subgroup W := fun x => fixV (Subgroup.zpowers x.1)
   have hbot : (⨅ x : T, f x) = ⊥ := by
-    rw [eq_bot_iff, ← w135c2_fixV_eq_bot hirr hL]
+    rw [eq_bot_iff, ← W115.w115_fixV_eq_bot_of_isIrrOn hirr hL]
     intro v hv g hg
     have hv' : ∀ x : T, x.1 v = v := fun x => by
       have := (Subgroup.mem_iInf.1 hv) x
@@ -89,7 +71,7 @@ private theorem w135c2_fixV_conj {W : Type} [CommGroup W] (g x : MulAut W) :
     intro u t
     rw [show u ∈ fixV (Subgroup.zpowers t) ↔
         Subgroup.zpowers t ≤ MulAction.stabilizer (MulAut W) u by
-      simp only [mem_fixV, _root_.IsConcreteLE.le_iff, MulAction.mem_stabilizer_iff, MulAut.smul_def]]
+      simp only [mem_fixV, _root_.IsMemLE.le_iff_mem_imp_mem, MulAction.mem_stabilizer_iff, MulAut.smul_def]]
     rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, MulAut.smul_def]
   constructor
   · intro hv

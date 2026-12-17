@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
 public import CFSG.CharacterTheory.Semidihedral.Principal.NormalPrimeInversionInvolutionSum
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionPrincipalTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -144,18 +145,18 @@ theorem normal_prime_dihedral_eight_small_alternating_quotient_involution_counts
   have hodd : Odd (Nat.card W) := by
     rw [hW]
     exact hp.odd_of_ne_two (by omega)
-  have hWK : W ≤ K := CyclicInversion.le_centralizer_of_isCyclic W
+  have hWK : W ≤ K := le_centralizer_self_of_cyclic W
   obtain ⟨P2, ⟨eP2⟩⟩ := hdihedral
   obtain ⟨ψ⟩ := hquot
   have hperm : ∃ σH : H →* Equiv.Perm (Fin d), Function.Surjective σH ∧
       (∀ h, σH h = 1 ↔ h ∈ W) ∧ ∀ h, h ∈ K ↔ σH h ∈ alternatingGroup (Fin d) := by
     rcases hd with rfl | rfl
     · exact CyclicAlternatingFive.exists_perm_hom W (by norm_num) CyclicSymmetricFour.autEquiv
-        CyclicSymmetricFour.autEquiv_apply CyclicSymmetricFour.alternating_eq_one_of_forall_commute
+        CyclicSymmetricFour.autEquiv_apply alt_four_center
         hodd hWK hindex ψ P2 eP2
     · exact CyclicAlternatingFive.exists_perm_hom W (by norm_num) CyclicAlternatingFive.autEquiv
         CyclicAlternatingFive.autEquiv_apply
-        CyclicAlternatingFive.alternating_eq_one_of_forall_commute hodd hWK hindex ψ P2 eP2
+        alternatingGroup_five_center hodd hWK hindex ψ P2 eP2
   obtain ⟨σH, hσsurj, hσker, hσK⟩ := hperm
   have hkerW : W = σH.ker := by
     ext h
@@ -170,7 +171,7 @@ theorem normal_prime_dihedral_eight_small_alternating_quotient_involution_counts
     · refine ⟨fun _ => ?_, fun h => absurd h (by norm_num)⟩
       obtain ⟨basis0⟩ := finiteIrreducibleCharacterBasis_exists (G := H)
       obtain ⟨principal0, hprincipal0⟩ :=
-        finiteIrreducibleCharacterBasis_exists_principal_label basis0
+        FiveKernel.exists_principal_label basis0
       obtain ⟨J, -, -, -, hJK, -, -, hsup, hinf, hcomm, -, -, -, -, -, -, -, -, -, hKc, hHc, hJ3,
           hout, -⟩ := cyclic_prime_power_A4_centralizer_inversion_normalizer_sign_S4_column_sum ℓ
         (by omega) 1 W (by rw [hW, pow_one]) hindex ⟨ψ⟩ ⟨P2, ⟨eP2⟩⟩ basis0 principal0
@@ -209,7 +210,7 @@ theorem normal_prime_dihedral_eight_small_alternating_quotient_involution_counts
       split_ifs
       · exact CyclicSymmetricFour.prime_not_dvd_twenty_four (by omega)
       · exact prime_not_dvd_one_twenty hℓ
-    rw [hHcard, Nat.factorization_mul (by split_ifs <;> norm_num) hp.ne_zero, Finsupp.add_apply,
+    rw [hHcard, Nat.factorization_mul (by split_ifs <;> norm_num) hp.ne_zero, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnd, Nat.Prime.factorization_self hp, zero_add, pow_one,
       hW]
   let Wsyl : Sylow ℓ H := Sylow.ofCard W hsylow

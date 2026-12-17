@@ -12,24 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem card_centralizer_conj (w f : G) :
-    Nat.card (centralizer ({w * f * w⁻¹} : Set G)) = Nat.card (centralizer ({f} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨w⁻¹ * c * w, ?_⟩
-      invFun := fun c => ⟨w * c * w⁻¹, ?_⟩
-      left_inv := fun c => Subtype.ext (by dsimp only; group)
-      right_inv := fun c => Subtype.ext (by dsimp only; group) }
-  · have h := mem_centralizer_singleton_iff.1 c.2
-    rw [mem_centralizer_singleton_iff]
-    calc w⁻¹ * c * w * f = w⁻¹ * (c * (w * f * w⁻¹)) * w := by group
-      _ = w⁻¹ * ((w * f * w⁻¹) * c) * w := by rw [h]
-      _ = f * (w⁻¹ * c * w) := by group
-  · have h := mem_centralizer_singleton_iff.1 c.2
-    rw [mem_centralizer_singleton_iff]
-    calc w * c * w⁻¹ * (w * f * w⁻¹) = w * (c * f) * w⁻¹ := by group
-      _ = w * (f * c) * w⁻¹ := by rw [h]
-      _ = w * f * w⁻¹ * (w * c * w⁻¹) := by group
-
 theorem card_inf_centralizer_conj {C : Subgroup G} {x : G} (hx : x ∈ normalizer (C : Set G))
     (M : Set G) :
     Nat.card ↥(C ⊓ centralizer ((fun m => x * m * x⁻¹) '' M)) =
@@ -78,14 +60,6 @@ theorem inf_centralizer_mul {C : Subgroup G} (hCab : ∀ c ∈ C, ∀ d ∈ C, c
       _ = y * (d * c) := by group
       _ = y * (c * d) := by rw [hdc]
       _ = y * c * d := by group
-
-theorem card_sup_dvd_of_commute {H K : Subgroup G} (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card ↥(H ⊔ K) ∣ Nat.card H * Nat.card K := by
-  have hc : ∀ (h : H) (k : K), Commute (H.subtype h) (K.subtype k) := fun h k => hHK h h.2 k k.2
-  have hr := MonoidHom.noncommCoprod_range H.subtype K.subtype hc
-  rw [range_subtype, range_subtype] at hr
-  rw [← Nat.card_prod, ← hr]
-  exact Subgroup.card_range_dvd _
 
 theorem mem_fixedPoints_zpowers_iff {α : Type*} [MulAction G α] {z : G} {a : α} :
     a ∈ MulAction.fixedPoints (zpowers z) α ↔ z • a = a := by
@@ -218,7 +192,7 @@ theorem not_two_dvd_index_normalizer [Finite G] {C : Subgroup G}
       rw [subgroupOf_eq_top] at h
       exact hlt.ne' (le_antisymm h hPP')
     obtain ⟨g, hgN, hgP⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
     have hgP' : ∀ p ∈ P, (g : G) * p * (g : G)⁻¹ ∈ P := by
       intro p hp
       have h1 := (mem_set_normalizer_iff.1 hgN ⟨p, hPP' hp⟩).1 (mem_subgroupOf.2 hp)

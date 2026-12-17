@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEResSLWeyl
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -303,21 +304,21 @@ private lemma hmbSL_coe_tv {m : ℕ} {p q : Fin (m + 1)} (hpq : p ≠ q) (c : Fl
   exact Matrix.SpecialLinearGroup.transvection_coe hpq c
 
 private lemma hmbSL_diagGL_inv_coe {m : ℕ} (χ : Fin (m + 1) → Fldˣ) :
-    (((TauCeti.diagGL χ : GL (Fin (m + 1)) Fld)) :
+    (((Matrix.GeneralLinearGroup.diagonal χ : GL (Fin (m + 1)) Fld)) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) Fld)⁻¹ =
       Matrix.diagonal (fun i => ((χ i : Fld))⁻¹) := by
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   apply Matrix.inv_eq_right_inv
   rw [Matrix.diagonal_mul_diagonal]
   exact Matrix.diagonal_eq_one.mpr (funext (fun i => mul_inv_cancel₀ (Units.ne_zero (χ i))))
 
 private lemma hmbSL_diagGL_conj_tv {m : ℕ} (χ : Fin (m + 1) → Fldˣ)
     {p q : Fin (m + 1)} (hpq : p ≠ q) (c : Fld) :
-    hmbSL_conjGL (TauCeti.diagGL χ) (tv Fld p q c) =
+    hmbSL_conjGL (Matrix.GeneralLinearGroup.diagonal χ) (tv Fld p q c) =
       tv Fld p q ((χ p : Fld) * c * ((χ q : Fld))⁻¹) := by
   apply Subtype.ext
   rw [hmbSL_conjGL_coe, hmbSL_coe_tv hpq c, hmbSL_coe_tv hpq _,
-    Matrix.GeneralLinearGroup.coe_inv, hmbSL_diagGL_inv_coe, TauCeti.diagGL_coe,
+    Matrix.GeneralLinearGroup.coe_inv, hmbSL_diagGL_inv_coe, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     TauCeti.diagonal_mul_transvection_mul_diagonal (fun a =>
       mul_inv_cancel₀ (Units.ne_zero (χ a)))]
 
@@ -344,11 +345,11 @@ private theorem hmbSL_torus_gen {M : ChevModel2 D n H Fld} {m : ℕ} (L : SLPath
   classical
   let E : Fin (m + 1) → ℤ := fun p => coroot D.cartan i (pathRoot L.e 0 p)
   let χ : Fin (m + 1) → Fldˣ := fun p => u ^ (-(E p))
-  let Dt : GL (Fin (m + 1)) Fld := TauCeti.diagGL χ
+  let Dt : GL (Fin (m + 1)) Fld := Matrix.GeneralLinearGroup.diagonal χ
   refine ⟨Dt, ?_, ?_⟩
   · intro p q hpq
     rw [show (Dt : Matrix (Fin (m + 1)) (Fin (m + 1)) Fld) =
-      Matrix.diagonal (fun i => (χ i : Fld)) from TauCeti.diagGL_coe χ]
+      Matrix.diagonal (fun i => (χ i : Fld)) from Matrix.GeneralLinearGroup.coe_diagonal_apply χ]
     exact Matrix.diagonal_apply_ne _ hpq
   · intro A
     let F : SpecialLinearGroup (Fin (m + 1)) Fld →* K :=

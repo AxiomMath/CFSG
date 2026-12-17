@@ -43,7 +43,7 @@ theorem span_spanIdx :
     intro s
     have hs' : s.val < spanIdx.size := by rw [hs]; exact s.2
     rw [hB, getElem!_pos _ s.val (by rw [Array.size_map]; exact hs'), Array.getElem_map,
-      ← getElem!_pos spanIdx s.val hs', wtArr_get (spanIdx_lt s)]
+      ← getElem!_pos spanIdx s.val hs', CFSG.SmithL6.Kernel.wtArr_get (spanIdx_lt s)]
     rfl
   rw [eq_top_iff]
   rintro v -

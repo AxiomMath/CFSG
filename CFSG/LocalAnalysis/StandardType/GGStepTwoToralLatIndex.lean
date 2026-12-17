@@ -306,13 +306,6 @@ theorem latChar_permEndo (π : Equiv.Perm (Fin N)) (g : Fin N → ZMod p) (α : 
   rw [← Equiv.sum_comp π (fun i => (α i : ZMod p) * g (π.symm i))]
   simp
 
-theorem latPerm_single (π : Equiv.Perm (Fin N)) (j : Fin N) :
-    latPerm π (Pi.single j (1 : ℤ)) = Pi.single (π j) 1 := by
-  funext i
-  simp only [latPerm, Pi.single_apply]
-  congr 1
-  exact propext (by rw [Equiv.symm_apply_eq])
-
 theorem latCorootZ_latPerm {S : Matrix (Fin N) (Fin N) ℤ} {π : Equiv.Perm (Fin N)}
     (hGram : ∀ α β, latGram S (latPerm π α) (latPerm π β) = latGram S α β)
     (α : Fin N → ℤ) :
@@ -320,7 +313,7 @@ theorem latCorootZ_latPerm {S : Matrix (Fin N) (Fin N) ℤ} {π : Equiv.Perm (Fi
   funext i
   simp only [latCorootZ]
   have h1 : (Pi.single i (1 : ℤ) : Fin N → ℤ) = latPerm π (Pi.single (π.symm i) 1) := by
-    rw [latPerm_single, Equiv.apply_symm_apply]
+    rw [latPerm_single_eq, Equiv.apply_symm_apply]
   rw [h1, hGram, hGram]
 
 theorem latPerm_symm_mem {π : Equiv.Perm (Fin N)} {O : Set (Fin N → ℤ)} (hfin : O.Finite)
@@ -475,31 +468,6 @@ theorem weylCoactMat_rootReflection {τ : Tag} {α : Fin τ.rank → ℤ} (hα :
   rw [h2, Finset.sum_mul]
   congr 1
   exact Finset.sum_congr rfl fun k _ => by ring
-
-theorem sum_mul_corootPair_single {τ : Tag} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    ∑ i, α i * corootPair α (Pi.single i 1 : Fin τ.rank → ℤ) = 2 := by
-  have hpos := iform_self_pos_of_isRoot hα
-  have hα' : α = ∑ i, α i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  have hsum : iform α α = ∑ i, α i * iform α (Pi.single i 1) := by
-    calc iform α α = iform α (∑ i, α i • (Pi.single i 1 : Fin τ.rank → ℤ)) :=
-          congrArg (iform α) hα'
-      _ = ∑ i, α i * iform α (Pi.single i 1) := by
-          rw [iform_finset_sum_right]
-          exact Finset.sum_congr rfl fun i _ => iform_smul_right _ _ _
-  have h : (∑ i, α i * corootPair α (Pi.single i 1 : Fin τ.rank → ℤ)) * iform α α =
-      2 * iform α α := by
-    rw [Finset.sum_mul]
-    calc ∑ i, α i * corootPair α (Pi.single i 1 : Fin τ.rank → ℤ) * iform α α
-        = ∑ i, α i * (corootPair α (Pi.single i 1 : Fin τ.rank → ℤ) * iform α α) :=
-          Finset.sum_congr rfl fun i _ => by ring
-      _ = ∑ i, α i * (2 * iform α (Pi.single i 1)) :=
-          Finset.sum_congr rfl fun i _ => by rw [corootPair_mul hα]
-      _ = 2 * iform α α := by
-          rw [hsum, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i _ => by ring
-  exact mul_right_cancel₀ hpos.ne' h
 
 end Cert
 

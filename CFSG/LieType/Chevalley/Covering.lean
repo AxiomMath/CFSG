@@ -1,6 +1,8 @@
 module
 
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -69,15 +71,6 @@ theorem H_le_B : D.H ≤ D.B := le_sup_left
 
 theorem U_le_B : D.U ≤ D.B := le_sup_right
 
-theorem le_normalizer_of_conj_mem {L K : Subgroup G}
-    (h : ∀ g ∈ L, ∀ x ∈ K, g * x * g⁻¹ ∈ K) : L ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem conj_mem_of_iSup {S : Φ → Prop} {K : Subgroup G} (g : G)
     (h : ∀ α, S α → ∀ x ∈ D.X α, g * x * g⁻¹ ∈ K) {x : G}
     (hx : x ∈ ⨆ (α : Φ) (_ : S α), D.X α) : g * x * g⁻¹ ∈ K := by
@@ -86,7 +79,7 @@ theorem conj_mem_of_iSup {S : Φ → Prop} {K : Subgroup G} (g : G)
   exact hle hx
 
 theorem H_le_normalizer_U : D.H ≤ Subgroup.normalizer (D.U : Set G) := by
-  refine le_normalizer_of_conj_mem fun g hg x hx => ?_
+  refine le_normalizer_of_forall_conj fun g hg x hx => ?_
   obtain ⟨k, hk, rfl⟩ := mem_H_iff.mp hg
   refine conj_mem_of_iSup _ (fun α hα y hy => ?_) hx
   have := conj_mem k hy
@@ -106,7 +99,7 @@ theorem simple_le_normalizer_Ui (i : ι)
     (hcomm : ∀ β, Rc.pos β → β ≠ Rc.simple i → ∀ x ∈ D.X (Rc.simple i), ∀ y ∈ D.X β,
       x * y * x⁻¹ * y⁻¹ ∈ D.Ui i) :
     D.X (Rc.simple i) ≤ Subgroup.normalizer (D.Ui i : Set G) := by
-  refine le_normalizer_of_conj_mem fun x hx u hu => ?_
+  refine le_normalizer_of_forall_conj fun x hx u hu => ?_
   refine conj_mem_of_iSup x (fun β hβ y hy => ?_) hu
   have h1 := hcomm β hβ.1 hβ.2 x hx y hy
   have h2 : y ∈ D.Ui i := X_le_Ui hβ.1 hβ.2 hy
@@ -323,7 +316,7 @@ theorem exists_sylow_eq_U [Finite G] (p : ℕ) [Fact p.Prime] (hU : IsPGroup p D
     have : (⟨x, hx⟩ : (S : Subgroup G)) ∈ D.U.subgroupOf S := htop ▸ Subgroup.mem_top _
     exact this
   obtain ⟨s, hsN, hsU⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hsU' : (s : G) ∉ D.U := hsU
   have hsNG : (s : G) ∈ Subgroup.normalizer (D.U : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -341,3 +334,22 @@ theorem exists_sylow_eq_U [Finite G] (p : ℕ) [Fact p.Prime] (hU : IsPGroup p D
 end RootGroupData
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.Quasithin.C126.A5
+variable {A : Type*} [Group A]
+
+public theorem iSup_inf_le_normalizer (I : Finset (Subgroup A))
+    (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
+    {L₀ : Subgroup A} (hL₀ : L₀ ∈ I) {B : Subgroup A} (hBL : B ≤ L₀) (E : Subgroup A)
+    (hB : L₀ ⊓ E ≤ Subgroup.normalizer (B : Set A)) :
+    (⨆ L ∈ I, L ⊓ E) ≤ Subgroup.normalizer (B : Set A) := by
+  refine iSup₂_le fun L hL => ?_
+  by_cases hLe : L = L₀
+  · rw [hLe]
+    exact hB
+  · intro a ha
+    exact mem_normalizer_of_commutes fun c hc => hcomm L hL L₀ hL₀ hLe a ha.1 c (hBL hc)
+
+end CFSG.Quasithin.C126.A5

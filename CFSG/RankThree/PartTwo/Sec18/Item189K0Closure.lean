@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189K0Center
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.PartTwo.Sec18.Item189K0Centralizes
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_2
 
 public section
 
@@ -40,7 +41,7 @@ theorem K0Setting.inf_sup_theta_eq_bot (h46 : Sec4.Item4_6) (hC : Sec13.KS131Cen
     have hBle : B ≤ K₀ ⊔ inSubgroup (aschbacherSolvableCore 3) M := hU.ge.trans inf_le_right
     have hBK : imM M B ≤ imM M K₀ := (imM_le_imM_iff hK₀M hBM).mpr hBle
     have hBC := h.le_thetaQuotCentralizer h45 hK₀
-    have hcomm := imM_commute_of_le_thetaQuotCentralizer hK₀ hBM hBC
+    have hcomm := quot_commute_imM_of_le hK₀ hBM hBC
     have hcen : (imM M B).subgroupOf (imM M K₀) ≤ Subgroup.center ↥(imM M K₀) := by
       intro z hz
       rw [Subgroup.mem_subgroupOf] at hz
@@ -69,7 +70,7 @@ theorem K0Setting.pRank_eq_one (h46 : Sec4.Item4_6) (hC : Sec13.KS131CenterList4
   have hBK : imM M B ⊓ imM M K₀ = ⊥ :=
     imM_inf_eq_bot hK₀M hBM (h.inf_sup_theta_eq_bot h46 hC h45 hK₀ h3 hn)
   have hBC := h.le_thetaQuotCentralizer h45 hK₀
-  have hcomm := imM_commute_of_le_thetaQuotCentralizer hK₀ hBM hBC
+  have hcomm := quot_commute_imM_of_le hK₀ hBM hBC
   have hBcard : Nat.card (imM M B) = 9 := by
     rw [imM_card_eq_of_isPGroup hBM h.isElemAbelian_B.isPGroup, h.plane.card_plane]
   refine pRank_eq_one_of h3 (fun E hEK hE => ?_)
@@ -152,7 +153,7 @@ theorem K0Setting.not_le_centralizer_imM (h45 : Sec4.Item4_5) (h : K0Setting G A
   have hBM : B ≤ M := h.le_A.trans h.hAM
   have hcM : c ∈ M := h.hAM h.plane.mem
   have hBC := h.le_thetaQuotCentralizer h45 hK₀
-  have hcomm := imM_commute_of_le_thetaQuotCentralizer hK₀ hBM hBC
+  have hcomm := quot_commute_imM_of_le hK₀ hBM hBC
   have hAC : imM M A ≤ Subgroup.centralizer (imM M K₀ : Set _) := by
     rw [h.plane.eq_sup, imM_sup (Subgroup.zpowers_le.mpr hcM) hBM]
     refine sup_le hle ?_
@@ -178,7 +179,7 @@ theorem eq_of_imM_eq_of_isPerfect {K K₀ : Subgroup G} (hK₀ : K₀ ∈ thetaC
   have hK₀M : K₀ ≤ M := le_of_mem_thetaComponentsIn hK₀
   have hKM : K ≤ M := hKK₀.trans hK₀M
   have hθs : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) M) :=
-    (Sec6.theta_solvable_and_not_dvd M).1
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime M).1
   have hPK : K₀ ≤ K ⊔ inSubgroup (aschbacherSolvableCore 3) M :=
     (imM_le_imM_iff hKM hK₀M).mp h
   have hKθ : K ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) M : Set G) :=

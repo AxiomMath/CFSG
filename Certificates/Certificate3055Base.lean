@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.SortTreeMul
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 public import Certificates.Kernel.MonsterB.Frame3055K
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
 
 @[expose] public section
 
@@ -87,17 +89,6 @@ theorem kOct : ∀ j < 16, PermArr octPerms[j]! = true ∧ fixJ octPerms[j]! = t
 theorem kOK : octPerms.size = 16 ∧ (octPerms.toList.map akey).Nodup ∧
     ∀ j < 16, fget Frame3055.OK j 111 ∈ octPerms.toList.map akey := by decide +kernel
 
-theorem anyN_true {n : ℕ} {f : ℕ → Bool} (h : anyN n f = true) : ∃ i < n, f i = true := by
-  induction n with
-  | zero => exact absurd h (by simp [anyN])
-  | succ n ih =>
-    change orB (f n) (anyN n f) = true at h
-    cases e : f n
-    · rw [e] at h
-      obtain ⟨i, hi, hv⟩ := ih h
-      exact ⟨i, by omega, hv⟩
-    · exact ⟨n, by omega, e⟩
-
 theorem fixK_akey {x : Array ℕ} (hx : PermArr x = true) : fixK (akey x) = fixJ x := by
   have h : ∀ j < 8, digK (akey x) j = x[j]! := fun j hj => akey_digit hx (by omega)
   rw [fixK, fixJ, Bool.eq_iff_iff, CFSG.KC.SortTree.allN_iff, List.all_eq_true]
@@ -105,20 +96,10 @@ theorem fixK_akey {x : Array ℕ} (hx : PermArr x = true) : fixK (akey x) = fixJ
   constructor
   · intro H j hj
     rw [← h j hj]
-    exact beq_iff.1 (H j hj)
+    exact CFSG.beq_eq_true.1 (H j hj)
   · intro H j hj
     rw [h j hj]
-    exact beq_iff.2 (H j hj)
-
-theorem mergeSort_eq_of_perm {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) :
-    (l₁.mergeSort fun a b => decide (a ≤ b)) = l₂.mergeSort fun a b => decide (a ≤ b) := by
-  have hs : ∀ l : List ℕ, (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· ≤ ·) := fun l =>
-    (List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-      (fun a b c hab hbc => by simp only [decide_eq_true_eq] at *; omega)
-      (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l).imp
-      fun h => by simpa using h
-  exact List.Perm.eq_of_pairwise' (hs l₁) (hs l₂)
-    ((List.mergeSort_perm _ _).trans (h.trans (List.mergeSort_perm _ _).symm))
+    exact CFSG.beq_eq_true.2 (H j hj)
 
 theorem group : fCheck = true := by
   obtain ⟨hg, hs⟩ := kGen
@@ -154,8 +135,8 @@ theorem group : fCheck = true := by
     · rintro ⟨x, ⟨hx, hfx⟩, rfl⟩
       obtain ⟨hpx, i, hi, e⟩ := (h3 x).1 hx
       have hin := hrec i hi (by rw [e, fixK_akey hpx]; exact hfx)
-      obtain ⟨j, hj, ej⟩ := anyN_true hin
-      rw [beq_iff, e] at ej
+      obtain ⟨j, hj, ej⟩ := CFSG.KC.FixBoundK.Pair.fbkP_anyN hin
+      rw [CFSG.beq_eq_true, e] at ej
       have := hOm j hj
       rw [ej] at this
       simpa using this
@@ -166,7 +147,7 @@ theorem group : fCheck = true := by
       rw [getElem!_pos octPerms j hj, e0] at hp hf e
       exact ⟨o, ⟨(h3 _).2 ⟨hp, _, hi, e⟩, hf⟩, rfl⟩
   simp only [fCheck, Bool.and_eq_true, beq_iff_eq]
-  exact ⟨⟨h1, h2⟩, mergeSort_eq_of_perm hperm⟩
+  exact ⟨⟨h1, h2⟩, CFSG.mergeSort_eq_of_perm hperm⟩
 
 end CertificateChecks.Batch3055
 

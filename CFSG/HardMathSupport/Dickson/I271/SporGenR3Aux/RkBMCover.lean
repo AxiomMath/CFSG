@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.RkBM
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.LocalQT.SR.Fi22
 
 public section
 
@@ -298,22 +300,6 @@ section Inner
 
 variable {T : Type} [Group T] [Finite T]
 
-omit [Finite T] in
-theorem rkBM_commutator_mul_center {a b c₁ c₂ : T} (h₁ : c₁ ∈ Subgroup.center T)
-    (h₂ : c₂ ∈ Subgroup.center T) : ⁅a * c₁, b * c₂⁆ = ⁅a, b⁆ := by
-  have e₁ : ∀ x : T, x * c₁ = c₁ * x := Subgroup.mem_center_iff.1 h₁
-  have e₂ : ∀ x : T, x * c₂ = c₂ * x := Subgroup.mem_center_iff.1 h₂
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c₁ * (b * c₂) * (a * c₁)⁻¹ * (b * c₂)⁻¹
-      = a * (c₁ * b) * c₂ * c₁⁻¹ * a⁻¹ * c₂⁻¹ * b⁻¹ := by group
-    _ = a * (b * c₁) * c₂ * c₁⁻¹ * a⁻¹ * c₂⁻¹ * b⁻¹ := by rw [← e₁ b]
-    _ = a * b * (c₁ * c₂ * c₁⁻¹) * a⁻¹ * c₂⁻¹ * b⁻¹ := by group
-    _ = a * b * c₂ * a⁻¹ * c₂⁻¹ * b⁻¹ := by
-      rw [show c₁ * c₂ * c₁⁻¹ = c₂ by rw [← e₁ c₂]; group]
-    _ = a * b * (c₂ * a⁻¹) * c₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * c₂) * c₂⁻¹ * b⁻¹ := by rw [← e₂ a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem rkBM_inner (hT : commutator T = ⊤)
     (hO : Nat.Coprime 3 (Nat.card (Outer (T ⧸ Subgroup.center T))))
     (hZF : Subgroup.center (T ⧸ Subgroup.center T) = ⊥) {β : MulAut T} (hβ : β ^ 3 = 1) :
@@ -349,7 +335,7 @@ theorem rkBM_inner (hT : commutator T = ⊤)
     show β ⁅x, y⁆ = g * ⁅x, y⁆ * g⁻¹
     have hbx : β x = g * x * g⁻¹ * ((g * x * g⁻¹)⁻¹ * β x) := by group
     have hby : β y = g * y * g⁻¹ * ((g * y * g⁻¹)⁻¹ * β y) := by group
-    rw [map_commutatorElement, hbx, hby, rkBM_commutator_mul_center (hmod x) (hmod y)]
+    rw [map_commutatorElement, hbx, hby, sd_commutator_mul_central (hmod x) (hmod y)]
     simp only [commutatorElement_def]
     group
   have hH : H = ⊤ := by
@@ -399,7 +385,7 @@ theorem rkAut_three_of_sporadic_cover (hOut : SporadicOuterLeTwo) (hBr : Sporadi
     (e : T ⧸ Subgroup.center T ≃* (TauCeti.CFSGIndex.sporadic X).Group) : RkAut 3 T := by
   have hsimple : IsSimpleGroup (T ⧸ Subgroup.center T) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian T hq
-  have hZF : Subgroup.center (T ⧸ Subgroup.center T) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hZF : Subgroup.center (T ⧸ Subgroup.center T) = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have ho := hOut (T ⧸ Subgroup.center T) hq.2 hnab X ⟨e⟩
   have hO := rkBM_coprime Nat.prime_three (by norm_num) ho Nat.card_pos
   let e' : T ⧸ Subgroup.center T ≃* NativeSporadic.Carrier X := e.trans (hBr X).some.symm
@@ -422,7 +408,7 @@ theorem rkAut_Fi22_cover (hOut : SporadicOuterLeTwo) (hSpM : SporadicMultipliers
     (hBr : SporadicBridges) (hD : RkBMInv NativeSporadic.Fi22) {T : Type} [Group T] [Finite T]
     (hq : CFSG.Open.IsQuasisimple T) (hZ : IsPGroup 3 (Subgroup.center T))
     (e : T ⧸ Subgroup.center T ≃* (TauCeti.CFSGIndex.sporadic .Fi22).Group) : RkAut 3 T := by
-  have hd : Nat.card (Subgroup.center T) ∣ 6 := card_center_dvd_multiplier hSpM hq .Fi22 e
+  have hd : Nat.card (Subgroup.center T) ∣ 6 := Solomon.Coordinator.card_center_dvd_mult hSpM hq .Fi22 e
   have h3 : Nat.card (Subgroup.center T) ∣ 3 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hZ
@@ -433,7 +419,7 @@ theorem rkAut_Fi22_cover (hOut : SporadicOuterLeTwo) (hSpM : SporadicMultipliers
       have : 3 ^ 2 ∣ 6 := (pow_dvd_pow 3 hn1).trans hd
       norm_num at this
     interval_cases n <;> norm_num
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Fi22_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.fi22_elem
   have hX : ∃ x : NativeSporadic.Carrier .Fi22, x ≠ 1 ∧ x ^ 3 = 1 := by
     have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.1 (by rw [hc]; norm_num)
     obtain ⟨x, hx⟩ := exists_ne (1 : E)
@@ -450,7 +436,7 @@ theorem rkAut_Fi24Prime_cover (hOut : SporadicOuterLeTwo) (hSpM : SporadicMultip
     (hBr : SporadicBridges) (hD : RkBMInv NativeSporadic.Fi24prime) {T : Type} [Group T]
     [Finite T] (hq : CFSG.Open.IsQuasisimple T)
     (e : T ⧸ Subgroup.center T ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group) : RkAut 3 T := by
-  have hd : Nat.card (Subgroup.center T) ∣ 3 := card_center_dvd_multiplier hSpM hq .Fi24Prime e
+  have hd : Nat.card (Subgroup.center T) ∣ 3 := Solomon.Coordinator.card_center_dvd_mult hSpM hq .Fi24Prime e
   obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Fi24prime_elementary_three_rank_four
   have hX : ∃ x : NativeSporadic.Carrier .Fi24Prime, x ≠ 1 ∧ x ^ 3 = 1 := by
     have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.1 (by rw [hc]; norm_num)

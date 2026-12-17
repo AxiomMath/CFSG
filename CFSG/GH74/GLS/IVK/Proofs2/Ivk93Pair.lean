@@ -138,12 +138,6 @@ theorem sl2_exists_sq_neg_one (F : Type) [Field F] : ∃ w : SL(2, F), w * w = -
   show (M * M) i j = (-(1 : Matrix (Fin 2) (Fin 2) F)) i j
   fin_cases i <;> fin_cases j <;> simp [M, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem sl2_neg_one_ne_one (F : Type) [Field F] (hc : ringChar F ≠ 2) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have h00 := congrArg (fun A : SL(2, F) => A.val 0 0) h
-  simp at h00
-  exact Ring.neg_one_ne_one_of_char_ne_two hc h00
-
 theorem sl2_neg_one_mem_inf {Y : Type} [Group Y] {L M : Subgroup Y} {F : Type} [Field F]
     (e : SL(2, F) ≃* ↥L) (hZ : (center ↥L).map L.subtype = L ⊓ M) :
     ((e (-1) : ↥L) : Y) ∈ L ⊓ M := by
@@ -165,9 +159,9 @@ theorem exists_involution_LBar (hz2 : orderOf z = 2) (hp : Stage1Pair G z S q L�
   obtain ⟨F₁, hF₁, hF₁fin, hF₁q, ⟨e₁⟩⟩ := exists_sl2_equiv_of_hasSL2Model hp.sl₁
   obtain ⟨F₂, hF₂, hF₂fin, hF₂q, ⟨e₂⟩⟩ := exists_sl2_equiv_of_hasSL2Model hp.sl₂
   have hchar₁ : ringChar F₁ ≠ 2 :=
-    CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card (hF₁q ▸ hp.odd)
+    RankTwoOddLie.ringChar_ne_two_of_odd (hF₁q ▸ hp.odd)
   have hchar₂ : ringChar F₂ ≠ 2 :=
-    CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card (hF₂q ▸ hp.odd)
+    RankTwoOddLie.ringChar_ne_two_of_odd (hF₂q ▸ hp.odd)
   obtain ⟨w₁, hw₁⟩ := sl2_exists_sq_neg_one F₁
   obtain ⟨w₂, hw₂⟩ := sl2_exists_sq_neg_one F₂
   set a₁ : CentralizerBar z := ((e₁ w₁ : ↥L₁) : CentralizerBar z) with ha₁
@@ -187,11 +181,11 @@ theorem exists_involution_LBar (hz2 : orderOf z = 2) (hp : Stage1Pair G z S q L�
   have hζ₁ne : ζ₁ ≠ 1 := by
     intro h
     have : e₁ (-1) = 1 := Subtype.ext (by rw [Subgroup.coe_one]; exact h)
-    exact sl2_neg_one_ne_one F₁ hchar₁ (e₁.injective (this.trans (map_one e₁).symm))
+    exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.neg_one_ne_one_SL F₁ hchar₁ (e₁.injective (this.trans (map_one e₁).symm))
   have hζ₂ne : ζ₂ ≠ 1 := by
     intro h
     have : e₂ (-1) = 1 := Subtype.ext (by rw [Subgroup.coe_one]; exact h)
-    exact sl2_neg_one_ne_one F₂ hchar₂ (e₂.injective (this.trans (map_one e₂).symm))
+    exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.neg_one_ne_one_SL F₂ hchar₂ (e₂.injective (this.trans (map_one e₂).symm))
   have huniq : ∀ g h : CentralizerBar z, g ∈ L₁ ⊓ L₂ → h ∈ L₁ ⊓ L₂ → g ≠ 1 → h ≠ 1 → g = h := by
     intro g h hg hh hg1 hh1
     obtain ⟨y, -, huy⟩ := (Nat.card_eq_two_iff' (1 : ↥(L₁ ⊓ L₂))).1 hp.prod.2.2
@@ -230,7 +224,7 @@ theorem exists_involution_LBar (hz2 : orderOf z = 2) (hp : Stage1Pair G z S q L�
     intro h
     have h1 : (⟨z, mem_Cen_self z⟩ : ↥(Cen z)) ∈ pPrimeCore 2 ↥(Cen z) :=
       (QuotientGroup.eq_one_iff _).1 h
-    have h2 := odd_orderOf_of_mem_pPrimeCore h1
+    have h2 := Ivk93M12.odd_orderOf_of_mem_pPrimeCore' h1
     rw [← Subgroup.orderOf_coe] at h2
     change Odd (orderOf z) at h2
     rw [hz2] at h2
@@ -299,7 +293,7 @@ theorem exists_involution_L (hz2 : orderOf z = 2) {H : Subgroup G} (hCH : Cen z 
   have hodd : ∀ y ∈ f.ker, Odd (orderOf y) := by
     intro y hy
     have h1 : (y : ↥(Cen z)) ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff _).1 hy
-    have h2 := odd_orderOf_of_mem_pPrimeCore h1
+    have h2 := Ivk93M12.odd_orderOf_of_mem_pPrimeCore' h1
     rwa [Subgroup.orderOf_coe] at h2
   have hbr : b ∈ f.range := by
     obtain ⟨c, hc, hcb⟩ := hbL
@@ -358,7 +352,7 @@ theorem false_of_J_one_class (hctx : Stage2Ctx G z k S) {H : Subgroup G} (hCH : 
   apply hx.x_nonCentral
   obtain ⟨c, hc⟩ := isConj_iff.1 hxz
   have hzc : IsCentralInvolution z := hctx.central
-  have := isCentralInvolution_of_equiv (MulAut.conj c⁻¹) hzc
+  have := isCentralInvolution_map (MulAut.conj c⁻¹) hzc
   have hx' : (MulAut.conj c⁻¹) z = x := by
     show c⁻¹ * z * c⁻¹⁻¹ = x
     rw [← hc]

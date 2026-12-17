@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Q8Wit
 public import Certificates.Data.TwinPerpSmSp1Wit
 public import CFSG.Certificates.Kernel.E81KSound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -37,11 +38,6 @@ theorem eqA_F {p q : ℕ} (hp : Fp n w p) (hq : Fp n w q) :
     eqA n (unpack n w p) (unpack n w q) = Nat.beq p q :=
   eqA_PP hp hq
 
-theorem allLt_eq (m : ℕ) (f : ℕ → Bool) : allLt m f = (List.range m).all f := by
-  apply Bool.eq_iff_iff.2
-  rw [allLt_iff, List.all_eq_true]
-  exact ⟨fun h i hi => h i (List.mem_range.1 hi), fun h i hi => h i (List.mem_range.2 hi)⟩
-
 theorem q8Elt_F {x y : ℕ} (hx : Fp n w x) (hy : Fp n w y) (j : ℕ) :
     q8Elt n (unpack n w x) (unpack n w y) j =
         unpack n w (q8EltK n w x y (pcomp n w (mask w) x x) j) ∧
@@ -75,14 +71,14 @@ theorem wit4_eq {x y c : ℕ} (hx : Fp n w x) (hy : Fp n w y) (hc : Fp n w c) :
       wit4K n w x y (pcomp n w (mask w) x x) c (pinvS n w (mask w) c) := by
   unfold wit4 wit4K Certificates.TwinPerpSmSp1.commA commK outsideA outsideK
   simp (maxDischargeDepth := 12) only [compA_F, invCand_F, eqA_F, Fp.mul, Fp.inv, hx, hy, hc,
-    fun j => (q8Elt_F hx hy j).1, fun j => (q8Elt_F hx hy j).2, allLt_eq, allNP_eq]
+    fun j => (q8Elt_F hx hy j).1, fun j => (q8Elt_F hx hy j).2, CertificateChecks.KernelSpor.Co2R3.allLt_eq_all, allNP_eq]
 
 theorem wit5_eq {x y g : ℕ} (hx : Fp n w x) (hy : Fp n w y) (hg : Fp n w g) :
     wit5 n (unpack n w x) (unpack n w y) (unpack n w g) =
       wit5K n w x y (pcomp n w (mask w) x x) g (pinvS n w (mask w) g) := by
   unfold wit5 wit5K Certificates.TwinPerpSmSp1.commA commK outsideA outsideK
   simp (maxDischargeDepth := 12) only [compA_F, invCand_F, eqA_F, Fp.mul, Fp.inv, hx, hy, hg,
-    fun j => (q8Elt_F hx hy j).1, fun j => (q8Elt_F hx hy j).2, allLt_eq, allNP_eq, anyNP_eq]
+    fun j => (q8Elt_F hx hy j).1, fun j => (q8Elt_F hx hy j).2, CertificateChecks.KernelSpor.Co2R3.allLt_eq_all, allNP_eq, anyNP_eq]
 
 theorem q8WitFree_of {N nc : ℕ} {T SQ I C CI : ℕ → ℕ} {pts cs : Array (Array ℕ)}
     (hsz : szOK n w = true) (hps : pts.size = N) (hpt : ∀ i < N, pts[i]! = unpack n w (T i))
@@ -101,7 +97,7 @@ theorem q8WitFree_of {N nc : ℕ} {T SQ I C CI : ℕ → ℕ} {pts cs : Array (A
   have hid : idA n = unpack n w (pidn n w) := idA_eq hsz
   have hF1 : Fp n w (pidn n w) := PP.id hsz
   have hsq : ∀ i < N, (pts.map fun y => compA n y y)[i]! = unpack n w (SQ i) := fun i hi => by
-    rw [getMap pts _ (by rw [hps]; exact hi), hpt i hi, compA_F (hpT i hi) (hpT i hi), (ht i hi).1]
+    rw [getElem!_map_lt pts _ (by rw [hps]; exact hi), hpt i hi, compA_F (hpT i hi) (hpT i hi), (ht i hi).1]
   have hFs : ∀ i < N, Fp n w (SQ i) := fun i hi => by
     rw [(ht i hi).1]
     exact (hpT i hi).mul (hpT i hi)

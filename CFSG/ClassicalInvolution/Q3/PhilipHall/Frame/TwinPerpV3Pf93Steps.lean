@@ -257,7 +257,7 @@ theorem v3LiftsEN_of_hodd (_hSp : ModelFactSp62) (_hD4 : ModelFactD42) (_h4 : Th
   intro J hJ J' hJ' hne x hx y hy
   rw [hVK] at hJ hJ'
   have hz1 : IsUniqueInvolution J t := TwinSecXg.isUniqueInvolution_of_mem_twinSet hd.hz hJ
-  have hyT : y ∈ Subgroup.centralizer ({t} : Set Y) := isSubnormal_le (hΛ J' hJ').2.subnormal hy
+  have hyT : y ∈ Subgroup.centralizer ({t} : Set Y) := IsSubnormal.le (hΛ J' hJ').2.subnormal hy
   have hyt : y * t = t * y := Subgroup.mem_centralizer_singleton_iff.mp hyT
   have hyJ : ∀ j ∈ J, y * j = j * y := fun j hj =>
     (hcent J' hJ' J hJ (Ne.symm hne) j hj y hy).symm

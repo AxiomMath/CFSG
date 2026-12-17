@@ -8,6 +8,9 @@ public import CFSG.Quasithin.SteinbergBMQuasisimpleCenterlessImage
 public import CFSG.Quasithin.Vol2.Ch3Sec1Cases
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqOrb
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -71,7 +74,7 @@ theorem lemmaA (h : LtHyp G T K Y) : ¬ Y ≤ K ⊔ pCoreOf 2 Y := by
 theorem sylow_inf (h : LtHyp G T K Y) : IsSylowTwoOf (T ⊓ Y) Y := by
   have hYn : (Y.subgroupOf (Y ⊔ T)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr h.sup_le_normalizer
-  exact A312.isSylowTwoOf_inf_of_subnormal
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal'
     (IsSubnormal.step le_sup_left hYn (IsSubnormal.refl _)) h.sylow
 
 theorem K'_perfect (h : LtHyp G T K Y) : ⁅K.subgroupOf Y, K.subgroupOf Y⁆ = K.subgroupOf Y := by
@@ -164,18 +167,6 @@ theorem imgK_ne_bot (h : LtHyp G T K Y) (φ : ↥Y →* Λ)
   have : Group.IsNilpotent ↥K := hpK.isNilpotent
   exact not_isSolvable_of_mem_cComp (cComp_of_isLocal h.hKloc) inferInstance
 
-theorem commutator_mul_central_left' {Y' : Type*} [Group Y'] {c : Y'}
-    (hc : c ∈ Subgroup.center Y') (y w : Y') : ⁅y * c, w⁆ = ⁅y, w⁆ := by
-  have h : ⁅c, w⁆ = 1 := Commute.commutator_eq (Subgroup.mem_center_iff.mp hc w).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, h]
-  simp
-
-theorem commutator_mul_central_right' {Y' : Type*} [Group Y'] {c : Y'}
-    (hc : c ∈ Subgroup.center Y') (y w : Y') : ⁅y, w * c⁆ = ⁅y, w⁆ := by
-  have h : ⁅y, c⁆ = 1 := Commute.commutator_eq (Subgroup.mem_center_iff.mp hc y)
-  rw [commutatorElement_mul_right_eq_mul_conj, h]
-  simp
-
 theorem imgK_ne_top (h : LtHyp G T K Y) (φ : ↥Y →* Λ)
     (hkc : ∀ y : ↥Y, φ y = 1 →
       (QuotientGroup.mk y : ↥Y ⧸ CFSG.pCore 2 ↥Y) ∈ Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)) :
@@ -212,7 +203,7 @@ theorem imgK_ne_top (h : LtHyp G T K Y) (φ : ↥Y →* Λ)
       refine Subgroup.commutator_le.2 fun a _ b _ => ?_
       obtain ⟨c₁, hc₁, z₁, hz₁, rfl⟩ := step3 a
       obtain ⟨c₂, hc₂, z₂, hz₂, rfl⟩ := step3 b
-      rw [commutator_mul_central_left' hz₁, commutator_mul_central_right' hz₂,
+      rw [CFSG.commutatorElement_mul_center_left hz₁, commutator_mul_central_right hz₂,
         commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hc₁ hc₂) (inv_mem hc₁)) (inv_mem hc₂)
     rw [Group.isPerfect_def.mp hq.1] at hc
@@ -222,7 +213,7 @@ theorem imgK_ne_top (h : LtHyp G T K Y) (φ : ↥Y →* Λ)
     have : π ⟨y, hy⟩ ∈ (K.subgroupOf Y).map π := hCtop ▸ Subgroup.mem_top _
     exact this
   have hr : k⁻¹ * ⟨y, hy⟩ ∈ CFSG.pCore 2 ↥Y := (QuotientGroup.eq (s := CFSG.pCore 2 ↥Y)).1 hky
-  have hrG : ((k⁻¹ * ⟨y, hy⟩ : ↥Y) : G) ∈ pCoreOf 2 Y := (mem_pCore_iff_coe _).1 hr
+  have hrG : ((k⁻¹ * ⟨y, hy⟩ : ↥Y) : G) ∈ pCoreOf 2 Y := (szN4_mem_pCore_iff _).1 hr
   have hkG : ((k : ↥Y) : G) ∈ K := Subgroup.mem_subgroupOf.1 hk
   have hyeq : y = ((k : ↥Y) : G) * ((k⁻¹ * ⟨y, hy⟩ : ↥Y) : G) := by simp
   rw [hyeq]
@@ -288,13 +279,6 @@ theorem psi_conj (h : LtHyp G T K Y) (φ : ↥Y →* Λ) (t : ↥T) {α : MulAut
   rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hα]
   rfl
 
-theorem mulAut_center {Q : Type*} [Group Q] (α : MulAut Q) {z : Q} (hz : z ∈ Subgroup.center Q) :
-    α z ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨g', rfl⟩ := α.surjective g
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz g']
-
 abbrev piY (Y : Subgroup G) : ↥Y →* ↥Y ⧸ CFSG.pCore 2 ↥Y := QuotientGroup.mk' _
 
 theorem exists_act_pi (h : LtHyp G T K Y) (t : ↥T) :
@@ -339,7 +323,7 @@ theorem hinv_of_hk (h : LtHyp G T K Y) {Λ : Type} [Group Λ] (φ : ↥Y →* Λ
   have h1 := (hk y).1 hy
   have h2 : (QuotientGroup.mk (conjY h t y) : ↥Y ⧸ CFSG.pCore 2 ↥Y) ∈
       Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
-    have := mulAut_center α h1
+    have := mulAut_mem_center α h1
     rwa [show (QuotientGroup.mk y : ↥Y ⧸ CFSG.pCore 2 ↥Y) = piY Y y from rfl, hα] at this
   exact (hk _).2 h2
 

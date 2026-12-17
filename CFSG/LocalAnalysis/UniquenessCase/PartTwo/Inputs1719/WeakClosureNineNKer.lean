@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,19 +34,13 @@ theorem normalizer_le_normalizer_oTwoThreeIn (L : Subgroup G) :
   have : ((CFSG.pCore 3 (↥L ⧸ CFSG.pCore 2 ↥L)).comap
       (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Characteristic :=
     Subgroup.Characteristic.comap_quotient_mk inferInstance
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 end OTwoThree
 
 section Abstract
 
 variable {Z : Type*} [Group Z] [Finite Z]
-
-theorem not_sq_dvd_336 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ^ 2 ∣ 336 := by
-  intro h
-  have hle : r ^ 2 ≤ 336 := Nat.le_of_dvd (by norm_num) h
-  have hr18 : r ≤ 18 := by nlinarith
-  interval_cases r <;> revert hr hr2 h <;> decide
 
 theorem odd_card_center_of_normal {Lb : Subgroup Z} [Lb.Normal]
     (hO2 : ∀ K : Subgroup Z, K.Normal → IsPGroup 2 K → K = ⊥) :
@@ -210,7 +205,7 @@ theorem mem_centSection_iff_mem_pCoreOf {N L T : Subgroup G}
       have hker2 : IsPGroup 2 ψ.ker := by
         have hk : ψ.ker = CFSG.pCore 2 ↥N := by
           ext y
-          rw [MonoidHom.mem_ker, hψk, CFSG.mem_openPCoreOf_iff]
+          rw [MonoidHom.mem_ker, hψk, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
         rw [hk]
         exact CFSG.pCore_isPGroup
       have hP2 : IsPGroup 2 (K.comap ψ) := hK2.comap_of_ker_isPGroup ψ hker2
@@ -218,7 +213,7 @@ theorem mem_centSection_iff_mem_pCoreOf {N L T : Subgroup G}
       rw [eq_bot_iff]
       intro k hk
       obtain ⟨n, rfl⟩ := hψs k
-      exact (hψk n).mpr ((CFSG.mem_openPCoreOf_iff n).mpr (hPle hk))
+      exact (hψk n).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff n).mpr (hPle hk))
     have hO2L : pCoreOf 2 L ≤ pCoreOf 2 N :=
       CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2 hLN hNL
     have hHb3 : IsPGroup 3 (((oTwoThreeIn L).subgroupOf N).map ψ) := by
@@ -233,7 +228,7 @@ theorem mem_centSection_iff_mem_pCoreOf {N L T : Subgroup G}
         rw [map_pow]
         exact congrArg Subtype.val hk
       have hwL : ((w ^ 3 ^ k : ↥L) : G) ∈ pCoreOf 2 L :=
-        (CFSG.mem_openPCoreOf_iff _).mpr ((QuotientGroup.eq_one_iff _).mp hk')
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr ((QuotientGroup.eq_one_iff _).mp hk')
       have hyN : ((y ^ 3 ^ k : ↥N) : G) ∈ pCoreOf 2 N := by
         have he : ((y ^ 3 ^ k : ↥N) : G) = ((w ^ 3 ^ k : ↥L) : G) := by
           simp only [Subgroup.coe_pow, Subgroup.coe_subtype] at hwy ⊢

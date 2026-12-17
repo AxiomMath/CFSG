@@ -120,7 +120,7 @@ theorem lc_conj_sup_le (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
   have h1 := conj_mem_twinSet hz hc.std.hK' hct
   rw [hpair] at h0 h1
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h0 h1
-  rw [conjSub_sup]
+  rw [Sec7.conjSub_sup_eq]
   refine sup_le ?_ ?_
   · rcases h0 with h0 | h0 <;> rw [h0]
     · exact le_sup_left
@@ -164,7 +164,7 @@ theorem twinCent_oddCore_bot (hc : P23Cfg n Y R S t K' W u e g)
     have hfwd : ∀ c ∈ Subgroup.centralizer ({t} : Set Y), ∀ x ∈ oddCoreIn (twinCent R K'),
         c * x * c⁻¹ ∈ oddCoreIn (twinCent R K') := by
       intro c hct x hx
-      refine TwinExitPf14.normalizes_oddCoreIn (H := twinCent R K') (g := c) ?_ ?_ hx
+      refine Q3C.conj_mem_oddCoreIn_of_normalizes (H := twinCent R K') (c := c) ?_ ?_ hx
       · intro h hh
         have := conjSub_twinCent hc hct
         rw [← this]
@@ -197,12 +197,6 @@ theorem lc_members_q8 (hP : TL4.TightBelowRPlus 3 n) (hc : P23Cfg n Y R S t K' W
   have hq8 := q8_conjClass (hC.datum.exists_sylow_q8 hC.q8)
   intro J hJ
   exact hq8 J hJ J ⟨le_rfl, h2 J hJ, fun V' h1 _ h3 => le_antisymm h1 h3⟩
-
-theorem lc_card_eq_eight {J : Subgroup Y} (h : Nonempty (↥J ≃* QuaternionGroup 2)) :
-    Nat.card ↥J = 8 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [QuaternionGroup.card]
 
 theorem lc_twins_commute (hP : TL4.TightBelowRPlus 3 n) (hc : P23Cfg n Y R S t K' W u e g)
     (hno : SecNoExit R e) (hα : alphaOf (Subgroup.closure ({u, t} : Set Y)) = ⊥) :

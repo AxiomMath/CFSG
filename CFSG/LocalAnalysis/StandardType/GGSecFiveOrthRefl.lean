@@ -5,6 +5,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.SpecialOrthogonal.Orbit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,12 +18,6 @@ open TauCeti
     (c : ZMod 3) (g : V ≃ₗ[ZMod 3] V) : Prop :=
   ∃ (v : V) (_ : Invertible (Q v)), Q v = c ∧
     ((QuadraticMap.reflectionOrthogonal Q v : QuadraticMap.orthogonalGroup Q) : V ≃ₗ[ZMod 3] V) = g
-
-private lemma ct_oa_zmod3_sq_eq_one (a : ZMod 3) (ha : a ≠ 0) : a * a = 1 := by
-  fin_cases a
-  · exact (ha rfl).elim
-  · decide
-  · decide
 
 private lemma ct_oa_zmod3_represent :
     ∀ A B c : ZMod 3, A ≠ 0 → B ≠ 0 → c ≠ 0 →
@@ -74,7 +70,7 @@ theorem orthReflOfNorm_unique {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hQeq : Q w = Q v := by
     have h := congrArg Q ha_w
     rw [QuadraticMap.map_smul, QuadraticMap.map_smul, smul_eq_mul, smul_eq_mul] at h
-    have ha2 : a * a = 1 := ct_oa_zmod3_sq_eq_one a ha
+    have ha2 : a * a = 1 := zmod3_sq_eq_one a ha
     have h22 : (2 : ZMod 3) * 2 = 1 := by decide
     rw [ha2, h22, one_mul, one_mul] at h
     exact h

@@ -178,7 +178,7 @@ open FFL
 
 theorem fixG2Derived_holds : FixG2Derived := by
   intro K _ _ hK
-  have : CharP K 2 := charP_two_of_card (n := 1) (by rw [hK, pow_one])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK, pow_one])
   refine ⟨Subgroup.zpowers ⟨_, g2τ_mem (K := K)⟩, ?_, ⟨_, g2γ_mem (K := K)⟩, ?_, ?_,
     fixesFixed_g2Derived⟩
   · rintro ⟨y, hy⟩

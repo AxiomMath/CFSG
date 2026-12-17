@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.Sporadic.OddCore.S8147F
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Basic.IsEmpty.Defs
 
 public section
 
@@ -17,9 +20,6 @@ theorem get_of_eq {a b : Array (Array Nat)} (h : a = b) {i : Nat} (hi : i < a.si
     a[i] = b[i]'(h ▸ hi) := by
   subst h
   rfl
-
-theorem app_get {A L : Array (Array Nat)} {k : Nat} (hk : k < A.size) : (A ++ L)[k]! = A[k]! := by
-  rw [getElem!_pos (A ++ L) k (by simp; omega), Array.getElem_append_left hk, getElem!_pos A k hk]
 
 theorem bfs_gen5 {ms : Array (Array Nat)} {fuel : Nat} {z a0 a1 b0 b1 q : Array Nat}
     (hms : ms = #[a0, a1, b0, b1]) (hF : 2 ≤ fuel)
@@ -71,11 +71,11 @@ theorem bfs_gen5 {ms : Array (Array Nat)} {fuel : Nat} {z a0 a1 b0 b1 q : Array 
 theorem lit_get {z a0 a1 b0 b1 : Array Nat} {L : Array (Array Nat)} :
     (#[z, a0, a1, b0, b1] ++ L)[1]! = a0 ∧ (#[z, a0, a1, b0, b1] ++ L)[2]! = a1 ∧
       (#[z, a0, a1, b0, b1] ++ L)[3]! = b0 ∧ (#[z, a0, a1, b0, b1] ++ L)[4]! = b1 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [app_get (by simp)] <;> rfl
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [Batch75337.getElem!_append_left (by simp)] <;> rfl
 
 theorem lit_get5 {z a0 a1 b0 b1 q : Array Nat} {L : Array (Array Nat)} :
     (#[z, a0, a1, b0, b1, q] ++ L)[5]! = q := by
-  rw [app_get (by simp)]
+  rw [Batch75337.getElem!_append_left (by simp)]
   rfl
 
 theorem n5_of {z a0 a1 b0 b1 q : Array Nat} (h0 : eqA 1782 z q = false)
@@ -104,7 +104,7 @@ theorem bfs_get {i G0 G1 : Nat}
       (suzFiveBfs i)[3]! = unpack 1782 11 (pinvS 1782 11 (mask 11) G0) ∧
       (suzFiveBfs i)[4]! = unpack 1782 11 (pinvS 1782 11 (mask 11) G1) := by
   obtain ⟨z0, z1, z2, z3, h01, h0i0, h0i1, h1i0, h1i1, hi0i1⟩ := preChk_spec hpre
-  have hZ := PP.id (n := 1782) (w := 11) szk
+  have hZ := PP.id (n := 1782) (w := 11) KernelLC.CF23Suz.szOK1782
   obtain ⟨L, e⟩ := bfs_gen (z := unpack 1782 11 (pidn 1782 11)) (mults_eq hc hP0 hP1 hpre) fact_ge
     (by rw [cmpU hP0 hZ, pcomp_id hP0]) (by rw [cmpU hP1 hZ, pcomp_id hP1])
     (by rw [cmpU hP0.inv hZ, pcomp_id hP0.inv]) (by rw [cmpU hP1.inv hZ, pcomp_id hP1.inv])
@@ -125,7 +125,7 @@ theorem bfs_get5 {i G0 G1 : Nat}
     (suzFiveBfs i)[5]! = unpack 1782 11 (pcomp 1782 11 (mask 11) G0 G0) := by
   obtain ⟨z0, z1, z2, z3, h01, h0i0, h0i1, h1i0, h1i1, hi0i1⟩ := preChk_spec hpre
   obtain ⟨q0, q1, q2, q3, q4⟩ := hq
-  have hZ := PP.id (n := 1782) (w := 11) szk
+  have hZ := PP.id (n := 1782) (w := 11) KernelLC.CF23Suz.szOK1782
   have hQ := hP0.mul hP0
   obtain ⟨L, e⟩ := bfs_gen5 (z := unpack 1782 11 (pidn 1782 11))
     (q := unpack 1782 11 (pcomp 1782 11 (mask 11) G0 G0)) (mults_eq hc hP0 hP1 hpre) fact_ge
@@ -134,9 +134,9 @@ theorem bfs_get5 {i G0 G1 : Nat}
     (eqA_ne hZ hP0 z0) (eqA_ne hZ hP1 z1) (eqA_ne hP0 hP1 h01) (eqA_ne hZ hP0.inv z2)
     (eqA_ne hP0 hP0.inv h0i0) (eqA_ne hP1 hP0.inv h1i0) (eqA_ne hZ hP1.inv z3)
     (eqA_ne hP0 hP1.inv h0i1) (eqA_ne hP1 hP1.inv h1i1) (eqA_ne hP0.inv hP1.inv hi0i1)
-    (cmpU hP0 hP0) (n5_of (eqA_ne hZ hQ (beq_comm' q0)) (eqA_ne hP0 hQ (beq_comm' q1))
-      (eqA_ne hP1 hQ (beq_comm' q2)) (eqA_ne hP0.inv hQ (beq_comm' q3))
-      (eqA_ne hP1.inv hQ (beq_comm' q4)))
+    (cmpU hP0 hP0) (n5_of (eqA_ne hZ hQ (CFSG.beq_symm_false q0)) (eqA_ne hP0 hQ (CFSG.beq_symm_false q1))
+      (eqA_ne hP1 hQ (CFSG.beq_symm_false q2)) (eqA_ne hP0.inv hQ (CFSG.beq_symm_false q3))
+      (eqA_ne hP1.inv hQ (CFSG.beq_symm_false q4)))
   rw [bfs_eq, idU, e]
   exact lit_get5
 
@@ -162,7 +162,7 @@ theorem inL_iff {L : List Nat} {y : Nat} : inL L y = true ↔ y ∈ L := by
   | nil => simp [inL]
   | cons x L ih =>
     change bIf(Nat.beq x y, true, inL L y) = true ↔ _
-    rw [bIf_eq, List.mem_cons]
+    rw [ON.bIfE, List.mem_cons]
     by_cases h : x = y
     · subst h
       simp
@@ -192,7 +192,7 @@ theorem orbit_of {i nd N L K : Nat} {Ls : List Nat} {DG G T E S C : Nat → Nat}
   have hgg : ∀ l < nd, ((suzFiveDArrs i).map (restrictArr Ls))[l]! = unpack Ls.length 3 (G l) := by
     intro l hl
     have ho' := allN_spec ho l hl
-    rw [bAnd_eq, Bool.and_eq_true] at ho'
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at ho'
     rw [getElem!_pos _ l (by rw [hgs]; exact hl), Array.getElem_map,
       ← getElem!_pos (suzFiveDArrs i) l (by rw [hds]; exact hl), hdg l hl,
       restrictArr_unpack (hDP l hl).1 hlt hw, Nat.eq_of_beq_eq_true ho'.2]
@@ -205,10 +205,10 @@ theorem orbit_of {i nd N L K : Nat} {Ls : List Nat} {DG G T E S C : Nat → Nat}
   intro l hl
   rw [hds] at hl
   have ho' := allN_spec ho l hl
-  rw [bAnd_eq, Bool.and_eq_true] at ho'
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at ho'
   rw [List.all_eq_true]
   intro x hx
-  rw [← getElem!_pos (suzFiveDArrs i) l (by rw [hds]; exact hl), hdg l hl, upk_get (hlt x hx),
+  rw [← getElem!_pos (suzFiveDArrs i) l (by rw [hds]; exact hl), hdg l hl, S2307.upk_get (hlt x hx),
     List.contains_iff_mem, ← inL_iff]
   exact (allL_iff.1 ho'.1) x hx
 

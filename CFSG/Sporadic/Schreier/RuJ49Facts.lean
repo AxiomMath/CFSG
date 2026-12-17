@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuWitReps
-public import Certificates.Certificate7350
+import Certificates.Kernel.SporSch.Ru.J49
+public import CFSG.Sporadic.Schreier.RuJ49Check
 
 public section
 
@@ -217,7 +218,7 @@ theorem mem_atoms_RSk {k : ℕ} (hk : k < 12) {a : At} (ha : a ∈ atomsRSk k) :
 
 theorem cfg_gel :
     Cfg (fun k => gel k) (gel 12) (gel 13) (gel 16) (gel 14) (gel 15) (gel 17) (gel 18) := by
-  have hall := (check_sound Certificates.certificate7350).2.2
+  have hall := (check_sound CertificateChecks.KernelSporSch.RuJ49.c7350).2.2
   have hB : ∀ a ∈ atomsBasic, a.holds := fun a ha => hall a (mem_atoms_basic ha)
   have hX : ∀ k < 12, ∀ a ∈ atomsXk k, a.holds := fun k hk a ha => hall a (mem_atoms_X hk ha)
   have hD : ∀ a ∈ atomsDist (), a.holds := fun a ha => hall a (mem_atoms_dist ha)

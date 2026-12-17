@@ -10,8 +10,7 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -88,8 +87,6 @@ theorem ptsOf_rep {B : List Nat} (hB : ∀ b ∈ B, b < n) :
     simp only [List.flatMap_cons, List.append_cancel_left_eq] at e ⊢
     rw [e, List.map_congr_left fun b hb => img_rep h0 (hB b hb)]
 
-theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
 theorem rep_wordTab (hn : n < 2 ^ 32) (hw : 0 < w) {idn : Nat} (hid : Rep n w idn (idTab n))
     {Lc : Nat → Nat} {tabs : Array (Array Nat)} {v : List Nat}
     (hv : ∀ l ∈ v, Rep n w (Lc l) (tabs.getD l #[])) {c : Nat}
@@ -144,7 +141,7 @@ theorem baseEnum_sound {B cs ci : List Nat} {G Gi : List (Array Nat)} (hG : RepL
     (h : baseEnumC n w (mask w) B cs ci Ts par cl = true) :
     BaseEnumOK n B G Gi Ts par cl ∧ ∀ T ∈ Ts.toList, ∀ x ∈ T, x < n := by
   unfold baseEnumC at h
-  simp only [Bool.and_eq_true, beq_iff_eq, blt_iff, List.all_eq_true, List.mem_range,
+  simp only [Bool.and_eq_true, beq_iff_eq, blt_eq_true, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, List.any_eq_true, and_assoc] at h
   obtain ⟨h0, h1, h2, hlt, h3, h4, h5, h6⟩ := h
   have hl1 : G.length = cs.length := hG.1.symm
@@ -321,7 +318,7 @@ theorem explOK_of (hn : n < 2 ^ 32) (hw : 0 < w) {idn nl N : Nat} {Lc : Nat → 
     (hD : explDist N TC = true) (hM : ∀ i < N, explMul n w (mask w) N mulf TC i = true)
     (hJ : explConj n w (mask w) nl N Lc conj TC = true) : ExplOK n L N word mulf conj := by
   unfold explW at hW
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, blt_iff] at hW
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, blt_eq_true] at hW
   obtain ⟨hW0, hWl⟩ := hW
   have hT : ∀ i < N, Rep n w (TC i) (explTabs n L N word)[i]! := by
     intro i hi
@@ -332,7 +329,7 @@ theorem explOK_of (hn : n < 2 ^ 32) (hw : 0 < w) {idn nl N : Nat} {Lc : Nat → 
     exact hL l hl'
   have hnd := (distF_spec hD).1
   unfold explConj at hJ
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, blt_iff] at hJ
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, blt_eq_true] at hJ
   obtain ⟨hJ1, hJ2⟩ := hJ
   unfold ExplOK ExplOK'
   refine ⟨hW0, fun i hi l hl => by rw [hlen]; exact hWl i hi l hl, fun i hi k hk hik => ?_,
@@ -343,7 +340,7 @@ theorem explOK_of (hn : n < 2 ^ 32) (hw : 0 < w) {idn nl N : Nat} {Lc : Nat → 
     exact (hnd.getElem_inj_iff).1 h1
   · have hm := hM i hi
     unfold explMul at hm
-    simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, blt_iff] at hm
+    simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, blt_eq_true] at hm
     obtain ⟨h1, h2⟩ := hm k hk
     exact ⟨h1, rep_eq (rep_comp hn hw (hT i hi) (hT k hk)) (hT _ h1) (Nat.eq_of_beq_eq_true h2)⟩
   · rw [hlen] at hl

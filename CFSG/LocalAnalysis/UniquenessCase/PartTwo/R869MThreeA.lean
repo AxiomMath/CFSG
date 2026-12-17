@@ -13,7 +13,6 @@ import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.GroupTheory.OddPGroupNoncyclicChar
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -27,6 +26,8 @@ public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -47,7 +48,7 @@ theorem pRank_le_one_of_gammaFree (hS : Standing G) (S : Setup G)
   by_contra h
   obtain ⟨E, hEL, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank (M := L) hσ.1
     (k := 2) (by omega)
-  exact hfree p hσ.1 hσ.2 E hEL hEel.isPGroup (UC6S846.le_pRank' hσ.1 le_rfl hEel hEc)
+  exact hfree p hσ.1 hσ.2 E hEL hEel.isPGroup (GLTheoremA.S11.y10xE_le_pRank hσ.1 le_rfl hEel hEc)
     (PartOne.Section7.rankThreeGamma_self_le
       (UC6S846.sp_of_mem_sig (UC6S846.sigmaStd_dataOfSetup hS S) hns hp) (hEL.trans hLM)
       hEel.isPGroup)
@@ -78,12 +79,12 @@ theorem exists_gamma_le_of_not_dvd (hSE : StronglyEmbeddedFive) (hSE3 : Strongly
     CFSG.GroupTheory.exists_noncyclic_exponent_classTwo_normalized hq2 hRp hRnc
   have hDL : D ≤ L := hDR.trans (Subgroup.map_subtype_le _)
   have hDp : IsPGroup q D := hRp.to_le hDR
-  refine ⟨q, hq, hq2, D, hDL, hDp, UC6.two_le_pRank_of_not_isCyclic hq hq2 hDp hDnc, ?_⟩
+  refine ⟨q, hq, hq2, D, hDL, hDp, RankThreeTheoremC.two_le_pRank_of_not_isCyclic hq hq2 hDp hDnc, ?_⟩
   by_cases hqσ : q ∈ sigmaOf S.M
   · exact PartOne.Section7.rankThreeGamma_self_le (UC6S846.sp_of_mem_sig hSg hns hqσ)
       (hDL.trans hLM) hDp
   · have h3 : 3 ≤ CFSG.Open.pRank p ((dataOfSetup hS S).M ⊓ normalizer (D : Set G)) :=
-      UC6S846.le_pRank' hσ.1 (le_inf hBM (hR₀.trans hND)) hBel hBc
+      GLTheoremA.S11.y10xE_le_pRank hσ.1 (le_inf hBM (hR₀.trans hND)) hBel hBc
     have hle : CFSG.Open.pRank p (dataOfSetup hS S).M ≤ 3 := by
       have := CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hσ.1 hσ.2
         (dataOfSetup hS S).M S.witness.maxLocal.1
@@ -110,7 +111,7 @@ theorem exists_gamma_le_of_centralizing (hSE : StronglyEmbeddedFive)
     exact hthin fun q hq hq2 => not_lt.1 fun hlt => h ⟨q, hq, hq2, hlt⟩
   obtain ⟨E, hEL, hEel, hEc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank (M := L) hq (k := 2) (by omega)
-  have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hσ.1 hσ.2
     (pCoreOf 2 L) A E (UC6S846.isPGroup_pCoreOf L) ((hAM.trans hML).trans hNO)
     ((hEL.trans Subgroup.le_normalizer).trans hNO) hAel.isPGroup hEel.isPGroup
@@ -122,8 +123,8 @@ theorem exists_gamma_le_of_centralizing (hSE : StronglyEmbeddedFive)
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have h2 : 2 ≤ CFSG.Open.pRank p ((dataOfSetup hS S).M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hσ.1 (le_inf hA'M hA'C) hA'el hA'c
-  refine ⟨q, hq, hq2, E, hEL, hEel.isPGroup, UC6S846.le_pRank' hq le_rfl hEel hEc, ?_⟩
+    GLTheoremA.S11.y10xE_le_pRank hσ.1 (le_inf hA'M hA'C) hA'el hA'c
+  refine ⟨q, hq, hq2, E, hEL, hEel.isPGroup, GLTheoremA.S11.y10xE_le_pRank hq le_rfl hEel hEc, ?_⟩
   refine r76Sig_dataOfSetup hSE hSE3 hS S p hp hσ.2 (UC6S846.sp_of_mem_sig hSg hns hp) q hq E
     (hEL.trans hLM) hEel hEc (by omega) fun Y hYE _ => ?_
   refine lt_of_lt_of_le (by norm_num) (h2.trans (CFSG.SectionRank.pRank_mono hσ.1.one_lt ?_))
@@ -150,7 +151,7 @@ theorem exists_centralizing_of_cyclic_outer (hS : Standing G) (S : Setup G) {L :
   have h3 : 3 ≤ CFSG.Open.pRank p S.M := (UC6S846.sigmaStd_dataOfSetup hS S).three_le p hp
   obtain ⟨A, hA, hAel, hAc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank
     (M := F08.CentOverO2 S.M L) hσ.1 (k := 2) (by omega)
-  exact ⟨A, fun a ha => (PartTwo.mem_centOverO2_iff.1 (hA ha)).1, hAel, hAc,
-    fun a ha l hl => (PartTwo.mem_centOverO2_iff.1 (hA ha)).2 l hl⟩
+  exact ⟨A, fun a ha => (Inputs1719.UC410.mem_centOverO2_iff_uc410.1 (hA ha)).1, hAel, hAc,
+    fun a ha l hl => (Inputs1719.UC410.mem_centOverO2_iff_uc410.1 (hA ha)).2 l hl⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Three

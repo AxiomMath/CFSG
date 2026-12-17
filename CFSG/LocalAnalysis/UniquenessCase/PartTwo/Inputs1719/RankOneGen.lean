@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -8,33 +10,12 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 open Subgroup
 
-private theorem r1gen_isPGroup {G : Type} [Group G] {V : Subgroup G}
-    (hV2 : CFSG.Open.IsElemAbelian 2 V) : IsPGroup 2 V :=
-  fun x => ⟨1, Subtype.ext (by simpa using hV2.2 x x.2)⟩
-
 private theorem r1gen_card_le_two_of_isCyclic {G : Type} [Group G] {V : Subgroup G}
     (hV2 : CFSG.Open.IsElemAbelian 2 V) (hcyc : IsCyclic V) : Nat.card V ≤ 2 := by
   have hexp : Monoid.exponent V ∣ 2 :=
     Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (by simpa using hV2.2 x x.2)
   rw [IsCyclic.exponent_eq_card] at hexp
   exact Nat.le_of_dvd (by norm_num) hexp
-
-private theorem r1gen_eq_one_of_sq_eq_one {G : Type} [Group G] {C : Subgroup G}
-    (hC : Odd (Nat.card C)) {k : G} (hk : k ∈ C) (hk2 : k ^ 2 = 1) : k = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk2) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (even_iff_two_dvd.mpr (h ▸ C.orderOf_dvd_natCard hk))
-      (Nat.not_even_iff_odd.mpr hC)
-
-private theorem r1gen_conj_injective {K : Type} [Group K] (hKZ : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  refine (injective_iff_map_eq_one _).mpr fun k hk => ?_
-  have hkZ : k ∈ center K := mem_center_iff.mpr fun g => by
-    have h := DFunLike.congr_fun hk g
-    rw [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * k = k * g * k⁻¹ * k := by rw [h]
-      _ = k * g := by group
-  rwa [hKZ, mem_bot] at hkZ
 
 private theorem r1gen_mem_centralizer_of_conj {Y : Type} [Group Y] {K : Subgroup Y} {e : Y}
     (heK : e ∈ K) {k : K} (hk : MulAut.conj k (⟨e, heK⟩ : K) = ⟨e, heK⟩) :
@@ -88,16 +69,16 @@ theorem card_le_two_of_odd_centralizer {Y : Type} [Group Y] [Finite Y] {K V : Su
     (hOut : ∀ W : Subgroup (MulAut ↥K), IsPGroup 2 W →
       W ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range = ⊥ → IsCyclic W) :
     Nat.card V ≤ 2 := by
-  have hW2 : IsPGroup 2 (r1gen_rho hVN).range := (r1gen_isPGroup hV2).of_surjective
+  have hW2 : IsPGroup 2 (r1gen_rho hVN).range := (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV2).of_surjective
     (r1gen_rho hVN).rangeRestrict (r1gen_rho hVN).rangeRestrict_surjective
   have hWI : (r1gen_rho hVN).range ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range = ⊥ := by
     rw [eq_bot_iff]
     rintro _ ⟨⟨v, rfl⟩, ⟨k, hk⟩⟩
     have hkC := r1gen_mem_centralizer_of_conj heK (k := k)
       (by rw [hk]; exact r1gen_rho_fix heK hVN hVe v)
-    have hk2 : k ^ 2 = 1 := r1gen_conj_injective hKZ
+    have hk2 : k ^ 2 = 1 := conj_inj_of_center_bot hKZ
       (by rw [map_pow, hk, map_one]; exact r1gen_rho_sq hV2 hVN v)
-    rw [mem_bot, ← hk, r1gen_eq_one_of_sq_eq_one hodd hkC hk2, map_one]
+    rw [mem_bot, ← hk, ch214_eq_one_of_sq hodd hkC hk2, map_one]
   have := hOut _ hW2 hWI
   exact r1gen_card_le_two_of_isCyclic hV2 (isCyclic_of_injective (r1gen_rho hVN).rangeRestrict
     (MonoidHom.rangeRestrict_injective_iff.mpr (r1gen_rho_injective hVN hVf)))
@@ -111,7 +92,7 @@ theorem card_le_two_of_isCyclic_sylow_centralizer {Y : Type} [Group Y] [Finite Y
     (hcyc : ∀ P : Subgroup ↥K, P ≤ centralizer ({(⟨e, heK⟩ : ↥K)} : Set ↥K) → IsPGroup 2 P →
       IsCyclic P) :
     Nat.card V ≤ 2 := by
-  have hc := r1gen_conj_injective hKZ
+  have hc := conj_inj_of_center_bot hKZ
   have hρc : ∀ v, r1gen_rho hVN v ∈ (MulAut.conj : ↥K →* MulAut ↥K).range :=
     fun v => hinn _ ⟨1, by rw [pow_one]; exact r1gen_rho_sq hV2 hVN v⟩
   let φ : V →* K :=
@@ -124,7 +105,7 @@ theorem card_le_two_of_isCyclic_sylow_centralizer {Y : Type} [Group Y] [Finite Y
     rintro _ ⟨v, rfl⟩
     exact r1gen_mem_centralizer_of_conj heK (by rw [hφ]; exact r1gen_rho_fix heK hVN hVe v)
   have := hcyc _ hP
-    ((r1gen_isPGroup hV2).of_surjective φ.rangeRestrict φ.rangeRestrict_surjective)
+    ((WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV2).of_surjective φ.rangeRestrict φ.rangeRestrict_surjective)
   exact r1gen_card_le_two_of_isCyclic hV2 (isCyclic_of_injective φ.rangeRestrict
     (MonoidHom.rangeRestrict_injective_iff.mpr hφinj))
 

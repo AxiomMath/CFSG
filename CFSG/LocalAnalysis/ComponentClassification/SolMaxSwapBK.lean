@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBI
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,39 +28,6 @@ theorem eq_one_of_mem_pPrimeCore_of_mul_self [Finite X] {K : Subgroup X} {x : �
   have h7 := congrArg (fun y : ↥(pPrimeCore 2 ↥K) => ((y : ↥K) : X)) h6
   simpa using h7
 
-theorem rhoZ_eq_one_of_mem_coreActionKernel {N : Subgroup X} {k : ℕ}
-    {ψ : ↥N ⧸ Open.fusionZStar ↥N ≃* alternatingGroup (Fin k)}
-    {ρ : ↥(normalizer (N : Set X)) →* Perm (Fin k)} (hρ : IsPermActionZ ψ ρ) (hk : 4 ≤ k)
-    {g : X} (hg : g ∈ UnbalancedLayer.coreActionKernel N) : ρ ⟨g, hg.1⟩ = 1 := by
-  classical
-  have hc : ∀ σ ∈ fixAlt (1 : Perm (Fin k)),
-      ρ ⟨g, hg.1⟩ * (σ : Perm (Fin k)) = σ * ρ ⟨g, hg.1⟩ := by
-    intro σ _
-    obtain ⟨q, hq⟩ := ψ.surjective σ
-    obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective q
-    have h1 := hρ ⟨g, hg.1⟩ m
-    have h2 : ((N.normalizerMonoidHom ⟨g, hg.1⟩ m : ↥N) : ↥N ⧸ Open.fusionZStar ↥N) =
-        (m : ↥N ⧸ Open.fusionZStar ↥N) := by
-      rw [QuotientGroup.eq]
-      apply Sol78.pPrimeCore_le_fusionZStar
-      have h3 := (UnbalancedLayer.mem_coreActionKernel.mp (inv_mem hg)).2 m m.2
-      rw [inv_inv] at h3
-      obtain ⟨w, hw, hwm⟩ := h3
-      have hwm' : ((w : ↥N) : X) = (m : X)⁻¹ * g * m * g⁻¹ := hwm
-      have h4 : (N.normalizerMonoidHom ⟨g, hg.1⟩ m)⁻¹ * m = w⁻¹ := by
-        apply Subtype.ext
-        change (g * m * g⁻¹)⁻¹ * m = ((w : ↥N) : X)⁻¹
-        rw [hwm']
-        group
-      rw [h4]
-      exact inv_mem hw
-    rw [h2, hq] at h1
-    calc ρ ⟨g, hg.1⟩ * σ = (ρ ⟨g, hg.1⟩ * σ * (ρ ⟨g, hg.1⟩)⁻¹) * ρ ⟨g, hg.1⟩ := by group
-      _ = σ * ρ ⟨g, hg.1⟩ := by rw [← h1]
-  refine Perm.ext fun ω => ?_
-  rw [Perm.one_apply]
-  exact apply_eq_of_commute_fixAlt (by simp; omega) hc (by simp)
-
 variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
   {e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)} {E : Subgroup X} {D : Finset (Fin n)}
   {M : Subgroup X} {e₀ : X} {F : Subgroup X} {DF : Finset (Fin n)} {r : X}
@@ -76,9 +44,9 @@ theorem not_mem_coreActionKernel_of_mem_four (hs : Setting t J n e E D M)
   have hfJ : f ∈ J := hd.FJ hf
   have hf2 : f * f = 1 := by rw [← sq]; exact (card_sq_of_klein hd.Fk).2 f hf
   have h1 := S.card_support_rho_of_swap hs.cent hs.le hs.pc hs.swap hs.diag θ hρ hfJ hfK.1
-  rw [hρ.eq_one_of_mem_coreActionKernel (by omega) hfK, Perm.support_one,
+  rw [hρ.eq_one_of_mem_coreActionKernel (by omega) hfK, Perm.supportFinset_one,
     Finset.card_empty] at h1
-  have h2 : coreImage e hfJ = 1 := Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h1.symm)
+  have h2 : coreImage e hfJ = 1 := Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h1.symm)
   have h3 : e ((⟨f, hfJ⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) = 1 := Subtype.ext h2
   rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff] at h3
   exact hf1 (eq_one_of_mem_pPrimeCore_of_mul_self (x := ⟨f, hfJ⟩) h3 hf2)
@@ -111,8 +79,8 @@ theorem le_of_diagonalZ' (hs : Setting t J n e E D M) (hn : 9 ≤ n)
   have hArM : Ar ≤ M :=
     ((GSLit.fixedLayer_le_inf _ (zpowers r)).trans inf_le_left).trans
       ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
-  have hArperf : ⁅Ar, Ar⁆ = Ar := UnbalancedCorr.commutator_eq_of_isPComponent hArle hArpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
+  have hArperf : ⁅Ar, Ar⁆ = Ar := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hArle hArpc
   have hn9 := S.nine_le
   have hk6 : n - 4 ≠ 6 := by
     obtain ⟨b, hb⟩ := S.pair.2.1
@@ -186,14 +154,14 @@ theorem le_of_diagonalZ' (hs : Setting t J n e E D M) (hn : 9 ≤ n)
     have h1 : ρ ⟨a₁, le_normalizer ha₁⟩ = 1 := by
       rw [hρ.apply_of_mem (by omega) c, (QuotientGroup.eq_one_iff c).mpr hcZ, map_one]
       rfl
-    have h2 : ρ ⟨a₂, (hNxK ha₂).1⟩ = 1 := rhoZ_eq_one_of_mem_coreActionKernel hρ (by omega)
+    have h2 : ρ ⟨a₂, (hNxK ha₂).1⟩ = 1 := IsPermActionZ.eq_one_of_mem_coreActionKernel hρ (by omega)
       (hNxK ha₂)
     have h3 : ρ ⟨a, hArN ha⟩ = 1 := by
       have e1 : (⟨a, hArN ha⟩ : ↥(normalizer (N : Set X))) =
           ⟨a₁, le_normalizer ha₁⟩ * ⟨a₂, (hNxK ha₂).1⟩ := Subtype.ext ha₁₂.symm
       rw [e1, map_mul, h1, h2, mul_one]
     exact ha1 (eq_one_of_mem_pPrimeCore_of_mul_self (hρker ⟨a, ha⟩ h3) ha2)
-  have hcY : (c : X) ∈ Y := mem_sup_left c.2
+  have hcY : (c : X) ∈ Y := Subgroup.mem_sup_left c.2
   have hgN : f * a⁻¹ ∈ normalizer (((pPrimeCore 2 ↥Y).map Y.subtype : Subgroup X) : Set X) :=
     le_normalizer_pPrimeCore hfaY.1
   have hg1 : (f * a⁻¹) * c * (f * a⁻¹)⁻¹ * (c : X)⁻¹ ∈ (pPrimeCore 2 ↥Y).map Y.subtype := by
@@ -222,7 +190,7 @@ theorem le_of_diagonalZ' (hs : Setting t J n e E D M) (hn : 9 ≤ n)
     rcases hk with h | h <;> rw [h]
     · simp
     · exact hfc
-  obtain ⟨v, hv, hvf⟩ := exists_fixed_in_coset (isPGroup_zpowers_of_mul_self hf2) hOYodd
+  obtain ⟨v, hv, hvf⟩ := exists_fixed_in_coset (isPGroup_two_zpowers_of_mul_self hf2) hOYodd
     (zpowers_le.mpr (le_normalizer_pPrimeCore hfNY))
     (le_normalizer_pPrimeCore (le_normalizer hcY)) hx
   have hcvC : (c : X) * v ∈ centralizer ({f} : Set X) := by

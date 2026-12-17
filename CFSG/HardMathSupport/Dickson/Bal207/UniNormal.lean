@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.UniFrame
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -18,11 +23,6 @@ open CFSG.LieType.Universal.Unitary (conjTr)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
 variable {ℓ f : ℕ} {K : Type} [Field K] {n : ℕ}
-
-theorem uni_three_dvd_of_cube {x : ℕ} (h : 3 ∣ x ^ 3 + 1) : 3 ∣ x + 1 := by
-  have e : x ^ 3 % 3 = (x % 3) ^ 3 % 3 := Nat.pow_mod x 3 3
-  have hx : x % 3 < 3 := Nat.mod_lt x (by norm_num)
-  interval_cases hr : x % 3 <;> norm_num at e <;> omega
 
 theorem uni_eq_pow_of_cube {G : Type*} [Group G] [Finite G] [IsCyclic G] {σ τ : G}
     (hσ : orderOf σ = 3) (hτ : τ ^ 3 = 1) : ∃ k : ℕ, τ = σ ^ k := by
@@ -57,16 +57,6 @@ theorem uni_eq_pow_of_cube {G : Type*} [Group G] [Finite G] [IsCyclic G] {σ τ 
 theorem uni_conj_mul_conj {G : Type*} [Group G] (a x y : G) :
     (a⁻¹ * x * a) * (a⁻¹ * y * a) = a⁻¹ * (x * y) * a := by
   group
-
-theorem uni_conj_pow {G : Type*} [Group G] (a x : G) (k : ℕ) :
-    (a⁻¹ * x * a) ^ k = a⁻¹ * x ^ k * a := by
-  have := conj_pow (a := a⁻¹) (b := x) (i := k)
-  rwa [inv_inv] at this
-
-theorem uni_inr_mul_inl {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N} (g : G) (m : N) :
-    (SemidirectProduct.inr g : N ⋊[φ] G) * SemidirectProduct.inl m =
-      SemidirectProduct.inl (φ g m) * SemidirectProduct.inr g := by
-  rw [SemidirectProduct.inl_aut, map_inv, inv_mul_cancel_right]
 
 abbrev UniGamma (h : UnitaryFieldData ℓ f K) (n : ℕ) : Type :=
   primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ⋊[primeFormFieldU h
@@ -281,7 +271,7 @@ theorem uni_normal_form_linear (hI : ∀ x ∈ Ω, x.right = 1) :
           Matrix (Fin n) (Fin n) K) := rfl
     rw [e]
     exact hd
-  · rw [uni_conj_pow, hcube x hxΩ, mul_one, inv_mul_cancel]
+  · rw [Wreathed.BrauerWong.inv_conj_pow, hcube x hxΩ, mul_one, inv_mul_cancel]
   · conv_lhs => rw [hx x hxΩ]
     rw [pow_zero, map_one, mul_one, ← map_inv, ← map_mul, ← map_mul]
 
@@ -298,7 +288,7 @@ theorem uni_normal_form_field {x₀ : UniGamma h n} (hx₀ : x₀ ∈ Ω) (hσ1 
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hright3 : ∀ x ∈ Ω, x.right ^ 3 = 1 := fun x hx => by
     rw [← uniGamma_pow_right, hΩ3 x hx]
     rfl
@@ -373,7 +363,7 @@ theorem uni_normal_form_field {x₀ : UniGamma h n} (hx₀ : x₀ ∈ Ω) (hσ1 
       show _ * _ = _ * _
       rw [uni_inr_mul_inl, hfixYk x hx k]
     have h1 : c x ^ 3 = 1 := by
-      rw [hc, uni_conj_pow, hΩ3 x hx, mul_one, inv_mul_cancel]
+      rw [hc, Wreathed.BrauerWong.inv_conj_pow, hΩ3 x hx, mul_one, inv_mul_cancel]
     rw [hdec x, hk, hcom.mul_pow, ← map_pow, ← map_pow, ← pow_mul, mul_comm k 3, pow_mul, hσ3,
       one_pow, map_one, mul_one] at h1
     exact SemidirectProduct.inl_injective (h1.trans (map_one _).symm)
@@ -430,7 +420,7 @@ theorem uni_normal_form_field {x₀ : UniGamma h n} (hx₀ : x₀ ∈ Ω) (hσ1 
       rfl
     rw [e, coe_subfieldGL]
     exact hd.map rfl
-  · rw [uni_conj_pow, hY3 x hx, mul_one, inv_mul_cancel]
+  · rw [Wreathed.BrauerWong.inv_conj_pow, hY3 x hx, mul_one, inv_mul_cancel]
   · have e3 : (SemidirectProduct.inr (σ ^ k) : UniGamma h n) * SemidirectProduct.inl Pu =
         SemidirectProduct.inl Pu * SemidirectProduct.inr (σ ^ k) := by
       rw [uni_inr_mul_inl, hφP k]

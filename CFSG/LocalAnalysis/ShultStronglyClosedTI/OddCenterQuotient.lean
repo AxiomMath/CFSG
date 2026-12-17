@@ -51,7 +51,7 @@ theorem oddCenterSubgroup_center_image_isPGroup :
   let q := QuotientGroup.mk' A
   let f := q.subgroupMap Z
   have htop : (⊤ : Subgroup Z) ≤ CFSG.pCore 2 Z ⊔ O :=
-    CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (inferInstance : Group.IsNilpotent Z)
+    GorensteinWalter.top_le_pCore_sup_pPrimeCore (inferInstance : Group.IsNilpotent Z)
   apply (CFSG.pCore_isPGroup (p := 2) (G := Z)).of_surjective
     (f.comp (CFSG.pCore 2 Z).subtype)
   intro y
@@ -80,7 +80,7 @@ omit [Finite E] in
 theorem oddCenterSubgroup_center_preimage :
     (Subgroup.center (E ⧸ oddCenterSubgroup E)).comap
       (QuotientGroup.mk' (oddCenterSubgroup E)) = Subgroup.center E :=
-  CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+  comap_center_eq_center
     (QuotientGroup.mk' (oddCenterSubgroup E)) (QuotientGroup.mk'_surjective _)
     (by simpa only [QuotientGroup.ker_mk'] using oddCenterSubgroup_le_center E)
 

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3Aut
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.GH74.Generic.S3.L3Class
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem socleInvConj_l3 {F : Type} [Group F] [Finite F] (h : SmallL3Ne3 F) : Soc
   obtain ⟨p, f, hp, hp2, -, -, hm⟩ := h
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
   have h2 : (2 : K) ≠ 0 :=
-    Ring.two_ne_zero (CFSG.GH74.Generic.S3.ringChar_ne_two_of_card_pow hp hp2 hK)
+    Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2 hK)
   exact socleInvConj_of_singleInv
     (CFSG.GH74.Generic.S3.SingleInv.of_mulEquiv e.symm (CFSG.GH74.Generic.S3.singleInv_psl h2))
 

@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -72,24 +74,6 @@ theorem inf_le_normalizer_inf {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (W 
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
-omit [Finite G] [Fact p.Prime] in
-theorem mem_sylow_smul_iff (P : Sylow p G) (g x : G) :
-    x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  have h : ((g • P : Sylow p G) : Subgroup G) =
-      (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.coe_subgroup_smul]
-    ext y
-    simp [Subgroup.pointwise_smul_def]
-  rw [h, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g⁻¹ * ((MulAut.conj g).toMonoidHom y) * g = y := by
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [this]
-    exact hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem card_sylow_inf_of_isSubnormal (P : Sylow p G) {H : Subgroup G} (hH : H.IsSubnormal) :
     Nat.card ↥((P : Subgroup G) ⊓ H) = p ^ (Nat.card H).factorization p := by
   obtain ⟨R, hR⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P hH
@@ -114,7 +98,7 @@ theorem sylow_eq_sup_inf {W L : Subgroup G} [W.Normal] (hL : L.IsSubnormal) (hWL
     rw [hAB1]
     exact card_sylow_inf_of_isSubnormal P (hL.inf hWsub)
   have hG : Nat.card G * Nat.card ↥(L ⊓ W) = Nat.card L * Nat.card W := by
-    have h := M.card_sup_mul_card_inf_of_le_normalizer (A := L) (B := W)
+    have h := card_sup_mul_card_inf_of_normalizes (H := L) (N := W)
       (by rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]; exact le_top)
     rwa [sup_comm, hWL, Subgroup.card_top] at h
   have hP : Nat.card ↥(P : Subgroup G) = p ^ (Nat.card G).factorization p :=
@@ -127,11 +111,11 @@ theorem sylow_eq_sup_inf {W L : Subgroup G} [W.Normal] (hL : L.IsSubnormal) (hWL
     have h3 : Nat.card W ≠ 0 := Nat.card_pos.ne'
     have h4 : Nat.card L ≠ 0 := Nat.card_pos.ne'
     have := congrArg (fun n => n.factorization p) hG
-    simp only [Nat.factorization_mul h1 h2, Nat.factorization_mul h4 h3, Finsupp.add_apply]
+    simp only [Nat.factorization_mul h1 h2, Nat.factorization_mul h4 h3, add_apply]
       at this
     omega
   have hnorm : A ≤ Subgroup.normalizer (B : Set G) := inf_le_normalizer_inf W L P
-  have hsup := M.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hsup := card_sup_mul_card_inf_of_normalizes hnorm
   have hpos : 0 < Nat.card ↥(A ⊓ B) := Nat.card_pos
   have hcard : Nat.card ↥(A ⊔ B) = Nat.card ↥(P : Subgroup G) :=
     Nat.eq_of_mul_eq_mul_right hpos (hsup.trans hkey)

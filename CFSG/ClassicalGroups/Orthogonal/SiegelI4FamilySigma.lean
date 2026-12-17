@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4FamilyPi
 public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -361,8 +363,8 @@ theorem sigmaGroup_le_altGroup (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x
       rw [ker_sub_one_eq_orthogonal_movedSpace hnd hs.isometry]
       exact LinearMap.BilinForm.orthogonal_le hsU hx
     exact this
-  · simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
-    rw [polar_sub_right, hs.polar_apply_self x, polar_self_eq_zero, sub_zero]
+  · simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
+    rw [polar_sub_right, hs.polar_apply_self x, copl_polar_self, sub_zero]
   · simp
 
 theorem altGroup_le_sigmaGroup [FiniteDimensional K V]

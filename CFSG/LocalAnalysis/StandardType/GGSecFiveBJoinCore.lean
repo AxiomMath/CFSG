@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrCompare
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordLines
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -185,10 +186,6 @@ private lemma exists_mem_of_map_eq_bCoordinateBlock {p n : ℕ} (hp : p.Prime) (
   refine sgnAut_not_mem_bCoordinateBlock hp hp2 i0 ?_
   rw [← hL, hbs]
   exact Subgroup.subset_closure (Or.inl ⟨i0, rfl⟩)
-
-private lemma le_join_of_mem {L K : Subgroup G} {𝒦 : Finset (Subgroup G)} (hK : K ∈ 𝒦) :
-    K ≤ L ⊔ ⨆ K' ∈ 𝒦, K' :=
-  le_sup_of_le_right (le_iSup₂_of_le K hK le_rfl)
 
 private lemma le_join_of_map_conj_le_left {L K₀ : Subgroup G} {𝒦 : Finset (Subgroup G)}
     (hK₀ : K₀ ∈ 𝒦) {g : G} (hg : g ∈ L) :

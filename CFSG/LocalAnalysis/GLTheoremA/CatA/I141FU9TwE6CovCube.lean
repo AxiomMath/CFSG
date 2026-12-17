@@ -21,22 +21,6 @@ section Cube
 set_option linter.unusedSectionVars false
 
 
-private theorem twE6Cov_innerParam_pow_three {k : Type} [Field k] {ω : kˣ} (hω : ω ^ 3 = 1)
-    (y : Fin 5 → ZMod 3) (l : Fin Tag.E6.rank) : e6InnerParam ω y l ^ 3 = 1 := by
-  have h : e6InnerParam ω y ^ 3 = 1 := by
-    unfold e6InnerParam
-    rw [← powMonoidHom_apply, map_list_prod, List.map_map]
-    refine List.prod_eq_one fun x hx => ?_
-    obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-    simp only [Function.comp_apply, powMonoidHom_apply]
-    rw [← pow_mul, mul_comm, pow_mul]
-    have : (Pi.mulSingle (⟨i.val, lt_of_lt_of_le i.2 (by decide)⟩ : Fin Tag.E6.rank) ω :
-        Fin Tag.E6.rank → kˣ) ^ 3 = 1 := by
-      rw [← Pi.mulSingle_pow, hω, Pi.mulSingle_one]
-    rw [this, one_pow]
-  have := congrFun h l
-  simpa using this
-
 private theorem twE6Cov_descent {K : Type} [Field K] [Finite K]
     (ω : (AlgebraicClosure K)ˣ) {h : ModGL Tag.E6 (AlgebraicClosure K)}
     (hh : h ∈ adjointGroup Tag.E6 (AlgebraicClosure K)) :
@@ -68,7 +52,7 @@ theorem twE6Cov_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Na
     have : Fintype K := Fintype.ofFinite K
     have h := FiniteField.pow_card c
     rw [← Nat.card_eq_fintype_card, hK] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, ← pow_mul]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, ← pow_mul]
     exact h
   obtain ⟨t, ht_def⟩ : ∃ t : ModGL Tag.E6 K, t = e6IsogenyFixed σ.toRingHom g := ⟨_, rfl⟩
   have ht : t ∈ twistedE6RootGroup K σ := by
@@ -117,11 +101,11 @@ theorem twE6Cov_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Na
   obtain ⟨u₃, hu₃⟩ : ∃ u₃ : Fin Tag.E6.rank → kˣ, u₃ = e6InnerParam ω₃ y := ⟨_, rfl⟩
   have hu₃3 : ∀ l, u₃ l ^ 3 = 1 := fun l => by
     rw [hu₃]
-    exact twE6Cov_innerParam_pow_three hω₃3 y l
+    exact SmallQ3.e6InnerParam_pow_three hω₃3 y l
   have hconj : h₃ * baseChangeGL ι₃ t * h₃⁻¹ = rootDiagUnit Tag.E6 (e6RootParams u₃) := by
     apply baseChangeGL_injective k.subtype
     rw [map_mul, map_mul, map_inv, hh₃, baseChangeGL_baseChangeGL, hι₃, hrel, hu₃,
-      e6RootParams_e6InnerParam hω₃3, baseChangeGL_rootDiagUnit]
+      e6RootParams_e6InnerParam hω₃3, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     change rootDiagUnit Tag.E6 (torV ω (subLin (τ := .E6) e6InnerVec y)) = _
     congr 1
     funext j

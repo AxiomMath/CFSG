@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Graph
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Field
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3GField
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cases
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem kaAll_L3 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK :
     rw [hK]
     calc 3 ≤ p := by have := hp.two_le; omega
       _ ≤ p ^ f := Nat.le_self_pow (by omega) p
-  have h2 : (2 : F) ≠ 0 := kaL3_two_ne_zero hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   rcases linear3_involution_cases h2 α hα hα1 with
     ⟨y, hy2, hy1, hαy⟩ | ⟨A, σ, hσ, hαeq⟩ | ⟨B, hB, hαeq⟩ | ⟨A, σ, hσ, hαeq⟩
   · obtain ⟨e', he'⟩ := exists_equiv_tInv h2 (MulEquiv.refl (projectiveSL 3 F)) hy2 hy1

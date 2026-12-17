@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResU3EightProj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -74,7 +75,7 @@ theorem ggTorusLiftFix_U3Eight
   have hxp : x ^ 3 = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
-    rw [ggInduced_pow ψ hxψ 3 l, hfp]
+    rw [induced_pow ψ hxψ 3 l, hfp]
     rfl
   have h₀K : UnitaryFieldData 2 3 K := TableBU.unitaryFieldData_of_card hK (by norm_num)
   have : CharP K 2 := h₀K.charP
@@ -198,14 +199,14 @@ theorem ggTorusNoLineFieldComp_U3Eight
     · intro h
       exact ⟨a, h, rfl⟩
   obtain ⟨-, hgenA⟩ := ggCyclicSplit Nat.prime_three hA₀A hexp Ind hNJ hgen hIndS hmem
-  have hA₀e : IsElemAbelian 3 A₀ := TableB.isElemAbelian_mono hAe hA₀A
+  have hA₀e : IsElemAbelian 3 A₀ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hAe hA₀A
   have hA₀I : ∀ a ∈ A₀, ∃ φ ∈ I₈, ∀ l, φ (ψ l) = ψ (a l) := fun a ha =>
     ⟨Ind ⟨a, hA₀A ha⟩, (hIJ _).mpr ((hmem ⟨a, hA₀A ha⟩).mp ha), hInd ⟨a, hA₀A ha⟩⟩
   have hA₀lt : Nat.card A₀ < 3 ^ 3 := TableBUE.card_lt_unitary_three h₀K hK (by norm_num)
     Nat.prime_three (by norm_num) hψ hker hperf hA₀e hA₀I
   have hAA₀ : ¬ A ≤ A₀ := fun hle =>
     absurd hcard3 (not_le.mpr (lt_of_le_of_lt (Subgroup.card_le_of_le hle) hA₀lt))
-  obtain ⟨b, hbA, hbA₀⟩ := IsConcreteLE.not_le_iff_exists.mp hAA₀
+  obtain ⟨b, hbA, hbA₀⟩ := not_le_iff_exists_mem_notMem.mp hAA₀
   have hxI : Ind ⟨b, hbA⟩ ∉ I₈ := fun h => hbA₀ ((hmem ⟨b, hbA⟩).mpr ((hIJ _).mp h))
   obtain ⟨f', hf', u', hu', hf'3, hxe⟩ :=
     exists_eq_conj_field_U3Eight hconj hnorm hcyc hs hna (hIndcl _) hxI (hIndp _)
@@ -220,7 +221,7 @@ theorem ggTorusNoLineFieldComp_U3Eight
     (fun E _ _ π hπ hcen =>
       CFSG.LieType.Steinberg.CentralExt.SUOdd.statedSU_odd_exists_section_of_central
         (F := K) (p := 2) (f := 3) hK (by norm_num) le_rfl (by decide)
-        (dq_ne_U3Three (by norm_num)) hπ hcen)
+        (three_pair_ne (by norm_num)) hπ hcen)
     ψ hψ hker hperf
   set Ab : Subgroup (MulAut R₈) := TypeA.inducedSub ψ A₀ with hAbdef
   have hAb : IsElemAbelian 3 Ab := TypeA.isElemAbelian_inducedSub hψ hA₀e
@@ -260,7 +261,7 @@ theorem ggTorusNoLineFieldComp_U3Eight
   set cQ : MulAut (GL (Fin 3) K) := MulAut.conj Q⁻¹ with hcQdef
   have hcQ : ∀ X, cQ X = Q⁻¹ * X * Q := fun X => by rw [hcQdef, MulAut.conj_apply, inv_inv]
   have hcQs : ∀ c : Kˣ, cQ (Matrix.GeneralLinearGroup.scalar (Fin 3) c) =
-      Matrix.GeneralLinearGroup.scalar (Fin 3) c := fun c => by rw [hcQ, conj_scalar_U3Three]
+      Matrix.GeneralLinearGroup.scalar (Fin 3) c := fun c => by rw [hcQ, RankThree.PartTwo.Sec15.Proof1513Res2.inv_mul_scalar_mul]
   have hcQw : cQ (w : GL (Fin 3) K) = permGL τ := by rw [hcQ, hw']; group
   have hn2 : (α w) ^ 2 = 1 := by
     have hw2 : w ^ 2 = 1 := by
@@ -288,7 +289,7 @@ theorem ggTorusNoLineFieldComp_U3Eight
     refine ⟨B, D, hD', ⟨s, fun i => ?_⟩, fun g => act_of_lift_U3Three hK (by norm_num) hker hα B
       hBind g⟩
     have h1 : diagHom 3 (D ^ 3) = diagHom 3 (fun _ => s) := by
-      rw [map_pow, ← hD', ← map_pow, hs', hcQs, scalar_eq_diagHom_U3Three]
+      rw [map_pow, ← hD', ← map_pow, hs', hcQs, SectionRank.OddCover.scalar_eq_diagHom]
     exact congrFun (diagHom_injective 3 h1) i
   have hdec := ggTransfer_decomp (A := A) (A₀ := A₀) (H := ggFixSub b)
     (fun l hl => mem_ggFixSub.mp hl) (hgenA b hbA hbA₀)
@@ -367,7 +368,7 @@ theorem ggTorusNoLineFieldComp_U3Eight
     have h3' : diagHom 3 (σ₀ ^ t) = diagHom 3 ((fun _ => z) * (σ₀ ∘ τ.symm)) := by
       have h4 := congrArg cQ hz'
       rw [map_zpow, hσ₀', map_mul, hcQs, map_mul, map_mul, map_inv, hcQw, hσ₀',
-        permGL_mul_diagHom_mul_inv, scalar_eq_diagHom_U3Three, ← map_zpow, ← map_mul] at h4
+        permGL_mul_diagHom_mul_inv, SectionRank.OddCover.scalar_eq_diagHom, ← map_zpow, ← map_mul] at h4
       exact h4
     apply not_forall_swap_U3Three hninj huv z⁻¹ t
     intro i

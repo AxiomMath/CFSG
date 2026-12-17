@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81P5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -81,7 +88,7 @@ theorem center_D_cases (hSy : CFL2Sylow) (F : d.Facts) {e : H} (he : e ∈ h.D)
   · exact Or.inl he1
   · right
     have hqe : q ⟨e, hDJ he⟩ ∈ zpowers (q ⟨d.z, hDJ d.z_D⟩) := hZeq ▸ hmapZ e he hec
-    rcases eq_one_or_of_mem_zpowers_of_mul_self hzz hqe with h1 | h1
+    rcases mem_zpowers_involution hzz hqe with h1 | h1
     · exfalso
       apply he1
       have := hinj (mem_subgroupOf.mpr he) (mem_subgroupOf.mpr (one_mem h.D))
@@ -92,15 +99,15 @@ theorem center_D_cases (hSy : CFL2Sylow) (F : d.Facts) {e : H} (he : e ∈ h.D)
 
 theorem D_comm_sigma (F : d.Facts) : ∀ x ∈ h.D, ∀ y ∈ zpowers d.sigma, x * y = y * x := by
   intro x hx y hy
-  rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hy with rfl | rfl
+  rcases mem_zpowers_involution d.sigma_mul_self hy with rfl | rfl
   · rw [one_mul, mul_one]
   · exact d.D_comm_R0 F x hx d.sigma sigma_mem_R0
 
 theorem a_not_mem_D_sup_sigma (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     (F : d.Facts) : h.a ∉ h.D ⊔ zpowers d.sigma := by
   intro ha
-  obtain ⟨e, he, w, hw, hew⟩ := Eight.exists_mul_of_mem_sup₂ (D_comm_sigma F) ha
-  rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hw with rfl | rfl
+  obtain ⟨e, he, w, hw, hew⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (D_comm_sigma F) ha
+  rcases mem_zpowers_involution d.sigma_mul_self hw with rfl | rfl
   · rw [mul_one] at hew
     have := (h.toHyp52.D_inf_P_eq_bot H₁.center_J) ▸
       mem_inf.mpr ⟨hew ▸ he, h.toHyp52.a_mem_P⟩
@@ -121,7 +128,7 @@ include hv I F
 omit I F in
 theorem conjugate_D_le_F (hDF : h.D ≤ h.F32) : conjugate h.D v ≤ h.F32 := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 := (mem_normalizer_iff.mp (inv_mem (h.normalizer_S_le_normalizer_F32 hv.mem_N)) _).mp
     (hDF hx)
   rwa [inv_inv, show v⁻¹ * (v * x * v⁻¹) * v = x by group] at h1
@@ -133,26 +140,26 @@ theorem conjugate_D_inf_eq_bot : conjugate h.D v ⊓ (h.D ⊔ zpowers d.sigma) =
   have hDv2 : IsPGroup 2 (conjugate h.D v) := h.toHyp52.isPGroup_S.to_le hDvS
   have hσF := d.F32_le_centralizer_sigma I.rk I.j I.c I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F
   by_contra hne
-  obtain ⟨x, hx, hx1, hxZ⟩ := Seven.exists_mem_center_of_normal hDv2 inf_le_left
+  obtain ⟨x, hx, hx1, hxZ⟩ := exists_mem_center_of_normal hDv2 inf_le_left
     (fun s hs n hn => by
       obtain ⟨hnDv, hnB⟩ := mem_inf.mp hn
       refine mem_inf.mpr ⟨mul_mem (mul_mem hs hnDv) (inv_mem hs), ?_⟩
       have hsS := hDvS hs
       have hsσ : s * d.sigma = d.sigma * s := mem_centralizer_singleton_iff.mp (hσF (hDvF hs))
-      obtain ⟨e, he, w, hw, rfl⟩ := Eight.exists_mul_of_mem_sup₂ (D_comm_sigma F) hnB
+      obtain ⟨e, he, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (D_comm_sigma F) hnB
       have hse : s * e * s⁻¹ ∈ h.D := mem_inf.mpr ⟨mul_mem (mul_mem hsS (mem_inf.mp he).1)
         (inv_mem hsS), (mem_normalizer_iff.mp (h.toHyp52.S_le_normalizer hsS) e).mp
           (mem_inf.mp he).2⟩
-      rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hw with rfl | rfl
-      · rw [mul_one]; exact mem_sup_left hse
+      rcases mem_zpowers_involution d.sigma_mul_self hw with rfl | rfl
+      · rw [mul_one]; exact Subgroup.mem_sup_left hse
       · rw [Eight.conj_mul_of_comm hsσ]
-        exact mul_mem (mem_sup_left hse) (mem_sup_right (mem_zpowers _))) hne
+        exact mul_mem (Subgroup.mem_sup_left hse) (Subgroup.mem_sup_right (mem_zpowers _))) hne
   obtain ⟨hxDv, hxB⟩ := mem_inf.mp hx
-  have hx' : v * x * v⁻¹ ∈ h.D := mem_conjugate_iff.mp hxDv
+  have hx' : v * x * v⁻¹ ∈ h.D := SolAltLit.mem_conjugate_iff_conj.mp hxDv
   have hxc : ∀ u ∈ h.D, v * x * v⁻¹ * u = u * (v * x * v⁻¹) := by
     intro u hu
     have hu' : v⁻¹ * u * v ∈ conjugate h.D v := by
-      rw [mem_conjugate_iff, show v * (v⁻¹ * u * v) * v⁻¹ = u by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show v * (v⁻¹ * u * v) * v⁻¹ = u by group]
       exact hu
     have h1 := hxZ _ hu'
     calc v * x * v⁻¹ * u = v * (x * (v⁻¹ * u * v)) * v⁻¹ := by group
@@ -177,11 +184,11 @@ theorem card_D_le_card_FP : Nat.card h.D ≤ Nat.card ↥(h.F32 ⊓ h.P) := by
   have hσP : ∀ π ∈ h.P, d.sigma * π = π * d.sigma := fun π hπ => sigma_comm_P I F h3 hπ
   have hcBP : ∀ x ∈ B, ∀ y ∈ h.F32 ⊓ h.P, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨e, he, w, hw, rfl⟩ := Eight.exists_mul_of_mem_sup₂ (D_comm_sigma F) hx
+    obtain ⟨e, he, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (D_comm_sigma F) hx
     have hyP := (mem_inf.mp hy).2
     have hey : e * y = y * e := H₁.D_comm_P he hyP
     have hwy : w * y = y * w := by
-      rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hw with rfl | rfl
+      rcases mem_zpowers_involution d.sigma_mul_self hw with rfl | rfl
       · rw [one_mul, mul_one]
       · exact hσP y hyP
     rw [mul_assoc, hwy, ← mul_assoc, hey, mul_assoc]
@@ -189,9 +196,9 @@ theorem card_D_le_card_FP : Nat.card h.D ≤ Nat.card ↥(h.F32 ⊓ h.P) := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxB, hxFP⟩ := mem_inf.mp hx
-    obtain ⟨e, he, w, hw, rfl⟩ := Eight.exists_mul_of_mem_sup₂ (D_comm_sigma F) hxB
+    obtain ⟨e, he, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (D_comm_sigma F) hxB
     have hxP := (mem_inf.mp hxFP).2
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hw with rfl | rfl
+    rcases mem_zpowers_involution d.sigma_mul_self hw with rfl | rfl
     · rw [mul_one] at hxP ⊢
       have := (h.toHyp52.D_inf_P_eq_bot H₁.center_J) ▸ mem_inf.mpr ⟨he, hxP⟩
       exact this
@@ -199,11 +206,11 @@ theorem card_D_le_card_FP : Nat.card h.D ≤ Nat.card ↥(h.F32 ⊓ h.P) := by
       apply d.sigma_not_mem_DP I.cf1 I.cf2 F
       have := mul_mem_sup (inv_mem he) hxP
       rwa [inv_mul_cancel_left] at this
-  have hMcard := Seven.card_sup_of_commute hcBP hdBP
+  have hMcard := card_sup_eq_mul hcBP hdBP
   have hDvM : conjugate h.D v ≤ M := by
     intro x hx
     have hxF := conjugate_D_le_F hv (d.D_le_F I.sy I.cf1 I.cf2 F) hx
-    obtain ⟨e, he, r, hr, rfl⟩ := Eight.exists_mul_of_mem_sup₂ (d.D_comm_R0 F)
+    obtain ⟨e, he, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (d.D_comm_R0 F)
       (F32_le_D_sup_R0 I F hxF)
     have hrF : r ∈ h.F32 := by
       have := mul_mem (inv_mem (d.D_le_F I.sy I.cf1 I.cf2 F he)) hxF
@@ -211,16 +218,16 @@ theorem card_D_le_card_FP : Nat.card h.D ≤ Nat.card ↥(h.F32 ⊓ h.P) := by
     have hσF : d.sigma ∈ h.F32 := sigma_mem_F I F
     obtain ⟨π, hπ, hr' | hr'⟩ := d.mem_R0_cases hr
     · subst hr'
-      exact mul_mem (mem_sup_left (mem_sup_left he)) (mem_sup_right (mem_inf.mpr ⟨hrF, hπ⟩))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left he)) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hrF, hπ⟩))
     · have hπF : π ∈ h.F32 := by
         have := mul_mem hrF (inv_mem hσF)
         rwa [hr', mul_inv_cancel_right] at this
       rw [hr', ← hσP π hπ, ← mul_assoc]
-      exact mul_mem (mem_sup_left (mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers _))))
-        (mem_sup_right (mem_inf.mpr ⟨hπF, hπ⟩))
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers _))))
+        (Subgroup.mem_sup_right (mem_inf.mpr ⟨hπF, hπ⟩))
   have hdisj := conjugate_D_inf_eq_bot hv I F
   let φ : ↥(conjugate h.D v) × ↥B → ↥M := fun x =>
-    ⟨x.1 * x.2, mul_mem (hDvM x.1.2) (mem_sup_left x.2.2)⟩
+    ⟨x.1 * x.2, mul_mem (hDvM x.1.2) (Subgroup.mem_sup_left x.2.2)⟩
   have hφ : Function.Injective φ := by
     rintro ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ heq
     have h1 : (x₁ : H) * y₁ = x₂ * y₂ := congrArg Subtype.val heq
@@ -240,7 +247,7 @@ theorem card_D_le_card_FP : Nat.card h.D ≤ Nat.card ↥(h.F32 ⊓ h.P) := by
       exact mul_left_cancel h1
     exact Prod.ext (Subtype.ext hx) (Subtype.ext hy)
   have hcard := Nat.card_le_card_of_injective φ hφ
-  rw [Nat.card_prod, hMcard, Eight.card_conjugate', mul_comm] at hcard
+  rw [Nat.card_prod, hMcard, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, mul_comm] at hcard
   exact Nat.le_of_mul_le_mul_left hcard Nat.card_pos
 
 theorem P_le_F (hFO : CF81FieldOrd) : h.P ≤ h.F32 := by

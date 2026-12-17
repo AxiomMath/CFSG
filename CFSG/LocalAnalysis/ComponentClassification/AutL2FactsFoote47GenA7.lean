@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteRankThree
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -123,7 +126,7 @@ theorem foote47FourgroupGeneration_a7 {S : Type} [Group S] [Finite S]
   have hgT : ∀ y ∈ e1, g * y * g⁻¹ ∈ T' := by
     intro y hy
     have h1 : g * y * g⁻¹ ∈ ((g • Q : Sylow 2 (Perm (Fin 7))) : Subgroup (Perm (Fin 7))) := by
-      rw [mem_smul_sylow_iff_conj, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
+      rw [mem_sylow_smul_iff, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
       exact hQ hy
     rw [hg] at h1
     exact h1

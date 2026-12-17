@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructWTIRadical
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModuleProps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -269,17 +271,6 @@ theorem conj_mem_lineN_of_collinear (ha : a ∈ D) (hd : d ∈ D) (had : Commute
         (Subgroup.mem_sup_right hv)
   exact hle ⟨n, hn, rfl⟩
 
-omit hL in
-theorem mem_normalizer_of_mul_self_eq_one {g : G} (hg : g * g = 1) {H : Subgroup G}
-    (hgH : ∀ n ∈ H, g * n * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨hgH n, fun h => ?_⟩
-  have := hgH _ h
-  rwa [hinv, show g * (g * n * g) * g = (g * g) * n * (g * g) by group, hg, one_mul,
-    mul_one] at this
-
 theorem rootGroup_le_normalizer_lineN (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
     (hadD : a * d ∈ D) (hdT : d ∉ rootSet D a) {x : G} (hx : x ∈ D) (hax : Commute a x)
     (haxD : a * x ∈ D) (hxT : x ∉ rootGroup D a ⊔ rootGroup D d) :
@@ -393,7 +384,7 @@ theorem lineN₀_le_nCore (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
     · exact RankOne.map_conj_one _
     · have hN := normalizesLine_of_special hD hL.special hL.commLambda hy hd hdy.symm hydD ha
         had.symm (by rw [← had.eq]; exact hadD) hya4 hcT
-      refine map_conj_eq_of_mul_self_eq_one (hD.mul_self_eq_one hcT.1) fun u hu => ?_
+      refine map_conj_eq_of_forall (hD.mul_self_eq_one hcT.1) fun u hu => ?_
       rw [sup_comm] at hu ⊢
       exact hN u hu
   have hfixn : (rootGroup D d ⊔ rootGroup D y).map (MulAut.conj n).toMonoidHom =
@@ -447,7 +438,7 @@ theorem conj_mem_line_not_mem (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
       calc x' * d = x' * d * x'⁻¹ * x' := by group
         _ = d * x' := by rw [hmem]
     have h4 := hL.orderOf_mul_eq_four_of_collinear ha hd had hadD hdT hx hax hxT
-    exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hx) h4
+    exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hx) h4
       ((hx'.2 d hd).1 hxd).symm
 
 theorem conj_mem_lineN₀_of_collinear (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
@@ -575,7 +566,7 @@ theorem rootGroup_inf_centralizer_eq_bot (ha : a ∈ D) (hd : d ∈ D) (had : Co
   · exfalso
     have h4 := hL.orderOf_mul_eq_four_of_collinear ha hd had hadD hdT hx hax hxT
     have hxd : Commute x d := (hgT.2 d hd).1 (Subgroup.mem_centralizer_singleton_iff.1 hgd)
-    exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hx) h4
+    exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hx) h4
       hxd.symm
 
 end Line

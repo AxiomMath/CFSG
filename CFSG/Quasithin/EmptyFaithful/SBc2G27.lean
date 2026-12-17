@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.SBc2N34
 public import CFSG.Quasithin.EmptyFaithful.SBc15343
 public import CFSG.Quasithin.Vol2.Ch1Rank
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,45 +22,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem ncard_conjSubgroupsBy_eq_index (H K : Subgroup G) :
-    (conjSubgroupsBy H K).ncard = ((Subgroup.normalizer (K : Set G)).subgroupOf H).index := by
-  let φ : ↥H →* MulAut G := MulAut.conj.comp H.subtype
-  let _ : MulAction ↥H (Subgroup G) := MulAction.compHom (Subgroup G) φ
-  have hsmul : ∀ (h : ↥H) (X : Subgroup G), h • X = X.map (MulAut.conj (h : G)).toMonoidHom :=
-    fun h X => rfl
-  have hstab : MulAction.stabilizer ↥H K = (Subgroup.normalizer (K : Set G)).subgroupOf H := by
-    ext h
-    rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, hsmul,
-      Subgroup.mem_normalizer_iff_map_conj_eq]
-    exact Iff.rfl
-  have horb : MulAction.orbit ↥H K = conjSubgroupsBy H K := by
-    ext X
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact ⟨h, h.2, hsmul h K⟩
-    · rintro ⟨t, ht, rfl⟩
-      exact ⟨⟨t, ht⟩, hsmul ⟨t, ht⟩ K⟩
-  rw [← hstab, MulAction.index_stabilizer, horb]
-
-theorem exists_not_mem_normalizer_of_ncard_two {T H K : Subgroup G} (hT : IsSylowTwoOf T H)
-    (hK : (conjSubgroupsBy H K).ncard = 2) : ∃ t ∈ T, t ∉ Subgroup.normalizer (K : Set G) := by
-  by_contra h
-  push Not at h
-  rw [ncard_conjSubgroupsBy_eq_index] at hK
-  have hle : T.subgroupOf H ≤ (Subgroup.normalizer (K : Set G)).subgroupOf H := fun t ht =>
-    Subgroup.mem_subgroupOf.mpr (h t (Subgroup.mem_subgroupOf.mp ht))
-  have hdvd := Subgroup.index_dvd_of_le hle
-  rw [hK] at hdvd
-  exact hT.2.2 hdvd
-
-theorem map_conj_map_conj (g s : G) (K : Subgroup G) :
-    (K.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * s)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem swap_dichotomy {I L : Subgroup G} {s : G} (hs : s ∈ I)
     (hmem : ∀ K ∈ conjSubgroupsBy I L, K = L ∨ K = L.map (MulAut.conj s).toMonoidHom)
     (hne : L ≠ L.map (MulAut.conj s).toMonoidHom) {g : G} (hg : g ∈ I) :
@@ -67,7 +31,7 @@ theorem swap_dichotomy {I L : Subgroup G} {s : G} (hs : s ∈ I)
       (L.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj s).toMonoidHom ∧
         (L.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom = L) := by
   have h1 := hmem _ ⟨g, hg, rfl⟩
-  have h2 := hmem _ ⟨g * s, I.mul_mem hg hs, map_conj_map_conj g s L⟩
+  have h2 := hmem _ ⟨g * s, I.mul_mem hg hs, a6vi_map_conj_mul g s L⟩
   have hinj : Function.Injective (Subgroup.map (MulAut.conj g).toMonoidHom) :=
     Subgroup.map_injective (MulAut.conj g).injective
   rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
@@ -81,11 +45,11 @@ theorem exists_swap [Finite G] {S I L : Subgroup G} (hS : IsSylowTwoOf S I) (hL 
     ∃ s ∈ S, L ≠ L.map (MulAut.conj s).toMonoidHom ∧ L.map (MulAut.conj s).toMonoidHom ∈ cComp I ∧
       ∀ K ∈ conjSubgroupsBy I L, K = L ∨ K = L.map (MulAut.conj s).toMonoidHom := by
   classical
-  obtain ⟨s, hs, hsn⟩ := exists_not_mem_normalizer_of_ncard_two hS hcard
+  obtain ⟨s, hs, hsn⟩ := H13.A5.exists_not_mem_normalizer_of_ncard_two hS hcard
   have hSI := hS.1
   have hL'mem : L.map (MulAut.conj s).toMonoidHom ∈ cComp I := map_conj_mem_cComp hL (hSI hs)
   have hLne : L ≠ L.map (MulAut.conj s).toMonoidHom := fun h =>
-    hsn (A38.map_conj_eq_iff.mp h.symm)
+    hsn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hL''mem' : L.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy I L := ⟨s, hSI hs, rfl⟩
   have hLmem' : L ∈ conjSubgroupsBy I L := ⟨1, I.one_mem, by ext x; simp⟩
   refine ⟨s, hs, hLne, hL'mem, ?_⟩
@@ -110,7 +74,7 @@ theorem mem_pCoreOf_of_mem_sup {I L L' Q : Subgroup G} (hL : L ∈ cComp I)
     (hsimple : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L)) (hQ2 : IsPGroup 2 Q)
     (hLQ : L ≤ Subgroup.normalizer (Q : Set G)) (hL'Q : L' ≤ Subgroup.normalizer (Q : Set G))
     (hcQ : ⁅L, L'⁆ ≤ Q) {l : G} (hl : l ∈ L) (hl' : l ∈ L' ⊔ Q) : l ∈ pCoreOf 2 L := by
-  obtain ⟨l'', hl'', q'', hq'', hlq⟩ := exists_mul_of_mem_sup_of_le_normalizer hL'Q hl'
+  obtain ⟨l'', hl'', q'', hq'', hlq⟩ := mem_sup_prod hL'Q hl'
   have hQL : Q ⊓ L ≤ pCoreOf 2 L := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ (hQ2.to_le inf_le_left)
     intro g hg
@@ -277,7 +241,7 @@ theorem isSolvable_of_le_sup {X Y N : Subgroup G} (hX : X ≤ Y ⊔ N)
     intro z
     induction z using QuotientGroup.induction_on with
     | H x =>
-      obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup_of_le_normalizer hY x.2
+      obtain ⟨a, ha, b, hb, hx⟩ := mem_sup_prod hY x.2
       refine ⟨⟨a, ha⟩, ?_⟩
       show (QuotientGroup.mk (⟨a, _⟩ : ↥(Y ⊔ N)) : ↥(Y ⊔ N) ⧸ N.subgroupOf (Y ⊔ N)) =
         QuotientGroup.mk x
@@ -315,17 +279,6 @@ theorem three_dvd_orderOf {H N : Subgroup G} (hNH : N ≤ H) (hHN : H ≤ Subgro
   have hdvd : orderOf (f ⟨l, hl⟩) ∣ orderOf (⟨l, hl⟩ : ↥H) := orderOf_map_dvd f _
   rw [hord, Subgroup.orderOf_mk] at hdvd
   exact hdvd
-
-omit [Finite G] in
-theorem not_mem_of_orderOf_three {Q : Subgroup G} (hQ : IsPGroup 2 Q) {y : G} (hy : orderOf y = 3) :
-    y ∉ Q := by
-  intro hyQ
-  obtain ⟨j, hj⟩ := hQ ⟨y, hyQ⟩
-  have hj' : y ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  have hd : 3 ∣ 2 ^ j := hy ▸ orderOf_dvd_of_pow_eq_one hj'
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow hd)
-  omega
 
 omit [Finite G] in
 theorem map_piece (g : G) (A B Y Q : Subgroup G) (hY : Y.map (MulAut.conj g).toMonoidHom = Y)
@@ -375,7 +328,7 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
     · exfalso
       have hIN : I ≤ Subgroup.normalizer (L' : Set G) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hL'le).mp hn'
-      have h1 : L'.map (MulAut.conj s).toMonoidHom = L' := A38.map_conj_eq_iff.mpr (hIN hsI)
+      have h1 : L'.map (MulAut.conj s).toMonoidHom = L' := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hIN hsI)
       exact hLne (hL'swap.symm.trans h1)
     · exact CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types htypes'
   have hc : ⁅L, L'⁆ ≤ pCoreOf 2 L ⊓ pCoreOf 2 L' :=
@@ -417,7 +370,7 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
           rw [oTwoUpper, Subgroup.closure_le]
           rintro x ⟨hx, hodd⟩
           refine Subgroup.subset_closure ⟨hYI hx, ?_⟩
-          have hx3 := pow_three_eq_one_of_odd h113 hh.hyp (hh.Yp_le_Y153 hx) hodd
+          have hx3 := S153D.Y153_pow_three_of_odd h113 hh.hyp (hh.Yp_le_Y153 hx) hodd
           have hd : orderOf x ∣ 3 ^ 1 := by simpa using orderOf_dvd_of_pow_eq_one hx3
           obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd
           exact ⟨i, hi⟩
@@ -459,10 +412,10 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
     · rw [h1, h2]
     · rw [h1, h2, sup_comm]
   have hQmap : ∀ g ∈ I, (pCoreOf 2 (L ⊔ L')).map (MulAut.conj g).toMonoidHom = pCoreOf 2 (L ⊔ L') :=
-    fun g hg => A38.map_conj_eq_iff.mpr
-      (normalizer_le_normalizer_pCoreOf 2 (L ⊔ L') (A38.map_conj_eq_iff.mp (hL₀map g hg)))
+    fun g hg => LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr
+      (normalizer_le_normalizer_pCoreOf 2 (L ⊔ L') (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hL₀map g hg)))
   have hYmap : ∀ g ∈ Sgp153 T V₁, Yp.map (MulAut.conj g).toMonoidHom = Yp := fun g hg =>
-    A38.map_conj_eq_iff.mpr (hSN hg)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hSN hg)
   have hN₁H : L' ⊔ pCoreOf 2 (L ⊔ L') ≤ L ⊔ L' := sup_le hL'L₀ hQL₀
   have hN₂H : L ⊔ pCoreOf 2 (L ⊔ L') ≤ L ⊔ L' := sup_le hLL₀ hQL₀
   have hHN₁ : L ⊔ L' ≤ Subgroup.normalizer ((L' ⊔ pCoreOf 2 (L ⊔ L') : Subgroup G) : Set G) :=
@@ -502,12 +455,12 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
     refine isSolvable_of_le_sup (Y := Yp) (N := L' ⊔ pCoreOf 2 (L ⊔ L')) inf_le_right hYN₁ hYs ?_
     have hle : (L ⊓ (Yp ⊔ (L' ⊔ pCoreOf 2 (L ⊔ L')))) ⊓ (L' ⊔ pCoreOf 2 (L ⊔ L')) ≤
         pCoreOf 2 (L ⊔ L') := fun x hx => hT5 x hx.1.1 hx.2
-    exact F1.isSolvable_of_isPGroup_two (hQ2.to_le hle)
+    exact H13.S126T2.isSolvable_of_isPGroup (hQ2.to_le hle)
   have hXL's : Group.IsSolvable ↥(L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L')))) := by
     refine isSolvable_of_le_sup (Y := Yp) (N := L ⊔ pCoreOf 2 (L ⊔ L')) inf_le_right hYN₂ hYs ?_
     have hle : (L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L')))) ⊓ (L ⊔ pCoreOf 2 (L ⊔ L')) ≤
         pCoreOf 2 (L ⊔ L') := fun x hx => hT5' x hx.1.1 hx.2
-    exact F1.isSolvable_of_isPGroup_two (hQ2.to_le hle)
+    exact H13.S126T2.isSolvable_of_isPGroup (hQ2.to_le hle)
   have hXLn : (L ⊓ (Yp ⊔ (L' ⊔ pCoreOf 2 (L ⊔ L')))) ≤
       Subgroup.normalizer ((L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L'))) : Subgroup G) : Set G) := by
     intro l hl
@@ -520,7 +473,7 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_sup_right hcom)) hx.2
   have hXs : Group.IsSolvable ↥((L ⊓ (Yp ⊔ (L' ⊔ pCoreOf 2 (L ⊔ L')))) ⊔
       (L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L'))))) := by
-    have := F1.isSolvable_sup_of_le_normalizer hXL's hXLs hXLn
+    have := AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hXL's hXLs hXLn
     rwa [sup_comm] at this
   have hXI : (L ⊓ (Yp ⊔ (L' ⊔ pCoreOf 2 (L ⊔ L')))) ⊔ (L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L')))) ≤ I :=
     sup_le (inf_le_left.trans hLle) (inf_le_left.trans hL'le)
@@ -538,7 +491,7 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
         (Subgroup.mem_sup_left hy₀)
   have hYX : Yp ≤ (L ⊓ (Yp ⊔ (L' ⊔ pCoreOf 2 (L ⊔ L')))) ⊔ (L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L')))) := by
     intro y₀ hy₀
-    obtain ⟨l₀, hl₀, l₀', hl₀', hy⟩ := exists_mul_of_mem_sup_of_le_normalizer hLN.1 (hYL₀ hy₀)
+    obtain ⟨l₀, hl₀, l₀', hl₀', hy⟩ := mem_sup_prod hLN.1 (hYL₀ hy₀)
     obtain ⟨h1, h2⟩ := hdecomp_mem y₀ hy₀ l₀ hl₀ l₀' hl₀' hy
     rw [← hy]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
@@ -556,13 +509,13 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
   have hXn : Yp ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer
       ((((L ⊓ (Yp ⊔ (L' ⊔ pCoreOf 2 (L ⊔ L')))) ⊔ (L' ⊓ (Yp ⊔ (L ⊔ pCoreOf 2 (L ⊔ L'))))) :
         Subgroup G) : Set G) :=
-    sup_le (hYX.trans Subgroup.le_normalizer) (fun g hg => A38.map_conj_eq_iff.mp (hmapX g hg))
+    sup_le (hYX.trans Subgroup.le_normalizer) (fun g hg => LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hmapX g hg))
   have hXM := c.solv _ hXI hXs hXn
-  obtain ⟨l, hl, l', hl', hly⟩ := exists_mul_of_mem_sup_of_le_normalizer hLN.1 (hYL₀ hyY)
+  obtain ⟨l, hl, l', hl', hly⟩ := mem_sup_prod hLN.1 (hYL₀ hyY)
   obtain ⟨hlX, hl'X⟩ := hdecomp_mem y hyY l hl l' hl' hly
   have hlM : l ∈ M ⊓ I := hXM (Subgroup.mem_sup_left hlX)
   have hl'M : l' ∈ M ⊓ I := hXM (Subgroup.mem_sup_right hl'X)
-  have hyQ : y ∉ pCoreOf 2 (L ⊔ L') := not_mem_of_orderOf_three hQ2 hy3
+  have hyQ : y ∉ pCoreOf 2 (L ⊔ L') := RankThree.PartTwo.Late.not_mem_of_isPGroup_two hQ2 hy3
   have hyN : y ∈ L' ⊔ pCoreOf 2 (L ⊔ L') → False := by
     intro h1
     have h2 : y ∈ L ⊔ pCoreOf 2 (L ⊔ L') := (hswapN y hyY hy3).1 h1
@@ -605,7 +558,7 @@ theorem input27Normal_holds (h113 : StageLemma14113) (h37 : A37ForSQTK)
     rwa [ha'3] at this
   have ha'N2 : l' ^ (orderOf l' / 3) ∈ L ⊔ pCoreOf 2 (L ⊔ L') :=
     mem_of_order_three hcard3 hYL₀ hN₂H hHN₂ haY ha3 (Subgroup.mem_sup_left haL) ha'Y ha'3'
-  exact not_mem_of_orderOf_three hQ2 ha'3 (hT5' _ (L'.pow_mem hl' _) ha'N2)
+  exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hQ2 ha'3 (hT5' _ (L'.pow_mem hl' _) ha'N2)
 
 end Final
 

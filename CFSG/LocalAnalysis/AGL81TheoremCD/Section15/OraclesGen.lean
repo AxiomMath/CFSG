@@ -238,7 +238,7 @@ theorem O1218At.of_at {G : Type} [Group G] [Finite G] (hC : CStarGen G) {M : Sub
   · by_cases hp3 : p = 3
     · subst hp3
       obtain ⟨H1, hH1, hH0H1⟩ :=
-        CFSG.LocalAnalysis.RankThreeUC.S15.O1218Proof.exists_maxTwoLocal_ge hN2
+        Section12.NonTI.exists_max_above hN2
       by_cases hH1M : H1 = M
       · exact hHN.trans (hH0H1.trans hH1M.le)
       · exfalso

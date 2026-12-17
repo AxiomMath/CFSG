@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Data
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCAction
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +32,7 @@ theorem nuL_injective {L : Subgroup G} (hZ : center ↥L = ⊥)
     (hcZ : center (↥L ⧸ center ↥L) = ⊥) : Function.Injective (nuL L) := by
   intro a b hab
   have h1 : (a : ↥L ⧸ center ↥L) = (b : ↥L ⧸ center ↥L) :=
-    HypOne.conj_injective_of_center_eq_bot hcZ hab
+    conj_injective_of_center_bot hcZ hab
   rw [QuotientGroup.eq, hZ, mem_bot] at h1
   exact inv_mul_eq_one.1 h1
 

@@ -223,7 +223,7 @@ theorem largeEvenLabelAll_linTwo_nbr {p : ℕ} {lab : LargeEvenLabel} (h : GGLin
   have hK2 : Nat.card K = 2 := by simpa using hK
   have : CharP K 2 := charP_two_of_card hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ', (l + 1) / 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega)),
     ggTorusNbrSCr_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (fun _ hφ => TypeA.congr_recipeEquiv_mem hφ)
@@ -241,7 +241,7 @@ theorem largeEvenLabelAll_linTwo_module {p : ℕ} {lab : LargeEvenLabel} (h : GG
   have hK2 : Nat.card K = 2 := by simpa using hK
   have : CharP K 2 := charP_two_of_card hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ', (l + 1) / 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega)),
     ggTableBModuleSCr_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (fun _ hφ => TypeA.congr_recipeEquiv_mem hφ)
@@ -259,7 +259,7 @@ theorem largeEvenLabelAll_linTwo_action {p : ℕ} {lab : LargeEvenLabel} (h : GG
   have hK2 : Nat.card K = 2 := by simpa using hK
   have : CharP K 2 := charP_two_of_card hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ', (l + 1) / 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega)),
     ggTableBActionSCr_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (fun _ hφ => TypeA.congr_recipeEquiv_mem hφ)

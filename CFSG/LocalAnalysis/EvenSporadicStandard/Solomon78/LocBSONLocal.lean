@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSporXONMat
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSONFacts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem on_standard {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
   let eK : ↥(K.subgroupOf L) ≃* ↥onL :=
     (Subgroup.equivMapOfInjective _ Ψ hΨ).trans (MulEquiv.subgroupCongr hK₀)
   have hquasi : CFSG.Open.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv' eK.symm isQuasisimple_onL
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm isQuasisimple_onL
   have hcardK : Nat.card (K.subgroupOf L) = 80640 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv]
     exact hcard
@@ -81,7 +82,7 @@ theorem on_standard {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_iff.1 htC k hk
     have hC : Nat.card (centralizer ({t} : Set ↥L)) = 161280 := by
-      rw [card_centralizer_of_mulEquiv f t]
+      rw [card_centralizer_congr f t]
       exact pv_card_centralizer (f t) (by rw [MulEquiv.orderOf_eq]; exact ht2)
     have hEi : ((K.subgroupOf L).subgroupOf (centralizer ({t} : Set ↥L))).index = 2 := by
       have h := ((K.subgroupOf L).subgroupOf (centralizer ({t} : Set ↥L))).card_mul_index

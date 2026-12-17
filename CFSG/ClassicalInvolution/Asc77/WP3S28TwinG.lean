@@ -41,7 +41,7 @@ theorem twin_images {X : Type} [Group X] (π : X →* (V ≃ₗ[F] V))
     orderOf_eq_prime (by rw [_root_.sq, ← map_mul, hr'2, map_one]) hr'1
   refine ⟨i, i', hi, hi', hi.eq_of_orderOf_eq_two hodd (Subgroup.mem_map_of_mem π hrR) hπr,
     hi'.eq_of_orderOf_eq_two hodd (Subgroup.mem_map_of_mem π hr'R') hπr', ?_⟩
-  refine ⟨hmap R hR, hmap R' hR', fun h => hne (ModelFacts.eq_of_map_eq_of_isPerfect π hker
+  refine ⟨hmap R hR, hmap R' hR', fun h => hne (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker
     (hperf R hR) (hperf R' hR') h), ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hc x hx y hy]
@@ -53,7 +53,7 @@ theorem twin_images {X : Type} [Group X] (π : X →* (V ≃ₗ[F] V))
       rw [Gaps.commutes_map_iff hker (hperf S hS)]
       constructor
       · rintro (h | h)
-        · exact Or.inl (ModelFacts.eq_of_map_eq_of_isPerfect π hker (hperf S hS) (hperf T hT) h)
+        · exact Or.inl (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf S hS) (hperf T hT) h)
         · exact Or.inr h
       · rintro (h | h)
         · exact Or.inl (by rw [h])
@@ -96,7 +96,7 @@ theorem sameOrOrth_of_noOrth (hodd : Odd (Nat.card F))
   · exfalso
     obtain ⟨F₀, rfl, rfl⟩ := hL
     obtain ⟨F₁, rfl, rfl⟩ := hL'
-    exact hNo F₀ F₁ (span_le_perp_of_negSpace hodd horth)
+    exact hNo F₀ F₁ (Gaps.span_le_perp_of_orth hodd horth)
   · exact Or.inl heq
 
 theorem mul_apply_of_orth (hodd : Odd (Nat.card F)) (hdim : Module.finrank F V = 8)
@@ -104,8 +104,8 @@ theorem mul_apply_of_orth (hodd : Odd (Nat.card F)) (hdim : Module.finrank F V =
     (horth : ∀ x ∈ negSpace (F₀.La (-1)), ∀ y ∈ negSpace (F₁.La (-1)), polar Q x y = 0) :
     ∀ v, (F₀.La (-1) * F₁.La (-1)) v = -v := by
   have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  have hsp₁ : F₁.span ≤ F₀.perp := span_le_perp_of_negSpace hodd horth
-  have hsp₀ : F₀.span ≤ F₁.perp := span_le_perp_of_negSpace hodd fun x hx y hy => by
+  have hsp₁ : F₁.span ≤ F₀.perp := Gaps.span_le_perp_of_orth hodd horth
+  have hsp₀ : F₀.span ≤ F₁.perp := Gaps.span_le_perp_of_orth hodd fun x hx y hy => by
     rw [polar_comm]
     exact horth y hy x hx
   have d₀ := ModelFacts.finrank_perp_add_four F₀
@@ -180,24 +180,10 @@ section Tags
 variable {p f : ℕ} [Fact p.Prime]
 
 
-theorem fund_noncentral_center {t : StatedLieTag} {n : ℕ} (hfund : Generic.IsFundTag t)
-    (hadm : StatedLieAdmissible t n p f) (hnA1 : ¬ (t = .PSL ∧ n = 2)) :
-    ∀ R ∈ fundamentalSubgroups t (modelUniv t n p f Fact.out).D, ∀ r ∈ R,
-      r ∈ Subgroup.center (modelUniv t n p f Fact.out).K → r = 1 := fun R hR r hr hrc =>
-  Gaps.fundNoncentral p t n f hfund hadm hnA1 R hR r hr fun y => by
-    have h1 := Subgroup.mem_center_iff.mp hrc y
-    rw [← h1]
-    simp
-
 theorem commutator_top_of_quasisimple {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
     ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
   have := h.1
   rwa [commutator_def] at this
-
-private theorem commutator_self_eq {X : Type} [Group X] {R : Subgroup X} (h : R ≤ ⁅R, R⁆) :
-    ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
 
 theorem twinProductCentral_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     (hadm : StatedLieAdmissible .POmegaOdd n p f) : TwinProductCentral p f .POmegaOdd n := by
@@ -219,7 +205,7 @@ theorem twinProductCentral_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     (spinAction (quadOdd n (GaloisField p f))) (ker_spinAction_le_center _)
     (commutator_top_of_quasisimple hqs)
     (𝓕 := fundamentalSubgroups .POmegaOdd (oddDatum n (GaloisField p f)))
-    (fun R hR => commutator_self_eq (hperf R hR)) (fundCorr_odd hp2 hq hadm).1
+    (fun R hR => eq_commutator_of_le (hperf R hR)) (fundCorr_odd hp2 hq hadm).1
     (fundCorr_odd hp2 hq hadm).2
     (fun R hR => ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (t := .POmegaOdd)
       trivial hadm (by decide) (by decide) hR)
@@ -252,7 +238,7 @@ theorem twinProductCentral_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     (spinAction (quadMinus n (GaloisField p f) (minusCoeffs p f).1 (minusCoeffs p f).2))
     (ker_spinAction_le_center _) (commutator_top_of_quasisimple hqs)
     (𝓕 := fundamentalSubgroups .POmegaMinus (Twisted.minusDatum n (minusCoeffs_irr p f)))
-    (fun R hR => commutator_self_eq (hperf R hR)) (fundCorr_minus hp2 hq hadm).1
+    (fun R hR => eq_commutator_of_le (hperf R hR)) (fundCorr_minus hp2 hq hadm).1
     (fundCorr_minus hp2 hq hadm).2
     (fun R hR => ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (t := .POmegaMinus)
       trivial hadm (by decide) (by decide) hR)
@@ -283,7 +269,7 @@ theorem twinProductCentral_plus_aux {n : ℕ} (hn3 : 3 ≤ n) (hn4 : 4 ≤ n) (h
     (spinAction (quadPlus n (GaloisField p f))) (ker_spinAction_le_center _)
     (commutator_top_of_quasisimple hqs)
     (𝓕 := fundamentalSubgroups .POmegaPlus (plusDatum n (GaloisField p f) hn3))
-    (fun R hR => commutator_self_eq (hperf R hR)) (fundCorr_plus hp2 hq hn4).1
+    (fun R hR => eq_commutator_of_le (hperf R hR)) (fundCorr_plus hp2 hq hn4).1
     (fundCorr_plus hp2 hq hn4).2 hsl hnc hsame
 
 theorem twinProductCentral_plus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}

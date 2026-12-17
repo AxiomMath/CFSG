@@ -29,8 +29,8 @@ private theorem factorization_psuThreeOrder {p : ℕ} (hp : p.Prime) :
     omega
   rw [Nat.factorization_div hg, Finsupp.tsub_apply, Nat.factorization_eq_zero_of_not_dvd hpg,
     Nat.factorization_mul (by positivity) (mul_ne_zero hA0 (by positivity)),
-    Nat.factorization_mul hA0 (by positivity), Finsupp.add_apply, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
+    Nat.factorization_mul hA0 (by positivity), add_apply, add_apply,
+    Nat.factorization_pow, smul_apply, hp.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd hpA, Nat.factorization_eq_zero_of_not_dvd hpB]
   rfl
 

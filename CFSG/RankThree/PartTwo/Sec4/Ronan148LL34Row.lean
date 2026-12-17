@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LL34Aut
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LL34Cover
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E9
 public import CFSG.Quasithin.Background.RonanE42Star
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.CharZero.Quotient
 
 public section
 
@@ -18,11 +23,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 section Gen
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem two_pow_odd_mod_three {t : ℕ} (ht : t % 2 = 1) : 2 ^ t % 3 = 2 := by
-  obtain ⟨r, rfl⟩ : ∃ r, t = 2 * r + 1 := ⟨t / 2, by omega⟩
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 omit [Finite G] in
 theorem commute_of_conj_mem_zpowers {d n : G} (hd : d ^ 3 = 1) {m : ℕ}
@@ -59,17 +59,10 @@ theorem commute_of_conj_mem_zpowers {d n : G} (hd : d ^ 3 = 1) {m : ℕ}
           _ = d ^ (2 ^ (t + 1)) := by rw [hx, ← pow_mul, pow_succ, mul_comm]
     have hfix := hconj (3 ^ m)
     rw [hn, one_mul, inv_one, mul_one, pow_eq_pow_mod _ hd,
-      two_pow_odd_mod_three (by rw [Nat.pow_mod]; norm_num)] at hfix
+      two_pow_mod_three_of_odd_chev2 (by rw [Nat.pow_mod]; norm_num)] at hfix
     apply hd1
     calc d = d ^ 2 * d⁻¹ := by group
       _ = 1 := by rw [← hfix, mul_inv_cancel]
-
-omit [Finite G] in
-theorem commute_of_mem_normalizer_zpowers {d n : G} (hd : d ^ 3 = 1) {m : ℕ}
-    (hn : n ^ 3 ^ m = 1) (hnd : n ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G)) :
-    n * d = d * n :=
-  commute_of_conj_mem_zpowers hd hn
-    ((Subgroup.mem_normalizer_iff.mp hnd d).mp (Subgroup.mem_zpowers d))
 
 omit [Finite G] in
 theorem mem_of_commute_of_maximal {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
@@ -78,23 +71,6 @@ theorem mem_of_commute_of_maximal {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbe
   have hB := isElemAbelian_sup_zpowers hA hx3 hxA
   rw [← hmax _ hB le_sup_left]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-
-omit [Finite G] in
-theorem mem_center_of_mem_centralizer {L : Subgroup G} {c : G} (hcL : c ∈ L)
-    (hc : c ∈ Subgroup.centralizer (L : Set G)) : (⟨c, hcL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-  rw [Subgroup.mem_center_iff]
-  intro l
-  exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hc) l l.2)
-
-omit [Finite G] in
-theorem descAut_of_mem {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    descAut L ⟨l, Subgroup.le_normalizer hl⟩ =
-      MulAut.conj (((⟨l, hl⟩ : ↥L) : ↥L ⧸ Subgroup.center ↥L)) := by
-  ext x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [descAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
 
 omit [Finite G] in
 theorem descAut_apply_of_commute {L : Subgroup G} {n : G}
@@ -195,7 +171,7 @@ theorem card_le_of_commute_bar {L : Subgroup G}
   set π : ↥L →* ↥L ⧸ Subgroup.center ↥L := QuotientGroup.mk' (Subgroup.center ↥L) with hπ
   have hH : Nat.card (H.subgroupOf L) = Nat.card H :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHL).toEquiv
-  have h1 := card_map_mul_card_inf_ker π (H.subgroupOf L)
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (H.subgroupOf L)
   have h2 : (H.subgroupOf L).map π ≤ Subgroup.centralizer {y} := by
     rintro _ ⟨h, hh, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -257,7 +233,7 @@ theorem row427_L34
     have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
       congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     have hZb : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ := by
-      have hZS : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
+      have hZS : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
       rw [eq_bot_iff]
       intro z hz
       rw [Subgroup.mem_bot]
@@ -268,7 +244,7 @@ theorem row427_L34
         rw [← map_mul, ← map_mul, hz g']
       rw [hZS, Subgroup.mem_bot] at hz'
       exact (map_eq_one_iff e e.injective).mp hz'
-    have hconj := conj_injective_of_center hZb
+    have hconj := conj_injective_of_center_bot hZb
     obtain ⟨f₀, hf₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥K') 3
       (by rw [hK'c]; exact Dvd.dvd.mul_right (by norm_num) _)
     have hfK : (f₀ : G) ∈ K' := f₀.2
@@ -433,7 +409,7 @@ theorem row427_L34
     obtain ⟨xb, hxb⟩ := he.2
     obtain ⟨l₂, rfl⟩ := QuotientGroup.mk_surjective xb
     have hρl₂ : descAut L ⟨l₂, Subgroup.le_normalizer l₂.2⟩ = ebar := by
-      rw [descAut_of_mem l₂.2]
+      rw [Ronan148S.descAut_eq_conj l₂.2]
       exact hxb
     have hl₂N : (l₂ : G) ∈ Subgroup.normalizer (A : Set G) := by
       apply Subgroup.mem_normalizer_fintype
@@ -451,7 +427,7 @@ theorem row427_L34
         rw [h1, map_mul, map_mul, map_mul, map_inv, map_inv, hρl₂,
           hBcomm _ he.1 _ (descAut_mem_aBar hAN ha)]
         group
-      have hcA := hZA _ (mem_center_of_mem_centralizer hcL ((hρker _).mp hcρ))
+      have hcA := hZA _ (ComponentClassification.RankTwoSporadic.J2End.mem_center_of_mem hcL ((hρker _).mp hcρ))
       have h3 : (l₂ : G) * a * (l₂ : G)⁻¹ = ((l₂ : G) * a * (l₂ : G)⁻¹ * a⁻¹) * a := by group
       rw [h3]
       exact A.mul_mem hcA ha
@@ -464,7 +440,7 @@ theorem row427_L34
         exact h1
       rw [← Subgroup.coe_pow, hexp l₂ h2, Subgroup.coe_one]
     have hl₂d : Commute (l₂ : G) d :=
-      commute_of_mem_normalizer_zpowers hd3 (m := 1) (by rw [pow_one]; exact hl₂3) (hN hl₂N)
+      res1_commute_of_threeElem_normalizer hd3 (m := 1) (by rw [pow_one]; exact hl₂3) (hN hl₂N)
     have hl₂A : (l₂ : G) ∈ A := by
       refine habs _ hl₂3 (fun a ha => ?_)
       obtain ⟨i, hi⟩ := hdec _ (descAut_mem_aBar hAN ha)
@@ -486,13 +462,13 @@ theorem row427_L34
     have hPe : ∀ l : G, ∀ hl : l ∈ L, descAut L ⟨l, Subgroup.le_normalizer hl⟩ ∈ B → l ∈ A := by
       intro l hl hlB
       have hlI : descAut L ⟨l, Subgroup.le_normalizer hl⟩ ∈ B ⊓ I :=
-        ⟨hlB, by rw [descAut_of_mem hl]; exact ⟨_, rfl⟩⟩
+        ⟨hlB, by rw [Ronan148S.descAut_eq_conj hl]; exact ⟨_, rfl⟩⟩
       rw [hBIz] at hlI
       obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hlI
       have h1 : ((⟨l, hl⟩ : ↥L) : ↥L ⧸ Subgroup.center ↥L) =
           (l₂ : ↥L ⧸ Subgroup.center ↥L) ^ j := by
         apply hconj
-        rw [map_zpow, hxb, hj, descAut_of_mem hl]
+        rw [map_zpow, hxb, hj, Ronan148S.descAut_eq_conj hl]
       have h2 : (l₂ ^ j)⁻¹ * ⟨l, hl⟩ ∈ Subgroup.center ↥L := by
         rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
           QuotientGroup.mk_zpow, ← h1, inv_mul_cancel]
@@ -504,7 +480,7 @@ theorem row427_L34
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
     have hρy : descAut L ⟨y, Subgroup.le_normalizer y.2⟩ =
         MulAut.conj (y : ↥L ⧸ Subgroup.center ↥L) := by
-      rw [descAut_of_mem y.2]
+      rw [Ronan148S.descAut_eq_conj y.2]
     have hy3 : (y : G) ^ 3 = 1 := by
       have h2 : y ^ 3 ∈ Subgroup.center ↥L := by
         rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
@@ -531,7 +507,7 @@ theorem row427_L34
       rw [h3]
       exact A.mul_mem hcA ha
     have hyd : (y : G) * d = d * y :=
-      commute_of_mem_normalizer_zpowers hd3 (m := 1) (by rw [pow_one]; exact hy3) (hN hyN)
+      res1_commute_of_threeElem_normalizer hd3 (m := 1) (by rw [pow_one]; exact hy3) (hN hyN)
     have h1 : descAut L (⟨y, Subgroup.le_normalizer y.2⟩ * ⟨d, hdN⟩) =
         descAut L (⟨d, hdN⟩ * ⟨y, Subgroup.le_normalizer y.2⟩) := by
       congr 1
@@ -541,7 +517,7 @@ theorem row427_L34
   ·
     obtain ⟨N, _, ⟨eN⟩, ⟨eQ⟩⟩ := hext
     have hON' : Nat.card ((K ⧸ CFSG.pCore 2 K) ⧸ N) = 460815505920 := by
-      rw [Nat.card_congr eQ.toEquiv, CFSG.Sporadic.ON.card_ON]
+      rw [Nat.card_congr eQ.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
     have h1 : 19 * 31 * 343 ∣ Nat.card (K ⧸ CFSG.pCore 2 K) := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hON']
       exact Dvd.dvd.mul_right (by norm_num) _

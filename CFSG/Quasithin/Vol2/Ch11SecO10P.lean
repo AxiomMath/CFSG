@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecD551A
 public import CFSG.Quasithin.Vol2.Ch11SecDO22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -10,15 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.O10
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem comm_mem_centralizer {V : Subgroup G} {t k : G}
-    (ht : t ∈ Subgroup.centralizer (V : Set G)) (hk : k ∈ Subgroup.normalizer (V : Set G)) :
-    t * k * t⁻¹ * k⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  have h1 : k * t⁻¹ * k⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (SecA.mem_normalizer_centralizer hk) _).mp
-      (Subgroup.inv_mem _ ht)
-  simpa [mul_assoc] using Subgroup.mul_mem _ ht h1
 
 omit [Finite G] in
 theorem mk_mem_center {K V : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -31,7 +26,7 @@ theorem mk_mem_center {K V : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG
   have hNn : N.Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (SecA.mem_normalizer_centralizer (hKV g.2)) _).mp hx
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hKV g.2)) _).mp hx
   have hMn : (N.map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).Normal :=
     hNn.map _ (QuotientGroup.mk'_surjective _)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hMn with htop | hle
@@ -41,7 +36,7 @@ theorem mk_mem_center {K V : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG
     obtain ⟨c', hc', he⟩ := Subgroup.mem_map.mp hmem
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at he
     have h1 : ((c'⁻¹ * ⟨k, hk⟩ : ↥K) : G) ∈ pCoreOf 2 K := by
-      rw [← SecD.pCoreOf_subgroupOf] at he
+      rw [← subgroupOf_pCoreOf_eq] at he
       exact he
     have h2 : k = (c' : G) * ((c'⁻¹ * ⟨k, hk⟩ : ↥K) : G) := by simp
     rw [h2]
@@ -61,7 +56,7 @@ theorem comm_mem_pCoreOf {K V : Subgroup G} (hK : ⁅K, K⁆ = K)
   let c : ↥K → ↥K := fun x => ⟨t * x * t⁻¹ * (x : G)⁻¹, hcK x⟩
   let π := QuotientGroup.mk' (CFSG.pCore 2 ↥K)
   have hcZ : ∀ x, π (c x) ∈ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) := fun x =>
-    mk_mem_center hq hKV hO hne (comm_mem_centralizer htV (hKV x.2))
+    mk_mem_center hq hKV hO hne (commutatorElement_mem_centralizer_C8 htV (hKV x.2))
   have hc1 : c 1 = 1 := Subtype.ext (by show t * (1 : G) * t⁻¹ * (1 : G)⁻¹ = 1; group)
   have hcm : ∀ x y : ↥K, c (x * y) = c x * (x * c y * x⁻¹) := fun x y => Subtype.ext (by
     show t * ((x : G) * y) * t⁻¹ * ((x : G) * y)⁻¹ =
@@ -83,7 +78,7 @@ theorem comm_mem_pCoreOf {K V : Subgroup G} (hK : ⁅K, K⁆ = K)
     rwa [← this]
   have h1 : f ⟨k, hk⟩ = 1 := Group.Abelianization.commutator_le_ker f hk'
   have h2 : π (c ⟨k, hk⟩) = 1 := congrArg Subtype.val h1
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← SecD.pCoreOf_subgroupOf] at h2
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq] at h2
   exact h2
 
 theorem inf_sectionCentralizer_le_pCoreOf {K T : Subgroup G}
@@ -99,14 +94,14 @@ theorem inf_sectionCentralizer_le_pCoreOf {K T : Subgroup G}
       SecD.le_ROf' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
         (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K) hTO)
-    exact hO'.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    exact hO'.trans (pCoreOf_le_of_isSylowTwoOf hT)
   have hCO : C ≤ Subgroup.normalizer (O : Set G) := inf_le_left.trans hTO
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
-    SecD.mem_normalizer_inf (Subgroup.le_normalizer ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
       (SecD.mem_normalizer_sectionCentralizer (hTK ht) (hTO ht))
   have hKN : K ≤ Subgroup.normalizer ((O ⊔ C : Subgroup G) : Set G) := by
     intro l hl
-    refine SecD.mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     all_goals
       rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left O C hCO] at hx
       obtain ⟨o, ho, c, hc, rfl⟩ := hx

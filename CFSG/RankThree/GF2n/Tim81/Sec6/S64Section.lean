@@ -248,10 +248,6 @@ private theorem commutator_mul_mem_of_hyp {H K W : Subgroup G} (hs : QuotMod.Hyp
   rw [key]
   exact W.mul_mem (hs.comm κ hκ _ hcx) (hs.conj_mem hcx (W.inv_mem hcorr))
 
-private theorem xOf_comm (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {a b : G}
-    (ha : a ∈ Tim79a.xOf V H) (hb : b ∈ Tim79a.xOf V H) : a * b = b * a :=
-  congrArg Subtype.val ((hS.isElemAbelian h).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 private theorem conj_commutator_eq_of_commutator_mem_xOf (h : RootHyp M V)
     (hS : Sec45Shape M V H h₀) {c : G} (hcH : ∀ x ∈ H, ⁅c, x⁆ ∈ Tim79a.xOf V H) {x k : G}
     (hx : x ∈ H) (hk : k ∈ kOf V H) : x * ⁅c, k⁆ * x⁻¹ = ⁅c, x * k * x⁻¹⁆ := by
@@ -316,7 +312,7 @@ theorem Sec45Shape.commute_kOf_of_commutator_mem_xOf (h : RootHyp M V) (hS : Sec
   have hDN : H ≤ Subgroup.normalizer (f.range : Set G) := by
     intro x hx
     rw [mem_normalizer_iff_conjSubgroup_eq]
-    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_conjSubgroup])
+    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [Stroth80.natCard_conjSubgroup])
     rintro _ ⟨d, ⟨k, rfl⟩, rfl⟩
     change x * f k * x⁻¹ ∈ f.range
     rw [hfk, conj_commutator_eq_of_commutator_mem_xOf h hS hcH hx k.2]
@@ -350,7 +346,7 @@ theorem Sec45Shape.commute_kOf_of_commutator_mem_xOf (h : RootHyp M V) (hS : Sec
       xOf_comm h hS (conjSubgroup_le_xOf_of_mem hy₀H hw) (le_xOf_self V H hv))
   have hEcard : Nat.card ↥(V ⊔ conjSubgroup y₀ V) ≤ Nat.card V ^ 2 := by
     have hC5 := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer hVN
-    rw [card_conjSubgroup] at hC5
+    rw [Stroth80.natCard_conjSubgroup] at hC5
     have hpos : 0 < Nat.card ↥(V ⊓ conjSubgroup y₀ V) := Nat.card_pos
     calc Nat.card ↥(V ⊔ conjSubgroup y₀ V)
         ≤ Nat.card ↥(V ⊔ conjSubgroup y₀ V) * Nat.card ↥(V ⊓ conjSubgroup y₀ V) :=

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ4A17
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A18
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A19
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A22
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -22,7 +23,7 @@ theorem obl10_2_1E4A314_of (hF1 : FactA314NoSL25Block) (hF2 : FactA314B45)
   have hJX := le_of_mem_cComp hJ
   have hTK := T1_le_normalizer_of_isLi h37 h38 hyp hK
   have hQT : pCoreOf 2 J ≤ Ch10.T1 T L := by
-    have hTJ := A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hJ) hsyl
+    have hTJ := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hJ) hsyl
     exact (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTJ).trans inf_le_left
   have hQK := hQT.trans hTK
   have hTs := isSylowTwoOf_sup hsyl (hKJ.le.trans hJX)
@@ -42,7 +43,7 @@ theorem obl10_2_1E4A314_of (hF1 : FactA314NoSL25Block) (hF2 : FactA314B45)
         obtain ⟨e⟩ := he
         have h3 := hhat'.2.1
         rw [← Subgroup.map_center_eq e.symm, Subgroup.card_map_of_injective e.symm.injective,
-          center_alt7', Subgroup.card_bot] at h3
+          center_alt7, Subgroup.card_bot] at h3
         exact absurd h3 (by norm_num)
     · right
       refine ⟨hhat, exists_center_three hKs hKJ.le hQK hUQ hKa hJ hhat hZW, fun x hx hx3 => ?_⟩

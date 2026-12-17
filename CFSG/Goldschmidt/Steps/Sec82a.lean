@@ -13,6 +13,8 @@ import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,18 +110,18 @@ theorem exists_ctx (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) {G : Type} [Group G
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hR : IsPGroup 2 (A ⊔ qCoreOf H 2 : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' (S.isPGroup.to_le hset.le) (qCoreOf_isPGroup H 2)
-        (hAH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H 2)))
+        (hAH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H 2)))
     have hOA : qCoreOf H 2 ≤ Subgroup.centralizer (A : Set G) := fun x hx =>
       Sec8.pGroup_le_centralizer hset h4 hR le_sup_left (Subgroup.mem_sup_right hx)
     rw [inf_eq_left.mpr hOA] at hPM
-    have hHM := (le_normalizer_of_isNormalIn (qCoreOf_normal_in H 2)).trans hPM
+    have hHM := (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H 2)).trans hPM
     exact hMH ((hHco.le_iff.mp hHM).resolve_left hM.1)
   have hCM : Subgroup.centralizer (A : Set G) ≤ M :=
     (Sec8.centralizer_le_normalizer_inf hCH p).trans hPM
   have hAC : A ≤ Subgroup.centralizer (A : Set G) := fun _ hx =>
     Subgroup.mem_centralizer_iff.mpr fun _ hy => Sec8.comm hset.elem hy hx
   have hAM : A ≤ M := hAC.trans hCM
-  have hS := Sec8.sstar_of_le hset hM.1 hAM
+  have hS := G73.isSStarIn hset hM.1 hAM
   have haFM : a ∉ CFSG.fittingSubgroupOf M := fun h => hMH (Sec8.eq_of_le_centralizer h64 hset h4
     ha ha1 hH hp inf_le_left hM hPM haF (fun e he => Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp (Walter.fittingSubgroupOf_le_centralizer_layer M h) e he)))
@@ -141,10 +143,10 @@ theorem exists_ctx (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) {G : Type} [Group G
   have hZM : Z ≤ M := fun z hz =>
     hPM (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le inf_le_left hz.2))
   have hHX : H ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hZH : Z ≤ H := inf_le_left.trans (qCoreOf_le H p)
   have hHZ : H ≤ Subgroup.normalizer (Z : Set G) := fun h hh =>
-    Sec8.mem_normalizer_inf (hHX hh) (Sec8.normalizer_le_normalizer_centralizer _ (hHX hh))
+    mem_normalizer_inf_of_mem (hHX hh) (normalizer_le_centralizer_normalizer _ (hHX hh))
   have hZn : M ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
     fun y hy => hHZ (hHa ▸ hy.2)
   have hZp : IsPGroup p Z := hXp.to_le inf_le_left

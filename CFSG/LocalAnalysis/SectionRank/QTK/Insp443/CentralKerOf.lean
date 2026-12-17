@@ -43,7 +43,7 @@ theorem centralKer (h : Hyp G T M L B Tp VB K) (h37 : A37ForSQTK) (h39 : A39ForS
     rw [Subgroup.map_inf _ _ K.subtype K.subtype_injective, hLmap, hCmap, ← inf_assoc,
       inf_eq_left.mpr h.LB_le]
   have hpc : (pCoreOf 2 L').map K.subtype = pCoreOf 2 LB := by
-    rw [← CFSG.Quasithin.H13.F431.AG.pCoreOf_map_injective K.subtype K.subtype_injective L',
+    rw [← ASVolI.burnsideB46_pCoreOf_map K.subtype K.subtype_injective L',
       hLmap]
   show ⁅L' ⊓ Subgroup.centralizer (V' : Set ↥K), L'⁆ ≤ pCoreOf 2 L'
   rw [← Subgroup.map_le_map_iff_of_injective K.subtype_injective, Subgroup.map_commutator,

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G8
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H8
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,10 +39,10 @@ theorem card_fixSet_cases {A : Subgroup SL4} (hA : IsPGroup 2 A) (hA1 : A ≠ �
     ext v
     simp only [MulAction.mem_fixedPoints, SetLike.mem_coe, mem_fixSet, Subtype.forall]
     rfl
-  rw [he, card_vec4] at h1
+  rw [he, card_fin_four_fun] at h1
   have h1' : 16 ≡ Nat.card (fixSet A) [MOD 2] := h1
   have hdvd : Nat.card (fixSet A) ∣ 16 := by
-    rw [← card_vec4]
+    rw [← card_fin_four_fun]
     exact AddSubgroup.card_addSubgroup_dvd_card _
   have hne : Nat.card (fixSet A) ≠ 16 := by
     intro h16
@@ -48,7 +51,7 @@ theorem card_fixSet_cases {A : Subgroup SL4} (hA : IsPGroup 2 A) (hA1 : A ≠ �
     apply Subtype.ext
     apply ext_mulVec
     intro x
-    have htop : fixSet A = ⊤ := AddSubgroup.eq_top_of_card_eq _ (by rw [h16, card_vec4])
+    have htop : fixSet A = ⊤ := AddSubgroup.eq_top_of_card_eq _ (by rw [h16, card_fin_four_fun])
     have hx : x ∈ fixSet A := by rw [htop]; trivial
     rw [Subgroup.coe_one, Matrix.SpecialLinearGroup.coe_one, one_mulVec]
     exact hx a ha
@@ -168,8 +171,8 @@ theorem additive_eq_dot {n : ℕ} {φ : (Fin n → ZMod 2) → ZMod 2}
   have hφ0 : φ 0 = 0 := by
     have h := hφ 0 0
     rw [add_zero] at h
-    calc φ 0 = φ 0 + φ 0 + φ 0 := by rw [add_assoc, zmod2_add_self, add_zero]
-      _ = 0 := by rw [← h, zmod2_add_self]
+    calc φ 0 = φ 0 + φ 0 + φ 0 := by rw [add_assoc, two_add_self, add_zero]
+      _ = 0 := by rw [← h, two_add_self]
   set Φ : (Fin n → ZMod 2) →+ ZMod 2 := AddMonoidHom.mk' φ hφ
   have hx : x = ∑ j, x j • Pi.single j (1 : ZMod 2) := by
     ext i
@@ -189,7 +192,7 @@ theorem exists_hyperplane {W : AddSubgroup (Fin 4 → ZMod 2)} (hW : Nat.card W 
   classical
   have hidx : W.index = 2 := by
     have h := W.card_mul_index
-    rw [hW, card_vec4] at h
+    rw [hW, card_fin_four_fun] at h
     omega
   obtain ⟨a, ha⟩ := AddSubgroup.index_eq_two_iff.mp hidx
   set φ : (Fin 4 → ZMod 2) → ZMod 2 := fun x => if x ∈ W then 0 else 1 with hφ
@@ -197,17 +200,17 @@ theorem exists_hyperplane {W : AddSubgroup (Fin 4 → ZMod 2)} (hW : Nat.card W 
     have hxa : x + a ∈ W := ((ha x).resolve_right fun h => hx h.1) |>.1
     have hya : y + a ∈ W := ((ha y).resolve_right fun h => hy h.1) |>.1
     have := W.add_mem hxa hya
-    rwa [add_add_add_comm, add_self_vec, add_zero] at this
+    rwa [add_add_add_comm, inv_add_self_fin, add_zero] at this
   have hadd : ∀ x y, φ (x + y) = φ x + φ y := fun x y => by
     by_cases hx : x ∈ W <;> by_cases hy : y ∈ W
     · simp [hφ, hx, hy, W.add_mem hx hy]
     · have : x + y ∉ W := fun h => hy (by
         have h' := W.add_mem h hx
-        rwa [add_comm x y, add_assoc, add_self_vec, add_zero] at h')
+        rwa [add_comm x y, add_assoc, inv_add_self_fin, add_zero] at h')
       simp [hφ, hx, hy, this]
     · have : x + y ∉ W := fun h => hx (by
         have h' := W.add_mem h hy
-        rwa [add_assoc, add_self_vec, add_zero] at h')
+        rwa [add_assoc, inv_add_self_fin, add_zero] at h')
       simp [hφ, hx, hy, this]
     · simp only [hφ, hx, hy, hnot x y hx hy, ↓reduceIte]
       decide
@@ -220,7 +223,7 @@ theorem exists_hyperplane {W : AddSubgroup (Fin 4 → ZMod 2)} (hW : Nat.card W 
         by_contra h
         exact hc ⟨x, h⟩
       have h16 := congrArg (fun H : AddSubgroup (Fin 4 → ZMod 2) => Nat.card H) this
-      simp only [AddSubgroup.card_top, card_vec4, hW] at h16
+      simp only [AddSubgroup.card_top, card_fin_four_fun, hW] at h16
       omega
     have := hdot x
     rw [h0, zero_dotProduct] at this

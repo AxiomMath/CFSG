@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSUSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpSmallMain
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallMain
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

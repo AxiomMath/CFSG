@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31A
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -69,7 +71,7 @@ theorem sq_mem_center_of_quaternion (hq : IsQuasisimple J) (hev : 2 ∣ Nat.card
   · exact absurd hc hnc
   ·
     have hmne : ¬ QuaternionGroup.a (m : ZMod (2 * m)) = 1 := fun h =>
-      zmod_natCast_ne_zero (by
+      n_ne_zero (by
         rw [QuaternionGroup.one_def] at h
         exact (QuaternionGroup.a.injEq _ _).mp h)
     obtain ⟨j, hj⟩ : ∃ j, ι u = QuaternionGroup.xa j := by
@@ -93,7 +95,7 @@ theorem sq_mem_center_of_quaternion (hq : IsQuasisimple J) (hev : 2 ∣ Nat.card
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (CFSG.oddCore_normal (G := J)) with
         h | h
       · exfalso
-        have hodd : Odd (Nat.card (CFSG.oddCore J)) := CFSG.ABGDGroups.odd_card_oddCore J
+        have hodd : Odd (Nat.card (CFSG.oddCore J)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore J
         rw [h, Subgroup.card_top] at hodd
         exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hev)
       · exact h

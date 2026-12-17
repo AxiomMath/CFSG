@@ -5,107 +5,14 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Blueprint.Chevalley
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem local_mem_sup_decomp {G : Type} [Group G] {S1 S2 : Subgroup G}
-    (hcomm : ∀ a ∈ S1, ∀ b ∈ S2, a * b = b * a) {s : G} (hs : s ∈ S1 ⊔ S2) :
-    ∃ s1 ∈ S1, ∃ s2 ∈ S2, s1 * s2 = s := by
-  rw [Subgroup.sup_eq_closure] at hs
-  refine Subgroup.closure_induction (p := fun z _ => ∃ s1 ∈ S1, ∃ s2 ∈ S2, s1 * s2 = z)
-    ?_ ?_ ?_ ?_ hs
-  · rintro z (hz | hz)
-    · exact ⟨z, hz, 1, S2.one_mem, by simp⟩
-    · exact ⟨1, S1.one_mem, z, hz, by simp⟩
-  · exact ⟨1, S1.one_mem, 1, S2.one_mem, by simp⟩
-  · rintro a b _ _ ⟨s1, hs1, s2, hs2, rfl⟩ ⟨s1', hs1', s2', hs2', rfl⟩
-    refine ⟨s1 * s1', S1.mul_mem hs1 hs1', s2 * s2', S2.mul_mem hs2 hs2', ?_⟩
-    calc
-      (s1 * s1') * (s2 * s2') = s1 * (s1' * (s2 * s2')) := by group
-      _ = s1 * ((s1' * s2) * s2') := by group
-      _ = s1 * ((s2 * s1') * s2') := by rw [hcomm s1' hs1' s2 hs2]
-      _ = (s1 * s2) * (s1' * s2') := by group
-  · rintro a _ ⟨s1, hs1, s2, hs2, rfl⟩
-    refine ⟨s1⁻¹, S1.inv_mem hs1, s2⁻¹, S2.inv_mem hs2, ?_⟩
-    rw [mul_inv_rev]
-    exact hcomm s1⁻¹ (S1.inv_mem hs1) s2⁻¹ (S2.inv_mem hs2)
-
-private theorem local_u_comm {G : Type} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := by
-  have : IsMulCommutative E := hE.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) (⟨b, hb⟩ : E))
-
-private theorem local_u_inv {G : Type} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {a : G} (ha : a ∈ E) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hE.2 a ha)
-
-private theorem local_card_le_sq_inf_cent {G : Type} [Group G] [Finite G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {v : G}
-    (hnorm : ∀ e ∈ E, v * e * v⁻¹ ∈ E) (hv2 : v * v = 1) :
-    Nat.card E ≤ Nat.card ↥(E ⊓ centralizer ({v} : Set G)) *
-      Nat.card ↥(E ⊓ centralizer ({v} : Set G)) := by
-  have hvv : v * v = 1 := hv2
-  have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_left hv2
-  have hvE : ∀ e ∈ E, v * e * v ∈ E := fun e he => by
-    simpa [hvinv] using hnorm e he
-  let φ : E →* E :=
-    { toFun := fun e => ⟨(e : G) * (v * (e : G) * v), E.mul_mem e.2 (hvE (e : G) e.2)⟩
-      map_one' := Subtype.ext (by
-        change (1 : G) * (v * 1 * v) = 1
-        rw [one_mul, mul_one, hvv])
-      map_mul' := fun s t => Subtype.ext (by
-        change (s : G) * t * (v * ((s : G) * t) * v) =
-          (s : G) * (v * s * v) * (t * (v * t * v))
-        have hc := local_u_comm hE t.2 (hvE s s.2)
-        have h1 : v * ((s : G) * t) * v = (v * s * v) * (v * t * v) := by
-          calc v * ((s : G) * t) * v = v * s * (v * v) * t * v := by rw [hvv]; group
-            _ = (v * s * v) * (v * t * v) := by group
-        rw [h1]
-        calc (s : G) * t * ((v * s * v) * (v * t * v))
-            = s * (t * (v * s * v)) * (v * t * v) := by group
-          _ = s * ((v * s * v) * t) * (v * t * v) := by rw [hc]
-          _ = s * (v * s * v) * (t * (v * t * v)) := by group) }
-  set F := E ⊓ centralizer ({v} : Set G) with hF
-  have hmemF : ∀ e : E, v * (e : G) * v = e → (e : G) ∈ F := fun e he => by
-    refine Subgroup.mem_inf.mpr ⟨e.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    calc (e : G) * v = (v * e * v) * v := by rw [he]
-      _ = v * e * (v * v) := by group
-      _ = v * e := by rw [hvv, mul_one]
-  have hker : φ.ker ≤ F.subgroupOf E := fun e he => by
-    have h1 : (e : G) * (v * e * v) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp he)
-    rw [Subgroup.mem_subgroupOf]
-    apply hmemF
-    rw [eq_inv_of_mul_eq_one_right h1, local_u_inv hE e.2]
-  have hrange : φ.range ≤ F.subgroupOf E := by
-    rintro _ ⟨e, rfl⟩
-    rw [Subgroup.mem_subgroupOf]
-    apply hmemF
-    change v * ((e : G) * (v * e * v)) * v = (e : G) * (v * e * v)
-    have hc := local_u_comm hE e.2 (hvE e e.2)
-    calc v * ((e : G) * (v * e * v)) * v = v * ((v * e * v) * e) * v := by rw [hc]
-      _ = (v * v) * e * v * e * v := by group
-      _ = e * v * e * v := by rw [hvv, one_mul]
-      _ = e * (v * e * v) := by group
-  have hcardF : Nat.card (F.subgroupOf E) = Nat.card F :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [← hcardF, ← Subgroup.card_mul_index φ.ker, Subgroup.index_ker]
-  exact Nat.mul_le_mul (Subgroup.card_le_of_le hker) (Subgroup.card_le_of_le hrange)
-
-private theorem local_four_le_card_inf_cent_of_card_sixteen {G : Type} [Group G] [Finite G]
-    {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) (hcard : Nat.card E = 16) {v : G}
-    (hnorm : ∀ e ∈ E, v * e * v⁻¹ ∈ E) (hv2 : v * v = 1) :
-    4 ≤ Nat.card ↥(E ⊓ centralizer ({v} : Set G)) := by
-  have h := local_card_le_sq_inf_cent hE hnorm hv2
-  rw [hcard] at h
-  by_contra hlt
-  have h3 : Nat.card ↥(E ⊓ centralizer ({v} : Set G)) ≤ 3 := by omega
-  have h9 := Nat.mul_le_mul h3 h3
-  omega
 
 private theorem local_cent_lemma {G : Type} [Group G] [Finite G] {E : Subgroup G}
     (hE : CFSG.Open.IsElemAbelian 2 E) (hcard : Nat.card E = 16) {v : G}
@@ -125,7 +32,7 @@ private theorem local_cent_lemma {G : Type} [Group G] [Finite G] {E : Subgroup G
     exact (hbv.symm.zpow_left k).eq
   have hDea : CFSG.Open.IsElemAbelian 2 D := hE.mono hDleE
   have hVea : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers v) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) (by rw [pow_two]; exact hv2)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact hv2)
   have hAea : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers v ⊔ D) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hVea hDea hcD
   have hAle : Subgroup.zpowers v ⊔ D ≤ Subgroup.zpowers v ⊔ E :=
@@ -169,7 +76,7 @@ private theorem local_cent_lemma {G : Type} [Group G] [Finite G] {E : Subgroup G
         · exact h1
         · exact absurd (hv ▸ hx2) hvnotD
       have hcardA : Nat.card ↥(Subgroup.zpowers v ⊔ D) = 2 * Nat.card D := by
-        rw [sec124_card_sup hcD hinf_bot, Nat.card_zpowers, hord]
+        rw [card_sup_eq_mul hcD hinf_bot, Nat.card_zpowers, hord]
       rw [hcardA]
       omega
   exact ⟨Subgroup.zpowers v ⊔ D, hAea, hAle, hAcent, hAcard⟩
@@ -184,7 +91,7 @@ theorem sec8t84_rank_low {G : Type} [Group G] [Finite G] {S1 S2 E1 E2 : Subgroup
     ∃ A : Subgroup G, A ≤ centralizer ({s} : Set G) ∧ CFSG.Open.IsElemAbelian 2 A ∧
       2 ^ 6 ≤ Nat.card A := by
   classical
-  obtain ⟨s1, hs1, s2, hs2m, hprod⟩ := local_mem_sup_decomp hcomm hs
+  obtain ⟨s1, hs1, s2, hs2m, hprod⟩ := exists_mul_of_mem_sup' hcomm hs
   have hsq : (s1 * s1) * (s2 * s2) = 1 := by
     have h : (s1 * s2) * (s1 * s2) = 1 := by rw [hprod]; exact hs2
     have heq : (s1 * s2) * (s1 * s2) = (s1 * s1) * (s2 * s2) := by
@@ -223,7 +130,7 @@ theorem sec8t84_rank_low {G : Type} [Group G] [Finite G] {S1 S2 E1 E2 : Subgroup
   have hAea : CFSG.Open.IsElemAbelian 2 (A1 ⊔ A2) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hA1ea hA2ea hcommA
   have hcardA : Nat.card ↥(A1 ⊔ A2) = Nat.card A1 * Nat.card A2 :=
-    sec124_card_sup hcommA hinfA
+    card_sup_eq_mul hcommA hinfA
   have hA1cent_s : A1 ≤ Subgroup.centralizer ({s} : Set G) := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]

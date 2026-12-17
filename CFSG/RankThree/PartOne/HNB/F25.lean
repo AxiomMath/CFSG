@@ -69,6 +69,7 @@ instance : Mul F25 := ⟨fun x y => (x.1 * y.1 + 2 * x.2 * y.2, x.1 * y.2 + x.2 
 
 instance : Inv F25 := ⟨fun x => ((norm x)⁻¹ * x.1, -((norm x)⁻¹ * x.2))⟩
 
+set_option maxHeartbeats 1000000 in
 instance : Field F25 :=
   Field.ofMinimalAxioms F25 (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
@@ -129,3 +130,16 @@ theorem decMat_mprod (A B : ℕ → ℕ) : decMat (mprod A B) = decMat A * decMa
     simp [decMat, mprod, Matrix.mul_apply, Fin.sum_univ_three, dec_fadd, dec_fmul]
 
 end CFSG.RankThree.PartOne.HNB
+
+end
+
+namespace CFSG.Quasithin.H13.NQCat.T513
+
+public theorem nonempty_ringEquiv_f25 (K : Type) [Field K] [Finite K] (hK : Nat.card K = 25) :
+    Nonempty (K ≃+* CFSG.RankThree.PartOne.HNB.F25) := by
+  have : Fintype K := Fintype.ofFinite K
+  exact ⟨FiniteField.ringEquivOfCardEq (by
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
+      CFSG.RankThree.PartOne.HNB.F25.card, hK])⟩
+
+end CFSG.Quasithin.H13.NQCat.T513

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -467,9 +469,6 @@ theorem exists_kappa [Finite N] {V Zf : Subgroup N}
   · rw [h]
     exact hκ
 
-theorem zmod2_mul_eq_one : ∀ x y : Multiplicative (ZMod 2), x ≠ 1 → y ≠ 1 → x * y = 1 := by
-  decide
-
 theorem z2_s4_of_kappa [Finite N] {V Zf : Subgroup N}
     (hcardF : Fintype.card F = 2) (hF2 : (2 : F) = 0) (hVel : IsElemAbelian 2 V)
     (hZV : Zf ≤ V) (hZc : ∀ n : N, ∀ z ∈ Zf, n * z = z * n) (hZcard : Nat.card Zf = 2)
@@ -496,7 +495,7 @@ theorem z2_s4_of_kappa [Finite N] {V Zf : Subgroup N}
     intro n
     by_cases hn : κ n = 1
     · exact ⟨1, Zf.one_mem, by simpa using hn⟩
-    · exact ⟨z₀, hz₀, by rw [map_mul]; exact zmod2_mul_eq_one _ _ hn hκz₀⟩
+    · exact ⟨z₀, hz₀, by rw [map_mul]; exact parity_cases _ _ hn hκz₀⟩
   let C₀ : Subgroup N := κ.ker
   have hC₀ : ∀ n, n ∈ C₀ ↔ κ n = 1 := fun n => MonoidHom.mem_ker
   have hz₀C₀ : ∀ z ∈ Zf, z ∈ C₀ → z = 1 := by
@@ -504,7 +503,7 @@ theorem z2_s4_of_kappa [Finite N] {V Zf : Subgroup N}
     by_contra h
     exact hκ z hz h ((hC₀ z).1 hzC)
   have hperm : Nonempty (↥C₀ ≃* Equiv.Perm (Fin 4)) := by
-    have hVel₀ : IsElemAbelian 2 (V ⊓ C₀) := IsElemAbelian.mono inf_le_left hVel
+    have hVel₀ : IsElemAbelian 2 (V ⊓ C₀) := Fan86.Sigma3.elem_mono inf_le_left hVel
     refine perm_four_of_data (C := C₀) (V := V ⊓ C₀) hcardF hF2 inf_le_right hVel₀ ?_
       (α.comp C₀.subtype) ?_ ?_ (β.comp (Subgroup.inclusion (inf_le_left : V ⊓ C₀ ≤ V))) ?_ ?_ ?_
     · intro c hc v hv

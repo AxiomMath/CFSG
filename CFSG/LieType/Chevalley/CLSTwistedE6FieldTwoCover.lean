@@ -13,18 +13,11 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open Subgroup
 open scoped commutatorElement
 
-theorem height_nsmul_add_nsmul (a b : ℕ) (α β : Fin Tag.F4.rank → ℤ) :
-    height (a • α + b • β) = a * height α + b * height β := by
-  unfold height
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp [nsmul_eq_mul]
-
 theorem height_lt_of_mem_relSupport {α β γ : Fin Tag.F4.rank → ℤ} (hαp : 0 < height α)
     (hβp : 0 < height β) (hγ : γ ∈ relSupport α β) :
     height α < height γ ∧ height β < height γ ∧ IsRoot .F4 γ ∧ 0 < height γ := by
   obtain ⟨hγr, a, b, ha, hb, rfl⟩ := hγ
-  rw [height_nsmul_add_nsmul]
+  rw [StandardType.F4ExplicitPos.PositiveNo117.f4_height_nsmul_add_nsmul]
   have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
   refine ⟨by nlinarith, by nlinarith, hγr, by nlinarith⟩

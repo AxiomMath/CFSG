@@ -17,14 +17,11 @@ theorem e6_iform_self_check : ∀ α ∈ rootFinset Tag.E6, iform α α = 2 := b
     simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq, true_implies]
     exact funext_iff.symm)
 
-private theorem e6_roots_length : Tag.E6.rootCertificate.roots.length = 72 := by
-  decide +kernel
-
 private theorem mem_rootFinset_E6 {α : Fin Tag.E6.rank → ℤ} (h : α ∈ rootFinset Tag.E6) :
     ∃ k < 72, α = Tag.E6.rootCertificate.root k := by
   rw [rootFinset, List.mem_toFinset, List.mem_map] at h
   obtain ⟨k, hk, rfl⟩ := h
-  rw [List.mem_range, e6_roots_length] at hk
+  rw [List.mem_range, ggTBJTwE6RootsAux_e6_rootCertificate_length] at hk
   exact ⟨k, hk, rfl⟩
 
 private abbrev e6TrichAt (α : Fin Tag.E6.rank → ℤ) : Prop :=

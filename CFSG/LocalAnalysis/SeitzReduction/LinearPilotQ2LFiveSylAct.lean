@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWACent
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_sup_zpowers_of_inner {t : G}
   rw [hKt] at hlg
   have h2 : g = l * (l⁻¹ * g) := by group
   rw [h2]
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hlg)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hlg)
 
 theorem outer_of_not_mem_sup {t : G}
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {g : G}

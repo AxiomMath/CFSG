@@ -33,7 +33,7 @@ theorem isSolvable_of_mul_coe_eq_univ [hH : H.Normal] [Group.IsSolvable ↥H] [G
       rw [QuotientGroup.eq]
       simpa [mul_assoc] using hH.conj_mem h hh r⁻¹
   have : Group.IsSolvable (G ⧸ H) := Group.isSolvable_of_surjective hsurj
-  exact isSolvable_of_normal_of_quotient H
+  exact Group.isSolvable_of_subgroup_quotient H
 
 theorem eq_one_of_representationOfMulAut_eq_one {M A V : Type*} [Monoid M] [Group A]
     [AddCommGroup V] (r : ℕ) [Module (ZMod r) V] (σ : M →* MulAut A)

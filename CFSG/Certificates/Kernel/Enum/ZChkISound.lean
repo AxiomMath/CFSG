@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Enum.ZChkI
 public import CFSG.Certificates.Kernel.Enum.ZCSound
 public import Mathlib.Tactic.Group
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -95,8 +96,8 @@ theorem cStep_prep
         (if Nat.beq c 0 then ga else gb) * U i * (if Nat.beq c 0 then ga else gb)⁻¹ := by
   obtain ⟨h1, h2, h3, h4⟩ := lChk_fields (hL i hi)
   cases hc : Nat.beq c 0
-  · exact ⟨h3, prep_unique (hU _ h3) (eq3_prep h4 hb (hU i hi) hbi)⟩
-  · exact ⟨h1, prep_unique (hU _ h1) (eq3_prep h2 ha (hU i hi) hai)⟩
+  · exact ⟨h3, Suz27216.suzPrep_eq (hU _ h3) (eq3_prep h4 hb (hU i hi) hbi)⟩
+  · exact ⟨h1, Suz27216.suzPrep_eq (hU _ h1) (eq3_prep h2 ha (hU i hi) hai)⟩
 
 theorem cIdx_prep {W : Nat}
     (hL : ∀ i < nL, lChk T sh lm rb rm n w (mask w) nw pm iw im nL a ai b bi i = true)
@@ -149,7 +150,7 @@ theorem zChkI_sound {T : Nat → Nat} {sh lm rb rm m nw pm iw im W len nE i : Na
   unfold zChkI at h
   simp only [PK.bAnd_eq, Bool.and_eq_true, PK.strictB_eq, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  exact ⟨_, h1, h2, _, h3, Nat.ne_of_beq_eq_false (bIf_ft h4)⟩
+  exact ⟨_, h1, h2, _, h3, Nat.ne_of_beq_eq_false (MaxD2.bnot_e h4)⟩
 
 theorem zRangeI_iff {T : Nat → Nat} {sh lm rb rm m nw pm iw im W len nE lo cnt : Nat} :
     zRangeI T sh lm rb rm n w m nw pm iw im W len nE lo cnt = true ↔

@@ -143,8 +143,8 @@ theorem glAut_mulVec (φ : K ≃+* K) (g : GL (Fin m) K) (x : Fin m → K) :
 theorem gl_ext {g g' : GL (Fin m) K}
     (h : ∀ x, (g : Matrix (Fin m) (Fin m) K) *ᵥ x = (g' : Matrix (Fin m) (Fin m) K) *ᵥ x) :
     g = g' :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h]))
+  Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h]))
 
 theorem glAut_tvU (φ : K ≃+* K) {v : Fin m → K} (hv : herm frob v v = 0) :
     glAut φ (tvU v : GL (Fin m) K) = (tvU (φ ∘ v) : GL (Fin m) K) := by

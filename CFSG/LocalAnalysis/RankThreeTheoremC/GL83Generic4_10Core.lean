@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,17 +36,6 @@ theorem u3main_core_facts (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ}
   refine ⟨h1.trans (pPrimeCoreIn_centralizer_le hS hp hM hrk.ge), ?_⟩
   have h2 := odd_card_pPrimeCoreIn_of_not_le hS hD1 hp hM hrk.ge hCM
   exact (Nat.odd_iff.mpr (by omega)).of_dvd_nat (Subgroup.card_dvd_of_le h1)
-
-omit [Finite G] in
-private theorem u3main_zpow_of_sq_eq_one {z : G} (hz : z ^ 2 = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [hz]
-  · right
-    rw [zpow_add, zpow_mul]
-    simp [hz]
 
 omit [Finite G] in
 theorem u3main_isTwoLocal_centralizer {z : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) :
@@ -78,7 +69,7 @@ theorem u3main_isTwoLocal_centralizer {z : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) 
         have : z = g⁻¹ * (g * z * g⁻¹) * g := by group
         rw [this, h]
         group
-      rcases u3main_zpow_of_sq_eq_one hz2 k with h | h
+      rcases rankBound_zpow_cases hz2 k with h | h
       · exact absurd (hk.symm.trans h) hne
       · have : g * z * g⁻¹ = z := hk.symm.trans h
         calc g * z = (g * z * g⁻¹) * g := by group
@@ -116,11 +107,11 @@ theorem u3main_plane_cube {p : ℕ} [Fact p.Prime] {P J E₂ : Subgroup G} {x c 
     sup_le (fun e he => mem_centralizer_singleton_iff.mpr (hxJc e (hE₂J he)))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
   refine ⟨zpowers c ⊔ zpowers x, E₂ ⊔ zpowers x,
-    sup_le (zpowers_le.mpr hcP) (zpowers_le.mpr hxP), ?_, ?_, mem_sup_right (mem_zpowers x), ?_,
+    sup_le (zpowers_le.mpr hcP) (zpowers_le.mpr hxP), ?_, ?_, Subgroup.mem_sup_right (mem_zpowers x), ?_,
     sup_le hE₂P (zpowers_le.mpr hxP), ?_, ?_, ?_⟩
-  · refine CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hcp)
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hxp) ?_
+  · refine IsElemAbelian.sup_of_commute
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) ?_
     rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
     exact ((Commute.zpow_zpow (hxJc c hcJ) m n)).eq
   · have hxc : x ∉ zpowers c := fun h => hxJ (hcz h)
@@ -129,8 +120,8 @@ theorem u3main_plane_cube {p : ℕ} [Fact p.Prime] {P J E₂ : Subgroup G} {x c 
   · intro z hzJ hzc
     exact sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hzc.symm))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (hxJc z hzJ).symm))
-  · refine CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hE₂e
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hxp) ?_
+  · refine IsElemAbelian.sup_of_commute hE₂e
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) ?_
     rintro a ha b ⟨n, rfl⟩
     exact (Commute.zpow_right (hxJc a (hE₂J ha)) n).eq
   · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp E₂ hxp hxE₂

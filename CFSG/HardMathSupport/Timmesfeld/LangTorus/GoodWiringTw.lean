@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodClass
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidAssembly
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -49,7 +52,7 @@ theorem innerPlaneBalanceAtP_of_lang_rigid_algW {k : LieFamily} {e : ℕ} (hk : 
   intro q hv _ hp _ hRp hpq he
   obtain ⟨L, hF, hA, S, hSq, hAlg, hW, hsyl, hε⟩ := ha hk q hv _ hp ⟨hRp, he⟩ hpq
   obtain ⟨ε⟩ := hε
-  have hinj := conj_injective_of_mulEquiv ε (conj_injective_of_center_bot (hZ q hv))
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε (conj_injective_of_center_bot (hZ q hv))
   exact InnerPlaneBalance.of_mulEquiv ε
     (innerPlaneBalance_of_langSetup_rigid S hsyl (hrig q hv _ L S ⟨hRp, he⟩ hSq hAlg hW ⟨ε⟩) hcp
       hinj)
@@ -119,7 +122,7 @@ theorem exists_lang_twE6_alg_rho (hF : FrobeniusOnRoots) {ℓ f : ℕ} (hℓ : �
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨hℓ.isPrimePow.pow (by omega), (CharP.cast_eq_zero_iff L ℓ _).2 (dvd_pow_self ℓ (by omega))⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   have hq : S.D.q = ℓ ^ f := by rw [hSD]; rfl
   have hrho : ∀ γ, IsRoot Tag.E6 γ → S.ρ γ = M *ᵥ γ := by
     intro γ hγ
@@ -162,7 +165,7 @@ theorem exists_lang_twE6_of_blocks_alg_rho (hF : FrobeniusOnRoots) {ℓ f : ℕ}
       (∃ S₀ : Sylow p S.Γ, (S₀ : Subgroup S.Γ) ≤ S.D.torus.subgroupOf S.Γ) ∧
       Nonempty (twistedE6RootGroup K σ ≃* S.Γ) := by
   have he0 : e ≠ 0 := he ▸ orderOf_natCast_ne_zero hp hpq
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hn : ¬ p ∣ n := by
     rcases hnd with rfl | hn
     · exact not_dvd_of_orderOf hp hpq he

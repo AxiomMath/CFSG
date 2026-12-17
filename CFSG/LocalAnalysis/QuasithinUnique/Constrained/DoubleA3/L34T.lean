@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34Size
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -125,7 +127,7 @@ theorem A3A3K.T_inf_N_eq
   have hcomm : ∀ a ∈ baum S ⊓ K, ∀ b ∈ baum S ⊓ conjR K s, a * b = b * a := fun a ha b hb =>
     hK.comm_K_Ks hD h27_1 hI hc a ha.2 b hb.2
   have hN : baum S ⊓ K ≤ normalizer ((baum S ⊓ conjR K s : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute hcomm
+    shift_le_normalizer_of_comm hcomm
   have hinf : (baum S ⊓ K) ⊓ (baum S ⊓ conjR K s) = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -165,7 +167,7 @@ theorem A3A3K.exists_sigma
   rw [hK.T_inf_N_eq hD h27_1 hI hc] at hssN
   have hcomm : ∀ a ∈ baum S ⊓ K, ∀ b ∈ baum S ⊓ conjR K s, a * b = b * a := fun a ha b hb =>
     hK.comm_K_Ks hD h27_1 hI hc a ha.2 b hb.2
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm hssN
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hssN
   have haK : a ∈ K := ha.2
   have hbK' : b ∈ conjR K s := hb.2
   have haR : a ∈ baum S := ha.1

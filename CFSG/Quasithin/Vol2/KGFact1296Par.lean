@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.KGFact1296Red
 public import CFSG.Quasithin.Vol2.KGFactH91B
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -295,7 +298,7 @@ theorem vecMul_zero_of_Pone {g : SpecialLinearGroup (Fin (k + 1)) (ZMod 2)}
 
 theorem Pone_le_normalizer_radOne :
     Pone (k + 1) ≤ Subgroup.normalizer ((radOne k : Subgroup _) : Set _) := by
-  refine le_normalizer_of_forall fun g hg x hx => ?_
+  refine le_normalizer_of_forall_conj fun g hg x hx => ?_
   obtain ⟨φ, hφ, hxφ⟩ := hx
   exact ⟨_, vecMul_zero_of_Pone (inv_mem hg) hφ, conj_radElt hg hxφ⟩
 
@@ -421,7 +424,7 @@ theorem not_isPGroup_of_modO2 {M : Type} [Group M] {B : Subgroup M} {H : Type*} 
   intro h2
   obtain ⟨e⟩ := hB
   have htop : CFSG.pCore 2 ↥B = ⊤ := by
-    refine eq_top_iff.2 (le_pCore_of_normal (N := ⊤) Subgroup.normal_top fun x => ?_)
+    refine eq_top_iff.2 (ASVolI.burnsideC4h_le_pCore_two (N := ⊤) Subgroup.normal_top fun x => ?_)
     obtain ⟨m, hm⟩ := h2 x.1
     exact ⟨m, Subtype.ext (by rw [Subgroup.coe_pow, hm]; rfl)⟩
   have hq : ∀ q : ModO2 B, q = 1 := fun q => QuotientGroup.induction_on q fun b =>
@@ -460,7 +463,7 @@ theorem eq_Pone_of_normal (hk : 3 ≤ k) {B : Subgroup (SpecialLinearGroup (Fin 
     rw [hbot, Subgroup.mem_bot] at this
     exact this
   have hBRN : Pone (k + 1) ≤ Subgroup.normalizer ((B ⊓ radOne k : Subgroup _) : Set _) :=
-    le_normalizer_of_forall fun g hg x hx =>
+    le_normalizer_of_forall_conj fun g hg x hx =>
       ⟨(Subgroup.mem_normalizer_iff.1 (hN hg) x).1 hx.1,
         (Subgroup.mem_normalizer_iff.1 (Pone_le_normalizer_radOne hg) x).1 hx.2⟩
   by_cases h1 : B ⊓ radOne k = ⊥
@@ -562,7 +565,7 @@ theorem innClosed_Pone (hk : 2 ≤ k) : InnClosed (Pone (k + 1)) := by
   · rw [pow_zero, mul_one] at hα ⊢
     have hvj := fixed_Pone (by omega) fun x hx => hconj x (hα x hx)
     have hv00 : v 0 = 1 := by
-      rcases zmod_two_cases (v 0) with h | h
+      rcases zmod2_cases (v 0) with h | h
       · exfalso
         apply hv0
         funext j

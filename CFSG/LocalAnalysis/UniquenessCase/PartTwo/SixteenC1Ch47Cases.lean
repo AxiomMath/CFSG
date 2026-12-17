@@ -31,7 +31,7 @@ theorem s16c1_cases_of_gaps (D : Data G) (h45 : R16_45 D) (hord : R16_47_ord_gap
   · exact Or.inl hcomm
   right
   have hP := hS.setting.hyp151.hyp125.pairFacts
-  have hVc : InCalV D.M V := hyp123_inCalV hS.setting.hyp151.hyp125.1
+  have hVc : InCalV D.M V := inCalV_of_hyp123 hS.setting.hyp151.hyp125.1
   have hzV : x.val ∈ V := x.val_mem
   obtain ⟨hVM, hMV⟩ := s16c1_not_le_of_noncomm hVc hzV hcard hh hwV hw hcomm
   have hQM : pCoreOf 2 (centralizer ({x.val} : Set G)) ≤ D.M := s16c1_pCoreOf_le_M D hSyl

@@ -29,11 +29,6 @@ namespace IsSys
 variable {σ : Set (Subgroup G)} (hσ : IsSys Ω σ)
 include hσ
 
-omit hΩ in
-omit [Finite G] hσ in
-theorem le_span {V : Subgroup G} (hV : V ∈ σ) : V ≤ (⨆ V ∈ σ, V : Subgroup G) :=
-  le_biSup (fun V => V) hV
-
 theorem le_normalizer_member {K U : Subgroup G} (hK : K ∈ Ω) (hU : U ∈ σ) (hUK : U ≤ K)
     {V : Subgroup G} (hV : V ∈ σ) : V ≤ Subgroup.normalizer (K : Set G) := by
   by_cases hVK : V ≤ K
@@ -46,7 +41,7 @@ theorem le_normalizer_member {K U : Subgroup G} (hK : K ∈ Ω) (hU : U ∈ σ) 
       (Q8Omega.natCard_eq_two_mul hΩ hK (hσ.mem U hU))
   have hVc : V ≤ Subgroup.centralizer ({z} : Set G) := fun v hv =>
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (hσ.comm v (le_span hV hv) z (le_span hU hzU))
+      (hσ.comm v (le_W hV hv) z (le_W hU hzU))
   have hV4 := hΩ.natCard_of_mem_USet (hσ.mem V hV)
   exact Sec6Gen.le_normalizer_of_le_centralizer hΩ.hyp hK hJ hJK hz hVJ
     (hΩ.isPGroup_of_mem_USet (hσ.mem V hV)) (by omega) hVc
@@ -58,7 +53,7 @@ theorem commutator_mem_of_mem {K U : Subgroup G} (hK : K ∈ Ω) (hU : U ∈ σ)
   have hvN : v ∈ Subgroup.normalizer (K : Set G) := hσ.le_normalizer_member hΩ hK hU hUK hV hv
   have hvkK : v * k * v⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hvN k).mp hk
   have hvc : ∀ u ∈ U, v * u = u * v := fun u hu =>
-    hσ.comm v (le_span hV hv) u (le_span hU hu)
+    hσ.comm v (le_W hV hv) u (le_W hU hu)
   by_cases hkU : k ∈ U
   · have : v * k * v⁻¹ * k⁻¹ = 1 := by rw [hvc k hkU]; group
     rw [this]; exact U.one_mem
@@ -87,7 +82,7 @@ theorem le_normalizer_span {K U : Subgroup G} (hK : K ∈ Ω) (hU : U ∈ σ) (h
   have hUU := hσ.mem U hU
   intro k hk
   rw [mem_normalizer_iff_conjSub_eq]
-  refine Q8Omega.conjSub_eq_of_le ?_
+  refine Sec7.conjSub_eq_of_le_self ?_
   rw [conjSub_iSup₂]
   refine iSup₂_le fun V hV => ?_
   intro x hx
@@ -98,12 +93,12 @@ theorem le_normalizer_span {K U : Subgroup G} (hK : K ∈ Ω) (hU : U ∈ σ) (h
   by_cases hVU : V = U
   · subst hVU
     have := (Subgroup.mem_normalizer_iff.mp (Q8Omega.le_normalizer_of_le hΩ hK hUU hUK hk) v).mp hx
-    exact le_span hU this
+    exact le_W hU this
   ·
     have hc := hσ.commutator_mem_of_mem hΩ hK hU hUK hV hx hk
     have e : k * v * k⁻¹ = (v * k * v⁻¹ * k⁻¹)⁻¹ * v := by group
     rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (le_span hU hc)) (le_span hV hx)
+    exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (le_W hU hc)) (le_W hV hx)
 
 end IsSys
 

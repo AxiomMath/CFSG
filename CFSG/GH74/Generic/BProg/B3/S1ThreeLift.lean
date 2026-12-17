@@ -51,7 +51,7 @@ theorem exists_lift_two_le {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite 
   obtain ⟨S, hP₀S⟩ := hP₀'2.exists_le_sylow
   have hScard : Nat.card S = 2 ^ k := by
     rw [Sylow.card_eq_multiplicity, hPc, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero k hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero k hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp]
     simp
   have key : ∀ x ∈ S.map P'.subtype, ρ x = 1 → x = 1 := by
@@ -115,7 +115,7 @@ theorem isSolvTwoComp_of_map {Y Q : Type*} [Group Y] [Finite Y] [Group Q] (g : Y
     exact hPsub.map (QuotientGroup.mk'_surjective _)
   ·
     have hkerO : g.ker ≤ pPrimeCore 2 Y :=
-      CFSG.GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker g)
+      LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker g)
         (Nat.coprime_two_left.2 (Nat.odd_iff.2 (by omega)))
     let gP : ↥P →* ↥J := (g.comp P.subtype).codRestrict J (fun p => p.2)
     have hgPs : Function.Surjective gP := by

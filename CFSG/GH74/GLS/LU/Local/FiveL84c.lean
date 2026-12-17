@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL86b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -17,10 +21,10 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K�
 omit [Finite G] in
 theorem mem_UU_cases {z u x : G} (hz : z * z = 1) (hu : u * u = 1) (hzu : z * u = u * z)
     (hx : x ∈ UU z u) : x = 1 ∨ x = z ∨ x = u ∨ x = z * u := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute (A := zpowers z) (B := zpowers u)
-    (zpowers_comm' hzu)).mp hx
-  rcases mem_zpowers_of_sq_eq_one hz ha with h1 | h1 <;>
-    rcases mem_zpowers_of_sq_eq_one hu hb with h2 | h2 <;> simp [h1, h2]
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute (A := zpowers z) (C := zpowers u)
+    (zpowers_commute hzu)).mp hx
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz ha with h1 | h1 <;>
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu hb with h2 | h2 <;> simp [h1, h2]
 
 theorem Cfg3.v0_cube (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v₀ : G} (hv : v₀ ∈ NN z u)
     (hz : v₀ * z * v₀⁻¹ = z * u) (h3 : v₀ * (z * u) * v₀⁻¹ = u) : v₀ ^ 3 = 1 := by
@@ -114,7 +118,7 @@ theorem Cfg3.no_three_cycle (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v�
   have hXXc : ∀ a ∈ XX t X₁, ∀ b ∈ XX t X₁, a * b = b * a := fun a ha b hb =>
     c.b83.XY_ab.1 a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_left hb)
   have hA2 : ∀ x ∈ XX t X₁ ⊔ Y, ∀ w ∈ Y₂, x * w = w * x :=
-    commute_sup_left (fun a ha w hw => (hY2X w hw a ha).symm) (fun b hb w hw => hYY2 b hb w hw)
+    comm_sup_left (fun a ha w hw => (hY2X w hw a ha).symm) (fun b hb w hw => hYY2 b hb w hw)
   have hY2u : ∀ w ∈ Y₂, u * w * u⁻¹ = w := by
     intro w hw
     have hw' : v₀⁻¹ * w * v₀ ∈ Y := mem_cjL.mp hw
@@ -140,7 +144,7 @@ theorem Cfg3.no_three_cycle (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v�
     rw [this]; exact Subgroup.one_mem _
   have hcardY2 : Nat.card ↥Y₂ = 25 := by rw [hY₂, card_cjL]; exact c.b83.Y_card
   have hD : Nat.card ↥(XX t X₁ ⊔ Y ⊔ Y₂ : Subgroup G) = 5 ^ 6 := by
-    rw [card_sup_of_commute_disjoint hA2 hdisj, c.b83.XY_card, hcardY2]; norm_num
+    rw [card_sup_eq_mul hA2 hdisj, c.b83.XY_card, hcardY2]; norm_num
   have hDC : XX t X₁ ⊔ Y ⊔ Y₂ ≤ CZ t X₁ := by
     have hle : XZ t X₁ ≤ XX t X₁ := inf_le_left
     have hcent : XX t X₁ ⊔ Y ⊔ Y₂ ≤ centralizer ((XX t X₁ : Subgroup G) : Set G) := by

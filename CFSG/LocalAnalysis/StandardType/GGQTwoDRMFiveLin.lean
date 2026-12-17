@@ -32,7 +32,7 @@ theorem dQuadTwo_eq_two_dDot (n : ℕ) (v : DVec n) :
 
 theorem dQuadTwo_polar_eq {n : ℕ} (x y : DVec n) :
     QuadraticMap.polar (dQuadTwo n) x y = x ⬝ᵥ y := by
-  rw [dQuadTwo, CFSG.StandardType.ZS.owPo_polar_weightedSumSquares, dotProduct,
+  rw [dQuadTwo, owPo_polar_weightedSumSquares, dotProduct,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h22 : (2 : ZMod 3) * 2 = 1 := by decide

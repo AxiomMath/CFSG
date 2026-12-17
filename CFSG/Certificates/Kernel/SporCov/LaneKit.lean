@@ -10,12 +10,6 @@ namespace CFSG.KD.SporCov
 
 open CFSG.KC.SporCov CFSG.KC.Ord CFSG.KS.Ord CFSG.KS.J4Hub
 
-theorem forceR_eq (x : ℕ) (k : ℕ → Bool) : forceR x k = k x := by
-  cases x <;> rfl
-
-private theorem strictN_eqR (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 variable {G : Type} [Group G]
 
 @[expose] def f4 (a b : G) (c : ℕ) : G :=
@@ -43,7 +37,7 @@ theorem mwLn_sound {lt : ℕ → ℕ} {f : ℕ → G}
         (mwLn (mulR p w S d T L H CM RM) lt u)) = true ∧
       ordMat p d w S (CFSG.KC.Loop.strictN (mulR p w S d T L H CM RM (lt c) acc)
         (mwLn (mulR p w S d T L H CM RM) lt u)) = _
-    rw [strictN_eqR]
+    rw [KS.Ord.strictN_eqO]
     obtain ⟨v1, e1⟩ := mul_sound' hc hnb (hl c).1 h
     obtain ⟨v2, e2⟩ := mwLn_sound hl u _ v1
     refine ⟨v2, ?_⟩
@@ -85,7 +79,7 @@ theorem regR_sound {a b : G} {MA MAi MB MBi : ℕ}
     change forceR (mwLn (mulR p w S d T L H CM RM) (let4 MA MAi MB MBi) w' ONE)
       (fun x => regR (mulR p w S d T L H CM RM) ONE MA MAi MB MBi Ws fun xs => k (x :: xs)) =
         true at h
-    rw [forceR_eq] at h
+    rw [SporCovLane.HN.Rec.forceR_eq] at h
     obtain ⟨Rg, hk, hR⟩ := regR_sound hl Ws _ h
     refine ⟨_ :: Rg, hk, fun i => ?_⟩
     rcases i with _ | i
@@ -98,7 +92,7 @@ theorem regR_sound {a b : G} {MA MAi MB MBi : ℕ}
     · exact hR i
 
 omit hc hnb in
-private theorem inv_of_mul {a : G} {X Y : ℕ}
+public theorem inv_of_mul {a : G} {X Y : ℕ}
     (hX : ordMat p d w S X = ρ a) (hXY : ordMat p d w S X * ordMat p d w S Y = 1) :
     ordMat p d w S Y = ρ a⁻¹ := by
   calc ordMat p d w S Y = ρ (a⁻¹ * a) * ordMat p d w S Y := by rw [inv_mul_cancel, map_one, one_mul]
@@ -113,7 +107,7 @@ theorem kitLn_sound {a b : G} {MA MAi MB MBi : ℕ} (vA : validM p nb L H MA = t
     ∃ mw : List ℕ → ℕ, k mw = true ∧ ∀ u, validM p nb L H (mw u) = true ∧
       ordMat p d w S (mw u) = ρ (wE (fLn a b Ws) u) := by
   unfold kitLn at h
-  rw [forceR_eq, forceR_eq, forceR_eq, forceR_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [SporCovLane.HN.Rec.forceR_eq, SporCovLane.HN.Rec.forceR_eq, SporCovLane.HN.Rec.forceR_eq, SporCovLane.HN.Rec.forceR_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   obtain ⟨vO, eO⟩ := one_sound' hc hnb
   have i1 : ordMat p d w S MA * ordMat p d w S MAi = 1 := by

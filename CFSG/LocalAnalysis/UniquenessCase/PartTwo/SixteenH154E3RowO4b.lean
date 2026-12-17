@@ -13,11 +13,6 @@ open CFSG.Quasithin.H
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-theorem s16h_H5_row_O4_three_one {A L : Subgroup (MulAut W)} {t : MulAut W}
-    (hc : s16h_H5Cfg A L t) (h : s16h_H5RowO4 L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 3)
-    {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) (hq7 : q ≠ 7) : s16h_BlockBound A L q 1 :=
-  s16h_H5_row_O4_three_block_one hc h hq hq2 hq3 hq7
-
 theorem s16h_H5_row_O4_three_fix {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t) (h : s16h_H5RowO4 L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 3)
     (hZ : commSub ⊤ L ⊓ fixV L = ⊥) {q : ℕ} (hq : q = 3 ∨ q = 7) : s16h_H5Fix A L q := by
@@ -32,18 +27,18 @@ theorem s16h_H5_row_O4_three_fix {A L : Subgroup (MulAut W)} {t : MulAut W}
     s16h_H5_row_O4_three_bridge_strong hc h hqprime hq2 hE hEab
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by norm_num) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by norm_num) hKcard
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (mem_inf.mp (hE he)).2
-  have hEU : E ≤ stabSub U := fun e he => s16h_H5E3_commSub_stab (L := L) (g := e) (hEN he)
+  have hEU : E ≤ stabSub U := fun e he => s16h_zresGroup_commSub_stab (L := L) (g := e) (hEN he)
   have hEfix : E ≤ stabSub (fixV L) := fun e he =>
-    s16h_H5E3RowO4b_normalizer_le_stabSub_fixV (hEN he)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (hEN he)
   have hEZ : E ≤ stabSub Z := fun e he =>
-    s16h_H5E3RowO4b_stabSub_inf (hEU he) (hEfix he)
+    s16h_stabSub_inf (hEU he) (hEfix he)
   have hLU : L ≤ stabSub U := fun l hl =>
-    s16h_H5E3_commSub_stab (Subgroup.le_normalizer hl)
-  have hLfix : L ≤ stabSub (fixV L) := s16h_H5E3RowO4b_le_stabSub_fixV L
+    s16h_zresGroup_commSub_stab (Subgroup.le_normalizer hl)
+  have hLfix : L ≤ stabSub (fixV L) := s16h_le_stabSub_fixV L
   have hLZ : L ≤ stabSub Z := fun l hl =>
-    s16h_H5E3RowO4b_stabSub_inf (hLU hl) (hLfix hl)
+    s16h_stabSub_inf (hLU hl) (hLfix hl)
   set X₀ : Subgroup (MulAut W) := stabSub U ⊓ stabSub Z with hX₀def
   have hX₀U : X₀ ≤ stabSub U := inf_le_left
   have hX₀Z : X₀ ≤ stabSub Z := inf_le_right

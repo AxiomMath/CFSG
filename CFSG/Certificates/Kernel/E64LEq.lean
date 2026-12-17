@@ -4,15 +4,14 @@ public import Certificates.Data.Kernel.E64L
 public import CFSG.Quasithin.Vol2.KGFactE64Inputs
 public import Certificates.Data.Kernel.SporLatDcCode
 public import CFSG.Certificates.Kernel.E64FSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
 namespace CFSG.KC.E64L
 
 open CFSG.Quasithin.H13.KGE64 CFSG.QuasithinUnique.Ch1.SporLat CFSG.KC.E64F
-
-theorem getD_arr (t : Array Nat) (p : Nat) : t.getD p 0 = t.toList.getD p 0 := by
-  simp [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
 
 theorem getD_arrA (A : Array (Array Nat)) (l : Nat) :
     (A.getD l #[]).toList = (A.toList.map Array.toList).getD l [] := by
@@ -85,7 +84,7 @@ theorem all_all_eq {α : Type} (l m : List α) (g : α → α → Bool) :
 theorem pairCheck_eqT (n : Nat) (B : List Nat) (y : Array Nat) (ts : List (Array Nat)) :
     pairCheck n B y ts = (List.range' 1 6).all (pairKT n B y.toList (ts.map Array.toList)) := by
   unfold pairCheck pairKT
-  refine all_congr' fun k _ => ?_
+  refine all_eq_of fun k _ => ?_
   rw [all_all_eq]
   have eA : condA B (powers n (tPow n y k)) =
       fun a => condAT B (powersT n (tPowT n y.toList k)) a.toList := by

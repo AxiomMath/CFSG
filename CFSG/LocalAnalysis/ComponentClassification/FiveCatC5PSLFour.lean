@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5PSLBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLGraphBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -179,12 +180,6 @@ theorem two_components_of_split {G₀ : Type} [Group G₀] {F₁ F₂ : Subgroup
   obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isQuasisimple hq₁ (MulEquiv.refl ↥F₁)
   exact hab (Subtype.ext (hc a a.2 b (heq ▸ b.2)))
 
-theorem centerQuotient_map_equiv' {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (N : Subgroup G) :
-    Nonempty (↥N ⧸ center ↥N ≃* ↥(N.map e.toMonoidHom) ⧸ center ↥(N.map e.toMonoidHom)) :=
-  ⟨QuotientGroup.congr _ _ (N.equivMapOfInjective e.toMonoidHom e.injective)
-    (Subgroup.map_center_eq _)⟩
-
 theorem a5_pureGraph_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 5)
     (A : GL (Fin 4) K) (hord : orderOf (pureGraphAction 4 K A) = 2)
     {L : Subgroup ↥(fixedSubgroup (pureGraphAction 4 K A))} (hL : IsComponent L)
@@ -214,7 +209,7 @@ theorem a5_pureGraph_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 5)
         (MulEquiv.subgroupCongr (orthogonalGroup_matrixQuadraticForm hodd A⁻¹ hR).symm)
     have hN₀ : IsComponent (N.map e₁.toMonoidHom) := LocalCores.isComponent_map_mulEquiv e₁ hN
     have hNA₀ : Nonempty (↥(N.map e₁.toMonoidHom) ⧸ center ↥(N.map e₁.toMonoidHom) ≃*
-        alternatingGroup (Fin 5)) := ⟨(centerQuotient_map_equiv' e₁ N).some.symm.trans hNA.some⟩
+        alternatingGroup (Fin 5)) := ⟨(centerQuotient_map_equiv e₁ N).some.symm.trans hNA.some⟩
     by_cases hS : ∃ S : Submodule K (Fin 4 → K), Module.finrank K S = 2 ∧
         ∀ x ∈ S, matrixQuadraticForm A⁻¹ x = 0
     ·
@@ -240,7 +235,7 @@ theorem a5_pureGraph_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 5)
       LocalCores.isComponent_map_mulEquiv eI.symm hN
     have hNA' : Nonempty (↥(N.map eI.symm.toMonoidHom) ⧸ center ↥(N.map eI.symm.toMonoidHom) ≃*
         alternatingGroup (Fin 5)) :=
-      ⟨(centerQuotient_map_equiv' eI.symm N).some.symm.trans hNA.some⟩
+      ⟨(centerQuotient_map_equiv eI.symm N).some.symm.trans hNA.some⟩
     have hmodel := X10Sp.centralModel_isometryGroup_component (ℓ := 5) (j := 1) (m := 2)
       Nat.prime_five (by norm_num : (5 : ℕ) ≠ 2) (by norm_num : 1 ≤ 1) hK1 (matrixForm A⁻¹)
       (matrixForm_isAlt hodd A⁻¹ hR) (matrixForm_nondegenerate A⁻¹)

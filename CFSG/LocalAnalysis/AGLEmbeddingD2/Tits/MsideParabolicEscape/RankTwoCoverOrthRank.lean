@@ -108,7 +108,8 @@ theorem rank_le_card_of_rowSupport (N : Matrix ι ι F) (S : Finset ι)
     rw [this]
     exact Submodule.sum_mem _ fun a ha => Submodule.smul_mem _ _
       (Submodule.subset_span ⟨⟨a, ha⟩, rfl⟩)
-  calc N.rank = Module.finrank F (LinearMap.range N.mulVecLin) := rfl
+  calc N.rank = Module.finrank F (LinearMap.range N.mulVecLin) :=
+        (Matrix.finrank_range_mulVecLin N).symm
     _ ≤ Module.finrank F (Submodule.span F (Set.range fun a : S =>
           (Pi.single (a : ι) (1 : F) : ι → F))) := Submodule.finrank_mono hle
     _ ≤ Fintype.card S := finrank_range_le_card _

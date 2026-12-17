@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLiftMcLLocal
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -20,7 +22,7 @@ theorem false_of_mcl
   have hcK : Nat.card ↥K = 898128000 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.McL.card_McL
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   have hO : Nat.card (Outer ↥K) ≤ 2 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact CFSG.Sporadic.Schreier.McL_outer_card_le_two.1
@@ -55,7 +57,7 @@ theorem false_of_mcl
       · exact absurd ((Nat.prime_dvd_prime_iff_eq hdp Nat.prime_five).1 (hdp.dvd_of_dvd_pow h5))
           h.d_ne
   subst hd3
-  rw [hcK, SporCent.factorization_eq_of_pow_dvd (e := 6) Nat.prime_three (by norm_num)
+  rw [hcK, factorization_eq_of_dvd (k := 6) Nat.prime_three (by norm_num)
     (by norm_num) (by norm_num)] at hd2
   norm_num at hd2
 

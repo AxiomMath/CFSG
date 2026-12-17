@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIIShapeOK
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -82,11 +83,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 @[expose] def kappa3 : List ℤ := [1, 0, 2, 0, 1, 2]
 
-theorem hsymm : ∀ i j, (CartanMatrix.E 6) i j = (CartanMatrix.E 6) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.E_isSymm 6) j i
-
-theorem hdet : (CartanMatrix.E 6).det = 3 := by rw [CartanMatrix.E_det (by norm_num)]; norm_num
-
 theorem hadj : adj * CartanMatrix.E 6 = (3 : ℤ) • (1 : Matrix (Fin 6) (Fin 6) ℤ) := by decide
 
 theorem hchk : checkTree ((exc.map (· ^ 20)).prod) (ggStdTableSym (CartanMatrix.E 6) 1 5) 1
@@ -108,7 +104,7 @@ theorem hvac3 : GGSubBVac 3 (CartanMatrix.E 6) 1 kappa3 0 := by
   unfold GGSubBVac; decide +kernel
 
 theorem ok : GGResIIShapeOK (CartanMatrix.E 6) 1 5 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+  refine ggResII_shape_ok lr7dk_E6_symm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl
@@ -118,7 +114,7 @@ theorem ok : GGResIIShapeOK (CartanMatrix.E 6) 1 5 := by
     · exact ⟨cell13, hcell13⟩
     · exact ⟨cell19, hcell19⟩
   · intro q hq hq2 _ hd
-    rw [hdet] at hd
+    rw [CartanMatrix.E₆_det] at hd
     have hdvd : (q : ℤ) ∣ 3 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hd
     have hle : q ≤ 3 := by exact_mod_cast Int.le_of_dvd (by norm_num) hdvd
     interval_cases q

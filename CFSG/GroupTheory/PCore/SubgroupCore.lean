@@ -10,18 +10,6 @@ namespace CFSG
 open CFSG.Open
 open scoped commutatorElement
 
-theorem coprime_card_pPrimeCore (p : ℕ) (G : Type*) [Group G] [Finite G] :
-    Nat.Coprime p (Nat.card (pPrimeCore p G)) := by
-  refine Nat.coprime_of_dvd fun q hq hqp => ?_
-  have : Fact q.Prime := ⟨hq⟩
-  have hle : pPrimeCore p G ≤ pPrimeCore q G :=
-    sSup_le fun N hN =>
-      le_sSup (show N ∈ {K : Subgroup G | K.Normal ∧ Nat.Coprime q (Nat.card K)} from
-        ⟨hN.1, Nat.Coprime.coprime_dvd_left hqp hN.2⟩)
-  intro hqd
-  exact (hq.coprime_iff_not_dvd).1 (pPrimeCore_coprime_card (p := q) (G := G))
-    (hqd.trans (Subgroup.card_dvd_of_le hle))
-
 variable {G : Type*} [Group G]
 
 theorem gLAPPrimeCoreOf_map_mulEquiv {G H : Type*} [Group G] [Group H] (p : ℕ) (e : G ≃* H)
@@ -64,7 +52,7 @@ theorem gLAPPrimeCoreOf_le_of_normal [Finite G] {p : ℕ} {K H : Subgroup G} (hK
   have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p K)) := by
     unfold GLAPPrimeCoreOf
     rw [Subgroup.card_map_of_injective K.subtype_injective]
-    exact coprime_card_pPrimeCore p ↥K
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any p ↥K
   have hle : (GLAPPrimeCoreOf p K).subgroupOf H ≤ pPrimeCore p ↥H :=
     le_sSup ⟨hOn, by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOH).toEquiv]
@@ -122,7 +110,7 @@ theorem odd_card_gLAPPrimeCoreOf_of_odd_relIndex [Finite G] {p : ℕ} {L X : Sub
   have hcopX : Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p X)) := by
     unfold GLAPPrimeCoreOf
     rw [Subgroup.card_map_of_injective X.subtype_injective]
-    exact coprime_card_pPrimeCore p ↥X
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any p ↥X
   have hcopinf : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p X ⊓ L)) :=
     hcopX.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
   have hinf : GLAPPrimeCoreOf p X ⊓ L ≤ GLAPPrimeCoreOf p L :=
@@ -166,7 +154,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_relIndex_eq_pow [Finite G] {p : ℕ} (_hp : p.
   have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p X)) := by
     unfold GLAPPrimeCoreOf
     rw [Subgroup.card_map_of_injective X.subtype_injective]
-    exact coprime_card_pPrimeCore p ↥X
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any p ↥X
   have hcopinf : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p X ⊓ L)) :=
     hcop.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
   have hinf : GLAPPrimeCoreOf p X ⊓ L ≤ GLAPPrimeCoreOf p L :=
@@ -205,7 +193,7 @@ theorem gLAPPrimeCore_eq_bot_of_quasisimple_of_isPGroup_center {p : ℕ} (hp : p
   have hNn : N.Normal := inferInstance
   have hcop : Nat.Coprime p (Nat.card N) := by
     rw [hN]
-    exact coprime_card_pPrimeCore p Y
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any p Y
   have hNZ : N ⊓ Subgroup.center Y = ⊥ := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hZ
     have h1 : Nat.card ↥(N ⊓ Subgroup.center Y) ∣ Nat.card N :=

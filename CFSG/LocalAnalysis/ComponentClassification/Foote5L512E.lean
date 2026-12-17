@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512D
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512C
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public noncomputable section
 
@@ -75,7 +81,7 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hWmem : ∀ w ∈ W₁ ⊔ W₂, ∃ a ∈ W₁, ∃ b ∈ W₂, w = a * b := fun w hw => by
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_commute hW₁₂ hw
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hW₁₂ hw
     exact ⟨a, ha, b, hb, rfl⟩
   have hKW : ∀ k ∈ K, ∀ w ∈ W₁ ⊔ W₂, k * w = w * k := by
     intro k hk w hw
@@ -88,15 +94,15 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
   have hKK : ∀ g ∈ K, ∀ k ∈ K, g * k * g⁻¹ ∈ K := fun g hg k hk =>
     mul_mem (mul_mem hg hk) (inv_mem hg)
   have hW₁K : ∀ w ∈ W₁, w ∈ K := fun w hw => (hK w).mpr
-    ⟨fun v hv => commute_of_mul_sq_L512 (hW₁sq w hw) (hW₁sq v hv) (hW₁sq _ (mul_mem hw hv)),
+    ⟨fun v hv => comm_of_sq_eq_one (hW₁sq w hw) (hW₁sq v hv) (hW₁sq _ (mul_mem hw hv)),
       fun v hv => hW₁₂ w hw v hv⟩
   have hW₂K : ∀ w ∈ W₂, w ∈ K := fun w hw => (hK w).mpr
     ⟨fun v hv => (hW₁₂ v hv w hw).symm,
-      fun v hv => commute_of_mul_sq_L512 (hW₂sq w hw) (hW₂sq v hv) (hW₂sq _ (mul_mem hw hv))⟩
+      fun v hv => comm_of_sq_eq_one (hW₂sq w hw) (hW₂sq v hv) (hW₂sq _ (mul_mem hw hv))⟩
   have hinvN : ∀ {g : G} {V : Subgroup G}, (∀ w ∈ V, g * w * g⁻¹ ∈ V) →
       ∀ w ∈ V, g⁻¹ * w * g ∈ V := by
     intro g V hg w hw
-    have h1 := mem_normalizer_of_conj_mem_L512 hg
+    have h1 := mem_normalizer_of_forall_conj_mem hg
     have h2 := (mem_normalizer_iff.mp (inv_mem h1) w).mp hw
     rwa [inv_inv] at h2
   have hKconj : ∀ g : G, (∀ w ∈ W₁, g * w * g⁻¹ ∈ W₁) → (∀ w ∈ W₂, g * w * g⁻¹ ∈ W₂) →
@@ -117,14 +123,14 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
   have hK₂ := hKconj h₂ (hcent h₂W₁) h₂W₂
   set U := (W₁ ⊔ W₂) ⊔ O with hUdef
   have hUmem : ∀ u ∈ U, ∃ w ∈ W₁ ⊔ W₂, ∃ o ∈ O, u = w * o := fun u hu => by
-    obtain ⟨w, hw, o, ho, rfl⟩ := exists_mul_of_mem_sup_commute hOW hu
+    obtain ⟨w, hw, o, ho, rfl⟩ := exists_mul_of_mem_sup_of_comm hOW hu
     exact ⟨w, hw, o, ho, rfl⟩
   have hUconj : ∀ g : G, (∀ w ∈ W₁ ⊔ W₂, g * w * g⁻¹ ∈ W₁ ⊔ W₂) →
       (∀ o ∈ O, g * o * g⁻¹ ∈ O) → ∀ u ∈ U, g * u * g⁻¹ ∈ U := by
     intro g hgW hgO u hu
     obtain ⟨w, hw, o, ho, rfl⟩ := hUmem u hu
     rw [show g * (w * o) * g⁻¹ = (g * w * g⁻¹) * (g * o * g⁻¹) by group]
-    exact mul_mem (mem_sup_left (hgW w hw)) (mem_sup_right (hgO o ho))
+    exact mul_mem (Subgroup.mem_sup_left (hgW w hw)) (Subgroup.mem_sup_right (hgO o ho))
   have hUK : ∀ g ∈ K, ∀ u ∈ U, g * u * g⁻¹ ∈ U := fun g hg =>
     hUconj g (fun w hw => by rw [hKW g hg w hw, mul_inv_cancel_right]; exact hw)
       (hOn g (hKK g hg))
@@ -133,7 +139,7 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
     intro g hg₁ hg₂ w hw
     obtain ⟨a, ha, b, hb, rfl⟩ := hWmem w hw
     rw [show g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) by group]
-    exact mul_mem (mem_sup_left (hg₁ a ha)) (mem_sup_right (hg₂ b hb))
+    exact mul_mem (Subgroup.mem_sup_left (hg₁ a ha)) (Subgroup.mem_sup_right (hg₂ b hb))
   have hU₁ := hUconj h₁ (hWconj h₁ h₁W₁ (hcent h₁W₂)) (hOn h₁ hK₁)
   have hcycK : ∀ k ∈ K, ∃ j : ℕ, ∃ u ∈ U, k = p₀ ^ j * u := by
     intro k hk
@@ -142,15 +148,15 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
     have h1 : (p₀ ^ j)⁻¹ * o * p₀ ^ j ∈ O := by
       have h2 := hOn _ (hKK _ (inv_mem (pow_mem hp₀ j))) o ho
       rwa [inv_inv] at h2
-    refine ⟨j, (p₀ ^ j)⁻¹ * o * p₀ ^ j * w, mul_mem (mem_sup_right h1) (mem_sup_left hw), ?_⟩
+    refine ⟨j, (p₀ ^ j)⁻¹ * o * p₀ ^ j * w, mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hw), ?_⟩
     group
   have he' : p₀ ^ 2 ^ e ∈ U := by rw [he]; exact one_mem _
   have hact : ∀ k ∈ K, k⁻¹ * (h₁ * k * h₁⁻¹) ∈ U := fun k hk =>
     conj_mem_of_cyclic_mod (M := K) (U := U) hUK hp₀ hcycK he' hK₁ hU₁ h₁odd
       (pow_orderOf_eq_one h₁) hk
   set c := h₁ * h₂ * h₁⁻¹ * h₂⁻¹ with hc
-  have hN₁ := mem_normalizer_of_conj_mem_L512 h₁W₁
-  have hN₂ := mem_normalizer_of_conj_mem_L512 h₂W₂
+  have hN₁ := mem_normalizer_of_forall_conj_mem h₁W₁
+  have hN₂ := mem_normalizer_of_forall_conj_mem h₂W₂
   have hfK : ∀ r : ℕ, h₁ ^ r * h₂ * (h₁ ^ r)⁻¹ * h₂⁻¹ ∈ K := by
     intro r
     have hr1 : ∀ w ∈ W₁, (h₁ ^ r)⁻¹ * w * h₁ ^ r ∈ W₁ := fun w hw => by
@@ -205,11 +211,11 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
     have h1 := pow_mul_mem_coset_L512 hpU j (2 ^ e) hu
     rw [mul_comm, pow_mul, he, one_pow, inv_one, one_mul, ← hju] at h1
     exact h1
-  have hcU : c ∈ U := mem_of_pow_odd_mem h₁odd hcm hc2
+  have hcU : c ∈ U := mem_of_pow_odd h₁odd hcm hc2
   obtain ⟨w, hw, o, ho, hwo⟩ := hUmem c hcU
   obtain ⟨x, hx, y, hy, rfl⟩ := hWmem w hw
   have hON : ∀ g : G, (∀ k ∈ K, g * k * g⁻¹ ∈ K) → g ∈ normalizer (O : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem_L512 (hOn g hg)
+    mem_normalizer_of_forall_conj_mem (hOn g hg)
   have hpow3 : ∀ {g : G} {Va Vb : Subgroup G}, Nat.card Vb = 4 → (∀ v ∈ Vb, v * v = 1) →
       (∀ w ∈ Vb, g * w * g⁻¹ ∈ Vb) → (∀ w ∈ Vb, g * w * g⁻¹ = w → w = 1) →
       (∀ w ∈ Va, g * w = w * g) →
@@ -231,13 +237,13 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
     have h1 : h₁ * h₂ * h₁⁻¹ = x * y * o * h₂ := by
       rw [← hwo, hc]
       group
-    exact eq_one_of_mem_of_odd hP₁ hOodd hx (mem_O_of_conj_eq_L512 hW₁sq hW₂4 hW₂sq hW₁₂
+    exact eq_one_of_pgroup_of_odd hP₁ hOodd hx (mem_O_of_conj_eq_L512 hW₁sq hW₂4 hW₂sq hW₁₂
       (hON h₁ hK₁) (hON h₂ hK₂) hW₁O hW₂O h₂W₁ h₂W₂ h₂fix hb₂ hx hy ho h1)
   have hy1 : y = 1 := by
     have h1 : h₂ * h₁ * h₂⁻¹ = y⁻¹ * x⁻¹ * o⁻¹ * h₁ := by
       have h2 : y⁻¹ * x⁻¹ * o⁻¹ = (x * y * o)⁻¹ := by
         have hyx : y⁻¹ * x⁻¹ ∈ W₁ ⊔ W₂ :=
-          mul_mem (mem_sup_right (inv_mem hy)) (mem_sup_left (inv_mem hx))
+          mul_mem (Subgroup.mem_sup_right (inv_mem hy)) (Subgroup.mem_sup_left (inv_mem hx))
         rw [hOW _ hyx _ (inv_mem ho)]
         group
       rw [h2, ← hwo, hc]
@@ -245,7 +251,7 @@ theorem commutator_mem_of_fpf_L512 {W₁ W₂ K O P : Subgroup G} (hW₁4 : Nat.
     have h3 := mem_O_of_conj_eq_L512 hW₂sq hW₁4 hW₁sq (fun a ha b hb => (hW₁₂ b hb a ha).symm)
       (hON h₂ hK₂) (hON h₁ hK₁) hW₂O hW₁O h₁W₂ h₁W₁ h₁fix hb₁ (inv_mem hy) (inv_mem hx)
       (inv_mem ho) h1
-    have h4 := eq_one_of_mem_of_odd hP₂ hOodd (inv_mem hy) h3
+    have h4 := eq_one_of_pgroup_of_odd hP₂ hOodd (inv_mem hy) h3
     rwa [inv_eq_one] at h4
   rw [hwo, hx1, hy1, one_mul, one_mul]
   exact ho

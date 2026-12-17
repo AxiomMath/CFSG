@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ThirteenPair
 public import CFSG.LieType.SeitzGeneration.OuterQuotient
 import CFSG.LocalAnalysis.ComponentClassification.BMCaseGeneric
 public import CFSG.RankThree.PartOne.SPOR.OuterM
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -101,7 +103,7 @@ theorem card_outer_of_fi22 {K : Type*} [Group K]
   let f : K ≃* CFSG.Blueprint.NativeSporadic.Fi22 := e.trans b.symm
   rw [Nat.card_congr
     (@equivalence K CFSG.Blueprint.NativeSporadic.Fi22 _ Units.instGroup f).toEquiv]
-  exact CFSG.RankThree.PartOne.card_outer_fi22_carrier
+  exact ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22
 
 end Fi22Outer
 

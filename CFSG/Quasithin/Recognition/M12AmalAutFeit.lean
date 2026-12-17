@@ -10,20 +10,11 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.M12AmalAut
 open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
 
-theorem bA_eq_m12A1 : bA = m12A1 :=
-  Certificates.certificate17039.1
-
-theorem bB_eq_m12B1 : bB = m12B1 :=
-  Certificates.certificate17039.2.1
-
-theorem bS_eq_m12Sigma : bS = m12Sigma :=
-  Certificates.certificate17039.2.2
-
 theorem autM12Model_eq_autModel :
     autM12Model = autModel := by
   rw [autModel_eq_closure]
   unfold autM12Model
-  rw [bA_eq_m12A1, bB_eq_m12B1, bS_eq_m12Sigma]
+  rw [CertificateChecks.Batch17039.bA_eq_m12A1_0, CertificateChecks.Batch17039.bB_eq_m12B1_1, CertificateChecks.Batch17039.bS_eq_m12Sigma_2]
 
 theorem autM12PermModel
     : AutM12PermModel :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -158,7 +159,7 @@ theorem equivariant_biadditive_eq_zero {K : Type*} [Field K] [Finite K] [CharP K
     simp only [Pi.add_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
       zero_add] at h1
     have h0 : β l 0 = 0 := by
-      simp [hβdef, vec2_zero]
+      simp [hβdef, vec_zero_two]
     rw [h0] at h1
     exact h1
   refine AddMonoidHom.ext fun v => AddMonoidHom.ext fun w => ?_

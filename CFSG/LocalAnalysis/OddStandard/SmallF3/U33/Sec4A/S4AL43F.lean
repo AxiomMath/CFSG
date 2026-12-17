@@ -67,7 +67,7 @@ theorem false_of_card_eq_four (hI : Sec4Inputs) (hG : Sec4Glob G)
       exact this.1
     have ht𝒮 : t ∈ (𝒮 : Subgroup G) := h𝒮.le htS
     have h4 : 4 ≤ Nat.card ↥(E ⊓ centralizer ({t} : Set G)) :=
-      four_le_card_inf_centralizer hE𝒮 hEn hEe hEc ht𝒮 (t_mul_self h.hyp)
+      four_le_card_inf_centralizer hE𝒮 hEn hEe hEc ht𝒮 (S4B.p12a_hyp_t_sq h.hyp)
     have hle_inf : E ⊓ centralizer ({t} : Set G) ≤ E ⊓ S := by
       intro x hx
       obtain ⟨hxE, hxc⟩ := Subgroup.mem_inf.mp hx

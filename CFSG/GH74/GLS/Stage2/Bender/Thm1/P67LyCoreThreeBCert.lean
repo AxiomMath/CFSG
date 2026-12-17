@@ -46,11 +46,11 @@ theorem lyThreeBOrder_of_J {hseed : CFSG.Sporadic.Ly.LySeed}
     omega
   rcases (lemma45_classes_of_certificate D S).1 (e'.symm y₀) hy3 with h | h
   · exfalso
-    have := CFSG.Sporadic.Recognition.JankoWong.card_centralizer_eq_of_isConj h
+    have := KC.OrbGroup.card_centralizer_of_isConj h
     rw [this] at hcy
     have hM : Nat.card ↥(centralizer ({(x₁ : Y)} : Set Y)) = 2694384000 := hcardM
     omega
-  · rw [← CFSG.Sporadic.Recognition.JankoWong.card_centralizer_eq_of_isConj h]
+  · rw [← KC.OrbGroup.card_centralizer_of_isConj h]
     exact hcy
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.LyCore

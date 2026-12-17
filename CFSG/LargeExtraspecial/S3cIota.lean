@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S3cD
 public import CFSG.LargeExtraspecial.S3cOdd
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -24,7 +26,7 @@ theorem pow_two_pow_apply_ne {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have hf3 : f^[3] a = a := by
     simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, h1, h2, map_add]
     calc p + a + p = a + (p + p) := by abel
-      _ = a := by rw [vec_add_self, add_zero]
+      _ = a := by rw [f2_add_self, add_zero]
   have hmod : 2 ^ k % 3 = 1 ∨ 2 ^ k % 3 = 2 := by
     have h0 : 2 ^ k % 3 ≠ 0 := by
       intro h0
@@ -159,7 +161,7 @@ theorem card_Lbar_fix_le_two (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.
     calc S.cl (g * S.z * g⁻¹) + (S.cl ((h * g) * S.z * (h * g)⁻¹) + S.cl (g * S.z * g⁻¹)) =
         S.cl ((h * g) * S.z * (h * g)⁻¹) + (S.cl (g * S.z * g⁻¹) + S.cl (g * S.z * g⁻¹)) := by
           abel
-      _ = _ := by rw [vec_add_self, add_zero]
+      _ = _ := by rw [f2_add_self, add_zero]
   have hcyc2 : ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl ((h * g) * S.z * (h * g)⁻¹)) =
       S.cl ((h * g) * S.z * (h * g)⁻¹) + S.cl (g * S.z * g⁻¹) := by
     rw [Subgroup.coe_mul, mul_apply_eq_comp, hyb, hxb']

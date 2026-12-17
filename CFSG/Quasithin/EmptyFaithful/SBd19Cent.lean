@@ -70,7 +70,7 @@ theorem RestHyp.centralizer_v_le_I_of_sylow_dc
     intro x hx
     have h1 : (x : G) ∈ pCoreOf 2 Hv := (Subgroup.mem_subgroupOf.mp hx).2
     have h2 : (x : G) ∈ centerOf L := hV₁ ▸ hΩ h1
-    exact SBd9.mem_centerOf_iff.mp h2
+    exact C35Pf.mem_centerOf_iff.mp h2
   have hvL : v ∈ L := (r.V₁_le_L h113) hv
   have hker2 : 2 ≤ Nat.card ↥(L ⊓ pCoreOf 2 Hv) := by
     have hne : L ⊓ pCoreOf 2 Hv ≠ ⊥ := by

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.SuzOddCore.CTIDefs
 public import CFSG.Sporadic.SuzOddCore.CTIChain
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalA
 public import Certificates.Kernel.Sporadic.OddCore.SuzCTF1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -152,7 +153,7 @@ theorem range_rho1_eq : (rho1Of h1).range = Subgroup.closure {g | ∃ k < 10, kp
   rw [rho1Of, range_cRho]
   apply congrArg Subgroup.closure
   ext g
-  simp only [kGenSet, Set.mem_ofPred_eq, kperm1Of, rho1Of, invInnerGenArrs_size1]
+  simp only [kGenSet, Set.mem_ofPred_eq, kperm1Of, rho1Of, ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size]
 
 theorem k1Base_eq : k1Base = (([0, 1, 2, 3, 4, 6] : List (Fin 54)).map Fin.val).toArray := rfl
 
@@ -170,9 +171,9 @@ theorem card_range_rho1 : Nat.card (rho1Of h1).range = 1658880 := by
 theorem qbar_enumerates : Enumerates (suzQbarOf h1) (enumOf 54 qGens 64).tabs.toList := by
   refine enumerates_closure ?_ ?_ facts1.2.1.1
   · rintro _ ⟨j, hj, rfl⟩
-    exact ⟨j, by rw [qGens_size]; exact hj, tabRep_qpermOf h1 hj⟩
+    exact ⟨j, by rw [CertificateChecks.KernelSpor.SuzCT.qgens_size]; exact hj, tabRep_qpermOf h1 hj⟩
   · intro j hj
-    rw [qGens_size] at hj
+    rw [CertificateChecks.KernelSpor.SuzCT.qgens_size] at hj
     exact ⟨_, ⟨j, hj, rfl⟩, tabRep_qpermOf h1 hj⟩
 
 theorem card_qbar : Nat.card (suzQbarOf h1) = 64 := by
@@ -193,7 +194,7 @@ theorem conj_mem_qbar {k : ℕ} (hk : k < 10) {x : Equiv.Perm (Fin 54)} (hx : x 
   | mem g hg =>
     obtain ⟨j, hj, rfl⟩ := hg
     exact (conj_mem_of_normalOK (qbar_enumerates h1) facts1.2.1.2.2
-      (by rw [facts1.1.2.1]; exact hk) (by rw [qGens_size]; exact hj) (tabRep_kperm1Of h1 hk)
+      (by rw [facts1.1.2.1]; exact hk) (by rw [CertificateChecks.KernelSpor.SuzCT.qgens_size]; exact hj) (tabRep_kperm1Of h1 hk)
       (tabRep_qpermOf h1 hj)).1
   | one => simp
   | mul g h _ _ hg hh =>
@@ -211,16 +212,14 @@ theorem conj_mem_qbar {k : ℕ} (hk : k < 10) {x : Equiv.Perm (Fin 54)} (hx : x 
 theorem range_le_normalizer : (rho1Of h1).range ≤ Subgroup.normalizer (suzQbarOf h1 : Set _) := by
   rw [range_rho1_eq, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact mem_normalizer_of_conj_mem fun x hx => conj_mem_qbar h1 hk hx
+  exact CFSG.mem_normalizer_of_forall fun x hx => conj_mem_qbar h1 hk hx
 
 theorem actBase_eq : actBase = (([2, 1, 3, 4, 5] : List (Fin 64)).map Fin.val).toArray := rfl
-
-theorem actGens_size : actGens.size = 10 := by simp [actGens]
 
 theorem actGens_get {k p : ℕ} (hk : k < 10) (hp : p < 64) :
     (actGens[k]!)[p]! =
       qTabs.toList.idxOf (conjTab 54 (kGens 1)[k]! (kInvs 1)[k]! qTabs[p]!) := by
-  rw [getElem!_pos actGens k (by rw [actGens_size]; exact hk)]
+  rw [getElem!_pos actGens k (by rw [CertificateChecks.KernelSpor.SuzCT.actGens_size']; exact hk)]
   simp only [actGens, Array.getElem_ofFn]
   rw [getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
 
@@ -228,12 +227,12 @@ theorem tabRep_act {k : ℕ} (hk : k < 10) :
     TabRep actGens[k]! (permOfArr 64 actGens[k]!) := by
   have hF := chainCheckFacts facts1.2.2.2.1.1
   have hs : k < actStrong.size := by
-    rw [actStrong, pushStrong_size, actGens_size]
+    rw [actStrong, pushStrong_size, CertificateChecks.KernelSpor.SuzCT.actGens_size']
     exact Nat.lt_add_right _ hk
   have hr := (rep_permOfArr (hF.strong_inv k hs)).1
-  rw [actStrong, pushStrong_get 64 _ _ (by rw [actGens_size]; exact hk)] at hr
+  rw [actStrong, pushStrong_get 64 _ _ (by rw [CertificateChecks.KernelSpor.SuzCT.actGens_size']; exact hk)] at hr
   refine ⟨?_, fun x => hr x⟩
-  rw [getElem!_pos actGens k (by rw [actGens_size]; exact hk)]
+  rw [getElem!_pos actGens k (by rw [CertificateChecks.KernelSpor.SuzCT.actGens_size']; exact hk)]
   simp [actGens]
 
 theorem card_act :
@@ -242,9 +241,9 @@ theorem card_act :
   have hc := card_closure_of_rawChainOK_tabRep (n := 64) (by norm_num) (O := actGens)
     (S := actStrong) (base := [2, 1, 3, 4, 5]) (by decide)
     (by rw [actStrong, pushStrong_size]; omega) (fun i hi => pushStrong_get 64 _ _ hi)
-    (by rw [actGens_size, ← actBase_eq]; exact h.1) (f := fun j => permOfArr 64 actGens[j]!)
-    (fun k hk => tabRep_act (by rw [actGens_size] at hk; exact hk))
-  rw [← actBase_eq, h.2, actGens_size] at hc
+    (by rw [CertificateChecks.KernelSpor.SuzCT.actGens_size', ← actBase_eq]; exact h.1) (f := fun j => permOfArr 64 actGens[j]!)
+    (fun k hk => tabRep_act (by rw [CertificateChecks.KernelSpor.SuzCT.actGens_size'] at hk; exact hk))
+  rw [← actBase_eq, h.2, CertificateChecks.KernelSpor.SuzCT.actGens_size'] at hc
   exact hc
 
 theorem tabRep_actGens {j p : ℕ} (hj : j < 10) (hp : p < 64) {x : Equiv.Perm (Fin 54)}

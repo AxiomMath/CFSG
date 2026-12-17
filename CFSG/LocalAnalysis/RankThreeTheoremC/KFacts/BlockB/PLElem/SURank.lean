@@ -216,7 +216,7 @@ theorem four_le_pRank_of_quasisimple_psu (hGA : CFSG.Open.GriessAllModelsStateme
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hcard
   have hB := borelQuotient_su hcard (by omega) ζ hζ e
   have : Group.IsPerfect Y := ⟨hY.1⟩
-  have hX := center_centerQuotient_eq_bot hY
+  have hX := GLTheoremA.Y10F.center_centerQuot_eq_bot hY
   set O : Subgroup Y := primeComplementCore (G := Y) 3 with hOdef
   have hO3 : ¬ 3 ∣ Nat.card O :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (primeComplementCore_coprime 3)

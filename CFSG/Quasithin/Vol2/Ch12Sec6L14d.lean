@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L14c
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12b
 public import CFSG.Quasithin.Vol2.Ch12Sec6L14a
 public import CFSG.Quasithin.Vol2.KGFact12614
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -19,12 +20,6 @@ open scoped IsMulCommutative Pointwise commutatorElement
 namespace S126T2
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
-
-omit [IsMulCommutative ↥V] in
-theorem Tv_le_normalizer_Lv (hH : Hyp126 G T L V) (v : G) :
-    Tv T v ≤ Subgroup.normalizer (Lv L v : Set G) := fun _t ht =>
-  normalizer_le_normalizer_perfectCore _ (Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hH.hyp.normalizes ht.1, Subgroup.le_normalizer ht.2⟩)
 
 theorem centralizerSection_ne_bot (hD2 : Lemma12_6_4_5) (hD3 : Lemma12_6_6_9)
     (hD5 : Lemma12_6_11) (hD7 : Lemma12_6_13) {F : Frame126 T L V} {v : G} {Kv S : Subgroup G}
@@ -71,13 +66,13 @@ theorem centralizerSection_ne_bot (hD2 : Lemma12_6_4_5) (hD3 : Lemma12_6_6_9)
   apply hρr1
   have hmem : ρr ∈ centralizerSection (autOn S U) (autOn (Lv L v) U)
       (pCoreOf 2 (autOn (Lv L v) U)) := by
-    have hρS : ρr ∈ autOn S U := QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨r, hrN⟩, hRS hrR, rfl⟩
+    have hρS : ρr ∈ autOn S U := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨r, hrN⟩, hRS hrR, rfl⟩
     have hρZ : ρr ∈ autOn (Subgroup.zpowers r) U :=
-      QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨r, hrN⟩, Subgroup.mem_zpowers r, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨r, hrN⟩, Subgroup.mem_zpowers r, rfl⟩
     have hρN : ρr ∈ Subgroup.normalizer (autOn (Lv L v) U : Set (MulAut ↥U)) :=
-      autOn_le_normalizer ((Subgroup.zpowers_le).2 hrL) hρZ
+      autOn_le_normalizer_82 ((Subgroup.zpowers_le).2 hrL) hρZ
     refine ⟨hρS, hρN, normalizer_le_normalizer_pCoreOf 2 _ hρN, fun b hb => ?_⟩
-    obtain ⟨⟨l, hlN⟩, hlL, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hb
+    obtain ⟨⟨l, hlN⟩, hlL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hb
     have hlr := hrcomm l hlL
     have hc : l * r * l⁻¹ * r⁻¹ ∈ Subgroup.normalizer (U : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hlN hrN)
@@ -90,13 +85,13 @@ theorem centralizerSection_ne_bot (hD2 : Lemma12_6_4_5) (hD3 : Lemma12_6_6_9)
     have hOL : pCoreOf 2 (Lv L v) ≤ Lv L v := pCoreOf_le 2 _
     have hO2 : autOn (pCoreOf 2 (Lv L v)) U ≤ pCoreOf 2 (autOn (Lv L v) U) := by
       refine le_pCoreOf_of_le_normalizer 2 (InternalSec.autOn_le_autOn_of_le hOL)
-        (autOn_le_normalizer (le_normalizer_pCoreOf 2 _)) ?_
+        (autOn_le_normalizer_82 (le_normalizer_pCoreOf 2 _)) ?_
       have hOU : pCoreOf 2 (Lv L v) ≤ Subgroup.normalizer (U : Set G) :=
         hOL.trans (hC.lv_le.trans (Kv_le_normalizer_Usec hC))
       have h1 : IsPGroup 2 ↥((pCoreOf 2 (Lv L v)).subgroupOf (Subgroup.normalizer (U : Set G))) :=
         (pCoreOf_isPGroup 2 _).of_equiv (Subgroup.subgroupOfEquivOfLe hOU).symm
       exact h1.map (conjAct U)
-    exact hO2 (QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨_, hc⟩, hlr, rfl⟩)
+    exact hO2 (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨_, hc⟩, hlr, rfl⟩)
   rw [hbot] at hmem
   exact hmem
 
@@ -113,8 +108,8 @@ theorem autOn_Lv_lt (hD3 : Lemma12_6_6_9) (hD5 : Lemma12_6_11) (hD7 : Lemma12_6_
   have hkN : k ∈ Subgroup.normalizer (Usec Kv S : Set G) := Kv_le_normalizer_Usec hC hk
   have hkA : conjAct (Usec Kv S) ⟨k, hkN⟩ ∈ autOn (Lv L v) (Usec Kv S) := by
     rw [heq]
-    exact QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
-  obtain ⟨⟨l, hlN⟩, hlL, hlk⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hkA
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
+  obtain ⟨⟨l, hlN⟩, hlL, hlk⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkA
   have hc : ((⟨l, hlN⟩⁻¹ * ⟨k, hkN⟩ : ↥(Subgroup.normalizer (Usec Kv S : Set G))) : G) ∈
       Subgroup.centralizer (Usec Kv S : Set G) := by
     rw [← QuasithinUnique.Setup.rho_eq_one_iff (P := Subgroup.normalizer (Usec Kv S : Set G))
@@ -167,15 +162,15 @@ theorem lemma12_6_14_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A
     exact S126T2.Tv_le_normalizer_Lv hH v
   have hiso := hK1 (MulAut ↥U) (autOn X U) (autOn Kv U) (autOn S U) (autOn (S126T2.Lv L v) U)
     (InternalSec.autOn_le_autOn_of_le le_sup_left)
-    (S126T2.autOn_le_normalizer (sup_le Subgroup.le_normalizer hSK))
+    (autOn_le_normalizer_82 (sup_le Subgroup.le_normalizer hSK))
     ((MulEquiv.isSimpleGroup_congr (S126T2.autOn_Kv_equiv hD7 hC)).1
       (S126T2.isSimple_Kv h1222 h36 hC))
-    (CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv (S126T2.autOn_Kv_equiv hD7 hC).symm
+    (F6.sqtkSimpleList_of_mulEquiv (S126T2.autOn_Kv_equiv hD7 hC).symm
       (S126T2.a23List_Kv h1222 h36 hC))
     (S126T2.isSQTKCat_autOn_Kv h1222 hD7 hC)
-    (QuasithinUnique.Setup.isSylowTwoOf_autOn hSX hXU)
-    (S126T2.autOn_sup_eq hKvU hSU) hO2 (S126T2.autOn_Lv_lt hD3 hD5 hD7 hC hJ)
-    (S126T2.autOn_le_normalizer hSLv)
+    (AutOn.isSylowTwoOf_autOn hSX hXU)
+    (S127.Mod.autOn_sup hKvU hSU) hO2 (S126T2.autOn_Lv_lt hD3 hD5 hD7 hC hJ)
+    (autOn_le_normalizer_82 hSLv)
     (S126T2.autOn_perfect hLvU (perfectCore_perfect _))
     (S126T2.o2Iso_autOn_Lv h1222 hD7 hC)
     (S126T2.centralizerSection_ne_bot hD2 hD3 hD5 hD7 hC hJ)
@@ -189,7 +184,7 @@ theorem lemma12_6_14_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A
     obtain ⟨y, hy, t, ht, hyt⟩ := hx'
     obtain ⟨j, hj⟩ := hC.sylow.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hp⟩ := A4.exists_pow_mul_eq hy (hSK ht) (2 ^ j)
+    obtain ⟨y', hy', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSK ht) (2 ^ j)
     refine ⟨j, ?_⟩
     rw [← hyt, hp, hj', mul_one]
     exact hy'

@@ -44,7 +44,7 @@ theorem ClassicalModel.exists_suzukiType_symplectic {A : Subgroup G} (D : Classi
   | orthPlus => simp [ClassicalModel.family] at hfam
   | orthMinus => simp [ClassicalModel.family] at hfam
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     obtain ⟨L, hL⟩ := exists_letterHolds (commRank M) fun v =>
       sympForm n K v ((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K).mulVec v)

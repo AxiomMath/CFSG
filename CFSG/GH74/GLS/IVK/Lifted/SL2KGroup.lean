@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Lifted.IIAutD
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.Walter.Models
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,40 +26,10 @@ theorem center_eq_one_of_simple_nonabelian {S : Type} [Group S] [IsSimpleGroup S
     have hb : b ∈ Subgroup.center S := by rw [h]; trivial
     exact Subgroup.mem_center_iff.1 hb a
 
-theorem not_isSolvable_of_simple_nonabelian {S : Type} [Group S] [IsSimpleGroup S]
-    (hab : ∃ a b : S, a * b ≠ b * a) : ¬ Group.IsSolvable S := by
-  intro hsolv
-  obtain ⟨a, b, hne⟩ := hab
-  exact hne (IsSimpleGroup.comm_iff_isSolvable.2 hsolv a b)
-
-theorem injective_of_surjective_simple {G S : Type} [Group G] [Group S] [IsSimpleGroup G]
-    [Nontrivial S] (f : G →* S) (hf : Function.Surjective f) : Function.Injective f := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  rcases f.normal_ker.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_pair_ne S
-    obtain ⟨x, rfl⟩ := hf a
-    obtain ⟨y, rfl⟩ := hf b
-    apply hab
-    have hx : x ∈ f.ker := by rw [h]; trivial
-    have hy : y ∈ f.ker := by rw [h]; trivial
-    rw [MonoidHom.mem_ker.1 hx, MonoidHom.mem_ker.1 hy]
-
 theorem prime_card_of_simple_abelian {G : Type} [Group G] [IsSimpleGroup G]
     (hab : ∀ a b : G, a * b = b * a) : (Nat.card G).Prime := by
   let _ : CommGroup G := { (inferInstance : Group G) with mul_comm := hab }
   exact IsSimpleGroup.prime_card
-
-theorem isSolvable_of_card_two_three {G : Type} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h])
-
-theorem isSolvable_of_mulEquiv_lifted {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    [Group.IsSolvable Y] : Group.IsSolvable X :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem isSolvable_semidirectProduct {E C : Type} [Group E] [Group C] (φ : C →* MulAut E)
     [Group.IsSolvable E] [Group.IsSolvable C] : Group.IsSolvable (E ⋊[φ] C) :=
@@ -83,13 +56,6 @@ theorem not_nonabelian_of_map_eq_bot {R : Type} [Group R] (S : Type) [Group S] (
   · have hcyc : IsCyclic S := isCyclic_of_prime_card (p := 2) h
     exact hab' ((IsCyclic.isMulCommutative (α := S)).is_comm.comm a b)
 
-theorem statedClassicalModel_psl_two_lifted {G : Type} [Group G] (p f : ℕ) [Fact p.Prime]
-    (h4 : 4 ≤ p ^ f) (e : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p f)) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSL 2 p f := by
-  obtain ⟨-, hc | ⟨hn, -⟩⟩ := CFSG.Walter.lieModel_psl_two_of_mulEquiv p f h4 e
-  · exact hc
-  · exact absurd hn (by decide)
-
 theorem catalog_of_quotient_psl2 {p m : ℕ} [Fact p.Prime] (hp : Odd p) (hm : m ≠ 0) {S : Type}
     [Group S] [IsSimpleGroup S] (hab : ∃ a b : S, a * b ≠ b * a)
     (σ : PSL2MatrixGroup (GaloisField p m) →* S) (hσ : Function.Surjective σ) :
@@ -103,11 +69,11 @@ theorem catalog_of_quotient_psl2 {p m : ℕ} [Fact p.Prime] (hp : Odd p) (hm : m
   have hpm : p ≤ p ^ m := Nat.le_self_pow hm p
   by_cases h3 : p ^ m = 3
   · exfalso
-    apply not_isSolvable_of_simple_nonabelian hab
+    apply mcl_not_solvable_of_simple hab
     have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField p m)) = 2 ^ 3 * 3 ^ 1 := by
       rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard, h3]
       norm_num
-    have hsl := isSolvable_of_card_two_three hc
+    have hsl := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
     have hpsl : Group.IsSolvable (PSL2MatrixGroup (GaloisField p m)) :=
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective
         (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField p m))))
@@ -117,7 +83,7 @@ theorem catalog_of_quotient_psl2 {p m : ℕ} [Fact p.Prime] (hp : Odd p) (hm : m
       omega
     have hsimple : IsSimpleGroup (PSL2MatrixGroup (GaloisField p m)) :=
       Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by omega)
-    have hinj := injective_of_surjective_simple σ hσ
+    have hinj := injective_of_simple σ hσ
     let e : PSL2MatrixGroup (GaloisField p m) ≃* S := MulEquiv.ofBijective σ ⟨hinj, hσ⟩
     have hLie : CFSG.Blueprint.LieModel S .PSL 2 p m :=
       Or.inl ⟨by decide, statedClassicalModel_psl_two_lifted p m (by omega) e.symm⟩
@@ -140,19 +106,19 @@ theorem psl2_subgroup_dichotomy
     infer_instance
   · left
     have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact isSolvable_of_mulEquiv_lifted e
   · left
     have hc : Nat.card (alternatingGroup (Fin 4)) = 2 ^ 2 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
       decide
-    have := isSolvable_of_card_two_three hc
+    have := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
     exact isSolvable_of_mulEquiv_lifted e
   · left
     have hc : Nat.card (Equiv.Perm (Fin 4)) = 2 ^ 3 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
       decide
-    have := isSolvable_of_card_two_three hc
+    have := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
     exact isSolvable_of_mulEquiv_lifted e
   · exact Or.inr (Or.inl ⟨e⟩)
   · left
@@ -175,12 +141,12 @@ theorem catalog_of_psl2_subgroup_quotient
     rw [h0] at hm
     exact zero_dvd_iff.1 hm)
   rcases psl2_subgroup_dichotomy hF Hb with hsolv | hA5 | ⟨m, hm, hPSL⟩ | ⟨m, hm, hPGL⟩
-  · exact absurd (Group.isSolvable_of_surjective hρ) (not_isSolvable_of_simple_nonabelian hab)
+  · exact absurd (Group.isSolvable_of_surjective hρ) (mcl_not_solvable_of_simple hab)
   ·
     obtain ⟨e⟩ := hA5
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hs : Function.Surjective (ρ.comp e.symm.toMonoidHom) := hρ.comp e.symm.surjective
-    have hinj := injective_of_surjective_simple (ρ.comp e.symm.toMonoidHom) hs
+    have hinj := injective_of_simple (ρ.comp e.symm.toMonoidHom) hs
     exact Or.inr (Or.inl ⟨5, le_rfl,
       ⟨(MulEquiv.ofBijective (ρ.comp e.symm.toMonoidHom) ⟨hinj, hs⟩).symm⟩⟩)
   ·

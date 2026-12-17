@@ -100,3 +100,34 @@ theorem mT13_sq : mT13 * mT13 = 1 := by decide
   ![b 0, b 1, b 2 + ε 0 * b 0 + ε 2 * b 1, b 3 + ε 1 * b 0 + ε 3 * b 1]
 
 end CFSG.ASVolI.ChH
+
+end
+
+namespace CFSG.ASVolI.ChH.A2Coords
+
+public theorem A2vec_add : ∀ ε u v : Fin 4 → ZMod 2, A2vec ε (u + v) = A2vec ε u + A2vec ε v := by
+  decide
+
+end CFSG.ASVolI.ChH.A2Coords
+
+namespace CFSG.ASVolI.ChH.A2Coords
+
+public theorem A2vec_zero : ∀ ε : Fin 4 → ZMod 2, A2vec ε 0 = 0 := by decide
+
+end CFSG.ASVolI.ChH.A2Coords
+
+namespace CFSG.ASVolI.ChH
+open scoped Matrix
+
+public theorem mZJ_transpose : mZJᵀ = mZJ := by decide
+
+end CFSG.ASVolI.ChH
+
+namespace CFSG.ASVolI.ChH
+open scoped Matrix
+
+public theorem mZJ_mulVec (a : Fin 4 → ZMod 2) : mZJ *ᵥ a = vZJ a := by
+  revert a
+  decide
+
+end CFSG.ASVolI.ChH

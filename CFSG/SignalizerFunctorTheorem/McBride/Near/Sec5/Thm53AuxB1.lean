@@ -60,7 +60,7 @@ theorem thetaL_bot_eq_bot {X : Subgroup G} (hX : X ∈ cset p A θ ⊥) : thetaL
 theorem thetaM_bot_pair
     {X : Subgroup G} (hX : X ∈ cset p A θ ⊥) :
     (thetaM p A θ ⊥ X, (⊥ : Subgroup G)) ∈ pairsP p A θ ∧ thetaM p A θ ⊥ X ≤ X := by
-  have hP := thetaM_thetaL_mem_pairsYX hb.nearFunctor hb.bot_mem hX
+  have hP := thetaM_thetaL_mem_pairsYX' hb.nearFunctor hb.bot_mem hX
   rw [thetaL_bot_eq_bot hb hX] at hP
   exact ⟨hP.1.1, hP.2⟩
 
@@ -93,7 +93,7 @@ theorem thetaM_bot_eq_kOf
   obtain ⟨hP, hMX⟩ := thetaM_bot_pair hb hX
   have hns := not_isSolvable_of_mem_cset hθ hX
   have hXm : X ∈ mtil p A θ := hX.1
-  have hKM : kOf X ≤ thetaM p A θ ⊥ X := kOf_le_thetaM hθ hb.bot_mem hX
+  have hKM : kOf X ≤ thetaM p A θ ⊥ X := kOf_le_thetaM' hθ hb.bot_mem hX
   have hAX : Admits A X := hXm.1.1
   have hKn : IsNormalIn (kOf X) (thetaM p A θ ⊥ X ⊔ dsub A θ ⊔ A) := by
     refine ⟨hKM.trans (le_sup_left.trans le_sup_left), sup_le (sup_le ?_ ?_) ?_⟩
@@ -121,7 +121,7 @@ theorem not_isSolvable_kOf
     {X : Subgroup G} (hX : X ∈ cset p A θ ⊥) :
     ¬ Group.IsSolvable (kOf X) := by
   have hθ := hb.nearFunctor
-  have hP := thetaM_thetaL_mem_pairsYX hθ hb.bot_mem hX
+  have hP := thetaM_thetaL_mem_pairsYX' hθ hb.bot_mem hX
   have hiP : (thetaM p A θ ⊥ X, thetaL p A θ ⊥ X) ∈ iPairs A X := by
     have : (thetaM p A θ ⊥ X, thetaL p A θ ⊥ X) ∈ iPairsY A X ⊥ := by
       rw [← pairsYX_eq_iPairsY hθ hX.1]

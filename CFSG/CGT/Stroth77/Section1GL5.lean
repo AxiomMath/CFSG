@@ -7,6 +7,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem Φ_surj (a : A) : ∃ r, r < 32 ∧ Φ b r = a := by
     { carrier := {a | ∃ r, r < 32 ∧ Φ b r = a}
       mul_mem' := by
         rintro _ _ ⟨r, hr, rfl⟩ ⟨s, hs, rfl⟩
-        exact ⟨r ^^^ s, xor_lt_32 hr hs, Φ_xor hsq r s⟩
+        exact ⟨r ^^^ s, xor_lt32 hr hs, Φ_xor hsq r s⟩
       one_mem' := ⟨0, by decide, Φ_zero b⟩
       inv_mem' := by
         rintro _ ⟨r, hr, rfl⟩

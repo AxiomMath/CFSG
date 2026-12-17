@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Section43
 public import CFSG.CGT.Stroth77.Section47CoreIC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +66,7 @@ theorem StrothFrame.IsD.false_of_t200_i {F : StrothFrame G} {D : Subgroup G} {m 
   have hUS : D ⊔ P ≤ (F.S : Subgroup G) := by rw [hS]; exact le_sup_left
   have hPS : P ≤ (F.S : Subgroup G) := le_sup_right.trans hUS
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one hm hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one hm hoc
   rw [← hz] at hz2 hz1
   have hxz : e ^ 2 ^ m = z := Stroth47.pow_eq_of_sq_eq_inv hm hoc he
   have hzD : z ∈ D := D.pow_mem dD.c.2 _

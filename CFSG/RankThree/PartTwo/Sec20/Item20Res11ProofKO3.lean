@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -130,17 +131,6 @@ theorem fix_pCore {K O : Subgroup G} [Group.IsPerfect K]
     eq_one_of_pRank_le_two (kType_three_le htype) hp2 CFSG.pCore_isPGroup hrankP ρ
   exact congrArg (fun σ : MulAut P => ((σ ⟨y, hy⟩ : P) : O ⧸ CFSG.pCore 2 O))
     (DFunLike.congr_fun hρ k)
-
-theorem eq_one_of_commute_image {K H : Type*} [Group K] [Group.IsPerfect K] [Group H]
-    (f : K →* H) (hf : ∀ a b : K, f a * f b = f b * f a) : f = 1 := by
-  have hker : commutator K ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hf a b
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  ext k
-  exact hker (Subgroup.mem_top k)
 
 theorem inv_mul_apply_mem_centralizer {Γ : Type*} [Group Γ] {F : Subgroup Γ} (hFn : F.Normal)
     (α : MulAut Γ) (hα : ∀ y ∈ F, α y = y) (x : Γ) :

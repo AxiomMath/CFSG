@@ -91,7 +91,7 @@ theorem false_of_inner_R (hd : TightDatum R S t) (hO : classicalInvolutionOddCor
     Subgroup.mem_centralizer_singleton_iff.mp (hV₀.1 hx).2
   have hAr : CFSG.IsComponent (conjSub r A) := AscThmA.isComponent_conjSub hA r
   have hAB : ∀ x ∈ A, ∀ y ∈ conjSub r A, Commute x y := fun x hx y hy =>
-    comm_of_ne hA hAr hrA.symm hx hy
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hA hAr hrA.symm hx hy
   have htA : t ∉ A := by
     intro htA
     have htB : t ∈ conjSub r A := by
@@ -109,12 +109,12 @@ theorem false_of_inner_R (hd : TightDatum R S t) (hO : classicalInvolutionOddCor
     intro x hx
     refine mem_normalizer_iff_conjSub_eq.mpr ?_
     refine conjSub_eq_of_mem_of_commutes (K := V₀) hx fun u hu v hv => ?_
-    exact comm_of_ne hA hAr hrA.symm (hV0A hu) (conjSub_mono hV0A hv)
+    exact LocalAnalysis.GLTheoremA.commute_of_comp_ne hA hAr hrA.symm (hV0A hu) (conjSub_mono hV0A hv)
   have hVrc' : conjSub r V₀ ≤ Subgroup.normalizer (V₀ : Set Y) := by
     intro x hx
     refine mem_normalizer_iff_conjSub_eq.mpr ?_
     refine conjSub_eq_of_mem_of_commutes (K := conjSub r V₀) hx fun u hu v hv => ?_
-    exact comm_of_ne hAr hA hrA (conjSub_mono hV0A hu) (hV0A hv)
+    exact LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA (conjSub_mono hV0A hu) (hV0A hv)
   have hW2 : IsPGroup 2 ↥W := IsPGroup.to_sup_of_normal_right' hV₀.2.1 (hV₀.2.1.map _) hVrc
   have hdec : ∀ q ∈ W, ∃ qa ∈ V₀, ∃ qb ∈ conjSub r V₀, qa * qb = q := by
     intro q hq
@@ -179,7 +179,7 @@ theorem false_of_inner_R (hd : TightDatum R S t) (hO : classicalInvolutionOddCor
     have hacts : ∀ y ∈ A, x * r * x⁻¹ * r⁻¹ * y * (x * r * x⁻¹ * r⁻¹)⁻¹ = x * y * x⁻¹ := by
       intro y hy
       have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem (hV0A hx))
-      have hc := comm_of_ne hAr hA hrA hu hy
+      have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu hy
       calc x * r * x⁻¹ * r⁻¹ * y * (x * r * x⁻¹ * r⁻¹)⁻¹
           = x * ((r * x⁻¹ * r⁻¹) * y) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by group
         _ = x * y * x⁻¹ := by rw [hc]; group

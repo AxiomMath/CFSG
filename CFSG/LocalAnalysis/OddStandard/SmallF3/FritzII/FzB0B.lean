@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ATauA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,11 +45,11 @@ theorem fzbs_tau_facts (h : Ctx t L S x₁ x₂ lam rho tau) :
       S4A.pt_comm_base h.toCtx0 p
         (Subgroup.zpowers_le.mpr h.hyp.mem_twoCore hp) e he
     have hpp : p * p = 1 := by
-      rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
       · rw [h1]; simp
-      · rw [h1]; exact S4A.t_mul_self h.hyp
+      · rw [h1]; exact S4B.p12a_hyp_t_sq h.hyp
     have hτp : tau * p * tau⁻¹ = p := by
-      rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
       · rw [h1]; simp
       · rw [h1]; exact hτt
     have hτe : tau * e * tau⁻¹ = e⁻¹ := hτinv e he
@@ -100,7 +101,7 @@ theorem fzbs_tau_q (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore
     rw [← hkmod, h1]; simp
   · exfalso
     have hq't : tau * q * tau⁻¹ = t := by rw [← hkmod, h2, hzpow2]
-    rw [hq't, pow_two, S4A.t_mul_self h.hyp] at hq'2
+    rw [hq't, pow_two, S4B.p12a_hyp_t_sq h.hyp] at hq'2
     exact ht_ne_one hq'2.symm
   · right
     rw [← hkmod, h3, hq3inv]

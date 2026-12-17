@@ -9,8 +9,6 @@ namespace CFSG.ComponentClassification.GHarris.ThmC
 
 open CFSG Subgroup CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23
 
-theorem f4_two : (2 : F4c) = 0 := by decide
-
 theorem f4_neg (x : F4c) : -x = x := rfl
 
 theorem f4_zero_of_comm_comm : ∀ ua ub va vb wa wb : F4c, ua * vb ≠ va * ub →
@@ -20,22 +18,6 @@ theorem f4_zero_of_comm_comm : ∀ ua ub va vb wa wb : F4c, ua * vb ≠ va * ub 
 theorem f4_zero_of_comm_mixed : ∀ qa qb xa xb : F4c, qa ≠ 0 → qb ≠ 0 →
     xa * qb = qa * xb → (xa = 0 ∨ xb = 0) → xa = 0 ∧ xb = 0 := by
   decide +kernel
-
-theorem ut_mul_comm_iff (x y : UT3 F4c) : x * y = y * x ↔ x.a * y.b = y.a * x.b := by
-  constructor
-  · intro h
-    have hc := congrArg UT3.c h
-    simp only [UT3.mul_def] at hc
-    have h' : x.c + y.c + x.a * y.b = x.c + y.c + y.a * x.b := by rw [hc]; ring
-    exact add_left_cancel h'
-  · intro h
-    rw [UT3.mul_def, UT3.mul_def]
-    ext : 1
-    · exact add_comm _ _
-    · exact add_comm _ _
-    · change x.c + y.c + x.a * y.b = y.c + x.c + y.a * x.b
-      rw [h]
-      ring
 
 theorem ut_mul_self_eq_one_iff : ∀ x : UT3 F4c, x * x = 1 ↔ x.a = 0 ∨ x.b = 0 := by
   decide +kernel
@@ -71,11 +53,6 @@ theorem ut_b_eq_zero_of_comm_E {q x : UT3 F4c} (hqb : q.b = 0) (hqa : q.a ≠ 0)
     (hx : x * q = q * x) : x.b = 0 := by
   rw [ut_mul_comm_iff, hqb, mul_zero] at hx
   exact (mul_eq_zero.mp hx.symm).resolve_left hqa
-
-theorem ut_a_eq_zero_of_comm_F {q x : UT3 F4c} (hqa : q.a = 0) (hqb : q.b ≠ 0)
-    (hx : x * q = q * x) : x.a = 0 := by
-  rw [ut_mul_comm_iff, hqa, zero_mul] at hx
-  exact (mul_eq_zero.mp hx).resolve_right hqb
 
 @[expose] def ut_tau : UT3 F4c ≃* UT3 F4c where
   toFun u := ⟨u.b, u.a, u.a * u.b + u.c⟩

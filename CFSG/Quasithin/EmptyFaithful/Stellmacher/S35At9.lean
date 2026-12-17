@@ -39,7 +39,7 @@ theorem claim9_of_dict (hS : Sit H M S)
   have hne' : α' ≠ γ' := fun h => hne h.symm
   obtain ⟨hplane, hline⟩ := hA γ' m α' c hvγ hml hαm hne'
   have hD : Nat.card (c.Dl m) = 8 := c.card_Dl hS hml
-  obtain ⟨r, hrR, hrZ⟩ := IsConcreteLE.not_le_iff_exists.mp hRm
+  obtain ⟨r, hrR, hrZ⟩ := not_le_iff_exists_mem_notMem.mp hRm
   have hrγ : r ∈ Vn γ' := (hRle hrR).2
   have hrα : r ∈ Vn α' := (hRle hrR).1
   have hrβ : r ∈ Vn β := (S35.Std.PD_comm_le hS hp hrR).1

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L2Char
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Cent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
+import CFSG.Shared.GH74.GLS.IVK.L2.Fixed
 
 public section
 
@@ -237,11 +240,6 @@ theorem two_ne_zero_of_L2Field (hF : L2Field F) : (2 : F) ≠ 0 := by
   exact (Nat.not_even_iff_odd.mpr hF.1) hqe
 
 omit [Finite K] in
-theorem mulAut_conj_conj' (φ : MulAut K) (a : K) :
-    φ * MulAut.conj a * φ⁻¹ = MulAut.conj (φ a) := by
-  ext y; simp [MulAut.conj_apply]
-
-omit [Finite K] in
 theorem inn_inter_eq_bot_pure (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} {V Z : Subgroup (MulAut K)}
     (h2 : N2Cfg K r V Z) (h3 : N3Full K V Z) {σ : F ≃+* F} (hσ : orderOf σ = r)
     (hfV : fieldAutHom e σ ∈ V) (hf1 : fieldAutHom e σ ≠ 1) :
@@ -257,7 +255,7 @@ theorem inn_inter_eq_bot_pure (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} {V Z 
     intro c hc
     have hz : MulAut.conj c ∈ Z := hc
     have hcm := hcomm f hfV _ hz
-    have h1 := mulAut_conj_conj' f c
+    have h1 := mul_conj_mul_inv f c
     have h4 : f * MulAut.conj c * f⁻¹ = MulAut.conj c := by
       rw [hcm]; group
     rw [h4] at h1
@@ -329,22 +327,13 @@ section Rigid
 
 variable {F : Type} [Field F]
 
-theorem psl2FieldAut_mk_unip' (σ : F ≃+* F) (t : F) :
-    psl2FieldAut F σ (mk (unip t)) = mk (unip (σ t)) := by
-  have h : Matrix.SpecialLinearGroup.map σ.toRingHom (unip t) = unip (σ t) := by
-    apply SL_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
-  rw [psl2FieldAut_apply]
-  change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center _) (unip t)) =
-    QuotientGroup.mk' (Subgroup.center _) (unip (σ t))
-  rw [psl2RingEquiv_mk, h]
-
 @[expose] def weylSL (F : Type) [Field F] : SL(2, F) :=
   ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
 theorem psl2FieldAut_mk_weyl (σ : F ≃+* F) :
     psl2FieldAut F σ (mk (weylSL F)) = mk (weylSL F) := by
   have h : Matrix.SpecialLinearGroup.map σ.toRingHom (weylSL F) = weylSL F := by
-    apply SL_ext
+    apply SL_ext_entries
     all_goals
       rw [Matrix.SpecialLinearGroup.map_apply_coe]
       simp [weylSL]
@@ -372,7 +361,7 @@ theorem unip_eq_zero_of_comm_weyl (c : F)
 theorem pslIncl_mk_unip (σ : F ≃+* F) (t : ↥(fixedField σ)) :
     pslIncl σ (mk (unip t)) = mk (unip (t : F)) := by
   have h : Matrix.SpecialLinearGroup.map (fixedField σ).subtype (unip t) = unip (t : F) := by
-    apply SL_ext
+    apply SL_ext_entries
     all_goals
       rw [Matrix.SpecialLinearGroup.map_apply_coe]
       simp [unip]
@@ -384,7 +373,7 @@ theorem pslIncl_mk_weyl (σ : F ≃+* F) :
     pslIncl σ (mk (weylSL ↥(fixedField σ))) = mk (weylSL F) := by
   have h : Matrix.SpecialLinearGroup.map (fixedField σ).subtype (weylSL ↥(fixedField σ)) =
       weylSL F := by
-    apply SL_ext
+    apply SL_ext_entries
     all_goals
       rw [Matrix.SpecialLinearGroup.map_apply_coe]
       simp [weylSL]
@@ -407,14 +396,14 @@ theorem psl2_rigid [Finite F] (h2 : (2 : F) ≠ 0) (σ : F ≃+* F) (α : MulAut
     have := hα (mk (unip (⟨t, (mem_fixedField_iff σ t).mpr ht⟩ : ↥(fixedField σ))))
     rwa [pslIncl_mk_unip] at this
   have h1 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL (hunip 1 (map_one σ))
-  rw [MulAut.mul_apply, psl2FieldAut_mk_unip', map_one, toPGL_pglAction] at h1
+  rw [MulAut.mul_apply, L2Borel.psl2FieldAut_mk_unip, map_one, toPGL_pglAction] at h1
   obtain ⟨c, hc⟩ := GH74.GLS.IVK.L2Borel.exists_eq_toPGL_of_commute one_ne_zero
     (mul_inv_eq_iff_eq_mul.mp h1)
   have hg : pglAction F x.left = MulAut.conj (mk (unip c)) := by rw [hc, pglAction_toPGL]
   have hτ : ∀ t : F, σ t = t → x.right t = t := by
     intro t ht
     have h3 := hunip t ht
-    rw [MulAut.mul_apply, psl2FieldAut_mk_unip', hg, MulAut.conj_apply,
+    rw [MulAut.mul_apply, L2Borel.psl2FieldAut_mk_unip, hg, MulAut.conj_apply,
       unipotent_mul_comm (mk_unip_mem_unipotent c) (mk_unip_mem_unipotent _),
       mul_inv_cancel_right, mk_unip_eq_mk_unip_iff h2] at h3
     exact h3
@@ -425,25 +414,9 @@ theorem psl2_rigid [Finite F] (h2 : (2 : F) ≠ 0) (σ : F ≃+* F) (α : MulAut
     have h4 := congrArg (fun y => y * mk (unip c)) h3
     simpa [mul_assoc] using h4
   refine ⟨x.right, hτ, ?_⟩
-  have hu0 : (unip (0 : F) : SL(2, F)) = 1 := by apply SL_ext <;> simp [unip]
+  have hu0 : (unip (0 : F) : SL(2, F)) = 1 := by apply SL_ext_entries <;> simp [unip]
   rw [hg, hc0, hu0, map_one, map_one, one_mul]
 
-
-theorem mem_zpowers_of_fixes_fixedField [Finite F] (σ : F ≃+* F)
-    (τ : F ≃+* F) (hτ : ∀ t : F, σ t = t → τ t = t) : τ ∈ Subgroup.zpowers σ := by
-  classical
-  have hG : IsGaloisGroup (Subgroup.zpowers σ) (fixedField σ) F :=
-    IsGaloisGroup.fixedPoints (Subgroup.zpowers σ) F
-  let τ' : F ≃ₐ[fixedField σ] F := AlgEquiv.ofRingEquiv (f := τ) (fun x => by
-    exact hτ x ((mem_fixedField_iff σ x).mp x.2))
-  obtain ⟨h, hh⟩ :=
-    (IsGaloisGroup.mulEquivAlgEquiv (Subgroup.zpowers σ) (fixedField σ) F).surjective τ'
-  have hτh : (h : F ≃+* F) = τ := by
-    ext x
-    have := congrArg (fun a : F ≃ₐ[fixedField σ] F => a x) hh
-    exact this
-  rw [← hτh]
-  exact h.2
 
 end Rigid
 
@@ -466,7 +439,7 @@ theorem eq_one_of_fixes_fixSub (hF : L2Field F) (e : K ≃* L2 F) {σ : F ≃+* 
     show (toPSL e) (z ((toPSL e).symm ((toPSL e) (pslToK e σ y)))) = _
     rw [MulEquiv.symm_apply_apply, h1]
   obtain ⟨τ, hτ, hατ⟩ := psl2_rigid (two_ne_zero_of_L2Field hF) σ α hαfix
-  have hτσ : τ ∈ Subgroup.zpowers σ := mem_zpowers_of_fixes_fixedField σ τ hτ
+  have hτσ : τ ∈ Subgroup.zpowers σ := HardMathSupport.Solomon.Coordinator.l3bf_mem_zpowers_of_fixes σ τ hτ
   have hτpow : τ ^ orderOf σ = 1 := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hτσ
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
@@ -486,10 +459,6 @@ end RigidK
 section CrossAssembly
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem congr_eq_conj' (d v : MulAut K) : MulAut.congr (d : K ≃* K) v = d * v * d⁻¹ := by
-  ext x; simp [MulAut.congr_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 theorem cf67_L2_cross (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} {V Z : Subgroup (MulAut K)}
     (h2 : N2Cfg K r V Z) (h3 : N3Full K V Z) (hr : ringChar F ≠ r) : False := by
@@ -513,7 +482,7 @@ theorem cf67_L2_cross (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} {V Z : Subgro
     rw [hV']
     refine ⟨b, hbV, ?_⟩
     show MulAut.congr (d⁻¹ : MulAut K) b = _
-    rw [congr_eq_conj', hbd]; group
+    rw [congr_self_eq, hbd]; group
   have hf1 : fieldAutHom e σ ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hbd
@@ -533,7 +502,7 @@ theorem cf67_L2_cross (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} {V Z : Subgro
         MulAut.conj (g * (z : MulAut K) g⁻¹) := by
       have : (z : MulAut K) * (MulAut.conj g)⁻¹ * (z : MulAut K)⁻¹ =
           MulAut.conj ((z : MulAut K) g⁻¹) := by
-        have := mulAut_conj_conj' (z : MulAut K) g⁻¹
+        have := mul_conj_mul_inv (z : MulAut K) g⁻¹
         simpa [map_inv] using this
       calc MulAut.conj g * (z : MulAut K) * (MulAut.conj g)⁻¹ * (z : MulAut K)⁻¹
           = MulAut.conj g * ((z : MulAut K) * (MulAut.conj g)⁻¹ * (z : MulAut K)⁻¹) := by group

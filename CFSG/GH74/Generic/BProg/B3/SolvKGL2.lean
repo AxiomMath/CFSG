@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.SolvKGDefs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911L2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,20 +44,6 @@ theorem commutator_mem_innDiag (e : K ≃* L2 F) (u v : MulAut K) :
       (QuotientGroup.mk v), mul_inv_cancel_right, mul_inv_cancel]
   exact (QuotientGroup.eq_one_iff _).mp hc
 
-theorem odd_orderOf_of_mem_oddCoreIn' {M : Type} [Group M] [Finite M] {B : Subgroup M} {t y : M}
-    (hy : y ∈ oddCoreIn B t) : Odd (orderOf y) := by
-  obtain ⟨z, hz, rfl⟩ := hy
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(B ⊓ centralizer ({t} : Set M)))) :=
-    Nat.coprime_two_left.1 pPrimeCore_coprime_card
-  have h1 : orderOf (⟨z, hz⟩ : ↥(pPrimeCore 2 ↥(B ⊓ centralizer ({t} : Set M)))) ∣
-      Nat.card ↥(pPrimeCore 2 ↥(B ⊓ centralizer ({t} : Set M))) := orderOf_dvd_natCard _
-  have h2 : orderOf (((B ⊓ centralizer ({t} : Set M)).subtype z : M)) = orderOf z :=
-    orderOf_injective _ (Subgroup.subtype_injective _) z
-  have h3 : orderOf z = orderOf (⟨z, hz⟩ : ↥(pPrimeCore 2 ↥(B ⊓ centralizer ({t} : Set M)))) :=
-    (Subgroup.orderOf_mk z hz).symm
-  rw [h2, h3]
-  exact Odd.of_dvd_nat hodd h1
-
 theorem kgAut_l2 (hF : L2Field F) (e : K ≃* L2 F) : KGAut K := by
   intro B hB t htB ht I _ _ hI ψ hψ a ⟨k, hk⟩ y hy
   classical
@@ -64,7 +51,7 @@ theorem kgAut_l2 (hF : L2Field F) (e : K ≃* L2 F) : KGAut K := by
   set Y : Subgroup (MulAut K) := oddCoreIn B t with hYdef
   have hψN : ∀ i, ψ i ∈ normalizer (Y : Set (MulAut K)) := fun i =>
     mem_normalizer_oddCoreIn (hψ i)
-  have hYodd : ∀ w ∈ Y, Odd (orderOf w) := fun w hw => odd_orderOf_of_mem_oddCoreIn' hw
+  have hYodd : ∀ w ∈ Y, Odd (orderOf w) := fun w hw => ComponentClassification.Burgoyne.odd_orderOf_of_mem_oddCoreIn hw
   have hYt : ∀ w ∈ Y, w * t = t * w := by
     rintro _ ⟨z, -, rfl⟩
     exact mem_centralizer_singleton_iff.1 (mem_inf.1 z.2).2
@@ -75,7 +62,7 @@ theorem kgAut_l2 (hF : L2Field F) (e : K ≃* L2 F) : KGAut K := by
       rw [← hc]; group
     show t g = g
     apply hinj
-    rw [← mulAut_conj_conj' t g, h1]
+    rw [← mul_conj_mul_inv t g, h1]
   have hEz : E ≤ fixedSubgroup K t := fun g hg => hfix g (hYt _ hg)
   have hEodd : ∀ g ∈ E, Odd (orderOf g) := by
     intro g hg
@@ -101,7 +88,7 @@ theorem kgAut_l2 (hF : L2Field F) (e : K ≃* L2 F) : KGAut K := by
         rw [Subgroup.mem_subgroupOf] at hn ⊢
         have hgt : t (g : K) = g := g.2
         have h1 : t * MulAut.conj (g : K) * t⁻¹ = MulAut.conj (g : K) := by
-          rw [mulAut_conj_conj', hgt]
+          rw [mul_conj_mul_inv, hgt]
         have hcomm : MulAut.conj (g : K) * t = t * MulAut.conj (g : K) := by
           calc MulAut.conj (g : K) * t = (t * MulAut.conj (g : K) * t⁻¹) * t := by rw [h1]
             _ = t * MulAut.conj (g : K) := by group
@@ -128,7 +115,7 @@ theorem kgAut_l2 (hF : L2Field F) (e : K ≃* L2 F) : KGAut K := by
         rw [h1]
         exact Odd.of_dvd_nat hY h2
       have hF₀odd : Odd (Nat.card F₀) := (Nat.odd_mul.mp (hF₀ ▸ hF.1)).1
-      have hpp := isOddPrimePower_of_odd_card hF₀odd
+      have hpp := ABGLocalTools.isOddPrimePower_card hF₀odd
       have hbot := CFSG.DihedralBlueprint.normal_odd_eq_bot_of_pgl2_model F₀ hpp ePGL
         (E.subgroupOf M) hnorm hodd
       have hEbot : E = ⊥ := by
@@ -152,12 +139,12 @@ theorem kgAut_l2 (hF : L2Field F) (e : K ≃* L2 F) : KGAut K := by
     · rintro ⟨g, hg, rfl⟩
       refine ⟨ψ i g, ?_, ?_⟩
       · show MulAut.conj (ψ i g) ∈ Y
-        rw [← mulAut_conj_conj']
+        rw [← mul_conj_mul_inv]
         exact (mem_normalizer_iff.1 (hψN i) _).1 hg
-      · exact (mulAut_conj_conj' (ψ i) g).symm
+      · exact (mul_conj_mul_inv (ψ i) g).symm
     · rintro ⟨g, hg, hgw⟩
       have hw : w = MulAut.conj ((ψ i)⁻¹ g) := by
-        rw [← mulAut_conj_conj']
+        rw [← mul_conj_mul_inv]
         have hgw' : MulAut.conj g = ψ i * w * (ψ i)⁻¹ := hgw
         rw [hgw']
         group

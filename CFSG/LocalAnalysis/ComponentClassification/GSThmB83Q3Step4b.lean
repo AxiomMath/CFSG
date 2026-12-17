@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotIso
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,7 +17,7 @@ namespace Eight
 theorem isSec8Socle_of_mulEquiv {K₀ K₁ : Type} [Group K₀] [Group K₁] (e : K₀ ≃* K₁) {p f : ℕ}
     (hK : IsSec8Socle K₀ p f) : IsSec8Socle K₁ p f := by
   rcases hK with hm | ⟨hp, hf, ⟨e'⟩⟩
-  · exact Or.inl (OddQuot.lieModel_of_equiv e hm)
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e hm)
   · exact Or.inr ⟨hp, hf, ⟨e.symm.trans e'⟩⟩
 
 theorem mem_fixSubgroup_normalizerMonoidHom {G : Type*} [Group G] (L : Subgroup G) {s : G}
@@ -57,12 +59,12 @@ variable {H : L83Hyp h}
 theorem centralizer_a_le_normalizer_C0 (H : L83Hyp h) :
     centralizer ({h.a} : Set X) ≤ normalizer (h.C0 : Set X) := by
   have hCaN := h.sec8_centralizer_a_le_normalizer_J H.J_normal
-  refine le_normalizer_of_conj fun y hy w hw => ?_
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy w hw => ?_
   refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hy hw.1) (inv_mem hy), ?_⟩
   obtain ⟨hwN, hwc⟩ := mem_coreActionKernel.mp hw.2
   have hyN := hCaN hy
   have hON : y ∈ normalizer (((pPrimeCore 2 h.J).map h.J.subtype : Subgroup X) : Set X) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.J (pPrimeCore 2 h.J) hyN
+    normalizer_le_normalizer_map_characteristic h.J (pPrimeCore 2 h.J) hyN
   refine mem_coreActionKernel.mpr ⟨mul_mem (mul_mem hyN hwN) (inv_mem hyN), fun j hj => ?_⟩
   have hj' : y⁻¹ * j * y ∈ h.J := by
     have := (mem_normalizer_iff.mp (inv_mem hyN) j).mp hj
@@ -75,7 +77,7 @@ theorem centralizer_a_le_normalizer_C0 (H : L83Hyp h) :
 
 theorem centralizer_a_le_normalizer_O0 (H : L83Hyp h) :
     centralizer ({h.a} : Set X) ≤ normalizer (h.O0 : Set X) := fun _ hy =>
-  UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.C0 (pPrimeCore 2 h.C0)
+  normalizer_le_normalizer_map_characteristic h.C0 (pPrimeCore 2 h.C0)
     (H.centralizer_a_le_normalizer_C0 hy)
 
 theorem P_sylow_C0 (H : L83Hyp h) :
@@ -167,7 +169,7 @@ theorem normalizer_P_le_centralizer (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
       have hmax := T.maximal_isPGroup.eq_of_ge hsup le_sup_left
       have hn'T : n' ∈ (T : Subgroup ↥h.C0) := by
         rw [← hmax]
-        exact mem_sup_right (mem_zpowers n')
+        exact Subgroup.mem_sup_right (mem_zpowers n')
       rw [hT] at hn'T
       have hbQ : d.b ∈ h.Q := (d.P_eq ▸ hbP).1
       have hc : (n' : X) * d.b = d.b * n' := d.P_comm_Q hn'T hbQ
@@ -255,7 +257,7 @@ theorem b_not_conj_bz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
   set L := conjugate h.K w with hL
   have hLbz : ∀ l ∈ L, l * (d.b * d.z) = d.b * d.z * l := by
     intro l hl
-    rw [hL, mem_conjugate_iff] at hl
+    rw [hL, SolAltLit.mem_conjugate_iff_conj] at hl
     have h1 := mem_centralizer_singleton_iff.mp (d.K_le_centralizer_b hl)
     rw [← hw]
     calc l * (w⁻¹ * d.b * w) = w⁻¹ * ((w * l * w⁻¹) * d.b) * w := by group
@@ -266,7 +268,7 @@ theorem b_not_conj_bz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
   have hab : h.a * (d.b * d.z) = d.b * d.z * h.a := by
     rw [← mul_assoc, ← d.ba, mul_assoc, ← hza, mul_assoc]
   have haW : h.a ∈ conjugate (normalizer (h.B : Set X)) w := by
-    rw [mem_conjugate_iff, d.normalizer_B, mem_centralizer_singleton_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, d.normalizer_B, mem_centralizer_singleton_iff]
     rw [← hw] at hab
     calc w * h.a * w⁻¹ * d.b = w * (h.a * (w⁻¹ * d.b * w)) * w⁻¹ := by group
       _ = w * ((w⁻¹ * d.b * w) * h.a) * w⁻¹ := by rw [hab]
@@ -283,7 +285,7 @@ theorem b_not_conj_bz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
   have haa : (⟨h.a, haL⟩ : normalizer (L : Set X)) * ⟨h.a, haL⟩ = 1 :=
     Subtype.ext (Six.a_mul_a_self h)
   have hσ2 : σ * σ = 1 := by rw [hσdef, ← map_mul, haa, map_one]
-  have hσ : IsPGroup 2 (zpowers σ) := isPGroup_zpowers_of_mul_self hσ2
+  have hσ : IsPGroup 2 (zpowers σ) := isPGroup_two_zpowers_of_mul_self hσ2
   set α := Eight.oddBarAction L ⟨h.a, haL⟩ with hαdef
   have hα : α * α = 1 := by rw [hαdef, ← map_mul, haa, map_one]
   have hfix : Eight.fixSubgroup α =

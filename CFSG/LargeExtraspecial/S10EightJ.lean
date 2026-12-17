@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,12 +35,12 @@ theorem isPGroup_Lbar_subgroupOf (haQ : g * S.z * g⁻¹ ∈ S.QG) :
 
 theorem comm_Lbar_subgroupOf (haQ : g * S.z * g⁻¹ ∈ S.QG) :
     ∀ a ∈ (S.Lbar g).subgroupOf S.Mbar, ∀ b ∈ (S.Lbar g).subgroupOf S.Mbar, a * b = b * a :=
-  fun _ ha _ hb => Subtype.ext (S4.Lbar_comm S haQ (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb))
+  fun _ ha _ hb => Subtype.ext (Setting.Lbar_comm S haQ (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb))
 
 theorem mem_map_subgroupOf_iff {h : S.M} {x : S.Mbar} (hh : S.ρ h = (x : S.O)) (y : S.Mbar) :
     y ∈ ((S.Lbar g).subgroupOf S.Mbar).map (MulAut.conj x).toMonoidHom ↔
       (y : S.O) ∈ S.Lbar ((h : G) * g) := by
-  rw [mem_map_conj_iff, mem_subgroupOf, mem_Lbar_mul_iff, hh]
+  rw [mem_map_conj_iff', mem_subgroupOf, mem_Lbar_mul_iff, hh]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
 theorem isWeaklyClosed_Lbar_subgroupOf (C : Cons311 S g) :

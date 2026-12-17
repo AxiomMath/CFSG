@@ -43,7 +43,7 @@ theorem isPair_decomp {x ρ μ μ' : CosetGeom (A ⊔ B) A B} (hx : vtype x = tr
   · subst e e'
     exact ⟨a, a', ha, ha1, ha', ha'1, rfl⟩
   · subst e e'
-    exact ⟨a', a, ha', ha'1, ha, ha1, isElemAbelian_comm hab (hVν ha) (hVν' ha')⟩
+    exact ⟨a', a, ha', ha'1, ha, ha1, StandardType.a8nr_comm_of_mem hab (hVν ha) (hVν' ha')⟩
   · exact absurd (e.trans e'.symm) hνν'
 
 theorem exists_isPair {x ρ : CosetGeom (A ⊔ B) A B} (hx : vtype x = true)
@@ -70,8 +70,8 @@ theorem isPair_not_both {β s₁ s₃ x : CosetGeom (A ⊔ B) A B} (hβ : vtype 
   have ha'V : a' ∈ Vv V β := Vv_le_Vv_of_adj h3.symm hs3 ha'
   have heV : e ∈ Vv V β := Vv_le_Vv_of_adj h3.symm hs3 he
   have hζ : a' * e⁻¹ ∈ Zv z β := h.mul_inv_mem_Zv_of_Vv hs3 h3.symm he he1 ha' ha'1
-  have hc1 : e⁻¹ * a = a * e⁻¹ := isElemAbelian_comm hab ((Vv V β).inv_mem heV) haV
-  have hc2 : e⁻¹ * a' = a' * e⁻¹ := isElemAbelian_comm hab ((Vv V β).inv_mem heV) ha'V
+  have hc1 : e⁻¹ * a = a * e⁻¹ := StandardType.a8nr_comm_of_mem hab ((Vv V β).inv_mem heV) haV
+  have hc2 : e⁻¹ * a' = a' * e⁻¹ := StandardType.a8nr_comm_of_mem hab ((Vv V β).inv_mem heV) ha'V
   have hform : e' = a * (a' * e⁻¹) :=
     calc e' = e⁻¹ * (e * e') := by group
       _ = e⁻¹ * (a * a') := by rw [← hee]

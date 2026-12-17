@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.OmegaRank
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -48,7 +49,7 @@ theorem two_le_pRank_three_of_commuting_sl2 {K' : Type} [Field K'] {X : Type} [G
     (hψ : Function.Injective ψ) (hc : ∀ A B, Commute (φ A) (ψ B)) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens (x := φ c3) (y := ψ c3)
+  refine SectionRank.two_le_pRank_top_of_commute (x := φ c3) (y := ψ c3)
     ?_ ?_ (hc _ _) ?_ ?_
   · rw [← map_pow, c3_pow_three, map_one]
   · rw [← map_pow, c3_pow_three, map_one]

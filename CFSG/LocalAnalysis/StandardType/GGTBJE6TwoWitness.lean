@@ -169,11 +169,6 @@ private theorem e6w_cartanF4_eq : Tag.F4.cartan.transpose = CartanMatrix.F₄ :=
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-private theorem e6w_coxeterF4_eq :
-    CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-  FrameRoute.coxeterF4_eq.symm
-
 private theorem e6w_weylTuple_pow {L : Type} [Field L]
     (w : WeylGroup .E6) (a : Fin Tag.E6.rank → Lˣ) (q : ℕ) :
     weylTuple w (a ^ q) = (weylTuple w a) ^ q := by
@@ -337,7 +332,7 @@ theorem e6Two_torusWitness {K : Type} [Field K] [Finite K] [CharP K 2] (D : E6QP
       D.frame (Multiplicative.ofAdd (TableBExc.torusAct .F4 3 (simple .F4 k) s)) := by
     intro k s
     have h := hact k (TableBExc.torusAct .F4 3 (simple .F4 k) s)
-    rw [← TableBExc.torusAct_mul, simple_mul_simple_self, TableBExc.torusAct_one] at h
+    rw [← TableBExc.torusAct_mul, GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, TableBExc.torusAct_one] at h
     rw [← h]
     group
   have hnk_norm : ∀ k, nk k ∈ Subgroup.normalizer (E : Set G) := by
@@ -460,7 +455,7 @@ theorem e6Two_torusWitness {K : Type} [Field K] [Finite K] [CharP K 2] (D : E6QP
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨_hnA, ρ, hρ, hρrange, hρsimple⟩ :=
     exists_markedWeyl_innerHom (τ := .F4) (p := 3) (by decide : Odd 3) E
-      (CFSG.mulAutConj_injective_of_center_eq_bot
+      (conj_injective_of_center_bot
         (center_adjointGroup_eq_bot (τ := .E6) (K := K)))
       D.frame D.frame_injective rfl nk hact hN
   have hζp : (Multiplicative.ofAdd (1 : ZMod 3)) ^ 3 = 1 := by decide +revert
@@ -480,7 +475,7 @@ theorem e6Two_torusWitness {K : Type} [Field K] [Finite K] [CharP K 2] (D : E6QP
   refine ⟨nk, w, hact, hwn, ?_⟩
   have hwh' : w.Holds CartanMatrix.F₄ CoxeterMatrix.F₄ := by
     unfold GGTorusTorWit.Holds at hwh ⊢
-    rw [e6w_cartanF4_eq, e6w_coxeterF4_eq] at hwh
+    rw [e6w_cartanF4_eq, OrthF3.ct_od_coxeterMatrix_F4] at hwh
     exact hwh
   exact hwh'
 

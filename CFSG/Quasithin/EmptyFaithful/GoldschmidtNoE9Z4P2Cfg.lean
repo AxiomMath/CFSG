@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Sec2
 public import CFSG.Quasithin.EmptyFaithful.S146zRSL2Set
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -57,13 +58,9 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] {T M H PQ : Subgroup G} {p : ℕ}
 
-theorem pCoreOf_mcOf_le_T (S : Setting146 G T M) : pCoreOf 2 (mcOf T) ≤ T :=
-  (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow
-    (le_centralizer_quasithinOmegaOneCenter T)).pCoreOf_le
-
 theorem pCoreOf_mcOf_le_pCoreOf (S : Setting146 G T M) (hred : IsRedCE T M H PQ p) :
     pCoreOf 2 (mcOf T) ≤ pCoreOf 2 H :=
-  le_pCoreOf_of_le_normalizer 2 ((pCoreOf_mcOf_le_T S).trans hred.isHTM.1.1)
+  le_pCoreOf_of_le_normalizer 2 ((Setting146.pCoreOf_mcOf_le S).trans hred.isHTM.1.1)
     ((S.le_mcOf hred.isHTM).trans (le_normalizer_pCoreOf 2 (mcOf T)))
     (pCoreOf_isPGroup 2 (mcOf T))
 
@@ -107,15 +104,15 @@ theorem e9Local_of_config (h35 : Lemma1435) (S : Setting146 G T M) (hred : IsRed
   obtain ⟨hEb, hEbc⟩ := isElemAbelian_map_quotient (CFSG.Open.pCore 2 ↥(mcOf T))
     (CFSG.LieType.BorelTits.pCore_isPGroup 2) (by norm_num : (3 : ℕ) ≠ 2) hE1
   obtain ⟨φ, hφs', hφk'⟩ := exists_hat_quot hTG (pCoreOf_mcOf_le_pCoreOf S hred) φ₀ hφs hφk
-  refine ⟨imageOTwoQuot (mcOf T) P, q_image_mono hPK, ?_⟩
+  refine ⟨imageOTwoQuot (mcOf T) P, imageOTwoQuot_mono hPK, ?_⟩
   exact
-  { normal_L := q_normal_image_of_normal (SBc13.kz_le_mcOf S hred)
+  { normal_L := normal_image_of_normalizes (SBc13.kz_le_mcOf S hred)
       (le_normalizer_conjClosure (oTwoUpper H) (mcOf T))
     sylow_T := q_hatT_sylow S
     T_le := q_hatT_le_hatH hred
     solv_H := q_hatH_solvable S hred
-    E_le_L := q_image_mono (hPK.trans (le_conjClosure (oTwoUpper H) (mcOf T)))
-    E_le_H := q_image_mono (hPK.trans (oTwoUpper_le H))
+    E_le_L := imageOTwoQuot_mono (hPK.trans (le_conjClosure (oTwoUpper H) (mcOf T)))
+    E_le_H := imageOTwoQuot_mono (hPK.trans (oTwoUpper_le H))
     card_E := by
       change Nat.card ↥((P.subgroupOf (mcOf T)).map _) = 9
       rw [hEbc, hE2, hPcard]
@@ -131,7 +128,7 @@ theorem e9Local_of_config (h35 : Lemma1435) (S : Setting146 G T M) (hred : IsRed
         QuotientGroup.mk ⟨t, htG⟩, mem_imageOTwoQuot_iff.mpr ⟨t, htG, htT, rfl⟩, ?_⟩
       rw [← QuotientGroup.mk_mul]
       exact congrArg QuotientGroup.mk (Subtype.ext hyt)
-    R_le_T := q_image_mono (S.pCoreOf_le_T hred.isHTM)
+    R_le_T := imageOTwoQuot_mono (S.pCoreOf_le_T hred.isHTM)
     R_norm := fun x hx => q_image_mem_normalizer (le_normalizer_pCoreOf 2 H) hx
     R_max := fun A hA2 hAn => le_hat_pCoreOf S hred hA2 hAn
     quot4 := ⟨φ, hφs', hφk'⟩ }

@@ -7,6 +7,12 @@ public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompAlt
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompOdd
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -85,9 +91,9 @@ theorem exists_commute_of_commute_wM (hF : Nat.card F = 4) {A : Matrix (Fin 3) (
     exact (mul_eq_zero.mp h1).resolve_left hm0
   obtain ⟨ω, hω1⟩ : ∃ ω : Fˣ, ω ≠ 1 := by
     have : Nontrivial Fˣ := Finite.one_lt_card_iff_nontrivial.mp (by
-      rw [LinearThreeFourOuter.card_units_eq_three hF]; norm_num)
+      rw [nat_card_units_of_card_four hF]; norm_num)
     exact exists_ne 1
-  have hω3 := LinearThreeFourOuter.units_pow_three hF ω
+  have hω3 := units_pow_three_of_card_four hF ω
   have hw3 : (ω : F) * ((ω : F) * ω) = 1 := by
     have := congrArg Units.val hω3
     simp only [Units.val_pow_eq_pow_val, Units.val_one] at this
@@ -345,7 +351,7 @@ theorem false_of_autConf_l34_of_conj (hF : Nat.card F = 4) {ν : MulAut (project
   have := LinearFieldFour.finite_of_card_eq_four hF
   have := LinearFieldFour.charP_two_of_card_eq_four hF
   have hZ := LinearThreeFourOuter.center_projectiveSL_three_eq_bot hF
-  have hcj := conj_injective_of_center_eq_bot hZ
+  have hcj := conj_inj_of_center_bot hZ
   obtain ⟨S, hS, hSν⟩ := h.sylow
   obtain ⟨x, hx⟩ := CFSG.QuasithinUnique.K1.sylowCentralizingAutInner_projectiveSL
     (K := F) (le_refl 3) S hS ν hSν
@@ -396,10 +402,10 @@ theorem exists_E9_sl34 (hF : Nat.card F = 4) :
     obtain ⟨q, hq⟩ := b.2
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hp, ← hq, ← map_mul, ← map_mul, mul_comm]
   · obtain ⟨p, rfl⟩ := hx
-    rw [← map_pow, show p ^ 3 = 1 from Prod.ext (LinearThreeFourOuter.units_pow_three hF _)
-      (LinearThreeFourOuter.units_pow_three hF _), map_one]
+    rw [← map_pow, show p ^ 3 = 1 from Prod.ext (units_pow_three_of_card_four hF _)
+      (units_pow_three_of_card_four hF _), map_one]
   · rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top,
-      Nat.card_prod, LinearThreeFourOuter.card_units_eq_three hF]
+      Nat.card_prod, nat_card_units_of_card_four hF]
 
 theorem not_sl34 {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
     (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K L P T v) : ¬ IsSLEps3 true 4 ↥K := by
@@ -415,10 +421,10 @@ theorem not_sl34 {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
     (scalars_eq_center 3 F).le
   have : (scalars 3 F).Characteristic := by rw [scalars_eq_center]; infer_instance
   have hodd : Odd (Nat.card (scalars 3 F)) := odd_card_of_pow_three fun z => Subtype.ext (by
-    rw [Subgroup.coe_pow, pow_three_of_mem_center_sl3 (hNc z.2), Subgroup.coe_one])
+    rw [Subgroup.coe_pow, Setup.Family.center_cube (hNc z.2), Subgroup.coe_one])
   have hbar := (h.autConf.map e).descend hNc hodd
   have hZ := LinearThreeFourOuter.center_projectiveSL_three_eq_bot hF
-  have hcj := conj_injective_of_center_eq_bot hZ
+  have hcj := conj_inj_of_center_bot hZ
   set Pib := (h.rhoP.range.map (MulAut.congr e).toMonoidHom).map (quotient (scalars 3 F))
     with hPib
   by_cases hc : ∃ c : projectiveSL 3 F, c ≠ 1 ∧ MulAut.conj c ∈ Pib
@@ -497,7 +503,7 @@ theorem not_sl34 {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
     exact hnot c (hc.trans hnf.symm)
   have hA3 : ∃ u : Fˣ, A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) u := by
     have : Finite F := inferInstance
-    refine (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff le_rfl
+    refine (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl
       (A ^ 3)).mp ?_
     rw [map_pow, ← hnf, hπb3]
   have hφ : π' = slConjugation 3 F A := by
@@ -543,9 +549,9 @@ theorem not_sl34 {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
   obtain ⟨y, hy3, hyZ, hyA⟩ := exists_fix_slConjugation hF hdetA hA3 hfix
   obtain ⟨ω, hω1⟩ : ∃ ω : Fˣ, ω ≠ 1 := by
     have : Nontrivial Fˣ := Finite.one_lt_card_iff_nontrivial.mp (by
-      rw [LinearThreeFourOuter.card_units_eq_three hF]; norm_num)
+      rw [nat_card_units_of_card_four hF]; norm_num)
     exact exists_ne 1
-  have hω3 := LinearThreeFourOuter.units_pow_three hF ω
+  have hω3 := units_pow_three_of_card_four hF ω
   set ζ := scalarElement ω hω3 with hζdef
   have hζZ : ζ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F) :=
     hNc (scalarElement_mem_scalars ω hω3)
@@ -641,7 +647,7 @@ theorem not_sl34 {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
     have hπc : π = MulAut.conj (⟨p, hpK⟩ : ↥K) := MulEquiv.ext fun _ => Subtype.ext rfl
     apply hnot ((e ⟨p, hpK⟩ : Matrix.SpecialLinearGroup (Fin 3) F) :
       Matrix.SpecialLinearGroup (Fin 3) F ⧸ scalars 3 F)
-    rw [hπbdef, hπ'def, hπc, congr_conj, quotient_conj]
+    rw [hπbdef, hπ'def, hπc, congr_conj', quotient_conj]
   have hpE : p ∉ E₁.map H.subtype := fun hp => by
     obtain ⟨w, -, hw⟩ := hp
     exact hpK (hw ▸ w.2.1)

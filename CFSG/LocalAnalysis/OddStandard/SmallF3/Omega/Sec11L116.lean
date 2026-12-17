@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Notation
 
 public section
 
@@ -10,43 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec11_eq_one_or_of_mem_zpowers {x a : G} (hx : x * x = 1) (ha : a ∈ zpowers x) :
-    a = 1 ∨ a = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul, hx2, one_zpow]
-  · right
-    rw [hn, zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
-
-private theorem sec11_zpowers_comm {t z : G} (htz : t * z = z * t) :
-    ∀ a ∈ zpowers t, ∀ b ∈ zpowers z, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow (show Commute t z from htz) m n).eq
-
-theorem sec11_hatCent_conj {t z : G} (ht2 : t * t = 1) (hz2 : z * z = 1) (htz : t * z = z * t)
-    (ht1 : t ≠ 1) (hne : t ≠ z) {p : G} (hp : p ∈ hatCent t z) :
-    p * t * p⁻¹ = t ∨ p * t * p⁻¹ = t * z := by
-  obtain ⟨hpc, hpn⟩ := Subgroup.mem_inf.mp hp
-  have hpz : p * z * p⁻¹ = z := by
-    rw [Subgroup.mem_centralizer_singleton_iff.mp hpc, mul_assoc, mul_inv_cancel, mul_one]
-  have hmem : p * t * p⁻¹ ∈ zpowers t ⊔ zpowers z :=
-    ((Subgroup.mem_normalizer_iff.mp hpn) t).mp (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))
-  obtain ⟨a, ha, b, hb, hab⟩ :=
-    exists_mul_of_mem_sup_of_commute (sec11_zpowers_comm htz) hmem
-  rcases sec11_eq_one_or_of_mem_zpowers ht2 ha with ha' | ha' <;>
-    rcases sec11_eq_one_or_of_mem_zpowers hz2 hb with hb' | hb' <;> rw [ha', hb'] at hab
-  · exact absurd (conj_eq_one_iff.mp (by rw [hab, one_mul])) ht1
-  · refine absurd ?_ hne
-    exact mul_left_cancel (mul_right_cancel (by rw [hab, one_mul, hpz]))
-  · left
-    rw [hab, mul_one]
-  · right
-    exact hab
 
 theorem sec11_klein_mul {t z : G} (ht2 : t * t = 1) (hz2 : z * z = 1) (htz : t * z = z * t) :
     t * (t * z) = z ∧ (t * z) * t = z ∧ (t * z) * (t * z) = 1 := by
@@ -135,14 +100,14 @@ theorem asc82Lemma116_of (h111N : Asc82Lemma111N) : Asc82Lemma116 := by
     exact conj_eq_one_iff.mp h1
   obtain ⟨hconjT, -⟩ := sec11_conj_cases hclass
   have hTz := sec11_fix_z_of_class ht2 hz2 htz hz1 hclass
-  have hcomm := sec11_zpowers_comm htz
+  have hcomm := zpowers_commute htz
   have hconjV : ∀ ρ ∈ T, ∀ h ∈ zpowers t ⊔ zpowers z, ρ * h * ρ⁻¹ ∈ zpowers t ⊔ zpowers z := by
     intro ρ hρ h hh
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hh
+    obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hh
     have e : ρ * (a * b) * ρ⁻¹ = (ρ * a * ρ⁻¹) * (ρ * b * ρ⁻¹) := by group
     rw [e]
     refine Subgroup.mul_mem _ ?_ ?_
-    · rcases sec11_eq_one_or_of_mem_zpowers ht2 ha with h1 | h1
+    · rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 ha with h1 | h1
       · rw [h1]
         simp
       · rw [h1]
@@ -150,7 +115,7 @@ theorem asc82Lemma116_of (h111N : Asc82Lemma111N) : Asc82Lemma116 := by
         · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers t)
         · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))
             (Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
-    · rcases sec11_eq_one_or_of_mem_zpowers hz2 hb with h1 | h1
+    · rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hb with h1 | h1
       · rw [h1]
         simp
       · rw [h1, hTz ρ hρ]

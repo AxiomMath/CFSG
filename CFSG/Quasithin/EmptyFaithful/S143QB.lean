@@ -121,7 +121,7 @@ theorem Xgen_comm : ∀ x ∈ Xgen T M, ∀ y ∈ Xgen T M, x * y = y * x := by
   refine Wgen_comm (hS.delta_commute hΦ) ?_
   intro R hR a ha b hb
   obtain ⟨⟨h, -, rfl⟩, -⟩ := hR
-  rw [BenderBranch.mem_conjugate_iff] at ha hb
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at ha hb
   have ha' : h * a * h⁻¹ ∈ Subgroup.zpowers d := hD ▸ ha
   have hb' : h * b * h⁻¹ ∈ Subgroup.zpowers d := hD ▸ hb
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp ha'
@@ -174,7 +174,7 @@ theorem conjSubgroup_dOf_mem_delta {l : G} (hl : l ∈ yOfL22 T M) :
 
 include c in
 theorem dOf_mem_delta : dOf T M ∈ Delta ⊤ (dOf T M) T :=
-  ⟨⟨1, trivial, (conjugate_one _).symm⟩, dOf_le_T_of_counter c⟩
+  ⟨⟨1, trivial, (ComponentClassification.LiteratureLocal.conjugate_one' _).symm⟩, dOf_le_T_of_counter c⟩
 
 include c in
 theorem VZ_le_Xgen : VZ T M ≤ Xgen T M := by
@@ -220,7 +220,7 @@ theorem LT_le_normalizer_Xgen : yOfL22 T M ⊔ T ≤ Subgroup.normalizer (Xgen T
     have h1 : l * w * l⁻¹ ∈ Xgen T M := mem_conjSubgroup_iff.mp hw
     exact pCoreOf_LT_le_T c (conj_mem_pCoreOf_LT hl (Xgen_le_pCoreOf_LT c hD hd4 h1))
   have heq : conjSubgroup (Xgen T M) l = Xgen T M := isWeaklyClosedIn_Wgen_delta (dOf T M) T l hle
-  exact conjugate_eq_iff_mem_normalizer.mp heq
+  exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp heq
 
 include c hD hd4 in
 theorem normalizer_Xgen_le : Subgroup.normalizer (Xgen T M : Set G) ≤ M := by
@@ -278,13 +278,13 @@ theorem delta_eq_conj {R : Subgroup G} (hR : R ∈ Delta ⊤ (dOf T M) T) :
   have hg : conjSet (dOf T M : Set G) h = (R : Set G) := by
     ext x
     rw [mem_conjSet_iff, hRh]
-    exact (BenderBranch.mem_conjugate_iff).symm
+    exact (ComponentClassification.SolAltLit.mem_conjugate_iff_conj).symm
   obtain ⟨n, hnN, hn⟩ := burnside_fusion_lemma S hXS hweak (hfix _ hDX) (hfix _ hRX) hg
   have hnM : n ∈ M := normalizer_Xgen_le c hD hd4 hnN
   obtain ⟨l, hlL, c', hc', hnl⟩ := c.h1281.exists_mul_eq ((M.inv_mem hnM) : n⁻¹ ∈ M)
   have hc'H : c' ∈ mcOf T := by
     have := hc'.2
-    rw [normalizer_Z_eq_centralizer_of_hyp c.h1281] at this
+    rw [Hyp1281Two.normalizer_omegaOneCenter c.h1281] at this
     exact this
   have hn' : n = c'⁻¹ * l⁻¹ := by rw [← inv_inv n, hnl, mul_inv_rev]
   refine ⟨l⁻¹, (yOfL22 T M).inv_mem hlL, ?_⟩

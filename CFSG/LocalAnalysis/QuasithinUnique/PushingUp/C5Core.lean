@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -68,7 +72,7 @@ theorem inf_centralizer_conj {x : G} (hx : x ∈ normalizer (B : Set G))
   ext u
   constructor
   · rintro ⟨huU, huC⟩
-    obtain ⟨y, hyU, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hx1
+    obtain ⟨y, hyU, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hx1
     have hyB : y ∈ B := h.conj_le_B hx hyU
     have hcomm : y * u = u * y := Subgroup.mem_centralizer_iff.mp huC y hyU
     exact (h.cent_y y hyB hyQ u huU).mpr hcomm.symm
@@ -99,7 +103,7 @@ theorem sup_Q_conj [Finite G] {x : G} (hx : x ∈ normalizer (B : Set G))
   have hUxN : conjSubgroup U x ≤ normalizer (Q : Set G) := (h.conj_le_B hx).trans h.B_le_normQ
   have e1 : Q.relIndex (conjSubgroup U x ⊔ Q) = q := by
     rw [relIndex_sup_eq_of_le_normalizer hUxN, ← Subgroup.inf_relIndex_right Q (conjSubgroup U x),
-      inf_comm, h.inf_Q_conj hx hx2, relIndex_conjSubgroup, h.idx_W]
+      inf_comm, h.inf_Q_conj hx hx2, E3.relIndex_conjSubgroup, h.idx_W]
   refine eq_of_relIndex_eq le_sup_right (sup_le (h.conj_le_B hx) h.Q_le_B) ?_ ?_
   · rw [e1, h.idx_Q]
   · rw [h.idx_Q]; exact h.q_ne_zero
@@ -175,7 +179,7 @@ theorem relIndex_inf_conj [Finite G] {x : G} (hx : x ∈ normalizer (B : Set G))
         (conjSubgroup Q x).relIndex (Q ⊔ conjSubgroup Q x) :=
       relIndex_inf_eq_of_le_normalizer hQN
     have e2 : (conjSubgroup Q x).relIndex B = q := by
-      have := relIndex_conjSubgroup Q B x
+      have := E3.relIndex_conjSubgroup Q B x
       rwa [conjSubgroup_eq_self hx, h.idx_Q] at this
     rw [e1, ← e2]
     exact relIndex_le_of_le le_sup_right (sup_le h.Q_le_B hQx_le)
@@ -195,7 +199,7 @@ theorem relIndex_inf_conj [Finite G] {x : G} (hx : x ∈ normalizer (B : Set G))
       rw [h.conj_Q_eq hx]
       exact ⟨h.U_le_B hwU, hwC⟩
   have hUC : U ≤ normalizer ((Q ⊓ conjSubgroup Q x : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf (h.B_le_normQ (h.U_le_B hg)) (h.B_le_normQ_conj hx (h.U_le_B hg))
+    mem_normalizer_inf_of_mem (h.B_le_normQ (h.U_le_B hg)) (h.B_le_normQ_conj hx (h.U_le_B hg))
   have hb : (Q ⊓ conjSubgroup Q x).relIndex (U ⊔ (Q ⊓ conjSubgroup Q x)) = q := by
     rw [relIndex_sup_eq_of_le_normalizer hUC,
       ← Subgroup.inf_relIndex_right (Q ⊓ conjSubgroup Q x) U, hCU, h.idx_W]
@@ -228,7 +232,7 @@ theorem Q_eq_sup_centralizer [Finite G] {x : G} (hx : x ∈ normalizer (B : Set 
     rw [hX₁c, conjSubgroup_inf, conjSubgroup_eq_self hk, conjSubgroup_centralizer]
   have hq1 : X₁.relIndex Q = q := (h.relIndex_inf_conj hx hx1).1
   have hq2 : Y₂.relIndex Q = q := by
-    have := relIndex_conjSubgroup X₁ Q k
+    have := E3.relIndex_conjSubgroup X₁ Q k
     rwa [conjSubgroup_eq_self hk, hY₂eq, hq1] at this
   have hleC : X₁ ⊓ Y₂ ≤ C := by
     intro c hc
@@ -248,7 +252,7 @@ theorem Q_eq_sup_centralizer [Finite G] {x : G} (hx : x ∈ normalizer (B : Set 
       _ = q * q := by rw [hq1, hq2]
   have hCle : C.relIndex Q ≤ q * q := (relIndex_le_of_le_left hleC Q).trans hrel
   have hUN : U ≤ normalizer (C : Set G) := fun g hg =>
-    mem_normalizer_inf (hKQ (hUK hg)) (le_normalizer_centralizer_self K (hUK hg))
+    mem_normalizer_inf_of_mem (hKQ (hUK hg)) (le_normalizer_centralizer_self K (hUK hg))
   have hCU : C ⊓ U = U ⊓ centralizer (K : Set G) := by
     ext y
     simp only [Subgroup.mem_inf]

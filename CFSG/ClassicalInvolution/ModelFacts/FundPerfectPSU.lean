@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalPSU
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectStd
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,7 +39,7 @@ theorem rankOne_psu_perfect (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2) (h4 
     rw [CFSG.LieType.Steinberg.card_fixedSubfield hF]
     exact h4)
   refine le_commutator_of_map_le (conjEquiv P hP) ?_
-  have := fundPerfect_range_le_commutator hperf (Subgroup.subtype _)
+  have := range_le_commutator hperf (Subgroup.subtype _)
   rwa [Subgroup.range_subtype] at this
 
 end Rank
@@ -57,7 +59,7 @@ theorem fundPerfect_PSU (n e : ℕ) (hp2 : p ≠ 2) (hadm : StatedLieAdmissible 
   obtain ⟨k, γ₀, h₀, hγ, hγ'⟩ := exists_longest_root_psu hp.out hadm
   have hmem : (Unitary.rootDatum hF n).rootGroup γ₀ ⊔ (Unitary.rootDatum hF n).rootGroup (-γ₀) ∈
       fundamentalSubgroups .PSU (Unitary.rootDatum hF n) :=
-    ⟨1, γ₀, Or.inl h₀, (map_conj_one _).symm⟩
+    ⟨1, γ₀, Or.inl h₀, (LieType.Steinberg.map_conj_one _).symm⟩
   have hperf0 := rankOne_psu_perfect (F := GaloisField p (2 * e)) (p := p) (f := e) hF hp2 h4
     (by have := hadm.2.2.1; omega) hγ hγ'
   intro R hR

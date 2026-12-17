@@ -13,17 +13,6 @@ section Elem
 
 variable {G : Type} [Group G] [Finite G] {T M H PQ : Subgroup G} {p : ℕ}
 
-omit [Finite G] in
-theorem q_image_mono {G₁ K K' : Subgroup G} (h : K ≤ K') :
-    imageOTwoQuot G₁ K ≤ imageOTwoQuot G₁ K' :=
-  Subgroup.map_mono (Subgroup.comap_mono h)
-
-omit [Finite G] in
-theorem q_normal_image_of_normal {G₁ K : Subgroup G} (hKG : K ≤ G₁)
-    (hn : G₁ ≤ Subgroup.normalizer (K : Set G)) : (imageOTwoQuot G₁ K).Normal :=
-  Subgroup.Normal.map ((Subgroup.normal_subgroupOf_iff_le_normalizer hKG).mpr hn) (qPi G₁)
-    (qPi_surjective G₁)
-
 theorem q_forall_comm_eq_one_of_equiv {X : Type*} [Group X] {N : Subgroup X} {L : Type*} [Group L]
     [IsSimpleGroup L] (hnc : ∃ a b : L, a * b ≠ b * a) (e : ↥N ≃* L) :
     ∀ n ∈ N, (∀ m ∈ N, n * m = m * n) → n = 1 := by

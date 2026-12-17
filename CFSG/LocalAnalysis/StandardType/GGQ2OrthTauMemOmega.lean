@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2OrthStatements
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCent
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -19,36 +20,36 @@ private theorem otm_aniso {K : Type} [Field K] [CharP K 2] [Finite K] (hK : Nat.
       x * y + (x ^ 2 + y ^ 2) := by
   have hxx : ∀ z : K, z * z = z := by
     intro z
-    rcases SpBlocks.eq_zero_or_eq_one hK z with h | h <;> rw [h] <;> simp
-  rcases SpBlocks.eq_zero_or_eq_one hK p with hp | hp
+    rcases eq_zero_or_one_of_card_two hK z with h | h <;> rw [h] <;> simp
+  rcases eq_zero_or_one_of_card_two hK p with hp | hp
   · have hqr : q * r = 1 := by
       rw [hp, zero_mul, zero_sub] at hdet
       rwa [CharTwo.neg_eq (q * r)] at hdet
     have hq : q = 1 := by
-      rcases SpBlocks.eq_zero_or_eq_one hK q with h | h
+      rcases eq_zero_or_one_of_card_two hK q with h | h
       · rw [h, zero_mul] at hqr
         exact absurd hqr (by simp)
       · exact h
     have hr : r = 1 := by
-      rcases SpBlocks.eq_zero_or_eq_one hK r with h | h
+      rcases eq_zero_or_one_of_card_two hK r with h | h
       · rw [h, mul_zero] at hqr
         exact absurd hqr (by simp)
       · exact h
     subst hp; subst hq; subst hr
-    rcases SpBlocks.eq_zero_or_eq_one hK s with hs | hs <;>
+    rcases eq_zero_or_one_of_card_two hK s with hs | hs <;>
     rw [hs] <;>
-    rcases SpBlocks.eq_zero_or_eq_one hK x with hx | hx <;>
-    rcases SpBlocks.eq_zero_or_eq_one hK y with hy | hy <;>
+    rcases eq_zero_or_one_of_card_two hK x with hx | hx <;>
+    rcases eq_zero_or_one_of_card_two hK y with hy | hy <;>
     rw [hx, hy] <;> simp [hxx, CharTwo.add_self_eq_zero]
   · have hs : s = 1 + q * r := by
       rw [hp, one_mul] at hdet
       linear_combination hdet
     subst hp; subst hs
-    rcases SpBlocks.eq_zero_or_eq_one hK q with hq | hq <;>
-    rcases SpBlocks.eq_zero_or_eq_one hK r with hr | hr <;>
+    rcases eq_zero_or_one_of_card_two hK q with hq | hq <;>
+    rcases eq_zero_or_one_of_card_two hK r with hr | hr <;>
     rw [hq, hr] <;>
-    rcases SpBlocks.eq_zero_or_eq_one hK x with hx | hx <;>
-    rcases SpBlocks.eq_zero_or_eq_one hK y with hy | hy <;>
+    rcases eq_zero_or_one_of_card_two hK x with hx | hx <;>
+    rcases eq_zero_or_one_of_card_two hK y with hy | hy <;>
     rw [hx, hy] <;> simp [hxx, CharTwo.add_self_eq_zero]
 
 private theorem otm_planeMat_apply_of_ne {K : Type} [Field K] {n : ℕ}

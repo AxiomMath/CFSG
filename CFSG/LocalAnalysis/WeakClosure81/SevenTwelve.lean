@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveRoot
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveCfg
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveFix
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKSymplectic
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -40,40 +41,6 @@ structure SevenTwelveConfig {X : Type} [Group X] (S : Subgroup X) (g₂ g₃ y :
 
 variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G}
 
-omit [Finite G] in
-private theorem seven_twelve_mem_normalizer_inf {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA y, hB y]
-
-omit [Finite G] in
-private theorem seven_twelve_normalizer_le_normalizer_centralizer (V₀ : Subgroup G) :
-    Subgroup.normalizer (V₀ : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V₀ : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro v hv
-    have hw : g⁻¹ * v * g ∈ V₀ :=
-      (hg (g⁻¹ * v * g)).mpr (by rwa [show g * (g⁻¹ * v * g) * g⁻¹ = v by group])
-    have hx' := hx (g⁻¹ * v * g) hw
-    calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [hx']
-      _ = g * x * g⁻¹ * v := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro v hv
-    have hw : g * v * g⁻¹ ∈ V₀ := (hg v).mp hv
-    have hx' := hx (g * v * g⁻¹) hw
-    calc v * x = g⁻¹ * ((g * v * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * v * g⁻¹)) * g := by rw [hx']
-      _ = x * v := by group
-
 
 theorem seven_twelve_core (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub V H E) →* X}
     (hφ : IsBarMap (kSub V H E) (pCoreOf 2 (kSub V H E)) φ)
@@ -105,8 +72,8 @@ theorem seven_twelve_core (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub
     rw [barSub_sup (K := kSub V H E) (A := V ⊔ conjSubgroup V (k₂ : G))
         (B := conjSubgroup V (k₃ : G)) (sup_le hVK hV₂K) hV₃K φ,
       barSub_sup (K := kSub V H E) (A := V) (B := conjSubgroup V (k₂ : G)) hVK hV₂K φ,
-      barSub_conjSubgroup (K := kSub V H E) φ V k₂,
-      barSub_conjSubgroup (K := kSub V H E) φ V k₃]
+      DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ V k₂,
+      DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ V k₃]
   by_cases hA0 : A = ⊥
   · have hle : ⁅iSubFix V H E, V⁆ ≤ A :=
       Subgroup.commutator_mono_right (H := iSubFix V H E) (K₁ := V) (K₂ := X₀)
@@ -127,7 +94,7 @@ theorem seven_twelve_core (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub
       inf_centralizer_properties h.toHyp73 hc hA (B := C) rfl
     have hW : ⁅iSubFix V H E, omegaUnder V H E φ Wb⁆ = A₁ ⊔ A₂ :=
       commutator_omegaUnder_eq h hφ hc hA hcfg.w_two hcfg.le_w
-        (by rw [barSub_conjSubgroup (K := kSub V H E) φ V k₂]; exact hcfg.le_w₂)
+        (by rw [DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ V k₂]; exact hcfg.le_w₂)
         (by rw [hbar]; exact hcfg.w_le)
     have hA₁_eq : A₁ = A ⊓ V := (commutator_eq_inf h.toHyp73 hc hA).1
     have hA₁V : A₁ ≤ V := hA₁_eq.le.trans inf_le_right
@@ -152,7 +119,7 @@ theorem seven_twelve_core (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub
     have hEq : A₁ ⊔ C = ⁅iSubFix V H E, omegaUnder V H E φ Wb⁆ := h1C.trans hW.symm
     have hyM : (y' : G) ∈ Subgroup.normalizer ((A₁ ⊔ C : Subgroup G) : Set G) := by
       have hcomm := le_normalizer_commutator_of_le_of_le
-        (P := Subgroup.zpowers (y' : G)) (A := iSubFix V H E)
+        (X := Subgroup.zpowers (y' : G)) (A := iSubFix V H E)
         (B := omegaUnder V H E φ Wb)
         (Subgroup.zpowers_le.mpr hyF) (Subgroup.zpowers_le.mpr hyW₀)
       have hmem : (y' : G) ∈ Subgroup.normalizer
@@ -198,10 +165,10 @@ theorem seven_twelve_core (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub
       inf_conjSubgroup_eq_bot_of_isTI h.ti hneV
     have hyCen : (y' : G) ∈ Subgroup.normalizer
         (Subgroup.centralizer (T : Set G) : Set G) :=
-      seven_twelve_normalizer_le_normalizer_centralizer T hyT
+      normalizer_le_normalizer_CE T hyT
     have hyP : (y' : G) ∈ Subgroup.normalizer ((P : Subgroup G) : Set G) :=
-      seven_twelve_mem_normalizer_inf (A := A₁ ⊔ C)
-        (B := Subgroup.centralizer (T : Set G)) hyM hyCen
+      seven_twelve_root_mem_normalizer_inf (H := A₁ ⊔ C)
+        (K := Subgroup.centralizer (T : Set G)) hyM hyCen
     have hPV : P ⊓ V ≠ ⊥ := by
       refine Subgroup.ne_bot_iff_exists_ne_one.mpr
         ⟨⟨a, ⟨⟨Subgroup.mem_sup_left haA₁, haT⟩, haA₁V⟩⟩,
@@ -244,7 +211,7 @@ theorem seven_twelve (hConf : SpURootConfiguration) (h : Hyp711 V H E) {X : Type
   have hvK : v ∈ kSub V H E := le_kSub h.mem hvV
   let t : X := φ ⟨v, hvK⟩
   have htt : t * t = 1 := by
-    have hvv : v * v = 1 := elemAbelian_mul_self h.elemAbelian hvV
+    have hvv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian hvV
     have hsub : (⟨v, hvK⟩ : ↥(kSub V H E)) * ⟨v, hvK⟩ = 1 :=
       Subtype.ext (by simpa using hvv)
     calc t * t = φ (⟨v, hvK⟩ * ⟨v, hvK⟩) := by rw [map_mul]

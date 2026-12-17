@@ -24,7 +24,7 @@ theorem xMem_of_mem_omegaNbr_nbr (h : TypeRFam r Ω) {K J : Subgroup G} (hK : K 
   have ctu : t * u = u * t := Q3CL.T8.mul_comm_of_mem_omegaNbr h.hyp ht hJK hu
   obtain ⟨-, -, T₀, hT₀, hT₀K, hT₀N⟩ := Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen h.hyp hK hJK.1 hJK
   refine ⟨hK, h.tight K hK t ht (Subgroup.mem_centralizer_singleton_iff.mpr ctu.symm), T₀,
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hK hT₀ hT₀K, fun x hx => ?_⟩
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hK hT₀ hT₀K, fun x hx => ?_⟩
   exact Subgroup.mem_centralizer_singleton_iff.mp
     (S1916.normalizer_le_centralizer_of_isUniqueInvolution hu (hT₀N hx))
 

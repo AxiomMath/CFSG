@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 
 variable {r : ℕ} {K : Type} [Field K]
-
-private theorem spUCited_spForm_single_inl (j : Fin r) (v : Fin r ⊕ Fin r → K) :
-    spForm r K (Pi.single (Sum.inl j) (1 : K)) v = v (Sum.inr j) := by
-  rw [spForm_apply]
-  simp [dotProduct, Pi.single_apply,
-    CFSG.ClassicalInvolution.Models.SymplecticPairs.gram, Matrix.fromBlocks_mulVec]
-
-private theorem spUCited_spForm_single_inl_right (j : Fin r) (v : Fin r ⊕ Fin r → K) :
-    spForm r K v (Pi.single (Sum.inl j) (1 : K)) = - v (Sum.inr j) := by
-  have h := spForm_isAlt.neg_eq (Pi.single (Sum.inl j) (1 : K)) v
-  rw [spUCited_spForm_single_inl] at h
-  exact h.symm
 
 private theorem spUCited_blockMat_one_smul_single (i : Fin r) (t : K) :
     blockMat (1 : Matrix (Fin r) (Fin r) K) (t • Matrix.single i i (1 : K)) =
@@ -46,7 +35,7 @@ private theorem spUCited_spTransvection_eq_pairRootElt (i : Fin r) (t : K) :
   change spEnd (spTransvection (Pi.single (Sum.inl i) (1 : K)) t) y =
     spEnd (pairRootElt (a := (Sum.inl i : Fin r ⊕ Fin r)) (b := Sum.inr i) (by simp) (-t)) y
   rw [spEnd_spTransvection, spEnd_apply, coe_pairRootElt, pairRootMat_inl_inr_self,
-    spUCited_spForm_single_inl_right]
+    OddTranspositions.PartFour.spForm_single_inl_right]
   rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Matrix.single_mulVec_eq,
     one_mul, smul_smul]
   have hs : t * (- y (Sum.inr i)) = (-t) * y (Sum.inr i) := by ring
@@ -67,18 +56,6 @@ private theorem spUCited_coe_spTransvection (i : Fin r) (t : K) :
   rw [spUCited_spTransvection_eq_pairRootElt]
   exact spUCited_coe_pairRootElt_self i (-t)
 
-private theorem spUCited_spEnd_injective (g : StatedSp r K) :
-    Function.Injective (spEnd g) := by
-  intro x y h
-  have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    one_apply_eq_self, one_apply_eq_self] at h1
-
-private theorem spUCited_single_inl_ne_zero (i : Fin r) :
-    (Pi.single (Sum.inl i) (1 : K) : Fin r ⊕ Fin r → K) ≠ 0 := by
-  intro h
-  simpa using congrFun h (Sum.inl i)
-
 private theorem spUCited_spTransvection_injective (i : Fin r) :
     Function.Injective (fun t : K => spTransvection (Pi.single (Sum.inl i) (1 : K)) t) := by
   intro s t h
@@ -86,7 +63,7 @@ private theorem spUCited_spTransvection_injective (i : Fin r) :
   rw [spEnd_spTransvection, spEnd_spTransvection] at h1
   have h2 := add_left_cancel h1
   have hc : spForm r K (Pi.single (Sum.inr i) (1 : K)) (Pi.single (Sum.inl i) (1 : K)) = -1 := by
-    rw [spUCited_spForm_single_inl_right]
+    rw [OddTranspositions.PartFour.spForm_single_inl_right]
     simp
   have h3 : s * spForm r K (Pi.single (Sum.inr i) (1 : K)) (Pi.single (Sum.inl i) (1 : K)) =
       t * spForm r K (Pi.single (Sum.inr i) (1 : K)) (Pi.single (Sum.inl i) (1 : K)) := by
@@ -133,7 +110,7 @@ private theorem spUCited_mem_stabilizer_flag_one_iff (hr : 2 ≤ r) (g : StatedS
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
     refine ⟨c, ?_, hc.symm⟩
     intro hc0
-    have hzero := spUCited_single_inl_ne_zero (r := r) (K := K) (⟨0, by omega⟩ : Fin r)
+    have hzero := ld_single_ne_zero (r := r) (K := K) (⟨0, by omega⟩ : Fin r)
     exact hzero (spUCited_spEnd_injective g (by rw [← hc, hc0, zero_smul, map_zero]))
   · rintro ⟨c, hc0, hc⟩
     refine mem_stabilizer_of_mulVec_mem (fun v hv => ?_) (fun v hv => ?_)
@@ -195,7 +172,7 @@ theorem spUCited_mem_normalizer_root_iff (i : Fin r) (g : ↥(StatedSp r K)) :
       ∃ c : K, c ≠ 0 ∧ spEnd g (Pi.single (Sum.inl i) (1 : K)) =
         c • (Pi.single (Sum.inl i) (1 : K) : Fin r ⊕ Fin r → K) := by
   have h0 : (Pi.single (Sum.inl i) (1 : K) : Fin r ⊕ Fin r → K) ≠ 0 :=
-    spUCited_single_inl_ne_zero i
+    ld_single_ne_zero i
   have hne : spEnd g (Pi.single (Sum.inl i) (1 : K)) ≠ 0 := fun h =>
     h0 (spUCited_spEnd_injective g (by rw [h, map_zero]))
   change g ∈ Subgroup.normalizer (spUFixRootSp (Pi.single (Sum.inl i) (1 : K)) :

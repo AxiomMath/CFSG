@@ -63,7 +63,7 @@ theorem nineThreeSevenNat_of_quadBlockData {X S L : Subgroup G} {n : ℕ} (hn : 
     NineThreeSevenNat X S L := by
   obtain ⟨φ, hN⟩ := D
   have hBC : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L :=
-    barM_mono inf_le_right
+    AGLEmbedding.barM_mono inf_le_right
   refine ⟨hirr, n, by omega, ?_, quotient_of_quadData hBC hn φ hN⟩
   have e : Fin n × Fin 4 ≃ Fin (4 * n) :=
     Fintype.equivFinOfCardEq (by simp [Fintype.card_prod, mul_comm])

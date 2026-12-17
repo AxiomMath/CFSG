@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersFieldBound
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,7 +12,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
 open CFSG.ComponentClassification.AschbacherTightEmbedding (rightConjugate)
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_inf)
 
 @[expose] noncomputable def miyamotoDHomSU {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) : Kˣ →* gramSU h (miyamotoJ4 K) :=
@@ -126,7 +127,7 @@ theorem isSylowOf_rootA_N1 (hS : Setting h L η t Q T) :
     exact Nat.not_even_iff_odd.2 (Nat.Even.sub_odd h1 h2 odd_one) ∘ (even_iff_two_dvd.2)
   have hne : (2 ^ f) ^ 4 - 1 ≠ 0 := fun e => hodd (e ▸ dvd_zero 2)
   rw [hS.card_rootA, hS.card_N1G, Nat.factorization_mul (by positivity) hne,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, ← pow_mul,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same, pow_mul]
 
 theorem rootElt_injective (hS : Setting h L η t Q T) : Function.Injective hS.rootElt := by
@@ -144,7 +145,7 @@ theorem W_le_H1 (hS : Setting h L η t Q T) :
 theorem t_mem_normalizer_W (hS : Setting h L η t Q T) :
     t ∈ normalizer ((miyamotoRG h L η t Q ⊓ centralizer (miyamotoI1G h L η : Set G) :
       Subgroup G) : Set G) :=
-  mem_normalizer_inf hS.t_mem_normalizer_RG hS.t_mem_normalizer_centralizer_I1
+  mem_normalizer_inf_of_mem hS.t_mem_normalizer_RG hS.t_mem_normalizer_centralizer_I1
 
 theorem isPGroup_W (hS : Setting h L η t Q T) :
     IsPGroup 2 (miyamotoRG h L η t Q ⊓ centralizer (miyamotoI1G h L η : Set G) : Subgroup G) :=
@@ -159,7 +160,7 @@ theorem W_inf_C (hS : Setting h L η t Q T) :
     rw [← hS.RG_inf_C]
     exact mem_inf.2 ⟨(mem_inf.1 hxW).1, hxC⟩
   rw [← hS.W_inf_P1]
-  exact mem_inf.2 ⟨hxW, mem_sup_right hxP⟩
+  exact mem_inf.2 ⟨hxW, Subgroup.mem_sup_right hxP⟩
 
 theorem W_inf_N1 (hS : Setting h L η t Q T) :
     (miyamotoRG h L η t Q ⊓ centralizer (miyamotoI1G h L η : Set G)) ⊓ miyamotoN1G h L η =
@@ -325,8 +326,8 @@ theorem rootA_sup_DG (hS : Setting h L η t Q T) :
     apply Subtype.ext
     rw [coe_mul, coe_miyamotoDHomSU, ← hcα]
   rw [e]
-  exact mul_mem (mem_sup_left (hS.rootElt_mem_rootA c))
-    (mem_sup_right (miyamotoDHom_mem h L η α))
+  exact mul_mem (Subgroup.mem_sup_left (hS.rootElt_mem_rootA c))
+    (Subgroup.mem_sup_right (miyamotoDHom_mem h L η α))
 
 theorem DG_regular_rootA (hS : Setting h L η t Q T) :
     ∀ u ∈ miyamotoPull h L η (miyamotoRootA h), u ≠ 1 →
@@ -484,12 +485,12 @@ theorem exists_not_commute_of_isSylowOf (hS : Setting h L η t Q T) {S : Subgrou
   set t' := c * t * c⁻¹ with ht'def
   have hW' : ∀ w ∈ W, w * t' = t' * w := by
     intro w hw
-    have h2 := hcon _ (hconjS w (mem_sup_left hw))
+    have h2 := hcon _ (hconjS w (Subgroup.mem_sup_left hw))
     calc w * t' = c * ((c⁻¹ * w * c) * t) * c⁻¹ := by rw [ht'def]; group
       _ = c * (t * (c⁻¹ * w * c)) * c⁻¹ := by rw [h2]
       _ = t' * w := by rw [ht'def]; group
   have ht' : t' * t = t * t' := by
-    have h2 := hcon _ (hconjS t (mem_sup_right (mem_zpowers t)))
+    have h2 := hcon _ (hconjS t (Subgroup.mem_sup_right (mem_zpowers t)))
     calc t' * t = c * (t * (c⁻¹ * t * c)) * c⁻¹ := by rw [ht'def]; group
       _ = c * ((c⁻¹ * t * c) * t) * c⁻¹ := by rw [h2]
       _ = t * t' := by rw [ht'def]; group

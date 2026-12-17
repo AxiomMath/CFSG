@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.PhanEResSeamProd
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagBlkMap
 public import CFSG.LocalAnalysis.StandardType.PhanELocalGate
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,24 +29,6 @@ variable {M : ChevModel2 D n H Fld}
   (hw₀ : IsLongest (coxeterMatrix D.isFiniteType).toCoxeterSystem Set.univ w₀)
   (hsq : ∀ i, n i * n i = 1)
 
-theorem hmbS3_range_e_one {L : SLPath M 1} {z : Fin D.rank} (hz : L.e 0 = z) :
-    Set.range L.e = ({z} : Set (Fin D.rank)) := by
-  ext i
-  constructor
-  · rintro ⟨k, rfl⟩
-    rw [Set.mem_singleton_iff]
-    fin_cases k
-    exact hz
-  · intro hi
-    rw [Set.mem_singleton_iff] at hi
-    exact ⟨0, by rw [hz, hi]⟩
-
-private theorem hmbS3_leviM_mono {I J : Set (Fin D.rank)} (h : I ⊆ J) :
-    leviM D I ≤ leviM D J := by
-  rw [leviM, leviM]
-  refine iSup₂_le fun i hi => ?_
-  exact le_iSup₂_of_le i (h hi) le_rfl
-
 private theorem hmbS3_leviM_union (A B : Set (Fin D.rank)) :
     leviM D (A ∪ B) = leviM D A ⊔ leviM D B := by
   apply le_antisymm
@@ -54,8 +37,8 @@ private theorem hmbS3_leviM_union (A B : Set (Fin D.rank)) :
     rcases hi with hi | hi
     · exact le_sup_of_le_left (le_iSup₂_of_le i hi le_rfl)
     · exact le_sup_of_le_right (le_iSup₂_of_le i hi le_rfl)
-  · refine sup_le (hmbS3_leviM_mono Set.subset_union_left)
-      (hmbS3_leviM_mono Set.subset_union_right)
+  · refine sup_le (HardMathSupport.Cooperstein.Coordinator.LieInput.leviM_mono_gen Set.subset_union_left)
+      (HardMathSupport.Cooperstein.Coordinator.LieInput.leviM_mono_gen Set.subset_union_right)
 
 private theorem hmbS3_leviM_singleton (z : Fin D.rank) :
     leviM D ({z} : Set (Fin D.rank)) = rankOne D.rootGroup z := by
@@ -69,13 +52,13 @@ private theorem hmbS3_leviM_singleton (z : Fin D.rank) :
 theorem hmbS3_eps_mem_rankOne {L : SLPath M 1} {z : Fin D.rank} (hz : L.e 0 = z)
     (A : SpecialLinearGroup (Fin 2) Fld) : L.ε A ∈ rankOne D.rootGroup z := by
   have h := hmbSP_range_eps_le_leviM L (Set.mem_range_self A)
-  rw [hmbS3_range_e_one hz, hmbS3_leviM_singleton] at h
+  rw [hmbSP_range_e_one hz, hmbS3_leviM_singleton] at h
   exact h
 
 theorem hmbS3_eps_mem_leviM {L : SLPath M 1} {z : Fin D.rank} (hz : L.e 0 = z)
     {I : Set (Fin D.rank)} (hzI : z ∈ I) (A : SpecialLinearGroup (Fin 2) Fld) :
     L.ε A ∈ leviM D I := by
-  refine hmbS3_leviM_mono (Set.singleton_subset_iff.mpr hzI) ?_
+  refine HardMathSupport.Cooperstein.Coordinator.LieInput.leviM_mono_gen (Set.singleton_subset_iff.mpr hzI) ?_
   rw [hmbS3_leviM_singleton]
   exact hmbS3_eps_mem_rankOne hz A
 
@@ -106,43 +89,6 @@ theorem hmbS3_eps_mem_leviM_of_mem_blockSL {L : SLPath M 1} {z : Fin D.rank}
     have hA1 : A = 1 := Subgroup.mem_bot.mp (hbot ▸ hA)
     rw [hA1, map_one]
     exact Subgroup.one_mem _
-
-private theorem hmbS3_mem_sup_of_commute {A B : Subgroup K}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : K} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure A B] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hyA | hyB
-    · exact ⟨y, hyA, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hyB, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y z hy hz ihy ihz =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ihy
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ihz
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    calc (a₁ * a₂) * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [hcomm a₂ ha₂ b₁ hb₁]
-      _ = (a₁ * b₁) * (a₂ * b₂) := by group
-  | inv y hy ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    rw [_root_.mul_inv_rev, ← hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)]
-
-private theorem hmbS3_commutes_sup_left {A A' B : Subgroup K}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    (h' : ∀ x ∈ A', ∀ y ∈ B, x * y = y * x) :
-    ∀ x ∈ A ⊔ A', ∀ y ∈ B, x * y = y * x := by
-  have hA : A ≤ Subgroup.centralizer (B : Set K) := fun z hz => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact (h z hz w hw).symm
-  have hA' : A' ≤ Subgroup.centralizer (B : Set K) := fun z hz => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact (h' z hz w hw).symm
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.1 ((sup_le hA hA') hx) y hy).symm
 
 private theorem hmbS3_image_cutTypes {L : SLPath M 1} {z : Fin D.rank} (hz : L.e 0 = z)
     {I : Set (Fin D.rank)} {d : List ℕ} (hI : z ∈ I ↔ (0 : Fin 1) ∈ cutTypes 1 d) :
@@ -217,9 +163,9 @@ theorem hmbS3_decomp3 {Lx Ly Lz : SLPath M 1} {x y z : Fin D.rank}
   have hcommAB := hmbS3_commute_map_blockSL (hext := hext) hx hy hmxy dx dy
   have hcommAC := hmbS3_commute_map_blockSL (hext := hext) hx hz hmxz dx dz
   have hcommBC := hmbS3_commute_map_blockSL (hext := hext) hy hz hmyz dy dz
-  have hcommABC := hmbS3_commutes_sup_left hcommAC hcommBC
-  obtain ⟨ab, hab_mem, c, hc, hsum⟩ := hmbS3_mem_sup_of_commute hcommABC (hlevi ▸ hl₀)
-  obtain ⟨a, ha, b, hb, hab_eq⟩ := hmbS3_mem_sup_of_commute hcommAB hab_mem
+  have hcommABC := comm_sup_left hcommAC hcommBC
+  obtain ⟨ab, hab_mem, c, hc, hsum⟩ := exists_mul_of_mem_sup' hcommABC (hlevi ▸ hl₀)
+  obtain ⟨a, ha, b, hb, hab_eq⟩ := exists_mul_of_mem_sup' hcommAB hab_mem
   obtain ⟨A₀x, hA₀x, rfl⟩ := Subgroup.mem_map.mp ha
   obtain ⟨A₀y, hA₀y, rfl⟩ := Subgroup.mem_map.mp hb
   obtain ⟨A₀z, hA₀z, rfl⟩ := Subgroup.mem_map.mp hc

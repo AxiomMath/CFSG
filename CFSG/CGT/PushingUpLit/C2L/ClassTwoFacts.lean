@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.C2L.LemmaM
 public import CFSG.CGT.PushingUpLit.T2KSW.WCoverChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,15 +13,6 @@ open CFSG CFSG.ABGLocalTools CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.T2K
   CFSG.CGT.PushingUpLit.T2KSW
 open scoped commutatorElement
 open T2KSW.Aux
-
-theorem classLETwo_map_conj {G : Type} [Group G] {T : Subgroup G} (h : ClassLETwo T) (g : G) :
-    ClassLETwo (T.map (MulAut.conj g).toMonoidHom) := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
-  have h1 := h a ha b hb c hc
-  calc ⁅⁅(MulAut.conj g).toMonoidHom a, (MulAut.conj g).toMonoidHom b⁆,
-        (MulAut.conj g).toMonoidHom c⁆ = (MulAut.conj g).toMonoidHom ⁅⁅a, b⁆, c⁆ := by
-        simp only [map_commutatorElement]
-    _ = 1 := by rw [h1, map_one]
 
 namespace ClassTwoSetup
 
@@ -70,7 +63,7 @@ theorem Ec_le_normalizer_of_le {S : Subgroup G} (hS : S ≤ T) :
 theorem mul_self_of_mem_blockU_sup_Ec : ∀ x ∈ blockU L ⊔ Ec L T, x * x = 1 := by
   intro x hx
   obtain ⟨v, hv, e, he, rfl⟩ :=
-    (mem_sup_iff_mul (blockU_le_normalizer_Ec hc.LM hc.MN hc.hT)).1 hx
+    (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (blockU_le_normalizer_Ec hc.LM hc.MN hc.hT)).1 hx
   have hv2 : v * v = 1 := by
     simpa [pow_two] using hc.natBlock.isElemAbelian_blockU.2 v hv
   have he2 : e * e = 1 := by simpa [pow_two] using hc.sec4.S_elem.2 e he
@@ -92,7 +85,7 @@ theorem card_blockU_sup_Ec :
     Nat.card ↥(blockU L ⊔ Ec L T) = (2 ^ n) ^ 2 * Nat.card ↥(Ec L T) := by
   have hEn : Ec L T ≤ Subgroup.normalizer (blockU L : Set G) :=
     (Ec_le_T.trans hc.TM).trans (NatBlock.le_normalizer_blockU_of_le hc.MN)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hEn
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hEn
   rw [inf_comm, hc.Ec_inf_blockU, hc.natBlock.card_blockU] at h1
   have hpos : 0 < Nat.card ↥(blockZ L) := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_right hpos
@@ -120,7 +113,7 @@ theorem card_ZT (hWVE : oTwoIn L ≤ blockU L ⊔ Ec L T) :
       refine ⟨⟨blockZ_le_blockU L hv, ?_⟩, hvE.1⟩
       rw [(H.D.ψe_eq_zero_iff (blockZ_le_blockU L hv)).2 hv]
       rfl
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (hc.Ec_le_normalizer_of_le hℓT)
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (hc.Ec_le_normalizer_of_le hℓT)
   rw [hℓE, ← hZT] at h1
   have hcard : Nat.card ↥(ellTilde H.D) = 2 ^ n * Nat.card ↥(blockZ L) := by
     have h2 := card_ellTilde_mul H.nat H.D

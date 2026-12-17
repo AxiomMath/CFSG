@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCTGen
 public import CFSG.LocalAnalysis.OddStandard.ThmCTSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,26 +16,9 @@ theorem extremal_lemma : ∀ a1 a2 ζ : F4c, (a1 ≠ 0 ∨ a2 ≠ 0) → ζ ≠ 
       (symp t (a1, a2) = 0 ∨ symp t (a1, a2) = ζ) ∧ symp s t ≠ 0 ∧ symp s t ≠ ζ := by
   decide +kernel
 
-theorem mem_zpowers_iff_of_sq_eq_one {G : Type*} [Group G] {g : G} (h : g * g = 1) {x : G} :
-    x ∈ Subgroup.zpowers g ↔ x = 1 ∨ x = g := by
-  constructor
-  · intro hx
-    obtain ⟨k, hk'⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← hk']
-    have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-    have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [hk, h0, add_zero, zpow_mul, h2, one_zpow]
-    · right
-      rw [hk, h1, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
-
 theorem mem_zpowers_central_iff {ζ d : F4c} :
     (⟨0, 0, d⟩ : Tc) ∈ Subgroup.zpowers (⟨0, 0, ζ⟩ : Tc) ↔ d = 0 ∨ d = ζ := by
-  rw [mem_zpowers_iff_of_sq_eq_one (central_sq ζ)]
+  rw [wsup_mem_zpowers_iff (central_sq ζ)]
   constructor
   · rintro (h | h)
     · left; exact congrArg UT3.c h

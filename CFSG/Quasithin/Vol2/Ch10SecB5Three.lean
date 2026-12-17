@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecBXi
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -53,23 +54,6 @@ theorem isUniqueMaxOver_T (h : MaxCtx T L I t Ψ c) (hA : A = L32.Pa ∨ A = L32
   · rintro rfl
     exact ⟨hmax, le_rfl⟩
 
-theorem T1_normal (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
-    (hyp : Hyp10 G T L I) : T ≤ Subgroup.normalizer (T1 T L : Set G) := by
-  have h2 := SecA.index_T1 h37 h38 hyp
-  have hn : ((T1 T L).subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have := hn.conj_mem ⟨x, hx.1⟩ hx ⟨s, hs⟩
-    rw [Subgroup.mem_subgroupOf] at this
-    simpa using this
-  · intro hx
-    have := hn.conj_mem ⟨s * x * s⁻¹, hx.1⟩ hx ⟨s⁻¹, T.inv_mem hs⟩
-    rw [Subgroup.mem_subgroupOf] at this
-    simpa [mul_assoc] using this
-
 theorem pCoreOf_XOf_le_T (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) :
     pCoreOf 2 (XOf T L Ψ A) ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -79,7 +63,7 @@ theorem pCoreOf_XOf_le_T (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) :
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans le_sup_left)
     (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _) hTQ)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans
-    (SecA.pCoreOf_le_of_sylow h.hyp.fsu.sylow le_sup_right)
+    (A6.pCoreOf_le_of_sylow h.hyp.fsu.sylow le_sup_right)
 
 theorem pCoreOf_XOf_le_T1 (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) :
     pCoreOf 2 (XOf T L Ψ A) ≤ T1 T L :=

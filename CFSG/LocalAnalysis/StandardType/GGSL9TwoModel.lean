@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -130,9 +131,6 @@ theorem ggSL9DiagHom_apply (t : Fin 3 → (GaloisField 2 3)ˣ) : ggSL9DiagHom t 
 @[expose] noncomputable def ggSL9Torus : Subgroup (GGSL9V ≃ₗ[ZMod 2] GGSL9V) :=
   ggSL9DiagHom.range
 
-theorem card_units_ggSL9 : Nat.card (GaloisField 2 3)ˣ = 7 := by
-  rw [Nat.card_units, GaloisField.card 2 3 (by norm_num)]; norm_num
-
 theorem ggSL9_units_pow_seven (u : (GaloisField 2 3)ˣ) : u ^ 7 = 1 := by
   rw [← card_units_ggSL9]
   exact pow_card_eq_one'
@@ -142,10 +140,6 @@ theorem ggSL9_units_pow_seven (u : (GaloisField 2 3)ˣ) : u ^ 7 = 1 := by
 
 theorem mem_zpowers_ggSL9Zeta (u : (GaloisField 2 3)ˣ) : u ∈ Subgroup.zpowers ggSL9Zeta :=
   Classical.choose_spec (IsCyclic.exists_generator (α := (GaloisField 2 3)ˣ)) u
-
-theorem ggSL9_pow_val_add {M : Type*} [Monoid M] {x : M} (hx : x ^ 7 = 1)
-    (a b : ZMod 7) : x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add, ← pow_eq_pow_mod _ hx]
 
 @[expose] noncomputable def ggSL9ZetaPow :
     Multiplicative (Fin 3 → ZMod 7) →* (Fin 3 → (GaloisField 2 3)ˣ) :=
@@ -430,7 +424,7 @@ private theorem ggSL9Zeta_pow_two_val (x : ZMod 7) :
   rw [show 2 * x = x + x by ring,
     ggSL9_pow_val_add (ggSL9_units_pow_seven ggSL9Zeta) x x, pow_two]
 
-private theorem ggSL9TorusCoord_apply' (f : Multiplicative (Fin 3 → ZMod 7)) (v : GGSL9V)
+public theorem ggSL9TorusCoord_apply' (f : Multiplicative (Fin 3 → ZMod 7)) (v : GGSL9V)
     (i : Fin 3) : ggSL9TorusCoord f v i = ((ggSL9Zeta ^ (toAdd f i).val :
       (GaloisField 2 3)ˣ) : GaloisField 2 3) * v i := by
   conv_lhs => rw [show f = ofAdd (toAdd f) from (ofAdd_toAdd f).symm]
@@ -564,3 +558,83 @@ end Sylow
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem a8ca_center_eq_bot :
+    Subgroup.center (Matrix.SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3)) = ⊥ := by
+  rw [Subgroup.eq_bot_iff_forall]
+  intro a ha
+  rw [Matrix.SpecialLinearGroup.mem_center_iff] at ha
+  obtain ⟨r, hr, hrA⟩ := ha
+  have hr4 : r ^ 4 = 1 := by
+    simpa using hr
+  have hr0 : r ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow (by norm_num : 4 ≠ 0)] at hr4
+    exact one_ne_zero hr4.symm
+  have hr7 : r ^ 7 = 1 := by
+    have h := ggSL9_units_pow_seven (Units.mk0 r hr0)
+    have h' := congrArg (fun z : (GaloisField 2 3)ˣ => (z : GaloisField 2 3)) h
+    simpa [Units.val_pow_eq_pow_val] using h'
+  have hr1 : r = 1 := by
+    have h := (pow_gcd_eq_one (a := r) (m := 4) (n := 7)).mpr ⟨hr4, hr7⟩
+    simpa using h
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.coe_one]
+  have hcoe : (↑a : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (GaloisField 2 3)) = 1 := by
+    rw [← hrA, hr1]
+    ext i j
+    simp [Matrix.scalar_apply, Matrix.one_apply]
+  rw [hcoe]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.A8Coord
+
+public theorem a8tn_pow_two_cancel' (x : GaloisField 2 3) (a : ZMod 3) :
+    (x ^ 2 ^ (-a).val) ^ 2 ^ a.val = x := by
+  rw [← pow_mul]
+  have h : 2 ^ (-a).val * 2 ^ a.val = 1 ∨ 2 ^ (-a).val * 2 ^ a.val = 8 := by
+    fin_cases a <;> decide
+  rcases h with h | h
+  · rw [h, pow_one]
+  · rw [h, ggSL9_pow_eight]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+
+public theorem a8tn_zeta_pow_eq_mod (m : ℕ) :
+    ggSL9Zeta ^ m = ggSL9Zeta ^ (m % 7) := by
+  conv_lhs => rw [← pow_mod_orderOf]
+  rw [orderOf_ggSL9Zeta]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+
+public theorem a8tn_pow_two_cancel (x : GaloisField 2 3) (a : ZMod 3) :
+    (x ^ 2 ^ a.val) ^ 2 ^ (-a).val = x := by
+  rw [← pow_mul]
+  have h : 2 ^ a.val * 2 ^ (-a).val = 1 ∨ 2 ^ a.val * 2 ^ (-a).val = 8 := by
+    fin_cases a <;> decide
+  rcases h with h | h
+  · rw [h, pow_one]
+  · rw [h, ggSL9_pow_eight]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType
+
+public theorem a8ca_phi_injective {G : Type} [Group G]
+    (φ : Matrix.SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3) →* G)
+    (hker : φ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3))) :
+    Function.Injective φ := by
+  rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
+  intro a ha
+  have hc := hker ha
+  rw [a8ca_center_eq_bot, Subgroup.mem_bot] at hc
+  exact hc
+
+end CFSG.StandardType

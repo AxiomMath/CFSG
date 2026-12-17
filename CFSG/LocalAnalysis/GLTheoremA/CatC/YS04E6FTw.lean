@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Desc
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6JBoundTw
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotUniqueFieldTorus
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -80,7 +82,7 @@ theorem eq_of_comm_tw (η : K ≃+* K) {g : twistedE6RootGroup K σ}
       _ = (F * MulAut.conj g) * compatDiagAutHom TwistTag.E6 K σ.toRingHom u := by
             rw [mul_assoc]
       _ = (MulAut.conj (F g) * F) * compatDiagAutHom TwistTag.E6 K σ.toRingHom u := by
-            rw [mulAut_mul_conj]
+            rw [aut_mul_conj]
       _ = MulAut.conj (F g) * (F * compatDiagAutHom TwistTag.E6 K σ.toRingHom u) := by
             rw [mul_assoc]
       _ = MulAut.conj (F g) * (compatDiagAutHom TwistTag.E6 K σ.toRingHom u' * F) := by
@@ -128,7 +130,7 @@ theorem meets_inner_E6_tw {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : 
     rw [← pow_orderOf_eq_one σ, hord]
     rfl
   have hσσ : ∀ c, σ (σ c) = c :=
-    SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   have h3K : 3 ∣ Nat.card K - 1 := by
     have hq : ℓ ^ f % 3 = 2 := by omega
     have h1 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
@@ -191,3 +193,43 @@ theorem meets_inner_E6_tw {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : 
     exact mem_inner_of_diag_mem σ hσσ g u hdC
 
 end CFSG.LocalAnalysis.GLTheoremA.YS04E6F
+
+end
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+open CFSG.LocalAnalysis.GLTheoremA in
+public theorem _root_.CFSG.StandardType.KG87B.mem_inn_of_comm_fieldActor_kg87bRat
+    {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type}
+    [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K)
+    (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) (h3 : 3 ∣ ℓ ^ f + 1) {η : K ≃+* K} (hη : orderOf η = 3)
+    {δ : MulAut (twistedE6RootGroup K σ)} (hδ : δ ∈ twistedE6Inn K σ ⊔ twistedE6Diag K σ)
+    (hcomm : δ * fieldActor σ η = fieldActor σ η * δ) : δ ∈ twistedE6Inn K σ := by
+  classical
+  have hσ2 : σ ^ 2 = 1 := by
+    obtain ⟨σ', hσ', hord, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 hℓ hf K hK
+    have hσσ' : σ' = σ := RingEquiv.ext fun c => by rw [hσ', hσ]
+    rw [hσσ'] at hord
+    rw [← pow_orderOf_eq_one σ, hord]
+    rfl
+  have hσσ : ∀ c, σ (σ c) = c :=
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+  have h3K : 3 ∣ Nat.card K - 1 := by
+    have hq : ℓ ^ f % 3 = 2 := by omega
+    have h1 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
+    rw [hK]
+    omega
+  have hT' := YS04E6F.exists_cube_of_fixed η hη h3K
+  obtain ⟨g, u, hδ'⟩ := (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.mem_twJ_iff σ).1 hδ
+  rw [hδ'] at hcomm
+  have hmat := YS04E6F.eq_of_comm_tw σ η hcomm
+  have hdC := YS04E6F.rootDiagUnit_mem_adjointGroup_of_twist η (YS04E6F.hcube_E6 η hT')
+    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.twistedE6RootGroup_le σ g.2) _ hmat
+  rw [hδ']
+  exact YS04E6F.mem_inner_of_diag_mem σ hσσ g u hdC
+
+end CFSG.StandardType.KG87B

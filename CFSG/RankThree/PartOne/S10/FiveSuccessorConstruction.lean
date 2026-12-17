@@ -93,15 +93,15 @@ theorem exists_five_successor (hS : SchreierFor InCatalog) {G : Type} [Group G] 
       (fun h => hcrit.R_ne_bot (le_bot_iff.mp (h ▸ hRP)))
       (EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hPmem'.2.1 hnotKL
   have hordc : orderOf c = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hordE : orderOf e = 5 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp heA he1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp heA he1
   have hAC : A ≤ Subgroup.centralizer ({e} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAe.is_comm.comm ⟨a, ha⟩ ⟨e, heA⟩))
   have hJC : K ⊔ A ≤ Subgroup.centralizer ({e} : Set G) := sup_le hKC hAC
   have hCprop : Subgroup.centralizer ({e} : Set G) ≠ ⊤ :=
-    EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1
   refine ⟨e, K, {
     critical := hcrit
     maximal := hmax

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataLocalTabs
-public import Certificates.Certificate25121
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.J4Fam.Facts
 
 public section
 
@@ -209,7 +210,7 @@ theorem unique_J (hF : J4Facts) {A : Subgroup J} (hA : A ≤ P0)
     (hsq : ∀ a ∈ A, a * a = 1) (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hcard : 2 ^ 11 ≤ Nat.card A) : A = Eg uJ 11 := by
   have hM := hF.mat
-  have hFam : chkFam = true := Certificates.certificate25121
+  have hFam : chkFam = true := CertificateChecks.KernelJ4Fam.chkFam_true
   by_cases hAE : A ≤ Eg uJ 11
   · exact Subgroup.eq_of_le_of_card_ge hAE (by rw [card_Eg_uJ hM]; exact hcard)
   · exfalso

@@ -76,7 +76,7 @@ theorem outerFixedOrder_trialityD4_three_even_aux {f : ℕ}
   have hcard' : Nat.card K' = (2 ^ f) ^ 3 := hcard
   have hβ3 : MulAut.congr e α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hβout : MulAut.congr e α ∉ inner (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e α]
   exact card_fixedSubgroup_dvd_ordG2_of_order_three hf hev hcard' hσ hβ3 hβout
 

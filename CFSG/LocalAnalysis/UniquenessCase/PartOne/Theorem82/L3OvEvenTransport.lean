@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReducePSL
 import CFSG.LieType.BorelTits.Basic
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 import CFSG.Assembly.QuasithinDefs
-import CFSG.Foundations
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -19,6 +18,9 @@ import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_mulAut_eq_zNF {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
       (CFSG.AGLEmbedding.LinearThreeKit.ne_smul_one_of_notMem_scalars hus) (one_pow 3)
   have hfl : CFSG.AGLEmbedding.LinearThreeKit.IsFixedLine 3 u x :=
     CFSG.AGLEmbedding.ToralReduce.isFixedLine_of_fixed (by decide)
-      CFSG.AGLEmbedding.ToralReduce.three_ne_zero_of_charTwo hu3 hu1 hx0
+      three_ne_zero_char_two hu3 hu1 hx0
       (by simpa using hux)
   obtain ⟨w, -, hli, huw2, -⟩ := hfl.exists_normalBasis
   have hUuw : (u : Matrix (Fin 3) (Fin 3) F) *ᵥ

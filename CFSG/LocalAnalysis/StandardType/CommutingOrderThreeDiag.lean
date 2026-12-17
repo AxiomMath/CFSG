@@ -34,7 +34,7 @@ theorem exists_diagonalizing_basis {ι κ Ω : Type} [Fintype ι] [DecidableEq �
     intro i
     have hM : (X i) ^ 3 = 1 := h3 i
     change (Matrix.toLin' (X i) : Module.End Ω V) ^ 3 = 1
-    rw [← Matrix.toLin'_pow, hM, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM, Matrix.mulVecLin_one]
     rfl
   have hf_semisimple : ∀ i : κ, (f i).IsSemisimple := by
     intro i
@@ -53,7 +53,8 @@ theorem exists_diagonalizing_basis {ι κ Ω : Type} [Fintype ι] [DecidableEq �
     rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp]
     change (Matrix.toLin' (X i)).comp (Matrix.toLin' (X j)) =
       (Matrix.toLin' (X j)).comp (Matrix.toLin' (X i))
-    rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hcomm i j]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
+      hcomm i j]
   have hmax : ∀ i : κ, ⨆ μ : Ω, (f i).maxGenEigenspace μ = ⊤ := by
     intro i
     have hfin := (hf_semisimple i).isFinitelySemisimple
@@ -140,7 +141,7 @@ theorem exists_diagonalizing_basis {ι κ Ω : Type} [Fintype ι] [DecidableEq �
   intro i
   have hdiag : LinearMap.toMatrix b'' b'' (f i) = diagonal (w i) := by
     ext a b
-    rw [LinearMap.toMatrix_apply, heigen i b, map_smul, Finsupp.smul_apply, smul_eq_mul,
+    rw [LinearMap.toMatrix_apply, heigen i b, map_smul, _root_.smul_apply, smul_eq_mul,
       Module.Basis.repr_self]
     by_cases hab : a = b
     · subst hab
@@ -149,7 +150,7 @@ theorem exists_diagonalizing_basis {ι κ Ω : Type} [Fintype ι] [DecidableEq �
   have hchange := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix b'' E b'' E (f i)
   have htoMa : LinearMap.toMatrix E E (f i) = X i := by
     simp only [E, f]
-    rw [LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+    rw [LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   have hmain : B * X i * A = diagonal (w i) := by
     rw [htoMa, hdiag] at hchange
     exact hchange

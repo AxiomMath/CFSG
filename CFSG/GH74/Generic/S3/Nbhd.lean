@@ -3,9 +3,7 @@ module
 public import CFSG.GH74.Generic.S3.Conf
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.Generic.Lifting

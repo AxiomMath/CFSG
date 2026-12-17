@@ -4,14 +4,8 @@ public import CFSG.Sporadic.HNSchreier.Intrinsic
 public import CFSG.Sporadic.HNSchreier.Pointwise
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
 
@@ -68,17 +62,11 @@ theorem eq_conj_of_act
     group
   exact (inv_mul_eq_one.1 h1).symm
 
-theorem theta_conjC
-    (x : JH) (hx : x ∈ HJ) :
-    (thetaJ ⟨conjC x, conjC_mem_HJ hx⟩ : Perm (Fin 12)) =
-      swap 0 1 * (thetaJ ⟨x, hx⟩ : Perm (Fin 12)) * swap 0 1 :=
-  thetaJ_conjCH ⟨x, hx⟩
-
 theorem normalizing_mem_range
     (β : MulAut JH) (hβ : ∀ h, h ∈ HJ ↔ β h ∈ HJ) :
     β ∈ conjR.range := by
   have hF := autA12Hom_injective β hβ
-  obtain ⟨π, hπ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 12)
+  obtain ⟨π, hπ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 12)
     (Or.inr (by norm_num))
     (MulEquiv.ofBijective (autA12Hom β hβ) ⟨hF, Finite.injective_iff_surjective.1 hF⟩)
   have hF' : ∀ σ, (autA12Hom β hβ σ : Perm (Fin 12)) = π * σ * π⁻¹ := hπ
@@ -239,3 +227,9 @@ theorem ctuc_hn_full_automorphism_group :
     ⟨⟨_, fun x => outer_HN_zpowers ▸ Subgroup.mem_top x⟩⟩, outer_HN_zpowers⟩
 
 end CFSG.Sporadic.HNSchreier
+
+end
+
+namespace CFSG.RankThree.PartOne.SPOR
+
+end CFSG.RankThree.PartOne.SPOR

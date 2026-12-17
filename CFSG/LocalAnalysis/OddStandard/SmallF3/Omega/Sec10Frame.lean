@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaConj
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -36,7 +35,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -51,6 +49,7 @@ public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -73,24 +72,6 @@ theorem QP45_le_QA45 : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
   rw [QP45_closure, QA45_closure]
   exact Subgroup.closure_mono
     (Set.insert_subset_insert (Set.singleton_subset_iff.2 (Set.mem_insert _ _)))
-
-theorem card_QP45 : Nat.card QP45.originalSubgroup = 25920 := by
-  rw [card_group QP45 QP45_ok, QP45_valid.2]
-
-theorem card_QA45 : Nat.card QA45.originalSubgroup = 51840 := by
-  rw [card_group QA45 QA45_ok, QA45_valid.2]
-
-theorem autModel_phi_conj {K H : Type} [Group K] [Group H] (M : AutModel K H) (hPA : M.P ≤ M.A)
-    (k : K) : (M.Φ (MulAut.conj k) : H) = (M.e k : H) := by
-  set a : M.A := ⟨(M.e k : H), hPA (M.e k).2⟩ with ha
-  have hΦψ : M.Φ (M.Φ.symm a) = a := M.Φ.apply_symm_apply a
-  have hψ : M.Φ.symm a = MulAut.conj k := by
-    ext x
-    apply M.e.injective
-    apply Subtype.ext
-    rw [M.spec _ x, hΦψ]
-    simp [ha, MulAut.conj_apply]
-  rw [← hψ, hΦψ]
 
 theorem exists_pspFrame {G : Type} [Group G] {L : Subgroup G}
     (hL : IsPSp43 L) : Nonempty (PspFrame L) := by
@@ -194,7 +175,7 @@ end PspFrame
 theorem relIndex_QP45_QA45 :
     QP45.originalSubgroup.relIndex QA45.originalSubgroup = 2 := by
   have h := Subgroup.relIndex_mul_card (H := QP45.originalSubgroup) (K := QA45.originalSubgroup)
-  rw [inf_eq_left.2 QP45_le_QA45, card_QP45, card_QA45] at h
+  rw [inf_eq_left.2 QP45_le_QA45, card_QP45, RankThree.GF2n.Parrott.card_QA45] at h
   generalize QP45.originalSubgroup.relIndex QA45.originalSubgroup = r at h ⊢
   omega
 

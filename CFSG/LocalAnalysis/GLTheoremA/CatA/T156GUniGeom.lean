@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GUniSub
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearDescent
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearGeom
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -32,14 +33,6 @@ theorem dq_ne_of_sub {r : ℕ} (hj : 1 ≤ j) (hr : j = j / r * r) (hdq : (d, 2 
       omega
   rw [h1, hr1]
   norm_num
-
-omit [CharP K 2] in
-theorem pow_pow_eq_self (hK : Nat.card K = (2 ^ j) ^ 2) (c : K) : (c ^ 2 ^ j) ^ 2 ^ j = c := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  rw [← pow_mul, ← sq]
-  exact h
 
 theorem exists_conj_of_commute (hd : 3 ≤ d) (hj : 1 ≤ j) (hK : Nat.card K = (2 ^ j) ^ 2)
     {σ : K ≃+* K} (hσ : Odd (orderOf σ)) (hdq : (d, 2 ^ (j / orderOf σ)) ≠ (3, 2))
@@ -133,7 +126,7 @@ theorem exists_conj_of_commute (hd : 3 ≤ d) (hj : 1 ≤ j) (hK : Nat.card K = 
   have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
   obtain ⟨μ, B, hdesc⟩ := LinearFieldFix.exists_descend_of_map_eq_smul σ A c hmat
   have hBGU : B ∈ LargeEvenGUSet (Fin d) (fixF σ) (2 ^ (j / orderOf σ)) := by
-    refine mem_guSet_of_map (fixF σ).subtype (q := 2 ^ j) (fun b => ?_) (pow_pow_eq_self hK)
+    refine mem_guSet_of_map (fixF σ).subtype (q := 2 ^ j) (fun b => ?_) (pow_pow_frob_eq hK)
       (by omega) hAGU μ.ne_zero hdesc
     rw [map_pow]
     exact (fixF_pow hj hK σ hσ b).symm

@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15OffenderSplit
 import CFSG.CGT.PushingUpLit.CGT6.EmbHolTop
 import CFSG.LieType.Chevalley.E6GraphInvolutionForms
 import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -50,7 +52,7 @@ private theorem k891a94reduce_not_dvd_C {G : Type} [Group G] [Finite G] {D : Dat
     have hg' : g ∈ normalizer (D.M : Set G) := by
       rw [CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_self_normalizing D.M D.maxLocal]
       exact hg
-    exact hg_ne (UC6S846.mem_normalizer_iff_map_conj.1 hg')
+    exact hg_ne (sz32b_mem_normalizer_iff_map.1 hg')
   have hnd := IsStronglyPEmbedded.not_dvd_card_inf_conj hsp h_g_not_mem
   have hle : D.M.map (MulAut.conj g).toMonoidHom ⊓ centralizer (A : Set G) ≤
       D.M ⊓ D.M.map (MulAut.conj g).toMonoidHom := by
@@ -63,7 +65,7 @@ private theorem k891a94reduce_map_normal {G : Type} [Group G] [Finite G]
     M.map (MulAut.conj g).toMonoidHom ≤
       normalizer (L.map (MulAut.conj g).toMonoidHom : Set G) := by
   rintro x ⟨m, hm, rfl⟩
-  rw [UC6S846.mem_normalizer_iff_map_conj]
+  rw [sz32b_mem_normalizer_iff_map]
   rw [Subgroup.map_map]
   have h2 : (MulAut.conj ((MulEquiv.toMonoidHom (MulAut.conj g)) m)).toMonoidHom.comp
       (MulAut.conj g).toMonoidHom =
@@ -72,7 +74,7 @@ private theorem k891a94reduce_map_normal {G : Type} [Group G] [Finite G]
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   rw [h2, ← Subgroup.map_map]
-  rw [UC6S846.mem_normalizer_iff_map_conj.mp (h hm)]
+  rw [sz32b_mem_normalizer_iff_map.mp (h hm)]
 
 private theorem k891a94reduce_is3D4_bar2_map {G : Type} [Group G] [Finite G]
     {L : Subgroup G} {n : ℕ} {g : G} (hd4 : Is3D4 (Bar2 L) n) :
@@ -80,12 +82,6 @@ private theorem k891a94reduce_is3D4_bar2_map {G : Type} [Group G] [Finite G]
   have e : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
     Subgroup.equivMapOfInjective L (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
   exact CFSG.Blueprint.LieModel.of_mulEquiv (UC6S846.bar2Equiv e) hd4
-
-private theorem k891a94reduce_exists_order_three {G : Type} [Group G] [Finite G]
-    {A : Subgroup G} (hcard : Nat.card A = 3) : ∃ a ∈ A, orderOf a = 3 := by
-  have hdvd : 3 ∣ Nat.card ↥A := by rw [hcard]
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := ↥A) 3 (hp := ⟨Nat.prime_three⟩) hdvd
-  exact ⟨(a : G), a.2, by rw [Subgroup.orderOf_coe, ha]⟩
 
 private theorem k891a94reduce_dvd_bar2 {G : Type} [Group G] [Finite G]
     {L : Subgroup G} {p : ℕ} {g : G} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -112,13 +108,6 @@ private theorem k891a94reduce_dvd_bar2 {G : Type} [Group G] [Finite G]
   · exact h
   · exact absurd h hnot
 
-private theorem k891a94reduce_eq_zpowers {G : Type} [Group G] [Finite G] {A : Subgroup G} {a : G}
-    (hcard : Nat.card A = 3) (haA : a ∈ A) (haord : orderOf a = 3) :
-    A = Subgroup.zpowers a := by
-  exact (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr haA) (by
-    rw [Nat.card_zpowers, haord]
-    exact le_of_eq hcard)).symm
-
 private theorem k891a94reduce_alpha_exists {G : Type} [Group G] [Finite G]
     {L' A : Subgroup G} {p : ℕ} {a : G}
     (haA : a ∈ A) (haord : orderOf a = 3) (hA_card : Nat.card A = 3)
@@ -130,7 +119,7 @@ private theorem k891a94reduce_alpha_exists {G : Type} [Group G] [Finite G]
       R891Fix α = barImage L' (L' ⊓ centralizer (A : Set G)) ∧
       ¬ p ∣ Nat.card (↥(R891Fix α)) := by
   classical
-  have hA_eq : A = Subgroup.zpowers a := k891a94reduce_eq_zpowers hA_card haA haord
+  have hA_eq : A = Subgroup.zpowers a := eq_zpowers_of_mem_of_card hA_card haA haord
   have haL' : a ∈ normalizer (L' : Set G) :=
     hA_normalizes (by rw [hA_eq]; exact Subgroup.mem_zpowers a)
   let φ : MulAut ↥L' := Subgroup.normalizerMonoidHom (H := L') ⟨a, haL'⟩
@@ -230,7 +219,7 @@ private theorem k891a94reduce_not_isPGroup_two_of_le_pRank_three {X : Type} [Gro
     CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) (⊤ : Subgroup X)
   have hEcard' : 9 ≤ Nat.card E := by
     rw [hEcard]
-    simpa using pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 3) h
+    simpa using pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 3) h
   have hE_ne_bot : E ≠ ⊥ := by
     intro hbot
     rw [hbot] at hEcard'
@@ -392,18 +381,6 @@ private theorem k891a94reduce_cfg_nge2
   · intro h1; omega
   · exact Or.inl ⟨hn, rfl, hKperf, k891a94reduce_shape_transport hn e.symm hshape⟩
 
-private theorem k891a94reduce_opp_idem {G : Type} [Group G] (X : Subgroup G) :
-    Opp 2 (Opp 2 X) = Opp 2 X := by
-  apply le_antisymm
-  · rw [Opp, CFSG.RankThree.PartOne.pElementSubgroup]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro x ⟨hx, -⟩
-    exact hx
-  · rw [Opp, CFSG.RankThree.PartOne.pElementSubgroup]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro x ⟨hxX, hxord⟩
-    exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hxX, hxord⟩, hxord⟩
-
 private theorem k891a94reduce_r891Odd_normal {G : Type} [Group G] [Finite G] (K : Subgroup G) :
     ((R891Odd K).subgroupOf K).Normal := by
   have hle : R891Odd K ≤ K := by
@@ -411,7 +388,7 @@ private theorem k891a94reduce_r891Odd_normal {G : Type} [Group G] [Finite G] (K 
     exact (Subgroup.closure_le _).mpr (fun x hx => hx.1)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
   intro k hk
-  rw [UC6S846.mem_normalizer_iff_map_conj]
+  rw [sz32b_mem_normalizer_iff_map]
   rw [R891Odd, MonoidHom.map_closure]
   congr 1
   ext x
@@ -541,30 +518,6 @@ private theorem k891a94reduce_barImage_r891Odd {G : Type} [Group G] [Finite G]
         Subgroup.orderOf_coe (y ^ n), hn2]
       exact hm_odd
 
-private theorem k891a94reduce_extra_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {p n : ℕ} (h : IsExtraspecialExpP p n A) : IsExtraspecialExpP p n B := by
-  unfold IsExtraspecialExpP at h ⊢
-  obtain ⟨hcard, hexp, hcomm, hcenter⟩ := h
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv]; exact hcard
-  · rw [← Monoid.exponent_eq_of_mulEquiv e]; exact hexp
-  · have h1 : (commutator A).map e.toMonoidHom = commutator B := by
-      rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-        MonoidHom.range_eq_top.mpr e.surjective]
-      rfl
-    have h2 : (center A).map e.toMonoidHom = center B := Subgroup.map_center_eq e
-    rw [← h1, hcomm, h2]
-  · have hcard : Nat.card (center B) = Nat.card (center A) := by
-      rw [← Subgroup.map_center_eq e]
-      exact (Nat.card_congr
-        (Subgroup.equivMapOfInjective (center A) e.toMonoidHom e.injective).toEquiv).symm
-    rw [hcard]; exact hcenter
-
-private theorem k891a94reduce_e9_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : R891E9 A) : R891E9 B := by
-  obtain ⟨e'⟩ := h
-  exact ⟨e.symm.trans e'⟩
-
 private theorem k891a94reduce_isPGroup_three_of_shape {X : Type} [Group X] [Finite X]
     (h : IsExtraspecialExpP 3 1 X ∨ R891E9 X) : IsPGroup 3 X := by
   rcases h with h | h
@@ -616,16 +569,6 @@ private theorem k891a94reduce_eq_of_map_eq {P Q : Type} [Group P] [Group Q]
     rw [(inv_mul_eq_one.mp hbot).symm]
     exact hu
 
-private theorem k891a94reduce_commutator_subgroupOf {G : Type} [Group G]
-    {A B L' : Subgroup G} (hA : A ≤ L') (hB : B ≤ L') :
-    ⁅A, B⁆.subgroupOf L' = ⁅A.subgroupOf L', B.subgroupOf L'⁆ := by
-  have hcomm : ⁅A, B⁆ ≤ L' := Subgroup.commutator_le.mpr fun a ha b hb =>
-    L'.mul_mem (L'.mul_mem (L'.mul_mem (hA ha) (hB hb)) (L'.inv_mem (hA ha))) (L'.inv_mem (hB hb))
-  apply Subgroup.map_injective (Subgroup.subtype_injective L')
-  rw [Subgroup.subgroupOf_map_subtype, Subgroup.map_commutator,
-    Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_of_le_left hcomm, inf_of_le_left hA, inf_of_le_left hB]
-
 private theorem k891a94reduce_mem_pCoreOf {G : Type} [Group G] [Finite G]
     {L' K₀ : Subgroup G} (hK0 : K₀ ≤ L') {x : ↥L'} (hx : (x : G) ∈ K₀)
     (h2 : x ∈ CFSG.pCore 2 ↥L') : (x : G) ∈ pCoreOf 2 K₀ := by
@@ -639,7 +582,7 @@ private theorem k891a94reduce_mem_pCoreOf {G : Type} [Group G] [Finite G]
     show (⟨(x : G), hK0 hx⟩ : ↥L') ∈ CFSG.pCore 2 ↥L'
     simpa using h2
   exact Subgroup.mem_map_of_mem K₀.subtype
-    (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNn hNp hxN)
+    (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hNn hNp hxN)
 
 private theorem k891a94reduce_relIndex_map_of_ker {G Q : Type} [Group G] [Group Q]
     {L' K₀ W : Subgroup G} (f : ↥L' →* Q) (hW : W ≤ K₀) (hK0 : K₀ ≤ L')
@@ -801,12 +744,12 @@ private theorem k891a94reduce_cfg_none {G : Type} [Group G] [Finite G] {D : Data
     rw [show K₀ = R891Odd K from rfl, k891a94reduce_barImage_r891Odd hK_le_L', hbarK]
   have hK0N : (K₀.subgroupOf K).Normal := k891a94reduce_r891Odd_normal K
   have hK0_conj : ∀ k ∈ K, K₀.map (MulAut.conj k).toMonoidHom = K₀ := fun k hk =>
-    (UC6S846.mem_normalizer_iff_map_conj).mp
+    (sz32b_mem_normalizer_iff_map).mp
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hK0_le_K).mp hK0N hk)
   have hK_conj : ∀ k ∈ K, K.map (MulAut.conj k).toMonoidHom = K := fun k hk =>
-    (UC6S846.mem_normalizer_iff_map_conj).mp (K.le_normalizer hk)
+    (sz32b_mem_normalizer_iff_map).mp (K.le_normalizer hk)
   have hmapComm : barImage L' ⁅K₀, K⁆ = barImage L' K₀ := by
-    rw [barImage, k891a94reduce_commutator_subgroupOf hK0_le_L' hK_le_L',
+    rw [barImage, ggSubgroupOf_commutator hK0_le_L' hK_le_L',
       Subgroup.map_commutator]
     rw [show (K₀.subgroupOf L').map (QuotientGroup.mk' (CFSG.pCore 2 ↥L')) = barImage L' K₀
         from rfl,
@@ -877,8 +820,8 @@ private theorem k891a94reduce_cfg_none {G : Type} [Group G] [Finite G] {D : Data
   · intro _
     rfl
   · refine Or.inr ⟨hn, hcomm', ?_, ?_⟩
-    · exact hshape.imp (k891a94reduce_extra_of_mulEquiv e.symm)
-        (k891a94reduce_e9_of_mulEquiv e.symm)
+    · exact hshape.imp (k891xshape_extra_of_mulEquiv e.symm)
+        (R891E9.of_mulEquiv e.symm)
     · intro W hO hW h3 hall
       apply hnorm (barImage L' W)
       · rw [← hbarK0]
@@ -934,7 +877,7 @@ theorem s891_a94_reduce
       k891a94reduce_not_dvd_C hsp h893.normA.1 hMg_ne (hd.trans (Subgroup.card_dvd_of_le hle))
   have hA_normalizes : A ≤ normalizer (L' : Set G) :=
     hAg.trans (k891a94reduce_map_normal hbasic.normal)
-  obtain ⟨a, ha_mem, ha_order⟩ := k891a94reduce_exists_order_three hA.aOrder
+  obtain ⟨a, ha_mem, ha_order⟩ := exists_orderOf_three_of_card hA.aOrder
   have hp_dvd_bar2 : p ∣ Nat.card (Bar2 L') :=
     k891a94reduce_dvd_bar2 hp_prime hp_ne2 (h893.rank p hp_sig).1
   obtain ⟨α, hα_order, hα_fix, hα_notp⟩ :=

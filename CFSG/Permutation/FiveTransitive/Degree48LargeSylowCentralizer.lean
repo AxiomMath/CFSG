@@ -28,7 +28,7 @@ private theorem centralizer_card_dvd_power
   have htype := Degree48LargeSylowData.element_cycle_type P hcard h5 hp hfree u.val huP
   let C := Subgroup.centralizer (S : Set P)
   let g : Equiv.Perm X := u.val.val
-  have hsupport : g.support.card = (48 / p) * p := by
+  have hsupport : g.supportFinset.card = (48 / p) * p := by
     rw [← g.sum_cycleType,htype,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id]
   let f : C →* Equiv.Perm X := P.subtype.comp C.subtype
   let K := Subgroup.centralizer ({g} : Set (Equiv.Perm X))
@@ -37,10 +37,10 @@ private theorem centralizer_card_dvd_power
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     exact congrArg Subtype.val ((c.property u.val u.property).symm)
   let i : C →* K := f.codRestrict K hmem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (Degree28ThirteenCentralizer.centralizerToSupport g).comp i
-  let gSupport : Equiv.Perm g.support := g.subtypePerm (fun _ => g.apply_mem_support)
-  let L := Subgroup.centralizer ({gSupport} : Set (Equiv.Perm g.support))
+  let gSupport : Equiv.Perm g.supportFinset := g.subtypePerm (fun _ => g.apply_mem_supportFinset)
+  let L := Subgroup.centralizer ({gSupport} : Set (Equiv.Perm g.supportFinset))
   have hsupportMem : ∀ c : C, supportMap c ∈ L := by
     intro c
     apply Subgroup.mem_centralizer_singleton_iff.mpr
@@ -54,14 +54,14 @@ private theorem centralizer_card_dvd_power
     apply (injective_iff_map_eq_one _).mpr
     intro c hc
     have hcs : supportMap c = 1 := congrArg Subtype.val hc
-    have hfix : ∀ x ∈ g.support, c.val.val x = x := by
+    have hfix : ∀ x ∈ g.supportFinset, c.val.val x = x := by
       intro x hx
-      exact congrArg Subtype.val (DFunLike.congr_fun hcs (⟨x,hx⟩ : g.support))
-    have hsub : c.val.val.support ⊆ g.supportᶜ := by
+      exact congrArg Subtype.val (DFunLike.congr_fun hcs (⟨x,hx⟩ : g.supportFinset))
+    have hsub : c.val.val.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       apply Finset.mem_compl.mpr
-      exact fun hxg => Equiv.Perm.mem_support.mp hx (hfix x hxg)
-    have hsmall : c.val.val.support.card ≤ 4 := by
+      exact fun hxg => Equiv.Perm.mem_supportFinset_iff.mp hx (hfix x hxg)
+    have hsmall : c.val.val.supportFinset.card ≤ 4 := by
       have hle := Finset.card_le_card hsub
       rw [Finset.card_compl,hcard,hsupport] at hle
       rcases hp with rfl | rfl | rfl <;> omega
@@ -72,8 +72,8 @@ private theorem centralizer_card_dvd_power
     rw [hcard] at hb
     omega
   have hExtend : Equiv.Perm.ofSubtype gSupport = g :=
-    Equiv.Perm.ofSubtype_subtypePerm (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+    Equiv.Perm.ofSubtype_subtypePerm (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hSupportCycle : gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,hExtend]
   have hL : Nat.card L = (48 / p).factorial * p ^ (48 / p) := by
@@ -89,15 +89,15 @@ theorem remove_prime_powers
   intro q
   have hb := ((Nat.factorization_le_iff_dvd hn
     (mul_ne_zero (pow_ne_zero _ hp.ne_zero) hm)).mpr hd) q
-  rw [Nat.factorization_mul hp.ne_zero hm,Finsupp.add_apply]
+  rw [Nat.factorization_mul hp.ne_zero hm,add_apply]
   by_cases hq : q = p
   · subst q
     rw [hp.factorization,Finsupp.single_eq_same]
     omega
-  · rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm,Finsupp.add_apply,
-      Nat.factorization_pow,Finsupp.smul_apply,hp.factorization,Finsupp.single_apply] at hb
+  · rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm,add_apply,
+      Nat.factorization_pow,smul_apply,hp.factorization,Finsupp.single_apply] at hb
     rw [hp.factorization,Finsupp.single_apply]
-    simp only [Ne.symm hq,ite_false,smul_zero,zero_add] at hb ⊢
+    simp only [hq,ite_false,smul_zero,zero_add] at hb ⊢
     exact hb
 
 theorem centralizer_card_dvd

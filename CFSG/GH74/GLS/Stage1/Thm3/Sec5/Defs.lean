@@ -67,3 +67,19 @@ structure Ctr5 (G : Type) [Group G] [Finite G] (z : G) (S K₁ K₂ : Subgroup G
   xa : a * x = x * a
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec5
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec7.Cfg7
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm3.Sec5
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Subgroup G} {K₁ : Subgroup G}
+
+omit [Finite G] in
+public theorem S1_le_S : S1 S K₁ ≤ S := inf_le_left
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec7.Cfg7

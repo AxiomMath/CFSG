@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.U43Case
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
 
 public section
 
@@ -32,12 +33,6 @@ open CFSG.KLie.CT (andB notB)
 @[expose] noncomputable def cent5Q (n w t N : Nat) (Y : Nat → Nat) (c k : Nat) : Nat :=
   ((List.range N).filter fun i => commPt n w (Y i) c && commPt n w (Y i) (cpP n w t c) &&
     commPt n w (Y i) k && commPt n w (Y i) (cpP n w t k)).length
-
-theorem allN_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allN n f = allN n g := by
-  apply Bool.eq_iff_iff.mpr
-  rw [CFSG.KS.PK.allN_iff, CFSG.KS.PK.allN_iff]
-  exact ⟨fun H i hi => (h i hi) ▸ H i hi, fun H i hi => (h i hi).symm ▸ H i hi⟩
 
 theorem beq_fields {n w X Y : Nat} (hw : 0 < w) (hX : X >>> (n * w) = 0)
     (hY : Y >>> (n * w) = 0) :

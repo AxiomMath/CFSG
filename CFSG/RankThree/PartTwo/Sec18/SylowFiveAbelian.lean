@@ -78,7 +78,7 @@ theorem exists_pow_three_ne_one : ∃ t ∈ qOf P B, t ^ 3 ≠ 1 := by
   obtain ⟨α, -, z, hz, hez⟩ :=
     Sec13.exists_pow_mul_of_mem hS.isElemAbelian_plane hF.mem_one (hS.plane_eq_sup hF) he
   obtain ⟨γ, -, n, hn, hzn⟩ := Sec13.exists_pow_mul_of_mem
-    (CFSG.Open.isElemAbelian_zpowers (hS.pow_three_of_mem_plane hF.mem_zero))
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hS.pow_three_of_mem_plane hF.mem_zero))
     (Subgroup.mem_zpowers b₀) (sup_bot_eq _).symm hz
   rw [Subgroup.mem_bot] at hn
   rw [hn, mul_one] at hzn
@@ -113,8 +113,8 @@ theorem exists_pow_three_ne_one : ∃ t ∈ qOf P B, t ^ 3 ≠ 1 := by
       _ = 1 := by rw [hS.pow_three_of_mem_plane hF.mem_one, one_pow]
   have huvc : u * v = v * u := commutatorElement_eq_one_iff_mul_comm.mp huv
   have hUV : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers u ⊔ Subgroup.zpowers v) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers (hall u huQ))
-      (CFSG.Open.isElemAbelian_zpowers (hall v hvQ)) fun a ha b hb => by
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hall u huQ))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hall v hvQ)) fun a ha b hb => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact (Commute.zpow_zpow huvc i j).eq

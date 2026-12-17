@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentE6.MatD
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,17 +10,9 @@ namespace CFSG.StandardType.FF81.CentE6
 open scoped MatrixGroups
 open Matrix
 
-private theorem matAut_add_self (a : ZMod 2) : a + a = 0 := by
-  have h : ∀ b : ZMod 2, b + b = 0 := by decide
-  exact h a
-
-private theorem matAut_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  have h : ∀ b : ZMod 2, b = 0 ∨ b = 1 := by decide
-  exact h c
-
 private theorem matAut_add_self_eight (a b c d : ZMod 2) : a + b + c + d + a + b + c + d = 0 := by
   rw [show a + b + c + d + a + b + c + d = (a + b + c + d) + (a + b + c + d) by ring]
-  exact matAut_add_self _
+  exact two_add_self _
 
 private def matAut_succIdx (k : Fin 4) : Fin 6 := ⟨k.val + 1, by omega⟩
 
@@ -214,13 +207,13 @@ private theorem matAut_G_mul_G' (N M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : 
     simp [matAut_G_row0, matAut_G_row1, matAut_G_row2, matAut_G_row3, matAut_G_row4,
       matAut_G_row5, matAut_G'_row0, matAut_G'_row1, matAut_G'_row2, matAut_G'_row3,
       matAut_G'_row4, matAut_G'_row5, matAut_predIdx, e00, e01, e02, e03, e10, e11, e12, e13,
-      e20, e21, e22, e23, e30, e31, e32, e33, matAut_add_self, matAut_add_self_eight]
+      e20, e21, e22, e23, e30, e31, e32, e33, two_add_self, matAut_add_self_eight]
 
 private theorem matAut_G_det (N M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin 4 → ZMod 2)
     (hNM : N * M = 1) : (matAut_G N w w').det = 1 := by
   have h := congrArg Matrix.det (matAut_G_mul_G' N M w w' hNM)
   rw [Matrix.det_mul, Matrix.det_one] at h
-  rcases matAut_zero_or_one (matAut_G N w w').det with h0 | h1
+  rcases zmod2_cases (matAut_G N w w').det with h0 | h1
   · rw [h0, zero_mul] at h
     exact absurd h (by decide)
   · exact h1
@@ -293,7 +286,7 @@ private theorem matAut_x_mul_G (N : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin
   fin_cases i <;> fin_cases j <;>
     simp only [Matrix.mul_apply, Fin.sum_univ_six] <;>
     simp [matAut_x_row_zero, matAut_x_row_ne, matAut_G_row0, matAut_G_row1, matAut_G_row2,
-      matAut_G_row3, matAut_G_row4, matAut_G_row5, matAut_predIdx, matAut_add_self] <;>
+      matAut_G_row3, matAut_G_row4, matAut_G_row5, matAut_predIdx, two_add_self] <;>
     ring
 
 private theorem matAut_y_mul_G (N : Matrix (Fin 4) (Fin 4) (ZMod 2)) (w w' : Fin 4 → ZMod 2)
@@ -335,7 +328,7 @@ private theorem matAut_t_sq : matAut_t * matAut_t = 1 := by
   rw [Matrix.SpecialLinearGroup.coe_mul, matAut_t_coe, Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_six, Matrix.add_apply, Matrix.single, matAut_add_self]
+    simp [Matrix.mul_apply, Fin.sum_univ_six, Matrix.add_apply, Matrix.single, two_add_self]
 
 private theorem matAut_fix_t1 (α : ↥Sgrp →* ↥Sgrp) (hα : Function.Injective α)
     (h1 : ∀ x : ↥Sgrp, (x : SL(6, ZMod 2)) ∈ Sone → ((α x : ↥Sgrp) : SL(6, ZMod 2)) ∈ Sone)
@@ -365,20 +358,15 @@ private theorem matAut_fix_t1 (α : ↥Sgrp →* ↥Sgrp) (hα : Function.Inject
     rw [← hn, hmod, h1']
     simp
 
-private theorem matAut_elem_coe (i j : Fin 6) (hij : i ≠ j) :
-    ((elem i j : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
-      1 + Matrix.single i j 1 := by
-  rw [elem, dite_eq_right hij, Matrix.SpecialLinearGroup.transvection_coe]
-
 private theorem matAut_elem_coe_zero_succ (k : Fin 4) :
     ((elem 0 (matAut_succIdx k) : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
       1 + Matrix.single 0 (matAut_succIdx k) 1 :=
-  matAut_elem_coe 0 (matAut_succIdx k) (fun h => matAut_succIdx_ne_zero k h.symm)
+  elem_coe_of_ne 0 (matAut_succIdx k) (fun h => matAut_succIdx_ne_zero k h.symm)
 
 private theorem matAut_elem_coe_succ_five (k : Fin 4) :
     ((elem (matAut_succIdx k) 5 : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
       1 + Matrix.single (matAut_succIdx k) 5 1 :=
-  matAut_elem_coe (matAut_succIdx k) 5 (matAut_succIdx_ne_five k)
+  elem_coe_of_ne (matAut_succIdx k) 5 (matAut_succIdx_ne_five k)
 
 private theorem matAut_mat_mul_same (i : Fin 6) (hi0 : i ≠ 0) :
     (1 + Matrix.single (0 : Fin 6) i (1 : ZMod 2)) *

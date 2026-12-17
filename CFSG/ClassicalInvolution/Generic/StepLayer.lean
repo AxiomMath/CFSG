@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Balance.Layer
 public import CFSG.ClassicalInvolution.PerfectCase.Basic
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -40,32 +41,6 @@ theorem le_of_perfect_of_le_sup_odd [Finite G] {A S L : Subgroup G} [A.Normal]
   have hnt : Nontrivial (L.map π) := (Subgroup.nontrivial_iff_ne_bot _).mpr hbot
   exact Group.IsPerfect.not_isSolvable (L.map π) hsolvL
 
-theorem map_conj_eq_of_normal (N : Subgroup G) [N.Normal] (g : G) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (inferInstance : N.Normal).conj_mem y hy g
-  · intro hx
-    exact ⟨g⁻¹ * x * g, by simpa using (inferInstance : N.Normal).conj_mem x hx g⁻¹,
-      by simp [mul_assoc]⟩
-
-theorem fixedSubgroup_conj_eq_centralizer (z : G) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj z) = Subgroup.centralizer ({z} : Set G) := by
-  ext member
-  change z * member * z⁻¹ = member ↔ member ∈ Subgroup.centralizer ({z} : Set G)
-  constructor
-  · intro heq
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro s hs
-    rw [Set.mem_singleton_iff.mp hs]
-    calc z * member = (z * member * z⁻¹) * z := by group
-      _ = member * z := by rw [heq]
-  · intro hmem
-    have hc := Subgroup.mem_centralizer_iff.mp hmem z (Set.mem_singleton z)
-    rw [hc]
-    group
-
 theorem le_of_map_eq_of_le [Finite G] {Lc L₀ N : Subgroup G} [N.Normal]
     (hperf : Group.IsPerfect Lc)
     (hmap : L₀.map (QuotientGroup.mk' (componentClassificationOddCore G)) =
@@ -94,10 +69,10 @@ theorem IsClassicalMember.le_twoLayer (hLB : L2PrimeBalance) (hq : 4 ≤ p ^ f) 
     simp at hq
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by rw [GaloisField.card p f hf]; exact hq
   obtain ⟨e⟩ := h.nonempty_equiv
-  have hLC : L ≤ Subgroup.centralizer ({z} : Set Y) := isSubnormal_le h.subnormal
+  have hLC : L ≤ Subgroup.centralizer ({z} : Set Y) := IsSubnormal.le h.subnormal
   refine Balance.le_twoLayer_of_l2PrimeBalance hLB hA (by rw [hXz]; exact hLC)
     (by rw [hXz]; exact h.subnormal) h.perfect.commutator_eq_top ?_
-  exact Components.quasisimple_of_equiv e (isQuasisimple_specialLinearGroup_two h4)
+  exact Open.IsQuasisimple.of_mulEquiv e (isQuasisimple_specialLinearGroup_two h4)
 
 theorem twoLayer_le_layer_of_corefree (hO : classicalInvolutionOddCore Y = ⊥) :
     TwoLayer.subgroup Y ≤ Layer.subgroup Y :=
@@ -142,9 +117,9 @@ theorem IsClassicalMember.le_or_le_centralizer_of_component (hq : 4 ≤ p ^ f)
     exact (Subgroup.mem_centralizer_iff.mp hy x hx).symm
   set C : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hC
   have hder := FixedCommutingProduct.derived_fixed_of_cover T D hcomm hcover (MulAut.conj z)
-    (map_conj_eq_of_normal T z) (map_conj_eq_of_normal D z)
-  rw [fixedSubgroup_conj_eq_centralizer] at hder
-  have hLC : L ≤ C := isSubnormal_le hL.subnormal
+    (QuasiDihedralFusion.map_conj_eq_of_normal T z) (QuasiDihedralFusion.map_conj_eq_of_normal D z)
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hder
+  have hLC : L ≤ C := IsSubnormal.le hL.subnormal
   have hLperf : ⁅L, L⁆ = L := by
     have := hL.perfect
     exact Subgroup.commutator_eq_self
@@ -152,7 +127,7 @@ theorem IsClassicalMember.le_or_le_centralizer_of_component (hq : 4 ≤ p ^ f)
     hLperf ▸ ((Subgroup.commutator_mono hLC hLC).trans hder)
   have hLc := hL.subgroupOf p f hLC
   have hLcsub : IsSubnormal (L.subgroupOf C) ⊤ := by
-    have := isSubnormal_subgroupOf hL.subnormal C
+    have := LBalance.subnormal_subgroupOf hL.subnormal C
     rwa [Subgroup.subgroupOf_self] at this
   have hf : f ≠ 0 := by
     rintro rfl
@@ -161,7 +136,7 @@ theorem IsClassicalMember.le_or_le_centralizer_of_component (hq : 4 ≤ p ^ f)
   obtain ⟨e⟩ := hLc.nonempty_equiv
   have hLcq : CFSG.Open.IsQuasisimple
       (↥(L.subgroupOf C) ⧸ componentClassificationOddCore (L.subgroupOf C)) :=
-    Components.quasisimple_of_equiv e (isQuasisimple_specialLinearGroup_two h4)
+    Open.IsQuasisimple.of_mulEquiv e (isQuasisimple_specialLinearGroup_two h4)
   obtain ⟨L₀, hL₀le, hL₀, hmap⟩ := exists_isTwoComponent_le (L.subgroupOf C) hLcsub hLcq
   have hsubnormalOf : ∀ N : Subgroup C, N.Normal → IsSubnormal N ⊤ := fun N hN =>
     IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤)
@@ -231,7 +206,7 @@ theorem isQuasisimple_of_nonCommConnected (hLB : L2PrimeBalance) (hq : 4 ≤ p ^
     exact iSup₂_le fun M hM => hall ⟨M, hM⟩ (hconn.preconnected _ _)
   have hqs : CFSG.Open.IsQuasisimple T₀ := hT₀.2.2
   subst htop
-  exact Components.quasisimple_of_equiv Subgroup.topEquiv.symm hqs
+  exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm hqs
 
 end Connected
 

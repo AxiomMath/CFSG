@@ -11,6 +11,7 @@ import CFSG.RankThree.GF2n.Stroth80.HeringSec9RTwo
 import CFSG.LocalAnalysis.AGLEmbedding.TheoremZAux
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Line
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Schur
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -35,7 +36,7 @@ private theorem conjSubgroup_Vt_nn_eq (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     exact mem_conjSubgroup.mp hyY
   have hVt : conjSubgroup (g₀⁻¹ * y * g₀) (Vt M (LB M Q B) B Z t) =
       Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem (hYR hy'))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem (hYR hy'))
   calc conjSubgroup y (Vt M (LB M Q B) B Z nn)
       = conjSubgroup (g₀ * (g₀⁻¹ * y * g₀) * g₀⁻¹)
           (conjSubgroup g₀ (Vt M (LB M Q B) B Z t)) := by
@@ -86,7 +87,7 @@ private theorem Vt_nn_ne_of_K (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp
       conjSubgroup r (Vt M (LB M Q B) B Z t) := by
     rw [conjSubgroup_Vt_eq hrM (hc.conj_Z_eq hrM) e,
       show r * e * r⁻¹ = nn by rw [hedef]; group, hEq,
-      conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hrR)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hrR)]
   calc Vt M (LB M Q B) B Z e
       = conjSubgroup r⁻¹ (conjSubgroup r (Vt M (LB M Q B) B Z e)) := by
         rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
@@ -109,7 +110,7 @@ private theorem planeST_eq_conj (h34 : Stroth34Statement) (h311a : Stroth311aSta
   have hMxy : g₀ * (x * y) ∈ M := M.mul_mem hg₀ hxyM
   have hVxy : conjSubgroup (x * y) (Vt M (LB M Q B) B Z t) =
       Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hxyR)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hxyR)
   have hVg : conjSubgroup (g₀ * (x * y)) (Vt M (LB M Q B) B Z t) =
       conjSubgroup g₀ (Vt M (LB M Q B) B Z t) := by
     rw [conjSubgroup_mul, hVxy]
@@ -123,7 +124,7 @@ private theorem planeST_eq_conj (h34 : Stroth34Statement) (h311a : Stroth311aSta
           conjSubgroup (g₀ * (x * y)) (LB M Q B ⊓ X)⁆ ⊔ Z := by rw [hVg]
     _ = conjSubgroup (g₀ * (x * y))
           (⁅Vt M (LB M Q B) B Z t, LB M Q B ⊓ X⁆ ⊔ Z) := by
-        rw [conjSubgroup_sup', conjSubgroup_commutator, hc.conj_Z_eq hMxy]
+        rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_commutator, hc.conj_Z_eq hMxy]
     _ = conjSubgroup (g₀ * (x * y)) (Uline Z B Y) := by rw [hU]
     _ = conjSubgroup (g₀ * x) (Uline Z B Y) := by
         rw [show g₀ * (x * y) = (g₀ * x) * y by group,
@@ -161,7 +162,7 @@ private theorem exists_x_ne (h34 : Stroth34Statement) (h311a : Stroth311aStateme
       exact hUneZ (hZU.symm.trans hinf)
     · calc conjSubgroup (g₀ * x₁) Y = conjSubgroup g₀ (conjSubgroup x₁ Y) :=
             conjSubgroup_mul g₀ x₁ Y
-        _ = conjSubgroup g₀ Y := by rw [conjSubgroup_eq_self_iff.mpr (hXn hx₁)]
+        _ = conjSubgroup g₀ Y := by rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hXn hx₁)]
         _ = Y := hYg₀
   · refine ⟨1, X.one_mem, ?_, ?_⟩
     · simpa [conjSubgroup_one] using h0
@@ -205,7 +206,7 @@ theorem exists_conj_SY (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t
     exact hS2.map (MulAut.conj k⁻¹).toMonoidHom
   have hcardS : Nat.card ↥S' = Nat.card ↥S := by
     rw [hS'def]
-    exact card_conjSubgroup k⁻¹ S
+    exact natCard_conjSubgroup k⁻¹ S
   have hYrel : Q.relIndex Y = Nat.card Z * (Nat.card Z ^ 2 - 1) := by
     obtain ⟨hN, hmod⟩ := hYsl
     have := hN
@@ -248,19 +249,19 @@ private theorem inf_eq_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement
   have hYM : Y ≤ M := hYR.trans (Rt_le_M hc.LB_le_M t)
   have hVtInv : ∀ y ∈ Y, conjSubgroup y (Vt M (LB M Q B) B Z t) =
       Vt M (LB M Q B) B Z t :=
-    fun y hy => conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem (hYR hy))
+    fun y hy => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem (hYR hy))
   have hBrVt : conjSubgroup r B ≤ Vt M (LB M Q B) B Z t := by
     calc conjSubgroup r B ≤ conjSubgroup r (Vt M (LB M Q B) B Z t) :=
           Subgroup.map_mono (hc.B_le_Vt hs.mem)
       _ = Vt M (LB M Q B) B Z t :=
-          conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hrR)
+          LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hrR)
   have hnnL : nn ∈ conjSubgroup r (LB M Q B) := by
     simpa [hc.LB_conj hrM] using hnn.1
   have hBrVnn : conjSubgroup r B ≤ Vt M (LB M Q B) B Z nn :=
-    sec39_conjB_le_Vt hrM hnnL
+    aux_le_Vt hrM hnnL
   have hle : Uline Z (conjSubgroup r B) Y ≤
       Vt M (LB M Q B) B Z t ⊓ Vt M (LB M Q B) B Z nn := by
-    refine sup_le (le_inf sec39_Z_le_Vt sec39_Z_le_Vt) ?_
+    refine sup_le (le_inf aux_Z_le_Vt aux_Z_le_Vt) ?_
     refine iSup₂_le fun y hy => ?_
     refine le_inf ?_ ?_
     · calc conjSubgroup y (conjSubgroup r B)
@@ -304,10 +305,10 @@ private theorem inf_Z_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     calc Nat.card ↥(Uline Z (conjSubgroup r B) Y)
         = Nat.card ↥(conjSubgroup r (Uline Z B Y)) := by
           rw [uline_conj (hc.conj_Z_eq hrM) hYr]
-      _ = Nat.card ↥(Uline Z B Y) := card_conjSubgroup r (Uline Z B Y)
+      _ = Nat.card ↥(Uline Z B Y) := natCard_conjSubgroup r (Uline Z B Y)
       _ = Nat.card Z ^ 3 := hUcard
   have hPcard : Nat.card ↥(conjSubgroup (g₀ * x) (Uline Z B Y)) = Nat.card Z ^ 3 := by
-    rw [card_conjSubgroup, hUcard]
+    rw [natCard_conjSubgroup, hUcard]
   have hPirr : IsIrredModule Y (conjSubgroup (g₀ * x) (Uline Z B Y)) Z :=
     isIrredModule_conj (hR := hYgx) (hI := hc.conj_Z_eq hgxM) hUirr
   have hUAnorm : Y ≤ Subgroup.normalizer (Uline Z (conjSubgroup r B) Y : Set G) :=
@@ -331,8 +332,8 @@ private theorem inf_Z_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
       Uline Z (conjSubgroup r B) Y ⊓ conjSubgroup (g₀ * x) (Uline Z B Y) := by
     intro y hy
     rw [conjSubgroup_inf,
-      conjSubgroup_eq_self_iff.mpr (hUAnorm hy),
-      conjSubgroup_eq_self_iff.mpr (hPnorm hy)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hUAnorm hy),
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hPnorm hy)]
   rcases hPirr.2.2.2 (Uline Z (conjSubgroup r B) Y ⊓
       conjSubgroup (g₀ * x) (Uline Z B Y))
       (le_inf (Z_le_Uline Z (conjSubgroup r B) Y) hZP) inf_le_right hAinv with hA | hA
@@ -364,7 +365,7 @@ private theorem sup_eq_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement
   have hUV : Uline Z B Y ≤ Vt M (LB M Q B) B Z t :=
     sec96Line_of G M Q Z B hc n t hs X Y hsplit0
   have hcardVnn : Nat.card (Vt M (LB M Q B) B Z nn) = Nat.card Z ^ 5 := by
-    rw [← hVg₀, card_conjSubgroup, hs.card_V]
+    rw [← hVg₀, natCard_conjSubgroup, hs.card_V]
   obtain ⟨hUcard, -, -⟩ :=
     sec97LineNat_of h34 h311a G M Q Z B hc n t hs X Y hsplit0
   set P : Subgroup G := planeST M Q Z B X nn (g₀ * x * y) with hPdef
@@ -373,7 +374,7 @@ private theorem sup_eq_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement
     rw [hPdef]
     exact hInfZ
   have hxV : conjSubgroup x (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem (hXR hx))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem (hXR hx))
   have hgxV : conjSubgroup (g₀ * x) (Vt M (LB M Q B) B Z t) =
       Vt M (LB M Q B) B Z nn := by
     rw [conjSubgroup_mul, hxV, hVg₀]
@@ -394,12 +395,12 @@ private theorem sup_eq_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement
     calc Nat.card ↥(Uline Z (conjSubgroup r B) Y)
         = Nat.card ↥(conjSubgroup r (Uline Z B Y)) := by
           rw [uline_conj (hc.conj_Z_eq hrM) hYr]
-      _ = Nat.card ↥(Uline Z B Y) := card_conjSubgroup r (Uline Z B Y)
+      _ = Nat.card ↥(Uline Z B Y) := natCard_conjSubgroup r (Uline Z B Y)
       _ = Nat.card Z ^ 3 := hUcard
   have hPcard : Nat.card ↥P = Nat.card Z ^ 3 := by
-    rw [hPeq, card_conjSubgroup]
+    rw [hPeq, natCard_conjSubgroup]
     exact hUcard
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [hInfZ', hUAcard, hPcard] at hprod
   have hcardsup : Nat.card ↥(Uline Z (conjSubgroup r B) Y ⊔ P) = Nat.card Z ^ 5 := by
     apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := ↥Z))
@@ -423,7 +424,7 @@ private theorem pointT_eq_of (h34 : Stroth34Statement) (h311a : Stroth311aStatem
     exact h.symm
   unfold pointT
   rw [hP, ← hCQt, ← conjSubgroup_inf, uline_inf_CQt h34 h311a hc hs hsplit h4,
-    conjSubgroup_sup', hc.conj_Z_eq hgM]
+    Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hgM]
 
 theorem sec97K13_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {X Y : Subgroup G}
@@ -452,7 +453,7 @@ theorem sec97K13_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hgM : g₀ * x * y ∈ M :=
     M.mul_mem hgxM (hc.Rt_le_M t (hYR hyY))
   have hYg : conjSubgroup (g₀ * x * y) Y = Y := by
-    rw [conjSubgroup_mul, conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hyY),
+    rw [conjSubgroup_mul, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hyY),
       hYgx]
   have hPeq : planeST M Q Z B X nn (g₀ * x * y) =
       conjSubgroup (g₀ * x) (Uline Z B Y) :=
@@ -462,7 +463,7 @@ theorem sec97K13_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     rw [hPeq, conjSubgroup_mul (g₀ * x) y (Uline Z B Y)]
     rw [conj_Uline hc hYM hyY]
   have hcardVnn : Nat.card (Vt M (LB M Q B) B Z nn) = Nat.card Z ^ 5 := by
-    rw [← hVg₀, card_conjSubgroup, hs.card_V]
+    rw [← hVg₀, natCard_conjSubgroup, hs.card_V]
   have hInf : Vt M (LB M Q B) B Z t ⊓ Vt M (LB M Q B) B Z nn =
       Uline Z (conjSubgroup r B) Y :=
     inf_eq_of h34 h311a hc hs hsplit0 hr hnn hVnnInv hcardVnn hVnn_ne

@@ -37,7 +37,7 @@ private theorem fixCount_le_of_orderOf_five {j : ↥CFSG.Sporadic.Co1Schreier.GA
     (hj : orderOf j = 5) :
     TabMFive.fixCount ((j : GL (Fin 24) (ZMod 2)) : Matrix (Fin 24) (Fin 24) (ZMod 2)) ≤
       2 ^ 8 := by
-  obtain ⟨c, hc⟩ := TabCo1.tabCo1_census Certificates.certificate13670 j hj
+  obtain ⟨c, hc⟩ := TabCo1.tabCo1_census CertificateChecks.KernelCo1FiveK.globalOK_eq_true j hj
   have hconj : TabMFive.fixCount
       (((c * j * c⁻¹ : ↥CFSG.Sporadic.Co1Schreier.GA) : GL (Fin 24) (ZMod 2)) :
         Matrix (Fin 24) (Fin 24) (ZMod 2)) =

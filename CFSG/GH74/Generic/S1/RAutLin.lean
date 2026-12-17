@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLine
 public import CFSG.GH74.Generic.Front.InvolutionLA
 public import CFSG.GH74.L5U5.ModelsBasic
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,18 +46,11 @@ theorem slGraph_sq (n : ℕ) :
 
 
 
-theorem ringChar_ne_two_of_mod_four [Finite F] (hF : Nat.card F % 4 = 3) : ringChar F ≠ 2 := by
-  have := Fintype.ofFinite F
-  intro h
-  have h1 := (FiniteField.even_card_iff_char_two (F := F)).1 h
-  rw [Fintype.card_eq_nat_card] at h1
-  omega
-
 theorem exists_pow_four_of_isSquare [Finite F] (hF : Nat.card F % 4 = 3) {x : F} (hx : x ≠ 0)
     (hsq : IsSquare x) : ∃ ν : F, ν ≠ 0 ∧ ν ^ 4 = x := by
   classical
   have := Fintype.ofFinite F
-  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_mod_four hF
+  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_card_mod hF
   have hx1 : x ^ (Fintype.card F / 2) = 1 := (FiniteField.isSquare_iff hchar hx).1 hsq
   rw [Fintype.card_eq_nat_card] at hx1
   obtain ⟨t, ht⟩ : ∃ t, Nat.card F = 4 * t + 3 := ⟨Nat.card F / 4, by omega⟩
@@ -173,19 +168,6 @@ noncomputable def rWSub (n : ℕ) (F : Type) [Field F] : Subgroup (MulAut (proje
         _ = _ := hδc' B⁻¹
 
 
-theorem rconj_pow_mem {R : Type*} [Group R] (W : Subgroup R) (g : R)
-    (hg : ∀ w ∈ W, g * w * g⁻¹ ∈ W) :
-    ∀ (k : ℕ) (w : R), w ∈ W → g ^ k * w * (g ^ k)⁻¹ ∈ W := by
-  intro k
-  induction k with
-  | zero => intro w hw; simpa using hw
-  | succ k ih =>
-    intro w hw
-    have := hg _ (ih w hw)
-    have e : g ^ (k + 1) * w * (g ^ (k + 1))⁻¹ = g * (g ^ k * w * (g ^ k)⁻¹) * g⁻¹ := by
-      rw [pow_succ', _root_.mul_inv_rev]; group
-    rw [e]; exact this
-
 theorem rmul_pow_mem {R : Type*} [Group R] (W : Subgroup R) (g : R)
     (hg : ∀ w ∈ W, g * w * g⁻¹ ∈ W) (w : R) (hw : w ∈ W) (k : ℕ) :
     ∃ w' ∈ W, (w * g) ^ k = w' * g ^ k := by
@@ -290,10 +272,6 @@ theorem aut2_lin_form [Finite F] (hF : Nat.card F % 4 = 3) (β : MulAut SL(4, F)
 
 
 
-theorem rblk4_transpose (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y)ᵀ = blk4 Xᵀ Yᵀ := by
-  rw [blk4_eq_reindex, blk4_eq_reindex]
-  simp [Matrix.coe_reindexAlgEquiv, Matrix.fromBlocks_transpose]
-
 @[expose] def J2mat : Matrix (Fin 2) (Fin 2) F := !![0, 1; -1, 0]
 
 theorem J2mat_transpose : (J2mat : Matrix (Fin 2) (Fin 2) F)ᵀ = -J2mat := by
@@ -365,7 +343,7 @@ theorem slGraph_Jsl : CatalogueBGraphForm.slGraphAut 4 F (Jsl : SL(4, F)) = Jsl 
   apply Subtype.ext
   rw [CatalogueBGraphForm.slGraphAut_matrix, Jsl_inv, Matrix.SpecialLinearGroup.coe_mul, Jsl_val]
   simp only [rNegOne]
-  rw [Matrix.mul_neg, Matrix.mul_one, Matrix.transpose_neg, rblk4_transpose, J2mat_transpose,
+  rw [Matrix.mul_neg, Matrix.mul_one, Matrix.transpose_neg, ClassicalInvolution.Q3.TA3.TwinFr.blk4_transpose, J2mat_transpose,
     ← blk4_neg, neg_neg]
 
 @[expose] def tauJ (F : Type) [Field F] : MulAut SL(4, F) :=
@@ -430,7 +408,7 @@ theorem blkSL4_inj {A B A' B' : SL(2, F)} (h : blkSL4 A B = blkSL4 A' B') : A = 
 
 theorem blkSL4_fix (A B : SL(2, F)) : tauJ F (blkSL4 A B) = blkSL4 A B := by
   apply tauJ_fix
-  rw [blkSL4_val, rblk4_transpose, blk4_mul, blk4_mul, mul_J2mat_mul_transpose,
+  rw [blkSL4_val, ClassicalInvolution.Q3.TA3.TwinFr.blk4_transpose, blk4_mul, blk4_mul, mul_J2mat_mul_transpose,
     mul_J2mat_mul_transpose, A.det_coe, B.det_coe]
   simp only [one_smul]
 

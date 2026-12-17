@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.RingTheory.WittVector.IsPoly
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.GH74.Generic.BProg.B2
 namespace GenLocL3NFLin
 
 open Module Module.End Matrix
-
-theorem isPrimitiveRoot_neg_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :
-    IsPrimitiveRoot (-1 : F) 2 := by
-  have hne : (-1 : F) ≠ 1 := by
-    intro h
-    apply h2
-    linear_combination -h
-  refine ⟨by norm_num, fun l hl => ?_⟩
-  have := (neg_one_pow_eq_one_iff_even hne).1 hl
-  exact even_iff_two_dvd.1 this
 
 theorem exists_orthogonal_common_eigenbasis {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) {B : LinearMap.BilinForm F V} (hB : LinearMap.IsSymm B)

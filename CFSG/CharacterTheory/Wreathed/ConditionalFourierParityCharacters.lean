@@ -13,19 +13,6 @@ open CFSG.TwoRankLowerBound.Helpers
 
 variable {G : Type} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
 
-theorem blocksInnerProduct_basis_character (l m : basis.index) :
-    BlocksInnerProduct (basis.representation l).character (basis.representation m).character =
-      if l = m then 1 else 0 := by
-  have hm : (basis.representation m).character ∈ BlocksVChar G := by
-    rw [blocksVChar_eq_virtualCharacters, Submodule.mem_toAddSubgroup]
-    exact character_mem_virtualCharacters _
-  rw [blocksInnerProduct_eq_characterPairing _ hm,
-    characterPairing_irreducible _ _ (basis.irreducible l) (basis.irreducible m)]
-  by_cases h : l = m
-  · subst h
-    simp
-  · rw [ite_eq_right fun h' => h (basis.distinct h'), ite_eq_right h]
-
 @[expose] noncomputable def basisDegree (ψ : basis.index) : ℤ :=
   Module.finrank ℂ (basis.representation ψ).vector
 

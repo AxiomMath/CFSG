@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -15,7 +14,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -36,14 +34,6 @@ variable {G : Type} [Group G]
 theorem conjSubgroup_conjSubgroup_inv (A : Subgroup G) (g : G) :
     conjSubgroup (conjSubgroup A g) g⁻¹ = A := by
   rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
-
-theorem conjSubgroup_eq_bot_iff {A : Subgroup G} {g : G} : conjSubgroup A g = ⊥ ↔ A = ⊥ := by
-  constructor
-  · intro h
-    rw [← conjSubgroup_conjSubgroup_inv A g, h]
-    exact Subgroup.map_bot _
-  · rintro rfl
-    exact Subgroup.map_bot _
 
 @[expose] noncomputable def rMV (M V : Subgroup G) : ℕ∞ :=
   ⨅ U ∈ {U : Subgroup G | U ≤ V ∧ ¬ centralizer (U : Set G) ≤ M}, (E3.mQuot V U : ℕ∞)
@@ -70,7 +60,7 @@ theorem rMV_eq_rParam_of_inCalV [Finite G] (D : Data G) {V : Subgroup G} (hV : I
 
 theorem oFirst_swap (n : ℕ) (M V₀ V : Subgroup G) (g : G) :
     OFirst n (conjSubgroup M g) (conjSubgroup V₀ g) (conjSubgroup V g) g⁻¹ ↔ ODual n M V₀ V g := by
-  simp only [OFirst, ODual, conjSubgroup_conjSubgroup_inv, ne_eq, conjSubgroup_eq_bot_iff]
+  simp only [OFirst, ODual, conjSubgroup_conjSubgroup_inv, ne_eq, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff]
 
 @[expose] def InCalO (n : ℕ) (M V₀ V : Subgroup G) (g : G) : Prop :=
   OFirst n M V₀ V g ∧ ODual n M V₀ V g
@@ -197,3 +187,28 @@ theorem commElt_le_commutator (W : Subgroup G) (t : G) :
   ((M.subgroupOf H).normalCore).map H.subtype
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open Subgroup
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_mQuot_eq_rMV (D : Data G) {V : Subgroup G}
+    (hne : ∃ U : Subgroup G, U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M) :
+    ∃ U : Subgroup G, U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M ∧
+      (E3.mQuot V U : ℕ∞) = rMV D.M V := by
+  classical
+  set S : Set (Subgroup G) := {U | U ≤ V ∧ ¬ Subgroup.centralizer (U : Set G) ≤ D.M} with hSdef
+  obtain ⟨U, hUS, hmin⟩ :=
+    Set.exists_min_image S (fun U => (E3.mQuot V U : ℕ∞)) (Set.toFinite S) hne
+  refine ⟨U, hUS.1, hUS.2, ?_⟩
+  unfold rMV
+  refine le_antisymm ?_ ?_
+  · exact le_iInf₂ fun U' hU' => hmin U' hU'
+  · exact iInf₂_le U hUS
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

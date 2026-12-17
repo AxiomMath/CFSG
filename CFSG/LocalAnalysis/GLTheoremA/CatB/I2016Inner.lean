@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,24 +18,18 @@ variable {Q : Type} [Group Q] [Finite Q]
   H.comap (MulAut.conj : Q →* MulAut Q)
 
 omit [Finite Q] in
-theorem conj_apply_eq (α : MulAut Q) (q : Q) :
-    MulAut.conj (α q) = α * MulAut.conj q * α⁻¹ := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
-omit [Finite Q] in
 theorem innerPre_map_eq {H : Subgroup (MulAut Q)} (α : MulAut Q)
     (hα : ∀ h, h ∈ H ↔ α * h * α⁻¹ ∈ H) :
     (innerPre H).map α.toMonoidHom = innerPre H := by
   apply le_antisymm
   · rintro _ ⟨q, hq, rfl⟩
     show MulAut.conj (α q) ∈ H
-    rw [conj_apply_eq]
+    rw [StandardType.conj_apply_mulAut]
     exact (hα _).1 hq
   · intro q hq
     refine ⟨α⁻¹ q, ?_, by simp⟩
     show MulAut.conj (α⁻¹ q) ∈ H
-    rw [conj_apply_eq]
+    rw [StandardType.conj_apply_mulAut]
     apply (hα _).2
     have hq' : MulAut.conj q ∈ H := hq
     convert hq' using 1
@@ -146,7 +141,7 @@ theorem pQuot_mulEquiv_of_surjective {X Y : Type} [Group X] [Group Y] [Finite X]
   have : (CFSG.pPrimeCore p X).Normal := Subgroup.sSup_normal _ fun _ hN => hN.1
   have : (CFSG.pPrimeCore p Y).Normal := Subgroup.sSup_normal _ fun _ hN => hN.1
   have himg : (CFSG.pPrimeCore p X).map f ≤ CFSG.pPrimeCore p Y := by
-    apply CFSG.le_pPrimeCore_of_normal_coprime
+    apply ComponentInitial.le_pPrimeCore
     · exact (inferInstance : (CFSG.pPrimeCore p X).Normal).map f hf
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ f) CFSG.pPrimeCore_coprime_card
   set M : Subgroup X := (CFSG.pPrimeCore p Y).comap f with hMdef
@@ -182,7 +177,7 @@ theorem pQuot_mulEquiv_of_surjective {X Y : Type} [Group X] [Group Y] [Finite X]
     rw [← h]
     exact Nat.coprime_mul_iff_right.2 ⟨hK, CFSG.pPrimeCore_coprime_card⟩
   have hpre : M ≤ CFSG.pPrimeCore p X :=
-    CFSG.le_pPrimeCore_of_normal_coprime
+    ComponentInitial.le_pPrimeCore
       ((inferInstance : (CFSG.pPrimeCore p Y).Normal).comap f) hcopM
   have heq : CFSG.pPrimeCore p X = M := by
     apply le_antisymm

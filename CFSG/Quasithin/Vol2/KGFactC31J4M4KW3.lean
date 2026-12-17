@@ -10,9 +10,6 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Quasithin
 open CFSG.Quasithin.KGC31.J4
 open scoped Matrix
 
-theorem chkKW_true : chkKW () = true :=
-  Certificates.certificate7253.2
-
 @[expose] noncomputable def gJ : G₀ := wordProd baseJ gWord
 
 @[expose] noncomputable def kwRow (k : ℕ) : Row := toRow (kwVecs.getD k V2.zero).toVec

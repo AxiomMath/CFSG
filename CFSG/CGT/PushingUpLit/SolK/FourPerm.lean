@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.PermFour
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -177,7 +178,7 @@ theorem card_eq_four (h : FourGroup I N) (hI : I.card = 4) (hN : N ≠ ⊥) : Na
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc's
     obtain ⟨hc'a, hc'b, hc'c⟩ := hc's
     have hτ : cyc a c c' ∈ altOn I :=
-      cyc_mem_altOn_of_mem haI hcI hc'I (Ne.symm hca) (Ne.symm hc'a) (Ne.symm hc'c)
+      BHS6.cyc_mem_altOn haI hcI hc'I (Ne.symm hca) (Ne.symm hc'a) (Ne.symm hc'c)
     have hu' : cyc a c c' * u * (cyc a c c')⁻¹ ∈ N := h.norm _ hτ u hu
     have hne1 : cyc a c c' * u * (cyc a c c')⁻¹ ≠ 1 := by
       intro h'
@@ -227,7 +228,7 @@ theorem apart (h : FourGroup I N) (hI : I.card = 4) {σ σ' : Perm (Fin d)} (hσ
   intro hsa
   have hρ : σ'⁻¹ * σ ∈ N := N.mul_mem (N.inv_mem hσ') hσ
   have hρa : (σ'⁻¹ * σ) a = a := by
-    rw [Perm.mul_apply, hsa, perm_inv_apply_self]
+    rw [Perm.mul_apply, hsa, bk_inv_apply]
   by_cases hρ1 : σ'⁻¹ * σ = 1
   · exact hne (by simpa using (inv_mul_eq_one.1 hρ1).symm)
   · exact h.free hI hρ hρ1 a ha hρa

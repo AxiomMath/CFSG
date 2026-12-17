@@ -26,14 +26,6 @@ theorem excWeyl_conj_rootDiagUnit
   rw [weylTuple_zetaVec] at h
   simpa only [ExcSplitRootGen.excWeyl, ExcSplitRootGen.excRefl] using h
 
-private theorem rootChar_zetaVec_eq_one_iff {τ : Tag} {K : Type} [Field K] {p : ℕ} [NeZero p]
-    {ζ : Kˣ} (hζo : orderOf ζ = p) (hζ : ζ ^ p = 1) (x : Fin τ.rank → ZMod p)
-    (β : Fin τ.rank → ℤ) :
-    rootChar (zetaVec ζ hζ x) β = 1 ↔ ∑ j, (β j : ZMod p) * x j = 0 := by
-  rw [show zetaVec ζ hζ x = fun i => ζ ^ (x i).val from funext (zetaVec_apply ζ hζ x)]
-  exact CFSG.RankThree.PartOne.KLR.rootChar_zetaPow_eq_one_iff_charVal
-    (hζo ▸ IsPrimitiveRoot.orderOf ζ) x β
-
 private theorem familyKernel_zetaVec_of_mem {τ : Tag} {K : Type} [Field K] {p : ℕ}
     [NeZero p] {ζ : Kˣ} (hζo : orderOf ζ = p) (hζ : ζ ^ p = 1)
     {V : Set (Fin τ.rank → ZMod p)} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
@@ -51,15 +43,15 @@ private theorem familyKernel_zetaVec_of_mem {τ : Tag} {K : Type} [Field K] {p :
         ∑ j, (β j : ZMod p) * x j = 0 := by
       intro x hxV hx
       have h := hβ1 ⟨x, hxV, hx⟩
-      rwa [rootChar_zetaVec_eq_one_iff hζo hζ x β] at h
+      rwa [ExcSplitRootGen.rootChar_zetaVec_eq_one_iff hζo hζ x β] at h
     exact hroot β hβ hzero
   · intro hβ
     rcases hβ with h | h
     · rw [h]
-      exact ⟨hα, fun x => (rootChar_zetaVec_eq_one_iff hζo hζ x.1 α).2 x.2.2⟩
+      exact ⟨hα, fun x => (ExcSplitRootGen.rootChar_zetaVec_eq_one_iff hζo hζ x.1 α).2 x.2.2⟩
     · rw [h]
       refine ⟨IsRoot.neg hα, fun x =>
-        (rootChar_zetaVec_eq_one_iff hζo hζ x.1 (-α)).2 ?_⟩
+        (ExcSplitRootGen.rootChar_zetaVec_eq_one_iff hζo hζ x.1 (-α)).2 ?_⟩
       have hx := x.2.2
       simp only [Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, hx, neg_zero]
 
@@ -120,11 +112,11 @@ private theorem excComp_le_comap_centralizer_rootDiagUnit
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
     rcases hβ with h | h
     · rw [h]
-      exact ⟨hα, (rootChar_zetaVec_eq_one_iff hζo hζ s.1 α).2 hsum⟩
+      exact ⟨hα, (ExcSplitRootGen.rootChar_zetaVec_eq_one_iff hζo hζ s.1 α).2 hsum⟩
     · rw [h]
       refine ⟨IsRoot.neg hα, ?_⟩
       have hα1 : rootChar (zetaVec ζ hζ s.1) α = 1 :=
-        (rootChar_zetaVec_eq_one_iff hζo hζ s.1 α).2 hsum
+        (ExcSplitRootGen.rootChar_zetaVec_eq_one_iff hζo hζ s.1 α).2 hsum
       have hadd := rootChar_add (zetaVec ζ hζ s.1) (-α) α
       rw [neg_add_cancel, rootChar_zero, hα1, mul_one] at hadd
       simpa using hadd.symm

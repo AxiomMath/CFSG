@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFieldComponent
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionGenericSetting
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,25 +19,11 @@ section Conjugate
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff_mul_mul_inv_mem {L : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate L g ↔ g * x * g⁻¹ ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    have h : g * ((MulAut.conj g⁻¹).toMonoidHom l) * g⁻¹ = l := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rw [h]
-    exact hl
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem mem_normalizer_conjugate_of_conj_mem {L : Subgroup G} {g y : G}
     (h : g * y * g⁻¹ ∈ normalizer (L : Set G)) : y ∈ normalizer (CFSG.conjugate L g : Set G) := by
   rw [mem_normalizer_iff] at h ⊢
   intro x
-  rw [mem_conjugate_iff_mul_mul_inv_mem, mem_conjugate_iff_mul_mul_inv_mem, h (g * x * g⁻¹)]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h (g * x * g⁻¹)]
   constructor <;> intro hx <;> convert hx using 1 <;> group
 
 theorem centralizer_conj_le_normalizer_conjugate {L : Subgroup G} {t : G}
@@ -65,7 +53,7 @@ theorem perfectCore_inf_centralizer_conj_eq (hset : StandardSetting G L)
     (ht : orderOf t = 2) (g : G) :
     perfectCore (L ⊓ centralizer ({g⁻¹ * t * g} : Set G)) =
       perfectCore (CFSG.conjugate L g ⊓ centralizer ({t} : Set G)) := by
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hL'g : CFSG.conjugate L g ≤ centralizer ({g⁻¹ * t * g} : Set G) :=
     EPilot.conjugate_le_centralizer_conj htC g
   apply le_antisymm
@@ -94,8 +82,8 @@ variable {G : Type*} [Group G] {L : Subgroup G} {X : Type*} [Group X]
 
 @[expose] noncomputable def conjugateToSelf (L : Subgroup G) (g : G) :
     CFSG.conjugate L g ≃* L where
-  toFun x := ⟨g * x * g⁻¹, mem_conjugate_iff_mul_mul_inv_mem.1 x.2⟩
-  invFun l := ⟨g⁻¹ * l * g, EPilot.conj_mem_conjugate l.2 g⟩
+  toFun x := ⟨g * x * g⁻¹, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 x.2⟩
+  invFun l := ⟨g⁻¹ * l * g, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc l.2 g⟩
   left_inv x := Subtype.ext (by simp only; group)
   right_inv l := Subtype.ext (by simp only; group)
   map_mul' x y := Subtype.ext (by simp only [Subgroup.coe_mul]; group)

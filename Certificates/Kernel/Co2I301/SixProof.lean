@@ -29,7 +29,7 @@ theorem card_G6 : Nat.card G6 = 1451520 := by
   exact card_sixChain
 
 theorem r7_TG {h : ℕ} (hh : h < 4) : R7 (TG h) (tgP h) := by
-  rw [beq_true (allN_spec tg_ok h hh)]
+  rw [Nat.eq_of_beq_eq_true (allN_spec tg_ok h hh)]
   exact r7_wP (fun g hg => r7_PI hg) (fun g hg => r7_PII hg) _ (tw_ok h hh)
 
 theorem tgP_mem {h : ℕ} (hh : h < 4) : tgP h ∈ G6 :=
@@ -63,7 +63,7 @@ theorem t_mem : ∀ j < 512, ∃ t ∈ T6, R7 (cd (TR j)) t :=
 
 theorem t_cover : ∀ c ∈ T6, ∃ j < 512, R7 (cd (TR j)) c := by
   have key := closure_subset_of_mul (M := {c | ∃ j < 512, R7 (cd (TR j)) c})
-    (S := {t | ∃ h < 4, tgP h = t}) ⟨511, by norm_num, by rw [beq_true troot]; exact r7_idc⟩
+    (S := {t | ∃ h < 4, tgP h = t}) ⟨511, by norm_num, by rw [Nat.eq_of_beq_eq_true troot]; exact r7_idc⟩
     (by
       rintro m ⟨j, hj, hm⟩ _ ⟨h, hh, rfl⟩
       obtain ⟨ht, hc⟩ := (t_spec hj).2.2.2.1 h hh

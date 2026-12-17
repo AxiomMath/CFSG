@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidCore
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -113,7 +115,7 @@ theorem fix_of_levLift (hker : θ.ker = center ↥A) {γ : MulAut ↥A} {α : Mu
     have hza := hz a ha
     have hzb := hz b hb
     rw [e, map_commutatorElement, hγz a ha, hγz b hb]
-    exact commutatorElement_mul_mul_of_commute' (mem_center_iff.mp hza _).symm
+    exact comm_mul_comm (mem_center_iff.mp hza _).symm
       (mem_center_iff.mp hzb _).symm (mem_center_iff.mp hzb _)
   obtain ⟨y, hy, hyl⟩ := hF hl
   have hy' : y = ⟨l, levLift_le hl⟩ := Subtype.ext hyl

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.CGT.Foote82.Proof511
 open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_eq_zero' (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem neg_eq_self' (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, add_self_eq_zero']
 
 theorem sub_mem_of_mem_closure {W : Submodule (ZMod 2) V} {S : Set (GLV V)}
     (hS : ∀ s ∈ S, ∀ v : V, s v - v ∈ W) {h : GLV V} (hh : h ∈ Subgroup.closure S) (v : V) :
@@ -117,7 +113,7 @@ theorem false_of_thirteen_dvd_orderOf {W : Submodule (ZMod 2) V}
     rw [pow_two, mul_apply_eq_comp]
     show x (x v) = v
     have : x (x v) = (x v - v) + x v := by rw [← hw, sub_add_cancel]
-    rw [this, sub_add_eq_add_sub, add_self_eq_zero', zero_sub, neg_eq_self']
+    rw [this, sub_add_eq_add_sub, add_self_V, zero_sub, neg_V]
   have := orderOf_dvd_of_pow_eq_one hx2
   rw [hx13] at this
   norm_num at this

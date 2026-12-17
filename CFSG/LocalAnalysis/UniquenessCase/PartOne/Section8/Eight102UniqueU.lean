@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Transpo
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KFacts
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -17,17 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd rhoL)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem map_conj_eq_self_of_mem {M : Subgroup G} {g : G} (hg : g ∈ M) :
-    M.map (MulAut.conj g).toMonoidHom = M := by
-  ext x
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa using M.mul_mem (M.mul_mem hg hm) (M.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, M.mul_mem (M.mul_mem (M.inv_mem hg) hx) hg, ?_⟩
-    simp [mul_assoc]
 
 private theorem exists_conj_centralizer_of_le {M S X : Subgroup G} {r : ℕ} [Fact r.Prime]
     (hS : IsSylowOf r S M) {g : G} (hXg : X ≤ M.map (MulAut.conj g).toMonoidHom)
@@ -69,7 +59,7 @@ theorem mem_uniqueSet_of_centralizer_le {M S X : Subgroup G} {r q : ℕ} (hr : r
   have : Fact r.Prime := ⟨hr⟩
   refine ⟨hXS.trans hS.le, fun g hXg => ?_⟩
   by_contra hne
-  have hgM : g ∉ M := fun hg => hne (map_conj_eq_self_of_mem hg)
+  have hgM : g ∉ M := fun hg => hne (ggRCS_map_conj_eq_of_mem hg)
   apply hqM.2.2 g hgM
   obtain ⟨c, hcMg, hcX⟩ := exists_conj_centralizer_of_le hS hXg hXS
   have hy' : c * y * c⁻¹ ∈ M ⊓ M.map (MulAut.conj g).toMonoidHom :=
@@ -112,7 +102,7 @@ private theorem rhoL_mem_barImage {L P S : Subgroup G} (hP : IsSylowOf 3 P L)
   rintro α ⟨g, hg, rfl⟩ s hs
   obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hs
   refine uc22p21c_mem_barImage.2 ⟨Subgroup.normalizerMonoidHom L g m, ?_, rfl⟩
-  rw [UC6S846.rhoL_mk_coe]
+  rw [actN_mk_coe]
   exact conj_mem_of_isSylowOf hP hS hSN hPS (Subgroup.mem_subgroupOf.mp hg) hm
 
 omit [Finite G] in
@@ -139,7 +129,7 @@ private theorem exists_centralizing_lift {L S : Subgroup G} {q : ℕ} (hq : q.Pr
       QuotientGroup.mk x) :
     ∃ y ∈ L, orderOf y = q ∧ y ∈ centralizer (S : Set G) := by
   have : Fact q.Prime := ⟨hq⟩
-  have hN := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hN := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   have hA : IsPGroup q (zpowers (x : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hxq, pow_one])
   have hcomm : ∀ e ∈ S, ∀ a ∈ zpowers (x : G), e * a * e⁻¹ * a⁻¹ ∈ pCoreOf 2 L := by

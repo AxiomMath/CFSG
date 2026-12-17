@@ -37,22 +37,6 @@ theorem map_eq_of_forall_mem {Y : Type} [Group Y] (σ : Y ≃* Y) (hσ2 : ∀ y,
   rintro _ ⟨y, hy, rfl⟩
   exact h y hy
 
-theorem conjSub_map_equiv {A B : Type} [Group A] [Group B] (ι : A ≃* B) (k : A)
-    (S : Subgroup A) :
-    conjSub (ι k) (S.map ι.toMonoidHom) =
-      (S.map (MulAut.conj k).toMonoidHom).map ι.toMonoidHom := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem charOf_comp_equiv {r m : ℕ} (e : Fin r ≃ Fin m) (v : Fin m → ZMod 2) (γ : Fin r → ℤ) :
-    charOf (v ∘ e) γ = ∑ i, ((γ ∘ e.symm) i : ZMod 2) * v i := by
-  unfold charOf
-  rw [← Equiv.sum_comp e (fun j : Fin m => ((γ ∘ e.symm) j : ZMod 2) * v j)]
-  simp
-
 end TypeEPattern
 
 section Toral
@@ -211,7 +195,7 @@ theorem ETCtx.toralNormal_plus {m : ℕ} (hm : 5 ≤ m) (hm3 : 3 ≤ m)
         (plusDatum m (GaloisField p f) hm3).rootGroup (-(γ ∘ e.symm))).map
           (MulAut.conj k₀).toMonoidHom).map ι.toMonoidHom := by
     rw [hG₁, hG₂, ← Subgroup.map_sup]
-    exact TypeEPattern.conjSub_map_equiv ι k₀ _
+    exact Gaps.conjSub_map_equiv ι k₀ _
   have himg : (conjSub (ι k₀) ((modelUniv .POmegaPlus m p f Fact.out).D.rootGroup γ ⊔
       (modelUniv .POmegaPlus m p f Fact.out).D.rootGroup (-γ))).map c.d.ψ =
       (((plusDatum m (GaloisField p f) hm3).rootGroup (γ ∘ e.symm) ⊔
@@ -220,7 +204,7 @@ theorem ETCtx.toralNormal_plus {m : ℕ} (hm : 5 ≤ m) (hm3 : 3 ≤ m)
     rw [hRG, Subgroup.map_map]
   rw [himg]
   refine ⟨hnorm, hfix.trans ?_⟩
-  rw [TypeEPattern.charOf_comp_equiv]
+  rw [Gaps.charOf_comp_equiv]
 
 end Toral
 

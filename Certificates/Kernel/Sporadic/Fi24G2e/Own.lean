@@ -78,11 +78,11 @@ theorem letter_own :
       τ (g0 g) = (τ (wp q))⁻¹ * uT * τ (wp q) := by
     intro q Mq g hg hq h1 h2
     have hw := wordMul_τ cn_one q hq
-    rw [eq_of_beq h1, mt_one, Matrix.mul_one] at hw
+    rw [Nat.eq_of_beq_eq_true h1, mt_one, Matrix.mul_one] at hw
     have e : uT * τ (wp q) = τ (wp q) * τ (g0 g) := by
       apply Units.ext
       rw [Units.val_mul, Units.val_mul, uT_val, ← hw.2, τ_g0 hg]
-      rw [← (mul_mt (cn_LG (g := 0) (by norm_num)) hw.1).2, eq_of_beq h2,
+      rw [← (mul_mt (cn_LG (g := 0) (by norm_num)) hw.1).2, Nat.eq_of_beq_eq_true h2,
         (mul_mt hw.1 (cn_LG hg)).2]
     rw [mul_assoc, e]
     group

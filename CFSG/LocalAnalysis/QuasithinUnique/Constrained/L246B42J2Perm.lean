@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Engine
 public import CFSG.Sporadic.SmallOddCore.J2
+import Certificates.Kernel.LocalQT.SV.C4127
 
 public section
 
@@ -19,7 +20,7 @@ theorem j2Gen0_eq : j2Gen 0 = permOfArr 315 j2A0A := by simp [j2Gen, j2StrongPer
 theorem j2Gen1_eq : j2Gen 1 = permOfArr 315 j2A1A := by simp [j2Gen, j2StrongPerm, j2A1A]
 
 theorem pRep_j2A0P : PRep 315 j2A0P (j2Gen 0) := by
-  have h := rep_permOfArr j2_perm_check.1
+  have h := rep_permOfArr KD.LQT.C4127.perm.1
   refine ⟨?_, ?_⟩
   · rw [j2Gen0_eq]
     exact h.1
@@ -27,7 +28,7 @@ theorem pRep_j2A0P : PRep 315 j2A0P (j2Gen 0) := by
     exact h.2
 
 theorem pRep_j2A1P : PRep 315 j2A1P (j2Gen 1) := by
-  have h := rep_permOfArr j2_perm_check.2.1
+  have h := rep_permOfArr KD.LQT.C4127.perm.2.1
   refine ⟨?_, ?_⟩
   · rw [j2Gen1_eq]
     exact h.1
@@ -61,10 +62,6 @@ theorem pRep_j2SP {k : ℕ} (hk : permOK 315 (j2CentTbl k) = true) :
 theorem j2S_le_R
     : j2S ≤ j2R := ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial.1
 
-theorem card_j2R
-    : Nat.card j2R = 1209600 :=
-  ctuc_j2_normalizing_involution_permutation_model.2.2.2.2.2.2.2.2.1
-
 theorem j2_normal
     : ∀ x ∈ j2R, ∀ p ∈ j2P, x * p * x⁻¹ ∈ j2P := by
   intro x hx p hp
@@ -93,19 +90,19 @@ theorem regIn_j2SylGens
   intro r hr
   simp only [j2SylGens, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 1 (by simp)), pRep_j2SP (j2_perm_check.2.2 1 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 2 (by simp)), pRep_j2SP (j2_perm_check.2.2 2 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 3 (by simp)), pRep_j2SP (j2_perm_check.2.2 3 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 4 (by simp)), pRep_j2SP (j2_perm_check.2.2 4 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 5 (by simp)), pRep_j2SP (j2_perm_check.2.2 5 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 6 (by simp)), pRep_j2SP (j2_perm_check.2.2 6 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 7 (by simp)), pRep_j2SP (j2_perm_check.2.2 7 (by simp))⟩
-  · exact ⟨_, j2S_le_R (j2SylGens_mem 8 (by simp)), pRep_j2SP (j2_perm_check.2.2 8 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 1 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 1 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 2 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 2 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 3 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 3 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 4 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 4 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 5 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 5 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 6 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 6 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 7 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 7 (by simp))⟩
+  · exact ⟨_, j2S_le_R (j2SylGens_mem 8 (by simp)), pRep_j2SP (KD.LQT.C4127.perm.2.2 8 (by simp))⟩
 
 theorem j2_rank_R
     : ∀ B : Subgroup ↥j2R, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
     (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 4 :=
-  sylVerify_sound (N := 256) (a := 8) (m := 4725) (by norm_num) (by rw [card_j2R]; norm_num)
+  sylVerify_sound (N := 256) (a := 8) (m := 4725) (by norm_num) (by rw [KD.J2Five.card_j2R]; norm_num)
     (by decide) regIn_j2SylGens j2_syl_check
 
 theorem gen_of_check
@@ -150,14 +147,14 @@ theorem j2_gen4
   have cert : GenSet j2P 4 {tp 315 r.rep} := by
     rcases rows_cases r hr with hrep | hrep | hrep
     · rw [hrep] at hsq ⊢
-      exact gen_of_check (pRep_j2TP (j2_perm_check.2.2 9 (by simp)) hsq) (by decide)
-        j2_row0_check
+      exact gen_of_check (pRep_j2TP (KD.LQT.C4127.perm.2.2 9 (by simp)) hsq) (by decide)
+        KD.LQT.C4127.row0
     · rw [hrep] at hsq ⊢
-      exact gen_of_check (pRep_j2TP (j2_perm_check.2.2 17 (by simp)) hsq) (by decide)
-        j2_row1_check
+      exact gen_of_check (pRep_j2TP (KD.LQT.C4127.perm.2.2 17 (by simp)) hsq) (by decide)
+        KD.LQT.C4127.row1
     · rw [hrep] at hsq ⊢
-      exact gen_of_check (pRep_j2TP (j2_perm_check.2.2 31 (by simp)) hsq) (by decide)
-        j2_row2_check
+      exact gen_of_check (pRep_j2TP (KD.LQT.C4127.perm.2.2 31 (by simp)) hsq) (by decide)
+        KD.LQT.C4127.row2
   refine GenSet.transfer (s := g⁻¹) (fun p hp => ?_) (fun p hp => ?_) (fun t' ht' => ?_) cert
   · have := j2P.mul_mem (j2P.mul_mem (j2P.inv_mem hg) hp) hg
     simpa [mul_assoc] using this
@@ -390,7 +387,7 @@ variable {E gp : ℕ → Equiv.Perm (Fin 315)} {Sy : Subgroup (Equiv.Perm (Fin 3
 theorem j2_mul_spec
     (hM : SylModel 315 256 8 j2R j2Par j2Lab j2Tab j2Al E gp Sy) :
     ∀ j < 256, ∀ i < 256, j2Mul i j < 256 ∧ E (j2Mul i j) = E i * E j := by
-  have h := j2_idx_check.1
+  have h := KD.LQT.C4127.idx.1
   simp only [j2MulOK, allLt_iff, Bool.and_eq_true, decide_eq_true_eq] at h
   intro j
   induction j using Nat.strong_induction_on with
@@ -416,7 +413,7 @@ theorem j2_mul_spec'
 theorem j2_inv_spec
     (hM : SylModel 315 256 8 j2R j2Par j2Lab j2Tab j2Al E gp Sy) :
     ∀ s < 256, j2Inv s < 256 ∧ E (j2Inv s) = (E s)⁻¹ := by
-  have h := j2_idx_check.2.1
+  have h := KD.LQT.C4127.idx.2.1
   simp only [j2InvOK, allLt_iff, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   intro s hs
   obtain ⟨hlt, h0⟩ := h s hs
@@ -426,7 +423,7 @@ theorem j2_inv_spec
   exact eq_inv_of_mul_eq_one_right h1.symm
 
 theorem j2_reps_spec : ∀ ab ∈ j2Reps, ab.1 < 256 ∧ ab.2 < 256 := by
-  have h := j2_idx_check.2.2.1
+  have h := KD.LQT.C4127.idx.2.2.1
   simp only [j2RepsOK, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
   intro ab hab
   obtain ⟨⟨⟨h1, h2⟩, -⟩, -⟩ := h ab hab
@@ -444,12 +441,12 @@ theorem j2_pair_genset
     (hM : SylModel 315 256 8 j2R j2Par j2Lab j2Tab j2Al E gp Sy)
     {e : ℕ × ℕ × List (List ℤ) × List (ℤ × ℤ)} (he : e ∈ j2PairData) :
     GenSet j2P 2 {E e.1, E e.2.1} := by
-  have hcert := List.all_eq_true.1 j2_pair_check e he
+  have hcert := List.all_eq_true.1 KD.LQT.C4127.pairs e he
   simp only [Bool.and_eq_true, beq_iff_eq] at hcert
   obtain ⟨hlen, hc⟩ := hcert
   have hrep : (e.1, e.2.1) ∈ j2Reps := List.mem_map.2 ⟨e, he, rfl⟩
   obtain ⟨ha, hb⟩ := j2_reps_spec _ hrep
-  have hall := j2_idx_check.2.2.1
+  have hall := KD.LQT.C4127.idx.2.2.1
   simp only [j2RepsOK, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hall
   obtain ⟨⟨-, hia⟩, hib⟩ := hall _ hrep
   have hsqa : E e.1 * E e.1 = 1 := j2_sq_of_isInv hM ha hia
@@ -482,7 +479,7 @@ theorem j2_good_genset
   obtain ⟨e, he, rfl⟩ := List.mem_map.1 hab
   have hrep : (e.1, e.2.1) ∈ j2Reps := List.mem_map.2 ⟨e, he, rfl⟩
   obtain ⟨ha, hb⟩ := j2_reps_spec _ hrep
-  have hall := j2_idx_check.2.2.1
+  have hall := KD.LQT.C4127.idx.2.2.1
   simp only [j2RepsOK, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hall
   obtain ⟨⟨-, hia⟩, hib⟩ := hall _ hrep
   have hsR : E s ∈ j2R := hSyR ((hM.mem_Sy _).2 ⟨s, hs, rfl⟩)
@@ -512,7 +509,7 @@ theorem j2_triple
     intro a b ha hb h
     apply hinj _ (hmul a ha b hb).1 _ (hmul b hb a ha).1
     rw [(hmul a ha b hb).2, (hmul b hb a ha).2, h]
-  have key := tripleOKF_spec (good := j2Good) j2_idx_check.2.2.2 hi hj hk (hinv hi hx2 hx1)
+  have key := tripleOKF_spec (good := j2Good) KD.LQT.C4127.idx.2.2.2 hi hj hk (hinv hi hx2 hx1)
     (hinv hj hy2 hy1) (hinv hk hz2 hz1) (fun h => hne1 (by rw [h])) (fun h => hne2 (by rw [h]))
     (fun h => hne3 (by rw [h, (hmul j hj k hk).2])) (fun h => hne4 (by rw [h]))
     (hcomm hi hj hxy) (hcomm hi hk hxz) (hcomm hj hk hyz)
@@ -537,7 +534,7 @@ theorem j2_genSub_R
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBR).toEquiv] at this
   by_cases h8 : 8 ≤ Nat.card B
   · obtain ⟨g, hgR, hg⟩ := exists_conj_mem_Sy (a := 8) (m := 4725) hM.Sy_le
-      (by rw [hM.card_Sy]; norm_num) (by rw [card_j2R]; norm_num) (by decide) hBR hsq
+      (by rw [hM.card_Sy]; norm_num) (by rw [KD.J2Five.card_j2R]; norm_num) (by decide) hBR hsq
     set B' : Subgroup (Equiv.Perm (Fin 315)) := B.map (MulAut.conj g).toMonoidHom with hB'
     have hB'Sy : ∀ x ∈ B', x ∈ Sy := by
       rintro _ ⟨b, hb, rfl⟩

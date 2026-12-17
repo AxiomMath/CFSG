@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.LRed6Hat
 public import CFSG.Quasithin.Background.SmithC27RCaseIOrd
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.MS93.FFGlue
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -27,7 +30,7 @@ theorem FFHyp.centralizer_eq_one (h : FFHyp X K) (hZ : Subgroup.center ↥K = �
     rw [← pow_mul, mul_comm, ← hkm, pow_orderOf_eq_one]
   have hodd : Odd (orderOf c) := Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hcm)
   obtain ⟨e, he⟩ := h.two c hcX
-  have hcK : c ∈ K := InternalSec.mem_of_pow_mem_of_odd he hodd
+  have hcK : c ∈ K := mem_of_pow_mem_of_odd he hodd
   have hcZ : (⟨c, hcK⟩ : ↥K) ∈ Subgroup.center ↥K := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -67,7 +70,7 @@ theorem conclusion_of_case1i
       hexcl _ (not_excludedOrder_ordA_two hn) hc⟩
   ·
     let e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+    have hn1 := one_le_of_card_field hF
     have hn2 : 2 ≤ n := by
       by_contra hlt
       rw [show n = 1 by omega] at hF
@@ -75,9 +78,9 @@ theorem conclusion_of_case1i
     exact ⟨Or.inr (Or.inr (Or.inl (Or.inl ⟨n, hn2, F, iF, fF, hF, π, hπ⟩))),
       hexcl _ (not_excludedOrder_ordBC_two hn1) (card_quot_of_equiv_statedSp hF hn2 e)⟩
   ·
-    have : CharP F 2 := FFC.charP_two_of_card_pow hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+    have hn1 := one_le_of_card_field hF
     have hn2 : 2 ≤ n := by
       by_contra hlt
       rw [show n = 1 by omega] at hF
@@ -87,7 +90,7 @@ theorem conclusion_of_case1i
   ·
     obtain ⟨F, iF, fF, hF, π, hπ⟩ := id hG2d
     have hF2 : Nat.card F = 2 := hF.trans (pow_one 2)
-    have : CharP F 2 := FFC.charP_two_of_card_pow hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
     obtain ⟨hT, hc⟩ := card_quot_of_equiv_g2Derived hF2 e
     have hG2' : G2NaturalDerived K (commV K) (fixV K ⊓ commV K) 1 := by
@@ -112,12 +115,12 @@ theorem conclusion_of_case1i
     ·
       obtain ⟨F', iF', fF', hF', π', hπ'⟩ := id hG2J
       have hF2' : Nat.card F' = 2 := hF'.trans (pow_one 2)
-      have : CharP F' 2 := FFC.charP_two_of_card_pow hF'
+      have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
       let eJ := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ'
       have hJcard : Nat.card (ffJ X) = 12096 := by
         rw [← Nat.card_congr eJ.toEquiv]
         show Nat.card ↥(quasithinG2 F') = _
-        rw [SmithC27.card_quasithinG2' hF', hF2']
+        rw [card_quasithinG2_1527d hF', hF2']
         norm_num
       have hXcard : Nat.card X ≤ 12096 :=
         card_le_of_b42TypeU33 h.le h.le_normalizer (h.centralizer_eq_one hT.1) hT
@@ -211,6 +214,6 @@ end Main
 theorem ms14AS_holds :
     MS14AS :=
   ms14AS_of B5.asB51_holds
-    (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+    (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
 
 end CFSG.Quasithin.MS93

@@ -5,19 +5,11 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.B1Normal
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.SetupOfLift
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.RankBound
 public import CFSG.Mathlib.GroupTheory.CoprimeInvariantSylowTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
 namespace CFSG.StandardType.FF81.PropOne
-
-private theorem odd_card_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, Odd (orderOf g)) : Odd (Nat.card G) := by
-  by_contra hodd
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hodd
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 hodd
-  have hgodd := h g
-  rw [hg] at hgodd
-  exact absurd hgodd (by decide)
 
 theorem odd_cen {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) : Odd (Nat.card ↥(cB b z)) := by

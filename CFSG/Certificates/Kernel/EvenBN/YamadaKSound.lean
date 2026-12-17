@@ -40,7 +40,7 @@ theorem decM_barK (A : Nat) : decM (barK A) = (decM A).map bar := by
   have hi := i.isLt
   have hj := j.isLt
   change f4 (ent (barK A) (5 * i.val + j.val)) = bar (f4 (ent A (5 * i.val + j.val)))
-  simp only [barK, strictN_app]
+  simp only [barK, KS.QMdlK.strictN_q]
   refine (congrArg f4 (ent_encF (f := fun t => ent BT (ent A t)) (fun t => ent_lt _ _) 25 0 _
     (by omega))).trans ?_
   rw [Nat.zero_add]
@@ -49,7 +49,7 @@ theorem decM_barK (A : Nat) : decM (barK A) = (decM A).map bar := by
 theorem chkL_of {N : Nat} : ∀ {L : List (Nat × Nat)}, (∀ p ∈ L, ent N p.1 = p.2) → chkL N L = true
   | [], _ => by
     unfold chkL
-    rw [strictB_app]
+    rw [C690.gcSB]
   | (k, v) :: L, h => by
     have ih := chkL_of (L := L) fun p hp => h p (List.mem_cons_of_mem _ hp)
     have e : Nat.beq (ent N k) v = true := by
@@ -59,7 +59,7 @@ theorem chkL_of {N : Nat} : ∀ {L : List (Nat × Nat)}, (∀ p ∈ L, ent N p.1
       rw [e]
       exact ih
     unfold chkL at h' ⊢
-    rw [strictB_app] at h' ⊢
+    rw [C690.gcSB] at h' ⊢
     exact h'
 
 theorem ent_of {N : Nat} {M : Matrix (Fin 5) (Fin 5) F4} (h : decM N = M) (i j : Fin 5) :
@@ -105,7 +105,7 @@ theorem t39_sound {a₁ b₁ a₂ a₃ a₄ b₄ : Nat} (ha₁ : a₁ < 4) (hb�
   intro h1 h4 hs
   have hS := decM_nfK a₁ b₁ a₂ a₃ a₄ b₄
   unfold t39 at h
-  rw [(vpK_iff ha₁ hb₁).2 h1, (vpK_iff ha₄ hb₄).2 h4, strictB_app] at h
+  rw [(vpK_iff ha₁ hb₁).2 h1, (vpK_iff ha₄ hb₄).2 h4, C690.gcSB] at h
   generalize nfK a₁ b₁ a₂ a₃ a₄ b₄ = S at h hS
   rw [← hS] at hs ⊢
   have hid : chkL (mulK S S) idL = true := chkL_id (by rw [decM_mulK, hs])
@@ -125,7 +125,7 @@ theorem w3101_sound {m S : Nat} (h : w3101 m S = true) : ∃ c₁ d₁ c₂ c₃
   unfold w3101 at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h4⟩, h⟩ := h
-  rw [strictB_app] at h
+  rw [C690.gcSB] at h
   refine ⟨g4 (dg m 5), g4 (dg m 4), g4 (dg m 3), g4 (dg m 2), g4 (dg m 1), g4 (dg m 0), (vpK_iff (hd 5) (hd 4)).1 h1, (vpK_iff (hd 1) (hd 0)).1 h4, ?_⟩
   rw [← decM_nfK, ← decM_mulK, ← decM_barK, Nat.eq_of_beq_eq_true h]
 
@@ -140,7 +140,7 @@ theorem t3101_sound {H : List (Nat × Nat)} {a₁ b₁ a₂ a₃ a₄ b₄ : Nat
   intro h1 h4 hs
   have hS := decM_nfK a₁ b₁ a₂ a₃ a₄ b₄
   unfold t3101 at h
-  rw [(vpK_iff ha₁ hb₁).2 h1, (vpK_iff ha₄ hb₄).2 h4, strictB_app] at h
+  rw [(vpK_iff ha₁ hb₁).2 h1, (vpK_iff ha₄ hb₄).2 h4, C690.gcSB] at h
   generalize nfK a₁ b₁ a₂ a₃ a₄ b₄ = S at h hS
   rw [← hS] at hs ⊢
   have hid : chkL (mulK S (barK S)) idL = true := chkL_id (by rw [decM_mulK, decM_barK, hs])

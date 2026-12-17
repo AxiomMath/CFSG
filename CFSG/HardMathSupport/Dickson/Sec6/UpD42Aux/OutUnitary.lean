@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.InnClassical
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.OutFixed
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -75,7 +76,7 @@ theorem not_upD42Pumpup_primeFormFieldHom {ℓ f n : ℕ} {K : Type} [Field K]
   · obtain ⟨rfl, hq2⟩ := hq0
     have hcard72 := card_primeFormP_three_two h₀ hq2
     have : Group.IsSolvable (primeFormP h₀ (idGram (fixSubfield σ) 3)) :=
-      CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two
+      AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo
         (by rw [hcard72])
     have : Group.IsSolvable ↥j.range :=
       Group.isSolvable_of_isSolvable_injective (f := eJ.symm.toMonoidHom) eJ.symm.injective
@@ -88,7 +89,7 @@ theorem not_upD42Pumpup_primeFormFieldHom {ℓ f n : ℕ} {K : Type} [Field K]
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hIJ)
     have : Group.IsPerfect ↥I := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hI)
     have : Nontrivial ↥I :=
-      (Subgroup.nontrivial_iff_ne_bot I).mpr (Lemma510Ns.glaPComponent_ne_bot hI)
+      (Subgroup.nontrivial_iff_ne_bot I).mpr (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hI)
     exact Group.IsPerfect.not_isSolvable ↥I inferInstance
   · have hs₀ := isSimpleGroup_primeFormP_one h₀ hn hq0
     have hsJ : IsSimpleGroup ↥j.range := eJ.symm.isSimpleGroup

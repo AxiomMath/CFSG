@@ -13,6 +13,7 @@ import CFSG.Blueprint.LieModelAPI
 import CFSG.GroupTheory.CoprimeFixedPointOrder
 import CFSG.RankThree.PartOne.KE.SuzukiFinal
 import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -124,7 +125,7 @@ theorem uc22r3g_false_of_ne {D : Data G} {Ch : Choice2011 G}
     (hninn : ¬ ∃ y ∈ L, ∀ x ∈ L, b * x * b⁻¹ * (y * x * y⁻¹)⁻¹ ∈ CFSG.Open.pCoreOf 2 D.M) :
     False := by
   obtain ⟨K, hne, hset, -⟩ := uc22s21ru4e_exists_second_member hc2 hL
-  have hq7 := PartTwo.s13_seven_le_of_dvd hm hq hqm
+  have hq7 := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm
   have hq2 : q ≠ 2 := by omega
   have hθ := uc22r3g_not_inner hL (center_eq_bot_of_isSz hL.2.2 hSz) hbL hninn
   obtain ⟨s, r, hs, hsn, hr, hrs, y, hyL, hyo, hyb⟩ := uc22r3g_exists_fixed_sz hL hSz hq hq2

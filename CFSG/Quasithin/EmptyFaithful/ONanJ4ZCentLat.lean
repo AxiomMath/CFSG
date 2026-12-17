@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Lat
 public import Certificates.Data.J4ZCent.Rho
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,12 +17,6 @@ open CFSG.QuasithinUnique.Vol2Native.A312L CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.Quasithin.J4M2 (Phi Phi_injective RN_enc_Phi range_Phi MbarP Tbar mem_Tbar_iff chkT_tGens
   tGens_closure_le_M22 phiRN)
 open scoped commutatorElement
-
-theorem solvable_of_card_two_three {X : Type*} [Group X] [Finite X] {a b : ℕ}
-    (h : Nat.card X = 2 ^ a * 3 ^ b) : Group.IsSolvable X := by
-  let _ : Fintype X := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 section M22
 
@@ -37,7 +35,7 @@ theorem perfect_overgroups_M22 {Λ : Subgroup (Equiv.Perm (Fin 22))}
     rw [cert.card_t (rawIsEnc 22) hcl hsz]
     rfl
   have hTsolv : Group.IsSolvable (Subgroup.closure {g | g ∈ cert.tGens}) :=
-    solvable_of_card_two_three (a := 7) (b := 0) (by rw [hTcard]; norm_num)
+    QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 7) (b := 0) (by rw [hTcard]; norm_num)
   have hYM : Λ ⊔ Subgroup.closure {g | g ∈ cert.tGens} ≤
       Subgroup.closure {g | g ∈ cert.mGens} := by
     rw [mGens_closure]
@@ -53,18 +51,18 @@ theorem perfect_overgroups_M22 {Λ : Subgroup (Equiv.Perm (Fin 22))}
     fun hs => hne (eq_bot_of_perfect_of_le_solvable hs le_sup_left hperf)
   have hprod : ∀ p ∈ Λ ⊔ Subgroup.closure {g | g ∈ cert.tGens},
       ∃ n ∈ Λ, ∃ k ∈ Subgroup.closure {g | g ∈ cert.tGens}, p = n * k :=
-    fun p hp => (mem_sup_iff_of_conj hT).1 hp
+    fun p hp => (mem_sup_iff_of_normalizes hT).1 hp
   interval_cases j
   · exfalso
     apply hsolv
     have h128 : cert.sizes.getD 0 0 = 128 := rfl
     rw [h128] at hcardY
-    exact solvable_of_card_two_three (a := 7) (b := 0) (by rw [hcardY]; norm_num)
+    exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 7) (b := 0) (by rw [hcardY]; norm_num)
   · exfalso
     apply hsolv
     have h384 : cert.sizes.getD 1 0 = 384 := rfl
     rw [h384] at hcardY
-    exact solvable_of_card_two_three (a := 7) (b := 1) (by rw [hcardY]; norm_num)
+    exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 7) (b := 1) (by rw [hcardY]; norm_num)
   ·
     have h1920 : cert.sizes.getD 2 0 = 1920 := rfl
     rw [h1920] at hcardY
@@ -90,7 +88,7 @@ theorem perfect_overgroups_M22 {Λ : Subgroup (Equiv.Perm (Fin 22))}
     have hcomm : ⁅Λ ⊔ Subgroup.closure {g | g ∈ cert.tGens},
         Λ ⊔ Subgroup.closure {g | g ∈ cert.tGens}⁆ ≤ Subgroup.closure {g | g ∈ p5Gens} := by
       rw [hYL]
-      exact commutator_le_of_card_eq_two_mul hAL (by rw [← hYL, hcardY, hAcard])
+      exact commutator_le_of_card_two_mul hAL (by rw [← hYL, hcardY, hAcard])
     have hΛA : Λ ≤ Subgroup.closure {g | g ∈ p5Gens} :=
       calc Λ = ⁅Λ, Λ⁆ := hperf.symm
         _ ≤ ⁅Λ ⊔ Subgroup.closure {g | g ∈ cert.tGens},
@@ -160,7 +158,7 @@ theorem perfect_overgroups_M22 {Λ : Subgroup (Equiv.Perm (Fin 22))}
     apply hsolv
     have h384 : cert.sizes.getD 5 0 = 384 := rfl
     rw [h384] at hcardY
-    exact solvable_of_card_two_three (a := 7) (b := 1) (by rw [hcardY]; norm_num)
+    exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 7) (b := 1) (by rw [hcardY]; norm_num)
 
 end M22
 

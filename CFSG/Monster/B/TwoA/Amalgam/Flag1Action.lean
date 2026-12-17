@@ -105,10 +105,6 @@ theorem mem_sigmaAct_iff {S : Submodule F4 V6} {g : SUh} {ε : ZMod 2} {v : V6} 
   rw [← SetLike.mem_coe, coe_sigmaAct]
   rfl
 
-theorem sigmaAct_sigmaAct_inv (S : Submodule F4 V6) (x : SigmaU6) :
-    sigmaAct (sigmaAct S x) x⁻¹ = S := by
-  rw [← sigmaAct_mul, mul_inv_cancel, sigmaAct_one]
-
 theorem sigmaAct_inv_sigmaAct (S : Submodule F4 V6) (x : SigmaU6) :
     sigmaAct (sigmaAct S x⁻¹) x = S := by
   rw [← sigmaAct_mul, inv_mul_cancel, sigmaAct_one]
@@ -123,12 +119,12 @@ theorem sigmaAct_le_iff {S S' : Submodule F4 V6} (x : SigmaU6) :
     sigmaAct S x ≤ sigmaAct S' x ↔ S ≤ S' := by
   refine ⟨fun h => ?_, fun h => sigmaAct_mono h x⟩
   have := sigmaAct_mono h x⁻¹
-  rwa [sigmaAct_sigmaAct_inv, sigmaAct_sigmaAct_inv] at this
+  rwa [Unitary.sigmaAct_inv_cancel, Unitary.sigmaAct_inv_cancel] at this
 
 theorem sigmaAct_left_injective (x : SigmaU6) : Function.Injective fun S => sigmaAct S x := by
   intro S S' h
   have := congrArg (fun P => sigmaAct P x⁻¹) h
-  simpa only [sigmaAct_sigmaAct_inv] using this
+  simpa only [Unitary.sigmaAct_inv_cancel] using this
 
 theorem sigmaAct_inf (S S' : Submodule F4 V6) (x : SigmaU6) :
     sigmaAct (S ⊓ S') x = sigmaAct S x ⊓ sigmaAct S' x := by
@@ -184,7 +180,7 @@ theorem UIso.mono {d : ℕ} {S T : Submodule F4 V6} (hT : ∀ s ∈ T, ∀ t ∈
   inv_mem' {x} hx := by
     change sigmaAct S x⁻¹ = S
     conv_lhs => rw [← show sigmaAct S x = S from hx]
-    exact sigmaAct_sigmaAct_inv S x
+    exact Unitary.sigmaAct_inv_cancel S x
 
 theorem mem_sigStab {S : Submodule F4 V6} {x : SigmaU6} : x ∈ sigStab S ↔ sigmaAct S x = S :=
   Iff.rfl
@@ -366,9 +362,9 @@ theorem exists_SUh_flag {R H T : Submodule F4 V6} (hR : UIso 1 R) (hH : UIso 2 H
       sigmaAct Tsp (suElt g) = T := by
   obtain ⟨v₂, hv₂0, hRv⟩ := exists_eq_span_singleton_of_finrank_eq_one hR.1
   obtain ⟨v₁, hv₁H, hv₁R⟩ :=
-    IsConcreteLE.exists_of_lt (lt_of_finrank hRH (by rw [hR.1, hH.1]; omega))
+    exists_mem_notMem_of_lt (lt_of_finrank hRH (by rw [hR.1, hH.1]; omega))
   obtain ⟨v₀, hv₀T, hv₀H⟩ :=
-    IsConcreteLE.exists_of_lt (lt_of_finrank hHT (by rw [hH.1, hT.1]; omega))
+    exists_mem_notMem_of_lt (lt_of_finrank hHT (by rw [hH.1, hT.1]; omega))
   have hHv : H = Submodule.span F4 {v₁, v₂} := by
     rw [Submodule.span_insert, sup_comm, ← hRv]
     exact (sup_span_singleton_eq hRH (by rw [hR.1, hH.1]) hv₁H hv₁R).symm
@@ -409,7 +405,7 @@ theorem exists_pair_of_two {H : Submodule F4 V6} (hH : finrank F4 H = 2) :
     ∃ v w : V6, H = Submodule.span F4 {v, w} ∧ LinearIndependent F4 ![v, w] := by
   obtain ⟨w, hw0, hwH, hw1⟩ := exists_one_le (by rw [hH]; norm_num)
   have hle : Submodule.span F4 {w} ≤ H := (Submodule.span_singleton_le_iff_mem _ _).2 hwH
-  obtain ⟨v, hvH, hvw⟩ := IsConcreteLE.exists_of_lt (lt_of_finrank hle (by rw [hw1, hH]; norm_num))
+  obtain ⟨v, hvH, hvw⟩ := exists_mem_notMem_of_lt (lt_of_finrank hle (by rw [hw1, hH]; norm_num))
   have hHv : H = Submodule.span F4 {v, w} := by
     rw [Submodule.span_insert, sup_comm]
     exact (sup_span_singleton_eq hle (by rw [hw1, hH]) hvH hvw).symm
@@ -492,7 +488,7 @@ theorem exists_flag_of_one {R : Submodule F4 V6} (hR : UIso 1 R) :
 theorem exists_flag_of_one_three {R T : Submodule F4 V6} (hR : UIso 1 R) (hT : UIso 3 T)
     (hRT : R ≤ T) : ∃ H : Submodule F4 V6, UIso 2 H ∧ R ≤ H ∧ H ≤ T := by
   obtain ⟨v, hv0, hRv⟩ := exists_eq_span_singleton_of_finrank_eq_one hR.1
-  obtain ⟨w, hwT, hwR⟩ := IsConcreteLE.exists_of_lt (lt_of_finrank hRT (by rw [hR.1, hT.1]; omega))
+  obtain ⟨w, hwT, hwR⟩ := exists_mem_notMem_of_lt (lt_of_finrank hRT (by rw [hR.1, hT.1]; omega))
   have hvT : v ∈ T := hRT (hRv ▸ Submodule.mem_span_singleton_self v)
   have hli : LinearIndependent F4 ![v, w] := by
     rw [LinearIndependent.pair_iff' hv0]

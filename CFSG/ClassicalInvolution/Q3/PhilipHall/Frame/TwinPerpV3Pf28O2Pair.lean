@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
 public import CFSG.ClassicalInvolution.Asc77.WP2Defs
 public import CFSG.ClassicalInvolution.Asc77.WP3Layer
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,18 +49,6 @@ theorem oddCoreIn_le_centralizer_of_inO2 {z u : G} (h : InO2C u z) :
   calc n * u = (n * u * n⁻¹ * u⁻¹) * u * n := by group
     _ = u * n := by rw [key]; group
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq {K : Type} [Group K] (x : K) :
-    Subgroup.centralizer (Subgroup.zpowers x : Set K) = Subgroup.centralizer ({x} : Set K) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h x (Subgroup.mem_zpowers x)
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (Commute.zpow_left (show Commute x g from h) k).eq
-
 theorem oddCoreIn_le_oddCoreIn_of_inO2 {z u : G} (hz2 : IsPGroup 2 (Subgroup.zpowers z))
     (hzu : z * u = u * z) (hA : InO2C u z) (hB : InO2C z u) :
     oddCoreIn (Subgroup.centralizer ({z} : Set G)) ≤ oddCoreIn (Subgroup.centralizer ({u} : Set G)) := by
@@ -89,7 +80,7 @@ theorem oddCoreIn_le_oddCoreIn_of_inO2 {z u : G} (hz2 : IsPGroup 2 (Subgroup.zpo
     · intro x y hxy
       exact Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hxy))
   have hcent := GroupTheory.SteinbergBS.centralizer_map_mk'_eq (p := 2) (N := O) hOnd hQ
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hcent
+  rw [MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at hcent
   set N' : Subgroup ↥H := N.subgroupOf H with hN'
   set Nb : Subgroup (↥H ⧸ O) := N'.map π with hNb
   have hNbC : Nb ≤ Subgroup.centralizer ({π zH} : Set (↥H ⧸ O)) := by
@@ -149,7 +140,7 @@ theorem oddCoreIn_eq_bot_of_inO2_triple {z u : G} (hz2 : z * z = 1) (hu2 : u * u
   refine le_sup_of_le_right ?_
   refine le_iInf₂ fun a ha => le_iInf fun ha1 => ?_
   have hu2' : u * u = u * u := rfl
-  rcases Bootstrap.mem_closure_pair_cases hz2 hu2 hzu ha with rfl | rfl | rfl | rfl
+  rcases fzfus_mem_four hz2 hu2 hzu ha with rfl | rfl | rfl | rfl
   · exact absurd rfl ha1
   · exact le_rfl
   · exact h1

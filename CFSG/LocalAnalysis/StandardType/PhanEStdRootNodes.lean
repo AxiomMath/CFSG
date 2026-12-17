@@ -38,7 +38,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapPair
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -50,7 +49,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -58,7 +56,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -69,8 +66,6 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public noncomputable section
 
@@ -226,9 +221,9 @@ theorem map_e7_rankOne_rootPair (i : Fin (Tag.rank .E7)) :
 theorem e7_actualNode_image {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f)
     (i : Fin (Tag.rank .E7)) :
     let S := e7StdInput (CFSG.LieType.BorelTits.unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c) (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c) (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
     let e := e7FrobFixEquiv (CFSG.LieType.BorelTits.unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c) (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c) (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
       (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
     (((S.family e (RingEquiv.refl K) (fun _ => rfl)).ι i).range).map
       ((e7MinEquivAdjoint K).toMonoidHom.comp (S.rho e)) =
@@ -238,9 +233,9 @@ theorem e7_actualNode_image {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 �
               (adjointBaseChangeHom .E7 (CFSG.LieType.BorelTits.unitaryInvolution K 2 f : K →+* K)))
             (MonoidHom.id (adjointGroup .E7 K)) := by
   let S := e7StdInput (CFSG.LieType.BorelTits.unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c) (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c) (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   let e := e7FrobFixEquiv (CFSG.LieType.BorelTits.unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c) (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c) (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
   dsimp only
   rw [← Subgroup.map_map, S.map_node_family_eq_rankOne_inf_stdFix e (RingEquiv.refl K) (fun _ => rfl),
@@ -276,8 +271,8 @@ theorem e7_canonicalRepElt_commute_n0 (w : WeylGroup .E7) :
       (e7MinEquivAdjoint K (nrep (e7Datum_isCTGroupDatum K) (e7W0 K)) : ModGL .E7 K) =
     (e7MinEquivAdjoint K (nrep (e7Datum_isCTGroupDatum K) (e7W0 K)) : ModGL .E7 K) *
       canonicalRep (coxeterSystem .E7) K w
-  rw [coe_e7_nrep, ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo,
-    ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo, hW]
+  rw [coe_e7_nrep, ← KG87B.canonicalRep_mul_two,
+    ← KG87B.canonicalRep_mul_two, hW]
 
 theorem exists_e7_simpleNormalizer_lang {f : ℕ}
     (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) (i : Fin (Tag.rank .E7)) :
@@ -331,7 +326,7 @@ theorem e7_actualFieldEmbed_range {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hf 
           (MonoidHom.id (adjointGroup .E7 K)) := by
   let θ : K →+* K := (unitaryInvolution K 2 f : K →+* K)
   have hθ : ∀ c, θ (θ c) = c := fun c => by
-    simpa only [θ, RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c
+    simpa only [θ, RingHom.coe_coe] using unitaryInvolution_involutive hK c
   let e := e7FrobFixEquiv θ hθ (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
   let E0 := (frobFix (e7Frob θ hθ)).subtype.comp e.toMonoidHom
@@ -376,10 +371,10 @@ theorem e7_actualFieldEmbed_range {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hf 
 
 theorem e7_actualRho_eq_conjFieldEmbed {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
     let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
     let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
       (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
     (e7MinEquivAdjoint K).toMonoidHom.comp (S.rho e) =
@@ -387,10 +382,10 @@ theorem e7_actualRho_eq_conjFieldEmbed {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2)
         ((adjointBaseChangeHom .E7 (fqEmbed hK hf)).comp
           (e7MinEquivAdjoint (GaloisField 2 f)).toMonoidHom) := by
   let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
   dsimp only
@@ -432,10 +427,10 @@ theorem exists_e7_primitive_node_rankOne_position {f : ℕ}
     (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f)
     (i : Fin (Tag.rank .E7)) :
     let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
     let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
       (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
     ∃ φ : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) →* e7Data_valid.minGroup (GaloisField 2 f),
@@ -446,10 +441,10 @@ theorem exists_e7_primitive_node_rankOne_position {f : ℕ}
       ∃ v : e7Data_valid.minGroup (GaloisField 2 f),
         φ.range.map (MulAut.conj v).toMonoidHom = ((S.family e (RingEquiv.refl K) (fun _ => rfl)).ι i).range := by
   let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
   let E := (adjointBaseChangeHom .E7 (fqEmbed hK hf)).comp
@@ -467,7 +462,7 @@ theorem exists_e7_primitive_node_rankOne_position {f : ℕ}
     exact hg0
   have hz : z⁻¹ * F z = n0 := by
     exact e7StdInput_lang_adjoint_spec (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   have hei : Function.Injective E :=
     (adjointBaseChangeHom_injective .E7 (fqEmbed hK hf)).comp (e7MinEquivAdjoint (GaloisField 2 f)).injective
@@ -493,10 +488,10 @@ theorem exists_e7_primitive_node_rankOne_position {f : ℕ}
 theorem exists_e7_primitive_node_position {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f)
     (i : Fin (Tag.rank .E7)) :
     let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
     let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-      (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+      (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
       (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
       (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
     ∃ φ : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) →* e7Data_valid.minGroup (GaloisField 2 f),
@@ -527,10 +522,10 @@ theorem exists_e7_stdConfig_primitive_node {n f : ℕ}
     ∃ v : e7Data_valid.minGroup (GaloisField 2 f),
       φ.range.map (MulAut.conj v).toMonoidHom = ((e7StdConfig K f hK hf).S.ι i).range
   let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
   have hi : ((e7StdConfig K f hK hf).S.ι i).range =
@@ -549,10 +544,10 @@ theorem exists_e7_stdConfig_rankOne_node {n f : ℕ}
     (rankOne (e7Datum (GaloisField 2 f)).rootGroup i).map (MulAut.conj v).toMonoidHom =
       ((e7StdConfig K f hK hf).S.ι i).range
   let S := e7StdInput (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   let e := e7FrobFixEquiv (unitaryInvolution K 2 f : K →+* K)
-    (fun c => by simpa only [RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c)
+    (fun c => by simpa only [RingHom.coe_coe] using unitaryInvolution_involutive hK c)
     (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
   have hi : ((e7StdConfig K f hK hf).S.ι i).range =

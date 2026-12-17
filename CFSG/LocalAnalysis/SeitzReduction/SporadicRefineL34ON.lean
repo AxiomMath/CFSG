@@ -26,7 +26,7 @@ theorem on_inner_not_twoSmall {S : Type} [Group S] [Finite S] (e : S ≃* Native
     exact hs
   obtain ⟨g⟩ := centralizer_P_equiv_M hft
   let h : fixedSubgroup (MulAut.conj s) ≃* onM :=
-    (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)).trans
+    (MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)).trans
       ((Sporadic.ONOddCore.centralizerCongr f s).trans g)
   exact not_fixedCentralizerTwoSmall_of_mulEquiv_ker hD h piR
     (by rw [ker_piR]; exact card_onQ_subgroupOf_M)

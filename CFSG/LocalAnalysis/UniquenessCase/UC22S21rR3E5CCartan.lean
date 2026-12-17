@@ -31,7 +31,7 @@ theorem uc22r3e5c_card_core_mul_card_barImage {X Y : Subgroup G} (hYX : Y ≤ X)
     have hEq : π.ker ⊓ Y.subgroupOf X = π.ker := by
       rw [hπker]
       exact inf_eq_left.mpr fun x hx =>
-        Subgroup.mem_subgroupOf.mpr (hQY ((CFSG.mem_openPCoreOf_iff (p := 2) (H := X) x).mpr hx))
+        Subgroup.mem_subgroupOf.mpr (hQY ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := X) x).mpr hx))
     rw [hEq, hπker]
     exact (Subgroup.card_map_of_injective (K := CFSG.pCore 2 ↥X) X.subtype_injective).symm
   rw [hbar, hYs, hker] at h

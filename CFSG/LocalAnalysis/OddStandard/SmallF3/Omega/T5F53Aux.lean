@@ -96,7 +96,7 @@ theorem t5_f53_inj_card {G : Type} [Group G] [Finite G] {L : Subgroup G}
       rw [natCard_omegaGroup_six_minus hQ hdim hsgn]; decide +kernel
     have hLfact : Nat.factorization (Nat.card ↥L) 2 = 8 := by
       rw [hcardL, Nat.factorization_mul (Nat.card_pos (α := omegaGroup hQ)).ne'
-        (Nat.card_pos (α := φ.ker)).ne', Finsupp.add_apply, homega, hker_odd, add_zero]
+        (Nat.card_pos (α := φ.ker)).ne', add_apply, homega, hker_odd, add_zero]
     have hQ2card : Nat.card (Q2 : Subgroup ↥L) = 2 ^ 8 := by
       rw [Sylow.card_eq_multiplicity Q2, hLfact]
     have hQ2 : Nat.card P = Nat.card (Q2 : Subgroup ↥L) := by

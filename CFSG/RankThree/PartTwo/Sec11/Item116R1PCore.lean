@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116R1Data
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Lift
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Sylow
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,9 +84,9 @@ theorem residueR1PCore_of_five (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Se
       _ = 1 := by rw [h1]; group)
   have hn'C : n' ∈ Subgroup.normalizer
       ((Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-    refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-    rw [map_centralizer_singleton, MulAut.conj_apply]
-    exact TheoremO.centralizer_eq_of_zpowers_eq
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
+    exact centralizer_singleton_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna' hna1)
   obtain ⟨J₁, J₂, hc1, hc2, hne, hZ1, hZ2, -, -, hJ₁eq, hJ₂eq⟩ :=
     aComponentData hP2b hP2c h45 h hT hD8 hn'W hn'c hn'd hn'a
@@ -96,7 +98,7 @@ theorem residueR1PCore_of_five (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Se
   have hθ3 : ¬ 3 ∣ Nat.card (thetaCent a) := not_three_dvd_card_inSubgroup_theta _
   have hloc := hloc_of_localRank (G := G) (fun r hr h3 => h.localRank_lt r hr h3)
   have hKperf : ⁅sec11K L a, sec11K L a⁆ = sec11K L a :=
-    Subgroup.isPerfect_iff.mp (Sec6.isPerfect_inSubgroup_perfectResidual _)
+    Subgroup.isPerfect_iff.mp (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
   have hKa : sec11K L a ≤ Subgroup.centralizer ({a} : Set G) :=
     (Subgroup.map_subtype_le _).trans inf_le_right
   obtain ⟨K₁, hK₁H, hK₁S, hK₁perf, hK₁sup⟩ :=

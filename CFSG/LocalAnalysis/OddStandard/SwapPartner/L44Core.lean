@@ -154,7 +154,7 @@ theorem card_centralizer_ge_and_not_seven_dvd [Finite Y] (hK : Nat.card K = 4)
     have hdz : d * (z : Y) = (z : Y) * d :=
       (Subgroup.mem_centralizer_singleton_iff.mp z.2).symm
     have hOut : Nat.Coprime 7 (Nat.card (Outer (projectiveSL 4 K))) :=
-      (show Nat.Coprime 7 4 by decide).of_dvd_right (card_outer_projectiveSL_four_dvd hK)
+      (show Nat.Coprime 7 4 by decide).of_dvd_right (card_outer_dvd_four hK)
     obtain ⟨w, hw, hwdw⟩ := exists_fixed_orderOf_of_commute Ψ hΨ hZ hOut hz' hdz
     exact hdE (mem_semilinearAutGroup_of_apply_eq hK hw hwdw)
 

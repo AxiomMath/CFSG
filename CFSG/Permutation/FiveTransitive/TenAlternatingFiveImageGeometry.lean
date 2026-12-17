@@ -65,10 +65,10 @@ theorem fixed_five_of_centralizer_three_dvd
   rw [ht, Multiset.sum_replicate, nsmul_eq_mul, ← Nat.card_eq_fintype_card, hE] at hb
   have hsum := p.sum_cycleType
   rw [ht, Multiset.sum_replicate, nsmul_eq_mul] at hsum
-  have hpos : 0 < p.support.card := by
+  have hpos : 0 < p.supportFinset.card := by
     apply Nat.pos_of_ne_zero
     intro hz
-    exact hne (Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp hz))
+    exact hne (Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp hz))
   have hcases : p.cycleType.card = 1 ∨ p.cycleType.card = 2 := by
     simp only [Nat.cast_id] at hb hsum
     omega

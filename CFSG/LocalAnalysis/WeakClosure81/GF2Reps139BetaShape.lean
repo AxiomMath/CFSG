@@ -17,22 +17,6 @@ variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : 
   {Y : Subgroup W} {n : ℕ}
 
 omit [Finite W] in
-private theorem w1369_le_stabSub_of_stableUnder {K : Subgroup (MulAut W)} {M : Subgroup W}
-    (h : StableUnder K M) : K ≤ stabSub M := by
-  intro k hk
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by
-    have h1 := h k⁻¹ (K.inv_mem hk) (k u) hu
-    simpa using h1, fun hu => h k hk u hu⟩
-
-omit [Finite W] in
-private theorem w1369_rk_subgroupOf {H K : Subgroup W} (h : H ≤ K) :
-    rk ↥(H.subgroupOf K) = rk ↥H := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
-omit [Finite W] in
 private theorem w1369_autSub_map_conj {K : Subgroup (MulAut W)} {U : Subgroup W}
     (hKU : K ≤ stabSub U) (t : ↥(stabSub U)) :
     (autSub K U).map (MulAut.conj (resHom U t)).toMonoidHom =
@@ -130,7 +114,7 @@ theorem Std139.beta_shape (hw2 : ∀ w : W, w ^ 2 = 1)
     (hnirr : ¬ IsIrrOn K ⊤ ⊥) : ShapeTensor K X n := by
   classical
   obtain ⟨M, x, hxX, hx1, hMirr, hint, hsum, hrk⟩ := Std139.beta_split hw2 S hn hK hnirr
-  have hKstab : K ≤ stabSub M := w1369_le_stabSub_of_stableUnder hMirr.2.1
+  have hKstab : K ≤ stabSub M := Thm14_5.le_stabSub_of_stableUnder hMirr.2.1
   have hDstab : D ≤ stabSub M := by
     intro d hd
     by_cases hd1 : d = 1
@@ -237,11 +221,11 @@ theorem Std139.beta_shape (hw2 : ∀ w : W, w ^ 2 = 1)
       fixV (Subgroup.zpowers (resHom M d)) = (Y ⊓ M).subgroupOf M := by
     intro d hdD hd1
     ext u
-    rw [mem_fixV_zpowers_iff, Subgroup.mem_subgroupOf]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, Subgroup.mem_subgroupOf]
     constructor
     · intro hu
       have h1 : (u : W) ∈ fixV (Subgroup.zpowers (d : MulAut W)) := by
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         have h := congrArg (fun v : ↥M => (v : W)) hu
         rwa [resHom_apply] at h
       have h2 : (u : W) ∈ Y := by
@@ -250,7 +234,7 @@ theorem Std139.beta_shape (hw2 : ∀ w : W, w ^ 2 = 1)
     · rintro ⟨huY, -⟩
       have h1 : (u : W) ∈ fixV (Subgroup.zpowers (d : MulAut W)) := by
         rwa [Std139.fixV_eq_axis hw2 S hdD hd1]
-      rw [mem_fixV_zpowers_iff] at h1
+      rw [Quasithin.mem_fixV_zpowers_iff_apply] at h1
       apply Subtype.ext
       rw [resHom_apply]
       exact h1
@@ -302,7 +286,7 @@ theorem Std139.beta_shape (hw2 : ∀ w : W, w ^ 2 = 1)
     intro d hdD hd1
     have hstab : ∀ y ∈ Subgroup.zpowers (d : MulAut W), ∀ w ∈ M, y w ∈ M :=
       fun y hy w hw => (mem_stabSub.mp (Subgroup.zpowers_le.mpr (hDstab hdD) hy) w).2 hw
-    rw [hcomm_e d hdD, w1369_rk_subgroupOf (commSub_le_of_invariant hstab)]
+    rw [hcomm_e d hdD, w16f_rk_subgroupOf (commSub_le_of_invariant hstab)]
     exact (Std139.beta_cost hw2 S hn hK hMirr hxX hx1 hsum hint hdD hd1).2.1
   have hDtv : ∀ e ∈ autSub D M, e ≠ 1 →
       fixV (Subgroup.zpowers e) = (Y ⊓ M).subgroupOf M ∧
@@ -352,7 +336,7 @@ theorem Std139.beta_shape (hw2 : ∀ w : W, w ^ 2 = 1)
       Subgroup.normal_subgroupOf_of_le_normalizer
         (Subgroup.normalizer_commutator_ge_left (autSub K M) (Subgroup.zpowers e))
     have : ((⁅autSub K M, Subgroup.zpowers e⁆).subgroupOf (autSub K M)).Normal := hNnormal
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKqOpen
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKqOpen
       ((⁅autSub K M, Subgroup.zpowers e⁆).subgroupOf (autSub K M)) with hcenter | htop
     · exfalso
       have hcenter_comm : ∀ r ∈ ⁅autSub K M, Subgroup.zpowers e⁆,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -312,7 +313,7 @@ theorem fieldB_structureP (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq
     · exact Subgroup.mem_sup_left (hpglB a ha y ⟨hy, hys⟩)
     · have hf₀' : f₀' = f₀ := by omega
       subst hf₀'
-      have hψa' : ψa = φ ∨ ψa = φ ^ 2 := eq_or_eq_sq_of_pow hφ hψa
+      have hψa' : ψa = φ ∨ ψa = φ ^ 2 := eq_or_eq_sq_of_pow' hφ hψa
       have hσσ : σ * σ ∈ Subgroup.zpowers σ := mul_mem (Subgroup.mem_zpowers σ)
         (Subgroup.mem_zpowers σ)
       by_cases hsame : ψa = ψ

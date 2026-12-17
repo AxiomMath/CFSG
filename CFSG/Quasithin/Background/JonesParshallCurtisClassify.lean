@@ -103,3 +103,29 @@ theorem finrank_H1_irreducible_ten
     rw [card_H1_eq_of_card ρ hβ' card_Z1A_wedge, pow_zero]
 
 end CFSG.Quasithin.JonesParshall.Curtis
+
+end
+
+namespace CFSG.Quasithin.H13.Lem1227Lt.Ten
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.JonesParshall.Curtis
+open scoped IsMulCommutative
+
+public theorem wedgeRep_apply_inv (g : G5) (x : Fin 10 → ZMod 2) : wedgeRep g (wedgeRep g⁻¹ x) = x := by
+  rw [act_act, mul_inv_cancel, map_one]
+  rfl
+
+end CFSG.Quasithin.H13.Lem1227Lt.Ten
+
+namespace CFSG.Quasithin.H13.Lem1227Lt.Ten
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.JonesParshall.Curtis
+open scoped IsMulCommutative
+
+public theorem wedgeRep_inv_apply (g : G5) (x : Fin 10 → ZMod 2) : wedgeRep g⁻¹ (wedgeRep g x) = x := by
+  rw [act_act, inv_mul_cancel, map_one]
+  rfl
+
+end CFSG.Quasithin.H13.Lem1227Lt.Ten

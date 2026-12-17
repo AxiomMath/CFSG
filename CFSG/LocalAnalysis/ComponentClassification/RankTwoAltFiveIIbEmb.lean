@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbSylow
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbGens
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbType
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,11 +27,6 @@ variable {P : Subgroup G} (hP : IsSylowOf 2 P (transvGroup (R ⊔ T) V₀))
   (hPC : P ⊓ centralizer ((R ⊔ T : Subgroup G) : Set G) = R ⊔ T)
 include hP hPC
 
-omit [Finite G] h hP hPC in
-theorem conj_commutatorElement (x u v : G) : x * ⁅u, v⁆ * x⁻¹ = ⁅x * u * x⁻¹, x * v * x⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 omit hP hPC in
 theorem commP_V_V {v v' : G} (hv : v ∈ R ⊔ T) (hv' : v' ∈ R ⊔ T) : ⁅v, v'⁆ = 1 := by
   rw [commutatorElement_def, h.comm hv hv']
@@ -49,7 +45,7 @@ theorem commP_V₀_right {u w : G} (hu : u ∈ P) (hw : w ∈ V₀) : ⁅u, w⁆
 theorem mem_V_of_commP_eq_one {u r : G} (hu : u ∈ P) (hr : r ∈ R) (hr1 : r ≠ 1)
     (h1 : ⁅u, r⁆ = 1) : u ∈ R ⊔ T := by
   by_contra huV
-  have := h.mem_V₀_of_commP_eq_one hP hPC hu huV (mem_sup_left hr) h1
+  have := h.mem_V₀_of_commP_eq_one hP hPC hu huV (Subgroup.mem_sup_left hr) h1
   have h2 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, this⟩
   rw [h.inf_R_V₀, mem_bot] at h2
   exact hr1 h2
@@ -57,7 +53,7 @@ theorem mem_V_of_commP_eq_one {u r : G} (hu : u ∈ P) (hr : r ∈ R) (hr1 : r �
 theorem inv_mul_mem_V_of_commP_eq {u u' r : G} (hu : u ∈ P) (hu' : u' ∈ P) (hr : r ∈ R)
     (hr1 : r ≠ 1) (he : ⁅u, r⁆ = ⁅u', r⁆) : u⁻¹ * u' ∈ R ⊔ T := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   apply h.mem_V_of_commP_eq_one hP hPC (mul_mem (inv_mem hu) hu') hr hr1
   have hinv : ⁅u⁻¹, r⁆ = ⁅u, r⁆⁻¹ := by
     have h1 := h.commP_mul_left hP hPC (inv_mem hu) hu hrP
@@ -143,11 +139,11 @@ theorem exists_invol_fixed :
 theorem commP_eq_z {c₁ : G} (hc₁ : c₁ ∈ P) (hc₁V : c₁ ∉ R ⊔ T)
     (hc₁x : c₁⁻¹ * (x * c₁ * x⁻¹) ∈ V₀) : ⁅c₁, r₁⁆ = z := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
-  have hr₁P : r₁ ∈ P := hVP (mem_sup_left hx.r_mem)
+  have hr₁P : r₁ ∈ P := hVP (Subgroup.mem_sup_left hx.r_mem)
   set u := c₁⁻¹ * (x * c₁ * x⁻¹) with hu
   have hs := h.commP_mem hP hPC hc₁ hr₁P
   have hfix : x * ⁅c₁, r₁⁆ * x⁻¹ = ⁅c₁, r₁⁆ := by
-    rw [conj_commutatorElement, outer_conj_r hx,
+    rw [conj_comm_eq, outer_conj_r hx,
       show x * c₁ * x⁻¹ = c₁ * u by rw [hu]; group,
       h.commP_mul_left hP hPC hc₁ (hVP (h.V₀_le hc₁x)) hr₁P,
       commP_V₀_left hP hc₁x hr₁P, mul_one]
@@ -208,7 +204,7 @@ theorem outer_conj_mem_coset {c₁ c : G} (hc₁ : c₁ ∈ P) (hc₁V : c₁ �
 omit hP hPC in
 theorem outer_conj_R_of_ne {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) (hrr₁ : r ≠ r₁) :
     x * r * x⁻¹ = r * r₁ := by
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   have hxr : x * r * x⁻¹ ∈ R := (mem_normalizer_iff.mp hx.normR r).mp hr
   have hxr1 : x * r * x⁻¹ ≠ 1 := fun h1 => hr1 (by
     calc r = x⁻¹ * (x * r * x⁻¹) * x := by group
@@ -308,7 +304,7 @@ theorem commP_mul_eq_of_mType (hm : MType (R ⊔ T) P) {c₁ c : G} (hc₁ : c�
   have hyV : c₁ * c ∉ R ⊔ T := fun he => hc₁c (by rwa [hc₁i])
   have hcc₁ := h.commP_mem hP hPC hc₁ hc
   obtain ⟨a, ha, hadef⟩ := h.exists_commP_eq hP hPC hy hyV hcc₁
-  have haP : a ∈ P := hVP (mem_sup_left ha)
+  have haP : a ∈ P := hVP (Subgroup.mem_sup_left ha)
   have hc₁x' : c₁⁻¹ * (x * c₁ * x⁻¹) ∈ R ⊔ T := by
     rw [hc₁x, ← mul_assoc, inv_mul_cancel, one_mul]
     exact h.V₀_le hzV₀
@@ -332,7 +328,7 @@ theorem commP_mul_eq_of_mType (hm : MType (R ⊔ T) P) {c₁ c : G} (hc₁ : c�
     rw [eq_inv_of_mul_eq_one_right h1]
     exact inv_eq_of_mul_eq_one_right h2
   obtain ⟨r, hr, w, hw, hvrw⟩ := h.exists_mul hv
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   have hwP : w ∈ P := hVP (h.V₀_le hw)
   have hcomm_r : ∀ y ∈ P, ⁅y, v⁆ = ⁅y, r⁆ := fun y hy' => by
     rw [hvrw, h.commP_mul_right hP hPC hy' hrP hwP, commP_V₀_right hP hy' hw, mul_one]
@@ -347,7 +343,7 @@ theorem commP_mul_eq_of_mType (hm : MType (R ⊔ T) P) {c₁ c : G} (hc₁ : c�
     have := mul_mem he (inv_mem hv)
     rwa [mul_inv_cancel_right] at this
   have hpar₁ : ⁅c₁ * c', r⁆ = ⁅c, r⁆ := by
-    rw [hc₁c', h.commP_mul_left hP hPC hc hvP hrP, h.commP_V_V hv (mem_sup_left hr), mul_one]
+    rw [hc₁c', h.commP_mul_left hP hPC hc hvP hrP, h.commP_V_V hv (Subgroup.mem_sup_left hr), mul_one]
   have hpar₂ : ⁅c₁, c'⁆ = ⁅c, r⁆ := by
     have hX : ⁅c₁, r⁆ * ⁅c₁, r⁆ = 1 := h.commP_mul_self hP hPC hc₁ hrP
     have hcomm :=
@@ -356,17 +352,17 @@ theorem commP_mul_eq_of_mType (hm : MType (R ⊔ T) P) {c₁ c : G} (hc₁ : c�
       commutatorElement_self, one_mul, hcomm_r _ hc₁, ← hadef, h.commP_mul_left hP hPC hc₁ hc hrP,
       mul_assoc, ← hcomm, ← mul_assoc, hX, one_mul]
   have hxr : x * r * x⁻¹ ∈ R := (mem_normalizer_iff.mp hx.normR r).mp hr
-  have hxrP : x * r * x⁻¹ ∈ P := hVP (mem_sup_left hxr)
+  have hxrP : x * r * x⁻¹ ∈ P := hVP (Subgroup.mem_sup_left hxr)
   have hc₁c'P : c₁ * c' ∈ P := mul_mem hc₁ hc'P
   have e1 : x * ⁅c₁ * c, r⁆ * x⁻¹ = ⁅c₁ * c', x * r * x⁻¹⁆ := by
     have e0 : x * (c₁ * c) * x⁻¹ = c₁ * c' * z := by
       calc x * (c₁ * c) * x⁻¹ = (x * c₁ * x⁻¹) * (x * c * x⁻¹) := by group
         _ = c₁ * (z * c') := by rw [hc₁x, hc'def, mul_assoc]
         _ = c₁ * c' * z := by rw [← P_comm_V₀ hP hzV₀ hc'P, mul_assoc]
-    rw [conj_commutatorElement, e0, h.commP_mul_left hP hPC hc₁c'P hzP hxrP,
+    rw [conj_comm_eq, e0, h.commP_mul_left hP hPC hc₁c'P hzP hxrP,
       commP_V₀_left hP hzV₀ hxrP, mul_one]
   have e2 : x * ⁅c₁, c⁆ * x⁻¹ = ⁅c₁, c'⁆ := by
-    rw [conj_commutatorElement, hc₁x, ← hc'def, h.commP_mul_left hP hPC hc₁ hzP hc'P,
+    rw [conj_comm_eq, hc₁x, ← hc'def, h.commP_mul_left hP hPC hc₁ hzP hc'P,
       commP_V₀_left hP hzV₀ hc'P, mul_one]
   have hpar₃ : ⁅c₁ * c', x * r * x⁻¹⁆ = ⁅c₁, c'⁆ := by rw [← e1, hadef, e2]
   have hfix : x * r * x⁻¹ = r :=
@@ -389,7 +385,7 @@ theorem exists_c₂ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) {c₁ : G}
   have hV₀2 : ∀ y ∈ V₀, y * y = 1 := fun y hy => h.mul_self (h.V₀_le hy)
   have hzV₀ : z ∈ V₀ := hx.z_mem
   have hzP : z ∈ P := hVP (h.V₀_le hzV₀)
-  have hr₁P : r₁ ∈ P := hVP (mem_sup_left hx.r_mem)
+  have hr₁P : r₁ ∈ P := hVP (Subgroup.mem_sup_left hx.r_mem)
   have hc₁r : ⁅c₁, r₁⁆ = z := h.commP_eq_z hP hPC hx hc₁ hc₁V (by
     rw [hc₁x, ← mul_assoc, inv_mul_cancel, one_mul]; exact hzV₀)
   obtain ⟨w₀, hw₀, hw₀1, hw₀z⟩ := exists_ne_one_ne h.card_V₀ hV₀2 hzV₀
@@ -399,7 +395,7 @@ theorem exists_c₂ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) {c₁ : G}
       simp only [commutatorElement_def]; group
     rw [e, hpw, P_comm_V₀ hP hw₀ hr₁P]
     group
-  have hpV : p ∉ R ⊔ T := fun he => hw₀1 (by rw [← hpr, h.commP_V_V he (mem_sup_left hx.r_mem)])
+  have hpV : p ∉ R ⊔ T := fun he => hw₀1 (by rw [← hpr, h.commP_V_V he (Subgroup.mem_sup_left hx.r_mem)])
   obtain ⟨v, hv, hpv⟩ := h.P_exists_invol hP hPC hp hpV
   set c := p * v with hcdef
   have hcP : c ∈ P := mul_mem hp (hVP hv)
@@ -407,13 +403,13 @@ theorem exists_c₂ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) {c₁ : G}
     have := mul_mem he (inv_mem hv)
     rwa [hcdef, mul_inv_cancel_right] at this)
   have hcr : ⁅c, r₁⁆ = w₀ := by
-    rw [hcdef, h.commP_mul_left hP hPC hp (hVP hv) hr₁P, h.commP_V_V hv (mem_sup_left hx.r_mem),
+    rw [hcdef, h.commP_mul_left hP hPC hp (hVP hv) hr₁P, h.commP_V_V hv (Subgroup.mem_sup_left hx.r_mem),
       mul_one, hpr]
   have hc₁c : c₁⁻¹ * c ∉ R ⊔ T := by
     intro he
     apply hw₀z
     rw [← hcr, ← hc₁r]
-    have h1 : ⁅c₁⁻¹ * c, r₁⁆ = 1 := h.commP_V_V he (mem_sup_left hx.r_mem)
+    have h1 : ⁅c₁⁻¹ * c, r₁⁆ = 1 := h.commP_V_V he (Subgroup.mem_sup_left hx.r_mem)
     have hc₁i : c₁⁻¹ = c₁ := inv_eq_of_mul_eq_one_right hc₁2
     rw [hc₁i, h.commP_mul_left hP hPC hc₁ hcP hr₁P] at h1
     calc ⁅c, r₁⁆ = ⁅c₁, r₁⁆ * (⁅c₁, r₁⁆ * ⁅c, r₁⁆) := by
@@ -423,7 +419,7 @@ theorem exists_c₂ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) {c₁ : G}
   have hb : c₁ * r₁ * c ∈ P := mul_mem (mul_mem hc₁ hr₁P) hcP
   have hb2 : c₁ * r₁ * c * (c₁ * r₁ * c) = 1 := by
     rw [h.mul_self_mul_P hP hPC (mul_mem hc₁ hr₁P) hcP, h.mul_self_mul_P hP hPC hc₁ hr₁P, hc₁2,
-      h.mul_self (mem_sup_left hx.r_mem), hpv]
+      h.mul_self (Subgroup.mem_sup_left hx.r_mem), hpv]
     simp only [one_mul, mul_one]
     rw [h.commP_mul_left hP hPC hc₁ hr₁P hcP, h.commP_swap hP hPC hcP hr₁P, ← hpar,
       h.commP_mul_left hP hPC hc₁ hcP hr₁P, hc₁r]
@@ -433,11 +429,11 @@ theorem exists_c₂ (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) {c₁ : G}
     calc z * (z * ⁅c, r₁⁆ * ⁅c, r₁⁆) = (z * z) * (⁅c, r₁⁆ * ⁅c, r₁⁆) := by group
       _ = 1 := by rw [hz2, hw2, one_mul]
   have hc₁i : c₁⁻¹ = c₁ := inv_eq_of_mul_eq_one_right hc₁2
-  have hr₁i : r₁⁻¹ = r₁ := inv_eq_of_mul_eq_one_right (h.mul_self (mem_sup_left hx.r_mem))
+  have hr₁i : r₁⁻¹ = r₁ := inv_eq_of_mul_eq_one_right (h.mul_self (Subgroup.mem_sup_left hx.r_mem))
   have hVc : ∀ {u y : G}, u ∈ P → y ∈ R ⊔ T → u * y * u⁻¹ ∈ R ⊔ T := fun hu hy =>
     (mem_normalizer_iff.mp (hP.le hu).1 _).mp hy
   have hcrc : c⁻¹ * r₁ * c ∈ R ⊔ T := by
-    have := hVc (inv_mem hcP) (mem_sup_left hx.r_mem)
+    have := hVc (inv_mem hcP) (Subgroup.mem_sup_left hx.r_mem)
     rwa [inv_inv] at this
   have hbV : c₁ * r₁ * c ∉ R ⊔ T := by
     intro he
@@ -501,8 +497,8 @@ theorem exists_sGens (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) :
   have hV₀2 : ∀ y ∈ V₀, y * y = 1 := fun y hy => h.mul_self (h.V₀_le hy)
   have hzV₀ : z ∈ V₀ := hx.z_mem
   have hzP : z ∈ P := hVP (h.V₀_le hzV₀)
-  have hr₁P : r₁ ∈ P := hVP (mem_sup_left hx.r_mem)
-  have hr₁2 : r₁ * r₁ = 1 := h.mul_self (mem_sup_left hx.r_mem)
+  have hr₁P : r₁ ∈ P := hVP (Subgroup.mem_sup_left hx.r_mem)
+  have hr₁2 : r₁ * r₁ = 1 := h.mul_self (Subgroup.mem_sup_left hx.r_mem)
   obtain ⟨c₁, hc₁, hc₁V, hc₁2, hc₁x⟩ := h.exists_c₁ hP hPC hx
   obtain ⟨c₂, hc₂, hc₂V, hc₂2, hc₁₂, hc₂x⟩ := h.exists_c₂ hP hPC hx hm hP64 hc₁ hc₁V hc₁2 hc₁x
   have hc₁r : ⁅c₁, r₁⁆ = z := h.commP_eq_z hP hPC hx hc₁ hc₁V (by
@@ -513,10 +509,10 @@ theorem exists_sGens (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) :
   have hwz : w ≠ z := fun he => hc₁₂
     (h.inv_mul_mem_V_of_commP_eq hP hPC hc₁ hc₂ hx.r_mem hx.r_ne (by rw [hc₁r, ← he]))
   obtain ⟨σ, hσ, hσw⟩ := h.exists_commP_eq hP hPC hc₁ hc₁V hwV₀
-  have hσP : σ ∈ P := hVP (mem_sup_left hσ)
+  have hσP : σ ∈ P := hVP (Subgroup.mem_sup_left hσ)
   have hσ1 : σ ≠ 1 := fun he => hw1 (by rw [← hσw, he, commutatorElement_one_right])
   have hσr : σ ≠ r₁ := fun he => hwz (by rw [← hσw, he, hc₁r])
-  have hσ2 : σ * σ = 1 := h.mul_self (mem_sup_left hσ)
+  have hσ2 : σ * σ = 1 := h.mul_self (Subgroup.mem_sup_left hσ)
   have hpar := h.commP_mul_eq_of_mType hP hPC hx hm hc₁ hc₁V hc₁2 hc₁x hc₂ hc₂V hc₂2 hc₁₂
   have hg₁P : c₁ * r₁ ∈ P := mul_mem hc₁ hr₁P
   have hg₂P : c₂ * r₁ ∈ P := mul_mem hc₂ hr₁P
@@ -552,12 +548,12 @@ theorem exists_sGens (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) :
     have huV₀ : u ∈ V₀ := h.commP_mem hP hPC hc₂ hσP
     have hxσ := h.outer_conj_R_of_ne hx hσ hσ1 hσr
     have hxu : x * u * x⁻¹ = z * u := by
-      rw [hudef, conj_commutatorElement, hc₂x, hxσ,
+      rw [hudef, conj_comm_eq, hc₂x, hxσ,
         h.commP_mul_left hP hPC (mul_mem (mul_mem hc₁ hr₁P) hc₂) hzP (mul_mem hσP hr₁P),
         commP_V₀_left hP hzV₀ (mul_mem hσP hr₁P), mul_one,
         h.commP_mul_left hP hPC (mul_mem hc₁ hr₁P) hc₂ (mul_mem hσP hr₁P),
         h.commP_mul_left hP hPC hc₁ hr₁P (mul_mem hσP hr₁P),
-        h.commP_V_V (mem_sup_left hx.r_mem) (mem_sup_left (mul_mem hσ hx.r_mem)), mul_one,
+        h.commP_V_V (Subgroup.mem_sup_left hx.r_mem) (Subgroup.mem_sup_left (mul_mem hσ hx.r_mem)), mul_one,
         h.commP_mul_right hP hPC hc₁ hσP hr₁P, hσw, hc₁r,
         h.commP_mul_right hP hPC hc₂ hσP hr₁P, ← hudef, ← hwdef]
       have hw2 := hV₀2 w hwV₀
@@ -592,13 +588,13 @@ theorem exists_sGens (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) :
     have e : σ * (c₁ * r₁) * σ⁻¹ = ⁅σ, c₁ * r₁⁆ * (c₁ * r₁) := by
       simp only [commutatorElement_def]; group
     rw [e, h.commP_swap hP hPC hg₁P hσP, h.commP_mul_left hP hPC hc₁ hr₁P hσP, hσw,
-      h.commP_V_V (mem_sup_left hx.r_mem) (mem_sup_left hσ), mul_one, sq, hg₂2,
+      h.commP_V_V (Subgroup.mem_sup_left hx.r_mem) (Subgroup.mem_sup_left hσ), mul_one, sq, hg₂2,
       hcen hwV₀ hg₁P]
   have hσ₂ : σ * (c₂ * r₁) * σ⁻¹ = (c₁ * r₁) ^ 2 * (c₂ * r₁) ^ 3 := by
     have e : σ * (c₂ * r₁) * σ⁻¹ = ⁅σ, c₂ * r₁⁆ * (c₂ * r₁) := by
       simp only [commutatorElement_def]; group
     rw [e, h.commP_swap hP hPC hg₂P hσP, h.commP_mul_left hP hPC hc₂ hr₁P hσP, hs,
-      h.commP_V_V (mem_sup_left hx.r_mem) (mem_sup_left hσ), mul_one, sq, hg₁2,
+      h.commP_V_V (Subgroup.mem_sup_left hx.r_mem) (Subgroup.mem_sup_left hσ), mul_one, sq, hg₁2,
       pow_three (c₂ * r₁), hg₂2]
     calc z * w * (c₂ * r₁) = z * (w * (c₂ * r₁)) := by group
       _ = z * (c₂ * r₁ * w) := by rw [hcen hwV₀ hg₂P]
@@ -620,9 +616,9 @@ theorem exists_sGens (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64) :
       _ = c₁ * r₁ * z * (c₂ * r₁) := by group
   have htσ : x * σ * x⁻¹ = r₁ * σ := by
     rw [h.outer_conj_R_of_ne hx hσ hσ1 hσr]
-    exact h.comm (mem_sup_left hσ) (mem_sup_left hx.r_mem)
+    exact h.comm (Subgroup.mem_sup_left hσ) (Subgroup.mem_sup_left hx.r_mem)
   let q₀ : P0Gens G := ⟨c₁ * r₁, c₂ * r₁, r₁, σ, hr₁2, hσ2,
-    h.comm (mem_sup_left hx.r_mem) (mem_sup_left hσ), hg₁4, hg₂4, hg₁g₂, ha₁, ha₂, hσ₁, hσ₂⟩
+    h.comm (Subgroup.mem_sup_left hx.r_mem) (Subgroup.mem_sup_left hσ), hg₁4, hg₂4, hg₁g₂, ha₁, ha₂, hσ₁, hσ₂⟩
   refine ⟨⟨q₀, x, hx.sq, ht₁, ht₂, outer_conj_r hx, htσ⟩, rfl, rfl, hg₁P, hg₂P, hσ, hσ1, hσr,
     hg₁2, (by rw [hg₂2]; exact hwV₀ : c₂ * r₁ * (c₂ * r₁) ∈ V₀),
     (by rw [hg₂2]; exact hw1 : c₂ * r₁ * (c₂ * r₁) ≠ 1),

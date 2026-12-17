@@ -26,6 +26,7 @@ import CFSG.Certificates.Kernel.YModel.Sound
 import Certificates.Kernel.YModel.Basic
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Mathlib.Order.Lattice
 
 @[expose] public section
 
@@ -39,11 +40,6 @@ open CertificateChecks.KernelMisc.TitsPrim8077 CertificateChecks.TitsStrong8077
 
 namespace CertificateChecks.Batch8077
 
-private theorem rep2 (A : Array (List Int)) {j : Nat} (hj : j < 2) :
-    (Array.replicate 2 ([] : List Int) ++ A)[j]! = [] := by
-  rw [getElem!_pos _ j (by simp; omega), Array.getElem_append_left (by simp; omega)]
-  simp
-
 private theorem words_raw : titsPairRawWords =
     CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 12 TitsPCT.words := by
   have hl : TitsPCT.words.length = 10 := by
@@ -52,7 +48,7 @@ private theorem words_raw : titsPairRawWords =
   · simp [titsPairRawWords, pwords_eq, hl]
   · omega
   · intro j hj
-    exact rep2 _ hj
+    exact Batch8071.rep2 _ hj
   · simp [titsPairRawWords, pwords_eq]
 
 private theorem labels_eq : titsLabels = CFSG.KC.YModel.unpackA (CFSG.KC.YModel.lget TitsLbT.El 0) 32
@@ -62,7 +58,7 @@ private theorem labels_eq : titsLabels = CFSG.KC.YModel.unpackA (CFSG.KC.YModel.
   have e : titsLabels = CFSG.YGroups.ModelNative.chainBase titsLabelsText := rfl
   rw [e, TitsLbT.eq]
   unfold CFSG.YGroups.ModelNative.chainBase at h ⊢
-  simp only [List.replicate_one, List.append_eq, List.singleton_append, textLines_nl]
+  simp only [List.replicate_one, List.append_eq, List.singleton_append, Batch8071.textLines_nl]
   exact h
 
 private theorem labels_get {q : Nat} (hq : q < 1755) :
@@ -78,7 +74,7 @@ private theorem roots_eq : titsRoots = CFSG.KC.YModel.unpackA (CFSG.KC.YModel.lg
   have e : titsRoots = CFSG.YGroups.ModelNative.chainBase titsRootsText := rfl
   rw [e, TitsRtT.eq]
   unfold CFSG.YGroups.ModelNative.chainBase at h ⊢
-  simp only [List.replicate_one, List.append_eq, List.singleton_append, textLines_nl]
+  simp only [List.replicate_one, List.append_eq, List.singleton_append, Batch8071.textLines_nl]
   exact h
 
 private theorem roots_get {i : Nat} (hi : i < 5) :
@@ -95,13 +91,6 @@ private theorem hw_eq : titsHw = (((CFSG.KC.LQT.Cov.linesK TitsHwC.chars).drop 1
     CFSG.YGroups.ModelNative.parseInts (String.ofList l)).toArray := by
   rw [titsHw, rawLines, TitsHwC.eq, lines_ofList, List.map_map]
   rfl
-
-private theorem card_fin_filter (n : Nat) (g : Nat → Bool) :
-    (Finset.univ.filter fun p : Fin n => g p.val = true).card =
-      ((List.range n).filter g).length := by
-  rw [Finset.card_filter, Fin.sum_univ_eq_sum_range (fun p => if g p = true then 1 else 0) n,
-    ← Finset.card_filter]
-  simp [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe]
 
 private theorem card_class (i : Fin 5) :
     (Finset.univ.filter fun p : Fin 1755 => labFin 1755 5 (by norm_num) titsLabels p = i).card =
@@ -139,13 +128,6 @@ private theorem labels_div : LabelsDivisorOK 1755 5 (by norm_num) titsLabels ⟨
 private theorem powA_G {p : Nat} (hp : Gd p) (k : Nat) :
     powA 1755 (unpack 1755 11 p) k = unpack 1755 11 (ppw p k) :=
   pow_G hp (by rw [powA]) (fun _ => by rw [powA]) k
-
-private theorem beq_false {x y : Nat} (h : bIf(Nat.beq x y, false, true) = true) :
-    Nat.beq x y = false := by
-  cases e : Nat.beq x y
-  · rfl
-  · rw [e] at h
-    exact absurd h Bool.false_ne_true
 
 end CertificateChecks.Batch8077
 

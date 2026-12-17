@@ -2,67 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGK1DDefs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.Fintype.Sets
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
-
-private theorem ggK1Dp_map_filter_eq {α β : Type*} (l : List α) (g : α → β)
-    (q : β → Bool) :
-    (l.map g).filter q = (l.filter (fun a => q (g a))).map g := by
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-      simp only [List.map_cons, List.filter_cons, ih]
-      split <;> rfl
-
-private theorem ggK1Dp_finRange_map_ofFn {γ : Type} {n : ℕ} (f : Fin n → γ) :
-    (List.finRange n).map f = List.ofFn f := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [List.finRange_succ, List.map_cons, List.map_map, ih, List.ofFn_succ]
-      rfl
-
-private theorem ggK1Dp_ofFn_filter_map {γ : Type} {n : ℕ} (f : Fin n → γ) (p : γ → Bool) :
-    ((List.finRange n).filter (fun k => p (f k))).map f = (List.ofFn f).filter p := by
-  rw [← ggK1Dp_map_filter_eq (List.finRange n) f p, ggK1Dp_finRange_map_ofFn]
-
-private theorem ggK1Dp_univ_subtype_map {α β : Type*} [Fintype α] (p : α → Prop)
-    [DecidablePred p] (g : α → β) :
-    (Finset.univ : Finset {x : α // p x}).val.map (fun x => g x.1) =
-      (Finset.univ.filter p).val.map g := by
-  rw [← Finset.subtype_univ p]
-  rw [show (fun x : {x // p x} => g x.1) = g ∘ (Function.Embedding.subtype p) from rfl]
-  rw [← Multiset.map_map]
-  congr 1
-  rw [← Finset.map_val, Finset.subtype_map]
-
-private theorem ggK1Dp_subtype_fin_map_list {γ : Type} (l : List γ) (p : γ → Bool) :
-    (Finset.univ : Finset {k : Fin l.length // p (l.get k) = true}).val.map
-        (fun b => l.get b.1) = l.filter p := by
-  rw [ggK1Dp_univ_subtype_map]
-  rw [Finset.filter_val, Finset.val_univ_fin, Multiset.filter_coe]
-  rw [show (fun k : Fin l.length => decide (p (l.get k) = true)) = (fun k => p (l.get k)) from by
-    funext k; simp]
-  rw [Multiset.map_coe, ggK1Dp_ofFn_filter_map (f := l.get) (p := p), List.ofFn_get]
-
-private theorem ggK1Dp_subtype_fin_map {γ : Type} (l : List γ) (p : γ → Bool) :
-    (Finset.univ : Finset {k : Fin l.length // p (l.get k) = true}).val.map
-        (fun b => l.get b.1) = (l.filter p : Multiset γ) := by
-  rw [ggK1Dp_subtype_fin_map_list]
-
-private theorem ggK1Dp_card_fiber_eq_count {α γ : Type} [Fintype α] [DecidableEq γ]
-    (f : α → γ) (c : γ) :
-    Fintype.card {a : α // f a = c} = Multiset.count c ((Finset.univ : Finset α).val.map f) := by
-  rw [Fintype.card_subtype, Multiset.count_map]
-  rw [Finset.card_def, Finset.filter_val]
-  congr 1
-  apply Multiset.filter_congr
-  intro x _
-  exact eq_comm
 
 private theorem ggK1Dp_card_fin_filter (l : List GGKacOrbit) (c : GGKacOrbit) :
     Fintype.card {j : Fin l.length // (l.get j).qs = true ∧ l.get j = c}
@@ -74,9 +23,9 @@ private theorem ggK1Dp_card_fin_filter (l : List GGKacOrbit) (c : GGKacOrbit) :
      fun y => ⟨y.1.1, y.1.2, y.2⟩,
      fun x => rfl, fun y => rfl⟩
   rw [Fintype.card_congr he]
-  rw [ggK1Dp_card_fiber_eq_count
+  rw [ggK1Ak_card_fiber
         (f := fun j : {j : Fin l.length // (l.get j).qs = true} => l.get j.1) c]
-  rw [ggK1Dp_subtype_fin_map l (fun o => o.qs)]
+  rw [ggK1Dp_subtype_fin_map_list l (fun o => o.qs)]
 
 private theorem ggK1Dp_count_block {α : Type} [Fintype α]
     (g : α → List GGKacOrbit) (c : GGKacOrbit) :
@@ -84,7 +33,7 @@ private theorem ggK1Dp_count_block {α : Type} [Fintype α]
         ((g q.1).get q.2).qs = true}).val.map (fun q => (g q.1.1).get q.1.2))
       = ∑ i : α, Multiset.count c ((g i).filter (fun b => b.qs) : Multiset GGKacOrbit) := by
   classical
-  rw [← ggK1Dp_card_fiber_eq_count
+  rw [← ggK1Ak_card_fiber
         (f := fun q : {q : Σ i : α, Fin (g i).length //
           ((g q.1).get q.2).qs = true} => (g q.1.1).get q.1.2) c]
   have he : {q : {q : Σ i : α, Fin (g i).length //
@@ -195,11 +144,11 @@ theorem ggK1DCo_pos_equiv {nf : ℕ} {ι : Type} [Fintype ι] (kind : ι → ggK
           Finset {k : Fin O.length // (fun o : GGKacOrbit => o.qs) (O.get k) = true}).val.map
             (fun b => O.get b.1))
         = Multiset.count c ((A : List GGKacOrbit) : Multiset GGKacOrbit)
-      rw [ggK1Dp_subtype_fin_map O (fun o => o.qs), hO']
+      rw [ggK1Dp_subtype_fin_map_list O (fun o => o.qs), hO']
     rw [hblock, hsum, hob]
   let E : ∀ c, {a // f a = c} ≃ {b // ob b = c} := fun c =>
     Fintype.equivOfCardEq (by
-      rw [ggK1Dp_card_fiber_eq_count (f := f), ggK1Dp_card_fiber_eq_count (f := ob),
+      rw [ggK1Ak_card_fiber (f := f), ggK1Ak_card_fiber (f := ob),
         hcount c])
   refine ⟨Equiv.ofFiberEquiv (f := f) (g := ob) E, ?_⟩
   intro a

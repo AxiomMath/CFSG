@@ -61,7 +61,7 @@ theorem dihedral_or_semidihedral
   set M := normalClosure (S₀ : Set G) with hM
   set N := normalClosure (D : Set G) with hN
   have hSsyl : IsSylowOf 2 S₀ M := by
-    obtain ⟨Q, hQ, hSQ⟩ := FooteLit.exists_isSylowOf_ge_of_le hSM hSp
+    obtain ⟨Q, hQ, hSQ⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hSM hSp
     rw [← hSmax Q hQ.le hQ.isPGroup hSQ]
     exact hQ
   have hNM : N ≤ M := normalClosure_mono hDS

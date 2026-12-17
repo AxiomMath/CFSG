@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpBase
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpTorus
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

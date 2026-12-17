@@ -145,7 +145,7 @@ theorem le_of_modOdd_eq_of_commutes3 (hΦ : SecData3 c Φ)
   have hle : modOdd c (P ⊔ P') ≤ modOdd c M := by
     rintro _ ⟨k, hk, rfl⟩
     have hk' : (k : G) ∈ P ⊔ P' := Subgroup.mem_subgroupOf.mp hk
-    have h1 := Q3T6D.oddQuotMk_mem_sup3 hMC hM'C (sup_le_sup hPM hP'M' hk') k.2
+    have h1 := TwinVertex.oddQuotMk_mem_sup hMC hM'C (sup_le_sup hPM hP'M' hk') k.2
     rw [← heq, sup_idem] at h1
     exact h1
   have hcard : Nat.card ↥(P ⊔ P') ∣ 24 := by

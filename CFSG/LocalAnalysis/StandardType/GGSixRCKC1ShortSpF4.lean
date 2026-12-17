@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LemmaHNbr
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortF4Iso
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -12,71 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtras
   TauCeti.GLSymplecticFin
 open CFSG.LieType.Ree CFSG.StandardType.LieKnownR2.Short
-
-private theorem rckShort_mat_elt {n : ℕ} {F : Type} [Field F] (r : RootSubgroupIndex n) (c : F) :
-    mat n F (elt r c) = 1 + c • E F r :=
-  mat_elt r c
-
-private theorem rckShort_commute_elt {n : ℕ} {F : Type} [Field F] (r : RootSubgroupIndex n)
-    {c₀ : F} (hc₀ : c₀ ≠ 0) {k : StatedSp n F} (h : Commute k (elt r c₀)) (c : F) :
-    Commute k (elt r c) := by
-  have hm0 : Commute (mat n F k) (mat n F (elt r c₀)) := h.map (mat n F)
-  have hm : Commute (mat n F k) (1 + c₀ • E F r) := by
-    rwa [rckShort_mat_elt] at hm0
-  have hmat : Commute (mat n F k) (1 + c • E F r) :=
-    commute_one_add_smul_of_ne_zero hc₀ hm c
-  have hmat' : Commute (mat n F k) (mat n F (elt r c)) := by
-    rwa [← rckShort_mat_elt] at hmat
-  exact Commute.of_map mat_injective hmat'
-
-private theorem rckShort_rootGroup_cent {n : ℕ} {F : Type} [Field F] {β : Fin n → ℤ}
-    (hβ : β ∈ roots (isFiniteType_cartanC n) ∅) :
-    ∀ x ∈ rootGroup n F β, x ≠ 1 →
-      Subgroup.centralizer {x} ≤
-        Subgroup.centralizer (rootGroup n F β : Set (StatedSp n F)) := by
-  intro x hx hx1 k hk
-  obtain ⟨r, hr⟩ := exists_stdVec_of_mem_roots hβ
-  obtain ⟨c₀, rfl⟩ := (mem_rootGroup_iff hr).1 hx
-  have hc₀ : c₀ ≠ 0 := by
-    intro hc
-    exact hx1 (by rw [hc, elt_zero])
-  have hcomm : Commute k (elt r c₀) := Subgroup.mem_centralizer_singleton_iff.mp hk
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨c, rfl⟩ := (mem_rootGroup_iff hr).1 hy
-  exact (rckShort_commute_elt r hc₀ hcomm c).symm
-
-private theorem rckShort_pCoreOf_le {X : Type*} [Group X] (H : Subgroup X) :
-    pCoreOf 2 H ≤ H := by
-  intro k hk
-  rw [pCoreOf] at hk
-  obtain ⟨a, _ha, hak⟩ := Subgroup.mem_map.mp hk
-  rw [← hak]
-  exact a.property
-
-private theorem rckShort_exists_pow_two_eq_one_of_mem_pCoreOf {X : Type*} [Group X]
-    {H : Subgroup X} {k : X} (hk : k ∈ pCoreOf 2 H) :
-    ∃ b : ℕ, k ^ (2 ^ b) = 1 := by
-  have hP : IsPGroup 2 (pCoreOf 2 H) := by
-    change IsPGroup 2 ((pCore 2 ↥H).map H.subtype)
-    exact (pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-  obtain ⟨b, hb⟩ := hP ⟨k, hk⟩
-  exact ⟨b, by simpa using congrArg (Subtype.val) hb⟩
-
-private theorem rckShort_conj_pow_apply {G : Type*} [Group G] {k y z : G}
-    (hz : z ∈ Subgroup.center G) (h : k * y * k⁻¹ = z * y) (n : ℕ) :
-    ((MulAut.conj k) ^ n) y = z ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, map_mul]
-    have hzpow : (MulAut.conj k) (z ^ n) = z ^ n := by
-      rw [MulAut.conj_apply]
-      have hzc : z ^ n ∈ Subgroup.center G := pow_mem hz n
-      have hcomm := Subgroup.mem_center_iff.mp hzc k
-      rw [hcomm]; group
-    rw [hzpow, MulAut.conj_apply, h, pow_succ]
-    group
 
 @[expose] def RCKK2NbrRootSubShortAt
     (t' : StatedLieTag) : Prop :=
@@ -101,7 +37,7 @@ theorem rckGL1_of_cent
   intro k hk
   refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
   have hkH : k ∈ K ⊓ Subgroup.centralizer ({r} : Set X) :=
-    rckShort_pCoreOf_le (K ⊓ Subgroup.centralizer ({r} : Set X)) hk
+    rckGL1_pCoreOf_le (K ⊓ Subgroup.centralizer ({r} : Set X)) hk
   have hkr : k * r = r * k := Subgroup.mem_centralizer_singleton_iff.mp hkH.2
   have hkK : k ∈ K := hkH.1
   have hkrange : k ∈ φ.range := hφrange ▸ hkK
@@ -128,11 +64,11 @@ theorem rckGL1_of_cent
     rw [h1, mul_inv_cancel]
   have hzcenter : z ∈ Subgroup.center (ggU t' m g).K := hφker hzker
   have hzy : k' * y * k'⁻¹ = z * y := by rw [hzdef]; group
-  obtain ⟨b, hkb⟩ := rckShort_exists_pow_two_eq_one_of_mem_pCoreOf hk
+  obtain ⟨b, hkb⟩ := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_two hk
   have hk'pow_ker : k' ^ (2 ^ b) ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_pow, hk'eq, hkb]
   have hk'pow_center : k' ^ (2 ^ b) ∈ Subgroup.center (ggU t' m g).K := hφker hk'pow_ker
-  have hconj := rckShort_conj_pow_apply hzcenter hzy (2 ^ b)
+  have hconj := rckXF_conj_pow_apply hzcenter hzy (2 ^ b)
   have hconj_triv : ((MulAut.conj k') ^ (2 ^ b)) y = y := by
     rw [← map_pow, MulAut.conj_apply]
     have hcomm := Subgroup.mem_center_iff.mp hk'pow_center y
@@ -172,7 +108,7 @@ theorem rck_lemmaHC_BC_short
     (hβ : β ∈ (ggU .PSp m g).D.roots) : RCKLemmaHCent (ggU .PSp m g) β := by
   change RCKLemmaHCent
     ⟨StatedSp m (GaloisField 2 g), Symplectic.rootDatum m (GaloisField 2 g)⟩ β
-  exact rckShort_rootGroup_cent hβ
+  exact rckHBC_rootGroup_cent hβ
 
 theorem rck_lemmaHC_F4_short
     {n f : ℕ} (hf : 1 ≤ f) {β : Fin (ggU .F4 n f).D.rank → ℤ}

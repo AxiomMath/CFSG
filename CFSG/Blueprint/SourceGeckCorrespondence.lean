@@ -1,7 +1,7 @@
 module
 
-public import CFSG.Blueprint.SourceExceptionalRootData
 public import CFSG.Assembly.LowTwoRankDefs
+public import CFSG.Blueprint.Chevalley
 
 public noncomputable section
 

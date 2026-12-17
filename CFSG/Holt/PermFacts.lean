@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.PermFactsInvolutions
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -65,15 +66,6 @@ omit [Fintype Ψ] [DecidableEq Ψ] in
 theorem sq_eq_one_of_orderOf_eq_two {π : Perm Ψ} (h : orderOf π = 2) : π ^ 2 = 1 :=
   h ▸ pow_orderOf_eq_one π
 
-theorem eq_top_of_alternatingGroup_le {H : Subgroup (Perm Ψ)} (hA : alternatingGroup Ψ ≤ H)
-    {τ : Perm Ψ} (hτH : τ ∈ H) (hτ : sign τ = -1) : H = ⊤ := by
-  rw [eq_top_iff]
-  intro σ _
-  rcases Int.units_eq_one_or (sign σ) with hσ | hσ
-  · exact hA hσ
-  · rw [show σ = σ * τ⁻¹ * τ by group]
-    exact mul_mem (hA (by simp [mem_alternatingGroup, hσ, hτ])) hτH
-
 theorem closure_longInvolutions_eq_alternatingGroup (h : Nat.card Ψ % 4 = 1) :
     Subgroup.closure {π : Perm Ψ | orderOf π = 2 ∧ ∃! x, π x = x} = alternatingGroup Ψ := by
   apply le_antisymm
@@ -100,7 +92,7 @@ theorem closure_longInvolutions_eq_top (h : Nat.card Ψ % 4 = 3) :
     refine ⟨orderOf_eq_prime (by rw [sq, swap_mul_self]) 
       (fun h1 => hab (by simpa using (congrArg (fun f : Perm Ψ => f a) h1).symm)),
       existsUnique_of_card_support_add_one ?_⟩
-    rw [card_support_swap hab, h3]
+    rw [card_supportFinset_swap hab, h3]
   · have := closure_longInvolutions_perm_normal (Ψ := Ψ)
     obtain ⟨π, hπ⟩ := exists_longInvolution (Ψ := Ψ) (Nat.odd_iff.2 (by omega)) (by omega)
     have hπ1 : π ≠ 1 := by
@@ -115,7 +107,7 @@ theorem closure_longInvolutions_eq_top (h : Nat.card Ψ % 4 = 3) :
       · have := (sign_eq_one_iff_of_existsUnique (sq_eq_one_of_orderOf_eq_two hπ.1) hπ.2).1 h1
         omega
       · exact h1
-    exact eq_top_of_alternatingGroup_le hA (Subgroup.subset_closure hπ) hodd
+    exact eq_top_of_alt_odd hA (Subgroup.subset_closure hπ) hodd
 
 theorem alternatingGroup_le_closure_longInvolutions (h : Odd (Nat.card Ψ)) :
     alternatingGroup Ψ ≤ Subgroup.closure {π : Perm Ψ | orderOf π = 2 ∧ ∃! x, π x = x} := by
@@ -200,7 +192,7 @@ theorem eq_bot_or_eq_alternatingGroup_or_eq_top_of_normal (h5 : 5 ≤ Nat.card �
   · right
     by_cases hN : ∃ τ ∈ N, sign τ = -1
     · obtain ⟨τ, hτN, hτ⟩ := hN
-      exact Or.inr (eq_top_of_alternatingGroup_le h hτN hτ)
+      exact Or.inr (eq_top_of_alt_odd h hτN hτ)
     · push Not at hN
       refine Or.inl (le_antisymm (fun τ hτ => ?_) h)
       rcases Int.units_eq_one_or (sign τ) with h1 | h1
@@ -240,20 +232,6 @@ theorem card_le_card_of_semiregular [Finite Λ] (h : ∀ g : G, ∀ x : Λ, g �
     simp only at hgg
     rw [mul_smul, hgg, inv_smul_smul]
   exact (inv_mul_eq_one.1 (h _ _ this)).symm
-
-theorem card_dvd_card_of_semiregular [Finite G] [Finite Λ]
-    (h : ∀ g : G, ∀ x : Λ, g • x = x → g = 1) : Nat.card G ∣ Nat.card Λ := by
-  have horb : ∀ y : Λ, Nat.card (MulAction.orbit G y) = Nat.card G := by
-    intro y
-    have hstab : MulAction.stabilizer G y = ⊥ := by
-      rw [eq_bot_iff]
-      intro g hg
-      exact h g y hg
-    rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer G y), hstab,
-      Nat.card_congr (QuotientGroup.quotientBot.toEquiv)]
-  have : Fintype (MulAction.orbitRel.Quotient G Λ) := Fintype.ofFinite _
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits G Λ), Nat.card_sigma]
-  exact Finset.dvd_sum fun ω _ => (horb _).symm.dvd
 
 end Semiregular
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseI25Weights
 public import CFSG.GroupTheory.DiagonalTwentySeven
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -218,9 +221,6 @@ theorem dot3_single (f : Fin 3 → ZMod 3) (i : Fin 3) (x : ZMod 3) :
   · intro hi
     exact absurd (Finset.mem_univ i) hi
 
-private theorem card_mult_zmod_three : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 private theorem linForm_surjective (f : Fin 3 → ZMod 3) (hf : f ≠ 0) :
     Function.Surjective (linForm f) := by
   intro t
@@ -242,7 +242,7 @@ theorem index_kerH (f : Fin 3 → ZMod 3) (hf : f ≠ 0) : (kerH f).index = 3 :=
     (linForm_surjective f hf)
   have hcard' : Nat.card (kerH f) * 3 = 27 := by
     change Nat.card ↥(linForm f).ker * 3 = 27
-    rwa [card_mult_zmod_three, card_A3] at hcard
+    rwa [wreath_card_zmod_three, card_A3] at hcard
   have hcard9 : Nat.card (kerH f) = 9 := by omega
   have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (kerH f)
   rw [card_A3, hcard9] at hc
@@ -260,7 +260,7 @@ theorem exists_functional (H : Subgroup A3) (hH : H.index = 3) :
     ∃ f : Fin 3 → ZMod 3, f ≠ 0 ∧ H = kerH f := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcard : Nat.card (A3 ⧸ H) = 3 := hH
-  let e : A3 ⧸ H ≃* Multiplicative (ZMod 3) := mulEquivOfPrimeCardEq hcard card_mult_zmod_three
+  let e : A3 ⧸ H ≃* Multiplicative (ZMod 3) := mulEquivOfPrimeCardEq hcard wreath_card_zmod_three
   let χ : A3 →* Multiplicative (ZMod 3) := e.toMonoidHom.comp (QuotientGroup.mk' H)
   have hχ : ∀ x : A3, χ x = 1 ↔ x ∈ H := fun x => by
     show e (QuotientGroup.mk x) = 1 ↔ _
@@ -438,21 +438,10 @@ theorem weightSpace_flip_ne_bot (ρ : Representation (ZMod 2) X W) (e l : Fin 3 
   have h0 : (bflip ρ l hl2 i) x = 0 := by simpa using hmem
   exact (bflip ρ l hl2 i).injective (by rw [h0, map_zero])
 
-private theorem sup_zpowers_eq_top_of_index_three {A : Type*} [Group A] {H : Subgroup A}
-    (hH : H.index = 3) {c : A} (hc : c ∉ H) : H ⊔ Subgroup.zpowers c = ⊤ := by
-  have h1 := Subgroup.relIndex_mul_index (le_sup_left : H ≤ H ⊔ Subgroup.zpowers c)
-  rw [hH] at h1
-  rcases (Nat.dvd_prime Nat.prime_three).mp (Dvd.intro_left _ h1) with h | h
-  · exact Subgroup.index_eq_one.mp h
-  · rw [h] at h1
-    have h2 : H.relIndex (H ⊔ Subgroup.zpowers c) = 1 := by omega
-    exact absurd (Subgroup.relIndex_eq_one.mp h2
-      (Subgroup.mem_sup_right (Subgroup.mem_zpowers c))) hc
-
 theorem weightSpace_eq_zero_of_fixed_of_not_mem (ρA : Representation (ZMod 2) A3 W)
     (hA3 : ∀ a : A3, a ^ 3 = 1) {H : Hyperplane A3} {c : A3} (hc : c ∉ H.1)
     {v : W} (hv : v ∈ weightSpace ρA H.1) (hcv : ρA c v = v) : v = 0 := by
-  have hsup : H.1 ⊔ Subgroup.zpowers c = ⊤ := sup_zpowers_eq_top_of_index_three H.2 hc
+  have hsup : H.1 ⊔ Subgroup.zpowers c = ⊤ := gold_sup_zpowers_eq_top H.2 hc
   have hprod : eSub H.1 * eSub (Subgroup.zpowers c) = eSub (⊤ : Subgroup A3) :=
     eSub_mul_eSub_of_sup hA3 hsup
   have hH : ρA.asAlgebraHom (eSub H.1) v = v :=

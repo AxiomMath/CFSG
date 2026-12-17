@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec159FiveAut
 public import CFSG.RankThree.PartOne.S12.Sec1510FiveDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -158,7 +159,7 @@ theorem centralizesE_of_seven {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.
   have hW45 := hW.2.2.1
   rcases hW45 with h4 | h5
   · exact Sec159Aut.centralizes_of_pPower_gen hp hp7 hexp hW h4
-      (fun σ => (Sec159Aut.orderOf_perm_four_le σ).trans (by norm_num)) hxN hk
-  · exact Sec159Aut.centralizes_of_pPower_gen hp hp7 hexp hW h5 Sec159Aut.orderOf_perm_five_le hxN hk
+      (fun σ => (orderOf_perm_four_le σ).trans (by norm_num)) hxN hk
+  · exact Sec159Aut.centralizes_of_pPower_gen hp hp7 hexp hW h5 orderOf_perm_five_le hxN hk
 
 end CFSG.RankThree.PartOne

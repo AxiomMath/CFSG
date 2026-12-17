@@ -119,9 +119,9 @@ theorem range_dihedralLift (n : ℕ) [NeZero n] (a b : G) (ha : a ^ n = 1) (hb :
   apply le_antisymm
   · rintro _ ⟨i | i, rfl⟩
     · rw [dihedralLift_r]
-      exact mem_sup_left (pow_mem (mem_zpowers a) _)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _)
     · rw [dihedralLift_sr]
-      exact mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left (pow_mem (mem_zpowers a) _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _))
   · refine sup_le ?_ ?_ <;> rw [zpowers_le]
     · refine ⟨DihedralGroup.r 1, ?_⟩
       rw [dihedralLift_r]

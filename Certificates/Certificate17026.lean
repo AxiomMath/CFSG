@@ -11,28 +11,28 @@ namespace CertificateChecks.Batch17026
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Quasithin.JonesParshall.Curtis Matrix
 
-private theorem sM_eq_toMat_0 :  ∀ s, sM s = toMat (sB s)  := by
+public theorem sM_eq_toMat_0 :  ∀ s, sM s = toMat (sB s)  := by
   decide +kernel
 
-private theorem xM_eq_toMat_1 :  ∀ s, xM s = toMat (xB s)  := by
+public theorem xM_eq_toMat_1 :  ∀ s, xM s = toMat (xB s)  := by
   decide +kernel
 
-private theorem yM_eq_toMat_2 :  ∀ s, yM s = toMat (yB s)  := by
+public theorem yM_eq_toMat_2 :  ∀ s, yM s = toMat (yB s)  := by
   decide +kernel
 
-private theorem canW_cons_3 :  ∀ k : Fin 120, k ≠ 0 → canW k = headS k :: canW (tailIdx k)  := by
+public theorem canW_cons_3 :  ∀ k : Fin 120, k ≠ 0 → canW k = headS k :: canW (tailIdx k)  := by
   decide +kernel
 
-private theorem sE_mul_wE_bits_4 :  ∀ (s : Fin 4) (k : Fin 120),
+public theorem sE_mul_wE_bits_4 :  ∀ (s : Fin 4) (k : Fin 120),
     bmul (sB s) (bword (canW k)) = bword (canW (mulTab s k))  := by
   decide +kernel
 
-private theorem wE_conj_bits_5 :  ∀ (k : Fin 120) (s : Fin 4),
+public theorem wE_conj_bits_5 :  ∀ (k : Fin 120) (s : Fin 4),
     IsUpU (toMat (bmul (bmul (bword (canW k).reverse) (xB s)) (bword (canW k)))) ∨
       IsUpU (toMat (bmul (bmul (bword (canW k).reverse) (yB s)) (bword (canW k))))  := by
   decide +kernel
 
-private theorem wE_tail_conj_bits_6 :  ∀ k : Fin 120, k ≠ 0 →
+public theorem wE_tail_conj_bits_6 :  ∀ k : Fin 120, k ≠ 0 →
     IsUpU (toMat (bmul (bmul (bword (canW (tailIdx k)).reverse) (xB (headS k)))
       (bword (canW (tailIdx k)))))  := by
   decide +kernel

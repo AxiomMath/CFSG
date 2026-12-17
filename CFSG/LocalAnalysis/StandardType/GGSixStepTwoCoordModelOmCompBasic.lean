@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerOrth
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmGlue
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -69,7 +70,7 @@ theorem le_of_fpf [FiniteDimensional K V] {y : V ≃ₗ[K] V} {U W : Submodule K
     U ≤ W := by
   set T : U →ₗ[K] U := (y.toLinearMap - LinearMap.id).restrict
     (fun u hu => by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       exact sub_mem (hyU u hu) hu) with hT
   have hinj : Function.Injective T := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']

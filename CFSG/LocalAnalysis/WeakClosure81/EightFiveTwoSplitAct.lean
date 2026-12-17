@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveBars
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -118,13 +119,13 @@ theorem exists_action {V H T U : Subgroup G} (hD : DispatchHyp V H T U)
   have hUea : IsElemAbelian 2 U := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact isElemAbelian_conjSubgroup' h83.elemAbelian g
+    exact Quasithin.conjSubgroup_isElemAbelian h83.elemAbelian g
   have hUV : Nat.card ↥U = Nat.card ↥V := by
     obtain ⟨g, hg⟩ := hD.conj
     rw [hg]
-    exact CFSG.Quasithin.E3.card_conjSubgroup V g
+    exact S153E.card_conjSubgroup153 V g
   have hVp : IsPGroup 2 ↥V :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian h83.elemAbelian
+    G92.isPGroup_two_of_elem h83.elemAbelian
   have hVpow : Nat.card ↥V = 2 ^ rk ↥V := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hVp
     unfold rk

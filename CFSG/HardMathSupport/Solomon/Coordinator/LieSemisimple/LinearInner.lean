@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.CentralQuotient
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearBlocks
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -38,7 +39,7 @@ private noncomputable def fixBlockPiHom {A : GL (Fin n) k}
     (((slGL n k).comp (fixSubgroup (CatalogueBHigherLinearAction.slConjugation n k A)).subtype
       ).codRestrict (gl_centralizer (glA A)) fun g => mem_fixSubgroup_slConjugation_iff.1 g.2)
 
-private theorem symm_mulSingle_mem_linearSpecialBlock {K : Type*} [Field K] {V : Type*}
+public theorem symm_mulSingle_mem_linearSpecialBlock {K : Type*} [Field K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {x : LinearMap.GeneralLinearGroup K V}
     [DecidableEq (primaryFactors (x : Module.End K V))]
     (hsq : Squarefree (minpoly K (x : Module.End K V)))
@@ -130,35 +131,6 @@ theorem mem_iSup_specialFactor_of_blockDetHom_eq_one {A : GL (Fin n) k}
   rw [← fixBlockPiHom_injective hsq hwg]
   exact Subgroup.mem_subgroupOf.1 hw
 
-private theorem isSolvable_pi_of_finite' {ι : Type*} [Finite ι] {G : ι → Type*}
-    [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
-
 theorem perfectInLayer_conjAut {p : ℕ} (hpk : (p : k) ≠ 0) {A : GL (Fin n) k} {c : kˣ}
     (hA : A ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
     PerfectInLayer (LinearFlag.conjAut n k A) := by
@@ -170,7 +142,7 @@ theorem perfectInLayer_conjAut {p : ℕ} (hpk : (p : k) ≠ 0) {A : GL (Fin n) k
       (AdjoinRoot (b : k[X]))ˣ) := inferInstance
   have : Group.IsSolvable ((b : {b : primaryFactors (glA A : Module.End k (Fin n → k)) //
       ¬ IsGoodFactor A b}) → blockGL (glA A : Module.End k (Fin n → k)) b.1.1) :=
-    isSolvable_pi_of_finite'
+    isSolvable_pi_of_finite
   exact perfectInLayer_of_centralQuotient (LinearFlag.proj n k) (LinearFlag.proj_surjective n k)
     (by rw [LinearFlag.ker_proj]; exact LinearFlag.scalars_le_center n k)
     (CatalogueBHigherLinearAction.slConjugation n k A) (LinearFlag.conjAut n k A)

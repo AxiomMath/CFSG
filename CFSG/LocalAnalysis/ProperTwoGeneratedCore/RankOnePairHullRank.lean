@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDegreeIden
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOnePairOddFactor
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOnePairThreeInvolutions
 public import CFSG.LocalAnalysis.RankTwoShapes.SingleInvolutionClass
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -20,17 +22,6 @@ open scoped Pointwise
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem index_ne_two_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
-    (K : Subgroup G) : K.index ≠ 2 := by
-  intro hK
-  rcases (Subgroup.normal_of_index_eq_two hK).eq_bot_or_eq_top with rfl | rfl
-  · rw [Subgroup.index_bot] at hK
-    have : IsCyclic G := isCyclic_of_prime_card hK
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (mul_comm' a b)
-  · rw [Subgroup.index_top] at hK
-    exact absurd hK (by norm_num)
 
 theorem rightCosetStabilizer_pointRightCosetMul (H : Subgroup G) (ω : pointRightCosetSpace H)
     (x : G) :

@@ -30,7 +30,7 @@ theorem case_c (F : E4Hyp G z k) {c : E4Ctx G z A a p X} (d : SubData c J)
   have : Fact p.Prime := ⟨c.A4.prime⟩
   obtain ⟨n, hn1, hLie, hzK, hEA, hcard, P', hP', hXOp, hPeq⟩ := hc
   have hLieHat : LieModel (Hat J) .PSL 3 p n :=
-    Transport.lieModel_of_mulEquiv (secJ_equiv d.hyp).some hLie
+    LieModel.of_mulEquiv (secJ_equiv d.hyp).some hLie
   have hodd : Odd (p ^ n) := (c.A4.prime.odd_of_ne_two c.A4.odd).pow
   have hf : ∀ c' : A, orderOf c' = 2 → c' ∈ centralizer (J : Set A) → False :=
     fun c' h1 h2 => F.f3 A a c.sec J d.comp p n c.A4.prime hn1 (Or.inl hodd) hLieHat c' h1 h2

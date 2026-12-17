@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,8 +31,6 @@ theorem m3_pow_three (t : M3) : t ^ 3 = 1 := by
 
 theorem m3_val_eq_zero (t : M3) (h : (Multiplicative.toAdd t).val = 0) : t = 1 :=
   (ZMod.val_eq_zero _).1 h
-
-theorem val_one3 : (1 : ZMod 3).val = 1 := rfl
 
 theorem card_m3 : Nat.card M3 = 3 := by
   rw [Nat.card_eq_fintype_card]
@@ -94,8 +93,8 @@ theorem closure_pair [Finite G] (x y : G) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hxy
     · rw [Subgroup.closure_le]
       intro g hg
       rcases hg with rfl | rfl
-      · exact ⟨(Multiplicative.ofAdd 1, 1), by simp [hψ, pair3Hom_apply, val_one3]⟩
-      · exact ⟨(1, Multiplicative.ofAdd 1), by simp [hψ, pair3Hom_apply, val_one3]⟩
+      · exact ⟨(Multiplicative.ofAdd 1, 1), by simp [hψ, pair3Hom_apply, CFSG.val_one3]⟩
+      · exact ⟨(1, Multiplicative.ofAdd 1), by simp [hψ, pair3Hom_apply, CFSG.val_one3]⟩
   rw [← hrange]
   refine ⟨?_, ?_, ?_⟩
   · rw [MonoidHom.range_eq_map]
@@ -128,9 +127,9 @@ theorem closure_triple [Finite G] (x y z : G) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) 
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with rfl | rfl | rfl
-      · exact ⟨((Multiplicative.ofAdd 1, 1), 1), by simp [hψ, triple3Hom_apply, val_one3]⟩
-      · exact ⟨((1, Multiplicative.ofAdd 1), 1), by simp [hψ, triple3Hom_apply, val_one3]⟩
-      · exact ⟨((1, 1), Multiplicative.ofAdd 1), by simp [hψ, triple3Hom_apply, val_one3]⟩
+      · exact ⟨((Multiplicative.ofAdd 1, 1), 1), by simp [hψ, triple3Hom_apply, CFSG.val_one3]⟩
+      · exact ⟨((1, Multiplicative.ofAdd 1), 1), by simp [hψ, triple3Hom_apply, CFSG.val_one3]⟩
+      · exact ⟨((1, 1), Multiplicative.ofAdd 1), by simp [hψ, triple3Hom_apply, CFSG.val_one3]⟩
   rw [← hrange]
   refine ⟨?_, ?_, ?_⟩
   · rw [MonoidHom.range_eq_map]
@@ -144,40 +143,6 @@ theorem closure_triple [Finite G] (x y z : G) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) 
       (MonoidHom.ofInjective (triple3Hom_injective x y z hx hy hz hxy hxz hyz hind)).toEquiv,
       Nat.card_prod, Nat.card_prod, card_m3]
     norm_num
-
-theorem conj_mem_of_gens {S : Set G} {n : G} (h : ∀ s ∈ S, n * s * n⁻¹ ∈ Subgroup.closure S) :
-    ∀ f ∈ Subgroup.closure S, n * f * n⁻¹ ∈ Subgroup.closure S := by
-  intro f hf
-  induction hf using Subgroup.closure_induction with
-  | mem s hs => exact h s hs
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : n * (a * b) * n⁻¹ = (n * a * n⁻¹) * (n * b * n⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : n * a⁻¹ * n⁻¹ = (n * a * n⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
-theorem mem_normalizer_of_conj_mem [Finite G] {F : Subgroup G} {n : G}
-    (h : ∀ f ∈ F, n * f * n⁻¹ ∈ F) : n ∈ Subgroup.normalizer (F : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro f
-  refine ⟨h f, fun hf => ?_⟩
-  let c : F → F := fun a => ⟨n * a * n⁻¹, h a a.2⟩
-  have hinj : Function.Injective c := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [c] at this
-    apply Subtype.ext
-    simpa using this
-  obtain ⟨a, ha⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨n * f * n⁻¹, hf⟩
-  have := congrArg Subtype.val ha
-  simp only [c] at this
-  have h2 : (a : G) = f := by simpa using this
-  rw [← h2]
-  exact a.2
 
 theorem normalizer_le_weakCore_of_E27 [Finite G] {R E F : Subgroup G} (hER : E ≤ R)
     (hEc : IsMulCommutative E) (hE3 : ∀ g ∈ E, g ^ 3 = 1) (hEcard : Nat.card E = 3 ^ 3)

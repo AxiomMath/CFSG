@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofUModel
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -68,15 +69,6 @@ theorem coprime_card_uZ [Finite (uS h n)] (hf : Even f) :
     exact (Nat.Prime.coprime_iff_not_dvd hr).mp (Nat.coprime_comm.mp hcr) hdvd'
   exact ⟨key 2 Nat.prime_two hcop.1, key 3 Nat.prime_three hcop.2⟩
 
-omit [Finite K] [CharP K 2] in
-theorem pow_apply_of_fixed {φ : K ≃+* K} {c : K} (hc : φ c = c) (k : ℕ) : (φ ^ k) c = c := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [pow_succ']
-    change φ ((φ ^ k) c) = c
-    rw [ih, hc]
-
 include h in
 theorem pow_eq_self_of_fixed {φ : K ≃+* K} {a : ℕ} (hφ : orderOf φ = 2 ^ (a + 1)) {c : K}
     (hc : φ c = c) : c ^ 2 ^ f = c := by
@@ -102,7 +94,7 @@ theorem pow_eq_self_of_fixed {φ : K ≃+* K} {a : ℕ} (hφ : orderOf φ = 2 ^ 
     refine RingEquiv.ext fun x => ?_
     rw [sq]
     change β (β x) = x
-    rw [hβ, unitaryInvolution_involutive (card_sq_of_unitary h)]
+    rw [hβ, unitaryInvolution_involutive (HardMathSupport.Curtis.UnitaryLevi.card_unitary h)]
   have hβ1 : β ≠ 1 := by
     intro h1
     obtain ⟨x, hx⟩ := h.exists_bar_ne
@@ -128,7 +120,7 @@ theorem pow_eq_self_of_fixed {φ : K ≃+* K} {a : ℕ} (hφ : orderOf φ = 2 ^ 
     have h1 := Finset.card_le_card hsub
     have h2 := IsCyclic.card_pow_eq_one_le (α := K ≃+* K) (n := 2) (by norm_num)
     omega
-  have h1 : β c = c := by rw [← hρβ, hρ]; exact pow_apply_of_fixed hc _
+  have h1 : β c = c := by rw [← hρβ, hρ]; exact fixed_pow hc _
   rwa [hβ, unitaryInvolution_apply] at h1
 
 include h in

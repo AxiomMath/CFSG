@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.A5Aut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -107,17 +109,10 @@ theorem card_le_card_mul_card_inf_centralizer [Finite K] {Q Z : Subgroup K} {w :
         Nat.mul_le_mul_left _ hrange
     _ = Nat.card Z * Nat.card ↥(Q ⊓ centralizer ({w} : Set K)) := by ring
 
-private theorem conj_conj {w x : K} (hw : w * w = 1) : w * (w * x * w⁻¹) * w⁻¹ = x := by
-  have h1 : w⁻¹ * w⁻¹ = 1 := by
-    rw [← mul_inv_rev, hw, inv_one]
-  calc w * (w * x * w⁻¹) * w⁻¹
-      = (w * w) * x * (w⁻¹ * w⁻¹) := by group
-    _ = x := by rw [hw, h1, one_mul, mul_one]
-
 private theorem mem_centerIn_iff_center {E : Subgroup K} {x : K} (hx : x ∈ E) :
     x ∈ centerIn E ↔ (⟨x, hx⟩ : ↥E) ∈ Subgroup.center ↥E := by
   change x ∈ E ⊓ Subgroup.centralizer (E : Set K) ↔ _
-  rw [CFSG.GroupTheory.inf_centralizer_eq_map_center E, Subgroup.mem_map]
+  rw [inf_centralizer_self_eq E, Subgroup.mem_map]
   constructor
   · rintro ⟨c, hc, hcx⟩
     have hc' : c = ⟨x, hx⟩ := Subtype.ext hcx
@@ -148,7 +143,7 @@ theorem four_mul_card_centerIn_le_card_twistFix [Finite K] {w : K} (hw : w * w =
     intro y
     apply Subtype.ext
     show w * (w * (y : K) * w⁻¹) * w⁻¹ = (y : K)
-    exact conj_conj (x := (y : K)) hw
+    exact gconj_cancel (s := (y : K)) hw
   have hφbij : Function.Bijective φHom :=
     ⟨fun x y hxy => by
       calc x = φHom (φHom x) := (hφHom x).symm
@@ -181,7 +176,7 @@ theorem four_mul_card_centerIn_le_card_twistFix [Finite K] {w : K} (hw : w * w =
     · exact (show 4 ≤ 60 by norm_num).trans h.ge
   have hcardZ : Nat.card (centerIn E) = Nat.card (Subgroup.center ↥E) := by
     change Nat.card ↥(E ⊓ Subgroup.centralizer (E : Set K)) = Nat.card ↥(Subgroup.center ↥E)
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center E]
+    rw [inf_centralizer_self_eq E]
     exact Subgroup.card_map_of_injective E.subtype_injective
   have hiff : ∀ y : ↥E, ((y : K) ∈ twistFix w E) ↔
       y⁻¹ * φ y ∈ Subgroup.center ↥E := by

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNSZ
 public import CFSG.Walter.Cited.Huppert
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact64iiDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -59,7 +64,7 @@ theorem transvection_aux {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prim
   have hcyc : zpowers c = zpowers a := L6LeavesNS.zpowers_eq_of_mem_of_ne_one hp hao hc hc1
   have hco : orderOf c = p := by
     rw [← Nat.card_zpowers, hcyc, Nat.card_zpowers, hao]
-  obtain ⟨u, hu, v, hv, huv⟩ := SU1.mem_sup_of_commute hcomm hzB
+  obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm hcomm hzB
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
   subst huv
@@ -169,17 +174,17 @@ theorem card_plane : Nat.card ↥(zpowers x ⊔ zpowers z) = p ^ 2 := by
     hcomm, Nat.card_zpowers, h.x_order, pow_two]
 
 theorem plane_elem : IsElemAbelian p (zpowers x ⊔ zpowers z) :=
-  SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers h.x_pow) (SU1.isElemAbelian_zpowers h.z_pow)
+  IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.x_pow) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.z_pow)
     h.comm_zpowers
 
 theorem plane_le : zpowers x ⊔ zpowers z ≤ (S : Subgroup Z) :=
   sup_le (zpowers_le.mpr h.x_mem) (zpowers_le.mpr h.z_mem)
 
 theorem plane_comm : ∀ a ∈ zpowers x ⊔ zpowers z, ∀ b ∈ zpowers x ⊔ zpowers z, a * b = b * a :=
-  (SU1.isElemAbelian_iff.mp h.plane_elem).1
+  (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp h.plane_elem).1
 
 theorem plane_pow : ∀ a ∈ zpowers x ⊔ zpowers z, a ^ p = 1 :=
-  (SU1.isElemAbelian_iff.mp h.plane_elem).2
+  (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp h.plane_elem).2
 
 theorem not_isCyclic_sylow : ¬ IsCyclic (S : Subgroup Z) := by
   intro hcyc
@@ -193,7 +198,7 @@ theorem not_isCyclic_sylow : ¬ IsCyclic (S : Subgroup Z) := by
   have hord : orderOf g = p ^ 2 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, h.card_plane]
   have hgp : g ^ p = 1 :=
-    Subtype.ext (by simpa using (SU1.isElemAbelian_iff.mp h.plane_elem).2 g.1 g.2)
+    Subtype.ext (by simpa using (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp h.plane_elem).2 g.1 g.2)
   have hdvd : p ^ 2 ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hgp
   have := Nat.le_of_dvd hp.pos hdvd
   nlinarith [hp.two_le]
@@ -243,7 +248,7 @@ theorem center_component_eq_bot {K : Subgroup Z} (hK : IsComponentOf K ⊤) :
   have hcc : ∀ g : ↥K, g * cK = cK * g := fun g => Subgroup.mem_center_iff.mp c.2 g
   have hcord : orderOf cK = q := (Subgroup.orderOf_coe c).trans hc
   have hsub : K.IsSubnormal := CFSG.Open.IsSubnormal.top_iff.1 hK.2.1
-  have hZn : (zpowers cK).Normal := L6LeavesNS.normal_zpowers_of_central hcc
+  have hZn : (zpowers cK).Normal := normal_zpowers_of_central hcc
   by_cases hqp : q = p
   · subst hqp
     obtain ⟨P, hP⟩ := h.exists_sylow_component hK
@@ -277,7 +282,7 @@ theorem center_component_eq_bot {K : Subgroup Z} (hK : IsComponentOf K ⊤) :
 
 theorem isSimpleGroup_component {K : Subgroup Z} (hK : IsComponentOf K ⊤) :
     IsSimpleGroup ↥K ∧ ∃ a b : ↥K, a * b ≠ b * a :=
-  isSimpleGroup_of_center_eq_bot hK (h.center_component_eq_bot hK)
+  RankThreeTheoremC.isSimpleGroup_of_isComponentOf_of_center_eq_bot hK (h.center_component_eq_bot hK)
 
 theorem isCatalog_component {K : Subgroup Z} (hK : IsComponentOf K ⊤) : IsCatalogGroup ↥K :=
   h.catalog.simple_subgroup K (h.isSimpleGroup_component hK).1 (h.isSimpleGroup_component hK).2
@@ -299,7 +304,7 @@ theorem pRank_sylow_component_le_one (hI121 : KFact64iiI121) {K : Subgroup Z}
   have hE'B : E' ≤ zpowers x ⊔ zpowers z := by
     rintro _ ⟨e, he, rfl⟩
     refine h.omega _ (hE'S ⟨e, he, rfl⟩).1 ?_
-    have := (SU1.isElemAbelian_iff.mp hE).2 e he
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e he
     have h2 := congrArg Subtype.val this
     simpa using h2
   have hE'c : Nat.card E' = p ^ 2 := by
@@ -307,7 +312,7 @@ theorem pRank_sylow_component_le_one (hI121 : KFact64iiI121) {K : Subgroup Z}
   have hE'eq : E' = zpowers x ⊔ zpowers z :=
     Subgroup.eq_of_le_of_card_ge hE'B (by rw [hE'c, h.card_plane])
   have hBSK : zpowers x ⊔ zpowers z ≤ (S : Subgroup Z) ⊓ K := hE'eq ▸ hE'S
-  have hzK : zpowers z ≤ K := (zpowers_le.mpr (hBSK (mem_sup_right (mem_zpowers z))).2)
+  have hzK : zpowers z ≤ K := (zpowers_le.mpr (hBSK (Subgroup.mem_sup_right (mem_zpowers z))).2)
   set A : Subgroup ↥K := (zpowers z).subgroupOf K with hA
   have hAc : Nat.card A = p := by
     rw [hA, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzK).toEquiv, Nat.card_zpowers,
@@ -315,7 +320,7 @@ theorem pRank_sylow_component_le_one (hI121 : KFact64iiI121) {K : Subgroup Z}
   have hAP : A ≤ (P : Subgroup ↥K) := by
     intro g hg
     have hgB : (g : Z) ∈ (S : Subgroup Z) ⊓ K :=
-      hBSK (mem_sup_right (Subgroup.mem_subgroupOf.mp hg))
+      hBSK (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mp hg))
     rw [← hP] at hgB
     obtain ⟨g', hg'P, hg'⟩ := hgB
     have : g' = g := Subtype.ext hg'
@@ -326,7 +331,7 @@ theorem pRank_sylow_component_le_one (hI121 : KFact64iiI121) {K : Subgroup Z}
   refine hI121 p hp h.three_le K hs1 hs2 hcat P hcomm hrk A hAP hAc ?_
   intro n hn
   have hnB : (n : Z) ∈ normalizer ((zpowers x ⊔ zpowers z : Subgroup Z) : Set Z) := by
-    refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rintro _ ⟨b, hb, rfl⟩
     have hbPK : b ∈ (S : Subgroup Z) ⊓ K := hBSK hb
     rw [← hP] at hbPK
@@ -376,7 +381,7 @@ theorem not_plane_le (hI121 : KFact64iiI121) {K : Subgroup Z} (hK : IsComponentO
 theorem S_le_normalizer_plane : (S : Subgroup Z) ≤ normalizer ((zpowers x ⊔ zpowers z :
     Subgroup Z) : Set Z) := by
   intro s hs
-  refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_conj_le ?_
   rintro _ ⟨b, hb, rfl⟩
   refine h.omega _ ?_ ?_
   · exact (S : Subgroup Z).mul_mem ((S : Subgroup Z).mul_mem hs (h.plane_le hb))
@@ -428,7 +433,7 @@ theorem plane_le_normalizer (hI121 : KFact64iiI121) {K : Subgroup Z} (hK : IsCom
   have haB : a ∈ (zpowers x ⊔ zpowers z) ⊓ K := hBK ▸ mem_zpowers a
   rw [← map_conj_eq_self_iff]
   by_contra hne
-  have hK' := isComponentOf_map_conj hK b
+  have hK' := RankThreeUC.S15.isComponentOf_conj_aux hK b
   have hba : b * a * b⁻¹ = a := mul_inv_eq_iff_eq_mul.mpr (h.plane_comm b hb a haB.1)
   have ha' : a ∈ K.map (MulAut.conj b).toMonoidHom := ⟨a, haB.2, by simpa using hba⟩
   have hcen : (⟨a, haB.2⟩ : ↥K) ∈ Subgroup.center ↥K := by
@@ -453,7 +458,7 @@ theorem pRank_top_component (hI121 : KFact64iiI121) {K : Subgroup Z} (hK : IsCom
     rwa [hao] at this
   have hzK : zpowers a ≤ K := zpowers_le.mpr haK
   have hel : IsElemAbelian p ((zpowers a).subgroupOf K) :=
-    CFSG.Open.IsElemAbelian.subgroupOf (SU1.isElemAbelian_zpowers hap) K
+    CFSG.Open.IsElemAbelian.subgroupOf (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap) K
   have hc : Nat.card ((zpowers a).subgroupOf K) = p ^ 1 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzK).toEquiv, Nat.card_zpowers, hao, pow_one]
   have h2 := SU1.le_pRank hp.one_lt (le_top : (zpowers a).subgroupOf K ≤ (⊤ : Subgroup ↥K)) hel hc

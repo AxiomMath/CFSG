@@ -10,8 +10,6 @@ public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.Skeleton
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Order
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWJPlacement
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.Phi6RouteWStarProved
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -103,22 +101,11 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1006
-public import Certificates.Certificate1008
-public import Certificates.Certificate1009
 public import Certificates.Certificate1010
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1013
-public import Certificates.Certificate1015
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
 public import Certificates.Certificate1022
 public import Certificates.Certificate1952
 public import Certificates.Certificate3120
@@ -136,7 +123,6 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate7023
 public import Certificates.Certificate7059
 public import Certificates.Certificate8046
 public import Certificates.Certificate8048
@@ -161,6 +147,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Linear
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Close
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2A2Case
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -205,22 +193,6 @@ theorem LeviLayer.map {Γ Δ : Type*} [Group Γ] [Group Δ] {p : ℕ} (φ : Γ �
   · rintro _ ⟨l, hl, rfl⟩ _ ⟨a, ha, rfl⟩
     rw [← map_mul, ← map_mul, hLA l hl a ha]
 
-theorem quasisimple_of_mulEquiv_levi {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple H := by
-  refine ⟨?_, ?_⟩
-  · have htop : (⊤ : Subgroup G).map (e : G →* H) = ⊤ := by
-      rw [← MonoidHom.range_eq_map]
-      exact MonoidHom.range_eq_top.2 e.surjective
-    have h2 : (commutator G).map (e : G →* H) = commutator H := by
-      rw [commutator_def, commutator_def, Subgroup.map_commutator, htop]
-    rw [← h2, hG.1]
-    exact htop
-  · have := hG.2
-    have hz : (G ⧸ Subgroup.center G) ≃* (H ⧸ Subgroup.center H) :=
-      QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e (Subgroup.map_center_eq e)
-    have : Nontrivial (H ⧸ Subgroup.center H) := hz.symm.surjective.nontrivial
-    exact IsSimpleGroup.isSimpleGroup_of_surjective hz.toMonoidHom hz.surjective
-
 theorem e8LeviPiece_of_datum {e : ℕ}
     (hS : ∀ (q : PrimePower) (hv : (LieTypeIndex.E8 q).Valid) (p : ℕ), p.Prime → 7 ≤ p →
       p ≠ q.p → orderOf ((q.card : ℕ) : ZMod p) = e → SylowTorus (Cat ⟨.E8 q, hv⟩) p 4)
@@ -237,7 +209,7 @@ theorem e8LeviPiece_of_datum {e : ℕ}
   refine ⟨P₀.map (MulAut.conj x).toMonoidHom, ?_, ?_, ?_⟩
   · rw [hx]
     exact hL.map _ (MulAut.conj x).injective
-  · exact quasisimple_of_mulEquiv_levi
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (P₀.equivMapOfInjective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective) hQ
   · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
     exact hb
@@ -340,18 +312,6 @@ end E6Cube
 
 
 
-theorem natCard_map_of_injOn_levi {G H : Type*} [Group G] [Group H] (π : G →* H) (S : Subgroup G)
-    (hS : ∀ x ∈ S, π x = 1 → x = 1) : Nat.card (S.map π) = Nat.card S := by
-  have hinj : Function.Injective (π.comp S.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    apply Subtype.ext
-    exact hS x.1 x.2 hx
-  have hrange : (π.comp S.subtype).range = S.map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem commute_of_central_kernel_levi {G H : Type*} [Group G] [Group H] [Finite G] (π : G →* H)
     (hcen : ∀ z : G, π z = 1 → z ∈ Subgroup.center G) {F : Subgroup G}
     (hF : Nat.Coprime (Nat.card π.ker) (Nat.card F)) (k : G)
@@ -427,7 +387,7 @@ theorem exists_elemAbelian_central_lift {G H : Type*} [Group G] [Group H] [Finit
   have hle : S.map π ≤ E := Subgroup.map_le_iff_le_comap.2 hSle
   have hSE : S.map π = E := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [natCard_map_of_injOn_levi π S hinjS, hSc, hEc]
+    rw [card_map_of_forall_eq_one π S hinjS, hSc, hEc]
   have hSamb : IsElemAbelian p S := by
     have hS_inj : ∀ a ∈ S, ∀ b ∈ S, π a = π b → a = b := by
       intro a ha b hb hab
@@ -464,7 +424,7 @@ theorem hyperplane_lift_central {G H : Type*} [Group G] [Group H] {p : ℕ} [Fac
       exact Subgroup.mem_map_of_mem π (show b ∈ F from ⟨hy, hb⟩)
   have hFinj : ∀ x ∈ F, π x = 1 → x = 1 := fun x hx hx1 => hBinj x (hFB hx) hx1
   have hFc : Nat.card F = Nat.card F' := by
-    rw [← hFmap, natCard_map_of_injOn_levi π F hFinj]
+    rw [← hFmap, card_map_of_forall_eq_one π F hFinj]
   have hF'c : p * Nat.card F' = p ^ 3 := by
     have h := Subgroup.relIndex_mul_card F' (B.map π)
     rw [inf_of_le_left hF'E, hF'i, hEc] at h
@@ -492,7 +452,7 @@ theorem hyperGen_of_central_lift {G H : Type*} [Group G] [Group H] [Finite G] {p
     (hHG : HyperGen p (⊤ : Subgroup H) (B.map π)) : HyperGen p (⊤ : Subgroup G) B := by
   classical
   have hE'c : Nat.card (B.map π) = p ^ 3 := by
-    rw [natCard_map_of_injOn_levi π B hBinj, hBc]
+    rw [card_map_of_forall_eq_one π B hBinj, hBc]
   have hex : ∃ F' : Subgroup H, F' ≤ B.map π ∧ F'.relIndex (B.map π) = p := by
     by_contra hno
     push Not at hno
@@ -606,9 +566,9 @@ theorem levi_datum_of_layer {q : PrimePower} {hv : (LieTypeIndex.E8 q).Valid} {p
     fun a ha f hf => (hcomm f (hB'P hf) a ha).symm
   have hdAB : Disjoint A (B.map P.subtype) := Disjoint.mono_right hB'P hdisj
   have hVel : IsElemAbelian p (A ⊔ B.map P.subtype) :=
-    isElemAbelian_sup_of_commute hAel hB'el hcommAB
+    IsElemAbelian.sup_of_commute hAel hB'el hcommAB
   have hVc : Nat.card ↥(A ⊔ B.map P.subtype) = p ^ 4 := by
-    rw [card_sup_eq_mul_of_commute_disjoint hcommAB hdAB, hAc, hB'c]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcommAB hdAB, hAc, hB'c]
     ring
   have hLev : LeviLayer _ p (A ⊔ B.map P.subtype) P :=
     ⟨⟨A, B.map P.subtype, le_sup_left, le_sup_right, hAc, hB'c, hdAB, hcommAB, hcomm, hPG8⟩⟩

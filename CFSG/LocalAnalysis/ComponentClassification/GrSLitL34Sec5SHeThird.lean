@@ -15,7 +15,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Family
 public import CFSG.Open.QuasithinDefs
-public import Certificates.Certificate22705
+public import Certificates.Data.GrSLitHeF3
 
 public section
 
@@ -66,17 +66,17 @@ theorem diag_data {L : Subgroup X} {a u : X} {M : Subgroup X} (ha : orderOf a = 
   have hNc : IsComponent (N.subgroupOf Cu) := HeKP.isComponent_conjugate hMc haCu
   have hNu : N ≤ Cu := by
     intro x hx
-    rw [hN, HeKP.mem_conjugate] at hx
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h := mul_mem (mul_mem (inv_mem haCu) (hMu hx)) haCu
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h
-  have hMN := HeKP.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
+  have hMN := HeKN.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
   have hMq : IsQuasisimple ↥M :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMu) hMc.1
   have haM : ∀ y ∈ M, a * y * a⁻¹ ∈ N := fun y hy => by
-    rw [hN, HeKP.mem_conjugate,
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       show a * (a * y * a⁻¹) * a⁻¹ = (a * a) * y * (a * a)⁻¹ by group, haa]
     simpa using hy
-  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => HeKP.mem_conjugate.mp hx
+  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   exact ⟨hMN, haM, hfix.symm.trans
     (HeDG.gsFixedLayer_eq_range haa hMN haM haN hMq (by rw [hfix]; exact hu.2.2)), hMq, hMc,
     hNc, hNu⟩

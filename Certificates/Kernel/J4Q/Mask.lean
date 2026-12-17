@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.J4.QTRankNative
 public import CFSG.Certificates.Kernel.J4Q.RepQT
 public import Certificates.Kernel.J4Q.X0
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -21,10 +22,6 @@ open CFSG.KC.J4Q
 
 @[expose] noncomputable def mkNodup (l : List Nat) : Bool := mkNodupFrom l (nat_lit 0)
 
-theorem testBit_one_shiftLeft (x c : Nat) : (Nat.shiftLeft 1 x).testBit c = decide (x = c) := by
-  change (1 <<< x).testBit c = _
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem mem_mkSet (c : Nat) : ∀ l : List Nat, c ∈ l ↔ (mkSet l).testBit c = true
   | [] => by
     change c ∈ [] ↔ (0 : Nat).testBit c = true
@@ -32,7 +29,7 @@ theorem mem_mkSet (c : Nat) : ∀ l : List Nat, c ∈ l ↔ (mkSet l).testBit c 
   | x :: l => by
     change _ ↔ (Nat.lor (mkSet l) (Nat.shiftLeft 1 x)).testBit c = true
     change _ ↔ ((mkSet l) ||| (Nat.shiftLeft 1 x)).testBit c = true
-    rw [Nat.testBit_or, testBit_one_shiftLeft, List.mem_cons, mem_mkSet c l]
+    rw [Nat.testBit_or, CFSG.testBit_one_shiftLeft, List.mem_cons, mem_mkSet c l]
     simp only [Bool.or_eq_true, decide_eq_true_eq]
     constructor
     · rintro (h | h)
@@ -55,7 +52,7 @@ theorem mkNodupFrom_spec : ∀ (l : List Nat) (acc : Nat), mkNodupFrom l acc = t
     refine ⟨List.nodup_cons.2 ⟨fun hm => ?_, hn⟩, ?_⟩
     · have := hl x hm
       change (acc ||| Nat.shiftLeft 1 x).testBit x = false at this
-      rw [Nat.testBit_or, testBit_one_shiftLeft] at this
+      rw [Nat.testBit_or, CFSG.testBit_one_shiftLeft] at this
       simp at this
     · intro y hy
       rcases List.mem_cons.1 hy with rfl | hy
@@ -156,8 +153,6 @@ theorem compT_eq (t : List Nat) : ∀ t' : List Nat, CFSG.Sporadic.J4.QT.compT t
     change (x :: t').map (CFSG.Sporadic.J4.QT.actT t) = actN 11 t x :: compN t t'
     rw [List.map_cons, actT_eq, ← compT_eq t t']
     rfl
-
-theorem mkLt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
 
 theorem mkSplitW (w e : Nat) : w * (e / w) + e % w = e := Nat.div_add_mod e w
 

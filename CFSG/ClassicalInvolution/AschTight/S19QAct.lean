@@ -30,14 +30,6 @@ theorem odd_natCard_oddPart (K : Subgroup G) (a : G) : Odd (Nat.card (oddPart K 
   rw [← hcard]
   exact (oddCoreOf_odd_natCard K).of_dvd_nat (Subgroup.card_dvd_of_le hle)
 
-omit [Finite G] in
-theorem conj_mem_oddCoreOf {K : Subgroup G} {k x : G} (hk : k ∈ K) (hx : x ∈ oddCoreOf K) :
-    k * x * k⁻¹ ∈ oddCoreOf K := by
-  obtain ⟨hxK, hxO⟩ := mem_oddCoreOf_iff.mp hx
-  refine mem_oddCoreOf_iff.mpr ⟨K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk), ?_⟩
-  have := (classicalInvolutionOddCore_normal ↥K).conj_mem _ hxO ⟨k, hk⟩
-  convert this using 1
-
 theorem map_oddPart_le_oddCoreOf (K : Subgroup G) (a : G) :
     (oddPart K a).map (QuotientGroup.mk'
         (classicalInvolutionOddCore ↥(S1911.conjGen (S1911.perfectCoreIn K a)))) ≤
@@ -58,7 +50,7 @@ theorem map_oddPart_le_oddCoreOf (K : Subgroup G) (a : G) :
         (Subgroup.mem_subgroupOf.mp hy))).1
     refine ⟨y * x * y⁻¹, ⟨?_, ?_⟩, ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hy hx.1) (Subgroup.inv_mem _ hy)
-    · exact conj_mem_oddCoreOf hyK hx.2
+    · exact Q3.PhilipHall.Frame.conj_mem_oddCoreOf hyK hx.2
     · rw [map_mul, map_mul, map_inv, hxn, hyh]
       rfl
   have hodd : Odd (Nat.card (N.subgroupOf H)) := by

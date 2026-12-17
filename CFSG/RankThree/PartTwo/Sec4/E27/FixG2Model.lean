@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeProofExc
 public import CFSG.RankThree.PartTwo.Sec4.E27.Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,20 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.RankThree.PartTwo.Sec19.SeitzScopeProof CFSG.AGLEmbeddingD2
 
 namespace CFSG.RankThree.PartTwo.Sec4.E27
-
-theorem center_eq_bot_of_mulEquiv_e27 {P Q : Type} [Group P] [Group Q] (e : P ≃* Q)
-    (hZ : Subgroup.center Q = ⊥) : Subgroup.center P = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have h1 : e z ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    have := Subgroup.mem_center_iff.1 hz x
-    rw [← map_mul, ← map_mul, this]
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact e.injective (h1.trans (map_one e).symm)
 
 
 theorem catEquiv_g2 {k : Type} [Field k] [Finite k] (q : PrimePower)
@@ -39,8 +26,8 @@ theorem g2_plane_closure {k : Type} [Field k] [Finite k] (q : PrimePower) (hq : 
     Subgroup.closure {c : adjointGroup .G2 k | ∃ b ∈ A, b ≠ 1 ∧ c * b = b * c} = ⊤ := by
   obtain ⟨e⟩ := catEquiv_g2 (k := k) q hv hk
   have hZQ : Subgroup.center (adjointGroup .G2 k) = ⊥ := center_adjointGroup_eq_bot
-  have hZP : Subgroup.center (Cat ⟨LieTypeIndex.G2 q, hv⟩) = ⊥ := center_eq_bot_of_mulEquiv_e27 e hZQ
-  have hinj := conj_injective_of_center_bot hZP
+  have hZP : Subgroup.center (Cat ⟨LieTypeIndex.G2 q, hv⟩) = ⊥ := center_bot_of_mulEquiv e hZQ
+  have hinj := conj_inj_of_center_bot hZP
   set Ac : Subgroup (Cat ⟨LieTypeIndex.G2 q, hv⟩) := A.map e.symm.toMonoidHom with hAcdef
   have hAc' : IsElemAbelian 3 Ac := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3 hA _
   have hAcc : Nat.card Ac = 3 ^ 2 := by

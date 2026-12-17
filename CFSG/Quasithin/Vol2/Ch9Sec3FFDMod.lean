@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8E
 public import CFSG.Quasithin.EmptyFaithful.T1515dC
 public import CFSG.Quasithin.Vol2.Ch9Sec3Sp4Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -86,16 +89,6 @@ section AutK
 
 variable {K V : Subgroup G}
 
-theorem perfect_autOn (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hperf : ⁅K, K⁆ = K) :
-    ⁅autOn K V, autOn K V⁆ = autOn K V := by
-  have hK' : ⁅K.subgroupOf (Subgroup.normalizer (V : Set G)),
-      K.subgroupOf (Subgroup.normalizer (V : Set G))⁆ =
-      K.subgroupOf (Subgroup.normalizer (V : Set G)) := by
-    apply Subgroup.map_injective (Subgroup.normalizer (V : Set G)).subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hKN, hperf]
-  unfold autOn
-  rw [← Subgroup.map_commutator, hK']
-
 variable [Finite G]
 
 theorem card_autOn_dvd (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hperf : ⁅K, K⁆ = K)
@@ -145,7 +138,7 @@ theorem card_autOn_dvd (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hperf : �
       obtain ⟨n, hn⟩ := hOf ⟨f k, hrange k⟩
       exact ⟨n, by simpa using congrArg Subtype.val hn⟩
     have hperfA : commutator ↥(autOn K V) = ⊤ :=
-      Sp4B.commutator_eq_top_of_perfect (perfect_autOn hKN hperf)
+      Ch4.E443.F4411.commutator_eq_top_of_perfect (perfect_autOn hKN hperf)
     have hsub := subsingleton_of_isPGroup_of_perfect h2 hperfA
     intro k hk
     have h1 : f ⟨k, hk⟩ = 1 := Subsingleton.elim _ _
@@ -181,10 +174,6 @@ section Decomp
 
 variable {KY V : Subgroup G} [IsMulCommutative ↥V]
 
-theorem fixV_autOn_eq (hKYN : KY ≤ Subgroup.normalizer (V : Set G)) :
-    fixV (autOn KY V) = (Subgroup.centralizer (KY : Set G)).subgroupOf V :=
-  CFSG.Quasithin.AutOn.fixV_autOn_eq hKYN
-
 theorem le_centralizer_of_le_centralizer_commutator (hKYN : KY ≤ Subgroup.normalizer (V : Set G))
     (hdir : commV (autOn KY V) ⊔ fixV (autOn KY V) = ⊤) {X : Subgroup G} (hXKY : X ≤ KY)
     (hXU : X ≤ Subgroup.centralizer ((⁅V, KY⁆ : Subgroup G) : Set G)) :
@@ -197,7 +186,7 @@ theorem le_centralizer_of_le_centralizer_commutator (hKYN : KY ≤ Subgroup.norm
     exact Subgroup.mem_top _
   obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup.mp hvt
   rw [commV_autOn_eq1527d hKYN, Subgroup.mem_subgroupOf] at ha
-  rw [fixV_autOn_eq hKYN, Subgroup.mem_subgroupOf] at hb
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKYN, Subgroup.mem_subgroupOf] at hb
   have h1 := Subgroup.mem_centralizer_iff.mp (hXU hx) _ ha
   have h2 := Subgroup.mem_centralizer_iff.mp hb x (hXKY hx)
   have hv' : (a : G) * b = v := congrArg Subtype.val hab
@@ -222,12 +211,12 @@ theorem commutator_inf_centralizer_eq_bot_d7 (hKKY : K ≤ KY)
   set Kst := autOn K V with hKst
   set U := ⁅V, KY⁆ with hU
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := hKKY.trans hKYN
-  have hUV : U ≤ V := A7ZK.commutator_le_left_of_le_normalizer hKYN
+  have hUV : U ≤ V := commutator_le_left_of_le_normalizer hKYN
   have hKYU : KY ≤ Subgroup.normalizer (U : Set G) :=
-    A7ZK.le_normalizer_commutator hKYN Subgroup.le_normalizer
+    A5.le_normalizer_commutator hKYN Subgroup.le_normalizer
   have hcomm : commV L = U.subgroupOf V := commV_autOn_eq1527d hKYN
   obtain ⟨π, hπ⟩ := hnat
-  obtain ⟨f, -, hfk, hfe⟩ := FFC.RealizesVia.secMap Prop329.Alt7.altDn_ker_eq_bot hπ
+  obtain ⟨f, -, hfk, hfe⟩ := FFC.RealizesVia.secMap B42A57.altDn7_ker hπ
   have : Finite (FFModel.altDn 7).Gam := (inferInstance : Finite ↥(alternatingGroup (Fin 7)))
   have hcardA : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -279,7 +268,7 @@ theorem commutator_inf_centralizer_eq_bot_d7 (hKKY : K ≤ KY)
     · intro ha
       obtain ⟨⟨t, ht⟩, rfl⟩ := (A4.mem_autOn_iff hTN).mp ha
       exact ⟨⟨t, hT.1 ht⟩, ht, rfl⟩
-  have hTsyl := Setup.Wreath.isSylowTwoOf_map_hom hT ρ
+  have hTsyl := A38c7.isSylowTwoOf_map_hom_range hT ρ
   rw [hρT, hρrange] at hTsyl
   have hSsyl : IsSylowTwoOf S ⊤ := by
     refine ⟨le_top, ?_, ?_⟩
@@ -314,12 +303,12 @@ theorem commutator_inf_centralizer_eq_bot_d7 (hKKY : K ≤ KY)
     obtain ⟨γ, hγ, rfl⟩ := hr
     exact ⟨γ, hγ, by simp [MulAut.conj_apply]⟩
   have hKR : ∀ k (hk : k ∈ K), ∃ γ ∈ R, φ γ = conjAct V ⟨k, hKN hk⟩ := fun k hk => by
-    have hmem : conjAct V ⟨k, hKN hk⟩ ∈ Kst := Setup.mem_autOn_iff.2 ⟨⟨k, hKN hk⟩, hk, rfl⟩
+    have hmem : conjAct V ⟨k, hKN hk⟩ ∈ Kst := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hKN hk⟩, hk, rfl⟩
     rw [← hRmap] at hmem
     obtain ⟨γ, hγ, hγk⟩ := hmem
     exact ⟨γ, hγ, hγk⟩
   have hRK : ∀ γ ∈ R, ∃ k : Subgroup.normalizer (V : Set G), (k : G) ∈ K ∧ conjAct V k = φ γ :=
-    fun γ hγ => Setup.mem_autOn_iff.1 hγ
+    fun γ hγ => CGT.PushingUpLit.BHS.mem_autOn_iff.1 hγ
   have hmemC : ∀ x : ↥V, x ∈ commV L ↔ (x : G) ∈ U := fun x => by
     rw [hcomm, Subgroup.mem_subgroupOf]
   set F : ↥(commV L) →* G6.PermMod 7 :=
@@ -419,9 +408,9 @@ theorem inf_centralizer_eq_bot_four (hKKY : K ≤ KY) (hKYN : KY ≤ Subgroup.no
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := hKKY.trans hKYN
   set U := ⁅V, KY⁆ with hU
-  have hUV : U ≤ V := A7ZK.commutator_le_left_of_le_normalizer hKYN
+  have hUV : U ≤ V := commutator_le_left_of_le_normalizer hKYN
   have hKYU : KY ≤ Subgroup.normalizer (U : Set G) :=
-    A7ZK.le_normalizer_commutator hKYN Subgroup.le_normalizer
+    A5.le_normalizer_commutator hKYN Subgroup.le_normalizer
   have hcU : Nat.card ↥U = 16 := by
     have h1 := K8.card_of_a7Four_bot hfour
     rw [commV_autOn_eq1527d hKYN,

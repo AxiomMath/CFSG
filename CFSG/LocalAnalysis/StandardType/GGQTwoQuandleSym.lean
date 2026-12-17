@@ -2,9 +2,15 @@ module
 
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Sym.Sym2.Init
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -31,33 +37,11 @@ private lemma ggQ2xK_card_eq_two_of_mem {α : Type*} [DecidableEq α] {s : Finse
       simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
 
-private lemma ggQ2xK_swap_eq_of_support_eq {k : ℕ} {f g : Equiv.Perm (Fin k)}
-    (hf : f.IsSwap) (hg : g.IsSwap) (h : f.support = g.support) : f = g := by
-  obtain ⟨a, b, hab, rfl⟩ := hf
-  obtain ⟨c, d, hcd, rfl⟩ := hg
-  rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hcd] at h
-  have ha : a = c ∨ a = d := by
-    have : a ∈ ({c, d} : Finset (Fin k)) := by rw [← h]; simp
-    simpa using this
-  rcases ha with hac | had
-  · have hbd : b = d := by
-      have hb : b ∈ ({c, d} : Finset (Fin k)) := by rw [← h]; simp
-      rcases (by simpa using hb : b = c ∨ b = d) with hbc | hbd
-      · exact (hab (hbc.trans hac.symm).symm).elim
-      · exact hbd
-    rw [hac, hbd]
-  · have hbc : b = c := by
-      have hb : b ∈ ({c, d} : Finset (Fin k)) := by rw [← h]; simp
-      rcases (by simpa using hb : b = c ∨ b = d) with hbc | hbd
-      · exact hbc
-      · exact (hab (hbd.trans had.symm).symm).elim
-    rw [had, hbc, Equiv.swap_comm]
-
 private lemma ggQ2xK_support_injOn {k : ℕ} (F : Finset (Equiv.Perm (Fin k)))
     (hswap : ∀ t ∈ F, t.IsSwap) :
-    Set.InjOn Equiv.Perm.support (↑F : Set (Equiv.Perm (Fin k))) := by
+    Set.InjOn Equiv.Perm.supportFinset (↑F : Set (Equiv.Perm (Fin k))) := by
   intro s hs t ht hst
-  exact ggQ2xK_swap_eq_of_support_eq (hswap s hs) (hswap t ht) hst
+  exact eq_of_isSwap_of_support_eq (hswap s hs) (hswap t ht) hst
 
 private lemma ggQ2xK_noncomm_share {k : ℕ} {f g : Equiv.Perm (Fin k)}
     (h : f * g ≠ g * f) : ∃ x, f x ≠ x ∧ g x ≠ x := by
@@ -71,7 +55,7 @@ private lemma ggQ2xK_inter_family {α : Type*} [DecidableEq α] (F : Finset (Fin
     (hint : ∀ x ∈ F, ∀ y ∈ F, x ≠ y → (x ∩ y).Nonempty)
     (hcard : 4 ≤ F.card) : ∃ a, ∀ x ∈ F, a ∈ x := by
   have hne : F.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     rw [h] at hcard
     simp at hcard
@@ -226,12 +210,12 @@ private lemma ggQ2xK_clique_common {k : ℕ} (F : Finset (Equiv.Perm (Fin k)))
     (hswap : ∀ t ∈ F, t.IsSwap)
     (hnc : ∀ s ∈ F, ∀ t ∈ F, s ≠ t → s * t ≠ t * s) :
     ∃ v, ∀ t ∈ F, t v ≠ v := by
-  have h2 : ∀ x ∈ F.image Equiv.Perm.support, x.card = 2 := by
+  have h2 : ∀ x ∈ F.image Equiv.Perm.supportFinset, x.card = 2 := by
     intro x hx
     rw [Finset.mem_image] at hx
     obtain ⟨t, ht, rfl⟩ := hx
-    exact Equiv.Perm.card_support_eq_two.mpr (hswap t ht)
-  have hint : ∀ x ∈ F.image Equiv.Perm.support, ∀ y ∈ F.image Equiv.Perm.support,
+    exact Equiv.Perm.card_supportFinset_eq_two.mpr (hswap t ht)
+  have hint : ∀ x ∈ F.image Equiv.Perm.supportFinset, ∀ y ∈ F.image Equiv.Perm.supportFinset,
       x ≠ y → (x ∩ y).Nonempty := by
     intro x hx y hy hxy
     rw [Finset.mem_image] at hx hy
@@ -242,16 +226,16 @@ private lemma ggQ2xK_clique_common {k : ℕ} (F : Finset (Equiv.Perm (Fin k)))
       exact hxy (by rw [h])
     obtain ⟨u, hu1, hu2⟩ := ggQ2xK_noncomm_share (hnc s hs t ht hst)
     refine ⟨u, ?_⟩
-    rw [Finset.mem_inter, Equiv.Perm.mem_support, Equiv.Perm.mem_support]
+    rw [Finset.mem_inter, Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_supportFinset_iff]
     exact ⟨hu1, hu2⟩
-  have hcard' : 4 ≤ (F.image Equiv.Perm.support).card := by
+  have hcard' : 4 ≤ (F.image Equiv.Perm.supportFinset).card := by
     rw [Finset.card_image_of_injOn (ggQ2xK_support_injOn F hswap)]
     exact hcard
-  obtain ⟨v, hv⟩ := ggQ2xK_inter_family (F.image Equiv.Perm.support) h2 hint hcard'
+  obtain ⟨v, hv⟩ := ggQ2xK_inter_family (F.image Equiv.Perm.supportFinset) h2 hint hcard'
   refine ⟨v, fun t ht => ?_⟩
-  have : Equiv.Perm.support t ∈ F.image Equiv.Perm.support :=
+  have : Equiv.Perm.supportFinset t ∈ F.image Equiv.Perm.supportFinset :=
     Finset.mem_image.mpr ⟨t, ht, rfl⟩
-  exact Equiv.Perm.mem_support.mp (hv _ this)
+  exact Equiv.Perm.mem_supportFinset_iff.mp (hv _ this)
 
 private def ggQ2xK_star {k : ℕ} (v : Fin k) : Finset (Equiv.Perm (Fin k)) :=
   (Finset.univ.erase v).image (fun w => Equiv.swap v w)
@@ -306,20 +290,10 @@ private lemma ggQ2xK_star_noncomm {k : ℕ} {v : Fin k} {s t : Equiv.Perm (Fin k
     Equiv.swap_apply_of_ne_of_ne ha hab] at hv
   exact hab hv.symm
 
-private lemma ggQ2xK_exists_fresh {k : ℕ} (hk : 3 ≤ k) (u v : Fin k) :
-    ∃ a : Fin k, a ≠ u ∧ a ≠ v := by
-  have hcard : ({u, v} : Finset (Fin k)).card < (Finset.univ : Finset (Fin k)).card := by
-    calc ({u, v} : Finset (Fin k)).card ≤ 2 := Finset.card_le_two
-      _ < k := by omega
-      _ = (Finset.univ : Finset (Fin k)).card := by rw [Finset.card_univ, Fintype.card_fin]
-  obtain ⟨a, _, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨a, (by simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using ha :
-    a ≠ u ∧ a ≠ v)⟩
-
 private lemma ggQ2xK_star_inj {k : ℕ} (hk : 3 ≤ k) {u v : Fin k}
     (h : ggQ2xK_star u = ggQ2xK_star v) : u = v := by
   by_contra huv
-  obtain ⟨a, hau, hav⟩ := ggQ2xK_exists_fresh hk u v
+  obtain ⟨a, hau, hav⟩ := exists_ne_ne hk u v
   have hmem0 : Equiv.swap u a ∈ ggQ2xK_star u := by
     rw [ggQ2xK_mem_star]
     exact ⟨a, hau, rfl⟩

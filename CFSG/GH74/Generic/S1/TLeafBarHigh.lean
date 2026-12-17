@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S1.SymComp
 public import CFSG.GH74.Generic.S1.CompIdent
 public import CFSG.GH74.Generic.S1.SL2Facts
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Shared.ClassicalInvolution.WeakCT.Standard
 
 public section
 
@@ -24,7 +25,7 @@ theorem central_of_mem_pPrimeCore {c : G} {L : Subgroup G} (hLq : IsQuasisimple 
   set O : Subgroup G := CFSG.GH74.GLS.pPrimeCoreOf 2 (centralizer ({c} : Set G)) with hO
   have hOn : ∀ g ∈ centralizer ({c} : Set G), ∀ o ∈ O, g * o * g⁻¹ ∈ O := fun g hg o ho =>
     CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_normalized _ hg ho
-  have hOodd : Odd (Nat.card O) := CFSG.GH74.GLS.TwoThin.card_pPrimeCoreOf_odd _
+  have hOodd : Odd (Nat.card O) := GLS.Stage2.Signalizer.L52Two.odd_card_O _
   have hN : (O.subgroupOf L).Normal :=
     ⟨fun n hn g => mem_subgroupOf.2 (hOn g.1 (hLC g.2) n.1 (mem_subgroupOf.1 hn))⟩
   have hOsolv : Group.IsSolvable ↥O := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd
@@ -160,7 +161,7 @@ theorem sym_sl3Pair_bar (hExact : S1LiftExactProp) {x : G} {K : Subgroup (Centra
     exact Subtype.ext this
   rcases id hsym with ⟨F, _, _, hF, hlin⟩ | ⟨q, F, _, _, hF, hq, huni⟩
   · have h4 : 3 < Nat.card F := three_lt_card_of_largeModel hbigK hF (sym_model_four hfront hlin)
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+    have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
     obtain ⟨p, f, hp, hf1, hFpf⟩ := exists_prime_pow_card F
     have hodd : Odd (p ^ f) := hFpf ▸ Nat.odd_iff.2 (by omega)
     have hp2 : p ≠ 2 := by

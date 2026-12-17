@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,12 +23,12 @@ theorem centralizer_M_le (h : Hyp fr) :
     centralizer (fr.M : Set G) ⊓ centralizer (fr.P₁ : Set G) ≤ fr.M := by
   set Cm := centralizer (fr.M : Set G) ⊓ centralizer (fr.P₁ : Set G)
   have hC₁Cm : centralizer (fr.P₁ : Set G) ≤ normalizer (Cm : Set G) := fun c hc =>
-    inf_mem_normalizer (mem_normalizer_centralizer (C₁_le_normalizer_M fr hc))
+    mem_normalizer_inf_of_mem (mem_normalizer_centralizer_of_mem_normalizer (C₁_le_normalizer_M fr hc))
       (Subgroup.le_normalizer hc)
   have hCmM : Cm ≤ normalizer (fr.M : Set G) := fun c hc => C₁_le_normalizer_M fr hc.2
   set B := (Cm ⊔ fr.M) ⊓ fr.F
   have hFB : fr.F ≤ normalizer (B : Set G) := fun f hf =>
-    inf_mem_normalizer (Subgroup.inf_normalizer_le_normalizer_sup _ _
+    mem_normalizer_inf_of_mem (Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨hC₁Cm (fr.F_le_centralizer hf), F_le_normalizer_M fr hf⟩) (Subgroup.le_normalizer hf)
   have hB : B = ⊥ := by
     by_contra hne
@@ -60,29 +63,29 @@ theorem centralizer_M_le (h : Hyp fr) :
     refine ⟨?_, hf⟩
     have : f = m⁻¹ * (m * f) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (inv_mem hm)) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem hm)) (Subgroup.mem_sup_left hx)
   rw [hB, mem_bot] at hfB
   rw [hfB, mul_one]
   exact hm
 
 omit [Finite G] in
 theorem t_mem_centralizer_tz (fr : JankoFrame G z) : fr.t ∈ centralizer ({fr.t * z} : Set G) :=
-  mem_centralizer_singleton_iff.mpr ((Commute.refl fr.t).mul_right (t_mul_z fr))
+  mem_centralizer_singleton_iff.mpr ((Commute.refl fr.t).mul_right (JankoFrame.t_mul_z fr))
 
 omit [Finite G] in
 theorem z_mem_centralizer_tz (fr : JankoFrame G z) : z ∈ centralizer ({fr.t * z} : Set G) :=
-  mem_centralizer_singleton_iff.mpr (Commute.mul_right (Commute.symm (t_mul_z fr)) (Commute.refl z))
+  mem_centralizer_singleton_iff.mpr (Commute.mul_right (Commute.symm (JankoFrame.t_mul_z fr)) (Commute.refl z))
 
 theorem t_mem_normalizer_At (fr : JankoFrame G z) : fr.t ∈ normalizer (fr.At : Set G) :=
-  inf_mem_normalizer (t_mem_normalizer_M fr)
+  mem_normalizer_inf_of_mem (t_mem_normalizer_M fr)
     (Subgroup.le_normalizer (mem_centralizer_singleton_iff.mpr rfl))
 
 theorem t_mem_normalizer_Atz (fr : JankoFrame G z) : fr.t ∈ normalizer (fr.Atz : Set G) :=
-  inf_mem_normalizer (t_mem_normalizer_M fr) (Subgroup.le_normalizer (t_mem_centralizer_tz fr))
+  mem_normalizer_inf_of_mem (t_mem_normalizer_M fr) (Subgroup.le_normalizer (t_mem_centralizer_tz fr))
 
 omit [Finite G] in
 theorem z_mem_normalizer_Atz (fr : JankoFrame G z) : z ∈ normalizer (fr.Atz : Set G) :=
-  inf_mem_normalizer (z_mem_normalizer_M fr) (Subgroup.le_normalizer (z_mem_centralizer_tz fr))
+  mem_normalizer_inf_of_mem (z_mem_normalizer_M fr) (Subgroup.le_normalizer (z_mem_centralizer_tz fr))
 
 omit [Finite G] in
 theorem inf_t_of_le {B : Subgroup G} (hAB : fr.At ≤ B) (hBM : B ≤ fr.M) :
@@ -120,11 +123,11 @@ theorem center_M_eq
     fr.M ⊓ centralizer (fr.M : Set G) = fr.P₁ := by
   set ZM := fr.M ⊓ centralizer (fr.M : Set G)
   have hnorm : ∀ g : G, g ∈ normalizer (fr.M : Set G) → g ∈ normalizer (ZM : Set G) :=
-    fun g hg => inf_mem_normalizer hg (mem_normalizer_centralizer hg)
+    fun g hg => mem_normalizer_inf_of_mem hg (mem_normalizer_centralizer_of_mem_normalizer hg)
   obtain ⟨T, hTF, hT⟩ := exists_T fr
   have hZt : ZM ⊓ centralizer ({fr.t} : Set G) ≤ fr.At := fun _ hx => ⟨hx.1.1, hx.2⟩
   have hTZ : T ≤ normalizer ((ZM ⊓ centralizer ({fr.t} : Set G) : Subgroup G) : Set G) :=
-    fun u hu => inf_mem_normalizer
+    fun u hu => mem_normalizer_inf_of_mem
       (hnorm u (C₁_le_normalizer_M fr (fr.F_le_centralizer (F₁_le_F fr (hTF hu)))))
       (Subgroup.le_normalizer (F₁_le_t fr (hTF hu)))
   have h8 := eight_dvd_card_sub_one h hTF hT hZt hTZ
@@ -145,7 +148,7 @@ theorem center_M_eq
       Subgroup.eq_of_le_of_card_ge hZt (by rw [h9, card_At h])
     have hAZ : fr.At ≤ ZM := by rw [← heq]; exact inf_le_left
     have hAzZ : fr.Atz ≤ ZM := by
-      rw [← map_y_At fr, ← map_conj_eq_of_mem_normalizer (hnorm _ (y_mem_normalizer_M fr))]
+      rw [← map_y_At fr, ← map_eq_of_mem_normalizer (hnorm _ (y_mem_normalizer_M fr))]
       exact Subgroup.map_mono hAZ
     have hMZ : fr.M ≤ ZM := by
       rw [M_eq h]; exact sup_le (sup_le (P₁_le_center_M fr) hAZ) hAzZ

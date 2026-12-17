@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.SL2Involution
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,17 +17,9 @@ theorem sl23_quat_decide :
       (a₁ * a₂ * a₁⁻¹ * a₂⁻¹ = 1 ∨ a₁ * a₂ * a₁⁻¹ * a₂⁻¹ = -1) := by
   decide +kernel
 
-theorem sl23_center_decide :
-    ∀ a : SL(2, ZMod 3), (∀ C : SL(2, ZMod 3), C * a = a * C) → a = 1 ∨ a = -1 := by
-  decide +kernel
-
 theorem sl23_exists_quat :
     ∃ I J : SL(2, ZMod 3), I * I = -1 ∧ J * J = -1 ∧ (I * J) * (I * J) = -1 := by
   decide +kernel
-
-theorem sl23_neg_one_mul_self : (-1 : SL(2, ZMod 3)) * -1 = 1 := by decide +kernel
-
-theorem sl23_neg_one_ne_one : (-1 : SL(2, ZMod 3)) ≠ 1 := by decide +kernel
 
 theorem commutator_eq_of_quat {G : Type*} [Group G] {i j c : G} (hi : i * i = c) (hj : j * j = c)
     (hij : (i * j) * (i * j) = c) (hc : c * c = 1) : i * j * i⁻¹ * j⁻¹ = c := by
@@ -59,7 +52,7 @@ theorem eq_central_of_le_mul3 (h2 : (2 : F') ≠ 0) (ΦA : SL(2, ZMod 3) →* K)
     rw [map_mul, map_mul, h1]
     exact (Commute.inv_right (hcomm C b : Commute (ΦA C) (ΦB b))).eq
   obtain ⟨I, J, hI, hJ, hIJ⟩ := sl23_exists_quat
-  have hc2 : Ψ (-1) * Ψ (-1) = 1 := by rw [← map_mul, sl23_neg_one_mul_self, map_one]
+  have hc2 : Ψ (-1) * Ψ (-1) = 1 := by rw [← map_mul, neg_one_mul_self, map_one]
   have hc1 : Ψ (-1) ≠ 1 := fun h => sl23_neg_one_ne_one (hΨ (h.trans (map_one Ψ).symm))
   have hi : Ψ I * Ψ I = Ψ (-1) := by rw [← map_mul, hI]
   have hj : Ψ J * Ψ J = Ψ (-1) := by rw [← map_mul, hJ]
@@ -101,6 +94,6 @@ theorem eq_central_of_le_mul3 (h2 : (2 : F') ≠ 0) (ΦA : SL(2, ZMod 3) →* K)
   have hβ2 : β * β = 1 := by
     apply hB
     rw [map_mul, ← hβ, hc2, map_one]
-  rcases CFSG.ClassicalInvolution.Generic.sl2_sq_eq_one h2 hβ2 with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hβ2 with h | h
   · exact absurd (by rw [hβ, h, map_one]) hc1
   · rw [hβ, h]

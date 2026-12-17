@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.J4Q.VOrbB
 import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 import CFSG.Certificates.Kernel.J4Q.VOrbTree
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,12 +15,6 @@ namespace CFSG.KC.J4Q
 open CFSG.Sporadic.J4.Native CFSG.KC.LQT.Syl CFSG.KS.PackFld
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
-
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem strictN_eq'' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 private theorem rowJ_bit (rm Z r j : Nat) :
     (rowJ rm Z r).testBit j = (Z.testBit (r * 128 + j) && rm.testBit j) := by
@@ -96,13 +92,6 @@ private theorem bsum_mul (h : Nat → Nat) (v : Nat) : ∀ n,
   | n + 1 => by
     rw [bsum_succ, bsum_succ, Nat.add_mul, bsum_mul h v n, Nat.mul_right_comm]
 
-private theorem fld_eq {w X Y : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w X g)
-    (hY : Fld w Y g) : X = Y := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  have hd := Nat.div_add_mod p w
-  rw [← hd, hX _ _ (Nat.mod_lt _ hw), hY _ _ (Nat.mod_lt _ hw)]
-
 private theorem rep_eq_bsum : ∀ n, rep 1 128 n = bsum (fun _ => 1) n
   | 0 => rfl
   | n + 1 => by
@@ -111,14 +100,10 @@ private theorem rep_eq_bsum : ∀ n, rep 1 128 n = bsum (fun _ => 1) n
     rw [rep_eq_bsum n, Nat.add_comm, ← Nat.shiftLeft_eq, Nat.shiftLeft_add_eq_or_of_lt h2,
       Nat.lor_comm]
 
-private theorem one_bit (k : Nat) : (1 : Nat).testBit k = decide (k = 0) := by
-  rw [← Nat.pow_zero 2, Nat.testBit_two_pow]
-  simp [eq_comm]
-
 private theorem and_rep (X n : Nat) :
     X &&& rep 1 128 n = bsum (fun i => if X.testBit (128 * i) then 1 else 0) n := by
   have hb : ∀ i, (if X.testBit (128 * i) then 1 else 0) < 2 ^ 128 := fun i => by split <;> omega
-  refine fld_eq (by omega : 0 < 128) ?_ (fld_bsum hb n).1
+  refine CertificateChecks.KernelJ4NP7850.fld_eq7850 (by omega : 0 < 128) ?_ (fld_bsum hb n).1
   have hr := (fld_bsum (h := fun _ => 1) (fun _ => by omega) n).1
   rw [← rep_eq_bsum] at hr
   intro i k hk
@@ -128,7 +113,7 @@ private theorem and_rep (X n : Nat) :
     rcases Nat.eq_zero_or_pos k with rfl | hk0
     · cases hX : X.testBit (128 * i) <;> simp
     · have hk1 : k ≠ 0 := by omega
-      cases X.testBit (128 * i) <;> simp [one_bit, hk1]
+      cases X.testBit (128 * i) <;> simp [testBit_one', hk1]
   · simp [hi]
 
 private noncomputable def stepQ (c rm a b k : Nat) : Nat :=
@@ -145,7 +130,7 @@ private theorem mrec_eq (c rm a b : Nat) : ∀ n, Nat.rec (motive := fun _ => Na
 
 private theorem mulJ_xsum (c rm a b : Nat) : mulJ c rm a b = xsum (stepQ c rm a b) 112 := by
   unfold mulJ
-  rw [strictN_eq'', strictN_eq'']
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   exact mrec_eq c rm a b (nat_lit 112)
 
 private theorem rowJ_stepQ {n r k : Nat} (hr : r < n) (hk : k < 112) (A M : Nat) :
@@ -175,7 +160,7 @@ private theorem rowJ_stepQ {n r k : Nat} (hr : r < n) (hk : k < 112) (A M : Nat)
   change rowJ (2 ^ 112 - 1) (((A >>> k) &&& rep 1 128 n) * (2 ^ 112 - 1) &&&
     rowJ (2 ^ 112 - 1) M k * rep 1 128 n) r = _
   rw [rowJ_and, e1, e2, rowJ_fld (fld_bsum hb1 n).1, rowJ_fld (fld_bsum hb2 n).1, ite_eq_left hr,
-    ite_eq_left hr, and_one_bit]
+    ite_eq_left hr, CTIBq.Aux.shr_and_one]
   have hb : (rowJ (2 ^ 112 - 1) A r).testBit k = (A >>> k).testBit (128 * r) := by
     rw [rowJ_bit, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, decide_eq_true hk,
       Bool.and_true, Nat.mul_comm, Nat.add_comm]
@@ -227,7 +212,7 @@ theorem vecJ_land (x M : Nat) : vecJ (2 ^ 112 - 1) (x &&& (2 ^ 112 - 1)) M = vec
   apply xsum_congr
   intro k hk
   have hk' : k < 112 := hk
-  rw [and_one_bit, and_one_bit, Nat.testBit_and, Nat.testBit_two_pow_sub_one, decide_eq_true hk',
+  rw [CTIBq.Aux.shr_and_one, CTIBq.Aux.shr_and_one, Nat.testBit_and, Nat.testBit_two_pow_sub_one, decide_eq_true hk',
     Bool.and_true]
 
 private theorem rowsL_eq (rm q : Nat) (tl : List Nat) : ∀ (l : List Nat) (k : Nat),
@@ -244,7 +229,7 @@ private theorem clGo_sound {rm c a : Nat} {pc SP : List Nat} : ∀ (Ms acc : Lis
   | [], acc, h => ⟨VOrbTree.inSK_sound h, fun _ hM => (List.not_mem_nil hM).elim⟩
   | M :: Ms, acc, h => by
     change strictB (mulJ c rm a M) (fun q => clGo rm c a pc SP Ms (rowsL rm q pc 0 acc)) = true at h
-    rw [strictB_eq'] at h
+    rw [J4NPV.vj_strictB_eq] at h
     obtain ⟨h1, h2⟩ := clGo_sound Ms _ h
     rw [rowsL_eq] at h1
     refine ⟨fun y hy => h1 y (List.mem_append_right _ hy), ?_⟩
@@ -258,7 +243,7 @@ theorem clB_sound {rm N : Nat} (hrm : rm = 2 ^ 112 - 1) {Ms pc SP : List Nat} (h
     (h : clB rm (rep 1 128 N) Ms pc SP = true) : ∀ x ∈ pc, ∀ M ∈ Ms, vecJ rm x M ∈ SP := by
   subst hrm
   unfold clB at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq] at h
   have h2 := (clGo_sound _ _ h).2
   intro x hx M hM
   obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.1 hx
@@ -274,19 +259,10 @@ theorem diffAll_eq : ∀ (SQ : List (List Nat)) (sc : List Nat),
 private theorem andB_true (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> decide
 
-private theorem eqLK_sound : ∀ {xs ys : List Nat}, eqLK xs ys = true → xs = ys
-  | [], [], _ => rfl
-  | [], _ :: _, h => (Bool.false_ne_true h).elim
-  | _ :: _, [], h => (Bool.false_ne_true h).elim
-  | x :: xs, y :: ys, h => by
-    change andB (Nat.beq x y) (eqLK xs ys) = true at h
-    obtain ⟨hxy, htail⟩ := (andB_true _ _).1 h
-    rw [Nat.eq_of_beq_eq_true hxy, eqLK_sound htail]
-
 theorem inSK_of_sorted {pc s SP : List Nat} (h : eqLK (sortN pc) s = true)
     (h2 : eqLK (diffS s SP) [] = true) : inSK pc SP = true := by
   unfold inSK
-  rw [eqLK_sound h]
+  rw [VOrbTree.eqLK_sound h]
   exact h2
 
 theorem spInK_of_sorted {sc : List Nat} {Pch SQ : List (List Nat)} (h : Pch.map sortN = SQ)
@@ -303,17 +279,6 @@ private theorem getN_eq (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l
   | m :: l, i + 1 => by
     rw [List.getD_cons_succ]
     exact getN_eq d l i
-
-private theorem dropK_eq : ∀ (n : Nat) (l : List Nat), dropK n l = l.drop n
-  | 0, l => rfl
-  | n + 1, l => by
-    change List.rec (motive := fun _ => List Nat) List.nil (fun _ t _ => t) (dropK n l) = _
-    rw [dropK_eq n l, ← List.tail_drop]
-    cases l.drop n <;> rfl
-
-private theorem headK_drop (n : Nat) (l : List Nat) : headK (l.drop n) = l.getD n 0 := by
-  rw [List.getD_eq_getElem?_getD, ← List.head?_drop]
-  cases l.drop n <;> rfl
 
 private theorem ordGo_unfold (nl e : Nat) (ch : List Nat) (ci k : Nat) :
     ordGo nl (e :: ch) ci k = true ↔ ci ≤ e >>> 114 ∧ e >>> 114 < k ∧ (e >>> 112) &&& 3 < nl ∧
@@ -377,7 +342,7 @@ private theorem trGo_sound (rm c a : Nat) (ch : List Nat) : ∀ (Ms : List Nat) 
     change andB (strictB (mulJ c rm a M) fun q => rowChk rm q g₀ ch 0) (trGo rm c a ch Ms (g₀ + 1))
       = true at h
     obtain ⟨h1, h2⟩ := (andB_true _ _).1 h
-    rw [strictB_eq'] at h1
+    rw [J4NPV.vj_strictB_eq] at h1
     cases g with
     | zero =>
       have := rowChk_sound rm _ g₀ ch 0 h1 j hj hl
@@ -394,7 +359,7 @@ theorem vtB_sound {rm N : Nat} (hrm : rm = 2 ^ 112 - 1) {Ms P ch : List Nat} {p�
   subst hrm
   unfold vtB at h
   obtain ⟨ho, ht⟩ := (andB_true _ _).1 h
-  rw [strictB_eq', strictB_eq', dropK_eq, ppGo_eq _ P ch p₀ k₀ ho] at ht
+  rw [J4NPV.vj_strictB_eq, J4NPV.vj_strictB_eq, dropK_eq, ppGo_eq _ P ch p₀ k₀ ho] at ht
   intro j hj
   obtain ⟨hp, hl⟩ := ordGo_spec _ ch p₀ k₀ ho j hj
   refine ⟨hp, hl, ?_⟩
@@ -403,32 +368,6 @@ theorem vtB_sound {rm N : Nat} (hrm : rm = 2 ^ 112 - 1) {Ms P ch : List Nat} {p�
   rw [rowJ_mulJ (by omega), rowJ_packK (by norm_num), List.getD_eq_getElem _ _ hj',
     List.getElem_map, vecJ_land, ← List.getD_eq_getElem _ 0 hj] at h3
   exact h3
-
-private theorem flatten_index {B : Nat} : ∀ {chs : List (List Nat)},
-    (∀ i, i + 1 < chs.length → (chs.getD i []).length = B) →
-    ∀ t < chs.flatten.length, ∃ i < chs.length, ∃ j < (chs.getD i []).length,
-      t = B * i + j ∧ chs.flatten.getD t 0 = (chs.getD i []).getD j 0
-  | [], _, t, ht => by simp at ht
-  | c :: cs, hB, t, ht => by
-    rw [List.flatten_cons, List.length_append] at ht
-    by_cases htc : t < c.length
-    · refine ⟨0, by simp, t, by simpa using htc, by simp, ?_⟩
-      rw [List.flatten_cons, List.getD_append _ _ _ _ htc]
-      rfl
-    · have hcs : cs ≠ [] := by
-        rintro rfl
-        simp at ht
-        omega
-      have hcB : c.length = B := by
-        have := hB 0 (by simpa using List.length_pos_of_ne_nil hcs)
-        simpa using this
-      obtain ⟨i, hi, j, hj, he, hg⟩ := flatten_index (chs := cs)
-        (fun i hi => by simpa using hB (i + 1) (by simpa using hi)) (t - c.length) (by omega)
-      refine ⟨i + 1, by simpa using hi, j, by simpa using hj, ?_, ?_⟩
-      · rw [Nat.mul_succ]
-        omega
-      · rw [List.flatten_cons, List.getD_append_right _ _ _ _ (by omega)]
-        simpa using hg
 
 theorem vtBs_sound {rm root B cap : Nat} (hrm : rm = 2 ^ 112 - 1) {Ms : List Nat}
     {Rs : List (List Nat)} (hR : Rs = Ms.map (rowsOfJ rm)) {chs : List (List Nat)} {p0s : List Nat}

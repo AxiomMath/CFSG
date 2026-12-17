@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeFieldMain
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -222,7 +224,7 @@ theorem exists_nsFieldParamAgree [CharP K 2] (hF : 4 ≤ Nat.card F) (hn : 4 ≤
   have hcomp := fun {k l : Fin n} (R : NsFieldParam e t ι σ k)
       (R' : NsFieldParam e t ι σ l) (hkl : k ≠ l) =>
     NsFieldParam.eq_or_eq_fieldSp_of_overlap hF hσ hfix hkl R R'
-      (by rw [card_compl_pair_of_ne hkl]; omega)
+      (by rw [card_compl_pair hkl]; omega)
   set o : Fin n := ⟨0, by omega⟩ with ho
   have hko : ∀ k : Fin n, k ∉ ({k, o}ᶜ : Finset (Fin n)) := fun k h =>
     (mem_compl_pair_iff'.1 h).1 rfl
@@ -293,7 +295,7 @@ theorem exists_nsFieldParamAgree [CharP K 2] (hF : 4 ≤ Nat.card F) (hn : 4 ≤
     set y : StatedSp n F := elt (.positiveLong i) c with hy
     have hyN : ∀ m : Fin n, i ≠ m → y ∈ spBlock F ({m}ᶜ : Finset (Fin n)) := fun m him =>
       elt_positiveLong_mem_spBlock (mem_compl_singleton_iff'.2 him) c
-    have hσy : fieldSp n F σ y = elt (.positiveLong i) (σ c) := fieldSp_elt σ _ c
+    have hσy : fieldSp n F σ y = elt (.positiveLong i) (σ c) := F4Pilot.fieldSp_elt σ _ c
     have hσyN : ∀ m : Fin n, i ≠ m → fieldSp n F σ y ∈ spBlock F ({m}ᶜ : Finset (Fin n)) :=
       fun m him => fieldSp_mem_spBlock σ (hyN m him)
     have h2 := h1 y (mem_spBlock_compl_pair (hyN k hik) (hyN l hil))

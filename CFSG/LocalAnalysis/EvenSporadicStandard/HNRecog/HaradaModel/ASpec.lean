@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.IotaP
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.WordSub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.Coe
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.AParts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.ACheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.Enum
@@ -16,14 +15,12 @@ namespace CFSG.EvenSporadicStandard.HNRecog.HaradaModel
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore
   CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
-private theorem uWords_length : uWords.length = 6 := by decide
-
 private theorem uElem_mem_wordSubgroupP {i : ℕ} (hi : i < 6) :
     uElem i ∈ wordSubgroupP uWords := by
   rw [mem_wordSubgroupP]
   show elemW (uWords.getD i []) ∈ wordSubgroup uWords
   exact elemW_mem_wordSubgroup (by
-    rw [List.getD_eq_getElem (l := uWords) (d := []) (by rw [uWords_length]; exact hi)]
+    rw [List.getD_eq_getElem (l := uWords) (d := []) (by rw [KD.HN1408.SylSG.uWords_length]; exact hi)]
     exact List.getElem_mem _)
 
 theorem iotaFun_mem (v : V6) : iotaFun v ∈ wordSubgroupP uWords := by
@@ -79,7 +76,7 @@ theorem range_iota : ι.range = wordSubgroupP uWords := by
       rw [wordSubgroup, Subgroup.closure_le]
       rintro y ⟨w, hw, rfl⟩
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hw
-      have hi6 : i < 6 := by simpa [uWords_length] using hi
+      have hi6 : i < 6 := by simpa [KD.HN1408.SylSG.uWords_length] using hi
       refine Subgroup.mem_map.2 ⟨uElem i, ?_, ?_⟩
       · exact uElem_mem_range (ι := ι) (hι := hι) hi6
       · show elemW (uWords.getD i []) = elemW (uWords[i])
@@ -97,7 +94,7 @@ theorem injective_iota : Function.Injective ι := by
     rw [vecOfCode_codeOfVec, ← hι]
     exact hv
   by_contra hne
-  refine aFacts.iota_ne_one _ (codeOfVec_lt _) (fun h0 => hne ?_) h1
+  refine Certificates.certificate441663.iota_ne_one _ (codeOfVec_lt _) (fun h0 => hne ?_) h1
   have e : Multiplicative.toAdd v = 0 := codeOfVec_injective (by rw [h0, codeOfVec_zero])
   exact e
 
@@ -143,7 +140,7 @@ theorem coords_b_A : ∃ v : V6, ι (Multiplicative.ofAdd v) = pB ∧ lam v = 1 
 theorem coords_z₁_A : ∃ v : V6, ι (Multiplicative.ofAdd v) = pZ₁ ∧ lam v = 1 ∧ qm v = 0 := by
   refine ⟨vecOfCode 45, ?_, ?_, ?_⟩
   · rw [hι]
-    exact aFacts.iota_z₁
+    exact Certificates.certificate441663.iota_z₁
   · rw [lam_vecOfCode]
     decide +kernel
   · rw [qm_vecOfCode]
@@ -156,7 +153,7 @@ theorem mem_E_iff_A {Ep : Subgroup ↥P1408}
   set k := codeOfVec v with hk
   have hklt : k < 64 := codeOfVec_lt v
   have hv : vecOfCode k = v := vecOfCode_codeOfVec v
-  rw [← hv, aFacts.halves k hklt, lam_vecOfCode]
+  rw [← hv, Certificates.certificate441663.halves k hklt, lam_vecOfCode]
   constructor
   · intro h
     rw [h]
@@ -173,10 +170,42 @@ theorem centralizer_le_A (hP : Nat.card ↥P1408 = 177408000) :
   intro x hx
   have hc : ∀ i < 6, x * uElem i = uElem i * x := fun i hi =>
     (Subgroup.mem_centralizer_iff.1 hx (uElem i) (uElem_mem_range (ι := ι) (hι := hι) hi)).symm
-  obtain ⟨k, -, e⟩ := aFacts.cent hP x hc
+  obtain ⟨k, -, e⟩ := Certificates.certificate441663.cent hP x hc
   rw [← e, ← hι]
   exact MonoidHom.mem_range.2 ⟨_, rfl⟩
 
 end Cert
+
+end CFSG.EvenSporadicStandard.HNRecog.HaradaModel
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.HaradaModel
+open Subgroup
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.SmallOddCore.Native
+open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+variable (ι : Multiplicative V6 →* ↥P1408) (hι : ∀ v : V6, ι (Multiplicative.ofAdd v) = iotaFun v)
+
+omit hι in
+public theorem card_centralizer_pZ₁ (hP : Nat.card ↥P1408 = 177408000) :
+    Nat.card (centralizer ({pZ₁} : Set ↥P1408)) = 3840 := by
+  have hspec := (invClasses_classSpec hP).2.2.2
+  have hcent : Nat.card ↥(P1408 ⊓
+      centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408)))) = 3840 := hspec.cent_card
+  have heq : centralizer ({pZ₁} : Set ↥P1408) =
+      (P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408)))).subgroupOf P1408 := by
+    ext y
+    rw [mem_centralizer_singleton_P, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
+      Subgroup.mem_centralizer_singleton_iff]
+    constructor
+    · intro h
+      exact ⟨y.2, by rw [coe_pZ₁] at h; exact h⟩
+    · rintro ⟨-, h⟩
+      rw [coe_pZ₁]; exact h
+  rw [heq, card_subgroupOf_P inf_le_left]
+  exact hcent
 
 end CFSG.EvenSporadicStandard.HNRecog.HaradaModel

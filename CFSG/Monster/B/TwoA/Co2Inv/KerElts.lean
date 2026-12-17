@@ -20,14 +20,14 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG
 
 theorem affMask_mem_C
     {e l : ℕ} (he : e < 2) (hl : l < 16) : bvec 24 (affMask e l) ∈ C :=
-  shortCode_mem_C _ (affIdx_lt e he l hl)
+  CertificateChecks.Batch16000.shortCode_mem_C_9 _ (CertificateChecks.Batch16000.affIdx_lt_12 e he l hl)
 
 theorem coe_affC {e l : ℕ} (he : e < 2) (hl : l < 16) :
     (affC e l : Fin 24 → ZMod 2) = bvec 24 (affMask e l) := by
   rw [affC, dite_eq_left (affMask_mem_C he hl)]
 
 theorem affC_zero : affC 0 0 = 0 :=
-  Subtype.ext (by rw [coe_affC (by norm_num) (by norm_num), affMask_zero, bvec_zero]; rfl)
+  Subtype.ext (by rw [coe_affC (by norm_num) (by norm_num), CertificateChecks.Batch16000.affMask_zero_3, bvec_zero]; rfl)
 
 theorem affC_add
     {e l e' l' : ℕ} (he : e < 2) (hl : l < 16) (he' : e' < 2) (hl' : l' < 16) :
@@ -35,12 +35,12 @@ theorem affC_add
   apply Subtype.ext
   rw [Submodule.coe_add, coe_affC he hl, coe_affC he' hl',
     coe_affC (xor_lt_two he he') (xor_lt_sixteen hl hl'), ← bvec_xor,
-    affMask_xor e he l hl e' he' l' hl']
+    CertificateChecks.Batch16000.affMask_xor_7 e he l hl e' he' l' hl']
 
 theorem affC_apply_J
     {e l : ℕ} (he : e < 2) (hl : l < 16) {i : Fin 24} (hi : (i : ℕ) < 8) :
     (affC e l : Fin 24 → ZMod 2) i = 0 := by
-  rw [coe_affC he hl, bvec_apply, affMask_J e he l hl i hi]
+  rw [coe_affC he hl, bvec_apply, CertificateChecks.Batch16000.affMask_J_5 e he l hl i hi]
   rfl
 
 theorem affC_mem_CJc {e l : ℕ} (he : e < 2) (hl : l < 16) :
@@ -53,7 +53,7 @@ theorem affC_inj
   have h' := congrArg (fun c : C => (c : Fin 24 → ZMod 2)) h
   simp only [coe_affC he hl, coe_affC he' hl'] at h'
   exact affMask_inj he hl he' hl'
-    (bvec_injective (affMask_lt e he l hl) (affMask_lt e' he' l' hl') h')
+    (bvec_injective (CertificateChecks.Batch16000.affMask_lt_10 e he l hl) (CertificateChecks.Batch16000.affMask_lt_10 e' he' l' hl') h')
 
 theorem mem_CJc_iff {c : Fin 24 → ZMod 2} :
     c ∈ CJc (dC : Fin 24 → ZMod 2) ↔ ∃ e < 2, ∃ l < 16, c = (affC e l : Fin 24 → ZMod 2) := by
@@ -77,7 +77,7 @@ theorem mem_CJc_iff {c : Fin 24 → ZMod 2} :
 
 theorem transArr_perm
     {t : ℕ} (ht : t < 16) : PermArr (transArr t) = true ∧ AutArr (transArr t) :=
-  octPerms_perm _ (translationLabels_lt t ht)
+  CertificateChecks.Batch16000.octPerms_perm_13 _ (translationLabels_lt t ht)
 
 @[expose] def transP (t : ℕ) : AutPerm :=
   if h : t < 16 then
@@ -94,37 +94,37 @@ theorem transP_apply {t : ℕ} (ht : t < 16) (x : Fin 24) :
 
 theorem transP_zero : transP 0 = 1 := by
   apply Subtype.ext
-  rw [coe_transP (by norm_num), transArr_zero, decode_idArr]
+  rw [coe_transP (by norm_num), CertificateChecks.Batch16000.transArr_zero_17, decode_idArr]
   rfl
 
 theorem transP_mul {t t' : ℕ} (ht : t < 16) (ht' : t' < 16) :
     transP t' * transP t = transP (t ^^^ t') := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, coe_transP ht', coe_transP ht, coe_transP (xor_lt_sixteen ht ht'),
-    ← decode_amul (transArr_perm ht').1 (transArr_perm ht).1, transArr_mul t ht t' ht']
+    ← decode_amul (transArr_perm ht').1 (transArr_perm ht).1, CertificateChecks.Batch16000.transArr_mul_16 t ht t' ht']
 
 theorem transP_inj
     {t t' : ℕ} (ht : t < 16) (ht' : t' < 16) (h : transP t = transP t') :
     t = t' := by
   have h' := congrArg (fun p : AutPerm => (p : Equiv.Perm (Fin 24))) h
   simp only [coe_transP ht, coe_transP ht'] at h'
-  exact transArr_inj t ht t' ht' (decode_inj (transArr_perm ht).1 (transArr_perm ht').1 h')
+  exact CertificateChecks.Batch16000.transArr_inj_18 t ht t' ht' (decode_inj (transArr_perm ht).1 (transArr_perm ht').1 h')
 
 theorem transP_fixJ
     {t : ℕ} (ht : t < 16) {x : Fin 24} (hx : (x : ℕ) < 8) :
     ((transP t : AutPerm) : Equiv.Perm (Fin 24)) x = x :=
-  Fin.ext ((transP_apply ht x).trans (transArr_fixJ t ht x hx))
+  Fin.ext ((transP_apply ht x).trans (CertificateChecks.Batch16000.transArr_fixJ_14 t ht x hx))
 
 theorem permC_symm_affC
     {t e l : ℕ} (ht : t < 16) (he : e < 2) (hl : l < 16) :
     (permC (transP t)).symm (affC e l) = affC (e ^^^ par4 (l &&& t)) l := by
   apply Subtype.ext
   funext x
-  rw [permC_symm_apply, coe_permC, permWord_apply', coe_inv_autPerm, inv_inv,
+  rw [permC_symm_apply, coe_permC, CFSG.Monster.Visible.permWord_apply', coe_inv_autPerm, inv_inv,
     coe_affC (xor_lt_two he (par4_lt _)) hl, coe_affC he hl, bvec_apply, bvec_apply]
   have hx : (((transP t : AutPerm) : Equiv.Perm (Fin 24)) x : ℕ) = (transArr t)[(x : ℕ)]! :=
     transP_apply ht x
-  rw [hx, transArr_sign t ht e he l hl x x.2]
+  rw [hx, CertificateChecks.Batch16000.transArr_sign_19 t ht e he l hl x x.2]
 
 theorem transP_mem_Tperm {t : ℕ} (ht : t < 16) : transP t ∈ Tperm :=
   fun _ hi => transP_fixJ ht hi
@@ -152,14 +152,14 @@ theorem mem_Tperm_iff
     obtain ⟨q, hq, hqk⟩ := hmem
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hq
     have hj16 : j < 16 := by
-      rw [Array.length_toList, octPerms_size] at hj
+      rw [Array.length_toList, CertificateChecks.Batch16000.octPerms_size_2] at hj
       exact hj
     have hqj : octPerms.toList[j]'hj = octPerms[j]! := by
-      rw [getElem!_pos octPerms j (by rw [octPerms_size]; exact hj16)]
+      rw [getElem!_pos octPerms j (by rw [CertificateChecks.Batch16000.octPerms_size_2]; exact hj16)]
       exact Array.getElem_toList hj
     rw [hqj] at hqk
-    have heq := akey_inj (octPerms_perm j hj16).1 hperm hqk
-    obtain ⟨hlt, htr⟩ := translationLabels_spec j hj16
+    have heq := akey_inj (CertificateChecks.Batch16000.octPerms_perm_13 j hj16).1 hperm hqk
+    obtain ⟨hlt, htr⟩ := CertificateChecks.Batch16000.translationLabels_spec_1 j hj16
     refine ⟨translationLabels[j]!, hlt, Subtype.ext ?_⟩
     rw [coe_transP hlt, htr, heq, ← pt, hpi]
   · rintro ⟨t, ht, rfl⟩
@@ -203,7 +203,7 @@ theorem qElt_eq_mul
     {e l t : ℕ} (he : e < 2) (hl : l < 16) (ht : t < 16) :
     qElt e l t = qElt e l 0 * qElt 0 0 t := by
   rw [qElt_mul he hl (by norm_num) (by norm_num) (by norm_num) ht,
-    par4_zero_left 0 (by norm_num)]
+    CertificateChecks.Batch16000.par4_zero_left_20 0 (by norm_num)]
   simp only [Nat.xor_zero, Nat.zero_xor]
 
 theorem qElt_inj
@@ -227,7 +227,7 @@ theorem qElt_one_zero_zero :
     qElt 1 0 0 = (rK : OLq) := by
   have hc : affC 1 0 = VisQuot.ΩC + dC := by
     apply Subtype.ext
-    rw [coe_affC (by norm_num) (by norm_num), Submodule.coe_add, bvec_affMask_one_zero,
+    rw [coe_affC (by norm_num) (by norm_num), Submodule.coe_add, CertificateChecks.Batch16000.bvec_affMask_one_zero_11,
       coe_dC_eq]
     rfl
   change QuotientGroup.mk (gO (affC 1 0) * PO (transP 0)) = alpha 12

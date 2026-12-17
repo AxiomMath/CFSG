@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXFA
 public import CFSG.RankThree.S4Free.Stellmacher25
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,28 +103,6 @@ theorem HAb.conj (h : HAb A X Q t p) {a : MulAut W} (ha : a ∈ A) :
     exact Subgroup.card_map_of_injective (MulAut.conj a).injective
 
 omit [Finite W] in
-private theorem w16g_sup_zpowers_eq_of_relIndex {H X : Subgroup (MulAut W)} {ℓ : MulAut W}
-    {p : ℕ} (hp : p.Prime) (hHle : H ≤ X) (hHrel : H.relIndex X = p) (hℓX : ℓ ∈ X)
-    (hℓnot : ℓ ∉ H) : H ⊔ Subgroup.zpowers ℓ = X := by
-  have hle : H ⊔ Subgroup.zpowers ℓ ≤ X := sup_le hHle (Subgroup.zpowers_le.mpr hℓX)
-  have h1 := Subgroup.relIndex_mul_relIndex H (H ⊔ Subgroup.zpowers ℓ) X le_sup_left hle
-  rw [hHrel] at h1
-  have hne1 : H.relIndex (H ⊔ Subgroup.zpowers ℓ) ≠ 1 := by
-    intro h
-    have hle' : H ⊔ Subgroup.zpowers ℓ ≤ H := Subgroup.relIndex_eq_one.mp h
-    have hzle : Subgroup.zpowers ℓ ≤ H :=
-      le_trans (le_sup_right : Subgroup.zpowers ℓ ≤ H ⊔ Subgroup.zpowers ℓ) hle'
-    exact hℓnot (hzle (Subgroup.mem_zpowers ℓ))
-  have hdvd : H.relIndex (H ⊔ Subgroup.zpowers ℓ) ∣ p := ⟨_, h1.symm⟩
-  rcases (Nat.dvd_prime hp).1 hdvd with hd1 | hdp
-  · exact absurd hd1 hne1
-  · have he1 : (H ⊔ Subgroup.zpowers ℓ).relIndex X = 1 := by
-      have h1' := h1
-      rw [hdp] at h1'
-      exact Nat.eq_of_mul_eq_mul_left hp.pos (by rw [mul_one]; exact h1')
-    exact le_antisymm hle (Subgroup.relIndex_eq_one.mp he1)
-
-omit [Finite W] in
 private theorem w16g_conj_mem_s13KerOn {X : Subgroup (MulAut W)} {U : Subgroup W}
     {s : MulAut W}
     (hsX : ∀ x ∈ X, s * x * s⁻¹ ∈ X)
@@ -150,7 +129,7 @@ private theorem w16g_inverted_mod_hyperplane {X H : Subgroup (MulAut W)} {s q : 
     (hqinv : s * q * s⁻¹ = q⁻¹) (hsH : ∀ h ∈ H, s * h * s⁻¹ ∈ H) :
     ∀ x ∈ X, s * x * s⁻¹ * x ∈ H := by
   have hsup : H ⊔ Subgroup.zpowers q = X :=
-    w16g_sup_zpowers_eq_of_relIndex (p := 3) (by norm_num) hHle hHrel hqX hqnot
+    CFSG.w16g_sup_zpowers_eq_of_relIndex (p := 3) (by norm_num) hHle hHrel hqX hqnot
   have hqnorm : Subgroup.zpowers q ≤ Subgroup.normalizer (H : Set (MulAut W)) := by
     rw [Subgroup.le_normalizer_iff]
     intro g hg k hk

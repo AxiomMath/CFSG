@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.Background.C1PackS15212A
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -45,7 +47,7 @@ theorem baum_eq : baum T = baum R := baum_eq_of_le h.hSR h.hRT
 
 theorem J_le_S : thompsonJ R ≤ baum T := by
   rw [h.baum_eq]
-  exact B6.thompsonJ_le_baum R
+  exact C5.thompsonJ_le_baum' R
 
 omit [Finite Ω] in
 theorem S_le_R : baum T ≤ R := h.hSR
@@ -61,10 +63,7 @@ theorem X_le_NV : X ≤ Subgroup.normalizer (V : Set Ω) := h.red.2.1
 omit [Finite Ω] in
 theorem V_le_Q : V ≤ pCoreOf 2 X := C124.le_pCoreOf_of_reduced h.red
 
-theorem Q_le_CV : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set Ω) := C124.pCoreOf_le_centralizer h.red
-
-omit [Finite Ω] h in
-theorem Q_le_X : pCoreOf 2 X ≤ X := pCoreOf_le 2 X
+theorem Q_le_CV : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set Ω) := H13.U3.pCoreOf_le_centralizer_of_reduced h.red
 
 omit h in
 theorem Q_two : IsPGroup 2 (pCoreOf 2 X) := by
@@ -85,7 +84,7 @@ theorem mem_thompsonJ_of {z : Ω} (hzR : z ∈ R) (hz2 : z ^ 2 = 1)
       have hzc : ∀ a ∈ A, a * z = z * a := fun a ha =>
         (Subgroup.mem_centralizer_iff.1 hzC a (hAJ ha))
       rintro a (ha | ha) b (hb | hb)
-      · exact B2F.isElemAbelian_comm hA.2.1 ha hb
+      · exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hb
       · rw [Set.mem_singleton_iff.1 hb]; exact hzc a ha
       · rw [Set.mem_singleton_iff.1 ha]; exact (hzc b hb).symm
       · rw [Set.mem_singleton_iff.1 ha, Set.mem_singleton_iff.1 hb]
@@ -93,7 +92,7 @@ theorem mem_thompsonJ_of {z : Ω} (hzR : z ∈ R) (hz2 : z ^ 2 = 1)
       rintro a (ha | ha)
       · exact hA.2.1.2 a ha
       · rw [Set.mem_singleton_iff.1 ha]; exact hz2
-    have hB : IsElemAbelian 2 B := B2F.isElemAbelian_closure hcomm hsq
+    have hB : IsElemAbelian 2 B := Sporadic.Th.Max3.Rank.isElemAbelian_closure hcomm hsq
     have hBR : B ≤ R := (Subgroup.closure_le R).2 (Set.union_subset hA.1
       (Set.singleton_subset_iff.2 hzR))
     have hAB : A ≤ B := fun a ha => Subgroup.subset_closure (Or.inl ha)
@@ -138,7 +137,7 @@ theorem S_le_JC : baum T ≤ thompsonJ R ⊔ (X ⊓ Subgroup.centralizer (V : Se
 omit [Finite Ω] in
 theorem X_le_N_CX : X ≤ Subgroup.normalizer
     ((X ⊓ Subgroup.centralizer (V : Set Ω) : Subgroup Ω) : Set Ω) :=
-  B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer h.X_le_NV)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer h.X_le_NV)
 
 omit [Finite Ω] in
 theorem Y_le_L : Y ≤ L := by
@@ -147,7 +146,7 @@ theorem Y_le_L : Y ≤ L := by
 
 theorem sylow_CX : IsSylowTwoOf (pCoreOf 2 (X ⊓ Subgroup.centralizer (V : Set Ω)))
     (X ⊓ Subgroup.centralizer (V : Set Ω)) := by
-  obtain ⟨TX, hTX, hRTX⟩ := A4.exists_isSylowTwoOf_ge h.hRX h.hR2
+  obtain ⟨TX, hTX, hRTX⟩ := Loc442Q.exists_sylowTwo_ge h.hRX h.hR2
   have hLX : L ≤ X := by rw [h.hL]; exact oTwoUpper_le X
   have hn : X ≤ Subgroup.normalizer (L : Set Ω) := by rw [h.hL]; exact le_normalizer_oTwoUpper X
   have hsup : oTwoUpper X ⊔ TX = X := C1Pack12.oTwoUpper_sup_eq_of_sylow hTX
@@ -179,7 +178,7 @@ theorem sylow_Q : IsSylowTwoOf (pCoreOf 2 X) (X ⊓ Subgroup.centralizer (V : Se
 
 theorem le_Q {P : Subgroup Ω} (hP : P ≤ X ⊓ Subgroup.centralizer (V : Set Ω))
     (hP2 : IsPGroup 2 P) : P ≤ pCoreOf 2 X := by
-  obtain ⟨S', hS', hPS'⟩ := A4.exists_isSylowTwoOf_ge hP hP2
+  obtain ⟨S', hS', hPS'⟩ := Loc442Q.exists_sylowTwo_ge hP hP2
   have h1 : pCoreOf 2 (X ⊓ Subgroup.centralizer (V : Set Ω)) ≤ S' :=
     pCoreOf_le_of_isSylowTwoOf hS'
   have h2 := (A4.isSylowTwoOf_iff_maximal.1 h.sylow_CX).2.2 S' hS'.1 hS'.2.1 h1
@@ -188,7 +187,7 @@ theorem le_Q {P : Subgroup Ω} (hP : P ≤ X ⊓ Subgroup.centralizer (V : Set �
 
 theorem SQ_le_NY : baum T ⊔ pCoreOf 2 X ≤ Subgroup.normalizer (Y : Set Ω) :=
   sup_le (h.S_le_JC.trans h.hYN)
-    ((le_inf CFSG.Quasithin.burnsideC121_p4_Hyp.Q_le_X h.Q_le_CV).trans (le_sup_right.trans h.hYN))
+    ((le_inf LocalAnalysis.RankThreeUC.ConstrainedNormalCoreNontrivial.pCoreOf_le h.Q_le_CV).trans (le_sup_right.trans h.hYN))
 
 end burnsideC121_p4_Hyp
 

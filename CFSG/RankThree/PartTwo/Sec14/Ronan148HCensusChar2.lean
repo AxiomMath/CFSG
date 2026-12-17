@@ -115,7 +115,7 @@ theorem olRow_six_U3 (n : ℕ) (hn : 1 ≤ n) :
   have hqL := hcfg.isQuasisimple
   interval_cases n
   · have hs : Group.IsSolvable (projSU 3 2 1) := Sec13.isSolvable_projSU_two
-    exact Sec4.false_of_isQuasisimple_of_isSolvable hqL
+    exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hqL
       (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
   · norm_num at hc
     have hc' : Nat.card (projSU 3 2 2) = 62400 := by omega

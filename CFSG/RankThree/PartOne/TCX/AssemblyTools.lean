@@ -1,13 +1,13 @@
 module
 
 public import CFSG.RankThree.PartOne.KLC.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankThree.PartOne.TCX
 
 open Subgroup CFSG
-open CFSG.RankThree.PartOne.KLC (map_centralizer_singleton_mulEquiv')
 
 variable {T G : Type} [Group T] [Group G]
 
@@ -30,7 +30,7 @@ theorem centralizer_comm_of_map {x : T} (φ : T ≃* G)
   intro a ha b hb
   apply φ.injective
   rw [map_mul, map_mul]
-  have h1 := map_centralizer_singleton_mulEquiv' φ x
+  have h1 := lmap_centralizer φ x
   exact h _ (h1 ▸ Subgroup.mem_map_of_mem φ.toMonoidHom ha) _
     (h1 ▸ Subgroup.mem_map_of_mem φ.toMonoidHom hb)
 

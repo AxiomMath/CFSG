@@ -31,13 +31,6 @@ theorem l71On_of (h71 : L7_1 p f) [Finite G] {Ω : Set (Subgroup G)} (hΩ : Part
     L71On Ω := fun W hW R hR T hT u r v t hu hr hv ht =>
   (h71 hΩ.1 hΩ.2.1 G Ω hΩ.2.2.1 hΩ.2.2.2 W hW R hR T hT u r v t hu hr hv ht).2
 
-theorem exists_zpowers_eq {A : Subgroup G} (hA : IsCyclic ↥A) :
-    ∃ u : G, Subgroup.zpowers u = A := by
-  obtain ⟨g, hg⟩ := hA.exists_generator
-  refine ⟨g, le_antisymm (Subgroup.zpowers_le.mpr g.2) fun x hx => ?_⟩
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  exact Subgroup.mem_zpowers_iff.mpr ⟨n, by rw [← Subgroup.coe_zpow, hn]⟩
-
 theorem eq_closure_of_index_two {A R : Subgroup G} (h2 : A.relIndex R = 2) (hAR : A ≤ R)
     {u r : G} (hu : Subgroup.zpowers u = A) (hrR : r ∈ R) (hrA : r ∉ A) :
     R = Subgroup.closure {u, r} := by
@@ -61,18 +54,5 @@ theorem eq_of_mul_inv_mem_OCW [Finite G] {W : Subgroup G} (hW2 : IsPGroup 2 W) {
     hW2.to_le (Subgroup.zpowers_le.mpr (W.mul_mem hx (W.inv_mem hy)))
   have h1 := eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard _) h h2
   exact mul_inv_eq_one.mp h1
-
-theorem braid_of_order_three {Q : Type*} [Group Q] {x y : Q} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) ^ 3 = 1) : y * x * y = x * y * x := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h1 : x * y * x * (y * x * y) = 1 := by
-    rw [pow_three] at hxy
-    calc x * y * x * (y * x * y) = x * y * (x * y * (x * y)) := by group
-      _ = 1 := hxy
-  calc y * x * y = (x * y * x)⁻¹ * (x * y * x * (y * x * y)) := by group
-    _ = (x * y * x)⁻¹ := by rw [h1, mul_one]
-    _ = x⁻¹ * y⁻¹ * x⁻¹ := by group
-    _ = x * y * x := by rw [hxi, hyi]
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7

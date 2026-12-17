@@ -11,16 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec6
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open scoped commutatorElement Pointwise
 
-theorem subnormal_le_center_or_eq_top_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : IsQuasisimple Q) {N : Subgroup Q} (hN : N.IsSubnormal) :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  rcases hN.lt_normal with htop | ⟨K, hKn, hNK, hKlt⟩
-  · exact Or.inr htop
-  · have := hKn
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ K with hKc | hKtop
-    · exact Or.inl (hNK.trans hKc)
-    · exact absurd hKtop hKlt.ne
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem commutator_theta_le_of_mem_thetaQuotCentralizer {X Y : Subgroup G} {b : G}
@@ -58,7 +48,7 @@ theorem commutator_theta_le_of_mem_thetaQuotCentralizer {X Y : Subgroup G} {b : 
   have hθYX : inSubgroup (aschbacherSolvableCore 3) Y ≤ X := (theta_le Y).trans hYX
   have hcen : ∀ t : inSubgroup (aschbacherSolvableCore 3) Y,
       π (Subgroup.inclusion hθYX t) ∈ Subgroup.center (X ⧸ θX) := by
-    rcases subnormal_le_center_or_eq_top_of_isQuasisimple hXq hYbsn with hc | htop
+    rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hXq hYbsn with hc | htop
     · intro t
       apply hc
       exact ⟨⟨t, hYXC (theta_le Y t.2)⟩, Subgroup.mem_subgroupOf.mpr (theta_le Y t.2), rfl⟩
@@ -78,13 +68,13 @@ theorem commutator_theta_le_of_mem_thetaQuotCentralizer {X Y : Subgroup G} {b : 
           π (Subgroup.inclusion hθYX t) * (π (Subgroup.inclusion hWX w))⁻¹
         rw [← map_mul, ← map_inv, ← map_mul]
         rfl⟩
-      rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hXq f.range with
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hXq f.range with
         hc | htop'
       · intro t
         exact hc ⟨t, rfl⟩
       · exfalso
         have hsurj : Function.Surjective f := MonoidHom.range_eq_top.mp htop'
-        have := (theta_solvable_and_not_dvd Y).1
+        have := (Item422Proof.inSubgroup_theta_solvable_coprime Y).1
         have hsol : Group.IsSolvable (X ⧸ θX) := Group.isSolvable_of_surjective hsurj
         have : Nontrivial (X ⧸ θX) := CFSG.LocalCores.isQuasisimple_nontrivial hXq
         have := hXq.1

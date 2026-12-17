@@ -20,7 +20,7 @@ include hQ
 omit hQ in
 theorem oKappaGL_mem_oXt {Y : GL ι₂ K} (hY : Y ∈ StatedOmega ⇑Q₂) :
     oKappaGL oe Y ∈ oXt oe Q₂ :=
-  mem_sup_right (mem_sup_right ⟨Y, hY, rfl⟩)
+  Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨Y, hY, rfl⟩)
 
 omit hQ [CharP K 2] in
 theorem eBlk_oKappaGL_mul_oRhoTwoGL (Y : GL ι₂ K) (A : SL(2, K)) :
@@ -67,9 +67,9 @@ theorem eBlk_beta_oKappaGL_eq_one (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
   have hEn : E.Normal := by
     refine ⟨fun B hB A => ?_⟩
     obtain ⟨Z, hZ⟩ := hB
-    have hAX : oRhoTwoGL oe A ∈ oXt oe Q₂ := mem_sup_right (mem_sup_left ⟨A, rfl⟩)
+    have hAX : oRhoTwoGL oe A ∈ oXt oe Q₂ := Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨A, rfl⟩)
     have hA : (⟨_, hAX⟩ : ↥(oXt oe Q₂)) ∈ (oL₀ oe Q₂).subgroupOf (oXt oe Q₂) :=
-      mem_sup_left ⟨A, rfl⟩
+      Subgroup.mem_sup_left ⟨A, rfl⟩
     rw [← hβL] at hA
     obtain ⟨l, hl, hlA⟩ := hA
     have hl2 : (l : GL ι K) ∈ oL₀ oe Q₂ := hl
@@ -139,7 +139,7 @@ theorem exists_beta_oKappaGL (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
   have he := eBlk_beta_oKappaGL_eq_one hQ hle hsimpSL hsimp hcard β hβL hY
   have hL : β ⟨oKappaGL oe Y, oKappaGL_mem_oXt hY⟩ ∈ (oL₀ oe Q₂).subgroupOf (oXt oe Q₂) := by
     rw [← hβL]
-    exact ⟨_, mem_sup_right ⟨Y, hY, rfl⟩, rfl⟩
+    exact ⟨_, Subgroup.mem_sup_right ⟨Y, hY, rfl⟩, rfl⟩
   obtain ⟨Y', hY', A', hA'⟩ := mem_oL₀_iff.mp hL
   have hA'' : ((β ⟨oKappaGL oe Y, oKappaGL_mem_oXt hY⟩ : ↥(oXt oe Q₂)) : GL ι K) =
       oKappaGL oe Y' * oRhoTwoGL oe A' := hA'

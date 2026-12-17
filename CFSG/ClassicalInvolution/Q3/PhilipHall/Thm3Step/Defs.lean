@@ -99,3 +99,24 @@ structure Ctx (m : ℕ) (Y : Type) [Group Y] [Finite Y] (Φ : Set (Subgroup Y)) 
 end Step
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7
+
+public theorem not_noNormalTwo_dihedralGroup_six : ¬ NoNormalTwo (DihedralGroup 6) := by
+  intro h
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hc := DihedralGroup.center_eq_closure_of_even_ne_two (n := 6) (by decide) (by decide)
+  have h2 : IsPGroup 2 (Subgroup.center (DihedralGroup 6)) := by
+    rw [hc]
+    refine IsPGroup.of_card (n := 1) ?_
+    rw [Nat.card_zpowers, DihedralGroup.orderOf_r]
+    decide
+  have hb := h _ inferInstance h2
+  rw [hc] at hb
+  have h1 : (DihedralGroup.r ((6 / 2 : ℕ) : ZMod 6) : DihedralGroup 6) = 1 :=
+    Subgroup.mem_bot.mp (hb ▸ Subgroup.mem_zpowers _)
+  exact absurd h1 (by decide)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7

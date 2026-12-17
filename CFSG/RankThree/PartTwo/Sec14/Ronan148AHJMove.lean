@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -63,13 +66,13 @@ theorem j2_exists_twoGroup_not_le_centralizer
     exact congrArg Subtype.val h
   have hCN : ∀ c : X, Subgroup.centralizer ({c} : Set X) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set X) := fun c => by
-    rw [← KFacts.KS14.centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hzZ : z ∈ Z := by
     by_contra hzZ
     obtain ⟨-, ⟨e⟩, -⟩ := h4 E ⟨hEP, hE9⟩ z hzE hzZ
     have h72 : Nat.card (Subgroup.normalizer (Subgroup.zpowers z : Set X)) = 72 := by
-      rw [Nat.card_congr e.toEquiv, Nat.card_prod, KFacts.KS14.card_alternatingGroup_four,
+      rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_four,
         Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
       rfl
     have hdvd := hz27.trans (Subgroup.card_dvd_of_le (hCN z))
@@ -123,7 +126,7 @@ theorem j2_exists_twoGroup_not_le_centralizer
     by_cases hbZ : b ∈ Z
     · have hbot := KFacts.KS14.j2_pCore_two_centralizer_eq_bot h415 hX hb1
         ⟨P, hbZ.1, fun y hy => Subgroup.mem_centralizer_singleton_iff.mpr
-          (KFacts.KS14.commute_of_mem_inf_centralizer hbZ hy)⟩
+          (commute_of_mem_inf_centralizer hbZ hy)⟩
       rw [hVb, inSubgroup, hbot, Subgroup.map_bot, Subgroup.card_bot]
       norm_num
     · exact KFacts.KS14.j2_card_pCore_two_centralizer_le_four h415 hX P hEP hE9 hbE hbZ

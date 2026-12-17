@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G]
 
 theorem burnsideF429a_ctr_map {C : Type} [Group C] {φ : C →* G} (hφ : Function.Injective φ)
     (X : Subgroup C) : ctr (X.map φ) = (ctr X).map φ :=
-  CFSG.Quasithin.H13.U4Par.centerOf_map_of_inj hφ X
+  burnsideC56_tr_centerOf hφ X
 
 theorem burnsideF429a_model_ctr {Gp M₁ M₂ : Subgroup G} {C : Type} [Group C] (Ψ : C ≃* ↥Gp)
     {P₁ P₂ : Subgroup C} (hP₁ : M₁.subgroupOf Gp = P₁.map Ψ.toMonoidHom)
@@ -25,8 +26,8 @@ theorem burnsideF429a_model_ctr {Gp M₁ M₂ : Subgroup G} {C : Type} [Group C]
       ctr (oPPrime 2 (Gp ⊓ M₂)) = (ctr (oPPrime 2 P₂)).map (Gp.subtype.comp Ψ.toMonoidHom) := by
   have hφ : Function.Injective (Gp.subtype.comp Ψ.toMonoidHom) :=
     Gp.subtype_injective.comp Ψ.injective
-  have h1 := burnsideF429_inf_eq_map Ψ hP₁
-  have h2 := burnsideF429_inf_eq_map Ψ hP₂
+  have h1 := burnsideF4m_inf_eq_map Ψ hP₁
+  have h2 := burnsideF4m_inf_eq_map Ψ hP₂
   have h12 : Gp ⊓ (M₁ ⊓ M₂) = (P₁ ⊓ P₂).map (Gp.subtype.comp Ψ.toMonoidHom) := by
     rw [Subgroup.map_inf_eq _ _ _ hφ, ← h1, ← h2]
     exact inf_inf_distrib_left _ _ _
@@ -39,7 +40,7 @@ theorem burnsideF429a_pCoreOf_eq_of_sylow [Finite G] {B U : Subgroup G}
     (hU : ChF.IsSylowOf 2 U B) (hnorm : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ ∈ U) : pCoreOf 2 B = U := by
   refine burnsideF4f_pCoreOf_eq hU.1 hnorm hU.2.1 fun x hx k hxk => ?_
   have hz : IsPGroup 2 (Subgroup.zpowers x) :=
-    CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hxk
+    ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hxk
   obtain ⟨p, hp, hle⟩ :=
     F7.isSylowTwoOf_exists_conj_le hU ((Subgroup.zpowers_le (H := B)).mpr hx) hz
   have h1 : p⁻¹ * x * p ∈ U := mem_conjSub.1 (hle (Subgroup.mem_zpowers x))
@@ -54,7 +55,7 @@ theorem burnsideF429a_le_ctr_oPPrime [Finite G] {P U L : Subgroup G} (hU : ChF.I
     rintro x ⟨hxP, k, hk⟩
     have hxk : x ^ 2 ^ k = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
     have hz : IsPGroup 2 (Subgroup.zpowers x) :=
-      CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hxk
+      ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hxk
     obtain ⟨p, hp, hle⟩ :=
       F7.isSylowTwoOf_exists_conj_le hU ((Subgroup.zpowers_le (H := P)).mpr hxP) hz
     have hu : p⁻¹ * x * p ∈ U := mem_conjSub.1 (hle (Subgroup.mem_zpowers x))

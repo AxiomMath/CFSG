@@ -4,26 +4,13 @@ public import CFSG.Sporadic.SmallOddCore.J2Local
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB.Cov
 
 open Subgroup CFSG.Sporadic.Schreier CFSG.LocalAnalysis.ComponentInitial
-
-theorem conj_injective_of_center {Y : Type*} [Group Y] (hZ : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hc : y ∈ center Y := by
-    rw [mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut Y => φ x) hy
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * y = (y * x * y⁻¹) * y := by rw [this]
-      _ = y * x := by group
-  rw [hZ, mem_bot] at hc
-  exact hc
 
 theorem map_conj_fixSub {Y : Type*} [Group Y] (hZ : center Y = ⊥) (φ : MulAut Y) :
     (fixSub φ).map (MulAut.conj : Y →* MulAut Y) =
@@ -39,7 +26,7 @@ theorem map_conj_fixSub {Y : Type*} [Group Y] (hZ : center Y = ⊥) (φ : MulAut
     obtain ⟨⟨y, rfl⟩, hc⟩ := mem_inf.mp hσ
     refine ⟨y, mem_fixSub.mpr ?_, rfl⟩
     rw [mem_centralizer_singleton_iff] at hc
-    apply conj_injective_of_center hZ
+    apply conj_injective_of_center_bot hZ
     ext x
     have h1 := congrArg (fun σ : MulAut Y => σ (φ⁻¹ x)) hc
     simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
@@ -55,7 +42,7 @@ theorem exists_fix_component {Y : Type*} [Group Y] (hZ : center Y = ⊥)
     ∃ M : Subgroup Y, CFSG.Assembly.IsComponentOf M (fixSub (φ : MulAut Y)) ∧
       Nonempty (↥M ≃* ↥Jh) := by
   set ι := (MulAut.conj : Y →* MulAut Y) with hιdef
-  have hι : Function.Injective ι := conj_injective_of_center hZ
+  have hι : Function.Injective ι := conj_injective_of_center_bot hZ
   have hG : Function.Injective G.subtype := Subtype.val_injective
   have h1 : CFSG.Assembly.IsComponentOf Jh (centralizer ({φ} : Set G)) :=
     (isComponentOf_iff_isComponent_subgroupOf hJc).2 hJ
@@ -68,7 +55,7 @@ theorem exists_fix_component {Y : Type*} [Group Y] (hZ : center Y = ⊥)
   have hR : ι.range ⊓ centralizer ({(φ : MulAut Y)} : Set (MulAut Y)) ≤
       G ⊓ centralizer ({(φ : MulAut Y)} : Set (MulAut Y)) :=
     inf_le_inf_right _ hInn
-  have h3 := isComponentOf_of_le h2 (le_inf hJι (h2.1.trans inf_le_right)) hR
+  have h3 := Assembly.IsComponentOf.of_le_of_le h2 (le_inf hJι (h2.1.trans inf_le_right)) hR
   rw [← map_conj_fixSub hZ] at h3
   refine ⟨(Jh.map G.subtype).comap ι, ?_, ?_⟩
   · rw [← isComponentOf_map_iff hι, map_comap_eq_self hJι]

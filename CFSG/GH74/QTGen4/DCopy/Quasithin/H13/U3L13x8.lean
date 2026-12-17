@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.U3L13x8
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -52,7 +55,7 @@ theorem not_le_sup_centralizerMod_F4 (h1332 : Stmt13_3_2_F4) {T L K H Y : Subgro
   have hcomm : ⁅K, T ⊓ K⁆ ≤ (K ⊓ Y) ⊔ pCoreOf 2 K := by
     rw [commutator_le]
     intro k hk s hs
-    obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup hYC (sup_comm Y _ ▸ hle hk)
+    obtain ⟨c, hc, y, hy, rfl⟩ := SBd8.mem_sup_of_le_normalizer hYC (sup_comm Y _ ▸ hle hk)
     have hsK : s ∈ K := (mem_inf.1 hs).2
     have hu : y * s * y⁻¹ ∈ K := (mem_normalizer_iff.1 (hYK hy) s).1 hsK
     have ho : c * (y * s * y⁻¹) * c⁻¹ * (y * s * y⁻¹)⁻¹ ∈ pCoreOf 2 K :=
@@ -68,12 +71,12 @@ theorem not_le_sup_centralizerMod_F4 (h1332 : Stmt13_3_2_F4) {T L K H Y : Subgro
       rw [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem (mem_sup_right ho) (mem_sup_left (mem_inf.2 ⟨hwK, hwY⟩))
+    exact mul_mem (Subgroup.mem_sup_right ho) (Subgroup.mem_sup_left (mem_inf.2 ⟨hwK, hwY⟩))
 
   have hK1 : K ≤ (K ⊓ Y) ⊔ pCoreOf 2 K :=
     (le_commutator_inf_sup_pCoreOf hsylT hTK hq heven hnp).trans (sup_le hcomm le_sup_right)
   have hO2T : pCoreOf 2 K ≤ T :=
-    (pCoreOf_le_pCoreOf_sup hTK).trans (pCoreOf_two_le_of_isSylowTwoOf hsylT)
+    (pCoreOf_le_pCoreOf_sup hTK).trans (F53Push.pCoreOf_le_of_sylow hsylT)
   have hO2N : pCoreOf 2 K ≤ normalizer ((K ⊓ Y : Subgroup G) : Set G) := fun o ho =>
     inf_normalizer_le_normalizer_inf
       ⟨le_normalizer (LieType.BorelTits.pCoreOf_le 2 K ho), hTY (hO2T ho)⟩
@@ -120,7 +123,7 @@ theorem isTwoThreeGroup_of_F4 (h1332 : Stmt13_3_2_F4) (h1334K : Stmt13_3_4K_F4) 
       rw [mem_subgroupOf] at hn ⊢
       simpa using (mem_normalizer_iff.1 (hNC hYTK g.2) n).1 hn⟩
     have h1 : y ^ (C.subgroupOf (Y ⊔ T)).index ∈ C := by
-      have := Subgroup.pow_index_mem (C.subgroupOf (Y ⊔ T)) (⟨y, mem_sup_left hy⟩ : ↥(Y ⊔ T))
+      have := Subgroup.pow_index_mem (C.subgroupOf (Y ⊔ T)) (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(Y ⊔ T))
       rw [mem_subgroupOf] at this
       simpa using this
     have hcop : Nat.Coprime (C.subgroupOf (Y ⊔ T)).index (orderOf y) := by
@@ -161,7 +164,7 @@ theorem isTwoThreeGroup_of_F4 (h1332 : Stmt13_3_2_F4) (h1334K : Stmt13_3_4K_F4) 
       exact hs.2⟩
 
   have hO2T : pCoreOf 2 K ≤ T := (pCoreOf_le_pCoreOf_sup hTK).trans
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le (by
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le (by
       refine ⟨le_top, hH13.sylow.1, ?_⟩
       show ¬ 2 ∣ T.relIndex ⊤
       rw [relIndex_top_right]
@@ -172,7 +175,7 @@ theorem isTwoThreeGroup_of_F4 (h1332 : Stmt13_3_2_F4) (h1334K : Stmt13_3_4K_F4) 
     have hmem : k * s * k⁻¹ ∈ Y₀ ⊔ pCoreOf 2 K := by
       have e : k * s * k⁻¹ = s * (s⁻¹ * k * s⁻¹⁻¹ * k⁻¹) := by group
       rw [e]
-      exact mul_mem (mem_sup_left (subset_closure hs)) (mem_sup_right ho)
+      exact mul_mem (Subgroup.mem_sup_left (subset_closure hs)) (Subgroup.mem_sup_right ho)
     have hord : Odd (orderOf (k * s * k⁻¹)) := by
       have := MulEquiv.orderOf_eq (MulAut.conj k) s
       rw [MulAut.conj_apply] at this

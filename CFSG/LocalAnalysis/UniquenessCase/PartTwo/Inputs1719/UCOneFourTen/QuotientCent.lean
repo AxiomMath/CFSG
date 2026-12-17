@@ -17,54 +17,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma
 
 variable {G : Type} [Group G] [Finite G]
 
-private lemma mem_centOverO2_iff_uc410 {X L : Subgroup G} {x : G} :
-    x ∈ F08.CentOverO2 X L ↔ x ∈ X ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
-  let Q := CFSG.Open.pCoreOf 2 L
-  have hQL : Q ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have norm_of_pred : ∀ y : G, (y ∈ X ∧ ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q) →
-      y ∈ Subgroup.normalizer (L : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    apply Subgroup.eq_of_le_of_card_ge
-    · rw [Subgroup.map_le_iff_le_comap]
-      intro l hl
-      rw [Subgroup.mem_comap]
-      change y * l * y⁻¹ ∈ L
-      have hmem : y * l * y⁻¹ = (y * l * y⁻¹ * l⁻¹) * l := by group
-      rw [hmem]
-      exact L.mul_mem (hQL (hy.2 l hl)) hl
-    · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-  unfold F08.CentOverO2
-  constructor
-  · intro hx
-    change x ∈ Subgroup.closure {y : G | y ∈ X ∧ ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q} at hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy => exact hy
-    | one => exact ⟨X.one_mem, fun l _ => by simp⟩
-    | mul a b _ _ ha hb =>
-      refine ⟨X.mul_mem ha.1 hb.1, fun l hl => ?_⟩
-      have haQ : a ∈ Subgroup.normalizer (Q : Set G) :=
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) (norm_of_pred a ha)
-      have h1 : a * (b * l * b⁻¹ * l⁻¹) * a⁻¹ ∈ Q :=
-        (Subgroup.mem_normalizer_iff.1 haQ (b * l * b⁻¹ * l⁻¹)).1 (hb.2 l hl)
-      have h2 : a * l * a⁻¹ * l⁻¹ ∈ Q := ha.2 l hl
-      have hmem := Q.mul_mem h1 h2
-      convert hmem using 1
-      group
-    | inv a _ ha =>
-      refine ⟨X.inv_mem ha.1, fun l hl => ?_⟩
-      have haQ : a ∈ Subgroup.normalizer (Q : Set G) :=
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) (norm_of_pred a ha)
-      have hq : l * a * l⁻¹ * a⁻¹ ∈ Q := by
-        rw [show l * a * l⁻¹ * a⁻¹ = (a * l * a⁻¹ * l⁻¹)⁻¹ by group]
-        exact Q.inv_mem (ha.2 l hl)
-      have hmem := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ haQ)
-        (l * a * l⁻¹ * a⁻¹)).1 hq
-      convert hmem using 1
-      group
-  · rintro ⟨hxX, hxL⟩
-    exact Subgroup.subset_closure ⟨hxX, hxL⟩
-
 omit [Finite G] in
 private lemma pCoreOf_map_uc410 {H L : Subgroup G} (hLH : L ≤ H) :
     CFSG.Open.pCoreOf 2 ((L.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))) =
@@ -96,7 +48,7 @@ private lemma mem_normalizer_of_mem_normalizer_sup_uc410 {L Q : Subgroup G}
   have hKperf : ⁅(L.map (MulAut.conj w).toMonoidHom).subgroupOf (L ⊔ Q),
       (L.map (MulAut.conj w).toMonoidHom).subgroupOf (L ⊔ Q)⁆ =
       (L.map (MulAut.conj w).toMonoidHom).subgroupOf (L ⊔ Q) := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hLwLQ hLwLQ, ← Subgroup.map_commutator,
+    rw [qd46_commutator_subgroupOf hLwLQ hLwLQ, ← Subgroup.map_commutator,
       hLperf]
   have hle := CFSG.GH74.GLS.LU.Local.perfect_le_of_sup_eq_top_of_isPGroup
     (p := 2) hsup (hQ.comap_subtype) hKperf

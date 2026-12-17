@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcA2
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcCong
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Subnormal
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,23 +24,6 @@ section A2Lemmas
 
 set_option linter.unusedSectionVars false
 
-theorem exists_cube_root_unit {K : Type} [Field K] [Finite K] (h : Nat.card K = 4) :
-    ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card Kˣ = 3 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, h]
-  have hnt : Nontrivial Kˣ := Fintype.one_lt_card_iff_nontrivial.1 (by rw [hcard]; norm_num)
-  obtain ⟨ω, hω⟩ := exists_ne (1 : Kˣ)
-  refine ⟨ω, ?_, hω⟩
-  rw [← hcard]
-  exact pow_card_eq_one
-
-
-theorem step_rootDiagUnit_of_mem_torus {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus) :
-    S.D.step (rootDiagUnit τ a) = rootDiagUnit τ a :=
-  (mem_twistedTorusOf.1 hT).2
 
 theorem rootDiagUnit_eq_or_inv_of_glue {τ : Tag} {L : Type} [Field L] {a : Fin τ.rank → Lˣ}
     {ω : Lˣ} {m : Fin τ.rank → ℤ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
@@ -134,7 +118,7 @@ theorem inner_a2_central (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ j, a 
     set c : ↥(componentRootSpan (fixSubfield D.σ) (rootCharHom a) i) := ⟨_, hz0C⟩ with hc
     have hιc : baseChangeGL ι c.1 = dω := by
       change baseChangeGL ι (z0 τ γ₁ γ₂ ωK) = _
-      rw [z0, baseChangeGL_rootDiagUnit, hdω]
+      rw [z0, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hdω]
       congr 1
       funext j
       rw [map_zpow]
@@ -145,7 +129,7 @@ theorem inner_a2_central (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ j, a 
       · rw [← h]; exact hzd
       · rw [h] at hzd; exact Commute.inv_right_iff.1 hzd
     have hstep_a : S.D.step (rootDiagUnit τ a) = rootDiagUnit τ a :=
-      step_rootDiagUnit_of_mem_torus S hT
+      Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.step_rootDiagUnit S hT
     have hstep_ω : S.D.step dω = dω := by
       rcases hrel with h | h
       · rw [← h]; exact hstep_a
@@ -164,7 +148,7 @@ theorem inner_a2_central (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ j, a 
         exact congrArg (fun x => D.z * x * D.z⁻¹) hιc
       rw [e] at h
       exact h
-    have hd3 : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+    have hd3 : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
     refine ⟨rootDiagUnit τ a ^ D.s, ?_, ?_, ?_, ?_⟩
     · rcases hrel with h | h
       · rw [h]; exact hpow
@@ -192,7 +176,7 @@ theorem inner_a2_central (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ j, a 
     have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
     have hfin : (componentRoots (rootCharHom a) i).Finite :=
       (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-    have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+    have h2N := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
     have hN : (posRoots (componentRoots (rootCharHom a) i)).ncard = 3 := by omega
     have hbig' : 64 < Nat.card (fixSubfield D.σ) ^
         (posRoots (componentRoots (rootCharHom a) i)).ncard := by

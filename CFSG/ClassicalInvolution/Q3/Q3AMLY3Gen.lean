@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMLYBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -60,7 +62,7 @@ theorem hypOmegaModU_nbrPair3 [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : S
     have hcard : Nat.card ↥((exactCore3 a K₀).subgroupOf (nbrLayer Ω M a) ⊓
         (exactCore3 a J₀).subgroupOf (nbrLayer Ω M a)) =
         Nat.card ↥(exactCore3 a K₀ ⊓ exactCore3 a J₀) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKcY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h' => ?_⟩
@@ -94,7 +96,7 @@ theorem hypOmegaModU_nbrPair3 [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : S
     have hvc : (v : G) ∈ Subgroup.centralizer ({a} : Set G) :=
       nbrLayer_le_centralizer Ω M a v.2
     exact (mem_normalizer_subgroupOf_iff hKcY).mp
-      (mem_normalizer_inf hn (Subgroup.le_normalizer hvc))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hn (Subgroup.le_normalizer hvc))
 
 theorem mem_USet_of_nbr3 {Ω : Set (Subgroup G)} {M : Subgroup G} {a : G}
     (hc2 : IsPGroup 2 (Subgroup.zpowers a))
@@ -206,10 +208,10 @@ theorem cfg64_of_nbr3 {Ω : Set (Subgroup G)} {M : Subgroup G} {a : G} (hΩ : Hy
         exact Subgroup.map_mono h.hvT
       hRN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hRN
+        exact normalizer_map_subtype h.hRN
       hTN := by
         rw [← hUVmap]
-        exact map_le_normalizer_map h.hTN }
+        exact normalizer_map_subtype h.hTN }
 
 theorem aEmpty_nbrPair3 {Ω : Set (Subgroup G)} {M : Subgroup G} {a : G} (hΩ : HypOmegaGen Ω)
     (hΛ : HypOmegaGen
@@ -278,7 +280,7 @@ theorem genSection_layerFam [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : Sub
       hyp := hΛ'
       cls := Q3CL.classicalClause_of_modU hΛ'U
       oddCore := CFSG.ComponentClassification.OddCore.quotient_corefree ↥Y
-      gen := omegaGen_quotFamily_of_gen _ N₀ hcl.generated
+      gen := Asc77.omegaGen_quotFamily_eq_top _ N₀ hcl.generated
       aEmpty := C25J.aEmpty_quotFamily_gen hΛ hΛ' hN₀odd hΛA }
 
 end Gen

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NS8Plane
 public import CFSG.Quasithin.EmptyFaithful.SzN28S8Mod
 public import CFSG.Quasithin.H13.L32NLem14411a
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +41,7 @@ variable (B : LinearMap.BilinForm (ZMod 2) V) {I : Submodule (ZMod 2) V}
 
 theorem coordL_apply (v : V) : coordL B b d v = cS B b d v ∘ e8.symm := by
   funext i
-  simp only [coordL, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [coordL, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, LinearMap.pi_apply, cS]
   rcases e8.symm i with k | k <;> rfl
 
@@ -200,11 +201,11 @@ theorem mat_eq_of_coord (b : Module.Basis (Fin 4) (ZMod 2) I) {d : Fin 4 → V}
     (hd : ∀ k, d k ∈ I') (hbd : ∀ l k, B (b l) (d k) = if l = k then 1 else 0)
     {A A' : Matrix (Fin 8) (Fin 8) (ZMod 2)}
     (h : ∀ v, A.mulVec (F.coord b hd hbd v) = A'.mulVec (F.coord b hd hbd v)) : A = A' := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
   obtain ⟨v, rfl⟩ := (F.coord b hd hbd).surjective x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h]
 
 omit [Finite V] in
 theorem cS_pres (b : Module.Basis (Fin 4) (ZMod 2) I) {d : Fin 4 → V}
@@ -359,13 +360,6 @@ theorem exists_coord_le_s8 {Γ A : Subgroup (V ≃ₗ[ZMod 2] V)}
     exact mul_mem (hA a ha) hx
 
 end Frame
-
-theorem add_self8 (u : Fin 8 → ZMod 2) : u + u = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize u i = c
-  revert c
-  decide
 
 theorem false_of_sylow_plane
     {T' : Subgroup (GL (Fin 8) (ZMod 2))} (hT's8 : T' ≤ s8) (hT' : Nat.card T' = 128)

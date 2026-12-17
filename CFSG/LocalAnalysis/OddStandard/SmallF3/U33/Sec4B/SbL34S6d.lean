@@ -104,7 +104,7 @@ theorem le_card_Sp : 2 ^ 7 ≤ Nat.card (ctxSp t tau x₁ x₂ lam v) := by
   have hCS : C ≤ ctxSp t tau x₁ x₂ lam v := by
     rw [ctxSp]; exact le_sup_left
   have hvS : v ∈ ctxSp t tau x₁ x₂ lam v := by
-    rw [ctxSp]; exact mem_sup_right (mem_zpowers v)
+    rw [ctxSp]; exact Subgroup.mem_sup_right (mem_zpowers v)
   have hvC : v ∉ C := by
     intro hvc; exact hv.v_not_mem hvc.1
   have hcardC : Nat.card C = 2 ^ 6 := by rw [hC]; exact hc.card_CU_tl

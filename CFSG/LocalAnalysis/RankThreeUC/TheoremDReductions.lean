@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.WitnessGen
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,56 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem map_conj_one (S : Subgroup G) : S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  have h1 : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G :=
-    MonoidHom.ext fun g => by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, one_mul, inv_one, mul_one,
-        MonoidHom.id_apply]
-  rw [h1, Subgroup.map_id]
-
-theorem exists_mem_map_conj_eq_of_isSylowOf {p : ℕ} [Fact p.Prime] {A B Y : Subgroup G}
-    (hA : CFSG.ABGLocalTools.IsSylowOf p A Y) (hB : CFSG.ABGLocalTools.IsSylowOf p B Y) :
-    ∃ m ∈ Y, A.map (MulAut.conj m).toMonoidHom = B := by
-  obtain ⟨QA, rfl⟩ := hA
-  obtain ⟨QB, rfl⟩ := hB
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq Y QA QB
-  refine ⟨m, m.2, ?_⟩
-  rw [← hm, sylow_conjugate_eq_map, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem exists_conj_mem_of_isSylowOf {p : ℕ} [Fact p.Prime] {M T S : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf p T M) (hS : IsPGroup p S) (hSM : S ≤ M) :
-    ∃ g ∈ M, ∀ s ∈ S, g * s * g⁻¹ ∈ T := by
-  obtain ⟨T', rfl⟩ := hT
-  obtain ⟨P, hP⟩ := (hS.comap_subtype (K := M)).exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M P T'
-  refine ⟨g, g.2, fun s hs => ?_⟩
-  have h2 : (MulAut.conj g) ⟨s, hSM hs⟩ ∈ ((g • P : Sylow p M) : Subgroup M) := by
-    rw [sylow_conjugate_eq_map]
-    exact Subgroup.mem_map_of_mem _ (hP hs)
-  rw [hg] at h2
-  exact ⟨_, h2, rfl⟩
-
-theorem le_sup_inf_normalizer_of_isSylowOf {p : ℕ} [Fact p.Prime] {H Y S : Subgroup G}
-    (hYH : Y ≤ H) (hn : H ≤ normalizer (Y : Set G))
-    (hS : CFSG.ABGLocalTools.IsSylowOf p S Y) : H ≤ Y ⊔ (H ⊓ normalizer (S : Set G)) := by
-  intro x hx
-  have hxY : x ∈ normalizer (Y : Set G) := hn hx
-  have hS' : CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj x).toMonoidHom) Y := by
-    refine CFSG.ABGLocalTools.isSylowOf_of_card ?_ ?_
-    · rintro _ ⟨s, hs, rfl⟩
-      exact (mem_normalizer_iff.1 hxY s).1 (hS.le hs)
-    · rw [card_map_of_injective (MulAut.conj x).injective, hS.card_eq]
-  obtain ⟨k, hk, hkS⟩ := exists_mem_map_conj_eq_of_isSylowOf hS hS'
-  have hkx : k⁻¹ * x ∈ normalizer (S : Set G) := by
-    have hSkx : S.map (MulAut.conj (k⁻¹ * x)).toMonoidHom = S := by
-      rw [← conjugate_map_mul S k⁻¹ x, ← hkS, conjugate_map_mul S k⁻¹ k, inv_mul_cancel,
-        map_conj_one]
-    exact mem_normalizer_iff_map_conj_eq.mpr hSkx
-  rw [show x = k * (k⁻¹ * x) by group]
-  exact mul_mem_sup hk ⟨H.mul_mem (H.inv_mem (hYH hk)) hx, hkx⟩
 
 theorem IsWitnessGen.exists_le_conj_of_two_le_pRank
     (_hS : CFSG.LocalAnalysis.AGL81TheoremCD.StandingGen G) {p : ℕ} {P : Sylow p G}
@@ -77,7 +29,7 @@ theorem IsWitnessGen.exists_le_conj_of_two_le_pRank
     have he' : e ∈ ((g • P : Sylow p G) : Subgroup G) := by
       rw [hg]
       exact hEP' he
-    rw [sylow_conjugate_eq_map] at he'
+    rw [sylow_smul_subgroup_eq] at he'
     obtain ⟨q, hq, rfl⟩ := he'
     have hqq : (MulAut.conj g⁻¹).toMonoidHom ((MulAut.conj g).toMonoidHom q) = q := by
       simp [MulAut.conj_apply, mul_assoc]
@@ -117,10 +69,10 @@ theorem normalizer_le_of_normalizer_le_conj {M T : Subgroup G}
   have hT' : CFSG.ABGLocalTools.IsSylowOf 2 (T.map (MulAut.conj g⁻¹).toMonoidHom) M := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card hT'M ?_
     rw [card_map_of_injective (MulAut.conj g⁻¹).injective, hT.card_eq]
-  obtain ⟨m, hmM, hm⟩ := exists_mem_map_conj_eq_of_isSylowOf hT hT'
+  obtain ⟨m, hmM, hm⟩ := UniquenessCase.PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hT hT'
   have hgm : g * m ∈ normalizer (T : Set G) := by
     have hTgm : T.map (MulAut.conj (g * m)).toMonoidHom = T := by
-      rw [← conjugate_map_mul T g m, hm, conjugate_map_mul T g g⁻¹, mul_inv_cancel, map_conj_one]
+      rw [← szz_map_conj_mul T g m, hm, szz_map_conj_mul T g g⁻¹, mul_inv_cancel, conj_map_one]
     exact mem_normalizer_iff_map_conj_eq.mpr hTgm
   obtain ⟨m', hm'M, hm'⟩ := h hgm
   have hgM : g ∈ M := by

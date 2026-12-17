@@ -43,7 +43,7 @@ theorem ascTwelveEightEmptyW_of_inputs_AS_tim_split_claims_AS_finite_facts_at3
       hTI (CFSG.LocalAnalysis.WeakClosure81.SevenK.twoConjugateGeneration_of_suzukiSubgroupInput
         CFSG.LieType.SuzukiSubgroups.suzukiSubgroupInput_holds)
       (fun K _ _ => WeakClosure81.A6Case.sevenElevenASixInput_holds K) hCore hList
-      WeakClosure81.SzExcl.sevenSevenTwoInput_forall hIn hRU
+      WeakClosure81.SzExcl.sevenSevenTwoInput_holds hIn hRU
       (WeakClosure81.l2RootCommutatorRank_of_irreducible hL2) hfact (h85three G) (hsh G)
       h5_11 h5_13)
     h93 hTI (CFSG.LocalAnalysis.WeakClosure81.SevenK.twoConjugateGeneration_of_suzukiSubgroupInput

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -53,7 +54,7 @@ theorem StdConf.ofHyp59 (h : Hyp59 H) (hB : Nat.card h.B = 2) (hKa : conjugate h
   obtain ⟨b, hb, hBb⟩ := exists_eq_zpowers_of_card_two hB
   have hWb : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     rw [hBb]
-    exact UnbalancedCorr.normalizer_zpowers_eq_centralizer hb
+    exact normalizer_zpowers_eq hb
   obtain ⟨hF, hsimple, hC, hcomp, huniq⟩ := h.generalizedFitting_simple
   have hLG : pLayer H 2 = generalizedFitting H := by
     rw [ClassicalInvolution.LBalanceProof.pLayer_eq_layer_of_pPrimeCore_eq_bot h.oddCore_eq_bot,

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYHsSpec
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +38,7 @@ theorem orderOf_piHom_three (ht2 : t * t = 1) (ht1 : t ≠ 1) (θ : OuterSection
     have hmem := (piHom_eq_one_iff θ x).1 h1
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hmem
     have hsq : vElem t * vElem t = 1 := Subtype.ext ht2
-    rcases zpow_involution hsq k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hsq k with h | h
     · rw [h] at hk
       rw [← hk, orderOf_one] at hx
       omega
@@ -57,7 +60,7 @@ theorem card_cent_ty_le (ht2 : t * t = 1) (ht1 : t ≠ 1) (θ : OuterSection t �
     Nat.card ↥(centralizer ({t} : Set G) ⊓ centralizer ({y} : Set G)) ≤ 1440 := by
   set N := centralizer ({t} : Set G) with hN
   set yN : ↥N := ⟨y, hyt⟩ with hyN
-  rw [← card_centralizer_subtype N yN]
+  rw [← card_centralizer_subgroup N yN]
   set π := piHom θ with hπ
   set C := centralizer ({yN} : Set ↥N) with hC
   set f : ↥C →* ↥hs100R := π.comp C.subtype with hf
@@ -107,7 +110,7 @@ theorem exists_conj_cent_three (ht2 : t * t = 1) (ht1 : t ≠ 1) (θ : OuterSect
   have hbN' : bN = (n * aN * n⁻¹) * vElem t ^ k := by
     rw [hk]
     group
-  rcases zpow_involution hsq k with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hsq k with h | h
   · rw [h, mul_one] at hbN'
     exact ⟨(n : G), n.2, congrArg Subtype.val hbN'.symm⟩
   · exfalso

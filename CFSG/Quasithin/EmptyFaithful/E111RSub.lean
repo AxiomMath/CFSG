@@ -20,15 +20,6 @@ theorem sSup_image_subgroupOf {𝒟 : Set (Subgroup G)} (h𝒟 : ∀ D ∈ 𝒟,
   rw [Subgroup.map_iSup]
   exact iSup_congr fun hD => Subgroup.map_subgroupOf_eq_of_le (h𝒟 D hD)
 
-theorem commutator_subgroupOf {D B : Subgroup G} (hD : D ≤ K) (hB : B ≤ K) :
-    ⁅D.subgroupOf K, B.subgroupOf K⁆ = (⁅D, B⁆ : Subgroup G).subgroupOf K := by
-  have hle : ⁅D, B⁆ ≤ K := Subgroup.commutator_le.mpr fun d hd b hb => by
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem (hD hd) (hB hb)) (K.inv_mem (hD hd))) (K.inv_mem (hB hb))
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hD,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hle]
-
 theorem conjSub_le_of_mem {k : G} (hk : k ∈ K) {D : Subgroup G} (hD : D ≤ K) :
     A1b.conjSub k D ≤ K := by
   intro x hx
@@ -58,17 +49,6 @@ theorem mem_normalizer_subgroupOf_iff {D : Subgroup G} {k : ↥K} :
       (k : G) ∈ Subgroup.normalizer ((D ⊓ K : Subgroup G) : Set G) := by
   rw [← Subgroup.inf_subgroupOf_right, ← Subgroup.subgroupOf_normalizer_eq inf_le_right,
     Subgroup.mem_subgroupOf]
-
-theorem mem_centralizer_subgroupOf_iff {D : Subgroup G} (hD : D ≤ K) {k : ↥K} :
-    k ∈ Subgroup.centralizer (D.subgroupOf K : Set ↥K) ↔
-      (k : G) ∈ Subgroup.centralizer (D : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h d hd
-    have := h ⟨d, hD hd⟩ (Subgroup.mem_subgroupOf.mpr hd)
-    exact congrArg Subtype.val this
-  · intro h d hd
-    exact Subtype.ext (h d (Subgroup.mem_subgroupOf.mp hd))
 
 namespace SemiFam
 

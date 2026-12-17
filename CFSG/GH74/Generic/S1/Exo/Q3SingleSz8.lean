@@ -34,9 +34,9 @@ theorem card_suzukiU_eq' (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     have h : ∀ m : ℕ, 2 ∣ m → ¬ 2 ∣ m + 1 := by omega
     exact h _ (dvd_pow hq2 two_ne_zero)
   rw [Nat.factorization_mul (mul_ne_zero hq0 hq1) (by positivity), Nat.factorization_mul hq0 hq1,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd1,
+    add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hodd1,
     Nat.factorization_eq_zero_of_not_dvd hodd2, add_zero, add_zero, hq, ← pow_mul,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     smul_eq_mul, mul_one, mul_comm]
 
 

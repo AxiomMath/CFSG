@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FiveCatSporWit
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatSporBasic
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatSporW
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
 
 public section
 
@@ -30,7 +31,7 @@ theorem fiveSpor_J3 :
   simp only [j3Rows, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with hr | hr
   ·
-    obtain ⟨x, hx, hx5, y, hy, hxy⟩ := j3_fiveWit
+    obtain ⟨x, hx, hx5, y, hy, hxy⟩ := CertificateChecks.KernelSporSch.PJ3C81.five
     have hrep : r.rep = j3CentTbl 9 := by rw [hr]
     rw [hrep] at E
     have hC : Nat.card (fixedSubgroup σ) = 60 * 2 ^ 5 := by

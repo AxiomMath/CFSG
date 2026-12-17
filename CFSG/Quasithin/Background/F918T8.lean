@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918T6
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open CFSG.Quasithin.B5.Ln (mat dmat)
 open scoped Matrix
-
-private theorem t8_congr_congr (M N B : Matrix (Fin 5) (Fin 5) (ZMod 2)) :
-    M * (N * B * Nᵀ) * Mᵀ = M * N * B * (M * N)ᵀ := by
-  rw [Matrix.transpose_mul]
-  simp only [Matrix.mul_assoc]
 
 private theorem t8_card_fix_le_map_conj (ρ : ↥(StatedSL 5 (ZMod 2)) → Matrix (Fin 5) (Fin 5) (ZMod 2))
     (hmul : ∀ a b, ρ (a * b) = ρ a * ρ b) (hone : ρ 1 = 1)

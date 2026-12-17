@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2NatA5
 public import CFSG.Quasithin.Vol2.KGNatG2Order
 public import CFSG.Quasithin.Background.InternalSecAlt
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512FFProof
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -14,35 +18,6 @@ open CFSG.Open hiding StatedSL StatedSp
 open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 section Natural
-
-theorem exists_sl2_mulVec_eq_of_ne_zero {F : Type} [Field F] {u : Fin 2 → F} (hu : u ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F,
-      (g : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := by
-      intro h1
-      apply hu
-      ext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl2_mulVec_eq' {F : Type} [Field F] {u v : Fin 2 → F} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F, (g : Matrix (Fin 2) (Fin 2) F).mulVec u = v := by
-  obtain ⟨a, ha⟩ := exists_sl2_mulVec_eq_of_ne_zero hu
-  obtain ⟨b, hb⟩ := exists_sl2_mulVec_eq_of_ne_zero hv
-  refine ⟨b * a⁻¹, ?_⟩
-  have h1 : ((a⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec u =
-      ![1, 0] := by
-    rw [← ha, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hb]
 
 variable {V : Type} [CommGroup V]
 
@@ -105,7 +80,7 @@ theorem isIrrSec_of_binaryNaturalSL {H : Subgroup (MulAut V)} {a : ℕ}
         exact J.one_mem
       obtain ⟨m₀, hm₀⟩ := hcoord j
       obtain ⟨m, hm⟩ := hcoord v
-      obtain ⟨g, hg⟩ := exists_sl2_mulVec_eq' (hne0 j m₀ hj1' hm₀) (hne0 v m hv hm)
+      obtain ⟨g, hg⟩ := CFSG.exists_sl2_mulVec_eq (hne0 j m₀ hj1' hm₀) (hne0 v m hv hm)
       have hgmem : (Matrix.SpecialLinearGroup.toGL g : GL (Fin 2) F) ∈ StatedSL 2 F :=
         Subgroup.subset_closure (by simp)
       set γ : ↥(StatedSL 2 F) := ⟨_, hgmem⟩ with hγ
@@ -132,7 +107,7 @@ theorem false_of_l2Order_mul {n e a o : ℕ} (hn : 1 ≤ n) (ho : Odd o)
   have h' : 2 ^ (n + e) * ((2 ^ n) ^ 2 - 1) = 2 ^ a * o := by
     rw [pow_add, ← h]
     ring
-  obtain ⟨-, h2⟩ := two_pow_mul_odd_inj (odd_two_pow_pow_sub_one hn (by norm_num)) ho h'
+  obtain ⟨-, h2⟩ := two_pow_mul_odd_eq (odd_pow_sub_one_two_pow hn (by norm_num)) ho h'
   exact hno n h2
 
 theorem two_pow_sq_sub_one_ne_45 (k : ℕ) : (2 ^ k) ^ 2 - 1 ≠ 45 := by
@@ -160,7 +135,7 @@ theorem le_ffJ (h : L2Set V X K n) {A : Subgroup (MulAut V)} (hA : IsFFStarOffen
   by_contra hK
   have h1 := h.eq_bot_of_normal (B6.ffJ_le X)
     (fun x hx y hy => (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_ffJ X hx) y).mp hy) hK
-  exact hA.2.1 (le_bot_iff.mp (h1 ▸ B6.le_ffJ hA))
+  exact hA.2.1 (le_bot_iff.mp (h1 ▸ B19.le_ffJ hA))
 
 theorem exists_card_ffJ (h : L2Set V X K n) {A : Subgroup (MulAut V)}
     (hA : IsFFStarOffender X A) : ∃ e : ℕ, Nat.card (ffJ X) = Nat.card K * 2 ^ e :=
@@ -185,7 +160,7 @@ theorem false_of_ffJ_sp4 (h : L2Set V X K n) {A : Subgroup (MulAut V)}
 theorem false_of_ffJ_g2 (h : L2Set V X K n) {A : Subgroup (MulAut V)}
     (hA : IsFFStarOffender X A) (hG : G2Natural (ffJ X) ⊤ ⊥ 1) : False := by
   obtain ⟨F, _, _, hF, hR⟩ := hG
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨e, he⟩ := h.exists_card_ffJ hA
   obtain ⟨eG⟩ := Ch3Sec3.nonempty_mulEquiv_of_realizes (zornQ_faithful le_rfl) hR
   have h1 : Nat.card (ffJ X) = Nat.card ↥(quasithinG2 F) := Nat.card_congr eG.toEquiv

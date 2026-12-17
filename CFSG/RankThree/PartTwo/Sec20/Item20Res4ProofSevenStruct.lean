@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res4ProofSeven
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res4ProofSevenSL3
 import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -14,23 +19,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_centralizer_of_mem {F : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (F : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (F : Set G) : Set G) := by
-  apply mem_normalizer_of_map_conj_le
-  rintro _ ⟨w, hw, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hw
-  rw [Subgroup.mem_centralizer_iff]
-  intro f hf
-  have hf' : g⁻¹ * f * g ∈ F := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) f).mp hf
-    simpa using this
-  have h1 := hw _ hf'
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc f * (g * w * g⁻¹) = g * ((g⁻¹ * f * g) * w) * g⁻¹ := by group
-    _ = g * (w * (g⁻¹ * f * g)) * g⁻¹ := by rw [h1]
-    _ = g * w * g⁻¹ * f := by group
 
 theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
     {T : Subgroup G} (hT : Ctx20 G A M L N c T) (hN : N = Subgroup.normalizer (L : Set G))
@@ -68,12 +56,12 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
       Subgroup.normalizer (normalClosureIn (kTwenty M c ⊓ N) c : Set G) :=
     le_normalizer_normalClosureIn (kTwenty M c ⊓ N) c
   have hQT : CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
   have hOT : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKM)
       (hMK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (pCoreOf_le_of_isSylowOf hT.sylow)
+      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow)
   have hOK : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ kTwenty M c :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 _
   have hO2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 (kTwenty M c)) :=
@@ -84,7 +72,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
   have : CharP Fq 2 := inferInstance
   have hq : Nat.card Fq % 3 = 2 := by
     rw [GaloisField.card 2 n hn.pos.ne']
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   set ε : (↥(kTwenty M c) ⧸ CFSG.pCore 2 ↥(kTwenty M c)) ≃*
       Matrix.SpecialLinearGroup (Fin 3) Fq :=
     (e.trans (projSLEquivStatedSL hn)).trans
@@ -104,7 +92,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
   set P' : Subgroup (Matrix.SpecialLinearGroup (Fin 3) Fq) :=
     ((kTwenty M c ⊓ N).subgroupOf (kTwenty M c)).map φ with hP'
   have hP'par : Sec18.IsMaxParabolicRankTwo P' := by
-    have := isMaxParabolicRankTwo_map ε hpar
+    have := Res7.isMaxParabolicRankTwo_map ε hpar
     rwa [Subgroup.map_map] at this
   have hTKsyl : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ kTwenty M c) (kTwenty M c) :=
     hT.sylow.inf_of_le_normalizer hKM hMK
@@ -128,7 +116,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
   have hP'Y : P' ≤ Subgroup.normalizer (Y : Set (Matrix.SpecialLinearGroup (Fin 3) Fq)) := by
     rintro _ ⟨k, hk, rfl⟩
     have hk' : ((k : ↥(kTwenty M c)) : G) ∈ kTwenty M c ⊓ N := hk
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     have hx' : ((x : ↥(kTwenty M c)) : G) ∈ normalClosureIn (kTwenty M c ⊓ N) c := hx
     refine ⟨k * x * k⁻¹, ?_, ?_⟩
@@ -156,7 +144,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
     rw [hw1] at hw
     have h2' := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 3) Fq =>
       (B : Matrix (Fin 3) (Fin 3) Fq) 0 1) hw
-    simp [Matrix.SpecialLinearGroup.transvection_coe] at h2'
+    simp at h2'
   have hcne : c ≠ 1 := fun h => hc1 (by
     have : (⟨c, hcK⟩ : ↥(kTwenty M c)) = 1 := Subtype.ext h
     rw [this, map_one])
@@ -206,7 +194,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
         group
       rw [heq]
       exact ⟨T.mul_mem ht'.1 (hOT hO), (kTwenty M c).mul_mem ht'.2 (hOK hO)⟩
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨t, ht, rfl⟩
     obtain ⟨a, ha, q, hq', rfl⟩ := hTfac t ht
     have h2q : (k : G) * q * (k : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) :=
@@ -238,7 +226,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
     obtain ⟨k, rfl⟩ := hφs g
     have hkZ : (k : G) ∈ Subgroup.normalizer (zTwenty T : Set G) :=
       normalizer_le_normalizer_fourChar T 0 (hkT k hg)
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     have hx' : ((x : ↥(kTwenty M c)) : G) ∈
         kTwenty M c ⊓ Subgroup.centralizer (zTwenty T : Set G) := hx
@@ -247,7 +235,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
         kTwenty M c ⊓ Subgroup.centralizer (zTwenty T : Set G)
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact ⟨(kTwenty M c).mul_mem ((kTwenty M c).mul_mem k.2 x.2) ((kTwenty M c).inv_mem k.2),
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem hkZ) _).mp hx'.2⟩
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of hkZ) _).mp hx'.2⟩
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
   have hXP : ¬ X' ≤ P' := by
     intro hle
@@ -275,18 +263,18 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
     have hT2 : IsPGroup 2 T := hT.sylow.isPGroup
     have hT1 : T ≠ ⊥ := by
       intro hbot
-      have := pCoreOf_le_of_isSylowOf hT.sylow
+      have := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow
       rw [hbot, le_bot_iff] at this
       exact pCoreOf_ne_bot_of_isMaximalTwoLocal hT.mem_scriptM.1 this
     have : (CFSG.omegaOneCenter (⊤ : Subgroup T)).Characteristic :=
-      omegaOneCenter_top_characteristic
+      Sec18.Item181ThreeProof.omegaOneCenter_top_characteristic
     refine h2 (CFSG.omegaOneCenter (⊤ : Subgroup T)) this ?_ ?_
     · intro hbot
       apply omegaZOf_ne_bot hT2 hT1
       rw [Sec3.omegaZOf, hbot, Subgroup.map_bot]
     · refine sup_le (hKZ.trans (Subgroup.centralizer_le_normalizer _)) ?_
       exact Subgroup.le_normalizer.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   obtain ⟨⟨xb, hxbX, hxb3, hxb1⟩, hnotP⟩ :=
     Res4.exists_and_not_mem_of_borel hn hP'par U hUP' hnorm hXP hXtop
   obtain ⟨k, hk, rfl⟩ := hxbX
@@ -358,7 +346,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
   have hB'syl : CFSG.ABGLocalTools.IsSylowOf 3 (B.map (MulAut.conj k₀).toMonoidHom) (B ⊔ D) :=
     CFSG.ABGLocalTools.isSylowOf_of_card hB'le (by
       rw [Subgroup.card_map_of_injective (MulAut.conj k₀).injective, hBsyl.card_eq])
-  obtain ⟨r, hr, hrB⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hBsyl hB'syl
+  obtain ⟨r, hr, hrB⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hBsyl hB'syl
   have hr' : r ∈ (D : Set G) * (B : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left D B hBD, sup_comm]
     exact hr
@@ -445,15 +433,15 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
       normalizer_le_normalizer_fourChar T 0 hkTT
     have hkE : (k : G) ∈ Subgroup.normalizer ((eTwenty M N c T : Subgroup G) : Set G) :=
       mem_normalizer_commutator_of_mem hkZ' hkI
-    have hkF : (k : G) ∈ Subgroup.normalizer (F : Set G) := mem_normalizer_inf_of_mem hkZ' hkE
+    have hkF : (k : G) ∈ Subgroup.normalizer (F : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hkZ' hkE
     have hkCF : (k : G) ∈ Subgroup.normalizer
         ((kTwenty M c ⊓ Subgroup.centralizer (F : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf_of_mem (Subgroup.le_normalizer k.2)
-        (mem_normalizer_centralizer_of_mem hkF)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer k.2)
+        (mem_normalizer_centralizer_of hkF)
     have hKCFnc : kTwenty M c ⊓ Subgroup.centralizer (F : Set G) ≤
         Subgroup.normalizer (nc : Set G) := le_normalizer_normalClosureIn _ c'
     have hknc : (k : G) ∈ Subgroup.normalizer (nc : Set G) := by
-      apply mem_normalizer_of_map_conj_le
+      apply Sec21.Item2113Proof.mem_normalizer_of_map_le
       rw [hncdef, normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨_, ⟨m, hm, rfl⟩, rfl⟩
       have hm' : (k : G) * m * (k : G)⁻¹ ∈ kTwenty M c ⊓ Subgroup.centralizer (F : Set G) :=
@@ -473,7 +461,7 @@ theorem step207Struct_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c 
       exact (Subgroup.mem_normalizer_iff.mp (hKCFnc hm') _).mp h1
     have hkK0 : (k : G) ∈ Subgroup.normalizer ((nc ⊔ I : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hknc, hkI⟩
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
     have hw' : ((w : ↥(kTwenty M c)) : G) ∈ nc ⊔ I := hw
     refine ⟨k * w * k⁻¹, ?_, ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.U5K.Kernel
 public import CFSG.RankThree.PartOne.U5K.Perfect
 public import CFSG.RankThree.PartOne.S12.Sec15Final
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -204,7 +205,7 @@ theorem ker_not_dvd_two_of_max {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
   have hRg2 : IsPGroup 2 Rg := (CFSG.pCore_isPGroup (p := 2) (G := ↥M₁)).map M₁.subtype
   have hM1Rg : M₁ ≤ Subgroup.normalizer (Rg : Set G) :=
     Subgroup.le_normalizer.trans
-      (Sec15Final.normalizer_le_normalizer_map_subtype_of_characteristic inferInstance)
+      (normalizer_le_normalizer_map_subtype_of_char inferInstance)
   have hRgM1 : Rg ≤ M₁ := Subgroup.map_subtype_le _
   have hI'norm : ∀ m ∈ M₁, ∀ x ∈ commI I, m * x * m⁻¹ ∈ commI I := fun m hm x hx =>
     conj_mem_commI (hM1N hm) hx

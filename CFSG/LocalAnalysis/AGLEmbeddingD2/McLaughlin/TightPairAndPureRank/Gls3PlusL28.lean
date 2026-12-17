@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L28AutThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SeitzSurvivor
 public import CFSG.Dihedral.Glauberman.DicksonMaxExist
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -222,7 +223,7 @@ theorem gls3ConclusionPlus_lie_L28 (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.
   have hTcard : Nat.card (T : Subgroup ↥K) = 9 := hTd.card_eq
   have hQcard : Nat.card Q = 9 := by
     rw [← hmapT, Subgroup.card_map_of_injective K.subtype_injective, hTcard]
-  obtain ⟨E₀, hE₀P, hE₀el, hE₀c⟩ := exists_elemAbelian_card_sq Nat.prime_three hP
+  obtain ⟨E₀, hE₀P, hE₀el, hE₀c⟩ := AGLEmbedding.exists_isElemAbelian_card_sq_of_two_le_pRank Nat.prime_three hP
   have hnotK : ¬ E₀ ≤ K := by
     intro hle
     set F : Subgroup ↥K := E₀.subgroupOf K with hF
@@ -264,7 +265,7 @@ theorem gls3ConclusionPlus_lie_L28 (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.
     rw [Sylow.card_eq_multiplicity, hXcard]
     have : (1512 : ℕ).factorization 3 = 3 := by
       rw [show (1512 : ℕ) = 3 ^ 3 * 56 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this]; norm_num
@@ -319,7 +320,7 @@ theorem gls3ConclusionPlus_lie_L28 (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.
     obtain ⟨t', ht', rfl⟩ := hc
     have := congrArg Subtype.val (hwinv t' ht')
     simpa using this
-  obtain ⟨φ⟩ := CFSG.Glauberman.Dickson.nonempty_sup_zpowers_mulEquiv_dihedral Q hQcyc (w : X) hwQ hw2X hwinvX
+  obtain ⟨φ⟩ := nonempty_sup_zpowers_mulEquiv_dihedral Q hQcyc (w : X) hwQ hw2X hwinvX
   have hQΓ : Q ≤ Γ := by
     rw [← hmapT]
     exact Subgroup.map_mono Subgroup.le_normalizer
@@ -336,7 +337,7 @@ theorem gls3ConclusionPlus_lie_L28 (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.
   rw [hQcard] at hD
   have hnonab : ¬ (∀ a ∈ (P : Subgroup X), ∀ b ∈ (P : Subgroup X), a * b = b * a) := by
     intro hab
-    obtain ⟨y, hyE, hyK⟩ := IsConcreteLE.not_le_iff_exists.mp hnotK
+    obtain ⟨y, hyE, hyK⟩ := not_le_iff_exists_mem_notMem.mp hnotK
     have hyP : y ∈ (P : Subgroup X) := hE₀P hyE
     obtain ⟨t₀, -, hf⟩ := hTd.aut ((MulAut.conjNormal : X →* MulAut ↥K) y) (by
       intro x hx

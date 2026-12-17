@@ -219,7 +219,7 @@ theorem E6Fix.conj {n₀ R : ModGL Tag.E6 L}
   let e : fixE6 ℓ f n₀ ≃* fixE6 ℓ f (R * n₀ * R⁻¹) :=
     ((fixE6 ℓ f n₀).equivMapOfInjective _ hinj).trans
       (MulEquiv.subgroupCongr (fixE6_conj (n₀ := n₀) hR hFr).symm)
-  refine ⟨Finite.of_equiv _ e.toEquiv, isQuasisimple_of_mulEquiv' e hqs, fun X hX => ?_⟩
+  refine ⟨Finite.of_equiv _ e.toEquiv, LocalCores.isQuasisimple_of_mulEquiv e hqs, fun X hX => ?_⟩
   rw [fixE6_conj hR hFr] at hX
   have h' : e6Commutant (((fixE6 ℓ f n₀).map (MulAut.conj R).toMonoidHom : Subgroup _) :
       Set (ModGL Tag.E6 L)) =
@@ -355,7 +355,7 @@ theorem StdSwap.finite_quasisimple (h : StdSwap n₁ π σ) (h₂ : Acts n₂ σ
     Finite (stdLayer ℓ f n₁) ∧ CFSG.IsQuasisimple (stdLayer ℓ f n₁) := by
   obtain ⟨hfin, hqs, -⟩ := hfix
   let e := h.layerEquiv (ℓ := ℓ) (f := f) h₂
-  exact ⟨Finite.of_equiv _ e.symm.toEquiv, isQuasisimple_of_mulEquiv' e.symm hqs⟩
+  exact ⟨Finite.of_equiv _ e.symm.toEquiv, LocalCores.isQuasisimple_of_mulEquiv e.symm hqs⟩
 
 omit [IsAlgClosed L] in
 theorem StdSwap.middle_SL2 (h : StdSwap n₁ π σ) (hσ2 : σ 2 = 2) {k : Type} [Field k]

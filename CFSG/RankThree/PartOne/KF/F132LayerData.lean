@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartOne.KF.LayerCover
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -68,12 +71,12 @@ theorem layerData_of_cover [Finite G] {p : ℕ} {A L : Subgroup G} {P M : Type}
     rw [h1, Subgroup.card_map_of_injective L.subtype_injective,
       card_inf_eq_card_map_inf hε hA₀e, hAT, hmap, ← card_inf_eq_card_map_inf hq hT₀]
     exact hTK
-  obtain ⟨e1⟩ := exists_centerQuotient_mulEquiv eK.symm
+  obtain ⟨e1⟩ := nonempty_center_quot_mulEquiv eK.symm
   obtain ⟨e2⟩ := exists_centerQuotientEquiv_perfectResidual_centralizer hε hq hb'p hbMp hbb
   refine ⟨K, hkL.symm, isQuasisimple_of_mulEquiv eK hKEq, ?_, hAK, ⟨e1.trans e2⟩,
     fun hεi hqi => ⟨eK.symm.trans ((KE.equivMapOfInjective ε hεi).trans
       ((MulEquiv.subgroupCongr hmap).trans (KM.equivMapOfInjective q hqi).symm))⟩⟩
-  rw [← card_center_mulEquiv eK]
+  rw [← card_center_congr eK]
   exact not_dvd_card_center_perfectResidual_centralizer hε hq hb'p hbMp hbb hp hKz
 
 theorem statedModel_psl_two_of_layer {k : Type} [Field k] [Finite k] [CharP k 2] {g : ℕ}
@@ -93,8 +96,8 @@ theorem statedModel_psl_two_of_layer {k : Type} [Field k] [Finite k] [CharP k 2]
     have := congrArg Prod.snd h2
     simp only at this
     omega
-  · obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hD)
-    obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv (MonoidHom.ofInjective hι).symm
+  · obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hD)
+    obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv (MonoidHom.ofInjective hι).symm
     exact ⟨e.trans (e₃.trans (e₄.trans (projectiveSpecialLinearGroupEquivStatedProj 2 k)))⟩
 
 end CFSG.RankThree.PartOne

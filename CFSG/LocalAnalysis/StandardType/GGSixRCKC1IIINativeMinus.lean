@@ -373,7 +373,7 @@ theorem k2At_of_row_III_of_minus_modelID_of_four_le
         funext u v
         exact Spin.spinMatrix_mulVec _ u v
       rw [hact, ← hJ'eq] at hblock
-      have hQnd := CFSG.StandardType.TableC.polarGram_isUnit_det _
+      have hQnd := polarGram_isUnit_det _
         (Spin.nondegenerate_polarBilin_quadMinus_of_finite (k + 4) (GaloisField 2 1)
           (minusCoeffs_irr 2 1))
       have hEmbed : OmegaSixEmbed K J := by

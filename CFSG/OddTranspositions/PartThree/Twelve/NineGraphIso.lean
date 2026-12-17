@@ -9,9 +9,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,7 +61,7 @@ theorem exists_mulEquiv_of_commGraphIso {G₁ G₂ : Type} [Group G₁] [Group G
         _ = h⁻¹ * (h * x * h⁻¹) * g := by rw [hx']
         _ = x * (h⁻¹ * g) := by group
     have hcenter : h⁻¹ * g ∈ Subgroup.center G₁ :=
-      CFSG.Timmesfeld.CorB.mem_center_of_forall_commute h₁.gen hcomm
+      mem_center_of_commute_gen h₁.gen hcomm
     rw [hZ₁, Subgroup.mem_bot] at hcenter
     calc g = h * (h⁻¹ * g) := by group
       _ = h := by rw [hcenter, mul_one]
@@ -78,7 +78,7 @@ theorem exists_mulEquiv_of_commGraphIso {G₁ G₂ : Type} [Group G₁] [Group G
         _ = h⁻¹ * (h * x * h⁻¹) * g := by rw [hx']
         _ = x * (h⁻¹ * g) := by group
     have hcenter : h⁻¹ * g ∈ Subgroup.center G₂ :=
-      CFSG.Timmesfeld.CorB.mem_center_of_forall_commute h₂.gen hcomm
+      mem_center_of_commute_gen h₂.gen hcomm
     rw [hZ₂, Subgroup.mem_bot] at hcenter
     calc g = h * (h⁻¹ * g) := by group
       _ = h := by rw [hcenter, mul_one]
@@ -157,7 +157,7 @@ theorem exists_mulEquiv_of_commGraphIso {G₁ G₂ : Type} [Group G₁] [Group G
               (u : G₁) * (z : G₁) * (u : G₁)⁻¹ * (u : G₁) := by group
           _ = (z : G₁) * (u : G₁) := by rw [hconj]
       have hcenter : (u : G₁) ∈ Subgroup.center G₁ :=
-        CFSG.Timmesfeld.CorB.mem_center_of_forall_commute h₁.gen
+        mem_center_of_commute_gen h₁.gen
           (fun z hz => hcommu ⟨z, hz⟩)
       rw [hZ₁, Subgroup.mem_bot] at hcenter
       exact h₁.oddT.ne_one u.2 hcenter

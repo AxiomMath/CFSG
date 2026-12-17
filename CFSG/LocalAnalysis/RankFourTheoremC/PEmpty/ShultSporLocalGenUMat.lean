@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalGenUMatDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalGenU
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalMGenSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,62 +13,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 
 open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.Native CFSG.SectionRank
   CFSG.SectionRank.Native CFSG.SectionRank.LocalWitness CFSG.Blueprint
-
-private theorem MGenU.conj_mem_closure {G : Type*} [Group G] {S : Set G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) {y : G} (hy : y ∈ Subgroup.closure S) :
-    g * y * g⁻¹ ∈ Subgroup.closure S := by
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one =>
-    rw [mul_one, mul_inv_cancel]
-    exact Subgroup.one_mem _
-  | mul x y _ _ ihx ihy =>
-    have e : g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ ih
-
-private theorem MGenU.mem_normalizer_closure {G : Type*} [Group G] {S : Set G} {g : G}
-    (h₁ : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S)
-    (h₂ : ∀ x ∈ S, g⁻¹ * x * g ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact MGenU.conj_mem_closure h₁ hy
-  · intro hy
-    have h := MGenU.conj_mem_closure (g := g⁻¹) (by simpa using h₂) hy
-    have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-    rwa [e] at h
-
-private theorem MGenU.isPGroup_closure_of_sq_comm {G : Type*} [Group G] {S : Set G}
-    (hsq : ∀ x ∈ S, x * x = 1) (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    IsPGroup 2 (Subgroup.closure S) := by
-  have : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm x hx y hy
-  have key : ∀ x ∈ Subgroup.closure S, x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact hsq x hx
-    | one => exact mul_one 1
-    | mul x y hx hy ihx ihy =>
-      have hxy : x * y = y * x := setLike_mul_comm hx hy
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [← hxy]
-        _ = x * x * (y * y) := by group
-        _ = 1 := by rw [ihx, ihy, mul_one]
-    | inv x _ ih =>
-      calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        _ = 1 := by rw [ih, inv_one]
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  have h := key g.1 g.2
-  rw [pow_one, sq, Subgroup.coe_mul, Subgroup.coe_one]
-  exact h
 
 private theorem MGenU.exists_mem_zip {α β : Type*} {l : List α} {l' : List β}
     (h : l.length ≤ l'.length) {x : α} (hx : x ∈ l) : ∃ q ∈ l.zip l', q.1 = x := by
@@ -139,7 +86,7 @@ theorem MGenU.genUW_of_holds {G : Type} [Group G] {a b : G} {c : MGenU}
   have : Fact c.base.g.p.Prime := ⟨hp⟩
   have hzN : evalPW a b c.base.g.z ∈
       Subgroup.normalizer (Subgroup.closure (c.uSet a b) : Set G) := by
-    refine MGenU.mem_normalizer_closure ?_ ?_
+    refine mem_normalizer_closure_of_conj ?_ ?_
     · rintro _ ⟨u, hu, rfl⟩
       obtain ⟨q, hq, rfl⟩ := MGenU.exists_mem_zip huz.ge hu
       rw [(h.z_conj q hq).1]
@@ -151,7 +98,7 @@ theorem MGenU.genUW_of_holds {G : Type} [Group G] {a b : G} {c : MGenU}
   have hkN : ∀ k ∈ c.ks, evalPW a b k.1 ∈
       Subgroup.normalizer (Subgroup.closure (c.uSet a b) : Set G) := by
     intro k hk
-    refine MGenU.mem_normalizer_closure ?_ ?_
+    refine mem_normalizer_closure_of_conj ?_ ?_
     · rintro _ ⟨u, hu, rfl⟩
       obtain ⟨q, hq, rfl⟩ := MGenU.exists_mem_zip (hks k hk).ge hu
       rw [(h.k_conj k hk q hq).1]
@@ -170,7 +117,7 @@ theorem MGenU.genUW_of_holds {G : Type} [Group G] {a b : G} {c : MGenU}
     obtain ⟨w, hw, hcomm⟩ := h.base.2.2.2.2 m hm
     obtain ⟨hw1, hw2, hw3⟩ := h.base.2.2.1 w hw
     exact ⟨evalPW a b w, hw1, hw2, hw3, hcomm⟩
-  · exact MGenU.isPGroup_closure_of_sq_comm
+  · exact isPGroup_two_closure
       (by rintro _ ⟨u, hu, rfl⟩; exact h.u_sq u hu)
       (by rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩; exact h.u_comm u hu v hv)
   · intro hbot

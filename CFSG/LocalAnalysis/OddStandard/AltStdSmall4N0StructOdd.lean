@@ -164,7 +164,7 @@ theorem mem_B0_of_two_pow {x : G} (hx : x ∈ C0 θ hn z) {k : ℕ} (hk : x ^ 2 
   have hyZ := mem_zpowers_of_two_pow c.ot.cyc c.ot.card ⟨hyK, hyz⟩ hyk
   have hxeq : x = x * (eps θ hn i₀)⁻¹ * eps θ hn i₀ := by group
   rw [hxeq]
-  exact mul_mem (mem_sup_right hyZ) (mem_sup_left (eps_mem_E θ hn i₀))
+  exact mul_mem (Subgroup.mem_sup_right hyZ) (Subgroup.mem_sup_left (eps_mem_E θ hn i₀))
 
 theorem exists_O0 : ∃ O : Subgroup G, O ≤ C0 θ hn z ∧ Odd (Nat.card O) ∧
     (∀ g ∈ N0 θ hn z, ∀ o ∈ O, g * o * g⁻¹ ∈ O) ∧

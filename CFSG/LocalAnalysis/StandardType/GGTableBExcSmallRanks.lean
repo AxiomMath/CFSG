@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRest
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanksTri
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanksTwF4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +42,7 @@ theorem largeEvenLabelAll_card_lt_twF4_of {p : ℕ}
   refine ⟨K, i1, i2, hK, hq, fun X hXI hX => ?_⟩
   have : CharP K ReeTag.F4.prime := charP_two_of_card hK
   obtain ⟨e⟩ := nonempty_twF4_equiv ha K hK
-  have hZ := center_eq_bot_of_mulEquiv e (ReeTag.large_Ree_fixed_group_center_trivial _ K hK)
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e (ReeTag.large_Ree_fixed_group_center_trivial _ K hK)
   have : Finite (ModGL Tag.F4 K) := finite_modGL
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K)) :=
     Finite.of_equiv _ e.symm.toEquiv

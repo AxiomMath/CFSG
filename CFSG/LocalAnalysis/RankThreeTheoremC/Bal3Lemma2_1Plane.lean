@@ -62,15 +62,6 @@ theorem exists_transvection_exponent {p : ℕ} [Fact p.Prime] {D : Subgroup G}
       _ = d ^ s * z ^ t := by rw [hnd, hz]
   exact (mul_inv_eq_iff_eq_mul.1 h1).symm
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_conj_mem [Finite G] {z g : G}
-    (h : g * z * g⁻¹ ∈ zpowers z) : g ∈ normalizer ((zpowers z : Subgroup G) : Set G) := by
-  have hle : (zpowers z).map (MulAut.conj g).toMonoidHom ≤ zpowers z := by
-    rw [MonoidHom.map_zpowers, zpowers_le]
-    exact h
-  exact mem_normalizer_iff_map_conj_eq.mpr
-    (Subgroup.eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge)
-
 theorem ExtremalObstruction.exists_isPlaneDiagonal (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ}
     (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M D : Subgroup G}
     (hext : ExtremalObstruction p P M D) (hPD : ¬ (P : Subgroup G) ≤ normalizer (D : Set G))

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedG2D4
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairG2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,8 +87,8 @@ theorem mem_omegaNbr_of_commutes {K M : Subgroup X} (hM : M ∈ Φ) (hMK : M ≠
   have hcomm : ⁅M, K⁆ ≤ K := Subgroup.commutator_le.mpr fun x hx y hy => by
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (hc x hx y hy)]
     exact K.one_mem
-  have hMN : M ≤ Subgroup.normalizer (K : Set X) := le_normalizer_of_commutator_le hcomm
-  obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot' (G := X)) bot_le
+  have hMN : M ≤ Subgroup.normalizer (K : Set X) := late_le_normalizer_of_comm_le hcomm
+  obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot (G := X)) bot_le
   exact ⟨hM, hMK, R, hR, hRM.1, hRM.1.trans hMN⟩
 
 variable (hp : p ≠ 2) (D : OmegaLie p f Φ) {i : Fin D.card}
@@ -191,3 +193,25 @@ theorem vStar_eq_compMembers (hq : 5 ≤ p ^ f) (hΦ : HypOmegaMod p f Φ)
 end Component
 
 end CFSG.ClassicalInvolution.Asc77.T3Typed
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem omegaGen_quotFamily_eq_top (Λ : Set (Subgroup G)) (N : Subgroup G) [N.Normal]
+    (h : omegaGen Λ = ⊤) : omegaGen (quotFamily Λ N) = ⊤ := by
+  have hle : omegaGen Λ ≤ (omegaGen (quotFamily Λ N)).comap (QuotientGroup.mk' N) := by
+    refine iSup₂_le fun L hL => ?_
+    exact (Subgroup.le_comap_map _ L).trans
+      (Subgroup.comap_mono (le_omegaGen (map_mem_quotFamily hL)))
+  rw [h, top_le_iff] at hle
+  refine eq_top_iff.mpr fun x _ => ?_
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N x
+  have hg : g ∈ (omegaGen (quotFamily Λ N)).comap (QuotientGroup.mk' N) := by
+    rw [hle]; exact Subgroup.mem_top g
+  exact hg
+
+end CFSG.ClassicalInvolution.Asc77

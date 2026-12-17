@@ -408,24 +408,12 @@ theorem cyclic_torus_alternating_five_structure {G : Type*} [Group G] [Finite G]
     simpa using h
   · rw [hHcard, hW'card]
 
-theorem mem_zpowers_mul_of_commute_of_coprime {G : Type*} [Group G] {a b : G} (hab : Commute a b)
-    (hcop : Nat.Coprime (orderOf a) (orderOf b)) : a ∈ Subgroup.zpowers (a * b) := by
-  have hpow : (a * b) ^ orderOf b = a ^ orderOf b := by
-    rw [hab.mul_pow, pow_orderOf_eq_one, mul_one]
-  have hamem : a ∈ Subgroup.zpowers (a ^ orderOf b) := by
-    rw [mem_zpowers_pow_iff]
-    simpa [Nat.gcd_comm] using hcop.gcd_eq_one
-  have hle : Subgroup.zpowers (a ^ orderOf b) ≤ Subgroup.zpowers (a * b) := by
-    rw [Subgroup.zpowers_le, ← hpow]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
-  exact hle hamem
-
 theorem centralizer_mul_eq_inf_of_coprime {G : Type*} [Group G] {a b : G} (hab : Commute a b)
     (hcop : Nat.Coprime (orderOf a) (orderOf b)) :
     Subgroup.centralizer {a * b} = Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b} := by
-  have ha := mem_zpowers_mul_of_commute_of_coprime hab hcop
+  have ha := section14_mem_zpowers_mul_of_commute_of_coprime_order hab hcop
   have hb : b ∈ Subgroup.zpowers (a * b) := by
-    have h := mem_zpowers_mul_of_commute_of_coprime hab.symm (Nat.Coprime.symm hcop)
+    have h := section14_mem_zpowers_mul_of_commute_of_coprime_order hab.symm (Nat.Coprime.symm hcop)
     rwa [hab.symm.eq] at h
   apply le_antisymm
   · intro c hc
@@ -639,18 +627,5 @@ theorem exists_linear_character_orderOf_five {G : Type*} [Group G] (W : Subgroup
     exact (Nat.card_congr e.toEquiv).trans hWcard
   have : Finite (W →* ℂˣ) := Nat.finite_of_card_ne_zero (by rw [hcard]; positivity)
   exact exists_prime_orderOf_dvd_card' 5 (by rw [hcard]; exact dvd_pow_self 5 (by omega))
-
-theorem mem_of_index_eq_two_of_odd_orderOf {G : Type*} [Group G] {Y : Subgroup G}
-    (hY : Y.index = 2) {y : G} (hy : Odd (orderOf y)) : y ∈ Y := by
-  by_contra hyY
-  have hpow : ∀ k : ℕ, y ^ k ∈ Y ↔ Even k := by
-    intro k
-    induction k with
-    | zero => simp [Y.one_mem]
-    | succ k ih =>
-      rw [pow_succ, Subgroup.mul_mem_iff_of_index_two hY, ih, Nat.even_add_one]
-      exact ⟨fun h hk => hyY (h.mp hk), fun h => ⟨fun hk => absurd hk h, fun h' => absurd h' hyY⟩⟩
-  have h1 := (hpow (orderOf y)).mp (by rw [pow_orderOf_eq_one]; exact Y.one_mem)
-  exact (Nat.not_even_iff_odd.mpr hy) h1
 
 end CFSG.Semidihedral.Principal

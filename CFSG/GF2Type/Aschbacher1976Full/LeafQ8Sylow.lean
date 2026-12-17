@@ -6,6 +6,9 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cAut
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Tools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -16,15 +19,6 @@ open CFSG CFSG.Blueprint
 section Q8
 
 open QuaternionGroup
-
-theorem q8_central {q : QuaternionGroup 2} (h : ∀ r, q * r = r * q) : q = 1 ∨ q = a 2 := by
-  revert q; decide +kernel
-
-theorem q8_sq {q : QuaternionGroup 2} (h : q ^ 2 = 1) : q = 1 ∨ q = a 2 := by
-  revert q; decide +kernel
-
-theorem q8_a2_comm (q : QuaternionGroup 2) : a 2 * q = q * a 2 := by
-  revert q; decide +kernel
 
 theorem q8_inner_of_central_twist (σ : QuaternionGroup 2 →* QuaternionGroup 2)
     (h : ∀ q, σ q = q ∨ σ q = q * a 2) : ∃ g : QuaternionGroup 2, ∀ q, σ q = g * q * g⁻¹ := by
@@ -37,13 +31,11 @@ theorem q8_inner_of_central_twist (σ : QuaternionGroup 2 →* QuaternionGroup 2
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at e2
   rw [e1, ← hg1, ← hg2, ← e2]
 
-theorem q8_not_comm : (a 1 : QuaternionGroup 2) * xa 0 ≠ xa 0 * a 1 := by decide
-
 theorem not_isCyclic_of_q8 {P : Type*} [Group P] (φ : QuaternionGroup 2 →* P)
     (hφ : Function.Injective φ) : ¬ IsCyclic P := by
   intro hP
   have hc : IsMulCommutative P := inferInstance
-  exact q8_not_comm (hφ (by rw [map_mul, map_mul]; exact hc.is_comm.comm _ _))
+  exact q8_noncomm (hφ (by rw [map_mul, map_mul]; exact hc.is_comm.comm _ _))
 
 theorem isEmpty_mulEquiv_dihedral_of_q8 {P : Type*} [Group P] (φ : QuaternionGroup 2 →* P)
     (hφ : Function.Injective φ) (m : ℕ) : IsEmpty (P ≃* DihedralGroup (2 ^ m)) := by
@@ -58,7 +50,7 @@ theorem isEmpty_mulEquiv_dihedral_of_q8 {P : Type*} [Group P] (φ : QuaternionGr
     rw [orderOf_injective _ hinj]; simp)
   obtain ⟨j, hj⟩ := hrot ((ψ.toMonoidHom.comp φ) (xa 0)) (by
     rw [orderOf_injective _ hinj]; exact QuaternionGroup.orderOf_xa (n := 2) 0)
-  refine q8_not_comm (hinj ?_)
+  refine q8_noncomm (hinj ?_)
   rw [map_mul, map_mul, hi, hj, DihedralGroup.r_mul_r, DihedralGroup.r_mul_r, add_comm]
 
 end Q8
@@ -71,15 +63,6 @@ omit [Finite G] in
 theorem mem_Hz_iff {h : G} : h ∈ Hz z ↔ z * h = h * z := by
   simp [Hz, Subgroup.mem_centralizer_iff]
 
-omit [Finite G] in
-theorem Fz_le_Hz (z : G) : Fz z ≤ Hz z := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem Fz_conj_mem {h f : G} (hh : h ∈ Hz z) (hf : f ∈ Fz z) : h * f * h⁻¹ ∈ Fz z := by
-  obtain ⟨f', hf', rfl⟩ := hf
-  exact ⟨⟨h, hh⟩ * f' * ⟨h, hh⟩⁻¹,
-    (CFSG.LocalCores.generalized_fitting_characteristic).2.conj_mem f' hf' ⟨h, hh⟩, rfl⟩
-
 theorem mem_Fz_of_centralizes {h : G} (hh : h ∈ Hz z) (hc : ∀ f ∈ Fz z, h * f = f * h) :
     h ∈ Fz z := by
   have h1 : (⟨h, hh⟩ : Hz z) ∈ Subgroup.centralizer
@@ -89,11 +72,8 @@ theorem mem_Fz_of_centralizes {h : G} (hh : h ∈ Hz z) (hc : ∀ f ∈ Fz z, h 
     exact Subtype.ext (hc f' ⟨f', hf', rfl⟩).symm
   exact ⟨_, CFSG.centralizer_generalizedFitting_le (Hz z) h1, rfl⟩
 
-omit [Finite G] in
-theorem z_mem_Hz (z : G) : z ∈ Hz z := mem_Hz_iff.mpr rfl
-
 theorem z_mem_Fz (z : G) : z ∈ Fz z :=
-  mem_Fz_of_centralizes (z_mem_Hz z) fun _f hf => mem_Hz_iff.mp (Fz_le_Hz z hf)
+  mem_Fz_of_centralizes (Shape.z_mem_Hz z) fun _f hf => mem_Hz_iff.mp (HS.Card.Fz_le_Hz z hf)
 
 omit [Finite G] in
 theorem e_central (e : ↥(Fz z) ≃* QuaternionGroup 2) {f : G} (hf : f ∈ Fz z)
@@ -106,7 +86,7 @@ theorem e_central (e : ↥(Fz z) ≃* QuaternionGroup 2) {f : G} (hf : f ∈ Fz 
 theorem e_z (hz : orderOf z = 2) (e : ↥(Fz z) ≃* QuaternionGroup 2) :
     e ⟨z, z_mem_Fz z⟩ = QuaternionGroup.a 2 := by
   have hz1 : z ≠ 1 := by rintro rfl; simp at hz
-  rcases q8_central (e_central e (z_mem_Fz z) fun g hg => mem_Hz_iff.mp (Fz_le_Hz z hg)) with h | h
+  rcases q8_central (e_central e (z_mem_Fz z) fun g hg => mem_Hz_iff.mp (HS.Card.Fz_le_Hz z hg)) with h | h
   · exact absurd (congrArg Subtype.val (e.injective (h.trans (map_one e).symm))) hz1
   · exact h
 
@@ -120,7 +100,7 @@ theorem eq_one_or_eq_z_of_sq (hz : orderOf z = 2) (e : ↥(Fz z) ≃* Quaternion
     (hf : f ∈ Fz z) (h2 : f ^ 2 = 1) : f = 1 ∨ f = z := by
   have h : (e ⟨f, hf⟩) ^ 2 = 1 := by
     rw [← map_pow, ← map_one e]; exact congrArg e (Subtype.ext h2)
-  rcases q8_sq h with h | h
+  rcases q8_sq' h with h | h
   · exact Or.inl (congrArg Subtype.val (e.injective (h.trans (map_one e).symm)))
   · exact Or.inr (congrArg Subtype.val (e.injective (h.trans (e_z hz e).symm)))
 
@@ -129,7 +109,7 @@ theorem exists_maximal_two_subgroup (hF : IsPGroup 2 (Fz z)) :
       ∀ Q : Subgroup G, IsPGroup 2 Q → T ≤ Q → Q ≤ Hz z → Q = T := by
   obtain ⟨T, hFT, hT⟩ := Set.Finite.exists_le_maximal
     (s := {Q : Subgroup G | IsPGroup 2 Q ∧ Fz z ≤ Q ∧ Q ≤ Hz z}) (Set.toFinite _)
-    ⟨hF, le_rfl, Fz_le_Hz z⟩
+    ⟨hF, le_rfl, HS.Card.Fz_le_Hz z⟩
   obtain ⟨hT2, -, hTH⟩ := hT.1
   exact ⟨T, hT2, hFT, hTH, fun Q hQ hTQ hQH =>
     le_antisymm (hT.2 ⟨hQ, hFT.trans hTQ, hQH⟩ hTQ) hTQ⟩
@@ -184,7 +164,7 @@ theorem card_Hz_dvd (hz : orderOf z = 2) (e : ↥(Fz z) ≃* QuaternionGroup 2) 
     rw [← CFSG.GH74.GLS.Stage2.Signalizer.Odd87.natCard_mulAut_of_quaternion e]
     exact Subgroup.card_subgroup_dvd_card _
   have h3 : Nat.card (rho z).ker ∣ 2 := by
-    have hle : (rho z).ker ≤ Subgroup.zpowers (⟨z, z_mem_Hz z⟩ : Hz z) := by
+    have hle : (rho z).ker ≤ Subgroup.zpowers (⟨z, Shape.z_mem_Hz z⟩ : Hz z) := by
       intro k hk
       have hk' : ∀ f ∈ Fz z, (k : G) * f = f * (k : G) := by
         intro f hf
@@ -194,8 +174,8 @@ theorem card_Hz_dvd (hz : orderOf z = 2) (e : ↥(Fz z) ≃* QuaternionGroup 2) 
       have hkF := mem_Fz_of_centralizes k.2 hk'
       rcases eq_one_or_eq_z hz e hkF (fun g hg => hk' g hg) with h | h
       · rw [show k = 1 from Subtype.ext h]; exact Subgroup.one_mem _
-      · rw [show k = ⟨z, z_mem_Hz z⟩ from Subtype.ext h]; exact Subgroup.mem_zpowers _
-    calc Nat.card (rho z).ker ∣ Nat.card (Subgroup.zpowers (⟨z, z_mem_Hz z⟩ : Hz z)) :=
+      · rw [show k = ⟨z, Shape.z_mem_Hz z⟩ from Subtype.ext h]; exact Subgroup.mem_zpowers _
+    calc Nat.card (rho z).ker ∣ Nat.card (Subgroup.zpowers (⟨z, Shape.z_mem_Hz z⟩ : Hz z)) :=
           Subgroup.card_dvd_of_le hle
       _ = 2 := by rw [Nat.card_zpowers, Subgroup.orderOf_mk, hz]
   rw [h1]
@@ -251,7 +231,7 @@ theorem no_normal_four (hz : orderOf z = 2) (e : ↥(Fz z) ≃* QuaternionGroup 
     · exact Or.inl (by rw [hσf, show rho z ⟨v, hTH v.2⟩ f = f from Subtype.ext h])
     · refine Or.inr ?_
       rw [hσf, show rho z ⟨v, hTH v.2⟩ f = ⟨z, z_mem_Fz z⟩ * f from Subtype.ext h, map_mul,
-        e_z hz e, q8_a2_comm]
+        e_z hz e, quaternion_two_a_comm]
   obtain ⟨g₀, hg₀⟩ := q8_inner_of_central_twist σ hσ
   have hconj : ∀ f ∈ Fz z, (v : G) * f * (v : G)⁻¹ = (e.symm g₀ : G) * f * (e.symm g₀ : G)⁻¹ := by
     intro f hf
@@ -265,7 +245,7 @@ theorem no_normal_four (hz : orderOf z = 2) (e : ↥(Fz z) ≃* QuaternionGroup 
     exact congrArg Subtype.val h2
   have hgF : ((e.symm g₀ : ↥(Fz z)) : G) ∈ Fz z := (e.symm g₀).2
   have hu : ((e.symm g₀ : ↥(Fz z)) : G)⁻¹ * v ∈ Fz z := by
-    refine mem_Fz_of_centralizes ((Hz z).mul_mem ((Hz z).inv_mem (Fz_le_Hz z hgF)) (hTH v.2)) ?_
+    refine mem_Fz_of_centralizes ((Hz z).mul_mem ((Hz z).inv_mem (HS.Card.Fz_le_Hz z hgF)) (hTH v.2)) ?_
     intro f hf
     have h1 := hconj f hf
     calc ((e.symm g₀ : ↥(Fz z)) : G)⁻¹ * v * f

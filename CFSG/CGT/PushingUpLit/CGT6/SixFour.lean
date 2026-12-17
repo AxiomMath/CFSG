@@ -45,7 +45,7 @@ theorem le_normalizer_of_commutator_eq {Y J : Subgroup G} (h : ⁅J, Y⁆ = Y) :
 
 theorem le_of_oTwoIn_normalizer_eq [Finite G] {R Q : Subgroup G} [Q.Normal] (hQ : IsPGroup 2 Q)
     (hR : oTwoIn (Subgroup.normalizer (R : Set G)) = R) : Q ≤ R := by
-  have hR2 : IsPGroup 2 R := hR ▸ ThreeFromEight.isPGroup_oTwoIn _
+  have hR2 : IsPGroup 2 R := hR ▸ SixThree.isPGroup_oTwoIn _
   have hP : IsPGroup 2 (Q ⊔ R : Subgroup G) := hQ.to_sup_of_normal_left hR2
   have hQn : Subgroup.normalizer (Q : Set G) = ⊤ := Subgroup.normalizer_eq_top Q
   have hmul := Subgroup.coe_mul_of_right_le_normalizer_left Q R (by rw [hQn]; exact le_top)

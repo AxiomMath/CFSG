@@ -28,11 +28,6 @@ theorem centralQuotientMap_ker {K : Type u} {X : Type v} [Group K] [Group X]
 theorem centralQuotientMap_apply {K : Type u} {X : Type v} [Group K] [Group X]
     (e : K ⧸ center K ≃* X) (x : K) : centralQuotientMap e x = e (QuotientGroup.mk x) := rfl
 
-theorem card_eq_card_mul_card_ker {G : Type u} {H : Type v} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : Nat.card G = Nat.card H * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-
 theorem finite_of_surjective_monoidHom {G : Type u} {H : Type v} [Group G] [Group H] [Finite G]
     (f : G →* H) (hf : Function.Surjective f) : Finite H :=
   Finite.of_surjective f hf
@@ -71,3 +66,25 @@ theorem hopfMultiplierToKer_ker {E : Type u} {X : Type v} [Group E] [Group X]
   exact Subtype.ext_iff
 
 end CFSG.RankThree.PerfectCover
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.StepH3L
+open Subgroup
+open CFSG
+open CFSG.RankThree.PerfectCover
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.StandardType.l05nL4s_card_center_dvd_hopfMultiplier {L X : Type} [Group L] [Group X] [Group.IsPerfect L]
+    (e : L ⧸ center L ≃* X) : Nat.card (center L) ∣ Nat.card (hopfMultiplier X) := by
+  let q : L →* X := e.toMonoidHom.comp (QuotientGroup.mk' (center L))
+  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
+  have hker : q.ker = center L := by
+    ext x
+    rw [MonoidHom.mem_ker]
+    change e (QuotientGroup.mk' (center L) x) = 1 ↔ _
+    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  rw [← hker, ← map_hopfMultiplier_hopfLift q hq hker.le]
+  exact Subgroup.card_map_dvd (H := hopfMultiplier X) (hopfLift q hq hker.le)
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.StepH3L

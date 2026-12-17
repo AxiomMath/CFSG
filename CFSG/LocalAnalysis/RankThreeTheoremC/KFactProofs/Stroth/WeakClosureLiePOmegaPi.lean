@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePOmegaSwap
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieBlockFrame
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 
@@ -64,15 +65,6 @@ end Pi
     (∀ i j : Fin r, i ≠ j → r = 2 →
       ∃ g ∈ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q),
         ∀ c, g * F.T c * g⁻¹ = F.T (c ∘ Equiv.swap i j))
-
-theorem mem_commutator_of_coe_mem {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {g : ↥(TauCeti.QuadraticMap.orthogonalGroup Q)}
-    (hg : (g : V ≃ₗ[K] V) ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
-      TauCeti.QuadraticMap.orthogonalGroup Q⁆) :
-    g ∈ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  rw [← Subgroup.map_subtype_commutator] at hg
-  obtain ⟨g', hg', hgg'⟩ := hg
-  rwa [← Subtype.ext hgg']
 
 theorem omegaFrameData_of_embedding {K : Type} [Field K] [Fintype K] {V : Type} [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} {p a r : ℕ} [Fact p.Prime]

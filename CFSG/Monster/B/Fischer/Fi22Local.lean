@@ -3,8 +3,11 @@ module
 
 public import CFSG.Monster.B.Fischer.Fi22LocalBase
 
-public import CFSG.Monster.B.Fischer.Fi22LocalCheck
 public import CFSG.Monster.B.Fischer.Fi22OuterBase
+import Certificates.Kernel.Sporadic.Fi22.C3150
+public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
+public import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
+public meta import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
 
 public section
 
@@ -19,7 +22,7 @@ theorem fi22OuterChainM_arrays : ChainArrays fi22OuterChainM
     (hk := by rw [fi22OuterStrong3510, Array.size_ofFn]; decide)
     (base := fi22FinList 3510 (by decide) fi22OuterMBase) (hb := by decide)
     (W := fi22WordsArr fi22OuterMGenCount 17 fi22OuterMDerivations)
-    (chainCheckFacts fi22Local_check.1).strong_inv
+    (chainCheckFacts CertificateChecks.KernelSpor.Fi22C3150.facts3150.1).strong_inv
   have hb : ((fi22FinList 3510 (by decide) fi22OuterMBase).map Fin.val).toArray =
       #[0, 1, 2, 6, 4, 3] := rfl
   rw [hb] at h
@@ -32,36 +35,36 @@ theorem fi22OuterChainT_arrays : ChainArrays fi22OuterChainT
     (hk := by rw [fi22OuterStrong3510, Array.size_ofFn]; decide)
     (base := fi22FinList 3510 (by decide) fi22OuterTBase) (hb := by decide)
     (W := fi22WordsArr fi22OuterTGenCount 13 fi22OuterTDerivations)
-    (chainCheckFacts fi22Local_check.2.2.1).strong_inv
+    (chainCheckFacts CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1).strong_inv
   have hb : ((fi22FinList 3510 (by decide) fi22OuterTBase).map Fin.val).toArray =
       #[0, 1, 2, 3, 6, 4] := rfl
   rw [hb] at h
   exact h
 
 theorem fi22OuterChainM_valid : ValidSchreier fi22OuterChainM :=
-  (validSchreier_of_chainOK fi22OuterChainM_arrays (by norm_num) fi22Local_check.1).1
+  (validSchreier_of_chainOK fi22OuterChainM_arrays (by norm_num) CertificateChecks.KernelSpor.Fi22C3150.facts3150.1).1
 
 theorem fi22OuterChainT_valid : ValidSchreier fi22OuterChainT :=
-  (validSchreier_of_chainOK fi22OuterChainT_arrays (by norm_num) fi22Local_check.2.2.1).1
+  (validSchreier_of_chainOK fi22OuterChainT_arrays (by norm_num) CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1).1
 
 theorem card_fi22OuterM : Nat.card fi22OuterM = 18393661440 := by
   rw [fi22OuterM, card_originalSubgroup_of_chainOK fi22OuterChainM_arrays (by norm_num)
-    fi22Local_check.1, fi22Local_check.2.1]
+    CertificateChecks.KernelSpor.Fi22C3150.facts3150.1, CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.1]
   rfl
 
 theorem card_fi22OuterT : Nat.card fi22OuterT = 131072 := by
   rw [fi22OuterT, card_originalSubgroup_of_chainOK fi22OuterChainT_arrays (by norm_num)
-    fi22Local_check.2.2.1, fi22Local_check.2.2.2.1]
+    CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1, CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.2.1]
   rfl
 
 theorem rep_fi22OuterMStrong {k : ℕ} (hk : k < 17) :
     Rep 3510 (fi22OuterStrong3510 3)[k]! (permOfArr 3510 (fi22OuterStrong3510 3)[k]!) :=
-  (rep_permOfArr ((chainCheckFacts fi22Local_check.1).strong_inv k
+  (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelSpor.Fi22C3150.facts3150.1).strong_inv k
     (by rw [fi22OuterStrong3510, Array.size_ofFn]; exact hk))).1
 
 theorem rep_fi22OuterTStrong {k : ℕ} (hk : k < 13) :
     Rep 3510 (fi22OuterStrong3510 4)[k]! (permOfArr 3510 (fi22OuterStrong3510 4)[k]!) :=
-  (rep_permOfArr ((chainCheckFacts fi22Local_check.2.2.1).strong_inv k
+  (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1).strong_inv k
     (by rw [fi22OuterStrong3510, Array.size_ofFn]; exact hk))).1
 
 theorem fi22OuterM_le :
@@ -72,12 +75,12 @@ theorem fi22OuterM_le :
   obtain ⟨i, hi, rfl⟩ := hg
   have hi3 : i < 3 := hi
   have hrep := rep_fi22OuterMStrong (k := i) (by omega)
-  refine ⟨mem_fi22P_of_siftA hrep (fi22Local_check.2.2.2.2.1 i hi3),
+  refine ⟨CertificateChecks.KernelSpor.Fi22C3150.mem_of_siftA hrep (CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.2.2.1 i hi3),
     MulAction.mem_stabilizer_iff.2 ?_⟩
   rw [Equiv.Perm.smul_def]
   apply Fin.ext
   rw [← hrep 0]
-  exact fi22Local_check.2.2.2.2.2.1 i hi3
+  exact CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.2.2.2.1 i hi3
 
 theorem fi22OuterT_le :
     fi22OuterT ≤ fi22P := by
@@ -86,8 +89,8 @@ theorem fi22OuterT_le :
   rw [Set.mem_ofPred_eq, fi22OuterChainT, RawSchreierDatum.mem_ofArrays_original] at hg
   obtain ⟨i, hi, rfl⟩ := hg
   have hi9 : i < 9 := hi
-  exact mem_fi22P_of_siftA (rep_fi22OuterTStrong (k := i) (by omega))
-    (fi22Local_check.2.2.2.2.2.2 i hi9)
+  exact CertificateChecks.KernelSpor.Fi22C3150.mem_of_siftA (rep_fi22OuterTStrong (k := i) (by omega))
+    (CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.2.2.2.2 i hi9)
 
 theorem fi22OuterM_eq :
     fi22OuterM = fi22P ⊓ MulAction.stabilizer (Equiv.Perm (Fin 3510)) (0 : Fin 3510) :=

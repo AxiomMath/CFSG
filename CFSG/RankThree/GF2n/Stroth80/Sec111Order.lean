@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec111Two
 public import CFSG.RankThree.GF2n.Stroth80.Sec111Norm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,9 +30,6 @@ theorem two_pow_mul_odd_of_hom {A U : Type} [Group A] [Finite A] [Group U] [Fini
     exact Subgroup.card_subgroup_dvd_card lam.range
   refine ⟨k, Nat.card ↥lam.range, hN.of_dvd_nat hdvd, ?_, hdvd⟩
   rw [← hmul, hk]
-
-omit [Finite G] in
-theorem H0_le_M : H0 M Z ≤ M := fun _ hx => hx.1
 
 @[expose] def mkH (M Q Z : Subgroup G) [(Q.subgroupOf M).Normal] : ↥(H0 M Z) →* Mbar M Q :=
   (QuotientGroup.mk' (Q.subgroupOf M)).comp (Subgroup.inclusion (H0_le_M : H0 M Z ≤ M))
@@ -87,18 +85,6 @@ theorem liftF_mul [(Q.subgroupOf M).Normal] {K : Type} [Field K] {γ : G → K}
   rw [e, liftF_mkH hφ, liftF_mkH hφ, liftF_mkH hφ, map_mul]
 
 omit [Finite G] in
-theorem mk_commute_iff [(Q.subgroupOf M).Normal] (x y : ↥M) :
-    Commute (QuotientGroup.mk' (Q.subgroupOf M) x) (QuotientGroup.mk' (Q.subgroupOf M) y) ↔
-      ⁅(x : G), (y : G)⁆ ∈ Q := by
-  have h1 : Commute (QuotientGroup.mk' (Q.subgroupOf M) x)
-      (QuotientGroup.mk' (Q.subgroupOf M) y) ↔
-        ⁅QuotientGroup.mk' (Q.subgroupOf M) x, QuotientGroup.mk' (Q.subgroupOf M) y⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.symm
-  rw [h1, ← map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) x y,
-    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact Subgroup.mem_subgroupOf
-
-omit [Finite G] in
 theorem comm_mem_of_mkH_mem_centralizer [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
     {g : ↥(H0 M Z)}
     (hg : mkH M Q Z g ∈ Subgroup.centralizer (bar M Q (LB M Q B) : Set (Mbar M Q)))
@@ -108,7 +94,7 @@ theorem comm_mem_of_mkH_mem_centralizer [(Q.subgroupOf M).Normal] (hc : Ctx M Q 
     rw [bar, Subgroup.mem_map]
     exact ⟨⟨t, htM⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   have hcomm := Subgroup.mem_centralizer_iff.mp hg _ hmem
-  exact (mk_commute_iff (⟨(g : G), H0_le_M g.2⟩ : ↥M) ⟨t, htM⟩).mp hcomm.symm
+  exact (caseA2_commute_iff (⟨(g : G), H0_le_M g.2⟩ : ↥M) ⟨t, htM⟩).mp hcomm.symm
 
 theorem normalizer_LB_of_comm {g : G} (hL : ∀ t ∈ LB M Q B, ⁅g, t⁆ ∈ Q) :
     g ∈ Subgroup.normalizer (LB M Q B : Set G) := by

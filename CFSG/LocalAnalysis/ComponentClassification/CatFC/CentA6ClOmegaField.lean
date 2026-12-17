@@ -108,7 +108,7 @@ theorem omega_field_false
   let eTot := ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
     (QuotientGroup.congr _ _ (commutatorEquiv Θ) (Subgroup.map_center_eq (commutatorEquiv Θ)))
   obtain ⟨h1, h2, -⟩ := a6sq_lieModel_a6 hO hA hadm hp2
-    (LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie)
+    (Blueprint.LieModel.of_mulEquiv eTot.symm hlie)
   exact hne h1
 
 

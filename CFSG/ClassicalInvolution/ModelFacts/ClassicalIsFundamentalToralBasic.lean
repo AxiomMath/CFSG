@@ -9,8 +9,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLift
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSplitProd
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -29,6 +27,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +49,7 @@ theorem eq_bot_of_normal_of_odd_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd 
     N = ⊥ := by
   have hq : CFSG.IsQuasisimple SL(2, F) :=
     native_isQuasisimple (isQuasisimple_specialLinearGroup_two h4)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq
     hNn.isSubnormal with h | h
   · exfalso
     have h2 : Even (Nat.card SL(2, F)) := by
@@ -92,7 +91,7 @@ theorem surjective_of_injective_of_isQuasisimple_of_equiv_sl2 {J : Type*} [Group
   have hρbij : Function.Bijective ρ :=
     hρinj.bijective_of_nat_card_le (by rw [hcard])
   have hOc : O ≤ Subgroup.center J := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hJ
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJ
       (Subgroup.Normal.isSubnormal inferInstance : O.IsSubnormal) with h | h
     · exfalso
       have h0 : Nat.card (J ⧸ O) = 1 := by rw [h]; simp
@@ -110,7 +109,7 @@ theorem surjective_of_injective_of_isQuasisimple_of_equiv_sl2 {J : Type*} [Group
     intro y₁ y₂
     obtain ⟨x₁, o₁, ho₁, rfl⟩ := hJ' y₁
     obtain ⟨x₂, o₂, ho₂, rfl⟩ := hJ' y₂
-    rw [commutatorElement_mul_central (hOc ho₁) (hOc ho₂), ← map_commutatorElement ι x₁ x₂]
+    rw [commutatorElement_mul_center (hOc ho₁) (hOc ho₂), ← map_commutatorElement ι x₁ x₂]
     exact ⟨_, rfl⟩
   have hperf : ⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ = (⊤ : Subgroup J) :=
     hJ.1.commutator_eq_top

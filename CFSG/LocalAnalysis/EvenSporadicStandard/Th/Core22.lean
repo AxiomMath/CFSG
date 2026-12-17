@@ -20,7 +20,7 @@ theorem thCyc_of_core {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     refine mem_centralizer_iff.2 fun f hf => ?_
     have : f ∈ centralizer ({t} : Set G) := by
       rw [hC]
-      exact mem_sup_left hf
+      exact Subgroup.mem_sup_left hf
     exact mem_centralizer_singleton_iff.1 this
   · rw [disjoint_iff, eq_bot_iff]
     intro x hx
@@ -29,7 +29,7 @@ theorem thCyc_of_core {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
     have h2 : t ^ 2 = 1 := by
       rw [← ht]
       exact pow_orderOf_eq_one t
-    rcases zpow_eq_one_or_self h2 k with h | h
+    rcases rankBound_zpow_cases h2 k with h | h
     · rw [h]
       exact one_mem _
     · rw [h] at hxF

@@ -6,6 +6,11 @@ public import CFSG.Quasithin.H13.NQBlockSourceCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Offender
 public import CFSG.Quasithin.Vol2.Ch6GL32Parab
 public import CFSG.Quasithin.H13.NQBlockSimpleSource
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -244,7 +249,7 @@ theorem tensor_lift [FiniteDimensional (ZMod 2) D]
         rw [hrt]
         apply LinearMap.ext
         intro t
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
         exact congrArg Φ.symm (LinearMap.congr_fun (hψ x) (Φ t)))
     refine ⟨h, fun u v => ?_⟩
     have h1 := hh u v
@@ -295,7 +300,7 @@ theorem tensor_lift [FiniteDimensional (ZMod 2) D]
       exact h1
     intro s
     have h1 := LinearMap.congr_fun hcomp (Φ.symm s)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h1
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h1
     exact h1
   refine ⟨y, y.2, fun c hc => ?_⟩
   have h1 : e (γC ⟨c, hc⟩) = e ⟨((y : (Module.End (ZMod 2) D)ˣ) : Module.End (ZMod 2) D) c,
@@ -616,7 +621,7 @@ theorem simple_head_package [FiniteDimensional (ZMod 2) D] (hA5 : MixedA5RankBud
 theorem simple_perfect_of_equiv {Q P : Type*} [Group Q] [Group P] [IsSimpleGroup P]
     (e : Q ≃* P) (hP : ∃ a b : P, a * b ≠ b * a) : IsSimpleGroup Q ∧ Group.IsPerfect Q := by
   have : IsSimpleGroup Q := e.isSimpleGroup
-  refine ⟨this, isPerfect_of_simple_noncomm ?_⟩
+  refine ⟨this, Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ?_⟩
   obtain ⟨a, b, hab⟩ := hP
   refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
   have h1 := congrArg e h
@@ -659,10 +664,10 @@ theorem simple_source_linear_core [FiniteDimensional (ZMod 2) D] (hA5 : MixedA5R
     rcases hYcases with hY5 | hY3
     · obtain ⟨eY⟩ := hY5
       have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-      obtain ⟨h1, h2⟩ := simple_perfect_of_equiv eY alternatingGroup_five_noncomm
+      obtain ⟨h1, h2⟩ := simple_perfect_of_equiv eY RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       exact ⟨h1, Subgroup.isPerfect_iff.mp h2⟩
     · obtain ⟨eY⟩ := hY3
-      have := CFSG.Quasithin.H13.L619.isSimpleGroup_GL32
+      have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
       obtain ⟨h1, h2⟩ := simple_perfect_of_equiv eY GL32_noncomm
       exact ⟨h1, Subgroup.isPerfect_iff.mp h2⟩
   have hXA : ∀ x ∈ X, ∀ a ∈ A, x * a = a * x := fun x hx a ha => hXR x hx a (hAR ha)
@@ -725,7 +730,7 @@ theorem simple_source_linear_core [FiniteDimensional (ZMod 2) D] (hA5 : MixedA5R
     rw [← h1]
     exact hy
   have hcardY : Nat.card Y = 168 := by
-    rw [Nat.card_congr (MulEquiv.ofBijective ψ₀ hψ₀b).toEquiv, NQTerm.natCard_GL32]
+    rw [Nat.card_congr (MulEquiv.ofBijective ψ₀ hψ₀b).toEquiv, RankThreeTheoremC.L32Insp.card_GL]
   obtain ⟨k, hk⟩ := hR2.exists_card_eq
   have hrel := Subgroup.relIndex_mul_card R Y
   rw [inf_eq_left.mpr hRYle, hk, hcardY] at hrel

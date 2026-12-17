@@ -22,6 +22,13 @@ public import CFSG.Sporadic.Schreier.LyOddCoreFree
 public import CFSG.Sporadic.SmallOddCore.Co3Catalogue
 public import CFSG.Sporadic.ThSchreier.NodeGFExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -53,17 +60,6 @@ open CFSG CFSG.LocalCores CFSG.ComponentClassification CFSG.ComponentClassificat
 
 variable {H : Type*} [Group H]
 
-theorem conjugate_eq_self_iff {K : Subgroup H} {g : H} :
-    conjugate K g = K ↔ g ∈ normalizer (K : Set H) := by
-  rw [mem_normalizer_iff]
-  constructor
-  · intro h k
-    rw [← UnbalancedLayer.mem_conjugate_iff, h]
-  · intro h
-    ext k
-    rw [UnbalancedLayer.mem_conjugate_iff]
-    exact (h k).symm
-
 theorem le_normalizer_of_coprime_orbit {p : ℕ} {S : Subgroup H}
     (hS : Nat.Coprime p (Nat.card S)) {x : H} {n : ℕ} (hxn : x ^ p ^ n = 1)
     (hSx : S ≤ centralizer ({x} : Set H)) {K : Subgroup H}
@@ -79,14 +75,14 @@ theorem le_normalizer_of_coprime_orbit {p : ℕ} {S : Subgroup H}
     | zero => simp
     | succ k ih =>
       calc conjugate K (s ^ (k + 1)) = conjugate (conjugate K (s ^ k)) s := by
-            rw [pow_succ, UnbalancedLayer.conjugate_conjugate]
+            rw [pow_succ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         _ = conjugate K (x ^ ((k : ℤ) * i) * s) := by
-            rw [ih, UnbalancedLayer.conjugate_conjugate]
+            rw [ih, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         _ = conjugate K (s * x ^ ((k : ℤ) * i)) := by rw [hsx]
         _ = conjugate (conjugate K s) (x ^ ((k : ℤ) * i)) := by
-            rw [UnbalancedLayer.conjugate_conjugate]
+            rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         _ = conjugate K (x ^ i * x ^ ((k : ℤ) * i)) := by
-            rw [hi, UnbalancedLayer.conjugate_conjugate]
+            rw [hi, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         _ = conjugate K (x ^ (((k + 1 : ℕ) : ℤ) * i)) := by
             rw [← zpow_add]
             congr 2
@@ -95,9 +91,9 @@ theorem le_normalizer_of_coprime_orbit {p : ℕ} {S : Subgroup H}
   have hord : Nat.Coprime p (orderOf s) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard S hs) hS
   have hym : (x ^ i) ^ orderOf s ∈ normalizer (K : Set H) := by
-    rw [← conjugate_eq_self_iff]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     have h1 := hpow (orderOf s)
-    rw [pow_orderOf_eq_one, UnbalancedLayer.conjugate_one] at h1
+    rw [pow_orderOf_eq_one, LiteratureLocal.conjugate_one'] at h1
     rw [← zpow_natCast, ← zpow_mul, mul_comm]
     exact h1.symm
   have hyp : (x ^ i) ^ (p ^ n) = 1 := by
@@ -113,7 +109,7 @@ theorem le_normalizer_of_coprime_orbit {p : ℕ} {S : Subgroup H}
         ← zpow_add, ← hgcd, zpow_one]
     rw [hy_eq, hyp, one_zpow, mul_one]
     exact zpow_mem hym _
-  exact conjugate_eq_self_iff.mp (hi.trans (conjugate_eq_self_iff.mpr hy))
+  exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (hi.trans (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hy))
 
 end Normalization
 
@@ -155,7 +151,7 @@ theorem core_normalizes_components {H : Type} [Group H] [Finite H] {p : ℕ} (hp
   have hFP : fittingSubgroup H ≤ pCore p H :=
     le_sSup ⟨inferInstance, isPGroup_of_nilpotent_normal _ inferInstance inferInstance hO⟩
   have hZp : IsPGroup p Z :=
-    pCore_isPGroup.to_le (UnbalancedLayer.center_layer_le_fittingSubgroup.trans hFP)
+    pCore_isPGroup.to_le (WholeGroup.center_layer_le_fittingSubgroup.trans hFP)
   have hxp : IsPGroup p (zpowers x) := by
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Fact.out).mp (orderOf_dvd_of_pow_eq_one hxn)
     exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
@@ -181,7 +177,7 @@ theorem core_normalizes_components {H : Type} [Group H] [Finite H] {p : ℕ} (hp
     have hca : (s * z * s⁻¹ * z⁻¹) ^ p ^ a = 1 := by
       have := congrArg Subtype.val ha
       simpa only [SubgroupClass.coe_pow, OneMemClass.coe_one] using this
-    have h1 := Core.eq_one_of_mem_of_pow_prime_pow hScop hcS hca
+    have h1 := eq_one_of_pow_of_coprime hScop hcS hca
     have h2 : s * z = z * s := by
       have h3 : s * z * s⁻¹ * z⁻¹ * (z * s) = z * s := by rw [h1, one_mul]
       simpa only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using h3
@@ -262,9 +258,9 @@ open CFSG CFSG.ComponentClassification CFSG.ComponentClassification.LBalance
 
 theorem kGroup_quotient_of_subgroup {X : Type} [Group X] [Finite X] (hX : lBalanceIsKGroup X)
     (G' : Subgroup X) (N : Subgroup G') [N.Normal] : lBalanceIsKGroup (G' ⧸ N) := by
-  have h1 : CFSG.IsKGroup X := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1t_isKGroup_of_open hX
-  have h2 : CFSG.IsKGroup G' := RankThree.PartOne.N143.isKGroup_subgroup h1 G'
-  have h3 : CFSG.IsKGroup (G' ⧸ N) := RankThree.PartOne.Sec159Cfg.isKGroup_of_surjective h2
+  have h1 : CFSG.IsKGroup X := AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hX
+  have h2 : CFSG.IsKGroup G' := IsKGroup.subgroup h1 G'
+  have h3 : CFSG.IsKGroup (G' ⧸ N) := IsKGroup.of_surjective h2
     (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
   exact CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup h3
 
@@ -290,7 +286,7 @@ theorem exists_sup_zpowers_pow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact 
     · rw [h] at hmul
       have hrel : Q.relIndex (Q ⊔ zpowers x) = 1 :=
         Nat.eq_of_mul_eq_mul_right hp.pos (hmul.trans (one_mul p).symm)
-      exact (hx (relIndex_eq_one.mp hrel (mem_sup_right (mem_zpowers x)))).elim
+      exact (hx (relIndex_eq_one.mp hrel (Subgroup.mem_sup_right (mem_zpowers x)))).elim
   have hxp : x ^ p ∈ Q := by
     have hcard : Nat.card (P ⧸ Q) = p := by rw [← index_eq_card]; exact hindex
     have h := pow_card_eq_one' (G := P ⧸ Q) (x := ((x : P) : P ⧸ Q))
@@ -374,7 +370,7 @@ theorem primeCore_normalizer_le (p : ℕ) [Fact p.Prime] (P : Subgroup G) (hP : 
     have hca : (g * o * g⁻¹ * o⁻¹) ^ p ^ a = 1 := by
       have := congrArg Subtype.val ha
       simpa only [SubgroupClass.coe_pow, OneMemClass.coe_one] using this
-    have h1 := Core.eq_one_of_mem_of_pow_prime_pow hOcop hc1 hca
+    have h1 := eq_one_of_pow_of_coprime hOcop hc1 hca
     have h3 : g * o * g⁻¹ * o⁻¹ * (o * g) = o * g := by rw [h1, one_mul]
     have h4 : g * o = o * g := by
       simpa only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using h3
@@ -385,16 +381,8 @@ theorem primeCore_normalizer_le (p : ℕ) [Fact p.Prime] (P : Subgroup G) (hP : 
 
 
 omit [Finite G] in
-theorem mem_normalizer_inf {Y Z : Subgroup G} {c : G} (hY : c ∈ normalizer (Y : Set G))
-    (hZ : c ∈ normalizer (Z : Set G)) : c ∈ normalizer ((Y ⊓ Z : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hY hZ ⊢
-  intro h
-  rw [mem_inf, mem_inf]
-  exact and_congr (hY h) (hZ h)
-
-omit [Finite G] in
 theorem lBalancePLayer_le_self (p : ℕ) (Y : Subgroup G) : lBalancePLayer p Y ≤ Y :=
-  sSup_le fun _ hL => subnormal_le hL.1
+  sSup_le fun _ hL => IsSubnormal.le hL.1
 
 theorem commutator_mem_of_elementCase {p : ℕ} [Fact p.Prime]
     (hElt : ∀ (Z : Type) [Group Z] [Finite Z], lBalanceIsKGroup Z →
@@ -410,7 +398,7 @@ theorem commutator_mem_of_elementCase {p : ℕ} [Fact p.Prime]
     a * b * a⁻¹ * b⁻¹ ∈ lBalancePrimeCore p Y := by
   set G' := Y ⊔ zpowers x with hG'
   have hYM : Y ≤ G' := le_sup_left
-  have hxM : x ∈ G' := mem_sup_right (mem_zpowers x)
+  have hxM : x ∈ G' := Subgroup.mem_sup_right (mem_zpowers x)
   have hMN : G' ≤ normalizer (Y : Set X) := sup_le le_normalizer (zpowers_le.mpr hxY)
   set x' : G' := ⟨x, hxM⟩ with hx'def
   have hx' : ∃ n : ℕ, x' ^ p ^ n = 1 :=
@@ -473,7 +461,7 @@ theorem commutator_mem_of_elementCase {p : ℕ} [Fact p.Prime]
         have := mem_centralizer_singleton_iff.mp hc
         exact mem_centralizer_singleton_iff.mpr (congrArg Subtype.val this)
       have hcnorm : (c : X) ∈ normalizer ((Y ⊓ centralizer ({x} : Set X) : Subgroup X) : Set X) :=
-        mem_normalizer_inf (hMN c.2) (le_normalizer hcC)
+        mem_normalizer_inf_of_mem (hMN c.2) (le_normalizer hcC)
       have hcw : (c : X) * (w : X) * (c : X)⁻¹ ∈ W :=
         primeCore_conj_mem p hcnorm (mem_subgroupOf.mp hw)
       have hcw' : c * w * c⁻¹ ∈ W.subgroupOf G' := by
@@ -557,9 +545,9 @@ theorem centralizer_case (hS : CatalogueRelativeB.CatalogueSchreier) {p : ℕ} [
     rw [mem_bot.mp hb, mul_one, one_mul]
   obtain ⟨Q, hQP, hcard, x, hxP, hxQ, hPQ, hxpQ⟩ := exists_sup_zpowers_pow hP hbot
   have IH := ih (Nat.card Q) (hcard.trans_eq hn) Q (hP.to_le hQP) rfl
-  have hxY := Asm.mem_normalizer_centralizer hxQ
+  have hxY := mem_normalizer_centralizer_of_mem hxQ
   have hYM : centralizer (Q : Set X) ≤ centralizer (Q : Set X) ⊔ zpowers x := le_sup_left
-  have hxM : x ∈ centralizer (Q : Set X) ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxM : x ∈ centralizer (Q : Set X) ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hMN : centralizer (Q : Set X) ⊔ zpowers x ≤ normalizer (centralizer (Q : Set X) : Set X) :=
     sup_le le_normalizer (zpowers_le.mpr hxY)
   have hCP : centralizer (P : Set X) = centralizer (Q : Set X) ⊓ centralizer ({x} : Set X) := by
@@ -592,7 +580,7 @@ theorem centralizer_case (hS : CatalogueRelativeB.CatalogueSchreier) {p : ℕ} [
       lBalancePLayer p (centralizer (Q : Set X)) := by
     refine Asm.pLayer_le_of_pComponents_le p _ _ hYM fun L hL => ?_
     have : Group.IsPerfect L := pComponent_perfect p _ L hL
-    exact Asm.le_of_perfect_le_sup_zpowers hxY (subnormal_le hL.1)
+    exact Asm.le_of_perfect_le_sup_zpowers hxY (IsSubnormal.le hL.1)
   set J := lBalancePLayer p (centralizer (Q : Set X) ⊓ centralizer ({x} : Set X)) with hJ
   set W := lBalancePrimeCore p (centralizer (Q : Set X) ⊓ centralizer ({x} : Set X)) with hW
   set M := lBalancePrimeCore p (centralizer (Q : Set X)) with hM
@@ -694,7 +682,7 @@ theorem simpleBp_two_of_oddCore {S : Type} [Group S] [Finite S] [IsSimpleGroup S
   set O := GLAPPrimeCoreOf 2 C with hOdef
   set κ : S →* MulAut S := MulAut.conj with hκ
   have hinj : Function.Injective κ :=
-    CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hnc
+    conj_injective_of_simple hnc
   set Cβ := Subgroup.centralizer ({β} : Set (MulAut S)) with hCβ
   have hOC : O ≤ C := Subgroup.map_subtype_le _
   have hconj : ∀ (γ : MulAut S) (s : S), γ * κ s * γ⁻¹ = κ (γ s) := by
@@ -804,7 +792,7 @@ theorem catalogueBp_two_sporadic (name : TauCeti.SporadicName) (hname : name ≠
   have := hS
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group name
   exact simpleBp_two_of_oddCore hnc fun i hi =>
-    CFSG.ComponentClassification.CatLeaf.mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hs hnc
+    ComponentClassification.HarrisLit.N36.mulAut_oddCore_eq_bot hs hnc
       (e.trans e'.symm) i hi
 
 end SporadicTwoCertified

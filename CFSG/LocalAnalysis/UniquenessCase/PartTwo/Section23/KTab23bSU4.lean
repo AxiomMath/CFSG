@@ -202,7 +202,7 @@ theorem su4Line_of_map_congr (H : Subgroup (MulAut W)) (H' : Subgroup (MulAut V)
   intro hline Pstar hmin
   obtain ⟨a, hn, hSUn, hNat⟩ := hline
   have hline' : ∃ a : ℕ, n = 2 * a ∧ IsSUn ↥H' 4 a ∧ NatSUn H' ⊤ ⊥ 4 a :=
-    ⟨a, hn, IsSUn.of_mulEquiv eH hSUn, hH'.symm ▸ natSUn_map_congrHom e hNat⟩
+    ⟨a, hn, Inputs1719.Thm14_5.isSUn_of_mulEquiv eH hSUn, hH'.symm ▸ natSUn_map_congrHom e hNat⟩
   have hgood : Good Pstar := hmin.1
   have hmin' : Minimal Good' (Pstar.map eH.toMonoidHom) := by
     refine ⟨(hgoodmap Pstar).mp hgood, ?_⟩

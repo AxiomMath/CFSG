@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTPNThmRADescent
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangTorARankBound
 public import CFSG.LocalAnalysis.StandardType.GGBlockScalar
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -69,7 +71,7 @@ theorem tara_le_twoLocalRank_of_torusLift {X R : Type} [Group X] [Finite X] [Gro
       rw [h1, map_one]
   obtain ⟨U, E, hUne, hU2, hEU, hEab, hEcard, -⟩ := hT X ψ hψs hker.le hcomm
   exact TableB.le_twoLocalRank (p := p) hp.one_lt ⟨U, hUne, hU2, rfl⟩
-    (TableB.le_pRank_of_le hp.one_lt hEU hEab hEcard)
+    (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hEU hEab hEcard)
 
 private theorem tara_nonsplit_rank_bound {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type}
     [Group X] [Finite X] {A Ab : Subgroup (MulAut X)} {labX : LargeEvenLabel} {b : ℕ}
@@ -104,15 +106,6 @@ private theorem tara_nonsplit_rank_bound {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hpb : p * b ≤ b + 4 := by omega
   have h3b : 3 * b ≤ p * b := Nat.mul_le_mul_right b hp3
   omega
-
-private theorem tara_sum_eq_length (ds : List ℕ) (h : ∀ x ∈ ds, x = 1) :
-    ds.sum = ds.length := by
-  induction ds with
-  | nil => simp
-  | cons x xs ih =>
-    have hx : x = 1 := h x (by simp)
-    have hxs : ∀ y ∈ xs, y = 1 := fun y hy => h y (by simp [hy])
-    simp [hx, ih hxs, Nat.add_comm]
 
 private theorem tara_row_split_tagA {p : ℕ} {tJ tX : LargeEvenLieTag} {rJ nJ rX nX a : ℕ}
     {ds : List ℕ} (hJA : tJ = .A) (htX : tX = .A) (hpJ : p ∣ 2 ^ nJ - 1) (hJ2 : 2 ≤ rJ)
@@ -645,7 +638,7 @@ private theorem tara_rankTwo_of_primaryCount
     have : Finite K := hFin
     dsimp only at hKcard θ hAll g hgu hgl hcomm
     obtain ⟨hp2', hpk, hn1, hpq⟩ := raLin_arith (K := K) hp hKcard hpq2
-    have hn2 := raLin_two_le_n hp hn1 hpq2
+    have hn2 := two_le_of_dvd_two_pow_sub_one hp hn1 hpq2
     have hN5 : 5 ≤ rX + 1 := by
       have hle : p ≤ rX + 1 := Nat.le_of_dvd (by omega) hpN
       omega

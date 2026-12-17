@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Lem62
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Closed3
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L510Stmt
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Lem510
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -74,13 +77,13 @@ theorem prop_5_9_r1 (hIG : IG_15_16_ext) (hQ : Q_DSD) : Prop5_9_r1 := by
   have hz2 := h.z_sq
   have hz1 := h.z_ne
   have haS : a ∈ S := haQ.1
-  have ha2' : a * a = 1 := R1.sq_one_of_orderOf_two ha2
-  have ha1 : a ≠ 1 := ne_one_of_orderOf_eq_two ha2
+  have ha2' : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two ha2
+  have ha1 : a ≠ 1 := fendel_ne_one ha2
   have hz' : ∀ s ∈ S, s * z * s⁻¹ = z := fun s hs => by
     rw [← h.z_cent hs]; group
   have hidx := relIndex_centralizer_le_two hz' hz2 hz1 hu₀n
   obtain ⟨x, hxC, hxQ0, -⟩ := hIG G (Cz z) S (S ⊓ centralizer ({u₀} : Set G)) (Oz z) a h.sylow
-    inf_le_left hidx (TwoThin.pPrimeCoreOf_le (Cz z)) (fun y hy n hn => Oz_conj hy hn)
+    inf_le_left hidx (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z)) (fun y hy n hn => Oz_conj hy hn)
     card_Oz_odd haS ha2 hcomm
   have hxn : x ∈ normalizer (K : Set G) := h.normalizes_K hxC
   have hxin : x⁻¹ ∈ normalizer (K : Set G) := (normalizer (K : Set G)).inv_mem hxn
@@ -128,14 +131,14 @@ theorem lemma_5_10_r1 (h46 : Prop4_6) (hf : IVK_fAut_r1) (hq : TwoGroup_coset_sq
   have hbbQ : b * b ∈ Qof S K := ⟨S.mul_mem hbS hbS, hbbc⟩
   have hbQ : b ∉ Qof S K := fun hmem => hnb hmem.2
   have hb_norm : b ∈ normalizer ((Qof S K : Subgroup G) : Set G) :=
-    M.mem_normalizer_of_both (fun q hq => conj_mem_Qof hbS hbn hq) (fun q hq => by
+    mem_normalizer_of_both (fun q hq => conj_mem_Qof hbS hbn hq) (fun q hq => by
       have := conj_mem_Qof (S.inv_mem hbS) ((normalizer (K : Set G)).inv_mem hbn) hq
       simpa using this)
   set X : Subgroup G := Qof S K ⊔ zpowers b with hX
   have hXS : X ≤ S := sup_le inf_le_left (zpowers_le.2 hbS)
   have hXp : IsPGroup 2 ↥X := h.S_pgroup.to_le hXS
   have hQX : Qof S K ≤ X := le_sup_left
-  have hbX : b ∈ X := mem_sup_right (mem_zpowers b)
+  have hbX : b ∈ X := Subgroup.mem_sup_right (mem_zpowers b)
   have hcov : ∀ x ∈ X, x ∈ Qof S K ∨ x * b⁻¹ ∈ Qof S K := fun x hx =>
     mem_or_mul_inv_mem hb_norm hbbQ hx
   have hzQ : z ∈ Qof S K := h.z_mem_Q
@@ -148,7 +151,7 @@ theorem lemma_5_10_r1 (h46 : Prop4_6) (hf : IVK_fAut_r1) (hq : TwoGroup_coset_sq
   · obtain ⟨u, huX, huQ, hu2⟩ := hcase
     have hub : u * b⁻¹ ∈ Qof S K := (hcov u huX).resolve_left huQ
     have hu1 : u ≠ 1 := fun e => huQ (e ▸ Subgroup.one_mem _)
-    exact ⟨u, hXS huX, orderOf_eq_two_of_mul_self_eq_one hu2 hu1,
+    exact ⟨u, hXS huX, orderOf_eq_two' hu2 hu1,
       inducesFAut_of_mul_cSec hfb hub.2, fun hc => huQ ⟨hXS huX, hc⟩⟩
   · push Not at hcase
     have huniq : ∀ u ∈ X, u * u = 1 → u = 1 ∨ u = z := by
@@ -190,6 +193,6 @@ theorem lemma_5_10_r1 (h46 : Prop4_6) (hf : IVK_fAut_r1) (hq : TwoGroup_coset_sq
         · have : y * t * t⁻¹ = y := by group
           rw [this]; exact le_innSub K hyP.2
       have ha1 : y * t ≠ 1 := fun e => hancs (e ▸ (cSec K).one_mem)
-      exact ⟨y * t, S.mul_mem hyP.1 htS, orderOf_eq_two_of_mul_self_eq_one ha2 ha1, hFA, hancs⟩
+      exact ⟨y * t, S.mul_mem hyP.1 htS, orderOf_eq_two' ha2 ha1, hFA, hancs⟩
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec6

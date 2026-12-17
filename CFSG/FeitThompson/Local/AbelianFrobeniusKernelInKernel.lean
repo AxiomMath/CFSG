@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 public import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
 public import CFSG.FeitThompson.Local.ComplementFixedFreeSpecialization
 public import CFSG.FeitThompson.OddOrder.FrobeniusKernelContainsCentralizers
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -41,7 +42,7 @@ theorem le_of_isMulCommutative_of_coprime_natCard [Finite L] [Group.IsSolvable L
     have hcardA : Nat.card ↥A = Nat.card U * Nat.card B := by
       have hcoe : ((A : Subgroup L) : Set L) = (U : Set L) * (B : Set L) :=
         Subgroup.coe_mul_of_right_le_normalizer_left U B hBU
-      have h1 := natCard_mul_mul_natCard_inf U B
+      have h1 := card_setMul_mul_card_inf U B
       rw [disjoint_iff.1 hUB, Subgroup.card_bot, mul_one] at h1
       rw [← h1, ← hcoe, SetLike.coe_sort_coe]
     have hAnorm : A ≤ normalizer (U : Set L) := sup_le U.le_normalizer hBU

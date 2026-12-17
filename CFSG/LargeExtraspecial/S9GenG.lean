@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S9One
 public import CFSG.LargeExtraspecial.S9Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -114,12 +117,12 @@ theorem false_of_fix_clSub_inf_Wt (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     comm_mem_zpowers_of_fix H C ht ht1 hVQ hτM hτV hτP hl
   have hcl : ∀ l ∈ S.Lbar g, (x * t * x⁻¹) * l = l * (x * t * x⁻¹) := by
     intro l hl
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt (hc l hl) with h1 | h1
+    rcases mem_zpowers_involution htt (hc l hl) with h1 | h1
     · calc (x * t * x⁻¹) * l = ((x * t * x⁻¹) * l * (x * t * x⁻¹)⁻¹ * l⁻¹) * l *
           (x * t * x⁻¹) := by group
         _ = l * (x * t * x⁻¹) := by rw [h1, one_mul]
     · exfalso
-      have hlt : l * t = t * l := Lbar_comm S haQ hl ht
+      have hlt : l * t = t * l := Setting.Lbar_comm S haQ hl ht
       refine not_conj_mul_t_of_inf_eq_bot H C ht ht1 hVQ hinf hτV (y := l⁻¹) ?_
       calc l⁻¹ * (x * t * x⁻¹) * l⁻¹⁻¹ =
           l⁻¹ * ((x * t * x⁻¹) * l * (x * t * x⁻¹)⁻¹ * l⁻¹) * l * (x * t * x⁻¹) := by group
@@ -134,12 +137,12 @@ theorem false_of_fix_clSub_inf_Wt (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     by_contra hna
     apply hτ1
     refine C.faithful _ hτL fun v hv => ?_
-    rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' haQ hv hτL) with h0 | h0
+    rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hv hτL) with h0 | h0
     · exact sub_eq_zero.mp h0
     · exact absurd (h0 ▸ sub_mem_commSpace _ v) hna
   have hmem : S.cl (g * S.z * g⁻¹) ∈
       Vt S g t ⊓ commSpace ((x * t * x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) := ⟨cl_a_mem_Vt ht, haV⟩
   rw [hinf, Submodule.mem_bot] at hmem
-  exact cl_conj_z_ne_zero S haQ H.conj_ne hmem
+  exact Setting.cl_conj_z_ne_zero S haQ H.conj_ne hmem
 
 end CFSG.LargeExtraspecial.S9

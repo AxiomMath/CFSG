@@ -26,7 +26,7 @@ theorem s21_12aFR34F2SigExc_core {G : Type} [Group G] [Finite G]
     fun _ _ _ => trivial
   have hBN : c.B0 ≤ normalizer (L : Set G) :=
     uc22s2114_B0_le_normalizer hs.s21_5 hH (c.mono hCh) hL
-  exact uc22s2112r34_false_exc CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  exact uc22s2112r34_false_exc CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     (UC6S846.sigmaStd_dataOfSetup4 hS hU S) hH c (hs.hn3 hH (c.mono hCh)) hL hBN hfaith hp hp2
     hp7 hX hno
 

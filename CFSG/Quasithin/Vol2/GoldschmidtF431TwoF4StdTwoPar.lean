@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Simple
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4Yam
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelLevi
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -21,23 +22,6 @@ set_option linter.unusedSectionVars false
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem normalizer_eq_of_isCoatom [IsSimpleGroup G] {P : Subgroup G} (hc : IsCoatom P)
-    (hne : P ≠ ⊥) : Subgroup.normalizer (P : Set G) = P := by
-  rcases hc.le_iff.1 (Subgroup.le_normalizer (H := P)) with h | h
-  · exfalso
-    have hn : P.Normal := Subgroup.normalizer_eq_top_iff.1 h
-    rcases hn.eq_bot_or_eq_top with h0 | h1
-    · exact hne h0
-    · exact hc.1 h1
-  · exact h
-
-theorem mem_normalizer_of_conj_mem_autStab {P : Subgroup G} {x : G}
-    (h : MulAut.conj x ∈ autStab P) : x ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have := h y
-  rwa [MulAut.conj_apply] at this
 
 end Generic
 
@@ -138,10 +122,10 @@ theorem exists_of_autStab_Pg (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
       simpa using this
   refine ⟨x, Subgroup.mem_inf.2 ⟨?_, ?_⟩, σ, rfl⟩
   · rw [← normalizer_Pg_one ha hK]
-    exact mem_normalizer_of_conj_mem_autStab
+    exact Lift.mem_normalizer_of_autStab
       (hc _ (reeGammaFieldAut_mem_autStab_Pg_one hK σ) h1)
   · rw [← normalizer_Pg_zero ha hK]
-    exact mem_normalizer_of_conj_mem_autStab
+    exact Lift.mem_normalizer_of_autStab
       (hc _ (reeGammaFieldAut_mem_autStab_Pg_zero hK σ) h0)
 
 end Model

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G2UAdjoint
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import Certificates.Certificate12042
+import Certificates.Kernel.Misc.Coset.C12042
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.LieType.Multipliers.G23
 
 open CFSG.Blueprint.Chevalley CFSG.Quasithin.G2U CFSG.Sporadic.He.Native CFSG.CosetTable
   CFSG.Sporadic.Bridge.TwoGen
-
-theorem model_facts :
-    toMat 3 14 aArr * toMat 3 14 aArr = 1 ∧ toMat 3 14 bArr * toMat 3 14 bInvArr = 1 ∧
-      (∀ r ∈ rels, toMat 3 14 (wordArr r) = 1) ∧
-      (∀ j, toMat 3 14 (wordArr (genWord j)) = rootMat j) ∧
-      ∀ i, toMat 3 14 (wordArr (commWords (pairs i))) = toMat 3 14 (letterArr (i, true)) :=
-  Certificates.certificate12042.1
-
-theorem card_le :
-    Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 4245696 :=
-  Certificates.certificate12042.2
-
-theorem toMat_arrOf (M : Matrix (Fin 14) (Fin 14) (ZMod 3)) : toMat 3 14 (arrOf M) = M := by
-  ext i j
-  rw [toMat_apply, arrOf, getElem!_ofFn _ i.isLt, getElem!_ofFn _ j.isLt]
-  exact ZMod.natCast_zmod_val _
 
 theorem rootMat_cube : ∀ j, rootMat j * (rootMat j * rootMat j) = 1 := by
   decide +kernel
@@ -92,7 +77,7 @@ theorem val_matHom_prod (js : List (Fin 4)) :
   | cons j js ih =>
     rw [List.map_cons, List.prod_cons, map_mul, Units.val_mul, ih, matHom_rootElt]
     change _ = toMat 3 14 (mulM 3 14 (rootArr j) (rootProd js))
-    rw [toMat_mulM, rootArr, toMat_arrOf]
+    rw [toMat_mulM, rootArr, CertificateChecks.KernelMiscCoset.C12042.toMat_arrOf]
     rfl
 
 noncomputable def aElt : adjointGroup .G2 K := (aWord.map (rootElt σ)).prod
@@ -104,7 +89,7 @@ noncomputable def gens (i : Fin 2) : adjointGroup .G2 K := img2 (aElt σ) (bElt 
 theorem val_matHom_letter (l : Fin 2 × Bool) :
     ((matHom σ (cond l.2 (gens σ l.1) (gens σ l.1)⁻¹) : GL (Fin 14) (ZMod 3)) :
       Matrix (Fin 14) (Fin 14) (ZMod 3)) = toMat 3 14 (letterArr l) := by
-  obtain ⟨h1, h2, -⟩ := model_facts
+  obtain ⟨h1, h2, -⟩ := CertificateChecks.KernelMiscCoset.C12042.model_facts
   have ha : ((matHom σ (aElt σ) : GL (Fin 14) (ZMod 3)) : Matrix (Fin 14) (Fin 14) (ZMod 3)) =
       toMat 3 14 aArr := val_matHom_prod σ aWord
   have hb : ((matHom σ (bElt σ) : GL (Fin 14) (ZMod 3)) : Matrix (Fin 14) (Fin 14) (ZMod 3)) =
@@ -148,15 +133,15 @@ theorem lift_gens_rels :
     ∀ r ∈ wordSet rels, FreeGroup.lift (gens σ) r = 1 := by
   intro r hr
   obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
-  exact lift_gens_eq_of_toMat σ (by rw [model_facts.2.2.1 w hw, map_one, Units.val_one])
+  exact lift_gens_eq_of_toMat σ (by rw [CertificateChecks.KernelMiscCoset.C12042.model_facts.2.2.1 w hw, map_one, Units.val_one])
 
 theorem lift_gens_commWords (i : Fin 2) :
     FreeGroup.lift (gens σ) (FreeGroup.mk (commWords (pairs i))) = gens σ i :=
-  lift_gens_eq_of_toMat σ (by rw [model_facts.2.2.2.2 i, ← val_matHom_letter σ (i, true)]; rfl)
+  lift_gens_eq_of_toMat σ (by rw [CertificateChecks.KernelMiscCoset.C12042.model_facts.2.2.2.2 i, ← val_matHom_letter σ (i, true)]; rfl)
 
 theorem lift_gens_genWord (j : Fin 4) :
     FreeGroup.lift (gens σ) (FreeGroup.mk (genWord j)) = rootElt σ j :=
-  lift_gens_eq_of_toMat σ (by rw [model_facts.2.2.2.1 j, matHom_rootElt]; rfl)
+  lift_gens_eq_of_toMat σ (by rw [CertificateChecks.KernelMiscCoset.C12042.model_facts.2.2.2.1 j, matHom_rootElt]; rfl)
 
 theorem closure_range_gens :
     Subgroup.closure (Set.range (gens σ)) = ⊤ := by
@@ -199,7 +184,7 @@ theorem card_adjointGroup_G2_eq (hK : Nat.card K = 3) :
 
 theorem isPresentation (hK : Nat.card K = 3) :
     IsPresentation (gens σ) (wordSet rels) := by
-  obtain ⟨hfin, hle⟩ := card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C12042.card_le
   exact IsPresentation.of_card_le (lift_gens_rels σ) (closure_range_gens σ)
     (hle.trans (by rw [card_adjointGroup_G2_eq hK]))
 

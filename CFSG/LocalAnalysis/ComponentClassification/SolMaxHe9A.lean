@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9K
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHe11Rec
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFHeM
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -83,7 +85,7 @@ theorem le_of_held_pump
       exact absurd hF4 (by norm_num)
     · exact h
   have hFO : F.subgroupOf N ⊓ O = ⊥ := by
-    refine inf_eq_bot_of_two_odd ?_ (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
+    refine RankThree.OddKernel.inf_eq_bot_of_odd ?_ (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
     exact hF2.of_equiv (subgroupOfEquivOfLe hFN).symm
   have hLne : L ≠ ⊥ := by
     intro h
@@ -180,7 +182,7 @@ theorem le_of_held_pump
       change (y : X) * f * (y : X)⁻¹ = _
       simp
     rw [h4]
-    exact mul_mem (mem_sup_left hf') (mem_sup_right ⟨_, h3, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hf') (Subgroup.mem_sup_right ⟨_, h3, rfl⟩)
   have hYtop : Y = ⊤ := by
     rw [eq_top_iff, ← hgen]
     exact sup_le hLY hNFY

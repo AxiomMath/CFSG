@@ -3,21 +3,14 @@ module
 public import CFSG.Certificates.Kernel.KDense.Sound
 public import CFSG.Certificates.Kernel.BenesSound
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KC.KDense.SortAux
 
 open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.Benes CFSG.KC.KDense.InitAux
-
-theorem dm {M a r : ℕ} (hr : r < M) : (M * a + r) / M = a ∧ (M * a + r) % M = r := by
-  have hM : 0 < M := by omega
-  constructor
-  · rw [Nat.add_comm, Nat.add_mul_div_left _ _ hM, Nat.div_eq_of_lt hr, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
-
-theorem testBit_ones (W q : ℕ) : (ones W).testBit q = decide (q < W) := by
-  rw [Benes.ones_eq, Nat.testBit_two_pow_sub_one]
 
 @[expose] noncomputable def rawStep (rec h j x : ℕ) : ℕ :=
   (fun g => (fun lo => Nat.lor (Nat.land x lo)
@@ -40,7 +33,7 @@ theorem rawInv_zero {RAW rec h off : ℕ} (hrec : 0 < rec) :
   intro q
   have hm := testBit_mul_div (W := rec * 2 ^ h) (L := rec) (n := 2 ^ h) (c := 1) hrec rfl
     (Nat.one_lt_two_pow (by omega)) q
-  rw [Nat.one_mul, InitAux.testBit_one] at hm
+  rw [Nat.one_mul, testBit_one'] at hm
   simp only [nland, nshr, nmul, ndiv, Benes.ones_eq, Nat.testBit_and, Nat.testBit_shiftRight, hm,
     pow_zero, Nat.mul_one, Nat.sub_zero, Nat.one_mul]
   have e := Nat.div_add_mod q rec
@@ -131,7 +124,7 @@ theorem rawInv_succ {rec h j : ℕ} {T : ℕ → Bool} {x : ℕ} (hrec : 0 < rec
   rcases Nat.lt_or_ge β G with h1 | h1
   ·
     have e : 2 * L * a + β = L * (2 * a) + β := by ring
-    obtain ⟨d1, m1⟩ := dm (M := L) (a := 2 * a) (r := β) (by omega)
+    obtain ⟨d1, m1⟩ := KS.Ord.dm_eq (d := L) (i := 2 * a) (j := β) (by omega)
     have hxq := hX (L * (2 * a) + β)
     rw [d1, m1, ← e] at hxq
     rw [hxq]
@@ -150,7 +143,7 @@ theorem rawInv_succ {rec h j : ℕ} {T : ℕ → Bool} {x : ℕ} (hrec : 0 < rec
             omega
           omega
         have hn : ¬ (2 * L + β - G < G) := by omega
-        rw [e2, (dm (a := a - 1) (by omega : 2 * L + β - G < 2 * L)).2, decide_eq_false hn]
+        rw [e2, (KS.Ord.dm_eq (i := a - 1) (by omega : 2 * L + β - G < 2 * L)).2, decide_eq_false hn]
         simp
     rw [hsec, Bool.and_false, Bool.or_false]
     have e3 : G * (2 * a) + β = 2 * G * a + β := by ring
@@ -167,13 +160,13 @@ theorem rawInv_succ {rec h j : ℕ} {T : ℕ → Bool} {x : ℕ} (hrec : 0 < rec
     ·
       have hL3 : L * (2 * a + 1) = 2 * L * a + L := by ring
       have e : L - G + (2 * L * a + β) = L * (2 * a + 1) + (β - G) := by omega
-      obtain ⟨d1, m1⟩ := dm (M := L) (a := 2 * a + 1) (r := β - G) (by omega)
+      obtain ⟨d1, m1⟩ := KS.Ord.dm_eq (d := L) (i := 2 * a + 1) (j := β - G) (by omega)
       have hxt := hX (L - G + (2 * L * a + β))
       rw [e, d1, m1] at hxt
       rw [e, hxt]
       have e2 : L * (2 * a + 1) + (β - G) - L = 2 * L * a + (β - G) := by omega
       have hβG : β - G < 2 * L := by omega
-      rw [e2, (dm (a := a) hβG).2]
+      rw [e2, (KS.Ord.dm_eq (i := a) hβG).2]
       simp only [hr1 (β - G) hβG]
       have e3 : G * (2 * a + 1) + (β - G) = 2 * G * a + β := by
         have : G * (2 * a + 1) = 2 * G * a + G := by ring
@@ -189,7 +182,7 @@ theorem rawInv_succ {rec h j : ℕ} {T : ℕ → Bool} {x : ℕ} (hrec : 0 < rec
       rw [decide_eq_false hn2]
       have e2 : L - G + (2 * L * a + β) - L = 2 * L * a + (β - G) := by omega
       have hn3 : ¬ (β - G < G) := by omega
-      rw [e2, (dm (a := a) (by omega : β - G < 2 * L)).2, decide_eq_false hn3]
+      rw [e2, (KS.Ord.dm_eq (i := a) (by omega : β - G < 2 * L)).2, decide_eq_false hn3]
       simp
 
 theorem testBit_rawPlane {RAW rec n h b : ℕ} (hrec : 0 < rec) (hn : n = 2 ^ h) (q : ℕ) :
@@ -236,23 +229,6 @@ theorem lexV_congr (D : ℕ → ℕ → ℕ) (B : ℕ) {r r' : ℕ} :
   | n + 1, h => by
     rw [lexV, lexV, lexV_congr D B n (fun j hj => h j (by omega)), h n (by omega)]
 
-theorem digit_lt_iff {a a' d d' B : ℕ} (hd : d < B) (hd' : d' < B) :
-    a * B + d < a' * B + d' ↔ a < a' ∨ (a = a' ∧ d < d') := by
-  constructor
-  · intro h
-    rcases Nat.lt_trichotomy a a' with h1 | h1 | h1
-    · exact Or.inl h1
-    · subst h1
-      exact Or.inr ⟨rfl, by omega⟩
-    · have : (a' + 1) * B ≤ a * B := Nat.mul_le_mul_right _ h1
-      rw [Nat.succ_mul] at this
-      omega
-  · rintro (h | ⟨rfl, h⟩)
-    · have : (a + 1) * B ≤ a' * B := Nat.mul_le_mul_right _ h
-      rw [Nat.succ_mul] at this
-      omega
-    · omega
-
 theorem digit_eq_iff {a a' d d' B : ℕ} (hd : d < B) (hd' : d' < B) :
     a * B + d = a' * B + d' ↔ a = a' ∧ d = d' := by
   constructor
@@ -260,8 +236,8 @@ theorem digit_eq_iff {a a' d d' B : ℕ} (hd : d < B) (hd' : d' < B) :
     have h1 := congrArg (· / B) h
     have h2 := congrArg (· % B) h
     simp only [Nat.mul_comm _ B] at h1 h2
-    rw [(dm hd).1, (dm hd').1] at h1
-    rw [(dm hd).2, (dm hd').2] at h2
+    rw [(KS.Ord.dm_eq hd).1, (KS.Ord.dm_eq hd').1] at h1
+    rw [(KS.Ord.dm_eq hd).2, (KS.Ord.dm_eq hd').2] at h2
     exact ⟨h1, h2⟩
   · rintro ⟨rfl, rfl⟩
     rfl
@@ -280,7 +256,7 @@ theorem lex_inv {M B N : ℕ} (D : ℕ → ℕ → ℕ) (hD : ∀ j < N, ∀ r, 
     obtain ⟨ih1, ih2⟩ := lex_inv D hD st h0 hs n (by omega) r hr
     obtain ⟨e1, e2⟩ := hs n (by omega) r hr
     rw [e1, e2, ih1, ih2]
-    have hl := digit_lt_iff (a := lexV D B n r) (a' := lexV D B n (r + 1))
+    have hl := Nat.mul_add_lt_iff_of_lt (a := lexV D B n r) (b := lexV D B n (r + 1))
       (hD n (by omega) r) (hD n (by omega) (r + 1))
     have he := digit_eq_iff (a := lexV D B n r) (a' := lexV D B n (r + 1))
       (hD n (by omega) r) (hD n (by omega) (r + 1))
@@ -310,11 +286,9 @@ theorem lexV_inj {N : ℕ} {f : ℕ → ℕ} (h : ∀ r, r + 1 < N → f r < f (
     rw [show r' + (r - r' - 1) + 1 = r by omega, e] at this
     exact absurd this (lt_irrefl _)
 
-theorem SX_pow : SX = 2 ^ 17 := rfl
-
 theorem testBit_netP1 {N : ℕ} (hN : netOK 17 N = true) (x : ℕ) {r : ℕ} (hr : r < SX) :
     (netP SX 17 1 N x).testBit r = x.testBit (benesPerm 17 N r) := by
-  have := (testBit_netP (n := 1) SX_pow hN x).1 0 Nat.zero_lt_one r hr
+  have := (testBit_netP (n := 1) KStep.PermAux.SX_eq hN x).1 0 Nat.zero_lt_one r hr
   simpa using this
 
 theorem validX_perm {N : ℕ} (hN : netOK 17 N = true) (hV : netP SX 17 1 N validX = ones 98280)
@@ -323,12 +297,12 @@ theorem validX_perm {N : ℕ} (hN : netOK 17 N = true) (hV : netP SX 17 1 N vali
   have hv := stagesValid_of_netOK hN
   have hx : xposK q < 2 ^ 17 := by
     have := xposK_lt' hq
-    rwa [SX_pow] at this
+    rwa [KStep.PermAux.SX_eq] at this
   have hr := benesInv_lt hv hx
   have e := benesPerm_benesInv hv (xposK q)
   refine ⟨?_, e⟩
-  have h1 := testBit_netP1 hN validX (r := benesInv 17 N (xposK q)) (by rw [SX_pow]; exact hr)
-  rw [hV, e, xposK_mem hq, testBit_ones] at h1
+  have h1 := testBit_netP1 hN validX (r := benesInv 17 N (xposK q)) (by rw [KStep.PermAux.SX_eq]; exact hr)
+  rw [hV, e, xposK_mem hq, InitAux.testBit_ones'] at h1
   exact of_decide_eq_true h1
 
 end CFSG.KC.KDense.SortAux

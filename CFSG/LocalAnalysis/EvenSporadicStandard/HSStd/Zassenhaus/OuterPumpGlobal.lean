@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpChainBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Section
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,22 +13,6 @@ open Subgroup CFSG.EvenSporadicStandard.HSStd CFSG.Blueprint CFSG.Blueprint.Nati
 section Card
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_zpowers_involution {t x : G} (ht : orderOf t = 2) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have h := zpow_mod_orderOf t k
-  rw [ht] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h]
-    have : k % ((2 : ℕ) : ℤ) = 0 := by exact_mod_cast h0
-    rw [this, zpow_zero]
-  · right
-    rw [← h]
-    have : k % ((2 : ℕ) : ℤ) = 1 := by exact_mod_cast h1
-    rw [this, zpow_one]
 
 omit [Finite G] in
 theorem card_sup_zpowers_involution (L : Subgroup G) {t : G} (ht : t ∈ centralizer (L : Set G))
@@ -63,7 +48,7 @@ theorem card_sup_zpowers_involution (L : Subgroup G) {t : G} (ht : t ∈ central
     intro x hx
     rw [mem_subgroupOf, hB, mem_subgroupOf] at hx
     have hxL : ((x : J) : G) ∈ L := x.2
-    rcases mem_zpowers_involution ht2 hx with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hx with h0 | h0
     · rw [mem_bot]
       apply Subtype.ext
       apply Subtype.ext

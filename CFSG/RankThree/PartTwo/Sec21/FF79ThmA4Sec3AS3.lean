@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec21.FF79Sec3AS1
 import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3AS2
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterInversion
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,17 +21,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D S : Subgroup G}
-
-theorem mem_nor_zpowers_of_comm {g : G} (hg : g * b = b * g) : g ∈ Nor (Subgroup.zpowers b) :=
-  L41.mem_nor_of_forall fun x hx => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [((Commute.zpow_right hg k).eq)]; group
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) k
-
-theorem mem_nor_sup_of {g : G} {H K : Subgroup G}
-    (hH : H ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom)
-    (hK : K ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom) : g ∈ Nor (H ⊔ K) :=
-  L41.mem_nor_of_forall fun y hy => by simpa using (sup_le hH hK) hy
 
 theorem comm_b_of_mem_J (h : FF79Sec34Pre4 b J B A P D) {d : G} (hd : d ∈ J) : d * b = b * d :=
   (Subgroup.mem_centralizer_iff.mp ((J_le h) hd) b rfl).symm
@@ -43,13 +35,13 @@ theorem exists_S (h : FF79Sec34Pre4 b J B A P D) (hodd : Odd (Nat.card (CenS A))
     exact hodd.mul (by decide)
   have hDM : D ≤ Subgroup.normalizer ((CenS A ⊔ Subgroup.zpowers b : Subgroup G) : Set G) :=
     fun d hd => mem_nor_sup (mem_nor_cenS (h.DA hd))
-      (mem_nor_zpowers_of_comm (comm_b_of_mem_J h (h.DJ hd)))
+      (AS.mem_nor_zpowers_of_comm (comm_b_of_mem_J h (h.DJ hd)))
   have hPM : P ≤ CenS A ⊔ Subgroup.zpowers b := by
     rw [h.hP]
     exact sup_le le_sup_right ((A_le_cenS h).trans le_sup_left)
   have hDP : D ≤ Subgroup.normalizer (P : Set G) := fun d hd => by
     rw [h.hP]
-    exact mem_nor_sup (mem_nor_zpowers_of_comm (comm_b_of_mem_J h (h.DJ hd))) (h.DA hd)
+    exact mem_nor_sup (AS.mem_nor_zpowers_of_comm (comm_b_of_mem_J h (h.DJ hd))) (h.DA hd)
   have hD2 : IsPGroup 2 D := IsPGroup.of_card (n := 3) (by rw [h.D8.1]; norm_num)
   obtain ⟨S, hS, hPS, hDS⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     Nat.prime_two Nat.prime_three hD2 hM2 hDM hPM h.sylP.2.1 hDP
@@ -100,7 +92,7 @@ theorem card_facts : Nat.card S = 3 ^ ((Nat.card (CenS A)).factorization 3 + 1) 
     card_sup_zpowers (ord_b c.pre) (mem_nor_cenS c.pre.bA) (b_not_cenS c.pre)
   have hS : Nat.card S = 3 ^ ((Nat.card (CenS A)).factorization 3 + 1) := by
     rw [L41.isSylowOf_card_p c.sylS, hM, Nat.factorization_mul Nat.card_pos.ne' (by norm_num),
-      Finsupp.add_apply]
+      add_apply]
     simp [Nat.Prime.factorization Nat.prime_three]
   refine ⟨hS, ?_⟩
   set v := (Nat.card (CenS A)).factorization 3 with hv
@@ -170,7 +162,7 @@ theorem z_inv_As {s : G} (hs : s ∈ c.As) : (z : G) * s * (z : G)⁻¹ = s⁻¹
     (z_sq c.pre c.odd hz hz1) (fun q hq => ?_) (fun q hq hfix => ?_) s hs
   · exact (Subgroup.mem_normalizer_iff.mp (c.D_nor_As z.2) q).mp hq
   · have hq' : q ∈ c.As ⊓ Cen (z : G) := ⟨hq, Subgroup.mem_centralizer_iff.mpr fun y hy => by
-      rw [Set.mem_singleton_iff] at hy; subst hy; exact (comm_of_conj hfix).symm⟩
+      rw [Set.mem_singleton_iff] at hy; subst hy; exact (mul_comm_of_conj_eq hfix).symm⟩
     rw [c.fix_trivial hz hz1] at hq'
     exact (Subgroup.mem_bot).mp hq'
 
@@ -200,7 +192,7 @@ theorem As_comm' {s t : G} (hs : s ∈ c.As) (ht : t ∈ c.As) : s * t = t * s :
 theorem P_inf_cenS : P ⊓ CenS A = A := by
   have hcP : Nat.card P = 3 * Nat.card A := by
     rw [c.pre.hP, sup_comm, card_sup_zpowers (ord_b c.pre) c.pre.bA (b_not_A c.pre), mul_comm]
-  rcases eq_or_eq_of_card_three_mul (le_inf c.A_le_P (A_le_cenS c.pre)) inf_le_left hcP with
+  rcases eq_or_eq_of_card_three (le_inf c.A_le_P (A_le_cenS c.pre)) inf_le_left hcP with
     e | e
   · exact e
   · exfalso
@@ -226,19 +218,19 @@ theorem charA {s : G} (hs : s ∈ c.As) : ⁅⁅s, b⁆, b⁆ = 1 ↔ s ∈ A :=
       rw [← Subgroup.mem_centralizer_iff.mp hsC a ha]; group
     have hsNB : s ∈ Nor B := by
       rw [← c.pre.supB]
-      refine mem_nor_sup_of ((Subgroup.zpowers_le).mpr ?_) fun x hx => ?_
+      refine AS.mem_nor_sup_of ((Subgroup.zpowers_le).mpr ?_) fun x hx => ?_
       · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [hsb, c.pre.supB]
         exact B.mul_mem hwB0.1 (b_mem_B c.pre)
       · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        rw [hsfix x (B0_le_A c.pre hx)]
+        rw [hsfix x (FF79Sec34Pre4.B0A c.pre hx)]
         exact Subgroup.mem_sup_right hx
     have hsNP : s ∈ Nor P := by
       rw [c.pre.hP]
-      refine mem_nor_sup_of ((Subgroup.zpowers_le).mpr ?_) fun x hx => ?_
+      refine AS.mem_nor_sup_of ((Subgroup.zpowers_le).mpr ?_) fun x hx => ?_
       · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [hsb]
-        exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (B0_le_A c.pre hwB0))
+        exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (FF79Sec34Pre4.B0A c.pre hwB0))
           (Subgroup.mem_sup_left (Subgroup.mem_zpowers b))
       · simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [hsfix x hx]

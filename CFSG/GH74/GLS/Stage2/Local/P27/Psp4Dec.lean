@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Mm
 public import CFSG.GH74.GLS.Stage2.Local.P27.Ps4Iface
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -118,11 +120,11 @@ theorem refl2_not_mem_Z (h : Canon S P₁ P₂ z t a a₀ b₀ M) (j : ℤ) :
 
 omit [Finite G] in
 theorem r_mem_R (h : Canon S P₁ P₂ z t a a₀ b₀ M) : a₀ * (t * a₀ * t⁻¹)⁻¹ ∈ P₁ ⊔ P₂ :=
-  mul_mem (mem_sup_left h.ha) (Subgroup.inv_mem _ (mem_sup_right h.a'_mem))
+  mul_mem (Subgroup.mem_sup_left h.ha) (Subgroup.inv_mem _ (Subgroup.mem_sup_right h.a'_mem))
 
 omit [Finite G] in
 theorem r2_mem_R (h : Canon S P₁ P₂ z t a a₀ b₀ M) : a₀ * (t * a₀ * t⁻¹) ∈ P₁ ⊔ P₂ :=
-  mul_mem (mem_sup_left h.ha) (mem_sup_right h.a'_mem)
+  mul_mem (Subgroup.mem_sup_left h.ha) (Subgroup.mem_sup_right h.a'_mem)
 
 omit [Finite G] in
 theorem refl1_not_mem_R (h : Canon S P₁ P₂ z t a a₀ b₀ M) (k : ℤ) :
@@ -140,7 +142,7 @@ theorem refl2_not_mem_R (h : Canon S P₁ P₂ z t a a₀ b₀ M) (j : ℤ) :
   apply h.data.t_not
   have hr2 : (a₀ * (t * a₀ * t⁻¹)) ^ j ∈ P₁ ⊔ P₂ := zpow_mem h.r2_mem_R j
   have hbb : b₀ * (t * b₀ * t⁻¹) ∈ P₁ ⊔ P₂ :=
-    mul_mem (mem_sup_left h.hb) (mem_sup_right h.b'_mem)
+    mul_mem (Subgroup.mem_sup_left h.hb) (Subgroup.mem_sup_right h.b'_mem)
   have h1 := mul_mem (Subgroup.inv_mem _ hr2) hmem
   rw [inv_mul_cancel_left] at h1
   have h2 := mul_mem (Subgroup.inv_mem _ hbb) h1
@@ -241,7 +243,7 @@ theorem r_zpow_mem_D1 (h : Canon S P₁ P₂ z t a a₀ b₀ M) (i : ℤ) :
 omit [Finite G] in
 theorem r2_zpow_mem_D2 (_h : Canon S P₁ P₂ z t a a₀ b₀ M) (i : ℤ) :
     (a₀ * (t * a₀ * t⁻¹)) ^ i ∈ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t :=
-  mem_sup_left (zpow_mem (mem_zpowers _) i)
+  Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) i)
 
 omit [Finite G] in
 theorem r_zpow_comm_a (h : Canon S P₁ P₂ z t a a₀ b₀ M) (i : ℤ) :
@@ -282,11 +284,6 @@ end Canon
 
 end Fin
 
-theorem sq2_aux {A B : G} (hAB : A * B = B * A) : (A * B) * (A * B) = (A * A) * (B * B) := by
-  calc (A * B) * (A * B) = A * (B * A) * B := by simp only [mul_assoc]
-    _ = A * (A * B) * B := by rw [← hAB]
-    _ = (A * A) * (B * B) := by simp only [mul_assoc]
-
 section Fin
 
 variable [Finite G]
@@ -321,7 +318,7 @@ theorem L_rot_inv (h : Canon S P₁ P₂ z t a a₀ b₀ M) (i j : ℤ)
     (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i = xx t a₀ M ∧ (a₀ * (t * a₀ * t⁻¹)) ^ j = xx t a₀ M * z := by
   have hA := h.r_zpow_mem_D1 i
   have hB := h.r2_zpow_mem_D2 j
-  rw [sq2_aux (h.D1D2_commute hA hB).eq] at hsq
+  rw [alg_sq (h.D1D2_commute hA hB).eq] at hsq
   have hu := h.unique_decomp (d₁ := (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i * (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i)
     (d₁' := 1) (d₂ := (a₀ * (t * a₀ * t⁻¹)) ^ j * (a₀ * (t * a₀ * t⁻¹)) ^ j) (d₂' := 1)
     (mul_mem hA hA) (one_mem _) (mul_mem hB hB) (one_mem _) (by rw [hsq, mul_one])
@@ -341,7 +338,7 @@ theorem L_ref_inv (h : Canon S P₁ P₂ z t a a₀ b₀ M) (i j : ℤ)
     (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i = 1 ∨ (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i = xx t a₀ M := by
   have hA := h.r_zpow_mem_D1 i
   have heD := h.dih2.refl_mem_D j
-  rw [sq2_aux (h.D1D2_commute hA heD).eq, h.dih2.refl_sq j, mul_one] at hsq
+  rw [alg_sq (h.D1D2_commute hA heD).eq, h.dih2.refl_sq j, mul_one] at hsq
   exact h.dih1.zpow_half hsq
 
 end Canon
@@ -358,7 +355,7 @@ variable {S P₁ P₂ : Subgroup G} {z t : G} {a : ℕ} {a₀ b₀ : G} {M : ℕ
 
 theorem xz_not_mem_Z (h : Canon S P₁ P₂ z t a a₀ b₀ M) : xx t a₀ M * z ∉ Zc (P₁ ⊔ P₂) z t := by
   intro hZ
-  have hR : xx t a₀ M * z ∈ P₁ ⊔ P₂ := mul_mem h.xx_mem_R (mem_sup_left h.data.z_mem₁)
+  have hR : xx t a₀ M * z ∈ P₁ ⊔ P₂ := mul_mem h.xx_mem_R (Subgroup.mem_sup_left h.data.z_mem₁)
   have := (h.data.mem_Zc_of_mem_R hR).1 hZ
   exact h.rel.dl1_M_ne_one (mul_right_cancel (this.trans (one_mul z).symm))
 
@@ -366,7 +363,7 @@ omit [Finite G] in
 theorem xz_mem_D2 (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
     xx t a₀ M * z ∈ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t := by
   rw [← h.dl2_M_eq]
-  exact mem_sup_left (pow_mem (mem_zpowers _) M)
+  exact Subgroup.mem_sup_left (pow_mem (mem_zpowers _) M)
 
 omit [Finite G] in
 theorem z_eq_x_xz (h : Canon S P₁ P₂ z t a a₀ b₀ M) : xx t a₀ M * (xx t a₀ M * z) = z := by
@@ -376,7 +373,7 @@ omit [Finite G] in
 theorem z_mem_K (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
     z ∈ D1 a₀ (t * a₀ * t⁻¹) t ⊔ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t := by
   rw [← h.z_eq_x_xz]
-  exact mul_mem (mem_sup_left h.xx_mem_D1) (mem_sup_right h.xz_mem_D2)
+  exact mul_mem (Subgroup.mem_sup_left h.xx_mem_D1) (Subgroup.mem_sup_right h.xz_mem_D2)
 
 omit [Finite G] in
 theorem a_mul_not_K (h : Canon S P₁ P₂ z t a a₀ b₀ M) {k κ : G}
@@ -441,7 +438,7 @@ omit [Finite G] in
 theorem refl1_ne_z (h : Canon S P₁ P₂ z t a a₀ b₀ M) (k : ℤ) :
     (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ k * t ≠ z := by
   intro e
-  exact h.refl1_not_mem_R k (by rw [e]; exact mem_sup_left h.data.z_mem₁)
+  exact h.refl1_not_mem_R k (by rw [e]; exact Subgroup.mem_sup_left h.data.z_mem₁)
 
 omit [Finite G] in
 theorem no_inv_E3_rot (h : Canon S P₁ P₂ z t a a₀ b₀ M) (i j : ℤ) :
@@ -532,19 +529,19 @@ theorem N_class_eq (h : Canon S P₁ P₂ z t a a₀ b₀ M) {s : G} (hs : s ∈
       have heS : (a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t) ∈ S :=
         h.D2_le_S (h.dih2.refl_mem_D j)
       have hρe := hd.mul_mem_R_of_not_mem hρS heS (h.refl1_not_mem_R i) (h.refl2_not_mem_R j)
-      have hsR := mul_mem hρe (mem_sup_left h.ha)
+      have hsR := mul_mem hρe (Subgroup.mem_sup_left h.ha)
       have hxsR := mul_mem h.xx_mem_R hsR
       have hK : (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i * t *
           ((a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t)) ∈
           D1 a₀ (t * a₀ * t⁻¹) t ⊔ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t :=
-        mul_mem (mem_sup_left (h.refl_mem_D1 i)) (mem_sup_right (h.dih2.refl_mem_D j))
+        mul_mem (Subgroup.mem_sup_left (h.refl_mem_D1 i)) (Subgroup.mem_sup_right (h.dih2.refl_mem_D j))
       have hne1 : (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i * t *
           ((a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t)) * a₀ ≠ z :=
         fun e => h.a_mul_not_K hK h.z_mem_K e
       have hne2 : xx t a₀ M * ((a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i * t *
           ((a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t)) * a₀) ≠ z := by
         intro e
-        refine h.a_mul_not_K (mul_mem (mem_sup_left h.xx_mem_D1) hK) h.z_mem_K ?_
+        refine h.a_mul_not_K (mul_mem (Subgroup.mem_sup_left h.xx_mem_D1) hK) h.z_mem_K ?_
         rw [mul_assoc]
         exact e
       exact iff_of_false (fun hZ => hne1 ((hd.mem_Zc_of_mem_R hsR).1 hZ))
@@ -624,7 +621,7 @@ theorem center_D1 (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
         exact zpow_mem h.xx_mem_D1 k
       have := (h.dih1.central_iff hM hgD).2
-      rcases (mem_zpowers_of_sq h.xx_sq).1 hg with e | e
+      rcases (mem_zpowers_iff_of_sq h.xx_sq).1 hg with e | e
       · exact (this (Or.inl e)) d hd
       · exact (this (Or.inr e)) d hd
 

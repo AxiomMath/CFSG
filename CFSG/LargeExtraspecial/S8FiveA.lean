@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3bEleven
 public import CFSG.LargeExtraspecial.S8Three
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,20 +18,6 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem apply_mem_clSub_of_apply_cl_eq (haQ : g * S.z * g⁻¹ ∈ S.QG)
-    (hne : g * S.z * g⁻¹ ≠ S.z) {x : S.O} (hxM : x ∈ S.Mbar)
-    (hxa : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹))
-    {v : S.Qt} (hv : v ∈ S.clSub (S.QG ⊓ S.Qa g)) :
-    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ S.clSub (S.QG ⊓ S.Qa g) := by
-  obtain ⟨k, rfl⟩ := MonoidHom.mem_range.mp hxM
-  have h1 := apply_mem_clSub_Qa_mul k hv
-  have hkQ : (k : G) * g * S.z * ((k : G) * g)⁻¹ ∈ S.QG := conj_mem_QG' S k.2 haQ
-  have e : S.QG ⊓ S.Qa ((k : G) * g) = S.QG ⊓ S.Qa g := by
-    refine QG_inf_Qa_eq_of_cl_eq haQ hne hkQ ?_
-    rw [← ρ_cl_conj_z S k haQ]
-    exact hxa
-  rwa [e] at h1
-
 theorem sub_mem_Vt_of_commute_Abar (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g)
     (hA : Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) *
@@ -43,7 +30,7 @@ theorem sub_mem_Vt_of_commute_Abar (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   have hza : (z : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) :=
     (mem_Nbar.mp hzN).2 _ (aV ht).2
   have hzv : (z : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ S.clSub (S.QG ⊓ S.Qa g) :=
-    apply_mem_clSub_of_apply_cl_eq haQ hne (Rbar_le_Mbar (Nbar_le_Rbar hzN)) hza hv
+    S6.apply_mem_clSub_of_fix haQ hne (Rbar_le_Mbar (Nbar_le_Rbar hzN)) hza hv
   have hmem : (z : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v ∈
       S.clSub (S.QG ⊓ S.Qa g) ⊓ fixSub S (S.Lbar g ⊓ Nbar S g t) := by
     refine ⟨(S.clSub (S.QG ⊓ S.Qa g)).sub_mem hzv hv, (mem_fixSub S).mpr fun α hα => ?_⟩
@@ -70,7 +57,7 @@ theorem exists_clSub_sub_eq (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t �
   refine (C.mul k).faithful t htk fun v hv => ?_
   have h1 := S.sub_mem_span_of_mem_clSub htk hv
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h1
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul] at hc
     exact (sub_eq_zero.mp hc.symm)
   · rw [one_smul] at hc

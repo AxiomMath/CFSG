@@ -71,7 +71,7 @@ theorem comm_mem_zpowers_of_rank_le_one (H : Hyp4 S g) [IsSimpleGroup (omegaGrou
       r * a * r⁻¹ * a⁻¹ = t ∨ r * a * r⁻¹ * a⁻¹ = c ∨ r * a * r⁻¹ * a⁻¹ = c * t) :
     ∀ a ∈ nqPre S g t (LinearMap.range ψ), r * a * r⁻¹ * a⁻¹ ∈ zpowers t := by
   have haQ := H.conj_mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   have hrn : ∀ n : Nbar S g t, r * n * r⁻¹ * (n : S.O)⁻¹ ∈ Nbar S g t := fun n =>
     mul_mem (conj_mem_Nbar_of_mem_Rbar haQ hrR n.2) (inv_mem n.2)
   have ht0 : nqMk (⟨t, htN⟩ : Nbar S g t) = 0 := (nqMk_eq_zero_iff _).mpr (mem_zpowers t)

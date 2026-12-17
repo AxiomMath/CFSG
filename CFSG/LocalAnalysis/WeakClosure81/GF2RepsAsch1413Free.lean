@@ -137,7 +137,7 @@ private lemma a1413Free_exists_of_fixed (hV : ∀ v : V, v ^ 2 = 1) {X : Subgrou
   have hprod_u : (∏ x ∈ (Finset.univ : Finset X).erase 1, (x : MulAut V) u) = u := by
     have h : (∏ x ∈ (Finset.univ : Finset X).erase 1, (x : MulAut V) u) * u = 1 := by
       rw [← hw_decomp, hw1]
-    exact mul_inv_eq_one.mp (by rw [inv_eq_self_of_sq hV u]; exact h)
+    exact mul_inv_eq_one.mp (by rw [Asc81c.Pf.inv_eq_self_of_sq hV u]; exact h)
   have hzv : z v = ∏ r ∈ R.erase 1, ((r⁻¹ : X) : MulAut V) u := by
     rw [hv]
     rw [map_prod z (fun r : X => (r : MulAut V) u) (R.erase 1)]
@@ -154,7 +154,7 @@ private lemma a1413Free_exists_of_fixed (hV : ∀ v : V, v ^ 2 = 1) {X : Subgrou
     rw [← hprod, hunion]
     exact hprod_u
   have hu_eq : u = z v * v⁻¹ := by
-    rw [inv_eq_self_of_sq hV v]
+    rw [Asc81c.Pf.inv_eq_self_of_sq hV v]
     exact hvzv.symm.trans (mul_comm v (z v))
   exact ⟨v, hvS, hu_eq⟩
 
@@ -177,8 +177,8 @@ theorem eq_bot_of_inverted_free [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subg
     intro u
     change i (i u * u⁻¹) * (i u * u⁻¹)⁻¹ = z u * u⁻¹
     rw [map_mul i, map_inv i, ← MulAut.mul_apply, hi]
-    rw [inv_eq_self_of_sq hV (i u), inv_eq_self_of_sq hV u,
-      inv_eq_self_of_sq hV (i u * u)]
+    rw [Asc81c.Pf.inv_eq_self_of_sq hV (i u), Asc81c.Pf.inv_eq_self_of_sq hV u,
+      Asc81c.Pf.inv_eq_self_of_sq hV (i u * u)]
     have hiu2 : i u * i u = 1 := by rw [← pow_two]; exact hV (i u)
     calc z u * i u * (i u * u) = z u * (i u * i u) * u := by ac_rfl
       _ = z u * u := by rw [hiu2, mul_one]

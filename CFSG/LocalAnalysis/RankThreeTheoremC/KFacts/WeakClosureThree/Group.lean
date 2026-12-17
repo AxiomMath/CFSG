@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueInputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -55,19 +56,6 @@ theorem mem_of_pow_three_pow_eq_one (hKc : centralizer (K : Set X) = ⊥)
   exact (QuotientGroup.eq_one_iff _).mp h2
 
 end Outer
-
-theorem exists_map_conj_le {X : Type} [Group X] [Finite X] (Q : Sylow 3 X) {U : Subgroup X}
-    (hU : IsPGroup 3 U) : ∃ g : X, U.map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup X) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q', hUQ'⟩ := hU.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q' Q
-  refine ⟨g, ?_⟩
-  rintro _ ⟨u, hu, rfl⟩
-  have h1 : (MulAut.conj g) u ∈ MulAut.conj g • (Q' : Subgroup X) :=
-    Subgroup.smul_mem_pointwise_smul u (MulAut.conj g) _ (hUQ' hu)
-  have h2 : ((g • Q' : Sylow 3 X) : Subgroup X) = (Q : Subgroup X) := congrArg _ hg
-  rw [← h2, Sylow.coe_subgroup_smul]
-  exact h1
 
 theorem exists_elemAbelian_of_le_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 1 < p)
     {H : Subgroup G} {k : ℕ} (h : k ≤ CFSG.Open.pRank p H) :

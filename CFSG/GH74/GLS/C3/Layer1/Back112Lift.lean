@@ -38,12 +38,12 @@ theorem exists_centralizing_mem_coset {G : Type} [Group G] [Finite G] {K Q : Sub
         simp [mul_assoc]) }
   have hcard : ¬ 2 ∣ Nat.card ↥S := by
     let e : ↥(pPrimeCoreOf 2 K) ≃ ↥S :=
-      { toFun := fun o => ⟨k * o, K.mul_mem hk (TwoThin.pPrimeCoreOf_le K o.2), by simp⟩
+      { toFun := fun o => ⟨k * o, K.mul_mem hk (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K o.2), by simp⟩
         invFun := fun x => ⟨k⁻¹ * x, x.2.2⟩
         left_inv := fun o => Subtype.ext (by simp)
         right_inv := fun x => Subtype.ext (by simp) }
     rw [← Nat.card_congr e]
-    exact fun hd => (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd K))
+    exact fun hd => (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O K))
       (even_iff_two_dvd.2 hd)
   obtain ⟨⟨x, hxK, hxO⟩, hfix⟩ := hQ2.nonempty_fixed_point_of_prime_not_dvd_card ↥S hcard
   refine ⟨x, hxK, fun q hq => ?_, hxO⟩
@@ -99,7 +99,7 @@ theorem exists_conj_centralizing {G : Type} [Group G] [Finite G] {K Q : Subgroup
     calc z * n * z = n⁻¹ * (n * z * (n * z)) := by group
       _ = n⁻¹ := by rw [hupp, mul_one]
   obtain ⟨j, hj⟩ : Odd (orderOf n) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hn)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hn)
   obtain ⟨r, hr⟩ : ∃ r : G, r = n ^ (j + 1) := ⟨_, rfl⟩
   have hrr : r * r = n := by
     calc r * r = n ^ (2 * j + 1) * n := by
@@ -111,7 +111,7 @@ theorem exists_conj_centralizing {G : Type} [Group G] [Finite G] {K Q : Subgroup
     rw [hr, ← conj_pow, hznz, inv_pow]
   have hrO : r ∈ pPrimeCoreOf 2 K := by rw [hr]; exact (pPrimeCoreOf 2 K).pow_mem hn _
   have hrZ : r ∈ centralizer (Q : Set G) := by rw [hr]; exact pow_mem hnZ _
-  refine ⟨c * r, K.mul_mem hcK (TwoThin.pPrimeCoreOf_le K hrO), fun q hq => ?_, ?_⟩
+  refine ⟨c * r, K.mul_mem hcK (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hrO), fun q hq => ?_, ?_⟩
   · exact hZ.1 (mul_mem hcZ hrZ) q hq
   · have hzr' : z * r = r⁻¹ * z := by
       rw [mul_inv_eq_iff_eq_mul] at hzr

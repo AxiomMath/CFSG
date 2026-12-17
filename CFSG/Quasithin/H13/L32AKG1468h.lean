@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.L32AKG1468g
 public import CFSG.Quasithin.H13.L32AKG1468c
 public import CFSG.Quasithin.H13.L32AKG1468f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.BorelTits.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public noncomputable section
 
@@ -32,7 +36,7 @@ theorem normalizer_quot_sl32
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨ρ, hρs, hρk, hρS⟩ := exists_rho hRu hS
   set Zc := ρ.ker with hZc_def
-  have hZc : Zc ≤ Subgroup.center ↥Y := hρk ▸ pCore_le_center_of_quasisimple hq
+  have hZc : Zc ≤ Subgroup.center ↥Y := hρk ▸ GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hq
   have hZ2 : IsPGroup 2 Zc := hρk ▸ CFSG.pCore_isPGroup
   have hZcY : ∀ x ∈ Zc, (x : G) ∈ Subgroup.centralizer (Y : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun g hg =>
@@ -52,7 +56,7 @@ theorem normalizer_quot_sl32
   set S' := S.subgroupOf Y with hS'
   set KY := oTwoUpper (Subgroup.centralizer ({z'} : Set ↥Y)) with hKY
   have hKYmap : KY.map Y.subtype = K₀ := by
-    rw [hKY, ← oTwoUpper_map, map_centralizer_singleton_subtype]
+    rw [hKY, ← oTwoUpper_map, LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer]
   have hE'map : E'.map Y.subtype = E := Subgroup.map_subgroupOf_eq_of_le hEY
   have hPKY : (pCoreOf 2 KY).map Y.subtype = pCoreOf 2 K₀ := by
     rw [← pCoreOf_map_eq Y.subtype hsub2 KY, hKYmap]
@@ -215,7 +219,7 @@ theorem normalizer_quot_sl32
       have := hEe.1.is_comm.comm ⟨(a : G), Subgroup.mem_subgroupOf.mp ha⟩
         ⟨(b : G), Subgroup.mem_subgroupOf.mp hb⟩
       simpa using congrArg Subtype.val this)
-    have hsS : ruSGens.getD 0 1 ∈ ruS := ruSGens_getD_mem' 0
+    have hsS : ruSGens.getD 0 1 ∈ ruS := Sporadic.RuSchreier.ruSGens_getD_mem 0
     have hsP := ruS_le hsS
     have hs' : (⟨_, hsP⟩ : ↥ruP) ∈ S'.map ρ := by
       rw [hρS]
@@ -304,11 +308,11 @@ theorem normalizer_quot_sl32
     refine hψk.of_injective ι fun x y hxy => ?_
     have := congrArg (fun w : ↥ψ.ker => (((w : ↥Nt) : ↥Y))) hxy
     exact Subtype.ext (Subtype.ext this)
-  have := Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have e1 := Vol2Native.A312L.modO2EquivOfHom Vol2Native.A312L.Seven.slThree_nonabelian ψB hψBs
     hψBk
   have hfin : oTwoUpper (Y ⊓ Subgroup.normalizer (E : Set G)) = B.map Y.subtype := by
-    rw [← map_normalizer_subtype hEY, ← hE', ← hNt_eq, hB, oTwoUpper_map]
+    rw [← map_subtype_normalizer_subgroupOf hEY, ← hE', ← hNt_eq, hB, oTwoUpper_map]
   rw [hfin]
   obtain ⟨e2⟩ := nonempty_quot_map_equiv Y.subtype hsub2 B
   exact ⟨e2.trans e1⟩

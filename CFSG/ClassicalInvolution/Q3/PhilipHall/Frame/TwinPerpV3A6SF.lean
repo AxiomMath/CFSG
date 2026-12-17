@@ -95,3 +95,12 @@ theorem ae6GammaHat_involutive (c : Fin 2) : Function.Involutive (ae6GammaHat c)
         (∀ n, ae6Blk (τ n) = ae6Blk n) ∧ (Finset.univ.filter fun b : Fin 4 => ∃ n, ae6Blk n = b ∧ τ n ≠ n).card = 1
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+
+public theorem ae6ModelK_eq : ae6ModelK =
+    Subgroup.closure ({ae6Word (ae6KWord 0), ae6Word (ae6KWord 1)} : Set AE6Om) := rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

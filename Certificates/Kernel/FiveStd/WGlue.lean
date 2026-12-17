@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.FiveStd.CandGlue
 public import Certificates.Kernel.FiveStd.WChk
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -9,7 +11,7 @@ namespace CertificateChecks.FiveStd
 
 open CFSG.KC.FiveStdK CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five
 
-local instance instFact5'' : Fact (Nat.Prime 5) := fact5
+local instance instFact5'' : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
 
 local notation "ιF" => Mat.ιF (ZMod 5)
 
@@ -33,7 +35,7 @@ theorem cen_filter_of {t g : E} (ht : validE t = true) (hg : validE g = true) {g
     (hsub : cenSubK (p2K K1c g2c) (CB.getD 2 0) (CM.getD 2 0) dc (invK dc) = true)
     (hsup : cenSupK (p2K K1c g2c) g2c = true) :
     eqL (Cs.filter fun c => cenG c [conjE t g]) (prod2 (powers (conjE t g) 5) K1l) = true := by
-  rw [Bool.and_eq_true, beq_iff_eq', beq_iff_eq'] at hcl
+  rw [Bool.and_eq_true, CFSG.nat_beq_iff, CFSG.nat_beq_iff] at hcl
   obtain ⟨h1, h2⟩ := hcl
   set g2 := conjE t g with hg2d
   have hg2 : validE g2 = true := hM5.valid_conjE ht hg

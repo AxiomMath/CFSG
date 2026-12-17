@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeNatura
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeNaturalAParabolic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeNaturalAH
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveCount
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -19,29 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 
 private local instance instMulVtil (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) :
     Mul (Vtil V₀ V hV) := inferInstance
-
-private theorem le_normalizer_iSup_map_conj {H : Type} [Group H] (Γ U : Subgroup H) :
-    Γ ≤ Subgroup.normalizer
-      (((⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom) : Subgroup H) : Set H) := by
-  have key : ∀ r ∈ Γ, (⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom).map
-      (MulAut.conj r).toMonoidHom ≤ ⨆ g ∈ Γ, U.map (MulAut.conj g).toMonoidHom := by
-    intro r hr
-    simp only [Subgroup.map_iSup, map_map]
-    refine iSup₂_le fun g hg => le_iSup₂_of_le (r * g) (mul_mem hr hg) ?_
-    have : (MulAut.conj r).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-        (MulAut.conj (r * g)).toMonoidHom := by
-      ext w
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [this]
-  intro r hr
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact key r hr ⟨h, hh, rfl⟩
-  · intro hh
-    have := key r⁻¹ (inv_mem hr) ⟨_, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 private theorem natural_A_single {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (hG2 : ∀ (X : Type) [Group X] (f : ℕ), IsG2 X f → IsSimpleGroup X)

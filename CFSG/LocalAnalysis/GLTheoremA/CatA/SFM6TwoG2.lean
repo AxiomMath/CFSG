@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.GH74.KGroups.U33
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09TD4G2A
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -40,13 +42,6 @@ noncomputable def sfm6TrialityFieldImageEquivG2 (σ : K ≃+* K) (h2 : (2 : fixS
       (CFSG.RankThree.PartTwo.KFacts.d4_twistedFixedGroup_id_eq_graphFixedRootGroup (K := fixSubfield σ))).symm.trans
       (CFSG.RankThree.PartTwo.KFacts.d4FixedG2Equiv (fixSubfield σ) h2))
 
-private theorem sfm6_two_eq_zero {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
-    (2 : k) = 0 := by
-  have : Fintype k := Fintype.ofFinite k
-  have h := card_nsmul_eq_zero (G := k) (x := 1)
-  rw [← Nat.card_eq_fintype_card, hk] at h
-  simpa using h
-
 theorem K148TwoG2Fact_holds : K148TwoG2Fact := by
   intro K _ _ σ hK hσ H _ e S hS Q _ φ hφ hQ
   have hK' : Nat.card K = 2 ^ 3 := by rw [hK]; norm_num
@@ -59,7 +54,7 @@ theorem K148TwoG2Fact_holds : K148TwoG2Fact := by
       CFSG.RankThree.Chevalley.SteinbergBT.card_fixSubfield Nat.prime_two (by norm_num) hK' σ
     rw [hord] at hc
     simpa using hc
-  have h2 : (2 : fixSubfield σ) = 0 := sfm6_two_eq_zero hF
+  have h2 : (2 : fixSubfield σ) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hF
   have hfix : CFSG.RankThree.PartTwo.Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ) =
       fixSubgroup (fieldActor (t := TwistTag.D4) σ σ) := Subgroup.ext fun _ => Iff.rfl
   let e3 : H ≃* ↥(adjointGroup Tag.G2 (fixSubfield σ)) :=

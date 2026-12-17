@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.A1bLemma126
 public import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PSubgroupInfNormalNilpotentLePCore
 public import CFSG.RankThree.PartOne.S9.Extraction.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ theorem centralizes_pCoreOf_of_coprime_six [Finite G] {p : ℕ} [hp : Fact p.Pri
     (by rw [pRank_top_subtype]; exact hr)
   let θ : H →* GL (Fin 2) (ZMod p) := φ.comp ρ
   by_contra hV
-  obtain ⟨v, hv, hvC⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+  obtain ⟨v, hv, hvC⟩ := not_le_iff_exists_mem_notMem.1 hV
   have hvH : v ∈ H := hVH hv
   have hρne : ρ ⟨v, hvH⟩ ≠ 1 := by
     intro h1
@@ -69,7 +70,7 @@ theorem centralizes_pCoreOf_of_coprime_six [Finite G] {p : ℕ} [hp : Fact p.Pri
     have h1 : IsPGroup 2 (V.subgroupOf H) :=
       hV2.of_equiv (Subgroup.subgroupOfEquivOfLe hVH).symm
     exact h1.map θ
-  have h2p : (2 : ZMod p) ≠ 0 := GL2.two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hsix : ∀ (x : G) (hx : x ∈ X), (orderOf x).Coprime 6 → ∀ a ∈ Vθ,
       θ ⟨x, hXH hx⟩ * a = a * θ ⟨x, hXH hx⟩ := by
     intro x hx hx6 a ha
@@ -175,7 +176,7 @@ theorem a126TwoFact_holds : A126TwoFact := by
     intro p hp hp2
     have : Fact p.Prime := ⟨hp⟩
     exact centralizes_pCoreOf_of_coprime_six hp2 le_top le_top hV₁2 hV₁X₁ hX₁6 (hrΓ p hp hp2)
-  have hO2 : CFSG.pCore 2 (↥H ⧸ Q) = ⊥ := CFSG.RankThree.PartOne.Extract.pCore_two_quotient_eq_bot
+  have hO2 : CFSG.pCore 2 (↥H ⧸ Q) = ⊥ := Timmesfeld.Bridge.pCore_two_quotient_pCore_eq_bot
   have : Group.IsSolvable ↥H := hsolv
   have hF : CFSG.fittingSubgroup (↥H ⧸ Q) ≤ Subgroup.centralizer (V₁ : Set (↥H ⧸ Q)) := by
     rw [CFSG.fitting_eq_sup_pCore]
@@ -185,7 +186,7 @@ theorem a126TwoFact_holds : A126TwoFact := by
     · rw [hq2, hO2]
       exact bot_le
     · have h := hcent q.1.1 hqp hq2
-      rw [pCoreOf_top] at h
+      rw [F6.GoldAmL.pCoreOf_top_eq] at h
       exact Subgroup.le_centralizer_iff.mp h
   have hVF : V₁ ≤ CFSG.fittingSubgroup (↥H ⧸ Q) :=
     (Subgroup.le_centralizer_iff.mpr hF).trans

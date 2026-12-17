@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.Sporadic.Fi22.C2068
 public import Certificates.Kernel.Sporadic.Fi22.FiveKVals
+import Certificates.Kernel.Sporadic.Fi22.F1Model
+public import Certificates.Kernel.Sporadic.Fi22.F1ModelK
 
 public section
 
@@ -101,7 +103,7 @@ theorem slpL_cn {z : Int} (h : (z == 1 || z == -1 || z == 2 || z == -2) = true) 
   · exact (gen_cn (k := 1) (by omega)).2
 
 theorem W_cn : ∀ u : List Int, slpOk u = true → Fi22X.cn (W u) = true
-  | [] => fun _ => cnId
+  | [] => fun _ => Fi22E16.e16cnI
   | z :: u => fun h => by
     simp only [slpOk, List.all_cons, Bool.and_eq_true] at h
     rw [W_cons]
@@ -162,7 +164,7 @@ theorem slpInv_step {E : List (List Int)} {V : List Nat} (h : SlpInv E V) (a b :
     · simp only [slpOk, List.all_append, Bool.and_eq_true]
       exact ⟨oa, ob⟩
     · rw [W_app _ _ oa (vb ▸ cb), ← va, ← vb]
-  · exact ⟨rfl, rfl, cnId⟩
+  · exact ⟨rfl, rfl, Fi22E16.e16cnI⟩
 
 theorem slpInv_fold : ∀ (R : List (Nat × Nat)) (E : List (List Int)) (V : List Nat), SlpInv E V →
     SlpInv (R.foldl slpEStep E) (R.foldl slpVStep V)
@@ -189,7 +191,7 @@ theorem slp_sound (R : List (Nat × Nat)) : SlpInv (slpE R) (slpV R) := by
     refine ⟨rfl, ?_, ?_⟩ <;> simp only [List.getD_cons_succ, List.getD_cons_zero]
     · exact (W_one (z := -2) rfl).symm
     · exact slpL_cn (z := -2) rfl
-  | _ + 4 => exact ⟨rfl, rfl, cnId⟩
+  | _ + 4 => exact ⟨rfl, rfl, Fi22E16.e16cnI⟩
 
 @[expose] def beqNL : List Nat → List Nat → Bool
   | [], [] => true
@@ -214,7 +216,7 @@ theorem sel_get {E : List (List Int)} {V : List Nat} (h : SlpInv E V) : ∀ (I :
     slpOk ((slpSelE E I).getD j []) = true ∧
       (slpSelV V I).getD j (pidn 3510 12) = W ((slpSelE E I).getD j []) ∧
       Fi22X.cn ((slpSelV V I).getD j (pidn 3510 12)) = true
-  | [], _ => ⟨rfl, rfl, cnId⟩
+  | [], _ => ⟨rfl, rfl, Fi22E16.e16cnI⟩
   | i :: _, 0 => h.2 i
   | _ :: I, j + 1 => sel_get h I j
 
@@ -263,12 +265,9 @@ theorem fiveWordsOK : (fiveE.getD 0 [] == signedWord wx && fiveE.getD 1 [] == si
 theorem lettersOK' : (signedWord wx :: signedWord wy :: nw1 :: nw2 :: hw :: [zw]).all
     (lettersK 2) = true := by quickRfl
 
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem pw_eq {p : Nat} (hp : Fi22X.cn p = true) :
     ∀ k, pw (unpack 3510 12 p) k = unpack 3510 12 (pwK p k) ∧ Fi22X.cn (pwK p k) = true
-  | 0 => ⟨(idK_sound idOK).symm, cnId⟩
+  | 0 => ⟨(idK_sound CertificateChecks.KernelSpor.Fi22G.idOK).symm, Fi22E16.e16cnI⟩
   | k + 1 => by
     obtain ⟨ih1, ih2⟩ := pw_eq hp k
     have e : pw (unpack 3510 12 p) (k + 1) = compA 3510 (unpack 3510 12 p) (pw (unpack 3510 12 p) k) :=
@@ -276,8 +275,6 @@ theorem pw_eq {p : Nat} (hp : Fi22X.cn p = true) :
     have e2 : pwK p (k + 1) = Fi22X.c p (pwK p k) := rfl
     rw [e, e2, ih1, Fi22X.comp_eq hp ih2]
     exact ⟨rfl, Fi22X.cn_c hp ih2⟩
-
-theorem hI : idA 3510 = unpack 3510 12 (pidn 3510 12) := (idK_sound idOK).symm
 
 theorem comp_beq {p q r s : Nat} (hp : Fi22X.cn p = true) (hq : Fi22X.cn q = true)
     (hr : Fi22X.cn r = true) (hs : Fi22X.cn s = true) :
@@ -366,7 +363,7 @@ abbrev S : Type := {p : Nat // Fi22X.cn p = true}
 
 noncomputable instance : Monoid S where
   mul a b := ⟨Fi22X.c a.1 b.1, Fi22X.cn_c a.2 b.2⟩
-  one := ⟨pidn 3510 12, cnId⟩
+  one := ⟨pidn 3510 12, Fi22E16.e16cnI⟩
   mul_assoc a b c := Subtype.ext (Slp.c_assoc a.2 c.2)
   one_mul a := Subtype.ext (Slp.c_idL a.2)
   mul_one a := Subtype.ext (Slp.c_idR a.2)
@@ -426,7 +423,7 @@ omit hX hY cX cY in
 include h1 h2 c1 c2 in
 theorem nProd_eq : ∀ w : List Nat,
     nProd w = unpack 3510 12 (nProdK N1 N2 w) ∧ Fi22X.cn (nProdK N1 N2 w) = true
-  | [] => ⟨hI, cnId⟩
+  | [] => ⟨Fi22F1M.idA_eq', Fi22E16.e16cnI⟩
   | k :: w => by
     obtain ⟨ih1, ih2⟩ := nProd_eq w
     have e : nProd (k :: w) = compA 3510 (if k = 1 then n1A else n2A) (nProd w) := rfl
@@ -443,7 +440,7 @@ theorem conj_eq (t : Nat × Nat × List Nat) : conjOK t = conjK X Y N1 N2 t := b
   obtain ⟨p1, p2⟩ := nProd_eq h1 h2 c1 c2 t.2.2
   obtain ⟨q1, q2⟩ := plane_eq hX hY cX cY t.1 t.2.1
   unfold conjOK conjK
-  rw [strictB_eq', p1, q1, hX, Fi22X.comp_eq p2 cX, Fi22X.comp_eq q2 p2]
+  rw [Raw.strictB_eq, p1, q1, hX, Fi22X.comp_eq p2 cX, Fi22X.comp_eq q2 p2]
   exact eqA_unpack (Fi22X.cn_c p2 cX) (Fi22X.cn_c q2 p2)
 
 include h1 h2 c1 c2 in
@@ -473,7 +470,7 @@ theorem conj_true (k5 : Nat.beq (pwK X 5) (pidn 3510 12) = true)
         (Pl.nS (⟨N1, c1⟩ : Pl.S) ⟨N2, c2⟩ t.2.2).1 :=
     congrArg Subtype.val h
   unfold conjK
-  rw [strictB_eq', ← Pl.nS_val c1 c2, ← Pl.pl_val cX cY, h']
+  rw [Raw.strictB_eq, ← Pl.nS_val c1 c2, ← Pl.pl_val cX cY, h']
   exact Nat.beq_refl _
 
 include h1 h2 c1 c2 in
@@ -491,9 +488,9 @@ theorem orb_of (hl : (lettersOK 2 (signedWord wx) && lettersOK 2 (signedWord wy)
   unfold orbCheck
   simp only [Bool.and_eq_true, and_assoc]
   refine ⟨l1, l2, l3, l4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hX, x5, hI, eqA_unpack cx5 cnId]
+  · rw [hX, x5, Fi22F1M.idA_eq', eqA_unpack cx5 Fi22E16.e16cnI]
     exact k5
-  · rw [hY, y5, hI, eqA_unpack cy5 cnId]
+  · rw [hY, y5, Fi22F1M.idA_eq', eqA_unpack cy5 Fi22E16.e16cnI]
     exact k6
   · unfold commA
     rw [hX, hY, comp_beq cX cY cY cX]
@@ -503,7 +500,7 @@ theorem orb_of (hl : (lettersOK 2 (signedWord wx) && lettersOK 2 (signedWord wy)
     rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
     have k := allN_spec (allN_spec k8 i hi) j hj
-    rw [(pl i j).1, hI, eqA_unpack (pl i j).2 cnId]
+    rw [(pl i j).1, Fi22F1M.idA_eq', eqA_unpack (pl i j).2 Fi22E16.e16cnI]
     exact k
   · rw [h1, hX, (pl 2 3).1, comp_beq c1 cX (pl 2 3).2 c1]
     exact k9
@@ -532,7 +529,7 @@ theorem both_parts : (orbK (W (signedWord wx)) (W (signedWord wy)) (W nw1) (W nw
   obtain ⟨⟨⟨⟨⟨ex, ey⟩, e1⟩, e2⟩, eh⟩, ez⟩ := hw'
   have h := bothOK
   unfold bothK at h
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq', strictB_eq'] at h
+  rw [Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq] at h
   rw [five_W 0 ex, five_W 1 ey, five_W 3 e1, five_W 4 e2, five_W 2 eh, five_W 5 ez]
   exact h
 

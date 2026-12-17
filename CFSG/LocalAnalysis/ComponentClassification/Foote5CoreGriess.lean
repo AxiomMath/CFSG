@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreExcOut
 public import CFSG.RankThree.PartOne.KF.ClsCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Blueprint.LieModelAPI
 
 public section
 
@@ -40,15 +43,6 @@ theorem exceptionalOrders_snd_dvd_fst (t : StatedLieTag) (n p f : ℕ) :
   unfold exceptionalOrders
   split <;> decide
 
-theorem card_generic_prod_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod]
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd]
-  simp only [Nat.card_zmod]
-
 theorem oddMultiplier_of_griessRow {S : Type} [Group S] [Finite S] {t : StatedLieTag}
     {n p f : ℕ} (h : GriessAll.GriessRow S t n p f)
     (hg : Odd ((genericOrders t n p f).1 * (genericOrders t n p f).2))
@@ -63,65 +57,62 @@ theorem oddMultiplier_of_griessRow {S : Type} [Group S] [Finite S] {t : StatedLi
     simp [π]
   have hd := RankThree.PartOne.card_ker_dvd_card_hopfMultiplier ⟨hS⟩ ⟨hA⟩ π hπ hker.le
   rw [hker, ← Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess S).toEquiv,
-    Nat.card_congr eM.toEquiv, card_generic_prod_exceptional] at hd
+    Nat.card_congr eM.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional'] at hd
   exact Odd.of_dvd_nat (Nat.odd_mul.mpr ⟨hg, he⟩) hd
-
-theorem eq_one_of_two_pow_eq_two {f : ℕ} (h : 2 ^ f = 2) : f = 1 :=
-  (GriessAll.eq_of_pow_eq_prime Nat.prime_two Nat.prime_two h).2
 
 theorem griessRow_of_char_two
     {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ} (hmodel : Blueprint.LieModel X t n 2 f)
     (hexc : ¬ 2 ∣ (exceptionalOrders t n 2 f).1) : GriessAll.GriessRow X t n 2 f := by
-  have hadm := GriessNative.admissible_of_lieModel hmodel
+  have hadm := Blueprint.LieModel.admissible hmodel
   have hf : 1 ≤ f := hadm.2.1
   have hq2 : 2 ≤ 2 ^ f := Nat.le_self_pow (by omega) 2
   have hev : 2 ^ f % 2 = 0 := Nat.even_iff.mp ((Nat.even_pow' (by omega)).mpr even_two)
   cases t with
-  | PSL => exact GriessClassical.psl_row (GriessNative.classical_of_lieModel hmodel (by decide))
+  | PSL => exact GriessClassical.psl_row (Blueprint.LieModel.statedClassicalModel hmodel (by decide))
   | PSU =>
-    have hcl := GriessNative.classical_of_lieModel hmodel (by decide)
+    have hcl := Blueprint.LieModel.statedClassicalModel hmodel (by decide)
     have hn : 3 ≤ n := hadm.2.2.1
     by_cases he : Even n
     · refine GriessClassical.psu_row hcl he ?_
       by_contra hq
-      obtain rfl := eq_one_of_two_pow_eq_two (f := f) (by omega)
+      obtain rfl := pow_two_eq_two (f := f) (by omega)
       obtain ⟨k, hk⟩ := he
       have : n = 4 ∨ n = 6 := by omega
       rcases this with rfl | rfl <;> exact hexc (by decide)
     · exact GriessClassical.psu_odd_row hcl he
   | PSp =>
-    have hcl := GriessNative.classical_of_lieModel hmodel (by decide)
+    have hcl := Blueprint.LieModel.statedClassicalModel hmodel (by decide)
     have hn : 2 ≤ n := hadm.2.2.1
     refine GriessClassical.psp_row hcl ?_
     by_contra hq
-    obtain rfl := eq_one_of_two_pow_eq_two (f := f) (by omega)
+    obtain rfl := pow_two_eq_two (f := f) (by omega)
     have : n = 2 ∨ n = 3 := by omega
     rcases this with rfl | rfl
     · exact absurd rfl hadm.2.2.2
     · exact hexc (by decide)
   | POmegaOdd => exact absurd rfl hadm.2.2.2
   | POmegaPlus =>
-    have hcl := GriessNative.classical_of_lieModel hmodel (by decide)
+    have hcl := Blueprint.LieModel.statedClassicalModel hmodel (by decide)
     have hn : 4 ≤ n := hadm.2.2
     refine GriessClassical.pomegaPlus_row hcl ?_
     by_contra hq
-    obtain rfl := eq_one_of_two_pow_eq_two (f := f) (by omega)
+    obtain rfl := pow_two_eq_two (f := f) (by omega)
     obtain rfl : n = 4 := by omega
     exact hexc (by decide)
   | POmegaMinus =>
-    exact GriessClassical.pomegaMinus_row (GriessNative.classical_of_lieModel hmodel (by decide))
+    exact GriessClassical.pomegaMinus_row (Blueprint.LieModel.statedClassicalModel hmodel (by decide))
   | G2 =>
     obtain ⟨rfl, hce⟩ := GriessNative.chevalley_of_lieModel hmodel (by decide)
     have hq3 : 3 ≤ 2 ^ f := hadm.2.2.2
     refine GriessNative.g2_row hce ?_
     by_contra hq
-    obtain ⟨-, rfl⟩ := GriessAll.eq_of_pow_eq_four Nat.prime_two (show 2 ^ f = 4 by omega)
+    obtain ⟨-, rfl⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four Nat.prime_two (show 2 ^ f = 4 by omega)
     exact hexc (by decide)
   | F4 =>
     obtain ⟨rfl, hce⟩ := GriessNative.chevalley_of_lieModel hmodel (by decide)
     refine GriessNative.f4_row hce ?_
     by_contra hq
-    obtain rfl := eq_one_of_two_pow_eq_two (f := f) (by omega)
+    obtain rfl := pow_two_eq_two (f := f) (by omega)
     exact hexc (by decide)
   | E6 =>
     obtain ⟨rfl, hce⟩ := GriessNative.chevalley_of_lieModel hmodel (by decide)
@@ -136,13 +127,13 @@ theorem griessRow_of_char_two
     obtain ⟨rfl, hce⟩ := GriessNative.chevalley_of_lieModel hmodel (by decide)
     refine GriessNative.twistedE6_row hce ?_
     by_contra hq
-    obtain rfl := eq_one_of_two_pow_eq_two (f := f) (by omega)
+    obtain rfl := pow_two_eq_two (f := f) (by omega)
     exact hexc (by decide)
   | trialityD4 =>
     obtain ⟨rfl, hce⟩ := GriessNative.chevalley_of_lieModel hmodel (by decide)
     exact GriessNative.trialityD4_row hce
   | twistedB2 =>
-    obtain ⟨rfl, -, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := GriessNative.suzuki_of_lieModel hmodel
+    obtain ⟨rfl, -, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := Blueprint.LieModel.suzukiModel hmodel
     rcases (show a = 1 ∨ 2 ≤ a by omega) with rfl | ha2
     · exact absurd (by decide) hexc
     · let e' : X ≃* SuzukiMatrixGroup a :=
@@ -157,10 +148,10 @@ theorem griessRow_of_char_two
       split <;> first | rfl | omega
   | twistedG2 => exact absurd hadm.2.2.2.1 (by decide)
   | twistedF4 =>
-    obtain ⟨rfl, -⟩ := GriessNative.reeTits_of_lieModel hmodel (by decide)
+    obtain ⟨rfl, -⟩ := Blueprint.LieModel.reeTitsModel hmodel (by decide)
     exact GriessNative.twistedF4_row hmodel
   | Tits =>
-    obtain ⟨rfl, -⟩ := GriessNative.reeTits_of_lieModel hmodel (by decide)
+    obtain ⟨rfl, -⟩ := Blueprint.LieModel.reeTitsModel hmodel (by decide)
     exact GriessNative.tits_row hmodel
 
 theorem evenLieMultiplierOuterInput_of_exceptionalOuter

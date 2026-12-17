@@ -61,6 +61,7 @@ theorem autIso_hom_hom (hσ3 : (σ.comp σ).comp σ = BialgHom.id k M) :
   rw [autIso, _root_.CommHopfAlgCat.isoMk_hom, _root_.CommHopfAlgCat.hom_ofHom]
   rfl
 
+omit [IsAlgClosed k] in
 theorem identityComponentHopfIdeal_comapOfSurjective_eq_self
     (H : _root_.CommHopfAlgCat.{u} k) [Algebra.FiniteType k H] (e : H ≅ H) :
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := H)).comapOfSurjective
@@ -155,7 +156,7 @@ theorem comap_nilradical_eq_self_of_bialg_iso
       _root_.CommHopfAlgCat.ofIso_apply]
   have hmap : Ideal.map (eRing : H →+* H) (nilradical H) = nilradical H := by
     have hker : RingHom.ker (eRing : H →+* H) ≤ (⊥ : Ideal H) :=
-      (RingHom.ker_equiv eRing).le
+      (RingHom.ker_coe_equiv eRing).le
     have h := Ideal.map_radical_of_surjective (f := (eRing : H →+* H)) eRing.surjective hker
     rw [Ideal.map_bot] at h
     simpa only [nilradical, Ideal.zero_eq_bot] using h

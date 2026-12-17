@@ -9,6 +9,7 @@ public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubspaceIndex
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -111,7 +112,7 @@ theorem exists_gen_cartan {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ 
       exact (c.apply_symm_apply _).symm
     refine ⟨φ.symm ⟨a, haG⟩, ?_⟩
     apply (MulAut.congr φ).injective
-    rw [h2, CFSG.LocalAnalysis.mulAutCongr_conj_eq, φ.apply_symm_apply]
+    rw [h2, congr_conj_eq, φ.apply_symm_apply]
   have hNF := (even_linear_two_involution_normal_forms (K := K) hf1 hK).2.2.2.2.2.2.2.2.2 a haE
     ha2
   rcases hNF with ⟨haG', -⟩ | ⟨-, -, σ, -, -, hσx, -, -, ⟨h, hhG, hah⟩, k, hk, hkcard⟩

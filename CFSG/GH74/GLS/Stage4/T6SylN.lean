@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T6SylP
 public import CFSG.GH74.GLS.Stage4.T6Borel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -39,21 +43,21 @@ theorem X₁_X₂_comm (h : T6Ctx N u p) : ∀ x ∈ N.X₁, ∀ y ∈ N.X₂, x
 
 theorem Y_inf_K₁ (h : T6Ctx N u p) : (N.X₁ ⊔ N.X₂) ⊓ N.K₁ ≤ N.X₁ := by
   rintro x ⟨hxY, hxK⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm (X₁_X₂_comm h) x).1 hxY
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' (X₁_X₂_comm h) x).1 hxY
   have hbK₁ : b ∈ N.K₁ := by
     have := N.K₁.mul_mem (N.K₁.inv_mem (X₁_le_K₁ h ha)) hxK
     simpa using this
-  rcases t2C_zpowers_cases h.ctx.zz (h.sec5.loc.K_inter ⟨hbK₁, X₂_le_K₂ h hb⟩) with h1 | h1
+  rcases zpowers_cases h.ctx.zz (h.sec5.loc.K_inter ⟨hbK₁, X₂_le_K₂ h hb⟩) with h1 | h1
   · rw [h1, mul_one]; exact ha
   · exact absurd (h1 ▸ hb) (z_not_mem_pGroup h (X₂_pGroup h))
 
 theorem Y_inf_K₂ (h : T6Ctx N u p) : (N.X₁ ⊔ N.X₂) ⊓ N.K₂ ≤ N.X₂ := by
   rintro x ⟨hxY, hxK⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm (X₁_X₂_comm h) x).1 hxY
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' (X₁_X₂_comm h) x).1 hxY
   have haK₂ : a ∈ N.K₂ := by
     have := N.K₂.mul_mem hxK (N.K₂.inv_mem (X₂_le_K₂ h hb))
     simpa using this
-  rcases t2C_zpowers_cases h.ctx.zz (h.sec5.loc.K_inter ⟨X₁_le_K₁ h ha, haK₂⟩) with h1 | h1
+  rcases zpowers_cases h.ctx.zz (h.sec5.loc.K_inter ⟨X₁_le_K₁ h ha, haK₂⟩) with h1 | h1
   · rw [h1, one_mul]; exact hb
   · exact absurd (h1 ▸ ha) (z_not_mem_pGroup h (X₁_pGroup h))
 
@@ -61,7 +65,7 @@ theorem NK_decomp (h : T6Ctx N u p) {e : G} (heK : e ∈ N.K₁ ⊔ N.K₂)
     (heN : e ∈ Subgroup.normalizer ((N.X₁ ⊔ N.X₂ : Subgroup G) : Set G)) :
     ∃ k₁ ∈ Subgroup.normalizer (N.X₁ : Set G) ⊓ N.K₁,
       ∃ k₂ ∈ Subgroup.normalizer (N.X₂ : Set G) ⊓ N.K₂, e = k₁ * k₂ := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_comm h.sec5.loc.K_comm e).1 heK
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_comm' h.sec5.loc.K_comm e).1 heK
   have hcomm₁ : ∀ x ∈ N.X₁, k₂ * x = x * k₂ := fun x hx =>
     h.sec5.loc.K_comm x (X₁_le_K₁ h hx) k₂ hk₂ |>.symm
   have hcomm₂ : ∀ x ∈ N.X₂, k₁ * x = x * k₁ := fun x hx =>
@@ -162,11 +166,11 @@ theorem twoadic_NK (h : T6Ctx N u p) :
     (by have : 0 < N.q₁ * (N.q₁ - 1) * (N.q₂ * (N.q₂ - 1)) := by
           apply Nat.mul_pos <;> apply Nat.mul_pos <;> omega
         exact this.ne')).2 hd 2
-  rw [Nat.factorization_mul (by norm_num) hpos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hpos.ne', add_apply,
     Nat.factorization_mul (Nat.mul_pos (by omega) (by omega)).ne'
-      (Nat.mul_pos (by omega) (by omega)).ne', Finsupp.add_apply,
-    Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-    Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+      (Nat.mul_pos (by omega) (by omega)).ne', add_apply,
+    Nat.factorization_mul (by omega) (by omega), add_apply,
+    Nat.factorization_mul (by omega) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd ho₁, Nat.factorization_eq_zero_of_not_dvd ho₂,
     Nat.Prime.factorization_self Nat.prime_two] at h1
   omega
@@ -174,7 +178,7 @@ theorem twoadic_NK (h : T6Ctx N u p) :
 theorem S_norm_K (h : T6Ctx N u p) {s : G} (hs : s ∈ N.S) :
     ∀ x ∈ N.K₁ ⊔ N.K₂, s * x * s⁻¹ ∈ N.K₁ ⊔ N.K₂ := by
   obtain ⟨h1, h2⟩ := h.Cnorm s (h.sec5.loc.z_cent_S s hs)
-  exact t6_norm_sup h1 h2
+  exact keyRR_fwd h1 h2
 
 theorem card_dvd_two_mul_inf_K (h : T6Ctx N u p) {E : Subgroup G}
     (hE : ∀ e ∈ E, e ∈ N.K₁ ⊔ N.K₂ ⊔ N.S) :
@@ -184,8 +188,8 @@ theorem card_dvd_two_mul_inf_K (h : T6Ctx N u p) {E : Subgroup G}
   obtain ⟨a, haS, ha⟩ := (Subgroup.relIndex_eq_two_iff.1 h.sec5.loc.S_idx)
   have key : ∀ e ∈ E, e ∉ N.K₁ ⊔ N.K₂ → ∀ e' ∈ E, e' ∉ N.K₁ ⊔ N.K₂ → e' * e⁻¹ ∈ N.K₁ ⊔ N.K₂ := by
     intro e he heK e' he' he'K
-    obtain ⟨k, hk, s, hs, rfl⟩ := t6_mem_sup_of_le_normalizer hSn (hE e he)
-    obtain ⟨k', hk', s', hs', rfl⟩ := t6_mem_sup_of_le_normalizer hSn (hE e' he')
+    obtain ⟨k, hk, s, hs, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hSn (hE e he)
+    obtain ⟨k', hk', s', hs', rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hSn (hE e' he')
     have hsK : s ∉ N.S ⊓ (N.K₁ ⊔ N.K₂) := fun hh =>
       heK (Subgroup.mul_mem _ hk hh.2)
     have hs'K : s' ∉ N.S ⊓ (N.K₁ ⊔ N.K₂) := fun hh =>
@@ -226,14 +230,14 @@ theorem X₁_sup_X₂_le_K (h : T6Ctx N u p) : N.X₁ ⊔ N.X₂ ≤ N.K₁ ⊔ 
 
 theorem F_norm_X₁X₂ (h : T6Ctx N u p) {f : G} (hf : f ∈ N.F) :
     ∀ x ∈ N.X₁ ⊔ N.X₂, f * x * f⁻¹ ∈ N.X₁ ⊔ N.X₂ :=
-  t6_norm_sup (fun x hx => h.sec5.F5.F_normX₁ f hf x hx) (fun x hx => h.sec5.F5.F_normX₂ f hf x hx)
+  keyRR_fwd (fun x hx => h.sec5.F5.F_normX₁ f hf x hx) (fun x hx => h.sec5.F5.F_normX₂ f hf x hx)
 
 theorem Y_inf_K (h : T6Ctx N u p) {P₀ : Subgroup G} (hP₀F : P₀ ≤ N.F) :
     (N.X₁ ⊔ N.X₂ ⊔ P₀) ⊓ (N.K₁ ⊔ N.K₂) ≤ N.X₁ ⊔ N.X₂ := by
   rintro y ⟨hyY, hyK⟩
   have hnorm : P₀ ≤ Subgroup.normalizer ((N.X₁ ⊔ N.X₂ : Subgroup G) : Set G) := fun f hf =>
     Subgroup.mem_normalizer_fintype (fun x hx => F_norm_X₁X₂ h (hP₀F hf) x hx)
-  obtain ⟨a, ha, f, hf, rfl⟩ := t6_mem_sup_of_le_normalizer hnorm hyY
+  obtain ⟨a, ha, f, hf, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hyY
   have haK : a ∈ N.K₁ ⊔ N.K₂ := X₁_sup_X₂_le_K h ha
   have hfK : f ∈ N.K₁ ⊔ N.K₂ := by
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ haK) hyK
@@ -273,7 +277,7 @@ theorem card_two_sub_le (h : T6Ctx N u p) {P₀ : Subgroup G} (hP₀F : P₀ ≤
     (N.K₁ ⊔ N.K₂)))
   have h4 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two
     (Nat.mul_pos (by norm_num) hpos).ne').1 h3
-  rw [Nat.factorization_mul (by norm_num) hpos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hpos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at h4
   have h5 := twoadic_NK h
   rw [hn]

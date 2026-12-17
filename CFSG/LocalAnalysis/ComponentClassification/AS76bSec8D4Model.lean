@@ -91,10 +91,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -167,10 +167,10 @@ theorem step814_trialityD4
           d4LeviFacts m hm2 K hK σ hσq ⟨_, hz⟩ ⟨_, ht⟩ rfl rfl
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       rcases hx with rfl | rfl
-      · exact ⟨Z, Dl, Q, H, L, hC, ⟨hL, hAF, fun L₀ ⟨f⟩ => Or.inl (statedPSL_of_mulEquiv f hP),
+      · exact ⟨Z, Dl, Q, H, L, hC, ⟨hL, hAF, fun L₀ ⟨f⟩ => Or.inl (QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv f hP),
           fun h4 _ => hdiag h4⟩, hD0⟩
       · exact ⟨Z', Dl', Q', H', L', hC', ⟨hL', hAF',
-          fun L₀ ⟨f⟩ => Or.inr (statedPSL_of_mulEquiv f hP'),
+          fun L₀ ⟨f⟩ => Or.inr (QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv f hP'),
             fun h4 hP3 => absurd hP3 (hnot h4)⟩, hD0'⟩
     · intro _
       rw [center_eq_bot_of_d4 hm hK σ hσq hAp hZA e', Subgroup.card_bot]

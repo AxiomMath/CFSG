@@ -54,6 +54,7 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

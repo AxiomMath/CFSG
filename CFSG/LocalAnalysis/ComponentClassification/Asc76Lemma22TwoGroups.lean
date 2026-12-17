@@ -76,10 +76,10 @@ theorem isMulCommutative_of_le_sup [Finite X] {A L P : Subgroup X} (hA2 : IsPGro
   obtain ⟨a, ha, b, hb, rfl⟩ := NormalizedProduct.coordinates A L hLA x (hP hx)
   obtain ⟨a', ha', b', hb', rfl⟩ := NormalizedProduct.coordinates A L hLA y (hP hy)
   have hbB : b ∈ L ⊓ (A ⊔ P) := ⟨hb, by
-    have h1 := mul_mem (mem_sup_left (inv_mem ha) : a⁻¹ ∈ A ⊔ P) (mem_sup_right hx)
+    have h1 := mul_mem (Subgroup.mem_sup_left (inv_mem ha) : a⁻¹ ∈ A ⊔ P) (Subgroup.mem_sup_right hx)
     simpa using h1⟩
   have hbB' : b' ∈ L ⊓ (A ⊔ P) := ⟨hb', by
-    have h1 := mul_mem (mem_sup_left (inv_mem ha') : a'⁻¹ ∈ A ⊔ P) (mem_sup_right hy)
+    have h1 := mul_mem (Subgroup.mem_sup_left (inv_mem ha') : a'⁻¹ ∈ A ⊔ P) (Subgroup.mem_sup_right hy)
     simpa using h1⟩
   have hab' : b * a' = a' * b := (hAL a' ha' b hb).symm
   have hab : b' * a = a * b' := (hAL a ha b' hb').symm

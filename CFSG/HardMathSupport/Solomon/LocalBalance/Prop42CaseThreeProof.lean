@@ -27,7 +27,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -40,7 +39,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -50,7 +48,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -75,8 +72,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -180,7 +179,7 @@ theorem glaPPrimeCoreOf_eq_inf_of_isSubnormal {p : ℕ} (hp : p.Prime) {S Y : Su
 
 theorem barOf_equiv_barX {p : ℕ} (hp : p.Prime) {S Y : Subgroup G} (h : IsSubnormal S Y) :
     Nonempty (barOf p S ≃* ↥(barX p Y S)) := by
-  exact ⟨quotEquivBarX hp (isSubnormal_le' h) h⟩
+  exact ⟨quotEquivBarX hp (LocalAnalysis.GLTheoremA.I142N.isSubnormal_le h) h⟩
 
 theorem glaPComponent_self {p : ℕ} (hp : p.Prime) {Y K : Subgroup G}
     (h : GLAPComponent p Y K) : GLAPComponent p K K := by
@@ -190,20 +189,6 @@ theorem glaPLayer_eq_of_glaPComponent {p : ℕ} (hp : p.Prime) {Y K : Subgroup G
     (h : GLAPComponent p Y K) : GLAPLayer p K = K := by
   exact le_antisymm (sSup_le fun L hL => hL.1) (le_sSup (glaPComponent_self hp h))
 
-theorem isQuasisimple_barOf_of_glaPComponent {p : ℕ} (hp : p.Prime) {Y K : Subgroup G}
-    (h : GLAPComponent p Y K) : CFSG.Open.IsQuasisimple (barOf p K) := by
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-    (quotEquivBarX hp h.1 h.2.1).symm h.2.2.1.2.2
-
-private theorem mem_sup_iff_mul_g1b {G : Type*} [Group G] {Y R : Subgroup G}
-    (hYR : Y ≤ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ Y ⊔ R) :
-    ∃ y ∈ Y, ∃ z ∈ R, y * z = x := by
-  have := Subgroup.coe_mul_of_left_le_normalizer_right Y R hYR
-  have hx' : x ∈ (↑(Y ⊔ R) : Set G) := hx
-  rw [this] at hx'
-  obtain ⟨y, hy, z, hz, h⟩ := Set.mem_mul.1 hx'
-  exact ⟨y, hy, z, hz, h⟩
-
 theorem barOf_equiv_of_cover {p : ℕ} (hp : p.Prime) {Y T : Subgroup G} (hYT : Y ≤ T)
     (hcov : T ≤ Y ⊔ GLAPPrimeCoreOf p T) :
     GLAPPrimeCoreOf p Y = Y ⊓ GLAPPrimeCoreOf p T ∧ Nonempty (barOf p Y ≃* barOf p T) := by
@@ -212,7 +197,7 @@ theorem barOf_equiv_of_cover {p : ℕ} (hp : p.Prime) {Y T : Subgroup G} (hYT : 
   have hsurj : Function.Surjective f := by
     intro q
     obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (GLAPPrimeCore p ↥T) q
-    obtain ⟨y, hy, z, hz, hyz⟩ := mem_sup_iff_mul_g1b
+    obtain ⟨y, hy, z, hz, hyz⟩ := gmh_exists_mul_of_mem_sup
       (hYT.trans (le_normalizer_glaPPrimeCoreOf p T)) (hcov t.2)
     obtain ⟨z', hz', hzz⟩ := hz
     refine ⟨⟨y, hy⟩, ?_⟩
@@ -273,7 +258,7 @@ theorem exists_glaPComponent_of_isQuasisimple_barOf {p : ℕ} (hp : p.Prime) {Y 
     ∃ K : Subgroup G, GLAPComponent p Y K ∧ Nonempty (barOf p K ≃* barOf p Y) := by
   have hcomp : IsComponentOf (⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y)) ⊤ := by
     refine ⟨le_rfl, IsSubnormal.refl _, ?_⟩
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.topEquiv).symm hq
   obtain ⟨K, hK, hbar⟩ := exists_glaPComponent_barX_eq (p := p) Y hcomp
   refine ⟨K, hK, ⟨?_⟩⟩
@@ -286,7 +271,7 @@ theorem exists_layer_eq_component {p : ℕ} (hp : p.Prime) {Y : Subgroup G}
       Nonempty (barOf p K ≃* barOf p Y) := by
   obtain ⟨K, hK, hKe⟩ := exists_glaPComponent_of_isQuasisimple_barOf hp hq
   have htopq : CFSG.Open.IsQuasisimple (↥(⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore p ↥Y))) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.topEquiv).symm hq
   have htop : ∀ L : Subgroup G, GLAPComponent p Y L → barX p Y L = ⊤ := fun L hL =>
     CFSG.Fischer.Classification.Recognition.IsComponentOf.eq_of_isQuasisimple hL.2.2.1 htopq
@@ -301,7 +286,7 @@ theorem exists_component_of_cover {p : ℕ} (hp : p.Prime) {Y T : Subgroup G} (h
     ∃ K : Subgroup G, K ≤ Y ∧ GLAPComponent p Y K ∧ Nonempty (barOf p K ≃* barOf p T) := by
   obtain ⟨-, ⟨e⟩⟩ := barOf_equiv_of_cover hp hYT hcov
   have hqY : CFSG.Open.IsQuasisimple (barOf p Y) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   obtain ⟨K, hK, ⟨e'⟩⟩ := exists_glaPComponent_of_isQuasisimple_barOf hp hqY
   exact ⟨K, hK.1, hK, ⟨e'.trans e⟩⟩
 
@@ -388,7 +373,7 @@ theorem layer_cent {p : ℕ} (hp : p.Prime) {L P : Subgroup G} (hP : IsPGroup p 
   obtain ⟨-, ⟨e⟩⟩ := barOf_equiv_of_cover hp
     (inf_le_left : L ⊓ Subgroup.centralizer (P : Set G) ≤ L) hcov
   have hqY : CFSG.Open.IsQuasisimple (barOf p (L ⊓ Subgroup.centralizer (P : Set G))) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   obtain ⟨K, hK, hKe, ⟨e'⟩⟩ := exists_layer_eq_component hp hqY
   rw [hKe]
   exact ⟨hK, ⟨e'.trans e⟩⟩
@@ -574,13 +559,6 @@ theorem pRank_gLBConj {p : ℕ} (hp : p.Prime) (H : Subgroup G) (g : G) :
   have := hle (GLBConj g H) g⁻¹
   rwa [gLBConj_inv_gLBConj] at this
 
-private theorem gLBConj_sup_g3 {G : Type*} [Group G] (h : G) (A B : Subgroup G) :
-    GLBConj h (A ⊔ B) = GLBConj h A ⊔ GLBConj h B := Subgroup.map_sup _ _ _
-
-private theorem gLBConj_inf_g3 {G : Type*} [Group G] (h : G) (A B : Subgroup G) :
-    GLBConj h (A ⊓ B) = GLBConj h A ⊓ GLBConj h B :=
-  Subgroup.map_inf A B (MulAut.conj h⁻¹).toMonoidHom (MulAut.conj h⁻¹).injective
-
 theorem glaWeakCore_gLBConj {p : ℕ} (hp : p.Prime) (P : Subgroup G) (g : G) :
     GLAWeakCore p (GLBConj g P) = GLBConj g (GLAWeakCore p P) := by
   have key : ∀ (g : G) (P : Subgroup G),
@@ -597,7 +575,7 @@ theorem glaWeakCore_gLBConj {p : ℕ} (hp : p.Prime) (P : Subgroup G) (g : G) :
         (GLBConj g⁻¹ Q ⊔ (P ⊓ Subgroup.centralizer (GLBConj g⁻¹ Q : Set G))) := by
       have e : GLBConj g⁻¹ Q ⊔ (P ⊓ Subgroup.centralizer (GLBConj g⁻¹ Q : Set G)) =
           GLBConj g⁻¹ (Q ⊔ (GLBConj g P ⊓ Subgroup.centralizer (Q : Set G))) := by
-        rw [gLBConj_sup_g3, gLBConj_inf_g3, gLBConj_inv_gLBConj, gLBConj_centralizer]
+        rw [UniquenessMaximal.gLBConj_sup, LocalAnalysis.GLTheoremB.gLBConj_inf, gLBConj_inv_gLBConj, gLBConj_centralizer]
       rw [e, pRank_gLBConj hp]
       exact h3
     have hle : Subgroup.normalizer (GLBConj g⁻¹ Q : Set G) ≤ GLAWeakCore p P :=
@@ -706,14 +684,6 @@ theorem three_mem_beta {m : ℕ} (hm : m = 4) {N : Subgroup G} (hN : IsTwoLocal 
   · exact (by norm_num : 4 + 1 ≤ 5).trans
       (hr.trans (pRank_le_glaTwoLocalRank_of_isTwoLocal Nat.prime_three hN))
 
-private theorem pCoreOf_ne_bot_of_isTwoLocal_g4 {G : Type*} [Group G] [Finite G] {H : Subgroup G}
-    (h : IsTwoLocal H) : pCoreOf 2 H ≠ ⊥ := by
-  obtain ⟨S, hS, hS2, rfl⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h0
-  have hSle := CFSG.LieType.BorelTits.le_pCoreOf_normalizer 2 S hS2
-  exact hS (le_bot_iff.1 (h0 ▸ hSle))
-
 theorem exists_setting {m p : ℕ} (hS : GLStanding G m p) (hm : m = 4) {N : Subgroup G}
     (hN : IsTwoLocal N) (hr : 5 ≤ CFSG.Open.pRank 3 N) :
     ∃ M : Subgroup G, GLAIsMaxTwoLocal M ∧
@@ -722,7 +692,7 @@ theorem exists_setting {m p : ℕ} (hS : GLStanding G m p) (hm : m = 4) {N : Sub
   have hW := hS.weakCoreLocal 3 hβ
   obtain ⟨P⟩ : Nonempty (Sylow 3 G) := inferInstance
   obtain ⟨H, hH, hle⟩ := hW.2 P
-  obtain ⟨M, hM, hHM⟩ := exists_isMaxTwoLocal_of_pCoreOf_ne_bot (pCoreOf_ne_bot_of_isTwoLocal_g4 hH)
+  obtain ⟨M, hM, hHM⟩ := exists_isMaxTwoLocal_of_pCoreOf_ne_bot (Quasithin.pCoreOf_ne_bot_of_isTwoLocal hH)
   exact ⟨M, hM, P, hle.trans hHM⟩
 
 theorem uniq_conj (iU : InputUniq) {m p : ℕ} (hS : GLStanding G m p)
@@ -733,7 +703,7 @@ theorem uniq_conj (iU : InputUniq) {m p : ℕ} (hS : GLStanding G m p)
   obtain ⟨g₁, rfl⟩ := h₁
   obtain ⟨g₂, rfl⟩ := h₂
   have hM12 : GLBConj g₁ M ⊓ GLBConj g₂ M = GLBConj g₁ (M ⊓ GLBConj (g₂ * g₁⁻¹) M) := by
-    rw [gLBConj_inf_g3, gLBConj_gLBConj, mul_assoc, inv_mul_cancel, mul_one]
+    rw [LocalAnalysis.GLTheoremB.gLBConj_inf, gLBConj_gLBConj, mul_assoc, inv_mul_cancel, mul_one]
   rw [hM12, pRank_gLBConj Nat.prime_three] at hr
   have h := iU G m _ hS hβ P M hM hP (g₂ * g₁⁻¹) hr
   have h2 : GLBConj g₂ M = GLBConj g₁ (GLBConj (g₂ * g₁⁻¹) M) := by
@@ -772,7 +742,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem isQuasisimple_barOf_mt {b : G} {L : Subgroup G} (h : IsMT b L) :
     CFSG.Open.IsQuasisimple (barOf 5 L) := by
-  exact isQuasisimple_barOf_of_glaPComponent (by norm_num : Nat.Prime 5) h.1
+  exact Timmesfeld.Coordinator.isQuasisimple_barOf (by norm_num : Nat.Prime 5) h.1
 
 omit [Finite G] in
 theorem mem_cBarB_of_le_centralizer {B L : Subgroup G} {b : G} (hb : b ∈ B) (hL : L ≤ Cb b) :
@@ -823,8 +793,8 @@ theorem mt_structure (h43 : Lemma43) {m : ℕ} (hS : GLStanding G m 5) (hm : m =
   have hAB : cBarB 5 B L ≤ B := inf_le_left
   have hBel : IsElemAbelian 5 B := hB.1.1
   have hcardB : Nat.card B = 5 ^ 4 := hS.card_eq hB
-  have h1 := card_sup_eq_mul_of_commute (A := cBarB 5 B L) (F := B ⊓ L)
-    (fun a ha f hf => elemAbelian_comm hBel (hAB ha) ((inf_le_left : B ⊓ L ≤ B) hf)) hinf
+  have h1 := card_sup_of_comm (K := cBarB 5 B L) (N := B ⊓ L)
+    (fun a ha f hf => StandardType.a8nr_comm_of_mem hBel (hAB ha) ((inf_le_left : B ⊓ L ≤ B) hf)) hinf
   rw [hsup, hcardB, hFpl.2] at h1
   have hAcard : Nat.card (cBarB 5 B L) = 5 ^ 2 := by
     have h3 : (5 : ℕ) ^ 4 = 5 ^ 2 * 5 ^ 2 := by norm_num
@@ -966,14 +936,14 @@ theorem exists_twoLocal_rank_five (h43 : Lemma43) (i1021 : Input10_21) {m : ℕ}
   subst hm
   obtain ⟨-, hAB, -, -, -⟩ := mt_structure h43 hS rfl hB hb hb1 hL
   obtain ⟨-, -, ⟨N, hN, hBN, hcov⟩, -⟩ := h43 G 4 5 hS rfl B hB b hb hb1 L hL.1 hL.2
-  have hPel : IsElemAbelian 5 (cBarB 5 B L) := isElemAbelian_mono hB.1.1 hAB
-  have hPp : IsPGroup 5 (cBarB 5 B L) := GL83.isPGroup_of_isElemAbelian hPel
+  have hPel : IsElemAbelian 5 (cBarB 5 B L) := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hAB
+  have hPp : IsPGroup 5 (cBarB 5 B L) := IsElemAbelian.isPGroup hPel
   have hPN : cBarB 5 B L ≤ Subgroup.normalizer (L : Set G) := fun x hx => hx.2.1
   obtain ⟨hcomp, ⟨e⟩⟩ := layer_cent hp hPp hPN (fun x hx => cBarB_triv_g6 hx)
     (isQuasisimple_barOf_mt hL)
   have hq : CFSG.Open.IsQuasisimple (barOf 5 (GLAPLayer 5
       (L ⊓ Subgroup.centralizer (cBarB 5 B L : Set G)))) :=
-    isQuasisimple_barOf_of_glaPComponent hp hcomp
+    Timmesfeld.Coordinator.isQuasisimple_barOf hp hcomp
   obtain ⟨K, hKle, hK, ⟨eK⟩⟩ := exists_component_of_cover hp
     (inf_le_right : N ⊓ GLAPLayer 5 (L ⊓ Subgroup.centralizer (cBarB 5 B L : Set G)) ≤ _)
     hcov hq
@@ -991,7 +961,7 @@ theorem exists_hasM (h43 : Lemma43) (i1021 : Input10_21) (i247 : Input24_7) {m :
   have hp5 : Nat.Prime 5 := by norm_num
   have hr5 := mt_rank i1021 hL
   obtain ⟨E, hEL, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hp3.one_lt L
-  have hEp : IsPGroup 3 E := GL83.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup 3 E := IsElemAbelian.isPGroup hE
   obtain ⟨Q, hEQ, hQL, hQp, hQcard⟩ := exists_sylow_ge hp3 hEL hEp
   have hQr : 3 ≤ CFSG.Open.pRank 3 Q :=
     (by norm_num : 3 ≤ 5).trans (hr5.trans (CFSG.SectionRank.le_pRank hp3.one_lt hEQ hE hEcard))
@@ -1025,8 +995,8 @@ theorem mt_of_mem_cBarB (h43 : Lemma43) {m : ℕ} (hS : GLStanding G m 5)
   set Ka := ⨆ g ∈ GLAPLayer 5 (Cb a), GLBConj g J with hKa
   obtain ⟨-, hii, -, -⟩ := h43 G 4 5 hS rfl B hB b hb hb1 L hL.1 hL.2
   obtain ⟨hKcomp, hcov⟩ := hii a ha ha1
-  have hPel : IsElemAbelian 5 A := isElemAbelian_mono hB.1.1 hAB
-  have hPp : IsPGroup 5 A := GL83.isPGroup_of_isElemAbelian hPel
+  have hPel : IsElemAbelian 5 A := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hAB
+  have hPp : IsPGroup 5 A := IsElemAbelian.isPGroup hPel
   have hPN : A ≤ Subgroup.normalizer (L : Set G) := fun x hx => hx.2.1
   obtain ⟨hcomp, ⟨e⟩⟩ := layer_cent hp hPp hPN (fun x hx => cBarB_triv_g6 hx)
     (isQuasisimple_barOf_mt hL)
@@ -1050,7 +1020,7 @@ theorem mt_of_mem_cBarB (h43 : Lemma43) {m : ℕ} (hS : GLStanding G m 5)
   have hαB : α ∈ B := hAB hα
   show α ∈ B ⊓ centralizerQuot Ka (GLAPPrimeCoreOf 5 Ka)
   refine ⟨hαB, hBN hαB, hNU α (hBN hαB), fun k hk => ?_⟩
-  obtain ⟨j, hj, r, hr, hjr⟩ := mem_sup_iff_mul_g1b
+  obtain ⟨j, hj, r, hr, hjr⟩ := gmh_exists_mul_of_mem_sup
     (hJKa.trans (le_normalizer_glaPPrimeCoreOf 5 Ka)) (hcov hk)
   have hjc : α * j = j * α := Subgroup.mem_centralizer_iff.1 (hJLA hj).2 α hα
   have hjα : α * j * α⁻¹ = j := by rw [hjc]; group
@@ -1149,10 +1119,10 @@ theorem mt_rank_four (h43 : Lemma43) (i1021 : Input10_21) (i242 : Input24_2) (iD
   set N₂ := Subgroup.normalizer (L₂ : Set G) with hN₂
   set R₂ := GLAPPrimeCoreOf 5 L₂ with hR₂
   have hA₁N : A₁ ≤ N₂ := hA₁B.trans hBN₂
-  have hA₁el : IsElemAbelian 5 A₁ := isElemAbelian_mono hB.1.1 hA₁B
+  have hA₁el : IsElemAbelian 5 A₁ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hA₁B
   set Ā : Subgroup (MulAut (barOf 5 L₂)) := (A₁.subgroupOf N₂).map (barAut 5 L₂) with hĀ
   have hĀel : IsElemAbelian 5 Ā :=
-    CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hA₁el N₂) _
+    CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf hA₁el N₂) _
   have hinj : Function.Injective ((barAut 5 L₂).comp (A₁.subgroupOf N₂).subtype) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     rintro ⟨x, hx⟩ hker
@@ -1238,7 +1208,7 @@ theorem mt_rank_four (h43 : Lemma43) (i1021 : Input10_21) (i242 : Input24_2) (iD
   have : Finite ↥Y := inferInstance
   obtain ⟨hOT, ⟨e'⟩⟩ := barOf_equiv_of_surj_simple_g8 hp hYsimple hY5 f hf hkercard
   have hqT' : CFSG.Open.IsQuasisimple (barOf 5 T') :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e'.symm hYqs
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e'.symm hYqs
   have hRO : R₂ ≤ GLAPPrimeCoreOf 5 T' := by
     intro r hr
     have hrT := hRT hr
@@ -1295,8 +1265,8 @@ theorem exists_ne_one_mem_inf {B Q A : Subgroup G} (hB : IsElemAbelian 5 B)
       _ = Nat.card E := hEcard.symm
       _ ≤ Nat.card Q := Subgroup.card_le_of_le hEQ
   have hcomm : ∀ q ∈ Q, ∀ a ∈ A, q * a = a * q := fun q hq a ha =>
-    elemAbelian_comm hB (hQB hq) (hAB ha)
-  have h1 := card_sup_eq_mul_of_commute hcomm hinf
+    StandardType.a8nr_comm_of_mem hB (hQB hq) (hAB ha)
+  have h1 := card_sup_of_comm hcomm hinf
   have h2 : Nat.card ↥(Q ⊔ A) ≤ Nat.card B := Subgroup.card_le_of_le (sup_le hQB hAB)
   rw [h1, hAcard, hBcard] at h2
   have h3 := Nat.mul_le_mul_right (5 ^ 2) hQcard
@@ -1313,7 +1283,7 @@ private theorem normalizer_le_of_hyperplane_g9 {G : Type} [Group G] [Finite G] {
     rw [Nat.sub_add_cancel (by omega)]
     exact hS.card_eq hB
   have hKcard := card_eq_of_index_eq hp hKB hidx hB'
-  have hKel : IsElemAbelian p K := isElemAbelian_mono hB.1.1 hKB
+  have hKel : IsElemAbelian p K := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hKB
   have h3 : 3 ≤ CFSG.Open.pRank p K := by
     have := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hKel hKcard
     omega
@@ -1340,9 +1310,9 @@ theorem isPreUniquenessSubgroup_of (h31 : Lemma31) (hS : GLStanding G 4 5) {B : 
   have hBmax : GLAIsBmax 5 B := hB.1
   refine iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_
   have hBCb : B ≤ Cb b := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hBel hx hb)
+    Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hBel hx hb)
   have hBCB : B ≤ Subgroup.centralizer (B : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun y hy => elemAbelian_comm hBel hy hx
+    Subgroup.mem_centralizer_iff.2 fun y hy => StandardType.a8nr_comm_of_mem hBel hy hx
   refine sup_le (sup_le ?_ ?_) ?_
   ·
     rw [lambdaOf_eq_psiOf_sup_lambdaMOf_of_five h31 hS hBmax hsc hb hb1]

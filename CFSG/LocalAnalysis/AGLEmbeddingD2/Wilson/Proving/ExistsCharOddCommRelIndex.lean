@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.FixedPointFreeInvolution
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Wilson.Proving
 
 open Subgroup
-
-theorem eq_one_of_sq_and_odd_pow {G : Type*} [Group G] {x : G} {m : ℕ} (hm : Odd m)
-    (h2 : x ^ 2 = 1) (hm1 : x ^ m = 1) : x = 1 := by
-  have hd1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have hd2 : orderOf x ∣ m := orderOf_dvd_of_pow_eq_one hm1
-  have hcop : Nat.Coprime 2 m := Nat.coprime_two_left.mpr hm
-  have hg := Nat.dvd_gcd hd1 hd2
-  rw [hcop.gcd_eq_one] at hg
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hg)
 
 theorem exists_normal_index_two_odd {G : Type*} [Group G] [Finite G] (Q : Sylow 2 G)
     (hQ : Nat.card (Q : Subgroup G) = 2)
@@ -49,7 +41,7 @@ theorem mem_of_pow_odd_eq_one_of_index_two {G : Type*} [Group G] [Finite G] (K :
     rwa [hcard] at this
   have hm' : (QuotientGroup.mk' K y) ^ m = 1 := by
     rw [← map_pow, hym, map_one]
-  have h1 := eq_one_of_sq_and_odd_pow hm h2 hm'
+  have h1 := eq_one_of_sq_of_pow_odd hm h2 hm'
   rw [QuotientGroup.mk'_apply] at h1
   exact (QuotientGroup.eq_one_iff y).mp h1
 
@@ -158,7 +150,7 @@ theorem exists_char_odd_comm_relIndex_le_two {Γ : Type*} [Group Γ] (N : Subgro
           have h' := congrArg (fun z : K => (z : N)) h
           simp only [Subgroup.coe_pow, Subgroup.coe_one] at h'
           exact h'
-        exact hT1 (eq_one_of_sq_and_odd_pow hKodd hT2 hTm)
+        exact hT1 (eq_one_of_sq_of_pow_odd hKodd hT2 hTm)
     obtain ⟨hcommA, hoddA⟩ := commute_odd_of_fixedPointFree_involution A t ht2 htM hfix
     have hkm : ∀ k ∈ K, ((k : N) : Γ) ^ Nat.card K = 1 := by
       intro k hk

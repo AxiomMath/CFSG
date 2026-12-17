@@ -46,21 +46,10 @@ namespace CertificateChecks.Batch17023
 
 open CFSG CFSG.QuasithinUnique CFSG.QuasithinUnique.B42A57 CFSG.Quasithin Equiv
 
-private theorem chain3_0 :  ∀ i j : Fin 7, 2 ≤ i.val → i < j →
-    (i = 2 ∧ j = 3) ∨ [0, 1, 2, 3, i, j].Nodup ∨
-      ∃ k l : Fin 7, [0, 1, 2, 3, k, l].Nodup ∧ [0, 1, i, j, k, l].Nodup  := by
-  decide +kernel
-
 end CertificateChecks.Batch17023
 
 namespace Certificates
 
 open CertificateChecks
-
-open Equiv in
-theorem certificate17023 : ∀ i j : Fin 7, 2 ≤ i.val → i < j →
-    (i = 2 ∧ j = 3) ∨ [0, 1, 2, 3, i, j].Nodup ∨
-      ∃ k l : Fin 7, [0, 1, 2, 3, k, l].Nodup ∧ [0, 1, i, j, k, l].Nodup := by
-  exact @CertificateChecks.Batch17023.chain3_0
 
 end Certificates

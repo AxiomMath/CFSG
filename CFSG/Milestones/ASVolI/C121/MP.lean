@@ -26,7 +26,7 @@ theorem burnsideC121_not_le_normalizer_sylow {Γ : Type*} [Group Γ] [Finite Γ]
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hsimple : IsSimpleGroup SL(2, F) := CFSG.Quasithin.C126.Nat.isSimpleGroup_sl2 h4
+  have hsimple : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   have hsL : IsSimpleGroup ↥L := e.isSimpleGroup
   have hSL : S ≤ L := hS.1
   have hnorm : (S.subgroupOf L).Normal :=
@@ -64,7 +64,7 @@ theorem burnsideC121_minParabolic_of_sl2 {Y T V : Subgroup G} (hV : IsElemAbelia
     ∃ M : Subgroup G, MinParabolic (Y ⊔ T) T M := by
   classical
   have hsylP : IsSylowTwoOf T (Y ⊔ T) :=
-    CFSG.Quasithin.C124.L2.isSylowTwoOf_sup_of_normalizing hTY hT2 hsyl
+    S151S4.sylow_sup_of_normalizes hTY hT2 hsyl
   have hDs : IsSylowTwoOf (autI hV (T ⊓ Y)) (autI hV Y) := B2F.isSylowTwoOf_autI hV hYN hsyl
   have hTT : T ≤ Subgroup.normalizer ((T ⊓ Y : Subgroup G) : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTY ht⟩
@@ -158,7 +158,7 @@ theorem burnsideC121_minParabolic_of_three {Y T : Subgroup G} (hT2 : IsPGroup 2 
     (h3 : (T ⊓ Y).relIndex Y = 3) (hnorm : ¬ Y ≤ Subgroup.normalizer (T : Set G)) :
     MinParabolic (Y ⊔ T) T T := by
   have hsylP : IsSylowTwoOf T (Y ⊔ T) :=
-    CFSG.Quasithin.C124.L2.isSylowTwoOf_sup_of_normalizing hTY hT2 hsyl
+    S151S4.sylow_sup_of_normalizes hTY hT2 hsyl
   have hTn' : ¬ Y ⊔ T ≤ Subgroup.normalizer (T : Set G) := fun h => hnorm (le_sup_left.trans h)
   have hYT : ¬ Y ≤ T := fun h => hnorm (h.trans Subgroup.le_normalizer)
   have hlt : T < Y ⊔ T := lt_of_le_of_ne le_sup_right fun h => hYT (h ▸ le_sup_left)

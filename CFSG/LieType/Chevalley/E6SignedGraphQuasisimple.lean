@@ -291,7 +291,7 @@ theorem pComponent_eq
     hLN'.choose_spec.2.1
   have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hLN'
   have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hLN'
-  rcases quasisimple_subnormal_subgroups hNq hLsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hNq hLsub with h | h
   · have hLeq : L = (rootGenerated K).subgroupOf (fixedGroup K) := by
       refine le_antisymm hLN fun g hg => ?_
       have hmem : (⟨g, hg⟩ : (rootGenerated K).subgroupOf (fixedGroup K)) ∈

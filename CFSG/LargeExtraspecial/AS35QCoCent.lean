@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.AS35QDefs
 public import CFSG.LargeExtraspecial.AS35QCoSeven
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +37,7 @@ theorem eq_of_isTypeA {d : V ≃ₗ[ZMod 2] V} (hd : IsTypeA q d 2) {U : Submodu
   have huw : u ≠ w := by
     intro h
     apply hu0
-    have h2 : d u = 0 := by rw [hdu, ← h, ← two_nsmul, two_nsmul_eq_zero]
+    have h2 : d u = 0 := by rw [hdu, ← h, ← two_nsmul, two_nsmul_zero]
     exact d.injective (h2.trans (map_zero d).symm)
   have hpol : QuadraticMap.polar q u w = 0 := by
     have e := hd.1 u
@@ -58,7 +61,7 @@ theorem eq_of_isTypeA {d : V ≃ₗ[ZMod 2] V} (hd : IsTypeA q d 2) {U : Submodu
       rw [Submodule.finrank_eq_zero] at h
       rw [h] at huU₀
       exact hu0 ((Submodule.mem_bot _).mp huU₀)
-    exact huw (Frame.eq_of_finrank_eq_one (by omega) huU₀ hwU₀ hu0 hw0)
+    exact huw (eq_of_finrank_eq_one (by omega) huU₀ hwU₀ hu0 hw0)
   have hperp : w ∈ LinearMap.BilinForm.orthogonal q.polarBilin U := by
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro v hv
@@ -94,14 +97,6 @@ theorem finite_lin : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) :=
 theorem isom (g : S.O) : ∀ v, S.q ((g : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = S.q v :=
   TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp g.2
 
-theorem finrank_eq_eight (hw : S.width = 4) : finrank (ZMod 2) S.Qt = 8 := by
-  rw [S.finrank_Qt_eq_two_mul_width, hw]
-
-theorem isTypeA_of_mem_dbar (hS : S.SixHyp) {a : S.O} (ha : a ∈ S.DbarAsc) :
-    IsTypeA S.q (a : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
-  obtain ⟨t, ht, htM, rfl⟩ := ha
-  exact (S.fiveOne_two hS.sixFour hS.weak ht htM).1
-
 theorem dbar_subset_mbar : S.DbarAsc ⊆ S.Mbar := by
   rintro _ ⟨t, -, htM, rfl⟩
   exact ⟨⟨t, htM⟩, rfl⟩
@@ -115,7 +110,7 @@ theorem even_of_mem_lbar (hS : S.SixHyp) {g : S.O} (hg : g ∈ S.LbarAsc) :
   have hle : S.LbarAsc ≤ (omegaGroup S.q S.q_nondegenerate).comap S.O.subtype := by
     rw [closure_le]
     intro a ha
-    have hA := isTypeA_of_mem_dbar S hS ha
+    have hA := Setting.typeA_of_mem_DbarAsc_ZM S hS ha
     refine ⟨a.2, ?_⟩
     change Even (finrank (ZMod 2) ↥(commSpace (a : S.Qt ≃ₗ[ZMod 2] S.Qt)))
     rw [hA.2.2.2.1]
@@ -278,8 +273,8 @@ theorem center_lbar_eq_bot (hS : S.SixHyp) (hst : S.Asc512Standing) (hsp : S.Asc
       intro a ha u hu
       have hac : (a : S.Qt ≃ₗ[ZMod 2] S.Qt) * c = c * a := by
         rw [hcdef, ← Subgroup.coe_mul, ← Subgroup.coe_mul, hcomm a (subset_closure ha)]
-      exact eq_of_isTypeA (isTypeA_of_mem_dbar S hS ha) hU2 hnd
-        (fun v hv => apply_mem_commSpace hac hv) hu
+      exact eq_of_isTypeA (Setting.typeA_of_mem_DbarAsc_ZM S hS ha) hU2 hnd
+        (fun v hv => DW.apply_mem_commSpace_of_commute hac hv) hu
     have hfix := fixed_of_mem_lbar S hD hzL
     have hbot : commSpace c = ⊥ := by
       rw [← hcinf]

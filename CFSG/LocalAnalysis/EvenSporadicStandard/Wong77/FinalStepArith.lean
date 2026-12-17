@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArith
 public import CFSG.Open.OrderForm
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,7 +21,7 @@ theorem orderTwistedA_two_pow {N k : ℕ} (hN : 1 ≤ N) (hk : k ≠ 0) :
     rw [← pow_mul]
     have hik : k * i ≠ 0 := mul_ne_zero hk (by simp at hi; omega)
     split_ifs
-    · exact odd_two_pow_sub_one hik
+    · exact osg_odd_two_pow_sub_one hik
     · exact odd_two_pow_add_one hik
   have hdvd : Nat.gcd (N + 1) (2 ^ k + 1) ∣ Q := by
     refine (Nat.gcd_dvd_right _ _).trans ((?_ : 2 ^ k + 1 ∣ (2 ^ k) ^ 2 - 1).trans ?_)

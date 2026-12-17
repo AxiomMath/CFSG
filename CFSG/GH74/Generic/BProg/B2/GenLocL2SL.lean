@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL2
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Cover
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,7 +44,7 @@ theorem eq_of_mk_eq_of_odd {y : SL(2, K)} (hy : Odd (orderOf y)) (φ : MulAut SL
   set z := y⁻¹ * φ y with hzdef
   have hyz : φ y = y * z := by rw [hzdef]; group
   have hcomm : Commute y z := Subgroup.mem_center_iff.1 hz y
-  have hz2 : z * z = 1 := GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hz
+  have hz2 : z * z = 1 := center_mul_self hz
   obtain ⟨k, hk⟩ := hy
   have h1 : (φ y) ^ (2 * k + 1) = 1 := by
     rw [← map_pow, ← hk, pow_orderOf_eq_one, map_one]
@@ -142,7 +144,7 @@ theorem gammaAct_sl2_core {K : Type} [Field K] [Finite K] {p f : ℕ}
     obtain ⟨c, hc1, rfl⟩ := hγ γ hγ'
     have h1 : CFSG.ComponentClassification.CatalogueSchreierLinearTwo.semilinearAction K
         (Φ (α c)) x = x := (commute_incl_iff _ _).1 hcomm
-    obtain ⟨y, hyx, hyodd⟩ := exists_odd_lift (Subgroup.center SL(2, K)) x hxodd
+    obtain ⟨y, hyx, hyodd⟩ := RankThree.PartTwo.Sec21.Item224Res5Proof.exists_odd_lift (Subgroup.center SL(2, K)) x hxodd
     have h2 : α c y = y := by
       apply eq_of_mk_eq_of_odd hyodd
       rw [mk_apply_eq_semilinear hodd h3]
@@ -186,7 +188,7 @@ theorem gammaAct_sl2_core {K : Type} [Field K] [Finite K] {p f : ℕ}
       exact Subgroup.mul_mem_sup hg hc
     have hperf : commutator SL(2, K) = ⊤ :=
       (ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K (by omega)).commutator_eq_top
-    exact eq_top_of_sup_center_eq_top hperf hcov
+    exact eq_top_of_sup_center hperf hcov
   · right
     refine ⟨by rw [← hK]; exact hq, ?_⟩
     have hinner : ∀ c : A, Φ (α c) ∈ (psl2Incl K).range →

@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.Lemma48
 import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Defs
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -22,7 +24,7 @@ private theorem relPPrimeCore_facts {p : ℕ} [Fact p.Prime] (N : Subgroup G) :
       N ≤ Subgroup.normalizer (CFSG.Open.rankThreePrimeCore p N : Set G) ∧
       Nat.Coprime p (Nat.card (CFSG.Open.rankThreePrimeCore p N)) := by
   have hdef : CFSG.Open.rankThreePrimeCore p N = (CFSG.pPrimeCore p ↥N).map N.subtype :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+    RankThreeUC.AGL81C.relPPrimeCore_eq_map_self
       Fact.out N
   have hKN : CFSG.Open.rankThreePrimeCore p N ≤ N := by
     rw [hdef]
@@ -247,7 +249,7 @@ private theorem pPrimeCore_sup_sylow_eq {p : ℕ} [Fact p.Prime] {N : Subgroup G
       (CFSG.pPrimeCore p ↥N).subgroupOf (CFSG.Op_p'p p ↥N)) :=
     isPGroup_op_p'p_quotient (p := p) N
   have h :=
-    CFSG.RankThreeCoreUniqueness.Helpers.normal_subgroup_sup_sylow_eq_top_of_pGroup_quotient
+    normal_subgroup_sup_sylow_eq_top_of_pGroup_quotient
       p Fact.out ((CFSG.pPrimeCore p ↥N).subgroupOf (CFSG.Op_p'p p ↥N)) inferInstance hquot R
   have himg := congrArg (Subgroup.map (CFSG.Op_p'p p ↥N).subtype) h
   rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hKle,
@@ -322,7 +324,7 @@ private theorem le_sup_inf_normalizer {p : ℕ} [Fact p.Prime] {N P₀ : Subgrou
     have h : (CFSG.Open.rankThreePrimeCore p N).subgroupOf N = K₀ := by
       have h1 : CFSG.Open.rankThreePrimeCore p N
           = (CFSG.pPrimeCore p ↥N).map N.subtype :=
-        CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+        RankThreeUC.AGL81C.relPPrimeCore_eq_map_self
           Fact.out N
       rw [hK₀, h1]
       exact Subgroup.comap_map_eq_self_of_injective N.subtype_injective _

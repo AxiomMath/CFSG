@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -27,7 +29,7 @@ theorem oddCoreIn_inf_le_wGroup_zpowers {E : Subgroup G} {e f : G} (heE : e ∈ 
     oddCoreIn (centralizer ({e} : Set G)) ⊓ oddCoreIn (centralizer ({f} : Set G)) ≤
       wGroup E (zpowers f) := by
   refine le_trans ?_ (theta_le_wGroup heE he1)
-  rw [theta, Sig.centralizer_zpowers_eq]
+  rw [theta, centralizer_zpowers']
   exact le_sup_right
 
 theorem wGroup_eq_bot_of_twoConnected (h32 : Lemma32FullFor simpleAmbient)
@@ -46,7 +48,7 @@ theorem wGroup_eq_bot_of_twoConnected (h32 : Lemma32FullFor simpleAmbient)
   have hAK : A ≤ K := hAX.trans inf_le_left
   have hP : SigPair N K K' V A :=
     ⟨hK, hK', hne, hV, hVK', hAK.trans (le_coreActionKernel_of_ne hK' hK hne.symm),
-      hAX.trans inf_le_right, ⟨FooteLit.isMulCommutative_of_sq_eq_one hA2, hA2⟩, hA8,
+      hAX.trans inf_le_right, ⟨isMulCommutative_of_sq_eq_one hA2, hA2⟩, hA8,
       hAK.trans (le_of_mem_kStarComponents hK), F, hF, hFA, hFA.trans hAK⟩
   rw [← wGroup_eq_of_reflTransGen h32 hG hN hK hK' hne hV hVK' (hconn F hF (hFA.trans hAX))]
   exact eq_bot_iff.mpr ((wGroup_mono_left hFA).trans (hW A hP).le)

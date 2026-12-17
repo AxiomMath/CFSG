@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.ComponentClassification.SolMax.HeGen
 
 open Equiv Equiv.Perm Subgroup
 open scoped Pointwise
-
-theorem conj_smul_eq_map {G : Type*} [Group G] (σ : G) (R : Subgroup G) :
-    MulAut.conj σ • R = R.map (MulAut.conj σ).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 theorem apply_eq_or_of_pow {g w : Perm (Fin 7)} (hg3 : ∀ y, (g ^ 3) y = y)
     (hww : ∀ y, w (w y) = y) (hcw : ∀ k : ℕ, ∀ y, w ((g ^ k) y) = (g ^ k) (w y)) {x : Fin 7}
@@ -52,10 +49,10 @@ theorem exists_range_ofSubtype_of_commute {V : Subgroup (alternatingGroup (Fin 7
     rw [hg, ← Subgroup.coe_mul, ← Subgroup.coe_mul, hγV v hv]
   obtain ⟨n, hn⟩ := cycleType_prime_order (σ := g) (by rw [hg3]; exact Nat.prime_three)
   rw [hg3] at hn
-  have hsupp : g.support.card = 3 * (n + 1) := by
+  have hsupp : g.supportFinset.card = 3 * (n + 1) := by
     rw [← sum_cycleType, hn, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hle : g.support.card ≤ 7 := by
-    simpa using Finset.card_le_univ g.support
+  have hle : g.supportFinset.card ≤ 7 := by
+    simpa using Finset.card_le_univ g.supportFinset
   have hn0 : n = 0 := by
     by_contra hne
     have hn1 : n = 1 := by omega
@@ -78,12 +75,12 @@ theorem exists_range_ofSubtype_of_commute {V : Subgroup (alternatingGroup (Fin 7
     simp
   have hg3' : ∀ y, (g ^ 3) y = y := fun y => by
     rw [← hg3, pow_orderOf_eq_one, Perm.one_apply]
-  refine ⟨g.supportᶜ, by simp [Finset.card_compl, hsupp], fun v hv => ?_⟩
+  refine ⟨g.supportFinsetᶜ, by simp [Finset.card_compl, hsupp], fun v hv => ?_⟩
   rw [alternatingGroup.mem_range_ofSubtype_iff]
   intro x hx
   rw [Finset.mem_compl]
   intro hxg
-  rw [Equiv.Perm.mem_support] at hx hxg
+  rw [Equiv.Perm.mem_supportFinset_iff] at hx hxg
   apply hx
   have hww : ∀ y, (v : Perm (Fin 7)) ((v : Perm (Fin 7)) y) = y := fun y => by
     have h2 : (v : Perm (Fin 7)) ^ 2 = 1 := by
@@ -167,11 +164,6 @@ theorem exists_map_conj_eq {V V₀ : Subgroup (alternatingGroup (Fin 7))} (hV : 
     rw [← h]
     exact Subgroup.map_mono hV₀S
 
-theorem eq_one_of_sq_of_cube {Q : Type*} [Group Q] {z : Q} (h3 : z ^ 3 = 1) (h2 : z ^ 2 = 1) :
-    z = 1 := by
-  calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, one_mul]
-
 theorem exists_conj_of_tripleCover {Q : Type*} [Group Q] [Finite Q]
     (f : Q →* alternatingGroup (Fin 7)) (hf : Function.Surjective f)
     (hker3 : ∀ z ∈ f.ker, z ^ 3 = 1) (hkerZ : f.ker ≤ center Q) {F F₀ : Subgroup Q}
@@ -187,7 +179,7 @@ theorem exists_conj_of_tripleCover {Q : Type*} [Group Q] [Finite Q]
       rw [injective_iff_map_eq_one]
       intro x hx
       apply Subtype.ext
-      exact eq_one_of_sq_of_cube (hker3 x (MonoidHom.mem_ker.2 hx)) (hH x x.2)
+      exact eq_one_of_cube_sq (hker3 x (MonoidHom.mem_ker.2 hx)) (hH x x.2)
     have h1 : H.map f = (f.comp H.subtype).range := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [h1, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
@@ -205,7 +197,7 @@ theorem exists_conj_of_tripleCover {Q : Type*} [Group Q] [Finite Q]
     rw [alternatingGroup.mem_range_ofSubtype_iff]
     intro ω hω
     by_contra hωS
-    exact (Equiv.Perm.mem_support.1 hω) (hFS x hx ω hωS)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hω) (hFS x hx ω hωS)
   obtain ⟨σ, hσ⟩ := exists_map_conj_eq (by rw [hcard F hF2, hF]) (by rw [hcard F₀ hF₀2, hF₀])
     hV₀2 hγ hγV hS hVS
   obtain ⟨a, rfl⟩ := hf σ
@@ -228,7 +220,7 @@ theorem exists_conj_of_tripleCover {Q : Type*} [Group Q] [Finite Q]
       have h1 := hF2 _ hx
       rw [hyz.mul_pow, hF₁2 y hy, one_mul] at h1
       exact h1
-    rw [eq_one_of_sq_of_cube (hker3 z hz) hz2, mul_one]
+    rw [eq_one_of_cube_sq (hker3 z hz) hz2, mul_one]
     exact hy
   refine ⟨a, (Subgroup.eq_of_le_of_card_ge hle' (le_of_eq ?_)).symm⟩
   rw [hF, Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom)
@@ -299,19 +291,5 @@ theorem closure_pair_four {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb :
   · change x ∈ ({1, a, b, a * b} : Set G) at hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with hx | hx | hx | hx <;> subst x <;> simp [pow_two, mul_assoc, ha, hb, h3]
-
-theorem mem_normalizer_closure_pair {G : Type*} [Group G] [Finite G] {a b t : G}
-    (ha : t * a * t⁻¹ ∈ closure ({a, b} : Set G)) (hb : t * b * t⁻¹ ∈ closure ({a, b} : Set G)) :
-    t ∈ normalizer (closure ({a, b} : Set G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rw [MonoidHom.map_closure, closure_le]
-    rintro _ ⟨x, hx, rfl⟩
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with hx | hx <;> subst x
-    · exact ha
-    · exact hb
-  · exact (Subgroup.card_map_of_injective (f := ((MulAut.conj t : MulAut G) : G →* G))
-      (MulAut.conj t).injective).ge
 
 end CFSG.ComponentClassification.SolMax.HeGen

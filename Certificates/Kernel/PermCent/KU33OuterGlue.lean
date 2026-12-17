@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.PermCent.OuterRepOSound
 public import CFSG.Certificates.Kernel.PermCent.SylowListSound
 public import CFSG.Certificates.Kernel.PermCent.U33Sound
 public import CFSG.GH74.KGroups.U33Tables
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -33,7 +34,7 @@ theorem memP_map (W : List (List Nat)) : ∀ c ∈ W.map (wordC gP), ev c ∈ QP
 theorem listA :
     ∀ x ∈ QA.originalSubgroup, ∃ y ∈ elemsC QA, ev y = x := by
   intro x hx
-  have h := (mem_elemsT QA QA_ok x).2 hx
+  have h := (mem_elemsT QA CertificateChecks.KernelMisc.U33AC.valid x).2 hx
   rw [elemsT_eq_elemsC] at h
   exact List.mem_map.1 h
 
@@ -187,7 +188,7 @@ theorem u33_inner3 :
   have hidx : (QP.originalSubgroup.subgroupOf QA.originalSubgroup).index = 2 := by
     have h1 := Subgroup.card_mul_index (QP.originalSubgroup.subgroupOf QA.originalSubgroup)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, card_group QP QP_ok,
-      QP_valid.2, card_group QA QA_ok, QA_valid.2] at h1
+      QP_valid.2, card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2] at h1
     omega
   have : (QP.originalSubgroup.subgroupOf QA.originalSubgroup).Normal :=
     Subgroup.normal_of_index_eq_two hidx

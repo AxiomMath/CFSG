@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.D15Chief
 public import CFSG.Quasithin.Background.F9Tilde
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -343,7 +344,7 @@ theorem exists_good_step {H T U V : Subgroup G} (hT : IsSylowTwoOf T H) (hUT : U
     exact secMk_conj_mem_secImg (a := Subgroup.inclusion hHA h) (hHU h.2) hx
   have : (K.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hHK
   have hKT : K ⊔ T = H := by
-    rw [sup_comm, hK, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, hK, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hT
   have hKR : ∀ h : ↥H, ∃ k ∈ K.subgroupOf H, ∃ r ∈ T.subgroupOf H, h = k * r := by
     intro h

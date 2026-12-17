@@ -111,7 +111,7 @@ theorem GGSecFiveE6QTwoCfg.orthogonalEnd'
     fun ψ hψ hψy => ggAutomizer_conj_mem_or_commute hyB hK'comp
       (sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top) hψ) hψy
   obtain ⟨hAK9, hfix, hCcard, hyC⟩ := E6QTwo.card_eq_of_weylOfType_E6_of_card_192 hBs hNT
-    hcard card_coxeterE6_group hAind hWeyl hAL192 hALr hAKr (fun h => hx1 (congrArg Subtype.val h))
+    hcard OrthF3.ct_od2_card_coxeterE6 hAind hWeyl hAL192 hALr hAKr (fun h => hx1 (congrArg Subtype.val h))
     (fun φ hφ => ggAutomizer_apply_eq_of_le_centralizer (x := ⟨x, hxB⟩) hLx hφ)
     (fun φ hφ => ggAutomizer_apply_eq_of_le_centralizer (x := ⟨y, hyB⟩) hK'y hφ) hxy h6' hdich
   have h36 : 3 ^ 6 ∣ Nat.card (K' ⧸ Subgroup.center K') :=

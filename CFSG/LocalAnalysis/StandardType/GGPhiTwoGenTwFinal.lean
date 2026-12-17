@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwCent
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 public import CFSG.LocalAnalysis.WeakClosure81.SU3RankRoots
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoAssembly
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem iSup_phiTwoCompIn_eq_top_twE6_of_prime
         twistedE6RootGroup K σ := fun x =>
     mem_graphFixedRootGroup_of_pow_eq_one_twInndiag (by omega : 1 ≤ n) hK σ hσ hp hp3 (T0 x).2
       (by
-        have h1 : (T0 x) ^ p = 1 := by rw [← map_pow, pow_eq_one_of_multiplicative_zmod, map_one]
+        have h1 : (T0 x) ^ p = 1 := by rw [← map_pow, pow_eq_one_zmod, map_one]
         exact congrArg Subtype.val h1)
   let T : Multiplicative (Fin TwistTag.E6.tag.rank → ZMod p) →* ↥(twistedE6RootGroup K σ) :=
     (((RecipeExcLang.twInndiagGroup K σ).subtype).comp T0).codRestrict (twistedE6RootGroup K σ)

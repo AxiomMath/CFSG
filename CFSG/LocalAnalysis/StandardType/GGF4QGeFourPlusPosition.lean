@@ -442,7 +442,7 @@ theorem ggOppPlus_plane_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
         ψΩ hψΩinj).symm⟩
   refine ⟨?_, ?_, hrank inf_le_left, hrank inf_le_right, ?_, ?_, ?_, ?_⟩
   · rw [hJ'eq, hCH]
-    exact isComponentOf_map_of_injective _ hψΩinj hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ hψΩinj hcomp
   · apply le_antisymm
     · rintro z ⟨hzBs, hzC⟩
       set zB : ↥Bs := ⟨z, hzBs⟩ with hzB
@@ -477,7 +477,7 @@ theorem ggOppPlus_plane_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
       intro j hj
       have hjC : j ∈ L ⊓ Subgroup.centralizer (H : Set G) := by
         rw [← hJ'] at hj
-        exact largeEvenLayer_le _ hj
+        exact ggLayer_le _ hj
       exact ((Subgroup.mem_centralizer_iff.mp hjC.2) z hz).symm
   · rw [Nat.card_congr eJ.toEquiv]
     exact hpX

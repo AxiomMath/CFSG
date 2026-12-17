@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCAction
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCData
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,7 +54,7 @@ theorem exists_outerConfig (h : StdHyp G L)
     intro a b hab
     rw [QuotientGroup.eq, hZ, mem_bot] at hab
     exact inv_mul_eq_one.1 hab
-  have hconjinj := HypOne.conj_injective_of_center_eq_bot hcZ
+  have hconjinj := conj_injective_of_center_bot hcZ
   have htL : (t' : G) ∈ centralizer ({z} : Set G) := le_centralizer_singleton hz t'.2
   let tH : centralizer ({z} : Set G) := ⟨(t' : G), htL⟩
   have hθt : thetaH hMN tH = MulAut.conj (t' : L ⧸ center L) := thetaH_conj hMN hz t'
@@ -144,7 +147,7 @@ theorem exists_outerConfig (h : StdHyp G L)
         have hyz : (yH : G) ∈ zpowers z := by
           obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hy
           exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-        rcases mem_zpowers_sq_eq_one hz2' hyz with e | e
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2' hyz with e | e
         · exact Or.inl e
         · exact Or.inr (Or.inl e)
       · have hy : tH⁻¹ * yH ∈ (thetaH hMN).ker := by
@@ -155,7 +158,7 @@ theorem exists_outerConfig (h : StdHyp G L)
           exact ⟨n, by simpa using congrArg Subtype.val hn⟩
         have hval : ((tH⁻¹ * yH : centralizer ({z} : Set G)) : G) = (t' : G)⁻¹ * (yH : G) := rfl
         rw [hval] at hyz
-        rcases mem_zpowers_sq_eq_one hz2' hyz with e | e
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2' hyz with e | e
         · exact Or.inr (Or.inr (Or.inl (inv_mul_eq_one.1 e).symm))
         · refine Or.inr (Or.inr (Or.inr ?_))
           calc (yH : G) = t' * ((t' : G)⁻¹ * yH) := by group

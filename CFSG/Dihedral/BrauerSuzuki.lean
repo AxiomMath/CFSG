@@ -20,7 +20,7 @@ theorem brauer_suzuki {G : Type*} [Group G] [Finite G]
   have hcentral :
       QuotientGroup.mk' (pPrimeCore 2 G) t ∈
         Subgroup.center (G ⧸ pPrimeCore 2 G) :=
-    BenderSuzuki.PFAppendixII.appendixII_quotient_involution_central_public P hn hquat t
+    BenderSuzuki.PFAppendixII.appendixII_quotient_involution_central P hn hquat t
       ⟨fun h => by simp [h] at ht_ord, by rw [← ht_ord]; exact pow_orderOf_eq_one t⟩
   exact BrauerSuzuki.center_mod_oddCore_of_center_mod_coprime_two
     (pPrimeCore 2 G) pPrimeCore_normal pPrimeCore_coprime_card hcentral

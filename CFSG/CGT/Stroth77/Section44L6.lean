@@ -40,7 +40,7 @@ theorem exists_prime_mod_four_factorization_sq_sub_one {m : ℕ} (hm : 1 ≤ m) 
     have h2 : 2 ∣ 2 * (B + 1) * k := ⟨(B + 1) * k, by ring⟩
     rw [Nat.Prime.dvd_mul Nat.prime_two]
     omega
-  rw [hsq, Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+  rw [hsq, Nat.factorization_mul (by positivity) (by omega), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
 

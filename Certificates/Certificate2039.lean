@@ -44,9 +44,6 @@ theorem class_images_2 : (hyperClass0.toFinset.image fun X => X.image (ofTable21
     hyperClass1.toFinset ≠ hyperClass2.toFinset := by
   decide +kernel
 
-theorem hexad0_card_3 : hexad0.card = 6 := by
-  decide +kernel
-
 end CertificateChecks.Batch2039
 
 namespace Certificates
@@ -77,6 +74,6 @@ theorem certificate2039 : ((∀ y, psiFun y ≠ 0 ∧ phiFun (psiFun y) = y) ∧
     )
     ∧ (hexad0.card = 6) :=
   ⟨CertificateChecks.Batch2039.phi_facts_0, KernelLC.m22Count_sigma, CertificateChecks.Batch2039.class_images_2,
-    CertificateChecks.Batch2039.hexad0_card_3⟩
+    CertificateChecks.Batch2029.hexad0_card_0⟩
 
 end Certificates

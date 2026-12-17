@@ -5,6 +5,7 @@ public import CFSG.Walter.ReeOrder.JT.AuxWeights
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalPGroupSimpleModule
 public import CFSG.RankThree.PartTwo.Sec16.Item166ThetaTripleA6
 public import CFSG.GroupTheory.PerfectCentralExtensionUnique
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -367,7 +368,7 @@ private lemma map_ker_le_center {Γ : Type*} {T : Type} {Ω : Type*} [Group Γ] 
       rw [← MonoidHom.range_eq_top.mpr hσT] at h
       exact codisjoint_iff.mp (Subgroup.map_eq_range_iff.mp h)
     have hNtop : N = ⊤ :=
-      CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (L := N) (Z := σT.ker)
+      ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (H := N) (Z := σT.ker)
         (by rw [hσTker]) hsup
     have hπker : σ.ker ⊔ π.ker = ⊤ := by
       rw [eq_top_iff]

@@ -89,6 +89,10 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Res2Proof418
 public import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofField
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairSetup
 public import Certificates.Certificate9530
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -123,10 +127,6 @@ section Plain
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem twoPart_two_pow_eq (k : ℕ) : twoPart (2 ^ k) = 2 ^ k := by
-  unfold twoPart
-  rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
-
 theorem lab_not_derived_of_dvd {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) (h3 : 3 ∣ lab.n) :
     ¬ IsChar3Lab lab ∧ lab.tag ≠ .twF4der := by
   obtain ⟨t, r, n⟩ := lab
@@ -139,17 +139,9 @@ theorem lab_not_derived_of_dvd {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 l
     simp only at hl
     omega
 
-theorem odd_two_pow_sub_one_of_pos {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h : 2 ^ k = 2 * 2 ^ (k - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h1 : 1 ≤ 2 ^ (k - 1) := Nat.one_le_two_pow
-  exact ⟨2 ^ (k - 1) - 1, by omega⟩
-
 theorem twoPart_6048 : twoPart 6048 = 32 := by
   have h : (6048 : ℕ) = 189 * 2 ^ 5 := by norm_num
-  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), twoPart_two_pow_eq]
+  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), K148Inner.twoPart_two_pow]
   norm_num
 
 theorem twoPart_orderTrialityD4 {f : ℕ} (hf : 1 ≤ f) :
@@ -162,29 +154,15 @@ theorem twoPart_orderTrialityD4 {f : ℕ} (hf : 1 ≤ f) :
     exact (h8.add h4).add_one
   have hB : Odd ((2 ^ f) ^ 6 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one_of_pos (by omega)
+    exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have hC : Odd ((2 ^ f) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one_of_pos (by omega)
+    exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have e : (2 ^ f) ^ 12 * ((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1) =
       (((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)) * 2 ^ (12 * f) := by
     rw [mul_comm 12 f, pow_mul]
     ring
-  rw [e, FP.twoPart_mul_odd ((hA.mul hB).mul hC) (by positivity), twoPart_two_pow_eq]
-
-theorem range_isElemAbelian_of_subgroup {M Ω : Type*} [Group M] [Group Ω] {p : ℕ} {E : Subgroup Ω}
-    (hE : IsElemAbelian p E) (φ : ↥E →* M) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha'⟩ := a.2
-    obtain ⟨b', hb'⟩ := b.2
-    apply Subtype.ext
-    show (a : M) * b = b * a
-    rw [← ha', ← hb', ← map_mul, ← map_mul]
-    exact congrArg φ (hE.1.is_comm.comm a' b')
-  · obtain ⟨y, rfl⟩ := hx
-    rw [← map_pow]
-    have : y ^ p = 1 := Subtype.ext (hE.2 y y.2)
-    rw [this, map_one]
+  rw [e, FP.twoPart_mul_odd ((hA.mul hB).mul hC) (by positivity), K148Inner.twoPart_two_pow]
 
 theorem quCfg_false_of_autSolv {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω} {x b : Ω}
     (cfg : QUCfg 3 S B T x b) (hQ : AutSolvThree (↥S ⧸ Subgroup.center ↥S)) : False := by
@@ -193,7 +171,7 @@ theorem quCfg_false_of_autSolv {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgr
   obtain ⟨E, hEB, hEel, hE3, hlay⟩ := cfg.gstar
   set φ : ↥E →* MulAut (↥S ⧸ Subgroup.center ↥S) := (S2019.actQuot S).comp E.subtype with hφ
   have hĒ : IsElemAbelian 3 φ.range := range_isElemAbelian_of_subgroup hEel φ
-  have hSperf : ⁅S, S⁆ = S := S2019.commutator_self_eq_of_isQuasisimple cfg.quasi
+  have hSperf : ⁅S, S⁆ = S := QuasithinUnique.L246C127.MAbs.comm_eq_self cfg.quasi
   have hker : Nat.card φ.ker ≤ 3 := by
     have hmem : ∀ k : ↥φ.ker, ((k.1 : ↥E) : Ω) ∈ Subgroup.zpowers x := by
       intro k
@@ -340,7 +318,7 @@ theorem commute_of_commute_cubeRoot_matrix {F : Type*} [Field F] {ω : F} (hω3 
   choose v hv0 hvB using fun i => exists_eigenvector_cubeRoot hB3 hdet hns (hμ3 i)
   have hli : LinearIndependent F v := by
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) μ hμinj v fun i => ⟨?_, hv0 i⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hvB i
   set V : Matrix (Fin 3) (Fin 3) F := Matrix.of fun r c => v c r with hV
   have hVcol : V.col = v := by
@@ -518,27 +496,6 @@ theorem autSolvThree_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
   exact Group.isSolvable_of_isSolvable_injective
     (f := (Y.equivMapOfInjective e.toMonoidHom e.injective).toMonoidHom) (MulEquiv.injective _)
 
-theorem centralizer_le_normalizer_of_subgroup {G : Type*} [Group G] (H : Subgroup G) :
-    Subgroup.centralizer (H : Set G) ≤ Subgroup.normalizer (H : Set G) := by
-  intro c hc
-  have hcz : ∀ z ∈ H, c * z * c⁻¹ = z := fun z hz => by
-    rw [← (Subgroup.mem_centralizer_iff.1 hc z hz), mul_inv_cancel_right]
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hcz y hy]
-    exact hy
-  · intro hy
-    have h1 := hcz _ hy
-    have h2 : c * y * c⁻¹ = y := by
-      have h3 := congrArg (fun w => c⁻¹ * w * c) h1
-      rw [show c⁻¹ * (c * (c * y * c⁻¹) * c⁻¹) * c = c * y * c⁻¹ by group,
-        show c⁻¹ * (c * y * c⁻¹) * c = y by group] at h3
-      exact h3
-    rw [← h2]
-    exact hy
-
 theorem mem_of_pow_odd_of_index_two {G : Type*} [Group G] {N : Subgroup G} [N.Normal] (hN : N.index = 2)
     {g : G} {n : ℕ} (hn : Odd n) (hg : g ^ n = 1) : g ∈ N := by
   have h2 : g ^ 2 ∈ N := hN ▸ N.pow_index_mem g
@@ -559,7 +516,7 @@ theorem false_of_comm_three_seven_of_simple_6048 {T : Type} [Group T] [Finite T]
     (Subgroup.eq_of_le_of_card_ge hbP (by rw [hPcard, hbcard])).symm
   have hN := CFSG.Quasithin.H13.U3.GC137.SQ.card_normalizer_seven hcard hnc P
   set C := Subgroup.centralizer ((P : Subgroup T) : Set T) with hC
-  have hCN : C ≤ Subgroup.normalizer ((P : Subgroup T) : Set T) := centralizer_le_normalizer_of_subgroup _
+  have hCN : C ≤ Subgroup.normalizer ((P : Subgroup T) : Set T) := centralizer_le_normalizer_set _
   have hcentP : ∀ c : T, c * b = b * c → c ∈ C := by
     intro c hc
     rw [hC, Subgroup.mem_centralizer_iff]
@@ -622,43 +579,6 @@ theorem isSolvable_of_card_dvd_sixtyThree {X : Type*} [Group X] [Finite X] (h : 
   calc (Nat.card X).primeFactors.card ≤ ({3, 7} : Finset ℕ).card := Finset.card_le_card hsub
     _ = 2 := by decide
 
-theorem exists_cubeRoot_of_three_dvd {K : Type*} [Field K] [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [Nat.card_units]; exact h3)
-  have ha3 : a ^ 3 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  refine ⟨(a : K), by rw [← Units.val_pow_eq_pow_val, ha3, Units.val_one], fun h => ?_⟩
-  have ha1 : a = 1 := Units.ext h
-  rw [ha1, orderOf_one] at ha
-  omega
-
-theorem mulAutConj_injective_of_center_eq_bot {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut Q => φ y) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * g = (g * y * g⁻¹) * g := by rw [h]
-      _ = g * y := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.1 hmem
-
-theorem isElemAbelian_comap_of_injective {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) {U : Subgroup H} (hU : IsElemAbelian p U) :
-    IsElemAbelian p (U.comap f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have h := hU.1.is_comm.comm ⟨f a, a.2⟩ ⟨f b, b.2⟩
-    have h' := congrArg Subtype.val h
-    simpa [map_mul] using h'
-  · apply hf
-    rw [map_pow, map_one]
-    exact hU.2 _ hx
-
 end Plain
 
 section FieldData
@@ -680,7 +600,7 @@ theorem quField_data {X L : Subgroup G} {b : G}
   have hp3 : (3 : ℕ).Prime := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hb : b ∈ Subgroup.normalizer (L : Set G) := hF.1
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hcompT := glaPComponent_chevTransfer hp3 hb hap hI
   have hTC : chevTransfer 3 L (Ipart 3 L b) ≤ FP.fixSub (indAut 3 L b hb) := by
     rw [FR.fixSub_indAut hb]
@@ -718,7 +638,7 @@ theorem quField_data {X L : Subgroup G} {b : G}
           exact hl.2.2
         omega
       obtain ⟨hDs, hMD⟩ := I91T.simple_of_datum hΛ hG' hna hdatum
-      have hDleE : D ≤ E := hEperf D hD.1 (I91T.perfect_of_simple_sub hDs hna)
+      have hDleE : D ≤ E := hEperf D hD.1 (perfect_of_simple_sub hDs hna)
       have hDE : D = E := le_antisymm hDleE (hTE ▸ hTD)
       exact Or.inl ⟨hΛ, MarkedModel.of_mulEquiv ((MulEquiv.subgroupCongr hDE).trans e.symm) hMD⟩
     · rcases I91T.small_datum_cases lab D hlab hpn hΛ hdatum with
@@ -785,7 +705,7 @@ theorem markedModel_of_isTD4two {Y : Type} [Group Y] (h : catalogIs Y S9.isTD4tw
     cases idx with
     | trialityD4 q =>
       simp only [S9.isTD4two, onLie] at hi
-      obtain ⟨hp, hexp⟩ := primePower_eq_of_card_eq (r := 2) (s := 1) Nat.prime_two one_pos
+      obtain ⟨hp, hexp⟩ := primePower_eq_of_card_pow (r := 2) (s := 1) Nat.prime_two one_pos
         (by rw [hi]; norm_num)
       have hm := I2018Core.lieModel_specOf ⟨.trialityD4 q, hv⟩ (by simp [hp]) e
       simp only [I2018Core.specOf, hexp] at hm
@@ -802,7 +722,7 @@ theorem markedModel_of_isF4two {Y : Type} [Group Y] (h : catalogIs Y S9.isF4two)
     cases idx with
     | F4 q =>
       simp only [S9.isF4two, onLie] at hi
-      obtain ⟨hp, hexp⟩ := primePower_eq_of_card_eq (r := 2) (s := 1) Nat.prime_two one_pos
+      obtain ⟨hp, hexp⟩ := primePower_eq_of_card_pow (r := 2) (s := 1) Nat.prime_two one_pos
         (by rw [hi]; norm_num)
       have hm := I2018Core.lieModel_specOf ⟨.F4 q, hv⟩ (by simp [hp]) e
       simp only [I2018Core.specOf, hexp] at hm
@@ -819,7 +739,7 @@ theorem markedModel_of_isTE6two {Y : Type} [Group Y] (h : catalogIs Y S9.isTE6tw
     cases idx with
     | twistedE6 q =>
       simp only [S9.isTE6two, onLie] at hi
-      obtain ⟨hp, hexp⟩ := primePower_eq_of_card_eq (r := 2) (s := 1) Nat.prime_two one_pos
+      obtain ⟨hp, hexp⟩ := primePower_eq_of_card_pow (r := 2) (s := 1) Nat.prime_two one_pos
         (by rw [hi]; norm_num)
       have hm := I2018Core.lieModel_specOf ⟨.twistedE6 q, hv⟩ (by simp [hp]) e
       simp only [I2018Core.specOf, hexp] at hm
@@ -1069,7 +989,7 @@ theorem reeEight_centralizer_comm {F : Type} [Field F] [Finite F] [CharP F F4.pr
   have h64 : 3 ∣ Nat.card (GaloisField 2 (2 * (2 * 1 + 1))) - 1 := by
     rw [hKcard]
     norm_num
-  obtain ⟨ω, hω3, hω1⟩ := exists_cubeRoot_of_three_dvd h64
+  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_unity h64
   exact centralizer_comm_of_centralizer_statedSU hω3 hω1
     (CFSG.Open.StatedCenterThree.card_center_statedSU_three hKcard (by norm_num)) hE h9 hzE hz3 e hg hh
 
@@ -1146,12 +1066,12 @@ theorem autSolvTwF4Eight_holds : ∀ (Q : Type) [Group Q] [Finite Q], CFSG.Bluep
     obtain ⟨-, hOutn⟩ := CFSG.AGLEmbedding.outer_reeGamma (a := 1) (K := F) (by norm_num) hF'
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence eΓ).toEquiv]
     simpa using hOutn
-  have hinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   by_cases hinn : Ē ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner Q
   ·
     set Ē₀ : Subgroup Q := Ē.comap (MulAut.conj : Q →* MulAut Q) with hĒ₀
     have hmap : Ē₀.map (MulAut.conj : Q →* MulAut Q) = Ē := Subgroup.map_comap_eq_self hinn
-    have hĒ₀ab : IsElemAbelian 3 Ē₀ := isElemAbelian_comap_of_injective _ hinj hĒ
+    have hĒ₀ab : IsElemAbelian 3 Ē₀ := ExcFrames.isElemAbelian_comap_frame _ hinj hĒ
     have hcard : Nat.card Ē₀ = Nat.card Ē := by
       rw [← hmap, Subgroup.card_map_of_injective hinj]
     set E' : Subgroup (F4.reeGamma F 1) := Ē₀.map eΓ.toMonoidHom with hE'
@@ -1175,7 +1095,7 @@ theorem autSolvTwF4Eight_holds : ∀ (Q : Type) [Group Q] [Finite Q], CFSG.Bluep
     rw [map_mul, map_mul]
     exact reeEight_centralizer_comm hF' E' hE'ab hE'card (hYc a a.2) (hYc b b.2)
   ·
-    obtain ⟨τ, hτE, hτi⟩ := IsConcreteLE.not_le_iff_exists.1 hinn
+    obtain ⟨τ, hτE, hτi⟩ := not_le_iff_exists_mem_notMem.1 hinn
     have hτ3 : τ ^ 3 = 1 := hĒ.2 τ hτE
     have hτ1 : τ ≠ 1 := fun h => hτi (h ▸ Subgroup.one_mem _)
     have hτord : orderOf τ = 3 := orderOf_eq_prime hτ3 hτ1
@@ -1331,7 +1251,7 @@ theorem g2Eight_centralizer_comm_short {K : Type} [Field K] [Finite K] (hK : Nat
   have h63 : 3 ∣ Nat.card L - 1 := by
     rw [hL]
     norm_num
-  obtain ⟨ω, hω3, hω1⟩ := exists_cubeRoot_of_three_dvd h63
+  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_unity h63
   exact centralizer_comm_of_centralizer_statedSU hω3 hω1
     (CFSG.Open.StatedCenterThree.card_center_statedSU_three hL (by norm_num)) hD h9 hzD hzo e hg hh
 
@@ -1537,11 +1457,11 @@ theorem autSolvThree_adjointG2Eight (hG2 : CFSG.RankThree.PartTwo.Sec8.G2TwoCent
   have : Finite (ModGL .G2 K) := finite_modGL
   have hK8 : Nat.card K = 2 ^ 3 := hK.trans (by norm_num)
   have hZ : Subgroup.center ↥(adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
-  have hinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   by_cases hinn : Ē ≤ (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range
   · set Ē₀ : Subgroup ↥(adjointGroup .G2 K) := Ē.comap MulAut.conj with hĒ₀
     have hmap : Ē₀.map MulAut.conj = Ē := Subgroup.map_comap_eq_self hinn
-    have hĒ₀ab : IsElemAbelian 3 Ē₀ := isElemAbelian_comap_of_injective _ hinj hĒ
+    have hĒ₀ab : IsElemAbelian 3 Ē₀ := ExcFrames.isElemAbelian_comap_frame _ hinj hĒ
     have hcard : Nat.card Ē₀ = Nat.card Ē := by
       rw [← hmap, Subgroup.card_map_of_injective hinj]
     have := g2Eight_centralizer_solvable hK hĒ₀ab (hcard ▸ h9)
@@ -1554,7 +1474,7 @@ theorem autSolvThree_adjointG2Eight (hG2 : CFSG.RankThree.PartTwo.Sec8.G2TwoCent
       calc e * y = (e * y * e⁻¹) * e := by group
         _ = y * e := by rw [h]
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hYle)
-  · obtain ⟨τ, hτE, hτi⟩ := IsConcreteLE.not_le_iff_exists.1 hinn
+  · obtain ⟨τ, hτE, hτi⟩ := not_le_iff_exists_mem_notMem.1 hinn
     have hτ3 : τ ^ 3 = 1 := hĒ.2 τ hτE
     have hτ1 : τ ≠ 1 := fun h => hτi (h ▸ Subgroup.one_mem _)
     have hτord : orderOf τ = 3 := orderOf_eq_prime hτ3 hτ1
@@ -1685,7 +1605,7 @@ theorem quGraph_tyC {X L : Subgroup G} {b : G}
   have hQI : CFSG.Open.IsQuasisimple (PQuot 3 (Ipart 3 L b)) :=
     isQuasisimple_pQuot_of_glaPComponent hp3 hI
   have hnc : ¬ IsMulCommutative (PQuot 3 (Ipart 3 L b)) :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.not_isMulCommutative_of_quasisimple hQI
+    S265F3.not_comm_of_quasisimple hQI
   rcases k148_outer K148G2SimpleFact_holds K148TwoG2Fact_holds hL hchev hTD4 hNI.1 hbp hNI hI hfix
     with ⟨q, hv, hq2, hq3, ⟨eG2⟩⟩ | hU3
   ·

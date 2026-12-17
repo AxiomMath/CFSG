@@ -76,20 +76,6 @@ private theorem lup10eO_not_of_torusLift {S : ℕ → LargeEvenLabel → Prop}
   obtain ⟨R, _, I, F, -, -, θ, -, hlift⟩ := largeEvenRawDatum_exists hraw
   exact lup10c_not_torusLift hSset M e hbas θ (le_refl 5) hlift
 
-private theorem lup10eO_not_of_cardLt {S : ℕ → LargeEvenLabel → Prop}
-    (hSall : ∀ lab, LargeEvenInLambda2 lab → S 3 lab →
-      LargeEvenLabelAll lab fun R _ I _ => ∀ X : Subgroup (MulAut R),
-        (X : Set (MulAut R)) ⊆ I → IsElemAbelian 3 X → Nat.card X < 3 ^ 3)
-    (hsp : ∀ lab, S 3 lab → LargeEvenSplit 3 lab)
-    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hC : GGConfig 3 B Bs x L D J) : ¬ GGInnerDiagOnLabel S 3 Bs L := fun hq =>
-  ggThmIHyp_false_of_labelAll (S := fun p lab => p = 3 ∧ S 3 lab)
-    (fun _ lab _ hlab hs _ => by
-      obtain ⟨rfl, hs⟩ := hs
-      exact hSall lab hlab hs) hC.1
-    (largeEvenMarking_mono (fun lab _ _ _ _ _ hP => ⟨⟨rfl, hP.1⟩, hsp lab hP.1,
-      hC.2.1.1.trans hP.2.1, fun b hb => hP.2.2 b (hC.2.1.1 hb)⟩) hq)
-
 private theorem lup10eO_not_of_torusAutCard {S : ℕ → LargeEvenLabel → Prop} {r N : ℕ}
     (hN : N ≠ 192)
     (hSall : ∀ lab, LargeEvenInLambda2 lab → S 3 lab →
@@ -98,7 +84,8 @@ private theorem lup10eO_not_of_torusAutCard {S : ℕ → LargeEvenLabel → Prop
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hSset : GGQTwoSetting 3 B Bs x L D J) (hxL : x ∉ L) {y : G} {H : Subgroup G}
     (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hbas : M.toLin.Basis) : ¬ GGInnerDiagOnLabel S 3 Bs L := by
   intro hq
   have hq' := largeEvenMarking_and_labelAll (S := fun lab => S 3 lab)
@@ -136,7 +123,8 @@ theorem lup10e_not_orth
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) (hxL : x ∉ L) {y : G}
     {H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hbas : M.toLin.Basis) :
     ¬ GGInnerDiagOnLabel (fun _ lab =>
         ((lab.tag = .D ∧ lab.rank ≠ 4) ∨ (lab.tag = .twD ∧ 4 ≤ lab.rank)) ∧ lab.n = 1) 3 Bs L := by
@@ -153,7 +141,7 @@ theorem lup10e_not_orth
   rcases hdisj with ⟨rfl, hne⟩ | ⟨rfl, hge⟩
   · have hl3 : 3 ≤ l := hlab.2
     rcases (show l = 3 ∨ l = 5 ∨ 6 ≤ l by omega) with rfl | rfl | hl6
-    · exact (lup10eO_not_of_cardLt
+    · exact (not_ggInnerDiagOnLabel_of_cardLt
         (S := fun _ lab => lab = ⟨.D, 3, 1⟩)
         (fun lab _ hs => by
           subst hs

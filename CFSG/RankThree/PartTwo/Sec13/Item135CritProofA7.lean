@@ -168,7 +168,7 @@ theorem not_dvd_card_center_quotient_oddCore {q : ℕ} [hq : Fact q.Prime] (hq2 
     rw [hcomm, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers _ k
   have hNn : N.Normal := hZn.comap π
-  have hO : Odd (Nat.card O) := CFSG.ABGDGroups.odd_card_oddCore X
+  have hO : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   have hNodd : Odd (Nat.card N) := by
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
@@ -230,7 +230,7 @@ theorem center_quotient_oddCore_of_alt7 [Group.IsPerfect X]
         rw [CFSG.Alternating.Multipliers.nat_card_alternatingGroup_fin]
         decide
       rw [h7] at hdvd
-      have hO' : Odd (Nat.card O) := CFSG.ABGDGroups.odd_card_oddCore X
+      have hO' : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
       exact (Nat.not_even_iff_odd.mpr (hO'.of_dvd_nat hdvd)) (by decide)
   have hOs : Group.IsSolvable O :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hOK)
@@ -300,34 +300,6 @@ theorem centralizer_le_subgroupOf (D : Subgroup L) :
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
   rintro _ ⟨d, hd, rfl⟩
   exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx d hd)
-
-omit [Finite G] in
-theorem mem_normalizer_map_of_characteristic {D : Subgroup L} [hD : D.Characteristic] {g : G}
-    (hg : g ∈ normalizer (L : Set G)) :
-    g ∈ normalizer ((D.map L.subtype : Subgroup G) : Set G) := by
-  set σ : MulAut L := L.normalizerMonoidHom ⟨g, hg⟩ with hσ
-  have hσD : D.map σ.toMonoidHom = D := (characteristic_iff_map_eq.mp hD) σ
-  have hσapp : ∀ y : L, ((σ y : L) : G) = g * y * g⁻¹ := fun y => rfl
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    have h1 : σ d ∈ D := by
-      rw [← hσD]
-      exact ⟨d, hd, rfl⟩
-    exact ⟨σ d, h1, by rw [Subgroup.subtype_apply, hσapp]; rfl⟩
-  · rintro ⟨d, hd, hdh⟩
-    have h1 : σ.symm d ∈ D := by
-      have := (characteristic_iff_map_eq.mp hD) σ.symm
-      rw [← this]
-      exact ⟨d, hd, rfl⟩
-    refine ⟨σ.symm d, h1, ?_⟩
-    have h2 : ((σ (σ.symm d) : L) : G) = g * ((σ.symm d : L) : G) * g⁻¹ := hσapp _
-    rw [MulEquiv.apply_symm_apply] at h2
-    rw [Subgroup.subtype_apply] at hdh ⊢
-    have h3 : g * ((σ.symm d : L) : G) * g⁻¹ = g * h * g⁻¹ := by rw [← h2, hdh]
-    have h4 := congrArg (fun y => g⁻¹ * y * g) h3
-    simpa only [mul_assoc, inv_mul_cancel, mul_one, inv_mul_cancel_left] using h4
 
 theorem exists_critical_sec13 (hD : Sec13Data G A c L)
     (hnq : ¬ IsQuasisimple (L ⧸ CFSG.pCore 2 L)) (hO2 : CFSG.pCore 2 L = ⊥)
@@ -477,27 +449,17 @@ theorem oddCoreAlt7_of [Group.IsPerfect L]
   obtain ⟨h1, h2, h3⟩ := center_quotient_oddCore_of_alt7 hO φ hφ hK
   exact ⟨hO, h1, h2, h3⟩
 
-theorem oddCore_characteristic' (X : Type*) [Group X] [Finite X] :
-    (CFSG.oddCore X).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_le]
-  intro σ
-  have hN : ((CFSG.oddCore X).map σ.toMonoidHom).Normal :=
-    (inferInstance : (CFSG.oddCore X).Normal).map _ σ.surjective
-  refine le_sSup ⟨hN, ?_⟩
-  rw [Subgroup.card_map_of_injective σ.injective]
-  exact CFSG.ABGDGroups.odd_card_oddCore X
-
 theorem commutator_le_oddCore_of_ne {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3 c)
     (hL : L ∈ thetaComponentsAt 3 c) (hKL : K ≠ L) (hO : IsQuasisimple (L ⧸ CFSG.oddCore L)) :
     ⁅K, L⁆ ≤ (CFSG.oddCore L).map L.subtype := by
   set N := (CFSG.oddCore L).map L.subtype with hNdef
-  have : (CFSG.oddCore L).Characteristic := oddCore_characteristic' L
+  have : (CFSG.oddCore L).Characteristic := ClassicalInvolution.Q3.oddCore_characteristic_of_finite L
   have hLN : L ≤ normalizer (N : Set G) := Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.oddCore L))
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.oddCore L))
   have hKNL : K ≤ normalizer (L : Set G) := fun k hk =>
     Sec21.mem_normalizer_of_mem_thetaComponentsAt hK hL hk
   have hKN : K ≤ normalizer (N : Set G) := hKNL.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.oddCore L))
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.oddCore L))
   have hKLθ : ⁅K, L⁆ ≤ (aschbacherSolvableCore 3 L).map L.subtype := by
     rw [Subgroup.commutator_le]
     intro x hx y hy

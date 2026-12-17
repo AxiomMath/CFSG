@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.B.Generic.CentralExtension
 public import CFSG.Monster.B.E6.StandardSimple
 public import CFSG.LieType.Chevalley.C2E6FieldExtensionStar
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public noncomputable section
 
@@ -23,21 +26,11 @@ theorem stdGroup_not_comm :
 
 theorem commutator_stdGroup :
     commutator stdGroup = ⊤ :=
-  @commutator_eq_top_of_isSimpleGroup _ _ stdGroup_isSimpleGroup stdGroup_not_comm
-
-theorem center_stdGroup :
-    Subgroup.center stdGroup = ⊥ :=
-  @center_eq_bot_of_isSimpleGroup _ _ stdGroup_isSimpleGroup stdGroup_not_comm
+  @LocalAnalysis.RankThreeUC.AGL81C.commutator_eq_top_of_simple _ _ stdGroup_isSimpleGroup stdGroup_not_comm
 
 abbrev Ginl :
 
     Subgroup GStar := (SemidirectProduct.inl : stdGroup →* GStar).range
-
-theorem betaGroup_comm
-    (a b : betaGroup) : a * b = b * a := by
-  rcases mem_betaGroup_iff.1 a.2 with ha | ha <;> rcases mem_betaGroup_iff.1 b.2 with hb | hb <;>
-    · apply Subtype.ext
-      simp only [Subgroup.coe_mul, ha, hb, one_mul, mul_one]
 
 theorem commutator_GStar :
     commutator GStar = Ginl := by
@@ -74,7 +67,7 @@ theorem center_GStar :
       rw [hr, MulAut.one_apply] at h
       calc m * z.left = z.left * (z.left⁻¹ * m * z.left) := by group
         _ = z.left * m := by rw [← h]
-    rw [center_stdGroup, Subgroup.mem_bot] at hc
+    rw [Existence.center_stdGroup_eq_bot, Subgroup.mem_bot] at hc
     exact SemidirectProduct.ext hc (Subtype.ext hr)
   · exfalso
     apply betaG_ne_conj z.left⁻¹

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -162,9 +163,9 @@ private theorem ggTP_three_dvd_ordTwistedA_five {q : ℕ} (h2q : 2 ∣ q) (h3q :
       have h := Finset.prod_dvd_prod_of_subset ({2, 4} : Finset ℕ) (Finset.Icc 2 (5 + 1))
         (fun i => ((q : ℤ) ^ i - (-1) ^ i).toNat) hsub
       rw [Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 4)] at h
-      rw [CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even (q := q) (i := 2)
+      rw [toNat_even (q := q) (i := 2)
             hq1 (by decide),
-          CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even (q := q) (i := 4)
+          toNat_even (q := q) (i := 4)
             hq1 (by decide)] at h
       exact h
     have h1 : q + 1 ∣ q ^ 2 - 1 := ⟨q - 1, by simpa using (Nat.sq_sub_sq q 1)⟩

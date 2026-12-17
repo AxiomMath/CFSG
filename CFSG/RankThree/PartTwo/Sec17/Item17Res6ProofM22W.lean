@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofM22
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_not_mem_normalizer_of_m22
     intro z hzB hzR
     obtain ⟨k, hk⟩ := hB3 ⟨z, hzB⟩
     obtain ⟨m, hm⟩ := hR2 ⟨z, hzR⟩
-    exact Step163Alt.eq_one_of_two_three (m := m) (n := k) (by simpa using congrArg Subtype.val hm)
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three (m := m) (k := k) (by simpa using congrArg Subtype.val hm)
       (by simpa using congrArg Subtype.val hk)
   have hint : ∀ r ∈ NB, r ∈ R → r = 1 := by
     intro r hrN hrR
@@ -113,7 +114,7 @@ theorem exists_w_of_m22
   set R := kimg Y₀ (S ⊓ Y₀) with hR
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hBR : B ≤ Subgroup.normalizer (R : Set _) := kimg_le_normalizer_kimg (inf_le_left.trans hAS)
   have hR2 : IsPGroup 2 R := ((hS2.to_le inf_le_left).comap_subtype).map _
   have hRmax : R ∈ maxInvariantPiSubgroups ⊤ B (piOf 2) :=

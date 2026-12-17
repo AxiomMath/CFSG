@@ -91,12 +91,7 @@ private lemma tabcRankZero {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab
   simp only [LargeEvenInLambda2] at hlab'
   rcases h with h | h | h | h | h <;> rw [h] at hlab' <;> exact hlab'.2
 
-private lemma tabcNPos {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) : 1 ≤ lab.n := by
-  have := hlab
-  simp only [LargeEvenInLambda2] at this
-  exact this.1
-
-private lemma tabcRE_of_not_generic {lab : LargeEvenLabel} {p : ℕ}
+public lemma tabcRE_of_not_generic {lab : LargeEvenLabel} {p : ℕ}
     (h : GGKacExcPair lab p) (hg : ¬ GGKacGeneric lab p) : GGKacRE lab p := by
   obtain ⟨hp, hp2, hb, htag⟩ := h
   refine ⟨hp, hp2, hb, ?_⟩
@@ -117,7 +112,7 @@ private theorem tabcShapes_eq_single {D : K0Diag} {s rho : List ℕ} {d n st : �
     exact h
   have hlen : ((ggKacShShapes D s rho d).map fun x =>
       k0LabelOf x.1 x.2.1 x.2.2.1 (x.2.2.2 * n)).length = 1 := by
-    have hp := (ggKacShSortBy_perm (fun a b => k0LexLtNat (k0OrbitKey a) (k0OrbitKey b))
+    have hp := (k0shape_sortBy_perm (fun a b => k0LexLtNat (k0OrbitKey a) (k0OrbitKey b))
       ((ggKacShShapes D s rho d).map fun x =>
         k0LabelOf x.1 x.2.1 x.2.2.1 (x.2.2.2 * n))).length_eq
     rw [hsort] at hp
@@ -167,9 +162,9 @@ private lemma tabcPatExists {lab : LargeEvenLabel} {p : ℕ} {D : GGKacDatum}
   set d : ℕ := if p ∣ 2 ^ lab.n - 1 then 1 else 2 with hd
   have hraw : D ∈ k0RawDatums (k0DiagOf T) tw p lab.n d := by
     rw [hd]
-    exact ggKacSh_mem_rawDatums hmem hb
+    exact k0pat_mem_rawDatums hmem hb
   obtain ⟨s, base, a0, a, rho, hs, hbase, ha0, hbase_act, ha, ha_act, hrho, hDdef⟩ :=
-    ggKacShRawClass hraw
+    k0patRawClass hraw
   have hd12 : d = 1 ∨ d = 2 := by rw [hd]; by_cases h : p ∣ 2 ^ lab.n - 1 <;> simp [h]
   have hd1 : d = 1 → p ∣ 2 ^ lab.n - 1 := by
     intro h1

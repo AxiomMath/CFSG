@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BlocksCommuteCore
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem ker_barHom {X : Subgroup G} (hX : IsBlockOf X) : (barHom X).ker = pCore 
     have : y = x := Subtype.ext hyx
     rwa [← this]
   · intro h
-    exact oTwoIn_le_pCore hX.1 ⟨x, h, rfl⟩
+    exact ThreeFromEight.oTwoIn_le_pCore_of_isSubnormal hX.1 ⟨x, h, rfl⟩
 
 noncomputable def barEquiv {X : Subgroup G} (hX : IsBlockOf X) :
     (↥X ⧸ pCore 2 ↥X) ≃* ↥(barImg X) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34Natural
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,14 +50,14 @@ theorem memberUnique_holds (hX : CXWStatement) : MemberUniqueStatement := by
   have hc : MinCex M V Q P H := hH.setup.mc.toMinCex
   obtain ⟨g, hg, rfl⟩ := hU
   obtain ⟨g', hg', rfl⟩ := hU'
-  obtain ⟨x, hxU', hxW⟩ := IsConcreteLE.not_le_iff_exists.mp (memberUnique_not_conj_le_wOf hc hg')
+  obtain ⟨x, hxU', hxW⟩ := not_le_iff_exists_mem_notMem.mp (memberUnique_not_conj_le_wOf hc hg')
   have hxU : x ∈ wOf V H ⊔ conjSubgroup g V := by
     rw [sup_comm]
     exact hle hxU'
   have hUW : conjSubgroup g V ≤ Subgroup.normalizer (wOf V H : Set G) := by
     intro u hu
     exact H_le_normalizer_wOf V H (conjSubgroup_le_of_le_of_mem hc.V_le_H hg hu)
-  obtain ⟨w, hw, u, hu, hxwu⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hUW hxU
+  obtain ⟨w, hw, u, hu, hxwu⟩ := exists_mul_of_sup hUW hxU
   have huW : u ∉ wOf V H := fun huW => hxW (by rw [hxwu]; exact (wOf V H).mul_mem hw huW)
   have huX : u ∈ xOf V H := le_xOf (conjSubgroup_mem_omegaOf hg) hu
   obtain ⟨w', hw', hne⟩ : ∃ w' ∈ wOf V H, u * w' ≠ w' * u := by

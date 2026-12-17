@@ -14,6 +14,7 @@ import CFSG.Sporadic.Schreier.TitsIso
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Sporadic.McL.Simple
 public import CFSG.Sporadic.Schreier.TitsCert
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -51,16 +52,6 @@ theorem normalizer_ne_top_of_simple {K : Type*} [Group K] [Finite K] [IsSimpleGr
     have := Nat.pow_lt_pow_right hp.one_lt (by omega : 1 < k)
     rw [pow_one] at this
     omega
-
-theorem center_eq_bot_of_simple {K : Type*} [Group K] [Finite K] [IsSimpleGroup K]
-    (h : ¬ (Nat.card K).Prime) : center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h0 | h1
-  · exact h0
-  · refine absurd ?_ h
-    have hcomm : ∀ a b : K, a * b = b * a := fun a b =>
-      (mem_center_iff.1 (h1 ▸ mem_top a) b).symm
-    let : CommGroup K := { ‹Group K› with mul_comm := hcomm }
-    exact IsSimpleGroup.prime_card (α := K)
 
 theorem isCoatom_of_forall_le {K : Type*} [Group K] {N : Subgroup K} (hne : N ≠ ⊤)
     (hmax : ∀ Y : Subgroup K, N ≤ Y → Y = N ∨ Y = ⊤) : IsCoatom N := by
@@ -148,7 +139,7 @@ private theorem isCoatom_tits {K : Type} [Group K] [Finite K]
     exact eD.isSimpleGroup
   have hcard : Nat.card K = 17971200 := by rw [Nat.card_congr eD.toEquiv, card_titsD]
   have hKc : centralizer (((⊤ : Subgroup K) : Subgroup K) : Set K) = ⊥ := by
-    rw [coe_top, centralizer_univ, center_eq_bot_of_simple (by rw [hcard]; norm_num)]
+    rw [coe_top, centralizer_univ, ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)]
   obtain ⟨-, hS, hmax, -⟩ := d2TorusLocalAt_tits ⟨.tits, hv⟩ rfl K ⊤ inferInstance hKc
     ⟨topEquiv.trans e⟩ 5 rfl S
   exact isCoatom_of_forall_le (normalizer_ne_top_of_simple (by norm_num) S hS) hmax
@@ -173,7 +164,7 @@ private theorem isCoatom_mcl {K : Type} [Group K] [Finite K]
   have hcard : Nat.card K = 898128000 := by
     rw [Nat.card_congr e'.toEquiv, CFSG.Sporadic.McL.card_McL]
   have hKc : centralizer (((⊤ : Subgroup K) : Subgroup K) : Set K) = ⊥ := by
-    rw [coe_top, centralizer_univ, center_eq_bot_of_simple (by rw [hcard]; norm_num)]
+    rw [coe_top, centralizer_univ, ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)]
   obtain ⟨-, hS, hmax, -⟩ := d2HeisLocalAt_mcl K ⊤ inferInstance hKc ⟨topEquiv.trans e⟩ 5 rfl S
   exact isCoatom_of_forall_le (normalizer_ne_top_of_simple (by norm_num) S hS) hmax
 

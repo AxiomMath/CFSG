@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalStep73
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofResidualMatrices
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,8 +31,8 @@ theorem commute_of_sq_eq_one {Q : Type*} [Group Q] [Finite Q]
     change zpowers (a * (a * b) * a⁻¹) = _
     rw [hconj, zpowers_inv]
   obtain ⟨S, hS'⟩ := (IsPGroup.to_sup_of_normal_right' hPa hPw hN).exists_le_sylow
-  have haS : a ∈ S := hS' (mem_sup_left (mem_zpowers a))
-  have hwS : a * b ∈ S := hS' (mem_sup_right (mem_zpowers _))
+  have haS : a ∈ S := hS' (Subgroup.mem_sup_left (mem_zpowers a))
+  have hwS : a * b ∈ S := hS' (Subgroup.mem_sup_right (mem_zpowers _))
   have h : a * (a * b) = a * b * a :=
     congrArg Subtype.val ((hS S).is_comm.comm ⟨a, haS⟩ ⟨a * b, hwS⟩)
   have hb'' : b = a * b * a := by rw [← h, ← mul_assoc, ← sq, ha, one_mul]
@@ -98,12 +100,6 @@ theorem mul_pow_four_eq_one (hZ : Odd (Nat.card (center ↥A))) {x y : G} {X Y :
 
 end Lift
 
-theorem eq_one_of_card_eq_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {x : K}
-    (hx : x ≠ 0) : x = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [Fintype.card_eq_nat_card, hK, show 2 - 1 = 1 from rfl, pow_one] at h
-
 theorem linearTwoResidual : LinearTwoResidual := by
   intro G _ _ A D hD hq _ hZ t ht
   cases D with
@@ -115,7 +111,7 @@ theorem linearTwoResidual : LinearTwoResidual := by
     have hn5 : 5 ≤ n := by
       by_contra h
       exact hnm (by rw [show n = 4 by omega])
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
     obtain ⟨ht2, M, htM, hM2, hr⟩ := ht
     have ht2' : t ^ 2 = 1 := by
@@ -129,7 +125,7 @@ theorem linearTwoResidual : LinearTwoResidual := by
       refine subset_closure ?_
       have h0 : (X : Matrix (Fin n) (Fin n) K).det ≠ 0 :=
         ((Matrix.isUnit_iff_isUnit_det _).mp X.isUnit).ne_zero
-      exact eq_one_of_card_eq_two hK2 h0
+      exact eq_one_of_ne_zero_of_card_two hK2 h0
     choose uu huu2 huuR using fun k => exists_represents_sq_eq_one (e := e) hZ (hSL (u k)) (hu2 k)
     choose vv hvv2 hvvR using fun k => exists_represents_sq_eq_one (e := e) hZ (hSL (v k)) (hv2 k)
     obtain ⟨dd, hddR⟩ := exists_represents_of_mem (e := e) (hSL d)
@@ -174,8 +170,8 @@ theorem linearTwoResidual : LinearTwoResidual := by
       intro k
       set X := oUpperTwo (A ⊓ centralizer ({t} : Set G)) ⊔
         ⁅A ⊓ centralizer ({t} : Set G), A ⊓ centralizer ({t} : Set G)⁆
-      have huX : uu k ∈ X := mem_sup_left (huO k)
-      have hvX : vv k ∈ X := mem_sup_left (hvO k)
+      have huX : uu k ∈ X := Subgroup.mem_sup_left (huO k)
+      have hvX : vv k ∈ X := Subgroup.mem_sup_left (hvO k)
       let π := QuotientGroup.mk' (Y.subgroupOf X)
       have ha : π ⟨uu k, huX⟩ ^ 2 = 1 := by
         rw [← map_pow, show (⟨uu k, huX⟩ : ↥X) ^ 2 = 1 from Subtype.ext (huu2 k), map_one]

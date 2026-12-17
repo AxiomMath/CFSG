@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7Levi
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
 
 public section
 
@@ -19,7 +21,7 @@ theorem iform_highRoot_single_e7 : ∀ j : Fin Tag.E7.rank,
   decide +kernel
 
 theorem iform_highRoot_e7 (γ : Fin Tag.E7.rank → ℤ) : iform (highRoot .E7) γ = γ e7Top := by
-  rw [E8.iform_eq_sum_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.Heis.iform_eq_sum_single]
   simp only [iform_highRoot_single_e7, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
 
@@ -57,12 +59,6 @@ theorem coe_e7Rho_e8HSLHom
     ((e7Rho K (E8.e8HSLHom K t) : adjointGroup .E7 K) : ModGL .E7 K) =
       rootDiagUnit .E7 (Pi.mulSingle e7Top t) :=
   rootTorusSL2_highRoot_e7 t
-
-theorem torusGroup_le_adjointGroup_e7 :
-    torusGroup .E7 K ≤ adjointGroup .E7 K := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
 
 variable (K) in
 @[expose] noncomputable def e7T :
@@ -255,7 +251,7 @@ theorem e7Q_ne_bot
 theorem odd_card_e7Q
     [Finite K]
     {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) : Odd (Nat.card (e7Q K)) :=
-  (E8.odd_card_units_e8 hm hK).of_dvd_nat (Subgroup.card_range_dvd _)
+  (odd_card_units_e8 hm hK).of_dvd_nat (Subgroup.card_range_dvd _)
 
 theorem zx_le_e7L
     [Finite K]
@@ -287,7 +283,7 @@ theorem zx_le_e7L
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     exact pow_card_units_eq_one_of_mem_torusGroup_e7 hh
-  obtain ⟨k, hk⟩ := E8.odd_card_units_e8 hm hK
+  obtain ⟨k, hk⟩ := odd_card_units_e8 hm hK
   have hhL : h ∈ e7L K := by
     have e : h = (h ^ 2) ^ (k + 1) := by
       rw [← pow_mul, show 2 * (k + 1) = Nat.card Kˣ + 1 by omega, pow_succ, hpow, one_mul]

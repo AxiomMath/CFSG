@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.LocalAnalysis.ComponentInitial.BenderDoubleCover
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -13,22 +14,6 @@ open Subgroup CFSG.ComponentClassification.AschbacherStrongEmbedding CFSG.ShultS
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 
 variable {G : Type} [Group G]
-
-theorem not_forall_commute_of_card_eight [Finite G] (hs : IsSimpleGroup G) {E : Subgroup G}
-    (hE8 : Nat.card E = 8) {t : G} (ht : orderOf t = 2) : ¬ ∀ g : G, g * t = t * g := by
-  intro hcen
-  have := hs
-  have ht1 : t ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht; omega
-  have hn : (zpowers t).Normal :=
-    normal_of_le_center (zpowers_le.mpr (mem_center_iff.mpr hcen))
-  rcases hn.eq_bot_or_eq_top with h | h
-  · have h1 := mem_zpowers t
-    rw [h, mem_bot] at h1
-    exact ht1 h1
-  · have h1 : Nat.card (zpowers t) = 2 := by rw [Nat.card_zpowers, ht]
-    rw [h, card_top] at h1
-    have h2 := E.card_le_card_group
-    omega
 
 theorem fusionStronglyEmbedded_of_puc [Finite G]
     (hs : IsSimpleGroup G) {E : Subgroup G} (hE2 : ∀ x ∈ E, x ^ 2 = 1) (hE8 : Nat.card E = 8)

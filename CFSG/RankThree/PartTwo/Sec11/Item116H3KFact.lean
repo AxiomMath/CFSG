@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.Sec11.Item116ResidueT
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -150,14 +151,6 @@ theorem k4_eq_one_of_central_of_simple {S : Type} [Group S] [IsSimpleGroup S]
       exact Subgroup.mem_top x
     exact (Subgroup.mem_center_iff.mp hx y).symm
 
-theorem k4_comm_of_comm_one {X : Type} [Group X] {A B : X} (h : A * B * A⁻¹ * B⁻¹ = 1) :
-    B * A = A * B := by
-  have h2 : A * B * A⁻¹ = B := by
-    calc A * B * A⁻¹ = (A * B * A⁻¹ * B⁻¹) * B := by group
-      _ = B := by rw [h, one_mul]
-  calc B * A = (A * B * A⁻¹) * A := by rw [h2]
-    _ = A * B := by group
-
 theorem k4_sec11K_le {G : Type} [Group G] (L : Subgroup G) (a : G) :
     sec11K L a ≤ L ⊓ Subgroup.centralizer ({a} : Set G) := by
   intro x hx
@@ -266,7 +259,7 @@ theorem exists_mem_centralizer_of_fixed {L : Subgroup G} {a : G}
     (Sec4.compAction L ⟨a, ha⟩) hφ3 (e₀.symm x) hφz
   have hc : ((Sec4.compAction L ⟨a, ha⟩ s : L) : G) = (s : G) := by rw [hsφ]
   have h2 : ((Sec4.compAction L ⟨a, ha⟩ s : L) : G) = a * (s : G) * a⁻¹ :=
-    Sec4.normalizerMonoidHom_apply_coe ha s
+    StandardType.GGRootNorm.coe_normalizerMonoidHom ha s
   rw [h2] at hc
   refine ⟨s, Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hc).symm, ?_⟩
   rw [hs]
@@ -317,7 +310,7 @@ theorem map_sec11K_eq {L : Subgroup G} {a : G} (ha : a ∈ Subgroup.normalizer (
       have hσ : Sec4.compAction L ⟨a, ha⟩ l = l := by
         apply Subtype.ext
         have h2 : ((Sec4.compAction L ⟨a, ha⟩ l : L) : G) = a * ((l : L) : G) * a⁻¹ :=
-          Sec4.normalizerMonoidHom_apply_coe ha l
+          StandardType.GGRootNorm.coe_normalizerMonoidHom ha l
         rw [h2, ← hmC, mul_inv_cancel_right]
       show e₀ (Sec4.thetaQuotMulAut L (Sec4.compAction L ⟨a, ha⟩)
           (e₀.symm (e₀ (QuotientGroup.mk l)))) = e₀ (QuotientGroup.mk l)

@@ -125,7 +125,7 @@ theorem mem_CN_of_comm_le [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
     intro a ha b hb
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
     obtain ⟨b', hb', rfl⟩ := mem_bar_iff_exists_lift.mp hb
-    exact (mk_commute_iff a' b').mpr (hZ0.comm_mem ha' (hNR _ hb'))
+    exact (caseA2_commute_iff a' b').mpr (hZ0.comm_mem ha' (hNR _ hb'))
   have hZ2' : ∀ a ∈ bar M Q Z0, a * a = 1 := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
@@ -145,7 +145,7 @@ theorem mem_CN_of_comm_le [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   have hxZ' : ∀ a ∈ bar M Q Z0, Commute a (QuotientGroup.mk' (Q.subgroupOf M) xm) := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
-    exact (mk_commute_iff a' xm).mpr (hxZ _ ha')
+    exact (caseA2_commute_iff a' xm).mpr (hxZ _ ha')
   have hy3' : QuotientGroup.mk' (Q.subgroupOf M) ym ^ 3 = 1 := by
     rw [← map_pow]
     exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr (by simpa using hy3))
@@ -158,20 +158,20 @@ theorem mem_CN_of_comm_le [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   have hyZ' : ∀ a ∈ bar M Q Z0, Commute (QuotientGroup.mk' (Q.subgroupOf M) ym) a := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
-    exact ((mk_commute_iff a' ym).mpr (hZ0.comm_mem ha' hyR)).symm
+    exact ((caseA2_commute_iff a' ym).mpr (hZ0.comm_mem ha' hyR)).symm
   have hyC' : ∀ m ∈ bar M Q (hc.CN t), Commute (QuotientGroup.mk' (Q.subgroupOf M) ym) m →
       m ∈ bar M Q Z0 := by
     intro m hm hcm
     obtain ⟨m', hm', rfl⟩ := mem_bar_iff_exists_lift.mp hm
-    exact mem_bar_iff_exists_lift.mpr ⟨m', hyC _ hm' ((mk_commute_iff ym m').mp hcm), rfl⟩
+    exact mem_bar_iff_exists_lift.mpr ⟨m', hyC _ hm' ((caseA2_commute_iff ym m').mp hcm), rfl⟩
   have hxy : ⁅x⁻¹, y⁻¹⁆ ∈ hc.CN t := by
     have hr : x⁻¹ * y⁻¹ * x ∈ Rt M (LB M Q B) t := by
       have h1 : x⁻¹ * y⁻¹ * x⁻¹⁻¹ ∈ conjSubgroup x⁻¹ (Rt M (LB M Q B) t) :=
         ⟨y⁻¹, (Rt M (LB M Q B) t).inv_mem hyR, rfl⟩
       rw [inv_inv] at h1
       have e : conjSubgroup x⁻¹ (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
-        conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem
-          (conjSubgroup_eq_self_iff.mp hxRn))
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem
+          (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxRn))
       rwa [e] at h1
     have h2 := (hc.CN t).inv_mem (hxR _ hr)
     rwa [show ⁅x, x⁻¹ * y⁻¹ * x⁆⁻¹ = ⁅x⁻¹, y⁻¹⁆ by simp only [commutatorElement_def]; group]
@@ -185,7 +185,7 @@ theorem mem_CN_of_comm_le [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   obtain ⟨hD2, -, -⟩ := sec713_O2NormPre_facts hc ht hZ0
   have hN2 : IsPGroup 2 ↥(bar M Q (hc.CN t)) := by
     have h1 : IsPGroup 2 ↥(hc.CN t) :=
-      hD2.to_le (sec715_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0)
+      hD2.to_le (sec713_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0)
     have h2 : IsPGroup 2 ↥((hc.CN t).subgroupOf M) := h1.comap_subtype
     exact h2.map _
   have hx2' : IsPGroup 2 ↥(Subgroup.zpowers (QuotientGroup.mk' (Q.subgroupOf M) xm)) := by
@@ -210,8 +210,8 @@ theorem mem_CN_of_comm_le [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
       obtain ⟨m', hm', hm'e⟩ := mem_bar_iff_exists_lift.mp hm
       rw [e, ← hm'e, ← map_inv, ← map_mul, ← map_mul]
       have h1 : x⁻¹ * (m' : G) * x⁻¹⁻¹ ∈ conjSubgroup x⁻¹ (hc.CN t) := ⟨m', hm', rfl⟩
-      rw [conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem
-        (conjSubgroup_eq_self_iff.mp hxNn)), inv_inv] at h1
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxNn)), inv_inv] at h1
       exact mem_bar_iff_exists_lift.mpr ⟨xm⁻¹ * m' * xm, h1, rfl⟩
   have hP2 := IsPGroup.to_sup_of_normal_left' hN2 hx2' hxnorm
   have hk2 : IsPGroup 2 (Subgroup.zpowers (QuotientGroup.mk' (Q.subgroupOf M) xm * dbar⁻¹)) :=
@@ -225,7 +225,7 @@ theorem mem_CN_of_comm_le [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
         QuotientGroup.mk' (Q.subgroupOf M) xm * dbar⁻¹ * dbar := by group
     rw [e]
     exact (bar M Q (hc.CN t)).mul_mem (hZN' hkZ) hdN
-  exact (mk_mem_bar_iff_sec4 hQN xm).mp hxbar
+  exact (mk_mem_bar_iff hQN xm).mp hxbar
 
 namespace S715L
 
@@ -282,17 +282,17 @@ theorem comm_mem_CN_of_centralizes (hZt : Sec7ZtStatement) (hZcard : Sec7ZCardSt
   have hinv : ∀ (a : Mbar M Q) (e : M₀.E), (ρ a).toAdd e = e → (ρ a⁻¹).toAdd e = e := by
     intro a e h
     conv_lhs => rw [← h]
-    rw [← act_mul_apply, inv_mul_cancel]
+    rw [← toAdd_mul_apply, inv_mul_cancel]
     exact act_one_apply _
   have hxx : ∀ e, (ρ (QuotientGroup.mk xm)).toAdd ((ρ (QuotientGroup.mk xm)⁻¹).toAdd e) = e := by
     intro e
-    rw [← act_mul_apply, mul_inv_cancel]
+    rw [← toAdd_mul_apply, mul_inv_cancel]
     exact act_one_apply _
   refine (comm_mem_Z_iff_act_eq hS ⁅zm, xm⁆ hvQ).mpr ?_
   rw [show (QuotientGroup.mk ⁅zm, xm⁆ : Mbar M Q) =
       ⁅(QuotientGroup.mk zm : Mbar M Q), QuotientGroup.mk xm⁆ from
       map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) zm xm, commutatorElement_def,
-    act_mul_apply, act_mul_apply, act_mul_apply, hinv _ _ (hfix _ he₁), hxx,
+    toAdd_mul_apply, toAdd_mul_apply, toAdd_mul_apply, hinv _ _ (hfix _ he₁), hxx,
     hfix _ hπv]
 
 theorem mem_CN_of_centralizes_configC (h34 : Stroth34Statement)
@@ -458,7 +458,7 @@ theorem mem_CN_of_centralizes_configC (h34 : Stroth34Statement)
     have hZb := (delta_eq_zero_iff hCRW hMp hS hs hZ0 hR).mp h0
     rw [show ⁅zb, (QuotientGroup.mk mm : Mbar M Q)⁆ = QuotientGroup.mk ⁅zm, mm⁆ from
       (map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) zm mm).symm] at hZb
-    exact (mk_mem_bar_iff_sec4 hQZ0 ⁅zm, mm⁆).mp hZb
+    exact (mk_mem_bar_iff hQZ0 ⁅zm, mm⁆).mp hZb
   exact mem_CN_of_comm_le h34 h310chi h51 hA hZt hZcard hZc hZV hCommN hY hCent hc hs hp hZ0 hZN
     hzK ⟨k, hk⟩ hxN hzR
 
@@ -530,10 +530,10 @@ omit [Finite G] [Finite K] in
 theorem dmap_conj (g u : Mbar M Q) (e : M₀.E) :
     dmap ρ (g * u * g⁻¹) e = (ρ g).toAdd (dmap ρ u ((ρ g⁻¹).toAdd e)) := by
   have hinv : (ρ g).toAdd ((ρ g⁻¹).toAdd e) = e := by
-    rw [← act_mul_apply, mul_inv_cancel]
+    rw [← toAdd_mul_apply, mul_inv_cancel]
     exact act_one_apply _
   simp only [dmap]
-  rw [act_mul_apply, act_mul_apply, map_sub, hinv]
+  rw [toAdd_mul_apply, toAdd_mul_apply, map_sub, hinv]
 
 theorem finrank_range_dlin_conj_le (h310chi : Stroth310ChiStatement)
     (h52a : Stroth52aStatement) (hMp : Sec7CentreMpStatement) (hS : IsTensorSetup hc n M₀ ρ b)
@@ -548,7 +548,7 @@ theorem finrank_range_dlin_conj_le (h310chi : Stroth310ChiStatement)
   have hmapV : ∀ y ∈ LinearMap.range (dlin hS (g * u * g⁻¹) hgu),
       (ρ g⁻¹).toAdd y ∈ hc.VtSub hS.model t := by
     rintro _ ⟨e, rfl⟩
-    rw [dlin_apply, dmap_conj, ← act_mul_apply, inv_mul_cancel, act_one_apply]
+    rw [dlin_apply, dmap_conj, ← toAdd_mul_apply, inv_mul_cancel, act_one_apply]
     have h1 := act_eq_cscal h310chi h52a hMp hS hs hr hZ0 hu ((ρ g⁻¹).toAdd e)
     rw [act_eq_add_dmap] at h1
     rw [add_left_cancel h1]
@@ -782,7 +782,7 @@ theorem false_of_conj_le_piece (h34 : Stroth34Statement) (h310chi : Stroth310Chi
   have hNM : ∀ x ∈ hc.CN t, x ∈ M := fun x hx => hc.Rt_le_M t (Ctx.mem_CN.mp hx).1
   obtain ⟨hD2, -, -⟩ := sec713_O2NormPre_facts hc ht hZ0
   have hN2 : IsPGroup 2 ↥(hc.CN t) :=
-    hD2.to_le (sec715_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0)
+    hD2.to_le (sec713_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0)
   let gm : ↥M := ⟨g, hgM⟩
   set gb : Mbar M Q := QuotientGroup.mk gm with hgb
   obtain ⟨v, hvZ, hvQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
@@ -811,7 +811,7 @@ theorem false_of_conj_le_piece (h34 : Stroth34Statement) (h310chi : Stroth310Chi
     rw [act_eq_add_dmap] at h1
     rw [add_left_cancel h1, dmap_smul hS htH, smul_smul, mul_inv_cancel₀ hc0, one_smul, he₀]
   have hgg : ∀ e, (ρ gb⁻¹).toAdd ((ρ gb).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, inv_mul_cancel]; exact act_one_apply _
+    rw [← toAdd_mul_apply, inv_mul_cancel]; exact act_one_apply _
   have hxconj : ∀ x (hx : x ∈ hc.CN t),
       (⟨delta hS t (QuotientGroup.mk (⟨x, hNM x hx⟩ : ↥M)) (mem_bar_H0_of_CN (mk_mem_bar _ hx)),
         delta_mem_deltaSub hS (mk_mem_bar _ hx)⟩ : ↥(deltaSub hS t)) ∈ Nb →
@@ -824,7 +824,7 @@ theorem false_of_conj_le_piece (h34 : Stroth34Statement) (h310chi : Stroth310Chi
       let um : ↥M := ⟨u, hNM u (hV' hu)⟩
       have hub : (QuotientGroup.mk um : Mbar M Q) ∈ bar M Q (conjSubgroup g Z0) := mk_mem_bar um hu
       have h1 := hab _ (bar_mono' hV' hub) _ hxbN (hVa _ hub) hxb
-      exact (mk_commute_iff xm um).mp h1.symm
+      exact (caseA2_commute_iff xm um).mp h1.symm
     have hyM : g⁻¹ * x * g ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hgM) xm.2) hgM
     have hyH : g⁻¹ * x * g ∈ H0 M Z := by
       have h1 := hc.conj_mem_H0 (M.inv_mem hgM) (hc.Rt_le_H0 t (Ctx.mem_CN.mp hx).1)
@@ -860,7 +860,7 @@ theorem false_of_conj_le_piece (h34 : Stroth34Statement) (h310chi : Stroth310Chi
           gb⁻¹ * QuotientGroup.mk xm * gb := rfl
       have hstep := dmap_dmap_eq_zero_of_piece h310chi h52a hS hs hr hM hcd hcb hda hv'N hxbN
         hv'a hxb ((ρ gb).toAdd e)
-      rw [hyb, act_mul_apply, act_mul_apply]
+      rw [hyb, toAdd_mul_apply, toAdd_mul_apply]
       have e1 : (ρ gb).toAdd (dmap ρ vb e) = dmap ρ (gb * vb * gb⁻¹) ((ρ gb).toAdd e) := by
         rw [dmap_conj, hgg]
       rw [e1, act_eq_add_dmap (QuotientGroup.mk xm), hstep, add_zero, dmap_conj, hgg, hgg]
@@ -940,11 +940,11 @@ theorem false_of_conj_le_piece (h34 : Stroth34Statement) (h310chi : Stroth310Chi
       have c2 : Commute (QuotientGroup.mk x₁ : Mbar M Q) ab := hca.symm
       have c3 : Commute (QuotientGroup.mk x₁ : Mbar M Q) bb := hcb'
       exact ((c1.mul_right c2).mul_right c3).eq
-    exact (mk_commute_iff x₁ ym).mp hcy
+    exact (caseA2_commute_iff x₁ ym).mp hcy
   obtain ⟨x₂, hx₂N, rfl⟩ := exists_of_mem_bar hbb
   have hc12 : ⁅(x₁ : G), (x₂ : G)⁆ ∉ Q := by
     intro h
-    exact hnc ((mk_commute_iff x₁ x₂).mpr h).eq
+    exact hnc ((caseA2_commute_iff x₁ x₂).mpr h).eq
   have hx₂b : (⟨delta hS t _ (mem_bar_H0_of_CN hbb), delta_mem_deltaSub hS hbb⟩ :
       ↥(deltaSub hS t)) ∈ Nb := hfbE ▸ hfb'
   have hy₁ := hxconj x₁ hx₁N hx₁b'
@@ -961,7 +961,7 @@ theorem false_of_conj_le_piece (h34 : Stroth34Statement) (h310chi : Stroth310Chi
     rw [← e2]
     exact (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hgM) _).mp h
   have hgN := hTI g hgM _ hcZg hnQ (by rw [e2]; exact hcZ)
-  exact hne (conjSubgroup_eq_self_iff.mpr hgN)
+  exact hne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgN)
 
 
 theorem configC_false (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement)

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkTh2A7
 public import CFSG.GH74.GLS.C3.Layer1.Th2L84
 public import CFSG.GH74.GLS.C3.Layer1.BkL114
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem Th2Std.exists_aconfigW (hc5 : B_thm2_cent5) (hG : C3Hyp G) {x y : G} {K 
   obtain ⟨e7⟩ := h7
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKN := hs.K_normal_A7 hG ⟨e7⟩
-  obtain ⟨a, haS, haN, haT, ha2⟩ := C3.Layer1.Bk.exists_a_of_lt hs.sylowS.isPGroup hTS
+  obtain ⟨a, haS, haN, haT, ha2⟩ := exists_a_of_lt hs.sylowS.isPGroup hTS
   obtain ⟨ψ, hker, -⟩ := C3.Layer1.Bk.lemma113d_alt hs.K_le_C hKN (n := 7) (by norm_num)
     (by norm_num) e7
   refine ⟨a, ?_⟩

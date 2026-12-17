@@ -109,7 +109,7 @@ theorem exists_conj_f4x_47_eq_mul [CharP K 2] {g : ModGL .F4 K} (hg : g ∈ adjo
   obtain ⟨l₂, -, h₂⟩ := exists_borel_conj_f4x_47 (inv_mem hb)
   obtain ⟨l₃, -, h₃⟩ := exists_borel_conj_f4x_47 hb
   have hnx : ∀ c : K, n * f4x K 47 c * n⁻¹ = pinnedX .F4 K (w • orbitCertRoot .F4 47) c :=
-    fun c => canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr c
+    fun c => StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr c
   have hkey : pinnedX .F4 K (w • orbitCertRoot .F4 47) l₁ = f4x K 47 (l₂ * μ) := by
     rw [← h₂, ← hμ, ← hnx, ← mul_one l₁, ← h₁]
     group
@@ -222,7 +222,7 @@ theorem exists_eq_conj_of_fix_pinnedX_long {f : ℕ} (hf : 1 ≤ f) [Finite K] [
     refine Subtype.ext ?_
     rw [MulAut.conj_apply]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hn]
-    rw [f4x, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr, hw]
+    rw [f4x, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr, hw]
   have hβ' : ∀ c : K, (MulAut.conj n⁻¹ * β * MulAut.conj n)
       ⟨f4x K 47 c, pinnedX_mem_adjointGroup _ _⟩ = ⟨f4x K 47 c, pinnedX_mem_adjointGroup _ _⟩ := by
     intro c

@@ -43,11 +43,6 @@ theorem rangeRestrictHom_eq_one_of [CharP K 2] {Q : QuadraticForm K (Fin d → K
     rangeRestrictHom hQ X N hXN x = 1 :=
   LinearMap.ext fun w => Subtype.ext (h w w.2)
 
-theorem conj_mem_perfectCore' {G : Type*} [Group G] {H : Subgroup G} {c p : G} (hc : c ∈ H)
-    (hp : p ∈ perfectCore H) : c * p * c⁻¹ ∈ perfectCore H :=
-  (Subgroup.mem_normalizer_iff.mp ((Subgroup.le_normalizer.trans
-    (normalizer_le_normalizer_perfectCore H)) hc) p).mp hp
-
 end Generic
 
 variable {K : Type} [Field K] {n ℓ : ℕ}

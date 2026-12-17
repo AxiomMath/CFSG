@@ -112,3 +112,13 @@ structure burnsideF48d_ModelFacts : Prop where
     F48Concl .D4tw 3 1 Gp M₁ M₂
 
 end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+
+public theorem burnsideF48d_L_mem_T {j : Fin 17} (h1 : 2 ≤ j.val) (h2 : j.val ≤ 4) :
+    burnsideF48d_L j ∈ burnsideF48d_T :=
+  Subgroup.subset_closure ⟨j, ⟨h1, h2⟩, rfl⟩
+
+end CFSG.ASVolI

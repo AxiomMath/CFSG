@@ -40,7 +40,7 @@ theorem exists_ab (hΩ : HypOmegaGen Ω) {L L' : Subgroup G} {t : G} (hLΩ : L �
   have hu'mem : m * u * m⁻¹ ∈ R₁ ⊔ R₂ := by
     rw [← hmV]
     exact conj_mem_conjSub (huV (Subgroup.mem_zpowers u))
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc hu'mem
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc hu'mem
   have hmz : m * t * m⁻¹ = t := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hMC hmM)
     calc m * t * m⁻¹ = (t * m) * m⁻¹ := by rw [this]
@@ -130,7 +130,7 @@ theorem fuse_general (hΩ : HypOmegaGen Ω) {L L' : Subgroup G} {t : G} (hLΩ : 
   have hQs : IsSylow2In (A ⊔ A') (L ⊔ L') :=
     Hat2A7S.T7X.isSylow2In_sup_of_twin hΩ hLΩ hL'Ω hne hzL hzL' hA hA' hAc
   obtain ⟨m₁, hm₁M, hm₁⟩ :=
-    Disconnected.AschTight.Sec6Gen.exists_conjSub_eq_of_isSylow2In hQs hQ
+    Thompson.exists_conj_of_isSylow2In hQs hQ
   have hz1 : m₁ * t * m₁⁻¹ = t := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hMC hm₁M)
     calc m₁ * t * m₁⁻¹ = (t * m₁) * m₁⁻¹ := by rw [this]
@@ -168,8 +168,8 @@ theorem fuse_general (hΩ : HypOmegaGen Ω) {L L' : Subgroup G} {t : G} (hLΩ : 
     intro w B₀ B₁ h hw
     rw [← h] at hw
     exact mem_conjSub_iff.mp hw
-  have hxx : x * x = t := TwinPerp.sq_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-  have hyy : y * y = t := TwinPerp.sq_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+  have hxx : x * x = t := Uniform.U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+  have hyy : y * y = t := Uniform.U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
   have hsq : ∀ {w : G}, w * w = t → (m₁⁻¹ * w * m₁) * (m₁⁻¹ * w * m₁) = t := by
     intro w hw
     calc (m₁⁻¹ * w * m₁) * (m₁⁻¹ * w * m₁) = m₁⁻¹ * (w * w) * m₁ := by group

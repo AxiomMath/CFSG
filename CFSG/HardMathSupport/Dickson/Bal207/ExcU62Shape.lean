@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnUniBlock
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.AutBound
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealEigen
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -34,12 +35,6 @@ noncomputable abbrev excU62_N (A : primeFormUnitary h (idGram K 6))
     (i : t6psub_Idx h 6 A) : Subgroup (primeFormP h (idGram K 6)) :=
   (t6psub_block A i).map (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K 6)) 6))
 
-theorem excU62_finite (h : UnitaryFieldData 2 1 K) : Finite (primeFormP h (idGram K 6)) := by
-  have := h.finite
-  have : Finite (GL (Fin 6) K) :=
-    Finite.of_injective (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K)) Units.val_injective
-  infer_instance
-
 theorem excU62_block_isComponent (A : primeFormUnitary h (idGram K 6))
     (H : UnitaryPrimaryData h.bar (idForm h 6) (t6psub_toLin A)) (i : t6psub_Idx h 6 A) :
     CFSG.Open.IsComponentOf (excU62_N A i)
@@ -47,7 +42,7 @@ theorem excU62_block_isComponent (A : primeFormUnitary h (idGram K 6))
   have := h.finite
   have : Finite (GL (Fin 6) K) :=
     Finite.of_injective (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K)) Units.val_injective
-  have hq := isQuasisimple_open (u6r_block_quasisimple A H i)
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native (u6r_block_quasisimple A H i)
   have hn : ((excU62_N A i).subgroupOf (excU62_X0 A)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff (u6r_block_le A i)]
     exact fun x c hx hc => u6r_block_normal A i c hc x hx
@@ -74,7 +69,7 @@ theorem excU62_compShape_of_blocks (A : primeFormUnitary h (idGram K 6)) {c : K�
     (hT : ∀ i : t6psub_Idx h 6 A,
       ExcU62Type (↥(excU62_N A i) ⧸ Subgroup.center ↥(excU62_N A i))) :
     CompShape ExcU62Type (primeFormConjHom h (idGram K 6) A) := by
-  have := excU62_finite h
+  have := u62lb_finite h
   have H : UnitaryPrimaryData h.bar (idForm h 6) (t6psub_toLin A) :=
     t6psuh_primaryData_toLin' h A.2 Nat.prime_three (by norm_num) hA3
   by_cases hne : Nonempty (t6psub_Idx h 6 A)
@@ -126,21 +121,13 @@ theorem excU62_block_type (A : primeFormUnitary h (idGram K 6))
   rw [hdeg, one_mul] at hLM
   obtain ⟨-, F, _, _, hF, ⟨eQ⟩⟩ := hLM.statedClassicalModel (by decide)
   have hq1 : CFSG.Open.IsQuasisimple ↥(t6psub_block A i) :=
-    isQuasisimple_open (t6psub_isQuasisimple_block A H i)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (t6psub_isQuasisimple_block A H i)
   obtain ⟨eZ⟩ := LieComp.nonempty_centralQuotient_mulEquiv hq1.1
     ((QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K 6)) 6)).subgroupMap
       (t6psub_block A i))
     (MonoidHom.subgroupMap_surjective _ _)
     (ker_subgroupMap_le_center _ u6r_ker_le_center _)
   exact excU62Type_of_psu hF (by omega) (eZ.symm.trans eQ)
-
-theorem excU62_units_pow_three (h : UnitaryFieldData 2 1 K) (a : Kˣ) : a ^ 3 = 1 := by
-  have := h.finite
-  have hc : Nat.card Kˣ = 3 := by
-    rw [Nat.card_units, h.card]
-    norm_num
-  rw [← hc]
-  exact pow_card_eq_one'
 
 theorem excU62_conjHom_scalar (A : primeFormUnitary h (idGram K 6)) {d : Kˣ}
     (hA : (A : GL (Fin 6) K) = Matrix.GeneralLinearGroup.scalar (Fin 6) d) :
@@ -260,7 +247,7 @@ end Eigen
 theorem excU62_compShape_zeta (A : primeFormUnitary h (idGram K 6)) {c : Kˣ}
     (hA3 : (A : GL (Fin 6) K) ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 6) c) (hc : c ≠ 1) :
     CompShape ExcU62Type (primeFormConjHom h (idGram K 6) A) := by
-  have hcube : ∀ a : Kˣ, a ^ 3 ≠ c := fun a ha => hc (ha.symm.trans (excU62_units_pow_three h a))
+  have hcube : ∀ a : Kˣ, a ^ 3 ≠ c := fun a ha => hc (ha.symm.trans (Foote.E27.Uni.unit_cube h a))
   obtain ⟨i₀, hi₀, hT⟩ := u6r_single odd_one A hA3 hcube
   refine excU62_compShape_of_blocks A hA3 (fun i j => (hi₀ i).trans (hi₀ j).symm) fun i => ?_
   obtain rfl := hi₀ i

@@ -43,7 +43,7 @@ theorem rt_conj_mem
   obtain ⟨v, hvV, hva⟩ := mem_barOf.mp haV
   have hWM := hW.le
   have htv : t * (v : X) * t⁻¹ ∈ W ⊓ oP W :=
-    conj_mem_inf' conj_mem_W conj_mem_oP t (le_normalizer_self htW) v hvV
+    conj_mem_inf' conj_mem_W conj_mem_oP t (Subgroup.le_normalizer htW) v hvV
   set l' : ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) :=
     ⟨hs.setup.tBar i j * a * (hs.setup.tBar i j)⁻¹,
       (inferInstance : (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))).Normal).conj_mem _
@@ -68,7 +68,7 @@ theorem exists_conj_hat
         zpowers ((rAutEquiv.symm (hJ.theta (hs.setup.tBar i j)) : R) : Equiv.Perm (Fin 315)) ↔
       c⁻¹ * x * c ∈ vModel.sub ⊔ zpowers u0 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   obtain ⟨hrtP, hrt2, -⟩ := hJ.rt_facts
   have hS'P := piSub_le_P π (barOf (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j})
     (W ⊓ oP W))
@@ -138,7 +138,7 @@ theorem exists_phi
       have hs' : ((π (ι v) : P) : Equiv.Perm (Fin 315)) ∈
           piSub π (barOf (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j}) (W ⊓ oP W)) :=
         mem_piSub.mpr ⟨ι v, ⟨⟨v, hV₀M v.2⟩, v.2, rfl⟩, rfl⟩
-      have hS := (hc _).mp (mem_sup_left hs')
+      have hS := (hc _).mp (Subgroup.mem_sup_left hs')
       have hP : c⁻¹ * ((π (ι v) : P) : Equiv.Perm (Fin 315)) * c ∈ P := by
         have := (mem_normalizer_iff.mp (R_le_normalizer (inv_mem hcR)) _).mp (π (ι v)).2
         rwa [inv_inv] at this

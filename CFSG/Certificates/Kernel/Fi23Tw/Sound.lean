@@ -40,6 +40,7 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -59,7 +60,7 @@ theorem nthL_eq : ∀ (L : List Nat) (i : Nat), nthL L i = L.getD i 0
   | [], _ => rfl
   | a :: L, i => by
     have e : nthL (a :: L) i = nIf(Nat.beq i (nat_lit 0), a, nthL L (Nat.pred i)) := rfl
-    rw [e, nIf_eq]
+    rw [e, SlpM.chk_nIf]
     cases i with
     | zero => rfl
     | succ i =>
@@ -75,9 +76,6 @@ theorem dropL_eq : ∀ (L : List Nat) (i : Nat), dropL L i = L.drop i
     have e : dropL (a :: L) (i + 1) = dropL L i := rfl
     rw [e, dropL_eq L i]
     rfl
-
-theorem getD_drop (L : List Nat) (n t : Nat) : (L.drop n).getD t 0 = L.getD (n + t) 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_drop, ← List.getD_eq_getElem?_getD]
 
 theorem rowK_spec {G : Nat → Nat} {A a i : Nat} :
     ∀ (T : List Nat) (j : Nat), rowK G A a i T j = true → ∀ t < T.length,
@@ -341,15 +339,12 @@ theorem keyK_spec {P : List Nat} (h : keyK P = true) : ∀ p ∈ P, ∀ q ∈ P,
   intro p hp q hq hk
   exact hi p P (ho P h p hp) q hq hk
 
-theorem bOr_eq (c d : Bool) : Bool.rec (motive := fun _ => Bool) d true c = (c || d) := by
-  cases c <;> rfl
-
 theorem pairIn_spec {T : List Nat} {a b : Nat} (h : pairIn T a b = true) :
     (a = T.getD 0 0 ∧ b = T.getD 1 0) ∨ (a = T.getD 1 0 ∧ b = T.getD 2 0) ∨
       (a = T.getD 2 0 ∧ b = T.getD 0 0) ∨ (a = T.getD 1 0 ∧ b = T.getD 0 0) ∨
         (a = T.getD 2 0 ∧ b = T.getD 1 0) ∨ (a = T.getD 0 0 ∧ b = T.getD 2 0) := by
   unfold pairIn at h
-  simpa only [strictB_eq, bOr_eq, bAnd_eq, nthL_eq, Bool.or_eq_true, Bool.and_eq_true,
+  simpa only [strictB_eq, B3M.mmBOr, bAnd_eq, nthL_eq, Bool.or_eq_true, Bool.and_eq_true,
     Nat.beq_eq] using h
 
 theorem inTr_spec {F : List Nat} {TR : List (List Nat)} {e : Nat} (h : inTr F TR e = true) :
@@ -363,7 +358,7 @@ theorem inTr_spec {F : List Nat} {TR : List (List Nat)} {e : Nat} (h : inTr F TR
   | nil => exact absurd h (by intro h'; cases h')
   | cons T TR ih =>
     dsimp only at h
-    rw [bOr_eq, Bool.or_eq_true] at h
+    rw [B3M.mmBOr, Bool.or_eq_true] at h
     rcases h with h1 | h
     · exact ⟨T, List.mem_cons_self, h1⟩
     · obtain ⟨T', hT', h2⟩ := ih h
@@ -387,7 +382,7 @@ theorem cmTr_spec {G : Nat → Nat} {T T' : List Nat} (h : cmTr G T T' = true) :
       (tA G (T'.getD 0 0) (tA G (T'.getD 1 0) (T.getD 0 0)) = T.getD 2 0 ∧
         tA G (T'.getD 0 0) (tA G (T'.getD 1 0) (T.getD 1 0)) = T.getD 0 0) := by
   unfold cmTr at h
-  simpa only [strictB_eq, bOr_eq, bAnd_eq, nthL_eq, Bool.or_eq_true, Bool.and_eq_true,
+  simpa only [strictB_eq, B3M.mmBOr, bAnd_eq, nthL_eq, Bool.or_eq_true, Bool.and_eq_true,
     Nat.beq_eq] using h
 
 theorem cmAll_spec {G : Nat → Nat} : ∀ {TR : List (List Nat)}, cmAll G TR = true →
@@ -471,7 +466,7 @@ theorem cmV_cons (G : Nat → Nat) (r a : Nat) (ws : List Nat) :
     cmV G r (a :: ws) = if cmK G a r = true then 2 * cmV G r ws + 1 else 2 * cmV G r ws := by
   have e : cmV G r (a :: ws) = strictN (cmV G r ws) fun v =>
       nIf(cmK G a r, Nat.succ (Nat.mul (nat_lit 2) v), Nat.mul (nat_lit 2) v) := rfl
-  rw [e, strictN_eq, nIf_eq]
+  rw [e, KS.QMdlK.strictN_q, SlpM.chk_nIf]
   rfl
 
 theorem sepB_spec {G : Nat → Nat} {r P : Nat} : ∀ {ws : List Nat},
@@ -527,7 +522,7 @@ theorem repK_spec {G : Nat → Nat} {w : List Nat} {TG : List (List Nat)} {e : L
       rcases List.mem_cons.1 hg' with rfl | hg'
       · have h4 := h3.1
         unfold tg1 at h4
-        simp only [bOr_eq, nthL_eq, Bool.or_eq_true, Nat.beq_eq] at h4
+        simp only [B3M.mmBOr, nthL_eq, Bool.or_eq_true, Nat.beq_eq] at h4
         rcases h4 with k1 | k2 | k3 | k4
         · exact Or.inl k1
         · exact Or.inr (Or.inl k2)
@@ -552,7 +547,7 @@ theorem covU_testBit {G : Nat → Nat} {w : List Nat} (c : Nat) : ∀ (R : List 
   | e :: R, acc, h => by
     have e1 : covU G w (e :: R) acc =
         strictN (Nat.lor acc (orbBits G w (nthL e (nat_lit 0)))) (covU G w R) := rfl
-    rw [e1, strictN_eq] at h
+    rw [e1, KS.QMdlK.strictN_q] at h
     rcases covU_testBit c R _ h with h1 | ⟨e', he', h2⟩
     · change (acc ||| orbBits G w (nthL e 0)).testBit c = true at h1
       rw [Nat.testBit_or, Bool.or_eq_true] at h1
@@ -560,7 +555,7 @@ theorem covU_testBit {G : Nat → Nat} {w : List Nat} (c : Nat) : ∀ (R : List 
       · exact Or.inl h1
       · refine Or.inr ⟨e, List.mem_cons_self, ?_⟩
         unfold orbBits at h1
-        rw [strictN_eq, strictN_eq, nthL_eq] at h1
+        rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, nthL_eq] at h1
         change ((1 <<< _ ||| 1 <<< _) ||| 1 <<< _).testBit c = true at h1
         simp only [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
           decide_eq_true_eq] at h1

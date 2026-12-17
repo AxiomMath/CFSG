@@ -245,7 +245,7 @@ theorem ks167GL2 : KS167GL2 := by
     have hN : normalizer (T : Set (GL (Fin 2) (ZMod p))) ≤
         normalizer ((zpowers (v : GL (Fin 2) (ZMod p)) : Subgroup (GL (Fin 2) (ZMod p))) :
           Set (GL (Fin 2) (ZMod p))) := by
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (P : Subgroup T)
       rwa [hP₀] at h
     have hJ : T ⊔ B ≤ normalizer ((zpowers (v : GL (Fin 2) (ZMod p)) :

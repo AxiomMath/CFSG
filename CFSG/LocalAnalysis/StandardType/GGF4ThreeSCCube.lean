@@ -14,11 +14,11 @@ import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.EmptyFaithful.S146F4
 import CFSG.Quasithin.EmptyFaithful.S152He4Core
 import CFSG.Quasithin.EmptyFaithful.S153Baum
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -54,7 +54,7 @@ theorem exists_transvection_of_SC_small {R : Type} [Group R] [Finite R] {p : ℕ
   by_cases hQP' : Q = P
   ·
     exfalso
-    obtain ⟨g, hg⟩ := GGL48.exists_conj_mem_of_isPGroup hA.isPGroup P
+    obtain ⟨g, hg⟩ := exists_conj_mem_of_isPGroup hA.isPGroup P
     have hmap : A.map (MulAut.conj g).toMonoidHom ≤ E := by
       rintro _ ⟨a, ha, rfl⟩
       have hgQ : g * a * g⁻¹ ∈ Q := hQP' ▸ hg a ha
@@ -68,7 +68,7 @@ theorem exists_transvection_of_SC_small {R : Type} [Group R] [Finite R] {p : ℕ
     have h2 : p ^ 2 < p ^ 3 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
     omega
   · have hlt : Q < P := lt_of_le_of_ne hQP hQP'
-    obtain ⟨n, hnP, hnN, hnQ⟩ := exists_mem_normalizer_not_mem P.isPGroup hlt
+    obtain ⟨n, hnP, hnN, hnQ⟩ := kx_exists_mem_normalizer_not_mem_of_lt P.isPGroup hlt
     have hnE := hNE n hnN
     have hnC : n ∉ C := by
       intro hnC

@@ -74,7 +74,7 @@ theorem exists_mul_of_mem_centralizer (hz : IsClassicalMember3 L z) (hTL : T ⊔
   have hc' : c ∈ layerOrbit L T ⊔ L := hEL ▸ Subgroup.mem_top c
   obtain ⟨e, he, l, hl, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hc'
   refine ⟨e, ⟨he, ?_⟩, l, hl, rfl⟩
-  have hlC : l ∈ Subgroup.centralizer ({z} : Set Y) := isSubnormal_le hz.subnormal hl
+  have hlC : l ∈ Subgroup.centralizer ({z} : Set Y) := IsSubnormal.le hz.subnormal hl
   have : e = (e * l) * l⁻¹ := by group
   rw [this]
   exact Subgroup.mul_mem _ hc (Subgroup.inv_mem _ hlC)
@@ -96,7 +96,7 @@ theorem tight_commutator (hz : IsClassicalMember3 L z) (hTL : T ⊔ L = ⊤)
     rw [eq_top_iff]
     intro c _
     obtain ⟨e, he, l, hl, hcel⟩ := exists_mul_of_mem_centralizer hz hTL c.2
-    have hlC : l ∈ Subgroup.centralizer ({z} : Set Y) := isSubnormal_le hz.subnormal hl
+    have hlC : l ∈ Subgroup.centralizer ({z} : Set Y) := IsSubnormal.le hz.subnormal hl
     have : c = (⟨e, he.2⟩ : ↥(Subgroup.centralizer ({z} : Set Y))) *
         (⟨l, hlC⟩ : ↥(Subgroup.centralizer ({z} : Set Y))) := Subtype.ext hcel
     rw [this]

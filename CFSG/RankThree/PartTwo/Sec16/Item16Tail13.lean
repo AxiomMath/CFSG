@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec16.Item169GeneralDefs
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -24,18 +25,6 @@ theorem ctx169_of_point {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : G}
     (hb : Subgroup.zpowers b ∈ omegaA A) {K : Subgroup G} (hK : K ∈ lA A b) :
     Ctx169 G A b K :=
   { h with zpowers_mem_omegaA := hb, mem_lA := hK }
-
-theorem three_dvd_card_L {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) :
-    3 ∣ Nat.card L := by
-  rcases (h.chosen136.2 c h.zpowers_mem_omegaA L h.mem_lA).1 with ⟨⟨φ⟩⟩ |
-      ⟨p, e, hp, he, hiso⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
-  · exact three_dvd_card_of_thetaQuot φ (by rw [KFacts.KS14.card_nativeJ2]; norm_num)
-  · have h1 := Subgroup.card_quotient_dvd_card (aschbacherSolvableCore 3 ↥L)
-    exact (Sec19.Step1914TriProof.three_dvd_card_of_isoLThreePi he hiso).trans h1
-  · exact three_dvd_card_of_thetaQuot φ
-      (by rw [KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]; norm_num)
-  · exact three_dvd_card_of_thetaQuot φ (by rw [KFacts.KS14.card_nativeM22]; norm_num)
-  · exact three_dvd_card_of_thetaQuot φ (by rw [KFacts.KS14.card_nativeM12]; norm_num)
 
 theorem centralizer_le_normalizer_L {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
@@ -84,7 +73,7 @@ theorem nonempty_l34_of_even (h1612 : Step1612) {A M : Subgroup G} {a : G}
       · exact absurd ho hev
     obtain ⟨P, hAP, hP1⟩ :=
       CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_sylow_nontrivial
-        3 2 Nat.prime_three Nat.prime_two A X (isPGroup_three_of_isElemAbelian h.isElemAbelian)
+        3 2 Nat.prime_three Nat.prime_two A X (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' h.isElemAbelian)
         hAX hX3 h2X
     exact hP1 (hT _ ⟨(Subgroup.map_subtype_le _).trans hXC,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (P.isPGroup.map _), hAP⟩)

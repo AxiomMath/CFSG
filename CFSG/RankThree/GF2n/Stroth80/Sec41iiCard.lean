@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -116,28 +117,6 @@ theorem card_eq_inf_mul_card_projection {Γ : Type*} [Group Γ] [Finite Γ]
   rw [hrange] at hcard
   rw [← hcard, hkerCard]
 
-theorem card_prod_le_card_of_inf_eq_bot {Γ : Type*} [Group Γ] [Finite Γ] {Λ A B : Subgroup Γ}
-    (hA : A ≤ Λ) (hB : B ≤ Λ) (h : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card Λ := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : ↥A × ↥B => (⟨(p.1 : Γ) * (p.2 : Γ), Λ.mul_mem (hA p.1.2) (hB p.2.2)⟩ : ↥Λ)) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hf
-  have hf' : (a : Γ) * (b : Γ) = (a' : Γ) * (b' : Γ) := congrArg Subtype.val hf
-  have hmem : (a' : Γ)⁻¹ * (a : Γ) ∈ A ⊓ B := by
-    refine Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-    have hk : (a' : Γ)⁻¹ * (a : Γ) = (b' : Γ) * (b : Γ)⁻¹ := by
-      calc (a' : Γ)⁻¹ * (a : Γ) = (a' : Γ)⁻¹ * ((a : Γ) * (b : Γ)) * (b : Γ)⁻¹ := by group
-        _ = (a' : Γ)⁻¹ * ((a' : Γ) * (b' : Γ)) * (b : Γ)⁻¹ := by rw [hf']
-        _ = (b' : Γ) * (b : Γ)⁻¹ := by group
-    rw [hk]
-    exact B.mul_mem b'.2 (B.inv_mem b.2)
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  have hbb : (b : Γ) = (b' : Γ) := by
-    rw [← hmem] at hf'
-    exact mul_left_cancel hf'
-  exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hbb)
-
 theorem card_le_mul_projections {Γ : Type*} [Group Γ] [Finite Γ]
     {Λ N₁ X₁ R₁ N₂ X₂ R₂ : Subgroup Γ}
     (hΛR₁ : Λ ≤ R₁) (hNR₁ : N₁ ≤ R₁) (hXR₁ : X₁ ≤ R₁)
@@ -155,7 +134,7 @@ theorem card_le_mul_projections {Γ : Type*} [Group Γ] [Finite Γ]
     ext x
     simp only [Subgroup.mem_inf]
     tauto
-  have h3 := card_prod_le_card_of_inf_eq_bot (inf_le_left : Λ ⊓ N₁ ≤ Λ)
+  have h3 := card_mul_le_card_of_inf_eq_bot (inf_le_left : Λ ⊓ N₁ ≤ Λ)
     (inf_le_left : Λ ⊓ N₂ ≤ Λ) hAB
   have hpos : 0 < Nat.card Λ := Nat.card_pos
   have hsq : Nat.card Λ * Nat.card Λ ≤

@@ -47,7 +47,7 @@ private theorem dmr_exists_elemAbelian_pRank_two {H : Type} [Group H] [Finite H]
   have hne : S.Nonempty := by
     by_contra hne
     rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hne, csSup_empty] at hr'
+    rw [hne, sSup_empty] at hr'
     simp at hr'
   obtain ⟨b, hb⟩ := hbdd
   have hfin : S.Finite := (Set.finite_Iic b).subset fun r hrS => hb hrS
@@ -154,11 +154,6 @@ theorem ys03_one_lt_pRank_of_hasSection_L34 {X : Type} [Group X] [Finite X] (K :
     rw [Subgroup.card_map_of_injective hι, hTcard]
   have hTab : CFSG.Open.IsElemAbelian 3 T := CFSG.Open.isElemAbelian_of_isElementaryAbelian
   exact dmr_one_lt_openPRank K hEK (hTab.map ι) hcardT
-
-private theorem dmr_conj_isComponent {X : Type} [Group X] {K : Subgroup X}
-    (hK : CFSG.IsComponent K) (g : X) :
-    CFSG.IsComponent (K.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK
 
 private theorem dmr_central_conj {X : Type} [Group X] {K : Subgroup X} {z : X}
     (hzc : ∀ k ∈ K, k * z = z * k) (g : X) :

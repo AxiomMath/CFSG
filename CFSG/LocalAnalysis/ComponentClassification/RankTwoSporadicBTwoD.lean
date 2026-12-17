@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoC
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoDFix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,28 +41,11 @@ theorem exists_mem_mul_pow_eq {N : Subgroup G} (hN : N.Normal) {p : G} (hp : p �
     rw [pow_succ, hqe, pow_succ]
     group
 
-theorem mem_of_pow_two_pow_mem {N : Subgroup G} {g : G} (hg : Odd (orderOf g)) {b : ℕ}
-    (h : g ^ 2 ^ b ∈ N) : g ∈ N := by
-  have hcop : Nat.Coprime (2 ^ b) (orderOf g) :=
-    Nat.Coprime.pow_left b (Nat.coprime_comm.1 hg.coprime_two_right)
-  rcases Nat.lt_or_ge 1 (orderOf g) with h1 | h1
-  · obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h1
-    have e : g = (g ^ 2 ^ b) ^ u := by
-      rw [← pow_mul, ← pow_mod_orderOf, hu, pow_one]
-    rw [e]
-    exact pow_mem h u
-  · have hg1 : g = 1 := by
-      have h0 : 0 < orderOf g := Odd.pos hg
-      rw [← orderOf_eq_one_iff]
-      omega
-    rw [hg1]
-    exact one_mem _
-
 theorem mem_of_odd_of_mul_mem {N : Subgroup G} (hN : N.Normal) {g p : G} (hg : Odd (orderOf g))
     (hp : p ∈ N) {b : ℕ} (hb : orderOf (p⁻¹ * g) = 2 ^ b) : g ∈ N := by
   obtain ⟨q, hq, hqe⟩ := exists_mem_mul_pow_eq hN hp (p⁻¹ * g) (2 ^ b)
   rw [← hb, pow_orderOf_eq_one, mul_one, mul_inv_cancel_left] at hqe
-  refine mem_of_pow_two_pow_mem hg (b := b) ?_
+  refine mem_of_pow_two_mem hg (n := b) ?_
   rw [← hb, hqe]
   exact hq
 
@@ -69,28 +55,16 @@ theorem commute_conj_of_commute {g a p : G}
     _ = g * (a * (g⁻¹ * p * g⁻¹⁻¹)) * g⁻¹ := by rw [h]
     _ = g * a * g⁻¹ * p := by group
 
-theorem conj_eq_of_commute {g a : G} (h : g * a = a * g) : g * a * g⁻¹ = a := by
-  rw [h, mul_inv_cancel_right]
-
 theorem conj_eq_of_conj_mul {g x t : G} (h1 : g * (x * t) * g⁻¹ = x * t)
     (h2 : g * t * g⁻¹ = t) : g * x * g⁻¹ = x := by
   calc g * x * g⁻¹ = g * (x * t) * g⁻¹ * (g * t * g⁻¹)⁻¹ := by group
     _ = x := by rw [h1, h2, mul_inv_cancel_right]
 
-theorem mem_centralizer_of_le_centralizer {H : Subgroup G} {a : G} (h : H ≤ centralizer {a}) :
-    a ∈ centralizer (H : Set G) :=
-  mem_centralizer_iff.2 fun _ hx => mem_centralizer_singleton_iff.1 (h hx)
-
 end Generic
-
-theorem normal_OmegaPlus
-    : (OmegaPlus).Normal := by
-  unfold OmegaPlus
-  infer_instance
 
 theorem mem_OmegaPlus_of_odd
     {h : TauCeti.QuadraticMap.orthogonalGroup qPlus} (hh : Odd (orderOf h)) : h ∈ OmegaPlus := by
-  have := normal_OmegaPlus
+  have := CFSG.Monster.B.GSide.OmegaPlus_normal
   have h2 : h ^ 2 ∈ OmegaPlus := by
     obtain ⟨c, hc⟩ := index_OmegaPlus_dvd_two
     have e2 : h ^ 2 = (h ^ OmegaPlus.index) ^ c := by rw [← pow_mul, ← hc]
@@ -123,11 +97,6 @@ instance normal_twoDCore
     : (twoDCore).Normal :=
   normalClosure_normal
 
-theorem natCard_centralizer_t2DS
-    : Nat.card (centralizer ({t2DS} : Set Shat)) = 2 ^ 38 * 3 ^ 5 * 5 ^ 2 * 7 :=
-  natCard_centralizer_of_rankS_eq_2168 centralizer_t2DS_le_normalizer t2DS orderOf_t2DS
-    rankS_t2DS
-
 theorem exists_orderOf_eq_two_pow_of_rhoPlus_eq_one
     {g : centralizer ({t2DS} : Set Shat)} (hg : rhoPlus centralizer_t2DS_le_normalizer g = 1) :
     ∃ b, orderOf g = 2 ^ b := by
@@ -148,10 +117,10 @@ theorem exists_rhoPlus_ne_one
       rhoPlus centralizer_t2DS_le_normalizer g ≠ 1 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : Finite (centralizer ({t2DS} : Set Shat)) := Nat.finite_of_card_ne_zero (by
-    rw [natCard_centralizer_t2DS]
+    rw [CFSG.Monster.B.GSide.natCard_centralizer_t2DS]
     norm_num)
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 (by
-    rw [natCard_centralizer_t2DS]
+    rw [CFSG.Monster.B.GSide.natCard_centralizer_t2DS]
     norm_num)
   refine ⟨g, hg, fun h1 => ?_⟩
   obtain ⟨b, hb⟩ := exists_orderOf_eq_two_pow_of_rhoPlus_eq_one h1
@@ -163,7 +132,7 @@ theorem exists_rhoPlus_ne_one
 
 theorem map_twoDCore
     : twoDCore.map (rhoPlus centralizer_t2DS_le_normalizer) = OmegaPlus := by
-  have := normal_OmegaPlus
+  have := CFSG.Monster.B.GSide.OmegaPlus_normal
   apply le_antisymm
   · rw [map_le_iff_le_comap]
     refine normalClosure_le_normal fun g hg => ?_
@@ -181,7 +150,7 @@ theorem map_twoDCore
 theorem natCard_OmegaPlus_ne_zero
     : Nat.card OmegaPlus ≠ 0 := by
   have h0 : Nat.card (centralizer ({t2DS} : Set Shat)) ≠ 0 := by
-    rw [natCard_centralizer_t2DS]
+    rw [CFSG.Monster.B.GSide.natCard_centralizer_t2DS]
     norm_num
   have : Finite (centralizer ({t2DS} : Set Shat)) := Nat.finite_of_card_ne_zero h0
   have : Finite (TauCeti.QuadraticMap.orthogonalGroup qPlus) :=
@@ -205,7 +174,7 @@ theorem commutator_twoDCore
 
 theorem classFact_rankS_twoD
     (hD : TwoDFixedPointFree) : ClassFact rankS t2DS := by
-  have := normal_OmegaPlus
+  have := CFSG.Monster.B.GSide.OmegaPlus_normal
   obtain ⟨P, hPdef⟩ : ∃ P : Subgroup Shat,
       P = twoDCore.map (centralizer ({t2DS} : Set Shat)).subtype := ⟨_, rfl⟩
   have hPC : P ≤ centralizer ({t2DS} : Set Shat) := hPdef ▸ map_subtype_le _
@@ -264,16 +233,16 @@ theorem classFact_rankS_twoD
     · have hp' : g⁻¹ * p * g⁻¹⁻¹ ∈ P := hPn _ (inv_mem hg) p hp
       exact commute_conj_of_commute ((mem_centralizer_iff.1 hr.2) _ hp')
   have ht0R : t2DS ∈ T9S ⊓ centralizer (P : Set Shat) :=
-    mem_inf.2 ⟨t2DS_mem_T9S, mem_centralizer_of_le_centralizer hPC⟩
+    mem_inf.2 ⟨t2DS_mem_T9S, mem_centralizer_of_le_centralizer_singleton hPC⟩
   have hyR : y ∈ T9S ⊓ centralizer (P : Set Shat) := mem_inf.2 ⟨hy9, hy⟩
   have hfix : (∀ a ∈ A8S, a ∈ T9S ⊓ centralizer (P : Set Shat)) → False := fun hA8 => by
     apply hρ₃
     rw [rhoPlus_eq_one_iff]
     have hgP : (g₃ : Shat) ∈ P := hoddP g₃ hodd₃
     have hA : ∀ a ∈ A8S, (g₃ : Shat) * a * (g₃ : Shat)⁻¹ = a := fun a ha =>
-      conj_eq_of_commute ((mem_centralizer_iff.1 (mem_inf.1 (hA8 a ha)).2) _ hgP)
+      conj_eq_of_comm ((mem_centralizer_iff.1 (mem_inf.1 (hA8 a ha)).2) _ hgP)
     have ht : (g₃ : Shat) * t2DS * (g₃ : Shat)⁻¹ = t2DS :=
-      conj_eq_of_commute (mem_centralizer_singleton_iff.1 g₃.2)
+      conj_eq_of_comm (mem_centralizer_singleton_iff.1 g₃.2)
     intro x hx
     rcases mem_A8S_or_mul_t2DS_mem hx with hxa | hxa
     · exact hA x hxa

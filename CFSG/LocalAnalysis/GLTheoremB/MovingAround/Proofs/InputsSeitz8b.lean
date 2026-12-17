@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz8
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -42,7 +44,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
   by_contra hxy
   set sc : Kˣ →* GL (Fin 6) K := GeneralLinearGroup.scalar (Fin 6) with hsc
   have hsinj : Function.Injective sc :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.scalar_injective (by norm_num)
+    l937z_suu_scalar_units_injective (by norm_num)
   have hscc : ∀ (a : Kˣ) (g : GL (Fin 6) K), g * sc a = sc a * g := fun a g =>
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar a g).eq
   obtain ⟨c, hc⟩ := hcomm x hx y hy
@@ -104,7 +106,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
   have hXiX : Xi * X = 1 := by rw [hXdef, hXidef, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hXY : X * Y = ζ • (Y * X) := by
     rw [hXdef, hYdef, ← Units.val_mul, hc,
-      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.coe_scalar_mul, Units.val_mul]
+      val_scalar_mul_eq_smul, Units.val_mul]
   have hY3 : Y * Y * Y = 1 := by
     rw [hYdef, ← Units.val_mul, ← Units.val_mul, ← pow_three', hy3, Units.val_one]
   have hζ3 : ζ ^ 3 = 1 := by rw [hζdef, ← Units.val_pow_eq_pow_val, hc3, Units.val_one]
@@ -139,7 +141,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
       smul_smul]
   let E : K → Submodule K (Fin 6 → K) := fun μ => Module.End.eigenspace (Matrix.toLin' Y) μ
   have hmemE : ∀ μ v, v ∈ E μ ↔ Y *ᵥ v = μ • v := fun μ v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hYY : ∀ w : Fin 6 → K, Y *ᵥ (Y *ᵥ (Y *ᵥ w)) = w := fun w => by
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hY3, Matrix.one_mulVec]
   have hdec : ∀ w : Fin 6 → K,
@@ -172,7 +174,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
     intro μ
     let f : E μ →ₗ[K] E (ζ ^ 2 * μ) := (Matrix.toLin' X).restrict (fun v hv => by
       rw [hmemE] at hv ⊢
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hXmap μ v hv)
     refine LinearMap.finrank_le_finrank_of_injective (f := f) fun a b hab => ?_
     apply Subtype.ext
@@ -251,19 +253,19 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
       Matrix.toLin' ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) v ∈ E 1 := by
     intro g v hv
     rw [hmemE] at hv ⊢
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← hGY, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← hGY, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
   let Rh : ↥φ.ker →* Module.End K (E 1) :=
     { toFun := fun g => (Matrix.toLin' ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)).restrict (hmaps g)
       map_one' := by
         refine LinearMap.ext fun v => Subtype.ext ?_
         rw [_root_.LinearMap.coe_restrict_apply, OneMemClass.coe_one, OneMemClass.coe_one, Units.val_one,
-          Matrix.toLin'_one]
+          Matrix.toLin'_apply', Matrix.mulVecLin_one]
         rfl
       map_mul' := fun g g' => by
         refine LinearMap.ext fun v => Subtype.ext ?_
         rw [_root_.LinearMap.coe_restrict_apply, mul_apply_eq_comp, _root_.LinearMap.coe_restrict_apply,
           LinearMap.coe_restrict_apply, Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul,
-          Matrix.toLin'_mul]
+          Matrix.toLin'_apply', Matrix.mulVecLin_mul]
         rfl }
   have hfaith : ∀ g : ↥φ.ker, Rh g = 1 → g = 1 := by
     intro g hg
@@ -272,7 +274,7 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
       intro v hv
       have := congrArg (fun f : Module.End K (E 1) => ((f ⟨v, hv⟩ : E 1) : Fin 6 → K)) hg
       simp only [Rh, MonoidHom.coe_mk, OneHom.coe_mk, _root_.LinearMap.coe_restrict_apply, one_apply_eq_self,
-        Matrix.toLin'_apply] at this
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
       exact this
     have hGXv : ∀ w, G *ᵥ (X *ᵥ w) = X *ᵥ (G *ᵥ w) := fun w => by
       rw [Matrix.mulVec_mulVec, hGX, ← Matrix.mulVec_mulVec]
@@ -304,9 +306,9 @@ theorem commute_of_pow_three_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6)
         rw [hp, hGXv, hGXv, hfix _ hu]
       rw [hw, Matrix.mulVec_add, Matrix.mulVec_add, hfix _ h0, hp₁, hp₂]
     have hG1 : G = 1 := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine LinearMap.ext fun w => ?_
-      rw [Matrix.toLin'_apply, hall, Matrix.toLin'_one, LinearMap.id_apply]
+      rw [Matrix.mulVecLin_apply, hall, Matrix.mulVecLin_one, LinearMap.id_apply]
     apply Subtype.ext
     apply Subtype.ext
     exact Units.ext hG1
@@ -344,7 +346,7 @@ theorem commute_of_cube_u62 (hK : Nat.card K = 4) {P : Subgroup (GL (Fin 6) K)}
     {x y : GL (Fin 6) K} (hx : x ∈ P) (hy : y ∈ P) : x * y = y * x := by
   classical
   have hsinj : Function.Injective (GeneralLinearGroup.scalar (Fin 6) : Kˣ →* GL (Fin 6) K) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.scalar_injective (by norm_num)
+    l937z_suu_scalar_units_injective (by norm_num)
   have hcs : ∀ g : ↥P, ∃ c : Kˣ, (g : GL (Fin 6) K) ^ 3 = GeneralLinearGroup.scalar (Fin 6) c :=
     fun g => hcube g g.2
   have hmul3 : ∀ g ∈ P, ∀ g' ∈ P, (g * g') ^ 3 = g ^ 3 * g' ^ 3 := fun g hg g' hg' => by
@@ -391,7 +393,7 @@ theorem exists_star_three_u62 (h : UnitaryFieldData p f K) (hp : p = 2) (hf : f 
   have hn3 : 3 ≤ 6 := by norm_num
   have hq : ¬(6 = 3 ∧ 2 ^ 1 = 2) := by omega
   have hsinj : Function.Injective (GeneralLinearGroup.scalar (Fin 6) : Kˣ →* GL (Fin 6) K) :=
-    scalar_injective (by norm_num)
+    l937z_suu_scalar_units_injective (by norm_num)
   have hKu : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK4]
   have hu3 : ∀ z : Kˣ, z ^ 3 = 1 := fun z => by rw [← hKu]; exact pow_card_eq_one'
   have hDle : D ≤ primeFormD h ((1 : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) := by
@@ -420,7 +422,7 @@ theorem exists_star_three_u62 (h : UnitaryFieldData p f K) (hp : p = 2) (hf : f 
     intro z
     rw [h.norm_eq_pow, show 2 ^ 1 + 1 = 3 by norm_num, ← Units.val_pow_eq_pow_val, hu3, Units.val_one]
   have hsc : ∀ z : Kˣ, GeneralLinearGroup.scalar (Fin 6) z ∈ U := fun z =>
-    scalar_mem_primeFormUnitary h (hnorm z)
+    UnitaryHigher.scalar_mem_primeFormUnitary_one h (hnorm z)
   have hsc1 : ∀ z : Kˣ, c ⟨_, hsc z⟩ = 1 := fun z =>
     CFSG.RankThree.Classical.primeFormConjHom_scalar h 6 z (hsc z)
   have hscD : ∀ z : Kˣ, c ⟨_, hsc z⟩ ∈ D := fun z => by rw [hsc1 z]; exact one_mem D
@@ -619,26 +621,26 @@ theorem le_glbCore_of_unitarySixTwo {X : Type} [Group X] [Finite X] (hcore : GLA
     exists_star_three_unitarySixTwo hv hqp hqe e _ hAel (by rw [← hstab]; norm_num)
   have hEel : IsElemAbelian 3 E :=
     CFSG.HardMathSupport.Solomon.Coordinator.i271_isElemAbelian_of_le hAel hEA
-  obtain ⟨m₀, hm₀⟩ := CFSG.HardMathSupport.Solomon.Coordinator.i271_exists_card_eq hp hEel
+  obtain ⟨m₀, hm₀⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hEel
   have hm3 : 3 ≤ m₀ := by
     rw [← hstab, hm₀, ← pow_succ'] at hEc
     have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).1 hEc
     omega
   have hc0 : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = 0 := by
     rw [hC]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.pRank_bot_eq_zero' hp
+    exact AGLEmbedding.pRank_bot_eq_zero hp
   exact (InputsSeitz7.le_gammaPrime_of_seitz_rank
     CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.seitz2313Even_holds (k := 2) hperf hB
     (InputsSeitz7.odd_card_center_of_core hcore hK) hs e hEA hEel hm₀ (by omega) (by rw [hc0]; omega)
-    ⟨U, hU0, hU2, hUinv⟩).trans (InputsSeitz7.gammaPrimeIn_le_glbCore le_rfl B K)
+    ⟨U, hU0, hU2, hUinv⟩).trans (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 end USixTwo
 
 section USixEight
 
-open CFSG.SectionRank.OddCover (diagHom coe_diagHom det_diagHom torusWit torusWit_apply torusWit_mem_SU
-  sumZeroHom sum_sumZeroVec eq_one_of_torusWit_scalar unitary_of_mem_statedSU det_eq_one_of_linUni
-  multiplicative_zmod_pow_eq_one card_multiplicative_zmod)
+open CFSG.SectionRank.OddCover (diagHom coe_diagHom det_diagHom torusWit torusWit_apply
+  torusWit_mem_SU sumZeroHom sum_sumZeroVec eq_one_of_torusWit_scalar unitary_of_mem_statedSU
+  det_eq_one_of_linUni card_multiplicative_zmod)
 
 theorem five_le_pRank_of_psuSixEight {L : Type} [Field L] [Finite L] (hL : Nat.card L = (2 ^ 3) ^ 2)
     {G : Type} [Group G] [Finite G] (jG : StatedProj (StatedSU 6 (2 ^ 3) L) →* G)
@@ -653,7 +655,7 @@ theorem five_le_pRank_of_psuSixEight {L : Type} [Field L] [Finite L] (hL : Nat.c
   let H := StatedSU 6 (2 ^ 3) L
   let C : Subgroup ↥H := (StatedScalars (Fin 6) L).subgroupOf H
   have hsinj : Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 6) : Lˣ →* GL (Fin 6) L) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.scalar_injective (by norm_num)
+    l937z_suu_scalar_units_injective (by norm_num)
   have hLu : Nat.card Lˣ = 63 := by rw [Nat.card_units, hL]; norm_num
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Lˣ)
   have hgo : orderOf g = 63 := by rw [orderOf_eq_card_of_forall_mem_zpowers hg, hLu]
@@ -755,7 +757,7 @@ theorem five_le_pRank_of_psuSixEight {L : Type} [Field L] [Finite L] (hL : Nat.c
     have hc3 : c ^ 3 = 1 := by
       calc c ^ 3 = c ^ 9 * (c ^ 6)⁻¹ := by group
         _ = 1 := by rw [hc9, hc6, inv_one, mul_one]
-    have ht3 : (tw u) ^ 3 = 1 := by rw [← map_pow, multiplicative_zmod_pow_eq_one, map_one]
+    have ht3 : (tw u) ^ 3 = 1 := by rw [← map_pow, pow_eq_one_zmod, map_one]
     have hst : diagHom 6 sv = tw u * Matrix.GeneralLinearGroup.scalar (Fin 6) c := by
       rw [hc', mul_inv_cancel_left]
     have hs31 : (diagHom 6 sv) ^ 3 = 1 := by
@@ -764,7 +766,7 @@ theorem five_le_pRank_of_psuSixEight {L : Type} [Field L] [Finite L] (hL : Nat.c
     rw [hs3] at hs31
     exact hη3 (hsinj (hs31.trans (map_one _).symm))
   have h := CFSG.HardMathSupport.Timmesfeld.LinearRank.le_pRank_of_extend Nat.prime_three
-    (fun a b => mul_comm a b) multiplicative_zmod_pow_eq_one (card_multiplicative_zmod 4) (jG.comp φ)
+    (fun a b => mul_comm a b) pow_eq_one_zmod (card_multiplicative_zmod 4) (jG.comp φ)
     (hjG.comp hφ) (jG x) (by rw [← map_pow, hx, map_one]) hcx hxf
   omega
 

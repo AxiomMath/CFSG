@@ -19,7 +19,7 @@ abbrev twoPart (X : Subgroup G) : ℕ := 2 ^ (Nat.card X).factorization 2
 theorem card_le_twoPart {P X : Subgroup G} (hP : IsPGroup 2 P) (hPX : P ≤ X) :
     Nat.card P ≤ twoPart X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨B, hB, hPB⟩ := exists_isSylowOf_ge_of_le hPX hP
+  obtain ⟨B, hB, hPB⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hPX hP
   rw [twoPart, ← hB.card_eq]
   exact card_le_of_le hPB
 
@@ -40,7 +40,7 @@ theorem pRank_le_of_isSylowOf {P K : Subgroup G} (hP : IsSylowOf 2 P K) :
   rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top,
     ← SectionRank.pRank_eq_pRank_top_subgroup, ← SectionRank.pRank_eq_pRank_top_subgroup]
   obtain ⟨E, hEK, hE, hcard⟩ := SectionRank.exists_pRank one_lt_two K
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hP hEK (IsPGroup.of_card hcard)
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hEK (IsPGroup.of_card hcard)
   have hEk : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ P := by
     rintro _ ⟨e, he, rfl⟩
     have h := hk e he
@@ -95,8 +95,8 @@ theorem exists_sec5
   obtain ⟨z₀, hz₀⟩ := hAF.1
   obtain ⟨Q, hQ⟩ := exists_isSylowOf 2 (coreActionKernel A)
   have hCN : coreActionKernel A ≤ normalizer (A : Set G) := fun x hx => hx.1
-  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge_of_le (hQ.le.trans hCN) hQ.isPGroup
-  obtain ⟨T, hT, hST⟩ := exists_isSylowOf_ge_of_le (le_top : S ≤ ⊤) hS.isPGroup
+  obtain ⟨S, hS, hQS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (hQ.le.trans hCN) hQ.isPGroup
+  obtain ⟨T, hT, hST⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : S ≤ ⊤) hS.isPGroup
   have hSN : S ≤ normalizer (A : Set G) := hS.le
   have hQcard : Nat.card Q = twoPart (coreActionKernel A) := hQ.card_eq
   have hSC : S ⊓ coreActionKernel A = Q :=
@@ -185,7 +185,7 @@ theorem exists_sec5
     exact mem_coreActionKernel_footeFixed (hzS q (hQS hq)).symm (hQ.le hq) hLz'
   have hrkL : CFSG.pRank 2 ↥(coreActionKernel L) = 2 := by
     refine le_antisymm (hrankC L hLF) ?_
-    have h1 := (pRank_le_of_isSylowOf hQ).trans (pRank_subgroup_mono hQL)
+    have h1 := (pRank_le_of_isSylowOf hQ).trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hQL)
     rwa [hArk] at h1
   have hLin : L ∈ 𝒮 := ⟨hLF, hrkL⟩
   have hdL : twoPart (coreActionKernel L) ≤ Nat.card Q := by
@@ -206,7 +206,7 @@ theorem exists_sec5
     exact hAmax ⟨L, hLin, hLdQ⟩
   have htL : t ∈ L := by
     rw [← hfix, footeFixed]
-    refine subset_closure ⟨mem_sup_left (mem_inf.mpr ⟨htA, ?_⟩), 1, ?_⟩
+    refine subset_closure ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨htA, ?_⟩), 1, ?_⟩
     · exact mem_centralizer_singleton_iff.mpr (htZ z (hQS hzQ)).symm
     · rw [pow_one, hto]
   have hmaxQ : ∀ A' ∈ footeFamilyOf L₀, CFSG.pRank 2 ↥(coreActionKernel A') = 2 →
@@ -283,8 +283,8 @@ theorem exists_eligibleSolomonClass_optimizer {X : Subgroup G} {v : G}
     Finite.exists_max (fun K : 𝒮₀ => twoPart (normalizer ((K : Subgroup G) : Set G)))
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 (coreActionKernel L)
   have hCN : coreActionKernel L ≤ normalizer (L : Set G) := fun x hx => hx.1
-  obtain ⟨S, hS, hPS⟩ := exists_isSylowOf_ge_of_le (hP.le.trans hCN) hP.isPGroup
-  obtain ⟨T, hT, hST⟩ := exists_isSylowOf_ge_of_le (le_top : S ≤ ⊤) hS.isPGroup
+  obtain ⟨S, hS, hPS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (hP.le.trans hCN) hP.isPGroup
+  obtain ⟨T, hT, hST⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : S ≤ ⊤) hS.isPGroup
   have hmaxP : ∀ K ∈ eligibleSolomonClass X, twoPart (coreActionKernel K) ≤ Nat.card P := by
     intro K hK
     have h1 : twoPart (coreActionKernel K) ≤ twoPart (coreActionKernel L₁) :=

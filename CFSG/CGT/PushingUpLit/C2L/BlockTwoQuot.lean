@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.RankOne.Defs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.CGT.PushingUpLit.C2L.BlockTwo
 import CFSG.Timmesfeld.Bridge.RootSetsSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.CGT.PushingUpLit.C2L
 
 open CFSG.ABGLocalTools
 open scoped commutatorElement
-
-private theorem card_eq_card_map_mul_card_inf_ker {R S : Type*} [Group R] [Group S]
-    (φ : R →* S) (H : Subgroup R) :
-    Nat.card H = Nat.card (H.map φ) * Nat.card (H ⊓ φ.ker : Subgroup R) := by
-  let ψ : H →* S := φ.comp H.subtype
-  have hrange : ψ.range = H.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (H ⊓ φ.ker : Subgroup R) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : H) : R), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
 
 private theorem isSylowOf_map_conj_of_mem {G : Type} [Group G] [Finite G] {T N : Subgroup G}
     (hT : IsSylowOf 2 T N) {g : G} (hg : g ∈ N) :
@@ -89,7 +76,7 @@ theorem exists_block_of_isTI_quotient {G : Type} [Group G]
     · intro h
       rw [h, hB]
   have hcardB : Nat.card B = 2 ^ n := by
-    have h1 := card_eq_card_map_mul_card_inf_ker π (T.subgroupOf N)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (T.subgroupOf N)
     rw [hker, inf_eq_right.2 hKT, ← hB] at h1
     have h2 : Nat.card (T.subgroupOf N) = Nat.card T :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTN).toEquiv

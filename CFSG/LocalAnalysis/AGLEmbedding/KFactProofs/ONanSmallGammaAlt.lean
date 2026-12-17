@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallGammaCore
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreAltSixSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -120,7 +123,7 @@ theorem card_normalizer_altT0 :
   have h9 : 9 ∣ Nat.card N := by
     have := Subgroup.card_dvd_of_le (Subgroup.le_normalizer : altT0 ≤ N)
     rwa [altT0_card] at this
-  have h360 : Nat.card N ∣ 360 := card_altSix ▸ Subgroup.card_subgroup_dvd_card N
+  have h360 : Nat.card N ∣ 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ Subgroup.card_subgroup_dvd_card N
   have hle : Nat.card N ≤ 36 := card_normalizer_altT0_le
   have hpos : 0 < Nat.card N := Nat.card_pos
   obtain ⟨m, hm⟩ := h9

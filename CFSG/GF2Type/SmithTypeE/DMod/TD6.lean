@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.Gen
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -203,7 +204,7 @@ theorem lineSet_subset_of_span_eq {k l : ℕ} (hk : k < 365211) (_hl : l < 36521
     · exact hu_mem
     · exact hw_mem
     · exact Submodule.add_mem _ hu_mem hw_mem
-  rcases S2.mem_span_pair_cases hxs with h0 | h1 | h2 | h3
+  rcases mem_span_pair_cases hxs with h0 | h1 | h2 | h3
   · exact absurd h0 hx0
   · exact Or.inl h1
   · exact Or.inr (Or.inl h2)

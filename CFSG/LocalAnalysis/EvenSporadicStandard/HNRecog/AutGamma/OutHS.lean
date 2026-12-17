@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Main
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,7 +14,7 @@ private theorem card_mulAut_le
     (h : TwoHS.IsHSCover H E) : Nat.card (MulAut E) ≤ 88704000 := by
   have : Finite H := h.finite
   have : Group.IsPerfect E := h.perfect
-  rw [← TwoHS.card_mulAut_of_isSporadic_hs h.quotient]
+  rw [← HSStd.card_mulAut_of_isSporadic_hs h.quotient]
   exact Nat.card_le_card_of_injective _
     (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective E)
 
@@ -91,7 +92,7 @@ theorem index_range_conj_le_two
       by_cases hx : x ∈ E
       · rw [hfix β x hx, hfix γ x hx]
       · have hxv : x * v⁻¹ ∈ E :=
-          TwoHS.mul_inv_mem_of_index_eq_two h.index_eq_two hx hv
+          mul_inv_mem_of_index_two h.index_eq_two hx hv
         have keyβ : (β : MulAut H) x = (x * v⁻¹) * (β : MulAut H) v := by
           calc (β : MulAut H) x = (β : MulAut H) ((x * v⁻¹) * v) := by
                 rw [show x * v⁻¹ * v = x from by group]

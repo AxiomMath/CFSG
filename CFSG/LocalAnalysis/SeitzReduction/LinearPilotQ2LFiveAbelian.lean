@@ -30,7 +30,7 @@ theorem inf_le_centralizer_of_index_eq_two_of_commute {A B : Subgroup X} (hA : A
     rw [hA, hB] at hrel
     have h1 : A.relIndex B = 1 := by omega
     exact le_antisymm hle (relIndex_eq_one.1 h1)
-  obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.1 hAB
+  obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.1 hAB
   intro c hc
   rw [mem_inf] at hc
   rw [mem_centralizer_iff]

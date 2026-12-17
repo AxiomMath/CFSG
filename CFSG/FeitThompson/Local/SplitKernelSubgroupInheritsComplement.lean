@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.SemidirectProduct
 public import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import Mathlib.Tactic.Group
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 open Pointwise
 
@@ -71,7 +72,7 @@ theorem semidirectProductMulEquivOfIsComplement'_apply [A.Normal] (h : A.IsCompl
 
 theorem natCard_mul_natCard_inf_of_isComplement' (h : A.IsComplement' B) (hAU : A ≤ U) :
     Nat.card A * Nat.card (U ⊓ B : Subgroup E) = Nat.card U := by
-  have h2 := natCard_mul_mul_natCard_inf A (U ⊓ B)
+  have h2 := card_setMul_mul_card_inf A (U ⊓ B)
   rw [inf_inf_eq_bot_of_isComplement' h U, Subgroup.card_bot, mul_one,
     coe_mul_coe_inf_eq_coe_of_isComplement' h hAU] at h2
   simpa using h2.symm

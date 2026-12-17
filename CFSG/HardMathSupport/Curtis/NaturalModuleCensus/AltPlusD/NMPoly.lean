@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.Coeff
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -12,16 +16,10 @@ section Char2
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem NM_two_eq_zero : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-
-theorem NM_two_eq_zero_poly : (2 : K[X]) = 0 := by exact_mod_cast CharP.cast_eq_zero K[X] 2
-
 variable {V : Type} [AddCommGroup V] [Module K V]
 
-theorem NM_two_smul_zero (y : V) : (2 : K) • y = 0 := by rw [NM_two_eq_zero, zero_smul]
-
 theorem NM_add_self (K : Type) [Field K] [CharP K 2] [Module K V] (y : V) : y + y = 0 := by
-  rw [← two_smul K y, NM_two_eq_zero, zero_smul]
+  rw [← two_smul K y, RankThree.GF2n.Smith81.seg_two, zero_smul]
 
 theorem NM_eq_of_add_eq_zero (K : Type) [Field K] [CharP K 2] [Module K V] {x y : V} (h : x + y = 0) : x = y :=
   add_right_cancel (h.trans (NM_add_self K y).symm)
@@ -42,7 +40,7 @@ theorem NM_exists_root (hK : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 :
   have h0 : ω ≠ 0 := fun h => hω (by simp [h])
   have h1 : ω ≠ 1 := fun h => hω (by simp [h])
   have h4 : ω ^ 4 = ω := by simpa [hcard] using FiniteField.pow_card ω
-  have h2 : (2 : K) = 0 := NM_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have h3 : ω ^ 3 = 1 := by
     have : ω * (ω ^ 3 - 1) = 0 := by linear_combination h4
     have := (mul_eq_zero.mp this).resolve_left h0
@@ -97,7 +95,7 @@ theorem NM_ev_mem {W : Submodule K V} (hW : ∀ w ∈ W, T w ∈ W) (p : K[X]) :
 theorem NM_quad_of_ev {a : K} {f : V} (h : aeval T (X ^ 2 + C a * X + 1 : K[X]) f = 0) :
     T (T f) = a • T f + f := by
   simp [pow_two] at h
-  linear_combination (norm := module) h - NM_two_smul_zero (K := K) (a • T f + f)
+  linear_combination (norm := module) h - NM_two_smul_zero (F := K) (a • T f + f)
 
 end Eval
 
@@ -110,8 +108,8 @@ theorem NM_exists_quadratic_vec (hK : Nat.card K = 4) (hT5 : T ^ 5 = 1) (W : Sub
     (hW : ∀ w ∈ W, T w ∈ W) {f : V} (hfW : f ∈ W) (hf : T f ≠ f) :
     ∃ (a : K) (f' : V), a ^ 2 + a + 1 = 0 ∧ f' ∈ W ∧ f' ≠ 0 ∧ T (T f') = a • T f' + f' := by
   obtain ⟨ω, hω⟩ := NM_exists_root hK
-  have h2 : (2 : K[X]) = 0 := NM_two_eq_zero_poly
-  have h2K : (2 : K) = 0 := NM_two_eq_zero
+  have h2 : (2 : K[X]) = 0 := poly_two
+  have h2K : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have hω' : (C ω) ^ 2 + C ω + 1 = (0 : K[X]) := by
     rw [← C_pow, ← C_1, ← C_add, ← C_add, hω, C_0]
   have hC : (C (ω + 1) : K[X]) = C ω + 1 := by simp

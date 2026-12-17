@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Generic.Base
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.Standard
 public import CFSG.ClassicalInvolution.Phan.Main
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.ClassicalInvolution.Generic.LineModelUnitary
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -56,19 +59,6 @@ theorem unitaryBlockStandardPair_subgroupOf {K : Type} [Field K] [Finite K] {p f
     · right
       rw [map_codRestrict_eq, map_codRestrict_eq, h1, h2]
       exact ⟨rfl, rfl⟩
-
-theorem linearBlockStandardPair_symm {K : Type} [Field K] {W U V : Subgroup X}
-    (h : WeakCT.LinearBlockStandardPair K W U V) : WeakCT.LinearBlockStandardPair K W V U := by
-  obtain ⟨θ, c, hr, hk, h1 | h1⟩ := h
-  · exact ⟨θ, c, hr, hk, Or.inr h1⟩
-  · exact ⟨θ, c, hr, hk, Or.inl h1⟩
-
-theorem unitaryBlockStandardPair_symm {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
-    [CharP K p] {W U V : Subgroup X} (h : Phan.UnitaryBlockStandardPair K p f W U V) :
-    Phan.UnitaryBlockStandardPair K p f W V U := by
-  obtain ⟨θ, c, hr, hk, h1 | h1⟩ := h
-  · exact ⟨θ, c, hr, hk, Or.inr h1⟩
-  · exact ⟨θ, c, hr, hk, Or.inl h1⟩
 
 end Restrict
 
@@ -123,19 +113,6 @@ theorem LinearPair.nonempty_equiv_fst {E K L : Subgroup G} (h : LinearPair F E K
 
 variable {K' : Type} [Field K'] [Finite K'] {p f : ℕ} [Fact p.Prime] [CharP K' p]
 
-theorem UnitaryA2Pair.unitaryBlockStandardPair_sup (hK : Nat.card K' = (p ^ f) ^ 2)
-    (hq : p ^ f ≠ 2) {E P Q : Subgroup G} (h : UnitaryA2Pair K' p f E P Q) :
-    Phan.UnitaryBlockStandardPair K' p f (P ⊔ Q) P Q := by
-  obtain ⟨θ, hker, hP, hQ, -, -⟩ := h
-  have e : ∀ B : Subgroup (Phan.Su K' p f 3),
-      B.map (MulAut.conj (1 : Phan.Su K' p f 3)⁻¹).toMonoidHom = B := fun B => by
-    rw [inv_one]
-    exact conjSub_one B
-  refine ⟨θ, 1, ?_, hker, Or.inl ⟨?_, ?_⟩⟩
-  · rw [MonoidHom.range_eq_map, ← Phan.B12_sup_B23_eq_top hK hq, Subgroup.map_sup, hP, hQ]
-  · rw [e, hP]
-  · rw [e, hQ]
-
 theorem UnitaryPair.unitaryBlockStandardPair_sup (hK : Nat.card K' = (p ^ f) ^ 2)
     (hq : p ^ f ≠ 2) {E P Q : Subgroup G} (h : UnitaryPair K' p f E P Q) :
     Phan.UnitaryBlockStandardPair K' p f (P ⊔ Q) P Q := by
@@ -143,26 +120,6 @@ theorem UnitaryPair.unitaryBlockStandardPair_sup (hK : Nat.card K' = (p ^ f) ^ 2
   · exact h.unitaryBlockStandardPair_sup hK hq
   · rw [sup_comm]
     exact unitaryBlockStandardPair_symm (h.unitaryBlockStandardPair_sup hK hq)
-
-theorem UnitaryA2Pair.nonempty_equiv_left (hK : Nat.card K' = (p ^ f) ^ 2) {E P Q : Subgroup G}
-    (h : UnitaryA2Pair K' p f E P Q) : Nonempty (Phan.Su K' p f 2 ≃* ↥P) := by
-  obtain ⟨θ, hker, hP, -, -, -⟩ := h
-  have hinj := Phan.comp_embSUid_injective hK hker 2
-  have hrange : (θ.comp (CFSG.LieType.Steinberg.embSUid
-      (CFSG.LieType.BorelTits.unitaryInvolution K' p f) 2)).range = P := by
-    rw [MonoidHom.range_comp]
-    exact hP
-  exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)⟩
-
-theorem UnitaryA2Pair.nonempty_equiv_right (hK : Nat.card K' = (p ^ f) ^ 2) {E P Q : Subgroup G}
-    (h : UnitaryA2Pair K' p f E P Q) : Nonempty (Phan.Su K' p f 2 ≃* ↥Q) := by
-  obtain ⟨θ, hker, -, hQ, -, -⟩ := h
-  have hinj := Phan.comp_embSUid_injective hK hker 0
-  have hrange : (θ.comp (CFSG.LieType.Steinberg.embSUid
-      (CFSG.LieType.BorelTits.unitaryInvolution K' p f) 0)).range = Q := by
-    rw [MonoidHom.range_comp]
-    exact hQ
-  exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)⟩
 
 theorem UnitaryPair.nonempty_equiv_fst (hK : Nat.card K' = (p ^ f) ^ 2) {E P Q : Subgroup G}
     (h : UnitaryPair K' p f E P Q) : Nonempty (Phan.Su K' p f 2 ≃* ↥P) := by
@@ -241,17 +198,6 @@ theorem adjSwap_exists_not_comm {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
   · exact ⟨⟨i - 1, by omega⟩,
       Ne.symm (adjSwap_not_comm (i := ⟨i - 1, by omega⟩) (j := i) (by simp; omega))⟩
 
-theorem swap_eq_swap_of_moved {α : Type*} [DecidableEq α] {σ : Perm α} (hσ : σ.IsSwap) {x : α}
-    (hx : σ x ≠ x) : σ = swap x (σ x) := by
-  obtain ⟨a, b, hab, rfl⟩ := hσ
-  by_cases hxa : x = a
-  · subst hxa
-    simp
-  · by_cases hxb : x = b
-    · subst hxb
-      simp [swap_comm]
-    · exact absurd (swap_apply_of_ne_of_ne hxa hxb) hx
-
 theorem commute_swaps_iff_disjoint {α : Type*} [DecidableEq α] {σ τ : Perm α} (hσ : σ.IsSwap)
     (hτ : τ.IsSwap) (hne : σ ≠ τ) : σ * τ = τ * σ ↔ σ.Disjoint τ := by
   constructor
@@ -265,8 +211,8 @@ theorem commute_swaps_iff_disjoint {α : Type*} [DecidableEq α] {σ τ : Perm �
       · exact Or.inl h1
       · exact Or.inr (Classical.byContradiction fun h2 => h ⟨x, h1, h2⟩)
     obtain ⟨x, hx1, hx2⟩ := this
-    have e1 := swap_eq_swap_of_moved hσ hx1
-    have e2 := swap_eq_swap_of_moved hτ hx2
+    have e1 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hσ hx1
+    have e2 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hτ hx2
     have hyz : σ x ≠ τ x := fun h => hne (by rw [e1, e2, h])
     have h1 := congrArg (fun π : Perm α => π x) hc
     simp only [Perm.mul_apply] at h1

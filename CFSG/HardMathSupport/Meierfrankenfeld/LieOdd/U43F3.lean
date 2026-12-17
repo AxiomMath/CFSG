@@ -3,8 +3,9 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43F3Base
 
-public import Certificates.Certificate13005
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Aut
+import Certificates.Kernel.U43Mod.Glue3962
+import Certificates.Kernel.U43Mod.OutGlue
 
 public section
 
@@ -15,18 +16,9 @@ open CFSG.LieType.Multipliers.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Aut
   CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 
-theorem outFacts : OutFacts := by
-  have h := Certificates.certificate13005
-  simp only [u43OutCheck, Bool.and_eq_true, List.all_eq_true, List.mem_filter, List.mem_range,
-    decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨hpos, hinv⟩, hdist⟩, hcl⟩, hwit⟩, hpairs⟩ := h
-  refine ⟨hpos, hinv, hdist, hcl, hwit, ?_⟩
-  intro k₁ hk₁ k₂ hk₂ hi₁ hm₁ hi₂ hm₂
-  exact hpairs k₁ ⟨hk₁, by simp [memNA] at hm₁ ⊢; simp_all⟩ k₂ ⟨hk₂, by simp [memNA] at hm₂ ⊢; simp_all⟩
-
 theorem rep_tTab
     (hf : AutFacts) (k : ℕ) : Rep 820 (tTab k) (tElt k) := by
-  have ho := outFacts
+  have ho := CertificateChecks.KernelU43Out.outFacts'
   have hnl : 0 < 2 * tGensG.length := by have := ho.pos; rw [tGens_length] at this; omega
   unfold tTab tElt
   rw [tGens_length]
@@ -37,7 +29,7 @@ theorem tEnum
     (hf : AutFacts) :
     (∀ k, tElt k ∈ tSub) ∧ (∀ h ∈ tSub, ∃ k < 1024, tElt k = h) ∧
       (∀ i < 1024, ∀ j < 1024, tElt i = tElt j → i = j) := by
-  have ho := outFacts
+  have ho := CertificateChecks.KernelU43Out.outFacts'
   exact enum_specP tGens_length (rep_tGens hf)
     (fun j hj => ho.inv j (by rw [tGens_length]; exact hj))
     (by have := ho.pos; rw [tGens_length] at this; exact this) (by norm_num) ho.closed ho.dist
@@ -115,7 +107,7 @@ theorem nonSmall_spec {t : Array ℕ}
   obtain ⟨w, hw, hall⟩ := h
   have hg : Rep 820 (wordTab w) (psi (wordElt w)) := rep_wordTab w
   have hgi : Rep 820 (invCand 820 (wordTab w)) (psi (wordElt w))⁻¹ :=
-    rep_inv_of_isInvA hg (outFacts.wit w hw)
+    rep_inv_of_isInvA hg (CertificateChecks.KernelU43Out.outFacts'.wit w hw)
   have hu : Rep 820 (compA 820 t (conjTab (wordTab w) t))
       (τ * (psi (wordElt w) * τ * (psi (wordElt w))⁻¹)) :=
     rep_compA ht (rep_conjTab hg ht hgi)
@@ -139,7 +131,7 @@ theorem no_small_pair_in_T
     (hne₁ : t₁ ≠ 1) (hne₂ : t₂ ≠ 1) (hn₁ : t₁ ∉ Nsub) (hn₂ : t₂ ∉ Nsub) (hc : t₁ * t₂ = t₂ * t₁)
     (hn₁₂ : t₁ * t₂ ∉ Nsub) (hs₁ : SmallP t₁) (hs₂ : SmallP t₂) (hs₁₂ : SmallP (t₁ * t₂)) :
     False := by
-  have ho := outFacts
+  have ho := CertificateChecks.KernelU43Out.outFacts'
   obtain ⟨k₁, hk₁, hk₁e⟩ := (tEnum hf).2.1 t₁ h₁
   obtain ⟨k₂, hk₂, hk₂e⟩ := (tEnum hf).2.1 t₂ h₂
   have rep1 : Rep 820 (tTab k₁) t₁ := hk₁e ▸ rep_tTab hf k₁
@@ -176,7 +168,7 @@ theorem u43F3 :
     U43F3 X₀ := by
   intro ψ₁ ψ₂ h1 h2 hc o1 o2 o12 s1 s2 s12 _ _
   obtain ⟨e, he⟩ := autModel
-  have hf := autFacts
+  have hf := CertificateChecks.KernelU43Aut3962.autFacts3962
   have hsq : ∀ ψ : MulAut X₀, orderOf ψ = 2 → ψ * ψ = 1 := by
     intro ψ h
     rw [← sq, ← h]

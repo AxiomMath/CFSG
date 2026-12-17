@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KE.FourA1Group
 public import CFSG.RankThree.PartOne.KGD.ThreeA1Twisted
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -106,13 +109,13 @@ theorem fourA1Tw_commutator_step {M : Type*} [Group M]
   have hD₁ : D₁ = z₄⁻¹ * G₃ C₁ := eq_inv_mul_of_mul_eq h1d.symm
   have hD₂ : D₂ = w₄⁻¹ * G₃ C₂ := eq_inv_mul_of_mul_eq h2d.symm
   have hB : ⁅B₁, B₂⁆ = G₁ ⁅A₁, A₂⁆ := by
-    rw [hB₁, hB₂, commutator_mul_central (inv_mem hz₂) (inv_mem hw₂), map_commutatorElement]
+    rw [hB₁, hB₂, commutatorElement_mul_central' (inv_mem hz₂) (inv_mem hw₂), map_commutatorElement]
   have hC : ⁅C₁, C₂⁆ = G₂ ⁅B₁, B₂⁆ := by
-    rw [hC₁, hC₂, commutator_mul_central (inv_mem hz₃) (inv_mem hw₃), map_commutatorElement]
+    rw [hC₁, hC₂, commutatorElement_mul_central' (inv_mem hz₃) (inv_mem hw₃), map_commutatorElement]
   have hD : ⁅D₁, D₂⁆ = G₃ ⁅C₁, C₂⁆ := by
-    rw [hD₁, hD₂, commutator_mul_central (inv_mem hz₄) (inv_mem hw₄), map_commutatorElement]
+    rw [hD₁, hD₂, commutatorElement_mul_central' (inv_mem hz₄) (inv_mem hw₄), map_commutatorElement]
   have hA : ⁅A₁, A₂⁆ = G₄ ⁅D₁, D₂⁆ := by
-    rw [hA₁, hA₂, commutator_mul_central (inv_mem hz₁) (inv_mem hw₁), map_commutatorElement]
+    rw [hA₁, hA₂, commutatorElement_mul_central' (inv_mem hz₁) (inv_mem hw₁), map_commutatorElement]
   have hmem : ⁅A₁, A₂⁆ ∈ S₄ := by
     refine (hS₄ _).2 ?_
     rw [← hB, ← hC, ← hD, ← hA]

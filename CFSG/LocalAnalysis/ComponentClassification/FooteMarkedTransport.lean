@@ -11,6 +11,8 @@ import CFSG.GroupTheory.SmallFixedTwoGroup.LemmaACentral
 import CFSG.LocalAnalysis.ComponentClassification.Sol78Semisimple
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCDiagCover
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ theorem fixed_twoLayer_eq_perfectResidual {M U : Subgroup G}
   have hCbig : C ≤ normalizer (M : Set G) ⊓ centralizer (U : Set G) :=
     inf_le_inf_right _ hMN
   have hFpcC : IsPComponent 2 (F.subgroupOf C) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hFC hCbig hFpc
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hFC hCbig hFpc
   have hFperf : Group.IsPerfect F :=
     GSThmB.B5a.isPerfect_of_isPComponent_subgroupOf hFC hFpcC
   have hFnormal : (F.subgroupOf C).Normal := by
@@ -152,9 +154,9 @@ theorem mem_normalizer_fixedShadowAt {M : Subgroup G} {a b : G}
     (hbM : b ∈ normalizer (M : Set G)) (hab : a * b = b * a) :
     b ∈ normalizer (fixedShadowAt M a : Set G) := by
   unfold fixedShadowAt
-  apply CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+  apply normalizer_le_normalizer_characteristic_map
     (M ⊓ centralizer ({a} : Set G)) _ CFSG.perfectResidual_characteristic'
-  exact mem_normalizer_inf' hbM
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hbM
     (le_normalizer (mem_centralizer_singleton_iff.mpr hab.symm))
 
 theorem eq_of_perfect_contains_simple_component {X W : Subgroup G}
@@ -549,9 +551,9 @@ theorem twoComponent_eq_residual_oddCoreImage {H X : Subgroup G}
     have hy : y.val ∈ H ⊔ oddCoreIn X := y.property
     rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left H (oddCoreIn X) hRN] at hy
     obtain ⟨h, hh, r, hr, hhr⟩ := Set.mem_mul.mp hy
-    have hyEq : y = (⟨h, hHY hh⟩ : Y) * ⟨r, mem_sup_right hr⟩ := Subtype.ext hhr.symm
-    refine ⟨⟨⟨r, mem_sup_right hr⟩, hr⟩, ?_⟩
-    change q ⟨r, mem_sup_right hr⟩ = q y
+    have hyEq : y = (⟨h, hHY hh⟩ : Y) * ⟨r, Subgroup.mem_sup_right hr⟩ := Subtype.ext hhr.symm
+    refine ⟨⟨⟨r, Subgroup.mem_sup_right hr⟩, hr⟩, ?_⟩
+    change q ⟨r, Subgroup.mem_sup_right hr⟩ = q y
     rw [hyEq, map_mul, show q ⟨h, hHY hh⟩ = 1 from
       (QuotientGroup.eq_one_iff _).mpr hh, one_mul]
   have hquot : Group.IsSolvable (Y ⧸ H.subgroupOf Y) := by
@@ -578,7 +580,7 @@ theorem cover_of_equal_oddCoreImage {F H X : Subgroup G}
     rw [himage]
     exact hcanonical⟩
   intro h hh
-  have hhimage : h ∈ F ⊔ oddCoreIn X := himage.symm ▸ mem_sup_left hh
+  have hhimage : h ∈ F ⊔ oddCoreIn X := himage.symm ▸ Subgroup.mem_sup_left hh
   have hFN : F ≤ normalizer (oddCoreIn X : Set G) := fun f hf =>
     mem_normalizer_oddCoreIn (le_normalizer (hFX hf))
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right F (oddCoreIn X) hFN] at hhimage
@@ -588,7 +590,7 @@ theorem cover_of_equal_oddCoreImage {F H X : Subgroup G}
     exact H.mul_mem (H.inv_mem (hFH hf)) hh
   have hrOH : r ∈ oddCoreIn H := GSThmB.B5a.inf_oddCoreIn_le_of_le hH.1 ⟨hrH, hr⟩
   rw [← hfr]
-  exact (F ⊔ oddCoreIn H).mul_mem (mem_sup_left hf) (mem_sup_right hrOH)
+  exact (F ⊔ oddCoreIn H).mul_mem (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_right hrOH)
 
 theorem recover_component_at_centralizing_involution
     {T : Type} [Group T] (family : Set (Subgroup G))
@@ -666,9 +668,9 @@ theorem recover_component_at_centralizing_involution
     (hSH.trans hHc.2.1) hambient).2.2
   have haH : a ∈ normalizer (H : Set G) := by
     rw [hcanonical]
-    apply CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    apply normalizer_le_normalizer_characteristic_map
       (S ⊔ oddCoreOfCentralizer c) _ CFSG.perfectResidual_characteristic'
-    apply UnbalancedCorr.mem_normalizer_sup (centralizer_le_normalizer _ haS)
+    apply mem_normalizer_sup' (centralizer_le_normalizer _ haS)
     exact mem_normalizer_oddCoreIn (le_normalizer (mem_centralizer_singleton_iff.mpr hca.symm))
   have haHK : a ∈ coreActionKernel H := mem_coreActionKernel_of_sup hSH hHcover haH
     (GSThmB.B5a.centralizer_le_coreActionKernel S haS)
@@ -793,7 +795,7 @@ theorem not_le_of_full_oddCoreQuotient_of_involution_centralizes
     rw [← map_mul, ← map_mul, hcomm]
   obtain ⟨e⟩ := hKq
   have hZ : Subgroup.center T = ⊥ :=
-    CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hTnonab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hTnonab
   have he : e (π xK) ∈ Subgroup.center T := by
     rw [← Subgroup.map_center_eq e]
     exact Subgroup.mem_map_of_mem e.toMonoidHom hcenter
@@ -837,7 +839,7 @@ theorem transport_conjugate_witness {T : Type} [Group T]
   have h := congrArg (map φ.toMonoidHom) himage
   rw [Subgroup.map_sup, Subgroup.map_sup,
     fixedShadowAt_eq_gsFixedLayer hMq hAa.1 haK,
-    UGSChain.map_gsFixedLayer, hMmap,
+    GSLit.map_gsFixedLayer, hMmap,
     map_oddCoreOfCentralizer_mulEquiv, hAmap] at h
   have hφa : φ a = g⁻¹ * a * g := by simp only [φ, MulAut.conj_apply, inv_inv]
   rw [hφa, ← fixedShadowAt_eq_gsFixedLayer hMq hAa'.1 haK'] at h
@@ -871,9 +873,9 @@ theorem transport_commuting_witness {T : Type} [Group T] [IsSimpleGroup T]
     mem_coreActionKernel_of_le (fixedShadowAt_le M a) hbFN hbK
   have hbAN : b ∈ normalizer (A : Set G) := by
     rw [hcanonical]
-    apply CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    apply normalizer_le_normalizer_characteristic_map
       (F ⊔ oddCoreOfCentralizer a) _ CFSG.perfectResidual_characteristic'
-    exact UnbalancedCorr.mem_normalizer_sup hbFN
+    exact mem_normalizer_sup' hbFN
       (mem_normalizer_oddCoreIn (le_normalizer (mem_centralizer_singleton_iff.mpr hab.symm)))
   have hbAK : b ∈ coreActionKernel A := mem_coreActionKernel_of_sup hFA hFcover hbAN hbFK
   obtain ⟨B, hBfam, hBb, hBcover⟩ := exists_family_correspondent family
@@ -1002,9 +1004,9 @@ theorem kernel_le_witness_kernel {M A U : Subgroup G} {a : G}
   have huFN : u ∈ normalizer (F : Set G) := mem_normalizer_fixedShadowAt (hUK hu).1 hau
   have huAN : u ∈ normalizer (A : Set G) := by
     rw [hcanonical]
-    apply CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    apply normalizer_le_normalizer_characteristic_map
       (F ⊔ oddCoreOfCentralizer a) _ CFSG.perfectResidual_characteristic'
-    exact UnbalancedCorr.mem_normalizer_sup huFN
+    exact mem_normalizer_sup' huFN
       (mem_normalizer_oddCoreIn (le_normalizer (hUCa hu)))
   exact mem_coreActionKernel_of_sup hFA hcover huAN
     (mem_coreActionKernel_of_le (fixedShadowAt_le M a) huFN (hUK hu))
@@ -1237,7 +1239,7 @@ theorem markedST_of_isomorphicFamily {T : Type} [Group T] [IsSimpleGroup T]
         (QuotientGroup.mk' (pPrimeCore 2 S)) ⟨s, hs⟩ from hp, inv_mul_cancel]
     have ho : (p : G)⁻¹ * s ∈ oddCoreIn S := mem_map_of_mem S.subtype hker
     rw [show s = (p : G) * ((p : G)⁻¹ * s) by group]
-    exact (P ⊔ oddCoreIn S).mul_mem (mem_sup_left p.property) (mem_sup_right ho)
+    exact (P ⊔ oddCoreIn S).mul_mem (Subgroup.mem_sup_left p.property) (Subgroup.mem_sup_right ho)
   have hSperf : Group.IsPerfect S := fixedShadow_perfect A U
   have hSCu : S ≤ centralizer ({u} : Set G) := hScomp.1.trans hClea
   have huCS : u ∈ centralizer (S : Set G) := by

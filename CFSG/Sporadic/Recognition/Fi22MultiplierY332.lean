@@ -2,7 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.YCoverDouble
 public import CFSG.YGroups.Exact.Y332
-public import Certificates.Certificate24050
+import Certificates.Kernel.YModel.Y332
+public import CFSG.Sporadic.Recognition.Fi22MultiplierInputs
 
 public section
 
@@ -45,26 +46,26 @@ theorem y332_I1 :
     evalWord (yGen 3 3 2)
       (List.replicate 3 ((List.replicate 5 (spiderWord 3 3)).flatten ++ [0])).flatten = 1 := by
   rw [evalWord_yGen_332_eq_one_iff]
-  exact Certificates.certificate24050.1
+  exact CertificateChecks.KernelYModel.c24050.1
 
 theorem y332_I2 :
     evalWord (yGen 3 3 2) (y332Conj.reverse ++ [0, 3, 8] ++ y332Conj) =
       evalWord (yGen 3 3 2) ([3, 4, 6, 8] ++ f332Word) := by
   rw [evalWord_yGen_332_eq_iff]
-  exact Certificates.certificate24050.2.1
+  exact CertificateChecks.KernelYModel.c24050.2.1
 
 open CFSG.Sporadic.Recognition.YCover in
 @[expose] noncomputable def F332 : YGroup 3 3 2 := evalWord (yGen 3 3 2) fw332 ^ 9
 
 theorem F332_eq : F332 = evalWord (yGen 3 3 2) f332Word := by
-  rw [f332Word, evalWord_replicate_flatten']
+  rw [f332Word, YGroups.Y443.evalWord_replicate_flatten]
   rfl
 
 abbrev R332 : Type := QuotY 3 3 2 F332
 
 theorem F332_ne_one :
     F332 ≠ 1 := by
-  rw [F332_eq, Ne, evalWord_yGen_332_eq_one_iff, Certificates.certificate24050.2.2]
+  rw [F332_eq, Ne, evalWord_yGen_332_eq_one_iff, CertificateChecks.KernelYModel.c24050.2.2]
   simp
 
 theorem card_R332_le :

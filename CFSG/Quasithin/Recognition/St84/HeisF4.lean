@@ -18,9 +18,6 @@ open scoped commutatorElement
 local instance (priority := high) f4DecEq : DecidableEq F4 := fun a b =>
   decidable_of_iff (a.code = b.code) (by cases a; cases b; simp)
 
-theorem F4.ext_code {x y : F4} (h : x.code = y.code) : x = y := by
-  cases x; cases y; simpa using h
-
 @[ext] structure Q1M where
   a : F4
   b : F4

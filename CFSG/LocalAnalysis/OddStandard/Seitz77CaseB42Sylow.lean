@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Abs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42P
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Coord
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAClose2
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -30,13 +31,13 @@ section Seitz
 variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {t : G}
 
 theorem CaseB.P_le_Ninf (c : CaseB A R t) : c.P ≤ c.Ninf :=
-  le_prOf c.H.hP.perfect c.P_le_N
+  QuasithinUnique.Id2519.le_perfectResidualOf c.H.hP.perfect c.P_le_N
 
 theorem CaseB.V_le_P (h : Hyp G A) (d : Datum A)
     {R' : Subgroup G} (hR : Radicals d.V R R') (c : CaseB A R d.t) : d.V ≤ c.P := by
   have hRA : R ≤ A := hR.le₁.trans inf_le_right
   refine c.H.hP.le_of_sylow hRA (fun r hr s hs => ?_) hR.card₁ d.V_isSylow (h.card_V d) ?_
-  · exact comm_of_isElemAbelian_two hR.elem₁ hr hs
+  · exact LocalAnalysis.RankThreeTheoremC.parity_comm hR.elem₁ hr hs
   · intro v hv
     refine Subgroup.mem_normalizer_fintype fun r hr => ?_
     have h1 := hR.normal₁.conj_mem ⟨r, hR.le₁ hr⟩ (mem_subgroupOf.mpr hr) ⟨v, hv⟩
@@ -71,7 +72,7 @@ theorem CaseB.exists_prod2 (h : Hyp G A) (d : Datum A)
       swap₁ := F.swap₁
       swap₂ := F.swap₂
       sylow := F.ninf_eq ▸ hS
-      inv := fun s hs => hSinv d.t (mem_sup_right (mem_zpowers d.t)) s hs
+      inv := fun s hs => hSinv d.t (Subgroup.mem_sup_right (mem_zpowers d.t)) s hs
       V_le := hVS
       V_comm := fun v hv => d.V_comm_t hv
       card_V := h.card_V d
@@ -90,13 +91,13 @@ theorem CaseB.inf_le_S (c : CaseB A R t) (F : c.Factors M₁ M₂) (P : Prod2 M�
   · refine isSylowOf_ge_of_normal P.sylow₁ inf_le_right hW2.to_inf_left ?_
     intro m hm
     refine Subgroup.mem_normalizer_fintype fun y hy => ⟨?_, F.norm₁ m
-      (F.ninf_eq ▸ mem_sup_left hm) y hy.2⟩
-    exact (mem_normalizer_iff.mp (hN m (mem_sup_left hm)) y).mp hy.1
+      (F.ninf_eq ▸ Subgroup.mem_sup_left hm) y hy.2⟩
+    exact (mem_normalizer_iff.mp (hN m (Subgroup.mem_sup_left hm)) y).mp hy.1
   · refine isSylowOf_ge_of_normal P.sylow₂ inf_le_right hW2.to_inf_left ?_
     intro m hm
     refine Subgroup.mem_normalizer_fintype fun y hy => ⟨?_, F.norm₂ m
-      (F.ninf_eq ▸ mem_sup_right hm) y hy.2⟩
-    exact (mem_normalizer_iff.mp (hN m (mem_sup_right hm)) y).mp hy.1
+      (F.ninf_eq ▸ Subgroup.mem_sup_right hm) y hy.2⟩
+    exact (mem_normalizer_iff.mp (hN m (Subgroup.mem_sup_right hm)) y).mp hy.1
 
 theorem CaseB.W_le_S (c : CaseB A R t) (F : c.Factors M₁ M₂) (P : Prod2 M₁ M₂ S V t) :
     c.W ≤ S := by
@@ -110,8 +111,8 @@ theorem CaseB.diag_mem_R_iff (c : CaseB A R t) (F : c.Factors M₁ M₂) (P : Pr
     have hRW : a * (t * a * t⁻¹) ∈ c.W := c.R_le_W hR
     rw [← F.W_eq] at hRW
     have hWc : ∀ x ∈ c.W ⊓ M₁, ∀ y ∈ c.W ⊓ M₂, x * y = y * x :=
-      fun x hx y hy => comm_of_isElemAbelian_two c.W_elem hx.1 hy.1
-    obtain ⟨f₁, hf₁, f₂, hf₂, hff⟩ := mem_sup_of_forall_comm hWc hRW
+      fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hx.1 hy.1
+    obtain ⟨f₁, hf₁, f₂, hf₂, hff⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hWc hRW
     have hf₁A : f₁ ∈ S ⊓ M₁ := (c.inf_le_S F P).1 hf₁
     have hf₂B : f₂ ∈ S ⊓ M₂ := (c.inf_le_S F P).2 hf₂
     have h1 : f₁⁻¹ * a = f₂ * (t * a * t⁻¹)⁻¹ := by

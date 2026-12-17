@@ -23,7 +23,7 @@ theorem exists_conj_mem_m24E1l
     · exact fun h => h1 (Subtype.ext h)
   obtain ⟨r, hr, c, hc, hyc⟩ := HypOne.M24.involution_cover.1 (y : Equiv.Perm (Fin 24))
     (by rw [inv_one, one_mul]; exact y.2) hord
-  obtain ⟨⟨x1, hx1, h1'⟩, ⟨x2, hx2, h2'⟩⟩ := Certificates.certificate24867
+  obtain ⟨⟨x1, hx1, h1'⟩, ⟨x2, hx2, h2'⟩⟩ := CertificateChecks.Batch24867.sym6ConjData_0
   have key : ∃ d : S24, ∃ x ∈ m24E1l, (d : Equiv.Perm (Fin 24)) * r *
       (d : Equiv.Perm (Fin 24))⁻¹ = (x : Equiv.Perm (Fin 24)) := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr

@@ -3,36 +3,28 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WDefs
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WPoint
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.L64Setup
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Wales1411W
 
-open CFSG.GH74.GLS.Stage2.Bender.Thm1.L64 (commutator_le_left_of_le_normalizer
-  le_commutator_sup_inf_centralizer)
+open CFSG.GH74.GLS.Stage2.Bender.Thm1.L64 (le_commutator_sup_inf_centralizer)
 open scoped commutatorElement
 
 variable {M : Type} [Group M] [Finite M]
-
-theorem mem_normalizer_of_map_conj_le {S : Subgroup M} {n : M}
-    (h : S.map (MulAut.conj n).toMonoidHom ≤ S) : n ∈ Subgroup.normalizer (S : Set M) :=
-  Subgroup.mem_normalizer_fintype fun s hs => h ⟨s, hs, rfl⟩
-
-omit [Finite M] in
-theorem map_conj_eq_self {S : Subgroup M} {n : M} (hn : n ∈ Subgroup.normalizer (S : Set M)) :
-    S.map (MulAut.conj n).toMonoidHom = S := by
-  refine le_antisymm ?_ fun s hs => ?_
-  · rintro _ ⟨s, hs, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hn s).mp hs
-  · refine ⟨n⁻¹ * s * n, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) s).mp hs
-    simpa using this
 
 theorem le_normalizer_commutator {S E : Subgroup M}
     (hES : E ≤ Subgroup.normalizer (S : Set M)) :
     E ≤ Subgroup.normalizer ((⁅S, E⁆ : Subgroup M) : Set M) := by
   intro ε hε
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [Subgroup.map_commutator, map_conj_eq_self (hES hε),
     map_conj_eq_self (Subgroup.le_normalizer hε)]
 
@@ -45,7 +37,7 @@ theorem invTwo_map_conj {E H U : Subgroup M} (hU : InvTwo E H U) {n : M}
     have hnH := (Subgroup.mem_inf.mp hn).1
     exact mul_mem (mul_mem hnH (hUH hu)) (inv_mem hnH)
   · intro ε hε
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     have hε' : n⁻¹ * ε * n ∈ E := by
       have := (Subgroup.mem_normalizer_iff.mp (inv_mem (Subgroup.mem_inf.mp hn).2) ε).mp hε
       simpa using this
@@ -64,9 +56,9 @@ theorem maximal_invTwo_map_conj {E H S : Subgroup M} (hS : Maximal (InvTwo E H) 
   have hU' := invTwo_map_conj hU hninv
   have hSU : S ≤ U.map (MulAut.conj n⁻¹).toMonoidHom := by
     have := Subgroup.map_mono (f := (MulAut.conj n⁻¹).toMonoidHom) hle
-    rwa [Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one] at this
+    rwa [Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at this
   have := Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) (hS.2 hU' hSU)
-  rwa [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one] at this
+  rwa [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at this
 
 theorem sup_le_of_commutator_le {E H R V Q : Subgroup M} (hE3 : IsPGroup 3 E)
     (hEH : E ≤ Subgroup.normalizer (H : Set M)) (hR : Maximal (InvTwo E H) R)
@@ -79,7 +71,7 @@ theorem sup_le_of_commutator_le {E H R V Q : Subgroup M} (hE3 : IsPGroup 3 E)
   obtain ⟨hRH, hER, hR2⟩ := hR.prop
   have hB2 : IsPGroup 2 ↥(V ⊓ H) := hV2.to_le inf_le_left
   have hEB : E ≤ Subgroup.normalizer ((V ⊓ H : Subgroup M) : Set M) :=
-    Late.le_normalizer_inf hEV hEH
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hEV hEH
   have hEQ : E ≤ Subgroup.normalizer (Q : Set M) := by
     intro ε hε
     refine Subgroup.mem_normalizer_fintype fun q hq => ?_
@@ -88,10 +80,10 @@ theorem sup_le_of_commutator_le {E H R V Q : Subgroup M} (hE3 : IsPGroup 3 E)
     rw [hqε, mul_inv_cancel_right]
     exact hq
   have hinv : InvTwo E H (V ⊓ H ⊔ Q) :=
-    ⟨sup_le inf_le_right ((hQC.trans inf_le_left)), le_normalizer_sup_of_le hEB hEQ,
+    ⟨sup_le inf_le_right ((hQC.trans inf_le_left)), CFSG.le_normalizer_sup hEB hEQ,
       IsPGroup.to_sup_of_normal_left' hB2 hQ2 hQB⟩
   refine hR.2 hinv ?_
-  have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_card_of_isPGroup hR2
+  have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_of_isPGroup_two hR2
   refine (le_commutator_sup_inf_centralizer Nat.prime_three hE3 hER hR3).trans (sup_le ?_ ?_)
   · exact (le_inf hRV ((commutator_le_left_of_le_normalizer hER).trans hRH)).trans le_sup_left
   · exact hRQ.trans le_sup_right
@@ -107,7 +99,7 @@ theorem exists_conj_of_commutator_le {E H S T V : Subgroup M} (hE3 : IsPGroup 3 
   set C := H ⊓ Subgroup.centralizer (E : Set M) with hC
   set B := V ⊓ H with hB
   have hCB : C ≤ Subgroup.normalizer (B : Set M) :=
-    Late.le_normalizer_inf hCV (inf_le_left.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCV (inf_le_left.trans Subgroup.le_normalizer)
   set D := C ⊓ Subgroup.normalizer (B : Set M) with hD
   have hpart : ∀ R : Subgroup M, Maximal (InvTwo E H) R → ⁅R, E⁆ ≤ V →
       R ⊓ Subgroup.centralizer (E : Set M) ≤ D ∧
@@ -129,7 +121,7 @@ theorem exists_conj_of_commutator_le {E H S T V : Subgroup M} (hE3 : IsPGroup 3 
     · exact le_inf ((le_sup_right.trans (hle Q h1 h2 h3)))
         ((h2.trans inf_le_left).trans inf_le_right)
     · refine le_antisymm ?_ (hle _ le_rfl hRD hR2)
-      have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_card_of_isPGroup hR.prop.2.2
+      have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_of_isPGroup_two hR.prop.2.2
       refine (le_commutator_sup_inf_centralizer Nat.prime_three hE3 hR.prop.2.1 hR3).trans
         (sup_le_sup_right ?_ _)
       exact le_inf hRV ((commutator_le_left_of_le_normalizer hR.prop.2.1).trans hR.prop.1)
@@ -156,7 +148,7 @@ theorem etrans2_of_tori {N E : Subgroup M} (U : M → Subgroup M) (hE3 : IsPGrou
     ETrans2 M E := by
   intro S T hS hT
   set H := S ⊔ T with hH
-  have hEH : E ≤ Subgroup.normalizer (H : Set M) := le_normalizer_sup_of_le hS.prop.2.1 hT.prop.2.1
+  have hEH : E ≤ Subgroup.normalizer (H : Set M) := CFSG.le_normalizer_sup hS.prop.2.1 hT.prop.2.1
   have hCN : H ⊓ Subgroup.centralizer (E : Set M) ≤ Subgroup.normalizer (E : Set M) :=
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
   have hcm : ∀ R : Subgroup M, Maximal (InvTwo E H) R →

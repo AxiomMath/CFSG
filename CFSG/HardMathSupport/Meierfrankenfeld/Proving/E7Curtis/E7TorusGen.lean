@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Neg
 public import CFSG.Quasithin.Background.SmithCurtisChevType
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -11,13 +12,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis
 
 open CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev
-
-theorem prod_zpow_sum {ι G : Type*} [CommGroup G] (s : Finset ι) (g : G) (e : ι → ℤ) :
-    ∏ i ∈ s, g ^ e i = g ^ ∑ i ∈ s, e i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
 
 @[expose] def e7AdjCartan : Fin Tag.E7.rank → Fin Tag.E7.rank → ℤ :=
   ![![4, 4, 6, 8, 6, 4, 2], ![4, 7, 8, 12, 9, 6, 3], ![6, 8, 12, 16, 12, 8, 4],
@@ -41,7 +35,7 @@ theorem exists_cartanChar_eq
   unfold cartanChar
   simp only [← Finset.prod_zpow, ← zpow_mul]
   rw [Finset.prod_comm]
-  simp only [prod_zpow_sum]
+  simp only [Finset.prod_zpow_eq_zpow_sum]
   have h1 : ∀ i : Fin Tag.E7.rank, ∑ j : Fin Tag.E7.rank, (r + 1 : ℤ) * e7AdjCartan j i * Tag.E7.cartan j l' =
       (r + 1 : ℤ) * (if i = l' then 2 else 0) := by
     intro i

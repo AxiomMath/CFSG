@@ -14,12 +14,9 @@ abbrev gc : ℕ := TauCeti.SporadicName.Co2.presentation.generatorCount
 
 abbrev W0 := TauCeti.SporadicName.Co2.presentation.relators
 
-private theorem presentation_eq :
-    TauCeti.SporadicName.Co2.presentation = TauCeti.Sporadic.co2Presentation := rfl
-
 theorem gc_eq : gc = 2 := by
   have : TauCeti.SporadicName.Co2.presentation.generatorCount = 2 := by
-    rw [presentation_eq]; simp
+    rw [TauCeti.SporadicName.presentation_Co2]; simp
   exact this
 
 abbrev ga : Fin gc := ⟨0, by rw [gc_eq]; decide⟩

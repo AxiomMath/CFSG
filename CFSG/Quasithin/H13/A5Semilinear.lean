@@ -14,7 +14,7 @@ theorem card_fixV_sq_of_semilinear (hV : ∀ w : V, w ^ 2 = 1) (θ : V →* V) (
     (hv2 : v * v = 1) (hθ : ∀ w : V, v (θ w) = θ (v w) * v w) :
     Nat.card (fixV (Subgroup.zpowers v)) ^ 2 = Nat.card V := by
   set C := fixV (Subgroup.zpowers v) with hC
-  have hmem : ∀ w : V, w ∈ C ↔ v w = w := fun w => mem_fixV_zpowers_iff
+  have hmem : ∀ w : V, w ∈ C ↔ v w = w := fun w => Vol2.Ch10.SecB.KL7.mem_fixV_zp
   have hvv : ∀ w : V, v (v w) = w := by
     intro w
     have := congrArg (fun f : MulAut V => f w) hv2

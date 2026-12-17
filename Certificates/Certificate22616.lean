@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.SuzInv.C22616
 public import CFSG.Certificates.Kernel.SporSch.SporXElemSound
 public import CFSG.Sporadic.SuzOddCore.FourCentralizers
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
 
 public section
 
@@ -31,9 +32,6 @@ theorem lt_of_mem_ptsL : ∀ {n x : Nat}, x ∈ ptsL n → x < n
 theorem faithT : BaseFaithful (⊤ : Subgroup (Equiv.Perm (Fin 1782))) (ptsL 1782) :=
   fun _ _ hfix => Equiv.ext fun x => hfix x (mem_ptsL x.2)
 
-theorem upk_get {P x : Nat} (hx : x < 1782) : (unpack 1782 11 P)[x]! = pg 11 (mask 11) P x := by
-  rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
 @[expose] noncomputable def gE (i l : ℕ) : Equiv.Perm (Fin 1782) :=
   if h : l < (invInnerChain i).originalCount then (invInnerChain i).original.get ⟨l, h⟩ else 1
 
@@ -60,7 +58,7 @@ theorem row {i : Nat} (hi : i < 4) {F : Nat → Nat} {s nl : Nat} (hs : invInner
     change CFSG.Monster.B.Co2.Rep 1782 (invInnerGenArrs i)[l]! _ at hr
     rw [invInnerGenArrs_get hl', hs, hrun (s + l) (by omega)] at hr
     change pg 11 (mask 11) (F (s + l)) x = _
-    rw [gE, dite_eq_left hlc, ← upk_get hx]
+    rw [gE, dite_eq_left hlc, ← S2307.upk_get hx]
     exact hr ⟨x, hx⟩
   obtain ⟨E, hE, hcm, hsq, hcard⟩ := elem_of_ckE faithT (fun _ h => lt_of_mem_ptsL h) le_top hL
     (fun l _ => gE_mem i l) hck
@@ -72,7 +70,7 @@ theorem elem_all : ∀ i < 4, ∃ E : Subgroup (Equiv.Perm (Fin 1782)),
     E ≤ suzM ⊓ centralizer {suzInv i} ∧ (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧
     (∀ a ∈ E, a ^ 2 = 1) ∧ (suzInv i ∈ suzM → 2 ^ 4 ≤ Nat.card E) ∧ 2 ^ 3 ≤ Nat.card E := by
   intro i hi
-  obtain ⟨-, -, -, h2, h3, -⟩ := invT_check
+  obtain ⟨-, -, -, h2, h3, -⟩ := OddCore.facts2302
   interval_cases i
   · obtain ⟨E, hE, hc, hs, hcard⟩ := row (i := 0) (s := 32) (nl := 22) (by norm_num) rfl rfl
       (fun _ hk => CertificateChecks.KernelSpor.SuzInv.run_eq0 (by omega)) ck0
@@ -104,10 +102,5 @@ end CertificateChecks.Batch22616
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Sporadic.SuzOddCore Subgroup in
-theorem certificate22616 : ∀ i < 4, ∃ E : Subgroup (Equiv.Perm (Fin 1782)), E ≤ suzM ⊓ centralizer {suzInv i} ∧
-    (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧
-    (suzInv i ∈ suzM → 2 ^ 4 ≤ Nat.card E) ∧ 2 ^ 3 ≤ Nat.card E := CertificateChecks.Batch22616.elem_all
 
 end Certificates

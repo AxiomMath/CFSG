@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralPerfectLifts
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.CharacterTheory.Semidihedral.FourPointLifts
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -62,7 +67,7 @@ theorem perfect_of_unique_involution_double_cover
     (φ : H →* Γ) (hφ : Function.Surjective φ) (heven : Even (Nat.card Γ))
     (c : H) (hc : orderOf c = 2) (hker : φ.ker = Subgroup.zpowers c)
     (hunique : ∀ x : H, orderOf x = 2 → x = c) : Group.IsPerfect H := by
-  have hderived := CFSG.RankThreeCoreUniqueness.Helpers.surjective_perfect_image_derived_surjective
+  have hderived := surjective_comp_commutator_subtype
     φ hφ
   have hcderived : c ∈ commutator H := by
     by_contra hnot
@@ -74,7 +79,7 @@ theorem perfect_of_unique_involution_double_cover
       have hdker : (d : H) ∈ Subgroup.zpowers c := by
         rw [← hker]
         exact hd
-      rcases (CFSG.Semidihedral.FourPointLifts.mem_zpowers_order_two_iff c d hc).mp hdker with
+      rcases (mem_zpowers_order_two_iff c d hc).mp hdker with
         hone | heq
       · exact Subtype.ext hone
       · exact (hnot (heq ▸ d.property)).elim
@@ -90,7 +95,7 @@ theorem perfect_of_unique_involution_double_cover
     rw [hker]
     exact Subgroup.zpowers_le.mpr hcderived
   simpa only [sup_eq_left.mpr hkerle] using
-    CFSG.RankThreeCoreUniqueness.Helpers.surjective_perfect_image_derived_sup_kernel_eq_top φ hφ
+    central_lift_derived_sup_kernel φ hφ
 
 
 @[expose] def liftedInvolution (φ : H →* Γ) (T : Subgroup H) (L : Subgroup Γ)
@@ -122,7 +127,7 @@ theorem liftedSubgroup_perfect [Finite H] [Finite Γ]
     (hintersection : φ.ker ⊓ T = Subgroup.zpowers c)
     (hunique : ∀ t : H, t ∈ T → orderOf t = 2 → t = c) :
     Group.IsPerfect (liftedSubgroup φ T L) := by
-  let : Group.IsPerfect L := CFSG.RankThreeCoreUniqueness.Helpers.nonabelian_simple_isPerfect hnonab
+  let : Group.IsPerfect L := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnonab
   apply perfect_of_unique_involution_double_cover (restrictedMap φ T L)
     (restrictedMap_surjective φ T L hLT) heven (liftedInvolution φ T L c hintersection)
     ((Subgroup.orderOf_coe _).symm.trans hc)
@@ -142,7 +147,7 @@ theorem liftedSubgroup_center
   exact CFSG.RankThreeCoreUniqueness.Helpers.surjective_centerless_image_center_eq_kernel
     (restrictedMap φ T L) (restrictedMap_surjective φ T L hLT)
     (restrictedMap_kernel_central φ T L hcentral)
-    (CFSG.RankThreeCoreUniqueness.Helpers.nonabelian_simple_center_eq_bot hnonab)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab)
 
 theorem liftedSubgroup_quasisimple [Finite H] [Finite Γ]
     (φ : H →* Γ) (T : Subgroup H) (L : Subgroup Γ) [IsSimpleGroup L]
@@ -165,7 +170,7 @@ theorem liftedSubgroup_component [Finite H] [Finite Γ]
     (hunique : ∀ t : H, t ∈ T → orderOf t = 2 → t = c) :
     CFSG.IsComponent (liftedSubgroup φ T L) := by
   apply (CFSG.isComponent_iff_open _).mpr
-  exact ⟨le_top, CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+  exact ⟨le_top, Open.IsSubnormal.of_mathlib
     (inferInstance : (liftedSubgroup φ T L).Normal).isSubnormal,
     liftedSubgroup_quasisimple φ T L hLT hnonab heven hcentral c hc hintersection hunique⟩
 

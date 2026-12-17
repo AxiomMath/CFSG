@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183FinA6Aux1
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6
 public import CFSG.LocalAnalysis.WeakClosure81.W183Fin2
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -333,9 +335,9 @@ theorem w183fin_T2a {Y : Type} [Group Y] [Finite Y]
   obtain ⟨π, hπ⟩ := Unc25K1.A6Model.s6_induces θ ψ hψθ e (MulAut.conjNormal (hh⁻¹ * τ)) hΘτ'
   have hLcard : Nat.card ↥L = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact Unc25K1.A6Model.card_alt6
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hScard : Nat.card S = 8 := by
-    rw [hSyl.card_eq, hLcard, Unc25K1.A6Model.factorization_360]
+    rw [hSyl.card_eq, hLcard, factorization_360]
     norm_num
   have hS'card : Nat.card (S.subgroupOf L) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSL).toEquiv]

@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.RootStructQMain
 public import CFSG.Timmesfeld.Bridge.RootStructOD
 public import CFSG.Timmesfeld.Bridge.RootStructBridge
 public import CFSG.Timmesfeld.Bridge.RootSets
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

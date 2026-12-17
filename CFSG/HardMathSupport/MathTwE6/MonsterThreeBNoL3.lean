@@ -76,7 +76,7 @@ theorem not_three_pow_twelve_dvd {r : ℕ} {ε : Bool} {e p f : ℕ} (he : e = 1
     exact absurd (zero_dvd_iff.1 hd) (by rcases he with rfl | rfl <;> norm_num [monsterOrder])
   have h2f0 : 2 * f ≠ 0 := by omega
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three (mul_ne_zero h2f0 hL0),
-    Nat.factorization_mul h2f0 hL0, Finsupp.add_apply] at h12
+    Nat.factorization_mul h2f0 hL0, add_apply] at h12
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hL0]
   have h2f : (2 * f).factorization 3 ≤ 2 := by
     by_contra h3
@@ -90,7 +90,7 @@ theorem noL3Comp_centralizer_tbw
     (hB2 : L3AutDvd)
     (hO : GLAPPrimeCoreOf 3 (Subgroup.centralizer ({tbw} : Set Gmat)) = ⊥) :
     NoL3Comp (Subgroup.centralizer ({tbw} : Set Gmat)) := by
-  have : Finite Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro J hJ p hL3
   have hcore := glaPPrimeCore_eq_bot_of_glaPComponent hO hJ
   have eJ : barOf 3 J ≃* ↥J :=
@@ -122,7 +122,7 @@ theorem sporL3DownInner_M_of_census
         NoL3Comp (Subgroup.centralizer ({s} : Set Gmat)))
     (hOu : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.UninvertedOPrimeTrivial 3 Gmat)
     (hB2 : L3AutDvd) (hA : M3BCensusA) : SporL3DownInner .M := by
-  have : Finite Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   refine sporL3DownInner_of_comp (s := .M) Gmat hM ?_ ?_
   · rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder,
       CFSG.HardMathSupport.Dickson.Sec6.BM.monsterOrder_eq_numeral]

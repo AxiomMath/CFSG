@@ -50,12 +50,12 @@ public import CFSG.Quasithin.H13.QTESylowStmt
 public import CFSG.Quasithin.SteinbergCDExactPlaneWreathAggregate
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -113,7 +113,7 @@ theorem stmtCoreContainedAtMostOneNoncentral_holds : StmtCoreContainedAtMostOneN
   have hUQ : U ≤ Q := SteinbergCD.iSup_conj_le hVQ hHQ
   have hUT : U ≤ T := hUQ.trans hQT
   have hUH : U ≤ H := hUT.trans hTH
-  have hrel0 : ∀ X Y : Subgroup G, X.relIndex Y ≠ 0 := D15Proof.relIndex_ne_zero
+  have hrel0 : ∀ X Y : Subgroup G, X.relIndex Y ≠ 0 := relIndex_ne_zero_of_finite'
   obtain ⟨A, hAfam, hAQ⟩ : ∃ A ∈ Setup.Campbell.elemFamilyIn 2 T, ¬ A ≤ Q := by
     by_contra hall
     push Not at hall
@@ -186,7 +186,7 @@ theorem stmtCoreContainedAtMostOneNoncentral_holds : StmtCoreContainedAtMostOneN
   have hBV : ∀ h ∈ H, B ≤ normalizer ((V.map (MulAut.conj h).toMonoidHom : Subgroup G) :
       Set G) := by
     intro h hh
-    refine SteinbergCD.le_normalizer_of_conj_mem_of_finite fun q hq y hy => ?_
+    refine J4ZCent.le_normalizer_of_conj_mem fun q hq y hy => ?_
     obtain ⟨v, hv, rfl⟩ := hy
     have ht : h⁻¹ * q * h ∈ T := hQT (hQH h hh q (inf_le_right (a := A) hq))
     refine ⟨(h⁻¹ * q * h) * v * (h⁻¹ * q * h)⁻¹,
@@ -208,10 +208,10 @@ theorem stmtCoreContainedAtMostOneNoncentral_holds : StmtCoreContainedAtMostOneN
       exact hQT h1
     have hD'N : D' ≤ normalizer (V : Set G) := hD'T.trans hTV
     have hD'nc : ¬ D' ≤ centralizer (V : Set G) := fun hle => hDnc (by
-      rw [hDD', ← SteinbergCA.map_conj_centralizer]
+      rw [hDD', ← map_conj_centralizer_sub]
       exact map_mono hle)
     have hD'e : IsElemAbelian 2 D' := by
-      have hDe : IsElemAbelian 2 D := Setup.Campbell.isElemAbelian_mono hAe (hDB.trans hBA)
+      have hDe : IsElemAbelian 2 D := RankThree.S4Free.isElemAbelian_of_le hAe (hDB.trans hBA)
       have : IsMulCommutative D := hDe.1
       refine ⟨(D.equivMapOfInjective _ (MulAut.conj h⁻¹).injective).surjective.isMulCommutative, ?_⟩
       rintro _ ⟨d, hd, rfl⟩
@@ -220,8 +220,8 @@ theorem stmtCoreContainedAtMostOneNoncentral_holds : StmtCoreContainedAtMostOneN
         rintro σ ⟨n, hn, rfl⟩
         exact ⟨n, hD'T hn, fun v => normalizerMonoidHom_apply_apply_coe V
           (inclusion le_rfl n) v⟩)
-      (autOn_ne_bot_of_not_le_centralizer hD'N hD'nc) (isElementaryAbelian_autOn hD'e)
-    rw [card_autOn_eq_relIndex hD'N, inf_relIndex_left, fixedPoints_autOn hD'N,
+      (AutOn.autOn_ne_bot_of_not_le_centralizer hD'N hD'nc) (isElementaryAbelian_autOn hD'e)
+    rw [AutOn.card_autOn_eq_relIndex hD'N, inf_relIndex_left, fixedPoints_autOn hD'N,
       ← ((centralizer (D' : Set G)).subgroupOf V).card_mul_index, ← relIndex, mul_comm] at hE
     rw [hDD', SteinbergCA.relIndex_centralizer_map_conj,
       SteinbergCA.relIndex_centralizer_map_conj]

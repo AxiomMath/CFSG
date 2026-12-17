@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1bGroups
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,27 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.Quasithin.A1b
 variable {G : Type*} [Group G]
 
 namespace A1b
-
-theorem conj_mem_centralizer_of_mem_normalizer {S : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
-
-theorem pow_eq_one_of_mem_closure_of_comm {S : Set G} {n : ℕ} (hS : ∀ x ∈ S, x ^ n = 1)
-    (hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x)
-    {x : G} (hx : x ∈ Subgroup.closure S) : x ^ n = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => exact one_pow n
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (hc x hx y hy) n, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
 
 end A1b
 
@@ -91,7 +71,7 @@ theorem twoReducedProduct_le_of_isSylowIn {K H T : Subgroup G} (hT : IsSylowIn 2
     Subgroup.mem_centralizer_iff.1 (hSO' y hy).2 x (hSO' x hx).1
   have hSel : IsElemAbelian 2 S := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hScomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
-    refine pow_eq_one_of_mem_closure_of_comm
+    refine pow_eq_one_of_mem_closure
       (S := {x | ∃ h ∈ K, ∃ z ∈ V, h * z * h⁻¹ = x}) (n := 2) ?_ hScomm hx
     rintro _ ⟨h, hh, z, hz, rfl⟩
     calc (h * z * h⁻¹) ^ 2 = h * z ^ 2 * h⁻¹ := by rw [pow_two, pow_two]; group
@@ -142,19 +122,6 @@ section A119
 variable [Finite G]
 
 namespace A1b
-
-omit [Finite G] in
-theorem le_normalizer_centralizer {K D : Subgroup G}
-    (hKD : K ≤ Subgroup.normalizer (D : Set G)) :
-    K ≤ Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => conj_mem_centralizer_of_mem_normalizer (hKD hg) hx
-  · intro hx
-    have := conj_mem_centralizer_of_mem_normalizer (hKD (K.inv_mem hg)) hx
-    simpa [mul_assoc] using this
 
 theorem centralizer_inf_centralizer_eq {K L U D : Subgroup G} (hLK : L ≤ K)
     (hKL : K ≤ Subgroup.normalizer (L : Set G)) (hKU : K ≤ Subgroup.normalizer (U : Set G))
@@ -214,13 +181,13 @@ theorem centralizer_inf_centralizer_eq {K L U D : Subgroup G} (hLK : L ≤ K)
     exact ⟨k, D.pow_mem hx _, hk⟩
   have hdec := exists_mul_eq_of_pow_mem hNn hq hB₀
   have hKU₁ : K ≤ Subgroup.normalizer (U₁ : Set G) := fun g hg =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hKU hg, le_normalizer_centralizer hKD hg⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hKU hg, le_normalizer_centralizer_of hKD hg⟩
   have hKCU₁ : K ≤ Subgroup.normalizer (Subgroup.centralizer (U₁ : Set G) : Set G) :=
-    le_normalizer_centralizer hKU₁
+    le_normalizer_centralizer_of hKU₁
   apply le_antisymm
   · set K₀ := L ⊓ Subgroup.centralizer (U₁ : Set G) with hK₀
     have hK₀2 : IsPGroup 2 K₀ := by
-      refine CFSG.SectionRank.Ccomm.isPGroup_of_coprime_eq_one (p := 2) fun a ha2 => ?_
+      refine HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime (q := 2) fun a ha2 => ?_
       have haK₀ : (a : G) ∈ K₀ := a.2
       have haL : (a : G) ∈ L := haK₀.1
       have haK : (a : G) ∈ K := hLK haL
@@ -280,10 +247,6 @@ theorem centralizer_inf_centralizer_eq {K L U D : Subgroup G} (hLK : L ≤ K)
   · rw [← hCU]
     exact inf_le_inf_left L (Subgroup.centralizer_le inf_le_left)
 
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (h : A ≤ B) (hB : IsElemAbelian p B) :
-    IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB h
-
 end A1b
 
 theorem centralizer_twoReducedProduct_eq {K L U : Subgroup G} (hLK : L ≤ K)
@@ -302,7 +265,7 @@ theorem centralizer_twoReducedProduct_eq {K L U : Subgroup G} (hLK : L ≤ K)
     have hle : U₀ ⊓ Subgroup.centralizer (D : Set G) ≤ U₀ := inf_le_left
     have h1 := hmin' (y := U₀ ⊓ Subgroup.centralizer (D : Set G))
       ⟨hle.trans hU₀K, fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hKU₀ hg, le_normalizer_centralizer hKD hg⟩, isElemAbelian_of_le hle hU₀el, hcore⟩ hle
+        ⟨hKU₀ hg, le_normalizer_centralizer_of hKD hg⟩, RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hle hU₀el, hcore⟩ hle
     exact Subgroup.le_centralizer_iff.1 (h1.trans inf_le_right)
   apply le_antisymm
   · rw [← hCU₀]

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvClosed
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoCriteria
 import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
 public import CFSG.Sporadic.Schreier.PairJ3Faithful
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -33,18 +34,6 @@ private theorem isSimpleGroup_card_center_j3
   · have hb : b ∈ Subgroup.center K := h ▸ Subgroup.mem_top b
     exact absurd (Subgroup.mem_center_iff.mp hb a) hab
 
-private theorem conj_injective_j3 {K : Type} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun y => by
-    have h := congrArg (fun f : MulAut K => f y) hx
-    change x * y * x⁻¹ = y at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 theorem centralizer_eq_sylow_j3
     {K : Type} [Group K]
     [Finite K] (hK : Nonempty (K ≃* (TauCeti.CFSGIndex.sporadic .J3).Group)) (T : Sylow 3 K)
@@ -60,7 +49,7 @@ theorem centralizer_eq_sylow_j3
   have hφo : orderOf ((φ b : CFSG.Sporadic.Schreier.j3P) : Equiv.Perm (Fin 6156)) = 3 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact hb
-  have hC := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv φ b
+  have hC := card_centralizer_of_mulEquiv φ b
   have hdvd : Nat.card (T : Subgroup K) ∣ Nat.card (Subgroup.centralizer {b}) :=
     Subgroup.card_dvd_of_le hTb
   refine (Subgroup.eq_of_le_of_card_ge hTb ?_).symm
@@ -81,7 +70,7 @@ theorem centralizer_inn_le_j3
   have : Finite (MulAut K) := MulEquiv.finite_left
   obtain ⟨hs, hcard, hZ⟩ := isSimpleGroup_card_center_j3 hK
   have := hs
-  have hinj := conj_injective_j3 hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hOR := kFactJ3OuterRank_closed CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv
   obtain ⟨hOut, -⟩ := hOR K hK
   have hidx : ¬ 3 ∣ ((T : Subgroup K).map (MulAut.conj : K →* MulAut K)).index := by

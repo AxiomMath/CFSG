@@ -204,3 +204,47 @@ end Certs
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Open
+open CFSG.Assembly
+
+public theorem not_ggInnerDiagOnLabel_of_cardLt {S : ℕ → LargeEvenLabel → Prop}
+    (hS : ∀ lab, LargeEvenInLambda2 lab → S 3 lab →
+      LargeEvenLabelAll lab fun R _ I _ => ∀ X : Subgroup (MulAut R),
+        (X : Set (MulAut R)) ⊆ I → IsElemAbelian 3 X → Nat.card X < 3 ^ 3)
+    (hsp : ∀ lab, S 3 lab → LargeEvenSplit 3 lab)
+    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
+    (hC : GGConfig 3 B Bs x L D J) : ¬ GGInnerDiagOnLabel S 3 Bs L := fun hq =>
+  ggThmIHyp_false_of_labelAll (S := fun p lab => p = 3 ∧ S 3 lab)
+    (fun _ lab _ hlab hs _ => by
+      obtain ⟨rfl, hs⟩ := hs
+      exact hS lab hlab hs) hC.1
+    (largeEvenMarking_mono (fun lab _ _ _ _ _ hP => ⟨⟨rfl, hP.1⟩, hsp lab hP.1,
+      hC.2.1.1.trans hP.2.1, fun b hb => hP.2.2 b (hC.2.1.1 hb)⟩) hq)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.RCKRP
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.StandardType
+
+public theorem rckFIIb_rootGroup_conj {m : ℕ} {F : Type} [Field F]
+    {β β₀ : Fin (SpecialLinear.rootDatum m F).rank → ℤ}
+    (hβ : β ∈ (SpecialLinear.rootDatum m F).roots)
+    (hβ₀ : β₀ ∈ (SpecialLinear.rootDatum m F).roots) :
+    ∃ g : Matrix.SpecialLinearGroup (Fin (m + 1)) F,
+      ((SpecialLinear.rootDatum m F).rootGroup β₀).map (MulAut.conj g).toMonoidHom =
+        (SpecialLinear.rootDatum m F).rootGroup β := by
+  obtain ⟨w, hw⟩ := CFSG.StandardType.exists_weylAction_eq_of_simpleConj
+    (D := SpecialLinear.rootDatum m F) rfl
+    (fun i j => CFSG.StandardType.GGRootSL.ggSimpleConj (m := m) (F := F) i j) hβ hβ₀
+  obtain ⟨g, hg⟩ := CFSG.ClassicalInvolution.ModelFacts.exists_map_conj_rootGroup
+    (D := SpecialLinear.rootDatum m F) (n := SpecialLinear.weylRep m F)
+    (H := SpecialLinear.torus m F)
+    (CFSG.LieType.Universal.SpecialLinear.isCTGroupDatum m F) w
+  exact ⟨g, by rw [hg β₀ hβ₀, hw]⟩
+
+end CFSG.StandardType.RCKRP

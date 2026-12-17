@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HSData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.CoverFours
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,6 +59,6 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.solomon_lemma_two_one_sylow
     refine ⟨mem_centralizer_singleton_iff.2 ?_, mem_centralizer_singleton_iff.2 ?_⟩
     · rw [← hu]; exact (mem_centralizer_iff.1 hfC u u.2).symm
     · exact (Commute.refl f).pow_right 2
-  exact exists_sylow_fusion hsc hodd hfz (isPGroup_zpowers_of_orderOf_eq_four H.order)
+  exact exists_sylow_fusion hsc hodd hfz (isPGroup_zpowers_of_orderOf_four H.order)
 
 end CFSG.EvenSporadicStandard.TwoHS

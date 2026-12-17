@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.SmithTypeE.L6.E23Four
 public import CFSG.GF2Type.SmithTypeE.L6.ModCert
 public import Certificates.Certificate38653
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 

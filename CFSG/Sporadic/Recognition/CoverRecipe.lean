@@ -262,3 +262,14 @@ theorem card_center_dvd_multiplier {X : Type} [Group X] {m : ℕ} {g : Fin m →
   card_center_dvd_of_cover hP hw hwg rfl hQ e
 
 end CFSG.Sporadic.Recognition.CoverRecipe
+
+end
+
+namespace CFSG.KC.TabMat
+open CFSG.Sporadic.Recognition.CoverRecipe
+
+public theorem natWord_append {m : Nat} (a b : List (Fin m × Bool)) :
+    natWord (a ++ b) = natWord a ++ natWord b :=
+  List.map_append
+
+end CFSG.KC.TabMat

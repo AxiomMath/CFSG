@@ -27,7 +27,7 @@ instance finite_pGammaL2 : Finite (PGammaL2 F) :=
     letI := ZMod.algebra F p
     (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) :=
   let := ZMod.algebra F p
-  { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) fun x =>
+  { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) fun x =>
       DFunLike.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod p) F))
         (algebraMap (ZMod p) F)) x
     invFun := fun σ => σ.toRingEquiv

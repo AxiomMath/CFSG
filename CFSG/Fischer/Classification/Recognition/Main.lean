@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.Fischer
 public import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.Adapters.LieModelSimple
 public import CFSG.Fischer.Classification.Pinned
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -18,32 +19,6 @@ open scoped commutatorElement Pointwise
       Nat.card (K ⧸ Subgroup.center K) ∉ fischerComponentOrders
 
 variable {G : Type} [Group G]
-
-theorem isQuasisimple_of_isSimpleGroup {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : Open.IsQuasisimple L := by
-  have hZ : Subgroup.center L = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
-theorem exists_not_commute_of_isSimpleGroup {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ¬ (Nat.card L).Prime) : ∃ a b : L, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup L := { (inferInstance : Group L) with mul_comm := h }
-  exact hL (IsSimpleGroup.prime_card (α := L))
 
 theorem isSimpleGroup_of_lieModel_PSU_six {Q : Type} [Group Q]
     (h : CFSG.Blueprint.LieModel Q .PSU 6 2 1) : IsSimpleGroup Q :=
@@ -81,10 +56,10 @@ theorem isQuasisimple_of_mulEquiv_fi23 {L : Subgroup G}
     (e : L ≃* CFSG.Blueprint.NativeSporadic.Fi23) :
     Open.IsQuasisimple L ∧ Nat.card (L ⧸ Subgroup.center L) = 4089470473293004800 := by
   have : IsSimpleGroup L := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Fi23.isSimpleGroup_Fi23 e
-  have hnc : ∃ a b : L, a * b ≠ b * a := exists_not_commute_of_isSimpleGroup (by
+  have hnc : ∃ a b : L, a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
     rw [Nat.card_congr e.toEquiv]
     exact card_Fi23_not_prime)
-  refine ⟨isQuasisimple_of_isSimpleGroup hnc, ?_⟩
+  refine ⟨HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc, ?_⟩
   have hZ : Subgroup.center L = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
     · exact h
@@ -217,7 +192,7 @@ theorem recognition_of_statement
         rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h' | h'
         · exact h'
         · exfalso
-          have hnc : ∃ a b : L, a * b ≠ b * a := exists_not_commute_of_isSimpleGroup (by
+          have hnc : ∃ a b : L, a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
             rw [Nat.card_congr e.toEquiv]
             exact card_Fi23_not_prime)
           obtain ⟨a, b, hab⟩ := hnc

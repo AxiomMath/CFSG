@@ -14,7 +14,6 @@ public import CFSG.RankThree.Chevalley.SteinbergBTTwistedCosetDescent
 public import CFSG.RankThree.Chevalley.SteinbergCFOddE7E8NoninnerComponent
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThreeTools
 public import CFSG.RankThree.Lattice.SteinbergBIOrbitQuotFull
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.Basic
 public import CFSG.RankThree.PartOne.KE.E6FourData
 public import CFSG.RankThree.PartOne.KE.E8FiveData

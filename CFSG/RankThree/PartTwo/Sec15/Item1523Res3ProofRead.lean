@@ -20,6 +20,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1523Proof
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res4ProofDefs
 public import CFSG.RankThree.PartTwo.Sec16.Item163ProofR
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -97,15 +98,15 @@ theorem cases148Full_of_mem_scriptY4 {A : Subgroup G} {LB : Subgroup G → Subgr
       exact Or.inl ⟨e0.symm.trans φ⟩
     · obtain ⟨φ⟩ := hφ
       exact Or.inr (Or.inl ⟨hL, ⟨e0.symm.trans φ⟩⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨p, f, e, hp, hf, he, hiso, IsLThreeEpsAt.of_mulEquiv e0 hε⟩))
-    · exact Or.inr (Or.inr (Or.inr ⟨hJ, Or.inl (Proof1515.isTripleCover_congr e0 h6)⟩))
+    · exact Or.inr (Or.inr (Or.inl ⟨p, f, e, hp, hf, he, hiso, Main148.isLThreeEpsAt_congr148 e0 hε⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨hJ, Or.inl (KFacts.KS14.isTripleCover_congr e0 h6)⟩))
     · obtain ⟨φ⟩ := hφ
       exact Or.inr (Or.inr (Or.inr ⟨hJ, Or.inr ⟨e0.symm.trans φ⟩⟩))
   ·
     obtain ⟨c', d, L', hc', hL', hJ, hdA, hd1, hdc, hdec, h⟩ := h3
     rcases h with hON | hCP | hA6A5 | hφ | hφ | ⟨h7, hφ⟩
     · exact Or.inr (Or.inl ⟨c', d, L', hc', hL', hJ, hdA, hd1, hdc, hdec,
-        Or.inl (Proof1515.isTripleCover_congr e0 hON)⟩)
+        Or.inl (KFacts.KS14.isTripleCover_congr e0 hON)⟩)
     · exact (Proof1515.not_isCentralProductA6Covers_of_isQuasisimple hqX hCP).elim
     · exact (Proof1515.not_isA6CoverTimesA5_of_isQuasisimple hqX hA6A5).elim
     · obtain ⟨φ⟩ := hφ
@@ -123,7 +124,7 @@ theorem cases148Full_of_mem_scriptY4 {A : Subgroup G} {LB : Subgroup G → Subgr
   ·
     obtain ⟨c', -, L', n, m, hc', hL', hn, hm, hiso, -, -, -, hε, -⟩ := h5
     exact Or.inr (Or.inr (Or.inr ⟨c', L', n, m, hc', hL', hn, hm,
-      Proof1515.isoLThreePi_congr e0 hiso, hε⟩))
+      isoLThreePi_of_mulEquiv' e0 hiso, hε⟩))
   ·
     obtain ⟨hφ, -⟩ := h6
     obtain ⟨φ⟩ := hφ
@@ -168,7 +169,7 @@ theorem cases148Full_of_mem_scriptY4 {A : Subgroup G} {LB : Subgroup G → Subgr
     have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
       intro J hJY hJ p f hZ
-      rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+      rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
       obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
       exact hab (img148_comm hAab a b)
     rcases hbot with h | h
@@ -202,7 +203,7 @@ theorem not_meetsY4_of_lA (h134 : Item134) (h48 : Sec4.Item4_8) (h1514 : Item151
         hL'
     exact hm (hLL ▸ hm')
   · have h1 := Nat.card_congr (φJ'.symm.trans φ7).toEquiv
-    rw [hJc, card_alternatingGroup_seven] at h1
+    rw [hJc, card_alt7] at h1
     norm_num at h1
   · exact Proof1514.not_isoLThreePi_of_j2 φJ' (p := 5) (e := 1) (Or.inr ⟨by norm_num, ⟨φU⟩⟩)
 
@@ -225,7 +226,7 @@ theorem zpowers_not_mem_omegaA_of_j2 (h134 : Item134) (h48 : Sec4.Item4_8) {A L 
     exact ⟨_, hSy, hZ⟩
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hD.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S3, hdS, hSd⟩
   obtain ⟨K', hK', hJK⟩ :=

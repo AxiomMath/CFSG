@@ -42,7 +42,7 @@ theorem exists_fixedCore_component_om (hQ : (polarBilin Q).Nondegenerate) (hK : 
     exists_fixedCore_orth hQ hK (hσO t) hT5 hSq hSO hSfix
   have hLO : L ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
-    rw [← ggCommutator_eq_of_isQuasisimple hLq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq]
     exact Subgroup.commutator_mono (hLC.trans inf_le_right) (hLC.trans inf_le_right)
   have hLr : L ≤ (spinAction Q).range := hrange ▸ hLO
   let e : ↥((L.comap (spinAction Q)).map ψ) ≃* ↥L :=
@@ -56,7 +56,7 @@ theorem exists_fixedCore_component_om (hQ : (polarBilin Q).Nondegenerate) (hK : 
   · rw [ClNonsplit.range_inf_centralizer_eq hψ ht, ← hC]
     refine ⟨Subgroup.map_mono (Subgroup.comap_mono (le_inf hLC hLO)), ?_, ?_⟩
     · exact ggSubnormal_map ψ (ggSubnormal_comap _
-        (ggSubnormal_mono hLs (le_inf hLC hLO) inf_le_left))
+        (ggIsSubnormal_of_le_of_le hLs (le_inf hLC hLO) inf_le_left))
     · exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hLq)
   have hb5 : spinAction Q s ^ 5 = 1 := by rw [← map_pow, hs5, map_one]

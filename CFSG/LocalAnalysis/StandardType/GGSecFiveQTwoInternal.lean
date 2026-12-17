@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBMaxToPair
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
 public import CFSG.LocalAnalysis.StandardType.GGFrameRouteQTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +89,7 @@ theorem coroot_mem_of_reflection {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Bs X 
   have hane : a ≠ 0 := by
     intro h0
     rw [h0] at h2
-    exact zmod_two_ne_zero hp2 h2.symm
+    exact two_ne_zero_of_ne_two hp2 h2.symm
   have hmem1 : (1 : ZMod p) ∈ LinearMap.range a := by
     rw [Module.Dual.range_eq_top_of_ne_zero hane]
     exact Submodule.mem_top
@@ -114,17 +115,6 @@ theorem coroot_mem_of_reflection {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Bs X 
   rw [hk]
   simpa using hmem
 
-private theorem exists_card_eq_pow {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    (hBs : IsElemAbelian p Bs) : ∃ k : ℕ, Nat.card Bs = p ^ k := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  obtain ⟨V, hVadd, hVmod, ⟨ιV⟩⟩ := exists_ggLinData (p := p) hBs
-  let : AddCommGroup V := hVadd
-  let : Module (ZMod p) V := hVmod
-  have : Finite V := Finite.of_equiv _ ιV.toEquiv
-  let : Fintype V := Fintype.ofFinite V
-  exact ⟨finrank (ZMod p) V, by rw [card_eq_of_ggLin ιV, Nat.card_eq_fintype_card,
-    Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]⟩
-
 omit [Finite G] in
 theorem cartan_rank_le_finrank_span {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι]
     [DecidableEq ι] {C : Matrix ι ι ℤ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -139,7 +129,7 @@ theorem cartan_rank_le_finrank_span {p : ℕ} [Fact p.Prime] {ι : Type} [Fintyp
       LinearMap.pi_apply, map_sum, map_smul, hP, smul_eq_mul, Matrix.mulVec, dotProduct,
       Matrix.map_apply, eq_intCast]
     exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  rw [Matrix.rank, hcomp, LinearMap.range_comp, Fintype.range_linearCombination]
+  rw [← Matrix.finrank_range_mulVecLin, hcomp, LinearMap.range_comp, Fintype.range_linearCombination]
   exact Submodule.finrank_map_le _ _
 
 theorem le_of_cartan_pairing {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Bs X : Subgroup G}
@@ -325,7 +315,7 @@ theorem ggSecFiveQTwoInternalInput_of_e6
   have hxBs : x ∈ Bs := hR.1.2.1.1 hxB
   have hBs : IsElemAbelian 3 Bs := hR.1.2.1.2.1
   have hNT : GGNoTransvection 3 Bs := hR.2.2.2.1
-  have hLn : Bs ≤ Subgroup.normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+  have hLn : Bs ≤ Subgroup.normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hpair : ∀ (y : G) (K : Subgroup G), GGNbr 3 B x D J y K →
       (GGWeylOfType 3 CoxeterMatrix.E₆ (ggAutomizer L Bs ⊔ ggAutomizer K Bs) ∨
         GGWeylOfType 3 CoxeterMatrix.E₇ (ggAutomizer L Bs ⊔ ggAutomizer K Bs) ∨
@@ -334,7 +324,7 @@ theorem ggSecFiveQTwoInternalInput_of_e6
       x ∈ L ⊔ K := by
     intro y K hN hW
     have hKn : Bs ≤ Subgroup.normalizer (K : Set G) :=
-      GGDichotomy.le_normalizer_of_innerDiagOn (hR.2.2.1.2 y K hN)
+      ggInnerDiagOn_le_normalizer (hR.2.2.1.2 y K hN)
     have hfix : ∀ b : ↥Bs, (∀ ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs, ψ b = b) → b = 1 :=
       fun b hb => hR.eq_one_of_fix_pair hTBF hWI hcfg.2.1 hN b hb
     rcases hW with hW | hW | hW | hW
@@ -342,7 +332,7 @@ theorem ggSecFiveQTwoInternalInput_of_e6
         (fun _ hφ => mem_ggInduced_top_of_mem_sup hφ) hW
       have h6 := SpJoinRefl.card_le_pow_of_weylOfType hW hfix
       rw [Fintype.card_fin] at h6
-      obtain ⟨k, hk⟩ := exists_card_eq_pow hBs
+      obtain ⟨k, hk⟩ := LocalAnalysis.GLTheoremB.MovingAround.Lemma118R.card_eq_pow_of_elemAb hBs
       rw [hk] at h5 h6
       have hk5 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp h5
       have hk6 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp h6

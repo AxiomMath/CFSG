@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -41,7 +42,7 @@ theorem pRank_map_le_of_not_dvd {p : ℕ} (hp : p.Prime) (φ : X →* Y)
     obtain ⟨u, hu, hue⟩ := hEU e.2
     exact ⟨⟨u, hu, show φ u ∈ E by rw [hue]; exact e.2⟩, Subtype.ext hue⟩
   obtain ⟨T⟩ : Nonempty (Sylow p W) := inferInstance
-  have hEp : IsPGroup p E := Sec5.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   have htop : ((T.mapSurjective hψ : Sylow p E) : Subgroup E) = ⊤ :=
     ((T.mapSurjective hψ).maximal_isPGroup.eq_of_le (hEp.to_subgroup ⊤) le_top)
   set T' : Subgroup X := (T : Subgroup W).map W.subtype with hT'
@@ -80,7 +81,7 @@ theorem pRank_map_le_of_not_dvd {p : ℕ} (hp : p.Prime) (φ : X →* Y)
   have hT'U : T' ≤ U := by
     rintro _ ⟨w, -, rfl⟩
     exact w.2.1
-  exact Sec5.le_pRank_of_elemAbelian hp hT'U hT'e (by rw [hcard, hEcard])
+  exact HardMathSupport.Solomon.Proving.le_pRank_of hp hT'U hT'e (by rw [hcard, hEcard])
 
 theorem map_normalizer_eq_of_not_dvd {p : ℕ} (hp : p.Prime) (K : Subgroup X) [K.Normal]
     (hK : ¬ p ∣ Nat.card K) {B : Subgroup X} (hB : IsPGroup p B) :

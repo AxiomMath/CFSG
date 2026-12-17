@@ -11,17 +11,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-omit [Finite G] in
-private lemma isElemAbelian_inf_centralizer {A : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian 2 A) :
-    CFSG.Open.IsElemAbelian 2 (A ⊓ centralizer ({t} : Set G)) := by
-  refine ⟨IsMulCommutative.of_comm fun x y => Subtype.ext ?_,
-    fun x hx => hA.2 x (Subgroup.mem_inf.mp hx).1⟩
-  have : IsMulCommutative ↥A := hA.1
-  exact congrArg (Subtype.val : ↥A → G) (mul_comm'
-    (⟨(x : G), (Subgroup.mem_inf.mp x.2).1⟩ : ↥A)
-    (⟨(y : G), (Subgroup.mem_inf.mp y.2).1⟩ : ↥A))
-
 theorem l17_U_W_normal (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {R A : Subgroup G}
     (hR : IsPGroup 2 R) (h𝒮R : 𝒮 ≤ R) (hA : IsE16In R A) (hAN : NormalIn A R) :
     NormalIn (A ⊓ centralizer ({t} : Set G)) S := by
@@ -42,7 +31,7 @@ theorem l17_U_W_normal (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {R A : S
 theorem l17_U_card_W (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {R A : Subgroup G}
     (_hR : IsPGroup 2 R) (h𝒮R : 𝒮 ≤ R) (hA : IsE16In R A) (hAN : NormalIn A R) :
     4 ≤ Nat.card ↥(A ⊓ centralizer ({t} : Set G)) := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htR : t ∈ R := h𝒮R (l17_T_le_sylow hc).1
   have htA : ∀ a ∈ A, t * a * t⁻¹ ∈ A := fun a ha => hAN.2 t htR a ha
   have h := card_le_sq_card_centralizer (A := A) hA.2.1 ht2 htA
@@ -146,7 +135,7 @@ theorem l17_U_VA (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {R A : Subgrou
     l17_U_W_eq hc hR h𝒮R hA hAN
   have hWA : A ⊓ centralizer ({t} : Set G) ≤ A := inf_le_left
   have htR : t ∈ R := h𝒮R (l17_T_le_sylow hc).1
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   refine ⟨hWV ▸ hWA, ?_⟩
   intro a ha
   have hbA : t * a * t⁻¹ ∈ A := hAN.2 t htR a ha

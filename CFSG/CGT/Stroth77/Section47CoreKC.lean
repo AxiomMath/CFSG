@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Stroth77.Section47CoreIC
 public import CFSG.CGT.Stroth77.Section47CoreKH
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -365,7 +367,7 @@ theorem t200k_h8c (hm1 : 1 ≤ m) (heN : e ∈ Subgroup.normalizer (D : Set G))
       have := (D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u}).mul_mem
         ((D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u}).inv_mem (dD.nf_mem v i j l)) hmem
       rwa [inv_mul_cancel_left] at this
-    · rw [hyg, Stroth42.conj_pow', ← pow_mul, ← pow_add,
+    · rw [hyg, Wreathed.BrauerWong.inv_conj_pow, ← pow_mul, ← pow_add,
         show k + m = (m + 1) + (k - 1) by omega, pow_add, pow_mul, he1, one_pow]
       group
   simp only [bpow, ↓reduceIte] at hyy hyg hyU ⊢

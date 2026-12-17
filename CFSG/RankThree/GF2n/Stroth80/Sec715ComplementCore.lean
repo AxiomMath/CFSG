@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec715OddComplement
 public import CFSG.RankThree.GF2n.Stroth80.Sec715TorusFree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -75,8 +77,8 @@ theorem ExtData.range_comm_torus_eq (H : ExtData K n M₀ M V₀ π P) (hK : 2 <
     (hcomm : torusG (by omega) R₁ hs₁ * torusG (by omega) R₂ hs₂ =
       torusG (by omega) R₂ hs₂ * torusG (by omega) R₁ hs₁) :
     (comm M (torusG (by omega) R₁ hs₁)).range = (comm M (torusG (by omega) R₂ hs₂)).range :=
-  sec715_range_comm_eq_of_commute H.two (torusG_pow _ R₁ hs₁) odd_card_sub_one_of_charTwo
-    (torusG_pow _ R₂ hs₂) odd_card_sub_one_of_charTwo hcomm
+  sec715_range_comm_eq_of_commute H.two (torusG_pow _ R₁ hs₁) odd_card_sub_one
+    (torusG_pow _ R₂ hs₂) odd_card_sub_one hcomm
     ((H.fixedSub_torus hK hn R₁ hs₁ hs₁1).trans (H.fixedSub_torus hK hn R₂ hs₂ hs₂1).symm)
 
 theorem ExtData.smul_mem_range_torus (H : ExtData K n M₀ M V₀ π P) (hK : 2 < Nat.card K)
@@ -145,7 +147,7 @@ theorem ExtData.exists_complement_std (hK : 2 < Nat.card K) (hn : 4 ≤ n)
   have hfix : fixedSub M {τ} = V₀ := H.fixedSub_torus hK hn P hs0 hs1
   have hcompl : IsCompl Y V₀ := by
     have := sec715_isCompl_range_comm_fixedSub H.two τ (torusG_pow hn3 P hs0)
-      odd_card_sub_one_of_charTwo
+      odd_card_sub_one
     rwa [hfix] at this
   refine ⟨Y, hcompl, ?_⟩
   have hinvg : ∀ g : Gom (quadPlus n K), g.app P.e = P.e → g.app P.f = P.f →

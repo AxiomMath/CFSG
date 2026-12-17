@@ -63,7 +63,7 @@ theorem Emb55Data.quad (d : Emb55Data V G T Y H Q) {y a : MulAut V} (hy : y ∈ 
     have hmem : (y * y₁) ∈ Subgroup.zpowers y₂ := by
       rw [hy₂inv, Subgroup.zpowers_inv]
       exact Subgroup.mem_zpowers _
-    exact G6.mem_commV_of_mem hmem u
+    exact AGLEmbeddingD2.GN.mem_commV_gen' hmem u
   have hy₂1 : y₂ ≠ 1 := fun e => hy1 (by
     have h1 : (a * a) * y * (a * a)⁻¹ = 1 := by
       have : y₂ = (a * a) * y * (a * a)⁻¹ := by rw [hy₂def, hy₁def]; group

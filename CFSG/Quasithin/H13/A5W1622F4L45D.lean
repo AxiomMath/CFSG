@@ -16,22 +16,6 @@ namespace C45
 
 variable {G : Type} [Group G]
 
-theorem not_le_of_isSum {A V Z : Subgroup G} {ι : Type} [Fintype ι] [DecidableEq ι]
-    [Nonempty ι] {F : Type} [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)}
-    {α : ↥A →* ↥Γ} {d : Bool} {k : ℕ} (hk : 0 < k)
-    (h : IsSumOfNaturalModulesVia A V Z α d k) : ¬ V ≤ Z := by
-  obtain ⟨-, -, β, hβ, hker, -⟩ := h
-  intro hVZ
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  obtain ⟨v, hv⟩ := hβ (Multiplicative.ofAdd fun _ _ => (1 : F))
-  have hv1 : v ∈ β.ker := by
-    rw [hker]
-    exact Subgroup.mem_subgroupOf.mpr (hVZ v.2)
-  rw [MonoidHom.mem_ker, hv] at hv1
-  have := congrArg (fun m : Multiplicative (Fin k → ι → F) => Multiplicative.toAdd m ⟨0, hk⟩ i) hv1
-  simp only [toAdd_ofAdd, toAdd_one, Pi.zero_apply] at this
-  exact one_ne_zero this
-
 theorem comm_of_isSum_bot {A V : Subgroup G} {ι : Type} [Fintype ι] [DecidableEq ι]
     {F : Type} [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)} {α : ↥A →* ↥Γ}
     {d : Bool} {k : ℕ} (h : IsSumOfNaturalModulesVia A V ⊥ α d k) {x y : G} (hx : x ∈ V)
@@ -90,11 +74,6 @@ theorem eq_one_of_mem_centralizer {A V : Subgroup G} {F : Type} [Field F]
     exact h0
   have := hinj (hβ1.trans (map_one β).symm)
   exact congrArg Subtype.val this
-
-theorem card_of_isE2 {X : Type} [Group X] {k : ℕ} (h : IsE2 k X) : Nat.card X = 2 ^ k := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
 
 end C45
 

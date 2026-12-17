@@ -36,7 +36,7 @@ theorem item611E81ThreeGroup_holdsFix (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1La
     le_normalizer_of_mem_thetaComponentsAt h45 hst.toTheoremFourHyp hAe hdA hd1 K hKd
   obtain ⟨hDE, hDA⟩ := hD
   have hDe : CFSG.Assembly.IsElemAbelian 3 D := hDE.1
-  have hD3 : IsPGroup 3 D := Sec5.isPGroup_of_isElemAbelian hDe
+  have hD3 : IsPGroup 3 D := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hDe
   obtain ⟨hDU, hUab, hU4⟩ := mem_fourGroups_iff.mp hU.1
   have hU2 : IsPGroup 2 U := IsPGroup.of_card (n := 2) (by rw [hU4]; norm_num)
   have hord : orderOf t = 2 := orderOf_eq_prime ht2 ht1
@@ -74,11 +74,11 @@ theorem item611E81ThreeGroup_holdsFix (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1La
   set Qb := (Q₀.subgroupOf K).map (QuotientGroup.mk' θK) with hQb
   have hQe : CFSG.Assembly.IsElemAbelian 3 Q := Sec5.isElemAbelian_of_le hDe inf_le_left
   have hQ₀e : CFSG.Assembly.IsElemAbelian 3 Q₀ := Sec5.isElemAbelian_of_le hQe inf_le_left
-  have hQ₀3 : IsPGroup 3 Q₀ := Sec5.isPGroup_of_isElemAbelian hQ₀e
+  have hQ₀3 : IsPGroup 3 Q₀ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hQ₀e
   have hQbcard : Nat.card Qb = Nat.card Q₀ := card_map_mk_of_isPGroup hQ₀3 inf_le_right
   have hQbe : CFSG.Assembly.IsElemAbelian 3 Qb := by
     refine CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ ?_
-    refine Item434Kit.isElemAbelian_of_map_injective K.subtype_injective ?_
+    refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' K.subtype_injective ?_
     rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right]
     exact hQ₀e
   have hQ₀3le : 3 ≤ Nat.card Q₀ := by
@@ -132,7 +132,7 @@ theorem item611E81ThreeGroup_holdsFix (h45 : Sec4.Item4_5) (h41 : Sec4.Item4_1La
     rw [thetaAct_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have h := Subgroup.mem_centralizer_iff.mp (hRU hr) u huU
     rw [h, mul_inv_cancel_right]
   have hbotU := Res611Fix.inf_thetaQuotCentralizer_eq_bot h45 h41 h413 hst hA hrank hdA hd1 hK

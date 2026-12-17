@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.FormFlag
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveGeometryRealization
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -342,7 +343,7 @@ theorem exists_reflForm_of_polarity {K : Type*} [Field K] [Finite K]
     reflFormOf A σ hrefl
   refine ⟨F, ?_⟩
   intro x
-  obtain ⟨u, hu, hWu⟩ := ProjectiveGeometry.exists_eq_span_singleton x.2
+  obtain ⟨u, hu, hWu⟩ := exists_eq_span_of_finrank_eq_one x.2
   have hπx : (π x : Submodule K (Fin 5 → K)) =
       rawPerp (A : Matrix (Fin 5) (Fin 5) K) σ (K ∙ u) := by
     rw [hπ_raw x, hWu]

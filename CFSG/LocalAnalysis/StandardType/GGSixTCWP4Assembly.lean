@@ -7,11 +7,6 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-private theorem false_of_pow_lt {p a b N : ℕ} (hp : 2 ≤ p) (hab : a < b) (h1 : p ^ b ≤ N)
-    (h2 : N ≤ p ^ a) : False := by
-  have := Nat.pow_lt_pow_right (by omega : 1 < p) hab
-  omega
-
 private theorem pow_le_of_le {p a b N : ℕ} (hp : 2 ≤ p) (hab : a ≤ b) (h1 : p ^ b ≤ N) :
     p ^ a ≤ N :=
   le_trans (Nat.pow_le_pow_right (by omega) hab) h1

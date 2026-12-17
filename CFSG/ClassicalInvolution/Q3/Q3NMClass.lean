@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMAlpha
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -38,7 +40,7 @@ theorem autOddFreeOn_of_fixed (P : MulAut X → Prop) (hZ : Subgroup.center X = 
     (hfix : ∀ σ : MulAut X, P σ → σ * σ = 1 → oddCoreIn (fixedSubgroup σ) = ⊥) :
     AutOddFreeOn X P := by
   intro 𝒳 hinn f hP hf
-  have hf2 := mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   exact involutionOddCore_eq_bot_of_fixed hZ hodd 𝒳 hinn f hf2
     (hfix _ hP (congrArg Subtype.val hf2))
 
@@ -203,7 +205,7 @@ theorem center_quotient_eq_bot_of_perfect [Group.IsPerfect X] :
   intro s hs
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective s
   rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff]
-  refine CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.mem_center_of_commutator_mem_center
+  refine CFSG.mem_center_of_forall_commutator_mem_center
     fun y => ?_
   rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
     QuotientGroup.mk'_apply, QuotientGroup.mk'_apply]
@@ -218,7 +220,7 @@ theorem autOddFreeOn_of_fixed_quotient [Group.IsPerfect X] (Q : MulAut X → Pro
       oddCoreIn (fixedSubgroup (autToCentralQuotient X τ)) = ⊥) :
     AutOddFreeOn X Q := by
   intro 𝒳 hinn f hQ hf
-  have hf2 := mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   have hτ2 : (f : MulAut X) * (f : MulAut X) = 1 := congrArg Subtype.val hf2
   have hτ1 : (f : MulAut X) ≠ 1 := by
     intro h
@@ -240,7 +242,7 @@ theorem autOddFreeOn_of_fixed_quotient [Group.IsPerfect X] (Q : MulAut X → Pro
   have hε : ((ε f : ↥𝒳') : MulAut (X ⧸ Subgroup.center X)) =
       autToCentralQuotient X (f : MulAut X) := rfl
   have h1 := involutionOddCore_eq_bot_of_fixed center_quotient_eq_bot_of_perfect hodd 𝒳' hinn'
-    (ε f) (mul_self_eq_one_of_orderOf_eq_two' hf') (by rw [hε]; exact hfix')
+    (ε f) (mul_self_eq_one_of_orderOf_eq_two hf') (by rw [hε]; exact hfix')
   exact oddCoreIn_centralizer_eq_bot_of_mulEquiv ε f h1
 
 theorem autOddFreeOn_of_lifts [Group.IsPerfect K] (ψ : K →* X) (hψ : Function.Surjective ψ)
@@ -311,7 +313,7 @@ variable {H : Type} [Group H]
 theorem alphaOf_eq_bot_of_on (L : Subgroup H) (P : MulAut ↥L → Prop) (hL : AutOddFreeOn ↥L P)
     (A : Subgroup ↥(inducedAutOn L)) (h2 : ∀ x ∈ A, x * x = 1) (hne : ∃ x ∈ A, x ≠ 1)
     (hP : ∀ x ∈ A, x ≠ 1 → P ((x : ↥(inducedAutOn L)) : MulAut ↥L)) : alphaOf A = ⊥ := by
-  refine alphaOf_eq_bot_of_oddCore hne fun a ha ha1 => ?_
+  refine Disc3.alphaOf_eq_bot_of_oddCentralizers hne fun a ha ha1 => ?_
   have ha2 : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact h2 a ha) ha1
   exact hL (inducedAutOn L) (innSubgroup_le_inducedAutOn L) a (hP a ha ha1) ha2
 
@@ -325,3 +327,29 @@ theorem alphaOf_inducedImage_eq_bot_of_on (L B : Subgroup H) (P : MulAut ↥L �
 end Link
 
 end CFSG.ClassicalInvolution.Q3.Q3NM
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77
+open CFSG.ClassicalInvolution
+open scoped commutatorElement
+open CFSG.ClassicalInvolution.Q3.Q3NM
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+
+public theorem autOddFreeOn_of_mulEquiv {X X' : Type} [Group X] [Finite X] [Group X'] [Finite X']
+    (e : X ≃* X') (P : MulAut X → Prop) (h : AutOddFreeOn X P) :
+    AutOddFreeOn X' (fun f' => P ((MulAut.congr e).symm f')) := by
+  intro 𝒳' hinn' f' hP' hf'
+  set φ : MulAut X ≃* MulAut X' := MulAut.congr e with hφ
+  set 𝒳 : Subgroup (MulAut X) := 𝒳'.map φ.symm.toMonoidHom with h𝒳
+  have hinn : innSubgroup X ≤ 𝒳 := by
+    rintro _ ⟨x, rfl⟩
+    refine ⟨φ (MulAut.conj x), hinn' ⟨e x, ?_⟩, by simp⟩
+    ext y
+    simp [hφ, MulAut.congr_apply, MulAut.conj_apply]
+  let ε : ↥𝒳' ≃* ↥𝒳 := φ.symm.subgroupMap 𝒳'
+  have hf : orderOf (ε f') = 2 := by rw [MulEquiv.orderOf_eq]; exact hf'
+  exact oddCoreIn_centralizer_eq_bot_of_mulEquiv ε f' (h 𝒳 hinn (ε f') hP' hf)
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77

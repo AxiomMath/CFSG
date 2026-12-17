@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKA1
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4K
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts15c
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,8 +13,7 @@ namespace CFSG.Quasithin.Vol2.KGNat
 open CFSG.Quasithin Matrix CFSG.ClassicalInvolution.ModelFacts.OddCover
 open CFSG.Assembly.LowTwoRank (StatedSp)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply)
-open CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A (torus_mem_stabW act_diag_sp mem_gammaW_one_of_fix
-  odd_card_units)
+open CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A (torus_mem_stabW act_diag_sp mem_gammaW_one_of_fix)
 
 namespace KA
 

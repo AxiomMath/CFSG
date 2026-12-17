@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -22,7 +24,7 @@ theorem c_scalar {z : Kˣ} (hz : GeneralLinearGroup.scalar (Fin p) z ∈ M.𝔾)
   rw [M.c_ι]
   have h : (GeneralLinearGroup.scalar (Fin p) z : GL (Fin p) K) * A *
       (GeneralLinearGroup.scalar (Fin p) z)⁻¹ = (A : GL (Fin p) K) := by
-    have := (scalar_comm z (A : GL (Fin p) K))
+    have := (RankThree.UnitaryDescent.scalar_mul_comm z (A : GL (Fin p) K))
     calc (GeneralLinearGroup.scalar (Fin p) z : GL (Fin p) K) * A *
           (GeneralLinearGroup.scalar (Fin p) z)⁻¹
         = (A : GL (Fin p) K) * GeneralLinearGroup.scalar (Fin p) z *

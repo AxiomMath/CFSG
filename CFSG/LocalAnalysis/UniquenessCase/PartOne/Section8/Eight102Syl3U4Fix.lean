@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3U4Order
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -10,12 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Syl3
 open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
 variable {n : ℕ} {K : Type} [Field K]
-
-private theorem mulAut_pow_apply {G : Type} [Group G] (α : MulAut G) (j : ℕ) (x : G) :
-    (α ^ j) x = α^[j] x := by
-  induction j generalizing x with
-  | zero => rfl
-  | succ j ih => rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
 
 private theorem false_of_odd_iterate {G : Type} {f : G → G} {A B : Set G}
     (hAB : Disjoint A B) (hA : f '' A ⊆ B) (hB : f '' B ⊆ A)
@@ -41,7 +40,7 @@ private theorem false_of_odd_iterate {G : Type} {f : G → G} {A B : Set G}
 
 private theorem bar_eq_self_of_pow_three (h : UnitaryFieldData 2 n K) (hn : Even n)
     {c : Kˣ} (hc : c ^ 3 = 1) : h.bar (c : K) = (c : K) := by
-  obtain ⟨m, hm⟩ := three_dvd_two_pow_sub_one hn
+  obtain ⟨m, hm⟩ := three_dvd_two_pow_sub_one_of_even hn
   have hcK : (c : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
   have hpos : 1 ≤ 2 ^ n := Nat.one_le_pow n 2 (by norm_num)
@@ -208,22 +207,10 @@ private theorem det_sub_one_torusElt_eq_zero_iff (h : UnitaryFieldData 2 n K) (h
   rw [mul_eq_zero, mul_eq_zero, mul_eq_zero, hx0, hx1, hy0, hy1]
   tauto
 
-private theorem cube_root_sq_add_self_add_one_eq_zero {c : Kˣ} (hc : c ^ 3 = 1) (hc1 : c ≠ 1) :
-    (c : K) ^ 2 + (c : K) + 1 = 0 := by
-  have hcK : (c : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  have hcne : (c : K) ≠ 1 := by
-    intro h
-    exact hc1 (Units.ext h)
-  have h : ((c : K) - 1) * ((c : K) ^ 2 + (c : K) + 1) = 0 := by
-    rw [show ((c : K) - 1) * ((c : K) ^ 2 + (c : K) + 1) = (c : K) ^ 3 - 1 by ring]
-    rw [hcK, sub_self]
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hcne)
-
 private theorem cube_root_eq_or_inv {c d : Kˣ} (hc : c ^ 3 = 1) (hd : d ^ 3 = 1)
     (hc1 : c ≠ 1) (hd1 : d ≠ 1) : d = c ∨ d = c⁻¹ := by
-  have hc2 := cube_root_sq_add_self_add_one_eq_zero hc hc1
-  have hd2 := cube_root_sq_add_self_add_one_eq_zero hd hd1
+  have hc2 := sq_add_add_one_eq_zero hc hc1
+  have hd2 := sq_add_add_one_eq_zero hd hd1
   have hprod : ((c : K) - (d : K)) * ((c : K) + (d : K) + 1) = 0 := by
     rw [show ((c : K) - (d : K)) * ((c : K) + (d : K) + 1) =
       ((c : K) ^ 2 + (c : K) + 1) - ((d : K) ^ 2 + (d : K) + 1) by ring]
@@ -474,9 +461,6 @@ private theorem alpha_union (h : UnitaryFieldData 2 n K) (hn : Even n)
     intro hs1
     exact hαs1 (by rw [hs1, map_one])
 
-private theorem odd_three_pow (k : ℕ) : Odd (3 ^ k) := by
-  simpa using Odd.pow (n := k) (show Odd 3 by norm_num)
-
 private theorem mulAut_iterate_three_pow_eq_self {G : Type} [Group G] (α : MulAut G)
     {k : ℕ} (hk : α ^ (3 ^ k) = 1) (x : G) : α^[3 ^ k] x = x := by
   have h1 : (α ^ (3 ^ k)) x = x := by rw [hk, MulAut.one_apply]
@@ -562,7 +546,7 @@ private theorem contradiction_of_alpha_maps_lineA_to_lineB (h : UnitaryFieldData
         rw [hh, inv_inv]
   obtain ⟨k, hk⟩ := hα
   exact false_of_odd_iterate (disjoint_L0'_L1' h hn) hmapsAB hmapsBA hxmem
-    (odd_three_pow k) (mulAut_iterate_three_pow_eq_self α hk x)
+    (three_pow_odd k) (mulAut_iterate_three_pow_eq_self α hk x)
 
 private theorem alpha_mapsTo_lineA (h : UnitaryFieldData 2 n K) (hn : Even n)
     (α : MulAut (hypSU h 2 0)) (hα : ∃ k : ℕ, α ^ (3 ^ k) = 1)
@@ -665,7 +649,7 @@ private theorem contradiction_of_alpha_maps_lineB_to_lineA (h : UnitaryFieldData
         rw [hh, inv_inv]
   obtain ⟨k, hk⟩ := hα
   exact false_of_odd_iterate (disjoint_L0'_L1' h hn).symm hmapsBA hmapsAB hxmem
-    (odd_three_pow k) (mulAut_iterate_three_pow_eq_self α hk x)
+    (three_pow_odd k) (mulAut_iterate_three_pow_eq_self α hk x)
 
 private theorem alpha_mapsTo_lineB (h : UnitaryFieldData 2 n K) (hn : Even n)
     (α : MulAut (hypSU h 2 0)) (hα : ∃ k : ℕ, α ^ (3 ^ k) = 1)
@@ -739,7 +723,7 @@ private theorem alpha_fixes_lineA (h : UnitaryFieldData 2 n K) (hn : Even n)
       rw [map_inv, hinv, inv_inv]
     obtain ⟨k, hk⟩ := hα
     exact false_of_odd_iterate hdisj hmapsA hmapsB (Set.mem_singleton x)
-      (odd_three_pow k) (mulAut_iterate_three_pow_eq_self α hk x)
+      (three_pow_odd k) (mulAut_iterate_three_pow_eq_self α hk x)
 
 private theorem alpha_fixes_lineB (h : UnitaryFieldData 2 n K) (hn : Even n)
     (α : MulAut (hypSU h 2 0)) (hα : ∃ k : ℕ, α ^ (3 ^ k) = 1)
@@ -792,7 +776,7 @@ private theorem alpha_fixes_lineB (h : UnitaryFieldData 2 n K) (hn : Even n)
       rw [map_inv, hinv, inv_inv]
     obtain ⟨k, hk⟩ := hα
     exact false_of_odd_iterate hdisj hmapsA hmapsB (Set.mem_singleton x)
-      (odd_three_pow k) (mulAut_iterate_three_pow_eq_self α hk x)
+      (three_pow_odd k) (mulAut_iterate_three_pow_eq_self α hk x)
 
 private theorem firstLine_cube {c : Kˣ} (hc : c ^ 3 = 1) :
     ∀ i, firstLine c i ^ 3 = 1 := by

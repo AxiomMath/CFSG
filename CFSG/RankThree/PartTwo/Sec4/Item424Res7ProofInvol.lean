@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -41,12 +43,6 @@ theorem IsCentInv.conj {x f : Y} (hx : IsCentInv T x) (hf : f ∈ Subgroup.norma
       _ = f * ((f⁻¹ * z * f) * x) * f⁻¹ := by rw [hx.2.2 _ hz']
       _ = z * (f * x * f⁻¹) := by group
 
-theorem conj_ne_one {f t : Y} (ht : t ≠ 1) : f * t * f⁻¹ ≠ 1 := by
-  intro h
-  apply ht
-  calc t = f⁻¹ * (f * t * f⁻¹) * f := by group
-    _ = 1 := by rw [h]; group
-
 theorem eq_mul_of_mul_mul_eq_one {x y z : Y} (hxy : x * y = y * x) (hx : x * x = 1)
     (hy : y * y = 1) (h : x * y * z = 1) : z = x * y := by
   have hz : z = (x * y)⁻¹ := eq_inv_of_mul_eq_one_right h
@@ -72,11 +68,9 @@ theorem centralizes_of_mem
       _ = (φ * s * φ⁻¹) * h := by group
   rcases hV h hh1 (hF3 h hh) s (φ * s * φ⁻¹) hs.2.1 hv.2.1 (hs.comm hv) hhs hhv with h1 | h1 | h1
   · exact absurd h1 hs1
-  · exact absurd h1 (conj_ne_one hs1)
+  · exact absurd h1 (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hs1)
   · calc φ * s = (φ * s * φ⁻¹) * φ := by group
       _ = s * φ := by rw [← h1]
-
-theorem conj_conj (a b t : Y) : a * (b * t * b⁻¹) * a⁻¹ = (a * b) * t * (a * b)⁻¹ := by group
 
 theorem norm_comm {h t : Y} (hF : h ∈ Subgroup.normalizer (T : Set Y)) (ht : IsCentInv T t)
     (h3 : h * (h * h) = 1) :
@@ -87,13 +81,13 @@ theorem norm_comm {h t : Y} (hF : h ∈ Subgroup.normalizer (T : Set Y)) (ht : I
   have hb := ht.conj hF2
   have hab := ha.mul hb
   have e2 : h * ((h * h) * t * (h * h)⁻¹) * h⁻¹ = t := by
-    rw [conj_conj, h3, one_mul, inv_one, mul_one]
+    rw [conj_id_two, h3, one_mul, inv_one, mul_one]
   have hconj : h * (t * (h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹)) * h⁻¹ =
       t * (h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹) := by
     calc h * (t * (h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹)) * h⁻¹ =
         (h * t * h⁻¹) * (h * (h * t * h⁻¹) * h⁻¹) * (h * ((h * h) * t * (h * h)⁻¹) * h⁻¹) := by
           group
-      _ = ((h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹)) * t := by rw [conj_conj, e2]
+      _ = ((h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹)) * t := by rw [conj_id_two, e2]
       _ = t * ((h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹)) := hab.comm ht
       _ = t * (h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹) := by group
   calc h * (t * (h * t * h⁻¹) * ((h * h) * t * (h * h)⁻¹)) =

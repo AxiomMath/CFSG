@@ -23,7 +23,7 @@ theorem item159R_of_h316
         Sec4.Sporadic.rank3II_4_15 KFacts.kpSz)
       (step152ExclR_of (step152ExclSL2_of_item148HJ CFSG.RankThree.PartTwo.item134_holds
         Close.closed_sec4Item4_8
-        (item148HJS14_of_wired Ronan148M.item148S14_holds))))
+        (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier))))
 
 theorem item1730_of_l3Pt_316
     (h316 : Sec19.Item316) (h310 : Sec6.Item3_10)

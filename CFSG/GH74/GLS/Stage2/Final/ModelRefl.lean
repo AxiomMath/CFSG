@@ -272,7 +272,7 @@ theorem refl_conj_uni {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
   have hσσ : ∀ x, σ (σ x) = x := unitaryInvolution_involutive hF
   have h2 : (2 : F) ≠ 0 := by
     have hF' : Nat.card F = p ^ (2 * f) := by rw [hF, ← pow_mul, mul_comm]
-    exact CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow (Fact.out : p.Prime) hp2 hF'
+    exact two_ne_zero_of_card_eq (Fact.out : p.Prime) hp2 hF'
   have hq2 : 2 ≤ p ^ f := by
     have h1' : 1 < Nat.card F := Finite.one_lt_card
     rw [hF] at h1'

@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sp
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.OmegaForms
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.U3Rank
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.U3Cube
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,15 +19,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Models CFSG.HardMathSupport.Timmesfeld.Compon
 @[expose] def ExceptionalLieCensus : Prop :=
   ∀ (X : Type) [Group X] [Finite X] (t : StatedLieTag) (p f : ℕ), LieModel X t 0 p f →
     3 ∣ Nat.card X → ThreeTwoWitness X ∨ 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)
-
-theorem one_add_one_of_card_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : (1 : K) + 1 = 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hc : CharP K 2 := charP_of_card_eq_prime_pow (f := f) (by
-    rw [← Nat.card_eq_fintype_card, hK])
-  have : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
-  simpa [one_add_one_eq_two] using this
 
 theorem lieModelCensus_of (hE : ExceptionalLieCensus) : LieModelCensus := by
   intro X _ _ t n p f hm h3

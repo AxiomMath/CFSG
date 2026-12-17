@@ -85,16 +85,6 @@ private theorem exists_conj_mul_mem_unipotentPairAut (α : MulAut (adjointGroup 
   exact ⟨c, β, ⟨hU, hV⟩, rfl⟩
 
 omit [Finite K] in
-private theorem simplePermHom_conj_eq_one {h : adjointGroup Tag.D4 K}
-    (hA : MulAut.conj h ∈ unipotentPairAut Tag.D4 K) :
-    simplePermHom Tag.D4 K ⟨MulAut.conj h, hA⟩ = 1 := by
-  obtain ⟨b, hb⟩ := exists_conj_eq_exactNormalAut_diag hA
-  refine perm_map_simple_unique (α := MulAut.conj h)
-    (fun i => (simplePerm_spec (τ := Tag.D4) (K := K) ⟨MulAut.conj h, hA⟩ i).1) (fun i => ?_)
-  rw [hb, map_simplePosSubgroup_exactNormalAut b 1 0 i]
-  rfl
-
-omit [Finite K] in
 private theorem simplePermHom_eq_of_conj_mul_eq {c c' : adjointGroup Tag.D4 K}
     {β β' : MulAut (adjointGroup Tag.D4 K)} (hβ : β ∈ unipotentPairAut Tag.D4 K)
     (hβ' : β' ∈ unipotentPairAut Tag.D4 K) (h : MulAut.conj c * β = MulAut.conj c' * β') :
@@ -111,7 +101,7 @@ private theorem simplePermHom_eq_of_conj_mul_eq {c c' : adjointGroup Tag.D4 K}
     show β' = MulAut.conj (c'⁻¹ * c) * β
     rw [map_mul, map_inv, hkey]
     group
-  rw [hsub, map_mul, simplePermHom_conj_eq_one hA, one_mul]
+  rw [hsub, map_mul, HardMathSupport.Dickson.LocalTwoBalance.Cross.simplePermHom_conj hA, one_mul]
 
 private noncomputable def graphPartFn (α : MulAut (adjointGroup Tag.D4 K)) :
     Equiv.Perm (Fin Tag.D4.rank) :=
@@ -185,7 +175,7 @@ private theorem exists_eq_conj_of_graphPart_eq_one [CharP K 2]
     rw [hα, map_mul, CFSG.HardMathSupport.Dickson.Sec6.I1431.FieldPart.fieldPart_conj,
       one_mul, hβeq, CFSG.HardMathSupport.Dickson.Sec6.I1431.FieldPart.fieldPart_normalForm] at h
     exact h
-  rw [hσ, CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero, mul_one] at hβeq
+  rw [hσ, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hβeq
   obtain ⟨d, hd⟩ : ∃ d : adjointGroup Tag.D4 K,
       exactNormalAut Tag.D4 K a 1 0 = MulAut.conj d :=
     ⟨⟨rootDiagUnit Tag.D4 a,
@@ -196,16 +186,6 @@ private theorem exists_eq_conj_of_graphPart_eq_one [CharP K 2]
   rw [hα, hβeq, hd, map_mul]
 
 end GraphPart
-
-private theorem nonempty_adjointGroup_equiv {K : Type} [Field K]
-    [Finite K] [CharP K 2] :
-    Nonempty (adjointGroup .D4 K ≃* orthElementaryGroup (quadPlus 4 K)) := by
-  obtain ⟨Φ, -⟩ := CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)
-  exact ⟨Φ.trans ((CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance.statedDerivedReindexEquiv
-    (CFSG.ComponentClassification.CatalogueBOrthogonalPointData.plusIndexEquiv 4) (quadPlus 4 K)
-    (coe_quadPlus 4 K)).symm.trans
-    (CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusBorel.plusDerivedEquiv 4 K
-      (by norm_num)))⟩
 
 private theorem card_le_mul_card_inf
     {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [CommGroup V] [Finite V]

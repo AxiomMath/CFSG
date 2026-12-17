@@ -131,7 +131,7 @@ theorem exists_reduced {P : Submodule F (Fin n → F)} (hP : Module.finrank F P 
     have hmono := Submodule.finrank_mono hle
     rw [hP, finrank_span_singleton ha0] at hmono
     omega
-  obtain ⟨b, hbP, hba⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbP, hba⟩ := not_le_iff_exists_mem_notMem.1 hnot
   set b' : Fin n → F := b - b i • a with hb'
   have hb'P : b' ∈ P := P.sub_mem hbP (P.smul_mem _ haP)
   have hb'i : b' i = 0 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.ThreeLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,13 +15,6 @@ open scoped commutatorElement
 section Kernel
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem normal_of_le_center {Z : Subgroup X} (hZ : Z ≤ center X) : Z.Normal :=
-  ⟨fun n hn g => by
-    have h := mem_center_iff.1 (hZ hn) g
-    rw [h, mul_inv_cancel_right]
-    exact hn⟩
 
 theorem conj_eq_of_mod_zpowers {d : ThreeLocalData X} {o : X}
     (h : (d.t * o * d.t⁻¹)⁻¹ * o ∈ zpowers d.r) : d.t * o * d.t⁻¹ = o := by
@@ -58,7 +53,7 @@ theorem exists_kernel (d : ThreeLocalData X) :
   set O := CFSG.oddCore X with hO
   set Z : Subgroup X := zpowers d.r with hZ
   have hZc : Z ≤ center X := zpowers_le.2 d.r_central
-  have : Z.Normal := normal_of_le_center hZc
+  have : Z.Normal := normal_of_le_center' hZc
   set ρ : X →* X ⧸ Z := QuotientGroup.mk' Z with hρ
   have hρs : Function.Surjective ρ := QuotientGroup.mk'_surjective Z
   set Ob : Subgroup (X ⧸ Z) := O.map ρ with hOb

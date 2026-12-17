@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCBTwoNaturalCentralizer
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.Quasithin.SteinbergCB
 open Module Subgroup
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem zmod_two_module_add_self (v : V) : v + v = 0 := by
-  have h : (1 + 1 : ZMod 2) = 0 := by decide
-  rw [← one_smul (ZMod 2) v, ← add_smul, h, zero_smul]
 
 theorem exists_linearEquiv_apply_eq_pair [FiniteDimensional (ZMod 2) V] {v w v' w' : V}
     (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v ≠ w) (hv' : v' ≠ 0) (hw' : w' ≠ 0) (hvw' : v' ≠ w') :
@@ -33,7 +30,7 @@ theorem exists_linearEquiv_apply_eq_pair [FiniteDimensional (ZMod 2) V] {v w v' 
       exact absurd hst hx
     · simp only [one_smul] at hst
       refine absurd ?_ hxy
-      calc x = x + (y + y) := by rw [zmod_two_module_add_self, add_zero]
+      calc x = x + (y + y) := by rw [f2_add_self, add_zero]
         _ = x + y + y := (add_assoc _ _ _).symm
         _ = y := by rw [hst, zero_add]
   have hD := hind hv hw hvw

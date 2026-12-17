@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralModel
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -33,7 +35,7 @@ theorem sd_centralizer_s (n : ℕ) (hn : 4 ≤ n) (g : SemidihedralGroup n) (hg 
   change element n hn3 i e * s n = s n * element n hn3 i e at hg
   rw [s_eq_element n hn3] at hg
   change element n hn3 i e = _ ∨ element n hn3 i e = _ ∨ element n hn3 i e = _ ∨ element n hn3 i e = _
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [element_reflection_mul, element_rotation_mul, element_eq_iff] at hg
     have h1 : twist n * i = i := by linear_combination -hg.1
     rcases (twist_fixed_iff n hn i).1 h1 with rfl | rfl
@@ -124,7 +126,7 @@ theorem sd_sq_ne_z (n : ℕ) (hn : 4 ≤ n) (M : Subgroup (SemidihedralGroup n))
   change element n hn3 i e * element n hn3 i e ≠ z n
   intro hsq
   rw [z_eq_element n hn3] at hsq
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [element_rotation_mul, element_eq_iff] at hsq
     have hi : i + i = ((half n : ℕ) : ZMod (modulus n)) := hsq.1
     have hodd : i.val % 2 = 1 := by
@@ -463,21 +465,6 @@ end SDFacts
 section QuatNormal
 
 open Subgroup CFSG QuaternionGroup
-
-theorem quat_inv_a (N : ℕ) (i : ZMod (2 * N)) : (a i : QuaternionGroup N)⁻¹ = a (-i) := rfl
-
-theorem quat_inv_xa (N : ℕ) (i : ZMod (2 * N)) : (xa i : QuaternionGroup N)⁻¹ = xa ((N : ZMod (2 * N)) + i) := rfl
-
-theorem quat_mul_ne {n : ℕ} (hn : 2 ≤ n) : (a 1 : QuaternionGroup n) * xa 0 ≠ xa 0 * a 1 := by
-  rw [a_mul_xa, xa_mul_a]
-  intro h
-  have h' : (0 : ZMod (2 * n)) - 1 = 0 + 1 := QuaternionGroup.xa.inj h
-  have h2 : ((2 : ℕ) : ZMod (2 * n)) = 0 := by
-    push_cast
-    linear_combination -h'
-  have hdvd := (ZMod.natCast_eq_zero_iff 2 (2 * n)).mp h2
-  have hle := Nat.le_of_dvd (by norm_num) hdvd
-  omega
 
 theorem index_le_two_of_xa_mem (N : ℕ) [NeZero N] (hN : 2 ≤ N) (Y : Subgroup (QuaternionGroup N))
     [Y.Normal] (j : ZMod (2 * N)) (hj : xa j ∈ Y) : Y.index ≤ 2 := by

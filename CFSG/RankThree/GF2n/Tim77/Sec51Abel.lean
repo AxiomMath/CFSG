@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec51Basic
 public import CFSG.RankThree.GF2n.Tim77.Sec46
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,11 +22,11 @@ theorem sec51_isChoice_swap [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx
   obtain ⟨g₀, hg₀⟩ := h.exists_abar_eq
   have S := h.setup
   refine ⟨⟨g₀⁻¹, ?_⟩, ⟨h.a0_ne_bot, h.a0_ne⟩, ?_⟩
-  · rw [hg₀, conjSubgroup_inv_conj_cancel]
+  · rw [hg₀, Tim78.EndHelp.conj_inv_conj]
   · intro g hg
     have e1 : conjSubgroup (g₀⁻¹ * (g * g₀)) A = conjSubgroup g₀⁻¹ (conjSubgroup g Abar) := by
       rw [conjSubgroup_mul, hg₀, ← conjSubgroup_mul g g₀ A]
-    have e2 : conjSubgroup g₀⁻¹ Abar = A := by rw [hg₀, conjSubgroup_inv_conj_cancel]
+    have e2 : conjSubgroup g₀⁻¹ Abar = A := by rw [hg₀, Tim78.EndHelp.conj_inv_conj]
     have hT : normalizerIn (conjSubgroup (g₀⁻¹ * (g * g₀)) A) A =
         conjSubgroup g₀⁻¹ (normalizerIn (conjSubgroup g Abar) Abar) := by
       have h3 := normalizerIn_conjSubgroup_t77 g₀⁻¹ (conjSubgroup g Abar) Abar
@@ -39,7 +44,7 @@ theorem sec51_isChoice_swap [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx
       intro e
       exact hne2 (conjSubgroup_inj_t77 g₀⁻¹ e)
     have hm := h.nota.choice.2.2 (g₀⁻¹ * (g * g₀)) ⟨hne1', hne2'⟩
-    rw [hT, card_conjSubgroup] at hm
+    rw [hT, Stroth80.natCard_conjSubgroup] at hm
     calc Nat.card (normalizerIn (conjSubgroup g Abar) Abar)
         ≤ Nat.card (Section3.Abar0 A Abar) := hm
       _ = Nat.card (Section3.A0 A Abar) := S.card_Lb_eq
@@ -64,9 +69,9 @@ theorem sec51_A0_le_C [Finite G] {A Abar S₀ B : Subgroup G} (_h : Sec3Ctx A Ab
     (hTr : Sec51Tr A (Section3.A0 A Abar) a) :
     Section3.A0 A Abar ≤ normalizer (conjSubgroup a Abar : Set G) := by
   intro y hy
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have hya : y * a = a * y := (hTr.comm_zero y hy).symm
-  have hyAb : conjSubgroup y Abar = Abar := conjSubgroup_eq_self_iff.mpr (Subgroup.mem_inf.mp hy).2
+  have hyAb : conjSubgroup y Abar = Abar := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_inf.mp hy).2
   rw [← conjSubgroup_mul, hya, conjSubgroup_mul, hyAb]
 
 theorem sec51_ab_ctx [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
@@ -77,20 +82,20 @@ theorem sec51_ab_ctx [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar
   have hCel : IsElemAbelian 2 (conjSubgroup a Abar) := isElemAbelian_conj hQ.elem_Ab a
   have hCTI : IsTI (conjSubgroup a Abar) := isTI_conjSubgroup hQ.ti_Ab a
   have hAbN : Abar ≤ normalizer (conjSubgroup a Abar : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => hcomm x hx y hy
+    shift_le_normalizer_of_comm fun x hx y hy => hcomm x hx y hy
   have hCN : conjSubgroup a Abar ≤ normalizer (Abar : Set G) :=
-    le_normalizer_of_comm fun y hy x hx => (hcomm x hx y hy).symm
+    shift_le_normalizer_of_comm fun y hy x hx => (hcomm x hx y hy).symm
   have hA0Ab : Section3.A0 A Abar ≤ normalizer (Abar : Set G) := fun x hx =>
     (Subgroup.mem_inf.mp hx).2
   have hA0C : Section3.A0 A Abar ≤ normalizer (conjSubgroup a Abar : Set G) :=
     sec51_A0_le_C h hTr
   have hE : IsElemAbelian 2 (Abar ⊔ conjSubgroup a Abar) := by
-    have := tim77_2_3 hCel hCTI (g := a⁻¹) (by rw [conjSubgroup_inv_conj_cancel]; exact hAbN)
-    rw [conjSubgroup_inv_conj_cancel, sup_comm] at this
+    have := tim77_2_3 hCel hCTI (g := a⁻¹) (by rw [Tim78.EndHelp.conj_inv_conj]; exact hAbN)
+    rw [Tim78.EndHelp.conj_inv_conj, sup_comm] at this
     exact this
   have hEA0 : Section3.A0 A Abar ≤
       normalizer ((Abar ⊔ conjSubgroup a Abar : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_sup (hA0Ab hy) (hA0C hy)
+    fun y hy => mem_normalizer_sup' (hA0Ab hy) (hA0C hy)
   have hT2 : IsPGroup 2 ((Abar ⊔ conjSubgroup a Abar) ⊔ Section3.A0 A Abar : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' (notation_isPGroup_two_of_le hE le_rfl)
       (notation_isPGroup_two_of_le hQ.elem hQ.L_le) hEA0
@@ -121,10 +126,10 @@ theorem sec51_ab_choice [Finite G]
     (hA0C : Section3.A0 A Abar ≤ normalizer (C : Set G)) (hAC : A ⊓ C = ⊥) :
     ∃ b' ∈ C, b' ∉ normalizer ((Abar ⊔ A : Subgroup G) : Set G) ∧
       Section3.IsSChoice Abar A S' C b' ∧ ¬ Group.IsSolvable ↥(Section3.Y Abar A b') := by
-  obtain ⟨b', hb'C, hb'N⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨b', hb'C, hb'N⟩ := not_le_iff_exists_mem_notMem.mp
     (tim77Sec35_holds G Abar A S' C h')
   have hb'1 : b' ≠ 1 := fun e => hb'N (e ▸ Subgroup.one_mem _)
-  obtain ⟨x, hx, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot h'.setup.Lb_ne_bot
+  obtain ⟨x, hx, hx1⟩ := exists_ne_one_of_ne_bot h'.setup.Lb_ne_bot
   have hxA : x ∈ A := (Subgroup.mem_inf.mp hx).1
   have hxx : x * x = 1 := by rw [← pow_two]; exact hAel.2 x hxA
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
@@ -226,7 +231,7 @@ theorem sec51_ab_not_mem [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A 
   have hQ := h.setup
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   have hβ2 : β * β = 1 := hQ.sq_Ab hβ
-  obtain ⟨a₀, ha₀, ha₀1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hQ.ne_bot
+  obtain ⟨a₀, ha₀, ha₀1⟩ := exists_ne_one_of_ne_bot hQ.ne_bot
   have ha₀A : a₀ ∈ A := hQ.L_le ha₀
   obtain ⟨hεmem, hβa₀⟩ := sec51_ab_eps h hβ ha₀
   obtain ⟨ε, hεdef⟩ : ∃ ε, ε = β * a₀ * β⁻¹ * a₀⁻¹ := ⟨_, rfl⟩
@@ -278,20 +283,20 @@ theorem sec51_ab_comm [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Aba
     ∀ α ∈ A, ∀ α' ∈ A, α * ((β * (a * β * a)) * α' * (β * (a * β * a))⁻¹) =
       ((β * (a * β * a)) * α' * (β * (a * β * a))⁻¹) * α := by
   have hQ := h.setup
-  obtain ⟨a₀, ha₀, ha₀1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hQ.ne_bot
+  obtain ⟨a₀, ha₀, ha₀1⟩ := exists_ne_one_of_ne_bot hQ.ne_bot
   obtain ⟨h₀, hh₀⟩ : ∃ h₀, h₀ = β * (a * β * a) := ⟨_, rfl⟩
   rw [← hh₀]
   have hA₁TI : IsTI (conjSubgroup h₀ A) := isTI_conjSubgroup h.hyp.ti h₀
   have hA₁el : IsElemAbelian 2 (conjSubgroup h₀ A) := isElemAbelian_conj h.hyp.elemAbelian h₀
   have hxA₁ : h₀ * a₀ * h₀⁻¹ ∈ conjSubgroup h₀ A :=
     (mem_conjSubgroup_conj_t77 h₀ a₀ A).2 (hQ.L_le ha₀)
-  have hx1 : h₀ * a₀ * h₀⁻¹ ≠ 1 := fun e => ha₀1 ((conj_eq_one_iff_t77 h₀ a₀).1 e)
+  have hx1 : h₀ * a₀ * h₀⁻¹ ≠ 1 := fun e => ha₀1 ((conj_eq_one_iff' h₀ a₀).1 e)
   have hAN : A ≤ normalizer (conjSubgroup h₀ A : Set G) := fun α hα =>
     mem_normalizer_of_commute_of_isTI hA₁TI hxA₁ hx1 (by
       rw [hh₀]
       exact sec51_ab_h0 h hTr ha2 hβ hcomm ha₀ hα)
   have hcomm' := sec51_comm_of_le_normalizer hA₁el hA₁TI
-    ⟨h₀⁻¹, (conjSubgroup_inv_conj_cancel h₀ A).symm⟩ hAN
+    ⟨h₀⁻¹, (Tim78.EndHelp.conj_inv_conj h₀ A).symm⟩ hAN
   intro α hα α' hα'
   exact (hcomm' _ ((mem_conjSubgroup_conj_t77 h₀ α' A).2 hα') α hα).symm
 
@@ -315,7 +320,7 @@ theorem sec51_ab_PC [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar 
     (hTr : Sec51Tr A (Section3.A0 A Abar) a) :
     ∃ M : Subgroup G, Prop24Setup A (conjSubgroup a Abar) (Section3.A0 A Abar)
       (conjSubgroup a (Section3.Abar0 A Abar)) M := by
-  have hAN : conjSubgroup a A = A := conjSubgroup_eq_self_iff.mpr hTr.mem_normalizer
+  have hAN : conjSubgroup a A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hTr.mem_normalizer
   have hA0 : conjSubgroup a (Section3.A0 A Abar) = Section3.A0 A Abar := by
     ext x
     rw [mem_conjSubgroup]
@@ -494,7 +499,7 @@ theorem sec51_abelian_contra [Finite G]
   have hCel : IsElemAbelian 2 (conjSubgroup a Abar) := isElemAbelian_conj hQ.elem_Ab a
   have hAC : A ⊓ conjSubgroup a Abar = ⊥ := sec51_A_inf_C h haN
   have hCN : conjSubgroup a Abar ≤ normalizer (Abar : Set G) :=
-    le_normalizer_of_comm fun y hy x hx => (hcomm x hx y hy).symm
+    shift_le_normalizer_of_comm fun y hy x hx => (hcomm x hx y hy).symm
   obtain ⟨b', hb'C, hb'N, hs, hsolv⟩ :=
     sec51_ab_choice h' hq' hCel h.hyp.elemAbelian (sec51_A0_le_C h hTr) hAC
   obtain ⟨β, hβdef⟩ : ∃ β, β = a * b' * a := ⟨_, rfl⟩
@@ -511,8 +516,8 @@ theorem sec51_abelian_contra [Finite G]
     have hb'A : b' ∈ normalizer (A : Set G) := by
       rw [← hb'eq]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ haN hβ) haN
-    exact mem_normalizer_sup (hCN hb'C) hb'A
-  obtain ⟨α, hαA, hαA0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQ.L_le hQ.ne)
+    exact mem_normalizer_sup' (hCN hb'C) hb'A
+  obtain ⟨α, hαA, hαA0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hQ.L_le hQ.ne)
   obtain ⟨hb'Y, hαD, hβD, hb'D⟩ := sec51_ab_D h hTr ha2 hβĀ hβN hαA hαA0
   rw [hb'eq] at hb'Y hαD hβD hb'D
   have hAY : A ≤ Section3.Y Abar A b' := le_sup_right.trans le_sup_left

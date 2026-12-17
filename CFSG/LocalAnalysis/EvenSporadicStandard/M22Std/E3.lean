@@ -17,7 +17,7 @@ open CFSG.EvenSporadicStandard.M23Std
 theorem eight_dvd_card_centralizer_of_sq {A : Type*} [Group A]
     (e : A ≃* alternatingGroup (Fin 6)) {a : A} (ha : a * a = 1) :
     8 ∣ Nat.card (centralizer ({a} : Set A)) := by
-  have h := of_decide_eq_true (Certificates.certificate24784 : a6CentCheck = true)
+  have h := of_decide_eq_true (CertificateChecks.Batch24784.a6CentCheck_0 : a6CentCheck = true)
   have h1 := h (e a) (by rw [← map_mul, ha, map_one])
   have : Nat.card (centralizer ({a} : Set A)) =
       Fintype.card {b : alternatingGroup (Fin 6) // e a * b = b * e a} := by

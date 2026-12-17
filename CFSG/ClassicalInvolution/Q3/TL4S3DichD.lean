@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4S3DichC
 public import CFSG.ClassicalInvolution.AschTight.S19GD4Aut
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -64,7 +65,7 @@ theorem invDich_twistedD4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e : ℕ} (he
   · have hi' : i = ng 0 := Fin.ext h0
     subst hi'
     rw [ModelFacts.rankOne_long_eq_range hσ3] at hL₀
-    obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one hoddF
+    obtain ⟨a, b, hab⟩ := exists_sq_add_sq_neg_one' hoddF
     exact mem_of_centralizes_sylow hoddF hab (slLong _ hσ3) (slLong_injective hσ3)
       (fun c hc => linAct_of_centralizes_long hσ3 hK1
         (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hoddF) hC₀ hgF hc)
@@ -72,7 +73,7 @@ theorem invDich_twistedD4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e : ℕ} (he
   · have hi' : i = ng 1 := Fin.ext h1
     subst hi'
     rw [ModelFacts.rankOne_short_eq_range hσ3] at hL₀
-    obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one hoddK
+    obtain ⟨a, b, hab⟩ := exists_sq_add_sq_neg_one' hoddK
     exact mem_of_centralizes_sylow hoddK hab (slShort _ hσ3) (slShort_injective hσ3)
       (fun c hc => linAct_of_centralizes_short hσ3 hK1
         (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hoddK) hC₀ hgF hc)

@@ -31,7 +31,7 @@ theorem r16_67aGap_holds (D : Data G) (hBP : Small.K67BPrimeOne) : R16_67aGap D 
       exact Subgroup.mem_zpowers z
     exact hzm.1.1
   have hVH : V ≤ centralizer ({z} : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_singleton_iff.2 (Small.comm_of_isElemAbelian hV hv hzV)
+    Subgroup.mem_centralizer_singleton_iff.2 (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv hzV)
   have hnot := hc.not_centralizer_le hg' hz
   have hrank := s1667_pRank_centralizer D hSg h1219 h61 h1217 hS hs h0 hzV hz2 hnot
   have hse := s1667_isStronglyPEmbedded D hSg h1219 h1217 hS hs h0 hzV hnot
@@ -82,7 +82,7 @@ theorem r16_67aNeGap_holds (D : Data G) (hBP : Small.K67BPrimeOne) (hIII : Small
     rw [h, orderOf_one] at hz2
     omega
   have hVH : V ≤ centralizer ({z} : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_singleton_iff.2 (Small.comm_of_isElemAbelian hV hv hzV)
+    Subgroup.mem_centralizer_singleton_iff.2 (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv hzV)
   have hnot := hc.not_centralizer_le hg' hz
   have hrank := s1667ne_pRank_centralizer D hSg h1219 h21 h61 hS hsit hzV hz2 hnot
   have hse := s1667ne_isStronglyPEmbedded D hSg h1219 h21 hS hsit hzV hz1 hnot
@@ -97,7 +97,7 @@ theorem r16_67aNeGap_holds (D : Data G) (hBP : Small.K67BPrimeOne) (hIII : Small
   have hcV := hc.commutator_mem_V₀ hzV hz1 hnot hcM hc3' hcz
   have hcard₀ : Nat.card V₀ ≤ 4 :=
     Small.card_le_four_of_mSub_le_two
-      (IsElemAbelian.isPGroup (Small.isElemAbelian_of_le hV hc.V₀_le))
+      (IsElemAbelian.isPGroup (RankThreeTheoremC.a7r_isElemAbelian_of_le hV hc.V₀_le))
       hS.setting.hyp16.small
   have hL := Small.loc67_of_amb D.standing.kProper D.standing.charTwo D.standing.simple
     D.standing.nonab hz2 hV hzV hc.V₀_le hc.card_V hcard₀ hc.normalizer_eq hc.le_normalizer₀

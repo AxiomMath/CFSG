@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.GL2NonsplitTranspor
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Small
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankClsIndex
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,15 +66,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem commutator_zpowers_eq_bot {D : Subgroup G} {t : G} (h : ∀ d ∈ D, d * t = t * d) :
-    ⁅D, Subgroup.zpowers t⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro d hd
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  exact ((show Commute t d from (h d hd).symm).zpow_left k).eq
-
 theorem not_mem_of_orderOf_three {D : Subgroup G} (hD : IsPGroup 2 D) {s : G} (hs : orderOf s = 3)
     (hsD : s ∈ D) : False := by
   obtain ⟨k, hk⟩ := hD ⟨s, hsD⟩
@@ -95,7 +90,7 @@ theorem not_inv_of_mem {D : Subgroup G} (hD : IsPGroup 2 D) {t : G} (ht : orderO
 theorem commutator_eq_bot_of_commute_or_inv {I D : Subgroup G} (hDI : D ≤ I) (hD : IsPGroup 2 D)
     {t : G} (ht : orderOf t = 3) (htD : t ∈ Subgroup.normalizer (D : Set G))
     (h : ∀ y ∈ I, y * t = t * y ∨ y * t * y⁻¹ = t⁻¹) : ⁅D, Subgroup.zpowers t⁆ = ⊥ := by
-  refine commutator_zpowers_eq_bot fun d hd => ?_
+  refine commutator_zpowers_eq_bot_of_commute fun d hd => ?_
   rcases h d (hDI hd) with h1 | h1
   · exact h1
   · exact (not_inv_of_mem hD ht htD hd h1).elim
@@ -115,7 +110,7 @@ theorem dihedral_commute_or_inv {z : ℕ} (x y : DihedralGroup z) (hx : orderOf 
 theorem commutator_eq_bot_of_card_le_two [Finite G] {D : Subgroup G} (hD : Nat.card D ≤ 2) {t : G}
     (htD : t ∈ Subgroup.normalizer (D : Set G)) : ⁅D, Subgroup.zpowers t⁆ = ⊥ := by
   classical
-  refine commutator_zpowers_eq_bot fun d hd => ?_
+  refine commutator_zpowers_eq_bot_of_commute fun d hd => ?_
   have hd' : t * d * t⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp htD _).mp hd
   by_contra hne
   have hne' : t * d * t⁻¹ ≠ d := fun h => hne (by
@@ -195,27 +190,12 @@ open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound CFSG.AGLEmbeddingD2.McLaughlin.OddI
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
 
-theorem three_ne_zero_of_card (hF : Nat.card F = p ^ f) (hp3 : p ≠ 3) : (3 : F) ≠ 0 := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  intro h
-  have hc : ringChar F ∣ 3 := by
-    have : ((3 : ℕ) : F) = 0 := by exact_mod_cast h
-    exact (CharP.cast_eq_zero_iff F (ringChar F) 3).mp this
-  obtain ⟨n, hpr, hcard⟩ := FiniteField.card F (ringChar F)
-  have h3 : ringChar F = 3 := (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_three).mp hc
-  have h3F : 3 ∣ p ^ f := by
-    rw [← hF, Nat.card_eq_fintype_card, hcard, h3]
-    exact dvd_pow_self 3 n.ne_zero
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three (Fact.out : p.Prime)).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3F)).symm
-
 theorem exists_inv_psl2 (hF : Nat.card F = p ^ f) (hp3 : p ≠ 3)
     {t : PSL2MatrixGroup F} (ht : orderOf t = 3) : ∃ w, w * t * w⁻¹ = t⁻¹ := by
   classical
   let : Fintype F := Fintype.ofFinite F
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨s, hsdet, hs⟩ := exists_inverting_det_one (three_ne_zero_of_card hF hp3)
+  obtain ⟨s, hsdet, hs⟩ := exists_inverting_det_one (three_ne_zero_of_card_eq hF hp3)
   set s' : Matrix.SpecialLinearGroup (Fin 2) F := ⟨s, hsdet⟩ with hs'def
   have hss : Matrix.SpecialLinearGroup.toGL s' = s := Units.ext rfl
   have hs' : s' * cSL * s'⁻¹ = cSL⁻¹ := by
@@ -247,13 +227,6 @@ theorem nonempty_projSL_of_card_seven (h7 : Nat.card F = 7) :
   refine CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.nonempty_projSL_three_two_of_psl_two_seven
     ⟨⟨Nat.prime_seven, le_rfl, by decide⟩, F, inferInstance, inferInstance, by rw [h7]; norm_num,
       ⟨CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩
-
-theorem alternating_four_no_inv :
-    ∀ a b : alternatingGroup (Fin 4), a ^ 3 = 1 → a ≠ 1 → b * a * b⁻¹ ≠ a⁻¹ := by
-  decide
-
-theorem perm_four_pow : ∀ g : Equiv.Perm (Fin 4), g ^ 3 = 1 ∨ g ^ 4 = 1 := by
-  decide
 
 theorem card_le_two_of_dvd_six {G : Type} [Group G] [Finite G] {D I : Subgroup G} (hDI : D ≤ I)
     (hD : IsPGroup 2 D) (hI : Nat.card I ∣ 6) : Nat.card D ≤ 2 := by
@@ -288,7 +261,7 @@ theorem starCore_psl2 (hF : Nat.card F = p ^ f) (hp3 : p ≠ 3) :
   obtain ⟨x, hxo, hxc⟩ := OvergroupConj.exists_conj_mem_centralizer hcyc hA (t := t0) (ht0 ▸ hz3)
   have hxI : x ∈ I := hI (Subgroup.centralizer_le_normalizer _ hxc)
   have hxo' : orderOf (⟨x, hxI⟩ : I) = z := by rw [Subgroup.orderOf_mk, hxo, ht0]
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hq1 : 2 ≤ Nat.card F := Finite.one_lt_card
   have hzq : Nat.card F ≤ 2 * z + 1 := by
     have : z * g ≤ z * 2 := Nat.mul_le_mul_left z hg2
@@ -443,7 +416,7 @@ theorem starL2_proved : StarL2 := by
   obtain ⟨d1, hv⟩ := d
   simp only at hd
   subst hd
-  have hmodel := CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.statedClassical_of_lieModel
+  have hmodel := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero
     (by omega) (CFSG.Models.lieModel_A 1 q hv e2)
   obtain ⟨-, F, instF, instFin, hF, ⟨eF⟩⟩ := hmodel
   have : Fact q.p.Prime := ⟨q.prime_p⟩

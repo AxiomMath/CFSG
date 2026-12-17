@@ -64,10 +64,10 @@ theorem matOfN_eq_iff (ψ : V ≃ₗ[ZMod 2] V) (γ : GL (Fin n) (ZMod 2)) :
     rw [matOfN_mulVec]
   · intro h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, matOfN_mulVec', h, LinearEquiv.apply_symm_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, matOfN_mulVec', h, LinearEquiv.apply_symm_apply]
 
 theorem matOfN_injective : Function.Injective (matOfN e) := by
   intro ψ χ h
@@ -141,8 +141,10 @@ end Img
     (Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (c : Matrix (Fin n) (Fin n) (ZMod 2)))
     (Matrix.toLin' ((c⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)))
-    (by rw [← Matrix.toLin'_mul, Units.mul_inv, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, Units.inv_mul, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Units.mul_inv,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Units.inv_mul,
+      Matrix.mulVecLin_one])
 
 theorem linOfN_apply (c : GL (Fin n) (ZMod 2)) (x : Fin n → ZMod 2) :
     linOfN c x = (c : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec x := rfl

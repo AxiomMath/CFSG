@@ -141,7 +141,7 @@ theorem tri_torus_exponent {m : ModGL TwistTag.D4.tag L}
     have h2 : rootChar a (((U ^ k - 1) * X) *ᵥ v) = 1 := by
       rw [← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec, rootChar_sub, ← hrel,
         mul_inv_cancel]
-    rw [hX, Matrix.smul_mulVec, Matrix.one_mulVec, CFSG.LieType.Chevalley.rootChar_zsmul,
+    rw [hX, Matrix.smul_mulVec, Matrix.one_mulVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       zpow_natCast] at h2
     exact h2
   intro i

@@ -11,6 +11,11 @@ import CFSG.RankThree.PartTwo.Sec21.FF81HoltHyp4
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 @[expose] public section
 
@@ -21,24 +26,6 @@ open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.Open (IsElemAbelian)
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L : Subgroup G}
-
-omit [Finite G] in
-theorem eq_or_eq_inv_of_mem_zpowers {x : G} (hb : orderOf b = 3) (hx : x ∈ Subgroup.zpowers b)
-    (hx1 : x ≠ 1) : x = b ∨ x = b⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hb] at hx1 ⊢
-  have : (k % ((3 : ℕ) : ℤ)) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases this with h0 | h0 | h0 <;> rw [h0] at hx1 ⊢
-  · exact absurd (zpow_zero b) hx1
-  · left; exact zpow_one b
-  · right
-    have hb3 : b ^ 3 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hb3])
-
-theorem mem_nor_of_gen {S : Set G} {n : G} (h : ∀ x ∈ S, n * x * n⁻¹ ∈ Subgroup.closure S) :
-    n ∈ Nor (Subgroup.closure S) :=
-  Subgroup.mem_normalizer_fintype fun _ hw => conj_mem_of_closure h hw
 
 omit [Finite G] in
 theorem conj_eq_inv_of_closure {S : Set G} {i : G}
@@ -72,7 +59,7 @@ theorem FF81Hyp.isElemAb_B (h : FF81Hyp b L)
   have hB₁ab : IsElemAbelian 3 B₁ :=
     CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr hE.1
   have hab : IsElemAbelian 3 (Subgroup.zpowers b ⊔ B₁) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers h.b_cube) hB₁ab
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.b_cube) hB₁ab
       (fun x hx y hy => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         exact (comm_zpow_of_mem_cen (h.hLC (hB₁L hy)) k).symm)
@@ -96,7 +83,7 @@ theorem FF81Hyp.odd_cenS (h : FF81Hyp b L) (hTF : KF_Sp6TorusFree)
   have ht2 : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe, ht]
   have htC : (t : G) ∈ Cen b :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp t.2 b hbB).symm
-  refine h.no_e81_local hTF hrk hBC (comm_of_isElemAb hB)
+  refine h.no_e81_local hTF hrk hBC (S59.comm_elemAb hB)
     (fun x hx => pow_three_eq_one_of_isElemAb hB hx) (by rw [hB.2]; norm_num)
     (T := Subgroup.zpowers (t : G)) (Subgroup.zpowers_le.mpr htC)
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one]))
@@ -179,7 +166,7 @@ theorem FF81Hyp.closure_involutions (h : FF81Hyp b L) :
   have hn : (K.subgroupOf L).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact conj_mem_of_closure (hS g g.2) hn⟩
+    exact StandardType.GGFF.Setting.conj_mem_closure (hS g g.2) hn⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 2 (by rw [h.card_L]; norm_num)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf L) with h0 | h0
@@ -231,7 +218,7 @@ theorem FF81Hyp.mem_nor_L (h : FF81Hyp b L) (hDodd : Odd (Nat.card ↥(Cen b ⊓
     rw [hyd, hd1, mul_one]; exact hlL
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   rw [← h.closure_involutions] at hx ⊢
-  exact conj_mem_of_closure (fun z hz => by rw [h.closure_involutions]; exact key z hz) hx
+  exact StandardType.GGFF.Setting.conj_mem_closure (fun z hz => by rw [h.closure_involutions]; exact key z hz) hx
 
 theorem FF81Hyp.cube_of_mem_zpowers (h : FF81Hyp b L) {x : G} (hx : x ∈ Subgroup.zpowers b) :
     x ^ 3 = 1 := by
@@ -245,7 +232,7 @@ theorem FF81Hyp.eq_sup_of_e81 (h : FF81Hyp b L)
     {E : Subgroup G} (hEC : E ≤ Cen b) (hE : IsElemAb 3 4 E) :
     E = (E ⊓ L) ⊔ Subgroup.zpowers b := by
   have hE81 : Nat.card E = 81 := by rw [hE.2]; norm_num
-  obtain ⟨hbE, hEL⟩ := (h.card_elem_le hrk hEC (comm_of_isElemAb hE)
+  obtain ⟨hbE, hEL⟩ := (h.card_elem_le hrk hEC (S59.comm_elemAb hE)
     (fun x hx => pow_three_eq_one_of_isElemAb hE hx)).2 hE81
   have hle : (E ⊓ L) ⊔ Subgroup.zpowers b ≤ E := sup_le inf_le_left (Subgroup.zpowers_le.mpr hbE)
   have hinf : (E ⊓ L) ⊓ Subgroup.zpowers b = ⊥ := eq_bot_iff.mpr fun x hx => by
@@ -264,9 +251,9 @@ theorem FF81Hyp.e81_unique (h : FF81Hyp b L)
     (h2 : E₂ ≤ Q) (e1 : IsElemAb 3 4 E₁) (e2 : IsElemAb 3 4 E₂) : E₁ = E₂ := by
   have key : ∀ E, E ≤ Q → IsElemAb 3 4 E → IsElemAb 3 3 (E ⊓ L) := fun E hEQ hE => by
     have hE81 : Nat.card E = 81 := by rw [hE.2]; norm_num
-    obtain ⟨-, hEL⟩ := (h.card_elem_le hrk (hEQ.trans hQC) (comm_of_isElemAb hE)
+    obtain ⟨-, hEL⟩ := (h.card_elem_le hrk (hEQ.trans hQC) (S59.comm_elemAb hE)
       (fun x hx => pow_three_eq_one_of_isElemAb hE hx)).2 hE81
-    exact ⟨CFSG.IsElementaryAbelian.of_forall (fun x hx y hy => comm_of_isElemAb hE x hx.1 y hy.1)
+    exact ⟨CFSG.IsElementaryAbelian.of_forall (fun x hx y hy => S59.comm_elemAb hE x hx.1 y hy.1)
       (fun x hx => pow_three_eq_one_of_isElemAb hE hx.1), by rw [hEL]; norm_num⟩
   have heq := huniq (Q ⊓ L) inf_le_right (hQ.to_le inf_le_left) (E₁ ⊓ L) (E₂ ⊓ L)
     (inf_le_inf_right L h1) (inf_le_inf_right L h2) (key E₁ h1 e1) (key E₂ h2 e2)
@@ -279,12 +266,12 @@ theorem FF81Hyp.fusion (h : FF81Hyp b L)
       IsElemAb 3 3 E₁ → IsElemAb 3 3 E₂ → E₁ = E₂)
     {B : Subgroup G} (hBC : B ≤ Cen b) (hB : IsElemAb 3 4 B) {g : G}
     (hg : g * b * g⁻¹ ∈ B) : ∃ n ∈ Nor B, n * b * n⁻¹ = g * b * g⁻¹ := by
-  have hcomm := comm_of_isElemAb hB
+  have hcomm := S59.comm_elemAb hB
   have hA : conjBy g⁻¹ B ≤ Cen b := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hxβ : x * (g * b * g⁻¹) = (g * b * g⁻¹) * x := hcomm x hx _ hg
-    have := conj_commute (a := g⁻¹) hxβ
+    have := conj_commute (g := g⁻¹) hxβ
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rwa [show g⁻¹ * (g * b * g⁻¹) * g⁻¹⁻¹ = b by group] at this
   obtain ⟨c, hc, hcA⟩ := exists_conjBy_eq_of_unique (Y := Cen b) (H := Cen b)
@@ -312,8 +299,8 @@ theorem FF81Hyp.exists_move (h : FF81Hyp b L)
   change conjBy g⁻¹ (Subgroup.zpowers b) ≤ Cen b at hle
   change conjBy g⁻¹ (Subgroup.zpowers b) ≠ Subgroup.zpowers b at hne
   have hβcard : Nat.card (Subgroup.zpowers (g⁻¹ * b * g⁻¹⁻¹)) = 3 := by
-    rw [← conjBy_zpowers, card_conjBy, h.card_zpowers]
-  rw [conjBy_zpowers] at hle hne
+    rw [← S36.conjBy_zp, L41.card_conjBy, h.card_zpowers]
+  rw [S36.conjBy_zp] at hle hne
   have hβ3 : (g⁻¹ * b * g⁻¹⁻¹) ^ 3 = 1 := by rw [conj_pow, h.b_cube]; group
   set β := g⁻¹ * b * g⁻¹⁻¹ with hβ
   have hβC : β ∈ Cen b := hle (Subgroup.mem_zpowers β)
@@ -452,10 +439,10 @@ theorem FF81Hyp.stab (h : FF81Hyp b L) (hDodd : Odd (Nat.card ↥(Cen b ⊓ CenS
     n * b * n⁻¹ ∈ ({b, b⁻¹} : Set G) ∧ ∀ x ∈ ({b₁, b₂, b₃} : Set G),
       n * x * n⁻¹ ∈ ({b₁, b₁⁻¹, b₂, b₂⁻¹, b₃, b₃⁻¹} : Set G) := by
   have hmem : n * b * n⁻¹ ∈ Subgroup.zpowers b := by
-    rw [← hnb, conjBy_zpowers]; exact Subgroup.mem_zpowers _
+    rw [← hnb, S36.conjBy_zp]; exact Subgroup.mem_zpowers _
   have hne : n * b * n⁻¹ ≠ 1 := fun h1 => h.b_ne_one (by
     rw [show b = n⁻¹ * (n * b * n⁻¹) * n by group, h1]; group)
-  have hcase := eq_or_eq_inv_of_mem_zpowers h.ord hmem hne
+  have hcase := eq_or_eq_inv_of_orderOf_three h.ord hmem hne
   refine ⟨?_, fun x hx => ?_⟩
   · rcases hcase with h1 | h1 <;> rw [h1]
     · exact Set.mem_insert _ _
@@ -465,7 +452,7 @@ theorem FF81Hyp.stab (h : FF81Hyp b L) (hDodd : Odd (Nat.card ↥(Cen b ⊓ CenS
   have hlN : l ∈ Nor (Subgroup.closure ({b₁, b₂, b₃} : Set G)) :=
     Subgroup.mem_normalizer_fintype fun y hy => by
       rw [← hl y (hB₁L hy)]
-      exact le_of_selfcen (comm_of_isElemAb hB) hB₁B hself
+      exact le_of_selfcen (S59.comm_elemAb hB) hB₁B hself
         ((Subgroup.mem_normalizer_iff.mp hn y).mp (hB₁B hy))
         ((Subgroup.mem_normalizer_iff.mp hnL y).mp (hB₁L hy))
   rw [hl x (hB₁L (Subgroup.subset_closure hx))]
@@ -517,7 +504,7 @@ theorem ff81_3_2 (hTF : KF_Sp6TorusFree) (hT : KF_Sp6Torus) : FF81_3_2 := by
     rw [show (m * g₀) * b * (m * g₀)⁻¹ = m * (g₀ * b * g₀⁻¹) * m⁻¹ by group]; exact hmx
   obtain ⟨nm, hnm, hnmb⟩ := h.fusion hrk huniq hBC hB4 (hB₁B hx)
   have hiinv : ∀ x ∈ B₁, i * x * i⁻¹ = x⁻¹ := fun x hx =>
-    conj_eq_inv_of_closure (comm_of_isElemAb hE)
+    conj_eq_inv_of_closure (S59.comm_elemAb hE)
       (by rintro y (rfl | rfl | rfl); exacts [hi1, hi2, hi3]) hx
   set k := m * g₀ with hk
   set g := k⁻¹ * i * k with hg
@@ -537,7 +524,7 @@ theorem ff81_3_2 (hTF : KF_Sp6TorusFree) (hT : KF_Sp6Torus) : FF81_3_2 := by
   have hLnor : ∀ n ∈ L, (∀ y ∈ ({b₁, b₂, b₃} : Set G), n * y * n⁻¹ ∈ B) → n ∈ Nor B := by
     intro n hn hy
     rw [hBdef]
-    refine mem_nor_of_gen fun y hy' => ?_
+    refine StandardType.GGFF.mem_nor_of_closure fun y hy' => ?_
     rw [← hBdef]
     rcases hy' with rfl | hy'
     · rw [h.conj_b hn]; exact hbB
@@ -548,7 +535,7 @@ theorem ff81_3_2 (hTF : KF_Sp6TorusFree) (hT : KF_Sp6Torus) : FF81_3_2 := by
       ⟨n₂, hLnor n₂ hn₂L ?_, h.conj_b hn₂L, n₂1, n₂2, n₂3⟩,
       ⟨n₃, hLnor n₃ hn₃L ?_, h.conj_b hn₃L, n₃1, n₃2, n₃3⟩⟩
     · rw [hBdef]
-      refine mem_nor_of_gen fun y hy' => ?_
+      refine StandardType.GGFF.mem_nor_of_closure fun y hy' => ?_
       rw [← hBdef]
       rcases hy' with rfl | rfl | rfl | rfl
       · rw [htb]; exact B.inv_mem hbB
@@ -584,8 +571,8 @@ theorem ff81_3_2 (hTF : KF_Sp6TorusFree) (hT : KF_Sp6Torus) : FF81_3_2 := by
       cenOdd := hcenOdd
       meet := ⟨nm, hnm, by rw [hnmb]; exact hx⟩ }⟩
   rintro D ⟨hDB', g', rfl⟩
-  have hg' : g' * b * g'⁻¹ ∈ B := hDB' (by rw [conjBy_zpowers]; exact Subgroup.mem_zpowers _)
+  have hg' : g' * b * g'⁻¹ ∈ B := hDB' (by rw [S36.conjBy_zp]; exact Subgroup.mem_zpowers _)
   obtain ⟨n, hn, hnb⟩ := h.fusion hrk huniq hBC hB4 hg'
-  exact ⟨n, hn, by rw [conjBy_zpowers, conjBy_zpowers, hnb]⟩
+  exact ⟨n, hn, by rw [S36.conjBy_zp, S36.conjBy_zp, hnb]⟩
 
 end CFSG.RankThree.PartTwo.Sec21.FF81

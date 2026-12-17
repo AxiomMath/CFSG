@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S3.SL3Pair
 public import CFSG.GH74.Generic.S3.L3Out
 public import CFSG.GH74.Generic.S3.Rank5
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -212,7 +213,7 @@ theorem b_S3_J_in_Iw : B_S3_J_in_Iw := by
     have := C.w_inv
     rw [h, orderOf_one] at this
     omega
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_pow C.prime.1 C.prime.2.1 hF
+  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card C.prime.1 C.prime.2.1 hF
   obtain ⟨hZ, hQ'⟩ := sl2_facts hF2 (Classical.choice hJ.iso) hJ.mem (fun j hj => (hJ.commute j hj).2)
     he.2
   exact le_of_perfect_normalizing C.odd_w hPI hJN hJ.isQuasisimple hrk hconf.setup.w_sq hw1

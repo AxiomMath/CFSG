@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L2Card
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SecXProved
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoCent
 public import CFSG.GH74.GLS.C3.Layer1.Th2A7Rigid
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -74,8 +77,8 @@ theorem surjective_centralizer_to_Jbar {z : G} {J : Subgroup G} (hz2 : z * z = 1
       have h1 := hcomm ((j : G)⁻¹) (J.inv_mem j.2)
       rw [commutatorElement_def, inv_inv] at h1
       simpa [mul_assoc] using h1
-  obtain ⟨n, hn, hfix⟩ := L52Two.exists_fixed_mem_coset_of_odd hzp hNodd hEN hx
-  have hnJ : n ∈ J := TwoThin.pPrimeCoreOf_le J hn
+  obtain ⟨n, hn, hfix⟩ := exists_fixed_mem_coset_of_odd hzp hNodd hEN hx
+  have hnJ : n ∈ J := Bender.Thm2.L128.pPrimeCoreOf_le J hn
   have hjn : (j : G) * n ∈ J := J.mul_mem j.2 hnJ
   have hjnc : (j : G) * n ∈ centralizer ({z} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -139,12 +142,12 @@ theorem not_A7_of_datumPlusPsp4 {z x : G} {q : ℕ} {S : Subgroup G}
   have hz2 : z * z = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hC.z_central.1, pow_two] at this
-  have hJC : Jx x ≤ centralizer ({x} : Set G) := P34.Jx_le_centralizer x
+  have hJC : Jx x ≤ centralizer ({x} : Set G) := Prop28.Jx_le_cen x
   have hUJ : IsSylowOf 2 U (Jx x) := by
     have h := hC.T_syl.inf_of_le_normalizer hJC (fun c hc => S45.mem_normalizer_Jx hc)
     rwa [hEx.T_inf_J] at h
   have hJbar : Nat.card (↥(Jx x) ⧸ pPrimeCore 2 ↥(Jx x)) = 2520 := by
-    rw [Nat.card_congr e.toEquiv]; exact Th2.A7Inv.card_A7
+    rw [Nat.card_congr e.toEquiv]; exact card_alt7
   have h8J : 2 ^ 3 ∣ Nat.card ↥(Jx x) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥(Jx x)), hJbar]
     exact Dvd.dvd.mul_right (by norm_num) _
@@ -208,7 +211,7 @@ theorem not_A7_of_datumPlusPsp4 {z x : G} {q : ℕ} {S : Subgroup G}
   have hsec : IsSection (alternatingGroup (Fin 7)) ↥(Cen z) :=
     IsSection.of_le_le (inf_le_right : Jx x ⊓ centralizer ({z} : Set G) ≤ Cen z) hsec1
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by norm_num)
-  exact not_isL2_alt7 (kindFactor_of_section_C hctx Th2.A7Inv.not_isSolvable_A7 hsec)
+  exact not_isL2_alt7 (kindFactor_of_section_C hctx RankThree.PartTwo.Sec14.Ronan148K.not_isSolvable_alt_seven hsec)
 
 theorem psp4NotA7_proved : Psp4NotA7 :=
   fun _ _ _ _ _ hctx _ _ hDP => not_A7_of_datumPlusPsp4 hctx hDP

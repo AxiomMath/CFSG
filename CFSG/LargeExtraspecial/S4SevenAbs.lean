@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4SevenA
 public import CFSG.LargeExtraspecial.S4SevenInput
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,13 +16,6 @@ open Subgroup
 universe u
 
 variable {O : Type u} [Group O] [Finite O] {R N N0 L : Subgroup O}
-
-omit [Finite O] in
-theorem normal_subgroupOf_of_conj (hN0 : ∀ r ∈ R, ∀ x ∈ N0, r * x * r⁻¹ ∈ N0) :
-    (N0.subgroupOf R).Normal :=
-  ⟨fun x hx r => by
-    rw [mem_subgroupOf] at hx ⊢
-    exact hN0 r r.2 x hx⟩
 
 section Quotient
 
@@ -159,7 +153,7 @@ theorem eq_of_centralExtInput (hCE : CentralExtInput.{u}) (hN0N : N0 ≤ N) (hNR
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     rw [hπ] at hq
     have hxN := hnorm x hq
-    refine mem_normalizer_of_conj_le fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective e
     obtain ⟨l, hl, hly⟩ := (mk_mem_imgL_iff hN0R y).mp he
     rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,

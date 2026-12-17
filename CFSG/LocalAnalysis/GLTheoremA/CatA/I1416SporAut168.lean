@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAutSylow
 public import CFSG.LocalAnalysis.GLTheoremA.S8.I2014Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +20,7 @@ theorem sylow7_facts_168 [IsSimpleGroup T] (hT : Nat.card T = 168) :
     intro P
     rw [P.card_eq_multiplicity, hT, show (168 : ℕ) = 7 ^ 1 * 24 by norm_num,
       Nat.factorization_mul_apply_of_coprime (by norm_num), Nat.factorization_pow,
-      Finsupp.smul_apply, Nat.Prime.factorization_self (by norm_num),
+      smul_apply, Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 7 ∣ 24 by norm_num)]
     norm_num
   have hPn : ∀ P : Sylow 7 T, Subgroup.normalizer ((P : Subgroup T) : Set T) ≠ ⊤ := by
@@ -96,7 +97,7 @@ theorem not_sq_three_dvd_card_mulAut_of_card_168 [IsSimpleGroup T]
             Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [Nat.card_zpowers, hgo, h])
           exact hn ((heq ▸ inf_le_right : Subgroup.zpowers g ≤ (Q : Subgroup T))
             (Subgroup.mem_zpowers g))
-      have hc := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.card_sup_of_inf_bot hN hb
+      have hc := card_sup_mul hN hb
       rw [Nat.card_zpowers, hgo, hQ7] at hc
       have hd := Subgroup.card_subgroup_dvd_card (Subgroup.zpowers g ⊔ (Q : Subgroup T))
       rw [hc, hT] at hd

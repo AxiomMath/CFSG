@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddMod4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -74,12 +75,6 @@ variable (hF : Nat.card F = (p ^ f) ^ 2) {ω : Fˣ} (hω : orderOf ω = 3) (hq3 
 
 omit [Finite F] in
 include hω in
-theorem unit_ne_one_of_orderOf_three : ω ≠ 1 := by
-  rintro rfl
-  simp at hω
-
-omit [Finite F] in
-include hω in
 theorem unit_sq_ne_one_of_orderOf_three : ω ^ 2 ≠ 1 := by
   intro h
   have := orderOf_dvd_of_pow_eq_one h
@@ -117,7 +112,7 @@ theorem centralizer_a0 :
       congrArg (fun g : SU (unitaryInvolution F p f) 3 => ((g : GL (Fin 3) F) :
         Matrix (Fin 3) (Fin 3) F)) hc
     rw [coe_tSU_omega hF hω hq3] at hm
-    have hne1 : (ω : F) ≠ 1 := fun h => unit_ne_one_of_orderOf_three hω (Units.ext h)
+    have hne1 : (ω : F) ≠ 1 := fun h => StandardType.omega_ne_one hω (Units.ext h)
     have hne2 : (ω : F) ≠ ((ω⁻¹ : Fˣ) : F) := by
       intro h
       have : ω * ω = 1 := by
@@ -128,7 +123,7 @@ theorem centralizer_a0 :
     have hne3 : (1 : F) ≠ ((ω⁻¹ : Fˣ) : F) := by
       intro h
       have : ω⁻¹ = 1 := (Units.ext h.symm)
-      exact unit_ne_one_of_orderOf_three hω (inv_eq_one.1 this)
+      exact StandardType.omega_ne_one hω (inv_eq_one.1 this)
     have := eq_diagonal_of_commute hne1.symm.symm hne2 hne3 hm.symm
     exact exists_tSU_of_diagonal hF this
   · rintro ⟨μ, rfl⟩ g hg
@@ -187,12 +182,12 @@ theorem mem_normalizer_zpowers_iff_of_orderOf_three {G : Type*} [Group G] {a s :
           _ = g := h1
       exact (mul_inv_eq_iff_eq_mul.1 h2).symm
   · rintro (hx | hx)
-    · exact mem_normalizer_zpowers_of_commute (by
+    · exact BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute (by
         have := hx a rfl
         exact this.symm)
     · have hc : Commute (s * x) a := (hx a rfl).symm
       have h1 : s * x ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) :=
-        mem_normalizer_zpowers_of_commute hc
+        BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute hc
       have hs : s ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) :=
         mem_normalizer_zpowers_of_inv hs2 hsa
       have : x = s * (s * x) := by rw [← mul_assoc, hs2, one_mul]

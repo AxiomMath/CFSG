@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -64,7 +65,7 @@ theorem normT_eq (hcs : ConstrainedSetting G T M H S L) {M₀ : Subgroup G} (hSM
     (hA : ∀ A : Subgroup G, IsMaxElemAbelian S A ↔
       A = pCoreOf 2 H ∨ A = conjR (pCoreOf 2 H) x) : normT T S = M₀ :=
   le_antisymm (normT_le_of_isMaxElemAbelian hcs hSM hMT hx hA) fun _ hm =>
-    ⟨hMT hm, normalizer_of_relIndex_two hSM h2 hm⟩
+    ⟨hMT hm, le_normalizer_of_relIndex_two hSM h2 hm⟩
 
 omit [Finite G] in
 theorem baum_eq_sup_conj {x : G} (hx : x ∈ normalizer (S : Set G))

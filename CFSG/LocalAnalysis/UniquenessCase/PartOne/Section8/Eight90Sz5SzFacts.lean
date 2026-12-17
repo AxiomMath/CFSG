@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Models.BenderSuzuki
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -37,17 +38,6 @@ theorem sz5e1_sz8_thirteen_dvd {X : Type} [Group X] (h : IsSz X 3) : 13 ∣ Nat.
     ⟨_, _, _, _, _, _, hGcard, _⟩
   rw [hGcard]
   norm_num
-
-private theorem sz5e1_sfr_exists_mulEquiv_suzukiMatrixGroup_of_lieModel_twistedB2
-    {X : Type} [Group X] {n : ℕ} (h : CFSG.Blueprint.LieModel X .twistedB2 0 2 n) :
-    ∃ a : ℕ, 1 ≤ a ∧ n = 2 * a + 1 ∧
-      Nonempty (X ≃* CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup a) := by
-  obtain ⟨a, ha, hn, ⟨e⟩⟩ :=
-    CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 h
-  have hmodel : CFSG.Theory.Comparator.SzModel a = CFSG.Open.Sz a :=
-    CFSG.Models.benderSzModel_eq_sz a
-  exact ⟨a, ha, hn, ⟨e.trans (MulEquiv.subgroupCongr
-    (hmodel.symm.trans (CFSG.BenderSuzuki.szModel_eq_suzukiMatrixGroup a)))⟩⟩
 
 private theorem sz5e1_sfr_matrix :
     ∃ (S Z : Subgroup (CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup 1))
@@ -249,7 +239,7 @@ theorem sz5e1_sz8_frobenius {X : Type} [Group X] (h : IsSz X 3) :
       orderOf y = 7 ∧ (∀ z ∈ Z, y * z * y⁻¹ ∈ Z) ∧ (∀ z ∈ Z, y * z * y⁻¹ = z → z = 1) := by
   unfold IsSz at h
   obtain ⟨a, ha, hn, ⟨e⟩⟩ :=
-    sz5e1_sfr_exists_mulEquiv_suzukiMatrixGroup_of_lieModel_twistedB2 h
+    sz5e1_s13_exists_mulEquiv_suzukiMatrixGroup_of_lieModel_twistedB2 h
   have ha1 : a = 1 := by omega
   subst a
   obtain ⟨S₀, Z₀, y₀, hZ₀S₀, hcent₀, hcard₀, hsq₀, hnonab₀, horder₀, hnorm₀, hfix₀⟩ :=

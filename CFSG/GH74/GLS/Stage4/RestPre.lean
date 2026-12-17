@@ -54,3 +54,55 @@ structure Ch6Pre (D : Ch6Notation G) : Prop where
   pre : Ch6PreP D
 
 end CFSG.GH74.GLS.Stage4.Rest
+
+end
+
+namespace CFSG.GH74.GLS.Stage4.Rest.PreA
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage4
+open scoped Pointwise
+variable {G : Type} [Group G] {D : Ch6Notation G}
+
+public theorem _root_.CFSG.GH74.GLS.Stage4.Rest.Ch6Basics.A_le (hb : Ch6Basics D) (b : Bool) : D.A b ≤ D.K₁ := by
+  rw [hb.K₁_eq]
+  cases b
+  · exact le_sup_left
+  · exact le_sup_right
+
+end CFSG.GH74.GLS.Stage4.Rest.PreA
+
+namespace CFSG.GH74.GLS.Stage4.Rest.PreA
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage4
+open scoped Pointwise
+variable {G : Type} [Group G] {D : Ch6Notation G}
+
+public theorem _root_.CFSG.GH74.GLS.Stage4.Rest.Ch6Basics.A_exp (hb : Ch6Basics D) (b : Bool) : ∀ x ∈ D.A b, x ^ D.p = 1 := by
+  cases b
+  · exact hb.X₁_exp
+  · exact hb.X₁'_exp
+
+end CFSG.GH74.GLS.Stage4.Rest.PreA
+
+namespace CFSG.GH74.GLS.Stage4.Rest.PreA
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage4
+open scoped Pointwise
+variable {G : Type} [Group G] {D : Ch6Notation G}
+
+public theorem _root_.CFSG.GH74.GLS.Stage4.Rest.Ch6Basics.B_le (hb : Ch6Basics D) (c : Bool) : D.B c ≤ D.K₂ := by
+  rw [hb.K₂_eq]
+  cases c
+  · exact le_sup_left
+  · exact le_sup_right
+
+end CFSG.GH74.GLS.Stage4.Rest.PreA

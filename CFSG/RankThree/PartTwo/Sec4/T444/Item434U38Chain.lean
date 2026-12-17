@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KS.PKit
 public import CFSG.RankThree.PartOne.KS.PKitLines
 public import CFSG.YGroups.Exact.Model
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -154,15 +155,12 @@ theorem centralizer_card_of_centOKP {p : ℕ} {S : Array (Array ℕ)} {k : ℕ} 
   exact ⟨centralizer_eq_of_ptailOKP hA hchain hx hrels hps hC hcomm hsift htail,
     (enumOK_spec hps hC).2.1.trans hsize⟩
 
-theorem map_val_finRange' (m : ℕ) : (List.finRange m).map Fin.val = List.range m := by
-  apply List.ext_getElem <;> simp
-
 theorem card_fixedPoints_of_rep {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
     Nat.card {p : Fin n // g p = p} = ((List.range n).filter fun p => t[p]! == p).length := by
   have h1 : Nat.card {p : Fin n // g p = p} = (Finset.univ.filter fun p : Fin n => g p = p).card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   rw [h1]
-  have h2 : (List.range n) = (List.finRange n).map Fin.val := (map_val_finRange' n).symm
+  have h2 : (List.range n) = (List.finRange n).map Fin.val := (map_val_finRange n).symm
   rw [h2, List.filter_map, List.length_map]
   have h3 : ((List.finRange n).filter ((fun p : ℕ => t[p]! == p) ∘ Fin.val)) =
       (List.finRange n).filter (fun p : Fin n => decide (g p = p)) := by

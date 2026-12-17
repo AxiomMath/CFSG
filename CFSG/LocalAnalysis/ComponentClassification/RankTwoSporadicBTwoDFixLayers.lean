@@ -4,6 +4,9 @@ public import CFSG.Monster.B.TwoA.Sp8.Orth8Plus
 public import CFSG.Monster.B.TwoA.Amalgam.Kernels
 public import CFSG.Monster.B.CTIB.Rep4371SpinBasis
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoDFixInputs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Certificates.Kernel.MonsterB.Quad3078.Main
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -30,21 +33,6 @@ theorem redW_d_xor (d : ℕ) :
   · simp
   · simp
 
-theorem xor_xor_xor_cancel (a b r : ℕ) : (a ^^^ r) ^^^ (b ^^^ r) = a ^^^ b :=
-  Nat.eq_of_testBit_eq fun i => by
-    simp only [Nat.testBit_xor]
-    cases a.testBit i <;> cases b.testBit i <;> cases r.testBit i <;> rfl
-
-theorem xor_eq_zero_iff' {a b : ℕ} : a ^^^ b = 0 ↔ a = b := by
-  constructor
-  · intro h
-    refine Nat.eq_of_testBit_eq fun i => ?_
-    have h1 := congrArg (fun n => n.testBit i) h
-    simp only [Nat.testBit_xor, Nat.zero_testBit] at h1
-    cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
-  · rintro rfl
-    exact Nat.xor_self a
-
 theorem xor_redW_d (d : ℕ) :
     d ^^^ (if d.testBit 0 then d ^^^ 191 else d) = 0 ∨
       d ^^^ (if d.testBit 0 then d ^^^ 191 else d) = 191 := by
@@ -61,11 +49,11 @@ theorem redW_d_eq_iff (d d' : ℕ) :
   · intro h
     have e : d ^^^ d' = (d ^^^ (if d.testBit 0 then d ^^^ 191 else d)) ^^^
         (d' ^^^ (if d'.testBit 0 then d' ^^^ 191 else d')) := by
-      rw [h, xor_xor_xor_cancel]
+      rw [h, applyCols_aux_cancel]
     rcases xor_redW_d d with h1 | h1 <;> rcases xor_redW_d d' with h2 | h2 <;>
       rw [e, h1, h2] <;> simp
   · rintro (h | h)
-    · rw [xor_eq_zero_iff'.1 h]
+    · rw [Nat.xor_eq_zero_iff.1 h]
     · have e : d' = d ^^^ 191 := by rw [← h, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
       rw [e, redW_d_xor]
 
@@ -127,7 +115,7 @@ theorem h1LiftC_conj_pcC (k : Fin 44) {y : Model.Pauli}
   apply Subtype.ext
   show thetaEquiv (h1Lift k) * rhoEquiv (pauliQ y) * (thetaEquiv (h1Lift k))⁻¹ =
     rhoEquiv (pauliQ (h1ConjN k y))
-  rw [Short.thetaEquiv_conj_rhoEquiv]
+  rw [Visible.thetaEquiv_conj_rhoEquiv]
   exact congrArg rhoEquiv (conjQ_h1Lift k y)
 
 theorem h1LiftD_conj_pcD (k : Fin 44) {y : Model.Pauli}
@@ -188,9 +176,6 @@ theorem eq_of_psiD_eq {g g' : Dfull} (hg : g ∈ Ehat) (hg' : g' ∈ Ehat)
   · exact Or.inl (mul_inv_eq_one.1 e)
   · exact Or.inr (mul_inv_eq_iff_eq_mul.1 e)
 
-theorem coordOf_pauliQ' (y : Model.Pauli) : coordOf (pauliQ y) = (toC y.2.1, toD y.2.2) :=
-  Griess.coordOf_spinEquiv _
-
 theorem psiD_pcD_eq_zero_iff {u : Model.Pauli} (hu : pauliQ u ∈ Subgroup.centralizer {rStar}) :
     psiD (pcD u) = 0 ↔ coordOf (pauliQ u) = 0 ∨ coordOf (pauliQ u) = coordOf rStar := by
   rw [psiD_of_mem (pcD_mem_Ehat u)]
@@ -232,10 +217,10 @@ theorem psiD_pcD_eq_iff {y y' : Model.Pauli} (hy : pauliQ y ∈ Subgroup.central
   constructor
   · rintro (h | h)
     · rw [Prod.mk_eq_zero] at h
-      exact ⟨xor_eq_zero_iff'.1 ((toC_eq_zero_iff ha).1 h.1),
+      exact ⟨Nat.xor_eq_zero_iff.1 ((toC_eq_zero_iff ha).1 h.1),
         Or.inl ((toD_eq_toD_iff hd (by norm_num)).1 (h.2.trans toD_zero.symm))⟩
     · rw [Prod.mk.injEq, toC_zero] at h
-      exact ⟨xor_eq_zero_iff'.1 ((toC_eq_zero_iff ha).1 h.1),
+      exact ⟨Nat.xor_eq_zero_iff.1 ((toC_eq_zero_iff ha).1 h.1),
         Or.inr ((toD_eq_toD_iff hd (by norm_num)).1 h.2)⟩
   · rintro ⟨h1, h2 | h2⟩
     · left
@@ -299,11 +284,9 @@ theorem lftD_pauli {k : ℕ} (hk : k < 23) : lftD k = pcD (pauliGen k) := by
   rw [lftD_of_lt (by omega), h1LiftD, h1LiftC_pauli (k := ⟨k, by omega⟩) hk, pcD,
     pcC_of_mem (pauliQ_pauliGen_mem k hk)]
 
-theorem pauliQ_zero : pauliQ (false, 0, 0) = 1 := Census.pauliQ_sqPauli_one
-
 theorem psiD_pcD_zero : psiD (pcD (false, 0, 0)) = 0 := by
   have h : pauliQ (false, 0, 0) ∈ Subgroup.centralizer {rStar} := by
-    rw [pauliQ_zero]
+    rw [CFSG.Monster.B.TwoA.Census.pauliQ_false_zero]
     exact Subgroup.one_mem _
   refine (psiD_pcD_eq_zero_iff h).2 (Or.inl ?_)
   rw [coordOf_pauliQ']
@@ -317,7 +300,7 @@ theorem pauliVec_spec : ∀ w : List ℕ, (∀ k ∈ w, k < 23) →
   | [], _ => by
     refine ⟨?_, ?_, ?_⟩
     · show pauliQ (false, 0, 0) ∈ _
-      rw [pauliQ_zero]
+      rw [CFSG.Monster.B.TwoA.Census.pauliQ_false_zero]
       exact Subgroup.one_mem _
     · exact Ehat.one_mem
     · rw [wordD_nil, show pauliVec [] = (false, 0, 0) from rfl, psiD_pcD_zero,
@@ -401,8 +384,8 @@ theorem wordD_mem_P4p {w : List ℕ} (hw : ∀ k ∈ w, k < 44)
   have h64 : (64 : ℕ) < 2 ^ 8 := by norm_num
   obtain ⟨h1, h2⟩ := h x hx
   rw [e, qPlus_apply, qPlus_apply, show Sp8.vPlus = bvec 8 64 from rfl, ← bvec_xor, ← bvec_xor,
-    qPoly_bvec _ (Nat.xor_lt_two_pow (show actWord w x < 2 ^ 8 from h1) h64),
-    qPoly_bvec _ (Nat.xor_lt_two_pow (show x < 2 ^ 8 from hx) h64), h2]
+    CertificateChecks.KernelMonB.Quad3078.qPoly_ok _ (Nat.xor_lt_two_pow (show actWord w x < 2 ^ 8 from h1) h64),
+    CertificateChecks.KernelMonB.Quad3078.qPoly_ok _ (Nat.xor_lt_two_pow (show x < 2 ^ 8 from hx) h64), h2]
 
 open Classical in
 @[expose] def projK (g : Dfull) : Kstab v0 := if h : g ∈ Jhat then jhatToKv0 ⟨g, h⟩ else 1
@@ -491,16 +474,14 @@ theorem projK_eq_one_of_rowKey {w : List ℕ} (hw : ∀ k ∈ w, k < 44) (h : ro
   rw [← wAct_wordD w hw, Co2Inv.rowsEnd_idRows, ← wAct_one] at e
   exact inv_eq_one.1 (Co2Inv.eq_of_wAct_eq e)
 
-theorem A8_le_Jhat : A8 ≤ Jhat := (A8_le_T9.trans T9_le_Lgrp).trans Amalgam.Lgrp_le_Jhat
-
 theorem projK_A8 {a : Dfull} (ha : a ∈ A8) : projK a = 1 ∨ projK a = Co2Inv.rK := by
   rw [← range_PsiHom] at ha
   obtain ⟨v, rfl⟩ := ha
   rw [PsiHom_apply, Psi]
-  have h1 : PhiD v.toAdd ∈ Jhat := A8_le_Jhat (B7_le_A8 (PhiD_mem_B7 _))
+  have h1 : PhiD v.toAdd ∈ Jhat := CFSG.Monster.B.TwoA.Sp8.A8_le_Jhat (B7_le_A8 (PhiD_mem_B7 _))
   rw [projK_mul h1 (Jhat.pow_mem ghat8_mem_Jhat _),
     (projK_eq_one_iff h1).2 (B7_le_Ehat (PhiD_mem_B7 _)), one_mul]
-  rcases Sp8.zmod2_cases (v.toAdd 7) with h | h
+  rcases zmod2_cases (v.toAdd 7) with h | h
   · rw [h, ZMod.val_zero, pow_zero, projK_one]
     exact Or.inl rfl
   · rw [h, show (1 : ZMod 2).val = 1 from rfl, pow_one, projK_of_mem ghat8_mem_Jhat,
@@ -512,7 +493,7 @@ theorem projK_T9 {t : Dfull} (ht : t ∈ T9) : projK t = 1 ∨ projK t = Co2Inv.
   · exact projK_A8 h
   · have e : t = cQ * (cQ * t) := by rw [← mul_assoc, cQ_mul_self, one_mul]
     have hc : cQ ∈ Jhat := Ehat_le_Jhat cQ_mem_Ehat
-    rw [e, projK_mul hc (A8_le_Jhat h), (projK_eq_one_iff hc).2 cQ_mem_Ehat, one_mul]
+    rw [e, projK_mul hc (CFSG.Monster.B.TwoA.Sp8.A8_le_Jhat h), (projK_eq_one_iff hc).2 cQ_mem_Ehat, one_mul]
     exact projK_A8 h
 
 theorem exists_of_mem_T9_Ehat {t : Dfull} (ht : t ∈ T9) (he : t ∈ Ehat) :
@@ -523,7 +504,7 @@ theorem exists_of_mem_T9_Ehat {t : Dfull} (ht : t ∈ T9) (he : t ∈ Ehat) :
     rw [← range_PsiHom] at ha
     obtain ⟨v, rfl⟩ := ha
     refine ⟨v.toAdd, ?_⟩
-    rcases Sp8.zmod2_cases (v.toAdd 7) with h | h
+    rcases zmod2_cases (v.toAdd 7) with h | h
     · rw [PsiHom_apply, Psi, h, ZMod.val_zero, pow_zero, mul_one]
     · exact absurd hae (Psi_not_mem_Ehat h)
   rcases (mem_T9_iff t).1 ht with h | h
@@ -546,7 +527,7 @@ theorem pcD_foldP_cPauli_mem_T9 (v : Fin 8 → ZMod 2) :
   exact T9.mul_mem cQ_mem_T9 (A8_le_T9 (B7_le_A8 (PhiD_mem_B7 v)))
 
 theorem boxed_foldP (v : Fin 8 → ZMod 2) : boxed (foldP v) = true :=
-  (boxed_iff _).2 (foldP_checks.2.2.2.2.1 v)
+  (boxed_iff _).2 (Certificates.certificate3057.2.2.2.2.1 v)
 
 theorem boxed_foldP_cPauli (v : Fin 8 → ZMod 2) :
     boxed (Model.Pauli.mul (foldP v) cPauli) = true :=
@@ -639,7 +620,7 @@ theorem finite_of_natCard_mul {α β : Type*} {n : ℕ} (h : Nat.card α * Nat.c
     Nat.finite_of_card_ne_zero fun h0 => hn (by rw [← h, h0, mul_zero])⟩
 
 theorem natCard_projL : Nat.card projL.ker * Nat.card projL.range = 2 ^ 25 := by
-  rw [Co2Inv.natCard_ker_mul_range, natCard_Lgrp]
+  rw [Subgroup.card_ker_mul_card_range, natCard_Lgrp]
 
 @[expose] def rangeElt (h : rowsCheck = true) (m : Fin 512) : projL.range :=
   ⟨projL ⟨wordD (subWord coGens m), wordD_coGens_mem_Lgrp h m⟩, ⟨_, rfl⟩⟩

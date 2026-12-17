@@ -19,10 +19,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subg
   {Rbar : Sylow p (H ⧸ primeComplementCore (G := H) p)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
 
-omit [Finite G] in
-theorem mem_centerOf_iff_commute {R : Subgroup G} {a : G} :
-    a ∈ centerOf R ↔ a ∈ R ∧ ∀ r ∈ R, r * a = a * r := Iff.rfl
-
 theorem D1OneSmallData.card_center_inf_le (hd : D1OneSmallData p P M H R Rbar K)
     {T₁ : Sylow p K} (hT₁ : (T₁ : Subgroup K).map K.subtype =
       (Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) ⊓ K) :

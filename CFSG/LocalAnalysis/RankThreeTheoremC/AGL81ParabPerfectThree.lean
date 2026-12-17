@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroThreePerfectProof
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInvThreeTypes
 import CFSG.GH74.GLS.AssemblyComponents
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -144,13 +146,13 @@ theorem eq_bot_of_perfect_of_le {X : Type*} [Group X] [Finite X] {C B T : Subgro
   have hQt : ⁅(⊤ : Subgroup (↥C ⧸ T')), (⊤ : Subgroup (↥C ⧸ T'))⁆ = ⊤ := by
     rw [← Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective T'),
       ← Subgroup.map_commutator, hCt]
-  have hbot := CZeroThreePerfect.eq_bot_of_perfect_of_isSolvable hQt
+  have hbot := eq_bot_of_commutator_eq hQt
   have hCT : C ≤ T := by
     intro x hx
     have hm : π ⟨x, hx⟩ ∈ (⊤ : Subgroup (↥C ⧸ T')) := Subgroup.mem_top _
     rw [hbot, Subgroup.mem_bot] at hm
     exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hm)
-  exact CZeroThreePerfect.eq_bot_of_perfect_of_isPGroup (hT.to_le hCT) hC
+  exact ne_bot_of_commutator_eq_self (hT.to_le hCT) hC
 
 end ParabPerfectThree
 
@@ -186,11 +188,11 @@ theorem kFactParabolicPerfectThree_of (hPI : KFactParabolicThreeInv) :
   have hq : Function.Surjective q := QuotientGroup.mk'_surjective _
   have hTy : IsSylowTwoOf (T.subgroupOf Y) ⊤ := isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT
   set Tb := (T.subgroupOf Y).map q
-  have hTb : IsSylowTwoOf Tb ⊤ := isSylowTwoOf_map_top_of_surjective hTy hq
+  have hTb : IsSylowTwoOf Tb ⊤ := Quasithin.H13.Ch4.L3M.isSylowTwoOf_map_top hTy hq
   set Nb := (N.subgroupOf Y).map q
   set Bb := normalizer (Tb : Set (↥Y ⧸ center ↥Y))
   have hlift : ∀ z : ↥Y, q z ∈ Bb → (z : A) ∈ Y ⊓ normalizer (T : Set A) := fun z hz =>
-    ⟨z.2, coe_mem_normalizer_of_subgroupOf hT.1
+    ⟨z.2, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1
       (mem_normalizer_of_mk_center_mem_normalizer hTy hz)⟩
   have hBN : Bb ≤ normalizer (Nb : Set (↥Y ⧸ center ↥Y)) := by
     intro y hy

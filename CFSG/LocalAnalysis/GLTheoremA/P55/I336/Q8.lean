@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.P55.I336.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem centralizes_of_fixes_index_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     rw [h]
     group
   have hDF : D ≤ Subgroup.normalizer (F : Set G) :=
-    le_normalizer_of_forall_mem fun d hd f hf => by rw [hfix f hf d hd]; exact hf
+    le_normalizer_of_forall_conj fun d hd f hf => by rw [hfix f hf d hd]; exact hf
   have hFp : ¬ p ∣ Nat.card F := by
     obtain ⟨k, hk⟩ := (hY2.to_le hFY).exists_card_eq
     rw [hk]
@@ -138,10 +139,6 @@ theorem exists_q8_data {Y : Subgroup G} (e : Y ≃* QuaternionGroup 2) :
     · right
       have : (⟨y, hy⟩ : ↥Y) = e.symm (a 2) := e.injective (by rw [h, MulEquiv.apply_symm_apply])
       simpa using congrArg Subtype.val this
-
-omit [Finite G] in
-theorem card_eq_eight_of_q8 {Y : Subgroup G} (e : Y ≃* QuaternionGroup 2) : Nat.card Y = 8 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 end Q8
 

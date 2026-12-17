@@ -1,20 +1,14 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.GGQ2Prime
 
 open Subgroup
-
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {X N : Subgroup G}
-    (hXN : X ≤ normalizer (N : Set G)) {g : G} (hg : g ∈ X ⊔ N) :
-    ∃ a ∈ X, ∃ n ∈ N, a * n = g := by
-  have : g ∈ ((X ⊔ N : Subgroup G) : Set G) := hg
-  rw [coe_mul_of_left_le_normalizer_right X N hXN] at this
-  obtain ⟨a, ha, n, hn, h⟩ := Set.mem_mul.1 this
-  exact ⟨a, ha, n, hn, h⟩
 
 theorem eq_of_mul_eq_mul {G : Type*} [Group G] {X N : Subgroup G}
     (hint : X ⊓ N = ⊥) {a a' n n' : G} (ha : a ∈ X) (ha' : a' ∈ X)
@@ -31,19 +25,19 @@ theorem eq_of_mul_eq_mul {G : Type*} [Group G] {X N : Subgroup G}
 @[expose] noncomputable def proj {G : Type*} [Group G] {X N : Subgroup G}
     (hXN : X ≤ normalizer (N : Set G)) (hint : X ⊓ N = ⊥) :
     ↥(X ⊔ N) →* ↥X where
-  toFun g := ⟨Classical.choose (exists_mul_of_mem_sup hXN g.2),
-    (Classical.choose_spec (exists_mul_of_mem_sup hXN g.2)).1⟩
+  toFun g := ⟨Classical.choose (gmh_exists_mul_of_mem_sup hXN g.2),
+    (Classical.choose_spec (gmh_exists_mul_of_mem_sup hXN g.2)).1⟩
   map_one' := by
-    obtain ⟨ha, n, hn, h⟩ := Classical.choose_spec (exists_mul_of_mem_sup hXN (one_mem (X ⊔ N)))
+    obtain ⟨ha, n, hn, h⟩ := Classical.choose_spec (gmh_exists_mul_of_mem_sup hXN (one_mem (X ⊔ N)))
     apply Subtype.ext
     exact eq_of_mul_eq_mul hint ha (one_mem X) hn (one_mem N) (by simpa using h)
   map_mul' g h := by
-    obtain ⟨ha, n, hn, hg⟩ := Classical.choose_spec (exists_mul_of_mem_sup hXN g.2)
-    obtain ⟨hb, m, hm, hh⟩ := Classical.choose_spec (exists_mul_of_mem_sup hXN h.2)
-    obtain ⟨hc, k, hk, hgh⟩ := Classical.choose_spec (exists_mul_of_mem_sup hXN (g * h).2)
-    set a := Classical.choose (exists_mul_of_mem_sup hXN g.2)
-    set b := Classical.choose (exists_mul_of_mem_sup hXN h.2)
-    set c := Classical.choose (exists_mul_of_mem_sup hXN (g * h).2)
+    obtain ⟨ha, n, hn, hg⟩ := Classical.choose_spec (gmh_exists_mul_of_mem_sup hXN g.2)
+    obtain ⟨hb, m, hm, hh⟩ := Classical.choose_spec (gmh_exists_mul_of_mem_sup hXN h.2)
+    obtain ⟨hc, k, hk, hgh⟩ := Classical.choose_spec (gmh_exists_mul_of_mem_sup hXN (g * h).2)
+    set a := Classical.choose (gmh_exists_mul_of_mem_sup hXN g.2)
+    set b := Classical.choose (gmh_exists_mul_of_mem_sup hXN h.2)
+    set c := Classical.choose (gmh_exists_mul_of_mem_sup hXN (g * h).2)
     apply Subtype.ext
     show c = a * b
     have hbn : b⁻¹ * n * b ∈ N := by
@@ -56,7 +50,7 @@ theorem eq_of_mul_eq_mul {G : Type*} [Group G] {X N : Subgroup G}
 theorem proj_spec {G : Type*} [Group G] {X N : Subgroup G}
     (hXN : X ≤ normalizer (N : Set G)) (hint : X ⊓ N = ⊥) (g : ↥(X ⊔ N)) :
     ∃ n ∈ N, ((proj hXN hint g : X) : G) * n = g :=
-  (Classical.choose_spec (exists_mul_of_mem_sup hXN g.2)).2
+  (Classical.choose_spec (gmh_exists_mul_of_mem_sup hXN g.2)).2
 
 theorem proj_eq {G : Type*} [Group G] {X N : Subgroup G}
     (hXN : X ≤ normalizer (N : Set G)) (hint : X ⊓ N = ⊥) (g : ↥(X ⊔ N)) {a n : G}
@@ -70,7 +64,7 @@ abbrev bothNorm {G : Type*} [Group G] (X N : Subgroup G) : Subgroup G :=
 theorem conj_mem_sup {G : Type*} [Group G] [Finite G] {X N : Subgroup G}
     {s : G} (hs : s ∈ bothNorm X N) {y : G} (hy : y ∈ X) :
     s * y * s⁻¹ ∈ X ⊔ N :=
-  (mem_normalizer_iff.1 hs.1 y).1 (mem_sup_left hy)
+  (mem_normalizer_iff.1 hs.1 y).1 (Subgroup.mem_sup_left hy)
 
 @[expose] noncomputable def actEnd {G : Type*} [Group G] [Finite G] {X N : Subgroup G}
     (hXN : X ≤ normalizer (N : Set G)) (hint : X ⊓ N = ⊥)
@@ -169,23 +163,6 @@ theorem comm_mem_of_two_elem {G : Type*} [Group G] [Finite G] {X N : Subgroup G}
   rw [this]
   exact (mem_normalizer_iff.1 (hXN hy) n).1 hn
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G]
-    {V : Subgroup G} {g : G} (h : ∀ v ∈ V, g * v * g⁻¹ ∈ V) :
-    g ∈ normalizer (V : Set G) := by
-  let f : V → V := fun v => ⟨g * v * g⁻¹, h v v.2⟩
-  have hf : Function.Injective f := fun a b hab => Subtype.ext (by
-    have := congrArg Subtype.val hab
-    simpa [f] using this)
-  have hs := Finite.injective_iff_surjective.1 hf
-  rw [mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => h v hv, fun hv => ?_⟩
-  obtain ⟨w, hw⟩ := hs ⟨g * v * g⁻¹, hv⟩
-  have : (w : G) = v := by
-    have := congrArg Subtype.val hw
-    simpa [f] using this
-  exact this ▸ w.2
-
 theorem step_two {G : Type*} [Group G] [Finite G]
     {X O : Subgroup G} (hXO : X ≤ normalizer (O : Set G)) (hXs : IsSimpleGroup X)
     (h2 : 2 ∣ Nat.card X) (h3 : 3 ∣ Nat.card X) (hO3 : Nat.Coprime 3 (Nat.card O))
@@ -209,7 +186,7 @@ theorem step_two {G : Type*} [Group G] [Finite G]
       exact absurd (even_iff_two_dvd.2 (h2.trans hd)) (Nat.not_even_iff_odd.2 hNodd)
   have hVO : ∀ v ∈ V, ∀ o ∈ O, v * o * v⁻¹ * o⁻¹ ∈ N := by
     intro v hv o ho
-    obtain ⟨a, ha, n, hn, rfl⟩ := exists_mul_of_mem_sup hXN hv
+    obtain ⟨a, ha, n, hn, rfl⟩ := gmh_exists_mul_of_mem_sup hXN hv
     have hno : n * o * n⁻¹ * o⁻¹ ∈ N := by
       have : o * n⁻¹ * o⁻¹ ∈ N := (mem_normalizer_iff.1 (hON ho) n⁻¹).1 (inv_mem hn)
       simpa [mul_assoc] using mul_mem hn this
@@ -221,12 +198,12 @@ theorem step_two {G : Type*} [Group G] [Finite G]
     exact this
   have hOV : O ≤ normalizer (V : Set G) := by
     intro o ho
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro v hv
     have hc := hVO v hv o ho
     have : o * v * o⁻¹ = (o * v * o⁻¹ * v⁻¹) * v := by group
     rw [this]
-    refine mul_mem (mem_sup_right ?_) hv
+    refine mul_mem (Subgroup.mem_sup_right ?_) hv
     have h' : o * v * o⁻¹ * v⁻¹ = (v * o * v⁻¹ * o⁻¹)⁻¹ := by group
     rw [h']
     exact inv_mem hc
@@ -234,15 +211,15 @@ theorem step_two {G : Type*} [Group G] [Finite G]
     refine sup_le le_sup_left ?_
     rw [hNdef, commutator_le]
     intro a ha o ho
-    exact mul_mem (mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right ho))
-      (inv_mem (mem_sup_left ha)))
-      (inv_mem (mem_sup_right ho))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ho))
+      (inv_mem (Subgroup.mem_sup_left ha)))
+      (inv_mem (Subgroup.mem_sup_right ho))
   have hXt : ∀ y ∈ X, t * y * t⁻¹ ∈ V := by
     have hWV : W ≤ normalizer (V : Set G) := sup_le (le_trans le_sup_left le_normalizer) hOV
     have : (V.subgroupOf W).Normal := normal_subgroupOf_of_le_normalizer hWV
     let φ : X →* W ⧸ V.subgroupOf W :=
       (QuotientGroup.mk' (V.subgroupOf W)).comp
-        { toFun := fun y => ⟨t * y * t⁻¹, (mem_normalizer_iff.1 htW y).1 (mem_sup_left y.2)⟩
+        { toFun := fun y => ⟨t * y * t⁻¹, (mem_normalizer_iff.1 htW y).1 (Subgroup.mem_sup_left y.2)⟩
           map_one' := by ext; simp
           map_mul' := fun y z => by ext; simp [mul_assoc] }
     have hφ : ∀ y : X, (φ y = 1 ↔ t * (y : G) * t⁻¹ ∈ V) := by
@@ -257,7 +234,7 @@ theorem step_two {G : Type*} [Group G] [Finite G]
       have hψ : Function.Surjective ψ := by
         intro q
         obtain ⟨⟨w, hw⟩, rfl⟩ := QuotientGroup.mk_surjective q
-        obtain ⟨a, ha, o, ho, rfl⟩ := exists_mul_of_mem_sup hXO hw
+        obtain ⟨a, ha, o, ho, rfl⟩ := gmh_exists_mul_of_mem_sup hXO hw
         refine ⟨⟨o, ho⟩, ?_⟩
         show (QuotientGroup.mk (inclusion (le_sup_right : O ≤ W) ⟨o, ho⟩) : W ⧸ V.subgroupOf W) =
           QuotientGroup.mk ⟨a * o, hw⟩
@@ -266,7 +243,7 @@ theorem step_two {G : Type*} [Group G] [Finite G]
           simp only [div_eq_mul_inv, Subgroup.coe_mul, InvMemClass.coe_inv, coe_inclusion]
           group
         rw [this]
-        exact mem_sup_left (inv_mem ha)
+        exact Subgroup.mem_sup_left (inv_mem ha)
       have hd2 := card_dvd_of_surjective hψ
       have h3O : 3 ∣ Nat.card O := h3.trans (hd1.trans hd2)
       have := Nat.Coprime.eq_one_of_dvd hO3 h3O
@@ -274,7 +251,7 @@ theorem step_two {G : Type*} [Group G] [Finite G]
     · intro y hy
       exact (hφ ⟨y, hy⟩).1 (by rw [← MonoidHom.mem_ker, hk]; trivial)
   have htN : t ∈ normalizer (N : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro n hn
     have hmap : N.map (MulAut.conj t).toMonoidHom ≤ N := by
       rw [hNdef, map_commutator, commutator_le]
@@ -283,11 +260,11 @@ theorem step_two {G : Type*} [Group G] [Finite G]
       simpa [commutatorElement_def, MulAut.conj_apply] using this
     exact hmap (mem_map_of_mem _ hn)
   refine ⟨hint, ?_, htN⟩
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro v hv
-  obtain ⟨a, ha, n, hn, rfl⟩ := exists_mul_of_mem_sup hXN hv
+  obtain ⟨a, ha, n, hn, rfl⟩ := gmh_exists_mul_of_mem_sup hXN hv
   have : t * (a * n) * t⁻¹ = (t * a * t⁻¹) * (t * n * t⁻¹) := by group
   rw [this]
-  exact mul_mem (hXt a ha) (mem_sup_right ((mem_normalizer_iff.1 htN n).1 hn))
+  exact mul_mem (hXt a ha) (Subgroup.mem_sup_right ((mem_normalizer_iff.1 htN n).1 hn))
 
 end CFSG.GGQ2Prime

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.NineThreeThreeKill
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.RankImage
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA9Target
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem pairNineThreeThreeA8Kill_of_two (h : KFactNineThreeThreeTwo) :
   · rintro ⟨e6⟩
     obtain ⟨e6'⟩ := quotCenterEquivAlt (by norm_num : 5 ≤ 6) e6
     have := Nat.card_congr (e6'.symm.trans e8).toEquiv
-    rw [card_alt_fin (by norm_num), card_alt_fin (by norm_num)] at this
+    rw [card_altGroup (by norm_num), card_altGroup (by norm_num)] at this
     norm_num [Nat.factorial] at this
 
 end CFSG.AGLEmbeddingD2.McLaughlin

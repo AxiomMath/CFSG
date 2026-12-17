@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8AutV
 public import CFSG.Quasithin.Vol2.Ch11G2Q8ParG2
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffQr
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -65,13 +67,13 @@ theorem exists_g2Hom_of_fixStable [Finite K]
       mul_mem' := by
         rintro φ ψ ⟨hφ, c, γ, hc, hcγ⟩ ⟨hψ, d, δ, hd, hdδ⟩
         refine ⟨Ā.mul_mem hφ hψ, c * d, γ * δ, mul_ne_zero hc hd, fun w => ?_⟩
-        rw [MulAut.mul_apply, hcγ, hdδ, g2Act_smul, smul_smul, g2Act_mul_apply]
+        rw [MulAut.mul_apply, hcγ, hdδ, JonesParshall.g2Act_smul, smul_smul, g2Act_mul_apply]
       inv_mem' := by
         rintro φ ⟨hφ, c, γ, hc, hcγ⟩
         refine ⟨Ā.inv_mem hφ, c⁻¹, γ⁻¹, inv_ne_zero hc, fun w => ?_⟩
         have h1 := hcγ (φ⁻¹ w)
         rw [MulAut.apply_inv_self] at h1
-        rw [h1, g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ hc, one_smul] }
+        rw [h1, JonesParshall.g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ hc, one_smul] }
   have hBĀ : B ≤ Ā := fun φ hφ => hφ.1
   choose c γ σ hc hrep using fun φ : ↥Ā => exists_frob_of_mem hf hc0 hc1 hK hn hXN (hĀX φ.2)
   obtain ⟨θ, hθ⟩ := IsCyclic.exists_zpow_surjective (G := Kˣ)
@@ -89,9 +91,9 @@ theorem exists_g2Hom_of_fixStable [Finite K]
       have h3 : frobQ (σ ψ) (f u) = (c ψ / c φ) • g2Act ((γ φ)⁻¹ * γ ψ) (frobQ (σ ψ) (f w)) := by
         calc frobQ (σ ψ) (f u)
             = (c φ)⁻¹ • g2Act (γ φ)⁻¹ (c φ • g2Act (γ φ) (frobQ (σ ψ) (f u))) := by
-              rw [g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ (hc φ), one_smul]
+              rw [JonesParshall.g2Act_smul, g2Act_inv_apply, smul_smul, inv_mul_cancel₀ (hc φ), one_smul]
           _ = (c φ)⁻¹ • g2Act (γ φ)⁻¹ (c ψ • g2Act (γ ψ) (frobQ (σ ψ) (f w))) := by rw [h1]
-          _ = _ := by rw [g2Act_smul, smul_smul, g2Act_mul_apply, div_eq_inv_mul]
+          _ = _ := by rw [JonesParshall.g2Act_smul, smul_smul, g2Act_mul_apply, div_eq_inv_mul]
       rw [← hu]
       have h5 := congrArg (frobQ ((σ φ).symm : K →+* K)) h3
       rw [hσ, frobQ_symm', frobQ_smul, ← hσ, ← g2Act_frobConj (σ φ).symm, frobQ_symm'] at h5
@@ -146,10 +148,10 @@ theorem exists_g2Hom_of_fixStable [Finite K]
       have hbĀ := hBĀ hbB
       obtain ⟨-, cb, γb, -, hb⟩ := hbB
       apply hfinj
-      rw [hb, hv', g2Act_smul, smul_comm, ← hb, hv₀ b hbĀ]
+      rw [hb, hv', JonesParshall.g2Act_smul, smul_comm, ← hb, hv₀ b hbĀ]
     have h1 := hfixB v' hv'B φ φ.2
     have h3 := congrArg f h1
-    rw [hrep, hv', frobQ_smul, g2Act_smul, smul_comm, ← hrep, hv₀ _ φ.2] at h3
+    rw [hrep, hv', frobQ_smul, JonesParshall.g2Act_smul, smul_comm, ← hrep, hv₀ _ φ.2] at h3
     have h4 : (σ φ t - t) • f v₀ = 0 := by
       rw [sub_smul, sub_eq_zero]
       exact h3
@@ -166,23 +168,23 @@ theorem exists_g2Hom_of_fixStable [Finite K]
       obtain ⟨w, rfl⟩ := hsurj x
       have h1 := congrArg f (show (φ : MulAut ↥V) ((φ : MulAut ↥V) w) = w by
         rw [← MulAut.mul_apply, hĀ1 φ φ.2, MulAut.one_apply])
-      rw [hlin, hlin, g2Act_smul, smul_smul] at h1
+      rw [hlin, hlin, JonesParshall.g2Act_smul, smul_smul] at h1
       rw [g2Act_mul_apply]
       conv_rhs => rw [← h1]
       rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero (hc φ) (hc φ)), one_smul]
     have hcc : (c φ * c φ)⁻¹ = 1 := scalar_eq_one hsq'
     have h3 : c φ * c φ = 1 := by rw [← inv_inv (c φ * c φ), hcc, inv_one]
-    exact eq_of_mul_self_eq_charTwo (by rw [h3, one_mul])
+    exact eq_of_mul_self_eq (by rw [h3, one_mul])
   have hact : ∀ (φ : ↥Ā) w, f ((φ : MulAut ↥V) w) = g2Act (γ φ) (f w) := fun φ w => by
     rw [hlin, hc1', one_smul]
   have hγeq : ∀ φ ψ : ↥Ā, (∀ x, g2Act (γ φ) x = g2Act (γ ψ) x) → γ φ = γ ψ := fun φ ψ h =>
-    cayley_ext h
+    cayley_ext_Q h
   refine ⟨{ toFun := γ
             map_one' := cayley_eq_one fun x => by
               obtain ⟨w, rfl⟩ := hsurj x
               rw [← hact]
               rfl
-            map_mul' := fun φ ψ => cayley_ext fun x => by
+            map_mul' := fun φ ψ => cayley_ext_Q fun x => by
               obtain ⟨w, rfl⟩ := hsurj x
               rw [← hact, g2Act_mul_apply, ← hact, ← hact]
               rfl }, fun φ ψ h => ?_, hact⟩

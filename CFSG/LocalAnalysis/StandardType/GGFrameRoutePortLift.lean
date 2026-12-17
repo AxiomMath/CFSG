@@ -29,15 +29,6 @@ private lemma mem_center_of_map_mem_center {J Q : Type*} [Group J] [Group Q]
         Subtype.ext (Subgroup.mem_center_iff.mp hcenterj y.1)
   simpa [Subgroup.centralizer_univ] using hcent
 
-private lemma isElemAbelian_map {J Q : Type*} [Group J] [Group Q] (φ : J →* Q)
-    {E : Subgroup J} (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map φ) := by
-  refine ⟨?_, ?_⟩
-  · have : IsMulCommutative E := hE.1
-    exact Subgroup.map_isMulCommutative (H := E) φ
-  · intro x hx
-    obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 e he, map_one]
-
 private lemma isElemAbelian_map_card_center_inf {J K : Type*} [Group J] [Group K]
     (φ : J →* K) (hperf : commutator J = ⊤) (hker : φ.ker ≤ Subgroup.center J)
     {r : ℕ} {E : Subgroup J} (hEab : IsElemAbelian 3 E) (hEcard : Nat.card E = 3 ^ r)
@@ -57,7 +48,7 @@ private lemma isElemAbelian_map_card_center_inf {J K : Type*} [Group J] [Group K
   have hcard : Nat.card (E.map φ) = Nat.card E := by
     change Nat.card (φ '' (E : Set J)) = Nat.card (E : Set J)
     exact Nat.card_image_of_injOn hinjOn
-  refine ⟨isElemAbelian_map φ hEab, by rw [hcard, hEcard], ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ hEab, by rw [hcard, hEcard], ?_⟩
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx.1

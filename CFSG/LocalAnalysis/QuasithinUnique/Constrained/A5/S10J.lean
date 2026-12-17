@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S10D
 public import Certificates.Certificate17027
 public import Certificates.Certificate5952
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +17,7 @@ namespace StdCfg
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 
 theorem zp_sq (C : StdCfg T M H S L) (t : ZMod 2) : C.zp t * C.zp t = 1 := by
-  rw [← C.zp_add, zmod2_add_self']
+  rw [← C.zp_add, two_add_self]
   simp [zp]
 
 end StdCfg

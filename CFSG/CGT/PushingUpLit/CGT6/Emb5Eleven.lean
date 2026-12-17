@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.Emb5Coinv
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Four
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEight
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,21 +56,21 @@ theorem Emb5Cfg.card_le_sixtyfour (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 =
     exact sup_le (sup_le (le_sup_of_le_left (le_sup_of_le_left le_sup_left))
       (le_sup_of_le_left le_sup_right)) le_sup_right
   have hsup : S ⊔ commV (Subgroup.zpowers t) = ⊤ := by
-    have h1 : commV G ≤ commV ((X ⊔ Xt ⊔ Y) ⊔ Subgroup.zpowers t) := commV_mono hGle
-    have h2 := commV_sup_le (X ⊔ Xt ⊔ Y) (Subgroup.zpowers t)
-    have h3 := commV_sup_le (X ⊔ Xt) Y
-    have h4 := commV_sup_le X Xt
+    have h1 : commV G ≤ commV ((X ⊔ Xt ⊔ Y) ⊔ Subgroup.zpowers t) := GroupTheory.commV_mono_g7m hGle
+    have h2 := Quasithin.commV_sup_le151c (X ⊔ Xt ⊔ Y) (Subgroup.zpowers t)
+    have h3 := Quasithin.commV_sup_le151c (X ⊔ Xt) Y
+    have h4 := Quasithin.commV_sup_le151c X Xt
     rw [cfg.comm, top_le_iff] at h1
     refine top_le_iff.mp ?_
     rw [← h1]
     exact h2.trans (sup_le_sup_right (h3.trans (sup_le_sup_right h4 _)) _)
   have hStep : ∀ w ∈ S, t w ∈ S := by
     intro w hw
-    have e1 : (commV X).map t.toMonoidHom = commV Xt := (commV_map_conj X t).symm
+    have e1 : (commV X).map t.toMonoidHom = commV Xt := (nrr_commV_map_conj X t).symm
     have e2 : (commV Xt).map t.toMonoidHom = commV X := by
-      rw [← commV_map_conj, hXtX]
+      rw [← nrr_commV_map_conj, hXtX]
     have e3 : (commV Y).map t.toMonoidHom = commV Y := by
-      rw [← commV_map_conj, hYmap]
+      rw [← nrr_commV_map_conj, hYmap]
     obtain ⟨w', hw', w'', hw'', rfl⟩ := Subgroup.mem_sup.mp hw
     obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw'
     rw [map_mul, map_mul]
@@ -90,7 +92,7 @@ theorem Emb5Cfg.card_le_sixtyfour (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 =
         simp [ht2]
       rw [this]
       exact hStep w hw
-  have hStop : S = ⊤ := eq_top_of_sup_commV_eq_top hV (isPGroup_zpowers_of_sq ht2) hSinv hsup
+  have hStop : S = ⊤ := eq_top_of_sup_commV_eq_top hV (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2) hSinv hsup
   have hY4 := cfg.adm.h4
   have hX4 : Nat.card ↥(commV X) = 4 := by
     rw [hX, CGT6E.card_commV_conjSub]
@@ -98,8 +100,8 @@ theorem Emb5Cfg.card_le_sixtyfour (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 =
   have hXt4 : Nat.card ↥(commV Xt) = 4 := by
     rw [hXt]
     exact (CGT6E.card_commV_conjSub t X).trans hX4
-  have c1 := card_sup_le_mul (commV X) (commV Xt)
-  have c2 := card_sup_le_mul (commV X ⊔ commV Xt) (commV Y)
+  have c1 := card_sup_le_mul627 (commV X) (commV Xt)
+  have c2 := card_sup_le_mul627 (commV X ⊔ commV Xt) (commV Y)
   rw [hX4, hXt4] at c1
   rw [hY4] at c2
   have c3 : Nat.card V = Nat.card ↥S := by
@@ -115,9 +117,9 @@ theorem Emb5Cfg.commV_gen (cfg : Emb5Cfg G T Y) {g t : MulAut V}
     commV Y ⊔ commV (CGT6E.conjSub g Y) ⊔ commV (Subgroup.zpowers t) = ⊤ := by
   have h1 : commV G ≤ commV (CGT6E.conjSub g Y ⊔ Y) ⊔ commV (Subgroup.zpowers t) := by
     rw [← hgen]
-    exact commV_sup_le _ _
+    exact Quasithin.commV_sup_le151c _ _
   have h2 : commV (CGT6E.conjSub g Y ⊔ Y) ≤ commV (CGT6E.conjSub g Y) ⊔ commV Y :=
-    commV_sup_le _ _
+    Quasithin.commV_sup_le151c _ _
   rw [cfg.comm, top_le_iff] at h1
   refine top_le_iff.mp ?_
   rw [← h1]

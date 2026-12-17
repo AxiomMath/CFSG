@@ -596,3 +596,477 @@ public theorem s_conjugate
   exact hsec.2.2.2
 
 end And
+
+namespace CFSG.BenderSuzuki.PFchapter1section1
+
+public theorem proposition_4_c_pointStabilizerCore_eq_ker
+    {G Ω : Type*} [Group G] [MulAction G Ω] :
+    pointStabilizerCore G Ω = (MulAction.toPermHom G Ω).ker := by
+  ext g
+  simp [pointStabilizerCore, MulAction.mem_stabilizer_iff, MonoidHom.mem_ker,
+    Equiv.Perm.ext_iff]
+
+end CFSG.BenderSuzuki.PFchapter1section1
+
+namespace CFSG.BenderSuzuki
+open CFSG
+open PFchapter1section1
+
+/-- Quotienting a finite group of 2-rank at most one by an odd normal subgroup
+preserves the 2-rank bound. -/
+public theorem not_twoRankAtLeastTwo_quotient_of_odd
+    {G : Type*} [Group G] [Finite G]
+    (N : Subgroup G) [N.Normal] (hNodd : Odd (Nat.card N))
+    (hG : ¬ TwoRankAtLeastTwo G) :
+    ¬ TwoRankAtLeastTwo (G ⧸ N) := by
+  classical
+  intro hquot
+  rcases hquot with ⟨E, hEcard, hEsq⟩
+  let pi : G →* G ⧸ N := QuotientGroup.mk' N
+  let M : Subgroup G := E.comap pi
+  have hN_le_M : N ≤ M := by
+    intro n hn
+    change pi n ∈ E
+    have hpi : pi n = 1 := by
+      exact (QuotientGroup.eq_one_iff (N := N) n).2 hn
+    simp [hpi]
+  let NM : Subgroup M := N.subgroupOf M
+  let phi : M →* E :=
+    (pi.domRestrict M).codRestrict E (by
+      intro m
+      exact m.property)
+  have hphi_surj : Function.Surjective phi := by
+    intro e
+    obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective N (e : G ⧸ N)
+    let m : M := ⟨g, by
+      change pi g ∈ E
+      rw [show pi g = e from hg]
+      exact e.property⟩
+    refine ⟨m, ?_⟩
+    apply Subtype.ext
+    change (pi g : G ⧸ N) = (e : G ⧸ N)
+    exact hg
+  have hphi_ker : phi.ker = NM := by
+    ext m
+    constructor
+    · intro hm
+      change (m : G) ∈ N
+      apply (QuotientGroup.eq_one_iff (N := N) (m : G)).1
+      have hm' : phi m = 1 := by
+        simpa [MonoidHom.mem_ker] using hm
+      exact congrArg Subtype.val hm'
+    · intro hm
+      rw [MonoidHom.mem_ker]
+      apply Subtype.ext
+      change pi (m : G) = 1
+      exact (QuotientGroup.eq_one_iff (N := N) (m : G)).2 hm
+  have : NM.Normal := (inferInstance : N.Normal).subgroupOf M
+  have hNMcard : Nat.card NM = Nat.card N :=
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN_le_M).toEquiv
+  have hNModd : Odd (Nat.card NM) := hNMcard ▸ hNodd
+  have hNMindex : NM.index = 4 := by
+    calc
+      NM.index = phi.ker.index := congrArg Subgroup.index hphi_ker.symm
+      _ = Nat.card phi.range := Subgroup.index_ker phi
+      _ = Nat.card E := by
+        rw [phi.range_eq_top_of_surjective hphi_surj]
+        simp
+      _ = 4 := hEcard
+  have hcoprime : Nat.Coprime (Nat.card NM) NM.index := by
+    rw [hNMindex, show 4 = 2 ^ 2 by decide]
+    exact hNModd.coprime_two_right.pow_right 2
+  obtain ⟨K, hK⟩ := NM.exists_right_complement'_of_coprime hcoprime
+  have hKcard : Nat.card K = 4 := by
+    calc
+      Nat.card K = NM.index := hK.symm.index_eq_card.symm
+      _ = 4 := hNMindex
+  have hKsq : ∀ x : K, (x : K) ^ 2 = 1 := by
+    intro x
+    apply Subtype.ext
+    let xM : M := x
+    let e : E := ⟨pi (xM : G), xM.property⟩
+    have he2 : e ^ 2 = 1 := hEsq e
+    have hpi2 : pi ((xM : G) ^ 2) = 1 := by
+      simpa [e, map_pow] using congrArg Subtype.val he2
+    have hx2_NM : xM ^ 2 ∈ NM := by
+      change (xM : G) ^ 2 ∈ N
+      exact (QuotientGroup.eq_one_iff (N := N) ((xM : G) ^ 2)).1 hpi2
+    have hx2_K : xM ^ 2 ∈ K := K.pow_mem x.property 2
+    have hx2_bot : xM ^ 2 ∈ (⊥ : Subgroup M) := by
+      rw [← hK.disjoint.eq_bot]
+      exact ⟨hx2_NM, hx2_K⟩
+    simpa [xM] using hx2_bot
+  let KG : Subgroup G := K.map M.subtype
+  have hKGcard : Nat.card KG = 4 := by
+    calc
+      Nat.card KG = Nat.card K :=
+        Subgroup.card_map_of_injective (K := K) (f := M.subtype) M.subtype_injective
+      _ = 4 := hKcard
+  apply hG
+  refine ⟨KG, hKGcard, ?_⟩
+  rintro ⟨g, hg⟩
+  rcases hg with ⟨m, hmK, rfl⟩
+  apply Subtype.ext
+  simpa using congrArg (fun z : K => ((z : M) : G)) (hKsq ⟨m, hmK⟩)
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.PFchapter2
+open CFSG
+open PFchapter1section1
+
+public theorem faithfulSMul_quotient_pointStabilizerCore
+    {G Omega : Type*} [Group G] [MulAction G Omega]
+    [hN : (pointStabilizerCore G Omega).Normal]
+    (quotientAction : MulAction (G ⧸ pointStabilizerCore G Omega) Omega)
+    (hsmul : forall (g : G) (w : Omega),
+      @SMul.smul (G ⧸ pointStabilizerCore G Omega) Omega
+        quotientAction.toSMul (QuotientGroup.mk g) w = g • w) :
+    @FaithfulSMul (G ⧸ pointStabilizerCore G Omega) Omega
+      quotientAction.toSMul := by
+  let : MulAction (G ⧸ pointStabilizerCore G Omega) Omega := quotientAction
+  refine { eq_of_smul_eq_smul := ?_ }
+  intro a b hab
+  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pointStabilizerCore G Omega) a
+  obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (pointStabilizerCore G Omega) b
+  apply QuotientGroup.eq_iff_div_mem.mpr
+  simp only [pointStabilizerCore, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff]
+  intro w
+  calc
+    (g / h) • w = g • (h⁻¹ • w) := by simp [div_eq_mul_inv, mul_smul]
+    _ = (QuotientGroup.mk g : G ⧸ pointStabilizerCore G Omega) • (h⁻¹ • w) := by
+      exact (hsmul g (h⁻¹ • w)).symm
+    _ = (QuotientGroup.mk h : G ⧸ pointStabilizerCore G Omega) • (h⁻¹ • w) :=
+      hab (h⁻¹ • w)
+    _ = h • (h⁻¹ • w) := hsmul h (h⁻¹ • w)
+    _ = w := by simp
+
+end CFSG.BenderSuzuki.PFchapter2
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
+open CFSG.BenderSuzuki.PFchapter1section1
+universe u
+variable {G : Type u} [Group G]
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
+
+namespace CFSG.BenderSuzuki.PFchapter1section1
+
+public theorem exists_involution_mem_H
+    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
+    (H D Q : Subgroup G) (t : G)
+    (hA1 : HypothesisA1 G Ω H D Q t) :
+    ∃ s : G, s ∈ H ∧ IsInvolution s := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have htwo_dvd_Q : 2 ∣ Nat.card Q := hA1.Q_even.two_dvd
+  obtain ⟨sQ, hsQ_order⟩ :=
+    exists_prime_orderOf_dvd_card' (G := Q) 2 htwo_dvd_Q
+  let s : G := sQ
+  have hs_order : orderOf s = 2 := by
+    change orderOf (sQ : G) = 2
+    rw [Subgroup.orderOf_coe, hsQ_order]
+  have hs_pow_ne :=
+    (orderOf_eq_prime_iff (x := s) (p := 2)).mp hs_order
+  exact ⟨s, hA1.Q_le_H sQ.property, ⟨hs_pow_ne.2, hs_pow_ne.1⟩⟩
+
+end CFSG.BenderSuzuki.PFchapter1section1
+
+namespace CFSG.BenderSuzuki.PFchapter1section3
+open CFSG
+open PFchapter1section1
+open PFAppendixIII
+
+public theorem lemma_2_rightConjugateSet_comp
+    {G : Type*} [Group G] (X : Set G) (g h : G) :
+    rightConjugateSet (rightConjugateSet X g) h =
+      rightConjugateSet X (g * h) := by
+  ext y
+  constructor
+  · intro hy
+    rcases hy with ⟨z, hz, hyz⟩
+    rcases hz with ⟨x, hx, hzx⟩
+    refine ⟨x, hx, ?_⟩
+    rw [hyz, hzx]
+    simp [rightConjugateElem, mul_assoc]
+  · intro hy
+    rcases hy with ⟨x, hx, hyx⟩
+    refine ⟨rightConjugateElem x g, ⟨x, hx, rfl⟩, ?_⟩
+    rw [hyx]
+    simp [rightConjugateElem, mul_assoc]
+
+end CFSG.BenderSuzuki.PFchapter1section3
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionCentralizerTripleTransport
+open CFSG.BenderSuzuki.PFchapter1section1
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.ProperTwoGeneratedCore.LocalCriterionTripleSylow.mem_right_conjugate_iff (A : Subgroup G) (g x : G) :
+    x ∈ rightConjugate A g ↔ g * x * g⁻¹ ∈ A := by
+  change x ∈ A.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
+  rw [Subgroup.mem_map_equiv]
+  simp only [MulAut.conj_symm_apply, inv_inv]
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionCentralizerTripleTransport
+
+namespace CFSG.BenderSuzuki.PFchapter1section1
+
+public theorem rightConjugate_eq_self_of_mem_normalizer
+    {G : Type*} [Group G] {H : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
+    rightConjugate H g = H := by
+  ext x
+  constructor
+  · intro hx
+    rcases hx with ⟨y, hy, rfl⟩
+    have hg_inv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
+      (Subgroup.normalizer (H : Set G)).inv_mem hg
+    exact (Subgroup.mem_normalizer_iff.mp hg_inv y).1 hy
+  · intro hx
+    refine ⟨g * x * g⁻¹, ?_, ?_⟩
+    · exact (Subgroup.mem_normalizer_iff.mp hg x).1 hx
+    · calc
+        (MulAut.conj g⁻¹) (g * x * g⁻¹) =
+            g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ := rfl
+        _ = x := by group
+
+end CFSG.BenderSuzuki.PFchapter1section1
+
+namespace CFSG.BenderSuzuki
+universe u
+
+public theorem isPGroup_zpowers_of_involution
+    {X : Type u} [Group X] [Finite X] {x : X} (hx : IsInvolution x) :
+    IsPGroup 2 (Subgroup.zpowers x) := by
+  have horder : orderOf x = 2 :=
+    (orderOf_eq_prime_iff).2 ⟨hx.sq_eq_one, hx.ne_one⟩
+  apply IsPGroup.of_card (p := 2) (G := Subgroup.zpowers x) (n := 1)
+  simp [Nat.card_zpowers, horder]
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+open CFSG
+open scoped Pointwise
+open PFchapter1section1
+
+/-- An element of a subgroup normalizer preserves that subgroup's fixed-point
+set. -/
+public theorem fixedPoints_smul_of_mem_normalizer
+    {G Omega : Type*} [Group G] [MulAction G Omega]
+    {P : Subgroup G} {g : G} {omega : Omega}
+    (hg : g ∈ Subgroup.normalizer (P : Set G))
+    (homega : omega ∈ fixedPointsOfSubgroup G Omega P) :
+    g • omega ∈ fixedPointsOfSubgroup G Omega P := by
+  intro p hpP
+  have hp' : g⁻¹ * p * g ∈ P :=
+    ((Subgroup.mem_normalizer_iff''.mp hg) p).mp hpP
+  calc
+    p • (g • omega) = g • ((g⁻¹ * p * g) • omega) := by
+      simp [smul_smul, mul_assoc]
+    _ = g • omega := by rw [homega _ hp']
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.ProperTwoGeneratedCore.Assembly
+open CFSG.BenderSuzuki.PFchapter1section1
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_rightConjugate_iff_conj_mem (X : Subgroup G) (g x : G) :
+    x ∈ rightConjugate X g ↔ g * x * g⁻¹ ∈ X := by
+  change x ∈ X.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
+  rw [Subgroup.mem_map_equiv]
+  simp only [MulAut.conj_symm_apply, inv_inv]
+
+end CFSG.ProperTwoGeneratedCore.Assembly
+
+namespace CFSG.BenderSuzuki.PFchapter2
+open CFSG
+open PFchapter1section1
+open scoped Pointwise
+
+public theorem chapter2_claim17_rightConjugate_one
+    {G : Type*} [Group G] (H : Subgroup G) :
+    rightConjugate H 1 = H := by
+  ext x
+  constructor
+  · intro hx
+    rcases hx with ⟨y, hy, rfl⟩
+    simpa [MulAut.conj_apply] using hy
+  · intro hx
+    exact ⟨x, hx, by simp⟩
+
+end CFSG.BenderSuzuki.PFchapter2
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open PFchapter1section1
+open scoped IsMulCommutative
+
+public theorem twoRankAtLeastTwo_of_contains_sylow
+    {G : Type u} [Group G] [Finite G]
+    {M : Subgroup G} (P : Sylow 2 G) (hPM : (P : Subgroup G) ≤ M)
+    (hG : TwoRankAtLeastTwo G) : TwoRankAtLeastTwo M := by
+  rcases hG with ⟨E, hEcard, hEsq⟩
+  have hEp : IsPGroup 2 E := by
+    apply IsPGroup.of_card (p := 2) (G := E) (n := 2)
+    simp [hEcard]
+  obtain ⟨S, hES⟩ := hEp.exists_le_sylow
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S P
+  let fG : E →* G := (MulAut.conj g).toMonoidHom.comp E.subtype
+  have hfG_inj : Function.Injective fG := by
+    intro a b hab
+    apply Subtype.ext
+    apply (MulAut.conj g).injective
+    simpa [fG] using hab
+  have hfG_mem_P : ∀ e : E, fG e ∈ (P : Subgroup G) := by
+    intro e
+    rw [show (P : Subgroup G) = ((g • S : Sylow 2 G) : Subgroup G) from
+      congrArg (fun Q : Sylow 2 G => (Q : Subgroup G)) hg.symm]
+    rw [Sylow.coe_subgroup_smul]
+    exact Set.mem_smul_set.mpr ⟨e, hES e.property, rfl⟩
+  let fM : E →* M := fG.codRestrict M (fun e => hPM (hfG_mem_P e))
+  have hfM_inj : Function.Injective fM := by
+    intro a b hab
+    exact hfG_inj (by simpa [fM] using congrArg Subtype.val hab)
+  let EM : Subgroup M := (⊤ : Subgroup E).map fM
+  have hEMcard : Nat.card EM = 4 := by
+    rw [Subgroup.card_map_of_injective hfM_inj]
+    calc
+      Nat.card (⊤ : Subgroup E) = Nat.card E :=
+        Nat.card_congr (Subgroup.topEquiv : (⊤ : Subgroup E) ≃* E).toEquiv
+      _ = 4 := hEcard
+  refine ⟨EM, hEMcard, ?_⟩
+  rintro ⟨x, hx⟩
+  rcases hx with ⟨e, _he, rfl⟩
+  apply Subtype.ext
+  simpa using congrArg fM (hEsq e)
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.QuasiDihedralFusion
+open CFSG.BenderSuzuki.PFchapter1section1
+universe u v
+variable {A : Type u} {B : Type v} [Group A] [Group B]
+
+public theorem _root_.CFSG.ProperTwoGeneratedCore.odd_quotient_rightConjugate_map (φ : A →* B) (P : Subgroup A) (g : A) :
+    (rightConjugate P g).map φ = rightConjugate (P.map φ) (φ g) := by
+  change (P.map (MulAut.conj g⁻¹).toMonoidHom).map φ =
+    (P.map φ).map (MulAut.conj (φ g)⁻¹).toMonoidHom
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+  simp only [map_mul, map_inv]
+
+end CFSG.QuasiDihedralFusion
+
+namespace CFSG.BenderSuzuki
+universe u v
+open CFSG
+open PFchapter1section1
+
+/-- The pointwise kernel of a group action is normal. -/
+public theorem pointStabilizerCore_normal
+    {G : Type u} {Omega : Type v} [Group G] [MulAction G Omega] :
+    (pointStabilizerCore G Omega).Normal := by
+  rw [PFchapter1section1.proposition_4_c_pointStabilizerCore_eq_ker]
+  infer_instance
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+
+public theorem lemma114_commuting_involutions_eq_of_sylow_unique
+    {G : Type u} [Group G] [Finite G]
+    (Q : Sylow 2 G)
+    (hunique : ∀ x y : Q, IsInvolution x → IsInvolution y → x = y)
+    {u v : G} (hu : IsInvolution u) (hv : IsInvolution v)
+    (huv : Commute u v) : u = v := by
+  have huP : IsPGroup 2 (Subgroup.zpowers u) :=
+    isPGroup_zpowers_of_involution hu
+  have hvP : IsPGroup 2 (Subgroup.zpowers v) :=
+    isPGroup_zpowers_of_involution hv
+  have hnorm : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers v) := by
+    intro x hx
+    rw [Subgroup.mem_normalizer_iff]
+    intro y
+    constructor <;> intro hy
+    · rcases hx with ⟨m, rfl⟩
+      rcases hy with ⟨n, rfl⟩
+      exact ⟨n, by rw [huv.zpow_zpow m n, mul_inv_cancel_right]⟩
+    · rcases hx with ⟨m, rfl⟩
+      rcases hy with ⟨n, hn⟩
+      refine ⟨n, ?_⟩
+      change v ^ n = u ^ m * y * (u ^ m)⁻¹ at hn
+      have hcomm := huv.zpow_zpow m n
+      calc
+        v ^ n = (u ^ m)⁻¹ * (u ^ m * v ^ n) := by group
+        _ = (u ^ m)⁻¹ * (v ^ n * u ^ m) := by rw [hcomm.eq]
+        _ = (u ^ m)⁻¹ * ((u ^ m * y * (u ^ m)⁻¹) * u ^ m) := by
+          rw [hn]
+        _ = y := by group
+  have hsupP : IsPGroup 2
+      (Subgroup.zpowers u ⊔ Subgroup.zpowers v : Subgroup G) :=
+    IsPGroup.to_sup_of_normal_right' huP hvP hnorm
+  obtain ⟨S, hsup_le_S⟩ := hsupP.exists_le_sylow
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
+  have huS : u ∈ (S : Subgroup G) :=
+    hsup_le_S ((le_sup_left :
+      Subgroup.zpowers u ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v)
+        (Subgroup.mem_zpowers u))
+  have hvS : v ∈ (S : Subgroup G) :=
+    hsup_le_S ((le_sup_right :
+      Subgroup.zpowers v ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v)
+        (Subgroup.mem_zpowers v))
+  have hcoe : ((g • S : Sylow 2 G) : Subgroup G) = (Q : Subgroup G) :=
+    congrArg (fun P : Sylow 2 G => (P : Subgroup G)) hg
+  let ug : Q := ⟨g * u * g⁻¹, by
+    have hmem : g * u * g⁻¹ ∈ ((g • S : Sylow 2 G) : Subgroup G) := by
+      rw [Sylow.coe_subgroup_smul]
+      exact Set.mem_smul_set.mpr ⟨u, huS, rfl⟩
+    change g * u * g⁻¹ ∈ (Q : Subgroup G)
+    simpa [hcoe] using hmem⟩
+  let vg : Q := ⟨g * v * g⁻¹, by
+    have hmem : g * v * g⁻¹ ∈ ((g • S : Sylow 2 G) : Subgroup G) := by
+      rw [Sylow.coe_subgroup_smul]
+      exact Set.mem_smul_set.mpr ⟨v, hvS, rfl⟩
+    change g * v * g⁻¹ ∈ (Q : Subgroup G)
+    simpa [hcoe] using hmem⟩
+  have hugAmbient : IsInvolution (g * u * g⁻¹) := by
+    simpa [rightConjugateElem] using
+      isInvolution_rightConjugateElem (g := g⁻¹) hu
+  have hvgAmbient : IsInvolution (g * v * g⁻¹) := by
+    simpa [rightConjugateElem] using
+      isInvolution_rightConjugateElem (g := g⁻¹) hv
+  have hug : IsInvolution ug := by
+    constructor
+    · intro h
+      apply hugAmbient.ne_one
+      simpa [ug] using congrArg Subtype.val h
+    · apply Subtype.ext
+      simpa [ug] using hugAmbient.sq_eq_one
+  have hvg : IsInvolution vg := by
+    constructor
+    · intro h
+      apply hvgAmbient.ne_one
+      simpa [vg] using congrArg Subtype.val h
+    · apply Subtype.ext
+      simpa [vg] using hvgAmbient.sq_eq_one
+  have heq : ug = vg := hunique ug vg hug hvg
+  have hcoe' : g * u * g⁻¹ = g * v * g⁻¹ := congrArg Subtype.val heq
+  simpa using (mul_left_cancel (mul_right_cancel hcoe'))
+
+end CFSG.BenderSuzuki
+
+namespace CFSG
+
+public theorem card_alt_two_mul_factorial {m : ℕ} (hm : 2 ≤ m) :
+    2 * Nat.card (alternatingGroup (Fin m)) = m.factorial := by
+  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
+  rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]
+
+end CFSG

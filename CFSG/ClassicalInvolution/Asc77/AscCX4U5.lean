@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscCX4A
 public import CFSG.ClassicalInvolution.Asc77.AscCX4L3
 public import CFSG.ClassicalInvolution.Asc77.AscCX4U4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -44,7 +45,7 @@ theorem oddCoreOf_map_longRootU_eq_bot (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
     [Group Y] (θ : Su K p f 4 →* Y) (hker : θ.ker ≤ Subgroup.center (Su K p f 4))
     {R : Subgroup (Su K p f 4)} {i : Su K p f 4}
     (hR : IsLongRootSU2 K p f (show 2 ≤ 4 by norm_num) R i) : oddCoreOf (R.map θ) = ⊥ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have h2' : (2 : CFSG.LieType.Steinberg.fixedSubfield K p f) ≠ 0 := by
     intro h
     apply h2
@@ -120,7 +121,7 @@ theorem layerTwinFacts_psu4 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
     (hR' : R' ∈ longRootSetU (K := K) (p := p) (f := f) (show 2 ≤ 4 by norm_num))
     (hne : R.map θ ≠ R'.map θ) {z' : Y} (hz : IsUniqueInvolution (R.map θ) z')
     (hz' : IsUniqueInvolution (R'.map θ) z') : LayerTwinFacts (R.map θ) (R'.map θ) z' := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hperf : Group.IsPerfect (Su K p f 4) :=
     isPerfect_SUid (isUnitaryInvolution_unitaryInvolution hK) (by norm_num) (fun h => by omega)
   obtain ⟨i, hi⟩ := hR
@@ -147,7 +148,7 @@ theorem layerTwinFacts_psu4 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
   have hθ'ker : θ'.ker ≤ Subgroup.center (Su K p f 4) := by
     intro x hx
     have hx' : g * x * g⁻¹ ∈ θ.ker := hx
-    exact ModelFacts.Orth15.InnerL4.mem_center_of_conj_mem_center (hker hx')
+    exact mem_center_of_conj (hker hx')
   have hθ'neg : ∀ x : Su K p f 4, suMat x = -1 → θ' x = 1 := by
     intro x hx
     show θ (g * x * g⁻¹) = 1
@@ -164,7 +165,7 @@ theorem layerTwinFacts_psu4 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
   have hkerc : θ.ker = Subgroup.center (Su K p f 4) :=
     le_antisymm hker (center_le_ker hK hq1 θ hneg)
   have hcen : Subgroup.center Y = ⊥ :=
-    CX4.center_eq_bot_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hkerc.symm).trans
+    kdSporC_center_eq_bot_of_equiv ((QuotientGroup.quotientMulEquivOfEq hkerc.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective θ hsurj))
       (Group.IsPerfect.center_quotient_center_eq_bot (Su K p f 4))
   have hmem0 : ∀ B : Su K p f 2, θ' (blockEmb K p f 4 2 0 (by norm_num) B) ∈ R.map θ :=

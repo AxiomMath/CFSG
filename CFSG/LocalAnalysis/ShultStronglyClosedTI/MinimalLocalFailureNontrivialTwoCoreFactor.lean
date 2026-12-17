@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNontrivialTwoCoreSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem exists_normalizer_mul_of_hall {H C M W : Subgroup G} (hMC : M ≤ C) (hW
   classical
   have hWH : W ≤ H := hWC.trans hCH
   have hWN : W ≤ Subgroup.normalizer (M : Set G) :=
-    le_normalizer_of_forall_conj_mem fun w hw m hm => hMn w (hWH hw) m hm
+    le_normalizer_of_forall_conj fun w hw m hm => hMn w (hWH hw) m hm
   have hMW : ∀ c ∈ C, ∃ m ∈ M, ∃ w ∈ W, m * w = c := by
     intro c hc
     have hc' : c ∈ ((M ⊔ W : Subgroup G) : Set G) := by rw [hMWC]; exact hc

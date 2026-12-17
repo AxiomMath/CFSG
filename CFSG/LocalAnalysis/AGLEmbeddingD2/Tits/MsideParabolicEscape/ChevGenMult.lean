@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeMult
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.Defs
 import CFSG.LocalAnalysis.StandardType.FS81.SpMatAlg
 import TauCeti.Data.Finset.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -24,23 +27,11 @@ lemma omm_mem_supp {v : Fin n → ZMod 3} {i : Fin n} :
     i ∈ omm_supp v ↔ v i ≠ 0 := by
   simp [omm_supp]
 
-lemma omm_sign_eq (z : ZMod 3) (hz : z ≠ 0) : z = 1 ∨ z = -1 := by
-  decide +revert
-
-lemma omm_sign_ne_zero {s : Fin n → ZMod 3} (hs : IsSign s) (i : Fin n) :
-    s i ≠ 0 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
-
 lemma omm_spMat_mulVec_single (σ : Equiv.Perm (Fin n)) (s : Fin n → ZMod 3)
     (j : Fin n) : spMat σ s *ᵥ Pi.single j 1 = Pi.single (σ j) (s j) := by
   rw [Matrix.mulVec_single_one]
   funext i
   simp [Matrix.col_apply, spMat_apply, Pi.single_apply]
-
-lemma omm_single_eq_smul (j : Fin n) (c : ZMod 3) :
-    Pi.single j c = c • Pi.single j (1 : ZMod 3) := by
-  funext i
-  by_cases h : i = j <;> simp [h]
 
 lemma omm_col_action_eq {P : Matrix (Fin n) (Fin n) (ZMod 3)}
     (σ : Equiv.Perm (Fin n)) (s : Fin n → ZMod 3) (σ' : Equiv.Perm (Fin n))
@@ -53,7 +44,7 @@ lemma omm_col_action_eq {P : Matrix (Fin n) (Fin n) (ZMod 3)}
     _ = P *ᵥ (spMat σ' s' *ᵥ Pi.single l 1) := by rw [Matrix.mulVec_mulVec]
     _ = P *ᵥ Pi.single (σ' l) (s' l) := by rw [omm_spMat_mulVec_single]
     _ = s' l • P.col (σ' l) := by
-        rw [omm_single_eq_smul, Matrix.mulVec_smul, Matrix.mulVec_single_one]
+        rw [single_eq_smul, Matrix.mulVec_smul, Matrix.mulVec_single_one]
 
 lemma omm_supp_smul {c : ZMod 3} (hc : c ≠ 0) (v : Fin n → ZMod 3) :
     omm_supp (c • v) = omm_supp v := by
@@ -232,11 +223,11 @@ lemma omm_card_param_le {P : Matrix (Fin n) (Fin n) (ZMod 3)} (h : omm_Hyp P)
     · have h1 : spMat (1 : Equiv.Perm (Fin n)) (f i) *ᵥ P.col l =
           s' i l • P.col (σ' i l) := omm_col_action_eq _ _ _ _ (heq' i) l
       have hs : omm_supp (s' i l • P.col (σ' i l)) = omm_supp (P.col (σ' i l)) :=
-        omm_supp_smul (omm_sign_ne_zero (hs' i) l) _
+        omm_supp_smul (isSign_ne_zero (hs' i) l) _
       have hsupp : omm_supp (P.col (σ' i l)) = omm_supp (P.col l) := by
         rw [← hs, ← h1, omm_supp_spMat_one (f i) (P.col l) (hsign i)]
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsupp⟩
-    · rcases omm_sign_eq (s' i l) (omm_sign_ne_zero (hs' i) l) with h1 | h1
+    · rcases omm_sign_eq (s' i l) (isSign_ne_zero (hs' i) l) with h1 | h1
       · rw [Finset.mem_insert, Finset.mem_singleton]
         exact Or.inl (by simpa [Φ] using h1)
       · rw [Finset.mem_insert, Finset.mem_singleton]
@@ -269,7 +260,7 @@ lemma omm_perm_bound {P : Matrix (Fin n) (Fin n) (ZMod 3)} (h : omm_Hyp P)
       omm_supp (P.col (σc c l'.1)) = insert c.1 B := by
     have hact := omm_col_action_eq (Equiv.swap a c.1) 1 (σc c) (sc c) (heqc c) l'.1
     have hs : omm_supp (sc c l'.1 • P.col (σc c l'.1)) = omm_supp (P.col (σc c l'.1)) :=
-      omm_supp_smul (omm_sign_ne_zero (hsc c) l'.1) _
+      omm_supp_smul (isSign_ne_zero (hsc c) l'.1) _
     rw [← hs, ← hact, omm_supp_spMat_perm, l'.2, hA]
     exact omm_image_swap haB c.2 (Finset.insert_erase ha).symm
   have hΨ : Function.Injective Ψ := by

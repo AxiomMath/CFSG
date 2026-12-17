@@ -31,7 +31,7 @@ theorem mem_center_U4 (z : U4) : z ∈ center U4 ↔ z.a = 0 ∧ z.b = 0 := by
     rw [hz]
     ext <;> simp only [UT3.mul_def, zero_mul, add_zero, zero_add] <;> ring
 
-private theorem aut_mem_center (α : MulAut U4) {z : U4} (hz : z ∈ center U4) :
+public theorem aut_mem_center (α : MulAut U4) {z : U4} (hz : z ∈ center U4) :
     α z ∈ center U4 := by
   rw [Subgroup.mem_center_iff] at hz ⊢
   intro g
@@ -129,7 +129,7 @@ theorem sqF_linAdd (α : MulAut U4) (v : V4) : sqF (linAdd α v) = sigAdd α (sq
       = (α ⟨v.1, v.2, 0⟩).a * (α ⟨v.1, v.2, 0⟩).b := by
     rw [map_mul]
     simp only [UT3.mul_def]
-    rw [two_add_F4c, zero_add]
+    rw [GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, zero_add]
   change (α ⟨v.1, v.2, 0⟩).a * (α ⟨v.1, v.2, 0⟩).b = (α ⟨0, 0, v.1 * v.2⟩).c
   rw [← h2, h1]
 

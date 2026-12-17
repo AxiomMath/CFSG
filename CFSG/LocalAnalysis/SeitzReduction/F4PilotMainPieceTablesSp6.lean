@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTablesSp6
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCShortRoot
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -18,11 +22,6 @@ theorem perfectCore_eq_of_derivedSeriesOf_le {G : Type*} [Group G] {C P : Subgro
     (hPC : P ≤ C) (hP : ⁅P, P⁆ = P) {k : ℕ} (hk : derivedSeriesOf C k ≤ P) : perfectCore C = P :=
   le_antisymm ((CFSG.Quasithin.perfectCore_le_derivedSeriesOf C k).trans hk)
     (CFSG.Quasithin.le_perfectCore_of_perfect hPC hP)
-
-theorem commutator_range_eq_of_isPerfect {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (f : G →* H) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
 
 section Rows
 
@@ -131,14 +130,6 @@ section Separate
 
 variable {F : Type} [Field F]
 
-theorem units_ne_of_sq_ne_one {c : Fˣ} (hc : c ^ 2 ≠ 1) :
-    (c : F) ≠ 1 ∧ (((c⁻¹ : Fˣ) : F)) ≠ 1 ∧ (c : F) ≠ ((c⁻¹ : Fˣ) : F) := by
-  refine ⟨fun h => hc ?_, fun h => hc ?_, fun h => hc ?_⟩
-  · rw [Units.val_eq_one.1 h, one_pow]
-  · rw [inv_eq_one.1 (Units.val_eq_one.1 h), one_pow]
-  · have h' : c = c⁻¹ := Units.val_injective h
-    rw [sq, ← mul_inv_cancel c, ← h']
-
 theorem sp6Weight_mulSingle_ne {k : Fin 3} {c : Fˣ} (hc : c ^ 2 ≠ 1) {a b : Fin 3 ⊕ Fin 3}
     (ha : a = Sum.inl k ∨ a = Sum.inr k) (hb : b ≠ a) :
     sp6Weight (Pi.mulSingle k c) a ≠ sp6Weight (Pi.mulSingle k c) b := by
@@ -189,12 +180,6 @@ section Perfect
 
 variable {F : Type} [Field F]
 
-theorem isPerfect_statedSp_two (hF : 4 ≤ Nat.card F) : Group.IsPerfect (StatedSp 2 F) := by
-  have := CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin F 2 (Or.inl (Or.inr hF))
-  exact Group.IsPerfect.ofSurjective
-    (f := (CFSG.LieType.Universal.Symplectic.equivStatedSp 2 F).toMonoidHom)
-    (CFSG.LieType.Universal.Symplectic.equivStatedSp 2 F).surjective
-
 theorem isPerfect_SL2_of_sq_ne_one {c : Fˣ} (hc : c ^ 2 ≠ 1) : Group.IsPerfect SL(2, F) := by
   refine ⟨Matrix.SL2.commutator_eq_top c.ne_zero fun h => hc (Units.ext ?_)⟩
   rw [Units.val_pow_eq_pow_val, h, Units.val_one]
@@ -241,7 +226,7 @@ theorem perfectCore_centralizer_sp6TorusA (hF : 4 ≤ Nat.card F) {A : Subgroup 
   have := isPerfect_statedSp_two hF
   refine perfectCore_eq_of_derivedSeriesOf_le (suppGroup_le_centralizer_sp6TorusA A) ?_ (k := 1) ?_
   · rw [← range_spEmbed (Fin.succ_injective 2)]
-    exact commutator_range_eq_of_isPerfect _
+    exact range_perfect _
   · rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_zero]
     refine commutator_le_suppGroup fun x hx a ha b hb => ?_
     exact mat_eq_zero_of_mem_centralizer hx (sp6Diag_mulSingle_zero_mem_sp6TorusA ha₀)
@@ -290,7 +275,7 @@ theorem perfectCore_centralizer_sp6TorusM2 {A : Subgroup Fˣ} {a₀ : Fˣ} (ha�
   have := isPerfect_SL2_of_sq_ne_one hsq
   refine perfectCore_eq_of_derivedSeriesOf_le (suppGroup_le_centralizer_sp6TorusM2 A) ?_ (k := 1) ?_
   · rw [← range_longBlock]
-    exact commutator_range_eq_of_isPerfect _
+    exact range_perfect _
   · rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_zero]
     refine commutator_le_suppGroup fun x hx a ha b hb => ?_
     obtain ⟨k, hk, hak⟩ := exists_of_not_mem_coords_two ha
@@ -312,8 +297,6 @@ section CaseM3
 
 variable {F : Type} [Field F]
 
-theorem fin_three_one_ne_two : (1 : Fin 3) ≠ 2 := by decide
-
 theorem sp6Weight_paramM3_inl (p : Fˣ × Fˣ) {i : Fin 3} (hi : i = 1 ∨ i = 2) :
     sp6Weight (sp6ParamM3 F p) (Sum.inl i) = (p.2 : F) := by
   rcases hi with rfl | rfl <;> simp [sp6Weight, sp6ParamM3_eq, Pi.mulSingle_apply]
@@ -325,14 +308,14 @@ theorem sp6Weight_paramM3_inr (p : Fˣ × Fˣ) {i : Fin 3} (hi : i = 1 ∨ i = 2
 theorem planeTorusElt_one_two_eq_sp6Diag (a : Fˣ) :
     planeTorusElt F (1 : Fin 3) 2 a a = sp6Diag F (sp6ParamM3 F (1, a)) := by
   apply mat_injective
-  rw [mat_planeTorusElt fin_three_one_ne_two, mat_sp6Diag]
+  rw [mat_planeTorusElt one_ne_two_three, mat_sp6Diag]
   congr 1
   funext r
   rcases r with i | i <;> fin_cases i <;>
     simp [planeTorusDiag, sp6Weight, sp6ParamM3_eq, Pi.mulSingle_apply]
 
 theorem range_shortBlock_le_centralizer_sp6TorusM3 (A : Subgroup Fˣ) :
-    (shortBlock F fin_three_one_ne_two).range ≤ centralizer (sp6TorusM3 A : Set (StatedSp 3 F)) := by
+    (shortBlock F one_ne_two_three).range ≤ centralizer (sp6TorusM3 A : Set (StatedSp 3 F)) := by
   rintro _ ⟨B, rfl⟩
   rw [mem_centralizer_iff]
   rintro _ ⟨p, -, rfl⟩
@@ -345,7 +328,7 @@ theorem range_shortBlock_le_centralizer_sp6TorusM3 (A : Subgroup Fˣ) :
     · have hij : i ≠ j := by
         rintro rfl
         exact hrr' rfl
-      rw [blockMat_apply_of_not fin_three_one_ne_two _ h, Matrix.one_apply_ne hij]
+      rw [blockMat_apply_of_not one_ne_two_three _ h, Matrix.one_apply_ne hij]
   · rw [Matrix.fromBlocks_apply₁₂, Matrix.zero_apply]
   · rw [Matrix.fromBlocks_apply₂₁, Matrix.zero_apply]
   · rw [Matrix.fromBlocks_apply₂₂, Matrix.transpose_apply]
@@ -354,7 +337,7 @@ theorem range_shortBlock_le_centralizer_sp6TorusM3 (A : Subgroup Fˣ) :
     · have hij : j ≠ i := by
         rintro rfl
         exact hrr' rfl
-      rw [blockMat_apply_of_not fin_three_one_ne_two _ h, Matrix.one_apply_ne hij]
+      rw [blockMat_apply_of_not one_ne_two_three _ h, Matrix.one_apply_ne hij]
 
 theorem eq_inl_zero_or_eq_inr_zero_of_not_mem_union {a : Fin 3 ⊕ Fin 3}
     (ha : a ∉ coords (1 : Fin 3) ∪ coords 2) : a = Sum.inl 0 ∨ a = Sum.inr 0 := by
@@ -369,7 +352,7 @@ theorem eq_inl_zero_or_eq_inr_zero_of_not_mem_union {a : Fin 3 ⊕ Fin 3}
 theorem perfectCore_centralizer_sp6TorusM3 {A : Subgroup Fˣ} {a₀ : Fˣ} (ha₀ : a₀ ∈ A)
     (hsq : a₀ ^ 2 ≠ 1) :
     perfectCore (centralizer (sp6TorusM3 A : Set (StatedSp 3 F))) =
-      (shortBlock F fin_three_one_ne_two).range := by
+      (shortBlock F one_ne_two_three).range := by
   have := isPerfect_SL2_of_sq_ne_one hsq
   set C := centralizer (sp6TorusM3 A : Set (StatedSp 3 F)) with hCdef
   have hC1 : ⁅C, C⁆ ≤ leviCent F (1 : Fin 3) 2 a₀ := by
@@ -382,10 +365,10 @@ theorem perfectCore_centralizer_sp6TorusM3 {A : Subgroup Fˣ} {a₀ : Fˣ} (ha�
       rw [planeTorusElt_one_two_eq_sp6Diag]
       exact ⟨(1, a₀), ⟨one_mem A, ha₀⟩, rfl⟩
   refine perfectCore_eq_of_derivedSeriesOf_le (range_shortBlock_le_centralizer_sp6TorusM3 A)
-    (commutator_range_eq_of_isPerfect _) (k := 2) ?_
+    (range_perfect _) (k := 2) ?_
   rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_succ,
     CFSG.Quasithin.derivedSeriesOf_zero,
-    ← commutator_leviCent fin_three_one_ne_two (units_ne_of_sq_ne_one hsq).2.2]
+    ← commutator_leviCent one_ne_two_three (units_ne_of_sq_ne_one hsq).2.2]
   exact commutator_mono hC1 hC1
 
 theorem natCard_perfectCore_centralizer_sp6TorusM3 [Finite F] {A : Subgroup Fˣ} {a₀ : Fˣ}
@@ -394,7 +377,7 @@ theorem natCard_perfectCore_centralizer_sp6TorusM3 [Finite F] {A : Subgroup Fˣ}
       ordSL 2 (Nat.card F) := by
   rw [perfectCore_centralizer_sp6TorusM3 ha₀ hsq,
     ← Nat.card_congr (MonoidHom.ofInjective (shortBlock_injective (K := F)
-      fin_three_one_ne_two)).toEquiv,
+      one_ne_two_three)).toEquiv,
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num)]
   rfl
 

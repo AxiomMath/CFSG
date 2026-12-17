@@ -189,8 +189,6 @@ theorem wJ_chain : ∀ l : List ℕ,
     rw [e, wJ_append, wJ_chain l, wJ_single, jL_chain (by omega), Nat.add_sub_cancel_left,
       List.map_cons, List.prod_cons]
 
-theorem orb_eq : orb = CFSG.KD.Fi23K.orbLit := CFSG.KD.Fi23K.orbitData_eq'
-
 theorem genG_one : genG 1 = a := by
   unfold genG
   simp
@@ -240,7 +238,7 @@ private noncomputable def tJ : CertificateChecks.KernelFi23M.PG →* J :=
 private theorem tJ_gen {k : ℕ} (hk : k < 10) :
     tJ (CertificateChecks.KernelFi23M.gen k) = CFSG.Sporadic.Bridge.Fi23.img k := by
   have hk' : k < TauCeti.Sporadic.fi23Presentation.generatorCount := by
-    rw [CFSG.Sporadic.Bridge.Fi23.generatorCount_eq]
+    rw [TauCeti.Sporadic.fi23Presentation_generatorCount]
     exact hk
   change CFSG.Sporadic.Bridge.presHom TauCeti.Sporadic.fi23Presentation
     CFSG.Sporadic.Bridge.Fi23.img CFSG.Sporadic.Bridge.Fi23.relators_eval
@@ -250,7 +248,7 @@ private theorem tJ_gen {k : ℕ} (hk : k < 10) :
 private theorem tJ_surjective : Function.Surjective tJ := CFSG.Sporadic.Bridge.Fi23.toJ_surjective
 
 private theorem tJ_injective : Function.Injective tJ := by
-  have hfin := CFSG.Sporadic.Presentation.Fi23.finite_card_le
+  have hfin := Certificates.certificate9111
   have : Finite CertificateChecks.KernelFi23M.PG := hfin.1
   refine (tJ_surjective.bijective_of_nat_card_le ?_).1
   rw [card_J]

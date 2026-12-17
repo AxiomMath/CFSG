@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zJVtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -67,7 +68,7 @@ theorem Setting146.index_fix_le (S : Setting146 G T M) (hH : IsHTM T M H)
   classical
   obtain ⟨h81, h98⟩ := S.lemma_14_5_14 (S.isHz_iff.mpr hH)
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hHN : H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     (S.le_mcOf hH).trans S.normalizer_Z.ge
   have hHC : ∀ y ∈ H, ∀ z ∈ quasithinOmegaOneCenter T, y * z = z * y := by
@@ -128,7 +129,7 @@ theorem Setting146.index_fix_le₂ (S : Setting146 G T M) (hH : IsHTM T M H)
   classical
   obtain ⟨h81, h98⟩ := S.lemma_14_5_14 (S.isHz_iff.mpr hH)
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hHN : H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     (S.le_mcOf hH).trans S.normalizer_Z.ge
   have hHC : ∀ y ∈ H, ∀ z ∈ quasithinOmegaOneCenter T, y * z = z * y := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Struct
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_mem_D_of_frame {M : Type} [Group M] [Finite M] {C : Type} [Group 
     have : (x : ↥Ee) ^ 3 = 1 := Subtype.ext (hE.2 x x.2)
     rw [this, map_one]
   have hrcard : Nat.card ρ.range ≤ 3 :=
-    card_le_three_of_pow (fun c => Subtype.ext (by simpa using hcube c c.2))
+    Quasithin.card_le_three_OrbI151c (fun c => Subtype.ext (by simpa using hcube c c.2))
   have hmul := Subgroup.card_ker_mul_card_range ρ
   have hne : ρ.ker ≠ ⊥ := by
     intro hbot
@@ -63,7 +64,7 @@ theorem autStruct_of_frame {Y M : Type} [Group Y] [Finite Y] [Group M] [Finite M
     exact ⟨b, hGE hb, hG b hb, fun h => hb1 (Subtype.ext h)⟩
   · set Φ : MulAut Y →* MulAut M := (MulAut.congr ε).toMonoidHom.comp (centerDescend Y) with hΦ
     have hinj : Function.Injective Φ := phi_injective hY ε
-    have hE' : CFSG.Open.IsElemAbelian 3 (E.map Φ) := isElemAbelian_map Φ hE
+    have hE' : CFSG.Open.IsElemAbelian 3 (E.map Φ) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map Φ hE
     have hc' : Nat.card (E.map Φ) = 27 := by
       rw [Subgroup.card_map_of_injective hinj, hcard]
     obtain ⟨x', hx'E, hx'D, hx'1⟩ := exists_mem_D_of_frame F (E.map Φ) hE' hc'

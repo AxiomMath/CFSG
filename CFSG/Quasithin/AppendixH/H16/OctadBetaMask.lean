@@ -25,6 +25,7 @@ theorem octBeta_toW (m : ℕ) : octBeta (toW 11 m) = toW 6 (actM octBetaCols m) 
 
 theorem octBetaCols_lt : ∀ c ∈ octBetaCols, c < 2 ^ 6 := by decide
 
+set_option maxRecDepth 100000 in
 theorem octBeta_ker_masks : ∀ m < 2 ^ 11, (actM octBetaCols m = 0 ↔ m ∈ combos oct5Basis) := by
   decide +kernel
 
@@ -38,7 +39,7 @@ theorem octBeta_eq_one_iff (x : W11) : octBeta x = 1 ↔ x ∈ octV5 := by
   have h6 : (toW 6 (actM octBetaCols m) = 1 ↔ actM octBetaCols m = 0) :=
     ⟨fun h => toW_inj hy (Nat.two_pow_pos 6) (by rw [h, toW_zero]),
       fun h => by rw [h, toW_zero]⟩
-  rw [h6, octBeta_ker_masks m hm, octV5, toW_mem_maskSub_iff_of_lt oct5Basis_lt hm]
+  rw [h6, octBeta_ker_masks m hm, octV5, H153.toW_mem_maskSub_iff oct5Basis_lt hm]
 
 theorem octBeta_surjective : Function.Surjective octBeta := by
   intro w
@@ -63,10 +64,12 @@ theorem qPlus6_toW (y : ℕ) : qPlus6 (Multiplicative.toAdd (toW 6 y)) = (qMask6
     cases h4 : y.testBit ((4 : Fin 6) : ℕ) <;> cases h5 : y.testBit ((5 : Fin 6) : ℕ) <;>
     simp only [bvec_apply, h0, h1, h2, h3, h4, h5] <;> decide
 
+set_option maxRecDepth 100000 in
 theorem octBeta_q_masks :
     ∀ m < 2 ^ 11, qMask6 (actM octBetaCols m) = octQmask (actM liftCCols m) := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem octWeight_even_masks : ∀ m < 2 ^ 11, popc 8 (actM liftCCols m) % 2 = 0 := by
   decide +kernel
 

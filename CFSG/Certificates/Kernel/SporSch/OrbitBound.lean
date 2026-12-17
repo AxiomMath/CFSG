@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.KS.OrbitBound
 open Equiv
 
 variable {α : Type*} [Finite α]
-
-omit [Finite α] in
-theorem ai (g : Perm α) (y : α) : g (g⁻¹ y) = y := by simp
-
-omit [Finite α] in
-theorem ia (g : Perm α) (y : α) : g⁻¹ (g y) = y := by simp
 
 theorem card_le_orbit (K L : Subgroup (Perm α)) (b : α) (A : Finset α)
     (hL : ∀ g, g ∈ L ↔ g ∈ K ∧ g b = b) (hA : ∀ g ∈ K, g b ∈ A) :
@@ -78,7 +73,7 @@ theorem iff_of_closed (O : Finset α) (X : Set (Perm α)) (hX : ∀ g ∈ X, ∀
     rw [Perm.mul_apply, ih, ih']
   | inv g _ ih =>
     intro y
-    rw [← ih (g⁻¹ y), ai]
+    rw [← ih (g⁻¹ y), perm_apply_inv_self]
 
 omit [Finite α] in
 theorem card_filter_conj [DecidableEq α] (F O : Finset α) {h s : Perm α}
@@ -93,10 +88,10 @@ theorem card_filter_conj [DecidableEq α] (F O : Finset α) {h s : Perm α}
     constructor
     · rintro ⟨y, ⟨hy, hyO⟩, rfl⟩
       refine ⟨?_, hyO⟩
-      rw [← hF, ai]
+      rw [← hF, perm_apply_inv_self]
       exact hy
     · rintro ⟨hz, hzO⟩
-      refine ⟨h z, ⟨(hF z).2 hz, by rwa [ia]⟩, ia h z⟩
+      refine ⟨h z, ⟨(hF z).2 hz, by rwa [pinv_apply_self]⟩, pinv_apply_self h z⟩
   rw [← himg, Finset.card_image_of_injective _ (Equiv.injective h⁻¹)]
   congr 1
   ext y

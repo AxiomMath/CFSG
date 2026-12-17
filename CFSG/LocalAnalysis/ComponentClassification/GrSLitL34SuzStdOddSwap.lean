@@ -27,9 +27,9 @@ theorem l34SuzOddSwappedExclusion_of_inputs
       hfix
   · push Not at hfix
     obtain ⟨v, hv, hvP⟩ := hfix
-    have hE := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD (mem_sup_left hv)
+    have hE := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD (Subgroup.mem_sup_left hv)
     rcases map_conj_eq_or_of_l34SuzOdd hS hD hu hu1 hc hPu hcomp hK
-        (mul_comm_of_mem_of_l34SuzOdd hD hv hu) (mem_centralizer_singleton_iff.mp hE.1) hE.2 with
+        (mul_comm_of_mem_V_of_l34SuzOdd hD hv hu) (mem_centralizer_singleton_iff.mp hE.1) hE.2 with
       h | h
     · exact absurd h hvP
     · exact false_of_map_conj_eq_map_of_l34SuzOdd hAut2A h2AF h2AC hRig hS hD hu hu1 hc hPu hcomp

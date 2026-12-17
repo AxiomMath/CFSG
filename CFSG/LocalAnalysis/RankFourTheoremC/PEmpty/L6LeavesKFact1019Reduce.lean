@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -133,37 +135,6 @@ theorem cover_families (d : TauCeti.ValidLieTypeIndex) (hodd : d.1.characteristi
   | reeF4 _ => exact absurd (TauCeti.LieTypeIndex.characteristic_reeF4 _) hodd
   | tits => exact absurd TauCeti.LieTypeIndex.characteristic_tits hodd
 
-theorem le_normalizer_zpowers_of_mem_centralizer {A : Type} [Group A] {t x : A}
-    (hx : x ∈ Subgroup.centralizer ({t} : Set A)) :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup A) : Set A) := by
-  have hc : Commute x t := (Subgroup.mem_centralizer_iff.1 hx t (Set.mem_singleton t)).symm
-  have key : ∀ s ∈ Subgroup.zpowers t, x * s * x⁻¹ = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (hc.zpow_right k).eq
-  have key' : ∀ s ∈ Subgroup.zpowers t, x⁻¹ * s * x = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    rw [(hc.inv_left.zpow_right k).eq, mul_assoc, inv_mul_cancel, mul_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [key h hh]
-    exact hh
-  · intro hh
-    have e := key' _ hh
-    have e2 : h = x * h * x⁻¹ := by
-      calc h = x⁻¹ * (x * h * x⁻¹) * x := by group
-        _ = x * h * x⁻¹ := e
-    rw [e2]
-    exact hh
-
-theorem isPGroup_two_zpowers {A : Type} [Group A] {t : A} (ht : orderOf t = 2) :
-    IsPGroup 2 (Subgroup.zpowers t) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
-
 theorem false_of_involution {A : Type} [Group A] [Finite A] {L : Subgroup A} {p : ℕ}
     [hp : Fact p.Prime]
     (hU : ∀ U : Subgroup A, U ≤ L → U ≠ ⊥ → IsPGroup 2 U →
@@ -193,9 +164,9 @@ theorem false_of_involution {A : Type} [Group A] [Finite A] {L : Subgroup A} {p 
     rw [h, Subgroup.mem_bot] at hmem
     rw [orderOf_eq_one_iff.2 hmem] at hord
     norm_num at hord
-  have hbound := hU _ hUL hU0 (isPGroup_two_zpowers hord)
+  have hbound := hU _ hUL hU0 (isPGroup_zpowers_of_two hord)
   have hsub : E.map L.subtype ≤ normalizer ((Subgroup.zpowers (t : A) : Subgroup A) : Set A) ⊓ L :=
-    le_inf (fun x hx => le_normalizer_zpowers_of_mem_centralizer (hEc' hx)) hEL
+    le_inf (fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hEc' hx)) hEL
   have h4 : 4 ≤ CFSG.Open.pRank p (normalizer ((Subgroup.zpowers (t : A) : Subgroup A) : Set A) ⊓
       L) := CFSG.SectionRank.le_pRank hp.out.one_lt hsub hE' hcard'
   omega

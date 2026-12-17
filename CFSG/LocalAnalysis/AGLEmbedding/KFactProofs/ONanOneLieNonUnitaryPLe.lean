@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneData
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,7 +17,7 @@ theorem mem_of_conj_mem (hp : p.Prime) (T : Sylow p K) (hZ : Subgroup.center K =
       MulAut.conj b * α * (MulAut.conj b)⁻¹ ∈ Y) {c : K} (hc : MulAut.conj c ∈ Y) :
     c ∈ (T : Subgroup K) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hinj := conj_injective_of_center_trivial hZ
+  have hinj := conj_inj_of_center_bot hZ
   set C : Subgroup K := Y.comap (MulAut.conj : K →* MulAut K) with hC
   have hCp : IsPGroup p C := by
     intro c

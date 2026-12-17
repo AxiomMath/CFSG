@@ -38,8 +38,8 @@ theorem isScalG2_reI [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ 
   obtain ⟨c, g, hc, hAg⟩ := exists_smul_of_mem_linSub hK hn hAN (isSemilinear_matAut A)
   refine ⟨c, g, hc, ?_⟩
   have hA : (A : Matrix Ix3 Ix3 K) = c • ((g2Mat g : GL Ix3 K) : Matrix Ix3 Ix3 K) := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, g2Mat_mulVec]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, g2Mat_mulVec]
     exact hAg v
   rw [coe_reI, hA, ← reI_g2Mat, coe_reI]
   ext i j

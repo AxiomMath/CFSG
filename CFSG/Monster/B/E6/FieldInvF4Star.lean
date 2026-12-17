@@ -11,14 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.LieType.Chevalley.C2E6Overlap CFSG.LieType.Chevalley.C2E6Std.FieldExtension
 open CFSG.Monster.B.E6.StdF4 CFSG.Monster.B.E6.StdF4Radical
 
-theorem betaGroup_mul_comm
-    (b c : betaGroup) : b * c = c * b := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp b.2
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp c.2
-  refine Subtype.ext ?_
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hm, ← hn]
-  exact (Commute.zpow_zpow_self betaG m n).eq
-
 abbrev betaElt' :
     betaGroup := ⟨betaG, Subgroup.mem_zpowers _⟩
 
@@ -91,7 +83,7 @@ theorem mem_centralizer_betaStarElt_iff
     SemidirectProduct.right_inr, Subgroup.subtype_apply, map_one, one_mul, mul_one]
   constructor
   · exact fun h => h.1.symm
-  · exact fun h => ⟨h.symm, betaGroup_mul_comm _ _⟩
+  · exact fun h => ⟨h.symm, betaGroup_comm _ _⟩
 
 theorem centralizer_betaStarElt :
     Subgroup.centralizer {betaStarElt} = starSub groupJ_fixed := by
@@ -158,7 +150,7 @@ theorem mem_centralizer_tStar_iff
   rw [apply_rootInv_of_mem_betaGroup]
   constructor
   · exact fun h => h.1.symm
-  · exact fun h => ⟨h.symm, betaGroup_mul_comm _ _⟩
+  · exact fun h => ⟨h.symm, betaGroup_comm _ _⟩
 
 theorem centralizer_tStar :
     Subgroup.centralizer {tStar} = starSub centJ_fixed := by
@@ -178,24 +170,5 @@ theorem card_centJ_subgroupOf :
 theorem card_centralizer_tStar :
     Nat.card (Subgroup.centralizer {tStar}) = 95126814720 := by
   rw [centralizer_tStar, card_starSub, card_centJ_subgroupOf, card_centJ]
-
-theorem card_centralizer_conj {M : Type*} [Group M] (h x : M) :
-    Nat.card (Subgroup.centralizer ({h * x * h⁻¹} : Set M)) =
-      Nat.card (Subgroup.centralizer ({x} : Set M)) := by
-  refine Nat.card_congr
-    { toFun := fun z => ⟨h⁻¹ * z * h, ?_⟩
-      invFun := fun y => ⟨h * y * h⁻¹, ?_⟩
-      left_inv := fun z => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
-  · have hz := Subgroup.mem_centralizer_singleton_iff.mp z.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc h⁻¹ * z * h * x = h⁻¹ * (z * (h * x * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * x * h⁻¹) * z) * h := by rw [hz]
-      _ = x * (h⁻¹ * z * h) := by group
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc h * y * h⁻¹ * (h * x * h⁻¹) = h * (y * x) * h⁻¹ := by group
-      _ = h * (x * y) * h⁻¹ := by rw [hy]
-      _ = h * x * h⁻¹ * (h * y * h⁻¹) := by group
 
 end CFSG.Monster.B.E6.FieldInvF4

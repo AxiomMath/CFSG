@@ -54,12 +54,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
         Nat.card (fixedSubgroup (MulAut.conj n * fieldActor (t := TwistTag.D4) σ σ)) ∣
           lieOrderNumerator .G2 0 (p ^ f)
 
-theorem oddFixedSubgroup_inv {X : Type*} [Group X] (α : MulAut X) :
-    fixedSubgroup α⁻¹ = fixedSubgroup α := by
-  ext x
-  change α⁻¹ x = x ↔ α x = x
-  rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, eq_comm]
-
 theorem card_fixedSubgroup_of_conj_eq {X : Type*} [Group X] (y : X) {φ ψ : MulAut X}
     (h : MulAut.conj y * φ * (MulAut.conj y)⁻¹ = ψ) :
     Nat.card (fixedSubgroup φ) = Nat.card (fixedSubgroup ψ) := by
@@ -68,7 +62,7 @@ theorem card_fixedSubgroup_of_conj_eq {X : Type*} [Group X] (y : X) {φ ψ : Mul
 theorem card_fixedSubgroup_of_conj_eq_inv {X : Type*} [Group X] (y : X) {φ ψ : MulAut X}
     (h : MulAut.conj y * φ * (MulAut.conj y)⁻¹ = ψ⁻¹) :
     Nat.card (fixedSubgroup φ) = Nat.card (fixedSubgroup ψ) := by
-  rw [card_fixedSubgroup_of_conj_eq y h, oddFixedSubgroup_inv]
+  rw [card_fixedSubgroup_of_conj_eq y h, fixedSubgroup_inv_eq]
 
 theorem pow_three_of_conj_eq {X : Type*} [Group X] (y : X) {φ ψ : MulAut X} (hφ : φ ^ 3 = 1)
     (h : MulAut.conj y * φ * (MulAut.conj y)⁻¹ = ψ ∨
@@ -188,7 +182,7 @@ theorem card_fixedSubgroup_dvd_ordG2_odd (h1 : EllQ1Bound) (h2 : MinusToralBound
     · rw [hφ]
       exact card_dvd_ordG2_cocycle_q1 h1 hp hp2 hp3 hf hq hK σ hσ g hg
     · have := card_dvd_ordG2_cocycle_q1 h1 hp hp2 hp3 hf hq hK σ hσ g hg
-      rwa [← hφ, oddFixedSubgroup_inv] at this
+      rwa [← hφ, fixedSubgroup_inv_eq] at this
   · exact card_dvd_ordG2_q2 h2 h3 hp hp2 hp3 hf hq hK σ hσ α hα3 hαord hαin
 
 theorem outerFixedOrder_trialityD4_three_odd_aux (h1 : EllQ1Bound) (h2 : MinusToralBound)
@@ -202,7 +196,7 @@ theorem outerFixedOrder_trialityD4_three_odd_aux (h1 : EllQ1Bound) (h2 : MinusTo
   have hcard' : Nat.card K' = (p ^ f) ^ 3 := hcard
   have hβ3 : MulAut.congr e α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hβout : MulAut.congr e α ∉ inner (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e α]
   exact card_fixedSubgroup_dvd_ordG2_odd h1 h2 h3 hp hp5 hf hcard' hσ hβ3 hβout
 

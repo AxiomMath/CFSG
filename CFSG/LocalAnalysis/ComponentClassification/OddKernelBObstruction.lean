@@ -101,7 +101,7 @@ theorem exists_bad_component {G H : Type*}
       rw [Subgroup.map_map, Subgroup.map_map]
       rfl
     rw [heq]
-    exact Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       ((component.map restriction).equivMapOfInjective targetNormalizer.subtype
         targetNormalizer.subtype_injective).symm himageQuasisimple
   have hnotCentral : ¬ quotient.ker.subgroupOf ambientComponent ≤ Subgroup.center ambientComponent := by
@@ -121,7 +121,7 @@ theorem exists_bad_component {G H : Type*}
     let : Group.IsPerfect ambientComponent := Group.IsPerfect.map normalizer.subtype
     have hquasisimple := CentralExtensions.quasisimple_of_surjective hambientQuasisimple
       componentRestriction hcomponentSurjective hcentralKernel
-    exact hnotQuasisimple (Components.quasisimple_of_equiv
+    exact hnotQuasisimple (Open.IsQuasisimple.of_mulEquiv
       (component.equivMapOfInjective normalizer.subtype normalizer.subtype_injective) hquasisimple)
   exact ⟨component, hcomponent, hnotQuasisimple, hnotContained, hambientQuasisimple, hnotCentral⟩
 

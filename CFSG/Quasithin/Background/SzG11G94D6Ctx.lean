@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6C
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6B
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +63,7 @@ theorem Ctx0.exists_frame (hC : Ctx0 Γ A) :
   have h81 : G81 (pCoreOf 3 Γ) A A :=
     { elemAbelian := hyp.A_elem
       le_pGroup := le_rfl
-      pGroup := isPGroup_of_isElemAbelian hyp.A_elem
+      pGroup := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hyp.A_elem
       le_normalizer := fun a ha => le_normalizer_pCoreOf 3 Γ (hyp.A_le ha)
       nilpotent := hYp.isNilpotent
       odd := odd_card_pCoreOf Nat.prime_three (by norm_num) Γ
@@ -166,7 +168,7 @@ theorem Ctx0.simple_or_planes (hC : Ctx0 Γ A) :
       exact (Submodule.mem_bot (ZMod 2)).1 hv')
   have heven : Even n := by
     by_contra h
-    exact not_three_dvd_two_pow_sub_one_of_odd (Nat.not_even_iff_odd.1 h) hdvd
+    exact not_three_dvd_two_pow_sub_one (Nat.not_even_iff_odd.1 h) hdvd
   have hnpos : 0 < n := by
     rw [← hWn]
     have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
@@ -257,7 +259,7 @@ theorem Ctx0.card_eq_27 (hC : Ctx0 Γ A)
     calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk3
       _ = 9 := by norm_num
   obtain ⟨u, hu, v, hv, huv⟩ := hnc
-  exact huv (congrArg Subtype.val (commutative_of_card_le_nine (isPGroup_pCoreOf 3 Γ) h9
+  exact huv (congrArg Subtype.val (commute_of_card_le_nine (isPGroup_pCoreOf 3 Γ) h9
     ⟨u, hu⟩ ⟨v, hv⟩))
 
 

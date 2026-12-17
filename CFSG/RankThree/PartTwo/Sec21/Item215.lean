@@ -102,3 +102,13 @@ theorem rank3II_21_5_of (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9) : Item215 := b
   exact ⟨b, hbB, hbc, K, mem_lThreeStarAt_of_mem_lThreeStarPairs hE hU'.1 hpairK, hpairK⟩
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21
+
+public theorem not_mem_zpowers_symm {G : Type} [Group G] [Finite G] {a c : G} (ha3 : a ^ 3 = 1)
+    (hc1 : c ≠ 1) (hac : a ∉ Subgroup.zpowers c) : c ∉ Subgroup.zpowers a := fun h =>
+  hac (mem_zpowers_of_mem_zpowers ha3 hc1 h)
+
+end CFSG.RankThree.PartTwo.Sec21

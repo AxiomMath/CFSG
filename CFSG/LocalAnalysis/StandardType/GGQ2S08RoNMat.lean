@@ -11,12 +11,6 @@ open CFSG.SectionRank.OddCover (diagHom coe_diagHom)
 
 variable {n : ℕ}
 
-private lemma ggQ2s08rN_mat_diag_apply {F : Type} [Field F] {ν : ℕ} (d : Fin ν → Fˣ)
-    (i j : Fin ν) :
-    ((diagHom ν d : GL (Fin ν) F) : Matrix (Fin ν) (Fin ν) F) i j =
-      if i = j then (d i : F) else 0 := by
-  rw [coe_diagHom, Matrix.diagonal_apply]
-
 private lemma ggQ2s08rN_mat_inv_mul_self {F : Type} [Field F] (v : GL (Fin (n + 1)) F) :
     ((v⁻¹ : GL (Fin (n + 1)) F) : Matrix (Fin (n + 1)) (Fin (n + 1)) F) *
       (v : Matrix (Fin (n + 1)) (Fin (n + 1)) F) = 1 := by

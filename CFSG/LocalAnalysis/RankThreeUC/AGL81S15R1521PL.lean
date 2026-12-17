@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PG
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515A
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -138,14 +140,6 @@ theorem exists_L34Config_of_sylow_aux_quaternion {A T : Subgroup G} (ψ : G ≃*
   simp
 
 omit [Finite G] in
-theorem exists_L34Config_of_sylow_aux_map_symm (ψ : G ≃* G) (K : Subgroup G) :
-    (K.map ψ.toMonoidHom).map ψ.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : ψ.symm.toMonoidHom.comp ψ.toMonoidHom = MonoidHom.id G :=
-    MonoidHom.ext fun x => by simp
-  rw [this, Subgroup.map_id]
-
-omit [Finite G] in
 theorem exists_L34Config_of_sylow_aux_maximal {A R : Subgroup G} (ψ : G ≃* G)
     (h : IsMaxInvariantTwo A R) :
     IsMaxInvariantTwo (A.map ψ.toMonoidHom) (R.map ψ.toMonoidHom) := by
@@ -158,13 +152,13 @@ theorem exists_L34Config_of_sylow_aux_maximal {A R : Subgroup G} (ψ : G ≃* G)
     have h1 : A ≤ Subgroup.normalizer ((S.map ψ.symm.toMonoidHom : Subgroup G) : Set G) := by
       rw [← Subgroup.map_normalizer_eq_of_bijective S ψ.symm.bijective]
       have := Subgroup.map_mono (f := ψ.symm.toMonoidHom) hAS
-      rwa [exists_L34Config_of_sylow_aux_map_symm] at this
+      rwa [OddStandard.Solomon75.map_symm_map_mulEquiv] at this
     have h2 : R ≤ S.map ψ.symm.toMonoidHom := by
       have := Subgroup.map_mono (f := ψ.symm.toMonoidHom) hRS
-      rwa [exists_L34Config_of_sylow_aux_map_symm] at this
+      rwa [OddStandard.Solomon75.map_symm_map_mulEquiv] at this
     have h3 := hmax _ hS' h1 h2
     have h4 : (S.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = S := by
-      have := exists_L34Config_of_sylow_aux_map_symm ψ.symm S
+      have := OddStandard.Solomon75.map_symm_map_mulEquiv ψ.symm S
       rwa [MulEquiv.symm_symm] at this
     rw [← h4, h3]
 

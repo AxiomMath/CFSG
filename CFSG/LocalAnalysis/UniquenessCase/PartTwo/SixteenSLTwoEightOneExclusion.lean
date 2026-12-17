@@ -109,7 +109,7 @@ private theorem s168e3_false_of_sl2_eight_realization
     have h2 : Nat.card (MulAut W) ∣ Nat.card (GL (Fin 6) (ZMod 2)) :=
       CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
         (q := 2) (d := 6) (V := W) (fun a b => mul_comm a b)
-        (s15_Infra_vtil_sq_eq_one V₀ V hV) (by rw [hWcard]; norm_num)
+        (s15_LP_vtil_sq_eq_one V₀ V hV) (by rw [hWcard]; norm_num)
     have hGL : Nat.card (GL (Fin 6) (ZMod 2)) = 2 ^ 15 * 3 ^ 4 * 5 * 7 ^ 2 * 31 := by
       rw [Matrix.card_GL_field, ZMod.card]
       simp [Fin.prod_univ_succ]

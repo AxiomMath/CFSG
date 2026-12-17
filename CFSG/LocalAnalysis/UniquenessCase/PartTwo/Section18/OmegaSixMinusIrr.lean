@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONormA
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSU
 public import CFSG.HardMathSupport.U4FF.Outer
 public import CFSG.Quasithin.Vol2.Ch10SecD12D
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -180,7 +181,7 @@ theorem k_Omega6Minus_irr :
     have hzmem : ∀ s : F, s • z ∈ A' := by
       intro s
       have hQw' : Q (s • w) = 0 := by
-        rw [map_smul_eq_sq, hwQ, mul_zero]
+        rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hwQ, mul_zero]
       have huw' : polar Q u (s • w) = 0 := by
         rw [polar_smul_right_eq, hwu, mul_zero]
       have heich : eichler Q u (s • w) x = x + s • z := by
@@ -263,8 +264,5 @@ theorem k1_of_irr : K_Omega6Minus_outIndex := by
   refine CFSG.Quasithin.Vol2.Ch10.SecD.mQuot_le_one_of_card_le ?_ inf_le_left hc
   intro g
   exact ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
-
-theorem k_Omega6Minus_outIndex : K_Omega6Minus_outIndex :=
-  k1_of_irr
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18

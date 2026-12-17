@@ -19,18 +19,6 @@ section Setup
 variable {τ : Tag} {L : Type}
   [Field L] [IsAlgClosed L] {p : ℕ}
 
-omit [IsAlgClosed L] in
-theorem pow_eq_one_of_rootDiagUnit_pow {a : Fin τ.rank → Lˣ}
-    (hTp : rootDiagUnit τ a ^ p = 1) : ∀ i, a i ^ p = 1 := by
-  have h1 : rootDiagUnit τ (a ^ p) = 1 := by
-    have e : rootDiagUnit τ (a ^ p) = rootDiagUnit τ a ^ p :=
-      map_pow (rootDiagUnitHom τ L) a p
-    rw [e]
-    exact hTp
-  have h2 : a ^ p = 1 :=
-    CFSG.LieType.Chevalley.rootDiagUnit_injective (h1.trans rootDiagUnit_one.symm)
-  exact fun i => congrFun h2 i
-
 theorem LangSetup.natCast_ne_zero (S : LangSetup τ L p) : (p : L) ≠ 0 := by
   obtain ⟨ℓ, f, hℓ, hchar, hf, hq⟩ := S.exists_char_pow
   intro h
@@ -49,7 +37,7 @@ theorem exists_kacT_of_pos {N : ℕ} (hN : 0 < N) (hNL : (N : L) ≠ 0) {K : Kac
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L N
   have hu : IsUnit ζ := hζ.isUnit hN.ne'
   exact K.exists_smul_rootsOf hK hN (ζ := hu.unit) (by simpa using hζ) a
-    (pow_eq_one_of_rootDiagUnit_pow hTN)
+    (StandardType.LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit hTN)
 
 theorem LangSetup.exists_kacT_of_prime {p₀ : ℕ} (_S : LangSetup τ L p₀) (hp : p.Prime)
     (hpL : (p : L) ≠ 0) {K : KacData τ} (hK : K.Facts)
@@ -277,11 +265,6 @@ theorem exc_kind {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (F
   unfold twistKind at hk
   split_ifs at hk with h1 h2
   exact ⟨h1, h2⟩
-
-theorem compRank_le_rank (Ψ : Set (Fin τ.rank → ℤ)) : compRank Ψ ≤ τ.rank := by
-  unfold compRank
-  calc _ ≤ Module.finrank ℚ (Fin τ.rank → ℚ) := Submodule.finrank_le _
-    _ = τ.rank := Module.finrank_fin_fun ℚ
 
 end Kind
 

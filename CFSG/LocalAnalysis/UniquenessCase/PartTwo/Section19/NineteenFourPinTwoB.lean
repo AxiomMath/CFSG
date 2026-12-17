@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourPinTwo
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_good_conj_perm5_19 (E : Subgroup (Equiv.Perm (Fin 5)))
       (∀ e ∈ E, e ∈ Subgroup.normalizer
         (conjSubgroup E c⁻¹ : Set (Equiv.Perm (Fin 5))) → e = 1) := by
   classical
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hE)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hE)
   have hn2 : n ≤ 2 := by
     have h1 : 2 ^ n ≤ 4 := hn ▸ hcard
     by_contra h
@@ -320,7 +321,7 @@ theorem pin_two_of_sup_of_normalizes_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     have : IsMulCommutative A := hAel.1
@@ -341,7 +342,7 @@ theorem pin_two_of_sup_of_normalizes_19 (D : Data G)
       hXM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅L ⊔ K, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+      exact F112W.commutator_le_self_of_le_normalizer hJN
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   have hAQ : ¬ A ≤ Q := by
     intro hle
@@ -442,7 +443,7 @@ theorem exists_good_conj_of_inner_U3_19 {L : Subgroup G} (hU3 : IsU3 (Bar2 L) 2)
   classical
   let cj : Bar2 L →* MulAut (Bar2 L) := MulAut.conj
   have hcj_inj : Function.Injective cj :=
-    CFSG.mulAutConj_injective_of_center_eq_bot (center_bar2_of_isU3_two hU3)
+    conj_injective_of_center_bot (center_bar2_of_isU3_two hU3)
   let E' : Subgroup (Bar2 L) := E.comap cj
   have hE'map : E'.map cj = E := by
     rw [Subgroup.map_comap_eq, inf_eq_right.mpr hEinn]
@@ -563,7 +564,7 @@ theorem pin_two_of_isU3_19 (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     have : IsMulCommutative A := hAel.1
@@ -576,7 +577,7 @@ theorem pin_two_of_isU3_19 (D : Data G) (hSg : UC6S846.SigmaStd D)
       hLM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅L, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hLN'
+      exact F112W.commutator_le_self_of_le_normalizer hLN'
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   have hAQ : ¬ A ≤ Q := by
     intro hle

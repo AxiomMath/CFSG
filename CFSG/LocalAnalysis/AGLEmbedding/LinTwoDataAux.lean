@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoBorelAux
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -45,18 +46,6 @@ theorem le_of_le_sup_of_isPGroup_of_coprime {G : Type*} [Group G] {p : ℕ} [Fac
     rw [e1, hT1, one_zpow, mul_one]
     exact Y.zpow_mem htm a
   exact Y.mul_mem hy htY
-
-theorem eq_bot_of_commutator_eq_self_of_le {Y : Type*} [Group Y] {W Z : Subgroup Y} (hWZ : W ≤ Z)
-    (hZ : Group.IsSolvable Z) (hW : ⁅W, W⁆ = W) : W = ⊥ := by
-  have : Group.IsSolvable W :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hWZ)
-      (Subgroup.inclusion_injective hWZ)
-  by_contra hne
-  have : Nontrivial W := (Subgroup.nontrivial_iff_ne_bot W).mpr hne
-  have htop : commutator W = ⊤ := by
-    apply Subgroup.map_injective W.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hW, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial W).ne htop
 
 theorem exists_torus_of_map_eq {Q : Type*} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
     (O : Subgroup Q) [O.Normal] (hO : p.Coprime (Nat.card O)) {A B : Subgroup Q}
@@ -244,3 +233,77 @@ theorem exists_torus_of_map_subgroupOf_eq [Fact p.Prime] {B X : Subgroup G} (hXH
 end Quotient
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.AGLEmbedding
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem eq_of_map_eq_of_isPGroup {p : ℕ} [Fact p.Prime] {H R : Subgroup G} (hR : IsPGroup p R)
+    {a b : H} (ha : (a : G) ∈ R) (hb : (b : G) ∈ R)
+    (hab : QuotientGroup.mk' (primeComplementCore (G := H) p) a =
+      QuotientGroup.mk' (primeComplementCore (G := H) p) b) : a = b := by
+  have hp : p.Prime := Fact.out
+  have hN : ((a⁻¹ * b : H) : G) ∈ GLBPrimeCore p H := by
+    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hab, inv_mul_cancel]
+  have hRm : ((a⁻¹ * b : H) : G) ∈ R := by
+    simpa using R.mul_mem (R.inv_mem ha) hb
+  have hbot := inf_eq_bot_of_isPGroup hp hR (glbPrimeCore_coprime p H)
+  have h1 : ((a⁻¹ * b : H) : G) ∈ R ⊓ GLBPrimeCore p H := ⟨hRm, hN⟩
+  rw [hbot, Subgroup.mem_bot] at h1
+  have : a⁻¹ * b = 1 := Subtype.ext h1
+  exact (inv_mul_eq_one.mp this)
+
+end CFSG.AGLEmbedding
+
+namespace CFSG.AGLEmbedding
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+
+public theorem le_of_map_le_of_isPGroup {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    {H R A U : Subgroup G} (hRH : R ≤ H) (hR : IsPGroup p R) (hAR : A ≤ R) (hUR : U ≤ R)
+    (hle : (A.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) ≤
+      (U.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p))) : A ≤ U := by
+  have hp : p.Prime := Fact.out
+  intro a ha
+  obtain ⟨u, hu, hua⟩ := hle (Subgroup.mem_map_of_mem _
+    (show (⟨a, hRH (hAR ha)⟩ : H) ∈ A.subgroupOf H from ha))
+  have hN : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) ∈ GLBPrimeCore p H := by
+    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hua, inv_mul_cancel]
+  have hRm : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) ∈ R :=
+    R.mul_mem (R.inv_mem (hUR (Subgroup.mem_subgroupOf.mp hu))) (hAR ha)
+  have hbot := inf_eq_bot_of_isPGroup hp hR (glbPrimeCore_coprime p H)
+  have h1 : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) = 1 := by
+    have hmem : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) ∈ R ⊓ GLBPrimeCore p H := ⟨hRm, hN⟩
+    rwa [hbot, Subgroup.mem_bot] at hmem
+  have h2 : a = (u : G) := by
+    have : (u : G)⁻¹ * a = 1 := by simpa using h1
+    rw [inv_mul_eq_one] at this
+    exact this.symm
+  rw [h2]
+  exact Subgroup.mem_subgroupOf.mp hu
+
+end CFSG.AGLEmbedding
+
+namespace CFSG.AGLEmbeddingD2
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open CFSG.AGLEmbedding
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {H : Subgroup G}
+
+public theorem eq_of_mk_eq_of_mem [Fact p.Prime] {U : Subgroup G} (hU : IsPGroup p U) {a b : H}
+    (ha : (a : G) ∈ U) (hb : (b : G) ∈ U)
+    (hab : QuotientGroup.mk' (primeComplementCore (G := H) p) a =
+      QuotientGroup.mk' (primeComplementCore (G := H) p) b) : a = b := by
+  have hN : ((a⁻¹ * b : H) : G) ∈ GLBPrimeCore p H := by
+    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hab, inv_mul_cancel]
+  have hmem : ((a⁻¹ * b : H) : G) ∈ U ⊓ GLBPrimeCore p H :=
+    ⟨by simpa using U.mul_mem (U.inv_mem ha) hb, hN⟩
+  rw [inf_eq_bot_of_isPGroup (Fact.out : p.Prime) hU (glbPrimeCore_coprime p H),
+    Subgroup.mem_bot] at hmem
+  exact inv_mul_eq_one.mp (Subtype.ext hmem)
+
+end CFSG.AGLEmbeddingD2

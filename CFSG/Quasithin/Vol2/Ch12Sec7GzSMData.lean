@@ -66,9 +66,6 @@ theorem length_dedupN (l : List ℕ) : (dedupN l).length = l.toFinset.card := by
   ext x
   simp [mem_dedupN]
 
-theorem orbitSize_eq (G : List B6) (c : ℕ) :
-    orbitSize G c = (G.map fun B => B.app c).toFinset.card := length_dedupN _
-
 theorem mem_fixList {B : B6} {c : ℕ} : c ∈ fixList B ↔ c < 64 ∧ B.app c = c := by
   simp [fixList, List.mem_filter, List.mem_range]
 

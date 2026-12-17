@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.CoverTwE6
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -13,21 +14,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw
 open scoped commutatorElement
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasithin.SmithCurtis
   CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minuscule
-
-theorem comm_mul_central {G : Type*} [Group G] (a b : G) {z w : G} (hz : z ∈ Subgroup.center G)
-    (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have hw' := Subgroup.mem_center_iff.1 hw
-  have hzc : ∀ g, z * g * z⁻¹ = g := fun g => by
-    rw [← hz' g, mul_assoc, mul_inv_cancel, mul_one]
-  have hwc : ∀ g, w * g * w⁻¹ = g := fun g => by
-    rw [← hw' g, mul_assoc, mul_inv_cancel, mul_one]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by group
-    _ = a * (b * w) * a⁻¹ * (b * w)⁻¹ := by rw [hzc]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hwc]
 
 
 variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 2]

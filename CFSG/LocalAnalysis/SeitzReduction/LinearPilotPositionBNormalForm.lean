@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSquareZero
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -253,12 +254,6 @@ theorem one_add_nilOf_eq_coe_mat {k : ℕ} (u w : Fin k → Fin n) (hu : Functio
     1 + nilOf K u w = ((InvPlacement.ofFun u w hu hw huw).mat K : Matrix (Fin n) (Fin n) K) :=
   rfl
 
-theorem eq_one_of_mul_self_eq_one_charTwo [CharP K 2] {x : K} (h : x * x = 1) : x = 1 := by
-  have h2 : (x - 1) * (x - 1) = 0 := by
-    calc (x - 1) * (x - 1) = x * x + 1 - (x + x) := by ring
-      _ = 0 := by rw [h, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, sub_zero]
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 h2)
-
 theorem exists_proj_eq_of_mul_self [Finite K] [CharP K 2] {y : LinearFlag.projectiveSL n K}
     (hy : y * y = 1) :
     ∃ A : SpecialLinearGroup (Fin n) K, A * A = 1 ∧ LinearFlag.proj n K A = y := by
@@ -274,7 +269,7 @@ theorem exists_proj_eq_of_mul_self [Finite K] [CharP K 2] {y : LinearFlag.projec
   have hmn : m ^ n = 1 := by
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, Units.val_one, hm, Units.val_mk0]
-    refine eq_one_of_mul_self_eq_one_charTwo ?_
+    refine eq_one_of_mul_self_charTwo ?_
     rw [← mul_pow, ← hμ, ← Units.val_pow_eq_pow_val, hcn, Units.val_one]
   have hmn' : m⁻¹ ^ n = 1 := by rw [inv_pow, hmn, inv_one]
   set z := LinearFlag.scalarElement m⁻¹ hmn' with hz

@@ -57,7 +57,7 @@ public theorem secondCase_a7_twoCore_inter_centralizes_U
       rcases Subgroup.mem_map.mp hp with ⟨pC, hpC, rfl⟩
       exact pC.2)).1
   have hPnormU : P ≤ Subgroup.normalizer (c.U : Set G) :=
-    hPleH.trans (le_normalizer_of_isNormalIn hUnormalH)
+    hPleH.trans (le_normalizer_of_isNormalIn_local hUnormalH)
   have hFUleU : c.FU ≤ c.U := fittingSubgroupOf_le c.U
   have hFUnormalU : IsNormalIn c.FU c.U := by
     change IsNormalIn ((fittingSubgroup c.U).map c.U.subtype) c.U
@@ -68,7 +68,7 @@ public theorem secondCase_a7_twoCore_inter_centralizes_U
         exact c.U.mul_mem (c.U.mul_mem hu hx) (c.U.inv_mem hu)⟩)
   have hFUnormalSub : (c.FU.subgroupOf c.U).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
-      (H := c.U) (N := c.FU) (le_normalizer_of_isNormalIn hFUnormalU)
+      (H := c.U) (N := c.FU) (le_normalizer_of_isNormalIn_local hFUnormalU)
   have hUodd : Odd (Nat.card c.U) := by
     change Odd (Nat.card (oddCoreOf c.H))
     exact odd_card_oddCoreOf c.H
@@ -85,7 +85,7 @@ public theorem secondCase_a7_twoCore_inter_centralizes_U
     rcases hPp.exists_card_eq with ⟨n, hn⟩
     rw [hn]
     exact hUodd.coprime_two_left.pow_left n
-  exact centralizes_of_normal_selfCentralizing_coprime
+  exact centralizes_of_normal_selfCentralizing_coprime_local
     P c.U c.FU hPnormU hFUleU hFUnormalSub hPcentFU hself hcop hUsolv
 
 end CFSG.GorensteinWalter

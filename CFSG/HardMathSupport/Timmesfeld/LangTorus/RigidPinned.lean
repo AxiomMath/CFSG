@@ -15,11 +15,6 @@ set_option linter.unusedSectionVars false
 theorem entryDegreeBound_of_ne_G2 {τ : Tag} (hτ : τ ≠ .G2) : entryDegreeBound τ = 2 := by
   simp [entryDegreeBound, hτ]
 
-theorem pinnedData_sign (τ : Tag) (α : Fin τ.rank → ℤ) :
-    (pinnedData τ α).2.2 = 1 ∨ (pinnedData τ α).2.2 = -1 := by
-  unfold pinnedData
-  split_ifs <;> simp
-
 theorem xCoeff_zero_eq_one {τ : Tag} {L : Type} [Field L] (hτ : τ ≠ .G2) (j : Fin τ.rank) :
     xCoeff τ L j 0 = 1 := by
   have h := xOp_eq_sum_xCoeff_entryDegreeBound (R := L) τ j 0
@@ -47,7 +42,7 @@ theorem pinnedX_expand {τ : Tag} {L : Type} [Field L] (hτ : τ ≠ .G2) (α : 
   set ε := (pinnedData τ α).2.2 with hε
   set W := pinnedWeyl τ L α with hW
   set e : L := (ε : L) with he
-  have hεs : ε = 1 ∨ ε = -1 := pinnedData_sign τ α
+  have hεs : ε = 1 ∨ ε = -1 := Chevalley.pinnedSign_eq τ α
   have he0 : e ≠ 0 := by
     rcases hεs with h | h <;> simp [he, h]
   have hx : ∀ c : L, xOp τ L j c = 1 + c • xCoeff τ L j 1 + c ^ 2 • xCoeff τ L j 2 := by

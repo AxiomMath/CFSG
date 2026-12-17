@@ -24,27 +24,6 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_not_unique_of_le_two_distinct_maximal
-    {L M N : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G) (hN : N ∈ section9MaximalSubgroups G)
-    (hLM : L ≤ M) (hLN : L ≤ N) (hNM : N ≠ M) :
-    L ∉ section9UniqueSubgroups G := by
-  classical
-  intro hL
-  rcases hL with ⟨_hLproper, U, hUuniq⟩
-  have hMcont : M ∈ section9MaximalSubgroupsContaining L := ⟨hM, hLM⟩
-  have hNcont : N ∈ section9MaximalSubgroupsContaining L := ⟨hN, hLN⟩
-  have hMU : M = U := by
-    have hsingle : M ∈ ({U} : Set (Subgroup G)) := by
-      simpa [hUuniq] using hMcont
-    simpa using hsingle
-  have hNU : N = U := by
-    have hsingle : N ∈ ({U} : Set (Subgroup G)) := by
-      simpa [hUuniq] using hNcont
-    simpa using hsingle
-  exact hNM (hNU.trans hMU.symm)
-
 /-- Corollary 10.9(b). -/
 public theorem CFSG.corollary_10_9_b
     {M H : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
@@ -136,7 +115,7 @@ public theorem CFSG.corollary_10_9_b
           exact ⟨⟨x, hx⟩, trivial, rfl⟩
   have hU_le_HM : U ≤ H ⊓ M := by
     intro x hx
-    exact hNleHM ((section10_mem_subgroupNormalizerIn.mp (by simpa [U, SG] using hx)).1)
+    exact hNleHM ((CFSG.mem_subgroupNormalizerIn.mp (by simpa [U, SG] using hx)).1)
   have hprod : H ⊓ M ⊔ section10Mbeta M = M := by
     apply le_antisymm
     · exact sup_le inf_le_right (by
@@ -154,7 +133,7 @@ public theorem CFSG.corollary_10_9_b
       exact hU_le_M (by simp [hUtop])
     exact hM.1 (top_le_iff.mp htop_le_M)
   have hUnot_unique : U ∉ section9UniqueSubgroups G :=
-    section10_not_unique_of_le_two_distinct_maximal
+    CFSG.section9_not_unique_of_le_two_distinct_maximal
       (G := G) hM hH hU_le_M (hU_le_HM.trans inf_le_left) hHM
   have hq_not_alpha : q ∉ section10AlphaPrimes M := by
     intro hqα
@@ -166,7 +145,7 @@ public theorem CFSG.corollary_10_9_b
         (Subgroup.equivMapOfInjective (SM : Subgroup M) M.subtype M.subtype_injective).trans
           (MulEquiv.subgroupCongr hSMmap)
       exact hSMrank.trans
-        (section10_groupRank_le_of_equiv_pre (R := SG) (S := (SM : Subgroup M)) eS.symm)
+        (CFSG.groupRank_le_of_equiv (R := SG) (S := (SM : Subgroup M)) eS.symm)
     have hSproper : SG ≠ ⊤ := by
       intro htop
       have htop_le_M : (⊤ : Subgroup G) ≤ M := by
@@ -185,7 +164,7 @@ public theorem CFSG.corollary_10_9_b
       subgroupCentralizerIn M SG ≤ U := by
     intro x hx
     change x ∈ subgroupNormalizerIn M (SG : Set G)
-    rw [section10_mem_subgroupNormalizerIn]
+    rw [CFSG.mem_subgroupNormalizerIn]
     exact ⟨centralizer_le_normalizer SG hx.2, hx.1⟩
   have halpha_subset_beta : section10AlphaPrimes M ⊆ section10BetaPrimes M := by
     intro r hrα

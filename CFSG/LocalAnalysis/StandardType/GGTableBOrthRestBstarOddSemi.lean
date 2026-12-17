@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddHilb
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddSiegel
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddEnd
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -28,11 +29,6 @@ theorem mem_of_eq_mul_of_sq {G : Type*} [Group G] {N : Subgroup G} [N.Normal] {�
   exact h4
 
 variable {K : Type} [Field K]
-
-theorem scalar_mulVec {d : ℕ} (a : Kˣ) (v : Fin d → K) :
-    (Matrix.GeneralLinearGroup.scalar (Fin d) a : GL (Fin d) K).val *ᵥ v = (a : K) • v := by
-  ext i
-  simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
 theorem iterate_coordinateSemilinearMap {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
     (g : similarityPairs Q) (k : ℕ) (v : Fin d → K) :
@@ -74,7 +70,7 @@ theorem exists_semi_of_aut {n : ℕ} (hn4 : 4 ≤ n) {b c : K}
           G (((X : GL (Fin (2 * n)) K)).val *ᵥ w) := by
   have hn : 1 ≤ n := by omega
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadMinus n K b c hn4 hirr
-  have hQ : ∃ v, Qm n hn4 b c v ≠ 0 := exists_ne_zero_of_polar_nondegenerate (by omega) _ hnd
+  have hQ : ∃ v, Qm n hn4 b c v ≠ 0 := cM1_exists_Q_ne_zero (by omega) _ hnd
   have htop :=
     CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_minus K n hn4 b c hirr
   have hAP := coordinate_minus_point_action_properties n K b c hn4 hirr
@@ -99,7 +95,7 @@ theorem exists_semi_of_aut {n : ℕ} (hn4 : 4 ≤ n) {b c : K}
     fun x v => coordinateSemilinearMap_smul g.val x v, Units.ne_zero mu, hmu, fun v => ?_,
     by rw [← hrp, hright], fun hσ => ?_, fun X w => conjAct_mulVec g X w⟩
   · rw [iterate_coordinateSemilinearMap, coordinateSemilinearMap_apply, ha, hright]
-    exact scalar_mulVec a v
+    exact gl_scalar_mulVec a v
   ·
     obtain ⟨B, hB⟩ := CFSG.RankThree.PartOne.OutStructure.exists_isometry_of_linear _ hQ
       ⟨g, (mem_linearSimilarityPairs_iff _ _).2 hσ⟩

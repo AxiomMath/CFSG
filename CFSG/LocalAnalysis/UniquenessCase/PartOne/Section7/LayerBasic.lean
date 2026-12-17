@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Quotient
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,14 +30,14 @@ theorem le_normalizer_layerLift (p : ℕ) (H : Subgroup G) :
   have : (CFSG.generalizedFitting (↥H ⧸ CFSG.pPrimeCore p ↥H)).Normal :=
     CFSG.LocalCores.generalized_fitting_characteristic.2
   have hH₀ : H ≤ Subgroup.normalizer ((fstarPreimage p H : Subgroup G) : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype H
+    le_normalizer_map_subtype' H
       ((CFSG.generalizedFitting (↥H ⧸ CFSG.pPrimeCore p ↥H)).comap
         (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H)))
   have hchar : (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual
       ↥(fstarPreimage p H)).Characteristic :=
     CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual_characteristic
   exact hH₀.trans
-    (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    (normalizer_le_normalizer_characteristic_map
       (fstarPreimage p H) (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual
         ↥(fstarPreimage p H)) hchar)
 

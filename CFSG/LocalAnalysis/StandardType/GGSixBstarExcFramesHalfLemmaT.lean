@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC3ConjCore
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
 
 public section
 

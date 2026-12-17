@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.P51.SCp
 public import CFSG.LocalAnalysis.GLTheoremA.P51.Quaternion
 public import CFSG.LocalAnalysis.GLTheoremA.P51.Final
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,54 +24,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : g ∈ Subgroup.normalizer (H₂ : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at h₁ h₂ ⊢
-  unfold GLBConj at h₁ h₂ ⊢
-  rw [Subgroup.map_commutator, h₁, h₂]
-
-omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {A H : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (A : Set G)) : (⁅A, H⁆ : Subgroup G) ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha g hg
-  rw [commutatorElement_def]
-  have : g * a⁻¹ * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 (h hg) a⁻¹).1 (A.inv_mem ha)
-  simpa [mul_assoc] using A.mul_mem ha this
-
-omit [Finite G] in
-theorem le_sup_inf_of_le_sup {A C N : Subgroup G} (hAC : A ≤ C) (hCAN : C ≤ A ⊔ N)
-    (hAN : A ≤ Subgroup.normalizer (N : Set G)) : C ≤ A ⊔ (C ⊓ N) := by
-  intro c hc
-  have hc' : c ∈ (A ⊔ N : Subgroup G) := hCAN hc
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A N hAN] at hc'
-  obtain ⟨x, hx, n, hn, rfl⟩ := Set.mem_mul.mp hc'
-  have hnC : n ∈ C := by
-    have : x⁻¹ * (x * n) ∈ C := C.mul_mem (C.inv_mem (hAC hx)) hc
-    simpa using this
-  exact Subgroup.mul_mem_sup hx ⟨hnC, hn⟩
-
-omit [Finite G] in
-theorem le_glaPPrimeCoreOf_of_le_normalizer {p : ℕ} {N K : Subgroup G} (hNK : N ≤ K)
-    (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hcop : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p K := by
-  have hn : (N.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 hKN
-  have hcard : Nat.card (N.subgroupOf K) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv
-  have hle : N.subgroupOf K ≤ GLAPPrimeCore p ↥K := le_sSup ⟨hn, hcard ▸ hcop⟩
-  intro n hn'
-  exact ⟨⟨n, hNK hn'⟩, hle hn', rfl⟩
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of_mem {A C : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at hA hC ⊢
-  unfold GLBConj at hA hC ⊢
-  rw [Subgroup.map_sup, hA, hC]
 
 theorem prop51Core_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B J D Q : Subgroup G} {a : G}
     (hBaJ : IsS0Max p B a J) (hDB : D ≤ B) (hDJ : ∀ d ∈ D, CentMod p J d)
@@ -87,10 +43,10 @@ theorem prop51Core_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B J D Q : Sub
   have hBJ : B ≤ Subgroup.normalizer (J : Set G) := hBaJ.2.2
   have haB : a ∈ B := hS.2.1.1
   have hBCa : B ≤ Subgroup.centralizer ({a} : Set G) := isElemAbelian_le_centralizer hB.1 haB
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB.1
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1
   have hDQ : D ≤ Subgroup.normalizer (Q : Set G) := hDB.trans hBQ
   have hBD : B ≤ Subgroup.centralizer (D : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hB.1 (hDB hd) hb
+    Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hB.1 (hDB hd) hb
   have hBND : B ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer _ (hBD hb)
   have hDJ' : D ≤ centModSubgroup p J := fun d hd => centMod_iff.1 (hDJ d hd)
@@ -106,7 +62,7 @@ theorem prop51Core_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B J D Q : Sub
   have hRC : (⁅D, Q⁆ : Subgroup G) ≤ P51.cent0 p (Subgroup.centralizer ({a} : Set G)) J :=
     fun r hr => ⟨hQa (hRQ hr), fun j hj => hOJ ((hRJ hr).2 j hj)⟩
   have hBR : B ≤ Subgroup.normalizer ((⁅D, Q⁆ : Subgroup G) : Set G) := fun b hb =>
-    mem_normalizer_commutator (hBND hb) (hBQ hb)
+    mem_normalizer_commutator_of_mem (hBND hb) (hBQ hb)
   obtain ⟨S, ⟨hS2, hSC, hBS, hRS⟩, hSmax⟩ := Set.exists_max_image
     {T : Subgroup G | IsPGroup 2 T ∧ T ≤ P51.cent0 p (Subgroup.centralizer ({a} : Set G)) J ∧
       B ≤ Subgroup.normalizer (T : Set G) ∧ (⁅D, Q⁆ : Subgroup G) ≤ T}
@@ -119,7 +75,7 @@ theorem prop51Core_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B J D Q : Sub
   have hcov := P51.le_sup_of_isMaxInvariant hp hp2 hJc hBp hBCa hBJ hDB hDJ' hS2 hSC hBS hSmax'
   obtain ⟨hHc, hHJ, hHsupJ⟩ := P51.glaPLayer_cover hp hJc (inf_le_left.trans inf_le_right) hcov
   refine ⟨S, _, hSne, hS2, hBS, hHc, hHc.1.trans (inf_le_left.trans inf_le_left),
-    hHc.1.trans inf_le_right, hHJ, hHsupJ, fun b hb => mem_normalizer_glaPLayer ?_⟩
+    hHc.1.trans inf_le_right, hHJ, hHsupJ, fun b hb => Sec7.mem_normalizer_glaPLayer ?_⟩
   have h1 : GLBConj b (Subgroup.normalizer (S : Set G)) = Subgroup.normalizer (S : Set G) :=
     mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer (hBS hb))
   have h2 : GLBConj b (J ⊔ GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G))) =
@@ -139,12 +95,12 @@ theorem prop51Core_essential {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hchar : I
       W ≤ Subgroup.centralizer ({a'} : Set G) ∧ H ≤ Subgroup.normalizer (W : Set G) ∧
       (⁅W, H⁆ : Subgroup G) = W := by
   have hBD : B ≤ Subgroup.centralizer (D : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hB.1 (hDB hd) hb
+    Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hB.1 (hDB hd) hb
   have hHperf : (⁅H, H⁆ : Subgroup G) = H := glaPComponent_perfect hHc
   have hH2 : ¬ IsPGroup 2 H :=
     P51.not_isPGroup_of_glaPComponent hp Nat.prime_two (Ne.symm hp2) hHc
   obtain ⟨a', ha'D, ha'1, hHV⟩ := P51.exists_ne_one_not_le_centralizer hp hp2 hchar hSne hS2 hHN
-    (hDB.trans hBS) (isElemAbelian_mono hB.1 hDB) hDnc hHD hH2
+    (hDB.trans hBS) (MovingAround.l1110_isElemAbelian_of_le hB.1 hDB) hDnc hHD hH2
   set N := Subgroup.normalizer (S : Set G)
   set V : Subgroup G := pCoreOf 2 N ⊓ Subgroup.centralizer ({a'} : Set G)
   have hNV : ∀ g ∈ N, g ∈ Subgroup.centralizer (D : Set G) →
@@ -158,7 +114,7 @@ theorem prop51Core_essential {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hchar : I
     rw [mem_normalizer_iff_gLBConj_eq, gLBConj_inf, h1, h2]
   have hHNV : H ≤ Subgroup.normalizer (V : Set G) := fun h hh => hNV h (hHN hh) (hHD hh)
   have hBNV : B ≤ Subgroup.normalizer (V : Set G) := fun b hb => hNV b (hBS hb) (hBD hb)
-  have hV2 : IsPGroup 2 V := (isPGroup_pCoreOf 2 N).to_le inf_le_left
+  have hV2 : IsPGroup 2 V := (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 N).to_le inf_le_left
   have hW : (⁅⁅V, H⁆, H⁆ : Subgroup G) = ⁅V, H⁆ :=
     commutator_commutator_eq_of_perfect hV2 hHperf hHNV
   have hWV : (⁅V, H⁆ : Subgroup G) ≤ V := commutator_le_left_of_le_normalizer hHNV
@@ -167,9 +123,9 @@ theorem prop51Core_essential {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hchar : I
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact h)
   have hHW : H ≤ Subgroup.normalizer ((⁅V, H⁆ : Subgroup G) : Set G) := fun h hh =>
-    mem_normalizer_commutator (hHNV hh) (Subgroup.le_normalizer hh)
+    mem_normalizer_commutator_of_mem (hHNV hh) (Subgroup.le_normalizer hh)
   have hBW : B ≤ Subgroup.normalizer ((⁅V, H⁆ : Subgroup G) : Set G) := fun b hb =>
-    mem_normalizer_commutator (hBNV hb) (hBH hb)
+    mem_normalizer_commutator_of_mem (hBNV hb) (hBH hb)
   have hHB : H ≤ (⁅H, B⁆ : Subgroup G) := P51.le_commutator_of_maximal hp hp2 hHc hB.1 hBH
     fun E hE hBE hEHB => GLAIsBmax.eq_of_le hp hB hBE hE hSne hS2 (hEHB.trans (sup_le hHN hBS))
   have hWB : (⁅⁅V, H⁆, B⁆ : Subgroup G) ≠ ⊥ := by
@@ -239,8 +195,8 @@ theorem prop51Core {p : ℕ} (hc : Sec5Ctx G p) (hchar : IsCharTwoType G) : Prop
       GLAPLayer p Y ⊔ GLAPPrimeCoreOf p (GLAPLayer p (J ⊓ Subgroup.centralizer ({a'} : Set G))) := by
     refine (le_sup_inf_of_le_sup hHJ₀ (hJ₀c.1.trans (inf_le_left.trans hHsupJ.symm.le))
       (hHJ.trans (le_normalizer_glaPPrimeCoreOf p J))).trans (sup_le_sup_left ?_ _)
-    refine le_glaPPrimeCoreOf_of_le_normalizer inf_le_left
-      (fun j hj => Prop53.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hj)
+    refine l49b_le_glaPPrimeCoreOf inf_le_left
+      (fun j hj => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hj)
         (le_normalizer_glaPPrimeCoreOf p J (hJ₀c.1.trans inf_le_left hj))) ?_
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
       (CFSG.HardMathSupport.Solomon.Coordinator.i183_coprime_card_glaPPrimeCoreOf hp J)

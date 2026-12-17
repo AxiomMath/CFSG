@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsEigh
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Quasithin.Background.HL3WrNPrime
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +17,7 @@ theorem kBor_holds : KBor := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 (S : Subgroup X) := S.isPGroup
   have hinf : (S : Subgroup X) ⊓ A = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hS2 hodd
+    RankThree.OddKernel.inf_eq_bot_of_odd hS2 hodd
   have hinf' : A ⊓ (S : Subgroup X) = ⊥ := by rwa [inf_comm]
   have hperm : Permutes A (S : Subgroup X) :=
     CFSG.Quasithin.H.L3Wr.permute_of_card hinf' (by

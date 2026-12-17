@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Steps
 public import CFSG.RankThree.PartTwo.Sec12.SylowIndependence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec11
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.ABGLocalTools (IsSylowOf)
-
-private theorem map_conj_map_conj {G : Type*} [Group G] (X : Subgroup G) (g x : G) :
-    (X.map (MulAut.conj x).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      X.map (MulAut.conj (g * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 theorem item114_of (h113 : Item113) : Item114 := by
   intro G _ _ A c L a R Y h g hg
@@ -61,7 +53,7 @@ theorem item114_of (h113 : Item113) : Item114 := by
     have hP : IsPGroup 3 (A'.subgroupOf H) := hA'3.comap_subtype
     obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
     exact ⟨_, ⟨Q, rfl⟩, fun y hy => ⟨⟨y, hA'H hy⟩, hQ (Subgroup.mem_subgroupOf.mpr hy), rfl⟩⟩
-  obtain ⟨x, hxH, hP'eq⟩ := Sec12.isSylowOf_exists_conj h.isSylowOf hP'H
+  obtain ⟨x, hxH, hP'eq⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj h.isSylowOf hP'H
   have hA'x : A' ≤ A.map (MulAut.conj x).toMonoidHom := by
     intro y hy
     have hyP : y ∈ R.map (MulAut.conj x).toMonoidHom := hP'eq ▸ hA'P' hy
@@ -84,10 +76,10 @@ theorem item114_of (h113 : Item113) : Item114 := by
   refine ⟨g * x, ?_, ?_⟩
   · refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
     show A.map (MulAut.conj (g * x)).toMonoidHom = A
-    rw [← map_conj_map_conj, ← hA'eq, hA', map_conj_map_conj, mul_inv_cancel]
+    rw [← szz_map_conj_mul, ← hA'eq, hA', szz_map_conj_mul, mul_inv_cancel]
     ext y
     simp
-  · rw [← map_conj_map_conj]
+  · rw [← szz_map_conj_mul]
     congr 1
     exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp hxH).symm
 

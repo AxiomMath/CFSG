@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ZStar.BrauerPrincipal
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -53,15 +55,6 @@ private theorem brauerKernel_fixed
 abbrev BrauerQuotient (ρ : Representation (ZMod 2) G V) (w : G) :=
   (brauerKernel ρ w) ⧸ brauerRangeInKernel ρ w
 
-private theorem add_self_eq_zero (x : V) : x + x = 0 := by
-  calc
-    x + x = (1 : ZMod 2) • x + (1 : ZMod 2) • x := by simp only [one_smul]
-    _ = ((1 : ZMod 2) + 1) • x := by rw [add_smul]
-    _ = 0 := by rw [CharTwo.add_self_eq_zero, zero_smul]
-
-private theorem neg_eq_self (x : V) : -x = x := by
-  exact neg_eq_iff_add_eq_zero.mpr (add_self_eq_zero x)
-
 private theorem sum_eq_sum_centralizer_of_conjInvariant_module
     {M : Type w} [AddCommGroup M] [Module (ZMod 2) M]
     (w : G) (hw2 : w * w = 1) (F : G → M)
@@ -82,7 +75,7 @@ private theorem sum_eq_sum_centralizer_of_conjInvariant_module
         intro g hg
         change F g + F (w * g * w⁻¹) = 0
         rw [hF]
-        exact add_self_eq_zero _)
+        exact f2_add_self _)
       (by
         intro g hg _ hfix
         have hgnot : g ∉ H := (Finset.mem_filter.mp hg).2
@@ -179,9 +172,9 @@ private theorem involutionDifference_sq_eq_zero
   calc
     x - ρ w x - (ρ w x - x) =
         (x + x) + (ρ w x + ρ w x) := by
-      simp only [sub_eq_add_neg, neg_eq_self]
+      simp only [sub_eq_add_neg, neg_eq_self']
       abel
-    _ = 0 := by rw [add_self_eq_zero, add_self_eq_zero, zero_add]
+    _ = 0 := by rw [f2_add_self, f2_add_self, zero_add]
 
 omit [Fintype G] in
 theorem involutionDifference_range_le_ker

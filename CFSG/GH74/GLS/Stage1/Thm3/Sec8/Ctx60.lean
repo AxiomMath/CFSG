@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic20
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic21
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx56
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage1.Thm2.Recip.Statements
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,19 +25,6 @@ namespace Basic
 section Zy
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_y_eq_four {y z : G} (hy2 : y * y = z) (hz2 : z * z = 1) (hz1 : z ≠ 1) :
-    orderOf y = 4 := by
-  have hy4 : y ^ 4 = 1 := by
-    calc y ^ 4 = (y * y) * (y * y) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = 1 := by rw [hy2, hz2]
-  have hy2' : ¬ y ^ (2 ^ 1) = 1 := by
-    intro h1
-    apply hz1
-    rw [← hy2]
-    simpa [pow_two] using h1
-  have := orderOf_eq_prime_pow (p := 2) (n := 1) hy2' (by simpa using hy4)
-  simpa using this
 
 theorem card_zpowers_y {y z : G} (hy2 : y * y = z) (hz2 : z * z = 1) (hz1 : z ≠ 1) :
     Nat.card ↥(zpowers y) = 4 := by
@@ -68,7 +62,7 @@ theorem Lambda_norm (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W�
     ∀ x ∈ conjugate (K₁ ⊔ K₂) c⁻¹, y * x * y⁻¹ ∈ conjugate (K₁ ⊔ K₂) c⁻¹ := by
   intro x hx
   have hM := hs.m4 hII
-  rw [mem_conjugate_iff] at hx ⊢
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx ⊢
   have hx' : c⁻¹ * x * c ∈ K₁ ⊔ K₂ := by simpa using hx
   have hcy : c⁻¹ * y * c ∈ centralizer ({z} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -88,15 +82,15 @@ theorem false_of_z_mem_Lambda (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K�
   have hM := hs.m4 hII
   have hne : K₁ ≠ K₂ := hs.fused.std.ne
   have hw : c⁻¹ * z * c ∈ K₁ ⊔ K₂ := by
-    have := mem_conjugate_iff.1 hzΛ
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hzΛ
     simpa using this
   have hle : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set G) :=
-    sup_le Subgroup.le_normalizer (fun x hx => (mem_cSec.1 (hM.cs₁ hx)).1)
+    sup_le Subgroup.le_normalizer (fun x hx => (Sec7.Cfg7.mem_cSec.1 (hM.cs₁ hx)).1)
   have hwN : c⁻¹ * z * c ∈ normalizer (K₁ : Set G) := hle hw
   obtain ⟨h1, -⟩ := hint
   have hA : conjugate (conjugate K₁ c⁻¹) z = conjugate K₁ c⁻¹ := by
     ext t
-    simp only [mem_conjugate_iff, inv_inv]
+    simp only [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
     have := Subgroup.mem_normalizer_iff.1 hwN (c⁻¹ * t * c)
     have e : (c⁻¹ * z * c) * (c⁻¹ * t * c) * (c⁻¹ * z * c)⁻¹ = c⁻¹ * (z * t * z⁻¹) * c := by group
     rw [e] at this
@@ -107,11 +101,11 @@ theorem false_of_z_mem_Lambda (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K�
   have key : ∀ x : G, x ∈ K₁ ↔ x ∈ K₂ := by
     intro x
     have hx1 : c * x * c⁻¹ ∈ conjugate K₁ c⁻¹ ↔ x ∈ K₁ := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x := by group
       rw [this]
     have hx2 : c * x * c⁻¹ ∈ conjugate K₂ c⁻¹ ↔ x ∈ K₂ := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x := by group
       rw [this]
     rw [← hx1, ← hx2, h1]
@@ -154,15 +148,15 @@ theorem isConj_of_y (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
     · intro x hx1 hx2
       have : x ∈ Pof S K₁ ⊓ Pof S K₂ := ⟨hx1, hx2⟩
       rw [hs.P_inf hII] at this
-      exact (Basic.mem_zpowers_of_sq' hzz).1 this
+      exact (mem_zpowers_iff_of_mul_self hzz).1 this
     · intro p hp
       refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hyS hp.1) (inv_mem hyS), ?_⟩
       have : p ∈ conjugate K₂ y := by rw [hyK₂]; exact hp.2
-      exact mem_conjugate_iff.1 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
     · intro p hp
       refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hyS hp.1) (inv_mem hyS), ?_⟩
       have : p ∈ conjugate K₁ y := by rw [hyK₁]; exact hp.2
-      exact mem_conjugate_iff.1 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
   have hPS : Pz S z ≤ S := inf_le_left
   have hPS1 : Pz S z ≤ S1 S K₁ := hs.Pz_le_S1 hII
   have hyN : y ∈ normalizer (Pz S z : Set G) := by
@@ -181,7 +175,7 @@ theorem isConj_of_y (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
     rw [hs.Pz_eq_sup hII]; exact Subgroup.mem_sup_left (hs.z_mem_P hII (Or.inl rfl))
   have hmemM : ∀ x ∈ Pz S z ⊔ zpowers y, x ∈ Pz S z ∨ ∃ p ∈ Pz S z, x = p * y := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers y) (B := Pz S z)
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_normalizer (A := zpowers y) (B := Pz S z)
       (Subgroup.zpowers_le.2 hyN) (sup_comm (Pz S z) (zpowers y) ▸ hx)
     have hyb : y * b * y⁻¹ ∈ Pz S z := hs.S_normalizes_Pz hII hyS b hb
     rcases Basic.mem_zpowers_y hy2 hzz hz1 ha with h1 | h1 | h1 | h1
@@ -194,7 +188,7 @@ theorem isConj_of_y (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
       refine ⟨z * (y * b * y⁻¹), mul_mem hzP hyb, ?_⟩
       rw [h1]; group
   have hMcard : Nat.card ↥(Pz S z ⊔ zpowers y) = 64 := by
-    have h1 := Basic.card_sup_mul_card_inf' (A := Pz S z) (B := zpowers y) (Subgroup.zpowers_le.2 hyN)
+    have h1 := M.card_sup_mul_card_inf (A := Pz S z) (B := zpowers y) (Subgroup.zpowers_le.2 hyN)
     have hinf : Pz S z ⊓ zpowers y = zpowers z := by
       apply le_antisymm
       · intro x hx
@@ -211,10 +205,10 @@ theorem isConj_of_y (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
         refine ⟨hzP, ?_⟩
         rw [← hy2]
         exact Subgroup.mul_mem _ (Subgroup.mem_zpowers y) (Subgroup.mem_zpowers y)
-    rw [hinf, M.card_zpowers_of_sq hzz hz1, Basic.card_zpowers_y hy2 hzz hz1, hP32] at h1
+    rw [hinf, card_zpowers_of_sq hzz hz1, Basic.card_zpowers_y hy2 hzz hz1, hP32] at h1
     omega
   have hrel : (Pz S z ⊔ zpowers y).relIndex S = 2 := by
-    have h1 := Basic.card_mul_relIndex_of_le hMS
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hMS
     rw [hMcard, hS128] at h1
     norm_num at h1
     omega

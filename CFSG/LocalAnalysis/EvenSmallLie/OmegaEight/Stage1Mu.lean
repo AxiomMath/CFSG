@@ -67,7 +67,7 @@ theorem coord_kap_E [Finite G] {e : G} (he : e ∈ (Q ⊔ zpowers t : Subgroup G
       rw [h, mul_inv_cancel_right] at this
       exact hS.rad.Q_le_L this
     simp only [heQ, ite_false, one_smul]
-    rw [h, hS.kap_mul_left hZ hS.t_mem_D (hS.E_le_D (mem_sup_left
+    rw [h, hS.kap_mul_left hZ hS.t_mem_D (hS.E_le_D (Subgroup.mem_sup_left
       (hS.rad.ψ_mem w))) hy, Setup.kap_Q_left (hS.rad.ψ_mem w) hy, mul_one, hS.kap_t_left hZ hy,
       hS.rad.coord_ψ]
 

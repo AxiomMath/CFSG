@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -8,24 +10,11 @@ namespace CFSG.Quasithin.A7Std
 
 open Equiv Equiv.Perm MulAction CFSG.QuasithinUnique
 
-theorem card_le_factorial_index' {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    {H : Subgroup G} (hH : H ≠ ⊤) : Nat.card G ≤ H.index.factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ H.normalCore_le)) hH
-  have h := H.index_normalCore_le_factorial_index
-  rwa [hcore, Subgroup.index_bot] at h
-
-theorem card_a7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem card_stab0 : Nat.card (stabilizer (alternatingGroup (Fin 7)) (0 : Fin 7)) = 360 := by
   have : IsPretransitive (alternatingGroup (Fin 7)) (Fin 7) :=
     alternatingGroup.isPretransitive_of_three_le_card _ (by simp)
   have h1 := Subgroup.card_mul_index (stabilizer (alternatingGroup (Fin 7)) (0 : Fin 7))
-  rw [index_stabilizer, orbit_eq_univ, Set.ncard_univ, card_a7,
+  rw [index_stabilizer, orbit_eq_univ, Set.ncard_univ, card_alt7,
     Nat.card_eq_fintype_card (α := Fin 7), Fintype.card_fin] at h1
   omega
 
@@ -73,15 +62,15 @@ theorem mem_r0 (k : alternatingGroup (Fin 7)) :
   · intro h
     refine ⟨?_, ?_⟩
     · by_contra hne
-      have := h (Equiv.Perm.mem_support.mpr hne)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
       revert this
       decide
     · by_contra hne
-      have := h (Equiv.Perm.mem_support.mpr hne)
+      have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
       revert this
       decide
   · rintro ⟨h5, h6⟩ x hx
-    rw [Equiv.Perm.mem_support] at hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx
     have hx5 : x ≠ 5 := fun h => hx (by rw [h]; exact h5)
     have hx6 : x ≠ 6 := fun h => hx (by rw [h]; exact h6)
     have key : ∀ y : Fin 7, y ≠ 5 → y ≠ 6 → y ∈ ({0, 1, 2, 3, 4} : Finset (Fin 7)) := by decide
@@ -184,7 +173,7 @@ theorem card_dvd_eight {P : Subgroup (alternatingGroup (Fin 7))} (hP : IsPGroup 
     Nat.card P ∣ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  have hd : Nat.card P ∣ 2520 := card_a7 ▸ Subgroup.card_subgroup_dvd_card P
+  have hd : Nat.card P ∣ 2520 := card_alt7 ▸ Subgroup.card_subgroup_dvd_card P
   rw [hk] at hd ⊢
   have hk3 : k ≤ 3 := by
     by_contra hlt
@@ -197,7 +186,7 @@ theorem card_eq_eight {S : Subgroup (alternatingGroup (Fin 7))} (hS : IsSylowTwo
   have hodd := hS.2.2
   rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at hodd
   have h := Subgroup.card_mul_index S
-  rw [card_a7] at h
+  rw [card_alt7] at h
   obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
     (show Nat.card S ∣ 2 ^ 3 from card_dvd_eight hS.2.1)
   rw [hi'] at h ⊢
@@ -236,9 +225,6 @@ theorem eq_zero_of_p0a_eq : ∀ f : Fin 7, p0a f = f → f = 0 := by
 section Orbit
 
 variable {R : Subgroup (alternatingGroup (Fin 7))}
-
-theorem smul_eq_apply (r : R) (y : Fin 7) :
-    r • y = ((r : alternatingGroup (Fin 7)) : Perm (Fin 7)) y := rfl
 
 theorem ncard_orbit_eq_one_of_le_four (hR : ⁅R, R⁆ = R) (y : Fin 7)
     (h4 : (orbit R y).ncard ≤ 4) : (orbit R y).ncard = 1 := by
@@ -301,7 +287,7 @@ theorem eq_r0 (hR : ⁅R, R⁆ = R) (h15 : 15 ∣ Nat.card R) (h7 : ¬ 7 ∣ Nat
       have h2 := (Subgroup.mem_normalizer_iff.mp (hP (p0.inv_mem hs)) r).mp r.2
       simpa using h2
     have h3 := hy ⟨_, h1⟩
-    rw [smul_eq_apply] at h3 ⊢
+    rw [a7_sub_smul] at h3 ⊢
     have h4 : (s : Perm (Fin 7))⁻¹ ((r : Perm (Fin 7)) ((s : Perm (Fin 7)) y)) = y := by
       simpa [Perm.mul_apply] using h3
     have h5 := congrArg (s : Perm (Fin 7)) h4
@@ -393,7 +379,7 @@ theorem eq_r0 (hR : ⁅R, R⁆ = R) (h15 : 15 ∣ Nat.card R) (h7 : ¬ 7 ∣ Nat
     by_cases htop : R.subgroupOf r0 = ⊤
     · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
     · exfalso
-      have h1 := card_le_factorial_index' htop
+      have h1 := card_le_factorial_index htop
       rw [card_r0] at h1
       obtain ⟨k, hk⟩ := h15
       rw [hk, mul_assoc] at hi
@@ -457,7 +443,7 @@ theorem eq_r0 (hR : ⁅R, R⁆ = R) (h15 : 15 ∣ Nat.card R) (h7 : ¬ 7 ∣ Nat
     ·
       have hKt : (R ⊔ p0).subgroupOf (stabilizer (alternatingGroup (Fin 7)) (0 : Fin 7)) ≠ ⊤ :=
         fun h => by rw [h, Subgroup.index_top] at h3; omega
-      have h1 := card_le_factorial_index' hKt
+      have h1 := card_le_factorial_index hKt
       rw [card_stab0, h3] at h1
       exact absurd h1 (by decide)
 

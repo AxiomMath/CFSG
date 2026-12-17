@@ -79,7 +79,7 @@ theorem three_dvd_of_typeMax [(kerAO2 A Y₀).Normal] {Y₁ S : Subgroup G} {p :
   set T' := T.map (MulAut.conj w).toMonoidHom with hT'
   obtain ⟨hwA, hwY⟩ := Subgroup.mem_inf.mp hw
   have hAT : A ≤ Subgroup.normalizer (T : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hAT' : A ≤ Subgroup.normalizer (T' : Set G) := by
     intro a ha
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_

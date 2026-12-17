@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrPow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrSpData
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -131,7 +133,7 @@ theorem parabIrr_of_two (C : SpCover Y P r K I) (hr2 : r = 2) (hI : ∀ i ∈ I,
       have hbj : (b : A) ^ p ^ j = 1 := by simpa using congrArg Subtype.val hj
       have hα := C.autHom_pow_eq_one ⟨b, hBY b.2⟩ hbj
       have hj' : ψ b ^ p ^ j = 1 := Subtype.ext (pow_eq_one_of_autHom_pow hψb hα)
-      have hψ1 : ψ b = 1 := eq_one_of_pow_two_pow hp hp2 hj' hn'
+      have hψ1 : ψ b = 1 := t263_eq_one_of_pow_pow hp hp2 hj' hn'
       refine C.centralizes_of_autHom_eq_one ⟨b, hBY b.2⟩ (MulEquiv.ext fun x => ?_)
       rw [hψb x, hψ1, MulAut.one_apply]
       simp

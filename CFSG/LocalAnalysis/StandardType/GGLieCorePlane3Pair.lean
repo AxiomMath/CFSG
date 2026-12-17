@@ -12,11 +12,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.StandardType.TableCRes
 
-private theorem l10lA_jointChar_apply {τ : Tag} {L : Type} [Field L]
-    (a₁ a₂ : Fin τ.rank → Lˣ) (v : Multiplicative (Fin τ.rank → ℤ)) :
-    jointChar a₁ a₂ v = (rootChar a₁ (Multiplicative.toAdd v),
-      rootChar a₂ (Multiplicative.toAdd v)) := rfl
-
 theorem kernelRoots_jointChar_eq_famCharHom {τ : Tag} {L : Type} [Field L]
     (a₁ a₂ : Fin τ.rank → Lˣ) :
     kernelRoots (jointChar a₁ a₂) =
@@ -27,14 +22,14 @@ theorem kernelRoots_jointChar_eq_famCharHom {τ : Tag} {L : Type} [Field L]
   · rintro ⟨hroot, hχ⟩
     refine ⟨hroot, fun u => ?_⟩
     have h2 : (rootChar a₁ γ, rootChar a₂ γ) = 1 := by
-      rw [l10lA_jointChar_apply] at hχ
+      rw [ggLieCent_jointChar_apply] at hχ
       simpa using hχ
     fin_cases u
     · exact (Prod.mk_eq_one.1 h2).1
     · exact (Prod.mk_eq_one.1 h2).2
   · rintro ⟨hroot, hχ⟩
     refine ⟨hroot, ?_⟩
-    rw [l10lA_jointChar_apply, Prod.mk_eq_one]
+    rw [ggLieCent_jointChar_apply, Prod.mk_eq_one]
     exact ⟨by simpa using hχ 0, by simpa using hχ 1⟩
 
 theorem exists_famComponent_of_jointChar {τ : Tag} {L : Type} [Field L]

@@ -63,14 +63,14 @@ private theorem eight72_inner_centralizes {D : Data G} {p : ℕ}
     intro g hg
     by_contra hgN
     have hgM : D.M.map (MulAut.conj g).toMonoidHom = D.M :=
-      UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hg)
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hg)
     have hKg : K.map (MulAut.conj g).toMonoidHom ∈ calC D.M :=
       UC6S846.calC_map D.M (MulAut.conj g) hgM hK
     have hKgne : K ≠ K.map (MulAut.conj g).toMonoidHom := fun h =>
-      hgN (UC6S846.mem_normalizer_iff_map_conj.2 h.symm)
+      hgN (sz32b_mem_normalizer_iff_map.2 h.symm)
     have hKgL : K.map (MulAut.conj g).toMonoidHom ≤ L := by
       have hLg : L.map (MulAut.conj g).toMonoidHom = L :=
-        UC6S846.mem_normalizer_iff_map_conj.1 (hLN hg)
+        sz32b_mem_normalizer_iff_map.1 (hLN hg)
       rw [← hLg]
       exact Subgroup.map_mono hKL
     have hdvdK : p ∣ Nat.card K :=

@@ -47,11 +47,6 @@ instance instNormalMapPPrimeCore {U : Type*} [Group U] {p : ℕ} (K : Subgroup U
   @ConjAct.normal_of_characteristic_of_normal U _ K _ (CFSG.pPrimeCore p K)
     CFSG.pPrimeCore_characteristic
 
-instance instNormalMapQuotientMk {U : Type*} [Group U] (D : Subgroup U) [D.Normal]
-    (K : Subgroup U) [K.Normal] :
-    (K.map (QuotientGroup.mk' D)).Normal :=
-  (inferInstance : K.Normal).map (QuotientGroup.mk' D) (QuotientGroup.mk'_surjective D)
-
 end CFSG.LocalAnalysis.WeakClosure81.Asch22
 
 public section

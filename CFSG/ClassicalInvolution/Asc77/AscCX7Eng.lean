@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25W14
 public import CFSG.ClassicalInvolution.Asc77.AscC25W4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,7 +69,7 @@ theorem exists_bad_complement_of_ext_gen
       (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr haA
   have _hD₀bad : z ∉ zStarOf (Subgroup.centralizer (Subgroup.zpowers a : Set G)) := by
-    rwa [centralizer_zpowers_eq_singleton']
+    rwa [centralizer_zpowers']
   have _hD₀1 : Subgroup.zpowers a ≠ ⊥ := by
     intro h
     apply _ha1
@@ -198,7 +199,7 @@ theorem elemAbelian_of_noMix_gen
         _ = z := by rw [h, one_mul]
     have _hD₀A : Subgroup.zpowers (w * z) ≤ A := Subgroup.zpowers_le.mpr hwzA
     have _hD₀bad : z ∉ zStarOf (Subgroup.centralizer (Subgroup.zpowers (w * z) : Set G)) := by
-      rwa [centralizer_zpowers_eq_singleton']
+      rwa [centralizer_zpowers']
     have _hD₀1 : Subgroup.zpowers (w * z) ≠ ⊥ := by
       intro h
       apply hwz1

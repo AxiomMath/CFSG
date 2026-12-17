@@ -41,79 +41,13 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
-
-theorem arith_conds (P B a : ℤ) (hP : 4 ≤ P) (hPe : 2 ∣ P) (hB1 : 1 ≤ B) (hB2 : 2 * B ≤ P)
-    (hBp : B = 1 ∨ 2 ∣ B) (_ha0 : 0 < a) (haM : a < P - 1) (haB : B < a)
-    (hd1 : a + B ≠ P - 1) (hd2 : 2 * a + P ≠ 2 * P - 2) (hd3 : 2 ∣ B → 2 * a + B ≠ 2 * P - 2)
-    (hd4 : a + 2 * B ≠ P - 1) (hd5 : a + 1 ≠ P - 1)
-    (hf1 : 2 * a ≠ P) (hf2 : 2 * a ≠ B) (hf3 : a ≠ 2 * B) (hf4 : a ≠ 1) :
-    ¬ (P - 1 ∣ a) ∧ ¬ (P - 1 ∣ a - B) ∧ ¬ (P - 1 ∣ a + B) ∧ ¬ (P - 1 ∣ 2 * a - B) ∧
-      ¬ (P - 1 ∣ 2 * a + B) ∧ ¬ (P - 1 ∣ a - 2 * B) ∧ ¬ (P - 1 ∣ a + 2 * B) := by
-  have hM : 3 ≤ P - 1 := by omega
-  obtain ⟨Q, hQ⟩ := hPe
-  have hBp' : B = 1 ∨ ∃ C, B = 2 * C := by
-    rcases hBp with h | ⟨C, hC⟩
-    · exact Or.inl h
-    · exact Or.inr ⟨C, hC⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rintro ⟨c, hc⟩
-    have h1 : 0 < c := by nlinarith
-    have h2 : c < 1 := by nlinarith
-    omega
-  · rintro ⟨c, hc⟩
-    have h1 : 0 < c := by nlinarith
-    have h2 : c < 1 := by nlinarith
-    omega
-  · rintro ⟨c, hc⟩
-    have h1 : 0 < c := by nlinarith
-    have h2 : c < 2 := by nlinarith
-    have : c = 1 := by omega
-    subst this
-    apply hd1; linarith
-  · rintro ⟨c, hc⟩
-    have h1 : 0 < c := by nlinarith
-    have h2 : c < 2 := by nlinarith
-    have : c = 1 := by omega
-    subst this
-    rcases hBp' with rfl | ⟨C, hC⟩
-    · apply hf1; omega
-    · omega
-  · rintro ⟨c, hc⟩
-    have h1 : 0 < c := by nlinarith
-    have h2 : c < 3 := by nlinarith
-    have : c = 1 ∨ c = 2 := by omega
-    rcases this with rfl | rfl
-    · rcases hBp' with rfl | ⟨C, hC⟩
-      · apply hd2; omega
-      · omega
-    · rcases hBp' with rfl | ⟨C, hC⟩
-      · omega
-      · apply hd3 ⟨C, by omega⟩; omega
-  · rintro ⟨c, hc⟩
-    have h1 : -2 < c := by nlinarith
-    have h2 : c < 1 := by nlinarith
-    have : c = 0 ∨ c = -1 := by omega
-    rcases this with rfl | rfl
-    · apply hf3; omega
-    · apply hf4; omega
-  · rintro ⟨c, hc⟩
-    have h1 : 0 < c := by nlinarith
-    have h2 : c < 3 := by nlinarith
-    have : c = 1 ∨ c = 2 := by omega
-    rcases this with rfl | rfl
-    · apply hd4; omega
-    · apply hd5; omega
-
-theorem testBit_sum_of_mem {J' : Finset ℕ} {j : ℕ} (hj : j ∈ J') :
-    (∑ i ∈ J', 2 ^ i).testBit j = true := by
-  have h := Finset.toFinset_bitIndices_sum_two_pow J'
-  have : j ∈ (∑ i ∈ J', 2 ^ i).bitIndices.toFinset := by rw [h]; exact hj
-  rw [List.mem_toFinset, Nat.mem_bitIndices] at this
-  exact this
 
 theorem sum_ne_two_pow {J' : Finset ℕ} (h2 : 2 ≤ J'.card) (c : ℕ) : ∑ i ∈ J', 2 ^ i ≠ 2 ^ c := by
   intro h
@@ -123,22 +57,6 @@ theorem sum_ne_two_pow {J' : Finset ℕ} (h2 : 2 ≤ J'.card) (c : ℕ) : ∑ i 
     rw [h, Nat.testBit_two_pow] at this
     exact (by simpa using this : c = j).symm
   have : J'.card ≤ 1 := Finset.card_le_one.2 fun a ha b hb => (h1 a ha).trans (h1 b hb).symm
-  omega
-
-theorem pair_le_sum {J' : Finset ℕ} (h2 : 2 ≤ J'.card) {b : ℕ} (hb : b ∈ J') :
-    2 ^ b < ∑ i ∈ J', 2 ^ i := by
-  obtain ⟨c, hc, hcb⟩ : ∃ c ∈ J', c ≠ b := by
-    by_contra hcon
-    push Not at hcon
-    have : J'.card ≤ 1 := Finset.card_le_one.2 fun x hx y hy => (hcon x hx).trans (hcon y hy).symm
-    omega
-  have hsub : ({b, c} : Finset ℕ) ⊆ J' := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> assumption
-  have h1 := Finset.sum_le_sum_of_subset (f := fun i => 2 ^ i) hsub
-  rw [Finset.sum_pair (Ne.symm hcb)] at h1
-  have : 0 < 2 ^ c := by positivity
   omega
 
 theorem digit_conds {n : ℕ} (hn : 2 ≤ n) {J' : Finset ℕ} (hJ' : ∀ i ∈ J', i < n) {b : ℕ}
@@ -245,11 +163,6 @@ theorem digit_conds {n : ℕ} (hn : 2 ≤ n) {J' : Finset ℕ} (hJ' : ∀ i ∈ 
     apply hf 0
     simpa using h
 
-theorem sum_range_two_pow (n : ℕ) : ∑ i ∈ Finset.range n, 2 ^ i + 1 = 2 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Finset.sum_range_succ, pow_succ]; omega
-
 theorem digit_D3 {n : ℕ} {J' : Finset ℕ} (hcard : J'.card + 2 ≤ n) :
     ∀ c < n, ∑ i ∈ J', 2 ^ i + 2 ^ c ≠ 2 ^ n - 1 := by
   intro c hc h
@@ -259,41 +172,6 @@ theorem digit_D3 {n : ℕ} {J' : Finset ℕ} (hcard : J'.card + 2 ≤ n) :
   have h3 : ∑ i ∈ J', 2 ^ i = ∑ i ∈ (Finset.range n).erase c, 2 ^ i := by omega
   have h4 : J' = (Finset.range n).erase c := Finset.equivBitIndices.symm.injective h3
   rw [h4, Finset.card_erase_of_mem (Finset.mem_range.2 hc), Finset.card_range] at hcard
-  omega
-
-theorem gcd_ge_three {n g a : ℕ} (hg : 1 ≤ g) (hgn : g ∣ n) (ht2 : 2 ≤ n / g)
-    (hper : (2 ^ n - 1) ∣ (2 ^ g - 1) * a) (ha : 0 < a) : 3 ≤ Nat.gcd a (2 ^ n - 1) := by
-  obtain ⟨t, rfl⟩ := hgn
-  have ht : g * t / g = t := Nat.mul_div_cancel_left t (by omega)
-  rw [ht] at ht2
-  have h2g : 2 ≤ 2 ^ g := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
-  have hdvd : 2 ^ g - 1 ∣ 2 ^ (g * t) - 1 := by
-    have := Nat.sub_dvd_pow_sub_pow (2 ^ g) 1 t
-    rwa [one_pow, ← pow_mul] at this
-  obtain ⟨gh, hgh⟩ := hdvd
-  have hpos : 0 < 2 ^ g - 1 := by omega
-  have hghdvd : gh ∣ a := by
-    rw [hgh] at hper
-    exact (Nat.dvd_of_mul_dvd_mul_left hpos (by simpa [mul_comm] using hper))
-  have hghM : gh ∣ 2 ^ (g * t) - 1 := ⟨2 ^ g - 1, by rw [hgh]; ring⟩
-  have hgcd : gh ∣ Nat.gcd a (2 ^ (g * t) - 1) := Nat.dvd_gcd hghdvd hghM
-  have hgpos : 0 < Nat.gcd a (2 ^ (g * t) - 1) := Nat.gcd_pos_of_pos_left _ ha
-  have hle : gh ≤ Nat.gcd a (2 ^ (g * t) - 1) := Nat.le_of_dvd hgpos hgcd
-  have h3 : 2 ^ g + 1 ≤ gh := by
-    have h4 : (2 ^ g - 1) * (2 ^ g + 1) ≤ (2 ^ g - 1) * gh := by
-      rw [← hgh]
-      have h5 : 2 ^ (2 * g) ≤ 2 ^ (g * t) := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
-      have h6 : (2 ^ g - 1) * (2 ^ g + 1) = 2 ^ (2 * g) - 1 := by
-        obtain ⟨y, hy⟩ : ∃ y, 2 ^ g = y + 1 := ⟨2 ^ g - 1, by omega⟩
-        rw [pow_mul', pow_two, hy]
-        simp only [Nat.add_sub_cancel]
-        rw [show (y + 1) * (y + 1) - 1 = y * (y + 2) by
-          rw [show (y + 1) * (y + 1) = y * (y + 2) + 1 by ring]; simp]
-      rw [h6]
-      omega
-    exact Nat.le_of_mul_le_mul_left h4 hpos
   omega
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc

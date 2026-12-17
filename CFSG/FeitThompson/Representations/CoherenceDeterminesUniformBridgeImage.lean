@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Representations.DegreeZeroNormalInductionsPuncturedSupp
 import CFSG.FeitThompson.Representations.MixedValuesNormTwoArrayDifference
 import CFSG.FeitThompson.Representations.RealBridgeRemainderProjectionBound
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionCauchySchwarzProjection
 
 public section
 
@@ -234,7 +235,7 @@ theorem sq_le_mul_of_cfInner_eq_intCast {X : Type*} [Fintype X] {f g : X → ℂ
     (hc : cfInner f g = (c : ℂ)) (hp : cfInner f f = (p : ℂ)) (hq : cfInner g g = (q : ℂ)) :
     c ^ 2 ≤ p * q := by
   have hcs := CauchySchwarzProjection.norm_classFunInner_sq_le_re f g
-  rw [classFunInner_eq_cfInner, classFunInner_eq_cfInner, classFunInner_eq_cfInner,
+  rw [CauchySchwarzProjection.classFunInner_eq_cfInner, CauchySchwarzProjection.classFunInner_eq_cfInner, CauchySchwarzProjection.classFunInner_eq_cfInner,
     hc, hp, hq] at hcs
   simp only [Complex.intCast_re] at hcs
   rw [Complex.norm_intCast] at hcs

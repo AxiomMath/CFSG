@@ -16,6 +16,8 @@ import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
 import CFSG.Walter.JRFacts
+import CFSG.Shared.LieType.Simplicity.Exceptional
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -310,7 +312,7 @@ private theorem exists_mem_inner_of_mem_normalizer
   have hαcoe : ∀ c : ↥K, ((α c : ↥K) : G) = q * c * q⁻¹ := fun c =>
     Subgroup.normalizerMonoidHom_apply_apply_coe K ⟨q, hqK⟩ c
   have h01 : ∀ c : ZMod 2, c = 0 ∨ c = 1 :=
-    CFSG.ClassicalGroups.Alternating.eq_zero_or_eq_one_of_card_eq_two (Nat.card_zmod 2)
+    eq_zero_or_eq_one_of_natCard_two (Nat.card_zmod 2)
   obtain ⟨g₀, hg₀⟩ := CFSG.SeitzReduction.E8Pilot.exists_eq_conj_of_forall_eq_zero_or_eq_one
     (τ := .E7) (K := ZMod 2) (Or.inl rfl) h01 ((ψ.trans α).trans ψ.symm)
   have hconj : ∀ c : ↥K, q * c * q⁻¹ = (ψ g₀) * c * (ψ g₀)⁻¹ := by
@@ -630,7 +632,7 @@ theorem e7RootCoreAt_holds : E7RootCoreAt := by
     exact h1.symm
   have hKsimple : IsSimpleGroup ↥K := by
     have : IsSimpleGroup ↥(adjointGroup .E7 (ZMod 2)) :=
-      CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+      SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
         (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 (ZMod 2))
     exact MulEquiv.isSimpleGroup ψ.symm
   have hK3 : 3 ∣ Nat.card K := by

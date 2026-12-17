@@ -64,7 +64,7 @@ theorem GoodE.le_of_normal_isPGroup (_hP : P12Facts) (_hK : SolomonA12HypK K) {E
     rw [hH] at htop
     exact hQT.trans (Subgroup.subgroupOf_eq_top.mp htop)
   have hHlt : H < ⊤ := lt_top_iff_ne_top.mpr hHtop
-  obtain ⟨x, hxnorm, hxH⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp (hnc H hHlt)).2
+  obtain ⟨x, hxnorm, hxH⟩ := (lt_iff_le_and_exists_mem_notMem.mp (hnc H hHlt)).2
   have hxmem : ∀ e ∈ E, (x : K) * e * (x : K)⁻¹ ∈ E := by
     intro e he
     have hH' : (⟨e, hET he⟩ : ↥T) ∈ H := by

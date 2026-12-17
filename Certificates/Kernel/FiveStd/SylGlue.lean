@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.FiveStd.SylCov
 public import CFSG.Certificates.Kernel.FiveStdKListSound
 public import Certificates.Kernel.FiveStd.ClsGlue
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -148,7 +149,7 @@ theorem syl_cover : sylCover = true := by
       (fun l hl => ⟨valid_decE (hgen l hl).1, codeE_decE (validK_lt (hgen l hl).1)⟩) tree_all c hcv
     have h := (allN_iff _ _).1 (sylc_chunks (i / 900) (by omega)) (i % 900) (Nat.mod_lt _ (by omega))
     have hi' : Nat.add (900 * (i / 900)) (i % 900) = i := by
-      rw [nat_add]
+      rw [CFSG.r_add]
       omega
     rw [hi'] at h
     change sylRec (rCode (f64 T i)) = true at h

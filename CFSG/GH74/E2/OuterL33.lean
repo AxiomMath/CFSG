@@ -105,7 +105,7 @@ theorem card_sylow_outer {C : Type} [Group C] [Finite C] {K D : Subgroup C} {SK 
   have hfac : (Nat.card C).factorization 2 =
       (Nat.card D).factorization 2 + (1 + (Nat.card K).factorization 2) := by
     rw [hcard, Nat.factorization_mul hD0 (by positivity), Nat.factorization_mul (by norm_num) hK0]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.Prime.factorization_self Nat.prime_two]
   rw [h1, h2, h3, hfac]
   ring

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,19 +25,6 @@ structure SecNatCoord (φ : (Fin 5 → ZMod 2) → G) (V : Subgroup G) : Prop wh
 private instance sec123_decIsEvenVec : DecidablePred (IsEvenVec (n := 5)) := fun v => by
   unfold IsEvenVec; infer_instance
 
-theorem sec123_isEvenVec_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
-
-theorem sec123_isEvenVec_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp [Finset.sum_add_distrib, hv, hw]
-
-theorem sec123_add_self (v : Fin 5 → ZMod 2) : v + v = 0 := by
-  funext i
-  have : ∀ a : ZMod 2, a + a = 0 := by decide
-  exact this (v i)
-
 theorem sec123_eq_of_add_eq_zero {v w : Fin 5 → ZMod 2} (h : v + w = 0) : v = w := by
   funext i
   have : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
@@ -44,28 +32,28 @@ theorem sec123_eq_of_add_eq_zero {v w : Fin 5 → ZMod 2} (h : v + w = 0) : v = 
 
 theorem SecNatCoord.map_zero {φ : (Fin 5 → ZMod 2) → G} {V : Subgroup G}
     (hφ : SecNatCoord φ V) : φ 0 = 1 := by
-  have h := hφ.mul 0 0 sec123_isEvenVec_zero sec123_isEvenVec_zero
+  have h := hφ.mul 0 0 kl_even_zero kl_even_zero
   rw [add_zero] at h
   exact left_eq_mul.mp h
 
 theorem SecNatCoord.mul_self_eq_one {φ : (Fin 5 → ZMod 2) → G} {V : Subgroup G}
     (hφ : SecNatCoord φ V) {x : G} (hx : x ∈ V) : x * x = 1 := by
   obtain ⟨v, hv, rfl⟩ := hφ.onto x hx
-  rw [← hφ.mul v v hv hv, sec123_add_self, hφ.map_zero]
+  rw [← hφ.mul v v hv hv, pact_add_self, hφ.map_zero]
 
 theorem SecActs.unique {φ : (Fin 5 → ZMod 2) → G} {V : Subgroup G} {h : G}
     {σ τ : Equiv.Perm (Fin 5)} (hφ : SecNatCoord φ V) (h1 : SecActs φ h σ) (h2 : SecActs φ h τ) :
     σ = τ := by
   apply permVec_injective_five
   intro v hv
-  apply hφ.inj _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec τ hv)
+  apply hφ.inj _ _ (permVec_even σ hv) (permVec_even τ hv)
   rw [← h1 v hv, h2 v hv]
 
 theorem SecActs.mul {φ : (Fin 5 → ZMod 2) → G} {h h' : G} {σ τ : Equiv.Perm (Fin 5)}
     (h1 : SecActs φ h σ) (h2 : SecActs φ h' τ) : SecActs φ (h * h') (σ * τ) := by
   intro v hv
   have e : (h * h') * φ v * (h * h')⁻¹ = h * (h' * φ v * h'⁻¹) * h⁻¹ := by group
-  rw [e, h2 v hv, h1 _ (isEvenVec_permVec τ hv), permVec_mul]
+  rw [e, h2 v hv, h1 _ (permVec_even τ hv), sec4F_permVec_mul]
 
 theorem sec123_hom {φ : (Fin 5 → ZMod 2) → G} {V H : Subgroup G} (hφ : SecNatCoord φ V)
     (hact : ∀ h ∈ H, ∃ σ, SecActs φ h σ) :
@@ -84,13 +72,13 @@ theorem sec123_natmod_hom {V H : Subgroup G} (hV : IsNatModS5 V ⊥ H) :
     have := Subgroup.mem_bot.mp (hadd v w hv hw)
     exact (inv_mul_eq_one.mp this).symm
   have hone : φ 0 = 1 := by
-    exact Subgroup.mem_bot.mp ((hker 0 sec123_isEvenVec_zero).mpr (Set.mem_singleton 0))
+    exact Subgroup.mem_bot.mp ((hker 0 kl_even_zero).mpr (Set.mem_singleton 0))
   have hinj : ∀ v w, IsEvenVec v → IsEvenVec w → φ v = φ w → v = w := by
     intro v w hv hw hvw
     have h1 : φ (v + w) = 1 := by
-      rw [hmul v w hv hw, hvw, ← hmul w w hw hw, sec123_add_self, hone]
+      rw [hmul v w hv hw, hvw, ← hmul w w hw hw, pact_add_self, hone]
     have h2 : v + w ∈ ({0} : Set (Fin 5 → ZMod 2)) :=
-      (hker (v + w) (sec123_isEvenVec_add hv hw)).mp (by rw [h1]; exact Subgroup.one_mem _)
+      (hker (v + w) (kl_even_add hv hw)).mp (by rw [h1]; exact Subgroup.one_mem _)
     exact sec123_eq_of_add_eq_zero (Set.mem_singleton_iff.mp h2)
   have hcoord : SecNatCoord φ V :=
     ⟨hmem, hmul, hinj, fun x hx => by
@@ -135,7 +123,7 @@ theorem sec123_card_cent {φ : (Fin 5 → ZMod 2) → G} {V : Subgroup G} (hφ :
       invFun := fun x => ⟨Classical.choose (hφ.onto x.1 x.2.1), by
         obtain ⟨hv, hvx⟩ := Classical.choose_spec (hφ.onto x.1 x.2.1)
         refine ⟨hv, ?_⟩
-        apply hφ.inj _ _ (isEvenVec_permVec _ hv) hv
+        apply hφ.inj _ _ (permVec_even _ hv) hv
         rw [← hact _ hv, hvx]
         exact (hcent _).mp x.2.2⟩
       left_inv := fun v => by
@@ -157,6 +145,6 @@ theorem sec123_not_central {φ : (Fin 5 → ZMod 2) → G} {V : Subgroup G} (hφ
   refine ⟨φ v, hφ.mem v hv, ?_⟩
   rw [hact v hv]
   intro heq
-  exact hne (hφ.inj _ _ (isEvenVec_permVec _ hv) hv heq)
+  exact hne (hφ.inj _ _ (permVec_even _ hv) hv heq)
 
 end CFSG.OddStandard.SmallF3.Omega

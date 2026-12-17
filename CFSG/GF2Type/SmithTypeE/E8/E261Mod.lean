@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.SmithTypeE.E8.E23aMod
 public import CFSG.GF2Type.SmithTypeE.E8.E23Four
 public import CFSG.GF2Type.SmithTypeE.E8.SfCent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -43,34 +44,14 @@ theorem highRadical_eq_rootRadical :
     highRadical .E7 (ZMod 2) = rootRadical .E7 (ZMod 2) (highRoot .E7) := by
   rw [highRadical, rootRadical, parabolicRadical, ← radicalRoots_highRoot (Or.inr (Or.inl rfl))]
 
-theorem radicalRoots_highRoot_pos' :
-    ∀ β ∈ radicalRoots .E7 (highRoot .E7), IsRoot .E7 β ∧ 0 < height β := by
-  rintro β ⟨hβ, hpos⟩
-  refine ⟨hβ, (IsRoot.height_pos_iff hβ).2 ?_⟩
-  rw [iform_comm, iform_highRoot (Or.inr (Or.inl rfl))] at hpos
-  rcases hβ.nonneg_or_nonpos with h | h
-  · exact h
-  · exact absurd (h (highNode .E7)) (not_le.2 hpos)
-
-theorem radicalRoots_highRoot_closed' : ∀ α ∈ radicalRoots .E7 (highRoot .E7),
-    ∀ β ∈ radicalRoots .E7 (highRoot .E7), ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
-      IsRoot .E7 (a • α + b • β) → a • α + b • β ∈ radicalRoots .E7 (highRoot .E7) := by
-  rintro α ⟨-, hα⟩ β ⟨-, hβ⟩ a b ha hb hr
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  refine ⟨hr, ?_⟩
-  rw [iform_add_left, ← Nat.cast_smul_eq_nsmul ℤ a α, ← Nat.cast_smul_eq_nsmul ℤ b β,
-    iform_smul_left, iform_smul_left]
-  nlinarith
-
 theorem radicalRoots_highRoot_ncard' : (radicalRoots .E7 (highRoot .E7)).ncard = 33 := by
   rw [radicalRoots, ncard_setOf_isRoot_and]
   decide +kernel
 
 theorem natCard_highRadical : Nat.card ↥(highRadical .E7 (ZMod 2)) = 2 ^ 33 := by
   have h : Nat.card ↥(rootRadical .E7 (ZMod 2) (highRoot .E7)) = 2 ^ 33 := by
-    rw [rootRadical, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup' _)).toEquiv,
-      card_rootSpan radicalRoots_highRoot_pos' radicalRoots_highRoot_closed',
+    rw [rootRadical, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)).toEquiv,
+      card_rootSpan E7Pilot.radicalRoots_highRoot_pos E7Pilot.radicalRoots_highRoot_closed,
       radicalRoots_highRoot_ncard']
     simp
   rw [highRadical_eq_rootRadical]
@@ -95,30 +76,13 @@ theorem card_centralizer_xT_le :
         Set.natCard_mul_le
     _ = 2 ^ 33 * Nat.card ↥(perpLevi .E7 (ZMod 2)) := by rw [natCard_highRadical]
 
-theorem card_centralizer_conj' {X : Type*} [Group X] (g x : X) :
-    Nat.card ↥(Subgroup.centralizer ({g * x * g⁻¹} : Set X)) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set X)) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨g⁻¹ * c * g, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      invFun := fun c => ⟨g * c * g⁻¹, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      left_inv := fun c => Subtype.ext (by simp only; group)
-      right_inv := fun c => Subtype.ext (by simp only; group) }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    calc g⁻¹ * (c : X) * g * x = g⁻¹ * ((c : X) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (c : X)) * g := by rw [h]
-      _ = x * (g⁻¹ * (c : X) * g) := by group
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    calc g * (c : X) * g⁻¹ * (g * x * g⁻¹) = g * ((c : X) * x) * g⁻¹ := by group
-      _ = g * (x * (c : X)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * (g * (c : X) * g⁻¹) := by group
-
 theorem card_centralizer_le_of_isRootInvol {r : ↥(adjointGroup .E7 (ZMod 2))}
     (hr : IsRootInvol r) :
     Nat.card ↥(Subgroup.centralizer ({r} : Set ↥(adjointGroup .E7 (ZMod 2)))) ≤
       2 ^ 33 * Nat.card ↥(perpLevi .E7 (ZMod 2)) := by
   obtain ⟨h, hh⟩ := isConj_iff.1 hr
   have hr' : r = h * xT * h⁻¹ := hh.symm
-  rw [hr', card_centralizer_conj' h xT]
+  rw [hr', natCard_centralizer_conj h xT]
   exact card_centralizer_xT_le
 
 theorem exists_wt_dot_highRoot_eq_neg_one : ∃ a : Fin e7Data.d, e7Data.wt a ⬝ᵥ highRoot .E7 = -1 := by

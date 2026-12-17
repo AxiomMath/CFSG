@@ -9,20 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggD4A2NotInnDiag_labelAllGuard {K : Type*} [Group K]
-    {S : LargeEvenLabel → Prop} {P' : LargeEvenLabel → LargeEvenRawCont}
-    (h : ∀ lab, LargeEvenInLambda2 lab → S lab → LargeEvenLabelAll lab (P' lab)) :
-    GGMarkingAll (K := K) fun lab R _ I F _ => S lab → P' lab R I F := by
-  intro Q hQ
-  obtain ⟨hX, lab, hlab, hraw⟩ := hQ
-  by_cases hs : S lab
-  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ (h lab hlab hs _ hraw)⟩
-    rintro R _ I F ⟨⟨hsi, hna, θ, hθ⟩, hc⟩
-    exact ⟨hsi, hna, θ, hθ, fun _ => hc⟩
-  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
-    rintro R _ I F ⟨hsi, hna, θ, hθ⟩
-    exact ⟨hsi, hna, θ, hθ, fun h' => absurd h' hs⟩
-
 private noncomputable def ggD4A2Restrict {K : Type*} [Group K] (J : Subgroup K)
     (a : MulAut K) (ha : ∀ j : K, a j ∈ J ↔ j ∈ J) : MulAut ↥J where
   toFun j := ⟨a j, (ha j).2 j.2⟩
@@ -63,7 +49,7 @@ private noncomputable def ggD4A2RestrictHom {K : Type*} [Group K] (A : Subgroup 
 theorem ggD4OddCentGraphInput_of_core (hcore : GGD4OddCentGraphCore)
     (hrk : GGD4OddCentA2NotInnDiagInput) : GGD4OddCentGraphInput := by
   intro K _ _ hK A σ J hl hcard
-  refine ggMarkingAll_mono (fun lab R _ I F θ h => ?_) (hcore K hK A σ J hl hcard)
+  refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h => ?_) (hcore K hK A σ J hl hcard)
   intro hdat hnot
   have hJ := h hdat hnot
   by_cases h4 : Nat.card A = 3 ^ 4
@@ -85,11 +71,11 @@ theorem ggD4OddCentA2NotInnDiagInput_of_rank :
   intro K _ _ hK A σ J hl h81
   have hall : GGMarkingAll (K := ↥J) fun lab R _ I F _ =>
       (GGLabelA2 lab ∧ lab.tag = .twA) → GGRawIThreeRankLe 9 R I F :=
-    ggD4A2NotInnDiag_labelAllGuard
+    ggMarkingAll_of_labelAll_guard
       (S := fun lab => GGLabelA2 lab ∧ lab.tag = .twA)
       (P' := fun _ => GGRawIThreeRankLe 9)
       (fun lab hlab hs => h lab hlab hs.1 hs.2)
-  refine ggMarkingAll_mono (fun lab R _ I F θ' hrk => ?_) hall
+  refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ' hrk => ?_) hall
   intro hlab hind
   have hAJ : ∀ a ∈ A, ∀ j ∈ J, a j ∈ J := hl.1.2.2.2.2
   let res : A →* MulAut ↥J := ggD4A2RestrictHom A J hAJ
@@ -152,11 +138,8 @@ theorem ggD4OddCentA2NotInnDiagInput_of_rank :
       _ ≤ 3 * Nat.card ρ.range := Nat.mul_le_mul_right _ hker3
   omega
 
-theorem ggD4OddCentA2NotInnDiagInput_holds : GGD4OddCentA2NotInnDiagInput :=
-  ggD4OddCentA2NotInnDiagInput_of_rank
-
 theorem ggD4OddCentGraphInput_of_graphCore (hcore : GGD4OddCentGraphCore) :
     GGD4OddCentGraphInput :=
-  ggD4OddCentGraphInput_of_core hcore ggD4OddCentA2NotInnDiagInput_holds
+  ggD4OddCentGraphInput_of_core hcore CFSG.StandardType.ggD4OddCentA2NotInnDiagInput_of_rank
 
 end CFSG.StandardType

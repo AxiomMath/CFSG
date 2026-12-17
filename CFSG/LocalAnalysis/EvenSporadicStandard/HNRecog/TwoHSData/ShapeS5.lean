@@ -8,9 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.TwoHSData
 
 open Subgroup
 
-private lemma natCard_Elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 theorem isShapeTwoTwoSixS5_of_hom {G : Type*} [Group G] (X V N : Subgroup G)
     (φ : ↥X →* Equiv.Perm (Fin 5)) (hVN : V ≤ N) (hNX : N ≤ X)
     (hVcen : ∀ v ∈ V, ∀ x ∈ X, x * v = v * x) (hV : Nonempty (↥V ≃* Elem2 2))
@@ -49,7 +46,7 @@ theorem isShapeTwoTwoSixS5_of_hom {G : Type*} [Group G] (X V N : Subgroup G)
     ⟨(Subgroup.subgroupOfEquivOfLe hVX).trans hV.some⟩
   have hcardV' : Nat.card ↥(V.subgroupOf X) = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVX).toEquiv,
-      Nat.card_congr hV.some.toEquiv, natCard_Elem2 2]
+      Nat.card_congr hV.some.toEquiv, Section3.card_Elem2_eq 2]
     norm_num
   have hcardV'N' : Nat.card ↥((V.subgroupOf X).subgroupOf (N.subgroupOf X)) = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hV'N').toEquiv, hcardV']

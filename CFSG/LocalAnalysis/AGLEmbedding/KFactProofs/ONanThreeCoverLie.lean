@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanThreeCoverInvolve
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.GH74.Generic.GKFCover
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,10 +21,6 @@ theorem three_dvd_card_of_isPGroup {Z : Type*} [Group Z] [Finite Z] (hZ : IsPGro
     exact absurd hk (Finite.one_lt_card).ne'
   · rw [hk]
     exact dvd_pow_self 3 (Nat.succ_ne_zero k)
-
-theorem isQuasisimple_of_open {K : Type} [Group K] (hq : Open.IsQuasisimple K) :
-    CFSG.IsQuasisimple K :=
-  ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq⟩
 
 theorem isEmpty_linTwo_three {K : Type} [Group K] [Finite K] (hq : Open.IsQuasisimple K)
     (hZ : IsPGroup 3 (Subgroup.center K)) (hZne : Subgroup.center K ≠ ⊥)
@@ -64,7 +61,7 @@ theorem isEmpty_alternating_nine {K : Type} [Group K] [Finite K] (hq : Open.IsQu
     IsEmpty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 9)) := by
   refine ⟨fun e => ?_⟩
   have h3 := three_dvd_card_of_isPGroup hZ ((Subgroup.nontrivial_iff_ne_bot _).2 hZne)
-  have hd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier (isQuasisimple_of_open hq) e
+  have hd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier (Quasithin.E2.isQuasisimple_of_open hq) e
   rw [CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup (by norm_num)] at hd
   have := h3.trans hd
   omega

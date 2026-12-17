@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2FamilyAlign
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2FieldNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllProved
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -82,7 +83,7 @@ section Main
 
 theorem e7TwoFieldRowFamilyInput_holds : E7TwoFieldRowFamilyInput := by
   intro G _ _ L K _ e t hw hF
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
   obtain ⟨K₂, _, _, _, σ, hK₂, hσ, -, hk⟩ := F4Pilot.exists_quadraticFrobenius_F4 (f := 1) le_rfl
   have : Finite (fixSubfield σ) := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
   let := Fintype.ofFinite K

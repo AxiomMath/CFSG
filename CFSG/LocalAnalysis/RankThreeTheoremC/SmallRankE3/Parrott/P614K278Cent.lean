@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K278
 open CFSG.Open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_isMulCommutative {U : Subgroup G} (hU : IsMulCommutative U) {a b : G}
-    (ha : a ∈ U) (hb : b ∈ U) : a * b = b * a :=
-  congrArg Subtype.val (isMulCommutative_iff.mp hU ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem commute_of_mem_zpowers {g z c : G} (hgz : g * z = z * g) (hc : c ∈ zpowers z) :
-    g * c = c * g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  exact ((Commute.zpow_right hgz k)).eq
 
 theorem commute_of_mem_closure_pair {g v z w : G} (hgv : g * v = v * g) (hgz : g * z = z * g)
     (hw : w ∈ closure ({v, z} : Set G)) : g * w = w * g := by
@@ -84,7 +76,7 @@ theorem exists_zpow_mul_of_mem_closure {U : Subgroup G} (hU : IsMulCommutative U
     obtain ⟨l, d, hd, rfl⟩ := hy
     refine ⟨k + l, c * d, mul_mem hc hd, ?_⟩
     have hcv : c * v ^ l = v ^ l * c :=
-      commute_of_isMulCommutative hU (hZU hc) (zpow_mem hv l)
+      szb_comm_of_isMulComm hU (hZU hc) (zpow_mem hv l)
     calc v ^ k * c * (v ^ l * d) = v ^ k * (c * v ^ l) * d := by group
       _ = v ^ k * (v ^ l * c) * d := by rw [hcv]
       _ = v ^ (k + l) * (c * d) := by rw [zpow_add]; group
@@ -92,7 +84,7 @@ theorem exists_zpow_mul_of_mem_closure {U : Subgroup G} (hU : IsMulCommutative U
     obtain ⟨k, c, hc, rfl⟩ := hx
     refine ⟨-k, c⁻¹, inv_mem hc, ?_⟩
     have hcv : c⁻¹ * v ^ (-k) = v ^ (-k) * c⁻¹ :=
-      commute_of_isMulCommutative hU (hZU (inv_mem hc)) (zpow_mem hv (-k))
+      szb_comm_of_isMulComm hU (hZU (inv_mem hc)) (zpow_mem hv (-k))
     rw [mul_inv_rev, zpow_neg, ← zpow_neg, hcv]
 
 theorem mem_coset_or_inv_coset {U : Subgroup G} (hU : IsMulCommutative U) {v z : G}
@@ -124,7 +116,7 @@ theorem eq_one_of_conj_eq_mul {s v z c : G} (hs : ∃ m : ℕ, s ^ 2 ^ m = 1)
     c = 1 := by
   obtain ⟨m, hm⟩ := hs
   have hsc : ∀ n : ℕ, s * c ^ n = c ^ n * s := fun n =>
-    commute_of_mem_zpowers hsz (pow_mem hc n)
+    RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hsz (pow_mem hc n)
   have key : ∀ n : ℕ, s ^ n * v * (s ^ n)⁻¹ = v * c ^ n := by
     intro n
     induction n with
@@ -158,7 +150,7 @@ theorem commute_of_transvection {U S : Subgroup G} {z b : G} (hU : IsElemAbelian
     (hbS : b ∈ normalizer (S : Set G)) :
     ∀ s ∈ S, ∀ u ∈ U, s * u = u * s := by
   have hcomm : ∀ a ∈ U, ∀ c ∈ U, a * c = c * a := fun a ha c hc =>
-    commute_of_isMulCommutative hU.1 ha hc
+    szb_comm_of_isMulComm hU.1 ha hc
   have hz3 : z ^ 3 = 1 := hU.2 z hzU
   have hzo : orderOf z = 3 := orderOf_eq_prime hz3 hz1
   have hZU : zpowers z ≤ U := zpowers_le.mpr hzU
@@ -181,7 +173,7 @@ theorem commute_of_transvection {U S : Subgroup G} {z b : G} (hU : IsElemAbelian
       g * v * g⁻¹ ∈ U ∧ g * v * g⁻¹ ∉ zpowers z := by
     intro g hgU hgz
     refine ⟨(mem_normalizer_iff.mp hgU v).mp hvU, fun h => hvz ?_⟩
-    have hgc : g * (g * v * g⁻¹) = (g * v * g⁻¹) * g := commute_of_mem_zpowers hgz h
+    have hgc : g * (g * v * g⁻¹) = (g * v * g⁻¹) * g := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hgz h
     have : v = g * v * g⁻¹ := by
       calc v = g⁻¹ * ((g * v * g⁻¹) * g) := by group
         _ = g⁻¹ * (g * (g * v * g⁻¹)) := by rw [hgc]
@@ -193,7 +185,7 @@ theorem commute_of_transvection {U S : Subgroup G} {z b : G} (hU : IsElemAbelian
     rcases hcls _ h1 h2 with h | ⟨d, hd, hbv⟩
     · exact h
     · exfalso
-      have hbd : b * d = d * b := commute_of_mem_zpowers hbz hd
+      have hbd : b * d = d * b := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hbz hd
       have hdv : d * v = v * d := hcomm d (hZU hd) v hvU
       have hb2 : (b * b) * v * (b * b)⁻¹ = v := by
         calc (b * b) * v * (b * b)⁻¹ = b * (b * v * b⁻¹) * b⁻¹ := by group
@@ -219,7 +211,7 @@ theorem commute_of_transvection {U S : Subgroup G} {z b : G} (hU : IsElemAbelian
           _ = d * d := by rw [hv2]
       rw [this]
       exact mul_mem hd hd
-  have hbd : b * d = d * b := commute_of_mem_zpowers hbz hd
+  have hbd : b * d = d * b := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hbz hd
   have hd1 : d ≠ 1 := by
     rintro rfl
     rw [mul_one] at hbv
@@ -250,10 +242,10 @@ theorem commute_of_transvection {U S : Subgroup G} {z b : G} (hU : IsElemAbelian
     set t := b * s * b⁻¹ with ht
     have htS : t ∈ S := (mem_normalizer_iff.mp hbS s).mp hs
     have hts : t * s ∈ S := mul_mem htS hs
-    have hsc : s * c = c * s := commute_of_mem_zpowers (hSz s hs) hc
-    have hsd : s * d = d * s := commute_of_mem_zpowers (hSz s hs) hd
-    have htc : t * c = c * t := commute_of_mem_zpowers (hSz t htS) hc
-    have hbc : b * c = c * b := commute_of_mem_zpowers hbz hc
+    have hsc : s * c = c * s := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers (hSz s hs) hc
+    have hsd : s * d = d * s := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers (hSz s hs) hd
+    have htc : t * c = c * t := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers (hSz t htS) hc
+    have hbc : b * c = c * b := RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hbz hc
     have hdv : d * v = v * d := hcomm d (hZU hd) v hvU
     have hcv : c * v = v * c := hcomm c (hZU hc) v hvU
     have hcd : c * d = d * c := hcomm c (hZU hc) d (hZU hd)

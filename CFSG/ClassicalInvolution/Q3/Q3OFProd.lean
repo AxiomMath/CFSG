@@ -1,7 +1,8 @@
 module
 
-public import CFSG.ClassicalInvolution.Q3.Q3OFAlg
 public import CFSG.ClassicalInvolution.Q3.Q3TY1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalInvolution.Q3.Q3OFStmt
 
 public section
 
@@ -44,7 +45,7 @@ theorem eq_mul_of_isProductElt {K M : Subgroup G} {z w : G} (hK : IsClassicalMem
     (hM : IsClassicalMember3 M w) (hexK : classicalInvolutionOddCore ↥K = ⊥) (hzw : z ≠ w)
     {x : G} (hx : IsProductElt3 K M x) : x = z * w := by
   obtain ⟨hKM, hxKM, hord, hxK, hxM⟩ := hx
-  obtain ⟨k, hk, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_commutes hKM hxKM
+  obtain ⟨k, hk, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_comm hKM hxKM
   have hx2 : k * m * (k * m) = 1 := by
     have := (orderOf_eq_prime_iff.mp hord).1
     rwa [pow_two] at this

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelSylow
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,18 +15,13 @@ section
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_or_one_of_card_two' (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  by_contra! h
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  exact h.2 ((hy c h.1).trans (hy 1 one_ne_zero).symm)
-
 theorem statedScalars_eq_bot (hK : Nat.card K = 2) {ι : Type} [Fintype ι] [DecidableEq ι] :
     StatedScalars ι K = ⊥ := by
   rw [eq_bot_iff]
   rintro _ ⟨u, rfl⟩
   have hu : u = 1 := by
     apply Units.ext
-    rcases eq_zero_or_one_of_card_two' hK (u : K) with h | h
+    rcases eq_zero_or_eq_one_of_card hK (u : K) with h | h
     · exact absurd h u.ne_zero
     · exact h
   rw [hu, map_one]

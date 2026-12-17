@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClExcField
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Transport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddG2Inner
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,28 +18,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 open CFSG.ComponentClassification.CatLeaf CFSG.ComponentClassification.CatLeafProof
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LieType.Ree (ReeTag)
-
-theorem card_specialLinear_two_eq (F : Type*) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  let : Fintype F := Fintype.ofFinite F
-  let q := Nat.card F
-  have hq : 2 ≤ q := Finite.one_lt_card
-  have hsq : q ^ 2 - q = q * (q - 1) := by
-    rw [pow_two, Nat.mul_sub_left_distrib, mul_one]
-  rw [Matrix.card_SL_field 2, Fin.prod_univ_two]
-  rw [← Nat.card_eq_fintype_card]
-  change ((q ^ 2 - q ^ 0) * (q ^ 2 - q ^ 1)) / (q - 1) = q * (q ^ 2 - 1)
-  rw [pow_zero, pow_one, hsq, ← mul_assoc, Nat.mul_div_cancel]
-  · exact Nat.mul_comm _ _
-  · omega
-
-theorem three_pow_odd_mod_five (a : ℕ) :
-    3 ^ (2 * a + 1) % 5 = 2 ∨ 3 ^ (2 * a + 1) % 5 = 3 := by
-  induction a with
-  | zero => norm_num
-  | succ n ih =>
-    have h : 3 ^ (2 * (n + 1) + 1) = 3 ^ (2 * n + 1) * 9 := by ring
-    omega
 
 theorem not_five_dvd_ree_card {q : ℕ} (hq : q % 5 = 2 ∨ q % 5 = 3) :
     ¬ 5 ∣ q ^ 3 * (q ^ 3 + 1) * (q - 1) := by
@@ -100,7 +80,7 @@ theorem a6_G2_inner_false (_hO : LieOrderFormulasInput) {K : Type} [Field K] [Fi
       · rw [hK]
         calc 9 = 3 ^ 2 := by norm_num
           _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) h
-    have hcard := card_specialLinear_two_eq K
+    have hcard := card_SL_two_D4 K
     have hker : Nat.card φ.ker ≤ 1 := by
       rw [(MonoidHom.ker_eq_bot_iff φ).2 hφ, Subgroup.card_bot]
     refine hD.perfect_witness φ (Group.isPerfect_def.mp hSL.1) hker ?_
@@ -153,12 +133,12 @@ theorem oddA6Shape_G2 (hO : LieOrderFormulasInput) (hgls : GLS3OddFamilyInput .G
     OddA6Shape .G2 := by
   refine oddA6Shape_of_concrete fun S _ _ n p f hp hp2 hadm hm => ?_
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 :
       UntwistedChevalleyModel S .G2 (p ^ f))
   have : Finite ↥(adjointGroup .G2 F) := Finite.of_equiv S e.toEquiv
   refine ⟨↥(adjointGroup .G2 F), inferInstance, inferInstance, e, fun σ D hσ hD => ?_⟩
   exfalso
-  have hp3 : p = 3 := hD.char_three hO hgls hp hp2 hadm (lieModel_of_mulEquiv e hm) hσ
+  have hp3 : p = 3 := hD.char_three hO hgls hp hp2 hadm (LieModel.of_mulEquiv e hm) hσ
   subst hp3
   exact a6_G2_false hO hadm.2.1 hF σ hσ hD
 

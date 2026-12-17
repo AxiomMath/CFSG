@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23L63Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,37 +19,6 @@ set_option linter.unusedSectionVars false
 section Generic
 
 variable {A B : Type} [Group A] [Group B] {φ : A →* B}
-
-theorem mem_normalizer_map_iff (hφ : Function.Injective φ) {E : Subgroup A} {n : A} :
-    φ n ∈ normalizer ((E.map φ : Subgroup B) : Set B) ↔ n ∈ normalizer (E : Set A) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have := h (φ y)
-    rwa [Subgroup.mem_map_iff_mem hφ, ← map_mul, ← map_inv, ← map_mul,
-      Subgroup.mem_map_iff_mem hφ] at this
-  · intro h g
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨n * y * n⁻¹, (h y).1 hy, by simp⟩
-    · rintro ⟨z, hz, hzg⟩
-      refine ⟨n⁻¹ * z * n, ?_, ?_⟩
-      · have e : n * (n⁻¹ * z * n) * n⁻¹ = z := by group
-        have := (h (n⁻¹ * z * n)).2 (by rw [e]; exact hz)
-        exact this
-      · rw [map_mul, map_mul, map_inv, hzg]
-        group
-
-theorem mem_centralizer_map_iff (hφ : Function.Injective φ) {E : Subgroup A} {n : A} :
-    φ n ∈ centralizer ((E.map φ : Subgroup B) : Set B) ↔ n ∈ centralizer (E : Set A) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    have := h (φ y) ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul] at this
-    exact hφ this
-  · rintro h _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, h y hy]
 
 theorem map_conjSub (φ : A →* B) (y : A) (E : Subgroup A) :
     (conjSub y E).map φ = conjSub (φ y) (E.map φ) := by
@@ -70,7 +41,7 @@ theorem exists_mulEquiv_normalizer (hφ : Function.Injective φ) (E : Subgroup A
         φ (n : A) := by
   have hmemN : ∀ n ∈ normalizer (E : Set A),
       φ n ∈ normalizer ((E.map φ : Subgroup B) : Set B) ⊓ φ.range :=
-    fun n hn => ⟨(mem_normalizer_map_iff hφ).2 hn, ⟨n, rfl⟩⟩
+    fun n hn => ⟨(mem_normalizer_map_iff_of_injective hφ).2 hn, ⟨n, rfl⟩⟩
   let f : ↥(normalizer (E : Set A)) →*
       ↥(normalizer ((E.map φ : Subgroup B) : Set B) ⊓ φ.range) :=
     (φ.comp (normalizer (E : Set A)).subtype).codRestrict _ (fun n => hmemN n n.2)
@@ -81,7 +52,7 @@ theorem exists_mulEquiv_normalizer (hφ : Function.Injective φ) (E : Subgroup A
   have hfsurj : Function.Surjective f := by
     intro y
     obtain ⟨n, hn⟩ := y.2.2
-    have hnN : n ∈ normalizer (E : Set A) := (mem_normalizer_map_iff hφ).1 (hn ▸ y.2.1)
+    have hnN : n ∈ normalizer (E : Set A) := (mem_normalizer_map_iff_of_injective hφ).1 (hn ▸ y.2.1)
     exact ⟨⟨n, hnN⟩, Subtype.ext ((hf _).trans hn)⟩
   exact ⟨MulEquiv.ofBijective f ⟨hfinj, hfsurj⟩, hf⟩
 
@@ -178,7 +149,7 @@ theorem frame_of_embedding {G : Type} [Group G] {L : Subgroup G} {u : G} (φ : J
     constructor
     · rintro ⟨hx1, y, rfl⟩
       refine ⟨y, centralizer_frameE_le fun z hz => ?_, rfl⟩
-      exact ((Subgroup.mem_centralizer_iff.1 ((mem_centralizer_map_iff hφ).1 hx1)) z hz).symm
+      exact ((Subgroup.mem_centralizer_iff.1 ((mem_centralizer_map_iff_of_injective hφ).1 hx1)) z hz).symm
     · intro hx
       exact ⟨Subgroup.mem_centralizer_iff.2 fun h hh => hW_comm h hh x hx,
         Subgroup.map_le_range _ _ hx⟩
@@ -203,7 +174,7 @@ theorem frame_of_embedding {G : Type} [Group G] {L : Subgroup G} {u : G} (φ : J
     obtain ⟨n, hn, hnd⟩ := exists_mem_normalizer_frameE d_mem_frameE (IsConj.refl d) hy
       (isConj_iff.2 ⟨m, hym.symm⟩)
     refine ⟨φ n, ?_, ?_⟩
-    · exact ⟨(mem_normalizer_map_iff hφ).2 hn, ⟨n, rfl⟩⟩
+    · exact ⟨(mem_normalizer_map_iff_of_injective hφ).2 hn, ⟨n, rfl⟩⟩
     · rw [← map_inv, ← map_mul, ← map_mul, hnd]
 
 end Embedding

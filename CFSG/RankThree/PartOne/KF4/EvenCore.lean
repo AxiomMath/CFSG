@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF4.EvenDescent
 public import CFSG.RankThree.PartOne.KF4.CoreStep
 public import CFSG.RankThree.PartOne.KF4.B2Twist
 public import CFSG.RankThree.PartOne.KE.CommutatorFactor
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem exists_even_descended_root (K : Type) [Field K] [Finite K] (L : Type) [F
     simpa using this
   have hrho : ∀ A : SL2 M, baseChangeGL M.subtype (rootSL2 .F4 M (Pi.single i 1) A) =
       simpleRootSL2 .F4 L i (Matrix.SpecialLinearGroup.map M.subtype A) := fun A => by
-    rw [rootSL2_single_eq_simple, baseChangeGL_simpleRootSL2]
+    rw [Chevalley.rootSL2_single_apply, baseChangeGL_simpleRootSL2]
   refine ⟨M, inferInstance, hMfin, ι, g', hg'C, R₀, hR₀E, ?_⟩
   ext z
   constructor
@@ -115,7 +116,7 @@ theorem f4_even_core_odd_of_embedding (K : Type) [Field K] [Finite K] {f : ℕ} 
   obtain ⟨hq, h2, h1⟩ := isQuasisimple_commutator_of_embedding ψ hψinj hPq hcomm
   have hRL : CFSG.layer (⁅Subgroup.centralizer ({x} : Set (adjointGroup .F4 K)),
       Subgroup.centralizer ({x} : Set (adjointGroup .F4 K))⁆ : Subgroup (adjointGroup .F4 K)) =
-        ⊤ := layer_eq_top_of_isQuasisimple hq
+        ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hq
   have hodd : Odd (Nat.card ↥(Subgroup.centralizer ({x} : Set (adjointGroup .F4 K)) ⊓
       Subgroup.centralizer ((⁅Subgroup.centralizer ({x} : Set (adjointGroup .F4 K)),
         Subgroup.centralizer ({x} : Set (adjointGroup .F4 K))⁆ :

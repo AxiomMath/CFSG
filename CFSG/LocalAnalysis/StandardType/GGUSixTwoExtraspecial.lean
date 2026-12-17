@@ -4,6 +4,7 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GroupTheory.FixedPointFreeOutsideCentral
 public import CFSG.Fischer.Classification.Basic.Heisenberg
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoHeisenberg
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -336,14 +337,6 @@ theorem D_conj_B {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (h2 : (2 : K) = 0) :
     glD hω * B hω * (glD hω)⁻¹ = B hω := by
   rw [D_mul_B hω h2]
   group
-
-theorem two_eq_zero_of_card_four [Finite K] (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 ^ 2 := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    norm_num
-  have : CharP K 2 := charP_of_card_eq_prime_pow hcard
-  simpa using (CharP.cast_eq_zero K 2)
 
 noncomputable def suA {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (h2 : (2 : K) = 0) :
     ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1)) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GKnown
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownE6DerModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

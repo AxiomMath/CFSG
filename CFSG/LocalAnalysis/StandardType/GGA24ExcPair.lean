@@ -46,10 +46,6 @@ private local instance (priority := high) a24xDecidableEqGGKacDatum : DecidableE
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
 
-private theorem a24x_fixSub_eq {X : Type*} [Group X] (σ : MulAut X) :
-    ggFixSub σ = ggAutFixedSubgroup σ := by
-  ext x; simp [ggFixSub, ggAutFixedSubgroup]
-
 private theorem a24x_iso_A22 {l : LargeEvenLabel} (h : GGLabelIso ⟨.A, 2, 2⟩ l) :
     l = ⟨.A, 2, 2⟩ := by
   unfold GGLabelIso at h
@@ -70,7 +66,7 @@ private theorem a24x_two_qs_false {p : ℕ} [Fact p.Prime] {X : Type} [Group X] 
     (he : GGKacCompBij D X σ)
     (h2 : 2 ≤ Fintype.card {i : Fin D.orbits.length // D.orbits[i].qs = true}) : False := by
   obtain ⟨f, -⟩ := he
-  have hfix : ggFixSub σ = ggAutFixedSubgroup σ := a24x_fixSub_eq σ
+  have hfix : ggFixSub σ = ggAutFixedSubgroup σ := ltrn2c_fixSub_eq σ
   have hsub : Subsingleton {J' : Subgroup X // IsComponentOf J' (ggFixSub σ)} :=
     ⟨fun a b => Subtype.ext (by
       rw [eq_of_isComponentOf_of_ggTPNOnlyComp honly (hfix ▸ a.2) (hc a.1 a.2),
@@ -95,12 +91,6 @@ private theorem a24x_chk_7 : A24Check .E8 false 2 := by decide +kernel
 private theorem a24x_chk_8 : A24Check .F4 false 1 := by decide +kernel
 private theorem a24x_chk_9 : A24Check .F4 false 2 := by decide +kernel
 
-private theorem a24x_type_eq {labX : LargeEvenLabel} {T : GGKacType} {tw : Bool}
-    {T0 : GGKacType} {tw0 : Bool} (h : ggKacTypeOfLabel labX = some (T, tw))
-    (h0 : ggKacTypeOfLabel labX = some (T0, tw0)) : T = T0 ∧ tw = tw0 := by
-  have h' := Option.some.inj (h.symm.trans h0)
-  exact ⟨congrArg Prod.fst h', congrArg Prod.snd h'⟩
-
 private theorem a24x_lab_eq_E6 {labX : LargeEvenLabel} (ht : labX.tag = .E6)
     (hΛ : LargeEvenInLambda2 labX) (hn : labX.n = 1) : labX = ⟨.E6, 0, 1⟩ := by
   obtain ⟨t, r, nn⟩ := labX
@@ -118,7 +108,7 @@ theorem ggA24ExcPairRK_holds
   subst hlabJ
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨D, hDval, ha, hb, hc, he⟩ := ggTPNExcKac_datum hBS hd hΛX hpair hhX
-  have hfix : ggFixSub σ = ggAutFixedSubgroup σ := a24x_fixSub_eq σ
+  have hfix : ggFixSub σ = ggAutFixedSubgroup σ := ltrn2c_fixSub_eq σ
   have hJfix : IsComponentOf J (ggFixSub σ) := by
     rw [hfix]; exact hd.1.1.2.2.2.1
   obtain ⟨o, ho, hoq, hdvd, hΛo, hlabo⟩ := ha J hJfix
@@ -146,7 +136,7 @@ theorem ggA24ExcPairRK_holds
       change t = .E6 at hE6
       subst hE6
       rfl
-    obtain ⟨rfl, rfl⟩ := a24x_type_eq hty h0
+    obtain ⟨rfl, rfl⟩ := ltrn2c_type_eq hty h0
     rcases hnX with hn1 | hn2
     · have hlabX : labX = ⟨.E6, 0, 1⟩ := a24x_lab_eq_E6 hE6 hΛX hn1
       exact (ltqSl_T4 (ggE6TwoCenterBot_holds) (ggE6TwoLocalRankThree_holds) hd
@@ -159,7 +149,7 @@ theorem ggA24ExcPairRK_holds
       change t = .twE6 at htwE6
       subst htwE6
       rfl
-    obtain ⟨rfl, rfl⟩ := a24x_type_eq hty h0
+    obtain ⟨rfl, rfl⟩ := ltrn2c_type_eq hty h0
     rcases hnX with hn1 | hn2
     · have hmem : D ∈ ggKacTable .E6 true 3 1 := by simpa [hn1] using hDmem
       exact (a24x_two_qs_false honly hc he (a24x_chk_2 D hmem hoC)).elim
@@ -171,7 +161,7 @@ theorem ggA24ExcPairRK_holds
       change t = .E7 at hE7
       subst hE7
       rfl
-    obtain ⟨rfl, rfl⟩ := a24x_type_eq hty h0
+    obtain ⟨rfl, rfl⟩ := ltrn2c_type_eq hty h0
     rcases hnX with hn1 | hn2
     · have hmem : D ∈ ggKacTable .E7 false 3 1 := by simpa [hn1] using hDmem
       exact (a24x_two_qs_false honly hc he (a24x_chk_4 D hmem hoC)).elim
@@ -183,7 +173,7 @@ theorem ggA24ExcPairRK_holds
       change t = .E8 at hE8
       subst hE8
       rfl
-    obtain ⟨rfl, rfl⟩ := a24x_type_eq hty h0
+    obtain ⟨rfl, rfl⟩ := ltrn2c_type_eq hty h0
     rcases hnX with hn1 | hn2
     · have hmem : D ∈ ggKacTable .E8 false 3 1 := by simpa [hn1] using hDmem
       exact (a24x_two_qs_false honly hc he (a24x_chk_6 D hmem hoC)).elim
@@ -195,7 +185,7 @@ theorem ggA24ExcPairRK_holds
       change t = .F4 at hF4
       subst hF4
       rfl
-    obtain ⟨rfl, rfl⟩ := a24x_type_eq hty h0
+    obtain ⟨rfl, rfl⟩ := ltrn2c_type_eq hty h0
     rcases hnX with hn1 | hn2
     · have hmem : D ∈ ggKacTable .F4 false 3 1 := by simpa [hn1] using hDmem
       exact (a24x_two_qs_false honly hc he (a24x_chk_8 D hmem hoC)).elim

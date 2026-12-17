@@ -25,8 +25,8 @@ theorem y7c_no_three (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
       ∀ k ∈ conjSub g K, n * k = k * n :=
     fun g n _ hn k hk => y7c_ker_cent_N c hK hJK hn (hN g hk)
   have hdvd := y7c_seven_cube_dvd ρ (hN g₁) (hN g₂) (hN g₃)
-    (y7c_comm_of_components (hc g₁) (hc g₂) h12) (y7c_comm_of_components (hc g₁) (hc g₃) h13)
-    (y7c_comm_of_components (hc g₂) (hc g₃) h23) (hker g₁) (hker g₂) (hker g₃)
+    (RankThree.GF2n.Stroth80.comm_of_ne_component (hc g₁) (hc g₂) h12) (RankThree.GF2n.Stroth80.comm_of_ne_component (hc g₁) (hc g₃) h13)
+    (RankThree.GF2n.Stroth80.comm_of_ne_component (hc g₂) (hc g₃) h23) (hker g₁) (hker g₂) (hker g₃)
     (y7c_exists_y7_conj c hK hJK g₁) (y7c_exists_y7_conj c hK hJK g₂)
     (y7c_exists_y7_conj c hK hJK g₃)
   exact y7c_not_dvd_seven_cube c.M_E hdvd
@@ -37,9 +37,9 @@ theorem y7c_conj_cases (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
   by_contra h
   push Not at h
   refine y7c_no_three c hK hJK (g₁ := 1) (g₂ := g₂) (g₃ := g) ?_ ?_ ?_
-  · rw [y7c_conjSub_one]
+  · rw [conjSub_one]
     exact hne.symm
-  · rw [y7c_conjSub_one]
+  · rw [conjSub_one]
     exact h.1.symm
   · exact h.2.symm
 

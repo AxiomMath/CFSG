@@ -121,11 +121,6 @@ theorem conjSL_surjective (P : GL (Fin (m + 1)) F) : Function.Surjective (InnerD
   fun v => ⟨InnerDiagA.conjSL P⁻¹ v, by
     rw [← LinFusion.conjSL_mul, mul_inv_cancel, LinFusion.conjSL_one]⟩
 
-theorem range_comp_conjSL (ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G)
-    (P : GL (Fin (m + 1)) F) : (ψ.comp (InnerDiagA.conjSL P)).range = ψ.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr (conjSL_surjective P),
-    ← MonoidHom.range_eq_map]
-
 theorem ker_comp_conjSL_le {ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G}
     (hker : ψ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F))
     (P : GL (Fin (m + 1)) F) :

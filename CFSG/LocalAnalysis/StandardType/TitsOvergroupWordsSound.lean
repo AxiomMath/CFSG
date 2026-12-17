@@ -50,13 +50,13 @@ variable {D : PairData} {S : List (Equiv.Perm (Fin D.n))}
 theorem memW_sound (hS : Sound D S) (hSide : checkSide D = true)
     {memW : List (List (List Int))} (h : checkMemW D memW = true) {k : ℕ} (hk : k < memW.length)
     {w : List Int} (hw : w ∈ memW.getD k []) : wordVal S w ∈ pairSide D S k := by
-  simp only [checkMemW, Bool.and_eq_true, decide_eq_true_eq, allBelow_eq_true] at h
+  simp only [checkMemW, Bool.and_eq_true, decide_eq_true_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨hlen, hall⟩ := h
   have hk' : k < D.sideW.length := lt_of_lt_of_le hk hlen
   have hfound := (List.all_eq_true.1 (hall k hk)) w hw
   have hrep : TabRep (wT D w) (wordVal S w) := wordT_rep S D.gT (giT D) hS.rep hS.gi w
   have hE : enumOK D.n (sideGens D k) (sideEnum D k) = true := by
-    simp only [checkSide, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hSide
+    simp only [checkSide, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hSide
     exact (hSide.2 k hk').1
   exact (CFSG.AGLEmbedding.MaxD2.found_iff_mem hE (enum_pairSide hS hSide hk') hrep).1 hfound
 

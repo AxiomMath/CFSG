@@ -99,7 +99,7 @@ private lemma rckIIpK_pow_eight_of_pow_128 {σ : Equiv.Perm (Fin 8)} (h : σ ^ 1
     by_contra h
     have h4 : 4 ≤ j := by omega
     have h16 : 16 ≤ 2 ^ j := by
-      have := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) h4
+      have := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) h4
       simpa using this
     omega
   exact pow_dvd_pow 2 hj3

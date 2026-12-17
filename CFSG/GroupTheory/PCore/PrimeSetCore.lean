@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -118,31 +119,6 @@ theorem pPrimeCore_quotient_eq_bot {G : Type*} [Group G] [Finite G] {p : ℕ} (h
     exact primeSetCore_quotient_primeSetCore_eq_bot _
   exact key _ (primeSetCore_compl_singleton_eq_pPrimeCore hp).symm
 
-private theorem index_dvd_card_of_sup_eq_top {G : Type*} [Group G] [Finite G]
-    (N V : Subgroup G) [N.Normal] (hNV : N ⊔ V = ⊤) : V.index ∣ Nat.card N := by
-  let f := (QuotientGroup.mk' N).domRestrict V
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N y
-    have hx : x ∈ N ⊔ V := by rw [hNV]; trivial
-    obtain ⟨n, hn, v, hv, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-    refine ⟨⟨v, hv⟩, ?_⟩
-    have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff _).mpr hn
-    change QuotientGroup.mk' N v = QuotientGroup.mk' N (n * v)
-    rw [map_mul, hn1, one_mul]
-  have hker := Subgroup.card_ker_mul_card_of_surjective hf
-  have hN := N.card_mul_index
-  rw [Subgroup.index_eq_card] at hN
-  have hcard : Nat.card f.ker * V.index * Nat.card (G ⧸ N) =
-      Nat.card N * Nat.card (G ⧸ N) := by
-    calc Nat.card f.ker * V.index * Nat.card (G ⧸ N)
-        = (Nat.card f.ker * Nat.card (G ⧸ N)) * V.index := by ring
-      _ = Nat.card V * V.index := by rw [hker]
-      _ = Nat.card G := V.card_mul_index
-      _ = Nat.card N * Nat.card (G ⧸ N) := hN.symm
-  exact ⟨Nat.card f.ker, by
-    rw [mul_comm]; exact (Nat.mul_right_cancel (Nat.card_pos (α := G ⧸ N)) hcard).symm⟩
-
 private theorem le_of_isPGroup_of_coprime_index {G : Type*} [Group G] [Finite G]
     {p : ℕ} (hp : p.Prime) (N V : Subgroup G) [N.Normal]
     (hN : IsPGroup p N) (hV : Nat.Coprime p V.index) : N ≤ V := by
@@ -159,7 +135,7 @@ private theorem le_of_isPGroup_of_coprime_index {G : Type*} [Group G] [Finite G]
     conv_rhs => rw [← V.card_mul_index]
     rw [Nat.factorization_mul Nat.card_pos.ne'
       (by rw [Subgroup.index_eq_card]; exact Nat.card_pos.ne')]
-    simp only [Finsupp.add_apply,
+    simp only [add_apply,
       Nat.factorization_eq_zero_of_not_dvd (hp.coprime_iff_not_dvd.mp hV), add_zero]
   have hcard : Nat.card P' = Nat.card (S : Subgroup G) := by
     rw [Subgroup.card_map_of_injective V.subtype_injective, P.card_eq_multiplicity,
@@ -175,7 +151,7 @@ theorem pCore_le_of_coprime_normal_mul_eq_univ {U : Type*} [Group U] [Finite U]
       pCore p U ≤ V := by
   have hRV : R ⊔ V = ⊤ := SetLike.coe_injective <| by
     simpa only [Subgroup.coe_top] using (Subgroup.normal_mul R V).trans hprod
-  have hV := hR.of_dvd_right (index_dvd_card_of_sup_eq_top R V hRV)
+  have hV := hR.of_dvd_right (supplement_index_dvd_normal_card R V hRV)
   have hle : ∀ W : Subgroup U, W.Normal → IsPGroup p W → W ≤ V :=
     fun W _ hW => le_of_isPGroup_of_coprime_index hp W V hW hV
   exact ⟨hle, hle _ inferInstance pCore_isPGroup⟩
@@ -184,40 +160,10 @@ section Conjugate
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff (Z : Subgroup G) (c y : G) :
-    y ∈ conjugate Z c ↔ c * y * c⁻¹ ∈ Z := by
-  rw [conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hh
-    refine ⟨c * y * c⁻¹, hh, ?_⟩
-    simp [mul_assoc]
-
 @[simp]
 theorem conjugate_one (Z : Subgroup G) : conjugate Z 1 = Z := by
   ext x
-  simp [mem_conjugate_iff]
-
-theorem conjugate_conjugate (Z : Subgroup G) (a b : G) :
-    conjugate (conjugate Z a) b = conjugate Z (a * b) := by
-  ext x
-  simp only [mem_conjugate_iff, mul_inv_rev, mul_assoc]
-
-theorem conjugate_eq_self_of_mem_normalizer {Z : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Z : Set G)) : conjugate Z g = Z := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hg x).symm
-
-theorem map_conjugate {G' : Type*} [Group G'] (f : G →* G') (Z : Subgroup G) (g : G) :
-    (conjugate Z g).map f = conjugate (Z.map f) (f g) := by
-  rw [conjugate, conjugate, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  simp only [map_mul, map_inv]
+  simp [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
 
 theorem map_conj_conjugate (Z : Subgroup G) (a b : G) :
     (conjugate Z a).map (MulAut.conj b).toMonoidHom = conjugate Z (a * b⁻¹) := by

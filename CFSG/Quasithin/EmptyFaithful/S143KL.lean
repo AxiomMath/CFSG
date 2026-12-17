@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S143KK
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
 public import CFSG.Quasithin.EmptyFaithful.S143GC
 public import CFSG.Quasithin.EmptyFaithful.S143KJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +35,7 @@ variable {G : Type*} [Group G]
   mul_mem' := by
     rintro k₁ k₂ ⟨hk₁, h₁⟩ ⟨hk₂, h₂⟩
     refine ⟨Subgroup.mul_mem _ hk₁ hk₂, fun γ hγ => ?_⟩
-    have h1 := h₁ (k₂ * γ * k₂⁻¹) (centralizer_conj_mem hk₂ hγ)
+    have h1 := h₁ (k₂ * γ * k₂⁻¹) (conj_mem_centralizer_of_mem_normalizer hk₂ hγ)
     have h2 := h₂ γ hγ
     have e : k₁ * k₂ * γ * (k₁ * k₂)⁻¹ * γ⁻¹ =
         (k₁ * (k₂ * γ * k₂⁻¹) * k₁⁻¹ * (k₂ * γ * k₂⁻¹)⁻¹) * (k₂ * γ * k₂⁻¹ * γ⁻¹) := by group
@@ -44,7 +46,7 @@ variable {G : Type*} [Group G]
     rintro k ⟨hk, h⟩
     refine ⟨(Subgroup.normalizer _).inv_mem hk, fun γ hγ => ?_⟩
     have h1 := h (k⁻¹ * γ * k) (by
-      have := centralizer_conj_mem ((Subgroup.normalizer _).inv_mem hk) hγ
+      have := conj_mem_centralizer_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hk) hγ
       simpa using this)
     have e : k⁻¹ * γ * k⁻¹⁻¹ * γ⁻¹ = (k * (k⁻¹ * γ * k) * k⁻¹ * (k⁻¹ * γ * k)⁻¹)⁻¹ := by group
     rw [e]
@@ -56,10 +58,10 @@ theorem commSub_conj_mem {A : Subgroup G} {k s : G} (hk : k ∈ Subgroup.normali
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hk hsN) ((Subgroup.normalizer _).inv_mem hk),
     fun γ hγ => ?_⟩
   have h1 := hs' (k⁻¹ * γ * k) (by
-    have := centralizer_conj_mem ((Subgroup.normalizer _).inv_mem hk) hγ
+    have := conj_mem_centralizer_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hk) hγ
     simpa using this)
   have h2 : k * (s * (k⁻¹ * γ * k) * s⁻¹ * (k⁻¹ * γ * k)⁻¹) * k⁻¹ ∈ A :=
-    conj_mem_of_mem_normalizer hk h1
+    conj_mem_of_norm hk h1
   have e : k * s * k⁻¹ * γ * (k * s * k⁻¹)⁻¹ * γ⁻¹ =
       k * (s * (k⁻¹ * γ * k) * s⁻¹ * (k⁻¹ * γ * k)⁻¹) * k⁻¹ := by group
   rw [e]
@@ -78,8 +80,8 @@ theorem Counter.centralizer_Ac_le_rq :
     Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) ≤ rOf T M ⊔ qOf T := by
   have hN : Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) : Set G) := fun k hk =>
-    mem_normalizer_of_conj_mem (fun x hx => centralizer_conj_mem hk hx) (fun x hx => by
-      have := centralizer_conj_mem ((Subgroup.normalizer _).inv_mem hk) hx
+    mem_normalizer_of_both (fun x hx => conj_mem_centralizer_of_mem_normalizer hk hx) (fun x hx => by
+      have := conj_mem_centralizer_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hk) hx
       simpa using this)
   have h1 : Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) ≤
       pCoreOf 2 (Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G)) :=
@@ -132,7 +134,7 @@ theorem Setup.K_le_commSub : kOf T M (c.Ac hrW hrV hr2) ≤ commSub (c.Ac hrW hr
   have hSK : S ≤ kOf T M (c.Ac hrW hrV hr2) := inf_le_right
   have hKS : kOf T M (c.Ac hrW hrV hr2) ≤ Subgroup.normalizer (S : Set G) := by
     intro k hk
-    refine mem_normalizer_of_conj_mem (fun s hs => ?_) (fun s hs => ?_)
+    refine mem_normalizer_of_both (fun s hs => ?_) (fun s hs => ?_)
     · exact ⟨commSub_conj_mem (hKN hk) hs.1,
         (kOf T M (c.Ac hrW hrV hr2)).mul_mem ((kOf T M (c.Ac hrW hrV hr2)).mul_mem hk hs.2)
           ((kOf T M (c.Ac hrW hrV hr2)).inv_mem hk)⟩
@@ -154,7 +156,7 @@ theorem Setup.K_le_commSub : kOf T M (c.Ac hrW hrV hr2) ≤ commSub (c.Ac hrW hr
       have e : u * γ * u⁻¹ * γ⁻¹ = u * (γ * u⁻¹ * γ⁻¹) := by group
       rw [e]; exact (uOfL22 T M).mul_mem hu h1
     have h3 : u * γ * u⁻¹ * γ⁻¹ ∈ Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) :=
-      Subgroup.mul_mem _ (centralizer_conj_mem huN hγ) (Subgroup.inv_mem _ hγ)
+      Subgroup.mul_mem _ (conj_mem_centralizer_of_mem_normalizer huN hγ) (Subgroup.inv_mem _ hγ)
     exact c.centralizer_inf_uOfL22_le_Ac hrW hrV hr2 htT htRQ h2 h3
   have hRS : rOf T M ≤ S := by
     intro ρ hρ
@@ -167,7 +169,7 @@ theorem Setup.K_le_commSub : kOf T M (c.Ac hrW hrV hr2) ≤ commSub (c.Ac hrW hr
       have e : ρ * γ * ρ⁻¹ * γ⁻¹ = ρ * (γ * ρ⁻¹ * γ⁻¹) := by group
       rw [e]; exact (rOf T M).mul_mem hρ h1
     have h3 : ρ * γ * ρ⁻¹ * γ⁻¹ ∈ Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) :=
-      Subgroup.mul_mem _ (centralizer_conj_mem hρN hγ) (Subgroup.inv_mem _ hγ)
+      Subgroup.mul_mem _ (conj_mem_centralizer_of_mem_normalizer hρN hγ) (Subgroup.inv_mem _ hγ)
     have := c.centralizer_inf_rOf_Ac hrW hrV hr2 htT htRQ
     rw [← this]
     exact ⟨h3, h2⟩

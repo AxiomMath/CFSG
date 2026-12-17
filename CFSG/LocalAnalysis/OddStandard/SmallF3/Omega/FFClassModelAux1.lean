@@ -15,22 +15,6 @@ open Subgroup
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-theorem toProj_eq_or_eq_piOrth {a b : OGroup Q} (h : toProj Q a = toProj Q b) :
-    a = b ∨ a = piOrth Q * b := by
-  have hmem : a / b ∈ piGroup Q := by
-    refine (QuotientGroup.eq_iff_div_mem (N := piGroup Q)).mp ?_
-    change toProj Q a = toProj Q b
-    exact h
-  rcases mem_piGroup_iff.mp hmem with h1 | h1
-  · left
-    rw [div_eq_mul_inv] at h1
-    exact mul_inv_eq_one.mp h1
-  · right
-    rw [div_eq_mul_inv] at h1
-    rw [← h1]
-    group
-
 theorem not_mem_omegaProj_of_odd_invDim (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) {y : ProjOrth Q} (hy : y ∈ omegaProj hQ)
     {t : OGroup Q} (htt : t * t = 1) (hyt : toProj Q t = y) (hodd : Odd (invDim t)) : False := by
@@ -40,7 +24,7 @@ theorem not_mem_omegaProj_of_odd_invDim (hQ : Q.Nondegenerate)
     have h := congrArg Prod.fst (invType_piOrth_mul hQ htt)
     simp only [invType] at h
     simpa only [hdim] using h
-  rcases toProj_eq_or_eq_piOrth hgt with h1 | h1
+  rcases fg_toProj_eq_or hgt with h1 | h1
   · have htΩ : t ∈ omegaGroup hQ := h1 ▸ hg
     exact (Nat.not_odd_iff_even.mpr ((involution_mem_omegaGroup_iff hQ htt).mp htΩ).1) hodd
   · have hptΩ : piOrth Q * t ∈ omegaGroup hQ := h1 ▸ hg
@@ -51,12 +35,6 @@ theorem not_mem_omegaProj_of_odd_invDim (hQ : Q.Nondegenerate)
       rw [hfin]
       exact Nat.Even.sub_odd (by rw [← hdim]; exact invDim_le t) (by decide) hodd
     exact (Nat.not_odd_iff_even.mpr hev) hodd'
-
-theorem simHasType_ne_one {x : ProjSim Q} {r : ℕ} {α : ℤˣ} (h : SimHasType x r α) :
-    x ≠ 1 := by
-  rintro hx
-  obtain ⟨y, hyx, hy1, -⟩ := h
-  exact hy1 (projOrthToProjSim_injective (by rw [hyx, hx, map_one]))
 
 theorem simHasType_sq {x : ProjSim Q} {r : ℕ} {α : ℤˣ} (h : SimHasType x r α) :
     x * x = 1 := by

@@ -3,24 +3,14 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13EndSympForm
 import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.Sec13.Polar
 
 variable {V : Type*} [CommGroup V]
-
-private theorem polar_zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
-private theorem polar_zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
-private theorem polar_zmod2_eq_zero_of : ∀ a : ZMod 2, a = a + a → a = 0 := by decide
-
-private theorem polar_zmod2_ne_one : ∀ a : ZMod 2, a ≠ 1 → a = 0 := by decide
-
-private theorem polar_zmod2_ne_zero : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-
-private theorem polar_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
 
 private theorem polar_one_add_eq_one : ∀ a : ZMod 2, 1 + a = 1 → a = 0 := by decide
 
@@ -41,7 +31,7 @@ private theorem polar_eq_of_eqOn {S : Set V} (hS : Subgroup.closure S = ⊤)
     have h1 := hf 1 1
     have h2 := hg 1 1
     rw [mul_one] at h1 h2
-    exact (polar_zmod2_eq_zero_of _ h1).trans (polar_zmod2_eq_zero_of _ h2).symm
+    exact (zmod2_self _ h1).trans (zmod2_self _ h2).symm
   | mul a b _ _ ha hb => rw [hf, hg, ha, hb]
   | inv a _ ha =>
     rw [polar_inv_eq a (hsq a)]
@@ -58,7 +48,7 @@ theorem exists_form_of_symmetric {S : Set V} (hS : Subgroup.closure S = ⊤)
     intro a ha
     have h := hadd a ha 1 1
     rw [mul_one] at h
-    exact polar_zmod2_eq_zero_of _ h
+    exact zmod2_self _ h
   have hex : ∀ d : V, ∃ φ : V → ZMod 2, (∀ x y, φ (x * y) = φ x + φ y) ∧
       ∀ a ∈ S, φ a = β a d := by
     intro d
@@ -105,7 +95,7 @@ theorem exists_form_of_symmetric {S : Set V} (hS : Subgroup.closure S = ⊤)
       have h1 := hfirst 1 1 b
       have h2 := hφ b 1 1
       rw [mul_one] at h1 h2
-      rw [polar_zmod2_eq_zero_of _ h1, polar_zmod2_eq_zero_of _ h2]
+      rw [zmod2_self _ h1, zmod2_self _ h2]
     | mul x y _ _ hx hy => rw [hfirst x y b, hφ b x y, hx, hy]
     | inv x _ hx =>
       rw [polar_inv_eq x (hsq x)]
@@ -120,10 +110,10 @@ theorem exists_form_of_symmetric {S : Set V} (hS : Subgroup.closure S = ⊤)
     | one =>
       have h1 := hfirst 1 1 1
       rw [mul_one] at h1
-      exact polar_zmod2_eq_zero_of _ h1
+      exact zmod2_self _ h1
     | mul x y _ _ hx hy =>
       rw [hfirst x y (x * y), hφ x x y, hφ y x y, hx, hy, hsym y x, zero_add, add_zero]
-      exact polar_zmod2_add_self _
+      exact zmod2_add_self _
     | inv x _ hx =>
       rw [polar_inv_eq x (hsq x)]
       exact hx
@@ -145,13 +135,13 @@ private theorem polar_B_one_left {B : V → V → ZMod 2} (hB : SympForm B) (x :
     B 1 x = 0 := by
   have h := hB.mul_left 1 1 x
   rw [mul_one] at h
-  exact polar_zmod2_eq_zero_of _ h
+  exact zmod2_self _ h
 
 private theorem polar_B_one_right {B : V → V → ZMod 2} (hB : SympForm B) (x : V) :
     B x 1 = 0 := by
   have h := hB.mul_right x 1 1
   rw [mul_one] at h
-  exact polar_zmod2_eq_zero_of _ h
+  exact zmod2_self _ h
 
 private theorem polar_zpowers_cases {g : V} (hg : g * g = 1) {y : V}
     (hy : y ∈ Subgroup.zpowers g) : y = 1 ∨ y = g := by
@@ -290,7 +280,7 @@ private theorem polar_exhaust (hB : SympForm B) (hS : PolarData B S) {p : V} (hp
 theorem rad_polarE (hB : SympForm B) (hS : PolarData B S) {p : V} (hp : p ∈ S) {x : V}
     (hx : x ∈ polarE B S p) (hxr : ∀ y ∈ polarE B S p, B x y = 0) : x = 1 ∨ x = p := by
   obtain ⟨u, hu, v, hv, huv0⟩ := hS.not_isotropic p hp
-  have huv : B u v = 1 := polar_zmod2_ne_zero _ huv0
+  have huv : B u v = 1 := zmod2_eq_one _ huv0
   have hE := polar_exhaust hB hS hp hu hv huv
   obtain ⟨y1, hy1, w, hw, hxw⟩ := Subgroup.mem_sup.1 (hE hx)
   obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup.1 hy1
@@ -419,7 +409,7 @@ theorem mem_polarA_of_orth {x : V} (hx : x ∈ S) (hxs : B s x = 0) : x ∈ pola
         unfold polarE
         exact Subgroup.subset_closure ⟨hx, hzx⟩
       exact Subgroup.mem_sup_left hxE
-    · have hzx1 : B z x = 1 := polar_zmod2_ne_zero _ hzx
+    · have hzx1 : B z x = 1 := zmod2_eq_one _ hzx
       have hzsx : B z (s * x) = 0 := by
         rw [hB.mul_right, hzs, hzx1, polar_one_add_one]
       have hE : s * x ∈ polarE B S z := by
@@ -470,7 +460,7 @@ theorem eq_on_polarE_of_not_mem_polarA {q : V} (hq : q ∈ S) (hqA : q ∉ polar
     exact polar_one_add_eq_one _ h1
   have hgen : ∀ t ∈ S, B z t = 0 → B q t = B s t := by
     intro t ht hzt
-    rcases polar_zmod2_cases (B q t) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B q t) with h0 | h1
     · rw [h0, hK t ht hzt h0]
     · rw [h1]
       by_cases htz : t = z
@@ -512,7 +502,7 @@ theorem orth_of_not_mem_polarA {q q' : V} (hq : q ∈ S) (hqA : q ∉ polarA B S
     intro y hy
     rw [hB.mul_left, eq_on_polarE_of_not_mem_polarA hB hS hz hs hzs hq hqA hy,
       eq_on_polarE_of_not_mem_polarA hB hS hz hs hzs hq' hq'A hy]
-    exact polar_zmod2_add_self _
+    exact zmod2_add_self _
   rcases rad_polarE hB hS hz hmem hperp with h1 | h1
   · apply hne
     have h2 : q * q' = q * q := by rw [h1, hB.sq_eq_one q]
@@ -535,7 +525,7 @@ theorem eq_of_not_mem_polarA {q q' : V} (hq : q ∈ S) (hqA : q ∉ polarA B S z
         have h2 : u * z = z * z := by rw [h, hB.sq_eq_one z]
         exact huz (mul_right_cancel h2)
       refine ⟨u * z, Subgroup.mul_mem _ hu (self_mem_polarE hB hz), huz1, ?_⟩
-      rw [hB.mul_right, hB.symm s z, hzs, polar_zmod2_ne_zero _ hsu, polar_one_add_one]
+      rw [hB.mul_right, hB.symm s z, hzs, zmod2_eq_one _ hsu, polar_one_add_one]
   have hfS : f ∈ S := hS.mem_of_mem_E z hz f hf hf1
   have hzf : B z f = 0 := polarE_perp hB z hf
   have hfz : B f z = 0 := (hB.symm f z).trans hzf
@@ -617,7 +607,7 @@ theorem subset_polarA : ∀ q ∈ S, q ∈ polarA B S z s := by
     intro e he
     rw [hB.mul_left, hB.mul_left, eq_on_polarE_of_not_mem_polarA hB hS hz hs hzs hq hqA he,
       polarE_perp hB z he, add_zero]
-    exact polar_zmod2_add_self _
+    exact zmod2_add_self _
   have hwS : B (q * s * z) s = 0 := by
     rw [hB.mul_left, hB.mul_left, hqs, hB.alt s, hzs]
     decide
@@ -691,13 +681,13 @@ theorem card_eq_sixteen [Finite V] (hB : SympForm B) (hS : PolarData B S) :
     exact Subgroup.mem_top d
   refine ⟨?_, fun d hd => ?_⟩
   · rw [← Subgroup.card_top, ← htop, card_polarA hB hS hz hs hzs]
-  · rcases polar_zmod2_cases (B z d) with h0 | h1
+  · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B z d) with h0 | h1
     · exact polar_mem_of_orth_point hB hS hz hd h0
     · obtain ⟨t, ht, ht1, htz⟩ := polar_exists_E_ne hB hS hz
       have htS : t ∈ S := hS.mem_of_mem_E z hz t ht ht1
       by_cases htd : B t d = 0
       · exact polar_mem_of_orth_point hB hS htS hd htd
-      · have hB1 : B t d = 1 := polar_zmod2_ne_zero _ htd
+      · have hB1 : B t d = 1 := zmod2_eq_one _ htd
         have htz1 : t * z ≠ 1 := by
           intro h
           have h2 : t * z = z * z := by rw [h, hB.sq_eq_one z]

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1119NUFam
 import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarGeneric
 import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolNumbers
 public import CFSG.RankThree.PartTwo.Sec11.Item1117Res5ProofSymTypes
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem sym1119_x_le_27 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hs3 : s ^ 3 = 1 := by
     have hsc : s ∈ Subgroup.zpowers c := hctx.s_eq_c ▸ Subgroup.mem_zpowers s
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hsc
-    exact Item1119Sym.aux_Numbers_zpow_pow_three hc3 j
+    exact zpow_cube hc3 j
   have hτ : orderOf (Sec4.Item426.thetaAut Y hsN) ≤ 3 :=
     orderOf_le_of_pow_eq_one (by norm_num) (Sec4.Item426.thetaAut_pow_eq_one Y hsN hs3)
   have hξ := Item1120V0Bar.orderOf_mk_x_cube h hx3Y

@@ -5,32 +5,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.ComponentClassification.CatFactsL4U4
 
 open Matrix Subgroup
-
-theorem sq_eq_one_of_mem_center_SL2 {K : Type} [Field K] {z : SpecialLinearGroup (Fin 2) K}
-    (hz : z ∈ center (SpecialLinearGroup (Fin 2) K)) : z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  rw [sq]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hrz, ← map_mul, ← sq, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
-theorem odd_card_of_forall_odd {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, Odd (orderOf g)) : Odd (Nat.card G) := by
-  rcases Nat.even_or_odd (Nat.card G) with he | ho
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := G) 2 (even_iff_two_dvd.1 he)
-    have := h g
-    rw [hg] at this
-    exact (Nat.not_odd_iff_even.2 even_two) this
-  · exact ho
 
 theorem eq_bot_of_normal_odd {K : Type} [Field K] [Finite K]
     (hK : GorensteinWalter.IsOddPrimePower (Nat.card K))
@@ -106,7 +88,7 @@ theorem eq_bot_of_odd_block {K : Type} [Field K] [Finite K]
     set R₁ := R'.map (π₂.comp ρ) with hR₁
     have hR₁n : R₁.Normal := hR'n.map _ ((QuotientGroup.mk'_surjective _).comp hρ)
     have hR₁odd : Odd (Nat.card R₁) := by
-      apply odd_card_of_forall_odd
+      apply odd_card_of_forall_odd_orderOf
       rintro ⟨y, x, hx, rfl⟩
       set m := orderOf (β x) with hm
       have hxm : x ^ m ∈ β.ker := by
@@ -131,8 +113,8 @@ theorem eq_bot_of_odd_block {K : Type} [Field K] [Finite K]
   intro r hr
   obtain ⟨x, rfl⟩ := hRS hr
   have hx : x ∈ R' := hr
-  have hx2 : x ^ 2 = 1 := Prod.ext (sq_eq_one_of_mem_center_SL2 (h1 x hx))
-    (sq_eq_one_of_mem_center_SL2 (h2 x hx))
+  have hx2 : x ^ 2 = 1 := Prod.ext (sq_eq_one_of_mem_center (h1 x hx))
+    (sq_eq_one_of_mem_center (h2 x hx))
   have ho := hoddR x hx
   have hd : orderOf (β x) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx2, map_one])
   rw [mem_bot, ← orderOf_eq_one_iff]

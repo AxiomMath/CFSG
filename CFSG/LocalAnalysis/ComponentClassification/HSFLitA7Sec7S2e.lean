@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2d
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -28,15 +33,15 @@ abbrev K : Subgroup X := normalizer (C.D₁.Q₁ : Set X) ⊓ normalizer (C.E₁
 
 theorem mem_K {κ : X} (hκ : κ ∈ normalizer (C.D₁.Q₁ : Set X)) (h0 : act κ C.E₁ = C.E₁)
     (h1 : act κ C.G₁ = C.G₁) (h2 : act κ C.G₂ = C.G₂) : κ ∈ C.K :=
-  ⟨⟨⟨hκ, mem_normalizer_of_map_eq h0⟩, mem_normalizer_of_map_eq h1⟩,
-    mem_normalizer_of_map_eq h2⟩
+  ⟨⟨⟨hκ, mem_normalizer_of_map_conj_eq_self h0⟩, mem_normalizer_of_map_conj_eq_self h1⟩,
+    mem_normalizer_of_map_conj_eq_self h2⟩
 
 theorem K_act {κ : X} (hκ : κ ∈ C.K) :
     act κ C.E₁ = C.E₁ ∧ act κ C.G₁ = C.G₁ ∧ act κ C.G₂ = C.G₂ ∧ act κ C.G₃ = C.G₃ := by
   obtain ⟨⟨⟨hN, h0⟩, h1⟩, h2⟩ := hκ
-  have e0 := map_conj_eq_of_mem_normalizer h0
-  have e1 := map_conj_eq_of_mem_normalizer h1
-  have e2 := map_conj_eq_of_mem_normalizer h2
+  have e0 := map_conj_eq_self h0
+  have e1 := map_conj_eq_self h1
+  have e2 := map_conj_eq_self h2
   refine ⟨e0, e1, e2, ?_⟩
   have inj : ∀ {A B : Subgroup X}, act κ A = act κ B → A = B := fun h => map_conj_inj h
   rcases C.mem_Ω_iff.mp (C.act_mem_Ω hN C.mem_Ω_G₃) with h | h | h | h
@@ -91,7 +96,7 @@ theorem cong_of_K {κ : X} (hκ : κ ∈ C.K) {y : X} (hy : y ∈ C.D₁.Q₁) :
       mul_mem' := by
         rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
         refine ⟨mul_mem ha hb, ?_⟩
-        rw [conj_mul_eq]
+        rw [conj_mul_eq_mul_conj]
         exact C.cong_mul (C.conj_mem_Q₁ hN ha) ha' hb'
       one_mem' := ⟨one_mem _, by rw [mul_one, mul_inv_cancel]; exact C.cong_refl _⟩
       inv_mem' := by
@@ -116,7 +121,7 @@ theorem sq_K_comm {κ : X} (hκ : κ ∈ C.K) {y : X} (hy : y ∈ C.D₁.Q₁) :
     ⟨κ * y * κ⁻¹ * y⁻¹, C.cong_def.mp (C.cong_of_K hκ hy), by group⟩
   have hel := C.isRefl_y.elemAbelianTwo_E0 C.isK_k
   rw [show κ ^ 2 * y * (κ ^ 2)⁻¹ = κ * (κ * y * κ⁻¹) * κ⁻¹ by rw [pow_two]; group, hey,
-    conj_mul_eq, hE e he, hey, ← mul_assoc, ← pow_two, hel.sq_eq_one e he, one_mul]
+    conj_mul_eq_mul_conj, hE e he, hey, ← mul_assoc, ← pow_two, hel.sq_eq_one e he, one_mul]
 
 def Inn : Subgroup X where
   carrier := {x | x ∈ normalizer (C.D₁.Q₁ : Set X) ∧
@@ -186,10 +191,10 @@ theorem not_swap {δ : X} (hδ : δ ∈ C.D₁.D₁₁) {A B : Subgroup X} (h1 :
     simpa using this
   obtain ⟨j, hj⟩ : Odd (3 ^ m) := Odd.pow (by decide)
   have hsq : δ ^ 2 ∈ normalizer (A : Set X) := by
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     change act (δ ^ 2) A = A
     rw [pow_two, act_mul, h1, h2]
-  have hpow : act ((δ ^ 2) ^ j) A = A := map_conj_eq_of_mem_normalizer (pow_mem hsq j)
+  have hpow : act ((δ ^ 2) ^ j) A = A := map_conj_eq_self (pow_mem hsq j)
   apply hAB
   calc A = act (δ ^ (3 ^ m)) A := by rw [hm', act_one_eq]
     _ = act δ (act ((δ ^ 2) ^ j) A) := by rw [hj, ← act_mul, ← pow_mul, pow_succ']
@@ -200,12 +205,12 @@ theorem exists_δ : ∃ δ ∈ normalizer (C.D₁.Q₁ : Set X), act δ C.E₁ =
   have hα1 : alpha S (S.t * C.v' * C.w₁') ∉ zpowers C.F.kF := by
     rw [C.alpha_r₁]
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers C.F.kF_sq h with h' | h'
+    rcases mem_zpowers_of_sq C.F.kF_sq h with h' | h'
     · exact C.kz_ne_one h'
     · exact C.kz_ne_k h'
   obtain ⟨δ, hδ, hmove⟩ := C.exists_D₁₁_moves C.r₁_mem C.r₁_sq hα1
   have hN := C.D₁₁_le_normalizer hδ
-  have hE : act δ C.E₁ = C.E₁ := map_conj_eq_of_mem_normalizer (C.D₁.D₁₁_le hδ).1.1
+  have hE : act δ C.E₁ = C.E₁ := map_conj_eq_self (C.D₁.D₁₁_le hδ).1.1
   have inj : ∀ {A B : Subgroup X}, act δ A = act δ B → A = B := fun h => map_conj_inj h
   have hΩ : ∀ {A : Subgroup X}, A ∈ C.Ω → act δ A ∈ C.Ω := fun hA => C.act_mem_Ω hN hA
   have d01 := C.E₁_ne_G₁
@@ -274,7 +279,7 @@ theorem transfer {n q : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X))
     rw [act_mul, h, ← act_mul, inv_mul_cancel, act_one_eq]
   have hκ : q⁻¹ * n ∈ C.K := C.mem_K (mul_mem (inv_mem hqN) hn) (hfix h0) (hfix h1) (hfix h2)
   obtain ⟨b, hb, hbκ⟩ := C.exists_inner hκ
-  have hvF : C.v' ∈ C.Fv := mem_sup_right (mem_zpowers _)
+  have hvF : C.v' ∈ C.Fv := Subgroup.mem_sup_right (mem_zpowers _)
   have hcQ : ∀ y ∈ C.D₁.Q₁, (b⁻¹ * (q⁻¹ * n)) * y * (b⁻¹ * (q⁻¹ * n))⁻¹ = y := by
     intro y hy
     rw [show b⁻¹ * (q⁻¹ * n) * y * (b⁻¹ * (q⁻¹ * n))⁻¹ =
@@ -318,7 +323,7 @@ theorem transfer {n q : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X))
     calc c' * c * g = (c' * c) * g * (c' * c)⁻¹ * (c' * c) := by group
       _ = g * (c' * c) := by rw [h1]
   rw [show (q * b) ^ 2 = n ^ 2 * (c' * c)⁻¹ by rw [hn2']; group]
-  exact mul_mem hn2 (mem_sup_left (inv_mem hccE))
+  exact mul_mem hn2 (Subgroup.mem_sup_left (inv_mem hccE))
 
 end Setup
 

@@ -141,7 +141,7 @@ theorem false_of_caseIIb [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
   have hxuM : x * u ∉ zpowers ρ ⊔ zpowers x := fun hm => huM (by
     have : u = x⁻¹ * (x * u) := by group
     rw [this]
-    exact mul_mem (inv_mem (mem_sup_right (mem_zpowers x))) hm)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers x))) hm)
   have huρ : ∀ i : ℤ, (u * ρ ^ i) ^ 2 = 1 := fun i => by
     have hc : u * ρ ^ i * u⁻¹ = ρ ^ (-i) := by
       rw [← _root_.conj_zpow, hur, inv_zpow']
@@ -173,7 +173,7 @@ theorem false_of_caseIIb [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
     h.e_not_mem (hinj heS hx2S h1 ▸ h.x_sq_mem)
   have hzecomm : bar A (x ^ 2) * bar A h.e = bar A h.e * bar A (x ^ 2) := by
     rw [← bar_mul (hSA hx2S) (hSA heS), ← bar_mul (hSA heS) (hSA hx2S),
-      h.M_comm (mem_sup_left h.x_sq_mem) h.e_mem_M]
+      h.M_comm (Subgroup.mem_sup_left h.x_sq_mem) h.e_mem_M]
   obtain ⟨hV, hV4, -⟩ := four_group hz2 he2 hz1 he1 hez hzecomm
   have hrank : Assembly.twoRank (A ⧸ center A) = 2 := by
     refine twoRank_eq_two (sylowBar S₀) hV hV4 fun E hET hE => ?_
@@ -185,9 +185,9 @@ theorem false_of_caseIIb [Finite G] (hs : Setting A S₀ t x ρ k) {u : G}
   have hxZ : ∀ g ∈ (S₀ : Subgroup A).map A.subtype, g * x = x * g := by
     intro g hg
     by_cases hgM : g ∈ zpowers ρ ⊔ zpowers x
-    · exact h.M_comm hgM (mem_sup_right (mem_zpowers x))
+    · exact h.M_comm hgM (Subgroup.mem_sup_right (mem_zpowers x))
     · have hm := h.M_index_two.2.1 u huS g hg huM hgM
-      have hmx : (u⁻¹ * g) * x = x * (u⁻¹ * g) := h.M_comm hm (mem_sup_right (mem_zpowers x))
+      have hmx : (u⁻¹ * g) * x = x * (u⁻¹ * g) := h.M_comm hm (Subgroup.mem_sup_right (mem_zpowers x))
       calc g * x = u * ((u⁻¹ * g) * x) := by group
         _ = u * x * (u⁻¹ * g) := by rw [hmx]; group
         _ = x * g := by rw [← hxu]; group

@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Setup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalQuot
 public import CFSG.Sporadic.Suz.Simple
-public import CFSG.Foundations
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
@@ -15,7 +14,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockPermutationSylowLi
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -29,7 +27,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -67,7 +68,7 @@ theorem isSylowOf_of_isSylowOf_inf_normalizer' [Finite G] {p : ℕ} [Fact p.Prim
     exact fun h => hVeq (le_antisymm hVS' h)
   have h1 := Group.normalizerCondition_of_isNilpotent _ hlt
   rw [← subgroupOf_normalizer_eq hVS'] at h1
-  obtain ⟨y, hy, hyV⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨y, hy, hyV⟩ := exists_mem_notMem_of_lt h1
   apply hyV
   have hy' : (y : G) ∈ S' ⊓ normalizer (V : Set G) := ⟨y.2, hy⟩
   rw [hN] at hy'
@@ -92,42 +93,6 @@ theorem sec3B_le_centralizer (A₁ : Subgroup G) (x : G) :
 theorem le_sec3B {A₁ : Subgroup G} {x : G} (h : A₁ ≤ centralizer ({x} : Set G)) :
     A₁ ≤ sec3B A₁ x := fun a ha =>
   ⟨⟨a, h ha⟩, subset_normalClosure (mem_subgroupOf.mpr ha), rfl⟩
-
-theorem mem_of_odd_of_mem_sup [Finite G] {B R : Subgroup G} (hR : IsPGroup 2 R)
-    (hRB : R ≤ normalizer (B : Set G)) {k : G} (hk : k ∈ B ⊔ R) (hko : Odd (orderOf k)) :
-    k ∈ B := by
-  have hk' : k ∈ (B : Set G) * (R : Set G) := by
-    rw [← coe_mul_of_right_le_normalizer_left B R hRB]
-    exact hk
-  obtain ⟨b, hb, r, hr, rfl⟩ := hk'
-  suffices hrB : r ∈ B from B.mul_mem hb hrB
-  have key : ∀ n : ℕ, (b * r) ^ n * r⁻¹ ^ n ∈ B := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have e : (b * r) ^ (n + 1) * r⁻¹ ^ (n + 1) =
-          ((b * r) ^ n * r⁻¹ ^ n) * (r ^ n * b * (r ^ n)⁻¹) := by
-        rw [pow_succ, pow_succ, inv_pow]
-        group
-      rw [e]
-      refine B.mul_mem ih ?_
-      have hrn : r ^ n ∈ normalizer (B : Set G) := pow_mem (hRB hr) n
-      exact (mem_normalizer_iff.mp hrn b).mp hb
-  have h1 := key (orderOf (b * r))
-  rw [pow_orderOf_eq_one, one_mul, inv_pow] at h1
-  have hr2 : r ^ orderOf (b * r) ∈ B := by simpa using B.inv_mem h1
-  obtain ⟨m, hm⟩ := hR ⟨r, hr⟩
-  have hm' : r ^ 2 ^ m = 1 := congrArg Subtype.val hm
-  have hcop : (orderOf r).Coprime (orderOf (b * r)) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hm')
-    rw [hj]
-    exact Nat.Coprime.pow_left j (Nat.coprime_two_left.mpr hko)
-  have hz : zpowers (r ^ orderOf (b * r)) = zpowers r := by
-    refine eq_of_le_of_card_ge (zpowers_le.mpr (pow_mem (mem_zpowers r) _)) ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, hcop.orderOf_pow]
-  have hrz : r ∈ zpowers (r ^ orderOf (b * r)) := hz ▸ mem_zpowers r
-  exact zpowers_le.mpr hr2 hrz
 
 end Sec3
 
@@ -193,36 +158,6 @@ theorem isQuasisimple_sec3B
   have : IsSimpleGroup (NativeSporadic.Carrier .Suz) := CFSG.Sporadic.Suz.isSimpleGroup_Suz
   exact ⟨hBp, e.isSimpleGroup⟩
 
-theorem le_center_or_eq_top_of_perfect {H : Type*} [Group H] (hp : commutator H = ⊤)
-    (hs : IsSimpleGroup (H ⧸ center H)) (N : Subgroup H) [N.Normal] :
-    N ≤ center H ∨ N = ⊤ := by
-  have hπ : Function.Surjective (QuotientGroup.mk' (center H)) := QuotientGroup.mk'_surjective _
-  have hNorm : (N.map (QuotientGroup.mk' (center H))).Normal :=
-    Subgroup.Normal.map inferInstance _ hπ
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center H))) with
-    h | h
-  · left
-    rw [← QuotientGroup.ker_mk' (center H)]
-    exact (Subgroup.map_eq_bot_iff _).mp h
-  · right
-    have hsup : N ⊔ center H = ⊤ := by
-      rw [eq_top_iff]
-      intro y _
-      have hy : QuotientGroup.mk' (center H) y ∈ N.map (QuotientGroup.mk' (center H)) := by
-        rw [h]
-        exact mem_top _
-      obtain ⟨n, hn, hny⟩ := hy
-      have : n⁻¹ * y ∈ center H := by
-        rw [← QuotientGroup.eq]
-        exact hny
-      have e : y = n * (n⁻¹ * y) := by group
-      rw [e]
-      exact mul_mem (mem_sup_left hn) (mem_sup_right this)
-    have hle := Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top
-      (H := center H) hsup
-    rw [hp] at hle
-    exact eq_top_iff.mpr hle
-
 theorem standard_sec3K (hS : Sec3Pre G A A₁ R x) (hstd : Step31Std) :
     standardComponentIsStandard (A₁.subgroupOf (sec3K A₁ R x)) := by
   obtain ⟨hst, -⟩ := hstd G A A₁ R x hS
@@ -268,11 +203,11 @@ theorem oddCore_sec3K_le_zpowers
   set K := sec3K A₁ R x with hK
   set B := sec3B A₁ x with hB
   set N := standardComponentOddCore ↥K with hN
-  have hNodd : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hNodd : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set NG := N.map K.subtype with hNG
   have hNGB : NG ≤ B := by
     rintro _ ⟨k, hk, rfl⟩
-    refine mem_of_odd_of_mem_sup (isPGroup_R hS)
+    refine odd_mem_of_mem_sup_normalizer (isPGroup_R hS)
       ((le_sup_right : R ≤ sec3K A₁ R x).trans (sec3K_le_normalizer hS)) k.2 ?_
     show Odd (orderOf (k : G))
     rw [Subgroup.orderOf_coe]
@@ -380,11 +315,11 @@ theorem isSylowOf_sec3K (hS : Sec3Pre G A A₁ R x) :
   have h1 := hc.sylow_inf
   rw [hS.layer] at h1
   have hRle : R ≤ centralizer ((zpowers x : Subgroup G) : Set G) ⊓ centralizer (A₁ : Set G) :=
-    le_inf (by rw [centralizer_zpowers]; exact R_le_centralizer hS) (R_le_centralizer_A₁ hS)
+    le_inf (by rw [centralizer_zpowers']; exact R_le_centralizer hS) (R_le_centralizer_A₁ hS)
   have h2 := isSylowOf_of_isSylowOf_inf_normalizer' hRle h1
   have h3 : IsSylowOf 2 R (centralizer (A₁ : Set G) ⊓ sec3K A₁ R x) :=
     h2.of_le (le_inf (R_le_centralizer_A₁ hS) R_le_sec3K) (le_inf (by
-      rw [centralizer_zpowers]
+      rw [centralizer_zpowers']
       exact inf_le_right.trans (sec3K_le_centralizer hS)) inf_le_left)
   rw [GMS78.centralizer_subgroupOf_eq (A₁_le_sec3K hS),
     ← isSylowOf_map_subtype_iff (sec3K A₁ R x), subgroupOf_map_subtype,

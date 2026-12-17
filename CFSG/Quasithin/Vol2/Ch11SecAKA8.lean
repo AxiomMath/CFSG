@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKA7
 public import CFSG.Quasithin.Vol2.Ch11SecAKA6
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartE
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4J
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -38,10 +39,6 @@ theorem iterate_of_intertwine {K : Type} {f : W → (Fin 2 ⊕ Fin 2 → K)}
   induction m with
   | zero => rfl
   | succ m ih => rw [Function.iterate_succ_apply', ih, hT, pow_succ', MulAut.mul_apply]
-
-theorem gconj_mulVec_sp (g M : StatedSp 2 K) (y : Fin 2 ⊕ Fin 2 → K) :
-    mat 2 K (g * M * g⁻¹) *ᵥ y = mat 2 K g *ᵥ (mat 2 K M *ᵥ (mat 2 K g⁻¹ *ᵥ y)) := by
-  rw [map_mul, map_mul, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
 theorem act_congr (hf : IsCoord (linModelNat (StatedSp 2 K)) H Z π f) {x : MulAut W}
     (hx : x ∈ H) {u v : W} (h : f u = f v) : f (x u) = f (x v) := by
@@ -83,13 +80,13 @@ theorem exists_core (hK4 : ∃ s : Finset K, s.card = 4)
       exact hx
     show τ * (x : MulAut W) * τ⁻¹ ∈ _
     rw [hxy]
-    exact (mem_pCoreOf_iff' _ (y * x)).mpr (mul_mem hy hx')
+    exact (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two _ (y * x)).mpr (mul_mem hy hx')
   have hτU := mem_stabW_of_conj hfix hpt hτZ hτR
   subst hU
   have he0 : (vec4 1 0 0 0 : Fin 2 ⊕ Fin 2 → K) ≠ 0 := fun h =>
     (one_ne_zero : (1 : K) ≠ 0) (congrFun h (.inl 0))
   obtain ⟨σ, hσ⟩ := hf.exists_semilinear (fun T hT => commutant_statedSp T hT) he0 τ hτZ'
-    hτZ'' (inv_conj_mem_of_conj_mem hτH)
+    hτZ'' (conj_inv_mem_of_conj_mem hτH)
   obtain ⟨T, hTf, hσ⟩ : ∃ T : (Fin 2 ⊕ Fin 2 → K) →+ (Fin 2 ⊕ Fin 2 → K),
       (∀ w, T (f w) = f (τ w)) ∧ ∀ (c : K) x, T (c • x) = σ c • T x :=
     ⟨hf.autMap τ hτZ', hf.autMap_apply _ _, hσ⟩
@@ -120,7 +117,7 @@ theorem exists_core (hK4 : ∃ s : Finset K, s.card = 4)
     obtain ⟨γ', hγ'⟩ := hnorm (g * γ * g⁻¹)
     refine ⟨g⁻¹ * γ' * g, fun x => ?_⟩
     have e : mat 2 K g *ᵥ (mat 2 K γ *ᵥ x) = mat 2 K (g * γ * g⁻¹) *ᵥ (mat 2 K g *ᵥ x) := by
-      rw [gconj_mulVec_sp, mat_inv_mulVec]
+      rw [Ch11.SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec]
     rw [gconjMap_apply, gconjMap_apply, e, hγ', map_mul, map_mul, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, mat_mulVec_inv]
   have hinj' : Function.Injective (gconjMap g T) := fun x y h => by
@@ -146,7 +143,7 @@ theorem exists_core (hK4 : ∃ s : Finset K, s.card = 4)
         gammaW_pre_eq hf g 0 _ flag_one_eq]
       exact ⟨M, hM, rfl⟩
     obtain ⟨y, hy, hxy⟩ := hτc ⟨_, hψM⟩
-    have hyR := (mem_pCoreOf_iff' _ y).mpr hy
+    have hyR := (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two _ y).mpr hy
     rw [pCoreOf_gamma_eq hf g] at hyR
     obtain ⟨N, hN, hNy⟩ := hyR
     refine ⟨N, hN, fun v => ?_⟩
@@ -158,7 +155,7 @@ theorem exists_core (hK4 : ∃ s : Finset K, s.card = 4)
     have e2 := congrArg f e
     rw [← hTf, psiSp_apply, hf.act4, psiSp_apply, hf.act4, hf.act4, ← hTf, hw] at e2
     have e3 := congrArg (fun z => mat 2 K g⁻¹ *ᵥ z) e2
-    simp only [gconj_mulVec_sp, mat_inv_mulVec] at e3
+    simp only [Ch11.SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec] at e3
     rw [gconjMap_apply, gconjMap_apply]
     exact e3
   have hk' : ∀ v, (⇑(gconjMap g T))^[2 ^ k] v = v := by
@@ -168,7 +165,7 @@ theorem exists_core (hK4 : ∃ s : Finset K, s.card = 4)
     rw [← hw, iterate_of_intertwine hTf, hk, MulAut.one_apply, hw, mat_inv_mulVec]
   obtain ⟨N₀, hN₀, hN₀T⟩ := exists_pCore_eq hK4 hσ' hL' hinj' hline' hlevi' hk'
   refine ⟨N₀, hN₀, fun w => ?_⟩
-  rw [← hTf, psiSp_apply, hf.act4, gconj_mulVec_sp, hN₀T, gconjMap_apply, mat_mulVec_inv,
+  rw [← hTf, psiSp_apply, hf.act4, Ch11.SecA.C11P9B.mat_conj_mulVec, hN₀T, gconjMap_apply, mat_mulVec_inv,
     mat_mulVec_inv]
 
 end KA

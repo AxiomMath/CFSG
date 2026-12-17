@@ -8,7 +8,6 @@ import Certificates.Kernel.Co1M.TreeY10077
 import Certificates.Kernel.Co1M.S10077
 import Certificates.Kernel.Co1M.Cent10077
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.Co1.Module.InvDataBase
 public import CFSG.Sporadic.Co1.Module.OddCentCardBase
 public import CFSG.Sporadic.Co1.Module.TwoBTree
 

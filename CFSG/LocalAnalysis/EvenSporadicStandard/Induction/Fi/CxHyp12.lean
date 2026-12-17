@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.CxFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.RowBC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCfg610Hyp12
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Final
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -69,7 +74,7 @@ theorem eq_of_known_type (pf : FiPinned) {K₀ M : Subgroup H} {u₀ : H} (hu₀
       refine Subgroup.commutator_le.2 fun a _ b _ => ?_
       obtain ⟨k₁, z₁, hk₁, hz₁, rfl⟩ := hmem a
       obtain ⟨k₂, z₂, hk₂, hz₂, rfl⟩ := hmem b
-      rw [Fi.V3.commutatorElement_mul_central (Subgroup.mem_center_iff.1 hz₁)
+      rw [CFSG.commutator_mul_central (Subgroup.mem_center_iff.1 hz₁)
         (Subgroup.mem_center_iff.1 hz₂)]
       simp only [commutatorElement_def]
       exact K'.mul_mem (K'.mul_mem (K'.mul_mem hk₁ hk₂) (K'.inv_mem hk₁)) (K'.inv_mem hk₂)
@@ -108,7 +113,7 @@ theorem fiCx_leaf {H : Type} [Group H] [Finite H] {N : Subgroup H}
   have hQL : InL Q := ⟨T, hT, hdata.T_two, hdata.L_comp⟩
   have hQq := hdata.L_comp.isQuasisimple
   have hPq := hdata.K_comp.isQuasisimple
-  have hQne : Q ≠ N := inL_ne_of_fStarSimple' hN hQL
+  have hQne : Q ≠ N := Hyp.inL_ne_of_fStarSimple hN hQL
   have hS : s' ∈ [TauCeti.SporadicName.Fi23, .Fi24Prime] := by simpa using hs'
   have hSa : s' ∈ [TauCeti.SporadicName.Fi23, .Fi24Prime] ++ [] ++ [.Fi22] :=
     List.mem_append_left _ (List.mem_append_left _ hS)
@@ -156,7 +161,7 @@ theorem hyp12_core (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders)
   have hT₀p : IsPGroup 2 ↥(zpowers u₀ ⊔ zpowers t) := by
     have hts : t ∈ normalizer ((zpowers u₀ : Subgroup H) : Set H) := by
       refine Subgroup.centralizer_le_normalizer ((zpowers u₀ : Subgroup H) : Set H) ?_
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact mem_centralizer_singleton_iff.2 hut₀.symm
     have ht₀sq : t ^ 2 ∈ zpowers u₀ := by
       have h1 : t ^ 2 = 1 := by
@@ -164,11 +169,11 @@ theorem hyp12_core (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders)
         rwa [ht2] at this
       rw [h1]
       exact one_mem _
-    exact isPGroup_sup_zpowers (isPGroup_zpowers_of_orderOf_two hu₀2) hts ht₀sq
+    exact isPGroup_sup_zpowers (isPGroup_zpowers_of_two hu₀2) hts ht₀sq
   have hT₀ne : zpowers u₀ ⊔ zpowers t ≠ ⊥ := fun hb =>
-    hu₀1 (Subgroup.mem_bot.1 (hb ▸ mem_sup_left (mem_zpowers u₀)))
+    hu₀1 (Subgroup.mem_bot.1 (hb ▸ Subgroup.mem_sup_left (mem_zpowers u₀)))
   have hinL : InL (K ⊓ centralizer ({u₀} : Set H)) :=
-    ⟨zpowers u₀ ⊔ zpowers t, hT₀ne, hT₀p, by rw [centralizer_sup_zpowers_eq]; exact hKcomp⟩
+    ⟨zpowers u₀ ⊔ zpowers t, hT₀ne, hT₀p, by rw [centralizer_zpowers_sup]; exact hKcomp⟩
   have hmult : OddMultTrivial .Fi23 := fun L' _ _ hq _ hcq => pf.mult23 L' hq hcq
   have hK₀K : IsOddCentralExt Fi23D ↥(K ⊓ centralizer ({u₀} : Set H)) :=
     (stage3Row_fi2324 hmult (fi23FixesElem_of_atlas hmult atl.fi22Covers)
@@ -195,7 +200,7 @@ theorem hyp12_core (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders)
   have hZ0 : Nat.card (center ↥(K ⊓ centralizer ({u₀} : Set H))) = 2 :=
     fi23_card_center_inf_centralizer hKs hu₀K hu₀2 hT.2.2
   exact eq_of_known_type pf hu₀2 ⟨hu₀K, mem_centralizer_singleton_iff.2 rfl⟩ hle hM.isQuasisimple
-    (fun m hm => mem_centralizer_singleton_iff.1 (hM.1 hm)) hZ0 hT.2.2 pinCard22 hreach.1
+    (fun m hm => mem_centralizer_singleton_iff.1 (hM.1 hm)) hZ0 hT.2.2 fi22_card hreach.1
 
 theorem hyp12_at (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders)
     (atl : FiAtlas) (lit : Sol78Lit) {H : Type} [Group H] [Finite H]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentUPhiU
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC2Inv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,10 +26,6 @@ theorem e1_fusion_words : c3Mul 1 2 = c3Mul 2 1 ∧ c3Mul 3 2 = c3Mul 2 3 ∧ c3
 theorem ne_zero_of_c3GenW : ∀ v : Fin 64, c3GenW v → v ≠ 0 := by decide
 
 variable {J : Type} [Group J] [Finite J] {Q : Sylow 2 J} {B : Subgroup J} {z u : J}
-
-theorem conj_self_of_mem_centralizer_singleton {G : Type*} [Group G] {g c : G}
-    (hc : c ∈ Subgroup.centralizer {g}) : c * g * c⁻¹ = g := by
-  rw [Subgroup.mem_centralizer_singleton_iff.mp hc, mul_inv_cancel_right]
 
 namespace E1Data
 
@@ -68,7 +67,7 @@ theorem exists_conj_eight_of_e1PQ {q : Fin 64} (hq : e1PQ q) (hq16 : q.val < 16)
           (c * caseC3Word (Subgroup.center J) u m y x (c3Mul 32 q) * c⁻¹) := by
           rw [← huw]; group
     _ = caseC3Word (Subgroup.center J) u m y x 8 := by
-          rw [conj_self_of_mem_centralizer_singleton hc, hcw, hu, hb.caseC3Word_mul,
+          rw [conj_iota_eq hc, hcw, hu, hb.caseC3Word_mul,
             e1_fusion_words.2.2.2]
 
 theorem exists_conj_self_of_e1PQ {H : Subgroup (J ⧸ Subgroup.center J)}
@@ -160,7 +159,7 @@ theorem exists_conj_forty_of_mem_centralizer {H : Subgroup (J ⧸ Subgroup.cente
       (orderOf_dvd_of_pow_eq_one (show w' ^ 2 ^ 1 = 1 from Subtype.ext (by
         simp only [pow_one, pow_two, Subgroup.coe_mul, Subgroup.coe_one, w', hww])))
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  obtain ⟨k, -, hk⟩ := exists_conj_mem_sylow_of_le (T.mapSurjective d.toCentralizer_surjective)
+  obtain ⟨k, -, hk⟩ := exists_conj_le_of_le (T.mapSurjective d.toCentralizer_surjective)
     le_top le_top hp
   have hkw := hk w' (Subgroup.mem_zpowers w')
   rw [Sylow.coe_mapSurjective] at hkw

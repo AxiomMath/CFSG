@@ -21,7 +21,7 @@ variable [NeZero p]
     (hfullp : ∀ a : Fin τ.rank → Kˣ, (∀ i, a i ^ p = 1) → rootDiagUnit τ a ∈ torusGroup τ K)
     {ζ : Kˣ} (hζ : ζ ^ p = 1) : Multiplicative (Fin τ.rank → ZMod p) →* adjointGroup τ K where
   toFun x := ⟨rootDiagUnit τ (zetaVec ζ hζ (toAdd x)),
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (hfullp _ fun i => by
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfullp _ fun i => by
       rw [zetaVec_apply, ← pow_mul, mul_comm, pow_mul, hζ, one_pow])⟩
   map_one' := by
     apply Subtype.ext

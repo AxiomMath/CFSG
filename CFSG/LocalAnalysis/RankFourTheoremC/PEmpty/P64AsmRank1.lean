@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L63Transport
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

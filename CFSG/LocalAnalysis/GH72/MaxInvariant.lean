@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.A7Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -15,10 +21,6 @@ section OddCore
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem le_oddCore_of_normal_of_odd {M : Type*} [Group M] {N : Subgroup M} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.oddCore M :=
-  le_sSup ⟨hN, hodd⟩
-
 omit [Finite X] in
 theorem commutator_eq_bot_of_odd_card {L E : Subgroup X} (hO : CFSG.oddCore L = ⊥)
     (hEL : E ≤ normalizer (L : Set X)) (hodd : Odd (Nat.card (⁅E, L⁆ : Subgroup X))) :
@@ -30,7 +32,7 @@ theorem commutator_eq_bot_of_odd_card {L E : Subgroup X} (hO : CFSG.oddCore L = 
   have hnormal : ((⁅E, L⁆ : Subgroup X).subgroupOf L).Normal := normal_subgroupOf_of_le_normalizer hN
   have hcard : Odd (Nat.card ((⁅E, L⁆ : Subgroup X).subgroupOf L)) := by
     rwa [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv]
-  have h := le_oddCore_of_normal_of_odd hnormal hcard
+  have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnormal hcard
   rw [hO, le_bot_iff, subgroupOf_eq_bot] at h
   exact (inf_eq_left.mpr hle).symm.trans (disjoint_iff.mp h)
 
@@ -71,11 +73,11 @@ theorem sup_inf_centralizer_eq_bot {J U : Subgroup X} (hJn : J.Normal) (hJUn : (
     have hx1 : x = 1 := congrArg Subtype.val hxZ
     rw [hx1, orderOf_one] at hx2
     norm_num at hx2
-  exact le_bot_iff.mp ((le_oddCore_of_normal_of_odd inferInstance hNodd).trans hO.le)
+  exact le_bot_iff.mp ((ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance hNodd).trans hO.le)
 
 theorem oddCore_eq_bot_of_mulEquiv {L M : Type*} [Group L] [Group M] [Finite L] (e : L ≃* M)
     (h : ∀ N : Subgroup M, N.Normal → Odd (Nat.card N) → N = ⊥) : CFSG.oddCore L = ⊥ := by
-  have hO : Odd (Nat.card (CFSG.oddCore L)) := CFSG.ABGDGroups.odd_card_oddCore L
+  have hO : Odd (Nat.card (CFSG.oddCore L)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
   have hmap := h ((CFSG.oddCore L).map e.toMonoidHom)
     ((CFSG.oddCore_normal L).map e.toMonoidHom e.surjective)
     (by rwa [card_map_of_injective e.injective])
@@ -109,7 +111,7 @@ theorem oddCore_eq_bot_of_isL2PGL2OrA7OrV4 {L : Type*} [Group L] [Finite L]
     have := hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
     · exact h
-    · rw [h, card_top, CFSG.ABGDGroups.card_alternatingGroup_fin_seven] at hodd
+    · rw [h, card_top, card_alt7] at hodd
       exact absurd hodd (by decide)
   · refine oddCore_eq_bot_of_mulEquiv e fun N hN hodd => ?_
     have := hN
@@ -117,7 +119,7 @@ theorem oddCore_eq_bot_of_isL2PGL2OrA7OrV4 {L : Type*} [Group L] [Finite L]
       (isOddPrimePower_card_galoisField hp2 (by omega)) N hodd
   · exact oddCore_eq_bot_of_mulEquiv e fun N hN hodd =>
       pgl2_eq_bot_of_normal_of_odd (isOddPrimePower_card_galoisField hp2 hq) N hN hodd
-  · have hO : Odd (Nat.card (CFSG.oddCore L)) := CFSG.ABGDGroups.odd_card_oddCore L
+  · have hO : Odd (Nat.card (CFSG.oddCore L)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
     have hdvd : Nat.card (CFSG.oddCore L) ∣ 2 ^ 2 := by
       rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hV.card_four]
       exact Subgroup.card_subgroup_dvd_card _
@@ -131,22 +133,6 @@ end OddCore
 section FourGroup
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem range_subtype_comp_symm {M : Type*} [Group M] {L : Subgroup X} (e : L ≃* M) :
-    (L.subtype.comp e.symm.toMonoidHom).range = L := by
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact (e.symm y).2
-  · intro hx
-    exact ⟨e ⟨x, hx⟩, by simp⟩
-
-omit [Finite X] in
-theorem mul_comm_of_isCyclic {R : Subgroup X} (hR : IsCyclic R) {x y : X} (hx : x ∈ R)
-    (hy : y ∈ R) : x * y = y * x := by
-  let := IsCyclic.commGroup (α := R)
-  exact congrArg Subtype.val (mul_comm (⟨x, hx⟩ : R) ⟨y, hy⟩)
 
 omit [Finite X] in
 theorem eq_bot_of_le_of_isKleinFour {L K : Subgroup X} (hL : IsKleinFour L) (hKL : K ≤ L)
@@ -269,15 +255,8 @@ theorem exists_isSylowOf_inf_centralizer_forall_le {L : Subgroup X} (hL : IsL2PG
     ∃ P : Subgroup X, IsSylowOf p P (L ⊓ centralizer ({a} : Set X)) ∧
       ∀ R : Subgroup X, R ≤ L ⊓ centralizer ({a} : Set X) → IsPGroup p R → R ≤ P := by
   obtain ⟨R, hR, hRc, hodd⟩ := exists_isCyclic_forall_odd_mem_inf_centralizer hL haL ha
-  exact exists_isSylowOf_forall_le_of_odd_mem hR (fun x hx y hy => mul_comm_of_isCyclic hRc hx hy)
+  exact exists_isSylowOf_forall_le_of_odd_mem hR (fun x hx y hy => cyc_comm hRc hx hy)
     hodd hp hp2
-
-theorem odd_card_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgroup X}
-    (hQ : IsPGroup p Q) : Odd (Nat.card Q) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hQ.exists_card_eq
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
 
 theorem exists_isSylowOf_of_isMaxInvIn
     {L V : Subgroup X} (hL : IsL2PGL2OrA7OrV4 L) (hV : IsKleinFour V) (hVL : V ≤ L) {p : ℕ}
@@ -286,8 +265,8 @@ theorem exists_isSylowOf_of_isMaxInvIn
       ∀ R : Subgroup X, R ≤ L ⊓ centralizer ({a} : Set X) → IsPGroup p R → R ≤ Q := by
   obtain ⟨hQL, hQp, hVQ, hmax⟩ := hQ
   obtain ⟨a, ha, ha1, hQa⟩ := exists_le_centralizer_of_odd_of_kleinFour_le_normalizer hL hV hVL
-    hQL (odd_card_of_isPGroup hp hp2 hQp) hVQ
-  have ha2 : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV ha) ha1
+    hQL (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hQp) hVQ
+  have ha2 : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
   obtain ⟨P, hP, hPall⟩ := exists_isSylowOf_inf_centralizer_forall_le hL hp hp2 (hVL ha) ha2
   have hQP : Q ≤ P := hPall Q (le_inf hQL hQa) hQp
   have hVP : V ≤ normalizer (P : Set X) := fun v hv => by
@@ -296,7 +275,7 @@ theorem exists_isSylowOf_of_isMaxInvIn
     have hle : P.map (MulAut.conj v).toMonoidHom ≤ L ⊓ centralizer ({a} : Set X) := by
       rintro _ ⟨z, hz, rfl⟩
       have hz' := hP.le hz
-      have hva : Commute v a := mul_comm_of_mem_kleinFour hV hv ha
+      have hva : Commute v a := kleinFour_mul_comm hV hv ha
       have hza : Commute z a := mem_centralizer_singleton_iff.mp hz'.2
       refine ⟨L.mul_mem (L.mul_mem (hVL hv) hz'.1) (L.inv_mem (hVL hv)), ?_⟩
       exact mem_centralizer_singleton_iff.mpr ((hva.mul_left hza).mul_left hva.inv_left).eq
@@ -398,8 +377,8 @@ theorem exists_conj_eq_of_isPGroup_ne_bot
     have ha'1 : a' ≠ 1 := fun h => ha1 (by rw [← ha'f, h, map_one])
     have hb'1 : b' ≠ 1 := fun h => hb1 (by rw [← hb'f, h, map_one])
     have hab' : a' ≠ b' := fun h => hab (by rw [← ha'f, ← hb'f, h])
-    have ha'2 : orderOf a' = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV' ha') ha'1
-    have hb'2 : orderOf b' = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV' hb') hb'1
+    have ha'2 : orderOf a' = 2 := orderOf_eq_prime (kleinFour_sq hV' ha') ha'1
+    have hb'2 : orderOf b' = 2 := orderOf_eq_prime (kleinFour_sq hV' hb') hb'1
     have hdvd : ∀ (x' : PGL2 (GaloisField r k)) (P : Subgroup X),
         P ≤ L ⊓ centralizer ({f x'} : Set X) → IsPGroup p P → P ≠ ⊥ →
         p ∣ Nat.card ↥(J ⊓ centralizer ({x'} : Set (PGL2 (GaloisField r k)))) := by
@@ -407,7 +386,7 @@ theorem exists_conj_eq_of_isPGroup_ne_bot
       have hPr : P ≤ f.range := hfr ▸ (hP.trans inf_le_left)
       have hP' : Odd (Nat.card (P.comap f)) := by
         rw [card_comap_of_le_range f hf hPr]
-        exact odd_card_of_isPGroup hp hp2 hPp
+        exact ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPp
       have hP'J : P.comap f ≤ J := le_of_index_eq_two_of_odd hJ hP'
       have hP'C : P.comap f ≤ centralizer ({x'} : Set (PGL2 (GaloisField r k))) := fun y hy => by
         have h := mem_centralizer_singleton_iff.mp (hP hy).2
@@ -427,7 +406,7 @@ theorem exists_conj_eq_of_isPGroup_ne_bot
       exact hpP'.trans (Subgroup.card_dvd_of_le (le_inf hP'J hP'C))
     have hpa := hdvd a' Pa (ha'f ▸ hPa) hPap hPa1
     have hpb := hdvd b' Pb (hb'f ▸ hPb) hPbp hPb1
-    obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (odd_of_isOddPrimePower hF)
+    obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (GH74.GLS.IVK.odd_of_isOddPrimePower hF)
     have hnot : ¬ ((p : ℤ) ∣ (Nat.card (GaloisField r k) : ℤ) - ε ∧
         (p : ℤ) ∣ (Nat.card (GaloisField r k) : ℤ) + ε) := by
       rintro ⟨h1, h2⟩
@@ -450,7 +429,7 @@ theorem exists_conj_eq_of_isPGroup_ne_bot
       have hq5 : 5 ≤ r ^ k := by
         by_contra hlt
         have hq3 : Nat.card (GaloisField r k) = 3 := by
-          have hodd := odd_of_isOddPrimePower hF
+          have hodd := GH74.GLS.IVK.odd_of_isOddPrimePower hF
           rw [GaloisField.card r k (by rintro rfl; rw [pow_zero] at hq; omega)] at hodd ⊢
           obtain ⟨j, hj⟩ := hodd
           omega
@@ -496,14 +475,14 @@ theorem exists_conj_eq_of_isPGroup_ne_bot
         (iff_of_false haJ hbJ)
       have hu' : a' * b' ∈ V.comap f := (V.comap f).mul_mem ha' hb'
       have hu'1 : a' * b' ≠ 1 := fun h => hab' (by
-        have h2 : a' * a' = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hV' ha'
+        have h2 : a' * a' = 1 := by rw [← sq]; exact kleinFour_sq hV' ha'
         calc a' = a' * (a' * b') := by rw [h, mul_one]
           _ = b' := by rw [← mul_assoc, h2, one_mul])
       obtain ⟨g', hg'N, hg'a⟩ :=
         pgl2_exists_mem_normalizer_conj_eq_mul hF hV' hu' hu'1 hu'J ha' ha'1 haJ
       have hb'eq : a' * b' * a' = b' := by
-        have h2 : a' * a' = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hV' ha'
-        rw [mul_assoc, mul_comm_of_mem_kleinFour hV' hb' ha', ← mul_assoc, h2, one_mul]
+        have h2 : a' * a' = 1 := by rw [← sq]; exact kleinFour_sq hV' ha'
+        rw [mul_assoc, kleinFour_mul_comm hV' hb' ha', ← mul_assoc, h2, one_mul]
       refine ⟨f g', ⟨hfr ▸ ⟨g', rfl⟩, ?_⟩, ?_⟩
       · apply mem_normalizer_fintype
         intro v hv
@@ -514,7 +493,7 @@ theorem exists_conj_eq_of_isPGroup_ne_bot
         exact this
       · rw [← ha'f, ← hb'f, ← map_inv, ← map_mul, ← map_mul, hg'a, hb'eq]
   · exact absurd (eq_bot_of_le_of_isKleinFour hL4 (hPa.trans inf_le_left)
-      (odd_card_of_isPGroup hp hp2 hPap)) hPa1
+      (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPap)) hPa1
 
 theorem exists_conj_eq_of_isMaxInvIn
     {L V : Subgroup X}

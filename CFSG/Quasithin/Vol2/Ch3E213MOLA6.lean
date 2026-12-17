@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MOLA1
 public import CFSG.Quasithin.Vol2.Ch3E213MOLA5
 public import CFSG.ClassicalInvolution.AschTight.S19MInv
 public import CFSG.Quasithin.Vol2.Ch3E213MOLA4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -100,7 +101,7 @@ theorem lin_conj_inv (hodd : Odd (Nat.card F)) (θ : SL(3, F) →* K)
   have hy₀ : y₀ * y₀ ∈ θ.ker := by rw [MonoidHom.mem_ker, map_mul, ht2]
   have hy2 : y₀ ^ 3 * y₀ ^ 3 = 1 := by
     rw [← pow_add, show 3 + 3 = 2 * 3 from rfl, pow_mul, pow_two]
-    exact center_pow_three_sl3 _ (hker hy₀)
+    exact center_pow_three _ (hker hy₀)
   have hθy : θ (y₀ ^ 3) = θ y₀ := by
     rw [map_pow, pow_succ, pow_two, ht2, one_mul]
   have hy1 : y₀ ^ 3 ≠ 1 := fun h => by

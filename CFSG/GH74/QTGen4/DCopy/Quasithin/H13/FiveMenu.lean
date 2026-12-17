@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.FiveMenu
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,7 +16,7 @@ theorem five_selected_action_menu_producer_F4
     (h1222 : Stmt12_2_2_F4) : StmtFiveSelectedMenu_F4 := by
   intro G _ _ T L hs hnab hQ hT hnex hmax hf hq
   rcases h1222 G T hs hnab hQ hT with hA | h3
-  · exact absurd (qt13Excluded_of_alt12_2_2 hA) hnex
+  · exact absurd (Hyp14310One.qt13Excluded_of_alt hA) hnex
   obtain ⟨-, ⟨V, hV⟩, hall⟩ := h3 L hmax hf hq
   obtain ⟨⟨hVT, -, hred, -⟩, -, -, hcomm, hmod⟩ := hall V hV
   have hVLT : V ≤ L ⊔ T := hVT.trans le_sup_right

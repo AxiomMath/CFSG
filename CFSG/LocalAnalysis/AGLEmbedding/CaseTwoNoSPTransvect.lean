@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -91,18 +92,6 @@ theorem exists_conj_pow_eq {x z w : G} {i j : ℤ} (hzw : Commute z w)
       _ = z ^ (i ^ (k + 1)) * w ^ (j * i ^ k + c) := by
         rw [(hzw.zpow_zpow i j).mul_zpow, ← zpow_mul, ← zpow_mul, mul_assoc, ← zpow_add,
           pow_succ, mul_comm (i ^ k) i]
-
-omit [Finite G] in
-theorem conj_pow_eq_mul_pow {x z u : G} (hxz : x * z * x⁻¹ = z * u) (hxu : x * u * x⁻¹ = u)
-    (k : ℕ) : x ^ k * z * (x ^ k)⁻¹ = z * u ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hconj : ∀ g : G, x * g * x⁻¹ = MulAut.conj x g := fun g => rfl
-    calc x ^ (k + 1) * z * (x ^ (k + 1))⁻¹ = x * (x ^ k * z * (x ^ k)⁻¹) * x⁻¹ := by group
-      _ = MulAut.conj x (z * u ^ k) := by rw [ih]; rfl
-      _ = z * u * u ^ k := by rw [map_mul, map_pow, ← hconj, ← hconj, hxz, hxu]
-      _ = z * u ^ (k + 1) := by rw [mul_assoc, ← pow_succ']
 
 omit [Finite G] in
 theorem zpow_eq_self_of_conj {p : ℕ} [Fact p.Prime] {x z w : G} {i j : ℤ} (hzw : Commute z w)
@@ -207,7 +196,7 @@ theorem exists_axis {p : ℕ} [Fact p.Prime] {E : Subgroup G}
     rw [← zpow_natCast, hmz, ← hup]
     exact zpow_mod_orderOf u _
   refine ⟨m, ?_⟩
-  rw [conj_pow_eq_mul_pow hxz hxu m, hum]
+  rw [pow_conj_eq_mul_pow hxz hxu m, hum]
   have hcomm : Commute (z ^ α) (u ^ γ) := (hEc z hzE u huE).zpow_zpow α γ
   refine ⟨α', ?_⟩
   simp only

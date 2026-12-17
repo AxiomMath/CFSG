@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Sub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24F
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Two
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24PWreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

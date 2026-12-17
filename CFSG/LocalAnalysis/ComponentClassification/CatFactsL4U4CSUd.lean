@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSUc
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSUb
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,12 +16,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 open scoped commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem mul_conj_mul_inv' {X : Type*} [Group X] (φ : MulAut X) (x : X) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul,
-    map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem conj_mem_CAU_of_normalizes {J' : Subgroup (StatedProj (StatedSU 4 (p ^ f) K))}
     {x : StatedProj (StatedSU 4 (p ^ f) K)} (hx : ∀ y, y ∈ J' ↔ x * y * x⁻¹ ∈ J')
@@ -54,7 +50,7 @@ theorem eq_one_or_eq_z (hp2 : p ≠ 2) (P : GL (Fin 4) K)
       {x : StatedProj (StatedSU 4 (p ^ f) K)}, g * MulAut.conj x = MulAut.conj x * g → g x = x := by
     intro g x hgx
     apply conj_injective_U h hp2
-    rw [← mul_conj_mul_inv', hgx, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hgx, mul_inv_cancel_right]
   have hx₁J := normalizes_of_comm h hp2 hz hJeq hx₁
   have hx₂J := normalizes_of_comm h hp2 hz hJeq hx₂
   set u₁ := x₁ * thU p f K T * x₁⁻¹ with hu₁

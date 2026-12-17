@@ -16,46 +16,6 @@ noncomputable local instance subgroupFintype
     {X : Type u} [Group X] [Fintype X] (H : Subgroup X) : Fintype H :=
   Fintype.ofFinite H
 
-theorem isConj_of_involutions_odd_product
-    {X : Type u} [Group X] {a b : X}
-    (ha2 : a * a = 1) (hb2 : b * b = 1)
-    (hodd : Odd (orderOf (a * b))) :
-    IsConj a b := by
-  let x : X := a * b
-  have ha_inv : a⁻¹ = a := (inv_eq_iff_mul_eq_one).2 ha2
-  have hb_inv : b⁻¹ = b := (inv_eq_iff_mul_eq_one).2 hb2
-  have hax : SemiconjBy a x x⁻¹ := by
-    change a * (a * b) = (a * b)⁻¹ * a
-    calc
-      a * (a * b) = (a * a) * b := by rw [mul_assoc]
-      _ = b := by rw [ha2, one_mul]
-      _ = b * (a * a) := by rw [ha2, mul_one]
-      _ = (b * a) * a := by rw [mul_assoc]
-      _ = (a * b)⁻¹ * a := by rw [mul_inv_rev, ha_inv, hb_inv]
-  have hax_inv : SemiconjBy a x⁻¹ x := by
-    simpa using hax.inv_right
-  obtain ⟨k, hk⟩ := hodd
-  have hxorder : orderOf x = 2 * k + 1 := by
-    simpa [x] using hk
-  have hcomplement : (x ^ k)⁻¹ = x ^ (k + 1) := by
-    apply (inv_eq_iff_mul_eq_one).2
-    rw [← pow_add, show k + (k + 1) = orderOf x by omega]
-    exact pow_orderOf_eq_one x
-  have hax_eq_b : a * x = b := by
-    simp only [x, ← mul_assoc, ha2, one_mul]
-  have hsemi : x ^ k * a = b * x ^ k := by
-    calc
-      x ^ k * a = a * (x⁻¹) ^ k := (hax_inv.pow_right k).eq.symm
-      _ = a * x ^ (k + 1) := by rw [inv_pow, hcomplement]
-      _ = a * (x * x ^ k) := by rw [pow_succ']
-      _ = (a * x) * x ^ k := (mul_assoc _ _ _).symm
-      _ = b * x ^ k := by rw [hax_eq_b]
-  rw [isConj_iff]
-  refine ⟨x ^ k, ?_⟩
-  calc
-    x ^ k * a * (x ^ k)⁻¹ = (b * x ^ k) * (x ^ k)⁻¹ := by rw [hsemi]
-    _ = b := by rw [mul_assoc, mul_inv_cancel, mul_one]
-
 theorem halfOrder_involution
     {X : Type u} [Group X] [Fintype X] {t h : X}
     (ht2 : t * t = 1) (hh2 : h * h = 1)

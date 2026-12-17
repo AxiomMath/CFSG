@@ -43,11 +43,11 @@ theorem isolated_w4 {x : S.O} (hx : x ∈ S.Mbar)
     rw [mem_orbitOf_RmodN_iff H.conj_mem ht] at hwo
     obtain ⟨h, hh, hwh⟩ := exists_of_mem_orbit hwo H.conj_mem
     have hw'' : (w : S.Qt) ∈ commSpace E₁ := hw'
-    rw [hE₁, S7.commSpace_conj] at hw''
+    rw [hE₁, S8.commSpace_conj] at hw''
     obtain ⟨v, hv, hvw⟩ := hw''
     have hmem : (((S.ρ k)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
         (S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹)) ∈ Vt S g t := by
-      rw [← hwh, ← hvw, LinearEquiv.coe_coe, inv_apply_apply_O, ← hcV]
+      rw [← hwh, ← hvw, LinearEquiv.coe_toLinearMap, inv_apply_apply_O, ← hcV]
       exact hv
     exact hne (strongClosed_mul H hSC hh ⟨k, rfl⟩
       (conj_mem_Lbar_of_inv_apply_mem H ht h67 k h hmem))
@@ -65,7 +65,7 @@ theorem isolated_w4 {x : S.O} (hx : x ∈ S.Mbar)
       ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) := by
     refine LinearMap.ext fun v => ?_
     simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, map_sub, hEE]
+      LinearEquiv.coe_toLinearMap, map_sub, hEE]
     abel
   have hmap : (commSpace E₁).map ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) =
       (Vt S g t).map ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1) := by
@@ -77,11 +77,11 @@ theorem isolated_w4 {x : S.O} (hx : x ∈ S.Mbar)
     rw [← hcV] at hv ⊢
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
     refine mem_commSpace.mpr ⟨E₁ w - w, ?_⟩
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hEE']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hEE']
   have hrk := S2.finrank_map_sub_one_add E (commSpace E₁)
   rw [hmap, hfW, hWV, inf_comm] at hrk
   have hd₁ : finrank (ZMod 2) (commSpace E₁) = finrank (ZMod 2) (Vt S g t) := by
-    rw [hE₁, S7.commSpace_conj, LinearEquiv.finrank_map_eq, hcV]
+    rw [hE₁, S8.commSpace_conj, LinearEquiv.finrank_map_eq, hcV]
   set t₁ : S.O := S.ρ k * t * (S.ρ k)⁻¹ with ht₁
   have ht₁C : t₁ ∈ S8.CMt S t :=
     S8.mem_CMt.mpr ⟨mul_mem (mul_mem (MonoidHom.mem_range.mpr ⟨k, rfl⟩) (S.Lbar_le_Mbar g ht))

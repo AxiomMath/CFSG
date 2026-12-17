@@ -58,12 +58,6 @@ theorem map_statedOmega (hQ : ∀ v, QL (φ ∘ v) = φ (QK v)) :
     (StatedOmega QK).map (glCongr φ).toMonoidHom = StatedOmega QL := by
   rw [StatedOmega, StatedOmega, Subgroup.map_commutator, map_closure_preserving φ hQ]
 
-theorem statedQuadMinus_comp {n : ℕ} {b c : K} {b' c' : L} (hb : φ b = b') (hc : φ c = c')
-    (v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) :
-    StatedQuadMinus n L b' c' (φ ∘ v) = φ (StatedQuadMinus n K b c v) := by
-  subst hb hc
-  simp only [StatedQuadMinus, Function.comp_apply, map_add, map_mul, map_pow, map_sum]
-
 end Congr
 
 theorem exists_mulEquiv_zmod_of_lieModel {J : Type} [Group J] {n : ℕ}
@@ -91,7 +85,7 @@ theorem exists_mulEquiv_zmod_of_lieModel {J : Type} [Group J] {n : ℕ}
     have hE := commutator_orthogonalGroup_quadMinus (n := n) (K := ZMod 2) (b := 1) (c := 1) hn'
       (by decide)
     exact ⟨hn', ⟨((e.trans (statedProjCongr (glCongr σ)
-      (map_statedOmega σ (statedQuadMinus_comp σ (map_one σ) (map_one σ)))
+      (map_statedOmega σ (ClassicalInvolution.Upgrade.statedQuadMinus_comp σ (map_one σ) (map_one σ)))
       (glCongr_statedScalars σ))).trans
       (tailProjEquiv (minusTailIsometry n (ZMod 2) 1 1) (coe_quadMinus n (ZMod 2) 1 1) hE)).trans
       ((QuotientGroup.quotientMulEquivOfEq (elemScalars_quadTail_eq_bot (by omega))).trans

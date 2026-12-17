@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.GLRFusTrans
 public import CFSG.LargeExtraspecial.GLRLinInv
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -161,10 +162,10 @@ theorem not_both (hM : Mixed S X A B k α β) {e : S.O} (he : e ∈ S.Lbar k ⊓
     have hc := hcoord hwK (hsp3 hz) hcz
     rw [hc, zero_smul, zero_add] at hcz
     obtain ⟨c', z', hz', hcz'⟩ := Submodule.mem_span_insert.mp hz
-    rcases zmod2_eq_zero_or_one c' with rfl | rfl
+    rcases zmod2_cases c' with rfl | rfl
     · rw [zero_smul, zero_add] at hcz'
       obtain ⟨x, y', hxy⟩ := Submodule.mem_span_pair.mp hz'
-      rcases zmod2_eq_zero_or_one y' with rfl | rfl
+      rcases zmod2_cases y' with rfl | rfl
       · apply hw
         rw [hcz, hcz', ← hxy, zero_smul, add_zero]
         exact Nα.smul_mem _ (Submodule.mem_span_singleton_self α)

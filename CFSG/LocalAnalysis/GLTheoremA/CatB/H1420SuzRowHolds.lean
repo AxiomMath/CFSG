@@ -31,6 +31,8 @@ public import Certificates.Certificate17579
 public import Certificates.Certificate17580
 public import Certificates.Certificate17581
 public import Certificates.Data.U62Rank.Check
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -48,7 +50,7 @@ private theorem i1420Suz_both
   have hOrd := sporadicOrdersTable_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
   have hD : ∀ q : ℕ, KDChevDownQ 3 q := fun q => kdChevDownQ_three_of_lieComp lieComp_holds q

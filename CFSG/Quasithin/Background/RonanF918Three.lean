@@ -41,7 +41,7 @@ theorem mem_Qset_autOn_secImg_of_isElemAbelian2 {K E X' B : Subgroup G}
       (autOn (secImg (Subgroup.normalizer (K : Set G)) K B)
         (secImg (Subgroup.normalizer (K : Set G)) K E)) := by
     refine ⟨autOn_le_autOn _ (secImg_mono hBX'), ?_, hAel⟩
-    refine autOn_ne_bot_of_not_le_centralizer hn ?_
+    refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle'
     apply hnt
     intro b hb e he
@@ -128,21 +128,21 @@ theorem isElemAbelian2_autOn_of_le {S W W' : Subgroup Γ} (hW : IsElemAbelian 2 
   let _ : CommGroup ↥W' := commGroupOfElemAbelian hW'
   constructor
   · intro a ha b hb
-    obtain ⟨s₁, hs₁, rfl⟩ := mem_autOn_iff.mp ha
-    obtain ⟨s₂, hs₂, rfl⟩ := mem_autOn_iff.mp hb
+    obtain ⟨s₁, hs₁, rfl⟩ := AutOn.mem_autOn_iff.mp ha
+    obtain ⟨s₂, hs₂, rfl⟩ := AutOn.mem_autOn_iff.mp hb
     have h1 := hA.1 (conjAct W' ⟨(s₁ : Γ), hSW' hs₁⟩)
-      (mem_autOn_iff.mpr ⟨⟨(s₁ : Γ), hSW' hs₁⟩, hs₁, rfl⟩)
-      (conjAct W' ⟨(s₂ : Γ), hSW' hs₂⟩) (mem_autOn_iff.mpr ⟨⟨(s₂ : Γ), hSW' hs₂⟩, hs₂, rfl⟩)
+      (AutOn.mem_autOn_iff.mpr ⟨⟨(s₁ : Γ), hSW' hs₁⟩, hs₁, rfl⟩)
+      (conjAct W' ⟨(s₂ : Γ), hSW' hs₂⟩) (AutOn.mem_autOn_iff.mpr ⟨⟨(s₂ : Γ), hSW' hs₂⟩, hs₂, rfl⟩)
     refine MulEquiv.ext fun w => Subtype.ext ?_
     have h2 := congrArg (fun φ : MulAut ↥W' => ((φ ⟨(w : Γ), hWW' w.2⟩ : ↥W') : Γ)) h1
-    simpa [MulAut.mul_apply, conjAct_apply_coe'] using h2
+    simpa [MulAut.mul_apply, AutOn.coe_conjAct_apply] using h2
   · intro a ha
-    obtain ⟨s, hs, rfl⟩ := mem_autOn_iff.mp ha
+    obtain ⟨s, hs, rfl⟩ := AutOn.mem_autOn_iff.mp ha
     have h1 := hA.2 (conjAct W' ⟨(s : Γ), hSW' hs⟩)
-      (mem_autOn_iff.mpr ⟨⟨(s : Γ), hSW' hs⟩, hs, rfl⟩)
+      (AutOn.mem_autOn_iff.mpr ⟨⟨(s : Γ), hSW' hs⟩, hs, rfl⟩)
     refine MulEquiv.ext fun w => Subtype.ext ?_
     have h2 := congrArg (fun φ : MulAut ↥W' => ((φ ⟨(w : Γ), hWW' w.2⟩ : ↥W') : Γ)) h1
-    simpa [pow_two, MulAut.mul_apply, conjAct_apply_coe'] using h2
+    simpa [pow_two, MulAut.mul_apply, AutOn.coe_conjAct_apply] using h2
 
 end Transfer
 
@@ -177,12 +177,12 @@ theorem commutator_commutator_mem_of_isQuadratic {K E B : Subgroup G}
     secMk_mem_normalizer_secImg (hBE hb₂)
   have hw : secMk (Subgroup.normalizer (K : Set G)) K x ∈ W := secMk_mem_secImg he
   let A := autOn S W
-  have hA₁ : conjAct W ⟨_, hn₁⟩ ∈ A := mem_autOn_iff.mpr ⟨⟨_, hn₁⟩, hs₁, rfl⟩
-  have hA₂ : conjAct W ⟨_, hn₂⟩ ∈ A := mem_autOn_iff.mpr ⟨⟨_, hn₂⟩, hs₂, rfl⟩
+  have hA₁ : conjAct W ⟨_, hn₁⟩ ∈ A := AutOn.mem_autOn_iff.mpr ⟨⟨_, hn₁⟩, hs₁, rfl⟩
+  have hA₂ : conjAct W ⟨_, hn₂⟩ ∈ A := AutOn.mem_autOn_iff.mpr ⟨⟨_, hn₂⟩, hs₂, rfl⟩
   have hfix := hq (Subgroup.subset_closure ⟨conjAct W ⟨_, hn₁⟩, hA₁, ⟨_, hw⟩, rfl⟩)
     (conjAct W ⟨_, hn₂⟩) hA₂
   have h3 := congrArg (fun y : ↥W => (y : SecQuot (Subgroup.normalizer (K : Set G)) K)) hfix
-  simp only [map_mul, Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe'] at h3
+  simp only [map_mul, Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply] at h3
   have h3' : secMk (Subgroup.normalizer (K : Set G)) K a₂ *
         (secMk (Subgroup.normalizer (K : Set G)) K a₁ * secMk (Subgroup.normalizer (K : Set G)) K x *
           (secMk (Subgroup.normalizer (K : Set G)) K a₁)⁻¹ *

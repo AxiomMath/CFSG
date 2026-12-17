@@ -45,7 +45,7 @@ theorem exists_fix_line {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
       (hu : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y), β ⟨_, hu⟩ = natHom γ (β u) :=
     fun γ u hu => hβe0 γ u hu
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hβk' : ∀ u : ↥(commV Y), β u = 1 → (u : W) ∈ fixV Y := fun u hu => ((hβk u).1 hu).1
   have : Finite ↥Y := Finite.of_surjective π hs
   have haY' := inv_conj_mem haY

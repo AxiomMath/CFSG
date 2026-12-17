@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.ReeOrder.JT.Ward
 public import CFSG.Assembly.Defs
 public import CFSG.Walter.ReeOrder.JT.PSL2Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,11 +41,11 @@ theorem lemma_7_12_b_of_lemma712a
   intro g hg
   have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp hg
   have hgT : g ∈ Subgroup.normalizer (c.T : Set G) :=
-    hNx ▸ mem_normalizer_zpowers_of_commute hgx
+    hNx ▸ normalizer_zpowers_of_commute hgx
   have hle : Subgroup.zpowers c.μ ≤
       Subgroup.normalizer ((Subgroup.centralizer (c.T : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_conj_mem fun y hy => c.toSetup.conj_mem_centralizer_T c.μ_mem_NT hy
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => c.toSetup.conj_mem_centralizer_T c.μ_mem_NT hy
   rw [c.normalizer_T_eq, ← SetLike.mem_coe,
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hgT
   obtain ⟨a, ha, b, hb, hgab⟩ := hgT
@@ -79,7 +81,7 @@ theorem lemma_7_12_b_of_lemma712a
   have hμQ := c.μ_mem_normalizer_Q hp
   have hfix : ∀ k : ℤ, c.μ ^ k * x = x * c.μ ^ k → c.μ ^ k = 1 := by
     intro k hk
-    have hμ3 := pow_three_eq_one_of_orderOf c.orderOf_μ
+    have hμ3 := cube_eq_one_of_orderOf c.orderOf_μ
     have hmem : c.μ ^ k ∈ Subgroup.zpowers c.μ := Subgroup.zpow_mem_zpowers _ _
     rcases (mem_zpowers_iff_of_orderOf_three c.orderOf_μ).mp hmem with h1 | h1 | h1
     · exact h1
@@ -137,7 +139,7 @@ theorem lemma_7_12_b_of_lemma712a
         _ = x * (c.μ ^ k * c.μ ^ k) := by group
     have hk1 := hfix (2 * k) hk
     have hk1' : c.μ ^ k = 1 := by
-      have h3 := pow_three_eq_one_of_orderOf c.orderOf_μ
+      have h3 := cube_eq_one_of_orderOf c.orderOf_μ
       have hμ3z : c.μ ^ (3 : ℤ) = 1 := by
         rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, h3]
       have : c.μ ^ k = c.μ ^ (3 * k - 2 * k) := by ring_nf

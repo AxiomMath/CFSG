@@ -23,16 +23,6 @@ private theorem e15b_involution_mem {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen �
   hz.mem_of_le hUK (Sec6Gen.isPGroup_of_mem_USet hΩ hU)
     (by have := e15b_four_le hΩ hU; omega)
 
-omit [Finite G] in
-private theorem e15b_uset_of_mem_eta {Ω : Set (Subgroup G)} {η : Set (Subgroup G)}
-    (hη : η ∈ etaG Ω) {V : Subgroup G} (hV : V ∈ η) : V ∈ USet Ω := by
-  obtain ⟨S₀, hS₀, -⟩ := hη
-  exact (hS₀.1 hV).1
-
-omit [Finite G] in
-private theorem e15b_isSylow2In_self {K : Subgroup G} (hK : IsPGroup 2 K) : IsSylow2In K K :=
-  ⟨le_rfl, hK, fun _ hV' _ hKV' => le_antisymm hV' hKV'⟩
-
 namespace EndHyp
 
 variable {Ω : Set (Subgroup G)}
@@ -50,14 +40,14 @@ theorem exists_wSet_of_mem_omegaStarNbr (h : EndHyp Ω) {K J : Subgroup G} {z : 
   obtain ⟨η, hη, hηS, -, hKη⟩ := h.exists_wSet_of_le hK S hKS
   have hW : (⨆ V ∈ η, V) ∈ WSet Ω := ⟨η, hη, rfl⟩
   have hzW : z ∈ (⨆ V ∈ η, V) :=
-    (e15b_involution_mem hΩ hz (e15b_uset_of_mem_eta hη hKη) inf_le_left).2
+    (e15b_involution_mem hΩ hz (Sec7.mem_USet_of_mem_etaG hη hKη) inf_le_left).2
   have hJη : J ⊓ (⨆ V ∈ η, V) ∈ η := Sec6Gen.l6_11Gen G Ω hΩ S η hη hηS J hJΩ (by
     have := Subgroup.card_le_of_le (le_inf hUJ hUS)
     have := e15b_four_le hΩ hU
     omega)
   obtain ⟨t, ht⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJΩ
   have htW : t ∈ (⨆ V ∈ η, V) :=
-    (e15b_involution_mem hΩ ht (e15b_uset_of_mem_eta hη hJη) inf_le_left).2
+    (e15b_involution_mem hΩ ht (Sec7.mem_USet_of_mem_etaG hη hJη) inf_le_left).2
   exact ⟨⨆ V ∈ η, V, hW, hzW, h.mem_dSet_of_mem hW hK hz hzW,
     h.mem_dSet_of_mem hW hJΩ ht htW⟩
 

@@ -14,36 +14,6 @@ section Algebra
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have e : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel e))
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.1 hinj ⟨g * x * g⁻¹, hx⟩
-  have e : g * (y : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have hyx : (y : G) = x := mul_left_cancel (mul_right_cancel e)
-  rw [← hyx]
-  exact y.2
-
-theorem mem_normalizer_closure_pair [Finite G] {a b g : G}
-    (ha : g * a * g⁻¹ ∈ Subgroup.closure ({a, b} : Set G))
-    (hb : g * b * g⁻¹ ∈ Subgroup.closure ({a, b} : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.closure ({a, b} : Set G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
-  intro x hx
-  have hle : Subgroup.closure ({a, b} : Set G) ≤
-      (Subgroup.closure ({a, b} : Set G)).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    rintro _ (rfl | rfl)
-    · exact ha
-    · exact hb
-  exact hle hx
-
 theorem conj_mem_of_mul_eq {H : Subgroup G} {g s n : G} (hn : n ∈ H) (h : g * s = n * g) :
     g * s * g⁻¹ ∈ H := by
   rw [h, mul_assoc, mul_inv_cancel, mul_one]

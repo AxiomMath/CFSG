@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,35 +13,6 @@ open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.PhilipHall.Quaterni
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 open CFSG.CGT.PushingUpLit.SolKNA.R4 CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmall
 open scoped commutatorElement
-
-theorem card_oddCoreOf_odd {Y : Type} [Group Y] [Finite Y] (H : Subgroup Y) :
-    Odd (Nat.card (oddCoreOf H)) := by
-  have h := CFSG.ComponentClassification.OddCore.odd_card ↥H
-  have e : ↥(classicalInvolutionOddCore ↥H) ≃* ↥(oddCoreOf H) :=
-    Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective
-  rw [← Nat.card_congr e.toEquiv]
-  exact h
-
-theorem oddCoreOf_le' {Y : Type} [Group Y] (H : Subgroup Y) : oddCoreOf H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem le_normalizer_of_commutator_le {Y : Type} [Group Y] {K K' : Subgroup Y}
-    (h : ⁅K, K'⁆ ≤ K') : K ≤ Subgroup.normalizer (K' : Set Y) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : ⁅x, y⁆ ∈ K' := h (Subgroup.commutator_mem_commutator hx hy)
-    have : x * y * x⁻¹ = ⁅x, y⁆ * y := by simp only [commutatorElement_def]; group
-    rw [this]
-    exact K'.mul_mem h1 hy
-  · intro hy
-    have h1 : ⁅x⁻¹, x * y * x⁻¹⁆ ∈ K' :=
-      h (Subgroup.commutator_mem_commutator (K.inv_mem hx) hy)
-    have : y = ⁅x⁻¹, x * y * x⁻¹⁆ * (x * y * x⁻¹) := by simp only [commutatorElement_def]; group
-    rw [this]
-    exact K'.mul_mem h1 hy
 
 theorem exists_commuting_sylow2 {Y : Type} [Group Y] [Finite Y] {K K' : Subgroup Y}
     (hK : K' ≤ Subgroup.normalizer (K : Set Y)) (hK' : K ≤ Subgroup.normalizer (K' : Set Y))
@@ -104,13 +76,13 @@ theorem exists_q16Q16_of_perp {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] [F
     simpa only [Nat.padicValNat_def] using
       (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   have hcomm : ⁅K, K'⁆ ≤ oddCoreOf K ⊓ oddCoreOf K' := h4.2 (le_antisymm h4.1 h1)
-  have hKK' : ⁅K, K'⁆ ≤ K' := hcomm.trans (inf_le_right.trans (oddCoreOf_le' K'))
+  have hKK' : ⁅K, K'⁆ ≤ K' := hcomm.trans (inf_le_right.trans (Asc77.oddCoreOf_le_self K'))
   have hK'K : ⁅K', K⁆ ≤ K := by
     rw [Subgroup.commutator_comm]
-    exact hcomm.trans (inf_le_left.trans (oddCoreOf_le' K))
+    exact hcomm.trans (inf_le_left.trans (Asc77.oddCoreOf_le_self K))
   obtain ⟨R₀, R₀', hR₀, hR₀', hcom⟩ := exists_commuting_sylow2
-    (le_normalizer_of_commutator_le hK'K) (le_normalizer_of_commutator_le hKK')
-    (card_oddCoreOf_odd K) (hcomm.trans inf_le_left)
+    (late_le_normalizer_of_comm_le hK'K) (late_le_normalizer_of_comm_le hKK')
+    (Asc77.oddCoreOf_odd_natCard K) (hcomm.trans inf_le_left)
   have hP : IsSylow2In ((S : Subgroup R).map R.subtype) K := h.core.datum.sylow_core
   obtain ⟨e⟩ := h.core.quat
   let e₁ : ↥((S : Subgroup R).map R.subtype) ≃* QuaternionGroup (2 ^ (r - 2)) :=

@@ -7,20 +7,11 @@ public import CFSG.Certificates.Kernel.PCentCheck
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Census.SiftSound
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
@@ -33,17 +24,20 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -60,7 +54,7 @@ theorem ch550106sq : bAnd(Nat.beq (pc e4U e4U) (mainK 0), bAnd(Nat.beq (pc (main
   quickRfl
 
 theorem e4c_pp {p : Nat} (h : permB 360 9 p = true) : CFSG.KC.BfsPin.PP 360 9 p :=
-  pp_of_permB ch550106sz h
+  pp_of_permB CFSG.KD.D42.hn360 h
 
 theorem e4c_toPerm {p : Nat} (h : permB 360 9 p = true) :
     toPerm 360 9 p = permOfArr 360 (unpack 360 9 p) := by
@@ -86,7 +80,7 @@ theorem e4c_comm {a b : Nat} (ha : CFSG.KC.BfsPin.PP 360 9 a) (hb : CFSG.KC.BfsP
     toPerm 360 9 a * toPerm 360 9 b = toPerm 360 9 b * toPerm 360 9 a := by
   rw [← e4c_mul ha hb, ← e4c_mul hb ha, Nat.eq_of_beq_eq_true h]
 
-theorem e4c_pid : toPerm 360 9 pid = 1 := toPerm_pidn ch550106sz
+theorem e4c_pid : toPerm 360 9 pid = 1 := toPerm_pidn CFSG.KD.D42.hn360
 
 theorem e4c_lets {k : Nat} {W : List (List Nat)} (h : e4Lets k W = true) (j : Nat) :
     ∀ c ∈ W.getD j [], c < k := by
@@ -134,7 +128,7 @@ theorem e4c_reach_left {G : Nat → Nat} {ngen : Nat}
     (h : Reach (fun k y => pcomp 360 9 (mask 9) (G k) y) ngen pid y) :
     CFSG.KC.BfsPin.PP 360 9 y ∧ toPerm 360 9 y ∈ Subgroup.closure (gens 360 9 G ngen) := by
   induction h with
-  | root => exact ⟨CFSG.KC.BfsPin.PP.id ch550106sz, by rw [e4c_pid]; exact Subgroup.one_mem _⟩
+  | root => exact ⟨CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360, by rw [e4c_pid]; exact Subgroup.one_mem _⟩
   | step k hk _ ih =>
     exact ⟨(hG k hk).mul ih.1, by
       rw [toPerm_mul (hG k hk) ih.1]
@@ -175,7 +169,7 @@ theorem e4c_x0_facts : toPerm 360 9 e4U * toPerm 360 9 e4U = toPerm 360 9 (mainK
   refine ⟨by rw [← e4c_mul hpu hpu, Nat.eq_of_beq_eq_true h1],
     by rw [← e4c_mul hpx hpx, Nat.eq_of_beq_eq_true h2, e4c_pid], fun e => ?_⟩
   have e' : mainK 0 = pid :=
-    toPerm_injective hpx (CFSG.KC.BfsPin.PP.id ch550106sz) (by rw [e, e4c_pid])
+    toPerm_injective hpx (CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360) (by rw [e, e4c_pid])
   rw [e', Nat.beq_refl] at h3
   exact Bool.noConfusion h3
 
@@ -243,7 +237,7 @@ theorem e4c_H0 :
   simp only [bAnd_iff] at hg
   have hl := ch550106l0
   simp only [bAnd_iff] at hl
-  have hlow := prod_le_card_of_stabLowK ch550106sz hp0 hl.1
+  have hlow := prod_le_card_of_stabLowK CFSG.KD.D42.hn360 hp0 hl.1
   rw [Nat.eq_of_beq_eq_true hl.2] at hlow
   refine e4c_step (m := 1575) (e4c_closure_le fun k hk => Subgroup.mem_inf.2
     ⟨e4c_G0_mem hk, e4c_mem_cent ?_⟩) (by rw [card_omegaT]; exact hb) card_omegaT hlow
@@ -263,7 +257,7 @@ theorem e4c_H1 :
   obtain ⟨-, -, hlet, hw⟩ := hg
   have hl := ch550106l1
   simp only [bAnd_iff] at hl
-  have hlow := prod_le_card_of_stabLowK ch550106sz hp1 hl.1
+  have hlow := prod_le_card_of_stabLowK CFSG.KD.D42.hn360 hp1 hl.1
   rw [Nat.eq_of_beq_eq_true hl.2] at hlow
   refine e4c_step (m := 24) (e4c_closure_le fun k hk => ?_) hc
     (by rw [e4c_H0.2]) hlow (by norm_num)
@@ -271,7 +265,7 @@ theorem e4c_H1 :
   simp only [bAnd_iff] at e
   refine Subgroup.mem_inf.2 ⟨?_, e4c_mem_cent (e4c_comm (hp1 k hk) hpu e.2)⟩
   rw [Nat.eq_of_beq_eq_true e.1]
-  exact (wordK_sound ch550106sz hp0 _ (e4c_lets hlet k)).2
+  exact (wordK_sound CFSG.KD.D42.hn360 hp0 _ (e4c_lets hlet k)).2
 
 theorem e4c_H2 :
     e4H2 = e4H1 ⊓ Subgroup.centralizer {toPerm 360 9 om0V} ∧ Nat.card e4H2 = 1152 := by
@@ -285,7 +279,7 @@ theorem e4c_H2 :
   obtain ⟨-, -, hlet, hw⟩ := hg
   have hl := ch550106l2
   simp only [bAnd_iff] at hl
-  have hlow := prod_le_card_of_stabLowK ch550106sz hp2 hl.1
+  have hlow := prod_le_card_of_stabLowK CFSG.KD.D42.hn360 hp2 hl.1
   rw [Nat.eq_of_beq_eq_true hl.2] at hlow
   refine e4c_step (m := 4) (e4c_closure_le fun k hk => ?_) hc
     (by rw [e4c_H1.2]) hlow (by norm_num)
@@ -293,7 +287,7 @@ theorem e4c_H2 :
   simp only [bAnd_iff] at e
   refine Subgroup.mem_inf.2 ⟨?_, e4c_mem_cent (e4c_comm (hp2 k hk) hpv e.2.2)⟩
   rw [Nat.eq_of_beq_eq_true e.1]
-  exact (wordK_sound ch550106sz hp1 _ (e4c_lets hlet k)).2
+  exact (wordK_sound CFSG.KD.D42.hn360 hp1 _ (e4c_lets hlet k)).2
 
 theorem e4c_mem_H2 {a : Equiv.Perm (Fin 360)} (ha : a ∈ omegaT)
     (hu : a * toPerm 360 9 e4U = toPerm 360 9 e4U * a)
@@ -312,7 +306,7 @@ theorem e4c_C :
   obtain ⟨e, hlet, h3, -, -⟩ := h
   refine ⟨?_, ?_⟩
   · rw [Nat.eq_of_beq_eq_true e]
-    exact (wordK_sound ch550106sz hp0 _ (e4c_lets hlet 0)).2
+    exact (wordK_sound CFSG.KD.D42.hn360 hp0 _ (e4c_lets hlet 0)).2
   · rw [pow_three, ← e4c_mul hpc hpc, ← e4c_mul (q := pc C C) hpc (hpc.mul hpc),
       Nat.eq_of_beq_eq_true h3,
       e4c_pid]
@@ -348,7 +342,7 @@ theorem e4c_move : ∀ a ∈ omegaT, a * a = 1 → a ≠ 1 →
     simp only [bAnd_iff] at e
     refine Subgroup.mem_inf.2 ⟨?_, e4c_mem_cent (e4c_comm (hp3 k hk) hpc e.2)⟩
     rw [Nat.eq_of_beq_eq_true e.1]
-    exact (wordK_sound ch550106sz hp2 _ (e4c_lets hlet k)).2
+    exact (wordK_sound CFSG.KD.D42.hn360 hp2 _ (e4c_lets hlet k)).2
   obtain ⟨hs, hr⟩ := orbRecK_sound hR
   have hval : ∀ x ∈ R3.map Prod.fst, CFSG.KC.BfsPin.PP 360 9 x ∧
       toPerm 360 9 x ∈ e4H2 ⊓ Subgroup.centralizer {toPerm 360 9 C} := by
@@ -376,7 +370,7 @@ theorem e4c_move : ∀ a ∈ omegaT, a * a = 1 → a ≠ 1 →
     omega
   obtain ⟨r, hr', rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 haS)
   have hpr := (hval r hr').1
-  have hrr : pc r r = pid := toPerm_injective (hpr.mul hpr) (CFSG.KC.BfsPin.PP.id ch550106sz)
+  have hrr : pc r r = pid := toPerm_injective (hpr.mul hpr) (CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360)
     (by rw [e4c_mul hpr hpr, ha2, e4c_pid])
   have hi := allL_iff.1 ch550106i r hr'
   rw [hrr, Nat.beq_refl] at hi
@@ -451,7 +445,7 @@ theorem e4c_noGood : ∀ x ∈ omegaT,
   have hlet' : e4Lets 6 W4 = true := hlet
   have hl := ch55116l4
   simp only [bAnd_iff] at hl
-  have hlow := prod_le_card_of_stabLowK ch550106sz hp4 hl.1
+  have hlow := prod_le_card_of_stabLowK CFSG.KD.D42.hn360 hp4 hl.1
   rw [Nat.eq_of_beq_eq_true hl.2] at hlow
   obtain ⟨hH4, hc4⟩ := e4c_step (B := e4H4) (m := 512) (M := 216)
     (e4c_closure_le fun k hk => by
@@ -459,7 +453,7 @@ theorem e4c_noGood : ∀ x ∈ omegaT,
       simp only [bAnd_iff] at e
       refine Subgroup.mem_inf.2 ⟨?_, e4c_mem_cent (e4c_comm (hp4 k hk) hp1 e.2)⟩
       rw [Nat.eq_of_beq_eq_true e.1]
-      exact (wordK_sound ch550106sz hp0 _ (e4c_lets hlet' k)).2) hb1
+      exact (wordK_sound CFSG.KD.D42.hn360 hp0 _ (e4c_lets hlet' k)).2) hb1
     (by change Nat.card e4H0 = _; rw [e4c_H0.2]) hlow (by norm_num)
   have hcy2 := ch55116c2
   simp only [bAnd_iff] at hcy2
@@ -512,3 +506,10 @@ theorem e4c_noGood : ∀ x ∈ omegaT,
 end CertificateChecks.KernelO8.E4C
 
 end
+
+namespace CertificateChecks.KernelO8.Q125
+
+public theorem q125m_PP_S {r : Nat} (hr : r < 8) : CFSG.KC.BfsPin.PP 360 9 (AP.S r) :=
+  E4C.e4c_pp (root_facts hr).2.2.1
+
+end CertificateChecks.KernelO8.Q125

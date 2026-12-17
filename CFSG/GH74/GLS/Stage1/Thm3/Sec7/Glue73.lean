@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Core73d
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Closed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,22 +20,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {t u : G} {q : ℕ}
 
-omit [Finite G] in
-theorem isElemAbelian_of_sq_one {E : Subgroup G} (hE : ∀ a ∈ E, a * a = 1) :
-    IsElementaryAbelian 2 ↥E :=
-  { is_comm := ⟨fun a b => Subtype.ext
-      (B.comm_of_forall_sq hE a.2 b.2)⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-      apply Subtype.ext
-      simpa [pow_two] using hE x x.2 }
-
 namespace Cfg7
 
 theorem t_ord (h : Cfg7 G z S K₁ K₂ t u q) : orderOf t = 2 := by
   obtain ⟨g, hg⟩ := M.exists_conj_inv h.ch.t_conj
   exact orderOf_conj_z h.std.std hg
 
-theorem t_sq (h : Cfg7 G z S K₁ K₂ t u q) : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two h.t_ord
+theorem t_sq (h : Cfg7 G z S K₁ K₂ t u q) : t * t = 1 := mul_self_of_orderOf_eq_two h.t_ord
 
 theorem t_inv (h : Cfg7 G z S K₁ K₂ t u q) : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_sq
 
@@ -55,7 +49,7 @@ theorem S1_relIndex (h : Cfg7 G z S K₁ K₂ t u q) : (S1 S K₁).relIndex S = 
   have h1 : (S1 S K₁).relIndex S ≤ 2 := h.std.p66.2.1.1
   have h2 : (S1 S K₁).relIndex S ≠ 1 := fun h' =>
     h.t_nS1 (Subgroup.relIndex_eq_one.1 h' h.ch.t_mem)
-  have h3 := C73.relIndex_pos (S1 S K₁) S
+  have h3 := relIndex_pos_of_finite (S1 S K₁) S
   omega
 
 theorem cmap_t_K₁ (h : Cfg7 G z S K₁ K₂ t u q) : cmap t K₁ = K₂ := by
@@ -110,14 +104,14 @@ theorem transfer_gen (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) :
     A.conj_mem_of_relIndex_two hY2 hs hq hYS
   have hcyc : ∃ b ∈ S, ∀ t ∈ S, ∃ k : ℤ, (b ^ k)⁻¹ * t ∈ Y := by
     refine ⟨v, hvS, fun s hs => ?_⟩
-    rcases A.relIndex_two_pigeon hY2 hvS hs with h1 | h1 | h1
+    rcases relIndex_two_pigeon hY2 hvS hs with h1 | h1 | h1
     · exact absurd h1 hvY
     · exact ⟨0, by simpa using h1⟩
     · exact ⟨1, by simpa using h1⟩
   have hext : ∀ y ∈ S, (∃ g : G, g⁻¹ * v * g = y) →
       CFSG.GH74.GLS.Stage1.Thm6.Sec12.IsExtremal S y → y ∈ Y ∨ v⁻¹ * y ∈ Y := by
     intro y hyS _ _
-    rcases A.relIndex_two_pigeon hY2 hvS hyS with h1 | h1 | h1
+    rcases relIndex_two_pigeon hY2 hvS hyS with h1 | h1 | h1
     · exact absurd h1 hvY
     · exact Or.inl h1
     · exact Or.inr h1
@@ -220,7 +214,7 @@ theorem ctx73 (hII : II4_4_4_center) (hq : II4_4_quat) (h14j : IVK_1_4j_lifted) 
     intro T R₁ R₂ X₁ X₂ U hT hTR hTX hn₁ hn₂ hX₁ hX₂ hXX hc₁ hc₂ hR₁ hR₂ hR₂X hR₁X hC₁ hC₂ hU hUc
       hRU
     have hF : IVK.IsFourSubgroup U :=
-      ⟨isElemAbelian_of_sq_one hU, hUc⟩
+      ⟨Sec8.isElemAb_of_sq_one hU, hUc⟩
     exact h225 G T R₁ R₂ X₁ X₂ U z hT hTR hTX hn₁ hn₂ ⟨by norm_num, hX₁⟩ ⟨by norm_num, hX₂⟩ hXX hc₁
       hc₂ ⟨by norm_num, hR₁⟩ ⟨by norm_num, hR₂⟩ hR₂X hR₁X hC₁ hC₂ hF hRU
 

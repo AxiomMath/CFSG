@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3Sp4Gen
 public import CFSG.RankThree.SubgroupLists.PointLocalSL2
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +52,7 @@ theorem conj_heis [CharP K 2] {l : GL V₄ K} (hl : l ∈ StatedSp 2 K)
           β * spBlock ((l⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) 1 1) γ := by
   have he' : ((l⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE = spE := by
     conv_lhs => rw [← he]
-    rw [gl_inv_mulVec_mulVec]
+    rw [inv_mulVec_mulVec]
   have he1 : (l : Matrix V₄ V₄ K) *ᵥ spE = (1 : K) • spE := by rw [one_smul]; exact he
   have he1' : ((l⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE = (1 : K) • spE := by
     rw [one_smul]; exact he'
@@ -102,7 +107,7 @@ theorem heis_all [Fintype K] (hK : Fintype.card K = 4) (Q : K → K → K → Pr
       Q (a * (m : Matrix (Fin 2) (Fin 2) K) 0 0 + b * (m : Matrix (Fin 2) (Fin 2) K) 1 0)
         (a * (m : Matrix (Fin 2) (Fin 2) K) 0 1 + b * (m : Matrix (Fin 2) (Fin 2) K) 1 1) c)
     {a₀ b₀ c₀ : K} (h₀ : Q a₀ b₀ c₀) (hne : a₀ ≠ 0 ∨ b₀ ≠ 0) : ∀ a b c, Q a b c := by
-  have := charP_two_of_card_four hK
+  have := burnsideB4h_unq_charP hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hall : ∀ a b : K, (a ≠ 0 ∨ b ≠ 0) → Q a b c₀ := by
     intro a b hab
@@ -116,12 +121,12 @@ theorem heis_all [Fintype K] (hK : Fintype.card K = 4) (Q : K → K → K → Pr
       rcases hab with h' | h'
       · exact h' (by simpa using congrFun h 0)
       · exact h' (by simpa using congrFun h 1)
-    obtain ⟨m, hm⟩ := exists_sl2_vecMul_eq hu hv
+    obtain ⟨m, hm⟩ := GH74.GLS.Stage2.Signalizer.Odd87.exists_sl2_vecMul hu hv
     have e0 := congrFun hm 0
     have e1 := congrFun hm 1
     simp [vecMul, dotProduct, Fin.sum_univ_two] at e0 e1
     exact of_eq3 (hconj a₀ b₀ c₀ h₀ m) e0 e1 rfl
-  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one_of_card_four hK
+  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one hK
   have hμ' : 1 + μ ≠ 0 := by
     intro h
     apply hμ1
@@ -158,14 +163,14 @@ theorem commute_of_fix_spE [Fintype K] (hK : Fintype.card K = 4) {Lb Wb : Subgro
     (hL : ∀ l ∈ Lb, ∃ c : K, (l : Matrix V₄ V₄ K) *ᵥ spE = c • spE)
     (hW : ∀ w ∈ Wb, (w : Matrix V₄ V₄ K) *ᵥ spE = spE) :
     ∀ w ∈ Wb, ∀ l ∈ Lb, w * l = l * w := by
-  have := charP_two_of_card_four hK
+  have := burnsideB4h_unq_charP hK
   set P := lineStabE (StatedSp 2 K) with hP
   have hLP : Lb ≤ P := fun l hl => ⟨hLS hl, hL l hl⟩
   have hWP : Wb ≤ P := fun w hw => ⟨hWS hw, 1, by rw [one_smul]; exact hW w hw⟩
   set f := spBlockHom (le_refl (StatedSp 2 K)) with hf
   have hLe : ∀ l ∈ Lb, (l : Matrix V₄ V₄ K) *ᵥ spE = spE := by
     intro l hl
-    have h1 := eq_one_of_perfect hperf ((scalarHomE (StatedSp 2 K)).comp
+    have h1 := sp4_eq_one_of_perfect hperf ((scalarHomE (StatedSp 2 K)).comp
       (Subgroup.inclusion hLP)) ⟨l, hl⟩
     have h3 := congrArg (fun u : Kˣ => (u : K)) h1
     simp only [MonoidHom.coe_comp, Function.comp_apply, scalarHomE_apply, Units.val_one] at h3

@@ -82,16 +82,6 @@ theorem opRes_mbar_eq (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup
   rw [UC6.opRes_eq_map_oResidual_uc6 hp H, hmap', Subgroup.map_top,
     Subgroup.range_subtype]
 
-theorem mbar_le_normalizer_conjClosure {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
-    {L : Subgroup G} (h : Hyp18 D V₀ V p L) :
-    Mbar D.M V₀ V h.hyp125.isElemAbelian ≤
-      Subgroup.normalizer (barSub V₀ V h.hyp125.isElemAbelian (UC22.conjClosure D.M L) :
-        Set (MulAut (Vtil V₀ V h.hyp125.isElemAbelian))) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (barSub_mono V₀ V h.hyp125.isElemAbelian h.X_le_M)).1
-    (barSub_subgroupOf_mbar_normal h.hyp125.isElemAbelian h.X_le_M
-      (TwelveTwentyThree.le_normalizer_conjClosure D.M L))
-
 theorem card_Vtil_lt_mul_card_fixV {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (g : stabTil V₀ V) {d : ℕ} (hd : 0 < d)
     (h : Nat.card V < 2 ^ d * Nat.card (centMod V₀ V (g : G))) :
@@ -99,7 +89,7 @@ theorem card_Vtil_lt_mul_card_fixV {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V
       2 ^ d * Nat.card (fixV (Subgroup.zpowers (actTil V₀ V hV g))) := by
   let W := Vtil V₀ V hV
   let S : Subgroup W := fixV (Subgroup.zpowers (actTil V₀ V hV g))
-  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hnot : ¬ (2 ^ ((d - 1) + 1) * Nat.card (centMod V₀ V (g : G)) ≤ Nat.card V) := by
     rw [Nat.sub_add_cancel hd]
     exact not_le.2 h
@@ -236,7 +226,7 @@ theorem gap_18_17_one (D : Data G) (V₀ V : Subgroup G) (p : ℕ) (L : Subgroup
   obtain ⟨-, hnof, hf1, -⟩ := isU4_barSub_cong h h1742 hU4
   have hf2 : 2 ≤ f := by omega
   have hnormH : Mbar D.M V₀ V hV ≤ Subgroup.normalizer (H : Set (MulAut W)) :=
-    mbar_le_normalizer_conjClosure h
+    Mbar_le_normalizer_barSub_conjClosure h
   let tbar : MulAut W := actTil V₀ V hV t
   have htbarN : tbar ∈ Subgroup.normalizer (H : Set (MulAut W)) :=
     hnormH (actTil_mem_barSub V₀ V hV htM t.2)
@@ -284,7 +274,7 @@ theorem gap_18_17_two (D : Data G) (V₀ V : Subgroup G) (p : ℕ) (L : Subgroup
     have hX : UC22.conjClosure D.M L ≤ D.M := h.X_le_M
     have hHle : H ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hX
     have hnormH : Mbar D.M V₀ V hV ≤ Subgroup.normalizer (H : Set (MulAut W)) :=
-      mbar_le_normalizer_conjClosure h
+      Mbar_le_normalizer_barSub_conjClosure h
     let tbar : MulAut W := actTil V₀ V hV t
     have htbarN : tbar ∈ Subgroup.normalizer (H : Set (MulAut W)) :=
       hnormH (actTil_mem_barSub V₀ V hV htM t.2)
@@ -355,7 +345,7 @@ theorem gap_18_17_three (D : Data G) (V₀ V : Subgroup G) (p : ℕ)
     have hX : UC22.conjClosure D.M L ≤ D.M := h.X_le_M
     have hHle : H ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hX
     have hnormH : Mbar D.M V₀ V hV ≤ Subgroup.normalizer (H : Set (MulAut W)) :=
-      mbar_le_normalizer_conjClosure h
+      Mbar_le_normalizer_barSub_conjClosure h
     let tbar : MulAut W := actTil V₀ V hV t
     have htbarN : tbar ∈ Subgroup.normalizer (H : Set (MulAut W)) :=
       hnormH (actTil_mem_barSub V₀ V hV htM t.2)

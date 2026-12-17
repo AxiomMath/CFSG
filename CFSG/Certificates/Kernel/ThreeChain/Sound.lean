@@ -8,6 +8,7 @@ public import Mathlib.Data.Nat.Factorization.Defs
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.SylowCover
 public import Certificates.Data.Kernel.Misc.PermClos
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,16 +21,12 @@ variable {α : Type*}
 theorem stabB_le (G : Subgroup (Perm α)) (b : ℕ → α) (i : ℕ) : stabB G b i ≤ G :=
   fun _ hg => hg.1
 
-theorem stabB_finite (G : Subgroup (Perm α)) [Finite G] (b : ℕ → α) (i : ℕ) :
-    Finite (stabB G b i) :=
-  Finite.of_injective (Subgroup.inclusion (stabB_le G b i)) (Subgroup.inclusion_injective _)
-
 theorem card_orbit_mul_le (G : Subgroup (Perm α)) [Finite G] (b : ℕ → α) (i : ℕ)
     (K : Subgroup (Perm α)) (hK : K ≤ stabB G b i) :
     Nat.card {y : α // ∃ g ∈ K, g • b i = y} * Nat.card (stabB G b (i + 1)) ≤
       Nat.card (stabB G b i) := by
   classical
-  have := stabB_finite G b i
+  have := M24Three.finite_stabB G b i
   set Y : Set α := {y | ∃ g ∈ K, g • b i = y}
   have hY : Y.Finite := by
     refine (Set.finite_range fun h : stabB G b i => (h : Perm α) (b i)).subset ?_
@@ -52,7 +49,7 @@ theorem card_fix_mul_le (G : Subgroup (Perm α)) [Finite G] (b : ℕ → α) (m 
     induction k with
     | zero =>
       intro _
-      have := stabB_finite G b 0
+      have := M24Three.finite_stabB G b 0
       rw [Finset.prod_range_zero, mul_one]
       exact Nat.card_le_card_of_injective (Subgroup.inclusion (stabB_le G b 0))
         (Subgroup.inclusion_injective _)
@@ -124,10 +121,6 @@ theorem card_setStab_le (G : Subgroup (Perm α)) [Finite G] (F : Finset α) :
     _ = Nat.card φ.ker * Nat.card φ.range := by rw [index_ker]
     _ ≤ _ := Nat.mul_le_mul hk hr
 
-theorem comm_of_mem_cent' {x c : Perm α} (hc : c ∈ centralizer ({x} : Set (Perm α))) :
-    c * x = x * c :=
-  ((mem_centralizer_iff.1 hc) x (Set.mem_singleton x)).symm
-
 theorem two_card_cent_le (G : Subgroup (Perm α)) [Finite G] {x g : Perm α} (hg : g ∈ G)
     (F : Finset α) (hF : ∀ i, x i = i ↔ i ∈ F) (hgx : g * x * g⁻¹ = x⁻¹) (hne : x⁻¹ ≠ x) :
     2 * Nat.card ↥(G ⊓ centralizer ({x} : Set (Perm α))) ≤
@@ -138,7 +131,7 @@ theorem two_card_cent_le (G : Subgroup (Perm α)) [Finite G] {x g : Perm α} (hg
     Finite.of_injective (Subgroup.inclusion (inf_le_left : C ≤ G)) (Subgroup.inclusion_injective _)
   have hCT : ∀ c ∈ C, c ∈ setStab G F := by
     intro c hc
-    have hcx := comm_of_mem_cent' (mem_inf.1 hc).2
+    have hcx := comm_of_mem_cent (mem_inf.1 hc).2
     refine ⟨(mem_inf.1 hc).1, fun i => ?_⟩
     rw [← hF, ← hF, ← Perm.mul_apply x c, ← hcx, Perm.mul_apply]
     exact c.injective.eq_iff
@@ -158,7 +151,7 @@ theorem two_card_cent_le (G : Subgroup (Perm α)) [Finite G] {x g : Perm α} (hg
   have hgC : g ∉ C := by
     intro h
     apply hne
-    rw [← hgx, comm_of_mem_cent' (mem_inf.1 h).2]
+    rw [← hgx, comm_of_mem_cent (mem_inf.1 h).2]
     group
   let f : C ⊕ C → setStab G F
     | .inl c => ⟨c.1, hCT c.1 c.2⟩

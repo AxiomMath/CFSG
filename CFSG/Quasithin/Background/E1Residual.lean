@@ -42,10 +42,6 @@ theorem exists_pow_mem_of_mem_pCore [Finite Q] {M : Subgroup Q} [M.Normal]
 theorem conjClosure_top_normal (B : Subgroup Q) : (conjClosure B ⊤).Normal :=
   Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_conjClosure B ⊤))
 
-theorem perfect_of_isComponent {P : Type*} [Group P] {L : Subgroup P} (hL : CFSG.IsComponent L) :
-    ⁅L, L⁆ = L :=
-  Subgroup.isPerfect_iff.mp hL.1.1
-
 theorem commutatorElement_mem_of_normal {N : Subgroup Q} [N.Normal] {g b : Q} (hb : b ∈ N) :
     ⁅g, b⁆ ∈ N := by
   have h1 : ⁅g, b⁆ = (g * b * g⁻¹) * b⁻¹ := by simp only [commutatorElement_def]
@@ -219,3 +215,17 @@ end Ambient
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SimsE2.E214E
+open scoped commutatorElement
+open CFSG.Quasithin
+variable {Γ : Type} [Group Γ]
+
+public theorem conjSubgroup_eq_conjSub_inv (V : Subgroup Γ) (g : Γ) :
+    conjSubgroup V g = B6.conjSub g⁻¹ V := by
+  ext x
+  rw [mem_conjSubgroup_iff, B6.mem_conjSub, inv_inv]
+
+end CFSG.Quasithin.SimsE2.E214E

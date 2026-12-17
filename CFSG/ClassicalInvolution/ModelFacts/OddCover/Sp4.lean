@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.ModelFacts.OddCover.SymInv
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Sieg
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.PPart
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -23,16 +26,6 @@ variable {E : Type*} [Group E]
   { (inferInstance : Group (Subgroup.center E)) with
     mul_comm := fun a b => Subtype.ext (Subgroup.mem_center_iff.1 b.2 a) }
 
-theorem comm_mul_left_of_central {a b c : E} (h : ⁅b, c⁆ ∈ Subgroup.center E) :
-    ⁅a * b, c⁆ = ⁅b, c⁆ * ⁅a, c⁆ := by
-  have e : ⁅a * b, c⁆ = (a * ⁅b, c⁆ * a⁻¹) * ⁅a, c⁆ := by
-    simp only [commutatorElement_def]; group
-  rw [e, conj_of_mem_center h a]
-
-theorem comm_mul_right_of_central {a b c : E} (h : ⁅a, c⁆ ∈ Subgroup.center E) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [comm_mul_right_eq, conj_of_mem_center h b]
-
 variable {X : Type*} [Group X] {π : E →* X}
 
 theorem comm_eq_of_conj (hcen : π.ker ≤ Subgroup.center E) {a b a' b' : E} (g : E)
@@ -42,8 +35,8 @@ theorem comm_eq_of_conj (hcen : π.ker ≤ Subgroup.center E) {a b a' b' : E} (g
   calc ⁅a', b'⁆ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ :=
         (comm_eq_of_map_eq hcen (by rw [map_mul, map_mul, map_inv]; exact ha)
           (by rw [map_mul, map_mul, map_inv]; exact hb)).symm
-    _ = g * ⁅a, b⁆ * g⁻¹ := (conj_comm g a b).symm
-    _ = ⁅a, b⁆ := conj_of_mem_center hc g
+    _ = g * ⁅a, b⁆ * g⁻¹ := (conj_commutatorElement_eq g a b).symm
+    _ = ⁅a, b⁆ := conj_central hc g
 
 end Pairing
 
@@ -127,13 +120,13 @@ theorem Qhat_comm [Finite K] (hπ : Function.Surjective π) (hcen : π.ker ≤ S
     intro x x' y
     apply Subtype.ext
     rw [Subgroup.coe_mul, hB, hB, hB, comm_eq_of_map_eq hcen (hadd x x') rfl,
-      comm_mul_left_of_central (hc x' y)]
+      LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc x' y)]
     exact Subgroup.mem_center_iff.1 (hc x y) _
   have hadd₂ : ∀ x y y', B x (y + y') = B x y * B x y' := by
     intro x y y'
     apply Subtype.ext
     rw [Subgroup.coe_mul, hB, hB, hB, comm_eq_of_map_eq hcen rfl (hadd y y'),
-      comm_mul_right_of_central (hc x y')]
+      commutatorElement_mul_right_of_mem_center (hc x y')]
   have hone := eq_one_of_symInv (K := K) (W := Subgroup.center E)
     (exists_good_scalar h5)
     (by
@@ -197,13 +190,13 @@ theorem Ahat_comm [Finite K] (hπ : Function.Surjective π) (hcen : π.ker ≤ S
     intro x x' y
     apply Subtype.ext
     rw [Subgroup.coe_mul, hB, hB, hB, comm_eq_of_map_eq hcen (hadd x x') rfl,
-      comm_mul_left_of_central (hc x' y)]
+      LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc x' y)]
     exact Subgroup.mem_center_iff.1 (hc x y) _
   have hadd₂ : ∀ x y y', B x (y + y') = B x y * B x y' := by
     intro x y y'
     apply Subtype.ext
     rw [Subgroup.coe_mul, hB, hB, hB, comm_eq_of_map_eq hcen rfl (hadd y y'),
-      comm_mul_right_of_central (hc x y')]
+      commutatorElement_mul_right_of_mem_center (hc x y')]
   have hone := eq_one_of_scalar_invariant (F := K) (V := K) (W := Subgroup.center E)
     (exists_good_scalar h5) B hadd₁ hadd₂ (fun a ha x y => by
       obtain ⟨g, hg⟩ := hπ (lSp K (dGL (Units.mk0 a ha, 1)))

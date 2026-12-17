@@ -7,6 +7,13 @@ import CFSG.Walter.W67.Section4.Prop43cA
 import CFSG.Walter.W67.Section4.Prop43ab
 import CFSG.Walter.W67.Section4.Basic
 import CFSG.Walter.W67.W2Cor32A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,33 +22,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator' [Finite G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have hmap : ∀ X : Subgroup G, g ∈ Subgroup.normalizer (X : Set G) →
-      X.map (MulAut.conj g).toMonoidHom = X := by
-    intro X hX
-    refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) ?_
-    · obtain ⟨y, hy, rfl⟩ := hx
-      exact (Subgroup.mem_normalizer_iff.mp hX y).mp hy
-    · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have h1 : ⁅H, K⁆.map (MulAut.conj g).toMonoidHom = ⁅H, K⁆ := by
-    rw [Subgroup.map_commutator, hmap H hH, hmap K hK]
-  refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
-  rw [← h1]
-  exact ⟨x, hx, rfl⟩
-
-theorem eq_of_card_eq_of_le_cyclic {A B C : Subgroup G} (hA : IsCyclic A) (hBA : B ≤ A)
-    (hCA : C ≤ A) (hcard : Nat.card B = Nat.card C) : B = C := by
-  have hc : Nat.card (B.subgroupOf A) = Nat.card (C.subgroupOf A) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBA).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCA).toEquiv, hcard]
-  have heq : B.subgroupOf A = C.subgroupOf A := (IsCyclic.subgroup_eq_iff_card_eq).mpr hc
-  have h1 := congrArg (Subgroup.map A.subtype) heq
-  rwa [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.mpr hBA, inf_eq_left.mpr hCA] at h1
 
 namespace Std
 
@@ -57,7 +37,7 @@ theorem A_comm
 
 theorem E_le_normalizer_A (hT₂ : T₂ ∈ s.fr.T) :
     s.fr.E ≤ Subgroup.normalizer (s.fr.A T₂ : Set G) := fun _ he =>
-  JT.mem_normalizer_of_conj_mem fun _ hx => s.fr.E_conj_mem_A he hx hT₂
+  CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun _ hx => s.fr.E_conj_mem_A he hx hT₂
 
 theorem A_decomp
     (hp : s.p = 3) (hT₂ : T₂ ∈ s.fr.T) (h2 : orderOf T₂ = 2)
@@ -78,7 +58,7 @@ theorem A_decomp
   have hA₀A : s.fr.A₀ T₂ ≤ s.fr.A T₂ := inf_le_left
   have hEN₁ : s.fr.E ≤ Subgroup.normalizer (s.fr.A₁ T₂ : Set G) := by
     rw [hg₀, Subgroup.zpowers_le]
-    exact JT.mem_normalizer_of_conj_mem hEA₁
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hEA₁
   obtain ⟨hcA, -⟩ := card_sup_mul_card_inf_of_commute (s.fr.A₀ T₂) (s.fr.A₁ T₂)
     (fun x hx y hy => hab x (hA₀A hx) y (hA₁A hy))
   rw [hdisj, Subgroup.card_bot, mul_one, hcard] at hcA
@@ -107,7 +87,7 @@ theorem A_decomp
 
 theorem E_le_normalizer_V (hT₂ : T₂ ∈ s.fr.T) :
     s.fr.E ≤ Subgroup.normalizer (s.fr.V T₂ : Set G) := fun e he =>
-  JT.mem_normalizer_of_conj_mem fun v hv => by
+  CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => by
     rw [(Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) v (s.fr.V_le_S hT₂ hv)).symm,
       mul_inv_cancel_right]
     exact hv
@@ -124,12 +104,12 @@ theorem coprime_card_A₀_Y
     (hA₁A.trans hVA).trans (Subgroup.centralizer_le_normalizer _)
   have hY1 : Nat.card (s.fr.V T₂ ⊔ s.fr.A₁ T₂ : Subgroup G) ∣
       Nat.card (s.fr.V T₂) * Nat.card (s.fr.A₁ T₂) :=
-    Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer hA₁V)
+    Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes hA₁V)
   have hEVA₁ : s.fr.E ≤ Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A₁ T₂ : Subgroup G) : Set G) :=
-    fun e he => mem_normalizer_sup (s.E_le_normalizer_V hT₂ he) (hEN₁ he)
+    fun e he => mem_normalizer_sup_of_mem (s.E_le_normalizer_V hT₂ he) (hEN₁ he)
   have hY2 : Nat.card (s.fr.V T₂ ⊔ s.fr.A₁ T₂ ⊔ s.fr.E : Subgroup G) ∣
       Nat.card (s.fr.V T₂ ⊔ s.fr.A₁ T₂ : Subgroup G) * Nat.card s.fr.E :=
-    Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer hEVA₁)
+    Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes hEVA₁)
   refine Nat.Coprime.coprime_dvd_right (hY2.trans (Nat.mul_dvd_mul_right hY1 _)) ?_
   rw [s.fr.card_V hT₂ h2]
   refine Nat.Coprime.mul_right (Nat.Coprime.mul_right ?_ hcop01) ?_
@@ -162,11 +142,11 @@ theorem exists_decomp_X
   have hAV : s.fr.A T₂ ≤ Subgroup.normalizer (s.fr.V T₂ : Set G) :=
     (s.A_le_centralizer_V T₂).trans (Subgroup.centralizer_le_normalizer _)
   have hEVA : s.fr.E ≤ Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A T₂ : Subgroup G) : Set G) :=
-    fun e he => mem_normalizer_sup (s.E_le_normalizer_V hT₂ he) (s.E_le_normalizer_A hT₂ he)
+    fun e he => mem_normalizer_sup_of_mem (s.E_le_normalizer_V hT₂ he) (s.E_le_normalizer_A hT₂ he)
   obtain ⟨w, hw, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hEVA).mp hx
   obtain ⟨v, hv, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer hAV).mp hw
   have hA₁A₀ : s.fr.A₁ T₂ ≤ Subgroup.normalizer (s.fr.A₀ T₂ : Set G) := fun y hy =>
-    JT.mem_normalizer_of_conj_mem fun z hz => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => by
       rw [hab y (hA₁A hy) z (hA₀A hz), mul_inv_cancel_right]
       exact hz
   have haA : a ∈ s.fr.A₀ T₂ ⊔ s.fr.A₁ T₂ := hA01 ▸ ha
@@ -225,9 +205,9 @@ theorem mem_normalizer_V_of_D₂
     Subgroup.zpowers_le.mpr (hA₀A hy0')
   have heq : Subgroup.zpowers (g * y * g⁻¹) = Subgroup.zpowers y :=
     eq_of_card_eq_of_le_cyclic hcycA hZA' hZA (by
-      rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_conj_mul])
+      rw [Nat.card_zpowers, Nat.card_zpowers, Monster.GMS.orderOf_conj_aux])
   have hgN : g ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← heq, ← conj_zpow]
     exact Subgroup.zpow_mem_zpowers _ k
@@ -253,30 +233,30 @@ theorem normalizer_V_le_XY
       g ∈ Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A T₂ ⊔ s.fr.E : Subgroup G) : Set G) ∧
         g ∈ Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A₁ T₂ ⊔ s.fr.E : Subgroup G) : Set G) :=
     fun g hgV hgA hgE =>
-      ⟨mem_normalizer_sup (mem_normalizer_sup hgV hgA) hgE,
-        mem_normalizer_sup (mem_normalizer_sup hgV (mem_normalizer_commutator' hgE hgA)) hgE⟩
+      ⟨mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem hgV hgA) hgE,
+        mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem hgV (CFSG.mem_normalizer_commutator hgE hgA)) hgE⟩
   have hSE : (s.fr.S : Subgroup G) ≤ Subgroup.normalizer (s.fr.E : Set G) := fun t ht =>
-    JT.mem_normalizer_of_conj_mem fun e he => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun e he => by
       rw [Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) t ht, mul_inv_cancel_right]
       exact he
   have hSV : (s.fr.S : Subgroup G) ≤ Subgroup.normalizer (s.fr.V T₂ : Set G) := fun t ht =>
-    JT.mem_normalizer_of_conj_mem fun v hv => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => by
       rw [s.fr.comm_of_mem_S ht (hVS hv), mul_inv_cancel_right]
       exact hv
   have hSA : (s.fr.S : Subgroup G) ≤ Subgroup.normalizer (s.fr.A T₂ : Set G) := fun t ht =>
-    JT.mem_normalizer_of_conj_mem fun x hx => s.fr.S_conj_mem_A ht hx hT₂
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.S_conj_mem_A ht hx hT₂
   have hAV : s.fr.A T₂ ≤ Subgroup.normalizer (s.fr.V T₂ : Set G) :=
     (s.A_le_centralizer_V T₂).trans (Subgroup.centralizer_le_normalizer _)
   have hAY : s.fr.A T₂ ≤
       Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A₁ T₂ ⊔ s.fr.E : Subgroup G) : Set G) := by
     intro a ha
-    refine JT.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hEVA₁ : s.fr.E ≤
         Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A₁ T₂ : Subgroup G) : Set G) :=
-      fun e he => mem_normalizer_sup (s.E_le_normalizer_V hT₂ he) (hEN₁ he)
+      fun e he => mem_normalizer_sup_of_mem (s.E_le_normalizer_V hT₂ he) (hEN₁ he)
     have hVA₁N : s.fr.A T₂ ≤
         Subgroup.normalizer ((s.fr.V T₂ ⊔ s.fr.A₁ T₂ : Subgroup G) : Set G) := fun a' ha' =>
-      mem_normalizer_sup (hAV ha') (JT.mem_normalizer_of_conj_mem fun z hz => by
+      mem_normalizer_sup_of_mem (hAV ha') (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => by
         rw [hab a' ha' z (hA₁A hz), mul_inv_cancel_right]
         exact hz)
     obtain ⟨w, hw, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hEVA₁).mp hy

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Fus2
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Model
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Hom
 public import CFSG.GroupTheory.PrimeCorefreeQuasisimple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -105,7 +106,7 @@ theorem odd_mem_pPrimeCoreOf {T : Subgroup G} (hT : IsCyclic ↥T) {k : G} (hk :
   have hcop : Nat.Coprime 2 (Nat.card ↥N) := by
     rw [hN, Nat.card_zpowers, Subgroup.orderOf_mk]
     exact Nat.coprime_two_left.mpr hodd
-  have := CFSG.GroupTheory.le_pPrimeCore_of_normal hNn hcop (Subgroup.mem_zpowers (⟨k, hk⟩ : ↥T))
+  have := LocalAnalysis.ComponentInitial.le_pPrimeCore hNn hcop (Subgroup.mem_zpowers (⟨k, hk⟩ : ↥T))
   exact ⟨⟨k, hk⟩, this, rfl⟩
 
 end T1
@@ -152,7 +153,7 @@ theorem fused_conc201
   have hoddX : ∀ x ∈ T₁, Odd (orderOf x) → x ∈ X₁ := fun x hx ho => odd_mem_pPrimeCoreOf hTcyc hx ho
   have hX₁T : X₁ ≤ T₁ := Subgroup.map_subtype_le _
   have hX₁K : X₁ ≤ K₁ := fun x hx => (hX₁T hx).1
-  have hX₁odd : ∀ x ∈ X₁, Odd (orderOf x) := fun x hx => odd_orderOf_of_mem_pPrimeCoreOf (F := T₁) hx
+  have hX₁odd : ∀ x ∈ X₁, Odd (orderOf x) := fun x hx => LU.Local.odd_orderOf_pPrimeCoreOf (X := T₁) hx
   have hX₁B : ∀ x ∈ X₁, ∀ b ∈ Bsub z g, x * b = b * x := by
     intro x hx b hb
     have hxT := hX₁T hx
@@ -172,7 +173,7 @@ theorem fused_conc201
     intro x hx hc
     have hxK : x ∈ K₁ := hX₁K hx
     have hxK₂ : x ∈ K₂ := p₁.cen hxK (fun c hc' => (hc c hc').symm)
-    exact eq_one_of_sq_odd (p₁.sq_of_mem_inf ⟨hxK, hxK₂⟩) (hX₁odd x hx)
+    exact eq_one_of_mul_self_of_odd_orderOf (p₁.sq_of_mem_inf ⟨hxK, hxK₂⟩) (hX₁odd x hx)
   have ha₁2 : a₁ * a₁ ≠ 1 := by rw [ha₁z]; exact hz1
   have hsq₁ : ∀ c ∈ K₁, c * (a₁ * a₁) = (a₁ * a₁) * c := fun c hc => by
     rw [ha₁z]; exact hK.comm c hc z hzI.2

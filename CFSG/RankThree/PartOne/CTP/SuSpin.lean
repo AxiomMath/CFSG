@@ -85,10 +85,6 @@ theorem map_minusLongBlock_eq_lbEmb :
 
 variable [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)]
 
-omit [Algebra F K] [Finite K] [Finite F] [CharP F 2] [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] in
-theorem natCard_shortField : Nat.card (ShortField b c) = Nat.card F * Nat.card F := by
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod]
-
 include hF hK hirr in
 theorem map_shortBlock_eq_sbEmb :
     (shortBlock hirr 3 finOne).range.map (D.PhiSUEven hirr) =
@@ -106,7 +102,7 @@ theorem map_shortBlock_eq_sbEmb :
       exact suroot_one_zero_mem_range_sbEmb _ _
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   have hE : Nat.card (ShortField b c) = Nat.card K := by
-    rw [natCard_shortField, hF, hK, sq]
+    rw [ClassicalInvolution.WeakCT.card_shortField_eq, hF, hK, sq]
   rw [Subgroup.card_map_of_injective (D.PhiSUEven_injective hirr),
     (Nat.card_congr (MonoidHom.ofInjective
       (shortBlock_injective_even hirr 3 finOne)).toEquiv).symm,

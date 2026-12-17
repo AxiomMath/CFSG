@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidRank
 public import CFSG.LieType.Chevalley.BruhatCellFactorization
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -34,19 +35,13 @@ theorem symmetrizer_eq_one_of_simplyLaced (hτ : SimplyLacedTag τ) (i : Fin τ.
     τ.symmetrizer i i = 1 := by
   rcases hτ with rfl | rfl | rfl | rfl <;> fin_cases i <;> decide
 
-theorem iform_self_eq_two
-    (hτ : SimplyLacedTag τ) {v : Fin τ.rank → ℤ} (hv : IsRoot τ v) : iform v v = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hv
-  rw [hj, symmetrizer_eq_one_of_simplyLaced hτ]
-  norm_num
-
 theorem rootAdj_reflect
     (hτ : SimplyLacedTag τ) {v : Fin τ.rank → ℤ} (hv : IsRoot τ v) (i : Fin τ.rank) :
     RootAdj τ (reflect τ i v) v := by
   refine ⟨IsRoot.reflect i hv, hv, ?_⟩
   have hx : reflect τ i v = v - (∑ j, τ.cartan i j * v j) • Pi.single i 1 := rfl
   rw [hx, iform_sub_left, iform_smul_left, iform_single_left, symmetrizer_eq_one_of_simplyLaced hτ,
-    iform_self_eq_two hτ hv]
+    outer_iform_self_of_simplyLaced hτ hv]
   intro h
   set c := ∑ j, τ.cartan i j * v j
   have h2 : c * c = 2 := by linarith
@@ -196,8 +191,8 @@ theorem pinnedX_mem_rootSpan_of_add (hτ : SimplyLacedTag τ) (h : IsClosedRoots
   have hne1 : γ₁ ≠ γ₂ := by
     intro e
     rw [← e] at hsum
-    have h2 := iform_self_eq_two hτ hsum
-    have h3 := iform_self_eq_two hτ h1
+    have h2 := outer_iform_self_of_simplyLaced hτ hsum
+    have h3 := outer_iform_self_of_simplyLaced hτ h1
     rw [← two_smul ℤ γ₁, iform_smul_left, iform_smul_right, h3] at h2
     omega
   have hne2 : γ₁ ≠ -γ₂ := by

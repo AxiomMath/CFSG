@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecJDick1
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -58,8 +60,8 @@ theorem conj_eq_or_eq {y h : GL (Fin 2) F} (hy : IsAniso y)
       ← mul_assoc, ← Matrix.det_mul, Units.inv_mul, Matrix.det_one, one_mul]
   obtain ⟨a, b, hab⟩ := exists_eq_of_commute (hy.ne_smul) hc'
   have hprod : (Y' - Y) * (Y' + Y - Y.trace • 1) = 0 := by
-    have e1 := mul_self_eq_trace Y
-    have e2 := mul_self_eq_trace Y'
+    have e1 := cayley_hamilton_two Y
+    have e2 := cayley_hamilton_two Y'
     rw [htr, hdet] at e2
     calc (Y' - Y) * (Y' + Y - Y.trace • 1) =
           Y' * Y' - Y * Y + (Y' * Y - Y * Y') - Y.trace • Y' + Y.trace • Y := by

@@ -116,14 +116,14 @@ theorem four_c_MGriess
     (P := fun X _ => Nonempty (X ≃* ↥(Kstab Co2.v0 ⊓ Kstab coW2)))
     (fun _ _ _ _ f hX => hX.map fun k => f.symm.trans k) hQ₀
   obtain ⟨f⟩ := pCore_eq_of_layered coPair_u62_pCore hQs
-  refine ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv f.symm coPair_u62, ?_⟩
+  refine ⟨Blueprint.LieModel.of_mulEquiv f.symm coPair_u62, ?_⟩
   exact HasLayeredTwoShape.of_mulEquiv (MulEquiv.refl _)
     (P := fun X _ => CFSG.Blueprint.LieModel X .PSU 6 2 1)
-    (fun _ _ _ _ k hX => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv k hX)
+    (fun _ _ _ _ k hX => Blueprint.LieModel.of_mulEquiv k hX)
     (by
       obtain ⟨M, hM, M₀, hM₀, h1, h2, h3, h4, h5, ⟨k⟩⟩ := hQs
       exact ⟨M, hM, M₀, hM₀, h1, h2, h3, h4, h5,
-        CFSG.LieType.CurtisTits.lieModel_of_mulEquiv k.symm coPair_u62⟩)
+        Blueprint.LieModel.of_mulEquiv k.symm coPair_u62⟩)
 
 end MGriess
 

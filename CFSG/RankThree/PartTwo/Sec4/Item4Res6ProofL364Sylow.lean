@@ -124,18 +124,6 @@ theorem card_GLσ : Nat.card GLσ = 181440 := by
 @[expose] noncomputable def Φ (l : F4ˣ) (y : Lab) : GL (Fin 3) K64 :=
   glι (Matrix.GeneralLinearGroup.scalar (Fin 3) l * LGL y)
 
-theorem inv_mem_of_closed {G : Type*} [Group G] [Finite G] {S : Set G} (h1 : (1 : G) ∈ S)
-    (hmul : ∀ a b, a ∈ S → b ∈ S → a * b ∈ S) {x : G} (hx : x ∈ S) : x⁻¹ ∈ S := by
-  have hpow : ∀ n : ℕ, x ^ n ∈ S := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero]; exact h1
-    | succ n ih => rw [pow_succ]; exact hmul _ _ ih hx
-  have hpos := orderOf_pos x
-  have : x⁻¹ = x ^ (orderOf x - 1) := by
-    rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-  rw [this]; exact hpow _
-
 theorem Φ_mul (l l' : F4ˣ) (y y' : Lab) :
     Φ l y * Φ l' y' = Φ (l * l' * ω4u ^ ((mulLab y y').2 : ℕ)) (mulLab y y').1 := by
   have key : Matrix.GeneralLinearGroup.scalar (Fin 3) l * LGL y *
@@ -206,7 +194,7 @@ theorem PP_le_GLσ : PP ≤ GLσ := by
 
 theorem factorization_181440 : (181440 : ℕ).factorization 3 = 4 := by
   have h : (181440 : ℕ) = 3 ^ 4 * 2240 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

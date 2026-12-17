@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -9,34 +12,6 @@ namespace CFSG.EvenSporadicStandard.ThStd
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem natCard_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    (hi : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hK : K ≤ centralizer (H : Set G) := fun k hk =>
-    mem_centralizer_iff.2 fun h hh => hc h hh k hk
-  let f : H × K → ↥(H ⊔ K) := fun p => ⟨p.1 * p.2, mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨⟨h, hh⟩, ⟨k, hk⟩⟩ ⟨⟨h', hh'⟩, ⟨k', hk'⟩⟩ hEq
-      simp only [f, Subtype.mk.injEq] at hEq
-      have h1 : h'⁻¹ * h = k' * k⁻¹ := by
-        calc h'⁻¹ * h = h'⁻¹ * (h * k) * k⁻¹ := by group
-          _ = h'⁻¹ * (h' * k') * k⁻¹ := by rw [hEq]
-          _ = k' * k⁻¹ := by group
-      have hmem : h'⁻¹ * h ∈ H ⊓ K :=
-        ⟨H.mul_mem (H.inv_mem hh') hh, by rw [h1]; exact K.mul_mem hk' (K.inv_mem hk)⟩
-      rw [hi, mem_bot] at hmem
-      have hh_eq : h = h' := (inv_mul_eq_one.1 hmem).symm
-      subst hh_eq
-      have : k = k' := mul_left_cancel hEq
-      subst this
-      rfl
-    · rintro ⟨x, hx⟩
-      obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup hK hx
-      exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
 variable {L R : Subgroup G} {t : G} {S A B : Subgroup G} {z : G}
 
@@ -48,7 +23,7 @@ variable {L R : Subgroup G} {t : G} {S A B : Subgroup G} {z : G}
 omit [Finite G] in
 theorem centralizer_W5_le_Bp (A : Subgroup G) (t : G) :
     centralizer ((W5 A t : Subgroup G) : Set G) ≤ Bp A t := fun r hr => by
-  refine ⟨mem_centralizer_iff.2 fun x hx => mem_centralizer_iff.1 hr x (mem_sup_left hx),
+  refine ⟨mem_centralizer_iff.2 fun x hx => mem_centralizer_iff.1 hr x (Subgroup.mem_sup_left hx),
     mem_normalizer_iff.2 fun h => ?_⟩
   have hc := mem_centralizer_iff.1 hr
   constructor
@@ -77,12 +52,12 @@ theorem ThCyc.centralizer_W5_eq :
   rw [H.mem_centralizer_W5_iff W]
   constructor
   · rintro ⟨b, hb, k, rfl⟩
-    exact mul_mem (mem_sup_left hb) (mem_sup_right (zpow_mem (mem_zpowers t) k))
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers t) k))
   · intro hy
     have hc : zpowers t ≤ centralizer (B : Set G) := by
       rw [zpowers_le]
       exact mem_centralizer_iff.2 fun b hb => (H.comm_of_mem_L (W.B_le hb)).symm
-    obtain ⟨b, hb, r, hr, rfl⟩ := exists_mul_of_mem_sup hc hy
+    obtain ⟨b, hb, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hc hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     exact ⟨b, hb, k, rfl⟩
 
@@ -93,14 +68,14 @@ theorem ThCyc.natCard_centralizer_W5 :
     have := H.order_two
     rw [h1, orderOf_one] at this
     omega
-  rw [H.centralizer_W5_eq W, natCard_sup_of_commute, Nat.card_zpowers, H.order_two, mul_comm]
+  rw [H.centralizer_W5_eq W, card_sup_eq_mul, Nat.card_zpowers, H.order_two, mul_comm]
   · intro b hb k hk
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact ((show Commute b t from (H.comm_of_mem_L (W.B_le hb)).symm).zpow_right j).eq
   · refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxB, hxt⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxt
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · rw [h]
       exact one_mem _
     · exfalso
@@ -112,7 +87,7 @@ theorem ThCyc.natCard_centralizer_W5 :
 theorem ThCyc.theta_mem_A {r : G} (hr : r ∈ Bp A t) : theta t r ∈ A := by
   have hA : A ≤ L := le_trans (fun x hx => (W.mem_A_iff x).1 hx |>.1) W.S_le
   have hrt : r * t * r⁻¹ ∈ W5 A t :=
-    (mem_normalizer_iff.1 hr.2 t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hr.2 t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   rcases (H.mem_W5_iff hA).1 hrt with h | ⟨a', ha', h⟩
   · exfalso
     apply H.not_conj_mem r⁻¹
@@ -160,7 +135,7 @@ theorem ThCyc.theta_eq_one_iff {r : G} (hr : r ∈ Bp A t) :
         _ = (r * a) * t := by rw [hrA a ha]
         _ = r * (a * t) := by rw [mul_assoc]
   · intro hr'
-    have := mem_centralizer_iff.1 hr' t (mem_sup_right (mem_zpowers t))
+    have := mem_centralizer_iff.1 hr' t (Subgroup.mem_sup_right (mem_zpowers t))
     simp only [theta]
     calc r * t * r⁻¹ * t⁻¹ = (r * t) * r⁻¹ * t⁻¹ := rfl
       _ = (t * r) * r⁻¹ * t⁻¹ := by rw [← this]

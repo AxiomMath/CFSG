@@ -12,12 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-private theorem exists_mul_inv_apply_ne {K : Type} [CommGroup K] [Finite K]
-    (hK : ∀ k : K, k ^ 2 = 1) {g : MulAut K} (hg : g ^ 4 = 1) {κ : K} (hκ : g κ = κ)
-    (hcard : 4 ≤ Nat.card (commV (Subgroup.zpowers (g ^ 2)))) :
-    ∃ k : K, g k * g⁻¹ k ≠ 1 ∧ g k * g⁻¹ k ≠ κ :=
-  CFSG.Quasithin.CommVZ4.exists_mul_inv_apply_ne hK hg hκ hcard
-
 structure ClsBase {Q U Z Cq Hs : Subgroup G} {z : G} (_P : PairCtx Q U Z Cq Hs z)
     (U0 : Subgroup G) {K : Type*} [CommGroup K] (β : ↥Hs →* MulAut K) (cls : G → K) :
     Prop where
@@ -81,19 +75,6 @@ private theorem cls_dcomm (D : ClsBase P U0 β cls) (hK : ∀ k : K, k ^ 2 = 1) 
     _ = β r (cls u) * (β r)⁻¹ (cls u) := by rw [← pow_two, hK, one_mul]
 
 end ClsBase
-
-private theorem mem_centralizer_of_commute {Hs V : Subgroup G} {z v r : G}
-    (hz : ∀ h ∈ Hs, h * z = z * h) (hr : r ∈ Hs)
-    (hV : ∀ x ∈ V, x = 1 ∨ x = z ∨ x = v ∨ x = v * z) (hrv : v * r = r * v) :
-    r ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hzr : z * r = r * z := (hz r hr).symm
-  rcases hV x hx with rfl | rfl | rfl | rfl
-  · rw [one_mul, mul_one]
-  · exact hzr
-  · exact hrv
-  · rw [mul_assoc, hzr, ← mul_assoc, hrv, mul_assoc]
 
 private theorem exists_mul_mem_centralizer {Q U Z Cq Hs : Subgroup G} {z : G}
     (P : PairCtx Q U Z Cq Hs z)
@@ -208,7 +189,7 @@ theorem exists_rS1_base {Q U Z Cq Hs : Subgroup G} {z : G} (P : PairCtx Q U Z Cq
     have hcard : 4 ≤ Nat.card (commV (Subgroup.zpowers ((gg : MulAut K) ^ 2))) := by
       rw [card_eq_two_pow hES.sq, hrk]
       norm_num
-    obtain ⟨k₀, hk1, hkκ⟩ := exists_mul_inv_apply_ne hES.sq hg4 hgκ hcard
+    obtain ⟨k₀, hk1, hkκ⟩ := CommVZ4.exists_mul_inv_apply_ne hES.sq hg4 hgκ hcard
     obtain ⟨u₀, hu₀U, hu₀⟩ := D.surj k₀
     have hu₀U' : u₀ ∈ U := D.U0_le hu₀U
     refine ⟨(rH : G), ⟨hrT, hrc⟩, u₀, hu₀U', fun c hc hw => ?_⟩

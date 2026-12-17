@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Coexi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.RowB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Even
 public import CFSG.Sporadic.Fi23.StarKernel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -87,7 +91,7 @@ theorem fi23_cover_facts {H : Type} [Group H] [Finite H] {L K : Subgroup H} {u :
       exact ⟨x.2, congrArg Subtype.val h⟩
   refine ⟨hKeq, ?_, ?_⟩
   · intro M hKM hML
-    have hA := @Hyp.map_centralizer_singleton ↥L J _ (inferInstance) ψ (⟨u, huL⟩ : ↥L)
+    have hA := @lmap_centralizer ↥L J _ (inferInstance) ψ (⟨u, huL⟩ : ↥L)
     rw [← hKL'] at hA
     have hco := isCoatom_centralizer_of_mem hsD
     rcases @eq_or_eq_top_of_isCoatom_map ↥L J _ (inferInstance) ψ (K.subgroupOf L) _ hco hA
@@ -155,7 +159,7 @@ theorem fi23_center_facts {H : Type} [Group H] [Finite H] {L K : Subgroup H} {u 
     have := congrArg Subtype.val hn
     simpa using this.symm
   rw [hln]
-  exact Solomon78.zpow_eq_one_or_self_of_orderOf_eq_two hu2 n
+  exact zpow_eq_one_or_self_of_orderOf_eq_two hu2 n
 
 end CertificatesCenter
 

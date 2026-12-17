@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.CanonicalSection
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -90,11 +91,6 @@ theorem isPerfect_map_subtype (hS : Group.IsPerfect S) : Group.IsPerfect (S.map 
   have : Group.IsPerfect S := hS
   let e : S ≃* S.map H.subtype := Subgroup.equivMapOfInjective S H.subtype H.subtype_injective
   exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-
-theorem relIndex_map_subtype : (S.map H.subtype).relIndex H = S.index := by
-  have h0 : (S.map H.subtype).subgroupOf H = S :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective S
-  rw [Subgroup.relIndex, h0]
 
 theorem perfectCoreOf_of_normal_perfect {p : ℕ} [S.Normal] (hS : Group.IsPerfect S)
     (hidx : Nat.Coprime S.index p) : PerfectCoreOf p H :=

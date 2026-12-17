@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,23 +17,6 @@ open CFSG Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.FooteLit
   CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt {H U : Subgroup G} (hU : IsPGroup 2 U) (hHU : H < U) :
-    ∃ u ∈ U, u ∉ H ∧ u ∈ normalizer (H : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent U := hU.isNilpotent
-  have hlt : H.subgroupOf U < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hHU.ne
-    apply le_antisymm hHU.le
-    intro x hx
-    have h1 : (⟨x, hx⟩ : U) ∈ H.subgroupOf U := htop ▸ mem_top _
-    exact mem_subgroupOf.mp h1
-  obtain ⟨u, hu, hnot⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  exact ⟨u, u.2, fun h => hnot (mem_subgroupOf.mpr h),
-    mem_normalizer_of_subgroupOf hHU.le hu⟩
 
 omit [Finite G] in
 theorem conj_eq_mul_sq_of_inv {y c : G} (hy : y * y = 1) (hc : y * c * y = c⁻¹) :
@@ -131,9 +116,9 @@ theorem isSylowOf_top_of_isolated {t : G} (ht : orderOf t = 2) {P : Subgroup G}
     IsSylowOf 2 P ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hnot
-  obtain ⟨S, hS, hPS⟩ := exists_isSylowOf_ge_of_le (le_top : P ≤ ⊤) hP.isPGroup
+  obtain ⟨S, hS, hPS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : P ≤ ⊤) hP.isPGroup
   have hlt : P < S := lt_of_le_of_ne hPS fun h => hnot (h ▸ hS)
-  obtain ⟨s, hsS, hsP, hsN⟩ := exists_mem_normalizer_not_mem_of_lt hS.isPGroup hlt
+  obtain ⟨s, hsS, hsP, hsN⟩ := exists_mem_normalizer_of_lt hS.isPGroup hlt
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have htP : t ∈ P := Foote47.mem_of_isSylowOf ht2 hP
   have h1 : s * t * s⁻¹ ∈ P := (mem_normalizer_iff.mp hsN t).mp htP
@@ -145,7 +130,7 @@ theorem isSylowOf_top_of_isolated {t : G} (ht : orderOf t = 2) {P : Subgroup G}
   have hp : IsPGroup 2 ↥(P ⊔ zpowers s) :=
     hP.isPGroup.to_sup_of_normal_left' hs2 (zpowers_le.mpr hsN)
   have heq := hP.eq_of_le le_sup_left (sup_le hP.le (zpowers_le.mpr hsC)) hp
-  exact hsP (heq ▸ mem_sup_right (mem_zpowers s))
+  exact hsP (heq ▸ Subgroup.mem_sup_right (mem_zpowers s))
 
 theorem exists_conj_mem_ne [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a) {t : G}
     (ht : orderOf t = 2) {P : Subgroup G} (hP : IsSylowOf 2 P (centralizer ({t} : Set G)))
@@ -213,7 +198,7 @@ theorem exists_conj_mem_ne [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a
       rw [hO, mem_bot] at hk
       rw [hk, mul_one]
       exact mem_centralizer_singleton_iff.mp hc
-    rw [center_eq_bot_of_isSimpleGroup hna, mem_bot] at htZ
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, mem_bot] at htZ
     exact ht1 htZ
 
 end CFSG.ComponentClassification.Foote5

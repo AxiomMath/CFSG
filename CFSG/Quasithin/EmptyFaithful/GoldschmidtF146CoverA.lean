@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.Quasithin.EmptyFaithful.SBc2SzCore
 import CFSG.Quasithin.Vol2.KGNatSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,11 +15,6 @@ open CFSG.Open CFSG.Quasithin
 namespace CFSG.Quasithin.F146Field
 
 namespace Cover
-
-private theorem charP_two_of_card_two_pow {F : Type} [Field F] [Finite F] {m : ℕ}
-    (hF : Nat.card F = 2 ^ m) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card, hF])
 
 noncomputable def slTwoCongr {R S : Type} [CommRing R] [CommRing S] (φ : R ≃+* S) :
     SL(2, R) ≃* SL(2, S) :=
@@ -39,8 +36,8 @@ noncomputable def slTwoEquivGaloisPSL {F : Type} [Field F] [Finite F] {m : ℕ} 
 
 noncomputable def pslTwoEquivSl {F : Type} [Field F] [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ m) :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* SL(2, F) := by
-  have := charP_two_of_card_two_pow hF
-  exact (QuotientGroup.quotientMulEquivOfEq CFSG.Quasithin.Vol2.KGNat.center_SL2_eq_bot).trans
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+  exact (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
     QuotientGroup.quotientBot
 
 end Cover
@@ -69,43 +66,22 @@ theorem isBenderQuot_of_equiv {m : ℕ} {X Y : Type} [Group X] [Group Y] (e : X 
 
 namespace Cover
 
-private theorem isCyclic_sylow_of_mulEquiv {S T : Type*} [Group S] [Group T] [Finite S]
-    (e : S ≃* T) {r : ℕ} [Fact r.Prime] (h : ∀ R : Sylow r T, IsCyclic R) (Q : Sylow r S) :
-    IsCyclic Q := by
-  have hQ := h (Q.mapSurjective (f := e.toMonoidHom) e.surjective)
-  change IsCyclic ((Q : Subgroup S).map e.toMonoidHom) at hQ
-  exact isCyclic_of_surjective
-    ((Q : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).symm.toMonoidHom
-    ((Q : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).symm.surjective
-
-private theorem isCyclic_sylow_of_not_sq_dvd {S : Type*} [Group S] [Finite S] {r : ℕ}
-    [Fact r.Prime] (h : ¬ r ^ 2 ∣ Nat.card S) (Q : Sylow r S) : IsCyclic Q := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp Q.isPGroup
-  have hdvd : r ^ k ∣ Nat.card S := hk ▸ Subgroup.card_subgroup_dvd_card _
-  have hk1 : k ≤ 1 := by
-    by_contra hk2
-    exact h ((pow_dvd_pow r (by omega)).trans hdvd)
-  interval_cases k
-  · have : Subsingleton Q := (Nat.card_eq_one_iff_unique.mp (by rw [hk, pow_zero])).1
-    infer_instance
-  · exact isCyclic_of_prime_card (by rw [hk, pow_one])
-
 theorem isCyclic_sylow_sl_two {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 2 ≤ n)
     (hF : Nat.card F = 2 ^ n) {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) (Q : Sylow r SL(2, F)) :
     IsCyclic Q := by
-  refine isCyclic_sylow_of_mulEquiv (slTwoCongr (ringEquivGalois (by omega) hF)) ?_ Q
+  refine RankThree.SubgroupLists.isCyclic_sylow_of_mulEquiv (slTwoCongr (ringEquivGalois (by omega) hF)) ?_ Q
   clear Q
   intro Q
   rcases Nat.lt_or_ge n 3 with h3 | h3
   · obtain rfl : n = 2 := by omega
-    refine isCyclic_sylow_of_not_sq_dvd ?_ Q
+    refine SectionRank.sylow_isCyclic_of_not_sq_dvd ?_ Q
     rw [card_sl_two_gf2 2 (by norm_num), show 2 ^ 2 * (4 ^ 2 - 1) = 60 by norm_num]
     intro hdvd
     have hle : r ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
     have hr7 : r ≤ 7 := by nlinarith
     have := hr.out.two_le
     interval_cases r <;> omega
-  · refine isCyclic_sylow_of_mulEquiv (pslTwoGf2EquivSl n).symm (fun R => ?_) Q
+  · refine RankThree.SubgroupLists.isCyclic_sylow_of_mulEquiv (pslTwoGf2EquivSl n).symm (fun R => ?_) Q
     have h7 : 7 ≤ Nat.card (GaloisField 2 n) := by
       rw [GaloisField.card 2 n (by omega)]
       calc 7 ≤ 2 ^ 3 := by norm_num
@@ -115,15 +91,6 @@ theorem isCyclic_sylow_sl_two {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 2 
     rw [GaloisField.card 2 n (by omega)]
     exact Nat.Coprime.pow_right n ((Nat.Prime.coprime_iff_not_dvd hr.out).2 fun hd => hr2
       ((Nat.prime_dvd_prime_iff_eq hr.out Nat.prime_two).1 hd))
-
-private theorem odd_card_of_forall_odd_orderOf {A : Type*} [Group A] [Finite A]
-    (h : ∀ x : A, Odd (orderOf x)) : Odd (Nat.card A) := by
-  by_contra hne
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hne))
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
 
 theorem odd_card_ker {Kb Ks : Type*} [Group Kb] [Finite Kb] [Group Ks] (π : Kb →* Ks)
     (ho : ∀ x ∈ π.ker, Odd (orderOf x)) : Odd (Nat.card π.ker) :=

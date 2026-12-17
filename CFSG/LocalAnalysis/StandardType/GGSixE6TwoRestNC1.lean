@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoJEq
 public import CFSG.LinearAlgebra.RootGroupSL.NoOuter
 public import CFSG.LinearAlgebra.RootGroupSL.FpfNoCentral
+import CFSG.Shared.LocalAnalysis.StandardType.GGSixE6TwoJEq
 
 public section
 
@@ -17,25 +18,12 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
 private noncomputable instance e6n1_alg : Algebra F2 F4 :=
   ((algebraMap (ZMod 2) F4).comp (GaloisField.equivZmodP (p := 2)).toRingHom).toAlgebra
 
-private theorem e6n1_f2_cases (a : F2) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card F2 = 2 := by simpa using GaloisField.card 2 1 (by norm_num)
-  by_cases hz : a = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq a hz).trans (huniq 1 one_ne_zero).symm)
-
-private theorem e6n1_f4Eps_sq : f4Eps (f4Omega ^ 2) = !![1, 1; 1, 0] := by
-  rw [map_pow, f4Eps_omega]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, pow_two, CharTwo.add_self_eq_zero]
-
 private noncomputable def e6n1_f4CoordLin : F4 →ₗ[F2] (Fin 2 → F2) where
   toFun a := fun j => f4Eps a j 0
   map_add' a b := by ext j; simp [map_add]
   map_smul' c a := by
     ext j
-    rcases e6n1_f2_cases c with rfl | rfl <;> simp
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl <;> simp
 
 private theorem e6n1_f4Coord_inj : Function.Injective e6n1_f4CoordLin := by
   intro a b h
@@ -43,12 +31,12 @@ private theorem e6n1_f4Coord_inj : Function.Injective e6n1_f4CoordLin := by
   have h1 : f4Eps a 1 0 = f4Eps b 1 0 := congrFun h 1
   rcases f4_cases a with rfl | rfl | rfl | rfl <;>
     rcases f4_cases b with rfl | rfl | rfl | rfl <;>
-    simp_all [f4Eps_omega, e6n1_f4Eps_sq]
+    simp_all [f4Eps_omega, GGHalf.f4Eps_omega_sq]
 
 private theorem e6n1_f4Coord_surj : Function.Surjective e6n1_f4CoordLin := by
   intro y
-  rcases e6n1_f2_cases (y 0) with h0 | h0 <;>
-    rcases e6n1_f2_cases (y 1) with h1 | h1
+  rcases GGHalf.f2_eq_zero_or_one (y 0) with h0 | h0 <;>
+    rcases GGHalf.f2_eq_zero_or_one (y 1) with h1 | h1
   · refine ⟨0, ?_⟩
     ext j; fin_cases j <;> simp [e6n1_f4CoordLin, h0, h1]
   · refine ⟨f4Omega, ?_⟩
@@ -56,7 +44,7 @@ private theorem e6n1_f4Coord_surj : Function.Surjective e6n1_f4CoordLin := by
   · refine ⟨1, ?_⟩
     ext j; fin_cases j <;> simp [e6n1_f4CoordLin, h0, h1]
   · refine ⟨f4Omega ^ 2, ?_⟩
-    ext j; fin_cases j <;> simp [e6n1_f4CoordLin, h0, h1, e6n1_f4Eps_sq]
+    ext j; fin_cases j <;> simp [e6n1_f4CoordLin, h0, h1, GGHalf.f4Eps_omega_sq]
 
 private noncomputable def e6n1_f4Equiv : F4 ≃ₗ[F2] (Fin 2 → F2) :=
   LinearEquiv.ofBijective e6n1_f4CoordLin ⟨e6n1_f4Coord_inj, e6n1_f4Coord_surj⟩
@@ -92,7 +80,7 @@ private noncomputable def e6n1_Llin : DSpace F4 (Fin 2 → F2) →ₗ[F2] (Fin 3
     ext p
     obtain ⟨k, j⟩ := p
     rw [Pi.smul_apply, e6n1_Lfun_apply_pair, e6n1_Lfun_apply_pair]
-    fin_cases k <;> rcases e6n1_f2_cases c with rfl | rfl <;> simp
+    fin_cases k <;> rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl <;> simp
 
 private lemma e6n1_Llin_apply_pair (v : DSpace F4 (Fin 2 → F2)) (k : Fin 3) (j : Fin 2) :
     e6n1_Llin v (k, j) =
@@ -230,8 +218,7 @@ private lemma e6n1_toMat_rootElt (t : F4) :
   rw [show ((SpecialLinearGroup.congr_linearEquiv e6n1_L) (rootElt F2 (Fin 2 → F2) t)) u
       = e6n1_L (rootEquiv F2 (Fin 2 → F2) t (e6n1_L.symm u)) from by
     rw [SpecialLinearGroup.congr_linearEquiv_apply_apply]; rfl]
-  simp only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply']
-  rw [Matrix.mulVecLin_apply]
+  simp only [Matrix.SpecialLinearGroup.toLin'_apply]
   simpa using e6n1_L_rootEquiv t (e6n1_L.symm u)
 
 private noncomputable def e6n1_toMatFin6 :
@@ -282,11 +269,6 @@ private theorem e6n1_rootInner :
     QK F2 F4 (Fin 2 → F2) ⊔ Subgroup.center (SpecialLinearGroup F2 (DSpace F4 (Fin 2 → F2))))
     (hymod' h hh)
 
-private lemma e6n1_f4Omega_sq_eq : f4Omega ^ 2 = f4Omega + 1 := by
-  have h : f4Omega ^ 2 + (f4Omega + 1) = 0 := by rw [← add_assoc]; exact f4Omega_sq
-  have h2 : f4Omega ^ 2 = -(f4Omega + 1) := add_eq_zero_iff_eq_neg.mp h
-  rw [h2, neg_add, CharTwo.neg_eq, CharTwo.neg_eq]
-
 private noncomputable def e6n1_Rmat : Subgroup (Matrix.SpecialLinearGroup (Fin 6) F2) :=
   Subgroup.closure {resSL 3 (Matrix.SpecialLinearGroup.transvection
       (by decide : (0 : Fin 3) ≠ 2) (1 : F4)),
@@ -301,7 +283,7 @@ private lemma e6n1_resSL_transvection_mem_Rmat (t : F4) :
     exact e6n1_Rmat.one_mem
   · exact Subgroup.subset_closure (Or.inl rfl)
   · exact Subgroup.subset_closure (Or.inr rfl)
-  · rw [e6n1_f4Omega_sq_eq, Matrix.SpecialLinearGroup.transvection_add, map_mul]
+  · rw [GGHalf.f4Omega_sq_eq, Matrix.SpecialLinearGroup.transvection_add, map_mul]
     exact e6n1_Rmat.mul_mem (Subgroup.subset_closure (Or.inr rfl))
       (Subgroup.subset_closure (Or.inl rfl))
 
@@ -357,128 +339,6 @@ private lemma e6n1_map_rootSL :
         exact rootElt_mem_rootSL f4Omega
     exact (e6n1_mem_rootSL_iff (e6n1_toMatFin6.symm g)).mp (hle hg)
 
-private lemma e6n1_blk_eq_blk_iff {k l : Fin 3} {j j' : Fin 2} :
-    blk k j = blk l j' ↔ k = l ∧ j = j' := by
-  constructor
-  · intro h
-    have hv : 2 * (k : ℕ) + (j : ℕ) = 2 * (l : ℕ) + (j' : ℕ) := by
-      simpa [blk] using congrArg Fin.val h
-    constructor
-    · apply Fin.ext; omega
-    · apply Fin.ext; omega
-  · rintro ⟨rfl, rfl⟩; rfl
-
-private lemma e6n1_blk_ne_of_ne {k l : Fin 3} (h : k ≠ l) (j : Fin 2) :
-    blk k j ≠ blk l j := fun hh => h (e6n1_blk_eq_blk_iff.mp hh).1
-
-private lemma e6n1_blk_ne_of_ne' {k l : Fin 3} (h : k ≠ l) (j j' : Fin 2) :
-    blk k j ≠ blk l j' := fun hh => h (e6n1_blk_eq_blk_iff.mp hh).1
-
-private lemma e6n1_finProdFinEquiv_blk (k : Fin 3) (j : Fin 2) :
-    finProdFinEquiv (k, j) = blk k j := by
-  apply Fin.ext
-  rw [finProdFinEquiv_apply_val]
-  show (j : ℕ) + 2 * (k : ℕ) = 2 * (k : ℕ) + (j : ℕ)
-  omega
-
-private lemma e6n1_resMat_single (k l : Fin 3) (c : F4) :
-    resMat 3 (Matrix.single k l c) =
-      Matrix.single (blk k 0) (blk l 0) (f4Eps c 0 0) +
-      Matrix.single (blk k 0) (blk l 1) (f4Eps c 0 1) +
-      Matrix.single (blk k 1) (blk l 0) (f4Eps c 1 0) +
-      Matrix.single (blk k 1) (blk l 1) (f4Eps c 1 1) := by
-  ext r s
-  obtain ⟨⟨i, j⟩, rfl⟩ := (finProdFinEquiv (m := 3) (n := 2)).surjective r
-  obtain ⟨⟨i', j'⟩, rfl⟩ := (finProdFinEquiv (m := 3) (n := 2)).surjective s
-  rw [resMat_apply]
-  simp only [Matrix.add_apply, Matrix.single_apply, e6n1_finProdFinEquiv_blk,
-    e6n1_blk_eq_blk_iff]
-  by_cases hk : k = i <;> by_cases hl : l = i'
-  · fin_cases j <;> fin_cases j' <;> simp [hk, hl]
-  · simp [hk, hl]
-  · simp [hk, hl]
-  · simp [hk, hl]
-
-private lemma e6n1_resMat_single_one (k l : Fin 3) :
-    resMat 3 (Matrix.single k l (1 : F4)) =
-      Matrix.single (blk k 0) (blk l 0) (1 : F2) +
-      Matrix.single (blk k 1) (blk l 1) (1 : F2) := by
-  rw [e6n1_resMat_single, map_one]
-  have h01 : (1 : Matrix (Fin 2) (Fin 2) F2) 0 1 = 0 := by
-    rw [Matrix.one_apply]; exact ite_eq_right (by decide)
-  have h10 : (1 : Matrix (Fin 2) (Fin 2) F2) 1 0 = 0 := by
-    rw [Matrix.one_apply]; exact ite_eq_right (by decide)
-  have h00 : (1 : Matrix (Fin 2) (Fin 2) F2) 0 0 = 1 := by
-    rw [Matrix.one_apply]; exact ite_eq_left rfl
-  have h11 : (1 : Matrix (Fin 2) (Fin 2) F2) 1 1 = 1 := by
-    rw [Matrix.one_apply]; exact ite_eq_left rfl
-  rw [h00, h01, h10, h11, Matrix.single_zero, Matrix.single_zero]
-  abel
-
-private lemma e6n1_resMat_single_omega (k l : Fin 3) :
-    resMat 3 (Matrix.single k l f4Omega) =
-      Matrix.single (blk k 0) (blk l 1) (1 : F2) +
-      Matrix.single (blk k 1) (blk l 0) (1 : F2) +
-      Matrix.single (blk k 1) (blk l 1) (1 : F2) := by
-  rw [e6n1_resMat_single, f4Eps_omega]
-  have h00 : (!![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) F2) 0 0 = 0 := by simp
-  have h01 : (!![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) F2) 0 1 = 1 := by simp
-  have h10 : (!![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) F2) 1 0 = 1 := by simp
-  have h11 : (!![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) F2) 1 1 = 1 := by simp
-  rw [h00, h01, h10, h11, Matrix.single_zero]
-  abel
-
-private lemma e6n1_one_add_mul_one_add {A B : Matrix (Fin 6) (Fin 6) F2} (h : A * B = 0) :
-    ((1 : Matrix (Fin 6) (Fin 6) F2) + A) * (1 + B) = 1 + (A + B) := by
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, h, add_zero]
-  abel
-
-private lemma e6n1_one_add_single_mul_three {a b c d e f : Fin 6}
-    (hbc : b ≠ c) (hbe : b ≠ e) (hde : d ≠ e) :
-    ((1 + Matrix.single a b (1 : F2)) * (1 + Matrix.single c d (1 : F2))) *
-        (1 + Matrix.single e f (1 : F2)) =
-      1 + (Matrix.single a b (1 : F2) + Matrix.single c d (1 : F2) +
-        Matrix.single e f (1 : F2)) := by
-  have hAC : Matrix.single a b (1 : F2) * Matrix.single c d (1 : F2) = 0 :=
-    Matrix.single_mul_single_of_ne (1 : F2) a b c hbc (1 : F2)
-  have hAE : Matrix.single a b (1 : F2) * Matrix.single e f (1 : F2) = 0 :=
-    Matrix.single_mul_single_of_ne (1 : F2) a b e hbe (1 : F2)
-  have hCE : Matrix.single c d (1 : F2) * Matrix.single e f (1 : F2) = 0 :=
-    Matrix.single_mul_single_of_ne (1 : F2) c d e hde (1 : F2)
-  have hACE : (Matrix.single a b (1 : F2) + Matrix.single c d (1 : F2)) *
-      Matrix.single e f (1 : F2) = 0 := by
-    rw [Matrix.add_mul, hAE, hCE, add_zero]
-  rw [e6n1_one_add_mul_one_add hAC, e6n1_one_add_mul_one_add hACE]
-
-private theorem e6n1_resSL_transvection_one (k l : Fin 3) (hkl : k ≠ l) :
-    resSL 3 (Matrix.SpecialLinearGroup.transvection hkl (1 : F4)) =
-      Matrix.SpecialLinearGroup.transvection (e6n1_blk_ne_of_ne hkl 0) (1 : F2) *
-        Matrix.SpecialLinearGroup.transvection (e6n1_blk_ne_of_ne hkl 1) (1 : F2) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_resSL,
-      Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
-      Matrix.SpecialLinearGroup.transvection_coe, map_add, map_one, e6n1_resMat_single_one]
-  have hAB : Matrix.single (blk k 0) (blk l 0) (1 : F2) *
-      Matrix.single (blk k 1) (blk l 1) (1 : F2) = 0 :=
-    Matrix.single_mul_single_of_ne (1 : F2) (blk k 0) (blk l 0) (blk k 1)
-      (e6n1_blk_ne_of_ne' hkl.symm 0 1) (1 : F2)
-  rw [e6n1_one_add_mul_one_add hAB]
-
-private theorem e6n1_resSL_transvection_omega (k l : Fin 3) (hkl : k ≠ l) :
-    resSL 3 (Matrix.SpecialLinearGroup.transvection hkl f4Omega) =
-      Matrix.SpecialLinearGroup.transvection (e6n1_blk_ne_of_ne' hkl 0 1) (1 : F2) *
-        Matrix.SpecialLinearGroup.transvection (e6n1_blk_ne_of_ne' hkl 1 0) (1 : F2) *
-        Matrix.SpecialLinearGroup.transvection (e6n1_blk_ne_of_ne hkl 1) (1 : F2) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_resSL,
-      Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
-      Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
-      map_add, map_one, e6n1_resMat_single_omega]
-  exact (e6n1_one_add_single_mul_three (a := blk k 0) (b := blk l 1) (c := blk k 1)
-    (d := blk l 0) (e := blk k 1) (f := blk l 1)
-    (e6n1_blk_ne_of_ne hkl.symm 1) (e6n1_blk_ne_of_ne hkl.symm 1)
-    (e6n1_blk_ne_of_ne' hkl.symm 0 1)).symm
-
 theorem ggRootNorm_rE_lE :
     GGRootNormNoCentral (rE.subgroupOf lE) ∧ GGRootNormInner (rE.subgroupOf lE) := by
   have hT : ∀ (a b : Fin 6) (hab : a ≠ b),
@@ -491,15 +351,15 @@ theorem ggRootNorm_rE_lE :
   have hPhi_one : (E6Pilot.slToAdjointE6 F2) (resSL 3 (Matrix.SpecialLinearGroup.transvection
       (by decide : (0 : Fin 3) ≠ 2) (1 : F4))) = rOne 0 2 := by
     rw [e6n1_resSL_transvection_one 0 2 (by decide), map_mul,
-      hT (blk 0 0) (blk 2 0) (e6n1_blk_ne_of_ne (by decide) 0),
-      hT (blk 0 1) (blk 2 1) (e6n1_blk_ne_of_ne (by decide) 1)]
+      hT (blk 0 0) (blk 2 0) (blk_ne_of_ne (by decide) 0),
+      hT (blk 0 1) (blk 2 1) (blk_ne_of_ne (by decide) 1)]
     rfl
   have hPhi_omega : (E6Pilot.slToAdjointE6 F2) (resSL 3 (Matrix.SpecialLinearGroup.transvection
       (by decide : (0 : Fin 3) ≠ 2) f4Omega)) = rOmega 0 2 := by
     rw [e6n1_resSL_transvection_omega 0 2 (by decide), map_mul, map_mul,
-      hT (blk 0 0) (blk 2 1) (e6n1_blk_ne_of_ne' (by decide) 0 1),
-      hT (blk 0 1) (blk 2 0) (e6n1_blk_ne_of_ne' (by decide) 1 0),
-      hT (blk 0 1) (blk 2 1) (e6n1_blk_ne_of_ne (by decide) 1)]
+      hT (blk 0 0) (blk 2 1) (blk_ne_of_ne' (by decide) 0 1),
+      hT (blk 0 1) (blk 2 0) (blk_ne_of_ne' (by decide) 1 0),
+      hT (blk 0 1) (blk 2 1) (blk_ne_of_ne (by decide) 1)]
     rfl
   have hRmat : e6n1_Rmat.map (E6Pilot.slToAdjointE6 F2) = rE := by
     refine le_antisymm ?_ ?_

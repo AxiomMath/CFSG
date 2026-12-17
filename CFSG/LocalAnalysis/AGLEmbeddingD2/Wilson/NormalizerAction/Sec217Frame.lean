@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217ALe
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217FrameE
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem nonCentral_of_card_centralizer {Q : Type*} [Group Q] [Finite Q]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card Q).factorization 3 = 5 := by
     rw [hQ, show (50232960 : ℕ) = 3 ^ 5 * 206720 by norm_num]
-    exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   have hS : Nat.card S = 243 := by
     rw [Sylow.card_eq_multiplicity, hfac]; norm_num
   have hle : (S : Subgroup Q) ≤ centralizer ({x} : Set Q) := by
@@ -85,7 +86,7 @@ theorem sec217Frame_of (h45 : Sec4.Item4_5) : Sec217Frame (G := G) := by
     exists_F1_of_class hZ3 e hFel hZF hF81
   have hFcube : ∀ x ∈ F, x ^ 3 ∈ Subgroup.center ↥L := by
     intro x hx
-    have := (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.1 hFel).2 _ ⟨x, hx, rfl⟩
+    have := (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hFel).2 _ ⟨x, hx, rfl⟩
     rw [← QuotientGroup.ker_mk' (Subgroup.center ↥L), MonoidHom.mem_ker, map_pow]
     exact this
   have hEF : ∀ a : ↥L, (a : G) ∈ E → a ∈ F := fun a ha => Subgroup.mem_subgroupOf.2 (hEA ha)

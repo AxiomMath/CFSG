@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22ESup
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFAct
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFDefs
+import CFSG.Init.Core
 
 public section
 
@@ -87,8 +88,6 @@ theorem WFFrame.frame_split (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
       _ = (a 0 * a 3) * a 1 * a 2 := by group
       _ = (a 3 * a 0) * a 1 * a 2 := by rw [hc 0 3]
       _ = a 3 * (a 0 * a 1 * a 2) := by group
-
-theorem fin4_other : ∀ i j : Fin 4, i ≠ j → ∃ l : Fin 4, l ≠ i ∧ l ≠ j := by decide +kernel
 
 theorem wfWM_proved (n : ℕ) : WFWM n := by
   intro Y _ _ R S t K K' K₃ u₁ u₂ u₃ K₄ W h M a y hfr i j hij vi hvi hviW vj hvj hvjW k

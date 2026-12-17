@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12b
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,10 +28,6 @@ theorem pv02_one : B5FinS8.pv 0 2 1 = 0 := by
 theorem zmod2_neg_one_ne_zero : (-1 : ZMod 2) ≠ 0 := by
   decide
 
-theorem card_map_mul {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (H : Subgroup X) :
-    Nat.card ↥(H.map f) * Nat.card ↥(f.ker ⊓ H) = Nat.card ↥H := by
-  rw [← Subgroup.relIndex_ker, Subgroup.relIndex_mul_card]
-
 theorem card_images (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36ForSQTKCat)
     {F : Frame126 T L V} {v : G} {Kv S : Subgroup G} (hC : Ctx1262 F v Kv S)
     (hq : CFSG.IsQuasisimple ↥Kv)
@@ -50,7 +47,7 @@ theorem card_images (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36Fo
   have hsub : ∀ H : Subgroup G, H ≤ Kv → Nat.card ↥(H.subgroupOf Kv) = Nat.card ↥H :=
     fun H hHK => Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv
   have hE16 : 16 ≤ Nat.card ↥(((Vv L V v).subgroupOf Kv).map π) := by
-    have h1 := card_map_mul π ((Vv L V v).subgroupOf Kv)
+    have h1 := card_map_mul_card_ker_inf π ((Vv L V v).subgroupOf Kv)
     rw [hsub _ (hVO.trans (hOL.trans hLK)), card_Vv h1222 hH hv hβ] at h1
     have h2 : Nat.card ↥(π.ker ⊓ (Vv L V v).subgroupOf Kv) ≤ 2 := by
       rw [← card_Vv_inf h1222 hH hv hβ]
@@ -95,9 +92,9 @@ theorem card_images (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36Fo
         rw [e]
         exact hw
     exact hle ⟨hz.2, ⟨z, hzc, rfl⟩⟩
-  have hL := card_map_mul π ((Lv L v).subgroupOf Kv)
+  have hL := card_map_mul_card_ker_inf π ((Lv L v).subgroupOf Kv)
   rw [hsub _ hLK, card_Lv h1222 F hH hv hβ, hZO] at hL
-  have hO := card_map_mul π ((pCoreOf 2 (Lv L v)).subgroupOf Kv)
+  have hO := card_map_mul_card_ker_inf π ((pCoreOf 2 (Lv L v)).subgroupOf Kv)
   rw [hsub _ (hOL.trans hLK)] at hO
   have hm : 0 < Nat.card ↥(π.ker ⊓ (pCoreOf 2 (Lv L v)).subgroupOf Kv) := Nat.card_pos
   have hLO : Nat.card ↥(((Lv L v).subgroupOf Kv).map π) =

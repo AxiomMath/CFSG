@@ -13,6 +13,9 @@ public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.ByContra
 public import Mathlib.Tactic.Push
 public import Mathlib.Tactic.NormNum
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,9 +80,6 @@ end Support
 section Combinatorics
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-lemma zmod_three_cases (z : ZMod 3) : z = 0 ∨ z = 1 ∨ z = 2 := by
-  revert z; decide
 
 lemma sum_univ_zmod_three (f : ZMod 3 → ℕ) : (∑ a : ZMod 3, f a) = f 0 + f 1 + f 2 := by
   have h : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
@@ -165,68 +165,68 @@ theorem card_fiber_bounds_zmod3 (x y : ι → ZMod 3)
   have hP1 : 0 < d (1,0) ∨ 0 < d (1,1) ∨ 0 < d (1,2) := by
     obtain ⟨α, hα⟩ := hx_ne
     have ht := pos_of α
-    rcases zmod_three_cases (x α) with hx | hx | hx
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x α) with hx | hx | hx
     · exact absurd hx hα
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · left; rw [hy] at ht; exact ht
       · right; left; rw [hy] at ht; exact ht
       · right; right; rw [hy] at ht; exact ht
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · left; rw [hy, hd20] at ht; exact ht
       · right; right; rw [hy, hd21] at ht; exact ht
       · right; left; rw [hy, hd22] at ht; exact ht
   have hP2 : 0 < d (0,1) ∨ 0 < d (1,1) ∨ 0 < d (1,2) := by
     obtain ⟨α, hα⟩ := hy_ne
     have ht := pos_of α
-    rcases zmod_three_cases (y α) with hy | hy | hy
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
     · exact absurd hy hα
     · rw [hy] at ht
-      rcases zmod_three_cases (x α) with hx | hx | hx
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x α) with hx | hx | hx
       · left; rw [hx] at ht; exact ht
       · right; left; rw [hx] at ht; exact ht
       · right; right; rw [hx, hd21] at ht; exact ht
     · rw [hy] at ht
-      rcases zmod_three_cases (x α) with hx | hx | hx
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x α) with hx | hx | hx
       · left; rw [hx, hd02] at ht; exact ht
       · right; right; rw [hx] at ht; exact ht
       · right; left; rw [hx, hd22] at ht; exact ht
   have hP3 : 0 < d (1,0) ∨ 0 < d (0,1) ∨ 0 < d (1,1) := by
     obtain ⟨α, hα⟩ := hxy_ne
     have ht := pos_of α
-    rcases zmod_three_cases (x α) with hx | hx | hx
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x α) with hx | hx | hx
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · exact absurd (by rw [hx, hy]; decide) hα
       · right; left; rw [hy] at ht; exact ht
       · right; left; rw [hy, hd02] at ht; exact ht
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · left; rw [hy] at ht; exact ht
       · right; right; rw [hy] at ht; exact ht
       · exact absurd (by rw [hx, hy]; decide) hα
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · left; rw [hy, hd20] at ht; exact ht
       · exact absurd (by rw [hx, hy]; decide) hα
       · right; right; rw [hy, hd22] at ht; exact ht
   have hP4 : 0 < d (1,0) ∨ 0 < d (0,1) ∨ 0 < d (1,2) := by
     obtain ⟨α, hα⟩ := hxy2_ne
     have ht := pos_of α
-    rcases zmod_three_cases (x α) with hx | hx | hx
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x α) with hx | hx | hx
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · exact absurd (by rw [hx, hy]; decide) hα
       · right; left; rw [hy] at ht; exact ht
       · right; left; rw [hy, hd02] at ht; exact ht
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · left; rw [hy] at ht; exact ht
       · exact absurd (by rw [hx, hy]; decide) hα
       · right; right; rw [hy] at ht; exact ht
     · rw [hx] at ht
-      rcases zmod_three_cases (y α) with hy | hy | hy
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (y α) with hy | hy | hy
       · left; rw [hy, hd20] at ht; exact ht
       · right; right; rw [hy, hd21] at ht; exact ht
       · exact absurd (by rw [hx, hy]; decide) hα
@@ -248,7 +248,7 @@ theorem card_fiber_bounds_zmod3 (x y : ι → ZMod 3)
     omega
   · intro u v huv
     change 2 * d (u, v) + 2 ≤ Fintype.card ι
-    rcases zmod_three_cases u with hu | hu | hu <;> rcases zmod_three_cases v with hv | hv | hv
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with hu | hu | hu <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with hv | hv | hv
     · rw [hu, hv] at huv; simp at huv
     · rw [hu, hv]; omega
     · rw [hu, hv]; omega
@@ -258,10 +258,6 @@ theorem card_fiber_bounds_zmod3 (x y : ι → ZMod 3)
     · rw [hu, hv]; omega
     · rw [hu, hv]; omega
     · rw [hu, hv]; omega
-
-lemma zeta_pow_val_add {Ω : Type*} [Field Ω] {ζ : Ω} (hζ3 : ζ ^ 3 = 1) (i j : ZMod 3) :
-    ζ ^ (i + j).val = ζ ^ i.val * ζ ^ j.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod (i.val + j.val) hζ3, pow_add]
 
 lemma zeta_pow_val_pow {Ω : Type*} [Field Ω] {ζ : Ω} (hζ3 : ζ ^ 3 = 1) (m : ℕ) (k : ZMod 3) :
     (ζ ^ k.val) ^ m = ζ ^ ((m : ZMod 3) * k).val := by
@@ -311,7 +307,7 @@ lemma zeta_pow_val_injective {Ω : Type*} [Field Ω] {ζ : Ω} (hζ1 : ζ ≠ 1)
   have e1 : ζ ^ (1 : ZMod 3).val = ζ := by rw [show (1 : ZMod 3).val = 1 by decide, pow_one]
   have e2 : ζ ^ (2 : ZMod 3).val = ζ^2 := by rw [show (2 : ZMod 3).val = 2 by decide]
   intro i j hij
-  rcases zmod_three_cases i with hi | hi | hi <;> rcases zmod_three_cases j with hj | hj | hj <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases i with hi | hi | hi <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases j with hj | hj | hj <;>
     rw [hi, hj] at hij ⊢ <;> simp only [e0, e1, e2] at hij
   all_goals (first
     | exact absurd hij h1ζ
@@ -362,7 +358,7 @@ theorem card_fiber_bounds (a b : ι → Ω) (ha : ∀ α, a α ^ 3 = 1) (hb : �
     show ζ ^ (2 : ZMod 3).val = ζ^2
     rw [show (2 : ZMod 3).val = 2 by decide]
   have heinj : Function.Injective e := zeta_pow_val_injective hζ1 hζ2 hζ3
-  have headd : ∀ i j : ZMod 3, e (i + j) = e i * e j := fun i j => zeta_pow_val_add hζ3 i j
+  have headd : ∀ i j : ZMod 3, e (i + j) = e i * e j := fun i j => w_pow_val_add hζ3 i j
   have hepow : ∀ (m : ℕ) (k : ZMod 3), (e k) ^ m = e ((m : ZMod 3) * k) :=
     fun m k => zeta_pow_val_pow hζ3 m k
   have heinv : ∀ k : ZMod 3, (e k)⁻¹ = e (-k) := fun k => zeta_pow_val_inv hζ3 k

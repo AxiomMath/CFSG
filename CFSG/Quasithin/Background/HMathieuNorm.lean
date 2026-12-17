@@ -12,19 +12,14 @@ public import CFSG.Sporadic.Schreier.M24
 public meta import CFSG.Quasithin.Background.HMathieuCent
 public meta import CFSG.Monster.Code.Basis
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2202
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
 public import Certificates.Certificate3157
 public import CFSG.Quasithin.Background.HMathieuNormInputs
-public import Certificates.Certificate7065
 public import Certificates.Certificate7060
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.MathieuAut.Checks7065
 
 public section
 
@@ -55,10 +50,6 @@ theorem normalizer_map_eq {G : Type*} [Group G] [Finite G] {Γ' : Type*} [Group 
       (MulAut.congr (N.equivMapOfInjective ψ hψ).symm).toEquiv
     rw [Nat.card_congr e1, Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv.symm]
     exact hcard
-
-theorem card_mulAut_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (MulAut A) = Nat.card (MulAut B) :=
-  Nat.card_congr (MulAut.congr e).toEquiv
 
 theorem mog22_eq_map_P0 : mog22 = CFSG.Monster.B.TwoA.P0.map AutPerm.subtype := by
   ext σ
@@ -130,7 +121,7 @@ theorem range_rho10_mog22 : (rho10 mog22 mog22_le_mog22plus).range =
 theorem normalizer_rho10_mog22 :
     Subgroup.normalizer ((rho10 mog22 mog22_le_mog22plus).range : Set (MulAut W10)) =
       (rho10 mog22plus le_rfl).range := by
-  have := finite_mulAut W10
+  have := finite_mulAut_of_finite W10
   rw [range_rho10_mog22]
   refine normalizer_map_eq _ rho10_mog22plus_injective _ ?_ ?_
   · rw [← range_rho10_mog22]
@@ -138,7 +129,7 @@ theorem normalizer_rho10_mog22 :
   · rw [card_mulAut_congr ((Subgroup.subgroupOfEquivOfLe mog22_le_mog22plus).trans mog22EquivM22),
       card_mog22plus]
     have h := CFSG.Sporadic.Schreier.m22_mulAut_card
-    rw [CFSG.Sporadic.Schreier.m22_card] at h
+    rw [CFSG.Sporadic.Mathieu.card_M22] at h
     exact h
 
 @[expose] def j23 : Fin 23 → Fin 24 :=
@@ -183,14 +174,6 @@ theorem psi23_b_arr : HasArr (psi23 (List.formPerm [0, 15, 10, 2] * List.formPer
   revert i
   decide
 
-theorem m23_arrs_ok :
-    inAutOK m23AArr = true ∧ inAutOK m23BArr = true :=
-  Certificates.certificate7065
-
-theorem eq_of_hasArr {σ τ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
-    (hτ : HasArr τ a) : σ = τ :=
-  Equiv.ext fun i => Fin.ext ((hσ i).trans (hτ i).symm)
-
 theorem mem_autPerm_of_hasArr {σ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
     (h : inAutOK a = true) : σ ∈ AutPerm := by
   obtain ⟨τ, hτ, hτa⟩ := exists_of_inAutOK h
@@ -204,7 +187,7 @@ theorem card_mog23 : Nat.card mog23 = 10200960 := by
       intro z
       by_cases hz : z = 0
       · exact ⟨1, by rw [hz, one_smul]⟩
-      · obtain ⟨τ, hτ, h0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two z 0 hz
+      · obtain ⟨τ, hτ, h0, -⟩ := Monster.Schur.autPerm_maps_two' z 0 hz
         exact ⟨⟨τ, hτ⟩, h0⟩
     obtain ⟨a, ha⟩ := key x
     obtain ⟨b, hb⟩ := key y
@@ -228,8 +211,8 @@ theorem map_psi23_M23 :
     rw [NativeSporadic.M23, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
     rcases hg with rfl | rfl
-    · exact ⟨mem_autPerm_of_hasArr psi23_a_arr m23_arrs_ok.1, (mem_stab_iff 0 _).2 rfl⟩
-    · exact ⟨mem_autPerm_of_hasArr psi23_b_arr m23_arrs_ok.2, (mem_stab_iff 0 _).2 rfl⟩
+    · exact ⟨mem_autPerm_of_hasArr psi23_a_arr CertificateChecks.KernelMathieuAut.m23ArrsK.1, (mem_stab_iff 0 _).2 rfl⟩
+    · exact ⟨mem_autPerm_of_hasArr psi23_b_arr CertificateChecks.KernelMathieuAut.m23ArrsK.2, (mem_stab_iff 0 _).2 rfl⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [card_mog23, Subgroup.card_map_of_injective psi23_injective,
     CFSG.Sporadic.Schreier.m23_card]
@@ -246,7 +229,7 @@ theorem range_rho11_eq_map_top (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ �
 theorem normalizer_rho11_mog23 :
     Subgroup.normalizer ((rho11 mog23 inf_le_left).range : Set (MulAut W11)) =
       (rho11 mog23 inf_le_left).range := by
-  have := finite_mulAut W11
+  have := finite_mulAut_of_finite W11
   have hcard : Nat.card (MulAut ↥(⊤ : Subgroup ↥mog23)) ≤ Nat.card ↥mog23 := by
     rw [card_mulAut_congr (Subgroup.topEquiv.trans mog23EquivM23)]
     have h := CFSG.Sporadic.Schreier.m23_mulAut_card
@@ -265,11 +248,11 @@ theorem normalizer_rho11_mog23 :
 theorem normalizer_rho11_autPerm :
     Subgroup.normalizer ((rho11 AutPerm le_rfl).range : Set (MulAut W11)) =
       (rho11 AutPerm le_rfl).range := by
-  have := finite_mulAut W11
+  have := finite_mulAut_of_finite W11
   have hcard : Nat.card (MulAut ↥(⊤ : Subgroup ↥AutPerm)) ≤ Nat.card ↥AutPerm := by
     rw [card_mulAut_congr (Subgroup.topEquiv.trans autPermEquivM24')]
     have h := CFSG.Sporadic.Schreier.m24_mulAut_card
-    rw [CFSG.Sporadic.Schreier.m24_card] at h
+    rw [CFSG.Sporadic.Mathieu.card_M24] at h
     rw [card_AutPerm]
     exact h
   have h := normalizer_map_eq (rho11 AutPerm le_rfl) (rho11_injective _ _) ⊤

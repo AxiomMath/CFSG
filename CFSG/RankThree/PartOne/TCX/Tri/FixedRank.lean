@@ -31,11 +31,11 @@ theorem fixedRankT_trialityD4 : FixedRankT .trialityD4 := by
     hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h)
   have hF : FixedFacts p α := tagFixedFacts_trialityD4 T p hp hp5 hLR n f₀ hf₀ hM α hαp hαinn hLRA
     hX α hαp hαinn hLRA ⟨1, hnd1, by simp [(innerAut T).one_mem]⟩
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hm1 : 1 ≤ p * f₀ := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   obtain ⟨K, hKf, hKfin, σ, hK, hσ, ⟨eT⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hm1 hch.2
   have hK3 : Nat.card K = (2 ^ (p * f₀)) ^ 3 := hK
@@ -43,7 +43,7 @@ theorem fixedRankT_trialityD4 : FixedRankT .trialityD4 := by
     rcases hX with h | ⟨ht, -⟩
     · exact h
     · exact absurd ht (by decide)
-  have hch' := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodN
+  have hch' := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodN
   obtain ⟨K', hK'f, hK'fin, σ', hK', hσ', ⟨e'⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf₀ hch'.2
   have hK'3 : Nat.card K' = (2 ^ f₀) ^ 3 := hK'

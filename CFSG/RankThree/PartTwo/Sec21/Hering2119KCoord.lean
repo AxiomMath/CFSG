@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SShareK
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -688,10 +689,6 @@ variable {A Q : Subgroup G} {d a₀ a₁ f₀ f₁ : G} (h : SympBasis A Q d a�
 
 include h
 
-omit [Finite G] h in
-theorem conj_mem {g x : G} (hg : g ∈ Subgroup.normalizer (Q : Set G)) (hx : x ∈ Q) :
-    g * x * g⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
 theorem Mg_apply {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G))
     (hgd : g * d * g⁻¹ ∈ Subgroup.zpowers d) {x : G} (hx : x ∈ Q) :
     Phi d a₀ a₁ f₀ f₁ (g * x * g⁻¹) = (Mg d a₀ a₁ f₀ f₁ g).mulVec (Phi d a₀ a₁ f₀ f₁ x) := by
@@ -700,7 +697,7 @@ theorem Mg_apply {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G))
   · intro x hx y hy
     show Phi d a₀ a₁ f₀ f₁ (g * (x * y) * g⁻¹) = _ + _
     have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this, h.Phi_mul (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg hx) (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg hy)]
+    rw [this, h.Phi_mul (conj_mem_of_mem_normalizer' hg hx) (conj_mem_of_mem_normalizer' hg hy)]
   · intro x hx y hy
     show (Mg d a₀ a₁ f₀ f₁ g).mulVec (Phi d a₀ a₁ f₀ f₁ (x * y)) = _ + _
     rw [h.Phi_mul hx hy, Matrix.mulVec_add]
@@ -733,7 +730,7 @@ theorem Mg_mul {g g' : G} (hg : g ∈ Subgroup.normalizer (Q : Set G))
     · exact h.ha₁Q
     · exact h.hf₀
     · exact h.hf₁
-  have h1 := h.Mg_apply hg hgd (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg' (hb j))
+  have h1 := h.Mg_apply hg hgd (conj_mem_of_mem_normalizer' hg' (hb j))
   have e : g * (g' * ![a₀, a₁, f₀, f₁] j * g'⁻¹) * g⁻¹ =
       g * g' * ![a₀, a₁, f₀, f₁] j * (g * g')⁻¹ := by group
   rw [e] at h1
@@ -799,7 +796,7 @@ theorem Mg_omega {g : G} {m : ℤ} (hg : g ∈ Subgroup.normalizer (Q : Set G))
   have hu := h.Phi_rep u
   have hv := h.Phi_rep v
   rw [← hu, ← hv, ← h.Mg_apply hg hgz (h.rep_mem u), ← h.Mg_apply hg hgz (h.rep_mem v),
-    h.omega4_Phi (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg (h.rep_mem u)) (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg (h.rep_mem v)),
+    h.omega4_Phi (conj_mem_of_mem_normalizer' hg (h.rep_mem u)) (conj_mem_of_mem_normalizer' hg (h.rep_mem v)),
     hC.om_conj hgd (h.rep_mem u) (h.rep_mem v), h.omega4_Phi (h.rep_mem u) (h.rep_mem v)]
 
 theorem Mg_symp {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G)) (hgd : g * d * g⁻¹ = d)
@@ -817,12 +814,5 @@ theorem Mg_mult {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G)) (hgd : g * 
 end SympBasis
 
 end Basis
-
-theorem exists_sylowOf_ge {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P Y : Subgroup G} (hP : IsPGroup p P) (hPY : P ≤ Y) :
-    ∃ S : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p S Y ∧ P ≤ S := by
-  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow hP.comap_subtype
-  refine ⟨(S : Subgroup Y).map Y.subtype, ⟨S, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPY hx⟩, hS hx, rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec21.Hering2119S

@@ -228,3 +228,131 @@ theorem false_of_sec5_steps (h510 : L34Lemma510) (h511 : L34Lemma511)
   exact h511 G L t S T hset u hu hmax (h510 G L t S T hset u hu hmax)
 
 end CFSG.ComponentClassification.GrSLit
+
+end
+
+namespace CFSG.ComponentClassification.TBLit.L34FU
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.GrSLit
+variable {X : Type} [Group X] [Finite X]
+
+public theorem exists_sylowTwoIn_normalized {K T : Subgroup X} (hT : IsPGroup 2 T)
+    (hTK : T ≤ normalizer (K : Set X)) :
+    ∃ P : Subgroup X, IsSylowTwoIn P K ∧ T ≤ normalizer (P : Set X) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hMN : K ⊔ T ≤ normalizer (K : Set X) := sup_le le_normalizer hTK
+  obtain ⟨U, hU⟩ := (hT.comap_subtype (K := K ⊔ T)).exists_le_sylow
+  have hUM : ABGLocalTools.IsSylowOf 2 ((U : Subgroup ↥(K ⊔ T)).map (K ⊔ T).subtype) (K ⊔ T) :=
+    ⟨U, rfl⟩
+  have hTU : T ≤ (U : Subgroup ↥(K ⊔ T)).map (K ⊔ T).subtype := fun t ht =>
+    ⟨⟨t, (le_sup_right : T ≤ K ⊔ T) ht⟩, hU (mem_comap.mpr ht), rfl⟩
+  have hP := hUM.inf_of_le_normalizer (le_sup_left : K ≤ K ⊔ T) hMN
+  obtain ⟨S', hS'⟩ := hP.exists_sylow_eq_subgroupOf
+  refine ⟨_ ⊓ K, ⟨inf_le_right, S', hS'⟩, fun t ht => ?_⟩
+  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer (hTU ht), hTK ht⟩
+
+end CFSG.ComponentClassification.TBLit.L34FU
+
+namespace CFSG.ComponentClassification.GrSLit.GrS4
+open CFSG
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conj_mem_oddIn {C : Subgroup G} {h d : G} (hh : h ∈ C) (hd : d ∈ oddIn C) :
+    h * d * h⁻¹ ∈ oddIn C := by
+  obtain ⟨d', hd', rfl⟩ := hd
+  have hn : (pPrimeCore 2 ↥C).Normal := inferInstance
+  exact ⟨⟨h, hh⟩ * d' * ⟨h, hh⟩⁻¹, hn.conj_mem d' hd' ⟨h, hh⟩, by simp⟩
+
+end CFSG.ComponentClassification.GrSLit.GrS4
+
+namespace CFSG.ComponentClassification.HSFLit.L34Inv
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.GrSLit
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_le_of_isSylowTwoIn {D H Y : Subgroup G} (hD : IsSylowTwoIn D H) (hYH : Y ≤ H)
+    (hY : IsPGroup 2 Y) : Nat.card Y ≤ Nat.card D := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hDH, P, hP⟩ := hD
+  have hY' : IsPGroup 2 (Y.subgroupOf H) := hY.of_equiv (subgroupOfEquivOfLe hYH).symm
+  obtain ⟨Q, hQ⟩ := hY'.exists_le_sylow
+  have h1 : Nat.card Y = Nat.card (Y.subgroupOf H) :=
+    (Nat.card_congr (subgroupOfEquivOfLe hYH).toEquiv).symm
+  have h2 : Nat.card D = Nat.card (P : Subgroup ↥H) := by
+    rw [hP]; exact (Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv).symm
+  rw [h1, h2, Sylow.card_eq_multiplicity P, ← Sylow.card_eq_multiplicity Q]
+  exact Subgroup.card_le_of_le hQ
+
+end CFSG.ComponentClassification.HSFLit.L34Inv
+
+namespace CFSG.ComponentClassification.GrSLit.GrS4
+open CFSG
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem oddIn_le_zStarIn (J : Subgroup G) : oddIn J ≤ zStarIn J := by
+  rintro _ ⟨o, ho, rfl⟩
+  refine ⟨o, ?_, rfl⟩
+  show QuotientGroup.mk' (Open.fusionOddCore ↥J) o ∈ center _
+  have h : Open.fusionOddCore ↥J = pPrimeCore 2 ↥J := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥J
+  have hmk : QuotientGroup.mk' (Open.fusionOddCore ↥J) o = 1 := by
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, h]
+    exact ho
+  rw [hmk]
+  exact one_mem _
+
+end CFSG.ComponentClassification.GrSLit.GrS4
+
+namespace CFSG.ComponentClassification.GrSLit.GrS5
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oddIn_conjugate_eq (K : Subgroup G) (c : G) :
+    oddIn (conjugate K c) = conjugate (oddIn K) c := by
+  have h := pPrimeCore_map_iso 2 (K.equivMapOfInjective (MulAut.conj c⁻¹).toMonoidHom
+    (MulAut.conj c⁻¹).injective)
+  unfold conjugate oddIn
+  rw [← h, map_map, map_map]
+  rfl
+
+end CFSG.ComponentClassification.GrSLit.GrS5
+
+namespace CFSG.ComponentClassification.HarrisLit.C3
+open CFSG
+open Subgroup
+variable {H : Type*} {K : Type*} [Group H] [Group K]
+
+public theorem isElemTwo_map (f : H →* K) {A : Subgroup H} (hA : GrSLit.IsElemTwo A) :
+    GrSLit.IsElemTwo (A.map f) := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    rw [← map_mul, ← map_mul, hA.1 a ha b hb]
+  · rintro _ ⟨a, ha, rfl⟩
+    rw [← map_mul, hA.2 a ha, map_one]
+
+end CFSG.ComponentClassification.HarrisLit.C3
+
+namespace CFSG.ComponentClassification.GrSLit.L34Central
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.ComponentClassification.GrSLit.GrS4.exists_isSylowTwoIn_le' {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup 2 Q) :
+    ∃ S : Subgroup G, IsSylowTwoIn S H ∧ Q ≤ S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hp : IsPGroup 2 (Q.subgroupOf H) := hQ.of_equiv (subgroupOfEquivOfLe hQH).symm
+  obtain ⟨P, hP⟩ := hp.exists_le_sylow
+  refine ⟨(P : Subgroup H).map H.subtype, ⟨map_subtype_le _, P, ?_⟩, ?_⟩
+  · exact (comap_map_eq_self_of_injective H.subtype_injective _).symm
+  · intro q hq
+    exact ⟨⟨q, hQH hq⟩, hP (mem_subgroupOf.mpr hq), rfl⟩
+
+end CFSG.ComponentClassification.GrSLit.L34Central

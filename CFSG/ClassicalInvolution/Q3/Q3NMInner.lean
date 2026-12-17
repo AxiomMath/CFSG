@@ -9,26 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3NM
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Balance CFSG.Assembly.LowTwoRank
 
-theorem center_quotient_center_eq_bot_of_isQuasisimple {X : Type} [Group X]
-    (hX : CFSG.Open.IsQuasisimple X) : Subgroup.center (X ⧸ Subgroup.center X) = ⊥ := by
-  have hs : IsSimpleGroup (X ⧸ Subgroup.center X) := hX.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (X ⧸ Subgroup.center X)) with h1 | h1
-  · exact h1
-  · exfalso
-    have hcomm : ∀ a b : X ⧸ Subgroup.center X, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top a) b).symm
-    have hle : commutator X ≤ Subgroup.center X := by
-      rw [commutator, Subgroup.commutator_le]
-      intro x _ y _
-      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-        commutatorElement_eq_one_iff_mul_comm]
-      exact hcomm _ _
-    have htop : (⊤ : Subgroup X) ≤ Subgroup.center X := hX.1 ▸ hle
-    obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : X ⧸ Subgroup.center X)).mp hs.toNontrivial
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
-
 section Rows
 
 
@@ -70,7 +50,7 @@ theorem centralQuotientData {t : StatedLieTag} {n : ℕ} (hp : Nat.Prime 3) (hFT
     rw [h3]
     exact mul_mem hc (hker h2)
   exact ⟨hXq, hψ', hker', isQuasisimple_of_centralQuotient hKq ψ' hψ' hker',
-    center_quotient_center_eq_bot_of_isQuasisimple hXq⟩
+    LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hXq⟩
 
 theorem autOddFreeInnerTag_of_oddAut {t : StatedLieTag} {n : ℕ}
     (hodd : ∀ (hp : Nat.Prime 3), IsFundTag t → StatedLieAdmissible t n 3 1 →

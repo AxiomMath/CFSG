@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionFusion
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2BLift
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitE7
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -25,8 +29,8 @@ theorem perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit {t : G} {f :
     {X : Subgroup G} (hX : X = (A.map e.symm.toMonoidHom).map L.subtype) {D : Subgroup G}
     (hDe : D = ((e7Levi K).map e.symm.toMonoidHom).map L.subtype) :
     perfectCore (centralizerPerfectCore X ⊓ centralizer ({t} : Set G)) = D := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   obtain ⟨-, -, hAD⟩ := centralizer_nonsplit_E8 hAJ hA hcyc
   have hDperf : ⁅D, D⁆ = D := by
@@ -55,7 +59,7 @@ theorem perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit {t : G} {f :
   have hXD : X ≤ centralizer (D : Set G) := le_centralizer_iff.mp hDH
   have hXX : X ≤ centralizer (X : Set G) := by
     rw [hX]
-    exact F4Pilot.map_map_symm_le_centralizer e (F4Pilot.le_centralizer_self_of_isCyclic hcyc)
+    exact F4Pilot.map_map_symm_le_centralizer e (le_centralizer_self_of_isCyclic hcyc)
   have hXsolv : Group.IsSolvable X := Group.isSolvable_of_comm fun a b =>
     Subtype.ext (mem_centralizer_iff.1 (hXX b.2) a a.2)
   exact perfect_le_of_le_sup (hXD.trans (centralizer_le_normalizer _)) hXsolv hP
@@ -73,8 +77,8 @@ theorem nonempty_adjointGroupE7_mulEquiv_centralizerPerfectCore_nonsplit_two {t 
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ 2 ∧
       Nonempty (adjointGroup .E7 F ≃* centralizerPerfectCore X) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq e
@@ -113,7 +117,7 @@ theorem nonempty_adjointGroupE7_mulEquiv_centralizerPerfectCore_nonsplit_two {t 
     hw.orderOf_eq hKt hw.card_eq e hAJ hA hcyc hX htX hDe
   obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ :=
     exists_mulEquiv_adjointQuotient_of_lieModel (.inr (.inr (.inl rfl))) hov.2.2.1
-  have : CharP F 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hF2 : Nat.card F = 2 ^ 2 := by rw [hF]
   have hF4 : 4 ≤ Nat.card F := by rw [hF2]; norm_num
   set ε : Kb ⧸ center Kb ≃* adjointGroup .E7 F :=
@@ -167,7 +171,7 @@ theorem nonempty_adjointGroupE7_mulEquiv_centralizerPerfectCore_nonsplit_two {t 
     (((e7Levi K).equivMapOfInjective e.symm.toMonoidHom e.symm.injective).trans
       (((e7Levi K).map e.symm.toMonoidHom).equivMapOfInjective L.subtype
         L.subtype_injective)).trans (MulEquiv.subgroupCongr hDe.symm)
-  have hZD : center D = ⊥ := F4Pilot.center_eq_bot_congr eD center_e7Levi_eq_bot
+  have hZD : center D = ⊥ := center_eq_bot_congr eD center_e7Levi_eq_bot
   have hXD : L ⊓ centralizer (X : Set G) ⊓ centralizer (D : Set G) ≤ X :=
     SeitzQ2.inf_centralizer_le_of_le_sup hLX (le_centralizer_iff.1 hDH) hZD
   have hB : HasBLift Kb := SeitzQ2.hasBLift_of_isPGroup_outer hOutL htC hw.orderOf_eq htL hCN
@@ -204,8 +208,8 @@ theorem exists_normalized_nonsplit_two {t : G} (hw : E8Work L K t 1)
         ((Φ (leviBaseChange ι .high x) : centralizerPerfectCore X) : G) =
           ((e.symm x : L) : G) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hA3 : Nat.card A = 3 := by rw [hA, hK2]
   have hcyc : IsCyclic A := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -251,7 +255,7 @@ theorem exists_normalized_nonsplit_two {t : G} (hw : E8Work L K t 1)
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       (E.normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id _)) := by
     apply map_injective E.subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, F4Pilot.map_eqLocus_normalizerMonoidHom hN, hfixD,
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq hN, hfixD,
       hεrange]
   obtain ⟨ψ', hψ'⟩ := exists_mulEquiv_e7LeviBaseChange_eq ι hσ hfix ψ₀ hθθ ε hεinj hεr
   refine ⟨(MulEquiv.subgroupCongr (E8Neighbour.levi_high K₂)).trans ψ', fun x => ?_⟩

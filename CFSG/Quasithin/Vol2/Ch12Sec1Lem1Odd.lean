@@ -3,6 +3,17 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Ns
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Background.B2FactorizationBaumannVar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -15,27 +26,6 @@ namespace Sec1211Ns
 
 variable {G : Type} [Group G]
 
-theorem centralizer_zpowers_eq (v : G) :
-    Subgroup.centralizer (Subgroup.zpowers v : Set G) = Subgroup.centralizer ({v} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact h x (Subgroup.mem_zpowers x)
-  · intro h x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hv : Commute v g := h v (Set.mem_singleton v)
-    exact (Commute.zpow_left hv k).eq
-
-theorem zpow_eq_one_or_self {v : G} (hv : v ^ 2 = 1) (k : ℤ) : v ^ k = 1 ∨ v ^ k = v := by
-  obtain ⟨j, hj | hj⟩ := Int.even_or_odd' k
-  · left
-    rw [hj, _root_.zpow_mul, zpow_ofNat, hv, _root_.one_zpow]
-  · right
-    rw [hj, _root_.zpow_add, _root_.zpow_mul, zpow_ofNat, hv, _root_.one_zpow, one_mul, zpow_one]
-
 theorem exists_perp_perp {n : ℕ} (hn : 3 ≤ n) (x₀ x : Fin n → ZMod 2) :
     ∃ y : Fin n → ZMod 2, y ≠ 0 ∧ x₀ ⬝ᵥ y = 0 ∧ x ⬝ᵥ y = 0 := by
   classical
@@ -46,21 +36,9 @@ theorem exists_perp_perp {n : ℕ} (hn : 3 ≤ n) (x₀ x : Fin n → ZMod 2) :
   obtain ⟨y, y', hne, hyy⟩ := Fintype.exists_ne_map_eq_of_card_lt
     (fun y : Fin n → ZMod 2 => (x₀ ⬝ᵥ y, x ⬝ᵥ y)) hcard
   simp only [Prod.mk.injEq] at hyy
-  refine ⟨y + y', fun h => hne (VecStab.eq_of_add_eq_zero h), ?_, ?_⟩
+  refine ⟨y + y', fun h => hne (vec_eq_of_add_eq_zero h), ?_, ?_⟩
   · rw [dotProduct_add, hyy.1, CharTwo.add_self_eq_zero]
   · rw [dotProduct_add, hyy.2, CharTwo.add_self_eq_zero]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {l : G} (hA : l ∈ Subgroup.normalizer (A : Set G))
-    (hB : l ∈ Subgroup.normalizer (B : Set G)) :
-    l ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hA' : A.map (MulAut.conj l).toMonoidHom = A :=
-    KGH91.map_conj_eq_iff.mpr fun a => Subgroup.mem_normalizer_iff.mp hA a
-  have hB' : B.map (MulAut.conj l).toMonoidHom = B :=
-    KGH91.map_conj_eq_iff.mpr fun a => Subgroup.mem_normalizer_iff.mp hB a
-  have h := Subgroup.map_sup A B (MulAut.conj l).toMonoidHom
-  rw [hA', hB'] at h
-  rw [Subgroup.mem_normalizer_iff]
-  exact KGH91.map_conj_eq_iff.mp h
 
 namespace Setting
 
@@ -132,7 +110,7 @@ theorem pairing_eq_zero {v₁ c : G}
     have haV := S.le₁ (hKV ha)
     refine ⟨Sec1215.le_of_hyp121 S.hyp S.hTL haV, ?_⟩
     exact S.hyp.norm₁.trans le_rfl |> fun _ =>
-      Sec121Swap.mem_normalizer_of_conj_mem fun b hb => by
+      mem_normalizer_of_forall_conj_mem fun b hb => by
         rw [S.comm haV (S.le₁ hb), mul_inv_cancel_right]
         exact hb
   have hTK : T ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (K : Set G) := by
@@ -150,7 +128,7 @@ theorem pairing_eq_zero {v₁ c : G}
         exact ha1 (by
           calc a = t⁻¹ * (t * a * t⁻¹) * t := by group
             _ = 1 := by rw [h3]; group)
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have haV : a ∈ V₁ := hKV ha
     have htaV : t * a * t⁻¹ ∈ V₁ := (Subgroup.mem_normalizer_iff.mp ht.2 a).mp haV
     refine (hK _ htaV).mpr ?_
@@ -159,13 +137,13 @@ theorem pairing_eq_zero {v₁ c : G}
     show KGH91.pairing S.C₁ S.C₂ (t * a * t⁻¹) c = 0
     rw [h1]
     exact (hK a haV).mp ha
-  obtain ⟨a, haK, ha1, haC⟩ := Sec1215.exists_ne_one_mem_centralizer hT₁2 hKT hTK hK1
+  obtain ⟨a, haK, ha1, haC⟩ := exists_ne_one_mem_centralizer hT₁2 hKT hTK hK1
   have hav : a ∈ Subgroup.zpowers v₁ := by
     rw [← hv₁]
     exact ⟨hKV haK, haC⟩
   have hv₁2 : v₁ ^ 2 = 1 := S.hVe.2 v₁ (S.le₁ hv₁V)
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hav
-  rcases zpow_eq_one_or_self hv₁2 k with h | h
+  rcases rankBound_zpow_cases hv₁2 k with h | h
   · exact absurd h ha1
   · have h1 := (hK _ (hKV haK)).mp haK
     rwa [h] at h1
@@ -175,7 +153,7 @@ theorem exists_z₀ : ∃ z₀ ∈ V, z₀ ∈ Subgroup.centralizer (T : Set G) 
   have := S.hVe.1
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := S.hTL.trans S.le_normalizer
   have hV1 : V ≠ ⊥ := fun h => S.a₀_ne (Subgroup.mem_bot.mp (h ▸ S.le₁ S.ha₀))
-  obtain ⟨z₀, hz₀V, hz₀1, hz₀c⟩ := Sec1215.exists_ne_one_mem_centralizer S.hyp.sylow.1
+  obtain ⟨z₀, hz₀V, hz₀1, hz₀c⟩ := exists_ne_one_mem_centralizer S.hyp.sylow.1
     (Sec1215.le_of_hyp121 S.hyp S.hTL) hTV hV1
   obtain ⟨a, ha, c, hc, rfl⟩ := S.exists_decomp hz₀V
   have hfix : ∀ t ∈ T, t * (a * c) * t⁻¹ = a * c := fun t ht => by
@@ -227,7 +205,7 @@ theorem exists_z₀ : ∃ z₀ ∈ V, z₀ ∈ Subgroup.centralizer (T : Set G) 
   have hav₁ : a = v₁ := by
     have hv₁2 : v₁ ^ 2 = 1 := S.hVe.2 v₁ (S.le₁ hv₁V)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hav
-    rcases zpow_eq_one_or_self hv₁2 k with h | h
+    rcases rankBound_zpow_cases hv₁2 k with h | h
     · exact absurd h ha1
     · exact h
   have hsing : KGH91.pairing S.C₁ S.C₂ a c = 0 := by
@@ -283,14 +261,14 @@ theorem charTwo_inf {u : G} (hu : u ∈ V) (hu1 : u ≠ 1) (huU : ¬ (u ∈ V₁
     exact S.comm S.v_mem hu
   have h := CharTwo.inf_centralizer (S.charTwo_centralizer hu hu1 huU hus) hle
     S.isPGroup_zpowers_v
-  rwa [centralizer_zpowers_eq] at h
+  rwa [centralizer_zpowers'] at h
 
 theorem zpowers_le_pCoreOf :
     Subgroup.zpowers (a₀ * c₀) ≤ pCoreOf 2 (Subgroup.centralizer ({a₀ * c₀} : Set G)) := by
   refine le_pCoreOf_of_le_normalizer ?_ ?_ S.isPGroup_zpowers_v
   · rw [Subgroup.zpowers_le]
     exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  · rw [← I4.normalizer_zpowers_eq_centralizer S.orderOf_v]
+  · rw [← CFSG.normalizer_zpowers_eq_centralizer S.orderOf_v]
 
 theorem pCoreOf_ne_bot : pCoreOf 2 (Subgroup.centralizer ({a₀ * c₀} : Set G)) ≠ ⊥ := by
   intro h
@@ -300,9 +278,9 @@ theorem pCoreOf_ne_bot : pCoreOf 2 (Subgroup.centralizer ({a₀ * c₀} : Set G)
 
 theorem lv_le_normalizer_W :
     Sec1216Lv.lv L (a₀ * c₀) ≤ Subgroup.normalizer ((S.W₁ ⊔ S.W₂ : Subgroup G) : Set G) :=
-  fun _ hl => mem_normalizer_sup
-    (Sec121Swap.mem_normalizer_of_conj_mem fun _ ha => S.lv_conj_mem_W₁ hl ha)
-    (Sec121Swap.mem_normalizer_of_conj_mem fun _ hc => S.lv_conj_mem_W₂ hl hc)
+  fun _ hl => mem_normalizer_sup_of_mem
+    (mem_normalizer_of_forall_conj_mem fun _ ha => S.lv_conj_mem_W₁ hl ha)
+    (mem_normalizer_of_forall_conj_mem fun _ hc => S.lv_conj_mem_W₂ hl hc)
 
 theorem commutator_eq :
     ⁅S.W₁ ⊔ S.W₂, Sec1216Lv.lv L (a₀ * c₀)⁆ = S.W₁ ⊔ S.W₂ := by
@@ -329,7 +307,7 @@ theorem oddCoreIn_eq_bot : oddCoreIn (Subgroup.centralizer ({a₀ * c₀} : Set 
   have hWH : S.W₁ ⊔ S.W₂ ≤ H := fun x hx => by
     rw [hH, Subgroup.mem_centralizer_singleton_iff]
     exact S.comm (S.W_le_V hx) S.v_mem
-  have hWe : IsElemAbelian 2 (S.W₁ ⊔ S.W₂) := Sec1216Gen.isElemAbelian_of_le S.hVe S.W_le_V
+  have hWe : IsElemAbelian 2 (S.W₁ ⊔ S.W₂) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le S.hVe S.W_le_V
   have hW2 : IsPGroup 2 ↥(S.W₁ ⊔ S.W₂) := fun x =>
     ⟨1, Subtype.ext (by simpa using hWe.2 x x.2)⟩
   have hVO := a126_one (Sec1216Lv.lv_le_centralizer L (a₀ * c₀))
@@ -342,8 +320,8 @@ theorem oddCoreIn_eq_bot : oddCoreIn (Subgroup.centralizer ({a₀ * c₀} : Set 
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp (hVO huW) y hy
-  exact CharTwo.eq_bot_of_odd_card (S.charTwo_inf huV hu1 huU hus) (le_inf hOu (oddCoreIn_le H))
-    (fun g hg => le_normalizer_oddCoreIn H hg.2) (odd_card_oddCoreIn H)
+  exact CharTwo.eq_bot_of_odd_card (S.charTwo_inf huV hu1 huU hus) (le_inf hOu (E3.oddCoreIn_le H))
+    (fun g hg => E3.le_normalizer_oddCoreIn H hg.2) (odd_card_oddCoreIn H)
 
 theorem not_le_centralizer {u : G} (hu : u ∈ V) (hu1 : u ≠ 1) (huU : ¬ (u ∈ V₁ ∨ u ∈ V₂))
     (hus : ¬ IsNonsingular121 V₁ V₂ (KGH91.pairing S.C₁ S.C₂) u) {K : Subgroup G}

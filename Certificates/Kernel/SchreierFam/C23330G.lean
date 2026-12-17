@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -61,16 +64,8 @@ theorem upermChk {p q : Nat} (h : invK p q = true) : permChk 8330 (U p) = true :
   rw [e1, i1, i2]
   rfl
 
-theorem beq_nbeq (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · simp [Nat.ne_of_beq_eq_false h]
-  · simp [Nat.eq_of_beq_eq_true h]
-
-theorem bne_nbeq (a b : Nat) : (a != b) = !Nat.beq a b := by
-  rw [bne, beq_nbeq]
-
 theorem uget {p i : Nat} (hi : i < 8330) : (U p)[i]! = pg 14 (mask 14) p i :=
-  CFSG.KC.Misc.PairCount.unpack_get hi
+  SporSch.unpack_getT hi
 
 open CFSG.KS.Mathieu (icode)
 
@@ -206,7 +201,7 @@ theorem kF_facts : wordEqK 8330 14 (mask 14) (pidn 8330 14) DW DWI 3 wF1 F1 = tr
 
 theorem letters_S : heLetterArrs.size = 3 ∧ ∀ j < 3, heLetterArrs[j]! = U (LU j) := by
   refine ⟨by simp [heLetterArrs], fun j hj => ?_⟩
-  rw [heLetterArrs, arr_get _ (by simpa using hj)]
+  rw [heLetterArrs, CFSG.toArray_getElem! _ (by simpa using hj)]
   match j, hj with
   | 0, _ => simpa [LU_0] using heGen_eq (k := 0) (by decide)
   | 1, _ => simpa [LU_1] using heGen_eq (k := 1) (by decide)
@@ -214,7 +209,7 @@ theorem letters_S : heLetterArrs.size = 3 ∧ ∀ j < 3, heLetterArrs[j]! = U (L
 
 theorem ab_S : heABArrs.size = 2 ∧ ∀ j < 2, heABArrs[j]! = U (L2 j) := by
   refine ⟨by simp [heABArrs], fun j hj => ?_⟩
-  rw [heABArrs, arr_get _ (by simpa using hj)]
+  rw [heABArrs, CFSG.toArray_getElem! _ (by simpa using hj)]
   match j, hj with
   | 0, _ => simpa [L2_0] using heGen_eq (k := 0) (by decide)
   | 1, _ => simpa [L2_1] using heGen_eq (k := 1) (by decide)
@@ -232,7 +227,7 @@ theorem wc_eq {i : Nat} (hi : i < 2) :
 theorem c_S : heCArrs.size = 2 ∧ ∀ j < 2, heCArrs[j]! = U (CW j) := by
   refine ⟨by rw [heCArrs]; simp only [List.size_toArray, List.length_cons, List.length_nil],
     fun j hj => ?_⟩
-  rw [heCArrs, arr_get _ (by simp only [List.length_cons, List.length_nil]; omega)]
+  rw [heCArrs, CFSG.toArray_getElem! _ (by simp only [List.length_cons, List.length_nil]; omega)]
   match j, hj with
   | 0, _ =>
     rw [List.getElem_cons_zero]
@@ -247,7 +242,7 @@ theorem heD_eq {j : Nat} (hj : j < 3) : heDArr j = U (DW j) :=
 theorem d_S : dArrs.size = 3 ∧ ∀ j < 3, dArrs[j]! = U (DW j) := by
   refine ⟨by rw [dArrs]; simp only [List.size_toArray, List.length_cons, List.length_nil],
     fun j hj => ?_⟩
-  rw [dArrs, arr_get _ (by simp only [List.length_cons, List.length_nil]; omega)]
+  rw [dArrs, CFSG.toArray_getElem! _ (by simp only [List.length_cons, List.length_nil]; omega)]
   match j, hj with
   | 0, _ =>
     rw [List.getElem_cons_zero]
@@ -329,7 +324,7 @@ theorem heGenOuter_23330 : heGenOuterCheck = true := by
       rw [fP_eq, List.all_map, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
       refine forall_congr' fun x => imp_congr_right fun hx => ?_
       rw [Function.comp_apply, stab_eq hk' (cFP x hx)]
-    rw [Bool.and_eq_true, hall, sg_eq hk', uget (by decide), bne_nbeq]
+    rw [Bool.and_eq_true, hall, sg_eq hk', uget (by decide), CFSG.bne_nbeq]
     exact ⟨upermChk hinv, hst⟩
   have l1 : lettersOK 3 wF1 = true := by decide
   have l2 : lettersOK 3 wF2 = true := by decide
@@ -341,7 +336,7 @@ theorem heGenOuter_23330 : heGenOuterCheck = true := by
   have hD0 := cD (j := 0) (by decide)
   rw [heGenOuterCheck, hperm, hstrong, l1, l2, l3, l4, hg0, f1_eq, f2_eq, c_eq, g0_eq, id_eq,
     heD_eq (j := 0) (by decide), heD_eq (j := 2) (by decide), omega0, uget (by decide),
-    uget (by decide), beq_nbeq, bne_nbeq,
+    uget (by decide), CFSG.KC.NatBuckets.beqN, CFSG.bne_nbeq,
     ucomp h1 h1, ucomp h2 h2, ucomp h1 h2, ucomp h2 h1, ucomp h3 h3, ucomp h3 (ucn h3 h3),
     ucomp h3 h1, ucomp h1 h3, ucomp h3 h2, ucomp h2 h3, ucomp h3 hD0, ucomp hD0 h3,
     ueq (ucn h1 h1) hI, ueq h1 hI, ueq (ucn h2 h2) hI, ueq h2 hI, ueq h1 h2,

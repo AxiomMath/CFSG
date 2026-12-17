@@ -77,9 +77,9 @@ theorem decide_cube (σ : P11) : decide (σ ^ 3 = 1) = Nat.beq (powW 11 oC (pkw 
 
 theorem ccL_conj {g σ ρ : P11} (hg : g ∈ HL) (hσ : σ ∈ HL) (hρ : ρ ∈ HL) :
     ccL (g * σ * g⁻¹) (g * ρ * g⁻¹) = ccL σ ρ := by
-  obtain ⟨k, rfl⟩ : ∃ k, ev k = g := ⟨_, ev_mkH g (HL_hp g hg)⟩
-  obtain ⟨u, rfl⟩ : ∃ u, ev u = σ := ⟨_, ev_mkH σ (HL_hp σ hσ)⟩
-  obtain ⟨v, rfl⟩ : ∃ v, ev v = ρ := ⟨_, ev_mkH ρ (HL_hp ρ hρ)⟩
+  obtain ⟨k, rfl⟩ : ∃ k, ev k = g := ⟨_, ev_mkH g (CertificateChecks.Batch5080.hp_of_mem_HL g hg)⟩
+  obtain ⟨u, rfl⟩ : ∃ u, ev u = σ := ⟨_, ev_mkH σ (CertificateChecks.Batch5080.hp_of_mem_HL σ hσ)⟩
+  obtain ⟨v, rfl⟩ : ∃ v, ev v = ρ := ⟨_, ev_mkH ρ (CertificateChecks.Batch5080.hp_of_mem_HL ρ hρ)⟩
   rw [← map_inv, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← ccard_eq, ← ccard_eq,
     CFSG.GH74.GLS.C3.Prop121.Card7.ccard_conj]
 

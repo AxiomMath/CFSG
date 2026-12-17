@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.F132Row2
 public import CFSG.RankThree.PartOne.KLAY.D4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

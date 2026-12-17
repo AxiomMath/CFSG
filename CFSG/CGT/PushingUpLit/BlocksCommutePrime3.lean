@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

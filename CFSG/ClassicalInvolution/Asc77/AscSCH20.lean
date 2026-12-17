@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscSCH18
 public import CFSG.ClassicalInvolution.Asc77.AscSCH08
 public import CFSG.ClassicalInvolution.Asc77.AscSCH07
 public import CFSG.ClassicalInvolution.WeakCT.Blocks
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -83,7 +85,7 @@ theorem factorization_sl4_le_two {q : ℕ} (hq3 : q % 3 = 2) (hq : 2 ≤ q) :
   rw [d2, d3, d4, fac_mul (by positivity) (by positivity), fac_mul (by positivity) (by positivity),
     fac_mul (by positivity) (by positivity), fac_mul n1 n2, fac_mul n1 n3,
     fac_mul n1 (by positivity), fac_mul n2 n4, fac_mul n5 (by positivity), fac_mul n1 n2,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, fac_zero hqn, fac_zero hq1,
+    Nat.factorization_pow, smul_apply, smul_eq_mul, fac_zero hqn, fac_zero hq1,
     fac_zero hq2, fac_zero hq3']
   omega
 
@@ -124,7 +126,7 @@ theorem sl_four_perfect_ker_eq_bot_two [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
       rw [Nat.card_congr (specialLinearGroupEquivStatedSL 4 K).toEquiv, card_statedSL_four]
     rw [hc4]
     refine (factorization_sl4_le_two h3 hq).trans ?_
-    rw [← card_sl2]
+    rw [← card_SL_two_D4]
     exact Nat.mul_le_mul_left 2 ht
 
 theorem statedSL_four_perfect_ker_eq_bot_two [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)

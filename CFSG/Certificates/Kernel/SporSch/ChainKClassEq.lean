@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporSch.ChainKBt
 public import CFSG.Certificates.Kernel.SporSch.ChainKClasses
 public import CFSG.Certificates.Kernel.SporSch.ChainKReps
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -22,7 +24,7 @@ theorem fixN_eq {X : Nat} {x : Equiv.Perm (Fin n)} (pX : PRep n w X x) :
     rw [foldN_eq]
     congr 1
     funext i s
-    rw [Orb.nIf_eq, beq_dec]
+    rw [KC.SlpM.chk_nIf, beq_dec]
     simp
   rw [e]
   have h2 : ∀ l : List Nat, l.Nodup → (∀ i ∈ l, i < n) →
@@ -52,20 +54,6 @@ theorem fixN_eq {X : Nat} {x : Equiv.Perm (Fin n)} (pX : PRep n w X x) :
     refine ⟨j.2, ?_⟩
     rw [pX j, hj]
 
-theorem card_fix_conj (g x : Equiv.Perm (Fin n)) :
-    (Finset.univ.filter fun i : Fin n => (g * x * g⁻¹) i = i).card =
-      (Finset.univ.filter fun i : Fin n => x i = i).card := by
-  refine Finset.card_bij (fun i _ => g⁻¹ i) (fun i hi => ?_) (fun a _ b _ h => g⁻¹.injective h)
-    (fun j hj => ⟨g j, ?_, by simp⟩)
-  · rw [Finset.mem_filter] at hi ⊢
-    refine ⟨Finset.mem_univ _, g.injective ?_⟩
-    have := hi.2
-    simp only [Equiv.Perm.mul_apply] at this
-    simpa using this
-  · rw [Finset.mem_filter] at hj ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
-    simp [hj.2]
-
 theorem not_conj_of_diffK {X Y : Nat} {x y : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32)
     (pX : PRep n w X x) (pY : PRep n w Y y) (h : diffK n w (mask w) X Y = true)
     (g : Equiv.Perm (Fin n)) : y ≠ g * x * g⁻¹ := by
@@ -88,14 +76,6 @@ theorem not_conj_of_diffK {X Y : Nat} {x y : Equiv.Perm (Fin n)} (hn : n < 2 ^ 3
     exact card_fix_conj g (x * x)
   simp only [Equiv.Perm.mul_apply] at hf2
   simp [ho, hf, hf2] at h
-
-theorem foldr_add_range (f : Nat → Nat) : ∀ len init : Nat,
-    (List.range len).foldr (fun i s => s + f i) init = init + ∑ i ∈ Finset.range len, f i
-  | 0, init => by simp
-  | len + 1, init => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_add_range f len,
-      Finset.sum_range_succ]
-    ring
 
 variable {gens : List (Equiv.Perm (Fin n))} {words : List (List Int)} {k : Nat}
   {bv : Vector (Fin n) k} {PS PSI LR TR TRI : Nat → Nat} {kS BP NS CH : Nat}
@@ -304,7 +284,7 @@ theorem classEq_sound' (hk64 : k ≤ 64) {XL CL : List Nat} (hlen : XL.length = 
         N / CL.getD i 1 else 0) len 0).trans (Nat.zero_add _))
       congr 1
       funext i s
-      rw [Orb.nIf_eq, beq_dec]
+      rw [KC.SlpM.chk_nIf, beq_dec]
       by_cases hc : ordC n w (mask w) (XL.getD i 0) = mo
       · simp only [hc, decide_true, ↓reduceIte]
         rfl

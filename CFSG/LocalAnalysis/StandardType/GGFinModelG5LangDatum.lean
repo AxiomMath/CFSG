@@ -14,11 +14,11 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 
 section Datum
 
-private theorem g5_sl2Upper_eq_uSL (c : GGL) : sl2Upper GGL c = uSL c := rfl
+public theorem g5_sl2Upper_eq_uSL (c : GGL) : sl2Upper GGL c = uSL c := rfl
 
-private theorem g5_sl2Lower_eq_vSL (c : GGL) : sl2Lower GGL c = vSL c := rfl
+public theorem g5_sl2Lower_eq_vSL (c : GGL) : sl2Lower GGL c = vSL c := rfl
 
-private theorem g5_map_uSL (f : ℕ) (c : GGL) :
+public theorem g5_map_uSL (f : ℕ) (c : GGL) :
     Matrix.SpecialLinearGroup.map (ggFrobT f) (uSL c) = uSL (c ^ 2 ^ f) := by
   apply Subtype.ext
   show (↑(Matrix.SpecialLinearGroup.map (ggFrobT f) (uSL c)) : Matrix (Fin 2) (Fin 2) GGL) =
@@ -28,7 +28,7 @@ private theorem g5_map_uSL (f : ℕ) (c : GGL) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.map_apply, ggFrobT_apply, uSL]
 
-private theorem g5_map_vSL (f : ℕ) (c : GGL) :
+public theorem g5_map_vSL (f : ℕ) (c : GGL) :
     Matrix.SpecialLinearGroup.map (ggFrobT f) (vSL c) = vSL (c ^ 2 ^ f) := by
   apply Subtype.ext
   show (↑(Matrix.SpecialLinearGroup.map (ggFrobT f) (vSL c)) : Matrix (Fin 2) (Fin 2) GGL) =

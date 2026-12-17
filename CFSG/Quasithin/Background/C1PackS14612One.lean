@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S145Facts
 public import CFSG.Quasithin.Background.D2Misc
 public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.EmptyFaithful.S146G2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -274,7 +277,7 @@ theorem _root_.CFSG.Quasithin.Setting146.p_eq_three_or_five_of_isRedCE (S : Sett
   · intro S' hS'n hS'2 x hx
     have hle : S'.map H.subtype ≤ pCoreOf 2 H := by
       refine le_pCoreOf 2 (Subgroup.map_subtype_le S') ?_ (hS'2.map H.subtype)
-      rw [map_subtype_subgroupOf']
+      rw [map_subtype_subgroupOf_eq]
       exact hS'n
     exact (hker x).mpr (hle ⟨x, hx, rfl⟩)
   · intro x hx
@@ -284,7 +287,7 @@ theorem _root_.CFSG.Quasithin.Setting146.p_eq_three_or_five_of_isRedCE (S : Sett
     have hxPT : (x : G) ∈ PQ ⊔ T := by
       rw [← hred.eq]
       exact x.2
-    obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) hxPT
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) hxPT
     exact ⟨k, Subgroup.mem_subgroupOf.mpr (by simpa using hk)⟩
   · rw [range_rhoH]
     exact h98.lemma_14_5_18_three.1

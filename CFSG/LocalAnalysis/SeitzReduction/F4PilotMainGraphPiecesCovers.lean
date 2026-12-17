@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesLift
 public import CFSG.LieType.Steinberg.CentralExt.SUCentrallyClosed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,14 +30,6 @@ theorem statedSU_exists_section_of_central_two {F : Type} [Field F] [Finite F] [
     (hker ▸ hcen)
   exact ⟨s.comp ψ.symm.toMonoidHom, fun g => ψ.symm.injective (hs (ψ.symm g))⟩
 
-theorem statedScalars_subgroupOf_le_center {n : ℕ} {F : Type} [Field F]
-    (H : Subgroup (GL (Fin n) F)) :
-    (StatedScalars (Fin n) F).subgroupOf H ≤ center H := fun z hz => by
-  have hz' : (z : GL (Fin n) F) ∈ center (GL (Fin n) F) := by
-    have h1 := mem_subgroupOf.1 hz
-    rwa [StatedScalars, ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at h1
-  exact mem_center_iff.2 fun h => Subtype.ext (mem_center_iff.1 hz' h)
-
 end SU
 
 section Neighbour
@@ -60,7 +53,7 @@ theorem exists_su6_cover_neighbourCore {t : G} {f : ℕ} (hw : F4Work L K t f) (
     rcases hS with ⟨-, -, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact h
     all_goals exact absurd h0 (by norm_num)
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (f := 2 * f) (by rw [hF, ← pow_mul,
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow (f := 2 * f) (by rw [hF, ← pow_mul,
     mul_comm])
   set M := StatedSU 6 (2 ^ f) F
   set π : M →* StatedProj M := QuotientGroup.mk' ((StatedScalars (Fin 6) F).subgroupOf M)
@@ -83,7 +76,7 @@ theorem exists_su6_cover_neighbourCore {t : G} {f : ℕ} (hw : F4Work L K t f) (
     have hg₀ : Φ₀ g = 1 := (neighbourCore e N).subtype_injective (by rw [map_one]; exact hg)
     have h1 := hΦ₀ g
     rw [hg₀, map_one, eq_comm, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact statedScalars_subgroupOf_le_center M h1
+    exact HardMathSupport.Solomon.Coordinator.VacAut.scalars_subgroupOf_le_center M h1
 
 end Neighbour
 

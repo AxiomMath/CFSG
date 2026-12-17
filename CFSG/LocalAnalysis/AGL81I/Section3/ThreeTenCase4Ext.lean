@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSmallCards
 public import CFSG.LocalAnalysis.AGL81I.Section3.A5Generation
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneCaseNSQuot
 public import CFSG.RankThree.PartOne.S9.QD32.AutCount
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,14 +17,6 @@ theorem natCard_of_isExtNotation_alternating_five_q8d8_ext {X : Type} [Group X] 
     (hX : IsExtNotation (fun A _ => Nonempty (A ≃* alternatingGroup (Fin 5)))
       (fun B _ => IsQ8D8Type B) X) : Nat.card X = 1920 :=
   natCard_of_isExtNotation_alternating_five_q8d8 hX
-
-theorem natCard_mulAut_alternatingGroup_five :
-    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl
-      (by norm_num))]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 theorem dvd_card_of_isExtNotation_alternating_five_q8d8 {X : Type} [Group X] [Finite X]
     (hX : IsExtNotation (fun A _ => Nonempty (A ≃* alternatingGroup (Fin 5)))
@@ -60,7 +53,7 @@ theorem dvd_card_of_isExtNotation_alternating_five_q8d8 {X : Type} [Group X] [Fi
           obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hMq2
           have h60 : Nat.card (X ⧸ N) = 60 := by
             rw [Nat.card_congr eN.toEquiv]
-            exact natCard_alternatingGroup_fin_five
+            exact card_alternatingGroup_fin_five
           have h3 : 3 ∣ 2 ^ k := by
             rw [← hk, Subgroup.card_top, h60]
             norm_num
@@ -152,7 +145,7 @@ theorem dvd_card_of_isExtNotation_alternating_five_q8d8 {X : Type} [Group X] [Fi
         rfl
   have hαbar_dvd : orderOf αbar ∣ d := orderOf_dvd_iff_pow_eq_one.mpr hαbar_pow
   have hcardAutQuot : Nat.card (MulAut (X ⧸ N)) = 120 := by
-    rw [Nat.card_congr (MulAut.congr eN).toEquiv, natCard_mulAut_alternatingGroup_five]
+    rw [Nat.card_congr (MulAut.congr eN).toEquiv, RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
   have hαbar_120 : orderOf αbar ∣ 120 := by
     have := orderOf_dvd_natCard αbar
     rwa [hcardAutQuot] at this
@@ -269,7 +262,7 @@ theorem normalizer_sup_of_isExtNotation_alternating_five_q8d8_of_le_normalizer
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hNcard]
     have h60 : Nat.card (X ⧸ N) = 60 := by
       rw [Nat.card_congr eN.toEquiv]
-      exact natCard_alternatingGroup_fin_five
+      exact card_alternatingGroup_fin_five
     rw [h60]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩

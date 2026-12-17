@@ -7,6 +7,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNorm
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.GroupTheory.GL52.Basic
 public import CFSG.GroupTheory.SupMulCommutative
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -94,7 +99,7 @@ theorem relIndex_center_le_two_of_maxCardAbelian_not_le [Finite H]
     exact Subgroup.mem_centralizer_iff.mp (hZcent y.2) x (hZleQ x.2)
   have hbS : b ∈ S := hB.1 hbB
   have hbsQ : b⁻¹ * s ∈ Q :=
-    CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hQrel hbS hsS hbQ hsQ
+    inv_mul_mem_of_not_mem hQrel hbS hsS hbQ hsQ
   let q : H := (b⁻¹ * s)⁻¹
   have hqQ : q ∈ Q := Q.inv_mem hbsQ
   have hbq : b = s * q := by
@@ -127,7 +132,7 @@ theorem relIndex_center_le_two_of_maxCardAbelian_not_le [Finite H]
     by_cases hxQ : x ∈ Q
     · exact Subgroup.mem_centralizer_iff.mp hcQcent x hxQ
     · have hxsQ : x⁻¹ * s ∈ Q :=
-        CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hQrel (hB.1 hx) hsS hxQ hsQ
+        inv_mul_mem_of_not_mem hQrel (hB.1 hx) hsS hxQ hsQ
       let qx : H := (x⁻¹ * s)⁻¹
       have hqxQ : qx ∈ Q := Q.inv_mem hxsQ
       have hxq : x = s * qx := by
@@ -519,12 +524,12 @@ theorem thompsonSubgroup_eq_of_commutator_center_ne [Finite H] {A S Q : Subgroup
     exact Subgroup.mem_centralizer_iff.mp (hZcent y.2) x (hZleQ x.2)
   have hZ2 : IsPGroup 2 Z := hS2.to_le (hZleQ.trans hQleS)
   have hAZ : A ≤ Subgroup.normalizer (Z : Set H) :=
-    hAQ.trans (CFSG.normalizer_le_normalizer_image_of_characteristic Q
+    hAQ.trans (normalizer_le_normalizer_map_characteristic Q
       (Subgroup.center ↥Q))
   have hfam_le : ∀ B ∈ ambientMaxCardAbelianFamily S, B ≤ Q := by
     intro B hB
     by_contra hBQ
-    rw [_root_.IsConcreteLE.le_iff] at hBQ
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hBQ
     push Not at hBQ
     obtain ⟨b, hbB, hbQ⟩ := hBQ
     have hCindex :=
@@ -572,9 +577,9 @@ theorem thompsonSubgroup_normal_of_commutator_center_ne [Finite H] {A S Q : Subg
   rw [thompsonSubgroup_eq_of_commutator_center_ne hAodd h3A hS2 hQleS hQrel hAQ
     hsS hsQ hsN hBinv hZ]
   have hJQleX : CFSG.Open.thompsonSubgroup Q ≤ X :=
-    (CFSG.Open.thompsonSubgroup_le_self Q).trans (hQleS.trans hSX)
+    (AGLEmbedding.thompsonSubgroup_le_self Q).trans (hQleS.trans hSX)
   have hXN : X ≤ Subgroup.normalizer (CFSG.Open.thompsonSubgroup Q : Set H) :=
-    hXQ.trans (CFSG.Open.normalizer_le_normalizer_thompsonSubgroup Q)
+    hXQ.trans (AGLEmbedding.normalizer_le_normalizer_thompsonSubgroup Q)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hJQleX).mpr hXN
 
 end CFSG.GroupTheory

@@ -17,9 +17,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.ModCore
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
@@ -28,11 +26,11 @@ import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KE.SLnShape
 import CFSG.RankThree.PartOne.KE.ThreeA1Group
-import Certificates.Certificate10050
 import Certificates.Certificate13660
 import Certificates.Certificate1953
 import Certificates.Certificate1954
 import Certificates.Certificate8117
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -47,56 +45,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp CFSG.StandardType
   CFSG.StandardType.ExcThreeAtTwo
-
-theorem l154d4tp_twoPart_two_pow_mul_odd {k u : ℕ} (hu : Odd u) : twoPart (2 ^ k * u) = 2 ^ k := by
-  unfold twoPart
-  have hu0 : u ≠ 0 := hu.pos.ne'
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hu0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by
-      rintro ⟨c, hc⟩
-      exact (Nat.not_even_iff_odd.2 hu) ⟨c, by omega⟩), add_zero]
-
-theorem l154d4tp_twoPart_mul_odd {m n : ℕ} (hm : Odd m) (hn : n ≠ 0) :
-    twoPart (m * n) = twoPart n := by
-  unfold twoPart
-  rw [Nat.factorization_mul hm.pos.ne' hn, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (by
-      rintro ⟨c, hc⟩
-      exact (Nat.not_even_iff_odd.2 hm) ⟨c, by omega⟩), zero_add]
-
-theorem l154d4tp_odd_card_of_forall_pow {G : Type*} [Group G] [Finite G] {m : ℕ} (hm : Odd m)
-    (h : ∀ x : G, x ^ m = 1) : Odd (Nat.card G) := by
-  by_contra hcon
-  have h2 : 2 ∣ Nat.card G := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hcon)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have h3 : orderOf x ∣ m := orderOf_dvd_of_pow_eq_one (h x)
-  rw [hx] at h3
-  exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h3)
-
-theorem l154d4tp_ncard_eq_two_mul_ncard_posRoots
-    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ)
-    (hfin : Ψ.Finite) : Ψ.ncard = 2 * (posRoots Ψ).ncard := by
-  classical
-  have hu : Ψ = posRoots Ψ ∪ negRoots Ψ := by
-    ext α
-    exact ⟨fun hα => (mem_posRoots_or_mem_negRoots hΨ hα).elim Or.inl Or.inr,
-      fun h => h.elim (fun h => h.1) fun h => ((mem_negRoots_iff hΨ).1 h).1⟩
-  have hdisj : Disjoint (posRoots Ψ) (negRoots Ψ) :=
-    Set.disjoint_left.2 fun α h1 h2 => not_mem_negRoots_of_mem_posRoots h1 h2
-  have himg : negRoots Ψ = (fun α : Fin τ.rank → ℤ => -α) '' posRoots Ψ := by
-    ext α
-    refine ⟨fun h => ⟨-α, h, by simp⟩, ?_⟩
-    rintro ⟨β, hβ, rfl⟩
-    change -(-β) ∈ posRoots Ψ
-    rw [neg_neg]
-    exact hβ
-  have hfp : (posRoots Ψ).Finite := hfin.subset fun α hα => hα.1
-  have hfn : (negRoots Ψ).Finite := by rw [himg]; exact hfp.image _
-  conv_lhs => rw [hu]
-  rw [Set.ncard_union_eq hdisj hfp hfn, himg, Set.ncard_image_of_injective _ neg_injective]
-  ring
 
 theorem l154d4tp_odd_center_of_range {C G : Type*} [Group C] [Group G] [Finite C] (f : C →* G)
     {H : Subgroup G} (hH : f.range = H) (hcomm : commutator C = ⊤)
@@ -178,7 +126,7 @@ theorem l154d4tp_levelS (S : LangSetup τ L p₀) {a : Fin τ.rank → Lˣ}
   rw [horb, pow_one, hq] at hcardK
   have hperf' := hperf ↥(fixSubfield σ) hcardK
   have hN : (posRoots Ψ).ncard = 12 := by
-    have := l154d4tp_ncard_eq_two_mul_ncard_posRoots hΨr hfin
+    have := LangRat.ncard_eq_two_mul_posRoots hΨr hfin
     omega
   obtain ⟨u, hu, hCQ⟩ := exists_odd_ggCQ_componentRootSpan i hs hcardK
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=

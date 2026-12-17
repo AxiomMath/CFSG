@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpA10Leaf
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporAut
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -44,14 +45,14 @@ theorem not_isA10Type_of_comps {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   · obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact SolMax.fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
-    exact key φ (hin t ht2 _ (isComponent_map_mulEquiv φ hcomp))
+    exact key φ (hin t ht2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp))
   · have hfix : Sporadic.Schreier.fixSub σ = fixedSubgroup σ := by
       ext x
       exact Iff.rfl
     let φ := MulEquiv.subgroupCongr hfix.symm
-    exact key φ (hout σ hσσ hout' _ (isComponent_map_mulEquiv φ hcomp))
+    exact key φ (hout σ hσσ hout' _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp))
 
 @[expose] def A10SporClauseFor (s : TauCeti.SporadicName) : Prop :=
   ∀ (S : Type) [Group S] [Finite S] [IsSimpleGroup S], (∃ x y : S, x * y ≠ y * x) →
@@ -71,7 +72,7 @@ theorem a10SporClauseFor_of_comps {s : TauCeti.SporadicName}
   intro S _ _ _ hna ⟨e⟩ σ P h
   exact not_isA10Type_of_comps hna
     (fun σ hσ => oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ)
+      (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ)
     (hin S inferInstance hna ⟨e⟩) (hout S inferInstance hna ⟨e⟩) h
 
 theorem outer_compNotA10_of_forall_inner {s : TauCeti.SporadicName}

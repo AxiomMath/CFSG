@@ -39,7 +39,7 @@ theorem perm_R_of_hyp (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂) {s : G}
 theorem conjSub_sup_of_hyp (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂) {s : G}
     (hs : s ∈ (S : Subgroup G)) : conjSub s (R ⊔ R') = R ⊔ R' := by
   have hne : R ≠ R' := T7ER.ne_of_hyp25 hyp
-  rw [T7F2.conjSub_sup']
+  rw [AschTight.Sec7.conjSub_sup_eq]
   rcases perm_R_of_hyp hyp hs (Or.inl rfl : R = R ∨ R = R') with h | h
   · have h' : conjSub s R' = R' := by
       rcases perm_R_of_hyp hyp hs (Or.inr rfl : R' = R ∨ R' = R') with h' | h'
@@ -75,8 +75,8 @@ theorem z_mem_centralizer_of_hyp (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂
   have hzR : z ∈ R := mem_of_isUniqueInvolution_of_isPGroup hz hyp.hR.2.1 hRsyl.2.1 (by omega)
   have hzR' : z ∈ R' := mem_of_isUniqueInvolution_of_isPGroup hz' hyp.hR'.2.1 hR'syl.2.1 (by omega)
   have hle : R ⊔ R' ≤ Subgroup.centralizer ({z} : Set G) :=
-    sup_le (hyp.hR.2.1.trans (AscP1Nine3.le_centralizer_of_uniqueInvolution hz))
-      (hyp.hR'.2.1.trans (AscP1Nine3.le_centralizer_of_uniqueInvolution hz'))
+    sup_le (hyp.hR.2.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique hz))
+      (hyp.hR'.2.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique hz'))
   refine ⟨hyp.hR.2.2 hzR, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
   have := Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
   exact this

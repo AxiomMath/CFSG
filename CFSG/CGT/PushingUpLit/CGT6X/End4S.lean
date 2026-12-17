@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6X.End4Perm
 public import CFSG.CGT.PushingUpLit.CGT6X.End4Conf
 public import CFSG.CGT.PushingUpLit.CGT6X.End4Irr
 public import CFSG.CGT.PushingUpLit.CGT6X.End3G23
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -298,7 +299,7 @@ theorem a7_typeS_false (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) (hY2 : 
   have hVUC : commV Y ⊔ fixV A = ⊤ := by
     have h1 : commV (CGT6.conjClosure Y G) ≤
         commV Y ⊔ commV (Subgroup.zpowers (x : MulAut V)) := by
-      have := CGT6.commV_sup_le Y (Subgroup.zpowers (x : MulAut V))
+      have := Quasithin.commV_sup_le151c Y (Subgroup.zpowers (x : MulAut V))
       rwa [hgenx] at this
     rw [commV_conjClosure_eq_top hV cfg] at h1
     rw [eq_top_iff]

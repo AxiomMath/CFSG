@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Rad
 public import CFSG.RankThree.PartOne.SEITZ6.G2Tor
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem n1_conj_ordProd (c : ℕ → K) (hc1 : c 1 = 0) :
   have e : ordProd c = xp 0 (c 0) * xp 4 (c 4) * xp 8 (c 8) * xp 3 (c 3) * xp 7 (c 7) := by
     simp only [ordProd, hc1, xp_zero, mul_one]
   rw [e]
-  simp only [conj_mul_eq, weylElement_conj_xp e1 (by norm_num) h0,
+  simp only [aux_conj_mul, weylElement_conj_xp e1 (by norm_num) h0,
     weylElement_conj_xp e1 (by norm_num) h4, weylElement_conj_xp e1 (by norm_num) h8,
     weylElement_conj_xp e1 (by norm_num) h3, weylElement_conj_xp e1 (by norm_num) h7]
   rw [ordProd_mk6]
@@ -88,7 +89,7 @@ theorem torus_conj_ordProd {t : adjointGroup .G2 K} (ht : t ∈ Tg K) :
   refine ⟨m0, m1, m4, m8, m3, m7, fun c => ?_⟩
   rw [ordProd_mk6]
   unfold ordProd
-  simp only [conj_mul_eq, h0, h1, h4, h8, h3, h7]
+  simp only [aux_conj_mul, h0, h1, h4, h8, h3, h7]
 
 omit [CharP K 2] in
 theorem torus_conj_xp10 (a b : Kˣ) (c : K) :

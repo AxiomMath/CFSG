@@ -13,6 +13,12 @@ import CFSG.Quasithin.Background.G2
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -34,14 +40,6 @@ theorem card_center_dvd_card_hopfMultiplier {K X : Type} [Group K] [Group X] [Fi
   have h := Subgroup.card_dvd_of_surjective hs
   rwa [centralQuotientMap_ker e] at h
 
-theorem eq_one_of_odd_of_dvd_two_pow {a k : ℕ} (hodd : Odd a) (h : a ∣ 2 ^ k) : a = 1 :=
-  Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)) h
-
-theorem nonempty_mulEquiv_quotient_center_of_card_eq_one {K : Type} [Group K]
-    (h : Nat.card (Subgroup.center K) = 1) : Nonempty (K ≃* K ⧸ Subgroup.center K) := by
-  have hb : Subgroup.center K = ⊥ := Subgroup.eq_bot_of_card_eq _ h
-  exact ⟨QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hb.symm)⟩
-
 theorem isOrthogonalTwo_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     (h : IsOrthogonalTwo Y') : IsOrthogonalTwo Y := by
   rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩
@@ -51,10 +49,6 @@ theorem isOrthogonalTwo_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y �
 end Generic
 
 section Multiplier
-
-theorem card_multiplicative_zmod (a : ℕ) [NeZero a] :
-    Nat.card (Multiplicative (ZMod a)) = a := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
 
 theorem exceptionalOrders_dvd_two (t : StatedLieTag) (n : ℕ) :
     (exceptionalOrders t n 2 1).1 ∣ 2 ∧ (exceptionalOrders t n 2 1).2 ∣ 2 := by
@@ -77,13 +71,10 @@ theorem card_hopfMultiplier_dvd_four_of_model
       ((genericOrders t n 2 1).1 * (genericOrders t n 2 1).2) *
         ((exceptionalOrders t n 2 1).1 * (exceptionalOrders t n 2 1).2) := by
     rw [← Nat.card_congr (hopfMultiplierEquivGriess X).toEquiv, Nat.card_congr e.toEquiv]
-    simp only [generic, exceptional, Nat.card_prod, card_multiplicative_zmod]
+    simp only [generic, exceptional, Nat.card_prod, f2_card_mult_zmod]
   rw [hcard, hg]
   simpa using Nat.mul_dvd_mul h1 h2
 
-
-theorem genericOrders_POmegaPlus_two (n : ℕ) : genericOrders .POmegaPlus n 2 1 = (1, 1) := by
-  simp [genericOrders]
 
 theorem genericOrders_POmegaMinus_two {n : ℕ} (hn : 1 ≤ n) :
     genericOrders .POmegaMinus n 2 1 = (1, 1) := by
@@ -91,9 +82,6 @@ theorem genericOrders_POmegaMinus_two {n : ℕ} (hn : 1 ≤ n) :
   have h : Nat.Coprime 4 (2 ^ n + 1) := by
     simpa using Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
   simp [genericOrders, h.gcd_eq_one]
-
-theorem genericOrders_PSU_four_two : genericOrders .PSU 4 2 1 = (1, 1) := by
-  simp [genericOrders]
 
 theorem card_hopfMultiplier_dvd_four_of_orthogonal 
     {X : Type} [Group X] [Finite X] [Group.IsPerfect X]
@@ -142,32 +130,32 @@ theorem orthOrTripleA6_of_orthogonal_quotient
   · have hdvd := card_center_dvd_card_hopfMultiplier hperf hperfY (MulEquiv.refl _)
     have h4 := card_hopfMultiplier_dvd_four_of_orthogonal hLie
     have hZ : Nat.card (Subgroup.center ↥Lb) = 1 :=
-      eq_one_of_odd_of_dvd_two_pow (k := 2) hodd (hdvd.trans h4)
-    obtain ⟨b⟩ := nonempty_mulEquiv_quotient_center_of_card_eq_one hZ
+      Quasithin.SBc15.L3.odd_dvd_two_pow (k := 2) hodd (hdvd.trans h4)
+    obtain ⟨b⟩ := nonempty_mulEquiv_centerQuot hZ
     exact Or.inl (isOrthogonalTwo_of_mulEquiv b (Or.inl hLie))
   · have hperfA : Group.IsPerfect (alternatingGroup (Fin n)) :=
       isPerfect_of_quasisimple_quotient hq e
     have hdvd := card_center_dvd_card_hopfMultiplier hperf hperfA e
     rcases hn with rfl | rfl | rfl
     · have hZ : Nat.card (Subgroup.center ↥Lb) = 1 := by
-        refine eq_one_of_odd_of_dvd_two_pow (k := 1) hodd ?_
+        refine Quasithin.SBc15.L3.odd_dvd_two_pow (k := 1) hodd ?_
         rw [(hopfMultiplier_alternatingGroup_five).2] at hdvd
         simpa using hdvd
-      obtain ⟨b⟩ := nonempty_mulEquiv_quotient_center_of_card_eq_one hZ
+      obtain ⟨b⟩ := nonempty_mulEquiv_centerQuot hZ
       exact Or.inl (isOrthogonalTwo_of_mulEquiv b (Or.inr ⟨5, Or.inl rfl, ⟨e⟩⟩))
     · rw [(hopfMultiplier_alternatingGroup_six).2] at hdvd
       have h3 : Nat.card (Subgroup.center ↥Lb) ∣ 3 :=
         (Nat.Coprime.dvd_of_dvd_mul_left (Nat.coprime_two_right.mpr hodd)
           (show Nat.card (Subgroup.center ↥Lb) ∣ 3 * 2 from hdvd))
       rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h1 | h1
-      · obtain ⟨b⟩ := nonempty_mulEquiv_quotient_center_of_card_eq_one h1
+      · obtain ⟨b⟩ := nonempty_mulEquiv_centerQuot h1
         exact Or.inl (isOrthogonalTwo_of_mulEquiv b (Or.inr ⟨6, Or.inr (Or.inl rfl), ⟨e⟩⟩))
       · exact Or.inr ⟨h1, ⟨e⟩⟩
     · have hZ : Nat.card (Subgroup.center ↥Lb) = 1 := by
-        refine eq_one_of_odd_of_dvd_two_pow (k := 1) hodd ?_
+        refine Quasithin.SBc15.L3.odd_dvd_two_pow (k := 1) hodd ?_
         rw [card_hopfMultiplier_alternatingGroup (by norm_num : 8 ≤ 8)] at hdvd
         simpa using hdvd
-      obtain ⟨b⟩ := nonempty_mulEquiv_quotient_center_of_card_eq_one hZ
+      obtain ⟨b⟩ := nonempty_mulEquiv_centerQuot hZ
       exact Or.inl (isOrthogonalTwo_of_mulEquiv b (Or.inr ⟨8, Or.inr (Or.inr rfl), ⟨e⟩⟩))
 
 end Main
@@ -186,14 +174,14 @@ theorem odd_card_center_of_subnormal {Γ : Type} [Group Γ] [Finite Γ] (hO : CF
   have hzo : orderOf (z : ↥Lb) = 2 := by rw [Subgroup.orderOf_coe, hz]
   set P : Subgroup Γ := (Subgroup.zpowers (z : ↥Lb)).map Lb.subtype with hP
   have hPn : (P.subgroupOf Lb).Normal := by
-    rw [hP, CFSG.Quasithin.map_subtype_subgroupOf']
+    rw [hP, map_subtype_subgroupOf_eq]
     exact Subgroup.normal_of_le_center hzc
   have hPs : P.IsSubnormal :=
     Subgroup.IsSubnormal.step _ _ (Subgroup.map_subtype_le _) hs hPn
   have hPp : IsPGroup 2 P := IsPGroup.of_card (n := 1) (by
     rw [hP, Subgroup.card_map_of_injective Lb.subtype_injective, Nat.card_zpowers, hzo, pow_one])
   have htop : CFSG.pCore 2 P = ⊤ := top_unique (le_sSup ⟨Subgroup.normal_top, hPp.of_equiv Subgroup.topEquiv.symm⟩)
-  have h1 := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2) hPs
+  have h1 := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hPs
   rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hO] at h1
   have hzP : ((z : ↥Lb) : Γ) ∈ P := ⟨(z : ↥Lb), Subgroup.mem_zpowers _, rfl⟩
   have h3 : (z : ↥Lb) = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 hzP))
@@ -205,7 +193,7 @@ variable {G : Type} [Group G]
 theorem odd_card_center_barM [Finite G] {X L : Subgroup G} (hL : IsTwoPrimeComponent X L) :
     Odd (Nat.card (Subgroup.center ↥(barM X L))) :=
   odd_card_center_of_subnormal CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
-    (CFSG.Quasithin.A3.subnormal_top_iff.mp hL.component.2.1)
+    (Open.IsSubnormal.top_iff.mp hL.component.2.1)
 
 theorem isQuasisimple_barM {X L : Subgroup G} (hL : IsTwoPrimeComponent X L) :
     CFSG.IsQuasisimple ↥(barM X L) :=

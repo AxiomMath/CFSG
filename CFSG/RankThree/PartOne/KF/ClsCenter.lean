@@ -74,3 +74,26 @@ theorem card_center_dvd_multiplier
 end Table123Generic
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.K128
+open CFSG
+open CFSG.Assembly
+open CFSG.Assembly.RankThreeEven
+open CFSG.Assembly.LowTwoRank
+open CFSG.Blueprint (AdjointQuotient UntwistedChevalleyModel TwistedChevalleyModel)
+open scoped MatrixGroups
+
+public theorem card_ker_dvd_multiplier {J T : Type} [Group J] [Finite J] [Group T] [Finite T]
+    (hq : CFSG.IsQuasisimple J) (π : J →* T) (hπ : Function.Surjective π)
+    (hker : π.ker ≤ Subgroup.center J)
+    (hGA : CFSG.Open.GriessAllModelsStatement)
+    {t : StatedLieTag} {n f : ℕ} (hm : Models.LieModel T t n 2 f) :
+    Nat.card π.ker ∣ Nat.card (Blueprint.Multiplier.generic t n 2 f ×
+      Blueprint.Multiplier.exceptional t n 2 f) := by
+  obtain ⟨hperf, hcard⟩ := card_hopfMultiplier_of_model hGA hm
+  have hd := card_ker_dvd_card_hopfMultiplier hperf hq.1 π hπ hker
+  rwa [hcard] at hd
+
+end CFSG.RankThree.PartOne.K128

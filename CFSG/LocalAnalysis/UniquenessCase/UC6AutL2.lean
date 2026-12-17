@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutEbar
 public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutB
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qe
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -43,26 +46,6 @@ theorem absKInv_psl2 {F : Type} [Field F] [Finite F] {r n : ℕ} [Fact r.Prime] 
   exact absurd (key x hx hxE) hx1
 
 
-theorem mulAut_mul_conj_mul_inv {S : Type} [Group S] (α : MulAut S) (g : S) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
-theorem conj_injective_of_center_eq_bot {S : Type} [Group S] (h : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have hc : g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun γ : MulAut S => γ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = (g * x * g⁻¹) * g := by rw [h1]
-      _ = g * x := by group
-  rw [h] at hc
-  exact hc
-
 theorem centralizer_eq_of_mem_sylow {F : Type} [Field F] [Finite F] {r n : ℕ} [Fact r.Prime]
     (hF : Nat.card F = r ^ n) (h2 : (2 : F) ≠ 0) (W : Sylow r (PSL2 F)) {e : PSL2 F}
     (he : e ∈ (W : Subgroup (PSL2 F))) (he1 : e ≠ 1) :
@@ -100,7 +83,7 @@ theorem isElemAbelian_card_sylow_psl2 {F : Type} [Field F] [Finite F] {r n : ℕ
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (hrp.odd_of_ne_two hr2).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hchar : (r : F) = 0 := by
     have := Fintype.ofFinite F
     have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
@@ -131,7 +114,7 @@ theorem absKN_generic {S : Type} [Group S] [Finite S] {r : ℕ} (hrp : r.Prime) 
     AbsKN S r E isL34 := by
   classical
   intro X hEX hXr
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_inj_of_center_bot hcen
   have hEp : IsPGroup r E := IsElemAbelian.isPGroup hEel
   have hEcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hEel.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -184,7 +167,7 @@ theorem absKN_generic {S : Type} [Group S] [Finite S] {r : ℕ} (hrp : r.Prime) 
     have htc : t * MulAut.conj e = MulAut.conj e * t := Subgroup.mem_centralizer_singleton_iff.1 htC
     have hte : t e = e := by
       apply hinj
-      rw [← mulAut_mul_conj_mul_inv, htc]
+      rw [← mul_conj_mul_inv, htc]
       group
     have htW : ∀ e' ∈ E, t e' ∈ E := hN e he he1 t hte
     have htfix : ∀ e' ∈ E, t e' = e' := by
@@ -192,7 +175,7 @@ theorem absKN_generic {S : Type} [Group S] [Finite S] {r : ℕ} (hrp : r.Prime) 
       have hcW : t e' * e'⁻¹ ∈ E := E.mul_mem (htW e' he') (E.inv_mem he')
       have hmem : MulAut.conj (t e' * e'⁻¹) ∈ X := by
         have h1 : MulAut.conj (t e' * e'⁻¹) = t * (MulAut.conj e' * t⁻¹ * (MulAut.conj e')⁻¹) := by
-          rw [map_mul, map_inv, ← mulAut_mul_conj_mul_inv]
+          rw [map_mul, map_inv, ← mul_conj_mul_inv]
           group
         rw [h1]
         exact X.mul_mem htX (hEX e' he' t⁻¹ (X.inv_mem htX))
@@ -216,7 +199,7 @@ theorem absKN_psl2 {F : Type} [Field F] [Finite F] {r n : ℕ} [Fact r.Prime] (h
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (hrp.odd_of_ne_two hr2).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   refine absKN_generic hrp hel (by rw [hcard]; exact Nat.pow_le_pow_right hrp.pos hn)
     (psl2_center_eq_bot F) ?_ ?_ isL34
   · intro e he he1 α hα e' he'

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusDefs
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.YGroups.Y443.EvenPresentation
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -64,13 +67,6 @@ private lemma psiOne_mem {G : Type*} [Group G] {L1 : Subgroup G} (e : ↥L1 ≃*
   have h : psiOne e a ∈ (psiOne e).range := ⟨a, rfl⟩
   rwa [psiOne_range e] at h
 
-private lemma conj_conj_eq_self {G : Type*} [Group G] {h : G} (hh : h * h = 1) (x : G) :
-    h * (h * x * h⁻¹) * h⁻¹ = x := by
-  calc h * (h * x * h⁻¹) * h⁻¹ = (MulAut.conj h * MulAut.conj h) x := by
-        rw [MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply]
-    _ = (MulAut.conj (h * h) : MulAut G) x := by rw [map_mul]
-    _ = x := by rw [hh, map_one, MulAut.one_apply]
-
 private lemma psiTwo_range {G : Type*} [Group G] {L1 L2 : Subgroup G} {h : G}
     (e : ↥L1 ≃* SL23) (hs1 : ∀ x ∈ L1, h * x * h⁻¹ ∈ L2)
     (hs2 : ∀ x ∈ L2, h * x * h⁻¹ ∈ L1) (hh : h * h = 1) :
@@ -84,7 +80,7 @@ private lemma psiTwo_range {G : Type*} [Group G] {L1 L2 : Subgroup G} {h : G}
     have hx : h * y * h⁻¹ ∈ L1 := hs2 y hy
     refine ⟨e ⟨h * y * h⁻¹, hx⟩, ?_⟩
     rw [psiTwo_apply, psiOne_apply, MulEquiv.symm_apply_apply]
-    exact conj_conj_eq_self hh y
+    exact conj_conj_of_sq hh y
 
 private lemma psiTwo_mem {G : Type*} [Group G] {L1 L2 : Subgroup G} {h : G}
     (e : ↥L1 ≃* SL23) (hs1 : ∀ x ∈ L1, h * x * h⁻¹ ∈ L2)
@@ -133,7 +129,7 @@ private theorem exists_hom_of_sl23_swap {G : Type*} [Group G] {L1 L2 : Subgroup 
     intro h1
     apply hc_ne
     have h2 := congrArg (fun x : G => h * x * h⁻¹) h1
-    rw [conj_conj_eq_self hh] at h2
+    rw [conj_conj_of_sq hh] at h2
     simpa using h2
   have hc_eq : h * psiOne e (-1) * h⁻¹ = psiOne e (-1) := by
     have hconj_inf : h * psiOne e (-1) * h⁻¹ ∈ L1 ⊓ L2 :=
@@ -203,7 +199,7 @@ private theorem exists_hom_of_sl23_swap {G : Type*} [Group G] {L1 L2 : Subgroup 
   have hfg_range : fg.range = Subgroup.zpowers h := by
     apply le_antisymm
     · rintro _ ⟨x, rfl⟩
-      rcases CFSG.YGroups.Y443.z2_cases x with rfl | rfl
+      rcases zmodTwo_cases x with rfl | rfl
       · exact Subgroup.one_mem _
       · rw [hfg_gen]
         exact Subgroup.mem_zpowers h
@@ -215,7 +211,7 @@ private theorem exists_hom_of_sl23_swap {G : Type*} [Group G] {L1 L2 : Subgroup 
     refine MonoidHom.ext fun u => ?_
     obtain ⟨a, b⟩ := u
     change Ψ ((p6Act g) (a, b)) = fg g * Ψ (a, b) * (fg g)⁻¹
-    rcases CFSG.YGroups.Y443.z2_cases g with rfl | rfl
+    rcases zmodTwo_cases g with rfl | rfl
     · rw [hfg_one]
       simp [hΨ_apply]
     · have hgen : (p6Act (Multiplicative.ofAdd (1 : ZMod 2))) (a, b) = (b, a) := by
@@ -226,7 +222,7 @@ private theorem exists_hom_of_sl23_swap {G : Type*} [Group G] {L1 L2 : Subgroup 
         calc h * (psiOne e a * psiTwo e h b) * h⁻¹
             = (h * psiOne e a * h⁻¹) * (h * psiTwo e h b * h⁻¹) := by group
           _ = (h * psiOne e a * h⁻¹) * psiOne e b := by
-                rw [psiTwo_apply, conj_conj_eq_self hh]
+                rw [psiTwo_apply, conj_conj_of_sq hh]
       rw [key]
       exact hcomm _ (psiOne_mem e b) _ (psiTwo_mem e hs1 hs2 hh a)
   set Φ : (SL23 × SL23) ⋊[p6Act] Multiplicative (ZMod 2) →* G :=
@@ -260,7 +256,7 @@ private theorem exists_hom_of_sl23_swap {G : Type*} [Group G] {L1 L2 : Subgroup 
       have hx' : Ψ x.1 * fg x.2 = 1 := by
         rw [← hΦ_apply]
         exact hx
-      rcases CFSG.YGroups.Y443.z2_cases x.2 with h2 | h2
+      rcases zmodTwo_cases x.2 with h2 | h2
       · have hΨ1 : Ψ x.1 = 1 := by simpa [h2] using hx'
         rcases hkerΨ x.1 hΨ1 with h1 | h1
         · have hx1 : x = 1 := by

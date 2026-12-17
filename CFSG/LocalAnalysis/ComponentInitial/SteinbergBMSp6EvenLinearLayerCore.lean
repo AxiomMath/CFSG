@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelSelector
 public import CFSG.YGroups.Y443.EvenPresentation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -9,15 +11,9 @@ namespace CFSG.LocalAnalysis.ComponentInitial.SteinbergBM
 
 open Subgroup LinearFlag GL3TwoFixedModel
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.YGroups.Y443 (z2Hom z2_cases z2Hom_ofAdd_one)
+open CFSG.YGroups.Y443 (z2Hom z2Hom_ofAdd_one)
 
 variable {Y : Type} [Group Y] {D : Subgroup Y} [D.Normal]
-
-theorem conjNormal_mem_inner {a : Y} (ha : a ∈ D) : MulAut.conjNormal a ∈ inner D :=
-  ⟨⟨a, ha⟩, MulEquiv.ext fun d => Subtype.ext (by
-    change (⟨a, ha⟩ : D) * d * (⟨a, ha⟩ : D)⁻¹ = (MulAut.conjNormal a d : Y)
-    rw [MulAut.conjNormal_apply]
-    rfl)⟩
 
 theorem orderOf_conjNormal {a : Y} (ha : orderOf a = 2) (hact : ∃ d ∈ D, a * d * a⁻¹ ≠ d) :
     orderOf (MulAut.conjNormal (H := D) a) = 2 := by
@@ -144,7 +140,7 @@ theorem exists_layer_semidirect_equiv {a : Y} (ha : orderOf a = 2) (haD : a ∉ 
         (MulAut.conj (z2Hom a' ha'2 g)).toMonoidHom.comp f₁ := by
     intro g
     refine MonoidHom.ext fun p => Subtype.ext ?_
-    rcases z2_cases g with rfl | rfl
+    rcases zmodTwo_cases g with rfl | rfl
     · simp
     · rw [fieldInvolHom_ofAdd_one, z2Hom_ofAdd_one]
       change (χ.symm (fieldAut n K σ p) : Y) = a * (χ.symm p : Y) * a⁻¹
@@ -157,7 +153,7 @@ theorem exists_layer_semidirect_equiv {a : Y} (ha : orderOf a = 2) (haD : a ∉ 
     intro x hx
     rw [← SemidirectProduct.inl_left_mul_inr_right x, map_mul, SemidirectProduct.lift_inl,
       SemidirectProduct.lift_inr] at hx
-    rcases z2_cases x.right with h | h
+    rcases zmodTwo_cases x.right with h | h
     · rw [h, map_one, mul_one] at hx
       have h1 : x.left = 1 := by
         have := congrArg (fun m : M => (m : Y)) hx

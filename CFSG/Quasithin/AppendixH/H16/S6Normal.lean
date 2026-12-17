@@ -101,32 +101,6 @@ private theorem comm_exists_order_five :
         (x * g * x⁻¹ * g⁻¹) ^ 5 = 1 ∧ x * g * x⁻¹ * g⁻¹ ≠ 1 := by
   decide +kernel
 
-theorem S6_normal_two_group (N : Subgroup (Equiv.Perm (Fin 6))) [N.Normal]
-    (h : ∀ x ∈ N, ∃ k : ℕ, x ^ 2 ^ k = 1) : N = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hxN
-  by_contra hx1
-  have hx16 : x ^ 16 = 1 := two_pow_pow_eq_one (h x hxN)
-  obtain ⟨g, hg3, hgne⟩ := comm_exists_order_three x hx1 hx16
-  have hcN : x * g * x⁻¹ * g⁻¹ ∈ N := by
-    have hconj : g * x⁻¹ * g⁻¹ ∈ N :=
-      (inferInstance : N.Normal).conj_mem x⁻¹ (inv_mem hxN) g
-    simpa only [mul_assoc] using mul_mem hxN hconj
-  obtain ⟨k, hk⟩ := h (x * g * x⁻¹ * g⁻¹) hcN
-  have hdiv : orderOf (x * g * x⁻¹ * g⁻¹) ∣ 2 ^ k :=
-    orderOf_dvd_iff_pow_eq_one.mpr hk
-  have hdiv3 : orderOf (x * g * x⁻¹ * g⁻¹) ∣ 3 :=
-    orderOf_dvd_iff_pow_eq_one.mpr hg3
-  have hgcd : Nat.gcd (2 ^ k) 3 = 1 := by
-    rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-    · subst hk0; decide
-    · exact (Nat.coprime_pow_left_iff hkpos 2 3).mpr (by decide)
-  have hone : orderOf (x * g * x⁻¹ * g⁻¹) = 1 := by
-    have hdvd := Nat.dvd_gcd hdiv hdiv3
-    rw [hgcd] at hdvd
-    exact Nat.dvd_one.mp hdvd
-  exact hgne (orderOf_eq_one_iff.mp hone)
-
 theorem S6_normal_three_group (N : Subgroup (Equiv.Perm (Fin 6))) [N.Normal]
     (h : ∀ x ∈ N, ∃ k : ℕ, x ^ 3 ^ k = 1) : N = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]

@@ -90,8 +90,6 @@ theorem kPermC : allN 9 (fun j => permOK 8330 14 (mask 14) (8330 * 14) (PC1 j)
 
 theorem kLetters : allN 5 (fun i => lettersK 9 (heSylWords.getD i [])) = true := by quickRfl
 
-theorem kSz : szOK 8330 14 = true := by quickRfl
-
 theorem kPts : allN 16 (fun k => Nat.blt heSylPts[k]! 8330) = true := by quickRfl
 
 theorem kInc : allN 15 (fun k => Nat.blt heSylPts[k]! heSylPts[k + 1]!) = true := by quickRfl
@@ -114,20 +112,18 @@ theorem wordFacts {i : Nat} (hi : i < 5) :
   have h : wordEqK 8330 14 (mask 14) (pidn 8330 14) PC1 PC1I 9 (heSylWords.getD i []) (WG i) =
       true := by
     unfold wordEqK
-    rw [wordVal hi, Nat.beq_refl, kSz, allN_spec kLetters i hi]
+    rw [wordVal hi, Nat.beq_refl, KernelHeLoc.Seven.dihSz, allN_spec kLetters i hi]
   exact wordEqK_sound lettersS kPerm h
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem agree_of {g : Nat} {σ : Array Nat} (h : agreeK g σ = true) :
     agreeOK 16 (unpack 8330 14 g) heSylPts σ = true := by
   unfold agreeK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   unfold agreeOK
   rw [allLt_iff]
   intro k hk
   have hp : heSylPts[k]! < 8330 := Nat.blt_eq.mp (allN_spec kPts k hk)
-  rw [unpack_getElem!]
+  rw [WordF.getElem!_unpack]
   simp only [hp, ↓reduceIte, CFSG.KC.HexaK.beq_nat]
   exact allN_spec h k hk
 

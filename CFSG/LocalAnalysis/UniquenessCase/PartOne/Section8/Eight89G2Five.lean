@@ -12,30 +12,6 @@ private abbrev g2f_short : Fin Tag.G2.rank → ℤ := (![0, 1] : Fin 2 → ℤ)
 
 private abbrev g2f_high : Fin Tag.G2.rank → ℤ := (![2, 3] : Fin 2 → ℤ)
 
-private theorem g2f_simpleRootSL2_injective
-    {τ : Tag} {K : Type} [Field K]
-    (i : Fin τ.rank) : Function.Injective (simpleRootSL2 τ K i) := by
-  by_cases hK : ringChar K = 2
-  · rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro g hg
-    obtain ⟨l, hl, hgl⟩ :=
-      (exceptional_ordinary_rank_one_central_image τ K i).choose_spec.2.2.2.2.2.1 g hg
-    have : CharP K 2 := ringChar.eq_iff.mp hK
-    have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-    have hl1 : (l : K) = 1 := by
-      have h0 : ((l : K) - 1) ^ 2 = 0 := by linear_combination hl - ((l : K) - 1) * h2
-      exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
-    rw [Subgroup.mem_bot]
-    ext a b
-    simp [hgl, hl1]
-  · exact simpleRootSL2_injective hK i
-
-private theorem g2f_rootSL2_injective
-    {τ : Tag} {K : Type} [Field K]
-    (β : Fin τ.rank → ℤ) : Function.Injective (rootSL2 τ K β) := fun A B h => by
-  rw [rootSL2_apply, rootSL2_apply] at h
-  exact g2f_simpleRootSL2_injective _ (by simpa using h)
-
 private theorem g2f_sq_eq_one_of_mem_center {K : Type} [Field K] {t : SL2 K}
     (ht : t ∈ Subgroup.center (SL2 K)) : t ^ 2 = 1 := by
   obtain ⟨r, hr, hrt⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 ht
@@ -92,8 +68,8 @@ private theorem g2f_core
   have h0 : iform g2f_short g2f_high = 0 := by decide
   have hcomm := exceptional_Lang_strongly_orthogonal_root_rank_one_commutation .G2 K hα hγ h0
     hpl hmi
-  have hinjα := g2f_rootSL2_injective (K := K) g2f_short
-  have hinjγ := g2f_rootSL2_injective (K := K) g2f_high
+  have hinjα := RankThree.Chevalley.rootSL2_injective_of_field (K := K) g2f_short
+  have hinjγ := RankThree.Chevalley.rootSL2_injective_of_field (K := K) g2f_high
   have hmemα := (exceptional_Lang_root_rank_one_data .G2 K g2f_short).2.2.2.2.1
   have hmemγ := (exceptional_Lang_root_rank_one_data .G2 K g2f_high).2.2.2.2.1
   set a : ModGL .G2 K := rootSL2 .G2 K g2f_short s

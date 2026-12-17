@@ -92,7 +92,7 @@ theorem sec63P_key1 [Finite G] {v y b : G} {V W Y Vb R I J : Subgroup G}
       have hVbK : Vb ≤ K := by
         intro x hx
         have hx' : x ∈ CFSG.conjugate K y := hle hx
-        rw [sec63P_mem_conjugate_iff] at hx'
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx'
         have hcomm_x : x * y = y * x :=
           Subgroup.mem_centralizer_singleton_iff.1 (hVb_cent_y hx)
         rwa [show y * x * y⁻¹ = x by rw [← hcomm_x]; group] at hx'
@@ -105,7 +105,7 @@ theorem sec63P_key1 [Finite G] {v y b : G} {V W Y Vb R I J : Subgroup G}
     have hK2cent : CFSG.conjugate K y ≤ centralizer ({g} : Set G) := by
       intro z hz
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [sec63P_mem_conjugate_iff] at hz
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hz
       have hk : Commute (y * z * y⁻¹) g :=
         Subgroup.mem_centralizer_singleton_iff.1 (hgK hz)
       have hy_comm : Commute g y := hgy

@@ -9,6 +9,7 @@ import CFSG.GH74.Generic.BProg.B3.S1ThreeSplit
 import CFSG.HardMathSupport.Solomon.Coordinator.B3Local
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -42,7 +43,7 @@ private lemma map_glbCore_le_glbCore_map {G : Type} [Group G] [Finite G]
     (CFSG.Open.GLBCore p k A').map L.subtype ≤
       CFSG.Open.GLBCore p k (A'.map L.subtype) := by
   rw [Subgroup.map_le_iff_le_comap]
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q hQA hk
   calc Subgroup.normalizer (Q : Set ↥L)
       ≤ Subgroup.comap L.subtype
@@ -52,7 +53,7 @@ private lemma map_glbCore_le_glbCore_map {G : Type} [Group G] [Finite G]
     _ ≤ Subgroup.comap L.subtype
           (CFSG.Open.GLBCore p k (A'.map L.subtype)) :=
         Subgroup.comap_mono
-          (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+          (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
             (Subgroup.map_mono hQA)
             (hk.trans (CFSG.SectionRank.pRank_le_map hp L.subtype L.subtype_injective Q)))
 
@@ -88,7 +89,7 @@ private lemma normalizer_le_glbCore_of_zwr {X : Type} [Group X] [Finite X]
     refine CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl hX.elem (k := 3) ?_
     rw [hX.card]
     norm_num
-  exact hNPA.trans (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+  exact hNPA.trans (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (p := 3) (k := 2) (P := A) (Q := A) le_rfl (by omega))
 
 private lemma le_glbCore_of_isComponent {X : Type} [Group X] [Finite X]
@@ -172,7 +173,7 @@ theorem kFactE27SignalizerAlmostSimpleSylow_of_twoGen
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hKcat : CFSG.SectionRank.IsKGroupCat X :=
     CFSG.RankThree.PartOne.isKGroupCat_of_isKGroup hbridge
-      (CFSG.HardMathSupport.Solomon.Coordinator.isKGroup_of_openIsKGroup hKg)
+      (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKg)
   by_cases hExc : UC22.IsAlt ↥L 9 ∨ LieModel ↥L .PSp 2 3 1 ∨
       LieModel ↥L .PSU 4 2 1 ∨ LieModel ↥L .PSp 3 2 1
   · exact hEx X P A hKg hX hPZ h3' hbal L hL hC hPL hExc W hW hcop

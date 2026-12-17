@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Curtis.Proving.ToralNontrivialAction
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrFrattini
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrRank
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrTower
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem SPLAutData.gamma_mem_normalizer [Finite S] (h : SPLAutData p r S E ζ γ
   have heq : E.map (MulAut.conj γ).toMonoidHom = E :=
     Subgroup.eq_of_le_of_card_ge hmap (by
       rw [Subgroup.card_map_of_injective (MulAut.conj γ).injective])
-  exact mem_normalizer_of_map_conj_eq heq
+  exact linodd_mem_normalizer_of_map_eq heq
 
 theorem SPLAutData.irrAct [Finite S] (h : SPLAutData p r S E ζ γ) : IrrAct γ E ⊥ := by
   have : Fact p.Prime := ⟨h.prime_p⟩

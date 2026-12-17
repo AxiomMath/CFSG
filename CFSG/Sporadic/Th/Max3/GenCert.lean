@@ -11,11 +11,6 @@ namespace CFSG.Sporadic.Th
 
 open Native
 
-theorem orderOf_eq_of_isConj {G : Type*} [Group G] {u v : G} (h : IsConj u v) :
-    orderOf u = orderOf v := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
-
 section Tables
 
 variable {G : Type*} [Group G] {n : ℕ} [MulAction G (Fin n)]

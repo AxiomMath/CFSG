@@ -6,6 +6,7 @@ import CFSG.Walter.W67.Section4.Lemma42B
 import CFSG.Walter.W67.Section4.Lemma42E
 import CFSG.Walter.W67.Section4.Prop43cA
 import CFSG.Walter.W67.Section4.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem mem_normalizer_commutator {W : Subgroup G} {g : G}
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have h1 : ⁅W, W⁆.map (MulAut.conj g).toMonoidHom = ⁅W, W⁆ := by
     rw [Subgroup.map_commutator, hmap]
-  refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   rw [← h1]
   exact ⟨x, hx, rfl⟩
 
@@ -130,8 +131,8 @@ theorem lemma_4_2 :
     set QM := ⁅WM, WM⁆ with hQM
     obtain ⟨τ, hτS, hτV⟩ := s.exists_mem_S_not_mem_V hT₂ h2
     have hτA : τ ∈ Subgroup.normalizer (s.fr.A T₂ : Set G) :=
-      JT.mem_normalizer_of_conj_mem fun x hx => s.fr.S_conj_mem_A hτS hx hT₂
-    have hτM : τ ∈ Subgroup.normalizer (M : Set G) := normalizer_le_normalizer_centralizer _ hτA
+      CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.S_conj_mem_A hτS hx hT₂
+    have hτM : τ ∈ Subgroup.normalizer (M : Set G) := normalizer_le_normalizer_CE _ hτA
     have hτC : τ ∈ Subgroup.centralizer (s.fr.V T₂ : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun v hv =>
         s.fr.comm_of_mem_S (s.fr.V_le_S hT₂ hv) hτS

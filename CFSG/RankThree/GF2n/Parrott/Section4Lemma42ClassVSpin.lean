@@ -172,13 +172,13 @@ theorem qa45_closure_t_uv_elements {e : A45} (he : e ∈ Subgroup.closure ({tA, 
     e = 1 ∨ e = tA ∨ e = uA * vA ∨ e = tA * (uA * vA) := by
   have hA : Nat.card A45 = 51840 := card_QA45
   obtain ⟨hC1, hC2, hC3, hC4⟩ := qa45_involution_centralizers
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
-  have huv : Commute uA vA := Subtype.ext u_commute_v
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have htuv : Commute tA (uA * vA) := hut.mul_right hvt
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
   have huvsq : (uA * vA) * (uA * vA) = 1 := by
     rw [Commute.mul_mul_mul_comm huv.symm uA vA, huu, hvv, one_mul]
   have ht1 : tA ≠ 1 :=
@@ -224,8 +224,8 @@ theorem qa45_two_element_classes {a : A45}
     right
     right
     have htc : tA * (uA * vA) = uA * vA * tA := by
-      have hut : Commute tA uA := Subtype.ext t_commute_u
-      have hvt : Commute tA vA := Subtype.ext t_commute_v
+      have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+      have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
       exact (hut.mul_right hvt).eq
     rw [hda, h1, htc]
     calc d * (uA * vA * tA) * d⁻¹ = (uA * vA * tA) * d * d⁻¹ := by rw [hdu]
@@ -382,8 +382,8 @@ theorem exists_mem_J_inf_centralizer_not_commute (h : Tim79a.ParrottHyp z)
     have h1 := two_pow_fixDimV_eq_of_conj_rep D h rhoA P hP ρ
     rw [hqρ, spinFixedCard_sigma1_mul_sigma2_inv] at h1
     exact Nat.pow_right_injective (le_refl 2) (h1.trans (by norm_num))
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
   have htc : tA * (uA * vA) = uA * vA * tA := (hut.mul_right hvt).eq
   have hmemE : uA * vA * tA ∈ Subgroup.closure ({tA, uA * vA} : Set A45) := by
     rw [← htc]

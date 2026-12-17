@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4F48D4
 public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutLn
+import Certificates.Kernel.S63K.F4236
 
 public section
 
@@ -80,7 +81,7 @@ theorem d3_rigid (hH : ∀ α : MulAut D, α ∈ autStab d4H ↔ autPt α pt0 = 
       autPt (f48WordVal d3Gen f48QWord)) ^ f48Order3 = 1 := by
     rw [e, f48WordVal_d3Gen f48QWord]
     exact hX
-  exact hex_rigid_words (hexAct_D3 hH hN) Certificates.certificate4236.2 d3Gen
+  exact hex_rigid_words (hexAct_D3 hH hN) CertificateChecks.KernelS63.F4236.c4236.2 d3Gen
     d3_gen_rep π hB hNear hnH hnn hX' (d3_hlines hH) y
 
 end Rigid

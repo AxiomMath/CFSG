@@ -188,11 +188,6 @@ private def conjInvL (τ : MulAut W) (hτ : τ ∈ Subgroup.normalizer (L : Set 
 private theorem conjInvL_coe (τ : MulAut W) (hτ : τ ∈ Subgroup.normalizer (L : Set (MulAut W)))
     (x : ↥L) : ((conjInvL τ hτ x : ↥L) : MulAut W) = τ⁻¹ * (x : MulAut W) * τ := rfl
 
-private theorem fixV_of_normalizer {Mp : Subgroup (MulAut W)} {τ : MulAut W}
-    (hτ : τ ∈ Subgroup.normalizer (Mp : Set (MulAut W))) {c : W} (hc : c ∈ fixV Mp) :
-    τ c ∈ fixV Mp :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hτ hc
-
 private theorem exists_adjust [Finite ↥L] (S : Sylow 2 ↥L) {t : MulAut W}
     (ht : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
     ∃ lam : ↥L, ∀ y : ↥L,
@@ -295,11 +290,11 @@ theorem typesFour_good_twist [Finite ↥L] {Q : Subgroup (MulAut W)} (S : Sylow 
     have h2 : (b : MulAut W) (t' v) * (t' v)⁻¹ = t' ((t'⁻¹ * (b : MulAut W) * t') v * v⁻¹) := by
       rw [h3, map_mul, map_inv]
     have hw' : (t'⁻¹ * (b : MulAut W) * t') v * v⁻¹ ∈ fixV L := by
-      have := fixV_of_normalizer (Subgroup.inv_mem _ ht'N) hw0
+      have := RonanF918.apply_mem_fixV_of_mem_normalizer (Subgroup.inv_mem _ ht'N) hw0
       rw [h2] at this
       simpa using this
     have hv' := hR2 v hv ⟨V.mul_mem hu (V.inv_mem hv), hw'⟩
-    exact fixV_of_normalizer ht'N hv'.2
+    exact RonanF918.apply_mem_fixV_of_mem_normalizer ht'N hv'.2
 
 end Twist
 

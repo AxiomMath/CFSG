@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreHyp
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Sylow
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Consistency
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,11 +20,6 @@ namespace CoreAux
 section Abstract
 
 variable {M : Type} [Group M] [Finite M]
-
-theorem odd_card_pPrimeCore (M : Type) [Group M] [Finite M] :
-    Odd (Nat.card (pPrimeCore 2 M)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
 omit [Finite M] in
 theorem exists_conj_of_mul_inv_mem_odd {N : Subgroup M} [N.Normal] (hN : Odd (Nat.card N))
@@ -40,18 +39,18 @@ theorem quotient_involution_not_central {n : ℕ} {t u : M} (ht : orderOf t = 2)
     (hut : u ≠ t) :
     orderOf (QuotientGroup.mk u : M ⧸ pPrimeCore 2 M) = 2 ∧
       (QuotientGroup.mk u : M ⧸ pPrimeCore 2 M) ∉ center (M ⧸ pPrimeCore 2 M) := by
-  have hN := odd_card_pPrimeCore M
+  have hN := ThmC.O2.A8.oc_odd_card M
   have hsq : ∀ x : M, orderOf x = 2 → x * x = 1 := fun x hx => by
     rw [← pow_two]
     exact orderOf_dvd_iff_pow_eq_one.1 (dvd_of_eq hx)
   have hu1 : (QuotientGroup.mk u : M ⧸ pPrimeCore 2 M) ≠ 1 := by
     intro h
-    have := eq_one_of_mul_self_eq_one_of_mem_odd hN ((QuotientGroup.eq_one_iff u).1 h) (hsq u hu)
+    have := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hN ((QuotientGroup.eq_one_iff u).1 h) (hsq u hu)
     rw [this, orderOf_one] at hu
     omega
   have ht1 : (QuotientGroup.mk t : M ⧸ pPrimeCore 2 M) ≠ 1 := by
     intro h
-    have := eq_one_of_mul_self_eq_one_of_mem_odd hN ((QuotientGroup.eq_one_iff t).1 h) (hsq t ht)
+    have := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hN ((QuotientGroup.eq_one_iff t).1 h) (hsq t ht)
     rw [this, orderOf_one] at ht
     omega
   refine ⟨orderOf_eq_prime ?_ hu1, ?_⟩
@@ -102,7 +101,7 @@ theorem isConj_of_ne_central {n : ℕ} {t u v : M} (ht : orderOf t = 2) (htc : t
   have hmem' : v * (m * u * m⁻¹)⁻¹ ∈ pPrimeCore 2 M := by
     have := (inferInstance : (pPrimeCore 2 M).Normal).conj_mem _ hmem (m * u * m⁻¹)
     simpa [mul_assoc] using this
-  obtain ⟨d, -, hd⟩ := exists_conj_of_mul_inv_mem_odd (odd_card_pPrimeCore M) hord hv hmem'
+  obtain ⟨d, -, hd⟩ := exists_conj_of_mul_inv_mem_odd (ThmC.O2.A8.oc_odd_card M) hord hv hmem'
   refine ⟨d⁻¹ * m, ?_⟩
   rw [hd]
   group
@@ -140,11 +139,6 @@ theorem exists_sylow_central {t : G} (ht : orderOf t = 2) {n : ℕ} (hn : 8 ≤ 
     rintro _ ⟨x, -, rfl⟩
     exact x.2
 
-omit [Finite G] in
-theorem orderOf_conj_eq' (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective u
-  simpa [MulAut.conj_apply] using this
-
 theorem exists_conj_mem_sylow' {z : G} (hz : orderOf z = 2) (S : Sylow 2 G) :
     ∃ g : G, g⁻¹ * z * g ∈ (S : Subgroup G) := by
   have hz2 : IsPGroup 2 (Subgroup.zpowers z) :=
@@ -163,16 +157,6 @@ section ZStar
 
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
 
-omit [Finite G] in
-theorem center_eq_bot_of_nonabelian (hnonab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    apply hab
-    have : a ∈ center G := h ▸ mem_top a
-    exact (mem_center_iff.1 this b).symm
-
 theorem exists_noncentral_sylow_conj (hnonab : ∃ a b : G, a * b ≠ b * a) {t : G}
     (ht : orderOf t = 2) (P : Sylow 2 G) (htP : t ∈ (P : Subgroup G))
     (hPC : (P : Subgroup G) ≤ cen t) :
@@ -183,7 +167,7 @@ theorem exists_noncentral_sylow_conj (hnonab : ∃ a b : G, a * b ≠ b * a) {t 
     rw [Subgroup.mem_center_iff]
     intro s
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hPC s.2))
-  obtain ⟨hfac, -⟩ := CFSG.Milestones.glauberman_zStar_central_sylow_involution P ⟨t, htP⟩ hzZ
+  obtain ⟨hfac, -⟩ := Adapters.glauberman_zStar P ⟨t, htP⟩ hzZ
     (by rw [Subgroup.orderOf_mk]; exact ht) hcon
   have hodd : oddCore G = ⊥ := by
     rcases (inferInstance : (oddCore G).Normal).eq_bot_or_eq_top with h | h
@@ -240,7 +224,7 @@ theorem isDoubleCoverOfAlt_centQuot_conj {t : G} {n : ℕ} (g : G)
     (MulEquiv.subgroupMap (MulAut.conj g) (cen t)).trans (MulEquiv.subgroupCongr h)
   have h2 : (pPrimeCore 2 ↥(cen t)).map e₁.toMonoidHom = pPrimeCore 2 ↥(cen (g * t * g⁻¹)) :=
     pPrimeCore_map_iso 2 e₁
-  exact CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
     (QuotientGroup.congr (pPrimeCore 2 ↥(cen t)) (pPrimeCore 2 ↥(cen (g * t * g⁻¹))) e₁ h2) hcov
 
 end ConjCover
@@ -282,14 +266,14 @@ theorem exists_conj_of_involution (hnonab : ∃ a b : G, a * b ≠ b * a) {t : G
   set u' := g₁⁻¹ * u * g₁ with hu'
   have hu'2 : orderOf u' = 2 := by
     rw [hu', ← hu]
-    simpa using orderOf_conj_eq' g₁⁻¹ u
+    simpa using ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₁⁻¹ u
   by_cases hut : u' = t
   · exact ⟨g₁, by rw [← hut, hu']; group⟩
   · obtain ⟨g, hg, hgt⟩ := exists_noncentral_sylow_conj hnonab ht P htP hPC
     set s := g⁻¹ * t * g with hs
     have hs2 : orderOf s = 2 := by
       rw [hs, ← ht]
-      simpa using orderOf_conj_eq' g⁻¹ t
+      simpa using ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ t
     obtain ⟨m, hm, hmu⟩ := exists_conj_in_cen ht hcov (hB.one_class (CentQuot t) hcov)
       (hPC hg₁) (hPC hg) hu'2 hs2 hut hgt
     refine ⟨g₁ * m⁻¹ * g⁻¹, ?_⟩

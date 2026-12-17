@@ -14,14 +14,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 
-private theorem fixSubgroup_conj_eq_centralizer_single {T : Type} [Group T] (r : T) :
-    fixSubgroup (MulAut.conj r) = Subgroup.centralizer ({r} : Set T) := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff]
-  change r * y * r⁻¹ = y ↔ y * r = r * y
-  rw [mul_inv_eq_iff_eq_mul, eq_comm]
-
 private theorem modelSel_of_inner_selection {p : ℕ} {T : Type} [Group T] [Finite T]
     (hZ : Subgroup.center T = ⊥)
     (h : ∀ β : MulAut T, β ∈ innAutDerived T → β ^ p = 1 → β ≠ 1 →
@@ -31,7 +23,7 @@ private theorem modelSel_of_inner_selection {p : ℕ} {T : Type} [Group T] [Fini
           P ≤ J ⊔ (fixSubgroup β ⊓ Subgroup.centralizer (J : Set T))) :
     ModelSel p T := by
   intro r hrp hr1 P hPC hP2 hP1
-  have hfix := fixSubgroup_conj_eq_centralizer_single r
+  have hfix := u42_fix_conj r
   have hβ1 : MulAut.conj r ≠ 1 := by
     intro h1
     apply hr1

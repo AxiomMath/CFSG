@@ -127,15 +127,10 @@ theorem card_fixed_rootGroup_minusFour {K : Type} [Field K] [Finite K] [CharP K 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-theorem mem_Q_conj_of_mem_M (hc : Ctx M Q Z B) {β : G} (hβM : β ∈ M) {x : G} (hx : x ∈ Q) :
-    β * x * β⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hβM) x).mp hx
-
-omit [Finite G] in
 theorem comm_left_mem_Q_of_mem_M (hc : Ctx M Q Z B) {β : G} (hβM : β ∈ M) {x : G}
     (hx : x ∈ Q) : ⁅β, x⁆ ∈ Q := by
   rw [commutatorElement_def]
-  exact Q.mul_mem (mem_Q_conj_of_mem_M hc hβM hx) (Q.inv_mem hx)
+  exact Q.mul_mem (HS93.norm_Q hc hβM hx) (Q.inv_mem hx)
 
 omit [Finite G] in
 theorem comm_left_mem_Z_of_mem_M (hc : Ctx M Q Z B) {β : G} (hβM : β ∈ M) {z : G}
@@ -217,7 +212,7 @@ theorem card_Vt_inf_Q1_of_notMem_CN (hPts : Sec5NatPointsOmegaStatement)
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hZW : Z ≤ Vt M (LB M Q B) B Z t ⊓ Q1 hc β := by
     intro z hz
-    refine Subgroup.mem_inf.mpr ⟨sec39_Z_le_Vt hz, (hc.mem_Q1_iff hβM).mpr ⟨hc.Z_le_Q hz, ?_⟩⟩
+    refine Subgroup.mem_inf.mpr ⟨aux_Z_le_Vt hz, (hc.mem_Q1_iff hβM).mpr ⟨hc.Z_le_Q hz, ?_⟩⟩
     rw [commutatorElement_def]
     exact Z.mul_mem ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hβM) z).mp hz)
       (Z.inv_mem hz)
@@ -449,7 +444,7 @@ theorem exists_chiTransport_Wt (h310chi : Stroth310ChiStatement) (hc : Ctx M Q Z
     rw [commutatorElement_def]
     exact (Wt Q (Vt M (LB M Q B) B Z t)).mul_mem hβW
       ((Wt Q (Vt M (LB M Q B) B Z t)).inv_mem hw)
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZU : Z ≤ Vt M (LB M Q B) B Z t ⊓ Q1 hc β := by
     intro z hz
     refine Subgroup.mem_inf.mpr ⟨hZV hz, (hc.mem_Q1_iff hβM).mpr ⟨hc.Z_le_Q hz, ?_⟩⟩
@@ -524,9 +519,9 @@ theorem card_Q1_mul_le_filtration (hc : Ctx M Q Z B) {β : G} (hβM : β ∈ M) 
         ε (Multiplicative.toAdd (κ x)) := by
     intro x
     have h1 := hκ.act (⟨β, hβM⟩ : ↥M) x
-      ⟨β * (x : G) * β⁻¹, mem_Q_conj_of_mem_M hc hβM x.2⟩ rfl
+      ⟨β * (x : G) * β⁻¹, HS93.norm_Q hc hβM x.2⟩ rfl
     have e : (⟨⁅β, (x : G)⁆, comm_left_mem_Q_of_mem_M hc hβM x.2⟩ : ↥Q) =
-        ⟨β * (x : G) * β⁻¹, mem_Q_conj_of_mem_M hc hβM x.2⟩ * x⁻¹ := by
+        ⟨β * (x : G) * β⁻¹, HS93.norm_Q hc hβM x.2⟩ * x⁻¹ := by
       apply Subtype.ext
       simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
     rw [e, map_mul, map_inv, h1, toAdd_mul, toAdd_inv, toAdd_ofAdd, hε, sub_eq_add_neg]
@@ -655,7 +650,7 @@ theorem sec73CardBeta_of_inputs (hA : Sec7AExistsStatement) (hPts : Sec5NatPoint
   have hβR : β ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hβL
   have hβM : β ∈ M := hc.LB_le_M hβL
   obtain ⟨hVU, hWQ1⟩ := h310chi G M Q Z B hc n t hs.toSec5 (Or.inr hs.omegaNat)
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec7_V_le_W h310chi hc hs
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left

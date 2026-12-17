@@ -204,7 +204,7 @@ theorem card_spin_fixed_utA :
         rwa [colsOf_utA_spin] at h
       change bitmask v ∈ hbadW.toFinset
       rw [List.mem_toFinset]
-      exact (hbadW_spec _ (bitmask_lt v)).2 hv'
+      exact (hbadW_spec _ (SpinFaithful.bitmask_lt v)).2 hv'
     · intro v _ w _ h
       exact bitmask_injective h
     · intro n hn
@@ -222,7 +222,7 @@ theorem spin_exists_eq_mul_utA_add (w : V)
   have hwfix : bapply bUT (bitmask w) = bitmask w := by
     have h := (spinFixes_iff (uA * tA) w).1 hw
     rwa [colsOf_utA_spin] at h
-  have hmem : bitmask w ∈ hbadW := (hbadW_spec _ (bitmask_lt w)).2 hwfix
+  have hmem : bitmask w ∈ hbadW := (hbadW_spec _ (SpinFaithful.bitmask_lt w)).2 hwfix
   obtain ⟨n, hn, hnim⟩ := hbadW_im _ hmem
   refine ⟨vecOfNat n, ?_⟩
   apply bitmask_injective
@@ -236,7 +236,7 @@ theorem spin_q_eq_zero_of_utA (w : V)
   have hwfix : bapply bUT (bitmask w) = bitmask w := by
     have h := (spinFixes_iff (uA * tA) w).1 hw
     rwa [colsOf_utA_spin] at h
-  exact hbadW_q _ ((hbadW_spec _ (bitmask_lt w)).2 hwfix)
+  exact hbadW_q _ ((hbadW_spec _ (SpinFaithful.bitmask_lt w)).2 hwfix)
 
 theorem spin_hbadS_sum (w : V)
     (hw : ((rhoA (uA * tA) : GL8) : Mat8) *ᵥ w = w) :
@@ -245,7 +245,7 @@ theorem spin_hbadS_sum (w : V)
   have hwfix : bapply bUT (bitmask w) = bitmask w := by
     have h := (spinFixes_iff (uA * tA) w).1 hw
     rwa [colsOf_utA_spin] at h
-  have hmem : bitmask w ∈ hbadW := (hbadW_spec _ (bitmask_lt w)).2 hwfix
+  have hmem : bitmask w ∈ hbadW := (hbadW_spec _ (SpinFaithful.bitmask_lt w)).2 hwfix
   have hsum := hbadS_sum _ hmem
   apply bitmask_injective
   rw [bitmask_zero, bitmask_add, bitmask_add, bitmask_rhoA_hbadS_mulVec,
@@ -278,7 +278,7 @@ theorem spin_hbadA (m : V)
   have hF1 : hbadF (bitmask m) = 1 := by
     rw [hbadF_bitmask]
     exact hbq_val
-  obtain ⟨hne, hF0⟩ := hbadA_check (bitmask m) (bitmask_lt m) hF1
+  obtain ⟨hne, hF0⟩ := hbadA_check (bitmask m) (SpinFaithful.bitmask_lt m) hF1
   have hm' : bitmask (m + ((rhoA hbadA : GL8) : Mat8) *ᵥ m) =
       bitmask m ^^^ bapply bHbadA (bitmask m) := by
     rw [bitmask_add, bitmask_rhoA_hbadA_mulVec]

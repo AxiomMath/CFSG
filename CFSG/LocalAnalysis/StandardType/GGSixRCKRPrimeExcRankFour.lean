@@ -38,23 +38,6 @@ theorem rckExc_ggFixGp_eq_map_adjoint
   rw [hΦ]
   exact hfixed
 
-private theorem rckExc_isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {f : G →* H} (hf : Function.Injective f) {A : Subgroup H} (hA : IsElemAbelian p A) :
-    IsElemAbelian p (A.comap f) := by
-  refine ⟨(isMulCommutative_iff).2 ?_, ?_⟩
-  · intro x y
-    apply Subtype.ext
-    apply hf
-    change f ((x : G) * (y : G)) = f ((y : G) * (x : G))
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val
-      ((isMulCommutative_iff.mp hA.1) ⟨f x, show f x ∈ A from x.2⟩
-        ⟨f y, show f y ∈ A from y.2⟩)
-  · intro x hx
-    apply hf
-    rw [map_pow, map_one]
-    exact hA.2 (f x) (show f x ∈ A from hx)
-
 theorem rckExc_card_le_of_adjoint
     {t : StatedLieTag} (ht : t = .F4 ∨ t = .E7 ∨ t = .E8) {f p B : ℕ} (hf : 1 ≤ f)
     (hB : ∀ E : Subgroup (adjointGroup (langTag t) (GaloisField 2 f)), IsElemAbelian p E →
@@ -81,7 +64,7 @@ theorem rckExc_card_le_of_adjoint
   have hmap : E.map F = A := by
     rw [show E = A.comap F from rfl]
     exact Subgroup.map_comap_eq_self hAle
-  have hEel : IsElemAbelian p E := rckExc_isElemAbelian_comap hFinj hel
+  have hEel : IsElemAbelian p E := LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hFinj hel
   have hEcard : Nat.card E = Nat.card A := by
     rw [← hmap]
     exact (Subgroup.card_map_of_injective hFinj).symm

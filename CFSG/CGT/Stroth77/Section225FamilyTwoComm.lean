@@ -508,54 +508,6 @@ theorem phi_rho_sq_sub_ofInt_familyTwo (Z : StrothDatum X)
   rw [show Z.τ.action.ρ = Type200.ρM from action_rho_eq_type200 Z.τ hrel]
   rw [← Torus.ofInt_sub]
 
-theorem e_commutator_rho_familyTwo (Z : StrothDatum X) (x : Z.D) :
-    Z.dataD.e (Additive.ofMul
-        (conjBy (Subgroup.inv_mem (Subgroup.normalizer (Z.D : Set G))
-      Z.dataD.ρ_mem) x * x⁻¹)) =
-      (Z.τ.action.φρ - AddMonoidHom.id (Torus Z.τ.k))
-        (-(Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul x))))) := by
-  let hρinv : Z.dataD.ρ⁻¹ ∈ Subgroup.normalizer (Z.D : Set G) :=
-    Subgroup.inv_mem (Subgroup.normalizer (Z.D : Set G)) Z.dataD.ρ_mem
-  have hconj : conjBy Z.dataD.ρ_mem (conjBy hρinv x) = x := by
-    apply Subtype.ext
-    simp only [conjBy, Subtype.coe_mk]
-    group
-  have h1 : Z.τ.action.φρ (Z.dataD.e (Additive.ofMul
-        (conjBy hρinv x))) =
-      Z.dataD.e (Additive.ofMul x) := by
-    rw [← Z.dataD.ρ_conj]
-    rw [hconj]
-  have h2 : Z.dataD.e (Additive.ofMul
-        (conjBy hρinv x)) =
-      Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul x))) := by
-    have h3 : Z.τ.action.φρ (Z.τ.action.φρ (Z.τ.action.φρ
-          (Z.dataD.e (Additive.ofMul
-            (conjBy hρinv x))))) =
-        Z.dataD.e (Additive.ofMul
-          (conjBy hρinv x)) := by
-      have := DFunLike.congr_fun Z.τ.action.rels.rho_cube
-        (Z.dataD.e (Additive.ofMul
-          (conjBy hρinv x)))
-      simpa using this
-    calc Z.dataD.e (Additive.ofMul
-          (conjBy hρinv x))
-        = Z.τ.action.φρ (Z.τ.action.φρ (Z.τ.action.φρ
-            (Z.dataD.e (Additive.ofMul
-              (conjBy hρinv x))))) := h3.symm
-      _ = Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul x))) := by rw [h1]
-  rw [ofMul_mul, map_add, h2, ofMul_inv, map_neg]
-  rw [sub_eq_add_neg]
-  rw [show Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul x))) +
-      -Z.dataD.e (Additive.ofMul x) =
-      (Z.τ.action.φρ + -AddMonoidHom.id (Torus Z.τ.k))
-        (-(Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul x))))) from by
-    rw [AddMonoidHom.add_apply, AddMonoidHom.neg_apply, AddMonoidHom.id_apply, map_neg]
-    have hcube := DFunLike.congr_fun Z.τ.action.rels.rho_cube
-      (Z.dataD.e (Additive.ofMul x))
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply] at hcube
-    rw [hcube]
-    abel]
-
 theorem phi_rho_sq_sub_two_torsion_familyTwo (Z : StrothDatum X)
     (_hk : ∀ i, 2 ≤ Z.τ.k i) (hrel : Z.τ.m + 2 = Z.τ.n) (ε : Fin 3 → ℤ)
     (_hε : ∀ i, ε i = 0 ∨ ε i = 1) :
@@ -594,7 +546,7 @@ theorem e_commutator_rho_ofInt_familyTwo (Z : StrothDatum X)
   have hcube := DFunLike.congr_fun Z.τ.action.rels.rho_cube
     (Z.dataD.e (Additive.ofMul y))
   simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply] at hcube
-  rw [e_commutator_rho_familyTwo]
+  rw [e_commutator_rho]
   rw [show (Z.τ.action.φρ - AddMonoidHom.id (Torus Z.τ.k))
       (-(Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul y))))) =
       (Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul y))) -
@@ -645,7 +597,7 @@ theorem rho_commutator_mem_closure_familyTwo (Z : StrothDatum X)
         ![-ε 1 * (2 : ℤ) ^ (Z.τ.m + 1),
           (ε 2 - 2 * ε 1) * (2 : ℤ) ^ (Z.τ.m + 1),
           -(ε 1 + ε 2) * (2 : ℤ) ^ (Z.τ.m + 1)] := by
-    rw [e_commutator_rho_familyTwo]
+    rw [e_commutator_rho]
     rw [show (Z.τ.action.φρ - AddMonoidHom.id (Torus Z.τ.k))
         (-(Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul d))))) =
         (Z.τ.action.φρ (Z.τ.action.φρ (Z.dataD.e (Additive.ofMul d))) -

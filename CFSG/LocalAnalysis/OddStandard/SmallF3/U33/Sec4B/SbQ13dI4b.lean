@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI4a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI2b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI3b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dS
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -42,7 +43,7 @@ theorem q13d_caseI_false (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (Subgroup.card_le_of_le hcent_le).trans (q13d_I_card_E0_cent_f_le h hI hC.lam_om)
   have hprod : (conjIn R (t * lam)).ncard *
       Nat.card ↥(R ⊓ centralizer ({t * lam} : Set G)) = 2 ^ 8 := by
-    rw [← card_eq_ncard_conjIn_mul R (t * lam), hRcard]
+    rw [← L34Z.card_eq_ncard_conjIn_mul R (t * lam), hRcard]
   have hCpos : 0 < Nat.card ↥(R ⊓ centralizer ({t * lam} : Set G)) :=
     Nat.card_pos_iff.mpr ⟨⟨1, Subgroup.one_mem _⟩, inferInstance⟩
   have h16 : 16 ≤ (conjIn R (t * lam)).ncard := by
@@ -56,7 +57,7 @@ theorem q13d_caseI_false (h : Q13Om t L S x₁ x₂ lam rho tau om)
         Subgroup G) : Set G) ∧ x * x = 1} := by
     rintro x ⟨r, hr, rfl⟩
     have hx2 : (r * (t * lam) * r⁻¹) * (r * (t * lam) * r⁻¹) = 1 := by
-      have hf2 := q13c_tlam_sq h
+      have hf2 := q13a_tlam_sq_aux h
       calc (r * (t * lam) * r⁻¹) * (r * (t * lam) * r⁻¹)
           = r * ((t * lam) * (t * lam)) * r⁻¹ := by group
         _ = r * 1 * r⁻¹ := by rw [hf2]

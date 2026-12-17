@@ -54,7 +54,7 @@ theorem d4Max_smul (x : Fin Tag.D4.rank → ℤ) :
     (coxeterSystem Tag.D4).wordProd d4MaxWord • x = -x := by
   have h : ∀ k : Fin Tag.D4.rank, (coxeterSystem Tag.D4).wordProd d4MaxWord •
       (Pi.single k 1 : Fin Tag.D4.rank → ℤ) = -Pi.single k 1 := fun k => by
-    rw [wordProd_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     revert k
     decide +kernel
   have hx : x = ∑ k, x k • (Pi.single k 1 : Fin Tag.D4.rank → ℤ) := by

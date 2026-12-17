@@ -5,6 +5,9 @@ import CFSG.GH74.GLS.IVK.L2.Fixed
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofL3Red
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -141,43 +144,6 @@ theorem isCube_of_fixed [Finite K] (hK3 : Nat.card K % 3 = 1) {ψ : K ≃+* K}
   simp only [Units.val_pow_eq_pow_val, Units.val_mk0] at this
   rw [← this, ← pow_mul, mul_comm]
 
-theorem eq_pow_of_pow_three_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {τ τ' : G} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (hτ' : τ' ^ 3 = 1) :
-    τ' = 1 ∨ τ' = τ ∨ τ' = τ ^ 2 := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  have hle := IsCyclic.card_pow_eq_one_le (α := G) (n := 3) (by norm_num)
-  have hτ2 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 3 * (τ ^ 2)⁻¹ := by group
-      _ = 1 := by rw [hτ, h]; group
-  have hττ2 : τ ≠ τ ^ 2 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 2 * τ⁻¹ := by group
-      _ = 1 := by rw [← h]; group
-  by_contra hne
-  push Not at hne
-  obtain ⟨h1, h2, h3⟩ := hne
-  have hsub : ({1, τ, τ ^ 2, τ'} : Finset G) ⊆ Finset.univ.filter (fun a : G => a ^ 3 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl | rfl
-    · exact one_pow 3
-    · exact hτ
-    · rw [← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, hτ, one_pow]
-    · exact hτ'
-  have hcard : ({1, τ, τ ^ 2, τ'} : Finset G).card = 4 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm h3)]
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hττ2, Ne.symm h2⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hτ1, Ne.symm hτ2, Ne.symm h1⟩
-  have := Finset.card_le_card hsub
-  omega
-
 theorem card_le_three_of_subset {G : Type*} [Group G] {D : Subgroup G} {y : G}
     (h : ∀ d ∈ D, d = 1 ∨ d = y ∨ d = y⁻¹) : Nat.card D ≤ 3 := by
   classical
@@ -254,7 +220,7 @@ theorem exists_mem_inf_range_ne_one [Finite K] (hK3 : Nat.card K % 3 = 1)
     intro d hd
     have hφ3 : (φ e) ^ 3 = 1 := by rw [← map_pow, he3, map_one]
     have hφd3 : (φ d) ^ 3 = 1 := by rw [← map_pow, hD3 d hd, map_one]
-    rcases eq_pow_of_pow_three_of_isCyclic hφ3 hφe hφd3 with h | h | h
+    rcases eq_or_eq_of_pow_three hφ3 hφe hφd3 with h | h | h
     · exact Or.inl h
     · right; left; rw [map_mul, map_inv, h, mul_inv_cancel]
     · right; right; rw [map_mul, map_inv, map_pow, h, mul_inv_cancel]
@@ -317,7 +283,7 @@ theorem exists_mem_inf_range_ne_one [Finite K] (hK3 : Nat.card K % 3 = 1)
       (c : K) * (M' : Matrix (Fin 3) (Fin 3) K) a b := by
     intro a b
     have := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) a b) hc
-    simp only [Units.val_mul, coe_scalar_three, Matrix.smul_mul, Matrix.one_mul,
+    simp only [Units.val_mul, coe_scalar_eq_smul, Matrix.smul_mul, Matrix.one_mul,
       Matrix.smul_apply, smul_eq_mul] at this
     exact this
   have hψm : ψ m = (c : K) * m := hentry i j
@@ -346,7 +312,7 @@ theorem exists_mem_inf_range_ne_one [Finite K] (hK3 : Nat.card K % 3 = 1)
       rw [hM', map_mul, map_mul, map_inv]
       group
     rw [e2]
-    exact Item211Res5Proof.conj_mem_range_conj' _ hy'
+    exact conj_mem_range_conj' _ hy'
   exact hy1 (hcon _ hyD hyI)
 
 end DInn

@@ -175,6 +175,6 @@ theorem spin_fund_noncentral {e : ℕ} {t : StatedLieTag} {n : ℕ} (ht : SpinTa
     (hadm : StatedLieAdmissible t n p e) :
     ∀ R ∈ fundamentalSubgroups t (modelUniv t n p e Fact.out).D, ∀ r ∈ R,
       r ∈ Subgroup.center (modelUniv t n p e Fact.out).K → r = 1 :=
-  Asc77.fund_noncentral_modelUniv ht.isFundTag hadm ht.not_A1
+  Asc77.S28.fund_noncentral_center ht.isFundTag hadm ht.not_A1
 
 end CFSG.ClassicalInvolution.NDB.ExoticModel

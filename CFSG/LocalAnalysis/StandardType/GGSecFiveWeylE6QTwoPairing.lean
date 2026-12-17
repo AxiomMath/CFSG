@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflPairing
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoCartan
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -148,7 +149,7 @@ theorem le_sup_of_weylOfType_E6 [Finite G] (hBs : IsElemAbelian 3 Bs)
       intro h0
       have h2 := hα i
       rw [h0] at h2
-      exact zmod_two_ne_zero (by norm_num) h2.symm
+      exact two_ne_zero_of_ne_two (by norm_num) h2.symm
     have hmem1 : (1 : ZMod 3) ∈ LinearMap.range (α i) := by
       rw [Module.Dual.range_eq_top_of_ne_zero hαne]
       exact Submodule.mem_top

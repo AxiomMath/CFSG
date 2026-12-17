@@ -41,13 +41,8 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectPSU
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -62,6 +57,9 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -162,14 +160,14 @@ theorem commutator_xPar_d4Hex (s t : K) :
   have h22 : d4HexPos 1 < (Tag.rootCertificate d4).roots.length := d4HexPos_lt 1
   have hcheck : RootOps.repCheck d4 2 19 [(1, 1, 22, 1)] = true := by decide +kernel
   have key := commutator_eltElement_of_repCheck (τ := d4)
-    (RootOps.d4_allValid : RootOps.allValid d4 = true) hcheck h22
+    (CertificateChecks.Batch48.d4_allValid : RootOps.allValid d4 = true) hcheck h22
     (α := ⟨d4Hex 0, isRoot_d4Hex 0⟩) (β := ⟨d4Hex 2, isRoot_d4Hex 2⟩)
     (RootOps.rootPos_eq h2 (d4Root_d4Pos 0)) (RootOps.rootPos_eq h19 (d4Root_d4Pos 2)) s t
   have hr : RootOps.rootAt d4 22 h22 = ⟨d4Hex 1, isRoot_d4Hex 1⟩ :=
     Subtype.ext (d4Root_d4Pos 1)
   rw [commutatorElement_def, xPar_of_isRoot (isRoot_d4Hex 0), xPar_of_isRoot (isRoot_d4Hex 2),
     xPar_of_isRoot (isRoot_d4Hex 1), key, hr]
-  congr 1
+  refine congrArg _ ?_
   push_cast
   ring
 

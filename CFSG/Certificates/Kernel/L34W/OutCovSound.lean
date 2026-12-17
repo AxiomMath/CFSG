@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.L34W.OuterSound
 public import CFSG.Certificates.Kernel.L34Scan2Sound
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -21,33 +23,15 @@ open CFSG.KLie.CT (notB)
 
 theorem orK_eq (a b : Bool) : orK a b = (a || b) := by cases a <;> rfl
 
-theorem bIf_eq' (c t e : Bool) : bIf(c, t, e) = (if c = true then t else e) := by cases c <;> rfl
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem notB_eq' (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
-theorem allN_iff' {n : ℕ} {f : ℕ → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  CFSG.KS.Raw.Orb.allN_iff
-
 theorem memL_iff {N x : ℕ} {T : ℕ → ℕ} : CFSG.KC.L34Scan2.memL N T x = true ↔ ∃ q < N, T q = x := by
   refine ⟨CFSG.KC.L34Scan2.memL_spec, fun ⟨q, hq, e⟩ => ?_⟩
   unfold CFSG.KC.L34Scan2.memL
-  rw [notB_eq', Bool.not_eq_true']
+  rw [O8.PA.ctNotB_eq, Bool.not_eq_true']
   cases h : allN N fun q => CFSG.KLie.CT.notB (Nat.beq (T q) x)
   · rfl
-  · have := allN_iff'.1 h q hq
-    rw [notB_eq', e, Nat.beq_refl] at this
+  · have := Orb.allN_iff.1 h q hq
+    rw [O8.PA.ctNotB_eq, e, Nat.beq_refl] at this
     exact absurd this (by decide)
-
-theorem allBelow_iff' {m : ℕ} {f : ℕ → Bool} : allBelow m f = true ↔ ∀ i < m, f i = true := by
-  unfold allBelow
-  rw [List.all_eq_true]
-  exact ⟨fun h i hi => h i (List.mem_range.2 hi), fun h x hx => h x (List.mem_range.1 hx)⟩
-
-theorem pg_lt' (w p j : ℕ) : pg w (mask w) p j < 2 ^ w := by
-  rw [CFSG.KS.Raw.Orb.pg_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
 theorem invIdx_eq (t : ℕ) :
     CFSG.ComponentClassification.GrSLit.GrS4.OutCov.invIdx t =
@@ -92,8 +76,6 @@ theorem oneE_eq : oneE = dec 0 := by
   rw [dec_zero]
   rfl
 
-theorem mem_z4 : ∀ a : ZMod 4, a ∈ OutCov.z4 := by decide
-
 theorem mem_els {x : El} : x ∈ els ↔ x.1 < 64 := by
   obtain ⟨k, a, b⟩ := x
   unfold els
@@ -102,7 +84,7 @@ theorem mem_els {x : El} : x ∈ els ↔ x.1 < 64 := by
   · rintro ⟨k', hk, a', -, b', -, rfl, -, -⟩
     exact hk
   · intro hk
-    exact ⟨k, hk, a, mem_z4 a, b, mem_z4 b, rfl, rfl, rfl⟩
+    exact ⟨k, hk, a, OutCov.mem_z4 a, b, OutCov.mem_z4 b, rfl, rfl, rfl⟩
 
 theorem dec_surj {x : El} (hx : x.1 < 64) : ∃ c < 1024, dec c = x := by
   obtain ⟨k, a, b⟩ := x
@@ -153,7 +135,7 @@ theorem is2_eq {x : ℕ} (hx : Cn x) : is2 (unpack 42 6 x) = is2K x := by
 
 theorem comp_eq {x g : ℕ} (hx : Cn x) (hg : Cn g) :
     comp 42 (unpack 42 6 x) (unpack 42 6 g) = unpack 42 6 (pc x g) :=
-  comp_unpack' hx hg
+  KD.LQT.HO.comp_unp hx hg
 
 theorem cn_pc {x g : ℕ} (hx : Cn x) (hg : Cn g) : Cn (pc x g) := CFSG.KC.BfsPin.canonK_pcomp hx hg
 
@@ -166,7 +148,7 @@ theorem cast_val_add (k₁ k₂ u v : ℕ) :
 theorem invar_eq (hA : AlOf A) {k₁ k₂ i : ℕ} (hi : i < 36) (hκ : κ = ((k₁ : ZMod 4), (k₂ : ZMod 4)))
     (hm : ∀ a b, inKb κ a b = m.testBit (4 * a.val + b.val)) : invar κ i = invK A k₁ k₂ m i := by
   unfold invar invK
-  rw [strictB_eq', strictB_eq', bitC_eq, hm, hA i 64 hi (by norm_num), hA i 65 hi (by norm_num), hκ]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, bitC_eq, hm, hA i 64 hi (by norm_num), hA i 65 hi (by norm_num), hκ]
   simp only [quad]
   rw [cast_val_add, cast_val_add]
   rfl
@@ -181,14 +163,14 @@ theorem dec_sixteen_add {k ab : ℕ} (hab : ab < 16) :
 theorem z4_any {f : ZMod 4 → Bool} :
     OutCov.z4.any f = true ↔ ∃ a : ZMod 4, f a = true := by
   rw [List.any_eq_true]
-  exact ⟨fun ⟨a, _, h⟩ => ⟨a, h⟩, fun ⟨a, h⟩ => ⟨a, mem_z4 a, h⟩⟩
+  exact ⟨fun ⟨a, _, h⟩ => ⟨a, h⟩, fun ⟨a, h⟩ => ⟨a, OutCov.mem_z4 a, h⟩⟩
 
 theorem fixP_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     (hm : ∀ a b, inKb κ a b = m.testBit (4 * a.val + b.val)) {i k : ℕ} (hi : i < 36) (hk : k < 64) :
     (OutCov.z4.any fun a => OutCov.z4.any fun b => eqE κ (betaE 0 i (k, a, b)) (k, a, b)) =
       CFSG.KLie.CT.notB (allN 16 fun ab => strictB (Nat.add (Nat.mul 16 k) ab) fun x =>
         CFSG.KLie.CT.notB (eqC m (betaC T A 0 i x) x)) := by
-  rw [Bool.eq_iff_iff, notB_eq', Bool.not_eq_true', z4_any]
+  rw [Bool.eq_iff_iff, O8.PA.ctNotB_eq, Bool.not_eq_true', z4_any]
   constructor
   · rintro ⟨a, h⟩
     rw [z4_any] at h
@@ -198,8 +180,8 @@ theorem fixP_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     cases e : allN 16 fun ab => strictB (Nat.add (Nat.mul 16 k) ab) fun x =>
         CFSG.KLie.CT.notB (eqC m (betaC T A 0 i x) x)
     · rfl
-    · have h2 := allN_iff'.1 e (4 * a.val + b.val) (by omega)
-      rw [strictB_eq', notB_eq'] at h2
+    · have h2 := Orb.allN_iff.1 e (4 * a.val + b.val) (by omega)
+      rw [CFSG.KS.PF.strictB_eqP, O8.PA.ctNotB_eq] at h2
       have hx : Nat.add (Nat.mul 16 k) (4 * a.val + b.val) < 1024 := by
         change 16 * k + (4 * a.val + b.val) < 1024
         omega
@@ -214,11 +196,11 @@ theorem fixP_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
   · intro h
     have h' : ¬ ∀ ab < 16, (strictB (Nat.add (Nat.mul 16 k) ab) fun x =>
         CFSG.KLie.CT.notB (eqC m (betaC T A 0 i x) x)) = true := fun hh => by
-      rw [allN_iff'.2 hh] at h
+      rw [Orb.allN_iff.2 hh] at h
       exact absurd h (by decide)
     push Not at h'
     obtain ⟨ab, hab, h2⟩ := h'
-    rw [strictB_eq', notB_eq'] at h2
+    rw [CFSG.KS.PF.strictB_eqP, O8.PA.ctNotB_eq] at h2
     simp only [ne_eq, Bool.not_eq_true, Bool.not_eq_false'] at h2
     have hx : Nat.add (Nat.mul 16 k) ab < 1024 := by
       change 16 * k + ab < 1024
@@ -230,12 +212,6 @@ theorem fixP_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     rw [z4_any]
     exact ⟨((ab % 4 : ℕ) : ZMod 4), h2⟩
 
-theorem sorted_eq {l₁ l₂ : List ℕ} (h₁ : l₁.Pairwise (· < ·)) (h₂ : l₂.Pairwise (· < ·))
-    (h : ∀ a, a ∈ l₁ ↔ a ∈ l₂) : l₁ = l₂ := by
-  have hp : l₁.Perm l₂ := (List.perm_ext_iff_of_nodup h₁.nodup h₂.nodup).2 h
-  exact List.Perm.eq_of_pairwise (fun a _ _ _ h1 h2 => absurd (lt_trans h1 h2) (lt_irrefl a))
-    h₁ h₂ hp
-
 noncomputable abbrev fk (FK j : ℕ) : ℕ := pg 6 (mask 6) FK j
 
 theorem fixK_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
@@ -245,8 +221,8 @@ theorem fixK_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
   rw [bAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hF : ∀ j < nF, fk FK j < 64 ∧ (j + 1 < nF → fk FK j < fk FK (j + 1)) := fun j hj => by
-    have h3 := allN_iff'.1 h2 j hj
-    rw [bAnd_iff, bIf_eq'] at h3
+    have h3 := Orb.allN_iff.1 h2 j hj
+    rw [bAnd_iff, Orb.bIf_eq] at h3
     refine ⟨Nat.blt_eq.mp h3.1, fun hj1 => ?_⟩
     have hb1 : Nat.blt (Nat.succ j) nF = true := Nat.blt_eq.mpr hj1
     rw [ite_eq_left hb1] at h3
@@ -261,13 +237,13 @@ theorem fixK_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
       · subst h'
         exact (hF a (by omega)).2 hb'
   unfold fixK
-  refine sorted_eq ((List.pairwise_lt_range (n := 64)).filter _)
+  refine eq_of_pairwise_lt ((List.pairwise_lt_range (n := 64)).filter _)
     (List.pairwise_map.2 ((List.pairwise_lt_range (n := nF)).imp_of_mem
       fun _ hb' hab => hmono _ _ hab (List.mem_range.1 hb'))) fun k => ?_
   rw [List.mem_filter, List.mem_range, List.mem_map]
   constructor
   · rintro ⟨hk, hp⟩
-    have h3 := allN_iff'.1 h1 k hk
+    have h3 := Orb.allN_iff.1 h1 k hk
     rw [bEq_iff, ← fixP_eq hT hA hb hm hi hk, hp] at h3
     obtain ⟨j, hj, e⟩ := memL_iff.1 h3
     exact ⟨j, List.mem_range.2 hj, e⟩
@@ -275,7 +251,7 @@ theorem fixK_eq (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     have hj' := List.mem_range.1 hj
     have hk := (hF j hj').1
     refine ⟨hk, ?_⟩
-    have h3 := allN_iff'.1 h1 _ hk
+    have h3 := Orb.allN_iff.1 h1 _ hk
     rw [bEq_iff, ← fixP_eq hT hA hb hm hi hk] at h3
     rw [← h3]
     exact memL_iff.2 ⟨j, hj', rfl⟩
@@ -308,9 +284,9 @@ theorem c3_sound (hG : GensG G) (hy : yOK G Y = true) {ST : ℕ → ℕ} {i FK F
     exact found_pts hq e
   unfold c3Case
   dsimp only
-  rw [hρ, hF, allBelow_iff']
+  rw [hρ, hF, CFSG.KS.BfsReplay.allBelow_iff]
   intro t ht
-  rw [allBelow_iff']
+  rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro j hj
   obtain ⟨hr, hc⟩ := rT_eq hG hy ht hj
   rw [hr]
@@ -324,7 +300,7 @@ theorem c3_sound (hG : GensG G) (hy : yOK G Y = true) {ST : ℕ → ℕ} {i FK F
     have e3 : (((List.range nF).map (fk FK)).all fun k =>
         commB (unpack 42 6 (Y (64 * j + t))) (wordTab (tg k))) =
         allN nF fun j' => commPt 42 6 (Y (64 * j + t)) (tabAt FT j') := by
-      rw [Bool.eq_iff_iff, List.all_eq_true, allN_iff']
+      rw [Bool.eq_iff_iff, List.all_eq_true, Orb.allN_iff]
       constructor
       · intro h' j' hj'
         have := h' _ (List.mem_map.2 ⟨j', List.mem_range.2 hj', rfl⟩)
@@ -337,18 +313,18 @@ theorem c3_sound (hG : GensG G) (hy : yOK G Y = true) {ST : ℕ → ℕ} {i FK F
     rw [e3]
   rw [key]
   have hn : 64 * j + t < 2304 := by omega
-  have h3 := allN_iff'.1 h (64 * j + t) hn
-  rw [strictB_eq', bIf_eq'] at h3
+  have h3 := Orb.allN_iff.1 h (64 * j + t) hn
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bIf_eq] at h3
   cases hcc : c3C (Y (64 * j + t)) (Y (64 * i)) FT nF
   · rfl
-  · rw [ite_eq_left hcc, notB_eq', Bool.not_eq_true'] at h3
+  · rw [ite_eq_left hcc, O8.PA.ctNotB_eq, Bool.not_eq_true'] at h3
     have h4 : ¬ ∀ e < nS, CFSG.KLie.CT.notB (wit3 ST (Y (64 * i)) (64 * j + t) (Y (64 * j + t))
         (pg 32 (mask 32) S3 e)) = true := fun hh => by
-      rw [allN_iff'.2 hh] at h3
+      rw [Orb.allN_iff.2 hh] at h3
       exact absurd h3 (by decide)
     push Not at h4
     obtain ⟨e, -, h5⟩ := h4
-    rw [notB_eq'] at h5
+    rw [O8.PA.ctNotB_eq] at h5
     simp only [ne_eq, Bool.not_eq_true, Bool.not_eq_false'] at h5
     unfold wit3 at h5
     rw [bAnd_iff, bAnd_iff] at h5
@@ -383,7 +359,7 @@ theorem liftC_all (hA : AlOf A) (hG : GensG G) (hy : yOK G Y = true) {P k₁ k�
   have hn : 64 * j + t < 2304 := by omega
   unfold lOK at hl
   rw [bAnd_iff] at hl
-  have h1 := allN_iff'.1 hl.1 _ hn
+  have h1 := Orb.allN_iff.1 hl.1 _ hn
   rw [bEq_iff] at h1
   obtain ⟨hr, hc⟩ := rT_eq hG hy ht hj
   have e1 : (64 * j + t) % 64 = t := by omega
@@ -438,7 +414,7 @@ theorem twoOK_eq (hG : GensG G) {x x₁ P FK FT nF : ℕ} (hx : Cn x) (h1 : Cn x
   have e3 : ((((List.range nF).map (fk FK)).map fun k => wordTab (tg k)).all fun s =>
       is2 (comp 42 (unpack 42 6 x) s) && is2 (comp 42 s (unpack 42 6 x))) =
       allN nF fun j => two1 x (tabAt FT j) := by
-    rw [Bool.eq_iff_iff, List.all_eq_true, allN_iff']
+    rw [Bool.eq_iff_iff, List.all_eq_true, Orb.allN_iff]
     constructor
     · intro h' j hj
       have := h' _ (List.mem_map.2 ⟨fk FK j, List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩, rfl⟩)
@@ -457,7 +433,7 @@ theorem genOK_parts {EG : ℕ → ℕ} {FK FT nF P k : ℕ} (h : genOK G EG FK F
   rw [bAnd_iff, bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨fun j hj => ?_, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
-  have h4 := allN_iff'.1 h1 j hj
+  have h4 := Orb.allN_iff.1 h1 j hj
   rw [bAnd_iff] at h4
   exact ⟨Nat.eq_of_beq_eq_true h4.1, Nat.eq_of_beq_eq_true h4.2⟩
 
@@ -508,8 +484,8 @@ theorem c4_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
     rw [List.any_eq_true]
     refine ⟨dec wA, hwm, liftC_all hA hG hy hP hκ hm hl fun n hn hmem => ?_⟩
     obtain ⟨q, hq, e⟩ := memL_iff.1 hmem
-    have h1 := allN_iff'.1 hall q hq
-    rw [strictB_eq', e, orK_eq] at h1
+    have h1 := Orb.allN_iff.1 hall q hq
+    rw [CFSG.KS.PF.strictB_eqP, e, orK_eq] at h1
     obtain ⟨hr, hc⟩ := rT_code hG hy hn
     dsimp only
     rw [hr, inTabs_eq hEp hc, betaE_dec hT hA hb (Nat.mod_lt n (by norm_num)) (by omega) hwl,
@@ -520,8 +496,8 @@ theorem c4_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
     unfold c4BK at h4b
     refine liftC_all hA hG hy hP hκ hm hl fun n₁ hn₁ hmem₁ => ?_
     obtain ⟨q₁, hq₁, e₁⟩ := memL_iff.1 hmem₁
-    have h1 := allN_iff'.1 h4b q₁ hq₁
-    rw [strictB_eq', e₁, strictB_eq', orK_eq, orK_eq, strictB_eq'] at h1
+    have h1 := Orb.allN_iff.1 h4b q₁ hq₁
+    rw [CFSG.KS.PF.strictB_eqP, e₁, CFSG.KS.PF.strictB_eqP, orK_eq, orK_eq, CFSG.KS.PF.strictB_eqP] at h1
     obtain ⟨hr₁, hc₁⟩ := rT_code hG hy hn₁
     dsimp only
     rw [hr₁, inTabs_eq hEp hc₁, is2_eq hc₁]
@@ -537,8 +513,8 @@ theorem c4_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
         rw [List.any_eq_true]
         refine ⟨_, hwm, liftC_all hA hG hy hP hκ hm hl fun n hn hmem => ?_⟩
         obtain ⟨q, hq, e⟩ := memL_iff.1 hmem
-        have h3 := allN_iff'.1 hall q hq
-        rw [strictB_eq', e, orK_eq, bNot_eq] at h3
+        have h3 := Orb.allN_iff.1 hall q hq
+        rw [CFSG.KS.PF.strictB_eqP, e, orK_eq, bNot_eq] at h3
         obtain ⟨hr, hc⟩ := rT_code hG hy hn
         dsimp only
         rw [hr, betaE_dec hT hA hb (Nat.mod_lt n (by norm_num)) (by omega) hwl, eqE_dec hm,
@@ -571,13 +547,13 @@ theorem c5_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
     simp only [Bool.not_true, Bool.false_or] at h ⊢
     rw [els_all]
     intro c hc
-    have h1 := allN_iff'.1 h c hc
-    rw [bIf_eq', CFSG.KS.Raw.Orb.bAnd_eq] at h1
+    have h1 := Orb.allN_iff.1 h c hc
+    rw [Orb.bIf_eq, CFSG.KS.Raw.Orb.bAnd_eq] at h1
     have hv : pg 10 (mask 10) V c < 1024 := lt_of_lt_of_eq (pg_lt' 10 V c) (by norm_num)
     rw [mulE_dec hT hc hc, oneE_eq, eqE_dec hm, betaE_dec hT hA hb (by norm_num) hi hc, eqE_dec hm]
     by_cases hcc : (eqC m (mulC T c c) 0 && eqC m (betaC T A 0 i c) c) = true
     · rw [hcc, Bool.not_true, Bool.false_or, els_any]
-      rw [ite_eq_left hcc, strictB_eq'] at h1
+      rw [ite_eq_left hcc, CFSG.KS.PF.strictB_eqP] at h1
       refine ⟨_, hv, ?_⟩
       rw [betaE_dec hT hA hb (by norm_num) hi hv,
         mulE_dec hT (betaC_lt hb (by norm_num) hi hv) hc, eqE_dec hm]
@@ -599,7 +575,7 @@ theorem case_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : 
     (c3Case (indexOf (enumBFS 42 gensS 20160).tabs) (enumBFS 42 gensS 20160).tabs κ 0 i &&
       c4Case κ 0 i && c5Case κ 0 i) = true := by
   unfold caseK at hc
-  rw [strictB_eq', h0, h1, h2, h3] at hc
+  rw [CFSG.KS.PF.strictB_eqP, h0, h1, h2, h3] at hc
   have hdiv : Nat.div (64 * i) (nat_lit 64) = i := by
     change 64 * i / 64 = i
     omega
@@ -617,9 +593,9 @@ theorem case_sound (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : 
 
 theorem invOKE_of (hT : T1Of T) (h : invOKK T = true) : invOKE = true := by
   unfold invOKE invOKK at *
-  rw [allBelow_iff']
+  rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro t ht
-  have h1 := Nat.eq_of_beq_eq_true (allN_iff'.1 h t ht)
+  have h1 := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 h t ht)
   have hlt := invIdxC_lt (T := T) t
   rw [invIdxC_eq hT ht] at hlt h1
   rw [invIdx_eq, Bool.and_eq_true, hT t _ ht hlt, decide_eq_true_eq]
@@ -633,10 +609,10 @@ theorem match_iff (hG : GensG G) (hy : yOK G Y = true) {RP : ℕ → ℕ} (h : m
   intro e
   obtain ⟨hr', hc'⟩ := rT_eq hG hy ht hi
   rw [hr', beq_unpack hc' hc] at e
-  have h1 := allN_iff'.1 h r hr
-  rw [strictB_eq'] at h1
+  have h1 := Orb.allN_iff.1 h r hr
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have hn : 64 * i + t < 2304 := by omega
-  have h2 := allN_iff'.1 h1 (64 * i + t) hn
+  have h2 := Orb.allN_iff.1 h1 (64 * i + t) hn
   rw [bEq_iff, e] at h2
   have h3 := Nat.eq_of_beq_eq_true h2.symm
   change 64 * i + t = 64 * (r + 1) at h3

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGExcFieldRankE6
 public import CFSG.LocalAnalysis.StandardType.GGExcFieldRankTwE6
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesIsogenyE6
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesIsogenyTwE6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,54 +16,16 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LieType.SeitzGeneration CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Exceptional
 open CFSG.Open (IsElemAbelian)
 
-private theorem cibComap {K G : Type*} [Group K] [Group G] (ψ : K →* G)
-    (hinj : Function.Injective ψ) {p : ℕ} {E : Subgroup G} (hEr : E ≤ ψ.range)
-    (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap ψ) ∧ Nat.card (E.comap ψ) = Nat.card E := by
-  refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
-  · apply Subtype.ext; apply hinj
-    have h := congrArg Subtype.val (hE.1.is_comm.comm ⟨ψ a, a.2⟩ ⟨ψ b, b.2⟩)
-    simpa [map_mul] using h
-  · apply hinj; rw [map_pow, map_one]; exact hE.2 _ hx
-  · have h1 := Nat.card_congr (Subgroup.equivMapOfInjective (E.comap ψ) ψ hinj).toEquiv
-    rw [Subgroup.map_comap_eq_self hEr] at h1
-    exact h1
-
 private theorem cibCard_le {H G : Type*} [Group H] [Group G] (χ : H →* G)
     (hχ : Function.Injective χ) {p m : ℕ} (hrank : GGElemAbelianRankLE H p m)
     {E : Subgroup G} (hEr : E ≤ χ.range) (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ m := by
-  obtain ⟨hc, hcard⟩ := cibComap χ hχ hEr hE
+  obtain ⟨hc, hcard⟩ := ciaComap χ hχ hEr hE
   exact hcard ▸ hrank _ hc
-
-private theorem cibDvdSq {f p : ℕ} (hreg : GGExcRegime p f) : p ∣ (2 ^ f) ^ 2 - 1 := by
-  have ha : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h1 : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
-    have : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by omega)
-    zify [ha, this]; ring
-  rw [h1]
-  rcases hreg with h | h
-  · exact h.mul_right _
-  · exact h.mul_left _
-
-private theorem cibOrder_dvd_two {p q : ℕ} (hq : 0 < q) (h : p ∣ q ^ 2 - 1) :
-    orderOf ((q : ℕ) : ZMod p) ∣ 2 := by
-  have h0 : (((q ^ 2 - 1 : ℕ)) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ p).2 h
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow, Nat.cast_one, sub_eq_zero] at h0
-  exact orderOf_dvd_of_pow_eq_one h0
 
 private theorem cibOrder_eq_one_iff {f p : ℕ} :
     orderOf (((2 ^ f : ℕ)) : ZMod p) = 1 ↔ p ∣ 2 ^ f - 1 := by
   rw [orderOf_eq_one_iff, ← ZMod.natCast_eq_zero_iff (2 ^ f - 1) p,
     Nat.cast_sub Nat.one_le_two_pow, Nat.cast_one, sub_eq_zero]
-
-private theorem cibFixCard_one {p : ℕ} (_hp : p.Prime) (R : ℕ) :
-    GGFixCard p (1 : Equiv.Perm (Fin R)) = p ^ R := by
-  have : NeZero p := ⟨_hp.ne_zero⟩
-  unfold GGFixCard
-  have h : Nat.card {z : Fin R → ZMod p // ∀ i, z ((1 : Equiv.Perm (Fin R)) i) = z i} =
-      Nat.card (Fin R → ZMod p) :=
-    Nat.card_congr (Equiv.subtypeUnivEquiv fun z i => rfl)
-  rw [h, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private theorem cibFixCard_gamma {p : ℕ} (hp : p.Prime) :
     p ^ 4 ≤ GGFixCard p (Equiv.swap (0 : Fin 6) 5 * Equiv.swap 2 4) := by
@@ -176,10 +139,10 @@ theorem ggKGInndiagCIa_E6
     intro b hb
     exact ggInnDiagU_mem_range_E6 hadm hp hp3 (hE.2 b hb) (hdiag b hb)
   have hdvd : orderOf (((2 ^ f : ℕ)) : ZMod p) ∣ 2 :=
-    cibOrder_dvd_two (by positivity) (cibDvdSq hreg)
+    ciaOrder_dvd_two (by positivity) (ciaDvdSq hreg)
   by_cases h1 : π = 1
   · subst h1
-    rw [cibFixCard_one hp]
+    rw [ciaFixCard_one hp]
     have hbound := cibCard_le χ hχinj (cibBound_E6 hf hp hp2 rfl) hEr hE
     have hdeg : degCount .E6 (orderOf (((2 ^ f : ℕ)) : ZMod p)) ≤ 6 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h <;> rw [h] <;> decide
@@ -217,10 +180,10 @@ theorem ggKGInndiagCIa_twistedE6
     intro b hb
     exact ggInnDiagU_mem_range_twistedE6 hadm hp hp2 h3 (hE.2 b hb) (hdiag b hb)
   have hdvd : orderOf (((2 ^ f : ℕ)) : ZMod p) ∣ 2 :=
-    cibOrder_dvd_two (by positivity) (cibDvdSq hreg)
+    ciaOrder_dvd_two (by positivity) (ciaDvdSq hreg)
   by_cases h1 : π = 1
   · subst h1
-    rw [cibFixCard_one hp]
+    rw [ciaFixCard_one hp]
     have hbound := cibCard_le χ hχinj (cibBound_twistedE6 hf hp hp2 rfl) hEr hE
     have hdeg : degCountTw (orderOf (((2 ^ f : ℕ)) : ZMod p)) ≤ 6 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h <;> rw [h] <;> decide

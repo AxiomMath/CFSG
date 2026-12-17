@@ -6,6 +6,7 @@ public import CFSG.GH74.Generic.BProg.B2.PumpupTableOutL3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphRed
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Orth3Mod
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GA
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,12 +46,12 @@ theorem sigmaFacts_psl3_of_equiv
     intro hin
     apply hbL
     obtain ⟨g, hg⟩ := hin
-    exact SecU1.L3I.mem_of_congr_eq_conj hC e (t := b) (by
+    exact PSpOuter.mem_of_congr_eq_conj hC e (t := b) (by
       simpa [β, σ] using hg.symm)
   have hoddK : Odd (Nat.card K) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hoddK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hoddK
   have hchar : ringChar K ≠ 2 := fun h => h2 (by
     have : CharP K 2 := h ▸ ringChar.charP K
     exact CharTwo.two_eq_zero)

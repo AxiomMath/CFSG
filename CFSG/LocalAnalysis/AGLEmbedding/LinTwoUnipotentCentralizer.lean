@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
 import CFSG.CharacterTheory.PSL2Table.Tori
 import CFSG.GH74.GLS.IVK.L2.BorelMatrices
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -15,16 +17,6 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-omit [Finite F] in
-private theorem psl2FieldAut_mk_unip (σ : F ≃+* F) (t : F) :
-    psl2FieldAut F σ (mk (unip t)) = mk (unip (σ t)) := by
-  have h : Matrix.SpecialLinearGroup.map σ.toRingHom (unip t) = unip (σ t) := by
-    apply SL_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
-  rw [psl2FieldAut_apply]
-  change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center _) (unip t)) =
-    QuotientGroup.mk' (Subgroup.center _) (unip (σ t))
-  rw [psl2RingEquiv_mk, h]
-
 theorem exists_eq_conj_of_forall_unipotent (h2 : (2 : F) ≠ 0) (α : MulAut PSL(2, F))
     (hα : ∀ u ∈ unipotent F, α u = u) : ∃ u ∈ unipotent F, α = MulAut.conj u := by
   obtain ⟨x, rfl⟩ := (semilinearEquivAut F).surjective α
@@ -34,14 +26,14 @@ theorem exists_eq_conj_of_forall_unipotent (h2 : (2 : F) ≠ 0) (α : MulAut PSL
     rw [map_mul, semilinearAction_inl, semilinearAction_inr]
   rw [hx] at hα ⊢
   have h1 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL (hα _ (mk_unip_mem_unipotent 1))
-  rw [MulAut.mul_apply, psl2FieldAut_mk_unip, map_one, toPGL_pglAction] at h1
+  rw [MulAut.mul_apply, GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, map_one, toPGL_pglAction] at h1
   obtain ⟨c, hc⟩ := GH74.GLS.IVK.L2Borel.exists_eq_toPGL_of_commute one_ne_zero
     (mul_inv_eq_iff_eq_mul.mp h1)
   have hg : pglAction F x.left = MulAut.conj (mk (unip c)) := by rw [hc, pglAction_toPGL]
   have hσ : x.right = 1 := by
     ext t
     have ht := hα _ (mk_unip_mem_unipotent t)
-    rw [MulAut.mul_apply, psl2FieldAut_mk_unip, hg, MulAut.conj_apply,
+    rw [MulAut.mul_apply, GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, hg, MulAut.conj_apply,
       unipotent_mul_comm (mk_unip_mem_unipotent c) (mk_unip_mem_unipotent _),
       mul_inv_cancel_right, mk_unip_eq_mk_unip_iff h2] at ht
     exact ht

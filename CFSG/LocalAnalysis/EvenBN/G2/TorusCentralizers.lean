@@ -13,8 +13,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Background.SmithB42G2FOff
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -26,7 +24,13 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -34,31 +38,6 @@ namespace CFSG.LocalAnalysis.EvenBN.G2
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.ComponentClassification.RankTwoExceptional
-
-theorem map_subtype_center_eq {X : Type*} [Group X] (H : Subgroup X) :
-    (center H).map H.subtype = H ⊓ centralizer (H : Set X) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_iff.2 fun z hz =>
-      congrArg Subtype.val (mem_center_iff.1 hy ⟨z, hz⟩)⟩
-  · rintro ⟨hxH, hxc⟩
-    exact ⟨⟨x, hxH⟩, mem_center_iff.2 fun z => Subtype.ext (mem_centralizer_iff.1 hxc z z.2),
-      rfl⟩
-
-theorem map_center_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (center X).map (e : X →* Y) = center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine mem_center_iff.2 fun z => ?_
-    rw [← e.apply_symm_apply z]
-    change e (e.symm z) * e x = e x * e (e.symm z)
-    rw [← map_mul, ← map_mul, mem_center_iff.1 hx]
-  · intro hy
-    refine ⟨e.symm y, mem_center_iff.2 fun z => e.injective ?_, e.apply_symm_apply y⟩
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact mem_center_iff.1 hy (e z)
 
 theorem le_center_of_map_le_centralizer {Q X : Type*} [Group Q] [Group X]
     (hQ : IsSimpleGroup (Q ⧸ center Q)) (φ : Q →* X) (hperf : ⁅φ.range, φ.range⁆ = φ.range)
@@ -88,11 +67,6 @@ theorem le_center_of_map_le_centralizer {Q X : Type*} [Group Q] [Group X]
     exact hne (hperf.symm.trans hab)
 
 namespace Model
-
-theorem pow_three_eq_one_of_card_four {K : Type} [Field K] (hK : Nat.card K = 4) (β : Kˣ) :
-    β ^ 3 = 1 := by
-  have h := pow_card_eq_one' (x := β)
-  rwa [Nat.card_units, hK] at h
 
 section Basic
 
@@ -158,9 +132,9 @@ theorem yamada_3_9_4_four [Finite K] (hK : Nat.card K = 4) :
         pinnedX .G2 K g2c F := by
       simp only [g2N, pinnedX_zero, one_mul, mul_one]
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_rootSubgroup.2 ⟨B, rfl⟩)))
-      (mem_sup_left (mem_sup_right (mem_rootSubgroup.2 ⟨E, rfl⟩))))
-      (mem_sup_right (mem_rootSubgroup.2 ⟨F, rfl⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨B, rfl⟩)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_rootSubgroup.2 ⟨E, rfl⟩))))
+      (Subgroup.mem_sup_right (mem_rootSubgroup.2 ⟨F, rfl⟩))
   · have key : ∀ {s : Fin Tag.G2.rank → ℤ}, IsRoot .G2 s → rootSubgroup .G2 K s ≤ S K →
         (∃ e : ℤ, 0 * pairB s + 1 * pairA s = 3 * e) →
           rootSubgroup .G2 K s ≤ S K ⊓ centralizer (J₁ K : Set (ModGL .G2 K)) := by
@@ -170,7 +144,7 @@ theorem yamada_3_9_4_four [Finite K] (hK : Nat.card K = 4) :
       obtain ⟨β, rfl⟩ := (mem_Ji_iff 0).1 hz
       have h1 := hCo_conj hs 0 1 β y
       rw [he, zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast,
-        pow_three_eq_one_of_card_four hK, one_zpow, Units.val_one, one_mul] at h1
+        unit_pow_three hK, one_zpow, Units.val_one, one_mul] at h1
       change hCo K 0 1 β * pinnedX .G2 K s y = pinnedX .G2 K s y * hCo K 0 1 β
       calc hCo K 0 1 β * pinnedX .G2 K s y =
           hCo K 0 1 β * pinnedX .G2 K s y * (hCo K 0 1 β)⁻¹ * hCo K 0 1 β := by group
@@ -271,7 +245,7 @@ theorem yamada_3_10_J₁ [Finite K] (hK : 8 ≤ Nat.card K) :
       g2TorusR_comm hy hz)), g2LongC_le_centralizer, ?_, ρ, hinj, hrange⟩
   · obtain ⟨h, hh, hhx⟩ := exists_mem_g2TorusR_mul_g2LongC hK hx
     rw [show x = h * (h⁻¹ * x) by group]
-    exact mul_mem (mem_sup_right hh) (mem_sup_left hhx)
+    exact mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left hhx)
   · refine eq_bot_iff.2 fun z ⟨hzL, hzH⟩ => ?_
     have hc : (⟨z, hzL⟩ : g2LongC K) ∈ center (g2LongC K) := mem_center_iff.2 fun y =>
       Subtype.ext (mem_centralizer_iff.1 (g2LongC_le_centralizer y.2) z hzH).symm
@@ -313,13 +287,13 @@ theorem exists_sl3_mulEquiv_g2LongA2
   have hMZ := le_center_of_map_le_centralizer hQ φ hperf' hne hMn (map_comap_le _ _)
   have hcardZQ : Nat.card (center (Matrix.SpecialLinearGroup (Fin (2 + 1)) K)) = 3 := by
     have htop : rootsOfUnity 3 K = ⊤ :=
-      eq_top_iff.2 fun x _ => (mem_rootsOfUnity 3 x).2 (pow_three_eq_one_of_card_four hK x)
+      eq_top_iff.2 fun x _ => (mem_rootsOfUnity 3 x).2 (unit_pow_three hK x)
     rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin (2 + 1))
       ).toEquiv]
     rw [show Fintype.card (Fin (2 + 1)) = 3 from rfl, htop, Subgroup.card_top, Nat.card_units, hK]
   have hcardZL : Nat.card (φ.range ⊓ centralizer (φ.range : Set (ModGL .G2 K)) :
       Subgroup (ModGL .G2 K)) = 3 := by
-    rw [hrange, ← map_subtype_center_eq, center_g2LongA2 hK, ← J₁_eq_g2TorusR]
+    rw [hrange, ← center_map_subtype_eq_inf_centralizer, center_g2LongA2 hK, ← J₁_eq_g2TorusR]
     exact (yamada_3_9_1 (K := K) 0).2.trans (by rw [hK])
   have hsub : φ.range ⊓ centralizer (φ.range : Set (ModGL .G2 K)) ≤ (center _).map φ := by
     rintro y ⟨⟨x, rfl⟩, hy⟩
@@ -542,16 +516,16 @@ theorem yamada_3_10_J₁_four_G
   obtain ⟨h1, h2, h3, ⟨-, K', hK'1, hK'2, hK'3, ⟨e'⟩⟩, e, -⟩ :=
     Model.yamada_3_10_J₁_four (K := K) hK
   have hZ : (center (g2LongA2 K)).map (g2LongA2 K).subtype =
-      g2LongA2 K ⊓ centralizer (g2LongA2 K : Set (ModGL .G2 K)) := map_subtype_center_eq _
+      g2LongA2 K ⊓ centralizer (g2LongA2 K : Set (ModGL .G2 K)) := center_map_subtype_eq_inf_centralizer _
   refine ⟨?_, ?_, ?_, ⟨K', hK'1, hK'2, hK'3, ⟨?_⟩⟩, ⟨e.trans (d.imageEquiv hA)⟩⟩
   · rw [J₁, d.inf_centralizer_image hJ, h1]
     rfl
   · rw [leviA2, ← d.image_commutator hA hA, h2]
-  · rw [map_subtype_center_eq, leviA2, ← d.image_inf_centralizer _ hA, ← hZ, h3]
+  · rw [center_map_subtype_eq_inf_centralizer, leviA2, ← d.image_inf_centralizer _ hA, ← hZ, h3]
     rfl
   · refine (QuotientGroup.congr (center d.leviA2) (center (g2LongA2 K))
       (d.imageEquiv hA).symm ?_).trans e'
-    exact map_center_mulEquiv _
+    exact center_map_mulEquiv_k324 _
 
 end CentralizersG
 

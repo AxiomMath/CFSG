@@ -86,7 +86,7 @@ theorem exists_fused [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) (hD
   have hg : ∀ x ∈ Z, h⁻¹⁻¹ * x * h⁻¹ ∈ Hz z := by
     intro x hx
     apply hleH
-    apply mem_conjugate_iff.mpr
+    apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
     have e : h⁻¹ * (h⁻¹⁻¹ * x * h⁻¹) * h⁻¹⁻¹ = x := by group
     rw [e]
     exact hx

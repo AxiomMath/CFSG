@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.ONTwoCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierTwoCentralizersIntrinsic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 
@@ -129,7 +130,7 @@ theorem card_on_intersectionCentralizer_le :
 instance on_intersection_solvable :
     Group.IsSolvable (intersectionCentralizer (intrinsicCentralizer (onTSylow : Subgroup Pv))
       tP) :=
-  CFSG.ComponentClassification.CatalogueSchreierAlternating.solvable_of_card_le_four
+  solvable_of_card_le_four
     card_on_intersectionCentralizer_le
 
 theorem onP_outer_solvable :

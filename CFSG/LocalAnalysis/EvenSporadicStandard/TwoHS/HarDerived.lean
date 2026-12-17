@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarTheta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarRLevel
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.IndexTwo
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -51,7 +52,7 @@ theorem commutator_le_of_index_dvd_two {Y : Type*} [Group Y] {N : Subgroup Y}
   rcases (Nat.dvd_prime Nat.prime_two).1 h with h1 | h2
   · rw [Subgroup.index_eq_one.1 h1]
     exact le_top
-  · exact commutator_le_of_index_eq_two h2
+  · exact Wreathed.BrauerWong.commutator_le_of_index_two h2
 
 variable
   {H : Type} [Group H] [Finite H] {E : Subgroup H} [E.Normal]

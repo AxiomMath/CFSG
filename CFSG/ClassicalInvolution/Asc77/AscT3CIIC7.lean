@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIX
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,12 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {K K' S V : Subgroup G} {z : G}
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [conjSub_sup', hA, hB]
 
 namespace Twin20
 
@@ -60,7 +59,7 @@ omit [Finite G] in
 theorem V_le_normalizer_N1 :
     V ≤ Subgroup.normalizer ((oddCoreOf (sec20X Ω z K K') ⊔ (K ⊔ K') : Subgroup G) : Set G) := by
   intro v hv
-  refine mem_normalizer_sup (sec20X_le_normalizer_oddCore (d.hVX hv)) ?_
+  refine mem_normalizer_sup_of_mem (sec20X_le_normalizer_oddCore (d.hVX hv)) ?_
   exact le_normalizer_sup_pair d.hΩ d.hz d.htw d.hne (d.hSz (d.hVS hv))
 
 omit [Finite G] in
@@ -86,7 +85,7 @@ theorem sec20O2_sup_eq
         (Eq.le c3).trans (sup_le (le_trans le_sup_left le_sup_left)
           (sup_le le_sup_right (le_trans le_sup_right le_sup_left)))
       exact h1 hxX
-    exact mem_of_odd_orderOf_of_mem_sup d.hV2 d.V_le_normalizer_N1 hxV hxodd
+    exact odd_mem_of_mem_sup_normalizer d.hV2 d.V_le_normalizer_N1 hxV hxodd
   · refine sup_le ?_ le_sup_left
     refine le_trans ?_ le_sup_right
     intro x hx
@@ -113,7 +112,7 @@ theorem oddCoreOf_pair_le
     oddCoreOf (K ⊔ K') ≤ oddCoreOf (sec20X Ω z K K') := by
   have hMN : oddCoreOf (K ⊔ K') ≤ Subgroup.normalizer (oddCoreOf (sec20X Ω z K K') : Set G) :=
     fun _ hg => sec20X_le_normalizer_oddCore (le_sec20X_pair (oddCoreOf_le_self _ hg))
-  have hodd := Bootstrap.odd_card_sup_of_le_normalizer hMN (oddCoreOf_odd_natCard (K ⊔ K'))
+  have hodd := odd_card_sup_of_le_normalizer hMN (oddCoreOf_odd_natCard (K ⊔ K'))
     (oddCoreOf_odd_natCard (sec20X Ω z K K'))
   have hQX : (oddCoreOf (K ⊔ K') ⊔ oddCoreOf (sec20X Ω z K K') : Subgroup G) ≤
       sec20X Ω z K K' := sup_le ((oddCoreOf_le_self _).trans le_sec20X_pair) (oddCoreOf_le_self _)
@@ -124,21 +123,15 @@ theorem oddCoreOf_pair_le
       ((oddCoreOf (K ⊔ K') ⊔ oddCoreOf (sec20X Ω z K K') : Subgroup G) : Set G) := by
     refine (Eq.le c3).trans (sup_le (le_trans le_sup_right hQN) (sup_le ?_ ?_))
     · intro v hv
-      refine mem_normalizer_sup ?_ (sec20X_le_normalizer_oddCore (d.hVX hv))
+      refine mem_normalizer_sup_of_mem ?_ (sec20X_le_normalizer_oddCore (d.hVX hv))
       exact mem_normalizer_oddCore_of_mem_normalizer
         (le_normalizer_sup_pair d.hΩ d.hz d.htw d.hne (d.hSz (d.hVS hv)))
     · intro m hm
-      exact mem_normalizer_sup (mem_normalizer_oddCore_of_mem_normalizer
+      exact mem_normalizer_sup_of_mem (mem_normalizer_oddCore_of_mem_normalizer
         (Subgroup.le_normalizer hm)) (sec20X_le_normalizer_oddCore (le_sec20X_pair hm))
   exact le_trans le_sup_left (le_oddCoreIn_of_normalizes hQX hnorm hodd)
 
 end Twin20
-
-omit [Finite G] in
-theorem commutatorElement_mul_right' (u a b : G) :
-    ⁅u, a * b⁆ = ⁅u, a⁆ * (a * ⁅u, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
 
 end Finite
 
@@ -176,7 +169,7 @@ theorem c20_7 : C20_7 p f := by
     have hu5 : u ∈ centralizerModOdd (S : Subgroup G)
         (K ⊔ K' ⊔ sec20O2 (sec20X (CoreAssembly.conjClass K) z K K')) := by
       rw [hL]
-      refine ⟨huS, mem_normalizer_sup huOX huM, ?_, ?_⟩
+      refine ⟨huS, mem_normalizer_sup_of_mem huOX huM, ?_, ?_⟩
       · rw [hOL]
         exact huOX
       · intro l hl
@@ -184,7 +177,7 @@ theorem c20_7 : C20_7 p f := by
         rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _
           (fun m hm => sec20X_le_normalizer_oddCore (le_sec20X_pair hm))] at hl
         obtain ⟨a, ha, b, hb, rfl⟩ := hl
-        rw [commutatorElement_mul_right']
+        rw [cmE_mul_right]
         refine (oddCoreOf _).mul_mem ?_ ((oddCoreOf _).mul_mem
           ((oddCoreOf _).mul_mem ha (hOM (hucomm b hb))) ((oddCoreOf _).inv_mem ha))
         have h1 := mem_normalizer_oddCoreOf_of_mem_normalizer huX ha

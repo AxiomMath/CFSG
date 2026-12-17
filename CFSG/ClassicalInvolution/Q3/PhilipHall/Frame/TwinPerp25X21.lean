@@ -183,8 +183,8 @@ theorem vertexIso (hom5 : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Om5StabDiag)
     (fun n hn o ho => conj_mem_oddCoreOf_core hΩ hc2' ((Goldschmidt75.perfRes_le _ hn).2) ho)
     (fun n hn o ho => conj_mem_oddCoreOf_core hΩ hc2 ((Goldschmidt75.perfRes_le _ hn).2) ho)
     hTs hT's hzX hzX' hz2 (Q3T7P25.U.mem_preimgOdd.mpr ⟨hzX, hzmem⟩)
-    (Q3T7P25.U.mem_preimgOdd.mpr ⟨hzX', hzmem'⟩) (mk_ne_one_of_involution hzX hz2 hz1)
-    (mk_ne_one_of_involution hzX' hz2 hz1)
+    (Q3T7P25.U.mem_preimgOdd.mpr ⟨hzX', hzmem'⟩) (FrameAEmptyPf.mk_ne_one_of_mul_self hzX hz2 hz1)
+    (FrameAEmptyPf.mk_ne_one_of_mul_self hzX' hz2 hz1)
   have hψR : ∀ r : ↥R, ((φ ⟨eBar hyp hw2 hwA r, hA (T.he r)⟩ : ↥(subLayer hyp hw'2 hwC)) : BarQ Ω w') =
       eBar hyp hw'2 hw'A r := by
     intro r

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -34,11 +39,11 @@ theorem stageJ (hc : S3Ctx G 3) (h183 : CFSG.HardMathSupport.Solomon.UniquenessM
   obtain ⟨hEB, hEe, hEc, hLE, hEdec⟩ := E_facts hB.1 hxB hL.1 hD₀ hD₀c hxL
   have hxE : x ∈ E := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_unique_glaPComponent hL hLuniq
-  have hEnc : ¬ IsCyclic E := S3.not_isCyclic_of_card hp3 hEe (by rw [hEc]; norm_num)
+  have hEnc : ¬ IsCyclic E := UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp3 hEe (by rw [hEc]; norm_num)
   obtain ⟨D, R, hDE, hDidx, hR2, hR1, hRD, hBR, hRE⟩ :=
     exists_inv_two hp3 (by norm_num) hc.charTwo hB hEB hEnc
   have hDc : Nat.card D = 3 ^ 2 := by rw [hEc] at hDidx; omega
-  have hDe : IsElemAbelian 3 D := CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hEe hDE
+  have hDe : IsElemAbelian 3 D := MovingAround.l1110_isElemAbelian_of_le hEe hDE
   have hD1 : D ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hDc
@@ -46,9 +51,9 @@ theorem stageJ (hc : S3Ctx G 3) (h183 : CFSG.HardMathSupport.Solomon.UniquenessM
   set X : Subgroup G := Subgroup.centralizer (D : Set G) with hXdef
   have hX : CFSG.Open.IsKGroup ↥X := S3.isKGroup_cen hc.simple hc.nonabelian hc.kProper hD1
   have hEX : E ≤ X := fun e he =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hEe (hDE hd) he
+    Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hEe (hDE hd) he
   have hBX : B ≤ X := fun b hb =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hB.1 (hEB (hDE hd)) hb
+    Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hB.1 (hEB (hDE hd)) hb
   have hDX : D ≤ X := hDE.trans hEX
   have hrankX := rank_cond hp3 hB X
   obtain ⟨hICE, hIXE⟩ := I_comp_CE hLn hxE hDE hLE hI
@@ -57,8 +62,8 @@ theorem stageJ (hc : S3Ctx G 3) (h183 : CFSG.HardMathSupport.Solomon.UniquenessM
     intro b hb
     have hbC : b ∈ Subgroup.normalizer ((Subgroup.centralizer (D₀ : Set G) : Subgroup G) : Set G) :=
       Subgroup.le_normalizer (Subgroup.mem_centralizer_iff.2 fun d hd =>
-        isElemAbelian_commute hB.1 (hD₀ hd).1 hb)
-    exact mem_normalizer_of_uniq hI hIuniq (mem_normalizer_inf (hBN hb) hbC)
+        RankThreeUC.S15.tiPair_comm hB.1 (hD₀ hd).1 hb)
+    exact mem_normalizer_of_uniq hI hIuniq (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN hb) hbC)
   obtain ⟨𝒞, h𝒞, hsup, hstab, htr⟩ := h183 G X hX 3 hp3 E hEX hEe I hIXE
   have hall : ∀ K₁ ∈ 𝒞, ∀ K₂ ∈ 𝒞, K₁ = K₂ := by
     intro K₁ h1 K₂ h2
@@ -134,7 +139,7 @@ theorem stageK (hc : S3Ctx G 3) (h183 : CFSG.HardMathSupport.Solomon.UniquenessM
   have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_unique_glaPComponent hL hLuniq
   have hICE : GLAPComponent 3 (Subgroup.centralizer (E : Set G)) I := (I_comp_CE hLn hxE hDE hLE hI).1
   have hDB : D ≤ B := hDE.trans hEB
-  have hDnc : ¬ IsCyclic D := S3.not_isCyclic_of_card hp3 hDe (by rw [hDc])
+  have hDnc : ¬ IsCyclic D := UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp3 hDe (by rw [hDc])
   obtain ⟨A', S, hA'D, hA'idx, hS2, hS1, hSA', hBS, hSD⟩ :=
     exists_inv_two hp3 (by norm_num) hc.charTwo hB hDB hDnc
   have hA'c : Nat.card A' = 3 := by rw [hDc] at hA'idx; omega
@@ -165,11 +170,11 @@ theorem stageK (hc : S3Ctx G 3) (h183 : CFSG.HardMathSupport.Solomon.UniquenessM
     centralizer_eq_inf hDe hDc haD ha1 hdD hda
   have hXa : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_cx hc ha1
   have hDXa : D ≤ cx a := fun e he =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hDe he haD)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hDe he haD)
   have hBXa : B ≤ cx a := fun e he =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hB.1 he haB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hB.1 he haB)
   have hEXa : E ≤ cx a := fun e he =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hB.1 (hEB he) haB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hB.1 (hEB he) haB)
   have hCDa : Subgroup.centralizer (D : Set G) ≤ cx a :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 haD)
   have hJ' : GLAPComponent 3 (cx a ⊓ Subgroup.centralizer (D : Set G)) J := by
@@ -228,9 +233,9 @@ theorem stageK (hc : S3Ctx G 3) (h183 : CFSG.HardMathSupport.Solomon.UniquenessM
   have hLa : L ⊓ cx a = L ⊓ cx d₀ := by rw [hai]; exact inf_cx_mul_pow hL.1 d₀ i
   have hD₀x : D₀ ≤ cx x := fun g hg => hL.1 (hD₀ hg).2
   have hD₀p : IsPGroup 3 D₀ :=
-    isPGroup_of_isElemAbelian (CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB.1
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hB.1
       (fun g hg => (hD₀ hg).1))
-  have hax : a ∈ cx x := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hB.1 haB hxB)
+  have hax : a ∈ cx x := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hB.1 haB hxB)
   have hD₀K : D₀ ≤ Subgroup.normalizer (K : Set G) := fun g hg => hBK (hD₀ hg).1
   have hCE : Subgroup.centralizer (E : Set G) = Subgroup.centralizer (D₀ : Set G) ⊓ cx x :=
     centralizer_sup_zpowers D₀ x
@@ -264,7 +269,7 @@ theorem stageF (h112 : I112At G) (hk : KFactsAt G) (hon : ONFactsAt G) {B L K : 
   have hLn : cx x ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_unique_glaPComponent hL hLuniq
   obtain ⟨hon1, hon2⟩ := hon (cx x) L hL hLt
   obtain ⟨H, hFH, hHL, hHe, hHc⟩ := hon1 (B ⊓ L) inf_le_right
-    (isPGroup_of_isElemAbelian (CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB.1 inf_le_left))
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hB.1 inf_le_left))
   obtain ⟨hAe, hAc, hBA, hAx, hAL, hxH⟩ := A_facts hB.1 hxB hL.1 hxL hBL hHL hHe hHc hFH
   set A : Subgroup G := H ⊔ Subgroup.zpowers x with hAdef
   obtain ⟨htrans, hcentH⟩ := hon2 H hHL hHe hHc
@@ -273,7 +278,7 @@ theorem stageF (h112 : I112At G) (hk : KFactsAt G) (hon : ONFactsAt G) {B L K : 
       g ∈ Subgroup.centralizer (A : Set G) := by
     intro g hgA hgx hg3
     have hgH : g ∈ Subgroup.normalizer (H : Set G) := by
-      have h := mem_normalizer_inf hgA (hLn hgx)
+      have h := WeakClosure81.seven_twelve_root_mem_normalizer_inf hgA (hLn hgx)
       rwa [hAL] at h
     have hgcH := hcentH g (hLn hgx) hgH hg3
     refine mem_centralizer_sup hgcH ?_
@@ -288,11 +293,11 @@ theorem stageF (h112 : I112At G) (hk : KFactsAt G) (hon : ONFactsAt G) {B L K : 
       apply Subgroup.centralizer_le_normalizer
       rw [S3.centralizer_zpowers x]
       exact hnx
-    exact ⟨n, mem_normalizer_sup hnH hnZ, hnx, hnH, hn⟩
+    exact ⟨n, mem_normalizer_sup_of_mem hnH hnZ, hnx, hnH, hn⟩
   obtain ⟨hk5, hk1, hk2, hk3, hk4⟩ := hk (cx a) K hK hKt
   have hcen := cen_rank_le hk hK hKt hrk.le
   have hAa : A ≤ cx a := fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hAe hg haA)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hAe hg haA)
   have hAK : A ≤ Subgroup.normalizer (K : Set G) := by
     by_contra hnA
     have hrankA : ∀ W U : Subgroup G, W ≤ cx a → IsElemAbelian 3 W → U ≤ cx a → U ≠ ⊥ →
@@ -316,11 +321,11 @@ theorem stageF (h112 : I112At G) (hk : KFactsAt G) (hon : ONFactsAt G) {B L K : 
     rw [S3.centralizer_zpowers a]
     exact hg
   obtain ⟨⟨n, hnK, hnN, hn3, hnC⟩, hQb⟩ := hk4 (A ⊓ K) inf_le_right
-    (CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hAe inf_le_left) hAK81
+    (MovingAround.l1110_isElemAbelian_of_le hAe inf_le_left) hAK81
   have hna : n ∈ cx a := hK.1 hnK
   have hnA : n ∈ Subgroup.normalizer (A : Set G) := by
     rw [← hAeq]
-    exact mem_normalizer_sup hnN (Subgroup.centralizer_le_normalizer _ (hza n hna))
+    exact mem_normalizer_sup_of_mem hnN (Subgroup.centralizer_le_normalizer _ (hza n hna))
   have hnCA : n ∉ Subgroup.centralizer (A : Set G) := fun h =>
     hnC (Subgroup.centralizer_le (inf_le_left : A ⊓ K ≤ A) h)
   have h9 : ¬ 9 ∣ (Subgroup.centralizer (A : Set G)).relIndex
@@ -331,12 +336,12 @@ theorem stageF (h112 : I112At G) (hk : KFactsAt G) (hon : ONFactsAt G) {B L K : 
         (Subgroup.centralizer_le (Set.singleton_subset_iff.2 haA))
     have hNC : Subgroup.normalizer (A : Set G) ⊓ cx a ≤
         Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-      inf_le_left.trans (normalizer_le_normalizer_centralizer A)
+      inf_le_left.trans (normalizer_le_normalizer_CE A)
     obtain ⟨Q, hQN, hQ3, hQ9⟩ := exists_pSubgroup_relIndex hp3 hCN hNC (k := 2) (by norm_num; exact h9)
     have hQK : Q ≤ Subgroup.normalizer (K : Set G) :=
       hQN.trans (NA_le_NK hK hKt.2 hAe hAc hAK81)
     have hQAK : Q ≤ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := fun q hq =>
-      mem_normalizer_inf (hQN hq).1 (hQK hq)
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQN hq).1 (hQK hq)
     have hb := hQb Q hQ3 hQK hQAK
     have heq : (Subgroup.centralizer (A : Set G)).relIndex Q =
         (Subgroup.centralizer ((A ⊓ K : Subgroup G) : Set G)).relIndex Q := by
@@ -382,7 +387,7 @@ theorem lemma84_of {p : ℕ} (hc : S8Ctx G p) (h1016 : I1016ONAt G) (h1425 : I14
   have hZ := center_trivial Nat.prime_three (hB.1.2 x hxB) hx1 hL hcyc hxL
   have hLt : IsTypeWithCenter 3 L (sporIs .ONan) 1 := ⟨hON, hZ⟩
   obtain ⟨D₀, hD₀F, hD₀c, ⟨I, hI, hIuniq, hIt, hIc⟩, hUa⟩ := h1425 (cx x) L hL hLt (B ⊓ L) inf_le_right
-    (CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB.1 inf_le_left) hF27
+    (MovingAround.l1110_isElemAbelian_of_le hB.1 inf_le_left) hF27
   have hD₀ : D₀ ≤ B ⊓ L := hD₀F
   obtain ⟨D, J, hDE, hDe, hDc, hxD, hJ, hBJ, hIJ, -, hTJ⟩ := stageJ hc.ctx h183 h112 ha6 h1430 hlb hB hrk
     hxB hx1 hL huniq hBN hxL hD₀ hD₀c hI hIuniq hIt hIc hUa

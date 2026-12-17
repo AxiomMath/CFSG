@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.ON291400.Chk
 public import Certificates.Kernel.Sporadic.OddCore.ON2129F
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRankInputs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -17,15 +19,6 @@ open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRank
 open CFSG.KLie.CT (fget andB orB notB)
 
 abbrev Cn (p : Nat) : Prop := canonK 32 6 (mask 6) (32 * 6) p = true
-
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-theorem natbeq (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · exact beq_false_of_ne fun e => by rw [e, Nat.beq_refl] at h; exact Bool.noConfusion h
-  · rw [Nat.eq_of_beq_eq_true h]
-    exact beq_self_eq_true _
 
 theorem allBelow_eqN {m : Nat} {f g : Nat → Bool} (h : ∀ i < m, f i = g i) :
     allBelow m f = allN m g := by
@@ -73,7 +66,7 @@ theorem invTabs_eq : invTabs () = Array.ofFn (n := 87) fun i => unpack 32 6 (IPT
     have hi' : i < 512 := List.mem_range.1 hi
     have ct := penumPt_canon (t32_pt (hc ▸ hi'))
     unfold qI
-    rw [CFSG.KS.PEnum.strictB_app', andB_eq, notB_eq, comp_unpack ct ct, idTab_eq,
+    rw [CFSG.KC.C690.gcSB, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, KernelLC.HeZS.cmp32 ct ct, idTab_eq,
       beqU (canonK_pcomp ct ct) idCanon.1, beqU ct idCanon.1]
     rfl
   rw [e]
@@ -91,7 +84,7 @@ theorem I_size : (invTabs ()).size = 87 := by rw [invTabs_eq, Array.size_ofFn]
 theorem cm_eq {i l : Nat} (hi : i < 87) (hl : l < 87) :
     (comp 32 (unpack 32 6 (IPT i)) (unpack 32 6 (IPT l)) ==
       comp 32 (unpack 32 6 (IPT l)) (unpack 32 6 (IPT i))) = cmB i l := by
-  rw [comp_unpack (cI hi) (cI hl), comp_unpack (cI hl) (cI hi),
+  rw [KernelLC.HeZS.cmp32 (cI hi) (cI hl), KernelLC.HeZS.cmp32 (cI hl) (cI hi),
     beqU (canonK_pcomp (cI hi) (cI hl)) (canonK_pcomp (cI hl) (cI hi))]
   have h := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 k_cm i hi) l hl
   unfold bEqK pc at h
@@ -114,28 +107,28 @@ theorem C_get {i l : Nat} (hi : i < 87) (hl : l < 87) :
 theorem fourth_eq {i j k : Nat} (hi : i < 87) (hj : j < 87) (hk : k < 87) :
     fourthOK (invTabs ()) (commMat (invTabs ())) i j k = fourthK i j k := by
   unfold fourthOK fourthK
-  simp only [CFSG.KS.PEnum.strictB_app']
+  simp only [CFSG.KC.C690.gcSB]
   rw [I_size]
   apply allBelow_eqN
   intro l hl
   rw [C_get hi hl, C_get hj hl, C_get hk hl, I_get hi, I_get hj, I_get hk, I_get hl,
-    comp_unpack (cI hi) (cI hj), comp_unpack (cI hi) (cI hk), comp_unpack (cI hj) (cI hk),
-    comp_unpack (canonK_pcomp (cI hi) (cI hj)) (cI hk), beqU (cI hl) (cI hi), beqU (cI hl) (cI hj), beqU (cI hl) (cI hk),
+    KernelLC.HeZS.cmp32 (cI hi) (cI hj), KernelLC.HeZS.cmp32 (cI hi) (cI hk), KernelLC.HeZS.cmp32 (cI hj) (cI hk),
+    KernelLC.HeZS.cmp32 (canonK_pcomp (cI hi) (cI hj)) (cI hk), beqU (cI hl) (cI hi), beqU (cI hl) (cI hj), beqU (cI hl) (cI hk),
     beqU (cI hl) (canonK_pcomp (cI hi) (cI hj)), beqU (cI hl) (canonK_pcomp (cI hi) (cI hk)),
     beqU (cI hl) (canonK_pcomp (cI hj) (cI hk)),
     beqU (cI hl) (canonK_pcomp (canonK_pcomp (cI hi) (cI hj)) (cI hk))]
-  simp only [orB_eq, andB_eq, notB_eq, Bool.or_assoc, pc]
+  simp only [CFSG.KC.HeAutK.oB_eq, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc, pc]
 
 theorem third_eq {i j : Nat} (hi : i < 87) (hj : j < 87) :
     thirdOK (invTabs ()) (commMat (invTabs ())) i j = thirdK i j := by
   unfold thirdOK thirdK
-  simp only [CFSG.KS.PEnum.strictB_app']
+  simp only [CFSG.KC.C690.gcSB]
   rw [I_size]
   apply allBelow_eqN
   intro k hk
-  rw [C_get hi hk, C_get hj hk, I_get hi, I_get hj, I_get hk, comp_unpack (cI hi) (cI hj),
-    beqU (cI hk) (canonK_pcomp (cI hi) (cI hj)), fourth_eq hi hj hk, natbeq, natbeq]
-  simp only [orB_eq, andB_eq, notB_eq, Bool.or_assoc, pc]
+  rw [C_get hi hk, C_get hj hk, I_get hi, I_get hj, I_get hk, KernelLC.HeZS.cmp32 (cI hi) (cI hj),
+    beqU (cI hk) (canonK_pcomp (cI hi) (cI hj)), fourth_eq hi hj hk, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
+  simp only [CFSG.KC.HeAutK.oB_eq, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc, pc]
 
 theorem noE16_eq : noE16Check () = noE16K := by
   unfold noE16Check noE16K
@@ -145,8 +138,8 @@ theorem noE16_eq : noE16Check () = noE16K := by
   intro i hi
   apply allBelow_eqN
   intro j hj
-  rw [C_get hi hj, third_eq hi hj, natbeq]
-  simp only [orB_eq, notB_eq, Bool.or_assoc]
+  rw [C_get hi hj, third_eq hi hj, CFSG.KC.NatBuckets.beqN]
+  simp only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc]
 
 theorem noE16_true : noE16Check () = true := by
   rw [noE16_eq]

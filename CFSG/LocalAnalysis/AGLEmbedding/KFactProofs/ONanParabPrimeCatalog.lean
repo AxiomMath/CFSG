@@ -10,6 +10,10 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -58,7 +62,7 @@ theorem parabData_of_index (I : ParabInputs) (hGA : CFSG.Open.GriessAllModelsSta
   cases d with
   | A r q =>
     change q.p = 2 at hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at h
     exact parabData_of_classicalModel I hGA hY (Or.inl rfl) h
   | twistedA r q =>
@@ -101,15 +105,6 @@ section Small
 
 open CFSG.Blueprint.Multiplier
 
-theorem isQuasisimple_of_open {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) :
-    CFSG.IsQuasisimple Y := by
-  have hnonab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a := by
-    have : Group.IsPerfect Y := ⟨hY.1⟩
-    have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-    have hnoncomm := Group.IsPerfect.not_isMulCommutative (Y ⧸ Subgroup.center Y)
-    simpa only [isMulCommutative_iff, not_forall] using hnoncomm
-  exact ⟨⟨hY.1⟩, hY.2, hnonab⟩
-
 theorem not_dvd_of_dvd_six {m p : ℕ} (hm : m ∣ 6) (hp5 : 5 ≤ p) (hp : p.Prime) : ¬ p ∣ m := by
   intro h
   have h6 : p ∣ 6 := h.trans hm
@@ -148,7 +143,7 @@ theorem card_center_dvd_one_of_psu_three_three (hGA : CFSG.Open.GriessAllModelsS
 theorem not_dvd_card_center_alt {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
     {n : ℕ} (hn : n = 5 ∨ n = 6) (e : Y ⧸ Subgroup.center Y ≃* alternatingGroup (Fin n)) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ Nat.card (Subgroup.center Y) := by
-  have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier (isQuasisimple_of_open hY) e
+  have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier (Quasithin.E2.isQuasisimple_of_open hY) e
   rcases hn with rfl | rfl
   · rw [(CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five).2] at h
     exact not_dvd_of_dvd_six (h.trans (by norm_num)) hp5 hp
@@ -182,15 +177,15 @@ theorem parabData_of_isClassicalTwoOrG2 (I : ParabInputs)
     · obtain ⟨dd, hv⟩ := d
       simp only at hd
       subst hd
-      obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp7, hf] at h
       have := Nat.le_of_dvd (by norm_num) (hpZ.trans (card_center_dvd_two_of_psl_seven hGA hY h))
       omega
     · obtain ⟨dd, hv⟩ := d
       simp only at hd
       subst hd
-      obtain ⟨hp3, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp3, hf] at h
       have := Nat.le_of_dvd (by norm_num)

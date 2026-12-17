@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.C41PfW
 public import CFSG.Quasithin.Background.C41PfM
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -97,7 +102,7 @@ theorem isStabilizedLine_of {R M K W V' : Subgroup G} {F : Type} [Field F] [Fint
       have hwy : Multiplicative.toAdd (β w) = y := by rw [hwe]; rfl
       rw [hβe k w ⟨_, hkw⟩ rfl, hwy, hk,
         CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe]
-    rcases SL3N.eq_bot_or_eq_top_of_invariant Y hYinv with hYb | hYt
+    rcases H13.L32A.C.SL3N.eq_bot_or_eq_top Y hYinv with hYb | hYt
     · exfalso
       apply hV'ne
       rw [eq_bot_iff]
@@ -280,9 +285,9 @@ theorem c47_line_one {H R M L V K W : Subgroup G} (hP : C41Post H R M L V K) {F 
     have ha2 : a 2 = 0 := (hmemL2 _).mp (hVL v₀)
     have hb2 : b 2 = 0 := (hmemL2 _).mp hy
     have hga : ((g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ a = bv v₀ :=
-      SL3N.mulVec_mulVec_inv g _
+      Vol2.KGNat.g_ginv_mulVec g _
     have hgb : ((g : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ b = y :=
-      SL3N.mulVec_mulVec_inv g _
+      Vol2.KGNat.g_ginv_mulVec g _
     have ha0 : ![a 0, a 1] ≠ 0 := by
       intro h0
       apply hv₀
@@ -307,7 +312,7 @@ theorem c47_line_one {H R M L V K W : Subgroup G} (hP : C41Post H R M L V K) {F 
         · exact h01
         · exact hb2
       rw [← hgb, this, Matrix.mulVec_zero]
-    obtain ⟨A, hA⟩ := SpN.exists_sl2_mulVec_eq ha0 hb0
+    obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq ha0 hb0
     have hn : embSL 1 A ∈ perfectCore (Q3 F 1) := embSL_mem_perfectCore hK4 1 A
     have hna : ((embSL 1 A : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ a =
         b := by
@@ -371,15 +376,6 @@ variable {K Q : Subgroup G} {F : Type} [Field F]
   {α : ↥K →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)}
   {β : ↥Q →* Multiplicative (Fin 2 → Fin 3 → F)} (i₀ i₁ : Fin 2) (c : F)
 
-omit [Finite G] in
-theorem fin2_eq_or_eq {i₀ i₁ : Fin 2} (hi : i₀ ≠ i₁) (i : Fin 2) : i = i₀ ∨ i = i₁ := by
-  rw [Ne, Fin.ext_iff] at hi
-  rw [Fin.ext_iff, Fin.ext_iff]
-  have := i.isLt
-  have := i₀.isLt
-  have := i₁.isLt
-  omega
-
 @[expose] def graphRel : (Fin 2 → Fin 3 → F) →+ (Fin 3 → F) where
   toFun x := x i₁ - c • x i₀
   map_zero' := by simp
@@ -438,7 +434,7 @@ theorem graph_natural (hα : IsModO2Surj K α)
     intro a u v h i
     have := hβe a u v h i
     simpa [moduleAct] using this
-  have hall : ∀ i : Fin 2, i = i₀ ∨ i = i₁ := fun i => fin2_eq_or_eq hi i
+  have hall : ∀ i : Fin 2, i = i₀ ∨ i = i₁ := fun i => mem_planes hi i
   refine ⟨fun k hk => ?_, hα.1, hα.2, fun y => ?_, ?_, fun a u v h => ?_⟩
   ·
     refine Subgroup.mem_normalizer_fintype fun q hq => ?_
@@ -646,7 +642,7 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
       | 0 => exact h0
       | 1 => exact h1
       | 2 => rw [hy, hy']
-    rw [← SL3N.mulVec_mulVec_inv g y, ← SL3N.mulVec_mulVec_inv g y']
+    rw [← Vol2.KGNat.g_ginv_mulVec g y, ← Vol2.KGNat.g_ginv_mulVec g y']
     exact congrArg _ hg
   have hpr0 : ∀ y : Fin 3 → F, (gi *ᵥ y) 2 = 0 → pr y = 0 → y = 0 := by
     intro y hy h0
@@ -655,8 +651,8 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
     intro c y
     funext i
     fin_cases i <;> simp [hpr, Matrix.mulVec_smul]
-  have hgigm : ∀ z : Fin 3 → F, gi *ᵥ (gm *ᵥ z) = z := fun z => SL3N.mulVec_inv_mulVec g z
-  have hgmgi : ∀ z : Fin 3 → F, gm *ᵥ (gi *ᵥ z) = z := fun z => SL3N.mulVec_mulVec_inv g z
+  have hgigm : ∀ z : Fin 3 → F, gi *ᵥ (gm *ᵥ z) = z := fun z => Vol2.KGNat.ginv_g_mulVec g z
+  have hgmgi : ∀ z : Fin 3 → F, gm *ᵥ (gi *ᵥ z) = z := fun z => Vol2.KGNat.g_ginv_mulVec g z
   have hprsurj : ∀ a : Fin 2 → F, ∃ y : Fin 3 → F, (gi *ᵥ y) 2 = 0 ∧ pr y = a := by
     intro a
     refine ⟨gm *ᵥ ![a 0, a 1, 0], ?_, ?_⟩
@@ -756,7 +752,7 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
     funext i
     have h0 : pr (bv v₀ 0) = 0 := congrArg Prod.fst hmem
     have h1 : pr (bv v₀ 1) = 0 := congrArg Prod.snd hmem
-    rcases fin2_eq_or_eq h01 i with rfl | rfl
+    rcases mem_planes h01 i with rfl | rfl
     · exact hpr0 _ (hL v₀ 0) h0
     · exact hpr0 _ (hL v₀ 1) h1
   ·
@@ -779,7 +775,7 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
         have hβ : β ⟨v, hVQ v.2⟩ = β u := by
           apply Multiplicative.toAdd.injective
           funext i
-          rcases fin2_eq_or_eq h01 i with rfl | rfl
+          rcases mem_planes h01 i with rfl | rfl
           · exact hv0
           · exact hv1
         rw [← hβinj hβ]
@@ -789,7 +785,7 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
         (∀ y : Fin 3 → F, (gi *ᵥ y) 2 = 0 → ∃ v : ↥V, bv v i₀ = y ∧ bv v i₁ = 0) →
         IsStabilizedLineOfNatural F R M K (V ⊓ graphSub β i₀ i₁ 0) := by
       intro i₀ i₁ hi hT2i
-      have hall := fin2_eq_or_eq hi
+      have hall := mem_planes hi
       have hboth : ∀ u : ↥Q, (gi *ᵥ Multiplicative.toAdd (β u) i₀) 2 = 0 →
           (gi *ᵥ Multiplicative.toAdd (β u) i₁) 2 = 0 → (u : G) ∈ V := by
         intro u h0 h1
@@ -803,7 +799,7 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
       have hcoord : ∀ u : ↥Q, (u : G) ∈ V → ∀ i : Fin 2,
           (gi *ᵥ Multiplicative.toAdd (β u) i) 2 = 0 := by
         intro u hu i
-        rcases fin2_eq_or_eq h01 i with rfl | rfl
+        rcases mem_planes h01 i with rfl | rfl
         · exact ((hT1 u).mp hu).1
         · exact ((hT1 u).mp hu).2
       have hN : K ⊓ Subgroup.normalizer ((V ⊓ graphSub β i₀ i₁ 0 : Subgroup G) : Set G) ≤ M := by
@@ -891,7 +887,7 @@ theorem c47_line_two {H R M L V K Q : Subgroup G} (hP : C41Post H R M L V K) {F 
         apply Multiplicative.toAdd.injective
         rw [map_mul, toAdd_mul]
         funext i
-        rcases fin2_eq_or_eq h01 i with rfl | rfl
+        rcases mem_planes h01 i with rfl | rfl
         · show bv v₁ 0 + bv v₂ 0 = bv ⟨v, hv⟩ 0
           rw [h10, h20, add_zero]
         · show bv v₁ 1 + bv v₂ 1 = bv ⟨v, hv⟩ 1

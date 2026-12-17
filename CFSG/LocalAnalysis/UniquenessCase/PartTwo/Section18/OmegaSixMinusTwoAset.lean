@@ -17,26 +17,6 @@ variable {G : Type} [Group G] [Finite G]
     SumOfNat (fun H U Z => NatOmegaMinus H U Z 6 n) X ⊤ ⊥ 2 →
       N ≤ Subgroup.normalizer (X : Set (MulAut W)) → E3.aParam N ≤ 2 * n
 
-theorem Mbar_le_normalizer_barSub_conjClosure {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
-    {L : Subgroup G} (h : Hyp18 D V₀ V p L) :
-    Mbar D.M V₀ V h.hyp125.isElemAbelian ≤
-      Subgroup.normalizer (barSub V₀ V h.hyp125.isElemAbelian (UC22.conjClosure D.M L) :
-        Set (MulAut (Vtil V₀ V h.hyp125.isElemAbelian))) := by
-  have hV : IsElemAbelian 2 V := h.hyp125.isElemAbelian
-  intro φ hφ
-  obtain ⟨g, hg, rfl⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hgN : (g : G) ∈ Subgroup.normalizer (UC22.conjClosure D.M L : Set G) :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree.le_normalizer_conjClosure
-      D.M L hg
-  have hXmap : (UC22.conjClosure D.M L).map (MulAut.conj (g : G)).toMonoidHom =
-      UC22.conjClosure D.M L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 hgN
-  have h := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_barSub_map_conj V₀ V hV g.2
-    (UC22.conjClosure D.M L)
-  rw [hXmap] at h
-  exact h.symm
-
 section Certified
 
 

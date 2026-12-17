@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingSplitArith
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,40 +13,6 @@ open scoped commutatorElement
 namespace SplitComm
 
 variable {G : Type*} [Group G]
-
-theorem mul_right_of_commute {x y c : G} (h : c * y = y * c) :
-    ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * c * y * (x * c)⁻¹ * y⁻¹ = x * (c * y) * c⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * c) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem mul_right_of_commute' {x y c : G} (h : c * x = x * c) :
-    ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have h' : c * x⁻¹ = x⁻¹ * c := by
-    calc c * x⁻¹ = x⁻¹ * (x * c) * x⁻¹ := by group
-      _ = x⁻¹ * (c * x) * x⁻¹ := by rw [h]
-      _ = x⁻¹ * c := by group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * c) * x⁻¹ * (y * c)⁻¹ = x * y * (c * x⁻¹) * c⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * c) * c⁻¹ * y⁻¹ := by rw [h']
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem mul_left_eq {x x' y : G} (h₁ : ⁅x', y⁆ * x = x * ⁅x', y⁆)
-    (h₂ : ⁅x', y⁆ * ⁅x, y⁆ = ⁅x, y⁆ * ⁅x', y⁆) : ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  have e : ⁅x * x', y⁆ = x * ⁅x', y⁆ * x⁻¹ * ⁅x, y⁆ := by
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    group
-  have h₁' : x * ⁅x', y⁆ * x⁻¹ = ⁅x', y⁆ := by rw [← h₁, mul_inv_cancel_right]
-  rw [e, h₁', h₂]
-
-theorem mul_right_eq {x y y' : G} (h : ⁅x, y'⁆ * y = y * ⁅x, y'⁆) :
-    ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  have e : ⁅x, y * y'⁆ = ⁅x, y⁆ * (y * ⁅x, y'⁆ * y⁻¹) := by
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    group
-  have h' : y * ⁅x, y'⁆ * y⁻¹ = ⁅x, y'⁆ := by rw [← h, mul_inv_cancel_right]
-  rw [e, h']
 
 end SplitComm
 
@@ -106,9 +73,9 @@ theorem card_commutator_le_of_weights {G : Type*} [Group G] [Finite G] {K : Type
     calc ⁅x, y⁆ = ⁅s (a x) * ((s (a x))⁻¹ * x), s (a y) * ((s (a y))⁻¹ * y)⁆ := by
           rw [← ex, ← ey]
       _ = ⁅s (a x), s (a y) * ((s (a y))⁻¹ * y)⁆ :=
-          SplitComm.mul_right_of_commute (hRc _ hy' _ hc₁).symm
+          commutator_mul_left_of_commute (hRc _ hy' _ hc₁).symm
       _ = ⁅s (a x), s (a y)⁆ :=
-          SplitComm.mul_right_of_commute' (hRc _ (hsJ _) _ hc₂).symm
+          commutator_mul_right_of_commute (hRc _ (hsJ _) _ hc₂).symm
   set Φ : K → K → G := fun z w => ⁅s z, s w⁆ with hΦ
   have hΦR : ∀ z w, Φ z w ∈ R := fun z w => hcommJ _ (hsJ z) _ (hsJ w)
   have hΦl : ∀ z z' w, Φ (z + z') w = Φ z w * Φ z' w := by
@@ -119,7 +86,7 @@ theorem card_commutator_le_of_weights {G : Type*} [Group G] [Finite G] {K : Type
       simp only [hsa] at this
       exact this.symm
     rw [h1]
-    exact SplitComm.mul_left_eq (hRc _ (hsJ z) _ (hΦR z' w)).symm
+    exact mul_left_eq (hRc _ (hsJ z) _ (hΦR z' w)).symm
       (hRab _ (hΦR z' w) _ (hΦR z w))
   have hΦr : ∀ z w w', Φ z (w + w') = Φ z w * Φ z w' := by
     intro z w w'
@@ -129,7 +96,7 @@ theorem card_commutator_le_of_weights {G : Type*} [Group G] [Finite G] {K : Type
       simp only [hsa] at this
       exact this.symm
     rw [h1]
-    exact SplitComm.mul_right_eq (hRc _ (hsJ w) _ (hΦR z w')).symm
+    exact mul_right_eq (hRc _ (hsJ w) _ (hΦR z w')).symm
   have hΦa : ∀ z, Φ z z = 1 := fun z => by
     simp only [hΦ, commutatorElement_def]
     group

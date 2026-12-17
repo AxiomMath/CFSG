@@ -35,7 +35,7 @@ theorem g2_facts (h113 : StageLemma14113) (c : Ctx15330 T Mc M V₁ V₂ Yp I L 
   have hSM : Sgp153 T V₁ ≤ M ⊓ I := le_inf (inf_le_right.trans c.c29.norm_le) hsyl.1
   have hYM : Yp ≤ M ⊓ I := by
     rw [hF.yp_eq]
-    exact SBc5.oPrimeResidualOf_le 3 _
+    exact oPrimeResidualOf_le1516 3 _
   have hQsyl : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L := B6.isSylowTwoOf_inf_normal hsyl hLI hIL
   have hSN : Sgp153 T V₁ ≤ Subgroup.normalizer (Yp : Set G) := SBc7.Sgp_le_normalizer_Yp c
   have hLQ : L ≤ Subgroup.normalizer (blockU L : Set G) :=

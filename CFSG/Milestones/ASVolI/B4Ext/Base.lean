@@ -52,11 +52,11 @@ theorem burnsideB49x_inv_mulVec (M : ↥(StatedSL n (ZMod 2)) →* Matrix (Fin n
     ((b.symm : (Fin n → ZMod 2) →ₗ[ZMod 2] W) ∘ₗ (M γ).mulVecLin ∘ₗ (b : W →ₗ[ZMod 2] _))
     ((b.symm : (Fin n → ZMod 2) →ₗ[ZMod 2] W) ∘ₗ (M γ⁻¹).mulVecLin ∘ₗ (b : W →ₗ[ZMod 2] _))
     (LinearMap.ext fun x => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, mulVecLin_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, mulVecLin_apply,
         LinearEquiv.apply_symm_apply, burnsideB49x_mulVec_inv, LinearEquiv.symm_apply_apply,
         LinearMap.id_apply])
     (LinearMap.ext fun x => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, mulVecLin_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, mulVecLin_apply,
         LinearEquiv.apply_symm_apply, burnsideB49x_inv_mulVec, LinearEquiv.symm_apply_apply,
         LinearMap.id_apply])
   map_one' := LinearEquiv.ext fun x => by
@@ -86,7 +86,7 @@ theorem burnsideB49x_sig_surjective (b : W ≃ₗ[ZMod 2] (Fin n → ZMod 2))
   refine ⟨γ, LinearEquiv.ext fun x => ?_⟩
   rw [burnsideB49x_sig_apply, hγ]
   show b.symm (LinearMap.toMatrix' L.toLinearMap *ᵥ b x) = T x
-  rw [LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe]
+  rw [LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap]
   show b.symm (b (T (b.symm (b x)))) = T x
   rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
 
@@ -115,8 +115,8 @@ theorem burnsideB49x_gramN_muN (b : W ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (γ : �
     rw [LinearEquiv.arrowCongr_apply, burnsideB49x_muN_apply, burnsideB49x_sig_symm_apply,
       LinearEquiv.apply_symm_apply, burnsideB49x_sig_apply, LinearEquiv.apply_symm_apply]
     rfl
-  rw [h, LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin',
-    LinearMap.toMatrix'_toLin', Matrix.mul_assoc]
+  rw [h, LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin,
+    Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, Matrix.mul_assoc]
 
 @[expose] noncomputable def burnsideB49x_gramD (b : W ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
     (W →ₗ[ZMod 2] W →ₗ[ZMod 2] ZMod 2) ≃+ (Fin n × Fin n → ZMod 2) :=
@@ -146,8 +146,8 @@ theorem burnsideB49x_gramD_muD (b : W ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (γ : �
     refine LinearMap.ext₂ fun x y => ?_
     simp only [LinearEquiv.arrowCongr_apply, LinearEquiv.refl_apply, burnsideB49x_muD_apply,
       burnsideB49x_sig_symm_apply, LinearEquiv.apply_symm_apply, LinearMap.compl₁₂_apply,
-      Matrix.toLin'_apply, dmatHom_apply]
-  rw [h, LinearMap.toMatrix₂'_compl₁₂, LinearMap.toMatrix'_toLin',
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, dmatHom_apply]
+  rw [h, LinearMap.toMatrix₂'_compl₁₂, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin,
     burnsideB49x_transpose_dmat_inv]
 
 end Coordinates

@@ -259,7 +259,7 @@ theorem twoComponent_le_of_other_component_and_fixedCentralizer
     (hAJ : A ≤ J) (hA2 : IsPGroup 2 A)
     (hOX : oddCoreIn X ≤ H) (hC : X ⊓ centralizer (A : Set G) ≤ H) : M ≤ H := by
   have hAK : A ≤ coreActionKernel M := hAJ.trans
-    (GrSLit.Single.le_coreActionKernel_of_ne hM.1 hJ.1 hM.2 hJ.2 hMJ)
+    (GrSLit.HeSN.le_coreActionKernel_of_ne hM.1 hJ.1 hM.2 hJ.2 hMJ)
   have hAN : A ≤ normalizer (M : Set G) := fun a ha => (hAK ha).1
   have hact : ∀ a ∈ A, ∀ m ∈ M,
       a * m * a⁻¹ * m⁻¹ ∈ (pPrimeCore 2 M).map M.subtype := by
@@ -600,7 +600,7 @@ theorem theta_le_oddCoreIn_of_all_pure_containment
     image_centralizes_of_coreActionKernel
       hXH inf_le_right hJH hOVK hOJ (by simpa [A, q] using hJimage)
   have hObOdd : Odd (Nat.card (oddCoreIn (Subgroup.centralizer ({b} : Set G)))) :=
-    odd_card_oddCoreIn _
+    FooteLit.odd_card_oddCoreIn _
   have hXoddG : Odd (Nat.card X) :=
     hObOdd.of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_left : X ≤ _))
   have hXoddH : Odd (Nat.card ↥(X.subgroupOf H)) := by
@@ -657,7 +657,7 @@ theorem coreRecovery_of_marked_factors
   have hbaseB : ∀ b ∈ B, b ≠ 1 → base (centralizer ({b} : Set G)) ≤ H := by
     intro b hb hb1
     exact (hAllPure Km hKm b (hBKm hb)
-      (CFSG.Goldschmidt75.orderOf_eq_two_of_isKleinFour hB hb hb1)).2
+      (Walter.Bender44.orderOf_eq_two_of_isKleinFour hB hb hb1)).2
   have htheta : ∀ b ∈ B, b ≠ 1 → theta V b ≤ oddCoreIn H := by
     intro b hb hb1
     have hVb : V ≤ centralizer ({b} : Set G) := by
@@ -665,7 +665,7 @@ theorem coreRecovery_of_marked_factors
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp (hVB hv)) b hb).symm
     exact theta_le_oddCoreIn_of_all_pure_containment hFam hKm hKn hne (hBKm hb)
-      (CFSG.Goldschmidt75.orderOf_eq_two_of_isKleinFour hB hb hb1)
+      (Walter.Bender44.orderOf_eq_two_of_isKleinFour hB hb hb1)
       hVne hVKn hVb hAllPure hSchreier
   exact coreRecovery_of_localBase hB (hBKm.trans hKm.1.1) hV2
     (hVKn.trans hKn.1.1) hBV hbaseB v.2

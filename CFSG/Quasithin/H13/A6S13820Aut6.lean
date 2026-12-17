@@ -11,28 +11,6 @@ open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Lie
 
 namespace Aut20
 
-theorem odd_card_center20 {Q : Type} [Group Q] [Finite Q] (h : CFSG.pCore 2 Q = ⊥) :
-    Odd (Nat.card (Subgroup.center Q)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hodd
-  rw [Nat.not_odd_iff_even] at hodd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp hodd)
-  have hzc : ∀ a ∈ Subgroup.zpowers (x : Q), a ∈ Subgroup.center Q := by
-    rintro _ ⟨k, rfl⟩
-    exact Subgroup.zpow_mem _ x.2 k
-  have hn : (Subgroup.zpowers (x : Q)).Normal := by
-    refine ⟨fun a ha g => ?_⟩
-    rw [Subgroup.mem_center_iff.mp (hzc a ha) g, mul_inv_cancel_right]
-    exact ha
-  have hx2 : orderOf (x : Q) = 2 := by rw [Subgroup.orderOf_coe, hx]
-  have hp : IsPGroup 2 (Subgroup.zpowers (x : Q)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2, pow_one])
-  have hle : Subgroup.zpowers (x : Q) ≤ CFSG.pCore 2 Q := le_sSup ⟨hn, hp⟩
-  rw [h] at hle
-  have h1 : (x : Q) = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))
-  rw [h1, orderOf_one] at hx2
-  omega
-
 end Aut20
 
 theorem fact13820Aut_of
@@ -48,7 +26,7 @@ theorem fact13820Aut_of
   have hLieQ : LieF2n (ModO2 K) n := lieF2n_congr e.symm hLie
   have hq : CFSG.IsQuasisimple (ModO2 K) := S.isQuasisimple_modO2 h36 h139 h1334 h13 hS hH hK
   have hZ : Odd (Nat.card (Subgroup.center (ModO2 K))) :=
-    Aut20.odd_card_center20 (pCore_two_quotient_pCore_two ↥K)
+    GroupTheory.odd_card_center_of_pCore (pCore_two_quotient_pCore_two ↥K)
   have hB : Aut20.borel20 T K ≤ Subgroup.normalizer (L : Set G) :=
     hBsolv (isSolvable_inf_normalizer_of_isSylowTwoOf (S.isSylowTwoOf_TK hH hKH hKn))
   have hLT := S.L1T_le_normalizer_TK h1334 hS hH hKH hKn hn hLieQ
@@ -111,7 +89,7 @@ theorem fact13820Aut_of
           ((⟨k, hk⟩ : ↥K) : ModO2 K)⁻¹
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
         refine (QuotientGroup.eq (s := CFSG.pCore 2 ↥K)).2 ?_
-        rw [← Setting4.pCoreOf_subgroupOf_eq K, Subgroup.mem_subgroupOf]
+        rw [← subgroupOf_pCoreOf_eq K, Subgroup.mem_subgroupOf]
         simpa [mul_assoc] using (pCoreOf 2 K).inv_mem hw'
 
 end CFSG.Quasithin.H13.A6

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.N143.JAct
 public import CFSG.RankThree.PartOne.N143.JSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -193,9 +195,9 @@ theorem jLemmaKt_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA h hf hm
   have hp := h.hyp.prime
   have h5 := Sec12Three.five_le h.hyp
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hf1 : 1 ≤ f := hm.1.2.1
-  have hf3 := three_le_of_dvd_pred h5 hf1 hf
+  have hf3 := three_le_of_dvd h5 hf1 hf
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 2 ^ 3 := by norm_num

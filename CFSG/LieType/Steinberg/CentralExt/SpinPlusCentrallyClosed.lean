@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SpinTorus
 public import CFSG.LieType.Steinberg.CentralExt.HalfSpaceLift
 public import CFSG.LieType.Steinberg.CentralExt.SpTorus
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -68,7 +69,7 @@ include hcen in
 theorem commPairing_eq_zero {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFiniteType_cartanD n) ∅) :
     TorusLift.commPairing hcen hπ (x_add hn (K := K) γ) = 0 := by
   obtain ⟨i, j, hij, s, t, he⟩ := isLong_of_mem hn hγ
-  obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+  obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
   set F := plusFrame n K hn
   refine AddMonoidHom.ext fun c => AddMonoidHom.ext fun d => ?_
   apply Additive.toMul.injective

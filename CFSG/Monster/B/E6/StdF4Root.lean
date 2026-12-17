@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.Monster.B.E6.StdF4Weyl
 public import CFSG.LieType.Chevalley.C2E6FieldExtensionResidue
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
 
 public noncomputable section
 
@@ -23,15 +25,6 @@ theorem le_e6HighestRoot
     forall_const] at h
   exact h k hk i
 
-theorem eq_e6HighestRoot_of_height {α : Fin TwistTag.E6.tag.rank → ℤ}
-    (hα : IsRoot TwistTag.E6.tag α) (h : height α = 11) : α = e6HighestRoot := by
-  obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff (Tag.rootCertificate_check _)).1 hα
-  have hl : (List.range TwistTag.E6.tag.rootCertificate.roots.length).all fun k =>
-      decide (height (TwistTag.E6.tag.rootCertificate.root k) = 11 →
-        TwistTag.E6.tag.rootCertificate.root k = e6HighestRoot) := by decide
-  simp only [List.all_eq_true, List.mem_range, decide_eq_true_eq] at hl
-  exact hl k hk h
-
 @[expose] def theta : Fin Tag.E6.rank → ℤ := e6HighestRoot
 
 theorem theta_eq : theta = e6HighestRoot := rfl
@@ -49,8 +42,6 @@ theorem toLat_theta : toLat E6Folded.θ = theta := rfl
 
 @[expose] def rootInvM :
     ModGL Tag.E6 K := pinnedX Tag.E6 K theta 1
-
-theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
 
 theorem betaGL_rootInvM :
     betaGL rootInvM = rootInvM :=
@@ -152,7 +143,7 @@ theorem nativeRep_mem_centralizer
     unfold wsmul at h
     rw [nativeCoxeterSystem_simple, coe_nativeSimple_eq_nativeRefl] at h
     exact h
-  have h := canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (nativeRefl i)
+  have h := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (nativeRefl i)
     isRoot_theta (1 : K)
   rw [hfix] at h
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul]
@@ -194,12 +185,6 @@ theorem nativeParabolic_univ :
   rw [nativeParabolic_eq, Set.image_univ_of_surjective foldedIndex_bijective.2]
   exact h
 
-theorem center_stdGroup :
-    Subgroup.center stdGroup = ⊥ := by
-  have h := exceptional_fixed_center_trivial TwistTag.E6 K C2E6Std.barEquiv
-  rw [C2E6Std.barEquiv_toRingHom] at h
-  exact h
-
 theorem centralizer_inf_stdGroup :
     Subgroup.centralizer {rootInvM} ⊓ stdGroup = nativeParabolic firstJ := by
   have hPJ := nativeParabolic_firstJ_le_centralizer
@@ -226,7 +211,7 @@ theorem centralizer_inf_stdGroup :
       refine Subtype.ext ?_
       rw [Subgroup.coe_mul, Subgroup.coe_mul, coe_rootInv]
       exact Subgroup.mem_centralizer_singleton_iff.1 hg.1
-    rw [center_stdGroup, Subgroup.mem_bot] at hcen
+    rw [Existence.center_stdGroup_eq_bot, Subgroup.mem_bot] at hcen
     exact rootInv_ne_one hcen
   · have hIJ : I = firstJ := Set.Subset.antisymm (fun i hi => by
       rcases fin4_cases i with rfl | rfl | rfl | rfl

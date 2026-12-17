@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecGFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecO5B
 public import CFSG.Quasithin.Vol2.Ch11SecO5C
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecG
 open CFSG.GorensteinWalter
 
 namespace O5
-
-theorem ringEquiv_eq_one_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hK : Nat.card K = p) (σ : K ≃+* K) : σ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  let φ : ZMod p ≃+* K := ZMod.ringEquivOfPrime K hp (by rwa [← Nat.card_eq_fintype_card])
-  have h := RingHom.ext_zmod (σ.toRingHom.comp φ.toRingHom) φ.toRingHom
-  ext x
-  have hx := DFunLike.congr_fun h (φ.symm x)
-  simpa using hx
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -68,7 +60,7 @@ theorem factL2pInvol_holds : FactL2pInvol := by
   obtain ⟨γ, hγ⟩ := pGammaL2ToMulAutPSL2_surjective K (p := p) (f := 1) (by rw [hKp, pow_one])
     hodd hcard α'
   have hγg : γ = SemidirectProduct.inl γ.left := by
-    rw [← SemidirectProduct.inl_left_mul_inr_right γ, ringEquiv_eq_one_of_card_prime hp hKp γ.right,
+    rw [← SemidirectProduct.inl_left_mul_inr_right γ, H13.S126C.ringAut_eq_one hp hKp γ.right,
       map_one, mul_one, SemidirectProduct.left_inl]
   set g : PGL2 K := γ.left
   have hΦg : Φ (SemidirectProduct.inl g) = α' := hγg ▸ hγ

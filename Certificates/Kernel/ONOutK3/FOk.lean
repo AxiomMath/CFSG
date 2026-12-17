@@ -155,8 +155,8 @@ theorem f_fix : fFixOK = true := by
   rw [CFSG.ONSchreier.allBelowN_iff]
   intro l hl
   rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-  · exact f_fix_of (by decide) (beqT fFix0)
-  · exact f_fix_of (by decide) (beqT fFix1)
+  · exact f_fix_of (by decide) (Nat.eq_of_beq_eq_true fFix0)
+  · exact f_fix_of (by decide) (Nat.eq_of_beq_eq_true fFix1)
 
 open CFSG.ComponentClassification.SolMax.ONOut in
 theorem f_comm_of {l : Nat} (hl : l < 2)
@@ -200,8 +200,8 @@ theorem f_comm : fCommOK = true := by
   rw [CFSG.ONSchreier.allBelowN_iff]
   intro l hl
   rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-  · exact f_comm_of (by decide) (beqT fComm0)
-  · exact f_comm_of (by decide) (beqT fComm1)
+  · exact f_comm_of (by decide) (Nat.eq_of_beq_eq_true fComm0)
+  · exact f_comm_of (by decide) (Nat.eq_of_beq_eq_true fComm1)
 
 open CFSG.ComponentClassification.SolMax.ONOut in
 theorem f_ok : (treeOK 60 2 fStep base3 fParA fLabA fImA && (fImA).size == 60 && distinctOK 60 fImA &&

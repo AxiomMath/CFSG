@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPComp
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -154,7 +155,7 @@ theorem k1419ClsUniLift {K : Type} [Field K] [Finite K] {k d : ℕ} {τ : K ≃+
         have htriv : ∀ x : ↥M, f x = 1 := fun x =>
           MonoidHom.mem_ker.mp (by rw [htop]; exact Subgroup.mem_top x)
         have hnt : Nontrivial (PQuot 3 J) :=
-          isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ)
+          ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ)
         obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
         obtain ⟨x, hx⟩ := hf a
         obtain ⟨y, hy⟩ := hf b

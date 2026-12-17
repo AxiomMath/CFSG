@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6Nc
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -85,7 +86,7 @@ theorem permAct_eset_swap {σ : Perm (Fin 8)} (hσ : ∀ i : Fin 8, (i.val < 4 �
   rw [permAct_apply, toAdd_mul]
   simp only [eset, toAdd_ofAdd, Pi.add_apply]
   have h1 := hσ (σ⁻¹ i)
-  rw [S126Ex.perm_apply_inv] at h1
+  rw [CFSG.perm_apply_inv] at h1
   have key : σ⁻¹ i ∈ ({0, 1, 2, 3} : Finset (Fin 8)) ↔ ¬ i ∈ ({0, 1, 2, 3} : Finset (Fin 8)) := by
     rw [mem_0123, mem_0123, h1]
     omega
@@ -141,7 +142,7 @@ theorem central_of_wt4 [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V)
     {u : ↥V} (hu : HasWt 4 (F.β u)) :
     ∃ S : Subgroup G, quasithinIsSylowTwo S ∧ S ≤ Subgroup.centralizer ({(u : G)} : Set G) := by
   obtain ⟨σ, hσ⟩ := exists_dAct (by norm_num) hu hasWt_e0123
-  obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π σ).2
+  obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π σ).2
   set v₁ : ↥V := conjAct V ⟨l, hl⟩ u with hv₁def
   have hv₁ : F.β v₁ = e0123 := by
     rw [hv₁def, hla, F.equi, hσ]

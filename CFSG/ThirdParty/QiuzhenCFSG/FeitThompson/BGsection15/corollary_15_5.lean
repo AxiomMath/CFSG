@@ -29,7 +29,7 @@ private theorem CFSG.section15_normal_isPiSubgroup_le_hall
     intro p hp
     exact hH.p_in_pi_of_p_dvd_card p hp
   have hSπ : IsPiSubgroup (G := R) π S := by
-    simpa [S] using section15_isPiSubgroup_sup_of_normal_right hHπ hNπ
+    simpa [S] using IsPiSubgroup.sup_of_normal_right hHπ hNπ
   have hSHall : IsHallSubgroup π S := by
     refine isHallSubgroup_of (G := R) (π := π) (H := S) hSπ ?_
     intro p hpπ hpidx
@@ -103,7 +103,7 @@ public theorem CFSG.section15_sigma_complement_fitting_core_tau2
     exact hM_norm_F hc.1
   have hC_norm_Y : C ≤ Subgroup.normalizer (Y : Set G) := by
     simpa [Y, section15SigmaComplementFittingCore] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (G := G) (π := (section10SigmaPrimes M)ᶜ)
         (H := section8FittingSubgroup M) (P := C) hC_norm_F
   have : Ysub.Normal := by
@@ -222,12 +222,12 @@ private theorem CFSG.section15_nilpotent_top_le_hall_sup_centralizer
     have : Fact q.val.Prime := ⟨q.property⟩
     by_cases hqπ : q ∈ π
     · have hcore_le_H : pCore q.val R ≤ H :=
-        section15_pSubgroup_le_normal_hall_of_prime_mem
+        CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
           (R := R) (π := π) (H := H) (A := pCore q.val R)
           hHall hqπ (pCore_isPGroup (G := R) (p := q.val))
       exact hcore_le_H.trans le_sup_left
     · have hcoreπc : IsPiSubgroup (G := R) πᶜ (pCore q.val R) :=
-        section15_isPiSubgroup_of_isPGroup_of_mem
+        CFSG.section12_isPiSubgroup_of_isPGroup_of_mem
           (R := R) (π := πᶜ) (p := q) (P := pCore q.val R)
           (pCore_isPGroup (G := R) (p := q.val))
           (by simpa [Set.mem_compl_iff] using hqπ)
@@ -459,36 +459,6 @@ public theorem CFSG.section15_fitting_eq_msigma_sup_sigma_compl_core_of_MF_eq_ms
         (piCoreIn_le (G := G) (section10SigmaPrimes M)ᶜ
           (section8FittingSubgroup M))
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section15_coprime_card_of_isPiSubgroup_disjoint_primes
-    {π ρ : Set Nat.Primes} {A B : Subgroup G}
-    (hA : IsPiSubgroup π A) (hB : IsPiSubgroup ρ B)
-    (hπρ : Disjoint π ρ) :
-    Nat.Coprime (Nat.card A) (Nat.card B) := by
-  refine Nat.coprime_of_dvd ?_
-  intro q hqprime hqA hqB
-  let q' : Nat.Primes := ⟨q, hqprime⟩
-  have hqπ : q' ∈ π := hA q' hqA
-  have hqρ : q' ∈ ρ := hB q' hqB
-  exact (Set.disjoint_left.mp hπρ hqπ) hqρ
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section15_disjoint_of_isPiSubgroup_disjoint_primes
-    {π ρ : Set Nat.Primes} {A B : Subgroup G}
-    (hA : IsPiSubgroup π A) (hB : IsPiSubgroup ρ B)
-    (hπρ : Disjoint π ρ) :
-    Disjoint A B := by
-  rw [Subgroup.disjoint_def]
-  intro x hxA hxB
-  have hcop : Nat.Coprime (Nat.card A) (Nat.card B) :=
-    section15_coprime_card_of_isPiSubgroup_disjoint_primes hA hB hπρ
-  have hcop_order : Nat.Coprime (orderOf x) (Nat.card B) :=
-    Nat.Coprime.of_dvd_left (Subgroup.orderOf_dvd_natCard A hxA) hcop
-  have hx_order_one : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop_order dvd_rfl
-      (Subgroup.orderOf_dvd_natCard B hxB)
-  exact orderOf_eq_one_iff.mp hx_order_one
-
 public theorem CFSG.section15_internalDirectProduct_msigma_sigma_compl_core_of_MF_eq_msigma
     {M MF : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -524,7 +494,7 @@ public theorem CFSG.section15_internalDirectProduct_msigma_sigma_compl_core_of_M
     intro p hp hpcompl
     exact hpcompl hp
   have hSYdisj : Disjoint S Y :=
-    section15_disjoint_of_isPiSubgroup_disjoint_primes hSπ hYπ hπdisj
+    CFSG.section10_disjoint_of_isPiSubgroup_disjoint_primes hSπ hYπ hπdisj
   have hYcentS : Y ≤ Subgroup.centralizer (S : Set G) := by
     simpa [S, Y, section15SigmaComplementFittingCore] using
       section10_sigma_compl_fitting_core_le_centralizer_msigma (G := G) hM
@@ -578,7 +548,7 @@ public theorem CFSG.section15_centralizer_MF_le_fitting_of_MF_eq_msigma
     exact (by simpa [S, hEq] using hCσleS hx)
   have hC_norm_S : C ≤ Subgroup.normalizer (S : Set G) := by
     intro x hx
-    exact section15_msigma_le_normalizer (M := M) hx.1
+    exact CFSG.section12_le_normalizer_msigma (M := M) hx.1
   have hC_norm_MF : C ≤ Subgroup.normalizer (MF : Set G) := by
     intro x hx
     exact centralizer_le_normalizer MF hx.2
@@ -607,7 +577,7 @@ public theorem CFSG.section15_centralizer_MF_le_fitting_of_MF_eq_msigma
     intro p hp hpcompl
     exact hpcompl hp
   have hCσXdisj : Disjoint Cσ X :=
-    section15_disjoint_of_isPiSubgroup_disjoint_primes hCσπ hXσc hσdisj
+    CFSG.section10_disjoint_of_isPiSubgroup_disjoint_primes hCσπ hXσc hσdisj
   have hCeq : C = Cσ ⊔ X := by
     apply le_antisymm
     · intro z hzC
@@ -765,10 +735,10 @@ private theorem CFSG.section15_corollary15_5_b_remaining_of_MF_ne_msigma
   rcases theorem_15_2_c (M := M) (MF := MF) (K := K)
       hM hMF hK hNe with
     ⟨q, hq, Q, hQ, hQnormal, hQMF⟩
-  rcases theorem_15_2_d (M := M) (MF := MF) (K := K) (Q := Q)
+  rcases CFSG.section15_theorem15_2_nilpotent_complement (M := M) (MF := MF) (K := K) (Q := Q)
       (q := q) hM hMF hK hNe hq hQ hQnormal hQMF with
     ⟨D, hD⟩
-  have hg := theorem_15_2_g (M := M) (MF := MF) (K := K)
+  have hg := CFSG.section15_g_conclusions_of_theorem15_2_context (M := M) (MF := MF) (K := K)
     (Q := Q) (D := D) (q := q) hM hMF hK hNe hq hQ hQnormal hQMF hD
   have hF_eq_QC : F = Q ⊔ subgroupCentralizerIn M Q := by
     simpa [F] using hg.2.2.1
@@ -791,7 +761,7 @@ private theorem CFSG.section15_corollary15_5_b_remaining_of_MF_ne_msigma
     simpa [F, S] using le_of_lt hg.2.2.2.2.2.1
   have hFitS_eq_F : section8FittingSubgroup S = F := by
     have hSnormM : (S.subgroupOf M).Normal := by
-      simpa [S] using (section15_msigma_normalIn (M := M)).2
+      simpa [S] using (CFSG.section14_msigma_normalIn (M := M)).2
     simpa [S, F] using
       section15_fitting_eq_of_normal_le_fitting
         (M := M) (S := S) (by simpa [S] using section15_msigma_le (M := M))
@@ -814,7 +784,7 @@ private theorem CFSG.section15_corollary15_5_b_remaining_of_MF_ne_msigma
       intro p hpcompl hp
       exact hpcompl hp
     have hYSdisj : Disjoint Y S :=
-      section15_disjoint_of_isPiSubgroup_disjoint_primes hYπ hSπ hπdisj
+      CFSG.section10_disjoint_of_isPiSubgroup_disjoint_primes hYπ hSπ hπdisj
     apply le_antisymm ?_ bot_le
     intro y hy
     exact Subgroup.mem_bot.mpr (Subgroup.disjoint_def.mp hYSdisj hy (hYleS hy))
@@ -860,10 +830,10 @@ private theorem CFSG.section15_corollary15_5_b_of_MF_ne_msigma
   rcases theorem_15_2_c (M := M) (MF := MF) (K := K)
       hM hMF hK hNe with
     ⟨q, hq, Q, hQ, hQnormal, hQMF⟩
-  rcases theorem_15_2_d (M := M) (MF := MF) (K := K) (Q := Q)
+  rcases CFSG.section15_theorem15_2_nilpotent_complement (M := M) (MF := MF) (K := K) (Q := Q)
       (q := q) hM hMF hK hNe hq hQ hQnormal hQMF with
     ⟨D, hD⟩
-  have hg := theorem_15_2_g (M := M) (MF := MF) (K := K)
+  have hg := CFSG.section15_g_conclusions_of_theorem15_2_context (M := M) (MF := MF) (K := K)
     (Q := Q) (D := D) (q := q) hM hMF hK hNe hq hQ hQnormal hQMF hD
   exact ⟨hg.2.1, section15_corollary15_5_b_remaining_of_MF_ne_msigma
     hM hMF hNe⟩
@@ -975,13 +945,13 @@ private theorem CFSG.section15_corollary15_5_c_of_MF_ne_msigma
       section10QuotientNilpotent (ambientDerivedSubgroup M) MF := by
   refine ⟨?_, ?_⟩
   · exact (section15_MF_le_msigma hM hMF).trans
-      (section15_msigma_le_ambientDerived hM)
+      (CFSG.section14_7_msigma_le_ambientDerived hM)
   · rcases section15_exists_kappa_hallSubgroupIn (G := G) (M := M) hM with
       ⟨K, hK⟩
     rcases theorem_15_2_c (M := M) (MF := MF) (K := K)
         hM hMF hK hNe with
       ⟨q, hq, Q, hQ, hQnormal, hQMF⟩
-    rcases theorem_15_2_d (M := M) (MF := MF) (K := K) (Q := Q)
+    rcases CFSG.section15_theorem15_2_nilpotent_complement (M := M) (MF := MF) (K := K) (Q := Q)
         (q := q) hM hMF hK hNe hq hQ hQnormal hQMF with
       ⟨D, hD⟩
     have hMFleS : MF ≤ section10Msigma M :=
@@ -1019,7 +989,7 @@ public theorem CFSG.corollary_15_5_c
   · exact section15_corollary15_5_c_of_MF_ne_msigma hM hMF hEq
 
 omit [IsMinCE G] in
-private theorem CFSG.section15_MFamilyP_of_nontrivial_hall_kappa
+public theorem CFSG.section15_MFamilyP_of_nontrivial_hall_kappa
     {M K : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
     (hK : section12HallSubgroupIn (section14KappaPrimes M) K M)
@@ -1038,24 +1008,6 @@ private theorem CFSG.section15_MFamilyP_of_nontrivial_hall_kappa
   have hq_sub : q.val ∣ Nat.card (K.subgroupOf M) := by
     simpa [q, hcard_sub] using hq0dvd
   exact ⟨hM, ⟨q, hKHall.p_in_pi_of_p_dvd_card q hq_sub⟩⟩
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section15_complement_isHall_compl_of_isHall
-    {R : Type*} [Group R] [Finite R] {π : Set Nat.Primes}
-    {K D : Subgroup R}
-    (hKHall : IsHallSubgroup π K)
-    (hcomp : K.IsComplement' D) :
-    IsHallSubgroup πᶜ D := by
-  classical
-  refine isHallSubgroup_of (G := R) (π := πᶜ) (H := D) ?_ ?_
-  · intro q hqD hqπ
-    have hqKidx : q.val ∣ K.index := by
-      simpa [hcomp.symm.index_eq_card] using hqD
-    exact (hKHall.p_in_pi_of_p_dvd_index q hqKidx) hqπ
-  · intro q hqπc hqDidx
-    have hqK : q.val ∣ Nat.card K := by
-      simpa [hcomp.index_eq_card] using hqDidx
-    exact hqπc (hKHall.p_in_pi_of_p_dvd_card q hqK)
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section15_isPiSubgroup_le_normal_hall_of_solvable
@@ -1111,7 +1063,7 @@ private theorem CFSG.section15_sigma_complement_fitting_core_le_derived_of_nontr
   have hMP : M ∈ section14MFamilyP G :=
     section15_MFamilyP_of_nontrivial_hall_kappa hM hK hKne
   have hDnorm : section10NormalIn D M := by
-    simpa [D] using section15_ambientDerived_normalIn (M := M)
+    simpa [D] using CFSG.section12_normalIn_ambientDerivedSubgroup (E := M)
   have hcompAmb : section12ComplementIn M K D := by
     simpa [D] using theorem_14_7_h (G := G) (M := M) (K := K) hMP hK
   have hcompLoc : Kloc.IsComplement' Dloc := by
@@ -1121,7 +1073,7 @@ private theorem CFSG.section15_sigma_complement_fitting_core_le_derived_of_nontr
   have hKlocHall : IsHallSubgroup (section14KappaPrimes M) Kloc := by
     simpa [Kloc] using hK.2
   have hDlocHall : IsHallSubgroup (section14KappaPrimes M)ᶜ Dloc :=
-    section15_complement_isHall_compl_of_isHall hKlocHall hcompLoc
+    CFSG.section15_isHall_compl_of_isHall_complement hKlocHall hcompLoc
   have : Dloc.Normal := by
     simpa [Dloc] using hDnorm.2
   have hYleM : Y ≤ M := by
@@ -1154,7 +1106,7 @@ private theorem CFSG.section15_sigma_complement_fitting_core_le_derived_of_nontr
   simpa [D, Dloc, Subgroup.mem_subgroupOf] using hxDloc
 
 /-- Corollary 15.5(d): if `K ≠ 1`, then `F(M) ≤ M'`. -/
-private theorem CFSG.section15_corollary15_5_fitting_le_derived_of_nontrivial_K
+public theorem CFSG.section15_corollary15_5_fitting_le_derived_of_nontrivial_K
     {M MF K : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
     (hMF : section15MFSubgroup M MF)
@@ -1163,30 +1115,20 @@ private theorem CFSG.section15_corollary15_5_fitting_le_derived_of_nontrivial_K
     section8FittingSubgroup M ≤ ambientDerivedSubgroup M := by
   by_cases hEq : MF = section10Msigma M
   · rw [section15_fitting_eq_msigma_sup_sigma_compl_core_of_MF_eq_msigma hMF hEq]
-    exact sup_le (section15_msigma_le_ambientDerived hM)
+    exact sup_le (CFSG.section14_7_msigma_le_ambientDerived hM)
       (section15_sigma_complement_fitting_core_le_derived_of_nontrivial_K
         hM hMF hK hKne)
   · rcases theorem_15_2_c (M := M) (MF := MF) (K := K)
         hM hMF hK hEq with
       ⟨q, hq, Q, hQ, hQnormal, hQMF⟩
-    rcases theorem_15_2_d (M := M) (MF := MF) (K := K) (Q := Q)
+    rcases CFSG.section15_theorem15_2_nilpotent_complement (M := M) (MF := MF) (K := K) (Q := Q)
         (q := q) hM hMF hK hEq hq hQ hQnormal hQMF with
       ⟨D, hD⟩
-    have hg := theorem_15_2_g (M := M) (MF := MF) (K := K) (Q := Q)
+    have hg := CFSG.section15_g_conclusions_of_theorem15_2_context (M := M) (MF := MF) (K := K) (Q := Q)
       (D := D) (q := q) hM hMF hK hEq hq hQ hQnormal hQMF hD
     have hFleS : section8FittingSubgroup M ≤ section10Msigma M :=
       le_of_lt hg.2.2.2.2.2.1
     rw [← hg.2.2.2.2.2.2]
     exact hFleS
-
-public theorem CFSG.corollary_15_5_d
-    {M MF K : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section15MFSubgroup M MF)
-    (hK : section12HallSubgroupIn (section14KappaPrimes M) K M)
-    (hKne : K ≠ ⊥) :
-    section8FittingSubgroup M ≤ ambientDerivedSubgroup M := by
-  exact section15_corollary15_5_fitting_le_derived_of_nontrivial_K
-    hM hMF hK hKne
 
 end Section15

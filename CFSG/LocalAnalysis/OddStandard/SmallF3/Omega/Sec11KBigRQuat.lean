@@ -5,6 +5,7 @@ public import CFSG.Open.ClassicalInvolutionTheoremMilestoneDefs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115cA
 import CFSG.Holt.TwoGroups
 import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,25 +15,8 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem s900_mem_of_odd_orderOf {X : Type*} [Group X] [Finite X] (K : Subgroup X)
-    [K.Normal] (hq : IsPGroup 2 (X ⧸ K)) {g : X} (hg : Odd (orderOf g)) : g ∈ K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hq (g : X ⧸ K)
-  have h1 : orderOf (g : X ⧸ K) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : orderOf (g : X ⧸ K) ∣ orderOf g := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, pow_orderOf_eq_one]; rfl
-  have h3 : orderOf (g : X ⧸ K) ∣ Nat.gcd (orderOf g) (2 ^ n) := Nat.dvd_gcd h2 h1
-  have hc2 : Nat.Coprime (orderOf g) 2 :=
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2
-      (by have := Nat.odd_iff.1 hg; omega)).symm
-  have hcop : Nat.gcd (orderOf g) (2 ^ n) = 1 := Nat.Coprime.pow_right n hc2
-  rw [hcop] at h3
-  have : (g : X ⧸ K) = 1 := orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-  exact (QuotientGroup.eq_one_iff g).1 this
-
 theorem s900_oTwoRes_idem (X : Subgroup G) : oTwoRes (oTwoRes X) = oTwoRes X := by
-  refine le_antisymm (sec11c_oTwoRes_mono (sec11c_oTwoRes_le X)) ?_
+  refine le_antisymm (sec11c_oTwoRes_mono (PspFrame.oTwoRes_le X)) ?_
   exact (Subgroup.closure_le _).2 fun x hx =>
     sec11c_mem_oTwoRes (Subgroup.subset_closure hx) hx.2
 

@@ -33,20 +33,20 @@ theorem topmost_factor_eq_bot
     N = ⊥ := by
   classical
   have hH : (⊤ : Subgroup H) = oTwoUpper (⊤ : Subgroup H) ⊔ S :=
-    CFSG.Quasithin.H13.eq_oTwoUpper_sup_of_isSylowTwoOf hS
+    H13.eq_oTwoUpper_sup_of_isSylowTwoOf' hS
   have hNnorm : (⊤ : Subgroup H) ≤ Subgroup.normalizer (N : Set H) :=
     (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge
   have hVN_normal : (V ⊔ N).Normal := by
     have hS_le : S ≤ Subgroup.normalizer ((V ⊔ N : Subgroup H) : Set H) :=
-      F1.le_normalizer_sup hVS (le_top.trans hNnorm)
+      A1a.le_normalizer_sup hVS (le_top.trans hNnorm)
     have hO2_le : oTwoUpper (⊤ : Subgroup H) ≤
         Subgroup.normalizer ((V ⊔ N : Subgroup H) : Set H) := by
       intro h hh
       have hconjN : conjugate N h = N :=
-        conjugate_eq_self_of_mem_normalizer (hNnorm (Subgroup.mem_top h))
+        SteinbergBS.conjugate_of_mem_normalizer (hNnorm (Subgroup.mem_top h))
       have hconjV_le : conjugate V h ≤ V ⊔ N := by
         intro x hx
-        rw [mem_conjugate_iff] at hx
+        rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx
         have hyX : h * x * h⁻¹ ∈ X := hVX hx
         have hcomm : ⁅h * x * h⁻¹, h⁆ ∈ N :=
           hO2 (Subgroup.commutator_mem_commutator hyX hh)
@@ -73,9 +73,9 @@ theorem topmost_factor_eq_bot
       constructor
       · intro hx
         have hx' : x ∈ conjugate (V ⊔ N) h := by rw [hEq]; exact hx
-        exact (mem_conjugate_iff (V ⊔ N) h x).mp hx'
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' (V ⊔ N) h x).mp hx'
       · intro hx
-        have hx' : x ∈ conjugate (V ⊔ N) h := (mem_conjugate_iff (V ⊔ N) h x).mpr hx
+        have hx' : x ∈ conjugate (V ⊔ N) h := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' (V ⊔ N) h x).mpr hx
         rwa [hEq] at hx'
     have hH_le : (⊤ : Subgroup H) ≤ Subgroup.normalizer ((V ⊔ N : Subgroup H) : Set H) := by
       rw [hH]
@@ -146,7 +146,7 @@ theorem topmost_factor_eq_bot
       rw [← hSw]
       refine sup_le hS_le ?_
       intro x hx
-      have hwx : w * x * w⁻¹ ∈ S := (mem_conjugate_iff S w x).mp hx
+      have hwx : w * x * w⁻¹ ∈ S := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' S w x).mp hx
       have hwxN : w * x * w⁻¹ ∈ Subgroup.normalizer (C : Set H) := hS_le hwx
       have h1 : w⁻¹ * (w * x * w⁻¹) ∈ Subgroup.normalizer (C : Set H) :=
         (Subgroup.normalizer (C : Set H)).mul_mem
@@ -215,7 +215,7 @@ theorem topmost_factor_eq {H : Type} [Group H] [Finite H]
     (Subgroup.map_mono hVS).trans (Subgroup.le_normalizer_map π)
   have hSq_w : Sq ⊔ conjugate Sq (π w) = ⊤ := by
     have h := congrArg (Subgroup.map π) hSw
-    rw [Subgroup.map_sup, CFSG.map_conjugate π S w, Subgroup.map_top_of_surjective π hπ] at h
+    rw [Subgroup.map_sup, H13.NQRigid.map_conjugate_hom π S w, Subgroup.map_top_of_surjective π hπ] at h
     exact h
   have hwDq : π w ∈ Subgroup.normalizer (Dq : Set Hq) :=
     Subgroup.le_normalizer_map π (Subgroup.mem_map_of_mem π hwD)

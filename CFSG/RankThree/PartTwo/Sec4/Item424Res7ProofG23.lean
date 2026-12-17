@@ -415,7 +415,7 @@ theorem nonempty_mulEquiv_g23 {Y : Type} [Group Y] (hY : ChevalleyExceptionalMod
   exact ⟨(e.trans ((QuotientGroup.quotientMulEquivOfEq
     (center_adjointGroup_eq_bot (τ := .G2) (K := K))).trans QuotientGroup.quotientBot)).trans
     (((adjointGroup .G2 K).equivMapOfInjective _ hinj).trans
-      (MulEquiv.subgroupCongr (map_baseChangeGL_adjointGroup_eq_of_ringEquiv f)))⟩
+      (MulEquiv.subgroupCongr (TauCetiBridge.map_baseChangeGL_adjointGroup_eq f)))⟩
 
 section ConjGen
 

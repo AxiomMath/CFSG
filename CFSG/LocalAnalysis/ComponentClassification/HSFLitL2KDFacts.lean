@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKDBase
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KDCong
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 

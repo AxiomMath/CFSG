@@ -141,7 +141,7 @@ theorem fzl_sylow_of_normalizer_le [Finite G] {N T : Subgroup G} (hTN : T ≤ N)
     have hnil : Group.IsNilpotent (P : Subgroup G) := P.isPGroup.isNilpotent
     have hnc : NormalizerCondition (P : Subgroup G) :=
       Group.normalizerCondition_of_isNilpotent
-    obtain ⟨x, hxN, hxH⟩ := _root_.IsConcreteLE.exists_of_lt (hnc H hHlt)
+    obtain ⟨x, hxN, hxH⟩ := _root_.exists_mem_notMem_of_lt (hnc H hHlt)
     have hxN' : ∀ y : (P : Subgroup G), y ∈ H ↔ x * y * x⁻¹ ∈ H :=
       Subgroup.mem_normalizer_iff.mp hxN
     let g : G := x

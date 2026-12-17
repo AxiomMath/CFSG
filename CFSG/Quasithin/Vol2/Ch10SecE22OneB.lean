@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecE22One
 public import CFSG.Quasithin.Vol2.Ch10SecBInner3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -34,11 +37,11 @@ theorem fsuL0_eq_commutator_thompsonJ
     (h1012 G T L I hyp).2.1.trans inf_le_right
   have hJL0 : thompsonJ T ≤ Subgroup.normalizer (fsuL0 T L : Set G) :=
     hJT.trans (SecA.le_fsuM T L)
-  have hLJ : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_of_le_normalizer hJL
+  have hLJ : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_left_of_le_normalizer hJL
   have hLt := commutator_conjugate_thompsonJ (L := L) ht
   have hL0 := SecA.fsuL0_eq_sup h37 h38 hyp ht htn
   by_cases heq : ⁅L, thompsonJ T⁆ = L
-  · refine le_antisymm ?_ (commutator_le_of_le_normalizer hJL0)
+  · refine le_antisymm ?_ (commutator_le_left_of_le_normalizer hJL0)
     calc fsuL0 T L = ⁅L, thompsonJ T⁆ ⊔ ⁅CFSG.conjugate L t, thompsonJ T⁆ := by
           rw [hL0, hLt, heq]
       _ ≤ ⁅fsuL0 T L, thompsonJ T⁆ := sup_le
@@ -59,7 +62,7 @@ theorem fsuL0_eq_commutator_thompsonJ
       (SecA.conjugate_inf_pCoreOf_fsuL0 hloc ht).symm.le.trans (inf_le_right.trans hL0N)
     have hOt : ⁅CFSG.conjugate L t, thompsonJ T⁆ ≤ pCoreOf 2 (CFSG.conjugate L t) := by
       rw [hLt, SecA.pCoreOf_conjugate]
-      exact SecA.conjugate_mono hO t
+      exact GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hO t
     have hHN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (N : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
     have hJN : thompsonJ T ≤ Subgroup.normalizer (N : Set G) :=
@@ -85,7 +88,7 @@ theorem fsuL0_eq_commutator_thompsonJ
       exact sup_le (hX L (SecA.le_fsuL0 T L) (hO.trans hLN))
         (hX _ (SecA.conjugate_le_fsuL0 ht) (hOt.trans hLtN))
     have hYT : thompsonJ T ⊔ N ≤ T :=
-      sup_le hJT (SecA.pCoreOf_le_of_sylow hyp.fsu.sylow le_sup_right)
+      sup_le hJT (A6.pCoreOf_le_of_sylow hyp.fsu.sylow le_sup_right)
     have hYN : thompsonJ T ⊔ N ≤ N :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hYT.trans le_sup_right) hHY
         (hyp.fsu.sylow.1.to_le hYT)

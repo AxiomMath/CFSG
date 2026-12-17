@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.GF2n.Tim79aSec2Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -85,31 +86,9 @@ theorem normalizer_preimOf {V H : Subgroup G} {S : Subgroup (Hbar V H)} [S.Norma
 
 section OddCore
 
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
-theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  rw [oddCore_eq_pPrimeCore_two]
-  have := CFSG.pPrimeCore_coprime_card (p := 2) (G := X)
-  simpa [Nat.coprime_two_left] using this
-
 instance oddCore_characteristic (X : Type*) [Group X] : (CFSG.oddCore X).Characteristic := by
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   infer_instance
-
-theorem normal_map_subtype_of_characteristic {Γ : Type*} [Group Γ] {K : Subgroup Γ} [K.Normal]
-    (C : Subgroup K) [C.Characteristic] : (C.map K.subtype).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨c, hc, rfl⟩ := hn
-  have h := (inferInstance : C.Characteristic).fixed (MulAut.conjNormal g)
-  have hc' : MulAut.conjNormal g c ∈ C := by
-    have : c ∈ C.comap (MulAut.conjNormal g : K ≃* K).toMonoidHom := by rw [h]; exact hc
-    exact this
-  exact ⟨_, hc', by simp [MulAut.conjNormal_apply]⟩
 
 end OddCore
 
@@ -150,14 +129,14 @@ theorem isPGroup_preimOf {V H : Subgroup G} {S : Subgroup (Hbar V H)}
 
 theorem normal_oddCoreX (V H : Subgroup G) : (oddCoreX V H).Normal := by
   have := normal_barOf_xOf V H
-  exact normal_map_subtype_of_characteristic (CFSG.oddCore (Xbar V H))
+  exact normal_map_of_characteristic (CFSG.oddCore (Xbar V H))
 
 theorem oddCoreX_le (V H : Subgroup G) : oddCoreX V H ≤ barOf V H (xOf V H) := by
   rintro _ ⟨y, -, rfl⟩
   exact y.2
 
 theorem odd_card_oddCoreX [Finite G] (V H : Subgroup G) : Odd (Nat.card (oddCoreX V H)) := by
-  have h := odd_card_oddCore (Xbar V H)
+  have h := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (Xbar V H)
   have e := Nat.card_congr ((CFSG.oddCore (Xbar V H)).equivMapOfInjective
     (barOf V H (xOf V H)).subtype (barOf V H (xOf V H)).subtype_injective).toEquiv
   rw [oddCoreX, ← e]

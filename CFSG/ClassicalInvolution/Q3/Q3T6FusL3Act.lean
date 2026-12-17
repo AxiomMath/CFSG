@@ -53,7 +53,7 @@ theorem map_oddPart3_le_oddCoreOf (K C : Subgroup G) :
       (Subgroup.mem_subgroupOf.mp (Subgroup.mem_subgroupOf.mp hy)).1
     refine ⟨y * x * y⁻¹, ⟨?_, ?_⟩, ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hy hx.1) (Subgroup.inv_mem _ hy)
-    · exact S19Q.conj_mem_oddCoreOf hyK hx.2
+    · exact PhilipHall.Frame.conj_mem_oddCoreOf hyK hx.2
     · rw [map_mul, map_mul, map_inv, hxn, hyh]
       rfl
   have hodd : Odd (Nat.card (N.subgroupOf H)) := by

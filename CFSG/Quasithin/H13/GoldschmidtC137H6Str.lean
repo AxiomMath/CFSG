@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137H6Alg
 public import CFSG.Quasithin.H13.GoldschmidtC137H6Frm2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -24,20 +25,6 @@ theorem mem_o2Z_gc {L : Subgroup G} {z : G} :
     exact ⟨⟨z, hz⟩, h, rfl⟩
 
 theorem o2Z_le_gc (L : Subgroup G) : A6.o2Z L ≤ L := Subgroup.map_subtype_le _
-
-theorem comm_o2Z_gc {L : Subgroup G} {z y : G} (hz : z ∈ A6.o2Z L) (hy : y ∈ L) :
-    z * y * z⁻¹ * y⁻¹ ∈ pCoreOf 2 L := by
-  obtain ⟨hzL, hzc⟩ := mem_o2Z_gc.1 hz
-  have h1 := Subgroup.mem_center_iff.1 hzc (QuotientGroup.mk ⟨y, hy⟩)
-  have h2 : (QuotientGroup.mk (⟨z * y * z⁻¹ * y⁻¹, L.mul_mem (L.mul_mem (L.mul_mem hzL hy)
-      (L.inv_mem hzL)) (L.inv_mem hy)⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-    have e : (⟨z * y * z⁻¹ * y⁻¹, L.mul_mem (L.mul_mem (L.mul_mem hzL hy)
-        (L.inv_mem hzL)) (L.inv_mem hy)⟩ : ↥L) = ⟨z, hzL⟩ * ⟨y, hy⟩ * ⟨z, hzL⟩⁻¹ * ⟨y, hy⟩⁻¹ :=
-      rfl
-    rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
-      QuotientGroup.mk_inv, QuotientGroup.mk_inv, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-    exact h1.symm
-  exact coe_mem_pCoreOf_iff.2 ((QuotientGroup.eq_one_iff _).1 h2)
 
 theorem mem_oTwoPhi_gc (L : Subgroup G) (x : G) :
     x ∈ oTwoPhi L ↔ ∃ hx : x ∈ L,
@@ -81,7 +68,7 @@ include h
 
 theorem card_autI_L : Nat.card ↥(autI h.hVe L) = 360 := by
   obtain ⟨F⟩ := h.nonempty_frame
-  rw [← F.hA, Subgroup.card_map_of_injective F.inj, card_alt6]
+  rw [← F.hA, Subgroup.card_map_of_injective F.inj, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem relIndex_D : (L ⊓ centralizer (V : Set G)).relIndex L = 360 := by
   rw [← card_autI_eq h.hVe (h.hLX.trans h.hXN)]
@@ -114,7 +101,7 @@ theorem o2Z_le_D : A6.o2Z L ≤ L ⊓ centralizer (V : Set G) := by
     obtain ⟨y, hyL, hy⟩ := (mem_autI h.hVe).1 hτL
     have hyN : (y : G) ∈ normalizer (V : Set G) := y.2
     have hk : z * y * z⁻¹ * y⁻¹ ∈ centralizer (V : Set G) :=
-      h.pCoreOf_le_centralizer (comm_o2Z_gc hz hyL)
+      h.pCoreOf_le_centralizer (A6.comm_mem_of_mem_o2Z hz hyL)
     set c : ↥(normalizer (V : Set G)) := ⟨z, hzN⟩ * y * ⟨z, hzN⟩⁻¹ * y⁻¹ with hc
     have hc1 : convI h.hVe c = 1 := (convI_eq_one_iff h.hVe c).2 hk
     rw [hc, map_mul, map_mul, map_mul, map_inv, map_inv, ← hσφ, hy, mul_inv_eq_one,

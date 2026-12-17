@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleGraph
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -16,36 +18,6 @@ open CFSG.Adapters.RankTwoModelTransports (glCongr glCongr_coe)
 open CFSG.ClassicalInvolution.Upgrade (map_statedOmega statedQuadMinus_comp)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut)
 open scoped Matrix
-
-private theorem s16k_field_two {K : Type} [Field K] [Finite K] (hcard : Nat.card K = 2) :
-    Nonempty (K ≃+* ZMod 2) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rwa [← Nat.card_eq_fintype_card]
-  exact ⟨(ZMod.ringEquivOfPrime K Nat.prime_two hK').symm⟩
-
-private theorem s16k_bc_eq_one {K : Type} [Field K] (e : K ≃+* ZMod 2) {b c : K}
-    (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : e b = 1 ∧ e c = 1 := by
-  have hpoly' : ∀ t : ZMod 2, t ^ 2 + e b * t + e c ≠ 0 := by
-    intro t h0
-    apply hpoly (e.symm t)
-    apply e.injective
-    simpa using h0
-  have h0 := hpoly' 0
-  have h1 := hpoly' 1
-  generalize e b = x at h0 h1 ⊢
-  generalize e c = y at h0 h1 ⊢
-  revert x y
-  decide
-
-private theorem s16k_minus_bc_eq_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
-  obtain ⟨e⟩ := s16k_field_two hK
-  obtain ⟨hb, hc⟩ := s16k_bc_eq_one e hirr
-  refine ⟨?_, ?_⟩
-  · rw [← e.symm_apply_apply b, hb]
-    exact map_one e.symm
-  · rw [← e.symm_apply_apply c, hc]
-    exact map_one e.symm
 
 private noncomputable def s16k_piCongrMulEquiv {K₁ K₂ : Type} [Field K₁] [Field K₂]
     (e : K₁ ≃+* K₂) (ι : Type) : Multiplicative (ι → K₁) ≃* Multiplicative (ι → K₂) :=
@@ -76,7 +48,7 @@ private theorem s16k_glActMulEquiv_apply {K : Type} [Field K] {ι : Type} [Finty
     (s16k_glActMulEquiv M x).toAdd = (M : Matrix ι ι K) *ᵥ x.toAdd := by
   change ((Matrix.toLinearEquiv' (M : Matrix ι ι K) (Units.invertible M) :
     Module.End K (ι → K)) : (ι → K) → (ι → K)) x.toAdd = _
-  rw [Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
 
 private noncomputable def s16k_vecConjMulEquiv {K₁ K₂ : Type} [Field K₁] [Field K₂] {ι : Type}
     [Fintype ι] [DecidableEq ι] (e : K₁ ≃+* K₂) (M : GL ι K₁) :
@@ -172,7 +144,7 @@ theorem s16k_omegaMinus_module_equiv {K₁ K₂ : Type} [Field K₁] [Field K₂
     CFSG.ComponentClassification.RankTwoClassical.exists_semilinear_minus (n := m) (by omega)
       hirr₁ β
   have hσ : σ = (1 : K₁ ≃+* K₁) :=
-    CFSG.ComponentClassification.OutcomeLocal.ringEquiv_eq_one_of_card_two h₁ σ
+    GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one h₁ σ
   have hglAut : ∀ g : GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K₁, glAut σ g = g := by
     intro g
     rw [hσ]

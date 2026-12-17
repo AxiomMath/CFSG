@@ -20,26 +20,18 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 namespace Item49Small
 
-theorem finite_outer (X : Type*) [Group X] [Finite X] : Finite (Outer X) := by
-  have : Finite (MulAut X) := MulEquiv.finite_left
-  infer_instance
-
 theorem odd_of_not_three_dvd {X : Type*} [Group X] [Finite X]
     (h : ¬ 3 ∣ Nat.card (Outer X)) : Odd (Nat.card (oThreePrime (Outer X))) := by
-  have := finite_outer X
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   exact odd_card_oThreePrime_of_not_dvd h
-
-theorem not_three_dvd_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ¬ 3 ∣ Nat.card (Outer Y)) : ¬ 3 ∣ Nat.card (Outer X) := by
-  rwa [Nat.card_congr (equivalence e).toEquiv]
 
 theorem odd_of_center_quotient {X Y : Type*} [Group X] [Group Y] [Finite X]
     (hq : CFSG.IsQuasisimple X) (e : X ⧸ Subgroup.center X ≃* Y)
     (h : ¬ 3 ∣ Nat.card (Outer Y)) : Odd (Nat.card (oThreePrime (Outer X))) := by
   have : Group.IsPerfect X := hq.1
-  have := finite_outer (X ⧸ Subgroup.center X)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer (X ⧸ Subgroup.center X)
   exact odd_card_oThreePrime_outer_of_center X
-    (odd_of_not_three_dvd (not_three_dvd_of_mulEquiv e h))
+    (odd_of_not_three_dvd (Item49OddChar.not_three_dvd_card_outer_of_mulEquiv e h))
 
 theorem odd_of_isExtOf {X Y : Type*} [Group X] [Group Y] [Finite X]
     (hq : CFSG.IsQuasisimple X) (hY : Subgroup.center Y = ⊥)
@@ -88,7 +80,7 @@ theorem oddOThreePrime_four (X : Type) [Group X] [Finite X]
     · exfalso
       have : Group.IsSolvable (alternatingGroup (Fin n)) :=
         isSolvable_alternatingGroup_of_le_four (by omega)
-      exact false_of_isQuasisimple_of_isSolvable hq
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
     · exact odd_of_not_three_dvd (not_three_dvd_card_outer_alternating hn e)
   · exact odd_of_isExtOf hq (alternatingGroup.center_eq_bot (by simp)) h6
@@ -106,7 +98,7 @@ theorem oddOThreePrime_five (X : Type) [Group X] [Finite X]
     (hq : CFSG.IsQuasisimple X) : Odd (Nat.card (oThreePrime (Outer X))) := by
   have hout := not_three_dvd_card_outer_sporadic46 inputs47Core_outJ4 inputs47Core_outON
   rcases hX with ⟨s, hs, ⟨e⟩⟩ | ⟨s, hs, h⟩
-  · exact odd_of_not_three_dvd (not_three_dvd_of_mulEquiv e (hout s (Or.inl hs)))
+  · exact odd_of_not_three_dvd (Item49OddChar.not_three_dvd_card_outer_of_mulEquiv e (hout s (Or.inl hs)))
   · exact odd_of_isExtOf hq (center_carrier_eq_bot_of_cover hs) h (hout s (Or.inr hs))
 
 end Sporadic
@@ -123,13 +115,13 @@ theorem oddOThreePrime_eight (X : Type) [Group X] [Finite X]
           Nonempty (X ⧸ Subgroup.center X ≃* projSU 4 3 1))))
     (hq : CFSG.IsQuasisimple X) : Odd (Nat.card (oThreePrime (Outer X))) := by
   rcases hX with ⟨e, he1, he2, ⟨⟨f⟩⟩ | ⟨⟨f⟩⟩⟩ | ⟨⟨f⟩⟩ | ⟨-, hG | ⟨⟨f⟩⟩⟩
-  · refine odd_of_not_three_dvd (not_three_dvd_of_mulEquiv f
+  · refine odd_of_not_three_dvd (Item49OddChar.not_three_dvd_card_outer_of_mulEquiv f
       (not_three_dvd_card_outer_projSL le_rfl he1 ?_))
     interval_cases e <;> norm_num
-  · refine odd_of_not_three_dvd (not_three_dvd_of_mulEquiv f
+  · refine odd_of_not_three_dvd (Item49OddChar.not_three_dvd_card_outer_of_mulEquiv f
       (not_three_dvd_card_outer_projSU le_rfl he1 ?_))
     interval_cases e <;> norm_num
-  · exact odd_of_not_three_dvd (not_three_dvd_of_mulEquiv f
+  · exact odd_of_not_three_dvd (Item49OddChar.not_three_dvd_card_outer_of_mulEquiv f
       (not_three_dvd_card_outer_projSL (n := 4) (e := 1) (by norm_num) le_rfl
         (by norm_num)))
   · exact odd_of_center_quotient hq (MulEquiv.refl _) (inputs47Core_outG23 _ hG)

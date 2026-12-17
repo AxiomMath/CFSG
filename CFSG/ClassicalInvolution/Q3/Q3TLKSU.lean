@@ -5,7 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3TLKD4On
 public import CFSG.ClassicalInvolution.Q3.Q3Y2WireU
 public import CFSG.ClassicalInvolution.Q3.Q3TY32
 public import CFSG.ClassicalInvolution.RouteD.TypeULocal
-public import CFSG.ClassicalInvolution.Q3.Q3TIVSm
 
 public section
 
@@ -26,21 +25,18 @@ open scoped MatrixGroups
 
 section Model
 
-theorem admissible_psu4 : StatedLieAdmissible .PSU 4 3 1 :=
-  ⟨Nat.prime_three, le_rfl, by norm_num, by decide⟩
-
 theorem twinDatum_ne_psu4 {R R' : Subgroup (modelUniv .PSU 4 3 1 Nat.prime_three).K}
     {x x' : (modelUniv .PSU 4 3 1 Nat.prime_three).K}
     (hd : TwinDatumOn .PSU (modelUniv .PSU 4 3 1 Nat.prime_three) R R' x x') : x ≠ x' := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hadm := admissible_psu4
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hadm := Q3T8.Asc77.C22G.admissible_psu4_three
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hK : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]
     norm_num
   have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 :=
-    Models.two_ne_zero_of_charP_ne_two (K := GaloisField 3 (2 * 1)) (p := 3) hp2
+    RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField 3 (2 * 1)) (p := 3) hp2
   obtain ⟨φ, hφ⟩ := psu_model_equiv (p := 3) (f := 1) hp2 hadm
   obtain ⟨i, hi⟩ := (hφ R).mp hd.mem
   obtain ⟨i', hi'⟩ := (hφ R').mp hd.mem'
@@ -69,8 +65,8 @@ theorem twinDatum_ne_psu4 {R R' : Subgroup (modelUniv .PSU 4 3 1 Nat.prime_three
 theorem twinMFGenerationOn3_psu4 :
     TwinMFGenerationOn .PSU (modelUniv .PSU 4 3 1 Nat.prime_three) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact twinMFGenerationOn3_of_strong trivial admissible_psu4 (by decide) (by decide) (by decide)
-    (Q3Y2.twinStrong3_psu_four admissible_psu4) fun hd => twinDatum_ne_psu4 hd
+  exact twinMFGenerationOn3_of_strong trivial Q3T8.Asc77.C22G.admissible_psu4_three (by decide) (by decide) (by decide)
+    (Q3Y2.twinStrong3_psu_four Q3T8.Asc77.C22G.admissible_psu4_three) fun hd => twinDatum_ne_psu4 hd
 
 end Model
 

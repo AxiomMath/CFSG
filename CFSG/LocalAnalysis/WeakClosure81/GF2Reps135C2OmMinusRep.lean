@@ -11,6 +11,7 @@ import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 import CFSG.Monster.B.Fischer.Fi22Order
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -559,7 +560,7 @@ private theorem omMinus_two_chi_ne_le (hK : Nat.card K = 2)
     rw [← hn02]
     exact omMinus_two_k_orbit_bound (hirrQ := hirrQ) hτ ht hv_a (o8mSimple 0 * o8mSimple 2) u02
       hu02_mem hu02_inj hu02_move
-  obtain ⟨u0, hu0_mem, hu0_inj, hu0_move⟩ := exists_two_orbit_o8mWt_two
+  obtain ⟨u0, hu0_mem, hu0_inj, hu0_move⟩ := o8mTwoOrbit
   have hk0 : 2 ≤ Module.finrank k (LinearMap.range (τ (D.n 0) - 1)) := by
     rw [← hn0]
     exact omMinus_two_k_orbit_bound (hirrQ := hirrQ) hτ ht hv_a (o8mSimple 0) u0

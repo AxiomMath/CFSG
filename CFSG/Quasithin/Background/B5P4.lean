@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B5P4Num
 public import CFSG.Quasithin.Background.B5Part1
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +21,7 @@ variable {V : Type} [CommGroup V] [Finite V] {G L T : Subgroup (MulAut V)}
 omit [Finite V] in
 theorem le_stabSub_fixV (hn : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L) (hGn : ∀ g ∈ G, g⁻¹ ∈ G) :
     G ≤ stabSub (fixV L) := fun g hg => by
-  refine mem_stabSub_of_inv (fixV_inv (fun l hl => ?_)) (fixV_inv (fun l hl => ?_))
+  refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (fixV_inv (fun l hl => ?_)) (fixV_inv (fun l hl => ?_))
   · have := hn g⁻¹ (hGn g hg) l hl
     simpa using this
   · have := hn g hg l hl
@@ -109,7 +111,7 @@ theorem relIndex_fixV_eq_two (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L) (hU : 
     exact hne (by rw [le_antisymm hGL hLG])
   obtain ⟨A, hA, hAL⟩ := hex
   have hAG : A ≤ G := hA.1
-  have hfixG : fixV G = fixV L ⊓ fixV A := by rw [← hidx A hAG hAL, B1.fixV_sup]
+  have hfixG : fixV G = fixV L ⊓ fixV A := by rw [← hidx A hAG hAL, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   obtain ⟨hfaithA, -, -⟩ := B1_5_8 hV hA (W := commV L) (U := ⊥) hUC hGU hGC hqs (o2_G h) hS
   have hA' : IsFFStarOffender (autSec G (commV L) ⊥) (autSec A (commV L) ⊥) :=
     isFFStarOffender_autSec_bot hA hGU hfaithA
@@ -227,7 +229,7 @@ theorem part4_case_two (hI : B51IrrInputs) (hV : ∀ v : V, v ^ 2 = 1) (h : B51H
   obtain ⟨-, hLcomm, -, -⟩ := hbeta
   subst hGT
   have hLeq : L = ⁅L ⊔ T, L ⊔ T⁆ := by
-    refine eq_of_autSec_eq hGU hGC hfM le_sup_left (commutator_le_self _) ?_
+    refine eq_of_autSec_eq hGU hGC hfM le_sup_left (Subgroup.commutator_le_self _) ?_
     rw [autSec_commutator hGU hGC]
     exact hLcomm
   have hLM : L ≤ L ⊔ T := le_sup_left

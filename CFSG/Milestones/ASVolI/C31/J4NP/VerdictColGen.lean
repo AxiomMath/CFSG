@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -69,19 +71,6 @@ theorem burnsideJ4NP_conj_mem_of_colUnion {O : Set G} (hOW : O ⊆ W)
 
 end Colour
 
-theorem burnsideJ4NP_colMem_normalizer_closure {G : Type*} [Group G] [Finite G] {O : Set G} {g : G}
-    (h : ∀ o ∈ O, g * o * g⁻¹ ∈ Subgroup.closure O) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure O : Subgroup G) : Set G) := by
-  set Y := Subgroup.closure O
-  have hle : Y.map (MulAut.conj g).toMonoidHom ≤ Y := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨o, ho, rfl⟩
-    exact h o ho
-  have heq : Y.map (MulAut.conj g).toMonoidHom = Y :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
-
 theorem burnsideJ4NP_normalizer_le_of_colUnion {G : Type*} [Group G] [Finite G] (W : Subgroup G)
     (lab : G → ℕ) (q : G → G → ℕ) (hlab : ∀ _g x : G, lab (_g * x * _g⁻¹) = lab x)
     (hq : ∀ _g x w : G, q (_g * x * _g⁻¹) (_g * w * _g⁻¹) = q x w) {O : Set G} (hOW : O ⊆ W)
@@ -90,7 +79,7 @@ theorem burnsideJ4NP_normalizer_le_of_colUnion {G : Type*} [Group G] [Finite G] 
         x ∈ O) :
     Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer ((Subgroup.closure O : Subgroup G) : Set G) := fun _g hg =>
-  burnsideJ4NP_colMem_normalizer_closure fun _o ho => Subgroup.subset_closure
+  mem_normalizer_closure fun _o ho => Subgroup.subset_closure
     (burnsideJ4NP_conj_mem_of_colUnion W lab q hlab hq hOW hunion hg ho)
 
 section Verdicts
@@ -112,9 +101,9 @@ theorem burnsideJ4NP_verdictW_fixed {W₀ : Subgroup J} {y : J} (hy2A : burnside
   obtain ⟨c, rfl⟩ := hy2A
   apply burnsideJ4NP_not_le_Cz0_conj hR (h * c)
   intro n hn
-  rw [burnsideJ4NP_col_normalizer_eq_of_node hR hAZ hWA, hA, burnsideJ4NP_mem_map_conj] at hn
+  rw [burnsideJ4NP_col_normalizer_eq_of_node hR hAZ hWA, hA, mem_map_conj_iff'] at hn
   have hm := hfix _ hn
-  rw [burnsideJ4NP_mem_map_conj, Subgroup.mem_centralizer_iff]
+  rw [mem_map_conj_iff', Subgroup.mem_centralizer_iff]
   intro z hz
   rw [Set.mem_singleton_iff] at hz
   subst hz

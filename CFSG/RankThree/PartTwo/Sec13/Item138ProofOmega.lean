@@ -16,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -42,6 +41,12 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -108,7 +113,7 @@ theorem su3Order_eq_of_not_modNine {q : ℕ} (hq : q % 3 = 2) (h9 : q % 9 ≠ 8)
 theorem factorization_card_three_eq_two {X : Type} [Group X] {p e : ℕ} [Fact p.Prime]
     (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X p e) (h9 : ¬ (p ^ e % 9 = 1 ∨ p ^ e % 9 = 8)) :
     (Nat.card X).factorization 3 = 2 := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hc := card_projImage_slPi_mul_three hK hq
   rw [← Nat.card_congr φ.toEquiv] at hc
   obtain ⟨m, hm3, hm⟩ : ∃ m, ¬ 3 ∣ m ∧ Nat.card X = 9 * m := by
@@ -128,7 +133,7 @@ theorem factorization_card_three_eq_two {X : Type} [Group X] {p e : ℕ} [Fact p
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm3 (dvd_zero 3)
-  rw [hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+  rw [hm, Nat.factorization_mul (by norm_num) hm0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm3, add_zero,
     show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
   simp
@@ -136,17 +141,6 @@ theorem factorization_card_three_eq_two {X : Type} [Group X] {p e : ℕ} [Fact p
 end Arith
 
 section Q8
-
-theorem mem_normalizer_sup_zpowers {M : Type*} [Group M] [Finite M] {y₁ y₂ n : M}
-    (h₁ : n * y₁ * n⁻¹ ∈ Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂)
-    (h₂ : n * y₂ * n⁻¹ ∈ Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂) :
-    n ∈ Subgroup.normalizer
-      ((Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ : Subgroup M) : Set M) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-  rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
-  exact sup_le (Subgroup.zpowers_le.mpr h₁) (Subgroup.zpowers_le.mpr h₂)
 
 theorem not_mem_zpowers_of_card_sup {M : Type*} [Group M] {x₁ x₂ : M} (hx1 : x₁ ^ 3 = 1)
     (hx2 : x₂ ^ 3 = 1)
@@ -194,7 +188,7 @@ theorem exists_q8_lift {L Y : Subgroup G} (hYL : Y ≤ L)
       (YL.map (QuotientGroup.mk' (aschbacherSolvableCore 3 L))) ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top
       (by rw [hYbar9, Subgroup.card_top, hfac]; norm_num)
-  obtain ⟨n, -, hn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hSyl₁ hSyl₂
+  obtain ⟨n, -, hn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hSyl₁ hSyl₂
   have hYbar : YL.map (QuotientGroup.mk' (aschbacherSolvableCore 3 L)) =
       Subgroup.zpowers (n * x₁ * n⁻¹) ⊔ Subgroup.zpowers (n * x₂ * n⁻¹) := by
     rw [hn, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
@@ -229,7 +223,7 @@ theorem exists_q8_lift {L Y : Subgroup G} (hYL : Y ≤ L)
       ((YL.map (QuotientGroup.mk' (aschbacherSolvableCore 3 L)) :
         Subgroup (L ⧸ aschbacherSolvableCore 3 L)) : Set (L ⧸ aschbacherSolvableCore 3 L)) := by
     rw [hYbar]
-    refine mem_normalizer_sup_zpowers ?_ ?_
+    refine Item131bProof.mem_normalizer_sup ?_ ?_
     · rw [S1]
       exact inv_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
     · rw [S2]
@@ -238,7 +232,7 @@ theorem exists_q8_lift {L Y : Subgroup G} (hYL : Y ≤ L)
       ((YL.map (QuotientGroup.mk' (aschbacherSolvableCore 3 L)) :
         Subgroup (L ⧸ aschbacherSolvableCore 3 L)) : Set (L ⧸ aschbacherSolvableCore 3 L)) := by
     rw [hYbar]
-    refine mem_normalizer_sup_zpowers ?_ ?_
+    refine Item131bProof.mem_normalizer_sup ?_ ?_
     · rw [S3]
       exact mul_mem (inv_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers _)))
         (inv_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)))
@@ -385,14 +379,6 @@ theorem q8_rel_facts {X₁ X₂ M₁ M₂ : M} (h12 : X₁ * X₂ = X₂ * X₁)
       _ = M₁⁻¹ * (M₂ * X₂ * M₂⁻¹) * M₁ := by rw [R4]
       _ = (M₁⁻¹ * M₂) * X₂ * (M₁⁻¹ * M₂)⁻¹ := by group
 
-theorem commute_of_conj_eq {W y : M} (h : W * y * W⁻¹ = y) : W * y = y * W := by
-  calc W * y = W * y * W⁻¹ * W := by group
-    _ = y * W := by rw [h]
-
-theorem inv_conj_of_conj {W y z : M} (h : W * y * W⁻¹ = z) : W⁻¹ * z * W = y := by
-  rw [← h]
-  group
-
 end Rel
 
 section Aut
@@ -454,7 +440,7 @@ theorem item138OmegaN_of (h132 : Item132) (hset : Sec17.Item13Setup) (hS : Item1
   obtain ⟨π, p', f, K, _, hK, hq, φ, -⟩ := hC
   have hq2 := two_lt_of_mulEquiv
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt) hK hq φ
-  have hZ := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZ
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
   have hLc : ∀ l ∈ L, l * c = c * l := fun l hl =>

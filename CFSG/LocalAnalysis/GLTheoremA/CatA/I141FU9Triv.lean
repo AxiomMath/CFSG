@@ -14,7 +14,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I141F
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.YS08 (SporL3Down IsL3Kind)
-open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr' fixSubgroup_one_eq_top I2018U38NotAlt I2018U38Cover)
+open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr' I2018U38NotAlt I2018U38Cover)
 
 theorem i141U9Fam_cyc : I141U9Fam u9FamCyc := by
   intro Γ _ _ K J x a hQ hx ha hxa hxna hI1 hI2 hJ hJU hZ hF
@@ -36,9 +36,9 @@ private theorem u9_alt_absurd {S : Type} [Group S] [Finite S] (hs : IsSimpleGrou
     (hI : GLAPComponent 3 (fixSubgroup α) I) (hU : catalogIs (PSimple 3 I) S9.isU3eight)
     (hNA : I2018U38NotAlt) {n : ℕ} (hn : 5 ≤ n) (eS : S ≃* alternatingGroup (Fin n)) : False := by
   by_cases hα1 : α = 1
-  · rw [hα1, fixSubgroup_one_eq_top] at hI
+  · rw [hα1, kdc_fixSubgroup_one] at hI
     have := hs
-    obtain ⟨eT⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna hI
+    obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hI
     exact hNA (PSimple 3 I) hU n hn ⟨eT.trans eS⟩
   · have hβ : (MulAut.congr eS) α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
     have hβ1 : (MulAut.congr eS) α ≠ 1 := fun h =>

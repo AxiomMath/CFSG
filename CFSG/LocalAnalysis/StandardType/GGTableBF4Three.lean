@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4ThreeWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -69,14 +72,6 @@ variable (K : Type) [Field K]
 
 variable {K}
 
-theorem weylQuotientHom_surjective_ker :
-    Function.Surjective (weylQuotientHom .F4 K) ∧
-      (weylQuotientHom .F4 K).ker = (torusGroup .F4 K).subgroupOf (monomialSubgroup .F4 K) := by
-  obtain ⟨-, ⟨ρ, hsurj, hmaps, -, -, hker⟩, -⟩ := Weyl_normalizer_quotient .F4 K
-  have hρ : weylQuotientHom .F4 K = ρ := MonoidHom.ext fun g => weylQuotientHom_eq (hmaps g)
-  rw [hρ]
-  exact ⟨hsurj, hker⟩
-
 theorem mem_weylX {g : adjointGroup .F4 K} :
     g ∈ weylX K ↔ ∃ hg : (g : ModGL .F4 K) ∈ monomialSubgroup .F4 K,
       weylQuotientHom .F4 K ⟨g, hg⟩ ∈ weylS := by
@@ -92,7 +87,7 @@ theorem mem_weylX {g : adjointGroup .F4 K} :
     exact ⟨⟨g, hg⟩, h, rfl⟩
 
 theorem card_weylX₀ [Finite K] : Nat.card (weylX₀ K) = 9 * (Nat.card K - 1) ^ 4 := by
-  obtain ⟨hsurj, hker⟩ := weylQuotientHom_surjective_ker (K := K)
+  obtain ⟨hsurj, hker⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.I102UniqAux.rho_surjective_and_ker (K := K)
   set ρ := weylQuotientHom .F4 K with hρdef
   set f : weylX₀ K →* WeylGroup .F4 := ρ.comp (weylX₀ K).subtype with hf
   have hrange : f.range = weylS := by
@@ -196,11 +191,11 @@ theorem range_chevTorus_eq_torusPow [Finite K] (h3 : 3 ∣ Nat.card K - 1) {ζ :
   have hle : (chevTorus .F4 ζ hζ).range ≤ torusPow K 3 := by
     rintro _ ⟨x, rfl⟩
     refine ⟨(torusCoordHom .F4 K (chevTorusExp .F4 ζ hζ x)).2, ?_⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [card_torusPow Nat.prime_three h3,
     ← Nat.card_congr (MonoidHom.ofInjective (chevTorus_injective hζo hζ hdet)).toEquiv,
-    card_multiplicative_fin_zmod]
+    SectionRank.OddCover.card_multiplicative_zmod]
   rfl
 
 end Count
@@ -222,7 +217,7 @@ theorem eq_torusPow_of_le_weylX [Finite K] (h3 : 3 ∣ Nat.card K - 1)
     exact isUnit_one
   have hφinj := chevTorus_injective hζo hζ hdet
   have hφrange := range_chevTorus_eq_torusPow h3 hζo hζ
-  obtain ⟨-, hker⟩ := weylQuotientHom_surjective_ker (K := K)
+  obtain ⟨-, hker⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.I102UniqAux.rho_surjective_and_ker (K := K)
   have hEM : ∀ e : E, ((e : adjointGroup .F4 K) : ModGL .F4 K) ∈ monomialSubgroup .F4 K :=
     fun e => (mem_weylX.mp (hEX e.2)).1
   let ι : E →* monomialSubgroup .F4 K :=
@@ -351,7 +346,7 @@ theorem ggF4ToralRankInput_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
   intro E hE hcard
   have : Finite (adjointGroup .F4 K) := generated_group_finite .F4 K
   obtain ⟨g, hg⟩ := exists_conj_le_of_not_dvd_index Nat.prime_three
-    (not_three_dvd_index_weylX h3) (TableB.isPGroup_of_isElemAbelian hE)
+    (not_three_dvd_index_weylX h3) (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   refine ⟨g, eq_torusPow_of_le_weylX h3 (TableB.isElemAbelian_map hE _) hg ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   exact hcard

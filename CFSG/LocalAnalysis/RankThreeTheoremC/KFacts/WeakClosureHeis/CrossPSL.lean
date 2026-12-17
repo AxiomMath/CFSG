@@ -20,11 +20,6 @@ open CFSG.Open CFSG.Open.StatedAPI CFSG.GroupTheory.WeirSylow
 variable {F : Type} [Field F] [Finite F]
 
 omit [Finite F] in
-theorem index_statedSL_dvd (n : ℕ) : (StatedSL n F).index ∣ Nat.card F - 1 := by
-  rw [statedSL_eq_ker_det, Subgroup.index_ker, ← Nat.card_units]
-  exact Subgroup.card_subgroup_dvd_card _
-
-omit [Finite F] in
 theorem card_scalars_subgroupOf_dvd (n : ℕ) :
     Nat.card ((StatedScalars (Fin n) F).subgroupOf (StatedSL n F)) ∣ Nat.card F - 1 := by
   have h1 : Nat.card ((StatedScalars (Fin n) F).subgroupOf (StatedSL n F)) =

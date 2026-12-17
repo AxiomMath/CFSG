@@ -15,27 +15,8 @@ noncomputable abbrev rckSUc_J (k : ℕ) : Matrix (Fin k) (Fin k) SUF := antidiag
 
 noncomputable abbrev rckSUc_alpha (z : ZMod 2) : SUF := algebraMap (ZMod 2) SUF z
 
-theorem rckSUc_two (x : SUF) : x + x = 0 := by
-  have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
-  have h : (2 : SUF) * x = 0 := by rw [h2, zero_mul]
-  simpa [two_mul] using h
-
-theorem rckSUc_card : Nat.card SUF = 4 := by
-  rw [GaloisField.card 2 (2 * 1) (by norm_num)]
-  norm_num
-
-theorem rckSUc_card_sq : Nat.card SUF = (2 ^ 1) ^ 2 := by
-  rw [rckSUc_card]; norm_num
-
-theorem rckSUc_sigma_involutive : ∀ c : SUF, SUσ (SUσ c) = c :=
-  unitaryInvolution_involutive rckSUc_card_sq
-
-theorem rckSUc_sigma_apply (c : SUF) : SUσ c = c ^ 2 := by
-  rw [SUσ, unitaryInvolution_apply]
-  norm_num
-
 theorem rckSUc_sigma_alpha (z : ZMod 2) : SUσ (rckSUc_alpha z) = rckSUc_alpha z := by
-  rw [rckSUc_sigma_apply]
+  rw [su_sigma_apply]
   change (algebraMap (ZMod 2) SUF z) ^ 2 = algebraMap (ZMod 2) SUF z
   rw [← map_pow]
   congr 1
@@ -46,7 +27,7 @@ theorem rckSUc_alpha_inj : Function.Injective rckSUc_alpha :=
 
 theorem rckSUc_sigma_fixed (x : SUF) (hx : SUσ x = x) :
     ∃ z : ZMod 2, rckSUc_alpha z = x := by
-  have h2 : x ^ 2 = x := by rw [← rckSUc_sigma_apply, hx]
+  have h2 : x ^ 2 = x := by rw [← su_sigma_apply, hx]
   have h3 : x * (x - 1) = 0 := by
     have h4 : x * (x - 1) = x ^ 2 - x := by ring
     rw [h4, h2, sub_self]
@@ -54,21 +35,8 @@ theorem rckSUc_sigma_fixed (x : SUF) (hx : SUσ x = x) :
   · exact ⟨0, by rw [h, rckSUc_alpha, map_zero]⟩
   · exact ⟨1, by rw [sub_eq_zero.1 h, rckSUc_alpha, map_one]⟩
 
-theorem rckSUc_omega_sq : suOmega ^ 2 = suOmega + 1 := by
-  have h : suOmega ^ 2 + (suOmega + 1) = 0 := by
-    rw [show suOmega ^ 2 + (suOmega + 1) = suOmega ^ 2 + suOmega + 1 by ring]
-    exact suOmega_spec
-  rw [eq_neg_iff_add_eq_zero.mpr h,
-    neg_eq_of_add_eq_zero_left (rckSUc_two (suOmega + 1))]
-
-theorem rckSUc_omega_ne_zero : suOmega ≠ 0 := by
-  intro h
-  have hspec := suOmega_spec
-  rw [h] at hspec
-  exact one_ne_zero (show (1 : SUF) = 0 from by simp at hspec)
-
 theorem rckSUc_sigma_omega : SUσ suOmega = suOmega + 1 := by
-  rw [rckSUc_sigma_apply, rckSUc_omega_sq]
+  rw [su_sigma_apply, rckSUr_suOmega_sq]
 
 theorem rckSUc_omega_add_sigma_omega : suOmega + SUσ suOmega = 1 := by
   rw [rckSUc_sigma_omega, ← add_assoc, rckSUc_two, zero_add]
@@ -135,7 +103,7 @@ theorem rckSUc_L_surjective : Function.Surjective rckSUc_L := by
   have : Fintype SUF := Fintype.ofFinite SUF
   have hcard : Fintype.card (Fin 2 → ZMod 2) = Fintype.card SUF := by
     rw [Fintype.card_fun, Fintype.card_fin, ZMod.card, ← Nat.card_eq_fintype_card,
-      rckSUc_card]
+      su_card]
     norm_num
   exact ((Fintype.bijective_iff_injective_and_card rckSUc_L).mpr
     ⟨rckSUc_L_injective, hcard⟩).2

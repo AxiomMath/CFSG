@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Outer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Common
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Cover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -30,7 +32,7 @@ theorem hyp31Row_fi23 (pf : FiPinned) : Hyp31Row IsKFi23 (IsLS [.Fi24Prime]) := 
       have hQfin : Finite (X ⧸ center X) := Finite.of_equiv _ f.symm.toEquiv
       have : Finite X := Finite.of_subgroup_quotient (center X)
       refine ⟨hq, le_antisymm (le_sSup ⟨inferInstance, hodd⟩)
-        (oddCore_le_center_of_isQuasisimple hq), pf.rank24 X hq ⟨f⟩⟩
+        (Hyp.oddCore_le_center hq), pf.rank24 X hq ⟨f⟩⟩
     K_not_exc := fun X _ ⟨_, _, hc⟩ => pf.notExc23 _ hc
     K_ne_L := by
       intro X Y _ _ hX hY ⟨e⟩
@@ -84,7 +86,7 @@ theorem hyp31Row_fi23 (pf : FiPinned) : Hyp31Row IsKFi23 (IsLS [.Fi24Prime]) := 
         intro w
         obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective w
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.1 hy y']
-      obtain ⟨h1⟩ := cqEquiv_of_central_cover π hπ hker
+      obtain ⟨h1⟩ := cqEquiv_of_cover π hπ hker
       have hZ₀ : center (X ⧸ center X) = ⊥ := by
         rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (X ⧸ center X)) with h | h
         · exact h

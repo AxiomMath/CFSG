@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.StatedDefs
 import CFSG.ClassicalGroups.Orthogonal.StatedOmegaOddOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -92,9 +94,6 @@ theorem planeRot_two : planeRot K 2 = !![-1, 1; -1, 0] := by
   fin_cases i <;> fin_cases j <;>
     simp [cubeRootMat, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem zmod3_cases (k : ZMod 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
-  revert k; decide
-
 theorem rotMat_mulVec_inl (v : Fin 3 → ZMod 3) (w : Idx → K) (i : Fin 3) :
     (rotMat K v *ᵥ w) (.inl i) =
       planeRot K (v i) 0 0 * w (.inl i) + planeRot K (v i) 0 1 * w (.inr (.inl i)) := by
@@ -114,7 +113,7 @@ theorem modelQuad_rotMat_mulVec (a : K) (v : Fin 3 → ZMod 3) (w : Idx → K) :
   simp only [modelQuad, rotMat_mulVec_inl, rotMat_mulVec_inr_inl, rotMat_mulVec_inr_inr]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
-  rcases zmod3_cases (v i) with h | h | h <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (v i) with h | h | h <;>
     simp [h, planeRot_zero, planeRot_one, planeRot_two] <;> ring
 
 theorem c₀GL_coe (F : Frame K) (v : F3Cube) :
@@ -154,7 +153,7 @@ theorem planeRot_injective {k k' : ZMod 3} (h : planeRot K k = planeRot K k') : 
   have h10 := congr_fun (congr_fun h 1) 0
   have hz : (0 : K) ≠ -1 := by simp
   have hz' : (-1 : K) ≠ 0 := by simp
-  rcases zmod3_cases k with rfl | rfl | rfl <;> rcases zmod3_cases k' with rfl | rfl | rfl <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k' with rfl | rfl | rfl <;>
     simp [planeRot_zero, planeRot_one, planeRot_two] at h00 h10 ⊢
 
 theorem c₀GL_injective (F : Frame K) : Function.Injective (c₀GL F) := by
@@ -183,7 +182,7 @@ theorem plane_fixed_iff (h3 : (3 : K) ≠ 0) {k : ZMod 3} (hk : k ≠ 0) (x y : 
     (planeRot K k 0 0 * x + planeRot K k 0 1 * y = x ∧
       planeRot K k 1 0 * x + planeRot K k 1 1 * y = y) ↔ x = 0 ∧ y = 0 := by
   constructor
-  · rcases zmod3_cases k with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl
     · exact absurd rfl hk
     · simp only [planeRot_one]
       simp

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Asc81cPfOdd2
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LinearAlgebra.LinearGroups.QuadraticActions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,7 +44,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     (hX₀ : X₀ ∈ Ω) (hY₀ : Y₀ ∈ Ω) (hnc : ¬ Commutes X₀ Y₀) (hodd : Odd (Nat.card G))
     (hk : 7 ≤ Nat.card X₀) : False := by
   classical
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   have hXh := (hT.hyp X₀ hX₀).1
   obtain ⟨hD, hΩ⟩ := hT.card_oddU_eq_two hW hX₀ hY₀ hnc hodd hk
   have hD' : ∀ Z ∈ Ω, Nat.card (oddU G Z) = 2 := fun Z hZ => (hT.card_oddU_eq hX₀ hZ).trans hD
@@ -89,7 +90,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     have hZh := (hT.hyp Z hZ).1
     ext v
     have hv : v ∈ fixV Z ⊔ commSub ⊤ Z := by
-      rw [fixV_sup_commSub_eq_top' hW hZh.2.2.2.1]
+      rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hZh.2.2.2.1]
       exact Subgroup.mem_top v
     obtain ⟨c, hc, w, hw, rfl⟩ := Subgroup.mem_sup.1 hv
     have hc' : c ∈ fixV G ⊔ oddU G Z := by
@@ -97,12 +98,12 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
         rw [eq_bot_iff]
         rintro x ⟨hx1, -, hx2⟩
         have h1 : x ∈ fixV G ⊓ commSub ⊤ G := ⟨hx1, hx2⟩
-        rwa [fixV_inf_commSub_eq_bot' hW hodd] at h1
+        rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd] at h1
       have hle : fixV G ⊔ oddU G Z ≤ fixV Z :=
         sup_le (fun x hx z hz => hx z (hZh.1 hz)) inf_le_left
       have heq : fixV G ⊔ oddU G Z = fixV Z := by
         refine Subgroup.eq_of_le_of_card_ge hle ?_
-        rw [card_sup_of_inf_eq_bot hbot, card_fixV_eq_mul_oddU hW hodd hZh.1]
+        rw [card_sup_of_inf hbot, card_fixV_eq_mul_oddU hW hodd hZh.1]
       rw [heq]
       exact hc
     obtain ⟨c₁, hc₁, u, hu, rfl⟩ := Subgroup.mem_sup.1 hc'
@@ -117,7 +118,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
       intro r' hr'
       have h1 := mem_normalizer_of_mapsTo hZh (hRG hr') fun v hv => by
         rw [← fixV_eq_of_le hW hZh hzp hzp1] at hv ⊢
-        exact fixV_stable_of_normalizer (show r' ∈ Subgroup.normalizer
+        exact fixV_apply_mem_of_mem_normalizer (show r' ∈ Subgroup.normalizer
           ((Subgroup.zpowers r : Subgroup (MulAut W)) : Set (MulAut W)) from
           Subgroup.mem_normalizer_iff_map_conj_eq.2 (map_conj_eq_of_commutes fun b hb => by
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -145,7 +146,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
         exact hUstable Z' hZ' r' (hRG hr') (hRN Z' hZ' r' hr') v hvZ'
       ext v
       have hv : v ∈ fixV G ⊔ commSub ⊤ G := by
-        rw [fixV_sup_commSub_eq_top' hW hodd]
+        rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hodd]
         exact Subgroup.mem_top v
       obtain ⟨c, hc, w, hw, rfl⟩ := Subgroup.mem_sup.1 hv
       rw [MulAut.one_apply, map_mul, hfixG r' (hRG hr') c hc, hV₀ w hw]
@@ -245,7 +246,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     · obtain ⟨hv1, hv2⟩ := (hmemS v).1 hv
       exact hfree r hr v hv1 hv2 hrv
   have hScard : S.card = 2 * Nat.card X₀ + 1 := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one,
+    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one',
       card_commSub_G_eq hW hodd hXh.1 hXh.2.2.2.1, hD, card_commSub hXh]
     ring_nf
     omega
@@ -266,7 +267,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 hRp
   have hV₀2 := card_eq_two_pow hW (commSub (⊤ : Subgroup W) G)
   have hV₀ : Nat.card (commSub (⊤ : Subgroup W) G) = S.card + 1 := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one]
+    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one']
     have : 0 < Nat.card (commSub (⊤ : Subgroup W) G) := Nat.card_pos
     omega
   have hm1 : m = 1 := by
@@ -298,7 +299,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
     have h1 := card_fixV_mul_card_commSub hW hRodd
     have h2 := card_fixV_mul_card_commSub hW hodd
     have h3 : Nat.card (fixV R) * Nat.card (commSub (⊤ : Subgroup W) G) ≤ Nat.card W := by
-      rw [← card_sup_of_inf_eq_bot hfixR]
+      rw [← card_sup_of_inf hfixR]
       exact Nat.card_le_card_of_injective _ (fixV R ⊔ commSub ⊤ G).subtype_injective
     have hle : Nat.card (fixV G) ≤ Nat.card (fixV R) :=
       Subgroup.card_le_of_le fun v hv r hr => hv r (hRG hr)
@@ -322,7 +323,7 @@ theorem TransSetting.false_of_odd (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
       rw [inv_mul_eq_one] at h3
       exact h3.symm
     have hbij : Function.Bijective f := hf.bijective_of_nat_card_le (by
-      rw [card_diff_one, hm]
+      rw [card_diff_one', hm]
       rw [hRS] at hm
       rw [← hm]
       have : Nat.card (commSub (⊤ : Subgroup W) G) - 1 = S.card := by omega

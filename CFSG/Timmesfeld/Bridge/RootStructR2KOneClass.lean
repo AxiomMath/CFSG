@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2KOneBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +51,7 @@ theorem orderOf_mul_ne_four {w : G} (hw : w ∈ D)
   obtain ⟨hsqD, hac, hwc, -⟩ := sq_mem_of_orderOf_eq_four hD K1.ha hw h4
   refine K1.false_of_collinear hsqD (Subgroup.pow_mem _ (Subgroup.mul_mem _ K1.a_mem_U hwU) 2)
     hac (mul_sq_mem_of_orderOf_eq_four K1.isClass hD K1.ha hw h4) fun hT => ?_
-  exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one K1.ha) (hD.mul_self_eq_one hw) h4
+  exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one K1.ha) (hD.mul_self_eq_one hw) h4
     ((hT.2 w hw).1 hwc.symm)
 
 theorem conj_inv_mem {g w : G} (hgU : g ∈ rootGroup D a ⊔ rootGroup D x ⊔ rootGroup D y)
@@ -75,7 +78,7 @@ theorem orderOf_mul_ne_four_of_mem_classIn {e w : G}
   obtain ⟨g, hgU, rfl⟩ := he
   obtain ⟨hw'D, hw'U⟩ := K1.conj_inv_mem hgU hw hwU
   have h1 := K1.orderOf_mul_ne_four hw'D hw'U
-  rwa [show a * (g⁻¹ * w * g) = g⁻¹ * (g * a * g⁻¹ * w) * g⁻¹⁻¹ by group, orderOf_conj_eq] at h1
+  rwa [show a * (g⁻¹ * w * g) = g⁻¹ * (g * a * g⁻¹ * w) * g⁻¹⁻¹ by group, Monster.GMS.orderOf_conj_aux] at h1
 
 theorem mem_D_of_mem_classIn {e : G}
     (he : e ∈ classIn (rootGroup D a ⊔ rootGroup D x ⊔ rootGroup D y) a) : e ∈ D :=
@@ -142,7 +145,7 @@ theorem not_mem_pCore {w : G} (hw : w ∈ D) :
       have h1 := P.mul_mem hwP (hPn e heU w hwP)
       rwa [hD.inv_eq he, show w * (e * w * e) = (w * e) ^ 2 by rw [sq]; group] at h1
     have h2 : (w * e) ^ 2 = 1 :=
-      Special.eq_one_of_mem_of_isPGroup hP2 hsq (Odd.of_dvd_nat hodd (orderOf_pow_dvd 2))
+      eq_one_of_odd_of_mem hP2 hsq (Odd.of_dvd_nat hodd (orderOf_pow_dvd 2))
     have h3 : orderOf (w * e) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h2) with h' | h'
       · exact h'

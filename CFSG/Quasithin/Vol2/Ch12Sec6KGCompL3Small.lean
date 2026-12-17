@@ -11,6 +11,8 @@ import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompOdd
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompSL3A
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -163,7 +165,7 @@ theorem AutConf.involution_of_inner {M : Type} [Group M] {ν : MulAut M}
     {Lb Pb : Subgroup (MulAut M)} (h : AutConf M ν Lb Pb) (hZ : Subgroup.center M = ⊥) {l : M}
     (hl : ∀ x, ν x = l⁻¹ * x * l) :
     orderOf l = 2 ∧ ∀ d, ν d = d ↔ d ∈ Subgroup.centralizer ({l} : Set M) := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hνl : ν = MulAut.conj l⁻¹ := MulEquiv.ext fun x => by
     rw [hl, MulAut.conj_apply, inv_inv]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -188,10 +190,10 @@ theorem not_autConf_psl3_three (hFc : Nat.card F = 3) {ν : MulAut (projectiveSL
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   obtain ⟨l, hl⟩ := isInner_of_autConf_psl3 hp (by norm_num) hFc h
-  have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := F)
+  have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := F)
     (by norm_num)
   obtain ⟨hl2, hfix⟩ := h.involution_of_inner hZ hl
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hcube := forall_cube_of_card hFc (by norm_num)
   have hPin : Pb ≤ (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range :=
     fun π hπ => mem_range_conj_of_pow_three_eq_one_psl3 hp hFc hcube (h.elem.2 π hπ)
@@ -220,7 +222,7 @@ theorem not_autConf_psl3_five (hFc : Nat.card F = 5) {ν : MulAut (projectiveSL 
   classical
   have hp : Nat.Prime 5 := by norm_num
   obtain ⟨l, hl⟩ := isInner_of_autConf_psl3 hp (by norm_num) hFc h
-  have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := F)
+  have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := F)
     (by norm_num)
   obtain ⟨hl2, hfix⟩ := h.involution_of_inner hZ hl
   obtain ⟨c, hcΛ, hc3⟩ := h.exists_innerPart_three hZ fun α hα =>
@@ -270,7 +272,7 @@ theorem not_autConf_psl3_five (hFc : Nat.card F = 5) {ν : MulAut (projectiveSL 
   have hN : ((innerPart Lb).subgroupOf J).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using h.conj_mem_innerPart (hJfix g g.2) hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       ⟨Group.isPerfect_def.mp hJq.1, hJq.2.1⟩ ((innerPart Lb).subgroupOf J) with hcen | htop
   · have hc' : (⟨c, hcJ⟩ : J) ∈ Subgroup.center J := hcen hcΛ
     have h1 : eJ ⟨c, hcJ⟩ ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
@@ -314,7 +316,7 @@ theorem Conf12626.not_psl3_three (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K
     (by rw [← Nat.card_eq_fintype_card, hFc, pow_one])
   obtain ⟨E, hE, hE9⟩ := exists_elemAbelian_nine_psl3 (F := F)
   have hZ : ∀ z ∈ Subgroup.center (projectiveSL 3 F), z = 1 := fun z hz => by
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)] at hz
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)] at hz
     exact hz
   set e' := e.trans (CFSG.RankThree.PartOne.CTP.projectiveSLEquivStated 3 F).symm
   exact not_autConf_psl3_three hFc (h.autConf.map e') (h.card_map_rhoP_eq_nine hQ e' hZ hE hE9)
@@ -340,7 +342,7 @@ theorem Conf12626.not_sl3_small (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K 
       (by rw [← Nat.card_eq_fintype_card, hFc, pow_one])
     obtain ⟨E, hE, hE9⟩ := exists_elemAbelian_nine_psl3 (F := F)
     have hZ : ∀ z ∈ Subgroup.center (projectiveSL 3 F), z = 1 := fun z hz => by
-      rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)] at hz
+      rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)] at hz
       exact hz
     exact not_autConf_psl3_three hFc (h.autConf.map e')
       (h.card_map_rhoP_eq_nine hQ e' hZ hE hE9)

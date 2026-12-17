@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Lemma22
+import CFSG.Mathlib.Data.Int.Init
 
 namespace CFSG
 end CFSG
@@ -121,14 +122,6 @@ Formalized here: everything that is provable without those inputs —
 blocked inputs as explicit hypotheses (`at_t_of_V_zero`), (c) the reduction
 `V = 0 ⟹ μ̃(t)² = ν̃(t)²` (`tilde_sq_eq_of_V_zero`). -/
 
-/-- Members of a `Λ`-orbit have the same degree. -/
-private lemma orbit_mem_degree_eq (c : Hyp11 G)
-    [Fintype ↥(LambdaHom c.H0 c.U)] {ν μ : ClassFunction (↥c.H0)}
-    (hμ : μ ∈ orbit c.H0 c.U ν) : μ 1 = ν 1 := by
-  classical
-  rcases (Finset.mem_image.mp hμ) with ⟨l, hl, rfl⟩
-  simp [LambdaChar]
-
 /-- An orbit member takes either the same or the opposite value as another
 member at the central involution `t`. -/
 private lemma orbit_mem_value_eq_or_neg (c : Hyp11 G)
@@ -143,28 +136,28 @@ private lemma orbit_mem_value_eq_or_neg (c : Hyp11 G)
     · left
       calc
         ν (tH0 c) = ν 1 := hνt
-        _ = μ 1 := orbit_mem_degree_eq c hνL
+        _ = μ 1 := orbit_mem_degree_eq' c hνL
         _ = μ (tH0 c) := hμt.symm
     · right
       calc
         ν (tH0 c) = ν 1 := hνt
-        _ = μ 1 := orbit_mem_degree_eq c hνL
+        _ = μ 1 := orbit_mem_degree_eq' c hνL
         _ = -μ (tH0 c) := by rw [hμt]; ring
   · rcases char_apply_central_sign ht_central ht_sq hμ with hμt | hμt
     · right
       calc
         ν (tH0 c) = -ν 1 := hνt
-        _ = -μ 1 := by rw [orbit_mem_degree_eq c hνL]
+        _ = -μ 1 := by rw [orbit_mem_degree_eq' c hνL]
         _ = -μ (tH0 c) := by rw [hμt]
     · left
       calc
         ν (tH0 c) = -ν 1 := hνt
-        _ = -μ 1 := by rw [orbit_mem_degree_eq c hνL]
+        _ = -μ 1 := by rw [orbit_mem_degree_eq' c hνL]
         _ = μ (tH0 c) := by rw [hμt]
 
 /-- An orbit member fixed by `s` forces the whole orbit to be `s`-invariant:
 `μ ∈ Lν`, `μ^s = μ` ⟹ `ν^s ∈ Lν`. -/
-private lemma orbit_mem_conj_fixed_implies_conj_mem (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma orbit_mem_conj_fixed_implies_conj_mem (c : Hyp11 G) (h12 : Hyp12 c)
     [Fintype ↥(LambdaHom c.H0 c.U)] {ν μ : ClassFunction (↥c.H0)}
     (hμ : μ ∈ orbit c.H0 c.U ν)
     (hμs : conjChar c.H0 (s_normalizes_H0 c h12) μ = μ) :
@@ -288,7 +281,7 @@ private lemma exists_mu_sign_choice (c : Hyp11 G) (h12 : Hyp12 c)
           refine ⟨hμL, ?_⟩
           intro hμt1
           -- μ(t) = μ(1) = ν(1) = ν(t): contradicts μ(t) = −ν(t)
-          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq c hμL
+          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq' c hμL
           have : ν (tH0 c) = -ν (tH0 c) := by
             calc
               ν (tH0 c) = ν 1 := hνt
@@ -300,7 +293,7 @@ private lemma exists_mu_sign_choice (c : Hyp11 G) (h12 : Hyp12 c)
           rcases h with ⟨hμL, hμt⟩
           refine ⟨hμL, ?_⟩
           have hμirr : IsIrreducibleCharacter μ := orbit_mem_isIrreducible c.H0 c.U hν hμL
-          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq c hμL
+          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq' c hμL
           rcases char_apply_central_sign ht_central ht_sq hμirr with hμt' | hμt'
           · -- μ(t) = μ(1): contradicts μ(t) ≠ μ(1)
             exfalso
@@ -343,7 +336,7 @@ private lemma exists_mu_sign_choice (c : Hyp11 G) (h12 : Hyp12 c)
         · intro h
           rcases h with ⟨hμL, hμt⟩
           refine ⟨hμL, ?_⟩
-          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq c hμL
+          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq' c hμL
           -- μ(t) = −ν(t) = −(−ν(1)) = ν(1) = μ(1)
           calc
             μ (tH0 c) = -ν (tH0 c) := hμt
@@ -353,7 +346,7 @@ private lemma exists_mu_sign_choice (c : Hyp11 G) (h12 : Hyp12 c)
         · intro h
           rcases h with ⟨hμL, hμt⟩
           refine ⟨hμL, ?_⟩
-          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq c hμL
+          have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq' c hμL
           -- μ(t) = μ(1) = ν(1) = −(−ν(1)) = −ν(t)
           calc
             μ (tH0 c) = μ 1 := hμt
@@ -517,7 +510,7 @@ private lemma tilde_sq_eq_of_V_zero (c : Hyp11 G)
                 rw [Finset.sum_const]
                 simp [nsmul_eq_mul]
     rw [hsum]
-    have hdeg : μ.1 1 = ν.1 1 := orbit_mem_degree_eq c hμL
+    have hdeg : μ.1 1 = ν.1 1 := orbit_mem_degree_eq' c hμL
     simp [hdeg]
   have hmu1 : tilde μ 1 = tilde ν 1 := by
     have h := congrFun hδeq 1
@@ -744,7 +737,7 @@ private def conjLambda (c : Hyp11 G) (h12 : Hyp12 c) (l : LambdaHom c.H0 c.U) :
     exact s_normalizes_U c hu)
 
 /-- `s·(s·x·s⁻¹)·s⁻¹ = x` for the involution `s`. -/
-private lemma s_conj_sq (c : Hyp11 G) (x : G) : c.s * (c.s * x * c.s⁻¹) * c.s⁻¹ = x := by
+public lemma s_conj_sq (c : Hyp11 G) (x : G) : c.s * (c.s * x * c.s⁻¹) * c.s⁻¹ = x := by
   have hs2 : c.s * c.s = 1 := by simpa [pow_two] using c.s_involution.2
   calc
     c.s * (c.s * x * c.s⁻¹) * c.s⁻¹ = (c.s * c.s) * x * (c.s⁻¹ * c.s⁻¹) := by group
@@ -757,7 +750,7 @@ private lemma s_conj_sq (c : Hyp11 G) (x : G) : c.s * (c.s * x * c.s⁻¹) * c.s
       simp
 
 /-- Conjugation by `s` is an involution on `H0`. -/
-private lemma conjMonoidHom_conjMonoidHom (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma conjMonoidHom_conjMonoidHom (c : Hyp11 G) (h12 : Hyp12 c)
     (x : ↥c.H0) :
     (conjMonoidHom c.H0 c.s (s_normalizes_H0 c h12)
       (conjMonoidHom c.H0 c.s (s_normalizes_H0 c h12) x) : ↥c.H0) = x := by
@@ -766,7 +759,7 @@ private lemma conjMonoidHom_conjMonoidHom (c : Hyp11 G) (h12 : Hyp12 c)
 
 /-- Conjugation by `s` maps the orbit of `ν^s` into the orbit of `ν`:
 `μ ∈ orbit(ν^s)` implies `μ^s ∈ orbit ν`. -/
-private lemma orbit_conjChar_subset (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma orbit_conjChar_subset (c : Hyp11 G) (h12 : Hyp12 c)
     [Fintype ↥(LambdaHom c.H0 c.U)] {ν : ClassFunction (↥c.H0)}
     (μ : ClassFunction (↥c.H0))
     (hμ : μ ∈ orbit c.H0 c.U (conjChar c.H0 (s_normalizes_H0 c h12) ν)) :
@@ -789,7 +782,7 @@ private lemma orbit_conjChar_subset (c : Hyp11 G) (h12 : Hyp12 c)
   rw [hx']
 
 /-- Conjugation by `s` maps the orbit of `ν` into the orbit of `ν^s`. -/
-private lemma orbit_subset_conjChar (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma orbit_subset_conjChar (c : Hyp11 G) (h12 : Hyp12 c)
     [Fintype ↥(LambdaHom c.H0 c.U)] {ν : ClassFunction (↥c.H0)}
     (μ : ClassFunction (↥c.H0))
     (hμ : μ ∈ orbit c.H0 c.U ν) :
@@ -805,7 +798,7 @@ private lemma orbit_subset_conjChar (c : Hyp11 G) (h12 : Hyp12 c)
 
 /-- `s` is an involution, so conjugation by `s` is an involution on class
 functions: `(ν^s)^s = ν`. -/
-private lemma conjChar_conjChar (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma conjChar_conjChar (c : Hyp11 G) (h12 : Hyp12 c)
     (ν : ClassFunction (↥c.H0)) :
     conjChar c.H0 (s_normalizes_H0 c h12)
       (conjChar c.H0 (s_normalizes_H0 c h12) ν) = ν := by
@@ -885,7 +878,7 @@ private lemma inducedFromSub_conjChar_eq (c : Hyp11 G) (h12 : Hyp12 c)
     rw [h1, h2]
 
 /-- Remark 1.4 pointwise on `H0`: `ν^H(x) = ν(x) + ν^s(x)`. -/
-private lemma theta_pointwise (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma theta_pointwise (c : Hyp11 G) (h12 : Hyp12 c)
     (hH0index : (c.H0.subgroupOf c.H).index = 2)
     {ν : ClassFunction (↥c.H0)} (hν : IsIrreducibleCharacter ν)
     (x : ↥c.H0) :
@@ -1105,7 +1098,7 @@ All of this is downstream of Remark 1.4 (`H0_index`). -/
 /-- The four-term expansion
 `(θ₁,θ₂)_H = (1/2)·[(ν₁,ν₂) + (ν₁,ν₂^s) + (ν₁^s,ν₂) + (ν₁^s,ν₂^s)]`
 (Remark 1.4 applied twice inside `theta_pair_scalar_H`). -/
-private lemma theta_pair_scalar_H' (c : Hyp11 G) (h12 : Hyp12 c)
+public lemma theta_pair_scalar_H' (c : Hyp11 G) (h12 : Hyp12 c)
     (hH0index : (c.H0.subgroupOf c.H).index = 2)
     {ν₁ ν₂ : ClassFunction (↥c.H0)} (hν₁ : IsIrreducibleCharacter ν₁)
     (hν₂ : IsIrreducibleCharacter ν₂) :
@@ -1381,7 +1374,7 @@ private lemma theta_tilde_two_eval (c : Hyp11 G) (h12 : Hyp12 c)
                 rw [Finset.sum_const]
                 simp [nsmul_eq_mul]
     rw [hsum]
-    have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq c hμL
+    have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq' c hμL
     simp [hdeg]
   have hmu1 : thetaTilde (inducedFromSub (h12.H0_normal_in_H).1 μ) 1 =
       thetaTilde (inducedFromSub (h12.H0_normal_in_H).1 ν) 1 := by
@@ -1594,7 +1587,7 @@ private lemma theta_tilde_two_eval_pair (c : Hyp11 G) (h12 : Hyp12 c)
                 rw [Finset.sum_const]
                 simp [nsmul_eq_mul]
     rw [hsum]
-    have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq c hμL
+    have hdeg : μ 1 = ν 1 := orbit_mem_degree_eq' c hμL
     simp [hdeg]
   have hmu1 : thetaTilde (inducedFromSub (h12.H0_normal_in_H).1 μ) 1 =
       thetaTilde (inducedFromSub (h12.H0_normal_in_H).1 ν) 1 := by
@@ -1871,110 +1864,11 @@ private lemma S0_card_eq_pow (c : Hyp11 G) : Nat.card (c.S0 : Subgroup G) = 2 ^ 
       _ = 2 * 2 ^ c.m := S_nat_card c
       _ = 2 ^ c.m * 2 := by rw [mul_comm])
 
-/-- `U ∩ S0 = 1` (coprime orders: `|U|` odd, `|S0|` a 2-power). -/
-private lemma U_inter_S0_eq_one (c : Hyp11 G) {x : G} (hxU : x ∈ c.U)
-    (hxS : x ∈ (c.S0 : Subgroup G)) : x = 1 := by
-  classical
-  have hcop : Nat.Coprime 2 (Nat.card ↥c.U) := by
-    have h1 : Nat.card ↥c.U = Nat.card (pPrimeCore 2 c.H) := by
-      dsimp [Hyp11.U]
-      rw [oddCoreOf]
-      exact Subgroup.card_map_of_injective (f := c.H.subtype)
-        (K := pPrimeCore 2 c.H) (Subgroup.subtype_injective c.H)
-    rw [h1]
-    exact pPrimeCore_coprime_card (p := 2) (G := c.H)
-  by_contra hx1
-  have hordU : orderOf x ∣ Nat.card ↥c.U := by
-    change orderOf (c.U.subtype (⟨x, hxU⟩ : ↥c.U)) ∣ Nat.card ↥c.U
-    rw [orderOf_injective c.U.subtype (Subgroup.subtype_injective c.U) (⟨x, hxU⟩ : ↥c.U)]
-    have hxU' : orderOf (⟨x, hxU⟩ : ↥c.U) ∣ Fintype.card ↥c.U :=
-      orderOf_dvd_card (G := ↥c.U) (x := ⟨x, hxU⟩)
-    rwa [← Nat.card_eq_fintype_card] at hxU'
-  have hordS : orderOf x ∣ Nat.card (c.S0 : Subgroup G) := by
-    change orderOf ((c.S0 : Subgroup G).subtype (⟨x, hxS⟩ : ↥(c.S0 : Subgroup G))) ∣
-      Nat.card (c.S0 : Subgroup G)
-    rw [orderOf_injective (c.S0 : Subgroup G).subtype
-      (Subgroup.subtype_injective (c.S0 : Subgroup G)) (⟨x, hxS⟩ : ↥(c.S0 : Subgroup G))]
-    have hxS' : orderOf (⟨x, hxS⟩ : ↥(c.S0 : Subgroup G)) ∣
-        Fintype.card ↥(c.S0 : Subgroup G) :=
-      orderOf_dvd_card (G := ↥(c.S0 : Subgroup G)) (x := ⟨x, hxS⟩)
-    rwa [← Nat.card_eq_fintype_card] at hxS'
-  have hpow : orderOf x ∣ 2 ^ c.m := by
-    rw [← S0_card_eq_pow c]
-    exact hordS
-  have hcop' : Nat.Coprime (2 ^ c.m) (Nat.card ↥c.U) := by
-    exact hcop.pow_left _
-  have h1' : orderOf x = 1 := by
-    have hdvd : orderOf x ∣ 1 := by
-      rw [← hcop'.gcd_eq_one]
-      exact Nat.dvd_gcd hpow hordU
-    exact Nat.dvd_one.mp hdvd
-  exact hx1 (orderOf_eq_one_iff.mp h1')
-
-/-- `[H0 : U] = |S0|`: the map `S0 → H0/U`, `r ↦ rU` is a bijection
-(`H0 = U·S0` + `U ∩ S0 = 1`). -/
-private lemma U_index_eq_S0_card (c : Hyp11 G) (h12 : Hyp12 c) :
-    (c.U.subgroupOf c.H0).index = Nat.card (c.S0 : Subgroup G) := by
-  classical
-  let K : Subgroup (↥c.H0) := c.U.subgroupOf c.H0
-  have hKnormal : K.Normal := U_normal_subgroupOf c h12
-  let f : ↥c.S0 → ↥c.H0 ⧸ K := fun r =>
-    (QuotientGroup.mk (⟨(r : G), S0_le_H0 c r.2⟩ : ↥c.H0) : ↥c.H0 ⧸ K)
-  have hinj : Function.Injective f := by
-    intro r₁ r₂ hEq
-    unfold f at hEq
-    have hf1 : f (r₁ * r₂⁻¹) = 1 := by
-      unfold f
-      have hsub : (⟨((r₁ * r₂⁻¹ : ↥c.S0) : G), S0_le_H0 c ((r₁ * r₂⁻¹ : ↥c.S0)).2⟩ : ↥c.H0) =
-          (⟨(r₁ : G), S0_le_H0 c r₁.2⟩ : ↥c.H0) * (⟨(r₂ : G), S0_le_H0 c r₂.2⟩ : ↥c.H0)⁻¹ := by
-        apply Subtype.ext
-        rfl
-      rw [hsub, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hEq]
-      simp
-    have hU : ((r₁ * r₂⁻¹ : ↥c.S0) : G) ∈ c.U := by
-      let y : ↥c.H0 := ⟨((r₁ * r₂⁻¹ : ↥c.S0) : G), S0_le_H0 c ((r₁ * r₂⁻¹ : ↥c.S0)).2⟩
-      have hk : y ∈ K := by
-        exact (QuotientGroup.eq_one_iff y).1 (by
-          simpa [f, y] using hf1)
-      exact Subgroup.mem_subgroupOf.mp hk
-    have hEq' : (r₁ * r₂⁻¹ : ↥c.S0) = 1 := by
-      apply Subtype.ext
-      exact U_inter_S0_eq_one c hU ((r₁ * r₂⁻¹ : ↥c.S0)).2
-    apply Subtype.ext
-    exact mul_inv_eq_one.mp (congrArg (fun z : ↥c.S0 => (z : G)) hEq')
-  have hsurj : Function.Surjective f := by
-    intro q
-    rcases QuotientGroup.mk'_surjective K q with ⟨x, hx⟩
-    rcases H0_eq_U_mul_S0 c h12 (x := x) with ⟨u, r, hxEq⟩
-    refine ⟨r, ?_⟩
-    have huH0 : (u : G) ∈ c.H0 := by
-      exact (le_sup_left : c.U ≤ c.U ⊔ (c.S0 : Subgroup G)) u.2
-    let uH0 : ↥c.H0 := ⟨(u : G), huH0⟩
-    let rH0 : ↥c.H0 := ⟨(r : G), S0_le_H0 c r.2⟩
-    have hxEq'' : x = uH0 * rH0 := by
-      apply Subtype.ext
-      exact hxEq
-    have huK : uH0 ∈ K := by
-      exact Subgroup.mem_subgroupOf.mpr u.2
-    have hmk : (QuotientGroup.mk x : ↥c.H0 ⧸ K) = QuotientGroup.mk rH0 := by
-      rw [hxEq'', QuotientGroup.mk_mul]
-      have hu1 : (QuotientGroup.mk uH0 : ↥c.H0 ⧸ K) = 1 := by
-        exact (QuotientGroup.eq_one_iff uH0).mpr huK
-      rw [hu1, one_mul]
-    unfold f
-    exact hmk.symm.trans hx
-  have hcard : Nat.card (↥c.H0 ⧸ K) = Nat.card (↥c.S0) := by
-    exact Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩).symm
-  calc
-    (c.U.subgroupOf c.H0).index = Nat.card (↥c.H0 ⧸ K) := by
-      exact Subgroup.index_eq_card K
-    _ = Nat.card (↥c.S0) := hcard
-
 /-- `|Λ| = 2^m` (via the dual-cardinality and `[H0 : U] = |S0| = 2^m`). -/
 private lemma lambda_card_eq_pow (c : Hyp11 G) (h12 : Hyp12 c)
     [Fintype ↥(LambdaHom c.H0 c.U)] :
     Fintype.card (LambdaHom c.H0 c.U) = 2 ^ c.m := by
-  rw [← Nat.card_eq_fintype_card, lambda_card_eq_index c h12, U_index_eq_S0_card c h12]
+  rw [← Nat.card_eq_fintype_card, lambda_card_eq_index c h12, U_index_eq_S0_card_s4 c h12]
   exact S0_card_eq_pow c
 
 /-- `|Λν|` is a 2-power: `|L| · |Stab ν| = |Λ| = 2^m` (orbit-fiber counting). -/
@@ -2027,7 +1921,7 @@ private lemma orbit_conjChar_eq (c : Hyp11 G) (h12 : Hyp12 c)
 
 /-- `(a,b) = 0` for orbit members from distinct orbits (orthogonality of
 irreducible characters). -/
-private lemma scalarProduct_orbit_disjoint (c : Hyp11 G)
+public lemma scalarProduct_orbit_disjoint (c : Hyp11 G)
     [Fintype ↥(LambdaHom c.H0 c.U)] {ν₁ ν₂ a b : ClassFunction (↥c.H0)}
     (hν₁ : IsIrreducibleCharacter ν₁) (hν₂ : IsIrreducibleCharacter ν₂)
     (ha : a ∈ orbit c.H0 c.U ν₁) (hb : b ∈ orbit c.H0 c.U ν₂)
@@ -2251,26 +2145,6 @@ private lemma theta_eq_imp_conj (c : Hyp11 G) (h12 : Hyp12 c)
 
 
 /-! ## The `n`-formula: `n = |L|` or `2n = |L| + 2` (Fact 2) -/
-
-/-- A fixed member of an orbit forces the orbit to be `s`-invariant. -/
-private lemma s_fixed_mem_imp_invariant (c : Hyp11 G) (h12 : Hyp12 c)
-    [Fintype ↥(LambdaHom c.H0 c.U)] {ν μ : ClassFunction (↥c.H0)}
-    (hμ : μ ∈ orbit c.H0 c.U ν)
-    (hμs : conjChar c.H0 (s_normalizes_H0 c h12) μ = μ) :
-    conjChar c.H0 (s_normalizes_H0 c h12) ν ∈ orbit c.H0 c.U ν := by
-  classical
-  have hσμ : conjChar c.H0 (s_normalizes_H0 c h12) μ ∈
-      orbit c.H0 c.U (conjChar c.H0 (s_normalizes_H0 c h12) ν) := by
-    rw [orbit_conjChar_eq c h12]
-    exact Finset.mem_image.mpr ⟨μ, hμ, rfl⟩
-  have hμ' : μ ∈ orbit c.H0 c.U (conjChar c.H0 (s_normalizes_H0 c h12) ν) := by
-    rwa [hμs] at hσμ
-  have ho1 : orbit c.H0 c.U μ =
-      orbit c.H0 c.U (conjChar c.H0 (s_normalizes_H0 c h12) ν) :=
-    orbit_eq_of_mem c hμ'
-  have ho2 : orbit c.H0 c.U μ = orbit c.H0 c.U ν := orbit_eq_of_mem c hμ
-  rw [← ho2, ho1]
-  exact orbit_self_mem c (conjChar c.H0 (s_normalizes_H0 c h12) ν)
 
 /-- The induced-character map is injective on the orbit when `ν^s ∉ Lν`
 (`theta_eq_imp_conj`; the alternative `μ₂ = μ₁^s` would force `ν^s ∈ Lν`). -/
@@ -2665,7 +2539,7 @@ private lemma delta_pair_scalar (c : Hyp11 G) (h12 : Hyp12 c)
   rw [inducedFromSub_sub c h12 ν₁ μ₁, inducedFromSub_sub c h12 ν₂ μ₂]
 
 /-- `star (φ,ψ) = (ψ,φ)` for the complex inner product. -/
-private lemma scalarProduct_star_comm {G : Type u} [Group G] [Fintype G]
+public lemma scalarProduct_star_comm {G : Type u} [Group G] [Fintype G]
     (φ ψ : ClassFunction G) :
     star (scalarProduct G φ ψ) = scalarProduct G ψ φ := by
   classical
@@ -3872,15 +3746,6 @@ private lemma disjoint_of_orthogonal_norm_one {G : Type u} [Group G] [Fintype G]
       norm_num at this
   exact hχχ' (hαχ.symm.trans hαχ')
 
-/-- `Disjoint` is symmetric. -/
-private lemma disjoint_comm {G : Type u} [Group G] [Fintype G]
-    {φ ψ : ClassFunction G} (h : Theory.Character.Disjoint φ ψ) :
-    Theory.Character.Disjoint ψ φ := by
-  unfold Theory.Character.Disjoint
-  intro χ hχ hχψ
-  by_contra hχφ
-  exact hχψ (h χ hχ hχφ)
-
 /-- Orthogonal generalized characters of norms `1` and `2` are disjoint
 (the norm-one side is a signed irreducible, so the orthogonality kills its
 constituent's occurrence in the norm-two side). -/
@@ -3919,7 +3784,7 @@ private lemma disjoint_of_orthogonal_norm_one_two {G : Type u} [Group G] [Fintyp
 
 
 /-- The difference of generalized characters is a generalized character. -/
-private lemma isGeneralizedCharacter_sub {G : Type u} [Group G] [Fintype G]
+public lemma isGeneralizedCharacter_sub {G : Type u} [Group G] [Fintype G]
     {φ ψ : ClassFunction G} (hφ : IsGeneralizedCharacter φ)
     (hψ : IsGeneralizedCharacter ψ) : IsGeneralizedCharacter (φ - ψ) := by
   rcases hφ with ⟨δ₁, δ₂, hδ₁, hδ₂, hφeq⟩
@@ -3931,7 +3796,7 @@ private lemma isGeneralizedCharacter_sub {G : Type u} [Group G] [Fintype G]
   ring
 
 /-- The sum of generalized characters is a generalized character. -/
-private lemma isGeneralizedCharacter_add {G : Type u} [Group G] [Fintype G]
+public lemma isGeneralizedCharacter_add {G : Type u} [Group G] [Fintype G]
     {φ ψ : ClassFunction G} (hφ : IsGeneralizedCharacter φ)
     (hψ : IsGeneralizedCharacter ψ) : IsGeneralizedCharacter (φ + ψ) := by
   rcases hφ with ⟨δ₁, δ₂, hδ₁, hδ₂, hφeq⟩
@@ -3951,16 +3816,6 @@ private lemma isGeneralizedCharacter_sub_irr {G : Type u} [Group G] [Fintype G]
   refine ⟨χ, ψ, ?_, ?_, rfl⟩
   · exact ⟨n, ρ, hχeq⟩
   · exact ⟨m, σ, hψeq⟩
-
-/-- `natAbs = 1` forces `m = ±1` (the `omega`-fallback: `omega` only handles
-the `natAbs` values `0` and `1`). -/
-private lemma int_natAbs_eq_one_iff {m : ℤ} (h : m.natAbs = 1) : m = 1 ∨ m = -1 := by
-  have h' : m ^ 2 = (1 : ℤ) := by
-    rw [pow_two]
-    rw [← Int.natAbs_mul_self]
-    rw [h]
-    norm_num
-  exact sq_eq_sq_iff_eq_or_eq_neg.mp (by simpa using h')
 
 /-- `natAbs = 2` forces `m = ±2`. -/
 private lemma int_natAbs_eq_two_iff {m : ℤ} (h : m.natAbs = 2) : m = 2 ∨ m = -2 := by
@@ -4041,7 +3896,7 @@ private lemma normSq_signed_pair_two {G : Type u} [Group G] [Fintype G]
   rcases hε₁ with hε₁ | hε₁ <;> rcases hε₂ with hε₂ | hε₂ <;>
     simp [normSq, hε₁, hε₂, scalarProduct_add_left, scalarProduct_add_right,
       scalarProduct_neg_left,
-      scalarProduct_neg_right, irreducible_scalarProduct_self hχ, irreducible_scalarProduct_self hψ,
+      scalarProduct_neg_right, scalarProduct_irreducible_self hχ, scalarProduct_irreducible_self hψ,
       scalarProduct_irreducible_orthogonal hχ hψ hne,
       scalarProduct_irreducible_orthogonal hψ hχ hne.symm] <;> norm_num
 
@@ -4466,13 +4321,13 @@ private lemma delta_star_decomp_of_undefined (c : Hyp11 G) (h12 : Hyp12 c)
   -- the degree facts: `δ*(1) = 0`, `th2(1) = th3(1) = χ₂₃(1)`, `χ₂₃(1) ≠ 0`
   have hδ₂1 : δ₂ 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - ν₂) 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c h₂₁).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c h₂₁).symm
   have hδ₃1 : δ₃ 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - ν₃) 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c h₃₁).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c h₃₁).symm
   have hdj1 : dj 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - νⱼ) 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c hⱼ₁).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c hⱼ₁).symm
   have hth21 : th2 1 = χ₂₃ 1 := by
     change (χ₂₃ - δ₂) 1 = χ₂₃ 1
     simp [hδ₂1]
@@ -5111,17 +4966,17 @@ private lemma two_bad_fixed_contradiction (c : Hyp11 G) (h12 : Hyp12 c)
   have hφnorm : normSq G φ = 1 := by
     rcases hφsig with hφ | hφ
     · change scalarProduct G φ φ = 1
-      exact irreducible_scalarProduct_self hφ
+      exact scalarProduct_irreducible_self hφ
     · change scalarProduct G φ φ = 1
       simpa [scalarProduct_neg_left, scalarProduct_neg_right] using
-        irreducible_scalarProduct_self hφ
+        scalarProduct_irreducible_self hφ
   have hφ'norm : normSq G φ' = 1 := by
     rcases hφ'sig with hφ' | hφ'
     · change scalarProduct G φ' φ' = 1
-      exact irreducible_scalarProduct_self hφ'
+      exact scalarProduct_irreducible_self hφ'
     · change scalarProduct G φ' φ' = 1
       simpa [scalarProduct_neg_left, scalarProduct_neg_right] using
-        irreducible_scalarProduct_self hφ'
+        scalarProduct_irreducible_self hφ'
   have hsum_norm : normSq G (φ + φ') = 0 := by
     unfold normSq
     change scalarProduct G φ φ = 1 at hφnorm
@@ -5133,16 +4988,16 @@ private lemma two_bad_fixed_contradiction (c : Hyp11 G) (h12 : Hyp12 c)
     linear_combination hsum0
   have hδν1 : δν 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - ν) 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c hνmem).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c hνmem).symm
   have hδν'1 : δν' 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - ν') 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c hν'mem).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c hν'mem).symm
   have hδ₂1 : δ₂ 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - ν₂) 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c h₂₁).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c h₂₁).symm
   have hδ₃1 : δ₃ 1 = 0 := by
     change inducedClassFunction c.H0 (ν₁ - ν₃) 1 = 0
-    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c h₃₁).symm
+    exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c h₃₁).symm
   have hth21 : th2 1 = χ₂₃ 1 := by
     change (χ₂₃ - δ₂) 1 = χ₂₃ 1
     simp [hδ₂1]
@@ -5686,9 +5541,9 @@ private lemma cross_orbit_coeff_zero_of_undefined (c : Hyp11 G) (h12 : Hyp12 c)
     norm_num
   have hφnorm : scalarProduct G φ φ = 1 := by
     rcases hφsig with hφ | hφneg
-    · exact irreducible_scalarProduct_self hφ
+    · exact scalarProduct_irreducible_self hφ
     · simpa [scalarProduct_neg_left, scalarProduct_neg_right] using
-        irreducible_scalarProduct_self hφneg
+        scalarProduct_irreducible_self hφneg
   have hth1th2 : scalarProduct G χ₂₃ th2 = 0 := by
     change scalarProduct G χ₂₃ (χ₂₃ - δ₂) = 0
     rw [scalarProduct_sub_right]
@@ -5958,7 +5813,7 @@ private lemma exists_theta_lift (c : Hyp11 G) (h12 : Hyp12 c)
   have hνsall : ∀ ν ∈ L, conjChar c.H0 (s_normalizes_H0 c h12) ν ≠ ν := by
     intro ν hνL hσν
     apply hν₀s
-    exact s_fixed_mem_imp_invariant c h12 hνL hσν
+    exact orbit_mem_conj_fixed_implies_conj_mem c h12 hνL hσν
   have hσ₁not : σ ν₁ ∉ L := by
     intro hσ₁L
     have hmem : σ ν₁ ∈ orbit c.H0 c.U (σ ν₀) := by
@@ -6812,11 +6667,11 @@ private lemma exists_theta_lift_invariant (c : Hyp11 G) (h12 : Hyp12 c)
     -- `δ*(1) = 0` for the equal-degree orbit members)
     have hdegμν : (lift (θ μ)) 1 = (lift (θ ν)) 1 := by
       have hδμ1 : (inducedClassFunction c.H0 (ν₁ - νθ (θ μ))) 1 = 0 := by
-        exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c (by
+        exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c (by
           rw [orbit_eq_of_mem c h₁₀]
           exact hμ'.1)).symm
       have hδν1 : (inducedClassFunction c.H0 (ν₁ - νθ (θ ν))) 1 = 0 := by
-        exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq c (by
+        exact inducedFromSub_one_eq c h12 (orbit_mem_degree_eq' c (by
           rw [orbit_eq_of_mem c h₁₀]
           exact hν'.1)).symm
       unfold lift
@@ -6866,7 +6721,7 @@ private lemma exists_theta_lift_invariant (c : Hyp11 G) (h12 : Hyp12 c)
             exact hνfix))
           hdegμν horth
       · -- `μ` fixed (norm 2), `ν` non-fixed (norm 1)
-        exact disjoint_comm (disjoint_of_orthogonal_norm_one_two
+        exact disjoint_symm (disjoint_of_orthogonal_norm_one_two
           (hgen (θ ν) hθνΘ) (hgen (θ μ) hθμΘ)
           (by change scalarProduct G (lift (θ ν)) (lift (θ ν)) = 1
               exact hnorm1 (θ ν) hθνΘ (by
@@ -7428,7 +7283,7 @@ private lemma sigma_image_not_mem_of_not_invariant (c : Hyp11 G) (h12 : Hyp12 c)
 
 /-- The constant-one class function is a character (the trivial
 representation on `Fin 1 → ℂ`). -/
-private lemma isCharacter_one (G : Type u) [Group G] :
+public lemma isCharacter_one (G : Type u) [Group G] :
     IsCharacter (1 : ClassFunction G) := by
   refine ⟨1, Representation.trivial ℂ G (Fin 1 → ℂ), ?_⟩
   ext g
@@ -7441,7 +7296,7 @@ private lemma isGeneralizedCharacter_one (G : Type u) [Group G] [Fintype G] :
   simp
 
 /-- `|1|² = 1`. -/
-private lemma normSq_one (G : Type u) [Group G] [Fintype G] :
+public lemma normSq_one (G : Type u) [Group G] [Fintype G] :
     normSq G (1 : ClassFunction G) = 1 := by
   unfold normSq scalarProduct
   simp [Finset.sum_const]
@@ -7866,47 +7721,6 @@ private lemma orbitSetEarly_mem_nonempty (c : Hyp11 G) (h12 : Hyp12 c)
   refine ⟨ν.1, ?_⟩
   rw [← hLν]
   exact orbit_self_mem c ν.1
-
-/-- The orbit representatives of `Irr(H0)` (early copy). -/
-private lemma exists_orbit_representatives_early (c : Hyp11 G) (h12 : Hyp12 c) :
-    ∃ (ι : Type u) (_ : Fintype ι) (rep : ι → ClassFunction (↥c.H0)),
-      (∀ i : ι, IsIrreducibleCharacter (rep i)) ∧
-      (∀ ν : {ν : ClassFunction (↥c.H0) // IsIrreducibleCharacter ν},
-        ∃! i : ι, ν.1 ∈ orbit c.H0 c.U (rep i)) := by
-  classical
-  let ι : Type u := {L : Finset (ClassFunction (↥c.H0)) // L ∈ orbitSetEarly c h12}
-  let rep : ι → ClassFunction (↥c.H0) := fun L =>
-    Classical.choose (orbitSetEarly_mem_nonempty c h12 L.2)
-  refine ⟨ι, inferInstance, rep, ?_, ?_⟩
-  · intro L
-    rcases Finset.mem_image.mp L.2 with ⟨ν, hν, hLν⟩
-    have hspec : rep L ∈ L.1 := Classical.choose_spec (orbitSetEarly_mem_nonempty c h12 L.2)
-    have hνL' : rep L ∈ orbit c.H0 c.U ν.1 := hLν ▸ hspec
-    exact orbit_mem_isIrreducible c.H0 c.U ν.2 hνL'
-  · intro ν
-    refine ⟨⟨orbit c.H0 c.U ν.1, Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩⟩, ?_, ?_⟩
-    · have hspec : rep ⟨orbit c.H0 c.U ν.1,
-          Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩⟩ ∈ orbit c.H0 c.U ν.1 :=
-        Classical.choose_spec (orbitSetEarly_mem_nonempty c h12
-          (Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩ :
-            orbit c.H0 c.U ν.1 ∈ orbitSetEarly c h12))
-      change ν.1 ∈ orbit c.H0 c.U
-        (rep ⟨orbit c.H0 c.U ν.1, Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩⟩)
-      rw [orbit_eq_of_mem c hspec]
-      exact orbit_self_mem c ν.1
-    · intro L hLmem
-      have hEqOrbit : L.1 = orbit c.H0 c.U ν.1 := by
-        have hspec : rep L ∈ L.1 := Classical.choose_spec (orbitSetEarly_mem_nonempty c h12 L.2)
-        rcases Finset.mem_image.mp L.2 with ⟨μ, hμ, hLμ⟩
-        have ho1 : orbit c.H0 c.U (rep L) = orbit c.H0 c.U ν.1 :=
-          (orbit_eq_of_mem c hLmem).symm
-        have ho2 : orbit c.H0 c.U (rep L) = orbit c.H0 c.U μ.1 := by
-          rw [← hLμ] at hspec
-          exact orbit_eq_of_mem c hspec
-        have ho3 : orbit c.H0 c.U μ.1 = L.1 := hLμ
-        rw [← ho1, ho2, ho3]
-      apply Subtype.ext
-      exact hEqOrbit
 
 /-- Orbit representatives with a prescribed representative `ν₁` for the
 `Λ`-orbit of `ν₁`.  Used by the Lemma-1.7 Fourier reduction in the
@@ -8439,7 +8253,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
         rw [theta_norm c h12 hH0index hν₀, theta_norm c h12 hH0index (hνirr ν₂ hν₂L)]
         rw [ite_eq_left hfix₀, ite_eq_left hfix₂]
         norm_num
-      have hdeg01 : ν₀ 1 = ν₂ 1 := (orbit_mem_degree_eq c hν₂L).symm
+      have hdeg01 : ν₀ 1 = ν₂ 1 := (orbit_mem_degree_eq' c hν₂L).symm
       have hδdeg : (inducedClassFunction c.H0 (ν₀ - ν₂)) 1 = 0 :=
         inducedFromSub_one_eq c h12 hdeg01
       -- the norm-4 decomposition into the norm-2 halves
@@ -8592,10 +8406,10 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
         have hχ₁ : normSq G χ₂₃ = 1 := by
           rcases hχ23irr with hχ | hχ
           · change scalarProduct G χ₂₃ χ₂₃ = 1
-            exact irreducible_scalarProduct_self hχ
+            exact scalarProduct_irreducible_self hχ
           · change scalarProduct G χ₂₃ χ₂₃ = 1
             simpa [scalarProduct_neg_left, scalarProduct_neg_right] using
-              irreducible_scalarProduct_self hχ
+              scalarProduct_irreducible_self hχ
         -- `hχall`: the only members outside `{ν₁, σν₁}` are the fixed
         -- `ν₂, ν₃`, whose pairings are the extraction pairings
         have hχall : ∀ ν ∈ L, ν ≠ ν₁ →
@@ -8886,10 +8700,10 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
         have hχ₁ : normSq G χ₂₃ = 1 := by
           rcases hχ23irr with hχ | hχ
           · change scalarProduct G χ₂₃ χ₂₃ = 1
-            exact irreducible_scalarProduct_self hχ
+            exact scalarProduct_irreducible_self hχ
           · change scalarProduct G χ₂₃ χ₂₃ = 1
             simpa [scalarProduct_neg_left, scalarProduct_neg_right] using
-              irreducible_scalarProduct_self hχ
+              scalarProduct_irreducible_self hχ
         -- `hχall`: non-fixed members by the norm-two constituent argument;
         -- the fixed members are the recorded undefined-case bridge.
         have hχall : ∀ ν ∈ L, ν ≠ ν₁ →
@@ -9611,7 +9425,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
     have hνsall : ∀ ν ∈ L, conjChar c.H0 (s_normalizes_H0 c h12) ν ≠ ν := by
       intro ν hνL hσν
       apply h_inv
-      exact s_fixed_mem_imp_invariant c h12 hνL hσν
+      exact orbit_mem_conj_fixed_implies_conj_mem c h12 hνL hσν
     by_cases hL : 3 ≤ L.card
     · -- `n ≥ 3`: pick `ν₂, ν₃`, extract the common constituent `χ₂₃` of
       -- `δ₂* = (ν₀−ν₂)*` and `δ₃* = (ν₀−ν₃)*`, and dispatch on the defined
@@ -9722,10 +9536,10 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
       have hχ₁ : normSq G χ₂₃ = 1 := by
         rcases hχ23irr with hχ | hχ
         · change scalarProduct G χ₂₃ χ₂₃ = 1
-          exact irreducible_scalarProduct_self hχ
+          exact scalarProduct_irreducible_self hχ
         · change scalarProduct G χ₂₃ χ₂₃ = 1
           simpa [scalarProduct_neg_left, scalarProduct_neg_right] using
-            irreducible_scalarProduct_self hχ
+            scalarProduct_irreducible_self hχ
       by_cases hχall : ∀ ν ∈ orbit c.H0 c.U ν₀, ν ≠ ν₀ →
           scalarProduct G χ₂₃ (inducedClassFunction c.H0 (ν₀ - ν)) = 1
       · -- the defined case: `θ̃ᵢ := χ₂₃ − δᵢ*` for every member
@@ -9979,7 +9793,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
           isGeneralizedCharacter_of_isCharacter (isCharacter_of_isIrreducibleCharacter hχ)
         have hχnorm : normSq G χ = 1 := by
           change scalarProduct G χ χ = 1
-          exact irreducible_scalarProduct_self hχ
+          exact scalarProduct_irreducible_self hχ
         -- `(χ, δ₂*) = ±1`
         have hχδ : scalarProduct G χ (inducedClassFunction c.H0 (ν₀ - ν₂)) = 1 ∨
             scalarProduct G χ (inducedClassFunction c.H0 (ν₀ - ν₂)) = -1 := by
@@ -10008,7 +9822,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
             unfold normSq
             rw [scalarProduct_sub_left, scalarProduct_sub_right, scalarProduct_sub_right]
             have hχχ : scalarProduct G χ χ = 1 := by
-              exact irreducible_scalarProduct_self hχ
+              exact scalarProduct_irreducible_self hχ
             have hδχ : scalarProduct G (inducedClassFunction c.H0 (ν₀ - ν₂)) χ = 1 := by
               apply star_inj.mp
               rw [scalarProduct_star_comm]
@@ -10020,7 +9834,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
           have hAB : scalarProduct G χ (χ - inducedClassFunction c.H0 (ν₀ - ν₂)) = 0 := by
             rw [scalarProduct_sub_right]
             rw [show scalarProduct G χ χ = 1 by
-              exact irreducible_scalarProduct_self hχ]
+              exact scalarProduct_irreducible_self hχ]
             rw [hχδ1]
             norm_num
           have hδAB : inducedClassFunction c.H0 (ν₀ - ν₂) = χ - (χ - inducedClassFunction c.H0 (ν₀ - ν₂)) := by
@@ -10037,7 +9851,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
             rw [scalarProduct_neg_left, scalarProduct_neg_right]
             rw [scalarProduct_add_left, scalarProduct_add_right, scalarProduct_add_right]
             have hχχ : scalarProduct G χ χ = 1 := by
-              exact irreducible_scalarProduct_self hχ
+              exact scalarProduct_irreducible_self hχ
             have hδχ : scalarProduct G (inducedClassFunction c.H0 (ν₀ - ν₂)) χ = -1 := by
               apply star_inj.mp
               rw [scalarProduct_star_comm]
@@ -10051,7 +9865,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
             rw [scalarProduct_neg_left, scalarProduct_neg_right]
             rw [scalarProduct_add_right]
             rw [show scalarProduct G χ χ = 1 by
-              exact irreducible_scalarProduct_self hχ]
+              exact scalarProduct_irreducible_self hχ]
             rw [hχδ1]
             norm_num
           have hδAB : inducedClassFunction c.H0 (ν₀ - ν₂) = -χ - (-χ - inducedClassFunction c.H0 (ν₀ - ν₂)) := by
@@ -10060,7 +9874,7 @@ private lemma exists_theta_lift_orbit (c : Hyp11 G) (h12 : Hyp12 c)
           have hχnorm' : normSq G (-χ) = 1 := by
             change scalarProduct G (-χ) (-χ) = 1
             rw [scalarProduct_neg_left, scalarProduct_neg_right]
-            simpa using irreducible_scalarProduct_self hχ
+            simpa using scalarProduct_irreducible_self hχ
           have hBg : IsGeneralizedCharacter (-χ - inducedClassFunction c.H0 (ν₀ - ν₂)) := by
             exact isGeneralizedCharacter_sub hχg' hδ₂g
           exact theta_lift_two c h12 hH0index ν₀ ν₂ hν₀ (hνirr ν₂ hν₂L) hν₂L h_inv
@@ -10080,48 +9894,6 @@ private lemma orbitSet_mem_nonempty (c : Hyp11 G) (h12 : Hyp12 c)
   refine ⟨ν.1, ?_⟩
   rw [← hLν]
   exact orbit_self_mem c ν.1
-
-/-- The orbit representatives of `Irr(H0)`: the `ι`-indexing required by
-`lemma_1_7_iii` (`∀ ν, ∃! i, ν ∈ orbit (rep i)`), with each `rep i`
-irreducible. -/
-private lemma exists_orbit_representatives (c : Hyp11 G) (h12 : Hyp12 c) :
-    ∃ (ι : Type u) (_ : Fintype ι) (rep : ι → ClassFunction (↥c.H0)),
-      (∀ i : ι, IsIrreducibleCharacter (rep i)) ∧
-      (∀ ν : {ν : ClassFunction (↥c.H0) // IsIrreducibleCharacter ν},
-        ∃! i : ι, ν.1 ∈ orbit c.H0 c.U (rep i)) := by
-  classical
-  let ι : Type u := {L : Finset (ClassFunction (↥c.H0)) // L ∈ orbitSet c h12}
-  let rep : ι → ClassFunction (↥c.H0) := fun L =>
-    Classical.choose (orbitSet_mem_nonempty c h12 L.2)
-  refine ⟨ι, inferInstance, rep, ?_, ?_⟩
-  · intro L
-    rcases Finset.mem_image.mp L.2 with ⟨ν, hν, hLν⟩
-    have hspec : rep L ∈ L.1 := Classical.choose_spec (orbitSet_mem_nonempty c h12 L.2)
-    have hνL' : rep L ∈ orbit c.H0 c.U ν.1 := hLν ▸ hspec
-    exact orbit_mem_isIrreducible c.H0 c.U ν.2 hνL'
-  · intro ν
-    refine ⟨⟨orbit c.H0 c.U ν.1, Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩⟩, ?_, ?_⟩
-    · have hspec : rep ⟨orbit c.H0 c.U ν.1, Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩⟩ ∈
-          orbit c.H0 c.U ν.1 :=
-        Classical.choose_spec (orbitSet_mem_nonempty c h12
-          (Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩ : orbit c.H0 c.U ν.1 ∈ orbitSet c h12))
-      change ν.1 ∈ orbit c.H0 c.U
-        (rep ⟨orbit c.H0 c.U ν.1, Finset.mem_image.mpr ⟨ν, Finset.mem_univ ν, rfl⟩⟩)
-      rw [orbit_eq_of_mem c hspec]
-      exact orbit_self_mem c ν.1
-    · intro L hLmem
-      have hEqOrbit : L.1 = orbit c.H0 c.U ν.1 := by
-        have hspec : rep L ∈ L.1 := Classical.choose_spec (orbitSet_mem_nonempty c h12 L.2)
-        rcases Finset.mem_image.mp L.2 with ⟨μ, hμ, hLμ⟩
-        have ho1 : orbit c.H0 c.U (rep L) = orbit c.H0 c.U ν.1 :=
-          (orbit_eq_of_mem c hLmem).symm
-        have ho2 : orbit c.H0 c.U (rep L) = orbit c.H0 c.U μ.1 := by
-          rw [← hLμ] at hspec
-          exact orbit_eq_of_mem c hspec
-        have ho3 : orbit c.H0 c.U μ.1 = L.1 := hLμ
-        rw [← ho1, ho2, ho3]
-      apply Subtype.ext
-      exact hEqOrbit
 
 /-- The Coherence-Theorem map: `ν̃ := θ̃_{ν^H}` (the lift of the induced
 character of `ν`, from the per-orbit `ThetaLift`). -/

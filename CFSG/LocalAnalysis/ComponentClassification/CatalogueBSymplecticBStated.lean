@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBFieldConjugation
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -193,12 +194,6 @@ theorem semilinearCoordMap_form (A : GL (Fin r ⊕ Fin r) K) (σ : K ≃+* K) (�
       (μ : K) * σ (pairedSympForm K r x y) := by
   rw [semilinearCoordMap_apply, semilinearCoordMap_apply, pairedSympForm_mulVec_of_formJ hμ,
     pairedSympForm_map]
-
-theorem coord_mulVec (σ : K ≃+* K) (M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
-    (w : Fin r ⊕ Fin r → K) :
-    (fun i => σ ((M *ᵥ w) i)) = M.map σ *ᵥ fun i => σ (w i) := by
-  funext i
-  exact RingHom.map_mulVec σ.toRingHom M w i
 
 theorem semilinearCoordMap_sq (A : GL (Fin r ⊕ Fin r) K) (σ : K ≃+* K) (hσ : σ ^ 2 = 1)
     (d : Kˣ)

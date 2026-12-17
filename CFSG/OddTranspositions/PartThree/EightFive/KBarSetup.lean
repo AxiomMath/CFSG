@@ -9,10 +9,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.OddTranspositions.SixEight
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Bridge.Asc72XEnd
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 
 public section

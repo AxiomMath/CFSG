@@ -14,17 +14,17 @@ open CFSG Subgroup CFSG.Sporadic.Th CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Hel
 theorem he_elem_t0 :
     ∃ E : Subgroup (Equiv.Perm (Fin 8330)), E ≤ heP ⊓ centralizer {heGenPerm 0} ∧
       (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧ 2 ^ 4 ≤ Nat.card E :=
-  Certificates.certificate22615.1
+  CertificateChecks.Batch22615.elem_all.1
 
 theorem he_elem_t1 :
     ∃ E : Subgroup (Equiv.Perm (Fin 8330)), E ≤ heP ⊓ centralizer {heT1P} ∧
       (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧ 2 ^ 4 ≤ Nat.card E :=
-  Certificates.certificate22615.2.1
+  CertificateChecks.Batch22615.elem_all.2.1
 
 theorem he_elem_u :
     ∃ E : Subgroup (Equiv.Perm (Fin 8330)), E ≤ heP ⊓ centralizer {heAutU} ∧
       (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧ 2 ^ 3 ≤ Nat.card E :=
-  Certificates.certificate22615.2.2
+  CertificateChecks.Batch22615.elem_all.2.2
 
 theorem hinFor_spor_He :
     HinFor fun Y _ => Blueprint.NativeSporadic.IsSporadic Y .He := by

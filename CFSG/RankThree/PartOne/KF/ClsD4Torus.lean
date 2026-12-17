@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -19,10 +20,6 @@ section Compat
 
 variable {K : Type} [Field K]
 
-theorem map_units_eq_pow {σ : K →+* K} {q : ℕ} (hσc : ∀ c, σ c = c ^ q) (u : Kˣ) :
-    Units.map σ.toMonoidHom u = u ^ q :=
-  Units.ext (by simp [hσc])
-
 theorem compat_D4_eq_one {σ : K →+* K} {q : ℕ} (hq : 0 < q) (hσc : ∀ c, σ c = c ^ q) {p : ℕ}
     (hp : p.Prime) (hpq : ¬ p ∣ q - 1) {c : Fin TwistTag.D4.tag.rank → Kˣ}
     (hc : c ∈ compatSubgroup (t := TwistTag.D4) σ) (hcp : c ^ p = 1) (h0 : c (d4i 0) = 1) :
@@ -32,16 +29,16 @@ theorem compat_D4_eq_one {σ : K →+* K} {q : ℕ} (hq : 0 < q) (hσc : ∀ c, 
   have hperm2 : TwistTag.D4.perm (d4i 2) = d4i 2 := by decide
   have h1 : c (d4i 1) = 1 := by
     have := (mem_compatSubgroup σ).1 hc (d4i 0)
-    rw [hperm0, h0, map_units_eq_pow hσc, one_pow] at this
+    rw [hperm0, h0, KE.CTTorus.map_units_eq_pow hσc, one_pow] at this
     exact this
   have h3 : c (d4i 3) = 1 := by
     have := (mem_compatSubgroup σ).1 hc (d4i 1)
-    rw [hperm1, h1, map_units_eq_pow hσc, one_pow] at this
+    rw [hperm1, h1, KE.CTTorus.map_units_eq_pow hσc, one_pow] at this
     exact this
   have h2 : c (d4i 2) = 1 := by
     have h2q : c (d4i 2) = c (d4i 2) ^ q := by
       have := (mem_compatSubgroup σ).1 hc (d4i 2)
-      rw [hperm2, map_units_eq_pow hσc] at this
+      rw [hperm2, KE.CTTorus.map_units_eq_pow hσc] at this
       exact this
     have hq1 : c (d4i 2) ^ (q - 1) = 1 := by
       have h' : c (d4i 2) * c (d4i 2) ^ (q - 1) = c (d4i 2) * 1 := by

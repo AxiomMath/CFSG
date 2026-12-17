@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfBlockCentral
 public import CFSG.LocalAnalysis.StandardType.GGHalfSlOnLevi
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylSlOnIso
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylCentOmega
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -14,29 +16,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 open scoped commutatorElement
 
 namespace GGHalf
-
-private theorem mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      mul_mem' := by
-        rintro x y ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-        calc (a1 * a2) * (b1 * b2) = a1 * (a2 * (b1 * b2)) := by group
-          _ = a1 * ((a2 * b1) * b2) := by group
-          _ = a1 * ((b1 * a2) * b2) := by rw [h a2 ha2 b1 hb1]
-          _ = (a1 * b1) * (a2 * b2) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [_root_.mul_inv_rev]
-        exact h a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb) }
-  have hA : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩
-  have hB : B ≤ P := fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩
-  have hsup : A ⊔ B ≤ P := sup_le hA hB
-  exact hsup hx
 
 private theorem commutator_mul_left_of_commute {G : Type*} [Group G] {x y z : G}
     (hxz : x * z = z * x) : ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ := by
@@ -53,8 +32,8 @@ private theorem commutator_sup_le_of_commute {G : Type*} [Group G] {A S : Subgro
     ⁅A ⊔ S, A ⊔ S⁆ ≤ S := by
   rw [Subgroup.commutator_le]
   intro h1 h1h h2 h2h
-  obtain ⟨a1, ha1, s1, hs1, rfl⟩ := mem_sup_of_commute hAS h1h
-  obtain ⟨a2, ha2, s2, hs2, rfl⟩ := mem_sup_of_commute hAS h2h
+  obtain ⟨a1, ha1, s1, hs1, rfl⟩ := mem_sup_of_comm hAS h1h
+  obtain ⟨a2, ha2, s2, hs2, rfl⟩ := mem_sup_of_comm hAS h2h
   have hbase : ⁅s1, s2⁆ ∈ S := by
     rw [commutatorElement_def]
     exact S.mul_mem (S.mul_mem (S.mul_mem hs1 hs2) (S.inv_mem hs1)) (S.inv_mem hs2)

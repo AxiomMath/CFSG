@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2bSyl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2bDef
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin5
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,7 +15,7 @@ open Equiv CFSG.Quasithin CFSG.Quasithin.F53Mod CFSG.Quasithin.F53.Stellmacher.S
 @[expose] def ellO (p : Fin 5) : Subgroup orth.W := Subgroup.zpowers (vp p)
 
 theorem mem_ellO {p : Fin 5} {w : orth.W} : w ∈ ellO p ↔ w = 1 ∨ w = vp p :=
-  mem_zpowers_iff_of_mul_self (vp_mul_self p)
+  mem_zpowers_sq (vp_mul_self p)
 
 theorem card_ellO (p : Fin 5) : Nat.card (ellO p) = 2 := card_zpowers_vp p
 
@@ -53,7 +55,7 @@ theorem fixQ_orth : fixQ orth D (ellO p) = commW orth (Subgroup.zpowers z) ⊤ :
       · left; rw [(act_ep_cd_iff hD hz h hdec hx).mpr hxT]; exact mul_inv_cancel _
       · right; exact act_ep_cd_mul_inv hD hz h hdec hx hxT
     · left
-      rw [act_vp, isFixPt_p hD hz h hdec x hx]; exact mul_inv_cancel _
+      rw [act_vp, CFSG.Quasithin.F53.Stellmacher.S35.Fin.isFixPt_of_decomp hD hz h hdec x hx]; exact mul_inv_cancel _
 
 theorem card_fixQ_orth : Nat.card (fixQ orth D (ellO p)) = 2 * Nat.card (ellO p) := by
   rw [fixQ_orth hD hz h hdec, card_commW_z hD hz, card_ellO]

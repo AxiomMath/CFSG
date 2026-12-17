@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoS0
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -38,7 +41,7 @@ theorem proj_eq (hTO : T ≤ normalizer (O : Set G)) (hinf : T ⊓ O = ⊥) {x t
   have hx : x ∈ T ⊔ O := by
     have : x = t * (t⁻¹ * x) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ht) (mem_sup_right hto)
+    exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hto)
   obtain ⟨h1, h2⟩ := proj_spec hTO hx
   have h3 : t⁻¹ * proj T O x ∈ T ⊓ O := by
     refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ht) h1, ?_⟩
@@ -161,13 +164,6 @@ theorem toW_one : toW μ 1 = 0 := by
 theorem toW_eq_zero {x : G} (hx : x ∈ T) (h : toW μ x = 0) : x = 1 := by
   rw [← ofW_toW μ hx, h, ofW_zero]
 
-theorem w6_add_self (x : Fin 6 → ZMod 2) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize x i = a
-  revert a
-  decide
-
 end Coords
 
 structure TCoords {G : Type} [Group G] (z : G) (T : Subgroup G) (κ : GL (Fin 3) (ZMod 2) →* G)
@@ -186,13 +182,6 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ}
   {θ : L ≃* alternatingGroup (Fin n)} {z : G} {T : Subgroup G}
-
-omit [Finite G] in
-theorem conj_mem_oddCoreOf' {H : Subgroup G} {g : G} (hg : g ∈ H) {x : G}
-    (hx : x ∈ AltStdSec.oddCoreOf H) : g * x * g⁻¹ ∈ AltStdSec.oddCoreOf H := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹,
-    (inferInstance : (CFSG.oddCore ↥H).Normal).conj_mem y hy ⟨g, hg⟩, rfl⟩
 
 omit [Finite G] in
 theorem exists_mu {hn : 8 ≤ n} (hH : HData θ hn z T) :
@@ -219,23 +208,13 @@ theorem kap_mem_N0 (A : GL (Fin 3) (ZMod 2)) : kap θ c.hn8 A ∈ N0 θ c.hn8 z 
 abbrev Ocore (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) (z : G) : Subgroup G :=
   AltStdSec.oddCoreOf (N0 θ hn z)
 
-omit [Finite G] in
-theorem le_normalizer_of_conj' {H X : Subgroup G} (h : ∀ g ∈ H, ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    H ≤ normalizer (X : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
-
 theorem ocore_conj {g o : G} (hg : g ∈ N0 θ c.hn8 z) (ho : o ∈ Ocore θ c.hn8 z) :
     g * o * g⁻¹ ∈ Ocore θ c.hn8 z :=
-  conj_mem_oddCoreOf' hg ho
+  conj_mem_oddCoreOf hg ho
 
 include hH in
 theorem T_le_normalizer_ocore : T ≤ normalizer (Ocore θ c.hn8 z : Set G) :=
-  le_normalizer_of_conj' fun _g hg _o ho => ocore_conj c (hH.n0.le hg) ho
+  CFSG.le_normalizer_of_conj fun _g hg _o ho => ocore_conj c (hH.n0.le hg) ho
 
 include hH in
 theorem T_inf_ocore : T ⊓ Ocore θ c.hn8 z = ⊥ := by
@@ -244,7 +223,7 @@ theorem T_inf_ocore : T ⊓ Ocore θ c.hn8 z = ⊥ := by
   exact Nat.Coprime.pow_left 6 (coprime_card_oddCoreOf _)
 
 theorem z_mem_N0 : z ∈ N0 θ c.hn8 z :=
-  Subgroup.le_normalizer (mem_sup_right (mem_zpowers z))
+  Subgroup.le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
 
 include hH in
 theorem conj_z_mem {x : G} (hx : x ∈ T) : z * x * z⁻¹ ∈ T :=

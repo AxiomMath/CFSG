@@ -149,20 +149,6 @@ private theorem l10sx78_a_rootGroup_eq_subgroupOf
     ← RootOperatorFamily.subgroupOf_rootSubgroup_eq (F := rootOperatorFamily τ) (K := K)
       (α := ⟨highRoot τ, hθ⟩)]
 
-private theorem l10sx78_a_conj_eq_of_mem {G : Type*} [Group G] {R : Subgroup G} {y : MulAut G}
-    (hcent : pCoreOf 2 (Subgroup.normalizer (R : Set G)) ≤ Subgroup.centralizer (R : Set G))
-    (hy : ∀ m ∈ Subgroup.normalizer (R : Set G),
-      y m * m⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set G)))
-    {m : G} (hm : m ∈ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R) :
-    y m * x * (y m)⁻¹ = m * x * m⁻¹ := by
-  have hq : y m * m⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set G)) := hy m hm
-  have hqc : y m * m⁻¹ ∈ Subgroup.centralizer (R : Set G) := hcent hq
-  have hmx : m * x * m⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hm x).mp hx
-  have hcomm : (m * x * m⁻¹) * (y m * m⁻¹) = (y m * m⁻¹) * (m * x * m⁻¹) :=
-    Subgroup.mem_centralizer_iff.mp hqc (m * x * m⁻¹) hmx
-  calc y m * x * (y m)⁻¹ = (y m * m⁻¹) * (m * x * m⁻¹) * (y m * m⁻¹)⁻¹ := by group
-    _ = m * x * m⁻¹ := by rw [← hcomm]; group
-
 private theorem l10sx78_a_entrywise_conj_pinnedX
     {τ : Tag} {K : Type} [Field K] (σ : K ≃+* K) {h : ↥(adjointGroup τ K)} (χ : K)
     (hh : ∀ c : K, (h : ModGL τ K) * pinnedX τ K (highRoot τ) c *
@@ -415,12 +401,12 @@ private theorem l10sx78_field_trivial
         (highRoot τ) : Set ↥(adjointGroup τ K)) := by
       rw [l10sx78_a_rootGroup_eq_subgroupOf hτ K, ← Subgroup.subgroupOf_normalizer_eq hH,
         Subgroup.mem_subgroupOf]
-      exact RootCentExc.torusGroup_le_normalizer_rootSubgroup hθroot
+      exact QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup hθroot
         (torusElt_mem_torusGroup (l10sx78_a_i₀ τ) t)
     have hxR : x ∈ (adjDatum (rootOperatorFamily τ) K).rootGroup (highRoot τ) := by
       rw [l10sx78_a_rootGroup_eq_subgroupOf hτ K]
       exact Subgroup.mem_subgroupOf.2 (mem_rootSubgroup.2 ⟨1, rfl⟩)
-    have hconj := l10sx78_a_conj_eq_of_mem hcent hy hN hxR
+    have hconj := F4.l10sf4a_conj_eq_of_mem hcent hy hN hxR
     have hRHS : (h : ModGL τ K) * (x : ModGL τ K) * (h : ModGL τ K)⁻¹ =
         pinnedX τ K (highRoot τ) (t : K) := by
       change torusElt τ K (l10sx78_a_i₀ τ) t * pinnedX τ K (highRoot τ) 1 *
@@ -504,7 +490,7 @@ private theorem l10sx78_inner_maxHeight
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hconv ⊢
   exact hconv
 
-private theorem l10sx78_inner_root
+public theorem l10sx78_inner_root
     (τ : Tag) (hτ : τ = .E7 ∨ τ = .E8)
     {f : ℕ} (hf : 1 ≤ f)
     {β : Fin (adjDatum (rootOperatorFamily τ) (GaloisField 2 f)).rank → ℤ}
@@ -536,12 +522,5 @@ private theorem l10sx78_inner_root
     rw [hβeq, ← ham γ₀ hγ₀mem]
   have hI := ggRootNormInner_map_mulEquiv (MulAut.conj m) hI0
   rwa [← hβmap] at hI
-
-theorem ggRootNormInner_adj_E78
-    (τ : Tag) (hτ : τ = .E7 ∨ τ = .E8) {f : ℕ} (hf : 1 ≤ f)
-    {β : Fin (adjDatum (rootOperatorFamily τ) (GaloisField 2 f)).rank → ℤ}
-    (hβ : β ∈ (adjDatum (rootOperatorFamily τ) (GaloisField 2 f)).roots) :
-    GGRootNormInner ((adjDatum (rootOperatorFamily τ) (GaloisField 2 f)).rootGroup β) :=
-  l10sx78_inner_root τ hτ hf hβ
 
 end CFSG.StandardType.LieKnownR2.ExcInner

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -16,15 +18,6 @@ open scoped MatrixGroups
 section Field
 
 variable {K : Type*} [Field K]
-
-theorem pow_apply_of_frob {p : ℕ} {φ : K ≃+* K} (hφ : ∀ x, φ x = x ^ p) :
-    ∀ (k : ℕ) (x : K), (φ ^ k) x = x ^ p ^ k := by
-  intro k
-  induction k with
-  | zero => intro x; simp
-  | succ k ih =>
-    intro x
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ, mul_comm]
 
 theorem eq_pow_of_involution [Finite K] {σ : K ≃+* K} (hσ : σ ≠ 1) (hσσ : σ * σ = 1) :
     ∃ q₀ : ℕ, q₀ * q₀ = Nat.card K ∧ ∀ x, σ x = x ^ q₀ := by
@@ -52,7 +45,7 @@ theorem eq_pow_of_involution [Finite K] {σ : K ≃+* K} (hσ : σ ≠ 1) (hσσ
     · rfl
     · nlinarith [n.pos]
   rw [hc1, mul_one] at hc
-  refine ⟨p ^ k, ?_, fun x => pow_apply_of_frob hφ k x⟩
+  refine ⟨p ^ k, ?_, fun x => frob_pow_apply hφ k x⟩
   rw [hcard, ← pow_add, ← two_mul, ← hc]
 
 theorem exists_orderOf_eq_of_dvd [Finite K] {d : ℕ}
@@ -126,11 +119,6 @@ theorem two_mul_pow_dvd_sq_sub_one' {q a : ℕ} (hodd : Odd q) (ha : 2 ^ a ∣ q
   exact Nat.mul_dvd_mul (by
     obtain ⟨k, hk⟩ := hodd
     exact ⟨k + 1, by omega⟩) ha
-
-theorem odd_card_of_ringChar_ne_two [Finite K] (hK2 : ringChar K ≠ 2) : Odd (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.2 (FiniteField.odd_card_of_char_ne_two hK2)
 
 end Field
 

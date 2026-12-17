@@ -11,14 +11,6 @@ open CFSG.ABGLocalTools
 
 variable {G : Type} [Group G]
 
-theorem mem_cj_iff (g : G) (H : Subgroup G) (x : G) : x ∈ cj g H ↔ g⁻¹ * x * g ∈ H := by
-  show x ∈ H.map (MulAut.conj g).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem mul_mem_cj (g : G) {H : Subgroup G} {x : G} (hx : x ∈ H) : g * x * g⁻¹ ∈ cj g H :=
-  Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-
 theorem mul_mem_cj_iff (g : G) (H : Subgroup G) (x : G) : g * x * g⁻¹ ∈ cj g H ↔ x ∈ H := by
   rw [mem_cj_iff]
   have : g⁻¹ * (g * x * g⁻¹) * g = x := by group
@@ -29,12 +21,6 @@ theorem cj_cj (a b : G) (H : Subgroup G) : cj a (cj b H) = cj (a * b) H := by
   rw [mem_cj_iff, mem_cj_iff, mem_cj_iff]
   have : b⁻¹ * (a⁻¹ * x * a) * b = (a * b)⁻¹ * x * (a * b) := by group
   rw [this]
-
-theorem cj_mono (g : G) {H K : Subgroup G} (h : H ≤ K) : cj g H ≤ cj g K :=
-  Subgroup.map_mono h
-
-theorem card_cj (g : G) (H : Subgroup G) : Nat.card (cj g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem cj_eq_self_of_mem {g : G} {H : Subgroup G} (hg : g ∈ H) : cj g H = H := by
   ext x

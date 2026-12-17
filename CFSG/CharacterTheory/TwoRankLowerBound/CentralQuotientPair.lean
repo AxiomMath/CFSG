@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.CyclicTwoSubgroups
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

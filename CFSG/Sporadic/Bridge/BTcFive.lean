@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Bridge.BTcGen
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanPRankCommuting
+import Certificates.Kernel.BabyMonster.Five.Facts
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -164,7 +166,7 @@ theorem tcGenDatum_B_of_facts
     (h1' : genA₁ * G = G * bMat a) (h2' : genA₂ * G = G * bMat b) :
     TCGenDatum NativeSporadic.B 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨-, -, -, -, -, -, -, hq5, hz5, -⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, hq5, hz5, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   have hconjH_mem : ∀ i : Fin 4, hFive⁻¹ * qFive i * hFive ∈ QFive := by
     intro i
     rw [hconjH i]
@@ -188,7 +190,7 @@ theorem tcGenDatum_B_of_facts
     (qFive 1 * qFive 2 ^ 2 * qFive 3 * zFive ^ 4)
     (IsPGroup.of_card pinned_B_five_power_six_subgroup.2.2.2.2.2.2.2.2.1) le_sup_left hz5
     (hq5 0).1 hu5 orderOf_zFive (comm_qFive_zFive 0).symm hzu huq.symm zFive_mem (qFive_mem 0)
-    hu_mem (mem_normalizer_of_conj xFive_conj_mem) (mem_normalizer_of_conj hhQ) he0'
+    hu_mem (StandardType.mem_normalizer_of_forall_conj_mem xFive_conj_mem) (StandardType.mem_normalizer_of_forall_conj_mem hhQ) he0'
     heu' hind' hgen
 
 end CFSG.Sporadic.Bridge.B

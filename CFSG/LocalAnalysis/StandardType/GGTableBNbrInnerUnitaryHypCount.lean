@@ -6,32 +6,13 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.ClassicalGroups.UnitaryFlag
-
-theorem exists_perm_ne_zero_of_det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {R : Type*}
-    [CommRing R] {M : Matrix ι ι R} (h : M.det ≠ 0) :
-    ∃ σ : Equiv.Perm ι, ∀ i, M (σ i) i ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  apply h
-  rw [Matrix.det_apply]
-  refine Finset.sum_eq_zero fun σ _ => ?_
-  obtain ⟨i, hi⟩ := hcon σ
-  rw [Finset.prod_eq_zero (f := fun j => M (σ j) j) (Finset.mem_univ i) hi, smul_zero]
-
-lemma eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {x : G} (h2 : x ^ 2 = 1) (hp' : x ^ p = 1) : x = 1 := by
-  have hdvd2 : orderOf x ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2
-  have hdvdp : orderOf x ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hp'
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ hdvdp) fun h2p =>
-      (Nat.dvd_prime hp).mp h2p |>.elim (fun h1 => absurd h1 (by norm_num)) fun h1 => hp2 h1.symm
 
 lemma apply_iterate_eq_ite {K : Type*} [Group K] {ι : Type*} (τ : Equiv.Perm ι) (t : ι → K)
     (hτ : ∀ i, t (τ i) = (t i)⁻¹) (i : ι) (k : ℕ) :
@@ -78,7 +59,7 @@ lemma eq_one_of_odd_cycle {K : Type*} [Group K] {ι : Type*} [Fintype ι] (τ : 
   have h2 : t i ^ 2 = 1 := by
     rw [pow_two]
     exact mul_eq_one_iff_eq_inv.mpr h1
-  exact eq_one_of_sq_eq_one_of_odd hp hp2 h2 (hpow i)
+  exact eq_one_of_pow_two_of_pow_prime hp hp2 h2 (hpow i)
 
 @[simp] lemma mk_apply_eq_mk {ι : Type*} (τ : Equiv.Perm ι) (y : ι) :
     Quotient.mk (Equiv.Perm.SameCycle.setoid τ) (τ y) =
@@ -206,7 +187,7 @@ theorem card_le_pow_of_inv_perm {K : Type*} [Field K] {ι : Type*} [Fintype ι] 
       ≤ Nat.card ({q : Quotient (Equiv.Perm.SameCycle.setoid τ) // evenClass τ q} →
           rootsOfUnity p K) := card_le_card_evenClass_fun hp hp2 τ E hE hτ
     _ = Nat.card (rootsOfUnity p K) ^ Nat.card {q // evenClass τ q} := Nat.card_fun
-    _ ≤ p ^ Nat.card {q // evenClass τ q} := pow_le_pow_left' (card_rootsOfUnity K p) _
+    _ ≤ p ^ Nat.card {q // evenClass τ q} := pow_le_pow_left (card_rootsOfUnity K p) _
     _ ≤ p ^ (Fintype.card ι / 2) := Nat.pow_le_pow_right hp.pos (card_evenClass_le_half τ)
 
 lemma fpf_involution_of_pair_surjective {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -291,7 +272,7 @@ theorem fpf_involution_of_card_ge {K : Type*} [Field K] {ι : Type*} [Fintype ι
       _ = Nat.card μ ^ a := Nat.card_fun
   have hμ : Nat.card μ ≤ p := card_rootsOfUnity K p
   have hra : r ≤ a := by
-    have h : p ^ r ≤ p ^ a := le_trans hcard (le_trans hbound (pow_le_pow_left' hμ a))
+    have h : p ^ r ≤ p ^ a := le_trans hcard (le_trans hbound (pow_le_pow_left hμ a))
     exact (Nat.pow_le_pow_iff_right hp.one_lt).mp h
   have h2a : 2 * a ≤ Fintype.card ι := by
     have hf : a = Fintype.card {q : Quotient s // evenClass τ q} := Nat.card_eq_fintype_card
@@ -342,7 +323,7 @@ theorem fpf_involution_of_card_ge {K : Type*} [Field K] {ι : Type*} [Fintype ι
         ≤ Nat.card ({q : Quotient s // evenClass τ q} → μ) :=
           card_le_card_evenClass_fun hp hp2 τ W hW1 hW2
       _ = Nat.card μ ^ a := Nat.card_fun
-      _ ≤ p ^ a := pow_le_pow_left' hμ a
+      _ ≤ p ^ a := pow_le_pow_left hμ a
       _ = p ^ r := by rw [ha]
   have : Finite W := Finite.of_injective (evenClassEval τ W hW1)
     (evenClassEval_injective hp hp2 τ W hW1 hW2)

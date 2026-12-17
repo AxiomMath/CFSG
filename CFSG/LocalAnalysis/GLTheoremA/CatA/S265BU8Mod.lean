@@ -43,7 +43,7 @@ theorem exists_layer_of_u8_model {T : Type} [Group T] {K : Type} [Field K]
   have hxo : orderOf (MulAut.congr e β) = 3 :=
     orderOf_eq_prime hx3 (fun h0 => hβD (h0 ▸ Subgroup.one_mem _))
   obtain ⟨-, -, -, -, -, N, hN⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn3 hne
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hne
       Nat.prime_three (by norm_num) (MulAut.congr e β) hxo σ hσdef hσo
   obtain ⟨g, hg⟩ : ∃ g : MulAut (primeFormP h (idGram K n)),
       g = primeFormConjHom h (idGram K n) N := ⟨_, rfl⟩

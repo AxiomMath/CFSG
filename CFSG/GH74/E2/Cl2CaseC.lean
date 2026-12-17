@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.E2.Cl2CaseDefs
 import CFSG.GH74.E2.Cl2Cl3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -14,72 +20,13 @@ section Aux
 
 variable {Q : Type*} [Group Q]
 
-private theorem cC_sqsub_le (A : Subgroup Q) : sqsub A ≤ A :=
-  (Subgroup.closure_le _).2 (fun w hw => by
-    obtain ⟨u, hu, rfl⟩ := hw
-    exact A.mul_mem hu hu)
-
-private theorem cC_mem_sqsub {A : Subgroup Q} {u : Q} (hu : u ∈ A) : u * u ∈ sqsub A :=
-  Subgroup.subset_closure ⟨u, hu, rfl⟩
-
-private theorem cC_comm_mem_dsub (g h : Q) : ⁅g, h⁆ ∈ dsub Q :=
-  Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top h)
-
-private theorem cC_eq_one_of_zpow_odd (hQ : IsPGroup 2 Q) {x : Q} {m : ℤ}
-    (hm : Odd m) (hx : x ^ m = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := hQ x
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : (orderOf x : ℤ) ∣ m := orderOf_dvd_iff_zpow_eq_one.2 hx
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  by_contra hne
-  have hj0 : j ≠ 0 := by
-    rintro rfl
-    exact hne (orderOf_eq_one_iff.1 (by rw [hj]; rfl))
-  have h3 : (2 : ℤ) ∣ m := by
-    refine dvd_trans ?_ h2
-    rw [hj]
-    rcases j with _ | j'
-    · exact absurd rfl hj0
-    · exact ⟨2 ^ j', by push_cast; ring⟩
-  exact (Int.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h3)
-
-private theorem cC_cube {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) : g (g (g x)) = x := by
-  have := congrArg (fun f : MulAut Q => f x) hg
-  simpa [pow_succ, MulAut.mul_apply] using this
-
-private theorem cC_comm_of_closure {S : Set Q} (hS : Subgroup.closure S = ⊤)
-    (hcomm : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) : ∀ g h : Q, g * h = h * g := by
-  have h1 : ∀ s ∈ S, ∀ g : Q, g * s = s * g := by
-    intro s hs g
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({s} : Set Q) := by
-      rw [Subgroup.closure_le]
-      intro t ht
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro u hu
-      rw [Set.mem_singleton_iff] at hu
-      rw [hu]
-      exact hcomm s hs t ht
-    have hg : g ∈ Subgroup.centralizer ({s} : Set Q) := hle (hS ▸ Subgroup.mem_top g)
-    exact ((Subgroup.mem_centralizer_iff.1 hg) s rfl).symm
-  intro g h
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer ({g} : Set Q) := by
-    rw [Subgroup.closure_le]
-    intro t ht
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro u hu
-    rw [Set.mem_singleton_iff] at hu
-    rw [hu]
-    exact h1 t ht g
-  have hh : h ∈ Subgroup.centralizer ({g} : Set Q) := hle (hS ▸ Subgroup.mem_top h)
-  exact (Subgroup.mem_centralizer_iff.1 hh) g rfl
-
 private theorem cC_dsub_le_center {S : Set Q} (hS : Subgroup.closure S = ⊤)
     (hcen : ∀ s ∈ S, ∀ t ∈ S, ⁅s, t⁆ ∈ center Q) : dsub Q ≤ center Q := by
   have hπ : Subgroup.closure ((QuotientGroup.mk' (center Q)) '' S) = ⊤ := by
     rw [← MonoidHom.map_closure, hS,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hcomm : ∀ g h : Q ⧸ center Q, g * h = h * g := by
-    refine cC_comm_of_closure hπ ?_
+    refine forall_mul_comm_of_closure_eq_top hπ ?_
     rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
     have h1 : (QuotientGroup.mk' (center Q)) ⁅s, t⁆ = 1 :=
       (QuotientGroup.eq_one_iff _).2 (hcen s hs t ht)
@@ -103,42 +50,28 @@ section Bilin
 
 variable {Q : Type*} [Group Q] {N : Subgroup Q}
 
-private theorem cC_comm_mul_right {u k k' : Q} (h : ⁅u, k'⁆ ∈ center Q) :
-    ⁅u, k * k'⁆ = ⁅u, k⁆ * ⁅u, k'⁆ := by
-  have hc : k * ⁅u, k'⁆ = ⁅u, k'⁆ * k := Subgroup.mem_center_iff.1 h k
-  calc ⁅u, k * k'⁆ = ⁅u, k⁆ * (k * ⁅u, k'⁆ * k⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅u, k⁆ * ⁅u, k'⁆ := by rw [hc]; group
-
-private theorem cC_comm_mul_left {u v k : Q} (h : ⁅v, k⁆ ∈ center Q) :
-    ⁅u * v, k⁆ = ⁅v, k⁆ * ⁅u, k⁆ := by
-  have hc : u * ⁅v, k⁆ = ⁅v, k⁆ * u := Subgroup.mem_center_iff.1 h u
-  calc ⁅u * v, k⁆ = (u * ⁅v, k⁆ * u⁻¹) * ⁅u, k⁆ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅v, k⁆ * ⁅u, k⁆ := by rw [hc]; group
-
 private theorem cC_comm_conj {g v k : Q} (hg : ⁅g, v⁆ ∈ center Q) (hv : ⁅v, k⁆ ∈ center Q) :
     ⁅g * v * g⁻¹, k⁆ = ⁅v, k⁆ := by
   have e : g * v * g⁻¹ = ⁅g, v⁆ * v := by simp only [commutatorElement_def]; group
   have h1 : ⁅⁅g, v⁆, k⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hg k).symm
-  rw [e, cC_comm_mul_left hv, h1, mul_one]
+  rw [e, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central hv, h1, mul_one]
 
 private theorem cC_inner_mul (hNc : N ≤ center Q) (hcomm : ∀ u ∈ dsub Q, ∀ z : Q, ⁅u, z⁆ ∈ N)
     (g g' h k : Q) : ⁅⁅g * g', h⁆, k⁆ = ⁅⁅g, h⁆, k⁆ * ⁅⁅g', h⁆, k⁆ := by
   have e : ⁅g * g', h⁆ = (g * ⁅g', h⁆ * g⁻¹) * ⁅g, h⁆ := by
     simp only [commutatorElement_def]; group
-  have hv : ⁅⁅g', h⁆, k⁆ ∈ center Q := hNc (hcomm _ (cC_comm_mem_dsub _ _) _)
-  have hu : ⁅⁅g, h⁆, k⁆ ∈ center Q := hNc (hcomm _ (cC_comm_mem_dsub _ _) _)
+  have hv : ⁅⁅g', h⁆, k⁆ ∈ center Q := hNc (hcomm _ (caseA_dsub _ _) _)
+  have hu : ⁅⁅g, h⁆, k⁆ ∈ center Q := hNc (hcomm _ (caseA_dsub _ _) _)
   have hgv : ⁅g, ⁅g', h⁆⁆ ∈ center Q := by
     rw [← commutatorElement_inv]
-    exact (center Q).inv_mem (hNc (hcomm _ (cC_comm_mem_dsub _ _) _))
-  rw [e, cC_comm_mul_left hu, cC_comm_conj hgv hv]
+    exact (center Q).inv_mem (hNc (hcomm _ (caseA_dsub _ _) _))
+  rw [e, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central hu, cC_comm_conj hgv hv]
 
 private theorem cC_invol (hcomm : ∀ u ∈ dsub Q, ∀ z : Q, ⁅u, z⁆ ∈ N)
     (hsqN : ∀ n ∈ N, (∃ u ∈ dsub Q, n = u * u) → n = 1) {g h : Q} (hg : g * g = 1)
     (hh : h * h = 1) : ⁅⁅g, h⁆, g⁆ = 1 :=
-  hsqN _ (hcomm _ (cC_comm_mem_dsub g h) g) ⟨⁅g, h⁆, cC_comm_mem_dsub g h, cC_invol_comm hg hh⟩
+  hsqN _ (hcomm _ (caseA_dsub g h) g) ⟨⁅g, h⁆, caseA_dsub g h, cC_invol_comm hg hh⟩
 
 private theorem cC_key (hNc : N ≤ center Q) (hcomm : ∀ u ∈ dsub Q, ∀ z : Q, ⁅u, z⁆ ∈ N)
     (σ : MulAut Q) (hσ3 : ∀ z : Q, σ (σ (σ z)) = z) (hσN : ∀ n ∈ N, σ n = n → n = 1)
@@ -147,7 +80,7 @@ private theorem cC_key (hNc : N ≤ center Q) (hcomm : ∀ u ∈ dsub Q, ∀ z :
   have hZ : ∀ u ∈ dsub Q, ∀ z : Q, ⁅u, z⁆ ∈ center Q := fun u hu z => hNc (hcomm u hu z)
   have e1 : σ ⁅⁅g₁, h₀⁆, g₂⁆ = ⁅⁅g₂, h₀⁆, g₁⁆ := by
     rw [map_commutatorElement, map_commutatorElement, hg₁, hh₀, hg₂,
-      cC_comm_mul_right (hZ _ (cC_comm_mem_dsub _ _) _), hd, mul_one]
+      commutatorElement_mul_right_of_mem_center (hZ _ (caseA_dsub _ _) _), hd, mul_one]
   have e2 : σ ⁅⁅g₂, h₀⁆, g₁⁆ = ⁅⁅g₁, h₀⁆, g₂⁆ := by
     rw [map_commutatorElement, map_commutatorElement, hg₂, hh₀, hg₁,
       cC_inner_mul hNc hcomm, hd, mul_one]
@@ -155,7 +88,7 @@ private theorem cC_key (hNc : N ≤ center Q) (hcomm : ∀ u ∈ dsub Q, ∀ z :
     have h3 := hσ3 ⁅⁅g₁, h₀⁆, g₂⁆
     rw [e1, e2] at h3
     exact h3
-  have h1 : ⁅⁅g₁, h₀⁆, g₂⁆ = 1 := hσN _ (hcomm _ (cC_comm_mem_dsub _ _) _) hfix
+  have h1 : ⁅⁅g₁, h₀⁆, g₂⁆ = 1 := hσN _ (hcomm _ (caseA_dsub _ _) _) hfix
   refine ⟨h1, ?_⟩
   rw [← e1, h1, map_one]
 
@@ -181,7 +114,7 @@ variable {Q : Type*} [Group Q] {a b : MulAut Q} {N : Subgroup Q}
 private theorem cC_fix_comm {φ : MulAut Q} (hφ : ∀ u ∈ dsub Q, φ u = u → u = 1) {x x' : Q}
     (hx : φ x = x) (hx' : φ x' = x') : x * x' = x' * x := by
   have h1 : ⁅x, x'⁆ = 1 :=
-    hφ _ (cC_comm_mem_dsub x x') (by rw [map_commutatorElement, hx, hx'])
+    hφ _ (caseA_dsub x x') (by rw [map_commutatorElement, hx, hx'])
   exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 private theorem cC_sq_eq_one [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N)
@@ -251,7 +184,7 @@ private theorem cC_quot_comm : ∀ x y : Q ⧸ dsub Q, x * y = y * x := by
       have e : (g * g')⁻¹ * (g' * g) = ⁅g'⁻¹, g⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [e]
-      exact cC_comm_mem_dsub _ _
+      exact caseA_dsub _ _
 
 private theorem cC_frattini_le [Finite Q] (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N)
     (ha : ∀ x : Q, a x = x → x * x = 1) (hb : ∀ x : Q, b x = x → x * x = 1) :

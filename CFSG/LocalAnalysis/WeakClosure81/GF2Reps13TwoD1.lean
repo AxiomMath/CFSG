@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoLem
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Hyp
 public import CFSG.Quasithin.EmptyFaithful.S145Cop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,34 +20,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {t : MulAut W} {P : Subgroup (MulAut W)}
-
-omit [Finite W] in
-private theorem w16g_zpow_apply_eq {a : MulAut W} {u : W} (h : a u = u) (m : ℤ) :
-    (a ^ m) u = u := by
-  have h1 : a ∈ MulAction.stabilizer (MulAut W) u := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have h2 := (MulAction.stabilizer (MulAut W) u).zpow_mem h1 m
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at h2
-
-omit [Finite W] in
-private theorem w16g_le_stabSub_of_stable {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder X U) : X ≤ stabSub U := by
-  intro x hx
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hxu => by
-    have h1 := h x⁻¹ (X.inv_mem hx) (x u) hxu
-    rwa [show x⁻¹ (x u) = u by
-      rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]] at h1, h x hx u⟩
-
-omit [Finite W] in
-private theorem w16g_stableUnder_sup {X Y : Subgroup (MulAut W)} {U : Subgroup W}
-    (hX : StableUnder X U) (hY : StableUnder Y U) : StableUnder (X ⊔ Y) U := by
-  intro g hg u hu
-  have hsup : g ∈ stabSub U :=
-    sup_le (w16g_le_stabSub_of_stable hX) (w16g_le_stabSub_of_stable hY) hg
-  exact (mem_stabSub.mp hsup u).2 hu
 
 omit [Finite W] in
 private theorem w16g_stableUnder_fixV_of_comm {Y : Subgroup (MulAut W)} {z : MulAut W}
@@ -56,35 +34,6 @@ private theorem w16g_stableUnder_fixV_of_comm {Y : Subgroup (MulAut W)} {z : Mul
     _ = (y * a) u := by rw [hay]
     _ = y (a u) := rfl
     _ = y u := by rw [hu a ha]
-
-omit [Finite W] in
-private theorem w16g_commSub_map_conj (X : Subgroup (MulAut W)) (φ : MulAut W) :
-    commSub ⊤ (X.map (MulAut.conj φ).toMonoidHom) = (commSub ⊤ X).map φ.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨y, ⟨x, hx, rfl⟩, w, -, rfl⟩
-    refine ⟨x (φ⁻¹ w) * (φ⁻¹ w)⁻¹, ⟨x, hx, φ⁻¹ w, Subgroup.mem_top _, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨d, ⟨x, hx, w, -, rfl⟩, rfl⟩
-    refine ⟨φ * x * φ⁻¹, ⟨x, hx, rfl⟩, φ w, Subgroup.mem_top _, ?_⟩
-    simp [MulAut.mul_apply]
-
-omit [Finite W] in
-private theorem w16g_stableUnder_commSub_of_comm {Y : Subgroup (MulAut W)} {z : MulAut W}
-    (h : ∀ y ∈ Y, y * z = z * y) : StableUnder Y (commSub ⊤ (Subgroup.zpowers z)) := by
-  intro y hy u hu
-  have hconj : (Subgroup.zpowers z).map (MulAut.conj y).toMonoidHom = Subgroup.zpowers z := by
-    rw [MonoidHom.map_zpowers]
-    congr 1
-    change MulAut.conj y z = z
-    rw [MulAut.conj_apply, h y hy, mul_assoc, mul_inv_cancel, mul_one]
-  have hmap := w16g_commSub_map_conj (Subgroup.zpowers z) y
-  rw [hconj] at hmap
-  rw [hmap]
-  exact ⟨u, hu, rfl⟩
 
 theorem w16h_central_center (h : Cfg132 t P) (hind : NoDecomp132 t P)
     (hZ : ∀ z ∈ P, (∀ y ∈ P, y * z = z * y) → t * z * t⁻¹ = z) :
@@ -125,16 +74,16 @@ theorem w16h_central_center (h : Cfg132 t P) (hind : NoDecomp132 t P)
     calc t * z = (t * z * t⁻¹) * t := by group
       _ = z * t := by rw [h1]
   have hfix_stabG : StableUnder G (fixV (Subgroup.zpowers z)) := by
-    refine w16g_stableUnder_sup (X := P) (Y := Subgroup.zpowers t) ?_ ?_
+    refine f4f_stableUnder_sup (A := P) (B := Subgroup.zpowers t) ?_ ?_
     · exact w16g_stableUnder_fixV_of_comm (Y := P) hzc
     · apply w16g_stableUnder_fixV_of_comm (Y := Subgroup.zpowers t)
       intro y hy
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_left htcomm m).eq
   have hcomm_stabG : StableUnder G (commSub ⊤ (Subgroup.zpowers z)) := by
-    refine w16g_stableUnder_sup (X := P) (Y := Subgroup.zpowers t) ?_ ?_
-    · exact w16g_stableUnder_commSub_of_comm (Y := P) hzc
-    · apply w16g_stableUnder_commSub_of_comm (Y := Subgroup.zpowers t)
+    refine f4f_stableUnder_sup (A := P) (B := Subgroup.zpowers t) ?_ ?_
+    · exact UniquenessCase.PartTwo.s16c167_commV_stable (Y := P) hzc
+    · apply UniquenessCase.PartTwo.s16c167_commV_stable (Y := Subgroup.zpowers t)
       intro y hy
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact ((show Commute t z from htcomm).zpow_left m).eq
@@ -176,7 +125,7 @@ theorem w16h_central_center (h : Cfg132 t P) (hind : NoDecomp132 t P)
     rw [hfixV] at humem
     exact Subgroup.mem_bot.mp humem
   have hzT : StableUnder (Subgroup.zpowers z) T := by
-    apply w16g_stableUnder_commSub_of_comm (Y := Subgroup.zpowers z) (z := t)
+    apply UniquenessCase.PartTwo.s16c167_commV_stable (Y := Subgroup.zpowers z) (t := t)
     intro y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (((show Commute t z from htcomm).symm).zpow_left m).eq
@@ -261,14 +210,14 @@ theorem w16h_central_center (h : Cfg132 t P) (hind : NoDecomp132 t P)
   have hzZc : z ∈ Zc := ⟨hzP, (Subgroup.mem_centralizer_iff).mpr hzc⟩
   have hZcPgrp : IsPGroup 3 ↥Zc := h.hP.to_le hZcP
   have hZcT : StableUnder Zc T := by
-    apply w16g_stableUnder_commSub_of_comm (Y := Zc) (z := t)
+    apply UniquenessCase.PartTwo.s16c167_commV_stable (Y := Zc) (t := t)
     intro y hy
     have hyP : y ∈ P := hy.1
     have hyc : ∀ w ∈ P, w * y = y * w := Subgroup.mem_centralizer_iff.mp hy.2
     have hyt := hZ y hyP hyc
     calc y * t = (t * y * t⁻¹) * t := by rw [hyt]
       _ = t * y := by group
-  have hZc_stab : Zc ≤ stabSub T := w16g_le_stabSub_of_stable hZcT
+  have hZc_stab : Zc ≤ stabSub T := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hZcT
   let φ : Zc →* MulAut ↥T := (resHom T).comp (Subgroup.inclusion hZc_stab)
   have hφeq : φ = (resHom T).comp (Subgroup.inclusion hZc_stab) := rfl
   have hcG_comm : ∀ c ∈ Zc, ∀ g ∈ G, c * g = g * c := by
@@ -335,7 +284,7 @@ theorem w16h_central_center (h : Cfg132 t P) (hind : NoDecomp132 t P)
   have hdvd : Nat.card φ.range ∣ Nat.card (MulAut ↥T) := Subgroup.card_subgroup_dvd_card φ.range
   have hTcard : Nat.card T = 2 ^ 2 := by
     rw [card_eq_two_pow hW T, hrk2]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥T) (fun a b => mul_comm a b)
     (fun a => Subtype.ext (by simpa using hW (a : W))) (n := 2) hTcard
   have hAutT : Nat.card (MulAut ↥T) = 6 := by
@@ -378,15 +327,6 @@ theorem w16h_central_center (h : Cfg132 t P) (hind : NoDecomp132 t P)
     rwa [hZc_eq] at hxZc
   exact ⟨z, hzP, hz3, hzc, hZP, hfix, hrk2⟩
 
-private theorem w16g_zpowers_eq_one_or_self {A : Type*} [Group A] {t : A} (ht : t * t = 1)
-    {b : A} (hb : b ∈ Subgroup.zpowers t) : b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_ofNat, pow_two]; exact ht
-  have hmod := zpow_eq_zpow_emod k h2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hmod, h, zpow_zero]
-  · right; rw [hmod, h, zpow_one]
-
 private theorem w16g_exists_inverted (h : Cfg132 t P)
     (hZ : ∀ z ∈ P, (∀ y ∈ P, y * z = z * y) → t * z * t⁻¹ = z)
     {z : MulAut W} (hzP : z ∈ P) (hz3 : orderOf z = 3) (hzc : ∀ y ∈ P, y * z = z * y)
@@ -412,7 +352,7 @@ private theorem w16g_exists_inverted (h : Cfg132 t P)
       rw [Subgroup.commutator_le]
       intro a ha b hb
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      rcases w16g_zpowers_eq_one_or_self htt hb with hb1 | hbt
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hb with hb1 | hbt
       · rw [hb1]; simp
       · rw [hbt]
         exact (show t * a = a * t from by
@@ -562,7 +502,7 @@ private theorem w16g_exists_inverted (h : Cfg132 t P)
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro s hs
-      rcases w16g_zpowers_eq_one_or_self htt hs with hs1 | hst
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hs with hs1 | hst
       · rw [hs1]; simp
       · rw [hst]
         have h1 : t * x = x * t := by
@@ -582,7 +522,7 @@ private theorem w16g_exists_inverted (h : Cfg132 t P)
             intro c hc
             rw [Subgroup.mem_centralizer_iff]
             intro s hs
-            rcases w16g_zpowers_eq_one_or_self htt hs with hs1 | hst
+            rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hs with hs1 | hst
             · rw [hs1]; simp
             · rw [hst]
               have h1 : t * c = c * t := by
@@ -719,34 +659,6 @@ private theorem w16g_exists_K (h : Cfg132 t P)
     exact orderOf_dvd_iff_pow_eq_one.mp h3dvd
   exact ⟨x, hxP, hxZ, hx3, hxconj, j, hj⟩
 
-omit [Finite W] in
-private theorem w16g_fixV_map_conj (D : Subgroup (MulAut W)) (φ : MulAut W) :
-    fixV (D.map (MulAut.conj φ).toMonoidHom) = (fixV D).map φ.toMonoidHom := by
-  ext v
-  constructor
-  · intro hv
-    refine ⟨φ⁻¹ v, ?_, by simp⟩
-    intro d hd
-    have h := hv (φ * d * φ⁻¹) (Subgroup.mem_map.mpr ⟨d, hd, rfl⟩)
-    have h2 : φ (d (φ⁻¹ v)) = φ (φ⁻¹ v) := by
-      simpa [MulAut.mul_apply] using h
-    exact φ.injective h2
-  · rintro ⟨w, hw, rfl⟩ x hx
-    obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.mp hx
-    simp [MulAut.conj_apply, MulAut.mul_apply, hw d hd]
-
-omit [Finite W] in
-private theorem w16g_map_fixV_zpowers (d φ : MulAut W) :
-    (fixV (Subgroup.zpowers d)).map φ.toMonoidHom = fixV (Subgroup.zpowers (φ * d * φ⁻¹)) := by
-  rw [← w16g_fixV_map_conj (Subgroup.zpowers d) φ]
-  congr 1
-  rw [MonoidHom.map_zpowers]
-  simp [MulAut.conj_apply]
-
-private theorem w16g_zpow_fin_add {A : Type*} [Group A] {z : A} (hz : z ^ 3 = 1) (i j : Fin 3) :
-    z ^ ((i + j : Fin 3) : ℕ) = z ^ (i : ℕ) * z ^ (j : ℕ) := by
-  rw [Fin.val_add, ← pow_eq_pow_mod ((i : ℕ) + (j : ℕ)) hz, pow_add]
-
 private theorem w16g_zpow_fin_neg {A : Type*} [Group A] {z : A} (hz : z ^ 3 = 1) (i : Fin 3) :
     z ^ ((-i : Fin 3) : ℕ) = (z ^ (i : ℕ))⁻¹ := by
   have hmod : (((-i : Fin 3) : ℕ) + (i : ℕ)) % 3 = 0 := by
@@ -840,7 +752,7 @@ theorem w16h_central_decomp (h : Cfg132 t P)
         show z * z ^ (i:ℕ) * z⁻¹ = z ^ (i:ℕ) by group]
     have hmem : z u ∈ (fixV (Subgroup.zpowers (k * z ^ (i:ℕ)))).map z.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    rw [w16g_map_fixV_zpowers (k * z ^ (i:ℕ)) z, hzcomm] at hmem
+    rw [UniquenessCase.PartTwo.s1614_bl_map_fixV (k * z ^ (i:ℕ)) z, hzcomm] at hmem
     exact hmem
   have hmap : ∀ (x : MulAut W) (_ : x ∈ P) (c : Fin 3),
       x * k * x⁻¹ = k * z ^ (c : ℕ) → ∀ i, ∀ u ∈ U i, x u ∈ U (i + c) := by
@@ -855,10 +767,10 @@ theorem w16h_central_decomp (h : Cfg132 t P)
           = (x * k * x⁻¹) * (x * z ^ (i:ℕ) * x⁻¹) := by group
       rw [h1, hc, hxzi]
       rw [mul_assoc, show z ^ (c:ℕ) * z ^ (i:ℕ) = z ^ ((i+c : Fin 3):ℕ) by
-        rw [w16g_zpow_fin_add hz3pow i c, ← pow_add, add_comm, pow_add]]
+        rw [pow_fin_add_of_pow_three hz3pow i c, ← pow_add, add_comm, pow_add]]
     have hmem : x u ∈ (fixV (Subgroup.zpowers (k * z ^ (i:ℕ)))).map x.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    rw [w16g_map_fixV_zpowers (k * z ^ (i:ℕ)) x, hconj] at hmem
+    rw [UniquenessCase.PartTwo.s1614_bl_map_fixV (k * z ^ (i:ℕ)) x, hconj] at hmem
     exact hmem
   have hPU : ∀ x ∈ P, ∃ c : Fin 3, ∀ i, ∀ u ∈ U i, x u ∈ U (i + c) := by
     intro x hx
@@ -936,10 +848,10 @@ theorem w16h_central_decomp (h : Cfg132 t P)
     have hconj : t * (k * z ^ (i:ℕ)) * t⁻¹ = k⁻¹ * z ^ ((j+i : Fin 3):ℕ) := by
       rw [show t * (k * z ^ (i:ℕ)) * t⁻¹
           = (t * k * t⁻¹) * (t * z ^ (i:ℕ) * t⁻¹) by group, hj, htzpow, mul_assoc,
-        w16g_zpow_fin_add hz3pow j i]
+        pow_fin_add_of_pow_three hz3pow j i]
     have hmem : t u ∈ (fixV (Subgroup.zpowers (k * z ^ (i:ℕ)))).map t.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    rw [w16g_map_fixV_zpowers (k * z ^ (i:ℕ)) t, hconj] at hmem
+    rw [UniquenessCase.PartTwo.s1614_bl_map_fixV (k * z ^ (i:ℕ)) t, hconj] at hmem
     have hgen : k⁻¹ * z ^ ((j+i : Fin 3):ℕ) = (k * z ^ ((σ i):ℕ))⁻¹ := by
       rw [hσi i]
       rw [show (k * z ^ ((-(j+i) : Fin 3):ℕ))⁻¹

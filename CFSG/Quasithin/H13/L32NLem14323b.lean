@@ -20,9 +20,6 @@ section Img
 
 variable {U : Subgroup G} (D : HatModelU U)
 
-theorem img_mono {K K' : Subgroup G} (h : K ≤ K') : D.img K ≤ D.img K' :=
-  Subgroup.map_mono fun _ hx => h hx
-
 theorem img_le_sp (K : Subgroup G) : D.img K ≤ KGCert.spGroup D.B := by
   intro γ hγ
   obtain ⟨x, -, hxN, rfl⟩ := (L128A.HatU.mem_img D).mp hγ
@@ -93,10 +90,10 @@ theorem exists_ctx [Finite G] (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by
     rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   have hlt2 : V₂ < V := lt_of_le_of_ne hV₂.1.1 fun he => by
     rw [he] at hV₂4; omega
-  obtain ⟨c, hcV, hc2⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨c, hcV, hc2⟩ := exists_mem_notMem_of_lt hlt2
   have hVU : V ≤ fsuU T V := le_conjClosure V _
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -151,7 +148,7 @@ theorem exists_ctx [Finite G] (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
         ∀ γ ∈ D.img (l32nH T V), ∀ v, q (γ v) = q v := by
     intro hZ
     obtain ⟨-, -, -, hq⟩ := h1288 G T L V 3 (fsuV1 T V) V₂ hs D
-    refine hq (L14332.frattiniOf_eq_bot_of_sq (L14332.zU_comm _) fun y hy => ?_)
+    refine hq (L14332.frattiniOf_eq_bot_of_sq (U3.GC137.centerOf_comm_gc _) fun y hy => ?_)
     have hy' : y ∈ centerOf (fsuU T V) := hy
     rw [hZ] at hy'
     exact hVsq y (Subgroup.mem_inf.mp hy').1
@@ -261,7 +258,7 @@ theorem card_V : Nat.card D.V = 16 := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2), C.d4, Nat.card_zmod]
   norm_num
 
-theorem imgT_le : D.img T ≤ D.img (l32nH T V) := img_mono D C.TH
+theorem imgT_le : D.img T ≤ D.img (l32nH T V) := L1294.img_mono D C.TH
 
 theorem imgT_stab : D.img T ≤ Sp4Cert.stabW (D.hat V) := by
   intro γ hγ
@@ -335,7 +332,7 @@ theorem hne : ¬ D.img (l32nH T V) ≤ Sp4Cert.stabW (D.hat V) := by
       rw [← D.ρ_π ⟨k, hHN hk⟩ v (C.V_U hv)]
       exact Sp4Cert.mem_stabW.mp (hmaps (L128A.HatU.rho_mem_img D hk (hHN hk))) _
         (L128A.HatU.π_mem_hat D hv (C.V_U hv))
-    | one => rw [L128A.HatU.π_one]; exact Submodule.zero_mem _
+    | one => rw [HatModelU.π_one]; exact Submodule.zero_mem _
     | mul y y' hy hy' ih ih' =>
       rw [D.π_mul y hy y' hy']
       exact Submodule.add_mem _ ih ih'
@@ -354,7 +351,7 @@ theorem hne : ¬ D.img (l32nH T V) ≤ Sp4Cert.stabW (D.hat V) := by
   omega
 
 theorem X_le : D.img (CFSG.conjugate (l32nW T V V₂) g) ≤ D.img (l32nH T V) :=
-  img_mono D C.Wg_le
+  L1294.img_mono D C.Wg_le
 
 theorem exists_t : ∃ t ∈ D.img (CFSG.conjugate (l32nW T V V₂) g),
     t (D.π c) = D.π c + D.π a ∧ ∀ w ∈ D.hat V, t w ∈ D.hat V := by
@@ -400,7 +397,7 @@ theorem h2 : ∃ t ∈ D.img (l32nH T V), t ∈ Sp4Cert.stabW (D.hat V) ∧ t �
 
 theorem zU_le_fix : D.img (CFSG.conjugate (centerOf (fsuU T V)) g) ≤
     D.img (l32nH T V) ⊓ Sp4Cert.fixW (D.hat V) :=
-  le_inf (img_mono D C.zUg_le) fun x hx => Sp4Cert.mem_fixingSubgroup_iff'.mpr (C.zU_fix x hx)
+  le_inf (L1294.img_mono D C.zUg_le) fun x hx => Sp4Cert.mem_fixingSubgroup_iff'.mpr (C.zU_fix x hx)
 
 omit [Finite G] C in
 theorem zU_comm_X {z x : D.V ≃ₗ[ZMod 2] D.V}

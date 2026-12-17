@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SolvableSignalizer.Basic
 import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,21 +41,6 @@ private theorem conj_apply_comm {g : G} {a : A} (hfix : α a g = g) (x : G) :
     (MulAut.conj g).toMonoidHom (α a x) = α a ((MulAut.conj g).toMonoidHom x) := by
   simp [MulAut.conj_apply, hfix]
 
-private theorem map_conj_inv_conj (H : Subgroup G) (c : G) :
-    (H.map (MulAut.conj c⁻¹).toMonoidHom).map (MulAut.conj c).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj c).toMonoidHom.comp (MulAut.conj c⁻¹).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    group
-  rw [hcomp, Subgroup.map_id]
-
-private theorem map_conj_conj_inv (H : Subgroup G) (c : G) :
-    (H.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = H := by
-  simpa using map_conj_inv_conj H c⁻¹
-
 private theorem isSolvable_map_conj {g : G} {H : Subgroup G} (hH : Group.IsSolvable H) :
     Group.IsSolvable (H.map (MulAut.conj g).toMonoidHom) := by
   let e := Subgroup.equivMapOfInjective H (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
@@ -66,7 +52,7 @@ private theorem map_conj_inv_iff {P : Subgroup G → Prop}
     {c : G} (hc : c ∈ commonSignalizerWhole θ) (H : Subgroup G) :
     P (H.map (MulAut.conj c⁻¹).toMonoidHom) ↔ P H := by
   refine ⟨fun h => ?_, hP (inv_mem hc)⟩
-  simpa only [map_conj_inv_conj] using hP hc h
+  simpa only [conj_inv_conj] using hP hc h
 
 end Auxiliary
 
@@ -271,9 +257,9 @@ private theorem maxCompatibleWhole_map_conj (d : Datum p α θ) {g : G}
   refine ⟨compatible_map_conj d hg hH.1, fun K hK hle => ?_⟩
   have hKH : K.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
     refine hH.2 _ (compatible_map_conj d (inv_mem hg) hK) ?_
-    rw [← map_conj_conj_inv H g]
+    rw [← conj_conj_inv H g]
     exact Subgroup.map_mono hle
-  simpa only [map_conj_inv_conj] using Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hKH
+  simpa only [conj_inv_conj] using Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hKH
 
 private theorem maxCompatible_map_conj (d : Datum p α θ) {g : G}
     (hg : g ∈ commonSignalizerWhole θ) {π : Set ℕ} {H : Subgroup G}
@@ -282,9 +268,9 @@ private theorem maxCompatible_map_conj (d : Datum p α θ) {g : G}
   refine ⟨compatibleAt_map_conj d hg hH.1, fun K hK hle => ?_⟩
   have hKH : K.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
     refine hH.2 _ (compatibleAt_map_conj d (inv_mem hg) hK) ?_
-    rw [← map_conj_conj_inv H g]
+    rw [← conj_conj_inv H g]
     exact Subgroup.map_mono hle
-  simpa only [map_conj_inv_conj] using Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hKH
+  simpa only [conj_inv_conj] using Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hKH
 
 theorem map_conj_of_mem_commonSignalizerWhole (d : Datum p α θ)
     {c : G} (hc : c ∈ commonSignalizerWhole θ) :

@@ -62,14 +62,6 @@ theorem card_eq_of_realizesVia (hπ : (FFModel.nat Γ).RealizesVia H ⊤ ⊥ π)
 
 end Nat
 
-theorem isHat_of_mulEquiv {A B S : Type} [Group A] [Group B] [Group S] (e : A ≃* B)
-    (h : IsHat A S) : IsHat B S := by
-  obtain ⟨hq, hz, ⟨f⟩⟩ := h
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ⟨?_⟩⟩
-  · rw [← hz]
-    exact Nat.card_congr (Subgroup.centerCongr e).toEquiv.symm
-  · exact (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)).trans f
-
 variable {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
 
 theorem card_eq_of_mhat22Twelve (h : Mhat22Twelve L ⊤ ⊥) : Nat.card W = 4096 := by
@@ -149,7 +141,7 @@ theorem le_card_of_fpf
       exact ⟨Group.IsPerfect.commutator_eq_top, hL.1.2.1⟩
     have hxL : (⟨x, hx.1⟩ : ↥L) ∈ (L ⊓ centSub U).subgroupOf L :=
       Subgroup.mem_subgroupOf.mpr hx
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       ((L ⊓ centSub U).subgroupOf L) with hc | htop
     · exact hzU ((Subgroup.zpowers_le.mpr hxL)
         (mem_zpowers_of_center hL.2.1 hz (hc hxL) (fun h => hx1 (congrArg Subtype.val h))))

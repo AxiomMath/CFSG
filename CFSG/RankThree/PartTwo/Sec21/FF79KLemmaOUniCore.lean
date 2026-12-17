@@ -6,6 +6,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -68,12 +70,12 @@ theorem unitary_a5_false {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' α)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' hp3
+      UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' hp3
         (by norm_num) (MulAut.congr e' α) hord _ rfl hσp
     have hK2 := InputsL33.isComponentOf_map_congr
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hK1
-    rw [InputsL33.congr_self_eq, inv_inv, hM] at hK2
-    have hL2 := Claims1110h.a5Center_map
+    rw [mulAut_congr_eq, inv_inv, hM] at hK2
+    have hL2 := a5Center_map
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hL1
     obtain ⟨-, g, hg, hgk⟩ :=
       unitary_fieldAut_components h hn3 hC hp3 (by norm_num) hσp _ hK2

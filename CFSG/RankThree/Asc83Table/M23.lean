@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.RankThree.Asc83Table.PermWords
 public import CFSG.Sporadic.Mathieu.M23
+import CFSG.Shared.RankThree.Asc83Table.Reduction
 
 public section
 
@@ -20,10 +21,6 @@ abbrev gB : Equiv.Perm (Fin 23) :=
     List.formPerm [5, 21, 13, 17] * List.formPerm [12, 19] * List.formPerm [14, 16]
 
 theorem m23_eq : NativeSporadic.M23 = closure {gA, gB} := rfl
-
-theorem card_M23 : Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
 
 abbrev gens : List (Equiv.Perm (Fin 23)) := [gA, gB]
 
@@ -213,18 +210,9 @@ theorem sd_conj : sdS * sdR * sdS⁻¹ = sdR ^ 3 := by decide +kernel
 theorem sd_ne : ∀ i : Fin 8, ∀ e : Fin 2, sdR ^ (i : ℕ) * sdS ^ (e : ℕ) = 1 → i = 0 ∧ e = 0 := by
   decide +kernel
 
-theorem not_dvd_card : ¬ 27 ∣ Nat.card NativeSporadic.M23 := by
-  rw [card_M23]
-  decide
-
 theorem automizer_P0 : Nonempty (Automizer E.sub ≃* CFSG.Open.SemidihedralGroup 4) :=
-  E.nonempty_semidihedral (E.three_not_dvd not_dvd_card) sdR_mem sdS_mem sdR_pow sdS_pow sd_conj
+  E.nonempty_semidihedral (E.three_not_dvd PartTwo.Sec12.Hering129C.not_twentySeven_dvd_M23) sdR_mem sdS_mem sdR_pow sdS_pow sd_conj
     sd_ne
-
-theorem factorization_card : (Nat.card NativeSporadic.M23).factorization 3 = 2 := by
-  rw [card_M23]
-  exact factorization_eq_of_eq Nat.prime_three (show 10200960 = 3 ^ 2 * 1133440 by norm_num)
-    (by norm_num)
 
 theorem table {L : Type} [Group L] (hL : NativeSporadic.IsSporadic L .M23) :
     (∀ P : Sylow 3 L, IsElementaryAbelian 3 (P : Subgroup L) ∧ Nat.card P = 9) ∧

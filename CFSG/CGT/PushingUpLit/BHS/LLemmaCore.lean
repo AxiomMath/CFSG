@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.LLemmaBasic
 public import CFSG.CGT.PushingUpLit.BHS.Prelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,14 +31,14 @@ theorem lOne_unique_max [Finite Γ] {A D M₁ N : Subgroup Γ} (hAN : A ≤ N) (
     (hzN : z ∈ N) {Z : Subgroup Γ} (hZK : Z ≤ lOne A D z) (hADZ : A ⊔ D ≤ Z)
     (hne : Z ≠ lOne A D z) : Z ≤ M₁ := by
   by_contra hZM
-  obtain ⟨w, hwZ, hwM⟩ := IsConcreteLE.not_le_iff_exists.mp hZM
+  obtain ⟨w, hwZ, hwM⟩ := not_le_iff_exists_mem_notMem.mp hZM
   have hKN : lOne A D z ≤ N := lOne_le hAN hzN hDN
   have hwN : w ∈ N := hKN (hZK hwZ)
   have h1 := hzmin w hwN hwM
   have h2 : lOne A D w ≤ Z :=
     lOne_le (le_sup_left.trans hADZ) hwZ (le_sup_right.trans hADZ)
   have h3 := Subgroup.card_le_of_le h2
-  have h4 := Nine.card_lt_of_lt (lt_of_le_of_ne hZK hne)
+  have h4 := r889_card_lt_of_lt (lt_of_le_of_ne hZK hne)
   omega
 
 theorem mem_of_conjSub_sup_le {X A D M₁ : Subgroup Γ} {F : Set (Subgroup Γ)} {x : Γ}
@@ -47,7 +48,7 @@ theorem mem_of_conjSub_sup_le {X A D M₁ : Subgroup Γ} {F : Set (Subgroup Γ)}
     x ∈ M₁ := by
   have h1 : A ⊔ D ≤ conjSub x⁻¹ M₁ := by
     have := conjSub_mono x⁻¹ h
-    rwa [conjSub_sup, ← conjSub_mul, inv_mul_cancel, conjSub_one,
+    rwa [Quasithin.RonanE111.wr_conjSub_sup, ← conjSub_mul, inv_mul_cancel, conjSub_one,
       conjSub_eq_of_mem_normalizer ((Subgroup.normalizer (D : Set Γ)).inv_mem hxD)] at this
   have h2 : conjSub x⁻¹ M₁ = M₁ := huniq _ (hFconj _ hM₁ x⁻¹ (X.inv_mem hx)) h1
   apply hN₁ x hx
@@ -101,7 +102,7 @@ theorem l_core [Finite Γ] {X A D M₁ : Subgroup Γ} {F : Set (Subgroup Γ)}
   have hRM₁ : R ≤ M₁ := hFR M₁ hM₁
   obtain ⟨z, ⟨hzN, hzM⟩, hzmin'⟩ := Set.exists_min_image {w : Γ | w ∈ N ∧ w ∉ M₁}
     (fun w => Nat.card (lOne A D w)) (Set.toFinite _) (by
-      obtain ⟨w, hw, hwM⟩ := IsConcreteLE.not_le_iff_exists.mp hNM
+      obtain ⟨w, hw, hwM⟩ := not_le_iff_exists_mem_notMem.mp hNM
       exact ⟨w, hw, hwM⟩)
   have hzmin : ∀ w ∈ N, w ∉ M₁ → Nat.card (lOne A D z) ≤ Nat.card (lOne A D w) :=
     fun w hw hwM => hzmin' w ⟨hw, hwM⟩
@@ -127,8 +128,8 @@ theorem l_core [Finite Γ] {X A D M₁ : Subgroup Γ} {F : Set (Subgroup Γ)}
     hD2.to_sup_of_normal_right' hR2 (hDX.trans hXR)
   have hKDR : K ≤ Subgroup.normalizer ((D ⊔ R : Subgroup Γ) : Set Γ) := by
     intro k hk
-    apply mem_normalizer_of_conjSub_eq
-    rw [conjSub_sup, conjSub_eq_of_mem_normalizer (hND (hKN hk)),
+    apply FourOneTools.mem_normalizer_of_conjSub_eq
+    rw [Quasithin.RonanE111.wr_conjSub_sup, conjSub_eq_of_mem_normalizer (hND (hKN hk)),
       conjSub_eq_of_mem_normalizer (hKR hk)]
   have hLDR : L ≤ Subgroup.normalizer ((D ⊔ R : Subgroup Γ) : Set Γ) :=
     sup_le hKDR (le_sup_right.trans Subgroup.le_normalizer)
@@ -149,7 +150,7 @@ theorem l_core [Finite Γ] {X A D M₁ : Subgroup Γ} {F : Set (Subgroup Γ)}
   have hclaim : ∀ Z : Subgroup Γ, Z < L → A ⊔ pCoreOf 2 L ≤ Z → Z ≤ M₁ := by
     intro Z hZL hΛZ z' hz'
     have hz'L : z' ∈ L := hZL.le hz'
-    obtain ⟨k, hk, r, hr, rfl⟩ := (mem_sup_iff_of_le_normalizer hKR).1 hz'L
+    obtain ⟨k, hk, r, hr, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hKR).1 hz'L
     have hrZ : r ∈ Z := hΛZ (Subgroup.mem_sup_right (hRO hr))
     have hkZ : k ∈ Z := by
       have := Z.mul_mem hz' (Z.inv_mem hrZ)
@@ -169,7 +170,7 @@ theorem l_core [Finite Γ] {X A D M₁ : Subgroup Γ} {F : Set (Subgroup Γ)}
     exact le_inf hZL.le (hclaim Z hZL hΛZ)
   · intro x hxL hxL₀
     have hxM : x ∉ M₁ := fun h => hxL₀ ⟨hxL, h⟩
-    obtain ⟨k, hk, r, hr, rfl⟩ := (mem_sup_iff_of_le_normalizer hKR).1 hxL
+    obtain ⟨k, hk, r, hr, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hKR).1 hxL
     have hkM : k ∉ M₁ := fun h => hxM (M₁.mul_mem h (hRM₁ hr))
     have hK' := lOne_eq_sup_conjSub hFconj hM₁ hN₁ huniq hAN hDN hNX hND hzmin hzN hk hkM
     apply le_antisymm

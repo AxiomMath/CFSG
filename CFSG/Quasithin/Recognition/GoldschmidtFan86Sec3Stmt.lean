@@ -45,3 +45,15 @@ variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 @[expose] def Fan40 (_ : FanTree Γ G) : Prop := SingGe Γ G 4
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.P59
+open SimpleGraph
+variable {V : Type*} {Γ : SimpleGraph V}
+
+public theorem _root_.CFSG.Quasithin.Fan86.Line.adj_add_two (ℓ : Line Γ) (i : ℤ) : Γ.Adj (ℓ.vert (i + 1)) (ℓ.vert (i + 2)) := by
+  have := ℓ.adj (i + 1)
+  rwa [show i + 1 + 1 = i + 2 by ring] at this
+
+end CFSG.Quasithin.Fan86.P59

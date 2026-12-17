@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.ExclNSFrame
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -149,7 +150,7 @@ theorem symForm_reflection (hA : TauCeti.IsFiniteType A) (k : Fin r) (x y : Fin 
   rw [reflection_apply_coroot, reflection_apply_coroot]
   simp only [map_sub, map_zsmul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
     symForm_single hsymm]
-  rw [symForm_comm hsymm (Pi.single k 1) y, symForm_single hsymm, coroot_single, hA.apply_self k]
+  rw [symForm_comm hsymm (Pi.single k 1) y, symForm_single hsymm, coroot_single, hA.isGeneralizedCartan.diag k]
   ring
 
 end Symmetrizer
@@ -166,7 +167,7 @@ end Symmetrizer
 theorem symForm_single_single (hA : TauCeti.IsFiniteType A) {q : Fin r → ℤ}
     (hsymm : ∀ i j, q i * A i j = q j * A j i) (k : Fin r) :
     symForm q A (Pi.single k 1) (Pi.single k 1) = 2 * q k := by
-  rw [symForm_single hsymm, coroot_single, hA.apply_self k]
+  rw [symForm_single hsymm, coroot_single, hA.isGeneralizedCartan.diag k]
   ring
 
 variable {G : Type} [Group G] {R : Set (Subgroup G)} {A₁ A₀ : Subgroup G}
@@ -196,7 +197,7 @@ theorem LowMember.form_nonneg (hS : Sec13 R A₁ A₀) {B : Subgroup G} (hB : Lo
   obtain ⟨w, hw⟩ := hβ.1
   have hβR := memberRoots_subset F hβ.1
   have hβ'R := memberRoots_subset F hβ'.1
-  have hind : LinIndepPair β' (-β) := linIndepPair_neg_right (linIndepPair_of_ht_neg F.hdiv hβ'R
+  have hind : LinIndepPair β' (-β) := AGLEmbedding.ToralCensus.linIndepPair_neg_snd (linIndepPair_of_ht_neg F.hdiv hβ'R
     (LowMember.ht_lt_zero hS hB hβ') hβR (LowMember.ht_lt_zero hS hB hβ) (Ne.symm hne))
   obtain ⟨ε, hε, a, b, ha, hb, he⟩ := LowMember.exists_mem_openCone hS hB hβ hβ' w hw.symm hind
     (Q.reflection_ne F.D.isFiniteType (by rw [← hw]; exact hneg.ne))

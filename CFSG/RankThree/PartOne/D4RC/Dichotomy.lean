@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.D4RC.Standard
 public import CFSG.Timmesfeld.ARS.CaseHBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,27 +16,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] {σ : K →+* K}
 
-theorem rcg_exists_mul_of_mem_sup {G : Type*} [Group G] {H L : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ L, Commute x y) {z : G} (hz : z ∈ H ⊔ L) :
-    ∃ a ∈ H, ∃ b ∈ L, a * b = z := by
-  let P : Subgroup G :=
-    { carrier := {z | ∃ a ∈ H, ∃ b ∈ L, a * b = z}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', H.mul_mem ha ha', b * b', L.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [(h a' ha' b hb).eq]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, H.one_mem, 1, L.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, L.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [(h a ha b hb).eq]  }
-  have hHP : H ≤ P := fun a ha => ⟨a, ha, 1, L.one_mem, by simp⟩
-  have hLP : L ≤ P := fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩
-  exact (sup_le hHP hLP) hz
-
 theorem rcg_coveredBy_conj {G : Type*} [Group G] {R : Set (Subgroup G)}
     (hR : ∀ A ∈ R, ∀ g : G, conjSub A g ∈ R) {H : Subgroup G} (h : CoveredBy R H) (g : G) :
     CoveredBy R (conjSub H g) := by
@@ -48,7 +28,7 @@ theorem rcg_mem_long [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {t p : ℕ} (
     (hproj : proj (d4Root p) = rt t) (hrho : rho (d4Root p) = d4Root p) (x : twistedGroup σ) :
     x ∈ twistedRootGroup σ (rt t) ↔ ∃ c, σ c = c ∧ (x : adjointGroup d4 K) = xd p c :=
   (Subgroup.mem_subgroupOf).trans
-    (mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 hp) hproj hrho _)
+    (mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 hp) hproj hrho _)
 
 theorem rcg_coveredBy_sup [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {t t' p r : ℕ} (ht : t < 12)
     (ht' : t' < 12) (hp : p < 24) (hr : r < 24) (hproj : proj (d4Root p) = rt t)
@@ -66,7 +46,7 @@ theorem rcg_coveredBy_sup [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {t t' p 
     exact Subtype.ext (by
       rw [Subgroup.coe_mul, Subgroup.coe_mul, hac, hbc]
       exact (hcomm c c').eq)
-  obtain ⟨a, ha, b, hb, rfl⟩ := rcg_exists_mul_of_mem_sup hc hz
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hc hz
   obtain ⟨c, hcσ, hac⟩ := (mem_Xh_iff hσ a).1 ha
   obtain ⟨c', hc'σ, hbc⟩ := (rcg_mem_long hσ hp hproj hrho b).1 hb
   by_cases hc0 : c = 0
@@ -80,7 +60,7 @@ theorem rcg_coveredBy_sup [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {t t' p 
   set s : K := c' / c with hsdef
   have hs : σ s = s := by rw [hsdef, map_div₀, hc'σ, hcσ]
   have hsmem : xd r s ∈ twistedRootSubgroupD4 σ (rt t') :=
-    (mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 hr) hproj' hrho' _).2 ⟨s, hs, rfl⟩
+    (mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 hr) hproj' hrho' _).2 ⟨s, hs, rfl⟩
   set y : twistedGroup σ := ⟨xd r s, twistedRootSubgroupD4_le_twistedGroup σ (isRoot_rt ht')
     hsmem⟩ with hy
   have hy2 : y * y = 1 := Subtype.ext (by
@@ -93,7 +73,7 @@ theorem rcg_coveredBy_sup [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {t t' p 
     intro x d hdσ hxd
     have hwσ : σ (d * s) = d * s := by rw [map_mul, hdσ, hs]
     have hwmem : xd p (d * s) ∈ twistedRootSubgroupD4 σ (rt t) :=
-      (mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 hp) hproj hrho _).2
+      (mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 hp) hproj hrho _).2
         ⟨d * s, hwσ, rfl⟩
     refine ⟨⟨xd p (d * s), twistedRootSubgroupD4_le_twistedGroup σ (isRoot_rt ht) hwmem⟩,
       Subgroup.mem_subgroupOf.2 hwmem, rfl, ?_⟩
@@ -236,36 +216,6 @@ theorem rcg_hyp [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) [Finite (twistedGr
       have hnt := hG.center_nontrivial
       exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt (rcg_center_eq_bot hσ)
 
-theorem rcg_not_commuting_of_opposite {G : Type*} [Group G] {A B : Subgroup G}
-    (h : Opposite A B) (hA : A ≠ ⊥) : ¬ Commuting A B := by
-  intro hc
-  obtain ⟨⟨a, ha⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA
-  obtain ⟨b, hb, hb1, hab⟩ := h.2.1 a ha (fun e => ha1 (Subtype.ext e))
-  have h1 : conjSub A b = A := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      have : b * y * b⁻¹ = y := (hc y hy b hb).symm.mul_inv_cancel
-      show (MulAut.conj b).toMonoidHom y ∈ A
-      rw [show (MulAut.conj b).toMonoidHom y = b * y * b⁻¹ from rfl, this]
-      exact hy
-    · intro hx
-      refine ⟨x, hx, ?_⟩
-      exact (hc x hx b hb).symm.mul_inv_cancel
-  have h2 : conjSub B a = B := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      have : a * y * a⁻¹ = y := (hc a ha y hy).mul_inv_cancel
-      show (MulAut.conj a).toMonoidHom y ∈ B
-      rw [show (MulAut.conj a).toMonoidHom y = a * y * a⁻¹ from rfl, this]
-      exact hy
-    · intro hx
-      refine ⟨x, hx, ?_⟩
-      exact (hc a ha x hx).mul_inv_cancel
-  rw [h1, h2] at hab
-  exact h.1 hab
-
 theorem rcg_sigmaEqLambda [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) [Finite (twistedGroup σ)]
     [IsSimpleGroup (twistedGroup σ)] : SigmaEqLambda (longClass σ) := by
   have hR : IsRootClass (longClass σ) := rcg_isRootClass hσ
@@ -278,7 +228,7 @@ theorem rcg_sigmaEqLambda [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) [Finite 
     refine ⟨⟨hB, hBne, hcomm⟩, ?_⟩
     obtain ⟨g, t, ht, hgA, hgB⟩ := rcg_exists_standard_pair hσ (rcg_Xh_mem (σ := σ)) hB
     have hcomm' : Commuting (Xh σ) (twistedRootGroup σ (rt t)) := by
-      have := rcg_commuting_conj hcomm g
+      have := SEITZ3.commuting_conj hcomm g
       rwa [hgA, hgB] at this
     have hXh : Xh σ ≠ ⊥ := rcg_ne_bot hσ (rcg_Xh_mem (σ := σ))
     have hcov : CoveredBy (longClass σ) (Xh σ ⊔ twistedRootGroup σ (rt t)) := by
@@ -291,7 +241,7 @@ theorem rcg_sigmaEqLambda [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) [Finite 
       · exact absurd (commuting_iff_commutator_eq_bot.1 hcomm')
           (rcg_ne_bot hσ (rcg_special_6 hσ).1)
       · exact absurd (conjSub_inj g (hgB.trans hgA.symm)) hBne
-      · exact absurd hcomm' (rcg_not_commuting_of_opposite (rcg_opposite_10 hσ) hXh)
+      · exact absurd hcomm' (Opposite.not_commuting (rcg_opposite_10 hσ) hXh)
     have hback := rcg_coveredBy_conj hRc hcov g⁻¹
     have e1 : conjSub (Xh σ) g⁻¹ = Xh σ := by
       have := conjSub_conjSub_inv' (Xh σ) g

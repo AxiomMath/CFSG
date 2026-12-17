@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch7Sec77Setup
 public import CFSG.Quasithin.Vol2.Ch7Fano
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11
 public import CFSG.Quasithin.Background.HSL3Orb
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_fsuV : Nat.card (fsuV T I) = 64 := by
   obtain ⟨e, -, -⟩ := S.exists_model
   have h : Nat.card (IntMod (fsuV T I) S.hV) = Nat.card (PairMod (ZMod 2)) :=
     Nat.card_congr e.toEquiv
-  rw [SL3One.card_pairMod_two card_zmod_two] at h
+  rw [SL3One.card_pairMod_two Sporadic.Co1Patterson.TwistNative.card_zmod_two] at h
   exact h
 
 theorem card_eq_eight {J : Subgroup G} (hJV : J ≤ fsuV T I)
@@ -54,12 +55,12 @@ theorem card_eq_eight {J : Subgroup G} (hJV : J ≤ fsuV T I)
     rw [h, Subgroup.card_bot] at hcard
     exact Subgroup.card_eq_one.mp hcard.symm
   · rw [← hcard, h]
-    exact SL3One.card_V₁_two card_zmod_two
+    exact SL3One.card_V₁_two Sporadic.Co1Patterson.TwistNative.card_zmod_two
   · rw [← hcard, h]
-    exact SL3One.card_V₂_two card_zmod_two
+    exact SL3One.card_V₂_two Sporadic.Co1Patterson.TwistNative.card_zmod_two
   · exfalso
     apply hJV'
-    rw [h, Subgroup.card_top, SL3One.card_pairMod_two card_zmod_two] at hcard
+    rw [h, Subgroup.card_top, SL3One.card_pairMod_two Sporadic.Co1Patterson.TwistNative.card_zmod_two] at hcard
     exact Subgroup.eq_of_le_of_card_ge hJV (by rw [← hcard, S.card_fsuV]; norm_num)
 
 theorem pCoreOf_L_le : pCoreOf 2 L ≤ Subgroup.centralizer (fsuV T I : Set G) := by
@@ -110,7 +111,7 @@ theorem card_quot (hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L)) :
   have hL : autI S.hV L = autI S.hV (fsuL0 T L) := by rw [← S.hL]
   rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hrange, hL,
     ← card_map_congrHom e, he]
-  exact SL3One.card_pairSL card_zmod_two
+  exact SL3One.card_pairSL Sporadic.Co1Patterson.TwistNative.card_zmod_two
 
 theorem relIndex_le_three {Y : Subgroup G} (hYM : Y ≤ fsuM T L) (hYo : Odd (Nat.card Y))
     {z : G} (hzV : z ∈ fsuV T I) (hz1 : z ≠ 1)
@@ -131,9 +132,9 @@ theorem relIndex_le_three {Y : Subgroup G} (hYM : Y ≤ fsuM T L) (hYo : Odd (Na
     have hpow : y ^ Nat.card Y' = 1 := by
       have h := pow_card_eq_one' (G := ↥Y') (x := ⟨y, hy⟩)
       exact congrArg Subtype.val h
-    exact SL3One.mem_pairSL_of_odd card_zmod_two (hY'N hy) hodd hpow
+    exact SL3One.mem_pairSL_of_odd Sporadic.Co1Patterson.TwistNative.card_zmod_two (hY'N hy) hodd hpow
   have h168 : Nat.card Y' ∣ 2 ^ 3 * 21 := by
-    rw [show (2 : ℕ) ^ 3 * 21 = 168 by norm_num, ← SL3One.card_pairSL card_zmod_two]
+    rw [show (2 : ℕ) ^ 3 * 21 = 168 by norm_num, ← SL3One.card_pairSL Sporadic.Co1Patterson.TwistNative.card_zmod_two]
     exact Subgroup.card_dvd_of_le hY'L
   set z' : PairMod (ZMod 2) := e (IntMod.mk S.hV ⟨z, hzV⟩) with hz'
   have hz'1 : z' ≠ 1 := by
@@ -186,7 +187,7 @@ theorem L_le_normalizer_conj {t : G} (htT : t ∈ T) :
   have hl' : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (S.T_le_normalizer_L htT) l).mp hl
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [mem_conjugate_iff', mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have key := Subgroup.mem_normalizer_iff.mp (S.L_le_normalizer_I hl') (t * x * t⁻¹)
   have e1 : t * (l * x * l⁻¹) * t⁻¹ = (t * l * t⁻¹) * (t * x * t⁻¹) * (t * l * t⁻¹)⁻¹ := by group
   rw [e1]
@@ -198,7 +199,7 @@ theorem conjugate_ne_bot (t : G) : CFSG.conjugate I t ≠ ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   have hx' : t⁻¹ * x * t ∈ CFSG.conjugate I t := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hx
   rw [h, Subgroup.mem_bot] at hx'
   rw [Subgroup.mem_bot]

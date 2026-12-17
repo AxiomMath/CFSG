@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverLocal
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,32 +16,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {L S : Type*} [Group L] [Group S]
-
-theorem conj_commutatorElement_eq (g x y : L) :
-    g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_left_of_mem_center {a b y : L} (h : ⁅b, y⁆ ∈ center L) :
-    ⁅a * b, y⁆ = ⁅b, y⁆ * ⁅a, y⁆ := by
-  have hc := mem_center_iff.mp h a
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * b * y * (a * b)⁻¹ * y⁻¹ = a * (b * y * b⁻¹ * y⁻¹) * (y * a⁻¹ * y⁻¹) := by group
-    _ = (b * y * b⁻¹ * y⁻¹) * a * (y * a⁻¹ * y⁻¹) := by rw [← commutatorElement_def, hc]
-    _ = (b * y * b⁻¹ * y⁻¹) * (a * y * a⁻¹ * y⁻¹) := by group
-
-theorem commutatorElement_inv_left_of_mem_center {x y : L} (h : ⁅x, y⁆ ∈ center L) :
-    ⁅x⁻¹, y⁆ = ⁅x, y⁆⁻¹ := by
-  have hc := mem_center_iff.mp (inv_mem h) x
-  calc ⁅x⁻¹, y⁆ = x⁻¹ * (⁅x, y⁆⁻¹ * x) := by simp only [commutatorElement_def]; group
-    _ = ⁅x, y⁆⁻¹ := by rw [← hc, inv_mul_cancel_left]
-
-theorem commutatorElement_pow_left_of_mem_center {x y : L} (h : ⁅x, y⁆ ∈ center L) (m : ℕ) :
-    ⁅x ^ m, y⁆ = ⁅x, y⁆ ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', commutatorElement_mul_left_of_mem_center (ih ▸ pow_mem h m), ih, pow_succ]
 
 theorem commutatorElement_zpow_left_of_mem_center {x y : L} (h : ⁅x, y⁆ ∈ center L) (m : ℤ) :
     ⁅x ^ m, y⁆ = ⁅x, y⁆ ^ m := by
@@ -281,8 +256,8 @@ theorem exists_lift_of_weyl [Finite L] {ι : Type*} [Fintype ι] {p : ℕ} [hp :
       obtain ⟨hj1, hj2⟩ := hker (hvc j) hgj
       refine commutatorElement_eq_one_of_conj (g := g) (hvp i) hw hab ?_
       rw [conj_commutatorElement_eq, hi1, hj1,
-        CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_of_central_left hi2,
-        CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_of_central_right _ hj2,
+        uc22p22j_comm_mul_central hi2,
+        commutatorElement_mul_of_central_right _ hj2,
         commutatorElement_zpow_zpow_of_mem_center hw]
     · have hgi' : π g * c i * (π g)⁻¹ = c j ^ (1 : ℤ) := by rw [zpow_one, hgi]
       have hgj' : π g * c j * (π g)⁻¹ = c i ^ (1 : ℤ) := by rw [zpow_one, hgj]
@@ -304,8 +279,8 @@ theorem exists_lift_of_weyl [Finite L] {ι : Type*} [Fintype ι] {p : ℕ} [hp :
       refine commutatorElement_eq_one_of_conj (g := g) (hvp i) hw he ?_
       rw [conj_commutatorElement_eq, ← mul_inv_cancel_left (v j ^ (1 : ℤ)) (g * v i * g⁻¹),
         ← mul_inv_cancel_left (v i ^ (1 : ℤ)) (g * v j * g⁻¹),
-        CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_of_central_left hzi,
-        CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_of_central_right _ hzj,
+        uc22p22j_comm_mul_central hzi,
+        commutatorElement_mul_of_central_right _ hzj,
         zpow_one, zpow_one, ← commutatorElement_inv, zpow_neg_one]
   have hind' : iSupIndep fun i => zpowers (π (v i)) := by
     simpa only [hvc] using hind

@@ -367,25 +367,10 @@ private theorem lup10cg_closure_eq_submonoid {H : Type*} [Group H] {S : Set H}
     | inv a _ iha => exact hinv a iha
   · exact Submonoid.closure_le.mpr (fun s hs => Subgroup.subset_closure hs)
 
-private theorem lup10cg_gen_index {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
-    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (he0 : M.a = e 0) {k : M.ι} (hk : k ≠ M.a) :
-    ∃ i : Fin 4, k = e (lup10ab_tau i.castSucc) := by
-  obtain ⟨j, rfl⟩ : ∃ j : Fin 5, e j = k := ⟨e.symm k, e.apply_symm_apply k⟩
-  have hj0 : j ≠ 0 := fun h => hk (by rw [h, he0])
-  fin_cases j
-  · exact absurd rfl hj0
-  · exact ⟨3, congrArg e (by decide)⟩
-  · exact ⟨1, congrArg e (by decide)⟩
-  · exact ⟨0, congrArg e (by decide)⟩
-  · exact ⟨2, congrArg e (by decide)⟩
-
-private theorem lup10cg_tau_ne_zero : ∀ j : Fin 4, lup10ab_tau j.castSucc ≠ 0 := by
-  decide +kernel
-
 theorem lup10c_card_automizer {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
     {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hbas : M.toLin.Basis) :
     Nat.card (ggAutomizer L Bs) = 192 := by
   classical
@@ -418,11 +403,11 @@ theorem lup10c_card_automizer {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
   have hgen_mat : ∀ j : Fin 5, matHom (M.simple (e (lup10ab_tau j))) = lup10fa_s j := by
     intro j
     show LinearMap.toMatrix' (F (M.simple (e (lup10ab_tau j)))) = lup10fa_s j
-    rw [← LinearMap.toMatrix'_toLin' (lup10fa_s j)]
+    rw [← Matrix.toMatrix'_mulVecLin (lup10fa_s j)]
     congr 1
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply]
     simp only [F, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     simpa using hκs j (κ.symm v)
   have hgen_sq : ∀ s ∈ M.simple '' {k : M.ι | k ≠ M.a}, s * s = 1 := by
@@ -453,7 +438,7 @@ theorem lup10c_card_automizer {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
           refine ⟨M.simple (e (lup10ab_tau i.castSucc)), ?_, ?_⟩
           · apply Submonoid.subset_closure
             exact ⟨e (lup10ab_tau i.castSucc),
-              fun h => lup10cg_tau_ne_zero i (e.injective (h.trans he0)), rfl⟩
+              fun h => lup10aj_tau_ne_zero i (e.injective (h.trans he0)), rfl⟩
           · rw [hgen_mat i.castSucc]
             rfl
       | one => exact ⟨1, Submonoid.one_mem _, map_one matHom⟩
@@ -503,13 +488,13 @@ theorem lup10c_center_coprime {G : Type} [Group G] [Finite G] {B Bs : Subgroup G
   have hx1 : x ≠ 1 := hSs.2.2.1
   have hxord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hS.1.2.2.1.1
   have hZ3 : 3 ∣ Nat.card ↥(Subgroup.center ↥L) := by
     have hdvd : Nat.card ↥(Subgroup.zpowers g) ∣ Nat.card ↥(Subgroup.center ↥L) :=
       Subgroup.card_dvd_of_le (Subgroup.zpowers_le.mpr hg)
     rw [Nat.card_zpowers] at hdvd
     exact h3dvd.trans hdvd
-  have hBsP : IsPGroup 3 ↥Bs := isPGroup_of_isElemAbelian hBsE
+  have hBsP : IsPGroup 3 ↥Bs := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBsE
   let : MulDistribMulAction ↥Bs ↥(Subgroup.center ↥L) :=
     MulDistribMulAction.compHom (↥(Subgroup.center ↥L))
       ((MulAut.characteristic (Subgroup.center ↥L)).comp (ggGamma L hBsN))
@@ -636,7 +621,7 @@ theorem lup10c_torusAutCard {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} 
     have hZ' : ∀ g ∈ Subgroup.center ↥L, Nat.Coprime 3 (orderOf g) :=
       lup10c_center_coprime hS hxL M
     obtain ⟨hsup, -, -, -, hcard47⟩ := ggLemma47c hBsE hstar hZ' hInn
-    have hAb : IsElemAbelian 3 (Bs ⊓ L) := TableB.isElemAbelian_mono hBsE inf_le_left
+    have hAb : IsElemAbelian 3 (Bs ⊓ L) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBsE inf_le_left
     have hcardinn := ggAutomizer_card_eq_inn (X := L) (BX := Bs ⊓ L) inf_le_right hAb hZ'
     have hkey : ∀ (k : G) (hkB : k ∈ Bs) (hkL : k ∈ L),
         ggGamma L hBsN ⟨k, hkB⟩ = MulAut.conj (⟨k, hkL⟩ : ↥L) := by

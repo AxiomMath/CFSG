@@ -2,7 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4C1Chain
 public import CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
-public import Certificates.Certificate330375
+import Certificates.Kernel.W4C1.Final
+public import CFSG.GF2Type.Smith1979.W4C1Check
 
 public section
 
@@ -166,7 +167,7 @@ theorem chainOK_apply (hch : chainOK = true) {cz cx cy : List ℕ} (hcz : cz ∈
 theorem exists_w :
     ∃ hP : syP.all pairCheck = true, Nat.card (Sy hP) = 512 ∧
       ∃ w : Sy hP, w ≠ 1 ∧ ∀ z x y : Sy hP, Chain z x y → w ∈ T8 z x y := by
-  obtain ⟨hP, hok, hw2, hw1, hch⟩ := chk_parts Certificates.certificate330375
+  obtain ⟨hP, hok, hw2, hw1, hch⟩ := chk_parts KD.W4C1.chk330375_ok
   refine ⟨hP, card_Sy hP hok, ?_⟩
   have hw2' : w2C ∈ syT.toList := by
     simpa using hw2

@@ -31,22 +31,6 @@ open CFSG.Open CFSG.Semidihedral CFSG.Semidihedral.ActualSimpleLayerLocalPackage
 @[expose] def FrontierStatement : Prop :=
   ∀ (G : Type) [Group G] [Finite G], FrontierAt G
 
-theorem odd_normal_eq_bot_of_simple {A : Type} [Group A] [Finite A] [IsSimpleGroup A]
-    (k : ℕ) (hk : 4 ≤ k) (S : Sylow 2 A) (f : SemidihedralGroup k ≃* S) :
-    ∀ K : Subgroup A, K.Normal → Odd (Nat.card K) → K = ⊥ := by
-  intro K hK hKodd
-  rcases hK.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hz : orderOf (f (z k)) = 2 := by
-      rw [MulEquiv.orderOf_eq]
-      exact CFSG.Semidihedral.orderOf_z k (by omega)
-    have h2 : 2 ∣ Nat.card A := by
-      rw [← hz, ← Subgroup.orderOf_coe]
-      exact orderOf_dvd_natCard _
-    rw [h, Subgroup.card_top] at hKodd
-    exact (Nat.not_even_iff_odd.mpr hKodd) (even_iff_two_dvd.mpr h2)
-
 theorem smaller_simple_model_of_frontierAt
     {A : Type} [Group A] [Finite A] [IsSimpleGroup A]
     (hnonab : ∃ a b : A, a * b ≠ b * a) (k : ℕ) (hk : 4 ≤ k) (S : Sylow 2 A)
@@ -55,7 +39,7 @@ theorem smaller_simple_model_of_frontierAt
   obtain ⟨f⟩ := hS
   have hA : ∀ V : Subgroup A, V.index ≠ 2 :=
     CFSG.Semidihedral.Principal.index_ne_two_of_isSimpleGroup hnonab
-  have hodd := odd_normal_eq_bot_of_simple k hk S f
+  have hodd := QuasithinUnique.i43_odd_normal_eq_bot k hk S f
   have ht : orderOf (CentralizerResidual.centeredInvolution k S f) = 2 := by
     rw [← CentralizerResidual.centralInvolution_order k hk S f, Subgroup.orderOf_mk]
     rfl

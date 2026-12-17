@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTwoSig
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeAlt6B
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeAlt6C
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 
 public section
 
@@ -30,7 +31,7 @@ theorem s168e3_two_alt6_kbar_or_aut {D : Data G} {V₀ V L : Subgroup G}
   obtain ⟨t, htX, ht2, ht1, htrk⟩ :=
     s16e_two_involution_star D c.std.hx c.std.h61 c.std.h127 c.std.h1214 hV c.setting c.conc
   have hHX := s16e_two_lStar_le D c.setting.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D c.std.h1217 c.setting.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D c.std.h1217 c.setting.hyp151 hV
   have hA' : UC22.IsAlt ↥(lStar D.M V₀ V hV L) 6 := ⟨e.trans hA.some⟩
   have hsig := s168e3_two_alt6_sig c hs hA hsum
   have h3 : 3 ∈ D.sig := by rw [hsig]; exact Set.mem_singleton 3

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStructSOnePrimeRootBasic
 public import CFSG.LieType.ChevTwo.LayeredOps
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -63,7 +64,7 @@ section Reductions
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem pCore_subgroupOf_eq_of_normal {W : Type} [Group W] {N V : Subgroup W}
+public theorem pCore_subgroupOf_eq_of_normal {W : Type} [Group W] {N V : Subgroup W}
     (_hNV : N ≤ V) (hNVn : (N.subgroupOf V).Normal) :
     CFSG.Open.pCore 2 ↥(N.subgroupOf V) =
       (CFSG.Open.pCore 2 ↥V).subgroupOf (N.subgroupOf V) := by
@@ -418,7 +419,7 @@ theorem ggRootInvolCentTypedInput_of_tags
     rw [hrange']
     change Subgroup.centralizer (Set.univ : Set ↥G₀) = ⊥
     rw [Subgroup.centralizer_univ,
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm
+      sd_center_eq_bot_of_simple
         hG₀ hnc]
   have hrG₀ : r ∈ G₀ := by
     obtain ⟨-, γ, hγ, u, hu⟩ := hroot'
@@ -526,13 +527,13 @@ theorem largeEvenMarking_of_isChevSimple {G : Type} [Group G] [Finite G]
     (hchev : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple 2 G) :
     LargeEvenMarking G (fun _ _ _ _ _ _ => True) := by
   have hcenter : Subgroup.center G = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm
+    sd_center_eq_bot_of_simple
       hsimp hnc
   let e : (G ⧸ Subgroup.center G) ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
   have hsimpZ : IsSimpleGroup (G ⧸ Subgroup.center G) := e.isSimpleGroup
   have hcoreZ : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple 2 (G ⧸ Subgroup.center G) :=
-    CFSG.LieType.ChevTwo.isChevSimple_of_mulEquiv e hchev
+    LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv e hchev
   exact CFSG.StandardType.ChevTwo.ys08_holds_legacy G ⟨hperf, hsimpZ⟩ hcoreZ
 
 theorem ggStructSOnePrimeRoot_of_ggRootInvolCentTyped

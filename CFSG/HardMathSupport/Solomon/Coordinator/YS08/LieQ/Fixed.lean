@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Datum
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Tag
 public import CFSG.LieType.Chevalley.GraphFixedParabolicSelfCentralizing
 public import CFSG.LieType.Chevalley.GraphFixedParabolicNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +34,7 @@ theorem normalizer_radFix (J : Set (Fin t.foldedTag.rank)) :
     Subgroup.normalizer ((radFix t K σ J : Subgroup ↥(graphFixedRootGroup t K σ.toRingHom)) :
       Set ↥(graphFixedRootGroup t K σ.toRingHom)) = parFix t K σ J := by
   ext x
-  rw [radFix, mem_normalizer_subgroupOf_iff
+  rw [radFix, mem_normalizer_subgroupOf_iff_coe_mem
     (graphFixedParabolicRadical_le_graphFixedRootGroup t K σ.toRingHom J) x, parFix,
     Subgroup.mem_subgroupOf]
   have h := diagram_fixed_parabolic_root_radical_normalizers t K σ J
@@ -90,7 +91,7 @@ theorem exists_std_position_fixed [Finite K] [CharP K 2] (hσ : σ ^ t.order = 1
     (normalizer_radFix J).ge
   have hN : ∀ x ∈ Subgroup.normalizer (R : Set ↥(graphFixedRootGroup t K σ.toRingHom)),
       (⟨g, hg⟩ : ↥(graphFixedRootGroup t K σ.toRingHom))⁻¹ * x * ⟨g, hg⟩ ∈ parFix t K σ J :=
-    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype' hx))
+    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ R, (⟨g, hg⟩ : ↥(graphFixedRootGroup t K σ.toRingHom))⁻¹ * q * ⟨g, hg⟩ ∈
       radFix t K σ J := fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)
   obtain ⟨hQ', hNQ⟩ := std_position (⟨g, hg⟩ : ↥(graphFixedRootGroup t K σ.toRingHom)) hc

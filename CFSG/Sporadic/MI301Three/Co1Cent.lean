@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420SuzCo1Centre
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeALeech
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301LayerQuot
 public import CFSG.Sporadic.MI301.LayerQuot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,34 +14,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Sporadic.Co1Schreier CFSG.Spor
   CFSG.HardMathSupport.Dickson.I271 CFSG.HardMathSupport.Dickson.I271.TabCo1
   CFSG.LieType.Multipliers.U43
 open scoped commutatorElement
-
-private theorem commutator_le_of_card_le_two_mul {G : Type} [Group G] [Finite G]
-    {H J : Subgroup G} (hJH : J ≤ H) (hcard : Nat.card ↥H ≤ 2 * Nat.card ↥J) : ⁅H, H⁆ ≤ J := by
-  set J' : Subgroup ↥H := J.subgroupOf H
-  have hJ' : Nat.card ↥J' = Nat.card ↥J :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJH).toEquiv
-  have hidx := J'.card_mul_index
-  rw [hJ'] at hidx
-  have hle : J'.index ≤ 2 := by
-    refine Nat.le_of_mul_le_mul_left ?_ (Nat.card_pos (α := ↥J))
-    rw [hidx]
-    linarith
-  have hne : J'.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  set a : ↥H := ⟨g₁, h₁⟩
-  set b : ↥H := ⟨g₂, h₂⟩
-  have key : ⁅a, b⁆ ∈ J' := by
-    obtain hI | hI : J'.index = 1 ∨ J'.index = 2 := by omega
-    · rw [Subgroup.index_eq_one.1 hI]
-      exact Subgroup.mem_top _
-    · have h2 : ∀ c d : ↥H, c * d ∈ J' ↔ (c ∈ J' ↔ d ∈ J') := fun c d =>
-        Subgroup.mul_mem_iff_of_index_two hI
-      have hab : ⁅a, b⁆ = a * b * (a⁻¹ * b⁻¹) := by
-        rw [commutatorElement_def]
-        group
-      rw [hab, h2, h2, h2, inv_mem_iff, inv_mem_iff]
-  exact (Subgroup.mem_subgroupOf).1 key
 
 section Model
 
@@ -75,9 +48,9 @@ private theorem exists_centralizer_equiv {y : CFSG.Blueprint.NativeSporadic.Co1}
   have hwx : MulAut.conj (v * u) x = y := by
     rw [MulAut.conj_apply, ← hv, hu]
     group
-  have h1 := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton (MulAut.conj (v * u)) x
+  have h1 := lmap_centralizer (MulAut.conj (v * u)) x
   rw [hwx] at h1
-  have h3 := CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' GA (co1MatEquiv x)
+  have h3 := map_centralizer_subtype' GA (co1MatEquiv x)
   obtain ⟨e₂⟩ := nonempty_centralizer_co1MatEquiv x
   exact ⟨co1MatEquiv x, hx, ⟨(((MulAut.conj (v * u)).subgroupMap _).trans
     (MulEquiv.subgroupCongr h1)).symm.trans (e₂.trans
@@ -105,9 +78,9 @@ theorem exists_layer_centralizer_of_isConj_c0 {y : CFSG.Blueprint.NativeSporadic
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J),
       Nat.card_congr eJ.toEquiv, card_X₀, hZ9]
   have hHcard : Nat.card ↥H ≤ 58786560 := by
-    rw [hH, ← card_centralizer_GA_eq_inf GA g]
+    rw [hH, ← card_centralizer_sub GA g]
     exact card_cent_threeB_le g hx
-  have hc : ⁅H, H⁆ ≤ J := commutator_le_of_card_le_two_mul hJH (by rw [hJcard]; omega)
+  have hc : ⁅H, H⁆ ≤ J := commutator_le_of_card hJH (by rw [hJcard]; omega)
   have hSn : (J.subgroupOf H).Normal :=
     ⟨fun l hl c => (Subgroup.mem_subgroupOf).2 (hJn c c.2 l ((Subgroup.mem_subgroupOf).1 hl))⟩
   have hL : GLAPLayer 3 H = J :=

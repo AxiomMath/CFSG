@@ -52,7 +52,7 @@ theorem commutator_le_pCoreOf_of_eq_sup {X Y R : Subgroup G} (hXY : X ≤ Y)
     have hD2 : IsPGroup 2 ↥((R ⊓ Y) ⊔ P) :=
       IsPGroup.to_sup_of_normal_right' (hR2.to_le inf_le_left) hP2 (inf_le_right.trans hYP)
     have hXD : X ≤ Subgroup.normalizer (((R ⊓ Y) ⊔ P : Subgroup G) : Set G) :=
-      le_normalizer_sup (Late.le_normalizer_inf hXR (hXY.trans Subgroup.le_normalizer))
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXR (hXY.trans Subgroup.le_normalizer))
         (hXY.trans hYP)
     have hPD : P ≤ Subgroup.normalizer (((R ⊓ Y) ⊔ P : Subgroup G) : Set G) :=
       (le_sup_right : P ≤ (R ⊓ Y) ⊔ P).trans Subgroup.le_normalizer

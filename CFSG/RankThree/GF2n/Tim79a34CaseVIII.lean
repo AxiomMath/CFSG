@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34C8Base
 public import CFSG.RankThree.GF2n.Tim79a34StrothCasesB
 public import CFSG.RankThree.GF2n.Tim79a34C8Group
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -32,7 +36,7 @@ theorem c8_theta_dichotomy (h11a : Lemma11aStatement) (cfg : QPCfg M V Q P H Φ 
   have hn : 3 ≤ n := cfg.three
   have hWP : ∀ u, CaseM.spForm a u = 0 → c8W ψ u ∈ P := fun u hu =>
     ((c8_h11a h11a cfg).1 u).mpr hu
-  refine c8_schur hn c8_card_two cfg.ne (fun u => c8R cfg b ρ (c8W ψ u)) ?_ ?_ ?_ ?_
+  refine c8_schur hn card_galoisField_two_one cfg.ne (fun u => c8R cfg b ρ (c8W ψ u)) ?_ ?_ ?_ ?_
   · intro u hu
     exact c8R_perp h11a cfg hb (hρP _ (hWP u hu))
   · intro u u' hu hu'
@@ -161,7 +165,7 @@ theorem c8_case1 (h11a : Lemma11aStatement) (cfg : QPCfg M V Q P H Φ ψ a T)
       have h3 : u + d • a = c • a := hdvec.symm.trans hvec
       linear_combination (norm := module) h3
     have hyW : (y : G) ∈ wOf V H := by
-      have hcd : c - d = 0 ∨ c - d = 1 := c8_zero_or_one c8_card_two (c - d)
+      have hcd : c - d = 0 ∨ c - d = 1 := c8_zero_or_one card_galoisField_two_one (c - d)
       rcases hcd with h0 | h1
       · have : (y : G) = 1 := by
           rw [← hfy, hu_eq, h0, zero_smul, c8W_zero]
@@ -279,7 +283,7 @@ theorem c8_case1 (h11a : Lemma11aStatement) (cfg : QPCfg M V Q P H Φ ψ a T)
     refine (hS_mem _).mpr ⟨w, ?_, rfl⟩
     rw [hwG, ← hfy, ← e]
     exact (hFρ _).mpr ⟨_, hf₂, rfl⟩
-  exact c8_noInvComp cfg.three c8_card_two cfg.ne cfg.trans hSsp hsup hinf hinv
+  exact c8_noInvComp cfg.three card_galoisField_two_one cfg.ne cfg.trans hSsp hsup hinf hinv
 
 
 theorem c8_VF_comm (cfg : QPCfg M V Q P H Φ ψ a T) :
@@ -289,7 +293,7 @@ theorem c8_VF_comm (cfg : QPCfg M V Q P H Φ ψ a T) :
 theorem c8Kvec_VF (h11a : Lemma11aStatement) (cfg : QPCfg M V Q P H Φ ψ a T)
     {b : Fin n ⊕ Fin n → GaloisField 2 1} (hb : CaseM.spForm a b = 1) {y : G}
     (hy : y ∈ V ⊔ (P ⊓ wOf V H)) : ∃ c : GaloisField 2 1, c8Kvec cfg b y = c • a := by
-  obtain ⟨v, hv, f, hf, rfl⟩ := exists_mul_of_mem_sup (c8_VF_comm cfg) hy
+  obtain ⟨v, hv, f, hf, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (c8_VF_comm cfg) hy
   have hvP : v ∈ P := cfg.hyp.setup.mc.toMinCex.V_le_P hv
   have hfP : f ∈ P := (Subgroup.mem_inf.mp hf).1
   obtain ⟨c₁, hc₁⟩ := c8Kvec_mul h11a cfg hb hvP hfP
@@ -400,7 +404,7 @@ theorem c8_case2 (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     exact Subgroup.mul_mem_sup hv hf'
   have h2b : ∀ y ∈ V ⊔ (P ⊓ wOf V H), ρ * y * ρ⁻¹ ∈ V ⊔ (P ⊓ wOf V H) := by
     intro y hy
-    obtain ⟨v, hv, f, hf, rfl⟩ := exists_mul_of_mem_sup (c8_VF_comm cfg) hy
+    obtain ⟨v, hv, f, hf, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (c8_VF_comm cfg) hy
     have e : ρ * (v * f) * ρ⁻¹ = v * (ρ * f * ρ⁻¹) := by
       have := hρV v hv
       calc ρ * (v * f) * ρ⁻¹ = (ρ * v * ρ⁻¹) * (ρ * f * ρ⁻¹) := by group
@@ -433,7 +437,7 @@ theorem c8_case2 (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     c8Kvec_perp cfg hb (c8E_mem_spRad h11a cfg hp).1
   have hdich : (∀ u, CaseM.spForm a u = 0 → C8Cong a (c8R cfg b ρ (π u)) 0) ∨
       (∀ u, CaseM.spForm a u = 0 → C8Cong a (c8R cfg b ρ (π u)) u) := by
-    refine c8_schur hn c8_card_two cfg.ne (fun u => c8R cfg b ρ (π u)) ?_ ?_ ?_ ?_
+    refine c8_schur hn card_galoisField_two_one cfg.ne (fun u => c8R cfg b ρ (π u)) ?_ ?_ ?_ ?_
     · intro u hu
       exact c8R_perp h11a cfg hb (hρP _ (hπ u hu).1)
     · intro u u' hu hu'
@@ -533,8 +537,8 @@ theorem c8_case2 (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     have hVP : ∀ v ∈ V, v ∈ P := fun v hv => hc.V_le_P hv
     have hNab : ∀ x ∈ V ⊔ (P ⊓ wOf V H), ∀ y ∈ V ⊔ (P ⊓ wOf V H), x * y = y * x := by
       intro x hx y hy
-      obtain ⟨v₁, hv₁, f₁, hf₁, rfl⟩ := exists_mul_of_mem_sup (c8_VF_comm cfg) hx
-      obtain ⟨v₂, hv₂, f₂, hf₂, rfl⟩ := exists_mul_of_mem_sup (c8_VF_comm cfg) hy
+      obtain ⟨v₁, hv₁, f₁, hf₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (c8_VF_comm cfg) hx
+      obtain ⟨v₂, hv₂, f₂, hf₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (c8_VF_comm cfg) hy
       have c11 : Commute v₁ v₂ := (hZP v₁ hv₁ v₂ (hVP v₂ hv₂) : v₁ * v₂ = v₂ * v₁)
       have c12 : Commute v₁ f₂ := (hZP v₁ hv₁ f₂ (Subgroup.mem_inf.mp hf₂).1 : _)
       have c21 : Commute f₁ v₂ := ((hZP v₂ hv₂ f₁ (Subgroup.mem_inf.mp hf₁).1 : _)).symm
@@ -542,7 +546,7 @@ theorem c8_case2 (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
       exact ((c11.mul_right c12).mul_left (c21.mul_right c22))
     have hNsq : ∀ x ∈ V ⊔ (P ⊓ wOf V H), x * x = 1 := by
       intro x hx
-      obtain ⟨v, hv, f, hf, rfl⟩ := exists_mul_of_mem_sup (c8_VF_comm cfg) hx
+      obtain ⟨v, hv, f, hf, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (c8_VF_comm cfg) hx
       have hvf : f * v = v * f := (c8_VF_comm cfg v hv f hf).symm
       have hv2 : v * v = 1 := by
         have := hc.elemAb.2 v hv
@@ -573,7 +577,7 @@ theorem c8_noRho (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
       ∀ y ∈ xOf V H ⊓ Subgroup.centralizer ({c8W ψ a} : Set G),
       ρ * ⁅x, y⁆ * ρ⁻¹ * ⁅x, y⁆⁻¹ ∈ Q) : False := by
   have hc : MinCex M V Q P H := cfg.hyp.setup.mc.toMinCex
-  have hQP : Q = P := c8_Q_eq_P cfg
+  have hQP : Q = P := sh_Q_eq_P cfg
   rw [hQP] at hρQ hcomm
   have hρP : ∀ p ∈ P, ρ * p * ρ⁻¹ ∈ P := fun p hp =>
     (Subgroup.mem_normalizer_iff.mp (hc.M_le_normalizer_P hρM) p).mp hp

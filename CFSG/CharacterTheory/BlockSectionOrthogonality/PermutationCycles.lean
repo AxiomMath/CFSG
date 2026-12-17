@@ -34,11 +34,11 @@ theorem primaryPart_period_divisible {index : Type*} [Fintype index]
   have hPeriodCoprime : period.Coprime (orderOf primary) := by
     rw [hOrder]
     exact ((hprime.coprime_iff_not_dvd.mpr hNotDivides).symm).pow_right power
-  have hSupport := Equiv.Perm.support_pow_coprime hPeriodCoprime
-  have hPrimarySupport : index ∈ primary.support := by
+  have hSupport := Equiv.Perm.supportFinset_pow_coprime hPeriodCoprime
+  have hPrimarySupport : index ∈ primary.supportFinset := by
     simpa using hNoFixed index
   rw [← hSupport] at hPrimarySupport
-  exact (Equiv.Perm.mem_support.mp hPrimarySupport) hPrimaryFixed
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hPrimarySupport) hPrimaryFixed
 
 noncomputable def cycleRepresentative {index : Type*} (permutation : Equiv.Perm index)
     (point : index) : index :=

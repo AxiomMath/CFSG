@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSwap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerDetect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,7 +27,7 @@ theorem bestOffender_invariance_of_normal (hAel : CFSG.IsElementaryAbelian 2 A)
   have hmove : ¬ I.map (ρ a : V →ₗ[k] V) ≤ I := fun h => hcon fun u hu => h ⟨u, hu, rfl⟩
   have hS := isSwap_bar ρ H A hAel hHA ha hq hI hmove
   obtain ⟨hWA, hWc⟩ := swap_invariant ρ H A hAel hHA ha hq hI hmove
-  have hI₂ : IsGoodModule ρ H (I.map (ρ a : V →ₗ[k] V)) := hI.map (mem_normalizer_of_normal H a)
+  have hI₂ : IsGoodModule ρ H (I.map (ρ a : V →ₗ[k] V)) := hI.map (Quasithin.A10.mem_normalizer_of_normal H a)
   have hWH : Offender.IsInvariant ρ H (I ⊔ I.map (ρ a : V →ₗ[k] V)) :=
     isInvariant_sup' hI.inv hI₂.inv
   set S : Submodule k (V ⧸ fixSub ρ H) := I.map (bar ρ H) with hSdef
@@ -38,7 +40,7 @@ theorem bestOffender_invariance_of_normal (hAel : CFSG.IsElementaryAbelian 2 A)
     natCard_map_mkQ_mul_natCard_inf (fixSub ρ H) W
   have hmaxA : ∀ B : Subgroup ↥A, weight (ρ.comp A.subtype) B ≤ weight (ρ.comp A.subtype) ⊤ := by
     intro B
-    rw [weight_comp_subtype, weight_comp_subtype, map_subtype_top]
+    rw [weight_comp_subtype, weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact hmax _ (Subgroup.map_subtype_le B)
   have hidx : Nat.card ↥W ≤ (centSub (ρ.comp A.subtype) W).index * Nat.card ↥(W ⊓ fixSub ρ A) := by
     have h := restrict_ineq_weak (ρ.comp A.subtype) W hmaxA
@@ -46,7 +48,7 @@ theorem bestOffender_invariance_of_normal (hAel : CFSG.IsElementaryAbelian 2 A)
     rw [Subgroup.relIndex_self, one_mul] at h
     have hWC : W ⊓ fixSub (ρ.comp A.subtype) (centSub (ρ.comp A.subtype) W) = W :=
       inf_eq_left.2 fun w hw b hb => hb w hw
-    rw [hWC, fixSub_comp_subtype, map_subtype_top] at h
+    rw [hWC, fixSub_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at h
     exact h
   have hF : Nat.card ↥(W ⊓ fixSub ρ A) ≤ Nat.card ↥(W ⊓ fixSub ρ H) * Nat.card ↥S := by
     have hFbar : (W ⊓ fixSub ρ A).map (bar ρ H) ≤ swapD (barHom ρ H) a S := by
@@ -96,7 +98,7 @@ theorem bestOffender_invariance_of_normal (hAel : CFSG.IsElementaryAbelian 2 A)
       intro w hw
       rw [← bar_eq_zero_iff ρ H, map_sub, ← barHom_bar,
         hfix _ (by rw [← hWbar]; exact ⟨w, hw, rfl⟩), sub_self]
-    have hdet := detect_of_trivial_mod ρ H A (fun x _ => mem_normalizer_of_normal H x) hno hch W
+    have hdet := detect_of_trivial_mod ρ H A (fun x _ => Quasithin.A10.mem_normalizer_of_normal H x) hno hch W
       hWH hWA hWc hbA' htriv
     have hbC : bA ∈ C := by
       rw [hCdef, mem_centSub]
@@ -111,13 +113,6 @@ theorem bestOffender_invariance_of_normal (hAel : CFSG.IsElementaryAbelian 2 A)
   exact hS.false_of_many hinvA g hgA hfree (by rw [hcardι]; exact hle)
 
 end Normal
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : CFSG.IsElementaryAbelian p G') : CFSG.IsElementaryAbelian p G where
-  toIsMulCommutative := ⟨⟨fun a b => e.injective (by
-    rw [map_mul, map_mul]; exact h.toIsMulCommutative.is_comm.comm _ _)⟩⟩
-  exponent_dvd_p :=
-    (Monoid.exponent_dvd_of_monoidHom e.toMonoidHom e.injective).trans h.exponent_dvd_p
 
 section General
 
@@ -176,7 +171,7 @@ theorem bestOffender_invariance (hAn : A ≤ Subgroup.normalizer (H : Set X))
     apply Subgroup.map_injective N.subtype_injective
     rw [Subgroup.map_commutator, hAmap, hHmap, hHA]
   have hAel' : CFSG.IsElementaryAbelian 2 ↥(A.subgroupOf N) :=
-    isElementaryAbelian_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAN) hAel
+    Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (Subgroup.subgroupOfEquivOfLe hAN) hAel
   have hno' : NoPQuotient 2 ↥(H.subgroupOf N) :=
     noPQuotient_of_surjective (Subgroup.subgroupOfEquivOfLe hHN).symm.toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hHN).symm.surjective hno
@@ -202,7 +197,7 @@ theorem bestOffender_invariance_strict (hAn : A ≤ Subgroup.normalizer (H : Set
     rw [this, map_one]; exact hu
   · have hnt : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).2 hA1
     have hoff : Nat.card V ≤ weight (ρ.comp A.subtype) ⊤ := by
-      rw [weight_comp_subtype, map_subtype_top, ← weight_bot ρ]
+      rw [weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq, ← weight_bot ρ]
       exact hmax ⊥ bot_le
     have hab : ∀ x y : ↥A, x * y = y * x := fun x y =>
       hAel.toIsMulCommutative.is_comm.comm x y
@@ -219,10 +214,10 @@ theorem bestOffender_invariance_strict (hAn : A ≤ Subgroup.normalizer (H : Set
         exact hBbot
       have h2 : B.map A.subtype < A :=
         ((Subgroup.map_lt_map_iff_of_injective A.subtype_injective).2 hlt).trans_eq
-          (map_subtype_top A)
+          (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq A)
       have h3 := hstrict _ h1 h2
       have hw : weight (ρ.comp A.subtype) ⊤ = weight ρ A := by
-        rw [weight_comp_subtype, map_subtype_top]
+        rw [weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
       rw [← weight_comp_subtype, ← hw] at h3
       exact absurd hwB (not_le.2 h3)
     subst hBtop

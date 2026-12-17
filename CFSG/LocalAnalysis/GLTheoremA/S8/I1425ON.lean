@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S8.I1425ONNative
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.A6Leaf
 public import CFSG.HardMathSupport.Solomon.Coordinator.GapFinalSetup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +38,7 @@ theorem unique_component_centralizer_ON {d : Y} (hd : orderOf d = 3) :
     exact ⟨⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹, hn.conj_mem x hx ⟨g, hg⟩, rfl⟩
   have hAq : CFSG.Open.IsQuasisimple ↥A := isQuasisimple_of_equiv_alt6 eA
   have hpA : 3 ∣ Nat.card ↥A := by
-    rw [Nat.card_congr eA.toEquiv]; exact three_dvd_card_alt6
+    rw [Nat.card_congr eA.toEquiv]; exact three_dvd_card_alternatingGroup_six
   have hcent : IsPGroup 3 ↥(C ⊓ Subgroup.centralizer (A : Set Y)) := by
     have hle : C ⊓ Subgroup.centralizer (A : Set Y) ≤ centerIn C := by
       rintro z ⟨hzC, hzA⟩
@@ -71,12 +73,6 @@ variable {G : Type} [Group G] [Finite G]
 
 
 
-
-theorem catalogIs_isA6_of_equiv {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 6)) :
-    catalogIs S isA6 := by
-  have h6 : 5 ≤ 6 := by norm_num
-  refine ⟨TauCeti.CFSGIndex.alternating 6 h6, Or.inl rfl, ⟨?_⟩⟩
-  exact e.trans (MulEquiv.refl _)
 
 theorem barX_inf_centralizer {L A : Subgroup G} (hAL : A ≤ L) (hA : IsPGroup 3 A) :
     barX 3 L (L ⊓ Subgroup.centralizer (A : Set G)) =
@@ -123,7 +119,7 @@ theorem uniqA6_of_quot {L A : Subgroup G} (hAL : A ≤ L) (hA : IsPGroup 3 A)
     CFSG.HardMathSupport.Solomon.Coordinator.exists_glaPComponent_lift hHL hJ'
   have eQ : PQuot 3 J ≃* alternatingGroup (Fin 6) := eJ.trans (barOfEquivAlt6 eJ')
   have hZ : Subgroup.center (PQuot 3 J) = ⊥ := by
-    rw [← Subgroup.map_center_eq eQ.symm, alt6_center_eq_bot, Subgroup.map_bot]
+    rw [← Subgroup.map_center_eq eQ.symm, center_alternatingGroup_six, Subgroup.map_bot]
   set π := QuotientGroup.mk' (GLAPPrimeCore 3 ↥L)
   have hker : ∀ S : Subgroup ↥L, Nat.Coprime 3 (Nat.card ↥(S ⊓ π.ker)) := by
     intro S
@@ -134,7 +130,7 @@ theorem uniqA6_of_quot {L A : Subgroup G} (hAL : A ≤ L) (hA : IsPGroup 3 A)
       (CFSG.HardMathSupport.Solomon.LocalBalance.coprime_card_gLAPPrimeCore_aux 3 ↥L)
   have hbar : ∀ K : Subgroup G, GLAPComponent 3 H K → barX 3 L K = J' := fun K hK =>
     huniq _ (glaPComponent_map hp π (hker _) (glaPComponent_subgroupOf hp hHL hK))
-  refine ⟨J, hJ, fun J₂ hJ₂ => ?_, ⟨catalogIs_isA6_of_equiv
+  refine ⟨J, hJ, fun J₂ hJ₂ => ?_, ⟨Sporadic.Co2I301.catalogIs_isA6
     (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eQ), ?_⟩, ?_⟩
   ·
     have h1 := glaPComponent_subgroupOf hp hHL hJ
@@ -158,16 +154,6 @@ theorem uniqA6_of_quot {L A : Subgroup G} (hAL : A ≤ L) (hA : IsPGroup 3 A)
 
 
 
-
-theorem centralizer_zpowers_eq_singleton {Q : Type*} [Group Q] (g : Q) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup Q) : Set Q) =
-      Subgroup.centralizer ({g} : Set Q) := by
-  apply le_antisymm
-  · exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers g))
-  · intro c hc
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨n, rfl⟩
-    exact (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp hc).symm n).eq
 
 
 theorem i1425At_holds
@@ -238,7 +224,7 @@ theorem i1425At_holds
       rfl⟩
     have hzL : Subgroup.zpowers d ≤ L := Subgroup.zpowers_le.mpr hdL
     have hcx : L ⊓ cx d = L ⊓ Subgroup.centralizer ((Subgroup.zpowers d : Subgroup G) : Set G) := by
-      rw [cx, centralizer_zpowers_eq_singleton]
+      rw [cx, centralizer_zpowers_om]
     rw [hcx]
     refine uniqA6_of_quot hzL hzp ?_
     set y : ↥L := ⟨d, hdL⟩
@@ -249,7 +235,7 @@ theorem i1425At_holds
         rw [MonoidHom.map_zpowers, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hzL]
         rfl
       rw [this, MonoidHom.map_zpowers]
-    rw [hbz, centralizer_zpowers_eq_singleton]
+    rw [hbz, centralizer_zpowers_om]
     have hy1 : π y ≠ 1 := by
       intro h
       apply hd1

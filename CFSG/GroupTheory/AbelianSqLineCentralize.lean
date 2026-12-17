@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergBSFixedPointFree
 import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -128,7 +129,7 @@ theorem le_centralizer_of_normalizes_line {p q : ℕ} [Fact p.Prime] [Fact q.Pri
   have hdisplacement : ∀ e : ↥P, e⁻¹ * φ e ∈ U.subgroupOf P := fun e =>
     hdisp ⟨x, hxX⟩ e
   have hφone : φ = 1 :=
-    CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+    eq_one_of_fixed_displacement
       (U.subgroupOf P) φ (orderOf (⟨x, hxX⟩ : X)) hφpow hcop hfixφ hdisplacement
   have hφd : ((φ ⟨d, hdP⟩ : ↥P) : G) = d := by
     have h1 := congrArg (fun f : MulAut ↥P => ((f ⟨d, hdP⟩ : ↥P) : G)) hφone

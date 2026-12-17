@@ -4,7 +4,6 @@ public import Certificates.Data.Kernel.ConjOrb
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.PackWord
-public import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -13,8 +12,6 @@ namespace CFSG.KC.ConjOrb
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.RankThree.Native CFSG.Monster.B.Fischer CFSG.KC.Bfs CFSG.KC.BfsPin
 open CFSG.KLie.CT (fget)
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem headK_spec {n w ng : Nat} {G GI : Nat → Nat} (h : headK n w ng G GI = true) :
     szOK n w = true ∧ ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true ∧
@@ -32,10 +29,10 @@ theorem closPt_spec {n w ng N : Nat} {G GI T E : Nat → Nat} {i : Nat}
     canonK n w (mask w) (n * w) (T i) = true ∧ ∀ k < ng, fget (E i) k 20 < N ∧
       pconj n w (mask w) (G k) (GI k) (T i) = T (fget (E i) k 20) := by
   unfold closPt at h
-  rw [strictB_eq, strictB_eq, bAnd_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   refine ⟨h.1, fun k hk => ?_⟩
   have h2 := allN_spec h.2 k hk
-  rw [strictB_eq, bAnd_iff] at h2
+  rw [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h2
   exact ⟨Nat.blt_eq.mp h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem treePt_spec {ng N r : Nat} {E D : Nat → Nat} {i : Nat} (h : treePt ng N r E D i = true)
@@ -49,7 +46,7 @@ theorem treePt_spec {ng N r : Nat} {E D : Nat → Nat} {i : Nat} (h : treePt ng 
     · exact absurd (Nat.eq_of_beq_eq_true e) hi
   rw [hb] at h
   change strictB (D i) _ = true at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   simp only [bAnd_iff] at h
   exact ⟨Nat.blt_eq.mp h.1, Nat.blt_eq.mp h.2.1, Nat.eq_of_beq_eq_true h.2.2.1,
     Nat.eq_of_beq_eq_true h.2.2.2⟩

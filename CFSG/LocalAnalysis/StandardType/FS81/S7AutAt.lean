@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7ModelAut
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -23,7 +24,7 @@ private theorem e8AutAt_common {G : Type} [Group G] [Finite G]
     exists_injective_hom_range_eq_of_isEm_eight (hm ▸ h.isEm)
   have hlow : 696729600 ≤ Nat.card (ggAutomizer Y E) := by
     have h := le_natCard_ggAutomizer_range_of_card_E8 (K := GaloisField 2 1)
-      natCard_galoisField_two_one ι hιinj (by rw [hιrange]; exact hEY) hE hcardE.ge
+      card_galoisField_two_one ι hιinj (by rw [hιrange]; exact hEY) hE hcardE.ge
     rwa [hιrange] at h
   have hle : Nat.card (ggAutomizer Y E) ≤ Nat.card (ggAutomizer ⊤ E) :=
     Subgroup.card_le_of_le (ggAutomizer_mono E le_top)

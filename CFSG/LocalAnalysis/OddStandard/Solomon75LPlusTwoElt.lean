@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusDefs
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -57,18 +60,6 @@ theorem exists_odd_pow_twoElt (x : G) [Finite G] : ∃ m : ℕ, Odd m ∧ TwoElt
   rw [← pow_mul, mul_comm, ← hkm]
   exact pow_orderOf_eq_one x
 
-theorem pow_mul_mem_coset {N : Subgroup G} {a : G} (ha : a ∈ normalizer (N : Set G)) {n : G}
-    (hn : n ∈ N) (k : ℕ) : ∃ n' ∈ N, (n * a) ^ k = n' * a ^ k := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    have hak : a ^ k ∈ normalizer (N : Set G) := (normalizer (N : Set G)).pow_mem ha k
-    have hconj : a ^ k * n * (a ^ k)⁻¹ ∈ N := (mem_normalizer_iff.mp hak n).mp hn
-    refine ⟨n' * (a ^ k * n * (a ^ k)⁻¹), N.mul_mem hn' hconj, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem oTwoPrimeOf_normalizes {A H : Subgroup G} (hAH : A ≤ normalizer (H : Set G)) :
     A ≤ normalizer (oTwoPrimeOf H : Set G) := by
   rw [Subgroup.le_normalizer_iff]
@@ -91,19 +82,19 @@ theorem twoElt_mem_sup_of_normalizes [Finite G] {U V : Subgroup G}
     (hVU : V ≤ normalizer (U : Set G)) (hUV : U ≤ normalizer (V : Set G)) {x : G}
     (hx : x ∈ U ⊔ V) (h2 : TwoElt x) : x ∈ oTwoPrimeOf U ⊔ oTwoPrimeOf V := by
   obtain ⟨u, hu, v, hv, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing U V hVU _).mp hx
+    (mem_sup_of_normalizing U V hVU _).mp hx
   set W := oTwoPrimeOf U ⊔ oTwoPrimeOf V with hW
   have hUW : U ≤ normalizer (W : Set G) := fun x hx =>
-    mem_normalizer_sup (oTwoPrimeOf_normalizes (A := U) (H := U) Subgroup.le_normalizer hx)
+    mem_normalizer_sup_of_mem (oTwoPrimeOf_normalizes (A := U) (H := U) Subgroup.le_normalizer hx)
       (oTwoPrimeOf_normalizes hUV hx)
   obtain ⟨mv, hmv, hmv2⟩ := exists_odd_pow_twoElt v
   have hvW : v ^ mv ∈ W :=
-    mem_sup_right (mem_oTwoPrimeOf_of_twoElt (V.pow_mem hv mv) hmv2)
+    Subgroup.mem_sup_right (mem_oTwoPrimeOf_of_twoElt (V.pow_mem hv mv) hmv2)
   have hVN : v ∈ normalizer (U : Set G) := hVU hv
   obtain ⟨u', hu', hy⟩ := pow_mul_mem_coset hVN hu mv
   obtain ⟨mu, hmu, hmu2⟩ := exists_odd_pow_twoElt u'
   have huW : u' ^ mu ∈ W :=
-    mem_sup_left (mem_oTwoPrimeOf_of_twoElt (U.pow_mem hu' mu) hmu2)
+    Subgroup.mem_sup_left (mem_oTwoPrimeOf_of_twoElt (U.pow_mem hu' mu) hmu2)
   have hu'N : u' ∈ normalizer (W : Set G) := hUW hu'
   have hwc : u' * v ^ mv * u'⁻¹ ∈ W := (mem_normalizer_iff.mp hu'N _).mp hvW
   obtain ⟨n', hn', hz⟩ := pow_mul_mem_coset hu'N hwc mu
@@ -118,7 +109,7 @@ theorem twoElt_mem_sup_odd [Finite G] {D O M : Subgroup G} [M.Normal]
     (hDO : D ≤ normalizer (O : Set G)) (hOodd : Odd (Nat.card O))
     (hD : ∀ d ∈ D, TwoElt d → d ∈ M) {y : G} (hy : y ∈ O ⊔ D) (h2 : TwoElt y) : y ∈ M := by
   obtain ⟨o, ho, d, hd, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing O D hDO _).mp hy
+    (mem_sup_of_normalizing O D hDO _).mp hy
   obtain ⟨m, hm, hm2⟩ := exists_odd_pow_twoElt d
   have hdM : d ^ m ∈ M := hD _ (D.pow_mem hd m) hm2
   obtain ⟨o', ho', hym⟩ := pow_mul_mem_coset (hDO hd) ho m
@@ -137,3 +128,52 @@ theorem twoElt_mem_sup_odd [Finite G] {D O M : Subgroup G} [M.Normal]
   exact mem_of_twoElt_of_odd_pow h2 (hm.mul hOodd) hyM
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem bcdLarge_normalizes_E {Zs B : Subgroup X} {w : X}
+    (hwN : w ∈ normalizer (Zs : Set X)) (hwB : w ∈ normalizer (B : Set X)) :
+    w ∈ normalizer (oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) : Set X) := by
+  have hCZ : w ∈ normalizer ((centralizer (Zs : Set X) : Subgroup X) : Set X) := by
+    rw [Subgroup.mem_normalizer_iff]
+    intro x
+    have key : ∀ y : X, y ∈ normalizer (Zs : Set X) → ∀ x : X, x ∈ centralizer (Zs : Set X) →
+        y * x * y⁻¹ ∈ centralizer (Zs : Set X) := by
+      intro y hy x hx
+      rw [Subgroup.mem_centralizer_iff]
+      intro t ht
+      have ht' : y⁻¹ * t * y ∈ Zs := by
+        have := (Subgroup.mem_normalizer_iff.1 ((normalizer (Zs : Set X)).inv_mem hy) t).1 ht
+        simpa using this
+      have hxc := Subgroup.mem_centralizer_iff.1 hx (y⁻¹ * t * y) ht'
+      calc t * (y * x * y⁻¹) = y * ((y⁻¹ * t * y) * x) * y⁻¹ := by group
+        _ = y * (x * (y⁻¹ * t * y)) * y⁻¹ := by rw [hxc]
+        _ = y * x * y⁻¹ * t := by group
+    refine ⟨fun hx => key w hwN x hx, fun hx => ?_⟩
+    have := key w⁻¹ ((normalizer (Zs : Set X)).inv_mem hwN) _ hx
+    simpa [mul_assoc] using this
+  exact oTwoPrimeOf_normalizes (A := Subgroup.zpowers w) (H := B ⊓ centralizer (Zs : Set X))
+    ((Subgroup.zpowers_le).2 (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hwB hCZ)) (Subgroup.mem_zpowers w)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75.ZPerm
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem mem_normalizer_oTwoPrimeOf {W : Subgroup X} {g : X} (hg : g ∈ normalizer (W : Set X)) :
+    g ∈ normalizer (oTwoPrimeOf W : Set X) :=
+  oTwoPrimeOf_normalizes (A := Subgroup.zpowers g) (H := W) (Subgroup.zpowers_le.2 hg)
+    (Subgroup.mem_zpowers g)
+
+end CFSG.OddStandard.Solomon75.ZPerm

@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaTransfer
+import CFSG.Shared.Open.FusionDefs_3
 
 @[expose] public section
 
@@ -51,8 +52,8 @@ theorem centralizer_quotient_of_innerConfig (h : InnerConfig G A z t T₀) {β :
         simp only [Subgroup.coe_mul, Subgroup.coe_zpow, hzK]
         exact hxac
       rw [hxe]
-      exact mul_mem (mem_sup_right (mem_subgroupOf.2 ⟨ha, haK⟩))
-        (mem_sup_left (zpow_mem (mem_zpowers zK) k))
+      exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.2 ⟨ha, haK⟩))
+        (Subgroup.mem_sup_left (zpow_mem (mem_zpowers zK) k))
     · exact zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)
     · intro d hd
       rw [mem_centralizer_singleton_iff]
@@ -132,7 +133,7 @@ theorem not_z2a6_of_betaData (h : InnerConfig G A z t T₀) {β y : G}
     rw [← Subgroup.orderOf_coe]
     exact h.t_order
   rw [h7] at h6
-  exact (Nat.not_even_iff_odd.2 (odd_natCard_fusionOddCore ↥K)) (even_iff_two_dvd.2 h6)
+  exact (Nat.not_even_iff_odd.2 (CGT.Timmesfeld75.odd_card_fusionOddCore ↥K)) (even_iff_two_dvd.2 h6)
 
 theorem betaData_of_model {L : Subgroup G} (h : InnerConfig G L z t T₀) {X : Type*} [Group X]
     [Finite X] (φ : X ≃* L) (hB : BetaDataSq X) (hR : RootFactsClass X) {β : G} (hβL : β ∈ L)

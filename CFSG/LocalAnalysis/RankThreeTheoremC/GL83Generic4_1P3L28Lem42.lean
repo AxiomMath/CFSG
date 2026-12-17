@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Residues
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,28 +18,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem l28lem42_comm {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite G] in
-theorem l28lem42_zpow_emod {e : G} (he : e ^ 3 = 1) (k : ℤ) : e ^ k = e ^ (k % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-  rw [zpow_add, zpow_mul, show e ^ (3 : ℤ) = 1 by exact_mod_cast he, one_zpow, mul_one]
-
-omit [Finite G] in
-theorem l28lem42_centralizer_inv (u : G) :
-    centralizer ({u⁻¹} : Set G) = centralizer ({u} : Set G) := by
-  ext g
-  simp only [mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : Commute g u⁻¹⁻¹ := Commute.inv_right (show Commute g u⁻¹ from h)
-    rw [inv_inv] at h'
-    exact h'
-  · intro h
-    exact Commute.inv_right (show Commute g u from h)
 
 theorem l28lem42_conj_eq {A : Subgroup G} (hA : Nat.card A ≤ 2) {a d : G} (ha : a ∈ A)
     (hd : d * a * d⁻¹ ∈ A) : d * a * d⁻¹ = a := by
@@ -106,7 +86,7 @@ theorem l28_lemma42_of_shear (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
     rw [hUx] at hy
     exact hyx hy
   have hu3 : u ^ 3 = 1 := hUel.2 u huU
-  have hcommU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb => l28lem42_comm hUel ha hb
+  have hcommU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb => RankThreeUC.S15.tiPair_comm hUel ha hb
   have hLOw : ∀ w ∈ U, w ∉ zpowers x → ¬ centralizer ({w} : Set G) ≤ M →
       IsLargeObstruction 3 M w := fun w hwU hwx hCw =>
     ⟨hUM hwU, fun h => hwx (h ▸ one_mem _), hUel.2 w hwU,
@@ -134,19 +114,19 @@ theorem l28_lemma42_of_shear (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
     rcases (by omega : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2) with h | h | h
     · exfalso
       apply hyx
-      rw [l28lem42_zpow_emod hu3 m, h, zpow_zero, one_mul]
+      rw [zpow_emod_three hu3 m, h, zpow_zero, one_mul]
       exact zpow_mem (mem_zpowers x) l
-    · rw [l28lem42_zpow_emod hu3 m, h, zpow_one]
+    · rw [zpow_emod_three hu3 m, h, zpow_one]
       exact hshearLO u huU hux (hLOw u huU hux hCu) l
     · have hu2 : u ^ (2 : ℤ) = u⁻¹ := by
         rw [zpow_two]
         refine eq_inv_of_mul_eq_one_left ?_
         calc u * u * u = u ^ 3 := (pow_three' u).symm
           _ = 1 := hu3
-      rw [l28lem42_zpow_emod hu3 m, h, hu2]
+      rw [zpow_emod_three hu3 m, h, hu2]
       have hinx : u⁻¹ ∉ zpowers x := fun hi => hux (by simpa using (zpowers x).inv_mem hi)
       refine hshearLO u⁻¹ (U.inv_mem huU) hinx (hLOw u⁻¹ (U.inv_mem huU) hinx ?_) l
-      rw [l28lem42_centralizer_inv]
+      rw [centralizer_inv_eq]
       exact hCu
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 M

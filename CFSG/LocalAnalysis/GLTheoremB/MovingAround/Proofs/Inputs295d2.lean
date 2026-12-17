@@ -14,6 +14,21 @@ import CFSG.HardMathSupport.Malle.E27Lie.Cross.UnitaryPSU
 import CFSG.HardMathSupport.Malle.E27Lie.Cross.OrthOddModel
 import CFSG.LieType.SeitzGeneration.SubfieldPairSUBridge
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -138,7 +153,7 @@ theorem not_isPSolvable_of_fieldDescent {K : Type} [Field K] [Finite K] {k : Sub
     rfl
   intro hs
   apply not_isPSolvable_fixSubgroup_fieldAutT h3 S
-  rw [← hcongr, Inputs295c.fixSubgroup_congr]
+  rw [← hcongr, Inputs256d.fixSubgroup_congr]
   exact isPSolvable_of_mulEquiv
     ((fixSubgroup (matrixProjectiveConjugationHom Q U)).equivMapOfInjective _ Θ.injective) hs
 
@@ -178,16 +193,12 @@ theorem not_isPSolvable_of_gates_omega {G : Type} [Group G]
     have hord : orderOf (MulAut.congr e β) = 3 := orderOf_eq_prime hβ' hne1
     intro hs
     apply hdesc _ hE hD hord
-    rw [Inputs295c.fixSubgroup_congr]
+    rw [Inputs256d.fixSubgroup_congr]
     exact isPSolvable_of_mulEquiv ((fixSubgroup β).equivMapOfInjective _ e.injective) hs
 
 end Gates
 
 section Types
-
-theorem three_ne_zero_of_card' {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime)
-    (hℓ3 : ℓ ≠ 3) (hK : Nat.card K = ℓ ^ f) : (3 : K) ≠ 0 :=
-  Inputs295c.three_ne_zero_of_card hℓ hℓ3 hK
 
 theorem not_isPSolvable_omega_odd {G : Type} [Group G] {n ℓ f : ℕ}
     (hG : StatedClassicalModel G .POmegaOdd n ℓ f) (hℓ3 : ℓ ≠ 3) (β : MulAut G) (hβ : β ^ 3 = 1)
@@ -205,7 +216,7 @@ theorem not_isPSolvable_omega_odd {G : Type} [Group G] {n ℓ f : ℕ}
     have hprime : (ringChar K).Prime := hchar ▸ hℓ
     rw [Ne, CFSG.ClassicalGroups.Orthogonal.two_eq_zero_iff_ringChar_eq_two hprime, hchar]
     exact hℓ2
-  have h3 := three_ne_zero_of_card' hℓ hℓ3 hK
+  have h3 := lbid4_three_ne_zero hℓ hℓ3 hK
   refine not_isPSolvable_of_gates_omega (coordinateOddWitnessEquiv K e) hgates β hβ hout
     (mem_E_of_top_omega hgates htop _) ?_
   intro a haE haD hap
@@ -237,7 +248,7 @@ theorem not_isPSolvable_omega_plus {G : Type} [Group G] {n ℓ f : ℕ}
   have htop : projectivePointFamilyAut (coordinateQuadPlus n K) = ⊤ :=
     (CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit.orthogonal_geometry_plus_point_family_orbit
       hG hK e).2.2.2.2.1 hn5
-  have h3 := three_ne_zero_of_card' hℓ hℓ3 hK
+  have h3 := lbid4_three_ne_zero hℓ hℓ3 hK
   refine not_isPSolvable_of_gates_omega (coordinatePlusWitnessEquiv K e) hgates β hβ hout
     (mem_E_of_top_omega hgates htop _) ?_
   intro a haE haD hap
@@ -270,7 +281,7 @@ theorem not_isPSolvable_omega_minus {G : Type} [Group G] {n ℓ f : ℕ}
   have htop : projectivePointFamilyAut (coordinateQuadMinus n K hn1 b c) = ⊤ :=
     ((orthogonal_geometry_tail_model_point_family_invariant G .POmegaMinus (.inr rfl) n ℓ f hG)
       hn1 K hK b c hirr).2
-  have h3 := three_ne_zero_of_card' hℓ hℓ3 hK
+  have h3 := lbid4_three_ne_zero hℓ hℓ3 hK
   refine not_isPSolvable_of_gates_omega (coordinateMinusWitnessEquiv K hn1 b c e) hgates β hβ
     hout (mem_E_of_top_omega hgates htop _) ?_
   intro a haE haD hap
@@ -336,7 +347,7 @@ theorem isPSolvable_centralizer_of_mulEquiv {G H : Type} [Group G] [Group H] [Fi
     [Finite H] (e : G ≃* H) (x : G)
     (h : CFSG.HallHigman.IsPSolvable 3 ↥(Subgroup.centralizer ({x} : Set G))) :
     CFSG.HallHigman.IsPSolvable 3 ↥(Subgroup.centralizer ({e x} : Set H)) := by
-  rw [← Inputs295.map_centralizer_singleton e x]
+  rw [← ComponentClassification.HSFLit.map_centralizer_singleton e x]
   exact isPSolvable_of_mulEquiv ((Subgroup.centralizer ({x} : Set G)).equivMapOfInjective _
     e.injective) h
 
@@ -426,7 +437,7 @@ theorem not_isPSolvable_fixSubgroup_of_qs {τ : Tag} {L : Type} [Field L] [IsAlg
   classical
   have hle := (langSubnormal_of_mem_torus S hT i).1
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β _ hβ,
+    rw [GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ,
       hrange]
   have hle' : rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ (fixSubgroup β).map ι :=
     hle.trans hfix.ge
@@ -446,7 +457,7 @@ theorem not_isPSolvable_fixSubgroup_of_qs {τ : Tag} {L : Type} [Field L] [IsAlg
   have hπ : ∃ b : J, φ b ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨u, v, huv⟩ := Inputs295c.exists_noncomm_of_isQuasisimple hq
+    obtain ⟨u, v, huv⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq
     have hu : u ∈ Subgroup.center J := hφker (hall u)
     exact huv (Subgroup.mem_center_iff.1 hu v).symm
   have hns := Inputs295c.not_isPSolvable_range_of_quasisimple hq h3 φ hπ
@@ -497,7 +508,7 @@ theorem exists_sl2_hom_simplyLaced {τ : Tag} {L : Type} [Field L] [IsAlgClosed 
       _ = r ^ e := hq
       _ ≤ r ^ (e * s) := le_pow_orbit hr.pos hs0
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * s) (Nat.mul_pos he hs0) σ hσ'
   let ι : SL(2, ↥(fixSubfield σ)) →* SL(2, L) :=
     Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype
@@ -509,7 +520,7 @@ theorem exists_sl2_hom_simplyLaced {τ : Tag} {L : Type} [Field L] [IsAlgClosed 
   have hρmem : ∀ B, rootSL2 τ L θ B ∈ rootSpan τ L {θ, -θ} := by
     intro B
     have h1 : rootSL2 τ L θ B ∈ (rootSL2 τ L θ).range := ⟨B, rfl⟩
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hθr, ← hpair] at h1
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hθr, ← hpair] at h1
     exact h1
   have hpairS : rootSpan τ L {θ, -θ} ≤ rootSpan τ L (componentRoots (rootCharHom a) i) := by
     refine rootSpan_mono fun γ hγ => ?_
@@ -787,7 +798,7 @@ theorem not_isPSolvable_fixSubgroup_untwE {τ : Tag} (hτ : τ = .E6 ∨ τ = .E
     intro hs
     apply not_isPSolvable_fixSubgroup_entrywise τ σ (fun h => by rcases hτ with h' | h' | h' <;>
       simp [h'] at h)
-    rw [← hψ, Inputs295c.fixSubgroup_conj]
+    rw [← hψ, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
     exact isPSolvable_of_mulEquiv ((fixSubgroup β).equivMapOfInjective _ ψ.injective) hs
   ·
     have hhL := baseChange_mem_adjointGroup_of_mem_inndiag hh
@@ -827,7 +838,7 @@ theorem outer295At_untwE {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     rw [map_one]
     exact ((MulAut.congr e').injective (h1.trans (map_one _).symm)).symm
   refine Or.inr (Or.inr fun hs => not_isPSolvable_fixSubgroup_untwE hτ hK3 hK4 _ hβ hβ1 ?_)
-  rw [Inputs295c.fixSubgroup_congr]
+  rw [Inputs256d.fixSubgroup_congr]
   exact isPSolvable_of_mulEquiv ((fixSubgroup α).equivMapOfInjective _ e'.injective) hs
 
 theorem exists_sl2_hom_inner {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
@@ -858,7 +869,7 @@ theorem exists_sl2_hom_inner {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p�
     apply Subtype.ext
     simpa using congrArg (fun x : Lˣ => (x : L)) h
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * s) (Nat.mul_pos he hs0) σ hσ'
   have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)
     (χ := rootCharHom a) ht i
@@ -872,7 +883,7 @@ theorem exists_sl2_hom_inner {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p�
     (isRootComponent_componentRoots i).neg_mem γ hγ
   have hle : (rootSL2 τ (fixSubfield σ) γ).range ≤
       componentRootSpan (fixSubfield σ) (rootCharHom a) i := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hγr]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγr]
     exact sup_le (le_iSup₂_of_le γ hγ le_rfl) (le_iSup₂_of_le (-γ) hneg le_rfl)
   let ι : SL(2, ↥(fixSubfield σ)) →* ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) :=
     (rootSL2 τ (fixSubfield σ) γ).codRestrict _ (fun A => hle ⟨A, rfl⟩)
@@ -929,9 +940,9 @@ theorem exists_qs_hom_F4 {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one Nat.prime_three hap
       h1
   have hpL : ((3 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_three hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
       ((S.ρ : (Fin Tag.F4.rank → ℤ) → _)^[componentOrbitLength S.ρ
         (componentRoots (rootCharHom a) i)])
@@ -985,10 +996,10 @@ theorem exists_qs_hom_F4 {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
         CFSG.HardMathSupport.Solomon.Coordinator.LieComp.split_exists_hom S hT i hν hψ hΨ π hπ hr
           hchar he hq
       obtain ⟨hfinK, hKcard⟩ :=
-        CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+        HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
           (n := e * s) hes σQ hσc
       have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-        CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+        ClassicalModels.specialLinear_isPerfect_of_three_le hν
       have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
         le_antisymm (hf2 hperf) hf1
       let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
@@ -1069,7 +1080,7 @@ theorem not_isPSolvable_fixSubgroup_F4 {K : Type} [Field K] [Finite K] (hK3 : ¬
     ⟨σ, ψ, -, hψ⟩ | ⟨h, hh, hβh, hp1, hh1⟩
   · intro hs
     apply not_isPSolvable_fixSubgroup_entrywise .F4 σ (fun h => absurd h (by decide))
-    rw [← hψ, Inputs295c.fixSubgroup_conj]
+    rw [← hψ, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
     exact isPSolvable_of_mulEquiv ((fixSubgroup β).equivMapOfInjective _ ψ.injective) hs
   · have hhL := baseChange_mem_adjointGroup_of_mem_inndiag hh
     have hperf : commutator ↥(adjointGroup .F4 K) = ⊤ := single_edge_perfect .F4 K (by decide)
@@ -1105,7 +1116,7 @@ theorem at_F4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.F4 q).Valid) 
       hα1 ((MulAut.congr e').injective (h1.trans (map_one _).symm))
     intro hs
     apply not_isPSolvable_fixSubgroup_F4 hK3 hK4 _ hβ hβ1
-    rw [Inputs295c.fixSubgroup_congr]
+    rw [Inputs256d.fixSubgroup_congr]
     exact isPSolvable_of_mulEquiv ((fixSubgroup α).equivMapOfInjective _ e'.injective) hs
   refine ⟨fun S _ _ _ _ ⟨e⟩ _ _ _ α hα hout => Or.inr (Or.inr (key S e α hα fun h => hout
     ⟨1, by rw [map_one, h]⟩)), fun S _ _ _ hnab ⟨e⟩ _ _ _ x hx => Or.inr (Or.inr ?_)⟩
@@ -1119,36 +1130,12 @@ theorem at_F4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.F4 q).Valid) 
       simp only [MulAut.conj_apply, MulAut.one_apply] at this
       calc g * x = x * g * x⁻¹ * x := by rw [this]
         _ = x * g := by group
-    have hZ : Subgroup.center S = ⊥ := GL83.I713.center_eq_bot_of_simple hnab
+    have hZ : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
     rw [hZ, Subgroup.mem_bot] at hxz
     rw [hxz, orderOf_one] at hx
     norm_num at hx
   rw [← CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup_conj]
   exact key S e (MulAut.conj x) (by rw [← map_pow, hx3, map_one]) hc1
-
-theorem units_subsingleton_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Subsingleton Kˣ := by
-  classical
-  have := Fintype.ofFinite K
-  have hc : Fintype.card Kˣ = 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  exact Fintype.card_le_one_iff_subsingleton.1 hc.le
-
-theorem eq_zero_or_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (x : K) : x = 0 ∨ x = 1 := by
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · right
-    have := units_subsingleton_of_card_two hK
-    have := Subsingleton.elim (Units.mk0 x hx) 1
-    simpa using congrArg Units.val this
-
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases eq_zero_or_eq_one_of_card_two hK x with rfl | rfl
-  · rw [map_zero, map_zero]
-  · rw [map_one, map_one]
 
 theorem mem_range_conj_of_inndiag_card_two {τ : Tag} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) (β : MulAut ↥(adjointGroup τ K)) (b : Fin τ.rank → Kˣ)
@@ -1157,7 +1144,7 @@ theorem mem_range_conj_of_inndiag_card_two {τ : Tag} {K : Type} [Field K] [Fini
       (rootDiagUnit τ b * j) * c * (rootDiagUnit τ b * j)⁻¹) :
     β ∈ (MulAut.conj : ↥(adjointGroup τ K) →* MulAut ↥(adjointGroup τ K)).range := by
   have hb : b = 1 := by
-    have := units_subsingleton_of_card_two hK
+    have := Monster.Existence.Compat.subsingleton_units_of_card_two hK
     exact Subsingleton.elim _ _
   subst hb
   have hd1 : rootDiagUnit τ (1 : Fin τ.rank → Kˣ) = 1 := Units.ext rootDiag_one
@@ -1173,7 +1160,7 @@ theorem mem_range_conj_of_card_two_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨
   · exact ⟨1, by rw [hβ1, map_one]⟩
   rcases CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_field_or_inndiag_E hτ
       Nat.prime_three (by norm_num) β hβ hβ1 with ⟨σ, -, hσ, -⟩ | ⟨h, hh, hβh, -, -⟩
-  · exact absurd (ringEquiv_eq_one_of_card_two hK σ) hσ
+  · exact absurd (GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ) hσ
   · obtain ⟨b, j, hj, rfl⟩ := hh
     exact mem_range_conj_of_inndiag_card_two hK β b hj hβh
 
@@ -1185,7 +1172,7 @@ theorem mem_range_conj_of_card_two_F4 {K : Type} [Field K] [Finite K] (hK : Nat.
   rcases CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_field_or_inndiag_FG (Or.inl rfl)
       (fun h => absurd h (by decide)) Nat.prime_three (by norm_num) β hβ hβ1 with
     ⟨σ, -, hσ, -⟩ | ⟨h, hh, hβh, -, -⟩
-  · exact absurd (ringEquiv_eq_one_of_card_two hK σ) hσ
+  · exact absurd (GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ) hσ
   · obtain ⟨b, j, hj, rfl⟩ := hh
     exact mem_range_conj_of_inndiag_card_two hK β b hj hβh
 
@@ -1274,7 +1261,7 @@ theorem not_isPSolvable_fixSubgroup_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
       CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
         (by omega : 1 ≤ 2 * f) hK2f
     obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-      ⟨fr ^ (2 * d), fun c => CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+      ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
     have hKdp : Nat.card K = ℓ ^ (2 * d * 3) := by rw [hK2f, mul_assoc, hdp]
     have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * 3) := fun c => by rw [hσ, hdp]
     have hσ₀ : ∀ c : fixSubfield κ,
@@ -1340,7 +1327,7 @@ theorem not_isPSolvable_fixSubgroup_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_pow_eq_of_pow_pow' hrs
     intro hs
     apply hδ
-    rw [← hψ, Inputs295c.fixSubgroup_conj, hfixr]
+    rw [← hψ, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map, hfixr]
     exact isPSolvable_of_mulEquiv ((fixSubgroup β).equivMapOfInjective _ ψ.injective) hs
 
 theorem outer295At_twistedE6 (q : TauCeti.PrimePower)
@@ -1365,7 +1352,7 @@ theorem outer295At_twistedE6 (q : TauCeti.PrimePower)
     exact ((MulAut.congr e').injective (h1.trans (map_one _).symm)).symm
   refine Or.inr (Or.inr fun hs => not_isPSolvable_fixSubgroup_twE6 q.prime_p q.exponent_pos hp3
     hq4 hK σ hσ _ hβ hβ1 ?_)
-  rw [Inputs295c.fixSubgroup_congr]
+  rw [Inputs256d.fixSubgroup_congr]
   exact isPSolvable_of_mulEquiv ((fixSubgroup α).equivMapOfInjective _ e'.injective) hs
 
 end Exceptional
@@ -1435,13 +1422,13 @@ theorem not_isPSolvable_centralizer_psp {r ℓ f : ℕ} {K : Type} [Field K] [Fi
   ·
     have hd : 2 ≤ spFixedDim x := by
       have h2 : 2 ≤ primaryMultiplicity (spEnd x) (X - 1) := by rw [← h1]; exact hm
-      rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], primaryMultiplicity_X_sub_C_eq] at h2
+      rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], KCUnitaryScalar.primaryMultiplicity_X_sub_C] at h2
       exact h2
     have hl : SpFixedListed x := ⟨hd, by omega⟩
     have h42 : ¬ (spFixedDim x = 4 ∧ Nat.card K = 2) := by omega
     have hqs := spFixedFactor_isQuasisimple hK hℓ hf blocks hl h42
     have hperf : ⁅spFixedFactor x, spFixedFactor x⁆ = spFixedFactor x :=
-      commutator_eq_of_isPerfect hqs.1
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hqs.1
     have hnd : ¬ 3 ∣ Nat.card K := by
       rw [hK]
       intro hd3
@@ -1609,7 +1596,7 @@ theorem not_isPSolvable_fixSubgroup_primeFormConjHom {ℓ f n : ℕ} {K : Type} 
   have hπ : ∃ b : Bq, (π.comp Bq.subtype) b ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨u, v, huv⟩ := Inputs295c.exists_noncomm_of_isQuasisimple hBqq
+    obtain ⟨u, v, huv⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hBqq
     have hu : (u : gramSU h (idGram K n)) ∈ Subgroup.center _ := hker (hall u)
     exact huv (Subtype.ext (Subgroup.mem_center_iff.1 hu (v : gramSU h (idGram K n))).symm)
   have hns := Inputs295c.not_isPSolvable_range_of_quasisimple hBqq h3Bq (π.comp Bq.subtype) hπ
@@ -1708,9 +1695,9 @@ theorem four_le_pRank_fixSubgroup_primeFormConjHom {ℓ f n : ℕ} {K : Type} [F
   have hK : Nat.card K = (ℓ ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
   set σ := unitaryInvolution K ℓ f with hσdef
   have hσ : IsUnitaryInvolution σ := isUnitaryInvolution_unitaryInvolution hK
-  have hq : 1 < ℓ ^ f := one_lt_pow_of_card hK
+  have hq : 1 < ℓ ^ f := ClassicalGroups.Unitary.one_lt_pow_of_card hK
   have hcard : 3 ∣ Nat.card Kˣ := by
-    rw [card_units_of_card hK, sq_sub_one_eq _ hq.le]
+    rw [ClassicalGroups.Unitary.card_units_of_card hK, sq_sub_one_eq _ hq.le]
     exact Dvd.dvd.mul_right h3q _
   obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three hcard
   have hσζ : σ ζ = ζ⁻¹ := by
@@ -1775,25 +1762,12 @@ theorem no_cube_root_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card
     rw [← hμ]
     simpa using congrArg Units.val h1
 
-theorem eq_two_of_pow_eq_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (h : ℓ ^ f = 2) : ℓ = 2 ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    norm_num at h
-  have hdvd : ℓ ∣ 2 := by
-    rw [← h]
-    exact dvd_pow_self ℓ hf
-  have hℓ2 : ℓ = 2 := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 hdvd
-  refine ⟨hℓ2, ?_⟩
-  rw [hℓ2] at h
-  have h' : 2 ^ f = 2 ^ 1 := by rw [h, pow_one]
-  exact Nat.pow_right_injective le_rfl h'
-
 theorem excl295At_primeFormP_two {ℓ f n : ℕ} {K : Type} [Field K] [Finite K]
     {h : UnitaryFieldData ℓ f K} (hq : ℓ ^ f = 2) (hn : 5 ≤ n)
     {z : primeFormP h (idGram K n)} (hz : orderOf z = 3) : Inputs295.Excl295At z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hz3 : z ^ 3 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  obtain ⟨hℓ2, hf1⟩ := eq_two_of_pow_eq_two h.prime hq
+  obtain ⟨hℓ2, hf1⟩ := eq_of_pow_eq_two h.prime hq
   have hℓ3 : ℓ ≠ 3 := by omega
   have hK4 : Nat.card K = 4 := by rw [h.card, hℓ2, hf1]; norm_num
   obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective z
@@ -1818,7 +1792,7 @@ theorem outerExcl295_primeFormP_two {ℓ f n : ℕ} {K : Type} [Field K] [Finite
     (β : MulAut (primeFormP h (idGram K n))) (hβ3 : β ^ 3 = 1) : Inputs295c.OuterExcl295 β := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨hℓ2, hf1⟩ := eq_two_of_pow_eq_two h.prime hq
+  obtain ⟨hℓ2, hf1⟩ := eq_of_pow_eq_two h.prime hq
   have hℓ3 : ℓ ≠ 3 := by omega
   have hK4 : Nat.card K = 4 := by rw [h.card, hℓ2, hf1]; norm_num
   have hn3 : 3 ≤ n := by omega
@@ -1862,7 +1836,7 @@ theorem at_typeTwistedA_two {r : ℕ} {q : TauCeti.PrimePower}
     · refine Or.inl ⟨P.comap θ.toMonoidHom, ?_, ?_, ?_⟩
       · intro g hg
         have : θ g ∈ fixSubgroup (MulAut.congr θ α) := hP hg
-        rw [Inputs295c.fixSubgroup_congr] at this
+        rw [Inputs256d.fixSubgroup_congr] at this
         obtain ⟨g', hg', hgg⟩ := this
         rw [θ.injective hgg] at hg'
         exact hg'
@@ -1872,9 +1846,9 @@ theorem at_typeTwistedA_two {r : ℕ} {q : TauCeti.PrimePower}
         rw [← hmap] at hPc
         rwa [Nat.card_congr ((P.comap θ.toMonoidHom).equivMapOfInjective θ.toMonoidHom
           θ.injective).toEquiv]
-    · rw [Inputs295c.fixSubgroup_congr, pRank_map_mulEquiv] at hβ
+    · rw [Inputs256d.fixSubgroup_congr, pRank_map_mulEquiv] at hβ
       exact Or.inr (Or.inl hβ)
-    · rw [Inputs295c.fixSubgroup_congr] at hβ
+    · rw [Inputs256d.fixSubgroup_congr] at hβ
       refine Or.inr (Or.inr fun hs => hβ ?_)
       exact isPSolvable_of_mulEquiv ((fixSubgroup α).equivMapOfInjective _ θ.injective) hs
   · obtain ⟨-, -, -, -, F, _, h, ⟨θ⟩⟩ :=
@@ -1933,7 +1907,7 @@ theorem not_isPSolvable_fixSubgroup_primeFormP_of_dvd {ℓ f n : ℕ} {K : Type}
         (primeFormConjHom h _ M)⁻¹ := by
       rw [← hM]
       group
-    rw [hβeq, Inputs295c.fixSubgroup_conj]
+    rw [hβeq, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
     set h₀ := fixSubfield_unitaryFieldData h Nat.prime_three (by norm_num) hσord with hh₀
     have hbar := fixSubfield_unitaryFieldData_bar h Nat.prime_three (by norm_num) hσord
     have := h₀.finite
@@ -1954,7 +1928,7 @@ theorem not_isPSolvable_fixSubgroup_primeFormP_of_dvd {ℓ f n : ℕ} {K : Type}
     have hq0 : ℓ ^ f = (ℓ ^ (f / 3)) ^ 3 := by
       rw [← pow_mul, Nat.div_mul_cancel hpf]
     have hmod3 : (ℓ ^ (f / 3) + 1) % 3 = (ℓ ^ f + 1) % 3 := by
-      have := mod_three_cube (ℓ ^ (f / 3))
+      have := pow_three_mod_three (ℓ ^ (f / 3))
       rw [hq0]
       omega
     have hQ3 : ¬ 3 ∣ ℓ ^ (f / 3) := fun hd => hℓ3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three
@@ -1997,7 +1971,7 @@ theorem outer295At_typeTwistedA_dvd {r : ℕ} {q : TauCeti.PrimePower}
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
   have hns := not_isPSolvable_fixSubgroup_primeFormP_of_dvd h hp3 (by rw [← hqc]; omega)
     (by rwa [← hqc]) (MulAut.congr θ α) (congr_pow_three_eq_one θ hα)
-  rw [Inputs295c.fixSubgroup_congr] at hns
+  rw [Inputs256d.fixSubgroup_congr] at hns
   refine Or.inr (Or.inr fun hs => hns ?_)
   exact isPSolvable_of_mulEquiv ((fixSubgroup α).equivMapOfInjective _ θ.injective) hs
 
@@ -2160,7 +2134,7 @@ theorem not_isPSolvable_centralizer_pomega {ι : Type} [Fintype ι] [DecidableEq
   have ha' : orderOf (π g) = 3 := ha
   have hker : π.ker ≤ Subgroup.center (StatedOmega Q₀) := by
     rw [QuotientGroup.ker_mk']
-    exact scalars_subgroupOf_le_center _
+    exact Open.StatedAPI.statedScalars_subgroupOf_le_center _
   have hO : ∀ u : StatedOmega Q₀, toLinEquiv ι K (u : GL ι K) ∈
       TauCeti.QuadraticMap.orthogonalGroup Q := fun u => by
     have h : (u : GL ι K) ∈ (⁅TauCeti.QuadraticMap.orthogonalGroup Q,
@@ -2217,7 +2191,7 @@ theorem not_isPSolvable_centralizer_pomega {ι : Type} [Fintype ι] [DecidableEq
   have hx1 : toLinEquiv ι K (w : GL ι K) ≠ 1 := fun h =>
     hw1 (Subtype.ext ((toLinEquiv ι K).injective (h.trans (map_one _).symm)))
   obtain ⟨V, hVC, hVq, hV3⟩ := exists_qs_isometryCentralizer hx hx1 hdim hK
-  have hVp : ⁅V, V⁆ = V := CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect hVq.1
+  have hVp : ⁅V, V⁆ = V := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hVq.1
   have hVO : V ≤ TauCeti.QuadraticMap.orthogonalGroup Q := hVC.trans inf_le_left
   have hVD : V ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ :=
@@ -2246,7 +2220,7 @@ theorem not_isPSolvable_centralizer_pomega {ι : Type} [Fintype ι] [DecidableEq
   have hπ : ∃ b : B, (π.comp B.subtype) b ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨u, v, huv⟩ := Inputs295c.exists_noncomm_of_isQuasisimple hBq
+    obtain ⟨u, v, huv⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hBq
     have hu : (u : StatedOmega Q₀) ∈ Subgroup.center _ := hker (hall u)
     exact huv (Subtype.ext (Subgroup.mem_center_iff.1 hu (v : StatedOmega Q₀)).symm)
   have hns := Inputs295c.not_isPSolvable_range_of_quasisimple hBq h3B (π.comp B.subtype) hπ
@@ -2280,7 +2254,7 @@ theorem odd_field_facts' {F : Type} [Field F] [Finite F] {q : TauCeti.PrimePower
   · have hc := CFSG.ClassicalGroups.Orthogonal.ringChar_eq_of_card_eq q.prime_p q.exponent_pos hF
     have hq : (ringChar F).Prime := hc ▸ q.prime_p
     exact hp2 (hc ▸ (CFSG.ClassicalGroups.Orthogonal.two_eq_zero_iff_ringChar_eq_two hq).1 h)
-  · have := Inputs295c.three_ne_zero_of_card q.prime_p hp3 hF
+  · have := lbid4_three_ne_zero q.prime_p hp3 hF
     exact_mod_cast this
   · rw [hF]
     have h5 : 5 ≤ q.p := by
@@ -2314,7 +2288,7 @@ theorem inner295At_typeTwistedD_four {q : TauCeti.PrimePower}
     rw [hF, ← TauCeti.PrimePower.card_def]
     exact Inputs295c.four_le_card_of hp3 hq2
   have h3 : ((3 : ℕ) : F) ≠ 0 := by
-    have := Inputs295c.three_ne_zero_of_card q.prime_p hp3 hF
+    have := lbid4_three_ne_zero q.prime_p hp3 hF
     exact_mod_cast this
   obtain ⟨hnd, -⟩ := regular_quadMinus (K := F) (n := 4) (b := b) (c := c) le_rfl hirr
   refine ⟨Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2, inferInstance, inferInstance, F, inferInstance,
@@ -2345,20 +2319,6 @@ end BlocksQS
 section Reduction
 
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott (IsRankThreeIndex)
-
-theorem p_eq_two_of_card_two {q : TauCeti.PrimePower} (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hp := q.prime_p
-  have he := q.exponent_pos
-  rw [TauCeti.PrimePower.card_def] at h
-  have hdvd : q.p ∣ 2 := by
-    rw [← h]
-    exact dvd_pow_self q.p he.ne'
-  have hp2 : q.p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at h
-  have h' : 2 ^ q.exponent = 2 ^ 1 := by rw [h, pow_one]
-  exact Nat.pow_right_injective le_rfl h'
 
 theorem three_le_of_big_B {r : ℕ} {q : TauCeti.PrimePower}
     (hb : Inputs295c.IsBig295Index (.B r q)) : 3 ≤ r := by
@@ -2429,7 +2389,7 @@ theorem input29_5'LieRest2_of_rest3 (h : Input29_5'LieRest3) : Inputs295c.Input2
       · exact inner295At_twistedA_of_not_open hv hch hb hop
     | B r q =>
       have hq : q.card = 2 := h2
-      obtain ⟨hp2, he1⟩ := p_eq_two_of_card_two hq
+      obtain ⟨hp2, he1⟩ := primePower_card_two hq
       have hr3 := three_le_of_big_B hb
       have hr4 : 4 ≤ r := by
         by_contra hlt
@@ -2447,7 +2407,7 @@ theorem input29_5'LieRest2_of_rest3 (h : Input29_5'LieRest3) : Inputs295c.Input2
       exact ⟨outer295At_typeD hv hp3 hr5, inner295At_typeD hv hp3 hr5⟩
     | twistedD r q =>
       have hq : q.card = 2 := h2
-      obtain ⟨hp2, he1⟩ := p_eq_two_of_card_two hq
+      obtain ⟨hp2, he1⟩ := primePower_card_two hq
       have hr4 : 4 ≤ r := hrange
       have hr5 : 5 ≤ r := by
         by_contra hlt

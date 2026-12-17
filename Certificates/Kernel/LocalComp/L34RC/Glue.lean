@@ -19,26 +19,15 @@ namespace CertificateChecks.KernelLC.L34RC
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K CFSG.KC.L34KSnd
 open CFSG.KC.L34Scan CFSG.KC.L34Scan2 CFSG.KC.L34W CFSG.KC.L34Pow CertificateChecks.KernelLC.L34X
 open CertificateChecks.KernelLC.L34Cert
-open CertificateChecks.KernelLC.L34T3 (sapp)
 open CertificateChecks.KernelLC.L34Scan (canonC)
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.KLie.CT (andB orB notB)
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem strictN_app' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nf_of {a : Bool} (h : notB a = false) : a = true := by
-  cases a
-  · exact absurd h (by decide)
-  · rfl
 
 theorem rc_of {lo n : Nat} (h : rc22207 lo n = true) {i : Nat} (h1 : 1344 * lo ≤ i)
     (h2 : i < 1344 * (lo + n)) :
     allPt (RP 0) (RP 1) (RP 2) (RP 3) (pidn 42 6) (L34RU.Q i) (L34R.T i) = true := by
   unfold rc22207 at h
-  rw [sapp, sapp, sapp, sapp, sapp] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have h' := allN_spec h (i / 1344 - lo) (by omega)
   beta_reduce at h'
   have h'' := allN_spec h' (i % 1344) (Nat.mod_lt _ (by decide))
@@ -46,7 +35,7 @@ theorem rc_of {lo n : Nat} (h : rc22207 lo n = true) {i : Nat} (h1 : 1344 * lo �
   have e : Nat.add (Nat.mul 1344 (Nat.add lo (i / 1344 - lo))) (i % 1344) = i := by
     change 1344 * (lo + (i / 1344 - lo)) + i % 1344 = i
     omega
-  rw [e, sapp, sapp] at h''
+  rw [e, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h''
   exact h''
 
 theorem allPtAll : ∀ i < 241920,
@@ -83,10 +72,10 @@ theorem parts {i : Nat} (hi : i < 241920) :
       invPt4 91 (RP 3) (pidn 42 6) (L34R.T i) = true := by
   have h := allPtAll i hi
   unfold allPt at h
-  obtain ⟨a, h⟩ := andB_iff.1 h
-  obtain ⟨b, h⟩ := andB_iff.1 h
-  obtain ⟨c, h⟩ := andB_iff.1 h
-  obtain ⟨d, f⟩ := andB_iff.1 h
+  obtain ⟨a, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨b, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨c, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨d, f⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨a, b, c, d, f⟩
 
 theorem commT_eq {x g : Nat} (hx : Cn x) (hg : Cn g) :
@@ -122,9 +111,9 @@ theorem sq_sound {x f : Nat} (hx : Cn x) (h : sqPt f x = true) :
       found (indexOf (pts 42 6 20160 L34S.T)) (pts 42 6 20160 L34S.T)
         (comp 42 (unpack 42 6 x) (unpack 42 6 x))) = true := by
   unfold sqPt at h
-  rcases orB_iff.1 h with h | h
-  · obtain ⟨h1, h⟩ := andB_iff.1 h
-    obtain ⟨h2, h3⟩ := andB_iff.1 h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+  · obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+    obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
     have b1 := Nat.le_of_ble_eq_true h1
     have b2 := Nat.le_of_ble_eq_true h2
     have hf : found (indexOf (pts 42 6 20160 L34S.T)) (pts 42 6 20160 L34S.T)
@@ -132,13 +121,13 @@ theorem sq_sound {x f : Nat} (hx : Cn x) (h : sqPt f x = true) :
       unfold pts
       exact found_pts (q := Nat.sub f 1) (by change f - 1 < 20160; omega)
         (Nat.eq_of_beq_eq_true h3)
-    rw [comp_unpack' hx hx, hf, Bool.or_true]
-  · obtain ⟨p, hp, hq⟩ := ex_of_notB_allN h
-    rw [sapp] at hq
-    obtain ⟨a, b⟩ := andB_iff.1 (nf_of hq)
+    rw [CFSG.KD.LQT.HO.comp_unp hx hx, hf, Bool.or_true]
+  · obtain ⟨p, hp, hq⟩ := L34Fix.exists_of_notB_allN h
+    rw [CFSG.KS.PF.strictB_eqP] at hq
+    obtain ⟨a, b⟩ := CFSG.KC.SortTree.andB_true_iff.1 (nf_of hq)
     have hne : (pg 6 (mask 6) x)^[256 % retK x p] p ≠ p := by
       rw [← iterPt_eq]
-      exact Nat.ne_of_beq_eq_false (notB_iff.1 b)
+      exact Nat.ne_of_beq_eq_false (CFSG.KC.U45.notB45.1 b)
     have hper : Function.IsPeriodicPt (pg 6 (mask 6) x) (retK x p) p := by
       unfold Function.IsPeriodicPt Function.IsFixedPt
       rw [← iterPt_eq]
@@ -149,7 +138,7 @@ theorem sq_sound {x f : Nat} (hx : Cn x) (h : sqPt f x = true) :
       rw [powTwoTab_unpack hx, idTab42] at e
       have e' := unpack_inj' (pow2K_canon hx 8) cn_pidn e
       have h8 := pg_pow2K hx 8 p hp
-      rw [e', pg_pidn' szOK42 hp] at h8
+      rw [e', pg_pidn' CFSG.KC.L34Scan.hsz42 hp] at h8
       exact hne h8.symm
     rw [beq_false_of_ne hpow]
     rfl
@@ -159,7 +148,7 @@ theorem outSq_true : outSqOK (pts 42 6 241920 L34R.T) (pts 42 6 20160 L34S.T) = 
   dsimp only
   rw [CFSG.KS.BfsReplay.allBelow_iff, size_pts]
   intro i hi
-  rw [pts_get' hi]
+  rw [CFSG.KC.L34Inv.pts_get' hi]
   exact sq_sound (pinR.canon i hi) (parts hi).1
 
 theorem cen_sound {N m r : Nat} {T CP : Nat → Nat} (hT : ∀ i < N, Cn (T i))
@@ -173,11 +162,11 @@ theorem cen_sound {N m r : Nat} {T CP : Nat → Nat} (hT : ∀ i < N, Cn (T i))
       commT (pts 42 6 N T)[i]! (pts 42 6 m CP)[j]!) = allN m fun c => commPt 42 6 (T i) (CP c) := by
     rw [size_pts, Bool.eq_iff_iff, CFSG.KS.BfsReplay.allBelow_iff, CFSG.KS.Raw.Orb.allN_iff]
     refine forall_congr' fun c => imp_congr_right fun hcm => ?_
-    rw [pts_get' hi, pts_get' hcm, commT_eq hx (hc c hcm)]
-  rw [eall, pts_get' hi, commT_eq hx hr, idTab42, beq_unpack hx cn_pidn, beq_unpack hx hr]
+    rw [CFSG.KC.L34Inv.pts_get' hi, CFSG.KC.L34Inv.pts_get' hcm, commT_eq hx (hc c hcm)]
+  rw [eall, CFSG.KC.L34Inv.pts_get' hi, commT_eq hx hr, idTab42, beq_unpack hx cn_pidn, beq_unpack hx hr]
   have h' := h i hi
   unfold cenPt at h'
-  simpa only [orB_eq, notB_eq, Bool.not_and, Bool.or_assoc] using h'
+  simpa only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.not_and, Bool.or_assoc] using h'
 
 theorem odd_sound {x r : Nat} {C : Nat → Nat} (hx : Cn x) (cr : Cn r) (hC : ∀ c < 64, Cn (C c))
     (h : oddPt r C (pidn 42 6) x = true) :
@@ -194,19 +183,19 @@ theorem odd_sound {x r : Nat} {C : Nat → Nat} (hx : Cn x) (cr : Cn r) (hC : �
     unfold countBelow
     refine congrArg List.length (List.filter_congr fun c hc => ?_)
     have hc' := List.mem_range.1 hc
-    rw [pts_get' hc', commT_eq hx (hC c hc')]
+    rw [CFSG.KC.L34Inv.pts_get' hc', commT_eq hx (hC c hc')]
   rw [hcnt, commT_eq hx cr, hpw, idTab42, beq_unpack (ppowK_cn hx 945) cn_pidn,
     beq_unpack hx cn_pidn]
   unfold oddPt at h
   rw [with945_eq hx] at h
-  rcases orB_iff.1 h with h | h
-  · rw [notB_iff.1 h]
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+  · rw [CFSG.KC.U45.notB45.1 h]
     rfl
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · rw [h]
     simp only [Bool.not_true, Bool.and_false, Bool.not_false, Bool.true_or]
-  rcases orB_iff.1 h with h | h
-  · rw [notB_iff.1 h]
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+  · rw [CFSG.KC.U45.notB45.1 h]
     simp only [Bool.and_false, Bool.false_and, Bool.not_false, Bool.true_or]
   · rw [decide_eq_true (Nat.le_of_ble_eq_true h), Bool.or_true]
 
@@ -214,14 +203,14 @@ theorem innerOdd_true : innerOddOK (pts 42 6 241920 L34R.T) (pts 42 6 64 L34C1.P
   unfold innerOddOK
   rw [CFSG.KS.BfsReplay.allBelow_iff, size_pts, r1_eq]
   intro i hi
-  rw [pts_get' hi]
+  rw [CFSG.KC.L34Inv.pts_get' hi]
   exact odd_sound (pinR.canon i hi) (cnRP (by decide)) canonC.1 (parts hi).2.2.2.1
 
 theorem topK_succ (e s n : Nat) : topK e s (n + 1) =
     Bool.rec (motive := fun _ => Nat) (topK e (pcomp 42 6 (mask 6) s s) n) s
       (Nat.beq (pcomp 42 6 (mask 6) s s) e) := by
   unfold topK
-  exact strictN_app' _ (fun s2 => Bool.rec (motive := fun _ => Nat) (topK e s2 n) s
+  exact CFSG.KS.PF.strictN_eqP _ (fun s2 => Bool.rec (motive := fun _ => Nat) (topK e s2 n) s
     (Nat.beq s2 e))
 
 theorem topInv_eq : ∀ n {s : Nat}, Cn s →
@@ -232,7 +221,7 @@ theorem topInv_eq : ∀ n {s : Nat}, Cn s →
     obtain ⟨ih1, ih2⟩ := topInv_eq n c2
     rw [topK_succ]
     unfold topInv
-    rw [comp_unpack' hs hs, idTab42, beq_unpack c2 cn_pidn]
+    rw [CFSG.KD.LQT.HO.comp_unp hs hs, idTab42, beq_unpack c2 cn_pidn]
     cases hb : Nat.beq (pcomp 42 6 (mask 6) s s) (pidn 42 6)
     · exact ⟨ih1, by simpa using ih2⟩
     · exact ⟨hs, by simp⟩
@@ -245,21 +234,21 @@ theorem mem_invs {t : Tab} (ht : t ∈ (invs₄ (pts 42 6 241920 L34R.T)).toList
   obtain ⟨i, hi, rfl⟩ := mem_pts (Array.mem_toList_iff.2 hR')
   have cx := pinR.canon i hi
   have cr := cnRP (j := 3) (by decide)
-  rw [r4_eq, commT_eq cx cr, comp_unpack' cx cx, idTab42, beq_unpack (canonK_pcomp cx cx) cn_pidn,
+  rw [r4_eq, commT_eq cx cr, CFSG.KD.LQT.HO.comp_unp cx cx, idTab42, beq_unpack (canonK_pcomp cx cx) cn_pidn,
     beq_unpack cx cn_pidn] at hp
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hp
   obtain ⟨⟨hc, hsq⟩, hne⟩ := hp
   have h := (parts hi).2.2.2.2
   unfold invPt4 at h
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · rw [hc] at h
     exact absurd h (by decide)
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · have hv : invPt 42 6 (L34R.T i) = true := (invPt_iff cx).2 (by
-      rw [comp_unpack' cx cx, idTab42, Nat.eq_of_beq_eq_true hsq])
+      rw [CFSG.KD.LQT.HO.comp_unp cx cx, idTab42, Nat.eq_of_beq_eq_true hsq])
     rw [hv] at h
     exact absurd h (by decide)
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · rw [hne] at h
     exact absurd h (by decide)
   · obtain ⟨a, ha, e⟩ := memL_spec h
@@ -279,13 +268,13 @@ theorem four_sound {u v : Nat} (cu : Cn u) (cv : Cn v) (h : fourPair (RP 3) (pid
   have cr := cnRP (j := 3) (by decide)
   have cs := canonK_pcomp cu cv
   obtain ⟨cz, ez⟩ := topInv_eq 8 cs
-  rw [r4_eq, commT_eq cu cv, comp_unpack' cu cv, powTwoTab_unpack cs, ez, idTab42,
-    beq_unpack (pow2K_canon cs 8) cn_pidn, comp_unpack' cz cz,
+  rw [r4_eq, commT_eq cu cv, CFSG.KD.LQT.HO.comp_unp cu cv, powTwoTab_unpack cs, ez, idTab42,
+    beq_unpack (pow2K_canon cs 8) cn_pidn, CFSG.KD.LQT.HO.comp_unp cz cz,
     beq_unpack (canonK_pcomp cz cz) cn_pidn, beq_unpack cz cn_pidn, commT_eq cz cu,
-    beq_unpack cz cr, comp_unpack' cr cu, beq_unpack cz (canonK_pcomp cr cu), beq_unpack cz cu]
+    beq_unpack cz cr, CFSG.KD.LQT.HO.comp_unp cr cu, beq_unpack cz (canonK_pcomp cr cu), beq_unpack cz cu]
   unfold fourPair at h
-  rw [sapp, sapp] at h
-  simpa only [orB_eq, andB_eq, notB_eq, Bool.or_assoc, Bool.and_assoc] using h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  simpa only [CFSG.KC.HeAutK.oB_eq, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc, Bool.and_assoc] using h
 
 theorem fourRow {a b : Nat} (ha : a < 91) (hb : b < 91) :
     fourPair (RP 3) (pidn 42 6) (L34RU.U a) (L34RU.U b) = true := by
@@ -293,10 +282,10 @@ theorem fourRow {a b : Nat} (ha : a < 91) (hb : b < 91) :
       fourPair (RP 3) (pidn 42 6) (L34RU.U a) (L34RU.U b) = true := by
     intro lo n h h1 h2
     unfold fourRows at h
-    rw [sapp, sapp] at h
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
     have h' := allN_spec h (a - lo) (by omega)
     beta_reduce at h'
-    rw [show Nat.add lo (a - lo) = a from Nat.add_sub_cancel' h1, sapp] at h'
+    rw [show Nat.add lo (a - lo) = a from Nat.add_sub_cancel' h1, CFSG.KS.PF.strictB_eqP] at h'
     exact allN_spec h' b hb
   rcases Nat.lt_or_ge a 31 with h | h
   · exact hrow k07f0 (by omega) (by omega)

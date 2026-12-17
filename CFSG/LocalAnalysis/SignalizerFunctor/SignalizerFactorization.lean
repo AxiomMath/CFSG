@@ -48,7 +48,7 @@ theorem signalizer_factorization_model_prime_part
   let target := values selected
   obtain ⟨sylow, normalized, nontrivial⟩ := normalized_subgroup_invariant_sylow_nontrivial
     prime groupPrime prime_prime groupPrime_prime actor target
-    (elementary_abelian_isPGroup prime actor elementary) (conditions.normalized selected member)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) (conditions.normalized selected member)
     (conditions.coprime selected member) divides
   let embedded := (sylow : Subgroup target).map target.subtype
   have embedded_pgroup : IsPGroup groupPrime embedded := sylow.isPGroup.map target.subtype
@@ -95,7 +95,7 @@ theorem signalizer_factorization_invariant_sylow_exists
   have model_divides := signalizer_factorization_model_prime_part prime rank groupPrime prime_prime
     groupPrime_prime actor model elementary large values conditions locally_complete prime_member factorization
   exact invariant_two_stage_sylow_nontrivial prime groupPrime prime_prime groupPrime_prime actor model
-    (elementary_abelian_isPGroup prime actor elementary) model_compatible.1.1 model_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) model_compatible.1.1 model_coprime
     model_compatible.2 model_divides
 
 theorem signalizer_factorization_auxiliary_center

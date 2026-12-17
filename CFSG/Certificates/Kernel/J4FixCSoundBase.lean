@@ -15,13 +15,6 @@ namespace CFSG.KC.J4FixC
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.GLQ CFSG.KS.SporSch.C11 CFSG.KC.Enum
 open CFSG.Sporadic.SmallF2.Native
 
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem notK_eq (b : Bool) : notK b = !b := by cases b <;> rfl
 
 theorem nth_eq {α : Type} (d : α) : ∀ (l : List α) (i : Nat), nth d l i = l.getD i d
@@ -55,12 +48,6 @@ theorem cols_bdd (P : Nat) : ∀ j < 11, (unpack11 P)[j]?.getD 0 < 2 ^ 11 := by
   rw [Array.getElem?_eq_getElem (by omega), Option.getD_some]
   exact h
 
-theorem appK_lt' (P a : Nat) : appK P a < 2 ^ 11 := by
-  rw [← app_eq]
-  exact vecMulN_lt (cols_bdd P) a
-
-theorem colK_eq_ent (P j : Nat) : colK P j = ent 11 P j := rfl
-
 theorem unpack11_ext {P Q : Nat} (h : ∀ j < 11, colK P j = colK Q j) : unpack11 P = unpack11 Q := by
   have hP := (unpack11_bounded P).1
   have hQ := (unpack11_bounded Q).1
@@ -70,13 +57,13 @@ theorem unpack11_ext {P Q : Nat} (h : ∀ j < 11, colK P j = colK Q j) : unpack1
   have e2 : (unpack11 Q)[j]! = ent 11 Q j := unpackW_get hj
   rw [getElem!_pos (unpack11 P) j h1] at e1
   rw [getElem!_pos (unpack11 Q) j h2] at e2
-  rw [e1, e2, ← colK_eq_ent, ← colK_eq_ent, h j hj]
+  rw [e1, e2, ← KS.SporSch.C11.colK_ent, ← KS.SporSch.C11.colK_ent, h j hj]
 
 theorem colK_of_unpack {P Q : Nat} (h : unpack11 P = unpack11 Q) : ∀ j < 11, colK P j = colK Q j := by
   intro j hj
   have e1 := unpackW_get (w := 11) (m := 11) (P := P) hj
   have e2 := unpackW_get (w := 11) (m := 11) (P := Q) hj
-  rw [colK_eq_ent, colK_eq_ent, ← e1, ← e2]
+  rw [KS.SporSch.C11.colK_ent, KS.SporSch.C11.colK_ent, ← e1, ← e2]
   exact congrArg (·[j]!) h
 
 theorem peqK_spec {p q : Nat} (h : peqK p q = true) :
@@ -89,7 +76,7 @@ theorem peqK_spec {p q : Nat} (h : peqK p q = true) :
 theorem peqK_of {p q : Nat} (h1 : paK p = paK q) (h2 : unpack11 (pcK p) = unpack11 (pcK q)) :
     peqK p q = true := by
   unfold peqK
-  rw [bAnd_eq, Bool.and_eq_true]
+  rw [C690.gcBA, Bool.and_eq_true]
   refine ⟨by rw [h1]; exact Nat.beq_refl _, CFSG.KS.PackFld.allN_of_forall fun j hj => ?_⟩
   rw [colK_of_unpack h2 j hj]
   exact Nat.beq_refl _
@@ -101,7 +88,7 @@ theorem fixAllK_spec {rm MX MXI MY MYI : Nat} {eta : Nat → Nat → Nat} {v : N
   | nil => intro g hg; simp at hg
   | cons g' G ih =>
     change bAnd(Nat.blt g'.2 2048, bAnd(_, fixAllK rm MX MXI MY MYI eta v G)) = true at h
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
     intro g hg
     rcases List.mem_cons.1 hg with rfl | hg
     · exact ⟨Nat.le_of_ble_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1⟩
@@ -114,7 +101,7 @@ theorem distinctK_spec {L : List Nat} (h : distinctK L = true) :
   | cons p t ih =>
     change bAnd(List.rec (motive := fun _ => Bool) true
       (fun q _ ih' => bAnd(notK (peqK p q), ih')) t, distinctK t) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true] at h
     refine List.Pairwise.cons ?_ (ih h.2)
     have h1 := h.1
     clear h ih
@@ -122,7 +109,7 @@ theorem distinctK_spec {L : List Nat} (h : distinctK L = true) :
     | nil => intro q hq; simp at hq
     | cons q t ih2 =>
       change bAnd(notK (peqK p q), _) = true at h1
-      rw [bAnd_eq, Bool.and_eq_true, notK_eq, Bool.not_eq_true'] at h1
+      rw [C690.gcBA, Bool.and_eq_true, notK_eq, Bool.not_eq_true'] at h1
       intro q' hq'
       rcases List.mem_cons.1 hq' with rfl | hq'
       · exact h1.1
@@ -135,7 +122,7 @@ theorem allRec_spec (f : Nat → Bool) : ∀ M : List Nat,
   | q' :: M, h, q, hq => by
     change bAnd(f q', List.rec (motive := fun _ => Bool) true (fun q _ ih => bAnd(f q, ih)) M) =
       true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hq with rfl | hq
     · exact h.1
     · exact allRec_spec f M h.2 q hq
@@ -165,7 +152,7 @@ theorem closedK_spec {L : List Nat} (h : closedK L = true) :
   | cons p t ih =>
     change bAnd(List.rec (motive := fun _ => Bool) true
       (fun q _ ih' => bAnd(memPK (pmulK p q) L, ih')) L, _) = true at hL'
-    rw [bAnd_eq, Bool.and_eq_true] at hL'
+    rw [C690.gcBA, Bool.and_eq_true] at hL'
     intro p' hp'
     rcases List.mem_cons.1 hp' with rfl | hp'
     · exact allRec_spec _ L hL'.1
@@ -177,7 +164,7 @@ theorem commK_spec {r : Nat} {CL : List Nat} (h : commK r CL = true) :
   | nil => intro c hc; simp at hc
   | cons c t ih =>
     change bAnd(peqK (pmulK c r) (pmulK r c), commK r t) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true] at h
     intro c' hc'
     rcases List.mem_cons.1 hc' with rfl | hc'
     · exact h.1
@@ -200,7 +187,7 @@ theorem sortedK_spec {L : List Nat} {prev : Nat} (h : sortedK L prev = true) :
   | nil => exact ⟨fun p hp => by simp at hp, List.Pairwise.nil⟩
   | cons p t ih =>
     change strictB (pcK p) (fun k => bAnd(canonK k, bAnd(Nat.blt prev k, sortedK t k))) = true at h
-    rw [sB, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [CFSG.KC.Pack.strictB_eq, C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
     have hlt : prev < pcK p := Nat.le_of_ble_eq_true h2
     obtain ⟨ih1, ih2⟩ := ih h3

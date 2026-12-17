@@ -9,6 +9,10 @@ import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.S9.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,26 +23,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Quotient36 CFSG.Assembly
 open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (h | h)
-    · exact ⟨y, h, 1, K.one_mem, by simp⟩
-    · exact ⟨1, H.one_mem, y, h, by simp⟩
-  · exact ⟨1, H.one_mem, 1, K.one_mem, mul_one 1⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, mul_mem hy₁ hy₂, z₁ * z₂, mul_mem hz₁ hz₂, ?_⟩
-    have h1 : z₁ * y₂ = y₂ * z₁ := (hc y₂ hy₂ z₁ hz₁).symm
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [h1]
-      _ = y₁ * z₁ * (y₂ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, inv_mem hy, z⁻¹, inv_mem hz, ?_⟩
-    have h1 : y * z = z * y := hc y hy z hz
-    calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by group
-      _ = (y * z)⁻¹ := by rw [h1]
 
 theorem isElementaryAbelian_of_le {p : ℕ} {E F : Subgroup G} (hF : IsElementaryAbelian p F)
     (hEF : E ≤ F) : IsElementaryAbelian p E := CFSG.IsElementaryAbelian.of_le hF hEF
@@ -56,7 +40,7 @@ theorem commutator_eq_of_le_sup (hA : A ≤ A₀ ⊔ B) (hA₀ : A₀ ≤ A)
   refine ⟨le_antisymm ?_ (Subgroup.commutator_mono le_rfl hA₀), ?_⟩
   · rw [Subgroup.commutator_le]
     intro u hu x hx
-    obtain ⟨a₀, ha₀, c, hc, rfl⟩ := mem_sup_of_commute hcomm (hA hx)
+    obtain ⟨a₀, ha₀, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm (hA hx)
     have h3 : c * u⁻¹ = u⁻¹ * c := ((show Commute c u from hBU c hc u hu).inv_right).eq
     have e : ⁅u, a₀ * c⁆ = ⁅u, a₀⁆ := by
       simp only [commutatorElement_def]
@@ -66,7 +50,7 @@ theorem commutator_eq_of_le_sup (hA : A ≤ A₀ ⊔ B) (hA₀ : A₀ ≤ A)
     rw [e]
     exact Subgroup.commutator_mem_commutator hu ha₀
   · refine hA.trans (sup_le hUA₀ ?_)
-    refine le_normalizer_of_conj_mem fun c hc u hu => ?_
+    refine le_normalizer_of_forall_conj fun c hc u hu => ?_
     have : c * u * c⁻¹ = u := by rw [hBU c hc u hu]; group
     rw [this]; exact hu
 
@@ -186,12 +170,6 @@ theorem isTwoLocal_normalizer_zpowers {R : Subgroup G} (hR : IsPGroup 2 R) {r : 
   ⟨Subgroup.zpowers r, by rwa [ne_eq, Subgroup.zpowers_eq_bot],
     hR.to_le (Subgroup.zpowers_le.mpr hr), rfl⟩
 
-theorem centralizer_le_normalizer_zpowers (r : G) :
-    Subgroup.centralizer ({r} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers r : Subgroup G) : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_le_normalizer ((Subgroup.zpowers r : Subgroup G) : Set G)
-
 variable [Finite G]
 
 theorem pRank_centralizer_le_localRank {q : ℕ} (hq : q.Prime) (D : Subgroup G) {R : Subgroup G}
@@ -199,7 +177,7 @@ theorem pRank_centralizer_le_localRank {q : ℕ} (hq : q.Prime) (D : Subgroup G)
     CFSG.pRank q ↥(D ⊓ Subgroup.centralizer ({r} : Set G)) ≤ localRank q G := by
   rw [← assembly_pRank_eq hq]
   exact (CFSG.SectionRank.pRank_mono hq.one_lt
-    (inf_le_right.trans (centralizer_le_normalizer_zpowers r))).trans
+    (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers r))).trans
     (CFSG.RankThree.Classical.pRank_le_localRank hq.one_lt
       (isTwoLocal_normalizer_zpowers hR hr hr1))
 
@@ -275,33 +253,6 @@ end FrattiniQuotients
 section Scalar
 
 variable [Finite G]
-
-theorem center_map_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T) :
-    (Subgroup.center S).map e.toMonoidHom = Subgroup.center T := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {S T : Type*} [Group S] [Group T] (e : S ≃* T)
-    (h : IsExtraspecialPGroup p S) : IsExtraspecialPGroup p T := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator S).map e.toMonoidHom = commutator T := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini S).map e.toMonoidHom = frattini T :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, center_map_mulEquiv]
-  · rw [← hf, hfrat, center_map_mulEquiv]
-  · rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
 
 
 theorem exists_center_eq_zpowers {S : Type*} [Group S] [Finite S] (h : IsExtraspecialPGroup 2 S) :

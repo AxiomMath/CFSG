@@ -20,8 +20,6 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.RankThree.Native
 open CertificateChecks.KernelSchreierFam CertificateChecks.KernelU38
 open CFSG.Monster.B.Co2 (allLt_iff)
 
-theorem hw : szOK 513 10 = true := KernelU38Q.hw
-
 theorem pF {j : ℕ} (hj : j < 7) : permB 513 10 (FT.F j) = true := Orb.allN_iff.1 ch810201Perm j hj
 
 theorem arr_eq {k : ℕ} (hk : k < 7) : u3Arr k = unpack 513 10 (FT.F k) := by
@@ -132,7 +130,7 @@ theorem sift1_fix {j : ℕ} (hj : j < 3) :
   obtain ⟨⟨h1, h2⟩, h3⟩ := e
   refine ⟨siftA_of_siftOK U38B.binds1 U38B.perm1 U38C1.hl h1, ?_⟩
   unfold fix01
-  rw [Orb.unpack_get (by norm_num : 0 < 513), Orb.unpack_get (by norm_num : 1 < 513),
+  rw [SporSch.unpack_getT (by norm_num : 0 < 513), SporSch.unpack_getT (by norm_num : 1 < 513),
     Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3]
   rfl
 
@@ -149,12 +147,12 @@ theorem d0_facts : validA 513 d0 = true ∧ cubeOne d0 = true ∧ eqA 513 d0 (id
   have e := ch810201D0
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at e
   have p0 := pF (j := 0) (by norm_num)
-  rw [d0_eq, KernelU38Fix.cube_u p0, eqA_id hw p0]
+  rw [d0_eq, KernelU38Fix.cube_u p0, eqA_id CertificateChecks.KernelU38.szOK' p0]
   exact ⟨validA_of p0, e.1, e.2⟩
 
 theorem hElem_true : hElemCheck (hCert ()).pts d0 (compA 513 d0 d0) = true := by
   have p0 := pF (j := 0) (by norm_num)
-  have p00 := CFSG.KC.PGrp.permB_pcomp hw p0 p0
+  have p00 := CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p0 p0
   have hlt : ∀ i ∈ cubeIdxK 513 10 378 HE.T, i < 378 :=
     fun i hi => List.mem_range.1 (List.mem_filter.1 hi).1
   have hcs : cubeIdx (hCert ()).pts = cubeIdxK 513 10 378 HE.T := by
@@ -166,7 +164,7 @@ theorem hElem_true : hElemCheck (hCert ()).pts d0 (compA 513 d0 d0) = true := by
   have e := ch810201Elem
   unfold hElemK hElemL at e
   unfold hElemCheck
-  rw [hcs, d0_eq, comp_unpack' hw p0 p0]
+  rw [hcs, d0_eq, comp_unpack' CertificateChecks.KernelU38.szOK' p0 p0]
   rw [List.all_eq_true] at e ⊢
   intro i hi
   have li := hlt i hi
@@ -177,7 +175,7 @@ theorem hElem_true : hElemCheck (hCert ()).pts d0 (compA 513 d0 d0) = true := by
     apply List.filter_congr
     intro j hj
     rw [getH (hlt j hj), KernelU38Fix.comm_u (permH li) (permH (hlt j hj))]
-  rw [getH li, eqA_id hw (permH li), eqA_unpack' hw (permH li) p0, eqA_unpack' hw (permH li) p00,
+  rw [getH li, eqA_id CertificateChecks.KernelU38.szOK' (permH li), eqA_unpack' CertificateChecks.KernelU38.szOK' (permH li) p0, eqA_unpack' CertificateChecks.KernelU38.szOK' (permH li) p00,
     KernelU38Fix.comm_u (permH li) p0, hf]
   exact e i hi
 
@@ -188,7 +186,7 @@ theorem siftX_of {j : ℕ} (h1 : 3 ≤ j) (h2 : j < 7) :
     change 3 + (j - 3) = j
     omega
   rw [e2] at e
-  rw [KernelU38Q.siftX_eq (pp_of_permB hw (pF (j := j) h2))]
+  rw [KernelU38Q.siftX_eq (pp_of_permB CertificateChecks.KernelU38.szOK' (pF (j := j) h2))]
   exact e
 
 theorem comm_l : commAt la d0 = true ∧ commAt lb d0 = true := by
@@ -203,7 +201,7 @@ theorem cent_true : centOKP 3 513 strong3 base3 d0 rels3 cGens keyPts (cCert ())
   simp only [Bool.and_eq_true] at e
   obtain ⟨⟨hr, hc⟩, hl⟩ := e
   have hl' := Nat.eq_of_beq_eq_true hl
-  have h := centOKP_of hw KernelU38.binds KernelU38.permX KernelU38.UX.hl (pF (j := 0) (by norm_num))
+  have h := centOKP_of CertificateChecks.KernelU38.szOK' KernelU38.binds KernelU38.permX KernelU38.UX.hl (pF (j := 0) (by norm_num))
     hr bindC2 hc
     (fun k hk => by
       rw [(gens hk).2.2]
@@ -216,15 +214,15 @@ theorem cent_true : centOKP 3 513 strong3 base3 d0 rels3 cGens keyPts (cCert ())
 
 theorem conjInv_unpack {p q : ℕ} (hp : permB 513 10 p = true) (hq : permB 513 10 q = true) :
     conjInvA 513 (unpack 513 10 p) (unpack 513 10 q) = unpack 513 10 (cjInv 513 10 p q) := by
-  have hP := pp_of_permB hw hp
-  have hQ := pp_of_permB hw hq
+  have hP := pp_of_permB CertificateChecks.KernelU38.szOK' hp
+  have hQ := pp_of_permB CertificateChecks.KernelU38.szOK' hq
   rw [conjInvA, invCand_PP hP, compA_PP hQ hP, compA_PP hP.inv (hQ.mul hP)]
   rfl
 
 theorem memL {p : ℕ} (hp : permB 513 10 p = true) {m : ℕ} (hm : m < 504) (he : LE.T m = p) :
     memPts (lCert ()) (unpack 513 10 p) = true := by
   unfold memPts
-  rw [any_eqA_unpack' hw enumL.2.1 enumL.2.2 (fun i hi => permL hi) hp, memK, anyNP_eq,
+  rw [any_eqA_unpack' CertificateChecks.KernelU38.szOK' enumL.2.1 enumL.2.2 (fun i hi => permL hi) hp, memK, anyNP_eq,
     List.any_eq_true]
   exact ⟨m, List.mem_range.2 (by rw [nums.2.2.1]; exact hm), by rw [he]; exact Nat.beq_refl p⟩
 
@@ -236,12 +234,12 @@ theorem memXY {k x : ℕ} (hk : k < 2) (hx : x < 2) :
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := e
   have pc := pF (j := 5 + k) (by omega)
   have py := pF (j := 3 + x) (by omega)
-  rw [cGens_get hk, lGens_get hx, conj_unpack' hw pc py, conjInv_unpack pc py]
-  have pci := CFSG.KC.Misc.ArrEnum.permB_pinvS hw pc
+  rw [cGens_get hk, lGens_get hx, conj_unpack' CertificateChecks.KernelU38.szOK' pc py, conjInv_unpack pc py]
+  have pci := CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' pc
   have q1 : permB 513 10 (cj 513 10 (FT.F (5 + k)) (FT.F (3 + x))) = true :=
-    CFSG.KC.PGrp.permB_pcomp hw pc (CFSG.KC.PGrp.permB_pcomp hw py pci)
+    CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' pc (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' py pci)
   have q2 : permB 513 10 (cjInv 513 10 (FT.F (5 + k)) (FT.F (3 + x))) = true :=
-    CFSG.KC.PGrp.permB_pcomp hw pci (CFSG.KC.PGrp.permB_pcomp hw py pc)
+    CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' pci (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' py pc)
   exact ⟨memL q1 h1 (Nat.eq_of_beq_eq_true h2), memL q2 h3 (Nat.eq_of_beq_eq_true h4)⟩
 
 theorem mem_true : allLt cGens.size (fun k => memPts (lCert ()) (conjA 513 cGens[k]! la) &&
@@ -301,8 +299,8 @@ theorem rep_of {r N ng : ℕ} {G T E S : ℕ → ℕ} {SK : List ℕ}
     Nat.eq_of_beq_eq_true (Orb.allN_iff.1 hG j (by omega))
   have pG : ∀ j < ng, permB 9 4 (G j) = true := fun j hj => by
     rw [hGj j hj]
-    exact CFSG.KC.PGrp.permB_pcomp hw9 (permP (by omega)) (CFSG.KC.PGrp.permB_pcomp hw9
-      (permP hr1) (CFSG.KC.Misc.ArrEnum.permB_pinvS hw9 (permP (by omega))))
+    exact CFSG.KC.Wit3.permB_mul hw9 (permP (by omega)) (CFSG.KC.Wit3.permB_mul hw9
+      (permP hr1) (CFSG.KC.Wit3.permB_inv hw9 (permP (by omega))))
   have hb : BindA 9 4 (conjGensM 9 12 (pCert ()) r) ng G := by
     refine ⟨by simp [conjGensM, hng'], fun j hj => ?_⟩
     rw [getElem!_pos _ j (by simp [conjGensM]; omega)]
@@ -311,16 +309,6 @@ theorem rep_of {r N ng : ℕ} {G T E S : ℕ → ℕ} {SK : List ℕ}
     rfl
   have := enum_of (ps := keyPts9) (fuel := 600) hb pG hk hps9 hK (by omega)
   exact ⟨by rw [szP]; exact hr1, _, this.1, by rw [this.2.1, szP, hN']⟩
-
-theorem allN_false {m : ℕ} {f : ℕ → Bool} (h : allN m f = false) : ∃ t < m, f t = false := by
-  by_contra hc
-  push Not at hc
-  have : allN m f = true := Orb.allN_iff.2 fun t ht => by
-    cases e : f t
-    · exact absurd e (hc t ht)
-    · rfl
-  rw [h] at this
-  exact Bool.false_ne_true this
 
 theorem p_simple : IsSimpleGroup (Subgroup.closure (permsA 9 pGens)) := by
   have hRl := pnums.2.2
@@ -353,7 +341,7 @@ theorem p_simple : IsSimpleGroup (Subgroup.closure (permsA 9 pGens)) := by
     rw [getP hk, eqA_id hw9 (permP hk)]
     exact e
   · right
-    obtain ⟨t, ht, et⟩ := allN_false e
+    obtain ⟨t, ht, et⟩ := KernelSporSch.Rank4193.exists_of_allN_false e
     simp only [Bool.not_eq_false'] at et
     have hrt := Nat.eq_of_beq_eq_true et
     have htl : t < RI.length := by rw [hRl]; exact ht
@@ -368,8 +356,8 @@ theorem p_simple : IsSimpleGroup (Subgroup.closure (permsA 9 pGens)) := by
       rwa [szP] at this
     refine ⟨h, by rw [szP]; exact hh, rI t, hmem, ?_⟩
     have pq : permB 9 4 (cj 9 4 (PE.T h) (PE.T k)) = true :=
-      CFSG.KC.PGrp.permB_pcomp hw9 (permP hh) (CFSG.KC.PGrp.permB_pcomp hw9 (permP hk)
-        (CFSG.KC.Misc.ArrEnum.permB_pinvS hw9 (permP hh)))
+      CFSG.KC.Wit3.permB_mul hw9 (permP hh) (CFSG.KC.Wit3.permB_mul hw9 (permP hk)
+        (CFSG.KC.Wit3.permB_inv hw9 (permP hh)))
     rw [getP hh, getP hk, getP hr504, conj_unpack' hw9 (permP hh) (permP hk)]
     change eqA 9 (unpack 9 4 (cj 9 4 (PE.T h) (PE.T k))) (unpack 9 4 (PE.T (rI t))) = true
     rw [eqA_unpack' hw9 pq (permP hr504), hrt]

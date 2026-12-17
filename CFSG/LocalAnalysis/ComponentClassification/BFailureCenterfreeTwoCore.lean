@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BFailureLocalization
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,7 +29,7 @@ theorem twoComponent_le_of_sup {S C K : Subgroup G} [C.Normal] (hS2 : IsPGroup 2
     rw [← hsc, map_mul, hc1, mul_one]
   have hp : IsPGroup 2 (X ⧸ φ.ker) :=
     ((hS2.map _).to_le hrange).of_equiv (QuotientGroup.quotientKerEquivRange φ).symm
-  have htop := LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect φ.ker hp
+  have htop := eq_top_of_perfect_pgroup_quotient φ.ker hp
   intro k hk
   have hmem : (⟨⟨k, hKJ hk⟩, hk⟩ : X) ∈ φ.ker := htop ▸ Subgroup.mem_top _
   exact (QuotientGroup.eq_one_iff k).1 hmem
@@ -81,7 +82,7 @@ theorem centerfree_minimal_B_failure_two_core_trivial
       have hKC' : TwoComponents.IsTwoComponent (K.subgroupOf C) :=
         TwoComponentTransport.restrict_nested K C (S ⊔ C) hKC le_sup_right hK
       have hKG := TwoComponentTransport.of_subnormal_subgroup C
-        (Components.chain_of_mathlib_subnormal (Subgroup.Normal.isSubnormal hCn)) _ hKC'
+        (IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal hCn)) _ hKC'
       rw [Subgroup.map_subgroupOf_eq_of_le hKC] at hKG
       exact le_sSup ⟨hKG, hnq⟩
     exact (bad_normalizer_le_overgroup S (S ⊔ C) hS2 le_sup_left hS1 (hproper _ hJ)

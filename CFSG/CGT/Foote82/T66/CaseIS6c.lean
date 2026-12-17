@@ -4,6 +4,11 @@ public import CFSG.CGT.Foote82.T66.CaseIS6b
 public import CFSG.CGT.Foote82.T66.CaseIF6
 public import CFSG.CGT.Foote82.T66.CaseIF8
 public import CFSG.CGT.Foote82.T66.CaseIS6
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -17,43 +22,6 @@ open Equiv Equiv.Perm CaseIPerm CaseIHeart CaseIS6D8 CaseIClimbAux
 section Groups
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem map_center_subgroupOf {A B : Subgroup Γ} (hAB : A ≤ B) :
-    ((Subgroup.center ↥(A.subgroupOf B)).map (A.subgroupOf B).subtype).map B.subtype =
-      (Subgroup.center ↥A).map A.subtype := by
-  ext x
-  rw [mem_map_center_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨hyA, hy'⟩ := mem_map_center_iff.1 hy
-    refine ⟨Subgroup.mem_subgroupOf.1 hyA, fun a ha => ?_⟩
-    exact congrArg Subtype.val (hy' ⟨a, hAB ha⟩ (Subgroup.mem_subgroupOf.2 ha))
-  · rintro ⟨hxA, hx⟩
-    refine ⟨⟨x, hAB hxA⟩, ?_, rfl⟩
-    exact mem_map_center_iff.2 ⟨Subgroup.mem_subgroupOf.2 hxA,
-      fun a ha => Subtype.ext (hx a (Subgroup.mem_subgroupOf.1 ha))⟩
-
-omit [Finite Γ] in
-theorem map_center_conj (A : Subgroup Γ) (g : Γ) :
-    (Subgroup.center ↥(A.map (MulAut.conj g).toMonoidHom)).map
-        (A.map (MulAut.conj g).toMonoidHom).subtype =
-      ((Subgroup.center ↥A).map A.subtype).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [mem_map_center_iff]
-  constructor
-  · rintro ⟨⟨y, hyA, rfl⟩, hx⟩
-    refine ⟨y, mem_map_center_iff.2 ⟨hyA, fun a ha => ?_⟩, rfl⟩
-    have h1 := hx _ ⟨a, ha, rfl⟩
-    have h2 : (MulAut.conj g) (a * y) = (MulAut.conj g) (y * a) := by
-      rw [map_mul, map_mul]; exact h1
-    exact (MulAut.conj g).injective h2
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨hyA, hy'⟩ := mem_map_center_iff.1 hy
-    refine ⟨⟨y, hyA, rfl⟩, ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    show (MulAut.conj g) a * (MulAut.conj g) y = (MulAut.conj g) y * (MulAut.conj g) a
-    rw [← map_mul, ← map_mul, hy' a ha]
 
 end Groups
 
@@ -168,13 +136,13 @@ theorem SBad.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm
     have hact : ∃ x : ↥Pst, ∃ c ∈ Subgroup.center ↥(P.subgroupOf Pst),
         x * (c : ↥Pst) ≠ (c : ↥Pst) * x := by
       obtain ⟨g', hg'P, hg'z⟩ := hnc
-      have hzP : z ∈ P := (mem_map_center_iff.1 hzZ).1
+      have hzP : z ∈ P := (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hzZ).1
       refine ⟨⟨g', hg'P⟩, ⟨⟨z, hPPst hzP⟩, Subgroup.mem_subgroupOf.2 hzP⟩, ?_, ?_⟩
       · rw [Subgroup.mem_center_iff]
         intro w
         apply Subtype.ext
         apply Subtype.ext
-        exact (mem_map_center_iff.1 hzZ).2 _ (Subgroup.mem_subgroupOf.1 w.2)
+        exact (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hzZ).2 _ (Subgroup.mem_subgroupOf.1 w.2)
       · intro he
         exact hg'z (congrArg Subtype.val he)
     have hcent := hG10 ↥Pst (P.subgroupOf Pst) ((P.map (MulAut.conj g).toMonoidHom).subgroupOf Pst)
@@ -204,7 +172,7 @@ theorem SBad.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm
       intro q hq
       have : (⟨q, hq⟩ : ↥Q₂) ∈ Pst' := by rw [he]; trivial
       exact Subgroup.mem_subgroupOf.1 this
-    obtain ⟨g, hgN, hgP⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨g, hgN, hgP⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥Q₂) Pst' hlt)
     have hg1 : ∀ p ∈ Pst, (g : GLV V) * p * (g : GLV V)⁻¹ ∈ Pst := by
       intro p hp
@@ -261,19 +229,19 @@ theorem SBad.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm
   obtain ⟨-, hGq⟩ := h.std.quasisimple h4K
   have hLcomp : IsComponentOf L (G ⊓ Subgroup.centralizer {z}) := by
     have := h.setup6.component
-    rwa [centralizer_zpowers_eq] at this
+    rwa [CaseIClimbAux.centralizer_zpowers'] at this
   have hk : m + 6 = 6 ∨ m + 6 = 7 := by omega
   have hGn : (G.subgroupOf G).Normal := by rw [Subgroup.subgroupOf_self]; infer_instance
   have hrel : G.relIndex G ≤ 2 := by rw [Subgroup.relIndex_self]; norm_num
   have hcen : G ⊓ Subgroup.centralizer (G : Set (GLV V)) ≤
       (Subgroup.center ↥G).map G.subtype := by
     intro x hx
-    exact mem_map_center_iff.2 ⟨hx.1, fun a ha => Subgroup.mem_centralizer_iff.1 hx.2 a ha⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hx.1, fun a ha => Subgroup.mem_centralizer_iff.1 hx.2 a ha⟩
   have hoddZ : Odd (Nat.card ↥(Subgroup.center ↥G)) := by
     have h1 := hext.setup.odd_card_center
     have h2 : (Subgroup.center ↥G).map G.subtype ≤ G ⊓ Subgroup.centralizer (G : Set (GLV V)) := by
       intro x hx
-      obtain ⟨hxG, hx'⟩ := mem_map_center_iff.1 hx
+      obtain ⟨hxG, hx'⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx
       exact ⟨hxG, Subgroup.mem_centralizer_iff.2 hx'⟩
     have h3 := Odd.of_dvd_nat h1 (Subgroup.card_dvd_of_le h2)
     rwa [Subgroup.card_map_of_injective G.subtype_injective] at h3
@@ -304,12 +272,12 @@ theorem SBad.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm
     have hFc : Nat.card F = m + 6 := (Nat.factorial_inj (by omega)).1 h2.symm
     have hsum := Set.ncard_add_ncard_compl F
     rw [← Nat.card_coe_set_eq, hFc, Nat.card_eq_fintype_card, Fintype.card_fin] at hsum
-    have hsupp : Fᶜ = (τ.support : Set (Fin M)) := by
+    have hsupp : Fᶜ = (τ.supportFinset : Set (Fin M)) := by
       ext i
-      simp [hF, Equiv.Perm.mem_support]
+      simp [hF, Equiv.Perm.mem_supportFinset_iff]
     rw [hsupp, Set.ncard_coe_finset] at hsum
-    obtain ⟨hs, -⟩ := card_support_of_mul_self hττ
-    have hsupp4 : τ.support.card = 4 := by omega
+    obtain ⟨hs, -⟩ := involution_cycle_data hττ
+    have hsupp4 : τ.supportFinset.card = 4 := by omega
     set φ' : ↥G →* Perm (Fin M) := (alternatingGroup (Fin M)).subtype.comp φ.toMonoidHom
       with hφ'
     have hsG : s ∈ G := (hS.le hsS).1
@@ -323,9 +291,9 @@ theorem SBad.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm
       congr 1
       apply Subtype.ext
       exact (Subgroup.mem_centralizer_iff.1 (hS.le hsS).2 _ (Subgroup.mem_subgroupOf.1 hl)).symm
-    have hσsupp : σ.support ⊆ τ.support := by
+    have hσsupp : σ.supportFinset ⊆ τ.supportFinset := by
       intro i hi
-      rw [Perm.mem_support] at hi ⊢
+      rw [Perm.mem_supportFinset_iff] at hi ⊢
       intro hτi
       exact hi (hσfix i hτi)
     have hσ4 : orderOf σ = 4 := by

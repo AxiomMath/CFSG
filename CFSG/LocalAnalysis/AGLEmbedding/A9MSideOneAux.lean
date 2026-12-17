@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocksAux2
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA9Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,7 +20,7 @@ variable {Y : Type*} [Group Y]
 private theorem mem_normalizer_map_subtype_of_char [Finite Y] {P : Subgroup Y} {C : Subgroup P}
     (hC : C.Characteristic) {g : Y} (hg : g ∈ Subgroup.normalizer (P : Set Y)) :
     g ∈ Subgroup.normalizer ((C.map P.subtype : Subgroup Y) : Set Y) := by
-  refine mem_normalizer_of_conj_map_le ?_
+  refine CFSG.mem_normalizer_of_map_conj_le ?_
   rintro _ ⟨_, ⟨c, hc, rfl⟩, rfl⟩
   set φ : MulAut P := P.normalizerMonoidHom ⟨g, hg⟩
   have hφ : φ c ∈ C := by
@@ -44,11 +45,6 @@ end Characteristic
 section Orders
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_barM_dvd {M X : Subgroup G} (hXM : X ≤ M) : Nat.card (barM M X) ∣ Nat.card X := by
-  rw [barM, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXM).toEquiv]
-  exact Subgroup.card_map_dvd _ _
 
 theorem coprime_three_card_of_barM {M W : Subgroup G} (hWM : W ≤ M)
     (hW : Nat.Coprime 3 (Nat.card (barM M W))) : Nat.Coprime 3 (Nat.card W) := by
@@ -181,7 +177,7 @@ theorem D1A9DataCore.isMulCommutative_pCore_blockPL (h : D1A9DataCore P M H R X 
       exact Subgroup.le_normalizer_map _
         (Subgroup.mem_map_of_mem _ (Subgroup.le_normalizer_comap M.subtype hmN))
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNJ).toEquiv]
-      exact Nat.Coprime.coprime_dvd_right ((card_barM_dvd (inf_le_right.trans hJM)).trans
+      exact Nat.Coprime.coprime_dvd_right ((LocalAnalysis.RankThreeTheoremC.card_barM_dvd (inf_le_right.trans hJM)).trans
         (Subgroup.card_dvd_of_le inf_le_left)) (glbPrimeCore_coprime 3 H)
   refine IsMulCommutative.of_comm fun a b => Subtype.ext ?_
   obtain ⟨pa, hpa⟩ := QuotientGroup.mk'_surjective O (a : ↥PL ⧸ O)

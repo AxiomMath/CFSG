@@ -150,7 +150,7 @@ theorem universal_rank_two_component_no_commuting_conjugate_of_ne_top
     intro i g X hX hcover
     have hKX : (e i : Subgroup H) ≤ X :=
       le_of_forall_eq_mul_mem
-        (commutator_self_eq_of_assemblyQuasisimple (isQuasisimple_of_isConjOf hq (e i).2.1))
+        (StandardType.commutator_self_eq_of_isQuasisimple (isQuasisimple_of_isConjOf hq (e i).2.1))
         (hcoreK _ (e i).2) hcoreC
         (fun a ha => hcover a (le_preimage_blockSection (le_blockGroup (e i).2) ha))
     have hconj : conjSub g (e i : Subgroup H) ≤ normalizer (D : Set H) :=

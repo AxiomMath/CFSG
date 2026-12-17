@@ -13,17 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
 
-theorem isElementaryAbelian_of_comm_sq {H : Type*} [Group H] (A : Subgroup H)
-    (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hs : ∀ a ∈ A, a * a = 1) :
-    IsElementaryAbelian 2 ↥A := by
-  refine { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro a
-  apply Subtype.ext
-  show (a : H) ^ 2 = 1
-  rw [pow_two]
-  exact hs a a.2
-
 theorem no_commuting_conj
     (h : IsAConfig 5 x K T Q S a) (c : Coord5 h) (hG4 : pRank 2 G ≤ 4)
     {u : G} (hu : u ∈ Q) (hu1 : u ≠ 1) {g : G} (hgu : ∀ k ∈ K, Commute (g * k * g⁻¹) u)
@@ -548,7 +537,7 @@ theorem a_not_NQ
   have hUT := eq_of_isSylowOf_le (T_sylow_NQ h c) hUH hUp le_sup_left
   apply h.a_mem.2.2.1
   rw [← hUT]
-  exact mem_sup_right (mem_zpowers a)
+  exact Subgroup.mem_sup_right (mem_zpowers a)
 
 @[expose] def FamQ (R Q : Subgroup G) : Set (Subgroup G) :=
   {V | ∃ g ∈ normalizer (R : Set G), V = cj g Q}
@@ -972,7 +961,7 @@ theorem fam_even
     have heq : M₂ = T := Subgroup.eq_of_le_of_card_ge le_sup_left hcard.le |>.symm
     apply h.a_mem.2.2.1
     rw [← heq]
-    exact mem_sup_right (mem_zpowers a)
+    exact Subgroup.mem_sup_right (mem_zpowers a)
   have h64 : 64 ∣ Nat.card ↥(normalizer ((c.lift Rm : Subgroup G) : Set G)) := by
     have h1 : 64 ∣ Nat.card M₂ := by
       rw [hj]

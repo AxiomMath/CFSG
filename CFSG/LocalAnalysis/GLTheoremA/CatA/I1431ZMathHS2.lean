@@ -26,6 +26,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -61,12 +64,6 @@ theorem noU42Comp_conj {Q : Type} [Group Q] [Finite Q] {c : Q} (h : NoU42Comp 3 
     NoU42Comp 3 (g * c * g⁻¹) :=
   noU42Comp_of_mulEquiv Nat.prime_three (MulAut.conj g) h
 
-theorem card_centralizer_sub {G : Type} [Group G] (P : Subgroup G) (k : ↥P) :
-    Nat.card (Subgroup.centralizer ({k} : Set ↥P)) =
-      Nat.card ↥(Subgroup.centralizer ({(k : G)} : Set G) ⊓ P) := by
-  rw [← CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' P k,
-    Subgroup.card_map_of_injective P.subtype_injective]
-
 
 section J3
 
@@ -87,11 +84,11 @@ theorem noU42Comp_j3P (k : ↥j3P) (hk : orderOf k = 3) : NoU42Comp 3 k := by
     refine noU42Comp_of_not_dvd ?_
     rw [card_centralizer_sub, hy]
     rcases hc with rfl | rfl
-    · rw [CFSG.Quasithin.Kleidman.centralizer_pow_eq (c := j3tXA)
+    · rw [centralizer_pow_eq_of_pow_three (c := j3tXA)
         (j3tReps_spec (c := 0) (by norm_num)).2 he,
         CFSG.AGLEmbeddingD2.Wilson.Census228Spor.card_centralizer_XA]
       norm_num
-    · rw [CFSG.Quasithin.Kleidman.centralizer_pow_eq (c := j3tXB)
+    · rw [centralizer_pow_eq_of_pow_three (c := j3tXB)
         (j3tReps_spec (c := 1) (by norm_num)).2 he,
         CFSG.AGLEmbeddingD2.Wilson.Census228Spor.card_centralizer_XB]
       norm_num
@@ -111,7 +108,7 @@ theorem row_j3 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuter
   have : IsSimpleGroup ↥j3P :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J3.isSimpleGroup_J3 e.symm
   exact row_of_model (s := .J3) (Q := ↥j3P) hOut (e.symm.trans (hbr .J3).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     noU42Comp_j3P
 
 end J3
@@ -137,7 +134,7 @@ theorem noU42Comp_s1 : NoU42Comp 3 (sJ 0) := by
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -165,7 +162,7 @@ theorem noU42Comp_JH (k : ↥JH) (hk : orderOf k = 3) : NoU42Comp 3 k := by
   · obtain ⟨g, hg⟩ := isConj_iff.1 h
     rw [← hg]
     exact noU42Comp_conj
-      (noU42Comp_of_pConstrained (pConstrainedShape_of_hn3bRChecks hn3bR_checks)) g
+      (noU42Comp_of_pConstrained (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380)) g
 
 set_option maxRecDepth 100000 in
 theorem row_hn (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
@@ -176,7 +173,7 @@ theorem row_hn (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuter
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   have hp : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ x y : ↥JH, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥JH) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥JH) hp
   have hb : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := hnEquivJ.symm.trans e
   refine row_of_model (s := .HN) (Q := ↥JH) hOut ?_ ?_ ?_
   · exact hb

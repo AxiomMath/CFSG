@@ -13,11 +13,8 @@ public import CFSG.RankThree.PartOne.KS.AllInner
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.AutModelPlane
 public import CFSG.Sporadic.Schreier.Co1OddInner
 public import CFSG.Sporadic.Co2Schreier.FullAut
-public import Certificates.Certificate2049
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
 public import Certificates.Certificate2055
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2059
@@ -25,23 +22,14 @@ public import Certificates.Certificate2060
 public import Certificates.Certificate2130
 public import Certificates.Certificate2133
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2146
 public import Certificates.Certificate2147
 public import Certificates.Certificate2148
-public import Certificates.Certificate2150
-public import Certificates.Certificate3024
-public import Certificates.Certificate3086
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3120
 public import Certificates.Certificate16013
 public import Certificates.Certificate16017
-public import Certificates.Certificate2054
 public import Certificates.Certificate17302
 public import CFSG.CharacterTheory.CyclicBlocks.Family
 public import CFSG.CharacterTheory.PSL2Table.BlocksProduct
@@ -106,25 +94,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -144,7 +121,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -180,17 +156,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -198,8 +165,16 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -216,7 +191,7 @@ local notation "Rows" => CFSG.Sporadic.Co1Schreier.Native.Rows
 
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance (conj_pow_of_conj centralizer_pow_eq_of_not_dvd)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F (validRows_pow validRows_one
-  rows_eq_of_mrep orderOf_conj_eq)
+  rows_eq_of_mrep)
 
 theorem orderOf_eq_four_of_mrep {m : Rows} {c : ↥GA} (hm : MRep m (c : GL24))
     (h : CFSG.HardMathSupport.Dickson.I271.rowsOrderFour m = true) : orderOf c = 4 := by
@@ -241,8 +216,6 @@ theorem orderOf_eq_four_of_mrep {m : Rows} {c : ↥GA} (hm : MRep m (c : GL24))
   simpa using orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using e2) (by simpa using e4)
 
 section Cen
-
-theorem finite_GA : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
 
 theorem co1_cenA :
     Nat.card (Cen sE) = 17640 ∧ gE 68 ∈ Cen sE ∧ gE 69 ∈ Cen sE :=
@@ -275,7 +248,7 @@ theorem co1_rankOK_cen
     (hS : sylowOK Native.aR Native.bR = true)
     (hF : co1SevenOrderFourOK Native.aR Native.bR = true) :
     RankOK 7 (Cen sE) ∧ RankOK 7 (Cen tE) := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨hwA, hwB⟩ := co1_four hS hF
   exact ⟨rankOK_of_two_witness co1_cenA.1 primePowTwo_seven_17640 hwA,
     rankOK_of_two_witness co1_cenB.1 primePowTwo_seven_1176 hwB⟩
@@ -284,15 +257,15 @@ theorem co1_rankOK_all
     (hS : sylowOK Native.aR Native.bR = true)
     (hF : co1SevenOrderFourOK Native.aR Native.bR = true) (s : ↥GA) (hs : orderOf s = 7) :
     RankOK 7 (⊤ ⊓ Subgroup.centralizer ({s} : Set ↥GA)) := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨hAr, hBr⟩ := co1_rankOK_cen hS hF
   have hQ : Nat.card P0 = 7 ^ (Nat.card (⊤ : Subgroup ↥GA)).factorization 7 := by
-    rw [card_P0 hS, Subgroup.card_top, factorization_card_GA_seven]
+    rw [card_P0 hS, Subgroup.card_top, CertificateChecks.KernelCo1Seven.val_seven]
     norm_num
-  obtain ⟨g, -, hg⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full (le_top : P0 ≤ ⊤) hQ (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hg⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card (le_top : P0 ≤ ⊤) hQ (Subgroup.mem_top s) hs
   have hy : orderOf (g⁻¹ * s * g) = 7 := by
-    have := orderOf_conj_eq g⁻¹ s
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ s
     rw [inv_inv] at this
     rw [this, hs]
   have key : RankOK 7 (⊤ ⊓ Subgroup.centralizer ({g⁻¹ * s * g} : Set ↥GA)) := by
@@ -321,7 +294,7 @@ theorem co1_nonabelian :
   push Not at hcon
   have hall : Cen sE = ⊤ := eq_top_iff.2 fun c _ => mem_Cen.2 (hcon c sE)
   have h1 := co1_cenA.1
-  rw [hall, Subgroup.card_top, card_GA_eq] at h1
+  rw [hall, Subgroup.card_top, Sporadic.Co1Schreier.card_GA] at h1
   norm_num at h1
 
 theorem co1_isSimple : IsSimpleGroup ↥GA :=
@@ -330,7 +303,7 @@ theorem co1_isSimple : IsSimpleGroup ↥GA :=
 
 theorem co1_center_GA :
     Subgroup.center ↥GA = ⊥ := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have hs := co1_isSimple
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal ↥GA (Subgroup.toGroup GA) hs
     (Subgroup.center ↥GA) inferInstance with h | h
@@ -384,10 +357,10 @@ theorem co1_card_GT : Nat.card GT = Nat.card ↥GA := by rw [GT_eq_top, Subgroup
 
 theorem co1_sylow_GT (hS : sylowOK Native.aR Native.bR = true) :
     ∃ S : Sylow 7 ↥GT, (S : Subgroup ↥GT) = P0.subgroupOf GT := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hQ : Nat.card P0 = 7 ^ (Nat.card GT).factorization 7 := by
-    rw [card_P0 hS, co1_card_GT, factorization_card_GA_seven]
+    rw [card_P0 hS, co1_card_GT, CertificateChecks.KernelCo1Seven.val_seven]
     norm_num
   have hle : P0 ≤ GT := by rw [GT_eq_top]; exact le_top
   exact ⟨Sylow.ofCard (P0.subgroupOf GT)
@@ -411,7 +384,7 @@ theorem co1Seven_noSig
     (hAut : ∀ α : MulAut CFSG.Blueprint.NativeSporadic.Co1,
       ∃ g : CFSG.Blueprint.NativeSporadic.Co1, α = MulAut.conj g) :
     PlaneNoSig 7 ↥GT := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have hS : sylowOK Native.aR Native.bR = true := Certificates.certificate13696
   have hF : co1SevenOrderFourOK Native.aR Native.bR = true := Certificates.certificate17302
   exact noSig_planes_of_autModel_rank (co1_autModel_GT hAut)

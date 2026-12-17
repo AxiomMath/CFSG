@@ -260,12 +260,6 @@ theorem hdRo7CLOKnownAux_ggFixSub_eq
       _ = d⁻¹ * (d * (l : G)) := by rw [hrel]
       _ = (l : G) := by group
 
-private theorem hdRo7CLOKnownAux_isComponentOf_subgroupOf_of {Γ : Type*} [Group Γ]
-    {Q H G : Subgroup Γ} (hQ : CFSG.Assembly.IsComponentOf Q H) (hQG : Q ≤ G) :
-    CFSG.Assembly.IsComponentOf (Q.subgroupOf G) (H.subgroupOf G) :=
-  ⟨Subgroup.comap_mono hQ.1, hQ.2.1.comap G.subtype,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQG) hQ.2.2⟩
-
 theorem hdRo7CLOKnownAux_component
     (hH : GGResHyp p B Bs x L D J y K) {d : G} (hd : d ∈ D)
     (hdn : d ∉ Subgroup.zpowers x) :
@@ -273,7 +267,7 @@ theorem hdRo7CLOKnownAux_component
   have hQ : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer (D : Set G)) :=
     hH.1.2.2.1.2.2.2.2.2.1
   have hJ_le_L : J ≤ L := hQ.1.trans inf_le_left
-  have hcomp := hdRo7CLOKnownAux_isComponentOf_subgroupOf_of hQ hJ_le_L
+  have hcomp := isComponentOf_subgroupOf_aux hQ hJ_le_L
   have hDd : L ⊓ Subgroup.centralizer (D : Set G) =
       L ⊓ Subgroup.centralizer ({d} : Set G) := by
     rw [inf_comm L (Subgroup.centralizer (D : Set G))]

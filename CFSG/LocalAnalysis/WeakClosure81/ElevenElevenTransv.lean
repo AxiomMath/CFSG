@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenModel
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -105,7 +106,7 @@ theorem eleven11_card_blockU_eq_four_mul {M V Q U L X : Subgroup G}
   have hWab := eleven11_blockU_comm hd
   have hcomm : ∀ a ∈ ⁅V, X⁆, ∀ b ∈ blockZ L, a * b = b * a := fun a ha b hb =>
     hWab a (Subgroup.mem_inf.1 (hle ha)).2 b (blockZ_le_blockU L hb)
-  have hmul := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hmul := card_sup_mul_card_inf_of_comm hcomm
   rw [hZ, Subgroup.card_bot, mul_one, hcard] at hmul
   omega
 

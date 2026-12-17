@@ -11,16 +11,6 @@ open CFSG CFSG.Open
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 omit [Finite G] in
-theorem mem_conjugate_iff {P : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate P g ↔ g * x * g⁻¹ ∈ P := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hp
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-omit [Finite G] in
 theorem prop4_fusion {p : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2)
     {P : Subgroup G} (_hP : IsPGroup p P) (_hPne : P ≠ ⊥) (_hPH : P ≤ H z)
     (hstar : ∀ g : G, CFSG.conjugate P g ≤ H z →
@@ -34,7 +24,7 @@ theorem prop4_fusion {p : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2)
     have hconj_le : CFSG.conjugate P g ≤ H z := by
       intro x hx
       rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
-      have hx' : g * x * g⁻¹ ∈ P := mem_conjugate_iff.mp hx
+      have hx' : g * x * g⁻¹ ∈ P := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       have ht_x : t * (g * x * g⁻¹) = (g * x * g⁻¹) * t := htP (g * x * g⁻¹) hx'
       calc x * z = x * (g⁻¹ * t * g) := by rw [hg]
         _ = g⁻¹ * ((g * x * g⁻¹) * t) * g := by group
@@ -50,20 +40,20 @@ theorem prop4_fusion {p : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2)
       constructor
       · intro hxP
         have hgx : g⁻¹ * x * g ∈ CFSG.conjugate P g := by
-          rw [mem_conjugate_iff]
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           simpa [mul_assoc] using hxP
         rw [hheq] at hgx
-        have hmem : h * (g⁻¹ * x * g) * h⁻¹ ∈ P := mem_conjugate_iff.mp hgx
+        have hmem : h * (g⁻¹ * x * g) * h⁻¹ ∈ P := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hgx
         have hcalc : (h * g⁻¹) * x * (h * g⁻¹)⁻¹ = h * (g⁻¹ * x * g) * h⁻¹ := by group
         rw [hcalc]
         exact hmem
       · intro hxP
         have hmem : g⁻¹ * x * g ∈ CFSG.conjugate P g := by
-          rw [hheq, mem_conjugate_iff]
+          rw [hheq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           have hcalc : h * (g⁻¹ * x * g) * h⁻¹ = (h * g⁻¹) * x * (h * g⁻¹)⁻¹ := by group
           rw [hcalc]
           exact hxP
-        simpa [mul_assoc] using mem_conjugate_iff.mp hmem
+        simpa [mul_assoc] using ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hmem
     · calc (h * g⁻¹) * t * (h * g⁻¹)⁻¹ = h * (g⁻¹ * t * g) * h⁻¹ := by group
         _ = h * z * h⁻¹ := by rw [hg]
         _ = z := by rw [← hz_h]; group

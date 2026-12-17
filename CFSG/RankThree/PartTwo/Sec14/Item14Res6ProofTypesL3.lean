@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec15.Item1423ProofTools
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartOne.S9.Vanishing.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -88,9 +89,9 @@ theorem typesOne_prime
     rw [hEb, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 (QuotientGroup.mk' θ)
       (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   have hZ : Subgroup.center (↥L ⧸ θ) = ⊥ := Sec17.Proof17Res7.center_eq_bot_of_iso le_rfl hp3 hiso
-  have hinj := Sec17.Proof17Res7.conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hφE : Eb.map (MulEquiv.refl (↥L ⧸ θ)).toMonoidHom = Eb := by
     ext x
     simp
@@ -146,7 +147,7 @@ theorem step142TypesL3_of
   have : (ker142 A (lB A) c).Normal := ker142_normal hD.isElemAbelian.1 hD.mem_A
   have hspor := Sec13.sporadicModels131
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := LocalCores.isQuasisimple_nontrivial hLq

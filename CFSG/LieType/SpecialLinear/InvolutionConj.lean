@@ -42,7 +42,7 @@ theorem det_one_add_nilOf {k : ℕ} {u w : Fin k → ι} (huw : ∀ a b, u a ≠
     rw [ite_eq_right hij, zero_add]
     exact ite_eq_right (by rintro ⟨a, -, hb⟩; exact hj ⟨a, hb⟩)
   rw [Matrix.twoBlockTriangular_det' (1 + nilOf K u w) p hzero]
-  have h1 : Matrix.toSquareBlockProp (1 + nilOf K u w) p = 1 := by
+  have h1 : (1 + nilOf K u w).toBlock p p = 1 := by
     ext x y
     have hN : nilOf K u w (x : ι) (y : ι) = 0 := by
       rw [nilOf_apply]
@@ -50,16 +50,16 @@ theorem det_one_add_nilOf {k : ℕ} {u w : Fin k → ι} (huw : ∀ a b, u a ≠
       rintro ⟨a, ha, -⟩
       obtain ⟨a0, ha0⟩ := x.2
       exact huw a a0 (ha.trans ha0.symm)
-    rw [Matrix.toSquareBlockProp_def, Matrix.of_apply, Matrix.add_apply, hN, add_zero]
+    rw [Matrix.toBlock_apply, Matrix.add_apply, hN, add_zero]
     by_cases hxy : x = y
     · rw [hxy, Matrix.one_apply_eq, Matrix.one_apply_eq]
     · rw [Matrix.one_apply_ne hxy, Matrix.one_apply_ne fun h => hxy (Subtype.ext h)]
-  have h2 : Matrix.toSquareBlockProp (1 + nilOf K u w) (fun i => ¬ p i) = 1 := by
+  have h2 : (1 + nilOf K u w).toBlock (fun i => ¬ p i) (fun i => ¬ p i) = 1 := by
     ext x y
     have hN : nilOf K u w (x : ι) (y : ι) = 0 := by
       rw [nilOf_apply]
       exact ite_eq_right (by rintro ⟨a, -, hb⟩; exact y.2 ⟨a, hb⟩)
-    rw [Matrix.toSquareBlockProp_def, Matrix.of_apply, Matrix.add_apply, hN, add_zero]
+    rw [Matrix.toBlock_apply, Matrix.add_apply, hN, add_zero]
     by_cases hxy : x = y
     · rw [hxy, Matrix.one_apply_eq, Matrix.one_apply_eq]
     · rw [Matrix.one_apply_ne hxy, Matrix.one_apply_ne fun h => hxy (Subtype.ext h)]

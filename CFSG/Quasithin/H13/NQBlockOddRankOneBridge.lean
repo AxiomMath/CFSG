@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.Quasithin.H13.U3SimpleRoot
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCollapse
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -20,12 +23,6 @@ open CFSG.QuasithinUnique.Setup.SL2Modules (repOfSubgroup)
 section Binary
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem add_self_eq_zero_of_zmod_two (w : W) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem multiplicative_mul_self (w : Multiplicative W) : w * w = 1 :=
-  add_self_eq_zero_of_zmod_two (Multiplicative.toAdd w)
 
 @[expose] def unitsToMulAut : (Module.End (ZMod 2) W)ˣ →* MulAut (Multiplicative W) :=
   MonoidHom.mk' (fun u =>
@@ -55,11 +52,6 @@ theorem unitsToMulAut_injective : Function.Injective (unitsToMulAut (W := W)) :=
   rw [unitsToMulAut_apply, unitsToMulAut_apply] at h1
   exact Multiplicative.ofAdd.injective h1
 
-theorem isPerfect_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Group.IsPerfect A) : Group.IsPerfect B := by
-  rw [Group.isPerfect_def, _root_.commutator_def] at h ⊢
-  rw [← map_top_of_surjective (e : A →* B) e.surjective, ← map_commutator, h]
-
 theorem offender_lt_of_mulAut_exclusion (L B : Subgroup (Module.End (ZMod 2) W)ˣ)
     (hirr : (repOfSubgroup L).IsIrreducible) (hperf : Group.IsPerfect L)
     (hBe : CFSG.IsElementaryAbelian 2 B) (hB1 : B ≠ ⊥)
@@ -74,7 +66,7 @@ theorem offender_lt_of_mulAut_exclusion (L B : Subgroup (Module.End (ZMod 2) W)�
   classical
   have hφ := unitsToMulAut_injective (W := W)
   let eL : L ≃* L.map unitsToMulAut := L.equivMapOfInjective unitsToMulAut hφ
-  have hperf' : Group.IsPerfect (L.map unitsToMulAut) := isPerfect_of_mulEquiv eL hperf
+  have hperf' : Group.IsPerfect (L.map unitsToMulAut) := isPerfect_of_equiv eL hperf
   have hirr' : ∀ U : Subgroup (Multiplicative W),
       (∀ g ∈ L.map unitsToMulAut, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU

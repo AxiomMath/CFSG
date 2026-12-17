@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,15 +16,12 @@ namespace CFSG.GH74.QTGen4.Recog.G23.P7.MS
 
 variable {G : Type} [Group G]
 
-theorem sq_one_of_inv {z : G} (hzz : z * z = 1) : z⁻¹ = z :=
-  inv_eq_of_mul_eq_one_right hzz
-
 theorem ca_of_fix {M H : Subgroup G} {z σ : G} (hzz : z * z = 1)
     (hzσ : z * σ = σ * z) (hσ3 : σ ^ 3 = 1)
     (hzH : ∀ g : G, g * z = z * g → g ∈ H) (hMH : M ⊓ H = Subgroup.zpowers σ)
     {m : G} (hm : m ∈ M) (hp : z * m * z⁻¹ * m⁻¹ ∈ Subgroup.zpowers σ) :
     m ∈ Subgroup.zpowers σ := by
-  have hz' : z⁻¹ = z := sq_one_of_inv hzz
+  have hz' : z⁻¹ = z := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hzz
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
   have hzk : z * σ ^ k = σ ^ k * z := (Commute.zpow_right hzσ k).eq
   have hzp : z * σ ^ k * z⁻¹ = σ ^ k := by
@@ -129,7 +131,7 @@ theorem zinv_of_ca [Finite G] {M H : Subgroup G} {z σ : G} (hzz : z * z = 1)
     (hzH : ∀ g : G, g * z = z * g → g ∈ H) (hMH : M ⊓ H = Subgroup.zpowers σ)
     (hzM : ∀ m ∈ M, z * m * z⁻¹ ∈ M) (hσc : ∀ m ∈ M, σ * m = m * σ) :
     ∀ x ∈ M, z * x * z⁻¹ * x ∈ Subgroup.zpowers σ := by
-  have hz' : z⁻¹ = z := sq_one_of_inv hzz
+  have hz' : z⁻¹ = z := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hzz
   set N : Subgroup G := Subgroup.zpowers σ with hNdef
   have hNc : ∀ n ∈ N, ∀ m ∈ M, n * m = m * n := by
     intro n hn m hm
@@ -429,15 +431,6 @@ theorem comm [Finite G] (d : VxData H z t σ τ M M' P) :
 
 end VxData
 
-theorem mem_cent_iff {u x : G} : x ∈ Subgroup.centralizer {u} ↔ u * x = x * u := by
-  rw [Subgroup.mem_centralizer_iff]
-  exact ⟨fun h => (h u (Set.mem_singleton u)), fun h g hg => by
-    rw [Set.mem_singleton_iff.mp hg]; exact h⟩
-
-theorem eq_one_of_sq_cube {x : G} (h2 : x * x = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x * x)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
-
 theorem inv_of_conj_zpowers {u σ : G} (hu : u * σ * u⁻¹ = σ⁻¹) :
     ∀ m ∈ Subgroup.zpowers σ, u * m * u⁻¹ = m⁻¹ := by
   intro m hm
@@ -452,7 +445,7 @@ theorem conjB [Finite G] (d : VxData H z t σ τ M M' P) {u : G} (hu : ∃ c : G
     (hB9 : Nat.card ↥(M ⊓ Subgroup.centralizer {u}) = 9) :
     ∃ w : G, ∀ x : G, x ∈ M ⊓ Subgroup.centralizer {u} ↔ ∃ p ∈ P, w * p * w⁻¹ = x := by
   obtain ⟨c, hc⟩ := hu
-  exact conjP_of_odd d.zC d.odd d.P9 hc hB9 (fun b hb => mem_cent_iff.mp (Subgroup.mem_inf.mp hb).2)
+  exact conjP_of_odd d.zC d.odd d.P9 hc hB9 (fun b hb => sixK_mem_cent_iff.mp (Subgroup.mem_inf.mp hb).2)
 
 theorem B_facts [Finite G] (d : VxData H z t σ τ M M' P) {u : G}
     (hu : ∃ c : G, c * z * c⁻¹ = u) (hB9 : Nat.card ↥(M ⊓ Subgroup.centralizer {u}) = 9) :
@@ -472,7 +465,7 @@ theorem zN (d : VxData H z t σ τ M M' P) : ∀ n ∈ Subgroup.zpowers σ, z * 
 theorem zinv_B2 [Finite G] (d : VxData H z t σ τ M M' P) {b : G}
     (hb : b ∈ M ⊓ Subgroup.centralizer {t * z}) : z * b * z⁻¹ = b⁻¹ := by
   have hbM : b ∈ M := (Subgroup.mem_inf.mp hb).1
-  have hbu : t * z * b = b * (t * z) := mem_cent_iff.mp (Subgroup.mem_inf.mp hb).2
+  have hbu : t * z * b = b * (t * z) := sixK_mem_cent_iff.mp (Subgroup.mem_inf.mp hb).2
   have hnN : z * b * z⁻¹ * b ∈ Subgroup.zpowers σ := d.zinv b hbM
   have htzz : Commute (t * z) z := (show Commute t z from d.zt.symm).mul_left (Commute.refl z)
   have hcomm : (t * z) * (z * b * z⁻¹ * b) = (z * b * z⁻¹ * b) * (t * z) :=
@@ -488,7 +481,7 @@ theorem zinv_B2 [Finite G] (d : VxData H z t σ τ M M' P) {b : G}
 
 theorem tinv_B2 [Finite G] (d : VxData H z t σ τ M M' P) {b : G}
     (hb : b ∈ M ⊓ Subgroup.centralizer {t * z}) : t * b * t⁻¹ = b⁻¹ := by
-  have hbu : t * z * b = b * (t * z) := mem_cent_iff.mp (Subgroup.mem_inf.mp hb).2
+  have hbu : t * z * b = b * (t * z) := sixK_mem_cent_iff.mp (Subgroup.mem_inf.mp hb).2
   have h1 : t * (z * b * z⁻¹) * t⁻¹ = b := by
     calc t * (z * b * z⁻¹) * t⁻¹ = (t * z) * b * (t * z)⁻¹ := by group
       _ = b := by rw [hbu]; group
@@ -515,7 +508,7 @@ theorem uv_zero [Finite G] (d : VxData H z t σ τ M M' P) {u v p : G}
     (hu : u ∈ M ⊓ Subgroup.centralizer {t}) (hv : v ∈ M ⊓ Subgroup.centralizer {t * z})
     (hu3 : u ^ 3 = 1) (hp : p ∈ Subgroup.zpowers σ) (huv : u * v = p) : u = 1 ∧ v = 1 := by
   have huM := (Subgroup.mem_inf.mp hu).1
-  have hut : t * u = u * t := mem_cent_iff.mp (Subgroup.mem_inf.mp hu).2
+  have hut : t * u = u * t := sixK_mem_cent_iff.mp (Subgroup.mem_inf.mp hu).2
   have hvt : t * v * t⁻¹ = v⁻¹ := d.tinv_B2 hv
   have hpc : p * u = u * p := d.Ncent p hp u huM
   have huv_comm : u * v = v * u := by
@@ -543,7 +536,7 @@ theorem uv_zero [Finite G] (d : VxData H z t σ τ M M' P) {u v p : G}
     have := mul_inv_cancel u
     rw [← huinv] at this
     exact this
-  have hu1 : u = 1 := eq_one_of_sq_cube huu hu3
+  have hu1 : u = 1 := eq_one_of_mul_self_of_pow_three huu hu3
   subst hu1
   have hv_eq : v = p := by rw [one_mul] at huv; exact huv.symm ▸ rfl
   have hvN : v ∈ Subgroup.zpowers σ := by rw [hv_eq]; exact hp
@@ -553,7 +546,7 @@ theorem uv_zero [Finite G] (d : VxData H z t σ τ M M' P) {u v p : G}
     have h := hvz.symm.trans hvz'
     calc v * v = v * v⁻¹ := by rw [← h]
       _ = 1 := mul_inv_cancel v
-  exact ⟨rfl, eq_one_of_sq_cube hvv (d.pow3_zpowers v hvN)⟩
+  exact ⟨rfl, eq_one_of_mul_self_of_pow_three hvv (d.pow3_zpowers v hvN)⟩
 
 end VxData
 
@@ -998,10 +991,6 @@ namespace VxData
 
 variable {H M M' P : Subgroup G} {z t σ τ : G}
 
-theorem cases_dvd9 {r : ℕ} (h : r ∣ 9) : r = 1 ∨ r = 3 ∨ r = 9 := by
-  have hle : r ≤ 9 := Nat.le_of_dvd (by norm_num) h
-  interval_cases r <;> simp_all
-
 theorem card_Z [Finite G] (d : VxData H z t σ τ M M' P)
     (hSyl : (∀ x ∈ M, (∀ y ∈ M, x * y = y * x) → x ∈ Subgroup.zpowers σ) → False) :
     Nat.card ↥(M ⊓ Subgroup.centralizer (M : Set G)) = 27 := by
@@ -1066,8 +1055,8 @@ theorem card_Z [Finite G] (d : VxData H z t σ τ M M' P)
         _ = b * (b₁ * b₂ * n) := by group
     exact not_le_centralizer_of_card (K := M) (B := M ⊓ Subgroup.centralizer {t * z}) (n := 243)
       hcent d.M243 (by rw [hB2.2.2]; norm_num)
-  have hc1 := cases_dvd9 hdvd1
-  have hc2 := cases_dvd9 hdvd2
+  have hc1 := dvd_nine hdvd1
+  have hc2 := dvd_nine hdvd2
   have h11 : ¬ (Nat.card ↥R₁ = 1 ∧ Nat.card ↥R₂ = 1) := by
     rintro ⟨e1, e2⟩
     apply hSyl

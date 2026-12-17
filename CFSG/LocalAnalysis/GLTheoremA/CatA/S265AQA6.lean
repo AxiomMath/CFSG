@@ -55,7 +55,7 @@ theorem QUCfg.false_of_alt6 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup
       rw [← Subgroup.map_eq_bot_iff]
       exact hQbot
     have hcen : P.subgroupOf S ≤ Subgroup.center ↥S :=
-      hle.trans (T156.ker_chevQuotHom_le_center cfg.core)
+      hle.trans (S265F3.ker_chevQuotHom_le_center' cfg.core)
     have hbot : ⁅P.subgroupOf S, P.subgroupOf S⁆ = ⊥ := by
       rw [eq_bot_iff, Subgroup.commutator_le]
       intro a ha c _

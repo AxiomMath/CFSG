@@ -7,6 +7,11 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaFHolds
 import CFSG.RankThree.PartTwo.Sec21.Item233TablesBasic
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MSetup
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MSym1
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -93,7 +98,7 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
     rintro z (rfl | rfl)
     exacts [huL, hvL]
   have hbU : ∀ x ∈ U, b * x * b⁻¹ ∈ U :=
-    m42_closure_conj_mem (g := b) (S := {u, v}) (by
+    fh7_closure_conj (m := b) (S := {u, v}) (by
       rintro z (rfl | rfl)
       · rw [hbu]; exact Subgroup.subset_closure (by simp)
       · rw [hbv]
@@ -107,10 +112,10 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
     intro h0
     rw [h0] at hU4
     simp at hU4
-  have hbNor : b ∈ Nor U := m42_mem_Nor_of_le hbU
+  have hbNor : b ∈ Nor U := StandardType.GGFF.mem_nor_of_conj_mem hbU
   have hKU : ∀ k ∈ K, ∀ x ∈ U, k * x = x * k := fun k hk x hx =>
     S.comm_ΛΔ hN hQ k hk x (hUL hx)
-  have hKNor : ∀ k ∈ K, k ∈ Nor U := fun k hk => m42_mem_Nor_of_le (fun x hx => by
+  have hKNor : ∀ k ∈ K, k ∈ Nor U := fun k hk => StandardType.GGFF.mem_nor_of_conj_mem (fun x hx => by
     have e : k * x * k⁻¹ = x := by rw [hKU k hk x hx]; group
     rw [e]; exact hx)
   set V := Op 2 (Nor U) with hV
@@ -118,10 +123,10 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
   have hUV : U ≤ V := m42_le_Op Subgroup.le_normalizer hU2
     (fun m hm x hx => (Subgroup.mem_normalizer_iff.mp hm x).mp hx)
   have hchar := m42_char2 h.char2 hU2 hUne
-  have hVnorm : ∀ g ∈ Nor U, ∀ x ∈ V, g * x * g⁻¹ ∈ V := fun g hg x hx => m42_Op_conj_mem hg hx
+  have hVnorm : ∀ g ∈ Nor U, ∀ x ∈ V, g * x * g⁻¹ ∈ V := fun g hg x hx => Op_conj_mem hg hx
   set W := V ⊓ Cen β with hW
   have hWp : IsPGroup 2 W := hVp.to_le inf_le_left
-  have hW3 : ∀ x ∈ W, orderOf x ≠ 3 := fun x hx => m42_orderOf_pGroup_ne_three hWp hx
+  have hW3 : ∀ x ∈ W, orderOf x ≠ 3 := fun x hx => orderOf_ne_three_of_isPGroup hWp hx
   have hWH : W ≤ H := by
     intro x hx
     apply S.H3 x hx.2
@@ -131,14 +136,14 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
     exact Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)
   have hcomβ : ∀ g ∈ Cen β, ∀ x ∈ Cen β, g * x * g⁻¹ ∈ Cen β := by
     intro g hg x hx
-    have hc1 : Commute β g := m42_cen_comm hg
-    have hc2 : Commute β x := m42_cen_comm hx
+    have hc1 : Commute β g := cen_comm hg
+    have hc2 : Commute β x := cen_comm hx
     exact m42_mem_cen ((hc1.mul_right hc2).mul_right hc1.inv_right).eq
   have hbW : ∀ g ∈ Nor U, g ∈ Cen β → ∀ x ∈ W, g * x * g⁻¹ ∈ W := fun g hg hgβ x hx =>
     ⟨hVnorm g hg x hx.1, hcomβ g hgβ x hx.2⟩
   have hKW : ∀ k ∈ K, ∀ x ∈ W, k * x * k⁻¹ ∈ W := fun k hk x hx =>
     hbW k (hKNor k hk) (S.cenβ (S.Λ_le_H hk)) x hx
-  have hKWnor : ∀ k ∈ K, k ∈ Nor W := fun k hk => m42_mem_Nor_of_le (hKW k hk)
+  have hKWnor : ∀ k ∈ K, k ∈ Nor W := fun k hk => StandardType.GGFF.mem_nor_of_conj_mem (hKW k hk)
   have hKWcomm : ∀ s ∈ K, ∀ n ∈ W, s * n = n * s :=
     m42_comm_of_normal (S := K) (N := W) (Y := Nor W ⊓ H)
       (fun k hk => ⟨hKWnor k hk, S.Λ_le_H hk⟩)
@@ -147,7 +152,7 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
       (fun y hy n hn => (Subgroup.mem_normalizer_iff.mp hy.1 n).mp hn)
       (fun hle => hW3 γ (hle S.f_Λ) S.ord_f)
   have hbcen : b ∈ Cen β := m42_mem_cen h.comm_bβ.symm
-  have hbWnor : b ∈ Nor W := m42_mem_Nor_of_le (hbW b hbNor hbcen)
+  have hbWnor : b ∈ Nor W := StandardType.GGFF.mem_nor_of_conj_mem (hbW b hbNor hbcen)
   have hVcU : ∀ x ∈ V, ∀ y ∈ U, x * y = y * x :=
     m42_U_cen_V hVp (hUV huU) (hUV hvU) hu2 hv2 hu1 hcuv hbu hbv
       (fun x hx y hy => (Subgroup.mem_normalizer_iff.mp (m42_Op_le 2 (Nor U) hx) y).mp hy)
@@ -205,19 +210,19 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
   have hdec : ∀ z ∈ Z, ∃ i : ℤ, ∃ y ∈ H ⊓ Cen γ, z = β ^ i * y := by
     intro z hz
     have hz' : z ∈ Subgroup.zpowers β ⊔ H := by rw [hC1]; exact hz.1
-    obtain ⟨a, ha, y, hy, rfl⟩ := m42_mem_sup_of_comm (fun a ha y hy => by
+    obtain ⟨a, ha, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun a ha y hy => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-      exact ((show Commute β y from m42_cen_comm (S.cenβ hy)).zpow_left i).eq) hz'
+      exact ((show Commute β y from cen_comm (S.cenβ hy)).zpow_left i).eq) hz'
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     refine ⟨i, y, ⟨hy, ?_⟩, rfl⟩
-    have hcγz : Commute γ (β ^ i * y) := m42_cen_comm hz.2
+    have hcγz : Commute γ (β ^ i * y) := cen_comm hz.2
     have hcγβ : Commute γ (β ^ i) := (show Commute γ β from h.comm_γβ).zpow_right i
     have := hcγβ.inv_right.mul_right hcγz
     have e : (β ^ i)⁻¹ * (β ^ i * y) = y := by group
     rw [e] at this
     exact m42_mem_cen this.eq
   have hcomm : ⁅Z, Z⁆ ≤ H ⊓ Cen γ :=
-    m42_comm_le hβZ (fun z hz => m42_cen_comm hz.1) hYZ hdec
+    m42_comm_le hβZ (fun z hz => cen_comm hz.1) hYZ hdec
   have hLayZ : Lay Z ≤ H ⊓ Cen γ := inSubgroup_layer_le_of_commutator_le hcomm
   have hLZ1 : Lay Z ≤ L := by
     rw [S.Δdef]
@@ -267,12 +272,12 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
   have hconjZ : ∀ m ∈ Z, ψ * m * ψ⁻¹ ∈ Z := by
     intro m hm
     refine ⟨?_, ?_⟩
-    · have hc : Commute γ m := m42_cen_comm hm.2
+    · have hc : Commute γ m := cen_comm hm.2
       have := hc.map (MulAut.conj ψ)
       simp only [MulAut.conj_apply] at this
       rw [hψγ] at this
       exact m42_mem_cen this.eq
-    · have hc : Commute β m := m42_cen_comm hm.1
+    · have hc : Commute β m := cen_comm hm.1
       have := hc.map (MulAut.conj ψ)
       simp only [MulAut.conj_apply] at this
       rw [hψβ] at this
@@ -281,14 +286,14 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
     intro x hx
     rw [hLZ] at hx ⊢
     exact m42_Lay_conj_mem_of_normalizes
-      (Subgroup.mem_normalizer_iff.mp (m42_mem_Nor_of_le hconjZ)) hx
+      (Subgroup.mem_normalizer_iff.mp (StandardType.GGFF.mem_nor_of_conj_mem hconjZ)) hx
   set U₂ := U.map (MulAut.conj ψ).toMonoidHom with hU₂
   have hU₂L : U₂ ≤ L := by
     rintro _ ⟨x, hx, rfl⟩
     exact hψL x (hUL hx)
   have hU₂4 : Nat.card U₂ = 4 := by
     rw [hU₂, Subgroup.card_map_of_injective (MulAut.conj ψ).injective, hU4]
-  have hfac : (Nat.card L).factorization 2 = 2 := by rw [S.Δiso.card]; exact m42_fact_fact60_two
+  have hfac : (Nat.card L).factorization 2 = 2 := by rw [S.Δiso.card]; exact factorization_sixty
   obtain ⟨g, hgL, hg⟩ := m42_conj_sylow 2 (M := L) (P := U) (Q := U₂) hUL hU₂L
     (by rw [hU4, hfac]; norm_num) (by rw [hU₂4, hfac]; norm_num)
   set ψ' := g⁻¹ * ψ with hψ'
@@ -302,9 +307,9 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
     rw [e, ← hxx'']
     have : g⁻¹ * (g * x' * g⁻¹) * g = x' := by group
     rw [this]; exact hx'
-  have hψ'Nor : ψ' ∈ Nor U := m42_mem_Nor_of_le hψ'U
+  have hψ'Nor : ψ' ∈ Nor U := StandardType.GGFF.mem_nor_of_conj_mem hψ'U
   have hψ'β : ψ' * β * ψ'⁻¹ = γ := by
-    have hc : γ * g = g * γ := m42_cen_comm (S.Δ_le hgL).2
+    have hc : γ * g = g * γ := cen_comm (S.Δ_le hgL).2
     have e : ψ' * β * ψ'⁻¹ = g⁻¹ * (ψ * β * ψ⁻¹) * g := by simp only [hψ']; group
     rw [e, hψβ]
     calc g⁻¹ * γ * g = g⁻¹ * (γ * g) := by group
@@ -333,7 +338,7 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
         QuotientGroup.quotientBot
     refine FF84.lemmaF_holds G K ⊥ V U γ bot_le IsPGroup.of_bot (MulEquiv.isSimpleGroup e)
       (by rw [Nat.card_congr e.toEquiv, S.Λiso.card]) S.f_Λ S.ord_f hVp hUV ?_
-      (fun k hk => m42_mem_Nor_of_le (hVnorm k (hKNor k hk))) (fun k hk => hKNor k hk) ?_
+      (fun k hk => StandardType.GGFF.mem_nor_of_conj_mem (hVnorm k (hKNor k hk))) (fun k hk => hKNor k hk) ?_
     · exact ⟨fun n hn g => by
         rw [Subgroup.mem_subgroupOf] at hn ⊢
         exact (Subgroup.mem_normalizer_iff.mp (m42_Op_le 2 _ g.2) n.1).mp hn⟩
@@ -387,6 +392,6 @@ theorem m42_sym_false' (hN : FF79LemmaN) (hQ : FF84.LemmaQ)
             _ = x * γ := by rw [hxn]
         exact this)
   have hγV : γ ∈ V := hchar γ (hKNor γ S.f_Λ) (fun v hv => (hKU γ S.f_Λ v (hVU hv)).symm)
-  exact m42_orderOf_pGroup_ne_three hVp hγV S.ord_f
+  exact orderOf_ne_three_of_isPGroup hVp hγV S.ord_f
 
 end CFSG.RankThree.PartTwo.Sec21.FF79

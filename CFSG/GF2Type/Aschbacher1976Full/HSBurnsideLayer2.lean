@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnsideLayer
 public import CFSG.GF2Type.Aschbacher1976Full.HSVDefs
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -38,7 +39,7 @@ theorem isConj_mul_z (hti : HSTI z) {u : G} (hu : IsConj z u) (hne : u ≠ z)
       refine ⟨hu, hne, ?_⟩
       rw [hg, c.ZF_conj_eq]
       intro y hy
-      have h1 := hH _ (Width.mem_conjugate_iff.mp hy)
+      have h1 := hH _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)
       rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h1
     have huF : u ∈ Fz z := (hti.2 u hDinv).1
     by_cases hall : ∀ b ∈ Fz z, u * b = b * u
@@ -108,7 +109,7 @@ theorem mul_mem_VS (hti : HSTI z) {v v' : G} (hv : v ∈ VS (T : Subgroup G) z)
     have h := (Subgroup.mem_normalizer_iff.mp hn' v').mp hvW'
     rwa [inv_inv] at h
   have huc : IsConj z (n⁻¹ * v' * n) := by
-    have h := (isConj_conj_iff (z := z) (x := v') n⁻¹).mpr hvc'
+    have h := (fzl59b_isConj_conj (a := z) (w := v') n⁻¹).mpr hvc'
     rwa [inv_inv] at h
   have hune : n⁻¹ * v' * n ≠ z := by
     intro h
@@ -125,7 +126,7 @@ theorem mul_mem_VS (hti : HSTI z) {v v' : G} (hv : v ∈ VS (T : Subgroup G) z)
     group
   refine (c.mem_VS_iff).mpr ⟨?_, (WZ Z (T : Subgroup G)).mul_mem hvW hvW'⟩
   rw [hprod]
-  exact (isConj_conj_iff n).mpr hcj
+  exact (fzl59b_isConj_conj n).mpr hcj
 
 theorem mul_cases (hti : HSTI z) {x y : G} (hx : x = 1 ∨ x ∈ VS (T : Subgroup G) z)
     (hy : y = 1 ∨ y ∈ VS (T : Subgroup G) z) : x * y = 1 ∨ x * y ∈ VS (T : Subgroup G) z := by
@@ -195,7 +196,7 @@ theorem hsV (hti : HSTI z) (hcard : Nat.card (ET (T : Subgroup G) z) = 8)
     · rw [mul_one, mul_inv_cancel]
       exact one_mem _
     · obtain ⟨hvc, hvW⟩ := (c.mem_VS_iff).mp hv
-      refine (c.mem_ET_iff hti).mpr (Or.inr ((c.mem_VS_iff).mpr ⟨(isConj_conj_iff t).mpr hvc, ?_⟩))
+      refine (c.mem_ET_iff hti).mpr (Or.inr ((c.mem_VS_iff).mpr ⟨(fzl59b_isConj_conj t).mpr hvc, ?_⟩))
       exact (Subgroup.mem_normalizer_iff.mp (CFSG.GF2Type.Aschbacher1976Full.HS.BL.Ctx.T_le_normalizer ht) v).mp hvW
   isConj := fun v hv hv1 => (((c.mem_ET_iff hti).mp hv).resolve_left hv1).1
   ZF_le := fun v hv hv1 => (((c.mem_ET_iff hti).mp hv).resolve_left hv1).2
@@ -222,7 +223,7 @@ theorem hsV (hti : HSTI z) (hcard : Nat.card (ET (T : Subgroup G) z) = 8)
       · intro h
         calc x = n⁻¹ * (n * x * n⁻¹) * n := by group
           _ = 1 := by rw [h]; group
-    rw [h1, hW, isConj_conj_iff n]
+    rw [h1, hW, fzl59b_isConj_conj n]
   W_comm := fun a ha b hb => by
     rw [c.WT_eq] at ha hb
     exact c.WZ_comm a ha b hb

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3H13
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTwist
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -77,7 +78,7 @@ theorem srep_twist_equiv (σ : N →* (V ≃ₗ[ZMod 2] V)) (L : Subgroup N) (φ
 theorem srep_isIrreducible (σ : N →* (V ≃ₗ[ZMod 2] V)) (L : Subgroup N) (φ : SL(3, F) →* ↥L)
     (hφ : Function.Surjective φ) (U : Submodule (ZMod 2) V) (hU : Offender.IsInvariant σ L U)
     (hs : IsLSimple σ L U) : (srep σ L φ U hU).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [SL2Modules.isIrreducible_iff]
   refine ⟨?_, fun S hS => ?_⟩
   · obtain ⟨u, hu, hu0⟩ := (Submodule.ne_bot_iff U).1 hs.2.1
     exact ⟨⟨⟨u, hu⟩, 0, fun h => hu0 (congrArg Subtype.val h)⟩⟩

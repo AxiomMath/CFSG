@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatSporadicFour
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34He
 public import CFSG.LocalAnalysis.ComponentClassification.SporRestrictedLocal
 public import CFSG.RankThree.PartOne.SPOR.Outer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,7 +48,7 @@ theorem he_false_of_not_dvd {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup 
   · obtain ⟨s, rfl⟩ := hin
     have hs : orderOf s = 2 := by
       rw [← orderOf_injective _
-        (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna) s]
+        (conj_injective_of_simple hna) s]
       exact hσ
     rcases hσD with ⟨-, hsmall⟩ | hfree
     · exact he_inner_not_twoSmall e hs hD hsmall
@@ -115,7 +116,7 @@ theorem sp4_false_of_co1 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     ComponentClassification.BMCase.inner_of_equiv e RankThree.PartOne.SPOR.allInner_Co1 σ
   obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
   have h := (ComponentClassification.RestrictedStd.Spor.co1LocalComponentsInput_holds S e u
-    (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB).1
+    (orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB).1
   rw [hcard] at h
   omega
 

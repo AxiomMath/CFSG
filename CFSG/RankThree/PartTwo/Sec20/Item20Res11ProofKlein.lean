@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
 public import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanksL34
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -111,7 +112,7 @@ theorem exists_klein_of_kType {K : Type*} [Group K] [Finite K] [hperf : Group.Is
       exact e.isSimpleGroup
     · have := Sec11.LSSolvableProof.isSimpleGroup_projSL (f := n) (by omega)
       exact e.isSimpleGroup
-  have hker : f.ker ≤ N := Sec11.LSSolvableProof.ker_le_of_perfect hNsolv hsimple f hf
+  have hker : f.ker ≤ N := ker_le_of_perfect hNsolv hsimple f hf
   let fbar : K ⧸ f.ker →* Y := QuotientGroup.lift f.ker f (fun _ hx => hx)
   have hinj : Function.Injective fbar := Sec11.LSSolvableProof.liftKer_injective f
   let q : K ⧸ f.ker →* K ⧸ N :=

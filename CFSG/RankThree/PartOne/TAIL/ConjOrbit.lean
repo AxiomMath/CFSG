@@ -27,9 +27,6 @@ variable {G : Type} [Group G]
     rw [e]
     exact Q.inv_mem hx
 
-theorem finite_subgroups [Finite G] : Finite (Subgroup G) :=
-  Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
-
 theorem mem_conjSub {n : G} {Q : Subgroup G} {x : G} : x ∈ conjSub n Q ↔ n⁻¹ * x * n ∈ Q := Iff.rfl
 
 theorem conjSub_eq_iff {a b : G} {Q : Subgroup G} :

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QSyl
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -76,7 +77,7 @@ theorem harris82Lemma51Quat_of_famQuat (hPSL : FamQuat .PSL) (hPSU : FamQuat .PS
       have := isSolvable_quat
       exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
     · obtain ⟨e⟩ := hS
-      have := isSolvable_sl23
+      have := Quasithin.Vol2.Ch11.SecB.isSolvable_SL2_three
       exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   refine hfam X n p f hp hp2 hX hq z hz (S.map R.subtype) ?_ ⟨⟨z, hzR⟩, hzS, rfl⟩
     ⟨u, mem_map_of_mem _ hu, v, mem_map_of_mem _ hv, fun h => huv (Subtype.ext h)⟩ ?_ ?_ ?_

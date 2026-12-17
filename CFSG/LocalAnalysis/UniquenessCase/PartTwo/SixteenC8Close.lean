@@ -15,41 +15,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem sylowOf_ge {p : ℕ} [Fact p.Prime] {K Q : Subgroup G} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p P K ∧ Q ≤ P := by
-  obtain ⟨S, hS⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩,
-    fun x hx => ⟨⟨x, hQK hx⟩, hS hx, rfl⟩⟩
-
-private theorem sylowOf_exists_mem_conj {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) (h' : CFSG.ABGLocalTools.IsSylowOf p P' K) :
-    ∃ k ∈ K, ∀ x : G, x ∈ P' ↔ k⁻¹ * x * k ∈ P := by
-  obtain ⟨Q, rfl⟩ := h
-  obtain ⟨Q', rfl⟩ := h'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  have key : ∀ y : K, y ∈ (Q' : Subgroup K) ↔ g⁻¹ * y * g ∈ (Q : Subgroup K) := by
-    intro y
-    rw [← hg]
-    change y ∈ MulAut.conj g • (Q : Subgroup K) ↔ _
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g⁻¹ * y * g, (key y).mp hy, by simp⟩
-  · rintro ⟨z, hz, hzx⟩
-    have hzx' : (z : G) = (g : G)⁻¹ * x * g := hzx
-    have hx : x = (g : G) * z * (g : G)⁻¹ := by rw [hzx']; group
-    have hxK : x ∈ K := by
-      rw [hx]
-      exact K.mul_mem (K.mul_mem g.2 z.2) (K.inv_mem g.2)
-    refine ⟨⟨x, hxK⟩, (key _).mpr ?_, rfl⟩
-    have : g⁻¹ * ⟨x, hxK⟩ * g = z := Subtype.ext (by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      exact hzx'.symm)
-    rw [this]
-    exact hz
-
 private theorem pullSub_conj_mem_of_mem_normalizer {G₀ X : Type*} [Group G₀] [Group X]
     {Lsub : Subgroup G₀} (φ : Lsub ≃* X) {R : Subgroup X} {a b : G₀}
     (ha : a ∈ pullSub φ (Subgroup.normalizer (R : Set X)))
@@ -98,7 +63,7 @@ theorem c8_mem_pullSub_range_of_sq_eq_one (D : Data G) {V₀ V L T' : Subgroup G
       simpa using (orderOf_dvd_iff_pow_eq_one (x := x) (n := 2)).2 hx2)
   obtain ⟨S, hSylS, hQS⟩ :=
     sylowOf_ge (K := H) (Q := Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxH) hQ
-  obtain ⟨k, hkH, hconj⟩ := sylowOf_exists_mem_conj (K := H) hSylH hSylS
+  obtain ⟨k, hkH, hconj⟩ := H13.L32A.exists_conj_of_isSylowOf_726 (J := H) hSylH hSylS
   have hxS : x ∈ S := hQS (Subgroup.mem_zpowers x)
   have hkxT : k⁻¹ * x * k ∈ T' := (hconj x).1 hxS
   have hkM : k ∈ D.M := hHM hkH

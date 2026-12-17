@@ -11,8 +11,6 @@ namespace CFSG.KS.QMdlK
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PSearch CFSG.KS.HypK CFSG.KC.Misc.ArrEnum
 
-theorem strictN_q (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem add5_lt (a b : Nat) : add5 a b < 243 := by
   have e : add5 a b = (dg3 a 0 + dg3 b 0) % 3 + 3 * ((dg3 a 1 + dg3 b 1) % 3 + 3 *
       ((dg3 a 2 + dg3 b 2) % 3 + 3 * ((dg3 a 3 + dg3 b 3) % 3 + 3 * ((dg3 a 4 + dg3 b 4) % 3)))) :=

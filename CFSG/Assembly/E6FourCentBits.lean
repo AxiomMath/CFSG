@@ -5,6 +5,7 @@ public import Mathlib.Logic.Relation
 import Mathlib.Tactic.Set
 import Batteries.Tactic.Init
 import Mathlib.Tactic.Push
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -36,29 +37,9 @@ private lemma testBit_log2_gt (m : Nat) (_hm : m ≠ 0) {i : Nat} (hi : m.log2 <
 private lemma log2_lt_of_lt (m : Nat) (hm : m ≠ 0) {n : Nat} (hmn : m < 2 ^ n) : m.log2 < n :=
   (Nat.log2_lt hm).mpr hmn
 
-private lemma one_testBit (i : Nat) : (1 : Nat).testBit i = decide (i = 0) := by
-  change (2 ^ 0 : Nat).testBit i = decide (i = 0)
-  rw [Nat.testBit_two_pow]
-  by_cases h : i = 0
-  · subst h; rfl
-  · have h0 : ¬ (0 = i) := fun e => h e.symm
-    rw [decide_eq_false_iff_not.mpr h0, decide_eq_false_iff_not.mpr h]
-
-private lemma testBit_shiftLeft_one (t i : Nat) : (1 <<< t).testBit i = decide (i = t) := by
-  rw [Nat.testBit_shiftLeft, one_testBit]
-  rcases Nat.lt_trichotomy i t with h | h | h
-  · have hnt : ¬ t ≤ i := Nat.not_le.mpr h
-    have hne : i ≠ t := Nat.ne_of_lt h
-    simp [hnt, hne]
-  · subst h; simp
-  · have hle : t ≤ i := Nat.le_of_lt h
-    have hne : i ≠ t := Nat.ne_of_gt h
-    have hsub : i - t ≠ 0 := by omega
-    simp [hle, hne, hsub]
-
 private lemma testBit_xor_pow_two (m t : Nat) (hm : m.testBit t = true) (i : Nat) :
     (m ^^^ (1 <<< t)).testBit i = (m.testBit i && decide (i ≠ t)) := by
-  rw [Nat.testBit_xor, testBit_shiftLeft_one]
+  rw [Nat.testBit_xor, pow_testBit]
   by_cases h : i = t
   · subst h; simp [hm]
   · simp [h]
@@ -88,7 +69,7 @@ private lemma one_shiftLeft_reach (A S k : Nat) :
   intro j hj
   have hj_eq : j = k := by
     have hd : (Nat.shiftLeft 1 k).testBit j = decide (j = k) := by
-      rw [Nat.shiftLeft_eq', testBit_shiftLeft_one]
+      rw [Nat.shiftLeft_eq', pow_testBit]
     rw [hd] at hj
     exact of_decide_eq_true hj
   rw [hj_eq]
@@ -291,7 +272,7 @@ theorem compOf_lt (A S k : Nat) (hk : k < 72) : compOf A S k < 2 ^ 72 := by
 theorem compOf_self (A S k : Nat) (hk : k < 72) : (compOf A S k).testBit k = true := by
   have hk72 := one_shiftLeft_lt hk
   have hbit : (Nat.shiftLeft 1 k).testBit k = true := by
-    rw [Nat.shiftLeft_eq', testBit_shiftLeft_one, decide_eq_true_eq.mpr rfl]
+    rw [Nat.shiftLeft_eq', pow_testBit, decide_eq_true_eq.mpr rfl]
   have h := (bfs_invariant A S k 12 (Nat.shiftLeft 1 k) (Nat.shiftLeft 1 k) hk72 hk72
     (fun _ hj => hj) (one_shiftLeft_reach A S k)).2.1
   simpa only [compOf] using h k hbit
@@ -388,7 +369,7 @@ private lemma testBit_mapMaskP_aux (P j : Nat) :
         have hacc' : (Nat.lor acc (Nat.shiftLeft 1
               (Nat.land (Nat.shiftRight P (Nat.mul 7 (Nat.log2 m))) 127))).testBit j
             = (acc.testBit j || decide (j = permAt P (Nat.log2 m))) := by
-          rw [Nat.lor_eq, Nat.testBit_or, Nat.shiftLeft_eq', testBit_shiftLeft_one, hper]
+          rw [Nat.lor_eq, Nat.testBit_or, Nat.shiftLeft_eq', pow_testBit, hper]
         have hmask_bit (i : Nat) : (Nat.xor m (Nat.shiftLeft 1 (Nat.log2 m))).testBit i
             = (m.testBit i && decide (i ≠ Nat.log2 m)) := by
           rw [Nat.xor_eq, Nat.shiftLeft_eq']

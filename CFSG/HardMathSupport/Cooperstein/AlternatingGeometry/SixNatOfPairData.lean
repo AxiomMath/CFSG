@@ -23,9 +23,9 @@ theorem nineThreeSixNat_of_pairBlockData {X S L : Subgroup G} {n : ℕ} (hn : 5 
     (hirr : HasIrreducibleCommutatorQuotient L (blockV S L)) (D : PairBlockData X S L n) :
     NineThreeSixNat X S L := by
   have hAB : barM X (S ⊓ L) ≤ barM X (Subgroup.normalizer (S : Set G) ⊓ L) :=
-    barM_mono (inf_le_inf_right _ Subgroup.le_normalizer)
+    AGLEmbedding.barM_mono (inf_le_inf_right _ Subgroup.le_normalizer)
   have hBC : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L :=
-    barM_mono inf_le_right
+    AGLEmbedding.barM_mono inf_le_right
   obtain ⟨φ, hS, hN⟩ := D
   obtain ⟨h1, h2, h3, h4⟩ := pairModel_core hAB hBC hn φ hS hN
   refine ⟨hirr, n, hn, ?_, h1, h2, h3, h4⟩

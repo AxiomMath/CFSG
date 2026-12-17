@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P4IMod
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P1Main
 public import CFSG.Quasithin.EmptyFaithful.S146F9
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P4Rec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -31,9 +33,9 @@ theorem e9_exists_conj_uK (h35 : Lemma1435) (h5 : Stage1461Five) (S : Setting146
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     le_normalizer_conjClosure _ _
   have hHK : H ≤ Subgroup.normalizer (uK T M H : Set G) :=
-    S145.le_normalizer_commutator hHU Subgroup.le_normalizer
+    le_normalizer_commutator_of hHU Subgroup.le_normalizer
   have hKU : uK T M H ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer hHU
+    commutator_le_left_of_le_normalizer hHU
   have hZK := e9_Z_le_uK h5 S hred
   have hR₁H : R₁ ≤ H := hdat.plane₁.2.1.trans hred.le
   have hHi : uHi T M H R₁ ≤ uK T M H :=

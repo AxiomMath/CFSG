@@ -56,12 +56,4 @@ theorem E3.dAdj_map {Ω : Set (Subgroup G)} {Ω' : Set (Subgroup G')}
 
 end Transport
 
-theorem E3.map_conjSub {G G' : Type*} [Group G] [Group G'] (φ : G →* G') (g : G)
-    (K : Subgroup G) : (conjSub g K).map φ = conjSub (φ g) (K.map φ) := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 end CFSG.ClassicalInvolution.Q3.TL4

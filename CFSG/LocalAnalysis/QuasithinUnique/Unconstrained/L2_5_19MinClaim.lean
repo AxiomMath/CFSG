@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinNorm
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,13 +15,6 @@ section Claim
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedSetting G T M}
   {N : Notation25 hs} {t zK i : G} {Ki KP R2 : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) := by
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, BenderBranch.conjugate_centralizer,
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg]
 
 theorem Ident2519.R_le_normalizer_R2 (hid : Ident2519 N t i Ki KP R2) :
     Rgrp2519 N i ≤ Subgroup.normalizer (R2 : Set G) := by
@@ -59,7 +54,7 @@ theorem Ident2519.claim (hid : Ident2519 N t i Ki KP R2) (h : Lv2518 N t zK) (hi
     have hsK : s ∈ Subgroup.normalizer (N.K : Set G) := hsNK.1.2
     have hsRn : s ∈ Subgroup.normalizer (Rgrp2519 N i : Set G) := by
       rw [hRCs]
-      exact mem_normalizer_inf' (Subgroup.le_normalizer hsS) (mem_normalizer_centralizer_of hsK)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hsS) (mem_normalizer_centralizer_of_mem_normalizer hsK)
     have hWS : N.S ⊓ Subgroup.centralizer ({i} : Set G) ⊔ Subgroup.zpowers s ≤ N.S :=
       sup_le inf_le_left ((Subgroup.zpowers_le).mpr hsS)
     have hW : IsPGroup 2 ↥(N.S ⊓ Subgroup.centralizer ({i} : Set G) ⊔ Subgroup.zpowers s) :=

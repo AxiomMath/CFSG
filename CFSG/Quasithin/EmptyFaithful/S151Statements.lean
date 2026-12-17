@@ -456,3 +456,34 @@ structure Concl319 (T M V H : Subgroup G) (hyp5 : Prop) : Prop where
 end Finite
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even
+open scoped commutatorElement
+variable {G : Type} [Group G] {L : Subgroup G} {N : Subgroup G} [Finite G]
+
+omit [Finite G] in
+public theorem EvenMod.fixSecIn_le (K L N : Subgroup G) : fixSecIn K L N ≤ N :=
+  (Subgroup.closure_le N).mpr fun _ hx => hx.1
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even
+
+namespace CFSG.Quasithin.C41Pf
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pCoreOf_le_centralizer {R K : Subgroup G} (hRN : R ≤ Subgroup.normalizer (K : Set G)) :
+    pCoreOf 2 K ≤ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G) := by
+  have hle : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) := by
+    refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans le_sup_left) ?_
+      (pCoreOf_isPGroup 2 K)
+    exact sup_le (le_normalizer_pCoreOf 2 K) (hRN.trans (normalizer_le_normalizer_pCoreOf 2 K))
+  intro q hq
+  rw [Subgroup.mem_centralizer_iff]
+  intro v hv
+  exact (mem_centralizer_of_mem_omegaOneCenterOf hv (hle hq)).symm
+
+end CFSG.Quasithin.C41Pf

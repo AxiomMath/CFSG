@@ -41,10 +41,6 @@ theorem oddOrderSubgroup_eq_of_perfect [Finite G] {D : Subgroup G} (hD : Group.I
   have hnt : Nontrivial (↥D ⧸ N) := QuotientGroup.nontrivial_iff.mpr hN1
   exact Group.IsPerfect.not_isSolvable _ hsolv
 
-theorem oddOrderSubgroup_mono {A B : Subgroup G} (h : A ≤ B) :
-    oddOrderSubgroup A ≤ oddOrderSubgroup B :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 variable [Finite G] {V : Subgroup G}
 
 omit [Finite G] in
@@ -108,7 +104,7 @@ theorem natYProp
   have himgY : ∀ j, autOn (oddOrderSubgroup (rhoPreimage V ⊤ hX (Lc j))) V = Lc j := fun j => by
     rw [autOn_oddOrderSubgroup (hnormV _), himgK j]
     exact oddOrderSubgroup_eq_of_perfect (hperf j)
-  refine ⟨oddOrderSubgroup_mono le_top, himgY i, ?_, ?_⟩
+  refine ⟨Top.oddOrderSubgroup_mono le_top, himgY i, ?_, ?_⟩
   ·
     have hSle : autOn (baum R) V ≤ Subgroup.normalizer (Lc i : Set (MulAut V)) := by
       rw [hbaum.baum_eq]

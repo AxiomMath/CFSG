@@ -36,7 +36,7 @@ theorem secOrbitX_eq_conj (h2 : (2 : L) = 0) (μ : Lˣ) (j : Fin 3) (a : L) :
   have hc : ∀ (i : Fin 3) (c : L), pinnedX TwistTag.D4.tag L (secVec j i) c =
       n * xUnit TwistTag.D4.tag L (![0, 1, 3] i) c * n⁻¹ := by
     intro i c
-    rw [← pinnedX_single, hn, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single _ _),
+    rw [← pinnedX_single, hn, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single _ _),
       secW_smul]
   rw [secOrbitX, hc 0, hc 1, hc 2, xkU]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
@@ -51,7 +51,7 @@ theorem secOrbitY_eq_conj (h2 : (2 : L) = 0) (μ : Lˣ) (j : Fin 3) (a : L) :
       n * yUnit TwistTag.D4.tag L (![0, 1, 3] i) c * n⁻¹ := by
     intro i c
     rw [← pinnedX_neg_single, hn,
-      canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (IsRoot.neg (isRoot_single _ _)), smul_neg,
+      StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (IsRoot.neg (isRoot_single _ _)), smul_neg,
       secW_smul]
   rw [secOrbitY, hc 0, hc 1, hc 2, ykU]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,

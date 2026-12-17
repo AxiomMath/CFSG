@@ -79,7 +79,7 @@ theorem exists_conj_eq_smul_of_mem_normalizer_ZS (h : Hyp611Nat G T M L V n)
   have hEz : Multiplicative.toAdd (h.data.E z) = v := by simp [hzdef]
   have hz : (z : G) ∈ ch6ZS T L V := (h.mem_ZS_iff_line hv hle z).mpr ⟨1, by rw [hEz, one_smul]⟩
   have hz' : ((conjAct V ⟨x, hxN⟩ z : ↥V) : G) ∈ ch6ZS T L V := by
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp hxZ z).mp hz
   obtain ⟨κ, hκ⟩ := (h.mem_ZS_iff_line hv hle (conjAct V ⟨x, hxN⟩ z)).mp hz'
   refine ⟨κ, ?_⟩
@@ -132,7 +132,7 @@ theorem false_of_commuting_on_ZS (h : Hyp611Nat G T M L V n) {x y : G}
         Multiplicative.toAdd (h.data.E (zc (σ c * κ))) := by
       rw [← h.data.conj_apply, hzcE, hσ, hκ, hzcE, smul_smul]
     have h2 := congrArg Subtype.val (h.data.E.injective (Multiplicative.toAdd.injective h1))
-    rw [conjAct_apply_coe] at h2
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h2
     exact h2
   obtain ⟨σ, κ, hσκ⟩ := hact hxN hxL hxZ
   obtain ⟨τ, μ, hτμ⟩ := hact hyN hyL hyZ

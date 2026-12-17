@@ -46,7 +46,7 @@ theorem classify_four (hw : S.width = 4) (H : Hyp4 S g) (hNo : NoA2 S g) (C : Co
     refine Or.inl ⟨hL, ?_⟩
     have hm := hL.two_le_finrank
     have hT := Submodule.finrank_mono (S6.Vt_le_Tt H hNo ht1 hL)
-    have hU := S7.finrank_commSpace_eq H ht ht1
+    have hU := S6.finrank_commSpace_eq H ht ht1
     have htt : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) * (t : S.Qt ≃ₗ[ZMod 2] S.Qt) = 1 :=
       congrArg Subtype.val (mul_self_of_mem_Lbar S H.conj_mem ht)
     have h2 := two_mul_finrank_commSpace_le htt

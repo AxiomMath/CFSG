@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.Lemma13c
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -13,12 +14,9 @@ section FFNorm
 
 variable {F : Type*} [Field F] [Finite F]
 
-theorem finite_ringEquiv (F : Type*) [Field F] [Finite F] : Finite (F ≃+* F) :=
-  Finite.of_injective (fun τ : F ≃+* F => (τ : F → F)) (fun _ _ h => RingEquiv.ext (congrFun h))
-
 theorem prod_pow_fixed (σ : F ≃+* F) (w : F) :
     σ (∏ i ∈ Finset.range (orderOf σ), (σ ^ i) w) = ∏ i ∈ Finset.range (orderOf σ), (σ ^ i) w := by
-  have := finite_ringEquiv F
+  have := CFSG.instFiniteRingEquiv F
   have hpos : 0 < orderOf σ := (isOfFinOrder_of_finite σ).orderOf_pos
   rw [map_prod]
   have h1 : ∏ i ∈ Finset.range (orderOf σ), σ ((σ ^ i) w) =
@@ -44,7 +42,7 @@ theorem prod_pow_fixed (σ : F ≃+* F) (w : F) :
 theorem isSquare_of_prod_fixed_sq (hodd : (2 : F) ≠ 0) (σ : F ≃+* F) {d μ : F} (hd : d ≠ 0)
     (hμ : σ μ = μ) (h : μ ^ 2 = ∏ i ∈ Finset.range (orderOf σ), (σ ^ i) d) : IsSquare d := by
   classical
-  have := finite_ringEquiv F
+  have := CFSG.instFiniteRingEquiv F
   have : Fintype F := Fintype.ofFinite F
   by_contra hns
   let H : Subgroup (F ≃+* F) := Subgroup.zpowers σ

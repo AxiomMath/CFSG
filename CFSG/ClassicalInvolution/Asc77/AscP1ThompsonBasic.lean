@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP2Thompson
 public import CFSG.ClassicalInvolution.Asc77.AscL62Final
 public import CFSG.ClassicalInvolution.Asc77.AscP1Thompson3T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,20 +53,6 @@ theorem oddCoreOf_conjSub_eq (g : G) (J : Subgroup G) :
     rw [hcoe]
     exact h1
 
-theorem conj_mem_centralizer {W : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (W : Set G)) {x : G}
-    (hx : x ∈ Subgroup.centralizer (W : Set G)) :
-    n * x * n⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro w hw
-  have hw' : n⁻¹ * w * n ∈ W := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) w).mp hw
-    simpa using this
-  have h1 := hx _ hw'
-  calc w * (n * x * n⁻¹) = n * ((n⁻¹ * w * n) * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * w * n)) * n⁻¹ := by rw [h1]
-    _ = n * x * n⁻¹ * w := by group
-
 theorem conjSub_centralizer_eq {W : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (W : Set G)) :
     conjSub n (Subgroup.centralizer (W : Set G)) = Subgroup.centralizer (W : Set G) := by
@@ -72,10 +60,10 @@ theorem conjSub_centralizer_eq {W : Subgroup G} {n : G}
   rw [mem_conjSub_iff]
   constructor
   · intro hx
-    have := conj_mem_centralizer hn hx
+    have := HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hn hx
     simpa [mul_assoc] using this
   · intro hx
-    have := conj_mem_centralizer (Subgroup.inv_mem _ hn) hx
+    have := HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (Subgroup.inv_mem _ hn) hx
     simpa [mul_assoc] using this
 
 theorem normalizer_le_normalizer_OCW (W : Subgroup G) :
@@ -85,26 +73,16 @@ theorem normalizer_le_normalizer_OCW (W : Subgroup G) :
   unfold OCW
   rw [← oddCoreOf_conjSub_eq, conjSub_centralizer_eq hn]
 
-theorem conjSub_sup (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B :=
-  Subgroup.map_sup _ _ _
-
 theorem normalizer_le_normalizer_sup (W : Subgroup G) :
     Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer ((W ⊔ OCW W : Subgroup G) : Set G) := by
   intro n hn
-  rw [mem_normalizer_iff_conjSub_eq, conjSub_sup, mem_normalizer_iff_conjSub_eq.mp hn,
+  rw [mem_normalizer_iff_conjSub_eq, Disconnected.AschTight.Sec7.conjSub_sup_eq, mem_normalizer_iff_conjSub_eq.mp hn,
     mem_normalizer_iff_conjSub_eq.mp (normalizer_le_normalizer_OCW W hn)]
-
-theorem OCW_le_centralizer (W : Subgroup G) : OCW W ≤ Subgroup.centralizer (W : Set G) :=
-  oddCoreOf_le_self _
-
-theorem OCW_le_normalizer (W : Subgroup G) : OCW W ≤ Subgroup.normalizer (W : Set G) :=
-  (OCW_le_centralizer W).trans (Subgroup.centralizer_le_normalizer _)
 
 theorem le_normalizer_sup (W : Subgroup G) :
     W ⊔ OCW W ≤ Subgroup.normalizer (W : Set G) :=
-  sup_le (Subgroup.le_normalizer) (OCW_le_normalizer W)
+  sup_le (Subgroup.le_normalizer) (Disconnected.AschTight.Sec7.OCW_le_normalizer W)
 
 theorem relIndex_eq_two_of_card {R U : Subgroup G} [Finite G] (hUR : U ≤ R)
     (hcard : Nat.card R = 2 * Nat.card U) : U.relIndex R = 2 := by
@@ -201,27 +179,6 @@ theorem commutes_of_mem_WSet (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
   obtain ⟨η, ⟨S, hη, hinv⟩, rfl⟩ := hW
   exact ((l6_9_proved p f hp hq G Ω hΩ S).2 η hη hinv).1
 
-theorem exists_conj_of_isSylow2In [Finite G] {P V₁ V₂ : Subgroup G} (h₁ : IsSylow2In V₁ P)
-    (h₂ : IsSylow2In V₂ P) : ∃ x ∈ P, conjSub x V₁ = V₂ := by
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow (G := ↥P) (AscL62.sylowOfIsSylow2In'' h₁)
-    (AscL62.sylowOfIsSylow2In'' h₂)
-  refine ⟨(g : G), g.2, ?_⟩
-  have hg' : conjSub g (V₁.subgroupOf P) = V₂.subgroupOf P := hg
-  have key : ∀ y : ↥P, y ∈ V₂.subgroupOf P ↔ g⁻¹ * y * g ∈ V₁.subgroupOf P := by
-    intro y
-    rw [← mem_conjSub_iff, hg']
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hx
-    have hxP : x ∈ P := by
-      have h1 : (g : G) * ((g : G)⁻¹ * x * g) * (g : G)⁻¹ ∈ P :=
-        P.mul_mem (P.mul_mem g.2 (h₁.1 hx)) (P.inv_mem g.2)
-      simpa [mul_assoc] using h1
-    exact (key ⟨x, hxP⟩).mpr hx
-  · intro hx
-    exact (key ⟨x, h₂.1 hx⟩).mp hx
-
 end Members
 
 theorem mem_sup_OCW_iff {W : Subgroup G} {x : G} :
@@ -306,7 +263,7 @@ theorem MGrp_le_normalizer (Ω : Set (Subgroup G)) (W : Subgroup G) :
 
 theorem MGrp_sup_le_normalizer (Ω : Set (Subgroup G)) (W : Subgroup G) :
     MGrp Ω W ⊔ OCW W ≤ Subgroup.normalizer (W : Set G) :=
-  sup_le (MGrp_le_normalizer Ω W) (OCW_le_normalizer W)
+  sup_le (MGrp_le_normalizer Ω W) (Disconnected.AschTight.Sec7.OCW_le_normalizer W)
 
 theorem le_MGrp_of_mem_D {W : Subgroup G} {R : Subgroup G} (hR : R ∈ DSet Ω W) :
     R ≤ MGrp Ω W := le_iSup₂ (f := fun R (_ : R ∈ DSet Ω W) => R) R hR
@@ -473,7 +430,7 @@ theorem closure_muDelta_eq_top (Ω : Set (Subgroup G)) (W : Subgroup G) :
       (fun hR z hz => hD R hR z hz) Pm_one Pm_mul
   have hX : ∀ x ∈ OCW W, Pm x := by
     intro x hx
-    refine ⟨OCW_le_normalizer W hx, piG_mem_muGroup (Subgroup.mem_sup_right hx), ?_⟩
+    refine ⟨Disconnected.AschTight.Sec7.OCW_le_normalizer W hx, piG_mem_muGroup (Subgroup.mem_sup_right hx), ?_⟩
     have h1 : piG W x = 1 := piG_of_mem_sup (Subgroup.mem_sup_right hx)
     have : (⟨piG W x, piG_mem_muGroup (Subgroup.mem_sup_right hx)⟩ : ↥(muGroup Ω W)) = 1 :=
       Subtype.ext h1
@@ -522,13 +479,6 @@ theorem piG_cube_iff {W : Subgroup G} {r t : G} (hr : r ∈ Subgroup.normalizer 
     (piG W r * piG W t) ^ 3 = 1 ↔ (r * t) ^ 3 ∈ W ⊔ OCW W := by
   rw [← piG_eq_one_iff (Subgroup.pow_mem _ (Subgroup.mul_mem _ hr ht) 3),
     piG_pow (Subgroup.mul_mem _ hr ht), piG_mul hr ht]
-
-theorem comm_mem_of_mem {W : Subgroup G} {x y : G} (hx : x ∈ W)
-    (hy : y ∈ Subgroup.normalizer (W : Set G)) : x * y * x⁻¹ * y⁻¹ ∈ W := by
-  have h1 : y * x⁻¹ * y⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hy _).mp (W.inv_mem hx)
-  have : x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) := by group
-  rw [this]
-  exact W.mul_mem hx h1
 
 instance finite_NQuot (K : Subgroup G) [Finite G] : Finite (NQuot K) := by
   unfold NQuot
@@ -594,7 +544,7 @@ theorem piG_eq_of_le_sup (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p 
     rw [piG_of_mem_sup (Subgroup.mem_sup_left hx)]
     exact Subgroup.one_mem _
   have hXY : OCW W ≤ Y := fun x hx => by
-    refine hY x (OCW_le_normalizer W hx) ?_
+    refine hY x (Disconnected.AschTight.Sec7.OCW_le_normalizer W hx) ?_
     rw [piG_of_mem_sup (Subgroup.mem_sup_right hx)]
     exact Subgroup.one_mem _
   have htY : t ∈ Y := (sup_le (sup_le hRY hWY) hXY) (hTR ht)

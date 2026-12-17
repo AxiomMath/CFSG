@@ -115,7 +115,9 @@ theorem exists_mem_one_add_of_blocks {M : GL (Fin n) F} {x : Module.End F (Fin n
       have hmul : (↑(s * s') : Matrix (Fin n) (Fin n) F) =
           (s : Matrix (Fin n) (Fin n) F) * (s' : Matrix (Fin n) (Fin n) F) :=
         Matrix.SpecialLinearGroup.coe_mul s s'
-      rw [hmul, Matrix.toLin'_mul, LinearMap.comp_apply, hs'v, map_add, hsv, hsv, h0,
+      rw [hmul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
+        ← Matrix.toLin'_apply' (s' : Matrix (Fin n) (Fin n) F), hs'v, map_add,
+        ← Matrix.toLin'_apply' (s : Matrix (Fin n) (Fin n) F), hsv, hsv, h0,
         Finset.sum_insert haS, mul_add, LinearMap.add_apply]
       abel
   obtain ⟨s, hs𝒢, hsv⟩ := hind (primaryFactors x) (Finset.Subset.refl _)

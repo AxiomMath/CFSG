@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.Schreier.ONCheckAuxInputs
-public meta import CFSG.Sporadic.Schreier.ONCheckLocal
 public meta import CFSG.Sporadic.Schreier.ONGlue
 import Certificates.Kernel.Sporadic.ON3.Final
 import Certificates.Kernel.Sporadic.ON3.UProved
@@ -72,6 +71,6 @@ theorem certificate2211 : (peq nPts (pcomp nPts zArr zArr) (pid nPts) = true ∧
     ) :=
   ⟨KernelSpor.ON3.z_part, KernelSpor.ON3.comm_part, KernelSpor.ON3.r_facts,
     KernelSpor.ON3.block_facts, KernelSpor.ON3.qt_part, KernelSpor.ON3.d0_part,
-    KernelSpor.ON3.u_facts_proved⟩
+    CertificateChecks.KernelSpor.ON3.u_facts⟩
 
 end Certificates

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAS44Delta
 public import CFSG.Sporadic.Recognition.LyonsAS44Gen
 public import CFSG.Sporadic.Recognition.LyonsAS44DeltaGen
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,10 +17,6 @@ variable {G : Type} [Group G] [Finite G] {t : G}
   {ρ : ↥(centralizer ({t} : Set G)) →* Perm (Fin 11)}
   {x₁ x₂ x₃ : ↥(centralizer ({t} : Set G))}
   {R T A : Subgroup (CentQuot (x₁ : G))} {Y : Fin 10 → CentQuot (x₁ : G)}
-
-omit [Finite G] in
-theorem x₁_pow_three (S : LyStd ρ x₁ x₂ x₃) : (x₁ : G) ^ 3 = 1 := by
-  simpa using congrArg Subtype.val S.pow₁
 
 namespace LyData
 
@@ -71,7 +68,7 @@ theorem mem_SG_iff (w : G) :
     (w ∈ preimQ (x₁ : G) A ∧ IsConj (x₁ : G) w) ↔
       w = (x₁ : G) ∨ w = (x₁ : G)⁻¹ ∨
         ∃ i, w = (D.zlift S F i : G) ∨ w = (D.zlift S F i : G)⁻¹ := by
-  have hx3G := x₁_pow_three S
+  have hx3G := Ly0.x₁_pow_three S
   constructor
   · rintro ⟨hwA, hwc⟩
     obtain ⟨hwM, hwq⟩ := mem_preimQ.1 hwA
@@ -82,7 +79,7 @@ theorem mem_SG_iff (w : G) :
       have hwj : w = (x₁ : G) ^ j := by
         have := congrArg Subtype.val hj
         simpa using this.symm
-      rcases zpow_cases hx3G j with h | h | h
+      rcases zpow_eq_of_pow_three hx3G j with h | h | h
       · exfalso
         rw [hwj, h] at hwc
         have h1' : (x₁ : G) = 1 := isConj_one_left.1 hwc
@@ -122,7 +119,7 @@ theorem card_AG : Nat.card ↥(preimQ (x₁ : G) A) = 243 := by
 omit [Finite G] in
 theorem AG_comm : ∀ a ∈ preimQ (x₁ : G) A, ∀ b ∈ preimQ (x₁ : G) A, a * b = b * a := by
   obtain ⟨s, -, -, -, hs⟩ := F.inv
-  exact comm_of_inverted hs
+  exact JankoWong.commutative_of_inverted hs
 
 omit [Finite G] in
 theorem AG_eq_closure : preimQ (x₁ : G) A =

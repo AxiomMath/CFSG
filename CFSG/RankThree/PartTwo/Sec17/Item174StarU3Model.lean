@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.UnitaryFlag.Triangular
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -194,22 +195,8 @@ theorem exists_omega (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 1) :
 variable (h : UnitaryFieldData p f K) {ω : Kˣ} (hω : orderOf ω = 3) (hωb : h.bar (ω : K) = ω)
 include hω
 
-theorem omega_pow_three : ω ^ 3 = 1 := hω ▸ pow_orderOf_eq_one ω
-
-theorem omega_sq_add : (ω : K) ^ 2 + ω + 1 = 0 := by
-  have h3 : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, omega_pow_three hω, Units.val_one]
-  have h1 : (ω : K) ≠ 1 := by
-    intro h1
-    have : ω = 1 := Units.ext h1
-    rw [this, orderOf_one] at hω
-    exact absurd hω (by norm_num)
-  have : ((ω : K) - 1) * ((ω : K) ^ 2 + ω + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.mp this with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0) h1
-  · exact h0
-
 theorem omega_inv : (ω : K)⁻¹ = (ω : K) ^ 2 := by
-  have h3 : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, omega_pow_three hω, Units.val_one]
+  have h3 : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, pow_three_of_orderOf_three hω, Units.val_one]
   exact inv_eq_of_mul_eq_one_right (by linear_combination h3)
 
 include hωb
@@ -239,9 +226,9 @@ theorem tau_omega_mulVec (v : HypIndex 1 1 → K) :
 theorem three_smul_single_ie (v : HypIndex 1 1 → K) :
     (3 : K) • Pi.single ie (v ie) = v + (ω : K) ^ 2 • ((tau h ω) • v) +
       (ω : K) • ((tau h ω) • ((tau h ω) • v)) := by
-  have hs := omega_sq_add (K := K) hω
+  have hs := omega_sq_add (F := K) hω
   have h3 : (ω : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, omega_pow_three hω, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, pow_three_of_orderOf_three hω, Units.val_one]
   rw [tau_omega_mulVec h hω hωb, tau_omega_mulVec h hω hωb]
   refine vec_ext ?_ ?_ ?_ <;> simp
   · linear_combination (-2 * v ie) * h3

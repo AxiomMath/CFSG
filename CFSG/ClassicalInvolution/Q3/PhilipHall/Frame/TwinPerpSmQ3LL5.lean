@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Cent
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Phi
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallM2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -136,9 +137,9 @@ end Q3L
 theorem leaf_l53 {n : ℕ} : TwinLeafS n fun F _ => LieModel F .PSL 5 3 1 :=
   TwinLeafS.of_no fun Y _ _ R S t h _ hm => by
     have := h.core.simple
-    have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+    have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-      Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+      centralizer_genFittingFStar_eq_bot h.core.nonab
     obtain ⟨htN, s, hsK, hsN, hs4⟩ := exists_u1_of_outTwoCyclic h hC
       (outTwoCyclic_PSL5 Nat.prime_three le_rfl (by norm_num) hm)
     obtain ⟨e₀⟩ := Q3L5.exists_mulEquiv_sl5 hm

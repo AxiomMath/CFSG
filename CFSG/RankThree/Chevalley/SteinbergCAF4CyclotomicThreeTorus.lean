@@ -4,6 +4,8 @@ public import CFSG.RankThree.Chevalley.SteinbergCAF4PairTorus
 public import CFSG.RankThree.Chevalley.SteinbergCEF4OrderThree
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicCentralizers
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -45,9 +47,9 @@ theorem F4_not_dvd_index_three (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p
     rw [hcardZ]
     ring
   have two : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) (by omega : 2 < p)
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) (by omega : 2 < p)
   have three : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) hp3
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) hp3
   set x : ZMod p := ((Nat.card K : ℕ) : ZMod p) with hx
   have hf : x ^ 2 + x + 1 = 0 := by
     have h := (ZMod.natCast_eq_zero_iff _ p).2 hpd
@@ -74,7 +76,7 @@ theorem orderOf_unit_eq_three_of_dvd {p q : ℕ} [Fact p.Prime] (hp3 : 3 < p)
     orderOf (Units.mk0 (q : ZMod p) hq0) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have three : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) hp3
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) hp3
   have hf : (q : ZMod p) ^ 2 + q + 1 = 0 := by
     have h := (ZMod.natCast_eq_zero_iff _ p).2 hpd
     push_cast at h
@@ -159,7 +161,7 @@ theorem F4_cyclotomic_three_torus_and_regular_prime_centralizers
       exact ⟨huH, (hfixT u huH).2 hu⟩
   have hqK : ((q : ℕ) : K) = 0 := by
     rw [hq, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hdK : ((q ^ 2 + q + 1 : ℕ) : K) = 1 := by
     push_cast
     rw [hqK]
@@ -202,7 +204,7 @@ theorem F4_cyclotomic_three_torus_and_regular_prime_centralizers
     have hφrange : φ.range = (adjointGroup .F4 K).map (baseChangeGL (algebraMap K Ω)) := by
       rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
     have hidx : ¬ p ∣ (T.comap φ).index := F4_not_dvd_index_three K hp hp3 hpd _
-      (by rw [natCard_comap_of_le_range hφinj (hφrange ▸ hTle), hcardT])
+      (by rw [card_comap_eq_of_le_range hφinj (hφrange ▸ hTle), hcardT])
     obtain ⟨hSyl, hconj⟩ := exists_sylow_map_le_and_conj_of_not_dvd_index φ hidx
     have hVcard := D.natCard_torus (L := Ω) q p
     have : Finite (D.torus Ω q p) := Nat.finite_of_card_ne_zero (by
@@ -264,7 +266,7 @@ theorem F4_cyclotomic_three_torus_and_regular_prime_centralizers
         canonicalRep (coxeterSystem .F4) Ω (f4Coxeter ^ 4) ^ k := fun k => by
       induction k with
       | zero => rw [pow_zero, pow_zero, canonicalRep_one]
-      | succ k ih => rw [pow_succ (f4Coxeter ^ 4) k, canonicalRep_mul_of_charTwo, ih, ← pow_succ]
+      | succ k ih => rw [pow_succ (f4Coxeter ^ 4) k, StandardType.KG87B.canonicalRep_mul_two, ih, ← pow_succ]
     have hn3 : n ^ 3 = 1 := by
       rw [hn, ← hpow, ← orderOf_f4OrderThree, pow_orderOf_eq_one, canonicalRep_one]
     have hgK₃ : g ∈ (adjointGroup .F4 K₃).map (baseChangeGL (algebraMap K₃ Ω)) :=

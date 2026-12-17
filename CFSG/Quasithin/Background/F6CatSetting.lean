@@ -3,6 +3,7 @@ module
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Milestones.CL_LIT_SQTK_simple_listBase
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -16,37 +17,6 @@ namespace F6
   ∀ (X : Type) [Group X] [Finite X], CFSG.SectionRank.IsSQTKCat X →
     ∀ (H : Subgroup X) (N : Subgroup H) [N.Normal] [IsSimpleGroup (H ⧸ N)],
       (∃ a b : H ⧸ N, a * b ≠ b * a) → CFSG.Milestones.SQTKSimpleList (H ⧸ N)
-
-theorem sqtkSimpleList_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.Milestones.SQTKSimpleList Y) : CFSG.Milestones.SQTKSimpleList X := by
-  open CFSG.SectionRank in
-  rcases h with ⟨n, h5, h8, ⟨e'⟩⟩ | ⟨p, hp, hp2, h⟩ | h | ⟨n, hn, h⟩ | ⟨s, hs, ⟨e'⟩⟩
-  · exact Or.inl ⟨n, h5, h8, ⟨e.trans e'⟩⟩
-  · refine Or.inr (Or.inl ⟨p, hp, hp2, ?_⟩)
-    rcases h with ⟨f, hf, h⟩ | h | h
-    · exact Or.inl ⟨f, hf, statedClassicalModel_of_mulEquiv e h⟩
-    · exact Or.inr (Or.inl (statedClassicalModel_of_mulEquiv e h))
-    · exact Or.inr (Or.inr (statedClassicalModel_of_mulEquiv e h))
-  · refine Or.inr (Or.inr (Or.inl ?_))
-    rcases h with ⟨f, h⟩ | h
-    · refine Or.inl ⟨f, ?_⟩
-      rcases h with ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, hf', h⟩ |
-          ⟨hf, hf', h⟩
-      · exact Or.inl ⟨hf, statedClassicalModel_of_mulEquiv e h⟩
-      · exact Or.inr (Or.inl ⟨hf, statedClassicalModel_of_mulEquiv e h⟩)
-      · exact Or.inr (Or.inr (Or.inl ⟨hf, statedClassicalModel_of_mulEquiv e h⟩))
-      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hf, statedClassicalModel_of_mulEquiv e h⟩)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨hf, chevalleyExceptionalModel_of_mulEquiv e h⟩))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨hf, chevalleyExceptionalModel_of_mulEquiv e h⟩)))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          ⟨hf, hf', reeTitsModel_of_mulEquiv e h⟩))))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-          ⟨hf, hf', suzukiModel_of_mulEquiv e h⟩))))))
-    · exact Or.inr (reeTitsModel_of_mulEquiv e h)
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, statedClassicalModel_of_mulEquiv e h⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨s, hs, ⟨e.trans e'⟩⟩)))
 
 theorem isPGroup_center_of_pPrimeCore_eq_bot {D : Type} [Group D] [Finite D]
     (hO : CFSG.pPrimeCore 3 D = ⊥) {L : Subgroup D} [hLn : L.Normal] :

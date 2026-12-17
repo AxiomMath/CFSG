@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Local.AbelianPlaneCentralizerNoncentralOrbit
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.CentralCommutatorPowers
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -194,7 +196,7 @@ theorem exists_le_secondCenterTorsion_natCard_eq_sq [Finite R] (hp : p.Prime) (h
     (⊤ : Subgroup R)
     (fun _ => hnc (isCyclic_of_surjective (⊤ : Subgroup R).subtype fun x => ⟨⟨x, trivial⟩, rfl⟩))
   have hcard : Nat.card ↥B = p ^ 2 := by
-    rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
   have hexp : ∀ x ∈ B, x ^ p = 1 := fun x hx => by
     have h : (⟨x, hx⟩ : ↥B) ^ p = 1 :=
       e.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])

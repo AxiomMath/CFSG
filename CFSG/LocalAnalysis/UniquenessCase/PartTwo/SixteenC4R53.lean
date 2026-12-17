@@ -87,7 +87,7 @@ theorem s16c4_r53_core (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G}
     rw [e]
     exact hr
   have hA2 : IsPGroup 2 (barSub V₀ V hV (conjSubgroup V g)) :=
-    E3.isPGroup_of_isElemAbelian2 hX2
+    IsElemAbelian2.isPGroup hX2
   have hcard : Nat.card (barSub V₀ V hV (conjSubgroup V g)) = 2 ^ 4 := by
     have hle : Nat.card (barSub V₀ V hV (conjSubgroup V g)) ≤ 2 ^ (4 * 1) := by
       obtain ⟨hE2, hEc⟩ := F.suSub_sq_comm hAL hX2

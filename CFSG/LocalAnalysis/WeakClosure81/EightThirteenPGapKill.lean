@@ -9,18 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open Subgroup
 
-private lemma wcgapk_mem_centralizer_subgroupOf {G : Type*} [Group G] (S : Subgroup G)
-    (x : ↥(normalizer (S : Set G))) :
-    x ∈ Subgroup.centralizer
-        ((S.subgroupOf (normalizer (S : Set G))) : Set ↥(normalizer (S : Set G)))
-      ↔ (x : G) ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    exact congrArg Subtype.val (h ⟨y, S.le_normalizer hy⟩ hy)
-  · intro h y hy
-    exact Subtype.ext (h (y : G) (Subgroup.mem_subgroupOf.mp hy))
-
 private lemma wcgapk_inf_centralizer_subgroupOf {G : Type*} [Group G] (S : Subgroup G) :
     (S.subgroupOf (normalizer (S : Set G))) ⊓
         Subgroup.centralizer

@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartTwo.Sec12.Hering129CRed1
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam0
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -77,7 +78,7 @@ theorem census_map_eq_centralizer_of_quasisimple (hD : Census129 c a I X f) (ψ 
   subst hx
   have hCmap : (Subgroup.centralizer ({c} : Set Q)).map ψ.toMonoidHom =
       Subgroup.centralizer ({ψ c} : Set T) :=
-    Sec4.Ronan148S.map_centralizer_singleton_equiv ψ c
+    t1428_map_centralizer ψ c
   have hKC : I.map ψ.toMonoidHom ≤ Subgroup.centralizer ({ψ c} : Set T) := by
     rw [← hCmap]
     exact Subgroup.map_mono hD.le_centralizer
@@ -90,7 +91,7 @@ theorem census_map_eq_centralizer_of_quasisimple (hD : Census129 c a I X f) (ψ 
       (by simpa using congrArg Subtype.val h))⟩⟩
   have hsub := isSubnormal_map_subgroupOf ψ.toMonoidHom hD.le_centralizer hD.isSubnormal
   rw [hCmap] at hsub
-  exact Sec4.Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKC hCq hKp hnt hsub
+  exact Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKC hCq hKp hnt hsub
 
 end Eq
 

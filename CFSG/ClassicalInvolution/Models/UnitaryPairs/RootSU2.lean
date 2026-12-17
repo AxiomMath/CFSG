@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Frame
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Pairs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -54,7 +56,7 @@ theorem negOneSU_ne_one (h2 : (2 : K) ≠ 0) : negOneSU K p f ≠ 1 := by
   intro h
   have := congrFun (congrFun (congrArg suMat h) 0) 0
   rw [suMat_negOneSU, suMat_one] at this
-  exact neg_one_ne_one_of_two_ne_zero h2 (by simpa using this)
+  exact neg_one_ne_one_of_two h2 (by simpa using this)
 
 theorem orderOf_negOneSU (h2 : (2 : K) ≠ 0) : orderOf (negOneSU K p f) = 2 :=
   orderOf_eq_prime (by rw [pow_two, negOneSU_mul_self]) (negOneSU_ne_one h2)
@@ -118,11 +120,6 @@ section Conjugation
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {n : ℕ}
 
-theorem mem_map_conj_iff_of_group {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
 theorem conj_mem_longRootGroupSU_conj {I : Matrix (Fin n) (Fin n) K} (g : Su K p f n)
     {x : Su K p f n} (hx : x ∈ longRootGroupSU K p f I) :
     g * x * g⁻¹ ∈ longRootGroupSU K p f (suMat g * I * suMat g⁻¹) := by
@@ -133,7 +130,7 @@ theorem longRootGroupSU_conj (I : Matrix (Fin n) (Fin n) K) (g : Su K p f n) :
     longRootGroupSU K p f (suMat g * I * suMat g⁻¹) =
       (longRootGroupSU K p f I).map (MulAut.conj g).toMonoidHom := by
   ext y
-  rw [mem_map_conj_iff_of_group]
+  rw [CFSG.mem_map_conj_iff']
   constructor
   · intro hy
     have h := conj_mem_longRootGroupSU_conj g⁻¹ hy
@@ -230,13 +227,6 @@ section Classical
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {n : ℕ}
 
-omit [Finite K] in
-theorem two_ne_zero_of_charP_ne_two (hp : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
-
 theorem prime_pow_ne_two_of_ne_two (hp : p ≠ 2) (f : ℕ) : p ^ f ≠ 2 := by
   intro h
   rcases Nat.eq_zero_or_pos f with rfl | hf
@@ -263,7 +253,7 @@ theorem isClassicalSL2_rootSU2 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h
   mem := rootInvSU_mem_rootSU2 hn
   orderOf_eq_two := by
     rw [rootInvSU, orderOf_injective (blockEmb K p f n 2 0 (by omega)) (blockEmb_injective _)]
-    exact orderOf_negOneSU (two_ne_zero_of_charP_ne_two hp)
+    exact orderOf_negOneSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp)
   le_centralizer := by
     rintro _ ⟨A, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, rootInvSU, ← map_mul,
@@ -279,7 +269,7 @@ theorem isClassicalSL2_rootSU2 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h
     have e1 := e hc
     have e2 := e ((Subgroup.centralizer ({rootInvSU K p f hn} : Set (Su K p f n))).inv_mem hc)
     intro x
-    rw [rootSU2_eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp) hn]
+    rw [rootSU2_eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp) hn]
     constructor
     · exact fun hx => conj_mem_longRootGroupSU_of_commute e1 hx
     · intro hx

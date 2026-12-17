@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKGA7a
 public import CFSG.Quasithin.Vol2.Ch10SecKGCFa
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -70,14 +71,14 @@ theorem exists_commute_five {B O : Subgroup X} {x : X} (h25 : ¬ 25 ∣ Nat.card
     have hcD : x * c₀ * x⁻¹ ∈ D := by
       have : x * c₀ * x⁻¹ = (x * c₀ * x⁻¹ * c₀⁻¹) * c₀ := by group
       rw [this]
-      exact D.mul_mem (mem_sup_left (hxB c₀ hc₀B)) (mem_sup_right (mem_zpowers c₀))
+      exact D.mul_mem (Subgroup.mem_sup_left (hxB c₀ hc₀B)) (Subgroup.mem_sup_right (mem_zpowers c₀))
     have hle : D ≤ D.comap (MulAut.conj x).toMonoidHom := sup_le
-      (fun o ho => mem_sup_left ((mem_normalizer_iff.mp hxO o).mp ho))
+      (fun o ho => Subgroup.mem_sup_left ((mem_normalizer_iff.mp hxO o).mp ho))
       (zpowers_le.mpr hcD)
     exact fun d hd => hle hd
   have hxN : zpowers x ≤ normalizer (D : Set X) := by
     rw [zpowers_le]
-    have hinv := CFSG.Quasithin.Vol2.Ch10.SecB.C10KG.inv_conj_mem hxD
+    have hinv := conj_inv_mem_of_conj_mem hxD
     exact mem_normalizer_iff.mpr fun d => ⟨hxD d, fun h => by simpa [mul_assoc] using hinv _ h⟩
   let _ : MulDistribMulAction ↥(zpowers x) ↥D :=
     MulDistribMulAction.compHom ↥D (D.normalizerMonoidHom.comp (Subgroup.inclusion hxN))
@@ -98,8 +99,8 @@ theorem exists_commute_five {B O : Subgroup X} {x : X} (h25 : ¬ 25 ∣ Nat.card
   obtain ⟨k, hk⟩ := P.isPGroup.exists_card_eq
   have h5D : 5 ∣ Nat.card ↥D := by
     rw [← hc₀5]
-    exact (Subgroup.orderOf_mk c₀ (mem_sup_right (mem_zpowers c₀) : c₀ ∈ D)) ▸
-      orderOf_dvd_natCard (⟨c₀, mem_sup_right (mem_zpowers c₀)⟩ : ↥D)
+    exact (Subgroup.orderOf_mk c₀ (Subgroup.mem_sup_right (mem_zpowers c₀) : c₀ ∈ D)) ▸
+      orderOf_dvd_natCard (⟨c₀, Subgroup.mem_sup_right (mem_zpowers c₀)⟩ : ↥D)
   have hk0 : k ≠ 0 := by
     rintro rfl
     rw [pow_zero, Subgroup.card_eq_one] at hk

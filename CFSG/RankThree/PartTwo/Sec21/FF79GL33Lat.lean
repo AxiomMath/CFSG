@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79GL33Code
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -120,11 +122,6 @@ theorem bfsLoop_spec {T : Array ℕ} (hT : TabLt T) {Xc : Set ℕ}
       obtain ⟨a, b⟩ := foldl_step hT hmul hx gens hg st h1 h2
       exact ih _ _ (by rw [expand_eq]; exact a) (by rw [expand_eq]; exact b)
     · rw [dite_eq_right hi]; exact ⟨h1, h2⟩
-
-theorem replicate_false_get (n i : ℕ) : (Array.replicate n false)[i]! = false := by
-  by_cases hcs : i < (Array.replicate n false).size
-  · rw [getElem!_pos (Array.replicate n false) i hcs]; simp
-  · rw [getElem!_neg (Array.replicate n false) i hcs]; rfl
 
 theorem bfs_spec {T : Array ℕ} (hT : TabLt T) {Xc : Set ℕ} (hone : oneC ∈ Xc)
     (hmul : ∀ a b, a ∈ Xc → b ∈ Xc → mulc T a b ∈ Xc) {gens : List ℕ}

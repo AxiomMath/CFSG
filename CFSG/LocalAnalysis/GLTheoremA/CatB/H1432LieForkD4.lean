@@ -64,7 +64,7 @@ private theorem fieldType_conj {K : Type} [Field K] [Finite K] [CharP K 3] {f : 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ :=
     exists_frobenius_of_cube Nat.prime_three hf K hK σ hσ3 hσ1
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 3 ^ 2 := by norm_num
@@ -170,7 +170,7 @@ private theorem graphType_comp {K : Type} [Field K] [Finite K] [CharP K 3] {f : 
       hα3 g a (by omega) hαeq
   have : CharP K₃ 3 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_three (k := 3 * f) (by omega) (by rw [hK₃, ← pow_mul, mul_comm])
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 Fr
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   exact g2_of_layer_triD4
     (outerSubThree_of_mulEquiv e (outerSubThree_triD4_graphFixed hf hK₃ Fr hFr φ hφ3 hφout) A hA)
 

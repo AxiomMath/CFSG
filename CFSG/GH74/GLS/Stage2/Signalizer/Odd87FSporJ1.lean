@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87QuotTools
 public import CFSG.Sporadic.Schreier.J1OddCore
 public import CFSG.Sporadic.Schreier.J1Outer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,7 +24,7 @@ theorem noQuotCfg_J1
   have hcard : Nat.card Y = 175560 := by
     rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.J1.card_J1
   obtain ⟨t, hαt⟩ := exists_conj_of_equiv e (CFSG.Sporadic.Schreier.at_j1_schreier.2.1) α
-  have hZ := center_eq_bot_of_simple h.simple h.nonab
+  have hZ := center_eq_bot_of_simple' h.simple h.nonab
   have ht2 : t * t = 1 := by
     apply sq_eq_one_of_conj_invol hZ
     intro s

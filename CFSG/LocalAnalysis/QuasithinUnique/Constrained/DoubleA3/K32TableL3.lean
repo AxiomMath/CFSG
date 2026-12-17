@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TablePSL2p
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -35,7 +37,7 @@ theorem k32ExclPSL3_proved
   by_cases h1 : n = 1
   · subst h1
     exact k32ExclPSL2p_proved K hq 7 ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩
-      (by norm_num) (Id2519.psl2_seven_of_psl3_two hmodel) hK
+      (by norm_num) (Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hmodel) hK
   · obtain ⟨-, F, hFfield, hFfin, hcard, ⟨e₀⟩⟩ := hmodel
     have hperf : Group.IsPerfect K := hq.1
     have : Fintype F := Fintype.ofFinite F

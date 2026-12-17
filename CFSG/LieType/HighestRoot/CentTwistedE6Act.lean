@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,17 +18,6 @@ section SLThree
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_zero_or_eq_one_or_eq_neg_one (hK : Nat.card K = 3) (c : K) :
-    c = 0 ∨ c = 1 ∨ c = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : (1 : K) ≠ -1 := fun h => one_ne_zero (by linear_combination three_eq_zero hK - h)
-  have hcard : ({0, 1, -1} : Finset K).card = Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    exact Finset.card_eq_three.2 ⟨0, 1, -1, zero_ne_one, by simp, h1, rfl⟩
-  have h := (Finset.eq_univ_of_card _ hcard) ▸ Finset.mem_univ c
-  simpa using h
-
 theorem closure_upper_lower_one_eq_top (hK : Nat.card K = 3) :
     Subgroup.closure ({sl2Upper K 1, sl2Lower K 1} : Set (Matrix.SpecialLinearGroup (Fin 2) K)) =
       ⊤ := by
@@ -37,7 +27,7 @@ theorem closure_upper_lower_one_eq_top (hK : Nat.card K = 3) :
   have key : ∀ f : K → Matrix.SpecialLinearGroup (Fin 2) K, (∀ a b, f a * f b = f (a + b)) →
       f 0 = 1 → f 1 ∈ C → ∀ c, f c ∈ C := by
     intro f hf h0 h1 c
-    rcases eq_zero_or_eq_one_or_eq_neg_one hK c with rfl | rfl | rfl
+    rcases eq_zero_or_one_or_neg_one hK c with rfl | rfl | rfl
     · rw [h0]
       exact one_mem _
     · exact h1
@@ -110,7 +100,7 @@ theorem map_mem_centralizer_of_isQuasisimple {G S : Type*} [Group G] [Group S] [
     rfl
   have hu3 : ∀ y : Matrix.SpecialLinearGroup (Fin 2) K, y = sl2Upper K 1 ∨ y = sl2Lower K 1 →
       y ^ 3 = 1 := by
-    have h3 : (1 : K) + (1 + 1) = 0 := by linear_combination three_eq_zero hK
+    have h3 : (1 : K) + (1 + 1) = 0 := by linear_combination three_eq_zero_of_card hK
     rintro y (rfl | rfl)
     · rw [pow_three, sl2Upper_mul, sl2Upper_mul, h3, sl2Upper_zero]
     · rw [pow_three, sl2Lower_mul, sl2Lower_mul, h3, sl2Lower_zero]

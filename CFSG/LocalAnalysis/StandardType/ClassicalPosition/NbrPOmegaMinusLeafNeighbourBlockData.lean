@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -51,7 +52,7 @@ private theorem nbrpmmx_liftComponents
   let Q : QuadraticForm F ((Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) → F) :=
     Spin.quadMinus n F (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
   let j : spinGroup Q →* GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F := Spin.spinMatrix Q
-  have hinj : Function.Injective j := nbrpom_spinMatrix_injective n f
+  have hinj : Function.Injective j := bmstm_hinj n f
   let P : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F → Prop := fun s => s ∈ j.range
   have heB : e ∈ B₁ := h11 heD
   have heID : GGPsiInnerDiag (Spin.Twisted.minusDatum n (minusCoeffs_irr 2 f)) ψ e := h8 e heB
@@ -151,7 +152,7 @@ theorem nbrpmmx_neighbourBlockData :
     have hperf : commutator ↥J' = ⊤ := hB.2.2.2.1.2.2.1
     exact perfect_le_of_le_sup_center hH.2.1 hleJK hperf
   have hG : IsUnit (Gm n f).det :=
-    nbrpom_isUnit_det (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1
+    polarGram_isUnit_det (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1
       (minusCoeffs 2 f).2)
       (Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 f)
         (minusCoeffs_irr 2 f))
@@ -215,7 +216,7 @@ theorem nbrpmmx_neighbourBlockData :
             (minusCoeffs 2 f).2)) u = 1 := by
           apply Units.ext
           exact hmat_one
-        have hu1 : u = 1 := nbrpom_spinMatrix_injective n f (by
+        have hu1 : u = 1 := bmstm_hinj n f (by
           calc (Spin.spinMatrix (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1
               (minusCoeffs 2 f).2)) u = 1 := hGL
             _ = (Spin.spinMatrix (Spin.quadMinus n (GaloisField 2 f) (minusCoeffs 2 f).1

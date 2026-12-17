@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormE8
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormRee
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormTwE6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormD4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem not_SL_of_PSL_center {R : Type*} [Group R] [Finite R] {F F' : Type*} [Fi
       Matrix.neg_apply, Matrix.one_apply_eq] at h00
     exact h2 (by linear_combination -h00)
   have hz2 : z ^ 2 = 1 := by rw [hz, ← map_pow, neg_one_sq, map_one]
-  have hzO := not_mem_pPrimeCore_of_orderOf (orderOf_eq_prime hz2 hz1)
+  have hzO := FooteLit.not_mem_pPrimeCore_two_of_orderOf (orderOf_eq_prime hz2 hz1)
   have hc : e' (QuotientGroup.mk z) ∈ center PSL(2, F') := by
     rw [mem_center_iff]
     intro g
@@ -89,19 +90,6 @@ theorem false_of_slComponentForm {F : Type} [Field F] (hF : ringChar F ≠ 2) {H
     · obtain ⟨f⟩ := hall R₂ (hc hR₂) hSL
       exact hndvd (dvd_of_eq (Nat.card_congr f.toEquiv).symm)
 
-theorem fixedSubgroup_conj {G : Type*} [Group G] (x : G) :
-    fixedSubgroup (MulAut.conj x) = centralizer ({x} : Set G) := by
-  ext g
-  rw [mem_centralizer_singleton_iff]
-  change MulAut.conj x g = g ↔ _
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
 theorem orderOf_conj_eq_two {G : Type*} [Group G] {x : G} (hx : orderOf x = 2)
     (hxZ : x ∉ center G) : orderOf (MulAut.conj x) = 2 := by
   have h2 : MulAut.conj x ^ 2 = 1 := by rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
@@ -120,7 +108,7 @@ theorem false_of_conj_slForm {F : Type} [Field F] (hF : ringChar F ≠ 2) {K : T
     (hsl : SLComponentForm F (fixedSubgroup (MulAut.conj x))) {R₁ R₂ : Subgroup K} {p n : ℕ}
     [Fact p.Prime] (hC : PropCData x R₁ R₂ p n) : False := by
   let Θ : centralizer ({x} : Set K) ≃* fixedSubgroup (MulAut.conj x) :=
-    MulEquiv.subgroupCongr (fixedSubgroup_conj x).symm
+    MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer x).symm
   have hq' : ∀ L : Subgroup (centralizer ({x} : Set K)), IsPComponent 2 L → IsQuasisimple L := by
     intro L hL
     have hL' := ((LocalAnalysis.ComponentInitial.p_component_isomorphism_transport 2
@@ -130,7 +118,7 @@ theorem false_of_conj_slForm {F : Type} [Field F] (hF : ringChar F ≠ 2) {K : T
   obtain ⟨e₁⟩ := hC.iso₁
   obtain ⟨e₂⟩ := hC.iso₂
   exact false_of_slComponentForm hF hq' (slComponentForm_of_mulEquiv Θ hsl) hC.comp₁ hC.comp₂
-    (ringChar_galoisField_ne_two hC.p_ne_two)
+    (ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hC.p_ne_two)
     ((quotientPPrimeCoreEquiv (Subgroup.subgroupOfEquivOfLe hC.le₁)).trans e₁)
     ((quotientPPrimeCoreEquiv (Subgroup.subgroupOfEquivOfLe hC.le₂)).trans e₂)
 
@@ -165,16 +153,16 @@ theorem false_of_propCData_untwisted {K : Type} [Group K] [Finite K] {τ : State
     (hL : LieModel K τ n' p' f') {x : K} {R₁ R₂ : Subgroup K} {p n : ℕ} [Fact p.Prime]
     (hC : PropCData x R₁ R₂ p n) : False := by
   rcases hτ with rfl | rfl | rfl | rfl
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_slForm oddExcInnerDiagSLForm_F4 hm.1.1 hp2'
       (hm.2 : UntwistedChevalleyModel K .F4 (p' ^ f')) hC
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_slForm oddExcInnerDiagSLForm_E6 hm.1.1 hp2'
       (hm.2 : UntwistedChevalleyModel K .E6 (p' ^ f')) hC
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_slForm oddExcInnerDiagSLForm_E7 hm.1.1 hp2'
       (hm.2 : UntwistedChevalleyModel K .E7 (p' ^ f')) hC
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_slForm oddExcInnerDiagSLForm_E8 hm.1.1 hp2'
       (hm.2 : UntwistedChevalleyModel K .E8 (p' ^ f')) hC
 
@@ -206,19 +194,19 @@ theorem false_of_propCData_twisted {K : Type} [Group K] [Finite K] (hsimple : Is
     · exact h
   subst hn0
   rcases hτ with rfl | rfl
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     have : Fact p'.Prime := ⟨hm.1.1⟩
     have hf : f' ≠ 0 := by have := hm.1.2.1; omega
     obtain ⟨hq, hsl⟩ := oddTwistedE6InnerSLForm_holds K p' f' hm.1.1 hp2' hm.1 hL
       (MulAut.conj x) hαo ⟨x, rfl⟩
-    exact false_of_conj_slForm (ringChar_galoisField_ne_two hp2') hq
+    exact false_of_conj_slForm (ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hp2') hq
       (hsl (GaloisField p' f') (GaloisField.card p' f' hf)) hC
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     have : Fact p'.Prime := ⟨hm.1.1⟩
     have hf : f' ≠ 0 := by have := hm.1.2.1; omega
     obtain ⟨hq, hsl⟩ := oddTrialityInnerSLForm_holds K p' f' hm.1.1 hp2' hm.1 hL
       (MulAut.conj x) hαo ⟨x, rfl⟩
-    exact false_of_conj_slForm (ringChar_galoisField_ne_two hp2') hq
+    exact false_of_conj_slForm (ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hp2') hq
       (hsl (GaloisField p' f') (GaloisField.card p' f' hf)) hC
 
 theorem burgoyneExcPropCTwistedInput_holds :
@@ -258,9 +246,6 @@ theorem burgoyneExcPropCInput_of_twisted :
   · subst h
     exact false_of_propCData_ree hL hC
 
-theorem burgoyneExcPropCInput_holds : BurgoyneExcPropCInput :=
-  burgoyneExcPropCInput_of_twisted
-
 end CFSG.ComponentClassification.Burgoyne.C
 
 namespace CFSG.ComponentClassification.Burgoyne
@@ -268,6 +253,6 @@ namespace CFSG.ComponentClassification.Burgoyne
 open CFSG.ComponentClassification.TBLit
 
 theorem burgoynePropC_holds : BurgoynePropC :=
-  burgoynePropC_of_input C.burgoyneExcPropCInput_holds
+  burgoynePropC_of_input CFSG.ComponentClassification.Burgoyne.C.burgoyneExcPropCInput_of_twisted
 
 end CFSG.ComponentClassification.Burgoyne

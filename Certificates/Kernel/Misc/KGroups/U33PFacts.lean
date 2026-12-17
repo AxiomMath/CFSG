@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.KGroups.U33PChecks
 public import CFSG.Certificates.Kernel.Misc.KGrpProof
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 set_option maxRecDepth 400000
 
@@ -57,14 +58,14 @@ theorem closedPAll : ∀ k < 6048, closedAt (mul 28) AG 2 6048 EP CTP k = true :
 
 theorem listP_proved :
     ExactList pcode (Subgroup.closure ({pa, pb} : Set (Perm (Fin 28)))) 6048 EP := by
-  have clos := clos_card_proved (pcode_enc_proved hn) [pa, pb] hAP (by norm_num) treePAll
-    ((allN_iff _ _).1 sortPB)
+  have clos := CFSG.KC.Misc.Clos.clos_card (CFSG.KC.Misc.Clos.pcode_enc hn) [pa, pb] hAP (by norm_num) treePAll
+    ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortPB)
   rw [P_eq]
-  exact ⟨clos.1, (clos.2.2 closedPAll).2, sort_distinct_proved ((allN_iff _ _).1 sortPB)⟩
+  exact ⟨clos.1, (clos.2.2 closedPAll).2, CFSG.KC.Misc.Clos.sort_distinct ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortPB)⟩
 
 theorem mem_of_inP_proved {g : Perm (Fin 28)} (h : inP (pcode g) = true) :
     g ∈ Subgroup.closure ({pa, pb} : Set (Perm (Fin 28))) := by
-  obtain ⟨j, hj, he⟩ := (anyN_iff _ _).1 h
+  obtain ⟨j, hj, he⟩ := (CFSG.KC.Misc.Clos.anyN_iff _ _).1 h
   exact exact_mem_proved hn listP_proved hj (Nat.eq_of_beq_eq_true he).symm
 
 theorem hGU : pcode pu = UG 0 := (hU 0 (by norm_num)).symm
@@ -73,15 +74,15 @@ theorem hGS : pcode sg0 = AG 2 := (hA 2 (by norm_num)).symm
 
 theorem conj_code (g x : Perm (Fin 28)) :
     P.conj 28 (pcode g) (pcode x) = pcode (g * x * g⁻¹) := by
-  rw [P.conj, pcode_mul_proved hn, pcode_inv_proved hn, pcode_mul_proved hn]
+  rw [P.conj, CFSG.KC.Misc.KG.pcode_mul hn, CFSG.KC.Misc.Clos.pcode_inv hn, CFSG.KC.Misc.KG.pcode_mul hn]
 
 theorem memF : pu ∈ Subgroup.closure ({pa, pb} : Set (Perm (Fin 28))) ∧
     pv ∈ Subgroup.closure ({pa, pb} : Set (Perm (Fin 28))) ∧
     sg0 * pu * sg0⁻¹ ∈ Subgroup.closure ({pa, pb} : Set (Perm (Fin 28))) ∧
     sg0 * pv * sg0⁻¹ ∈ Subgroup.closure ({pa, pb} : Set (Perm (Fin 28))) := by
-  obtain ⟨h1, h2⟩ := andB_iff.1 memB
-  obtain ⟨h2, h3⟩ := andB_iff.1 h2
-  obtain ⟨h3, h4⟩ := andB_iff.1 h3
+  obtain ⟨h1, h2⟩ := P.andB_iff.1 memB
+  obtain ⟨h2, h3⟩ := P.andB_iff.1 h2
+  obtain ⟨h3, h4⟩ := P.andB_iff.1 h3
   rw [← hGU] at h1
   rw [← hGV] at h2
   rw [← hGS, ← hGU, conj_code] at h3
@@ -97,11 +98,11 @@ theorem wordF : pa ∈ Subgroup.closure ({pu, pv} : Set (Perm (Fin 28))) ∧
     simp
   have key : ∀ j < 2, ([pa, pb].getD j 1) ∈ Subgroup.closure ({pu, pv} : Set (Perm (Fin 28))) := by
     intro j hj
-    obtain ⟨h1, h2⟩ := andB_iff.1 ((allN_iff _ _).1 wordB j hj)
-    obtain ⟨g, hg, hgc⟩ := word_mem_proved hn [pu, pv] hU h1
+    obtain ⟨h1, h2⟩ := P.andB_iff.1 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 wordB j hj)
+    obtain ⟨g, hg, hgc⟩ := CFSG.KC.Misc.Clos.word_mem hn [pu, pv] hU h1
     have e : pcode g = pcode ([pa, pb].getD j 1) := by
       rw [hgc, show [pu, pv].length = 2 from rfl, Nat.eq_of_beq_eq_true h2, hAP j hj]
-    rw [huv, ← (pcode_inj_proved hn).1 e]
+    rw [huv, ← (CFSG.KC.Misc.KG.pcode_inj hn).1 e]
     exact hg
   exact ⟨key 0 (by norm_num), key 1 (by norm_num)⟩
 

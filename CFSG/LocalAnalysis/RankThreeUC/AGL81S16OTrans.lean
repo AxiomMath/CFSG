@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OAct
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem transvection_quad (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
         rw [Matrix.sub_mulVec, Matrix.one_mulVec]
         abel
       have h1 := hiso' x
-      rw [hAx, hr, QuadraticMap.map_add (quadMinus 3 F b c), map_smul_eq_sq, polar_smul_right_eq,
+      rw [hAx, hr, QuadraticMap.map_add (quadMinus 3 F b c), ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq,
         hQu] at h1
       have h3 : r * polar (quadMinus 3 F b c) x u = 0 := by linear_combination h1
       exact (mul_eq_zero.mp h3).resolve_left hr0
@@ -63,7 +64,7 @@ theorem transvection_quad (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     intro h
     apply hx₁
     rw [hr, h, zero_smul]
-  rw [← quadMinus_eq_stated, hr, map_smul_eq_sq]
+  rw [← quadMinus_eq_stated, hr, ClassicalGroups.Orthogonal.map_smul_eq_sq]
   exact mul_ne_zero (pow_ne_zero 2 hr0) hmain
 
 end Model
@@ -172,7 +173,7 @@ theorem O6NatData.exists_matrix (hMV : M ≤ normalizer (V : Set G)) {m : G} (hm
       map_add' := d.act_add m (hMV hm)
       map_smul' := hlin }
   refine ⟨LinearMap.toMatrix' lin, fun x => ?_⟩
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 omit [Finite G] in

@@ -12,7 +12,7 @@ variable {F : Type} [Field F]
 
 theorem sq_eq_one_of_rhoOne [CharP F 2] {x : ↥(stabilizer (flagSpace 3 F 1))}
     (hx : rhoOne x = 1) : x ^ 2 = 1 := by
-  obtain ⟨h10, h20⟩ := mem_stab_one_iff.mp x.2
+  obtain ⟨h10, h20⟩ := KGL34P.mem_stabilizer_flagSpace_one.mp x.2
   set m := ((x : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hm
   have hb : blkOne m = 1 := congrArg Units.val hx
   have hent : ∀ i j : Fin 2, m i.succ j.succ = (1 : Matrix (Fin 2) (Fin 2) F) i j :=
@@ -89,7 +89,7 @@ theorem det_embTwo (A : Matrix (Fin 2) (Fin 2) F) : (embTwo A).det = A.det := by
 @[expose] noncomputable def iotaOne :
     SpecialLinearGroup (Fin 2) F →* ↥(stabilizer (flagSpace 3 F 1)) where
   toFun A := ⟨⟨embOne (A : Matrix (Fin 2) (Fin 2) F), by rw [det_embOne]; exact A.prop⟩,
-    mem_stab_one_iff.mpr ⟨by simp [embOne], by simp [embOne]⟩⟩
+    KGL34P.mem_stabilizer_flagSpace_one.mpr ⟨by simp [embOne], by simp [embOne]⟩⟩
   map_one' := Subtype.ext (Subtype.ext (by
     show embOne (1 : Matrix (Fin 2) (Fin 2) F) = 1
     ext i j

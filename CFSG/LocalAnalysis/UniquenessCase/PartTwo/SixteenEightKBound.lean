@@ -59,8 +59,8 @@ theorem s16k_pRank_le_statedOmegaMinus_two {G : Type*} [Group G] [Finite G] {A :
   have : Nonempty (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
   have : CharP K 2 := by
     rcases hK with hK | hK
-    · exact s16k_charP_two_of_card (a := 1) (by norm_num) (by rw [hK]; norm_num)
-    · exact s16k_charP_two_of_card (a := 2) (by norm_num) (by rw [hK]; norm_num)
+    · exact ASVolI.burnsideB49_charP_two (n := 1) (by norm_num) (by rw [hK]; norm_num)
+    · exact ASVolI.burnsideB49_charP_two (n := 2) (by norm_num) (by rw [hK]; norm_num)
   have hA' : ¬ p ∣ Nat.card (RingAut K) := by
     rcases hK with hK | hK
     · rw [s16k_card_ringAut_of_card (a := 1) (by rw [hK]; norm_num)]

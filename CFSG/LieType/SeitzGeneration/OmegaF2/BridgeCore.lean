@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Basic
 public import CFSG.LieType.SeitzGeneration.RootPairOrthBlock
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

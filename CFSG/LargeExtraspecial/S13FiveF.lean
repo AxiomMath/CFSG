@@ -56,7 +56,7 @@ theorem timmesfeld_13_5
     Ebar_eq_of Y.K_le Y.K_ne_bot Y.isPGroup_K Y.normal X h7 Y.irr hCE D
   have hKR : K ≤ Rbar S g t := le_Rbar_of Y.K_le Y.K_ne_bot Y.isPGroup_K Y.normal X h7 Y.irr
   have htE : t ∈ Ebar S g K :=
-    Y.Abar_le_Ebar hCE X (Subgroup.mem_inf.mpr ⟨X.ht, self_mem_Nbar X.H X.ht⟩)
+    Y.Abar_le_Ebar hCE X (Subgroup.mem_inf.mpr ⟨X.ht, S5.mem_Nbar_self X.H X.ht⟩)
   have hXR : Xb ≤ Rbar S g t := D.dec.sup ▸ le_sup_left
   obtain ⟨F, -, hFX, -⟩ := D.exists_frame hCE
   obtain ⟨τ, hτY, hτL, hτN⟩ := D.exists_y
@@ -120,8 +120,8 @@ theorem timmesfeld_13_5
   have hτs : τ ∈ S.Lbar ((ms : G) * g) :=
     mem_Lbar_mul_of_commute hτL (D.dec.comm _ (hms ▸ hr'X) τ hτY)
   obtain ⟨x, hxa, hxe, hxV⟩ := Y.exists_x_row hCE X htE hKR hNK hkN hkA hkt heP heV heF hte
-  have he0 : e ≠ 0 := pt_ne_zero Y.H me
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S Y.haQ Y.hne
+  have he0 : e ≠ 0 := S4.cl_conj_ne_zero Y.H me
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S Y.haQ Y.hne
   rcases Y.dich_of_row hCE hτL hτE htE heP hea hs hτe hτs hte hts hxa hxe hxV with
     ⟨m, hτm, hmU⟩ | hτx
   · exact ⟨τ, hτL, hτE, Y.linCase_of hτL hτE hii hτe hea,

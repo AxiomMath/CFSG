@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocL4ThreeDb
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasic
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicExc
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicQuot
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

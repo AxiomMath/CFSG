@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.OpsKSound
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
 public import Certificates.Data.CFSGNative.SectionRank.Fp
 import CFSG.Certificates.Kernel.Spor.OrdCanon
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -16,15 +19,15 @@ open CFSG.KC.OpsHom
 theorem row0_mulM {p d : Nat} (hd : 0 < d) (X Y : Array (Array Nat)) :
     (mulM p d X Y)[0]! = vecMulRow p d X[0]! Y := by
   unfold mulM vecMulRow
-  rw [ofFn_get! _ hd]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hd]
 
 theorem row0_unpackL {d w S : Nat} (hd : 0 < d) (X : Nat) :
     (unpackL d w S X)[0]! = Array.ofFn (n := d) fun j => X / 2 ^ (w * j.val) % 2 ^ w := by
   unfold unpackL
-  rw [ofFn_get! _ hd]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hd]
   congr 1
   funext j
-  rw [land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change X >>> (S * 0 + w * j.val) % 2 ^ w = _
   rw [Nat.shiftRight_eq_div_pow, Nat.mul_zero, Nat.zero_add]
 
@@ -111,7 +114,7 @@ theorem vne_eqP (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hd : 0 < d
   have hent : ∀ {X : Nat}, Canon p d w X → ∀ j < d,
       ((unpackL d w S X)[0]!)[j]! % p = X / 2 ^ (w * j) % 2 ^ w := by
     intro X hX j hj
-    rw [row0_unpackL hd, ofFn_get! _ hj]
+    rw [row0_unpackL hd, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
     have h := hX.2 j (Nat.lt_of_lt_of_le hj (Nat.le_mul_of_pos_left d hd))
     unfold lane at h
     exact Nat.mod_eq_of_lt h

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCK461
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspBasic
 public import CFSG.Adapters.Certificate43Check
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.Assembly.LowTwoRank
 
 section Alt6
-
-theorem perm_six_pow_nine : ∀ σ : Equiv.Perm (Fin 6), σ ^ 9 = 1 → σ ^ 3 = 1 := by
-  decide +kernel
 
 theorem pRank_three_alternating_six :
     CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin 6))) = 2 := by
@@ -54,7 +52,7 @@ end Alt6
 
 theorem lieModel_psl_two_five_two_two {G : Type} [Group G] {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 5) (e : G ≃* StatedProj (StatedSL 2 K)) : LieModel G .PSL 2 2 2 := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
     (Or.inr hK)
   have hK4 : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)

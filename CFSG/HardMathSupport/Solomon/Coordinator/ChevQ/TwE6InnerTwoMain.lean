@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoPlane
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoRankZero
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4CubeD4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +24,7 @@ theorem twThreeScope_ne_two {K : Type} [Field K] {σ : K ≃+* K} {q : ℕ}
   have hqq : q'.card = q := Nat.pow_left_injective two_ne_zero (hKq.symm.trans hK)
   intro h2
   exact (E6ThreeF4Close.not_isTwoPow_of_seitzGoodIndex_twE6 hgood).1
-    (isTwoPow_of_card_eq' (by rw [hqq, h2]; norm_num))
+    (OuterHigh.isTwoPow_of_card_eq (by rw [hqq, h2]; norm_num))
 
 section Cases
 
@@ -49,7 +51,7 @@ theorem twE6_hyperGen_of_plane (K : Type) [Field K] [Finite K] (σ : K ≃+* K) 
     (hP₀c : Nat.card P₀ = 3 ^ 2) (hP₀24 : ∀ s ∈ P₀, s ≠ 1 → twE6FixDim K σ s = 24) :
     HyperGen 3 ⊤ E₀ := by
   have hinj : Function.Injective (MulAut.conj : twistedE6RootGroup K σ →* MulAut _) :=
-    conj_injective_of_center_eq_bot' (exceptional_fixed_center_trivial TwistTag.E6 K σ)
+    conj_injective_of_center_bot (exceptional_fixed_center_trivial TwistTag.E6 K σ)
   refine hyperGen_top_of_seitzHyperGamma_conj (innerPlane_of_core K σ q hK3 hσ hKq h3 hq2 _
     (hE₀.map _) ?_ ?_ (P₀.map MulAut.conj) (Subgroup.map_mono hP₀E) ?_ ?_)
   · rw [Subgroup.card_map_of_injective hinj, hcard]

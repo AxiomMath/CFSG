@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F19
 public import CFSG.Quasithin.EmptyFaithful.S146F14
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -56,13 +57,6 @@ theorem dihedral_eq_one_or_eq_of_conj {n : ℕ} [NeZero n] (hn : Odd n) {a s : D
     rw [sub_eq_zero.mp (h2 _ hij)]
 
 end Dihedral
-
-theorem exists_mem_not_mem_of_relIndex_two {G : Type} [Group G] {Q S : Subgroup G}
-    (h : Q.relIndex S = 2) : ∃ s ∈ S, s ∉ Q := by
-  by_contra hcon
-  have hle : S ≤ Q := fun s hs => by_contra fun hn => hcon ⟨s, hs, hn⟩
-  have h1 : Q.relIndex S = 1 := Subgroup.relIndex_eq_one.mpr hle
-  omega
 
 section Norm
 
@@ -176,7 +170,7 @@ theorem IsDec12.mem_inf_of_mem_normalizer (S : Setting146 G T M) {PQ : Subgroup 
     (Subgroup.mem_normalizer_iff.mp hxn y).mp hy
   have hT₀H₁ : (T ⊓ H₀) ⊓ H₁ ≤ T ⊓ H₀ := inf_le_left
   have hT₀H₂ : (T ⊓ H₀) ⊓ H₂ ≤ T ⊓ H₀ := inf_le_left
-  obtain ⟨s₁, hs₁, hs₁Q⟩ := exists_mem_not_mem_of_relIndex_two hidx₁
+  obtain ⟨s₁, hs₁, hs₁Q⟩ := exists_mem_diff_of_relIndex_two hidx₁
   have haS : a ∈ (T ⊓ H₀) ⊓ H₁ := by
     have hc : b * s₁ * b⁻¹ * s₁⁻¹ ∈ pCoreOf 2 H := hcomm' hb hs₁.2
     have e : b * s₁ * b⁻¹ = (b * s₁ * b⁻¹ * s₁⁻¹) * s₁ := by group
@@ -197,7 +191,7 @@ theorem IsDec12.mem_inf_of_mem_normalizer (S : Setting146 G T M) {PQ : Subgroup 
       exact h1
     · have hbs' : b * s₁ * b⁻¹ ∈ H₁ := hbs.2
       exact H₁.mul_mem (H₁.mul_mem ha hbs') (H₁.inv_mem ha)
-  obtain ⟨s₂, hs₂, hs₂Q⟩ := exists_mem_not_mem_of_relIndex_two hidx₂
+  obtain ⟨s₂, hs₂, hs₂Q⟩ := exists_mem_diff_of_relIndex_two hidx₂
   have hbS : b ∈ (T ⊓ H₀) ⊓ H₂ := by
     refine h.swap.mem_of_conj_mem S hred hs₂ hs₂Q hb ?_
     have hw : b * s₂ * b⁻¹ ∈ H₂ := H₂.mul_mem (H₂.mul_mem hb hs₂.2) (H₂.inv_mem hb)

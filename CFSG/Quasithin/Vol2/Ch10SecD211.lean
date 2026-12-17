@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD211F
 public import CFSG.Quasithin.Vol2.Ch10SecD211E
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts211b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,17 +21,6 @@ omit [Finite G] in
 theorem concl10_2_4_of_eq {T H K K' : Subgroup G} (hKK : K = K')
     (h : Concl10_2_4TwoThree T K H) : Concl10_2_4TwoThree T K' H :=
   hKK ▸ h
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' {V : Subgroup G} :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => conj_mem_centralizer hg hc, fun hc => ?_⟩
-  have := conj_mem_centralizer ((Subgroup.normalizer _).inv_mem hg) hc
-  simpa [mul_assoc] using this
 
 theorem stmt10_2_11_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h1013 : Stmt10_1_3) (h1024 : Stmt10_2_4) (h1029 : Stmt10_2_9) (hXI : FactXIrred)
@@ -53,20 +46,20 @@ theorem stmt10_2_11_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
       Subgroup.normalizer (Vz v₁ v₂ : Set G) := le_normalizer_conjClosure _ _
   have hGzC : Subgroup.centralizer ({v₁ * v₂} : Set G) ≤
       Subgroup.normalizer ((Subgroup.centralizer (Vz v₁ v₂ : Set G) : Subgroup G) : Set G) :=
-    hGzVz.trans normalizer_le_normalizer_centralizer'
+    hGzVz.trans normalizer_le_normalizer_centralizer_self
   have hVC : ¬ fsuVM T L I ≤ Subgroup.centralizer (Vz v₁ v₂ : Set G) := by
     intro hVC
     apply hVO
     have hCM : Subgroup.centralizer ({v₁ * v₂} : Set G) ⊓
         Subgroup.centralizer (Vz v₁ v₂ : Set G) ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
       h1.2.trans (inf_le_left.trans (SecA.fsuM_le_normalizer_fsuVM T L I))
-    have hVO1 := le_pCoreOf_of_normalizes (le_inf hVGz hVC) hCM (SecA.isPGroup_fsuVM h)
-    refine hVO1.trans (le_pCoreOf_of_normalizes ((Subgroup.map_subtype_le _).trans inf_le_left)
+    have hVO1 := GroupTheory.le_pCoreOf_of_le_normalizer' (le_inf hVGz hVC) hCM (SecA.isPGroup_fsuVM h)
+    refine hVO1.trans (GroupTheory.le_pCoreOf_of_le_normalizer' ((Subgroup.map_subtype_le _).trans inf_le_left)
       ?_ (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _))
     have hN : Subgroup.centralizer ({v₁ * v₂} : Set G) ≤ Subgroup.normalizer
         ((Subgroup.centralizer ({v₁ * v₂} : Set G) ⊓ Subgroup.centralizer (Vz v₁ v₂ : Set G) :
           Subgroup G) : Set G) := fun g hg =>
-      mem_normalizer_inf (Subgroup.le_normalizer hg) (hGzC hg)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (hGzC hg)
     exact hN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hEV : Subgroup.closure {v₁, v₂} ≤ fsuVM T L I := by
     rw [Subgroup.closure_le]
@@ -82,11 +75,11 @@ theorem stmt10_2_11_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
     (oTwoUpper_le _).trans inf_le_right
   have hXN : Xz T L (v₁ * v₂) ≤ Subgroup.normalizer
       ((fsuVM T L I ⊓ Subgroup.centralizer (Vz v₁ v₂ : Set G) : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (SecA.fsuL0_le_normalizer_fsuVM T L I
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (SecA.fsuL0_le_normalizer_fsuVM T L I
       ((oTwoUpper_le _).trans inf_le_left hx)) (hGzC (hXGz hx))
   have hTN : T ≤ Subgroup.normalizer
       ((fsuVM T L I ⊓ Subgroup.centralizer (Vz v₁ v₂ : Set G) : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (SecA.le_normalizer_fsuVM T L I hx) (hGzC (hTz hx))
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (SecA.le_normalizer_fsuVM T L I hx) (hGzC (hTz hx))
   have hE : fsuVM T L I ⊓ Subgroup.centralizer (Vz v₁ v₂ : Set G) =
       Subgroup.closure {v₁, v₂} := by
     rcases hVE G T L I h h3 hc t v₁ v₂ hd _ (le_inf hEV hEC) inf_le_left hXN hTN with h' | h'

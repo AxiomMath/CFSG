@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.Dickson
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23a.Stab
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23c.SylowLine
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -26,8 +27,8 @@ theorem kTab23d_omegaMinusFour {W : Type} [CommGroup W] [Finite W] (H : Subgroup
   obtain ⟨hOm, -, K, hKf, hKfin, b, c, hKcard, hirr, hreal⟩ := h
   let := hKf
   let := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hKcard
-  have hL2 : IsL2 ↥H (2 * n) := S18.isL2_of_isOmegaMinus_four (by omega) hOm
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hKcard
+  have hL2 : IsL2 ↥H (2 * n) := KOB.isL2_of_isOmegaMinus_four (by omega) hOm
   have hline := KTabC.sylowFixedLine_minus K b c hirr
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_pointStab_eq_map hreal hline S
   have hne : pointStab H S ≠ ⊤ := by

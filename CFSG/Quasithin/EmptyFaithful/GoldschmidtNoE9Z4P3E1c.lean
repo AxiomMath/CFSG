@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P3E1b
 public import CFSG.Quasithin.EmptyFaithful.S146zRHat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P3Lines3
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -62,12 +63,12 @@ theorem e9z4_normalizer_eq_of_C1 (h35 : Lemma1435) (S : Setting146 G T M)
       (T0 := imageOTwoQuot (mcOf T) T₀) (T := imageOTwoQuot (mcOf T) T)
       (N := imageOTwoQuot (mcOf T) N) (σ := qPi (mcOf T) ⟨σ, hσG⟩)
       (t0 := qPi (mcOf T) ⟨σ, hσG⟩ ^ 2) hE9 hEel.2 (fun a ha b hb => zmComm hEel ha hb)
-      ?_ ?_ (mem_imageOTwoQuot_iff.mpr ⟨σ, hσG, hσT, rfl⟩) ?_ ?_ ?_ (q_image_mono inf_le_left)
+      ?_ ?_ (mem_imageOTwoQuot_iff.mpr ⟨σ, hσG, hσT, rfl⟩) ?_ ?_ ?_ (imageOTwoQuot_mono inf_le_left)
       ?_ ?_ ?_ ?_
     · rw [← hKhat]
       exact fun x hx => q_image_mem_normalizer (K := oTwoUpper H) (L := N)
         (fun n hn => hKn hn.2) hx
-    · exact A4.isSylowTwoOf_mono (q_hatT_sylow S) (q_image_mono hTN) le_top
+    · exact A4.isSylowTwoOf_mono (q_hatT_sylow S) (imageOTwoQuot_mono hTN) le_top
     · intro k hk
       obtain ⟨x, hxG, hxP, rfl⟩ := mem_imageOTwoQuot_iff.mp hk
       exact E9P2.E1.hat_sq_inverts hHG hKn hσH (fun y hy => hσinv y (hKPQ hy)) (hPK hxP) hσG hxG

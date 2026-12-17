@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenBarAut
 public import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -225,9 +227,6 @@ section Prime
 
 variable {p : ℕ} [Fact p.Prime]
 
-private theorem b15_W15ElevenDichAut_finite_mulAut [Finite N] : Finite (MulAut N) :=
-  Finite.of_injective (fun f : MulAut N => (f : N → N)) DFunLike.coe_injective
-
 private theorem b15_W15ElevenDichAut_isCyclic_mulAut [Finite N] (hcard : Nat.card N = p) :
     IsCyclic (MulAut N) := by
   have : IsCyclic N := isCyclic_of_prime_card hcard
@@ -240,7 +239,7 @@ theorem index_ker_le_two_of_card_prime [Finite N] (hcard : Nat.card N = p)
     {A : Type*} [Group A] (ρ : A →* MulAut N) (hsq : ∀ a : A, a * a = 1) : ρ.ker.index ≤ 2 := by
   classical
   have : IsCyclic (MulAut N) := b15_W15ElevenDichAut_isCyclic_mulAut hcard
-  have : Finite (MulAut N) := b15_W15ElevenDichAut_finite_mulAut
+  have : Finite (MulAut N) := finite_mulAut_82
   have : Fintype (MulAut N) := Fintype.ofFinite _
   have hcard_range : Nat.card ρ.range ≤ 2 := by
     let f : ρ.range → {x : MulAut N // x ^ 2 = 1} := fun g =>
@@ -264,7 +263,7 @@ theorem mulAut_eq_of_card_prime [Finite N] (hcard : Nat.card N = p) (σ τ : Mul
     (hσσ : σ * σ = 1) (hττ : τ * τ = 1) (hσ : σ ≠ 1) (hτ : τ ≠ 1) : σ = τ := by
   classical
   have : IsCyclic (MulAut N) := b15_W15ElevenDichAut_isCyclic_mulAut hcard
-  have : Finite (MulAut N) := b15_W15ElevenDichAut_finite_mulAut
+  have : Finite (MulAut N) := finite_mulAut_82
   have : Fintype (MulAut N) := Fintype.ofFinite _
   by_contra hne
   have hsub : ({1, σ, τ} : Finset (MulAut N)) ⊆

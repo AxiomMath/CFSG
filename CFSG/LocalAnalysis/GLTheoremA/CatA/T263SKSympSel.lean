@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.QuasisimpleCenterDivisibility
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthGen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,23 +23,16 @@ section Transfer
 
 variable {H H' : Type*} [Group H] [Group H']
 
-theorem sk_map_commutator (e : H ≃* H') : (commutator H).map e.toMonoidHom = commutator H' := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    MonoidHom.range_eq_top.2 e.surjective]
-
-theorem sk_mem_commutator_iff (e : H ≃* H') (w : H) : e w ∈ commutator H' ↔ w ∈ commutator H := by
-  rw [← sk_map_commutator e, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 theorem skGood_of_mulEquiv {p : ℕ} (e : H ≃* H') (h : SkGood p H') : SkGood p H := by
   obtain ⟨hq, hz, hp⟩ := h
   let ec : ↥(commutator H) ≃* ↥(commutator H') :=
     (e.subgroupMap (commutator H)).trans (MulEquiv.subgroupCongr (sk_map_commutator e))
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv ec.symm hq, fun z hzc hc n hzn => ?_, ?_⟩
-  · have h1 : e z ∈ commutator H' := (sk_mem_commutator_iff e z).2 hzc
+  · have h1 : e z ∈ commutator H' := (mem_commutator_iff_of_mulEquiv e z).2 hzc
     have h2 : e z = 1 := by
       refine hz (e z) h1 (fun l hl => ?_) n (by rw [← map_pow, hzn, map_one])
       have hl' : e.symm l ∈ commutator H := by
-        rw [← sk_mem_commutator_iff e, MulEquiv.apply_symm_apply]
+        rw [← mem_commutator_iff_of_mulEquiv e, MulEquiv.apply_symm_apply]
         exact hl
       have h3 := congrArg e (hc (e.symm l) hl')
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
@@ -48,7 +43,7 @@ theorem skGood_of_mulEquiv {p : ℕ} (e : H ≃* H') (h : SkGood p H') : SkGood 
       exact hp
     · right
       intro w hw
-      exact (sk_mem_commutator_iff e w).1 (hp (e w) (by rw [← map_pow, hw, map_one]))
+      exact (mem_commutator_iff_of_mulEquiv e w).1 (hp (e w) (by rw [← map_pow, hw, map_one]))
 
 theorem skBad_of_mulEquiv {p : ℕ} (e : H ≃* H') (h : SkBad p H') : SkBad p H := fun u v hu =>
   e.injective (by
@@ -60,29 +55,6 @@ end Transfer
 section Select
 
 variable {G : Type*} [Group G]
-
-theorem sk_commutator_le_self (A : Subgroup G) : ⁅A, A⁆ ≤ A :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact A.mul_mem (A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)) (A.inv_mem hb)
-
-theorem sk_conj_mem_commutator {A : Subgroup G} {c : G} (hc : ∀ a ∈ A, c * a * c⁻¹ ∈ A) {w : G}
-    (hw : w ∈ ⁅A, A⁆) : c * w * c⁻¹ ∈ ⁅A, A⁆ := by
-  have hle : ⁅A, A⁆ ≤ (⁅A, A⁆).comap (MulAut.conj c).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha a' ha'
-    rw [Subgroup.mem_comap]
-    change MulAut.conj c ⁅a, a'⁆ ∈ ⁅A, A⁆
-    rw [map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
-    exact Subgroup.commutator_mem_commutator (hc a ha) (hc a' ha')
-  have h1 := hle hw
-  rw [Subgroup.mem_comap] at h1
-  exact h1
-
-theorem sk_coe_mem_commutator_iff (A : Subgroup G) (a : ↥A) :
-    (a : G) ∈ ⁅A, A⁆ ↔ a ∈ commutator ↥A := by
-  rw [← Subgroup.map_subtype_commutator A]
-  exact Subgroup.mem_map_iff_mem A.subtype_injective
 
 @[expose] noncomputable def skCommEquiv (A : Subgroup G) : ↥(commutator ↥A) ≃* ↥⁅A, A⁆ :=
   ((commutator ↥A).equivMapOfInjective A.subtype A.subtype_injective).trans
@@ -144,7 +116,7 @@ theorem sk_select_of_blocks [Finite G] {ι : Type*} [Finite ι] {p : ℕ} (hp : 
   set J : ι → Subgroup G := fun i => if SkGood p ↥(A i) then D i else ⊥ with hJdef
   have hJg : ∀ i, SkGood p ↥(A i) → J i = D i := fun i h => ite_eq_left h
   have hJb : ∀ i, ¬ SkGood p ↥(A i) → J i = ⊥ := fun i h => ite_eq_right h
-  have hDA : ∀ i, D i ≤ A i := fun i => sk_commutator_le_self (A i)
+  have hDA : ∀ i, D i ≤ A i := fun i => Subgroup.commutator_le_self (A i)
   have hJA : ∀ i, J i ≤ A i := by
     intro i
     by_cases hg : SkGood p ↥(A i)
@@ -161,11 +133,11 @@ theorem sk_select_of_blocks [Finite G] {ι : Type*} [Finite ι] {p : ℕ} (hp : 
     · right
       rw [hJg i hg]
       have hDC : D i ≤ C := (hDA i).trans (hAC i)
-      refine ⟨hDC, ?_, DX.open_of_native_dx (CFSG.LocalCores.isQuasisimple_of_mulEquiv (skCommEquiv (A i)) hg.1)⟩
+      refine ⟨hDC, ?_, DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv (skCommEquiv (A i)) hg.1)⟩
       refine CFSG.Open.IsSubnormal.step hDC ?_ (CFSG.Open.IsSubnormal.refl C)
       rw [Subgroup.normal_subgroupOf_iff hDC]
       intro w c hw hc
-      exact sk_conj_mem_commutator (hnorm i c hc) hw
+      exact commutator_conj_mem (hnorm i c hc) hw
     · left
       exact hJb i hg
   have hz : ∀ i, ∀ z ∈ J i, (∀ l ∈ J i, z * l = l * z) → ∀ n : ℕ, z ^ 2 ^ n = 1 → z = 1 := by
@@ -173,9 +145,9 @@ theorem sk_select_of_blocks [Finite G] {ι : Type*} [Finite ι] {p : ℕ} (hp : 
     by_cases hg : SkGood p ↥(A i)
     · rw [hJg i hg] at hz hc
       have hzA : z ∈ A i := hDA i hz
-      have hz' : (⟨z, hzA⟩ : ↥(A i)) ∈ commutator ↥(A i) := (sk_coe_mem_commutator_iff (A i) _).1 hz
+      have hz' : (⟨z, hzA⟩ : ↥(A i)) ∈ commutator ↥(A i) := (mem_commutator_self_iff (A i) _).1 hz
       have h1 := hg.2.1 ⟨z, hzA⟩ hz' (fun l hl => Subtype.ext (hc (l : G)
-        ((sk_coe_mem_commutator_iff (A i) l).2 hl))) n (Subtype.ext (by simpa using hzn))
+        ((mem_commutator_self_iff (A i) l).2 hl))) n (Subtype.ext (by simpa using hzn))
       exact congrArg Subtype.val h1
     · rw [hJb i hg] at hz
       exact Subgroup.mem_bot.1 hz
@@ -194,7 +166,7 @@ theorem sk_select_of_blocks [Finite G] {ι : Type*} [Finite ι] {p : ℕ} (hp : 
         intro b hb
         obtain ⟨f, rfl⟩ := hdec b (hBC hb)
         have hfp := hpow f (hBp _ hb) i
-        refine ⟨(f i : G), (sk_coe_mem_commutator_iff (A i) (f i)).2 (hpw' (f i) hfp), fun l hl => ?_⟩
+        refine ⟨(f i : G), (mem_commutator_self_iff (A i) (f i)).2 (hpw' (f i) hfp), fun l hl => ?_⟩
         exact hconj f i l (hDA i hl)
     · rw [hJb i hg]
       right

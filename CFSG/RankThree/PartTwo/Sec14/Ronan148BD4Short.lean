@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BD4ShortFix
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofOut
 import CFSG.RankThree.PartTwo.Sec8.Item8ModelProofD4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -23,7 +25,7 @@ theorem nonempty_sl2_equiv_short {K : Type} [Field K] {σ : K ≃+* K} (hσ : σ
     Sec11.KS11Lie4Proof.d4Outer
   have hmem : ∀ c : K, c ∈ orbitField TwistTag.D4 K σ.toRingHom Sec11.KS11Lie4Proof.d4Outer := by
     have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-      rw [← ringEquiv_pow_three_apply, hσ]
+      rw [← iter_three, hσ]
       rfl
     intro c
     rw [show Sec11.KS11Lie4Proof.d4Outer = ⟨0, by decide⟩ from rfl, orbitField_D4_zero_eq_top σ h3]
@@ -68,7 +70,7 @@ theorem eq_bot_of_le_short_fixed {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [
       (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have hσ3 : σ ^ 3 = 1 := by
     ext c
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     exact ringEquiv_cube_apply_eq hK hσ c
   have h3q : ¬ 3 ∣ 2 ^ n := by
     intro h
@@ -164,7 +166,7 @@ theorem eq_bot_of_le_short_fixed {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [
   ·
     have hτ3' : τ ^ 3 = 1 := by
       ext c
-      rw [ringEquiv_pow_three_apply]
+      rw [iter_three]
       have := congrArg (fun ρ : K ≃+* K => ρ c) hτ3
       exact this
     have hτne : τ ≠ 1 := hτ1

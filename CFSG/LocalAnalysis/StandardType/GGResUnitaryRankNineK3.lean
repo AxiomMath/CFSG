@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResUnitaryRankSixK3
 public import CFSG.LocalAnalysis.StandardType.GGResThreeCensusLabel
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -46,31 +47,6 @@ theorem GGTorusTorData.card_le {p m N : ℕ} (hp : p.Prime) (hm : m ≠ 0)
         rw [Nat.card_fun, Nat.card_fin]
     _ ≤ p ^ N := Nat.pow_le_pow_left hZ N
 
-theorem not_dvd_two_pow_add_one_of_dvd_sub {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ∣ 2 ^ n - 1) : ¬ p ∣ 2 ^ n + 1 := by
-  intro h'
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have e : 2 ^ n + 1 = (2 ^ n - 1) + 2 := by omega
-  rw [e] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp ((Nat.dvd_add_right h).mp h'))
-
-theorem not_five_dvd_two_pow_add_one_of_odd {n : ℕ} (hn : Odd n) : ¬ 5 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : ∀ k : ℕ, 4 ^ k % 5 = 1 ∨ 4 ^ k % 5 = 4 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h | h <;> rw [h] <;> norm_num
-  have e : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [e]
-  have := h4 k
-  omega
-
 theorem dvd_sub_of_split_untwisted {p : ℕ} (hp3 : p ≠ 3) {lab : LargeEvenLabel}
     (hs : LargeEvenSplit p lab) (hu : LargeEvenUntwisted lab.tag) : p ∣ 2 ^ lab.n - 1 := by
   rcases hs with ⟨-, h⟩ | ⟨h, -, -⟩ | ⟨h, -⟩ | ⟨-, h⟩
@@ -90,11 +66,6 @@ theorem dvd_add_of_split_twisted {p : ℕ} (hp3 : p ≠ 3) {lab : LargeEvenLabel
     · exact absurd h ht
   · exact absurd h hp3
 
-theorem ggTorEnn_eq_zero_of_dvd_sub {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEvenLabel}
-    (h : p ∣ 2 ^ lab.n - 1) : ggTorEnn p lab = 0 := by
-  unfold ggTorEnn
-  rw [ite_eq_right (not_dvd_two_pow_add_one_of_dvd_sub hp hp2 h)]
-
 theorem ggTorEnn_le_one (p : ℕ) (lab : LargeEvenLabel) : ggTorEnn p lab ≤ 1 := by
   unfold ggTorEnn
   split_ifs <;> omega
@@ -105,7 +76,7 @@ theorem ggTBTorRow_five_twA_of_bounds {lab : LargeEvenLabel} {r m N : ℕ}
     (hN : 8 ≤ N) : lab.tag = .twA ∧ 4 ≤ lab.rank := by
   have hp : (5 : ℕ).Prime := by norm_num
   have h0 : LargeEvenUntwisted lab.tag → ggTorEnn 5 lab = 0 := fun hu =>
-    ggTorEnn_eq_zero_of_dvd_sub hp (by norm_num) (dvd_sub_of_split_untwisted (by norm_num) hs hu)
+    CFSG.StandardType.ggTorEnn_eq_zero_of_dvd_sub_one hp (by norm_num) (dvd_sub_of_split_untwisted (by norm_num) hs hu)
   have h1 := ggTorEnn_le_one 5 lab
   cases hrow with
   | aDep ht h2 h3 _ _ =>
@@ -212,10 +183,10 @@ theorem ggTBTorCov_five_of_split {lab : LargeEvenLabel} (hlab : LargeEvenInLambd
       (dvd_sub_of_split_untwisted (by norm_num) hs trivial)⟩
   | twB2 =>
     exact absurd (dvd_add_of_split_twisted (by norm_num) hs (by simp [LargeEvenUntwisted])
-      (by simp) (by simp)) (not_five_dvd_two_pow_add_one_of_odd hlab.2.2.1)
+      (by simp) (by simp)) (not_five_dvd_two_pow_add_one hlab.2.2.1)
   | twF4 =>
     exact absurd (dvd_add_of_split_twisted (by norm_num) hs (by simp [LargeEvenUntwisted])
-      (by simp) (by simp)) (not_five_dvd_two_pow_add_one_of_odd hlab.2.2.1)
+      (by simp) (by simp)) (not_five_dvd_two_pow_add_one hlab.2.2.1)
   | B2der =>
     have h := dvd_sub_of_split_untwisted (by norm_num) hs trivial
     have hn : n = 1 := hlab.2.2
@@ -312,7 +283,7 @@ private theorem row_bounds_core {G : Type} [Group G] [Finite G] {p r ℓ N : ℕ
     (hB : p ^ (r + 1) ≤ Nat.card B) (hBs : Nat.card Bs ≤ p ^ (N + 1))
     (hcard : Nat.card Bs = p ^ ℓ) : r + 2 ≤ ℓ ∧ ℓ ≤ N + 1 := by
   let : Fact p.Prime := ⟨hp⟩
-  have hmul := mul_card_le_card_of_lt hp hBsE hBlt
+  have hmul := LocalAnalysis.GLTheoremA.i314_prime_mul_card_le hp hBsE hBlt
   have hpow : p ^ (r + 2) ≤ p ^ ℓ := by
     calc
       p ^ (r + 2) = p * p ^ (r + 1) := by
@@ -436,7 +407,7 @@ theorem GGResHyp.false_of_unitary_rank_nine_exactThree_K (hT : GGTBTorAll)
   obtain ⟨r, m, N, C, M, hrow⟩ := ggTBTorCov_five_of_split hlab hs htri hU'
   obtain ⟨hB, hBs⟩ := hH.card_le_of_tbTorRow_L hT hLift
     (hall (fun p lab => GGTBTorRowAt p lab r m N C M) hrow)
-  have hpB := mul_card_le_card_of_lt hp hH.1.2.1.2.1 hlt
+  have hpB := LocalAnalysis.GLTheoremA.i314_prime_mul_card_le hp hH.1.2.1.2.1 hlt
   rw [hcard] at hpB hBs
   have hr7 : r ≤ 7 := by
     have h1 : 5 ^ (r + 2) ≤ 5 ^ 9 := by

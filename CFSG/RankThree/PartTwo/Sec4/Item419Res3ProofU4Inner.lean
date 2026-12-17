@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofUniFix
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res4ProofU4Cent
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res4ProofU4Wt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -31,31 +35,6 @@ theorem isComponent_subgroupOf_map (ι : Y →* Y') (hι : Function.Injective ι
     (hK : IsComponent (K.subgroupOf C)) : IsComponent ((K.map ι).subgroupOf (C.map ι)) :=
   isComponent_subgroupOf_of_mulEquiv (C.equivMapOfInjective ι hι)
     (fun _ => (Subgroup.mem_map_iff_mem hι).symm) hK
-
-theorem map_centralizer_singleton (e : Y ≃* Y') (x : Y) :
-    (Subgroup.centralizer ({x} : Set Y)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Y') := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
-theorem map_subtype_centralizer_singleton (S : Subgroup Y) (s : S) :
-    (Subgroup.centralizer ({s} : Set S)).map S.subtype =
-      S ⊓ Subgroup.centralizer ({(s : Y)} : Set Y) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, congrArg Subtype.val hz⟩
-  · rintro ⟨hyS, hy⟩
-    exact ⟨⟨y, hyS⟩, Subtype.ext hy, rfl⟩
 
 end Transport
 
@@ -143,7 +122,7 @@ theorem component_of_typeA {f : ℕ} (h : UnitaryFieldData 2 f K) {ω : Kˣ} (h�
   have hω1' : (ω : K) ≠ 1 := fun h1 => hω1 (Units.ext h1)
   have hω3' : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
   have hωbar : h.bar (ω : K) * ω = 1 := by
-    exact CFSG.RankThree.PartOne.KCUnitaryPlane.bar_eq_inv_of_pow_eq_one h h3 hω3'
+    exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h h3 hω3'
   have hS : unitarySU 2 f K 4 = CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof.uS h 4 :=
     statedSU_eq_uS h 4
   set C := unitarySU 2 f K 4 ⊓ Subgroup.centralizer {D} with hC
@@ -206,9 +185,9 @@ theorem component_of_diag {f : ℕ} (h : UnitaryFieldData 2 f K) (h3 : 3 ∣ 2 ^
   have := h.finite
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [h.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one f
+    have h4 := three_dvd_sq_sub_one f
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨σ, ω, hω3, hω1, hnf⟩ := exists_perm_normal_form hζ hv3 hvp hv1
   set P : GL (Fin 4) K := permGL σ with hP
   have hPU : P ∈ unitarySU 2 f K 4 := permGL_mem_unitarySU h σ
@@ -225,7 +204,7 @@ theorem component_of_diag {f : ℕ} (h : UnitaryFieldData 2 f K) (h3 : 3 ∣ 2 ^
       group
   have hmapC : (Subgroup.centralizer ({diagU v} : Set (GL (Fin 4) K))).map ι =
       Subgroup.centralizer {diagU (v ∘ σ.symm)} := by
-    rw [hι, map_centralizer_singleton]
+    rw [hι, map_centralizer_singleton_eq]
     congr 2
     change P * diagU v * P⁻¹ = diagU (v ∘ σ.symm)
     exact permGL_conj_diagU σ v
@@ -273,7 +252,7 @@ theorem inner_case {n : ℕ} (hn : Odd n) {x : projSU 4 2 n} (hx3 : x ^ 3 = 1) (
   set K := GaloisField 2 (2 * n) with hKdef
   have hU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   set ψ₀ := Res417Six.unitarySUEquivProjSU hn1
   have hFexp : ∀ y ∈ Subgroup.zpowers x, y ^ 3 = 1 := by
     rintro _ ⟨i, rfl⟩
@@ -300,13 +279,13 @@ theorem inner_case {n : ℕ} (hn : Odd n) {x : projSU 4 2 n} (hx3 : x ^ 3 = 1) (
     have h2 : s = 1 := Subtype.ext h1
     rw [← ψ.apply_symm_apply x, ← hs, h2, map_one]
   have hJ₁ := isComponent_subgroupOf_map ψ.symm.toMonoidHom ψ.symm.injective hJ
-  rw [map_centralizer_singleton] at hJ₁
+  rw [map_centralizer_singleton_eq] at hJ₁
   have hJ₂ := isComponent_subgroupOf_map (unitarySU 2 n K 4).subtype
     (unitarySU 2 n K 4).subtype_injective hJ₁
-  rw [map_subtype_centralizer_singleton, ← hs, ← hvs] at hJ₂
+  rw [map_subtype_centralizer, ← hs, ← hvs] at hJ₂
   set J₂ := (J.map ψ.symm.toMonoidHom).map (unitarySU 2 n K 4).subtype with hJ₂def
   have hJ₂C : J₂ ≤ unitarySU 2 n K 4 ⊓ Subgroup.centralizer {diagU v} := by
-    rw [hvs, hs, ← map_subtype_centralizer_singleton, ← map_centralizer_singleton]
+    rw [hvs, hs, ← map_subtype_centralizer, ← map_centralizer_singleton_eq]
     exact Subgroup.map_mono (Subgroup.map_mono hJC)
   set e₂ : J ≃* J₂ := (J.equivMapOfInjective ψ.symm.toMonoidHom ψ.symm.injective).trans
     ((J.map ψ.symm.toMonoidHom).equivMapOfInjective (unitarySU 2 n K 4).subtype

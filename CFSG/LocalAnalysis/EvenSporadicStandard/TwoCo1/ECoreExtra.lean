@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ECoreClasses
 public import CFSG.Sporadic.Co1.Module.OddCent
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Sporadic.Co1.Cover CFSG.Blueprint CFSG.Monster.GMS
 theorem isConj_of_ncard_fix_eq
     {s t : NativeSporadic.Co1} (hs : orderOf s = 2) (ht : orderOf t = 2)
     (hfs : (co1Fix s).ncard = 2 ^ 16) (hft : (co1Fix t).ncard = 2 ^ 16) : IsConj s t := by
-  obtain ⟨sA, sB, sC, hrep, hcls⟩ := co1_involution_classes
+  obtain ⟨sA, sB, sC, hrep, hcls⟩ := S365.co1_classes
   obtain ⟨-, -, -, hfA, hfB, hfC, -, -, -, -⟩ := hrep
   have key : ∀ u : NativeSporadic.Co1, orderOf u = 2 → (co1Fix u).ncard = 2 ^ 16 →
       IsConj u sA := by

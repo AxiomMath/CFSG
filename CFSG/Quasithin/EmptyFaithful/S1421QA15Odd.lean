@@ -55,7 +55,7 @@ theorem oddCoreIn_g0_eq_bot (st : Setting1427 T M H K1) {G0 : Subgroup G}
     obtain ⟨y, hy, hyw⟩ := h1281.exists_conj_eq hzV hw hz1 hw1
     have hyG0 : y ∈ G0 := hYG0 hy
     have hu' : y⁻¹ * u * y ∈ oddCoreIn G0 := by
-      have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreIn G0 (G0.inv_mem hyG0)) u).mp
+      have := (Subgroup.mem_normalizer_iff.mp (E3.le_normalizer_oddCoreIn G0 (G0.inv_mem hyG0)) u).mp
         hu
       simpa using this
     have h2 := hinv _ hu'

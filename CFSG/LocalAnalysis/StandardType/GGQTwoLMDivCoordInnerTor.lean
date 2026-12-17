@@ -18,19 +18,13 @@ open CFSG.RankThree.Classical2 (permGL_mul_diagHom_mul_inv)
 open CFSG.StandardType.UModel (uvec uvec_apply prod_uvec crd_eq_of_uvec_eq uvec_injective
   uvec_permAutV exists_uvec_eq uvec_pow_eq_one)
 
-private theorem qTwoLMDivCoordInner_tor_conjTr_diagonal {F0 : Type} [Field F0] [Finite F0]
-    [CharP F0 2] {m : ℕ} (d : Fin m → F0) :
-    conjTr (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1) (Matrix.diagonal d) =
-      Matrix.diagonal fun k => CFSG.LieType.BorelTits.unitaryInvolution F0 2 1 (d k) := by
-  rw [conjTr, Matrix.diagonal_map (map_zero _), Matrix.diagonal_transpose]
-
 private theorem qTwoLMDivCoordInner_tor_diagHom_mem {F0 : Type} [Field F0] [Finite F0]
     [CharP F0 2] {m : ℕ} {t : Fin m → F0ˣ} (ht : ∀ k, t k ^ 3 = 1)
     (hprod : ∏ k, t k = 1) :
     diagHom m t ∈ SUid (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1) m := by
   refine ⟨?_, ?_⟩
   · rw [det_diagHom, ← Units.coe_prod, hprod, Units.val_one]
-  · rw [coe_diagHom, qTwoLMDivCoordInner_tor_conjTr_diagonal (F0 := F0),
+  · rw [coe_diagHom, p9uUOdd_conjTr_diagonal (K := F0),
       Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
     funext k
@@ -46,10 +40,6 @@ private theorem qTwoLMDivCoordInner_tor_crd_zpow {m : ℕ} (f : ↥(sumZero m 3)
     (n : ZMod 3) * toAdd ((f : Fin m → Multiplicative (ZMod 3)) k)
   simp only [toAdd_zpow, zsmul_eq_mul]
 
-private theorem qTwoLMDivCoordInner_tor_crd_oneVec {m : ℕ} (h3 : 3 ∣ m) (k : Fin m) :
-    crd (qTwoOneVec m h3) k = 1 := by
-  simp [crd, qTwoOneVec]
-
 private theorem qTwoLMDivCoordInner_tor_zpowers_iff {m : ℕ} (h3 : 3 ∣ m)
     (f : ↥(sumZero m 3)) :
     f ∈ Subgroup.zpowers (qTwoOneVec m h3) ↔ ∀ k k' : Fin m, crd f k = crd f k' := by
@@ -57,7 +47,7 @@ private theorem qTwoLMDivCoordInner_tor_zpowers_iff {m : ℕ} (h3 : 3 ∣ m)
   · intro hf k k'
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hf
     rw [← hn]
-    simp only [qTwoLMDivCoordInner_tor_crd_zpow, qTwoLMDivCoordInner_tor_crd_oneVec, mul_one]
+    simp only [qTwoLMDivCoordInner_tor_crd_zpow, qTwoLMH_crd_oneVec, mul_one]
   · intro hf
     rcases m with _ | m
     · refine Subgroup.mem_zpowers_iff.mpr ⟨0, ?_⟩
@@ -66,7 +56,7 @@ private theorem qTwoLMDivCoordInner_tor_zpowers_iff {m : ℕ} (h3 : 3 ∣ m)
     · refine Subgroup.mem_zpowers_iff.mpr ⟨(crd f 0).val, ?_⟩
       apply ext_crd
       intro k
-      rw [qTwoLMDivCoordInner_tor_crd_zpow, qTwoLMDivCoordInner_tor_crd_oneVec, mul_one,
+      rw [qTwoLMDivCoordInner_tor_crd_zpow, qTwoLMH_crd_oneVec, mul_one,
         Int.cast_natCast, ZMod.natCast_zmod_val]
       exact (hf k 0).symm
 

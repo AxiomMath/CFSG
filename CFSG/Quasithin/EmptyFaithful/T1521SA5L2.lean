@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SA5Orb
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces_2
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G]
-
-private theorem isComponentIn_of_isComponentOf_aux {L X : Subgroup G} (h : IsComponentOf L X) :
-    IsComponentIn L X := by
-  have h1 := CFSG.Assembly.isComponentOf_iff_open.mpr h
-  exact ⟨h.1, (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf h.1).1
-    h1⟩
 
 variable [Finite G]
 

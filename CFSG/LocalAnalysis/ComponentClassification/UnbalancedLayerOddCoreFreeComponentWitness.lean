@@ -51,7 +51,7 @@ theorem odd_core_free_fixed_centralizer_component_witness (hO : pPrimeCore 2 H =
       hDn' (Nat.coprime_two_left.mpr hDodd)
   have hFQ := fittingSubgroup_le_pCore_two hO
   have hDZ : ⁅D, (center (layer H)).map (layer H).subtype⁆ = ⊥ :=
-    le_bot_iff.mp (hDP ▸ commutator_mono le_rfl (center_layer_le_fittingSubgroup.trans hFQ))
+    le_bot_iff.mp (hDP ▸ commutator_mono le_rfl (WholeGroup.center_layer_le_fittingSubgroup.trans hFQ))
   have heven : ∀ K : Subgroup H, IsComponent K → Even (Nat.card (K ⧸ center K)) := by
     intro K hK
     have : IsSimpleGroup (K ⧸ center K) := hK.1.2.1

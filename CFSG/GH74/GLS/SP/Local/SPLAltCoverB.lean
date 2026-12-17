@@ -58,22 +58,6 @@ theorem altCover_l2Order_not_dvd {q : ℕ} (hodd : Odd q) (h5 : 5 ≤ q) (hdvd :
   revert hdvd
   interval_cases k <;> norm_num
 
-theorem altCover_center_eq_bot_of_isL2 {K : Type} [Group K] {P : ℕ → Prop} (h : IVK.IsL2 K P) :
-    center K = ⊥ := by
-  obtain ⟨F, _, _, -, ⟨e⟩⟩ := h
-  let e' : K ≃* GorensteinWalter.PSL2 F := IVK.toPSL e
-  have hP : center (GorensteinWalter.PSL2 F) = ⊥ := GorensteinWalter.psl2_center_eq_bot F
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e' z ∈ center (GorensteinWalter.PSL2 F) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨k, rfl⟩ := e'.surjective g
-    have hk := Subgroup.mem_center_iff.1 hz k
-    rw [← map_mul, ← map_mul, hk]
-  rw [hP, Subgroup.mem_bot] at hz'
-  exact Subgroup.mem_bot.2 (e'.injective (by rw [hz', map_one]))
-
 theorem XCtx.altCover_A_facts {X : Type} [Group X] [Finite X] {z t : X} {A T₁ : Subgroup X}
     (ctx : XCtx X z t A T₁) :
     ∃ q p f : ℕ, Odd q ∧ 5 ≤ q ∧ p.Prime ∧ 1 ≤ f ∧ q = p ^ f ∧

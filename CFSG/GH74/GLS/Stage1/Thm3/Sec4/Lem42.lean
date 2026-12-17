@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct4
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +59,7 @@ theorem pair_sq (h : M4 O FA SD z S K₁ K₂) {Ka Kb : Subgroup G} (hp : IsPair
   have hmem : ta * ta ∈ S ⊓ ZsM O Ka :=
     ⟨mul_mem htaS htaS, mul_mem htaK htaK, hta2'⟩
   rw [(h.S_inf_Zs_comp hp.left).2] at hmem
-  rcases (mem_zpowers_of_sq h.z_sq).1 hmem with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hmem with h1 | h1
   · exfalso
     apply hnot
     have hta1 : ta ∈ secCent Ka (O Ka) := by
@@ -82,27 +88,27 @@ theorem lemma42 (h : M42 O FA SD z S K₁ K₂)
     intro htZ
     have : t ∈ S ⊓ ZsM O (K₁ ⊔ K₂) := ⟨htS, htZ⟩
     rw [h.S_inf_Zs] at this
-    rcases (mem_zpowers_of_sq h.z_sq).1 this with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 this with h1 | h1
     · exact ht1 h1
     · exact htne h1
   have hD₁ := h.hc t htC htz htnot K₁ (Or.inl rfl)
   have hD₂ := h.hc t htC htz htnot K₂ (Or.inr rfl)
-  obtain ⟨x, hx, v, hv, rfl⟩ := mem_sup_of_commute h.PQ_comm htR
+  obtain ⟨x, hx, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.PQ_comm htR
   have hx' := hx
   rw [h.P_eq] at hx'
   obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ :=
-    mem_sup_of_commute (A := Pm S K₁ K₂ ⊓ K₁) (B := Pm S K₁ K₂ ⊓ K₂)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Pm S K₁ K₂ ⊓ K₁) (R := Pm S K₁ K₂ ⊓ K₂)
       (fun a ha b hb => h.comm_of_S ha.2 hb.2 ha.1.1 hb.1.1) hx'
   have hcomm12 : t₁ * t₂ = t₂ * t₁ := h.comm_of_S ht₁.2 ht₂.2 ht₁.1.1 ht₂.1.1
   have hnot₁ : t₁ * t₂ * v ∉ secCent K₁ (O K₁) := by
     intro hs
-    rcases h.unique_inv_D htC (Or.inl rfl) hD₁ hs (centralizer_comm htC)
+    rcases h.unique_inv_D htC (Or.inl rfl) hD₁ hs (commute_t_of_mem_C htC)
       (by rfl) ht2' with h1 | h1
     · exact ht1 h1
     · exact htne h1
   have hnot₂ : t₁ * t₂ * v ∉ secCent K₂ (O K₂) := by
     intro hs
-    rcases h.unique_inv_D htC (Or.inr rfl) hD₂ hs (centralizer_comm htC)
+    rcases h.unique_inv_D htC (Or.inr rfl) hD₂ hs (commute_t_of_mem_C htC)
       (by rfl) ht2' with h1 | h1
     · exact ht1 h1
     · exact htne h1
@@ -130,7 +136,7 @@ theorem lemma42 (h : M42 O FA SD z S K₁ K₂)
       _ = (t₁ * t₂ * v) * v := by group
   have hvz : v = 1 ∨ v = z :=
     h.unique_inv_D htC (Or.inl rfl) hD₁ (h.Q_mem_secCent_comp hv (Or.inl rfl))
-      (centralizer_comm (h.Q_le_C hv)) hvt hv2
+      (commute_t_of_mem_C (h.Q_le_C hv)) hvt hv2
   have hvP : v ∈ Pm S K₁ K₂ := by
     rcases hvz with h1 | h1
     · rw [h1]; exact one_mem _
@@ -158,7 +164,7 @@ theorem lemma42 (h : M42 O FA SD z S K₁ K₂)
     intro q' hq' hq'2
     have hq't : q' * (t₁ * t₂ * v) = (t₁ * t₂ * v) * q' := h.Q_comm_P hq' htP
     exact h.unique_inv_D htC (Or.inl rfl) hD₁ (h.Q_mem_secCent_comp hq' (Or.inl rfl))
-      (centralizer_comm (h.Q_le_C hq')) hq't hq'2
+      (commute_t_of_mem_C (h.Q_le_C hq')) hq't hq'2
   have hQp : IsPGroup 2 ↥(Qm O S K₁ K₂) := h.S_pgroup.to_inf_left
   obtain ⟨w, hwQ, hw2⟩ := exists_sq_eq_of_unique_inv hQp huniq hq hqz
   have hw_t₂ : w * t₂ = t₂ * w := h.Q_comm_P hwQ ht₂.1
@@ -170,7 +176,7 @@ theorem lemma42 (h : M42 O FA SD z S K₁ K₂)
   have hwP : w ∈ Pm S K₁ K₂ → False := by
     intro hwP
     have : w ∈ zpowers z := h.P_inf_Q ⟨hwP, hwQ⟩
-    rcases (mem_zpowers_of_sq h.z_sq).1 this with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 this with h1 | h1
     · rw [h1] at hw2; simp at hw2; exact h.z_ne hw2.symm
     · rw [h1] at hw2; exact h.z_ne (by simpa [h.z_sq] using hw2.symm)
   have hy1 : t₂ * w ≠ 1 := by
@@ -186,8 +192,8 @@ theorem lemma42 (h : M42 O FA SD z S K₁ K₂)
       simpa [mul_assoc] using this
     rw [this]; exact mul_mem (inv_mem ht₂.1) h.z_mem_P
   have hy_cent : (t₂ * w) * z = z * (t₂ * w) := by
-    have h1 : t₂ * z = z * t₂ := centralizer_comm (h.K_le_C (mem_sup_right ht₂.2))
-    have h2 : w * z = z * w := centralizer_comm (h.Q_le_C hwQ)
+    have h1 : t₂ * z = z * t₂ := commute_t_of_mem_C (h.K_le_C (Subgroup.mem_sup_right ht₂.2))
+    have h2 : w * z = z * w := commute_t_of_mem_C (h.Q_le_C hwQ)
     calc t₂ * w * z = t₂ * (w * z) := by group
       _ = t₂ * (z * w) := by rw [h2]
       _ = (t₂ * z) * w := by group
@@ -197,7 +203,7 @@ theorem lemma42 (h : M42 O FA SD z S K₁ K₂)
     have hvw : v * w = w * v := by
       rcases hvz with h1 | h1
       · rw [h1]; simp
-      · rw [h1]; exact (centralizer_comm (h.Q_le_C hwQ)).symm
+      · rw [h1]; exact (commute_t_of_mem_C (h.Q_le_C hwQ)).symm
     have hvt₂ : v * t₂ = t₂ * v := hv_t₂
     calc t₂ * w * (t₁ * t₂ * v) = t₂ * (w * t₁) * t₂ * v := by group
       _ = t₂ * (t₁ * w) * t₂ * v := by rw [hw_t₁]

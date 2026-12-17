@@ -3,6 +3,12 @@ module
 public import Certificates.Data.Kernel.Co2Syl
 public import CFSG.Certificates.Kernel.Co2InvS.Enum
 public import CFSG.Certificates.Kernel.TabMatGrpSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option exponentiation.threshold 600
 
@@ -61,7 +67,7 @@ theorem edgeT_spec {m X g t : Nat} (h : edgeT CF N m X g t = true) (hm : m ≤ t
   rw [implK_eq, notK_eq, blt_false (Nat.not_lt.2 hm), Bool.not_false, ite_eq_left rfl] at h
   unfold edgeK at h
   rw [andK_eq, Bool.and_eq_true] at h
-  exact ⟨blt_iff.1 h.1, Nat.eq_of_beq_eq_true h.2⟩
+  exact ⟨blt_eq_true.1 h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem recT_spec {k : Nat} (h : recT CF G N k = true) :
     (∀ j < 5, mOf (recAt CF k) ≤ tOf (recAt CF k) j →
@@ -73,7 +79,7 @@ theorem recT_spec {k : Nat} (h : recT CF G N k = true) :
   unfold recT at h
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
   obtain ⟨e0, e1, e2, e3, e4, hm, hr, hs⟩ := h
-  refine ⟨fun j hj hle => ?_, blt_iff.1 hm, Nat.eq_of_beq_eq_true hr, hs⟩
+  refine ⟨fun j hj hle => ?_, blt_eq_true.1 hm, Nat.eq_of_beq_eq_true hr, hs⟩
   interval_cases j
   · exact edgeT_spec e0 hle
   · exact edgeT_spec e1 hle
@@ -127,8 +133,8 @@ theorem Mf_succ (k : Nat) : Mf CF N (k + 1) = nextM CF N k := by
   unfold Mf nextM
   rw [selN_eq]
   by_cases h : k + 1 < N
-  · rw [iteT h, blt_iff.2 h, iteT rfl]
-  · rw [iteF h, blt_false h, iteF Bool.false_ne_true]
+  · rw [KS.PF.iteT h, blt_eq_true.2 h, KS.PF.iteT rfl]
+  · rw [KS.PF.iteF h, blt_false h, KS.PF.iteF Bool.false_ne_true]
 
 theorem nextM_lt (hs : N < BAD) (k : Nat) : nextM CF N k < BAD := by
   unfold nextM
@@ -148,7 +154,7 @@ theorem tree_mem (hR : TreeRecs CF G N) : ∀ t < N, MatP 22 (elemAt CF t) ∈ g
     exact (genMon G).one_mem
   have hP0 : Mf CF N 0 ≤ t := by
     unfold Mf
-    rw [iteT (by omega : 0 < N), hR.one]
+    rw [KS.PF.iteT (by omega : 0 < N), hR.one]
     omega
   have hkP : Mf CF N (Nat.findGreatest (fun k => Mf CF N k ≤ t) N) ≤ t :=
     Nat.findGreatest_spec (P := fun k => Mf CF N k ≤ t) (Nat.zero_le N) hP0
@@ -160,14 +166,14 @@ theorem tree_mem (hR : TreeRecs CF G N) : ∀ t < N, MatP 22 (elemAt CF t) ∈ g
     · have e : k = N := le_antisymm hkN h
       rw [e] at hkP
       unfold Mf at hkP
-      rw [iteF (Nat.lt_irrefl N)] at hkP
+      rw [KS.PF.iteF (Nat.lt_irrefl N)] at hkP
       omega
   have hk1 : t < Mf CF N (k + 1) := by
     have := Nat.findGreatest_is_greatest (P := fun k => Mf CF N k ≤ t) (k := k + 1)
       (by rw [hk]; exact Nat.lt_succ_self k) (Nat.succ_le_of_lt hkN')
     exact Nat.lt_of_not_le this
   obtain ⟨hedge, hkm, hrow, -⟩ := recT_spec (hR.ok k hkN')
-  have e1 : Mf CF N k = mOf (recAt CF k) := iteT hkN'
+  have e1 : Mf CF N k = mOf (recAt CF k) := KS.PF.iteT hkN'
   rw [← Mf_succ] at hrow
   have hb : rowK (mOf (recAt CF k)) (tOf (recAt CF k) 0) (tOf (recAt CF k) 1) (tOf (recAt CF k) 2)
       (tOf (recAt CF k) 3) (tOf (recAt CF k) 4) < BAD := by
@@ -197,14 +203,14 @@ theorem tree_inj (hR : TreeRecs CF G N) :
     have h := (recT_spec (hR.ok i hi)).2.2.2
     unfold sortK at h
     rw [andK_eq, Bool.and_eq_true] at h
-    exact blt_iff.1 h.1
+    exact blt_eq_true.1 h.1
   have hlt : ∀ i, i + 1 < N →
       elemAt CF (sOf (recAt CF i)) < elemAt CF (sOf (recAt CF (i + 1))) := by
     intro i hi
     have h := (recT_spec (hR.ok i (by omega))).2.2.2
     unfold sortK at h
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, iteT rfl] at h
-    exact blt_iff.1 h.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, KS.PF.iteT rfl] at h
+    exact blt_eq_true.1 h.2
   intro a ha b hb e
   exact sorted_inj (σ := fun i => sOf (recAt CF i)) (f := elemAt CF) hs hlt a ha b hb
     (MatP_inj' (elemAt_lt CF a) (elemAt_lt CF b) e)
@@ -246,7 +252,7 @@ theorem blkRecs_spec {b : Nat} (h : blkRecs CF G N b = true) :
   intro i hi hN
   have := recAll (p := fun i => implK (Nat.blt (Nat.add (Nat.mul 64 b) i) N)
     (recT CF G N (Nat.add (Nat.mul 64 b) i))) 64 h i hi
-  have hb : Nat.blt (Nat.add (Nat.mul 64 b) i) N = true := blt_iff.2 hN
+  have hb : Nat.blt (Nat.add (Nat.mul 64 b) i) N = true := blt_eq_true.2 hN
   rw [implK_eq, hb, ite_eq_left rfl] at this
   exact this
 
@@ -418,18 +424,9 @@ theorem hit_ge {CF : Nat → Nat} {A N k : Nat} (hk : N ≤ k) : hit CF A N k = 
 theorem sqK_eq (A B k : Nat) : sqK CF A B N k = hit CF A N k + 256 * hit CF B N k := by
   unfold sqK sqC hit
   by_cases hk : k < N
-  · simp only [selN_eq, blt_iff.2 hk, strictN_eq', Nat.beq_eq, hk, true_and, ite_true]
+  · simp only [selN_eq, blt_eq_true.2 hk, CFSG.KC.F2W.strictN_eq, Nat.beq_eq, hk, true_and, ite_true]
     split_ifs <;> rfl
   · simp only [selN_eq, blt_false hk, hk, false_and, ite_false]
-    rfl
-
-theorem recSum (F : Nat → Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) (nat_lit 0)
-    (fun i acc => Nat.add acc (F i)) n = ∑ i ∈ Finset.range n, F i
-  | 0 => by
-    rw [Finset.sum_range_zero]
-    rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← recSum F n]
     rfl
 
 theorem blkSq_eq (A B b : Nat) : blkSq CF A B N b =
@@ -439,54 +436,6 @@ theorem blkSq_eq (A B b : Nat) : blkSq CF A B N b =
   refine (recSum (fun i => sqK CF A B N (64 * b + i)) 64).trans ?_
   rw [Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => sqK_eq A B _
-
-theorem sumBelow_eq' (m hi : Nat) (f : Nat → Nat) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (F : Nat → Nat) (k : Nat),
-      Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-        ∑ l ∈ Finset.range k, F l := by
-    intro F k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have sel : ∀ (b : Bool) (x : Nat), Bool.rec (motive := fun _ => Nat) 0 x b =
-      if b = true then x else 0 := by
-    intro b x
-    cases b <;> rfl
-  have hgen : ∀ h, sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => Nat) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq]
-        omega
-      simp only [e, sel, Nat.blt_eq]
-  have hsplit : 64 * hi = m + (64 * hi - m) := by omega
-  rw [hgen hi, hsplit, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
-
-theorem sum_blocks (F : Nat → Nat) : ∀ m, ∑ b ∈ Finset.range m, ∑ i ∈ Finset.range 64,
-    F (64 * b + i) = ∑ k ∈ Finset.range (64 * m), F k
-  | 0 => by simp
-  | m + 1 => by
-    rw [Finset.sum_range_succ, sum_blocks F m, Nat.mul_succ, Finset.sum_range_add]
 
 theorem fld_byte (c r : Nat) : fld(c, Nat.mul (nat_lit 8) r, nat_lit 255) = c / 2 ^ (8 * r) % 256 := by
   change (c >>> (8 * r)) &&& (2 ^ 8 - 1) = _
@@ -514,16 +463,16 @@ theorem sq_total {A B : Nat} {CNT : Nat → Nat} {hi : Nat} (hN : N ≤ 4096 * h
       ∑ b ∈ Finset.range (64 * hi), cntAt CNT b / 2 ^ (8 * r) % 256 := by
     intro r
     unfold cntTotal
-    exact (sumBelow_eq' _ hi _ (le_refl (64 * hi))).trans
+    exact (Co2HeavyK.sumBelow_eq_sum _ hi _ (le_refl (64 * hi))).trans
       (Finset.sum_congr rfl fun b _ => fld_byte _ _)
   constructor
-  · rw [key 0, ← tail A, ← sum_blocks (hit CF A N) (64 * hi)]
+  · rw [key 0, ← tail A, ← count_sum_blocks (hit CF A N) (64 * hi)]
     refine Finset.sum_congr rfl fun b hb => ?_
     rw [hc b (Finset.mem_range.1 hb), blkSq_eq]
     have := hle A b
     simp only [Nat.mul_zero, pow_zero, Nat.div_one]
     omega
-  · rw [key 1, ← tail B, ← sum_blocks (hit CF B N) (64 * hi)]
+  · rw [key 1, ← tail B, ← count_sum_blocks (hit CF B N) (64 * hi)]
     refine Finset.sum_congr rfl fun b hb => ?_
     rw [hc b (Finset.mem_range.1 hb), blkSq_eq, (by norm_num : (2 : Nat) ^ (8 * 1) = 256)]
     have := hle A b
@@ -565,14 +514,14 @@ theorem cjK_spec {X l g c : Nat} (h : cjK CF LD N X l g c = true) :
     c < N ∧ mulV (elemAt CF c) g = mulV g X ∧ labK0 LD c = l := by
   unfold cjK at h
   simp only [andK_eq, Bool.and_eq_true] at h
-  exact ⟨blt_iff.1 h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
+  exact ⟨blt_eq_true.1 h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem dK_spec {l d Z : Nat} (h : dK CF LD N l d Z = true) :
     (d < N ∧ elemAt CF d = Z ∧ labK0 LD d ≠ l) ∨ (¬ d < N ∧ involK Z = false) := by
   unfold dK at h
-  rw [bIf_eq'] at h
+  rw [KS.Raw.Orb.bIf_eq] at h
   by_cases hd : d < N
-  · rw [blt_iff.2 hd, ite_eq_left rfl, andK_eq, Bool.and_eq_true, notK_eq, Bool.not_eq_true'] at h
+  · rw [blt_eq_true.2 hd, ite_eq_left rfl, andK_eq, Bool.and_eq_true, notK_eq, Bool.not_eq_true'] at h
     exact Or.inl ⟨hd, Nat.eq_of_beq_eq_true h.1, Nat.ne_of_beq_eq_false h.2⟩
   · rw [blt_false hd, ite_eq_right Bool.false_ne_true, notK_eq, Bool.not_eq_true'] at h
     exact Or.inr ⟨hd, h⟩
@@ -676,7 +625,7 @@ theorem witK_sound (hR : TreeRecs CF G N) {a b : Nat} (h : witK CF R N a b = tru
   simp only [andK_eq, Bool.and_eq_true] at h
   obtain ⟨ha, hb, hi, he⟩ := h
   obtain ⟨h1, h2⟩ := (involK_iff (elemAt_lt CF a)).1 hi
-  refine ⟨_, tree_mem hR a (blt_iff.1 ha), _, tree_mem hR b (blt_iff.1 hb), h1, h2, ?_⟩
+  refine ⟨_, tree_mem hR a (blt_eq_true.1 ha), _, tree_mem hR b (blt_eq_true.1 hb), h1, h2, ?_⟩
   rw [← MatP_mulV, ← MatP_mulV, ← MatP_mulV, Nat.eq_of_beq_eq_true he]
 
 end Labels
@@ -686,7 +635,7 @@ theorem memK_sound {CF G : Nat → Nat} {N : Nat} (hR : TreeRecs CF G N) {X k : 
   unfold memK at h
   rw [andK_eq, Bool.and_eq_true] at h
   rw [← Nat.eq_of_beq_eq_true h.2]
-  exact tree_mem hR k (blt_iff.1 h.1)
+  exact tree_mem hR k (blt_eq_true.1 h.1)
 
 theorem commK_sound {X Y : Nat} (h : commK X Y = true) :
     MatP 22 X * MatP 22 Y = MatP 22 Y * MatP 22 X := by
@@ -695,3 +644,15 @@ theorem commK_sound {X Y : Nat} (h : commK X Y = true) :
 end CFSG.KC.Co2Syl
 
 end
+
+namespace CFSG.KC.Co2Cls
+open CFSG.KC.Co2Syl
+open CFSG.KC.TabMatGrp
+set_option exponentiation.threshold 600
+
+public theorem MatP_xor (A B : Nat) : MatP 22 (A ^^^ B) = MatP 22 A + MatP 22 B := by
+  ext i j
+  rw [Matrix.add_apply, MatP_apply, MatP_apply, MatP_apply, Nat.testBit_xor]
+  cases A.testBit (i.val * 22 + j.val) <;> cases B.testBit (i.val * 22 + j.val) <;> decide
+
+end CFSG.KC.Co2Cls

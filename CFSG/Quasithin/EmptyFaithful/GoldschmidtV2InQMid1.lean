@@ -34,28 +34,28 @@ theorem ybar_facts {T M V Z₁ V₂ : Subgroup G} {hVe : IsElemAbelian 2 V}
   have hZ : ∀ a ∈ Z₁.subgroupOf V, y a = a := by
     intro a ha
     apply Subtype.ext
-    rw [hy, conj_coe_apply]
+    rw [hy, H13.M22F.conjAct_apply_m22f]
     exact hcZ a ha
   have hfpf' : ∀ a ∈ V₂.subgroupOf V, y a = a → a = 1 := by
     intro a ha hya
     have h1 : c * (a : G) * c⁻¹ = a := by
       have := congrArg (fun u : ↥V => (u : G)) hya
-      simpa [hy, conj_coe_apply] using this
+      simpa [hy, H13.M22F.conjAct_apply_m22f] using this
     exact Subtype.ext (hfpf a ha h1)
   have hW : ∀ a ∈ V₂.subgroupOf V, y a ∈ V₂.subgroupOf V := by
     intro a ha
     show ((y a : ↥V) : G) ∈ V₂
-    rw [hy, conj_coe_apply]
+    rw [hy, H13.M22F.conjAct_apply_m22f]
     exact hcW a ha
   have hfix : fixOf y = Z₁.subgroupOf V := fixOf_eq_of_split hsup hZ hfpf'
-  have hcardZ : Nat.card (Z₁.subgroupOf V) = 4 := by rw [card_subgroupOf_of_le hZV, hZc]
+  have hcardZ : Nat.card (Z₁.subgroupOf V) = 4 := by rw [toAConfig_aux_card hZV, hZc]
   have hZne : Z₁.subgroupOf V ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hcardZ
     omega
   have hWne : V₂.subgroupOf V ≠ ⊥ := by
     intro h
-    have := card_subgroupOf_of_le hWV (X := V₂)
+    have := toAConfig_aux_card hWV (H := V₂)
     rw [h, Subgroup.card_bot, hWc] at this
     omega
   have hy1 : y ≠ 1 := by

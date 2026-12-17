@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabCore
 import CFSG.RankThree.PartTwo.Sec19.KF1923L3Par
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.Blueprint (LieModel)
 
 section NormalForm
-
-private theorem map_conj_map_conj {X : Type} [Group X] (P : Subgroup X) (a b : X) :
-    (P.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      P.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_mulAut_map_eq_pointStab {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hf : Nat.card K = 2 ^ f) {J : Subgroup (projectiveSL 3 K)}
@@ -42,14 +35,14 @@ theorem exists_mulAut_map_eq_pointStab {K : Type} [Field K] [Finite K] [CharP K 
     CFSG.AGLEmbedding.LinearThreeKit.eq_map_conj_projStabilizer_of_sylow 2 S J hS hne hJ
   rcases hd with rfl | rfl
   · refine ⟨MulAut.conj g⁻¹, ?_⟩
-    rw [hJg, map_conj_map_conj, inv_mul_cancel]
+    rw [hJg, uc22p22d_map_conj_map_conj, inv_mul_cancel]
     convert Subgroup.map_id (projStabilizer (flagSpace 3 K 1))
     ext x
     simp
   · let δ : MulAut (projectiveSL 3 K) := dualAut 3 K
     have h1 : J.map δ.toMonoidHom = (projStabilizer (dotOrth (flagSpace 3 K 2))).map
         (MulAut.conj (δ g)).toMonoidHom := by
-      rw [hJg, CFSG.RankThree.PartTwo.Late.kfl3_map_conj_map δ]
+      rw [hJg, kfl3_map_conj_map δ]
       congr 1
       exact CFSG.RankThree.PartTwo.Late.kfl3_tr_dual _
     have hdim : Module.finrank K ↥(dotOrth (flagSpace 3 K 2)) =
@@ -61,7 +54,7 @@ theorem exists_mulAut_map_eq_pointStab {K : Type} [Field K] [Finite K] [CharP K 
         (J.map δ.toMonoidHom).map (MulAut.conj (y * (δ g)⁻¹)).toMonoidHom := by
       rw [Subgroup.map_map]
       rfl
-    rw [h2, h1, map_conj_map_conj, inv_mul_cancel_right]
+    rw [h2, h1, uc22p22d_map_conj_map_conj, inv_mul_cancel_right]
     exact hy.symm
 
 end NormalForm

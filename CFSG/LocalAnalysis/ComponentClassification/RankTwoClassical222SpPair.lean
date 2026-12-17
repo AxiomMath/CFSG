@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222SpJ23
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222PairTorus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Pair
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -86,12 +88,6 @@ theorem exists_torus_hyp_mulVec_sp {E : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin 
     module
   exact ⟨D, mem_statedSp_of_polarBilin hdB, hcomm, hDz, hDy⟩
 
-omit [Finite K] in
-theorem mul_self_ne_one_of_ne_one' {ν : K} (hν : ν ≠ 1) : ν * ν ≠ 1 := fun h => hν (by
-  have h1 : (ν - 1) * (ν - 1) = 0 := by
-    linear_combination h - (ν - 1) * CharTwo.two_eq_zero (R := K)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h1))
-
 variable {G : Type} [Group G] {A : Subgroup G} {e : rankTwoQuot A ≃* StatedProj (StatedSp n K)}
 
 theorem noPairOrbit_typeA_sp (hZ : Odd (Nat.card (center ↥A))) (hK : 3 ≤ Nat.card K) {p : G}
@@ -144,7 +140,7 @@ theorem noPairOrbit_typeA_sp (hZ : Odd (Nat.card (center ↥A))) (hK : 3 ≤ Nat
         (ν * ν) • cTwoX (quadPlus n K) (N *ᵥ w) w := by
       rw [conj_cTwoX_of_polar hdB, hdz, hdw, cTwoX_smul]
     exact commute_of_conj_eq_smul hZ hp2' hpM hC hU hd hdM hFF hFM hFH
-      (mul_self_ne_one_of_ne_one' hν1) hdF
+      (mul_self_ne_one hν1) hdF
   obtain ⟨c, hc⟩ := commutant_typeA hQ hN hadj halt hN0 hUB hUN hτ
   refine central_of_commute_all hZ hpM hM2' hu2 hU fun X hX hXM => Units.ext ?_
   rw [Units.val_mul, Units.val_mul, hc, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one,

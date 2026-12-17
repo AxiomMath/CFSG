@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12Bar
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Q8Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -28,11 +31,11 @@ theorem asc03Data_of_stage1M12 (hz : IsCentralInvolution z) (h : Stage1M12 G z S
   have he : ∀ c : ↥(Cen z), e c = toBar z c := fun c => rfl
   obtain ⟨cA, hA8'⟩ := q8Like_of_equiv hAq.some
   obtain ⟨cB, hB8'⟩ := q8Like_of_equiv hBq.some
-  have hAcard : Nat.card ↥A = 8 := by rw [Nat.card_congr hAq.some.toEquiv]; exact card_Q8
-  have hBcard : Nat.card ↥B = 8 := by rw [Nat.card_congr hBq.some.toEquiv]; exact card_Q8
+  have hAcard : Nat.card ↥A = 8 := by rw [Nat.card_congr hAq.some.toEquiv]; exact card_quaternion_two
+  have hBcard : Nat.card ↥B = 8 := by rw [Nat.card_congr hBq.some.toEquiv]; exact card_quaternion_two
   have hext := isExtraspecial_sup_q8 hA8' hB8' hAB.2.1 hAB.2.2 hAcard
   have hWcard : Nat.card ↥(WBar z) = 32 := by
-    have := card_sup_mul_card_inf hAB.2.1
+    have := card_sup_mul_card_inf_of_comm hAB.2.1
     rw [hAB.1, hAB.2.2, hAcard, hBcard] at this
     omega
   have hWpg : IsPGroup 2 ↥(WBar z) := IsPGroup.of_card (n := 5) (by rw [hWcard]; norm_num)
@@ -51,7 +54,7 @@ theorem asc03Data_of_stage1M12 (hz : IsCentralInvolution z) (h : Stage1M12 G z S
     ((MulEquiv.subgroupMap e (pCore 2 ↥(Cen z))).trans (MulEquiv.subgroupCongr hQ)).trans
       (MulEquiv.subgroupCongr hAB.1.symm)
   have hext' : CFSG.IsExtraspecial 2 ↥(pCore 2 ↥(Cen z)) :=
-    CFSG.GH74.M12.Hyp.isExtraspecial_of_mulEquiv eQ.symm hext
+    ASVolI.a1b4_isExtraspecial_of_mulEquiv eQ.symm hext
   have hquot : Nonempty (↥(Cen z) ⧸ pCore 2 ↥(Cen z) ≃* Equiv.Perm (Fin 3)) :=
     ⟨(QuotientGroup.congr (pCore 2 ↥(Cen z)) (WBar z) e hQ).trans eq⟩
   have hnwc : ∃ g : G, g * z * g⁻¹ ≠ z ∧ ∃ q ∈ pCore 2 ↥(Cen z), (q : G) = g * z * g⁻¹ := by

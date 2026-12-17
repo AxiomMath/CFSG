@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A02
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -39,7 +43,7 @@ theorem hyp51At_of_commuting (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z) (hd : Hyp2
   obtain ⟨R, R', a, b, r, hR, hR', hRR', hRN, hR'N, ha, hb, haW, hbW, hab, haa, hbb, hrR, hr⟩ :=
     Q3T8.Asc77.T7K.exists_decomp hs hd
   have hc2' : IsPGroup 2 (Subgroup.zpowers c) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+      isPGroup_two_zpowers_of_sq hc2
   have hRc : R ≤ Subgroup.centralizer ({c} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x (Or.inl (hR.1 hx)) (hRN hx))
   have hR'c : R' ≤ Subgroup.centralizer ({c} : Set G) := fun x hx =>
@@ -74,7 +78,7 @@ theorem hyp51At_z
   obtain ⟨R, R', a, b, r, hR, hR', hRR', hRN, hR'N, ha, hb, haW, hbW, hab, haa, hbb, hrR, hr⟩ :=
     Q3T8.Asc77.T7K.exists_decomp hs hd
   have he2' : IsPGroup 2 (Subgroup.zpowers e) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.he2
+      isPGroup_two_zpowers_of_sq hd.he2
   have hRe : R ≤ Subgroup.centralizer ({e} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (comm_e hd (hRN hx))
   have hR'e : R' ≤ Subgroup.centralizer ({e} : Set G) := fun x hx =>
@@ -299,24 +303,6 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
 section Twins
 omit [IsSimpleGroup G] in
 
-theorem twin_le_trivialOnQuot
-    (hΩ : Q3T8.Asc77.HypOmegaMod Ω) {J J' : Subgroup G} {w : G}
-    (hJ : J ∈ Ω) (hJ' : J' ∈ Ω) (hne : J ≠ J') (hz : IsUniqueInvolution J w)
-    (hz' : IsUniqueInvolution J' w) : J ≤ trivialOnQuot J' := by
-  have h4 := hΩ.omega4 J hJ J' hJ' hne
-  have hmem : w ∈ J ⊓ J' := ⟨hz.mem, hz'.mem⟩
-  have hz2 : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
-  have hdvd : 2 ∣ Nat.card ↥(J ⊓ J') := by
-    have := Subgroup.orderOf_dvd_natCard (J ⊓ J') hmem
-    rwa [hz2] at this
-  have hpos : Nat.card ↥(J ⊓ J') ≠ 0 := Nat.card_pos.ne'
-  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(J ⊓ J')) := by
-    rw [Nat.padicValNat_def]
-    exact one_le_multiplicity_of_dvd hpos hdvd
-  have heq : padicValNat 2 (Nat.card ↥(J ⊓ J')) = 1 := le_antisymm h4.1 h1
-  exact le_trivialOnQuot_of_commutator_le ((h4.2 heq).trans inf_le_right)
-omit [IsSimpleGroup G] in
-
 theorem not_mem_tqMembers_of_mul
     (hΩ : Q3T8.Asc77.HypOmegaMod Ω)
     {J : Subgroup G} (hJ : J ∈ Ω) {w a b c : G} (hw : IsUniqueInvolution J w) (haJ : a ∈ J)
@@ -330,7 +316,7 @@ theorem not_mem_tqMembers_of_mul
     exact Subgroup.mul_mem _ hcJ (Subgroup.inv_mem _ hb)
   have hcomm : ∀ y ∈ J, ⁅a, y⁆ ∈ oddCoreOf J := fun y hy =>
     (mem_trivialOnQuot_iff.mp ha).2 y hy
-  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := T7A.isPGroup_zpowers_of_orderOf_four ha4
+  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := isPGroup_zpowers_of_orderOf_four ha4
   rcases hΩ.center_two hJ hw a haJ ha2 hcomm with h | h
   · rw [h, orderOf_one] at ha4
     omega
@@ -358,7 +344,7 @@ theorem exists_uFrame
   obtain ⟨R, R', a, b, r, hR, hR', hRR', hRN, hR'N, haR, hbR', haW, hbW, hab, haa, hbb, hrR, hr⟩ :=
     Q3T8.Asc77.T7K.exists_decomp hs hd
   have hu2' : IsPGroup 2 (Subgroup.zpowers u) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.hu2
+      isPGroup_two_zpowers_of_sq hd.hu2
   have hz2 : z * z = 1 := hzK.sq
   have hgN : g ∈ Subgroup.normalizer (W : Set G) := T7K.g_mem_normalizer hd
   have hge : g * e * g⁻¹ = e := by
@@ -485,14 +471,14 @@ theorem not_mem_tqMembers_u
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hs.hz hs.hK'
   obtain ⟨R, R', a, b, r, hR, hR', hRR', hRN, hR'N, haR, hbR', haW, hbW, hab, haa, hbb, hrR, hr⟩ :=
     Q3T8.Asc77.T7K.exists_decomp hs hd
-  have ha4 : orderOf a = 4 := orderOf_four_of_sq haa hzK.ne_one hzK.sq
-  have hb4 : orderOf b = 4 := orderOf_four_of_sq hbb hzK.ne_one hzK.sq
+  have ha4 : orderOf a = 4 := late_orderOf_four haa hzK.ne_one hzK.sq
+  have hb4 : orderOf b = 4 := late_orderOf_four hbb hzK.ne_one hzK.sq
   have hbK' : b ∈ K' := hR'.1 hbR'
   have haK : a ∈ K := hR.1 haR
   have hbt : b ∈ trivialOnQuot K :=
-    Q3T8.Asc77.T7L.twin_le_trivialOnQuot hΩ hK'Ω hKΩ hs.hne hzK' hzK hbK'
+    T7J.twin_le_trivialOnQuot hΩ hK'Ω hKΩ hs.hne hzK' hzK hbK'
   have hat : a ∈ trivialOnQuot K' :=
-    Q3T8.Asc77.T7L.twin_le_trivialOnQuot hΩ hKΩ hK'Ω hs.hne.symm hzK hzK' haK
+    T7J.twin_le_trivialOnQuot hΩ hKΩ hK'Ω hs.hne.symm hzK hzK' haK
   refine ⟨Q3T8.Asc77.T7L.not_mem_tqMembers_of_mul hΩ hKΩ hzK haK ha4 hbt hab, ?_⟩
   exact Q3T8.Asc77.T7L.not_mem_tqMembers_of_mul hΩ hK'Ω hzK' hbK' hb4 hat
     (by rw [hab]; exact hRR' a haR b hbR')
@@ -529,7 +515,7 @@ theorem no_member_commutes
   by_contra hcon
   push Not at hcon
   have hu2' : IsPGroup 2 (Subgroup.zpowers u) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   obtain ⟨hMΩ, R₀, hR₀, hR₀c⟩ := (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hu2').mp
       hM
   have hR₀core : IsSylow2In R₀ (Q3T8.Asc77.ExactLayer.exactCore u M) :=
@@ -548,7 +534,7 @@ theorem no_member_commutes
       fun r hr =>
     normalizer_oddCoreIn (Q3T8.Asc77.ExactLayer.exactLayer Ω u) (hR₀Y hr)
   obtain ⟨n, hn, hnR⟩ := exists_conj_centralizes hz.sq hNodd hR₀core.2.1 hRN
-    (mem_normalizer_oddCoreOf hzY) (fun r hr => by
+    (Asc77.mem_normalizer_oddCore_of_mem_normalizer hzY) (fun r hr => by
       have h1 := hzv r (hR₀Y hr)
       have h2 : ⁅z, r⁆ = ⁅v', r⁆ := by
         simp only [commutatorElement_def]
@@ -615,7 +601,7 @@ theorem layer_u_frame
   have hKΩ : K ∈ Ω := hst.mem
   have hzK : IsUniqueInvolution K z := hs.hz
   have hcpg : IsPGroup 2 (Subgroup.zpowers u) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.hu2
+      isPGroup_two_zpowers_of_sq hd.hu2
   obtain ⟨R₂, R₂', a₂, b₂, v', hK₂, hK₂', hS₂, hS₂', hcomm₂, ha₂, hb₂, ha₂sq, hb₂sq, hv'def,
     hzv'⟩ := Q3T8.Asc77.T7L.exists_uFrame hs hd
   obtain ⟨hKnt, hK'nt⟩ := Q3T8.Asc77.T7L.not_mem_tqMembers_u hs hd
@@ -639,7 +625,7 @@ theorem layer_u_frame
     Q3T8.Asc77.oddQuotHyp ↥Y (Q3T8.Asc77.ExactLayer.exactPair Ω u) hΛ N₀ hN₀odd
 
   have ht₂ : u * e ∈ Q3T8.Asc77.ExactLayer.exactCore u (conjSub g K) :=
-    (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hK₂ hzK₂).mem
+    (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK₂ hzK₂).mem
   have htY : u * e ∈ Y := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK₂ ht₂
   have ha₂c : a₂ ∈ Q3T8.Asc77.ExactLayer.exactCore u (conjSub g K) := hS₂.1 ha₂
   have hb₂c : b₂ ∈ Q3T8.Asc77.ExactLayer.exactCore u (conjSub g K') := hS₂'.1 hb₂
@@ -719,7 +705,7 @@ theorem layer_u_frame
     obtain ⟨z₀, hz₀⟩ := hΩ.classical K hKΩ
     obtain ⟨x, -, y, -, hxy⟩ := Q3T8.Asc77.ih8_exists_noncomm hz₀
     have hucen : u ∈ Subgroup.center G := hsub (Set.mem_singleton u)
-    exact hd.hu1 (T7B.eq_one_of_central ⟨x, y, hxy⟩
+    exact hd.hu1 (T7A.eq_one_of_central ⟨x, y, hxy⟩
       (fun g' => Subgroup.mem_center_iff.mp hucen g'))
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
@@ -897,7 +883,7 @@ theorem inf_centralizer_le_gamma2
     Y ⊓ Subgroup.centralizer ({s} : Set G) ≤
       gamma2 (Subgroup.closure ({u * e, u, z} : Set G)) (Subgroup.centralizer ({u} : Set G)) := by
   have hB := Q3T8.Asc77.T7K.B_isElemAbelian hs hd
-  have hcomm := T7A.commutes_closure (Q3T8.Asc77.T7K.comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (Q3T8.Asc77.T7K.comm_gen hs hd)
   obtain ⟨-, huB, -⟩ := T7K.generators_mem_B z u e
   have hs2 : s * s = 1 := by
     have := hB.2 s hsB
@@ -913,7 +899,7 @@ theorem inf_centralizer_le_gamma2
   rintro y ⟨hyY, hys⟩
   have hyu : u * y = y * u := (Subgroup.mem_centralizer_singleton_iff.mp (hY hyY)).symm
   have hys' : s * y = y * s := (Subgroup.mem_centralizer_singleton_iff.mp hys).symm
-  exact T7K.le_gamma2 hAB hA ⟨hY hyY, T7B.mem_centralizer_closure_pair hyu hys'⟩
+  exact T7K.le_gamma2 hAB hA ⟨hY hyY, mem_centralizer_closure_pair hyu hys'⟩
 
 theorem oddCore_layer_le_gamma2
     (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
@@ -931,7 +917,7 @@ theorem oddCore_layer_le_gamma2
   have hBN : ∀ b ∈ Subgroup.closure ({u * e, u, z} : Set G),
       b ∈ Subgroup.normalizer (oddCoreOf (Q3T8.Asc77.ExactLayer.exactLayer Ω u) : Set G) := fun b
           hb =>
-    mem_normalizer_oddCoreOf (mem_normalizer_iff_conjSub_eq.mpr
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (mem_normalizer_iff_conjSub_eq.mpr
       (Q3T8.Asc77.ExactLayer.conjSub_exactLayer hΩ.conjInvariant (hBu hb)))
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 2
     Nat.prime_two (Subgroup.closure ({u * e, u, z} : Set G)) (oddCoreOf

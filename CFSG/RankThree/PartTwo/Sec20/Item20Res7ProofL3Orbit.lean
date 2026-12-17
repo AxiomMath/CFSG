@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofIndex
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res7ProofL3Aut
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -74,37 +77,6 @@ section Grp
 
 variable {G : Type} [Group G]
 
-theorem map_conj_one (S : Subgroup G) : S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  ext x
-  simp
-
-theorem map_conj_map_conj (S : Subgroup G) (a b : G) :
-    (S.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      S.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    _root_.mul_inv_rev, mul_assoc]
-
-theorem relIndex_le_two_of [Finite G] {H M : Subgroup G}
-    (h : ∀ a ∈ M, ∀ b ∈ M, ∀ c ∈ M, a⁻¹ * b ∈ H ∨ a⁻¹ * c ∈ H ∨ b⁻¹ * c ∈ H) :
-    H.relIndex M ≤ 2 := by
-  classical
-  rw [Subgroup.relIndex, Subgroup.index]
-  by_contra hlt
-  push Not at hlt
-  have : Fintype (M ⧸ H.subgroupOf M) := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card] at hlt
-  obtain ⟨x, y, z, hxy, hxz, hyz⟩ := Fintype.two_lt_card_iff.mp hlt
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective z
-  rcases h a a.2 b b.2 c c.2 with h1 | h1 | h1
-  · exact hxy (QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (by simpa using h1)))
-  · exact hxz (QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (by simpa using h1)))
-  · exact hyz (QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (by simpa using h1)))
-
 theorem map_conj_img {K Q : Subgroup G} (hQK : Q ≤ K) {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     ((Q.map (MulAut.conj g).toMonoidHom).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K)) =
@@ -121,12 +93,12 @@ theorem map_conj_img {K Q : Subgroup G} (hQK : Q ≤ K) {g : G}
       QuotientGroup.mk'_apply]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, ← hqx]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hqx]
     rfl
   · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hx
     refine ⟨K.normalizerMonoidHom ⟨g, hg⟩ x, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Sec4.normalizerMonoidHom_apply_coe]
+    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact ⟨x, hx, rfl⟩
     · rw [MulEquiv.coe_toMonoidHom, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
         Res6.quotAut_apply_mk]
@@ -147,11 +119,11 @@ theorem eq_of_img_eq {K A B : Subgroup G} (hOA : CFSG.Open.pCoreOf 2 K ≤ A) (h
   have hA : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ A.subgroupOf K := by
     rw [QuotientGroup.ker_mk']
     exact fun x hx =>
-      Subgroup.mem_subgroupOf.mpr (hOA ((Sec18.mem_pCore_iff_mem_pCoreOf _).mp hx))
+      Subgroup.mem_subgroupOf.mpr (hOA ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hx))
   have hB : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ B.subgroupOf K := by
     rw [QuotientGroup.ker_mk']
     exact fun x hx =>
-      Subgroup.mem_subgroupOf.mpr (hOB ((Sec18.mem_pCore_iff_mem_pCoreOf _).mp hx))
+      Subgroup.mem_subgroupOf.mpr (hOB ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hx))
   have h1 : A.subgroupOf K = B.subgroupOf K := by
     rw [← Subgroup.comap_map_eq_self hA, h, Subgroup.comap_map_eq_self hB]
   have h2 := Subgroup.subgroupOf_inj.mp h1
@@ -175,11 +147,11 @@ theorem kFactL3ParabolicOrbit_holds : KFactL3ParabolicOrbit := by
     hMK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
   have hPgK : ∀ g ∈ M, P.map (MulAut.conj g).toMonoidHom ≤ K := by
     intro g hg
-    rw [← Late.map_conj_eq_of_mem_normalizer (hMK hg)]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hMK hg)]
     exact Subgroup.map_mono hPK
   have hOPg : ∀ g ∈ M, CFSG.Open.pCoreOf 2 K ≤ P.map (MulAut.conj g).toMonoidHom := by
     intro g hg
-    rw [← Late.map_conj_eq_of_mem_normalizer (hMO hg)]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hMO hg)]
     exact Subgroup.map_mono hOP
   have hpar_g : ∀ g ∈ M, Sec18.IsMaxParabolicRankTwo
       (((P.map (MulAut.conj g).toMonoidHom).subgroupOf K).map π) := by
@@ -211,8 +183,8 @@ theorem kFactL3ParabolicOrbit_holds : KFactL3ParabolicOrbit := by
     have hN : ((k : G) * a)⁻¹ * b ∈ N₀ := by
       refine Subgroup.mem_inf.mpr ⟨M.mul_mem (M.inv_mem hka) hb, ?_⟩
       have hP' : P.map (MulAut.conj (((k : G) * a)⁻¹ * b)).toMonoidHom = P := by
-        rw [← Res7.map_conj_map_conj, heq, Res7.map_conj_map_conj, inv_mul_cancel,
-          Res7.map_conj_one]
+        rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, heq, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel,
+          conj_map_one]
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       exact hP'
     have hk' : a⁻¹ * (k : G) * a ∈ K := by
@@ -228,9 +200,9 @@ theorem kFactL3ParabolicOrbit_holds : KFactL3ParabolicOrbit := by
     · exact Or.inl (hkey a ha b hb _ (Res7.eq_map_conj_of_map ψ hx))
     · exact Or.inr (Or.inl (hkey a ha c hc _ (Res7.eq_map_conj_of_map ψ hx)))
     · exact Or.inr (Or.inr (hkey b hb c hc _ (Res7.eq_map_conj_of_map ψ hx)))
-  have hHM2 : H.relIndex M ≤ 2 := Res7.relIndex_le_two_of h3
+  have hHM2 : H.relIndex M ≤ 2 := Late.step1923_five_relIndex_le_two h3
   have hN₀K : N₀ ≤ Subgroup.normalizer (K : Set G) := inf_le_left.trans hMK
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN₀K
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN₀K
   have hr1 := Subgroup.relIndex_mul_card N₀ H
   rw [inf_of_le_left (le_sup_right : N₀ ≤ H)] at hr1
   have hr2 := Subgroup.relIndex_mul_card (K ⊓ N₀) K
@@ -252,7 +224,7 @@ theorem kFactL3ParabolicOrbit_holds : KFactL3ParabolicOrbit := by
     have hker : π.ker ≤ P.subgroupOf K := by
       rw [hπ, QuotientGroup.ker_mk']
       exact fun x hx =>
-        Subgroup.mem_subgroupOf.mpr (hOP ((Sec18.mem_pCore_iff_mem_pCoreOf _).mp hx))
+        Subgroup.mem_subgroupOf.mpr (hOP ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hx))
     have h1 : ((P.subgroupOf K).map π).index = (P.subgroupOf K).index :=
       Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) hker
     rw [Subgroup.relIndex, ← h1]

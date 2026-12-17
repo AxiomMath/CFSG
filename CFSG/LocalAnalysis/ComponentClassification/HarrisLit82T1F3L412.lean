@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L412Id
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3Twin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SpinCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -132,7 +135,7 @@ theorem Lemma412ConclThree.map (h : Lemma412ConclThree A) : Lemma412ConclThree B
   obtain ⟨z, hz2, hZ, t, J₁, J₂, ht2, htZ, hJ₁, hJ₂, ⟨ε₁⟩, ⟨ε₂⟩, hc₁, hc₂⟩ := h
   obtain ⟨ψ₁⟩ := L412.nonempty_quotient_equiv e J₁
   obtain ⟨ψ₂⟩ := L412.nonempty_quotient_equiv e J₂
-  have hC := map_centralizer_singleton_mulEquiv e t
+  have hC := lmap_centralizer e t
   refine ⟨e z, by rw [MulEquiv.orderOf_eq, hz2], ?_, e t, J₁.map e.toMonoidHom,
     J₂.map e.toMonoidHom, by rw [MulEquiv.orderOf_eq, ht2],
     fun h => htZ ((mem_center_mulEquiv_iff e t).mp h), ?_, ?_, ⟨ψ₁.trans ε₁⟩, ⟨ψ₂.trans ε₂⟩,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFOdd
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +62,7 @@ theorem nf_F_inf_B (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : Fail20 G
   obtain ⟨a, ha, rfl⟩ := mem_Bsub.1 hxB
   have hxA : g * a * g⁻¹ ∈ Ag z g⁻¹ := by
     show g * a * g⁻¹ ∈ conjugate (OddCore z) g⁻¹
-    rw [L20.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using ha
   have : g * a * g⁻¹ ∈ F20 z ⊓ Ag z g⁻¹ := ⟨hxF, hxA⟩
   rw [hbot] at this
@@ -239,7 +241,7 @@ theorem NFCtx.not_swap_mem_sup (h : NFCtx G z S ε q L₁ L₂ K₁ K₂) {x : G
     {e : G} (heC : e ∈ Cen z) (he2 : e * e = 1) (hexc : IsConj x e) (hns : ¬ Swaps z e L₁ L₂) :
     toBar z ⟨e, heC⟩ ∈ L₁ ⊔ L₂ := by
   by_contra hnot
-  have heo : orderOf e = 2 := orderOf_eq_two_of_conj hx.x_inv hexc
+  have heo : orderOf e = 2 := y4aTypes_orderOf hx.x_inv hexc
   obtain ⟨kk, hkk, hmem⟩ := exists_conj_mem_S h.ctx.sylow heC heo
   set e' := kk⁻¹ * e * kk with he'
   have he'2 : e' * e' = 1 := by
@@ -320,8 +322,8 @@ theorem nf_embed (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : Fail20 G z
   have hz''eq : zc z g = g' * z * g'⁻¹ := by simp [zc, hgdef]
   have hz''S : zc z g ∈ S := hz''eq ▸ hg'S
   have hz''C : zc z g ∈ Cen z := h.SC hz''S
-  have hz''conj : IsConj z (zc z g) := by rw [hz''eq]; exact isConj_conj_self z g'
-  have hz''2 := mul_self_eq_one_of_conj' hz2 hz''conj
+  have hz''conj : IsConj z (zc z g) := by rw [hz''eq]; exact ComponentClassification.Foote47.isConj_conj z g'
+  have hz''2 := mul_self_eq_one_of_isConj hz2 hz''conj
   have hz''ne : zc z g ≠ z := by
     intro e
     apply hne
@@ -408,10 +410,10 @@ theorem nf_embed (h11 : Lemma20_11) {k : Kind} {M : Subgroup G} (hF : Fail20 G z
     obtain ⟨heC', hcj₁, hcj₂⟩ := hsw
     have he₁ : ∀ a ∈ L₁, toBar z ⟨e, heC⟩ * a * (toBar z ⟨e, heC⟩)⁻¹ ∈ L₂ := fun a ha => by
       have : a ∈ conjugate L₂ (toBar z ⟨e, heC⟩) := by rw [hcj₂]; exact ha
-      exact bar_mem_conjugate_iff.1 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
     have he₂ : ∀ a ∈ L₂, toBar z ⟨e, heC⟩ * a * (toBar z ⟨e, heC⟩)⁻¹ ∈ L₁ := fun a ha => by
       have : a ∈ conjugate L₁ (toBar z ⟨e, heC⟩) := by rw [hcj₁]; exact ha
-      exact bar_mem_conjugate_iff.1 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
     obtain ⟨φ, hφ⟩ := yo_embed p₁ p₂ hC hO₁ hBodd hBn₁ hBcomm hBnc he₁ he₂ hec'
     obtain ⟨hcyc, -⟩ := hO₁.cyclic_card
     have hXcyc : IsCyclic ↥(pPrimeCoreOf 2 (L₁ ⊓ centralizer ({toBar z ⟨t, htC⟩} : Set (CentralizerBar z)))) :=

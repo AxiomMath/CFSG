@@ -4,6 +4,7 @@ public import Certificates.Data.DepASmall
 public import CFSG.LocalAnalysis.StandardType.GGDepEDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeCheck
 public import CFSG.LocalAnalysis.StandardType.GGDepASmallNat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +64,7 @@ open Certificates.DepASmall
       | some wits => ggDepECases p b c0 mi ni wits
     else true
 
-private lemma lr7ec_mem_allVecs {p : Nat} (l : List Nat) (h : ∀ a ∈ l, a < p) :
+public lemma lr7ec_mem_allVecs {p : Nat} (l : List Nat) (h : ∀ a ∈ l, a < p) :
     l ∈ ggDepEAllVecs p l.length := by
   induction l with
   | nil => simp [ggDepEAllVecs]
@@ -76,7 +77,7 @@ private lemma lr7ec_mem_allVecs {p : Nat} (l : List Nat) (h : ∀ a ∈ l, a < p
       simp only [ggDepEAllVecs]
       exact List.mem_flatMap.mpr ⟨a, ha, hmap⟩
 
-private lemma lr7ec_allVecs_three (n : Nat) (v : Fin n → ZMod 3) :
+public lemma lr7ec_allVecs_three (n : Nat) (v : Fin n → ZMod 3) :
     ∃ l ∈ ggDepEAllVecs 3 n, l.length = n ∧ (∀ a ∈ l, a < 3) ∧ ggDepANToZ 3 n l = v := by
   set l : List Nat := (List.range n).map fun j => if h : j < n then (v ⟨j, h⟩).val else 0
     with hl_def
@@ -103,12 +104,7 @@ private lemma lr7ec_EH_length (p i : Nat) : (ggDepEH p i).length = 7 := by simp 
 
 private lemma lr7ec_EA_length (i : Nat) : (ggDepEA i).length = 7 := by simp [ggDepEA]
 
-private lemma lr7ec_cartan_cast (j i : Fin 6) :
-    ((ggDepAThreeE6Res 3 j.val i.val : Nat) : ZMod 3) =
-      ((CartanMatrix.E 6 j i : ℤ) : ZMod 3) := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma lr7ec_toZ_EH (i : Nat) (hi : i < 6) :
+public lemma lr7ec_toZ_EH (i : Nat) (hi : i < 6) :
     ggDepANToZ 3 7 (ggDepEH 3 i) = ggDepEh 3 ⟨i, hi⟩ := by
   funext j
   rw [ggDepANToZ]
@@ -121,7 +117,7 @@ private lemma lr7ec_toZ_EH (i : Nat) (hi : i < 6) :
   · rw [ite_eq_right hj, ggDepEh, dite_eq_right hj]
     rfl
 
-private lemma lr7ec_toZ_EA (i : Nat) (hi : i < 6) :
+public lemma lr7ec_toZ_EA (i : Nat) (hi : i < 6) :
     ggDepANToZ 3 7 (ggDepEA i) = ggDepEα 3 ⟨i, hi⟩ := by
   funext j
   rw [ggDepANToZ]
@@ -133,7 +129,7 @@ private lemma lr7ec_toZ_EA (i : Nat) (hi : i < 6) :
   · rw [ite_eq_left h, ite_eq_left h]; simp
   · rw [ite_eq_right h, ite_eq_right h]; simp
 
-private lemma lr7ec_dot_alpha_self (i : Fin 6) :
+public lemma lr7ec_dot_alpha_self (i : Fin 6) :
     ggDepAdot (ggDepEα 3 i) (ggDepEh 3 i) = 2 := by
   fin_cases i <;> decide +kernel
 
@@ -161,27 +157,21 @@ private lemma lr7ec_dot_ex (p : Nat) (v : GGDepAE p 7) :
     · intro hh; exact hj (Fin.ext hh)
   · intro h; exact absurd (Finset.mem_univ _) h
 
-private lemma lr7ec_zmod_eq_of_lt {x y : Nat} (hx : x < 3) (hy : y < 3)
-    (h : (x : ZMod 3) = (y : ZMod 3)) : x = y := by
-  have h2 := congrArg ZMod.val h
-  rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at h2
-  exact h2
-
-private lemma lr7ec_gen_length1 {p : Nat} {ha aa : List Nat} (hha : ha.length = 7)
+public lemma lr7ec_gen_length1 {p : Nat} {ha aa : List Nat} (hha : ha.length = 7)
     (_haa : aa.length = 7) (g : Nat) : (ggDepEGen p ha aa g).1.length = 7 := by
   unfold ggDepEGen
   split_ifs with h
   · simp [ggDepEH]
   · exact hha
 
-private lemma lr7ec_gen_length2 {p : Nat} {ha aa : List Nat} (_hha : ha.length = 7)
+public lemma lr7ec_gen_length2 {p : Nat} {ha aa : List Nat} (_hha : ha.length = 7)
     (haa : aa.length = 7) (g : Nat) : (ggDepEGen p ha aa g).2.length = 7 := by
   unfold ggDepEGen
   split_ifs with h
   · simp [ggDepEA]
   · exact haa
 
-private lemma lr7ec_gen_dot {ha aa : List Nat} (hha : ha.length = 7)
+public lemma lr7ec_gen_dot {ha aa : List Nat} (hha : ha.length = 7)
     (haa : aa.length = 7) (hdot : ggDepANDot 3 aa ha = 2 % 3) (g : Nat) :
     ggDepAdot (ggDepANToZ 3 7 (ggDepEGen 3 ha aa g).2)
       (ggDepANToZ 3 7 (ggDepEGen 3 ha aa g).1) = 2 := by
@@ -193,7 +183,7 @@ private lemma lr7ec_gen_dot {ha aa : List Nat} (hha : ha.length = 7)
     rw [← ggDepANDot_cast (p := 3) (N := 7) aa ha haa hha, hdot, ZMod.natCast_mod]
     rfl
 
-private lemma lr7ec_gen_mem {ha aa : List Nat} (g : Nat) :
+public lemma lr7ec_gen_mem {ha aa : List Nat} (g : Nat) :
     ggDepARefl (ggDepANToZ 3 7 (ggDepEGen 3 ha aa g).1)
       (ggDepANToZ 3 7 (ggDepEGen 3 ha aa g).2) ∈
       Submonoid.closure (Set.range (fun i : Fin 6 =>
@@ -212,7 +202,7 @@ private lemma lr7ec_word_cons (p : Nat) (q : GGDepANPair) (g : Nat) (w : List Na
       ggDepANConj p (ggDepEWord p q w ha aa) (ggDepEGen p ha aa g) := by
   rfl
 
-private lemma lr7ec_word_length {p : Nat} {ha aa : List Nat} (hha : ha.length = 7)
+public lemma lr7ec_word_length {p : Nat} {ha aa : List Nat} (hha : ha.length = 7)
     (haa : aa.length = 7) (w : List Nat) (q : GGDepANPair) (hq1 : q.1.length = 7)
     (hq2 : q.2.length = 7) :
     (ggDepEWord p q w ha aa).1.length = 7 ∧ (ggDepEWord p q w ha aa).2.length = 7 := by
@@ -223,7 +213,7 @@ private lemma lr7ec_word_length {p : Nat} {ha aa : List Nat} (hha : ha.length = 
       exact l05nNC_conj_length (ih q hq1 hq2).1 (ih q hq1 hq2).2
         (lr7ec_gen_length1 hha haa g) (lr7ec_gen_length2 hha haa g)
 
-private lemma lr7ec_word {p : Nat} [Fact p.Prime] (ha aa : List Nat) (hha : ha.length = 7)
+public lemma lr7ec_word {p : Nat} [Fact p.Prime] (ha aa : List Nat) (hha : ha.length = 7)
     (haa : aa.length = 7) (S : Submonoid (Module.End (ZMod p) (GGDepAE p 7)))
     (hdg : ∀ g : Nat, ggDepAdot (ggDepANToZ p 7 (ggDepEGen p ha aa g).2)
       (ggDepANToZ p 7 (ggDepEGen p ha aa g).1) = 2)
@@ -290,7 +280,7 @@ private lemma lr7ec_H_mem {ha : GGDepAE 3 7} (lh : List Nat) (hlh_len : lh.lengt
         rw [List.getD_eq_getElem lh 0 (by rw [hlh_len]; omega)]
         exact hlh_lt _ (List.getElem_mem _)
       have hcoord : lh.getD c 0 = (if c == c0.val then 2 else 0) := by
-        refine lr7ec_zmod_eq_of_lt hlt (by split <;> omega) ?_
+        refine rc_cast_inj hlt (by split <;> omega) ?_
         rw [hp]
         by_cases hcc : c = c0.val
         · have hfin : (⟨c, hc⟩ : Fin 6) = c0 := Fin.ext hcc
@@ -325,7 +315,7 @@ private lemma lr7ec_A_mem {aa : GGDepAE 3 7} (la : List Nat) (hla_len : la.lengt
         rw [ggDepANDot_cast (p := 3) (N := 7) la (ggDepEH 3 c) hla_len (lr7ec_EH_length 3 c)]
         rw [hla_toZ, lr7ec_toZ_EH c hc]
       have hcoord : ggDepANDot 3 la (ggDepEH 3 c) = (if c == c0.val then 2 else 0) := by
-        refine lr7ec_zmod_eq_of_lt (by rw [ggDepANDot]; exact Nat.mod_lt _ (by omega))
+        refine rc_cast_inj (by rw [ggDepANDot]; exact Nat.mod_lt _ (by omega))
           (by split <;> omega) ?_
         rw [hdotc, hp]
         by_cases hcc : c = c0.val
@@ -354,7 +344,7 @@ private lemma lr7ec_cases_apply (p b c0 mi ni : Nat) (wits : List GGDepANWit) (h
   have h2 := List.all_eq_true.mp h1 aa haa
   rwa [ite_eq_left hcond] at h2
 
-private theorem lr7ec_witTest_sound (w : GGDepANWit) (_hw : ggDepANWitValid 7 w = true)
+public theorem lr7ec_witTest_sound (w : GGDepANWit) (_hw : ggDepANWitValid 7 w = true)
     (ha aa : List Nat) (hha : ha.length = 7) (haa : aa.length = 7)
     (hdot : ggDepANDot 3 aa ha = 2 % 3) (ht : ggDepEWitTest 3 w ha aa = true) :
     ∃ g ∈ Submonoid.closure (Set.range (fun i : Fin 6 =>

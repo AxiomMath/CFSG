@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.D2Misc
 public import CFSG.Quasithin.Background.F9Tilde
 public import CFSG.Quasithin.Background.G6PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -37,15 +38,7 @@ theorem comap_centSec_normal (ρ : Y →* MulAut V) {W U : Subgroup V} (hW : ρ.
   refine ⟨fun k hk y => ?_⟩
   show ρ (y * k * y⁻¹) ∈ centSec W U
   rw [map_mul, map_mul, map_inv]
-  exact conj_mem_centSec (hW ⟨y, rfl⟩) (hU ⟨y, rfl⟩) hk
-
-omit [CommGroup V] in
-theorem le_stabSub_of_invariant [CommGroup V] {X : Subgroup (MulAut V)} {J : Subgroup V}
-    (hJ : ∀ x ∈ X, ∀ w ∈ J, x w ∈ J) : X ≤ stabSub J := by
-  intro x hx u
-  refine ⟨fun h => ?_, hJ x hx u⟩
-  have := hJ x⁻¹ (X.inv_mem hx) _ h
-  simpa using this
+  exact StabLat.conj_mem_centSec (hW ⟨y, rfl⟩) (hU ⟨y, rfl⟩) hk
 
 theorem eq_one_of_mem_centSec_top_bot {g : MulAut V} (hg : g ∈ centSec ⊤ ⊥) : g = 1 := by
   refine MulEquiv.ext fun w => ?_
@@ -77,7 +70,7 @@ theorem exists_irr_section (hV : ∀ v : V, v ^ 2 = 1) (ρ : Y →* MulAut V) (N
       · exact ⟨W, U, lt_of_le_of_ne hUW hne, hW, hU, hirr, hNWU⟩
       · push Not at hirr
         obtain ⟨J, hJ, hUJ, hJW, hJU, hJW'⟩ := hirr
-        have hJs : ρ.range ≤ stabSub J := le_stabSub_of_invariant hJ
+        have hJs : ρ.range ≤ stabSub J := RonanD34.leStab_of_inv hJ
         have hcU : Nat.card U < Nat.card J :=
           Subgroup.card_lt_of_lt (lt_of_le_of_ne hUJ (Ne.symm hJU))
         have hcW : Nat.card J < Nat.card W := Subgroup.card_lt_of_lt (lt_of_le_of_ne hJW hJW')
@@ -112,13 +105,6 @@ theorem eq_mul_self_mul_of_three {Y : Type} [Group Y] {Z : Subgroup Y} (hZ : Nat
   calc n = n ^ 3 * n := by rw [h3, one_mul]
     _ = n * n * (n * n) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
-theorem mul_comm_of_mul_self {Y : Type} [Group Y] (hsq : ∀ y : Y, y * y = 1) (a c : Y) :
-    a * c = c * a := by
-  have hinv : ∀ y : Y, y⁻¹ = y := fun y => inv_eq_of_mul_eq_one_right (hsq y)
-  calc a * c = (a * c)⁻¹ := (hinv _).symm
-    _ = c⁻¹ * a⁻¹ := mul_inv_rev a c
-    _ = c * a := by rw [hinv, hinv]
-
 section Induced
 
 variable {V : Type} [CommGroup V] [Finite V] {Y : Type} [Group Y] {ρ : Y →* MulAut V}
@@ -127,15 +113,7 @@ variable {V : Type} [CommGroup V] [Finite V] {Y : Type} [Group Y] {ρ : Y →* M
 theorem quasithinGenFitting_eq_self {Ω : Type*} [Group Ω] {X : Subgroup Ω}
     (hq : CFSG.IsQuasisimple ↥X) : quasithinGenFitting X = X :=
   le_antisymm (quasithinGenFitting_le X)
-    (le_sup_of_le_right (le_sSup ⟨le_rfl, IsSubnormal.refl X, B1Red.isQuasisimple_to_open hq⟩))
-
-omit [Finite V] in
-theorem sec_sq (hV : ∀ v : V, v ^ 2 = 1) (W U : Subgroup V) : ∀ v : Sec W U, v ^ 2 = 1 := by
-  intro v
-  induction v using QuotientGroup.induction_on with
-  | H w =>
-    rw [← QuotientGroup.mk_pow, show w ^ 2 = 1 from Subtype.ext (by simpa using hV w),
-      QuotientGroup.mk_one]
+    (le_sup_of_le_right (le_sSup ⟨le_rfl, IsSubnormal.refl X, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩))
 
 theorem b4Hyp_autSec (hUW : U < W) (hXW : ρ.range ≤ stabSub W) (hXU : ρ.range ≤ stabSub U)
     (hirr : ∀ J : Subgroup V, (∀ x ∈ ρ.range, ∀ w ∈ J, x w ∈ J) → U ≤ J → J ≤ W →
@@ -153,7 +131,7 @@ theorem commV_secHom_le {X : Subgroup (MulAut V)} (hXW : X ≤ stabSub W) (hXU :
     commV (Subgroup.zpowers (B5.secHom X hXW hXU g)) ≤
       ((commV (Subgroup.zpowers (g : MulAut V))).subgroupOf W).map
         (QuotientGroup.mk' (U.subgroupOf W)) := by
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   intro x hx v
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective v
@@ -162,7 +140,7 @@ theorem commV_secHom_le {X : Subgroup (MulAut V)} (hXW : X ≤ stabSub W) (hXU :
     rw [Subgroup.coe_zpow]
     exact zpow_mem (Subgroup.mem_zpowers _) k
   refine ⟨⟨((g ^ k : ↥X) : MulAut V) (w : V), (hXW (g ^ k).2 w).2 w.2⟩ * w⁻¹, ?_, rfl⟩
-  exact Subgroup.mem_subgroupOf.2 (G6.mem_commV_of_mem hmem (w : V))
+  exact Subgroup.mem_subgroupOf.2 (AGLEmbeddingD2.GN.mem_commV_gen' hmem (w : V))
 
 theorem qhatOf_autSec_le (hV : ∀ v : V, v ^ 2 = 1) (hXW : ρ.range ≤ stabSub W)
     (hXU : ρ.range ≤ stabSub U) (hfaith : ρ.range ⊓ centSec W U = ⊥) {b : Y} (hb2 : b ^ 2 = 1)
@@ -183,7 +161,7 @@ theorem qhatOf_autSec_le (hV : ∀ v : V, v ^ 2 = 1) (hXW : ρ.range ≤ stabSub
     have hk : g ∈ (B5.secHom X hXW hXU).ker := h
     rw [B5.ker_secHom_eq_bot X hXW hXU hfaith, Subgroup.mem_bot] at hk
     exact hb1 (congrArg Subtype.val hk)
-  have hV' := sec_sq hV W U
+  have hV' := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV W U
   set A := Subgroup.zpowers σ with hA
   have hcardA : Nat.card ↥A = 2 := by
     rw [hA, Nat.card_zpowers]

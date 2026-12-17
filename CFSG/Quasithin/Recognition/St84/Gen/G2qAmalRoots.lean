@@ -60,7 +60,6 @@ public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -115,14 +114,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -131,11 +125,10 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -188,9 +181,6 @@ theorem mem_borelGroup_iff {g : ModGL Tag.G2 K} :
   · rintro ⟨s, t, A, B, C, D, E, F, rfl⟩
     exact mul_mem (Subgroup.mem_sup_left (dT_mem_torusGroup s t))
       (Subgroup.mem_sup_right (g2N_mem_posUnipotent A B C D E F))
-
-theorem g2N_mem_borelGroup (A B C D E F : K) : g2N A B C D E F ∈ borelGroup Tag.G2 K :=
-  Subgroup.mem_sup_right (g2N_mem_posUnipotent A B C D E F)
 
 theorem dT_mem_borelGroup (s t : Kˣ) : dT s t ∈ borelGroup Tag.G2 K :=
   Subgroup.mem_sup_left (dT_mem_torusGroup s t)
@@ -304,9 +294,6 @@ private theorem eq_zero_of_mul_eq_self {u x : K} (hu : u ≠ 1) (h : u * x = x) 
   have h' : (u - 1) * x = 0 := by linear_combination h
   exact (mul_eq_zero.1 h').resolve_left (sub_ne_zero.2 hu)
 
-private theorem sq_ne_one_of_ne_one {u : K} (hu : u ≠ 1) : u ^ 2 ≠ 1 := fun h =>
-  hu (eq_one_of_mul_self_eq_one_two (by rw [← sq]; exact h))
-
 theorem g2N_eq_of_commute_dT_left {s : Kˣ} (hs : s ≠ 1) {A B C D E F : K}
     (h : dT s 1 * g2N A B C D E F = g2N A B C D E F * dT s 1) :
     g2N A B C D E F = X g2r A := by
@@ -352,7 +339,7 @@ theorem eq_one_of_commute_dT_of_ne_zero_top {s t : Kˣ} {A B C D E F : K} (hF : 
 theorem g2N_mem_of_forall_mem {S : Subgroup (ModGL Tag.G2 K)} {s₀ : K} (h0 : s₀ ≠ 0)
     (h1 : s₀ ≠ 1) (hr : ∀ c, X g2r c ∈ S) (ha : ∀ c, X g2a c ∈ S) (A B C D E F : K) :
     g2N A B C D E F ∈ S := by
-  have hs1 : s₀ + 1 ≠ 0 := fun h => h1 (by linear_combination h - two_eq_zero_K (K := K))
+  have hs1 : s₀ + 1 ≠ 0 := fun h => h1 (by linear_combination h - RankThree.GF2n.Smith81.seg_two (K := K))
   have hs : s₀ ^ 2 + s₀ ≠ 0 := by
     rw [show s₀ ^ 2 + s₀ = s₀ * (s₀ + 1) by ring]
     exact mul_ne_zero h0 hs1
@@ -418,7 +405,7 @@ theorem g2N_mem_of_forall_mem {S : Subgroup (ModGL Tag.G2 K)} {s₀ : K} (h0 : s
         simp only [g2N, pinnedX_zero, one_mul, mul_one]
       rw [e2, ← mul_assoc, g2N_mul_u, g2N_mul_v, pinnedX_v_eq_g2N, g2N_mul_c]
       refine g2N_eq_g2N rfl rfl ?_ ?_ rfl (by ring)
-      · linear_combination (x * s₀) * two_eq_zero_K (K := K)
+      · linear_combination (x * s₀) * RankThree.GF2n.Smith81.seg_two (K := K)
       · linear_combination hx
     have e' : X g2v z = g2N (0 : K) 0 (x * s₀) (x * s₀ ^ 2) 0 0 *
         g2N 0 0 (x * s₀) (x * s₀) 0 0 * (X g2c (x * s₀ * (x * s₀ ^ 2)))⁻¹ := by

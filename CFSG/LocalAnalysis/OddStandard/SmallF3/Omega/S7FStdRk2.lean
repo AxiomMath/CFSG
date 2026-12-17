@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFrontierFinal
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.S7FStdDefs
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -15,7 +16,7 @@ theorem asc82StandardInputRk2_holds : Asc82StandardInputRk2 := by
   intro G _ _ hs hK hn _ _ _ X hX hXF hrk
   have := hs
   have hnonab : ∃ a b : G, a * b ≠ b * a :=
-    s7f_nonab_of_quasisimple (s7f_isQuasisimple_of_inFStar hXF)
+    s7f_nonab_of_quasisimple (inFStar_isQuasisimple hXF)
   have hrk' : 2 ≤ CFSG.Open.pRank 2 (centralizer (X : Set G)) := by
     rwa [← CFSG.SectionRank.pRank_coe_eq_openPRank]
   exfalso

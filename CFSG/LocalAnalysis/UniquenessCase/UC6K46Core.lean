@@ -81,7 +81,7 @@ theorem pPrimeCore_three_le_center (hSz : KSz) (hK : CFSG.Open.IsKGroup G) (ρ :
     rw [← hk]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRH).toEquiv
   have hle : ((⁅H, D⁆ : Subgroup G).subgroupOf H) ≤ CFSG.pCore 2 H :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hnormR hpR
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnormR hpR
   have hbot : ⁅H, D⁆ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

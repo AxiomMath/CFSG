@@ -16,18 +16,9 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (subfieldSpHom)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem eq_of_spEnd_eq {g h : StatedSp r K} (hgh : ∀ y, spEnd g y = spEnd h y) : g = h :=
-  spLin_injective (Units.ext (LinearMap.ext hgh))
-
-theorem spEnd_fieldSp (τ : K ≃+* K) (g : StatedSp r K) (z : Fin r ⊕ Fin r → K) :
-    spEnd (fieldSp r K τ g) (τ ∘ z) = τ ∘ spEnd g z := by
-  rw [spEnd_apply, spEnd_apply, coe_fieldSp]
-  ext i
-  exact (RingHom.map_mulVec (τ : K →+* K) _ z i).symm
-
 theorem fieldSp_spTransvection (τ : K ≃+* K) {u : Fin r ⊕ Fin r → K} (hu : ∀ i, τ (u i) = u i)
     (t : K) : fieldSp r K τ (spTransvection u t) = spTransvection u (τ t) := by
-  refine eq_of_spEnd_eq fun y => ?_
+  refine LocalAnalysis.WeakClosure81.borel86_spn_ext fun y => ?_
   have hτu : τ ∘ u = u := funext hu
   obtain ⟨z, rfl⟩ : ∃ z, τ ∘ z = y := ⟨fun i => τ.symm (y i), by ext i; simp⟩
   rw [spEnd_fieldSp, spEnd_spTransvection, spEnd_spTransvection]
@@ -45,14 +36,10 @@ theorem spEnd_conjSp_mulVec (A : gsp r K) (g : StatedSp r K) (w : Fin r ⊕ Fin 
     Matrix.mulVec_mulVec, Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
 
 
-theorem exists_smul_spEnd_of_proj_eq_one {g : StatedSp r K} (hg : proj r K g = 1) :
-    ∃ c : K, ∀ v, spEnd g v = c • v :=
-  CFSG.RankThree.PartOne.KCSymplectic.exists_smul_of_proj_eq_one hg
-
 theorem exists_smul_spEnd_of_proj_eq {x y : StatedSp r K} (h : proj r K x = proj r K y) :
     ∃ c : K, ∀ v, spEnd x v = c • spEnd y v := by
   have h1 : proj r K (y⁻¹ * x) = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
-  obtain ⟨c, hc⟩ := exists_smul_spEnd_of_proj_eq_one h1
+  obtain ⟨c, hc⟩ := KCSymplectic.exists_smul_of_proj_eq_one h1
   refine ⟨c, fun v => ?_⟩
   have h2 : x = y * (y⁻¹ * x) := by rw [mul_inv_cancel_left]
   rw [h2, spEnd_mul, mul_apply_eq_comp, hc, map_smul]

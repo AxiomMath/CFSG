@@ -12,19 +12,6 @@ namespace CFSG.Quasithin.C124.YL.H6
 open Matrix CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.C124.YL.A6
 open scoped MatrixGroups
 
-theorem isSylowTwoOf_of_card {G : Type*} [Group G] [Finite G] {A B : Subgroup G} (hAB : A ≤ B)
-    {a m : ℕ} (ha : Nat.card A = 2 ^ a) (hb : Nat.card B = 2 ^ a * m) (hm : ¬ 2 ∣ m) :
-    IsSylowTwoOf A B := by
-  refine ⟨hAB, IsPGroup.of_card ha, ?_⟩
-  have h := Subgroup.index_mul_card (A.subgroupOf B)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAB).toEquiv, ha, hb] at h
-  have hpos : 0 < 2 ^ a := by positivity
-  have : (A.subgroupOf B).index = m := by
-    have h' : (A.subgroupOf B).index * 2 ^ a = m * 2 ^ a := by rw [h, mul_comm]
-    exact Nat.eq_of_mul_eq_mul_right hpos h'
-  rw [this]
-  exact hm
-
 namespace HatCtx
 
 variable {W : Type*} [CommGroup W] [Finite W] {K : Type} [Field K] [Finite K]

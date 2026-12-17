@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,13 +33,6 @@ theorem sec128_layer_map_le {Y : Type*} [Group Y] (Z : Subgroup Y) (hZ : Z.IsSub
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (K.equivMapOfInjective Z.subtype Z.subtype_injective) hK.1
 
-theorem sec128_A5_noncomm : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : IsMulCommutative ↥(alternatingGroup (Fin 5)) := ⟨⟨fun a b => h a b⟩⟩
-  rw [alternatingGroup.isMulCommutative_iff_card_le_three] at hc
-  simp at hc
-
 theorem sec128_layer_top
     (Z : Type*) [Group Z] (e : Z ≃* (↥(alternatingGroup (Fin 5)) × ↥(alternatingGroup (Fin 5)))) :
     CFSG.layer Z = ⊤ := by
@@ -47,7 +42,7 @@ theorem sec128_layer_top
   have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
     alternatingGroup.isSimpleGroup (by simp)
   exact CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Fin 2)
-    (S := fun _ => ↥(alternatingGroup (Fin 5))) (fun _ => sec128_A5_noncomm) (e.trans eP.symm)
+    (S := fun _ => ↥(alternatingGroup (Fin 5))) (fun _ => RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian) (e.trans eP.symm)
 
 theorem sec128_layer_eq {Y : Type} [Group Y] [Finite Y] (Z : Subgroup Y) [Z.Normal]
     (hZ : Nonempty (↥Z ≃* (↥(alternatingGroup (Fin 5)) × ↥(alternatingGroup (Fin 5)))))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Models
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -24,12 +25,6 @@ theorem two_eq_zero_iff_ringChar_eq_two {K : Type} [Field K] (hq : (ringChar K).
     (2 : K) = 0 ↔ ringChar K = 2 := by
   rw [show (2 : K) = ((2 : ℕ) : K) by norm_num, ringChar.spec,
     Nat.prime_dvd_prime_iff_eq hq Nat.prime_two]
-
-theorem two_ne_zero_of_charP {K : Type} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p]
-    (hp : p ≠ 2) : (2 : K) ≠ 0 := by
-  have hq : (ringChar K).Prime := by rw [ringChar.eq K p]; exact Fact.out
-  rw [Ne, two_eq_zero_iff_ringChar_eq_two hq, ringChar.eq K p]
-  exact hp
 
 section Odd
 
@@ -72,7 +67,7 @@ theorem isSimpleGroup_statedProj_statedOmega_quadOdd_of_two_ne_zero (h2 : (2 : K
 
 theorem isSimpleGroup_statedProj_statedOmega_quadOdd (p : ℕ) [Fact p.Prime] [CharP K p]
     (hp : p ≠ 2) (hn : 3 ≤ n) : IsSimpleGroup (StatedProj (StatedOmega (StatedQuadOdd n K))) :=
-  isSimpleGroup_statedProj_statedOmega_quadOdd_of_two_ne_zero (two_ne_zero_of_charP p hp) hn
+  isSimpleGroup_statedProj_statedOmega_quadOdd_of_two_ne_zero (sl2c_two_ne_zero_of_ne_two p hp) hn
 
 end Odd
 
@@ -223,3 +218,89 @@ theorem isSimpleGroup_of_statedClassicalModel_orthogonal_two (G : Type) [Group G
   · exact isSimpleGroup_of_statedClassicalModel_POmegaMinus G n 2 f h
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Matrix
+open CFSG.Open
+open CFSG.ClassicalGroups.Orthogonal
+open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus nondegenerate_polarBilin_quadMinus_of_finite)
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem s16g_card_dvd_orthogonal {m : ℕ} {b c : K}
+    {F : Subgroup (GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K)}
+    (hFQ : ∀ x ∈ F, ∀ v : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K,
+      StatedQuadMinus m K b c ((x : Matrix _ _ K) *ᵥ v) = StatedQuadMinus m K b c v) :
+    Nat.card F ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus m K b c)) := by
+  have hQ : ⇑(quadMinus m K b c) = StatedQuadMinus m K b c := coe_quadMinus m K b c
+  have hle : F.map (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).toMonoidHom ≤
+      TauCeti.QuadraticMap.orthogonalGroup (quadMinus m K b c) := by
+    rintro _ ⟨x, hx, rfl⟩
+    refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
+    rw [MulEquiv.coe_toMonoidHom, toLinEquiv_apply, hQ]
+    exact hFQ x hx v
+  have h := Subgroup.card_dvd_of_le hle
+  rwa [Subgroup.card_map_of_injective
+    (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).injective] at h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+open Matrix
+open scoped commutatorElement
+open CFSG.Open
+open CFSG.LieType.Universal.Spin (quadMinus quadMinus_apply coe_quadMinus)
+open CFSG.ClassicalGroups.Orthogonal (reflect reflect_conj regular_quadMinus toLinEquiv toLinEquiv_apply statedOmega_eq_comap)
+
+public theorem k328r3c_mem_orth {F : Type} [Field F] (b c : F)
+    {g : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F} (hg : g ∈ StatedOmega (StatedQuadMinus 4 F b c)) :
+    toLinEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F g ∈
+      TauCeti.QuadraticMap.orthogonalGroup (quadMinus 4 F b c) := by
+  rw [statedOmega_eq_comap (coe_quadMinus 4 F b c), Subgroup.mem_comap] at hg
+  refine (Subgroup.commutator_le.2 fun x hx y hy => ?_) hg
+  rw [commutatorElement_def]
+  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+
+namespace CFSG.RankThree.GF2n.Stroth80.S715L
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalGroups.Orthogonal
+open CFSG.LieType.Universal.Spin
+open QuadraticMap
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3T.quadPlus_mulVec_of_mem_statedOmega {g : GL (Fin 4 ⊕ Fin 4) K}
+    (hg : g ∈ StatedOmega (StatedQuadPlus 4 K)) (v : Fin 4 ⊕ Fin 4 → K) :
+    quadPlus 4 K ((g : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ v) = quadPlus 4 K v := by
+  rw [statedOmega_eq_comap (coe_quadPlus 4 K), Subgroup.mem_comap] at hg
+  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K),
+      TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K)⁆ ≤
+        TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
+    Subgroup.commutator_le.mpr fun a ha b hb => by
+      rw [commutatorElement_def]
+      exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
+        (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
+  have := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hle hg) v
+  rwa [MulEquiv.coe_toMonoidHom, toLinEquiv_apply] at this
+
+end CFSG.RankThree.GF2n.Stroth80.S715L
+
+namespace CFSG.AGLEmbedding.TrialityTwo
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.Spin
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {K : Type} [Field K]
+
+public theorem toLinEquiv_mem_orthogonalGroup (g : StatedOmega (StatedQuadPlus 4 K)) :
+    CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 4 ⊕ Fin 4) K g.val ∈
+      TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) := by
+  have hg := (CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap (coe_quadPlus 4 K)).le g.2
+  exact Subgroup.commutator_le_self _ (Subgroup.mem_comap.mp hg)
+
+end CFSG.AGLEmbedding.TrialityTwo

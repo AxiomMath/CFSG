@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32A767n
 public import CFSG.Quasithin.H13.L32A767j
 public import CFSG.Quasithin.H13.L32A767m
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -96,7 +98,7 @@ theorem normalizer_le_of_relIndex_le_two (h : Hyp147 G T L V) (hMod : StmtL32NMo
     (hidx : P.relIndex (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) ≤ 2) :
     (dK T V ⊔ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) ⊓ Subgroup.normalizer (P : Set G) ≤
       Subgroup.normalizer (L : Set G) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have h672 := (lemma14_7_67_one_two_five h h1222 h1332 h1334 h63 hF).2.1
   set R := pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) with hR
   set X := dK T V ⊔ R with hX
@@ -133,7 +135,7 @@ theorem normalizer_le_of_relIndex_le_two (h : Hyp147 G T L V) (hMod : StmtL32NMo
       _ = y * (c * (y⁻¹ * o * y)) * y⁻¹ := by rw [this]
       _ = y * c * y⁻¹ * o := by group
   have hYV : Y ≤ Subgroup.normalizer (VY : Set G) := fun y hy =>
-    mem_normalizer_inf_of_mem (hXE hy.1) (hYC hy)
+    mem_normalizer_inf_of (hXE hy.1) (hYC hy)
   have hOV : pCoreOf 2 Y ≤ Subgroup.centralizer (VY : Set G) := by
     intro o ho
     rw [Subgroup.mem_centralizer_iff]
@@ -149,7 +151,7 @@ theorem normalizer_le_of_relIndex_le_two (h : Hyp147 G T L V) (hMod : StmtL32NMo
       inf_hz_le_R1 h hMod h63 ⟨hx.1.1, Subgroup.centralizer_le hV1VY hx.2⟩
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun y hy => ?_)
       ((pCoreOf_isPGroup 2 _).to_le hle)
-    refine mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy) ?_
+    refine mem_normalizer_inf_of (Subgroup.le_normalizer hy) ?_
     refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro v hv
@@ -176,7 +178,7 @@ theorem eq_one_of_normalizes (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
     (hRP : pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ≤ Subgroup.normalizer (P : Set G))
     (hidx : P.relIndex (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) ≤ 2) {y : G} (hyD : y ∈ dK T V)
     (hyP : y ∈ Subgroup.normalizer (P : Set G)) (hodd : Odd (orderOf y)) : y = 1 :=
-  eq_one_of_mem_dK_of_odd h hMod h63 (stmt13_3_2_two_of h1332) hyD
+  eq_one_of_mem_dK_of_odd h hMod h63 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hyD
     (normalizer_le_of_relIndex_le_two h hMod h63 h1222 h1332 h1334 hF hPR hRP hidx
       ⟨Subgroup.mem_sup_left hyD, hyP⟩) hodd
 

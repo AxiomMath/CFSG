@@ -8,10 +8,6 @@ namespace CFSG.Blueprint.Chevalley
 
 variable {τ : Tag} {R : Type*} [CommRing R]
 
-theorem rootVec_eq_basisVec_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
 theorem xOp_apply_hVec (i j : Fin τ.rank) (c : R) :
     xOp τ R i c (hVec τ R j) =
       hVec τ R j + (((τ.cartan j i).natAbs : R) * c) • rootVec τ R (Pi.single i 1) := by

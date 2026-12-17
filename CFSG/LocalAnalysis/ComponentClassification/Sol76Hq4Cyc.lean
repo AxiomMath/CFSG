@@ -1,32 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
 namespace CFSG.ComponentClassification.Sol76T13.Hq4
 
 open Subgroup
-
-theorem eq_of_involution_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx2 : x * x = 1) (hy2 : y * y = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have := Fintype.ofFinite C
-  by_contra hne
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [pow_two]; exact hx2
-    · rw [pow_two]; exact hy2
-  have h3 : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm hx1, Ne.symm hy1]),
-      Finset.card_pair hne]
-  have := Finset.card_le_card hsub
-  omega
 
 theorem mem_map_of_involution {M G : Type*} [Group M] [Finite M] [Group G] (h : M →* G)
     {C : Subgroup M} (h2 : ∀ m : M, (∃ k : ℕ, m ^ (2 ^ k) = 1) → m ∈ C) {z : G}
@@ -49,9 +30,9 @@ theorem eq_of_involution_of_le_cyclic {M G : Type*} [Group M] [Finite M] [Group 
     have : IsCyclic ↥C := hC
     exact isCyclic_of_surjective (h.subgroupMap C) (MonoidHom.subgroupMap_surjective h C)
   have : Finite ↥(C.map h) := Finite.of_surjective _ (MonoidHom.subgroupMap_surjective h C)
-  have e := eq_of_involution_of_isCyclic
-    (x := (⟨x, mem_map_of_involution h h2 hx hx2⟩ : ↥(C.map h)))
-    (y := ⟨y, mem_map_of_involution h h2 hy hy2⟩) (Subtype.ext hx2) (Subtype.ext hy2)
+  have e := eq_of_mul_self_eq_one_of_isCyclic
+    (a := (⟨x, mem_map_of_involution h h2 hx hx2⟩ : ↥(C.map h)))
+    (b := ⟨y, mem_map_of_involution h h2 hy hy2⟩) (Subtype.ext hx2) (Subtype.ext hy2)
     (fun e => hx1 (congrArg Subtype.val e)) (fun e => hy1 (congrArg Subtype.val e))
   exact congrArg Subtype.val e
 

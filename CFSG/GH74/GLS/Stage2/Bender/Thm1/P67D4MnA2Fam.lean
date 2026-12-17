@@ -68,9 +68,9 @@ theorem exists_smul_d4LongA2 :
       v • (Pi.single 0 1 : Fin TwistTag.D4.tag.rank → ℤ) = d4LongVec 0 1 ∧
       v • (Pi.single 2 1 : Fin TwistTag.D4.tag.rank → ℤ) = d4LongVec 1 1 := by
   refine ⟨(coxeterSystem TwistTag.D4.tag).wordProd [0, 2, 1, 3], ?_, ?_⟩
-  · rw [wordProd_smul]
+  · rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact d4LongA2_wordValues.1
-  · rw [wordProd_smul]
+  · rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact d4LongA2_wordValues.2
 
 theorem d4Q_a2_family {ℓ f : ℕ} [Fact ℓ.Prime] {L : Type} [Field L] [CharP L ℓ] [IsAlgClosed L]

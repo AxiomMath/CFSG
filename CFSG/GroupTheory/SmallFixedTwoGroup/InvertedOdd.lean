@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergBSInvolutoryInvertedCount
 public import CFSG.GroupTheory.SmallFixedTwoGroup.InvertedBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

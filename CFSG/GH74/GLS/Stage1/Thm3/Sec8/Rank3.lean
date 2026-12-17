@@ -57,12 +57,6 @@ theorem g2TermType_of_rank3 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.
 
 end Setup8
 
-theorem std4_swap {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
-    (h : Std4 G z S K₁ K₂) : Std4 G z S K₂ K₁ :=
-  { h with
-    comps := by rw [h.comps]; exact Set.pair_comm K₁ K₂
-    ne := h.ne.symm }
-
 theorem fused8_of_std4 (h41 : Prop4_1) (h61 : Prop6_1) (h66 : Prop6_6) {G : Type} [Group G] [Finite G]
     {z : G} {S K₁ K₂ : Subgroup G} (hstd : Std4 G z S K₁ K₂)
     (hfus : ∃ u ∈ Pz S z, IsConj z u ∧ u ≠ z) (hord₁ : Nat.card ↥(Pof S K₂) ≤ Nat.card ↥(Pof S K₁))
@@ -106,6 +100,6 @@ theorem prop_8_1_rank3 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_rec
     exact hs.g2TermType_of_rank3 hII hq hrec h31 hSyl hC1 hrank
   rcases labelling_exists S K₁ K₂ with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact key K₁ K₂ (fused8_of_std4 h41 h61 h66 hstd hfus h1 h2)
-  · exact key K₂ K₁ (fused8_of_std4 h41 h61 h66 (std4_swap hstd) hfus h1 h2)
+  · exact key K₂ K₁ (fused8_of_std4 h41 h61 h66 (Std4.swap hstd) hfus h1 h2)
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec8

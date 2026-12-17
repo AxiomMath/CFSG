@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.Dichotomy
 public import CFSG.CGT.PushingUpLit.SolKNA.FinalCase
 import CFSG.CGT.PushingUpLit.SolKNA.BranchC3
 import CFSG.Dihedral.DisconnectedInvolutionGraph.InvolutionRootSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -18,20 +20,9 @@ open CFSG.Open (IsElemAbelian)
 open CFSG.Assembly (pCoreOf)
 open CFSG.ComponentClassification.AS76b (oUpperTwoPrime)
 open CFSG.ComponentClassification.AschbacherTightEmbedding (TightlyEmbedded rightConjugate)
-open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix (tightlyEmbedded_subgroupOf_iff)
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {c x : G} (hc : c * c = 1) (hx : x ∈ Subgroup.zpowers c) :
-    x = 1 ∨ x = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hc2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hc
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul, hc2, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul, hc2, one_zpow, one_mul]
 
 structure QuatInv (R : Subgroup G) (c : G) : Prop where
   mem : c ∈ R
@@ -62,7 +53,7 @@ theorem conj_c {m : G} (hm : m ∈ Subgroup.normalizer (R : Set G)) : m * c * m�
     have := Subgroup.mem_map_of_mem (MulAut.conj m).toMonoidHom hc
     rw [h1, Q.comm] at this
     simpa [MulAut.conj_apply] using this
-  rcases eq_one_or_eq_of_mem_zpowers Q.sq h2 with h3 | h3
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self Q.sq h2 with h3 | h3
   · exfalso
     apply Q.ne
     calc c = m⁻¹ * (m * c * m⁻¹) * m := by group
@@ -196,7 +187,7 @@ theorem exists_mem_not_conj_zCenter {X : Subgroup G} (h : G)
     by_contra hy'
     exact hcon ⟨y, hy, hy'⟩
   have := Subgroup.card_le_of_le hle
-  rw [RankThree.GF2n.card_conjSubgroup] at this
+  rw [Stroth80.natCard_conjSubgroup] at this
   omega
 
 theorem P_of_normalizes {h : G} (hBN : conjSubgroup h R ≤ Subgroup.normalizer (R : Set G))
@@ -226,7 +217,7 @@ theorem sq_of_normalizes (Q : QuatInv R c) {h : G}
     ∃ y ∈ conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G), y * y = h * c * h⁻¹ := by
   have hcard : Nat.card ↥(zCenter R) <
       Nat.card ↥(conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) := by
-    rw [inf_of_le_left hBN, RankThree.GF2n.card_conjSubgroup, Q.card_R]
+    rw [inf_of_le_left hBN, Stroth80.natCard_conjSubgroup, Q.card_R]
     have := Q.card
     omega
   obtain ⟨y, hy, hyZ⟩ := exists_mem_not_conj_zCenter h hcard
@@ -238,7 +229,7 @@ theorem sq_of_halved (Q : QuatInv R c) {h : G}
   have h1 := Subgroup.relIndex_mul_card (conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G))
     (conjSubgroup h R)
   rw [hTidx, inf_of_le_left (inf_le_left : conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G) ≤
-    conjSubgroup h R), RankThree.GF2n.card_conjSubgroup, Q.card_R] at h1
+    conjSubgroup h R), Stroth80.natCard_conjSubgroup, Q.card_R] at h1
   have hcard : Nat.card ↥(zCenter R) <
       Nat.card ↥(conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) := by
     have := Q.card
@@ -271,16 +262,16 @@ theorem commute_of_le_normalizer (hR2 : IsPGroup 2 R) (hTI : IsTI R) {h : G}
     rw [hn]
     exact Nat.even_pow.mpr ⟨even_two, hn0⟩
   have hte : TightlyEmbedded ((conjSubgroup h R).subgroupOf (R ⊔ conjSubgroup h R)) := by
-    refine (tightlyEmbedded_subgroupOf_iff le_sup_right).mpr ⟨heven, fun g _ hgN => ?_⟩
+    refine (StandardSubgroupAPI.tightlyEmbedded_subgroupOf_iff le_sup_right).mpr ⟨heven, fun g _ hgN => ?_⟩
     have hne : conjSubgroup g⁻¹ (conjSubgroup h R) ≠ conjSubgroup h R := fun heq =>
-      hgN (by simpa using Subgroup.inv_mem _ (conjSubgroup_eq_self_iff.mp heq))
+      hgN (by simpa using Subgroup.inv_mem _ (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq))
     have hbot : conjSubgroup h R ⊓ rightConjugate (conjSubgroup h R) g = ⊥ :=
       inf_conjSubgroup_eq_bot_of_isTI hTIB hne
     rw [hbot, Subgroup.card_bot]
     exact odd_one
   have hcomm := CFSG.ComponentClassification.Asc76X.asc76Lemma23 G (R ⊔ conjSubgroup h R)
     (conjSubgroup h R) R hS2 le_sup_right hte le_sup_left hBN
-    (by rw [RankThree.GF2n.card_conjSubgroup]) hinf
+    (by rw [Stroth80.natCard_conjSubgroup]) hinf
   intro a ha b hb
   have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm hb
   exact Subgroup.mem_centralizer_iff.mp this a ha
@@ -308,13 +299,13 @@ theorem pair_halved (B : Branches G) (S : STSetting G R) (hR2 : IsPGroup 2 R)
     hB2.to_le inf_le_left
   have hhR : conjSubgroup h R ≠ R := fun heq => hBN (by rw [heq]; exact Subgroup.le_normalizer)
   have hgN : h⁻¹ ∉ Subgroup.normalizer (R : Set G) := fun hmem =>
-    hhR (conjSubgroup_eq_self_iff.mpr (by simpa using Subgroup.inv_mem _ hmem))
+    hhR (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (by simpa using Subgroup.inv_mem _ hmem))
   have hTlt : Nat.card ↥(conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) < Nat.card ↥R := by
     by_contra hge
     rw [not_lt] at hge
     have hBle : Nat.card ↥(conjSubgroup h R) ≤
         Nat.card ↥(conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) := by
-      rw [RankThree.GF2n.card_conjSubgroup]
+      rw [Stroth80.natCard_conjSubgroup]
       exact hge
     exact hBN ((Subgroup.eq_of_le_of_card_ge inf_le_left hBle) ▸ inf_le_right)
   have cfgB : NAConfig G R R (conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) h⁻¹ :=
@@ -345,7 +336,7 @@ theorem pair_halved (B : Branches G) (S : STSetting G R) (hR2 : IsPGroup 2 R)
   · have h1 := Subgroup.relIndex_mul_card
       (conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) (conjSubgroup h R)
     rw [inf_of_le_left (inf_le_left : conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G) ≤
-      conjSubgroup h R), RankThree.GF2n.card_conjSubgroup, ← hcardR, hcard] at h1
+      conjSubgroup h R), Stroth80.natCard_conjSubgroup, ← hcardR, hcard] at h1
     have hpos : 0 < Nat.card ↥(conjSubgroup h R ⊓ Subgroup.normalizer (R : Set G)) :=
       Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h1, mul_comm])
@@ -358,7 +349,7 @@ theorem finalCase_of (B : Branches G) (S : STSetting G R) (hR2 : IsPGroup 2 R)
     (hncomm : ¬ IsCommSubgroup R) (hrk : 2 ≤ CFSG.Open.pRank 2 R) {c : G} (Q : QuatInv R c) :
     FinalCase G R c := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hRpc : R ≤ pCoreOf 2 R := le_pCoreOf_of_normal le_rfl hR2 Subgroup.le_normalizer
+  have hRpc : R ≤ pCoreOf 2 R := Quasithin.RonanE42.Gen.le_pCoreOf_of_normal le_rfl hR2 Subgroup.le_normalizer
   have hTI : IsTI R := isTI_of_normal_le_pCoreOf S.tight hRpc le_rfl
   exact
     { simple := S.simple

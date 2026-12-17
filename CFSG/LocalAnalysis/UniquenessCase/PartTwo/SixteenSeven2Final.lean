@@ -216,32 +216,9 @@ theorem s16c167_two_lt_card_of_mem_irrSet {W : Type*} [CommGroup W] [Finite W]
   exact (lt_irrefl I) hlt
 
 omit [Finite G] in
-private theorem mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil ⊥ V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
-
-omit [Finite G] in
-theorem s16c167_card_imgTil_bot {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hU : U ≤ V) :
-    Nat.card ↥(imgTil ⊥ V hV U) = Nat.card ↥U := by
-  have hinj := mkTil_bot_injective hV
-  unfold imgTil
-  rw [Subgroup.card_map_of_injective hinj]
-  change Nat.card ↥(U.subgroupOf V) = Nat.card ↥U
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hU).toEquiv
-
-omit [Finite G] in
 theorem s16c167_imgTil_inf_bot {V U U' : Subgroup G} (hV : IsElemAbelian 2 V) :
     imgTil ⊥ V hV (U ⊓ U') = imgTil ⊥ V hV U ⊓ imgTil ⊥ V hV U' := by
-  have hinj := mkTil_bot_injective hV
+  have hinj := s16c167_mkTil_bot_injective hV
   have hsub : intSub V hV (U ⊓ U') = intSub V hV U ⊓ intSub V hV U' := by
     simp only [intSub, Subgroup.subgroupOf]
     exact Subgroup.comap_inf U U' V.subtype

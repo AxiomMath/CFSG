@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamL43Aux
+public import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField
 
 public section
 
@@ -12,16 +13,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open CFSG.LieType.Multipliers.U43 (F9)
 open scoped commutatorElement
 
-theorem hudF9 : UnitaryFieldData 3 1 F9 :=
-  ⟨Nat.prime_three, le_rfl, by rw [Nat.card_eq_fintype_card, F9.card_eq]; norm_num⟩
-
-abbrev PU43 : Type := primeFormP hudF9 ((1 : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9)
+abbrev PU43 : Type := primeFormP ComponentClassification.HarrisLit.P1.U43.unitaryFieldData ((1 : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9)
 
 theorem aut_odd_inner_u43 (τ : MulAut PU43) (hτ : Odd (orderOf τ)) :
     τ ∈ (MulAut.conj : PU43 →* MulAut PU43).range := by
   have hn : 3 ≤ 4 := by norm_num
   have hq : ¬(4 = 3 ∧ 3 ^ 1 = 2) := by decide
-  have hout := (unitary_full_diagonal_outer_order hudF9 hn hq).2.2.2.1
+  have hout := (unitary_full_diagonal_outer_order ComponentClassification.HarrisLit.P1.U43.unitaryFieldData hn hq).2.2.2.1
   have hfin : Finite (MulAut PU43) :=
     Finite.of_injective (fun f : MulAut PU43 => (f : PU43 → PU43)) DFunLike.coe_injective
   have h8 : Nat.card (Outer PU43) = 8 := by
@@ -62,15 +60,15 @@ theorem lem711_u43_aux
       ∃ g, α g = g ∧ Even (orderOf (zS * (g * zS * g⁻¹)))) :
     Lem711Empty (fun X _ => LieModel X .PSU 4 3 1) := by
   intro X _ _ L K x y h hL
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hL
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hst
   have : Fintype F := Fintype.ofFinite F
   have hFF9 : Fintype.card F = Fintype.card F9 := by
     rw [← Nat.card_eq_fintype_card, hF, F9.card_eq]; norm_num
   let ι : F ≃+* F9 := FiniteField.ringEquivOfCardEq hFF9
   let e2 := e.trans (CFSG.Fischer.Classification.Recognition.statedProjSUEquiv ι 4 (3 ^ 1))
-  obtain ⟨eT⟩ := nonempty_primeFormP_mulEquiv hudF9 (isPrimeFormGram_one (n := 4) (K := F9))
-  let eP : ↥L ≃* PU43 := (e2.trans (unitaryPSUEquiv hudF9 (by norm_num)).symm).trans eT.symm
+  obtain ⟨eT⟩ := nonempty_primeFormP_mulEquiv ComponentClassification.HarrisLit.P1.U43.unitaryFieldData (isPrimeFormGram_one (n := 4) (K := F9))
+  let eP : ↥L ≃* PU43 := (e2.trans (unitaryPSUEquiv ComponentClassification.HarrisLit.P1.U43.unitaryFieldData (by norm_num)).symm).trans eT.symm
   have hLn := h.normal
   have hZP : center PU43 = ⊥ := by
     rw [← Subgroup.map_center_eq eP, h.center_L_eq_bot, Subgroup.map_bot]
@@ -79,7 +77,7 @@ theorem lem711_u43_aux
   obtain ⟨E, _, _, hE9, ⟨eK⟩⟩ := hrowS h hL
   obtain ⟨w, hwO, h5w⟩ := lem711_l43_five h hE9 eK
   have hP : ¬ 25 ∣ Nat.card PU43 := by
-    have hst' := CFSG.GH74.Generic.stated_of_lieModel_PSU hL
+    have hst' := Generic.BProg.B2.T4.T4OutCore.stated_PSU hL
     obtain ⟨h1, -⟩ := unitary_model_outer_two_part_bound ↥L 4 3 1 hst'
     have hcard : Nat.card ↥L = 3265920 := by
       have h2 : (Nat.card ↥L : ℤ) = 3265920 := by
@@ -96,7 +94,7 @@ theorem lem711_u43_aux
   have hyy : y * y = 1 := by
     have := pow_orderOf_eq_one y
     rwa [h.hy, pow_two] at this
-  have hwy : w ∈ centralizer ({y} : Set X) := (TwoThin.pPrimeCoreOf_le _) hwO
+  have hwy : w ∈ centralizer ({y} : Set X) := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _) hwO
   set z0 : X := w ^ (orderOf w / 5) with hz0
   have hz0O : z0 ∈ O := pow_mem hwO _
   have hz0ord : orderOf z0 = 5 := orderOf_pow_orderOf_div (orderOf_pos w).ne' h5w
@@ -181,7 +179,7 @@ theorem lem711_u43_aux
   have hb₁O : ((gL : ↥L) : X) * ((eP.symm (ζ ^ i) : ↥L) : X) * ((gL : ↥L) : X)⁻¹ ∈ O :=
     TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (Subgroup.le_normalizer hgC) ha₁O
   have hprodO := O.mul_mem ha₁O hb₁O
-  have hodd := odd_orderOf_of_mem_pPrimeCoreOf hprodO
+  have hodd := LU.Local.odd_orderOf_pPrimeCoreOf hprodO
   have hζi : ζ ^ i = s⁻¹ * zS * s := by
     rw [← hs]; group
   have hprod : ((eP.symm (ζ ^ i) : ↥L) : X) * (((gL : ↥L) : X) * ((eP.symm (ζ ^ i) : ↥L) : X) * ((gL : ↥L) : X)⁻¹) =

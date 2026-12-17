@@ -2,6 +2,10 @@ module
 
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -10,9 +14,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open Module
 open CFSG.LocalAnalysis.GLTheoremA.S172A.GL (fixSp comSp glue glue_apply_left glue_apply_right
-  exists_decomp glue_mul glue_one isCompl_fixSp_comSp quad_of_mem_comSp e_mem_comSp
-  eq_zero_of_mem_comSp_fixed inv_apply_of_fix add_self_V neg_V sub_V mem_fixSp mem_comSp
-  cent_fix cent_com)
+  glue_mul glue_one isCompl_fixSp_comSp quad_of_mem_comSp e_mem_comSp eq_zero_of_mem_comSp_fixed
+  inv_apply_of_fix mem_fixSp mem_comSp cent_fix cent_com)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
@@ -69,22 +72,6 @@ private theorem frame_mul_comm {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
         · show (x a) ((x b) w) = (x b) ((x a) w)
           simp only [hoff b k (Ne.symm hbk) w hw, hoff a k (Ne.symm hak) w hw]
 
-private theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {E : Subgroup G} {s : G}
-    (hs : s * s = 1) (h : ∀ y ∈ E, s * y * s⁻¹ ∈ E) :
-    s ∈ Subgroup.normalizer (E : Set G) := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_left hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h y
-  · intro hy
-    have hz := h (s * y * s⁻¹) hy
-    have heq : s * (s * y * s⁻¹) * s⁻¹ = y := by
-      rw [hsinv]
-      calc s * (s * y * s) * s = (s * s) * y * (s * s) := by group
-        _ = y := by simp [hs]
-    rwa [heq] at hz
-
 private theorem conj_mem_iSup_zpowers {G : Type*} [Group G] {ι : Type*} (x : ι → G) {s : G}
     (h : ∀ i, s * x i * s⁻¹ ∈ ⨆ i, Subgroup.zpowers (x i)) :
     ∀ y ∈ ⨆ i, Subgroup.zpowers (x i), s * y * s⁻¹ ∈ ⨆ i, Subgroup.zpowers (x i) := by
@@ -104,7 +91,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 private theorem ds_surj_on_comSp {g : V ≃ₗ[ZMod 2] V} (hg3 : g ^ 3 = 1) {a : V}
     (ha : a ∈ comSp g) : ∃ u ∈ comSp g, g u - u = a := by
   obtain ⟨w, hw⟩ := mem_comSp.mp ha
-  obtain ⟨u, u', rfl⟩ := exists_decomp (isCompl_fixSp_comSp hg3).symm w
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue (isCompl_fixSp_comSp hg3).symm w
   refine ⟨u, u.2, ?_⟩
   rw [← hw, map_add, mem_fixSp.1 u'.2]
   abel
@@ -245,7 +232,7 @@ theorem lin_two_frame_inv {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
       exact h1
     apply LinearEquiv.ext
     intro y
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc y
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc y
     have hgl : glue hc g (x j (u:V)) = (g (eQ u) : V) :=
       glue_apply_left hc g (eQ u)
     have hgu : glue hc g (u:V) = (g u : V) := glue_apply_left hc g u
@@ -261,7 +248,7 @@ theorem lin_two_frame_inv {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     have hcomm_k : x k * x j = x j * x k := frame_mul_comm hFc k j
     apply LinearEquiv.ext
     intro y
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc y
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc y
     have huP : (u:V) ∈ P j := by rw [← hcom j]; exact u.2
     have hku : x k (u:V) = (u:V) := hoff k j hkj (u:V) huP
     have hku' : x k (u':V) ∈ fixSp (x j) := cent_fix hcomm_k u'.2
@@ -285,7 +272,7 @@ theorem lin_two_frame_inv {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
       rw [hk, mul_assoc, mul_inv_cancel, mul_one]
       exact Subgroup.mem_iSup_of_mem k (Subgroup.mem_zpowers (x k))
   refine ⟨s, ?_, hgoal_conj, ?_, ?_⟩
-  · exact hE.symm ▸ mem_normalizer_of_conj_mem hs2 (conj_mem_iSup_zpowers x hmem)
+  · exact hE.symm ▸ mem_normalizer_of_involution hs2 (conj_mem_iSup_zpowers x hmem)
   · intro v hv
     dsimp only [s]
     exact glue_apply_right hc g ⟨v, mem_fixSp.mpr (hV0 j v hv)⟩
@@ -528,7 +515,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
   have hconj_i : σ * x i = x j * σ := by
     apply LinearEquiv.ext
     intro y
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc y
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc y
     have hfixi : x i (u':V) ∈ fixSp e := cent_fix hcomm_i u'.2
     have hgl : glue hc τ (x i (u:V)) = (τ (xiQ u) : V) := glue_apply_left hc τ (xiQ u)
     have hgtu : glue hc τ (u:V) = (τ u : V) := glue_apply_left hc τ u
@@ -543,7 +530,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
   have hconj_j : σ * x j = x i * σ := by
     apply LinearEquiv.ext
     intro y
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc y
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc y
     have hfixj : x j (u':V) ∈ fixSp e := cent_fix hcomm_j u'.2
     have hgl : glue hc τ (x j (u:V)) = (τ (xjQ u) : V) := glue_apply_left hc τ (xjQ u)
     have hgtu : glue hc τ (u:V) = (τ u : V) := glue_apply_left hc τ u
@@ -579,7 +566,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
       simpa [sub_eq_zero] using this
     apply LinearEquiv.ext
     intro y
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc y
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc y
     have hku : x k (u:V) = (u:V) := konQ u
     have hkgu : x k ((τ u : comSp e) : V) = ((τ u : comSp e) : V) := konQ (τ u)
     have hku' : x k (u':V) ∈ fixSp e := cent_fix hcomm_k u'.2
@@ -608,7 +595,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
         rw [hk, mul_assoc, mul_inv_cancel, mul_one]
         exact Subgroup.mem_iSup_of_mem k (Subgroup.mem_zpowers (x k))
   refine ⟨σ, ?_, ?_, ?_, ?_⟩
-  · exact hE.symm ▸ mem_normalizer_of_conj_mem hσ2 (conj_mem_iSup_zpowers x hmem)
+  · exact hE.symm ▸ mem_normalizer_of_involution hσ2 (conj_mem_iSup_zpowers x hmem)
   · have hconji : σ * x i * σ⁻¹ = x j := by
       rw [hconj_i, mul_assoc, mul_inv_cancel, mul_one]
     exact hconji

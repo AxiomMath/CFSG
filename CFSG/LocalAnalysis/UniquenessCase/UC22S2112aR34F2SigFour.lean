@@ -1,6 +1,6 @@
 module
+public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F2SigExcEnd
 
-public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F2SigExcFour
 
 public section
 
@@ -15,6 +15,6 @@ theorem s21_12aFR34F2Sig_dataOfSetup4 {G : Type} [Group G] [Finite G]
     S21_12aFR34F2Sig (UC6.dataOfSetup4 hS hU S)
       (Choice214U (UC6.dataOfSetup4 hS hU S)) :=
   s21_12aR34F2Sig_dataOfSetup4_of_exc hS hU S
-    (s21_12aFR34F2SigExc_dataOfSetup4 hS hU S hMS hPart)
+    (s21_12aFR34F2SigExc_core hS hU S hMS hPart)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

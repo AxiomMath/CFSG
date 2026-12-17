@@ -132,7 +132,7 @@ theorem isComponentModO2_sup_pCoreOf {D : Data G} {L : Subgroup G} (hL : L ∈ c
   refine ⟨hAn, ?_⟩
   let := hAn
   obtain ⟨e⟩ := bar2_sup_pCoreOf_mulEquiv hL hN
-  exact CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.isQuasisimple_of_open
+  exact B1Red.isQuasisimple_of_open
     (hL.2.2.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_sup_eq_pCore hL hN)).trans e))
 
@@ -289,7 +289,7 @@ theorem seventeen_thirtyone_normal_v0eq1
         (Mbar D.M ⊥ V hV.isElemAbelian)).Normal :=
       barSub_subgroupOf_mbar_normal hV.isElemAbelian hL.1.le hMN
     have hpow : ∀ w : Vtil ⊥ V hV.isElemAbelian, w ^ 2 = 1 :=
-      s15_Infra_vtil_sq_eq_one ⊥ V hV.isElemAbelian
+      s15_LP_vtil_sq_eq_one ⊥ V hV.isElemAbelian
     have hm := hMc2F4 (W := Vtil ⊥ V hV.isElemAbelian) hpow
       (Y := Mbar D.M ⊥ V hV.isElemAbelian) (L := barSub ⊥ V hV.isElemAbelian L) (n := n)
       hLMbar hNormBar hshapeBar hfix
@@ -324,7 +324,7 @@ theorem seventeen_thirtyone_normal_v0eq1
         (Mbar D.M ⊥ V hV.isElemAbelian)).Normal :=
       barSub_subgroupOf_mbar_normal hV.isElemAbelian hL.1.le hMN
     have hpow : ∀ w : Vtil ⊥ V hV.isElemAbelian, w ^ 2 = 1 :=
-      s15_Infra_vtil_sq_eq_one ⊥ V hV.isElemAbelian
+      s15_LP_vtil_sq_eq_one ⊥ V hV.isElemAbelian
     have hm := hMcTits (W := Vtil ⊥ V hV.isElemAbelian) hpow
       (Y := Mbar D.M ⊥ V hV.isElemAbelian) (L := barSub ⊥ V hV.isElemAbelian L)
       hLMbar hNormBar hshapeBar hfix

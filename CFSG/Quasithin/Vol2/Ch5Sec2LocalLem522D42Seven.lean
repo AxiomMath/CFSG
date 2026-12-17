@@ -4,31 +4,14 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42Bar
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42Lift
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42E49
 public import CFSG.Quasithin.H13.NQBlockCommonResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.H13.D42
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
-
-theorem center_eq_bot_of_simple_perfect {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    [hp : Group.IsPerfect Q] : Subgroup.center Q = ⊥ := by
-  refine center_eq_bot_of_isSimpleGroup ?_
-  by_contra hc
-  push Not at hc
-  have htop : commutator Q = ⊤ := Group.IsPerfect.commutator_eq_top
-  have hbot : commutator Q = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hc y x
-  obtain ⟨a, b, hab⟩ := exists_pair_ne Q
-  apply hab
-  have ha : a ∈ (⊥ : Subgroup Q) := by rw [← hbot, htop]; exact Subgroup.mem_top a
-  have hb : b ∈ (⊥ : Subgroup Q) := by rw [← hbot, htop]; exact Subgroup.mem_top b
-  rw [Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -98,7 +81,7 @@ theorem three_le_pRank_of_seven
     rwa [hZ, Subgroup.mem_bot] at h1
   set KS := Kb.subgroupOf Y with hKS
   have hcN : c ∈ Subgroup.normalizer (KS : Set ↥Y) := by
-    refine mem_normalizer_of_conj_mem' fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     show ((c * x * c⁻¹ : ↥Y) : O2Q X) ∈ Kb
     rw [hcapp]
     exact (Subgroup.mem_normalizer_iff.mp hmbK _).mp hx
@@ -121,7 +104,7 @@ theorem three_le_pRank_of_seven
     have : Group.IsPerfect (ModO2 Kb) := Group.IsPerfect.ofSurjective
       (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Kb))
     have hcK : (⟨(c : O2Q X), hcKS⟩ : ↥Kb) = 1 := by
-      refine eq_one_of_commutator_mem center_eq_bot_of_simple_perfect ?_ fun x => ?_
+      refine eq_one_of_commutator_mem center_eq_bot_of_isSimpleGroup_of_isPerfect ?_ fun x => ?_
       · exact Subtype.ext (by simpa using congrArg Subtype.val hc7)
       · obtain ⟨y, hy, hyv⟩ := commutator_mem_pCore_bar l hbX hbK x
         convert hy using 1

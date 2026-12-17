@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L77Gen
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L77Case
 import CFSG.LocalAnalysis.OddStandard.Solomon75StdBasicSolv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Statements
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -133,7 +134,7 @@ theorem sec7l77_H_solvable [Finite G] (h36 : Asc82Lemma36) (h72 : Asc82Lemma72)
   have hDC : D ≤ centralizer (C : Set G) := fun d hd =>
     Subgroup.mem_centralizer_iff.mpr fun c hcC =>
       (Subgroup.mem_centralizer_iff.mp hcC d hd.1.1).symm
-  have hDCsol := sec7l77_solvable_sup hDC hDsol hCsol
+  have hDCsol := isSolvable_sup_of_le_centralizer hDC hDsol hCsol
   set X := Hs ⊓ (L ⊔ C) with hX
   have hXle : X ≤ D ⊔ C := fun h hh =>
     sec7l77_inner_le h36 hP hc hh.1.1.1 hh.1.1.2 hh.1.2 hh.2

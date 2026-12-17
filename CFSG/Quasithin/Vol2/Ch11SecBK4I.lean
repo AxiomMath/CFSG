@@ -35,7 +35,7 @@ theorem rootInv_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
       T ⊓ L ≤ Subgroup.normalizer (conjSubgroup W g : Set G) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hsq : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hV.2 w w.2)
-  obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨c, γ, σ, hc, hact⟩ := G2Q8.exists_smul_frob_conjV
     (X := Subgroup.normalizer (L : Set G)) hf hc0 hc1 hK hn inf_le_left (e := x) ⟨hxL, hxV⟩
   let T' : (Ix3 → K) →+ (Ix3 → K) :=
@@ -53,11 +53,11 @@ theorem rootInv_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
     intro a y
     show c • g2Act γ (G2Q8.frobQ (σ : K →+* K) (a • y)) =
       (σ : K →+* K) a • (c • g2Act γ (G2Q8.frobQ (σ : K →+* K) y))
-    rw [G2Q8.frobQ_smul, G2Q8.g2Act_smul, smul_comm]
+    rw [G2Q8.frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
   have hm' := hm
   rw [mQuot_inf_centralizer hxV] at hm'
   have hC : ∀ w ∈ fixV (Subgroup.zpowers (SecA.conjV V x hxV)), T' (f w) = f w :=
-    fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]
+    fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]
   have hM := card_fun_six hK
   have hlow := two_pow_le_card_fix hV hf hC hM hm'
   have hlow' : 2 ^ (4 * n) ≤ Nat.card {z : Ix3 → K // T' z = z} := by
@@ -85,7 +85,7 @@ theorem rootInv_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
   have hγγ : ∀ y, g2Act (γ * γ) y = (c * c)⁻¹ • y := by
     intro y
     have h1 := hsq' y
-    rw [G2Q8.g2Act_smul, smul_smul, ← G2Q8.g2Act_mul_apply] at h1
+    rw [JonesParshall.g2Act_smul, smul_smul, ← G2Q8.g2Act_mul_apply] at h1
     calc g2Act (γ * γ) y = (c * c)⁻¹ • ((c * c) • g2Act (γ * γ) y) := by
           rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc hc), one_smul]
       _ = (c * c)⁻¹ • y := by rw [h1]
@@ -140,7 +140,7 @@ theorem rootInv_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
     (SecA.isSylowTwoOf_autOn hLV hTL')
   obtain ⟨l, hl, hlV, hlA⟩ :=
     SecA.mem_autOn_iff.mp (G2Q8.rhoG hc0 hc1 π (h * g₀⁻¹)).2
-  have hW'V : conjSubgroup W l ≤ V := G2Q8.conjSubgroup_le_of_le hWV hlV
+  have hW'V : conjSubgroup W l ≤ V := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer hWV hlV
   have hW' := G2Q8.subgroupOf_conjSubgroup_eq hf hc0 hc1 hWsub hlV hlA
   rw [show (h * g₀⁻¹)⁻¹ * h = g₀ by group] at hW'
   have hfl := G2Q8.isFlagW_preG hsq hf hc0 hc1 hg₀ (G2Q8.stdF_stable 3)

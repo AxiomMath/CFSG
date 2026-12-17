@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainRoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,25 +21,6 @@ section General
 
 variable {X : Type*} [Group X]
 
-theorem eq_map_conj_inv_of_map_conj_eq {H Y : Subgroup X} {a : X}
-    (h : H.map (MulAut.conj a).toMonoidHom = Y) : H = Y.map (MulAut.conj a⁻¹).toMonoidHom := by
-  rw [← h, map_conj_map_conj_eq_map_conj_mul, inv_mul_cancel, map_one]
-  exact (Subgroup.map_id H).symm
-
-theorem mem_normalizer_sup_of_mem_mem {A B : Subgroup X} {g : X}
-    (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_inf_of_mem_mem {A B : Subgroup X} {g : X}
-    (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [mem_inf] at hA hB ⊢
-  rw [hA h, hB h]
-
 theorem le_of_isPGroup_of_le_normalizer_sup {p : ℕ} [Fact p.Prime] {Q M N : Subgroup X}
     (hQ : IsPGroup p Q) (hMQ : M ≤ normalizer (Q : Set X))
     (hM : ∀ P : Subgroup M, P.Normal → IsPGroup p P → P = ⊥) (hN : IsPGroup p N)
@@ -46,8 +31,8 @@ theorem le_of_isPGroup_of_le_normalizer_sup {p : ℕ} [Fact p.Prime] {Q M N : Su
   set P : Subgroup X := (N ⊔ Q) ⊓ M with hPdef
   have hPM : P ≤ M := inf_le_right
   have hMP : M ≤ normalizer (P : Set X) := fun m hm =>
-    mem_normalizer_inf_of_mem_mem
-      (mem_normalizer_sup_of_mem_mem (hNnorm (mem_sup_right hm)) (hMQ hm))
+    mem_normalizer_inf_of_mem
+      (mem_normalizer_sup' (hNnorm (Subgroup.mem_sup_right hm)) (hMQ hm))
       (le_normalizer hm)
   have hPnormal : (P.subgroupOf M).Normal := (normal_subgroupOf_iff_le_normalizer hPM).2 hMP
   have hPp : IsPGroup p (P.subgroupOf M) := (hNQ.to_le inf_le_left).comap_subtype
@@ -150,7 +135,7 @@ theorem exists_conj_eq_of_le_rootSL2 (hK : Nat.card K = 2) {X₀ : Subgroup (adj
       Y = (X₀.map (graphAutF4 K).toMonoidHom).map (MulAut.conj c).toMonoidHom := by
   have hcφ : Nat.card (X₀.map (graphAutF4 K).toMonoidHom) = 3 := by
     rw [card_map_of_injective (f := (graphAutF4 K).toMonoidHom) (graphAutF4 K).injective, hX₀]
-  rcases iform_self_eq_two_or_four hγ with hs | hl
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ with hs | hl
   · obtain ⟨w, hw⟩ := exists_smul_eq_rootS hγ hs
     have h1 : Y.map (MulAut.conj (weylRepC K w)).toMonoidHom ≤ rootSL2 K rootS := by
       rw [← hw, ← map_conj_weylRepC_rootSL2 w hγ]
@@ -187,8 +172,8 @@ theorem exists_conj_eq_of_le_mem_leviRootSL2s (hK : Nat.card K = 2)
   have hY' : Nat.card Y' = 3 := by
     rw [← hY, card_map_of_injective (MulAut.conj m).injective]
   obtain ⟨c, h | h⟩ := exists_conj_eq_of_le_rootSL2 hK hXJ hX₀ hγ.1 hY'J hY'
-  · exact ⟨m * c, Or.inl (by rw [h, map_conj_map_conj_eq_map_conj_mul])⟩
-  · exact ⟨m * c, Or.inr (by rw [h, map_conj_map_conj_eq_map_conj_mul])⟩
+  · exact ⟨m * c, Or.inl (by rw [h, szz_map_conj_mul])⟩
+  · exact ⟨m * c, Or.inr (by rw [h, szz_map_conj_mul])⟩
 
 theorem isSimpleGroup_levi_of_ne_tu {κ : TwoCentral} (hκ : κ ≠ .tu) :
     IsSimpleGroup (levi K κ) := by
@@ -242,7 +227,7 @@ theorem exists_conj_of_mulEquiv_of_decomp (hK : Nat.card K = 2) {κ : TwoCentral
     le_of_isPGroup_of_le_normalizer_sup hQp hMQ hO2 hθQp (hQM ▸ hθQC) hθQnorm
   have hθQcard : Nat.card (((Q.subgroupOf C).map θ.toMonoidHom).map C.subtype) = Nat.card Q := by
     rw [card_map_of_injective C.subtype_injective, card_map_of_injective θ.injective,
-      card_subgroupOf_of_le hQC]
+      natCard_subgroupOf_eq_natCard_of_le hQC]
   have hθQeq : ((Q.subgroupOf C).map θ.toMonoidHom).map C.subtype = Q :=
     Subgroup.eq_of_le_of_card_ge hθQle hθQcard.ge
   have hθQ' : (Q.subgroupOf C).map θ.toMonoidHom = Q.subgroupOf C := by rw [← hθQsub, hθQeq]
@@ -268,7 +253,7 @@ theorem exists_conj_of_mulEquiv_of_decomp (hK : Nat.card K = 2) {κ : TwoCentral
       rw [mul_inv_cancel_left]
     change ((θ x : C) : adjointGroup .F4 K) ∈ J' ⊔ Q
     rw [e]
-    exact mul_mem (mem_sup_left hm'J) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hm'J) (Subgroup.mem_sup_right h1)
   have hJ'Q : J' ≤ normalizer (Q : Set (adjointGroup .F4 K)) := hJ'M.trans hMQ
   have hQJ' : Q ⊓ J' = ⊥ := by
     rw [eq_bot_iff]
@@ -277,7 +262,7 @@ theorem exists_conj_of_mulEquiv_of_decomp (hK : Nat.card K = 2) {κ : TwoCentral
     rwa [hinf] at h1
   have hScard : Nat.card (((X₀.subgroupOf C).map θ.toMonoidHom).map C.subtype) = 3 := by
     rw [card_map_of_injective C.subtype_injective, card_map_of_injective θ.injective,
-      card_subgroupOf_of_le (hXJ.trans (hJrM.trans hMC)), hX₀]
+      natCard_subgroupOf_eq_natCard_of_le (hXJ.trans (hJrM.trans hMC)), hX₀]
   obtain ⟨u, -, huS⟩ := exists_mem_map_conj_le_of_le_sup (p := 2) hQp hJ'Q hQJ' hSle
     (by rw [hScard]; norm_num)
   have hY : Nat.card ((((X₀.subgroupOf C).map θ.toMonoidHom).map C.subtype).map
@@ -285,9 +270,9 @@ theorem exists_conj_of_mulEquiv_of_decomp (hK : Nat.card K = 2) {κ : TwoCentral
     rw [card_map_of_injective (MulAut.conj u).injective, hScard]
   obtain ⟨c, h | h⟩ := exists_conj_eq_of_le_mem_leviRootSL2s hK hXJ hX₀ hJ' huS hY
   · refine ⟨u⁻¹ * c, Or.inl ?_⟩
-    rw [eq_map_conj_inv_of_map_conj_eq h, map_conj_map_conj_eq_map_conj_mul]
+    rw [eq_map_conj_inv_of_map_conj_eq h, szz_map_conj_mul]
   · refine ⟨u⁻¹ * c, Or.inr ?_⟩
-    rw [eq_map_conj_inv_of_map_conj_eq h, map_conj_map_conj_eq_map_conj_mul]
+    rw [eq_map_conj_inv_of_map_conj_eq h, szz_map_conj_mul]
 
 theorem exists_conj_of_mulEquiv_centralizer_yRep (hK : Nat.card K = 2) {κ : TwoCentral}
     (hκ : κ ≠ .tu) {X₀ : Subgroup (adjointGroup .F4 K)} (hXJ : X₀ ≤ rootSL2 K rootR)

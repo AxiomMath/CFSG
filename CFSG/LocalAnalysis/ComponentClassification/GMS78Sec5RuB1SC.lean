@@ -35,11 +35,6 @@ private theorem exists_conj_le_of_isSylowOf [Finite G] {S K Q : Subgroup G}
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply] at hz'
   exact ⟨_, hz', rfl⟩
 
-private theorem conj_mul_self_eq_one (h x : G) (hx : x * x = 1) :
-    (h⁻¹ * x * h) * (h⁻¹ * x * h) = 1 := by
-  calc (h⁻¹ * x * h) * (h⁻¹ * x * h) = h⁻¹ * (x * x) * h := by group
-    _ = 1 := by rw [hx, mul_one, inv_mul_cancel]
-
 theorem stronglyClosed_of_conj_control [Finite G] {K S A X N : Subgroup G}
     (hS : IsSylowOf 2 S K) (hAS : A ≤ S) (hAX : A ≤ centralizer (X : Set G))
     (hX2 : ∀ x ∈ X, x * x = 1)

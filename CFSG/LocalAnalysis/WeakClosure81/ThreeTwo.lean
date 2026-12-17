@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.W67.Section6.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,14 +54,6 @@ private lemma map_eq_self_of_isPGroup_two_of_odd_index {Y : Subgroup X} [Y.Norma
   exact le_of_eq (Subgroup.card_map_of_injective
     (show Function.Injective a.toMonoidHom from a.injective)).symm
 
-private lemma map_eq_self_of_forall_mem {V : Subgroup X} {a : MulAut X}
-    (hV : ∀ v ∈ V, a v ∈ V) : V.map a.toMonoidHom = V := by
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.map_le_iff_le_comap.mpr ?_) ?_
-  · intro v hv
-    exact hV v hv
-  · exact le_of_eq (Subgroup.card_map_of_injective
-      (show Function.Injective a.toMonoidHom from a.injective)).symm
-
 private lemma exists_fixed_of_involutive_odd {α : Type*} [Fintype α] [DecidableEq α]
     (f : α ≃ α) (hf : f * f = 1) (hodd : Odd (Nat.card α)) : ∃ x, f x = x := by
   have hcard : ¬ 2 ∣ Fintype.card α := by
@@ -108,7 +102,7 @@ private lemma mem_sup_of_inv_mul_mem_sup {Y V : Subgroup X} [Y.Normal] {a : MulA
     (hfix : ∀ x : X, x⁻¹ * a x ∈ Y → ∃ y : X, a y = y ∧ x⁻¹ * y ∈ Y)
     {r : X} (hr : r⁻¹ * a r ∈ V ⊔ Y) : r ∈ V ⊔ Y := by
   have hHinv : (V ⊔ Y).map a.toMonoidHom = V ⊔ Y := by
-    rw [Subgroup.map_sup, map_eq_self_of_forall_mem hV, hY]
+    rw [Subgroup.map_sup, map_eq_self_of_mapsTo hV, hY]
   obtain ⟨ā, hāmk, hā2⟩ := exists_mulAut_quotient_of_normalizes a ha hY
   let B : Subgroup (X ⧸ Y) := (V ⊔ Y).map (QuotientGroup.mk' Y)
   have hcomp : ā.toMonoidHom.comp (QuotientGroup.mk' Y) =
@@ -177,25 +171,6 @@ private lemma mem_sup_of_inv_mul_mem_sup {Y V : Subgroup X} [Y.Normal] {a : MulA
     have := (V ⊔ Y).mul_mem hyH (Subgroup.inv_mem _ hmem)
     simpa [mul_assoc] using this
   exact mul_mem_cancel_right hhH |>.mp hrhH
-
-omit [Finite X] in
-private lemma mem_of_pow_mem_of_pow_mem_of_coprime {H : Subgroup X} {x : X} {m n : ℕ}
-    (hcop : Nat.Coprime m n) (hm : x ^ m ∈ H) (hn : x ^ n ∈ H) : x ∈ H := by
-  have hxP : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
-  set P : Subgroup X := Subgroup.zpowers x with hP
-  set K : Subgroup X := H ⊓ P with hK
-  have h1 : (QuotientGroup.mk' (K.subgroupOf P)) (⟨x, hxP⟩ : P) ^ m = 1 := by
-    rw [← map_pow, ← MonoidHom.mem_ker, QuotientGroup.ker_mk', Subgroup.mem_subgroupOf]
-    exact ⟨hm, Subgroup.pow_mem _ hxP m⟩
-  have h2 : (QuotientGroup.mk' (K.subgroupOf P)) (⟨x, hxP⟩ : P) ^ n = 1 := by
-    rw [← map_pow, ← MonoidHom.mem_ker, QuotientGroup.ker_mk', Subgroup.mem_subgroupOf]
-    exact ⟨hn, Subgroup.pow_mem _ hxP n⟩
-  have hq : (QuotientGroup.mk' (K.subgroupOf P)) (⟨x, hxP⟩ : P) = 1 :=
-    (pow_eq_one_iff_of_coprime hcop).mp ⟨h1, h2⟩
-  have hmem : (⟨x, hxP⟩ : P) ∈ K.subgroupOf P := by
-    rw [← QuotientGroup.ker_mk' (K.subgroupOf P)]
-    exact MonoidHom.mem_ker.mp hq
-  exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hmem)).1
 
 private lemma card_dvd_card_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     (φ : A →* B) (hφ : Function.Surjective φ) : Nat.card B ∣ Nat.card A := by
@@ -274,7 +249,7 @@ private lemma exists_odd_pow_of_notMem {Y V : Subgroup X} [Y.Normal] {a : MulAut
   · rw [orderOf_pow_orderOf_div hxne hdx]
     exact hdodd
   · rw [map_pow, hxinv, inv_pow]
-  · exact fun hmem => hxH (mem_of_pow_mem_of_pow_mem_of_coprime hcop hmem
+  · exact fun hmem => hxH (mem_of_pow_mem_of_pow_mem hcop hmem
       ((le_sup_right : Y ≤ V ⊔ Y) hxd_mem))
 
 
@@ -371,7 +346,7 @@ theorem exists_complement_invariant_of_involution {Y : Subgroup X} [Y.Normal] (h
       apply htop
       have h1 := congrArg (Subgroup.comap (QuotientGroup.mk' Y)) hcon
       rwa [Subgroup.comap_map_eq_self hkerle, Subgroup.comap_top] at h1
-    obtain ⟨z, hzN, hzH⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (H.map (QuotientGroup.mk' Y)) hHmap_lt)
+    obtain ⟨z, hzN, hzH⟩ := _root_.exists_mem_notMem_of_lt (hnc (H.map (QuotientGroup.mk' Y)) hHmap_lt)
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective Y z
     have hgH : g ∉ H := fun hg => hzH (Subgroup.mem_map_of_mem _ hg)
     have hgN : g ∈ Subgroup.normalizer (H : Set X) := by
@@ -440,7 +415,7 @@ theorem exists_complement_invariant_of_involution {Y : Subgroup X} [Y.Normal] (h
     have hxH : x ∉ H := fun hx =>
       hnH (mem_sup_of_inv_mul_mem_sup ha hYmap hVinv hodd hVsup hfix
         (r := n) (by rw [show n⁻¹ * a n = x from rfl]; exact hx))
-    have hVmap : V.map a.toMonoidHom = V := map_eq_self_of_forall_mem hVinv
+    have hVmap : V.map a.toMonoidHom = V := map_eq_self_of_mapsTo hVinv
     have hViff : ∀ v : X, a v ∈ V ↔ v ∈ V := by
       intro v
       constructor

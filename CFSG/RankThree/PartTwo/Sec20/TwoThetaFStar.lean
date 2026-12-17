@@ -176,7 +176,7 @@ theorem kF207ThetaTwo : KF207ThetaTwo := by
       Subgroup.range_subtype, hLL]
   have h3Θ : ¬ 3 ∣ Nat.card Θ := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp h3
   have hKY : CFSG.IsKGroup (↥Θ ⧸ CFSG.pCore 2 ↥Θ) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hΘK _
+    IsKGroup.quotient hΘK _
   have h2Y : CFSG.pCore 2 (↥Θ ⧸ CFSG.pCore 2 ↥Θ) = ⊥ :=
     CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
   have h3Y : ¬ 3 ∣ Nat.card (↥Θ ⧸ CFSG.pCore 2 ↥Θ) := fun h =>

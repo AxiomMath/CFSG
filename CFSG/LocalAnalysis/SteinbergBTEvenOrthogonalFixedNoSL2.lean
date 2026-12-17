@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidi
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.LocalAnalysis.SteinbergBTEvenHigherLinearFixedNoSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public noncomputable section
 
@@ -48,7 +52,7 @@ theorem orthogonal_fixed_field_orderOf_four [Finite K] {f n : ℕ} (hf : 1 ≤ f
     evenOrthogonalFieldCentralizer_of_regular hf hK hn Q hQ hT hE α hαE hα S hS hSα hσ
   set N := (extKappa Q ext).range with hNdef
   have hInnE := inner_le_matrixProjectiveImage Q
-  have : Finite (MulAut (matrixProjectiveDerived Q)) := finite_mulAut
+  have : Finite (MulAut (matrixProjectiveDerived Q)) := finite_mulAut_82
   have hLN : CFSG.Assembly.IsComponentOf L N := by
     refine isComponentOf_of_normal_of_comm (le_inf hextInn (hextC.trans inf_le_right))
       (fun y hy => mem_normalizer_of_normal_subgroupOf hextC hextN
@@ -177,7 +181,7 @@ theorem orthogonal_fixed_symmetry_orderOf_four [Finite K] {f n : ℕ} (hf : 1 �
         x * y = y * x := by
     intro x hx hxc y hy hyc
     rcases hkey x hx hxc with rfl | rfl <;> rcases hkey y hy hyc with rfl | rfl <;> simp
-  have : Finite (MulAut (matrixProjectiveDerived Q)) := finite_mulAut
+  have : Finite (MulAut (matrixProjectiveDerived Q)) := finite_mulAut_82
   have hLN : CFSG.Assembly.IsComponentOf L ψ.range :=
     isComponentOf_of_normal_of_comm hNY
       (fun y hy => mem_normalizer_of_normal_subgroupOf hNY hNnormal hy) hcomm hL

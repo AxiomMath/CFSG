@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOnePlanes
 import CFSG.RankThree.PartOne.KC.OrthogonalPrimaryPairing
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Plane
 import CFSG.GroupTheory.QuasisimpleCenterDivisibility
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +31,7 @@ omit [Fintype E0] in
 private theorem le_orthDerived_of_commutator_eq_top {P : Subgroup ((Fin n → K) ≃ₗ[K] (Fin n → K))}
     (hP : commutator ↥P = ⊤) (hPO : P ≤ TauCeti.QuadraticMap.orthogonalGroup Q) :
     P ≤ orthDerived Q := by
-  have hPP := CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hP
+  have hPP := commutator_self_eq_of_commutator_eq_top hP
   intro g hg
   rw [← hPP] at hg
   exact Subgroup.commutator_mono hPO hPO hg

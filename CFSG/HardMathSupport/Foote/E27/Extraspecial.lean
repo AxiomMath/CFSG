@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,20 +74,6 @@ section Special
 variable {G : Type*} [Group G] [Finite G]
 
 open Subgroup
-
-theorem prime_mul_card_le_of_lt {p : ℕ} [hp : Fact p.Prime] {H K : Subgroup G}
-    (hK : IsPGroup p K) (hHK : H < K) : p * Nat.card H ≤ Nat.card K := by
-  obtain ⟨n, hn⟩ := hK.exists_card_eq
-  have hdvd : Nat.card H ∣ Nat.card K := Subgroup.card_dvd_of_le hHK.le
-  rw [hn] at hdvd
-  obtain ⟨m, hm, hHm⟩ := (Nat.dvd_prime_pow hp.out).mp hdvd
-  have hne : Nat.card H ≠ Nat.card K := fun h =>
-    hHK.ne (Subgroup.eq_of_le_of_card_ge hHK.le h.symm.le)
-  rw [hn] at hne ⊢
-  rw [hHm] at hne ⊢
-  have hlt : m < n := lt_of_le_of_ne hm fun h => hne (by rw [h])
-  calc p * p ^ m = p ^ (m + 1) := by ring
-    _ ≤ p ^ n := Nat.pow_le_pow_right hp.out.pos hlt
 
 theorem eightyOne_dvd_card_inf_centralizer_of_special {Q S : Subgroup G} {k : ℕ} (hk : 4 ≤ k)
     (hQ : Nat.card Q = 3 ^ (2 * k + 1)) (hZ : Nat.card (center Q) = 3)

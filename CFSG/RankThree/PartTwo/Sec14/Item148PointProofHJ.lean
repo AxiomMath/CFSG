@@ -171,7 +171,7 @@ theorem mem_of_eq_sSup148 {b : G} {𝒳 : Set (Subgroup G)} (h𝒳 : 𝒳 ⊆ th
         (Subgroup.commutator_mem_commutator hl hl')
     have hcX : ⁅(l : G), (l' : G)⁆ ∈ X := Subgroup.commutator_mem_commutator l.2 l'.2 |>
       fun h => Subgroup.commutator_le_self X h
-    obtain ⟨t, ht, hteq⟩ := Sec12.Item125Diag.inf_le_inSubgroup_theta hXb ⟨hc, hcX⟩
+    obtain ⟨t, ht, hteq⟩ := Sec21.Item2130Res4Proof.inf_theta_le_theta hXb ⟨hc, hcX⟩
     have hlt : ⁅l, l'⁆ = t := by
       apply Subtype.ext
       have e1 : ((⁅l, l'⁆ : ↥X) : G) = ⁅(l : G), (l' : G)⁆ := by

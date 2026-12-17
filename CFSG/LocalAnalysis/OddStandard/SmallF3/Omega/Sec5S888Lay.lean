@@ -13,17 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private lemma rank_le_one_of_isCyclic {A : Type*} [Group A] [Finite A] (h : IsCyclic A) :
-    Group.rank A ≤ 1 := by
-  classical
-  obtain ⟨x, hx⟩ := isCyclic_iff_exists_zpowers_eq_top.mp h
-  have hS : Subgroup.closure ({x} : Set A) = ⊤ := by
-    rw [← Subgroup.zpowers_eq_closure]
-    exact hx
-  have hle : Group.rank A ≤ ({x} : Finset A).card :=
-    Group.rank_le (S := ({x} : Finset A)) (by simpa using hS)
-  simpa using hle
-
 theorem layerC5_eq_of_setting (h52a : Asc82Lemma52a) {G : Type} [Group G] [Finite G] {d : G}
     {I : Subgroup G} (hs : Sec5Setting G d I) : layerC5 d = I := by
   set H : Subgroup G := centralizer ({d} : Set G) with hH

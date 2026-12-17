@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreRes
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreAbs
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreClassify
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,31 +46,12 @@ private lemma ggQ2s08tbr_res_unique {V : Type} [AddCommGroup V] [Module (ZMod 3)
   ext h
   rw [hb h, hb' h]
 
-private lemma ggQ2s08tbr_lift_closure_gen {A : Type} [Group A] {B : Type} [Group B]
-    (Rel : A → B → Prop) (hRel1 : Rel 1 1)
-    (hRelmul : ∀ {a a' : A} {b b' : B}, Rel a b → Rel a' b' → Rel (a * a') (b * b'))
-    (hRelinv : ∀ {a : A} {b : B}, Rel a b → Rel a⁻¹ b⁻¹)
-    (G : Set A) (Gbar : Set B)
-    (hgen : ∀ x ∈ G, ∃ b ∈ Subgroup.closure Gbar, Rel x b) :
-    ∀ a ∈ Subgroup.closure G, ∃ b ∈ Subgroup.closure Gbar, Rel a b := by
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hgen x hx
-  | one => exact ⟨1, (Subgroup.closure Gbar).one_mem, hRel1⟩
-  | mul x y _ _ ihx ihy =>
-      obtain ⟨bx, hbx, hbxr⟩ := ihx
-      obtain ⟨byy, hby, hbyr⟩ := ihy
-      exact ⟨bx * byy, (Subgroup.closure Gbar).mul_mem hbx hby, hRelmul hbxr hbyr⟩
-  | inv x _ ihx =>
-      obtain ⟨bx, hbx, hbxr⟩ := ihx
-      exact ⟨bx⁻¹, (Subgroup.closure Gbar).inv_mem hbx, hRelinv hbxr⟩
-
 private lemma ggQ2s08tbr_lift_fwd {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (H : Submodule (ZMod 3) V)
     (G : Set (V ≃ₗ[ZMod 3] V)) (Gbar : Set (↥H ≃ₗ[ZMod 3] ↥H))
     (hgen : ∀ x ∈ G, ∃ b ∈ Subgroup.closure Gbar, ggQ2s08tbr_res H b x) :
     ∀ a ∈ Subgroup.closure G, ∃ b ∈ Subgroup.closure Gbar, ggQ2s08tbr_res H b a :=
-  ggQ2s08tbr_lift_closure_gen (A := V ≃ₗ[ZMod 3] V) (B := ↥H ≃ₗ[ZMod 3] ↥H)
+  ggQ2s08ar_lift_closure_gen (A := V ≃ₗ[ZMod 3] V) (B := ↥H ≃ₗ[ZMod 3] ↥H)
     (fun a b => ggQ2s08tbr_res H b a) (ggQ2s08tbr_res_one H)
     (fun h1 h2 => ggQ2s08tbr_res_mul H h1 h2)
     (fun h1 => ggQ2s08tbr_res_inv H h1) G Gbar hgen
@@ -102,14 +84,14 @@ theorem ggQ2s08_big_restrict (hKG : GGReflClassLargeThree) {V : Type} [AddCommGr
     exact ⟨a, hWR haW, ha⟩
   have hcardWb : Nat.card Wb = Nat.card W := by
     let f : ↥W → ↥Wb := fun a =>
-      ⟨Classical.choose (ggQ2s08core_res_mem H W hWH a.1 a.2),
-        (Classical.choose_spec (ggQ2s08core_res_mem H W hWH a.1 a.2)).1⟩
+      ⟨Classical.choose (ggQ2s08k11_res_mem_aux H W hWH a.1 a.2),
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux H W hWH a.1 a.2)).1⟩
     have hinj : Function.Injective f := by
       intro a1 a2 h
       apply Subtype.ext
       have hval : (f a1).1 = (f a2).1 := congrArg Subtype.val h
-      have hchoose1 := (Classical.choose_spec (ggQ2s08core_res_mem H W hWH a1.1 a1.2)).2
-      have hchoose2 := (Classical.choose_spec (ggQ2s08core_res_mem H W hWH a2.1 a2.2)).2
+      have hchoose1 := (Classical.choose_spec (ggQ2s08k11_res_mem_aux H W hWH a1.1 a1.2)).2
+      have hchoose2 := (Classical.choose_spec (ggQ2s08k11_res_mem_aux H W hWH a2.1 a2.2)).2
       have hfix : ∀ u ∈ H, (a1.1⁻¹ * a2.1) u = u := by
         intro u hu
         have heq : a1.1 u = a2.1 u := by
@@ -130,7 +112,7 @@ theorem ggQ2s08_big_restrict (hKG : GGReflClassLargeThree) {V : Type} [AddCommGr
       refine ⟨⟨a, haW⟩, ?_⟩
       apply Subtype.ext
       exact ggQ2s08tbr_res_unique H
-        (Classical.choose_spec (ggQ2s08core_res_mem H W hWH a haW)).2 ha
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux H W hWH a haW)).2 ha
     exact (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
   have hWb_card_fact : Nat.card Wb = (d + 2).factorial := by
     rw [hcardWb, hWcard]
@@ -153,7 +135,7 @@ theorem ggQ2s08_big_restrict (hKG : GGReflClassLargeThree) {V : Type} [AddCommGr
     have hWinv : ∀ w ∈ W, ∀ u ∈ S.map H.subtype, w u ∈ S.map H.subtype := by
       intro w hw u hu
       obtain ⟨x, hxS, rfl⟩ := hu
-      obtain ⟨b, hbR, hbapply⟩ := ggQ2s08core_res_mem H R hpres w (hWR hw)
+      obtain ⟨b, hbR, hbapply⟩ := ggQ2s08k11_res_mem_aux H R hpres w (hWR hw)
       have hmem : b x ∈ S := hS b hbR x hxS
       exact ⟨b x, hmem, hbapply x⟩
     rcases hWirr (S.map H.subtype) hTle hWinv with h | h
@@ -219,15 +201,15 @@ theorem ggQ2s08_big_restrict (hKG : GGReflClassLargeThree) {V : Type} [AddCommGr
     ggQ2s08core_absIrred_of_irred Rb hgen' hex hirr
   have hcard_Rb : Nat.card Rb ≤ Nat.card R := by
     let f : ↥R → ↥Rb := fun a =>
-      ⟨Classical.choose (ggQ2s08core_res_mem H R hpres a.1 a.2),
-        (Classical.choose_spec (ggQ2s08core_res_mem H R hpres a.1 a.2)).1⟩
+      ⟨Classical.choose (ggQ2s08k11_res_mem_aux H R hpres a.1 a.2),
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux H R hpres a.1 a.2)).1⟩
     have hf : Function.Surjective f := by
       intro b
       obtain ⟨a, haR, ha⟩ := b.2
       refine ⟨⟨a, haR⟩, ?_⟩
       apply Subtype.ext
       exact ggQ2s08tbr_res_unique H
-        (Classical.choose_spec (ggQ2s08core_res_mem H R hpres a haR)).2 ha
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux H R hpres a haR)).2 ha
     exact Nat.card_le_card_of_surjective f hf
   have hsmall_Rb : 8 * Nat.card Rb < 3 ^ (d * (d - 1) / 2) :=
     lt_of_le_of_lt (Nat.mul_le_mul_left 8 hcard_Rb) hb
@@ -282,7 +264,7 @@ theorem ggQ2s08_big_restrict (hKG : GGReflClassLargeThree) {V : Type} [AddCommGr
       have hcardle : Nat.card Rb ≤ Nat.card Wb := by rw [hcard, hWb_card_fact]
       exact (Subgroup.eq_of_le_of_card_ge hWbR hcardle).symm
   intro g hg
-  obtain ⟨b, hbRb, hbapply⟩ := ggQ2s08core_res_mem H R hpres g hg
+  obtain ⟨b, hbRb, hbapply⟩ := ggQ2s08k11_res_mem_aux H R hpres g hg
   have hbWb : b ∈ Wb := hgoal ▸ hbRb
   obtain ⟨w, hwW, hwapply⟩ := hbWb
   refine ⟨w, hwW, fun u hu => ?_⟩

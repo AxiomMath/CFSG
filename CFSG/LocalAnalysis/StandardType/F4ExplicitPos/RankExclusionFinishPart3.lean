@@ -81,14 +81,14 @@ theorem neighbor_eq_G0_of_theta_eq_one
     (hH : GGSixPosHyp .F4 n f ψ p G₀ B₁ D J L x)
     {g0 : ModGL Tag.F4 Ω} {e : X} (he : e ∈ D)
     (hTheta : ThetaF4 (L := Ω) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 ⟨e, hH_DB hH he⟩ = 1)
     {K : Subgroup X} (hKG : K ≤ G₀)
     (hKcomp : CFSG.Assembly.IsComponentOf K
       (Subgroup.centralizer ({e} : Set X))) :
     K = G₀ :=
   component_eq_G0_of_theta_eq_one (Ω := Ω) (hH_range hH) (hH_ker hH)
-    (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+    (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
     (f4_exists_inner_correction_hH hH) hTheta hKG hKcomp
 
 end CFSG.StandardType.F4ExplicitPos.RankExclusionFinish

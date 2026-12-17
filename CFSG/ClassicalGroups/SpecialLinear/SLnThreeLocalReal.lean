@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalDefs
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalSignedPerm
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,28 +27,10 @@ private theorem det_inverterMat (a b : K) :
   simp [inverterMat, Matrix.det_fin_two]
   ring
 
-private theorem exists_inverter_coeffs [Finite K] (h3 : (3 : K) ≠ 0) :
-    ∃ a b : K, a ^ 2 - a * b + b ^ 2 = -1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_cases h2 : ringChar K = 2
-  · have h20 : (2 : K) = 0 := by
-      have := (ringChar.spec K 2).mpr (by rw [h2])
-      simpa using this
-    exact ⟨1, 0, by linear_combination h20⟩
-  · have hodd := FiniteField.odd_card_of_char_ne_two h2
-    obtain ⟨x, y, hxy⟩ := FiniteField.exists_root_sum_quadratic
-      (f := Polynomial.X ^ 2 + Polynomial.C 1) (g := Polynomial.C 3 * Polynomial.X ^ 2)
-      (by rw [Polynomial.degree_X_pow_add_C (by norm_num)]; rfl)
-      (by rw [Polynomial.degree_C_mul_X_pow _ h3]; rfl) hodd
-    refine ⟨x + y, 2 * y, ?_⟩
-    simp at hxy
-    linear_combination hxy
-
 private theorem exists_inverterGL [Finite K] (h3 : (3 : K) ≠ 0) :
     ∃ T : GL (Fin 2) K, (T : Matrix (Fin 2) (Fin 2) K).det = 1 ∧
       T * blockSGL K = blockSGL K ^ 2 * T := by
-  obtain ⟨a, b, hab⟩ := exists_inverter_coeffs (K := K) h3
+  obtain ⟨a, b, hab⟩ := exists_norm_eq_neg_one (F := K) h3
   have hdet : (inverterMat K a b).det = 1 := by
     rw [det_inverterMat, hab]
     ring

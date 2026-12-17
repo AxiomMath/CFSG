@@ -23,18 +23,6 @@ section Cent
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {X : Subgroup G} [X.Normal]
 
-theorem centQuotGen (hΩ : HypOmegaGen Ω)
-    (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
-    (hXc : X ≤ Subgroup.center G) (hmeet : ∀ J ∈ Ω, J ⊓ X = ⊥) : CentQuotGen Ω X :=
-  CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.centQuotGen hΩ hq8 hXc hmeet
-
-theorem q8_quot_cent
-    (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
-    (hmeet : ∀ J ∈ Ω, J ⊓ X = ⊥) :
-    ∀ L ∈ quotFamily Ω X, ∃ P : Subgroup (G ⧸ X),
-      IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2) := by
-  exact CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.q8_quot_cent hq8 hmeet
-
 theorem classicalClause_quot_cent (hΩ : HypOmegaGen Ω) (hΩ' : HypOmegaGen (quotFamily Ω X))
     (hcls : Q3CL.ClassicalClause Ω) (_hX2 : IsPGroup 2 ↥X) (hmeet : ∀ J ∈ Ω, J ⊓ X = ⊥) :
     Q3CL.ClassicalClause (quotFamily Ω X) where
@@ -44,7 +32,7 @@ theorem classicalClause_quot_cent (hΩ : HypOmegaGen Ω) (hΩ' : HypOmegaGen (qu
     have hz' := AscQuot.isUniqueInvolution_map_mk (hmeet K hK) hz
     exact ⟨QuotientGroup.mk' X z, hz'.mem,
       orderOf_eq_prime (by rw [pow_two]; exact hz'.sq) hz'.ne_one,
-      CentQ.isSubnormal_centralizer_gen hΩ' (map_mem_quotFamily hK) hz'⟩
+      isSubnormal_of_hypOmegaGen hΩ' (map_mem_quotFamily hK) hz'⟩
   commOdd := by
     rintro _ ⟨J, hJ, rfl⟩ ub ab bb hub hub2 hubb hab hbb hau hbu
     obtain ⟨u, huJ, hu, hu2⟩ := exists_isPGroup_lift_of_mem_map hub hub2
@@ -74,11 +62,6 @@ theorem classicalClause_quot_cent (hΩ : HypOmegaGen Ω) (hΩ' : HypOmegaGen (qu
     have hmem := Subgroup.mem_map_of_mem (QuotientGroup.mk' X) hc
     rw [← oddCoreOf_map_mk_of_odd hodd] at hmem
     simpa only [map_mul, map_inv] using hmem
-
-theorem two_quot_cent (h2 : ∀ L ∈ Ω, IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L))
-    (hmeet : ∀ J ∈ Ω, J ⊓ X = ⊥) :
-    ∀ L ∈ quotFamily Ω X, IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L) := by
-  exact CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.two_quot_cent h2 hmeet
 
 end Cent
 

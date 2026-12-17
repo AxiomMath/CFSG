@@ -25,18 +25,6 @@ variable {n w : Nat}
 
 @[expose] def Canon (n w P : Nat) : Prop := P >>> (n * w) = 0
 
-theorem allBelowN_eq_allN (m : Nat) (p : Nat → Bool) :
-    CFSG.ONSchreier.Native.allBelowN m p = allN m p := by
-  rw [Bool.eq_iff_iff, CFSG.ONSchreier.allBelowN_iff]
-  exact ⟨allN_of_forall, allN_spec⟩
-
-theorem getElem!_unpack (P i : Nat) :
-    (unpack n w P)[i]! = if i < n then pg w (mask w) P i else 0 := by
-  split_ifs with h
-  · exact unpack_get h
-  · rw [getElem!_neg _ i (by simpa [unpack] using h)]
-    rfl
-
 theorem pcomp_unpackR (hn : n < 2 ^ 32) (P : Nat) {Q : Nat} (hQ : Rng n w Q) :
     CFSG.ONSchreier.Native.pcomp n (unpack n w P) (unpack n w Q) =
       unpack n w (pcomp n w (mask w) P Q) :=
@@ -93,12 +81,12 @@ theorem pisInv_unpack {P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = true) :
   obtain ⟨_, _, h3⟩ := permOK_facts h
   unfold CFSG.ONSchreier.Native.pisInv
   refine CFSG.ONSchreier.allBelowN_iff.2 fun i hi => ?_
-  rw [unpack_get hi, unpack_get (h3 i hi).1, (h3 i hi).2]
+  rw [SporSch.unpack_getT hi, SporSch.unpack_getT (h3 i hi).1, (h3 i hi).2]
   simp [(h3 i hi).1]
 
 theorem unpack_inj (hw : 0 < w) {P Q : Nat} (hP : Canon n w P) (hQ : Canon n w Q)
     (h : unpack n w P = unpack n w Q) : P = Q :=
-  CFSG.KS.PF.eq_of_fields hw hP hQ fun i hi => by rw [← unpack_get hi, h, unpack_get hi]
+  CFSG.KS.PF.eq_of_fields hw hP hQ fun i hi => by rw [← SporSch.unpack_getT hi, h, SporSch.unpack_getT hi]
 
 theorem peq_unpackC (hw : 0 < w) {P Q : Nat} (hP : Canon n w P) (hQ : Canon n w Q) :
     CFSG.ONSchreier.Native.peq n (unpack n w P) (unpack n w Q) = Nat.beq P Q := by
@@ -109,7 +97,7 @@ theorem peq_unpackC (hw : 0 < w) {P Q : Nat} (hP : Canon n w P) (hQ : Canon n w 
   · intro h
     refine CFSG.KS.PF.eq_of_fields hw hP hQ fun i hi => ?_
     have h1 := h i hi
-    rw [unpack_get hi, unpack_get hi] at h1
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi] at h1
     exact beq_iff_eq.1 h1
   · rintro rfl i _
     exact beq_self_eq_true _

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzPS8G2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearPairedSymplectic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.Quasithin.Background.G10Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
@@ -39,18 +41,6 @@ private noncomputable def sixteenC8SpinG2Map :
 private lemma sixteenC8SpinG2Map_injective : Function.Injective sixteenC8SpinG2Map :=
   sixteenC8SpinG2ToLin.injective.comp (StatedSp 3 (ZMod 2)).subtype_injective
 
-private theorem sixteenC8SpinG2_pairedSympForm_mulVec {r : ℕ} {K : Type} [Field K]
-    (A : StatedSp r K) (u v : Fin r ⊕ Fin r → K) :
-    pairedSympForm K r
-      (((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ u)
-      (((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v) =
-      pairedSympForm K r u v := by
-  have hA := CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff.mp A.2
-  set M := ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
-  simp only [pairedSympForm, Matrix.toBilin'_apply']
-  rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose,
-    Matrix.vecMul_vecMul, ← Matrix.mul_assoc, hA, ← Matrix.dotProduct_mulVec]
-
 private theorem sixteenC8SpinG2_isPSU_psu3 : IsPSU 3 3 1 (CFSG.Open.PSU3 3 1) := by
   obtain ⟨e⟩ := CFSG.Timmesfeld.Final.nonempty_statedProj_statedSU_equiv_PSU3
   refine CFSG.Quasithin.IsPSU.of_mulEquiv e ?_
@@ -62,17 +52,6 @@ private theorem sixteenC8SpinG2_isPSU_u33G :
     IsPSU 3 3 1 U33G := by
   obtain ⟨e⟩ := CFSG.Quasithin.u33Pres_mulEquiv_PSU3
   exact CFSG.Quasithin.IsPSU.of_mulEquiv e.symm sixteenC8SpinG2_isPSU_psu3
-
-private theorem sixteenC8SpinG2_center_u33G :
-    Subgroup.center U33G = ⊥ := by
-  have : IsSimpleGroup U33G := isSimpleGroup_u33Pres
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center U33G) with h | h
-  · exact h
-  · exfalso
-    let _ : CommGroup U33G := Group.commGroupOfCenterEqTop h
-    have hprime := IsSimpleGroup.prime_card (α := U33G)
-    rw [card_u33Pres] at hprime
-    norm_num at hprime
 
 private theorem sixteenC8SpinG2_g2_data
     {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
@@ -259,7 +238,7 @@ theorem isG2Two_of_card_sp6
     change pairedSympForm (ZMod 2) 3 (sixteenC8SpinG2ToLin _ v)
       (sixteenC8SpinG2ToLin _ w) = _
     rw [sixteenC8SpinG2ToLin_apply, sixteenC8SpinG2ToLin_apply]
-    exact sixteenC8SpinG2_pairedSympForm_mulVec _ v w
+    exact ComponentInitial.SymplecticHigher.pairedSympForm_mulVec _ v w
   have eYΓ : Y ≃* Γ :=
     (MonoidHom.ofInjective hι).trans (ι.range.equivMapOfInjective sixteenC8SpinG2Map
       sixteenC8SpinG2Map_injective)

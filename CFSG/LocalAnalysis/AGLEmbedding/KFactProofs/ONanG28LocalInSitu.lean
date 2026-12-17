@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalVSub
 public import CFSG.LocalAnalysis.AGLEmbedding.G28InSitu
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -43,7 +45,7 @@ theorem mk_conj_mk_inv (g v : adjointGroup .G2 K) (i : ℕ) :
   Subgroup.normalizer (Subgroup.zpowers (zb M) : Set (MulAut (adjointGroup .G2 K)))
 
 theorem mk_mem_NA {g : adjointGroup .G2 K} (hg : g ∈ SX M) (i : ℕ) : mk g i ∈ NA M := by
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   have e : (mk g i : MulAut (adjointGroup .G2 K)) * zb M ^ k * (mk g i)⁻¹ =
@@ -78,7 +80,7 @@ theorem exists_mk_of_mem_NA (hK : Nat.card K = 8) {α : MulAut (adjointGroup .G2
     refine Subgroup.mem_zpowers_iff.mpr ⟨j, conj_injective_X ?_⟩
     rw [map_zpow]
     exact hj
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [show g * zE M ^ k * g⁻¹ = (g * zE M * g⁻¹) ^ k by rw [conj_zpow]]
@@ -162,7 +164,7 @@ theorem NA_le_normalizer_V0 (hK : Nat.card K = 8) :
     NA M ≤ Subgroup.normalizer (V0 M : Set (MulAut (adjointGroup .G2 K))) := by
   intro α hα
   obtain ⟨g, hg, i, hi, rfl⟩ := exists_mk_of_mem_NA M hK hα
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   rintro _ ⟨v, hv, rfl⟩
   refine ⟨g * (phi ^ i : MulAut (adjointGroup .G2 K)) v * g⁻¹, ?_, ?_⟩
   · have hv' : Cen M v := (mem_VX_iff M).mp hv
@@ -186,12 +188,6 @@ theorem V0_onto (hSU : SUStruct M) : ∃ (d : TauCeti.ValidLieTypeIndex) (ψ : V
   let e := (Subgroup.equivMapOfInjective (VX M)
     (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) hinj).symm
   exact ⟨d, ψ.comp e.toMonoidHom, hd, hψ.comp e.surjective⟩
-
-theorem comm_of_commutator_bot {A : Type*} [Group A] {W V : Subgroup A} (h : ⁅W, V⁆ = ⊥) {w v : A}
-    (hw : w ∈ W) (hv : v ∈ V) : v * w = w * v := by
-  have h1 := Subgroup.commutator_mem_commutator hw hv
-  rw [h, Subgroup.mem_bot, commutatorElement_def] at h1
-  exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
 
 theorem zb_comm_V0 : ∀ v ∈ V0 M, zb M * v = v * zb M := by
   rintro _ ⟨v, hv, rfl⟩
@@ -313,7 +309,7 @@ theorem g28InSitu_aut (hK : Nat.card K = 8) (hSU : SUStruct M)
       intro w hw
       apply V0_centralizer M hK hSU
       exact ⟨hW hw, Subgroup.mem_centralizer_iff.mpr
-        (fun v hv => comm_of_commutator_bot h hw hv)⟩
+        (fun v hv => comm_of_bot h hw hv)⟩
 
 end InSitu
 

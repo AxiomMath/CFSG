@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Setup
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Normal
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -12,39 +13,11 @@ open scoped commutatorElement
 
 variable {p : ℕ} {G : Type} [Group G] [Finite G] {D : Subgroup G}
 
-private theorem orderOf_eq_two_of_sq_eq_one_of_ne_one {A : Type*} [Group A] {u : A}
-    (hu : u ^ 2 = 1) (hu1 : u ≠ 1) : orderOf u = 2 := by
-  have hdvd : orderOf u ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hu
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hu1
-  · exact h
-
-private theorem mem_zpowers_iff_of_orderOf_eq_two {A : Type*} [Group A] {g x : A}
-    (hg : orderOf g = 2) : x ∈ Subgroup.zpowers g ↔ x = 1 ∨ x = g := by
-  refine ⟨fun hx => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_mod_orderOf g k, hg, Nat.cast_ofNat]
-    rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem eq_of_sq_eq_one_of_ne_one {A : Type*} [Group A] [Finite A] [IsCyclic A] {u v : A}
-    (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) (hu1 : u ≠ 1) (hv1 : v ≠ 1) : u = v := by
-  have hu2 := orderOf_eq_two_of_sq_eq_one_of_ne_one hu hu1
-  have hv2 := orderOf_eq_two_of_sq_eq_one_of_ne_one hv hv1
-  have hzu : Subgroup.zpowers u = Subgroup.zpowers v := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers, hu2, hv2]
-  have hmem : u ∈ Subgroup.zpowers v := hzu ▸ Subgroup.mem_zpowers u
-  rcases (mem_zpowers_iff_of_orderOf_eq_two hv2).mp hmem with h | h
-  · exact absurd h hu1
-  · exact h
-
 theorem eq_of_sq_eq_one_of_iff_eq_one {A : Type*} [Group A] [Finite A] [IsCyclic A] {u v : A}
     (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) (h : u = 1 ↔ v = 1) : u = v := by
   by_cases h1 : u = 1
   · rw [h1, h.mp h1]
-  · exact eq_of_sq_eq_one_of_ne_one hu hv h1 (fun hv1 => h1 (h.mpr hv1))
+  · exact eq_of_sq_eq_one_of_isCyclic hu hv h1 (fun hv1 => h1 (h.mpr hv1))
 
 @[expose] noncomputable def epsTwo {A : Type*} [Group A] (z : A) : ZMod 2 := by
   classical
@@ -65,7 +38,7 @@ theorem epsTwo_mul {A : Type*} [Group A] [Finite A] [IsCyclic A] {u v : A}
   · subst hu1; rw [one_mul]; simp [epsTwo]
   by_cases hv1 : v = 1
   · subst hv1; rw [mul_one]; simp [epsTwo]
-  have huv : u = v := eq_of_sq_eq_one_of_ne_one hu hv hu1 hv1
+  have huv : u = v := eq_of_sq_eq_one_of_isCyclic hu hv hu1 hv1
   subst huv
   have huv1 : u * u = 1 := by rw [← pow_two, hu]
   have hε : epsTwo u = 1 := by simp [epsTwo, hu1]

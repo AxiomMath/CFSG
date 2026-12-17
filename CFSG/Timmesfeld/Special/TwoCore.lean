@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.Special.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,18 +12,6 @@ namespace CFSG.Timmesfeld
 variable {G : Type*} [Group G] {D : Set G}
 
 namespace Special
-
-theorem eq_one_of_odd_of_dvd_two_pow {n k : ℕ} (hn : Odd n) (h : n ∣ 2 ^ k) : n = 1 := by
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · rfl
-  · exact absurd hn (Nat.not_odd_iff_even.2 ((Nat.even_pow' hi.ne').2 even_two))
-
-theorem eq_one_of_mem_of_isPGroup {Q : Subgroup G} (hQ : IsPGroup 2 Q) {g : G} (hg : g ∈ Q)
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨g, hg⟩
-  have hk' : g ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk'))
 
 theorem isPGroup_closure_pair_of_orderOf {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (h : orderOf (x * y) = 2 ∨ orderOf (x * y) = 4 ∨ orderOf (x * y) = 1) :
@@ -64,7 +55,7 @@ theorem mem_map_pCore_of_mem_rootSet [Finite G] (hclass : ∃ d₀ : G, D = {g |
   exfalso
   have hnc : ¬ Commute x' ((h : G) * x' * (h : G)⁻¹) := by
     intro hc
-    have h2' := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx'D)
+    have h2' := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hx'D)
       (hD.mul_self_eq_one hcD)).1 hc)
     have hle := Nat.le_of_dvd (by norm_num) h2'
     obtain ⟨k, hk⟩ := hodd
@@ -78,7 +69,7 @@ theorem mem_map_pCore_of_mem_rootSet [Finite G] (hclass : ∃ d₀ : G, D = {g |
   have hmem : y * (h * y * h⁻¹) ∈ CFSG.pCore 2 H :=
     (CFSG.pCore 2 H).mul_mem hyP ((CFSG.BaerSuzuki.Helpers.pCore_normal 2).conj_mem y hyP h)
   have hQ : IsPGroup 2 ((CFSG.pCore 2 H).map H.subtype) := hP.map H.subtype
-  have h1'' := eq_one_of_mem_of_isPGroup hQ ⟨_, hmem, rfl⟩ (by simpa using hodd')
+  have h1'' := eq_one_of_odd_of_mem hQ ⟨_, hmem, rfl⟩ (by simpa using hodd')
   apply hnc'
   have : (y : G) * ((h : G) * (y : G) * (h : G)⁻¹) = 1 := by simpa using h1''
   have hinv := eq_inv_of_mul_eq_one_right this

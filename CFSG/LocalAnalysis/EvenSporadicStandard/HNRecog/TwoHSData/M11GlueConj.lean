@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,29 +12,9 @@ open Subgroup
 
 private lemma factorization_7920_five : (7920 : ℕ).factorization 5 = 1 := by
   have h : (7920 : ℕ) = 5 * 1584 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self Nat.prime_five,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-private lemma map_conj_map_conj {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom
-      = H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-private lemma map_conj_map_conj_inv {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    group
-  rw [hcomp, Subgroup.map_id]
 
 theorem exists_conj_eq_of_isM11Like {G : Type*} [Group G] {E : Subgroup G} (hE : E.Normal)
     {a z b z₁ y₀ n₁ : G} {M₀ : Subgroup G} (hM₀ : IsM11Like ↥M₀) (hy₀ : orderOf y₀ = 11)
@@ -54,7 +36,7 @@ theorem exists_conj_eq_of_isM11Like {G : Type*} [Group G] {E : Subgroup G} (hE :
   have hMx : M = M₁.map (MulAut.conj x).toMonoidHom := by
     have h : M₁.map (MulAut.conj x).toMonoidHom = M := by
       change (M.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = M
-      simpa using map_conj_map_conj_inv M x⁻¹
+      simpa using conj_conj_inv M x⁻¹
     exact h.symm
   let t : G := x⁻¹ * (y : G) * x
   have ht_eq : t = (MulAut.conj x⁻¹) (y : G) := by simp [t]
@@ -170,13 +152,13 @@ theorem exists_conj_eq_of_isM11Like {G : Type*} [Group G] {E : Subgroup G} (hE :
     have hM₁_eq : M₁ = M₀.map (MulAut.conj n₁⁻¹).toMonoidHom := by
       have h : M₂.map (MulAut.conj n₁⁻¹).toMonoidHom = M₁ := by
         change (M₁.map (MulAut.conj n₁).toMonoidHom).map (MulAut.conj n₁⁻¹).toMonoidHom = M₁
-        exact map_conj_map_conj_inv M₁ n₁
+        exact conj_conj_inv M₁ n₁
       rw [hM₂_eq] at h
       exact h.symm
     calc M = M₁.map (MulAut.conj x).toMonoidHom := hMx
       _ = (M₀.map (MulAut.conj n₁⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
             rw [hM₁_eq]
-      _ = M₀.map (MulAut.conj (x * n₁⁻¹)).toMonoidHom := map_conj_map_conj M₀ n₁⁻¹ x
+      _ = M₀.map (MulAut.conj (x * n₁⁻¹)).toMonoidHom := Subgroup.map_conj_map_conj M₀ n₁⁻¹ x
   · exfalso
     have hwM₁ : w ∈ M₁ := hclosureM₁ ▸ hw
     have hord := hM₁.orderOf_mem (⟨w, hwM₁⟩ : ↥M₁)
@@ -190,7 +172,7 @@ theorem exists_conj_of_conj {G : Type*} [Group G] {M₀ M M' : Subgroup G}
   obtain ⟨g, hg⟩ := h
   obtain ⟨g', hg'⟩ := h'
   refine ⟨g' * g⁻¹, ?_⟩
-  rw [hg', hg, map_conj_map_conj M₀ g (g' * g⁻¹),
+  rw [hg', hg, Subgroup.map_conj_map_conj M₀ g (g' * g⁻¹),
     show (g' * g⁻¹) * g = g' from by group]
 
 theorem isConj_of_orderOf_five {G : Type*} [Group G] [Finite G] {M₀ : Subgroup G}

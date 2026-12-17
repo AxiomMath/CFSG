@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityPureGraphForms
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -181,7 +182,7 @@ theorem eq_one_of_fixes_pairs [CharP K 2] (hn : Odd n) {g : GL (Fin n) K}
     intro x
     rw [dotProduct_mulVec, ← vecMul_transpose, vecMul_vecMul, hg', vecMul_one]
   have hdg : ∀ x, d ⬝ᵥ ((g : Matrix (Fin n) (Fin n) K) *ᵥ x) = d ⬝ᵥ x := fun x =>
-    sq_injective_of_charTwo (by rw [← hsq, ← hsq, hgg])
+    eq_of_sq_eq_sq (by rw [← hsq, ← hsq, hgg])
   have hdgv : d ᵥ* (g : Matrix (Fin n) (Fin n) K) = d := by
     funext j
     have := hdg (Pi.single j 1)

@@ -19,23 +19,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem hallSubgroup_subgroupPrimeSet_of_isHallIn_local
-    {G : Type u} [Group G] [Finite G]
-    {K H : Subgroup G} (hHall : IsHallIn K H) :
-    IsHallSubgroup (subgroupPrimeSet K) (K.subgroupOf H) := by
-  classical
-  rcases hHall with ⟨hKH, hcop⟩
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-  refine isHallSubgroup_of (G := H) (subgroupPrimeSet K) (K.subgroupOf H) ?_ ?_
-  · intro q hq
-    simpa [subgroupPrimeSet, hcard] using hq
-  · intro q hqK hqIndex
-    have hqCard : q.1 ∣ Nat.card K := by
-      simpa [subgroupPrimeSet] using hqK
-    exact ((q.2.coprime_iff_not_dvd).1
-      (hcop.coprime_dvd_left hqCard)) hqIndex
-
 public theorem firstCase_klein_uniform_involution_inverted
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -67,7 +50,7 @@ public theorem firstCase_klein_uniform_involution_inverted
           y hy (⟨h, hh⟩ : ↥c.Hhat)
       · simp
   have hFUnorm : IsNormalIn c.FU c.Hhat := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := c.Hhat) (F := c.U) (K := fittingSubgroup (↥c.U))
       fittingSubgroup_characteristic hUnorm
     change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.Hhat at h
@@ -191,9 +174,9 @@ public theorem firstCase_klein_uniform_involution_inverted
   have hmapEq : K.map (MulAut.conj ((h : G)⁻¹)).toMonoidHom = K := by
     let KFU : Subgroup (↥c.FU) := K.subgroupOf c.FU
     have hKFUHall : IsHallSubgroup (subgroupPrimeSet K) KFU :=
-      hallSubgroup_subgroupPrimeSet_of_isHallIn_local hKHall
+      hallSubgroup_subgroupPrimeSet_of_isHallIn hKHall
     have hFUnil : Group.IsNilpotent (↥c.FU) :=
-      fittingSubgroupOf_isNilpotent c.U
+      fittingSubgroupOf_isNilpotent_local c.U
     let α : (↥c.FU) ≃* (↥c.FU) :=
       { toFun := fun y =>
           ⟨(h : G)⁻¹ * (y : G) * (h : G),

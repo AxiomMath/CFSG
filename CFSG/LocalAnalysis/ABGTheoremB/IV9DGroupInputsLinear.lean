@@ -126,7 +126,7 @@ theorem exists_odd_normal_of_le_centralizer (hd : IsLinearDecomposition ι L E S
     oddElements_le odd_card_oddElements (fun n hn => exists_pow_two_pow_mem_oddElements hn) P
     hEP'
   refine ⟨(oddElements N hcomm ⊔ E').map C.subtype, ?_, Subgroup.map_subtype_le _,
-    CFSG.ABGTheoremB.le_normalizer_map_subtype C _, ?_⟩
+    le_normalizer_map_subtype' C _, ?_⟩
   · rw [Subgroup.card_map_of_injective C.subtype_injective]
     exact hWodd
   · intro Z hZ hZC

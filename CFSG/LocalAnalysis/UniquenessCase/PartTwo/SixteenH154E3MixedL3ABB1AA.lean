@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3ABB1AA1AA
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3ABB1AA2
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3ABB1AA2B
 
 public section
 
@@ -26,7 +26,7 @@ theorem s16h_e3_l3_two_involution_rank_normalizer
     (hτN : τ ∈ normalizer (L : Set (MulAut W))) :
     4 ≤ rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers τ)) := by
   by_cases hτC : τ ∈ centSub (commSub ⊤ L)
-  · exact s16h_e3_l3_two_rank_normalizer_of_central hW ht ht2 ht1 htr hconc hcomp hthin hZ
+  · exact s16h_e3_l3_two_rank_of_central_fixV_aux hW ht ht2 ht1 htr hconc hcomp hthin hZ
       hL3 hd2 hτ hτ2 hτ1 hτN hτC
   · exact le_trans
       (s16h_e3_l3_two_rank_normalizer_of_not_central_aux hW ht ht2 ht1 htr hconc hcomp hthin hZ hL3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -222,10 +223,6 @@ end Weights
 
 section Centralizers
 
-theorem eq_zero_of_mul_eq_self {u x : K} (hu : u ≠ 1) (e : u * x = x) : x = 0 := by
-  have : (u - 1) * x = 0 := by linear_combination e
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hu)
-
 theorem miyamotoP_inf_centralizer_I1 (hf : 2 ≤ f) :
     miyamotoP h ⊓ centralizer (miyamotoI1 h : Set (GL (Fin 4) K)) = miyamotoRootA h := by
   obtain ⟨t, ht, ht2⟩ := exists_fixed_unit_sq_ne_one h hf
@@ -237,8 +234,8 @@ theorem miyamotoP_inf_centralizer_I1 (hf : 2 ≤ f) :
       (Set.singleton_subset_iff.2 ((mem_miyamotoI1 h).2 ⟨t, ht, rfl⟩)) hgC)
     rw [miyamotoIHom_conj, miyamotoXGL_inj] at e
     simp only [ht] at e
-    rw [eq_zero_of_mul_eq_self ht2' e.2.1, eq_zero_of_mul_eq_self ht2' e.2.2.1,
-      eq_zero_of_mul_eq_self ht2' e.2.2.2]
+    rw [Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2' e.2.1, Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2' e.2.2.1,
+      Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2' e.2.2.2]
     exact ⟨a, rfl⟩
   · rintro _ ⟨a, rfl⟩
     refine ⟨(miyamotoXGL_mem_P h).2 ⟨map_zero _, by simp⟩, mem_centralizer_iff.2 fun g hg => ?_⟩
@@ -262,8 +259,8 @@ theorem miyamotoP_inf_centralizer_I1r2 (hf : 2 ≤ f) :
       (Set.singleton_subset_iff.2 ((mem_miyamotoI1r2 h).2 ⟨t, ht, rfl⟩)) hgC)
     rw [miyamotoIHom_conj, miyamotoXGL_inj] at e
     simp only [Units.val_inv_eq_inv_val, map_inv₀, ht, inv_inv] at e
-    rw [eq_zero_of_mul_eq_self ht2' e.1, eq_zero_of_mul_eq_self ht2'' e.2.1,
-      eq_zero_of_mul_eq_self ht2' e.2.2.2]
+    rw [Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2' e.1, Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2'' e.2.1,
+      Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2' e.2.2.2]
     exact ⟨c, rfl⟩
   · rintro _ ⟨c, rfl⟩
     refine ⟨(miyamotoXGL_mem_P h).2 ⟨map_zero _, by simp⟩, mem_centralizer_iff.2 fun g hg => ?_⟩
@@ -321,5 +318,24 @@ theorem exists_miyamotoIParam_eq_one_weightB_eq_one (γ : Kˣ) :
   · simp
 
 end Centralizers
+
+end CFSG.LocalAnalysis.EvenBN.U4
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U4
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem miyamotoI1_le_gramSU : miyamotoI1 h ≤ gramSU h (miyamotoJ4 K) := by
+  intro g hg
+  obtain ⟨t, ht, rfl⟩ := (mem_miyamotoI1 h).mp hg
+  refine (miyamotoIHom_mem_gramSU_iff h _).mpr (Units.ext ?_)
+  have ht' : h.bar (t : K) = t := ht
+  simp [miyamotoIParam, ht']
 
 end CFSG.LocalAnalysis.EvenBN.U4

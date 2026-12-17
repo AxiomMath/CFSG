@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLHeart
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,12 +18,6 @@ variable {m : ℕ}
 
 variable {m : ℕ}
 
-theorem sym_single_add_single_eq_one {i k j : Fin m} (h : (Pi.single i (1 : ZMod 2) +
-    Pi.single k (1 : ZMod 2) : Fin m → ZMod 2) j = 1) : j = i ∨ j = k := by
-  by_contra hcon
-  push Not at hcon
-  simp [hcon.1, hcon.2] at h
-
 theorem sym_perm_eq_one_of_pair_fixed (hm : 3 ≤ m) (σ : Equiv.Perm (Fin m))
     (h : ∀ i k : Fin m, i ≠ k → permCoord σ (Pi.single i 1 + Pi.single k 1) =
       Pi.single i 1 + Pi.single k 1) : σ = 1 := by
@@ -31,7 +26,7 @@ theorem sym_perm_eq_one_of_pair_fixed (hm : 3 ≤ m) (σ : Equiv.Perm (Fin m))
     intro k hki
     have := congrFun (h i k hki.symm) (σ i)
     rw [permCoord_apply, show σ⁻¹ (σ i) = i by simp] at this
-    apply sym_single_add_single_eq_one (i := i) (k := k)
+    apply single_add_single_eq_one (i := i) (k := k)
     rw [← this]
     simp [Pi.single_eq_of_ne hki.symm]
   have hcard : 1 < (Finset.univ.erase i : Finset (Fin m)).card := by

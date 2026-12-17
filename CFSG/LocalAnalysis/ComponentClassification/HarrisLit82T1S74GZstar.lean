@@ -2,36 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74XDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.S74
 
 open CFSG Subgroup CFSG.LieType.Universal.Spin
-
-theorem oddCore_eq_pPrimeCore' (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem map_conj_inf_centralizer {G : Type*} [Group G] {C : Subgroup G} {g : G} (hg : g ∈ C)
-    (a : G) : (C ⊓ centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom =
-      C ⊓ centralizer ({g * a * g⁻¹} : Set G) := by
-  ext x
-  simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, ⟨hyC, hya⟩, rfl⟩
-    refine ⟨mul_mem (mul_mem hg hyC) (inv_mem hg), ?_⟩
-    calc g * y * g⁻¹ * (g * a * g⁻¹) = g * (y * a) * g⁻¹ := by group
-      _ = g * (a * y) * g⁻¹ := by rw [hya]
-      _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
-  · rintro ⟨hxC, hxa⟩
-    refine ⟨g⁻¹ * x * g, ⟨by simpa using mul_mem (mul_mem (inv_mem hg) hxC) hg, ?_⟩, by group⟩
-    calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * x) * g := by rw [hxa]
-      _ = a * (g⁻¹ * x * g) := by group
 
 theorem sylow_map_conj {G : Type*} [Group G] {S C : Subgroup G} {g : G} (hg : g ∈ C) {a : G}
     (hSC : S ≤ C ⊓ centralizer ({a} : Set G)) (hS : IsPGroup 2 S)
@@ -40,7 +17,7 @@ theorem sylow_map_conj {G : Type*} [Group G] {S C : Subgroup G} {g : G} (hg : g 
       IsPGroup 2 (S.map (MulAut.conj g).toMonoidHom) ∧
       ¬ 2 ∣ (S.map (MulAut.conj g).toMonoidHom).relIndex
         (C ⊓ centralizer ({g * a * g⁻¹} : Set G)) := by
-  rw [← map_conj_inf_centralizer hg a]
+  rw [← map_conj_inf_centralizer_singleton hg a]
   exact ⟨map_mono hSC, hS.map _, by rwa [relIndex_map_map_of_injective _ _
     (MulAut.conj g).injective]⟩
 
@@ -418,7 +395,7 @@ theorem le_sup_oddCore (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S₀
     rw [mem_toSylowIn] at hg
     apply Subtype.ext
     exact S.weaklyClosed hI hSy g.2 hg
-  obtain ⟨h1, -⟩ := CFSG.Milestones.glauberman_zStar_central_sylow_involution P zP hzZ hzord hwc
+  obtain ⟨h1, -⟩ := Adapters.glauberman_zStar P zP hzZ hzord hwc
   intro y hy
   obtain ⟨c, hc, k, hk, hck⟩ := h1 ⟨y, hy⟩
   have hy' : y = (c : G) * (k : G) := congrArg Subtype.val hck
@@ -427,7 +404,7 @@ theorem le_sup_oddCore (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S₀
     have := mem_centralizer_singleton_iff.mp hc
     exact congrArg Subtype.val this
   have hkO : (k : G) ∈ (pPrimeCore 2 ↥S.Y).map S.Y.subtype := by
-    rw [oddCore_eq_pPrimeCore'] at hk
+    rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at hk
     exact ⟨k, hk, rfl⟩
   rw [hy', sup_comm]
   exact mul_mem_sup hcH hkO

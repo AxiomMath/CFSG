@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S5B512O5
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.MS93.S512TThree
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -29,7 +30,7 @@ theorem commutator_uSub_jOff_le_centralizer (h : PUHyp M T L) (hd : S5.IsSp4Data
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hδ hδε
   rw [S5B.jOff_smul h.le hLn, S5B.uSub_smul h.le hLn, ← Subgroup.map_commutator,
-    PU.centralizer_map_mulEquiv]
+    centralizer_map_mulEquiv_toMonoidHom]
   exact Subgroup.map_mono (S5B.commutator_uSub_le_centralizer_baseA h hd hl hJl)
 
 theorem commutator_uSub_qv_le_xm (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
@@ -47,12 +48,12 @@ theorem commutator_uSub_qv_le_xm (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam
     exact this
   have hquad := commutator_uSub_jOff_le_centralizer h hd hl hJl hμ hρμ.symm
   have hQμ : Qv _ (baseA (puAmalgam h.le)) ≤ stab _ μ :=
-    qv_le_stab_of_dist_le_two _ hyp (isMVtx_baseA _) hdμ
+    qv_le_stab_of_dist_le_two _ hyp (PU.isMVtx_baseA _) hdμ
   have hUZ : S5.uSub h.le L μ ≤ ZM _ μ := S5B.uSub_le_zm h.le μ
   have hZQ : ZM _ μ ≤ Qv _ (baseA (puAmalgam h.le)) :=
     zm_le_qv_of_dist_lt _ hμ (by rw [SimpleGraph.dist_comm]; omega)
   have hcU : ⁅S5.uSub h.le L μ, Qv _ (baseA (puAmalgam h.le))⁆ ≤ S5.uSub h.le L μ :=
-    commutator_le_left_of_le_normalizer (hQμ.trans (S5B.stab_le_normalizer_uSub_at h μ))
+    commutator_le_left_of_le_normalizer (hQμ.trans (S510.stab_le_normalizer_uSub h μ))
   have hcC : ⁅S5.uSub h.le L μ, Qv _ (baseA (puAmalgam h.le))⁆ ≤
       Subgroup.centralizer (Qv _ (baseA (puAmalgam h.le)) : Set (puAmalgam h.le).Universal) :=
     (Subgroup.commutator_mono le_rfl hQJ).trans (hquad.trans (Subgroup.centralizer_le hQJ))

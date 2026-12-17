@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2HighestRootLong
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Transport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -29,7 +30,7 @@ theorem four_lift_of_odd_central_ker
     pCoreOf 2 (Subgroup.normalizer ((S.map ψ : Subgroup X) : Set X)) with hQX
   have hQ2 : IsPGroup 2 Q := by
     rw [hQ]
-    exact GGRootNorm.isPGroup_pCoreOf _
+    exact ASVolI.burnsideI23x_pCoreOf_isPGroup _
   have hkerN : ψ.ker ≤ Subgroup.normalizer (S : Set U) :=
     hker.trans (Subgroup.center_le_normalizer (S : Set U))
   have hmapN : (Subgroup.normalizer (S : Set U)).map ψ =

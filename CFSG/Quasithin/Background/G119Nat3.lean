@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G119Nat2
 public import CFSG.Quasithin.Background.G11BridgeG6
 public import CFSG.Quasithin.Background.G6Transvection
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -28,11 +29,11 @@ theorem g119_commV_zero_ne_bot_and_ne_top {K : Subgroup (MulAut Q)}
     intro f hf
     rw [Subgroup.mem_bot]
     ext v
-    have := G6.mem_commV_of_mem hf v
+    have := AGLEmbeddingD2.GN.mem_commV_gen' hf v
     rw [h1, Subgroup.mem_bot, mul_inv_eq_one] at this
     exact this
   have hsup : commV (Ks 0) ⊔ commV (Ks 1) = ⊤ := by
-    have := G6.iSup_fin_two (fun i => commV (Ks i))
+    have := iSup_fin_two (fun i => commV (Ks i))
     rw [hd.iSup_commV] at this
     exact this.symm
   have hdis : Disjoint (commV (Ks 0)) (commV (Ks 1)) := hd.commV_indep.pairwiseDisjoint h01
@@ -89,7 +90,7 @@ theorem false_of_two_factors {x₀ : GLV V} (hx₀ : x₀ ∈ X)
   set Hb := restrictRange (normalClosure Γ L) I c.irrPlus.1 with hHb
   set Nn : Subgroup (GLV ↥I) := normalClosure G' (Subgroup.zpowers ā) with hNn
   have hāG : ā ∈ G' := c.restrictEquiv_mem_G hx₀
-  have hNnG : Nn ≤ G' := normalClosure_le (Subgroup.zpowers_le.2 hāG)
+  have hNnG : Nn ≤ G' := CGT.Foote82.BridgeG.normalClosure_le (Subgroup.zpowers_le.2 hāG)
   have hclos : G6.classClosure (toMulSub G') (linEquivMulAut ā) = toMulSub Nn :=
     classClosure_toMulSub G' ā
   set t' : GLV ↥I := linEquivMulAut.symm t with ht'
@@ -105,7 +106,7 @@ theorem false_of_two_factors {x₀ : GLV V} (hx₀ : x₀ ∈ X)
   have hKi' : ∀ i, toMulSub (Ki i) = Ks i := fun i => toMulSubIso.apply_symm_apply (Ks i)
   have hKsup : Ki 0 ⊔ Ki 1 = Nn := by
     apply toMulSub_injective
-    rw [toMulSub_sup, hKi', hKi', ← hclos, ← hd.decomp.iSup_eq, G6.iSup_fin_two]
+    rw [toMulSub_sup, hKi', hKi', ← hclos, ← hd.decomp.iSup_eq, iSup_fin_two]
   set Vi : Fin 2 → Submodule (ZMod 2) ↥I := fun i => subToSubgroup.symm (commV (Ks i)) with hVi
   have hVi' : ∀ i, subToSubgroup (Vi i) = commV (Ks i) := fun i =>
     subToSubgroup.apply_symm_apply _

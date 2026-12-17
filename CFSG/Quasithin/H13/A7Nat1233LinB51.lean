@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A7Nat1233K
 public import CFSG.Quasithin.H13.A7Nat1238YTools
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.H13.NQRigidWMCase1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,18 +16,6 @@ open CFSG.Open CFSG.Quasithin Subgroup
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_commutator' {H P Q : Subgroup G} (hHP : H ≤ normalizer (P : Set G))
-    (hHQ : H ≤ normalizer (Q : Set G)) : H ≤ normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff_map_conj_eq, map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp (hHP hh), mem_normalizer_iff_map_conj_eq.mp (hHQ hh)]
-
-theorem le_normalizer_sup' {H P Q : Subgroup G} (hHP : H ≤ normalizer (P : Set G))
-    (hHQ : H ≤ normalizer (Q : Set G)) : H ≤ normalizer ((P ⊔ Q : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    mem_normalizer_iff_map_conj_eq.mp (hHP hh), mem_normalizer_iff_map_conj_eq.mp (hHQ hh)]
 
 theorem commutator_omegaOneCenter_le [Finite G] {K Q T : Subgroup G} (hQT : Q ≤ T)
     (hTK : T ≤ normalizer (K : Set G)) (hTQ : T ≤ normalizer (Q : Set G)) :
@@ -42,7 +32,7 @@ theorem commutator_omegaOneCenter_le [Finite G] {K Q T : Subgroup G} (hQT : Q �
   set C := ⁅A, K⁆ with hC
   have hCK : C ≤ K := le_normalizer_iff_commutator_le_right.mp (hAKT.trans hKTK)
   have hCA : C ≤ A := le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans hKTA)
-  have hKTC : K ⊔ T ≤ normalizer (C : Set G) := le_normalizer_commutator' hKTA hKTK
+  have hKTC : K ⊔ T ≤ normalizer (C : Set G) := le_normalizer_commutator_of hKTA hKTK
   have hC2 : IsPGroup 2 C :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) (K ⊔ T)).to_le
       (hCA.trans (A4.omegaOneCenterOf_le P))
@@ -51,7 +41,7 @@ theorem commutator_omegaOneCenter_le [Finite G] {K Q T : Subgroup G} (hQT : Q �
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hCK.trans le_sup_left)
       (hKQ.trans hKTC) hC2
   have hKTKQ : K ⊔ T ≤ normalizer ((K ⊔ Q : Subgroup G) : Set G) :=
-    sup_le (le_sup_left.trans le_normalizer) (le_normalizer_sup' hTK hTQ)
+    sup_le (le_sup_left.trans le_normalizer) (Ch4.CentK.le_normalizer_sup_centKU5 hTK hTQ)
   have hP'2 : IsPGroup 2 P' := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _
   have hP'P : P' ≤ P :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -60,7 +50,7 @@ theorem commutator_omegaOneCenter_le [Finite G] {K Q T : Subgroup G} (hQT : Q �
   intro c hc
   have hcA := hCA hc
   have hcC : c ∈ centralizer (P' : Set G) := by
-    have h1 := A4.centerOf_le_centralizer P (A4.omegaOneCenterOf_le_centerOf P hcA)
+    have h1 := A4.centerOf_le_centralizer P (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le P hcA)
     exact centralizer_le hP'P h1
   exact subset_closure ⟨⟨hCP' hc, hcC⟩, A4.sq_eq_one_of_mem_omegaOneCenterOf hcA⟩
 
@@ -75,14 +65,6 @@ theorem pCoreOf_autOn_eq_bot_of_le {Y K W : Subgroup G} (hKY : K ≤ Y)
     (InternalSec.autOn_le_autOn_of_le hKY) hn
   rw [hO2] at this
   exact le_bot_iff.1 this
-
-theorem commutator_autOn_eq {Y K W : Subgroup G} (hYW : Y ≤ normalizer (W : Set G))
-    (hKY : K ≤ Y) (hYK : Y ≤ normalizer (K : Set G))
-    (h2 : ∀ y ∈ Y, ∃ e : ℕ, y ^ 2 ^ e ∈ K ⊔ centralizer (W : Set G))
-    (hO2 : pCoreOf 2 (autOn Y W) = ⊥) (hs : IsSimpleGroup ↥(autOn K W))
-    (hna : ∃ a b : ↥(autOn K W), a * b ≠ b * a) {A : Subgroup (MulAut ↥W)}
-    (hAY : A ≤ autOn Y W) (hA : A ≠ ⊥) : ⁅autOn K W, A⁆ = autOn K W :=
-  CFSG.Quasithin.AutOn.commutator_autOn_eq_of_simple hYW hKY hYK h2 hO2 hs hna hAY hA
 
 theorem simple_of_isPSL_four_five {X : Type} [Group X] (h : IsPSL 4 2 1 X ∨ IsPSL 5 2 1 X) :
     IsSimpleGroup X ∧ (Nat.card X = 20160 ∨ Nat.card X = 9999360) := by
@@ -135,7 +117,7 @@ theorem lin_alt8 (h1222 : Stmt12_2_2)
   have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _
   obtain ⟨hsimp, hcardK⟩ := simple_of_isPSL_four_five h4.1
   have hnaK := nonabelian_of_card (X := ↥K ⧸ CFSG.pCore 2 ↥K) hcardK
-  have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := isQuasisimple_of_simple hnaK
+  have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnaK
   have hz2 : orderOf z = 2 := orderOf_eq_prime (hC28.V_elem.2 z hzV) hz1
   have hKH : K ≤ hyp.Gv z := le_of_mem_cComp hK
   have hlocK : quasithinIsLocal T K :=
@@ -163,11 +145,11 @@ theorem lin_alt8 (h1222 : Stmt12_2_2)
   have hqa : CFSG.IsQuasisimple ↥(autOn K W) := InternalSec.isQuasisimple_autOn hKW hq hO2L hnt
   have hker : IsPGroup 2 ↥(K ⊓ centralizer (W : Set G)) :=
     InternalSec.isPGroup_ker_of_simple hKW hsimp hO2L hnt
-  have hSQK : SQTKGroup ↥K := B5.sqtk_of_le hC28.sqtk hKH
+  have hSQK : SQTKGroup ↥K := InternalSec.sqtkGroup_mono hC28.sqtk hKH
   have hSQa : SQTKGroup ↥(autOn K W) := InternalSec.sqtkGroup_autOn hKW hSQK hker
   have h2 : ∀ y ∈ K ⊔ Q, ∃ e : ℕ, y ^ 2 ^ e ∈ K ⊔ centralizer (W : Set G) := fun y hy => by
     obtain ⟨e, he⟩ := InternalSec.two_of_sup hQ2 hQK y hy
-    exact ⟨e, mem_sup_left he⟩
+    exact ⟨e, Subgroup.mem_sup_left he⟩
   have hle := InternalSec.pCore_le_ker_autOnHom hKW hO2L
   set ρ : (↥K ⧸ CFSG.pCore 2 ↥K) →* ↥(autOn K W) :=
     QuotientGroup.lift _ (InternalSec.autOnHom hKW) hle with hρ
@@ -194,7 +176,7 @@ theorem lin_alt8 (h1222 : Stmt12_2_2)
     have := hsimp
     exact e.symm.isSimpleGroup
   have hna := nonabelian_of_card (X := ↥(autOn K W)) hcard
-  have hLA := commutator_autOn_eq hKQW le_sup_left hYK h2 hO2 hsa hna
+  have hLA := AutOn.commutator_autOn_eq_of_simple hKQW le_sup_left hYK h2 hO2 hsa hna
     (hAQ.trans (InternalSec.autOn_le_autOn_of_le le_sup_right)) hAoff.2.1
   obtain ⟨hB51, -⟩ := InternalSec.b51Hyp_ffJ_autOn hKQW le_sup_left hYK h2 hO2 hqa hSQa hAoff hLA
   have hW2 : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hWe.2 w w.2)
@@ -202,9 +184,9 @@ theorem lin_alt8 (h1222 : Stmt12_2_2)
   have hzW : z ∈ W := hVW hzV
   have hzfix : (⟨z, hzW⟩ : ↥W) ∈ fixV (autOn K W) := by
     intro x hx
-    obtain ⟨g, hgK, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     apply Subtype.ext
-    rw [QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have hgz : (g : G) * z = z * g := mem_centralizer_singleton_iff.1 (hKH hgK)
     show (g : G) * z * (g : G)⁻¹ = z
     rw [hgz, mul_inv_cancel_right]

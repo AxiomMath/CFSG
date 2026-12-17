@@ -8,8 +8,6 @@ public import CFSG.Dihedral.GorensteinWalter.ASevenFourgroupFullAction
 public import CFSG.Dihedral.GorensteinWalter.ASevenCentralizerFourgroup
 import all CFSG.Dihedral.BlueprintDefs
 import Mathlib.Tactic
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -39,6 +37,7 @@ public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Free
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -155,7 +154,7 @@ theorem exists_prime_fixed_fourgroup_of_aSeven_model (e : G ≃* alternatingGrou
       Subgroup.centralizer ({a7t} : Set (alternatingGroup (Fin 7))) := by
     dsimp only [T]
     rw [Sylow.coe_mapSurjective]
-    rw [← ht, ← centralizer_singleton_map]
+    rw [← ht, ← map_centralizer_singleton_eq]
     exact Subgroup.map_mono (by simpa only [d.centralizer, t] using d.sylow_le_centralizer)
   have hVT := a7V_le_sylow_of_le_t_centralizer T hTC
   let V := a7V.map f.symm.toMonoidHom

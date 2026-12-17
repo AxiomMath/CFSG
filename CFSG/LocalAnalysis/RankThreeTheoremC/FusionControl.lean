@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem not_isCyclic_of_isAlperinSubgroup {p : ℕ} [hfact : Fact p.Prime] {S Q 
   have hCN : C ≤ N := centralizer_le_normalizer _
   have hQlt : Q < S := lt_of_le_of_ne hQS fun h => hS (h ▸ hQc)
   have hgrow : Q < S ⊓ N :=
-    pGroup_proper_subgroup_lt_internal_normalizer p hfact.out S Q hSp hQlt
+    pgroup_normalizer_strict_growth p hfact.out S Q hSp hQlt
   set ψ := Q.normalizerMonoidHom with hψ
   have hψker : ∀ x : N, ψ x = 1 ↔ (x : G) ∈ C := by
     intro x

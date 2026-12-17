@@ -3,75 +3,14 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Data.Fintype.CardEmbedding
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
 namespace CFSG.Quasithin
 
 open Subgroup
-
-private lemma pow_val_add_eq' {D : Type*} [Group D] [Finite D] {ρ : D} {n : ℕ}
-    (hn : orderOf ρ = n) (i j : ZMod n) : ρ ^ ((i + j).val) = ρ ^ i.val * ρ ^ j.val := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hcong : (i.val + j.val) % n ≡ i.val + j.val [MOD n] :=
-    Nat.mod_modEq (i.val + j.val) n
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  calc
-    ρ ^ ((i + j).val) = ρ ^ ((i.val + j.val) % n) := by
-      rw [ZMod.val_add (n := n) i j]
-    _ = ρ ^ (i.val + j.val) := pow_eq_pow_of_modEq hcong hx
-    _ = ρ ^ i.val * ρ ^ j.val := by rw [pow_add]
-
-private lemma pow_val_sub_zpow' {D : Type*} [Group D] [Finite D] {ρ : D} {n : ℕ}
-    (hn : orderOf ρ = n) (i j : ZMod n) :
-    ρ ^ ((j - i).val) = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hji : (i + (j - i) : ZMod n) = j := by
-    simp [sub_eq_add_neg]
-  have hval : j.val = (i.val + (j - i).val) % n := by
-    calc
-      j.val = (i + (j - i) : ZMod n).val := by rw [hji]
-      _ = (i.val + (j - i).val) % n := ZMod.val_add (n := n) i (j - i)
-  have hcong : j.val ≡ i.val + (j - i).val [MOD n] := by
-    rw [hval]
-    exact Nat.mod_modEq _ _
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  have hp : ρ ^ j.val = ρ ^ i.val * ρ ^ ((j - i).val) := by
-    calc
-      ρ ^ j.val = ρ ^ (i.val + (j - i).val) := pow_eq_pow_of_modEq hcong hx
-      _ = ρ ^ i.val * ρ ^ ((j - i).val) := by rw [pow_add]
-  calc
-    ρ ^ ((j - i).val) = (ρ ^ i.val)⁻¹ * ρ ^ j.val := by rw [hp]; group
-    _ = ρ ^ (-(i.val : ℤ)) * ρ ^ (j.val : ℤ) := by
-      rw [← zpow_natCast (a := ρ) (n := i.val),
-        ← zpow_neg (a := ρ) (n := (i.val : ℤ)),
-        ← zpow_natCast (a := ρ) (n := j.val)]
-    _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-      rw [← zpow_add]
-      congr 1
-      ring
-
-private lemma pow_mul_rel' {D : Type*} [Group D] {ρ σ : D} (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    ρ ^ t * σ = σ * ρ ^ (-(t : ℤ)) := by
-  have hconjInv : σ * ρ⁻¹ * σ⁻¹ = ρ := by
-    have h := congrArg Inv.inv hrel
-    simpa [mul_assoc] using h
-  have hρσ : ρ * σ = σ * ρ⁻¹ := by
-    calc
-      ρ * σ = (σ * ρ⁻¹ * σ⁻¹) * σ := by rw [hconjInv]
-      _ = σ * ρ⁻¹ := by group
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      calc
-        ρ ^ (t + 1) * σ = (ρ ^ t * ρ) * σ := by rw [pow_succ]
-        _ = ρ ^ t * (ρ * σ) := by rw [mul_assoc]
-        _ = ρ ^ t * (σ * ρ⁻¹) := by rw [hρσ]
-        _ = (ρ ^ t * σ) * ρ⁻¹ := by rw [mul_assoc]
-        _ = (σ * ρ ^ (-(t : ℤ))) * ρ⁻¹ := by rw [ih]
-        _ = σ * ρ ^ (-((t + 1 : ℕ) : ℤ)) := by
-          rw [mul_assoc, ← zpow_neg_one ρ, ← zpow_add]
-          exact congrArg (fun e : ℤ => σ * ρ ^ e) (by omega)
 
 private def quatHom {A : Type*} [Group A] [Finite A] (i j : A) (hn : orderOf i = 4)
     (hrel : j * i * j⁻¹ = i⁻¹) (hjj : j * j = i * i) : QuaternionGroup 2 →* A where

@@ -23,18 +23,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.S12.Sec15Final
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.Algebra.Ring.Parity
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -97,13 +98,6 @@ theorem commute_of_odd_pow_eq_one {G : Type*} [Group G] {R : Subgroup G} [IsCycl
   obtain ⟨i, rfl⟩ := hzp r hr
   exact (hcomm.zpow_right i).eq
 
-theorem eq_one_of_pow_eq_one_odd_two {G : Type*} [Group G] {x : G} {m k : ℕ} (hm : Odd m)
-    (h1 : x ^ m = 1) (h2 : x ^ 2 ^ k = 1) : x = 1 := by
-  have hcop : Nat.Coprime m (2 ^ k) := (Nat.coprime_two_right.2 hm).pow_right k
-  have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hcop.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
-
 theorem eq_one_of_odd_pow_of_cyclic_four {G : Type} [Group G] [Finite G] {K M RG : Subgroup G}
     (hKM : K ≤ M) (hMK : ∀ m ∈ M, ∀ k ∈ K, m * k * m⁻¹ ∈ K)
     (hF : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M)
@@ -118,7 +112,7 @@ theorem eq_one_of_odd_pow_of_cyclic_four {G : Type} [Group G] [Finite G] {K M RG
   have hKQ : K ⊓ pCoreOf 2 M ≤ RG := by
     rw [hRO]
     refine SolK.le_pCoreOf_of_normalized inf_le_left (fun k hk z hz => ?_)
-      ((SolK.isPGroup_pCoreOf' M).to_le inf_le_right)
+      ((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).to_le inf_le_right)
     exact Subgroup.mem_inf.2 ⟨K.mul_mem (K.mul_mem hk hz.1) (K.inv_mem hk),
       SolK.pCoreOf_normalized M (hKM hk) hz.2⟩
   have hxQ : x ∈ pCoreOf 2 M := by
@@ -157,8 +151,8 @@ theorem eq_one_of_odd_pow_of_cyclic_four {G : Type} [Group G] [Finite G] {K M RG
       simpa [hc] using this
     calc q * x = (x * q * x⁻¹) * x := by rw [this]
       _ = x * q := by group
-  obtain ⟨k, hk⟩ := (SolK.isPGroup_pCoreOf' M) ⟨x, hxQ⟩
-  exact eq_one_of_pow_eq_one_odd_two hm hxm (by simpa using congrArg Subtype.val hk)
+  obtain ⟨k, hk⟩ := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) ⟨x, hxQ⟩
+  exact eq_one_of_odd_of_two hm hxm (by simpa using congrArg Subtype.val hk)
 
 theorem eq_zpowers_of_cyclic_four {G : Type} [Group G] [Finite G] {K M RG : Subgroup G}
     (hKM : K ≤ M) (hMK : ∀ m ∈ M, ∀ k ∈ K, m * k * m⁻¹ ∈ K)
@@ -209,7 +203,7 @@ theorem sixteen_mul_card_le_of_two_group {G : Type} [Group G] [Finite G] {V L R 
     rw [e] at h1
     exact h1.symm ▸ hh
   have hP2 : IsPGroup 2 (V ⊔ R : Subgroup G) := hV2.to_sup_of_normal_left' hR2 hRN
-  have hprod := CFSG.CGT.PushingUpLit.BHS.card_sup_mul_card_inf' (X := V) (Y := R) hcomm
+  have hprod := card_sup_mul_card_inf_of_forall_commute (H := V) (K := R) hcomm
   have hinf : Nat.card ↥(V ⊓ R : Subgroup G) ≤
       Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) :=
     Subgroup.card_le_of_le (inf_le_inf_left V hRC)

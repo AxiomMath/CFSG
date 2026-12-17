@@ -103,7 +103,7 @@ theorem leafAt_Th
   leafAt_of_filter e Sporadic.ThSchreier.sporadicOddCoreFree_Th (N := 90745943887872000)
     (fun _ => by
       rw [Nat.card_congr e.toEquiv, show Nat.card (NativeSporadic.Carrier .Th) =
-        Nat.card NativeSporadic.Th from rfl, UnbalancedCorr.card_nativeTh])
+        Nat.card NativeSporadic.Th from rfl, CFSG.Sporadic.Th.card_nativeTh_kernel])
     [(2, 15), (3, 10), (5, 3), (7, 2), (13, 1), (19, 1), (31, 1)]
     (by decide) (by decide) (Qs := {3}) (by decide)
     (fun _ q hq t ht B hB => by

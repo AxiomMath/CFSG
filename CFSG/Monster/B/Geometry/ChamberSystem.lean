@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Geometry.Gallery
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -348,7 +349,7 @@ theorem of_elemMove (h : X.ElemMove x γ γ') : X.TwoHomotopic x γ γ' :=
   Relation.EqvGen.rel _ _ h
 
 theorem equivalence (x : C) : Equivalence (X.TwoHomotopic x) :=
-  Relation.EqvGen.is_equivalence _
+  Relation.EqvGen.equivalence _
 
 theorem reflTransGen_symm (h : Relation.ReflTransGen (X.ElemMove x) γ γ') :
     Relation.ReflTransGen (X.ElemMove x) γ' γ := by
@@ -432,10 +433,6 @@ theorem twoHomotopic_replace {x : C} (γ₁ η η' γ₂ : List (I × C)) {J : S
     (hend : galleryEnd (galleryEnd x γ₁) η = galleryEnd (galleryEnd x γ₁) η') :
     X.TwoHomotopic x (γ₁ ++ η ++ γ₂) (γ₁ ++ η' ++ γ₂) :=
   .of_elemMove (.mk γ₁ η η' γ₂ J hJ hη hη' hηJ hη'J hend)
-
-theorem encard_singleton_le_two (i : I) : ({i} : Set I).encard ≤ 2 := by
-  rw [Set.encard_singleton]
-  norm_num
 
 theorem twoHomotopic_panel {x : C} (γ₁ γ₂ : List (I × C)) {i : I} {y z : C}
     (hy : X.adj i (galleryEnd x γ₁) y) (hz : X.adj i y z) :

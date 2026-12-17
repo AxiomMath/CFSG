@@ -11,9 +11,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.PSlp
 theorem letLP_val (y : Nat) (k : Nat → List Nat) : letLP y k = k y := by
   cases y <;> rfl
 
-theorem strictN_val (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem nthD_mem : ∀ (l : List Nat) (i d : Nat), nthD l i d ∈ l ∨ nthD l i d = d
   | [], _, _ => Or.inr rfl
   | x :: l, 0, d => Or.inl List.mem_cons_self
@@ -39,7 +36,7 @@ theorem slpGo_succ (c P : Nat) (acc : List Nat) :
         (nthD acc fld(P, fw, mask fw) d) :: acc) := by
   change letLP (stepP n w d acc fld(P, nat_lit 0, mask fw) fld(P, fw, mask fw)) (fun y =>
     letLP (Nat.shiftRight P (Nat.add fw fw)) fun P' => slpGo n w fw d c P' (List.cons y acc)) = _
-  rw [letLP_val, letLP_val, stepP, strictN_val, strictN_val]
+  rw [letLP_val, letLP_val, stepP, Ord.strictN_eqO, Ord.strictN_eqO]
 
 theorem slpGo_good (hd : Good d)
     (hmul : ∀ X Y, Good X → Good Y → Good (pcomp n w (mask w) X Y)) :

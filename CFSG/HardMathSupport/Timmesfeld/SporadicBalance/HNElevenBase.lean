@@ -24,8 +24,8 @@ def sigma11 : Perm (Fin 12) :=
 theorem sigma11_isCycle : sigma11.IsCycle :=
   List.isCycle_formPerm (by decide) (by decide)
 
-theorem sigma11_support_card : sigma11.support.card = 11 := by
-  rw [sigma11, List.support_formPerm_of_nodup _ (by decide) (by decide)]
+theorem sigma11_support_card : sigma11.supportFinset.card = 11 := by
+  rw [sigma11, List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
   decide
 
 theorem sigma11_cycleType : sigma11.cycleType = {11} := by
@@ -43,9 +43,5 @@ theorem prep_sigma11 : PRep 12 (natArr cyc11) sigma11 := by
 def elevenJ : JH := hWordJ elevenWord
 
 theorem elevenJ_mem : elevenJ ∈ HJ := hWordJ_mem elevenWord
-
-theorem thetaHom_inj :
-    Function.Injective thetaHom :=
-  Subtype.val_injective.comp thetaJ.injective
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance

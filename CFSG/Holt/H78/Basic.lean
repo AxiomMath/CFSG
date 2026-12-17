@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +57,7 @@ theorem longInvSwap_comm (α β : Ω) : longInvSwap G Ω α β = longInvSwap G �
 
 theorem conj_mem_longInv {t : G} (ht : t ∈ longInv G Ω) (g : G) :
     g * t * g⁻¹ ∈ longInv G Ω :=
-  ⟨(orderOf_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans ht.1,
+  ⟨(EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans ht.1,
     existsUnique_fixed_of_isConj ht.2 (isConj_iff.mpr ⟨g, rfl⟩)⟩
 
 theorem conj_mem_longInv_iff {t : G} (g : G) : g * t * g⁻¹ ∈ longInv G Ω ↔ t ∈ longInv G Ω :=

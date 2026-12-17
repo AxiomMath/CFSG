@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.FixFourS3
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3NF
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -64,15 +66,10 @@ theorem glAut_toGL_vhat (ψ : K ≃+* K) {s : SL(3, K)} (hs : s ∈ FixFourS3.Vh
     rcases FixFourS3.Vhat_entry hs i with h1 | h1 <;> rw [h1] <;> simp
   · rw [hs.1 hij, map_zero]
 
-theorem two_ne_zero_of_data (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  have hr : ringChar K = p := ringChar.eq K p
-  exact Ring.two_ne_zero (by rw [hr]; exact hp2)
-
 theorem frameHom_injective (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {J : Type} [Group J]
     {θ : ↥(unitarySU p f K 3) →* J} (hθ : IsCover h θ)
     (C : ↥(primeFormUnitary h (idGram K 3))) : Function.Injective (frameHom h hp2 θ C) := by
-  have h2 := two_ne_zero_of_data h hp2
+  have h2 := ComponentClassification.Burgoyne.B.utwo_ne_zero h hp2
   rw [injective_iff_map_eq_one]
   intro a ha
   have hk : (KFU.conjSU h C) (vhatToSU h hp2 a) ∈ θ.ker := ha
@@ -114,7 +111,7 @@ theorem frameForm_fixes (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {J : Type} 
     apply Subtype.ext
     rw [hg'1, coe_conj_vhatToSU]
     simp only [map_mul, map_inv, glAut_toGL_vhat ψ a.2]
-    have hcomm : Δ * toGL a.1 = toGL a.1 * Δ := FixFourS3.diag_commute hΔ a.2.1
+    have hcomm : Δ * toGL a.1 = toGL a.1 * Δ := gl_diag_comm hΔ a.2.1
     calc A * (glAut ψ (C : GL (Fin 3) K) * toGL a.1 * (glAut ψ (C : GL (Fin 3) K))⁻¹) * A⁻¹
         = (A * glAut ψ (C : GL (Fin 3) K)) * toGL a.1 * (A * glAut ψ (C : GL (Fin 3) K))⁻¹ := by
           group
@@ -130,10 +127,10 @@ theorem exists_fixedFour_of_frameForm [Finite K] (h : UnitaryFieldData p f K) (h
     (hC : ((C : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * (C : Matrix (Fin 3) (Fin 3) K) = 1)
     {x : MulAut J} (hx : FrameForm h θ C x) :
     ∃ E : Subgroup J, CFSG.IsElementaryAbelian 2 ↥E ∧ Nat.card ↥E = 4 ∧ ∀ e ∈ E, x e = e := by
-  have h2 := two_ne_zero_of_data h hp2
+  have h2 := ComponentClassification.Burgoyne.B.utwo_ne_zero h hp2
   let Cu : ↥(primeFormUnitary h (idGram K 3)) := ⟨C, mem_primeFormUnitary_of_unitary h hC⟩
   refine ⟨(frameHom h hp2 θ Cu).range, ?_, ?_, ?_⟩
-  · refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  · refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
     · obtain ⟨a, rfl⟩ := hu
       obtain ⟨b, rfl⟩ := hv
       rw [← map_mul, ← map_mul]
@@ -151,19 +148,6 @@ end Frame
 section Cover
 
 variable {K : Type} [Field K] {p f : ℕ}
-
-theorem conj_injective_of_center_trivial {J : Type} [Group J]
-    (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : J →* MulAut J) := by
-  intro g h hgh
-  have hc : ∀ x : J, g * x * g⁻¹ = h * x * h⁻¹ := fun x => by
-    simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut J => φ x) hgh
-  have := hZ (h⁻¹ * g) fun x => by
-    have := hc x
-    calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [this]
-      _ = (h⁻¹ * g) * x := by group
-  exact (inv_mul_eq_one.1 this).symm
 
 theorem isCover_of_equiv (h : UnitaryFieldData p f K) {J : Type} [Group J]
     (ψ : J ≃* unitaryPSU h 3) :
@@ -193,20 +177,10 @@ end Cover
 
 section EA
 
-theorem isElementaryAbelian_zpowers {G : Type} [Group G] {a : G} (ha : a * a = 1) :
-    CFSG.IsElementaryAbelian 2 ↥(Subgroup.zpowers a) := by
-  refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
-    exact (Commute.zpow_zpow_self a m n).eq
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-    have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-    rw [← _root_.zpow_add, ← two_mul, _root_.zpow_mul, ha2, _root_.one_zpow]
-
 theorem isElementaryAbelian_map {G H : Type} [Group G] [Group H] (φ : G →* H) {E : Subgroup G}
     (hE : CFSG.IsElementaryAbelian 2 ↥E) : CFSG.IsElementaryAbelian 2 ↥(E.map φ) := by
-  obtain ⟨hcomm, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hE
-  refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu w hw => ?_) (fun u hu => ?_)
+  obtain ⟨hcomm, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hE
+  refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu w hw => ?_) (fun u hu => ?_)
   · obtain ⟨a, ha, rfl⟩ := hu
     obtain ⟨b, hb, rfl⟩ := hw
     rw [← map_mul, ← map_mul, hcomm a ha b hb]
@@ -234,7 +208,7 @@ theorem involFixFourSU3_proved : FixFourS3.InvolFixFourSU3 := by
   let α : MulAut ↥L := MulAut.conjNormal y
   have hα2 : α * α = 1 := by rw [← map_mul, hy2, map_one]
   let D : Subgroup (MulAut ↥L) := Subgroup.zpowers α
-  have hD : CFSG.IsElementaryAbelian 2 ↥D := FixFourS3U.isElementaryAbelian_zpowers hα2
+  have hD : CFSG.IsElementaryAbelian 2 ↥D := GLS.C3.Layer1.Thm1G33.elemAbelian_zpowers hα2
   obtain ⟨C, hCu, hC⟩ : ∃ C : GL (Fin 3) K,
       ((C : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * (C : Matrix (Fin 3) (Fin 3) K) = 1 ∧
         ∀ x ∈ D, FrameForm h θ C x := by

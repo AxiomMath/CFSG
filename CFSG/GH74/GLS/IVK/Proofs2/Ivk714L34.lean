@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Spor
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L34
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 
 public section
 
@@ -15,7 +16,7 @@ local notation "R42" => CFSG.ComponentClassification.PSL3Four.R
 theorem ivk714_l34 :
     Ivk714Empty (fun X _ => LieModel X .PSL 3 2 2) := by
   intro K _ _ _ hK z hz h
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hK
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hK
   obtain ⟨θ⟩ := nonempty_equiv_of_stated K hst
   have hA := l34_autModel
   set α : MulAut ↥S42 := MulAut.congr θ z with hα

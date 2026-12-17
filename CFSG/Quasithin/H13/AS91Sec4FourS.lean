@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.AS91Sec4FourK
 public import CFSG.Quasithin.H13.AS91Sec4FourModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.NoNormal2S5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -106,11 +109,6 @@ theorem pCoreOf_eq_of {p : ℕ} {H P : Subgroup G} (hPH : P ≤ H) (hn : (P.subg
     have hle : P.subgroupOf H ≤ CFSG.pCore p ↥H := le_sSup ⟨hn, hp'⟩
     exact ⟨⟨x, hPH hx⟩, hle (mem_subgroupOf.mpr hx), rfl⟩
 
-omit [Finite G] in
-theorem comm_of_conj_eq {s r : G} (h : s * r * s⁻¹ = r) : r * s = s * r := by
-  calc r * s = s * r * s⁻¹ * s := by rw [h]
-    _ = s * r := by group
-
 namespace Data41
 
 variable {z : G} {h : HypJ4 G z} (D : Data41 h)
@@ -199,9 +197,9 @@ theorem exists_psi : ∃ ψ : ↥(centralizer (Zinf (h := h) g₁ s₀ : Set G))
     rintro y (rfl | rfl | rfl)
     · exact (h.setting.mem_M_iff.mp s.2).symm
     · rw [hg₁]
-      exact comm_of_conj_eq hsa
+      exact mul_comm_of_conj_eq hsa
     · rw [hk]
-      exact comm_of_conj_eq hsb
+      exact mul_comm_of_conj_eq hsb
   refine ⟨⟨s, hsC⟩, Subtype.ext ?_⟩
   show D.Φo (h.setting.ρ ⟨(s : G), _⟩) = D.Φo (h.setting.ρ t)
   rw [show (⟨(s : G), _⟩ : h.setting.M) = s from rfl, hsρ]
@@ -247,7 +245,7 @@ theorem card_centralizer_Zinf :
       rfl
   have h1 := Subgroup.card_mul_index ψ.ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hψs, Subgroup.card_top,
-    D.card_gammaZ hOut hTw, hker, card_subgroupOf_eq, inf_of_le_right inf_le_right,
+    D.card_gammaZ hOut hTw, hker, card_subgroupOf_eq_inf, inf_of_le_right inf_le_right,
     D.card_QG_inf_centralizer_Zinf hOut hTw hg₁ hs₀] at h1
   exact h1.symm
 
@@ -274,7 +272,7 @@ theorem card_Bgrp : Nat.card (D.Bgrp g₁ s₀) = 2 ^ 15 := by
   obtain ⟨φ, hφs, hφk⟩ := D.exists_phiS hOut hTw hg₁ hs₀
   have h1 := Subgroup.card_mul_index φ.ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hφs, Subgroup.card_top, Nat.card_perm,
-    Nat.card_fin, show Nat.factorial 5 = 120 from rfl, hφk, card_subgroupOf_eq,
+    Nat.card_fin, show Nat.factorial 5 = 120 from rfl, hφk, card_subgroupOf_eq_inf,
     inf_of_le_right (D.Bgrp_le_centralizer),
     D.card_centralizer_Zinf hOut hTw hg₁ hs₀] at h1
   omega
@@ -418,7 +416,7 @@ theorem Kgrp_inf_le_Bgrp :
       _ = φ s * φ ⟨k, hkS⟩ := by rw [h1, one_mul]
   obtain ⟨s1, hs1⟩ := hφs (Equiv.swap 0 1)
   obtain ⟨s2, hs2⟩ := hφs (finRotate 5)
-  have h1 := Two.perm5_eq_one_of_commute (φ ⟨k, hkS⟩) (by rw [← hs1]; exact hcomm s1)
+  have h1 := center5 (φ ⟨k, hkS⟩) (by rw [← hs1]; exact hcomm s1)
     (by rw [← hs2]; exact hcomm s2)
   have : (⟨k, hkS⟩ : ↥(centralizer (Zinf (h := h) g₁ s₀ : Set G))) ∈ φ.ker := h1
   rw [hφk, mem_subgroupOf] at this

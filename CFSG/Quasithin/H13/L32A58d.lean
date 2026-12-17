@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A58b
 public import CFSG.Quasithin.Background.G64NatTop
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,24 +14,6 @@ open CFSG.QuasithinUnique.Setup.Family
 open scoped Pointwise IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem relIndex_sup_of_normalizes {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B hB) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
 
 @[expose] def mulAutToEnd (W : Type*) [Group W] : MulAut W →* AddMonoid.End (Additive W) where
   toFun α :=
@@ -165,7 +149,7 @@ theorem card_barK_mul {K A : Subgroup G} (hQA : pCoreOf 2 K ≤ A) :
   have h1 : Nat.card (barK K A) = N.relIndex (A.subgroupOf K) := F6.card_map_mk _ _
   have hNA : N ≤ A.subgroupOf K := fun x hx => by
     rw [Subgroup.mem_subgroupOf]
-    exact hQA ((mem_pCore_two_iff' x).mp hx)
+    exact hQA ((szN4_mem_pCore_iff x).mp hx)
   have h2 := Subgroup.relIndex_mul_card (H := N) (K := A.subgroupOf K)
   rw [inf_eq_left.mpr hNA] at h2
   have h3 : Nat.card N = Nat.card (pCoreOf 2 K) := by
@@ -208,7 +192,7 @@ theorem T_le_centralizer_V1 : T ≤ Subgroup.centralizer (fsuV1 T V : Set G) := 
 
 theorem Y_le_centralizer_V1 : Y ≤ Subgroup.centralizer (fsuV1 T V : Set G) := by
   have : IsMulCommutative ↥V := C.isMulCommutative_V
-  rw [← L32A.normalizer_eq_centralizer_of_card_two C.set14.card_V1]
+  rw [← CFSG.normalizer_eq_centralizer_of_card_two C.set14.card_V1]
   exact C.hYG1
 
 theorem pCoreOf_le_T (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥)
@@ -260,7 +244,7 @@ theorem barK_facts (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY T L V₂ Y) 
       le_antisymm (sup_le inf_le_left le_sup_right)
         (sup_le ((le_inf le_sup_left hZK).trans le_sup_left) le_sup_right)
     have h3 : T.relIndex A = 3 := by
-      rw [← relIndex_sup_of_normalizes hTA, hAT, hZ3]
+      rw [← LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer hTA, hAT, hZ3]
     have h4' := Subgroup.relIndex_mul_card (H := T) (K := A)
     have hTA' : T ⊓ A = T ⊓ K := by
       rw [hAdef, ← inf_assoc, inf_eq_left.mpr (le_sup_right : T ≤ Z ⊔ T)]
@@ -284,7 +268,7 @@ theorem barK_facts (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY T L V₂ Y) 
     have h2 : k'⁻¹ * ⟨x, hXK hx⟩ ∈ CFSG.pCore 2 ↥K := by
       rw [← QuotientGroup.eq]
       exact hkk
-    have h3 : ((k'⁻¹ * ⟨x, hXK hx⟩ : ↥K) : G) ∈ T := hQT ((mem_pCore_two_iff' _).mp h2)
+    have h3 : ((k'⁻¹ * ⟨x, hXK hx⟩ : ↥K) : G) ∈ T := hQT ((szN4_mem_pCore_iff _).mp h2)
     have e : x = (k' : G) * ((k'⁻¹ * ⟨x, hXK hx⟩ : ↥K) : G) := by simp
     rw [e]
     exact mul_mem (Subgroup.mem_subgroupOf.mp hk') ((le_sup_right : T ≤ Y ⊔ T) h3)
@@ -310,7 +294,7 @@ theorem card_vH (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY T L V₂ Y) ≠
     Subgroup.normalizerMonoidHom_apply_apply_coe W _ w
   have hker : CFSG.pCore 2 ↥K ≤ σ.ker := by
     intro k hk
-    have hk' : (k : G) ∈ pCoreOf 2 K := (mem_pCore_two_iff' k).mp hk
+    have hk' : (k : G) ∈ pCoreOf 2 K := (szN4_mem_pCore_iff k).mp hk
     rw [hO2] at hk'
     rw [MonoidHom.mem_ker]
     ext w
@@ -444,7 +428,7 @@ theorem binaryNaturalSL_vH (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥)
       exact ⟨⟨x, hx⟩, rfl⟩
   have hker : σ.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, mem_pCore_two_iff', hO2]
+    rw [MonoidHom.mem_ker, szN4_mem_pCore_iff, hO2]
     constructor
     · intro hk
       refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩

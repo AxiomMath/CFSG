@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1G2Tra
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -18,17 +19,6 @@ open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.Chevalley
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem exists_conj_mul_pow {G : Type*} [Group G] (g : G) (ψ : MulAut G) (j : ℕ) :
-    ∃ g' : G, (MulAut.conj g * ψ) ^ j = MulAut.conj g' * ψ ^ j := by
-  induction j with
-  | zero => exact ⟨1, by simp⟩
-  | succ j ih =>
-    obtain ⟨g', hg'⟩ := ih
-    refine ⟨g' * (ψ ^ j) g, ?_⟩
-    rw [pow_succ, hg', pow_succ]
-    ext x
-    simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc]
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
 

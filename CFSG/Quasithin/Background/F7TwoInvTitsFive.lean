@@ -31,7 +31,7 @@ theorem comm_titsGenD_pow_of_check {r : titsD} {a : Array ℕ}
     (r * titsGenD j hj * r⁻¹ * (titsGenD j hj)⁻¹) ^ k = 1 ∧
       r * titsGenD j hj * r⁻¹ * (titsGenD j hj)⁻¹ ≠ 1 := by
   have hdi : isInvA 1755 titsDerivedArrs[j]! (invCand 1755 titsDerivedArrs[j]!) = true :=
-    isInvA_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega)
+    isInvA_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega)
   have hc := rep_invTitsComm hra (titsT_rep (by omega : j < 13)) hdi
   obtain ⟨hpow, hne⟩ := invTitsHasOrder_spec hc h
   have hr2 : (r : Equiv.Perm (Fin 1755)) * r = 1 :=

@@ -262,7 +262,7 @@ theorem caseATheta_map_S {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
       _ = ((pCore 2 ↥P).map P.subtype).map (caseATheta L1 L2 S) := by
             rw [Subgroup.map_map]
       _ = (pCoreOf 2 P).map (caseATheta L1 L2 S) := rfl
-  have hpc := CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 ψ hψ (P.subgroupOf H)
+  have hpc := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 ψ hψ (P.subgroupOf H)
   rw [hmapP] at hpc
   rw [caseATheta_map_stab_inf hfr, thetac_pCoreOf_bigB_eq_S hfr] at hpc
   rw [hkey] at hpc
@@ -352,7 +352,7 @@ private theorem thetac_conjClosure_S_sup_left {a : ℕ}
     rw [hQH]
     intro hle
     have hrel : (Q1 L1 L2 S).relIndex S = 1 := Subgroup.relIndex_eq_one.mpr hle
-    rw [str83G4_relIndex_q1_s hfr] at hrel
+    rw [s1c_Q1_relIndex_S hfr] at hrel
     have hge : 2 ≤ 2 ^ (2 * a + 1) := by
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -365,7 +365,7 @@ private theorem thetac_conjClosure_S_sup_left {a : ℕ}
       (L1 ⊔ S).mul_mem ((L1 ⊔ S).mul_mem hh (Subgroup.mem_sup_right hz)) ((L1 ⊔ S).inv_mem hh)
   have hN : (L1 ⊔ S) ≤ Subgroup.normalizer (conjClosure S (L1 ⊔ S) : Set G) :=
     le_normalizer_conjClosure S (L1 ⊔ S)
-  have hsup := sup_pCoreOf_eq_of_normal_of_isSimple hsim hNH hN hNQ
+  have hsup := sup_eq_of_normal_not_le_pCoreOf hsim hNH hN hNQ
   have hQK : pCoreOf 2 (L1 ⊔ S) ≤ conjClosure S (L1 ⊔ S) := by
     rw [hQH]
     exact (str83G4_q1_le_s hfr).trans (le_conjClosure S (L1 ⊔ S))
@@ -376,7 +376,7 @@ theorem caseATheta_map_Lhat_γ₀ {a : ℕ}
     (hfr : Str83G4Frame L1 L2 S a) :
     (caseALhat (f112Gamma0 L1 L2 S)).map (caseATheta L1 L2 S) = L1 ⊔ S := by
   rw [thetac_caseALhat_γ₀_eq_conjClosure,
-    CFSG.Quasithin.SmithC27.map_conjClosure' (caseATheta L1 L2 S),
+    A3.map_conjClosure (caseATheta L1 L2 S),
     caseATheta_map_S hfr, caseATheta_map_stab_γ₀ L1 L2 S,
     thetac_conjClosure_P1_eq hfr]
   exact thetac_conjClosure_S_sup_left hfr
@@ -420,7 +420,7 @@ private theorem thetac_conjClosure_S_sup_right {a : ℕ}
       (L2 ⊔ S).mul_mem ((L2 ⊔ S).mul_mem hh (Subgroup.mem_sup_right hz)) ((L2 ⊔ S).inv_mem hh)
   have hN : (L2 ⊔ S) ≤ Subgroup.normalizer (conjClosure S (L2 ⊔ S) : Set G) :=
     le_normalizer_conjClosure S (L2 ⊔ S)
-  have hsup := sup_pCoreOf_eq_of_normal_of_isSimple hsim hNH hN hNQ
+  have hsup := sup_eq_of_normal_not_le_pCoreOf hsim hNH hN hNQ
   have hQK : pCoreOf 2 (L2 ⊔ S) ≤ conjClosure S (L2 ⊔ S) := by
     rw [hQH]
     exact (str83G4_q2_le_s hfr).trans (le_conjClosure S (L2 ⊔ S))
@@ -487,7 +487,7 @@ theorem caseATheta_map_Lhat_γ₁ {a : ℕ}
     (hfr : Str83G4Frame L1 L2 S a) :
     (caseALhat (f112Gamma1 L1 L2 S)).map (caseATheta L1 L2 S) = L2 ⊔ S := by
   rw [thetac_caseALhat_γ₁_eq_conjClosure,
-    CFSG.Quasithin.SmithC27.map_conjClosure' (caseATheta L1 L2 S),
+    A3.map_conjClosure (caseATheta L1 L2 S),
     caseAS_comm (f112Gamma1 L1 L2 S) (f112Gamma0 L1 L2 S),
     caseATheta_map_S hfr, caseATheta_map_stab_γ₁ L1 L2 S,
     thetac_conjClosure_P2_eq hfr]

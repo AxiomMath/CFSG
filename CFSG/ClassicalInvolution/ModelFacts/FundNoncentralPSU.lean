@@ -27,7 +27,7 @@ theorem eq_one_of_mem_center_of_mem_fixCols (hF : Nat.card F = (p ^ f) ^ 2) (hn 
   have hconj : ((φ r : StatedSU n (p ^ f) F) : GL (Fin n) F) =
       P * (r : GL (Fin n) F) * P⁻¹ := rfl
   have h1 : φ r ∈ Subgroup.center (StatedSU n (p ^ f) F) := by
-    rw [← map_center_mulEquiv φ]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv φ]
     exact ⟨r, hrc, rfl⟩
   rw [hZ] at h1
   obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.mp h1

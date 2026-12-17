@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.Fitting.CharacteristicPOvergroup
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceQuotient
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore_2
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG
 open Subgroup CFSG.LocalCores
 
 variable {X : Type*} [Group X] [Finite X]
-
-private theorem pPrimeCore_eq_bot_of_normal {p : ℕ} [Fact p.Prime]
-    {N : Subgroup X} [N.Normal] (hO : pPrimeCore p X = ⊥) :
-    pPrimeCore p ↥N = ⊥ := by
-  have hN : ((pPrimeCore p ↥N).map N.subtype).Normal :=
-    ConjAct.normal_of_characteristic_of_normal
-  have hle : (pPrimeCore p ↥N).map N.subtype ≤ pPrimeCore p X := by
-    refine le_sSup ⟨hN, ?_⟩
-    rw [Subgroup.card_map_of_injective N.subtype_injective]
-    exact pPrimeCore_coprime_card
-  rwa [hO, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective] at hle
 
 omit [Finite X] in
 private theorem component_le_of_generalizedFitting_le {H : Subgroup X}
@@ -260,7 +250,7 @@ theorem map_pLayer_sup_pPrimeCore_eq_of_quotient {H : Subgroup X}
       _ = (layer (↥H ⧸ pPrimeCore p ↥H)).map eT.toMonoidHom := by
               rw [CFSG.ComponentClassification.LBalance.Quot.map_pLayer_eq_layer_quotient
                 (H := ↥H) (p := p)]
-      _ = layer ↥Hbar := CFSG.WholeGroup.layer_map_mulEquiv eT
+      _ = layer ↥Hbar := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer eT
   have hcomap_qH : (layer ↥Hbar).comap qH = pLayer ↥H p ⊔ Osub := by
     rw [← hmap_pLayer_H, Subgroup.comap_map_eq, hker_qH]
   have hcomap_qH_as_subgroupOf :

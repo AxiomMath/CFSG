@@ -37,7 +37,7 @@ theorem three_spor_order
   · exact Or.inl ⟨rfl, hc J3.card_J3⟩
   · exact Or.inr (by rw [hc McL.card_McL]; decide)
   · exact Or.inr (by rw [hc Suz.card_Suz]; decide)
-  · exact Or.inr (by rw [hc ON.card_ON]; decide)
+  · exact Or.inr (by rw [hc CFSG.Sporadic.ON.card_ON_eq]; decide)
   · exact Or.inr (by rw [hc Co1.card_Co1]; decide)
   · exact Or.inr (by rw [hc Co2.card_Co2]; decide)
   · exact Or.inr (by rw [hc Co3.card_Co3]; decide)
@@ -45,8 +45,8 @@ theorem three_spor_order
   · exact Or.inr (by rw [hc Fi23.card_Fi23]; decide)
   · exact Or.inr (by rw [hc Fi24.card_Fi24prime]; decide)
   · exact Or.inr (by rw [hc HN.card_HN]; decide)
-  · exact Or.inr (by rw [hc Ly.card_Ly]; decide)
-  · exact Or.inr (by rw [hc RankThree.PartOne.CTP.card_Th]; decide)
+  · exact Or.inr (by rw [hc CFSG.Sporadic.Ly.card_Ly']; decide)
+  · exact Or.inr (by rw [hc CFSG.Sporadic.Th.card_nativeTh_kernel]; decide)
   · exact Or.inr (by rw [hc Monster.Existence.card_nativeB]; decide)
   · exact Or.inr (by rw [hc hMc]; decide)
   · exact Or.inr (by rw [hc Mathieu.card_M22]; decide)
@@ -68,7 +68,7 @@ theorem five_spor_order
   rcases hs with ⟨h3, -⟩ | ⟨-, rfl | rfl | rfl | rfl | rfl⟩ | ⟨h7, -⟩ | ⟨h13, -⟩
   · omega
   · rw [hc Co1.card_Co1]; decide
-  · rw [hc Ly.card_Ly]; decide
+  · rw [hc CFSG.Sporadic.Ly.card_Ly']; decide
   · rw [hc HN.card_HN]; decide
   · rw [hc Monster.Existence.card_nativeB]; decide
   · rw [hc hMc]; decide

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F7U
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F7Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,36 +13,6 @@ open Subgroup CFSG.Blueprint
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem card_sup_eq_mul_of_le_normalizer' {A B : Subgroup G}
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left A B hBA
-  let f : A × B → ↥(A ⊔ B) := fun p =>
-    ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨⟨a1, ha1⟩, ⟨b1, hb1⟩⟩ ⟨⟨a2, ha2⟩, ⟨b2, hb2⟩⟩ heq
-      have h1 : a1 * b1 = a2 * b2 := congrArg Subtype.val heq
-      have h2 : a2⁻¹ * a1 = b2 * b1⁻¹ := by
-        calc a2⁻¹ * a1 = a2⁻¹ * (a1 * b1) * b1⁻¹ := by group
-          _ = a2⁻¹ * (a2 * b2) * b1⁻¹ := by rw [h1]
-          _ = b2 * b1⁻¹ := by group
-      have h3 : a2⁻¹ * a1 ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem ha2) ha1, h2 ▸ B.mul_mem hb2 (B.inv_mem hb1)⟩
-      rw [hinf, Subgroup.mem_bot] at h3
-      have ha : a2 = a1 := inv_mul_eq_one.mp h3
-      subst ha
-      have hb : b1 = b2 := mul_left_cancel h1
-      subst hb
-      rfl
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by rw [← hset]; exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
 private theorem inf_zpowers_eq_bot_of_not_mem {E : Subgroup G} {t : G}
     (hcard : Nat.card (zpowers t) = 2) (htE : t ∉ E) : zpowers t ⊓ E = ⊥ := by
@@ -131,13 +103,13 @@ theorem sec8t84_conj_of_syl {t γ : G} {E E0 B B' : Subgroup G} (ht : t * t = 1)
   have hdisjE0 : E0 ⊓ zpowers t = ⊥ := by
     rw [inf_comm]; exact inf_zpowers_eq_bot_of_not_mem hcard_zp htE0_ne
   have hKcard : Nat.card (zpowers t ⊔ E : Subgroup G) = 2 ^ 9 := by
-    have h := card_sup_eq_mul_of_le_normalizer' (A := E) (B := zpowers t) hzpnorm hdisjE
+    have h := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot (M := E) (X := zpowers t) hzpnorm hdisjE
     calc Nat.card (zpowers t ⊔ E : Subgroup G)
         = Nat.card (E ⊔ zpowers t : Subgroup G) := by rw [sup_comm]
       _ = Nat.card E * Nat.card (zpowers t) := h
       _ = 2 ^ 9 := by rw [hE8.2, hcard_zp]; norm_num
   have hK0card : Nat.card (zpowers t ⊔ E0 : Subgroup G) = 2 ^ 9 := by
-    have h := card_sup_eq_mul_of_le_normalizer' (A := E0) (B := zpowers t) hzpnorm0 hdisjE0
+    have h := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot (M := E0) (X := zpowers t) hzpnorm0 hdisjE0
     calc Nat.card (zpowers t ⊔ E0 : Subgroup G)
         = Nat.card (E0 ⊔ zpowers t : Subgroup G) := by rw [sup_comm]
       _ = Nat.card E0 * Nat.card (zpowers t) := h
@@ -145,7 +117,7 @@ theorem sec8t84_conj_of_syl {t γ : G} {E E0 B B' : Subgroup G} (ht : t * t = 1)
   have hSylMap : IsSylow2Of ((zpowers t ⊔ E).map (MulAut.conj γ).toMonoidHom)
       (centralizer (B' : Set G)) := by
     have h := sec8t84_isSylow2Of_map hSyl γ
-    rw [← sec8t84_centralizer_map B γ, ← hB'] at h
+    rw [← centralizer_map_conj_eq B γ, ← hB'] at h
     exact h
   have hU : (zpowers t ⊔ E0 : Subgroup G) ≤ centralizer (B' : Set G) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) ?_

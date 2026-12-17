@@ -67,13 +67,6 @@ section Scalars
 
 variable {n : ℕ} {E : Type} [Field E] (hU : UnitaryFieldData 2 n E)
 
-omit [Field E] in
-theorem scal_injective {E : Type} [Field E] : Function.Injective (scal : Eˣ → GL (Fin 3) E) := by
-  intro c c' h
-  have := congrArg (fun g : GL (Fin 3) E => (g : Matrix (Fin 3) (Fin 3) E) 0 0) h
-  simp only [coe_scal, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at this
-  exact Units.ext this
-
 theorem scal_mem_unitaryIsom3_iff (c : Eˣ) :
     scal c ∈ unitaryIsom3 hU ↔ (c : E) ^ (2 ^ n + 1) = 1 := by
   rw [mem_unitaryIsom3, coe_scal, Matrix.scalar_apply, Matrix.diagonal_map (map_zero _),
@@ -90,7 +83,7 @@ theorem card_scal_mem_unitaryIsom3 [Finite E] (hq : 2 ≤ 2 ^ n) (hE : Nat.card 
     (scal_mem_unitaryIsom3_iff hU _).mpr (hpow c)⟩, scal_mem_sc _⟩)
       ⟨fun c c' h => ?_, ?_⟩).symm.trans
     (CFSG.GH74.GLS.LU.Local.L3InvUni.card_rootsOfUnity_succ hq hE)
-  · exact Subtype.ext (scal_injective (congrArg (fun u => ((u.1 : unitaryIsom3 hU) :
+  · exact Subtype.ext (HardMathSupport.Malle.Coordinator.CoverThreeNoInner.scal_injective (congrArg (fun u => ((u.1 : unitaryIsom3 hU) :
       GL (Fin 3) E)) h))
   · rintro ⟨⟨g, hgU⟩, hgsc⟩
     obtain ⟨c, rfl⟩ := mem_sc_iff.mp hgsc
@@ -113,12 +106,12 @@ theorem card_scal_mem_unitaryIsom3_pow_three (h3 : 3 ∣ 2 ^ n + 1) {ω : Eˣ}
     (scal_mem_unitaryIsom3_iff hU _).mpr (hpow c)⟩, scal_mem_sc _, hpow3 c⟩)
     ⟨fun c c' h => ?_, ?_⟩).symm.trans
     (IsPrimitiveRoot.coe_units_iff.mp hω).card_rootsOfUnity'
-  · exact Subtype.ext (scal_injective (congrArg (fun u => ((u.1 : unitaryIsom3 hU) :
+  · exact Subtype.ext (HardMathSupport.Malle.Coordinator.CoverThreeNoInner.scal_injective (congrArg (fun u => ((u.1 : unitaryIsom3 hU) :
       GL (Fin 3) E)) h))
   · rintro ⟨⟨g, hgU⟩, hgsc, hg3⟩
     obtain ⟨c, rfl⟩ := mem_sc_iff.mp hgsc
     have hc3 : c ^ 3 = 1 := by
-      apply scal_injective
+      apply HardMathSupport.Malle.Coordinator.CoverThreeNoInner.scal_injective
       rw [scal_pow, scal_one]
       exact congrArg Subtype.val hg3
     exact ⟨⟨c, (mem_rootsOfUnity _ _).mpr hc3⟩, rfl⟩

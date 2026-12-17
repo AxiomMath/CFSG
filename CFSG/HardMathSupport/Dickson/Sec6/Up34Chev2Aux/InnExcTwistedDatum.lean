@@ -3,13 +3,14 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedConfig
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.Lattice.SteinbergBIGenOrbitMaps
+import CFSG.Shared.RankThree.Lattice.SteinbergBIGenPerfect
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
-  CFSG.RankThree.Lattice CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.PartOne.KD4T
+  CFSG.RankThree.Lattice CFSG.LocalAnalysis.ComponentInitial
 
 namespace Up34Chev2
 
@@ -32,13 +33,6 @@ section Datum
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀]
   [IsAlgClosed k] {M : Type} [CommGroup M] (D : GenFixedRootDatum τ p₀ k M)
 
-theorem orbitX_card_one {O : Set (Fin τ.rank → ℤ)} (h1 : GenFixedRootDatum.orbitCard O = 1)
-    (c : D.orbitField O) :
-    D.orbitX O c = rootSL2 τ k (GenFixedRootDatum.orbitRoot O)
-      (CFSG.LieType.Chevalley.uSL (c : k)) := by
-  rw [GenFixedRootDatum.orbitX, D.orbitMap_eq_prod, h1]
-  simp [D.orbitFactor_uSL, GenFixedRootDatum.orbitVec_zero]
-
 theorem orbitY_card_one {O : Set (Fin τ.rank → ℤ)} (h1 : GenFixedRootDatum.orbitCard O = 1)
     (c : D.orbitField O) :
     D.orbitY O c = rootSL2 τ k (GenFixedRootDatum.orbitRoot O)
@@ -59,14 +53,6 @@ theorem orbitY_card_two {O : Set (Fin τ.rank → ℤ)} (h2 : GenFixedRootDatum.
       rootSL2 τ k (D.orbitVec O 1) (CFSG.LieType.Chevalley.vSL ((c : k) ^ D.q)) := by
   rw [GenFixedRootDatum.orbitY, D.orbitMap_eq_prod, h2]
   simp [List.range_succ, D.orbitFactor_vSL]
-
-theorem orbitX_mem_orbitGroup' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
-    (c : D.orbitField O) : D.orbitX O c ∈ D.orbitGroup :=
-  Subgroup.subset_closure ⟨O, hO, c, Or.inl rfl⟩
-
-theorem orbitY_mem_orbitGroup' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
-    (c : D.orbitField O) : D.orbitY O c ∈ D.orbitGroup :=
-  Subgroup.subset_closure ⟨O, hO, c, Or.inr rfl⟩
 
 theorem slHom_range_le_orbitGroup_one {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
     (h1 : GenFixedRootDatum.orbitCard O = 1) {β : Fin τ.rank → ℤ}

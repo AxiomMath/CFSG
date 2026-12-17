@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SecondClassUnitary
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightGraphRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLinearRow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +28,7 @@ theorem spTwoLinearEvenSecondClass_of_three_le :
             (fixedSubgroup ((nsGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩)) := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt _ hglob g hg hchar
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK, pow_one]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   obtain ⟨F, _, _, _, ε, H, hF, he⟩ :=
     exists_coords_nsLinearEven hset hK hn e ht hKt hglob htN
@@ -36,7 +39,7 @@ theorem spTwoLinearEvenSecondClass_of_three_le :
     rw [← map_mul, hθw, normalizerMonoidHom_mul_self (mul_self_inv_conj_eq_one htt g) hg, map_one]
   have hdw : Nat.card (fixedSubgroup (MulAut.congr ε θw)) ∣
       2 * (Nat.card (StatedSp (n + 1) K) * 1) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact card_fixedSubgroup_conj_dvd hset (by omega) hKc e ht hKt hg
   obtain ⟨H₂, C₂, hc₂, he₂⟩ := exists_graph_normal_form_of_card_dvd (K := K)
     (by omega : 3 ≤ n + 1) le_rfl hF' hKc (Or.inl rfl) hαw hdw
@@ -57,7 +60,7 @@ theorem spTwoLinearEvenSecondClass_of_three_le :
       (cosetInnConjInput_nsLinearEven hset hK hn e ht hKt hglob htN)
       (nsCosetCardInput_nsLinearEven hset hK hn e ht hKt hglob htN) hg hsh
   ·
-    rw [← LinearPilot.mulAut_congr_eq_mul] at he₂
+    rw [← mulAut_congr_eq] at he₂
     have Φ := (fixedSubgroupCongrEquiv ε θw).trans ((MulEquiv.subgroupCongr
       (congrArg fixedSubgroup he₂)).trans (fixedSubgroupCongrEquiv (conjAut _ F H₂) _).symm)
     exact not_isCharacteristicP_fixedSubgroup_blockSwapJ_two hF (by omega) hJ₂
@@ -78,14 +81,14 @@ theorem spTwoUnitaryEvenSecondClassQuot_of_three_le :
             (fixedSubgroup (centerQuotAction (nsGlobal e) ⟨g⁻¹ * t * g, hg⟩)) := by
   intro G _ _ L hset n K _ _ _ hK hm e t ht hKt _ hglob g hg hchar
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK, pow_one]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hm e
   have hperf : Group.IsPerfect (nsGlobal e) := hglob.1.1.1
   have hZ : Odd (Nat.card (center (nsGlobal e))) := hglob.1.2.1
   have hty' : LieModel (nsGlobal e ⧸ center (nsGlobal e)) .PSU (2 * (n + 1)) 2 1 := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSU (2 * (n + 1)) 2 1 :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have : CharP K' 2 := h.charP
@@ -99,7 +102,7 @@ theorem spTwoUnitaryEvenSecondClassQuot_of_three_le :
     set φ := CFSG.ComponentClassification.OutcomeLocal.primeFormOneEquiv h (2 * (n + 1))
     have h1 := unitaryEvenInnerTwoPart_holds 1 K' h (n + 1) (by omega) (φ y)
       (by rw [MulEquiv.orderOf_eq, hy])
-    rw [card_centralizer_map_mulEquiv] at h1
+    rw [card_centralizer_equiv] at h1
     have h0 : (1 : ℕ).factorization 2 = 0 := by simp
     rw [h0]
     simp only [one_mul] at h1 ⊢
@@ -113,7 +116,7 @@ theorem spTwoUnitaryEvenSecondClassQuot_of_three_le :
   have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ
       (centerQuotAction (nsGlobal e) ⟨g⁻¹ * t * g, hg⟩)))).factorization 2 ≤
         1 * (n + 1) ^ 2 + 1 + (1 : ℕ).factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
       (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
   obtain ⟨C₀, hC₀, hc, θ, he⟩ :=
@@ -122,7 +125,7 @@ theorem spTwoUnitaryEvenSecondClassQuot_of_three_le :
   ·
     have hC1 : C₀ = 1 := Units.ext h1
     subst hC1
-    rw [LinearPilot.mulAut_congr_eq_mul] at he
+    rw [mulAut_congr_eq] at he
     have hsh := nsPartnerShapeOn_of_iType_quot hK hm e ht hglob htN h ψ θ he
     have htZ : t ∉ centralizer (nsGlobal e : Set G) := by
       intro htZ
@@ -144,7 +147,7 @@ theorem spTwoUnitaryEvenSecondClassQuot_of_three_le :
       (spCosetCardOn_nsUnitaryQuot hK hm e ht hglob htN) hg hsh
   ·
     obtain rfl : r = n + 1 := by omega
-    have : CharP h.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+    have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
     have : Finite h.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
     have hF2 : Nat.card h.fixedField = 2 := by rw [h.card_fixedField, pow_one]
     have Φ := (fixedSubgroupCongrEquiv ψ _).trans ((MulEquiv.subgroupCongr

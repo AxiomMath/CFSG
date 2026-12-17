@@ -34,7 +34,7 @@ theorem uc22s21rhp_eq_mul_of_isSolvable {V H S : Subgroup G} (hV : IsElemAbelian
   have hSC : S ≤ normalizer
       ((H ⊓ centralizer (cClos V (i + j) S : Set G) : Subgroup G) : Set G) :=
     CFSG.Quasithin.A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (CFSG.Quasithin.A1a.le_normalizer_centralizer (Subgroup.le_normalizer.trans
+      (le_normalizer_centralizer_of (Subgroup.le_normalizer.trans
         (CFSG.Quasithin.E3.normalizer_le_normalizer_cClos (V := V) (i := i + j) S)))
   exact PartTwo.TwelveShort.eq_mul_of_le_sup (H := H) (S := S) inf_le_left inf_le_left hSN hSC
     (PartTwo.TwelveShort.eGen_le_sup_of_lt_sParam hV hS hij) h45'

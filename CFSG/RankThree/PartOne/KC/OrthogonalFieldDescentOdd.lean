@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentSplit
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2OrthNormalizerStatements
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCent
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthBlocksDefs
 
 public section
 
@@ -15,39 +17,18 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {K : Type} [Field K]
 
-private lemma otb_castAdd_ne_natAdd {n m : ℕ} (a : Fin n) (b : Fin m) :
-    Fin.castAdd m a ≠ Fin.natAdd n b := by
-  intro h
-  have h' := congrArg Fin.val h
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at h'
-  omega
-
-private lemma otb_orientEquiv_mul_self {m : ℕ} (e : PlaneRaw.V m) :
-    PlaneRaw.orientEquiv m e * PlaneRaw.orientEquiv m e = 1 := by
-  ext w k
-  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
-  split_ifs <;> simp
-
-private lemma otb_orientEquiv_inv {m : ℕ} (e : PlaneRaw.V m) :
-    (PlaneRaw.orientEquiv m e)⁻¹ = PlaneRaw.orientEquiv m e :=
-  inv_eq_of_mul_eq_one_right (otb_orientEquiv_mul_self e)
-
 private lemma otb_orientEquiv_apply {m : ℕ} (e v : PlaneRaw.V m) (k : Fin m) :
     PlaneRaw.orientEquiv m e v k =
       (if e k = -1 then (-1 : PlaneRaw.F) else 1) * v k := by
   simp only [PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
-private lemma otb_swapEquiv_apply {m : ℕ} (i j : Fin m) (w : PlaneRaw.V m) (k : Fin m) :
-    PlaneRaw.swapEquiv m i j w k = w (Equiv.swap i j k) := by
-  simp [PlaneRaw.swapEquiv, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
-
 private lemma otb_swapTwist_apply {m : ℕ} (e w : PlaneRaw.V m) (i j : Fin m) (k : Fin m) :
     PlaneRaw.swapTwist m e i j w k =
       (if e k = -1 then (-1 : PlaneRaw.F) else 1) *
         (if e (Equiv.swap i j k) = -1 then (-1 : PlaneRaw.F) else 1) *
           w (Equiv.swap i j k) := by
-  rw [PlaneRaw.swapTwist, mul_apply_eq_comp, mul_apply_eq_comp, otb_orientEquiv_inv,
+  rw [PlaneRaw.swapTwist, mul_apply_eq_comp, mul_apply_eq_comp, cpl_orient_inv,
     otb_orientEquiv_apply, otb_swapEquiv_apply, otb_orientEquiv_apply]
   ring
 
@@ -60,17 +41,11 @@ private lemma otb_swap_castAdd {t : ℕ} (δ : Fin 2) (i j a : Fin t) :
 private lemma otb_swap_natAdd {t : ℕ} (δ : Fin 2) (i j : Fin t) (b : Fin δ.val) :
     Equiv.swap (Fin.castAdd δ.val i) (Fin.castAdd δ.val j) (Fin.natAdd t b) = Fin.natAdd t b := by
   refine Equiv.swap_apply_of_ne_of_ne ?_ ?_
-  · exact fun h => otb_castAdd_ne_natAdd i b h.symm
-  · exact fun h => otb_castAdd_ne_natAdd j b h.symm
+  · exact fun h => castAdd_ne_natAdd' i b h.symm
+  · exact fun h => castAdd_ne_natAdd' j b h.symm
 
 variable (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K)
   (t : ℕ) (δ : Fin 2)
-
-theorem otau_add (u v : PlaneRaw.V t) : otau ζ t δ (u + v) = otau ζ t δ u * otau ζ t δ v := by
-  rw [otau, otau, otau, map_add, SpBlocks.tau_add, Subgroup.coe_mul]
-
-theorem otau_zero : otau ζ t δ 0 = 1 := by
-  rw [otau, map_zero, SpBlocks.tau_zero, Subgroup.coe_one]
 
 theorem otau_injective (hζ : Function.Injective ζ) : Function.Injective (otau ζ t δ) := by
   intro u v h
@@ -132,17 +107,6 @@ private lemma otb_liftV_castAdd (u : PlaneRaw.V t) (a : Fin t) :
 private lemma otb_liftV_natAdd (u : PlaneRaw.V t) (b : Fin δ.val) :
     liftV t δ u (Fin.natAdd t b) = 0 := by
   simp [liftV]
-
-private lemma otb_mem_liftSupport_castAdd {S : Finset (Fin t)} {a : Fin t} :
-    Fin.castAdd δ.val a ∈ liftSupport t δ S ↔ a ∈ S := by
-  simp only [liftSupport, Finset.mem_union, Finset.mem_map, Fin.castAddEmb_apply,
-    Finset.mem_univ, true_and]
-  constructor
-  · rintro (⟨b, hb, hba⟩ | ⟨b, hba⟩)
-    · exact (Fin.castAdd_inj.mp hba.symm ▸ hb)
-    · exact absurd hba.symm (otb_castAdd_ne_natAdd a b)
-  · intro ha
-    exact Or.inl ⟨a, ha, rfl⟩
 
 private lemma otb_mem_extSupport_liftV {e : PlaneRaw.V t} {a : Fin t} :
     Fin.castAdd δ.val a ∈ PlaneRaw.Code.extSupport (liftV t δ e) ↔

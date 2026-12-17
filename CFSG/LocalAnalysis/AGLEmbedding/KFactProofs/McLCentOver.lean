@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLCentOverSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
-public import Certificates.Certificate19900
+import Certificates.Kernel.MaxD2.McLP.CentGlue
+import CFSG.Shared.Certificates.Kernel.MaxD2.McLP.Glue
 
 public section
 
@@ -61,10 +62,6 @@ theorem centOverLocal_sylow [Finite X] [Finite Y] {p : ℕ} [Fact p.Prime] (e : 
 
 end Transport
 
-theorem mcl_cent_over_check :
-    Certificates.MclCentOver.checkCentOver mclFiveDataP = true :=
-  Certificates.certificate19900
-
 theorem centOverLocal_mclP :
     ∃ R₀ : Subgroup (Equiv.Perm (Fin 275)), R₀ ≤ mcl275P ∧ Nat.card R₀ = 5 ^ 3 ∧
       CentOverLocal (R₀.subgroupOf mcl275P) := by
@@ -74,7 +71,7 @@ theorem centOverLocal_mclP :
       have h1 : [mcl275A, mcl275B].length = 2 := rfl
       have h2 : mclFiveDataP.gT.size = 2 := rfl
       rw [h1, h2])
-    (by rw [mclP_closure_eq]; exact card_mclP) mcl_five_check_P mcl_cent_over_check
+    (by rw [mclP_closure_eq]; exact card_mclP) CertificateChecks.KernelMaxD2.McLP.mcl_heis CertificateChecks.KernelMaxD2.McLP.mcl_centOver
   rw [mclP_closure_eq] at hRG hY
   refine ⟨R, hRG, hRc, ⟨z, hRG hz⟩, Subgroup.mem_subgroupOf.2 hz,
     fun h1 => hz1 (congrArg Subtype.val h1), fun r hr => ?_, fun W hW => ?_⟩

@@ -11,27 +11,6 @@ namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.RankThree.Native CFSG.Sporadic.Schreier.Co3
 
-private theorem gLAPPrimeCoreOf_centralizer_subtype_eq_bot {M : Type*} [Group M] {P : Subgroup M}
-    {p : ℕ} {x : M} (hx : x ∈ P)
-    (h : GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set M) ⊓ P) = ⊥) :
-    GLAPPrimeCoreOf p (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P)) = ⊥ := by
-  have hc : (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P)).map P.subtype =
-      Subgroup.centralizer ({x} : Set M) ⊓ P := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, z.2⟩
-      have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hz)
-      exact this
-    · intro hy
-      obtain ⟨hyc, hyP⟩ := Subgroup.mem_inf.1 hy
-      refine ⟨⟨y, hyP⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_), rfl⟩
-      exact Subgroup.mem_centralizer_singleton_iff.1 hyc
-  have hmap := map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective
-    (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P))
-  rw [hc, h] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hmap
-
 theorem sporadicTwoBalanceFive_Co3 :
     SporadicTwoBalanceFive .Co3 := by
   intro S _ _ hS hnab he
@@ -40,7 +19,7 @@ theorem sporadicTwoBalanceFive_Co3 :
   let eN : S ≃* Blueprint.NativeSporadic.Co3 := e.trans hb.symm
   let f : S ≃* ↥co3P := eN.trans co3PermEquiv
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hinn : innerAut S = ⊤ := (CFSG.Sporadic.SmallOddCore.ctuc_co3_all_automorphisms_inner.{0}.2.2
     S ⟨eN⟩).2
   obtain ⟨Q, hQ⟩ := co3FiveQ_sylow

@@ -7,6 +7,8 @@ public import CFSG.Milestones.ASVolI.F48.Small.Small
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Rest.EngQE
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -21,16 +23,6 @@ attribute [local irreducible] burnsideF48t_g23LArr burnsideF48t_g23Tau burnsideF
 section Apply
 
 variable {N : ℕ}
-
-theorem burnsideF48t_perm_mul_apply (f g : Equiv.Perm (Fin N)) (x : Fin N) :
-    (f * g) x = f (g x) :=
-  rfl
-
-theorem burnsideF48t_perm_inv_apply (f : Equiv.Perm (Fin N)) (x : Fin N) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
-theorem burnsideF48t_perm_apply_inv (f : Equiv.Perm (Fin N)) (x : Fin N) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
 
 end Apply
 
@@ -83,10 +75,10 @@ theorem burnsideF48t_g23_τHat_not_inner (x : ↥burnsideF48t_g23X) :
     group
   rw [h2, burnsideF48t_perm_mul_apply ((x : Equiv.Perm (Fin 728))⁻¹ *
       (burnsideF48t_g23τ * g * burnsideF48t_g23τ⁻¹)) x,
-    burnsideF48t_perm_apply_inv, burnsideF48t_perm_mul_apply (x : Equiv.Perm (Fin 728))⁻¹
+    evenb_apply_inv_self, burnsideF48t_perm_mul_apply (x : Equiv.Perm (Fin 728))⁻¹
       (burnsideF48t_g23τ * g * burnsideF48t_g23τ⁻¹),
     burnsideF48t_perm_mul_apply (burnsideF48t_g23τ * g) burnsideF48t_g23τ⁻¹,
-    burnsideF48t_perm_inv_apply, burnsideF48t_perm_mul_apply burnsideF48t_g23τ g, hg0]
+    bk_inv_apply, burnsideF48t_perm_mul_apply burnsideF48t_g23τ g, hg0]
 
 end Tau
 
@@ -187,7 +179,7 @@ theorem burnsideF48t_g23_eq_top {E : Type} [Group E] [Finite E] {Gp M₁ M₂ : 
     Nat.le_of_dvd (by norm_num) hdvd
   set H := (MulAut.conj : ↥burnsideF48t_g23X →* MulAut ↥burnsideF48t_g23X).range with hH
   have hHcard : Nat.card ↥H = 4245696 := by
-    rw [hH, ← Nat.card_congr (MonoidHom.ofInjective hconj_inj).toEquiv, burnsideF48t_g23_card_X]
+    rw [hH, ← Nat.card_congr (MonoidHom.ofInjective hconj_inj).toEquiv, Certificates.certificate7761_card_X]
   have hτH : burnsideF48t_g23τHat ∉ H := by
     rintro ⟨x, hx⟩
     exact burnsideF48t_g23_τHat_not_inner x hx.symm
@@ -220,7 +212,7 @@ theorem burnsideF48t_g23_eq_top {E : Type} [Group E] [Finite E] {Gp M₁ M₂ : 
         (burnsideF48t_g23τ * (x : Equiv.Perm (Fin 728)) * burnsideF48t_g23τ⁻¹)
           (burnsideF48t_g23τ burnsideF48t_g23pA) := by
       rw [burnsideF48t_perm_mul_apply (burnsideF48t_g23τ * (x : Equiv.Perm (Fin 728)))
-          burnsideF48t_g23τ⁻¹, burnsideF48t_perm_inv_apply,
+          burnsideF48t_g23τ⁻¹, bk_inv_apply,
         burnsideF48t_perm_mul_apply burnsideF48t_g23τ (x : Equiv.Perm (Fin 728))]
     rw [e]
     exact burnsideF48t_g23_X_ge (burnsideF48t_g23_τ_conj_mem x.2) burnsideF48t_g23_τ_pA
@@ -243,10 +235,10 @@ theorem burnsideF48t_g23_eq_top {E : Type} [Group E] [Finite E] {Gp M₁ M₂ : 
   set z : ↥burnsideF48t_g23X := α'.symm ⟨g, hgX⟩ with hzdef
   rw [hgv, burnsideF48t_perm_mul_apply (burnsideF48t_g23τ * ((x : Equiv.Perm (Fin 728)) *
       (z : Equiv.Perm (Fin 728)) * (x : Equiv.Perm (Fin 728))⁻¹)) burnsideF48t_g23τ⁻¹,
-    burnsideF48t_perm_inv_apply, burnsideF48t_perm_mul_apply burnsideF48t_g23τ
+    bk_inv_apply, burnsideF48t_perm_mul_apply burnsideF48t_g23τ
       ((x : Equiv.Perm (Fin 728)) * (z : Equiv.Perm (Fin 728)) * (x : Equiv.Perm (Fin 728))⁻¹),
     burnsideF48t_perm_mul_apply ((x : Equiv.Perm (Fin 728)) * (z : Equiv.Perm (Fin 728)))
-      (x : Equiv.Perm (Fin 728))⁻¹, burnsideF48t_perm_inv_apply,
+      (x : Equiv.Perm (Fin 728))⁻¹, bk_inv_apply,
     burnsideF48t_perm_mul_apply (x : Equiv.Perm (Fin 728)) (z : Equiv.Perm (Fin 728)), hz0]
 
 end Top
@@ -260,7 +252,7 @@ theorem burnsideF48t_g23_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
           M₂ = burnsideF48t_g23P1.map θ.toMonoidHom)) := by
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := burnsideF48t_g23_equiv_X hyp.model
   obtain ⟨ε, hεB, hε⟩ := burnsideF48t_identify ε₀ burnsideF48t_g23_sylow burnsideF48t_g23_B_eq
     burnsideF48t_g23_P1_ne_P2 burnsideF48t_g23_P1_max burnsideF48t_g23_P2_max hP
@@ -285,11 +277,11 @@ theorem burnsideF48t_small_G2_three (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Grou
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨hGp, θ, hBθ, hor⟩ := burnsideF48t_g23_chart hyp
   subst hGp
   have hcardE : Nat.card E = 4245696 := by
-    rw [← Nat.card_congr θ.toEquiv, burnsideF48t_g23_card_X]
+    rw [← Nat.card_congr θ.toEquiv, Certificates.certificate7761_card_X]
   refine burnsideF48s_concl_of_qe hext (incl M₁ M₂) (incl_faithful M₁ M₂)
     (burnsideF4b_IotaSmall_of (burnsideF4k_facts46All h46) h45 .G2 3 1 E ⊤ M₁ M₂ hyp)
     ((MulEquiv.subgroupCongr hyp.gen).trans Subgroup.topEquiv) ?_
@@ -309,7 +301,7 @@ theorem burnsideF48t_small_G2_three (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Grou
   have hcard : Nat.card ↥burnsideF48t_g23X ≤ Nat.card Y := by
     have h13 := (burnside_as_F_4_13_of h45 h46 .G2 3 1 E ⊤ M₁ M₂ hyp Y β hβ hs).2
     rw [card_G0] at h13
-    rw [h13, hcardE, burnsideF48t_g23_card_X]
+    rw [h13, hcardE, Certificates.certificate7761_card_X]
   rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact burnsideF48t_qe burnsideF48t_g23_facts burnsideF48t_g23_hconj θ (Or.inl ⟨rfl, rfl⟩) h1 h2
       hyp.gen β hβ hcard haM hbM hK'.2.1 hK'card hnaK hnbK ha2 hb2 hrel

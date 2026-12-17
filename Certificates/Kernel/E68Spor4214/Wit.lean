@@ -17,7 +17,7 @@ theorem hs_wit
     (z₀ : J hsData) (hzT : (tab hsData.n z₀).toArray = hsSLP[164]!) :
     (¬ ∀ g : J hsData, g * z₀ = z₀ * g) ∧ RWit (hsCtx hsLat_of_cert) z₀ 5 15 := by
   have : FaithfulSMul (J hsData) (Fin hsData.n) :=
-    faithfulSMul_of_base (base_lt hs_facts) (base_property hs_facts)
+    faithfulSMul_of_base (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts)
   have hsT : (hsCtx hsLat_of_cert).D.sTabs = hsSTabs := (hsCtx hsLat_of_cert).hsg.symm.trans hs_sGens.1
   obtain ⟨hr, hnc⟩ := hs_ok
   have hnc2 : ncChk hsData.n (hsCtx hsLat_of_cert).ta hsSLP[164]! = true := hnc

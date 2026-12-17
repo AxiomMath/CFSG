@@ -69,3 +69,19 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.W CFSG.KC.LQT.T2
 end CFSG.KC.LQT.Syl
 
 end
+
+namespace CFSG.KC.J4Q.VOrbTree
+open CFSG.KC.LQT.Syl
+
+public theorem mem_dropLt {a x : Nat} {ys : List Nat} : x ∈ dropLt a ys → x ∈ ys := by
+  induction ys with
+  | nil => simp only [dropLt, List.not_mem_nil, imp_self]
+  | cons y ys ih =>
+    intro hx
+    cases hb : Nat.blt y a with
+    | false => simpa only [dropLt, hb] using hx
+    | true =>
+      have ht : x ∈ dropLt a ys := by simpa only [dropLt, hb] using hx
+      exact List.mem_cons_of_mem y (ih ht)
+
+end CFSG.KC.J4Q.VOrbTree

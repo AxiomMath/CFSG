@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4N0
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4N0StructBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_3
 
 public section
 
@@ -113,25 +115,6 @@ theorem z_mul_self (c : Config G L Q n θ z) : z * z = 1 := by
 theorem z_inv (c : Config G L Q n θ z) : z⁻¹ = z :=
   inv_eq_of_mul_eq_one_right (z_mul_self c)
 
-omit [Finite G] in
-theorem E_le_L (hn : 8 ≤ n) : E θ hn ≤ L := by
-  rintro x ⟨l, -, rfl⟩
-  exact l.2
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_cent {X : Subgroup G} (hX : X ≤ L) {g : G}
-    (hg : g ∈ centralizer (L : Set G)) : g ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← mem_centralizer_iff.1 hg x (hX hx), mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    rw [h1, mul_assoc, mem_centralizer_iff.1 hg _ (hX hx), inv_mul_cancel_left]
-    exact hx
-
 theorem mem_E_of_mem_sup (c : Config G L Q n θ z) {x : G}
     (hx : x ∈ E θ c.hn8 ⊔ zpowers z) (hxL : x ∈ L) : x ∈ E θ c.hn8 := by
   obtain ⟨i, rfl | rfl⟩ := (N0.mem_B0_iff c.hn8 c x).1 hx
@@ -144,7 +127,7 @@ theorem mem_E_of_mem_sup (c : Config G L Q n θ z) {x : G}
 
 theorem conj_mem_E (c : Config G L Q n θ z) {g : G} (hg : g ∈ N0 θ c.hn8 z) (hgL : g ∈ L)
     {e : G} (he : e ∈ E θ c.hn8) : g * e * g⁻¹ ∈ E θ c.hn8 :=
-  mem_E_of_mem_sup c ((mem_normalizer_iff.1 hg e).1 (mem_sup_left he))
+  mem_E_of_mem_sup c ((mem_normalizer_iff.1 hg e).1 (Subgroup.mem_sup_left he))
     (mul_mem (mul_mem hgL (E_le_L c.hn8 he)) (inv_mem hgL))
 
 theorem theta_normalizes (c : Config G L Q n θ z) {m : G} (hm : m ∈ L)
@@ -185,13 +168,13 @@ theorem s0_struct (c : Config G L Q n θ z) {T S₀ D : Subgroup G} (g1 : G1Data
   have hz2 : IsPGroup 2 (zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, c.ot.cyc.order]; norm_num)
   have hEz2 : IsPGroup 2 (E θ c.hn8 ⊔ zpowers z : Subgroup G) :=
-    hE2.to_sup_of_normal_left' hz2 (zpowers_le.2 (mem_normalizer_of_mem_cent hEL (z_mem_cent c)))
+    hE2.to_sup_of_normal_left' hz2 (zpowers_le.2 (mem_normalizer_of_mem_centralizer hEL (z_mem_cent c)))
   set P₁ : Subgroup G := S₀ ⊔ (E θ c.hn8 ⊔ zpowers z) with hP₁
   have hP₁2 : IsPGroup 2 P₁ :=
     g1.S₀_p.to_sup_of_normal_right' hEz2 (fun x hx => (g1.S₀_le hx).1)
   have hP₁le : P₁ ≤ N0 θ c.hn8 z ⊓ centralizer ({z} : Set G) :=
     sup_le g1.S₀_le (le_inf hEzN hEzC)
-  have hzP₁ : z ∈ P₁ := mem_sup_right (mem_sup_right (mem_zpowers z))
+  have hzP₁ : z ∈ P₁ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers z))
   set R : Subgroup G := P₁ ⊓ L with hR
   have hRL : R ≤ L := inf_le_right
   have hR2 : IsPGroup 2 R := hP₁2.to_inf_left
@@ -274,8 +257,8 @@ theorem s0_struct (c : Config G L Q n θ z) {T S₀ D : Subgroup G} (g1 : G1Data
   · intro x hx
     rw [hS₀eq] at hx
     obtain ⟨v, d, y, hy, rfl⟩ := hP₁ED x hx
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (N0.eps_mem_E θ c.hn8 v)))
-      (mem_sup_left (mem_sup_right d.2))) (mem_sup_right hy)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (N0.eps_mem_E θ c.hn8 v)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right d.2))) (Subgroup.mem_sup_right hy)
   ·
     have hD2 : IsPGroup 2 D := IsPGroup.of_card (n := 3) (by rw [g1.D_card]; norm_num)
     have hK2 : IsPGroup 2 φD.range :=

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Embed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Lemma36
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,22 +14,6 @@ namespace CFSG.EvenSporadicStandard.Induction
 open Subgroup CFSG.EvenSporadicStandard.Solomon78
 
 variable {G : Type} [Group G] [Finite G] {L K : Subgroup G}
-
-theorem isMulCommutative_of_card_le_four {A : Type*} [Group A] [Finite A]
-    (h : Nat.card A ≤ 4) : IsMulCommutative A := by
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  obtain h1 | h2 | h3 | h4 : Nat.card A = 1 ∨ Nat.card A = 2 ∨ Nat.card A = 3 ∨ Nat.card A = 4 :=
-    by omega
-  · have : Subsingleton A := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := isCyclic_of_prime_card h2
-    infer_instance
-  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have := isCyclic_of_prime_card h3
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [h4]; norm_num)
 
 theorem commute_of_isPGroup_of_surjective {C Q : Type*} [Group C] [Finite C] [Group Q]
     {π : C →* Q} (hπ : Function.Surjective π) (hcyc : ∀ S : Sylow 2 C, IsCyclic S)
@@ -144,7 +130,7 @@ theorem lam_commutator_mem_centralizer {m : ℕ} (hm : m ≤ 2)
     rw [hn]
     calc 2 ^ n ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hn2
       _ = 4 := by norm_num
-  have hcomm : IsMulCommutative ψ.range := isMulCommutative_of_card_le_four hR4
+  have hcomm : IsMulCommutative ψ.range := commutative_of_card_le_four hR4
   have hxy : ψ ⟨x, hx⟩ * ψ ⟨y, hy⟩ = ψ ⟨y, hy⟩ * ψ ⟨x, hx⟩ := by
     have := hcomm.is_comm.comm (⟨ψ ⟨x, hx⟩, ⟨_, rfl⟩⟩ : ψ.range) ⟨ψ ⟨y, hy⟩, ⟨_, rfl⟩⟩
     exact congrArg Subtype.val this
@@ -239,15 +225,6 @@ theorem mem_centralizer_of_lamAction_eq_one {g : lam L K} (hg : lamAction L K g 
   calc l * (g : G) = ((g : G) * l * (g : G)⁻¹ ) * g := by rw [h']
     _ = (g : G) * l := by group
 
-private theorem isCyclic_of_isPGroup_of_injective' {X Y : Type*} [Group X] [Group Y] [Finite Y]
-    (hcyc : ∀ Q : Sylow 2 Y, IsCyclic Q) {f : X →* Y} (hf : Function.Injective f)
-    (hX : IsPGroup 2 X) : IsCyclic X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hX.of_surjective f.rangeRestrict f.rangeRestrict_surjective).exists_le_sylow
-  have := hcyc Q
-  exact isCyclic_of_injective ((Subgroup.inclusion hQ).comp (MonoidHom.ofInjective hf).toMonoidHom)
-    ((Subgroup.inclusion_injective hQ).comp (MonoidHom.ofInjective hf).injective)
-
 theorem elemBound_lam_of_elem {e : ℕ}
     (hcyc : ∀ S : Sylow 2 (centralizer (L : Set G)), IsCyclic S)
     (he : ElemBound e (autCentralizer L K)) : ElemBound (2 * e) ↥(lam L K) := by
@@ -264,7 +241,7 @@ theorem elemBound_lam_of_elem {e : ℕ}
       exact Subtype.ext (Subtype.ext (Subtype.ext
         (congrArg (fun z : centralizer (L : Set G) => (z : G)) h)))
     have hcycker : IsCyclic ψ.ker :=
-      isCyclic_of_isPGroup_of_injective' hcyc hι (hEp.to_subgroup _)
+      isCyclic_of_isPGroup_of_injective hcyc hι (hEp.to_subgroup _)
     obtain ⟨g, hg⟩ := hcycker.exists_generator
     have hg2 : g ^ 2 = 1 := by
       have := h2 (((g : E) : lam L K)) (g : E).2

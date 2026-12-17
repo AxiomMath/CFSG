@@ -140,7 +140,4 @@ end CertificateChecks.Batch7242
 
 namespace Certificates
 
-theorem certificate7242 : CFSG.Quasithin.H13.G9MCert.g9mCheck = true :=
-  CertificateChecks.Batch7242.check
-
 end Certificates

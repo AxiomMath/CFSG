@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.CoverAmb
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Detection
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Multiplier
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,19 +33,13 @@ theorem properComponent_cases {K : Type} [Group K] (h : K328ProperComponentLieMo
   · right; right; right; right; left; exact h
   · right; right; right; right; right; exact h
 
-theorem mulEquiv_quotient_center_of_card_eq_one {K : Type} [Group K]
-    (h : Nat.card (Subgroup.center K) = 1) : Nonempty (K ≃* (K ⧸ Subgroup.center K)) := by
-  have hbot : Subgroup.center K = ⊥ := Subgroup.card_eq_one.1 h
-  exact ⟨(QuotientGroup.quotientBot (G := K)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hbot.symm)⟩
-
 theorem rowLeaves_or_ambLeaves_of_properComponent
     (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group K] [Finite K]
     (hq : CFSG.Open.IsQuasisimple K) (h : K328ProperComponentLieModel (K ⧸ Subgroup.center K)) :
     RowLeaves K ∨ AmbLeaves K := by
   rcases properComponent_cases h with h | h
   · left
-    obtain ⟨e⟩ := mulEquiv_quotient_center_of_card_eq_one (card_center_eq_one_of_classical hGA hq h)
+    obtain ⟨e⟩ := nonempty_mulEquiv_centerQuot (card_center_eq_one_of_classical hGA hq h)
     exact rowLeaves_of_mulEquiv e (classicalRows_holds _ h)
   · right
     exact ambLeaves_of_central_quotient hq.1

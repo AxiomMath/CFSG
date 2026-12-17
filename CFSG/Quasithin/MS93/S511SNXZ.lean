@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S510S2E
 public import CFSG.Quasithin.MS93.S511B6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -88,11 +91,11 @@ theorem false_of_crux (hd : S5.IsSp4Data M T L k F a) (hch : S510.IsChain h (2 ^
   have hTst : Qv _ (P (2 * i + 1)) ≤ stab _ (P (2 * i)) := qv_le_stab_of_adj _ hγε.symm
   have hTst2 : Qv _ (P (2 * i + 1)) ≤ stab _ (P (2 * i + 2)) := qv_le_stab_of_adj _ hεγ2
   have hWn : Qv _ (P (2 * i + 1)) ≤ Subgroup.normalizer (W : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator (hTst.trans (stab_le_normalizer_zm _ _))
+    CFSG.le_normalizer_commutator_of (hTst.trans (stab_le_normalizer_zm _ _))
       (hTst2.trans (stab_le_normalizer_qv _ _))
   have hCn : Qv _ (P (2 * i + 1)) ≤ Subgroup.normalizer
       (Subgroup.centralizer (W : Set (puAmalgam h.le).Universal) : Set _) :=
-    le_normalizer_centralizer hWn
+    le_normalizer_centralizer_of_le_normalizer hWn
   have hZC : ZM _ (P (2 * i + 2 + b)) ≤
       Subgroup.centralizer (W : Set (puAmalgam h.le).Universal) := by
     rw [Subgroup.le_centralizer_iff]
@@ -105,7 +108,7 @@ theorem false_of_crux (hd : S5.IsSp4Data M T L k F a) (hch : S510.IsChain h (2 ^
   have := S510S2.finite_puTrans h hγ2M
   have hLC : puTrans h.le L (P (2 * i + 2)) ≤
       Subgroup.centralizer (W : Set (puAmalgam h.le).Universal) :=
-    S5.le_of_le_sup_of_isPGroup (S510S2.puTrans_perfect h hγ2M) (isPGroup_qv _ hyp hε) hCn hLle
+    S5.le_of_le_sup_of_isPGroup (S310Q.puTrans_perfect h hγ2M) (isPGroup_qv _ hyp hε) hCn hLle
   have hZ'Q : ZM _ (P (2 * i + b)) ≤ Qv _ (P (2 * i + 2)) := by
     refine zm_le_qv_of_dist_lt _ hγ'M ?_
     rw [tdist_comm, hch.dist_P (by omega) (by omega)]
@@ -132,7 +135,7 @@ theorem false_of_crux (hd : S5.IsSp4Data M T L k F a) (hch : S510.IsChain h (2 ^
       have hd1 : S5.IsSp4Data M T L 1 F a := hk1 ▸ hd
       have hcr' := ms22_iii _ hyp hb0 h.centHyp hcr2
       obtain ⟨z, hzZ, hzQ⟩ := Set.not_subset.1 hcr'.2.2
-      have hz2 : z ^ 2 = 1 := sq_eq_one_of_mem_omegaOneCenterOf
+      have hz2 : z ^ 2 = 1 := A4.sq_eq_one_of_mem_omegaOneCenterOf
         (zm_le_xm _ hyp hb0 (hcr2.isMVtx_right _ hyp) hzZ)
       have hzst : z ∈ stab _ (P (2 * i + 2)) := zm_le_stab_of_isCritical _ hyp hb0 hcr2 hzZ
       have hpA := hch.partA hd hb hcase (j := i + 1) (by omega)

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189O2
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec12.Item124
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -189,18 +191,6 @@ theorem mem_normalizer_map (α : MulAut Y) {V : Subgroup Y} {g : Y}
   rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
   simpa using hg (α.symm t)
 
-theorem mem_normalizer_of_map_conj {U : Subgroup Y} {σ : Y}
-    (hσ : U.map (MulAut.conj σ).toMonoidHom = U) : σ ∈ Subgroup.normalizer (U : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  have hu := Subgroup.ext_iff.mp hσ (σ * u * σ⁻¹)
-  rw [Subgroup.mem_map_equiv] at hu
-  have e : (MulAut.conj σ).symm (σ * u * σ⁻¹) = u := by
-    rw [MulAut.conj_symm_apply]
-    group
-  rw [e] at hu
-  exact hu
-
 theorem le_of_normalizes (h : ListData189 X Q Γ x) {U : Subgroup Y} (hU2 : IsPGroup 2 U)
     (hQN : Q ≤ Subgroup.normalizer (U : Set Y)) (hUΓ : GammaInv189 Γ U) : U ≤ Q := by
   have hT2 : IsPGroup 2 (Q ⊔ U : Subgroup Y) := h.isPGroup.to_sup_of_normal_right' hU2 hQN
@@ -225,7 +215,7 @@ theorem isSylowOf_top_of_inf_ne_bot [Finite Y] (h : ListData189 X Q Γ x)
     huniq _ ⟨h.isSylowOf_map α hU₁, fun t ht => ⟨α⁻¹ t, hRU₁ (hα t ht), by simp⟩⟩
   have hQN : Q ≤ Subgroup.normalizer (U₁ : Set Y) := by
     intro σ hσ
-    refine mem_normalizer_of_map_conj (hinv (MulAut.conj σ) fun t ht => ?_)
+    refine mem_normalizer_of_map_conj_eq_self (hinv (MulAut.conj σ) fun t ht => ?_)
     rw [← map_inv, MulAut.conj_apply, inv_inv]
     exact ⟨Q.mul_mem (Q.mul_mem (Q.inv_mem hσ) ht.1) hσ,
       by simpa using h.normal.conj_mem t ht.2 σ⁻¹⟩
@@ -289,7 +279,7 @@ theorem exists_swap [Finite Y] (h : ListData189 X Q Γ x) (hQ : Q ⊓ X = ⊥) {
   push Not at hcon
   have hQN : Q ≤ Subgroup.normalizer (U : Set Y) := by
     intro σ hσ
-    apply mem_normalizer_of_map_conj
+    apply mem_normalizer_of_map_conj_eq_self
     have hσx : (MulAut.conj σ) x = x := by
       rw [MulAut.conj_apply, h.comm_of_inf_eq_bot hQ hσ]
       group
@@ -338,7 +328,7 @@ theorem fusionIsBenderGroup_of_projSU_three {X : Type} [Group X] {n : ℕ} (hn :
   have hq : 2 ^ n ≠ 2 := by
     have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
     omega
-  obtain ⟨e'⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn
+  obtain ⟨e'⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn
     (statedClassicalModel_psu189 (by omega) hq e)
   exact Or.inr (Or.inl ⟨n, hn, ⟨e'⟩⟩)
 

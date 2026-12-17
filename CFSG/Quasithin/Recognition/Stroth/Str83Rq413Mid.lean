@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqTrackModule
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 import CFSG.Walter.Bender1970.S2.Basic
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqArcRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -329,7 +331,7 @@ theorem IsFixRadius.false_of_commutator_inf_eq_bot
     change (W ⊓ centralizer (H : Set G)).map e.toMonoidHom =
       W ⊓ centralizer (H.map e.toMonoidHom)
     rw [Subgroup.map_inf_eq W (centralizer (H : Set G)) e.toMonoidHom e.injective,
-        hWfix, CFSG.Walter.map_centralizer_mulEquiv e (H : Set G), Subgroup.coe_map]
+        hWfix, map_centralizer_set e (H : Set G), Subgroup.coe_map]
     rfl
   have hrelX' : (W ⊓ centralizer (X' : Set G)).relIndex W = A.relIndex W := by
     rw [← hAeq]

@@ -41,6 +41,8 @@ public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -105,10 +107,6 @@ section Lines
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootVec_eq_single {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ K β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
 theorem xOp_rootVec_eq_self (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) (hr : ¬ IsRoot τ (α + Pi.single i 1)) :
     xOp τ K i c (rootVec τ K α) = rootVec τ K α := by
@@ -116,10 +114,10 @@ theorem xOp_rootVec_eq_self (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ}
   have hp : stringUp τ i α = 0 := by
     by_contra h
     exact hr (by simpa using (hint 1).2 ⟨by omega, by omega⟩)
-  rw [rootVec_eq_single hα, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Chevalley.rootVec_eq_single hα, xOp, Finsupp.linearCombination_single, one_smul]
   simp only [h₁, h₂, ite_false, hp, zero_add, Finset.sum_range_one, Nat.choose_zero_right,
     Nat.cast_one, pow_zero, mul_one, one_smul, Nat.cast_zero, zero_smul, add_zero]
-  exact rootVec_eq_single hα
+  exact LieType.Chevalley.rootVec_eq_single hα
 
 theorem yOp_rootVec_eq_self (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) (hr : ¬ IsRoot τ (α - Pi.single i 1)) :
@@ -130,10 +128,10 @@ theorem yOp_rootVec_eq_self (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ}
     have h' := (hint (-1)).2 ⟨by omega, by omega⟩
     rw [neg_smul, one_smul, ← sub_eq_add_neg] at h'
     exact hr h'
-  rw [rootVec_eq_single hα, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Chevalley.rootVec_eq_single hα, yOp, Finsupp.linearCombination_single, one_smul]
   simp only [h₁, h₂, ite_false, hq, zero_add, Finset.sum_range_one, Nat.choose_zero_right,
     Nat.cast_one, pow_zero, mul_one, one_smul, Nat.cast_zero, zero_smul, sub_zero]
-  exact rootVec_eq_single hα
+  exact LieType.Chevalley.rootVec_eq_single hα
 
 @[expose] def vecStab (v : RootModule τ K) : Subgroup (ModGL τ K) where
   carrier := {g | (g : Module.End K (RootModule τ K)) v = v}
@@ -173,10 +171,6 @@ theorem leviRoot_le_vecStab {A : Set (Fin τ.rank)} {β : Fin τ.rank → ℤ} (
 theorem leviRoot_mono {A B : Set (Fin τ.rank)} (h : A ⊆ B) : leviRoot K A ≤ leviRoot K B :=
   Subgroup.closure_mono fun _ ⟨j, hj, c, hc⟩ => ⟨j, h hj, c, hc⟩
 
-theorem parabolicLevi_mono {A B : Set (Fin τ.rank)} (h : A ⊆ B) :
-    parabolicLevi τ K A ≤ parabolicLevi τ K B :=
-  sup_le_sup_left (leviRoot_mono h) _
-
 theorem closure_le_leviRoot {A : Set (Fin τ.rank)} {j : Fin τ.rank} (hj : j ∈ A) :
     Subgroup.closure (Set.range (xUnit τ K j) ∪ Set.range (yUnit τ K j)) ≤ leviRoot K A := by
   refine (Subgroup.closure_le _).2 ?_
@@ -206,11 +200,6 @@ section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torusGroup_le_range : torusGroup τ K ≤ (rootDiagUnitHom τ K).range := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, u⟩, rfl⟩
-  exact ⟨_, (torusElt_eq_rootDiagUnit i u).symm⟩
-
 theorem rootDiagUnit_inv (b : Fin τ.rank → Kˣ) : rootDiagUnit τ b⁻¹ = (rootDiagUnit τ b)⁻¹ :=
   eq_inv_of_mul_eq_one_left (by rw [← rootDiagUnit_mul, inv_mul_cancel, rootDiagUnit_one])
 
@@ -237,7 +226,7 @@ theorem rootDiagUnit_mem_normalizer (b : Fin τ.rank → Kˣ) (A : Set (Fin τ.r
 
 theorem torusGroup_le_normalizer (A : Set (Fin τ.rank)) :
     torusGroup τ K ≤ Subgroup.normalizer (leviRoot K A : Set (ModGL τ K)) := fun t ht => by
-  obtain ⟨b, rfl⟩ := torusGroup_le_range ht
+  obtain ⟨b, rfl⟩ := HardMathSupport.Timmesfeld.CrossChar.torusGroup_le_range_rootDiagUnitHom ht
   exact rootDiagUnit_mem_normalizer b A
 
 theorem exists_eq_rootDiagUnit_mul {A : Set (Fin τ.rank)} {g : ModGL τ K}
@@ -247,7 +236,7 @@ theorem exists_eq_rootDiagUnit_mul {A : Set (Fin τ.rank)} {g : ModGL τ K}
   have hg' : g ∈ ((torusGroup τ K ⊔ leviRoot K A : Subgroup (ModGL τ K)) : Set (ModGL τ K)) := hg
   rw [h] at hg'
   obtain ⟨t, ht, l, hl, rfl⟩ := hg'
-  obtain ⟨b, rfl⟩ := torusGroup_le_range ht
+  obtain ⟨b, rfl⟩ := HardMathSupport.Timmesfeld.CrossChar.torusGroup_le_range_rootDiagUnitHom ht
   exact ⟨b, l, hl, rfl⟩
 
 theorem rootDiagUnit_mul_apply_rootVec (b : Fin τ.rank → Kˣ) {l : ModGL τ K}
@@ -270,7 +259,7 @@ variable {τ : Tag} {K : Type} [Field K]
 theorem lineCoeff_of_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {g : ModGL τ K} {c : K}
     (h : (g : Module.End K (RootModule τ K)) (rootVec τ K β) = c • rootVec τ K β) :
     lineCoeff hβ g = c := by
-  rw [lineCoeff, h, rootVec_eq_single hβ, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
+  rw [lineCoeff, h, LieType.Chevalley.rootVec_eq_single hβ, smul_apply, Finsupp.single_eq_same, smul_eq_mul,
     mul_one]
 
 @[expose] def lineHom {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
@@ -314,7 +303,7 @@ theorem twistHom_apply_rootVec {g : ModGL t.tag K} {β : Fin t.tag.rank → ℤ}
       one_apply_eq_self]
   have hσ : entrywise σ (g : Module.End K (RootModule t.tag K)) (rootVec t.tag K β) =
       σ c • rootVec t.tag K β := by
-    rw [rootVec_eq_single hβ, entrywise_single, ← rootVec_eq_single hβ, h, rootVec_eq_single hβ,
+    rw [LieType.Chevalley.rootVec_eq_single hβ, entrywise_single, ← LieType.Chevalley.rootVec_eq_single hβ, h, LieType.Chevalley.rootVec_eq_single hβ,
       Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapRange_single, Finsupp.smul_single,
       smul_eq_mul, mul_one]
   rw [coe_twistHom, mul_apply_eq_comp, mul_apply_eq_comp, hPinv, hσ, map_smul, hP]
@@ -332,11 +321,6 @@ end Twist
 section RankOne
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
-
-theorem eq_one_of_sq_eq_one {x : K} (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hsq : (x - 1) ^ 2 = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hsq)
 
 theorem injective_of_ker_scalar {G : Type*} [Group G] {ρ : SL2 K →* G}
     (h : ∀ g ∈ ρ.ker, ∃ l : Kˣ, (l : K) ^ 2 = 1 ∧
@@ -358,23 +342,11 @@ theorem threeRankLeOne_leviRoot_singleton (j : Fin τ.rank) :
 
 end RankOne
 
-theorem IsElemAbelian.mono {G : Type*} [Group G] {E F : Subgroup G} (hFE : F ≤ E)
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem eq_of_smul_rootVec {τ : Tag} {K : Type} [Field K] {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    {c d : K} (h : c • rootVec τ K β = d • rootVec τ K β) : c = d := by
-  have := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨β, hβ⟩)) h
-  simpa [rootVec_eq_single hβ] using this
-
 section Middle
 
 local notation "ν" n:max => (⟨n, by decide⟩ : Fin TwistTag.D4.tag.rank)
 
 @[expose] def v4 (a b c d : ℤ) : Fin TwistTag.D4.tag.rank → ℤ := ![a, b, c, d]
-
-theorem not_isRoot_of_not_mem {v : Fin TwistTag.D4.tag.rank → ℤ}
-    (h : List.ofFn v ∉ TwistTag.D4.tag.artifactRoots) : ¬ IsRoot TwistTag.D4.tag v :=
-  fun hv => h (isRoot_iff_mem_artifactRoots.1 hv)
 
 theorem isRoot_v4_1110 : IsRoot TwistTag.D4.tag (v4 1 1 1 0) :=
   isRoot_iff_mem_artifactRoots.2 (by decide)
@@ -398,8 +370,8 @@ theorem middle_cond_1110 : ∀ j ∈ ({ν 2} : Set (Fin TwistTag.D4.tag.rank)),
   intro j hj
   rw [Set.mem_singleton_iff] at hj
   subst hj
-  exact ⟨by decide, by decide, not_isRoot_of_not_mem (by decide),
-    not_isRoot_of_not_mem (by decide)⟩
+  exact ⟨by decide, by decide, PartOne.KGD.d4Q_not_isRoot (by decide),
+    PartOne.KGD.d4Q_not_isRoot (by decide)⟩
 
 theorem middle_cond_0111 : ∀ j ∈ ({ν 2} : Set (Fin TwistTag.D4.tag.rank)),
     v4 0 1 1 1 ≠ Pi.single j 1 ∧ v4 0 1 1 1 ≠ -Pi.single j 1 ∧
@@ -408,8 +380,8 @@ theorem middle_cond_0111 : ∀ j ∈ ({ν 2} : Set (Fin TwistTag.D4.tag.rank)),
   intro j hj
   rw [Set.mem_singleton_iff] at hj
   subst hj
-  exact ⟨by decide, by decide, not_isRoot_of_not_mem (by decide),
-    not_isRoot_of_not_mem (by decide)⟩
+  exact ⟨by decide, by decide, PartOne.KGD.d4Q_not_isRoot (by decide),
+    PartOne.KGD.d4Q_not_isRoot (by decide)⟩
 
 theorem middle_cond_1011 : ∀ j ∈ ({ν 2} : Set (Fin TwistTag.D4.tag.rank)),
     v4 1 0 1 1 ≠ Pi.single j 1 ∧ v4 1 0 1 1 ≠ -Pi.single j 1 ∧
@@ -418,8 +390,8 @@ theorem middle_cond_1011 : ∀ j ∈ ({ν 2} : Set (Fin TwistTag.D4.tag.rank)),
   intro j hj
   rw [Set.mem_singleton_iff] at hj
   subst hj
-  exact ⟨by decide, by decide, not_isRoot_of_not_mem (by decide),
-    not_isRoot_of_not_mem (by decide)⟩
+  exact ⟨by decide, by decide, PartOne.KGD.d4Q_not_isRoot (by decide),
+    PartOne.KGD.d4Q_not_isRoot (by decide)⟩
 
 variable {K : Type} [Field K]
 
@@ -516,7 +488,7 @@ theorem card_le_nine_middle (σ : K →+* K) {E : Subgroup (ModGL TwistTag.D4.ta
     rw [hel, hb]
     exact mul_mem (torusElt_mem_leviRoot (Set.mem_singleton _) _) hl
   have hEk : IsElemAbelian 3 (φ.ker.map E.subtype) := by
-    refine IsElemAbelian.mono (fun x hx => ?_) hE
+    refine LocalAnalysis.RankThreeTheoremC.wreath65_isElemAbelian_of_le (fun x hx => ?_) hE
     obtain ⟨e, -, rfl⟩ := hx
     exact e.2
   rw [← Subgroup.card_map_of_injective (f := E.subtype) Subtype.val_injective]
@@ -542,8 +514,8 @@ theorem outer_cond : ∀ j ∈ outerSet,
       ¬ IsRoot TwistTag.D4.tag (v4 1 1 2 1 - Pi.single j 1) := by
   intro j hj
   rcases mem_outerSet.1 hj with rfl | rfl | rfl <;>
-  exact ⟨by decide, by decide, not_isRoot_of_not_mem (by decide),
-    not_isRoot_of_not_mem (by decide)⟩
+  exact ⟨by decide, by decide, PartOne.KGD.d4Q_not_isRoot (by decide),
+    PartOne.KGD.d4Q_not_isRoot (by decide)⟩
 
 variable (K : Type) [Field K]
 
@@ -696,18 +668,13 @@ local notation "ν" n:max => (⟨n, by decide⟩ : Fin TwistTag.D4.tag.rank)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem exists_sq_eq_unit (x : Kˣ) : ∃ y : Kˣ, y ^ 2 = x := by
-  obtain ⟨r, hr⟩ := isSquare_of_charTwo' (x : K)
-  have hr0 : r ≠ 0 := fun h0 => x.ne_zero (by rw [hr, h0, mul_zero])
-  exact ⟨Units.mk0 r hr0, Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, sq, hr])⟩
-
 theorem rootDiagUnit_mem_leviRoot_outer {b : Fin TwistTag.D4.tag.rank → Kˣ}
     (h : rootChar b (v4 1 1 2 1) = 1) : rootDiagUnit TwistTag.D4.tag b ∈ leviRoot K outerSet := by
   rw [rootChar_v4] at h
   simp only [zpow_one] at h
-  obtain ⟨u₀, hu₀⟩ := exists_sq_eq_unit (b (ν 0))
-  obtain ⟨u₁, hu₁⟩ := exists_sq_eq_unit (b (ν 1))
-  obtain ⟨u₃, hu₃⟩ := exists_sq_eq_unit (b (ν 3))
+  obtain ⟨u₀, hu₀⟩ := exists_sq_unit (b (ν 0))
+  obtain ⟨u₁, hu₁⟩ := exists_sq_unit (b (ν 1))
+  obtain ⟨u₃, hu₃⟩ := exists_sq_unit (b (ν 3))
   have hb₂ : b (ν 2) = (u₀ * u₁ * u₃)⁻¹ := by
     have hw : ((u₀ * u₁ * u₃ * b (ν 2) : Kˣ) : K) ^ 2 = 1 := by
       have := congrArg Units.val h
@@ -779,7 +746,7 @@ theorem card_le_nine_outer (σ : K →+* K) {E : Subgroup (ModGL TwistTag.D4.tag
     rw [hel]
     exact mul_mem hb hl
   have hEk : IsElemAbelian 3 (φ.ker.map E.subtype) := by
-    refine IsElemAbelian.mono (fun x hx => ?_) hE
+    refine LocalAnalysis.RankThreeTheoremC.wreath65_isElemAbelian_of_le (fun x hx => ?_) hE
     obtain ⟨e, -, rfl⟩ := hx
     exact e.2
   rw [← Subgroup.card_map_of_injective (f := E.subtype) Subtype.val_injective]
@@ -807,14 +774,14 @@ theorem card_le_nine_of_le_graphFixedParabolicLevi {σ : K →+* K}
       fin_cases c
       · exact absurd hcJ ha
       · exact horb₁ i hic
-    exact card_le_nine_middle σ hE (hEM.trans (parabolicLevi_mono hsub)) hEΓ
+    exact card_le_nine_middle σ hE (hEM.trans (HardMathSupport.Foote.Coordinator.AnisoCube.parabolicLevi_mono hsub)) hEΓ
   · have hsub : TwistTag.D4.orbitUnion J ⊆ outerSet := by
       intro i hi
       obtain ⟨c, hcJ, hic⟩ := (TwistTag.mem_orbitUnion _).1 hi
       fin_cases c
       · exact horb₀ i hic
       · exact absurd hcJ ha
-    exact card_le_nine_outer σ hE (hEM.trans (parabolicLevi_mono hsub)) hEΓ
+    exact card_le_nine_outer σ hE (hEM.trans (HardMathSupport.Foote.Coordinator.AnisoCube.parabolicLevi_mono hsub)) hEΓ
 
 end Count
 

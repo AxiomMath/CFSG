@@ -6,6 +6,7 @@ import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -76,52 +77,6 @@ theorem slAltSixFacts_holds : SLAltSixFacts := by
   obtain ⟨h2, h9⟩ := eq_two_nine_of_order (Nat.card E) m hq hm hmul
   exact ⟨h2, by rwa [← Nat.card_eq_fintype_card]⟩
 
-private theorem nonempty_alt5_of_simple_card_sixty {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup G] (hG : Nat.card G = 60) : Nonempty (G ≃* alternatingGroup (Fin 5)) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
-  have hP : Nat.card P = 5 := by
-    rw [Sylow.card_eq_multiplicity, hG, show (60 : ℕ) = 5 * 12 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.Prime.factorization_self (by norm_num),
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    norm_num
-  have hnot_normal : ¬ (P : Subgroup G).Normal := fun hN => by
-    rcases hN.eq_bot_or_eq_top with h | h
-    · rw [h, Subgroup.card_bot] at hP
-      omega
-    · rw [h, Subgroup.card_top, hG] at hP
-      omega
-  have hcard : Nat.card (Sylow 5 G) = 6 := by
-    have hmod := card_sylow_modEq_one 5 G
-    have hdvd : Nat.card (Sylow 5 G) ∣ 12 := by
-      have h := P.card_dvd_index
-      rwa [(P : Subgroup G).index_eq_card, show Nat.card (G ⧸ (P : Subgroup G)) = 12 by
-        have := (P : Subgroup G).card_mul_index
-        rw [hP, hG, (P : Subgroup G).index_eq_card] at this
-        omega] at h
-    have hpos : 0 < Nat.card (Sylow 5 G) := Nat.card_pos
-    have hle := Nat.le_of_dvd (by norm_num) hdvd
-    have hne1 : Nat.card (Sylow 5 G) ≠ 1 := fun h1 => by
-      have : Subsingleton (Sylow 5 G) := (Nat.card_eq_one_iff_unique.mp h1).1
-      exact hnot_normal (Sylow.normal_of_subsingleton P)
-    unfold Nat.ModEq at hmod
-    interval_cases h : Nat.card (Sylow 5 G) <;> simp_all
-  have hfaithful : FaithfulSMul G (Sylow 5 G) := by
-    let φ := MulAction.toPermHom G (Sylow 5 G)
-    rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with hk | hk
-    · refine ⟨fun {g h} hgh => ?_⟩
-      have : φ g = φ h := Equiv.ext hgh
-      exact (MonoidHom.ker_eq_bot_iff φ).mp hk this
-    · refine absurd ?_ hnot_normal
-      rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
-      intro g _
-      have hg : g ∈ φ.ker := hk ▸ Subgroup.mem_top g
-      exact Sylow.smul_eq_iff_mem_normalizer.mp
-        (congrArg (fun σ : Equiv.Perm (Sylow 5 G) => σ P) hg)
-  exact CFSG.Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
-    (Ω := Sylow 5 G) inferInstance hcard hG
-
 private theorem nonempty_psl2_alt5 {E : Type} [Field E] [Finite E]
     (h : Nat.card E = 4 ∨ Nat.card E = 5) :
     Nonempty (ProjectiveSpecialLinearGroup (Fin 2) E ≃* alternatingGroup (Fin 5)) := by
@@ -130,7 +85,7 @@ private theorem nonempty_psl2_alt5 {E : Type} [Field E] [Finite E]
   have hcard : Nat.card (ProjectiveSpecialLinearGroup (Fin 2) E) = 60 := by
     rw [CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear E 2 (by norm_num)]
     rcases h with h | h <;> rw [h] <;> norm_num [Finset.Icc_self]
-  exact nonempty_alt5_of_simple_card_sixty hcard
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
 
 private theorem nonempty_psl3_psl2_seven_of_card_two {E : Type} [Field E] [Finite E]
     (h : Nat.card E = 2) :
@@ -161,12 +116,6 @@ private theorem nonempty_psl4_alt8_of_card_two {E : Type} [Field E] [Finite E]
     (CFSG.GH74.Exceptional.statedProjStatedSLEquivOfCardTwo h 4)).trans
     (CFSG.GH74.Exceptional.glEquivZModTwoOfCardTwo h 4)).trans
     CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm⟩
-
-private theorem ringChar_eq_of_card {E : Type} [Field E] [Fintype E] {a b : ℕ} (ha : a.Prime)
-    (h : Fintype.card E = a ^ b) : ringChar E = a := by
-  have : Fact a.Prime := ⟨ha⟩
-  have : CharP E a := charP_of_card_eq_prime_pow h
-  exact ringChar.eq E a
 
 private theorem isChevSimple_of_valid {E : Type} [Field E] [Fintype E] (r : ℕ)
     (hp : (ringChar E).Prime) (n : ℕ) (hn : 0 < n) (hcard : Fintype.card E = ringChar E ^ n)
@@ -208,19 +157,19 @@ private theorem isChevSimple_sl {E : Type} [Field E] [Fintype E] (m : ℕ) (hm :
     · subst hr
       have hc4 : Fintype.card E = 4 := hcard.trans h4
       have hch : ringChar E = 2 :=
-        ringChar_eq_of_card Nat.prime_two (b := 2) (by rw [hc4]; norm_num)
+        OmegaAux.A.ringChar_eq_of_card Nat.prime_two (b := 2) (by rw [hc4]; norm_num)
       obtain ⟨e⟩ := nonempty_psl2_alt5 (E := E) (Or.inl (by rw [Nat.card_eq_fintype_card, hc4]))
       exact Or.inr ⟨.alternating 5 le_rfl, Or.inl ⟨rfl, Or.inl hch⟩, ⟨e⟩⟩
     · subst hr
       have hc5 : Fintype.card E = 5 := hcard.trans h5
       have hch : ringChar E = 5 :=
-        ringChar_eq_of_card (by norm_num) (b := 1) (by rw [hc5]; norm_num)
+        OmegaAux.A.ringChar_eq_of_card (by norm_num) (b := 1) (by rw [hc5]; norm_num)
       obtain ⟨e⟩ := nonempty_psl2_alt5 (E := E) (Or.inr (by rw [Nat.card_eq_fintype_card, hc5]))
       exact Or.inr ⟨.alternating 5 le_rfl, Or.inl ⟨rfl, Or.inr hch⟩, ⟨e⟩⟩
     · subst hr
       have hc9 : Fintype.card E = 9 := hcard.trans h9
       have hch : ringChar E = 3 :=
-        ringChar_eq_of_card (by norm_num) (b := 2) (by rw [hc9]; norm_num)
+        OmegaAux.A.ringChar_eq_of_card (by norm_num) (b := 2) (by rw [hc9]; norm_num)
       obtain ⟨e⟩ :=
         CFSG.Sporadic.Recognition.JankoWong.nonempty_mulEquiv_alternatingGroup_six_of_card_nine
           (F := E) (by rw [Nat.card_eq_fintype_card, hc9])
@@ -228,7 +177,7 @@ private theorem isChevSimple_sl {E : Type} [Field E] [Fintype E] (m : ℕ) (hm :
     · subst hr
       have hc2 : Fintype.card E = 2 := hcard.trans h2
       have hch : ringChar E = 2 :=
-        ringChar_eq_of_card Nat.prime_two (b := 1) (by rw [hc2]; norm_num)
+        OmegaAux.A.ringChar_eq_of_card Nat.prime_two (b := 1) (by rw [hc2]; norm_num)
       obtain ⟨e⟩ :=
         nonempty_psl3_psl2_seven_of_card_two (E := E) (by rw [Nat.card_eq_fintype_card, hc2])
       have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
@@ -247,7 +196,7 @@ private theorem isChevSimple_sl {E : Type} [Field E] [Fintype E] (m : ℕ) (hm :
     · subst hr
       have hc2 : Fintype.card E = 2 := hcard.trans h2
       have hch : ringChar E = 2 :=
-        ringChar_eq_of_card Nat.prime_two (b := 1) (by rw [hc2]; norm_num)
+        OmegaAux.A.ringChar_eq_of_card Nat.prime_two (b := 1) (by rw [hc2]; norm_num)
       obtain ⟨e⟩ :=
         nonempty_psl4_alt8_of_card_two (E := E) (by rw [Nat.card_eq_fintype_card, hc2])
       exact Or.inr ⟨.alternating 8 h58, Or.inr (Or.inr ⟨rfl, hch⟩), ⟨e⟩⟩

@@ -30,17 +30,17 @@ theorem c24_setup : C24_setup p f := by
     Subgroup.mem_centralizer_singleton_iff.mpr (hWab w hw z hzW)
   obtain ⟨T, hT, hWT⟩ := IsSylow2In.exists_ge hW2 hWC
   have hR : IsSylow2In (T ⊓ K) K :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (T7A.isSubnormal_centralizer hΩ hK hz)
+    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (AscE184Sect.isSubnormal_member hΩ hK hz)
   have hR' : IsSylow2In (T ⊓ K') K' :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (T7A.isSubnormal_centralizer hΩ hK' hz')
+    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (AscE184Sect.isSubnormal_member hΩ hK' hz')
   obtain ⟨S, hTS⟩ := hT.2.1.exists_le_sylow
   have hWS : W ≤ (S : Subgroup G) := hWT.trans hTS
   have hRS : T ⊓ K ≤ (S : Subgroup G) := inf_le_left.trans hTS
   have hR'S : T ⊓ K' ≤ (S : Subgroup G) := inf_le_left.trans hTS
   obtain ⟨x₁, hx₁, o₁⟩ := T7C.exists_orderOf_four_mem_inf hp hq hΩ hW hWS hK hR hRS hz
   obtain ⟨x₂, hx₂, o₂⟩ := T7C.exists_orderOf_four_mem_inf hp hq hΩ hW hWS hK' hR' hR'S hz'
-  have s₁ : x₁ * x₁ = z := T7A.sq_eq_of_orderOf_four hz hx₁.1 o₁
-  have s₂ : x₂ * x₂ = z := T7A.sq_eq_of_orderOf_four hz' hx₂.1 o₂
+  have s₁ : x₁ * x₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hx₁.1 o₁
+  have s₂ : x₂ * x₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hx₂.1 o₂
   have hc : x₁ * x₂ = x₂ * x₁ := hWab x₁ hx₁.2 x₂ hx₂.2
   refine ⟨S, T ⊓ K, T ⊓ K', x₁ * x₂, hs, hW, hzW, hS4, hZ, hWS,
     ⟨mem_RSet_of_isSylow2In hK hR, inf_le_right, hRS⟩,

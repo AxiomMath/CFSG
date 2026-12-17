@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCHeQuot
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -60,20 +64,20 @@ theorem held_inner_fixed
     exact hx
   have hσ2' : σ * σ = 1 := MulEquiv.ext fun t => hσ t
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσ2') hσ1
-  have hβ : orderOf (MulAut.congr θ σ) = 2 := by rw [orderOf_congr, hσ2]
+  have hβ : orderOf (MulAut.congr θ σ) = 2 := by rw [gdf_orderOf_congr, hσ2]
   obtain ⟨eP⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe hPF).symm
   have key : ∀ (F' : Type) [Group F'] [Finite F'] (φ : fixedSubgroup σ ≃* F'),
       (∀ L' : Subgroup F', IsPComponent 2 L' → GrSLit.IsL34Type (L' ⧸ Open.fusionZStar L')) →
       GrSLit.IsL34Type (P ⧸ Open.fusionZStar P) := by
     intro F' _ _ φ hF'
     obtain ⟨hL', ⟨eL⟩⟩ := GrSLit.isPComponent_map_and_fusionZStar_equiv φ hP
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (eP.trans eL).symm (hF' _ hL')
+    exact Blueprint.LieModel.of_mulEquiv (eP.trans eL).symm (hF' _ hL')
   obtain ⟨t, ht⟩ := (congr_mem_range_conj_iff θ σ).mpr hinn
   have ht2 : orderOf t = 2 := by
-    rw [← orderOf_injective _ (conj_injective_of_center heP_center_eq_bot) t, ht, hβ]
+    rw [← orderOf_injective _ (conj_injective_of_center_bot heP_center_eq_bot) t, ht, hβ]
   let f : fixedSubgroup σ ≃* centralizerIn heP (t : Equiv.Perm (Fin 8330)) :=
     ((fixedSubgroupCongr θ σ).trans
-      (MulEquiv.subgroupCongr (by rw [← ht, fixedSubgroup_conj]))).trans
+      (MulEquiv.subgroupCongr (by rw [← ht, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))).trans
       (heCentralizerEquiv t)
   rcases involution_conj_cases t.2 (by rw [Subgroup.orderOf_coe]; exact ht2) with
     ⟨c, hc, hct⟩ | ⟨c, hc, hct⟩
@@ -125,14 +129,14 @@ theorem not_mem_conj_range_of_fixed_alternating
       rw [Nat.card_congr (ePQZ.trans eQZHe).toEquiv, Sporadic.He.card_He]
     have hc7 : Nat.card (↥P ⧸ Open.fusionZStar ↥P) = 2520 := by
       obtain ⟨e⟩ := hPZ7
-      rw [Nat.card_congr e.toEquiv, GSThmB.card_alternatingGroup_seven]
+      rw [Nat.card_congr e.toEquiv, card_alt7]
     omega
   have hL34 := held_inner_fixed h2A h2B θ₀ _ hσ hinn P hPF hP hPne
   have h20160 := (PSL3Four.excludes_alternating_models_stated.{0} _
     (GSLit.statedClassicalModel_of_lieModel_psl_three hL34)).1
   obtain ⟨e⟩ := hPZ7
   rw [Nat.card_congr e.toEquiv,
-    GSThmB.card_alternatingGroup_seven] at h20160
+    card_alt7] at h20160
   norm_num at h20160
 
 end CFSG.ComponentClassification.GSThmB.CorC

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L54
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -25,12 +27,12 @@ theorem inner_of_conj_mem_Q {w d : G} (hwQ : w ∈ Q) (hw2 : orderOf w = 2)
     (hwd : d⁻¹ * w * d ∈ Q) (hyS : d * t * d⁻¹ ∈ S)
     (hyw : d * t * d⁻¹ * w = w * (d * t * d⁻¹)) : actG L ε (d * t * d⁻¹) ∈ innAut5 𝕊 := by
   have hwd2 : orderOf (d⁻¹ * w * d) = 2 := by
-    rw [show d⁻¹ * w * d = d⁻¹ * w * d⁻¹⁻¹ by rw [inv_inv], orderOf_conj', hw2]
+    rw [show d⁻¹ * w * d = d⁻¹ * w * d⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hw2]
   obtain ⟨hfix, -, -, -, -, -⟩ := h.footeF_data hwd hwd2
   have htF : t ∈ footeF L₀ (d⁻¹ * w * d) := by
     rw [← hfix]
     exact h.R_le_footeFixed hwd h.tR
-  rw [footeF_conj h.sec4.huniq, mem_conjugate_iff] at htF
+  rw [footeF_conj h.sec4.huniq, SolAltLit.mem_conjugate_iff_conj] at htF
   obtain ⟨εw, hεw⟩ := h.exists_actG_footeF_eq ε hwQ hw2
   rw [← hεw _ (h.S_le hyS) (mem_centralizer_singleton_iff.mpr hyw), actG_of_mem_self εw htF]
   exact ⟨_, rfl⟩
@@ -45,7 +47,7 @@ theorem inner_of_centralizes_R (hD : Foote5AutData 𝕊 Lin)
   have hRN : conjugate (S ⊓ L) d⁻¹ ≤ normalizer (footeF L₀ w : Set G) := by
     refine le_trans ?_ (le_normalizer_of_mem_footeFamilyOf h.sec4.huniq hLw hLwF)
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     refine mem_centralizer_singleton_iff.mpr ?_
     have h1 := hR _ hx
     calc x * w = d * ((d⁻¹ * x * d) * (d⁻¹ * w * d)) * d⁻¹ := by group
@@ -98,8 +100,8 @@ theorem commute_Q_of_pgl (hD : Foote5AutData 𝕊 Lin)
   have hzp : IsPGroup 2 (zpowers (c⁻¹ * w * c)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one, show c⁻¹ * w * c = c⁻¹ * w * c⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj', hw2]
-  obtain ⟨y₁, hy₁C, hy₁⟩ := exists_conj_le_of_isSylowOf hSt (zpowers_le.mpr hwc) hzp
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hw2]
+  obtain ⟨y₁, hy₁C, hy₁⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSt (zpowers_le.mpr hwc) hzp
   obtain ⟨d, hd⟩ : ∃ d, c * y₁ = d := ⟨_, rfl⟩
   obtain ⟨ω, hω⟩ : ∃ ω, d⁻¹ * w * d = ω := ⟨_, rfl⟩
   have hωS : ω ∈ S := by

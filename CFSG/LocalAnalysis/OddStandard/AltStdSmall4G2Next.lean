@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Scalar
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,14 +20,6 @@ open scoped Pointwise
 section Comm
 
 variable {G : Type} [Group G]
-
-theorem commutator_mul_left' (x x' y : G) :
-    x * x' * y * (x * x')⁻¹ * y⁻¹ =
-      x * (x' * y * x'⁻¹ * y⁻¹) * x⁻¹ * (x * y * x⁻¹ * y⁻¹) := by group
-
-theorem commutator_mul_right' (x y y' : G) :
-    x * (y * y') * x⁻¹ * (y * y')⁻¹ =
-      (x * y * x⁻¹ * y⁻¹) * (y * (x * y' * x⁻¹ * y'⁻¹) * y⁻¹) := by group
 
 theorem commutator_conj' (κ x y : G) :
     κ * x * κ⁻¹ * (κ * y * κ⁻¹) * (κ * x * κ⁻¹)⁻¹ * (κ * y * κ⁻¹)⁻¹ =
@@ -60,7 +53,7 @@ theorem A_le_A' : A ≤ A' := by
   exact le_inf (le_sup_left.trans hs.le_P) fun a ha =>
     mem_centralizer_iff.2 fun b hb => hs.datum.comm hb ha
 
-theorem z_mem_P : z ∈ P := hs.le_P (mem_sup_right (mem_zpowers z))
+theorem z_mem_P : z ∈ P := hs.le_P (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem z_not_mem_A' : z ∉ A' := fun h' =>
   hs.datum.z_not_mem_centralizer (hs.A'_le_centralizer h')
@@ -126,7 +119,7 @@ theorem commutator_eq_of_betaHat_left {x x' y : G} (hx : x ∈ A') (hx' : x' ∈
   have hx'a : x' = x * a := by rw [ha, mul_inv_cancel_left]
   have hay : a * y * a⁻¹ * y⁻¹ = 1 := by
     rw [hs.comm_of_mem_A haA hy, mul_inv_cancel_right, mul_inv_cancel]
-  rw [hx'a, commutator_mul_left', hay, mul_one, mul_inv_cancel, one_mul]
+  rw [hx'a, comm_mul_t, hay, mul_one, mul_inv_cancel, one_mul]
 
 theorem commutator_eq_of_betaHat_right {x y y' : G} (hx : x ∈ A') (hy : y ∈ A') (hy' : y' ∈ A')
     (h : betaHat k z y = betaHat k z y') :
@@ -136,7 +129,7 @@ theorem commutator_eq_of_betaHat_right {x y y' : G} (hx : x ∈ A') (hy : y ∈ 
   have hy'b : y' = y * b := by rw [hb, mul_inv_cancel_left]
   have hxb : x * b * x⁻¹ * b⁻¹ = 1 := by
     rw [← hs.comm_of_mem_A hbA hx, mul_inv_cancel_right, mul_inv_cancel]
-  rw [hy'b, commutator_mul_right', hxb, mul_one, mul_inv_cancel, mul_one]
+  rw [hy'b, comm_mul_eq, hxb, mul_one, mul_inv_cancel, mul_one]
 
 theorem commutator_mem_E {x y : G} (hx : x ∈ A') (hy : y ∈ A') :
     x * y * x⁻¹ * y⁻¹ ∈ E θ c.hn8 := by
@@ -188,7 +181,7 @@ theorem comm {x y : G} (hx : x ∈ A') (hy : y ∈ A') : x * y = y * x := by
     intro u v w
     apply epsV_injective θ c.hn8
     rw [hcf, ← commutator_eq_of_betaHat_left c hs (mul_mem (hXA u) (hXA v)) (hXA (u + v)) (hXA w)
-      (hβprod u v), commutator_mul_left',
+      (hβprod u v), comm_mul_t,
       hcentral _ (commutator_mem_A c hs (hXA v) (hXA w)) _ (hXA u), epsV_add, hcf, hcf]
     exact E_comm θ c.hn8 (commutator_mem_E c hs (hXA v) (hXA w))
       (commutator_mem_E c hs (hXA u) (hXA w))
@@ -196,7 +189,7 @@ theorem comm {x y : G} (hx : x ∈ A') (hy : y ∈ A') : x * y = y * x := by
     intro u v w
     apply epsV_injective θ c.hn8
     rw [hcf, ← commutator_eq_of_betaHat_right c hs (hXA u) (mul_mem (hXA v) (hXA w)) (hXA (v + w))
-      (hβprod v w), commutator_mul_right',
+      (hβprod v w), comm_mul_eq,
       hcentral _ (commutator_mem_A c hs (hXA u) (hXA w)) _ (hXA v), epsV_add, hcf, hcf]
   have ha : ∀ v, cf v v = 0 := by
     intro v

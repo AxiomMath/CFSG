@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.TAIL.KSideAbs
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -12,7 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (slFieldAut)
 open CFSG.ComponentClassification.CatalogueBGraphForm (slGraphAut)
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 section Inner
 

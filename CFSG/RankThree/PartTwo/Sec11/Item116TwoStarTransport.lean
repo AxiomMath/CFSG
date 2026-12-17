@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116TheoremOP2
 public import CFSG.RankThree.Theta.TwoPlaneAlpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +41,7 @@ theorem twoStarConditionAt_of_mulEquiv {A : Subgroup X} {a : X} {B : Subgroup Y}
 theorem twoStarConditionAt_map {A : Subgroup X} {a : X} (φ : X ≃* Y)
     (h : TwoStarConditionAt A a) : TwoStarConditionAt (A.map φ.toMonoidHom) (φ a) := by
   have hC : (Subgroup.centralizer ({a} : Set X)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ a} : Set Y) := map_centralizer_singleton φ a
+      Subgroup.centralizer ({φ a} : Set Y) := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ a
   set ψ : Subgroup.centralizer ({a} : Set X) ≃* Subgroup.centralizer ({φ a} : Set Y) :=
     ((Subgroup.centralizer ({a} : Set X)).equivMapOfInjective φ.toMonoidHom φ.injective).trans
       (MulEquiv.subgroupCongr hC) with hψ
@@ -59,8 +62,8 @@ theorem twoStarConditionAt_of_zpowers_eq {A : Subgroup X} {a b : X}
     (hab : Subgroup.zpowers a = Subgroup.zpowers b) (h : TwoStarConditionAt A a) :
     TwoStarConditionAt A b := by
   have hC : Subgroup.centralizer ({a} : Set X) = Subgroup.centralizer ({b} : Set X) := by
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-      GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hab]
+    rw [centralizer_singleton_eq_centralizer_zpowers,
+      centralizer_singleton_eq_centralizer_zpowers, hab]
   set ψ := MulEquiv.subgroupCongr hC with hψ
   have hψv : ∀ x, ((ψ x : Subgroup.centralizer ({b} : Set X)) : X) = x := fun x => rfl
   refine twoStarConditionAt_of_mulEquiv ψ ?_ ?_ h
@@ -83,7 +86,7 @@ theorem twoStarConditionAt_conj {A : Subgroup X} {a g : X}
     (hg : g ∈ Subgroup.normalizer (A : Set X)) (h : TwoStarConditionAt A a) :
     TwoStarConditionAt A (g * a * g⁻¹) := by
   have h1 := twoStarConditionAt_map (MulAut.conj g) h
-  rwa [GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer hg, MulAut.conj_apply] at h1
+  rwa [map_conj_eq_of_mem_normalizer' hg, MulAut.conj_apply] at h1
 
 end General
 
@@ -104,7 +107,7 @@ theorem zpowers_eq_of_mem_closure_pair {c d : G} (hcd : c * d = d * c) (hc3 : c 
     Subgroup.zpowers x = Subgroup.zpowers c ∨ Subgroup.zpowers x = Subgroup.zpowers d ∨
       Subgroup.zpowers x = Subgroup.zpowers (c * d) ∨
         Subgroup.zpowers x = Subgroup.zpowers (c * d⁻¹) := by
-  obtain ⟨i, j, rfl⟩ := TheoremO.exists_zpow_mul_zpow_of_mem_closure_pair hcd hx
+  obtain ⟨i, j, rfl⟩ := mem_closure_pair_of_commute hcd hx
   have hc3' : c ^ (3 : ℤ) = 1 := by exact_mod_cast hc3
   have hd3' : d ^ (3 : ℤ) = 1 := by exact_mod_cast hd3
   have hcomm : ∀ k l : ℤ, c ^ k * d ^ l = d ^ l * c ^ k := fun k l =>

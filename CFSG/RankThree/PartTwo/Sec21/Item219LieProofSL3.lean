@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -76,14 +79,6 @@ theorem slPerm_mul_slDiag {ω : K} (hω : ω ^ 3 = 1) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.scalar_apply, sq, hω']
 
-theorem isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) :
-    IsPGroup 3 (zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one, pow_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
 theorem isPGroup_heis {ω : K} (hω : ω ^ 3 = 1) :
     IsPGroup 3 ↥(zpowers (slPerm : SL(3, K)) ⊔ (zpowers (slDiag hω) ⊔ zpowers (slScalar hω))) := by
   have hN : (zpowers (slScalar hω)).Normal := ⟨fun n hn g => by
@@ -91,9 +86,9 @@ theorem isPGroup_heis {ω : K} (hω : ω ^ 3 = 1) :
     rw [((slScalar_commute hω g).zpow_left k).symm.eq, mul_inv_cancel_right]
     exact zpow_mem (mem_zpowers _) k⟩
   have hNp : IsPGroup 3 ↥(zpowers (slDiag hω) ⊔ zpowers (slScalar hω)) :=
-    IsPGroup.to_sup_of_normal_right (isPGroup_zpowers_of_pow_three (slDiag_pow_three hω))
-      (isPGroup_zpowers_of_pow_three (slScalar_pow_three hω))
-  refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three slPerm_pow_three) hNp ?_
+    IsPGroup.to_sup_of_normal_right (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three (slDiag_pow_three hω))
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three (slScalar_pow_three hω))
+  refine IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three slPerm_pow_three) hNp ?_
   rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
     MonoidHom.map_zpowers, MonoidHom.map_zpowers]
   have h1 : ((MulAut.conj (slPerm : SL(3, K)) : SL(3, K) →* SL(3, K)) (slDiag hω)) =
@@ -107,11 +102,11 @@ theorem isPGroup_heis {ω : K} (hω : ω ^ 3 = 1) :
   rw [h1, h2]
   refine le_antisymm (sup_le ?_ le_sup_right) (sup_le ?_ le_sup_right)
   · rw [Subgroup.zpowers_le]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _))
   · rw [Subgroup.zpowers_le]
     have hm : (slScalar hω)⁻¹ * (slScalar hω * slDiag hω) ∈
         zpowers (slScalar hω * slDiag hω) ⊔ zpowers (slScalar hω) :=
-      mul_mem (inv_mem (mem_sup_right (mem_zpowers _))) (mem_sup_left (mem_zpowers _))
+      mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers _))) (Subgroup.mem_sup_left (mem_zpowers _))
     rwa [inv_mul_cancel_left] at hm
 
 theorem eq_scalar_of_commute {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
@@ -160,23 +155,11 @@ theorem eq_scalar_of_commute {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.scalar_apply, hoff, h01, h12]
 
-open scoped Pointwise in
-theorem exists_map_conj_le_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (Q : Sylow p G) (E : Subgroup G) (hE : IsPGroup p E) :
-    ∃ y : G, E.map (MulAut.conj y).toMonoidHom ≤ Q := by
-  obtain ⟨S, hES⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
-  refine ⟨g, ?_⟩
-  have hgS : (g • S : Sylow p G).toSubgroup = S.toSubgroup.map (MulAut.conj g).toMonoidHom := rfl
-  rw [hg] at hgS
-  rw [hgS]
-  exact Subgroup.map_mono hES
-
 theorem exists_eq_scalar_of_commute_sylow [Finite K] {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     (P : Sylow 3 SL(3, K)) {z : SL(3, K)} (hz : ∀ p ∈ (P : Subgroup SL(3, K)), z * p = p * z) :
     ∃ c : K, (z : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) c := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨y, hy⟩ := exists_map_conj_le_sylow P _ (isPGroup_heis hω3)
+  obtain ⟨y, hy⟩ := exists_conj_le_sylow_of_isPGroup P _ (isPGroup_heis hω3)
   have hconj : ∀ g ∈ zpowers (slPerm : SL(3, K)) ⊔ (zpowers (slDiag hω3) ⊔
       zpowers (slScalar hω3)), (y⁻¹ * z * y) * g = g * (y⁻¹ * z * y) := by
     intro g hg
@@ -186,9 +169,9 @@ theorem exists_eq_scalar_of_commute_sylow [Finite K] {ω : K} (hω3 : ω ^ 3 = 1
       _ = y⁻¹ * ((y * g * y⁻¹) * z) * y := by rw [h1]
       _ = g * (y⁻¹ * z * y) := by group
   have hD := congrArg (fun A : SL(3, K) => (A : Matrix (Fin 3) (Fin 3) K))
-    (hconj _ (mem_sup_right (mem_sup_left (mem_zpowers _))))
+    (hconj _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))))
   have hP := congrArg (fun A : SL(3, K) => (A : Matrix (Fin 3) (Fin 3) K))
-    (hconj _ (mem_sup_left (mem_zpowers _)))
+    (hconj _ (Subgroup.mem_sup_left (mem_zpowers _)))
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_slDiag, coe_slPerm] at hD hP
   set M := ((y⁻¹ * z * y : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) with hM
   have hMs := eq_scalar_of_commute hω3 hω1 (M := M) (by simpa [hM] using hD)

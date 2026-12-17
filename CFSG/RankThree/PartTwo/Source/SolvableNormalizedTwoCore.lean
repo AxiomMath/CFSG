@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 import CFSG.RankThree.PartTwo.Source.NormalizedElementarySubgroup
 import CFSG.RankThree.PartTwo.Source.PiecesContradiction
 import CFSG.LieType.BorelTits.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_inf_centralizer_le {r : ℕ} (hr : r.Prime) (hloc : localRank r G <
     rw [Subgroup.zpowers_eq_closure, ← Subgroup.centralizer_closure]
     exact Subgroup.centralizer_le_normalizer _
   have hkr : k ≤ localRank r G :=
-    (le_assembly_pRank hr hle (isElemAbelian_of_le hYe inf_le_left) hk).trans
+    (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hr hle (Open.IsElemAbelian.mono hYe inf_le_left) hk).trans
       (CFSG.RankThreeEvenClassification.Helpers.pRank_le_twoLocalRank r hr _ hT)
   rw [hk]
   exact Nat.pow_le_pow_right hr.pos (by omega)
@@ -38,7 +40,7 @@ theorem card_inf_centralizer_le {r : ℕ} (hr : r.Prime) (hloc : localRank r G <
 theorem le_aschCore_self {A : Subgroup G} (hA : IsElemAbelian 3 A) (hA27 : Nat.card A = 27) :
     A ≤ aschCore 2 3 A := by
   have h3 : 3 ≤ CFSG.Assembly.pRank 3 A :=
-    le_assembly_pRank Nat.prime_three le_rfl hA (by rw [hA27]; norm_num)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_rfl hA (by rw [hA27]; norm_num)
   refine Subgroup.le_normalizer.trans (le_sSup ⟨A, le_rfl, by omega, ?_, rfl⟩)
   have hAC : A ⊓ Subgroup.centralizer (A : Set G) = A := by
     refine inf_of_le_left fun a ha => ?_

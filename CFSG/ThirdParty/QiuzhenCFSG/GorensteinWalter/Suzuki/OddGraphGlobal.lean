@@ -132,7 +132,7 @@ public theorem firstCase_commutingGraph_commonNeighbor_unique
       have h := (commutingGraph_adj_iff c _ _).mp hbaseX
       exact ⟨h.1.symm, h.2⟩⟩
     exact False.elim
-      (firstCase_rootNeighbor_not_adjacent_rootLayerTwo
+      (rootTwo_incidence_empty
         hmin c hfirst d XN C0 hT hX0C0)
   · let R := {Z : lineNeighborSet c // (commutingGraph c).Adj Z.1 C0}
     have hRcard : Nat.card R = 1 :=

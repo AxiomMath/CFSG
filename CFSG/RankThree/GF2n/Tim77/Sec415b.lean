@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec41Gen
 public import CFSG.CGT.Timmesfeld75.O2Core
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Goldschmidt.Steps.G55
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,11 +22,6 @@ variable {G : Type} [Group G]
 
 theorem sec415b_mem_D1 {A : Subgroup G} {a₀ t : G} :
     t ∈ sec415b_D1 A a₀ ↔ ∃ y ∈ Subgroup.normalClosure (A : Set G), t = y * a₀ * y⁻¹ :=
-  Iff.rfl
-
-theorem sec415b_mem_E {A Abar : Subgroup G} {t : G} :
-    t ∈ Sec415E A Abar ↔
-      ∃ g : G, ∃ a ∈ A, a ∉ Section3.A0 A Abar ∧ t = g * a * g⁻¹ :=
   Iff.rfl
 
 theorem sec415b_conj_le_normalClosure (A : Subgroup G) (g : G) :
@@ -46,58 +46,6 @@ theorem sec415b_H_le (A Abar : Subgroup G) :
   rintro x ⟨g, -, hx⟩
   exact sec415b_conj_le_normalClosure A g (sec415b_conj_mono hA0A g hx)
 
-theorem sec415b_le_normalizer {A K : Subgroup G}
-    (hcomm : ∀ x ∈ A, ∀ w ∈ K, x * w = w * x) : A ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    have e : x * n * x⁻¹ = n := by rw [hcomm x hx n hn, mul_inv_cancel_right]
-    rw [e]
-    exact hn
-  · intro hu
-    have h1 : x⁻¹ * (x * n * x⁻¹) = x * n * x⁻¹ * x⁻¹ := hcomm x⁻¹ (inv_mem hx) _ hu
-    have h2 : n = x * n * x⁻¹ := by
-      calc n = x⁻¹ * (x * n * x⁻¹) * x := by group
-        _ = x * n * x⁻¹ * x⁻¹ * x := by rw [h1]
-        _ = x * n * x⁻¹ := by group
-    rw [h2]
-    exact hu
-
-theorem sec415b_dihedral_conj {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (ho : Odd (orderOf (a * b))) :
-    ∃ k ∈ Subgroup.closure ({a, b} : Set G), k * a * k⁻¹ = b := by
-  obtain ⟨m, hm⟩ := ho
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hcn : (a * b) ^ (2 * m + 1) = 1 := by
-    rw [← hm]
-    exact pow_orderOf_eq_one (a * b)
-  have hcinv : (a * b)⁻¹ = b * a := by rw [mul_inv_rev, ha', hb']
-  have hca : (a * b) * a = a * (a * b)⁻¹ := by
-    rw [hcinv]
-    group
-  have hpow : ∀ j : ℕ, (a * b) ^ j * a = a * ((a * b)⁻¹) ^ j := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ', mul_assoc, ih, ← mul_assoc, hca, mul_assoc, ← pow_succ']
-  have hsq : ((a * b) ^ m)⁻¹ * ((a * b) ^ m)⁻¹ = a * b := by
-    rw [← mul_inv_rev, ← pow_add]
-    apply inv_eq_of_mul_eq_one_right
-    rw [← pow_succ, show m + m + 1 = 2 * m + 1 by omega]
-    exact hcn
-  have hab : a * b ∈ Subgroup.closure ({a, b} : Set G) :=
-    Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-  refine ⟨(a * b) ^ m, Subgroup.pow_mem _ hab m, ?_⟩
-  calc (a * b) ^ m * a * ((a * b) ^ m)⁻¹ = a * ((a * b)⁻¹) ^ m * ((a * b) ^ m)⁻¹ := by
-        rw [hpow m]
-    _ = a * (((a * b) ^ m)⁻¹ * ((a * b) ^ m)⁻¹) := by rw [inv_pow, mul_assoc]
-    _ = a * (a * b) := by rw [hsq]
-    _ = b := by rw [← mul_assoc, ha, one_mul]
-
 theorem sec415b_transfer [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
     {N₀ : Subgroup G} (hN0 : ∀ u : G, conjSubgroup u (Section3.A0 A Abar) ≤ N₀)
     (hNc : ∀ x ∈ N₀, ∀ w ∈ N₀, x * w = w * x)
@@ -109,18 +57,18 @@ theorem sec415b_transfer [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A 
   have hP := sec41g_prop24 h (W := ⊤) (N₀ := N₀) (fun u _ => hN0 u) hNc
     (Subgroup.mem_top y) (Subgroup.mem_top z) hnc
   intro t ht ht0
-  have ha' : y * a₀ * y⁻¹ ∈ conjSubgroup y A := sec41g_mem_conj ha₀
+  have ha' : y * a₀ * y⁻¹ ∈ conjSubgroup y A := Stroth80.endgE_conj_mem ha₀
   have ha'0 : y * a₀ * y⁻¹ ∉ conjSubgroup y (Section3.A0 A Abar) :=
     sec41g_not_mem_conj ha₀A₀
   obtain ⟨w, hw, hwe⟩ := sec415b_mem_D1.mp (hgood _ ha' ha'0)
   have hodd : Odd (orderOf (y * a₀ * y⁻¹ * t)) :=
     hP.odd_orderOf_mul ha' ha'0 ht ht0
   have hsq1 : y * a₀ * y⁻¹ * (y * a₀ * y⁻¹) = 1 :=
-    sec41g_conj_sq (sec41g_invol h.hyp.elemAbelian ha₀)
+    sec41_conj_sq (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq h.hyp.elemAbelian ha₀)
   have hsq2 : t * t = 1 := by
     have := (isElemAbelian_conj h.hyp.elemAbelian z).2 t ht
     rwa [sq] at this
-  obtain ⟨k, hk, hkt⟩ := sec415b_dihedral_conj hsq1 hsq2 hodd
+  obtain ⟨k, hk, hkt⟩ := sec47_conj_of_odd hsq1 hsq2 hodd
   have hcl : Subgroup.closure ({y * a₀ * y⁻¹, t} : Set G) ≤
       Subgroup.normalClosure (A : Set G) := by
     rw [Subgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
@@ -170,10 +118,10 @@ theorem sec415b_good_all [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A 
     apply le_antisymm (fun y hy => (Subgroup.mem_inf.mp hy).1)
     intro x hx
     show x ∈ A ⊓ Subgroup.normalizer (Abar : Set G)
-    exact Subgroup.mem_inf.mpr ⟨hx, sec415b_le_normalizer hcon hx⟩
+    exact Subgroup.mem_inf.mpr ⟨hx, q_normalizes_of_comm hcon hx⟩
   obtain ⟨x₀, hx₀, w₀, hw₀, hxw₀⟩ := hnc0
   rw [hk] at hw₀
-  have hmem1 : g * x₀ * g⁻¹ ∈ conjSubgroup g A := sec41g_mem_conj hx₀
+  have hmem1 : g * x₀ * g⁻¹ ∈ conjSubgroup g A := Stroth80.endgE_conj_mem hx₀
   have hmem2 : g * w₀ * g⁻¹ ∈ conjSubgroup (g * k) A := by
     rw [mem_conjSubgroup, show (g * k)⁻¹ * (g * w₀ * g⁻¹) * (g * k) = k⁻¹ * w₀ * k by group]
     exact mem_conjSubgroup.mp hw₀
@@ -225,7 +173,7 @@ theorem sec415b_of (h415a : Tim77Sec415aStatement) (h49 : Tim77Sec49Statement) :
   have hEsq : ∀ t ∈ Sec415E A Abar, t ^ 2 = 1 := by
     intro t ht
     obtain ⟨g, a, ha, -, rfl⟩ := sec415b_mem_E.mp ht
-    exact (isElemAbelian_conj hctx.hyp.elemAbelian g).2 _ (sec41g_mem_conj ha)
+    exact (isElemAbelian_conj hctx.hyp.elemAbelian g).2 _ (Stroth80.endgE_conj_mem ha)
   have hEne : ∀ t ∈ Sec415E A Abar, t ≠ 1 := by
     intro t ht h1
     obtain ⟨g, a, ha, ha0, rfl⟩ := sec415b_mem_E.mp ht
@@ -243,7 +191,7 @@ theorem sec415b_of (h415a : Tim77Sec415aStatement) (h49 : Tim77Sec49Statement) :
     intro e he
     obtain ⟨g, a, ha, ha0, rfl⟩ := sec415b_mem_E.mp he
     obtain ⟨y, hy, hye⟩ :=
-      sec415b_mem_D1.mp (hgood g _ (sec41g_mem_conj ha) (sec41g_not_mem_conj ha0))
+      sec415b_mem_D1.mp (hgood g _ (Stroth80.endgE_conj_mem ha) (sec41g_not_mem_conj ha0))
     exact ⟨y, hy, hye⟩
   ·
     unfold CFSG.Timmesfeld.IsRootInvolutionSet

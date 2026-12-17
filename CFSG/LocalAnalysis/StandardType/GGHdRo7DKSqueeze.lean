@@ -20,26 +20,6 @@ open CFSG.Assembly CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem hdRo7DKSQAux_nonempty_centerQuot_map {K Q : Type*} [Group K] [Group Q]
-    (π : K →* Q) (hker : π.ker ≤ Subgroup.center K) {J : Subgroup K} (hJ : Group.IsPerfect ↥J) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* ↥(J.map π) ⧸ Subgroup.center ↥(J.map π)) := by
-  let f : ↥J →* ↥(J.map π) := π.subgroupMap J
-  have hf : Function.Surjective f := π.subgroupMap_surjective J
-  have hfker : f.ker ≤ Subgroup.center ↥J := by
-    intro j hj
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hj' : (j : K) ∈ π.ker :=
-      MonoidHom.mem_ker.2 (congrArg Subtype.val (MonoidHom.mem_ker.1 hj))
-    exact Subtype.ext (Subgroup.mem_center_iff.1 (hker hj') g)
-  have hc := CFSG.LocalCores.comap_center_eq_of_perfect hJ f hf hfker
-  have hc' : Subgroup.center ↥J =
-      ((QuotientGroup.mk' (Subgroup.center ↥(J.map π))).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact hc.symm
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc').trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
 theorem d_kSqueeze (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput) (hFr : DFrameOmegaLeaf)
     (hT3 : DJBlockOmegaLeaf) {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G} (hH : GGResHyp p B Bs x L D J y K)
@@ -199,14 +179,14 @@ theorem d_kSqueeze (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput) (hFr : DFr
       Subgroup.center ↥((J.subgroupOf K).map ψ)) := by
     have hhasSub : GGHasLabel labJ
         (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) := by
-      obtain ⟨e1⟩ := hdRo7DKSQAux_nonempty_centerQuot_map
+      obtain ⟨e1⟩ := LocalAnalysis.GLTheoremA.I141F.nonempty_centerQuot_map
         (Subgroup.subtype K) (by rw [Subgroup.ker_subtype]; exact bot_le)
         (J := J.subgroupOf K) hperfSub
       rw [Subgroup.map_subgroupOf_eq_of_le hJK] at e1
-      exact ggHasLabel_of_mulEquiv e1.symm hHasJ
-    obtain ⟨e2⟩ := hdRo7DKSQAux_nonempty_centerQuot_map
+      exact ggTP_hasLabel_of_mulEquiv e1.symm hHasJ
+    obtain ⟨e2⟩ := LocalAnalysis.GLTheoremA.I141F.nonempty_centerQuot_map
       ψ hkerle (J := J.subgroupOf K) hperfSub
-    exact ggHasLabel_of_mulEquiv e2 hhasSub
+    exact ggTP_hasLabel_of_mulEquiv e2 hhasSub
   have hψtE : ψ ⟨t, htK⟩ ∈ E.map ψ :=
     Subgroup.mem_map.mpr ⟨⟨t, htK⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   have h9bar : 9 ≤ Nat.card ↥((E.map ψ) ⊓ Subgroup.centralizer

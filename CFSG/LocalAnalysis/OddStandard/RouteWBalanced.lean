@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.RouteWFaithful
 public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 

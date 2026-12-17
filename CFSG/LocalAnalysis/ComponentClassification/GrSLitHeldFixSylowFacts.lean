@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.LocalComp.HeFix2329.Glue
+import Certificates.Kernel.LocalComp.HeFix2329.Grp
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -12,7 +16,7 @@ open CFSG Subgroup CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 abbrev hfTGen32 : ℕ → Equiv.Perm (Fin 32) := resGen hfDelta32_points hfT_preserves
 
 theorem tabRep_hfTTabs32 : ∀ j < hfTTabs32.size, TabRep hfTTabs32[j]! (hfTGen32 j) :=
-  tabRep_resGen hfDelta32_points hfT_preserves fun j hj => (tabRep_hfTTabs j hj).2
+  tabRep_resGen hfDelta32_points hfT_preserves fun j hj => (CertificateChecks.KernelLC.HeFix2329.tabRep_TT j hj).2
 
 theorem range_hfPhiT : hfPhiT.range = genGroup 32 hfTTabs32 hfTGen32 :=
   range_restrHom_eq hfDelta32_points hfT_preserves
@@ -58,7 +62,7 @@ theorem card_center_hfT : Nat.card (center hfT) = 2 := by
       Nat.card (center (genGroup 32 hfTTabs32 hfTGen32)) := by
     rw [range_hfPhiT]
   rw [h2, card_center_eq_of_enumerates tabRep_hfTTabs32 enumerates_genT32]
-  exact hfSylow_check32.2.2.2.2.1
+  exact CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.1
 
 theorem hfTL_mem_hfT {j : ℕ} (hj : j < 5) : hfTL j ∈ hfT :=
   subset_closure ⟨j, by rw [hfTTabs_size]; exact hj, rfl⟩
@@ -147,19 +151,19 @@ theorem map_hfPhiT_hfEgrpT : hfEgrpT.map hfPhiT = genGroup 32 hfETabs32 hfEGen32
 
 theorem enumerates_genE32 : Enumerates (genGroup 32 hfETabs32 hfEGen32) hfEEnum32.tabs.toList :=
   enumerates_closure (genGroup_hA tabRep_hfETabs32) (genGroup_hgens tabRep_hfETabs32)
-    hfSylow_check32.2.2.2.2.2.1
+    CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.2.1
 
 theorem hfE_comm {i j : ℕ} (hi : i < 6) (hj : j < 6) : hfE i * hfE j = hfE j * hfE i := by
   have hti := tabRep_hfETabs32 i (hfETabs32_size ▸ hi)
   have htj := tabRep_hfETabs32 j (hfETabs32_size ▸ hj)
-  have h := hfSylow_check32.2.2.2.2.2.2.2.1 i hi j hj
+  have h := CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.2.2.2.1 i hi j hj
   rw [(hti.comp htj).eq_iff (htj.comp hti)] at h
   simp only [hfEGen32, hi, hj, ↓reduceDIte, hfPhiT_eq] at h
   exact (hfPhi_mul_comm_iff ⟨_, hfT_le_hfT0 (hfE_mem hi)⟩ ⟨_, hfT_le_hfT0 (hfE_mem hj)⟩).1 h
 
 theorem hfE_sq {i : ℕ} (hi : i < 6) : hfE i * hfE i = 1 := by
   have hti := tabRep_hfETabs32 i (hfETabs32_size ▸ hi)
-  have h := hfSylow_check32.2.2.2.2.2.2.2.2.1 i hi
+  have h := CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.2.2.2.2.1 i hi
   rw [(hti.comp hti).eq_iff TabRep.idTab] at h
   simp only [hfEGen32, hi, ↓reduceDIte, hfPhiT_eq] at h
   exact (hfPhi_sq_iff ⟨_, hfT_le_hfT0 (hfE_mem hi)⟩).1 h
@@ -173,11 +177,11 @@ theorem hfEgrp_facts : hfEgrp ≤ hfT ∧ hfT ≤ normalizer (hfEgrp : Set (Equi
   have hcard : Nat.card hfEgrp = 64 := by
     rw [← map_hfEgrpT, Subgroup.card_map_of_injective hfT.subtype_injective,
       ← Subgroup.card_map_of_injective hfPhiT_injective, map_hfPhiT_hfEgrpT,
-      enumerates_genE32.card, Array.length_toList, hfSylow_check32.2.2.2.2.2.2.1]
-  refine ⟨hfEgrp_le, ?_, closure_comm_of_pairwise hS,
-    closure_sq_of_pairwise hS (by rintro _ ⟨i, hi, rfl⟩; exact hfE_sq hi), hcard⟩
+      enumerates_genE32.card, Array.length_toList, CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.2.2.1]
+  refine ⟨hfEgrp_le, ?_, GroupTheory.TwoWeights.closure_comm hS,
+    closure_sq hS (by rintro _ ⟨i, hi, rfl⟩; exact hfE_sq hi), hcard⟩
   have hnorm := le_normalizer_of_normalOK tabRep_hfTTabs32 tabRep_hfETabs32 enumerates_genE32
-    hfSylow_check32.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.2.2.2.2.2.1
   have hmemE : ∀ t : hfT, (t : Equiv.Perm (Fin 8330)) ∈ hfEgrp ↔ t ∈ hfEgrpT := by
     intro t
     rw [← map_hfEgrpT]
@@ -214,10 +218,10 @@ theorem hfOuterE8Check_spec {m : ℕ} {TT A : Array Tab} (h : hfOuterE8Check m T
     (hnf : found (indexOf TT) TT A[i]! = false) (ha2 : comp m A[i]! A[i]! = idTab m)
     (hb2 : comp m TT[j]! TT[j]! = idTab m) (hab : comp m TT[j]! A[i]! = comp m A[i]! TT[j]!) :
     ∃ i₁ j₁ k₁, hfTripleOK m TT A[i]! TT[j]! i₁ j₁ k₁ = true := by
-  rw [hfOuterE8Check, allBelow_eq_true] at h
+  rw [hfOuterE8Check, KS.BfsReplay.allBelow_iff] at h
   have h1 := h i hi
   rw [hnf, ha2, beq_self_eq_true, Bool.not_true, Bool.false_or, Bool.false_or,
-    allBelow_eq_true] at h1
+    KS.BfsReplay.allBelow_iff] at h1
   have h2 := h1 j hj
   rw [hb2, hab, beq_self_eq_true, beq_self_eq_true, Bool.not_true, Bool.false_or,
     Bool.false_or] at h2
@@ -279,7 +283,7 @@ theorem hfOuter_e8_aux {A TT : Array Tab} (hEA : Enumerates hfPhi.range A.toList
     obtain ⟨σ, hσ, hrep⟩ := hET.sound _ (mem_of_found hf)
     obtain ⟨t, rfl⟩ := exists_hfT_of_mem_range hσ
     have heq : a = t := (hfPhi_eq_iff ⟨a, ha⟩ ⟨t, hfT_le_hfT0 t.2⟩).1 (hti.perm_eq hrep)
-    exact haP (heq ▸ hfT_le_heP t.2)
+    exact haP (heq ▸ CertificateChecks.KernelLC.HeFix2329.T_le_heP t.2)
   have hA2 : comp 32 A[i]! A[i]! = idTab 32 :=
     ((hti.comp hti).eq_iff TabRep.idTab).2 ((hfPhi_sq_iff ⟨a, ha⟩).2 ha2)
   have hB2 : comp 32 TT[j]! TT[j]! = idTab 32 :=
@@ -315,7 +319,7 @@ theorem hfOuter_e8_aux {A TT : Array Tab} (hEA : Enumerates hfPhi.range A.toList
       comp 32 t A[i]! = comp 32 A[i]! t → comp 32 t TT[j]! = comp 32 TT[j]! t →
       (f : Equiv.Perm (Fin 8330)) ∈ hfT0 ⊓ heP ⊓ centralizer {a} ⊓ centralizer {a₁} := by
     intro t f ht h1 h2
-    refine mem_inf.2 ⟨mem_inf.2 ⟨mem_inf.2 ⟨hfT_le_hfT0 f.2, hfT_le_heP f.2⟩, ?_⟩, ?_⟩
+    refine mem_inf.2 ⟨mem_inf.2 ⟨mem_inf.2 ⟨hfT_le_hfT0 f.2, CertificateChecks.KernelLC.HeFix2329.T_le_heP f.2⟩, ?_⟩, ?_⟩
     · rw [mem_centralizer_singleton_iff]
       have := hfPhi_comm_of_tab ⟨(f : Equiv.Perm (Fin 8330)), hfT_le_hfT0 f.2⟩ ⟨a, ha⟩ ht hti h1
       exact this
@@ -338,6 +342,6 @@ theorem hfOuter_e8 {a a₁ : Equiv.Perm (Fin 8330)} (ha : a ∈ hfT0) (haP : a �
   rw [hfT0_inf_heP] at ha₁
   have ha2' : a * a = 1 := by rw [← pow_two, ← ha2, pow_orderOf_eq_one]
   exact hfOuter_e8_aux enumerates_hfPhi enumerates_hfPhiT
-    hfSylow_check32.2.2.2.2.2.2.2.2.2.2 ha haP ha2' ha₁ ha₁2 hc
+    CertificateChecks.KernelLC.HeFix2329.hfSylow32_true.2.2.2.2.2.2.2.2.2.2 ha haP ha2' ha₁ ha₁2 hc
 
 end CFSG.ComponentClassification.GrSLit.HeldFix

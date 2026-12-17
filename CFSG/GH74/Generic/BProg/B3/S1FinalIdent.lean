@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorQuaternion
 public import CFSG.GH74.Generic.BProg.B3.S1FinalSl2
 public import CFSG.ClassicalInvolution.Q3.M11Exact
 public import CFSG.Holt.NotStar.Lemma216DihedralA7Facts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.GH74.Generic.Context
 
 public section
 
@@ -119,7 +123,7 @@ theorem sl2Data_of_quotient (hodd : Odd (Fintype.card F)) (hF : 5 ≤ Fintype.ca
     (hker : Odd (Nat.card ψ.ker)) {b : H} (hb2 : b * b = 1) (hbc : ∀ h : H, h * b = b * h)
     (hσb : σ b ≠ 1) : SL2Data L (Fintype.card F) := by
   classical
-  have hk : ringChar F ≠ 2 := S1IdentSl2.ringChar_ne_two hodd
+  have hk : ringChar F ≠ 2 := a2l_ringChar_ne_two hodd
   have hsq : ∀ A : SL(2, F), A * A = 1 → A = 1 ∨ A = -1 := fun A hA =>
     (CFSG.LocalAnalysis.ComponentInitial.sl2_sq_eq_one_iff hk A).1 (by rw [pow_two]; exact hA)
   have hψb : ψ b = -1 := by
@@ -167,7 +171,7 @@ theorem sl2Data_of_quotient (hodd : Odd (Fintype.card F)) (hF : 5 ≤ Fintype.ca
     exact Nat.eq_of_mul_eq_mul_left hpos this
   have hdvd1 : Nat.card SL(2, F) ∣ Nat.card σ.range := ⟨r, by rw [hrange]; ring⟩
   have hcardSL : Nat.card SL(2, F) = Fintype.card F * (Fintype.card F ^ 2 - 1) := by
-    rw [S1IdentSl2.card_sl2, Nat.card_eq_fintype_card]
+    rw [card_specialLinearGroup_two, Nat.card_eq_fintype_card]
   refine ⟨?_, ?_, ?_⟩
   · obtain ⟨τ₀, hτ₀⟩ := S1IdentSl2.exists_quaternion_hom hk (MonoidHom.id SL(2, F))
       Function.injective_id
@@ -231,18 +235,18 @@ theorem false_of_alt7 (hq : 5 ≤ q) (h : SL2Data L q) (e : L ≃* alternatingGr
   have h48 := CFSG.Holt.NotStar216.card_centralizer_of_involution h2 hne hs
   have hc := card_centralizer_le_of_injective f hf t
   rw [h48] at hc
-  have := S1IdentSl2.le_card_sl2 hq
+  have := sl2_card_ge hq
   omega
 
 theorem false_of_m11 (hq : 5 ≤ q) (h : SL2Data L q) (e : L ≃* StatedM11) : False := by
   obtain ⟨t, ht2, htc⟩ := h.inv
   let e' : L ≃* ↥CFSG.Blueprint.NativeSporadic.M11 :=
     e.trans (MulEquiv.subgroupCongr
-      CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)
+      Semidihedral.GL2Recognition.statedM11_eq_nativeM11)
   have hord : orderOf (e' t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht2
   have h48 := CFSG.ClassicalInvolution.Q3.card_centralizer_le_of_orderOf_eq_two hord
   have hc := card_centralizer_le_of_injective e'.toMonoidHom e'.injective t
-  have := S1IdentSl2.le_card_sl2 hq
+  have := sl2_card_ge hq
   have hc' : Nat.card ↥(centralizer ({t} : Set L)) ≤
       Nat.card ↥(centralizer ({e' t} : Set ↥CFSG.Blueprint.NativeSporadic.M11)) := hc
   omega
@@ -267,7 +271,7 @@ theorem J_L3_of_sl2_data
   have hnonab : ∃ a b : ↥M ⧸ center ↥M, a * b ≠ b * a := hM.2.2
   have heven := even_card_of_nonabelian_simple hnonab
   have hlow : 2 ≤ CFSG.Open.twoRank (↥M ⧸ center ↥M) :=
-    CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound (↥M ⧸ center ↥M) hnonab heven
+    Assembly.LowTwoRank.two_le_twoRank (↥M ⧸ center ↥M) hnonab heven
   have hup := CFSG.GH74.Generic.S1.twoRank_le_two_of_quaternion_centralizer hX φ hφ hcent
   have hrank : CFSG.Open.twoRank (↥M ⧸ center ↥M) = 2 := le_antisymm hup hlow
   rcases CFSG.Milestones.lr_rank_two_isomorphism_types (↥M ⧸ center ↥M) hnonab hrank with
@@ -277,7 +281,7 @@ theorem J_L3_of_sl2_data
     exact (OddSelector.not_psl_two_odd_of_quaternion τ hτ hp2 h).elim
   ·
     have hL : LieModel (↥M ⧸ center ↥M) .PSL 3 p f :=
-      lieModel_of_statedClassicalModel (by decide) h
+      Filter.lieModel_of_classical (by decide) h
     have hodd' : p ^ f % 2 = 1 := Nat.odd_iff.1 ((hp.odd_of_ne_two hp2).pow)
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have hle : p ≤ p ^ f := Nat.le_self_pow (by omega) p
@@ -289,7 +293,7 @@ theorem J_L3_of_sl2_data
       · exact (false_of_psl3_three hq hd hL (by omega)).elim
   ·
     have hL : LieModel (↥M ⧸ center ↥M) .PSU 3 p f :=
-      lieModel_of_statedClassicalModel (by decide) h
+      Filter.lieModel_of_classical (by decide) h
     have hodd' : p ^ f % 2 = 1 := Nat.odd_iff.1 ((hp.odd_of_ne_two hp2).pow)
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have hle : p ≤ p ^ f := Nat.le_self_pow (by omega) p
@@ -300,7 +304,7 @@ theorem J_L3_of_sl2_data
   ·
     exact (S1IdentRank.false_of_rankCertified_quaternion_centralizer hX φ hφ hcent (r := 3)
       (by norm_num) (S1IdentTable.rankCertified_u34
-        (lieModel_of_statedClassicalModel (by decide) h))).elim
+        (Filter.lieModel_of_classical (by decide) h))).elim
   ·
     obtain ⟨e7⟩ := h
     exact (false_of_alt7 hq hd e7).elim

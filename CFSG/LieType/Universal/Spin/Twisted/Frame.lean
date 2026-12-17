@@ -270,11 +270,6 @@ theorem shortTorusElt_conj_longRoot (i : Fin (n - 1)) {a : Fin 2 → K} (ha : a 
     (spinAction_shortTorusElt_minusVec n hirr i ha k u)
     (spinAction_shortTorusElt_minusVec n hirr i ha l v) x
 
-theorem spinAction_shortWeyl_planeVec' (i : Fin (n - 1)) (p : Fin 2 → K) :
-    spinAction (quadMinus n K b c) (shortWeyl n hirr i) (planeVec n p) =
-      planeVec n (planeRefl b c planeOne p) :=
-  spinAction_shortWeyl_planeVec n hirr i p
-
 theorem shortWeyl_conj_twShortRoot (i k : Fin (n - 1)) (u : Bool) (p : Fin 2 → K) :
     shortWeyl n hirr i * twShortRoot n hirr k u (.ofAdd p) * (shortWeyl n hirr i)⁻¹ =
       twShortRoot n hirr k (shortWeylBool i k u)
@@ -403,3 +398,77 @@ theorem commute_twShortRoot_twShortRoot_same (i : Fin (n - 1)) (s : Bool) (p q :
     (twShortRoot n hirr i s)
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public lemma bmsdm_minus_frame (f ρ : ℕ) (hρ : 3 ≤ ρ) (β γ : GaloisField 2 f)
+    (_hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
+    ∃ a₁ a₂ b₁ b₂ : (Fin (ρ - 1) ⊕ Fin (ρ - 1) ⊕ Fin 2 → GaloisField 2 f),
+      ((Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ = 0 ∧
+        (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ = 0 ∧
+        (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ = 0 ∧
+        (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₂ = 0) ∧
+      QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₁ = 1 ∧
+      QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₂ = 1 ∧
+      (QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ a₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ b₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₁ = 0) := by
+  let Fr : Spin.HypFrame (Spin.quadMinus ρ (GaloisField 2 f) β γ) (ρ - 1) :=
+    (Spin.Twisted.minusFrame ρ β γ).toHypFrame
+  let i0 : Fin (ρ - 1) := ⟨0, by omega⟩
+  let i1 : Fin (ρ - 1) := ⟨1, by omega⟩
+  have hij : i0 ≠ i1 := by
+    intro h
+    have : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
+    omega
+  refine ⟨Fr.vec i1 false, Fr.vec i0 false, Fr.vec i1 true, Fr.vec i0 true,
+    ⟨Fr.map_vec i1 false, Fr.map_vec i0 false, Fr.map_vec i1 true, Fr.map_vec i0 true⟩,
+    ?_, ?_, ⟨?_, ?_, ?_, ?_⟩⟩
+  · rw [Fr.polar_vec_vec]; simp
+  · rw [Fr.polar_vec_vec]; simp
+  · exact Fr.polar_vec_of_ne hij.symm false false
+  · exact Fr.polar_vec_of_ne hij.symm true true
+  · exact Fr.polar_vec_of_ne hij.symm false true
+  · exact Fr.polar_vec_of_ne hij false true
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+open scoped MatrixGroups
+open CFSG.LieType.Universal.Spin.Twisted
+variable {F : Type} [Field F] (b : F) (c : F) {n : ℕ}
+
+public theorem eq_zero_of_polar_frame
+    (hQ : (polarBilin (quadMinus n F b c)).Nondegenerate) {y : Vm n F}
+    (he : ∀ i : Fin (n - 1), polar (quadMinus n F b c) y (minusVec n i true) = 0)
+    (hf : ∀ i : Fin (n - 1), polar (quadMinus n F b c) y (minusVec n i false) = 0)
+    (hp : ∀ t : Fin 2, polar (quadMinus n F b c) y (planeVec n (Pi.single t 1)) = 0) :
+    y = 0 := by
+  refine hQ.1 y fun z => ?_
+  have hz : polarBilin (quadMinus n F b c) y = 0 := by
+    refine (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)).ext fun c' => ?_
+    rcases c' with i | i | t
+    · have e : (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)) (.inl i) =
+          minusVec n i true := by simp [Pi.basisFun_apply, minusVec, eVec]
+      rw [e]
+      simpa [polarBilin_apply_apply] using he i
+    · have e : (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)) (.inr (.inl i)) =
+          minusVec n i false := by simp [Pi.basisFun_apply, minusVec, fVec]
+      rw [e]
+      simpa [polarBilin_apply_apply] using hf i
+    · have e : (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)) (.inr (.inr t)) =
+          planeVec n (Pi.single t 1) := by
+        funext v
+        rcases v with i' | i' | t' <;> simp [Pi.basisFun_apply, planeVec, Pi.single_apply]
+      rw [e]
+      simpa [polarBilin_apply_apply] using hp t
+  simpa using LinearMap.congr_fun hz z
+
+end CFSG.ClassicalInvolution.RouteD.Gaps

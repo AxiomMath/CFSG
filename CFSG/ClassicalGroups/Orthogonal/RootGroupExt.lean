@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -107,7 +108,7 @@ theorem extEquiv_add (g : W ≃ₗ[K] W) {p w : V} (hp : p ∈ P) (hw : w ∈ W)
 theorem extEquiv_eichler (horth : ∀ p ∈ P, ∀ w ∈ W, polar Q p w = 0) (x y : W) :
     extEquiv hPW (eichler (Q.restrict W) x y) = eichler Q (x : V) (y : V) := by
   refine LinearEquiv.ext fun v => ?_
-  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_eq hPW v
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl hPW v
   rw [extEquiv_add hPW _ hp hw]
   by_cases h : Q (x : V) = 0 ∧ polar Q (x : V) (y : V) = 0
   · have hx' : (Q.restrict W) x = 0 := h.1

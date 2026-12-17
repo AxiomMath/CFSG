@@ -4,14 +4,12 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
-
-private lemma s16h_e3_gl2_card : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field]
-  norm_num
 
 private lemma s16h_e3_gl2_inv :
     ∀ a b : GL (Fin 2) (ZMod 2), a ^ 2 = 1 → a ≠ 1 → b ^ 3 = 1 → b ≠ 1 →
@@ -53,14 +51,6 @@ private lemma s16h_e3_gl2_order_ne_six (y : GL (Fin 2) (ZMod 2)) (_hy : y ≠ 1)
   have hd : orderOf y ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2
   rw [h6] at hd
   norm_num at hd
-
-private lemma s16h_e3_eq_of_card_two {G : Type} [Group G] {H : Subgroup G}
-    (hH : Nat.card ↥H = 2) {e h : G} (he : e ∈ H) (he1 : e ≠ 1) (hh : h ∈ H) (hh1 : h ≠ 1) :
-    h = e := by
-  obtain ⟨y, -, hyuniq⟩ := (Nat.card_eq_two_iff' (1 : ↥H)).mp hH
-  have he' : (⟨e, he⟩ : ↥H) = y := hyuniq _ (by simpa using he1)
-  have hh' : (⟨h, hh⟩ : ↥H) = y := hyuniq _ (by simpa using hh1)
-  exact Subtype.ext_iff.mp (hh'.trans he'.symm)
 
 private lemma s16h_e3_card_three_unique {G : Type} [Group G] [Finite G] (hG : Nat.card G < 9)
     {Q Q' : Subgroup G} (hQ : Nat.card ↥Q = 3) (hQ' : Nat.card ↥Q' = 3) : Q = Q' := by
@@ -136,7 +126,7 @@ theorem s16h_e3_gl2_K_structure {K : Type} [Group K] [Finite K]
   have hg_inj : Function.Injective g := (MonoidHom.ker_eq_bot_iff g).mp hg_ker
   have hdvdN : Nat.card ↥N ∣ 6 := by
     have h := Subgroup.card_dvd_of_injective g hg_inj
-    rwa [s16h_e3_gl2_card] at h
+    rwa [natCard_GL_two] at h
   have h3notdvd : ¬ 3 ∣ Nat.card ↥N := by
     intro h3
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥N) 3 h3
@@ -169,7 +159,7 @@ theorem s16h_e3_gl2_K_structure {K : Type} [Group K] [Finite K]
       have hc := congrArg (fun x => d⁻¹ * x * d) h
       simpa [mul_assoc] using hc
     have hcen : d * (u : K) * d⁻¹ = (u : K) :=
-      s16h_e3_eq_of_card_two hN2 u.2 hu1 hmem_conj hconj_ne1
+      seven_eleven_small_eq_of_mem hN2 u.2 hu1 hmem_conj hconj_ne1
     have hcomm : d * (u : K) = (u : K) * d := by
       have hc := congrArg (fun x => x * d) hcen
       simpa [mul_assoc] using hc
@@ -217,7 +207,7 @@ theorem s16h_e3_gl2_K_structure {K : Type} [Group K] [Finite K]
   have hpinj : Function.Injective π₁ := (MonoidHom.ker_eq_bot_iff π₁).mp hker_bot
   have hKle : Nat.card K ≤ 6 := by
     have h := Nat.card_le_card_of_injective π₁ hpinj
-    rwa [s16h_e3_gl2_card] at h
+    rwa [natCard_GL_two] at h
   have hKlt : Nat.card K < 9 := by omega
   have hd3 : d ^ 3 = 1 := by
     have h := pow_orderOf_eq_one d
@@ -233,7 +223,7 @@ theorem s16h_e3_gl2_K_structure {K : Type} [Group K] [Finite K]
       have hk1 : k ≠ 1 := fun h => hk (h ▸ (Subgroup.zpowers d).one_mem)
       have hkordvd : orderOf k ∣ 6 := by
         have h := Subgroup.card_subgroup_dvd_card (Subgroup.zpowers (π₁ k))
-        rw [Nat.card_zpowers, s16h_e3_gl2_card] at h
+        rw [Nat.card_zpowers, natCard_GL_two] at h
         rwa [orderOf_injective π₁ hpinj k] at h
       have hk3 : orderOf k ≠ 3 := by
         intro h3

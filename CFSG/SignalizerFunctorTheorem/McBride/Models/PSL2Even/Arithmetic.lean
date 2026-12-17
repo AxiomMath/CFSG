@@ -36,31 +36,20 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.PSL2Even
 
-theorem two_pow_mod_three {p : ℕ} (hp : Odd p) : 2 ^ p % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_nine (p : ℕ) : 2 ^ p % 9 = 2 ^ (p % 6) % 9 := by
-  conv_lhs => rw [← Nat.div_add_mod p 6, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem not_three_dvd_pow_sub_one {p : ℕ} (hp : Odd p) : ¬ 3 ∣ 2 ^ p - 1 := by
-  have h := two_pow_mod_three hp
+  have h := two_pow_mod_three_odd hp
   have : 1 ≤ 2 ^ p := Nat.one_le_two_pow
   omega
 
-theorem three_dvd_pow_add_one {p : ℕ} (hp : Odd p) : 3 ∣ 2 ^ p + 1 := by
-  have h := two_pow_mod_three hp
-  omega
-
 theorem not_three_dvd_pow {p : ℕ} (hp : Odd p) : ¬ 3 ∣ 2 ^ p := by
-  have h := two_pow_mod_three hp
+  have h := two_pow_mod_three_odd hp
   omega
 
 theorem not_nine_dvd_pow_add_one {p : ℕ} (hp : p.Prime) (hodd : Odd p) (h3 : p ≠ 3) :
@@ -103,20 +92,5 @@ theorem not_sixteen_dvd {p : ℕ} (hp : 0 < p) : ¬ 16 ∣ 2 ^ (2 * p) - 1 := by
     rw [← pow_succ']; congr 1; omega
   have : 1 ≤ 2 ^ (2 * p - 1) := Nat.one_le_two_pow
   omega
-
-theorem odd_two_pow_sub_one {p : ℕ} (hp : 0 < p) : Odd (2 ^ p - 1) := by
-  have h : 2 ^ p = 2 * 2 ^ (p - 1) := by
-    rw [← pow_succ']; congr 1; omega
-  have : 1 ≤ 2 ^ (p - 1) := Nat.one_le_two_pow
-  exact ⟨2 ^ (p - 1) - 1, by omega⟩
-
-theorem odd_two_pow_add_one {p : ℕ} (hp : 0 < p) : Odd (2 ^ p + 1) := by
-  have h : 2 ^ p = 2 * 2 ^ (p - 1) := by
-    rw [← pow_succ']; congr 1; omega
-  exact ⟨2 ^ (p - 1), by omega⟩
-
-theorem eq_zero_of_odd_two_pow {m : ℕ} (h : Odd (2 ^ m)) : m = 0 := by
-  by_contra hm
-  exact (Nat.not_even_iff_odd.mpr h) (by rw [Nat.even_pow]; exact ⟨even_two, hm⟩)
 
 end CFSG.SignalizerFunctorTheorem.McBride.PSL2Even

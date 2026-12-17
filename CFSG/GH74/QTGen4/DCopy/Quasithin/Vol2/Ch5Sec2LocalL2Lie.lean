@@ -122,7 +122,7 @@ theorem stmt5_2_L2Gen_of_F4 (hF : FactL2LieParabolic) (h510 : Stmt5_1_10_F4) : S
   have hKle : oTwoUpper H ≤
       L₂ ⊔ L₂.map (MulAut.conj t).toMonoidHom ⊔ pCoreOf 2 (oTwoUpper H) := by
     refine Vol2.Ch11.SecS.le_sup_of_modO2Image_eq_top (sup_le hL₂K hL₂tK) ?_
-    rw [modO2Image_sup hL₂K hL₂tK, hL₂t, hL₂eq, modO2Image_perfectCore hP.1,
+    rw [L32A.R727.modO2Image_sup hL₂K hL₂tK, hL₂t, hL₂eq, modO2Image_perfectCore hP.1,
       modO2Image_perfectCore hP'.1, hPeq, hP'eq]
     exact hgen'
   have hCK : conjClosure L₂ T ≤ oTwoUpper H := conjClosure_le fun s hs y hy =>

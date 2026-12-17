@@ -39,9 +39,9 @@ private theorem four_cycle_card_and_sign
     (h4 : g ^ 4 = 1) (hfree : ∀ x, (g ^ 2 : Perm X) x ≠ x) :
     ∃ k : ℕ, Fintype.card X = 4 * k ∧ g.sign = (-1) ^ k := by
   have hc := cycle_type_four g h4 hfree
-  have hs : g.support = Finset.univ := by
+  have hs : g.supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     intro hx
     apply hfree x
     simp only [pow_two, Perm.mul_apply, hx]
@@ -72,9 +72,9 @@ theorem degree_mod_eight
   have huFree (x : {x // p x}) : u x ≠ x := by
     intro h
     exact hfree x.val (congrArg Subtype.val h)
-  have huSupport : u.support = Finset.univ := by
+  have huSupport : u.supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact huFree x
   have huCard : Fintype.card {x // p x} = 2 := htwo
   have huType : u.cycleType = {2} := by

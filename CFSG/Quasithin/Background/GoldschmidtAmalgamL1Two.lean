@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Crit
 public import CFSG.Quasithin.Recognition.F112WLocal2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem IsNaturalAt.normalizes_inf_centralizer (h : GoldHyp G₁ G₂) {z : D} {
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have hc : Commute y z := mul_eq_of_conj_eq (hzG₂ y hy)
+  have hc : Commute y z := CFSG.commute_of_conj_eq (hzG₂ y hy)
   exact (hc.zpow_right k).symm.eq
 
 theorem critDist_dichotomy (h : GoldHyp G₁ G₂) {z : D} {V : Subgroup D}

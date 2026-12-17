@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem1444j
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -104,7 +105,7 @@ theorem inv_mul_mem_Q_of_eq_on {σ e k : G} (hσH : σ ∈ l32nH T V) (hσ2 : σ
   have hσ₂ : ∀ w ∈ D.hat Q₂, ρσ w ∈ D.hat Q₁ := fun w hw => by
     obtain ⟨q, hq, hqU, rfl⟩ := (L128A.HatU.mem_hat D).mp hw
     rw [hρσ, D.ρ_π _ q hqU]
-    exact L128A.HatU.π_mem_hat D (h21 q hq) (L128A.HatU.conj_mem hσN hqU)
+    exact L128A.HatU.π_mem_hat D (h21 q hq) (conj_mem_of_mem_normalizer' hσN hqU)
   have hce := rho_comm_of_comm_mem S hσN heN hσe
   have hck := rho_comm_of_comm_mem S hσN hkN hσk
   have hon₁ := hon heN hkN
@@ -162,7 +163,7 @@ theorem exists_pow_inv_mul_mem_Q {σ c k : G} (hσH : σ ∈ l32nH T V) (hσ2 : 
   have hσ₂ : ∀ w ∈ D.hat Q₂, ρσ w ∈ D.hat Q₁ := fun w hw => by
     obtain ⟨q, hq, hqU, rfl⟩ := (L128A.HatU.mem_hat D).mp hw
     rw [hρσ, D.ρ_π _ q hqU]
-    exact L128A.HatU.π_mem_hat D (h21 q hq) (L128A.HatU.conj_mem hσN hqU)
+    exact L128A.HatU.π_mem_hat D (h21 q hq) (conj_mem_of_mem_normalizer' hσN hqU)
   have hk₁ : ∀ w ∈ D.hat Q₁, ρk w ∈ D.hat Q₁ := fun w hw => Setup3.rho_mem_hat hkN
     (fun a ha => (Subgroup.mem_normalizer_iff.mp (S.K_norm hkK).1 a).mp ha) hw
   have hc₁ : ∀ w ∈ D.hat Q₁, ρc w ∈ D.hat Q₁ := fun w hw => Setup3.rho_mem_hat hcN

@@ -49,13 +49,84 @@ theorem perfect_containment {G H : Type*} [Group G] [Group H]
   have hkernel := (Subgroup.map_eq_bot_iff _).mp hbot
   rwa [QuotientGroup.ker_mk'] at hkernel
 
-theorem hom_eq_one {G H : Type*} [Group G] [Group H]
-    [Group.IsPerfect G] [Group.IsSolvable H] (homomorphism : G →* H) : homomorphism = 1 := by
-  let : Group.IsPerfect homomorphism.range := Group.IsPerfect.range homomorphism
-  have hsubsingleton : Subsingleton homomorphism.range := perfect_solvable_subsingleton
-  apply MonoidHom.ext
-  intro element
-  exact congrArg Subtype.val
-    (hsubsingleton.elim (⟨homomorphism element, ⟨element, rfl⟩⟩ : homomorphism.range) 1)
-
 end CFSG.ComponentClassification.SolvableKernelContainment
+
+end
+
+namespace CFSG
+
+public theorem two_ne_zero_gf3 : (2 : GaloisField 3 1) ≠ 0 := by
+  have : ringChar (GaloisField 3 1) = 3 := ringChar.eq (GaloisField 3 1) 3
+  exact Ring.two_ne_zero (by rw [this]; norm_num)
+
+end CFSG
+
+namespace CFSG
+
+public theorem two_mul_eq_neg (x : ZMod 3) : 2 * x = -x := by
+  revert x
+  decide
+
+end CFSG
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF
+open QuaternionGroup
+
+public theorem _root_.CFSG.q8_invol_eq : ∀ q : QuaternionGroup 2, q * q = 1 → q ≠ 1 → q = a 2 := by decide +kernel
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF
+
+namespace CFSG
+
+public theorem q8_comm_eq (g h : QuaternionGroup 2) (hgh : g * h ≠ h * g) :
+    g * h * g⁻¹ * h⁻¹ = QuaternionGroup.a 2 := by
+  revert g h
+  decide
+
+end CFSG
+
+namespace CFSG.RepresentationTheory.SL2SplitTorus
+open scoped MatrixGroups
+variable {F : Type*} [Field F] [Fintype F] [CharP F 2]
+
+omit [Fintype F] in
+public theorem _root_.CFSG.StandardType.LayerFacts.eq_one_of_sq_eq_one_charTwo {x : Fˣ} (h : x ^ 2 = 1) : x = 1 := by
+  have h2 : (x : F) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
+  have h3 : ((x : F) + 1) ^ 2 = 0 := by
+    rw [CharTwo.add_sq, h2, one_pow, CharTwo.add_self_eq_zero]
+  have h4 : (x : F) + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp h3
+  rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h4
+  exact Units.val_eq_one.mp h4
+
+end CFSG.RepresentationTheory.SL2SplitTorus
+
+namespace CFSG.Quasithin.MS93.S46
+
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card {F : Type} [Field F] [Fintype F] : 2 ≤ Fintype.card F :=
+  Fintype.one_lt_card
+
+end CFSG.Quasithin.MS93.S46
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+variable {F : Type} [Field F]
+
+public theorem exists_sq_add_sq [Finite F] (h2 : (2 : F) ≠ 0) (c : F) : ∃ l m : F, l ^ 2 + m ^ 2 = c := by
+  classical
+  have : Fintype F := Fintype.ofFinite F
+  have hodd : Fintype.card F % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one (Fintype.card F) with h | h
+    · exfalso
+      have hchar : ringChar F = 2 := FiniteField.even_card_iff_char_two.2 h
+      apply h2
+      have := ringChar.Nat.cast_ringChar (R := F)
+      rw [hchar] at this
+      simpa using this
+    · exact h
+  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := F)
+    (f := (Polynomial.X ^ 2 : Polynomial F)) (g := Polynomial.X ^ 2 - Polynomial.C c)
+    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by decide) _) hodd
+  refine ⟨a, b, ?_⟩
+  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C] at hab
+  linear_combination hab
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock

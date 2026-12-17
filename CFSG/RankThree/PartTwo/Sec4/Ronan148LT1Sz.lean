@@ -85,10 +85,6 @@ theorem five_dvd_orderSuzuki (m : ℕ) : 5 ∣ CFSG.Open.orderSuzuki (2 ^ (2 * m
     exact Dvd.intro _ rfl
   exact Dvd.dvd.mul_right (Dvd.dvd.mul_left h5 _) _
 
-theorem sq_dvd_orderSuzuki (q : ℕ) : q ^ 2 ∣ CFSG.Open.orderSuzuki q := by
-  unfold CFSG.Open.orderSuzuki
-  exact Dvd.dvd.mul_right (Dvd.intro _ rfl) _
-
 theorem eq_bot_of_comps_noSz (hb : LieOrderBridge) {S : Type} [Group S] [Finite S]
     {β : MulAut S} (h : LieCompsExport 2 β)
     (hno : ∀ m : ℕ, 1 ≤ m → ∀ J : Subgroup S, CFSG.Open.IsComponentOf J (fixSubgroup β) →

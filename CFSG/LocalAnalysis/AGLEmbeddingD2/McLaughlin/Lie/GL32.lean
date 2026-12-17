@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerSingerAffine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicCover
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -35,8 +37,8 @@ theorem isLThreeTwo_GL_three_two : IsLThreeTwo (GL (Fin 3) (ZMod 2)) := by
   obtain ⟨-, -, -, -, -, -, -, hmodel⟩ :=
     CFSG.ProperTwoGeneratedCore.CosetNormalizer.simple_order_168_without_six_projective_seven_recognition
       (GL (Fin 3) (ZMod 2))
-      (CFSG.ProperTwoGeneratedCore.CosetNormalizerSinger.exists_mul_ne_mul_GL_three_zmod_two)
-      CFSG.ProperTwoGeneratedCore.CosetNormalizerSinger.card_GL_three_zmod_two
+      (exists_mul_ne_mul_GL_three_two)
+      card_GL_three_two
       CFSG.ProperTwoGeneratedCore.CosetNormalizerSinger.orderOf_ne_six_GL_three_zmod_two
   exact isLThreeTwo_of_statedClassicalModel hmodel
 

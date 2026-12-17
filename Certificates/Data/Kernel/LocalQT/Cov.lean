@@ -216,3 +216,25 @@ structure CD where
 end CFSG.KC.LQT.Cov
 
 end
+
+namespace CFSG.KC.LQT.Cov.H
+
+public theorem eqnsH_posK_lt {W : List Nat} (hW : ∀ x ∈ W, x < 3) :
+    ∀ l ∈ posK W, l.1 < 3 := by
+  intro l hl
+  unfold posK at hl
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hl
+  exact hW x hx
+
+end CFSG.KC.LQT.Cov.H
+
+namespace CFSG.KC.LQT.Cov.H
+
+public theorem eqnsH_invWK_lt {W : List Nat} (hW : ∀ x ∈ W, x < 3) :
+    ∀ l ∈ invWK W, l.1 < 3 := by
+  intro l hl
+  unfold invWK at hl
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hl
+  exact hW x (List.mem_reverse.1 hx)
+
+end CFSG.KC.LQT.Cov.H

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeD4ThreeE6Inner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcD4ClassMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CDynE
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -41,10 +42,10 @@ theorem false_of_d4Rational_three_untw {τ : Tag}
   obtain ⟨hrank, hcard, hstab, hinner⟩ :=
     K155X.l154d4_class_holds τ L p₀ S a i hT hap ha1 hqs hD4
   have hpL3 : ((3 : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_three (by rw [ringChar.eq L 2]; norm_num)
   have hTp3 : rootDiagUnit τ a ^ 3 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hτ with rfl | rfl | rfl | rfl | rfl
   · exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.false_of_g2Class_nonAP
       Nat.prime_three S hpL3 hTp3 ha1 i

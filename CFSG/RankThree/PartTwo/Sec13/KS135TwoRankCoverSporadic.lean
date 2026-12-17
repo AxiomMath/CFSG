@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverDisplacement
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverRigid
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverLift
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44RankTwoX
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,13 +42,13 @@ theorem three_le_pRank_of_cocycle {J : Type*} [Group J] [Finite J]
   have hYY : Y * Y = 1 := by rw [hY, mk_zero_mul_self, hf2, h22]; rfl
   have hCC : C * C = 1 := by
     rw [hC, CocycleExtension.mk_one_mul]
-    exact (mk_eq_one_iff).mpr ⟨zmod_two_add_self 1, rfl⟩
+    exact (mk_eq_one_iff).mpr ⟨two_add_self 1, rfl⟩
   have hCc : ∀ w : CocycleExtension f, C * w = w * C := fun w =>
     (Subgroup.mem_center_iff.mp (CocycleExtension.mk_one_mem_center 1) w).symm
   have hXY2 : (X * Y) * (X * Y) = 1 := by
     have e : X * Y = ⟨f s₁ s₂, s₁ * s₂⟩ := by
       rw [hX, hY, CocycleExtension.mk_mul_mk, zero_add, zero_add]
-    rw [e, CocycleExtension.mk_mul_mk, hf3, add_zero, zmod_two_add_self,
+    rw [e, CocycleExtension.mk_mul_mk, hf3, add_zero, two_add_self,
       show s₁ * s₂ * (s₁ * s₂) = 1 by
         calc s₁ * s₂ * (s₁ * s₂) = s₁ * (s₂ * s₁) * s₂ := by group
           _ = s₁ * (s₁ * s₂) * s₂ := by rw [h12]
@@ -131,14 +133,6 @@ theorem exists_eq_zpowers_of_card_le_two {Z : Subgroup J} (hZ1 : Z ≠ ⊥)
   refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr htZ) ?_).symm
   rw [hcard, Nat.card_zpowers, hord]
 
-omit [Finite J] in
-theorem ker_comp_mk' {X : Type*} [Group X] (e : J ⧸ Subgroup.center J ≃* X) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J))).ker = Subgroup.center J := by
-  ext x
-  rw [MonoidHom.mem_ker]
-  change e (QuotientGroup.mk x) = 1 ↔ _
-  rw [map_eq_one_iff e e.injective, QuotientGroup.eq_one_iff]
-
 end Center
 
 section M12
@@ -159,7 +153,7 @@ theorem three_le_pRank_of_m12_cover
   set ρ : J →* CFSG.Blueprint.NativeSporadic.M12 :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J)) with hρdef
   have hρ : Function.Surjective ρ := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : ρ.ker = Subgroup.zpowers t := by rw [hρdef, ker_comp_mk', hZ]
+  have hker : ρ.ker = Subgroup.zpowers t := by rw [hρdef, ker_quotientMap, hZ]
   have : Group.IsPerfect J := hq.1
   have hπ : IsCentralDoubleExt ρ t := ⟨hρ, hZ ▸ Subgroup.mem_zpowers t, ht, hker⟩
   obtain ⟨-, h4, h0⟩ := m12_double_cover_involution_lift_orders hEq ht hZ ρ hρ hker
@@ -217,7 +211,7 @@ theorem three_le_pRank_of_j2_cover
   set ρ : J →* Models.P :=
     (e.trans eP).toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J)) with hρdef
   have hρ : Function.Surjective ρ := (e.trans eP).surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : ρ.ker = Subgroup.zpowers t := by rw [hρdef, ker_comp_mk', hZ]
+  have hker : ρ.ker = Subgroup.zpowers t := by rw [hρdef, ker_quotientMap, hZ]
   have : Group.IsPerfect J := hq.1
   have hπ : IsCentralDoubleExt ρ t := ⟨hρ, hZ ▸ Subgroup.mem_zpowers t, ht, hker⟩
   obtain ⟨ι, -, -, -⟩ := exists_local_coordinates_of_finite hπ

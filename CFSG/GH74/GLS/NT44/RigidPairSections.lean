@@ -11,6 +11,7 @@ import CFSG.GH74.GLS.C3.Layer1.Th2Pump
 import CFSG.GH74.GLS.Bg.Iii2.L41Comp
 public import CFSG.GH74.GLS.TwoThin.Equivariance
 public import CFSG.GH74.GLS.TwoThin.PumpData
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -25,7 +26,7 @@ private theorem isPCompIn_kz_of_mem_rigidSet
     {G : Type} [Group G] [Finite G] {fullQ : Type} [Group fullQ]
     {x : G} {J : Subgroup G} (hJ : J ∈ RigidSet fullQ x) :
     IsPCompIn 2 (Kz fullQ x) J := by
-  exact Bg.Pu5.isPCompIn_of_le' hJ.1.1.2.2 (le_sSup hJ)
+  exact C3.Layer1.Iv251.isPCompIn_of_le hJ.1.1.2.2 (le_sSup hJ)
     (NT44.kz_le_centralizer (Q := fullQ))
 
 private theorem mem_centralizerSection_of_mem_wholeProductSection
@@ -152,7 +153,7 @@ private theorem cover_mul_decomposition {G : Type} [Group G] [Finite G]
     ∀ b ∈ B, ∃ d ∈ D, ∃ o ∈ pPrimeCoreOf 2 B, b = d * o := by
   have hDN : D ≤ normalizer (pPrimeCoreOf 2 B : Set G) :=
     hDB.trans (le_normalizer.trans
-      (CFSG.OddStandard.Solomon75.normalizer_le_normalizer_pPrimeCoreOf B))
+      (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two B))
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right D (pPrimeCoreOf 2 B) hDN
   rw [hcover] at hset
   intro b hb
@@ -178,8 +179,8 @@ private theorem mem_centralizerSection_original_of_actual_covers
   have hnPx := NT44.centralizer_le_normalizer_kz (Q := fullQ) hvCx
   have hnPv := NT44.centralizer_le_normalizer_kz (Q := fullQ) hvCv
   have hnPw := NT44.centralizer_le_normalizer_kz (Q := fullQ) hvCw
-  have hnDx := TwoThin.mem_normalizer_inf hnPx hnPw
-  have hnDv := TwoThin.mem_normalizer_inf hnPv hnPw
+  have hnDx := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hnPx hnPw
+  have hnDv := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hnPv hnPw
   have hvSecPv := mem_centralizerSection_of_le_centralizer
     (NT44.kz_le_centralizer (Q := fullQ) (z := v))
   have hvSecDv := Bg.Iii2.L41.mem_cSec_of_cover inf_le_left

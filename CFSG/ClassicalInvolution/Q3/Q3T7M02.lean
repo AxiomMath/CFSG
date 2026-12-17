@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7M01
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUE2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -238,7 +239,7 @@ theorem e189_sect_apply (hsect : E189Sect) {n : ℕ}
     have hRK : R₁.map Y.subtype ≤ K := by
       have := Subgroup.map_mono (f := Y.subtype) hR₁.1
       rwa [Subgroup.map_subgroupOf_eq_of_le hKY] at this
-    refine ⟨K''.map Y.subtype, map_mem_twinSet_restrict hKY hK''tw,
+    refine ⟨K''.map Y.subtype, Asc77.twinSet_map hKY hK''tw,
       map_ne_of_ne_subgroupOf hK''ne, R₁.map Y.subtype, R₂.map Y.subtype,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hKΛ hR₁), hRK,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hK''tw.1 hR₂), Subgroup.map_mono hR₂.1, ?_,
@@ -256,7 +257,7 @@ theorem e189_sect_apply (hsect : E189Sect) {n : ℕ}
       subgroupOf_mem_restrictFamily (hΩ.conjInvariant (x : G) K hK) hMY
     rw [conjSub_subgroupOf] at hM'tw hM'ne hR₁
     have hM₂Y : M'.map Y.subtype ≤ Y := Subgroup.map_subtype_le M'
-    refine ⟨(x : G), hYH x.2, M'.map Y.subtype, map_mem_twinSet_restrict hMY hM'tw,
+    refine ⟨(x : G), hYH x.2, M'.map Y.subtype, Asc77.twinSet_map hMY hM'tw,
       map_ne_of_ne_subgroupOf hM'ne, R₁.map Y.subtype, R₂.map Y.subtype,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hxK hR₁), ?_,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hM'tw.1 hR₂), Subgroup.map_mono hR₂.1, ?_,
@@ -518,12 +519,7 @@ theorem conjSub_eq_of_le_sup_central {N : Subgroup G} [N.Normal] (hNc : N ≤ Su
     (hK : Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)} = K) (u : G)
     (h : conjSub u K ≤ K ⊔ N) : conjSub u K = K :=
   Subgroup.eq_of_le_of_card_ge (conjSub_le_of_le_sup_central hNc hN2 hKN hK u h)
-    (by rw [AscL62.natCard_conjSub])
-
-omit [Finite G] in
-
-theorem perfect_of_mem [Finite G] (hΩ : Q3T7M.HM Ω) {K : Subgroup G} (hK : K ∈ Ω) :
-    Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)} = K := hΩ.oddGen hK
+    (by rw [NDB.NDBG.card_conjSub])
 
 theorem exists_commuting_sylow_pair (hΩ : Q3T7M.HM Ω)
     {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) :

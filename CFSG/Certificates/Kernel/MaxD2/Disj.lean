@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.MaxD2.Basic
 public import CFSG.Certificates.Kernel.Fi22LH.Prim
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem mkey_eq (_hn : szOK n w = true) {hi cw nl : Nat} {L : Nat → Nat} {g gi
     mkeyK n w hi cw nl L g' = mkeyK n w hi cw nl L g := by
   have hs := perm_spec hg
   unfold mkeyK
-  rw [CFSG.KS.Fi22LH.sumBelow_eq _ _ _ hm, CFSG.KS.Fi22LH.sumBelow_eq _ _ _ hm]
+  rw [KC.Co2HeavyK.sumBelow_eq_sum _ _ _ hm, KC.Co2HeavyK.sumBelow_eq_sum _ _ _ hm]
   have e : ∀ y ∈ Finset.range n,
       Nat.shiftLeft 1 (Nat.mul cw (Nat.add (Nat.mul nl (L (pg w (mask w) g' y))) (L y))) =
       (fun z => Nat.shiftLeft 1 (Nat.mul cw (Nat.add (Nat.mul nl (L (pg w (mask w) g z))) (L z))))

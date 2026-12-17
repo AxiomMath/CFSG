@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.ThetaComm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +34,7 @@ omit [Finite X] in
 theorem map_qRes (σ : MulAut X) {d : X} (hσ : σ d = d) :
     (qRes d).map σ.toMonoidHom = qRes d := by
   unfold qRes
-  rw [map_inSubgroup_perfectResidual σ, map_centralizer_singleton, hσ]
+  rw [map_inSubgroup_perfectResidual σ, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hσ]
 
 omit [Finite X] in
 theorem fixes_of_perfect (σ : MulAut X) (Q : Subgroup X) (hQ : ⁅Q, Q⁆ = Q)
@@ -123,7 +125,7 @@ theorem thetaJ_eq_bot_of_local (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
     (H2 : ∀ b ∈ D, b ≠ 1 → D ≤ Subgroup.zpowers b ⊔ qRes b) {Y : Subgroup (MulAut X)}
     (hY : (MulAut.conj : X →* MulAut X).range ≤ Y) :
     thetaJ 3 ((D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y) = ⊥ := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   refine eq_bot_iff.mpr (iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_)
   obtain ⟨b₀, hb₀, hbb₀⟩ := Subgroup.mem_subgroupOf.mp hb
@@ -152,7 +154,7 @@ theorem thetaJ_eq_bot_of_local (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
   apply Subtype.ext
   simp only [Subgroup.coe_mul]
   rw [← hdd₀]
-  have h1 := mulAut_mul_conj_mul_inv (q : MulAut X) d₀
+  have h1 := mul_conj_mul_inv (q : MulAut X) d₀
   rw [hqd] at h1
   calc (q : MulAut X) * MulAut.conj d₀ =
       (q : MulAut X) * MulAut.conj d₀ * (q : MulAut X)⁻¹ * (q : MulAut X) := by group
@@ -165,7 +167,7 @@ theorem alphaVanishes_of_local (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
     (H3 : (⊤ : Subgroup X) ≤ Subgroup.closure {x : X | ∃ b ∈ D, b ≠ 1 ∧ x ∈ qRes b}) :
     AlphaVanishes X D := by
   intro Y hY
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   have hJ : thetaJ 3 B = ⊥ := thetaJ_eq_bot_of_local hZ H1 H2 hY
   have hT : thetaT 3 B = ⊥ := by

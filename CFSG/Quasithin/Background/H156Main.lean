@@ -74,7 +74,7 @@ private theorem KY_conj
     {h : Equiv.Perm (Fin 24)}
     (hh : h ∈ AutPerm) : KY M24g (h • labTrio) = Kperm.map (MulAut.conj h).toMonoidHom := by
   unfold KY
-  rw [MY_conj hh, pCoreOf_map_of_injective 2 _ (MulAut.conj h).injective, pCoreOf_stabUTP]
+  rw [MY_conj hh, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ (MulAut.conj h).injective, pCoreOf_stabUTP]
 
 private theorem perfectCore_conj
     {h : Equiv.Perm (Fin 24)}

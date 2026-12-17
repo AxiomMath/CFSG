@@ -23,13 +23,6 @@ variable {K : Type} [Field K]
 @[expose] def lev (g : StatedSp 2 K) : K :=
   ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) ι₀ ι₁
 
-theorem coe_tau_mul_lam' {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) (a : K) :
-    (((tau hC * lam a : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
-      Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
-      fromBlocks (unitri a) (C * (unitri (-a))ᵀ) 0 (unitri (-a))ᵀ := by
-  rw [Subgroup.coe_mul, Units.val_mul, coe_tau, coe_lam, fromBlocks_multiply]
-  simp
-
 theorem lev_tau_mul_lam {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) (a : K) :
     lev (tau hC * lam a) = a := by
   rw [lev, coe_tau_mul_lam']

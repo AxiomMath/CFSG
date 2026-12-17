@@ -2,10 +2,10 @@ module
 
 public import CFSG.GH74.Tits83.RelationsC2
 public import CFSG.GH74.Tits83.Field
-public import CFSG.GH74.Tits83.DesignC
 public import CFSG.GH74.Tits83.Glue
 public import CFSG.GH74.Tits83.T79
 public import CFSG.Quasithin.Recognition.Stroth.Weiss80Route
+public import CFSG.GH74.Tits83.DesignC.Core
 
 public section
 

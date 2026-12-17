@@ -5,6 +5,8 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -65,27 +67,6 @@ theorem exists_lift_pow_eq_one [Finite Y] (hker : φ.ker ≤ Subgroup.center Y)
   · have hcomm : Commute ŝ c⁻¹ := (Subgroup.mem_center_iff.1 (Subgroup.inv_mem _ hcc) ŝ)
     rw [hcomm.mul_pow, inv_pow, ← hw, hwc', mul_inv_cancel]
 
-theorem commute_of_mem_closure' {S : Set Y} (hS : ∀ s ∈ S, ∀ t ∈ S, Commute s t) {x y : Y}
-    (hx : x ∈ Subgroup.closure S) (hy : y ∈ Subgroup.closure S) : Commute x y := by
-  have hyS : ∀ s ∈ S, Commute s y := by
-    intro s hs
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {s} :=
-      (Subgroup.closure_le _).2 fun t ht =>
-        Subgroup.mem_centralizer_singleton_iff.2 (hS t ht s hs).eq
-    exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hy)).symm
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {y} :=
-    (Subgroup.closure_le _).2 fun s hs => Subgroup.mem_centralizer_singleton_iff.2 (hyS s hs).eq
-  exact Subgroup.mem_centralizer_singleton_iff.1 (hle hx)
-
-theorem pow_eq_one_of_mem_closure' {S : Set Y} (hS : ∀ s ∈ S, ∀ t ∈ S, Commute s t) {n : ℕ}
-    (hSn : ∀ s ∈ S, s ^ n = 1) {x : Y} (hx : x ∈ Subgroup.closure S) : x ^ n = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem s hs => exact hSn s hs
-  | one => exact one_pow n
-  | mul a b ha hb iha ihb =>
-    rw [(commute_of_mem_closure' hS ha hb).mul_pow, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
 theorem exists_elemAbelian_card_ge [Finite Y] (hφ : Function.Surjective φ)
     (hker : φ.ker ≤ Subgroup.center Y) (hodd : Odd (Nat.card φ.ker)) {p : ℕ} (hp : p.Prime)
     (S : Set T) (hSp : ∀ s ∈ S, s ^ p = 1) (hSinv : ∀ s ∈ S, ∃ g : T, g * s * g⁻¹ = s⁻¹)
@@ -115,8 +96,8 @@ theorem exists_elemAbelian_card_ge [Finite Y] (hφ : Function.Surjective φ)
     · exact hyp s
     · exact hzp
   set B : Subgroup Y := Subgroup.closure G with hB
-  refine ⟨B, fun b hb => pow_eq_one_of_mem_closure' hGcomm hGp hb,
-    fun a ha b hb => (commute_of_mem_closure' hGcomm ha hb).eq, ?_⟩
+  refine ⟨B, fun b hb => CentralCover.pow_eq_one_of_mem_closure hGcomm hGp hb,
+    fun a ha b hb => (commute_of_mem_closure_pairwise hGcomm ha hb).eq, ?_⟩
   have hzB : z ∈ B := Subgroup.subset_closure (Or.inr rfl)
   let ψ : B →* T := φ.comp B.subtype
   have hcard := Subgroup.card_ker_mul_card_range ψ

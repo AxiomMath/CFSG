@@ -1,26 +1,11 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuLGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
 namespace CFSG.Sporadic.RuSchreier
-
-theorem mem_of_orderOf_prime_of_normal {L : Type*} [Group L] [Finite L] {p : ℕ} (hp : p.Prime)
-    (hp2 : ¬ p ^ 2 ∣ Nat.card L) (R : Subgroup L) [R.Normal] (hR : p ∣ Nat.card R) {y : L}
-    (hy : orderOf y = p) : y ∈ R := by
-  have hcard : Nat.card L = Nat.card R * Nat.card (L ⧸ R) := by
-    rw [mul_comm]
-    exact Subgroup.card_eq_card_quotient_mul_card_subgroup R
-  have hq : ¬ p ∣ Nat.card (L ⧸ R) := fun h => hp2 (by
-    rw [hcard, pow_two]
-    exact Nat.mul_dvd_mul hR h)
-  have h1 : orderOf (QuotientGroup.mk y : L ⧸ R) ∣ p :=
-    hy ▸ orderOf_map_dvd (QuotientGroup.mk' R) y
-  have h2 : orderOf (QuotientGroup.mk y : L ⧸ R) ∣ Nat.card (L ⧸ R) := orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime hp).1 h1 with h | h
-  · rwa [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h
-  · exact absurd (h ▸ h2) hq
 
 theorem two_dvd_orderOf {G : Type*} [Group G] {v : G} {k : ℕ} (h1 : v ≠ 1)
     (h2 : v ^ (2 ^ k) = 1) : 2 ∣ orderOf v := by

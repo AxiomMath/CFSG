@@ -14,12 +14,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V K S X A : Subgroup G} {p : ℕ}
 
 omit [Finite G] in
-private theorem nineStep7_conjSubgroup_iSup {ι : Sort*} (A : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, A i) g = ⨆ i, conjSubgroup (A i) g := by
-  unfold conjSubgroup
-  rw [Subgroup.map_iSup]
-
-omit [Finite G] in
 private theorem nineStep7_le_normalClosure {K Y : Subgroup G} :
     Y ≤ ⨆ k : K, conjSubgroup Y (k : G) := by
   have h1 : conjSubgroup Y ((1 : K) : G) ≤ ⨆ k : K, conjSubgroup Y (k : G) :=
@@ -46,14 +40,14 @@ private theorem nineStep7_normalClosure_normal {K Y : Subgroup G} (hYK : Y ≤ K
   intro k₀ hk₀
   rw [← conjSubgroup_eq_iff_mem_normalizer]
   apply le_antisymm
-  · rw [nineStep7_conjSubgroup_iSup]
+  · rw [conjSubgroup_iSup]
     refine iSup_le fun k => ?_
     rw [conjSubgroup_conjSubgroup]
     exact le_iSup (fun j : K => conjSubgroup Y (j : G)) ⟨(k : G) * k₀, K.mul_mem k.2 hk₀⟩
   · have hk₀inv : k₀⁻¹ ∈ K := K.inv_mem hk₀
     have h1 : conjSubgroup (⨆ k : K, conjSubgroup Y (k : G)) k₀⁻¹ ≤
         ⨆ k : K, conjSubgroup Y (k : G) := by
-      rw [nineStep7_conjSubgroup_iSup]
+      rw [conjSubgroup_iSup]
       refine iSup_le fun k => ?_
       rw [conjSubgroup_conjSubgroup]
       exact le_iSup (fun j : K => conjSubgroup Y (j : G))

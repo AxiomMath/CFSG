@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelBasic
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -47,7 +50,7 @@ theorem torusH_le_normalizer_rootSpan_inf (hK : Nat.card K = 2 ^ (2 * a + 1))
   intro h hh
   have hT : h ∈ torusGroup F4.tag K := by
     obtain ⟨⟨u, v⟩, rfl⟩ := hh
-    exact rankOne_torusPair_mem_torusGroup u v
+    exact ComponentClassification.UnbalancedCatalog.LargeReeCatalog.torusPair_mem_torusGroup u v
   exact Subgroup.inf_normalizer_le_normalizer_inf (Subgroup.mem_inf.2
     ⟨torusGroup_le_normalizer_rootSpan hS hT,
       Subgroup.le_normalizer (torusH_le_reeGamma hK hh)⟩)
@@ -65,16 +68,6 @@ section Weyl
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
 open CFSG.LieType.Ree.LargeReeCover (torusPair pairedTorusHom f4i)
-
-theorem mem_normalizer_of_mul_self {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g * g = 1) (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  have := h _ hx
-  rwa [hgi, show g * (g * x * g) * g = (g * g) * x * (g * g) by group, hg, one_mul,
-    mul_one] at this
 
 omit [Finite K] in
 theorem weylR_mul_self :
@@ -105,7 +98,7 @@ theorem weylOne_conj_word {r₁ r₁' r₂ r₂' r₃ r₃' r₄ r₄' : ℕ} (h
       sylowX K r₁' c₁ * sylowX K r₂' c₂ * sylowX K r₃' c₃ * sylowX K r₄' c₄ := by
   rw [show sylowX K r₁ c₁ * sylowX K r₂ c₂ * sylowX K r₃ c₃ * sylowX K r₄ c₄ =
       (sylowX K r₁ c₁ * sylowX K r₂ c₂) * (sylowX K r₃ c₃ * sylowX K r₄ c₄) by group,
-    weyl_conj_mul, weylOne_conj_pair h₁ h₂, weylOne_conj_pair h₃ h₄]
+    aux_conj_mul, weylOne_conj_pair h₁ h₂, weylOne_conj_pair h₃ h₄]
   group
 
 theorem weylTwo_conj_word {r₁ r₁' r₂ r₂' r₃ r₃' r₄ r₄' : ℕ} (h₁ : (r₁, r₁') ∈ weylTwoPairs)
@@ -116,7 +109,7 @@ theorem weylTwo_conj_word {r₁ r₁' r₂ r₂' r₃ r₃' r₄ r₄' : ℕ} (h
       sylowX K r₁' c₁ * sylowX K r₂' c₂ * sylowX K r₃' c₃ * sylowX K r₄' c₄ := by
   rw [show sylowX K r₁ c₁ * sylowX K r₂ c₂ * sylowX K r₃ c₃ * sylowX K r₄ c₄ =
       (sylowX K r₁ c₁ * sylowX K r₂ c₂) * (sylowX K r₃ c₃ * sylowX K r₄ c₄) by group,
-    weyl_conj_mul, weylTwo_conj_pair h₁ h₂, weylTwo_conj_pair h₃ h₄]
+    aux_conj_mul, weylTwo_conj_pair h₁ h₂, weylTwo_conj_pair h₃ h₄]
   group
 
 theorem weylS_conj_rootElt {i : Idx} (hi : i ≠ .i3) (u : K) :
@@ -267,33 +260,23 @@ theorem pairedTorusHom_mem_torusH (u : Kˣ) :
 
 theorem weylS_mem_normalizer_torusH (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     weylS K ∈ Subgroup.normalizer (torusH K a : Set (ModGL F4.tag K)) := by
-  refine mem_normalizer_of_mul_self weylS_mul_self ?_
+  refine mem_normalizer_of_involution weylS_mul_self ?_
   rintro _ ⟨⟨u, v⟩, rfl⟩
-  rw [rankOneTorusPair_eq_mul, weyl_conj_mul, weylS_conj_torusOne hK, weylS,
+  rw [rankOneTorusPair_eq_mul, aux_conj_mul, weylS_conj_torusOne hK, weylS,
     canonicalRep_conj_torusTwo hK]
   exact mul_mem (inv_mem (pairedTorusHom_mem_torusH u).1)
     (mul_mem (pairedTorusHom_mem_torusH v).2 (pairedTorusHom_mem_torusH v).1)
 
 theorem weylR_mem_normalizer_torusH (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     weylR K ∈ Subgroup.normalizer (torusH K a : Set (ModGL F4.tag K)) := by
-  refine mem_normalizer_of_mul_self weylR_mul_self ?_
+  refine mem_normalizer_of_involution weylR_mul_self ?_
   rintro _ ⟨⟨u, v⟩, rfl⟩
-  rw [rankOneTorusPair_eq_mul, weyl_conj_mul, weylR_conj_torusTwo hK, weylR,
+  rw [rankOneTorusPair_eq_mul, aux_conj_mul, weylR_conj_torusTwo hK, weylR,
     canonicalRep_conj_torusOne hK]
   exact mul_mem (mul_mem (pairedTorusHom_mem_torusH u).1 (pairedTorusHom_mem_torusH _).2)
     (inv_mem (pairedTorusHom_mem_torusH v).2)
 
 end WeylTorus
-
-theorem map_conj_mul {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
 
 section Levi
 
@@ -307,8 +290,8 @@ theorem map_conj_le_reeGamma {g : ModGL F4.tag K} {N : Subgroup (ModGL F4.tag K)
 
 theorem leviN_le_reeGamma (hK : Nat.card K = 2 ^ (2 * a + 1)) (i : Idx) :
     leviN K a i ≤ F4.reeGamma K a := by
-  have h1 := rankOneGroupOne_le_reeGamma (K := K) (a := a) hK
-  have h2 := rankOneGroupTwo_le_reeGamma (K := K) (a := a) hK
+  have h1 := RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' (K := K) (a := a) hK
+  have h2 := RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' (K := K) (a := a) hK
   have hr := weylR_mem_reeGamma (K := K) (a := a)
   have hs := weylS_mem_reeGamma (K := K) (a := a)
   cases i
@@ -392,33 +375,33 @@ theorem rootV_le_leviN (hK : Nat.card K = 2 ^ (2 * a + 1)) (i : Idx) :
     exact Subgroup.map_mono h2
   case i6 =>
     rw [show Idx.i6 = Idx.i1.sPerm.rPerm from rfl, hr (by decide) (by decide), hs (by decide)]
-    simp only [leviN, map_conj_mul]
+    simp only [leviN, map_conj_mul_eq]
     exact Subgroup.map_mono (Subgroup.map_mono h1)
   case i11 =>
     rw [show Idx.i11 = Idx.i2.sPerm.rPerm from rfl, hr (by decide) (by decide), hs (by decide)]
-    simp only [leviN, map_conj_mul]
+    simp only [leviN, map_conj_mul_eq]
     exact Subgroup.map_mono (Subgroup.map_mono h2)
   case i5 =>
     rw [show Idx.i5 = Idx.i1.sPerm.rPerm.sPerm from rfl, hs (by decide),
       hr (by decide) (by decide), hs (by decide)]
-    simp only [leviN, map_conj_mul]
+    simp only [leviN, map_conj_mul_eq]
     exact Subgroup.map_mono (Subgroup.map_mono (Subgroup.map_mono h1))
   case i12 =>
     rw [show Idx.i12 = Idx.i2.sPerm.rPerm.sPerm from rfl, hs (by decide),
       hr (by decide) (by decide), hs (by decide)]
-    simp only [leviN, map_conj_mul]
+    simp only [leviN, map_conj_mul_eq]
     exact Subgroup.map_mono (Subgroup.map_mono (Subgroup.map_mono h2))
   case i7 =>
     rw [show Idx.i7 = Idx.i3.rPerm from rfl, hr (by decide) (by decide)]
     exact Subgroup.map_mono h3
   case i9 =>
     rw [show Idx.i9 = Idx.i3.rPerm.sPerm from rfl, hs (by decide), hr (by decide) (by decide)]
-    simp only [leviN, map_conj_mul]
+    simp only [leviN, map_conj_mul_eq]
     exact Subgroup.map_mono (Subgroup.map_mono h3)
   case i10 =>
     rw [show Idx.i10 = Idx.i3.rPerm.sPerm.rPerm from rfl, hr (by decide) (by decide),
       hs (by decide), hr (by decide) (by decide)]
-    simp only [leviN, map_conj_mul]
+    simp only [leviN, map_conj_mul_eq]
     exact Subgroup.map_mono (Subgroup.map_mono (Subgroup.map_mono h3))
 
 end Levi

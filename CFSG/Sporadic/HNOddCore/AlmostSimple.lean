@@ -3,25 +3,10 @@ module
 public import CFSG.Sporadic.HNOddCore.AllExt
 public import CFSG.Sporadic.FischerOddCore.AlmostSimple
 public import CFSG.Sporadic.HNSchreier.FullAut
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2086
-public import Certificates.Certificate2087
-public import Certificates.Certificate2088
-public import Certificates.Certificate2089
-public import Certificates.Certificate2091
-public import Certificates.Certificate2093
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -47,12 +32,6 @@ theorem inf_subgroupOf_normal {G : Type*} [Group G] {A B : Subgroup G} (hA : A.N
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
     exact hA.conj_mem _ hxA _
   · exact (b * x * b⁻¹).2
-
-theorem oddCore_inf_normal_bot {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hA : A.Normal) (hB : CFSG.oddCore B = ⊥) : CFSG.oddCore ↥(A ⊓ B) = ⊥ := by
-  have := inf_subgroupOf_normal (B := B) hA
-  exact oddCore_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
-    (oddCore_normal_bot hB _)
 
 theorem oddCore_bot_of_map_injective {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
     (hf : Function.Injective f) {K : Subgroup G} (h : CFSG.oddCore ↥(K.map f) = ⊥) :
@@ -178,7 +157,7 @@ theorem ctuc_hn_almost_simple_involution_centralizer_odd_core_trivial
   · have hle := Nat.card_le_card_of_injective _ hf
     have hi := S.card_mul_index
     rw [Nat.card_congr θ.toEquiv, card_JH] at hi
-    rw [card_RH] at hle
+    rw [CFSG.Sporadic.HNSchreier.card_RH] at hle
     have hpos : 0 < Nat.card X := Nat.card_pos
     generalize S.index = k at hi ⊢
     generalize Nat.card X = n at hi hle hpos
@@ -204,6 +183,6 @@ theorem ctuc_hn_almost_simple_involution_centralizer_odd_core_trivial
     rw [Subgroup.mem_subgroupOf]
     refine Subgroup.mem_inf.2 ⟨hnEmbed_mem_of_odd θ hC ?_, x.2⟩
     rw [Subgroup.orderOf_coe]
-    exact odd_orderOf_of_mem_oddCore hx
+    exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hx
 
 end CFSG.Sporadic.HNOddCore

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKTableDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,26 +12,17 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open CFSG.SectionRank
 
-private lemma s15k_tal_zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  have h : a.val = 0 ∨ a.val = 1 := by
-    have := ZMod.val_lt a
-    omega
-  have hcast : (a.val : ZMod 2) = a := ZMod.natCast_zmod_val a
-  rcases h with h | h
-  · left; rw [← hcast, h]; rfl
-  · right; rw [← hcast, h]; rfl
-
 private lemma s15k_tal_isThreeCycle {n : ℕ} {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c)
     (hbc : b ≠ c) : Equiv.Perm.IsThreeCycle (Equiv.swap a b * Equiv.swap b c) := by
-  have hsupp : (Equiv.swap a b * Equiv.swap b c).support = {a, b, c} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hab, hac, hbc])
-  rw [← _root_.card_support_eq_three_iff, hsupp]
+  have hsupp : (Equiv.swap a b * Equiv.swap b c).supportFinset = {a, b, c} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hab, hac, hbc])
+  rw [← _root_.card_supportFinset_eq_three_iff, hsupp]
   exact Finset.card_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
 
 private lemma s15k_tal_mem_permStab {n : ℕ} (x : CFSG.Quasithin.G6.PermMod n)
     {T : Finset (Fin n)}
     (hT : ∀ i ∈ T, ∀ k ∈ T, Multiplicative.toAdd x i = Multiplicative.toAdd x k)
-    {c : Equiv.Perm (Fin n)} (hc : c.support ⊆ T) : c ∈ s15kPermStab n x := by
+    {c : Equiv.Perm (Fin n)} (hc : c.supportFinset ⊆ T) : c ∈ s15kPermStab n x := by
   show CFSG.Quasithin.G6.permAct n c x = x
   apply Multiplicative.toAdd.injective
   funext i
@@ -39,8 +31,8 @@ private lemma s15k_tal_mem_permStab {n : ℕ} (x : CFSG.Quasithin.G6.PermMod n)
   · have hci : c⁻¹ i ∈ T := by
       by_cases hfix : c⁻¹ i = i
       · rwa [hfix]
-      · have hmem : c⁻¹ i ∈ c.support := by
-          rw [Equiv.Perm.mem_support]
+      · have hmem : c⁻¹ i ∈ c.supportFinset := by
+          rw [Equiv.Perm.mem_supportFinset_iff]
           intro h
           refine hfix ?_
           calc c⁻¹ i = c (c⁻¹ i) := h.symm
@@ -49,10 +41,10 @@ private lemma s15k_tal_mem_permStab {n : ℕ} (x : CFSG.Quasithin.G6.PermMod n)
     exact hT (c⁻¹ i) hci i hi
   · have hfix : c⁻¹ i = i := by
       by_contra h
-      have hmem : i ∈ (c⁻¹).support := by
-        rw [Equiv.Perm.mem_support]
+      have hmem : i ∈ (c⁻¹).supportFinset := by
+        rw [Equiv.Perm.mem_supportFinset_iff]
         exact h
-      rw [Equiv.Perm.support_inv] at hmem
+      rw [Equiv.Perm.supportFinset_inv] at hmem
       exact hi (hc hmem)
     rw [hfix]
 
@@ -62,8 +54,8 @@ private lemma s15k_tal_threeCycle_mem {n : ℕ} (x : CFSG.Quasithin.G6.PermMod n
     {a b c : Fin n} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) (hab : a ≠ b) (hac : a ≠ c)
     (hbc : b ≠ c) :
     Equiv.swap a b * Equiv.swap b c ∈ alternatingGroup (Fin n) ⊓ s15kPermStab n x := by
-  have hsupp : (Equiv.swap a b * Equiv.swap b c).support = {a, b, c} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hab, hac, hbc])
+  have hsupp : (Equiv.swap a b * Equiv.swap b c).supportFinset = {a, b, c} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hab, hac, hbc])
   refine Subgroup.mem_inf.mpr ⟨(s15k_tal_isThreeCycle hab hac hbc).mem_alternatingGroup, ?_⟩
   refine s15k_tal_mem_permStab x hT ?_
   intro i hi
@@ -78,11 +70,11 @@ private lemma s15k_tal_disjoint_swap {n : ℕ} {a b c d e g : Fin n} (hab : a �
     (hce : c ≠ e) (hcg : c ≠ g) :
     Equiv.Perm.Disjoint (Equiv.swap a b * Equiv.swap b c)
       (Equiv.swap d e * Equiv.swap e g) := by
-  have h1 : (Equiv.swap a b * Equiv.swap b c).support = {a, b, c} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hab, hac, hbc])
-  have h2 : (Equiv.swap d e * Equiv.swap e g).support = {d, e, g} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hde, hdg, heg])
-  rw [Equiv.Perm.disjoint_iff_disjoint_support, h1, h2]
+  have h1 : (Equiv.swap a b * Equiv.swap b c).supportFinset = {a, b, c} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hab, hac, hbc])
+  have h2 : (Equiv.swap d e * Equiv.swap e g).supportFinset = {d, e, g} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hde, hdg, heg])
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, h1, h2]
   exact Finset.disjoint_iff_ne.mpr (by
     intro p hp q hq
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp hq
@@ -98,20 +90,20 @@ private lemma s15k_tal_disjoint_swap {n : ℕ} {a b c d e g : Fin n} (hab : a �
     · exact hcg)
 
 private lemma s15k_tal_pow_ne {n : ℕ} {γ₁ γ₂ : Equiv.Perm (Fin n)} {a b c d : Fin n}
-    (h1 : γ₁.support = {a, b, c}) (hda : d ≠ a) (hdb : d ≠ b) (hdc : d ≠ c)
+    (h1 : γ₁.supportFinset = {a, b, c}) (hda : d ≠ a) (hdb : d ≠ b) (hdc : d ≠ c)
     (hγ₂d : γ₂ d ≠ d) : ∀ k : ℕ, γ₁ ^ k ≠ γ₂ := by
   intro k h
   have hfix : (γ₁ ^ k) d = d := by
-    have hnot : d ∉ (γ₁ ^ k).support := by
+    have hnot : d ∉ (γ₁ ^ k).supportFinset := by
       intro hmem
-      have hsupp : d ∈ γ₁.support := Equiv.Perm.support_pow_le γ₁ k hmem
+      have hsupp : d ∈ γ₁.supportFinset := Equiv.Perm.supportFinset_pow_subset γ₁ k hmem
       rw [h1] at hsupp
       simp only [Finset.mem_insert, Finset.mem_singleton] at hsupp
       rcases hsupp with h' | h' | h'
       · exact hda h'
       · exact hdb h'
       · exact hdc h'
-    rwa [Equiv.Perm.notMem_support] at hnot
+    rwa [Equiv.Perm.notMem_supportFinset_iff] at hnot
   rw [h] at hfix
   exact hγ₂d hfix
 
@@ -156,10 +148,10 @@ private lemma s15k_tal_two_le_of_six {n : ℕ} (x : CFSG.Quasithin.G6.PermMod n)
   have hcd : c ≠ d := fun h => hdnot (by simp [h.symm])
   have hce : c ≠ e := fun h => henot (by simp [h.symm])
   have hcg : c ≠ g := fun h => hgnot (by simp [h.symm])
-  have h1supp : (Equiv.swap a b * Equiv.swap b c).support = {a, b, c} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hab, hac, hbc])
-  have h2supp : (Equiv.swap d e * Equiv.swap e g).support = {d, e, g} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hde, hdg, heg])
+  have h1supp : (Equiv.swap a b * Equiv.swap b c).supportFinset = {a, b, c} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hab, hac, hbc])
+  have h2supp : (Equiv.swap d e * Equiv.swap e g).supportFinset = {d, e, g} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hde, hdg, heg])
   have hγ1three := s15k_tal_isThreeCycle hab hac hbc
   have hγ2three := s15k_tal_isThreeCycle hde hdg heg
   have hγ1mem := s15k_tal_threeCycle_mem x hconstT haT hbT hcT hab hac hbc
@@ -168,7 +160,7 @@ private lemma s15k_tal_two_le_of_six {n : ℕ} (x : CFSG.Quasithin.G6.PermMod n)
       (Equiv.swap d e * Equiv.swap e g) :=
     (s15k_tal_disjoint_swap hab hac hbc hde hdg heg had hae hag hbd hbe hbg hcd hce hcg).commute
   have hγ2d : (Equiv.swap d e * Equiv.swap e g) d ≠ d :=
-    Equiv.Perm.mem_support.mp (by rw [h2supp]; simp)
+    Equiv.Perm.mem_supportFinset_iff.mp (by rw [h2supp]; simp)
   have hne : ∀ k : ℕ, (Equiv.swap a b * Equiv.swap b c) ^ k ≠
       Equiv.swap d e * Equiv.swap e g :=
     s15k_tal_pow_ne h1supp hda hdb hdc hγ2d
@@ -199,10 +191,10 @@ private lemma s15k_tal_two_le_of_two_sets {n : ℕ} (x : CFSG.Quasithin.G6.PermM
   have hda : d ≠ a := had.symm
   have hdb : d ≠ b := hbd.symm
   have hdc : d ≠ c := hcd.symm
-  have h1supp : (Equiv.swap a b * Equiv.swap b c).support = {a, b, c} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hab, hac, hbc])
-  have h2supp : (Equiv.swap d e * Equiv.swap e g).support = {d, e, g} :=
-    Equiv.Perm.support_swap_mul_swap (by simp [hde, hdg, heg])
+  have h1supp : (Equiv.swap a b * Equiv.swap b c).supportFinset = {a, b, c} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hab, hac, hbc])
+  have h2supp : (Equiv.swap d e * Equiv.swap e g).supportFinset = {d, e, g} :=
+    Equiv.Perm.supportFinset_swap_mul_swap (by simp [hde, hdg, heg])
   have hγ1three := s15k_tal_isThreeCycle hab hac hbc
   have hγ2three := s15k_tal_isThreeCycle hde hdg heg
   have hγ1mem := s15k_tal_threeCycle_mem x hconstS haS hbS hcS hab hac hbc
@@ -211,7 +203,7 @@ private lemma s15k_tal_two_le_of_two_sets {n : ℕ} (x : CFSG.Quasithin.G6.PermM
       (Equiv.swap d e * Equiv.swap e g) :=
     (s15k_tal_disjoint_swap hab hac hbc hde hdg heg had hae hag hbd hbe hbg hcd hce hcg).commute
   have hγ2d : (Equiv.swap d e * Equiv.swap e g) d ≠ d :=
-    Equiv.Perm.mem_support.mp (by rw [h2supp]; simp)
+    Equiv.Perm.mem_supportFinset_iff.mp (by rw [h2supp]; simp)
   have hne : ∀ k : ℕ, (Equiv.swap a b * Equiv.swap b c) ^ k ≠
       Equiv.swap d e * Equiv.swap e g :=
     s15k_tal_pow_ne h1supp hda hdb hdc hγ2d
@@ -245,9 +237,9 @@ theorem s15k_table_alt_rank {n : ℕ} (hn : 5 ≤ n) (x : CFSG.Quasithin.G6.Perm
     intro i hi k hk
     have hi' : Multiplicative.toAdd x i ≠ 0 := (hF1 i).mp hi
     have hk' : Multiplicative.toAdd x k ≠ 0 := (hF1 k).mp hk
-    rcases s15k_tal_zmod_two_cases (Multiplicative.toAdd x i) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd x i) with h | h
     · exact absurd h hi'
-    · rcases s15k_tal_zmod_two_cases (Multiplicative.toAdd x k) with h' | h'
+    · rcases zmod2_cases (Multiplicative.toAdd x k) with h' | h'
       · exact absurd h' hk'
       · rw [h, h']
   have hone : 1 ≤ pRank 3 (alternatingGroup (Fin n) ⊓ s15kPermStab n x) := by

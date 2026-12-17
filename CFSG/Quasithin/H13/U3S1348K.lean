@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 theorem s134_normalizer_le_M (S : A6.Setting134 G T L V) {X : Subgroup G} (hX1 : X ≠ ⊥)
     (hX2 : IsPGroup 2 X) (hLT : L ⊔ T ≤ normalizer (X : Set G)) :
     normalizer (X : Set G) ≤ normalizer (L : Set G) := by
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨X, hX1, hX2, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
   have h := S.uniqueM.2 M' ⟨hM', hLT.trans hM'le⟩
   exact h ▸ hM'le

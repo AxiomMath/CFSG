@@ -102,30 +102,6 @@ public theorem section14_theorem_14_2_branchChoiceData_of_sourceChoiceData
     · exact Or.inl hconj
     · exact Or.inr ⟨Nat.card H, hconj, rfl⟩
 
-public theorem section14_frobeniusJoin_kernel_ne_bot
-    {G : Type u} [Group G] [Finite G]
-    {K R : Subgroup G}
-    (hfrob : section12FrobeniusJoinWithKernel K R) :
-    K ≠ ⊥ := by
-  let S : Subgroup G := K ⊔ R
-  let Ksub : Subgroup S := K.subgroupOf S
-  have hKsub_ne : Ksub ≠ ⊥ := hfrob.kernel_ne_bot
-  intro hKbot
-  have hKsub_bot : Ksub = ⊥ := by
-    ext x
-    constructor
-    · intro hx
-      have hxK : (x : G) ∈ K := by
-        simpa [Ksub, Subgroup.mem_subgroupOf] using hx
-      have hxbot : (x : G) ∈ (⊥ : Subgroup G) := by
-        simpa [hKbot] using hxK
-      exact Subtype.ext (by simpa using hxbot)
-    · intro hx
-      have hxone : x = 1 := by simpa using hx
-      rw [hxone]
-      exact Subgroup.one_mem Ksub
-  exact hKsub_ne hKsub_bot
-
 public theorem section14_theorem_14_2_hypothesis_14_3_maximal_overgroup
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
@@ -155,11 +131,11 @@ public theorem section14_theorem_14_2_hypothesis_14_3_maximal_overgroup
     ⟨_hSmaxMF, _htypeS, _htypeII_of_qp, _hUcomm, hfrobUW1, _hPelem,
       _hPcard, _hu, _hSfamCoh, _hTI, _hTauS, _hnorm⟩
   have hUleS : U ≤ Smax :=
-    hUleDer.trans section12_ambientDerivedSubgroup_le
+    hUleDer.trans section15_ambientDerived_le
   have hUne : U ≠ ⊥ :=
-    section14_frobeniusJoin_kernel_ne_bot hfrobUW1
+    Section13.section13_left_ne_bot_of_frobeniusJoinWithKernel hfrobUW1
   have hnormProper : Subgroup.normalizer (U : Set G) ≠ ⊤ :=
-    section10_normalizer_ne_top_of_ne_bot_le_maximal hSmax hUleS hUne
+    section10_normalizer_ne_top_of_ne_bot_le_maximal' hSmax hUleS hUne
   rcases section9_exists_maximalSubgroupsContaining_of_ne_top
       (G := G) (H := Subgroup.normalizer (U : Set G)) hnormProper with
     ⟨L, hL⟩
@@ -484,15 +460,15 @@ public theorem section14_theorem_14_2_hypothesis_14_10_maximal_overgroup
       _hFitLe, _hW1le, _hW1cyc, _hW1ne, _hCent, _hNorm⟩
   rcases Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1) with
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1) with
     ⟨_hTmaxMF, _htypeT, _htypeII_of_pq, _hVcomm, hfrobVW2, _hQelem,
       _hQcard, _hv, _hTfamCoh, _hTI, _hTauT, _hnorm⟩
   have hVleT : V ≤ Tmax :=
-    hVleDer.trans section12_ambientDerivedSubgroup_le
+    hVleDer.trans section15_ambientDerived_le
   have hVne : V ≠ ⊥ :=
-    section14_frobeniusJoin_kernel_ne_bot hfrobVW2
+    Section13.section13_left_ne_bot_of_frobeniusJoinWithKernel hfrobVW2
   have hnormProper : Subgroup.normalizer (V : Set G) ≠ ⊤ :=
-    section10_normalizer_ne_top_of_ne_bot_le_maximal hTmax hVleT hVne
+    section10_normalizer_ne_top_of_ne_bot_le_maximal' hTmax hVleT hVne
   rcases section9_exists_maximalSubgroupsContaining_of_ne_top
       (G := G) (H := Subgroup.normalizer (V : Set G)) hnormProper with
     ⟨M, hM⟩
@@ -536,10 +512,10 @@ public theorem section14_theorem_14_2_hypothesis_14_10_typeI_of_overgroup
       Smax Tmax W W1 W2 P Q U V C D L H Sfam Tfam τS τT
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL p q u v c d hctx h143
   have hTypeT : Section8.typeIIDefinitionData Tmax Q :=
-    Section8.theorem_8_8_typeII_to_source_public (G := G) hTmax hTMF hTypeT16
+    Section8.theorem_8_8_typeII_to_source_of_canonical (G := G) hTmax hTMF hTypeT16
   exact Section13.theorem_13_17_typeIDefinitionData
     Tmax Smax W W2 W1 Q P V U D C M K Tfam Sfam τT τS
-    q p v u d c (section14_hypothesis_13_1_sourceData_swap hctx.1)
+    q p v u d c (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
     hTypeT hMmax hNormVleM hMF
 
 public theorem section14_inducedKernelFamily_bot_of_puncturedInducedFamily

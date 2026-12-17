@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ZStar
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -42,12 +45,6 @@ theorem gl_conj_mulVec (A B : GL (Fin k) (ZMod 3)) (z : Fin k → ZMod 3) :
         (((A⁻¹ : GL (Fin k) (ZMod 3)) : Matrix (Fin k) (Fin k) (ZMod 3)) *ᵥ z)) := by
   rw [gl_mul_mulVec, gl_mul_mulVec]
 
-theorem gl_mulVec_ne_zero (A : GL (Fin k) (ZMod 3)) {z : Fin k → ZMod 3} (hz : z ≠ 0) :
-    (A : Matrix (Fin k) (Fin k) (ZMod 3)) *ᵥ z ≠ 0 := by
-  intro h
-  apply hz
-  rw [← gl_inv_mulVec_mulVec A z, h, Matrix.mulVec_zero]
-
 end GLk
 
 theorem zmod3_eq_zero_of_eq_neg {a : ZMod 3} (h : a = -a) : a = 0 := by
@@ -79,15 +76,11 @@ theorem tau0Mat_mem_evenN0 (n : ℕ) : tau0Mat n ∈ evenN0 n := by
     show (if i.succ = 0 then (-1 : ZMod 3) else 1) = 1
     rw [ite_eq_right (Fin.succ_ne_zero i)]⟩, rfl⟩
 
-theorem mul_self_of_isSign {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (j : Fin k) :
-    s j * s j = 1 := by
-  rcases hs j with h | h <;> rw [h] <;> decide
-
 theorem tau0Mat_mul_self (n : ℕ) : tau0Mat n * tau0Mat n = 1 := by
   rw [tau0Mat_eq_spMat_one, spMat_mul, mul_one]
   simp only [Equiv.Perm.one_apply]
   rw [show (fun j => tau0Sign n j * tau0Sign n j) = fun _ => 1 from
-    funext fun j => mul_self_of_isSign (tau0Sign_isSign n) j, spMat_one]
+    funext fun j => IsSign.mul_self (tau0Sign_isSign n) j, spMat_one]
 
 theorem tau0Mat_mulVec_e0 (n : ℕ) : tau0Mat n *ᵥ Pi.single 0 1 = -(Pi.single 0 1) := by
   rw [tau0Mat_eq_spMat_one, spMat_mulVec_single]
@@ -99,11 +92,6 @@ theorem tau0Mat_mulVec_e0 (n : ℕ) : tau0Mat n *ᵥ Pi.single 0 1 = -(Pi.single
   · subst hi
     simp
   · simp [Pi.single_eq_of_ne hi]
-
-theorem eq_one_or_neg_one_zmod_three {c : ZMod 3} (hc : c ≠ 0) : c = 1 ∨ c = -1 := by
-  revert hc
-  revert c
-  decide
 
 theorem evenN0_comm_tau0Mat {n : ℕ} {M : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)}
     (hM : M ∈ evenN0 n) : M * tau0Mat n = tau0Mat n * M := by
@@ -436,7 +424,7 @@ theorem eq_zero_or_eq_smul_of_commute_tau0 {T : GL (Fin (n + 1)) (ZMod 3)}
     rw [Matrix.mulVec_smul, gl_mulVec_inv_mulVec A
       (T *ᵥ ((A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ Pi.single 0 1))] at this
     exact this.symm
-  rcases eq_one_or_neg_one_zmod_three hμne with hμ1 | hμneg
+  rcases eq_one_or_of_ne_zero hμne with hμ1 | hμneg
   · left
     have e := congrFun hTAe 0
     rw [hT, tau0Mat] at e

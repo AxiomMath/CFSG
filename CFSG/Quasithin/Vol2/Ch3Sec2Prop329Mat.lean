@@ -17,7 +17,7 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Monst
 theorem nonempty_stab_two_equiv
     {x y : Fin 24} (hxy : x ≠ y) :
     Nonempty (↥(AutPerm ⊓ stab x ⊓ stab y) ≃* NativeSporadic.M22) := by
-  obtain ⟨τ, hτ, h0, h1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, h0, h1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   have hmap := C10P01.map_conj_stab01 hτ
   rw [h0, h1] at hmap
   exact ⟨(((AutPerm ⊓ stab 0 ⊓ stab 1).equivMapOfInjective _ (MulAut.conj τ).injective).trans
@@ -27,7 +27,7 @@ theorem nonempty_stab_equiv
     (x : Fin 24) :
     Nonempty (↥(AutPerm ⊓ stab x) ≃* NativeSporadic.M23) := by
   obtain ⟨v, hv⟩ := exists_ne x
-  obtain ⟨τ, hτ, h0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x v hv.symm
+  obtain ⟨τ, hτ, h0, -⟩ := Monster.Schur.autPerm_maps_two' x v hv.symm
   have hmap := C10P01.map_conj_stab0 hτ
   rw [h0] at hmap
   exact ⟨(((AutPerm ⊓ stab 0).equivMapOfInjective _ (MulAut.conj τ).injective).trans
@@ -91,7 +91,7 @@ theorem row329M24_holds : Row329M24 := by
 theorem row329HatM22_holds : Row329HatM22 := by
   intro V _ _ L h
   obtain ⟨K, _, _, Γ₀, hK, hhat, -, π, hπ⟩ := h
-  have hinj : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ₀) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ₀) hπ
   have e : ↥L ≃* ↥Γ₀ := (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm
   obtain ⟨hperf, hZ, hquot⟩ := isHat_parts_of_mulEquiv e hhat
   refine ⟨hperf, hZ, hquot, ?_⟩

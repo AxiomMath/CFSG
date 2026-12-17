@@ -313,8 +313,6 @@ theorem wordW_tensor : ∀ (w : List Native.Gen) (x : SpinIdx → ℚ) (y : Fin 
 @[expose] def WSupp (v : Native.DVec) : Prop :=
   v.D.size = 196884 ∧ ∀ k < 98580, v.D.getD k 0 = 0
 
-theorem aIdx_lt : ∀ i < 24, ∀ j < 24, Native.aIdx i j < 300 := by decide +kernel
-
 theorem latA_getD_zero (G D : Array ℤ) (hD : ∀ k < 98580, D.getD k 0 = 0) (z : ℕ) :
     (Native.latA G D).getD z 0 = 0 := by
   have hR : ∀ x, (Native.mmA (Native.trA G) (Native.mmA (Native.aFull D) G)).getD x 0 = 0 := by
@@ -323,7 +321,7 @@ theorem latA_getD_zero (G D : Array ℤ) (hD : ∀ k < 98580, D.getD k 0 = 0) (z
     · have e : x = x / 24 * 24 + x % 24 := by omega
       rw [e, Native.latA_aIdx_aux _ _ _ _ (by omega) (Nat.mod_lt _ (by norm_num))]
       refine Finset.sum_eq_zero fun k hk => Finset.sum_eq_zero fun l hl => ?_
-      rw [hD _ (by have := aIdx_lt k (Finset.mem_range.1 hk) l (Finset.mem_range.1 hl); omega)]
+      rw [hD _ (by have := CFSG.KC.KDense.InitAux.aIdx_lt k (Finset.mem_range.1 hk) l (Finset.mem_range.1 hl); omega)]
       ring
     · rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by rw [Native.mmA_size]; omega)]
       rfl

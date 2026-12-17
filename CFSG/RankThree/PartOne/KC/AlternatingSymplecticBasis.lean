@@ -152,7 +152,7 @@ theorem exists_isometry_of_finrank_eq {V' : Type*} [AddCommGroup V'] [Module K V
     have h1 := congrFun (congrFun (hb.toMatrix_eq hB) i) j
     have h2 := congrFun (congrFun (hb'.toMatrix_eq hB') i) j
     rw [BilinForm.toMatrix_apply] at h1 h2
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, Basis.equiv_apply, Equiv.refl_apply,
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, Basis.equiv_apply, Equiv.refl_apply,
       h1, h2]
   exact ⟨b.equiv b' (Equiv.refl _), fun x y => by
     simpa using LinearMap.congr_fun₂ hext x y⟩

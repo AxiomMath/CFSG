@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.Defs
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,39 +96,13 @@ private lemma k330c_not_mem_normalizer_of_movesLines {T : Type} [Group T] {X Z :
   · exact (hn (x : T) hxX hx1T).1 h
   · exact (hn (x : T) hxX hx1T).2 h
 
-private lemma k330c_map_conj_mul {T : Type} [Group T] (A : Subgroup T) (a b : T) :
-    (A.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      A.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 private lemma k330c_mem_normalizer_mul_self_of_maps {T : Type} [Group T] {A B : Subgroup T}
     {n : T} (h1 : A.map (MulAut.conj n).toMonoidHom = B)
     (h2 : B.map (MulAut.conj n).toMonoidHom = A) :
     n * n ∈ normalizer (A : Set T) := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change A.map (MulAut.conj (n * n)).toMonoidHom = A
-  rw [← k330c_map_conj_mul A n n, h1, h2]
-
-private lemma k330c_inv_map_conj_of_map_conj {T : Type} [Group T] {A B : Subgroup T} {n : T}
-    (h : A.map (MulAut.conj n).toMonoidHom = B) :
-    B.map (MulAut.conj n⁻¹).toMonoidHom = A := by
-  have h' : A.map (↑(MulAut.conj n) : T →* T) = B := h
-  have h'' := (Subgroup.map_symm_eq_iff_map_eq (H := B) (K := A) (e := MulAut.conj n)).mpr h'
-  have hs : ((MulAut.conj n).symm : T →* T) = (MulAut.conj n⁻¹).toMonoidHom := by
-    ext x
-    simp [MulAut.conj_symm_apply]
-  rwa [hs] at h''
-
-private lemma k330c_inv_mul_mem_normalizer_of_maps {T : Type} [Group T] {A B : Subgroup T}
-    {n₁ n₂ : T} (h₁ : A.map (MulAut.conj n₁).toMonoidHom = B)
-    (h₂ : A.map (MulAut.conj n₂).toMonoidHom = B) :
-    n₂⁻¹ * n₁ ∈ normalizer (A : Set T) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change A.map (MulAut.conj (n₂⁻¹ * n₁)).toMonoidHom = A
-  rw [← k330c_map_conj_mul A n₁ n₂⁻¹, h₁, k330c_inv_map_conj_of_map_conj h₂]
+  rw [← UC22.uc22p22d_map_conj_map_conj A n n, h1, h2]
 
 private lemma k330c_not_pair_of_moves {T : Type} [Group T] {X Z₁ Z₂ : Subgroup T} {n : T}
     (hn : MovesLines X n) (hn2 : MovesLines X (n * n)) (hZ₁ : Z₁ ≤ X)
@@ -260,7 +238,7 @@ theorem automizerBig_of_two {T : Type} [Group T] [Finite T] (X₀ : Subgroup T)
         (k330c_not_mem_normalizer_of_movesLines hc₁ hZ₁ hm₂)
     · exact ⟨ha, hb⟩
   exact k330c_not_mem_normalizer_of_movesLines hc₁ hZ₁ hm₃
-    (k330c_inv_mul_mem_normalizer_of_maps hsw₁.1 hsw₂.1)
+    (r5oprd_conj_mem_of_eq hsw₁.1 hsw₂.1)
 
 @[expose] def HasHeis (T : Type) [Group T] : Prop :=
   ∃ a b u v : T, a * b = b * a ∧ a ^ 3 = 1 ∧ b ^ 3 = 1 ∧
@@ -302,43 +280,23 @@ private lemma k330c_movesLines_of_sq_inv {T : Type} [Group T] {X : Subgroup T} {
     have hxinv : x⁻¹ = x := by rw [← hsq x hx, h2]
     exact key ((congrArg (fun t => x * t) hxinv.symm).trans (mul_inv_cancel x))
 
-private lemma k330c_pow_mod_three {T : Type} [Group T] {a : T} (ha : a ^ 3 = 1) (n : ℕ) :
-    a ^ n = a ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3]
-  rw [pow_add, pow_mul, ha, one_pow, mul_one]
-
-private lemma k330c_sq_mul_eq_one {T : Type} [Group T] {a : T} (ha : a ^ 3 = 1) :
-    a ^ 2 * a = 1 := by
-  rw [← pow_succ]
-  simpa using ha
-
 private lemma k330c_inv_sq_eq_self {T : Type} [Group T] {a : T} (ha : a ^ 3 = 1) :
     (a ^ 2)⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (k330c_sq_mul_eq_one ha)
-
-private lemma k330c_commute_mul_pow {T : Type} [Group T] {a b : T} (h : Commute a b)
-    (m n k l : ℕ) :
-    (a ^ m * b ^ n) * (a ^ k * b ^ l) = a ^ (m + k) * b ^ (n + l) := by
-  have hc : Commute (b ^ n) (a ^ k) := (h.pow_pow k n).symm
-  calc (a ^ m * b ^ n) * (a ^ k * b ^ l)
-      = a ^ m * (b ^ n * a ^ k) * b ^ l := by group
-    _ = a ^ m * (a ^ k * b ^ n) * b ^ l := by rw [hc.eq]
-    _ = (a ^ m * a ^ k) * (b ^ n * b ^ l) := by group
-    _ = a ^ (m + k) * b ^ (n + l) := by rw [pow_add, pow_add]
+  inv_eq_of_mul_eq_one_right (sq_mul_self ha)
 
 private lemma k330c_commute_mul_pow_one {T : Type} [Group T] {a b : T} (h : Commute a b)
     (m n k : ℕ) :
     (a ^ m * b ^ n) * (a ^ k * b) = a ^ (m + k) * b ^ (n + 1) := by
-  simpa using k330c_commute_mul_pow h m n k 1
+  simpa using fzrAux_combine h m n k 1
 
 private lemma k330c_commute_mul_pow_ones {T : Type} [Group T] {a b : T} (h : Commute a b)
     (m n : ℕ) :
     (a ^ m * b ^ n) * (a * b) = a ^ (m + 1) * b ^ (n + 1) := by
-  simpa using k330c_commute_mul_pow h m n 1 1
+  simpa using fzrAux_combine h m n 1 1
 
 private lemma k330c_commute_mul_pow_ab {T : Type} [Group T] {a b : T} (h : Commute a b)
     (m : ℕ) : (a ^ m * b) * (a * b) = a ^ (m + 1) * b ^ 2 := by
-  simpa using k330c_commute_mul_pow h m 1 1 1
+  simpa using fzrAux_combine h m 1 1 1
 
 private lemma k330c_heis_v2a {T : Type} [Group T] {a b : T}
     (hab : Commute a b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
@@ -347,10 +305,10 @@ private lemma k330c_heis_v2a {T : Type} [Group T] {a b : T}
     rw [(hab.pow_pow 2 2).mul_pow 2, ← pow_mul, ← pow_mul]
   have h2 : (a ^ 2 * b) ^ 2 = a ^ 4 * b ^ 2 := by
     rw [(hab.pow_left 2).mul_pow 2, ← pow_mul]
-  rw [h1, h2, k330c_commute_mul_pow hab 4 4 4 2,
-    k330c_pow_mod_three ha (4 + 4), k330c_pow_mod_three hb (4 + 2)]
+  rw [h1, h2, fzrAux_combine hab 4 4 4 2,
+    y_pow_eq ha (4 + 4), y_pow_eq hb (4 + 2)]
   norm_num
-  exact eq_inv_of_mul_eq_one_left (k330c_sq_mul_eq_one ha)
+  exact eq_inv_of_mul_eq_one_left (sq_mul_self ha)
 
 private lemma k330c_heis_v2b {T : Type} [Group T] {a b : T}
     (hab : Commute a b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
@@ -358,9 +316,9 @@ private lemma k330c_heis_v2b {T : Type} [Group T] {a b : T}
   have h1 : (a ^ 2 * b ^ 2) ^ 2 = a ^ 4 * b ^ 4 := by
     rw [(hab.pow_pow 2 2).mul_pow 2, ← pow_mul, ← pow_mul]
   rw [h1, k330c_commute_mul_pow_one hab 4 4 2,
-    k330c_pow_mod_three ha (4 + 2), k330c_pow_mod_three hb (4 + 1)]
+    y_pow_eq ha (4 + 2), y_pow_eq hb (4 + 1)]
   norm_num
-  exact eq_inv_of_mul_eq_one_left (k330c_sq_mul_eq_one hb)
+  exact eq_inv_of_mul_eq_one_left (sq_mul_self hb)
 
 private lemma k330c_heis_w2a {T : Type} [Group T] {a b : T}
     (hab : Commute a b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
@@ -368,17 +326,17 @@ private lemma k330c_heis_w2a {T : Type} [Group T] {a b : T}
   have h1 : (a ^ 2 * b) ^ 2 = a ^ 4 * b ^ 2 := by
     rw [(hab.pow_left 2).mul_pow 2, ← pow_mul]
   rw [h1, k330c_commute_mul_pow_ones hab 4 2,
-    k330c_pow_mod_three ha (4 + 1), k330c_pow_mod_three hb (2 + 1)]
+    y_pow_eq ha (4 + 1), y_pow_eq hb (2 + 1)]
   norm_num
-  exact eq_inv_of_mul_eq_one_left (k330c_sq_mul_eq_one ha)
+  exact eq_inv_of_mul_eq_one_left (sq_mul_self ha)
 
 private lemma k330c_heis_w2b {T : Type} [Group T] {a b : T}
     (hab : Commute a b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
     (a ^ 2 * b) * (a * b) = b⁻¹ := by
   rw [k330c_commute_mul_pow_ab hab 2,
-    k330c_pow_mod_three ha (2 + 1), k330c_pow_mod_three hb 2]
+    y_pow_eq ha (2 + 1), y_pow_eq hb 2]
   norm_num
-  exact eq_inv_of_mul_eq_one_left (k330c_sq_mul_eq_one hb)
+  exact eq_inv_of_mul_eq_one_left (sq_mul_self hb)
 
 private lemma k330c_heis_inv_a2b2 {T : Type} [Group T] {a b : T}
     (hab : Commute a b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
@@ -622,17 +580,6 @@ theorem automizerBig_of_heis {T : Type} [Group T] [Finite T] (h : HasHeis T) :
   exact automizerBig_of_two X₀ hS0 hEA hcard u v hu_mem hv_mem hmu hmv hmw
     X hSX hEX h9X Z₁ Z₂ hZ₁ hZ₂ hc₁ hc₂ hne
 
-private lemma k330c_map_map_conj_comp {J T : Type} [Group J] [Group T] (f : J →* T) (m : J) :
-    (MulAut.conj (f m)).toMonoidHom.comp f = f.comp (MulAut.conj m).toMonoidHom := by
-  ext x
-  simp [MulAut.conj_apply]
-
-private lemma k330c_map_conj_map {J T : Type} [Group J] [Group T] (f : J →* T) (m : J)
-    (A : Subgroup J) :
-    (A.map (MulAut.conj m).toMonoidHom).map f =
-      (A.map f).map (MulAut.conj (f m)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map, k330c_map_map_conj_comp]
-
 private lemma k330c_map_conj_map_eq {J T : Type} [Group J] [Group T] (f : J →* T) (m : J)
     {A B : Subgroup J} (h : A.map (MulAut.conj m).toMonoidHom = B) :
     (A.map f).map (MulAut.conj (f m)).toMonoidHom = B.map f := by
@@ -692,5 +639,30 @@ theorem automizerBig_of_mulEquiv {J T : Type} [Group J] [Finite J] [Group T] [Fi
   · right
     exact ⟨by simpa [hfn] using k330c_map_conj_map_eq (e : J →* T) n ha,
       by simpa [hfn] using k330c_map_conj_map_eq (e : J →* T) n hb⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
+
+public theorem k330c_hasHeis_of_mulEquiv {J T : Type} [Group J] [Group T] (e : J ≃* T)
+    (h : HasHeis T) : HasHeis J := by
+  obtain ⟨a, b, u, v, hab, ha3, hb3, hcard, hua, hub, hva, hvb⟩ := h
+  refine ⟨e.symm a, e.symm b, e.symm u, e.symm v, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [map_mul] using congrArg e.symm hab
+  · simpa only [map_pow, map_one] using congrArg e.symm ha3
+  · simpa only [map_pow, map_one] using congrArg e.symm hb3
+  · rw [show Subgroup.closure ({e.symm a, e.symm b} : Set J) =
+        (Subgroup.closure ({a, b} : Set T)).map e.symm.toMonoidHom by
+      rw [MonoidHom.map_closure]
+      congr 1
+      ext x
+      simp]
+    rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
+  · simpa only [map_mul, map_inv] using congrArg e.symm hua
+  · simpa only [map_mul, map_inv] using congrArg e.symm hub
+  · simpa only [map_mul, map_inv, map_pow] using congrArg e.symm hva
+  · simpa only [map_mul, map_inv, map_pow] using congrArg e.symm hvb
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg

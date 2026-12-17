@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -40,35 +43,6 @@ theorem mbarImage_preMbar (D : Data G) (Y : Subgroup (MBar D.M D.U)) :
     obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective a
     exact ⟨z, (mem_preMbar D).2 ⟨z.2, ha⟩, rfl⟩
 
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {n : G} (hn : n ∈ normalizer (A : Set G)) :
-    A.map (MulAut.conj n).toMonoidHom = A := by
-  ext z
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hn a).1 ha
-  · intro hz
-    refine ⟨n⁻¹ * z * n, ?_, by simp [mul_assoc]⟩
-    exact (Subgroup.mem_normalizer_iff.1 hn (n⁻¹ * z * n)).2 (by simpa [mul_assoc] using hz)
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {n : G} (hA : n ∈ normalizer (A : Set G))
-    (hB : n ∈ normalizer (B : Set G)) : n ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have hmap : (⁅A, B⁆ : Subgroup G).map (MulAut.conj n).toMonoidHom = ⁅A, B⁆ := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hA,
-      map_conj_eq_of_mem_normalizer hB]
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hmap]
-    exact ⟨h, hh, rfl⟩
-  · intro hh
-    rw [← hmap] at hh
-    obtain ⟨c, hc, hch⟩ := hh
-    have : c = h := (MulAut.conj n).injective hch
-    rwa [this] at hc
-
 theorem mem_normalizer_preMbar (D : Data G) {Y : Subgroup (MBar D.M D.U)} {y : G} (hy : y ∈ D.M)
     (hyY : (QuotientGroup.mk ⟨y, hy⟩ : MBar D.M D.U) ∈ normalizer (Y : Set (MBar D.M D.U))) :
     y ∈ normalizer (preMbar D Y : Set G) := by
@@ -94,13 +68,6 @@ theorem mem_normalizer_preMbar (D : Data G) {Y : Subgroup (MBar D.M D.U)} {y : G
           (QuotientGroup.mk ⟨y, hy⟩)⁻¹ := rfl
     rw [e] at hzY
     exact (Subgroup.mem_normalizer_iff.1 hyY _).2 hzY
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {n : G} (hA : n ∈ normalizer (A : Set G))
-    (hB : n ∈ normalizer (B : Set G)) : n ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  exact and_congr (Subgroup.mem_normalizer_iff.1 hA h) (Subgroup.mem_normalizer_iff.1 hB h)
 
 end Group
 
@@ -194,12 +161,12 @@ theorem exists_isSylow_E (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D Ch) (h
   have hAb : mbarImage D.M D.U A' ≤ mbarImage D.M D.U (proofN D) :=
     mbarImage_mono D.M D.U hA'N
   have hAbp : IsPGroup 2 (mbarImage D.M D.U A') :=
-    ((uc22p22e_isPGroup_of_elem hmax.2.1).comap_subtype (K := D.M)).map _
+    ((RankThreeTheoremC.isPGroup_of_openIsElemAbelian hmax.2.1).comap_subtype (K := D.M)).map _
   have hoff : Nat.card Umod ≤ Nat.card (mbarImage D.M D.U A') *
       Nat.card (fixSub ρ (mbarImage D.M D.U A')) := by
     rw [← relIndex_mul_card_fixSub D e ρ hc hA'M, uc22br4_card_mbarImage D.M D.U _ hV hA'M]
     exact Nat.mul_le_mul_right _
-      (uc22p22xf_relIndex_le (uc22p22xf_UleT D) (uc22p22xf_hel D) hmax)
+      (uc22p22xf_relIndex_le (Data.u_le_T D) (uc22p22xf_hel D) hmax)
   obtain ⟨-, hsyl⟩ := d.offender_eq hAb hAbp hoff
   have hP : ¬ 2 ∣ (d.proj i (mbarImage D.M D.U A')).relIndex (Nb i) := (hsyl i).resolve_left hne
   have hQbN : mbarImage D.M D.U (jOf D.T) ≤ mbarImage D.M D.U (proofN D) :=
@@ -214,7 +181,7 @@ theorem exists_isSylow_E (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D Ch) (h
   refine ⟨_, hQi, ?_⟩
   have hNiM := preN_le_M D (Nb i)
   have hEU : ⁅proofIi D (preN D (Nb i)), preMbar D (d.proj i (mbarImage D.M D.U (jOf D.T)))⁆ ≤ D.U :=
-    commutator_le_of_normalizer (proofIi_le D hNiM) ((preMbar_le_M D _).trans hV)
+    commutator_le_of_le_of_normalizer (proofIi_le D hNiM) ((preMbar_le_M D _).trans hV)
   have h1 := (bsub_commutator hV e ρ hc (proofIi_le D hNiM) (preMbar_le_M D
     (d.proj i (mbarImage D.M D.U (jOf D.T))))).2
   rw [bsub_proofIi D e ρ hc (d.le i), mbarImage_preMbar] at h1
@@ -235,8 +202,8 @@ theorem uc22p22xh_mem_normalizer (D : Data G) {Y Q : Subgroup (MBar D.M D.U)} {y
   have hU : y ∈ normalizer (D.U : Set G) := uc22p22xf_hV D hy
   have hN : y ∈ normalizer ((proofN D : Subgroup G) : Set G) := uc22p22t_M_le_normalizer_jOf D hy
   have hNi : y ∈ normalizer ((preN D Y : Subgroup G) : Set G) :=
-    mem_normalizer_inf hN (mem_normalizer_preMbar D hy hyY)
-  exact mem_normalizer_commutator (mem_normalizer_commutator (mem_normalizer_commutator hU hN) hNi)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf hN (mem_normalizer_preMbar D hy hyY)
+  exact mem_normalizer_commutator_of_mem (mem_normalizer_commutator_of_mem (mem_normalizer_commutator_of_mem hU hN) hNi)
     (mem_normalizer_preMbar D hy hyQ)
 
 theorem uc22p22xh_conj (D : Data G) (Ch : Choice2011 G) (_h2 : S22_3_2 D Ch) (h3 : S22_3_3 D Ch)
@@ -290,7 +257,7 @@ theorem uc22p22xh_conj (D : Data G) (Ch : Choice2011 G) (_h2 : S22_3_2 D Ch) (h3
   have hN : (z : G) ∈ normalizer ((proofN D : Subgroup G) : Set G) :=
     uc22p22t_M_le_normalizer_jOf D hnM
   have hI : (z : G) ∈ normalizer ((proofIi D (preN D (Nb i)) : Subgroup G) : Set G) :=
-    mem_normalizer_commutator (mem_normalizer_commutator hU hN) (Subgroup.le_normalizer hn)
-  rw [hE, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hI, ← hpre]
+    mem_normalizer_commutator_of_mem (mem_normalizer_commutator_of_mem hU hN) (Subgroup.le_normalizer hn)
+  rw [hE, Subgroup.map_commutator, map_conj_eq_self hI, ← hpre]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

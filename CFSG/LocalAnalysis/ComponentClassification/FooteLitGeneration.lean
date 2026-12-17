@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -10,42 +12,6 @@ namespace CFSG.ComponentClassification.FooteLit
 
 open CFSG Subgroup
 open scoped commutatorElement
-
-theorem open_isQuasisimple_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : Open.IsQuasisimple X ∧ center X = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hX
-  have hZ : center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.mp (by rw [h]; exact mem_top b) a) hab
-  refine ⟨⟨?_, ?_⟩, hZ⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ commutator X := by
-        rw [_root_.commutator_def]
-        exact commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_def] at h1
-      calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-        _ = b * a := by rw [h1, one_mul]
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
-theorem hasDihedralSylowTwo_of_equiv {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (e : X ≃* Y) (h : AschbacherKnownGroup.HasDihedralSylowTwo X) :
-    AschbacherKnownGroup.HasDihedralSylowTwo Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, n, hn, ⟨eP⟩⟩ := h
-  have hsurj : Function.Surjective e.toMonoidHom := e.surjective
-  refine ⟨P.mapSurjective hsurj, n, hn, ⟨?_⟩⟩
-  exact ((P : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eP
-
-theorem isSmallDihedralSimple_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : AschbacherKnownGroup.IsSmallDihedralSimple X) :
-    AschbacherKnownGroup.IsSmallDihedralSimple Y := by
-  rcases h with ⟨⟨e'⟩⟩ | ⟨p, f, hpf, hadm, K, hK1, hK2, hcard, ⟨e'⟩⟩
-  · exact Or.inl ⟨e.symm.trans e'⟩
-  · exact Or.inr ⟨p, f, hpf, hadm, K, hK1, hK2, hcard, ⟨e.symm.trans e'⟩⟩
 
 theorem range_inf_centralizer_eq {S : Type*} [Group S] (hS : center S = ⊥) (τ : MulAut S) :
     (MulAut.conj : S →* MulAut S).range ⊓ centralizer ({τ} : Set (MulAut S)) =
@@ -83,18 +49,6 @@ theorem range_inf_centralizer_eq {S : Type*} [Group S] (hS : center S = ⊥) (τ
     simp only [MulAut.mul_apply, MulAut.conj_apply]
     rw [map_mul, map_mul, map_inv, hs']
 
-theorem injective_mulAut_conj {S : Type*} [Group S] (hS : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro s hs
-  rw [MonoidHom.mem_ker] at hs
-  rw [← hS, mem_center_iff]
-  intro y
-  have h1 := DFunLike.congr_fun hs y
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * s = s * y * s⁻¹ * s := by rw [h1]
-    _ = s * y := by group
-
 theorem le_normalizer_range_conj {S : Type*} [Group S] (V : Subgroup (MulAut S)) :
     V ≤ normalizer ((MulAut.conj : S →* MulAut S).range : Set (MulAut S)) := by
   intro φ _
@@ -121,25 +75,25 @@ theorem footeL2_fix_generation (hK : AschbacherKnownGroup.AschbacherKnownGroupFa
       MonoidHom.eqLocus τ.toMonoidHom (MonoidHom.id S) = ⊤ := by
   by_cases hsmall : AschbacherKnownGroup.IsSmallDihedralSimple S
   · exact hcalc S hsmall hnab T hT hTiso
-  obtain ⟨-, hZ⟩ := open_isQuasisimple_of_isSimpleGroup hnc
+  obtain ⟨-, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnc
   set c : S →* MulAut S := MulAut.conj with hc
-  have hcinj : Function.Injective c := injective_mulAut_conj hZ
+  have hcinj : Function.Injective c := conj_injective_of_center_bot hZ
   set Inn := c.range with hInn
   let eInn : S ≃* Inn := MonoidHom.ofInjective hcinj
   have : IsSimpleGroup Inn := eInn.symm.isSimpleGroup
   have hInnc : ∃ a b : Inn, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnc
     exact ⟨eInn a, eInn b, fun h => hab (eInn.injective (by rw [map_mul, map_mul, h]))⟩
-  obtain ⟨hqI, hZI⟩ := open_isQuasisimple_of_isSimpleGroup hInnc
+  obtain ⟨hqI, hZI⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hInnc
   let eQ : Inn ⧸ center Inn ≃* S :=
     ((QuotientGroup.quotientMulEquivOfEq hZI).trans QuotientGroup.quotientBot).trans eInn.symm
   have hDI : AschbacherKnownGroup.HasDihedralSylowTwo (Inn ⧸ center Inn) :=
-    hasDihedralSylowTwo_of_equiv eQ.symm hD
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer eQ.symm hD
   have hfact : (Nat.card (center Inn)).factorization 2 ≤ 1 := by
     rw [hZI, card_bot]
     simp
   have hV4 : AschbacherKnownGroup.IsFourGroup V :=
-    ⟨⟨@IsKleinFour.isMulCommutative V _ hV, fun x hx => sq_eq_one_of_isKleinFour hV hx⟩,
+    ⟨⟨@IsKleinFour.isMulCommutative V _ hV, fun x hx => kleinFour_sq hV hx⟩,
       hV.card_four⟩
   have hgen := hK.dihedral_cover_generation (MulAut S) Inn V hqI hDI hfact
     (le_normalizer_range_conj V) hV4
@@ -161,7 +115,7 @@ theorem footeL2_fix_generation (hK : AschbacherKnownGroup.AschbacherKnownGroupFa
       ⨆ (τ : MulAut S) (_ : τ ∈ T) (_ : orderOf τ = 2),
         MonoidHom.eqLocus τ.toMonoidHom (MonoidHom.id S) := by
     refine iSup₂_le fun u hu => iSup_le fun hu1 => ?_
-    have hu2 : orderOf u = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hV hu) hu1
+    have hu2 : orderOf u = 2 := orderOf_eq_prime (kleinFour_sq hV hu) hu1
     exact le_iSup₂_of_le (f := fun τ (_ : τ ∈ T) => ⨆ (_ : orderOf τ = 2),
       MonoidHom.eqLocus τ.toMonoidHom (MonoidHom.id S)) u (hVT hu)
       (le_iSup (fun _ : orderOf u = 2 => MonoidHom.eqLocus u.toMonoidHom (MonoidHom.id S)) hu2)

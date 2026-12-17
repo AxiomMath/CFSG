@@ -83,7 +83,7 @@ variable [IsSimpleGroup G] {K : Subgroup G} {z : G} {S : Sylow 2 G}
 theorem cStarTwoRankOne_of_c19_E2Tmp (hE : C19_E2Tmp p f) (hd : Sec19Data p f K z S W) :
     CStarTwoRankOne K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNC := normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq hd.tight.toTightBranch
   intro a ha b hb ha2 hb2 hab
   have haC : a ∈ Subgroup.centralizer ({z} : Set G) := hNC ▸ cStar_le_normalizer K ha
   have hbC : b ∈ Subgroup.centralizer ({z} : Set G) := hNC ▸ cStar_le_normalizer K hb
@@ -148,7 +148,7 @@ theorem c19_E2Tmp_of_c19_12Tmp (h6 : C19_6Tmp p f) (h14 : C19_14Tmp p f)
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp
-      ((normalizer_eq_centralizer_of_tight hd.tight.toTightBranch) ▸
+      ((S19R.TightStdDelta.normEq hd.tight.toTightBranch) ▸
         (Subgroup.le_normalizer hr.2 : r ∈ Subgroup.normalizer (K : Set G)))
     exact h1
   rw [← hCR] at hj

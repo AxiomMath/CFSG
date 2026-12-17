@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Xi
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319S3Wr
 public import CFSG.Quasithin.Vol2.Ch3zCmp
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCoreOf_oTwoUpper_eq (H : Subgroup G) :
-    pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := by
-  have hXH : oTwoUpper H ≤ H := oTwoUpper_le H
-  have hXn : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
-  apply le_antisymm
-  · refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) ?_
-    exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hXH)
-      (hXn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
-  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
-    intro x hx
-    exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hXH hx)⟩
 
 section Quot
 
@@ -63,12 +48,12 @@ end Quot
 theorem isXi_of_quot_S3Wr {T H : Subgroup G} (hT : IsSylowTwoOf T H) (hO : pCoreOf 2 H ≠ ⊥)
     (φ : ↥H →* S3Wr) (hs : Function.Surjective φ) (hk : φ.ker = (pCoreOf 2 H).subgroupOf H) :
     IsXi T (twoResidual H) := by
-  have e : twoResidual H = oTwoUpper H := F6.twoResidual_eq_oTwoUpper H
+  have e : twoResidual H = oTwoUpper H := twoResidual_eq_oTwoUpper_bridge H
   rw [e]
   have hXH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hXn : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
   have hTH : T ≤ H := hT.1
-  have hpX : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := pCoreOf_oTwoUpper_eq H
+  have hpX : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := ASVolI.burnsideC56_pCoreOf_oTwoUpper H
   have hrange := range_comp_oTwoUpper φ hs
   have hφX : ∀ x : G, ∀ hx : x ∈ oTwoUpper H, φ ⟨x, hXH hx⟩ ∈ oddSub := by
     intro x hx
@@ -106,7 +91,7 @@ theorem isXi_of_quot_S3Wr {T H : Subgroup G} (hT : IsSylowTwoOf T H) (hO : pCore
   · calc oTwoUpper H = twoResidual H := e.symm
       _ = twoResidual (twoResidual H) := (twoResidual_twoResidual H).symm
       _ = twoResidual (oTwoUpper H) := by rw [e]
-      _ = oTwoUpper (oTwoUpper H) := F6.twoResidual_eq_oTwoUpper _
+      _ = oTwoUpper (oTwoUpper H) := twoResidual_eq_oTwoUpper_bridge _
   · have hsup : oTwoUpper H ⊔ T = H := by
       rw [sup_comm, ← e]
       exact sup_twoResidual_eq hT

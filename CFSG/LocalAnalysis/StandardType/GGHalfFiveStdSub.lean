@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfFiveCentralizes
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveBstar
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem stdSub_lb :
     rw [hdisj, Subgroup.card_bot, mul_one, hcardx, hcardb] at h1
     have h1' : Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers (bElt φ₁ φ₂) : Subgroup G) = 9 := by
       simpa using h1
-    rw [dPrime, closure_pair_eq_sup, h1', hp3]
+    rw [dPrime, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, h1', hp3]
     norm_num
   have hDleB : dPrime x φ₁ φ₂ ≤ B := hDleBs.trans (le_of_eq (bs_eq h))
   unfold LargeEvenStdSub
@@ -145,7 +146,7 @@ theorem stdSub_lb :
           have hζs : zeta5 * s * zeta5⁻¹ = s := by
             have hc := Subgroup.mem_centralizer_singleton_iff.mp (sl3four_le_centralizer hs)
             rw [← hc]; group
-          have hbconj := bElt_act_L h s
+          have hbconj := bElt_conj_phi1 h s
           rw [hζs] at hbconj
           show φ₁ s * bElt φ₁ φ₂ = bElt φ₁ φ₂ * φ₁ s
           have hb' : bElt φ₁ φ₂ * φ₁ s = φ₁ s * bElt φ₁ φ₂ := by

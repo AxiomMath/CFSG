@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1Group
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1Comm
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public noncomputable section
 
@@ -13,15 +16,9 @@ open scoped commutatorElement
 
 @[expose] def ruRepZ15 : ruP := ⟨ruRepZ 15, mem_ruP_of_mem_ruZP (ruRepZ_mem 15)⟩
 
-theorem card_centralizer_ruA0' :
-    Nat.card (centralizer ({ruA0'} : Set ruP)) = 116480 := by
-  rw [card_centralizer_subtype]
-  show Nat.card (ruP ⊓ Subgroup.centralizer {ruA0} : Subgroup _) = _
-  rw [ruCentralizer_a, card_ruL]
-
 theorem card_centralizer_ruRepZ15 :
     Nat.card (centralizer ({ruRepZ15} : Set ruP)) = 245760 := by
-  rw [card_centralizer_subtype]
+  rw [card_centralizer_subgroup]
   show Nat.card (ruP ⊓ Subgroup.centralizer {ruRepZ 15} : Subgroup _) = _
   have h := ncard_conjSet_mul_card ruP (ruRepZ 15)
   rw [conjSet_eq_of_mem (ruRepZ_mem 15)] at h
@@ -51,7 +48,7 @@ theorem ruP_pair :
     Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext (hcomm g hg))
   have hhc : (⟨h, ruL_le hh⟩ : ruP) ∈ centralizer ({ruA0'} : Set ruP) :=
     Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext (hcomm h hh))
-  refine ⟨ruA0', ruRepZ15, ?_, card_centralizer_ruA0', ?_, card_centralizer_ruRepZ15,
+  refine ⟨ruA0', ruRepZ15, ?_, FactsA.card_centralizer_ruA0', ?_, card_centralizer_ruRepZ15,
     Subtype.ext (hcomm _ hmem), ?_, card_centralizer_inf_pair⟩
   · rw [← Subgroup.orderOf_coe]
     exact orderOf_ruA0

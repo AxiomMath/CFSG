@@ -52,6 +52,7 @@ theorem TBJOmData.finrank_fixedSpace (Δ : TBJOmData Q p A r)
     have hMorth : ∀ m ∈ M, polar Q m (v - v').1 = 0 := by
       intro m hm
       have h := congrArg (fun l : Module.Dual K M => l ⟨m, hm⟩) hsub
+      rw [polar_comm]
       simpa [φ, LinearMap.compl₁₂_apply, LinearMap.BilinForm.flip_apply,
         polarBilin_apply_apply] using h
     have hall : ∀ j : Fin r, ∀ u ∈ Δ.F.U j, polar Q u (v - v').1 = 0 := by
@@ -168,19 +169,6 @@ private theorem tbjOmDTwoAux_supportedBlock_tau [Fact p.Prime] (hp2 : p ≠ 2)
     mem_supportedBlock_of_fixes hx hgO hcomm hgR
   simpa [hy] using hgB
 
-theorem tbjOmDTwo_card_eq_two_or_four_le {k : Type} [Field k] [Finite k] [CharP k 2] :
-    Nat.card k = 2 ∨ 4 ≤ Nat.card k := by
-  have : Fintype k := Fintype.ofFinite k
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card k 2
-  rw [Nat.card_eq_fintype_card, hcard]
-  rcases n with ⟨n, hn⟩
-  rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | h2
-  · left
-    rfl
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
-
 private theorem tbjOmDTwoAux_isPGroup_quotient_fixed [Fact p.Prime] (hK4 : 4 ≤ Nat.card K)
     (Δ : TBJOmData Q p A r) (f₀ : Fin r → Multiplicative (ZMod p))
     (R : QuadraticForm K (fixedSpace (Δ.τ f₀))) (hRnd : (polarBilin R).Nondegenerate)
@@ -240,7 +228,7 @@ private theorem tbjOmDTwoAux_restrict_mem_orthDerived [Fact p.Prime] (hp2 : p �
       fixedSpace (Δ.τ f₀) ≃ₗ[K] fixedSpace (Δ.τ f₀)) ^ p) = 1
     rw [← map_pow, hgp, map_one]
   have hgRcomm : gR ∈ commutator O := by
-    rcases tbjOmDTwo_card_eq_two_or_four_le (k := K) with hK2 | hK4
+    rcases spFlag_card_eq_two_or_four_le (K := K) with hK2 | hK4
     · exact tbjQ2_mem_commutator_of_pow_prime hK2 R hRnd h4 hsplit (Fact.out : p.Prime) hp2
         hgRpow
     · have hP := tbjOmDTwoAux_isPGroup_quotient_fixed hK4 Δ f₀ R hRnd h4 hsplit

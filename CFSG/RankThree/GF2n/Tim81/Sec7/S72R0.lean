@@ -305,7 +305,7 @@ theorem L2Datum.p0_le_r0 (hS : Sec7Hyp M V n f) (hLP : UnitaryLinePair)
     have hNP0 : N ≤ P0 := inf_le_right
     have hNR0 : R0 ≤ Subgroup.normalizer (N : Set G) := by
       intro r hr
-      refine mem_normalizer_inf (Subgroup.le_normalizer hr) ?_
+      refine ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hr) ?_
       have hR0R : R0 ≤ rOf M h :=
         (L2Datum.r0_le_inf_cenOf hS.toSec6Hyp hD).trans (L2Datum.inf_cenOf_le_rOf hD)
       exact (L2Datum.rOf_le_normalizer_p0 hS.toSec6Hyp hD

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundBase
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XHyp
 import CFSG.GroupTheory.OddKernelImage
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -14,11 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.T173
 open scoped commutatorElement MatrixGroups Pointwise
-
-private theorem mem_normalizer_conj {G : Type*} [Group G] {U : Subgroup G} {A : G}
-    (hA : A ∈ Subgroup.normalizer (U : Set G)) {u : G} (hu : u ∈ U) :
-    A * u * A⁻¹ ∈ U :=
-  (Subgroup.mem_normalizer_iff.mp hA u).mp hu
 
 private theorem gInduced_one {Ω : Type} [Group Ω] {S : Subgroup Ω} {d : ℕ} {F : Type}
     [Field F] {U : Subgroup (GL (Fin d) F)}
@@ -47,7 +43,7 @@ private theorem gInduced_mul {Ω : Type} [Group Ω] {S : Subgroup Ω} {d : ℕ} 
   obtain ⟨ψ, hψg, hψi⟩ := hA'
   refine ⟨φ * ψ, ?_, ?_⟩
   · intro h h' hh
-    have h₁ : A' * (h : GL (Fin d) F) * A'⁻¹ ∈ U := mem_normalizer_conj hA'N h.2
+    have h₁ : A' * (h : GL (Fin d) F) * A'⁻¹ ∈ U := conj_mem_of_norm hA'N h.2
     have hh' : (h' : GL (Fin d) F) =
         A * (⟨A' * (h : GL (Fin d) F) * A'⁻¹, h₁⟩ : ↥U) * A⁻¹ := by
       rw [hh]
@@ -60,7 +56,7 @@ private theorem gInduced_mul {Ω : Type} [Group Ω] {S : Subgroup Ω} {d : ℕ} 
   · intro l l' hl
     have h₁ : b'⁻¹ * (l : Ω) * b' ∈ S := by
       simpa only [inv_inv] using
-        mem_normalizer_conj ((Subgroup.normalizer (S : Set Ω)).inv_mem hb'N) l.2
+        conj_mem_of_norm ((Subgroup.normalizer (S : Set Ω)).inv_mem hb'N) l.2
     have hl' : (l' : Ω) = b⁻¹ * (⟨b'⁻¹ * (l : Ω) * b', h₁⟩ : ↥S) * b := by
       show (l' : Ω) = b⁻¹ * (b'⁻¹ * (l : Ω) * b') * b
       rw [hl]
@@ -89,7 +85,7 @@ private theorem gInduced_inv {Ω : Type} [Group Ω] {S : Subgroup Ω} {d : ℕ} 
     simp
   · intro l l' hl
     have h₁ : b * (l : Ω) * b⁻¹ ∈ S :=
-      mem_normalizer_conj hbN l.2
+      conj_mem_of_norm hbN l.2
     have hl' : (l : Ω) = b⁻¹ * (⟨b * (l : Ω) * b⁻¹, h₁⟩ : ↥S) * b := by
       show (l : Ω) = b⁻¹ * (b * (l : Ω) * b⁻¹) * b
       group
@@ -136,13 +132,13 @@ private theorem scalar_of_same_induced {Ω : Type} [Group Ω] {S : Subgroup Ω} 
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
     have hmem : b⁻¹ * (l : Ω) * b ∈ S := by
       simpa only [inv_inv] using
-        mem_normalizer_conj ((Subgroup.normalizer (S : Set Ω)).inv_mem hbN) l.2
+        conj_mem_of_norm ((Subgroup.normalizer (S : Set Ω)).inv_mem hbN) l.2
     rw [hφi l ⟨b⁻¹ * (l : Ω) * b, hmem⟩ rfl,
       hψi l ⟨b⁻¹ * (l : Ω) * b, hmem⟩ rfl]
   apply hcen (A' * A⁻¹)
   intro u hu
   have hAuinv : A⁻¹ * (u : GL (Fin d) F) * A ∈ U :=
-    mem_normalizer_conj ((Subgroup.normalizer (U : Set (GL (Fin d) F))).inv_mem hAN) hu
+    conj_mem_of_norm ((Subgroup.normalizer (U : Set (GL (Fin d) F))).inv_mem hAN) hu
   let h : ↥U := ⟨A⁻¹ * (u : GL (Fin d) F) * A, hAuinv⟩
   have hAh : (u : GL (Fin d) F) = A * (h : GL (Fin d) F) * A⁻¹ := by
     show (u : GL (Fin d) F) = A * (A⁻¹ * (u : GL (Fin d) F) * A) * A⁻¹
@@ -151,9 +147,9 @@ private theorem scalar_of_same_induced {Ω : Type} [Group Ω] {S : Subgroup Ω} 
     (Subgroup.normalizer (U : Set (GL (Fin d) F))).mul_mem hA'N
       ((Subgroup.normalizer (U : Set (GL (Fin d) F))).inv_mem hAN)
   have hCu : (A' * A⁻¹) * (u : GL (Fin d) F) * (A' * A⁻¹)⁻¹ ∈ U :=
-    mem_normalizer_conj hCN hu
+    conj_mem_of_norm hCN hu
   have hh' : (⟨A' * (h : GL (Fin d) F) * A'⁻¹,
-        mem_normalizer_conj hA'N h.2⟩ : ↥U) =
+        conj_mem_of_norm hA'N h.2⟩ : ↥U) =
       (⟨(A' * A⁻¹) * (u : GL (Fin d) F) * (A' * A⁻¹)⁻¹, hCu⟩ : ↥U) := by
     apply Subtype.ext
     show A' * (A⁻¹ * (u : GL (Fin d) F) * A) * A'⁻¹ =
@@ -163,7 +159,7 @@ private theorem scalar_of_same_induced {Ω : Type} [Group Ω] {S : Subgroup Ω} 
       hCu⟩ : ↥U) = LargeEvenProjMk U ⟨u, hu⟩ := by
     have h1 := hφg h ⟨u, hu⟩ hAh
     rw [hφψ] at h1
-    have h2 := hψg h ⟨A' * (h : GL (Fin d) F) * A'⁻¹, mem_normalizer_conj hA'N h.2⟩ rfl
+    have h2 := hψg h ⟨A' * (h : GL (Fin d) F) * A'⁻¹, conj_mem_of_norm hA'N h.2⟩ rfl
     rw [hh'] at h2
     exact h2.symm.trans h1
   have hdiv := (QuotientGroup.eq_iff_div_mem.mp hqu)
@@ -197,29 +193,6 @@ private theorem hom_eq_of_inv_mul_mem_center {H X : Type*} [Group H] [Group X]
   have h1 : (f₁ g)⁻¹ * f₂ g = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hg)
   exact inv_mul_eq_one.1 h1
 
-private theorem commutatorElement_mul_center_eq {G : Type*} [Group G] (x y : G)
-    {c d : G} (hc : c ∈ Subgroup.center G) (hd : d ∈ Subgroup.center G) :
-    ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' : ∀ g : G, c * g * c⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hc g, mul_inv_cancel_right]
-  have hd' : ∀ g : G, d * g * d⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hd g, mul_inv_cancel_right]
-  calc ⁅x * c, y * d⁆ = x * (c * (y * d) * c⁻¹) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x * y * (d * x⁻¹ * d⁻¹) * y⁻¹ := by rw [hc']; group
-    _ = ⁅x, y⁆ := by rw [hd', commutatorElement_def]
-
-private theorem commutator_sup_center_le {G : Type*} [Group G] {A Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅A ⊔ Z, A ⊔ Z⁆ ≤ A := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨a, ha, c, hc, rfl⟩ := (Subgroup.mem_sup_of_normal_right).mp hx
-  obtain ⟨b, hb, d, hd, rfl⟩ := (Subgroup.mem_sup_of_normal_right).mp hy
-  rw [commutatorElement_mul_center_eq a b (hZ hc) (hZ hd)]
-  simpa only [commutatorElement_def] using
-    A.mul_mem (A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)) (A.inv_mem hb)
-
 theorem gen_ghat {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subgroup Ω} {x : Ω}
     (hcfg : MCfg p S B N D K x) {d : ℕ} {F : Type} [Field F] [Finite F]
     {U : Subgroup (GL (Fin d) F)} (θ : ↥S ⧸ Subgroup.center ↥S ≃* LargeEvenProj U)
@@ -235,7 +208,7 @@ theorem gen_ghat {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subgr
   classical
   let H := LargeEvenScalars (Fin d) F
   have hBN : B ≤ Subgroup.normalizer (S : Set Ω) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking
+    S11.le_normalizer_of_innerDiag
       (CFSG.LocalAnalysis.GLTheoremA.innerDiagMarking_of_split16 hcfg.split)
   have hperfS : Group.IsPerfect ↥S := ⟨hcfg.qs.1⟩
   have : Fact p.Prime := ⟨hcfg.prime⟩
@@ -612,7 +585,7 @@ theorem gen_two_subgroup {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K
       ∃ b ∈ B, GInduced θ b M := fun M hM => hGh M hM
   have hAWmem : ∀ (M : GL (Fin d) F) (hM : M ∈ Gh) (u : ↥U), u ∈ W →
       (⟨M * (u : GL (Fin d) F) * M⁻¹,
-        mem_normalizer_conj (hGhN hM) u.2⟩ : ↥U) ∈ W := by
+        conj_mem_of_norm (hGhN hM) u.2⟩ : ↥U) ∈ W := by
     intro M hM u hu
     obtain ⟨b, hb, hind⟩ := hEbar_phi M hM
     obtain ⟨φ, hφg, hφi⟩ := hind
@@ -621,7 +594,7 @@ theorem gen_two_subgroup {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K
       rintro y ⟨t, ht, rfl⟩
       have htT : (t : Ω) ∈ T1 := Subgroup.mem_subgroupOf.mp ht
       have hmemT : b⁻¹ * (t : Ω) * b ∈ T1 := by
-        simpa only [inv_inv] using mem_normalizer_conj (inv_mem hBT') htT
+        simpa only [inv_inv] using conj_mem_of_norm (inv_mem hBT') htT
       let t' : ↥S := ⟨b⁻¹ * (t : Ω) * b, hT1S hmemT⟩
       have h' : φ (ψS t) = ψS t' := hφi t t' rfl
       rw [h']
@@ -630,14 +603,14 @@ theorem gen_two_subgroup {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K
     have h1 : φ (LargeEvenProjMk U u) ∈ Ebar := hphi_mem _ hmem
     have h2 : φ (LargeEvenProjMk U u) =
         LargeEvenProjMk U ⟨M * (u : GL (Fin d) F) * M⁻¹,
-          mem_normalizer_conj (hGhN hM) u.2⟩ :=
-      hφg u ⟨M * (u : GL (Fin d) F) * M⁻¹, mem_normalizer_conj (hGhN hM) u.2⟩ rfl
+          conj_mem_of_norm (hGhN hM) u.2⟩ :=
+      hφg u ⟨M * (u : GL (Fin d) F) * M⁻¹, conj_mem_of_norm (hGhN hM) u.2⟩ rfl
     rwa [h2] at h1
   have hTinv : ∀ M ∈ Gh, ∀ t ∈ T, M * t * M⁻¹ ∈ T := by
     intro M hM t ht
     let conjM : ↥U →* ↥U :=
       { toFun := fun u => ⟨M * (u : GL (Fin d) F) * M⁻¹,
-          mem_normalizer_conj (hGhN hM) u.2⟩
+          conj_mem_of_norm (hGhN hM) u.2⟩
         map_one' := by
           apply Subtype.ext
           simp
@@ -740,7 +713,7 @@ theorem gen_equivariance {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {d
   classical
   obtain ⟨φ, hφg, hφi⟩ := hA
   let f₁ : ↥U →* ↥S :=
-    { toFun := fun u => ψ ⟨A * (u : GL (Fin d) F) * A⁻¹, mem_normalizer_conj hAN u.2⟩
+    { toFun := fun u => ψ ⟨A * (u : GL (Fin d) F) * A⁻¹, conj_mem_of_norm hAN u.2⟩
       map_one' := by
         apply Subtype.ext
         show (ψ ⟨A * 1 * A⁻¹, _⟩ : Ω) = 1
@@ -758,7 +731,7 @@ theorem gen_equivariance {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {d
     { toFun := fun u => ⟨b⁻¹ * (ψ u : Ω) * b,
         by
           simpa only [inv_inv] using
-            mem_normalizer_conj ((Subgroup.normalizer (S : Set Ω)).inv_mem hb) (ψ u).2⟩
+            conj_mem_of_norm ((Subgroup.normalizer (S : Set Ω)).inv_mem hb) (ψ u).2⟩
       map_one' := by
         apply Subtype.ext
         simp
@@ -777,15 +750,15 @@ theorem gen_equivariance {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {d
       change θ (QuotientGroup.mk (f₁ u)) = θ (QuotientGroup.mk (f₂ u))
       have h1 : θ (QuotientGroup.mk (f₁ u)) =
           LargeEvenProjMk U ⟨A * (u : GL (Fin d) F) * A⁻¹,
-            mem_normalizer_conj hAN u.2⟩ := hψ _
+            conj_mem_of_norm hAN u.2⟩ := hψ _
       have h2 : θ (QuotientGroup.mk (f₂ u)) = φ (LargeEvenProjMk U u) := by
         have h := hφi (ψ u) (f₂ u) rfl
         rw [hψ u] at h
         exact h.symm
       have h3 : φ (LargeEvenProjMk U u) =
           LargeEvenProjMk U ⟨A * (u : GL (Fin d) F) * A⁻¹,
-            mem_normalizer_conj hAN u.2⟩ :=
-        hφg u ⟨A * (u : GL (Fin d) F) * A⁻¹, mem_normalizer_conj hAN u.2⟩ rfl
+            conj_mem_of_norm hAN u.2⟩ :=
+        hφg u ⟨A * (u : GL (Fin d) F) * A⁻¹, conj_mem_of_norm hAN u.2⟩ rfl
       rw [h1, h2, h3]
     have hmem : (f₁ u)⁻¹ * f₂ u ∈
         (QuotientGroup.mk' (Subgroup.center ↥S)).ker := by
@@ -795,7 +768,7 @@ theorem gen_equivariance {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {d
   have hf : f₁ = f₂ := hom_eq_of_inv_mul_mem_center hU hmod
   intro u u' hu'
   have heq : f₁ u = f₂ u := DFunLike.congr_fun hf u
-  rw [show u' = ⟨A * (u : GL (Fin d) F) * A⁻¹, mem_normalizer_conj hAN u.2⟩ by
+  rw [show u' = ⟨A * (u : GL (Fin d) F) * A⁻¹, conj_mem_of_norm hAN u.2⟩ by
     exact Subtype.ext hu']
   change (f₁ u : Ω) = b⁻¹ * (ψ u : Ω) * b
   rw [heq]

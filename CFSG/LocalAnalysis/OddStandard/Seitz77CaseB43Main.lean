@@ -40,8 +40,8 @@ theorem SylowB.torus_mem_N (Sy : SylowB c₁ V₂ M₁ M₂ S A₁ B₁ e) (hV�
   have hB : ∀ b ∈ B₁, x * b = b * x := fun b hb => hxM b (by rw [Sy.B₁_eq] at hb; exact hb.2)
   refine Subgroup.mem_normalizer_fintype fun g hg => ?_
   rw [Sy.W'_eq hV₂ c₂] at hg ⊢
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_forall_comm (O := radIn A₁ e (radTwo k))
-    (E := cs d.t (radIn A₁ e (radTwo k))) (fun u hu v hv => P.comm_X_cs radIn_le hu hv) hg
+  obtain ⟨u, hu, v, hv, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := radIn A₁ e (radTwo k))
+    (C := cs d.t (radIn A₁ e (radTwo k))) (fun u hu v hv => P.comm_X_cs radIn_le hu hv) hg
   have hvB : v ∈ B₁ := P.cs_le radIn_le hv
   have hxv : x * v * x⁻¹ = v := by rw [hB v hvB]; group
   have hxu : x * u * x⁻¹ ∈ radIn A₁ e (radTwo k) := by
@@ -54,7 +54,7 @@ theorem SylowB.torus_mem_N (Sy : SylowB c₁ V₂ M₁ M₂ S A₁ B₁ e) (hV�
     calc x * (u * v) * x⁻¹ = (x * u * x⁻¹) * (x * v * x⁻¹) := by group
       _ = (x * u * x⁻¹) * v := by rw [hxv]
   rw [e1]
-  exact mul_mem (mem_sup_left hxu) (mem_sup_right hv)
+  exact mul_mem (Subgroup.mem_sup_left hxu) (Subgroup.mem_sup_right hv)
 
 end Main
 
@@ -77,12 +77,12 @@ theorem caseB_common_sylow
   have hxS : ∀ s ∈ S, x * s * x⁻¹ ∈ S := by
     intro s hs
     rw [Sy.prod] at hs ⊢
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_forall_comm (O := A₁) (E := B₁) Sy.swapPair.comm hs
+    obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := A₁) (C := B₁) Sy.swapPair.comm hs
     have e1 : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * b := by
       calc x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
         _ = (x * a * x⁻¹) * b := by rw [hxB b hb]; group
     rw [e1]
-    exact mul_mem (mem_sup_left (hxA a ha)) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left (hxA a ha)) (Subgroup.mem_sup_right hb)
   have hxA' : ∀ a ∈ A₁', x * a * x⁻¹ ∈ A₁' := by
     intro a ha
     rw [Sy'.A₁_eq] at ha ⊢

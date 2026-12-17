@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeNodePairs
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeShortRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeNodeSiegel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,8 +70,8 @@ theorem SiegelSwapParam.range_rootSwapHom [Finite G] [Finite K] (S : SiegelSwapP
       S.Ψ (siegelRootHomZero K A, 1) * S.Ψ (1, siegelRootHomZero K B) := by
     rw [S.rootSwapHom_apply, ← map_mul, Prod.mk_mul_mk, mul_one, one_mul]
   rw [h]
-  exact mul_mem (mem_sup_left ⟨siegelRootHomZero K A, mem_subgroupOf.2 ⟨A, rfl⟩, rfl⟩)
-    (mem_sup_right ⟨siegelRootHomZero K B, mem_subgroupOf.2 ⟨B, rfl⟩, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨siegelRootHomZero K A, mem_subgroupOf.2 ⟨A, rfl⟩, rfl⟩)
+    (Subgroup.mem_sup_right ⟨siegelRootHomZero K B, mem_subgroupOf.2 ⟨B, rfl⟩, rfl⟩)
 
 theorem SiegelSwapParam.pieceCore_zero_le_centralizer_longRootSp2_two [Finite G] [Finite K]
     [CharP K 2] (hset : SeitzSetting G L) (hK : 4 ≤ Nat.card K) (e : L ≃* StatedSp 3 K)
@@ -120,10 +122,10 @@ theorem spLinearNodeSystem_of_siegelSwapParam (hset : SeitzSetting G L) {f : ℕ
     fun B B' x hx y hy => mem_centralizer_iff.1 (S.sndS_le_centralizer_fstS B B' hy) x hx
   have h02 : ∀ x ∈ S.fstS (simpleRootSL2 K 0), ∀ y ∈ pieceCore e ({2} : Finset (Fin 3)),
       x * y = y * x :=
-    fun x hx y hy => (mem_centralizer_iff.1 (hO (hM0.ge (mem_sup_left hx))) y hy).symm
+    fun x hx y hy => (mem_centralizer_iff.1 (hO (hM0.ge (Subgroup.mem_sup_left hx))) y hy).symm
   have h24 : ∀ x ∈ pieceCore e ({2} : Finset (Fin 3)), ∀ y ∈ S.sndS (simpleRootSL2 K 0),
       x * y = y * x :=
-    fun x hx y hy => mem_centralizer_iff.1 (hO (hM0.ge (mem_sup_right hy))) x hx
+    fun x hx y hy => mem_centralizer_iff.1 (hO (hM0.ge (Subgroup.mem_sup_right hy))) x hx
   have hsymm : ∀ {W U V : Subgroup G}, LinearBlockStandardPair K W U V →
       LinearBlockStandardPair K W V U := by
     rintro W U V ⟨θ, c, h1, h2, h3⟩
@@ -195,7 +197,7 @@ theorem spThreeLinearEvenStandardInput_of_clauses
   refine spThreeLinearEvenStandardInput_of_nodes ?_
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hstd
   exact spLinearNodeSystem_of_standard hcat hdet (oddCentralSplit_siegelLevi (by norm_num)) hset
-    hKc hf e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht hroot hstd
+    hKc hf e (mem_centralizer_of_inf_eq_zpowers hKt) ht hroot hstd
 
 theorem spThreeLinearEvenRecognitionInput_of_clauses
     (hcat : LinearPilot.SLmCatalogueClausesAt 3) (hdet : LinearPilot.SLmEvenTypeDetAt 3) :

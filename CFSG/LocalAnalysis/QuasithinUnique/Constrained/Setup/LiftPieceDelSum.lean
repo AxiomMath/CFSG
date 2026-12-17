@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceDelTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatSum
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem delSumProp
   have hLV : ⁅V, L⁆ = ⁅L, V⁆ := Subgroup.commutator_comm _ _
   have hIW : modComm V Fs ≤ ⁅V, L⁆ := by
     rw [hI, hLV]
-    exact Subgroup.commutator_mono (oddOrderSubgroup_mono le_top) le_rfl
+    exact Subgroup.commutator_mono (Top.oddOrderSubgroup_mono le_top) le_rfl
   have hWn : (⁅V, L⁆ : Subgroup G).Normal := inferInstance
   refine ⟨fun t _ => ?_, fun t _ => ⟨?_, ?_⟩, ?_⟩
   ·

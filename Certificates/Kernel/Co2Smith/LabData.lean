@@ -3,9 +3,9 @@ module
 public import CFSG.Sporadic.Co2Rank3.CheckInputs
 public meta import CFSG.Sporadic.Co2Rank3.CheckInputs
 meta import Certificates.Kernel.Misc.Perm.HexCmd
-public meta import CFSG.Sporadic.Co2Cert.Check
-public import CFSG.Sporadic.Co2Cert.Check
 import Certificates.Kernel.Misc.Perm.HexCmd
+public import Certificates.Certificate3115
+public meta import Certificates.Certificate3115
 
 public section
 

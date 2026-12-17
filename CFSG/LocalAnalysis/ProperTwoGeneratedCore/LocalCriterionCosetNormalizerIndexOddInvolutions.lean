@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.lemma_a
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_6_b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem involution_map_of_odd_kernel [Finite G] (f : G →* F)
   · intro hfx
     have hxker : x ∈ f.ker := hfx
     exact hx.ne_one
-      (proposition_6_b_eq_one_of_sq_eq_one_mem_odd_subgroup f.ker hodd hxker hx.sq_eq_one)
+      (square_one_eq_one_of_mem_odd_subgroup f.ker hodd hxker hx.sq_eq_one)
   · rw [← map_pow, hx.sq_eq_one, map_one]
 
 theorem square_one_injective_of_central_odd_kernel [Finite G] (f : G →* F)
@@ -41,7 +43,7 @@ theorem square_one_injective_of_central_odd_kernel [Finite G] (f : G →* F)
       d ^ 2 = d ^ 2 * y ^ 2 := by rw [hy, mul_one]
       _ = (d * y) ^ 2 := (hdy.mul_pow 2).symm
       _ = 1 := by rw [hproduct, hx]
-  have hd1 := proposition_6_b_eq_one_of_sq_eq_one_mem_odd_subgroup f.ker hodd hd hdsquare
+  have hd1 := square_one_eq_one_of_mem_odd_subgroup f.ker hodd hd hdsquare
   exact mul_inv_eq_one.mp hd1
 
 theorem involution_lift_of_central_odd_kernel [Finite G] (f : G →* F)

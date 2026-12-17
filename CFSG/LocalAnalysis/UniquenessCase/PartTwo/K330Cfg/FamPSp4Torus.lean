@@ -3,8 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamDefs
 import CFSG.ClassicalInvolution.ModelFacts.OddCover.Sp4Basic
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.SylowIndex
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.NonSplitTorus
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.NonSplitTorus.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamDefs
 
 public section
 
@@ -16,39 +19,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 open CFSG.ClassicalInvolution.ModelFacts.OddCover
-
-private theorem k330c_map_isMulCommutative {G N : Type} [Group G] [Group N] (f : G →* N)
-    {S : Subgroup G} (h : IsMulCommutative S) : IsMulCommutative (S.map f) := by
-  rw [isMulCommutative_iff] at h ⊢
-  rintro ⟨a, ha⟩ ⟨b, hb⟩
-  obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.1 ha
-  obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.1 hb
-  have hc := congrArg (fun z : S => f (z : G)) (h ⟨a', ha'⟩ ⟨b', hb'⟩)
-  exact Subtype.ext (by simpa only [Subgroup.coe_mul, map_mul] using hc)
-
-private theorem k330c_sp_torusBig_of_abelian {G : Type} [Group G] [Finite G] {L : ℕ}
-    {H : Subgroup G} (hcomm : IsMulCommutative H) (hidx : ¬ 3 ∣ H.index)
-    (hcard : L ≤ Nat.card H) : TorusBig G L := by
-  intro Z hZ hZ9
-  obtain ⟨x, hx⟩ :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.exists_conj_le_of_not_dvd_index
-      Nat.prime_three H hidx Z hZ.isPGroup
-  let H' : Subgroup G := H.map (MulAut.conj x⁻¹).toMonoidHom
-  have hZH' : Z ≤ H' := by
-    intro z hz
-    exact Subgroup.mem_map.2 ⟨x * z * x⁻¹, hx z hz, by
-      change MulAut.conj x⁻¹ (x * z * x⁻¹) = z
-      rw [MulAut.conj_apply, inv_inv]
-      group⟩
-  have hH'comm : IsMulCommutative H' := k330c_map_isMulCommutative _ hcomm
-  have hH'cen : H' ≤ Subgroup.centralizer (Z : Set G) := by
-    rw [Subgroup.le_centralizer_iff]
-    exact hZH'.trans (Subgroup.le_centralizer_iff_isMulCommutative.2 hH'comm)
-  have hH'norm : H' ≤ Subgroup.normalizer (Z : Set G) :=
-    hH'cen.trans (Subgroup.centralizer_le_normalizer _)
-  calc L ≤ Nat.card H := hcard
-    _ = Nat.card H' := (Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective).symm
-    _ ≤ Nat.card (Subgroup.normalizer (Z : Set G)) := Subgroup.card_le_of_le hH'norm
 
 private theorem k330c_sp_torusBig_of_abelian_card {G : Type} [Group G] [Finite G] {L : ℕ}
     {H : Subgroup G} (hcomm : IsMulCommutative H) (h9 : 9 ∣ Nat.card H)
@@ -85,21 +55,9 @@ private theorem k330c_sp_torusBig_of_abelian_card {G : Type} [Group G] [Finite G
         exact h1
       rw [hG3, hH3] at hfac
       omega
-    exact k330c_sp_torusBig_of_abelian hcomm hidx hcard
+    exact k330c_torusBig_of_abelian hcomm hidx hcard
   · intro Z hZ hZ9
     exact (hsep ⟨Z, hZ, hZ9⟩).elim
-
-private theorem k330c_card_map_mul_card_subgroupOf_ker {G N : Type} [Group G] [Group N]
-    (f : G →* N) (T : Subgroup G) :
-    Nat.card (T.map f) * Nat.card ((f.ker).subgroupOf T) = Nat.card T := by
-  have h := Subgroup.card_ker_mul_card_range (f.comp T.subtype)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  have hker : (f.comp T.subtype).ker = (f.ker).subgroupOf T := by
-    ext x
-    simp [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  rw [hker] at h
-  rw [mul_comm] at h
-  exact h
 
 private def k330c_subgroupOfToSub {G : Type} [Group G] (N S : Subgroup G) :
     (N.subgroupOf S) →* N where
@@ -207,16 +165,6 @@ private theorem k330c_pairMat_injective {ι : Type*} [DecidableEq ι] {R : Type*
     have h2 := (pairMat_apply_pair hab g').2.2.2
     have := congrFun (congrFun h' b) b
     rwa [h1, h2] at this
-
-private theorem k330c_lam_injective {k : Type} [Field k] {r : ℕ} (i : Fin r) :
-    Function.Injective (lam (k := k) i) := by
-  intro g g' h
-  have hmat : pairMat (Sum.inl i) (Sum.inr i) ((g : Matrix (Fin 2) (Fin 2) k)) =
-      pairMat (Sum.inl i) (Sum.inr i) ((g' : Matrix (Fin 2) (Fin 2) k)) := by
-    have := congrArg (fun z : StatedSp r k => ((z : GL (Fin r ⊕ Fin r) k) :
-      Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k)) h
-    simpa only [coe_lam] using this
-  exact Subtype.ext (k330c_pairMat_injective Sum.inl_ne_inr hmat)
 
 private noncomputable def k330c_sp_pairHom {K : Type} [Field K] {M : Type} [Group M]
     (ψ : M →* SpecialLinearGroup (Fin 2) K) : M × M →* StatedSp 2 K where
@@ -354,7 +302,7 @@ private theorem k330c_sp_nonsplit_abelian (K : Type) [Field K] [Finite K] (p : �
     ring
   have hH0comm : IsMulCommutative H0 := Subgroup.range_isMulCommutative Φ
   refine ⟨H0.map (SymplecticFlag.proj 2 K), ?_, ?_, ?_⟩
-  · exact k330c_map_isMulCommutative _ hH0comm
+  · exact pca_comm_map _ hH0comm
   · have h9 : 9 ∣ Nat.card H0 := by
       rw [hH0card]
       obtain ⟨m, hm⟩ := h3
@@ -418,7 +366,7 @@ theorem torusBig_PSp4 {J : Type} [Group J] [Finite J] {p f : ℕ} (e : LieModel 
         rw [← hKcard]
         calc ((Nat.card K - 1) ^ 2) / 2 ≤ Nat.card H0 / 2 := Nat.div_le_div_right hle
           _ ≤ Nat.card (H0.map (SymplecticFlag.proj 2 K)) := hge
-      exact k330c_sp_torusBig_of_abelian_card (k330c_map_isMulCommutative _ hcomm)
+      exact k330c_sp_torusBig_of_abelian_card (pca_comm_map _ hcomm)
         (k330c_sp_nine_dvd_map h9) hbound
     ·
       let H0 : Subgroup (StatedSp 2 K) := torus 2 K
@@ -432,7 +380,7 @@ theorem torusBig_PSp4 {J : Type} [Group J] [Finite J] {p f : ℕ} (e : LieModel 
       have hbound : (((p ^ f - 1) ^ 2) / 2) ≤ Nat.card (H0.map (SymplecticFlag.proj 2 K)) := by
         rw [← hKcard, ← hcard]
         exact k330c_sp_card_map_proj_ge H0
-      exact k330c_sp_torusBig_of_abelian_card (k330c_map_isMulCommutative _ hcomm)
+      exact k330c_sp_torusBig_of_abelian_card (pca_comm_map _ hcomm)
         (k330c_sp_nine_dvd_map h9) hbound
     ·
       have h3 : 3 ∣ Nat.card K + 1 := by

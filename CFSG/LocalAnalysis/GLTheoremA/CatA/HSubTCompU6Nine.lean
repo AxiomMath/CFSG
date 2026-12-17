@@ -82,7 +82,7 @@ theorem typed_nine_gram (A : primeFormUnitary hF4 (idGram F4 6)) {c : F4ˣ} (hc 
     have h := hJ.2.1.inf_of_le hK₀C
     rwa [inf_eq_left.2 hJK₀] at h
   have hJeq : J = K₀ := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKq
       hsub.subgroupOf with h | h
     · exact le_antisymm hJK₀ (Subgroup.subgroupOf_eq_top.1 h)
     · exfalso
@@ -124,7 +124,7 @@ theorem typed_nine_gram (A : primeFormUnitary hF4 (idGram F4 6)) {c : F4ˣ} (hc 
   have hJ' : GLAPComponent 3 (fixSubgroup α) K₀ := hJeq ▸ hJ
   obtain ⟨ePS⟩ := nonempty_pSimple_equiv_of_simple hJ'
   rw [hJeq]
-  exact catalogIs_of_mulEquiv (ePS.trans eKP).symm (catalogIs_L2eight_of_sl2 hE.fixedField hF8)
+  exact I2018.catalogIs_congr' (ePS.trans eKP).symm (catalogIs_L2eight_of_sl2 hE.fixedField hF8)
 
 theorem typed_nine (B : primeFormUnitary hF4 (idGram F4 6)) {c : F4ˣ} (hc : c ≠ 1)
     (hB : (B : GL (Fin 6) F4) ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 6) c)
@@ -144,7 +144,7 @@ theorem typed_nine (B : primeFormUnitary hF4 (idGram F4 6)) {c : F4ˣ} (hc : c �
   rw [hfix] at hmap
   have h := typed_nine_gram B hc hB hmap
   obtain ⟨e⟩ := pSimple_map_equiv 3 eGram6 J
-  exact catalogIs_of_mulEquiv e h
+  exact I2018.catalogIs_congr' e h
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 

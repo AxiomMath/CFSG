@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35YTCaseA
 public import CFSG.LargeExtraspecial.A2ModNDefs
 public import CFSG.LargeExtraspecial.AS35YN
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -47,7 +48,7 @@ theorem psl_dim_YT (hPSL : S12PSLModuleInputN) (hS : S.SixHyp)
   rcases hk34 with rfl | rfl
   · exact ⟨rfl, by omega⟩
   · exfalso
-    obtain ⟨φ⟩ := psl_nonempty_mulEquiv_sl_of_lieModel hL
+    obtain ⟨φ⟩ := Quasithin.Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL
     have ψ : (rhoX_YS hst hc).range ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) :=
       (MonoidHom.ofInjective hA.2.1).symm.trans φ
     obtain ⟨W, hW0, hWt, hWH⟩ := SL4Mod.s12SL4ModuleInput (V0_YS S) (by omega) _ ⟨ψ⟩

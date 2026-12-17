@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.GenerateFrameRel
 public import CFSG.Timmesfeld.Transvection.GenerateFrameB5
 public import CFSG.Timmesfeld.Transvection.RankTwoRelMain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule CFSG.Timmesfeld.RankO
   CFSG.LieType.BorelTits
 
 variable {H : Type*} [Group H] {Δ : Set (Subgroup H)}
-
-private theorem exists_units_ne_one {f : ℕ} (hf : 2 ≤ f) : ∃ μ : (GaloisField 2 f)ˣ, μ ≠ 1 := by
-  by_contra! h
-  have hK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  have h4 : 4 ≤ 2 ^ f := calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have : Subsingleton (GaloisField 2 f)ˣ := ⟨fun a b => (h a).trans (h b).symm⟩
-  have hunits := Nat.card_units (α := GaloisField 2 f)
-  rw [Nat.card_of_subsingleton (1 : (GaloisField 2 f)ˣ)] at hunits
-  omega
 
 namespace IsMaxFrame
 
@@ -118,7 +109,7 @@ theorem exists_relations_hasFrameImages (hΔ : IsTransvectionClass Δ) (hpts : P
     have : φ l = (φ₀ l).map (hτ l hl).choose := dite_eq_right hl
     rw [this]
     exact (hτ l hl).choose_spec
-  obtain ⟨μ, hμ1⟩ := exists_units_ne_one hf
+  obtain ⟨μ, hμ1⟩ := ggKGCent_exists_units_ne_one hf
   have hal : ∀ i j : Fin r, i < j → (φ i).Aligned Δ (φ j) := by
     intro i j hij
     have hjo : j ≠ o := fun h => by

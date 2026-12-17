@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10Sym
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82A10
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
 
 public noncomputable section
 
@@ -15,8 +16,8 @@ theorem card_quot_dvd {H : Type} [Group H] [Finite H] (φ : H →* Perm (Fin 10)
     (hinj : Function.Injective φ) {ι : H} (hι : orderOf ι = 2) (J : Subgroup H)
     (hJC : J ≤ centralizer ({ι} : Set H)) :
     Nat.card (J ⧸ pPrimeCore 2 J) ∣
-      (10 - 2 * ((φ ι).support.card / 2)).factorial * 2 ^ ((φ ι).support.card / 2) *
-        ((φ ι).support.card / 2).factorial := by
+      (10 - 2 * ((φ ι).supportFinset.card / 2)).factorial * 2 ^ ((φ ι).supportFinset.card / 2) *
+        ((φ ι).supportFinset.card / 2).factorial := by
   have hσ : orderOf (φ ι) = 2 := by rw [orderOf_injective φ hinj, hι]
   rw [← card_centralizer_of_orderOf_two hσ]
   have hCmap : (centralizer ({ι} : Set H)).map φ ≤
@@ -30,13 +31,6 @@ theorem card_quot_dvd {H : Type} [Group H] [Finite H] (φ : H →* Perm (Fin 10)
     rw [← Subgroup.card_map_of_injective hinj]
     exact Subgroup.card_dvd_of_le hCmap
   exact (Subgroup.card_quotient_dvd_card _).trans ((Subgroup.card_dvd_of_le hJC).trans h1)
-
-theorem card_sec8 {Y : Type} [Group Y] {p f : ℕ} (h : IsSec8JType Y p f) :
-    Nat.card Y = Open.ordA 1 (p ^ (2 * f)) := by
-  rcases h with hL | ⟨rfl, rfl, ⟨eA⟩⟩
-  · exact GH74.card_of_lieModel_PSL (by norm_num) hL
-  · rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-    decide
 
 theorem part_c {H : Type} [Group H] [Finite H] (φ : H →* Perm (Fin 10))
     (hinj : Function.Injective φ) (hA : alternatingGroup (Fin 10) ≤ φ.range) {ι : H}
@@ -77,25 +71,25 @@ theorem cf82A10P : CF82A10P := by
   have hA := alternating_le_range _ e φ hφe
   have hσ : orderOf (φ ι) = 2 := by rw [orderOf_injective φ hinj, hι]
   obtain ⟨hct, hsupp, hm1⟩ := cycleType_of_orderOf_two hσ
-  have hm5 : (φ ι).support.card / 2 ≤ 5 := by
-    have := (φ ι).support.card_le_univ
+  have hm5 : (φ ι).supportFinset.card / 2 ≤ 5 := by
+    have := (φ ι).supportFinset.card_le_univ
     rw [Fintype.card_fin] at this
     omega
   have hX := card_sec8 hJt
   obtain ⟨rfl, rfl, hm2⟩ := arith_sec8 hp hp2 hf hm1 hm5 (hX ▸ card_quot_dvd φ hinj hι J hJC)
   have h360 : Nat.card (J ⧸ pPrimeCore 2 J) = 360 := by rw [hX]; decide
   have hJN := map_eq_altOn φ hinj hA ι J hJC hJ (by omega)
-  have hT : 2 ≤ ((φ ι).support)ᶜ.card := by
+  have hT : 2 ≤ ((φ ι).supportFinset)ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
-  have hJcard : Nat.card J = (10 - (φ ι).support.card).factorial / 2 := by
+  have hJcard : Nat.card J = (10 - (φ ι).supportFinset.card).factorial / 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hJN, card_altOn _ hT, Finset.card_compl,
       Fintype.card_fin]
   have hJO := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 J)
   have hOcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 J)) := pPrimeCore_coprime_card
-  have hm : (φ ι).support.card = 4 := by
+  have hm : (φ ι).supportFinset.card = 4 := by
     by_contra hne
-    have h2 : (φ ι).support.card = 2 := by omega
+    have h2 : (φ ι).supportFinset.card = 2 := by omega
     rw [hJcard, h2, h360] at hJO
     have h56 : Nat.card (pPrimeCore 2 J) = 56 := by
       norm_num [Nat.factorial] at hJO
@@ -112,7 +106,7 @@ theorem cf82A10P : CF82A10P := by
   refine ⟨?_, ?_, ?_⟩
   · rcases hJt with hL | ⟨-, -, ⟨eA⟩⟩
     · exact hL
-    · exact LieType.CurtisTits.lieModel_of_mulEquiv eA.symm lieModel_alternatingGroup_six
+    · exact Blueprint.LieModel.of_mulEquiv eA.symm lieModel_alternatingGroup_six
   · intro Q hQ hQJ
     obtain ⟨n, hn⟩ := hQ.exists_card_eq
     have hdvd : Nat.card Q ∣ 360 := hJ360 ▸ Subgroup.card_dvd_of_le hQJ

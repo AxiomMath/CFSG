@@ -12,11 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 open CFSG.Blueprint CFSG.Sporadic.Mathieu Subgroup
 
-theorem card_m12_eq : Nat.card NativeSporadic.M12 = 95040 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M12.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M12.toNative_surjective).trans hle) CFSG.Sporadic.Bridge.M12.le_card_native
-
 @[expose] def m12y : NativeSporadic.M12 := m12a * m12b
 
 @[expose] def m12g : NativeSporadic.M12 :=
@@ -38,7 +33,7 @@ theorem isEmpty_mulEquiv_m12 {p : ℕ} [Fact p.Prime] {X Y : Type*} [Group X] [F
   by_cases hp : p = 11
   · subst hp
     have h1 := card_dvd_card_of_ker_le ρ π hπ hker
-    rw [Nat.card_congr e.toEquiv, card_m12_eq, Matrix.card_GL_field, ZMod.card,
+    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M12, Matrix.card_GL_field, ZMod.card,
       Fin.prod_univ_four] at h1
     norm_num at h1
   · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
@@ -50,11 +45,6 @@ theorem isEmpty_mulEquiv_m12 {p : ℕ} [Fact p.Prime] {X Y : Type*} [Group X] [F
     obtain ⟨k, hk1, hk4, hk⟩ := exists_pow_modEq_one (r := 11) (by norm_num) (Ne.symm hp)
       ρ π hπ hker hy hgy
     interval_cases k <;> revert hk <;> decide
-
-theorem card_m22_eq : Nat.card NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle) CFSG.Sporadic.Bridge.M22.le_card_native
 
 @[expose] def m22y : NativeSporadic.M22 := m22a * m22b
 
@@ -94,7 +84,7 @@ theorem isEmpty_mulEquiv_m22 {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Fin
     have h1 := index_dvd_card_of_ker_le (N := N) (glToSL ρ hdet) (by rw [ker_glToSL]; exact hN)
     have h2 : N.index = 443520 * 4 := by
       rw [Subgroup.index, Subgroup.card_eq_card_quotient_mul_card_subgroup (center (X ⧸ N)),
-        Nat.card_congr e.toEquiv, card_m22_eq, hZ]
+        Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M22, hZ]
     rw [h2, Matrix.card_SL_field, ZMod.card, Fin.prod_univ_four] at h1
     norm_num at h1
   · exact (isEmpty_mulEquiv_m22_of_ne hp ρ

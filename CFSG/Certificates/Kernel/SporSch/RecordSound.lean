@@ -55,7 +55,7 @@ theorem recordOK0_of {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {c : ChainRe
     recordOK n c 0 = true := by
   unfold recordOK
   rw [origArrs_eq hg, wordArrs_eq hgl hd]
-  exact Orb.rawChainOK0_of_K hb hh
+  exact Orb.rawChainOK_zero_of_K hb hh
 
 theorem recordOrbits_of{n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat} {c : ChainRecord}
     (hb : Binds n w PS kS nb BP c.strongArrs c.baseArr)

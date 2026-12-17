@@ -15,33 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 section Pure
 
-private theorem s265f_conj_injective {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut Q => φ y) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * g = (g * y * g⁻¹) * g := by rw [h]
-      _ = g * y := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.1 hmem
-
-private theorem s265f_isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) {U : Subgroup H} (hU : IsElemAbelian p U) :
-    IsElemAbelian p (U.comap f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have h := hU.1.is_comm.comm ⟨f a, a.2⟩ ⟨f b, b.2⟩
-    have h' := congrArg Subtype.val h
-    simpa [map_mul] using h'
-  · apply hf
-    rw [map_pow, map_one]
-    exact hU.2 _ hx
-
 end Pure
 
 section Cert
@@ -142,12 +115,12 @@ theorem s265f_tits_core {Q : Type} [Group Q] (hmodel : ReeTitsModel Q .twistedF4
     obtain ⟨-, hOutn⟩ := CFSG.AGLEmbedding.outer_reeGamma (a := 2) (K := F) (by norm_num) hF'
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence eΓ).toEquiv]
     simpa using hOutn
-  have hinj := s265f_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   by_cases hinn : Ē ≤ inner Q
   ·
     set Ē₀ : Subgroup Q := Ē.comap (MulAut.conj : Q →* MulAut Q) with hĒ₀
     have hmap : Ē₀.map (MulAut.conj : Q →* MulAut Q) = Ē := Subgroup.map_comap_eq_self hinn
-    have hĒ₀ab : IsElemAbelian 5 Ē₀ := s265f_isElemAbelian_comap _ hinj hĒ
+    have hĒ₀ab : IsElemAbelian 5 Ē₀ := StandardType.ExcFrames.isElemAbelian_comap_frame _ hinj hĒ
     have hcard : Nat.card Ē₀ = Nat.card Ē := by
       rw [← hmap, Subgroup.card_map_of_injective hinj]
     have hle : Nat.card Ē₀ ≤ 25 := by
@@ -168,7 +141,7 @@ theorem s265f_tits_core {Q : Type} [Group Q] (hmodel : ReeTitsModel Q .twistedF4
     exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hYle)
       (Subgroup.inclusion_injective hYle)
   ·
-    obtain ⟨τ, hτE, hτi⟩ := IsConcreteLE.not_le_iff_exists.1 hinn
+    obtain ⟨τ, hτE, hτi⟩ := not_le_iff_exists_mem_notMem.1 hinn
     have hτ5 : τ ^ 5 = 1 := hĒ.2 τ hτE
     have hτ1 : τ ≠ 1 := fun h => hτi (h ▸ Subgroup.one_mem _)
     have hτord : orderOf τ = 5 := orderOf_eq_prime hτ5 hτ1

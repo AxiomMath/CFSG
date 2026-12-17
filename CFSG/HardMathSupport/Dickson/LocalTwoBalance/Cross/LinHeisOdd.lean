@@ -39,7 +39,7 @@ theorem linHeisenbergBalanceOdd_holds :
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpq
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := natCast_ne_zero_of_not_dvd_card hp hpF
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF
   have hF4 : 3 < Nat.card F := by
     have := Nat.le_of_dvd (by omega) hpq
     omega

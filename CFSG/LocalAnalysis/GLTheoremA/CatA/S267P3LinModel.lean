@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.GroupTheory.PLayer.CentralQuotient
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3ModelA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,17 +50,6 @@ theorem Φ_injective : Function.Injective (Φ ν (F := F)) := by
   rw [h1, h3, h5]
 
 omit [Finite F] [Fintype ν] [DecidableEq ν] in
-theorem isElemAbelian_zpowers {H : Type*} [Group H] {g : H} (hg : g ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers g) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    change (a : H) * b = b * a
-    rw [← hm, ← hk, zpow_mul_comm]
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hg, _root_.one_zpow]
-
-omit [Finite F] [Fintype ν] [DecidableEq ν] in
 theorem isElemAbelian_prod {H₁ H₂ : Type*} [Group H₁] [Group H₂] {K₁ : Subgroup H₁}
     {K₂ : Subgroup H₂} (h₁ : IsElemAbelian 3 K₁) (h₂ : IsElemAbelian 3 K₂) :
     IsElemAbelian 3 (K₁.prod K₂) := by
@@ -96,28 +87,23 @@ theorem A12dom_le_Adom : A12dom (F := F) ≤ Adom :=
 
 omit [Finite F] in
 theorem isElemAbelian_Adom : IsElemAbelian 3 (Adom (F := F)) :=
-  isElemAbelian_prod (isElemAbelian_zpowers c3_pow_three)
-    (isElemAbelian_prod (isElemAbelian_zpowers c3_pow_three)
-      (isElemAbelian_zpowers c3_pow_three))
+  isElemAbelian_prod (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube c3_pow_three)
+    (isElemAbelian_prod (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube c3_pow_three)
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube c3_pow_three))
 
 omit [Finite F] in
 theorem orderOf_c3 : orderOf (c3 : SpecialLinearGroup (Fin 2) F) = 3 :=
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   orderOf_eq_prime c3_pow_three c3_ne_one
 
-omit [Finite F] [Fintype ν] [DecidableEq ν] in
-theorem card_prod_subgroup {H₁ H₂ : Type*} [Group H₁] [Group H₂] (K₁ : Subgroup H₁)
-    (K₂ : Subgroup H₂) : Nat.card (K₁.prod K₂) = Nat.card K₁ * Nat.card K₂ := by
-  rw [Nat.card_congr (Subgroup.prodEquiv K₁ K₂).toEquiv, Nat.card_prod]
-
 omit [Finite F] in
 theorem card_Adom : Nat.card (Adom (F := F)) = 3 ^ 3 := by
-  rw [Adom, card_prod_subgroup, card_prod_subgroup, Nat.card_zpowers, orderOf_c3]
+  rw [Adom, card_subgroup_prod, card_subgroup_prod, Nat.card_zpowers, orderOf_c3]
   norm_num
 
 omit [Finite F] in
 theorem card_A12dom : Nat.card (A12dom (F := F)) = 3 ^ 2 := by
-  rw [A12dom, card_prod_subgroup, card_prod_subgroup, Nat.card_zpowers, orderOf_c3,
+  rw [A12dom, card_subgroup_prod, card_subgroup_prod, Nat.card_zpowers, orderOf_c3,
     Subgroup.card_bot]
   norm_num
 
@@ -194,7 +180,7 @@ theorem isQuasisimple_SL {ι : Type} [Fintype ι] [DecidableEq ι] (hι : 2 ≤ 
   have h := CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le (k := F) hι h4
   have h' : CFSG.Open.IsQuasisimple (SpecialLinearGroup (Fin (Fintype.card ι)) F) :=
     ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (slReindex (Fintype.equivFin ι)) h'
 
 omit [Finite F] in
@@ -212,7 +198,7 @@ theorem blkInr_injective {ι : Type} [Fintype ι] [DecidableEq ι] :
 
 theorem isQuasisimple_blkRange {ι : Type} [Fintype ι] [DecidableEq ι] (hι : 2 ≤ Fintype.card ι)
     (h4 : 4 ≤ Nat.card F) : CFSG.Open.IsQuasisimple ↥(blkRange (F := F) (ι := ι)) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (MonoidHom.ofInjective (blkInr_injective (F := F) (ι := ι))).symm (isQuasisimple_SL hι h4)
 
 omit [Finite F] in
@@ -276,16 +262,16 @@ theorem ker_Adom : ∀ x ∈ Adom (F := F), (π ν).comp (Φ ν) x = 1 → x = 1
 
 omit [Finite F] in
 theorem card_Asub : Nat.card (Asub ν (F := F)) = 3 ^ 3 := by
-  rw [Asub, card_map_eq_of_ker _ _ (ker_Adom ν hF), card_Adom]
+  rw [Asub, card_map_of_forall_eq_one _ _ (ker_Adom ν hF), card_Adom]
 
 omit [Finite F] in
 theorem card_A12sub : Nat.card (A12sub ν (F := F)) = 3 ^ 2 := by
-  rw [A12sub, card_map_eq_of_ker _ _ fun x hx => ker_Adom ν hF x (A12dom_le_Adom hx),
+  rw [A12sub, card_map_of_forall_eq_one _ _ fun x hx => ker_Adom ν hF x (A12dom_le_Adom hx),
     card_A12dom]
 
 omit [Finite F] in
 theorem card_A1sub : Nat.card (A1sub ν (F := F)) = 3 := by
-  rw [A1sub, card_map_eq_of_ker _ _ fun x hx =>
+  rw [A1sub, card_map_of_forall_eq_one _ _ fun x hx =>
     ker_Adom ν hF x (A12dom_le_Adom (A1dom_le_A12dom hx)), card_A1dom]
 
 omit hF in
@@ -301,18 +287,6 @@ theorem a₂_pow_three : a₂ ν (F := F) ^ 3 = 1 := by
   rw [a₂, ← map_pow]
   simp only [Prod.pow_mk, one_pow, ← map_pow, c3_pow_three]
   rw [blk_one_one, blk_one_one]
-
-omit hF in
-theorem centralizer_zpowers_eq {H : Type*} [Group H] (g : H) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup H) : Set H) =
-      Subgroup.centralizer ({g} : Set H) := by
-  apply le_antisymm
-  · exact Subgroup.centralizer_le (by simp [Subgroup.mem_zpowers])
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.1 hx).symm m).eq
 
 omit hF in
 omit [Finite F] in
@@ -336,7 +310,7 @@ theorem isSubnormal_blkRange (h3 : (3 : F) ≠ 0) {ι : Type} [Fintype ι] [Deci
 theorem glaPComponent_J (h3 : (3 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) :
     GLAPComponent 3 (Subgroup.centralizer ((A1sub ν (F := F) : Subgroup (X ν (F := F))) :
       Set (X ν (F := F)))) (Jsub ν) := by
-  rw [A1sub_eq, centralizer_zpowers_eq, Jsub,
+  rw [A1sub_eq, centralizer_zpowers_om, Jsub,
     centralizer_mk_eq _ le_rfl (center_noThree ν hF) (a₁_pow_three ν)]
   refine (CFSG.glaPComponent_map_bijective_of_ker_le_center Nat.prime_three (π ν) ?_).1 _ ?_
   · rintro y ⟨-, hy⟩ x -
@@ -372,13 +346,13 @@ theorem ker_blkRange : ∀ y ∈ blkRange (F := F) (ι := Kap ν), π ν y = 1 �
 
 omit hF in
 theorem isQuasisimple_Jsub (h4 : 4 ≤ Nat.card F) : CFSG.Open.IsQuasisimple ↥(Jsub ν (F := F)) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (mapEquivOfKer (π ν) _ (ker_blkRange ν))
     (isQuasisimple_blkRange (by simp [Fintype.card_sum]) h4)
 
 omit hF [Finite F] in
 theorem three_dvd_Jsub : 3 ∣ Nat.card ↥(Jsub ν (F := F)) := by
-  rw [Jsub, card_map_eq_of_ker _ _ (ker_blkRange ν)]
+  rw [Jsub, card_map_of_forall_eq_one _ _ (ker_blkRange ν)]
   exact three_dvd_blkRange.trans (Subgroup.card_quotient_dvd_card _)
 
 theorem centMod_Asub (h4 : 4 ≤ Nat.card F) :
@@ -401,8 +375,8 @@ theorem centMod_Asub (h4 : 4 ≤ Nat.card F) :
     have e' : (Y * Y₀)⁻¹ * (Y₀ * Y) = 1 := eq_one_of_blk_one_mem_center h1
     rw [inv_mul_eq_one] at e'
     exact e'
-  have hQ3 : Q₀ ^ 3 = 1 := (isElemAbelian_zpowers c3_pow_three).2 _ hy.2.1
-  have hR3 : R₀ ^ 3 = 1 := (isElemAbelian_zpowers c3_pow_three).2 _ hy.2.2
+  have hQ3 : Q₀ ^ 3 = 1 := (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube c3_pow_three).2 _ hy.2.1
+  have hR3 : R₀ ^ 3 = 1 := (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube c3_pow_three).2 _ hy.2.2
   have hY₀3 : Y₀ ^ 3 = 1 := by
     rw [hY₀, ← map_pow, Prod.pow_mk, ← map_pow, Prod.pow_mk, hQ3, hR3, one_pow, blk_one_one,
       blk_one_one]
@@ -490,7 +464,7 @@ theorem isQuasisimple_J2sub (h4 : 4 ≤ Nat.card F) : CFSG.Open.IsQuasisimple �
       π ν y = 1 → y = 1 := fun y hy => ker_blkRange ν y (by
     obtain ⟨y', -, rfl⟩ := hy
     exact ⟨y', rfl⟩)
-  refine CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  refine Open.IsQuasisimple.of_mulEquiv
     ((mapEquivOfKer (π ν) _ hker).trans (mapEquivOfKer _ _ fun x _ hx => ?_))
     (isQuasisimple_blkRange (by simp [Fintype.card_sum]) h4)
   exact blkInr_injective (hx.trans (map_one _).symm)

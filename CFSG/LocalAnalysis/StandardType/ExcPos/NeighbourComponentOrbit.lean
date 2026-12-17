@@ -63,7 +63,7 @@ theorem ratOrbit_eq_of_isQuasisimple_le
         x (hi hx) y (hj hy)
     exact hxy.symm
   have hperf : ⁅H, H⁆ = H :=
-    CFSG.StandardType.TableCRes.tcCommutator_self_of_isQuasisimple hH
+    commutator_self_eq_of_isQuasisimple hH
   have hne : H ≠ ⊥ := CFSG.StandardType.TableCRes.tcNe_bot_of_isQuasisimple hH
   exact hne (hperf.symm.trans hcomm)
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveListBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSL
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBPureGraph
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem lieModel_of_isComponent_GL {k : Type} [Field k] [Finite k] {p j : ℕ} (
     StatedLieAdmissible .PSL n p j ∧ LieModel (L ⧸ center L) .PSL n p j := by
   by_cases hsmall : n = 1 ∨ n = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k hsmall
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, h22, h23⟩ := CatalogueBGeneralLinear.retained_parameters n k hn hsmall
   have : Group.IsPerfect L := hL.1.1
   have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
@@ -39,7 +40,7 @@ theorem lieModel_of_isComponent_GL {k : Type} [Field k] [Finite k] {p j : ℕ} (
   have hSL : LieModel (SpecialLinearGroup (Fin (m + 1)) k ⧸ center _) .PSL (m + 1) p j :=
     Or.inl ⟨by decide,
       LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient m k hadm hk⟩
-  exact lieModel_centerQuotient_of_mulEquiv
+  exact LinearPilot.lieModel_quotient_center_congr
     (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective) hSL
 
 theorem exists_component_factor {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
@@ -278,7 +279,7 @@ theorem false_of_fiveA5_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f :
         mul_inv_cancel_right]
   obtain ⟨L, hL, hLm⟩ := h'.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := FiveList.exists_component_glSubgroup ψ hinv _ hmap hL
-  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieModel.of_mulEquiv eN hLm
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact Odd.pow (by decide)
@@ -289,16 +290,16 @@ theorem false_of_fiveA5_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f :
         hsquare
     have hN' := LocalCores.isComponent_map_mulEquiv e hN
     have hN'm : LieModel ((N.map e.toMonoidHom) ⧸ center (N.map e.toMonoidHom)) .PSL 2 2 2 :=
-      FiveList.lieModel_centerQuotient_of_mulEquiv (N.equivMapOfInjective _ e.injective) hNm
+      LinearPilot.lieModel_quotient_center_congr (N.equivMapOfInjective _ e.injective) hNm
     rcases FiveList.exists_component_factor hN' with ⟨M, hM, ⟨eM⟩⟩ | ⟨M, hM, ⟨eM⟩⟩
     · obtain ⟨hadmr, hmodr⟩ := FiveList.lieModel_of_isComponent_GL hp hf hK hr hM
       obtain ⟨-, hr2, h5⟩ := eq_five_of_lieModel_PSL_two_two
-        (FiveList.lieModel_centerQuotient_of_mulEquiv eM hN'm) hp2 hadmr hmodr
+        (LinearPilot.lieModel_quotient_center_congr eM hN'm) hp2 hadmr hmodr
       have hK5 : Nat.card K = 5 := by rw [hK, eq_one_of_five_pow_eq_five h5, pow_one]
       exact h'.not_dvd (FiveList.dvd_card_fixed_of_inner_two hK5 hr2 hs hrs A e hinv hmap)
     · obtain ⟨hadms, hmods⟩ := FiveList.lieModel_of_isComponent_GL hp hf hK hs hM
       obtain ⟨-, hs2, h5⟩ := eq_five_of_lieModel_PSL_two_two
-        (FiveList.lieModel_centerQuotient_of_mulEquiv eM hN'm) hp2 hadms hmods
+        (LinearPilot.lieModel_quotient_center_congr eM hN'm) hp2 hadms hmods
       have hK5 : Nat.card K = 5 := by rw [hK, eq_one_of_five_pow_eq_five h5, pow_one]
       exact h'.not_dvd (FiveList.dvd_card_fixed_of_inner_two hK5 hs2 hr (by omega) A
         (e.trans MulEquiv.prodComm) hinv hmap)
@@ -310,9 +311,9 @@ theorem false_of_fiveA5_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f :
     let eQ := CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A c hc
     have hN' := LocalCores.isComponent_map_mulEquiv eQ hN
     obtain ⟨hadmE, hmodE⟩ := FiveList.lieModel_of_isComponent_GL hp (j := 2 * f) (by omega)
-      (by rw [CatLeafProof.OddInner.card_extension, hK, ← pow_mul, mul_comm]) hm hN'
+      (by rw [HarrisLit.T1.P51Q.card_quadExt, hK, ← pow_mul, mul_comm]) hm hN'
     obtain ⟨-, -, h5⟩ := eq_five_of_lieModel_PSL_two_two
-      (FiveList.lieModel_centerQuotient_of_mulEquiv (N.equivMapOfInjective _ eQ.injective) hNm)
+      (LinearPilot.lieModel_quotient_center_congr (N.equivMapOfInjective _ eQ.injective) hNm)
       hp2 hadmE hmodE
     have := eq_one_of_five_pow_eq_five h5
     omega
@@ -348,7 +349,7 @@ theorem eq_of_fiveA5_field_psl {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Fi
     (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc)).symm.trans
       (CatLeafProof.fixedSubgroupCongrEquiv _ _).symm
   obtain ⟨L, hL, hLm⟩ := (h.of_mulEquiv Ψ').1
-  have hL2 := CatLeafProof.isPComponent_two_of_isComponent hL
+  have hL2 := GH74.E2.isPComponent_two_of_component hL
   obtain ⟨hcard, -, hsmall, hiso⟩ :=
     CatalogueBHigherLinearField.linear_field_involution_fixed_p_components n hn K σ hσ2 hσ
   have hcardk : Nat.card (CatalogueBHigherLinearField.fixedField K σ) = 5 ^ (f / 2) := by
@@ -401,9 +402,9 @@ theorem false_of_fiveA5_graphField_psl {n : ℕ} (hn : 3 ≤ n) {K : Type} [Fiel
   let Ψt : fixedSubgroup (CatalogueBGraphField.graphFieldAction n K A σ) ≃*
       CatalogueBGraphField.twistedFixedPSL n K A σ := MulEquiv.refl _
   have hL' : IsComponent (L.map Ψt.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψt hL
-  have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := LinearPilot.lieModel_quotient_center_congr
     (L.equivMapOfInjective Ψt.toMonoidHom Ψt.injective) hLm
-  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (CatLeafProof.isPComponent_two_of_isComponent hL')
+  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (GH74.E2.isPComponent_two_of_component hL')
   obtain ⟨eQ⟩ := CatLeafProof.nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n)
     hunitary
   have hadm : StatedLieAdmissible .PSU n 5 (f / 2) := by
@@ -483,9 +484,9 @@ theorem FiveList.lieModel_of_isComponent_statedSp {k : Type} [Field k] [Finite k
     StatedLieAdmissible .PSp m p j ∧ LieModel (L ⧸ center L) .PSp m p j := by
   have hadm := CatLeafProof.OddInner.admissible_PSp hp hp2 hj hm
   refine ⟨hadm, ?_⟩
-  obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple
+  obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple
     (LieType.Universal.Symplectic.isQuasisimple_of_admissible m k hadm hk) hL
-  exact FiveList.lieModel_centerQuotient_of_mulEquiv Subgroup.topEquiv.symm
+  exact LinearPilot.lieModel_quotient_center_congr Subgroup.topEquiv.symm
     (Or.inl ⟨by decide, LieType.Universal.Symplectic.statedClassicalModel_center_quotient m k
       hadm hk⟩)
 
@@ -561,7 +562,7 @@ theorem oddFivePSLGraphInput_of_orth (hO : OddFiveOrthComponentInput)
   have h' := h.of_eq heq
   obtain ⟨L, hL, hLm⟩ := h'.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := FiveList.exists_component_glSubgroup ψ hinv _ hmap hL
-  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieModel.of_mulEquiv eN hLm
   rcases hform with hsymm | ⟨halt, -⟩
   · have hR := transpose_inv_of_transpose_eq A hsymm
     let Φ : CatalogueBGraphForm.isometryGroup n K A⁻¹ ≃*
@@ -569,7 +570,7 @@ theorem oddFivePSLGraphInput_of_orth (hO : OddFiveOrthComponentInput)
       (isometryGroupEquiv A⁻¹).symm.trans
         (MulEquiv.subgroupCongr (orthogonalGroup_matrixQuadraticForm hodd A⁻¹ hR).symm)
     have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-    have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := LinearPilot.lieModel_quotient_center_congr
       (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
     obtain ⟨hf1, hn34⟩ := hO K (Fin n → K) f hf hK (matrixQuadraticForm A⁻¹)
       (polarBilin_matrixQuadraticForm_nondegenerate hodd A⁻¹ hR)
@@ -590,7 +591,7 @@ theorem oddFivePSLGraphInput_of_orth (hO : OddFiveOrthComponentInput)
     rw [Module.finrank_fin_fun] at hdm
     let Φ := (isometryGroupEquiv A⁻¹).symm.trans eS
     have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-    have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := LinearPilot.lieModel_quotient_center_congr
       (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
     obtain ⟨hadmS, hmodS⟩ := FiveList.lieModel_of_isComponent_statedSp hp (by norm_num) hf hK
       (by omega) hN'

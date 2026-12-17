@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 public import CFSG.ClassicalInvolution.WeakCT.Exceptional
 public import CFSG.ClassicalInvolution.WeakCT.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universal
   CFSG.ClassicalInvolution.WeakCT CFSG.Timmesfeld
-
-private theorem range_subtype_comp {G : Type} [Group G] {K : Type} [Group K] {H : Subgroup G}
-    (Ψ : K →* ↥H) (hs : Function.Surjective Ψ) : (H.subtype.comp Ψ).range = H := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hs, Subgroup.map_top,
-    Subgroup.range_subtype]
-
-private theorem ker_subtype_comp {G : Type} [Group G] {K : Type} [Group K] {H : Subgroup G}
-    (Ψ : K →* ↥H) : (H.subtype.comp Ψ).ker = Ψ.ker :=
-  MonoidHom.ker_comp_of_injective Ψ H.subtype (Subgroup.subtype_injective H)
-
-private theorem map_subtype_comp {G : Type} [Group G] {K : Type} [Group K] {H : Subgroup G}
-    (Ψ : K →* ↥H) (S : Subgroup K) (T : Subgroup ↥H) (h : S.map Ψ = T) :
-    S.map (H.subtype.comp Ψ) = T.map H.subtype := by
-  rw [← Subgroup.map_map, h]
 
 section PresE8
 
@@ -59,7 +46,7 @@ theorem ggPresentsG0_typeE8_of_system_levi {f : ℕ} (hq : 4 ≤ 2 ^ f) {H : Sub
       have hrank : (ggU .E8 0 f).D.rank = 8 := rfl
       rw [hrank]
       norm_num
-    · exact range_subtype_comp Ψ₀ hsurj
+    · exact CFSG.range_subtype_comp Ψ₀ hsurj
     · exact (ker_subtype_comp Ψ₀).le.trans hker
     · exact hqs.1.commutator_eq_top
   · intro k

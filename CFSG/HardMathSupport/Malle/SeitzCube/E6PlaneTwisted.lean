@@ -58,7 +58,7 @@ theorem twistedPlaneE6_three : TwistedPlaneE6 fun q p => p ≠ 3 ∧ p ∣ q ^ 2
   obtain ⟨R, hRt, hRne, hRp, hRn⟩ := exists_rootSingle_fixed Fr hq2 hFr w
     (mem_rootFinset.1 e6PlaneTheta_mem) hwθ
   have hEfix : E ≤ twistFix .E6 Fr (canonicalRep (coxeterSystem Tag.E6) L w) := fun x hx =>
-    mem_twistFix.2 ⟨torusGroup_le_adjointGroup' (hEt hx).1, (hEt hx).2⟩
+    mem_twistFix.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hEt hx).1, (hEt hx).2⟩
   exact ⟨canonicalRep (coxeterSystem Tag.E6) L w, canonicalRep_mem_adjointGroup _ L w, E, R,
     hEfix, hRt, hEab, hEc, hRne, hRp, fun x hx => hRn x (hEt hx).1 (hEfix hx)⟩
 

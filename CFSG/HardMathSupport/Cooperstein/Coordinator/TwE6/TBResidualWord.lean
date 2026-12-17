@@ -29,13 +29,6 @@ private def tw27n5 : Fin Tag.E6.rank := ⟨5, by decide⟩
 
 private def tw27v0 : Fin e6Data.d := ⟨0, by decide⟩
 
-omit [Finite K] in
-private theorem tw27_isSign_eq_one {ε : K} (h : IsSign ε) : ε = 1 := by
-  rcases h with h | h
-  · exact h
-  · rw [h]
-    exact CharTwo.neg_eq 1
-
 private theorem tw27_nhat_single (a : Fin TwistTag.E6.foldedTag.rank) (b : Fin e6Data.d) :
     twRep27 σ ((twistedE6CoverData hf hK σ hσ).nhat a) (Finsupp.single b 1) =
       Finsupp.single ((TwistTag.E6.orbitWord a).foldr (fun i b => e6Data_valid.sRefl i b) b) 1 := by
@@ -44,7 +37,7 @@ private theorem tw27_nhat_single (a : Fin TwistTag.E6.foldedTag.rank) (b : Fin e
       ε • Finsupp.single ((TwistTag.E6.orbitWord a).foldr (fun i b => e6Data_valid.sRefl i b) b) 1 := by
     rw [twRep27_apply, nhat_coe hf hK σ hσ a, minOrbitHom_WSL]
     exact hε'
-  rw [hnc, tw27_isSign_eq_one hε, one_smul]
+  rw [hnc, Timmesfeld.LieEmbed.isSign_eq_one hε, one_smul]
 
 theorem twRep27_nWord_single (l : List (Fin TwistTag.E6.foldedTag.rank)) (b : Fin e6Data.d) :
     twRep27 σ (nWord hf hK σ hσ l) (Finsupp.single b 1) = Finsupp.single (wordIdx l b) 1 := by
@@ -130,8 +123,8 @@ private theorem tw27_rootOp_neg_e0_lw (w : Fin e6Data.d →₀ K) :
   | single b c =>
     rw [← Finsupp.smul_single_one b c, map_smul, e6Data_valid.rootOp_neg_single_apply (R := K)]
     by_cases hb : e6Data.wt b tw27n0 = 1
-    · rw [ite_eq_left hb, Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (tw27_e0_no_lw b hb),
-        smul_zero]
+    · rw [ite_eq_left hb, smul_apply, Finsupp.single_apply,
+        ite_eq_right (tw27_e0_no_lw b hb).symm, smul_zero]
     · rw [ite_eq_right hb]
       simp
 
@@ -158,7 +151,8 @@ private theorem tw27_rootOp_neg_e5_lw (x : Fin e6Data.d →₀ K) :
     rw [← Finsupp.smul_single_one b c, map_smul, e6Data_valid.rootOp_neg_single_apply (R := K)]
     by_cases hb : e6Data.wt b tw27n5 = 1
     · rw [ite_eq_left hb]
-      simp only [Finsupp.smul_apply, Finsupp.single_apply, tw27_sRefl5_iff]
+      simp only [smul_apply, Finsupp.single_apply, @eq_comm _ lwIdx, tw27_sRefl5_iff,
+        @eq_comm _ lw1Idx]
     · have hne : b ≠ lw1Idx := fun e => hb (by rw [e]; exact hw1)
       rw [ite_eq_right hb]
       simp [hne]
@@ -166,8 +160,8 @@ private theorem tw27_rootOp_neg_e5_lw (x : Fin e6Data.d →₀ K) :
 private theorem tw27_hatY_lw (c : orbitField TwistTag.E6 K σ twN0) (x : Fin e6Data.d →₀ K) :
     twRep27 σ (hatY hf hK σ hσ twN0 c) x lwIdx = x lwIdx + σ (c : K) * x lw1Idx := by
   rw [tw27_hatY_eq hf hK σ hσ c]
-  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, Finsupp.add_apply,
-    Finsupp.smul_apply, smul_eq_mul, tw27_rootOp_neg_e0_lw, tw27_rootOp_neg_e5_lw, mul_zero, add_zero]
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, add_apply,
+    smul_apply, smul_eq_mul, tw27_rootOp_neg_e0_lw, tw27_rootOp_neg_e5_lw, mul_zero, add_zero]
 
 private theorem tw27_injective_foldr (L : List (Fin TwistTag.E6.tag.rank)) :
     Function.Injective
@@ -245,7 +239,7 @@ theorem twChi27_entry (w0 : List (Fin TwistTag.E6.foldedTag.rank))
   unfold twChi27
   rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hBinv, hw,
     tw27_hatY_lw hf hK σ hσ c x, hx_def]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, ea0, eb0, ea1, eb1, mul_ite, mul_one,
-    mul_zero]
+  simp only [add_apply, Finsupp.single_apply, @eq_comm _ lwIdx, @eq_comm _ lw1Idx, ea0,
+    eb0, ea1, eb1, mul_ite, mul_one, mul_zero]
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6

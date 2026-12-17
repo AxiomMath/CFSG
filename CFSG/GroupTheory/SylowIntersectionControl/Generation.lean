@@ -28,10 +28,10 @@ private lemma reflTransGen_sylowConjLink_of_eqvGen {𝓕 : Set (Subgroup G)} {K 
     · exact ConjVia.reflTransGen_of_le
         (h A B hA hB hAB (bot_lt_iff_ne_bot.mp hbot)) bot_le
   have hEqv : Relation.EqvGen (SylowConjLink p 𝓕 K (⊥ : Subgroup G)) S T := by
-    rw [← Relation.EqvGen.eqvGen_reflTransGen]
+    rw [← Relation.eqvGen_reflTransGen]
     exact Relation.EqvGen.mono hstep S T hST
   have : Std.Symm (SylowConjLink p 𝓕 K (⊥ : Subgroup G)) := ⟨fun _ _ h => h.symm⟩
-  rwa [Relation.EqvGen.eqvGen_eq_reflTransGen] at hEqv
+  rwa [Relation.eqvGen_eq_reflTransGen] at hEqv
 
 private lemma mem_iSup_sylowMembers_of_reflTransGen_fusionChain {𝓕 : Set (Subgroup G)}
     {S : Subgroup G} {g : G}

@@ -5,21 +5,16 @@ import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 import Mathlib.Data.Finset.Card
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
 
 public section
 
 namespace CFSG.KS.SporSch
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
-
-private theorem strictB_eqL (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by
-  simp [Nat.blt_eq]
-
-private theorem beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b := by
-  simp
 
 private def LexLt (a b c d : Nat) : Prop := a < c ∨ (a = c ∧ b < d)
 
@@ -52,16 +47,6 @@ private theorem lexLtK_iffL {a b c d : Nat} :
       · intro h
         omega
 
-private theorem mergeSort_lt_of_nodup {l : List Nat} (h : l.Nodup) :
-    (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· < ·) := by
-  have hs := List.pairwise_mergeSort (le := fun a b => decide (a ≤ b))
-    (fun a b c hab hbc => by simp at *; omega) (fun a b => by simp; omega) l
-  have hn : (l.mergeSort fun a b => decide (a ≤ b)).Nodup := (List.mergeSort_perm l _).nodup_iff.2 h
-  refine (hs.and hn).imp ?_
-  intro a b ⟨h1, h2⟩
-  simp at h1
-  omega
-
 theorem orderK_sound {V SO SOI w : Nat} {f : Nat → Nat} (h : orderK V f SO SOI w = true) :
     (((List.range V).map f).mergeSort fun a b => decide (a ≤ b)).Pairwise (· < ·) := by
   unfold orderK at h
@@ -69,15 +54,15 @@ theorem orderK_sound {V SO SOI w : Nat} {f : Nat → Nat} (h : orderK V f SO SOI
   have hP : ∀ i < V, pg w (mask w) SO i < V ∧ pg w (mask w) SOI (pg w (mask w) SO i) = i := by
     intro i hi
     have := allN_spec h1 i hi
-    rw [strictB_eqL] at this
+    rw [KC.C690.gcSB] at this
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 this
-    exact ⟨blt_iff.1 a, beq_iff.1 b⟩
+    exact ⟨blt_eq_true.1 a, beq_eq_true.1 b⟩
   have hM : ∀ i j, i < j → j < V → f (pg w (mask w) SO i) < f (pg w (mask w) SO j) := by
     intro i j hij hj
     induction j with
     | zero => omega
     | succ j ih =>
-      have := blt_iff.1 (allN_spec h2 j (by simp; omega))
+      have := blt_eq_true.1 (allN_spec h2 j (by simp; omega))
       rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
       · exact lt_trans (ih hij (by omega)) this
       · exact this
@@ -101,7 +86,7 @@ theorem orderK_sound {V SO SOI w : Nat} {f : Nat → Nat} (h : orderK V f SO SOI
     have : v ∈ (Finset.range V).image (pg w (mask w) SO) := by rw [himg]; simpa using hv
     simp only [Finset.mem_image, Finset.mem_range] at this
     exact this
-  apply mergeSort_lt_of_nodup
+  apply VOrb.TowerLib.mergeSort_lt
   rw [List.nodup_iff_injective_get]
   intro ⟨a, ha⟩ ⟨b, hb⟩ e
   simp only [List.length_map, List.length_range] at ha hb
@@ -206,7 +191,7 @@ theorem lineFlagsK_sound {N V wk K wb B wl LF : Nat} (h : lineFlagsK N V wk K wb
     lineFlags N V (unpack N wk K) (unpack N wb B) = unpack N wl LF := by
   unfold lineFlagsK at h
   obtain ⟨hN, h⟩ := (bAnd_iff _ _).1 h
-  have hN : N = 3 * V := beq_iff.1 hN
+  have hN : N = 3 * V := beq_eq_true.1 hN
   obtain ⟨κ, hκd⟩ : ∃ κ, κ = unpack N wk K := ⟨_, rfl⟩
   obtain ⟨β, hβd⟩ : ∃ β, β = unpack N wb B := ⟨_, rfl⟩
   rw [← hκd, ← hβd]
@@ -224,7 +209,7 @@ theorem lineFlagsK_sound {N V wk K wb B wl LF : Nat} (h : lineFlagsK N V wk K wb
         β[pg wl (mask wl) LF (3 * v + 2)]! (pg wl (mask wl) LF (3 * v + 2)) := by
     intro v hv
     have := allN_spec h v hv
-    simp only [strictB_eqL, bAnd_iff, blt_iff, beq_iff, lexLtK_iffL] at this
+    simp only [KC.C690.gcSB, bAnd_iff, blt_eq_true, beq_eq_true, lexLtK_iffL] at this
     obtain ⟨a0, a1, a2, k0, k1, k2, l1, l2⟩ := this
     have a0' : pg wl (mask wl) LF (3 * v) < N := a0
     have a1' : pg wl (mask wl) LF (3 * v + 1) < N := a1

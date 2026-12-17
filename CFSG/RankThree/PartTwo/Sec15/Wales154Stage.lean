@@ -117,7 +117,7 @@ theorem read154_hj (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8) {A L 
       · exact KFacts.KS14.not_isLThreeEpsAt_j2 5 1
           (Or.inr ⟨by norm_num, ⟨φJ.symm.trans φU⟩⟩)
     · exact (KFacts.KS14.ks17J2NotList.1 p (f * e)
-        (Proof155w3.isoLThreePi_of_mulEquiv φJ hiso)).elim
+        (Main148.isoLThreePi_congr φJ hiso)).elim
     · exact Or.inr (Or.inl h6)
     · exact Or.inr (Or.inr (Or.inl h5))
   · rcases h3 with hON | h7 | h7
@@ -127,7 +127,7 @@ theorem read154_hj (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8) {A L 
   · obtain ⟨φJ⟩ := quot_j2_of_allPointsHJ hR.toSec14Std hHJ hc' hL'
     exact (KFacts.KS14.ks17J2NotList.2.1.false (φJ.symm.trans φ7)).elim
   · obtain ⟨φJ⟩ := quot_j2_of_allPointsHJ hR.toSec14Std hHJ hc' hL'
-    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 (n * m) (IsLThreeEpsAt.of_mulEquiv φJ hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 (n * m) (Main148.isLThreeEpsAt_congr148 φJ hε)).elim
 
 end Read
 

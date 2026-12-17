@@ -3,8 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYDZ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveSection
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
-public import Certificates.Certificate27263
 import CFSG.Mathlib.GroupTheory.PermCommute
+import Certificates.Kernel.HSStd.A5S5
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYA5S5Data
 
 public section
 
@@ -34,17 +35,17 @@ theorem false_of_dConfig (hH2 : Harada39Two) {D : Type} [Group D]
       simpa [DConfig.tb, DConfig.fhom_apply] using this
     have hmem : c.tb * c.fhom c.σ₀ ∈ zpowers c.tb ⊔ zpowers c.vb := by
       rw [← h1]
-      exact hnorm.conj_mem _ (mem_sup_left (mem_zpowers _)) _
+      exact hnorm.conj_mem _ (Subgroup.mem_sup_left (mem_zpowers _)) _
     have hu : c.fhom c.σ₀ ∈ zpowers c.tb ⊔ zpowers c.vb := by
       have h2 := (zpowers c.tb ⊔ zpowers c.vb).mul_mem
-        ((zpowers c.tb ⊔ zpowers c.vb).inv_mem (mem_sup_left (mem_zpowers c.tb))) hmem
+        ((zpowers c.tb ⊔ zpowers c.vb).inv_mem (Subgroup.mem_sup_left (mem_zpowers c.tb))) hmem
       rwa [inv_mul_cancel_left] at h2
     have hbot : c.fhom c.σ₀ ∈ (zpowers c.tb ⊔ zpowers c.vb) ⊓ c.fhom.range :=
       ⟨hu, ⟨c.σ₀, rfl⟩⟩
     rw [c.V_inf_J, mem_bot] at hbot
     exact c.σ₀_ne (c.fhom_injective (hbot.trans (map_one c.fhom).symm))
   ·
-    have hstmt : a5s5Stmt := Certificates.certificate27263
+    have hstmt : a5s5Stmt := CertificateChecks.KernelHSStd.a5s5Stmt_kernel
     set t' : A5S5 := φ c.tb with ht'
     set u' : A5S5 := φ (c.fhom c.σ₀) with hu'
     have ht'2 : t' * t' = 1 := by rw [ht', ← map_mul, c.tb_sq, map_one]

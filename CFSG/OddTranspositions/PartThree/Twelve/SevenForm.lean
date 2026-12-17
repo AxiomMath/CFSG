@@ -11,6 +11,8 @@ import CFSG.OddTranspositions.PartThree.Twelve.Five
 import CFSG.OddTranspositions.PartThree.Nine.Setup
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthSymmetry
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
 
 public section
 
@@ -53,20 +55,6 @@ theorem IsOrthMarked.preimage {Γ : Set G} {n f : ℕ} (h : IsOrthMarked Γ n f)
   · intro z hz z' hz'
     rw [Function.comp_apply, Function.comp_apply, ← hcomm _ hz _ hz']
     exact ⟨fun h => h.map φ, fun h => by simpa using h.map φ.symm⟩
-
-theorem commute_symmetryGL_iff {K : Type} [Field K] [CharP K 2] {n : ℕ}
-    {Q₀ : QuadraticForm K (Fin n → K)} (hQ : Q₀.polarBilin.Nondegenerate) {a b : Fin n → K}
-    (ha : Q₀ a = 1) (hb : Q₀ b = 1) :
-    Commute (symmetryGL Q₀ a) (symmetryGL Q₀ b) ↔ polar Q₀ a b = 0 := by
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    rw [QuadraticMap.map_zero] at ha
-    exact zero_ne_one ha
-  rw [show Commute (symmetryGL Q₀ a) (symmetryGL Q₀ b) ↔
-      symmetryGL Q₀ a ∈ Subgroup.centralizer {symmetryGL Q₀ b} from
-      Subgroup.mem_centralizer_singleton_iff.symm,
-    mem_centralizer_symmetryGL_iff hQ hb (symmetryGL_mem Q₀ a), symmetryGL_mulVec_of_charTwo ha,
-    add_eq_left, smul_eq_zero, or_iff_left ha0]
 
 theorem isOrthMarked_compSet_of_isOrthReflection (hN : IsNormalSet D) (hD : IsOddTransp D)
     {x y d : G} (hloc : ∀ v ∈ compSet D x y d, LocalPivot D x y v)
@@ -185,7 +173,7 @@ theorem isOrthMarked_compSet_of_isOrthReflection (hN : IsNormalSet D) (hD : IsOd
     simp only [map_mul, map_inv]
     rw [hψι z hz, hψι z' hz', conj_symmetryGL (symmetryGL_mem Q₀ _), symmetryGL_mulVec]
   · intro z hz z' hz'
-    rw [← commute_symmetryGL_iff hQ₀ (hι1 z hz) (hι1 z' hz'), ← hψι z hz, ← hψι z' hz',
+    rw [← PartFour.commute_symmetryGL_iff hQ₀ (hι1 z hz) (hι1 z' hz'), ← hψι z hz, ← hψι z' hz',
       ← hψc, ← hcommiff _ (hmemΩ z hz) _ (hmemΩ z' hz'), hcS]
   ·
     have htop : Subgroup.closure (QuotientGroup.mk' R '' inClosure Ω) = ⊤ := by
@@ -260,7 +248,7 @@ theorem isOrthMarked_commSet_inter (hIH : Theorem4Below (Nat.card G)) (hC : Hypo
   have hy : φ w ∈ commSet D hC.d := by
     have h := (mem_commSet_map_iff φ hφD (a := v) (z := w)).mpr ⟨hw, hwv, hwv'⟩
     rwa [hφv] at h
-  have hxy : ¬ Commute (φ hC.d) (φ w) := fun h => hwd ((commute_map_iff φ).mp h).symm
+  have hxy : ¬ Commute (φ hC.d) (φ w) := fun h => hwd ((RankThree.PartOne.KFOUT3.commute_map_iff φ).mp h).symm
   have hM := (isOrthMarked_pivot hIH hC hMZ hα hs hn hf hSp hx hy hxy).preimage φ
   have hset : φ ⁻¹' (commSet D (φ hC.d) ∩ commSet D (φ w)) =
       commSet D hC.d ∩ commSet D w := by
@@ -306,7 +294,7 @@ theorem exists_quadraticForm_of_isOrthMarked {hC : HypothesisC D} {hα : hC.alph
   have hdimU : finrank K (Fin n → K) = n := by simp
   have hdimV : finrank F (Fin k ⊕ Fin k → F) = n := by simp [hnk, two_mul]
   obtain ⟨Q, hpol, hQ, hgenQ⟩ := exists_quadraticForm_of_marked (b := spForm k F) (φ := φ) hQ₀
-    (by rw [hdimU]; omega) (fun v => spForm_self v)
+    (by rw [hdimU]; omega) (fun v => ClassicalInvolution.ModelFacts.TG3.form_self_zero v)
     (fun v hv => spForm_nondegenerate.1 v hv) (hK.trans hF.symm) (hdimV.trans hdimU.symm)
     hφconj hφcomm hgen
   have hgenSp : ∀ g : StatedSp k F, (∀ v, Q (spEnd g v) = Q v) →
@@ -314,7 +302,7 @@ theorem exists_quadraticForm_of_isOrthMarked {hC : HypothesisC D} {hα : hC.alph
     intro g hg
     have h1 := hgenQ (spLin k F g) hg
     have h2 : {t | ∃ a, Q a = 1 ∧ t = CFSG.ClassicalGroups.Alternating.symplecticTransvection
-        (spForm k F) (fun v => spForm_self v) a 1} =
+        (spForm k F) (fun v => ClassicalInvolution.ModelFacts.TG3.form_self_zero v) a 1} =
         spLin k F '' ((fun a => spTransvection a 1) '' {a | Q a = 1}) := by
       ext t
       constructor

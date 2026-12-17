@@ -120,7 +120,7 @@ theorem phi_ker_le_span {v : RootModule Tag.D4 K} (hv : phi K v = 0) :
   have key4 : ∀ j : Fin 4, v (ker_labH j) =
       (v (ker_labH 1) • (hVec Tag.D4 K (1 : Fin 4) + hVec Tag.D4 K (3 : Fin 4))) (ker_labH j) := by
     intro j
-    simp only [ker_hVec_eq_labH, Finsupp.smul_apply, Finsupp.add_apply, Finsupp.single_apply,
+    simp only [ker_hVec_eq_labH, smul_apply, add_apply, Finsupp.single_apply,
       ker_labH_inj, smul_eq_mul]
     fin_cases j
     · simpa using h0

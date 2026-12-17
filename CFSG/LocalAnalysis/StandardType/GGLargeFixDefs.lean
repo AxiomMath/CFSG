@@ -128,3 +128,14 @@ structure GGLargeDepCase (p N : ℕ) [Fact p.Prime] {V : Type} [AddCommGroup V] 
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma l04fD2_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
+    {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
+    (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : α i (h i) = 2 := by
+  rw [C.lin.pair i i]
+  simp [CartanMatrix.A]
+
+end CFSG.StandardType

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.SylowOddCentralKernel
 public import CFSG.Quasithin.Recognition.Stroth.Str86Frame
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBenderLarge
+import CFSG.Shared.GH74.Uniqueness.Bender.Models
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

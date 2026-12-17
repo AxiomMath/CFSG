@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartOne.K133.Leaf2
 public import CFSG.RankThree.PartOne.K133.Unitary4
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -25,7 +26,7 @@ theorem goodRes_statedProj_su_four {K : Type} [Field K] [Finite K] {ℓ f p : �
   have : Fact p.Prime := ⟨hp⟩
   have hℓ : ℓ.Prime := Fact.out
   have hZ : Subgroup.center (StatedProj (StatedSU 4 (ℓ ^ f) K)) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hne
+    center_eq_bot_of_nonabelian hne
   have hin : ∀ E : Subgroup (MulAut (StatedProj (StatedSU 4 (ℓ ^ f) K))), IsElementaryAbelian p E →
       E ≤ inner (StatedProj (StatedSU 4 (ℓ ^ f) K)) := fun E hE =>
     le_inner_of_isPGroup_of_not_dvd_outer hp hOut (IsElementaryAbelian.isPGroup p E)

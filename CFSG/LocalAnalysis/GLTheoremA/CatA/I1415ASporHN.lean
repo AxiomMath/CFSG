@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporHN
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Chev2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Pass
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +35,7 @@ theorem acompOK_f (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge)
   have hnp : ¬ (Nat.card ↥IJ).Prime := by
     rw [hcardI]
     norm_num
-  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥IJ) hnp
+  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥IJ) hnp
   have h5 : 5 ∣ Nat.card ↥IJ := by
     rw [hcardI]
     norm_num
@@ -69,9 +72,9 @@ theorem acompOK_JH (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge
     obtain ⟨c, hc⟩ := isConj_iff.1 he
     have hko : orderOf (fJ ^ e) = 5 := by
       rw [← hc]
-      exact (orderOf_conj_eq c k).trans hk5
+      exact (Monster.GMS.orderOf_conj_aux c k).trans hk5
     have hcent : Subgroup.centralizer ({fJ ^ e} : Set JH) = Subgroup.centralizer ({fJ} : Set JH) :=
-      centralizer_pow_eq (by rw [hko, orderOf_fJ]) (by rw [orderOf_fJ]; norm_num)
+      centralizer_pow_eq (by rw [hko, CFSG.Sporadic.HNOddCore.orderOf_fJ]) (by rw [CFSG.Sporadic.HNOddCore.orderOf_fJ]; norm_num)
     have hok : ACompOK 5 (fJ ^ e) := by
       intro I hI
       rw [hcent] at hI
@@ -113,7 +116,7 @@ theorem arow_HN_five
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HNSchreier.fam_hn_certified_simplicity.2 e.symm
   have hpr : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ a c : ↥JH, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥JH _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥JH _ hfin hs hpr
   have b : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := e.symm.trans (hbr .HN).some
   exact @arow_of_model .HN 5 ↥JH _ hfin hs hOut b hnc (acompOK_JH hb)
 

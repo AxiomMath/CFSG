@@ -61,7 +61,7 @@ theorem nk_l3odd_out :
     rw [show ((Q : Subgroup X).subgroupOf ⊤).index = (Q : Subgroup X).index from
       Subgroup.relIndex_top_right _]
     exact Sylow.not_dvd_index Q
-  obtain ⟨g, hgS⟩ := exists_conj_of_isSylowTwoOf_top_cs5 hQS hS
+  obtain ⟨g, hgS⟩ := L32_sylow_conj hQS hS
   have hconj : ∀ h ∈ HX, g * h * g⁻¹ ∈ S := by
     intro h hh
     rw [hgS]

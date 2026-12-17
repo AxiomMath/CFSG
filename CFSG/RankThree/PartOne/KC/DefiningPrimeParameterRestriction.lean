@@ -4,6 +4,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergCELinearDefiningWitness
 public import CFSG.RankThree.GroupTheory.SteinbergCESymplecticDefiningWitness
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDefiningComponent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem linear_defining_prime_actual_component_parameter_restriction {X : Type} 
   have e' : (L ⧸ Subgroup.center L) ≃* LinearFlag.projectiveSL n k :=
     (e.trans (projectiveSpecialLinearGroupEquivStatedProj n k).symm).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL n k)
-  obtain ⟨φ, hφ, hker⟩ := CFSG.RankThree.CentralLift.exists_top_cover e'
+  obtain ⟨φ, hφ, hker⟩ := exists_top_cover e'
   have hw : ∀ m : ℕ, Even m → 2 ≤ m → m < n →
       f * (m ^ 2 / 4 + (n - m) ^ 2 / 4) ≤ 3 := fun m hm hm2 hmn => by
     obtain ⟨u, -, -, V, -, -, -, hV⟩ :=
@@ -66,7 +67,7 @@ theorem symplectic_defining_prime_actual_component_parameter_restriction {X : Ty
     (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSp n p f) : n = 2 ∧ f = 1 := by
   have hL := CFSG.RankThree.Classical.localRank_le_of_le_quotient hp (by omega) N hN L
   obtain ⟨⟨-, hf, hn, -⟩, k, _, _, hk, ⟨e⟩⟩ := hmod
-  obtain ⟨φ, hφ, hker⟩ := CFSG.RankThree.CentralLift.exists_top_cover e
+  obtain ⟨φ, hφ, hker⟩ := exists_top_cover e
   obtain ⟨z, -, -, V, -, -, -, hV⟩ :=
     CFSG.RankThree.GroupTheory.symplectic_defining_prime_central_cover_two_local_rank_witness
       (G := L) ⊤ hp hp3 hn hk φ hφ hker

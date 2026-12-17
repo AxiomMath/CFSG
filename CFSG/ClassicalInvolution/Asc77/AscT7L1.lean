@@ -2,6 +2,7 @@ module
 
 import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinU
 public import CFSG.ClassicalInvolution.Asc77.AscT7K8
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem not_mem_tqMembers_of_mul (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOme
     exact Subgroup.mul_mem _ hcJ (Subgroup.inv_mem _ hb)
   have hcomm : ∀ y ∈ J, ⁅a, y⁆ ∈ oddCoreOf J := fun y hy =>
     (mem_trivialOnQuot_iff.mp ha).2 y hy
-  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := T7A.isPGroup_zpowers_of_orderOf_four ha4
+  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := isPGroup_zpowers_of_orderOf_four ha4
   rcases hΩ.center_two hp hq hJ hw a haJ ha2 hcomm with h | h
   · rw [h, orderOf_one] at ha4
     omega
@@ -211,19 +212,6 @@ theorem exists_uFrame (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K'
     exact i2.symm
 
 
-omit [Finite G] [IsSimpleGroup G] in
-theorem orderOf_four_of_sq {a w : G} (h : a * a = w) (hw1 : w ≠ 1) (hw2 : w * w = 1) :
-    orderOf a = 4 := by
-  have h2 : a ^ (2 ^ 1) ≠ 1 := by
-    intro h'
-    rw [pow_one, pow_two, h] at h'
-    exact hw1 h'
-  have h4 : a ^ (2 ^ (1 + 1)) = 1 := by
-    calc a ^ (2 ^ (1 + 1)) = (a * a) * (a * a) := by simp [pow_succ, mul_assoc]
-      _ = 1 := by rw [h, hw2]
-  have := orderOf_eq_prime_pow (p := 2) h2 h4
-  simpa using this
-
 omit [IsSimpleGroup G] in
 theorem not_mem_tqMembers_u (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z u e g) :
     K ∉ tqMembers Ω u ∧ K' ∉ tqMembers Ω u := by
@@ -237,8 +225,8 @@ theorem not_mem_tqMembers_u (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData �
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hs.hz hs.hK'
   obtain ⟨R, R', a, b, r, hR, hR', hRR', hRN, hR'N, haR, hbR', haW, hbW, hab, haa, hbb, hrR, hr⟩ :=
     T7K.exists_decomp hs hd
-  have ha4 : orderOf a = 4 := orderOf_four_of_sq haa hzK.ne_one hzK.sq
-  have hb4 : orderOf b = 4 := orderOf_four_of_sq hbb hzK.ne_one hzK.sq
+  have ha4 : orderOf a = 4 := late_orderOf_four haa hzK.ne_one hzK.sq
+  have hb4 : orderOf b = 4 := late_orderOf_four hbb hzK.ne_one hzK.sq
   have hbK' : b ∈ K' := hR'.1 hbR'
   have haK : a ∈ K := hR.1 haR
   have hbt : b ∈ trivialOnQuot K :=

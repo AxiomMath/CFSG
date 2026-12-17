@@ -22,7 +22,7 @@ theorem E3.exists_sylow_le_centralizer_of_conj {G : Type} [Group G] [Finite G] {
   have hOX : O ≤ X := oddCoreOf_le_self X
   have hXO : X ≤ Subgroup.normalizer (O : Set G) := fun l hl =>
     mem_normalizer_of_conjSub_eq (E3.conjSub_oddCoreOf hl)
-  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := Balance.isPGroup_zpowers_of_mul_self_eq_one ha
+  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha
   have hcomm : ∀ x ∈ X, a * x * a⁻¹ * x⁻¹ ∈ O := fun x hx => by
     have := hc x hx
     rwa [commutatorElement_def] at this

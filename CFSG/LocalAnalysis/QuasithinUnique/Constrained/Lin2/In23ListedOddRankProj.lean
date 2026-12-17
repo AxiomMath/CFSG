@@ -2,17 +2,13 @@ module
 
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
 namespace CFSG.QuasithinUnique.Lin2.OddRank
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.SectionRank CFSG.SectionRank.ClassicalEven Matrix
-
-theorem two_le_pRank_of_gens {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {x y : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : Commute x y) (hx1 : x ≠ 1)
-    (hy1 : ∀ n : ℕ, x ^ n ≠ y) : 2 ≤ pRank p (⊤ : Subgroup G) :=
-  CFSG.SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 hy1
 
 theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] {H : Subgroup (GL ι K)} {p : ℕ} [hp : Fact p.Prime] {x y : GL ι K}
@@ -34,7 +30,7 @@ theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : T
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
       Subgroup.mem_subgroupOf] at h
     simpa using h
-  refine two_le_pRank_of_gens (hpow x hxH hx) (hpow y hyH hy) (hcomm _ _ _ _ hxy)
+  refine SectionRank.two_le_pRank_top_of_commute (hpow x hxH hx) (hpow y hyH hy) (hcomm _ _ _ _ hxy)
     (fun h => hx1 ?_) (fun n h => ?_)
   · have := hmem _ _ (h.trans (map_one π).symm)
     simpa using this

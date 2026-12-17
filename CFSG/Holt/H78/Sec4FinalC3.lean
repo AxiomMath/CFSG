@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalC2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -214,11 +215,6 @@ theorem fixSet_ne_fixSet_x (hS : Sec4Setting G Ω) :
   rw [fixSet_zpowers, mem_fixedBy] at hδx
   exact hδγ (C.eq_γ_of_mem_fixSet_of_x_smul hS hδΦ hδx)
 
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem conj_ne_one {g y : G} (hy : y ≠ 1) : g⁻¹ * y * g ≠ 1 := fun h => hy (by
-  calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
-    _ = 1 := by rw [h]; group)
-
 theorem fixSet_eq_of_mem_V (hS : Sec4Setting G Ω) (D : C.Splitting hS) {T : Subgroup G}
     (hT : fusionIsSylowIn 2 T
       (Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)))
@@ -255,10 +251,10 @@ theorem fixSet_eq_of_mem_V (hS : Sec4Setting G Ω) (D : C.Splitting hS) {T : Sub
     rw [show g⁻¹ * w * g = c⁻¹ * (g₀⁻¹ * w * g₀) * c by rw [hg_def]; group]
     exact C.mem_Z_or_mem_V hS D hT hUT hxv h3 h2
   have hgΦ : g • fixSet Ω (Subgroup.zpowers v) = fixSet Ω (Subgroup.zpowers C.x) := by
-    rw [hg_def, mul_smul, smul_fixSet_zpowers_of_mem_centralizer hcC, ← fixSet_zpowers_conj, hg₀]
+    rw [hg_def, mul_smul, smul_fixSet_eq_of_mem_centralizer hcC, ← fixSet_zpowers_conj, hg₀]
   have hZF : ∀ {w : G}, g⁻¹ * w * g ∈ C.Z → w ≠ 1 →
       fixSet Ω (Subgroup.zpowers w) = fixSet Ω (Subgroup.zpowers C.x) := fun {w} hw hw1 => by
-    have hF := C.fixSet_eq_of_mem_Z hS hw (conj_ne_one hw1)
+    have hF := C.fixSet_eq_of_mem_Z hS hw (inv_conj_ne_one hw1)
     rw [fixSet_zpowers_conj_inv, inv_smul_eq_iff] at hF
     rw [hF, hgΦ]
   have hvV : g⁻¹ * v * g ∈ D.V := by
@@ -279,7 +275,7 @@ theorem fixSet_eq_of_mem_V (hS : Sec4Setting G Ω) (D : C.Splitting hS) {T : Sub
     exact C.eq_one_of_mem_V_of_mem_Z hS D hr (hrv ▸ C.v_mem_Z hS))
   have hJ := D.mul_mem_longInv r hr v (C.v_mem_Z hS) hr1 C.v_ne_one
   have hconj : IsConj v (r * v) :=
-    (C.isConj_of_mem_V hS D hxv hrvV (conj_ne_one hrv1)).trans
+    (C.isConj_of_mem_V hS D hxv hrvV (inv_conj_ne_one hrv1)).trans
       (isConj_iff.mpr ⟨g, by group⟩)
   exact C.not_mem_longInv_of_isConj hconj hJ
 

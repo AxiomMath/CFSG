@@ -5,6 +5,9 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.Quasithin.Background.P3GL24A5Dec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -18,30 +21,6 @@ local notation "L24" => Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField
 section Perm
 
 variable {G : Type*} [Group G]
-
-theorem coe_sup_of_perm {H K : Subgroup G}
-    (h : ∀ k ∈ K, ∀ x ∈ H, ∃ x' ∈ H, ∃ k' ∈ K, k * x = x' * k') :
-    ((H ⊔ K : Subgroup G) : Set G) = (H : Set G) * (K : Set G) := by
-  let M : Subgroup G :=
-    { carrier := (H : Set G) * (K : Set G)
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        obtain ⟨c', hc', b', hb', hbc⟩ := h b hb c hc
-        refine ⟨a * c', H.mul_mem ha hc', b' * d, K.mul_mem hb' hd, ?_⟩
-        calc a * c' * (b' * d) = a * (c' * b') * d := by group
-          _ = a * (b * c) * d := by rw [hbc]
-          _ = a * b * (c * d) := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        obtain ⟨a', ha', b', hb', hab⟩ := h b⁻¹ (K.inv_mem hb) a⁻¹ (H.inv_mem ha)
-        exact ⟨a', ha', b', hb', by rw [mul_inv_rev, hab]⟩ }
-  refine le_antisymm ?_ ?_
-  · have : H ⊔ K ≤ M := sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-      (fun x hx => ⟨1, H.one_mem, x, hx, one_mul x⟩)
-    exact this
-  · rintro _ ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
 
 theorem card_sup_of_perm [Finite G] {H K : Subgroup G}
     (h : ∀ k ∈ K, ∀ x ∈ H, ∃ x' ∈ H, ∃ k' ∈ K, k * x = x' * k')
@@ -317,7 +296,7 @@ theorem core_psl2_prime_le
     exact (Nat.not_even_iff_odd.mpr hu) (Nat.even_iff.mpr rfl)
   have hT4 : Nat.card (T : Subgroup (PSL2 K)) = 4 := by
     rw [Sylow.card_eq_multiplicity, hPu, show (4 : ℕ) = 2 ^ 2 by norm_num,
-      Nat.factorization_mul (by norm_num) hu0, Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) hu0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hu)
         (even_iff_two_dvd.mpr h))]
@@ -413,7 +392,7 @@ theorem core_psl2_prime_le
     have hTn : ((T : Subgroup (PSL2 K)).subgroupOf H).Normal := hVeq ▸ hV
     have hDN : D₁ ≤ Subgroup.normalizer ((T : Subgroup (PSL2 K)) : Set (PSL2 K)) := by
       intro x hx
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro t ht
       have := hTn.conj_mem ⟨t, Subgroup.mem_sup_right ht⟩ ht ⟨x, Subgroup.mem_sup_left hx⟩
       exact this
@@ -458,7 +437,7 @@ theorem core_psl2_prime_le
     have hσ : orderOf σ = 15 := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hgo, hm15]
     have hσ' : orderOf (σ : Equiv.Perm (Fin 5)) = 15 := by rw [Subgroup.orderOf_coe, hσ]
-    rcases CFSG.Quasithin.G11.G118.gl24_ord_alt5 σ σ.2 with h | h | h <;>
+    rcases gl24_ord_alt5 σ σ.2 with h | h | h <;>
       have := orderOf_dvd_of_pow_eq_one h <;> rw [hσ'] at this <;> norm_num at this
   ·
     exfalso

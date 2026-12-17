@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.OrbitFrattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_subgroupOf_eq {M P : Subgroup G} (hPM : P ≤ M) :
-    normalizer ((P.subgroupOf M : Subgroup M) : Set M) = (normalizer (P : Set G)).subgroupOf M := by
-  ext g
-  rw [mem_subgroupOf, mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h x
-    refine ⟨fun hx => ?_, fun hx => ?_⟩
-    · have := (h ⟨x, hPM hx⟩).1 (by rwa [mem_subgroupOf])
-      rwa [mem_subgroupOf] at this
-    · have hxM : x ∈ M := by
-        have := M.mul_mem (M.mul_mem (M.inv_mem g.2) (hPM hx)) g.2
-        simpa [mul_assoc] using this
-      have := (h ⟨x, hxM⟩).2 (by rwa [mem_subgroupOf])
-      rwa [mem_subgroupOf] at this
-  · intro h x
-    rw [mem_subgroupOf, mem_subgroupOf]
-    exact h x
 
 theorem card_inf_normalizer_mul_card {p : ℕ} [Fact p.Prime] [Finite G] (M K P : Subgroup G)
     (hKM : K ≤ M) (hKn : (K.subgroupOf M).Normal) (hPK : P ≤ K)
@@ -48,7 +31,7 @@ theorem card_inf_normalizer_mul_card {p : ℕ} [Fact p.Prime] [Finite G] (M K P 
     show Pk.map (K.subgroupOf M).subtype = _
     exact map_subgroupOf_eq_of_le hle
   have h := Proving.card_normalizer_mul_card_eq S
-  rw [hmap, hKcard, normalizer_subgroupOf_eq hPM] at h
+  rw [hmap, hKcard, normalizer_subgroupOf hPM] at h
   have e1 : Nat.card ((normalizer (P : Set G)).subgroupOf M) = Nat.card ↥(M ⊓ normalizer (P : Set G)) := by
     have : (normalizer (P : Set G)).subgroupOf M = (M ⊓ normalizer (P : Set G)).subgroupOf M := by
       ext x; simp [mem_subgroupOf]

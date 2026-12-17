@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsLeaf
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8Model
 public import Certificates.Certificate13666
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,18 +19,11 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_units_four (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
-  rw [Nat.card_units, hK]
-
-theorem pow_three_units (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  rw [← card_units_four hK]
-  exact pow_card_eq_one'
-
 theorem exists_eq_pow (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω = 3) (u : Kˣ) :
     ∃ m : ℕ, u = ω ^ m := by
   have hz : Subgroup.zpowers ω = ⊤ := by
     refine Subgroup.eq_top_of_card_eq _ ?_
-    rw [Nat.card_zpowers, hω, card_units_four hK]
+    rw [Nat.card_zpowers, hω, card_units_three hK]
   have hu : u ∈ Subgroup.zpowers ω := hz ▸ Subgroup.mem_top u
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
   refine ⟨(n % 3).toNat, ?_⟩
@@ -53,12 +47,12 @@ theorem pow_three_of_mem_torusGroup (hK : Nat.card K = 4) {g : ModGL τ K}
     (hg : g ∈ torusGroup τ K) : g ^ 3 = 1 := by
   obtain ⟨a, rfl⟩ := torusGroup_le_range_rootDiagUnitHom hg
   rw [← map_pow]
-  have : a ^ 3 = 1 := funext fun i => pow_three_units hK (a i)
+  have : a ^ 3 = 1 := funext fun i => StandardType.USixTwo.cube_unit_eq_one hK (a i)
   rw [this, map_one]
 
 theorem dV_mem_adjointGroup {B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} (hB : B * τ.cartan = 1)
     (ω : Kˣ) (x : Fin τ.rank → ZMod 3) : dV ω x ∈ adjointGroup τ K :=
-  CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+  LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootDiagUnit_mem_torusGroup_of_unimodular hB _)
 
 theorem pow_three_mem_of_mem_sup (hK : Nat.card K = 4) {L : Subgroup (ModGL τ K)}
@@ -77,54 +71,6 @@ theorem pow_three_mem_of_mem_sup (hK : Nat.card K = 4) {L : Subgroup (ModGL τ K
   refine mul_mem (mul_mem (mul_mem (hc 1) (hc 2)) (hc 3)) ?_
   rw [ht3]
   exact one_mem _
-
-theorem le_center_or_eq_top_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    (N : Subgroup Q) [N.Normal] : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimp, -⟩ := hQ
-  set π := QuotientGroup.mk' (Subgroup.center Q)
-  have hnorm : (N.map π).Normal := Subgroup.Normal.map ‹_› π (QuotientGroup.mk'_surjective _)
-  rcases hsimp.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    intro x hx
-    have : π x ∈ N.map π := Subgroup.mem_map_of_mem π hx
-    rw [h, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff x).1 this
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      rw [eq_top_iff]
-      intro x _
-      have hx : π x ∈ N.map π := h ▸ Subgroup.mem_top _
-      obtain ⟨n, hn, hnx⟩ := hx
-      have hz : n⁻¹ * x ∈ Subgroup.center Q := by
-        rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-        change (π n)⁻¹ * π x = 1
-        rw [hnx, inv_mul_cancel]
-      have : x = n * (n⁻¹ * x) := by group
-      rw [this]
-      exact mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hz)
-    have hcomm : ∀ a b : Q, a * b * a⁻¹ * b⁻¹ ∈ N := by
-      intro a b
-      have ha : a ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top a
-      have hb : b ∈ N ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top b
-      rw [← SetLike.mem_coe, Subgroup.normal_mul] at ha hb
-      obtain ⟨n, hn, z, hz, rfl⟩ := ha
-      obtain ⟨m, hm, y, hy, rfl⟩ := hb
-      have hz' := Subgroup.mem_center_iff.1 hz
-      have hy' := Subgroup.mem_center_iff.1 hy
-      have e : n * z * (m * y) * (n * z)⁻¹ * (m * y)⁻¹ = n * m * n⁻¹ * m⁻¹ := by
-        calc n * z * (m * y) * (n * z)⁻¹ * (m * y)⁻¹
-            = n * (z * (m * y)) * z⁻¹ * n⁻¹ * (y⁻¹ * m⁻¹) := by group
-          _ = n * ((m * y) * z) * z⁻¹ * n⁻¹ * (y⁻¹ * m⁻¹) := by rw [hz' (m * y)]
-          _ = n * m * (y * n⁻¹ * y⁻¹) * m⁻¹ := by group
-          _ = n * m * (n⁻¹ * y * y⁻¹) * m⁻¹ := by rw [hy' n⁻¹]
-          _ = n * m * n⁻¹ * m⁻¹ := by group
-      rw [e]
-      exact mul_mem (mul_mem (mul_mem hn hm) (inv_mem hn)) (inv_mem hm)
-    rw [eq_top_iff, ← hperf.commutator_eq_top]
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def]
-    exact hcomm a b
 
 section Normal
 
@@ -250,7 +196,7 @@ theorem eq_bot_of_le_rootSpan (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω
   have ht₀1 : t₀ ≠ 1 := by
     intro h
     rw [ht₀b] at h
-    have h1 : weylTuple w b = 1 := rootDiagUnit_injective (τ := τ) (K := K)
+    have h1 : weylTuple w b = 1 := C14W1.rootDiagUnit_injective' (τ := τ) (K := K)
       (h.trans (Units.ext rootDiag_one).symm)
     rw [h1] at hχt₀
     exact hω2 (hχt₀.symm.trans (by simp [rootChar]))
@@ -266,7 +212,7 @@ theorem eq_bot_of_le_rootSpan (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω
     rw [orderOf_eq_prime_iff]
     exact ⟨ht₀3, ht₀1⟩
   have hcent : ∀ n ∈ N, Commute (n : ModGL τ K) t₀ := by
-    rcases le_center_or_eq_top_of_isQuasisimple hqs N' with h | h
+    rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqs N' with h | h
     · intro n hn
       have hz := Subgroup.mem_center_iff.1 (h (hmemN' n hn)) ⟨t₀, ht₀L⟩
       have := congrArg Subtype.val hz

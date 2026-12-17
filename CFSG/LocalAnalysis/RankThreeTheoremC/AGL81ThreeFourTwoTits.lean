@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoPairsBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 import CFSG.Sporadic.Schreier.TitsAutD
+import Certificates.Kernel.TitsOver.Three.Glue
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -20,7 +23,7 @@ open CFSG.Sporadic.Schreier.Tits (titsD)
 theorem le_pairSide_of_pairP_le
     {Y : Subgroup (Equiv.Perm (Fin 1755))} (hPY : pairP pairData titsS ≤ Y) (hYG : Y ≤ titsD)
     (hY : Y ≠ titsD) : ∃ k < 2, Y ≤ pairSide pairData titsS (k + 2) := by
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, -, -⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, -, -, -, hSide, -, hGen, hMemS⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv
@@ -48,7 +51,7 @@ theorem le_pairSide_of_pairP_le
         exact (pairSide pairData titsS 3).mul_mem ((pairSide pairData titsS 3).mul_mem
           (pairN_le_pairSide (k := 1) (by norm_num) ha) hg)
           (pairN_le_pairSide (k := 1) (by norm_num) hb)
-  rcases le_or_le_of_subset_union hcov with h | h
+  rcases ComponentClassification.AschbacherStrongEmbedding.Lemma34.le_or_le_of_subset_union hcov with h | h
   · exact ⟨0, by norm_num, h⟩
   · exact ⟨1, by norm_num, h⟩
 
@@ -57,7 +60,7 @@ theorem eq_pairSide_of_le
     (hPY : pairP pairData titsS ≤ Y) (hYM : Y ≤ pairSide pairData titsS (k + 2)) (hJY : J ≤ Y)
     (hJ1 : J ≠ ⊥) (hJp : ⁅J, J⁆ = J) (hJs : IsSubnormal J Y) :
     J = pairSide pairData titsS k := by
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, hmem, -⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, hP, -, -, hSide, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv
@@ -80,7 +83,7 @@ theorem eq_pairSide_of_le
       rwa [card_pairP hS hP] at h
     have hsol := CFSG.StandardType.SimpleOrderFiveSixOneSix.isSolvable_of_lt_simple_card_5616
       hLsimple hcardL hlt h27
-    exact hJ1 (eq_bot_of_perfect_of_le_isSolvable (le_inf hJY hJL) hsol hJp)
+    exact hJ1 (eq_bot_of_commutator_eq_self_of_le (le_inf hJY hJL) hsol hJp)
   exact eq_of_perfect_of_isSubnormal_of_card_eq_two_mul hLY hYM hcard2 hLsimple hJY hJ1 hJp hJs
 
 private def PerfectSubnormalL33 {G : Type*} [Group G] (H : Subgroup G) : Prop :=
@@ -102,7 +105,7 @@ theorem nonempty_mulEquiv_catL33_of_le_of_not_dvd_index
     (hJs : IsSubnormal J H) :
     Nonempty (↥J ≃* (TauCeti.CFSGIndex.lie threeFourTwoL33Index).Group) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, -, -⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, hP, -, -, -, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv
@@ -171,7 +174,7 @@ theorem threeFourTwoAt_titsD
     intro k hk
     exact Subgroup.mem_subgroupOf.mp (h1 ▸ Subgroup.mem_top (⟨k, hk⟩ : K))
   have h3 : ¬ 3 ∣ H.index := by
-    obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+    obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
     have hTY : (T : Subgroup K) ≤ Y₀.subgroupOf K := fun t ht => by
       have h := (hT ▸ Subgroup.mem_map_of_mem K.subtype ht : (t : Y) ∈ (R : Subgroup Y) ⊓ K)
       exact Subgroup.mem_subgroupOf.mpr (hRY h.1)

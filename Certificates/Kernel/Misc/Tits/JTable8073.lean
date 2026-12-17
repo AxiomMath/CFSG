@@ -12,7 +12,6 @@ public meta import CFSG.Sporadic.Schreier.TitsBasic
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public import CFSG.Sporadic.Schreier.TitsCentral
 public import CFSG.Sporadic.Schreier.TitsChain
 public import CFSG.Quasithin.Recognition.CertTitsJCheckInputs
@@ -31,71 +30,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CertificateChecks.KernelSpor
 open CertificateChecks.KernelSpor.Tits2264 CertificateChecks.KernelSpor.Tits2268
 open CertificateChecks.KernelEvenBN
 
-theorem invCand_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-theorem rep_invCandJ {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_foldl]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
-
-theorem isInvA_of_rep {n : ℕ} {t r : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hr : Rep n r g⁻¹) : isInvA n t r = true := by
-  unfold isInvA
-  refine allLt_iff.2 fun i hi => ?_
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  refine ⟨ht.lt hi, ?_⟩
-  rw [ht.apply hi, hr ⟨_, (g ⟨i, hi⟩).2⟩]
-  simp
-
-theorem isInvA_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    isInvA n t (invCand n t) = true := isInvA_of_rep ht (rep_invCandJ ht)
-
-theorem permOfArr_of_rep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (h : Rep n t g) :
-    permOfArr n t = g := by
-  have hc : (∀ i < n, t[i]! < n) ∧ ∀ i < n, ∀ j < n, t[i]! = t[j]! → i = j :=
-    ⟨fun i hi => h.lt hi, fun i hi j hj hij => by
-      rw [h.apply hi, h.apply hj] at hij
-      have := g.injective (Fin.ext hij)
-      simpa using this⟩
-  ext x
-  rw [permOfArr, dite_eq_left hc]
-  change t[(x : ℕ)]! = _
-  exact h x
-
 theorem rep_unpack {p r : Nat} (h : permOK 1755 11 (mask 11) (1755 * 11) p r = true) :
     Rep 1755 (unpack 1755 11 p) (permOfArr 1755 (unpack 1755 11 p)) ∧
       Rep 1755 (unpack 1755 11 r) (permOfArr 1755 (unpack 1755 11 p))⁻¹ := by
@@ -105,15 +39,15 @@ theorem rep_unpack {p r : Nat} (h : permOK 1755 11 (mask 11) (1755 * 11) p r = t
 theorem jPel_size : jPel.size = 512 := by
   unfold jPel jLevels
   rw [table4_size bindsJ permJ TitsJ.hl]
-  exact Nat.eq_of_beq_eq_true sizeK
+  exact Nat.eq_of_beq_eq_true Batch27013.sizeK
 
 theorem jPel_spec :
     (∀ i < jPel.size, ∃ g ∈ titsJ, Rep 1755 jPel[i]! g) ∧
     (∀ g ∈ titsJ, ∃ i < jPel.size, Rep 1755 jPel[i]! g) := by
   have hA : ChainArrays titsQJ (titsJArrs.extract 0 4) titsJArrs (baseArr 1755 titsJBase)
       (wordsArr 4 9 titsJDerivations) :=
-    chainArrays_ofArrays' titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h := table4_spec hA (by norm_num : 0 < 4) titsLocalChains_check.2.2.2.1 rfl
+    chainArrays_ofArrays' Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := table4_spec hA (by norm_num : 0 < 4) Tits2268.chains.2.2.2.1 rfl
   rw [titsQJ_facts.2.2.1] at h
   exact h
 
@@ -121,18 +55,18 @@ theorem jPel_spec :
 
 theorem el_rep {i : ℕ} (hi : i < 512) : Rep 1755 jPel[i]! (el i) := by
   obtain ⟨g, -, hg⟩ := jPel_spec.1 i (by rw [jPel_size]; exact hi)
-  rw [el, permOfArr_of_rep hg]
+  rw [el, RankThree.Native.permOfArr_eq_of_rep hg]
   exact hg
 
 theorem el_mem {i : ℕ} (hi : i < 512) : el i ∈ titsJ := by
   obtain ⟨g, hgJ, hg⟩ := jPel_spec.1 i (by rw [jPel_size]; exact hi)
-  rw [el, permOfArr_of_rep hg]
+  rw [el, RankThree.Native.permOfArr_eq_of_rep hg]
   exact hgJ
 
 theorem el_surj {g : Equiv.Perm (Fin 1755)} (hg : g ∈ titsJ) : ∃ i < 512, el i = g := by
   obtain ⟨i, hi, hrep⟩ := jPel_spec.2 g hg
   rw [jPel_size] at hi
-  exact ⟨i, hi, permOfArr_of_rep hrep⟩
+  exact ⟨i, hi, RankThree.Native.permOfArr_eq_of_rep hrep⟩
 
 theorem el_inj {i j : ℕ} (hi : i < 512) (hj : j < 512) (h : el i = el j) : i = j := by
   let f : Fin 512 → titsJ := fun k => ⟨el k, el_mem k.2⟩

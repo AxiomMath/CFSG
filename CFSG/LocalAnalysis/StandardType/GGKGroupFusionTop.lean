@@ -6,6 +6,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

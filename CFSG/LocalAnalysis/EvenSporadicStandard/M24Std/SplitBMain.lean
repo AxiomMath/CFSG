@@ -21,9 +21,9 @@ theorem splitDataB_of_type
   intro z W hzW hz2 hzB hzH hzU hBW hcentW hsq hHW hphi hphiS hker
   have hcentL := cent_of_octadType h
   obtain ⟨hBL, e, he⟩ := h
-  obtain ⟨-, hinj, hadd, hmem, hsurj⟩ := Certificates.certificate24856
-  have hlet := Certificates.certificate24858
-  obtain ⟨hrel, hdual⟩ := Certificates.certificate24859
+  obtain ⟨-, hinj, hadd, hmem, hsurj⟩ := CertificateChecks.Batch24856.basisData_0
+  have hlet := CertificateChecks.Batch24858.letterData_0
+  obtain ⟨hrel, hdual⟩ := CertificateChecks.Batch24859.dualData_0
   have hE : SplitHyp B W z (fun c => iotaE e (ebasis4 fB c)) := by
     refine ⟨hzW, hz2, hzB, hzU, hBW, hcentW, hsq, hphi, hphiS, hker, ?_, ?_, ?_, ?_⟩
     · intro c d

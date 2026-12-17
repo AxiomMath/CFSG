@@ -395,3 +395,52 @@ end Ambient
           MiyamotoTupleThree h L η t Q A tH U V D n)
 
 end CFSG.LocalAnalysis
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U4
+open Matrix
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem unitary_entry {M : Matrix (Fin 4) (Fin 4) K}
+    (hM : (M.map h.bar)ᵀ * miyamotoJ4 K * M = miyamotoJ4 K) (i j : Fin 4) :
+    h.bar (M 0 i) * M 3 j + h.bar (M 1 i) * M 2 j + h.bar (M 2 i) * M 1 j +
+      h.bar (M 3 i) * M 0 j = miyamotoJ4 K i j := by
+  rw [← hM]
+  simp only [Matrix.mul_apply, Fin.sum_univ_four, Matrix.map_apply, Matrix.transpose_apply]
+  simp [miyamotoJ4]
+  ring
+
+end CFSG.LocalAnalysis.EvenBN.U4
+
+namespace CFSG.LocalAnalysis.EvenBN.U4
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem miyamotoI1_mul_comm {g g' : GL (Fin 4) K} (hg : g ∈ miyamotoI1 h)
+    (hg' : g' ∈ miyamotoI1 h) : g * g' = g' * g := by
+  obtain ⟨a, rfl⟩ := hg
+  obtain ⟨b, rfl⟩ := hg'
+  rw [← map_mul, ← map_mul, mul_comm]
+
+end CFSG.LocalAnalysis.EvenBN.U4
+
+namespace CFSG.LocalAnalysis.EvenBN.U4
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem miyamotoI2_commute {g g' : GL (Fin 4) K} (hg : g ∈ miyamotoI2 h)
+    (hg' : g' ∈ miyamotoI2 h) : g * g' = g' * g := by
+  obtain ⟨a, rfl⟩ := hg
+  obtain ⟨b, rfl⟩ := hg'
+  rw [← map_mul, ← map_mul, mul_comm]
+
+end CFSG.LocalAnalysis.EvenBN.U4

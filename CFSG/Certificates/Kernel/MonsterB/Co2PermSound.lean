@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.MonsterB.Co2Perm
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KLie.CT CFSG.KC.U6Orb
 
 theorem permGo_succ (n w X k : Nat) (M : Nat) :
     permGo n w X (k + 1) M = permStep n (pg w (mask w) X k) (permGo n w X k) M := rfl
-
-theorem testBit_lor (a b i : Nat) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) :=
-  Nat.testBit_or a b i
 
 theorem permGo_sound (n w X : Nat) : ∀ (k M : Nat), permGo n w X k M = true →
     (∀ a < k, pg w (mask w) X a < n ∧ M.testBit (pg w (mask w) X a) = false) ∧
@@ -26,7 +24,7 @@ theorem permGo_sound (n w X : Nat) : ∀ (k M : Nat), permGo n w X k M = true �
     exact ⟨fun a ha => absurd ha (Nat.not_lt_zero a), fun a _ ha => absurd ha (Nat.not_lt_zero a)⟩
   | succ k ih =>
     intro M h
-    rw [permGo_succ, permStep, andB_eq_true, andB_eq_true, notB_eq, strictB_eq, bit_eq,
+    rw [permGo_succ, permStep, SortTree.andB_true_iff, SortTree.andB_true_iff, O8.PA.ctNotB_eq, strictB_eq, F2Mat.bit_eq_testBit,
       Nat.blt_eq, pw2_eq] at h
     obtain ⟨hlt, hbit, hrest⟩ := h
     obtain ⟨h1, h2⟩ := ih _ hrest
@@ -34,12 +32,12 @@ theorem permGo_sound (n w X : Nat) : ∀ (k M : Nat), permGo n w X k M = true �
     have hne : ∀ a < k, pg w (mask w) X a ≠ pg w (mask w) X k := by
       intro a ha e
       have := (h1 a ha).2
-      rw [e, testBit_lor, Nat.testBit_two_pow_self, Bool.or_true] at this
+      rw [e, tb_lor, Nat.testBit_two_pow_self, Bool.or_true] at this
       exact Bool.noConfusion this
     refine ⟨fun a ha => ?_, fun a b ha hb e => ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl
       · have := (h1 a ha).2
-        rw [testBit_lor, Bool.or_eq_false_iff] at this
+        rw [tb_lor, Bool.or_eq_false_iff] at this
         exact ⟨(h1 a ha).1, this.1⟩
       · exact ⟨hlt, hbit'⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl <;>

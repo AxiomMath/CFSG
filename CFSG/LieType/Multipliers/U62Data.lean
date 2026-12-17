@@ -119,3 +119,23 @@ namespace CFSG.LieType.Multipliers.U62
   [kerThree, kerTwo, kerTwo', kerTwo ++ kerTwo']
 
 end CFSG.LieType.Multipliers.U62
+
+end
+
+namespace CFSG.LieType.Multipliers.U62
+
+public theorem kerThree_mem : kerThree ∈ rels := by decide
+
+end CFSG.LieType.Multipliers.U62
+
+namespace CFSG.LieType.Multipliers.U62
+
+public theorem kerSix_mem : kerSix ∈ rels := by decide
+
+end CFSG.LieType.Multipliers.U62
+
+namespace CFSG.LieType.Multipliers.U62
+
+public theorem kerTwo_mem : kerTwo ∈ rels := by decide
+
+end CFSG.LieType.Multipliers.U62

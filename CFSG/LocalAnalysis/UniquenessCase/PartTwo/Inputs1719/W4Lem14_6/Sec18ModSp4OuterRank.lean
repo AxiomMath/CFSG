@@ -63,7 +63,7 @@ theorem three_mul_le_rank_of_outer_matrix (hF : Fintype.card F = 2 ^ f) (hf : 2 
     simp [s]
   have hrn := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (A - 1))
   rw [hD] at key
-  unfold Matrix.rank
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [Module.finrank_fintype_fun_eq_card] at *
   omega
 

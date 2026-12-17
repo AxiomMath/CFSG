@@ -44,3 +44,24 @@ theorem GGQ2LDatum.weyl_eq_map {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ggPmD_fix {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
+    (M : GGQ2LDatum 3 Bs L x) :
+    ∀ v : M.V, (∀ g ∈ M.toWDatum.weyl, g v = v) ↔
+      v ∈ Submodule.span (ZMod 3) {M.xV} := by
+  intro v
+  have hfixed : v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) ↔
+      ∀ g ∈ M.toWDatum.weyl, g v = v := by
+    rw [M.weyl_eq_map, mem_ggFixedSubmodule_iff]
+    constructor
+    · rintro h g hg
+      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hg
+      exact h φ hφ
+    · intro h φ hφ
+      exact h (ggLin (p := 3) M.model φ) (Subgroup.mem_map_of_mem _ hφ)
+  rw [← hfixed, M.fixed_x]
+  rfl
+
+end CFSG.StandardType

@@ -52,10 +52,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.StandardType.GGSixA6F4ClsSpComp
@@ -69,7 +67,6 @@ import CFSG.LieType.Chevalley.PerfectSimpleRoot
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
 public import CFSG.Perm.ChainSpec
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieExc
@@ -78,6 +75,12 @@ import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerActionOuter
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapF4
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -111,7 +114,7 @@ theorem ggTBC_F4Two_comp_split {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     (by rw [← Nat.card_eq_fintype_card, hFcard]; norm_num)
   have hcenterJ : Subgroup.center ↥J = ⊥ := by
     have hcenterSp : Subgroup.center ↥(CFSG.Open.StatedSp 3 F) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := 3) (by norm_num)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (n := 3) (by norm_num)
     rw [eq_bot_iff]
     intro x hx
     have hmem : e x ∈ Subgroup.center ↥(CFSG.Open.StatedSp 3 F) := by
@@ -142,7 +145,7 @@ theorem ggTBC_F4Two_comp_split {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     by_contra hne
     let J' : Subgroup G := J.map (MulAut.conj c).toMonoidHom
     have hJ' : CFSG.Open.IsComponentOf J' N :=
-      CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hJopen hc
+      CGT.Foote82.BranchAAux.isComponentOf_conj hJopen hc
     have hne' : J ≠ J' := fun h => hne h.symm
     have hcomm : ∀ a ∈ J, ∀ b ∈ J', a * b = b * a :=
       fun a ha b hb =>
@@ -166,7 +169,7 @@ theorem ggTBC_F4Two_comp_split {K : Type} [Field K] [Finite K] (hK : Nat.card K 
       change Nat.card ↥(J.map (MulAut.conj c).toMonoidHom) = 1451520
       rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, hcardJ]
     have hcardsup : Nat.card ↥(J ⊔ J') = 1451520 * 1451520 := by
-      rw [CFSG.SeitzReduction.F4Pilot.card_sup_eq_mul_of_le_centralizer hle hdisj, hcardJ,
+      rw [card_sup_of_commute hle hdisj, hcardJ,
         hcardJ']
     have hdvd : Nat.card ↥(J ⊔ J') ∣ Nat.card G := by
       have h := Subgroup.card_dvd_of_le (show J ⊔ J' ≤ (⊤ : Subgroup G) from le_top)

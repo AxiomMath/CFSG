@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35IOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -161,14 +164,14 @@ theorem z_mem_commutator_sup [Finite G] :
     have hz : u⁻¹ * ((∏ t ∈ S, f t : genV N z) : G) = z := by rw [hsu]; group
     have hmem : u⁻¹ * ((∏ t ∈ S, f t : genV N z) : G) ∈
         ⁅genV N z, U ⊔ P⁆ ⊔ Asc77.centerIn z N :=
-      mul_mem (mem_sup_right (inv_mem huC)) (mem_sup_left hSc)
+      mul_mem (Subgroup.mem_sup_right (inv_mem huC)) (Subgroup.mem_sup_left hSc)
     rwa [hz] at hmem
 
 omit h in
 theorem map_conj_genV {g : G} (hg : g ∈ N) :
     (genV N z).map (MulAut.conj g).toMonoidHom = genV N z := by
   ext v
-  rw [mem_map_conj]
+  rw [mem_conj_map]
   constructor
   · intro hv
     have := conj_mem_genV hg hv
@@ -180,7 +183,7 @@ omit h in
 theorem map_conj_centerIn {g : G} (hg : g ∈ N) :
     (Asc77.centerIn z N).map (MulAut.conj g).toMonoidHom = Asc77.centerIn z N := by
   ext c
-  rw [mem_map_conj]
+  rw [mem_conj_map]
   constructor
   · intro hc
     have h1 := mem_centralizer_iff.1 (mem_inf.1 hc).2 g hg
@@ -248,7 +251,7 @@ theorem card_genV_mul_le [Finite G] {g : G} (hg : g ∈ N) (hgM : g ∉ cenM N z
     have hN : N ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) :=
       (h.le_sup_conj hg hgM).trans (sup_le (hnorm _ (le_sup_left.trans le_sup_left))
         (hnorm _ (le_sup_left.trans le_sup_right)))
-    have hzW : z ∈ A ⊔ B := mem_sup_left h.z_mem_commutator_sup
+    have hzW : z ∈ A ⊔ B := Subgroup.mem_sup_left h.z_mem_commutator_sup
     rw [genV, closure_le]
     rintro _ ⟨n, hn, rfl⟩
     exact (mem_normalizer_iff.1 (hN hn) z).1 hzW
@@ -257,7 +260,7 @@ theorem card_genV_mul_le [Finite G] {g : G} (hg : g ∈ N) (hgM : g ∉ cenM N z
   have hcardB : Nat.card B = Nat.card A := by
     rw [hBA]
     exact card_map_of_injective (MulAut.conj g).injective
-  have hpf := card_sup_mul_card_inf (h.le_normalizer_of_le_V hAV hBV)
+  have hpf := GroupTheory.card_sup_mul_card_inf_of_normalizes (h.le_normalizer_of_le_V hAV hBV)
   have hCAB : Asc77.centerIn z N ≤ A ⊓ B := le_inf le_sup_right le_sup_right
   calc Nat.card (genV N z) * Nat.card (Asc77.centerIn z N)
       ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) :=
@@ -277,12 +280,12 @@ theorem card_genV_le_of_transitive [Finite G] {t₁ : G} (ht₁ : t₁ ∈ conjI
     intro t ht
     by_cases htz : t = z
     · rw [htz]
-      exact mem_sup_right h.z_mem_commutator_sup
+      exact Subgroup.mem_sup_right h.z_mem_commutator_sup
     · obtain ⟨a, ha, rfl⟩ := htr t ht htz
       have hc : ⁅t₁⁻¹, a⁆ ∈ ⁅genV N z, U ⊔ P⁆ := commutator_mem_commutator (inv_mem ht₁V) ha
       rw [show a * t₁ * a⁻¹ = t₁ * ⁅t₁⁻¹, a⁆ by rw [commutatorElement_def]; group]
-      exact mul_mem (mem_sup_left (mem_zpowers t₁)) (mem_sup_right (mem_sup_left hc))
-  have hpf := card_sup_mul_card_inf (h.le_normalizer_of_le_V (zpowers_le.2 ht₁V) hAV)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t₁)) (Subgroup.mem_sup_right (Subgroup.mem_sup_left hc))
+  have hpf := GroupTheory.card_sup_mul_card_inf_of_normalizes (h.le_normalizer_of_le_V (zpowers_le.2 ht₁V) hAV)
   have hz2 : Nat.card (zpowers t₁) ≤ 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_le_of_pow_eq_one two_pos (by rw [pow_two, h.mul_self_V ht₁V])
@@ -346,14 +349,14 @@ theorem commutator_le_of_card_two [Finite G] (h2 : Nat.card (barOf N z (U ⊔ P)
   obtain ⟨u, hu, hcu | hcu⟩ := h.exists_of_central (mem_inf.1 hcQV).1 hcen
   · have huV : u ∈ genV N z := hcu ▸ (mem_inf.1 hcQV).2
     rw [hcu]
-    exact mem_sup_right (h.inf_le_centerIn (mem_inf.2 ⟨hu, huV⟩))
+    exact Subgroup.mem_sup_right (h.inf_le_centerIn (mem_inf.2 ⟨hu, huV⟩))
   · have huV : u ∈ genV N z := by
       have : u = ⁅v, q⁆ * z⁻¹ := by rw [hcu]; group
       rw [this]
       exact mul_mem (mem_inf.1 hcQV).2 (inv_mem z_mem_V)
     rw [hcu]
-    exact mul_mem (mem_sup_right (h.inf_le_centerIn (mem_inf.2 ⟨hu, huV⟩)))
-      (mem_sup_left (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_right (h.inf_le_centerIn (mem_inf.2 ⟨hu, huV⟩)))
+      (Subgroup.mem_sup_left (mem_zpowers z))
 
 theorem card_commutator_sup_le_of_card_two [Finite G]
     (h2 : Nat.card (barOf N z (U ⊔ P)) = 2) :
@@ -361,7 +364,7 @@ theorem card_commutator_sup_le_of_card_two [Finite G]
   have hle : ⁅genV N z, U ⊔ P⁆ ⊔ Asc77.centerIn z N ≤ zpowers z ⊔ Asc77.centerIn z N :=
     sup_le (h.commutator_le_of_card_two h2) le_sup_right
   have hCV : Asc77.centerIn z N ≤ genV N z := inf_le_left
-  have hpf := card_sup_mul_card_inf (h.le_normalizer_of_le_V (zpowers_le.2 z_mem_V) hCV)
+  have hpf := GroupTheory.card_sup_mul_card_inf_of_normalizes (h.le_normalizer_of_le_V (zpowers_le.2 z_mem_V) hCV)
   have hz2 : Nat.card (zpowers z) = 2 := by rw [Nat.card_zpowers, h.orderOf_z]
   have hpos : 0 < Nat.card ↥(zpowers z ⊓ Asc77.centerIn z N) := Nat.card_pos
   calc Nat.card ↥(⁅genV N z, U ⊔ P⁆ ⊔ Asc77.centerIn z N)

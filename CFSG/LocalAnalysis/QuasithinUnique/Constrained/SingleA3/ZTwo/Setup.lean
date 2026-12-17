@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Dihedral
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwoConfig
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,16 +54,16 @@ theorem U'_le_R : conjSubgroup U x ≤ R := h.R_eq ▸ le_sup_right
 
 theorem S_norm_R : S ≤ normalizer (R : Set G) := by
   rw [h.R_eq]
-  exact fun s hs => A3Gen.mem_normalizer_sup (h.S_normalizes_U hs) (h.S_norm_U' hs)
+  exact fun s hs => mem_normalizer_sup' (h.S_normalizes_U hs) (h.S_norm_U' hs)
 
 theorem R_conj : conjSubgroup R x = R := by
-  rw [h.R_eq, A3Dich.conjSubgroup_sup, h.U'_conj, sup_comm]
+  rw [h.R_eq, LocalAnalysis.WeakClosure81.nineThree_conj_sup, h.U'_conj, sup_comm]
 
 theorem x_norm_R : x ∈ normalizer (R : Set G) :=
   conjSubgroup_eq_iff_mem_normalizer.mp h.R_conj
 
 theorem card_inf : Nat.card ↥(U ⊓ conjSubgroup U x) = 2 := by
-  have hh := A3Gen.card_sup_mul_card_inf_of_le_normalizer' (A := U) (B := conjSubgroup U x)
+  have hh := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := U) (B := conjSubgroup U x)
     (h.U_le.trans h.S_norm_U')
   rw [h.card_U, h.card_U', ← h.R_eq, h.card_R] at hh
   omega

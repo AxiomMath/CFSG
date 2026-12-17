@@ -78,7 +78,7 @@ theorem exists_lift_frame_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   refine ⟨((oddFrame 3 (GaloisField p e)).toHypFrame.longSL2 hij true false).range.map
       (MulAut.conj x).toMonoidHom, ⟨x, Pi.single k₀ 1, hlong, ?_⟩, ?_, ?_, ?_⟩
   · exact congrArg (Subgroup.map (MulAut.conj x).toMonoidHom) hR.symm
-  · rw [map_conj_map, hmap, La_range_eq_map_conj hx]
+  · rw [k330c_map_conj_map, hmap, La_range_eq_map_conj hx]
   · rw [← Subgroup.map_commutator, hperf]
   · rintro r ⟨r', hr', rfl⟩ hr
     have h2' : spinAction (quadOdd 3 (GaloisField p e)) x *
@@ -98,27 +98,6 @@ end Odd
 section Disjoint
 
 variable {F : Type} [Field F]
-
-theorem B12_inf_B23_su {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] :
-    B12 K p f ⊓ B23 K p f = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨⟨A, rfl⟩, ⟨A', hA'⟩⟩
-  rw [Subgroup.mem_bot]
-  have h' := congrArg (fun g : Su K p f 3 => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hA'
-  simp only [CFSG.LieType.Steinberg.coe_embSUid] at h'
-  have e00 := congrFun (congrFun h' 0) 0
-  have e01 := congrFun (congrFun h' 0) 1
-  have e10 := congrFun (congrFun h' 1) 0
-  simp [CFSG.LieType.Steinberg.embPair] at e00 e01 e10
-  have hdet := A.2.1
-  rw [Matrix.det_fin_two] at hdet
-  have e11 : ((A : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := by
-    rw [← e00, ← e01, ← e10] at hdet
-    simpa using hdet
-  have hA1 : A = 1 := by
-    refine Subtype.ext (Units.ext (Matrix.ext fun i j => ?_))
-    fin_cases i <;> fin_cases j <;> simp [← e00, ← e01, ← e10, e11]
-  rw [hA1, map_one]
 
 theorem La_eq_one_of_fix {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} (fr : Frame Q) {A : SL(2, K)}
@@ -274,7 +253,7 @@ theorem exists_modelB3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hmod : p ^ f % 4 = 3)
     exact Subgroup.mem_bot.2 (hA g hgA this)
   have d01 : R₀ ⊓ U₁ = ⊥ := by
     refine hmapinf _ _ hinj ?_
-    rw [himg, hU1map', ← hθU, ← hθV, ← Subgroup.map_inf _ _ θs hθinj, B12_inf_B23_su,
+    rw [himg, hU1map', ← hθU, ← hθV, ← Subgroup.map_inf _ _ θs hθinj, PhanD4.B12_inf_B23,
       Subgroup.map_bot]
   have d02 : R₀ ⊓ (twShort h2).range.map D.θ = ⊥ := by
     rw [eq_bot_iff]

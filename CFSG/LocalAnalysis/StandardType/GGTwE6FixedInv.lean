@@ -69,7 +69,7 @@ theorem exists_fixed_involution_twE6 {K : Type} [Field K] [Finite K] {n : ℕ} (
     have hneg : rootChar a (-α) = 1 := by
       have h := rootChar_sub a 0 α
       rwa [zero_sub, rootChar_zero, haα, inv_one, one_mul] at h
-    have hza := Subgroup.mem_centralizer_iff.1 (rootSpan_le_centralizer_rootDiagUnit a
+    have hza := Subgroup.mem_centralizer_iff.1 (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootSpan_le_centralizer a
       (S := {α, -α}) (by rintro β (rfl | rfl); exacts [⟨hα, haα⟩, ⟨IsRoot.neg hα, hneg⟩]) hz) _
       (Set.mem_singleton _)
     show (u : ModGL TwistTag.E6.tag K) * y = y * u

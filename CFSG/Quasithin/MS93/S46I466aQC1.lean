@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46I466aQSec
 public import CFSG.Quasithin.MS93.S46I466aQC2
 public import CFSG.Quasithin.MS93.S4AFMain
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_omegaZ {Q P K : Subgroup 𝔾} (hPQ : P ≤ Q)
   · have e : ⁅p, r⁆ = p * (r * p⁻¹ * r⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
     exact P.mul_mem hp (hconj _ (hQP hr) _ (P.inv_mem hp))
-  · refine le_normalizer_of_map_conj_le fun k hk => ?_
+  · refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rintro _ ⟨q, ⟨hq, h2, hc⟩, rfl⟩
     have hkq : k * q * k⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hKQ hk) q).mp hq
     refine ⟨hkq, ?_, fun r hr => ?_⟩
@@ -120,13 +121,13 @@ theorem commutator_qv_ltil_le_vv (h43 : S43) (hmin : PUMin M T L)
   set K₀ := Qv (puAmalgam h.le) y ⊓ (Vv _ y ⊔ Qv _ w) with hK₀
   have hK₀t : ⁅K₀, ZM (puAmalgam h.le) y'⁆ ≤ Vv _ y := by
     refine (Subgroup.commutator_mono inf_le_right le_rfl).trans ?_
-    refine commutator_sup_le_of Subgroup.le_normalizer (hQws.trans hVn) ?_ ?_
+    refine CFSG.commutator_sup_le_of Subgroup.le_normalizer (hQws.trans hVn) ?_ ?_
     · exact Subgroup.le_normalizer_iff_commutator_le_left.mp (hZs.trans hVn)
     · have hZV : ZM (puAmalgam h.le) y' ≤ Vv _ w := by
-        have := zv_le_vv_of_dist h (le_of_eq hwy')
+        have := S4A.zv_le_vv h (le_of_eq hwy')
         rwa [zv_of_isMVtx _ hc'.1] at this
       have hZw : ZM (puAmalgam h.le) w ≤ Vv _ y := by
-        have := zv_le_vv_of_dist h (le_of_eq hyw)
+        have := S4A.zv_le_vv h (le_of_eq hyw)
         rwa [zv_of_isMVtx _ hw] at this
       calc ⁅Qv (puAmalgam h.le) w, ZM _ y'⁆ ≤ ⁅Qv (puAmalgam h.le) w, Vv _ w⁆ :=
             Subgroup.commutator_mono le_rfl hZV
@@ -151,7 +152,7 @@ theorem commutator_qv_ltil_le_vv (h43 : S43) (hmin : PUMin M T L)
       have hd : (puAmalgam h.le).treeGraph.dist y ν = 2 := by
         rw [← hgν]
         exact dist_geo_crit_right hb4 hcν (by norm_num)
-      have := zv_le_vv_of_dist h (le_of_eq hd)
+      have := S4A.zv_le_vv h (le_of_eq hd)
       rwa [zv_of_isMVtx _ (ms22_iii _ h20 hb0 hC hcν).1] at this
     have hVs : Vv (puAmalgam h.le) y ⊔ Qv _ w ≤ Qv _ s :=
       sup_le ((vv_le_qv h hb hy).trans (qv_le_qv _ h20 hy hys)) (qv_le_qv _ h20 hw hsw.symm)
@@ -163,7 +164,7 @@ theorem commutator_qv_ltil_le_vv (h43 : S43) (hmin : PUMin M T L)
     have h1 : Fintype.card F ≤ (Qv (puAmalgam h.le) w).relIndex (Vv _ y ⊔ Qv _ w) := by
       rw [← hE]
       exact Subgroup.relIndex_le_of_le_right (hZνV.trans le_sup_left)
-        relIndex_ne_zero_of_finite'
+        I467.relIndex_ne_zero_of_finite
     have h2 := hS w s hw hsw.symm
     have h3 : (Vv (puAmalgam h.le) y ⊔ Qv _ w).relIndex (Qv _ s) < Fintype.card F := by
       by_contra hge
@@ -174,7 +175,7 @@ theorem commutator_qv_ltil_le_vv (h43 : S43) (hmin : PUMin M T L)
     calc K₀.relIndex (Qv (puAmalgam h.le) y)
         = (Vv (puAmalgam h.le) y ⊔ Qv _ w).relIndex (Qv _ y) := Subgroup.inf_relIndex_left _ _
       _ ≤ (Vv (puAmalgam h.le) y ⊔ Qv _ w).relIndex (Qv _ s) :=
-          Subgroup.relIndex_le_of_le_right (qv_le_qv _ h20 hy hys) relIndex_ne_zero_of_finite'
+          Subgroup.relIndex_le_of_le_right (qv_le_qv _ h20 hy hys) I467.relIndex_ne_zero_of_finite
       _ < Fintype.card F := h3
   have hQp : IsPGroup 2 ↥(Qv (puAmalgam h.le) y) := isPGroup_qv_of_isMVtx h hy
   have : Finite ↥(Qv (puAmalgam h.le) y) := finite_of_le_stab h hy hQys
@@ -206,16 +207,16 @@ theorem commutator_qv_ltil_le_vv (h43 : S43) (hmin : PUMin M T L)
   have : Finite ↥P' := finite_of_le_stab h hy hP's
   have hCt : ∀ c ∈ (P' ⊓ K₀) ⊔ P, ⁅c, t⁆ ∈ P := by
     have hle : ⁅(P' ⊓ K₀) ⊔ P, ZM (puAmalgam h.le) y'⁆ ≤ P :=
-      commutator_sup_le_of ((inf_le_left.trans hP'Q).trans hQPn) Subgroup.le_normalizer
+      CFSG.commutator_sup_le_of ((inf_le_left.trans hP'Q).trans hQPn) Subgroup.le_normalizer
         ((Subgroup.commutator_mono inf_le_right le_rfl).trans (hK₀t.trans hVP))
         (Subgroup.le_normalizer_iff_commutator_le_left.mp (hZs.trans hPn))
     exact fun c hc => hle (Subgroup.commutator_mem_commutator hc htZ)
   have hidx : ((P' ⊓ K₀) ⊔ P).relIndex P' < Fintype.card F := by
     calc ((P' ⊓ K₀) ⊔ P).relIndex P' ≤ (P' ⊓ K₀).relIndex P' :=
-          Subgroup.relIndex_le_of_le_left le_sup_left relIndex_ne_zero_of_finite'
+          Subgroup.relIndex_le_of_le_left le_sup_left I467.relIndex_ne_zero_of_finite
       _ = K₀.relIndex P' := Subgroup.inf_relIndex_left _ _
       _ ≤ K₀.relIndex (Qv (puAmalgam h.le) y) :=
-          Subgroup.relIndex_le_of_le_right hP'Q relIndex_ne_zero_of_finite'
+          Subgroup.relIndex_le_of_le_right hP'Q I467.relIndex_ne_zero_of_finite
       _ < Fintype.card F := hK₀idx
   have hsec := commutator_stab_le_of_section h hφ hy hP's hP'n hPn le_sup_right
     (sup_le inf_le_left hPP') hP'2
@@ -229,8 +230,8 @@ theorem commutator_qv_ltil_le_vv (h43 : S43) (hmin : PUMin M T L)
     have htow := Subgroup.relIndex_mul_relIndex P P' (Qv (puAmalgam h.le) y) hPP' hP'Q
     have h1 : P.relIndex P' ≠ 1 := fun h1 =>
       hne (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hPP')
-    have h0 : P.relIndex P' ≠ 0 := relIndex_ne_zero_of_finite'
-    have h0' : P'.relIndex (Qv (puAmalgam h.le) y) ≠ 0 := relIndex_ne_zero_of_finite'
+    have h0 : P.relIndex P' ≠ 0 := I467.relIndex_ne_zero_of_finite
+    have h0' : P'.relIndex (Qv (puAmalgam h.le) y) ≠ 0 := I467.relIndex_ne_zero_of_finite
     have h2 : 2 ≤ P.relIndex P' := by omega
     rw [← hn, ← htow]
     calc P'.relIndex (Qv (puAmalgam h.le) y) < 2 * P'.relIndex (Qv _ y) := by omega

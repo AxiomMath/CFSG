@@ -13,8 +13,14 @@ import CFSG.Certificates.Kernel.LocalQTCovTPrim
 import CFSG.Certificates.Kernel.Spor.Co2ChainSound
 import CFSG.Certificates.Kernel.LocalQTCovParse
 import CFSG.Certificates.Kernel.Common.StrSplit
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Certificates.Kernel.SporSch.TitsStabSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 public section
 
@@ -25,23 +31,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.ComponentClassification.SuzOutComp.Native
 open CFSG.KS.Raw (unpack)
 
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-private theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem nIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem blocksOK_of_K {n m : Nat} {L R : Nat → Nat} {lab rep : Array Nat}
     (hL : ∀ x < n, lab[x]! = L x) (hR : ∀ j < m, rep[j]! = R j) (h : repsK n m L R = true) :
     blocksOK n m lab rep = true := by
@@ -49,7 +38,7 @@ theorem blocksOK_of_K {n m : Nat} {L R : Nat → Nat} {lab rep : Array Nat}
   rw [allLt_iff]
   intro j hj
   have hj' := allN_spec h j hj
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hj'
+  rw [Raw.strictB_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hj'
   rw [hR j hj, hL _ hj'.1]
   simp [hj'.1, hj'.2]
 
@@ -57,13 +46,13 @@ theorem blockPt_spec {n w m wT G T x : Nat} {L : Nat → Nat} (h : blockPt n w m
     pg w (mask w) G x < n ∧ (L x < m → L (pg w (mask w) G x) < m ∧
       L (pg w (mask w) G x) = pg wT (mask wT) T (L x)) ∧
       (¬ L x < m → ¬ L (pg w (mask w) G x) < m) := by
-  rw [blockPt, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, strictB_eq, bIf_eq] at h
+  rw [blockPt, Raw.strictB_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Raw.strictB_eq, Raw.Orb.bIf_eq] at h
   obtain ⟨hy, h⟩ := h
   refine ⟨hy, fun hl => ?_, fun hl => ?_⟩
-  · rw [ite_eq_left (by rw [Nat.blt_eq]; exact hl), bAnd_eq, Bool.and_eq_true, Nat.blt_eq,
+  · rw [ite_eq_left (by rw [Nat.blt_eq]; exact hl), Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq,
       Nat.beq_eq] at h
     exact h
-  · rw [ite_eq_right (by rw [Nat.blt_eq]; exact hl), bIf_eq] at h
+  · rw [ite_eq_right (by rw [Nat.blt_eq]; exact hl), Raw.Orb.bIf_eq] at h
     intro hl'
     rw [ite_eq_left (by rw [Nat.blt_eq]; exact hl')] at h
     exact absurd h Bool.false_ne_true
@@ -78,17 +67,17 @@ theorem blockArr_eq {n w m wT G T : Nat} {L R : Nat → Nat} {lab rep : Array Na
   congr 1
   funext j
   have hj := h2 j j.2
-  rw [blockRep, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hj
+  rw [blockRep, Raw.strictB_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hj
   obtain ⟨hr, he⟩ := hj
   have hy := h1 _ hr
-  rw [blockPt, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hy
-  rw [hR j j.2, Raw.Orb.unpack_get hr, hL _ hy.1, he]
+  rw [blockPt, Raw.strictB_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hy
+  rw [hR j j.2, SporSch.unpack_getT hr, hL _ hy.1, he]
 
 theorem blockOK_of_K {n w m wT G T TI : Nat} {L R : Nat → Nat} {lab rep : Array Nat}
     (hL : ∀ x < n, lab[x]! = L x) (hR : ∀ j < m, rep[j]! = R j)
     (h : blockK n w m wT G T TI L R = true) : blockOK n m lab rep (unpack n w G) = true := by
   unfold blockK at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have h1' := allN_spec h1
   have hB := blockArr_eq hL hR h1' (allN_spec h2)
@@ -97,14 +86,14 @@ theorem blockOK_of_K {n w m wT G T TI : Nat} {L R : Nat → Nat} {lab rep : Arra
   simp only [Bool.and_eq_true, allLt_iff]
   refine ⟨⟨fun x hx => ?_, fun x hx => ?_⟩, ?_⟩
   · obtain ⟨hy, hin, hout⟩ := blockPt_spec (h1' x hx)
-    rw [Raw.Orb.unpack_get hx, hL x hx, hL _ hy]
+    rw [SporSch.unpack_getT hx, hL x hx, hL _ hy]
     by_cases hl : L x < m
     · simp [hl, (hin hl).1]
     · simp [hl, hout hl]
   · obtain ⟨hy, hin, -⟩ := blockPt_spec (h1' x hx)
-    rw [Raw.Orb.unpack_get hx, hL x hx, hL _ hy]
+    rw [SporSch.unpack_getT hx, hL x hx, hL _ hy]
     by_cases hl : L x < m
-    · rw [Raw.Orb.unpack_get hl, (hin hl).2]
+    · rw [SporSch.unpack_getT hl, (hin hl).2]
       simp
     · simp [hl]
   · rw [CFSG.KC.LQT.Cov.T.invCand_unpack h3]
@@ -149,9 +138,9 @@ theorem ptK_ptKI (hp : ∀ j < kS, permOK n w (mask w) (n * w) (PS j) (PSI j) = 
       ne_eq, decide_eq_true_eq] at hl
     obtain ⟨⟨hz0, hzk⟩, hl⟩ := hl
     have e1 : ∀ u, ptK w PS PSI (z :: wd) u = pg w (mask w) (letP PS PSI z) (ptK w PS PSI wd u) :=
-      fun u => strictN_eq _ _
+      fun u => PF.strictN_eqP _ _
     have e2 : ∀ u, ptKI w PS PSI (z :: wd) u =
-        ptKI w PS PSI wd (pg w (mask w) (letInv PS PSI z) u) := fun u => strictN_eq _ _
+        ptKI w PS PSI wd (pg w (mask w) (letInv PS PSI z) u) := fun u => PF.strictN_eqP _ _
     obtain ⟨a1, a2, a3, a4⟩ := ptK_ptKI hp wd hl y hy
     obtain ⟨b1, -, b3, -⟩ := letter_inv hp hz0 hzk a1
     obtain ⟨-, c2, -, c4⟩ := letter_inv hp hz0 hzk hy
@@ -159,15 +148,6 @@ theorem ptK_ptKI (hp : ∀ j < kS, permOK n w (mask w) (n * w) (PS j) (PSI j) = 
     refine ⟨by rw [e1]; exact b1, by rw [e2]; exact d2, ?_, ?_⟩
     · rw [e1, e2, b3, a3]
     · rw [e2, e1, d4, c4]
-
-private theorem push_get_lt {T : Array (Array Nat)} {g : Array Nat} {i : Nat} (hi : i < T.size) :
-    (T.push g)[i]! = T[i]! := by
-  rw [getElem!_pos (T.push g) i (by simp; omega), getElem!_pos T i hi, Array.getElem_push_lt]
-
-private theorem push_get_last {T : Array (Array Nat)} {g : Array Nat} {i : Nat} (hi : i = T.size) :
-    (T.push g)[i]! = g := by
-  subst hi
-  rw [getElem!_pos (T.push g) T.size (by simp), Array.getElem_push_eq]
 
 variable (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j))
   (hp : ∀ j < kS, permOK n w (mask w) (n * w) (PS j) (PSI j) = true)
@@ -222,8 +202,8 @@ theorem letX_pt {gw : List Int} (hgl : lettersOK kS gw = true) {z : Int} (hz0 : 
     · subst hk
       rw [push_get_last (T := S) (i := kS + 1 - 1) (by omega), ite_eq_left (Nat.beq_refl _)]
       exact hpt y hy
-    · rw [push_get_lt (T := S) (i := k - 1) (by omega), ite_eq_right (by rw [beq_false_of_ne hk]; simp), hb _ (by omega),
-        Raw.Orb.unpack_get hy]
+    · rw [push_get_lt (T := S) (i := k - 1) (by omega), ite_eq_right (by rw [nbeqF hk]; simp), hb _ (by omega),
+        SporSch.unpack_getT hy]
       exact ⟨rfl, (pair_facts (hp (k - 1) (by omega)) hy).1⟩
   | negSucc k =>
     have hkk : k ≤ kS := by
@@ -245,8 +225,8 @@ theorem letX_pt {gw : List Int} (hgl : lettersOK kS gw = true) {z : Int} (hz0 : 
       exact ⟨rfl, (ptK_ptKI hp gw hgl y hy).2.1⟩
     · have hk' : k < kS := by omega
       rw [push_get_lt (T := rawInvs n S) (i := k) (by omega),
-        ite_eq_right (by rw [beq_false_of_ne hk]; simp), CFSG.Quasithin.rawInvs_getElem! (by omega), hb k hk',
-        CFSG.KC.LQT.Cov.T.invCand_unpack (hp k hk'), Raw.Orb.unpack_get hy]
+        ite_eq_right (by rw [nbeqF hk]; simp), CFSG.Quasithin.rawInvs_getElem! (by omega), hb k hk',
+        CFSG.KC.LQT.Cov.T.invCand_unpack (hp k hk'), SporSch.unpack_getT hy]
       exact ⟨rfl, (pair_facts (hp k hk') hy).2.1⟩
 
 theorem ptX_pt {gw : List Int} (hgl : lettersOK kS gw = true) :
@@ -263,8 +243,8 @@ theorem ptX_pt {gw : List Int} (hgl : lettersOK kS gw = true) :
     obtain ⟨⟨hz0, hzk⟩, hl⟩ := hl
     obtain ⟨e, hlt⟩ := ptX_pt hgl wd hl x hx
     have ep : ptX w kS PS PSI gw (z :: wd) x = letX w kS PS PSI gw z (ptX w kS PS PSI gw wd x) :=
-      strictN_eq _ _
-    rw [wordA, compA_get hx, e, ep]
+      PF.strictN_eqP _ _
+    rw [wordA, CertificateChecks.KernelSpor.OddCore.compA_get hx, e, ep]
     exact letX_pt hS hb hp hgl hz0 hzk hlt
 
 omit hp in
@@ -278,7 +258,7 @@ theorem fixX_all {g : Array Nat} {x : Nat} (hx : x < n) :
     obtain ⟨⟨hz0, hzk⟩, hl⟩ := hl
     have hf' : (bIf(Nat.beq z.natAbs (Nat.succ kS), true,
         Nat.beq (pg w (mask w) (PS (Nat.sub z.natAbs 1)) x) x) && fixX w kS PS x wd) = true := by
-      rw [← bAnd_eq]
+      rw [← Raw.Orb.bAnd_eq]
       exact hf
     rw [Bool.and_eq_true] at hf'
     have ih := fixX_all (g := g) hx wd hl hf'.2
@@ -288,8 +268,8 @@ theorem fixX_all {g : Array Nat} {x : Nat} (hx : x < n) :
     · exact Or.inl hz
     · right
       have h1 := hf'.1
-      rw [bIf_eq, ite_eq_right (by rw [beq_false_of_ne hz]; simp), Nat.beq_eq] at h1
-      rw [hb _ (by omega), Raw.Orb.unpack_get hx]
+      rw [Raw.Orb.bIf_eq, ite_eq_right (by rw [nbeqF hz]; simp), Nat.beq_eq] at h1
+      rw [hb _ (by omega), SporSch.unpack_getT hx]
       exact h1
 
 end Words
@@ -314,7 +294,7 @@ theorem lineWalkK_sound {N : Nat} {ok : Nat → List Int → Bool} :
     | some wd =>
       rw [hl] at h
       change bAnd(ok i wd, strictB (Nat.succ i) (lineWalkK N ok L)) = true at h
-      rw [bAnd_eq, Bool.and_eq_true, strictB_eq] at h
+      rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.strictB_eq] at h
       obtain ⟨h1, h2⟩ := lineWalkK_sound L (Nat.succ i) h.2
       refine ⟨by simp only [List.length_cons]; omega, fun m hm => ?_⟩
       rcases m with _ | m
@@ -374,7 +354,7 @@ theorem reachCheck_of_walk {n w kS k x : Nat} {PS PSI L R : Nat → Nat} {S : Ar
       change (j * n + p) % n = p
       rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hpn]
     unfold reachOK at hok
-    rw [strictB_eq, hdiv, strictB_eq, hmod, bIf_eq, ite_eq_right (by rw [beq_false_of_ne hjl]; simp)]
+    rw [Raw.strictB_eq, hdiv, Raw.strictB_eq, hmod, Raw.Orb.bIf_eq, ite_eq_right (by rw [nbeqF hjl]; simp)]
       at hok
     cases hg : intsSK (tokK (T.getD (R j) [])) with
     | none => rw [hg] at hok; exact absurd hok Bool.false_ne_true
@@ -382,7 +362,7 @@ theorem reachCheck_of_walk {n w kS k x : Nat} {PS PSI L R : Nat → Nat} {S : Ar
       rw [hg] at hok
       change bAnd(CFSG.KS.Raw.lettersK kS gw, bAnd(CFSG.KS.Raw.lettersK (Nat.succ kS) wd,
         bAnd(fixX w kS PS x wd, Nat.beq (ptX w kS PS PSI gw wd x) p))) = true at hok
-      simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.Co2SShape.lettersK_eq] at hok
+      simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.Co2SShape.lettersK_eq] at hok
       exact ⟨wd, gw, hwd, rfl, hok.1, hok.2.1, hok.2.2.1, hok.2.2.2⟩
   obtain ⟨-, gw, -, hgw, hgl, -⟩ := key 0 hn
   have htw : ((T.map fun l => CFSG.YGroups.ModelNative.parseInts (String.ofList l)).toArray)[
@@ -403,12 +383,6 @@ theorem reachCheck_of_walk {n w kS k x : Nat} {PS PSI L R : Nat → Nat} {S : Ar
 
 @[expose] def MemR (w d : Nat) (M : Nat → Nat) (x y : Nat) : Prop :=
   ∃ i < d, pg w (mask w) (M x) i = y
-
-private theorem fld_one (B y : Nat) : fld(B, y, 1) = 1 ↔ B.testBit y = true := by
-  have e : fld(B, y, 1) = B / 2 ^ y % 2 := by
-    change (B >>> y) &&& 1 = B / 2 ^ y % 2
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
 
 theorem testBit_bitK (w r y : Nat) : ∀ d : Nat,
     (bitK w d r).testBit y = true ↔ ∃ i < d, pg w (mask w) r i = y
@@ -434,21 +408,21 @@ theorem relK_sound {n w d A : Nat} {M : Nat → Nat} {σ : Equiv.Perm (Fin n)}
     ∀ x y : Fin n, MemR w d M x y → MemR w d M (σ x) (σ y) := by
   rintro x y ⟨i, hi, hy⟩
   have h1 := allN_spec h x x.2
-  rw [strictB_eq] at h1
+  rw [Raw.strictB_eq] at h1
   have h2 := allN_spec h1 i hi
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.beq_eq, hy, hA x, hA y] at h2
-  exact (testBit_bitK w _ _ d).1 ((fld_one _ _).1 h2.2)
+  rw [Raw.strictB_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, hy, hA x, hA y] at h2
+  exact (testBit_bitK w _ _ d).1 ((bit_testBit _ _).1 h2.2)
 
 theorem moveK_sound {n w d G : Nat} {M : Nat → Nat} {x i : Nat} {σ : Equiv.Perm (Fin n)}
     (h : moveK n w d G M x i = true) (hG : Raw.Orb.PRep n w G σ) :
     ∃ a b : Fin n, MemR w d M a b ∧ ¬ MemR w d M (σ a) (σ b) := by
   unfold moveK at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, strictB_eq,
-    bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, Raw.strictB_eq,
+    Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hx, hi, hy, hbit⟩ := h
   refine ⟨⟨x, hx⟩, ⟨_, hy⟩, ⟨i, hi, rfl⟩, fun hm => ?_⟩
   have h1 : fld(bitK w d (M (σ ⟨x, hx⟩)), (σ ⟨_, hy⟩ : Nat), 1) = 1 :=
-    (fld_one _ _).2 ((testBit_bitK w _ _ d).2 hm)
+    (bit_testBit _ _).2 ((testBit_bitK w _ _ d).2 hm)
   rw [← hG ⟨x, hx⟩, ← hG ⟨_, hy⟩] at h1
   have h2 : (1 : Nat) = 0 := h1.symm.trans hbit
   exact absurd h2 (by decide)
@@ -512,7 +486,7 @@ theorem natWalkK_sound {w P N : Nat} : ∀ (xs : List Nat) (i : Nat), natWalkK w
     exact ⟨by simpa using h', fun m hm => absurd hm (Nat.not_lt_zero _)⟩
   | x :: xs, i, h => by
     change bAnd(Nat.beq x (pg w (mask w) P i), strictB (Nat.succ i) (natWalkK w P N xs)) = true at h
-    rw [bAnd_eq, Bool.and_eq_true, strictB_eq, Nat.beq_eq] at h
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.strictB_eq, Nat.beq_eq] at h
     obtain ⟨h1, h2⟩ := natWalkK_sound xs (Nat.succ i) h.2
     refine ⟨by simp only [List.length_cons]; omega, fun m hm => ?_⟩
     rcases m with _ | m
@@ -538,7 +512,7 @@ theorem intLinesOK_mem : ∀ {L : List (List Char)}, intLinesOK L = true →
   | l :: L, h, l', hl => by
     change bAnd(Option.rec (motive := fun _ => Bool) false (fun _ => true) (intsSK (tokK l)),
       intLinesOK L) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hl with rfl | hl
     · cases e : intsSK (tokK l') with
       | none => rw [e] at h; exact absurd h.1 Bool.false_ne_true
@@ -590,7 +564,7 @@ private theorem natsRec_fold : ∀ (ts : List (List Char)) (xs : List Nat) (acc 
 theorem parseNats_natsK {l : List Char} {xs : List Nat} (h : natsK l = some xs) :
     CFSG.YGroups.ModelNative.parseNats (String.ofList l) = xs.toArray := by
   unfold CFSG.YGroups.ModelNative.parseNats
-  rw [CFSG.KC.LQT.Cov.Parse.sp_eq, CFSG.KC.Str.splitOn_ofList]
+  rw [space_eq, CFSG.KC.Str.splitOn_ofList]
   cases l with
   | nil =>
     cases Option.some.inj h
@@ -612,7 +586,7 @@ theorem blockArr_of_K {n w m wT G T TI : Nat} {L R : Nat → Nat} {lab rep : Arr
     (hL : ∀ x < n, lab[x]! = L x) (hR : ∀ j < m, rep[j]! = R j)
     (h : blockK n w m wT G T TI L R = true) : blockArr lab rep m (unpack n w G) = unpack m wT T := by
   unfold blockK at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   exact blockArr_eq hL hR (allN_spec h.1) (allN_spec h.2.1)
 
 theorem arr_unpack {n w P : Nat} {a : Array Nat} (hs : a.size = n)
@@ -621,35 +595,17 @@ theorem arr_unpack {n w P : Nat} {a : Array Nat} (hs : a.size = n)
   · simp [unpack, hs]
   · intro i h1 h2
     have hi : i < n := by omega
-    rw [← getElem!_pos a i h1, h i hi, ← Raw.Orb.unpack_get hi, getElem!_pos _ i h2]
-
-theorem wordA_size (n : Nat) (S Sinv : Array (Array Nat)) (wd : List Int) :
-    (wordA n S Sinv wd).size = n := by
-  cases wd <;> simp [wordA, idA, compA]
+    rw [← getElem!_pos a i h1, h i hi, ← SporSch.unpack_getT hi, getElem!_pos _ i h2]
 
 theorem wordA_unpack {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j))
     (hp : ∀ j < kS, permOK n w (mask w) (n * w) (PS j) (PSI j) = true) {wd : List Int}
     (hl : lettersOK kS wd = true) {P : Nat} (hP : ∀ y < n, pg w (mask w) P y = ptK w PS PSI wd y) :
     wordA n S (rawInvs n S) wd = unpack n w P := by
-  apply arr_unpack (wordA_size _ _ _ _)
+  apply arr_unpack (SporSch.size_wordA _ _ _ _)
   intro x hx
   rw [hP x hx]
   exact (wordA_pt hS hb hp wd hl x hx).1
-
-theorem isInvA_of_perm {n w P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = true) :
-    isInvA n (unpack n w P) (invCand n (unpack n w P)) = true := by
-  rw [CFSG.KC.LQT.Cov.T.invCand_unpack h]
-  exact Raw.Orb.isInvA_unpack h
-
-theorem canon_of_perm {n w P Q : Nat} (hs : CFSG.KS.Raw.szOK n w = true)
-    (h : permOK n w (mask w) (n * w) P Q = true) : CFSG.KS.Prim.canonK n w (mask w) (n * w) P = true := by
-  obtain ⟨h1, -, h3⟩ := Raw.Orb.permOK_facts h
-  have h4 : allN n (fun i => Nat.blt (pg w (mask w) P i) n) = true :=
-    Raw.Orb.allN_iff.2 fun i hi => by rw [Nat.blt_eq]; exact (h3 i hi).1
-  unfold CFSG.KS.Prim.canonK
-  rw [hs, h1, h4]
-  rfl
 
 section Powers
 
@@ -678,13 +634,6 @@ theorem ord_of_K {P e : Nat} (hP : CFSG.KS.Prim.canonK n w (mask w) (n * w) P = 
   exact h
 
 end Powers
-
-theorem perms_of_head {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {D : List (List Int)}
-    (hh : CFSG.KS.Raw.headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold CFSG.KS.Raw.headK at hh
-  simp only [bAnd_eq, Bool.and_eq_true] at hh
-  exact hh.2.2.2.2.1
 
 end CFSG.KC.SuzOut
 

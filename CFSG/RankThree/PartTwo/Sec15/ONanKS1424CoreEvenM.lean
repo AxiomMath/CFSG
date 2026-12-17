@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.ONanKS1424Model
 import CFSG.RankThree.PartTwo.Sec15.ONanKS1424CoreLift
 import CFSG.RankThree.PartTwo.Sec15.ONanKS1424CoreEven
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem lmodel_ker {X : Type} [Group X] (hK : PiField π p f K) (M : LModel π p
     obtain ⟨c, hc⟩ := (M.ker_iff g).mp hg
     have hdet := det_eq_one hK g
     have hc3 : c ^ 3 = 1 := by
-      rw [← hc, det_scalar_three] at hdet
+      rw [← hc, det_scalar_val] at hdet
       exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
     apply Subtype.ext
     show (g : GL (Fin 3) K) ^ 3 = 1

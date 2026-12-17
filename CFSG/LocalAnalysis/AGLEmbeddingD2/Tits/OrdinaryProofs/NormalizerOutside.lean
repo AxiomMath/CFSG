@@ -44,7 +44,7 @@ theorem exists_normalizer_not_mem_of_two_group {G : Type*} [Group G] [Finite G]
     exact hne (le_antisymm hAS h)
   have hlt : A.subgroupOf S < ⊤ := lt_top_iff_ne_top.mpr htop
   have hmem := Group.normalizerCondition_of_isNilpotent (A.subgroupOf S) hlt
-  obtain ⟨-, y, hy, hyA⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hmem
+  obtain ⟨-, y, hy, hyA⟩ := lt_iff_le_and_exists_mem_notMem.mp hmem
   have hyA' : (y : G) ∉ A := fun h => hyA (Subgroup.mem_subgroupOf.mpr h)
   refine ⟨(y : G), y.2, ?_, hyA', ?_⟩
   · rw [Subgroup.mem_normalizer_iff]

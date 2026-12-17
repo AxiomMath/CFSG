@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KF.ClsPSLSmall
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.RankThree.PartOne.KF.F128Syl
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,10 +42,10 @@ theorem kf128SylTag_PSL
   have hf5 : 5 ≤ p * f₀ := by nlinarith
   have hf1 : 1 ≤ p * f₀ := by omega
   have hcl : StatedClassicalModel T .PSL n 2 (p * f₀) :=
-    K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inr (Or.inr rfl)) hM
+    S12K.statedClassicalModel_of_lieModel_of_tag (Or.inr (Or.inr rfl)) hM
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hcl
   have hn2 : 2 ≤ n := hadm.2.2.1
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hT0 : Subgroup.center T = ⊥ := center_eq_bot_of_cover hq.1 π hπ hcl
   have hpK : (p : K) ≠ 0 := by
     intro h0
@@ -72,7 +73,7 @@ theorem kf128SylTag_PSL
       exact (map_eq_one_iff e' e'.injective).1 hx
     obtain ⟨ρ, hρs, hρk⟩ := exists_cover_psl hGA hn5 hf1 hK hq.1 π' hπ's hπ'c
     obtain ⟨r, hr, hr2, hr5, hrd⟩ :=
-      exists_odd_prime_dvd_two_pow_sub_one_ne_five (f := p * f₀) (by omega)
+      exists_prime_ne_five_dvd_two_pow_sub_one (f := p * f₀) (by omega)
     have hrK : r ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; exact hrd
     have hcen : 4 + 1 < n ∨ ¬ r ∣ n := by
       by_cases hn6 : 6 ≤ n
@@ -97,7 +98,7 @@ theorem kf128SylTag_PSL
       have := hrank 1 hpn (by
         intro E hE hcomm hexp
         have := LIT.card_le_of_det_eq_one_gl_two hp hpK (by simp) E hcomm hexp
-          (fun g hg => mem_statedSL_iff.mp (hE hg))
+          (fun g hg => Open.StatedAPI.mem_statedSL_iff.mp (hE hg))
         simpa using this)
       omega
     ·

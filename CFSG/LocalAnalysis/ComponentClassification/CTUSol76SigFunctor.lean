@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigPump
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Kernel
 public import CFSG.SignalizerFunctorTheorem.Solvable.SmallPrimes
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigTheta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -14,13 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_commutator {A V : Subgroup G} (hVA : V ≤ normalizer (A : Set G)) :
-    V ≤ normalizer ((⁅A, V⁆ : Subgroup G) : Set G) := by
-  intro v hv
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp (hVA hv),
-    mem_normalizer_iff_map_conj_eq.mp (le_normalizer hv)]
 
 theorem le_normalizer_theta {V : Subgroup G} {b : G} {X : Subgroup G}
     (hXb : X ≤ normalizer (centralizer ({b} : Set G) : Set G))
@@ -48,18 +44,6 @@ theorem sq_eq_one_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) {x : G} (
   rw [hV.exponent_two] at h
   exact congrArg Subtype.val h
 
-theorem isPGroup_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) : IsPGroup 2 V :=
-  IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
-
-theorem isElemAbelian_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) :
-    CFSG.Open.IsElemAbelian 2 V :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_of_isKleinFour hV a a.2 b b.2)⟩⟩,
-    fun _ hx => sq_eq_one_of_isKleinFour hV hx⟩
-
-theorem orderOf_eq_two_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) {x : G} (hx : x ∈ V)
-    (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (sq_eq_one_of_isKleinFour hV hx) hx1
-
 variable [Finite G]
 
 theorem theta_inf_centralizer_le_of_component_dichotomy {V : Subgroup G} (hV : IsKleinFour V)
@@ -77,16 +61,16 @@ theorem theta_inf_centralizer_le_of_component_dichotomy {V : Subgroup G} (hV : I
   have hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := comm_of_isKleinFour hV
   have hVOb : V ≤ normalizer (Ob : Set G) := hbV.trans (le_normalizer_oddCoreIn _)
   have hObodd : Odd (Nat.card Ob) := Nat.coprime_two_left.mp (coprime_card_oddCoreIn _)
-  have hXOb : X ≤ Ob := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Ob V hVOb
+  have hXOb : X ≤ Ob := commutator_le_of_normalized Ob V hVOb
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXOb) (coprime_card_oddCoreIn _))
-  have hVX : V ≤ normalizer (X : Set G) := le_normalizer_commutator hVOb
+  have hVX : V ≤ normalizer (X : Set G) := normalizer_commutator_of_normalizes hVOb
   have hXX : ⁅X, V⁆ = X :=
     CFSG.ClassicalInvolution.Balance.commutator_commutator_eq_of_isPGroup hV2 hObodd hVOb
   have hCX : X ⊓ centralizer (V : Set G) ≤ oddCoreIn (centralizer (V : Set G)) := by
     rw [inf_centralizer_eq_iSup_of_isKleinFour hV hVX hXodd hXX]
     refine iSup₂_le fun w hw => iSup_le fun hw1 => ?_
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hV hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hw hw1
     have hVw : V ≤ centralizer ({w} : Set G) := fun v hv =>
       mem_centralizer_singleton_iff.mpr (hVc v hv w hw)
     set Y := ⁅X ⊓ centralizer ({w} : Set G), V⁆ with hY
@@ -97,7 +81,7 @@ theorem theta_inf_centralizer_le_of_component_dichotomy {V : Subgroup G} (hV : I
       rw [mem_inf, mem_inf, mem_normalizer_iff.mp (hVX hv),
         mem_normalizer_iff.mp (le_normalizer (hVw hv))]
     have hYle : Y ≤ X ⊓ centralizer ({w} : Set G) :=
-      CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ V hVXw
+      commutator_le_of_normalized _ V hVXw
     have hXwodd : Odd (Nat.card (X ⊓ centralizer ({w} : Set G) : Subgroup G)) :=
       Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right
         (Subgroup.card_dvd_of_le (inf_le_left.trans hXOb)) (coprime_card_oddCoreIn _))
@@ -110,7 +94,7 @@ theorem theta_inf_centralizer_le_of_component_dichotomy {V : Subgroup G} (hV : I
     have h2 : oddCoreIn (centralizer ({w} : Set G)) ⊓ centralizer (V : Set G) ≤
         oddCoreIn (centralizer (V : Set G)) := by
       have := oddCoreIn_inf_centralizer_le (U₁ := zpowers w) (V₁ := V) hzw
-      rwa [centralizer_zpowers_eq] at this
+      rwa [centralizer_zpowers'] at this
     exact (inf_le_inf_right _ hYO).trans h2
   have hTX : T ≤ normalizer (X : Set G) := inf_le_left.trans
     (CFSG.SignalizerFunctor.Helpers.normalized_commutator_target_normalizes V Ob hVOb)
@@ -155,7 +139,7 @@ theorem theta_inf_le_theta_of_target_dichotomy {V : Subgroup G} {a b : G}
   set Y := theta V b ⊓ Ca with hYdef
   have hV2 := isPGroup_of_isKleinFour hV
   have hVc := comm_of_isKleinFour hV
-  have hVe := isElemAbelian_of_isKleinFour hV
+  have hVe := GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV
   have hV1 : V ≠ ⊥ := fun h => by
     have := hV.card_four
     rw [h, Subgroup.card_bot] at this
@@ -177,13 +161,13 @@ theorem theta_inf_le_theta_of_target_dichotomy {V : Subgroup G} {a b : G}
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two V Y hV2 hVY hYcop
   have hba : b ∈ Ca := mem_centralizer_singleton_iff.mpr hab.symm
-  have hSe := isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two hb2)
+  have hSe := Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hb2)
   have hS1 := zpowers_ne_bot_of_orderOf_eq_two hb2
   rw [← hfac]
   refine sup_le ?_ ?_
   ·
     set X := ⁅Y, V⁆ with hXdef
-    have hXY : X ≤ Y := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y V hVY
+    have hXY : X ≤ Y := commutator_le_of_normalized Y V hVY
     have hXD : X ≤ oddCoreIn (centralizer ({b} : Set G)) ⊓ Ca :=
       le_inf (hXY.trans hYOb) (hXY.trans inf_le_right)
     have hXX : ⁅X, V⁆ = X :=
@@ -198,9 +182,9 @@ theorem theta_inf_le_theta_of_target_dichotomy {V : Subgroup G} {a b : G}
         oddCoreIn (centralizer (V : Set G)) := hfixed ⟨hy.1.1, hy.2⟩
     have h2 := inf_inf_le_oddCoreIn_of_component_dichotomy ha2 hS1 hSe
       (zpowers_le.mpr hba) hV1 hVe hVa hlocal
-    rw [centralizer_zpowers_eq] at h2
+    rw [centralizer_zpowers'] at h2
     have hyO : y ∈ oddCoreIn Ca := h2 ⟨⟨h1.1, h1.2⟩, hy.1.2⟩
-    exact mem_sup_right ⟨hyO, h1.2⟩
+    exact Subgroup.mem_sup_right ⟨hyO, h1.2⟩
 
 theorem component_dichotomy_of_pump_swap {u b : G} (hub : u * b = b * u)
     {V : Subgroup G}
@@ -214,7 +198,7 @@ theorem component_dichotomy_of_pump_swap {u b : G} (hub : u * b = b * u)
   intro M hM
   rcases hold M hM with hV | hb
   · exact Or.inr ((commutator_le_oddCoreIn_of_le_coreActionKernel hV).trans
-      (oddCoreIn_le_of_isTwoComponentIn hM))
+      (FooteLit.oddCoreIn_le_of_isTwoComponentIn hM))
   · have hbD : b ∈ centralizer ({u} : Set G) := mem_centralizer_singleton_iff.mpr hub.symm
     exact Or.inl
       (CFSG.ComponentClassification.Sol76T13.R12.le_coreActionKernel_of_commutator_le_oddCoreIn
@@ -260,7 +244,7 @@ theorem theta_inf_centralizer_le (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G) (hN :
         zpowers b ≤ coreActionKernel M ∨
           ⁅M, V⁆ ≤ oddCoreIn (centralizer ({w} : Set G)) := by
     intro w hw hw1 M hM
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hV hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hw hw1
     have hVw : V ≤ centralizer ({w} : Set G) := fun v hv =>
       mem_centralizer_singleton_iff.mpr (comm_of_isKleinFour hV v hv w hw)
     have hbw : b ∈ centralizer ({w} : Set G) := mem_centralizer_singleton_iff.mpr

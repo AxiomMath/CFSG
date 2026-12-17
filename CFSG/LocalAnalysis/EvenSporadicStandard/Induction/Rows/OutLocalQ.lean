@@ -21,19 +21,22 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSTransport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSVPairs
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -49,7 +52,7 @@ theorem sol78Fusion39_of_twoCentral {L K : Subgroup G} {u : G} (hu2 : orderOf u 
     (hKcen : u ∈ centralizer (K : Set G)) (h35 : K = componentProduct K u) (hKL : K ≤ L)
     (huK : u ∉ K) (hfuse : TwoCentralFused K) : Sol78Fusion39 L K u := by
   have hKu : ∀ k ∈ K, k * u = u * k := fun k hk => mem_centralizer_iff.1 hKcen k hk
-  have huu := mul_self_eq_one_of_orderOf hu2
+  have huu := mul_self_eq_one_of_orderOf_eq_two hu2
   intro v hv g hg
   obtain ⟨hug, hKg⟩ := map_conj_eq_of_hyp35 h35 hg
   obtain ⟨k, hk, ε, hε, rfl⟩ := mem_sup_zpowers_cases hu2 hKu hv.1.1
@@ -60,7 +63,7 @@ theorem sol78Fusion39_of_twoCentral {L K : Subgroup G} {u : G} (hu2 : orderOf u 
     · simp
     · exact hKu x hx
   have hkk : k * k = 1 := by
-    have h1 := mul_self_eq_one_of_orderOf hv.1.2.2
+    have h1 := mul_self_eq_one_of_orderOf_eq_two hv.1.2.2
     calc k * k = k * k * (ε * ε) := by rw [hεε, mul_one]
       _ = k * ε * (k * ε) := by
         calc k * k * (ε * ε) = k * (k * ε) * ε := by simp only [mul_assoc]
@@ -71,8 +74,8 @@ theorem sol78Fusion39_of_twoCentral {L K : Subgroup G} {u : G} (hu2 : orderOf u 
   · subst hk1
     exact ⟨1, ⟨one_mem _, one_mem _⟩, by simp [hgε]⟩
   have huc : u ∈ vCandidates K u := by
-    refine ⟨mem_sup_right (mem_zpowers u), fun hz => huK ?_, hu2⟩
-    rw [mem_center_map_iff] at hz
+    refine ⟨Subgroup.mem_sup_right (mem_zpowers u), fun hz => huK ?_, hu2⟩
+    rw [mem_map_center_iff_ch615] at hz
     exact hz.1
   have hmax := hv.2 u huc
   have hKC : K ⊓ centralizer ({u} : Set G) = K :=
@@ -121,7 +124,7 @@ theorem sol78Generate_of_twoCentral {L K : Subgroup G} {u z : G} (hu2 : orderOf 
     (hgen₀ : ∀ l ∈ L, l * u * l⁻¹ = u * z → K ⊔ K.map (conjHom l) = L)
     (hgen₁ : ∀ l ∈ L, l * u * l⁻¹ = z → K ⊔ K.map (conjHom l) = L) : Sol78Generate L K u := by
   have hKu : ∀ k ∈ K, k * u = u * k := fun k hk => mem_centralizer_iff.1 hKcen k hk
-  have huu := mul_self_eq_one_of_orderOf hu2
+  have huu := mul_self_eq_one_of_orderOf_eq_two hu2
   intro l hl hw
   obtain ⟨v, hv, hwv, -⟩ := hw
   obtain ⟨k, hk, ε, hε, rfl⟩ := mem_sup_zpowers_cases hu2 hKu hv.1.1
@@ -132,7 +135,7 @@ theorem sol78Generate_of_twoCentral {L K : Subgroup G} {u z : G} (hu2 : orderOf 
     · exact hKu x hx
   have hεε : ε * ε = 1 := (eps_facts hu2 (g := 1) (by group) hε).1
   have hkk : k * k = 1 := by
-    have h1 := mul_self_eq_one_of_orderOf hv.1.2.2
+    have h1 := mul_self_eq_one_of_orderOf_eq_two hv.1.2.2
     calc k * k = k * k * (ε * ε) := by rw [hεε, mul_one]
       _ = k * ε * (k * ε) := by
         calc k * k * (ε * ε) = k * (k * ε) * ε := by simp only [mul_assoc]
@@ -142,15 +145,15 @@ theorem sol78Generate_of_twoCentral {L K : Subgroup G} {u z : G} (hu2 : orderOf 
   have hk1 : k ≠ 1 := by
     intro hk1
     rcases hε with hε1 | hεu
-    · exact ne_one_of_orderOf hv.1.2.2 (by rw [hε1, hk1, mul_one])
+    · exact OddStandard.Solomon75.sca_ne_one hv.1.2.2 (by rw [hε1, hk1, mul_one])
     · have h1 : l * u * l⁻¹ = 1 := by rw [hwv, hεu, hk1, one_mul, huu]
       have hu1 : u = 1 := by
         have := congrArg (fun x => l⁻¹ * x * l) h1
         simpa [mul_assoc] using this
-      exact ne_one_of_orderOf hu2 hu1
+      exact OddStandard.Solomon75.sca_ne_one hu2 hu1
   have huc : u ∈ vCandidates K u := by
-    refine ⟨mem_sup_right (mem_zpowers u), fun hz' => huK ?_, hu2⟩
-    rw [mem_center_map_iff] at hz'
+    refine ⟨Subgroup.mem_sup_right (mem_zpowers u), fun hz' => huK ?_, hu2⟩
+    rw [mem_map_center_iff_ch615] at hz'
     exact hz'.1
   have hmax := hv.2 u huc
   have hKC : K ⊓ centralizer ({u} : Set G) = K :=
@@ -214,8 +217,8 @@ theorem sol78Fusion39_of_oneClassK {L K : Subgroup G} {u : G}
   have hvK : v ∈ K := hKsup ▸ hv.1.1
   have hwK : g * v * g⁻¹ ∈ K := hKsup ▸ hw.1.1
   obtain ⟨c, hcK, hc⟩ := hone v hvK (g * v * g⁻¹) hwK
-    (mul_self_eq_one_of_orderOf hv.1.2.2) (mul_self_eq_one_of_orderOf hw.1.2.2)
-    (ne_one_of_orderOf hv.1.2.2) (ne_one_of_orderOf hw.1.2.2) hv.1.2.1 hw.1.2.1
+    (mul_self_eq_one_of_orderOf_eq_two hv.1.2.2) (mul_self_eq_one_of_orderOf_eq_two hw.1.2.2)
+    (OddStandard.Solomon75.sca_ne_one hv.1.2.2) (OddStandard.Solomon75.sca_ne_one hw.1.2.2) hv.1.2.1 hw.1.2.1
   exact ⟨c, ⟨hKL hcK, mem_centralizer_singleton_iff.2 (hKu c hcK)⟩, hc.symm⟩
 
 omit [Finite G] in
@@ -231,8 +234,8 @@ theorem sol78Generate_of_oneClassK {L K : Subgroup G} {u v₀ : G}
   have hvK : v ∈ K := hKsup ▸ hv.1.1
   have hv₀K : v₀ ∈ K := hKsup ▸ hv₀.1
   obtain ⟨c, hcK, hc⟩ := hone v₀ hv₀K v hvK
-    (mul_self_eq_one_of_orderOf hv₀.2.2) (mul_self_eq_one_of_orderOf hv.1.2.2)
-    (ne_one_of_orderOf hv₀.2.2) (ne_one_of_orderOf hv.1.2.2) hv₀.2.1 hv.1.2.1
+    (mul_self_eq_one_of_orderOf_eq_two hv₀.2.2) (mul_self_eq_one_of_orderOf_eq_two hv.1.2.2)
+    (OddStandard.Solomon75.sca_ne_one hv₀.2.2) (OddStandard.Solomon75.sca_ne_one hv.1.2.2) hv₀.2.1 hv.1.2.1
   have hcL : c ∈ L := hKL hcK
   have hKc : K.map (conjHom c) = K := map_conj_eq_of_mem hcK
   have hL0 : c⁻¹ * l ∈ L := L.mul_mem (L.inv_mem hcL) hl
@@ -255,19 +258,19 @@ theorem mem_vMaximal_of_twoCentral_odd {K : Subgroup G} {u z : G} (hu2 : orderOf
     (hz : z ∈ K) (hz2 : z * z = 1) (hz1 : z ≠ 1)
     (hzm : twoAdic K ≤ twoAdic (K ⊓ centralizer ({z} : Set G))) :
     z ∈ vMaximal K u ∧ z * u ∈ vMaximal K u := by
-  have huu := mul_self_eq_one_of_orderOf hu2
+  have huu := mul_self_eq_one_of_orderOf_eq_two hu2
   have hzu : z * u = u * z := hKu z hz
   have hmaxall : ∀ v' ∈ vCandidates K u, twoAdic (K ⊓ centralizer ({v'} : Set G)) ≤ twoAdic K :=
     fun v' _ => twoAdic_mono inf_le_left
-  have hzo : orderOf z = 2 := orderOf_eq_two_of_mul_self hz2 hz1
-  refine ⟨⟨⟨mem_sup_left hz, fun hc => ?_, hzo⟩,
+  have hzo : orderOf z = 2 := OddStandard.Solomon75.sca_orderOf_two hz2 hz1
+  refine ⟨⟨⟨Subgroup.mem_sup_left hz, fun hc => ?_, hzo⟩,
     fun v' hv' => (hmaxall v' hv').trans hzm⟩, ?_⟩
-  · rw [mem_center_map_iff] at hc
+  · rw [mem_map_center_iff_ch615] at hc
     have := hZ z hz fun k hk => hc.2 k hk
     rw [hzo] at this
     exact absurd this (by decide)
   have hzuK : z * u ∈ K ⊔ zpowers u :=
-    mul_mem (mem_sup_left hz) (mem_sup_right (mem_zpowers u))
+    mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right (mem_zpowers u))
   have hzu2 : z * u * (z * u) = 1 := by
     calc z * u * (z * u) = z * (u * z) * u := by simp only [mul_assoc]
       _ = z * (z * u) * u := by rw [← hzu]
@@ -279,8 +282,8 @@ theorem mem_vMaximal_of_twoCentral_odd {K : Subgroup G} {u z : G} (hu2 : orderOf
     have : u = z⁻¹ * (z * u) := by group
     rw [this, h, mul_one]
     exact K.inv_mem hz
-  refine ⟨⟨hzuK, fun hc => ?_, orderOf_eq_two_of_mul_self hzu2 hzu1⟩, fun v' hv' => ?_⟩
-  · rw [mem_center_map_iff] at hc
+  refine ⟨⟨hzuK, fun hc => ?_, OddStandard.Solomon75.sca_orderOf_two hzu2 hzu1⟩, fun v' hv' => ?_⟩
+  · rw [mem_map_center_iff_ch615] at hc
     apply huK
     have : u = z⁻¹ * (z * u) := by group
     rw [this]
@@ -355,7 +358,7 @@ theorem _root_.CFSG.EvenSporadicStandard.Solomon78.OutRowModel.outFacts_of_field
   let eK : ↥K ≃* ↥D := eKE.trans eD
   have hZ : ∀ x ∈ K, (∀ k ∈ K, x * k = k * x) → x = 1 :=
     center_trivial_of_equiv eK hq.simple hq.noncomm
-  have huK : u ∉ K := fun huK => ne_one_of_orderOf hu2 (hZ u huK fun k hk => (hKu k hk).symm)
+  have huK : u ∉ K := fun huK => OddStandard.Solomon75.sca_ne_one hu2 (hZ u huK fun k hk => (hKu k hk).symm)
   have hfuse : TwoCentralFused K := twoCentralFused_of_equiv eK M.D_fuse
   have hnorm : ∀ c ∈ L ⊓ centralizer ({u} : Set G), K.map (conjHom c) = K := by
     intro c hc

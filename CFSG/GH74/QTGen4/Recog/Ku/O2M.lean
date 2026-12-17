@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.Defs
 public import CFSG.GH74.QTGen4.Recog.Ku.Orders
 public import CFSG.Quasithin.Vol2.Ch6NatMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -132,13 +133,6 @@ theorem alt_le_map_subgroupOf (h : KuHyp G T M H P z) {φ : ↥M →* Equiv.Perm
     exact hpm.symm
   exact Subgroup.mem_map.mpr ⟨m ^ 256, Subgroup.mem_subgroupOf.mpr hx, hφg⟩
 
-theorem card_alt_fin5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h120 : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [h120] at h2
-  omega
-
 theorem card_oTwoUpper (h : KuHyp G T M H P z) : Nat.card (oTwoUpper M) = 960 := by
   obtain ⟨φ, hφs, hker⟩ := h.mQuot
   have hVM : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
@@ -163,7 +157,7 @@ theorem card_oTwoUpper (h : KuHyp G T M H P z) : Nat.card (oTwoUpper M) = 960 :=
   have hker16 : Nat.card φ.ker = 16 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVM).toEquiv, h.vCard]
   have hmain := Subgroup.relIndex_mul_card (H := φ.ker) (K := (oTwoUpper M).subgroupOf M)
-  rw [inf_eq_left.mpr hsub, Subgroup.relIndex_ker, hmap, card_alt_fin5, hker16] at hmain
+  rw [inf_eq_left.mpr hsub, Subgroup.relIndex_ker, hmap, card_alternatingGroup_fin_five, hker16] at hmain
   omega
 
 theorem relIndex_oTwoUpper (h : KuHyp G T M H P z) : (oTwoUpper M).relIndex M = 2 := by

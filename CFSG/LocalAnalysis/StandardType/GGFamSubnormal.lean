@@ -92,7 +92,7 @@ theorem langFamSubnormal_of_mem_torus {τ : Tag} {L : Type} [Field L] [IsAlgClos
         β ∈ rationalRootsM S.ρ (famCharHom a) i :=
     fun γ hγ β hβ h => famLabelIndex_rationalRootsM_closed hker S.frob.iform_eq i hγ hβ h
   have hΓ : S.Γ ≤ adjointGroup τ L :=
-    (commutator_le_self_of_subgroup S.D.model).trans inf_le_left
+    (Subgroup.commutator_le_self S.D.model).trans inf_le_left
   have hcent : rootSpan τ L (rationalRootsM S.ρ (famCharHom a) i) ≤
       Subgroup.centralizer (Set.range fun u => rootDiagUnit τ (a u)) := by
     intro x hx
@@ -107,7 +107,7 @@ theorem langFamSubnormal_of_mem_torus {τ : Tag} {L : Type} [Field L] [IsAlgClos
       S.Γ ⊓ Subgroup.centralizer (Set.range fun u => rootDiagUnit τ (a u)) :=
     fun x hx => Subgroup.mem_inf.2
       ⟨(Subgroup.mem_inf.1 hx).2, hcent (Subgroup.mem_inf.1 hx).1⟩
-  refine ⟨(commutator_le_self_of_subgroup _).trans hN, ?_⟩
+  refine ⟨(Subgroup.commutator_le_self _).trans hN, ?_⟩
   let H : Subgroup (ModGL τ L) :=
     (CFSG.StandardType.LayerSixE.famCentralizer (Set.range a)).map
       (adjointGroup τ L).subtype

@@ -4,6 +4,7 @@ import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.Sec13.Item13Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,22 +19,17 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem commute_of_mem_isMulCommutative {E : Subgroup G} (hE : IsMulCommutative E)
-    {x y : G} (hx : x ∈ E) (hy : y ∈ E) : Commute x y :=
-  congrArg Subtype.val (hE.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-omit [Finite G] in
 private theorem isElemAbelian_sup_of_commute {p : ℕ} {E B : Subgroup G}
     (hE : IsElemAbelian p E) (hB : IsElemAbelian p B)
     (hcomm : ∀ e ∈ E, ∀ b ∈ B, Commute e b) : IsElemAbelian p (E ⊔ B) := by
   have hEC : E ≤ Subgroup.centralizer (E : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy => commute_of_mem_isMulCommutative hE.1 hy hx
+    Subgroup.mem_centralizer_iff.mpr fun y hy => commute_of_mem_of_isMulCommutative hE.1 hy hx
   have hBC : B ≤ Subgroup.centralizer (E : Set G) := fun b hb =>
     Subgroup.mem_centralizer_iff.mpr fun e he => hcomm e he b hb
   have hEB : E ≤ Subgroup.centralizer (B : Set G) := fun e he =>
     Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm e he b hb).symm
   have hBB : B ≤ Subgroup.centralizer (B : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.mpr fun b' hb' => commute_of_mem_isMulCommutative hB.1 hb' hb
+    Subgroup.mem_centralizer_iff.mpr fun b' hb' => commute_of_mem_of_isMulCommutative hB.1 hb' hb
   have hsupC : E ⊔ B ≤ Subgroup.centralizer (E : Set G) := sup_le hEC hBC
   have hsupB : E ⊔ B ≤ Subgroup.centralizer (B : Set G) := sup_le hEB hBB
   have hEN : E ≤ Subgroup.normalizer (B : Set G) :=

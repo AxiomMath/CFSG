@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81S59Twist
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
 public import CFSG.GroupTheory.CoprimeSectionStability
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,19 +35,6 @@ theorem mem_nor_inf_cenS {T : Subgroup G} {n : G} (hn : n ∈ Nor T) : n ∈ Nor
   · intro hx
     have := key n⁻¹ (Subgroup.inv_mem _ hn) _ hx
     rwa [inv_inv, show n⁻¹ * (n * x * n⁻¹) * n = x by group] at this
-
-theorem centralizer_zpowers_eq (γ : G) :
-    Subgroup.centralizer ((Subgroup.zpowers γ : Subgroup G) : Set G) =
-      Subgroup.centralizer ({γ} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff,
-    forall_eq]
-  constructor
-  · intro h
-    exact h γ (Subgroup.mem_zpowers γ)
-  · intro h d hd
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
-    exact (Commute.zpow_left (show Commute γ x from h) k).eq
 
 theorem comm_zpowers_iff {Z : Subgroup G} {γ u : G} (hγ : γ ∈ Nor Z) :
     (∀ d ∈ Subgroup.zpowers γ, d * u * d⁻¹ * u⁻¹ ∈ Z) ↔ γ * u * γ⁻¹ * u⁻¹ ∈ Z := by
@@ -140,12 +128,12 @@ theorem mem_Cbar (h : TSetup T γ h₁ h₂) {n : G} :
     have hnT : n ∈ T := hle hn
     refine ⟨hnT, ?_⟩
     have := (CFSG.GroupTheory.CoprimeSection.mem_centralizer_sup_iff hZT le_nor_inf_cenS hDN hDM
-      hcop hsolv hnT).mpr (by rw [centralizer_zpowers_eq, ← Cen]; exact hn)
+      hcop hsolv hnT).mpr (by rw [centralizer_zpowers', ← Cen]; exact hn)
     exact (comm_zpowers_iff hγZ).mp this
   · rintro ⟨hnT, hn⟩
     have := (CFSG.GroupTheory.CoprimeSection.mem_centralizer_sup_iff hZT le_nor_inf_cenS hDN hDM
       hcop hsolv hnT).mp ((comm_zpowers_iff hγZ).mpr hn)
-    rwa [centralizer_zpowers_eq, ← Cen] at this
+    rwa [centralizer_zpowers', ← Cen] at this
 
 end Setup
 
@@ -350,7 +338,7 @@ theorem card_T_cen (h : TSetup T γ h₁ h₂) : Nat.card ↥(T ⊓ Cen γ) = 8 
   have hCb := relIndex_Cbar h
   have hmul := CFSG.GroupTheory.CoprimeSection.index_centralizer_mul
     (D := Subgroup.zpowers γ) (N := T) (M := T ⊓ CenS T) hZT le_nor_inf_cenS
-  rw [centralizer_zpowers_eq] at hmul
+  rw [centralizer_zpowers'] at hmul
   have hTidx : (T ⊓ Cen γ).relIndex T = 64 * 64 := by
     rw [hmul, hZidx, hCb]
   have h1 := Subgroup.relIndex_mul_card (T ⊓ Cen γ) T

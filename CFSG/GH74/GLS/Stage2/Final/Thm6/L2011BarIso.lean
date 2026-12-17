@@ -18,11 +18,6 @@ section Iso
 
 variable {G : Type} [Group G]
 
-theorem pPrimeCoreOf_conj_mem {J : Subgroup G} {x : G} (hx : x ∈ J) {n : G} (hn : n ∈ pPrimeCoreOf 2 J) :
-    x * n * x⁻¹ ∈ pPrimeCoreOf 2 J := by
-  obtain ⟨n', hn', rfl⟩ := hn
-  exact ⟨⟨x, hx⟩ * n' * ⟨x, hx⟩⁻¹, (CFSG.pPrimeCore_normal).conj_mem n' hn' ⟨x, hx⟩, rfl⟩
-
 variable [Finite G]
 
 theorem inf_pPrimeCoreOf_le {H J : Subgroup G} (hJH : J ≤ H) (hJn : ∀ h ∈ H, ∀ j ∈ J, h * j * h⁻¹ ∈ J) :
@@ -34,11 +29,11 @@ theorem inf_pPrimeCoreOf_le {H J : Subgroup G} (hJH : J ≤ H) (hJn : ∀ h ∈ 
     have hxH : x ∈ H := hJH hx
     constructor
     · intro hm
-      exact ⟨hJn x hxH m hm.1, pPrimeCoreOf_conj_mem hxH hm.2⟩
+      exact ⟨hJn x hxH m hm.1, Bender.Thm2.L915.pPrimeCoreOf_conj hxH hm.2⟩
     · intro hm
       have hxi : x⁻¹ ∈ J := J.inv_mem hx
       have h1 := hJn x⁻¹ (hJH hxi) _ hm.1
-      have h2 := pPrimeCoreOf_conj_mem (J := H) (H.inv_mem hxH) hm.2
+      have h2 := Bender.Thm2.L915.pPrimeCoreOf_conj (H := H) (H.inv_mem hxH) hm.2
       have e : x⁻¹ * (x * m * x⁻¹) * x⁻¹⁻¹ = m := by group
       rw [e] at h1 h2
       exact ⟨h1, h2⟩
@@ -148,9 +143,6 @@ theorem J0_conj_mem (z g : G) {h : G} (hh : h ∈ H0 z g) {j : G} (hj : j ∈ J0
     have e : h⁻¹ * (h * j * h⁻¹) * h = j := by group
     rw [e]; exact hj
   rwa [hJc] at this
-
-omit [Finite G] in
-theorem pLayerOf_le_H (X : Subgroup G) : pLayerOf 2 X ≤ X := sSup_le fun _ hL => hL.1
 
 omit [Finite G] in
 theorem J0_le_H0 (z g : G) : J0 z g ≤ H0 z g := pLayerOf_le_H _

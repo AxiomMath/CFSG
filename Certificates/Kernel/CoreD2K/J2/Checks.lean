@@ -17,7 +17,6 @@ namespace CertificateChecks.KernelCoreD2K.J2
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.CoreD2K
 open Certificates.CoreD2Perm
 
-theorem k_sz : szOK 315 9 = true := by quickRfl
 theorem k_gens : gensK 315 9 j2LinesData GP GPI RE.G GT GTI = true := by quickRfl
 theorem k_ek : Nat.beq RE.k j2LinesData.base.eW.length = true := by quickRfl
 theorem k_eh : penumHdK (pidn 315 9) RE.cnt 27 RE.T RE.PL = true := by quickRfl

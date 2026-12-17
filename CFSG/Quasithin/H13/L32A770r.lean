@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32A770o
 public import CFSG.Quasithin.H13.L32A770p
 public import CFSG.Quasithin.H13.L32A770q
 public import CFSG.Quasithin.H13.GoldEdgeS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,7 +85,7 @@ theorem exists_l1_comm (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     exact hF.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 _)
   have hVN : V ≤ Subgroup.normalizer (u0 T V : Set G) :=
     (hVU.trans hUH).trans (hz_le_normalizer_u0 h hMod)
-  obtain ⟨hUc, -⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, -⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hVN] at hw
   obtain ⟨v, hv, u, hu, hvu⟩ := hw
   have hvu' : v * u = w := hvu
@@ -135,7 +136,7 @@ theorem exists_cycle (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
   have hzu : z ∈ u0 T V := fsuV1_le_u0 h hMod hz0
   have hzU : z ∈ fsuU T V := centralizerMod_le_left _ _ _ hzu
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hzz : z * z = 1 := by rw [← sq]; exact hUe z hzU
   have hcom : z * zα = zα * z := hUc z hzU zα (hZU hzα)
   obtain ⟨q, hqQ, hqzα⟩ := N.exists_q h hMod h63 hF h1222 h1332 h1334 h13314 h68 h2 hz0 hz1
@@ -190,7 +191,7 @@ theorem zα_not_mem_V (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_
   have hm : zα ∈ fsuV1 T V := by
     rw [← hFV]
     exact Subgroup.mem_inf.mpr ⟨hzαF, hzαV⟩
-  rcases eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1 zα hm with e | e
+  rcases card_two_cases hF.card_V₁ hz0 hz1 zα hm with e | e
   · exact hzα1 e
   · exact hne e
 
@@ -240,7 +241,7 @@ theorem triple (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     (L₁Of L (fsuV1 T V) ⊔ T) ⊓ Subgroup.normalizer
         ((fsuV1 T V ⊔ conjSub ((k : G) * g) (fsuV1 T V) : Subgroup G) : Set G) = T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -327,7 +328,7 @@ theorem false_of_card_eight (hedge : GoldschmidtEdgeBoundS3)
   have hne : zα ≠ z := fun e => hzαu (e ▸ hzu)
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
   have hzU : z ∈ fsuU T V := centralizerMod_le_left _ _ _ hzu
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hzz : z * z = 1 := by rw [← sq]; exact hUe z hzU
   have hzαzα : zα * zα = 1 := by rw [← sq]; exact hUe zα (hZU hzα)
   have hcom : z * zα = zα * z := hUc z hzU zα (hZU hzα)
@@ -347,7 +348,7 @@ theorem false_of_card_eight (hedge : GoldschmidtEdgeBoundS3)
       intro c hcK
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
-      rcases eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1 v hv with e | e
+      rcases card_two_cases hF.card_V₁ hz0 hz1 v hv with e | e
       · rw [e, one_mul, mul_one]
       · rw [e]
         exact (hc c hcK).symm
@@ -355,7 +356,7 @@ theorem false_of_card_eight (hedge : GoldschmidtEdgeBoundS3)
       intro c hcK
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      rcases eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1 w hw with e | e
+      rcases card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1 w hw with e | e
       · rw [e, one_mul, mul_one]
       · rw [e]
         have hc' : y⁻¹ * c * y ∈ K := by
@@ -437,7 +438,7 @@ theorem false_of_card_eight (hedge : GoldschmidtEdgeBoundS3)
     have hRQ : pCoreOf 2 A = pCoreOf 2 I := by
       rw [← L14331.map_pCoreOf_subgroupOf' hAI, h1]
       rfl
-    have h13322 := stmt13_3_2_two_of h1332
+    have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
     obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
     have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
     have S14 := h.set14 h1222 h1332 h1334 hV2

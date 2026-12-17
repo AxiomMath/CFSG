@@ -33,7 +33,7 @@ theorem nine3Norm_mem_J (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts V
   let J := ⨆ B ∈ nineOmegaIn V K S, B ⊓ R
   let A₀ := A ⊓ R
   have ha2 : a * a = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
       hc.core.A_mem_nineOmegaIn.1).2 a ha
     simpa [pow_two] using h
   have ha_inv : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha2
@@ -48,7 +48,7 @@ theorem nine3Norm_mem_J (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts V
   have hB_le_J : B ⊓ R ≤ J := le_iSup₂_of_le B hB le_rfl
   have hA0J : A₀ ≤ J := le_iSup₂_of_le A hc.core.A_mem_nineOmegaIn le_rfl
   have hb2 : b * b = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1 hB.1).2 b hb.1
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1 hB.1).2 b hb.1
     simpa [pow_two] using h
   have ha_b_comm : a * b = b * a := by
     have hAW : A ≤ nineW V S := le_iSup₂_of_le A hc.core.A_mem_nineDelta le_rfl
@@ -232,13 +232,13 @@ theorem nine3_exists_conj_mem_omega (hc : Nine3Choice V T A K S X p g x)
     ∃ B ∈ nineOmegaIn V K S, ∃ y ∈ P, U = conjSubgroup B y := by
   obtain ⟨k, hk, hUk⟩ :=
     nine_two_transitive hc.core.hyp7 hc.core.rk_gt hc.core.hyp.base.toTwoPTwoIrred
-      A (nine3_A_mem_omega hc) U hU
+      A (Nine3Choice.nineThree_A_mem_omegaIn hc) U hU
   have hmul : (K : Set G) = (S : Set G) * (X : Set G) :=
     TwoPTwo.mul_eq hc.core.hyp.base.toTwoPTwo
   have hk' : k ∈ (S : Set G) * (X : Set G) := hmul ▸ hk
   obtain ⟨s, hs, u, hu, hsu⟩ := Set.mem_mul.mp hk'
   have hB0ω : conjSubgroup A s ∈ omegaIn V K (nineE V K) :=
-    conjSubgroup_mem_omegaIn (nine3_A_mem_omega hc) (hc.core.S_le_K hs)
+    conjSubgroup_mem_omegaIn (Nine3Choice.nineThree_A_mem_omegaIn hc) (hc.core.S_le_K hs)
   have hB0S : conjSubgroup A s ≤ S := by
     intro y hy
     have hyA : s * y * s⁻¹ ∈ A := CFSG.Quasithin.mem_conjSubgroup_iff.mp hy

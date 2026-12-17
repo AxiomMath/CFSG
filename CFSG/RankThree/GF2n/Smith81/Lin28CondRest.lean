@@ -43,10 +43,10 @@ theorem lin_x_mem_Lgen_of_sit (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z
   obtain ⟨x₀, hx₀X, hx₀1, hx₀V₁, -⟩ := exists_nonswap hX4 hs.X_sq
     (fun t ht => hF G M Q Z B n V₁ V₂ hc hS hn t (h12.1 ht))
   have hx₀2 : x₀ * x₀ = 1 := hs.X_sq x₀ hx₀X
-  have S := OddSetup.of_linSetup hc hS (p31_of hb hc hS hn)
+  have S := OddSetup.of_linSetup hc hS (p31_modules hb hc hS hn)
   obtain ⟨-, hV₁Q, -, -, hint, -, -, -, hc₁, -⟩ := hS.basic
   have hx₀n : ∀ v ∈ V₁, x₀ * v * x₀⁻¹ ∈ V₁ := fun v hv =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hx₀V₁) v).mp hv
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hx₀V₁) v).mp hv
   have hV₁ : IsElemAbelian 2 V₁ :=
     ⟨⟨⟨fun a b => Subtype.ext (S.abV a a.2 b b.2)⟩⟩, fun v hv => by
       rw [pow_two]; exact S.sqV v hv⟩
@@ -67,7 +67,7 @@ theorem lin_x_mem_Lgen_of_sit (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z
     have hxL : x ∈ LB M Q (conjSubgroup g' Z) :=
       Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hXle hs.mem, hs.memM⟩)
     rw [← hS.Lgen_eq hc hn hcB']
-    exact le_Lgen_self M (LB M Q (conjSubgroup g' Z)) hxL
+    exact le_Lgen_aux M (LB M Q (conjSubgroup g' Z)) hxL
   · have hS' := sit_conj_back H hs.conj hx₀X hx₀1 hx₀N hx₀QB
     have h12' := smith_1_12 hS'
     have hxc : g'⁻¹ * x * g' ∈ H0 M Z := by

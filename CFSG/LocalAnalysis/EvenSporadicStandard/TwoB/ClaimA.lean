@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Level55
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.RankLemma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.CoprimeFixed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.CentPair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,28 +19,13 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem centPair_le_centralizer (z t : G) : centPair z t ≤ centralizer ({t} : Set G) := by
-  rw [centPair_eq_inf]; exact inf_le_right
-
-theorem conj_mem_sup_of_invariant {A B : Subgroup G} {k : G}
-    (hA : ∀ a ∈ A, k * a * k⁻¹ ∈ A) (hB : ∀ b ∈ B, k * b * k⁻¹ ∈ B) :
-    ∀ x ∈ A ⊔ B, k * x * k⁻¹ ∈ A ⊔ B := by
-  intro x hx
-  have h1 : A.map (MulAut.conj k).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩; exact hA a ha
-  have h2 : B.map (MulAut.conj k).toMonoidHom ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩; exact hB b hb
-  have h3 : (A ⊔ B).map (MulAut.conj k).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]; exact sup_le_sup h1 h2
-  exact h3 ⟨x, hx, rfl⟩
-
 theorem isPGroup_sup_zpowers [Finite G] {C P : Subgroup G} (hPC : P ≤ C)
     (hn : (P.subgroupOf C).Normal) (hP : IsPGroup 2 P) {t : G} (htC : t ∈ C)
     (ht : orderOf t = 2) : IsPGroup 2 ↥(P ⊔ zpowers t) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let t' : ↥C := ⟨t, htC⟩
   have ht' : IsPGroup 2 (zpowers t') :=
-    isPGroup_zpowers_two ((Subgroup.orderOf_mk t htC).trans ht)
+    isPGroup_zpowers_of_two ((Subgroup.orderOf_mk t htC).trans ht)
   obtain ⟨S, hS⟩ := ht'.exists_le_sylow
   have hP' : IsPGroup 2 (P.subgroupOf C) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPC).symm
   have hPS : P.subgroupOf C ≤ S := hP'.le_sylow_of_normal S
@@ -134,7 +122,7 @@ theorem Level55.inf_le_pair_or_le (d : Level55 G t z) :
     exact ha
   have hW'inv : ∀ k ∈ centPair z t, ∀ x ∈ (O2In (centPair z t) ⊓ Psub z) ⊔ pair z t,
       k * x * k⁻¹ ∈ (O2In (centPair z t) ⊓ Psub z) ⊔ pair z t := fun k hk =>
-    conj_mem_sup_of_invariant (hWinv k hk) (hpairinv k hk)
+    keyRR_fwd (hWinv k hk) (hpairinv k hk)
   have hle : (O2In (centPair z t) ⊓ Psub z) ⊔ pair z t ≤ O2In (centPair z t) :=
     sup_le inf_le_left hpairR1
   rcases d.irred _ le_sup_right hle hW'inv with h0 | h0
@@ -202,7 +190,7 @@ theorem Level55.O2K_le_P (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z)) 
   have htC : t ∈ centZ z := hKC htK
   have hX : IsPGroup 2 ↥(Psub z ⊔ zpowers t) :=
     isPGroup_sup_zpowers hPC (normal_subgroupOf_O2In _) (isPGroup_O2In _) htC d.t_ord
-  have htX : t ∈ Psub z ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htX : t ∈ Psub z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hLE : zpowers t ≤ normalizer ((Psub z : Subgroup G) : Set G) := by
     rw [zpowers_le]
     exact mem_normalizer_O2In htC
@@ -228,7 +216,7 @@ theorem Level55.O2K_le_P (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z)) 
       exact mul_right_cancel h2
     have hpK : p ∈ centPair z t :=
       mem_centPair_iff.2 ⟨(mem_centralizer_singleton_iff.1 (hPC hp)).symm, hpt.symm⟩
-    exact mul_mem (hPK (mem_inf.2 ⟨hp, hpK⟩)) (mem_sup_right hb)
+    exact mul_mem (hPK (mem_inf.2 ⟨hp, hpK⟩)) (Subgroup.mem_sup_right hb)
   have hhom : Nat.card (↥(Psub z ⊔ zpowers t) →* Multiplicative (ZMod 2)) < 23 := by
     have h1 := RankLemma.card_hom_le_card_inf_centralizer_of_mem htX
     have h2 : Nat.card ↥((Psub z ⊔ zpowers t) ⊓ centralizer ({t} : Set G)) ≤
@@ -250,7 +238,7 @@ theorem Level55.O2K_le_P (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z)) 
     have := (mem_centPair_iff.1 σ.2).2
     exact this.symm
   have hnorm : ∀ x ∈ Psub z ⊔ zpowers t, (σ : G) * x * (σ : G)⁻¹ ∈ Psub z ⊔ zpowers t := by
-    refine conj_mem_sup_of_invariant ?_ ?_
+    refine keyRR_fwd ?_ ?_
     · intro a ha
       have := (normal_subgroupOf_O2In (centZ z)).conj_mem ⟨a, hPC ha⟩
         (by rw [mem_subgroupOf]; exact ha) ⟨(σ : G), hKC σ.2⟩
@@ -267,7 +255,7 @@ theorem Level55.O2K_le_P (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z)) 
       refine mem_inf.2 ⟨hKC σ.2, ?_⟩
       rw [mem_centralizer_iff]
       intro p hp
-      exact (hcomm p (mem_sup_left hp)).symm
+      exact (hcomm p (Subgroup.mem_sup_left hp)).symm
     exact h54 hσC
   obtain ⟨k, hk⟩ := isPGroup_O2In (centZ z) ⟨(σ : G), hσP⟩
   have hk' : (σ : G) ^ 2 ^ k = 1 := congrArg Subtype.val hk

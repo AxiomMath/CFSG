@@ -30,14 +30,6 @@ theorem QhatStar_of_le {G H A : Subgroup (MulAut V)} (hHG : H ≤ G) (hAH : A �
   refine ⟨hHr.trans hr.symm, r, hHr, hr2, ⟨⟨hA2H, hrAV.le⟩, hk⟩, fun B hB hBA => ?_⟩
   exact hmin B ⟨⟨isA2_of_le hB.1.1 hHG, hB.1.2⟩, hB.2⟩ hBA
 
-omit [Finite V] in
-theorem le_stabSub_of_inv {A : Subgroup (MulAut V)} {I : Subgroup V}
-    (hIA : ∀ a ∈ A, ∀ v ∈ I, a v ∈ I) : A ≤ stabSub I := by
-  intro a ha u
-  refine ⟨fun hu => ?_, hIA a ha u⟩
-  have := hIA a⁻¹ (A.inv_mem ha) _ hu
-  simpa using this
-
 theorem commSub_ne_bot (hZ : Z37 D X G T' s) {A : Subgroup (MulAut V)} {I : Subgroup V}
     (hI : I ≠ ⊥) (hID : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     (hAD : ∀ a ∈ A, ∀ y ∈ D, a * y * a⁻¹ ∈ D)

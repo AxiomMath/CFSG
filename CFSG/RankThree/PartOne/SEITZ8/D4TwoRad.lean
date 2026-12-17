@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoAct
 public import CFSG.LieType.Steinberg.BruhatWeyl
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -165,19 +166,19 @@ theorem nB_inv_conj_Qb {u : adjointGroup d4 K} (hu : u ∈ Qb σ) :
   · rw [inv_inv]
     rcases mem_qbList hp with rfl | rfl | rfl | rfl | rfl
     · obtain ⟨a, rfl⟩ := (mem_XA hσ y).1 hy
-      rw [conj_inv_eq (nB_xAB σ a)]
+      rw [inv_conj_of_conj (nB_xAB σ a)]
       exact xAB_mem_Qb hσ a
     · obtain ⟨c, rfl⟩ := (mem_XAB hσ y).1 hy
-      rw [conj_inv_eq (nB_xA σ c)]
+      rw [inv_conj_of_conj (nB_xA σ c)]
       exact xA_mem_Qb hσ c
     · obtain ⟨c, rfl⟩ := (mem_XAAB hσ y).1 hy
-      rw [conj_inv_eq (nB_xAAB σ c)]
+      rw [inv_conj_of_conj (nB_xAAB σ c)]
       exact xAAB_mem_Qb hσ c
     · obtain ⟨e, he, rfl⟩ := (mem_XN hσ y).1 hy
-      rw [conj_inv_eq (nB_xH e)]
+      rw [inv_conj_of_conj (nB_xH e)]
       exact xH_mem_Qb hσ he
     · obtain ⟨e, he, rfl⟩ := (mem_XH hσ y).1 hy
-      rw [conj_inv_eq (nB_xN e)]
+      rw [inv_conj_of_conj (nB_xN e)]
       exact xN_mem_Qb hσ he
 
 end ConjB

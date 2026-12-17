@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section4H
 public import CFSG.Walter.ReeOrder.JT.PSL2Unipotent
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -11,13 +15,6 @@ namespace CFSG.Walter.JT
 open scoped IsMulCommutative Pointwise MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem three_pow_mod_eight (n : ℕ) : 3 ^ n % 8 = 1 ∨ 3 ^ n % 8 = 3 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 namespace JTHyp
 
@@ -118,7 +115,7 @@ theorem not_four_dvd_card_normalizer_of_orderOf_three
     (hy : orderOf y = 3) : ¬ 4 ∣ Nat.card (Subgroup.normalizer (Subgroup.zpowers y : Set G)) := by
   have hyt : y * h.t = h.t * y := h.commute_of_mem_F hyF
   set N := Subgroup.normalizer (Subgroup.zpowers y : Set G) with hNdef
-  have htN : h.t ∈ N := mem_normalizer_zpowers_of_commute hyt.symm
+  have htN : h.t ∈ N := normalizer_zpowers_of_commute hyt.symm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ht2 : IsPGroup 2 (Subgroup.zpowers (⟨h.t, htN⟩ : N)) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, Subgroup.orderOf_mk, h.orderOf_t, pow_one])
@@ -201,7 +198,7 @@ theorem lemma_7_1_a
     rw [MonoidHom.map_zpowers]
     change Subgroup.zpowers (g * y * g⁻¹) = Subgroup.zpowers y
     rw [hg, Subgroup.zpowers_inv]
-  have hy3 := pow_three_eq_one_of_orderOf hy
+  have hy3 := cube_eq_one_of_orderOf hy
   have hyinv : y⁻¹ = y ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hy3])
   have hyy : y⁻¹ ≠ y := by
     intro h0
@@ -210,7 +207,7 @@ theorem lemma_7_1_a
     rw [hy] at this
     omega
   have hCN : Subgroup.centralizer ({y} : Set G) ≤ N := fun b hb =>
-    mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hb)
+    normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hb)
   have hcard := card_eq_two_mul_of_xor hCN hgN (fun b hb => by
     have hby : b * y * b⁻¹ = y ∨ b * y * b⁻¹ = y⁻¹ := by
       have hmem := (Subgroup.mem_normalizer_iff.mp hb y).mp (Subgroup.mem_zpowers y)
@@ -296,7 +293,7 @@ theorem three_not_dvd_card_centralizer
   have : Nontrivial V := Finite.one_lt_card_iff_nontrivial.mp (by rw [hV.card_four]; norm_num)
   obtain ⟨⟨v, hvV⟩, hv1⟩ := exists_ne (1 : V)
   have hv2 : orderOf v = 2 :=
-    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour' hV hvV)
+    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour hV hvV)
       (fun h0 => hv1 (Subtype.ext h0))
   obtain ⟨a, ha⟩ := h.exists_conj_eq_t hp hv2
   set V' := V.map (MulAut.conj a).toMonoidHom with hV'def
@@ -383,7 +380,7 @@ theorem lemma_7_2 {H : Subgroup G}
   have hH₀3 : IsPGroup 3 H₀ := (CFSG.pCore_isPGroup).map _
   have hH₀N : ∀ g ∈ H, g ∈ Subgroup.normalizer (H₀ : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, (CFSG.pCore_normal).conj_mem y hy _, rfl⟩
   have hH₀odd : Odd (Nat.card H₀) := by
@@ -523,7 +520,7 @@ theorem lemma_7_2 {H : Subgroup G}
   have hFit := CFSG.Fitting_eq_pcore H 2 hcore2
   have hCF := CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv
   rw [hFit] at hCF
-  have hOT : CFSG.pCore 2 H ≤ (T₀ : Subgroup H) := CFSG.fitting_pCore_le_sylow T₀
+  have hOT : CFSG.pCore 2 H ≤ (T₀ : Subgroup H) := BenderSuzuki.External.hkt_pCore_le_sylow T₀
   have hT₀ab : ∀ x ∈ (T₀ : Subgroup H), ∀ y ∈ (T₀ : Subgroup H), x * y = y * x := by
     intro x hx y hy
     exact Subtype.ext (hT₀'comm _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩)
@@ -543,7 +540,7 @@ theorem lemma_7_2 {H : Subgroup G}
   have hT₀n : (T₀ : Subgroup H).Normal := hT₀eq ▸ CFSG.pCore_normal
   have hP₃N : P₃' ≤ Subgroup.normalizer (T₀' : Set G) := by
     rintro _ ⟨g, -, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨g * y * g⁻¹, hT₀n.conj_mem y hy g, rfl⟩
   have hdisj : Disjoint P₃' T₀' := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35ZNFix
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -35,7 +36,7 @@ theorem closure_le_zuStab {U : Submodule (ZMod 2) S.Qt}
     closure S.DbarAsc ≤ zuStab U := by
   rw [Subgroup.closure_le]
   intro d hd u hu
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right (ZUHyp.mul_self hd)
+  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right (asc_mul_self_of_mem hd)
   rw [hdinv]
   exact ⟨hU d hd u hu, hU d hd u hu⟩
 
@@ -46,11 +47,6 @@ theorem polar_sub_self_eq_zero_of_typeA {d : S.O} (hd : IsTypeA S.q (d : S.Qt �
   have e : (d : S.Qt ≃ₗ[ZMod 2] S.Qt) x = x + ((d : S.Qt ≃ₗ[ZMod 2] S.Qt) x - x) := by abel
   rw [e, map_add_eq, h2, add_zero] at h1
   linear_combination h1
-
-theorem card_eq_two_pow_finrank_zmod2 (M : Type*) [AddCommGroup M] [Module (ZMod 2) M] [Finite M] :
-    Nat.card M = 2 ^ finrank (ZMod 2) M := by
-  have : Fintype M := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
 
 theorem ZULocal.sq_mem {t : S.O} {P : Subgroup S.O} (hP : S.ZULocal t P) (ht2 : t * t = 1)
     {p : S.O} (hp : p ∈ P) : p * p = 1 ∨ p * p = t := by
@@ -310,7 +306,7 @@ theorem false_of_isotropic {U : Submodule (ZMod 2) S.Qt}
   obtain ⟨t, ht⟩ := h.nonempty
   obtain ⟨P, hP⟩ := hloc t ht
   obtain ⟨ψ⟩ := h.psu
-  have ht2 : t * t = 1 := mul_self ht
+  have ht2 : t * t = 1 := asc_mul_self_of_mem ht
   set T : S.Qt ≃ₗ[ZMod 2] S.Qt := (t : S.Qt ≃ₗ[ZMod 2] S.Qt) with hT
   obtain ⟨x₀, hx₀, hu0, hB, -⟩ := h.exists_point hloc hU hU0 hUtop ht
   obtain ⟨u, hu⟩ : ∃ u, u = T x₀ - x₀ := ⟨_, rfl⟩
@@ -463,7 +459,7 @@ theorem false_of_isotropic {U : Submodule (ZMod 2) S.Qt}
     have h1 : 1 ≤ finrank (ZMod 2) (Bs.comap A.subtype) := by
       rw [Submodule.one_le_finrank_iff]
       exact hne
-    rw [card_eq_two_pow_finrank_zmod2 (Bs.comap A.subtype)]
+    rw [Quasithin.H.SL3Rep.natCard_eq_two_pow (Bs.comap A.subtype)]
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ finrank (ZMod 2) (Bs.comap A.subtype) := Nat.pow_le_pow_right (by norm_num) h1
   have hUorth : U ≤ LinearMap.BilinForm.orthogonal S.q.polarBilin U := by
@@ -482,7 +478,7 @@ theorem false_of_isotropic {U : Submodule (ZMod 2) S.Qt}
     rw [hu]
     exact sub_eq_zero.2 (mem_fixSpace.1 (Submodule.mem_inf.1 this).2)
   have hdimA := Submodule.finrank_lt_finrank_of_lt hAU
-  rw [card_eq_two_pow_finrank_zmod2 A] at hAquot
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow A] at hAquot
   have hPcard := hP.card
   rw [hw] at hPcard
   have key : 2 ^ (2 * (k + 2) - 3) * 2 ≤ 2 * 2 ^ finrank (ZMod 2) A := by

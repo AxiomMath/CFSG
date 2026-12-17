@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12Cent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12Facts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -36,7 +39,7 @@ theorem PA11.u₁_K₁t (htt : t * t = 1) (h : a.FirstType) {b : G} (hb : b ∈ 
   obtain ⟨σ, hsg, hsq, hc, hι⟩ := a.sign_swap_of_firstType h
   have hmem := a.u₁t_mem hc
   have h1 := a.comm_K₁_of hmem (a.phi_u₁t hc hι hmem) hb
-  have h2 := (s12_conj_comm_iff t (t * a.u₁ * t⁻¹) b).2 h1
+  have h2 := (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff t (t * a.u₁ * t⁻¹) b).2 h1
   rw [conj_conj_of_sq htt] at h2
   exact h2
 
@@ -95,20 +98,6 @@ section S5
 variable {G : Type} [Group G] {L : Subgroup G} {t : G} {E : Subgroup G} {z : G}
   (a : PA11 L t E z)
 
-theorem mem_sup_zpowers_decomp {K : Subgroup G} {g : G} (hg2 : g * g = 1)
-    (hn : g ∈ normalizer (K : Set G)) {h : G} (hh : h ∈ K ⊔ zpowers g) :
-    h ∈ K ∨ ∃ k ∈ K, h = k * g := by
-  have hzN : zpowers g ≤ normalizer (K : Set G) := zpowers_le.2 hn
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left K _ hzN] at hh
-  obtain ⟨k, hk, m, hm, rfl⟩ := Set.mem_mul.mp hh
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hm
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hg2, one_zpow, mul_one]
-    exact hk
-  · right
-    exact ⟨k, hk, by rw [zpow_add_one, zpow_mul, zpow_two, hg2, one_zpow, one_mul]⟩
-
 theorem PA11.u₁_S5 (h : a.FirstType) :
     Nonempty (↥(a.K₁ ⊔ zpowers a.u₁) ≃* Equiv.Perm (Fin 5)) := by
   obtain ⟨σ, hsg, hsq, hc, hι⟩ := a.sign_swap_of_firstType h
@@ -154,7 +143,7 @@ theorem PA11.u₁_S5 (h : a.FirstType) :
     rw [injective_iff_map_eq_one]
     intro q hq1
     have hq1' : a.phi ⟨q, hQle q.2⟩ = 1 := hq1
-    rcases mem_sup_zpowers_decomp (K := a.K₁) a.u₁_sq (a.u₁_norm h) q.2 with hk | ⟨k, hk, hkq⟩
+    rcases sixH_h4_sup_cases (K := a.K₁) a.u₁_sq (a.u₁_norm h) q.2 with hk | ⟨k, hk, hkq⟩
     · have := a.K₁_inj (k := q) (l := 1) hk (one_mem _) (by rw [hq1']; exact (map_one a.phi).symm)
       exact Subtype.ext this
     · exfalso
@@ -189,9 +178,9 @@ theorem PA11.cent_x_xt (htt : t * t = 1) (h : a.FirstType) :
     have e1 := mem_Cen.1 hgx
     have e2 := mem_Cen.1 hgxt
     refine Subgroup.mem_inf.2 ⟨mem_Cen.2 ?_, mem_Cen.2 ?_⟩
-    · have := (s12_conj_comm_iff t g (t * a.x * t⁻¹)).2 e2
+    · have := (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff t g (t * a.x * t⁻¹)).2 e2
       rwa [conj_conj_of_sq htt] at this
-    · exact (s12_conj_comm_iff t g a.x).2 e1
+    · exact (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff t g a.x).2 e1
   have hKt : conjSub t a.K₁ ≤ C₀ := by
     rintro _ ⟨k, hk, rfl⟩
     exact hstab k (hK hk)

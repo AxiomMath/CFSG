@@ -19,8 +19,8 @@ private theorem pCoreOf_map_iff_mem {X Y H : Type*} [Group X] [Group Y] [Group H
     (P : Subgroup H) (e : W ≃* ↥P) (h : W) :
     (ι (h : X) : Y) ∈ CFSG.Open.pCoreOf 2 (W.map ι) ↔
       (e h : H) ∈ CFSG.Open.pCoreOf 2 P := by
-  rw [CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 ι hι W, Subgroup.mem_map_iff_mem hι,
-    CFSG.mem_openPCoreOf_iff h, CFSG.mem_openPCoreOf_iff (e h),
+  rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 ι hι W, Subgroup.mem_map_iff_mem hι,
+    RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff h, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (e h),
     ← CFSG.pCore_map_iso 2 e]
   change h ∈ CFSG.pCore 2 W ↔ e.toMonoidHom h ∈ (CFSG.pCore 2 W).map e.toMonoidHom
   rw [Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective]
@@ -30,23 +30,23 @@ private theorem omegaOneCenterOf_map_iff_mem {X Y H : Type*} [Group X] [Group Y]
     (P : Subgroup H) (e : W ≃* ↥P) (h : W) :
     (ι (h : X) : Y) ∈ omegaOneCenterOf (CFSG.Open.pCoreOf 2 (W.map ι)) ↔
       (e h : H) ∈ omegaOneCenterOf (CFSG.Open.pCoreOf 2 P) := by
-  rw [CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 ι hι W,
-    CFSG.Quasithin.MS93.PU.omegaOneCenterOf_map (f := ι) hι (CFSG.Open.pCoreOf 2 W),
+  rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 ι hι W,
+    omegaOneCenterOf_map_of_injective (f := ι) hι (CFSG.Open.pCoreOf 2 W),
     Subgroup.mem_map_iff_mem (f := ι) hι,
     CFSG.openPCoreOf_eq_map_pCore 2 W,
-    CFSG.Quasithin.MS93.PU.omegaOneCenterOf_map (f := W.subtype) W.subtype_injective
+    omegaOneCenterOf_map_of_injective (f := W.subtype) W.subtype_injective
       (CFSG.pCore 2 W)]
   change W.subtype h ∈ (omegaOneCenterOf (CFSG.pCore 2 W)).map W.subtype ↔
     (e h : H) ∈ omegaOneCenterOf (CFSG.Open.pCoreOf 2 P)
   rw [Subgroup.mem_map_iff_mem (f := W.subtype) W.subtype_injective,
     CFSG.openPCoreOf_eq_map_pCore 2 P,
-    CFSG.Quasithin.MS93.PU.omegaOneCenterOf_map (f := P.subtype) P.subtype_injective
+    omegaOneCenterOf_map_of_injective (f := P.subtype) P.subtype_injective
       (CFSG.pCore 2 P)]
   change h ∈ omegaOneCenterOf (CFSG.pCore 2 W) ↔
     P.subtype (e h) ∈ (omegaOneCenterOf (CFSG.pCore 2 P)).map P.subtype
   rw [Subgroup.mem_map_iff_mem (f := P.subtype) P.subtype_injective,
     ← CFSG.pCore_map_iso 2 e,
-    CFSG.Quasithin.MS93.PU.omegaOneCenterOf_map (f := e.toMonoidHom) e.injective
+    omegaOneCenterOf_map_of_injective (f := e.toMonoidHom) e.injective
       (CFSG.pCore 2 W)]
   change h ∈ omegaOneCenterOf (CFSG.pCore 2 W) ↔
     e.toMonoidHom h ∈ (omegaOneCenterOf (CFSG.pCore 2 W)).map e.toMonoidHom

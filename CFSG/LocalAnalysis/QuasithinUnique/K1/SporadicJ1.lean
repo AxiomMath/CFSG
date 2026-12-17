@@ -249,8 +249,8 @@ theorem charTwo_centralizer_subtype {L : Subgroup G} {w x : G} (hxL : x ∈ L)
       calc (g' : G) * w = w * (w⁻¹ * g' * w) := by group
         _ = w * g' := by rw [h2]
   rw [hD] at hchar
-  have h1 := charTwo_iff_internal.mp hchar
-  exact charTwo_iff_internal.mpr
+  have h1 := Quasithin.F6.charTwo_iff_centralizer_le.mp hchar
+  exact Quasithin.F6.charTwo_iff_centralizer_le.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
       ((Subgroup.centralizer ({(⟨x, hxL⟩ : L)} : Set L)).equivMapOfInjective L.subtype
         L.subtype_injective).symm h1)

@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.LocalAnalysis.SeitzReduction.CrossChar
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.Adapters.TauCetiLieModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 
 public section
 
@@ -180,13 +181,13 @@ private theorem false_of_charTwo_iso_D4 {S : Type} [Group S] [Finite S]
     {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.D 4 q).Valid) (hq2 : q.p ≠ 2)
     (eD : S ≃* (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) : False := by
   obtain ⟨t, n, f, hX⟩ := CFSG.StandardType.ChevTwo.exists_lieModel_two_of_valid d hd e
-  have hadm := CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hX
+  have hadm := Blueprint.LieModel.admissible hX
   have hBP : CFSG.Blueprint.LieModel S CFSG.Open.StatedLieTag.POmegaPlus 4 q.p q.exponent :=
     CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
       (by simp [CFSG.Blueprint.classicalTags]) (CFSG.Models.lieModel_D 4 q hv eD)
   have hodd : CFSG.Blueprint.OddLieType S :=
     ⟨CFSG.Open.StatedLieTag.POmegaPlus, 4, q.p, q.exponent, q.prime_p, hq2,
-      CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hBP, hBP⟩
+      Blueprint.LieModel.admissible hBP, hBP⟩
   have hmain := CFSG.SeitzReduction.CrossChar.eq_of_lieModel_two_of_oddLieType
     lieOrderFormulasInput hX hodd
   have hO := lieOrderFormulasInput S t n 2 f hadm hX
@@ -214,13 +215,6 @@ private theorem false_of_charTwo_iso_D4 {S : Type} [Group S] [Finite S]
         CFSG.Open.StatedLieTag.PSU 4 (2 ^ 1) = 25920 := by decide
     rw [hd, hn] at h
     exact false_of_pow_twelve_dvd_small hq2 hcard (N := 25920) (by omega) (by norm_num)
-
-private theorem card_alternating_of_iso {S : Type} [Group S] {n : ℕ} (hn : 5 ≤ n)
-    (e : S ≃* (TauCeti.CFSGIndex.alternating n hn).Group) : Nat.card S = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
-  rw [Nat.card_congr e.toEquiv]
-  show Nat.card (alternatingGroup (Fin n)) = _
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private theorem lieOrder_le_of_ambiguous_two (d : TauCeti.ValidLieTypeIndex)
     (h : ambiguousChev 2 (TauCeti.CFSGIndex.lie d)) :

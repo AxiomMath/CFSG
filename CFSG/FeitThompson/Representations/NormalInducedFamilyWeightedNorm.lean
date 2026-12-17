@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
 import CFSG.FeitThompson.Representations.RegularCharacterDegreeSquareSum
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
+import CFSG.Mathlib.Analysis.Complex.Basic
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -28,15 +30,11 @@ theorem inertiaGroup_one (H : Subgroup L) [H.Normal] : inertiaGroup H (1 : H →
   (Subgroup.eq_top_iff' _).2 fun t =>
     mem_inertiaGroup.2 (NormalInducedFamily.conjClassFun_one_right H t)
 
-private theorem index_ne_zero {K : Type*} [Group K] [Finite K] (H : Subgroup K) :
-    (H.index : ℂ) ≠ 0 := by
-  exact_mod_cast (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite).ne'
-
 variable [Fintype L]
 
 theorem indClassFun_one_apply_one (H : Subgroup L) :
     indClassFun H (1 : H → ℂ) 1 = (H.index : ℂ) := by
-  rw [NormalInducedFamily.indClassFun_one_eq_index_mul]; simp
+  rw [indClassFun_apply_one]; simp
 
 theorem cfInner_self_indClassFun_one (H : Subgroup L) [H.Normal] :
     cfInner (indClassFun H (1 : H → ℂ)) (indClassFun H (1 : H → ℂ)) = (H.index : ℂ) := by
@@ -97,13 +95,13 @@ private theorem card_eq_index_add_sum (H : Subgroup L) [H.Normal]
     Finset.sum_image fun a _ b _ h => hinj h]
   congr 1
   simp only [hF, hη, indClassFun_one_apply_one, cfInner_self_indClassFun_one]
-  rw [sq, mul_div_assoc, div_self (index_ne_zero H), mul_one]
+  rw [sq, mul_div_assoc, div_self (index_ne_zero' H), mul_one]
 
 theorem sum_sq_div_cfInner (H : Subgroup L) [H.Normal] (hinj : Function.Injective ξ)
     (hS : Set.range ξ = indFam H (Irr H \ {1})) :
     ∑ k, (ξ k 1 / (H.index : ℂ)) ^ 2 / cfInner (ξ k) (ξ k)
       = ((Nat.card H : ℂ) - 1) / (H.index : ℂ) := by
-  have he := index_ne_zero H
+  have he := index_ne_zero' H
   have hcard : (Nat.card L : ℂ) = (H.index : ℂ) * (Nat.card H : ℂ) := by
     rw [← Nat.cast_mul, Subgroup.index_mul_card]
   have key := card_eq_index_add_sum H hinj hS
@@ -170,7 +168,7 @@ theorem cfInner_weightedCoherentSum_coherentImage_of_apply_one_eq (H : Subgroup 
     (hinj : Function.Injective ξ) (hS : Set.range ξ = indFam H (Irr H \ {1}))
     (hν : IsCoherentWith (Set.range ξ) τ ν) {k₀ : ι} (hζ : ξ k₀ 1 = (H.index : ℂ)) :
     cfInner (weightedCoherentSum ξ ν (H.index : ℂ)) (coherentImage ξ ν k₀) = 1 := by
-  rw [cfInner_weightedCoherentSum_coherentImage H hinj hS hν k₀, hζ, div_self (index_ne_zero H)]
+  rw [cfInner_weightedCoherentSum_coherentImage H hinj hS hν k₀, hζ, div_self (index_ne_zero' H)]
 
 theorem cfInner_self_weightedCoherentSum (H : Subgroup L) [H.Normal]
     (hinj : Function.Injective ξ) (hS : Set.range ξ = indFam H (Irr H \ {1}))

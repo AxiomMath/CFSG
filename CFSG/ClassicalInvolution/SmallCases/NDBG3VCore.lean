@@ -77,7 +77,7 @@ theorem twinFrameHyp51uCore_of (hres : TwinSmallOuter p) (hp3 : p = 3) :
     have hcB : c ∈ Subgroup.closure ({z, u, t} : Set G) := hc.mem_closure
     have hc1 : c ≠ 1 := hs.uc_ne_one hc
     have htc : t ≠ c := hs.t_ne_uc hc
-    have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hBab hcB
+    have hcc : c * c = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBab hcB
     have hc2 : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hcc
     have hJΩ : J ∈ Ω := hd.hJ.1
     have hJt : IsUniqueInvolution J t := hd.ht

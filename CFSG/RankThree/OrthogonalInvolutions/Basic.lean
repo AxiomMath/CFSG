@@ -256,3 +256,216 @@ theorem even_finrank_commSpace_of_forall_eq_zero [FiniteDimensional K V]
 end CharTwo
 
 end CFSG.RankThree.OrthogonalInvolutions
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_commSpace_prodCongr {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁]
+    [Module F V₁] [AddCommGroup V₂] [Module F V₂] (φ : V₁ ≃ₗ[F] V₁) (ψ : V₂ ≃ₗ[F] V₂) :
+    CFSG.RankThree.OrthogonalInvolutions.commSpace (φ.prodCongr ψ) =
+      (CFSG.RankThree.OrthogonalInvolutions.commSpace φ).prod
+        (CFSG.RankThree.OrthogonalInvolutions.commSpace ψ) := by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨v, hv⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx
+    refine ⟨⟨v.1, ?_⟩, ⟨v.2, ?_⟩⟩
+    · have h1 := congrArg Prod.fst hv
+      simpa [LinearEquiv.coe_prodCongr] using h1
+    · have h1 := congrArg Prod.snd hv
+      simpa [LinearEquiv.coe_prodCongr] using h1
+  · rintro ⟨hx1, hx2⟩
+    obtain ⟨v1, hv1⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx1
+    obtain ⟨v2, hv2⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx2
+    refine CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mpr ⟨(v1, v2), ?_⟩
+    ext <;> simpa [LinearEquiv.coe_prodCongr] using ‹_›
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_commSpace_conj {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁] [Module F V₁]
+    [AddCommGroup V₂] [Module F V₂] (Φ : V₁ ≃ₗ[F] V₂) (e : V₁ ≃ₗ[F] V₁) :
+    CFSG.RankThree.OrthogonalInvolutions.commSpace (Φ.symm.trans (e.trans Φ)) =
+      (CFSG.RankThree.OrthogonalInvolutions.commSpace e).map (Φ : V₁ →ₗ[F] V₂) := by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨v, hv⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx
+    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply] at hv
+    refine ⟨e (Φ.symm v) - Φ.symm v,
+      CFSG.RankThree.OrthogonalInvolutions.sub_mem_commSpace e (Φ.symm v), ?_⟩
+    simpa [map_sub, Φ.apply_symm_apply] using hv
+  · intro hx
+    rw [Submodule.mem_map] at hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    obtain ⟨u, hu⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hy
+    refine CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mpr ⟨Φ u, ?_⟩
+    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, Φ.symm_apply_apply, ← map_sub, hu]
+    rfl
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_finrank_commSpace_inv {F W : Type} [Field F] [AddCommGroup W] [Module F W]
+    [FiniteDimensional F W] (g : W ≃ₗ[F] W) :
+    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace g⁻¹) =
+      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace g) := by
+  have hfix : CFSG.RankThree.OrthogonalInvolutions.fixSpace g⁻¹ =
+      CFSG.RankThree.OrthogonalInvolutions.fixSpace g := by
+    ext x
+    rw [CFSG.RankThree.OrthogonalInvolutions.mem_fixSpace,
+      CFSG.RankThree.OrthogonalInvolutions.mem_fixSpace]
+    constructor
+    · intro h
+      calc g x = g (g⁻¹ x) := by congr 1; exact h.symm
+        _ = x := g.apply_symm_apply x
+    · intro h
+      calc g⁻¹ x = g⁻¹ (g x) := by congr 1; exact h.symm
+        _ = x := g.symm_apply_apply x
+  have h1 := CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_add_finrank_fixSpace g⁻¹
+  have h2 := CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_add_finrank_fixSpace g
+  rw [hfix] at h1
+  omega
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.LargeExtraspecial.DW.Insp
+open Module
+open CFSG.RankThree.OrthogonalInvolutions
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
+
+omit [FiniteDimensional (ZMod 2) V] in
+public theorem fixSpace_inv (g : V ≃ₗ[ZMod 2] V) : fixSpace g⁻¹ = fixSpace g := by
+  ext v
+  rw [mem_fixSpace, mem_fixSpace]
+  constructor
+  · intro h
+    calc g v = g (g⁻¹ v) := by rw [h]
+      _ = v := by rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
+  · intro h
+    calc g⁻¹ v = g⁻¹ (g v) := by rw [h]
+      _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
+
+end CFSG.LargeExtraspecial.DW.Insp
+
+namespace CFSG.LargeExtraspecial.AS35QIx
+open Module
+open CFSG.RankThree.OrthogonalInvolutions
+open Submodule
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {ζ : V ≃ₗ[ZMod 2] V}
+
+omit [FiniteDimensional (ZMod 2) V] in
+public theorem zeta_mem_commSpace {σ : V ≃ₗ[ZMod 2] V} (hσζ : ∀ v, σ (ζ v) = ζ (σ v)) {u : V}
+    (hu : u ∈ commSpace σ) : ζ u ∈ commSpace σ := by
+  obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
+  exact mem_commSpace.mpr ⟨ζ v, by rw [map_sub, hσζ]⟩
+
+end CFSG.LargeExtraspecial.AS35QIx
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
+open Module
+open CFSG.RankThree.OrthogonalInvolutions (commSpace)
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.StandardType.OrthTorus.finrank_commSpace_conj_trans {W V : Type} [AddCommGroup W] [Module K W] [AddCommGroup V]
+    [Module K V] (E : W ≃ₗ[K] V) (g : W ≃ₗ[K] W) :
+    finrank K (commSpace (E.symm.trans (g.trans E))) = finrank K (commSpace g) := by
+  have h : commSpace (E.symm.trans (g.trans E)) = (commSpace g).map (E : W →ₗ[K] V) := by
+    ext x
+    rw [CFSG.RankThree.OrthogonalInvolutions.mem_commSpace, Submodule.mem_map]
+    constructor
+    · rintro ⟨v, rfl⟩
+      refine ⟨g (E.symm v) - E.symm v, CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.2
+        ⟨E.symm v, rfl⟩, ?_⟩
+      simp
+    · rintro ⟨y, hy, rfl⟩
+      obtain ⟨w, rfl⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.1 hy
+      exact ⟨E w, by simp⟩
+  rw [h]
+  exact LinearEquiv.finrank_map_eq E _
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_finrank_commSpace_conj {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁]
+    [Module F V₁] [AddCommGroup V₂] [Module F V₂]
+    (Φ : V₁ ≃ₗ[F] V₂) (e : V₂ ≃ₗ[F] V₂) :
+    Module.finrank F
+        (CFSG.RankThree.OrthogonalInvolutions.commSpace (Φ.trans (e.trans Φ.symm))) =
+      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e) := by
+  rw [show Φ.trans (e.trans Φ.symm) = (Φ.symm).symm.trans (e.trans Φ.symm) from rfl,
+    fepome_commSpace_conj Φ.symm e, LinearEquiv.finrank_map_eq]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_finrank_commSpace_prodCongr {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁]
+    [Module F V₁] [AddCommGroup V₂] [Module F V₂] [FiniteDimensional F V₁]
+    [FiniteDimensional F V₂] (φ : V₁ ≃ₗ[F] V₁) (ψ : V₂ ≃ₗ[F] V₂) :
+    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace (φ.prodCongr ψ)) =
+      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace φ) +
+        Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace ψ) := by
+  rw [fepome_commSpace_prodCongr, (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_finrank_commSpace_of_prodCongr {F V W₁ W₂ : Type} [Field F] [AddCommGroup V]
+    [Module F V] [AddCommGroup W₁] [Module F W₁] [AddCommGroup W₂] [Module F W₂]
+    [FiniteDimensional F W₁] [FiniteDimensional F W₂]
+    (e : V ≃ₗ[F] V) (e₁ : W₁ ≃ₗ[F] W₁) (e₂ : W₂ ≃ₗ[F] W₂) (Φ : (W₁ × W₂) ≃ₗ[F] V)
+    (hΦ : e = (LinearEquiv.symm Φ).trans ((e₁.prodCongr e₂).trans Φ)) :
+    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e) =
+      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e₁) +
+        Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e₂) := by
+  rw [hΦ, fepome_commSpace_conj Φ (e₁.prodCongr e₂)]
+  rw [LinearEquiv.finrank_map_eq Φ
+      (CFSG.RankThree.OrthogonalInvolutions.commSpace (e₁.prodCongr e₂)),
+    fepome_finrank_commSpace_prodCongr]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.LargeExtraspecial.DW
+open Module
+open Submodule
+open CFSG.RankThree.OrthogonalInvolutions
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem apply_mem_commSpace_of_commute {c g : V ≃ₗ[ZMod 2] V} (hcg : c * g = g * c) {x : V}
+    (hx : x ∈ commSpace g) : c x ∈ commSpace g := by
+  obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
+  refine mem_commSpace.mpr ⟨c v, ?_⟩
+  rw [map_sub, ← mul_apply_eq_comp, ← hcg, mul_apply_eq_comp]
+
+end CFSG.LargeExtraspecial.DW
+
+namespace CFSG.LargeExtraspecial.DW.Insp
+open Module
+open CFSG.RankThree.OrthogonalInvolutions
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
+
+omit [FiniteDimensional (ZMod 2) V] in
+public theorem commSpace_conj (x g : V ≃ₗ[ZMod 2] V) :
+    commSpace (x * g * x⁻¹) = (commSpace g).map (x : V →ₗ[ZMod 2] V) := by
+  have hx : ∀ v, x (x⁻¹ v) = v := fun v => by
+    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
+  have hx' : ∀ v, x⁻¹ (x v) = v := fun v => by
+    rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
+  ext w
+  rw [mem_commSpace, Submodule.mem_map]
+  constructor
+  · rintro ⟨v, rfl⟩
+    refine ⟨g (x⁻¹ v) - x⁻¹ v, sub_mem_commSpace g _, ?_⟩
+    rw [LinearEquiv.coe_toLinearMap, map_sub, hx, mul_apply_eq_comp, mul_apply_eq_comp]
+  · rintro ⟨u, hu, rfl⟩
+    obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
+    refine ⟨x v, ?_⟩
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hx', LinearEquiv.coe_toLinearMap, map_sub]
+
+end CFSG.LargeExtraspecial.DW.Insp

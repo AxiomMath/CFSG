@@ -99,7 +99,7 @@ theorem centralizer_rep_le_of_oval (S : Setting G M L)
       intro r hr
       exact (S.blockU_comm hv (hRV hr)).symm
   have hVleR : blockU L ≤ R₀ := hVle.trans
-    (CFSG.RankThree.PartTwo.Sec15.inf_centralizer_le_pCoreOf_of_fitting
+    (SolSeven.inf_centralizer_le_of_fitting
       (G := G) (Y := Subgroup.centralizer ({rep h} : Set G)) (S.cent (rep h) htJ ht1))
   have hReq : R₀ = blockU L := le_antisymm hRV hVleR
   intro x hx
@@ -149,8 +149,8 @@ theorem conj_rep_ne_of_oval (S : Setting G M L)
     rwa [inf_eq_right.mpr hChM] at h
   have hCv_eq : Subgroup.centralizer ({rep v} : Set G) =
       (Subgroup.centralizer ({rep h} : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [← centralizer_zpowers_eq_centralizer_singleton (rep v),
-      ← centralizer_zpowers_eq_centralizer_singleton (rep h),
+    rw [← centralizer_zpowers' (rep v),
+      ← centralizer_zpowers' (rep h),
       CFSG.Glauberman.map_centralizer_eq_of_equiv (MulAut.conj g)
         (Subgroup.zpowers (rep h))]
     congr 1

@@ -19,28 +19,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {c : ZMod 3}
 
-private lemma card_comap_eq_card_ker_mul_card_of_le_range {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') {H : Subgroup G'} (hH : H ≤ f.range) :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let g : H.comap f →* G' := f.comp (H.comap f).subtype
-  have hrange : g.range = H := by
-    ext y
-    simp only [MonoidHom.mem_range, g, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact x.2
-    · intro hy
-      obtain ⟨k, hk⟩ := hH hy
-      exact ⟨⟨k, by show f k ∈ H; rw [hk]; exact hy⟩, hk⟩
-  have hker : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr ⟨fun x => ⟨x.1.1, x.2⟩, fun x => ⟨⟨x.1, ?_⟩, x.2⟩,
-      fun x => rfl, fun x => rfl⟩
-    rw [Subgroup.mem_comap, x.2]
-    exact H.one_mem
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hrange, hker] at h
-  exact h.trans (Nat.mul_comm _ _)
-
 @[expose] noncomputable def hPm (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) c) :
     Subgroup (ProjOrth Q) :=
   (ffP0 hQ fr).map (toProj Q)
@@ -127,7 +105,7 @@ theorem isLiftE16_comap (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V
     rwa [comap_hPm hQ fr] at hg'
   · rw [Subgroup.mem_comap, toProj_piOrth]
     exact B.one_mem
-  · have h := card_comap_eq_card_ker_mul_card_of_le_range (toProj Q) hrange
+  · have h := LocalAnalysis.ComponentInitial.OddQuadraticFive.FullCoset.card_comap_eq (toProj Q) hrange
     rw [hker, hcardB] at h
     norm_num at h
     exact h
@@ -183,7 +161,7 @@ theorem map_toProj_isElemAb2 (hdim : 0 < Module.finrank (ZMod 3) V) {U : Subgrou
     obtain ⟨a, ha, hae⟩ := hx
     rw [← hae, ← map_mul, hs a ha, map_one]
   have hcardmap : Nat.card (U.map (toProj Q)) = 2 ^ k := by
-    have h := card_comap_eq_card_ker_mul_card_of_le_range (toProj Q) hrange
+    have h := LocalAnalysis.ComponentInitial.OddQuadraticFive.FullCoset.card_comap_eq (toProj Q) hrange
     rw [Subgroup.comap_map_eq, sup_eq_left.mpr hker_le] at h
     have hker : Nat.card (toProj Q).ker = 2 := by
       rw [QuotientGroup.ker_mk']

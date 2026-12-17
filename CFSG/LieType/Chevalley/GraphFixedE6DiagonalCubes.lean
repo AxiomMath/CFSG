@@ -35,18 +35,6 @@ theorem list_prod_map_torusElt_rootVec
       torusElt_rootVec _ _ hα, smul_smul]
     rw [mul_comm]
 
-theorem rootDiagUnit_pow (b : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-
-theorem rootChar_pow (b : Fin τ.rank → Kˣ) (n : ℕ) (v : Fin τ.rank → ℤ) :
-    rootChar (b ^ n) v = rootChar b v ^ n := by
-  simp only [rootChar, Pi.pow_apply, ← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
-
 end Torus
 
 @[expose] def cubeEntriesE6 : Fin TwistTag.E6.tag.rank → Fin TwistTag.E6.tag.rank → ℤ :=
@@ -112,7 +100,7 @@ theorem rootDiagUnit_pow_three
     rootDiagUnit TwistTag.E6.tag b ^ 3 = ((List.finRange TwistTag.E6.tag.rank).map fun i =>
       torusElt TwistTag.E6.tag K i (cubeParam b i)).prod := by
   rw [rootDiagUnit_pow]
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)
+  refine Units.ext (Chevalley.end_ext (fun j => ?_) fun α hα => ?_)
   · rw [list_prod_map_torusElt_hVec]
     exact rootDiag_hVec _ j
   · rw [list_prod_map_torusElt_rootVec _ _ hα, ← rootChar_pow_three]
@@ -430,3 +418,22 @@ theorem twisted_E6_odd_compatible_diagonal_actors
     hY, hδ⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.F4ExplicitPos.LangPosition
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise
+
+public theorem rootChar_pow_eq_one_no117 {τ : Tag} {L : Type} [Field L] {p : ℕ}
+    (b : Fin τ.rank → Lˣ) (hb : ∀ i, b i ^ p = 1) (v : Fin τ.rank → ℤ) :
+    rootChar b v ^ p = 1 := by
+  rw [← LieType.Chevalley.rootChar_pow]
+  have : b ^ p = 1 := funext hb
+  rw [this]
+  simp [rootChar]
+
+end CFSG.StandardType.F4ExplicitPos.LangPosition

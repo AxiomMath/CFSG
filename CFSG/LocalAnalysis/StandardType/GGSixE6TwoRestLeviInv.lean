@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestInvQV
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestLevi
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,33 +15,12 @@ namespace CFSG.StandardType.GGSixE6Two
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CFSG.SeitzReduction
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
 
-private theorem e6li_zmod_two (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x; decide
-
-private theorem e6li_F2_cases (x : F2) : x = 0 ∨ x = 1 := by
-  rcases e6li_zmod_two (GaloisField.equivZmodP (p := 2) x) with h | h
-  · left
-    apply (GaloisField.equivZmodP (p := 2)).injective
-    rw [h, map_zero]
-  · right
-    apply (GaloisField.equivZmodP (p := 2)).injective
-    rw [h, map_one]
-
-private theorem e6li_F2_units_subsingleton : Subsingleton F2ˣ := by
+public theorem e6li_F2_units_subsingleton : Subsingleton F2ˣ := by
   have hcard : Nat.card F2 = 2 := by
     rw [show F2 = GaloisField 2 1 from rfl, GaloisField.card 2 1 (by norm_num)]
     norm_num
   have h1 : Nat.card F2ˣ = 1 := by rw [Nat.card_units, hcard]
   exact (Nat.card_eq_one_iff_unique.mp h1).1
-
-private theorem e6li_xr_mul_self
-    (β : Fin Tag.E6.rank → ℤ) : xr β * xr β = 1 := by
-  apply Subtype.ext
-  change pinnedX .E6 F2 β 1 * pinnedX .E6 F2 β 1 = (1 : ModGL .E6 F2)
-  rw [← pinnedX_add .E6 F2 β 1 1]
-  rw [show (1 : F2) + 1 = 0 from by
-    rw [show (1 : F2) + 1 = (2 : F2) from by norm_num, gf2_two]]
-  rw [pinnedX_zero .E6 F2 β]
 
 private theorem e6li_qE_le_normalizer_of_coord
     {T : Subgroup EC} {U : Submodule (ZMod 2) e6TwoRestQV}
@@ -71,36 +51,6 @@ private theorem e6li_qE_le_normalizer_of_coord
     have hstep := (key g⁻¹ (qE.inv_mem hg) (g * x * g⁻¹) hxq).mpr hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ = x by group] at hstep
 
-private theorem e6li_uMu1_le_qE :
-    uMu1 ≤ qE := by
-  have hmem : ∀ β ∈ mu1List.toFinset, β ∈ rootFinset .E6 ∧ 0 < iform β lamE := by
-    decide +kernel
-  rw [uMu1, qE]
-  refine Subgroup.subgroupOf_mono _ ?_
-  rw [rootSpan_eq_closure, rootSpan_eq_closure]
-  refine Subgroup.closure_mono ?_
-  rintro g ⟨β, hβ, c, rfl⟩
-  rcases e6li_F2_cases c with rfl | rfl
-  · exact ⟨β, ⟨mem_rootFinset.1 (hmem β (List.mem_toFinset.2 hβ)).1,
-      (hmem β (List.mem_toFinset.2 hβ)).2⟩, 0, rfl⟩
-  · exact ⟨β, ⟨mem_rootFinset.1 (hmem β (List.mem_toFinset.2 hβ)).1,
-      (hmem β (List.mem_toFinset.2 hβ)).2⟩, 1, rfl⟩
-
-private theorem e6li_uMu2_le_qE :
-    uMu2 ≤ qE := by
-  have hmem : ∀ β ∈ mu2List.toFinset, β ∈ rootFinset .E6 ∧ 0 < iform β lamE := by
-    decide +kernel
-  rw [uMu2, qE]
-  refine Subgroup.subgroupOf_mono _ ?_
-  rw [rootSpan_eq_closure, rootSpan_eq_closure]
-  refine Subgroup.closure_mono ?_
-  rintro g ⟨β, hβ, c, rfl⟩
-  rcases e6li_F2_cases c with rfl | rfl
-  · exact ⟨β, ⟨mem_rootFinset.1 (hmem β (List.mem_toFinset.2 hβ)).1,
-      (hmem β (List.mem_toFinset.2 hβ)).2⟩, 0, rfl⟩
-  · exact ⟨β, ⟨mem_rootFinset.1 (hmem β (List.mem_toFinset.2 hβ)).1,
-      (hmem β (List.mem_toFinset.2 hβ)).2⟩, 1, rfl⟩
-
 private theorem e6li_xr_normalizes_rootSpan
     (S : Set (Fin Tag.E6.rank → ℤ)) (δ : Fin Tag.E6.rank → ℤ)
     (hS : ∀ β ∈ S, IsRoot .E6 β)
@@ -118,14 +68,14 @@ private theorem e6li_xr_normalizes_rootSpan
   have hne' : ∀ β ∈ S, β ≠ -δ := by
     intro β hβ h
     have hh := hlev β hβ
-    rw [h, iform_neg_left, hδ0] at hh
+    rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hδ0] at hh
     exact hh (by norm_num)
   let T : Set (ModGL .E6 F2) := {g | ∃ α ∈ S, ∃ c : F2, pinnedX .E6 F2 α c = g}
   have hroot : rootSpan .E6 F2 S = Subgroup.closure T := rootSpan_eq_closure F2 S
   have hconj_gen : ∀ g ∈ T,
       pinnedX .E6 F2 δ 1 * g * (pinnedX .E6 F2 δ 1)⁻¹ ∈ Subgroup.closure T := by
     rintro g ⟨β, hβ, c, rfl⟩
-    rcases e6li_F2_cases c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · have h1 : pinnedX .E6 F2 δ 1 * pinnedX .E6 F2 β 0 * (pinnedX .E6 F2 δ 1)⁻¹ = 1 := by
         rw [pinnedX_zero .E6 F2 β, mul_one]
         group
@@ -189,7 +139,7 @@ private theorem e6li_xr_normalizes_rootSpan
       rw [Subgroup.mem_subgroupOf] at hxH ⊢
       simpa [Subgroup.coe_mul, Subgroup.coe_inv, xr] using
         hle ((xr δ * x * (xr δ)⁻¹ : EC) : ModGL .E6 F2) hxH
-    have hg2 : xr δ * xr δ = 1 := e6li_xr_mul_self δ
+    have hg2 : xr δ * xr δ = 1 := e6iq_xr_mul_self δ
     have hginv : (xr δ)⁻¹ = xr δ := inv_eq_of_mul_eq_one_right hg2
     have heq : xr δ * (xr δ * x * (xr δ)⁻¹) * (xr δ)⁻¹ = x := by
       rw [hginv]
@@ -199,11 +149,7 @@ private theorem e6li_xr_normalizes_rootSpan
         _ = x := by group
     rwa [heq] at hx'
 
-private theorem e6li_mu1_levels :
-    ∀ β ∈ mu1List.toFinset, β ∈ rootFinset .E6 ∧ iform β lamE = 1 := by
-  decide +kernel
-
-private theorem e6li_mu2_levels :
+public theorem e6li_mu2_levels :
     ∀ β ∈ mu2List.toFinset, β ∈ rootFinset .E6 ∧ iform β lamE = 1 := by
   decide +kernel
 
@@ -235,11 +181,11 @@ private theorem e6li_xr_mem_normalizer_sup_uMu1
       (fun β hβ hr => e6li_zRoots_closed δ hδ0 β hβ hr) hδ hδ0
   have hu : xr δ ∈ Subgroup.normalizer (uMu1 : Set EC) := by
     have hS : ∀ β ∈ ({β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} : Set _), IsRoot .E6 β :=
-      fun β hβ => mem_rootFinset.1 (e6li_mu1_levels β (List.mem_toFinset.2 hβ)).1
+      fun β hβ => mem_rootFinset.1 (e6iq_mu1_mem β (List.mem_toFinset.2 hβ)).1
     have hlv : ∀ β ∈ ({β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} : Set _),
         iform β lamE ≠ 0 := by
       intro β hβ
-      rw [(e6li_mu1_levels β (List.mem_toFinset.2 hβ)).2]; norm_num
+      rw [(e6iq_mu1_mem β (List.mem_toFinset.2 hβ)).2]; norm_num
     have hcl : ∀ β ∈ ({β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} : Set _),
         IsRoot .E6 (β + δ) → β + δ ∈ ({β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} : Set _) := by
       intro β hβ hroot
@@ -293,7 +239,7 @@ private theorem e6li_single_level0
 private theorem e6li_neg_single_level0
     (j : Fin Tag.E6.rank) (hj : j ∈ E6Pilot.nodes16) :
     iform (wQ • (-(Pi.single j 1))) lamE = 0 := by
-  rw [← wQ_smul_yLamAS, iform_smul, iform_neg_left, e6li_single_yLamAS_zero j hj]
+  rw [← wQ_smul_yLamAS, iform_smul, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, e6li_single_yLamAS_zero j hj]
   norm_num
 
 private theorem e6li_lamLevi_le_normalizer
@@ -312,7 +258,7 @@ private theorem e6li_lamLevi_le_normalizer
     rw [hK, Subgroup.mem_map]
     refine ⟨⟨xUnit .E6 F2 j c, xUnit_mem_adjointGroup j c⟩, ?_, rfl⟩
     rw [Subgroup.mem_comap]
-    rcases e6li_F2_cases c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · have h0 : xUnit .E6 F2 j 0 = 1 := by rw [← pinnedX_single .E6 F2 j 0, pinnedX_zero]
       have h1 : (⟨xUnit .E6 F2 j 0, xUnit_mem_adjointGroup j 0⟩ : EC) = 1 :=
         Subtype.ext h0
@@ -337,7 +283,7 @@ private theorem e6li_lamLevi_le_normalizer
     rw [hK, Subgroup.mem_map]
     refine ⟨⟨yUnit .E6 F2 j c, yUnit_mem_adjointGroup j c⟩, ?_, rfl⟩
     rw [Subgroup.mem_comap]
-    rcases e6li_F2_cases c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · have h0 : yUnit .E6 F2 j 0 = 1 := by
         rw [← pinnedX_neg_single .E6 F2 j 0, pinnedX_zero]
       have h1 : (⟨yUnit .E6 F2 j 0, yUnit_mem_adjointGroup j 0⟩ : EC) = 1 :=
@@ -396,7 +342,7 @@ theorem normalizer_qE_le_normalizer_z0E_sup_uMu1 :
     Subgroup.normalizer (qE : Set EC) ≤ Subgroup.normalizer ((z0E ⊔ uMu1 : Subgroup EC) : Set EC) := by
   obtain ⟨c, hc⟩ := exists_qcoord
   have hQ : qE ≤ Subgroup.normalizer ((z0E ⊔ uMu1 : Subgroup EC) : Set EC) :=
-    e6li_qE_le_normalizer_of_coord hc (sup_le z0E_le_qE e6li_uMu1_le_qE)
+    e6li_qE_le_normalizer_of_coord hc (sup_le z0E_le_qE e6iq_uMu1_le_qE)
       (fun q => qcoord_mem_U1_iff hc q)
   have hL : lamLevi ≤ Subgroup.normalizer ((z0E ⊔ uMu1 : Subgroup EC) : Set EC) :=
     e6li_lamLevi_le_normalizer _ (fun δ hδ hδ0 => e6li_xr_mem_normalizer_sup_uMu1 δ hδ hδ0)
@@ -406,7 +352,7 @@ theorem normalizer_qE_le_normalizer_z0E_sup_uMu2 :
     Subgroup.normalizer (qE : Set EC) ≤ Subgroup.normalizer ((z0E ⊔ uMu2 : Subgroup EC) : Set EC) := by
   obtain ⟨c, hc⟩ := exists_qcoord
   have hQ : qE ≤ Subgroup.normalizer ((z0E ⊔ uMu2 : Subgroup EC) : Set EC) :=
-    e6li_qE_le_normalizer_of_coord hc (sup_le z0E_le_qE e6li_uMu2_le_qE)
+    e6li_qE_le_normalizer_of_coord hc (sup_le z0E_le_qE e6iq_uMu2_le_qE)
       (fun q => qcoord_mem_U2_iff hc q)
   have hL : lamLevi ≤ Subgroup.normalizer ((z0E ⊔ uMu2 : Subgroup EC) : Set EC) :=
     e6li_lamLevi_le_normalizer _ (fun δ hδ hδ0 => e6li_xr_mem_normalizer_sup_uMu2 δ hδ hδ0)

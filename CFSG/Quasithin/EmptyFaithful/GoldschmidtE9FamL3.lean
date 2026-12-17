@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamDefs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamTr
 public import CFSG.Quasithin.EmptyFaithful.T1521SL3EMain
 public import CFSG.Quasithin.EmptyFaithful.T1521SL3Core
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_torus [Finite G] {L P : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hL 
     refine ⟨Tr.liftHom_mem L φ g _, Tr.liftHom_mem_normalizer hP.1 hg ?_⟩
     rw [normalizer_projUnitriangular (n := 3) (K := K) 2]
     exact Subgroup.mem_map_of_mem (proj 3 K) (Bor.torus_mem_upperTriangular s)
-  · exact (Tr.odd_card_units (by omega) hK).of_dvd_nat (Subgroup.card_range_dvd ψ)
+  · exact (odd_card_units_e8 (by omega) hK).of_dvd_nat (Subgroup.card_range_dvd ψ)
   · have hcomm : ∀ x ∈ ψ.range, ∀ y ∈ ψ.range, x * y = y * x := by
       rintro _ ⟨s, rfl⟩ _ ⟨s', rfl⟩
       rw [← map_mul, ← map_mul, mul_comm s s']

@@ -7,6 +7,7 @@ public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -62,11 +63,6 @@ theorem cfgL_length (D : ℕ → ℕ → ℕ) : ∀ (ps : List (ℕ × ℕ)) (Z 
     simp
     omega
 
-theorem getD_map_of_lt (f : ℕ → ℕ) {L : List ℕ} {i : ℕ} (hi : i < L.length) :
-    (L.map f).getD i 0 = f (L.getD i 0) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi,
-    List.getElem_map]
-
 theorem cfg_map (hB : Bridge) (g : J) : ∀ (ps : List (ℕ × ℕ)) (Z : List ℕ),
     (∀ z ∈ Z, z < 306936) → ProgOK Z.length ps →
       cfgL DK (Z.map (idx 306936 g)) ps = (cfgL DK Z ps).map (idx 306936 g) ∧
@@ -80,7 +76,7 @@ theorem cfg_map (hB : Bridge) (g : J) : ∀ (ps : List (ℕ × ℕ)) (Z : List �
     have e : Z.map (idx 306936 g) ++
         [DK ((Z.map (idx 306936 g)).getD p.1 0) ((Z.map (idx 306936 g)).getD p.2 0)] =
         (Z ++ [DK (Z.getD p.1 0) (Z.getD p.2 0)]).map (idx 306936 g) := by
-      rw [getD_map_of_lt _ h1, getD_map_of_lt _ h2, DK_idx hB g (hm h1) (hm h2), List.map_append,
+      rw [getD_map_lt _ h1, getD_map_lt _ h2, DK_idx hB g (hm h1) (hm h2), List.map_append,
         List.map_singleton]
     have hZ' : ∀ z ∈ Z ++ [DK (Z.getD p.1 0) (Z.getD p.2 0)], z < 306936 := by
       intro z hz
@@ -145,7 +141,7 @@ theorem not_conj_of_ref (hB : Bridge) {w : List ℕ} (hw : ∀ l ∈ w, l < 26) 
   rw [e] at hq
   have hlen : (cfgL DK (tupN (cP NW NT w) om n) ps).length = n + ps.length := by
     rw [cfgL_length, tupN_length]
-  rw [getD_map_of_lt _ (by omega), getD_map_of_lt _ (by omega)] at hq
+  rw [getD_map_lt _ (by omega), getD_map_lt _ (by omega)] at hq
   have hma : ∀ {i : ℕ}, i < n + ps.length → (cfgL DK (tupN (cP NW NT w) om n) ps).getD i 0 < 306936 :=
     fun hi => by
       rw [List.getD_eq_getElem _ _ (by omega)]
@@ -160,7 +156,7 @@ theorem wordElt_InW_comm {ws : List (List ℕ)} {r : J} (h : ∀ u ∈ ws, wordE
   induction L with
   | nil => rw [List.flatten_nil, wordElt_nil, one_mul, mul_one]
   | cons w L ih =>
-    rw [List.flatten_cons, wordElt_append, mul_assoc,
+    rw [List.flatten_cons, Fi24Pump.wordElt_append, mul_assoc,
       ih (fun w' h' => hL w' (List.mem_cons_of_mem w h')), ← mul_assoc,
       h w (hL w List.mem_cons_self), mul_assoc]
 

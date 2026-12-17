@@ -46,7 +46,7 @@ theorem char2Hrat_twoD_of_high {τ : Tag} (hH : Char2HratRank τ .twoD fun r _ =
   · exact hH L p₀ S a hT hap h1 i hk h5 hq hL34
   · exfalso
     have hr : compRank (componentRoots (rootCharHom a) i) = 4 := by omega
-    have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+    have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
     exact not_isLThreeFour_d4class S hT hTp h1 i hr (by rw [hcard, hr]) hnin hL34
 
 theorem char2Hrat_exc_of_e6class {τ : Tag}
@@ -56,7 +56,7 @@ theorem char2Hrat_exc_of_e6class {τ : Tag}
   rcases h with h6 | ⟨h4, h24, -⟩
   · exact hH L p₀ S a hT hap h1 i hk h6 hq hL34
   · exfalso
-    have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+    have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
     exact not_isLThreeFour_d4class S hT hTp h1 i h4 h24 hnin hL34
 
 end Kinds

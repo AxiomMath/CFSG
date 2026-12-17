@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.RonanF617Setting
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -48,7 +51,7 @@ theorem map_eq_one {A : Type*} [Group A] [Finite A] (hS : Setting G₁ G₂ K) (
     obtain ⟨m, hm⟩ := h.isPGroup_inf ⟨t, ht⟩
     exact h2 t ⟨m, by simpa using congrArg Subtype.val hm⟩
   have hL : twoResidual G₂ ≤ ψ.ker := by
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun w hw => ?_
     have hw3 : w ^ 3 = 1 :=
       orderOf_dvd_iff_pow_eq_one.mp (orderOf_dvd_three_of_odd h.symm hw.1 hw.2)
@@ -87,7 +90,7 @@ theorem odd_exponent (hT : L2 G₁ G₂ K F p f) : Odd f := by
   rcases Nat.even_or_odd f with ⟨k, hk⟩ | hf
   · exfalso
     have h1 : p ^ f = (p ^ k) ^ 2 := by rw [← pow_mul, hk]; ring_nf
-    have h2 := odd_sq_mod_eight (Odd.pow (n := k) (hT.prime.odd_of_ne_two hT.ne_two))
+    have h2 := sq_mod_eight_of_odd (Odd.pow (n := k) (hT.prime.odd_of_ne_two hT.ne_two))
     have h3 := hT.mod_eight
     rw [h1] at h3
     omega
@@ -157,28 +160,13 @@ theorem ker_rho (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
     change (hT.gamma eK d).left = 1
     rw [h1, SemidirectProduct.one_left]
 
-omit [Finite D] in
-theorem inf_centralizer_self_eq_bot (eK : ↥K ≃* PSL2 F) :
-    K ⊓ Subgroup.centralizer (K : Set D) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hzc : eK ⟨z, hz.1⟩ ∈ Subgroup.center (PSL2 F) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨k, rfl⟩ := eK.surjective g
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hz.2 k k.2)
-  rw [psl2_center_eq_bot, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at hzc
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hzc)
-
 theorem rho_comp_injective (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
     Function.Injective ((hT.rho eK).comp K.subtype) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro k hk
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, ker_rho] at hk
   have h1 : (k : D) ∈ K ⊓ Subgroup.centralizer (K : Set D) := ⟨k.2, hk⟩
-  rw [inf_centralizer_self_eq_bot eK, Subgroup.mem_bot] at h1
+  rw [F617L2.inf_centralizer_self_eq_bot eK, Subgroup.mem_bot] at h1
   exact Subgroup.mem_bot.mpr (Subtype.ext h1)
 
 
@@ -229,7 +217,7 @@ theorem sup_centralizer (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
     K ⊔ Subgroup.centralizer (K : Set D) = twoResidual ⊤ := by
   refine le_antisymm (sup_le (le_twoResidual_of_isComponent hT.component)
     hT.centralizer_le_twoResidual) ?_
-  rw [twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge]
   exact (Subgroup.closure_le _).mpr fun d hd => hT.mem_sup_of_odd eK hd.2
 
 theorem card_centralizer (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
@@ -241,10 +229,10 @@ theorem card_centralizer (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
   have h1 : K.relIndex (twoResidual ⊤) = Nat.card C := by
     rw [← hL, sup_comm, Subgroup.relIndex_sup_right, Subgroup.relIndex,
       (Subgroup.subgroupOf_eq_bot).mpr (disjoint_iff.mpr ((inf_comm K C).symm.trans
-        (inf_centralizer_self_eq_bot eK)) |>.symm), Subgroup.index_bot]
+        (F617L2.inf_centralizer_self_eq_bot eK)) |>.symm), Subgroup.index_bot]
   have hL₂ : K ⊔ twoResidual G₂ = twoResidual ⊤ := by
     refine le_antisymm (sup_le (le_twoResidual_of_isComponent hT.component)
-      (twoResidual_mono le_top)) ?_
+      (E1.twoResidual_mono le_top)) ?_
     rw [twoResidual_top_eq h]
     exact sup_le (hT.le_left.trans le_sup_left) le_sup_right
   have h2 : K.relIndex (twoResidual ⊤) ∣ Nat.card ↥(twoResidual G₂) := by
@@ -265,7 +253,7 @@ theorem card_centralizer (hT : L2 G₁ G₂ K F p f) (eK : ↥K ≃* PSL2 F) :
     have hCb : Subgroup.centralizer (K : Set D) = ⊥ := Subgroup.eq_bot_of_card_eq _ h6
     rw [hCb, sup_bot_eq] at hL
     rw [hL]
-    exact twoResidual_mono le_top
+    exact E1.twoResidual_mono le_top
   · exact h6
 
 
@@ -314,7 +302,7 @@ theorem mem_inf_of_commute
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Q₂ ⊓ K ≤ K)).toEquiv]
     exact hT.card_inf eK
   have hVK : IsKleinFour ↥(V.map ρK) := by
-    refine isKleinFour_of_card_four_of_mul_self hVcard fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hVcard fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
     rw [Subgroup.coe_mul, ← map_mul, Subgroup.coe_one]
     have hv2 : v * v = 1 := Subtype.ext (by
       rw [Subgroup.coe_mul, ← pow_two]
@@ -388,14 +376,14 @@ theorem exists_inv_centralizer
     ∃ τ ∈ G₁ ⊓ G₂, ∀ c ∈ Subgroup.centralizer (K : Set D), τ * c * τ⁻¹ = c⁻¹ := by
   have h := hT.triple
   have hKn := hT.normal
-  have hCn := normal_centralizer_of_normal hKn
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hKn
   have hC3 := hT.card_centralizer eK
   set C := Subgroup.centralizer (K : Set D) with hC
   obtain ⟨w, hwG, hwo, hwK⟩ : ∃ w ∈ G₂, Odd (orderOf w) ∧ w ∉ K := by
     by_contra hne
     push Not at hne
     apply hT.not_le_right
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     exact (Subgroup.closure_le _).mpr fun x hx => hne x hx.1 hx.2
   have hw3 : w ^ 3 = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (orderOf_dvd_three_of_odd h.symm hwG hwo)
@@ -421,14 +409,14 @@ theorem exists_inv_centralizer
         _ = (t₀ * k * t₀⁻¹ * k)⁻¹ * (t₀ * (k * c) * t₀⁻¹ * (k * c)) := by group
     rw [heq]
     exact K.mul_mem (K.inv_mem (K.mul_mem hk' hk)) hinvK
-  rw [inf_centralizer_self_eq_bot eK, Subgroup.mem_bot, mul_eq_one_iff_eq_inv] at hcc
+  rw [F617L2.inf_centralizer_self_eq_bot eK, Subgroup.mem_bot, mul_eq_one_iff_eq_inv] at hcc
   have ht₀' : t₀ ∈ ((G₁ ⊓ G₂ ⊔ twoResidual G₂ : Subgroup D) : Set D) := by
     rw [inf_sup_twoResidual_right h]
     exact ht₀
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _
     (inf_le_right.trans (le_normalizer_twoResidual G₂))] at ht₀'
   obtain ⟨τ, hτ, l, hl, hτl⟩ := ht₀'
-  have hlc : l * c = c * l := hT.commute_of_mem_twoResidual eK (twoResidual_mono le_top hl) hc
+  have hlc : l * c = c * l := hT.commute_of_mem_twoResidual eK (E1.twoResidual_mono le_top hl) hc
   have hτc : τ * c * τ⁻¹ = c⁻¹ := by
     rw [← hcc]
     simp only at hτl
@@ -450,7 +438,7 @@ theorem inducesOuterAut
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := hT.triple
   have hKn := hT.normal
-  have hCn := normal_centralizer_of_normal hKn
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hKn
   have hC3 := hT.card_centralizer eK
   set C := Subgroup.centralizer (K : Set D) with hC
   refine ⟨⟨Subgroup.normalizer_eq_top_iff.mpr hKn ▸ Subgroup.mem_top t, fun k hk => ?_⟩,
@@ -475,7 +463,7 @@ theorem inducesOuterAut
       refine ⟨?_, C.pow_mem hcC _⟩
       rw [eq_inv_of_mul_eq_one_right h1]
       exact K.inv_mem (K.pow_mem hk _)
-    rw [inf_centralizer_self_eq_bot eK, Subgroup.mem_bot] at h2
+    rw [F617L2.inf_centralizer_self_eq_bot eK, Subgroup.mem_bot] at h2
     have h3 : c ^ 3 = 1 := by
       have := pow_card_eq_one' (G := ↥C) (x := ⟨c, hcC⟩)
       rw [hC3] at this

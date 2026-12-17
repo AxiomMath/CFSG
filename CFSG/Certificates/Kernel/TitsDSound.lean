@@ -8,31 +8,27 @@ public section
 namespace CFSG.KC.TitsDSound
 
 open CFSG.KC.Enum CFSG.KS CFSG.KC.TwoF4LieK CFSG.KC.TitsOctK CFSG.KC.TitsDK CFSG.KC.TitsOctSound
-open CFSG.KC.TwoF4LieSound (bAnd_eq' strictB_eq')
 
 variable {lp : ℕ → ℕ} {PL : ℕ}
 
-theorem bNotD (c : Bool) : Bool.rec (motive := fun _ => Bool) true false c = !c := by
-  cases c <;> rfl
-
 theorem anyN_iffD {n : ℕ} {f : ℕ → Bool} : anyN n f = true ↔ ∃ i < n, f i = true := by
   unfold anyN
-  rw [bIf_d]
+  rw [Raw.Orb.bIf_eq]
   split
   · rename_i h
-    rw [allN_iff'] at h
+    rw [Raw.Orb.allN_iff] at h
     simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
     intro i hi hf
     have := h i hi
-    rw [bIf_d, ite_eq_left hf] at this
+    rw [Raw.Orb.bIf_eq, ite_eq_left hf] at this
     exact Bool.false_ne_true this
   · rename_i h
-    rw [allN_iff'] at h
+    rw [Raw.Orb.allN_iff] at h
     simp only [true_iff]
     push Not at h
     obtain ⟨i, hi, hf⟩ := h
     refine ⟨i, hi, ?_⟩
-    rw [bIf_d] at hf
+    rw [Raw.Orb.bIf_eq] at hf
     cases e : f i <;> simp_all
 
 theorem recR_sound {A : ℕ → ℕ} {k : ℕ} {isRoot : ℕ → Bool} {L cnt LAY ORD PR LB PS : ℕ}
@@ -42,18 +38,18 @@ theorem recR_sound {A : ℕ → ℕ} {k : ℕ} {isRoot : ℕ → Bool} {L cnt LA
         actV lp (gp (A (fw 4 LB i))) (fw 13 ORD (fw 12 PR i)) (fw 13 ORD i) = true)) ∧
     ∀ x < 4680, layAt LAY x = L → fw 13 PS x < cnt ∧ fw 13 ORD (fw 13 PS x) = x := by
   unfold recR at h
-  simp only [bAnd_eq', Bool.and_eq_true, allN_iff', strictB_eq', blt_d, beq_d,
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.Orb.allN_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.Raw.Orb.blt_dec, CFSG.KS.Raw.Orb.beq_dec,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun i hi => ?_, fun x hx hL => ?_⟩
   · obtain ⟨hx, h'⟩ := h1 i hi
-    rw [bIf_d] at h'
+    rw [Raw.Orb.bIf_eq] at h'
     refine ⟨hx, fun hr => ?_, fun hr => ?_⟩
     · rwa [ite_eq_left (decide_eq_true hr)] at h'
     · rw [ite_eq_right (by simpa using hr)] at h'
       simpa only [Bool.and_eq_true, decide_eq_true_eq] using h'
   · have h' := h2 x hx
-    rw [bIf_d, ite_eq_left (decide_eq_true hL)] at h'
+    rw [Raw.Orb.bIf_eq, ite_eq_left (decide_eq_true hL)] at h'
     simpa only [Bool.and_eq_true, decide_eq_true_eq] using h'
 
 theorem recR_reach {X V : Type*} [Group X] [MulAction X V] {c : ℕ → V} {a : ℕ → X} {S : Set X}
@@ -90,24 +86,24 @@ theorem stabK_sound {E : ℕ → ℕ} {n a b : ℕ} (h : stabK lp PL E n a b = t
     ∀ k < degK a, ∃ i < n, actV lp (gp (E i)) (nbK lp PL a k) (nbK lp PL a k) = true ∧
       ∃ k' < degK a, actV lp (gp (E i)) (nbK lp PL a k') (nbK lp PL a k') = false := by
   unfold TitsDK.stabK at h
-  simp only [bAnd_eq', bNotD, Bool.and_eq_true, allN_iff', anyN_iffD, Bool.not_eq_true'] at h
+  simp only [Raw.Orb.bAnd_eq, bNotD, Bool.and_eq_true, Raw.Orb.allN_iff, anyN_iffD, Bool.not_eq_true'] at h
   exact h
 
 theorem transK_sound {E : ℕ → ℕ} {n a w : ℕ} (h : transK lp PL E n a w = true) :
     ∀ k < degK a, ∃ i < n, actV lp (gp (E i)) w (nbK lp PL a k) = true := by
   unfold transK at h
-  simp only [allN_iff', anyN_iffD] at h
+  simp only [Raw.Orb.allN_iff, anyN_iffD] at h
   exact h
 
 theorem exactK_sound {e w b k0 : ℕ} (h : exactK lp PL e w b k0 = true) :
     actV lp (gp e) w w = true ∧ k0 < degK b ∧
       ∀ k < degK b, (actV lp (gp e) (nbK lp PL b k) (nbK lp PL b k) = true ↔ k = k0) := by
   unfold exactK at h
-  simp only [bAnd_eq', bNotD, Bool.and_eq_true, allN_iff', blt_d, beq_d, decide_eq_true_eq] at h
+  simp only [Raw.Orb.bAnd_eq, bNotD, Bool.and_eq_true, Raw.Orb.allN_iff, CFSG.KS.Raw.Orb.blt_dec, CFSG.KS.Raw.Orb.beq_dec, decide_eq_true_eq] at h
   obtain ⟨hw, hk0, h3⟩ := h
   refine ⟨hw, hk0, fun k hk => ?_⟩
   have h' := h3 k hk
-  rw [bIf_d] at h'
+  rw [Raw.Orb.bIf_eq] at h'
   by_cases hkk : k = k0
   · rw [ite_eq_left (decide_eq_true hkk)] at h'
     exact ⟨fun _ => hkk, fun _ => h'⟩
@@ -119,7 +115,7 @@ theorem labK_sound {a : ℕ} {lab : ℕ → ℕ} (h : labK lp PL a lab = true) :
     degK a = 5 ∧ (∀ i < 5, ∀ j < i, lab i ≠ lab j) ∧
       (∀ i < 5, ∃ k < 5, lab i = nbK lp PL a k) ∧ ∀ k < 5, ∃ i < 5, lab i = nbK lp PL a k := by
   unfold labK at h
-  simp only [bAnd_eq', bNotD, Bool.and_eq_true, allN_iff', anyN_iffD, beq_d, decide_eq_true_eq,
+  simp only [Raw.Orb.bAnd_eq, bNotD, Bool.and_eq_true, Raw.Orb.allN_iff, anyN_iffD, CFSG.KS.Raw.Orb.beq_dec, decide_eq_true_eq,
     Bool.not_eq_true', decide_eq_false_iff_not] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -129,7 +125,7 @@ theorem affK_sound {A : ℕ → ℕ} {k : ℕ} {lab : ℕ → ℕ} {AF : ℕ} (h
       ∀ i < 5, actV lp (gp (A j)) (lab i)
         (lab ((fw 3 AF (2 * j) * i + fw 3 AF (2 * j + 1)) % 5)) = true := by
   unfold affK at h
-  simp only [allN_iff', strictB_eq', bAnd_eq', Bool.and_eq_true, blt_d, decide_eq_true_eq] at h
+  simp only [Raw.Orb.allN_iff, CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true, CFSG.KS.Raw.Orb.blt_dec, decide_eq_true_eq] at h
   intro j hj
   obtain ⟨h1, h2, h3, h4⟩ := h j hj
   exact ⟨h1, h2, h3, h4⟩

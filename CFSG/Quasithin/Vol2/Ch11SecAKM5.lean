@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKM4
 public import CFSG.Quasithin.Vol2.Ch11SecAKE11
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 public import CFSG.Quasithin.Vol2.Ch11SecAKM3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -40,10 +43,6 @@ theorem list3_cases {X : Type} [Group X] (h : List11_1_1Three X) :
       (Or.inr (Or.inr (Or.inr h))))))))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
-
-theorem eleven_le_of_mod_five {p : ℕ} (hp : p.Prime) (h5 : p % 5 = 1 ∨ p % 5 = 4) : 11 ≤ p := by
-  by_contra h
-  interval_cases p <;> simp_all <;> norm_num at hp
 
 theorem list3Other_props (hT3 : FactList3Table) {X : Type} [Group X] [Finite X]
     (h : List3Other X) : CFSG.IsQuasisimple X ∧ Nat.card (Subgroup.center X) ∣ 3 := by
@@ -84,10 +83,10 @@ theorem list3Other_props (hT3 : FactList3Table) {X : Type} [Group X] [Finite X]
 theorem center_eq_bot_of_isAlt7 {X : Type} [Group X] [Finite X] (h : IsAlt 7 X) :
     Subgroup.center X = ⊥ := by
   obtain ⟨e⟩ := (h : Nonempty (X ≃* alternatingGroup (Fin 7)))
-  have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ H13.NotLie.isSimpleGroup_alt7 e
-  have hN : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans H13.NotLie.card_alt7
+  have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ alt7_simple e
+  have hN : Nat.card X = 2520 := (Nat.card_congr e.toEquiv).trans CFSG.card_alt7
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (nonabelian_of_simple (X := X) (by rw [hN]; norm_num))).2
+    (nonab_of_simple_card (K := X) (by rw [hN]; norm_num))).2
 
 end C10KH
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBK4W
 public import CFSG.Quasithin.H13.NQCatParabolicSL3
 public import CFSG.Quasithin.Vol2.Ch11SecBK4S
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -93,13 +94,6 @@ theorem mulVec_mem_flag3 {b : SL(3, K)} (hb : b ∈ upperTriangular 3 K) {i : �
   · rw [hb j k h, zero_mul]
   · rw [hx k (le_trans hj (show j.val ≤ k.val from h)), mul_zero]
 
-omit [Field K] in
-theorem exists_finset_card_four [Finite K] (h4 : 4 ≤ Nat.card K) : ∃ s : Finset K, s.card = 4 := by
-  have := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact ⟨s, hs⟩
-
 theorem mapsTo_sl3 [Finite K] [CharP K 2] (hK4 : ∃ s : Finset K, s.card = 4)
     {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)} {Z : Subgroup W}
     {π : ↥(StatedSL 3 K) →* ↥H} {f : W → (Fin 3 → K)}
@@ -152,17 +146,17 @@ theorem cartanPower_sl3 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2
     B6.isSylowTwoOf_inf_normal hTS le_sup_left (sup_le Subgroup.le_normalizer hTL)
   obtain ⟨g, hg⟩ := KGNat.exists_sylow_eq_conj_Usl hK (by omega) hf
     (SecA.isSylowTwoOf_autOn hLV hTL')
-  have hK4 := exists_finset_card_four (four_le_of_card hK hn)
+  have hK4 := exists_finset_four (four_le_of_card hK hn)
   have hΨΦ : ∀ x, Matrix.toLin' ((g⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K)
       (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K) x) = x := fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-      ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
+      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
   have hΦΨ : ∀ x, Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K)
       (Matrix.toLin' ((g⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) x) = x := fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-      ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
+      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
   refine cartanPower_of_flag hf hLV (fun T hT => KGNat.commutant_statedSL (by norm_num) T hT)
     (x₀ := ![1, 0, 0]) (fun h => one_ne_zero (congrFun h 0))
     (fun x hxV hxL hx => mem_centralizer_of_sl3 hLV hVL hf hxV hxL hx) hTS.2.1 hTV hTL

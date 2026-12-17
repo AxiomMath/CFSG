@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T613.KFunctor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ theorem diagSetting
   elemAbelian := h.elemAbelian
   normalizes := h.isFunctor.normalized a ha ha1
   direct := isDirectProduct_lcal h hS ha ha1
-  nonempty := lcal_nonempty h ha ha1
+  nonempty := L68.lcal_apply_nonempty h ha ha1
   transitive := fun _ hJ _ hJ' => exists_conj_eq h ha ha1 hJ hJ'
 
 theorem zpowers_eq_inf_normalizer
@@ -92,7 +93,7 @@ theorem maximal_apply
   have hAY : A ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer {b} : Subgroup G) : Set G) := by
     have := (inf_centralizer_mem_signalizers hX hbA h.elemAbelian.1
       fun Y hYX _ hP => hypB_mono hYX hP).1
-    rwa [centralizer_zpowers_eq_singleton] at this
+    rwa [centralizer_zpowers_om] at this
   have hcomm := h.isFunctor.inf_centralizer_comm ha ha1 hb hb1
   have hHb : θ b ≤ X := by
     rcases (diagSetting h hS hb hb1).eq_or_eq_top (zpowers_eq_inf_normalizer h hS hb hb1) ha haN

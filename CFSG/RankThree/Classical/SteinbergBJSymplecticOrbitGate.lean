@@ -52,12 +52,12 @@ theorem det_symplecticGram_ne_zero (L : Type) [Field L] : (SymplecticPairs.gram 
 theorem liftRep_injective (L : Type*) [Field L] [Algebra K L] {Ã : Subgroup (StatedSp r K)}
     {A : Type*} [Group A] (e : Ã ≃* A) (a : A) (ha : liftRep L e a = 1) : a = 1 := by
   have h1 : (mat r K (e.symm a)).map (algebraMap K L) = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_one]
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun ha v
     rw [liftRep_apply, one_apply_eq_self] at this
-    rw [Matrix.toLin'_apply, LinearMap.id_apply, this]
+    rw [Matrix.mulVecLin_apply, LinearMap.id_apply, this]
   have h2 : mat r K (e.symm a) = 1 :=
     Matrix.map_injective (algebraMap K L).injective
       (h1.trans (Matrix.map_one _ (map_zero _) (map_one _)).symm)
@@ -125,7 +125,7 @@ theorem charSpace_liftRep_facts {ℓ p f : ℕ} (hℓ : ℓ.Prime) (hp : p.Prime
   have hBnd : ∀ v : Fin r ⊕ Fin r → L,
       (∀ w, Matrix.toBilin' (SymplecticPairs.gram L r) v w = 0) → v = 0 := by
     intro v hv
-    refine (Matrix.nondegenerate_of_det_ne_zero (det_symplecticGram_ne_zero L)).eq_zero_of_ortho
+    refine (Matrix.Nondegenerate.of_det_ne_zero (det_symplecticGram_ne_zero L)).eq_zero_of_ortho
       fun w => ?_
     rw [← Matrix.toBilin'_apply']
     exact hv w

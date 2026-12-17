@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8MinProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.ClassicalInvolution.Asc77.AscT8MinProofEng
 
 public section
 
@@ -41,13 +43,13 @@ theorem oddCoreOf_layerJoin_le_of_good_pairE {x u v : G} {J : Subgroup G}
   refine hgood (E := Subgroup.closure ({u, v} : Set G))
     ⟨⟨fun a b => Subtype.ext (closure_pair_mul_comm huv a.2 b.2)⟩⟩
     (fun w hw => closure_pair_sq hu hv huv hw)
-    (four_le_natCard_closure_pair hu hu1 hv1 hne) ?_ ?_
+    (four_le_natCard_closure_pairE hu hu1 hv1 hne) ?_ ?_
   · rw [Subgroup.closure_le]
     rintro w (rfl | rfl)
     · exact hux
     · exact hvx
   · intro e he he1
-    rcases mem_closure_pair_involutions hu hv huv he with h | h | h | h
+    rcases mem_closure_pair_of_comm hu hv huv he with h | h | h | h
     · exact absurd h he1
     · rw [h]
       exact hgu

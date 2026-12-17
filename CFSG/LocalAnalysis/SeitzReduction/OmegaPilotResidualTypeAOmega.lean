@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualLeviCard
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualHigherSp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -61,26 +62,6 @@ end Simple
 
 section Order
 
-open CFSG.ClassicalGroups.Orthogonal in
-theorem card_elementaryGroup_quadPlus_of_three_le {n : ℕ} (hn : 3 ≤ n) :
-    (Nat.card (elementaryGroup (quadPlus n K)) : ℤ) =
-      (Nat.card K : ℤ) ^ (n * (n - 1)) * ((Nat.card K : ℤ) ^ n - 1) *
-        ∏ i ∈ Finset.Icc 1 (n - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hn0 : 0 < m + 1 := by omega
-  have hnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus (m + 1) K
-  have hidx := CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_eq_two_mul hnd
-    (plusPair_orth (K := K) (i := ⟨0, by omega⟩) (j := ⟨1, by omega⟩) (by simp [Fin.ext_iff]))
-    (regular_quadPlus (by omega)).2
-    (orthogonalGroup_le_closure_of_two_eq_zero (plusFamily_orth hn0) hnd CharTwo.two_eq_zero
-      (fun x hx _ => eq_zero_of_mem_tailSpace_plusFamily hn0 hx)
-      (fun x hx hx0 => absurd (eq_zero_of_mem_tailSpace_plusFamily hn0 hx) hx0) (by omega))
-  have hO := (CFSG.Timmesfeld.ClassicalOrders.card_quadPlus (K := K) m).2
-  rw [hidx] at hO
-  push_cast at hO
-  rw [Nat.add_sub_cancel, show (m + 1) * m = m * (m + 1) by ring]
-  linarith
-
 theorem card_orthDerived_coordinateQuadPlus {m : ℕ} (hm : 3 ≤ m) :
     (Nat.card ↥(orthDerived (coordinateQuadPlus m K)) : ℤ) =
       (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m - 1) *
@@ -88,7 +69,7 @@ theorem card_orthDerived_coordinateQuadPlus {m : ℕ} (hm : 3 ≤ m) :
   have hE : orthDerived (quadPlus m K) = elementaryGroup (quadPlus m K) :=
     CFSG.ClassicalGroups.Orthogonal.commutator_orthogonalGroup_quadPlus hm
   rw [← Nat.card_congr (orthDerivedCongr (coordinatePlusIsometry m K)).toEquiv, hE]
-  exact card_elementaryGroup_quadPlus_of_three_le hm
+  exact LocalAnalysis.UniquenessCase.PartTwo.s15k_pord_omp_card_elem hm
 
 theorem card_orthDerived_coordinateQuadPlus_eq_mul_odd {f : ℕ} (hK : Nat.card K = 2 ^ f)
     (hf : 1 ≤ f) {m : ℕ} (hm : 3 ≤ m) : ∃ O, Odd O ∧
@@ -98,8 +79,8 @@ theorem card_orthDerived_coordinateQuadPlus_eq_mul_odd {f : ℕ} (hK : Nat.card 
     rw [hK]
     exact (Nat.even_pow' (by omega)).mpr even_two
   refine ⟨(Nat.card K ^ m - 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (Nat.card K ^ (2 * i) - 1),
-    (odd_pow_sub_one hq hq1 (by omega)).mul
-      (odd_prod_pow_sub_one hq hq1 _ _ fun i hi => by simp only [Finset.mem_Icc] at hi; omega), ?_⟩
+    (s16t3_odd_pow_sub_one hq hq1 (by omega)).mul
+      (LocalAnalysis.UniquenessCase.PartTwo.s16t3_odd_prod_pow_sub_one hq hq1 _ _ fun i hi => by simp only [Finset.mem_Icc] at hi; omega), ?_⟩
   have h := card_orthDerived_coordinateQuadPlus (K := K) hm
   have e1 : ((Nat.card K ^ m - 1 : ℕ) : ℤ) = (Nat.card K : ℤ) ^ m - 1 := by
     rw [Nat.cast_sub (Nat.one_le_pow _ _ hq1)]
@@ -141,3 +122,9 @@ theorem spLeviSection_of_mulEquiv_orthDerived {C : Type*} [Group C] [Finite C]
 end Charts
 
 end CFSG.SeitzReduction.OmegaPilot
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+end CFSG.RankThree.GF2n.Stroth80

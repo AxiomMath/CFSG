@@ -38,7 +38,8 @@ theorem ggQ2_cartan_A {n : ℕ} (e : Fin n ≃ Λ) (hM : M = (CoxeterMatrix.A n)
   split_ifs <;> omega
 
 theorem ggQ2_cartan_D {n : ℕ} (e : Fin n ≃ Λ) (hM : M = (ggCoxeterMatrixD n).reindex e)
-    (hC : GGIntCartan M C) : ∀ i j : Fin n, C (e i) (e j) = CartanMatrix.D n i j := by
+    (hC : GGIntCartan M C) :
+    ∀ i j : Fin n, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j := by
   refine cartan_of_simplyLaced e hM hC (ggIntCartan_D n) ?_
   intro i j hij
   rw [ggCoxeterMatrixD_apply, ite_eq_right hij]

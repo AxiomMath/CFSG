@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S14Nine
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,33 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.S14
 
 open Subgroup CFSG.Open CFSG.LargeExtraspecial.S4
-
-theorem center_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (center A).map e.toMonoidHom = center B := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx b
-    obtain ⟨b, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx b
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : IsExtraspecialPGroup p A) : IsExtraspecialPGroup p B := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini A).map e.toMonoidHom = frattini B :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, center_map_mulEquiv]
-  · rw [← hf, hfrat, center_map_mulEquiv]
-  · rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -167,7 +141,7 @@ theorem conj_mem_Q₀ {n : ↥(centralizer ({h.t₀} : Set ↥(Mbar0 S)))} (hn :
 theorem Q₀_normal : h.Q₀.Normal := ⟨fun _ hn k => h.conj_mem_Q₀ hn k⟩
 
 theorem Q₀_extraspecial : IsExtraspecialPGroup 2 h.Q₀ :=
-  isExtraspecialPGroup_of_mulEquiv h.Q₀EquivNbar.symm h.ext
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv h.Q₀EquivNbar.symm h.ext
 
 end W4Hyp
 

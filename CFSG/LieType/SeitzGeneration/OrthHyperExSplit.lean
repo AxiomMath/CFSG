@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthCubeM2
 public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -79,17 +80,6 @@ theorem card_fixedField_eq_card (d : ValidLieTypeIndex) {q : PrimePower}
   rw [card_fixedField_eq, PrimePower.card_def]
   simp only [ValidLieTypeIndex.characteristic, ValidLieTypeIndex.fieldExponent, hq.1, hq.2]
 
-theorem dvd_sq_sub_one_of_dvd_add_one {p q : ℕ} (h : p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp at h
-    simp [h]
-  · have : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-      obtain ⟨t, rfl⟩ : ∃ t, q = t + 1 := ⟨q - 1, by omega⟩
-      have : (t + 1) ^ 2 = (t + 1 + 1) * t + 1 := by ring
-      rw [this, Nat.add_sub_cancel, Nat.add_sub_cancel]
-    rw [this]
-    exact h.mul_right _
-
 theorem hyperExFor_orthogonal_of_residuals (hN : OrthHyperExNonsplit) (hS : OrthHyperExSmall) :
     HyperExFor fun d => IsOrthogonalIndex d.1 := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hl ⟨E₀, hE₀, hc₀, hd⟩
@@ -104,7 +94,7 @@ theorem hyperExFor_orthogonal_of_residuals (hN : OrthHyperExNonsplit) (hS : Orth
       exact hS _ p hp hp2 hpd hl ⟨E₀, hE₀, hc₀, Or.inl ⟨3, q, rfl, hr3, hq⟩, q, Or.inl rfl, h⟩
     have hq' : p ≠ q.p := by simpa using hpd
     have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard := card_fixedField_eq_card ⟨.B r q, hv⟩ (q := q) (by simp)
     have hcard' : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) = q.p ^ q.exponent := by
       rw [hcard, PrimePower.card_def]
@@ -117,8 +107,8 @@ theorem hyperExFor_orthogonal_of_residuals (hN : OrthHyperExNonsplit) (hS : Orth
         ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) q.p 2).mp (by exact_mod_cast h)
       exact hq ((Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp this)
     have hpK : (p : ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)) ≠ 0 :=
-      CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard']; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp
+        (by rw [hcard']; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadOdd (K := ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)) h2 hr3
     have hEq := commutator_orthogonalGroup_quadOdd
       (K := ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)) h2 hr3
@@ -143,11 +133,11 @@ theorem hyperExFor_orthogonal_of_residuals (hN : OrthHyperExNonsplit) (hS : Orth
     have hr4 : 4 ≤ r := ((LieTypeIndex.inStandardRange_iff _).1
       ((LieTypeIndex.valid_iff _).1 hv).1)
     have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard := card_fixedField_eq_card ⟨.D r q, hv⟩ (q := q) (by simp)
     have hpK : (p : ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) ≠ 0 :=
-      CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard, PrimePower.card_def]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp
+        (by rw [hcard, PrimePower.card_def]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadPlus (K := ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) (n := r)
       (by omega)
     have hEq := commutator_orthogonalGroup_quadPlus
@@ -176,11 +166,11 @@ theorem hyperExFor_orthogonal_of_residuals (hN : OrthHyperExNonsplit) (hS : Orth
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard := card_fixedField_eq_card ⟨.twistedD r q, hv⟩ (q := q) (by simp)
     have hpK : (p : ↥(ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩)) ≠ 0 :=
-      CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard, PrimePower.card_def]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp
+        (by rw [hcard, PrimePower.card_def]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadMinus (n := r) hr4 hirr
     have hEq := commutator_orthogonalGroup_quadMinus (n := r) hr4 hirr
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadMinus r _ b c) hEq hreg.1 e

@@ -76,3 +76,20 @@ structure Stage3A {G : Type} [Group G] (x : G) (A M H : Subgroup G) : Prop where
 end Defs
 
 end CFSG.GH74.Generic.BProg
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.SD2.SDCheap
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {x : G}
+
+public theorem sectionalTwoRankLE_Mbar {K A M P Q : Subgroup G} (hs : Stage2Setup G x K A M P Q) :
+    SectionalTwoRankLE (Mbar M) 4 :=
+  Gen4.quotient (pPrimeCore 2 ↥M) (Gen4.subgroup M hs.hyp.gen4)
+
+end CFSG.GH74.Generic.BProg.B2.SD2.SDCheap

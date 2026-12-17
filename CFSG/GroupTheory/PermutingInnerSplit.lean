@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GroupTheory.CommuteOfCommutator
 public import CFSG.Milestones.ASVolI.A3L3.StepsBase
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -276,7 +277,7 @@ theorem eq_sup_inf_centralizer_of_permuting_inner [Finite X]
       rw [Nat.card_zpowers]
       exact Odd.of_dvd_nat hBo (orderOf_dvd_of_pow_eq_one hcn)
     have hcB : c ∈ B :=
-      (CFSG.ASVolI.burnsideA315y_le_of_odd (X := X) (B := B) (S := T)
+      (Quasithin.H13.le_of_odd_of_le_sup (A := X) (D := B) (S := T)
         (N := Subgroup.zpowers c) hBo hTp hperm hzpc_le hBnorm hzpc_odd)
         (Subgroup.mem_zpowers c)
     have hkB : k ∈ B := by

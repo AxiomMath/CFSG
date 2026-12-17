@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec68D
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6TorusCent
 import CFSG.Quasithin.Recognition.St84.Gen.MixedCentralZData
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -60,7 +62,7 @@ theorem commutator_A_L_zero_le (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤
     ((X.Q_le_Gi_adj 1).trans inf_le_left)
   have hAL0 : X.A ≤ X.L 0 :=
     le_oTwoPrime_of_isPGroup
-      (IsPGroup.to_le (pCoreOf_isPGroup' (X.Gi 1)) inf_le_left) hAG0
+      (IsPGroup.to_le (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) inf_le_left) hAG0
   have hX0 : X.X0 ≤ C := by
     intro x hx
     rw [hmem]
@@ -88,7 +90,7 @@ theorem commutator_A_L_zero_le (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤
     refine ⟨hAL0 ha, ?_⟩
     intro b hb
     have hcomm : Commute a b :=
-      (CFSG.Quasithin.F7.isElemAbelian_comm
+      (StandardType.a8nr_comm_of_mem
         (X.isElemAbelian_A hc hn0 hs hodd h5 hX hGT hreg)) ha hb
     rw [hcomm.commutator_eq]
     exact X.V0.one_mem
@@ -97,7 +99,7 @@ theorem commutator_A_L_zero_le (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤
   have hcomm : ⁅X.Q 0, X.Ki 0⁆ ≤ C :=
     (Subgroup.commutator_mono_right hK0).trans
       (Subgroup.le_normalizer_iff_commutator_le_right.mp
-        ((le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0)) (X.Q_le_Gi 0)).trans hCnorm))
+        ((le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) (X.Q_le_Gi 0)).trans hCnorm))
   have hQ0C : X.Q 0 ≤ C := by
     rw [X.Q_eq_commutator_sup hc hn0 hs hodd h5 hX hGT hreg]
     exact sup_le hcomm hA
@@ -172,7 +174,7 @@ theorem commutator_QT_Q_zero_le (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 �
     ⁅X.QT, X.Q 0⁆ ≤ X.V0 := by
   have hQTA : X.QT ≤ X.A := le_inf (X.QT_le_Q 1) (X.QT_le_Q (-1))
   have hQ0L : X.Q 0 ≤ X.L 0 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0)) (X.Q_le_Gi 0)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) (X.Q_le_Gi 0)
   exact (Subgroup.commutator_mono hQTA hQ0L).trans
     (X.commutator_A_L_zero_le hc hn0 hs hodd h5 hX hGT hreg)
 
@@ -196,9 +198,9 @@ theorem commutator_QT_Q_one_le (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤
     ⁅X.QT, X.Q 1⁆ ≤ X.Z 1 := by
   have hV0norm := (X.L_le_Gi 0).trans (X.Gi_zero_le_normalizer_V0 hc hn0 hs hodd h5 hX hGT hreg)
   have hQ1L : X.Q 1 ≤ X.L 0 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) ((X.Q_le_Gi_adj 1).trans inf_le_left)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) ((X.Q_le_Gi_adj 1).trans inf_le_left)
   have hQmL : X.Q (-1) ≤ X.L 0 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (-1)))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-1)))
       ((X.Q_le_Gi_adj (-1)).trans inf_le_right)
   have hQ1N : X.Q 1 ≤ Subgroup.normalizer (X.V0 : Set G) := hQ1L.trans hV0norm
   have hQmN : X.Q (-1) ≤ Subgroup.normalizer (X.V0 : Set G) := hQmL.trans hV0norm
@@ -271,9 +273,6 @@ theorem commutator_QT_Q_one_le (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤
 @[expose] def Kst : Subgroup G :=
   X.K ⊓ ⨅ (a : V) (_ : a ∈ Γ.neighborSet (X.vert 1)), MulAction.stabilizer G a
 
-private theorem Gi_le_normalizer_Z (i : ℤ) : X.Gi i ≤ Subgroup.normalizer (X.Z i : Set G) :=
-  fun g hg => Subgroup.mem_normalizer_iff_map_conj_eq.mpr (X.Z_normal i g hg)
-
 private theorem mem_Kst {k : G} :
     k ∈ X.Kst ↔ k ∈ X.K ∧ ∀ w : V, Γ.Adj (X.vert 1) w → k • w = w := by
   simp only [Setup.Kst, Subgroup.mem_inf, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff,
@@ -341,12 +340,12 @@ theorem commutator_commutator_QT_Q_two_Kst_le (hc : CharTwoStab (V := V) (G := G
     rw [hKQT]
     simp
   have h3amb : ⁅⁅X.QT, X.L 1⁆, X.Kst⁆ ≤ X.Z 1 :=
-    CFSG.Quasithin.S153D.commutator_commutator_le_of_rotate
+    commutator_commutator_le_of_le_normalizer
       (((X.QT_le_Q 1).trans (X.Q_le_Gi 1)).trans (X.Gi_le_normalizer_Z 1))
       ((X.L_le_Gi 1).trans (X.Gi_le_normalizer_Z 1))
       (hKstG1.trans (X.Gi_le_normalizer_Z 1)) h1amb h2amb
   have hQ2L1 : X.Q 2 ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 2))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2))
       ((X.Q_le_Gi_adj 2).trans inf_le_left)
   have hm : ⁅X.QT, X.Q 2⁆ ≤ ⁅X.QT, X.L 1⁆ :=
     Subgroup.commutator_mono_right (H := X.QT) (K₁ := X.Q 2) (K₂ := X.L 1) hQ2L1
@@ -425,7 +424,7 @@ private theorem commutator_QT_Q_zero_sup_ZM_dichotomy (h : Ctx X s) {m : ℕ}
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hcenter : conjSub l (centerOf (X.Lst X.QT 0)) = centerOf (X.Lst X.QT 0) := by
       unfold centerOf
-      rw [conjSub_inf, ← conjSub_centralizer, conjSub_eq_of_mem hl]
+      rw [conjSub_inf, ← conjSub_centralizer, F7.conjSub_eq_of_mem hl]
     exact hcenter
   have hNA : X.Lst X.QT 0 ≤
       Subgroup.normalizer ((⁅X.QT, X.Q 0⁆ ⊔ X.ZM : Subgroup G) : Set G) := by
@@ -593,7 +592,7 @@ private theorem Q_zero_centralizes_QT (h : Ctx X s) {m : ℕ}
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
     have hqA : q ∈ X.A := le_inf (X.QT_le_Q 1) (X.QT_le_Q (-1)) hq
-    exact (CFSG.Quasithin.F7.isElemAbelian_comm hAab ha hqA).symm
+    exact (StandardType.a8nr_comm_of_mem hAab ha hqA).symm
   have hK0C : ⁅X.Q 0, X.Ki 0⁆ ≤ Subgroup.centralizer (X.QT : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h4
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -621,7 +620,7 @@ private theorem QT_le_Z_zero (h : Ctx X s) {m : ℕ} (hreg : X.IsMaxReg 0 (2 * (
     Subgroup.le_centralizer_iff.mp hLC
   have hQTL : X.QT ≤ X.L 0 :=
     (X.QT_le_Q 0).trans
-      (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0)) (X.Q_le_Gi 0))
+      (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) (X.Q_le_Gi 0))
   rw [X.Z_zero_eq_centerOf_L_zero h.hc (Or.inl h.hn0) h.hs h.hodd h.h5
       h.hX h.hGT]
   intro q hq

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleCoord
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,18 +15,6 @@ namespace Triple
 section FactorUnique
 
 variable {G : Type*} [Group G]
-
-theorem fu_eq_bot_or_eq {A N : Subgroup G} [IsSimpleGroup A] (hNA : N ≤ A)
-    (hn : ∀ f ∈ A, ∀ n ∈ N, f * n * f⁻¹ ∈ N) : N = ⊥ ∨ N = A := by
-  have : (N.subgroupOf A).Normal :=
-    ⟨fun n hn' g => hn g.1 g.2 n.1 hn'⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf A) with h | h
-  · left
-    rw [Subgroup.subgroupOf_eq_bot] at h
-    exact h.eq_bot_of_le hNA
-  · right
-    rw [Subgroup.subgroupOf_eq_top] at h
-    exact le_antisymm hNA h
 
 theorem fu_eq_one_of_central {A : Subgroup G} [IsSimpleGroup A] (hA : ¬ IsMulCommutative A)
     {a : G} (ha : a ∈ A) (hc : ∀ x ∈ A, a * x = x * a) : a = 1 := by
@@ -43,42 +33,10 @@ theorem fu_eq_one_of_central {A : Subgroup G} [IsSimpleGroup A] (hA : ¬ IsMulCo
     rw [Subgroup.mem_center_iff] at hy
     exact hy x
 
-theorem fu_mem_sup {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {p : G} (hp : p ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, p = a * b := by
-  let S : Subgroup G :=
-    { carrier := {p | ∃ a ∈ A, ∃ b ∈ B, p = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h1 : b * a' = a' * b := (hAB a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h1]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)).symm }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hp
-
-theorem fu_conj_mem {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {p : G} (hp : p ∈ A ⊔ B) {x : G} (hx : x ∈ A) : p * x * p⁻¹ ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := fu_mem_sup hAB hp
-  have h1 : b * x = x * b := (hAB x hx b hb).symm
-  have h2 : a * b * x * (a * b)⁻¹ = a * x * a⁻¹ := by
-    calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
-      _ = a * (x * b) * b⁻¹ * a⁻¹ := by rw [h1]
-      _ = a * x * a⁻¹ := by group
-  rw [h2]
-  exact A.mul_mem (A.mul_mem ha hx) (A.inv_mem ha)
-
 theorem fu_mem_of_centralizes {A B : Subgroup G} [IsSimpleGroup A] (hA : ¬ IsMulCommutative A)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {p : G} (hp : p ∈ A ⊔ B)
     (hc : ∀ x ∈ A, p * x = x * p) : p ∈ B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := fu_mem_sup hAB hp
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hp
   have ha1 : a = 1 := by
     refine fu_eq_one_of_central hA ha fun x hx => ?_
     have h1 : b * x = x * b := (hAB x hx b hb).symm
@@ -108,18 +66,18 @@ theorem factor_unique {G : Type*} [Group G] {F₁ F₂ F₁' F₂' : Subgroup G}
   have hF₁' : F₁' ≤ F₁ ⊔ F₂ := hsup ▸ le_sup_left
   have hF₂' : F₂' ≤ F₁ ⊔ F₂ := hsup ▸ le_sup_right
   have hN₁ : ∀ p ∈ F₁ ⊔ F₂, ∀ x ∈ F₁, p * x * p⁻¹ ∈ F₁ := fun p hp x hx =>
-    fu_conj_mem h12 hp hx
+    StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute h12 hp hx
   have hN₁' : ∀ p ∈ F₁ ⊔ F₂, ∀ x ∈ F₁', p * x * p⁻¹ ∈ F₁' := fun p hp x hx =>
-    fu_conj_mem h12' (hsup ▸ hp) hx
+    StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute h12' (hsup ▸ hp) hx
   have hN₂' : ∀ p ∈ F₁ ⊔ F₂, ∀ x ∈ F₂', p * x * p⁻¹ ∈ F₂' := fun p hp x hx =>
-    fu_conj_mem (fun a ha b hb => (h12' b hb a ha).symm) (by rw [sup_comm, ← hsup]; exact hp) hx
+    StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute (fun a ha b hb => (h12' b hb a ha).symm) (by rw [sup_comm, ← hsup]; exact hp) hx
   have hC₁ : ∀ p ∈ F₁ ⊔ F₂, (∀ x ∈ F₁, p * x = x * p) → p ∈ F₂ := fun p hp hc =>
     fu_mem_of_centralizes hn₁ h12 hp hc
   have hC₂ : ∀ p ∈ F₁ ⊔ F₂, (∀ x ∈ F₂, p * x = x * p) → p ∈ F₁ := fun p hp hc =>
     fu_mem_of_centralizes hn₂ h21 (by rwa [sup_comm] at hp) hc
   have hne₁' : F₁' ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot F₁').mp inferInstance
   have hne₂' : F₂' ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot F₂').mp inferInstance
-  rcases fu_eq_bot_or_eq (A := F₁') (N := F₁' ⊓ F₁) inf_le_left
+  rcases fu_eq_bot_or_eq (P := F₁') (M := F₁' ⊓ F₁) inf_le_left
     (fun f hf n hn => ⟨F₁'.mul_mem (F₁'.mul_mem hf hn.1) (F₁'.inv_mem hf),
       hN₁ f (hF₁' hf) n hn.2⟩) with hbot | htop
   ·

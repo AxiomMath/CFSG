@@ -127,44 +127,6 @@ theorem w183tp_asch210_split {T L : Subgroup G}
     · exact Or.inl hs
     · exact Or.inr hs
 
-private theorem w183_card_isL2_two {X : Type} [Group X] (h : IsL2 X 2) : Nat.card X = 60 := by
-  have hs := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
-    (G := X) (t := .PSL) (n := 2) (p := 2) (f := 2) (by decide) h
-  have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (G := X) (t := .PSL) (n := 2) (f := 2) hs).1 rfl
-  rw [h1]
-  norm_num [CFSG.Open.ordA]
-
-private theorem w183_card_isU3_two {X : Type} [Group X] (h : IsU3 X 2) : Nat.card X = 62400 := by
-  have hs := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
-    (G := X) (t := .PSU) (n := 3) (p := 2) (f := 2) (by decide) h
-  have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two
-    (G := X) (t := .PSU) (n := 3) (f := 2) hs).2.1 rfl
-  rw [h1]
-  decide
-
-theorem w183tp_shape_base {X : Type} [Group X] (h : IsL2 X 2 ∨ IsU3 X 2) :
-    IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
-  have hsimple : IsSimpleGroup X := by
-    rcases h with hL2 | hU3
-    · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL2
-    · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hU3
-  refine ⟨hsimple, ?_⟩
-  by_contra hcon
-  have hcomm : IsMulCommutative X := ⟨⟨fun a b => by
-    by_contra hab
-    exact hcon ⟨a, b, hab⟩⟩⟩
-  have hprime : (Nat.card X).Prime := Group.is_simple_iff_prime_card.mp hsimple
-  rcases h with hL2 | hU3
-  · have hc := w183_card_isL2_two hL2
-    have h3 : 3 ∣ Nat.card X := by rw [hc]; norm_num
-    have h31 : 3 = Nat.card X := (hprime.eq_one_or_self_of_dvd 3 h3).resolve_left (by norm_num)
-    omega
-  · have hc := w183_card_isU3_two hU3
-    have h3 : 3 ∣ Nat.card X := by rw [hc]; norm_num
-    have h31 : 3 = Nat.card X := (hprime.eq_one_or_self_of_dvd 3 h3).resolve_left (by norm_num)
-    omega
-
 omit [Finite G] in
 theorem w183tp_shape_dvd {K L : Subgroup G}
     (h : HasQuotShape L (K : Set G) (fun X _ => IsL2 X 2 ∨ IsU3 X 2)) :
@@ -179,7 +141,7 @@ theorem w183tp_shape_dvd {K L : Subgroup G}
     exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv
   rw [hcard]
   rcases hP with hL2 | hU3
-  · rw [w183_card_isL2_two hL2]; norm_num
+  · rw [wcgapsl_card_of_isL2 hL2]; norm_num
   · rw [w183_card_isU3_two hU3]; norm_num
 
 theorem w183tp_shape_cj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]

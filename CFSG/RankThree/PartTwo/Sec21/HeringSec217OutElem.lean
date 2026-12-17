@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutElemK
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,9 +15,6 @@ open scoped commutatorElement
 theorem conj_pow_succ_out {G : Type*} [Group G] (y : G) (n : ℕ) (δ : G) :
     y ^ (n + 1) * δ * (y ^ (n + 1))⁻¹ = y * (y ^ n * δ * (y ^ n)⁻¹) * y⁻¹ := by
   rw [pow_succ']; group
-
-theorem comm_of_conj_eq_out {G : Type*} [Group G] {g δ : G} (h : g * δ * g⁻¹ = δ) :
-    δ * g = g * δ := (mul_inv_eq_iff_eq_mul.1 h).symm
 
 section Elem
 
@@ -52,7 +51,7 @@ theorem sec217OutElements_of (h45 : Sec4.Item4_5) : Sec217OutElements := by
   have hwN : v ^ k ∈ Subgroup.normalizer ((dGroup a c : Subgroup G) : Set G) :=
     Subgroup.pow_mem _ hvD k
   have hv'N : x * v ^ k ∈ Subgroup.normalizer ((dGroup a c : Subgroup G) : Set G) :=
-    Subgroup.mul_mem _ (centralizer_le_normalizer' _ hxD) hwN
+    Subgroup.mul_mem _ (centralizer_le_normalizer_set _ hxD) hwN
   have hconj1 : ∀ δ ∈ dGroup a c, (x * v ^ k) * δ * (x * v ^ k)⁻¹ = v ^ k * δ * (v ^ k)⁻¹ := by
     intro δ hδ
     have hwδ : v ^ k * δ * (v ^ k)⁻¹ ∈ dGroup a c := (Subgroup.mem_normalizer_iff.1 hwN δ).1 hδ
@@ -80,7 +79,7 @@ theorem sec217OutElements_of (h45 : Sec4.Item4_5) : Sec217OutElements := by
     have hw8 : (v ^ k) ^ 8 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hv8, one_pow]
     rw [hw8] at h1
     have h2 : (x * v ^ k) ^ 8 * δ * ((x * v ^ k) ^ 8)⁻¹ = δ := by rw [h1]; group
-    exact comm_of_conj_eq_out h2
+    exact eq_of_conj_eq h2
   have hv'C : x * v ^ k ∉ Subgroup.centralizer ((dGroup a c : Subgroup G) : Set G) := by
     intro hc'
     apply hvC

@@ -15,13 +15,13 @@ open CFSG Subgroup CFSG.Blueprint
 theorem Psl2CQ.of_mulEquiv {ℓ : ℕ} {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
     (h : Psl2CQ ℓ L') : Psl2CQ ℓ L := by
   obtain ⟨j, hj, hL⟩ := h
-  exact ⟨j, hj, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨j, hj, LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hL⟩
 
 theorem Psl2CQ.of_centerQuotient_equiv {ℓ : ℕ} {L M : Type} [Group L] [Group M]
     (e : L ⧸ center L ≃* M ⧸ center M) (h : Psl2CQ ℓ M) : Psl2CQ ℓ L := by
   obtain ⟨j, hj, hM⟩ := h
-  exact ⟨j, hj, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hM⟩
+  exact ⟨j, hj, LieModel.of_mulEquiv e.symm hM⟩
 
 theorem psl2CQ_of_component_equiv {X Y : Type} [Group X] [Group Y] (Φ : X ≃* Y) {ℓ : ℕ}
     (h : ∀ M : Subgroup Y, IsComponent M → Psl2CQ ℓ M) {L : Subgroup X} (hL : IsComponent L) :
@@ -31,7 +31,7 @@ theorem psl2CQ_of_component_equiv {X Y : Type} [Group X] [Group Y] (Φ : X ≃* 
 
 theorem psl2CQ_of_isQuasisimple {G : Type} [Group G] (hG : IsQuasisimple G) {ℓ : ℕ}
     (h : Psl2CQ ℓ G) {L : Subgroup G} (hL : IsComponent L) : Psl2CQ ℓ L := by
-  obtain rfl := CFSG.ComponentClassification.OddClassSelector.eq_top_of_isComponent_of_quasisimple
+  obtain rfl := ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple
     hG hL
   exact Psl2CQ.of_mulEquiv Subgroup.topEquiv h
 

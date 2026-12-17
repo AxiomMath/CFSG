@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecABasicCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +55,7 @@ theorem fsuL0_eq_sup_of_fsu (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A
   refine le_antisymm (conjClosure_le fun s hs l hl => ?_)
     (sup_le (le_fsuL0 T L) (conjugate_le_fsuL0 ht))
   have hmem : s * l * s⁻¹ ∈ CFSG.conjugate L s⁻¹ := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   rcases conjugate_eq_or_of_fsu h37 h38 hfsu hnn ht htn (le_fsuM T L (T.inv_mem hs)) with h | h
   · rw [h] at hmem
@@ -170,11 +171,11 @@ theorem exists_fsuL0_prod_of_fsu
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   obtain ⟨φ₁, hs₁, hk₁, hL₁, hLt₁⟩ := exists_proj (le_fsuL0 T L) (conjugate_le_fsuL0 ht) hOX
     (by rw [hL0]; exact sup_le le_sup_left (le_sup_left.trans le_sup_right))
-    (le_normalizer_sup (fsuL0_le_normalizer_conjugate hloc (le_fsuM T L ht)) hNO)
+    (le_normalizer_sup_of (fsuL0_le_normalizer_conjugate hloc (le_fsuM T L ht)) hNO)
     (inf_sup_pCoreOf_fsuL0_of_fsu h37 h38 hfsu hnn ht htn)
   obtain ⟨φ₂, hs₂, hk₂, hLt₂, hL₂⟩ := exists_proj (conjugate_le_fsuL0 ht) (le_fsuL0 T L) hOX
     (by rw [hL0]; exact sup_le (le_sup_left.trans le_sup_right) le_sup_left)
-    (le_normalizer_sup (fsuL0_le_normalizer hloc) hNO)
+    (le_normalizer_sup_of (fsuL0_le_normalizer hloc) hNO)
     (conjugate_inf_sup_pCoreOf_fsuL0_of_fsu h37 h38 hfsu hnn ht htn)
   refine ⟨φ₁.prod φ₂, ?_, ?_, fun l hl => ?_, fun l hl => ?_⟩
   · rintro ⟨a, b⟩
@@ -222,7 +223,7 @@ theorem false_of_mem_centralizer_of_fsu
       exact Subgroup.mem_top _
     obtain ⟨d, hd, hdx⟩ := hx'
     refine ⟨d, hd, ?_⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf,
+    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at hdx
     simpa using hdx
   apply commutator_fsuVM_ne_bot hfsu
@@ -276,10 +277,10 @@ theorem fsuL0_inf_centralizer_le_of_fsu
         simpa [commutatorElement_def] using h2.symm
       exact hc (commutatorElement_eq_one_iff_mul_comm.mp h3).symm
     refine false_of_mem_centralizer_of_fsu h37 h38 hfsu hnn (y := t * ⁅x, l⁆ * t⁻¹)
-      (mem_conjugate_iff.mp hyLt) ((Subgroup.mem_normalizer_iff.mp
+      (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hyLt) ((Subgroup.mem_normalizer_iff.mp
         (le_normalizer_centralizer (le_normalizer_fsuVM T L I) ht) _).mp (hcC l hlL0))
       fun hO => hyO ?_
-    rw [pCoreOf_conjugate, mem_conjugate_iff]
+    rw [pCoreOf_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact hO
   · have ha' : (φ ⟨x, hx.1⟩).1 ∉ Subgroup.center _ := by
       rw [center_quot_eq_bot_of_fsu h37 h38 hfsu hnn, Subgroup.mem_bot]

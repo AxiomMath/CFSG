@@ -7,6 +7,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 import Certificates.Kernel.LyIndexNine.Chk
 import CFSG.Sporadic.Schreier.LyChain11
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CertificateChecks.KernelLy9
 
@@ -97,7 +99,7 @@ theorem lyU_fix' (u : ↥(alternatingGroup (Fin 11))) (hu : u ∈ lyA11U) :
 
 theorem lyAltFactorization : (19958400 : ℕ).factorization 2 = 7 := by
   rw [show (19958400 : ℕ) = 2 ^ 7 * 155925 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -105,7 +107,7 @@ theorem lyU_isSylow : CFSG.QuasithinUnique.IsSylowTwoOf lyA11U ⊤ := by
   refine CFSG.QuasithinUnique.isSylowTwoOf_of_card_eq le_top ?_ ?_
   · exact IsPGroup.of_card (n := 7) (by rw [lyU_card]; norm_num)
   · rw [CFSG.QuasithinUnique.twoPart, Subgroup.card_top,
-      CFSG.Sporadic.LySchreier.card_alternating_eleven, lyAltFactorization]
+      CFSG.card_alternatingGroup_eleven, lyAltFactorization]
     exact lyU_card
 
 theorem lyX_mem_alt : lyXPerm ∈ alternatingGroup (Fin 11) := by
@@ -411,15 +413,12 @@ theorem lySignHom_range : lySignHom.range = ⊤ := by
     change Equiv.Perm.sign (Equiv.swap (8 : Fin 11) 9) = -1
     exact Equiv.Perm.sign_swap (by decide)
 
-theorem lyCardUnitsInt : Nat.card ℤˣ = 2 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_units_int]
-
 theorem lyK_card : Nat.card ↥lyA11K = 576 := by
   have hmul := Subgroup.card_ker_mul_card_range lySignHom
   rw [lySignHom_ker] at hmul
   have hker : Nat.card ↥(lyA11K.subgroupOf lyHord) = Nat.card ↥lyA11K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [hker, lySignHom_range, Subgroup.card_top, lyCardUnitsInt, lyHord_card] at hmul
+  rw [hker, lySignHom_range, Subgroup.card_top, CFSG.lyCardUnitsInt, lyHord_card] at hmul
   omega
 
 theorem lyUG1_conj_lyHord {x : Equiv.Perm (Fin 11)} (hx : x ∈ lyHord) :
@@ -459,7 +458,7 @@ theorem lyUG1_mem_normalizer_lyK :
     exact Subgroup.mem_inf.mpr ⟨hconj, hconjA⟩
 
 theorem lyUG1_order : orderOf lyUG1 = 2 :=
-  orderOf_eq_prime lyUG1_sq lyUG1_ne_one
+  orderOf_eq_prime ((pow_two _).trans lyUG1_sq) lyUG1_ne_one
 
 theorem mem_zpowers_lyUG1 {x : Equiv.Perm (Fin 11)} :
     x ∈ Subgroup.zpowers lyUG1 ↔ x = 1 ∨ x = lyUG1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import Certificates.Kernel.L34Four.Checks
 public import CFSG.Certificates.Kernel.L34FourSound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -47,12 +48,6 @@ theorem gσ_mem : ∀ k < G6.length, gσ k ∈ R := by
   rw [G6_length] at hk
   interval_cases k <;> exact subset_closure (by simp [gσ])
 
-theorem card_carrier_mul {G : Type*} [Group G] [Finite G] (g : G) :
-    Nat.card (ConjClasses.mk g).carrier * Nat.card (Subgroup.centralizer {g}) = Nat.card G := by
-  rw [← ConjAct.orbit_eq_carrier_conjClasses, Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_coe_set_eq, ← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
-
 theorem card_cent_R (x : R) : Nat.card ↥(Subgroup.centralizer ({x} : Set R)) =
     Nat.card ↥(R ⊓ centralizer ({(x : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42)))) := by
   refine Nat.card_congr
@@ -67,7 +62,7 @@ theorem card_cent_R (x : R) : Nat.card ↥(Subgroup.centralizer ({x} : Set R)) =
 theorem card_cent_eq {x : R} {k : ℕ} (hk : Nat.card (ConjClasses.mk x).carrier = k) :
     k * Nat.card ↥(R ⊓ centralizer ({(x : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42)))) =
       241920 := by
-  rw [← card_cent_R, ← hk, card_carrier_mul]
+  rw [← card_cent_R, ← hk, card_carrier_mul_card_centralizer]
   exact card_R
 
 theorem inv_of_orderOf {x : R} (hx : orderOf x = 2) :

@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.Misc.GL52.ClassEq
 public import CFSG.Certificates.Kernel.Misc.GL52MatSound
 public import CFSG.Literature.GL52Basic
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Certificates.Kernel.Misc.GL52MatElimProved
+import CFSG.Certificates.Kernel.Misc.GL52MatProved
 
 public section
 
@@ -24,14 +28,14 @@ theorem listBeq_iff : ∀ a b : List ℕ, listBeq a b = true ↔ a = b := by
     | nil => exact ⟨fun h => absurd h (by simp [listBeq]), fun h => absurd h (by simp)⟩
     | cons y ys =>
       change andB (Nat.beq x y) (listBeq xs ys) = true ↔ _
-      rw [CFSG.KC.Misc.KG.andB_iff, CFSG.KC.Misc.KG.beq_true_iff, ih ys, List.cons.injEq]
+      rw [CFSG.KC.LQT.P.andB_iff, CFSG.beq_eq_true, ih ys, List.cons.injEq]
 
 theorem solCnt_eq (ps : List (Mat × Mat)) {P : List (ℕ × ℕ)} {L : List ℕ} {n : ℕ}
     (hP : ps.map (fun p => (mcode p.1, mcode p.2)) = P)
     (hE : listBeq (elimK P (25 * P.length) 25).2 L = true) (hC : unitCntK L = n) :
     Nat.card {g : G // ∀ p ∈ ps, (g : Mat) * p.1 = p.2 * (g : Mat)} = n := by
   have hl : ps.length = P.length := by rw [← hP, List.length_map]
-  rw [solCnt_sound, hP, hl, (listBeq_iff _ _).1 hE, hC]
+  rw [CFSG.KC.Misc.GLM.solCnt_sound_proved, hP, hl, (listBeq_iff _ _).1 hE, hC]
 
 theorem unitCntR_chunks (L : List ℕ) (s : ℕ) :
     ∀ parts : List ℕ, ∀ lo, (∀ c < parts.length, unitCntR L (lo + c * s) s = parts.getD c 0) →
@@ -124,7 +128,7 @@ theorem fixCount_conj (g x : G) : fixCount (g * x * g⁻¹) = fixCount x := by
   omega
 
 theorem rank_add_one (x : G) : ((x : Mat) + 1).rank = rankK (Nat.xor (mcode (x : Mat)) idK) := by
-  rw [← mcode_one, mcode_add, rankK_mcode]
+  rw [← mcode_one, CFSG.KC.Misc.GLM.mcode_add_proved, CFSG.KC.Misc.GLM.rankK_mcode_proved]
 
 theorem card_exists_split {X : Type*} [Finite X] {α : Type*} (p : X → α → Prop)
     (hp : ∀ x a b, p x a → p x b → a = b) (Y : X → Prop) :

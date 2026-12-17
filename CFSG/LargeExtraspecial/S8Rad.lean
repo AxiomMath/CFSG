@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S2OrthMinus
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +141,7 @@ theorem finrank_perp (hq : q.polarBilin.Nondegenerate) (A : Submodule (ZMod 2) V
 
 theorem perp_perp (hq : q.polarBilin.Nondegenerate) (A : Submodule (ZMod 2) V) :
     perp q (perp q A) = A :=
-  LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q) A
+  LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q) A
 
 theorem finrank_le_of_forall_singular_mem (hq : q.polarBilin.Nondegenerate)
     {T U : Submodule (ZMod 2) V} (hTmax : ∀ x ∈ perp q T, q x = 0 → x ∈ T)
@@ -215,7 +217,7 @@ theorem exists_aniso_partner (hq : q.polarBilin.Nondegenerate) {d : V} (hd : q d
   obtain ⟨y, -, hyd⟩ := exists_mem_perp_polar_eq_one hq hF (by rw [perp_bot]; exact
     Submodule.mem_top) hd0
   have hdy : polar q d y = 1 := by rw [polar_comm]; exact hyd
-  rcases zmod2_eq_zero_or_eq_one (q y) with hy | hy
+  rcases A2Mod.zmodTwo_eq_zero_or_one (q y) with hy | hy
   · have hK := sup_span_pair_inf_perp_eq_bot hF (by rw [perp_bot]; exact Submodule.mem_top)
       (by rw [perp_bot]; exact Submodule.mem_top) hdy
     have hKdim := finrank_perp_sup_span_pair hq hF (by rw [perp_bot]; exact Submodule.mem_top)

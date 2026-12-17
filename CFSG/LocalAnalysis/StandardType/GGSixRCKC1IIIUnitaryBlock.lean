@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIISUSurvivorCentral
 public import CFSG.LocalAnalysis.StandardType.SUInvolutionRank
 public import CFSG.ClassicalGroups.Unitary.PerpQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.StandardType.RCKC1
@@ -187,10 +188,10 @@ theorem rank_sub_one_of_unitary_linear_embedding
       rw [hAct, map_sub]
   have hNatM : Matrix.toLin' (mat SUσ m r - 1) = N := by
     ext x
-    simp [N, Matrix.toLin'_apply, natRep_apply, mat_apply]
+    simp [N, Matrix.toLin'_apply', natRep_apply, mat_apply]
   have hNatN : Matrix.toLin' (mat SUσ n (ι r) - 1) = N' := by
     ext x
-    simp [N', Matrix.toLin'_apply, natRep_apply, mat_apply]
+    simp [N', Matrix.toLin'_apply', natRep_apply, mat_apply]
   rw [Matrix.rank_eq_finrank_range_toLin _
     (Pi.basisFun SUF (Fin n)) (Pi.basisFun SUF (Fin n)), Matrix.toLin_eq_toLin', hNatN,
     Matrix.rank_eq_finrank_range_toLin _
@@ -258,7 +259,7 @@ theorem rank_sub_one_of_mem_suPair
         simp only [mul_one, mul_zero, zero_smul, zero_add, mul_inv_cancel₀ hσc, one_smul]
   have hNat : Matrix.toLin' (mat SUσ n r - 1) = N := by
     refine LinearMap.ext fun x => ?_
-    simp [N, Matrix.toLin'_apply, natRep_apply, mat_apply]
+    simp [N, Matrix.toLin'_apply', natRep_apply, mat_apply]
   rw [Matrix.rank_eq_finrank_range_toLin _
     (Pi.basisFun SUF (Fin n)) (Pi.basisFun SUF (Fin n)), Matrix.toLin_eq_toLin', hNat, hRange]
   have hlin : LinearIndependent SUF ![v, w] := by
@@ -331,7 +332,7 @@ theorem coreCommAt_subgroup_map_mulEquiv
         Subgroup.centralizer ({η ⟨r, hrK⟩} : Set U) := by
     have hinf : (J ⊓ Subgroup.centralizer ({r} : Set X)).subgroupOf K =
         (J.subgroupOf K) ⊓ ((Subgroup.centralizer ({r} : Set X)).subgroupOf K) := rfl
-    rw [hinf, CFSG.GroupTheory.centralizer_subgroupOf_singleton hrK,
+    rw [hinf, subgroupOf_centralizer_singleton hrK,
       Subgroup.map_inf _ _ η.toMonoidHom η.injective,
       CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv, Set.image_singleton]
     rfl

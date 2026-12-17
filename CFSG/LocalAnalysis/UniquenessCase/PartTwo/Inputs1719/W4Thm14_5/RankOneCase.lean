@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeAEqVInvolN
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
 import CFSG.Quasithin.Background.FFC4Res
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsRootModule
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -23,22 +24,6 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22 Subgroup
 open CFSG.Blueprint (LieModel)
 
 variable {W : Type} [CommGroup W]
-
-private theorem center_eq_bot_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hX : CFSG.Open.IsQuasisimple X) : center X = ⊥ := by
-  rcases (inferInstance : (center X).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hcomm : commutator X = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x).symm
-    obtain ⟨x, hx⟩ := exists_ne (1 : X)
-    have hxt : x ∈ commutator X := hX.1 ▸ Subgroup.mem_top x
-    rw [hcomm, Subgroup.mem_bot] at hxt
-    exact hx hxt
 
 private theorem isSimpleGroup_of_isL2_autSub [Finite W] {L : Subgroup (MulAut W)} {I : Subgroup W} {e j : ℕ}
     (hshape : IsL2 ↥L e ∨ IsSz ↥L e ∨ IsU3 ↥L e ∨ IsSU3 ↥L e) (hLI : L ≤ stabSub I)
@@ -52,7 +37,7 @@ private theorem isSimpleGroup_of_isL2_autSub [Finite W] {L : Subgroup (MulAut W)
     have hSU := isSU3_of_surjective_central h (resTo hLI) (resTo_surjective hLI)
       (ker_resTo_le_center hq hLI hne) (nontrivial_autSub hLI hne)
     have : IsSimpleGroup ↥(autSub L I) := uc22p22r_lieModel_isSimple_classical (Or.inl rfl) hj
-    have hZ := center_eq_bot_of_simple hSU.1
+    have hZ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSU.1
     let χ : ↥(autSub L I) ⧸ center ↥(autSub L I) ≃* ↥(autSub L I) :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
     exact not_isL2_of_isU3 (LieModel.of_mulEquiv χ hSU.2) hj
@@ -175,11 +160,11 @@ theorem rankOne_case
       · rw [hnk', hcI]
         exact binaryNaturalSL_of_autSub hLI hinj hBin
     ·
-      have hL2' : IsL2 ↥(autSub L I) (2 * k) := isL2_two_mul_of_isOmegaMinus_four (by omega) hΩ
+      have hL2' : IsL2 ↥(autSub L I) (2 * k) := KOB.isL2_of_isOmegaMinus_four (by omega) hΩ
       have hnk' : n = 2 * k := nParam_eq_of_isL2 hSz hqI hL2' hNI
       have hs := isSimpleGroup_of_isL2_autSub hshape hLI hq hne hL2'
       have hinj := faithful_of_isSimpleGroup hs hLI hne
-      have hΩL : IsOmegaMinus ↥L 4 k := IsOmegaMinus.of_mulEquiv (FFC.resEquiv hLI hinj).symm hΩ
+      have hΩL : IsOmegaMinus ↥L 4 k := s15_Three_isOmegaMinus_of_mulEquiv (FFC.resEquiv hLI hinj).symm hΩ
       have hNatI : NatOmegaMinus L I ⊥ 4 k := natOmegaMinus_of_autSub hLI hinj hNat
       rcases commV_eq_or_exists_two hW hO2 hirr hL hfixH hsum hI with hcI | ⟨J, hJ, hIJ, h2, h3⟩
       · right

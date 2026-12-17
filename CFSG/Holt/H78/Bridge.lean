@@ -111,7 +111,7 @@ theorem alternatingGroup_le_range_L [Fintype Ω] [DecidableEq Ω] (hO : jOddCore
 theorem fusionIsBenderGroup_L (hO : jOddCore G Ω = ⊥) {i : D.ι} (hM : IsNaturalSE (D.M i)) :
     CFSG.Open.fusionIsBenderGroup (D.L i) := by
   obtain ⟨q, e, hN⟩ := hM
-  exact CFSG.RankThree.PartTwo.Sec21.fusionIsBenderGroup_of_mulEquiv
+  exact QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv
     (Subgroup.topEquiv.trans (D.lEquiv hO i).symm) hN.fusionIsBenderGroup
 
 theorem exists_forall_eq_of_le_L (hO : jOddCore G Ω = ⊥) [Nontrivial Ω] {B : Subgroup G}
@@ -182,7 +182,7 @@ theorem jHull_eq_top_of_isSimpleGroup {t : X} (ht : t ∈ longInv X Ω) : jHull 
 theorem jOddCore_eq_bot_of_isSimpleGroup [Finite X] {t : X} (ht : t ∈ longInv X Ω) :
     jOddCore X Ω = ⊥ :=
   le_bot_iff.mp ((jOddCore_le_pPrimeCore (G := X) (Ω := Ω)).trans
-    (CFSG.RankThree.PartTwo.Sec21.pPrimeCore_two_eq_bot_of_simple ht.1).le)
+    (ComponentClassification.FooteLit.pPrimeCore_two_eq_bot_of_isSimpleGroup ht.1).le)
 
 theorem HoltData.isGoodZ_top_of_isSimpleGroup [Finite X] [Finite Ω] [Nontrivial Ω]
     (D : HoltData X Ω) (α : Ω) : IsGoodZ X Ω α ⊤ := by

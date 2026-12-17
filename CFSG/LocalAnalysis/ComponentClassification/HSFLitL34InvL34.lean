@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvL2
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Make
 public import Certificates.Certificate22803
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Real2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -18,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem card_T0_cent_r₄ :
     Nat.card {g // g ∈ T0 ∧ g * r₄ = r₄ * g} = 8 := by
-  have h := Certificates.certificate22803
+  have h := CertificateChecks.Batch22803.unitNormOK_0
   simp only [unitNormOK, Bool.and_eq_true, Nat.beq_eq] at h
   rw [card_subtype_eq_countP certParts.nodup mem_T0_iff (fun c hc => (exists_of_mem_t0L hc).imp
     fun g hg => hg.2) (fun g => g * r₄ = r₄ * g) (fun c => commC c r4c)
@@ -29,7 +32,7 @@ theorem exists_move
     {c : Equiv.Perm (Fin 42)} (hcW : c ∈ W) (hc2 : c * c = 1) (hcT : c ∉ T0)
     (hrcT : r₄ * c ∉ T0) :
     ∃ a ∈ T0, a * r₄ = r₄ * a ∧ a * c * a⁻¹ ≠ c ∧ a * c * a⁻¹ ≠ r₄ * c := by
-  have h := Certificates.certificate22803
+  have h := CertificateChecks.Batch22803.unitNormOK_0
   simp only [unitNormOK, Bool.and_eq_true] at h
   obtain ⟨hcr, hcTR⟩ := mem_inf.mp hcW
   have h1 := List.all_eq_true.mp h.2 (code c) ((mem_TR_iff_code c).mp hcTR)
@@ -81,22 +84,9 @@ theorem exists_sylow_l34 (hUC : L34UnitaryCentralizerFact) {K₁ S N : Subgroup 
     le_inf hSKP (inf_le_left.trans hSC)
   have hge : P ⊓ centralizer ({t} : Set G) ≤ S ⊓ K₁ := by
     refine le_inf (le_of_isSylowTwoIn hS (inf_le_right.trans hCN) (hP2.to_le inf_le_left)
-      fun s hs => mem_normalizer_inf' (hSP hs) (le_normalizer (hSC hs))) (inf_le_left.trans hP.1)
+      fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSP hs) (le_normalizer (hSC hs))) (inf_le_left.trans hP.1)
   have heq : S ⊓ K₁ = P ⊓ centralizer ({t} : Set G) := le_antisymm hle hge
   exact ⟨P, hP, hSP, hPZ, heq, heq ▸ h8, hQ8 hPZ⟩
-
-omit [Finite G] in
-theorem eq_one_of_two_of_odd {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hxQ : x ∈ Q)
-    (hx : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hxQ⟩
-  have h1 : orderOf x ∣ 2 ^ k := by
-    have := orderOf_dvd_of_pow_eq_one (congrArg Subtype.val hk)
-    simpa using this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · simpa using hj
-  · rw [hj] at hx
-    exact absurd hx (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, by omega⟩))
 
 theorem exists_inner_l34
     {K₁ : Subgroup G} (hperf : ⁅K₁, K₁⁆ = K₁)
@@ -142,7 +132,7 @@ theorem exists_inner_l34
       rw [e, map_mul, map_inv, h1, inv_mul_cancel]
     have hqK : (q : G)⁻¹ * q' ∈ K₁ := mul_mem (inv_mem (hQ₁K q.2)) (hQ₁K q'.2)
     have h3 := (AutL34.mem_coreActionKernel_iff hqK).mp h2
-    have h4 := eq_one_of_two_of_odd hQ₁2 (mul_mem (inv_mem q.2) q'.2)
+    have h4 := Quasithin.F53Push.eq_one_of_odd_of_mem hQ₁2 (mul_mem (inv_mem q.2) q'.2)
       (Odd.of_dvd_nat hZodd (Subgroup.orderOf_dvd_natCard _ h3))
     exact Subtype.ext (inv_mul_eq_one.mp h4)
   have hfs : Function.Surjective f :=
@@ -199,10 +189,6 @@ theorem exists_inner_l34
     rw [hconj, e4]
     congr 2
     exact congrArg ρ.φ (Subtype.ext h)
-
-theorem quaternion_involution_unique :
-    ∀ x y : QuaternionGroup 2, x * x = 1 → y * y = 1 → x ≠ 1 → y ≠ 1 → x = y := by
-  decide
 
 theorem exists_conj_l34 (hUCen : L34UnitaryCenterFact) {K₁ P : Subgroup G} {t : G}
     (hperf : ⁅K₁, K₁⁆ = K₁) (htype : IsL34Type (K₁ ⧸ Open.fusionZStar K₁))

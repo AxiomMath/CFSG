@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1349L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -51,7 +54,7 @@ theorem s134_solvable_Gz_data (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : 
     intro hbot
     have hzmem : z ∈ Gz := mem_centralizer_singleton_iff.mpr rfl
     have hle : zpowers z ≤ pCoreOf 2 Gz := by
-      refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+      refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
         (zpowers_le.mpr hzmem) ?_ ?_
       · refine (normal_subgroupOf_iff_le_normalizer (zpowers_le.mpr hzmem)).2 fun y hy => ?_
         refine Subgroup.centralizer_le_normalizer _ ?_
@@ -121,7 +124,7 @@ theorem s134_solvable_Gz_data (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : 
       rw [← pow_two]
       exact hred.2.2.1.2 v hv
     have hOI : pCoreOf 2 I ≤ centralizer (VZ T Gz : Set G) := by
-      refine (pCoreOf_le_pCoreOf hIGz hGzI).trans ?_
+      refine (S1549D.pCoreOf_le_pCoreOf_of_normalizes hIGz hGzI).trans ?_
       refine hred.2.2.2 _ (LieType.BorelTits.pCoreOf_le 2 Gz)
         (LieType.BorelTits.le_normalizer_pCoreOf 2 Gz) fun d hd => ?_
       obtain ⟨k, hk⟩ := LieType.BorelTits.pCoreOf_isPGroup 2 Gz ⟨d, hd⟩
@@ -242,7 +245,7 @@ theorem s134_solvable_Gz_data (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : 
       have hcomm := hi.2.1
       rw [hK2] at hcomm
       have hL2N : l2Of S ≤ normalizer (oTwoRes (I ⊔ T) : Set G) := by
-        refine le_normalizer_of_conj_mem' fun l hl k hk => ?_
+        refine CFSG.le_normalizer_of_conj fun l hl k hk => ?_
         have hlk : ⁅l, k⁆ ∈ ⁅oTwoRes (I ⊔ T), l2Of S⁆ := by
           rw [commutator_comm]
           exact commutator_mem_commutator hl hk

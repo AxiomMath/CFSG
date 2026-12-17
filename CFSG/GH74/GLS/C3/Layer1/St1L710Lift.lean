@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.GH74.GLS.TwoThin.Equivariance
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_lift_inner
     exact Subtype.ext hwy.symm
   have hfix : A ⟨y, hyK⟩ κ = κ := by
     apply hinj
-    have h1 := IVK.Proofs2.mul_conj_mul_inv (A ⟨y, hyK⟩) κ
+    have h1 := mul_conj_mul_inv (A ⟨y, hyK⟩) κ
     have h2 : MulAut.conj κ = A ⟨w, hwK⟩ := hκ
     rw [← h1, h2, hcomm]
     group
@@ -60,7 +61,7 @@ theorem exists_lift_inner
   have hσm : σ m = m⁻¹ := by
     rw [hmdef, map_mul, map_inv, hσσ, mul_inv_rev, inv_inv]
   have hmodd : Odd (orderOf m) :=
-    Odd.of_dvd_nat (TwoThin.odd_card_pPrimeCore ↥K) (Subgroup.orderOf_dvd_natCard _ hm)
+    Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K) (Subgroup.orderOf_dvd_natCard _ hm)
   obtain ⟨s, hs⟩ := hmodd
   have hmpow : m ^ (2 * s + 1) = 1 := hs ▸ pow_orderOf_eq_one m
   set k : ↥K := k₀ * m ^ (s + 1) with hkdef

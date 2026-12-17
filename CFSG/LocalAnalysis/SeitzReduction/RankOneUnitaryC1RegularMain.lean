@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1RegularTorus
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Level1
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Move
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1RegularBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -46,7 +48,7 @@ theorem exists_conj_t_of_ne_three (h : U3Start G L f t T)
   have hWR₁ : W ≤ R₁ := sup_le (le_szR_mid _ _ _) (zpowers_le.mpr (mem_szR_right _ _ _))
   have hR₁C : R₁ ≤ centralizer (A₁ : Set G) := hR.szR_le_centralizer_szA₁
   have hA₁W : A₁ ≤ W := hR.le.trans le_sup_left
-  have htW : t ∈ W := mem_sup_right (mem_zpowers t)
+  have htW : t ∈ W := Subgroup.mem_sup_right (mem_zpowers t)
   have htH : t ∉ szT₁ L T ⊔ R₂ := h.t_not_mem_sup_of_card_sylow hS2 hR
   have hcA : ∀ a ∈ A₁, ∀ x ∈ W, a * x = x * a := fun a ha x hx =>
     mem_centralizer_iff.mp (hR₁C (hWR₁ hx)) a ha
@@ -66,7 +68,7 @@ theorem exists_conj_t_of_ne_three (h : U3Start G L f t T)
     rw [hWdef, coe_mul_of_right_le_normalizer_left R₂ (zpowers t)
       (zpowers_le.mpr hR.t_mem_normalizer)] at hx'
     obtain ⟨r, hr, z, hz, rfl⟩ := Set.mem_mul.mp hx'
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with rfl | rfl
+    rcases mem_zpowers_of_sq hR.t_sq hz with rfl | rfl
     · exact ⟨r, hr, Or.inl (mul_one r)⟩
     · exact ⟨r, hr, Or.inr rfl⟩
   have hsqW : ∀ x ∈ W, x ^ 2 ∈ A₁ := by
@@ -107,13 +109,13 @@ theorem exists_conj_t_of_ne_three (h : U3Start G L f t T)
     rw [inf_of_le_left hR.le, hA₁card, hR.card] at h1
     have h2 : A₁.relIndex R₂ * 2 ^ f = 2 ^ f * 2 ^ f := by rw [h1]; ring
     exact Nat.eq_of_mul_eq_mul_right (by positivity) h2
-  have ht'U : t' ∉ U := fun h1 => htH (mem_sup_right ((memU _).mp h1))
+  have ht'U : t' ∉ U := fun h1 => htH (Subgroup.mem_sup_right ((memU _).mp h1))
   have hUt : IsCompl U (zpowers t') := by
     refine ⟨?_, ?_⟩
     · rw [disjoint_iff, eq_bot_iff]
       intro x hx
       obtain ⟨hxU, hxt⟩ := mem_inf.mp hx
-      rcases mem_zpowers_involution_eq_one_or_eq (hV t') hxt with rfl | rfl
+      rcases mem_zpowers_of_sq (hV t') hxt with rfl | rfl
       · exact one_mem _
       · exact absurd hxU ht'U
     · rw [codisjoint_iff, eq_top_iff]
@@ -122,7 +124,7 @@ theorem exists_conj_t_of_ne_three (h : U3Start G L f t T)
       obtain ⟨r, hr, hx | hx⟩ := hWdec x x.2
       · have : x = ⟨r, le_sup_left (a := R₂) hr⟩ := Subtype.ext hx
         rw [this]
-        exact mem_sup_left ((memU _).mpr hr)
+        exact Subgroup.mem_sup_left ((memU _).mpr hr)
       · have : x = ⟨r, le_sup_left (a := R₂) hr⟩ * ⟨t, htW⟩ := Subtype.ext hx
         rw [this, QuotientGroup.mk_mul]
         exact mul_mem_sup ((memU _).mpr hr) (mem_zpowers t')

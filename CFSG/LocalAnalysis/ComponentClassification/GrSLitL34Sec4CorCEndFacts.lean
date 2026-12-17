@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCHeAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -10,15 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem le_normalizer_inf {S A B : Subgroup X} (hA : S ≤ normalizer (A : Set X))
-    (hB : S ≤ normalizer (B : Set X)) : S ≤ normalizer ((A ⊓ B : Subgroup X) : Set X) :=
-  fun s hs => mem_normalizer_iff.mpr fun y => by
-    have h1 := mem_normalizer_iff.mp (hA hs) y
-    have h2 := mem_normalizer_iff.mp (hB hs) y
-    simp only [mem_inf] at h1 h2 ⊢
-    rw [h1, h2]
 
 theorem eq_one_of_mem_oddIn {J : Subgroup X} {x : X} (hx : x ∈ (pPrimeCore 2 J).map J.subtype)
     {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
@@ -49,7 +44,7 @@ theorem le_coreActionKernel_of_component_ne {C K K' : Subgroup X} (hKC : K ≤ C
   have hO := UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hKC hK.choose_spec.2.1
   intro x hx
   have hxN : x ∈ normalizer (K : Set X) :=
-    mem_normalizer_of_subgroupOf hKC (g := ⟨x, hK'C hx⟩)
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hKC (y := ⟨x, hK'C hx⟩)
       (hN (show (⟨x, hK'C hx⟩ : ↥C) ∈ K'.subgroupOf C from hx))
   refine mem_coreActionKernel.mpr ⟨hxN, fun k hk => ?_⟩
   have h1 : k⁻¹ * x⁻¹ * k * x ∈ ⁅K, K'⁆ := by
@@ -62,17 +57,6 @@ theorem le_coreActionKernel_of_component_ne {C K K' : Subgroup X} (hKC : K ≤ C
     exact mul_mem (inv_mem hk) this
   rw [hO]
   exact mem_inf.mpr ⟨h3, hc h1⟩
-
-omit [Finite X] in
-theorem card_inf_centralizer_eq (D : Subgroup X) :
-    Nat.card ↥(D ⊓ centralizer (D : Set X)) = Nat.card (center ↥D) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨⟨x, (mem_inf.mp x.2).1⟩, mem_center_iff.mpr fun d => Subtype.ext
-        (mem_centralizer_iff.mp (mem_inf.mp x.2).2 d d.2)⟩
-      invFun := fun z => ⟨z.1, mem_inf.mpr ⟨z.1.2, mem_centralizer_iff.mpr fun d hd =>
-        congrArg Subtype.val (mem_center_iff.mp z.2 ⟨d, hd⟩)⟩⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 namespace Config
 
@@ -168,9 +152,9 @@ theorem card_inf (h : Config a J E) {S : Subgroup X}
   set ψ : ↥(S ⊓ J) ≃* DihedralGroup (2 ^ m) :=
     ((MonoidHom.ofInjective hg).trans (MulEquiv.subgroupCongr hrange)).trans eD with hψ
   have hT'8 : Nat.card ↥(T' : Subgroup (alternatingGroup (Fin 7))) = 8 := by
-    rw [Sylow.card_eq_multiplicity, GSThmB.card_alternatingGroup_seven,
+    rw [Sylow.card_eq_multiplicity, card_alt7,
       show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by norm_num)]
   have hDm : Nat.card ↥(S ⊓ J) = 2 * 2 ^ m := by
     rw [Nat.card_congr ψ.toEquiv, DihedralGroup.nat_card]
@@ -185,7 +169,7 @@ theorem card_inf (h : Config a J E) {S : Subgroup X}
       Nat.card_zpowers]
     exact orderOf_eq_prime (by decide) (by decide)
   refine ⟨by rw [hDm]; norm_num, ?_⟩
-  rw [card_inf_centralizer_eq, Nat.card_congr (Subgroup.centerCongr ψ).toEquiv, hcen]
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer, Nat.card_congr (Subgroup.centerCongr ψ).toEquiv, hcen]
 
 theorem card_le_sixteen (h : Config a J E) {S : Subgroup X} (hS2 : IsPGroup 2 S)
     (hSN : S ≤ normalizer (J : Set X)) :

@@ -11,6 +11,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ConjugateRep
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

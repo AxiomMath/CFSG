@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2F4Data
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -69,12 +70,12 @@ theorem rootCharStabilizer_pairDiagF4_le_partner (hk : (-1 : kˣ) ≠ 1)
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaF4 (w • Pi.single j 1) = iform (w⁻¹ • thetaF4) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaF4 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaF4 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaF4 = thetaF4 := sub_eq_zero.1 hX0
@@ -84,11 +85,11 @@ theorem rootCharStabilizer_pairDiagF4_le_partner (hk : (-1 : kˣ) ≠ 1)
     set ρ := w⁻¹ • δ with hρdef
     have hρroot : IsRoot .F4 ρ := IsRoot.smul hδr w⁻¹
     have hρρ : iform ρ ρ = 4 := by
-      rw [hρdef, iform_smul_smul, hl]
+      rw [hρdef, CFSG.LieType.Chevalley.iform_smul, hl]
     have hdiv : ∀ j, (4 : ℤ) ∣ iform (ρ - δ) (Pi.single j 1) := by
       intro j
       have h2 : iform δ (w • Pi.single j 1) = iform ρ (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
       rw [iform_sub_left, ← h2]
       exact (hbasis j).2
     obtain ⟨Y, hY, hY4⟩ := exists_eq_two_smul_F4 _ hdiv
@@ -128,7 +129,7 @@ theorem rootCharStabilizer_pairDiagF4_le_partner (hk : (-1 : kˣ) ≠ 1)
     · exfalso
       have h1 : iform thetaF4 (w • δ) = iform thetaF4 δ := by
         conv_lhs => rw [← hwθ]
-        exact iform_smul_smul w thetaF4 δ
+        exact CFSG.LieType.Chevalley.iform_smul w thetaF4 δ
       rw [h, show (-δ : Fin (Tag.rank .F4) → ℤ) = (-1 : ℤ) • δ by simp, iform_smul_right] at h1
       omega
   exact mem_kernelReflectionGroup_of_fixes_F4 hδr hl hwδ hwθ

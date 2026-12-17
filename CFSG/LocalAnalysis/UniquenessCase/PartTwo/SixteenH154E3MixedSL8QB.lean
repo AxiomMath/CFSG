@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23CoreA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3TenBlocksA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -67,12 +68,12 @@ theorem s16h_sl28_zz_cent_eq_normalizer
   have hLbmap : Lb.map (MulAut.conj φ).toMonoidHom = Lx :=
     (s15_Infra_barSub_conjSubgroup ⊥ V hV hxst L).symm
   have hZtImg : Zt = imgTil ⊥ V hV (wSub ⊥ V hV L ⊓ centralizer (L : Set G)) := by
-    rw [s16h_wSub_inf_centralizer_eq_preTil D h, imgTil_preTil]
+    rw [s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h, imgTil_preTil]
   have hZtMap : Zt.map φ.toMonoidHom = Zxt := by
     show (commSub ⊤ Lb ⊓ fixV Lb).map φ.toMonoidHom = commSub ⊤ Lx ⊓ fixV Lx
     rw [Subgroup.map_inf (commSub ⊤ Lb) (fixV Lb) φ.toMonoidHom φ.injective,
       ← s15_Infra_commSub_top_map_conj Lb φ,
-      ← s16t_blk_fixV_map_conj Lb φ, hLbmap]
+      ← H13.fixV_conj627 Lb φ, hLbmap]
   have hZV : wSub ⊥ V hV L ⊓ centralizer (L : Set G) ≤ V :=
     inf_le_left.trans (preTil_le ⊥ V hV (wTil ⊥ V hV L))
   have hZVx : conjSubgroup (wSub ⊥ V hV L ⊓ centralizer (L : Set G)) x ≤ V := by
@@ -88,7 +89,7 @@ theorem s16h_sl28_zz_cent_eq_normalizer
         (conjSubgroup (wSub ⊥ V hV L ⊓ centralizer (L : Set G)) x) = Zxt
       rw [s15_Infra_imgTil_conjSubgroup ⊥ V
           (wSub ⊥ V hV L ⊓ centralizer (L : Set G)) hV hxst,
-        s16h_wSub_inf_centralizer_eq_preTil D h, imgTil_preTil]
+        s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h, imgTil_preTil]
       exact hZtMap
   have hZtleUt : Zt ≤ Ut := by
     rw [hUt]; exact le_sup_left
@@ -98,7 +99,7 @@ theorem s16h_sl28_zz_cent_eq_normalizer
       rw [s15_Infra_wSub_conjSubgroup ⊥ V L hV hxst]
       exact hZ0
     have h := congrArg (imgTil ⊥ V hV) hpre
-    rwa [s16h_imgTil_preTil_inf, s16h_imgTil_bot] at h
+    rwa [s16h_imgTil_preTil_inf, TwelveSeventeen.imgTil_bot] at h
   have hLbZt : Lb ≤ centSub Zt := fun g hg u hu => mem_fixV.1 hu.2 g hg
   have hLbWxt : Lb ≤ centSub Wxt :=
     fun g hg => c23_fix_wTil_conj h.hyp151 hV hxM hxn g hg
@@ -106,10 +107,10 @@ theorem s16h_sl28_zz_cent_eq_normalizer
   have hLxWt : Lx ≤ centSub Wt :=
     fun g hg => c23_fix_wTil_of_nBar h.hyp151 hV hxM hxn g hg
   have hLbUt : Lb ≤ centSub Ut := by
-    rw [hUt, s16h_centSub_sup_eq]
+    rw [hUt, s16h_centSub_sup]
     exact le_inf hLbZt (hLbWxt.trans fun g hg u hu => hg u hu.1)
   have hLxUt : Lx ≤ centSub Ut := by
-    rw [hUt, s16h_centSub_sup_eq]
+    rw [hUt, s16h_centSub_sup]
     exact le_inf (hLxWt.trans fun g hg u hu => hg u hu.1) hLxZxt
   have hNle : T ⊓ Subgroup.normalizer (Lb : Set (MulAut W)) ≤ centSub Ut := by
     obtain ⟨TA, TB, -, -, hTAsy, hTBsy, hshapeeq⟩ :=
@@ -131,7 +132,7 @@ theorem s16h_sl28_zz_cent_eq_normalizer
         show (commSub ⊤ Lb ⊓ fixV Lb).map s.toMonoidHom = commSub ⊤ Lx ⊓ fixV Lx
         rw [Subgroup.map_inf (commSub ⊤ Lb) (fixV Lb) s.toMonoidHom s.injective,
           ← s15_Infra_commSub_top_map_conj Lb s,
-          ← s16t_blk_fixV_map_conj Lb s, h1, ← hLconj]
+          ← H13.fixV_conj627 Lb s, h1, ← hLconj]
       have hZfix : Zt.map s.toMonoidHom = Zt := by
         apply le_antisymm
         · rintro _ ⟨z, hz, rfl⟩

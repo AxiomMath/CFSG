@@ -29,23 +29,6 @@ theorem pPrimeCore_eq_bot_of_quasisimple [Finite Q] (hQ : IsQuasisimple Q)
         exact dvd_pow_self 2 hk0.ne'
       exact absurd (Nat.Coprime.eq_one_of_dvd hc h2) (by norm_num)
 
-theorem fusionZStar_eq_center_of_pPrimeCore_eq_bot (hO : pPrimeCore 2 Q = ⊥) :
-    Open.fusionZStar Q = center Q := by
-  have hF : Open.fusionOddCore Q = ⊥ := sSup_eq_bot.2 fun N hN =>
-    (pPrimeCore_eq_bot_iff.1 hO) N hN.1 (Nat.coprime_two_left.2 hN.2)
-  ext x
-  simp only [Open.fusionZStar, Subgroup.mem_comap, Subgroup.mem_center_iff]
-  constructor
-  · intro h m
-    have h1 := h (QuotientGroup.mk' _ m)
-    rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq] at h1
-    rw [hF, Subgroup.mem_bot, inv_mul_eq_one] at h1
-    exact h1
-  · intro h y
-    obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective _ y
-    rw [← map_mul, ← map_mul, h m]
-
 theorem isTwoQuasisimple_of_quasisimple [Finite Q] (hQ : IsQuasisimple Q)
     (hZ : IsPGroup 2 (center Q)) {x : Q} (hx : orderOf x = 2) : IsTwoQuasisimple Q := by
   have hO := pPrimeCore_eq_bot_of_quasisimple hQ hZ hx

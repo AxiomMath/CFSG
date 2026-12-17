@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK3Aux5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,12 +14,6 @@ open Subgroup QuadraticMap
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-theorem ff_odd_orderOf_of_pow_three {G : Type} [Group G] {g : G} (h : g ^ 3 = 1) :
-    Odd (orderOf g) := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h) with h1 | h3
-  · rw [h1]; exact odd_one
-  · rw [h3]; decide
 
 theorem ff_mem_twoPrimeRes_of_invol {G : Type} [Group G] {R : Subgroup G} {w : G}
     (hw : w ∈ R) (hw2 : w * w = 1) : w ∈ twoPrimeRes R := by

@@ -273,3 +273,26 @@ variable {V : Type*}
 end GraphNotions
 
 end CFSG.GH74.BNPair
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local
+open Subgroup
+open CFSG
+open CFSG.GH74.BNPair
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] {A : Subgroup G}
+
+public theorem _root_.CFSG.GH74.GLS.Stage4.Rest.card_conjBy' (g : G) (A : Subgroup G) : Nat.card ↥(conjBy g A) = Nat.card ↥A :=
+  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
+
+end CFSG.GH74.GLS.SP.Local
+
+namespace CFSG.GH74.BNPair
+
+public theorem intList_nodup (i j : ℤ) : (intList i j).Nodup := by
+  refine List.Nodup.map (fun a b h => ?_) List.nodup_range
+  have : (a : ℤ) = b := by simpa using h
+  exact_mod_cast this
+
+end CFSG.GH74.BNPair

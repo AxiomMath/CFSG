@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SQA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,11 +37,6 @@ theorem mul_injective_of_inf_eq_bot {P K K' : Subgroup D} (hK : K ≤ P) (hK' : 
   subst h5
   rfl
 
-theorem card_mul_le_of_inf_eq_bot [Finite D] {P K K' : Subgroup D} (hK : K ≤ P) (hK' : K' ≤ P)
-    (hint : K ⊓ K' = ⊥) : Nat.card K * Nat.card K' ≤ Nat.card P := by
-  have := Nat.card_le_card_of_injective _ (mul_injective_of_inf_eq_bot hK hK' hint)
-  rwa [Nat.card_prod] at this
-
 theorem exists_mul_of_card_le [Finite D] {P K K' : Subgroup D} (hK : K ≤ P) (hK' : K' ≤ P)
     (hint : K ⊓ K' = ⊥) (hcard : Nat.card P ≤ Nat.card K * Nat.card K') {r : D} (hr : r ∈ P) :
     ∃ k ∈ K, ∃ k' ∈ K', r = k * k' := by
@@ -65,8 +62,8 @@ theorem Hyp2.exists_y : ∃ y ∈ A, y ∉ A ⊓ B := by
 theorem Hyp2.card_kerK_sq_le {y : D} (hyA : y ∈ A) (hyT : y ∉ A ⊓ B) :
     Nat.card ↥(kerK B V) * Nat.card ↥(kerK B V) ≤ Nat.card ↥(pCoreOf 2 A) := by
   have hint := h.K_inf_conj_eq_bot hyA hyT
-  have h1 := card_mul_le_of_inf_eq_bot h.K_le_QA (h.conjSub_K_le_QA hyA) hint
-  rwa [card_conjSub] at h1
+  have h1 := card_mul_le_card_of_inf_eq_bot h.K_le_QA (h.conjSub_K_le_QA hyA) hint
+  rwa [Loc442Q.card_conjSub_eq] at h1
 
 theorem Hyp2.card_kerK_le_eight : Nat.card ↥(kerK B V) ≤ 8 := by
   obtain ⟨y, hyA, hyT⟩ := h.exists_y
@@ -91,9 +88,9 @@ theorem Hyp2.card_kerK_ne_eight : Nat.card ↥(kerK B V) ≠ 8 := by
     h.QA_le_normalizer_K
   have hQK' : pCoreOf 2 A ≤ Subgroup.normalizer ((conjSub y (kerK B V) : Subgroup D) : Set D) :=
     h.QA_le_normalizer_conjSub_K hyA
-  have hcardK' : Nat.card ↥(conjSub y (kerK B V)) = 8 := by rw [card_conjSub]; exact h8
+  have hcardK' : Nat.card ↥(conjSub y (kerK B V)) = 8 := by rw [Loc442Q.card_conjSub_eq]; exact h8
   have hmul : 8 * 8 ≤ Nat.card ↥(pCoreOf 2 A) := by
-    have := card_mul_le_of_inf_eq_bot hKQ hK'Q hint
+    have := card_mul_le_card_of_inf_eq_bot hKQ hK'Q hint
     rwa [h8, hcardK'] at this
   have hT1 := h.card_T_QA
   have hT2 := h.card_T_QB
@@ -180,7 +177,7 @@ theorem Hyp2.card_kerK_ne_eight : Nat.card ↥(kerK B V) ≠ 8 := by
   have hz'2 : (y * z * y⁻¹) * (y * z * y⁻¹) = 1 := by
     calc (y * z * y⁻¹) * (y * z * y⁻¹) = y * (z * z) * y⁻¹ := by group
       _ = 1 := by rw [h.z_mul_z]; group
-  have hc2 := card_zpowers_le_two' hz'2
+  have hc2 := card_zpowers_le_two hz'2
   have hRcard := Subgroup.card_le_of_le hRle
   have hT3 := h.card_T_R
   rw [h8] at hc1

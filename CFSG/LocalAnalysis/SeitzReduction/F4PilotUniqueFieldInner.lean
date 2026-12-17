@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassRepsPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
 public import CFSG.LieType.Chevalley.ExceptionalSmallRankSchreier
 public import CFSG.LieType.Chevalley.DiagramFixedModelSchreier
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -222,10 +224,10 @@ theorem not_exists_inner_F4_field (hset : StandardSetting G L) {f : ℕ} {K : Ty
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) {M : Subgroup G} {K₂ : Type}
     [Field K₂] (hK₂ : Nat.card K₂ = 2 ^ (2 * f)) (eM : M ≃* adjointGroup .F4 K₂) :
     ¬ ∃ m ∈ M, ∀ x ∈ M, t * x * t⁻¹ = m * x * m⁻¹ := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₂
-  have := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have hf : 1 ≤ f := one_le_of_natCard_eq_two_pow hK
   have hOut : Group.IsSolvable (Outer L) :=
     ⟨⟨5, derivedSeries_outer_eq_bot_of_mulEquiv e

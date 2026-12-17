@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS5D1Basic
+import CFSG.Shared.ClassicalInvolution.Phan.PhanS4Std
 
 public section
 
@@ -15,9 +16,6 @@ theorem bf_tauV_left (x y : Vec K) : bf M (tauV M x) y = M.τ (her M x y) := by
   rwa [tauV_tauV] at this
 
 theorem bf_tauV_right (x y : Vec K) : bf M x (tauV M y) = her M x y := rfl
-
-theorem bf_zero_left (y : Vec K) : bf M 0 y = 0 := by
-  simpa using bf_smul_left M 0 0 y
 
 theorem bf_sum_left {ι : Type} [Fintype ι] (g : ι → K) (u : ι → Vec K) (z : Vec K) :
     bf M (∑ i, g i • u i) z = ∑ i, g i * bf M (u i) z := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecE9W
 public import CFSG.Quasithin.Vol2.Ch10SecE9ZK
 public import CFSG.Quasithin.Vol2.Ch10SecE9ZN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,7 +57,7 @@ theorem card_sup_fixV_autI {Z K U : Subgroup G} (hZ : IsElemAbelian 2 Z)
     rw [Subgroup.mem_inf, mem_fixV_autI_iff hZ hK, Subgroup.mem_comap, Subgroup.mem_comap,
       Subgroup.mem_inf]
     exact ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
-  have key := card_sup_mul_card_inf (U.comap (valZ hZ)) (fixV (autI hZ K))
+  have key := card_sup_mul_inf (U.comap (valZ hZ)) (fixV (autI hZ K))
   rw [hinf, card_comap_valZ hZ hUZ,
     card_comap_valZ hZ (U := Subgroup.centralizer (K : Set G) ⊓ U) (inf_le_right.trans hUZ),
     hcard] at key
@@ -75,7 +76,7 @@ theorem ptCond_conjugate {T L I P : Subgroup G} {t : G} (hpt : PtCond T L I P)
       x * v * x⁻¹ * v⁻¹ ∈ Subgroup.centralizer (fsuL0 T L : Set G) := by
   unfold PtCond at hpt
   intro x hx v hv hvS
-  rw [SecA.mem_conjugate_iff] at hv
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv
   have hx₁ := (Subgroup.mem_normalizer_iff.mp htO x).mp hx
   have key := hpt _ hx₁ _ hv fun s hs => by
     have hs' := (Subgroup.mem_normalizer_iff.mp htT s).mp hs

@@ -32,7 +32,7 @@ theorem exists_cfg1620_of_fields (h1 : W16One G) (h15 : W16Fifteen G) (h16 : W16
     ∃ (R H : Subgroup G) (g : G) (B : Subgroup G), Cfg1620 M V₀ V U S R H g B := by
   obtain ⟨R, hR, hSR⟩ := exists_isSylowIn_ge 2 h.S_le_cTilde h.sylow.isPGroup
   obtain ⟨H, hHQ, hHmin⟩ := exists_minimal_fam16Q (h16 hS h hR hSR)
-  obtain ⟨g, hgmem, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hHQ.2.1
+  obtain ⟨g, hgmem, hgM⟩ := not_le_iff_exists_mem_notMem.1 hHQ.2.1
   have hgH : g ∈ H := hgmem.1
   have hgC : g ∈ centralizer (U : Set G) := hgmem.2
   have hV₀gS : conjSubgroup V₀ g ≤ S :=
@@ -63,9 +63,9 @@ theorem false_of_inf_pCoreOf (c : Cfg1620 M V₀ V U S R H g B)
   have hxC : (x : G) ∈ F11.CTilde M V₀ V := c.sylow.le (c.B_le hxB)
   have hxV : (x : G) ∈ normalizer (V : Set G) := by
     rw [c.cex.hyp.h6.normalizer_eq]
-    exact cTilde_le_M M V₀ V hxC
+    exact UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hxC
   have hxU : (x : G) ∈ normalizer (U : Set G) := by
-    have := mem_normalizer_inf_centralizer_wc16 hxV hxN
+    have := mem_N_CLE hxV hxN
     rwa [c.centralizer_L] at this
   have hxcU := c.cex.mem_centralizer_of_mem_normalizer hxC hxU
   have hx1' : (x : G) ≠ 1 := fun e => hx1 (Subtype.ext e)

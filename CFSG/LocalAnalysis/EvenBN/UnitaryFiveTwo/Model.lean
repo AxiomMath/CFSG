@@ -735,9 +735,9 @@ theorem nf_injective : Function.Injective fun p : X₁sub × X₂sub × X₃sub 
 
 @[expose] noncomputable def nfMap (p : X₁sub × X₂sub × X₃sub × X₄sub) : Ssub :=
   ⟨p.1 * p.2.1 * p.2.2.1 * p.2.2.2,
-    mul_mem (mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_sup_left p.1.2)))
-      (mem_sup_left (mem_sup_left (mem_sup_right p.2.1.2))))
-      (mem_sup_left (mem_sup_right p.2.2.1.2))) (mem_sup_right p.2.2.2.2)⟩
+    mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left p.1.2)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right p.2.1.2))))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right p.2.2.1.2))) (Subgroup.mem_sup_right p.2.2.2.2)⟩
 
 theorem nfMap_injective : Function.Injective nfMap := fun _ _ h =>
   nf_injective (congrArg Subtype.val h)
@@ -951,12 +951,12 @@ theorem mem_A₂sub {g : SU52} : g ∈ A₂sub ↔ g ∈ Ssub ∧ mat g 1 0 = 0 
       rw [A₂sub]
       refine sup_le (sup_le ?_ ?_) ?_ <;> intro x hx
       · obtain ⟨a, b, hx⟩ := mem_X₁sub.1 hx
-        exact ⟨mem_sup_left (mem_sup_left (mem_sup_left (mem_X₁sub.2 ⟨a, b, hx⟩))),
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_X₁sub.2 ⟨a, b, hx⟩))),
           by rw [hx]; rfl⟩
       · obtain ⟨a, hx⟩ := mem_X₃sub.1 hx
-        exact ⟨mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a, hx⟩)), by rw [hx]; rfl⟩
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a, hx⟩)), by rw [hx]; rfl⟩
       · obtain ⟨a, b, hx⟩ := mem_X₄sub.1 hx
-        exact ⟨mem_sup_right (mem_X₄sub.2 ⟨a, b, hx⟩), by rw [hx]; rfl⟩
+        exact ⟨Subgroup.mem_sup_right (mem_X₄sub.2 ⟨a, b, hx⟩), by rw [hx]; rfl⟩
     exact hle hg
   · rintro ⟨hg, h0⟩
     obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, k₂, -, -, -⟩ :=
@@ -964,9 +964,9 @@ theorem mem_A₂sub {g : SU52} : g ∈ A₂sub ↔ g ∈ Ssub ∧ mat g 1 0 = 0 
     rw [h0] at k₂
     rw [← k₂] at e₂
     rw [eq_one_of_x₂ e₂, mul_one]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_X₁sub.2 ⟨a₁, b₁, e₁⟩)))
-      (mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
-      (mem_sup_right (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_X₁sub.2 ⟨a₁, b₁, e₁⟩)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
+      (Subgroup.mem_sup_right (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
 
 theorem mem_A₁sub {g : SU52} : g ∈ A₁sub ↔ g ∈ Ssub ∧ mat g 2 1 = 0 ∧ mat g 3 1 = 0 := by
   constructor
@@ -975,13 +975,13 @@ theorem mem_A₁sub {g : SU52} : g ∈ A₁sub ↔ g ∈ Ssub ∧ mat g 2 1 = 0 
       rw [A₁sub]
       refine sup_le (sup_le ?_ ?_) ?_ <;> intro x hx
       · obtain ⟨a, hx⟩ := mem_X₂sub.1 hx
-        exact ⟨mem_sup_left (mem_sup_left (mem_sup_right (mem_X₂sub.2 ⟨a, hx⟩))),
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₂sub.2 ⟨a, hx⟩))),
           by rw [hx]; rfl, by rw [hx]; rfl⟩
       · obtain ⟨a, hx⟩ := mem_X₃sub.1 hx
-        exact ⟨mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a, hx⟩)), by rw [hx]; rfl,
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a, hx⟩)), by rw [hx]; rfl,
           by rw [hx]; rfl⟩
       · obtain ⟨a, b, hx⟩ := mem_X₄sub.1 hx
-        exact ⟨mem_sup_right (mem_X₄sub.2 ⟨a, b, hx⟩), by rw [hx]; rfl, by rw [hx]; rfl⟩
+        exact ⟨Subgroup.mem_sup_right (mem_X₄sub.2 ⟨a, b, hx⟩), by rw [hx]; rfl, by rw [hx]; rfl⟩
     exact hle hg
   · rintro ⟨hg, h0, h1⟩
     obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, -, k₁, l₁, -⟩ :=
@@ -990,9 +990,9 @@ theorem mem_A₁sub {g : SU52} : g ∈ A₁sub ↔ g ∈ Ssub ∧ mat g 2 1 = 0 
     rw [h1] at l₁
     rw [← k₁, ← l₁] at e₁
     rw [eq_one_of_x₁ e₁, one_mul]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_X₂sub.2 ⟨a₂, e₂⟩)))
-      (mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
-      (mem_sup_right (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_X₂sub.2 ⟨a₂, e₂⟩)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
+      (Subgroup.mem_sup_right (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
 
 theorem mem_Fsub {g : SU52} :
     g ∈ Fsub ↔ g ∈ Ssub ∧ mat g 2 1 = 0 ∧ mat g 1 0 = 0 ∧ mat g 2 0 = 0 := by
@@ -1003,14 +1003,14 @@ theorem mem_Fsub {g : SU52} :
       refine sup_le (sup_le ?_ ?_) ?_ <;> intro x hx
       · obtain ⟨a, b, ha, hx'⟩ := mem_x₁Sub.1 hx
         subst ha
-        exact ⟨mem_sup_left (mem_sup_left (mem_sup_left (ZX₁sub_le_X₁sub hx))),
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (ZX₁sub_le_X₁sub hx))),
           by rw [hx']; rfl, by rw [hx']; rfl, by rw [hx']; rfl⟩
       · obtain ⟨a, hx'⟩ := mem_X₃sub.1 hx
-        exact ⟨mem_sup_left (mem_sup_right hx), by rw [hx']; rfl, by rw [hx']; rfl,
+        exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hx), by rw [hx']; rfl, by rw [hx']; rfl,
           by rw [hx']; rfl⟩
       · obtain ⟨a, b, ha, hx'⟩ := mem_x₄Sub.1 hx
         subst ha
-        exact ⟨mem_sup_right (ZX₄sub_le_X₄sub hx), by rw [hx']; rfl, by rw [hx']; rfl,
+        exact ⟨Subgroup.mem_sup_right (ZX₄sub_le_X₄sub hx), by rw [hx']; rfl, by rw [hx']; rfl,
           by rw [hx']; rfl⟩
     exact hle hg
   · rintro ⟨hg, h0, h1, h2⟩
@@ -1023,16 +1023,16 @@ theorem mem_Fsub {g : SU52} :
     rw [← k₁] at e₁
     rw [← k₄] at e₄
     rw [eq_one_of_x₂ e₂, mul_one]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩)))
-      (mem_sup_left (mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
-      (mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, e₄⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_X₃sub.2 ⟨a₃, e₃⟩))))
+      (Subgroup.mem_sup_right (mem_x₄Sub.2 ⟨0, b₄, rfl, e₄⟩))
 
 theorem card_A₂sub : Nat.card A₂sub = 2 ^ 8 := by
   have h := card_of_nf (H := A₂sub) (Y₂ := ⊥) le_rfl bot_le le_rfl le_rfl
     (fun y₁ hy₁ y₂ hy₂ y₃ hy₃ y₄ hy₄ => by
       rw [Subgroup.mem_bot.1 hy₂, mul_one]
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hy₁))
-        (mem_sup_left (mem_sup_right hy₃))) (mem_sup_right hy₄))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy₁))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₃))) (Subgroup.mem_sup_right hy₄))
     (fun g hg => by
       obtain ⟨hgS, h0⟩ := mem_A₂sub.1 hg
       obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, k₂, -, -, -⟩ :=
@@ -1048,8 +1048,8 @@ theorem card_A₁sub : Nat.card A₁sub = 2 ^ 7 := by
   have h := card_of_nf (H := A₁sub) (Y₁ := ⊥) bot_le le_rfl le_rfl le_rfl
     (fun y₁ hy₁ y₂ hy₂ y₃ hy₃ y₄ hy₄ => by
       rw [Subgroup.mem_bot.1 hy₁, one_mul]
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hy₂))
-        (mem_sup_left (mem_sup_right hy₃))) (mem_sup_right hy₄))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy₂))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₃))) (Subgroup.mem_sup_right hy₄))
     (fun g hg => by
       obtain ⟨hgS, h0, h1⟩ := mem_A₁sub.1 hg
       obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, -, k₁, l₁, -⟩ :=
@@ -1066,8 +1066,8 @@ theorem card_Fsub : Nat.card Fsub = 2 ^ 4 := by
   have h := card_of_nf (H := Fsub) (Y₂ := ⊥) ZX₁sub_le_X₁sub bot_le le_rfl ZX₄sub_le_X₄sub
     (fun y₁ hy₁ y₂ hy₂ y₃ hy₃ y₄ hy₄ => by
       rw [Subgroup.mem_bot.1 hy₂, mul_one]
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hy₁))
-        (mem_sup_left (mem_sup_right hy₃))) (mem_sup_right hy₄))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy₁))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₃))) (Subgroup.mem_sup_right hy₄))
     (fun g hg => by
       obtain ⟨hgS, h0, h1, h2⟩ := mem_Fsub.1 hg
       obtain ⟨a₁, b₁, a₂, a₃, a₄, b₄, g₁, g₂, g₃, g₄, e₁, e₂, e₃, e₄, rfl, k₂, k₁, -, k₄⟩ :=
@@ -1308,5 +1308,33 @@ theorem lieModel_SU52 : CFSG.Blueprint.LieModel SU52 .PSU 5 2 1 :=
   Or.inl ⟨by decide, ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, F4, inferInstance,
     inferInstance, by rw [Nat.card_eq_fintype_card, F4.card]; norm_num,
     ⟨(statedProjEquiv (by rw [Nat.card_eq_fintype_card, F4.card]; norm_num)).symm⟩⟩
+
+end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+open CFSG.Fischer
+open scoped commutatorElement
+
+public theorem exists_valid (a : F4) : ∃ b : F4, a * bar a = b + bar b := by
+  revert a
+  simp only [bar_apply]
+  decide
+
+end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+
+namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+
+public theorem X₂sub_le_A₁sub : X₂sub ≤ A₁sub := le_sup_left.trans le_sup_left
+
+end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+
+namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
+
+public theorem mat_npow (g : SU52) (n : ℕ) : mat (g ^ n) = mat g ^ n := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, mat_one]
+  | succ n ih => rw [pow_succ, pow_succ, mat_mul, ih]
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

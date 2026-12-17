@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
 public import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverAbelianSylowAux
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -104,7 +105,7 @@ theorem false_of_rank_two (hred : ReducedNongeneration p Y Rb Y₀) (hK : IsComp
     rw [hn] at h1
     exact congrArg Subtype.val h1
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hS1 : Subgroup.center K = ⊥ → Open.pRank p (T₀ : Subgroup K) ≤ 2 → False := by
     intro hZ hT2

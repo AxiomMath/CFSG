@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiBase
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiLu
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapMoved
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -17,54 +19,6 @@ section Step5
 
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))} {s : X}
-
-omit [Finite X] in
-private theorem bcdSwap_perfect {H K : Subgroup X} (h : IsPCompIn 2 H K) : ⁅K, K⁆ = K := by
-  have hp : Group.IsPerfect (K.subgroupOf H) :=
-    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect h.2
-  have hp' : Group.IsPerfect K := by
-    have e := Subgroup.subgroupOfEquivOfLe h.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact Subgroup.isPerfect_iff.mp hp'
-
-private theorem bcdSwap_primeResidual {H K : Subgroup X} (h : IsPCompIn 2 H K) :
-    primeResidual 2 ↥K = ⊤ :=
-  ((isTwoGenQuasi_subgroupOf_iff h.1).1 (isPComponent_two_iff.1 h.2).2).1
-
-private theorem bcdSwap_cen_fixed (h : Sec5Data X n z Z S) (hZs : Z ≤ centralizer ({s} : Set X))
-    (hsC : s ∈ centralizer ({z} : Set X)) {M : Subgroup X}
-    (hM : Sec5Comp X n (centralizer ({z} : Set X)) M) :
-    ∀ c ∈ M, (∀ m ∈ M, ⁅m, c⁆ ∈ oddCoreOf M) →
-      s * c * s⁻¹ * c⁻¹ ∈ oddCoreOf (centralizer ({z} : Set X)) := by
-  classical
-  intro c hcM hc
-  obtain ⟨⟨u₀, hu₀⟩, hMn⟩ := id hM
-  obtain ⟨u, huZ, hu⟩ := h.pair.exists_witness_mem hu₀ hMn
-  have hcz : c ∈ zStar M := ⟨hcM, Subgroup.le_normalizer hcM,
-    mem_normalizer_pPrimeCoreOf_of_mem hcM, fun k hk => hc k hk⟩
-  have hc' : c ∈ pPrimeCoreOf 2 M ⊔ Subgroup.zpowers u := hu.zStar_le_sup_zpowers hMn hcz
-  have hnorm : Subgroup.zpowers u ≤ normalizer (pPrimeCoreOf 2 M : Set X) := by
-    rw [Subgroup.zpowers_le]
-    exact mem_normalizer_pPrimeCoreOf_of_mem hu.2.1
-  obtain ⟨o, ho, w, hw, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing (pPrimeCoreOf 2 M) (Subgroup.zpowers u)
-      hnorm c).1 hc'
-  have hwC : w ∈ centralizer ({s} : Set X) :=
-    (Subgroup.zpowers_le.2 (hZs huZ)) hw
-  have hsw : s * w * s⁻¹ = w := by
-    have := Subgroup.mem_centralizer_singleton_iff.1 hwC
-    rw [← this]
-    group
-  have hoO : o ∈ oddCoreOf (centralizer ({z} : Set X)) :=
-    oddCoreOf_le_of_isPCompIn hM.isPCompIn ho
-  have hso : s * o * s⁻¹ ∈ oddCoreOf (centralizer ({z} : Set X)) :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_oddCoreOf _ hsC) o).1 hoO
-  have e : s * (o * w) * s⁻¹ * (o * w)⁻¹ = (s * o * s⁻¹) * o⁻¹ := by
-    calc s * (o * w) * s⁻¹ * (o * w)⁻¹
-        = (s * o * s⁻¹) * (s * w * s⁻¹) * w⁻¹ * o⁻¹ := by group
-      _ = (s * o * s⁻¹) * o⁻¹ := by rw [hsw]; group
-  rw [e]
-  exact Subgroup.mul_mem _ hso (Subgroup.inv_mem _ hoO)
 
 private theorem bcdSwap_comm_diag {C L L₁ : Subgroup X} {t : X} (hL : IsPCompIn 2 C L)
     (hLt : IsPCompIn 2 C (L.map (MulAut.conj t).toMonoidHom)) (hL₁ : IsPCompIn 2 C L₁)
@@ -108,11 +62,11 @@ theorem step5_swap (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s) {u : 
   have hZs : Z ≤ centralizer ({s} : Set X) := Z_le_centralizer_of_swap h hs
   have hsCu : s ∈ centralizer ({u} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hus.symm
   have hne : L.map (MulAut.conj s).toMonoidHom ≠ L := fun heq =>
-    hsL (mem_normalizer_of_map_conj_eq heq)
+    hsL (Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq)
   obtain ⟨Δ, hΔle, hΔpc, hcov, hdiag, hq⟩ := exists_diagLift hL.isPCompIn hsCu hs.sq hne
-  have hcen := bcdSwap_cen_fixed hu' hZs hsCu hL
-  have hD : SwapDiag X n u s L Δ := ⟨hL, hus, hne, hΔle, hΔpc, bcdSwap_perfect hΔpc,
-    bcdSwap_primeResidual hΔpc, hq hL.2 hcen, hcov, hcen⟩
+  have hcen := cen_fixed_of_comp hu' hZs hsCu hL
+  have hD : SwapDiag X n u s L Δ := ⟨hL, hus, hne, hΔle, hΔpc, C3.Layer1.Bk.perfect_of_isPCompIn hΔpc,
+    primeResidual_eq_top_of_isPCompIn hΔpc, hq hL.2 hcen, hcov, hcen⟩
   by_cases hnt : ∃ B, Sec5Comp X n (centralizer ({s} : Set X)) B ∧ ∃ d ∈ Δ, ∃ b ∈ B,
       ⁅b, d⁆ ∉ oddCoreOf (centralizer ({s} : Set X))
   ·

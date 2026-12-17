@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk413Aut
 public import CFSG.GH74.Generic.S45.LUniLift
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -70,13 +71,6 @@ theorem coe_unitaryInvolution_eq_bar (h : UnitaryFieldData p f F) :
     (⇑(unitaryInvolution F p f) : F → F) = ⇑h.bar :=
   funext fun c => by rw [unitaryInvolution_apply, h.bar_apply]
 
-omit [Finite F] in
-theorem two_ne_zero_of_prime_ne_two (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h')
-
 theorem mem_U4_uni_iff (hF : Nat.card F = (p ^ f) ^ 2) {A : GL (Fin 4) F} :
     A ∈ (ModelData.uni hF).U4 ↔
       conjTr (unitaryInvolution F p f) (A : Matrix (Fin 4) (Fin 4) F) *
@@ -138,7 +132,7 @@ theorem exists_H2_trace (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2) (t : F)
   have h := unitaryFieldData_of_card' (p := p) (f := f) hF
   have hσσ : ∀ c, unitaryInvolution F p f (unitaryInvolution F p f c) = c :=
     unitaryInvolution_involutive hF
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_prime_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   set x : F := t / 2 with hx
   have hσx : unitaryInvolution F p f x = x := by rw [hx, map_div₀, ht, map_ofNat]
   have hr : unitaryInvolution F p f (1 - x * x) = 1 - x * x := by

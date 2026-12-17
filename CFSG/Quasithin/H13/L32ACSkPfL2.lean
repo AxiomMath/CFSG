@@ -39,7 +39,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
@@ -57,7 +56,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -78,25 +76,6 @@ open Matrix
 section Linear
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem comm_mem_unitriangular {a b : SpecialLinearGroup (Fin n) K}
-    (ha : a ∈ upperTriangular n K) (hb : b ∈ upperTriangular n K) :
-    a * b * a⁻¹ * b⁻¹ ∈ unitriangular n K := by
-  have ha' := mem_upperTriangular_iff_isUpperTriangular.mp ha
-  have hb' := mem_upperTriangular_iff_isUpperTriangular.mp hb
-  have hai := coe_inv_isUpperTriangular ha'
-  have hbi := coe_inv_isUpperTriangular hb'
-  refine ⟨mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb), fun i => ?_⟩
-  show ((a * b * a⁻¹ * b⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i i = 1
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul,
-    mul_apply_self_of_isUpperTriangular ((ha'.mul hb').mul hai) hbi,
-    mul_apply_self_of_isUpperTriangular (ha'.mul hb') hai,
-    mul_apply_self_of_isUpperTriangular ha' hb']
-  have h1 := coe_inv_apply_self_of_isUpperTriangular ha' i
-  have h2 := coe_inv_apply_self_of_isUpperTriangular hb' i
-  linear_combination ((b : Matrix (Fin n) (Fin n) K) i i *
-    ((b⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i i) * h1 + h2
 
 theorem comm_mem_unitriangular' :
     ∀ a ∈ Subgroup.normalizer ((unitriangular n K : Subgroup _) :
@@ -198,11 +177,6 @@ theorem n2At_sl2 : N2At SL₂ (unitriangular 2 K) := by
       inferInstance, by rw [h4]; norm_num, ⟨?_⟩⟩
     exact ((K1.statedProjEquivProjectiveSL 2 K).trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLTwoEquivSL K)).symm
-
-theorem isSylowTwoOf_unitriangular_two : IsSylowTwoOf (unitriangular 2 K) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := 2) (by norm_num)
-  rw [← hP]
-  exact isSylowTwoOf_sylow P
 
 end L2
 

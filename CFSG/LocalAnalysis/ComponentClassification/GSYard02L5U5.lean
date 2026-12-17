@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02SD
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -206,13 +208,6 @@ end Linear
 
 section NumberTheory
 
-private theorem two_adic_factorization {k m : ℕ} (hm : Odd m) :
-    (2 ^ k * m).factorization 2 = k := by
-  have h1 : (2 ^ k).factorization 2 = k := by
-    rw [Nat.Prime.factorization_pow Nat.prime_two]; simp
-  have h2 : m.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat
-  rw [Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply, h1, h2, add_zero]
-
 private theorem exists_cofactor_linear (e : ℕ) (he : 1 ≤ e) :
     ∃ m : ℕ, Odd m ∧
       (2 * e + 1) ^ 10 * (4 * e * (e + 1)) * (2 * e * (4 * e ^ 2 + 6 * e + 3)) *
@@ -227,7 +222,7 @@ private theorem exists_cofactor_linear (e : ℕ) (he : 1 ≤ e) :
         = 8 * (2 ^ s * e') ^ 2 * (2 ^ t * w') * (2 * e + 1) := by rw [← hes, ← hwt]
       _ = 2 ^ (3 + 2 * s + t) * (e' ^ 2 * w' * (2 * e + 1)) := by ring
   have hodd : Odd (e' ^ 2 * w' * (2 * e + 1)) := (he'.pow.mul hw').mul ⟨e, rfl⟩
-  rw [hGL, two_adic_factorization hodd]
+  rw [hGL, factorization_two_pow_mul_odd hodd]
   have o1 : Odd (2 * e + 1) := ⟨e, rfl⟩
   have o2 : Odd (4 * e ^ 2 + 6 * e + 3) := ⟨2 * e ^ 2 + 3 * e + 1, by ring⟩
   have o3 : Odd (2 * e ^ 2 + 2 * e + 1) := ⟨e ^ 2 + e, by ring⟩
@@ -254,12 +249,6 @@ end NumberTheory
 section LinearCard
 
 variable {K : Type} [Field K] [Finite K]
-
-private theorem card_GL2 :
-    Nat.card (GL (Fin 2) K) = (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by
-  let := Fintype.ofFinite K
-  rw [Matrix.card_GL_field, Fin.prod_univ_two]
-  simp [Nat.card_eq_fintype_card]
 
 private theorem prod_fin5 (q : ℕ) : ∏ i : Fin 5, (q ^ 5 - q ^ (i : ℕ)) =
     (q ^ 5 - 1) * (q ^ 5 - q) * (q ^ 5 - q ^ 2) * (q ^ 5 - q ^ 3) * (q ^ 5 - q ^ 4) := by
@@ -297,7 +286,7 @@ private theorem card_statedSL_five (e : ℕ) (hq : Nat.card K = 2 * e + 1) (he :
 
 private theorem card_GL2_eq (e : ℕ) (hq : Nat.card K = 2 * e + 1) :
     Nat.card (GL (Fin 2) K) = 8 * e ^ 2 * (e + 1) * (2 * e + 1) := by
-  rw [card_GL2, hq]
+  rw [card_GL_two, hq]
   have h1 : (2 * e + 1) ^ 2 - 1 = 4 * e * (e + 1) := Nat.sub_eq_of_eq_add (by ring)
   have h2 : (2 * e + 1) ^ 2 - (2 * e + 1) = 2 * e * (2 * e + 1) := Nat.sub_eq_of_eq_add (by ring)
   rw [h1, h2]
@@ -319,27 +308,12 @@ section LinearMain
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem ringChar_ne_two_of_odd_card (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  have := Fintype.ofFinite K
-  intro h
-  have h1 := (FiniteField.even_card_iff_char_two (F := K)).mp h
-  rw [← Nat.card_eq_fintype_card] at h1
-  have h2 := Nat.odd_iff.mp hodd
-  omega
-
-omit [Finite K] in
-private theorem negOne_ne_one (h2 : (2 : K) ≠ 0) : (-1 : GL (Fin 2) K) ≠ 1 := by
-  intro h
-  have := congrArg (fun g : GL (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp at this
-  exact h2 (by linear_combination -this)
-
 private theorem sylowFourJoined_statedProj_SL5 (hodd : Odd (Nat.card K)) (h3 : 3 ≤ Nat.card K) :
     SylowFourJoined (StatedProj (StatedSL 5 K)) := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_card hodd)
   obtain ⟨m, hm, hcard⟩ := exists_odd_card_statedSL_five hodd h3
   have hz2 : (-1 : GL (Fin 2) K) * -1 = 1 := by simp
-  have hz1 : (-1 : GL (Fin 2) K) ≠ 1 := negOne_ne_one h2
+  have hz1 : (-1 : GL (Fin 2) K) ≠ 1 := neg_one_ne_one_gl2 h2
   obtain ⟨D, hzD, hrD, hD⟩ := exists_sylow_two_containing (z := (-1 : GL (Fin 2) K))
     (r := rGL) hz2 rGL_mul_self hz1 (rGL_ne_one h2) (rGL_ne_neg_one h2).symm
     (Commute.neg_one_left _)
@@ -476,7 +450,7 @@ private theorem toLin_mem_iff (h : UnitaryFieldData p f K) (g : GL (Fin 2) K) :
   rw [mem_sesqUnitaryGroup]
   show _ ↔ ((g : Matrix (Fin 2) (Fin 2) K).map h.bar)ᵀ * 1 * (g : Matrix (Fin 2) (Fin 2) K) = 1
   rw [← gramForm_isometry_iff]
-  simp only [Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', Matrix.toLin'_apply]
+  simp only [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply]
 
 private theorem card_GU2 (h : UnitaryFieldData p f K) :
     (Nat.card (GU2 h) : ℤ) = ((p ^ f : ℕ) : ℤ) *
@@ -550,7 +524,7 @@ private theorem exists_cofactor_unitary (e : ℕ) (he : 1 ≤ e) :
         = 8 * (2 ^ s * e') * (2 ^ t * w') ^ 2 * (2 * e + 1) := by rw [← hes, ← hwt]
       _ = 2 ^ (3 + s + 2 * t) * (e' * w' ^ 2 * (2 * e + 1)) := by ring
   have hodd : Odd (e' * w' ^ 2 * (2 * e + 1)) := (he'.mul hw'.pow).mul ⟨e, rfl⟩
-  rw [hGU, two_adic_factorization hodd]
+  rw [hGU, factorization_two_pow_mul_odd hodd]
   have o1 : Odd (2 * e + 1) := ⟨e, rfl⟩
   have o2 : Odd (4 * e ^ 2 + 2 * e + 1) := ⟨2 * e ^ 2 + e, by ring⟩
   have o3 : Odd (2 * e ^ 2 + 2 * e + 1) := ⟨e ^ 2 + e, by ring⟩
@@ -598,7 +572,7 @@ private theorem sylowFourJoined_statedProj_SU5 (h : UnitaryFieldData p f K)
   let zU : GU2 h := ⟨-1, negOne_mem_GU2 h⟩
   let rU : GU2 h := ⟨rGL, rGL_mem_GU2 h⟩
   have hz2 : zU * zU = 1 := Subtype.ext (by show (-1 : GL (Fin 2) K) * -1 = 1; simp)
-  have hz1 : zU ≠ 1 := fun hh => negOne_ne_one h2 (congrArg Subtype.val hh)
+  have hz1 : zU ≠ 1 := fun hh => neg_one_ne_one_gl2 h2 (congrArg Subtype.val hh)
   have hr2 : rU * rU = 1 := Subtype.ext rGL_mul_self
   have hr1 : rU ≠ 1 := fun hh => rGL_ne_one h2 (congrArg Subtype.val hh)
   have hzr : zU ≠ rU := fun hh => rGL_ne_neg_one h2 (congrArg Subtype.val hh).symm

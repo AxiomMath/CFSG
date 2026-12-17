@@ -46,7 +46,7 @@ theorem inf_centralizer_eSub_eq_bot_of_not_mem {V H T U : Subgroup G}
     rw [hbot] at hxU'
     exact hxU'
   exact eight_one (V := conjSubgroup V g) (U := conjSubgroup V g) (E := eSub V H T)
-    (isTI_conjSubgroup_quasithin hTI g) le_rfl hUn hEW hu hu1
+    (isTI_conj hTI g) le_rfl hUn hEW hu hu1
 
 end CFSG.LocalAnalysis.WeakClosure81
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,10 +12,6 @@ open CFSG.Open
 
 theorem pow_pPow_eq_one_zmod {p a : ℕ} (x : Multiplicative (ZMod (p ^ a))) : x ^ p ^ a = 1 := by
   rw [← ofAdd_toAdd x, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
-
-theorem pow_pPow_eq_one_pi {p a r : ℕ} (c : Fin r → Multiplicative (ZMod (p ^ a))) :
-    c ^ p ^ a = 1 :=
-  funext fun i => pow_pPow_eq_one_zmod (c i)
 
 theorem pow_eq_one_iff_zmod {p a : ℕ} (m : ℕ) :
     (Multiplicative.ofAdd (1 : ZMod (p ^ a))) ^ m = 1 ↔ p ^ a ∣ m := by
@@ -102,7 +100,7 @@ theorem nonscalarPPair_of_frame {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {F : Ty
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_dvd_of_pow_eq_one hSσ
   have hnorm : S σ ∈ Subgroup.normalizer (T.range : Set (GL (Fin n) F)) := by
-    apply mem_normalizer_of_conj_mem
+    apply ksm_mem_normalizer_of_map_le
     rintro _ ⟨c', rfl⟩
     rw [hS]
     exact ⟨_, rfl⟩

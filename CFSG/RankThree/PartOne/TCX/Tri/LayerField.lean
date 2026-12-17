@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_layer_aut {p f₀ : ℕ} (hp : p.Prime) (hf₀ : 1 ≤ f₀) (m :
   refine ⟨fr ^ (m * f₀), ?_, fun c => ?_⟩
   · rw [orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left p rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
-  · rw [ringAut_pow_apply_of_frobenius hfr, map_pow, iterateFrobenius_def]
+  · rw [pow_apply_eq_pow_of_frobenius hfr, map_pow, iterateFrobenius_def]
 
 theorem exists_layer_field {p f₀ : ℕ} (hp : p.Prime) (hf₀ : 1 ≤ f₀) (m : ℕ) (hm : 1 ≤ m)
     (L : Type) [Field L] [CharP L 2] [IsAlgClosed L] :

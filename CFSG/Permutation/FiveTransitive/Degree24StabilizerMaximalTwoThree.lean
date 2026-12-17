@@ -62,7 +62,7 @@ private theorem three_eighth_not_dvd_five_point_stabilizer_of_not_alternating
     rw [show (24 : ℕ).factorial =
         3 ^ 10 * 10507348163952640000 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 3 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -143,7 +143,7 @@ private theorem two_sixteenth_not_dvd_five_point_stabilizer_of_not_alternating
     rw [show (24 : ℕ).factorial =
         2 ^ 22 * 147926426347074375 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 2 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -215,7 +215,7 @@ private theorem five_point_stabilizer_card_dvd_without_three_eighth
       rw [show 25082265600 =
           3 ^ 7 * 11468800 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 3 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -224,11 +224,11 @@ private theorem five_point_stabilizer_card_dvd_without_three_eighth
   · have horiginal :
         (75246796800 : ℕ).factorization p =
           (25082265600 : ℕ).factorization p := by
-      have hp' : 3 ≠ p := Ne.symm hp
+      have hp' : p ≠ 3 := hp
       rw [show 75246796800 =
           3 * 25082265600 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 3 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -276,7 +276,7 @@ theorem five_point_stabilizer_card_dvd_without_maximal_two
       rw [show 12541132800 =
           2 ^ 15 * 382725 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -285,11 +285,11 @@ theorem five_point_stabilizer_card_dvd_without_maximal_two
   · have horiginal :
         (25082265600 : ℕ).factorization p =
           (12541132800 : ℕ).factorization p := by
-      have hp' : 2 ≠ p := Ne.symm hp
+      have hp' : p ≠ 2 := hp
       rw [show 25082265600 =
           2 * 12541132800 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']

@@ -372,3 +372,12 @@ theorem kf132Types_row8 (hGA : CFSG.Open.GriessAllModelsStatement) :
   kf132Types_of_at (by norm_num) (by norm_num) (by norm_num) (kf132At_row8 hGA)
 
 end CFSG.RankThree.PartOne.S13K
+
+end
+
+namespace CFSG.RankThree.PartOne.K1320
+
+public theorem q8_surj {K : Type} [Field K] [Finite K] [CharP K 2] : Function.Surjective (q8 K) :=
+  (KFOUT3.m8Iso (K := K)).surjective
+
+end CFSG.RankThree.PartOne.K1320

@@ -25,7 +25,6 @@ import CFSG.Milestones.ASVolI.I2Covers
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -81,7 +80,6 @@ import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
 import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicHolds
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
@@ -110,12 +108,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
 import CFSG.Quasithin.Background.B15P4LayerDict
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -131,7 +126,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KF.F128Count
 import CFSG.RankThree.PartOne.KF.F128Cyclic
 import CFSG.RankThree.PartOne.KF.F128Syl
@@ -140,7 +134,6 @@ import CFSG.RankThree.PartOne.S11c.Sec66TModels
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Co1.Module.Co2Stab
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.J4SNoCompCover
@@ -149,13 +142,6 @@ import CFSG.Sporadic.SuzOddCore.SmallActionData
 import Certificates.Certificate16005
 import Certificates.Certificate16041
 import Certificates.Certificate19954
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
 import Certificates.Certificate2323
 import Certificates.Certificate3044
@@ -181,6 +167,20 @@ import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
 import Certificates.Certificate9415
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -190,20 +190,6 @@ open CFSG.AGLEmbedding CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem map_eq_one_of_commutator_eq_top {Γ A : Type*} [Group Γ] [Group A]
-    [hA : Group.IsSolvable A] (hΓ : commutator Γ = ⊤) (f : Γ →* A) (γ : Γ) : f γ = 1 := by
-  obtain ⟨n, hn⟩ := hA.solvable
-  have hds : ∀ m : ℕ, Subgroup.derivedSeries Γ m = ⊤ := by
-    intro m
-    induction m with
-    | zero => exact Subgroup.derivedSeries_zero Γ
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hΓ
-  have h1 : f γ ∈ (Subgroup.derivedSeries Γ n).map f :=
-    Subgroup.mem_map_of_mem f (by rw [hds n]; trivial)
-  have h2 := Subgroup.map_derivedSeries_le_derivedSeries f n h1
-  rw [hn, Subgroup.mem_bot] at h2
-  exact h2
 
 omit [Finite G] in
 theorem not_le_d1X0_of_ne_bot {p : ℕ} {M C : Subgroup G} (hne : d1KBar p M C ≠ ⊥) :

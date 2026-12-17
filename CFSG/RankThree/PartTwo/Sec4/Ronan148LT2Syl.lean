@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCrit
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AbelianSylowGL
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -114,7 +115,7 @@ theorem comm_of_isPGroup_Sp4_mod_one {K : Type} [Field K] [Finite K] (hK : Nat.c
     · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
       · exact h1 (Nat.prime_three.dvd_of_dvd_pow h)
       · exact h2 h
-  have hc := CFSG.AGLEmbeddingD2.AbelianSylowGL.isMulCommutative_of_isPGroup_of_not_dvd_index
+  have hc := isMulCommutative_of_isPGroup_of_not_dvd_index
     T hindex hP
   intro a ha b hb
   exact congrArg Subtype.val (hc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -133,7 +134,7 @@ theorem kT2_SL4_mod_two {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2
     RowOf425 (projSL 4 K) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine rowOf425_of_noCQ' (noCC425_of_abelian_sylow ?_)
-  rw [← CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 4 K]
+  rw [← PGLModel.projImage_statedSL 4 K]
   refine comm_sylow_projImage fun P hP a ha b hb => ?_
   have h := comm_of_isPGroup_GL4 hK (P.map (StatedSL 4 K).subtype) (hP.map _) _
     ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -143,7 +144,7 @@ theorem kT2_Sp4_mod_two {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2
     RowOf425 (projSp 2 K) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine rowOf425_of_noCQ' (noCC425_of_abelian_sylow ?_)
-  rw [← CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 K]
+  rw [← PGLModel.projImage_statedSp 2 K]
   refine comm_sylow_projImage fun P hP a ha b hb => ?_
   set f : ↥(StatedSp 2 K) →* GL (Fin 4) K :=
     (glSumEquiv K).toMonoidHom.comp (StatedSp 2 K).subtype with hf
@@ -156,7 +157,7 @@ theorem kT2_Sp4_mod_one {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1
     RowOf425 (projSp 2 K) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine rowOf425_of_noCQ' (noCC425_of_abelian_sylow ?_)
-  rw [← CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 K]
+  rw [← PGLModel.projImage_statedSp 2 K]
   exact comm_sylow_projImage fun P hP => comm_of_isPGroup_Sp4_mod_one hK P hP
 
 theorem kT2_Sp4 {K : Type} [Field K] [Finite K] (hK : ¬ 3 ∣ Nat.card K) :

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.WLocal
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec26
 public import CFSG.CGT.Timmesfeld75.StronglyClosedSimple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +63,7 @@ theorem le_card_fix {G : Type*} [Group G] [Finite G] {V : Subgroup G} {q : ℕ}
     rw [Subgroup.commutator_le]
     intro v hv b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
-    rcases OddStandard.Seitz77.Sec26.zpow_involution hs2 k with hk | hk
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hs2 k with hk | hk
     · rw [hk, commutatorElement_one_right]
       exact one_mem _
     · rw [hk, commutatorElement_def]
@@ -185,7 +188,7 @@ theorem weak_closure {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t 
     ∀ g : G, rightConjugate W g ≤ S → rightConjugate W g = W := by
   intro g hgS
   set U := rightConjugate W g with hU
-  have hUel : IsElemAbelian 2 U := isElemAbelian_map _ hW
+  have hUel : IsElemAbelian 2 U := KC.FixBoundK.isElemAbelian_map _ hW
   have hcardU : Nat.card U = q ^ 4 := by rw [hU, rightConjugate_card, hcardW]
   have hbig : q ^ 2 < Nat.card ↥(W ⊓ U) := by
     have h := Subgroup.relIndex_mul_card (H := W) (K := U)
@@ -203,7 +206,7 @@ theorem weak_closure {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t 
   have hcent : ∀ u ∈ U, W ⊓ U ≤ centralizer ({u} : Set G) := by
     intro u hu x hx
     rw [mem_centralizer_singleton_iff]
-    exact (comm_of_isElemAbelian hUel hu hx.2).symm
+    exact (RankThreeTheoremC.parity_comm hUel hu hx.2).symm
   have hUY : ∀ u ∈ U, u ∈ W ⊔ zpowers t := by
     intro u hu
     by_contra hnY
@@ -236,7 +239,7 @@ theorem core {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t : G} {q 
     False := by
   have hSN : S ≤ normalizer (W : Set G) := hS.le
   have hweak := weak_closure hq hSN hW hcardW htS ht2 hCt hcardV₁ hR2 hR1
-  obtain ⟨T, hT⟩ := OddStandard.Seitz77.Sec26.exists_sylow_eq_of_isSylowOf_top
+  obtain ⟨T, hT⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe
     (OddStandard.Seitz77.Sec26.isSylowOf_top_of_weakly_closed hS hWS hweak)
   subst hT
   have hlow : ∀ x ∈ (T : Subgroup G), x ∉ W → x * x = 1 →
@@ -267,7 +270,7 @@ theorem core {G : Type} [Group G] [Finite G] {S W V₁ : Subgroup G} {t : G} {q 
     rw [h, Subgroup.card_bot] at hcardW
     have : 1 < q ^ 4 := Nat.one_lt_pow (by norm_num) (by omega)
     omega
-  exact htW (hA T W hWne hWS (fun a ha b hb => comm_of_isElemAbelian hW ha hb) hclosed t htS ht2)
+  exact htW (hA T W hWne hWS (fun a ha b hb => RankThreeTheoremC.parity_comm hW ha hb) hclosed t htS ht2)
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {f : ℕ}
 
@@ -282,7 +285,7 @@ theorem card_fix_le (h : Hyp G A f) (d : Datum A) {V₁ V₂ Vi : Subgroup G}
   have hf1 : 1 ≤ f := by have := h.three_le; omega
   rw [← hK]
   by_cases hin : c ∈ A ⊔ centralizer (A : Set G)
-  · obtain ⟨a, ha, k, hk, rfl⟩ := OddStandard.Seitz77.mem_sup_of_commute
+  · obtain ⟨a, ha, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha k hk => mem_centralizer_iff.mp hk a ha) hin
     have hkv : ∀ v ∈ Vi, a * k * v * (a * k)⁻¹ = a * v * a⁻¹ := fun v hv => by
       have h1 : k * v = v * k := (mem_centralizer_iff.mp hk v (hWV hv).2).symm
@@ -330,7 +333,7 @@ theorem card_fix_le (h : Hyp G A f) (d : Datum A) {V₁ V₂ Vi : Subgroup G}
     let ιA : projectiveSL 3 K →* G := A.subtype.comp e.symm.toMonoidHom
     have hιA : Function.Injective ιA := A.subtype_injective.comp e.symm.injective
     set F := (Vi ⊓ centralizer ({c} : Set G)).comap ιA with hF
-    have hFel : IsElemAbelian 2 F := isElemAbelian_comap hιA (IsElemAbelian.mono hWe inf_le_left)
+    have hFel : IsElemAbelian 2 F := ASVolI.burnsideF429_isElemAbelian_comap hιA (Tits.N.P2b.elemAb_mono hWe inf_le_left)
     have hfix : ∀ p ∈ F, act e ⟨c, hcA⟩ p = p := by
       intro p hp
       have h1 := mem_centralizer_singleton_iff.mp (Subgroup.mem_comap.mp hp).2
@@ -353,7 +356,7 @@ theorem card_fix_le_of_mem_normalizer (h : Hyp G A f) (d : Datum A) {V₁ V₂ V
     Nat.card ↥(Vi ⊓ centralizer ({s} : Set G)) ≤ 2 ^ f := by
   have hsV := h.normalizer_adj_le d hR hW hs
   have ht' : s * d.t * s⁻¹ ∈ Vi ⊔ zpowers d.t :=
-    (mem_normalizer_iff.mp hs d.t).mp (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.mp hs d.t).mp (Subgroup.mem_sup_right (mem_zpowers _))
   have htV : s * d.t * s⁻¹ ∉ Vi := fun h1 => by
     have h2 := (mem_normalizer_iff.mp hsV d.t).mpr h1
     exact w.t_not_mem (w.le_W h2)
@@ -361,7 +364,7 @@ theorem card_fix_le_of_mem_normalizer (h : Hyp G A f) (d : Datum A) {V₁ V₂ V
   obtain ⟨x, hxW, hxv⟩ := w.comm_onto _ hv
   have hxX : x ∈ normalizer ((Vi ⊔ zpowers d.t : Subgroup G) : Set G) ⊓
       centralizer (Vi : Set G) := by
-    rw [← h.sup_eq d hR hW w]; exact mem_sup_left hxW
+    rw [← h.sup_eq d hR hW w]; exact Subgroup.mem_sup_left hxW
   have hvt := mem_centralizer_singleton_iff.mp (w.le_centralizer_t hv)
   have hxt : x * d.t * x⁻¹ = s * d.t * s⁻¹ := by
     calc x * d.t * x⁻¹ = d.t * (d.t * x * d.t * x⁻¹) := by
@@ -420,7 +423,7 @@ theorem card_centralizer_le (h : Hyp G A f) (d : Datum A) {V₁ V₂ Vi : Subgro
   have hC := card_fix_le_of_mem_normalizer h d hR hW w hs hsX
   set T := w.W ⊓ centralizer ({s} : Set G) with hT
   have hTV : T ≤ centralizer (Vi : Set G) := fun x hx =>
-    mem_centralizer_iff.mpr fun v hv => comm_of_isElemAbelian w.elem (w.le_W hv) hx.1
+    mem_centralizer_iff.mpr fun v hv => RankThreeTheoremC.parity_comm w.elem (w.le_W hv) hx.1
   have hTt : ∀ x ∈ T, d.t * (x * d.t * x⁻¹) ∈ Vi := fun x hx => by
     have := w.comm_mem x hx.1
     rwa [show d.t * x * d.t * x⁻¹ = d.t * (x * d.t * x⁻¹) by group] at this
@@ -473,7 +476,7 @@ omit [Finite G] in
 theorem _root_.CFSG.LocalAnalysis.EvenBN.LinearThree.WData.relIndex_sup {d : Datum A}
     {Vi : Subgroup G} {q : ℕ} (w : WData d Vi q) : w.W.relIndex (w.W ⊔ zpowers d.t) = 2 := by
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
-  refine ⟨⟨d.t, mem_sup_right (mem_zpowers _)⟩, fun b => ?_⟩
+  refine ⟨⟨d.t, Subgroup.mem_sup_right (mem_zpowers _)⟩, fun b => ?_⟩
   simp only [mem_subgroupOf, Subgroup.coe_mul]
   rcases w.mem_sup_iff.mp b.2 with hb | hb
   · refine Or.inr ⟨hb, fun h1 => w.t_not_mem ?_⟩
@@ -551,7 +554,7 @@ theorem not_isSylowOf_normalizer (hG : CFSG.CGT.Timmesfeld75.Goldschmidt1974) (h
   have hXS := TwoSix.sup_le_of_isSylowOf h d hR hW w hS
   have hq : 4 ≤ 2 ^ f := by have := h.four_lt; omega
   exact TwoSix.core hq hSW (le_sup_left.trans hXS) w.elem w.card
-    (hXS (mem_sup_right (mem_zpowers _))) d.t_mul_self w.t_not_mem w.fix (hR.property hW).2.2
+    (hXS (Subgroup.mem_sup_right (mem_zpowers _))) d.t_mul_self w.t_not_mem w.fix (hR.property hW).2.2
     (fun s hs hsX _ => TwoSix.card_centralizer_le h d hR hW w (hSE hs) hsX)
     (fun B hB hBel => TwoSix.relIndex_le h d hR hW w (hB.trans hSE) hBel)
     (fun T _ hA1 hAT hAab hcl x hx hx2 =>

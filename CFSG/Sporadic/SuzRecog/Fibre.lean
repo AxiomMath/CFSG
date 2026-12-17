@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.Cover
+import Certificates.Kernel.Sporadic.OddCore.SuzFb
 
 public section
 
@@ -111,7 +112,7 @@ end Cert
 theorem fibreCheck_parts :
     (∀ i ∈ invPos, matWord (enumWord i) = matEnum.tabs[i]! ∧ ∀ k ∈ enumWord i, k < 10) ∧
       countW = 480 ∧ countZ = 1200 := by
-  have h := twistFibre_check
+  have h := CertificateChecks.KernelSpor.SuzFb.fibreCheck_true
   simp only [fibreCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq]
     at h
   exact ⟨fun i hi => h.1.1 i hi, h.1.2, h.2⟩
@@ -258,7 +259,7 @@ theorem card_sq_w_le :
 
 theorem exists_conj_of_conjOK {i : ℕ} (hi : i ∈ invPos) (hc : conjOK i = true) :
     ∃ γ : Lm, phi0 (xElt i hi) * γ = γ * lB := by
-  rw [conjOK, anyBelow_eq_true] at hc
+  rw [conjOK, KS.MaxD2.anyBelow_iff] at hc
   obtain ⟨c, hc25920, hct⟩ := hc
   obtain ⟨g, ⟨g', hg', rfl⟩, hrep⟩ := kappa_rho1_enumerates.sound _
     (getElem!_mem (by rw [matEnum_size]; exact hc25920))

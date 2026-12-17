@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.RankThree.PartOne.KP.CentralCoverThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -113,21 +114,6 @@ theorem commute_of_sq_eq_one (hker : φ.ker ≤ Subgroup.center G) {p : ℕ} (hp
   calc u * x = u * x * u⁻¹ * u := by group
     _ = x * u := by rw [h2]
 
-theorem commutatorElement_inv_right_of_mem_center {x y : G} (h : ⁅x, y⁆ ∈ Subgroup.center G) :
-    ⁅x, y⁻¹⁆ = ⁅x, y⁆⁻¹ := by
-  have h1 := CFSG.RankThree.PartOne.CentralCoverThree.commutator_mul_right_of_central
-    (y := x) (z := y⁻¹) (z' := y) h
-  rw [inv_mul_cancel, commutatorElement_one_right] at h1
-  exact eq_inv_of_mul_eq_one_left h1.symm
-
-theorem commutatorElement_pow_right_of_mem_center {x y : G} (h : ⁅x, y⁆ ∈ Subgroup.center G)
-    (n : ℕ) : ⁅x, y ^ n⁆ = ⁅x, y⁆ ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, commutatorElement_one_right]
-  | succ n ih =>
-    rw [pow_succ, CFSG.RankThree.PartOne.CentralCoverThree.commutator_mul_right_of_central h, ih,
-      pow_succ]
-
 theorem commute_of_conj (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center G)
     {p : ℕ} (hp : Odd p) {x y : G} (hxy : Commute (φ x) (φ y)) (hy : φ y ^ p = 1) {n : X}
     (hn : (n * φ x * n⁻¹ = φ x ∧ n * φ y * n⁻¹ = (φ y)⁻¹) ∨
@@ -152,7 +138,7 @@ theorem commute_of_conj (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgro
     exact mul_eq_one_iff_eq_inv.mpr hinv
   have hcp : ⁅x, y⁆ ^ p = 1 := by
     have hyp : y ^ p ∈ Subgroup.center G := hker (by rw [MonoidHom.mem_ker, map_pow, hy])
-    rw [← commutatorElement_pow_right_of_mem_center hc,
+    rw [← Classical.commutatorElement_pow_right_of_mem_center hc,
       commutatorElement_eq_one_iff_mul_comm]
     exact Subgroup.mem_center_iff.mp hyp x
   have hc1 : ⁅x, y⁆ = 1 := by

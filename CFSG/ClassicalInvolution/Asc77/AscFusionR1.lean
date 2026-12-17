@@ -29,9 +29,9 @@ theorem diag_mem_normalizer_of_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hQmem : IsClassicalMember p f Q r := isClassicalMember_of_mem_conjClass hp2 hq h₀ hQ hQr
   have hQ'mem' : IsClassicalMember p f (conjSub u Q) r :=
     isClassicalMember_of_mem_conjClass hp2 hq h₀ hQ'mem hQ'r
-  have hQHr : Q ≤ Subgroup.centralizer ({r} : Set G) := isSubnormal_le hQmem.subnormal
+  have hQHr : Q ≤ Subgroup.centralizer ({r} : Set G) := IsSubnormal.le hQmem.subnormal
   have hQ'Hr : conjSub u Q ≤ Subgroup.centralizer ({r} : Set G) :=
-    isSubnormal_le hQ'mem'.subnormal
+    IsSubnormal.le hQ'mem'.subnormal
   set Y : Subgroup G := Subgroup.centralizer ({u} : Set G) with hY
   set R : Subgroup G := Subgroup.centralizer ({r} : Set G) ⊓ Y with hR
   have hRY : R ≤ Y := inf_le_right
@@ -45,7 +45,7 @@ theorem diag_mem_normalizer_of_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     exact h1.symm
   have hLY : L ≤ Y := hLR.trans hRY
   have hImem : IsClassicalMember p f I u := isClassicalMember_of_mem_conjClass hp2 hq h₀ hI hIu
-  have hIY : I ≤ Y := isSubnormal_le hImem.subnormal
+  have hIY : I ≤ Y := IsSubnormal.le hImem.subnormal
   have hIcomp : TwoComponents.IsTwoComponent (I.subgroupOf Y) :=
     isTwoComponent_subgroupOf_of_perfect hImem.subnormal hImem.perfect.commutator_eq_top
       (isQuasisimple_oddQuot hq hImem)
@@ -79,8 +79,8 @@ theorem diag_mem_normalizer_of_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hLsubY : IsSubnormal LY
       (Subgroup.centralizer ((Subgroup.zpowers a₀ : Subgroup ↥Y) : Set ↥Y)) := by
     rw [hcentA]
-    have h1 : IsSubnormal (L.subgroupOf R) ⊤ := Components.chain_of_mathlib_subnormal hLsub
-    have h2 := Components.chain_map (Subgroup.inclusion hRY) h1
+    have h1 : IsSubnormal (L.subgroupOf R) ⊤ := IsSubnormal.of_mathlib hLsub
+    have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (Subgroup.inclusion hRY) h1
     have e1 : (L.subgroupOf R).map (Subgroup.inclusion hRY) = LY := by
       ext x
       constructor
@@ -104,12 +104,12 @@ theorem diag_mem_normalizer_of_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   have hLq0 : CFSG.Open.IsQuasisimple (↥L ⧸ componentClassificationOddCore ↥L) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq
         (CatalogueBAlternating.primeCore_two_eq_oddCore ↥L).symm)
       (CatalogueBAlternating.quasisimple_iff_native.mp hLqs)
   have hLYq : CFSG.Open.IsQuasisimple (↥LY ⧸ componentClassificationOddCore LY) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore LY) (componentClassificationOddCore L)
         e (OddCore.equiv_invariant e)) hLq0
   have hLYlayer : LY ≤ TwoLayer.subgroup ↥Y :=

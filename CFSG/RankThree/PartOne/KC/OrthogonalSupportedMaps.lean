@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarCentralizer
 public import CFSG.ClassicalGroups.Orthogonal.IsometryConj
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -27,7 +28,7 @@ theorem map_orthDerived_orthExtend_eq_supportedDerived {A : Submodule K V}
     obtain ⟨hgp, h, hh, hgA⟩ := mem_supportedDerived.mp hg
     refine ⟨h, hh, ?_⟩
     ext x
-    obtain ⟨a, ha, w, hw, rfl⟩ := suppExists_add_of_isCompl hcompl x
+    obtain ⟨a, ha, w, hw, rfl⟩ := exists_add_eq_of_isCompl hcompl x
     rw [orthExtend_apply hcompl h ⟨a, ha⟩ ⟨w, hw⟩, map_add, hgp w hw, ← hgA ⟨a, ha⟩]
 
 theorem map_orthDerived_orthExtend_eq_supportedDerived_of_regular {A : Submodule K V}
@@ -99,7 +100,7 @@ theorem map_supportedDerived_comap_subtype_eq_supportedDerived {A B : Submodule 
   have hmapB_of_mem : ∀ f ∈ supportedDerived Q A, ∀ b ∈ B, f b ∈ B := by
     intro f hf b hb
     obtain ⟨hfperp, hf', _, hfact⟩ := mem_supportedDerived.mp hf
-    obtain ⟨a, ha, c, hc, hbc⟩ := suppExists_add_of_isCompl hcomplA b
+    obtain ⟨a, ha, c, hc, hbc⟩ := exists_add_eq_of_isCompl hcomplA b
     have hcB : (c : V) ∈ B := by
       have hc_eq : (c : V) = (b : V) - (a : V) := by rw [← hbc]; abel
       rw [hc_eq]
@@ -110,7 +111,7 @@ theorem map_supportedDerived_comap_subtype_eq_supportedDerived {A B : Submodule 
   · rintro G ⟨g, hg, rfl⟩
     obtain ⟨hgfix, h', hh', hgact⟩ := mem_supportedDerived.mp hg
     refine mem_supportedDerived.mpr ⟨fun x hx => ?_, ?_⟩
-    · obtain ⟨b, hb, c, hc, hbc⟩ := suppExists_add_of_isCompl hcomplB x
+    · obtain ⟨b, hb, c, hc, hbc⟩ := exists_add_eq_of_isCompl hcomplB x
       rw [← hbc] at hx
       have hbperp : b ∈ suppPerp Q A := by
         rw [mem_suppPerp]
@@ -171,7 +172,7 @@ theorem map_supportedDerived_comap_subtype_eq_supportedDerived {A B : Submodule 
           simpa [he_symm_coe, he_coe] using hgact (e w)
     have hG : orthExtend hcomplB gB = g := by
       ext x
-      obtain ⟨b, hb, c, hc, hbc⟩ := suppExists_add_of_isCompl hcomplB x
+      obtain ⟨b, hb, c, hc, hbc⟩ := exists_add_eq_of_isCompl hcomplB x
       have hcA : (c : V) ∈ suppPerp Q A := by
         rw [mem_suppPerp]
         intro a ha
@@ -394,5 +395,55 @@ theorem map_supportedDerived_isometryEquiv (e : Q1.IsometryEquiv Q2)
     (rfl : R.map e.toLinearEquiv.toLinearMap = R.map e.toLinearEquiv.toLinearMap)
 
 end CrossSpace
+
+end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.RankThree.PartOne.KCOrthogonal
+open Module
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [Finite K] [CharP K 2] in
+public theorem apply_mem_of_commute_fixedFree_supported
+    {W : Submodule K V} (hW : (polarBilin (Q.comp W.subtype)).Nondegenerate)
+    {ρ g : V ≃ₗ[K] V} (hρ : ρ ∈ supportedDerived Q W)
+    (hρfix : ∀ z ∈ W, ρ z = z → z = 0) (hcomm : Commute g ρ) :
+    ∀ w ∈ W, g w ∈ W := by
+  have hWon : PolarNondegOn Q W := polarNondegOn_of_nondegenerate hW
+  have hdisp : ∀ x : V, ρ x - x ∈ W := by
+    intro x
+    obtain ⟨w, hw, p, hp, hwpx⟩ := exists_add_eq_of_isCompl (isCompl_suppPerp hWon) x
+    have hρp : ρ p = p := supportedDerived_apply_perp hρ hp
+    have hρw : ρ w ∈ W := supportedDerived_apply_mem hρ hw
+    have hx : ρ x - x = ρ w - w := by
+      rw [← hwpx, map_add, hρp]
+      abel
+    rw [hx]
+    exact Submodule.sub_mem W hρw hw
+  let d : W →ₗ[K] W := ((ρ : V →ₗ[K] V) - 1).restrict (p := W) (q := W) fun x _ => hdisp x
+  have hdker : ∀ x : W, d x = 0 → x = 0 := by
+    intro x hx
+    have hval : ρ (x : V) - (x : V) = 0 := by
+      have h := congrArg Subtype.val hx
+      simpa [d] using h
+    exact Subtype.ext (hρfix (x : V) x.2 (sub_eq_zero.mp hval))
+  have hdinj : Function.Injective d := by
+    intro x y hxy
+    exact sub_eq_zero.mp (hdker (x - y) (by rw [map_sub, hxy, sub_self]))
+  have hdsurj : Function.Surjective d := LinearMap.surjective_of_injective hdinj
+  intro w hw
+  obtain ⟨y, hy⟩ := hdsurj ⟨w, hw⟩
+  have hyval : ρ (y : V) - (y : V) = w := by
+    have h := congrArg Subtype.val hy
+    simpa [d] using h
+  have hρcomm : g (ρ (y : V)) = ρ (g (y : V)) :=
+    congrArg (fun e : V ≃ₗ[K] V => e (y : V)) hcomm.eq
+  have hstep : g w = ρ (g (y : V)) - g (y : V) := by
+    rw [← hyval, map_sub, hρcomm]
+  rw [hstep]
+  exact hdisp (g (y : V))
 
 end CFSG.RankThree.PartOne.KCOrthogonal

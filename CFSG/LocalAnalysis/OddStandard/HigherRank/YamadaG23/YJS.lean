@@ -11,24 +11,7 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
-omit [Finite G] in
-private theorem actsAs_pow {g : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L g α) (n : ℕ) :
-    ActsAs L (g ^ n) (α ^ n) := by
-  induction n with
-  | zero => simpa using actsAs_one L
-  | succ n ih =>
-      rw [pow_succ, pow_succ]
-      exact actsAs_mul L ih h
-
-private theorem actsAs_zpow {g : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L g α) (k : ℤ) :
-    ActsAs L (g ^ k) (α ^ k) := by
-  rcases lt_or_ge k 0 with hk | hk
-  · obtain ⟨n, rfl⟩ := Int.eq_negSucc_of_lt_zero hk
-    simpa [zpow_negSucc] using actsAs_inv L (actsAs_pow h (n + 1))
-  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hk
-    simpa [zpow_natCast] using actsAs_pow h n
-
-private theorem A_le_S (s : Setting3 G L) : s.fr.A ≤ s.fr.S :=
+public theorem A_le_S (s : Setting3 G L) : s.fr.A ≤ s.fr.S :=
   Subgroup.closure_mono (by
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
@@ -204,5 +187,18 @@ theorem s3_jOn_S_injective (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center �
   exact s3_inj_on_S s hS hZ x.2 y.2 (jOn_actsAs L (s3_S_le_N s) x) (by
     rw [hxy]
     exact jOn_actsAs L (s3_S_le_N s) y)
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem _root_.CFSG.OddStandard.HigherRank.YamadaG23.s3_z_mem_S (s : Setting3 G L) : s.fr.z ∈ s.fr.S := A_le_S s (s3_z_mem_A s)
 
 end CFSG.OddStandard.HigherRank.YamadaG23

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusExclusionSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.PureFivePowerTorusAlternatingFourSupport
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -172,7 +174,7 @@ theorem local_A4_column_pairing {G : Type} [Group G] [Fintype G]
       rw [hcent, Subgroup.mem_subgroupOf] at h
       exact h
     have hglob := projection_apply_of_mul K W hWcard π hπW (ι k') (w := ((w' : H) : G))
-      (j := ((j' : H) : G)) w'.2 (hK ▸ CyclicInversion.le_centralizer_of_isCyclic W w'.2) hjK
+      (j := ((j' : H) : G)) w'.2 (hK ▸ le_centralizer_self_of_cyclic W w'.2) hjK
       (by
         change ((k' : H) : G) = _
         rw [hk']
@@ -333,8 +335,8 @@ theorem two_generator_column_identity {G : Type} [Group G] [Fintype G]
     ring
   have hcoefρ : characterPairing (CyclicInversion.inversionColumn P π lam₁)
       (basis.representation ρ).character = δ := by
-    rw [hT, PureFiveAlternatingFour.characterPairing_three_left, characterPairing_basis,
-      characterPairing_basis, characterPairing_basis, ite_eq_right (Ne.symm hρ1), ite_eq_left rfl,
+    rw [hT, PureFiveAlternatingFour.characterPairing_three_left, KleinFourColumns.pairing_basis,
+      KleinFourColumns.pairing_basis, KleinFourColumns.pairing_basis, ite_eq_right (Ne.symm hρ1), ite_eq_left rfl,
       ite_eq_right (Ne.symm hρτ₁)]
     ring
   have hδval : ∀ c₀ : ℂ, (∀ w : (P : Subgroup G), Subgroup.zpowers (w : G) = P →
@@ -422,7 +424,7 @@ theorem two_generator_column_identity {G : Type} [Group G] [Fintype G]
       rw [Subgroup.orderOf_coe]
       exact Nat.Coprime.coprime_dvd_right (orderOf_dvd_natCard j) hJcop
     have hπk := projection_apply_of_mul _ _ hWcard π hπW k w.2
-      (CyclicInversion.le_centralizer_of_isCyclic _ w.2)
+      (le_centralizer_self_of_cyclic _ w.2)
       (FivePowerColumn.right_le_centralizer hsup j.2) hkwj hjcop
     have hw : Subgroup.zpowers (w : G) = P := by
       rw [← hπk]
@@ -757,7 +759,7 @@ theorem pure_five_principal_tuple
       exact hgenord w hwW hw
     have hyY : (⟨w, hWC hwW⟩ : C t) ∈
         ((CFSG.generalizedFitting (Gamma t)).comap (barKappa t)).comap (nu t) :=
-      mem_of_index_eq_two_of_odd_orderOf hY (by rw [hy]; exact Odd.pow (by decide))
+      mem_of_odd_of_index_two hY (by rw [hy]; exact Odd.pow (by decide))
     exact local_degree_q_value_of_five_power n hn S fS hG t ht2 hnonab hcentral hnc p f hp hpodd
       hf hmodel hN ha he hqe ideal₂ localBasis localPrincipal hlocalPrincipal lφ hlφB hφdeg hφker
       ⟨w, hWC hwW⟩ hy hyY

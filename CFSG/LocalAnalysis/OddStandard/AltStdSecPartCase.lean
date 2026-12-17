@@ -46,7 +46,7 @@ theorem conj_mem_centralizer_of {R R' : Subgroup G} {g : G}
 @[expose] noncomputable def secConj {R R' : Subgroup G} (g : G) (hR : ∀ x, x ∈ R ↔ g * x * g⁻¹ ∈ R') :
     Sec G R ≃* Sec G R' :=
   QuotientGroup.congr _ _ (centralizerConj g hR)
-    (ClassicalInvolution.QuaternionStructure.oddCore_map_mulEquiv (centralizerConj g hR))
+    (ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (centralizerConj g hR))
 
 theorem secConj_mk {R R' : Subgroup G} (g : G) (hR : ∀ x, x ∈ R ↔ g * x * g⁻¹ ∈ R')
     (x : ↥(centralizer (R : Set G))) :

@@ -69,3 +69,19 @@ end Outdiag
     ψ.ker ≤ Subgroup.center L' → commutator L' = ⊤ → ¬ p ∣ Nat.card (Subgroup.center L')
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggCenterPrime_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
+    (h : GGCenterPrime p R') : GGCenterPrime p R := by
+  intro L' _ _ ψ hψ hker hperf
+  refine h L' (e.toMonoidHom.comp ψ) (e.surjective.comp hψ) ?_ hperf
+  intro x hx
+  apply hker
+  rw [MonoidHom.mem_ker] at hx
+  rw [MonoidHom.mem_ker]
+  exact e.injective (by rw [map_one]; exact hx)
+
+end CFSG.StandardType

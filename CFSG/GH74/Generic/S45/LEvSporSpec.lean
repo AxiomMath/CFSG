@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.GH74EvSporCheck
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import CFSG.Shared.Mathlib.Algebra.Order.Group.Nat
 
 public section
 
@@ -24,13 +26,13 @@ theorem EnumsSub.mem_iff {E : Array Table} {H : Subgroup (Equiv.Perm (Fin n))} (
     obtain ⟨c, hc, hrep⟩ := hE.1 k hk
     rw [← getElem!_pos E k hk] at hyk
     have h1 : Rep n y c := rep_of_tblEq hrep hyk
-    rwa [rep_unique hy h1]
+    rwa [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hy h1]
   · intro hg
     obtain ⟨k, hk, hrep⟩ := hE.2 g hg
     rw [memT, Array.any_eq_true]
     refine ⟨k, hk, ?_⟩
     rw [← getElem!_pos E k hk]
-    exact (tblEq_iff_eq hy hrep).2 rfl
+    exact (KS.Tbl.tblEq_iff_eq hy hrep).2 rfl
 
 theorem EnumsSub.forall {E : Array Table} {H : Subgroup (Equiv.Perm (Fin n))} (hE : EnumsSub n E H)
     {p : Table → Bool} {P : Equiv.Perm (Fin n) → Prop}
@@ -64,75 +66,16 @@ theorem enumOK_spec (hn : n < 2 ^ 32) {cap : ℕ} {gs : List Table} {sz : ℕ}
   exact rep_tp (hg' g (List.mem_toArray.mpr hgs))
 
 
-theorem invT_eq_foldl (n : ℕ) (P : Table) :
-    invT n P = (List.range' 0 n).foldl
-      (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0) := by
-  unfold invT
-  simp [Id.run]
-  rfl
-
-theorem invT_foldl_spec {n : ℕ} (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
-    (hinj : ∀ i < n, ∀ i' < n, (P[i]!).toNat = (P[i']!).toNat → i = i') :
-    ∀ m ≤ n, ((List.range' 0 m).foldl
-        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0)).size = n ∧
-      ∀ i < m, ((List.range' 0 m).foldl
-        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
-          (Array.replicate n 0))[(P[i]!).toNat]! = UInt32.ofNat i := by
-  intro m
-  induction m with
-  | zero => intro _; simp
-  | succ m ih =>
-    intro hm
-    obtain ⟨hs, hi⟩ := ih (by omega)
-    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    simp only [zero_add, one_mul]
-    set r := (List.range' 0 m).foldl (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
-      (Array.replicate n 0) with hr
-    refine ⟨by rw [Array.size_setIfInBounds, hs], fun i hi' => ?_⟩
-    have hmn : m < n := by omega
-    have hPm := hlt m hmn
-    have hbound : (P[m]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
-      rw [Array.size_setIfInBounds, hs]; exact hPm
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi' with hlt' | heq
-    · have hne : (P[m]!).toNat ≠ (P[i]!).toNat := fun h' => by
-        have := hinj m hmn i (by omega) h'
-        omega
-      have hbi : (P[i]!).toNat < r.size := by rw [hs]; exact hlt i (by omega)
-      have hbi' : (P[i]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
-        rw [Array.size_setIfInBounds]; exact hbi
-      rw [getElem!_pos (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)) (P[i]!).toNat hbi',
-        Array.getElem_setIfInBounds_ne hbi hne, ← getElem!_pos r (P[i]!).toNat hbi]
-      exact hi i hlt'
-    · subst heq
-      rw [getElem!_pos (r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (P[i]!).toNat hbound,
-        Array.getElem_setIfInBounds_self]
-
 theorem invOK_invT {n : ℕ} (hn : n < 2 ^ 32) (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
     (hinj : ∀ i < n, ∀ i' < n, (P[i]!).toNat = (P[i']!).toNat → i = i') :
     invOK n P (invT n P) = true := by
-  rw [invOK, allIn_eq_true]
+  rw [invOK, KS.PK.mth_allIn_iff]
   intro i _ hi
-  have h := (invT_foldl_spec P hlt hinj n le_rfl).2 i hi
-  rw [← invT_eq_foldl] at h
+  have h := (Sporadic.Bridge.Fi23.invT_foldl_spec P hlt hinj n le_rfl).2 i hi
+  rw [← KC.Misc.RuBase.invT_eq_foldl] at h
   rw [beq_iff_eq]
   unfold ap
   rw [h, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (hi.trans hn)]
-
-theorem rep_invT_of_rep {n : ℕ} (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)}
-    (hT : Rep n T g) : Rep n (invT n T) g⁻¹ := by
-  refine Rep.inv_of_invOK hT (invOK_invT hn T ?_ ?_)
-  · intro i hi
-    have := hT i hi
-    unfold ap at this
-    rw [this]
-    exact idx_lt g hi
-  · intro i hi i' hi' h
-    have h1 := hT i hi
-    have h2 := hT i' hi'
-    unfold ap at h1 h2
-    rw [h1, h2] at h
-    have := congrArg (idx n g⁻¹) h
-    rwa [idx_inv_idx, idx_inv_idx] at this
 
 
 theorem cent5_spec (hn : n < 2 ^ 32) {C : Array Table} {H : Subgroup (Equiv.Perm (Fin n))}
@@ -165,8 +108,8 @@ theorem cent5_spec (hn : n < 2 ^ 32) {C : Array Table} {H : Subgroup (Equiv.Perm
         simp only [Bool.not_true, Bool.false_or, List.any_eq_true, List.mem_range,
           Bool.or_eq_true] at hp
         obtain ⟨j, -, hj | hj⟩ := hp
-        · exact ⟨j, Or.inl ((tblEq_iff_eq hTc' (Rep.powT hn hT j)).1 hj)⟩
-        · exact ⟨j, Or.inr ((tblEq_iff_eq hTc' (Rep.compT ht (Rep.powT hn hT j))).1 hj)⟩
+        · exact ⟨j, Or.inl ((KS.Tbl.tblEq_iff_eq hTc' (Rep.powT hn hT j)).1 hj)⟩
+        · exact ⟨j, Or.inr ((KS.Tbl.tblEq_iff_eq hTc' (Rep.compT ht (Rep.powT hn hT j))).1 hj)⟩
     · have := hC.forall (p := fun c => !commTT n (compT n vT c) T)
         (P := fun c => v * c * z ≠ z * (v * c)) ?_ hB c hc
       · exact this
@@ -254,7 +197,7 @@ theorem elemAb_spec (hn : n < 2 ^ 32) {E : Array Table} {H : Subgroup (Equiv.Per
   intro T x hT hp
   simp only [Bool.and_eq_true] at hp
   obtain ⟨h1, h2⟩ := hp
-  refine ⟨(tblEq_iff_eq (Rep.compT hT hT) (Rep.idT hn)).1 h1, fun y hy => ?_⟩
+  refine ⟨(KS.Tbl.tblEq_iff_eq (Rep.compT hT hT) (Rep.idT hn)).1 h1, fun y hy => ?_⟩
   obtain ⟨Ty, hTyE, hTy⟩ := hE.rep_mem hy
   rw [Array.all_eq_true_iff_forall_mem] at h2
   exact (commTT_iff hT hTy).1 (h2 Ty hTyE)
@@ -270,25 +213,6 @@ theorem conjIn_spec {M : Array Table} {Msub : Subgroup (Equiv.Perm (Fin n))} (hM
     Rep.compT (Rep.compT he hb) hei
   rw [hM.mem_iff h1, hM.mem_iff h2]
 
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] [Finite G] {M : Subgroup G} {e : G}
-    (h : ∀ m ∈ M, e * m * e⁻¹ ∈ M) : e ∈ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have hle : M.map (MulAut.conj e).toMonoidHom ≤ M := by
-    rintro _ ⟨m, hm, rfl⟩
-    exact h m hm
-  have heq : M.map (MulAut.conj e).toMonoidHom = M :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj e).injective])
-  have hx' : e * x * e⁻¹ ∈ M.map (MulAut.conj e).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨m, hm, hmx⟩ := hx'
-  have : m = x := by
-    have h1 : e * m * e⁻¹ = e * x * e⁻¹ := hmx
-    simpa using h1
-  rw [← this]
-  exact hm
-
 
 theorem card_normCount {Q : CFSG.Certificates.RawSchreierDatum n} (hn : n < 2 ^ 32)
     (hQ : CFSG.Certificates.ValidSchreier Q) {M : Array Table}
@@ -299,7 +223,7 @@ theorem card_normCount {Q : CFSG.Certificates.RawSchreierDatum n} (hn : n < 2 ^ 
   classical
   have hf : ∀ T g, Rep n T g → (normPred n M a b T = true ↔
       (g * ag * g⁻¹ ∈ Msub ∧ g * bg * g⁻¹ ∈ Msub)) := fun T g hT =>
-    conjIn_spec hM ha hb hT (rep_invT_of_rep hn hT)
+    conjIn_spec hM ha hb hT (Sporadic.Th.rep_invT_of_rep hn hT)
   have h := countProducts_spec (P := fun x : Equiv.Perm (Fin n) =>
     x * ag * x⁻¹ ∈ Msub ∧ x * bg * x⁻¹ ∈ Msub) hf (forall₂_levelTables hn Q)
     (Rep.idT (G := Equiv.Perm (Fin n)) hn)

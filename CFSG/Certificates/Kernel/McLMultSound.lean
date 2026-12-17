@@ -23,7 +23,7 @@ theorem strictLs_eq {α : Type} (L : List V) (k : List V → α) : strictLs L k 
 
 theorem eqL_iff {X Y : V} : eqL X Y = true ↔ X = Y := by
   unfold eqL
-  rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq]
+  rw [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq]
   constructor
   · rintro ⟨h1, h2⟩
     exact V.ext' h1 h2
@@ -43,7 +43,7 @@ structure Canon (d : Nat) (X : V) : Prop where
 
 theorem canonL_spec {d : Nat} {X : V} (h : canonL d X = true) : Canon d X := by
   unfold canonL at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq,
+  rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq,
     Nat.blt_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   have e : Nat.shiftLeft 1 (d * d) = 2 ^ (d * d) := Nat.one_shiftLeft (d * d)
@@ -91,7 +91,7 @@ theorem IdL.mt {I : V} (h : IdL d I) : mt d I = 1 := by
   rw [← h.eq, toMat_idM]
 
 theorem idL_of {I : V} (h : bAnd(canonL d I, eqMK d (idM d) (unlane d I)) = true) : IdL d I := by
-  rw [bAnd_eq, Bool.and_eq_true, ← CFSG.KS.F3R.eqM_eq] at h
+  rw [C690.gcBA, Bool.and_eq_true, ← CFSG.KS.F3R.eqM_eq] at h
   exact ⟨eq_of_canonM (canonM_idM d) (canonM_unlane d (canonL_spec h.1).wf)
     (toMat_eq_of_eqM h.2)⟩
 
@@ -156,7 +156,7 @@ theorem genCheck_spec {E : Nat} {I A B : V} {Y : List V} {rels : List (List (Fin
       (∀ i : Fin 6, evalK d E I (at6 Y) (at6 Y) (comm i) = at6 Y i.val) ∧
       evalK d E I (at6 Y) (at6 Y) sa = A ∧ evalK d E I (at6 Y) (at6 Y) sb = B := by
   unfold genCheck at h
-  simp only [bAnd_eq, Bool.and_eq_true, List.all_eq_true, eqL_iff, List.mem_finRange,
+  simp only [C690.gcBA, Bool.and_eq_true, List.all_eq_true, eqL_iff, List.mem_finRange,
     true_implies] at h
   exact h
 
@@ -172,7 +172,7 @@ theorem coverCheck_spec {E : Nat} {I : V} {X Xi : List V} {rels : List (List (Fi
       mulL d E (evalK d E I (at6 X) (at6 Xi) z)
         (mulL d E (evalK d E I (at6 X) (at6 Xi) z) (evalK d E I (at6 X) (at6 Xi) z)) = I := by
   unfold coverCheck centralK orderThreeK at h
-  simp only [bAnd_eq, Bool.and_eq_true, List.all_eq_true, eqL_iff, List.mem_finRange,
+  simp only [C690.gcBA, Bool.and_eq_true, List.all_eq_true, eqL_iff, List.mem_finRange,
     List.mem_range, true_implies, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   refine ⟨fun i hi => ?_, h2, h3, canonL_spec h4, ?_, h6⟩

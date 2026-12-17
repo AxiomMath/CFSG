@@ -315,15 +315,6 @@ theorem ae6_AE8_transfer (h : AE6AE8Fin) {k : Fin 3} (e : MulAut AE6Om)
     have := key _ hv _ hS
     rwa [MulEquiv.apply_symm_apply, inv_mul_cancel_right] at this
 
-theorem ae6_aut_word {e : MulAut AE6Om} {π : Fin 8 → Fin 8} (he : ∀ i, e (A6.curtisGen i) = A6.curtisGen (π i))
-    (w : List (Fin 8)) : e (ae6Word w) = ae6Word (w.map π) := by
-  induction w with
-  | nil => simp [ae6Word]
-  | cons a w ih =>
-    simp only [ae6Word] at ih ⊢
-    rw [List.map_cons, List.prod_cons, map_mul, ih, he]
-    rfl
-
 @[expose] def ae6DiagVertex : Fin 2 → Fin 3 := ![2, 1]
 
 section Diag
@@ -339,15 +330,11 @@ theorem ae6DiagTwin_mem (cc : Fin 2) : ∀ j ∈ ae6TwinWord (ae6DiagTwin cc), j
 theorem ae6Diag_leftInverse (cc : Fin 2) : Function.LeftInverse (ae6Diag cc) (ae6Diag cc) := by
   fin_cases cc <;> decide
 
-theorem ae6ModelK_eq_words :
-    ae6ModelK = Subgroup.closure {ae6Word (ae6KWord 0), ae6Word (ae6KWord 1)} := by
-  simp only [ae6ModelK, ae6KWord, Matrix.cons_val_zero, Matrix.cons_val_one]
-
 theorem ae6_diag_K_le (h : AE6AE8Fin) (cc : Fin 2) {e : MulAut AE6Om}
     (he : ∀ i, e (A6.curtisGen i) = A6.curtisGen (ae6Diag cc i)) :
     ae6ModelK.map e.toMonoidHom ≤ ae6Twin (ae6DiagTwin cc) := by
-  rw [ae6ModelK_eq_words, MonoidHom.map_closure, Subgroup.closure_le, Set.image_insert_eq, Set.image_singleton,
-    Set.insert_subset_iff, Set.singleton_subset_iff, MulEquiv.coe_toMonoidHom, ae6_aut_word he, ae6_aut_word he]
+  rw [ae6ModelK_eq, MonoidHom.map_closure, Subgroup.closure_le, Set.image_insert_eq, Set.image_singleton,
+    Set.insert_subset_iff, Set.singleton_subset_iff, MulEquiv.coe_toMonoidHom, A6h2.aut_ae6Word he, A6h2.aut_ae6Word he]
   exact ⟨(h.2.2.2.2.2.2.2.2.2 cc).2 0, (h.2.2.2.2.2.2.2.2.2 cc).2 1⟩
 
 theorem ae6_diag_K_eq (h : AE6AE8Fin) (cc : Fin 2) {e : MulAut AE6Om}

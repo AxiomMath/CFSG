@@ -44,7 +44,7 @@ theorem e17_Omega1_le_Y (h : L41GPh16 t L S x₁ x₂ lam rho)
     have hsq : (t * e * t⁻¹) * (t * e * t⁻¹) = t * (e * e) * t⁻¹ := by group
     rw [hsq, he.2]
     group
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htE : t ∉ E₀ := fun ht => h.q1facts.t_not_mem ht.1
   have hno : ∀ E' : Subgroup G, CFSG.Open.IsElemAbelian 2 E' → Nat.card E' = 16 →
       E' ≤ centralizer ({t} : Set G) → False :=

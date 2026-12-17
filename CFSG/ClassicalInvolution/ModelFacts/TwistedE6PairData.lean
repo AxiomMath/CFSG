@@ -16,36 +16,6 @@ section Generic
 
 variable {τ : Tag}
 
-theorem iform_smul_smul (w : WeylGroup τ) (x y : Fin τ.rank → ℤ) :
-    iform (w • x) (w • y) = iform x y := by
-  obtain ⟨c, hc, h⟩ := exists_inner_ofLattice_eq_iform τ
-  have h1 : inner ℝ (ofLattice (w • x)) (ofLattice (w • y)) =
-      inner ℝ (ofLattice x) (ofLattice y) := by
-    rw [← weylAct_ofLattice, ← weylAct_ofLattice, LinearIsometryEquiv.inner_map_map]
-  rw [h, h] at h1
-  have : (iform (w • x) (w • y) : ℝ) = iform x y := mul_left_cancel₀ hc.ne' h1
-  exact_mod_cast this
-
-theorem iform_self_nonneg (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [iform]
-  · exact (iform_self_pos hx).le
-
-theorem iform_sq_le (x y : Fin τ.rank → ℤ) : iform x y ^ 2 ≤ iform x x * iform y y := by
-  by_cases hy : y = 0
-  · subst hy
-    simp [iform]
-  have hyy := iform_self_pos hy
-  set a := iform y y with ha
-  set b := iform x y with hb
-  have h := iform_self_nonneg (a • x - b • y)
-  simp only [iform_sub_left, iform_sub_right, iform_smul_left, iform_smul_right] at h
-  rw [iform_comm y x, ← hb, ← ha] at h
-  have h2 : a * (a * iform x x - b ^ 2) ≥ 0 := by nlinarith
-  have := nonneg_of_mul_nonneg_right (by linarith : 0 ≤ a * (a * iform x x - b ^ 2)) hyy
-  nlinarith
-
 end Generic
 
 section E6
@@ -58,22 +28,13 @@ theorem isRoot_thetaE6 : IsRoot .E6 thetaE6 := isRoot_e6Theta
 
 @[expose] def JE6 : Set (Fin (Tag.rank .E6)) := {j | j.val ≠ 1}
 
-theorem iform_eq_sum_single' (θ v : Fin (Tag.rank .E6) → ℤ) :
-    iform θ v = ∑ j, v j * iform θ (Pi.single j 1) := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => by ring
-
 theorem iform_thetaE6_single_eq (j : Fin (Tag.rank .E6)) :
     iform thetaE6 (Pi.single j 1) = if j.val = 1 then 1 else 0 := by
   fin_cases j <;> decide
 
 theorem iform_thetaE6_eq (v : Fin (Tag.rank .E6) → ℤ) :
     iform thetaE6 v = v ⟨1, by decide⟩ := by
-  rw [iform_eq_sum_single']
+  rw [StandardType.SmallExc.E6Node.iform_eq_sum_single_right]
   simp only [iform_thetaE6_single_eq]
   rw [Finset.sum_eq_single (⟨1, by decide⟩ : Fin (Tag.rank .E6))]
   · simp
@@ -103,18 +64,6 @@ theorem mem_parabolicRoots_E6 {σ : Fin (Tag.rank .E6) → ℤ} (hσ : IsRoot .E
   rw [this]
   rw [iform_thetaE6_eq] at h
   exact h
-
-theorem iform_self_isRoot_E6 {σ : Fin (Tag.rank .E6) → ℤ} (hσ : IsRoot .E6 σ) :
-    iform σ σ = 2 := by
-  have h : ∀ σ ∈ rootFinset .E6, iform σ σ = 2 := by decide +kernel
-  exact h σ (mem_rootFinset.2 hσ)
-
-theorem abs_iform_le_two_E6 {ρ σ : Fin (Tag.rank .E6) → ℤ} (hρ : IsRoot .E6 ρ)
-    (hσ : IsRoot .E6 σ) : |iform ρ σ| ≤ 2 := by
-  have h := iform_sq_le ρ σ
-  rw [iform_self_isRoot_E6 hρ, iform_self_isRoot_E6 hσ] at h
-  rw [abs_le]
-  constructor <;> nlinarith
 
 theorem even_iform_self_E6 (y : Fin (Tag.rank .E6) → ℤ) : Even (iform y y) := by
   have h : ∀ z : Fin (Tag.rank .E6) → ZMod 2,
@@ -162,11 +111,6 @@ theorem exists_eq_two_smul_of_even_iform_single_E6_aux (x : Fin Tag.E6.rank → 
   simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_ofNat]
   have := h4 i
   linarith
-
-theorem exists_eq_two_smul_of_even_iform_single_E6 (x : Fin (Tag.rank .E6) → ℤ)
-    (hx : ∀ j, Even (iform x (Pi.single j 1))) :
-    ∃ y : Fin (Tag.rank .E6) → ℤ, x = 2 • y :=
-  exists_eq_two_smul_of_even_iform_single_E6_aux x hx
 
 end E6
 

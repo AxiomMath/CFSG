@@ -61,7 +61,7 @@ theorem GGResHyp.spSplit_three_model
   have hp2 : p ≠ 2 := hcfg.1.2.2.2.2.2.1.2.1
   obtain ⟨hLc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => (lab.tag = .B ∨ lab.tag = .C) ∧ lab.rank = 3 ∧ p ∣ 2 ^ lab.n - 1)
-    (fun lab _ hs => nbrC_labelAll_guard (spSplitThree_labelAll hp hp2 hs))
+    (fun lab _ hs => tm_labelAll_guard (spSplitThree_labelAll hp hp2 hs))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, Fraw, -, -, θ, ⟨-, hN, h3I⟩, n, F, _, _, _, e, hF, hlift,
     hpq, hIinn⟩ := largeEvenRawDatum_exists hraw

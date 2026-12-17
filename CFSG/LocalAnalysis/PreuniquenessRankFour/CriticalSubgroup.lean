@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -170,22 +172,6 @@ theorem pGroup_normal_subgroup_meets_centralPrimeTorsion
   rw [hmemberIdentity, orderOf_one] at horder
   exact (Fact.out : prime.Prime).ne_one horder.symm
 
-theorem subgroup_center_image_eq_inf_centralizer
-    {source : Type u} [Group source] (subgroup : Subgroup source) :
-    (Subgroup.center subgroup).map subgroup.subtype =
-      subgroup ⊓ Subgroup.centralizer (subgroup : Set source) := by
-  ext member
-  constructor
-  · rintro ⟨lift, hlift, rfl⟩
-    refine ⟨lift.property, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro other hother
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hlift (⟨other, hother⟩ : subgroup))
-  · rintro ⟨hmember, hcentral⟩
-    refine ⟨⟨member, hmember⟩, Subgroup.mem_center_iff.mpr ?_, rfl⟩
-    intro other
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hcentral other other.property
-
 theorem subgroup_quotient_map_le_center_of_commutator_le
     {source : Type u} [Group source] (normal subgroup : Subgroup source) [normal.Normal]
     (hcommutator : ⁅(⊤ : Subgroup source), subgroup⁆ ≤ normal) :
@@ -238,7 +224,7 @@ theorem pGroup_has_characteristic_critical_subgroup
   let quotientHom := QuotientGroup.mk' center
   have hcenterCritical : center ≤ critical := Subgroup.map_subtype_le _
   have hcriticalCentralizer : critical ⊓ centralizer = center :=
-    (subgroup_center_image_eq_inf_centralizer critical).symm
+    (center_map_subtype_eq_inf_centralizer critical).symm
   have hcenterCentralizer : center ≤ centralizer := by rw [← hcriticalCentralizer]; exact inf_le_right
   have hcriticalImageCentral : critical.map quotientHom ≤ Subgroup.center (source ⧸ center) :=
     subgroup_quotient_map_le_center_of_commutator_le center critical hmaximal.1.2.2
@@ -299,7 +285,7 @@ theorem pGroup_has_characteristic_critical_subgroup
     let : larger.Characteristic := inferInstance
     have hcenterLarger : center ≤ larger := hcenterCritical.trans le_sup_left
     have hcenterLargerCentral : center ≤ (Subgroup.center larger).map larger.subtype := by
-      rw [subgroup_center_image_eq_inf_centralizer]
+      rw [center_map_subtype_eq_inf_centralizer]
       refine le_inf hcenterLarger ?_
       apply Subgroup.le_centralizer_iff.mpr
       apply sup_le
@@ -1128,20 +1114,6 @@ theorem cyclic_center_quotient_action_kernel_isPGroup
   have hprimeDivides := sylow.dvd_card_of_dvd_card hdivides
   rw [hcard] at hprimeDivides
   exact (hprime.ne_one (Nat.dvd_one.mp hprimeDivides)).elim
-
-theorem pGroup_of_kernel_and_range
-    {source : Type u} {target : Type v} [Group source] [Group target]
-    (prime : ℕ) (hom : source →* target)
-    (hkernel : IsPGroup prime hom.ker) (hrange : IsPGroup prime hom.range) :
-    IsPGroup prime source := by
-  have hkernelRestrict : IsPGroup prime hom.rangeRestrict.ker := by
-    rw [MonoidHom.ker_rangeRestrict]
-    exact hkernel
-  have htop : IsPGroup prime (⊤ : Subgroup source) := by
-    have hgroup := (hrange.to_subgroup ⊤).comap_of_ker_isPGroup hom.rangeRestrict hkernelRestrict
-    rw [Subgroup.comap_top] at hgroup
-    exact hgroup
-  exact htop.of_equiv Subgroup.topEquiv
 
 theorem faithful_critical_restriction_action_kernel_isPGroup
     {acting : Type u} {source : Type v}

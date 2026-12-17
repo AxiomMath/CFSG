@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13827Gi
 public import CFSG.Quasithin.H13.A6S13824f
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -100,14 +101,14 @@ theorem A₁_le_UH_u33
     rw [hA1, Subgroup.mem_bot] at h3
     rw [h3]
     exact W.one_mem
-  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := isPGroup_of_isElemAbelian hF.F911_3
+  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_3
   have hle' : (centralizerMod W (conjClosure S.V3 H) (F8.Uγ S.V3 H (g : G))).relIndex
       (conjClosure S.V3 H) ≤
         (F8.Uγ S.V3 H (g : G) ⊓ pCoreOf 2 H).relIndex (F8.Uγ S.V3 H (g : G)) := by
     calc (centralizerMod W (conjClosure S.V3 H) (F8.Uγ S.V3 H (g : G))).relIndex
           (conjClosure S.V3 H)
         ≤ (F8.DH S.V3 (fsuV1 T V) H (g : G)).relIndex (conjClosure S.V3 H) :=
-          Subgroup.relIndex_le_of_le_left hDH (relIndex_ne_zero' _ _)
+          Subgroup.relIndex_le_of_le_left hDH (Stroth.s1_relIndex_ne_zero _ _)
       _ = 2 ^ mIdx (conjClosure S.V3 H) (F8.DH S.V3 (fsuV1 T V) H (g : G)) :=
           HypF98.relIndex_eq_two_pow_mIdx hU2
       _ ≤ 2 ^ mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) :=
@@ -207,7 +208,7 @@ theorem e4_u33
     have hx1 : InternalSec.secMk (W.subgroupOf (conjClosure S.V3 H)) ⟨a, haU⟩ ≠ 1 := fun h =>
       haW ((A6Mod.secMk_eq_one_iff _).1 h)
     have hx := hsU.secMk_mem_fixV (x := ⟨a, haU⟩) hUγH fun f hf => by
-      have hc := isElemAbelian_comm hUγel hf haUγ
+      have hc := StandardType.a8nr_comm_of_mem hUγel hf haUγ
       have e : f * a * f⁻¹ * a⁻¹ = 1 := by rw [hc]; group
       rw [e]
       exact W.one_mem

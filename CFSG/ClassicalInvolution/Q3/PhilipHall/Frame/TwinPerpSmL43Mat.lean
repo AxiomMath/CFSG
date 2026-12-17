@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmL43Cert
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L4T2c
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4Out
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Defs
+public import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -42,9 +43,6 @@ theorem smul_bd (c : 𝕜) (a b : Matrix (Fin 2) (Fin 2) 𝕜) : c • bd a b = 
   fin_cases i <;> fin_cases j <;> simp [bd]
 
 variable [CharP 𝕜 3]
-
-variable (𝕜) in
-theorem three_eq_zero' : (3 : 𝕜) = 0 := by exact_mod_cast CharP.cast_eq_zero 𝕜 3
 
 variable (𝕜) in
 @[expose] def qI : SL(2, 𝕜) := OrthQ8.sl2I

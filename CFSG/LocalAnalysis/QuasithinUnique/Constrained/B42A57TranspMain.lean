@@ -79,8 +79,6 @@ theorem altDn7_ker' : Subgroup.zpowers (G6.allOnes 7) ⊓ G6.coreMod 7 =
     rw [← hmod, h, zpow_one] at hz2
     exact hz2
 
-theorem altDn7_ker : (FFModel.altDn 7).ker = ⊥ := altDn7_ker'
-
 theorem alternatingNatural_seven_of_transvection {S : Type} [CommGroup S] [Finite S]
     (hS : ∀ s : S, s * s = 1) {G L : Subgroup (MulAut S)} (C : Bridge.Alt57.Ctx G L 7)
     (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup S) ⊤)

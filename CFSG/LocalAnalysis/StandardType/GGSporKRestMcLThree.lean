@@ -8,10 +8,6 @@ public section
 
 namespace CFSG.StandardType.SporadicShape
 
-theorem sporKRest_cover_McL_3_carrier :
-    SporKRestCover 3 Blueprint.NativeSporadic.McL :=
-  Certificates.certificate1023403
-
 private theorem ggSporKRestMcL_leaf
     {p : ℕ}
     (h : SporKRestCover p Blueprint.NativeSporadic.McL) :
@@ -22,6 +18,6 @@ private theorem ggSporKRestMcL_leaf
 
 theorem sporKRest_cover_McL_3 :
     SporKRestCover 3 (TauCeti.CFSGIndex.sporadic .McL).Group :=
-  ggSporKRestMcL_leaf sporKRest_cover_McL_3_carrier
+  ggSporKRestMcL_leaf Certificates.certificate1023403
 
 end CFSG.StandardType.SporadicShape

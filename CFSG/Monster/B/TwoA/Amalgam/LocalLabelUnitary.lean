@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.LocalLabel
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeCore
 public import CFSG.Monster.B.TwoA.Amalgam.DistTwoCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -106,21 +107,18 @@ theorem conj_conj_eq {M : Type*} [Group M] (a b c : M) :
     a⁻¹ * (b⁻¹ * c * b) * a = (a⁻¹ * b * a)⁻¹ * (a⁻¹ * c * a) * (a⁻¹ * b * a) := by
   group
 
-theorem conj_conj_inv_eq {M : Type*} [Group M] (a c : M) : a⁻¹ * (a * c * a⁻¹) * a = c := by
-  group
-
 theorem conjRho_surjective :
     Function.Surjective (conjRho g (labelLocalHom u).rho) := by
   intro γ
   obtain ⟨y, hy⟩ := (labelLocalHom u).surj
     (SemidirectProduct.inl g * γ * (SemidirectProduct.inl g)⁻¹)
   exact ⟨y, (congrArg (fun r => (SemidirectProduct.inl g)⁻¹ * r * SemidirectProduct.inl g)
-    hy).trans (conj_conj_inv_eq _ _)⟩
+    hy).trans (conj_id_one _ _)⟩
 
 theorem conjRho_eq_one_iff
     (y : vStab u) :
     conjRho g (labelLocalHom u).rho y = 1 ↔ ((y : Shat) : Dfull) ∈ Subgroup.zpowers (clabel u) :=
-  (conj_inv_eq_one_iff _ _).trans (labelLocalHom_rho_eq_one_iff u y)
+  (conj_eq_one_iff_gen _ _).trans (labelLocalHom_rho_eq_one_iff u y)
 
 theorem ivConj_stabAct
     (y : vStab u) (z : cgraph.neighborSet u) :
@@ -173,13 +171,13 @@ include hvu in
 theorem ivConj_eq_rootInv
     (hgv : g * rootInv * g⁻¹ = (labelLocalHom u).iv ⟨v, hvu⟩) :
     (ivConj u g ⟨v, hvu⟩ : stdGroup) = rootInv :=
-  (congrArg (fun r => g⁻¹ * r * g) hgv.symm).trans (conj_conj_inv_eq g rootInv)
+  (congrArg (fun r => g⁻¹ * r * g) hgv.symm).trans (conj_id_one g rootInv)
 
 include hwu in
 theorem ivConj_eq_tMinus
     (hgw : g * tMinus * g⁻¹ = (labelLocalHom u).iv ⟨w, hwu⟩) :
     (ivConj u g ⟨w, hwu⟩ : stdGroup) = tMinus :=
-  (congrArg (fun r => g⁻¹ * r * g) hgw.symm).trans (conj_conj_inv_eq g tMinus)
+  (congrArg (fun r => g⁻¹ * r * g) hgw.symm).trans (conj_id_one g tMinus)
 
 theorem mem_stab3_iff (y : Shat) :
     y ∈ vStab v ⊓ vStab w ⊓ vStab u ↔ cvMul v y = v ∧ cvMul w y = w ∧ cvMul u y = u := by

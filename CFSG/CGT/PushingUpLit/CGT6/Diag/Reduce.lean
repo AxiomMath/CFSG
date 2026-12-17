@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbLayer
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Defs
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ReduceCenter
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -168,7 +169,7 @@ theorem diagReduction_of_schreier (hS : SchreierFor Assembly.InCatalog) (hM4 : S
       have hl2 : (l : MulAut V) ∈ K ⊔ cj t K := by
         rw [← hLeq]
         exact l.2
-      obtain ⟨a, ha, b, hb, hl⟩ := (Nine7.mem_sup_iff_of_comm hKcomm).1 hl2
+      obtain ⟨a, ha, b, hb, hl⟩ := (mem_sup_of_commutator_eq_bot hKcomm).1 hl2
       apply Subtype.ext
       have h1 : (z : MulAut V) * a = a * z :=
         (congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨a, ha⟩)).symm

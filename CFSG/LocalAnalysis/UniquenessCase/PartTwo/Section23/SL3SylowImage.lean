@@ -37,26 +37,6 @@ private theorem phiT_apply_mkTil_of_mem_centralizer (c : Ctx23L D Ch)
       _ = v.val := by group
   rw [hcomm]
 
-private theorem phiL_apply_mkTil_of_mem_centralizer (c : Ctx23L D Ch)
-    (hV : IsElemAbelian 2 c.V) {x : ↥c.L}
-    (hcent : (x : G) ∈ Subgroup.centralizer (D.Z : Set G)) (v : IntMod c.V hV)
-    (hvZ : v.val ∈ D.Z) :
-    ((c.phiL hV x : ↥(c.H hV)) : MulAut (c.W hV))
-        (mkTil (⊥ : Subgroup G) c.V hV v) =
-      mkTil (⊥ : Subgroup G) c.V hV v := by
-  unfold Ctx23L.phiL
-  change actTil (⊥ : Subgroup G) c.V hV ⟨(x : G), c.L_le_stabTil x.2⟩
-    (mkTil (⊥ : Subgroup G) c.V hV v) = _
-  rw [actTil_mk]
-  congr 1
-  apply IntMod.val_injective
-  rw [actStab_apply_val]
-  have hcomm : (x : G) * v.val * (x : G)⁻¹ = v.val := by
-    have hc := (Subgroup.mem_centralizer_iff.mp hcent) v.val hvZ
-    calc (x : G) * v.val * (x : G)⁻¹ = v.val * (x : G) * (x : G)⁻¹ := by rw [hc]
-      _ = v.val := by group
-  rw [hcomm]
-
 private theorem Ztil_fixed_sylowStar (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     ∀ s ∈ (c.sylowStar hV : Subgroup ↥(c.H hV)), ∀ y ∈ c.Ztil hV,
       (s : MulAut (c.W hV)) y = y := by

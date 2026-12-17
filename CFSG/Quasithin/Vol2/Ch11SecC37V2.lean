@@ -20,12 +20,12 @@ theorem fix_autOn_iff {V P : Subgroup G} (hPV : P ≤ Subgroup.normalizer (V : S
     intro p hp
     have h1 := h (conjAct V ⟨p, hPV hp⟩) ⟨⟨p, hPV hp⟩, hp, rfl⟩
     have h2 := congrArg Subtype.val h1
-    rw [conjAct_apply_coe] at h2
+    rw [M22F.conjAct_apply_m22f] at h2
     calc p * x = (p * x * p⁻¹) * p := by group
       _ = x * p := by rw [show p * (x : G) * p⁻¹ = x from h2]
   · rintro hx σ ⟨z, hz, rfl⟩
     apply Subtype.ext
-    rw [conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hx z hz, mul_inv_cancel_right]
+    rw [M22F.conjAct_apply_m22f, Subgroup.mem_centralizer_iff.mp hx z hz, mul_inv_cancel_right]
 
 omit [Finite G] in
 theorem conj_conj (g u x : G) :
@@ -54,7 +54,7 @@ theorem relIndex_CA (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : Stmt11_
     (conjSubgroup (fsuV T I) g ⊓ Subgroup.centralizer (VZ T H : Set G)).relIndex
       (conjSubgroup (fsuV T I) g) = 2 ^ n := by
   have : IsMulCommutative ↥(VZ T H) := s.isElemAbelian_VZ.1
-  rw [← card_autOn_eq_relIndex (s.hAT.trans (s.T_le.trans (le_normalizer_VZ T H)))]
+  rw [← AutOn.card_autOn_eq_relIndex (s.hAT.trans (s.T_le.trans (le_normalizer_VZ T H)))]
   exact s.card_aStar hAS hF h1102 hG2 h1122 h1134 h1135 h1136
 
 theorem card_le_fix (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : Stmt11_0_2)
@@ -73,7 +73,7 @@ theorem card_le_fix (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : Stmt11_
   refine Nat.mul_le_mul_left _ (Nat.card_le_card_of_injective
     (fun c => ⟨⟨g * c * g⁻¹, mem_conjSubgroup_iff.mp c.2.1⟩, ?_⟩) ?_)
   · apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f]
     show g * u * g⁻¹ * (g * c * g⁻¹) * (g * u * g⁻¹)⁻¹ = g * c * g⁻¹
     have hcu : u * c = c * u := Subgroup.mem_centralizer_iff.mp c.2.2 u hu
     calc g * u * g⁻¹ * (g * c * g⁻¹) * (g * u * g⁻¹)⁻¹ = g * (u * c * u⁻¹) * g⁻¹ := by group

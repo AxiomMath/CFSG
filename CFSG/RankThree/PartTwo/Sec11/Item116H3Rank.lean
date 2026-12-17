@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116PRank
 public import CFSG.RankThree.GroupTheory.ThetaComponents
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,18 +26,6 @@ section Core
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem zpowers_eq_of_orderOf_prime_local {q : ℕ} (hq : q.Prime) {x y : G}
-    (hx : orderOf x = q) (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) :
-    Subgroup.zpowers y = Subgroup.zpowers x := by
-  have hle : Subgroup.zpowers y ≤ Subgroup.zpowers x := Subgroup.zpowers_le.2 hy
-  have hdvd : orderOf y ∣ q := hx ▸ orderOf_dvd_of_mem_zpowers hy
-  have hy' : orderOf y = q := by
-    rcases (Nat.dvd_prime hq).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hy1
-    · exact h
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hx, hy']
-
 theorem zpowers_conj_eq_local {a w : G} (ha3 : a ^ 3 = 1)
     (hw : w * a * w⁻¹ ∈ Subgroup.zpowers a) :
     Subgroup.zpowers (w * a * w⁻¹) = Subgroup.zpowers a := by
@@ -51,30 +41,10 @@ theorem zpowers_conj_eq_local {a w : G} (ha3 : a ^ 3 = 1)
       group
     exact zpowers_eq_of_orderOf_prime_local Nat.prime_three hord hw hb1
 
-omit [Finite G] in
-theorem centralizer_eq_of_zpowers_eq_local {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  have hx : x ∈ Subgroup.zpowers y := by
-    rw [← h]
-    exact Subgroup.mem_zpowers x
-  have hy : y ∈ Subgroup.zpowers x := by
-    rw [h]
-    exact Subgroup.mem_zpowers y
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (show Commute g x from hg).zpow_right m
-  · intro hg
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact (show Commute g y from hg).zpow_right m
-
 theorem centralizer_conj_eq_local {a w : G} (ha3 : a ^ 3 = 1)
     (hw : w * a * w⁻¹ ∈ Subgroup.zpowers a) :
     Subgroup.centralizer ({w * a * w⁻¹} : Set G) = Subgroup.centralizer ({a} : Set G) :=
-  centralizer_eq_of_zpowers_eq_local (zpowers_conj_eq_local ha3 hw)
+  centralizer_singleton_eq_of_zpowers_eq (zpowers_conj_eq_local ha3 hw)
 
 theorem not_threeGenerated_of_finrank {P V : Type*} [Group P] [AddCommGroup V] {p : ℕ}
     [Fact p.Prime] [Module (ZMod p) V] (hV : 3 < Module.finrank (ZMod p) V)
@@ -147,34 +117,11 @@ theorem commutator_mem_thetaCent_of_ne {a : G} {Y Y' : Subgroup G}
     (QuotientGroup.eq_one_iff _).mp hπz
   exact Subgroup.mem_map_of_mem (Subgroup.centralizer ({a} : Set G)).subtype hz
 
-omit [Finite G] in
-theorem map_conj_centralizer_singleton_local (w a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj w).toMonoidHom =
-      Subgroup.centralizer ({w * a * w⁻¹} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    change w * x * w⁻¹ * (w * a * w⁻¹) = w * a * w⁻¹ * (w * x * w⁻¹)
-    calc w * x * w⁻¹ * (w * a * w⁻¹) = w * (x * a) * w⁻¹ := by group
-      _ = w * (a * x) * w⁻¹ := by rw [hx]
-      _ = w * a * w⁻¹ * (w * x * w⁻¹) := by group
-  · intro hy
-    refine ⟨w⁻¹ * y * w, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      have h' : y * (w * a * w⁻¹) = w * a * w⁻¹ * y := hy
-      calc w⁻¹ * y * w * a = w⁻¹ * (y * (w * a * w⁻¹)) * w := by group
-        _ = w⁻¹ * (w * a * w⁻¹ * y) * w := by rw [h']
-        _ = a * (w⁻¹ * y * w) := by group
-    · change w * (w⁻¹ * y * w) * w⁻¹ = y
-      group
-
 theorem centralizer_map_conj_local {a w : G} (ha3 : a ^ 3 = 1)
     (hw : w * a * w⁻¹ ∈ Subgroup.zpowers a) :
     (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj w).toMonoidHom =
       Subgroup.centralizer ({a} : Set G) :=
-  (map_conj_centralizer_singleton_local w a).trans (centralizer_conj_eq_local ha3 hw)
+  (map_centralizer_conj w a).trans (centralizer_conj_eq_local ha3 hw)
 
 noncomputable def conjCentAut_local {a w : G} (ha3 : a ^ 3 = 1)
     (hw : w * a * w⁻¹ ∈ Subgroup.zpowers a) :

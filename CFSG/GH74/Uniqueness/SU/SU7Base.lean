@@ -15,13 +15,6 @@ namespace Base
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {U M V : Subgroup G} {x z : G}
 
 omit [Finite G] in
-theorem x_mem_S (hconf : Conf18H S M V x z) : x ∈ (S : Subgroup G) := by
-  obtain ⟨K, -, -, hsup, -⟩ := hconf.K_ex
-  have h : x ∈ zpowers x ⊔ K := Subgroup.mem_sup_left (mem_zpowers x)
-  rw [hsup] at h
-  exact h.2
-
-omit [Finite G] in
 theorem z_mem_S (hconf : Conf18H S M V x z) : z ∈ (S : Subgroup G) := by
   obtain ⟨K, hKle, -, -, hzK, -⟩ := hconf.K_ex
   exact (hKle hzK).2
@@ -126,7 +119,7 @@ theorem emb_zgen (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
       rw [hL.B_E.2] at h4
       norm_num at h4
   have hTS : Tsub S U ≤ (S : Subgroup G) := inf_le_right
-  exact ⟨J2Emb.of_types hcl.typeS hTS hcl.typeT (x_mem_S hconf) hxT
+  exact ⟨J2Emb.of_types hcl.typeS hTS hcl.typeT (Conf18H.x_mem_S hconf) hxT
     (by rw [pow_two]; exact x_mul_self hconf), hz⟩
 
 theorem j2facts (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)

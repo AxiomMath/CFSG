@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightBar
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4b
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -229,7 +230,7 @@ theorem exists_pair_of_nonconst {J : Finset (Fin n)} (hJ : J.card = 4) {W : AddS
   have hcc' : cyc a c b c = a := cyc_apply_second (Ne.symm hca) hcb
   have hfix : ∀ m, m ≠ a → m ≠ b → m ≠ c → cyc a c b m = m := fun m h1 h2 h3' =>
     cyc_apply_of_ne h1 h3' h2
-  rcases zmod_two_cases' (z c) with hzc | hzc
+  rcases zmod2_cases (z c) with hzc | hzc
   ·
     refine ⟨c, hc, Ne.symm hca, ?_⟩
     have e : ((fun m => z ((cyc a c b) m) - z m : Fin n → ZMod 2) : permBar n) = uvec a c := by
@@ -286,7 +287,7 @@ theorem qbar0_le_of_invariant (hI : I.card = 4) {W : AddSubgroup (permBar 8)}
     push Not at hall
     have hconst : ∀ J : Finset (Fin 8), (J = I ∨ J = Iᶜ) → ∀ a ∈ J, ∀ b ∈ J, z a = z b := by
       intro J hJ a ha b hb
-      rcases zmod_two_cases' (z a) with h | h <;> rcases zmod_two_cases' (z b) with h' | h'
+      rcases zmod2_cases (z a) with h | h <;> rcases zmod2_cases (z b) with h' | h'
       · rw [h, h']
       · exact absurd h (hall J hJ b hb a ha h')
       · exact absurd h' (hall J hJ a ha b hb h)
@@ -297,7 +298,7 @@ theorem qbar0_le_of_invariant (hI : I.card = 4) {W : AddSubgroup (permBar 8)}
       by_cases hm : m ∈ I
       · rw [ite_eq_left hm]; exact hconst I (Or.inl rfl) m hm i₀ hi₀
       · rw [ite_eq_right hm]; exact hconst Iᶜ (Or.inr rfl) m (Finset.mem_compl.2 hm) k₀ hk₀
-    rcases zmod_two_cases' (z i₀) with hi | hi <;> rcases zmod_two_cases' (z k₀) with hk | hk
+    rcases zmod2_cases (z i₀) with hi | hi <;> rcases zmod2_cases (z k₀) with hk | hk
     · apply h0
       have : z = 0 := funext fun m => by rw [hzI m]; split_ifs <;> simp [hi, hk]
       rw [this]
@@ -390,7 +391,7 @@ theorem eq_zero_or_barInd_of_fixed (hI : I.card = 4) {v : permBar 8}
     by_cases hm : m ∈ I
     · rw [ite_eq_left hm]; exact hcI m hm i₀ hi₀
     · rw [ite_eq_right hm]; exact hcIc m (Finset.mem_compl.2 hm) k₀ hk₀
-  rcases zmod_two_cases' (x i₀) with hi | hi <;> rcases zmod_two_cases' (x k₀) with hk | hk
+  rcases zmod2_cases (x i₀) with hi | hi <;> rcases zmod2_cases (x k₀) with hk | hk
   · left
     have : x = 0 := funext fun m => by rw [hxI m]; split_ifs <;> simp [hi, hk]
     rw [this]
@@ -475,7 +476,7 @@ theorem card_qbar0 (hI : I.card = 4) : Nat.card ↥(qbar0 I) = 2 ^ 5 := by
       Finset.sum_pi_single', ite_eq_right hbI, ite_eq_left hb]
   have hsurj : Function.Surjective φ := by
     rintro ⟨s, t⟩
-    rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
     · exact ⟨0, map_zero _⟩
     · exact ⟨_, hφb⟩
     · exact ⟨_, hφa⟩

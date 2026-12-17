@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,39 +20,6 @@ open scoped Pointwise
 section Generic
 
 variable {Y Y' : Type*} [Group Y] [Group Y']
-
-theorem mem_normalizer_map_iff (φ : Y ≃* Y') (E : Subgroup Y) (g : Y) :
-    φ g ∈ Subgroup.normalizer ((E.map φ.toMonoidHom : Subgroup Y') : Set Y') ↔
-      g ∈ Subgroup.normalizer (E : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have := h (φ y)
-    constructor
-    · intro hy
-      have h1 := this.1 ⟨y, hy, rfl⟩
-      obtain ⟨z, hz, hzz⟩ := h1
-      have : z = g * y * g⁻¹ := φ.injective (by simpa using hzz)
-      rwa [← this]
-    · intro hy
-      have h2 : φ y ∈ E.map φ.toMonoidHom := by
-        apply this.2
-        refine ⟨g * y * g⁻¹, hy, ?_⟩
-        simp
-      obtain ⟨z, hz, hzz⟩ := h2
-      have : z = y := φ.injective hzz
-      rwa [← this]
-  · intro h y'
-    obtain ⟨y, rfl⟩ := φ.surjective y'
-    constructor
-    · rintro ⟨z, hz, hzz⟩
-      have : z = y := φ.injective hzz
-      subst this
-      exact ⟨g * z * g⁻¹, (h z).1 hz, by simp⟩
-    · rintro ⟨z, hz, hzz⟩
-      have : z = g * y * g⁻¹ := φ.injective (by simpa using hzz)
-      subst this
-      exact ⟨y, (h y).2 hz, rfl⟩
 
 theorem NormProps.of_map (φ : Y ≃* Y') {E : Subgroup Y}
     (h : NormProps (E.map φ.toMonoidHom)) : NormProps E := by
@@ -149,7 +118,7 @@ theorem normProps_quotient {Z : Subgroup S} [hZ : Z.Normal] {X P : Subgroup S} {
     set W' : Subgroup S := W.comap π with hW'
     have hRP : ∀ s ∈ R', s ∈ P := fun s hs => (hF1 s).1 (hRN hs)
     have hXZR : X ⊔ Z ≤ R' := fun s hs => hER.le ((hF0 s).2 hs)
-    obtain ⟨r, hr, hrE⟩ := IsConcreteLE.exists_of_lt hER
+    obtain ⟨r, hr, hrE⟩ := exists_mem_notMem_of_lt hER
     obtain ⟨s₀, rfl⟩ := hπs r
     have hs₀R : s₀ ∈ R' := hr
     have hs₀ : s₀ ∉ X ⊔ Z := fun h => hrE ((hF0 s₀).2 h)

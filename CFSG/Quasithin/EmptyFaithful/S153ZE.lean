@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.Quasithin.Background.A1cModuleBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -68,17 +70,6 @@ theorem nB_sup_of_disjoint [Finite Q] (B : Subgroup Γ) {S S' : Subgroup Q} (hS 
   have h6 : rk ↥(S' ⊓ F) ≤ rk ↥S' := rk_mono inf_le_left
   omega
 
-theorem mem_conjMap {B : Subgroup Γ} {g x : Γ} :
-    x ∈ B.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ B := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    show g⁻¹ * (g * b * g⁻¹) * g ∈ B
-    rw [show g⁻¹ * (g * b * g⁻¹) * g = b by group]
-    exact hb
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, show g * (g⁻¹ * x * g) * g⁻¹ = x by group⟩
-
 theorem rk_smul (g : Γ) (S : Subgroup Q) : rk ↥(g • S) = rk ↥S := by
   unfold rk
   rw [Nat.card_congr (XMod.smulEquiv g S).toEquiv.symm]
@@ -92,7 +83,7 @@ theorem fixed_conj (B : Subgroup Γ) (g : Γ) :
   constructor
   · intro h b
     have hb : g * (b : Γ) * g⁻¹ ∈ B.map (MulAut.conj g).toMonoidHom := by
-      rw [mem_conjMap, show g⁻¹ * (g * (b : Γ) * g⁻¹) * g = b by group]
+      rw [mem_map_conj_iff', show g⁻¹ * (g * (b : Γ) * g⁻¹) * g = b by group]
       exact b.2
     have h1 := h ⟨g * (b : Γ) * g⁻¹, hb⟩
     change (g * (b : Γ) * g⁻¹) • q = q at h1
@@ -101,7 +92,7 @@ theorem fixed_conj (B : Subgroup Γ) (g : Γ) :
     have h2 := congrArg (fun z => g⁻¹ • z) h1
     simpa [smul_smul] using h2
   · intro h b'
-    have hb' := mem_conjMap.1 b'.2
+    have hb' := mem_map_conj_iff'.1 b'.2
     have h1 := h ⟨g⁻¹ * (b' : Γ) * g, hb'⟩
     change (g⁻¹ * (b' : Γ) * g) • g⁻¹ • q = g⁻¹ • q at h1
     change (b' : Γ) • q = q
@@ -172,7 +163,7 @@ theorem nB_chain [Finite Q] (B : Subgroup Γ) (N : Subgroup Q) (hN : ∀ g : Γ,
     change (b : Γ) • x = x at hb
     change (b : Γ) • (QuotMod.mk N hN x) = QuotMod.mk N hN x
     rw [quotMod_smul_mk, hb]
-  have h1 := B1More.card_map_mul_card_inf_ker F (QuotMod.mk N hN)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom F (QuotMod.mk N hN)
   rw [QuotMod.ker_mk] at h1
   have h1' : rk ↥(F.map (QuotMod.mk N hN)) + rk ↥(F ⊓ N) = rk ↥F := by
     unfold rk

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP3M4AA2AABAABAA
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Open CFSG.Quasithin Subgroup
 
 variable {W : Type} [CommGroup W]
-
-private lemma s16h_e3_CycTwoP3M4AA2AABAABA_orbit_mul_stab
-    [Finite W] [Finite (MulAut W)] (K : Subgroup (MulAut W)) (w : W) :
-    (MulAction.orbit K w).ncard * Nat.card (MulAction.stabilizer K w) = Nat.card K := by
-  rw [← MulAction.index_stabilizer, mul_comm]
-  exact Subgroup.card_mul_index _
-
-private lemma s16h_e3_CycTwoP3M4AA2AABAABA_card_elemAbelian
-    {E : Subgroup (MulAut W)} (hE : IsElemAbelianOfRank 3 2 ↥E) :
-    Nat.card ↥E = 9 := by
-  obtain ⟨e⟩ := hE
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  decide
 
 private lemma s16h_e3_CycTwoP3M4AA2AABAABA_of_orbit_three
     [Finite W] [Finite (MulAut W)]
@@ -32,8 +20,8 @@ private lemma s16h_e3_CycTwoP3M4AA2AABAABA_of_orbit_three
     ∃ b ∈ E, orderOf b = 3 ∧ b ∉ Subgroup.zpowers z ∧ b w = w := by
   classical
   have hcardE : Nat.card ↥E = 9 :=
-    s16h_e3_CycTwoP3M4AA2AABAABA_card_elemAbelian hE
-  have hos := s16h_e3_CycTwoP3M4AA2AABAABA_orbit_mul_stab (K := E) w
+    s16e_d5_card_L hE
+  have hos := s16h_e3_CycTwo_orbit_mul_stab (K := E) w
   rw [h3, hcardE] at hos
   have hstab : Nat.card (MulAction.stabilizer ↥E w) = 3 := by omega
   have hdvd : 3 ∣ Nat.card (MulAction.stabilizer ↥E w) := ⟨1, by rw [hstab]⟩
@@ -84,10 +72,10 @@ theorem s16h_e3_CycTwoP3M4AA2AABAABA_two_e9_cover
     ∀ w : W, w ≠ 1 →
       ∃ b ∈ E ⊔ E', orderOf b = 3 ∧ b ∉ Subgroup.zpowers z ∧ b w = w := by
   intro w hw
-  have hcardE : Nat.card ↥E = 9 := s16h_e3_CycTwoP3M4AA2AABAABA_card_elemAbelian hE
-  have hcardE' : Nat.card ↥E' = 9 := s16h_e3_CycTwoP3M4AA2AABAABA_card_elemAbelian hE'
+  have hcardE : Nat.card ↥E = 9 := s16e_d5_card_L hE
+  have hcardE' : Nat.card ↥E' = 9 := s16e_d5_card_L hE'
   have hdvdE : (MulAction.orbit ↥E w).ncard ∣ 9 := by
-    have h := s16h_e3_CycTwoP3M4AA2AABAABA_orbit_mul_stab (K := E) w
+    have h := s16h_e3_CycTwo_orbit_mul_stab (K := E) w
     rw [hcardE] at h
     exact ⟨Nat.card (MulAction.stabilizer ↥E w), h.symm⟩
   have hne1E : (MulAction.orbit ↥E w).ncard ≠ 1 := by
@@ -104,7 +92,7 @@ theorem s16h_e3_CycTwoP3M4AA2AABAABA_two_e9_cover
   obtain ⟨kE, hkE2, hkE⟩ :=
     (Nat.dvd_prime_pow (p := 3) (m := 2) (by norm_num)).mp hdvdE
   have hdvdE' : (MulAction.orbit ↥E' w).ncard ∣ 9 := by
-    have h := s16h_e3_CycTwoP3M4AA2AABAABA_orbit_mul_stab (K := E') w
+    have h := s16h_e3_CycTwo_orbit_mul_stab (K := E') w
     rw [hcardE'] at h
     exact ⟨Nat.card (MulAction.stabilizer ↥E' w), h.symm⟩
   have hne1E' : (MulAction.orbit ↥E' w).ncard ≠ 1 := by

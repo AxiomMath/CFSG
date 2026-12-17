@@ -11,28 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow
 
 open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 
-private theorem three_not_dvd_ordSuzuki_two_pow {f : ℕ} (hf : Odd f) :
-    ¬ 3 ∣ CFSG.Open.ordSuzuki (2 ^ f) := by
-  obtain ⟨k, rfl⟩ := hf
-  set q := 2 ^ (2 * k + 1) with hqdef
-  have hq : q % 3 = 2 := by
-    rw [hqdef, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  have hq21 : (q ^ 2 + 1) % 3 = 2 := by
-    rw [Nat.add_mod, hq2]
-  have hq1 : (q - 1) % 3 = 1 := by
-    rw [← Nat.mod_sub_of_le (n := 3) (a := q) (b := 1) (by omega)]
-    omega
-  have hprod : q ^ 2 * (q ^ 2 + 1) * (q - 1) % 3 = 2 := by
-    simp only [Nat.mul_mod, Nat.mod_mod, hq2, hq21, hq1]
-  intro h
-  unfold CFSG.Open.ordSuzuki at h
-  have h0 := Nat.dvd_iff_mod_eq_zero.mp h
-  rw [hprod] at h0
-  norm_num at h0
-
 theorem le_of_dvd_card_l2 {T A : Type} [Group T] [Group A] [Finite A] {n n₀ : ℕ}
     (hT : LeviData T n) (hn : 2 < n) (hA : IsL2 A n₀) (hn₀ : 2 < n₀)
     (h : Nat.card T ∣ Nat.card A) : n ≤ n₀ := by

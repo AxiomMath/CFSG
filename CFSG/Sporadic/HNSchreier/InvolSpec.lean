@@ -1,11 +1,13 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.PointStab
-public import CFSG.Sporadic.HNSchreier.InvolCheck
 public import CFSG.Sporadic.HNSchreier.Seeds
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.SporSch.HNArrMat
+import Certificates.Kernel.SporSch.HN.ArrStrong
+public meta import CFSG.Sporadic.HNSchreier.LocalCheck
+public import Certificates.Kernel.SporSch.HN.Invol2099
 
 public noncomputable section
 
@@ -64,12 +66,6 @@ theorem regsRepM_prog : ∀ (prog : List (ℕ × ℕ × ℕ)) (arr : Array (Arra
     exact regsRepM_prog rest _ _ (fun t ht' => hp t (List.mem_cons_of_mem _ ht'))
       (regsRepM_step h ht.1 ht.2.1 ht.2.2)
 
-theorem getElem!_triple_zero {α : Type*} [Inhabited α] (x y z : α) : #[x, y, z][0]! = x := rfl
-
-theorem getElem!_triple_one {α : Type*} [Inhabited α] (x y z : α) : #[x, y, z][1]! = y := rfl
-
-theorem getElem!_triple_two {α : Type*} [Inhabited α] (x y z : α) : #[x, y, z][2]! = z := rfl
-
 theorem initRegsM_facts (A B : Array (Array ℕ)) :
     (initRegsM A B).size = 11 ∧ (initRegsM A B)[0]! = idM 133 ∧ (initRegsM A B)[1]! = A ∧
       (initRegsM A B)[2]! = B ∧ ∀ r, 3 ≤ r → r < 11 → (initRegsM A B)[r]! = idM 133 := by
@@ -103,7 +99,7 @@ theorem mRegs_eq : mRegs = progRegsM (initRegsM rowsA rowsB) Data.subgroupProgra
 
 theorem regsM_rep : RegsRepM mRegs jRegs := by
   rw [mRegs_eq]
-  exact regsRepM_prog _ _ _ prog_bounds regsRepM_init
+  exact regsRepM_prog _ _ _ CertificateChecks.KernelSporSch.HNArrS.prog_lt regsRepM_init
 
 theorem toMat_mword {S Si : Array (Array (Array ℕ))} {gs : ℕ → JH} {j : ℕ}
     (hS : ∀ h < j, toMat 5 133 S[h]! = matJ (gs h))
@@ -212,7 +208,7 @@ theorem invol_parts :
     (∀ i < 462, tauIdx[i]! < 462 ∧
       labMasks[tauIdx[i]!]! = canonMask (permMask tauArr labMasks[i]!) ∧
       mulVec 5 133 rowsC mXs[i]! = mXs[tauIdx[i]!]!) := by
-  have h := invol_cert
+  have h := CertificateChecks.KernelSporSch.HNInvol.facts
   unfold involChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← mRegs_eq, ← mH_eq, ← mHi_eq, ← mXs_eq] at h
@@ -312,15 +308,10 @@ theorem matCx_ne_one : matCx ≠ 1 := by
   rw [matCx_eq_matC, ← toMat_rowsC]
   exact toMat_ne_one_of_notIdM invol_parts.2.2.2.2.2.1
 
-theorem toVec_rootVec : toVec 5 133 CFSG.Sporadic.HNSchreier.Native.rootVec = fixedVector := by
-  funext j
-  rw [toVec_apply, CFSG.Sporadic.HNSchreier.Native.rootVec, getElem!_ofFn _ j.isLt]
-  rfl
-
 theorem matCx_fix :
     matCx *ᵥ fixedVector = fixedVector := by
   have e := congrArg (toVec 5 133) invol_parts.2.2.2.2.2.2.1
-  rw [toVec_mulVec, toMat_rowsC, toVec_rootVec, ← matCx_eq_matC] at e
+  rw [toVec_mulVec, toMat_rowsC, KS.HNArr.toVec_rootVec, ← matCx_eq_matC] at e
   exact e
 
 theorem matS_comm_A : matS * matA = matA * matS := by
@@ -366,7 +357,7 @@ theorem toVec_mXs :
   | _ i ih =>
     intro hi
     rcases Nat.eq_zero_or_pos i with rfl | hi0
-    · rw [h0, toVec_seedWordVec _ local_parts_data.1, toVec_rootVec,
+    · rw [h0, toVec_seedWordVec _ local_parts_data.1, KS.HNArr.toVec_rootVec,
         ctuc_hn_local_alternating_outer_data.2.2.2.2.2.1]
     · obtain ⟨hj, he⟩ := local_parts_data.2.2.2.1 i hi0 hi
       rw [hpar i hi (by omega), toVec_mulVec, ih _ hj (by omega),

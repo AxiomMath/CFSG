@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinLayer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -139,7 +140,7 @@ theorem mem_trivialOnQuot_of_good (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (
     intro g hg
     exact hzS g ((hEA (hFE hg)).1)
   have hgoodF : z ∈ zStarOf (Subgroup.centralizer (F : Set G)) := by
-    rw [hF, centralizer_zpowers]
+    rw [hF, centralizer_zpowers']
     exact hgood
   have hlamF : ∀ g (hg : g ∈ F), ∃ k : ℤ,
       C25Y.layerAut (TwinDisc.coreLayer Ω b) (hFY g hg) = (lam (e₀ * z₀)) ^ k := by
@@ -196,7 +197,7 @@ theorem mem_trivialOnQuot_of_good (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (
           _ = 1 := by rw [h, mul_inv_cancel]
       obtain ⟨xb, hxbfix, hxbz, hxbc⟩ := hQb.refl (e * z) (Subgroup.mul_mem _ heA hzA) (hEb hezE)
         hne1 hnez
-      refine not_mem_zStarOf_of_fix_of_normalizes hF2 hFY hzY hz2 (x := xb) ?_ hxbz hxbc hgoodF
+      refine CX.not_mem_zStarOf_of_fix_of_normalizes hF2 hFY hzY hz2 (x := xb) ?_ hxbz hxbc hgoodF
       intro g hg
       obtain ⟨k, hk⟩ := hlamF g hg
       rw [hk]

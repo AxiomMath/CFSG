@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.ONanE68LieCyc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -139,7 +140,7 @@ theorem clause_two (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQu
     rw [hXC, Subgroup.mem_bot] at this
     exact this
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hWV : ⁅V, X⁆ ≤ V := by
     rw [Subgroup.commutator_le]
     intro v hv x hx
@@ -162,7 +163,7 @@ theorem clause_two (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQu
     omega
   · intro φ hφ
     obtain ⟨g, hgK, rfl⟩ := (mem_autI hV).1 hφ
-    refine E68Proof.mem_normalizer_of_conj_le (fun ψ hψ => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun ψ hψ => ?_)
     rw [hautX] at hψ ⊢
     obtain ⟨y, hyK, rfl⟩ := (mem_autI hV).1 hψ
     have hgL : (g : G) ∈ Subgroup.normalizer (L : Set G) := hNL g ⟨hgK.1, g.2⟩ hgK.2

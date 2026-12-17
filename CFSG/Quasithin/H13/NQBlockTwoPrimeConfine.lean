@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.NQBlockTwoPrimeExceptional
 public import CFSG.Quasithin.H13.NQBlockTwoPrimeCapture
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyAssembly
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -18,17 +20,6 @@ open CFSG.QuasithinUnique.Setup.Campbell (NoPQuotient)
 open CFSG.Quasithin.SteinbergCC (frattiniQuotConj normalizerFrattiniConj)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype_of_normal {H : Subgroup G} (X : Subgroup H) [hX : X.Normal] :
-    H ≤ normalizer ((X.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  have h1 : (⟨h, hh⟩ : H) ∈ normalizer (X : Set H) := by
-    rw [normalizer_eq_top_iff.mpr hX]
-    exact mem_top _
-  have h2 := Subgroup.mem_map_of_mem H.subtype h1
-  rw [map_subtype_normalizer_eq] at h2
-  exact h2.2
 
 omit [Finite G] in
 theorem exists_frattini_map_subtype_equiv {H : Subgroup G} (X : Subgroup H) [X.Normal] :
@@ -60,7 +51,7 @@ theorem odd_residual_witness_map {H : Subgroup G} {L : Subgroup H} [L.Normal] {p
   classical
   have := hX.characteristic
   obtain ⟨hX2H, -, -, hirrH, hntH, -⟩ := witness_frattiniQuotConj (H := H) hX
-  have hHX : H ≤ normalizer (XG : Set G) := le_normalizer_map_subtype_of_normal (X.map L.subtype)
+  have hHX : H ≤ normalizer (XG : Set G) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (X.map L.subtype)
   obtain ⟨Θ, hΘ⟩ := exists_frattini_map_subtype_equiv (X.map L.subtype)
   let eXG : X ≃* XG := (X.equivMapOfInjective L.subtype L.subtype_injective).trans
     ((X.map L.subtype).equivMapOfInjective H.subtype H.subtype_injective)
@@ -70,7 +61,7 @@ theorem odd_residual_witness_map {H : Subgroup G} {L : Subgroup H} [L.Normal] {p
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
   refine ⟨Subgroup.map_mono (Subgroup.map_subtype_le _), ?_, hHX, ?_, IsPGroup.of_equiv
     hX.isPGroup e₂, (Monoid.exponent_eq_of_mulEquiv e₂.symm).trans hX.exponent,
-    (CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv e₂.symm p).trans hX.pRank,
+    (pRank_congr_of_mulEquiv e₂.symm p).trans hX.pRank,
     (Nat.card_congr (QuotientGroup.congr _ _ e₂ (map_frattini_mulEquiv e₂)).toEquiv).symm.trans
       hX.card_W, ?_, ?_⟩
   · rw [hXGH]
@@ -120,7 +111,7 @@ theorem odd_residual_witness_subgroupOf {X K : Subgroup G} (hXK : X ≤ K) {p : 
     QuotientGroup.congr _ _ e₁ (CFSG.pCore_map_iso 2 e₁)
   exact ⟨CFSG.QuasithinUnique.Setup.Campbell.NoPQuotient.of_surjective e₁.symm.toMonoidHom
     e₁.symm.surjective hX2, IsPGroup.of_equiv hXp e₂.symm,
-    (CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv e₂ p).trans hXr⟩
+    (pRank_congr_of_mulEquiv e₂ p).trans hXr⟩
 
 end Transport
 
@@ -235,7 +226,7 @@ theorem original_two_prime_capture_confines_the_same_characteristic_normalizer_o
         rw [h2]
         exact hc
     rw [← hmap]
-    exact characteristic_map_mulEquiv ψR hCc
+    exact characteristic_map_equiv ψR hCc
   obtain ⟨-, -, hCO, hTs, -, hAloc, -, KC, ⟨hKC, hAK⟩, -, -, -, -, -, -, -, -, -, -, hesc⟩ :=
     escaping_characteristic_normalizer_has_proper_original_local_of h39 hnab hK hT hTH hLH hLn hHLT
       hLC' hp hp5 hXL hXn hX2 hXp hexp hrank hW hLW hirr (C.map H.subtype) hCG1 hCGR hCGc
@@ -246,8 +237,8 @@ theorem original_two_prime_capture_confines_the_same_characteristic_normalizer_o
       normalizer ((C.map H.subtype : Subgroup G) : Set G))).map
         (L.map H.subtype ⊓ normalizer ((C.map H.subtype : Subgroup G) : Set G)).subtype := by
     rw [hA', CFSG.LieType.SteinbergBR.BlockPar.map_perfectResidual_subgroup]
-    apply CFSG.LieType.SteinbergBR.BlockPar.perfectResidual_map_subtype_congr
-    rw [Subgroup.map_inf _ _ _ H.subtype_injective, map_subtype_normalizer_eq, ← inf_assoc,
+    apply ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq
+    rw [Subgroup.map_inf _ _ _ H.subtype_injective, subgroup_normalizer_map, ← inf_assoc,
       inf_eq_left.mpr hLH]
   set AG := (CFSG.perfectResidual ↥(L.map H.subtype ⊓
       normalizer ((C.map H.subtype : Subgroup G) : Set G))).map
@@ -264,7 +255,7 @@ theorem original_two_prime_capture_confines_the_same_characteristic_normalizer_o
   have hloc : LocalSQTK G := (qtkeCore_of_cat hnab hK).1
   have hKNC : KC ≤ normalizer ((C.map H.subtype : Subgroup G) : Set G) := le_of_mem_cComp hKC
   have hSQTK : CFSG.SectionRank.IsSQTKCat KC :=
-    CFSG.QuasithinUnique.Setup.Family.isSQTKCat_of_le hKNC (hloc _ hO2)
+    SectionRank.IsSQTKCat.of_le hKNC (hloc _ hO2)
   have hTK := CFSG.QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal'
     (subnormal_of_mem_cComp hKC) hTs
   have hTKs : quasithinIsSylowTwo (T.subgroupOf KC) := by
@@ -287,7 +278,7 @@ theorem original_two_prime_capture_confines_the_same_characteristic_normalizer_o
   obtain ⟨hXq2', hXqp', hXqr'⟩ := odd_residual_witness_subgroupOf hXqK hXq2 hXqp hXqr
   have hnorm : ∀ Z : Subgroup G, H ≤ normalizer (Z : Set G) → ∀ U : Subgroup KC,
       (∀ u ∈ U, (u : G) ∈ H) → U ≤ normalizer ((Z.subgroupOf KC : Subgroup KC) : Set KC) :=
-    fun _ hHZ _ hU u hu => mem_normalizer_subgroupOf_of_mem (hHZ (hU u hu))
+    fun _ hHZ _ hU u hu => uc22pwex_mem_normalizer_subgroupOf (hHZ (hU u hu))
   have hAH : ∀ u ∈ AG.subgroupOf KC, (u : G) ∈ H := fun u hu => hLH (hAL hu)
   have hTH' : ∀ u ∈ T.subgroupOf KC, (u : G) ∈ H := fun u hu => hTH hu
   have hXpA : ((X.map L.subtype).map H.subtype).subgroupOf KC ≤ AG.subgroupOf KC :=

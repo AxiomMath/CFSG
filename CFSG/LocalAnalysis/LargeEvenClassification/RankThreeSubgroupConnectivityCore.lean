@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.RankThreeSubgroupGraph
 public import CFSG.LocalAnalysis.LargeEvenClassification.ElementarySubgroupPaths
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -19,12 +21,6 @@ theorem rankThree_elementary_isPGroup (U : Subgroup G) (hU : IsElemAbelian 2 U) 
   apply isPGroup_iff_pow_pow_eq_one.mpr
   intro x
   exact ⟨1, by simpa using (Subtype.ext (hU.2 x x.property) : x ^ 2 = 1)⟩
-
-omit [Finite G] in
-theorem rankThree_card_subgroupOf_eq (A U : Subgroup G) (hAU : A ≤ U) :
-    Nat.card (A.subgroupOf U) = Nat.card A := by
-  rw [← Subgroup.card_subtype U (A.subgroupOf U),
-    Subgroup.map_subgroupOf_eq_of_le hAU]
 
 theorem rankThree_extend_in_elementary (U R : Subgroup G)
     (hU : IsElemAbelian 2 U) (hUcard : 8 ≤ Nat.card U)
@@ -58,7 +54,7 @@ theorem rankThree_vertex_in_elementary (U : Subgroup G)
 
 theorem rankThree_vertices_nonempty_of_twoRank (hrank : 3 ≤ twoRank G) :
     (E3 G).Nonempty := by
-  obtain ⟨U, _, hU, hcard⟩ := pRank_witness (by decide : 1 < 2) (⊤ : Subgroup G)
+  obtain ⟨U, _, hU, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank (by decide : 1 < 2) (⊤ : Subgroup G)
   have hUcard : 8 ≤ Nat.card U := by
     rw [hcard]
     exact Nat.pow_le_pow_right (by decide : 0 < 2) hrank

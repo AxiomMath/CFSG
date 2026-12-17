@@ -45,7 +45,7 @@ theorem excTri_twistedFixedGroup_D4_perfect {L : Type} [Field L] [IsAlgClosed L]
     exact hxy (isMulCommutative_iff.1 hcomm x y)
   have : Group.IsPerfect C₀ :=
     TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hnc
-  have hfixed₀ := CFSG.RankThree.PartOne.KD4L.d4_fixed_set_eq_map_general
+  have hfixed₀ := LieType.Chevalley.fixedSet_D4_eq_map_baseChangeGL
     (ℓ := 2) (d := f) Nat.prime_two hf (K := K) hKcard (Ω := L) 1 (Or.inl rfl) σ hσ Fr hFr
   have hfixed : {g : ModGL TwistTag.D4.tag L | g ∈ adjointGroup TwistTag.D4.tag L ∧
       diagramMap TwistTag.D4 L ^ 1 * Units.map (entrywiseHom Fr) g *

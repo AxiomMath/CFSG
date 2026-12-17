@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81KNormGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ theorem normalizerE4_of_sylow (hS : SylowW) :
     obtain ⟨g', hg', h⟩ := hT g hg
     rw [h, mul_inv_cancel_right]
     exact hg'
-  have hT2 := conj_inv_mem_of_finite hT1
+  have hT2 := conj_mem_inv hT1
   let A : Subgroup (W K ≃ₗ[K] W K) := (UW K).map (MulAut.conj T).toMonoidHom
   have hAΓ : A ≤ EAut0 K := by
     rintro _ ⟨u, hu, rfl⟩
@@ -49,7 +51,7 @@ theorem normalizerE4_of_sylow (hS : SylowW) :
     have e : g * T * u * (g * T)⁻¹ = g * (T * u * T⁻¹) * g⁻¹ := by group
     rw [e]
     exact h1
-  have hT₁U' := conj_inv_mem_of_finite hT₁U
+  have hT₁U' := conj_mem_inv hT₁U
   have hT₁Γ : ∀ x ∈ EAut0 K, g * T * x * (g * T)⁻¹ ∈ EAut0 K := by
     intro x hx
     have e : g * T * x * (g * T)⁻¹ = g * (T * x * T⁻¹) * g⁻¹ := by group

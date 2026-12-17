@@ -128,7 +128,7 @@ theorem centralizer_oddCore_complement (hn : 2 ≤ n) {x : modelBase S e} (hxE :
     apply le_antisymm
     · exact le_sSup ⟨hK₀N, (hodd_iff _).mpr hK₀odd⟩
     · exact CFSG.GroupTheory.le_of_normal_coprime_of_isPGroup_quotient K₀ _ hq
-        ((hodd_iff _).mp (weakClosure_oddCore_card _))
+        ((hodd_iff _).mp (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _))
   subst hKeq
   set K := CFSG.oddCore (Subgroup.centralizer {(x : G)}) with hK
   have hPmem : ∀ q : Subgroup.centralizer {(x : G)},

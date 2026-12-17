@@ -24,25 +24,16 @@ attribute [local instance] CFSG.GH74.E2.SDW.instDecEqSD16MForCert
 
 abbrev M16 : Type := SD16M × SD16M
 
-theorem sd16Nf_spec :
-    ∀ a : SD16M, sd16R ^ (sd16Nf a).1 * sd16S ^ (sd16Nf a).2 = a :=
-  Certificates.certificate5019.1
-
-theorem sd16_relations :
-    sd16R ^ 8 = 1 ∧ sd16R ^ 4 ≠ 1 ∧ sd16S * sd16S = 1 ∧ sd16S ≠ 1 ∧
-    sd16S * sd16R * sd16S⁻¹ = sd16R ^ 3 :=
-  Certificates.certificate5019.2.1
-
 @[expose] def sd16Data : SDData SD16M where
   R := sd16R
   S := sd16S
   nf := sd16Nf
-  nf_spec := sd16Nf_spec
-  hR8 := sd16_relations.1
-  hR4 := sd16_relations.2.1
-  hSS := sd16_relations.2.2.1
-  hS1 := sd16_relations.2.2.2.1
-  hSR := sd16_relations.2.2.2.2
+  nf_spec := CertificateChecks.Batch5019.sd16Nf_spec_0
+  hR8 := CertificateChecks.Batch5019.sd16_relations_1.1
+  hR4 := CertificateChecks.Batch5019.sd16_relations_1.2.1
+  hSS := CertificateChecks.Batch5019.sd16_relations_1.2.2.1
+  hS1 := CertificateChecks.Batch5019.sd16_relations_1.2.2.2.1
+  hSR := CertificateChecks.Batch5019.sd16_relations_1.2.2.2.2
 
 @[expose] def lstA : List M16 := lstSD.map fun a => (a, 1)
 

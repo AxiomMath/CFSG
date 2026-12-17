@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129HDefs
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HLift
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res6ProofNoField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,23 +39,10 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projImage)
 
 section L3
 
-theorem commutator_eq_top_of_simple {X : Type} [Group X] (hS : IsSimpleGroup X)
-    (hn : ∃ a b : X, a * b ≠ b * a) : _root_.commutator X = ⊤ := by
-  rcases hS.eq_bot_or_eq_top_of_normal (_root_.commutator X) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ _root_.commutator X :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hab (by
-      calc a * b = (a * b * a⁻¹ * b⁻¹) * b * a := by group
-        _ = b * a := by rw [hmem, one_mul])
-  · exact h
-
 noncomputable def equivOfCommutatorTop {Y' X' : Type} [Group Y'] [Group X']
     (hS : IsSimpleGroup X') (hn : ∃ a b : X', a * b ≠ b * a)
     (e : Y' ≃* _root_.commutator X') : Y' ≃* X' :=
-  e.trans ((MulEquiv.subgroupCongr (commutator_eq_top_of_simple hS hn)).trans Subgroup.topEquiv)
+  e.trans ((MulEquiv.subgroupCongr (GH74.GLS.TwoThin.commutator_eq_top_of_simple hS hn)).trans Subgroup.topEquiv)
 
 theorem l3_shape_of_commutator {Y' X' : Type} [Group Y'] [Finite Y'] [Group X']
     (hns : ¬ Group.IsSolvable Y') {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
@@ -85,7 +73,7 @@ theorem l3_shape_of_commutator {Y' X' : Type} [Group Y'] [Finite Y'] [Group X']
     have e' := equivOfCommutatorTop hS hnc eY
     refine ⟨Or.inl ⟨h1, ⟨e'.trans f⟩⟩, ?_⟩
     have : IsSimpleGroup Y' := e'.isSimpleGroup
-    exact Hering129HLift.center_eq_bot_of_simple this (by
+    exact center_eq_bot_of_simple' this (by
       obtain ⟨a, b, hab⟩ := hnc
       exact ⟨e'.symm a, e'.symm b, fun hc => hab (e'.symm.injective (by simpa using hc))⟩)
   · by_cases hpe : p ^ e = 2
@@ -106,7 +94,7 @@ theorem l3_shape_of_commutator {Y' X' : Type} [Group Y'] [Finite Y'] [Group X']
       have e' := equivOfCommutatorTop hS hnc eY
       refine ⟨Or.inr ⟨h2, ⟨e'.trans f⟩⟩, ?_⟩
       have : IsSimpleGroup Y' := e'.isSimpleGroup
-      exact Hering129HLift.center_eq_bot_of_simple this (by
+      exact center_eq_bot_of_simple' this (by
         obtain ⟨a, b, hab⟩ := hnc
         exact ⟨e'.symm a, e'.symm b, fun hc => hab (e'.symm.injective (by simpa using hc))⟩)
 

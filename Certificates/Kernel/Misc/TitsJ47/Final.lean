@@ -3,6 +3,12 @@ module
 public import Certificates.Kernel.Misc.TitsJ47.Facts
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import Certificates.Kernel.Sporadic.Tits.Order2264
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.Pi7092
+import CFSG.Shared.Init.Data.Nat.Package
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
+import CFSG.Shared.Sporadic.Schreier.TitsCert
 
 public section
 
@@ -15,12 +21,6 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CF
   CFSG.Certificates.Native CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MulH
 open CertificateChecks.KernelSpor.Tits2264 CertificateChecks.KernelSporSch
 open CertificateChecks.KernelSporSch.TitsAction CertificateChecks.KernelMisc
-
-theorem T_le : T ≤ titsA := by
-  unfold T
-  rw [Subgroup.closure_le]
-  rintro _ ⟨j, rfl⟩
-  exact titsD_le_titsA (titsT_mem_titsD (i := j.val) (by omega))
 
 theorem t_mem : t ∈ titsA := by
   have e : t = titsGen 1 := by
@@ -37,7 +37,7 @@ theorem mem_of_t {P : Nat} (hP : permC P = true) (hs : siftD (pcomp 1755 11 (mas
   have hinv : permOfArr 1755 (unpack 1755 11 (GI 1)) = t⁻¹ :=
     (rep_of TitsPi.permGI).1.unique (rep_of (gperm 1 (by norm_num))).2
   rw [hinv] at h1
-  have h2 := mul_mem (T_le h1) t_mem
+  have h2 := mul_mem (Batch7050.T_le h1) t_mem
   rwa [inv_mul_cancel_right] at h2
 
 theorem mem_titsA {k : Nat} (hk : k < 7) : permOfArr 1755 (unpack 1755 11 (X k)) ∈ titsA := by
@@ -57,7 +57,7 @@ theorem mem_titsA {k : Nat} (hk : k < 7) : permOfArr 1755 (unpack 1755 11 (X k))
         · exact absurd (Nat.eq_of_beq_eq_true h) k5
       rw [b0, b5]
     rw [e] at h1 h2
-    exact T_le (mem_T h1 h2)
+    exact Batch7050.T_le (mem_T h1 h2)
 
 theorem inA {k : Nat} (hk : k < 7) : inTitsA (unpack 1755 11 (X k)) = true := by
   have hrep := (rep_of (permX hk)).1
@@ -65,7 +65,7 @@ theorem inA {k : Nat} (hk : k < 7) : inTitsA (unpack 1755 11 (X k)) = true := by
   rw [← titsQA_original] at hm
   exact (siftA_iff_mem_ofArrays (n := 1755) (hn := by norm_num) (hk := by
       rw [titsAmbientArrs_size]; norm_num) (hb := by decide) (chunks := 4)
-    titsChains_check.2.2.2.2.2.1 (by norm_num) titsChains_check.2.2.2.2.2.2.2.2.1 hrep).2 hm
+    Certificates.certificate2264.2.2.2.2.2.1 (by norm_num) Certificates.certificate2264.2.2.2.2.2.2.2.2.1 hrep).2 hm
 
 theorem check1 : checkInTitsA = true := by
   unfold checkInTitsA dataArrs
@@ -94,7 +94,7 @@ theorem check2 : checkLetterFix = true := by
     lineFixed_eq c0 (by norm_num), lineFixed_eq c3 (by norm_num),
     lineMaps_eq (cpc c0 c2) (by norm_num) (by norm_num)]
   simp only [get_eq cPi, get_eq c0, get_eq c1, get_eq c2, get_eq c4, get_eq c5,
-    get_eq c6, get_eq cj', beqN]
+    get_eq c6, get_eq cj', CFSG.KC.NatBuckets.beqN]
   exact checks.1
 
 theorem check3 : checkConjChain = true := by
@@ -115,7 +115,7 @@ theorem check4 : checkU = true := by
 
 theorem normB_eq {k : Nat} (hk : k < 7) : normB (unpack 1755 11 (X k)) = normBK (X k) := by
   unfold normB normBK
-  refine any_congr fun j _ => ?_
+  refine KernelS63.P4237.any_congr' fun j _ => ?_
   rw [b0_eq, conj_eq hk c4, (pow_eq c4 j).1,
     eq_eq (show C (cj (X k) (X 4)) from cpc (cpc (cX hk) c4) (cXi hk)) (pow_eq c4 j).2]
 
@@ -141,7 +141,7 @@ theorem check5 : checkI = true := by
     intro p hp
     rw [allLt_iff']
     intro q hq
-    rw [prodI_eq, prodI_eq, eq_eq (cI hp) (cI hq), beqN]
+    rw [prodI_eq, prodI_eq, eq_eq (cI hp) (cI hq), CFSG.KC.NatBuckets.beqN]
     exact allN_spec (allN_spec i6 p hp) q hq
   · rw [allLt_iff']
     intro p hp
@@ -153,7 +153,7 @@ theorem check5 : checkI = true := by
 
 theorem check6 : checkFix = true := by
   unfold checkFix
-  rw [u_eq, t_eq, fix_eq cu, fix_eq ct, beqN, beqN]
+  rw [u_eq, t_eq, fix_eq cu, fix_eq ct, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
   exact checks.2.2.2.2.1
 
 theorem check8 : checkY = true := by
@@ -260,7 +260,7 @@ theorem movedW_sound {q : Nat} (hm : movedW q = true) : ballMoved uArr q = true 
       refine ⟨⟨hw', by rw [lp hv' hk1, onLine_eq _ hw']; exact hon2⟩, ?_⟩
       rw [List.any_eq_true]
       refine ⟨_, List.mem_range.2 hk2, ?_⟩
-      rw [lp hw' hk2, u_eq, get_eq cu, bne, beqN]
+      rw [lp hw' hk2, u_eq, get_eq cu, bne, CFSG.KC.NatBuckets.beqN]
       exact hmv
 
 theorem check7 : checkBall = true := by
@@ -299,12 +299,12 @@ theorem check7 : checkBall = true := by
       cases hq2 : onLineK (lpK (3 * v + k)) w
       · rfl
       · simp only [hq2, Bool.not_true, Bool.false_or] at h3 ⊢
-        rw [all_congr fun k' hk' => by rw [lp hw hk', u_eq, get_eq cu, beqN]]
+        rw [CFSG.all_range_congr fun k' hk' => by rw [lp hw hk', u_eq, get_eq cu, CFSG.KC.NatBuckets.beqN]]
         exact h3
   · rw [allLt_iff']
     intro q hq
     have h1 := allN_spec b6 q hq
-    rw [beqN]
+    rw [CFSG.KC.NatBuckets.beqN]
     cases e : Nat.beq q 10
     · rw [e, Bool.false_or] at h1
       rw [Bool.false_or]
@@ -323,11 +323,11 @@ theorem check7 : checkBall = true := by
       rw [List.mem_range] at hk
       rw [allLt_iff']
       intro w hw
-      rw [lp hv hk, onLine_eq _ hw, onLine_eq _ hw, beqN, beqN]
+      rw [lp hv hk, onLine_eq _ hw, onLine_eq _ hw, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
       exact allN_spec h2 w hw
   · rw [allLt_iff']
     intro w hw
-    rw [onLine_eq _ hw, onLine_eq _ hw, beqN]
+    rw [onLine_eq _ hw, onLine_eq _ hw, CFSG.KC.NatBuckets.beqN]
     exact allN_spec b8 w hw
 
 theorem checkAll_true : checkAll = true := by

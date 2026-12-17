@@ -26,10 +26,6 @@ open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLea
   LieModel S .PSL 2 2 3 ∨ LieModel S .PSL 2 2 4 ∨ LieModel S .PSL 3 2 2 ∨
   LieModel S .PSU 3 3 1 ∨ LieModel S .PSp 2 3 1 ∨ NativeSporadic.IsSporadic S .J2
 
-private theorem admissible_of_lieModel' {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
 private theorem two_pow_mod_four {f : ℕ} (hf : 1 ≤ f) : 2 ^ f % 4 = 2 ∨ 2 ^ f % 4 = 0 := by
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
@@ -47,10 +43,6 @@ private theorem false_of_card_eq {S : Type} [Group S] [Finite S]
 
 private theorem sylowExp_PSp2 : lieSylowExponent .PSp 2 = 4 := by decide
 
-private theorem sylowExp_PSL3 : lieSylowExponent .PSL 3 = 3 := by decide
-
-private theorem sylowExp_PSU3 : lieSylowExponent .PSU 3 = 3 := by decide
-
 private theorem sylowExp_PSL4 : lieSylowExponent .PSL 4 = 6 := by decide
 
 private theorem sylowExp_PSU4 : lieSylowExponent .PSU 4 = 6 := by decide
@@ -67,23 +59,14 @@ theorem lie_exponent_le {S : Type} [Group S] [Finite S]
     {t : StatedLieTag} {n p f : ℕ} (h : LieModel S t n p f) :
     lieSylowExponent t n * f ≤
       (2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 : ℕ).factorization p := by
-  obtain ⟨-, -, hv⟩ := lieOrderFormulasInput S t n p f (admissible_of_lieModel' h) h
+  obtain ⟨-, -, hv⟩ := lieOrderFormulasInput S t n p f (LieModel.admissible h) h
   have := factorization_le_GL8 Nat.card_pos.ne' hdvd p
   rwa [hv] at this
-
-theorem lie_card_mul {S : Type} [Group S]
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel S t n p f) :
-    Nat.card S * lieOrderDivisor t n (p ^ f) = lieOrderNumerator t n (p ^ f) :=
-  (lieOrderFormulasInput S t n p f (admissible_of_lieModel' h) h).2.1
 
 end LieOrder
 
 section M23
 
-
-private theorem card_M23' : Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
 
 end M23
 
@@ -104,7 +87,7 @@ theorem sporadic_false {S : Type} [Group S] [Finite S]
       (CFSG.Sporadic.Mathieu.card_M22 : Nat.card (NativeSporadic.Carrier .M22) = 443520))
       (by norm_num : 11 ∣ 443520) not_dvd_GL8_eleven
   · exact false_of_card_eq hdvd ((Nat.card_congr e.toEquiv).trans
-      (card_M23' : Nat.card (NativeSporadic.Carrier .M23) = 10200960))
+      (Sporadic.Schreier.m23_card : Nat.card (NativeSporadic.Carrier .M23) = 10200960))
       (by norm_num : 11 ∣ 10200960) not_dvd_GL8_eleven
   · exact false_of_card_eq hdvd ((Nat.card_congr e.toEquiv).trans
       (CFSG.Sporadic.J1.card_J1 : Nat.card (NativeSporadic.Carrier .J1) = 175560))
@@ -116,7 +99,7 @@ theorem sporadic_false {S : Type} [Group S] [Finite S]
       (CFSG.Sporadic.McL.card_McL : Nat.card (NativeSporadic.Carrier .McL) = 898128000))
       (by norm_num : 11 ∣ 898128000) not_dvd_GL8_eleven
   · exact false_of_card_eq hdvd ((Nat.card_congr e.toEquiv).trans
-      (CFSG.Sporadic.Ly.card_Ly : Nat.card (NativeSporadic.Carrier .Ly) = 51765179004000000))
+      (CFSG.Sporadic.Ly.card_Ly' : Nat.card (NativeSporadic.Carrier .Ly) = 51765179004000000))
       (by norm_num : 11 ∣ 51765179004000000) not_dvd_GL8_eleven
 
 end Sporadic
@@ -154,7 +137,7 @@ theorem survivors27 (hGH : ComponentClassification.UFrontier.GH74ModelsInput)
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hPSp))))))
     ·
       exfalso
-      have hadm := admissible_of_lieModel' htG2
+      have hadm := LieModel.admissible htG2
       have := lie_exponent_le hdvd htG2
       simp only [lieSylowExponent] at this
       rw [factorization_GL8_three] at this
@@ -233,7 +216,7 @@ theorem survivors27 (hGH : ComponentClassification.UFrontier.GH74ModelsInput)
       exfalso
       have hL3' : LieModel S .PSL 3 p f := Or.inl ⟨by decide, hL3⟩
       have := lie_exponent_le hdvd hL3'
-      rw [sylowExp_PSL3] at this
+      rw [LocalAnalysis.GLTheoremA.HDesc.sylowExp_L3] at this
       obtain ⟨rfl, rfl⟩ := eq_three_of_three_mul_le hp hp2 hf this
       have h := lie_card_mul hL3'
       simp only [lieOrderDivisor, lieOrderNumerator] at h
@@ -242,7 +225,7 @@ theorem survivors27 (hGH : ComponentClassification.UFrontier.GH74ModelsInput)
     ·
       have hU3' : LieModel S .PSU 3 p f := Or.inl ⟨by decide, hU3⟩
       have := lie_exponent_le hdvd hU3'
-      rw [sylowExp_PSU3] at this
+      rw [LocalAnalysis.GLTheoremA.HDesc.sylowExp_U3] at this
       obtain ⟨rfl, rfl⟩ := eq_three_of_three_mul_le hp hp2 hf this
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hU3')))))
     ·
@@ -256,7 +239,7 @@ theorem survivors27 (hGH : ComponentClassification.UFrontier.GH74ModelsInput)
     ·
       exfalso
       have hc : Nat.card S = 7920 :=
-        (Nat.card_congr e.toEquiv).trans CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11
+        (Nat.card_congr e.toEquiv).trans CFSG.Semidihedral.GL2Recognition.card_statedM11
       exact false_of_card_eq hdvd hc (by norm_num : 11 ∣ 7920) not_dvd_GL8_eleven
 
 end Main

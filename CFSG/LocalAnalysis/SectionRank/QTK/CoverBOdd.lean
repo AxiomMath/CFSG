@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
 import CFSG.RankThree.PartTwo.Census.OddClassical.SymplecticWitness
 import CFSG.RankThree.PartOne.S11c.OrthogonalRank
 public import CFSG.RankThree.CentralLift.ClassicalCenterTrivial
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -24,19 +25,6 @@ open CFSG.LieType.Universal.Spin (quadOdd quadPlus quadMinus)
     (r = 3 ∧ ((t = .PSL ∧ n = 2 ∧ ℓ = 3 ∧ f = 2) ∨ (t = .POmegaOdd ∧ n = 3 ∧ ℓ = 3 ∧ f = 1) ∨
       (t = .G2 ∧ n = 0 ∧ ℓ = 3 ∧ f = 1) ∨ (t = .PSU ∧ n = 4 ∧ ℓ = 3 ∧ f = 1)))
 
-theorem not_dvd_pow_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f - 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  have h2 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
-  have : p ∣ p ^ f - (p ^ f - 1) := Nat.dvd_sub h1 h
-  rw [Nat.sub_sub_self h2] at this
-  exact hp.not_dvd_one this
-
-theorem not_dvd_pow_add_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f + 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  exact hp.not_dvd_one ((Nat.dvd_add_right h1).mp h)
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem qtkSimpleList_of_cover_psl_odd (he : CFSG.Open.evenRank G ≤ 2) {Y : Subgroup G}
@@ -52,7 +40,7 @@ theorem qtkSimpleList_of_cover_psl_odd (he : CFSG.Open.evenRank G ≤ 2) {Y : Su
   have hpZ : 3 ≤ n → ¬ p ∣ Nat.card (center ↥Y) := fun hn3 h => by
     rcases hZ p hp hp2 h with ⟨-, -, h1⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ |
         ⟨-, ⟨-, h1, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩⟩
-    · exact not_dvd_pow_sub_one hp hf h1
+    · exact burnsideA315y_not_dvd_pow_sub_one hp hf h1
     · cases h0
     · cases h0
     · cases h0
@@ -175,7 +163,7 @@ theorem false_of_cover_statedOmega (he : CFSG.Open.evenRank G ≤ 2) {Y : Subgro
     exact (QuotientGroup.eq_one_iff x).mp h1
   have h4 := CFSG.RankThree.PartOne.orthogonal_central_cover_four_le_localRank Y hp hp2 hf hK Q
     (by rw [Module.finrank_fintype_fun_eq_card]; exact hd) hB φ hφ hker
-  have h5 := localRank_le_evenRank (G := G) hp hp2
+  have h5 := RankThree.PartTwo.Sec19.SimsC198.Transport.localRank_le_evenRank (H := G) hp hp2
   omega
 
 theorem qtkSimpleList_of_cover_odd_classical (he : CFSG.Open.evenRank G ≤ 2) {Y : Subgroup G}

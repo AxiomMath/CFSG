@@ -26,15 +26,6 @@ theorem vSU_mul {Y Y' : Matrix (Fin 2) (Fin 2) K} (hY : IsHerm h Y) (hY' : IsHer
   rw [mat_mul, mat_vSU, mat_vSU, mat_vSU, oddUni_mul]
   simp
 
-theorem Yof_mul_Vsub {g g' : hypSU h 2 1} (hg : g ∈ Vsub h) (hg' : g' ∈ Vsub h) :
-    Yof (g * g') = Yof g + Yof g' := by
-  obtain ⟨-, Y, hY⟩ := hg
-  obtain ⟨-, Y', hY'⟩ := hg'
-  have : mat (g * g') = oddUni h 0 (Y + Y') := by
-    rw [mat_mul, hY, hY', oddUni_mul]
-    simp
-  rw [Yof_eq this, Yof_eq hY, Yof_eq hY']
-
 theorem inv_eq_self_of_mem_Vsub {g : hypSU h 2 1} (hg : g ∈ Vsub h) : g⁻¹ = g :=
   inv_eq_of_mul_eq_one_right (Vsub_sq hg)
 
@@ -47,7 +38,7 @@ theorem commutator_levHom_Vsub (A : SpecialLinearGroup (Fin 2) h.fixedField) {v 
   obtain ⟨h1, h2⟩ := Yof_levHom_conj A hv
   rw [commutatorElement_def]
   refine ⟨mul_mem h1 (inv_mem hv), ?_⟩
-  rw [Yof_mul_Vsub h1 (inv_mem hv), h2, Yof_inv_Vsub hv]
+  rw [LocalAnalysis.EvenBN.U5.Yof_mul h1 (inv_mem hv), h2, Yof_inv_Vsub hv]
 
 @[expose] def vE11 (c : h.fixedField) : hypSU h 2 1 :=
   vSU h (hermM h c 0 0) (hermM_isHerm (h.mem_fixedField.1 c.2) (map_zero h.bar))

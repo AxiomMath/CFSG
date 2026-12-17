@@ -101,7 +101,7 @@ theorem hasL2Model_card_sixty {X : Type} [Group X]
     omega
   subst hq
   obtain ⟨p, f, hp, hf, h5, hL⟩ := hP (fun m => m = 5) rfl
-  obtain ⟨-, F, hFfield, hFfin, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  obtain ⟨-, F, hFfield, hFfin, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hL
   have hF5 : Nat.card F = 5 := by rw [hF, ← h5]
   obtain ⟨e5⟩ := (CFSG.LinearGroups.five_field_linear_two_alternating_five_model F hF5).1
   exact ⟨(e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm).trans e5⟩
@@ -147,7 +147,7 @@ theorem NoU2Comp.of_solvable {C : Type} [Group C] (hs : Group.IsSolvable C) : No
   intro B hB _ _
   have hsB : Group.IsSolvable B :=
     Group.isSolvable_of_isSolvable_injective (f := B.subtype) B.subtype_injective
-  exact not_isSolvable_of_isQuasisimple hB.1 hsB
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hB.1 hsB
 
 theorem NoU2Comp.of_perfect {C : Type} [Group C] [Finite C] (hC : Group.IsPerfect C)
     (hN : Nat.card C = 1920 ∨ Nat.card C = 2688) : NoU2Comp C :=

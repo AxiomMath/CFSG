@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Step8
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step11
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step10
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Syl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -73,7 +78,7 @@ theorem exists_pi (hI : S7Inputs) (h : S7Config G z L) (hS : IsSylowOf 2 S (cent
   have hMz : ∀ {c : G}, c * z * c⁻¹ = z → c * d.z₁ * c⁻¹ = z * d.z₁ →
       M.map (MulAut.conj c).toMonoidHom = M := by
     intro c h1 h2
-    rw [hMdef, map_conj_centralizer_inf, h1, h2, T23.centralizer_inf_mul]
+    rw [hMdef, HarrisEnd.map_conj_inf_centralizer', h1, h2, T23.centralizer_inf_mul]
   obtain ⟨k₁, hk₁M, hn₁, hn₂⟩ := exists_conj_normalizes hT (hMz haz ha)
   set n := k₁⁻¹ * a with hn
   have hk₁H : k₁ ∈ centralizer ({z} : Set G) := (mem_inf.mp hk₁M).1
@@ -85,7 +90,7 @@ theorem exists_pi (hI : S7Inputs) (h : S7Config G z L) (hS : IsSylowOf 2 S (cent
   have hnz₁ : n * d.z₁ * n⁻¹ = z * d.z₁ := by
     calc n * d.z₁ * n⁻¹ = k₁⁻¹ * (a * d.z₁ * a⁻¹) * k₁ := by rw [hn]; group
       _ = k₁⁻¹ * (z * d.z₁) * k₁ := by rw [ha]
-      _ = z * d.z₁ := conj_eq_of_commute (commute_mul' hk₁z hk₁z₁)
+      _ = z * d.z₁ := conj_eq_of_commute (comm_mul_of hk₁z hk₁z₁)
   have hπz : (a * d.b) * z * (a * d.b)⁻¹ = d.z₁ := by
     calc (a * d.b) * z * (a * d.b)⁻¹ = a * (d.b * z * d.b⁻¹) * a⁻¹ := by group
       _ = (a * z * a⁻¹) * (a * d.z₁ * a⁻¹) := by rw [d.hbz]; group
@@ -94,7 +99,7 @@ theorem exists_pi (hI : S7Inputs) (h : S7Config G z L) (hS : IsSylowOf 2 S (cent
     calc (a * d.b) * d.z₁ * (a * d.b)⁻¹ = a * (d.b * d.z₁ * d.b⁻¹) * a⁻¹ := by group
       _ = z * d.z₁ := by rw [d.hbz₁, ha]
   have hMπ : M.map (MulAut.conj (a * d.b)).toMonoidHom = M := by
-    rw [hMdef, map_conj_centralizer_inf, hπz, hπz₁, hc, T23.centralizer_inf_mul, inf_comm]
+    rw [hMdef, HarrisEnd.map_conj_inf_centralizer', hπz, hπz₁, hc, T23.centralizer_inf_mul, inf_comm]
   obtain ⟨k₂, hk₂M, hπ₁, hπ₂⟩ := exists_conj_normalizes hT hMπ
   set π := k₂⁻¹ * (a * d.b) with hπ
   have hk₂z₁ : k₂ * d.z₁ = d.z₁ * k₂ := mem_centralizer_singleton_iff.mp (mem_inf.mp hk₂M).2
@@ -104,7 +109,7 @@ theorem exists_pi (hI : S7Inputs) (h : S7Config G z L) (hS : IsSylowOf 2 S (cent
       _ = d.z₁ := by rw [hπz]; exact conj_eq_of_commute hk₂z₁
   have hπz₁' : π * d.z₁ * π⁻¹ = z * d.z₁ := by
     calc π * d.z₁ * π⁻¹ = k₂⁻¹ * ((a * d.b) * d.z₁ * (a * d.b)⁻¹) * k₂ := by rw [hπ]; group
-      _ = z * d.z₁ := by rw [hπz₁]; exact conj_eq_of_commute (commute_mul' hk₂z hk₂z₁)
+      _ = z * d.z₁ := by rw [hπz₁]; exact conj_eq_of_commute (comm_mul_of hk₂z hk₂z₁)
   have hK1 : ∀ k ∈ centralizer ({z} : Set G), (∀ t ∈ T, k * t * k⁻¹ ∈ T) →
       ∀ t ∈ T, t⁻¹ * (k * t * k⁻¹) ∈ L := fun k hk hkT t ht =>
     h.inv_mul_conj_mem hI hTH hTp ht hk (hkT t ht)
@@ -209,7 +214,7 @@ theorem S7Config.mem_of_barAction_mem_range (hI : S7Inputs) (h : S7Config G z L)
   have hle : (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔
       zpowers z ≤ (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔ L :=
     sup_le_sup_left (zpowers_le.mpr h.hzL) _
-  have h4 := mul_mem (hle hQ) (mem_sup_right hl)
+  have h4 := mul_mem (hle hQ) (Subgroup.mem_sup_right hl)
   rw [inv_mul_cancel_right] at h4
   have := h.normal hI
   exact mem_of_mem_sup_of_two_pow h.hL.1 h4 hxn
@@ -222,7 +227,7 @@ theorem S7Config.exists_V (hI : S7Inputs) (h : S7Config G z L)
       (∀ v ∈ V, v * v ∈ zpowers z → v ∈ L) ∧
       ((∃ s ∈ S, s ∉ V) → ∃ x ∈ S, x ∉ L ∧ x * x ∈ zpowers z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut (Bar L)) := finite_mulAut' _
+  have : Finite (MulAut (Bar L)) := finite_mulAut_of_finite _
   set H := centralizer ({z} : Set G) with hH
   have hLn := h.normal hI
   have hHN : H ≤ normalizer (L : Set G) := (normal_subgroupOf_iff_le_normalizer h.hL.1).mp hLn
@@ -245,7 +250,7 @@ theorem S7Config.exists_V (hI : S7Inputs) (h : S7Config G z L)
     obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk_surjective w
     exact ⟨⟨l, h.hL.1 hl⟩, mem_top _, barAction_of_mem L ⟨l, hl⟩ (hHN (h.hL.1 hl))⟩
   have hS' : IsSylowOf 2 (S.subgroupOf H) ⊤ := (isSylowOf_map_subtype_iff H).mp (by
-    rwa [subgroupOf_map_subtype, map_subtype_top', inf_eq_left.mpr hS.le])
+    rwa [subgroupOf_map_subtype, map_top_subtype, inf_eq_left.mpr hS.le])
   have hPC : IsSylowOf 2 P C := IsSylowOf.map ρ hS'
   obtain ⟨W, -, hW2, hW3, hW4, hW5, hW6, hW7⟩ := hI.u4 (Bar L) 3 1 Nat.prime_three
     (by norm_num) h.hcov C P hInnC (isSylowIn_iff_isSylowOf.mpr hPC)
@@ -303,7 +308,7 @@ theorem S7Config.exists_V (hI : S7Inputs) (h : S7Config G z L)
       (map_mul ρ _ _).symm
     rw [h1]
     have hzz : z * z = 1 := by rw [← sq, ← h.hz, pow_orderOf_eq_one]
-    rcases T23.eq_one_or_eq_of_mem_zpowers hzz hv2 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hv2 with h2 | h2
     · have h3 : (⟨v * v, mul_mem (hS.le hvS) (hS.le hvS)⟩ : ↥H) = 1 := Subtype.ext h2
       rw [h3, map_one]
     · have h3 : (⟨v * v, mul_mem (hS.le hvS) (hS.le hvS)⟩ : ↥H) =

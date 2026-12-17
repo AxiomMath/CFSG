@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryTransvectionPointwise
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningIsotropic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -28,7 +29,7 @@ theorem gramForm_trv_symm : (gramForm h (trvGram K m)).IsSymm :=
 
 theorem gramForm_trv_e0_e0 : gramForm h (trvGram K m) e₀ e₀ = 0 := by
   rw [gramForm_trv_single_left, trvPerm_zero]
-  simp [zero_ne_last.symm]
+  simp [LieType.Steinberg.CentralExt.SUOddFieldThree.zero_ne_last.symm]
 
 theorem gramForm_trv_e0_left (y : Fin (m + 2) → K) :
     gramForm h (trvGram K m) e₀ y = y (Fin.last (m + 1)) := by
@@ -43,7 +44,7 @@ theorem trvW_iso : ∀ v ∈ trvW K m, ∀ w ∈ trvW K m, gramForm h (trvGram K
   obtain ⟨s, rfl⟩ := mem_trvW.mp hv
   obtain ⟨t, rfl⟩ := mem_trvW.mp hw
   rw [gramForm_trv_smul_single_left, trvPerm_zero]
-  simp [zero_ne_last.symm]
+  simp [LieType.Steinberg.CentralExt.SUOddFieldThree.zero_ne_last.symm]
 
 theorem mem_orthogonalBilin_trvW {y : Fin (m + 2) → K} :
     y ∈ (trvW K m).orthogonalBilin (gramForm h (trvGram K m)) ↔ y (Fin.last (m + 1)) = 0 := by
@@ -56,14 +57,6 @@ theorem mem_orthogonalBilin_trvW {y : Fin (m + 2) → K} :
     obtain ⟨t, rfl⟩ := mem_trvW.mp hw
     rw [map_smulₛₗ, LinearMap.smul_apply, gramForm_trv_e0_left, hy, smul_zero]
 
-theorem matrix_eq_of_mulVec_eq {n : ℕ} {M M' : Matrix (Fin n) (Fin n) K}
-    (hM : ∀ x, M *ᵥ x = M' *ᵥ x) : M = M' := by
-  ext i j
-  have := congrFun (hM (Pi.single j 1)) i
-  simpa [mulVec_single_one, col_apply] using this
-
-theorem hww_trv : gramForm h (trvGram K m) e₀ e₀ = 0 := gramForm_trv_e0_e0 h
-
 theorem hwy_trv {y : Fin (m + 2) → K} (hy : y (Fin.last (m + 1)) = 0) :
     gramForm h (trvGram K m) e₀ y = 0 := by
   rw [gramForm_trv_e0_left, hy]
@@ -71,8 +64,8 @@ theorem hwy_trv {y : Fin (m + 2) → K} (hy : y (Fin.last (m + 1)) = 0) :
 @[expose] noncomputable def trvEich (y : Fin (m + 2) → K) (hy : y (Fin.last (m + 1)) = 0) (c : K)
     (hc : c + h.bar c = -gramForm h (trvGram K m) y y) : gramSU h (trvGram K m) :=
   ⟨unipotentGL (eichlerMatrix h (trvGram K m) e₀ y c)
-    (eichlerMatrix_sub_one_pow_three (gramForm_trv_symm h) (hww_trv h) (hwy_trv h hy) c),
-    eichlerGL_mem (gramForm_trv_symm h) (hww_trv h) (hwy_trv h hy) hc⟩
+    (eichlerMatrix_sub_one_pow_three (gramForm_trv_symm h) (gramForm_trv_e0_e0 h) (hwy_trv h hy) c),
+    eichlerGL_mem (gramForm_trv_symm h) (gramForm_trv_e0_e0 h) (hwy_trv h hy) hc⟩
 
 theorem coe_trvEich (y : Fin (m + 2) → K) (hy : y (Fin.last (m + 1)) = 0) (c : K)
     (hc : c + h.bar c = -gramForm h (trvGram K m) y y) :

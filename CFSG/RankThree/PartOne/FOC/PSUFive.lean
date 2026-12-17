@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.FOC.PSUFamily
 public import CFSG.RankThree.PartOne.FOC.PSU5Inner
 public import CFSG.RankThree.PartOne.FOC.PSU5Outer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem psuFiveSpecial : PSUFiveSpecial := by
   have hin : InnerComp 5 T :=
     InnerComp.of_mulEquiv e Nat.prime_five (innerComp_psu_five (h := h) h5 hnab')
   have hout : OuterComp 5 T := OuterComp.of_mulEquiv e Nat.prime_five (outerComp_psu_five h h5)
-  exact fieldInnerT_of_comp (center_eq_bot_of_nonab hs hnab) hin hout
+  exact fieldInnerT_of_comp (center_eq_bot_of_simple' hs hnab) hin hout
 
 theorem fieldInnerLie_PSU_final (hdefI : DefInnerComponent) (hdefO : DefOuterComponent) (ℓ : ℕ) :
     FieldInnerLie .PSU ℓ :=

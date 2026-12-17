@@ -158,7 +158,7 @@ theorem ggQTwoXInLU_cardS {G : Type} [Group G] {Bs X L D : Subgroup G} {x : G} {
         norm_num
       exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h
     omega
-  · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.2 hS
+  · have hSne : S.Nonempty := Finset.ne_empty_iff_nonempty.1 hS
     have hS'ne : S'.Nonempty := by
       rw [← Finset.card_pos, hS'_card]
       exact Finset.card_pos.2 hSne

@@ -70,7 +70,7 @@ theorem hjP3_facts :
     · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, by rw [pow_one]; exact rowsOf_hjOmega,
         hJlt⟩
     · refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_,
-        mulR_lt hJlt⟩
+        GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hJlt⟩
       rw [pow_two]
       exact HJBridge.rowsOf_mul rowsOf_hjOmega rowsOf_hjOmega
   obtain ⟨cr, hcrm, hcrR, hcrlt⟩ := hcr
@@ -82,7 +82,7 @@ theorem hjP3_facts :
   rcases h2 with h2 | h2
   · exact absurd (HJBridge.rowsOf_unique (h2 ▸ hcpr) HJBridge.rowsOf_one) hcp
   · apply four_le_rk_of_card_fixV_le
-    rw [HJBridge.card_fixV_zpowers hcpr (mulR_lt hcrlt)]
+    rw [HJBridge.card_fixV_zpowers hcpr (GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hcrlt)]
     exact of_decide_eq_true h2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

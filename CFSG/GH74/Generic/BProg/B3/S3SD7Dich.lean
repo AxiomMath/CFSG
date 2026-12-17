@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3SD7DichP0
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61A7
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -98,7 +102,7 @@ theorem isRootFour_cj (τ : Perm (Fin 7)) {F : Subgroup (Perm (Fin 7))}
         _ = 1 := by rw [e]; group
     have h2 := hsupp _ hx hy1
     have hxe : x = τ * (τ⁻¹ * x * τ) * τ⁻¹ := by group
-    rw [hxe, Equiv.Perm.support_conj, h2]
+    rw [hxe, Equiv.Perm.supportFinset_conj, h2]
 
 theorem hasRootFour_of_cj (σ : Perm (Fin 7)) (E : Subgroup (Perm (Fin 7)))
     (h : HasRootFour (GLS.Th2.cj σ E)) : HasRootFour E := by
@@ -118,9 +122,9 @@ theorem r3_iff {g h k : Perm (Fin 7)} : r3 g h k = true ↔ r2 g h = true ∧ k 
 theorem mem_suppL {x : Perm (Fin 7)} {i : Fin 7} : i ∈ suppL x ↔ x i ≠ i := by
   simp [suppL]
 
-theorem support_eq (x : Perm (Fin 7)) : x.support = (suppL x).toFinset := by
+theorem support_eq (x : Perm (Fin 7)) : x.supportFinset = (suppL x).toFinset := by
   ext i
-  simp [mem_suppL, Equiv.Perm.mem_support]
+  simp [mem_suppL, Equiv.Perm.mem_supportFinset_iff]
 
 theorem suppL_nodup (x : Perm (Fin 7)) : (suppL x).Nodup :=
   (List.nodup_finRange 7).filter _
@@ -145,14 +149,14 @@ theorem mem_join {F : Subgroup (Perm (Fin 7))} (hFE : F ≤ E)
 
 theorem pRank_zpowers [CFSG.IsElementaryAbelian 2 ↥E] {x : Perm (Fin 7)} (hxE : x ∈ E)
     (hx1 : x ≠ 1) : CFSG.pRank 2 ↥(zpowers x) = 1 := by
-  have : CFSG.IsElementaryAbelian 2 ↥(zpowers x) := elemAb_of_le (E := E)
+  have : CFSG.IsElementaryAbelian 2 ↥(zpowers x) := Quasithin.B15P4.isElementaryAbelian_two_of_le (E := E)
     ((Subgroup.zpowers_le).2 hxE)
   exact pRank_eq_of_card (by rw [card_zpowers_of_sq (sq_of_mem hxE) hx1, pow_one])
 
 theorem pRank_V4_eq [CFSG.IsElementaryAbelian 2 ↥E] {x y : Perm (Fin 7)} {hx : x * x = 1}
     {hy : y * y = 1} {hxy : x * y = y * x} (hxE : x ∈ E) (hyE : y ∈ E) (hx1 : x ≠ 1) (hy1 : y ≠ 1)
     (hne : x ≠ y) : CFSG.pRank 2 ↥(V4 x y hx hy hxy) = 2 := by
-  have : CFSG.IsElementaryAbelian 2 ↥(V4 x y hx hy hxy) := elemAb_of_le (E := E)
+  have : CFSG.IsElementaryAbelian 2 ↥(V4 x y hx hy hxy) := Quasithin.B15P4.isElementaryAbelian_two_of_le (E := E)
     (V4_le hxE hyE)
   exact pRank_eq_of_card (by rw [card_V4 hx1 hy1 hne]; norm_num)
 
@@ -171,7 +175,7 @@ theorem a7Gen_of_cand2 [CFSG.IsElementaryAbelian 2 ↥E] (hr : CFSG.pRank 2 ↥E
   have key : ∀ x ∈ E, x ≠ 1 → qp q * x = x * qp q → qp q ∈ Join E := by
     intro x hxE hx1 hcx
     have hz := pRank_zpowers hxE hx1
-    exact mem_join ((Subgroup.zpowers_le).2 hxE) (by omega) (mem_centralizer_zpowers hcx) hA
+    exact mem_join ((Subgroup.zpowers_le).2 hxE) (by omega) (mem_centralizer_zpowers151b hcx) hA
   simp only [Bool.or_eq_true] at hqc
   rcases hqc with (h1 | h2) | h3
   · exact key g hgE hg1 (commb_iff.1 h1)
@@ -217,7 +221,7 @@ theorem hasRootFour_of_rfb {g h : Perm (Fin 7)} (hgE : g ∈ E) (hhE : h ∈ E) 
     · simp
     · exact hg2
     · exact hh2
-    · exact sq_mul_of_comm hg2 hh2 hc
+    · exact mul_mul_self_eq_one hg2 hh2 hc
   · rw [List.toFinset_card_of_nodup (suppL_nodup g)]
     exact hlen
   · intro f hf hf1

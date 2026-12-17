@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSL25
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -48,10 +49,10 @@ theorem card_V0alt : Nat.card V0alt = 4 := by
 @[expose] noncomputable def V0sylow : Sylow 2 (alternatingGroup (Fin 5)) :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   Sylow.ofCard V0alt (by
-    rw [card_V0alt, AppC.card_alt5]
+    rw [card_V0alt, card_alternatingGroup_fin_five]
     have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
     rw [h60, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_two]
     have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     simp [h15])
 

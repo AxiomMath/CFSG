@@ -39,7 +39,7 @@ theorem le_inf_sup_zpowers {A L : Subgroup G} {c : G} (hcA : c ∈ A)
     exact ((Commute.zpow_left (mem_centralizer_singleton_iff.mp (hLc hl)).symm k)).eq
   change w * l ∈ _
   rw [hcomm]
-  exact mul_mem (mem_sup_left ⟨hlA, hl⟩) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left ⟨hlA, hl⟩) (Subgroup.mem_sup_right hw)
 
 section Choice
 

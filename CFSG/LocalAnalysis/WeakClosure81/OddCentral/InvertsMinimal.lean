@@ -1,17 +1,14 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.QAbelian
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
 
 section
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mul_sq_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b) * (a * b) = 1 := by
-  rw [show a * b * (a * b) = a * (b * a) * b by group, ← hab,
-    show a * (a * b) * b = (a * a) * (b * b) by group, ha, hb, one_mul]
 
 omit [Finite G] in
 theorem fix_pow {W : Set G} {a : G} (ha : ∀ w ∈ W, a * w * a⁻¹ = w) (k : ℕ) :
@@ -130,7 +127,7 @@ theorem s3_core {W R : Subgroup G} [hWn : W.Normal] (hWab : ∀ x ∈ W, ∀ y �
         w = 1 := by
   have hdinv : ∀ i, (d i)⁻¹ = d i := fun i => inv_eq_of_mul_eq_one_right (hd i)
   have hcc : (d 0 * d 1 * d 2) * (d 0 * d 1 * d 2) = 1 :=
-    mul_sq_eq_one (mul_sq_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
+    mul_mul_self_eq_one (mul_mul_self_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
       (by rw [mul_assoc, hdc 1 2, ← mul_assoc, hdc 0 2, mul_assoc])
   obtain ⟨c, hcdef⟩ : ∃ c, c = d 0 * d 1 * d 2 := ⟨_, rfl⟩
   rw [← hcdef] at hcc hcR hRc ⊢
@@ -151,7 +148,7 @@ theorem s3_core {W R : Subgroup G} [hWn : W.Normal] (hWab : ∀ x ∈ W, ∀ y �
     calc c * (g * n * g⁻¹) * c⁻¹ = g * ((g⁻¹ * c * g) * n * (g⁻¹ * c * g)⁻¹) * g⁻¹ := by group
       _ = g * n * g⁻¹ := by rw [this]⟩⟩
   have hdd : ∀ i j, (d i * d j) * (d i * d j) = 1 := fun i j =>
-    mul_sq_eq_one (hd i) (hd j) (hdc i j)
+    mul_mul_self_eq_one (hd i) (hd j) (hdc i j)
   have hdW : ∀ i, ∀ w ∈ W, d i * w * (d i)⁻¹ ∈ W := fun i w hw => hWn.conj_mem w hw _
   have hddW : ∀ i j, ∀ w ∈ W, (d i * d j) * w * (d i * d j)⁻¹ ∈ W := fun i j w hw =>
     hWn.conj_mem w hw _

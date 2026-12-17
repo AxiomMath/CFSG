@@ -37,7 +37,7 @@ theorem omegaFourInput_holds : OmegaFourInput := by
     have : Group.IsSolvable ↥D :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hDle)
         (Subgroup.inclusion_injective hDle)
-    exact not_isSolvable_of_isQuasisimple hDq this
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hDq this
   · have h := natCard_orthogonalGroup_of_type hQ hdim' (ε := -1) (Or.inr ⟨rfl, hplus⟩)
     rw [hK] at h
     have h120 : Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q₀) = 120 := by

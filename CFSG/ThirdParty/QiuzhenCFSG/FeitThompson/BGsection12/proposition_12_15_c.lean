@@ -17,7 +17,7 @@ section Section12
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_sylow_inf_comm {M N : Subgroup G} {p : Nat.Primes}
+public theorem CFSG.section12_sylow_inf_comm {M N : Subgroup G} {p : Nat.Primes}
     (R : Sylow p.val (M ⊓ N : Subgroup G)) :
     ∃ R' : Sylow p.val (N ⊓ M : Subgroup G),
       section10AmbientSylowSubgroup (N ⊓ M) R' =

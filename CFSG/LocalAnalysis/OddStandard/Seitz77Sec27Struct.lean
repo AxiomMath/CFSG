@@ -68,7 +68,7 @@ theorem classify27_of_families (hHar : ComponentClassification.HSFLit.HaradaInpu
       · exact le_sup_right
     obtain ⟨s₁, a₁, b₁, hab₁⟩ := component_simple27 c h₁
     obtain ⟨s₂, a₂, b₂, hab₂⟩ := component_simple27 c h₂
-    have hcomm := component_commute27 h₁ h₂ h12
+    have hcomm := RankThree.GF2n.Stroth80.comm_of_ne_component h₁ h₂ h12
     refine Or.inr (twoComp27 c K₁ K₂ s₁ s₂ hsup ?_ hcomm ⟨a₁, b₁, hab₁⟩ ⟨a₂, b₂, hab₂⟩ hcent)
     rw [disjoint_iff]
     have hC : K₂ ≤ centralizer (K₁ : Set N) := fun b hb =>

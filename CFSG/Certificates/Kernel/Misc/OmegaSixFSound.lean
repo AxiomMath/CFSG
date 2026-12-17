@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.OmegaSixF
 public import Certificates.Data.Foote82OmegaSixAut
 public import CFSG.Certificates.Kernel.Misc.OmegaSixASound
+import CFSG.Init.Core
 
 public section
 
@@ -81,8 +82,6 @@ theorem relsK_eq (X Y : ℕ) : ∀ ws : List (List ℕ), (∀ w ∈ ws, ∀ i �
     change _ = bIf(Nat.beq (wordK X Y w) ONE, relsK ws X Y, false)
     cases Nat.beq (wordK X Y w) ONE <;> rfl
 
-theorem relators_lt : ∀ w ∈ relators, ∀ i ∈ w, i < 2 := by decide
-
 theorem inPW_sound {P : ℕ → ℕ} {nP x : ℕ} (h : inPW P nP x = true) :
     ∃ m < nP, Nat.land (Nat.shiftRight (P m) 0) 68719476735 = x := by
   unfold inPW at h
@@ -107,7 +106,7 @@ theorem pwAt_sound {G P : ℕ → ℕ} {o n a y m : ℕ} (h : pwAt G o n a y P m
         MULF (Nat.land (Nat.shiftRight (P m) 0) 68719476735)
           (recX G o (Nat.land (Nat.shiftRight (P m) 36) 65535)) := by
   unfold pwAt at h
-  simp only [strictY_eq, bAnd_iffO, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [strictY_eq, bAnd_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 @[expose] def pairBody (E EO : Enum) (xa xb : Array ℕ) : Bool :=

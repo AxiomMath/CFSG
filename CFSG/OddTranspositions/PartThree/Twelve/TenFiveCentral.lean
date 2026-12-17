@@ -7,6 +7,7 @@ public import CFSG.OddTranspositions.FusionStep
 public import CFSG.GroupTheory.ClosureDiffImage
 public import CFSG.GroupTheory.LocalLift.NormalizerQuotient
 public import CFSG.Sporadic.Th.Max3.Data
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -76,7 +77,7 @@ theorem mem_closure_commSet_of_frame {G : Type} [Group G] [Finite G] {D : Set G}
     · exact hS.oddT.mul_self_eq_one hu
     · exact hS.oddT.mul_self_eq_one (hF hsF).1
   have hP2 : IsPGroup 2 (Subgroup.closure ({u} ∪ F : Set G)) :=
-    CFSG.EvenSmallLie.ThreeTransposition.isPGroup_closure_of_pairwise hPpair hPsq
+    isPGroup_closure_of_pairwise hPpair hPsq
   obtain ⟨S, hPS⟩ := hP2.exists_le_sylow
   have hfP : f ∈ Subgroup.closure ({u} ∪ F : Set G) :=
     Subgroup.subset_closure (Or.inr hf)

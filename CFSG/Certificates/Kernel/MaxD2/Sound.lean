@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.MaxD2.Test
 public import CFSG.Certificates.Kernel.MaxD2.Disj
 public import CFSG.Certificates.Kernel.MaxD2.Pair
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -247,14 +250,6 @@ theorem nEnum_eq (H : HypsM D K) :
   rw [H.hDn]
   exact penumK_left_sound H.hn (ngens H) H.hNh H.hNp
 
-theorem rec_get {n w cnt i : Nat} {T PL : Nat → Nat} (hi : i < cnt) :
-    (penumRec n w cnt T PL).tabs[i]! = unpack n w (T i) := by
-  rw [getElem!_pos _ i (by simp [penumRec, hi])]
-  simp [penumRec]
-
-theorem rec_size (n w cnt : Nat) (T PL : Nat → Nat) : (penumRec n w cnt T PL).tabs.size = cnt := by
-  simp [penumRec]
-
 theorem rt_canon (H : Hyps D K) {i : Nat} (hi : i < K.rcnt) : Cn K.n K.w (K.RT i) :=
   (pt_spec (H.hRp i hi)).1
 
@@ -264,30 +259,30 @@ theorem nt_canon (H : HypsM D K) {i : Nat} (hi : i < K.cnt) : Cn K.n K.w (K.NT i
 theorem foundR (H : Hyps D K) {X : Nat} (hX : Cn K.n K.w X) :
     found (indexOf (penumRec K.n K.w K.rcnt K.RT K.RPL).tabs) (penumRec K.n K.w K.rcnt K.RT K.RPL).tabs
       (unpack K.n K.w X) = true ↔ ∃ i < K.rcnt, K.RT i = X := by
-  rw [found_iff]
+  rw [CFSG.KS.PEnum.found_indexOf_iff]
   constructor
   · rintro ⟨i, hi, e⟩
-    rw [rec_size] at hi
-    rw [rec_get hi] at e
+    rw [KD.LQT.TL.penumRec_size] at hi
+    rw [KD.LQT.TL.penumRec_get hi] at e
     exact ⟨i, hi, u_inj (rt_canon H hi) hX e⟩
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, by rw [rec_size]; exact hi, rec_get hi⟩
+    exact ⟨i, by rw [KD.LQT.TL.penumRec_size]; exact hi, KD.LQT.TL.penumRec_get hi⟩
 
 theorem foundN (H : HypsM D K) {X : Nat} (hX : Cn K.n K.w X) :
     found (indexOf (penumRec K.n K.w K.cnt K.NT K.NPL).tabs) (penumRec K.n K.w K.cnt K.NT K.NPL).tabs
       (unpack K.n K.w X) = true ↔ ∃ i < K.cnt, K.NT i = X := by
-  rw [found_iff]
+  rw [CFSG.KS.PEnum.found_indexOf_iff]
   constructor
   · rintro ⟨i, hi, e⟩
-    rw [rec_size] at hi
-    rw [rec_get hi] at e
+    rw [KD.LQT.TL.penumRec_size] at hi
+    rw [KD.LQT.TL.penumRec_get hi] at e
     exact ⟨i, hi, u_inj (nt_canon H hi) hX e⟩
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, by rw [rec_size]; exact hi, rec_get hi⟩
+    exact ⟨i, by rw [KD.LQT.TL.penumRec_size]; exact hi, KD.LQT.TL.penumRec_get hi⟩
 
 theorem checkInv_of (H : HypsM D K) : checkInv D = true := by
   unfold checkInv
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   have hj' : j < K.kG := by rw [← H.hGs]; exact hj
   rw [gi_u H hj', H.hGb j hj', H.hDn, inv_comp (gp_perm H hj')]
@@ -296,13 +291,13 @@ theorem checkInv_of (H : HypsM D K) : checkInv D = true := by
 theorem checkR_of (H : Hyps D K) : checkR D = true := by
   obtain ⟨e, hok⟩ := rEnum_eq H
   unfold checkR
-  rw [e, H.hDn, hok, rec_size, H.hRc]
+  rw [e, H.hDn, hok, KD.LQT.TL.penumRec_size, H.hRc]
   simp
 
 theorem checkN_of (H : HypsM D K) : checkN D = true := by
   obtain ⟨e, hok⟩ := nEnum_eq H
   unfold checkN
-  rw [e, H.hDn, hok, rec_size, H.hNc]
+  rw [e, H.hDn, hok, KD.LQT.TL.penumRec_size, H.hNc]
   simp
 
 theorem ng_get (H : HypsM D K) {j : Nat} (hj : j < K.kN) : (nGens D)[j]! = unpack K.n K.w (K.NG j) :=
@@ -342,14 +337,14 @@ theorem checkNormal_of (H : Hyps D K) : checkNormal D = true := by
   refine ⟨?_, ?_⟩
   · unfold invsOK
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨by rw [hs, hsi], allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨by rw [hs, hsi], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     rw [hs] at hj
     rw [ngi_get H.toM hj, ng_get H.toM hj, inv_comp (H.hNI j hj)]
     simp [size_u]
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro j hj
     rw [hs] at hj
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro i hi
     rw [hr] at hi
     rw [ng_get H.toM hj, ngi_get H.toM hj, rg_get H hi]
@@ -365,7 +360,7 @@ theorem checkMoves_of (H : Hyps D K) : checkMoves D = true := by
   simp only []
   rw [e, anyBelow_iff]
   refine ⟨K.mj, by rw [H.hGs]; exact H.hMj, ?_⟩
-  rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, allBelow_iff']
+  rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, BfsReplay.allBelow_iff]
   intro hall
   have hr : (rGens D).size = 2 := (rgens H).1
   have h := hall K.mi (by rw [hr]; exact H.hMi)
@@ -392,39 +387,39 @@ theorem checkTorus_of (H : Hyps D K) : checkTorus D = true := by
   have pa := pw_canon hn hT.1
   have pb := pw_canon hn hT.2
   unfold checkTorus
-  simp only [eR, eN, H.hDn, wT_u H.toM H.hTw, inv_u H.hTp, rec_size, Bool.and_eq_true]
+  simp only [eR, eN, H.hDn, wT_u H.toM H.hTw, inv_u H.hTp, KD.LQT.TL.penumRec_size, Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · simp [size_u]
   · rw [inv_comp H.hTp]
     exact beq_self_eq_true _
   · rw [foundN H.toM hT.1]
     exact ⟨K.th, H.hTh, H.hTn⟩
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
     have e := (PK.allN_iff.1 k1) k hk
     have hr := rt_canon H hk
-    rw [rec_get hk, powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
+    rw [KD.LQT.TL.penumRec_get hk, powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
       comp_u (cc (pa _) hr) (pb _), eq_u (cc (cc (pa _) hr) (pb _)) (pw_canon hn hr _)]
     exact e
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
     have e := (PK.allN_iff.1 k2) k hk
     have hr := rt_canon H hk
-    rw [rec_get hk, powT_u hn hT.1, powT_u hn hT.2, comp_u (pa _) hr, comp_u (cc (pa _) hr) (pb _),
-      comp_u (cc (cc (pa _) hr) (pb _)) hr, id_u hn,
+    rw [KD.LQT.TL.penumRec_get hk, powT_u hn hT.1, powT_u hn hT.2, comp_u (pa _) hr, comp_u (cc (pa _) hr) (pb _),
+      comp_u (cc (cc (pa _) hr) (pb _)) hr, PEnum.idTab_unpack hn,
       eq_u (cc (cc (cc (pa _) hr) (pb _)) hr) (pidn_canon hn)]
     exact e
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro i hi
     have e := (PK.allN_iff.1 ((PK.allN_iff.1 k3) k hk)) i hi
     have hr := rt_canon H hi
-    rw [Bool.or_eq_true, rec_get hi, id_u hn, eq_u hr (pidn_canon hn)]
+    rw [Bool.or_eq_true, KD.LQT.TL.penumRec_get hi, PEnum.idTab_unpack hn, eq_u hr (pidn_canon hn)]
     rcases bor_e e with z | z
     · exact Or.inl z
     · right
-      rw [allBelow_iff']
+      rw [BfsReplay.allBelow_iff]
       intro j hj
       have e' := bnot_e ((PK.allN_iff.1 z) j hj)
       rw [powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
@@ -437,20 +432,20 @@ theorem checkCent_of (H : Hyps D K) : checkCent D = true := by
   obtain ⟨eN, -⟩ := nEnum_eq H.toM
   have hn := H.hn
   unfold checkCent
-  simp only [eR, eN, H.hDn, rec_size]
-  rw [allBelow_iff']
+  simp only [eR, eN, H.hDn, KD.LQT.TL.penumRec_size]
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   have hc := H.hC k hk
   have ha := nt_canon H.toM hk
   have hu : Cn K.n K.w (K.RG 0) := (H.hRG 0 (by decide)).2
   have hv : Cn K.n K.w (K.RG 1) := (H.hRG 1 (by decide)).2
-  rw [rec_get hk, rg_get H (by decide : 0 < 2), rg_get H (by decide : 1 < 2),
+  rw [KD.LQT.TL.penumRec_get hk, rg_get H (by decide : 0 < 2), rg_get H (by decide : 1 < 2),
     comp_u ha hu, comp_u hu ha, comp_u ha hv, comp_u hv ha, eq_u (cc ha hu) (cc hu ha),
     eq_u (cc ha hv) (cc hv ha), Bool.or_eq_true]
   unfold centK at hc
   rw [PK.strictB_eq] at hc
   by_cases h1 : Nat.beq (Nat.land (r32 K.CH k) 1) 1 = true
-  · have h := bif_t h1 hc
+  · have h := Raw.bIf_of_true h1 hc
     rw [PK.strictB_eq] at h
     obtain ⟨hr, he⟩ := band_e h
     right

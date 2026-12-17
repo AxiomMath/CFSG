@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I107L
 open Polynomial
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem charP_two_of_card_sq {n : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply CFSG.SectionRank.ClassicalOdd.charP_of_card (p := 2) (f := 2 * n)
-  rw [hK, ← pow_mul, mul_comm]
-
-theorem pow_pow_frob_eq {n : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2) (x : K) :
-    (x ^ 2 ^ n) ^ 2 ^ n = x := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card (K := K) x
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  rw [← pow_mul, ← sq]
-  exact h
 
 theorem card_fixed_frob_le {n : ℕ} (hn : 1 ≤ n) :
     Nat.card {x : K // x ^ 2 ^ n = x} ≤ 2 ^ n := by
@@ -48,7 +37,7 @@ theorem card_fixed_frob_le {n : ℕ} (hn : 1 ≤ n) :
 theorem card_fixed_frob {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
     Nat.card {x : K // x ^ 2 ^ n = x} = 2 ^ n := by
   classical
-  have : CharP K 2 := charP_two_of_card_sq hK
+  have : CharP K 2 := StandardType.TwE6FieldCore.charP_two_of_card_sq hK
   have hup : Nat.card {x : K // x ^ 2 ^ n = x} ≤ 2 ^ n := card_fixed_frob_le hn
   let σ : K →+* K := iterateFrobenius K 2 n
   have hσ : ∀ x : K, σ x = x ^ 2 ^ n := fun x => rfl

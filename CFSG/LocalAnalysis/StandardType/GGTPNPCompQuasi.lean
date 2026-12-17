@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBCentralQuotie
 public import CFSG.LocalAnalysis.StandardType.GGSummandStructBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVPComp
 public import CFSG.GroupTheory.MulAutCongr
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,41 +18,6 @@ open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
 open CFSG.ComponentClassification.CatalogueBCentralQuotient
 open CFSG.ComponentClassification.CatalogueBAlternating
 
-private theorem tpq_quasisimple_of_assembly {G : Type*} [Group G]
-    (h : CFSG.Assembly.IsQuasisimple G) : CFSG.IsQuasisimple G :=
-  ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mpr h
-
-private theorem tpq_center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hzH : e z ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    obtain ⟨y, rfl⟩ := e.surjective w
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-  rw [hH, Subgroup.mem_bot] at hzH
-  exact e.injective (by rw [hzH, map_one])
-
-private theorem tpq_conj_injective {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxc : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun f : MulAut G => f y) hx
-    rw [MulAut.one_apply, MulAut.conj_apply] at h
-    have h' : x * y = y * x := by
-      have := congrArg (fun t => t * x) h
-      simpa [mul_assoc] using this
-    exact h'.symm
-  rw [hZ, Subgroup.mem_bot] at hxc
-  exact hxc
-
 private theorem tpq_centerQuotAut_conj {X : Type*} [Group X] (g : X) :
     centerQuotAut X (MulAut.conj g) =
       MulAut.conj (QuotientGroup.mk g : X ⧸ Subgroup.center X) := by
@@ -59,32 +25,14 @@ private theorem tpq_centerQuotAut_conj {X : Type*} [Group X] (g : X) :
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
   simp [centerQuotAut_mk, MulAut.conj_apply]
 
-theorem tpq_ggInducedAut_conj {X : Type*} [Group X] {R : Type} [Group R]
-    (θ : X ⧸ Subgroup.center X ≃* R) (g : X) :
-    ggInducedAut θ (MulAut.conj g) =
-      MulAut.conj (θ (QuotientGroup.mk g : X ⧸ Subgroup.center X)) := by
-  change MulAut.congr θ (centerQuotAut X (MulAut.conj g)) = _
-  rw [tpq_centerQuotAut_conj, CFSG.mulAut_congr_conj]
-
-private theorem tpq_mulAut_congr_apply_apply {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (f : MulAut A) (a : A) : (MulAut.congr e f) (e a) = e (f a) := by
-  simp [MulAut.congr_apply]
-
-private theorem tpq_conjAut_mul {G : Type*} [Group G] (c : MulAut G) (g : G) :
-    c⁻¹ * MulAut.conj g * c = MulAut.conj (c⁻¹ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  have hcx : c⁻¹ (c x) = x := by simp
-  rw [hcx]
-
 private noncomputable def tpq_innQuotEquiv {X : Type*} [Group X]
     (hZ : Subgroup.center X = ⊥) :
     (MulAut.conj : X →* MulAut X).range ⧸
         Subgroup.center ((MulAut.conj : X →* MulAut X).range) ≃* X :=
   let ρ : X ≃* ↥(MulAut.conj : X →* MulAut X).range :=
-    MonoidHom.ofInjective (tpq_conj_injective hZ)
+    MonoidHom.ofInjective (conj_injective_of_center_bot hZ)
   let hZG : Subgroup.center ↥(MulAut.conj : X →* MulAut X).range = ⊥ :=
-    tpq_center_eq_bot_of_mulEquiv ρ.symm hZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv ρ.symm hZ
   (QuotientGroup.quotientMulEquivOfEq hZG).trans (QuotientGroup.quotientBot.trans ρ.symm)
 
 private noncomputable def tpq_innIso {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
@@ -107,7 +55,7 @@ private theorem tpq_marking_transport_aux {L : Type*} [Group L] {R : Type} [Grou
   rintro l l' hrel
   let ρ : (L ⧸ Subgroup.center L) ≃*
       ↥(MulAut.conj : L ⧸ Subgroup.center L →* MulAut (L ⧸ Subgroup.center L)).range :=
-    MonoidHom.ofInjective (tpq_conj_injective hZLb)
+    MonoidHom.ofInjective (conj_injective_of_center_bot hZLb)
   have hρ : ∀ g : L ⧸ Subgroup.center L, (ρ g : MulAut (L ⧸ Subgroup.center L)) =
       MulAut.conj g := fun g => MonoidHom.ofInjective_apply _
   have hθl : tpq_innIso hZLb θ (QuotientGroup.mk l) = θ (ρ.symm l) := rfl
@@ -122,40 +70,23 @@ private theorem tpq_marking_transport_aux {L : Type*} [Group L] {R : Type} [Grou
       rw [← hg', hrel]
     have h2 : c⁻¹ * l * c = MulAut.conj (c⁻¹ (ρ.symm l)) := by
       rw [hg]
-      exact tpq_conjAut_mul c (ρ.symm l)
+      exact inv_mul_conj_mul c (ρ.symm l)
     rw [h1, h2]
   have hg'' : ρ.symm l' = c⁻¹ (ρ.symm l) :=
-    tpq_conj_injective hZLb hrel'
+    conj_injective_of_center_bot hZLb hrel'
   have hφ : ggInducedAut θ ((y ^ k)⁻¹) = MulAut.congr θ c⁻¹ := by
     change MulAut.congr θ (centerQuotAut L ((y ^ k)⁻¹)) = _
     rw [map_inv, map_zpow]
-  rw [hθl, hθl', hφ, tpq_mulAut_congr_apply_apply, hg'']
-
-private theorem tpq_conj_commute_iff {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥)
-    (a : MulAut G) (d : G) : a * MulAut.conj d = MulAut.conj d * a ↔ a d = d := by
-  have hconj : a * MulAut.conj d * a⁻¹ = MulAut.conj (a d) := by
-    ext x
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-    have hax : a (a⁻¹ x) = x := by simp
-    rw [hax]
-  constructor
-  · intro h
-    have h2 : MulAut.conj (a d) = MulAut.conj d := by rw [← hconj, h]; group
-    exact tpq_conj_injective hZ h2
-  · intro h
-    have h2 : MulAut.conj (a d) = MulAut.conj d := by rw [h]
-    have h3 : a * MulAut.conj d * a⁻¹ = MulAut.conj d := by rw [hconj, h2]
-    calc a * MulAut.conj d = a * MulAut.conj d * a⁻¹ * a := by group
-      _ = MulAut.conj d * a := by rw [h3]
+  rw [hθl, hθl', hφ, CFSG.mulAut_congr_apply_apply, hg'']
 
 private theorem tpq_fixed_map {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
     (y : MulAut X) :
     (fixedSubgroup y).map
-        (MonoidHom.ofInjective (tpq_conj_injective hZ)).toMonoidHom =
+        (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toMonoidHom =
       (Subgroup.centralizer ((Subgroup.zpowers y : Subgroup (MulAut X)) : Set (MulAut X)) ⊓
         (MulAut.conj : X →* MulAut X).range).subgroupOf
         (MulAut.conj : X →* MulAut X).range := by
-  let ρ := MonoidHom.ofInjective (tpq_conj_injective hZ)
+  let ρ := MonoidHom.ofInjective (conj_injective_of_center_bot hZ)
   have hρ : ∀ g : X, (ρ g : MulAut X) = MulAut.conj g := fun g => MonoidHom.ofInjective_apply _
   have hcent : Subgroup.centralizer ((Subgroup.zpowers y : Subgroup (MulAut X)) : Set (MulAut X)) =
       Subgroup.centralizer ({y} : Set (MulAut X)) := by
@@ -193,8 +124,8 @@ private noncomputable def tpq_fixedIso {X : Type*} [Group X] (hZ : Subgroup.cent
       ↥(Subgroup.centralizer ((Subgroup.zpowers y : Subgroup (MulAut X)) : Set (MulAut X)) ⊓
         (MulAut.conj : X →* MulAut X).range) :=
   (Subgroup.equivMapOfInjective (fixedSubgroup y)
-      (MonoidHom.ofInjective (tpq_conj_injective hZ)).toMonoidHom
-      (MonoidHom.ofInjective (tpq_conj_injective hZ)).injective).trans
+      (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toMonoidHom
+      (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).injective).trans
     ((MulEquiv.subgroupCongr (tpq_fixed_map hZ y)).trans
       (Subgroup.subgroupOfEquivOfLe inf_le_right))
 
@@ -214,7 +145,7 @@ private theorem tpq_quotient_pcomp_quasisimple {L : Type} [Group L] [Finite L] {
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center L))
       (QuotientGroup.mk'_surjective _)
   let G₀ : Subgroup (MulAut (L ⧸ Subgroup.center L)) := (MulAut.conj : (L ⧸ Subgroup.center L) →* MulAut (L ⧸ Subgroup.center L)).range
-  let ρ : (L ⧸ Subgroup.center L) ≃* ↥G₀ := MonoidHom.ofInjective (tpq_conj_injective hZLb)
+  let ρ : (L ⧸ Subgroup.center L) ≃* ↥G₀ := MonoidHom.ofInjective (conj_injective_of_center_bot hZLb)
   have : IsSimpleGroup R := hsimp
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := θ.isSimpleGroup
   have hG0simple : IsSimpleGroup ↥G₀ := ρ.symm.isSimpleGroup
@@ -224,7 +155,7 @@ private theorem tpq_quotient_pcomp_quasisimple {L : Type} [Group L] [Finite L] {
   have hψpow : ψ ^ p = 1 := by
     change (centerQuotAut L y) ^ p = 1
     rw [← map_pow, hyp, map_one]
-  have hAel : IsElemAbelian p A := CFSG.Open.isElemAbelian_zpowers hψpow
+  have hAel : IsElemAbelian p A := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hψpow
   have hAN : A ≤ Subgroup.normalizer (G₀ : Set (MulAut (L ⧸ Subgroup.center L))) := by
     intro a ha
     rw [Subgroup.mem_normalizer_iff]
@@ -233,12 +164,12 @@ private theorem tpq_quotient_pcomp_quasisimple {L : Type} [Group L] [Finite L] {
     · intro hg
       obtain ⟨d, rfl⟩ := MonoidHom.mem_range.mp hg
       exact MonoidHom.mem_range.mpr ⟨a d, by
-        have := tpq_conjAut_mul a⁻¹ d
+        have := inv_mul_conj_mul a⁻¹ d
         exact this.symm⟩
     · intro hg
       obtain ⟨d, hd⟩ := MonoidHom.mem_range.mp hg
       refine MonoidHom.mem_range.mpr ⟨a⁻¹ d, ?_⟩
-      calc MulAut.conj (a⁻¹ d) = a⁻¹ * MulAut.conj d * a := (tpq_conjAut_mul a d).symm
+      calc MulAut.conj (a⁻¹ d) = a⁻¹ * MulAut.conj d * a := (inv_mul_conj_mul a d).symm
         _ = a⁻¹ * (a * g * a⁻¹) * a := by rw [hd]
         _ = g := by group
   have hperfG0 : commutator ↥G₀ = ⊤ := by

@@ -29,12 +29,12 @@ theorem vSub_le_omegaOneCenter (hG : CharTwo G) (hT : IsSylowTwoOf T G) :
   have h1 : conjSub (g : Γ) (omegaOneCenterOf T) ≤
       conjSub (g : Γ) (omegaOneCenterOf (pCoreOf 2 G)) :=
     conjSub_mono _ (omegaOneCenterOf_le_omegaOneCenter_pCoreOf hG hT)
-  rwa [conjSub_eq_of_mem_normalizer (le_normalizer_omegaOneCenter_pCoreOf G g.2)] at h1
+  rwa [conjSub_eq_of_mem_normalizer (AGLEmbedding.L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two G g.2)] at h1
 
 omit [Finite Γ] in
 theorem isElemAbelian_vSub (hG : CharTwo G) (hT : IsSylowTwoOf T G) :
     IsElemAbelian 2 (vSub G T) :=
-  isElemAbelian_mono' (isElemAbelian_omegaOneCenter_pCoreOf G) (vSub_le_omegaOneCenter hG hT)
+  LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono (isElemAbelian_omegaOneCenter_pCoreOf G) (vSub_le_omegaOneCenter hG hT)
 
 omit [Finite Γ] in
 theorem vSub_le_pCoreOf (hG : CharTwo G) (hT : IsSylowTwoOf T G) : vSub G T ≤ pCoreOf 2 G :=
@@ -56,7 +56,7 @@ theorem le_normalizer_vSub (G T : Subgroup Γ) : G ≤ Subgroup.normalizer (vSub
     rw [← conjSub_mul]
     exact le_iSup (fun h : G => conjSub (h : Γ) (omegaOneCenterOf T)) ⟨g * h, G.mul_mem hg h.2⟩
   intro g hg
-  exact mem_normalizer_of_conjSub_le (key g hg) (key g⁻¹ (G.inv_mem hg))
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key g hg) (key g⁻¹ (G.inv_mem hg))
 
 omit [Finite Γ] in
 theorem centralizer_vSub_le_cStarIn (G T : Subgroup Γ) :
@@ -84,7 +84,7 @@ theorem le_centralizer_vSub_of_isPGroup_autOn (hT : IsSylowTwoOf T G)
   have hVn : G ≤ Subgroup.normalizer (V : Set Γ) := le_normalizer_vSub G T
   have hRV : R ≤ Subgroup.normalizer (V : Set Γ) := hRG.trans hVn
   set C₀ : Subgroup Γ := R ⊓ Subgroup.centralizer (V : Set Γ) with hC₀
-  have hcard : Nat.card (autOn R V) = C₀.relIndex R := card_autOn_eq_relIndex hRV
+  have hcard : Nat.card (autOn R V) = C₀.relIndex R := AutOn.card_autOn_eq_relIndex hRV
   obtain ⟨k, hk⟩ := hR2.exists_card_eq
   have hS : IsSylowTwoOf (T ⊓ R) R := B6.isSylowTwoOf_inf_normal hT hRG hRn
   have hCn : G ≤ Subgroup.normalizer (C₀ : Set Γ) := fun g hg =>

@@ -35,18 +35,6 @@ private theorem rhoQ2_mem_Q2_comm {x y : SpecialLinearGroup (Fin 3) K} (hx : x �
     ring
   · rw [uni3_mul_12 hx.1 hy.1, uni3_mul_12 hy.1 hx.1, add_comm]
 
-omit [Finite K] in
-private theorem rhoQ2_mem_Q2_sq {x : SpecialLinearGroup (Fin 3) K} (hx : x ∈ Q2 K) :
-    x ^ 2 = 1 := by
-  rw [sq]
-  apply uni3_ext (mul_mem hx.1 hx.1) (one_mem _)
-  · rw [uni3_mul_01 hx.1 hx.1, hx.2]
-    simp
-  · rw [uni3_mul_02 hx.1 hx.1, hx.2, zero_mul, add_zero, CharTwo.add_self_eq_zero]
-    simp
-  · rw [uni3_mul_12 hx.1 hx.1, CharTwo.add_self_eq_zero]
-    simp
-
 omit [CharP K 2] in
 theorem card_Q2_eq (_hK : Nat.card K = (2 ^ n) ^ 2) : Nat.card (Q2 K) = Nat.card K ^ 2 := by
   refine le_antisymm card_Q2_le ?_
@@ -95,9 +83,9 @@ theorem rhoQ2_mem_aSet (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul, rhoQ2_mem_Q2_comm hx hy]
     · rintro _ ⟨x, hx, rfl⟩
-      rw [← map_pow, rhoQ2_mem_Q2_sq hx, map_one]
+      rw [← map_pow, sq_eq_one_of_Q2 hx, map_one]
   refine ⟨hAL.trans hLM, hA1, hAe, fun B hB hm => ?_⟩
-  have hA2 : IsPGroup 2 ((Q2 K).map (rho hK)) := E3.isPGroup_of_isElemAbelian2 hAe
+  have hA2 : IsPGroup 2 ((Q2 K).map (rho hK)) := IsElemAbelian2.isPGroup hAe
   have hsize := E3.card_eq_two_pow_mul hA2 hB
   rw [hcard] at hsize
   have hBn : 2 ^ n < Nat.card B := by
@@ -127,7 +115,7 @@ theorem rhoQ2_mem_aSet (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   rw [hPB] at hfix
   rw [hfix, fixV_rhoQ2 hn hK]
 
-private theorem rhoQ2_mem_fixV_conj {W : Type*} [CommGroup W] (B : Subgroup (MulAut W))
+public theorem rhoQ2_mem_fixV_conj {W : Type*} [CommGroup W] (B : Subgroup (MulAut W))
     (g : MulAut W) (v : W) : v ∈ fixV (conjSubgroup B g) ↔ g v ∈ fixV B := by
   have hinv : ∀ z : W, g (g⁻¹ z) = z := fun z => by
     rw [← MulAut.mul_apply, mul_inv_cancel]; rfl
@@ -149,7 +137,7 @@ private theorem rhoQ2_mem_fixV_conj {W : Type*} [CommGroup W] (B : Subgroup (Mul
     rw [hinv'] at h
     exact g.injective h
 
-private theorem rhoQ2_conj_mem_aSet {W : Type*} [CommGroup W] {k : ℕ}
+public theorem rhoQ2_conj_mem_aSet {W : Type*} [CommGroup W] {k : ℕ}
     {X A Y : Subgroup (MulAut W)} (g : MulAut W) (hA : A ∈ E3.aSet k X)
     (hY : conjSubgroup A g ≤ Y) : conjSubgroup A g ∈ E3.aSet k Y := by
   obtain ⟨-, hA1, ⟨hcomm, hsq⟩, hfix⟩ := hA
@@ -191,7 +179,7 @@ private theorem rhoQ2_false_of_mem_aSet_lt (hn : 1 ≤ n) (hK : Nat.card K = (2 
   have : Finite (MulAut (HMod n K)) := MulEquiv.finite_left
   have hY2 : Y ∈ E3.aSet (2 * n + 1) T := E3.aSet_anti (show 2 * n + 1 ≤ k by omega) T hY
   have hYQ : Y ≤ (Q2 K).map (rho hK) := part1 hn hK hMN hC hTM hTL Y hY2
-  have hYP : IsPGroup 2 Y := E3.isPGroup_of_isElemAbelian2 hY.2.2.1
+  have hYP : IsPGroup 2 Y := IsElemAbelian2.isPGroup hY.2.2.1
   have hm : 3 * n + 1 ≤ E3.mQuot Y ⊥ :=
     (show 3 * n + 1 ≤ k by omega).trans (E3.le_mQuot_bot_of_mem_aSet hY)
   have hcardY : 2 ^ (3 * n) < Nat.card Y := by
@@ -221,14 +209,14 @@ theorem part3 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hA := rhoQ2_mem_aSet hn hK hLM
   have hTM : T ≤ M := hT.1
   have hev : Even (Nat.card M) :=
-    E3.even_card_of_isPGroup hA.1 (E3.isPGroup_of_isElemAbelian2 hA.2.2.1) hA.2.1
+    E3.even_card_of_isPGroup hA.1 (IsElemAbelian2.isPGroup hA.2.2.1) hA.2.1
   rw [E3.aParam, ite_eq_left hev]
   apply le_antisymm
   · refine csSup_le ⟨3 * n, by omega, _, hA⟩ ?_
     rintro k ⟨-, A', hA'⟩
     by_contra! hlt
     obtain ⟨g, -, hle⟩ := E3.exists_le_conj_of_isSylowIn hT hA'.1
-      (E3.isPGroup_of_isElemAbelian2 hA'.2.2.1)
+      (IsElemAbelian2.isPGroup hA'.2.2.1)
     have hY : conjSubgroup A' g⁻¹ ≤ T := by
       intro x hx
       have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ A' := mem_conjSubgroup_iff.1 hx

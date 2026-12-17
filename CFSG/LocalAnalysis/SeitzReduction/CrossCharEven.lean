@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieOddClassical
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -19,7 +22,7 @@ theorem prod_Icc_two_sub_one_lt {q : ℕ} (hq : 1 ≤ q) {n : ℕ} (hn : 2 ≤ n
   induction n, hn using Nat.le_induction with
   | base => simpa using pow_sub_one_lt_pow hq 2
   | succ m hm ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), tri_succ,
+    rw [Finset.prod_Icc_succ_top (by omega), Nat.triangle_succ,
       show m * (m - 1) / 2 + m + (m + 1) - 1 = (m * (m - 1) / 2 + m - 1) + (m + 1) by omega,
       pow_add q (m * (m - 1) / 2 + m - 1) (m + 1)]
     exact Nat.mul_lt_mul'' ih (pow_sub_one_lt_pow hq (m + 1))
@@ -131,14 +134,6 @@ theorem lt_of_lt_pow {q C E N : ℕ} (hq : 1 ≤ q) (hC : C < q ^ E) (hE : E ≤
     C < q ^ (2 * N) :=
   hC.trans_le (Nat.pow_le_pow_right hq hE)
 
-theorem two_mul_tri (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) :=
-  Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self n)
-
-theorem pow_add_one_le_pow_succ {q : ℕ} (hq : 2 ≤ q) (d : ℕ) : q ^ d + 1 ≤ q ^ (d + 1) := by
-  rw [pow_succ]
-  have := Nat.one_le_pow d q (by omega)
-  nlinarith
-
 theorem exc_bound {q C S N : ℕ} (hq : 2 ≤ q) (hC : C ≤ q ^ S) (hS : S + 3 ≤ 2 * N)
     {P Q : Prop} : C < q ^ (2 * N) ∧ (P → Q → 4 * C < q ^ (2 * N)) := by
   have hC' : C < q ^ (S + 1) := hC.trans_lt (Nat.pow_lt_pow_right (by omega) (by omega))
@@ -159,7 +154,7 @@ theorem cofactor_lt_two {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
   case PSL =>
     obtain ⟨-, -, hn, -, -⟩ := hadm
     have hC := prod_Icc_two_sub_one_lt hq1 hn
-    have h2N := two_mul_tri n
+    have h2N := two_mul_choose n
     refine ⟨lt_of_lt_pow hq1 hC (by
       show n * (n - 1) / 2 + n - 1 ≤ 2 * (n * (n - 1) / 2)
       have : 2 * (n - 1) ≤ n * (n - 1) := Nat.mul_le_mul_right _ (by omega)
@@ -189,7 +184,7 @@ theorem cofactor_lt_two {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
   case PSU =>
     obtain ⟨-, -, hn, hn3⟩ := hadm
     have hC := prod_psu_lt hq (by omega : 2 ≤ n)
-    have h2N := two_mul_tri n
+    have h2N := two_mul_choose n
     refine ⟨lt_of_lt_pow hq1 hC (by
       show n * (n - 1) / 2 + n - 1 ≤ 2 * (n * (n - 1) / 2)
       have : 2 * (n - 1) ≤ n * (n - 1) := Nat.mul_le_mul_right _ (by omega)
@@ -299,10 +294,10 @@ theorem cofactor_lt_two {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
           ≤ q ^ 12 * q ^ 10 * q ^ 8 * q ^ 6 * q ^ 6 * q ^ 2 := by
             gcongr
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq 9
+            · exact pow_add_one_le hq 9
             · exact Nat.sub_le _ _
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq 5
+            · exact pow_add_one_le hq 5
             · exact Nat.sub_le _ _
         _ = q ^ 44 := by ring
     exact exc_bound hq hC (by simp [lieSylowExponent])
@@ -311,9 +306,9 @@ theorem cofactor_lt_two {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
       show (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 17
       have h8 : q ^ 8 + q ^ 4 + 1 ≤ q ^ 9 := by
         have h4 : q ^ 4 + 1 ≤ q ^ 8 := by
-          have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le_pow_succ hq 4
+          have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le hq 4
           exact this.trans (Nat.pow_le_pow_right (by omega) (by norm_num))
-        have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le_pow_succ hq 8
+        have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le hq 8
         nlinarith [Nat.one_le_pow 8 q (by omega)]
       calc (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 9 * q ^ 6 * q ^ 2 := by
             gcongr <;> exact Nat.sub_le _ _
@@ -341,9 +336,9 @@ theorem cofactor_lt_two {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
       show (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 16
       calc (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 7 * q ^ 4 * q ^ 4 * q := by
             gcongr
-            · exact pow_add_one_le_pow_succ hq 6
+            · exact pow_add_one_le hq 6
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq 3
+            · exact pow_add_one_le hq 3
             · exact Nat.sub_le _ _
         _ = q ^ 16 := by ring
     exact exc_bound hq hC (by simp [lieSylowExponent])

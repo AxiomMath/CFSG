@@ -14,26 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace ElevenNine
 
-private theorem uc119_mem_of_isTI (D : Data G) {V₀ : Subgroup G} (hV₀ : InCalV D.M V₀)
-    (hTI₀ : IsTI V₀) {t g : G} (ht : t ∈ V₀) (ht1 : t ≠ 1) (hg : g⁻¹ * t * g ∈ V₀) :
-    g ∈ D.M := by
-  have hmem : t ∈ V₀ ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g V₀ :=
-    ⟨ht, CFSG.CGT.Timmesfeld75.mem_conjSubgroup.mpr hg⟩
-  have hne : V₀ ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g V₀ ≠ ⊥ :=
-    fun h => ht1 (Subgroup.mem_bot.mp (h ▸ hmem))
-  have hle : V₀ ≤ CFSG.CGT.Timmesfeld75.conjSubgroup g V₀ :=
-    inf_eq_left.mp ((hTI₀ g).resolve_left hne)
-  have hcard : Nat.card (CFSG.CGT.Timmesfeld75.conjSubgroup g V₀) ≤ Nat.card V₀ :=
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).le
-  have heq : V₀ = CFSG.CGT.Timmesfeld75.conjSubgroup g V₀ :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  have hgN : g ∈ normalizer (V₀ : Set G) := by
-    rw [Subgroup.mem_normalizer_iff'']
-    intro x
-    rw [← CFSG.CGT.Timmesfeld75.mem_conjSubgroup, ← heq]
-  rw [← PartTwo.normalizer_eq_of_inCalV D hV₀]
-  exact hgN
-
 private theorem uc119_mem_of_uniqueMax (D : Data G) {X : Subgroup G} (hU : UniqueMax D.M X)
     {a : G} (hXa : X ≤ centralizer ({a} : Set G)) (h : G)
     (hCb : centralizer ({h * a * h⁻¹} : Set G) ≤ D.M) : h ∈ D.M := by
@@ -110,9 +90,9 @@ theorem isTI_of_cover_uniqueMax (D : Data G) {V₀ V : Subgroup G} (hV : InCalV 
         calc z⁻¹ * t * z = z⁻¹ * (t * z) := by group
           _ = z⁻¹ * (z * t) := by rw [hzt]
           _ = t := by group
-      exact uc119_mem_of_isTI D hV₀ hTI₀ htV₀ ht1 (by rw [hconj]; exact htV₀)
+      exact UC22.uc22p22qb_mem_of_isTI D hV₀ hTI₀ htV₀ ht1 (by rw [hconj]; exact htV₀)
     · obtain ⟨X, -, hU, hXt⟩ := hcov t ht htV₀
-      obtain ⟨N, hNmax, hCN⟩ := uc22p22u_exists_isMaxTwoLocal
+      obtain ⟨N, hNmax, hCN⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le
         (uc22p22u_isTwoLocal_centralizer ht1 (hV.2.2.2.2 t ht))
       have hmem : N ∈ calMOf X := ⟨hNmax, hXt.trans hCN⟩
       rw [hU] at hmem
@@ -135,7 +115,7 @@ theorem isTI_of_cover_uniqueMax (D : Data G) {V₀ V : Subgroup G} (hV : InCalV 
   have hgM : g ∈ D.M := by
     by_cases huV₀ : u ∈ V₀
     · by_cases hwV₀ : g⁻¹ * u * g ∈ V₀
-      · exact uc119_mem_of_isTI D hV₀ hTI₀ huV₀ hu1 hwV₀
+      · exact UC22.uc22p22qb_mem_of_isTI D hV₀ hTI₀ huV₀ hu1 hwV₀
       · obtain ⟨X, -, hU, hXw⟩ := hcov _ hw hwV₀
         refine uc119_mem_of_uniqueMax D hU hXw g ?_
         have e : g * (g⁻¹ * u * g) * g⁻¹ = u := by group
@@ -167,8 +147,8 @@ theorem isCyclic_inf_ctilde (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D)
   have hEC : E ≤ F11.CTilde D.M V₀ V := hE.trans inf_le_right
   have hEX : E ≤ X := hE.trans inf_le_left
   have hEM : E ≤ D.M := hEC.trans uc22p22q_ctilde_le
-  have hEp : IsPGroup p E := uc22p22e_isPGroup_of_elem hEab
-  have hEnc : ¬ IsCyclic E := uc22p22n_not_isCyclic_of_card hp hEab hEcard.ge
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEab
+  have hEnc : ¬ IsCyclic E := s16k_not_isCyclic_of_elemAbelian hp hEab hEcard.ge
   have hΓE : rankThreeGamma 1 p E ≤ D.M ∨ p ∈ D.sig :=
     hΓ.imp_left fun h => (uc22p22u_gamma_mono hEX).trans h
   have hUE : UniqueMax D.M E :=
@@ -180,7 +160,7 @@ theorem isCyclic_inf_ctilde (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D)
   have hEcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hEab.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hEctil : ∀ e ∈ E, e ∈ D.M ∧ e ∈ normalizer (V₀ : Set G) ∧
-      ∀ v ∈ V, e * v * e⁻¹ * v⁻¹ ∈ V₀ := fun e he => uc22p22q_mem_ctilde.1 (hEC he)
+      ∀ v ∈ V, e * v * e⁻¹ * v⁻¹ ∈ V₀ := fun e he => c23ne_mem_cTilde_iff.1 (hEC he)
   by_cases hA : ∀ e ∈ E, ∀ d ∈ V₀, e * d * e⁻¹ = d
   · have hEcV : E ≤ centralizer (V : Set G) := by
       intro e he
@@ -228,7 +208,7 @@ theorem isCyclic_inf_ctilde (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D)
       exact hfpf d₂ hd₂V₀ hd21 h3
     obtain ⟨c, hcC, hcu⟩ := uc22p22q_coset_transitive
       (fun m hm c hc => uc22p22q_ctilde_conj_mem hV.2.2.1 hMV₀ hm hc) hV₀V hVab h4eq
-      (fun c hc v hv => (uc22p22q_mem_ctilde.1 hc).2.2 v hv) hu'V (hgen u' hu'V (by
+      (fun c hc v hv => (c23ne_mem_cTilde_iff.1 hc).2.2 v hv) hu'V (hgen u' hu'V (by
         intro h
         exact huV₀ (by
           have : u = u' * d₁⁻¹ := by simp [hu']

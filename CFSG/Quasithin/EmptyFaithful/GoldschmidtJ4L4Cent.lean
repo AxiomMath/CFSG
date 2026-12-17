@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -33,25 +34,6 @@ theorem centralizer_singleton_eq_of_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {x
     exact ((Commute.zpow_right (show Commute z a from hz) k).eq)
   exact le_antisymm (key y x hxy) (key x y hy)
 
-theorem card_centralizer_conj (c y : G) :
-    Nat.card (Subgroup.centralizer ({c * y * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun z => ⟨c⁻¹ * z * c, ?_⟩
-      invFun := fun w => ⟨c * w * c⁻¹, ?_⟩
-      left_inv := fun z => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun w => Subtype.ext (by simp [mul_assoc]) }
-  · have := z.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-    calc c⁻¹ * ↑z * c * y = c⁻¹ * (↑z * (c * y * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * y * c⁻¹) * ↑z) * c := by rw [this]
-      _ = y * (c⁻¹ * ↑z * c) := by group
-  · have := w.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-    calc c * ↑w * c⁻¹ * (c * y * c⁻¹) = c * (↑w * y) * c⁻¹ := by group
-      _ = c * (y * ↑w) * c⁻¹ := by rw [this]
-      _ = c * y * c⁻¹ * (c * ↑w * c⁻¹) := by group
-
 theorem card_centralizer_eq_of_order_prime [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (h : (Nat.card G).factorization p = 1) {x g : G} (hx : orderOf x = p) (hg : orderOf g = p) :
     Nat.card (Subgroup.centralizer ({g} : Set G)) =
@@ -73,17 +55,6 @@ theorem card_centralizer_eq_of_order_prime [Finite G] {p : ℕ} [hp : Fact p.Pri
     have : g = 1 := by rw [← hyg']; group
     rw [this, orderOf_one] at hg
     exact hp.out.ne_one hg.symm
-  rw [← hyg', card_centralizer_conj, centralizer_singleton_eq_of_mem_zpowers hx hy hy1]
-
-theorem card_centralizer_subgroup_dvd [Finite G] (C : Subgroup G) (g : ↥C) :
-    Nat.card ↥(Subgroup.centralizer ({g} : Set ↥C)) ∣
-      Nat.card ↥(Subgroup.centralizer ({(g : G)} : Set G)) := by
-  have hle : (Subgroup.centralizer ({g} : Set ↥C)).map C.subtype ≤
-      Subgroup.centralizer ({(g : G)} : Set G) := by
-    rintro _ ⟨y, hy, rfl⟩
-    have hy' : y * g = g * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-    exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val hy')
-  have h1 := Subgroup.card_dvd_of_le hle
-  rwa [Subgroup.card_map_of_injective C.subtype_injective] at h1
+  rw [← hyg', CFSG.natCard_centralizer_conj, centralizer_singleton_eq_of_mem_zpowers hx hy hy1]
 
 end CFSG.Quasithin.J4L4

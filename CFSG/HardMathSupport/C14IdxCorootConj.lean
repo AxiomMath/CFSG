@@ -17,20 +17,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen (coordTuple)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-private theorem rootChar_coordTuple
-    {τ : Tag} {L : Type} [Field L] {Δ : Finset (Fin τ.rank → ℤ)}
-    (hΔ : ∀ β ∈ Δ, IsRoot τ β) (c : (Fin τ.rank → ℤ) → Lˣ) (γ : Fin τ.rank → ℤ) :
-    rootChar (coordTuple Δ c) γ = ∏ β ∈ Δ, c β ^ corootPair β γ := by
-  unfold rootChar
-  rw [coordTuple_eq_prod]
-  simp only [Finset.prod_apply]
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.prod_zpow_prod_comm
-    Δ Finset.univ c (fun β i => corootPair β (Pi.single i 1)) γ]
-  refine Finset.prod_congr rfl fun β hβ => ?_
-  rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum (hΔ β hβ) γ]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
 private theorem rootChar_eq_of_conj_pinnedX
     {τ : Tag} {L : Type} [Field L] {g : ModGL τ L}
     {π : (Fin τ.rank → ℤ) ≃+ (Fin τ.rank → ℤ)}
@@ -116,8 +102,8 @@ theorem rootDiagUnit_coordTuple_mem_unionTorus
             exact neg_mem_unionRoots (hΔ a (Finset.mem_insert_self a s))
         have hmem : rootSL2 τ L a (HSL (c a)) ∈ rootSpan τ L (unionRoots χ J) :=
           rootSpan_mono hsub (rootSL2_mem_rootSpan_pair haroot (HSL (c a)))
-        rwa [rootSL2_HSL_eq haroot (c a)] at hmem
-      · rw [← rootSL2_HSL_eq haroot (c a)]
+        rwa [StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit haroot (c a)] at hmem
+      · rw [← StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit haroot (c a)]
         exact rootSL2_HSL_mem_torusGroup haroot (c a)
     rw [hcoord, rootDiagUnit_mul]
     exact mul_mem hfactor (ih fun β hβ => hΔ β (Finset.mem_insert_of_mem hβ))
@@ -159,8 +145,8 @@ theorem conj_rootDiagUnit_coordTuple
       rw [AddEquiv.symm_apply_apply]
       congr 1
       rw [corootPair, corootPair, hπ β α, hπ β β]
-    rw [hL, hR, hchar α hα, rootChar_coordTuple hΔ c α, hprod]
-    exact (rootChar_coordTuple hΔπ (fun γ => c (π.symm γ)) (π α)).symm
+    rw [hL, hR, hchar α hα, LocalAnalysis.GLTheoremA.T171Sh.rootChar_coordTuple hΔ c α, hprod]
+    exact (LocalAnalysis.GLTheoremA.T171Sh.rootChar_coordTuple hΔπ (fun γ => c (π.symm γ)) (π α)).symm
   rw [ha', hb]
 
 end CFSG.HardMathSupport.C14Idx

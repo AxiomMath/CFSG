@@ -100,12 +100,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.D14Normal
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs2
@@ -170,6 +167,9 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate81002
 public import Certificates.Certificate8160
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -189,7 +189,7 @@ theorem ggA6_omega_model (t : StatedLieTag) (ht : t = .POmegaPlus ∨ t = .POmeg
     let : Field K := hKf
     let : Finite K := hKfin
     have : Fact (Nat.Prime 2) := ⟨h2prime⟩
-    have : CharP K 2 := CFSG.SectionRank.charP_of_natCard_eq_pow (K := K) (p := 2) (f := f) hKcard
+    have : CharP K 2 := CFSG.SectionRank.charP_of_natCard_eq_pow (F := K) (p := 2) (f := f) hKcard
     have hn : 1 ≤ n := by omega
     have hbot : (CFSG.Open.StatedScalars (Fin n ⊕ Fin n) K).subgroupOf
         (CFSG.Open.StatedOmega (CFSG.Open.StatedQuadPlus n K)) = ⊥ :=
@@ -216,8 +216,8 @@ theorem ggA6_omega_model (t : StatedLieTag) (ht : t = .POmegaPlus ∨ t = .POmeg
     let : Field K := hKf
     let : Finite K := hKfin
     have : Fact (Nat.Prime 2) := ⟨h2prime⟩
-    have : CharP K 2 := CFSG.SectionRank.charP_of_natCard_eq_pow (K := K) (p := 2) (f := f) hKcard
-    obtain ⟨v₀, hv₀⟩ := CFSG.RankThree.CentralLift.exists_quadMinus_ne_zero (K := K) n b c
+    have : CharP K 2 := CFSG.SectionRank.charP_of_natCard_eq_pow (F := K) (p := 2) (f := f) hKcard
+    obtain ⟨v₀, hv₀⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16t3_quadMinus_ne_zero (K := K) n b c
     have hbot : (CFSG.Open.StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K).subgroupOf
         (CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus n K b c)) = ⊥ :=
       CFSG.SectionRank.QTK.statedScalars_subgroupOf_statedOmega_eq_bot

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension212Group4
 public import CFSG.CGT.Stroth77.Extension219
+import CFSG.Shared.CGT.Stroth77.TorusMat
 
 public section
 
@@ -44,7 +45,7 @@ theorem t320_uvM_restr {m : ℕ} (hm : 3 ≤ m) :
   generalize Type120.GV m = G at hi3 hF3 hG1 hG3 ⊢
   generalize (2 : ℤ) ^ (m - 1) = N at hG1 hG3 h2m h2m1
   subst hi1 hF1 hi3 hF3 hG1
-  refine MatEq.of_three_pow_witness 1 (W := !![-12*N, 320*N^3 - 8*N,
+  refine MatEq.of_three_pow_mul_witness 1 (W := !![-12*N, 320*N^3 - 8*N,
     -5376*N^5 - 6080*N^3 - 196*N; 0, -60*N, -4800*N^3 - 192*N; 0, 24*N, 480*N^3 + 48*N]) ?_
   intro r c
   fin_cases r <;> fin_cases c <;>
@@ -79,7 +80,7 @@ theorem t320_tM_restr {m : ℕ} (hm : 3 ≤ m) :
   generalize Type120.GV m = G at hi3 hF3 hG1 hG3 ⊢
   generalize (2 : ℤ) ^ (m - 1) = N at hG1 hG3 h2m h2m1
   subst hi1 hF1 hi3 hF3 hG1
-  refine MatEq.of_three_pow_witness 1 (W := !![-12*N, 160*N^3 - 220*N, 320*N^3 - 104*N;
+  refine MatEq.of_three_pow_mul_witness 1 (W := !![-12*N, 160*N^3 - 220*N, 320*N^3 - 104*N;
     0, -84*N, -24*N; 0, -96*N, -84*N]) ?_
   intro r c
   fin_cases r <;> fin_cases c <;>
@@ -417,12 +418,6 @@ theorem profile4_t120 {m : ℕ} (hm : 3 ≤ m) :
       (StrothTypeIndex.t120 m hm).action.φρ :=
   profile4_t120_aux (by omega) (Type120.data m (by omega))
 
-theorem zsmul_gens_add_t320 {k : Fin 3 → ℕ} (p q r x y z : ℤ) :
-    (p • gen k 0 + q • gen k 1 + r • gen k 2) + (x • gen k 0 + y • gen k 1 + z • gen k 2) =
-      (p + x) • gen k 0 + (q + y) • gen k 1 + (r + z) • gen k 2 := by
-  simp only [add_smul]
-  abel
-
 theorem twist4_t121 {m : ℕ} (hm : 3 ≤ m) :
     Twist4 (StrothTypeIndex.t120 m hm).k (StrothTypeIndex.t120 m hm).action.φuv
       (StrothTypeIndex.t120 m hm).action.φt (StrothTypeIndex.t120 m hm).action.φu
@@ -459,14 +454,14 @@ theorem twist4_t121 {m : ℕ} (hm : 3 ≤ m) :
   · change matAct _ _ cuv (gen (Type120.k m) 1) =
       matAct _ _ (Type120.compat_uv h0) (gen _ 1) + tw (Type120.k m) 0 0 1
     rw [matAct_gen_eq, matAct_gen_eq, tw_eq_ofInt, Torus.ofInt_eq_zsmul_gens,
-      zsmul_gens_add_t320]
+      gens_add]
     apply zsmul_gens_eq_of_dvd <;>
       simp [Type121.uvM, Type121.uvA, Type120.uvM, Type120.uvA, ofCols_apply, Type120.k,
         h2m, h2m1, hK]
   · change matAct _ _ cuv (gen (Type120.k m) 2) =
       matAct _ _ (Type120.compat_uv h0) (gen _ 2) + tw (Type120.k m) 0 1 0
     rw [matAct_gen_eq, matAct_gen_eq, tw_eq_ofInt, Torus.ofInt_eq_zsmul_gens,
-      zsmul_gens_add_t320]
+      gens_add]
     generalize Type120.iV (m + 1) = i at hi ⊢
     generalize Type120.FV (m + 1) = F at hF ⊢
     subst hi hF
@@ -484,13 +479,13 @@ theorem twist4_t121 {m : ℕ} (hm : 3 ≤ m) :
   · change matAct _ _ ct (gen (Type120.k m) 1) =
       matAct _ _ (Type120.compat_t h0) (gen _ 1) + tw (Type120.k m) 0 1 0
     rw [matAct_gen_eq, matAct_gen_eq, tw_eq_ofInt, Torus.ofInt_eq_zsmul_gens,
-      zsmul_gens_add_t320]
+      gens_add]
     apply zsmul_gens_eq_of_dvd <;>
       simp [Type121.tM, Type120.tM, ofCols_apply, Type120.k, h2m, h2m1, hK]
   · change matAct _ _ ct (gen (Type120.k m) 2) =
       matAct _ _ (Type120.compat_t h0) (gen _ 2) + tw (Type120.k m) 0 1 1
     rw [matAct_gen_eq, matAct_gen_eq, tw_eq_ofInt, Torus.ofInt_eq_zsmul_gens,
-      zsmul_gens_add_t320]
+      gens_add]
     apply zsmul_gens_eq_of_dvd <;>
       simp [Type121.tM, Type121.uvA, Type121.ρM, Type120.tM, Type120.uvA, Type120.ρM,
         ofCols_apply, ofCols_mulVec, Type120.k, h2m, h2m1, hK, -Matrix.mulVec_mulVec] <;>

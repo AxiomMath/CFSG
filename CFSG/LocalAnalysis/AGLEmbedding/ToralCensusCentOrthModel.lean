@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentOrthMain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,7 +14,7 @@ theorem PerfectNoncycThreeIn.subgroupOf_commutator {G : Type*} [Group G] {C O : 
   obtain ⟨V, hVC, hV, Q, hQV, hQ, hnc⟩ := h
   have hVD : V ≤ ⁅O, O⁆ := hV ▸ Subgroup.commutator_mono (hVC.trans hCO) (hVC.trans hCO)
   have hQD := hQV.trans hVD
-  refine ⟨V.subgroupOf ⁅O, O⁆, Subgroup.subgroupOf_mono _ hVC, commutator_subgroupOf_of_le hVD hV,
+  refine ⟨V.subgroupOf ⁅O, O⁆, Subgroup.subgroupOf_mono _ hVC, commutator_subgroupOf_self hVD hV,
     Q.subgroupOf ⁅O, O⁆, Subgroup.subgroupOf_mono _ hQV,
     hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQD).symm, fun hc => hnc ?_⟩
   have e := Subgroup.subgroupOfEquivOfLe hQD

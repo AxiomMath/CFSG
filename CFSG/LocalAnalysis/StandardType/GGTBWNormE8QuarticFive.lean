@@ -25,7 +25,7 @@ theorem five_pow_four_le_card_of_selfCent {K : Type} [Field K] [Finite K]
   have : Finite (ModGL Tag.E8 K) := finite_modGL
   by_cases h4 : 5 ^ 4 ≤ Nat.card E
   · exact h4
-  obtain ⟨k, hk⟩ := (TableB.isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_card_eq
   have hk3 : k = 3 := by
     have hlow : 3 ≤ k := (Nat.pow_le_pow_iff_right (by decide : 1 < 5)).mp (hk ▸ h3)
     have hupp : k < 4 := (Nat.pow_lt_pow_iff_right (by decide : 1 < 5)).mp

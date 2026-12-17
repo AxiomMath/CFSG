@@ -9,6 +9,9 @@ public import CFSG.FeitThompson.Representations.TypeIIIVCoherentCrossedRowData
 import CFSG.FeitThompson.Representations.CyclicTIColumnSumAxisNonvanishing
 public import CFSG.FeitThompson.Representations.NormOneVirtualCharacters
 public import CFSG.FeitThompson.Representations.PrimeDadePrincipalRowSmallComplement
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,12 +27,6 @@ open scoped ComplexConjugate
 
 universe u
 
-theorem orderOf_eq_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    orderOf a = orderOf b := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  have := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective a
-  simpa [MulAut.conj_apply] using this.symm
-
 theorem not_isConj_of_mem_mixedSupport {G : Type*} [Group G] [Finite G]
     {S U W₁ W₂ D : Subgroup G} (hcS : IsWitnessedPConfiguration S U W₁ W₂) {k : ℕ}
     (hH : Nat.card (CFSG.FeitThompson.Prep03.hallCoreIn S) = Nat.card W₂ ^ k)
@@ -37,7 +34,7 @@ theorem not_isConj_of_mem_mixedSupport {G : Type*} [Group G] [Finite G]
     (ha : a ∈ CFSG.FeitThompson.Prep03.mixedSupport S W₁ W₂) (hv : v ∈ (D : Set G) \ {1}) :
     ¬ IsConj a v := by
   intro hav
-  have hord := orderOf_eq_of_isConj hav
+  have hord := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hav
   have hvD : orderOf v ∣ Nat.card D := Subgroup.orderOf_dvd_natCard D hv.1
   have hcopv : (Nat.card W₂).Coprime (orderOf a) := hord ▸ Nat.Coprime.coprime_dvd_right hvD hcop
   rcases ha with ⟨haH, ha1⟩ | ha
@@ -49,7 +46,7 @@ theorem not_isConj_of_mem_mixedSupport {G : Type*} [Group G] [Finite G]
       Set.mem_iUnion, Set.mem_image] at ha
     obtain ⟨s, -, z, hz, rfl⟩ := ha
     have hzord : orderOf (s⁻¹ * z * s) = orderOf z := by
-      have := orderOf_eq_of_isConj (isConj_iff.2 ⟨s⁻¹, rfl⟩ : IsConj z (s⁻¹ * z * s⁻¹⁻¹))
+      have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.2 ⟨s⁻¹, rfl⟩ : IsConj z (s⁻¹ * z * s⁻¹⁻¹))
       simpa using this.symm
     rw [hzord] at hcopv
     rw [mem_cyclicTIset] at hz
@@ -81,7 +78,7 @@ theorem cfInner_eq_zero_of_forall_cfInner_eq {G : Type*} [Group G] [Fintype G] {
     (hconst : ∀ i j, cfInner (v i) f = cfInner (v j) f) (i : Fin n) :
     cfInner (v i) f = 0 := by
   obtain ⟨m, hm⟩ := exists_int_cfInner_of_mem_span_Irr (hvspan i) hf
-  have hb := sum_norm_sq_cfInner_le_re hv f
+  have hb := sum_norm_sq_cfInner_le hv f
   have hk : ∀ k, ‖cfInner f (v k)‖ ^ 2 = ((m : ℝ)) ^ 2 := by
     intro k
     rw [← conj_cfInner, hconst k i, hm, map_intCast, Complex.norm_intCast, sq_abs]
@@ -152,7 +149,7 @@ theorem dadeTau_eq_indClassFun_of_typeIII
     dadeTau T W₂ W₁ f = indClassFun T f := by
   have hG5 := isMinimalSimpleOdd_of_isMinimalOddSimple hG
   obtain ⟨-, -, -, -, hind⟩ := h₄ G hG5 T V W₂ W₁ hT hIII hc _ rfl
-  have := hind f (CFSG.FeitThompson.Proofs.Recip.isClassFun_of_mem hf)
+  have := hind f (isClassFun_of_mem_classFun hf)
     (fun z hz => hvan z fun hz' => hz (Or.inl hz'))
   rw [← tauDerived_eq_dadeTau, this, CFSG.FeitThompson.Prep05.indToTop]
   congr 1
@@ -380,7 +377,7 @@ theorem exists_low_family_of_typeIII
   have hA0 : ∀ x ∈ derivedOf T, x ≠ 1 → (x : G) ∈ dadeA0 T W₂ W₁ := fun x hx hx1 =>
     hA ⟨x, mem_primeTIbridgeSupport_of_mem_of_ne_one hx hx1, rfl⟩
   have hcard1 : Nat.card ↥(W₂.subgroupOf T) = Nat.card ↥W₂ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hS₁ind : S₁ ⊆ indFam (derivedOf T) (Irr ↥(derivedOf T) \ {1}) := by
     intro f hf
     have := indFamKer_subset_indFamNonprincipal T _ _ hf

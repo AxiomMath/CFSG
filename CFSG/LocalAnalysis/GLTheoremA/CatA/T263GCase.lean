@@ -90,7 +90,7 @@ variable {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω]
 theorem t263_card_eq_pow (hp : p.Prime) {H : Subgroup Ω} (hH : CFSG.Open.IsElemAbelian p H) :
     ∃ k : ℕ, Nat.card ↥H = p ^ k := by
   have : Fact p.Prime := ⟨hp⟩
-  exact (isPGroup_of_isElemAbelian hH).exists_card_eq
+  exact (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hH).exists_card_eq
 
 omit [Finite Ω] in
 theorem t263_caseI_numerics (hp : p.Prime) {B B₀ C : Subgroup Ω} {m : ℕ}
@@ -121,7 +121,7 @@ theorem t263_caseI_layer (hp : p.Prime) {S B : Subgroup Ω} (hBel : CFSG.Open.Is
   left
   set C : Subgroup Ω := B ⊓ Subgroup.centralizer (S : Set Ω) with hCdef
   have hCB : C ≤ B := inf_le_left
-  have hCel : CFSG.Open.IsElemAbelian p C := isElemAbelian_mono hBel hCB
+  have hCel : CFSG.Open.IsElemAbelian p C := MovingAround.l1110_isElemAbelian_of_le hBel hCB
   have hbp : b ^ p = 1 := hBel.2 b hb
   have hcomm : ∀ e ∈ C, e * b = b * e := fun e he => CFSG.Open.IsElemAbelian.comm hBel (hCB he) hb
   obtain ⟨hEel, hEcard⟩ := isElemAbelian_sup_zpowers_of_card hp hCel hCc hbp hbC hcomm
@@ -226,9 +226,9 @@ theorem t263GenOn_of_cases {Q : TauCeti.CFSGIndex → Prop}
   obtain ⟨hB₀B, -, hB₀idx, hB₀max, hCB₀⟩ := hB₀'
   by_cases hcase : Nat.card ↥B₀ ≤ p * Nat.card ↥(B ⊓ Subgroup.centralizer (S : Set Ω))
   ·
-    have hB₀el : CFSG.Open.IsElemAbelian p B₀ := isElemAbelian_mono hBel hB₀B
+    have hB₀el : CFSG.Open.IsElemAbelian p B₀ := MovingAround.l1110_isElemAbelian_of_le hBel hB₀B
     have hCel : CFSG.Open.IsElemAbelian p (B ⊓ Subgroup.centralizer (S : Set Ω)) :=
-      isElemAbelian_mono hBel inf_le_left
+      MovingAround.l1110_isElemAbelian_of_le hBel inf_le_left
     obtain ⟨hCc, hB₀c, hBc⟩ := t263_caseI_numerics hp hBcard h4 (t263_card_eq_pow hp hCel)
       (t263_card_eq_pow hp hB₀el) hC hB₀idx hcase
     obtain ⟨b, hb, hbB₀⟩ : ∃ b ∈ B, b ∉ B₀ := by
@@ -254,7 +254,7 @@ theorem t263GenOn_of_cases {Q : TauCeti.CFSGIndex → Prop}
   ·
     have hcase' : p * Nat.card ↥(B ⊓ Subgroup.centralizer (S : Set Ω)) < Nat.card ↥B₀ := not_le.1 hcase
     obtain ⟨T', hT'ne, hT'2, hT'S, hBT', hker⟩ := hBT p hp hp2 Ω S B hSn hSq hSp hSc hQ hBel hT
-    obtain ⟨x, hxB₀, hxC, hxcomm⟩ := t263_exists_x hp hp2 hB₀B (isElemAbelian_mono hBel hB₀B) hT'2 hBT'
+    obtain ⟨x, hxB₀, hxC, hxcomm⟩ := t263_exists_x hp hp2 hB₀B (MovingAround.l1110_isElemAbelian_of_le hBel hB₀B) hT'2 hBT'
       hker hcase'
     rcases hD p hp hp2 Ω hK S B hSn hSq hSp hSc hQ hF2 hSB hΩ hB h4 hT hC B₀ hB₀ hdich hcase' T' hT'ne hT'2
         hT'S hBT' hker x hxB₀ hxC hxcomm with

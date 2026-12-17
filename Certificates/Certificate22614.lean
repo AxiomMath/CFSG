@@ -75,9 +75,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Sporadic.SmallOddCore in
-theorem certificate22614 : ∀ r ∈ hsRows, ∃ E : Subgroup (Equiv.Perm (Fin 3850)), E ≤ CFSG.Sporadic.SmallOddCore.hsC r ∧
-    (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧
-    (r.outer = false → 2 ^ 4 ≤ Nat.card E) ∧ 2 ^ 3 ≤ Nat.card E := CertificateChecks.Batch22614.elem_all
-
 end Certificates

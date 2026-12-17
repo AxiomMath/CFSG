@@ -12,7 +12,11 @@ public meta import Mathlib.Algebra.Group.Subgroup.Defs
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.GroupTheory.Perm.Fin
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 public meta import Mathlib.GroupTheory.Perm.Cycle.Type
 public meta import Mathlib.GroupTheory.SpecificGroups.Alternating
@@ -133,25 +137,7 @@ theorem isInv_conj_iff (k a : M) : IsInv (k * a * k⁻¹) ↔ IsInv a := by
   unfold IsInv
   simp only [conj_pow, ne_eq, conj_eq_one_iff]
 
-theorem commute_conj_iff (k a b : M) :
-    (k * a * k⁻¹) * (k * b * k⁻¹) = (k * b * k⁻¹) * (k * a * k⁻¹) ↔ a * b = b * a := by
-  have h1 : (k * a * k⁻¹) * (k * b * k⁻¹) = k * (a * b) * k⁻¹ := by group
-  have h2 : (k * b * k⁻¹) * (k * a * k⁻¹) = k * (b * a) * k⁻¹ := by group
-  rw [h1, h2]
-  constructor
-  · intro h
-    have := mul_right_cancel h
-    exact mul_left_cancel this
-  · intro h
-    rw [h]
-
 end Conj
-
-theorem nm7_conj (k f : F7) : nm7 ((k * f * k⁻¹ : F7) : Amb 7) = nm7 (f : Amb 7) := by
-  unfold nm7
-  have h1 : ((k * f * k⁻¹ : F7) : Amb 7).1 = (k : Amb 7).1 * (f : Amb 7).1 * (k : Amb 7).1⁻¹ := rfl
-  have h2 : ((k * f * k⁻¹ : F7) : Amb 7).2 = (k : Amb 7).2 * (f : Amb 7).2 * (k : Amb 7).2⁻¹ := rfl
-  rw [h1, h2, numMoved_conj, numMoved_conj]
 
 theorem xf_conj_iff (k f : F7) : XF (k * f * k⁻¹) ↔ XF f := by
   unfold XF; rw [isInv_conj_iff, nm7_conj]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2PBN
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2PTenR
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.Omega4Plus
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -76,7 +77,7 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
     rw [hFn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have : IsSimpleGroup SL(2, F) := P22y.isSimpleGroup_sl2 h4
+  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   have : IsSimpleGroup ↥L := e.isSimpleGroup
   have := hP.sup_normal
   have hBL := hP.fixSub_eq_bot hB
@@ -95,7 +96,7 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
       Representation.asGroupHom_apply]
   have hLX : L ≤ L ⊔ L₂ ⊔ zpowers t := le_sup_left.trans le_sup_left
   have hL₂X : L₂ ≤ L ⊔ L₂ ⊔ zpowers t := le_sup_right.trans le_sup_left
-  let t' : ↥(L ⊔ L₂ ⊔ zpowers t) := ⟨t, mem_sup_right (mem_zpowers t)⟩
+  let t' : ↥(L ⊔ L₂ ⊔ zpowers t) := ⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have htN₂ : t ∉ normalizer (L₂ : Set G) := fun h => htN (hP.mem_normalizer_iff.mp h)
   have hsub : (LinearMap.range ((σ t' : Module.End (ZMod 2) ↥M) - 1)).map M.subtype ≤
@@ -104,7 +105,7 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
     rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
     refine ⟨(m : V), ?_⟩
     simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, hσ]
+      LinearEquiv.coe_toLinearMap, hσ]
     rfl
   have hfr : Module.finrank (ZMod 2) (LinearMap.range ((σ t' : Module.End (ZMod 2) ↥M) - 1)) ≤
       Module.finrank (ZMod 2) ↥(M ⊓ LinearMap.range (ρ t - 1)) :=
@@ -118,7 +119,7 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
   · exact hglue.1.trans hfr
   · intro x hx h1
     by_contra hx1
-    obtain ⟨m, hm, hne⟩ := exists_moved_of_ne_one (fun l hl => hM.1 l (mem_sup_left hl))
+    obtain ⟨m, hm, hne⟩ := exists_moved_of_ne_one (fun l hl => hM.1 l (Subgroup.mem_sup_left hl))
       (exists_moved_of_fixSub_eq_bot hBL hM.2.1) (mem_subgroupOf.mp hx)
       fun h => hx1 (Subtype.ext h)
     apply hne
@@ -135,10 +136,10 @@ theorem IsPair.le_finrank_inf_range (hP : IsPair L L₂) {F : Type} [Field F] [F
         (fun v hv => by rw [map_one, one_apply_eq_self]; exact hv)
         (fun x y hx hy v hv => by rw [map_mul, mul_apply_eq_comp]; exact hx _ (hy v hv)) hh
       · rintro l hl _ ⟨u, hu, rfl⟩
-        exact ⟨σ ⟨l, hLX hl⟩ u, hU ⟨l, hLX hl⟩ (mem_sup_left (mem_subgroupOf.mpr hl)) u hu,
+        exact ⟨σ ⟨l, hLX hl⟩ u, hU ⟨l, hLX hl⟩ (Subgroup.mem_sup_left (mem_subgroupOf.mpr hl)) u hu,
           hσ _ u⟩
       · rintro l hl _ ⟨u, hu, rfl⟩
-        exact ⟨σ ⟨l, hL₂X hl⟩ u, hU ⟨l, hL₂X hl⟩ (mem_sup_right (mem_subgroupOf.mpr hl)) u hu,
+        exact ⟨σ ⟨l, hL₂X hl⟩ u, hU ⟨l, hL₂X hl⟩ (Subgroup.mem_sup_right (mem_subgroupOf.mpr hl)) u hu,
           hσ _ u⟩
     by_cases h0 : U.map M.subtype = ⊥
     · exact Or.inl (Submodule.map_injective_of_injective M.injective_subtype
@@ -165,7 +166,7 @@ theorem IsPair.isMinInv_top (hP : IsPair L L₂) (hirr : ρ.IsIrreducible) {F : 
     IsMinInv ρ (L ⊔ L₂) ⊤ := by
   classical
   have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  obtain ⟨hVnt, hirr'⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+  obtain ⟨hVnt, hirr'⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
   have := hVnt
   obtain ⟨M, -, hM⟩ := exists_isMinInv ρ (K := L ⊔ L₂) (U := ⊤)
     (fun _ _ _ _ => Submodule.mem_top) top_ne_bot
@@ -214,10 +215,10 @@ theorem IsPair.natOmegaPlus4_of_not_mem_normalizer (ρ : Representation (ZMod 2)
     rw [hFn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have : IsSimpleGroup SL(2, F) := P22y.isSimpleGroup_sl2 h4
+  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   have : IsSimpleGroup ↥L := e.isSimpleGroup
   have hV := hP.isMinInv_top hirr e hn hF hB ht htN htd
-  obtain ⟨hVnt, -⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+  obtain ⟨hVnt, -⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
   have := hVnt
   let ρGL : G →* GLV V :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).toMonoidHom.comp ρ.asGroupHom

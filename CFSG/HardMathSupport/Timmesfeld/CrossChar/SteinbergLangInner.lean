@@ -20,7 +20,7 @@ variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetu
 include hE in
 theorem steinbergLang_coord_pow (i : Fin τ.rank) : a i ^ p = 1 := by
   have h := rootChar_pow_eq_one_of_mem_E S hE (isRoot_single τ i)
-  rwa [Tables.T1b.rootChar_single] at h
+  rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
 
 include hρ hE in
 theorem steinbergLang_rootChar_smul {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
@@ -48,7 +48,7 @@ theorem steinbergLang_mem_kernelReflectionGroup_neg
     (f4Three_mem_rootCharStabilizer_of_roots fun γ hγ => ?_)
   have hp := rootChar_pow_eq_one_of_mem_E S hE hγ
   rw [mul_smul, hw₀, show -(w • γ) = (-1 : ℤ) • (w • γ) by rw [neg_one_smul],
-    rootChar_zsmul, zpow_neg_one, steinbergLang_rootChar_smul S hρ hE hγ, pow_eq_pow_mod _ hp, hq]
+    Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one, steinbergLang_rootChar_smul S hρ hE hγ, pow_eq_pow_mod _ hp, hq]
   have hm : rootChar a γ ^ (p - 1) * rootChar a γ = 1 := by
     rw [← pow_succ, Nat.sub_add_cancel hp1, hp]
   rw [eq_inv_of_mul_eq_one_left hm, inv_inv]

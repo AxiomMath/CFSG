@@ -11,30 +11,13 @@ namespace CFSG.Quasithin.B42Ln
 open CFSG.Quasithin.JonesParshall CFSG.Quasithin.JonesParshall.Curtis Matrix
 open scoped Pointwise
 
-theorem card_G5' : Nat.card G5 = 9999360 := by
-  have hdet : ∀ g : GL (Fin 5) (ZMod 2), (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := by
-    intro g
-    have h : (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det ≠ 0 := by
-      rw [← Matrix.GeneralLinearGroup.val_det_apply]
-      exact Units.ne_zero _
-    generalize (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = a at h ⊢
-    revert a
-    decide
-  let e : G5 ≃ GL (Fin 5) (ZMod 2) :=
-    { toFun := Matrix.SpecialLinearGroup.toGL
-      invFun := fun g => ⟨g, hdet g⟩
-      left_inv := fun _ => Subtype.ext rfl
-      right_inv := fun _ => Units.ext (Matrix.SpecialLinearGroup.coe_GL_coe_matrix _) }
-  rw [Nat.card_congr e, Matrix.card_GL_field, ZMod.card, Fin.prod_univ_five]
-  norm_num [Fin.val_zero, Fin.val_one, Fin.val_two]
-
 theorem exists_conj_le_Ugrp {B : Subgroup G5} (hB : IsPGroup 2 B) :
     ∃ h : G5, ∀ b ∈ B, h * b * h⁻¹ ∈ Ugrp := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := hB.exists_le_sylow
   have hUi : ¬ 2 ∣ Ugrp.index := by
     have h := Ugrp.index_mul_card
-    rw [card_Ugrp, card_G5'] at h
+    rw [card_Ugrp, H13.Orbit.card_G5] at h
     generalize Ugrp.index = n at h ⊢
     have h' : n * 1024 = 9999360 := by rw [← h]; norm_num
     have h9765 : n = 9765 := by omega

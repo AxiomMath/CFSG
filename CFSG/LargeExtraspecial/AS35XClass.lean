@@ -52,7 +52,7 @@ theorem asc512ClassifyStmt_of_inputs (hARS : CFSG.Timmesfeld.ARSInput)
   by_cases hnd : InspNondeg _ S.EhatAsc
   · refine Or.inl ⟨hnd, ?_⟩
     have hA := hD.arsHyp (AS35X.center_trivial_top hFit) (AS35X.noNormalTwo_top hFit) hnd
-    exact AS35X.outcome_of_mulEquiv Subgroup.topEquiv (hARS _ _ hA)
+    exact RankThree.GF2n.Smith81.timmesfeldOutcome_of_mulEquiv Subgroup.topEquiv (hARS _ _ hA)
   · refine Or.inr ⟨hnd, ?_⟩
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨-, hPx, -, hcen, hPn, -, -⟩ := hP G S hS g htD htM
@@ -71,7 +71,7 @@ theorem asc512ClassifyStmt_of_inputs (hARS : CFSG.Timmesfeld.ARSInput)
       by_contra hns
       exact AS35X.false_of_triality (hDL := subset_closure) Setting.LbarAsc_le_Mbar_X hPM htb
         (fun m hm d hd => S.conj_mem_DbarAsc_L hm hd)
-        (fun d hd => Setting.mul_self_of_mem_DbarAsc_X hd) Setting.center_noInvol_X hPx.1 hPt
+        (fun d hd => Setting.asc_mul_self_of_mem hd) Setting.center_noInvol_X hPx.1 hPt
         hPn h58' hns h2
     have hFis := hD.fischer hTri hF (AS35X.center_trivial_top hFit)
       (AS35X.noNormalTwo_top hFit) (AS35X.pGroup_eq_bot_top hFit) hnd hloc

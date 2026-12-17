@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerB3OGeom
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MModel
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem geom7_hyp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 
         (∀ g : ↥Ω[Q], (∀ f ∈ F, g * f = f * g) → ∀ h ∈ H, g * h * g⁻¹ ∈ H) ∧
         CFSG.Open.IsQuasisimple H ∧ 3 ∣ Nat.card (H ⧸ Subgroup.center H) ∧
         (∀ h ∈ H, h ∈ (scalars K V).subgroupOf Ω[Q] → h = 1) := by
-  have hG₀O : Ω[Q] ≤ orthogonalGroup Q := commutator_le_self _
+  have hG₀O : Ω[Q] ≤ orthogonalGroup Q := Subgroup.commutator_le_self _
   have hP'G : P.map Ω[Q].subtype ≤ Ω[Q] := by
     rintro _ ⟨x, _, rfl⟩
     exact x.2
@@ -65,9 +66,9 @@ theorem geom7_hyp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 
       exact congrArg Subtype.val this
     have := hHvnorm g.1 (hG₀O g.2) hgF h.1 hh
     simpa using this
-  · exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv
+  · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (Subgroup.subgroupOfEquivOfLe hHvle).symm hHvq
-  · rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv
+  · rw [← card_quot_center_congr
       (Subgroup.subgroupOfEquivOfLe hHvle).symm]
     exact hHv3
   · intro h hh hZ
@@ -106,7 +107,7 @@ theorem kerConcl_odd3 {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) (h3 :
     ((scalars K (Fin 3 ⊕ Fin 3 ⊕ Unit → K)).subgroupOf
       ⁅orthogonalGroup (quadOdd 3 K), orthogonalGroup (quadOdd 3 K)⁆)
     (fun z hz g => Subtype.ext (commute_of_mem_scalars (Subgroup.mem_subgroupOf.1 hz) g.1))
-    (fun z hz => Subtype.ext (scalar_sq_one hv₀ (commutator_le_self _ z.2)
+    (fun z hz => Subtype.ext (scalar_sq_one hv₀ (Subgroup.commutator_le_self _ z.2)
       (Subgroup.mem_subgroupOf.1 hz)))
     (fun P hP hexp hcomm => geom7_hyp h2 h3 hdim hnd P hP hexp hcomm) _
     (CFSG.Open.IsElemAbelian.map hE _) ?_

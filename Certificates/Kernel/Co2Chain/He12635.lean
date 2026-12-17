@@ -16,6 +16,7 @@ import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.GetElem
 
 namespace CertificateChecks.KernelCo2Chain.He12635
 
@@ -224,18 +225,9 @@ theorem kFixB : (allLt 8 fun k => pg 14 (mask 14) (HT 4) heThreeDeltaB[k]! == he
     true := by
   quickRfl
 
-theorem allLt_iff {n : Nat} {p : Nat → Bool} : allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    simpa using h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h i _
-    exact h i.1 i.2
-
 theorem hS : heABArrs.size = 2 ∧ ∀ j < 2, heABArrs[j]! = unpack 8330 14 (L2 j) := by
   refine ⟨by simp [heABArrs], fun j hj => ?_⟩
-  rw [heABArrs, arr_get _ (by simpa using hj)]
+  rw [heABArrs, CFSG.toArray_getElem! _ (by simpa using hj)]
   match j, hj with
   | 0, _ => simpa [L2_0] using heGen_eq (k := 0) (by decide)
   | 1, _ => simpa [L2_1] using heGen_eq (k := 1) (by decide)
@@ -245,7 +237,7 @@ theorem countP_unpack (P : Nat) : (List.range 8330).countP (fun i => (unpack 833
   rw [CertificateChecks.KernelSpor.OddCore.fixCntK_eq]
   apply List.countP_congr
   intro i hi
-  rw [unpack_get' (List.mem_range.1 hi)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hi)]
   cases h : Nat.beq (pg 14 (mask 14) P i) i
   · have : pg 14 (mask 14) P i ≠ i := fun e => by simp [e] at h
     simp [this]
@@ -291,7 +283,7 @@ theorem class_facts {W : List (List Int)} {o cnt m : Nat} {Δ : Array Nat} {Sg :
   obtain ⟨eB, pB, cB⟩ := hw' 0 (by decide)
   rw [Nat.add_zero] at eB cB
   have hΔ' : ∀ k < m, Δ[k]! < 8330 := fun k hk =>
-    Nat.le_of_ble_eq_true (allLt_iff.1 hΔ k hk)
+    Nat.le_of_ble_eq_true (CFSG.Monster.B.Co2.allLt_iff.1 hΔ k hk)
   have hidA' := hidA
   refine ⟨⟨pB, ?_, ?_, ?_, ?_⟩, fun j hj => ?_, ?_, ?_⟩
   · rw [eB, compA_unpack cB cB, compA_unpack cB (canonK_pcomp cB cB), hidA',
@@ -302,7 +294,7 @@ theorem class_facts {W : List (List Int)} {o cnt m : Nat} {Δ : Array Nat} {Sg :
     · rfl
     · rw [h] at hne
       exact absurd hne (by decide)
-  · rw [eB, unpack_get' (by decide)]
+  · rw [eB, SporSch.unpack_getT (by decide)]
     exact Nat.eq_of_beq_eq_true h0
   · rw [eB, countP_unpack]
     exact Nat.eq_of_beq_eq_true hcnt
@@ -311,15 +303,15 @@ theorem class_facts {W : List (List Int)} {o cnt m : Nat} {Δ : Array Nat} {Sg :
     · rw [eC, eB, compA_unpack cC cB, compA_unpack cB cC,
         eqA_unpack (canonK_pcomp cC cB) (canonK_pcomp cB cC)]
       exact CFSG.KS.allN_spec hcm j hj
-    · have h := allLt_iff.1 hag j hj
+    · have h := CFSG.Monster.B.Co2.allLt_iff.1 hag j hj
       unfold agreeOK
       rw [eC, ← h]
       refine CFSG.KS.Raw.allLt_congr fun k hk => ?_
-      rw [unpack_get' (hΔ' k hk)]
+      rw [SporSch.unpack_getT (hΔ' k hk)]
   · unfold fixesOK
     rw [eB, ← hfx]
     refine CFSG.KS.Raw.allLt_congr fun k hk => ?_
-    rw [unpack_get' (hΔ' k hk)]
+    rw [SporSch.unpack_getT (hΔ' k hk)]
   · rw [eB, eqA_unpack cB cB, Nat.beq_refl]
 
 theorem facts :

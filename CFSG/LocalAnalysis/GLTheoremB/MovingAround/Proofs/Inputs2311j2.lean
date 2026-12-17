@@ -33,6 +33,13 @@ public import CFSG.Quasithin.SteinbergCBGDTrace
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.LayerEngineG
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUDet
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.KummerExtension
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -103,7 +110,7 @@ theorem not_isSolvable_rClosure_of_quasisimple_le_range {G M : Type} [Group G] [
   have hPsol : Group.IsSolvable ↥Pt := by
     have := hmapsol
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hPS)
-  exact CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.not_isSolvable_of_isQuasisimple' hPq hPsol
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hPq hPsol
 
 theorem ringChar_dvd_card_phi6Qθ_of_A2 {K : Type} [Field K] [Finite K] {Ω : Type} [Field Ω] [Algebra K Ω]
     [IsAlgClosure K Ω] {Fr : Ω →+* Ω} {ℓ f : ℕ} [Fact ℓ.Prime] [CharP Ω ℓ] (hℓ : ℓ.Prime) (hf : 1 ≤ f)
@@ -118,7 +125,7 @@ theorem ringChar_dvd_card_phi6Qθ_of_A2 {K : Type} [Field K] [Finite K] {Ω : Ty
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨-, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨-, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hxp' : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by
     rw [h, orderOf_one] at hxp
@@ -154,7 +161,7 @@ theorem ringChar_dvd_card_phi6P_of_A2A2 {K : Type} [Field K] [Finite K] {Ω : Ty
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨-, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨-, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hxp' : x ^ p = 1 := hxp ▸ pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by
     rw [h, orderOf_one] at hxp
@@ -199,7 +206,7 @@ theorem ringChar_dvd_card_phi6P_of_A2A2 {K : Type} [Field K] [Finite K] {Ω : Ty
     rw [ne_eq, hψ1]
     rintro ⟨c, -, hc⟩
     have h01 := congrFun (congrFun hc 0) 1
-    simp [hA, Matrix.SpecialLinearGroup.transvection_coe,
+    simp [hA, 
       Matrix.scalar_apply] at h01
   have hψ'A : ψ' A ≠ 1 := fun h => hψA (hF (h.trans (map_one F).symm))
   have hmem : ψ' A ∈ phi6P Ω Fr (torusRootKernel x) := by
@@ -247,7 +254,7 @@ theorem exists_offLine_rgen_E6_phi6 (K : Type) [Field K] [Finite K] (_hK3 : 3 �
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpq
     exact hpq
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   have hordW : ¬ p ∣ Nat.card (WeylGroup Tag.E6) := by
     have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
     have hp7 : 7 ≤ p := (e6Six_data hp hp3 hpq).2.2.2.2.1
@@ -333,10 +340,10 @@ theorem exists_offLine_rgen_E6_phi6 (K : Type) [Field K] [Finite K] (_hK3 : 3 �
       exact torusRootKernel_rootDiagUnit b
     have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
       rw [hkb] at hα ⊢
-      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
     have hNorm : torusGroup .E6 L ⊔ rootSpan .E6 L (torusRootKernel h) ≤
         Subgroup.normalizer (rootSpan .E6 L (torusRootKernel h) : Set (ModGL .E6 L)) :=
-      torusGroup_sup_rootSpan_le_normalizer fun α hα => hα.1
+      RankThree.PartOne.KE6.torusGroup_sup_rootSpan_le_normalizer' fun α hα => hα.1
     have finish : ∀ (S : Set (Fin Tag.E6.rank → ℤ)) (hS : ∀ α ∈ S, IsRoot Tag.E6 α)
         (hSn : ∀ α ∈ S, -α ∈ S) (hSeq : S = torusRootKernel h)
         (P : Subgroup (ModGL .E6 L)) (hPfin : Finite P)
@@ -419,8 +426,8 @@ open CFSG.RankThree.PartOne.KE (twistedFixedPoints mem_twistedFixedPoints adjEmb
   exists_finite_field_isAlgClosure exists_aut_of_rootData_n)
 
 open CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame
-open CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux (UFrame fixedRootGroup frame_card_dvd
-  hrat_perfect exists_prime_pow_card charP_langLevi units_map_comp frobenius_bijective')
+open CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux (UFrame fixedRootGroup
+  frame_card_dvd hrat_perfect charP_langLevi units_map_comp frobenius_bijective')
 
 open CFSG.RankThree.Classical2 (fixSubgroup)
 
@@ -442,7 +449,7 @@ theorem ringChar_dvd_card_frame_of_exchange {τ : Tag} {K : Type} [Field K]
     ringChar K ∣ Nat.card ↥(D.frame S) := by
   classical
   have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
-  obtain ⟨ℓ, f, hℓ, hf, hkK⟩ := exists_prime_pow_card K
+  obtain ⟨ℓ, f, hℓ, hf, hkK⟩ := GH74.Generic.exists_prime_pow_card K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : CharP D.L ℓ := charP_langLevi D hℓ hkK
   have hKℓ : ringChar K = ℓ := by
@@ -625,7 +632,7 @@ theorem ringChar_dvd_card_e6Six_X₂ (K : Type) [Field K] [Finite K]
     (Sb := TwCardAux.e6Sb) Ea TwCardAux.e6_Sa_isRoot TwCardAux.e6_hab hsq ?_
     (TwCardAux.e6_hcomm D.L) (hrat_perfect (Or.inl ⟨rfl, rfl⟩) D)
   show rootSpan Tag.E6 D.L TwClass.e6Six.S₂ = _
-  rw [TwCardAux.e6_S₂_eq, CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.rootSpan_union_eq]
+  rw [TwCardAux.e6_S₂_eq, RankThree.PartOne.KE.rootSpan_union_eq]
   rfl
 
 end E6SixX2R
@@ -693,23 +700,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (blockSL blockGL_ne_scalar_o
 open scoped Matrix Pointwise MatrixGroups
 
 set_option linter.unusedSectionVars false
-
-theorem eq_one_of_mem_torusGroup_of_pow_char_j {τ : Tag} {L : Type} [Field L] {ℓ : ℕ} [Fact ℓ.Prime]
-    [CharP L ℓ] {u : ModGL τ L} (hu : u ∈ torusGroup τ L) (huℓ : u ^ ℓ = 1) : u = 1 := by
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hu
-  have hb : b ^ ℓ = 1 := by
-    apply rootDiagUnit_injective (τ := τ) (K := L)
-    have h1 : rootDiagUnit τ (b ^ ℓ) = rootDiagUnit τ b ^ ℓ := (rootDiagUnitHom τ L).map_pow b ℓ
-    rw [h1, huℓ, rootDiagUnit_one]
-  have hb1 : b = 1 := by
-    funext i
-    have h := congrFun hb i
-    simp only [Pi.pow_apply, Pi.one_apply] at h
-    apply Units.ext
-    apply frobenius_inj L ℓ
-    simp only [frobenius_def, Pi.one_apply, Units.val_one, one_pow]
-    rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
-  rw [hb1, rootDiagUnit_one]
 
 theorem not_isSolvable_rClosure_of_rElement_mem_range {τ : Tag} {K : Type} [Field K] [Finite K] {L : Type}
     [Field L] {ℓ : ℕ} [Fact ℓ.Prime] [CharP L ℓ] (hKℓ : ringChar K = ℓ) {x : adjointGroup τ K}
@@ -899,7 +889,7 @@ theorem exists_fixed_rElement_twoA2_E8 {L : Type} [Field L] [IsAlgClosed L] {ℓ
   have hYm1 : Matrix.SpecialLinearGroup.toGL Ym ≠ 1 := by
     intro h
     apply hY₀1
-    apply CFSG.GH74.Filter.Lie.sl2_map_injective (algebraMap k₂ L)
+    apply sl2_map_injective (algebraMap k₂ L)
     rw [map_one]
     apply Matrix.SpecialLinearGroup.toGL_injective
     rw [map_one]
@@ -1246,7 +1236,7 @@ theorem le_closure_hyperRSet_of_rFixed {G : Type} [Group G] {p r : ℕ} [hp : Fa
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact (hcomm h (hBle hh) x hxcube).zpow_right n
   have hFcard : Nat.card ↥(B ⊔ Subgroup.zpowers x) = p ^ 2 := by
-    rw [CFSG.HardMathSupport.Malle.SeitzCube.card_sup_of_commute B _ hcommBZ hdisj, hB, hzp]
+    rw [card_join_of_commuting_disjoint B _ hcommBZ hdisj, hB, hzp]
     ring
   have hFle : B ⊔ Subgroup.zpowers x ≤ cube := sup_le hBle (Subgroup.zpowers_le.2 hxcube)
   have hFcent : B ⊔ Subgroup.zpowers x ≤ Subgroup.centralizer ({y} : Set G) := by
@@ -1426,7 +1416,7 @@ theorem top_le_closure_hyperRSet_cube_E6 {P : ℕ → Prop}
       fun x hx y hy => hcc x (Subgroup.zpowers_le.2 (mem_cube 2) hx) y
         (Subgroup.zpowers_le.2 he'cube hy)
     have hE'card : Nat.card ↥(Subgroup.zpowers (ψ 2 g) ⊔ Subgroup.zpowers e') = p ^ 2 := by
-      rw [CFSG.HardMathSupport.Malle.SeitzCube.card_sup_of_commute _ _ hcommZ hdisj, Nat.card_zpowers,
+      rw [card_join_of_commuting_disjoint _ _ hcommZ hdisj, Nat.card_zpowers,
         Nat.card_zpowers, haord, he'ord]
       ring
     have hgen := le_closure_rFixed_of_isoLie_triality (D := fun p c => p ∣ c ^ 2 + c + 1) h3 hiso
@@ -1487,11 +1477,11 @@ theorem top_le_closure_hyperRSet_cube_E6 {P : ℕ → Prop}
     (isPGroup_negRadical K _).of_equiv (Subgroup.subgroupOfEquivOfLe hNQ).symm
   have htop : (⊤ : Subgroup (adjointGroup Tag.E6 K)) ≤ Q ⊔ Q' := by
     intro u _
-    have : IsSimpleGroup (adjointGroup Tag.E6 K) := isSimpleGroup_adjointGroup_of_isQuasisimple
+    have : IsSimpleGroup (adjointGroup Tag.E6 K) := SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K)
     have hAB := adjointGroup_le_parabolicRadical_sup_negRadical K (r := r) e6PlaneLeviSet_ne_univ u.2
     rw [hQdef, hQ'def, parabolicRadicalIn,
-      ← Subgroup.subgroupOf_sup (CFSG.LieType.Chevalley.parabolicRadical_le_adjointGroup _) hNQ]
+      ← Subgroup.subgroupOf_sup (HardMathSupport.Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' _) hNQ]
     exact Subgroup.mem_subgroupOf.2 hAB
   have hnQ : plane ψ g ≤ Subgroup.normalizer (Q : Set (adjointGroup Tag.E6 K)) :=
     plane_le_normalizer_radicalIn_E6 K ψ hψ' g
@@ -1508,7 +1498,7 @@ theorem top_le_closure_hyperRSet_cube_E6 {P : ℕ → Prop}
     exact hy
   obtain ⟨hA, hA1⟩ := plane_spec hinj hcomm hp hp3 hg
   have : IsElementaryAbelian p (plane ψ g) :=
-    CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hA
+    IsElemAbelian.isElementaryAbelian hA
   have : Nontrivial (plane ψ g) := (Subgroup.nontrivial_iff_ne_bot _).2 hA1
   have hrp : r ≠ p := fun h => hpr h.symm
   have hQp : ¬ p ∣ Nat.card Q := CFSG.LieType.Chevalley.not_dvd_card_of_isPGroup hrp hQr
@@ -1589,7 +1579,7 @@ theorem uniSeitzPlanes_E6Three_inner_of_triality {P : ℕ → Prop}
   have hchar : (TauCeti.LieTypeIndex.E6 q).characteristic = q.p := TauCeti.LieTypeIndex.characteristic_E6 q
   have hpq : p ≠ q.p := fun h => hpd (by rw [hchar]; exact h)
   have hq2 : P q.p := by rw [← hchar]; exact hch
-  have h7 := CFSG.LieType.SeitzGeneration.ExcHigh.seven_le_of_orderOf_three hp hp5 hord
+  have h7 := seven_le_of_orderOf_three hp hp5 hord
   obtain ⟨K, _, _, hK, hKchar, ⟨e⟩⟩ :=
     CFSG.LieType.SeitzGeneration.exists_catEquiv_adjointGroup
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e6 q hv
@@ -1618,7 +1608,7 @@ theorem uniSeitzPlanes_E6Three_inner_of_triality {P : ℕ → Prop}
     rw [hVc, Subgroup.card_map_of_injective e.symm.injective]
     exact card_cube hinj hcomm hp hp3 hg
   rw [← hchar] at hVcgen
-  exact uniPlaneGen_of_sylowTorus_rgen hp (CFSG.HardMathSupport.Malle.SeitzCube.conj_injective_cat_E6 q hv)
+  exact uniPlaneGen_of_sylowTorus_rgen hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_E6 q hv)
     (CFSG.LieType.SeitzGeneration.ExcHigh.sylowTorus_cat_E6_three hv hp h7 hpq hord) hVcel hVcc hVcgen hE hc hin
 
 end E6ThreeR
@@ -1634,15 +1624,6 @@ open CFSG.HardMathSupport.Lang.TwE6Step3
 open scoped Matrix
 
 set_option linter.unusedSectionVars false
-
-theorem eq_one_of_mem_torusGroup_of_pow_pow_j {τ : Tag} {L : Type} [Field L] {ℓ : ℕ} [Fact ℓ.Prime] [CharP L ℓ]
-    {t : ModGL τ L} (ht : t ∈ torusGroup τ L) {m : ℕ} (h : t ^ (ℓ ^ m) = 1) : t = 1 := by
-  induction m with
-  | zero => simpa using h
-  | succ m ih =>
-    apply ih
-    have h' : (t ^ (ℓ ^ m)) ^ ℓ = 1 := by rw [← pow_mul, ← pow_succ]; exact h
-    exact eq_one_of_mem_torusGroup_of_pow_char_j (Subgroup.pow_mem _ ht _) h'
 
 theorem not_dvd_orderOf_of_mem_torusGroup_j {τ : Tag} {L : Type} [Field L] {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     [CharP L ℓ] {t : ModGL τ L} (ht : t ∈ torusGroup τ L) (h0 : orderOf t ≠ 0) : ¬ ℓ ∣ orderOf t := by
@@ -1768,18 +1749,6 @@ theorem mem_closure_hyperRSet_of_mulEquiv_j {G G' : Type*} [Group G] [Group G'] 
     exact Subgroup.closure_mono hS
   exact hle (Subgroup.mem_map.2 ⟨e k, h, (by simp : e.symm.toMonoidHom (e k) = k)⟩)
 
-theorem le_closure_of_map_le_j {G H : Type*} [Group G] [Group H] (φ : G →* H) (hφ : Function.Injective φ)
-    {X : Subgroup G} {P : Subgroup H} {T : Set G} {W : Set H}
-    (hXP : ∀ x ∈ X, φ x ∈ P) (hP : P ≤ Subgroup.closure W) (hW : W ⊆ φ '' T) :
-    X ≤ Subgroup.closure T := by
-  intro x hx
-  have h1 : φ x ∈ (Subgroup.closure T).map φ := by
-    rw [MonoidHom.map_closure]
-    exact Subgroup.closure_mono hW (hP (hXP x hx))
-  obtain ⟨x', hx', hxx'⟩ := h1
-  rw [← hφ hxx']
-  exact hx'
-
 theorem ringChar_dvd_card_of_rootSL2_mem_j {τ : Tag} {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
     {P : Subgroup (ModGL τ L)} (i : Fin τ.rank) (h₀ : ModGL τ L)
     (hroot : ∀ B : Matrix.SpecialLinearGroup (Fin 2) K,
@@ -1800,7 +1769,7 @@ theorem ringChar_dvd_card_of_rootSL2_mem_j {τ : Tag} {K L : Type} [Field K] [Fi
     have h1 : simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) Y) = 1 := by
       have := congrArg (fun w => h₀⁻¹ * w * h₀) h
       simpa [mul_assoc] using this
-    apply CFSG.GH74.Filter.Lie.sl2_map_injective (algebraMap K L)
+    apply sl2_map_injective (algebraMap K L)
     apply CFSG.RankThree.Chevalley.simpleRootSL2_injective_of_field τ i
     rw [h1, map_one, map_one]
   have ho : orderOf (⟨_, hzP⟩ : P) = ringChar K := by
@@ -1838,7 +1807,7 @@ theorem eq_one_of_kernel_empty_tw {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Fie
   have hbot : rootSpan Tag.E6 L (∅ : Set (Fin Tag.E6.rank → ℤ)) = ⊥ := by simp [rootSpan]
   rw [hbot, sup_bot_eq] at hψk
   have hpow : psiT g0 c k ^ (ℓ ^ m) = 1 := by rw [← psiT_pow, hkr, psiT_one]
-  have h1 : psiT g0 c k = 1 := eq_one_of_mem_torusGroup_of_pow_pow_j hψk hpow
+  have h1 : psiT g0 c k = 1 := LieType.Chevalley.eq_one_of_torus_pow_eq_one hψk hpow
   exact psiT_injective g0 c (h1.trans (psiT_one g0 c).symm)
 
 theorem mem_closure_hyperRSet_of_kernel_A2_tw {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Finite K]

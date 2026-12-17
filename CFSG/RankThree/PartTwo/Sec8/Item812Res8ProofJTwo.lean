@@ -94,7 +94,7 @@ theorem kF89JTwoLocal_of (h84 : Pair84A) (hG : KF89G2TwoLocal) (hS : KF89Sp4TwoL
       have hRm := (Sec4.Census.bridgeExceptional46).reeF4 k hk'
       obtain ⟨-, k₁, hk₁, -, K, _, _, _, hK, ⟨e₁⟩⟩ := Sec4.exists_mulEquiv_reeGamma hRm
       obtain ⟨b', k'', _, _, _, hk'', -, ⟨φ⟩⟩ :=
-        exists_barCentralizer_mulEquiv_reeGamma' hk₁ hK (e₀.trans e₁) ha3 hout
+        Item812Res2.exists_barCentralizer_mulEquiv_reeGamma_index hk₁ hK (e₀.trans e₁) ha3 hout
       exact TwoLocalThree.of_mulEquiv (perfectResidualCongr φ) (hR b' k'' hk'')
     ·
       obtain ⟨k, _, _, hk, ⟨φ⟩⟩ := h.gTwoPartner m (Or.inl hD)

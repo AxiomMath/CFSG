@@ -36,13 +36,11 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Final
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.TFA
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Kernel
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Main
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
@@ -62,14 +60,15 @@ public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.PartTwo.Sec4.Item47
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import Certificates.Certificate13622Base
 public import Certificates.Data.TabCo1ThreeE
 import CFSG.Assembly.OpenBridges
+import CFSG.Shared.Certificates.Kernel.M3BIrr
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -95,11 +94,11 @@ private theorem gkm3_F1F4_tbw
     BMPCentralF1At 3 tbw ∧ BMPCentralF4At 3 tbw := by
   have hcardG : Nat.card Gmat = CFSG.Open.monsterOrder :=
     CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder
-  have hirr := Certificates.certificate136207
-  have hsyl := Certificates.certificate136201
+  have hirr := CertificateChecks.KernelM3BIrr.irrCheck_true
+  have hsyl := CFSG.KC.M3BS.m3bs_sylFact
   have hzo : orderOf tbw = 3 := tbCommData.orderOf_z
   have hLQ : tbL ≤ Subgroup.normalizer (QQ : Set Gmat) := fun b hb =>
-    mem_normalizer_of_conj (tbL_conj b hb)
+    mem_normalizer_of_forall_conj_mem (tbL_conj b hb)
   have hL3 : (Nat.card Gmat).factorization 3 ≤ (Nat.card tbL).factorization 3 := by
     rw [factorization_tbL hsyl]
     by_contra h
@@ -131,7 +130,7 @@ private theorem gkm3_comp_transport {Q Q' : Type} [Group Q] [Finite Q] [Group Q'
     ∃ J' : Subgroup Q', GLAPComponent 3 (Subgroup.centralizer ({e s} : Set Q')) J' := by
   obtain ⟨J, hJ⟩ := h
   refine ⟨J.map e.toMonoidHom, ?_⟩
-  rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e s]
+  rw [← Walter.map_centralizer_singleton_mulEquiv e s]
   exact glaPComponent_map_equiv Nat.prime_three e hJ
 
 private theorem gkm3_component_of_inverted
@@ -147,7 +146,7 @@ private theorem gkm3_component_of_inverted
   have hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers :=
     sporadicMultipliers_of_census
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
-  have hBr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hA : CentThreeA MGriess := TabMThreeA.centThreeA_MGriess tabBThreeACard_thm
   have hC : CentThreeC MGriess := centThreeC_MGriess
   obtain ⟨α, hα2, hαc, hαk, i, hi, hsh⟩ :=
@@ -163,7 +162,7 @@ private theorem gkm3_component_of_inverted
       have eS : ↥(Subgroup.centralizer ({φ s} : Set MGriess)) ⧸
           Subgroup.center ↥(Subgroup.centralizer ({φ s} : Set MGriess)) ≃*
           (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group := e.trans (hBr .Fi24Prime).some
-      have hZ := card_center_dvd_multiplier hSpM hq .Fi24Prime eS
+      have hZ := HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM hq .Fi24Prime eS
       obtain ⟨n, hn⟩ : ∃ n : ℕ, Nat.card ↥(Subgroup.center ↥(Subgroup.centralizer
           ({φ s} : Set MGriess))) = 3 ^ n := by
         rcases (Nat.dvd_prime Nat.prime_three).1 hZ with h | h
@@ -177,7 +176,7 @@ private theorem gkm3_component_of_inverted
         Subgroup.centralizer ({φ s} : Set MGriess) with hH
       have hcard : Nat.card ↥H = 90745943887872000 := by
         rw [Nat.card_congr e.toEquiv]
-        exact CFSG.RankThree.PartOne.CTP.card_Th
+        exact CFSG.Sporadic.Th.card_nativeTh_kernel
       have hsimple : IsSimpleGroup ↥H :=
         @MulEquiv.isSimpleGroup ↥H _ NativeSporadic.Th Units.instGroup
           (CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th CFSG.Sporadic.Th.th_kernel_facts) e

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJSpBlockRank
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -52,9 +53,9 @@ theorem ggTBJ_sp_core {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Fie
     · exact SpCoord.permAut_swap_sq i j
     · exact SpCoord.sgnAut_sq i
     · have hcard := SpCoord.card_fix_permAut_swap (p := p) (k := m) hp hp2 hij
-      rwa [ggTBJSpC_card_coord] at hcard
+      rwa [FrameBs.card_zmodFrame] at hcard
     · have hcard := SpCoord.card_fix_sgnAut (p := p) (k := m) hp hp2 i
-      rwa [ggTBJSpC_card_coord] at hcard
+      rwa [FrameBs.card_zmodFrame] at hcard
     · intro hconj
       let f₀' : Fin m → Multiplicative (ZMod p) :=
         Pi.mulSingle i (Multiplicative.ofAdd (1 : ZMod p))

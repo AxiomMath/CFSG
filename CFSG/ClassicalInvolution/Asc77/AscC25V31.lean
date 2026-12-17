@@ -72,7 +72,7 @@ theorem genSection_conjFamily {Y₀ : Type} [Group Y₀] [Finite Y₀] (hp : p �
   exact
     { hyp := hΛ'
       oddCore := CFSG.ComponentClassification.OddCore.quotient_corefree ↥X
-      gen := omegaGen_quotFamily_of_gen _ N₀ (inClass_restrict_conjugates hL).generated
+      gen := omegaGen_quotFamily_eq_top _ N₀ (inClass_restrict_conjugates hL).generated
       aEmpty := aEmpty_quotFamily hp hq hΛ₁ hΛ' hN₀odd hΛA }
 
 theorem aEmpty_conjFamily_perfectCore

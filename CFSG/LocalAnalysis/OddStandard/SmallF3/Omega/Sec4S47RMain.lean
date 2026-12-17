@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47RInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47Easy
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47Main
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FTwoPart
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +23,7 @@ theorem sec4S47R_two_elt (h : Sec4FSetup t L S z A B φ) {σ : Equiv.Perm (Optio
     ∃ (y : G) (hy : y ∈ normalizer (A : Set G)), h.actHom ⟨y, hy⟩ = σ ∧
       ∃ n : ℕ, y ^ (2 ^ n) = 1 := by
   obtain ⟨x, o, -, ho, hxo, ⟨n, hn⟩, hodd⟩ :=
-    sec4F_two_part (⟨y₁, hy₁⟩ : ↥(normalizer (A : Set G)))
+    exists_two_part (⟨y₁, hy₁⟩ : ↥(normalizer (A : Set G)))
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp ho
   have hρo2 : h.actHom o * h.actHom o = 1 := by
     rw [← hk, map_zpow, hρ, ← (Commute.refl σ).mul_zpow, hσ, one_zpow]

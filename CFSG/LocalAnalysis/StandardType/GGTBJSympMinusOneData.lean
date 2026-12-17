@@ -50,7 +50,7 @@ theorem exists_data_of_marking_one {G : Type} [Group G] {p : ℕ} {Bs X : Subgro
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => (lab.tag = .B ∨ lab.tag = .C) ∧ 3 ≤ lab.rank ∧ p ∣ 2 ^ lab.n + 1 ∧
       lab.n = 1)
-    (fun lab _ hs => nbrC_labelAll_guard (labelAll_one hs)) (fun _ _ _ _ _ _ hP => hP.1) hmark
+    (fun lab _ hs => tm_labelAll_guard (labelAll_one hs)) (fun _ _ _ _ _ _ hP => hP.1) hmark
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, m, Kf, _, _, _, e, hm3, hK2, hpq, hIinn⟩ :=
     largeEvenRawDatum_exists hraw
   have hBsI : ∀ (b : G) (hb : b ∈ Bs), ggLAut X θ ⟨b, hBsN hb⟩ ∈ I :=

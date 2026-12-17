@@ -41,7 +41,7 @@ theorem act_levi1 (hf : IsCoord (linModelNat (StatedSp 2 K)) H Z π f) (g : Stat
     (A : Matrix.SpecialLinearGroup (Fin 2) K) (w : W) :
     mat 2 K g⁻¹ *ᵥ f (psiSp π g (spLevi 1 A) w) =
       mat 2 K (spLevi 1 A) *ᵥ (mat 2 K g⁻¹ *ᵥ f w) := by
-  rw [psiSp_apply, hf.act4, gconj_mulVec_sp, mat_inv_mulVec]
+  rw [psiSp_apply, hf.act4, Ch11.SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec]
 
 theorem line_radical (hK4 : ∃ s : Finset K, s.card = 4)
     (hf : IsCoord (linModelNat (StatedSp 2 K)) H Z π f) (hZ : ∀ h ∈ H, ∀ z ∈ Z, h z = z)
@@ -55,7 +55,7 @@ theorem line_radical (hK4 : ∃ s : Finset K, s.card = 4)
   rw [psiSp_apply]
   apply fix_of_mulVec_eq hK4 hf hZ
   have hu' : mat 2 K g⁻¹ *ᵥ f u ∈ spPlane K := mem_gmapSp.mp hu
-  rw [gconj_mulVec_sp, pCore1_mulVec hK4 hN hu', mat_mulVec_inv]
+  rw [Ch11.SecA.C11P9B.mat_conj_mulVec, pCore1_mulVec hK4 hN hu', mat_mulVec_inv]
 
 omit [Finite K] [CharP K 2] [Finite W] in
 theorem line_moves (hK4 : ∃ s : Finset K, s.card = 4)

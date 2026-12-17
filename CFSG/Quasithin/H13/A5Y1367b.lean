@@ -46,7 +46,7 @@ theorem Tv_le_normalizer_conjClosure_V1 {X : Subgroup G}
         (Subgroup.zpow_mem_zpowers _ _)
     exact hle hc
   intro t ht
-  refine B6.mem_normalizer_of_forall_mem (key t ht) fun c hc => ?_
+  refine r5e_mem_normalizer_of_conj (key t ht) fun c hc => ?_
   have := key t⁻¹ (S.Tv.inv_mem ht) c hc
   rwa [inv_inv] at this
 
@@ -79,7 +79,7 @@ theorem charTwo_HK (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) (hF : CharTwo (Subgroup.centralizer ({S.v12} : Set G)))
     {K : Subgroup G} (hKG : K ≤ Subgroup.centralizer ({S.v12} : Set G)) : CharTwo (S.HK K) :=
   S153D.charTwo_of_le hF (S.HK_le_Gv hKG)
-    ((pCoreOf_two_le_of_isSylowTwoOf (S.isSylowTwoOf_Tv h1222 h517)).trans (S.Tv_le_HK K))
+    ((F53Push.pCoreOf_le_of_sylow (S.isSylowTwoOf_Tv h1222 h517)).trans (S.Tv_le_HK K))
 
 theorem isTwoReducedIn_WK (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) (hF : CharTwo (Subgroup.centralizer ({S.v12} : Set G)))
@@ -99,7 +99,7 @@ theorem WK_le_Tv (h1222 : Stmt12_2_2)
   obtain ⟨hWc, -⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
     (S.charTwo_HK h1222 h517 hF hKG) S.V1_le_omega_Tv
   rw [← S.WK_eq hT] at hWc
-  refine ⟨hWc.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl)), fun h => ?_⟩
+  refine ⟨hWc.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl)), fun h => ?_⟩
   have hz : S.z ∈ pCoreOf 2 (S.HK K) := (hWc (le_conjClosure _ _ (Subgroup.mem_zpowers _))).1
   rw [h, Subgroup.mem_bot] at hz
   exact S.z_ne_one hz

@@ -9,6 +9,8 @@ import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 import CFSG.LocalAnalysis.StandardType.GGSpNbrKGInj
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -48,9 +50,9 @@ theorem rest15_false_of_linear_lie_three
     rw [CFSG.SectionRank.pRank_quotient_eq (center K) hZK]
     exact hKrank
   have hZX : center X = ⊥ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
+    center_eq_bot_of_simple'
       (hX.isSimpleGroup_of_mem_classicalTags (by simp [CFSG.Blueprint.classicalTags]))
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.exists_noncomm_of_quasisimple
+      (uc22p20g_nonab_of_quasisimple
         hXcomp.2.2)
   obtain ⟨ι, hι, -⟩ := CFSG.StandardType.exists_inj_hom_centerQuot
     (MulEquiv.refl (K ⧸ center K)) X.subtype X.subtype_injective (Subgroup.range_subtype X) hXK hZX

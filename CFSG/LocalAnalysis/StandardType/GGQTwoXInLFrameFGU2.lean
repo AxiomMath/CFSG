@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldUnitaryComponents
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -9,28 +11,14 @@ namespace CFSG.StandardType.TraceFrame
 
 open CFSG.LieType.SemisimpleCentralizers.Held CFSG.LocalAnalysis.ComponentInitial Matrix
 
-lemma card_two_eq_zero_or_one {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (k : K) : k = 0 ∨ k = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : DecidableEq K := Classical.decEq K
-  have h2 : Fintype.card K ≤ 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  have huniv := Finset.univ_of_card_le_two (R := K) h2
-  have hk : k ∈ (Finset.univ : Finset K) := Finset.mem_univ k
-  rw [huniv] at hk
-  simpa using hk
-
-lemma card_two_mul_self {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (k : K) : k * k = k := by
-  rcases card_two_eq_zero_or_one hK k with h | h <;> simp [h]
-
 lemma tau_algebraMap {K M : Type} [Field K] [Finite K] [Field M] [Algebra K M]
     (hK : Nat.card K = 2) (τ : M ≃+* M) (k : K) :
     τ (algebraMap K M k) = algebraMap K M k := by
-  rcases card_two_eq_zero_or_one hK k with h | h <;> simp [h]
+  rcases eq_zero_or_one_of_card_two hK k with h | h <;> simp [h]
 
 @[expose] noncomputable def tauAlg {K M : Type} [Field K] [Finite K] [Field M] [Algebra K M]
     (hK : Nat.card K = 2) {τ : M ≃+* M} : M ≃ₐ[K] M :=
-  AlgEquiv.ofRingEquiv (f := τ) fun k => tau_algebraMap hK τ k
+  AlgEquiv.ofCommutes (e := τ) fun k => tau_algebraMap hK τ k
 
 lemma trace_tau {K M : Type} [Field K] [Finite K] [Field M] [Finite M] [Algebra K M]
     (hK : Nat.card K = 2) {τ : M ≃+* M} (y : M) :

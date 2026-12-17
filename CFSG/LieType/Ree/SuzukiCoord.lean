@@ -70,19 +70,6 @@ theorem szCoord_conj_suzukiDElt [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) (
   obtain ⟨u, v, rfl⟩ := (mem_suzukiU_iff hK).1 hx
   simp only [suzukiDElt_conj' hK, szCoord_suzukiSElt]
 
-private theorem suzukiSElt_sq [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) (u v : K) :
-    suzukiSElt a K u v ^ 2 = suzukiSElt a K 0 (u ^ (2 ^ (a + 1) + 1)) := by
-  obtain ⟨h2, -, -⟩ := suzuki_frob_data a hK
-  have h2u : ∀ x : K, x + x = 0 := fun x => by linear_combination x * h2
-  rw [sq, suzukiSElt_mul hK, suzukiSElt_inj]
-  exact ⟨by rw [h2u u], by rw [h2u v, zero_add]; simp only [pow_succ]⟩
-
-theorem sq_mem_suzukiZ0 [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
-    {x : suzukiGroup a K} (hx : x ∈ suzukiU a K) : x ^ 2 ∈ suzukiZ0 a K := by
-  obtain ⟨u, v, rfl⟩ := (mem_suzukiU_iff hK).1 hx
-  rw [suzukiSElt_sq hK, mem_suzukiZ0_iff hK]
-  exact ⟨_, rfl⟩
-
 end CFSG.LieType.Ree
 
 end

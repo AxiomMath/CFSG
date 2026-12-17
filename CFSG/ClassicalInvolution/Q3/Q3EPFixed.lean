@@ -47,7 +47,7 @@ theorem ETCtx3.exists_nodeSystem_of_pair (c : ETCtx3 .POmegaPlus 6 Ω K z)
   have hβx : β ∈ centralizingMembers Ω {x} := mem_centralizingMembers_of_commutes hβ hx.mem hβM
   have hKL := ETCtx3.IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := ETCtx3.IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : Gaps.ModelAdj (Subgroup.center (modelUniv .POmegaPlus 6 3 1 Nat.prime_three).K) RK
@@ -83,7 +83,7 @@ theorem ETCtx3.exists_nodeSystem_of_pair (c : ETCtx3 .POmegaPlus 6 Ω K z)
       ∃ W₁, LinearBlockStandardPair (GaloisField 3 1) W₁ (R a) (R b) := fun a b h => by
     obtain ⟨W₁, hW₁⟩ := standardPair_plusDatum_edge (F := GaloisField 3 1) hm3 h
     exact ⟨_, linearBlockStandardPair_map_equiv ι
-      (CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ x₀)⟩
+      (StandardType.ggLinearBlockPair_map_conj hW₁ x₀)⟩
   obtain ⟨j, hj, hjc, hjp, hjM⟩ := cx.exists_nodes R hRfund (fun a b => edgeD 6 a b) hcomm hstd
   have hid : ι.toMonoidHom.comp ι.symm.toMonoidHom = MonoidHom.id _ := by
     ext y
@@ -141,8 +141,8 @@ theorem ETCtx3.exists_distinguisher (c : ETCtx3 .POmegaPlus 6 Ω K z)
   have hadj : Gaps.ModelAdj (Subgroup.center (modelUniv .POmegaPlus 6 3 1 Nat.prime_three).K) RK
       Rβ := cx.modelAdj_of_adj hKx hβx hRK hRβ hKR hβR c.hz ht hKne hnKβ hzt hnormK
   obtain ⟨RN, hRN, ⟨W₂, hW₂⟩, hcN⟩ := adjPerp3_plus6 RK hRK Rβ hRβ hadj Ra hRa
-    ((cx.commutes_iff_fund hax hKx hRa haR hKR).mp (commutes_symm hKa))
-    ((cx.commutes_iff_fund hax hβx hRa haR hβR).mp (commutes_symm hβa))
+    ((cx.commutes_iff_fund hax hKx hRa haR hKR).mp (Commutes.symm hKa))
+    ((cx.commutes_iff_fund hax hβx hRa haR hβR).mp (Commutes.symm hβa))
   obtain ⟨N, hNx, hNd, hNR⟩ := cx.exists_member_of_fund hRN
   have hNK : Commutes N K := (cx.commutes_iff_fund hNx hKx hRN hNR hKR).mpr hcN
   exact ⟨N, mem_centralizingMembers_of_commutes hNx.1 c.hz.mem hNK,
@@ -314,7 +314,7 @@ theorem ETCtx3.rootFixedGL_of_node_system (c : ETCtx3 .POmegaPlus 6 Ω K z)
     have := hj'.comm 1 a (Ne.symm h3) h1 h2'
     rwa [hj'1'] at this
   have hmem : ∀ a : Fin 6, Commutes K (j' a) → j' a ∈ centralizingMembers Ω {z} := fun a h =>
-    mem_centralizingMembers_of_commutes (hj'.mem a).1 c.hz.mem (commutes_symm h)
+    mem_centralizingMembers_of_commutes (hj'.mem a).1 c.hz.mem (Commutes.symm h)
   have hK3 := hKN 3 (by decide) (by decide) (by decide)
   have hK4 := hKN 4 (by decide) (by decide) (by decide)
   have hK5 := hKN 5 (by decide) (by decide) (by decide)
@@ -368,7 +368,7 @@ theorem ETCtx3.rootFixedGL_of_node_system (c : ETCtx3 .POmegaPlus 6 Ω K z)
     hβ4 hK5 hβ5 hc45
   have hLN : c.IsLayerMember N := ETCtx3.IsLayerMember.of_not_commutes c hNz hz4
     (ne_of_linearBlockStandardPair hWN.choose_spec).symm
-    (fun h => not_commutes_of_linearBlockStandardPair hWN.choose_spec (commutes_symm h))
+    (fun h => not_commutes_of_linearBlockStandardPair hWN.choose_spec (Commutes.symm h))
   obtain ⟨RN, hRN, hNR⟩ := hLN.exists_fund
   obtain ⟨wN, hwN⟩ := hΩ.classical _ hNz.1
   obtain ⟨hne43, hnc43, hcw43, hnw43⟩ := stdPair_data3 hw4 hw3 ⟨_, hW43⟩
@@ -437,7 +437,7 @@ theorem ETCtx3.toralNormal_plus_gl (c : ETCtx3 .POmegaPlus 6 Ω K z) {t : G}
         (plusDatum 6 (GaloisField 3 1) hm3).rootGroup (-(γ ∘ e.symm))).map
           (MulAut.conj k₀).toMonoidHom).map ι.toMonoidHom := by
     rw [hG₁, hG₂, ← Subgroup.map_sup]
-    exact TypeEPattern.conjSub_map_equiv ι k₀ _
+    exact Gaps.conjSub_map_equiv ι k₀ _
   have himg : (conjSub (ι k₀) ((modelUniv .POmegaPlus 6 3 1 Nat.prime_three).D.rootGroup γ ⊔
       (modelUniv .POmegaPlus 6 3 1 Nat.prime_three).D.rootGroup (-γ))).map c.d.ψ =
       (((plusDatum 6 (GaloisField 3 1) hm3).rootGroup (γ ∘ e.symm) ⊔
@@ -446,7 +446,7 @@ theorem ETCtx3.toralNormal_plus_gl (c : ETCtx3 .POmegaPlus 6 Ω K z) {t : G}
     rw [hRG, Subgroup.map_map]
   rw [himg]
   refine ⟨hnorm, hfix.trans ?_⟩
-  rw [TypeEPattern.charOf_comp_equiv]
+  rw [Gaps.charOf_comp_equiv]
 
 end Fixed
 

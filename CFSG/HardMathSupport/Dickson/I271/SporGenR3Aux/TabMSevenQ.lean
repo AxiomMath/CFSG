@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.SevenRank
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenNoComp
 public import Certificates.Certificate17487
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.Certificates.Kernel.KDenseP.Q7
 
 public section
 
@@ -15,37 +16,24 @@ namespace CFSG.HardMathSupport.Dickson.I271.TabMSeven
 open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.AGLEmbedding.Norton.MON5_7
   CFSG.YGroups.Y443 CFSG.YGroups.Y443Native
 
-private theorem evalWord_append' (w₁ w₂ : List Native.Gen) (v : Native.DVec) :
-    Native.evalWord (w₁ ++ w₂) v = Native.evalWord w₂ (Native.evalWord w₁ v) := by
-  simp only [Native.evalWord, Native.evalWordC, List.foldl_append]
-
-private theorem evalWord_nil' (v : Native.DVec) : Native.evalWord [] v = v := rfl
-
-private theorem evalWord_powL_succ (k : ℕ) (w : List Native.Gen) (v : Native.DVec) :
-    Native.evalWord (powL (k + 1) w) v = Native.evalWord (powL k w) (Native.evalWord w v) := by
-  simp only [powL, List.replicate_succ, List.flatten_cons, evalWord_append']
-
-private theorem evalWord_powL_zero (w : List Native.Gen) (v : Native.DVec) :
-    Native.evalWord (powL 0 w) v = v := rfl
-
 private theorem evalWord_powL_two (w : List Native.Gen) (v : Native.DVec) :
     Native.evalWord (powL 2 w) v = Native.evalWord w (Native.evalWord w v) := by
-  simp only [evalWord_powL_succ, evalWord_powL_zero]
+  simp only [CertificateChecks.KernelKDenseP.Q7.evalWord_powL_succ, CertificateChecks.KernelKDenseP.Q7.evalWord_powL_zero]
 
 private theorem evalWord_powL_four (w : List Native.Gen) (v : Native.DVec) :
     Native.evalWord (powL 4 w) v =
       Native.evalWord w (Native.evalWord w (Native.evalWord w (Native.evalWord w v))) := by
-  simp only [evalWord_powL_succ, evalWord_powL_zero]
+  simp only [CertificateChecks.KernelKDenseP.Q7.evalWord_powL_succ, CertificateChecks.KernelKDenseP.Q7.evalWord_powL_zero]
 
 private theorem evalWord_powL_five (w : List Native.Gen) (v : Native.DVec) :
     Native.evalWord (powL 5 w) v = Native.evalWord w (Native.evalWord w (Native.evalWord w
       (Native.evalWord w (Native.evalWord w v)))) := by
-  simp only [evalWord_powL_succ, evalWord_powL_zero]
+  simp only [CertificateChecks.KernelKDenseP.Q7.evalWord_powL_succ, CertificateChecks.KernelKDenseP.Q7.evalWord_powL_zero]
 
 private theorem evalWord_powL_seven (w : List Native.Gen) (v : Native.DVec) :
     Native.evalWord (powL 7 w) v = Native.evalWord w (Native.evalWord w (Native.evalWord w
       (Native.evalWord w (Native.evalWord w (Native.evalWord w (Native.evalWord w v)))))) := by
-  simp only [evalWord_powL_succ, evalWord_powL_zero]
+  simp only [CertificateChecks.KernelKDenseP.Q7.evalWord_powL_succ, CertificateChecks.KernelKDenseP.Q7.evalWord_powL_zero]
 
 theorem qAt_rels {v : Native.DVec} (h : qAt v = true) :
     [qZ, qF, qA, qX, qT].all (fun w => w.all fun g => g.validB) = true ∧
@@ -62,7 +50,7 @@ theorem qAt_rels {v : Native.DVec} (h : qAt v = true) :
     (Native.evalWord (qA ++ qX ++ qA) v).eqv (Native.evalWord qX v) = true := by
   simp only [qAt, qChecksAt, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hv, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
-  simp only [evalWord_append', evalWord_nil', evalWord_powL_two, evalWord_powL_four,
+  simp only [CertificateChecks.KernelKDenseP.Q7.evalWord_append', CertificateChecks.KernelKDenseP.Q7.evalWord_nil', evalWord_powL_two, evalWord_powL_four,
     evalWord_powL_five, evalWord_powL_seven]
   exact ⟨hv, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
 
@@ -76,9 +64,6 @@ theorem qAt_rels {v : Native.DVec} (h : qAt v = true) :
 
 theorem gw_qT : gw qT = tG := rfl
 
-private theorem gw_powL' (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (wordLin_powL k w)
-
 private theorem all_powL {w : List Native.Gen} (h : (w.all fun g => g.validB) = true) (k : ℕ) :
     ((powL k w).all fun g => g.validB) = true := by
   rw [List.all_eq_true] at h ⊢
@@ -91,14 +76,14 @@ private theorem all_powL {w : List Native.Gen} (h : (w.all fun g => g.validB) = 
 
 private theorem valid_of_mem {w : List Native.Gen} (hw : w ∈ [qZ, qF, qA, qX, qT]) :
     (w.all fun g => g.validB) = true :=
-  List.all_eq_true.1 (qAt_rels (Certificates.certificate17487).1).1 w hw
+  List.all_eq_true.1 (qAt_rels (CertificateChecks.KernelKDenseP.Q7.c17487).1).1 w hw
 
 private theorem gw_eq_of_rel {w₁ w₂ : List Native.Gen} (hv₁ : (w₁.all fun g => g.validB) = true)
     (hv₂ : (w₂.all fun g => g.validB) = true)
     (h : ∀ v : Native.DVec, qAt v = true →
       (Native.evalWord w₁ v).eqv (Native.evalWord w₂ v) = true) :
     gw w₁ = gw w₂ := by
-  obtain ⟨ha, hb, hw, -⟩ := (Certificates.certificate17487)
+  obtain ⟨ha, hb, hw, -⟩ := (CertificateChecks.KernelKDenseP.Q7.c17487)
   apply agree_sound
   simp only [agree, hv₁, hv₂, h _ ha, h _ hb, h _ hw, Bool.and_self]
 
@@ -114,15 +99,11 @@ private theorem vApp {w₁ w₂ : List Native.Gen} (h₁ : (w₁.all fun g => g.
 
 theorem qZG_pow_seven : qZG ^ 7 = 1 := by
   have e := gw_eq_of_rel (w₂ := []) (all_powL vZ 7) rfl fun v hv => (qAt_rels hv).2.1
-  rwa [gw_powL', gw_nil] at e
+  rwa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_nil] at e
 
 theorem qFG_pow_five : qFG ^ 5 = 1 := by
   have e := gw_eq_of_rel (w₂ := []) (all_powL vF 5) rfl fun v hv => (qAt_rels hv).2.2.1
-  rwa [gw_powL', gw_nil] at e
-
-theorem tG_mul_tG : tG * tG = 1 := by
-  have e := gw_eq_of_rel (w₂ := []) (vApp vT vT) rfl fun v hv => (qAt_rels hv).2.2.2.1
-  rwa [gw_append, gw_nil, gw_qT] at e
+  rwa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_nil] at e
 
 theorem qZG_comm_qFG : qZG * qFG = qFG * qZG := by
   have e := gw_eq_of_rel (vApp vZ vF) (vApp vF vZ) fun v hv => (qAt_rels hv).2.2.2.2.1
@@ -152,12 +133,12 @@ theorem qXG_mem_cent : qXG ∈ Subgroup.centralizer ({qZG} : Set Gmat) := by
 
 theorem qAG_pow_four : qAG ^ 4 = tG := by
   have e := gw_eq_of_rel (all_powL vA 4) vT fun v hv => (qAt_rels hv).2.2.2.2.2.2.2.2.2.1
-  rwa [gw_powL', gw_qT] at e
+  rwa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_qT] at e
 
 theorem qXG_sq : qXG ^ 2 = tG := by
   have e := gw_eq_of_rel (all_powL vX 2) vT fun v hv =>
     (qAt_rels hv).2.2.2.2.2.2.2.2.2.2.1
-  rwa [gw_powL', gw_qT] at e
+  rwa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_qT] at e
 
 theorem qAG_mul_qXG_mul_qAG : qAG * (qXG * qAG) = qXG := by
   have e := gw_eq_of_rel (vApp (vApp vA vX) vA) vX fun v hv =>
@@ -171,22 +152,22 @@ theorem qXG_conj_qAG : qXG * qAG * qXG⁻¹ = qAG⁻¹ := by
   rw [h, mul_inv_cancel_right]
 
 theorem tG_ne_one : tG ≠ 1 :=
-  gw_qT ▸ gw_ne_one_of_moveCheck (Certificates.certificate17487).2.2.2.2.2
+  gw_qT ▸ gw_ne_one_of_moveCheck (CertificateChecks.KernelKDenseP.Q7.c17487).2.2.2.2.2
 
 theorem orderOf_qZG : orderOf qZG = 7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact orderOf_eq_prime qZG_pow_seven
-    (gw_ne_one_of_moveCheck (Certificates.certificate17487).2.2.2.1)
+    (gw_ne_one_of_moveCheck (CertificateChecks.KernelKDenseP.Q7.c17487).2.2.2.1)
 
 theorem orderOf_qFG : orderOf qFG = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   exact orderOf_eq_prime qFG_pow_five
-    (gw_ne_one_of_moveCheck (Certificates.certificate17487).2.2.2.2.1)
+    (gw_ne_one_of_moveCheck (CertificateChecks.KernelKDenseP.Q7.c17487).2.2.2.2.1)
 
 theorem orderOf_qAG : orderOf qAG = 8 := by
   have h := orderOf_eq_prime_pow (p := 2) (n := 2) (x := qAG)
     (by rw [show 2 ^ 2 = 4 by norm_num, qAG_pow_four]; exact tG_ne_one)
-    (by rw [show 2 ^ (2 + 1) = 4 * 2 by norm_num, pow_mul, qAG_pow_four, sq, tG_mul_tG])
+    (by rw [show 2 ^ (2 + 1) = 4 * 2 by norm_num, pow_mul, qAG_pow_four, sq, CFSG.AGLEmbedding.Norton.MON5_7.tG_sq])
   simpa using h
 
 theorem exists_quat_le_cent_qZG : ∃ S : Subgroup Gmat,

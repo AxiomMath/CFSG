@@ -21,10 +21,6 @@ theorem le_rigidProduct {b : G} {J : Subgroup G} (hJ : IsRigidRankOneComp b J) :
   le_sSup hJ
 
 omit [Finite G] in
-theorem rigidProduct_le_centralizer (b : G) : rigidProduct b ≤ centralizer ({b} : Set G) :=
-  sSup_le fun _ hJ => (rr_pcomp hJ).1
-
-omit [Finite G] in
 theorem bar_mono {u : G} {X X' : Subgroup G} (h : X ≤ X') : bar u X ≤ bar u X' :=
   Subgroup.map_mono fun _ hx => h hx
 
@@ -38,7 +34,7 @@ theorem rigidProduct_subgroupOf (b : G) :
   apply le_antisymm
   · have h1 : rigidProduct b ≤ (sSup 𝒮).map Y.subtype := by
       refine sSup_le fun J hJ => ?_
-      have hJY : J ≤ Y := (rr_pcomp hJ).1
+      have hJY : J ≤ Y := (IVK.Lifted.rigid_isPCompIn hJ).1
       have : J = (J.subgroupOf Y).map Y.subtype := (Subgroup.map_subgroupOf_eq_of_le hJY).symm
       rw [this]
       exact Subgroup.map_mono (le_sSup ⟨J, hJ, rfl⟩)
@@ -58,19 +54,8 @@ theorem rigidProduct_isSubnormal (b : G) :
   rw [hcl]
   refine (CFSG.GroupTheory.subnormal_subgroups_generated_join 𝒮 ?_).1
   rintro _ ⟨J, hJ, rfl⟩
-  obtain ⟨_, _, hsub, _⟩ := (rr_pcomp hJ).2
+  obtain ⟨_, _, hsub, _⟩ := (IVK.Lifted.rigid_isPCompIn hJ).2
   exact hsub
-
-theorem barMk_eq_one_of_mem_pPrimeCoreOf {Y' K' : Subgroup G} (hK'Y : K' ≤ Y')
-    (hsub : (K'.subgroupOf Y').IsSubnormal) {k : G} (hk : k ∈ pPrimeCoreOf 2 K') (hkY : k ∈ Y') :
-    barMk ↥Y' ⟨k, hkY⟩ = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [pPrimeCoreOf_eq_map_subgroupOf hK'Y] at hk
-  obtain ⟨z, hz, hzk⟩ := hk
-  have h1 : z ∈ pPrimeCore 2 ↥Y' := pPrimeCoreOf_le_of_subnormal 2 hsub hz
-  have h2 : z = ⟨k, hkY⟩ := Subtype.ext hzk
-  rw [← h2]
-  exact (QuotientGroup.eq_one_iff _).mpr h1
 
 theorem exists_pump (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G) {a b : G} {K : Subgroup G}
     (hK : IsRigidRankOneComp a K) (hb : orderOf b = 2) (hab : b ∈ centralizer ({a} : Set G))

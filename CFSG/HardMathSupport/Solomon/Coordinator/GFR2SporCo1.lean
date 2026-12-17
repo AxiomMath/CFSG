@@ -78,15 +78,10 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Co1.Module.Co2Stab
@@ -107,11 +102,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -143,13 +133,33 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.SporSch.Co1.Full2135Base
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Data.CFSGNative.H13.J4Data
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Certificates.Kernel.Co1Pump.Facts
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -162,159 +172,6 @@ namespace Co1Spor
 section Prime
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem isComponentOf_map_conj_crit {C K : Subgroup G} (hK : IsComponentOf K C) {c : G}
-    (hc : c ∈ C) : IsComponentOf (K.map (MulAut.conj c).toMonoidHom) C := by
-  have hC : C.map (MulAut.conj c).toMonoidHom = C := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact C.mul_mem (C.mul_mem hc hy) (C.inv_mem hc)
-    · intro hx
-      refine ⟨c⁻¹ * x * c, C.mul_mem (C.mul_mem (C.inv_mem hc) hx) hc, ?_⟩
-      simp [mul_assoc]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← hC]
-    exact Subgroup.map_mono hK.1
-  · have := hK.2.1.map (MulAut.conj c).toMonoidHom
-    rwa [hC] at this
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (K.equivMapOfInjective _ (MulAut.conj c).injective).symm hK.2.2
-
-private theorem mul_comm_of_components_ne_crit {C K L : Subgroup G} (hK : IsComponentOf K C)
-    (hL : IsComponentOf L C) (hne : K ≠ L) {a b : G} (ha : a ∈ K) (hb : b ∈ L) :
-    a * b = b * a := by
-  have hcomp : ∀ {X : Subgroup G}, IsComponentOf X C → IsComponentOf (X.subgroupOf C) ⊤ := by
-    intro X hX
-    refine ⟨le_top, ?_, CFSG.Open.IsQuasisimple.of_mulEquiv
-      (Subgroup.subgroupOfEquivOfLe hX.1) hX.2.2⟩
-    have h1 := hX.2.1.comap C.subtype
-    rwa [show C.comap C.subtype = ⊤ from Subgroup.subgroupOf_self C] at h1
-  have hne' : K.subgroupOf C ≠ L.subgroupOf C := by
-    intro h
-    apply hne
-    have h' := Subgroup.subgroupOf_inj.mp h
-    rwa [inf_eq_left.mpr hK.1, inf_eq_left.mpr hL.1] at h'
-  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ (hcomp hK) (hcomp hL)
-    hne'
-  have hmem := Subgroup.commutator_mem_commutator
-    (show (⟨a, hK.1 ha⟩ : ↥C) ∈ K.subgroupOf C from ha)
-    (show (⟨b, hL.1 hb⟩ : ↥C) ∈ L.subgroupOf C from hb)
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  exact congrArg Subtype.val hmem
-
-omit [Finite G] in
-private theorem dvd_of_pow_mem_normalizer_crit {K : Subgroup G} {v : G} {p : ℕ} (hp : p.Prime)
-    (hvp : orderOf v = p) (hv : v ∉ Subgroup.normalizer (K : Set G)) {k : ℕ}
-    (hk : v ^ k ∈ Subgroup.normalizer (K : Set G)) : p ∣ k := by
-  by_contra hpk
-  apply hv
-  have hcop : Nat.Coprime k (orderOf v) := by
-    rw [hvp]
-    exact ((Nat.Prime.coprime_iff_not_dvd hp).2 hpk).symm
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm]
-  exact Subgroup.pow_mem _ hk m
-
-omit [Finite G] in
-private theorem mem_map_conj_iff_crit (K : Subgroup G) (c x : G) :
-    x ∈ K.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite G] in
-private theorem cube_of_map_crit {K : Subgroup G} (φ : G ≃* G)
-    (hZ3 : ∀ z : G, z ∈ K → (∀ k ∈ K, k * z = z * k) → z ^ 3 = 1) :
-    ∀ z : G, z ∈ K.map φ.toMonoidHom → (∀ k ∈ K.map φ.toMonoidHom, k * z = z * k) →
-      z ^ 3 = 1 := by
-  intro z hz hc
-  obtain ⟨y, hy, rfl⟩ := hz
-  have h1 : y ^ 3 = 1 := hZ3 y hy fun k hk =>
-    φ.injective (by simpa using hc (φ k) ⟨k, hk, rfl⟩)
-  calc (φ.toMonoidHom y) ^ 3 = φ.toMonoidHom (y ^ 3) := (map_pow _ y 3).symm
-    _ = 1 := by rw [h1, map_one]
-
-private theorem false_of_not_normalizes_crit {C K : Subgroup G} (hK : IsComponentOf K C)
-    (hZ3 : ∀ z : G, z ∈ K → (∀ k ∈ K, k * z = z * k) → z ^ 3 = 1)
-    {u : G} (huK : u ∈ K) (hu5 : orderOf u = 5)
-    {v : G} (hv : v ∈ C) {p : ℕ} (hp : p.Prime) (hvp : orderOf v = p)
-    (hvN : v ∉ Subgroup.normalizer (K : Set G)) (h5p : ¬ 5 ^ p ∣ Nat.card C) : False := by
-  set Ki : ℕ → Subgroup G := fun i => K.map (MulAut.conj (v ^ i)).toMonoidHom with hKi_def
-  set ui : ℕ → G := fun i => v ^ i * u * (v ^ i)⁻¹
-  have hKi : ∀ i, IsComponentOf (Ki i) C := fun i =>
-    isComponentOf_map_conj_crit hK (C.pow_mem hv i)
-  have hui_eq : ∀ i, ui i = (MulAut.conj (v ^ i)).toMonoidHom u := fun i => rfl
-  have hmem : ∀ i, ui i ∈ Ki i := fun i => ⟨u, huK, (hui_eq i).symm⟩
-  have hord : ∀ i, orderOf (ui i) = 5 := by
-    intro i
-    rw [hui_eq i, orderOf_injective _ (MulAut.conj (v ^ i)).injective u, hu5]
-  have hne : ∀ i j : ℕ, i < p → j < p → Ki i = Ki j → i = j := by
-    intro i j hi hj hij
-    wlog hle : i ≤ j generalizing i j
-    · exact (this j i hj hi hij.symm (by omega)).symm
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
-    have hN : v ^ d ∈ Subgroup.normalizer (K : Set G) := by
-      rw [Subgroup.mem_normalizer_iff'']
-      intro h
-      have h1 := SetLike.ext_iff.1 hij (v ^ i * h * (v ^ i)⁻¹)
-      simp only [hKi_def] at h1
-      rw [mem_map_conj_iff_crit, mem_map_conj_iff_crit] at h1
-      have e1 : (v ^ i)⁻¹ * (v ^ i * h * (v ^ i)⁻¹) * v ^ i = h := by group
-      have e2 : (v ^ (i + d))⁻¹ * (v ^ i * h * (v ^ i)⁻¹) * v ^ (i + d) =
-          (v ^ d)⁻¹ * h * v ^ d := by
-        rw [pow_add]; group
-      rw [e1, e2] at h1
-      exact h1
-    have hd := dvd_of_pow_mem_normalizer_crit hp hvp hvN hN
-    have : d = 0 := Nat.eq_zero_of_dvd_of_lt hd (by omega)
-    omega
-  set H : Fin p → Subgroup G := fun i => Subgroup.zpowers (ui i) with hH_def
-  have hHle : ∀ i : Fin p, H i ≤ Ki i := fun i => (Subgroup.zpowers_le).2 (hmem i)
-  have hKne : ∀ i j : Fin p, i ≠ j → Ki i ≠ Ki j := fun i j hij h =>
-    hij (Fin.ext (hne i j i.2 j.2 h))
-  have hcommK : ∀ i j : Fin p, i ≠ j → ∀ x ∈ Ki i, ∀ y ∈ Ki j, x * y = y * x :=
-    fun i j hij x hx y hy => mul_comm_of_components_ne_crit (hKi i) (hKi j) (hKne i j hij) hx hy
-  have hcomm : Pairwise fun i j : Fin p => ∀ x y : G, x ∈ H i → y ∈ H j → Commute x y :=
-    fun i j hij x y hx hy => hcommK i j hij x (hHle i hx) y (hHle j hy)
-  have hind : iSupIndep H := by
-    rw [iSupIndep_def]
-    intro i
-    rw [Subgroup.disjoint_def]
-    intro x hxH hxS
-    have hxK : x ∈ Ki i := hHle i hxH
-    have hxcen : x ∈ Subgroup.centralizer (Ki i : Set G) := by
-      refine (iSup₂_le (fun j hj => ?_) :
-        (⨆ (j : Fin p) (_ : j ≠ i), H j) ≤ Subgroup.centralizer (Ki i : Set G)) hxS
-      intro y hy
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      exact hcommK i j (Ne.symm hj) k hk y (hHle j hy)
-    have hx3 : x ^ 3 = 1 :=
-      cube_of_map_crit (MulAut.conj (v ^ (i : ℕ))) hZ3 x hxK
-        (fun k hk => Subgroup.mem_centralizer_iff.1 hxcen k hk)
-    have hx5 : x ^ 5 = 1 := by
-      have := orderOf_dvd_of_mem_zpowers hxH
-      rw [hord i] at this
-      exact orderOf_dvd_iff_pow_eq_one.1 this
-    have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-    have h2 : orderOf x ∣ 5 := orderOf_dvd_of_pow_eq_one hx5
-    have h3 : orderOf x ∣ Nat.gcd 3 5 := Nat.dvd_gcd h1 h2
-    have h4 : orderOf x = 1 := Nat.dvd_one.1 (by simpa using h3)
-    exact orderOf_eq_one_iff.1 h4
-  have hcardH : ∀ i : Fin p, Nat.card (H i) = 5 := fun i => by
-    simp only [hH_def]
-    rw [Nat.card_zpowers, hord]
-  have hrange_le : (Subgroup.noncommPiCoprod hcomm).range ≤ C := by
-    rw [Subgroup.noncommPiCoprod_range]
-    exact iSup_le fun i => (hHle i).trans (hKi i).1
-  have hinj := Subgroup.injective_noncommPiCoprod_of_iSupIndep (hcomm := hcomm) hind
-  have hcard : Nat.card ((i : Fin p) → H i) = 5 ^ p := by
-    rw [Nat.card_pi]
-    simp [hcardH]
-  apply h5p
-  rw [← hcard, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-  exact Subgroup.card_dvd_of_le hrange_le
 
 private theorem data_of_hatSix_or_alt6_crit {X : Type*} [Group X] [Finite X]
     (h : IsHatSix X ∨ Nonempty (X ≃* alternatingGroup (Fin 6))) :
@@ -338,60 +195,12 @@ private theorem data_of_hatSix_or_alt6_crit {X : Type*} [Group X] [Finite X]
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz y]
       rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hz'
       exact Subgroup.mem_bot.2 (e.injective (by rw [hz', map_one]))
-    refine ⟨by rw [Nat.card_congr e.toEquiv, card_A6]; norm_num, ?_, ?_⟩
+    refine ⟨by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num, ?_, ?_⟩
     · intro z hz
       rw [hcen, Subgroup.mem_bot] at hz
       rw [hz, one_pow]
     · exact ⟨(QuotientGroup.quotientMulEquivOfEq hcen).trans
         (QuotientGroup.quotientBot.trans e)⟩
-
-private theorem mulAut_alt6_eq_one_crit {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
-    {β : MulAut (alternatingGroup (Fin 6))} (hβ : β ^ p = 1) : β = 1 := by
-  have hdvd : orderOf β ∣ p := orderOf_dvd_of_pow_eq_one hβ
-  rcases (Nat.dvd_prime hp).1 hdvd with h1 | h1
-  · exact orderOf_eq_one_iff.1 h1
-  · exfalso
-    have : Finite (MulAut (alternatingGroup (Fin 6))) :=
-      Finite.of_injective
-        (fun f : MulAut (alternatingGroup (Fin 6)) =>
-          (f : alternatingGroup (Fin 6) → alternatingGroup (Fin 6))) DFunLike.coe_injective
-    have hpA : p ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := h1 ▸ orderOf_dvd_natCard β
-    have hcen : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-      alternatingGroup.center_eq_bot (by simp)
-    have hinj : Function.Injective
-        (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) := by
-      intro a b hab
-      have hc : a⁻¹ * b ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-        rw [Subgroup.mem_center_iff]
-        intro g
-        have h1 := congrArg (fun φ : MulAut (alternatingGroup (Fin 6)) => φ g) hab
-        simp only [MulAut.conj_apply] at h1
-        calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-          _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-          _ = a⁻¹ * b * g := by group
-      rw [hcen, Subgroup.mem_bot, inv_mul_eq_one] at hc
-      exact hc
-    have h360 : 360 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
-      have := Subgroup.card_dvd_of_injective _ hinj
-      rwa [card_A6] at this
-    have hle :=
-      CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.automorphism_card_le
-    obtain ⟨k, hk⟩ := h360
-    have hpos := Nat.card_pos (α := MulAut (alternatingGroup (Fin 6)))
-    have h4320 : p ∣ 4320 := by
-      have hk4 : k ≤ 4 := by omega
-      have hk0 : 0 < k := by omega
-      refine hpA.trans ?_
-      rw [hk]
-      interval_cases k <;> norm_num
-    have hc : Nat.Coprime p 4320 := by
-      have h2 : Nat.Coprime p 2 := (Nat.coprime_primes hp Nat.prime_two).2 (by omega)
-      have h3 : Nat.Coprime p 3 := (Nat.coprime_primes hp Nat.prime_three).2 (by omega)
-      have h5 : Nat.Coprime p 5 := (Nat.coprime_primes hp Nat.prime_five).2 (by omega)
-      have : (4320 : ℕ) = 2 ^ 5 * 3 ^ 3 * 5 := by norm_num
-      rw [this]
-      exact ((h2.pow_right 5).mul_right (h3.pow_right 3)).mul_right h5
-    exact hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hc h4320)
 
 private noncomputable def autCenterQuotCrit (K : Type*) [Group K] :
     MulAut K →* MulAut (K ⧸ Subgroup.center K) where
@@ -437,35 +246,6 @@ private theorem eq_one_of_autCenterQuot_eq_one_crit {X : Type*} [Group X]
   have h1 : x⁻¹ * α x = 1 := congrArg Subtype.val hx
   rw [MulAut.one_apply]
   exact (inv_mul_eq_one.1 h1).symm
-
-omit [Finite G] in
-private theorem le_centralizer_of_normalizes_crit {K : Subgroup G} (hperf : commutator ↥K = ⊤)
-    (e : (↥K ⧸ Subgroup.center ↥K) ≃* alternatingGroup (Fin 6)) {v : G} {p : ℕ}
-    (hp : p.Prime) (hp7 : 7 ≤ p) (hvp : orderOf v = p)
-    (hvN : v ∈ Subgroup.normalizer (K : Set G)) : K ≤ Subgroup.centralizer ({v} : Set G) := by
-  set α : MulAut ↥K := K.normalizerMonoidHom ⟨v, hvN⟩ with hα
-  have hαp : α ^ p = 1 := by
-    rw [hα, ← map_pow]
-    have : (⟨v, hvN⟩ : Subgroup.normalizer (K : Set G)) ^ p = 1 := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_pow, OneMemClass.coe_one]
-      rw [← hvp]
-      exact pow_orderOf_eq_one v
-    rw [this, map_one]
-  have hβ : (MulAut.congr e (autCenterQuotCrit ↥K α)) ^ p = 1 := by
-    rw [← map_pow, ← map_pow, hαp, map_one, map_one]
-  have h1 := mulAut_alt6_eq_one_crit hp hp7 hβ
-  have h2 : autCenterQuotCrit ↥K α = 1 :=
-    (MulAut.congr e).injective (h1.trans (map_one (MulAut.congr e)).symm)
-  have h3 : α = 1 := eq_one_of_autCenterQuot_eq_one_crit hperf α h2
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  rw [Set.mem_singleton_iff] at hh
-  subst hh
-  have h4 := congrArg (fun γ : MulAut ↥K => (γ ⟨x, hx⟩ : G)) h3
-  simp only [hα, Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply] at h4
-  exact mul_inv_eq_iff_eq_mul.1 h4
 
 theorem false_of_component_of_prime_elem_card {C K : Subgroup G} (hK : IsComponentOf K C)
     (h : IsHatSix ↥K) {v : G} (hv : v ∈ C) {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
@@ -514,17 +294,6 @@ noncomputable instance (A : Matrix (Fin 24) (Fin 24) (ZMod 2)) : DecidablePred (
 
 section Burnside
 
-theorem fixedPoints_zpowers_eq {R S : Type*} [Group R] [MulAction R S] (r : R) :
-    MulAction.fixedPoints (Subgroup.zpowers r) S = MulAction.fixedBy S r := by
-  ext x
-  simp only [MulAction.mem_fixedPoints, MulAction.mem_fixedBy]
-  constructor
-  · intro h
-    exact h ⟨r, Subgroup.mem_zpowers r⟩
-  · intro h ⟨g, hg⟩
-    have hr : r ∈ MulAction.stabilizer R x := MulAction.mem_stabilizer_iff.2 h
-    exact MulAction.mem_stabilizer_iff.1 ((Subgroup.zpowers_le.2 hr) hg)
-
 theorem exists_one_ne_fix_all {R S : Type*} [Group R] [MulAction R S] [Finite S]
     (hR : Nat.card R = 25) (hS : Nat.card S = 64)
     (hdiv : ∀ r : R, r ≠ 1 → Nat.card (MulAction.fixedBy S r) ∣ 64) :
@@ -552,7 +321,7 @@ theorem exists_one_ne_fix_all {R S : Type*} [Group R] [MulAction R S] [Finite S]
       obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_five).1 (show orderOf r ∣ 5 ^ 2 from h1)
       exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk'])
     have hmod := hp.card_modEq_card_fixedPoints S
-    rw [fixedPoints_zpowers_eq, hS] at hmod
+    rw [FiveTransitive.CentralizingSingletonFixed.fixed_zpowers, hS] at hmod
     obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
       (show Nat.card (MulAction.fixedBy S r) ∣ 2 ^ 6 from hd)
     rw [hk'] at hmod hne ⊢
@@ -723,16 +492,6 @@ end XSide
 
 section Conj
 
-theorem unit_mulVec_inv (c : GL24) (v : Vec24) :
-    (c : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
-      ((c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-
-theorem unit_inv_mulVec (c : GL24) (v : Vec24) :
-    ((c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
-      (c : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
 theorem conj_mulVec (c g : GL24) (v : Vec24) :
     ((c * g * c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
         ((c : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v) =
@@ -749,12 +508,12 @@ noncomputable def conjEquiv (c g : GL24) :
   invFun w := ⟨((c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ w.1, by
     rw [mem_fixAdd]
     have h := conj_mulVec c g (((c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ w.1)
-    rw [unit_mulVec_inv, mem_fixAdd.1 w.2] at h
+    rw [CertificateChecks.KernelSporSch.Co1Full2135.inv_right, mem_fixAdd.1 w.2] at h
     have h2 := congrArg (fun x => ((c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ x) h
-    simp only [unit_inv_mulVec] at h2
+    simp only [CertificateChecks.KernelSporSch.Co1Full2135.inv_left] at h2
     exact h2.symm⟩
-  left_inv v := Subtype.ext (unit_inv_mulVec c v.1)
-  right_inv w := Subtype.ext (unit_mulVec_inv c w.1)
+  left_inv v := Subtype.ext (CertificateChecks.KernelSporSch.Co1Full2135.inv_left c v.1)
+  right_inv w := Subtype.ext (CertificateChecks.KernelSporSch.Co1Full2135.inv_right c w.1)
 
 theorem card_fixAdd_conj (c g : GL24) :
     Nat.card (fixAdd ((c * g * c⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2))) =
@@ -779,9 +538,9 @@ theorem card_Xf_filter_conj {c : GL24} (hc : c ∈ GA) (g : GL24) :
     simp only [Finset.mem_filter, Finset.mem_coe, mem_Xf_iff] at hv ⊢
     exact ⟨mulVec_mem_certX hc hv.1, ((conjEquiv c g) ⟨v, hv.2⟩).2⟩
   · intro w _
-    exact unit_mulVec_inv c w
+    exact CertificateChecks.KernelSporSch.Co1Full2135.inv_right c w
   · intro v _
-    exact unit_inv_mulVec c v
+    exact CertificateChecks.KernelSporSch.Co1Full2135.inv_left c v
 
 end XConj
 
@@ -822,7 +581,7 @@ theorem a0_data
      54 < (Xf.filter (· ∈ fixAdd (rowsMatrix 24 (Timmesfeld.Co1Five.a0Row
       (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F.gRows) k)))).card) := by
   rw [card_fixAdd_eq, card_Xf_filter_eq_ncard]
-  exact Certificates.certificate36909.2.2.2.1 k hk hk0
+  exact CertificateChecks.KernelCo1Pump.facts36909.2.2.2.1 k hk hk0
 
 theorem order_five_data
     (hG : GOK) (r : ↥GA) (hr : orderOf r = 5) :
@@ -961,8 +720,7 @@ end ThreeC
 
 section Elts
 
-open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T
-  (eltG aGA aGens_rep mrep_eltR wG wordL_rep)
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T (eltG aGA aGens_rep mrep_eltR wG)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.Native (aGens)
 
 theorem sum_map_const_eq (p : ℕ) (l : List (List ℕ)) : (l.map (fun _ => p)).sum = l.length * p := by
@@ -995,13 +753,13 @@ end Elts
 
 section ThreeCConcrete
 
-open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T (wG wordL_rep)
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T (wG)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F (GOK μG μG_injective rows_eq_of_mrep)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.Native (lRows lInvs)
 
 theorem no25_eC
     (hG : GOK) : ¬ 25 ∣ Nat.card (Subgroup.centralizer ({eE 324} : Set ↥GA)) := by
-  obtain ⟨hW, hXW, hB⟩ := Certificates.certificate36909.2.2.1
+  obtain ⟨hW, hXW, hB⟩ := CertificateChecks.KernelCo1Pump.facts36909.2.2.1
   rw [← eE_324] at hW hXW hB
   refine no25_of_data hG (eE 324) (by rw [card_fixAdd_eq]; exact hW)
     (by rw [card_Xf_filter_eq_ncard]; exact hXW) fun x hx hxW => ?_
@@ -1012,7 +770,7 @@ theorem pair_data :
     ∃ u₁ u₂ : ↥GA, u₁ * eE 324 = eE 324 * u₁ ∧ u₂ * eE 324 = eE 324 * u₂ ∧ orderOf u₁ = 5 ∧
       orderOf u₂ = 5 ∧ 1080 < Nat.card (Subgroup.closure ({u₁, u₂} : Set ↥GA)) := by
   rw [eE_324]
-  exact Certificates.certificate36909.2.2.2.2
+  exact CertificateChecks.KernelCo1Pump.facts36909.2.2.2.2
 
 end ThreeCConcrete
 
@@ -1040,33 +798,13 @@ theorem false_of_kill {G : Type*} [Group G] [Finite G] {C K : Subgroup G}
       · exact ho₁
       · exact ho₂
 
-theorem map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (s : G) :
-    (Subgroup.centralizer ({s} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e s} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hy
-    have := congrArg e hy
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-  · intro hy
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
-theorem card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (s : G) :
-    Nat.card (Subgroup.centralizer ({e s} : Set H)) =
-      Nat.card (Subgroup.centralizer ({s} : Set G)) := by
-  rw [← map_centralizer_mulEquiv e s, Subgroup.card_map_of_injective e.injective]
-
 theorem kill_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {C : Subgroup G}
     (h : PrimeKill C ∨ FiveKill C) :
     PrimeKill (C.map e.toMonoidHom) ∨ FiveKill (C.map e.toMonoidHom) := by
   rcases h with ⟨v, p, hv, hp, hp7, hvp, h5p, h1080⟩ | ⟨h25, u₁, u₂, hu₁, hu₂, ho₁, ho₂, hbig⟩
   · refine Or.inl ⟨e v, p, ⟨v, hv, rfl⟩, hp, hp7, by rw [MulEquiv.orderOf_eq]; exact hvp, ?_, ?_⟩
     · rwa [Subgroup.card_map_of_injective e.injective]
-    · rwa [card_centralizer_mulEquiv]
+    · rwa [card_centralizer_equiv]
   · refine Or.inr ⟨?_, e u₁, e u₂, ⟨u₁, hu₁, rfl⟩, ⟨u₂, hu₂, rfl⟩,
       by rw [MulEquiv.orderOf_eq]; exact ho₁, by rw [MulEquiv.orderOf_eq]; exact ho₂, ?_⟩
     · rwa [Subgroup.card_map_of_injective e.injective]
@@ -1082,7 +820,7 @@ theorem primeKill_of_conj {G : Type*} [Group G] {C : Subgroup G} {v h s : G} {p 
     (hj : h * v = s * h) (hN : Nat.card (Subgroup.centralizer ({s} : Set G)) = N)
     (hN1080 : ¬ 1080 ∣ N) : PrimeKill C := by
   refine ⟨v, p, hv, hp, hp7, hvp, h5p, ?_⟩
-  have h1 := card_centralizer_mulEquiv (MulAut.conj h : G ≃* G) v
+  have h1 := card_centralizer_equiv (MulAut.conj h : G ≃* G) v
   have h2 : (MulAut.conj h : G ≃* G) v = s := by
     rw [MulAut.conj_apply]
     exact mul_inv_eq_iff_eq_mul.2 hj
@@ -1099,7 +837,7 @@ theorem kill_of_conj {G : Type*} [Group G] {r s k : G} (hkr : k * r * k⁻¹ = s
   have h2 : (MulAut.conj k : G ≃* G) r = s := by
     rw [MulAut.conj_apply]
     exact hkr
-  rwa [map_centralizer_mulEquiv, h2] at h1
+  rwa [map_centralizer_singleton_eq, h2] at h1
 
 theorem kill_transport {S G : Type*} [Group S] [Group G] (ι : S ≃* G)
     (h : ∀ g : G, orderOf g = 3 → PrimeKill (Subgroup.centralizer ({g} : Set G)) ∨
@@ -1108,7 +846,7 @@ theorem kill_transport {S G : Type*} [Group S] [Group G] (ι : S ≃* G)
     PrimeKill (Subgroup.centralizer ({s} : Set S)) ∨
       FiveKill (Subgroup.centralizer ({s} : Set S)) := by
   have h2 := kill_of_mulEquiv ι.symm (h (ι s) (by rw [MulEquiv.orderOf_eq]; exact hs))
-  rwa [map_centralizer_mulEquiv, MulEquiv.symm_apply_apply] at h2
+  rwa [map_centralizer_singleton_eq, MulEquiv.symm_apply_apply] at h2
 
 end Kill
 
@@ -1161,7 +899,7 @@ theorem kill_cert :
     (∃ v c : ↥GA, v * eE 81 = eE 81 * v ∧ orderOf v = 7 ∧ c * v = Co1S.sE * c) ∧
     (∃ v c : ↥GA, v * Co1T.root 2 = Co1T.root 2 * v ∧ orderOf v = 7 ∧ c * v = Co1S.tE * c) := by
   rw [eE_243, eE_81, eE_324]
-  exact Certificates.certificate36909.2.1
+  exact CertificateChecks.KernelCo1Pump.facts36909.2.1
 
 theorem primeKill_A :
     PrimeKill (Subgroup.centralizer ({eE 243} : Set ↥GA)) := by
@@ -1184,7 +922,7 @@ theorem primeKill_D :
 
 theorem fiveKill_C :
     FiveKill (Subgroup.centralizer ({eE 324} : Set ↥GA)) := by
-  refine ⟨no25_eC Certificates.certificate13670, ?_⟩
+  refine ⟨no25_eC CertificateChecks.KernelCo1FiveK.globalOK_eq_true, ?_⟩
   obtain ⟨u₁, u₂, hc1, hc2, ho1, ho2, hbig⟩ := pair_data
   exact ⟨u₁, u₂, Subgroup.mem_centralizer_singleton_iff.2 hc1,
     Subgroup.mem_centralizer_singleton_iff.2 hc2, ho1, ho2, hbig⟩
@@ -1215,7 +953,7 @@ theorem fus_cert :
     ∀ k < 729, k ≠ 0 → ∃ h r : ↥GA, (r = eE 243 ∨ r = eE 81 ∨ r = eE 324) ∧
       h * r * h⁻¹ = eE k := by
   rw [eE_243, eE_81, eE_324]
-  exact Certificates.certificate36909.1
+  exact CertificateChecks.KernelCo1Pump.facts36909.1
 
 theorem exists_rep_E {t : ↥GA} (hE : t ∈ Co1T.eSplit.T)
     (hto : orderOf t = 3) :
@@ -1272,9 +1010,9 @@ theorem exists_rep {s : ↥GA}
     (hs : orderOf s = 3) :
     ∃ k r : ↥GA, (r = eE 243 ∨ r = eE 81 ∨ r = eE 324 ∨ r = Co1T.root 2) ∧ k * r * k⁻¹ = s := by
   have : Finite ↥GA := Co1T.finite_GA
-  obtain ⟨g, -, hg⟩ := @Co3T.exists_conj_mem_of_full ↥GA (Subgroup.toGroup GA) 3
+  obtain ⟨g, -, hg⟩ := @RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card ↥GA (Subgroup.toGroup GA) 3
     ⟨Nat.prime_three⟩ ⊤ Co1T.Qg inferInstance le_top
-    (by rw [Co1T.card_Qg, Co1T.factorization_card_GA]) s (Subgroup.mem_top s) hs
+    (by rw [CertificateChecks.KernelCo1ThreeK.card_QgK, Co1T.factorization_card_GA]) s (Subgroup.mem_top s) hs
   obtain ⟨t, htdef⟩ : ∃ t : ↥GA, t = g⁻¹ * s * g := ⟨_, rfl⟩
   rw [← htdef] at hg
   have hto : orderOf t = 3 := by

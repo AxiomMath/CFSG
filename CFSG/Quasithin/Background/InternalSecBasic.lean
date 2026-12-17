@@ -12,9 +12,6 @@ section Basic
 
 variable {V : Type} [CommGroup V]
 
-theorem mem_stabSub_top (g : MulAut V) : g ∈ stabSub (⊤ : Subgroup V) :=
-  fun _ => iff_of_true trivial trivial
-
 theorem le_stabSub_top (X : Subgroup (MulAut V)) : X ≤ stabSub (⊤ : Subgroup V) :=
   fun g _ => mem_stabSub_top g
 
@@ -42,11 +39,11 @@ theorem inf_centSec_eq_bot_of_pCoreOf [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     constructor
     · intro hx
       exact ⟨K.mul_mem (K.mul_mem hg hx.1) (K.inv_mem hg),
-        SecHyp.conj_mem_centSec ⟨mem_stabSub_top g, hK hg⟩ hx.2⟩
+        L2Block.SecHypS.conj_mem_centSec ⟨mem_stabSub_top g, hK hg⟩ hx.2⟩
     · intro hx
       have h1 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ ∈ N :=
         ⟨K.mul_mem (K.mul_mem (K.inv_mem hg) hx.1) (K.inv_mem (K.inv_mem hg)),
-          SecHyp.conj_mem_centSec ⟨mem_stabSub_top g⁻¹, hK (K.inv_mem hg)⟩ hx.2⟩
+          L2Block.SecHypS.conj_mem_centSec ⟨mem_stabSub_top g⁻¹, hK (K.inv_mem hg)⟩ hx.2⟩
       simpa [mul_assoc] using h1
   have hp : IsPGroup 2 ↥N := fun g => ⟨1, Subtype.ext (by simpa using hsq g g.2)⟩
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNK hnorm hp

@@ -6,6 +6,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Group
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -17,20 +19,6 @@ open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysi
 section Elem
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem isElemAbelian_map (f : G →* H) {E : Subgroup G}
-    (h : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map h _
-
-theorem isElemAbelian_comap {f : G →* H} (hf : Function.Injective f) {E : Subgroup H}
-    (h : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.comap f) :=
-  CFSG.Open.IsElemAbelian.comap h hf
-
-theorem card_comap_of_le_range {f : G →* H} (hf : Function.Injective f) {E : Subgroup H}
-    (hE : E ≤ f.range) : Nat.card (E.comap f) = Nat.card E := by
-  have h := Subgroup.card_map_of_injective hf (K := E.comap f)
-  rw [Subgroup.map_comap_eq, inf_eq_right.2 hE] at h
-  exact h.symm
 
 end Elem
 
@@ -134,10 +122,10 @@ theorem typeII_commutator (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {y 
       obtain ⟨B', hB', hBB'⟩ := hEg hB
       rwa [← blockHom_injective hBB']
     have hcard : Nat.card E2 = Nat.card E := by
-      rw [hE2, card_comap_of_le_range blockHom_injective
+      rw [hE2, card_comap_eq_of_le_range blockHom_injective
         (hEg.trans (Subgroup.map_le_range _ _)), Subgroup.card_map_of_injective hcg_inj]
     have hea : CFSG.Open.IsElemAbelian 3 E2 :=
-      isElemAbelian_comap blockHom_injective (isElemAbelian_map cg hEa)
+      LocalAnalysis.RankThreeTheoremC.GL83P3L34Aux.isElemAbelian_comap_of_injective blockHom_injective (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map cg hEa)
     have := card_le_three_of_elemAbelian_sl2 (PiField.three_ne_zero hK hq) hea (fun B hB => by
       rw [← Matrix.GeneralLinearGroup.val_det_apply, hdet B (hE2le hB)]
       rfl)

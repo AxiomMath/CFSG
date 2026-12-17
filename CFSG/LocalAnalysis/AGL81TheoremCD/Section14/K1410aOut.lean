@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactAutAlt
 import CFSG.Adapters.StatedClassicalOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
@@ -186,20 +188,15 @@ private theorem not_dvd_three_pow_five_mulAut_alt {n : ℕ}
     ¬ 3 ^ 5 ∣ Nat.card (MulAut (alternatingGroup (Fin n))) := by
   rintro hdvd
   rcases hn with rfl | rfl | rfl
-  · rw [CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_eq_factorial
+  · rw [OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup
       5 (by norm_num) (by norm_num)] at hdvd
     norm_num [Nat.factorial] at hdvd
   · have hdiv :=
       CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_six_dvd_two_mul
     exact (by norm_num : ¬ 3 ^ 5 ∣ 2 * Nat.factorial 6) (hdvd.trans hdiv)
-  · rw [CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_eq_factorial
+  · rw [OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup
       8 (by norm_num) (by norm_num)] at hdvd
     norm_num [Nat.factorial] at hdvd
-
-private theorem card_psl_two_seven {S : Type} [Group S]
-    (h : CFSG.Open.StatedClassicalModel S .PSL 2 7 1) : Nat.card S = 168 := by
-  rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (by norm_num) h]
-  norm_num
 
 theorem false_of_le_mulAut_small {S : Type} [Group S] [Finite S]
     (hS : (∃ n : ℕ, (n = 5 ∨ n = 6 ∨ n = 8) ∧
@@ -240,13 +237,13 @@ theorem false_of_le_mulAut_small {S : Type} [Group S] [Finite S]
     rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
     · simp only at hd1
       subst hd1
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hq' : q.p ^ q.exponent = 7 := by
         rw [← TauCeti.PrimePower.card_def]
         exact hq
       obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
       rw [hp7, he1] at hm
-      have hcardS : Nat.card S = 168 := card_psl_two_seven hm
+      have hcardS : Nat.card S = 168 := StatedAPI.card_of_statedClassicalModel_psl_two_seven hm
       rw [hcardS] at hdvdS
       exact (by norm_num : ¬ 3 ^ 5 ∣ 168) hdvdS
     · simp only at hd1

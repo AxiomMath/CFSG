@@ -16,7 +16,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -44,7 +44,7 @@ include hker hθ hK hf
 theorem layerCentralizer_eq_uLeviL (hk : 2 ≤ k) {Y : Subgroup G} (hWY : uLeviW θ ≤ Y)
     (hLY : uLeviL θ ≤ A ⊓ centralizer (Y : Set G)) :
     AS76b.layerCentralizer A Y = uLeviL θ := by
-  have h := unitaryFieldData_of_card hK (by omega)
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK (by omega)
   obtain ⟨ζ, hζ, hζ1⟩ := exists_norm_one_ne_one hK
   have hcommW : ∀ m ∈ A ⊓ centralizer (Y : Set G), ∀ hm : m ∈ A, ∀ w ∈ uBarW K k f,
       θ ⟨m, hm⟩ * w = w * θ ⟨m, hm⟩ := by
@@ -78,10 +78,10 @@ theorem layerCentralizer_eq_uLeviL (hk : 2 ≤ k) {Y : Subgroup G} (hWY : uLeviW
 
 theorem statedClassicalModel_uLeviL (hk : 3 ≤ k) :
     StatedClassicalModel (rankTwoQuot (uLeviL θ)) .PSU k 2 f :=
-  ⟨⟨Nat.prime_two, by omega, hk, ne_three_two_of_two_le hf⟩, K, inferInstance, inferInstance, hK,
+  ⟨⟨Nat.prime_two, by omega, hk, pair_ne hf⟩, K, inferInstance, inferInstance, hK,
     ⟨(uLeviLQuotEquiv hker hθ hK hf (by omega)).trans (QuotientGroup.quotientMulEquivOfEq
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hK hk
-        (ne_three_two_of_two_le hf)).2)⟩⟩
+        (pair_ne hf)).2)⟩⟩
 
 theorem statedClassicalModel_uLeviL_two (hk : k = 2) :
     StatedClassicalModel (rankTwoQuot (uLeviL θ)) .PSL 2 2 f := by
@@ -89,7 +89,7 @@ theorem statedClassicalModel_uLeviL_two (hk : k = 2) :
   have hq : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  obtain ⟨e₂⟩ := nonempty_SL2_equiv_statedSU_two hK
+  obtain ⟨e₂⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two hK
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, fun h => ?_, fun h => ?_⟩,
     CFSG.LieType.Steinberg.fixedSubfield K 2 f, inferInstance, inferInstance,
     CFSG.LieType.Steinberg.card_fixedSubfield hK,
@@ -160,7 +160,7 @@ theorem leviChoice_unitary_of {k f : ℕ} (hn : 4 ≤ 2 + k) (hf : 1 ≤ f) {K :
   have hlayer := layerCentralizer_eq_uLeviL hker hθ hK hf2 hk hWY hLY
   have hαL : alphaGroup e p ≤ uLeviL θ :=
     closure_le_levLift hker hθ (commutator_uBarL hK hf2 hk) hZ hα
-  obtain ⟨e₂⟩ := nonempty_SL2_equiv_statedSU_two hK
+  obtain ⟨e₂⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two hK
   refine
     { W_le := hWY
       Y_le := le_inf hYA (le_centralizer_closure_levLift hker hZ hα hYθ)

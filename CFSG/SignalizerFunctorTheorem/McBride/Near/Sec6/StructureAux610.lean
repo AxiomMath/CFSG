@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.StructureAux68
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.StructureAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,7 +62,7 @@ theorem card_fixed_eq_of_mulEquiv
     Nat.card (signalizerFixedSubgroup f) = Nat.card (signalizerFixedSubgroup f') := by
   have := Fact.mk h.prime
   set g : MulAut X := MulAut.congr e.symm f' with hg
-  have hgo : orderOf g = p := by rw [hg, orderOf_congr, hf']
+  have hgo : orderOf g = p := by rw [hg, gdf_orderOf_congr, hf']
   obtain ⟨e₁⟩ := NearModels.signalizerFixedSubgroup_mulEquiv_of_orderOf_eq
     (near_aut_pSubgroup_card_dvd h) hf hgo
   have h2 := ModelFacts.card_fixed_congr e g

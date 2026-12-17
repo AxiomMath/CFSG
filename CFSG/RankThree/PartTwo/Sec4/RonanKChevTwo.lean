@@ -18,17 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo
 open CFSG CFSG.RankThree.PartTwo.Sec4.Item462AltProof
 open CFSG.Assembly.RankThreeEven (projSU)
 
-private theorem two_pow_mod_three_cases (m : ℕ) : 2 ^ m % 3 = 1 ∨ 2 ^ m % 3 = 2 := by
-  have h : ¬ 3 ∣ 2 ^ m := fun h => by
-    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-      (Nat.prime_three.dvd_of_dvd_pow h)
-    omega
-  omega
-
-private theorem two_pow_two_mul_mod_three (m : ℕ) : 2 ^ (2 * m) % 3 = 1 := by
-  rw [pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem kChevTwo_statedSU_of_mod_two (m : ℕ) (hm : 1 ≤ m) (hq : 2 ^ m % 3 = 2) :
     ∀ (X : Type) [Group X] [Finite X], IsQuasisimple X →
       (∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = (2 ^ m) ^ 2 ∧
@@ -66,10 +55,10 @@ theorem kChevTwoCentralizer_holds :
   rcases hX with (⟨m, hm, h⟩ | ⟨n, hn, h⟩) | ⟨n, hn, h⟩
   · rcases h with h | h | h | h
     · exact ChevTwoL2.kChevTwoCentralizer_psl2 m hm X hXq h β hβ
-    · rcases two_pow_mod_three_cases m with hq | hq
+    · rcases two_pow_mod_three m with hq | hq
       · exact kChevTwo_statedSU_three m hm hq X hXq h β hβ
       · exact kChevTwo_statedSU_of_mod_two m hm hq X hXq h β hβ
-    · rcases two_pow_mod_three_cases m with hq | hq
+    · rcases two_pow_mod_three m with hq | hq
       · exact kChevTwo_projSU_three m hm hq X hXq h β hβ
       · exact kChevTwo_projSU_of_mod_two m hm hq X hXq h β hβ
     · exact kChevTwo_statedSL m hm X hXq h β hβ

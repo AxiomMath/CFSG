@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211Alt
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4NXCoord
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStabCert
+import Certificates.Kernel.LocalComp.HexaStabCheck
 
 public section
 
@@ -153,7 +153,7 @@ theorem exists_sec2HexaCoord :
     simpa using inv_mem hmem
   have hEpl : E ∈ sec2PlanesP E F :=
     ⟨⟨1, Or.inl (rightConjugate_one E).symm⟩, le_sec2P_of_frame hF⟩
-  obtain ⟨repQ, hc⟩ := exists_hexaCoord Hexa.hexaStab_check hcomm hsq' h64 hle h4' hgp h6
+  obtain ⟨repQ, hc⟩ := exists_hexaCoord CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true hcomm hsq' h64 hle h4' hgp h6
     (Set.mem_image_of_mem ι hEpl)
   have hlift : ∀ v, ∃ p : ↥N, (p : G) ∈ sec2P E ∧ π p = repQ v := fun v => hmemι.mp (hc.mem v)
   choose lift hliftP hliftπ using hlift

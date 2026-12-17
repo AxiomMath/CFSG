@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,15 +15,6 @@ open scoped MatrixGroups
 open CFSG.GorensteinWalter
 
 universe u
-
-theorem alternatingGroup_five_pow_eq_one :
-    ∀ g : alternatingGroup (Fin 5), g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  decide +kernel
-
-theorem sq_mod_sixteen_of_mod_eight {q : ℕ} (h8 : q % 8 = 3 ∨ q % 8 = 5) : q ^ 2 % 16 = 9 := by
-  rw [Nat.pow_mod]
-  have h : q % 16 = 3 ∨ q % 16 = 5 ∨ q % 16 = 11 ∨ q % 16 = 13 := by omega
-  rcases h with h | h | h | h <;> rw [h]
 
 section Field
 
@@ -121,14 +115,14 @@ theorem psl2_centralizer_involution_isCoatom (hK : Nat.card K = p ^ f)
     omega
   ·
     rw [pow_mul', ← hq] at h16
-    have := sq_mod_sixteen_of_mod_eight h8
+    have := sq_mod_sixteen h8
     omega
   ·
     let x : C := e.symm (DihedralGroup.r 1)
     have hx : orderOf x = n := by rw [MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
     have hy : orderOf (eA5 ⟨x, hle x.2⟩) = n := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, Subgroup.orderOf_coe, hx]
-    rcases alternatingGroup_five_pow_eq_one (eA5 ⟨x, hle x.2⟩) with h | h | h <;>
+    rcases alt_five_orders (eA5 ⟨x, hle x.2⟩) with h | h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hy ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·

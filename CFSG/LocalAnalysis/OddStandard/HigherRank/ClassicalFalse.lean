@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.FourGroup
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.Pumpup
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.BlowUpBC
 public import CFSG.LocalAnalysis.OddStandard.ChildHeHeld
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem classicalFalse (hI : ComponentClassification.RankTwoOddLie.OddLieInputs)
     by_cases h5 : 5 ≤ p ^ f
     · exact hasClassicalMember_of_lieModel hI h4 hq hp hp2 hadm hfund hne h5 hm
     · obtain rfl : t = .trialityD4 := h5or.resolve_left h5
-      obtain ⟨rfl, rfl⟩ := eq_three_of_pow_lt_five hp hp2 hadm.2.1 (by omega)
+      obtain ⟨rfl, rfl⟩ := eq_three_of_lt_five hp hp2 hadm.2.1 (by omega)
       obtain rfl : n = 0 := hadm.2.2
       exact hD4 L hq hm
   obtain ⟨p', f', hfact, hp2', h5', J, u, hJ, hu⟩ := hmem

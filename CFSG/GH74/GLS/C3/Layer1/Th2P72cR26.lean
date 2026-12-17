@@ -3,15 +3,13 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSym
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
 namespace CFSG.GH74.GLS.Th2.Obs
 
 open Equiv Equiv.Perm Subgroup
-
-theorem s5_odd_involution_swap : ∀ r : Perm (Fin 5), r * r = 1 → Perm.sign r = -1 →
-    ∃ i j : Fin 5, i ≠ j ∧ r = swap i j := by decide +kernel
 
 theorem s5_cl1 : ∀ (i j : Fin 5), i ≠ j → ∀ b : Perm (Fin 5), b * b = 1 →
     b * swap i j = swap i j * b → b ≠ 1 → b ≠ swap i j →
@@ -36,7 +34,7 @@ theorem s5_klein_data (R : Subgroup (Perm (Fin 5)))
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨r, hrR, hrodd⟩ := hodd
-  obtain ⟨i, j, hij, rfl⟩ := s5_odd_involution_swap r (hsq r hrR) hrodd
+  obtain ⟨i, j, hij, rfl⟩ := perm_five_swap r (hsq r hrR) hrodd
   have hr1 : swap i j ≠ 1 := by
     intro h
     have := congrArg (fun p : Perm (Fin 5) => p i) h

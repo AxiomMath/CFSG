@@ -4,6 +4,10 @@ public import CFSG.Quasithin.SteinbergBMCoreQuotientCenterOdd
 public import CFSG.Quasithin.EmptyFaithful.S152UGen2
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.Quasithin.H13.U3L14Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -13,13 +17,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem omegaOneCenterOf_le_centralizer (Y : Subgroup G) :
-    omegaOneCenterOf Y ≤ centralizer (Y : Set G) := by
-  unfold omegaOneCenterOf omegaOneOf
-  rw [closure_le]
-  exact fun _ hx => hx.1.2
 
 theorem le_centralizer_of_normal_of_pow_two {K W N : Subgroup G}
     (hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K)) (hKp : K = oTwoUpper K)
@@ -87,7 +84,7 @@ theorem eq_sup_of_odd_index {D C S : Subgroup G} (hCD : C ≤ D) (hDC : D ≤ no
   have hED : E ≤ D := sup_le hCD hSD
   have hodd : ¬ 2 ∣ (E.subgroupOf D).index := fun h =>
     hS (h.trans (index_dvd_of_le fun x hx =>
-      mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hx))))
+      mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hx))))
   have hCn : (C.subgroupOf D).Normal := (normal_subgroupOf_iff_le_normalizer hCD).2 hDC
   have hp : IsPGroup 2 (↥D ⧸ C.subgroupOf D) := by
     intro q
@@ -100,7 +97,7 @@ theorem eq_sup_of_odd_index {D C S : Subgroup G} (hCD : C ≤ D) (hDC : D ≤ no
   obtain ⟨a, ha⟩ := hp.exists_card_eq
   have hdvd : (E.subgroupOf D).index ∣ 2 ^ a := by
     rw [← ha, ← index_eq_card]
-    exact index_dvd_of_le fun x hx => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+    exact index_dvd_of_le fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
   obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hb0 : b = 0 := by
     by_contra h0
@@ -172,7 +169,7 @@ theorem Q1_le_centralizer_V3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ :
   intro q hq
   rw [mem_centralizer_iff]
   intro v hv
-  exact ((mem_centralizer_iff.mp ((omegaOneCenterOf_le_centralizer _) (h1 hv))) q hq).symm
+  exact ((mem_centralizer_iff.mp ((Der6A.omegaOneCenterOf_le_centralizer _) (h1 hv))) q hq).symm
 
 theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Set G))
     {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hLpK : Lp ≤ K) :
@@ -206,10 +203,10 @@ theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Se
   refine ⟨hWT.trans le_sup_right, hNW, hWE, fun D hDY hYD hD2 => ?_⟩
   have hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).symm
+      (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).symm
       (A3.isQuasisimple_iff_open.2 hD.quasi)
   have hKp : K = oTwoUpper K :=
-    le_antisymm (perfect_le_oTwoUpper le_rfl (Subgroup.isPerfect_iff.2
+    le_antisymm (B1Red.perfect_le_oTwoUpper' le_rfl (Subgroup.isPerfect_iff.2
       (perfect_of_mem_cComp hD.mem))) (oTwoUpper_le K)
   have hO : pCoreOf 2 K ≤ centralizer (W : Set G) := by
     have h1 : pCoreOf 2 K ≤ pCoreOf 2 (A6.g1 T V) :=
@@ -218,16 +215,16 @@ theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Se
     exact h1.trans (hQU.trans (centralizer_le hWU))
   have hDK : D ⊓ K ≤ centralizer (W : Set G) :=
     le_centralizer_of_normal_of_pow_two hKq hKp hKWn hO inf_le_right
-      (fun k hk => mem_normalizer_inf (hYD (mem_sup_left hk)) (le_normalizer hk))
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYD (Subgroup.mem_sup_left hk)) (le_normalizer hk))
       (fun n hn => hD2 n hn.1)
   have hsub : CFSG.Open.IsSubnormal D (K ⊔ T) :=
     .step hDY ((normal_subgroupOf_iff_le_normalizer hDY).2 hYD) (.refl _)
   have hSyl : IsSylowTwoOf (T ⊓ D) D :=
-    isSylowTwoOf_inf_of_le_normalizer (S.syl le_sup_right) hDY hYD
+    A4.isSylowTwoOf_inf_normal (S.syl le_sup_right) hDY hYD
   have hfac : (D ⊓ centralizer (W : Set G)) ⊔ (T ⊓ D) = D :=
     eq_sup_of_odd_index inf_le_left
-      (fun d hd => mem_normalizer_inf (le_normalizer hd)
-        (mem_normalizer_centralizer (hNW (hDY hd))))
+      (fun d hd => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hd)
+        (mem_normalizer_centralizer_of_mem_normalizer (hNW (hDY hd))))
       inf_le_right hSyl.2.2 (fun d hd => by
         obtain ⟨k, hk⟩ := hD2 d hd
         exact ⟨k, mem_inf.mpr ⟨pow_mem hd _, hk⟩⟩)
@@ -238,7 +235,7 @@ theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Se
     rw [mem_centralizer_iff]
     intro v hv
     have hvT : v ∈ centralizer (T : Set G) :=
-      omegaOneCenterOf_le_centralizer T (hv.2 : v ∈ omegaOneCenterOf T)
+      Der6A.omegaOneCenterOf_le_centralizer T (hv.2 : v ∈ omegaOneCenterOf T)
     exact ((mem_centralizer_iff.mp hvT) d hd.1).symm
   set C := V₃ ⊓ centralizer (D : Set G) with hC
   have hV1C : fsuV1 T V ≤ C := by
@@ -247,7 +244,7 @@ theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Se
     intro d hd
     exact ((mem_centralizer_iff.mp (hDV1 hd)) v hv).symm
   have hCn : Lp ⊔ T ≤ normalizer (C : Set G) := fun y hy =>
-    mem_normalizer_inf (S.irred.2.1 hy) (mem_normalizer_centralizer
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.irred.2.1 hy) (mem_normalizer_centralizer_of_mem_normalizer
       (hYD ((sup_le (hLpK.trans le_sup_left) le_sup_right) hy)))
   have hDV3 : D ≤ centralizer (V₃ : Set G) := by
     rcases S.irred.2.2.2 C hV1C inf_le_left hCn with hC1 | hC3
@@ -277,7 +274,7 @@ theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Se
           refine centralizer_le (le_conjClosure V₃ K) (hDK (mem_inf.mpr ⟨?_, ?_⟩))
           · rw [commutatorElement_def]
             have h1 : (a : G) * b * (a : G)⁻¹ ∈ D :=
-              (mem_normalizer_iff.mp (hYD (mem_sup_left haK)) b).mp (mem_inf.mp b.2).2
+              (mem_normalizer_iff.mp (hYD (Subgroup.mem_sup_left haK)) b).mp (mem_inf.mp b.2).2
             exact mul_mem h1 (inv_mem (mem_inf.mp b.2).2)
           · rw [commutatorElement_def]
             have h1 : (b : G) * (a : G)⁻¹ * (b : G)⁻¹ ∈ K :=
@@ -350,7 +347,7 @@ theorem isTwoReducedIn_W3 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Se
     rw [mem_centralizer_iff]
     intro d hd
     have hd' : k⁻¹ * d * k⁻¹⁻¹ ∈ D :=
-      (mem_normalizer_iff.mp (hYD (mem_sup_left (inv_mem hk))) d).mp hd
+      (mem_normalizer_iff.mp (hYD (Subgroup.mem_sup_left (inv_mem hk))) d).mp hd
     have h1 := (mem_centralizer_iff.mp (hDV3 hd')) v hv
     calc d * (k * v * k⁻¹) = k * ((k⁻¹ * d * k⁻¹⁻¹) * v) * k⁻¹ := by group
       _ = k * (v * (k⁻¹ * d * k⁻¹⁻¹)) * k⁻¹ := by rw [h1]
@@ -365,8 +362,8 @@ theorem V3_comm_Lp : ⁅V₃, Lp⁆ = V₃ := by
     rw [← S.comm3]
     exact commutator_mono le_rfl (LieType.BorelTits.pCoreOf_le 2 Lp)
   have hn : Lp ⊔ T ≤ normalizer ((⁅V₃, Lp⁆ : Subgroup G) : Set G) :=
-    sup_le (fun l hl => mem_normalizer_commutator (S.Lp_V3 hl) (le_normalizer hl))
-      (fun t ht => mem_normalizer_commutator (S.T_V3 ht) (S.T_Lp ht))
+    sup_le (fun l hl => mem_normalizer_commutator_of_mem (S.Lp_V3 hl) (le_normalizer hl))
+      (fun t ht => mem_normalizer_commutator_of_mem (S.T_V3 ht) (S.T_Lp ht))
   rcases S.irred.2.2.2 _ hV1 hle hn with h1 | h3
   · exfalso
     have hV2 : Lp ⊔ T ≤ normalizer (V₂ : Set G) := by

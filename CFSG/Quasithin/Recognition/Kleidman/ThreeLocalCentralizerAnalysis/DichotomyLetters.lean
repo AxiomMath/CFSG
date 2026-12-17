@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.RelatorCases
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.Presentation
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -32,20 +34,6 @@ section Facts
 
 variable {G : Type*} [Group G]
 
-theorem lift_mk_prod (g : Fin 7 → G) (r : List (Fin 7 × Bool)) :
-    FreeGroup.lift g (FreeGroup.mk r) = (r.map fun x => if x.2 then g x.1 else (g x.1)⁻¹).prod := by
-  induction r with
-  | nil => simp
-  | cons x r ih =>
-    have e1 : x :: r = [x] ++ r := rfl
-    rw [e1, ← FreeGroup.mul_mk, map_mul, ih]
-    obtain ⟨i, s⟩ := x
-    cases s
-    · have : FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ := rfl
-      simp [this]
-    · have : FreeGroup.mk [(i, true)] = FreeGroup.of i := rfl
-      simp [this]
-
 theorem lift_powWord (g : Fin 7 → G) (u : List (Fin 7 × Bool)) (n : ℕ) :
     FreeGroup.lift g (FreeGroup.mk (powWord u n)) =
       (FreeGroup.lift g (FreeGroup.mk u)) ^ n := by
@@ -56,11 +44,6 @@ theorem lift_yInvPow (g : Fin 7 → G) (k : ℕ) :
     FreeGroup.lift g (FreeGroup.mk (yInvPow k)) = ((g 0)⁻¹) ^ k := by
   rw [lift_mk_prod, yInvPow]
   simp [List.map_replicate, List.prod_replicate]
-
-theorem lift_append (g : Fin 7 → G) (r s : List (Fin 7 × Bool)) :
-    FreeGroup.lift g (FreeGroup.mk (r ++ s)) =
-      FreeGroup.lift g (FreeGroup.mk r) * FreeGroup.lift g (FreeGroup.mk s) := by
-  rw [← map_mul, FreeGroup.mul_mk]
 
 theorem lift_wWord (g : Fin 7 → G) :
     FreeGroup.lift g (FreeGroup.mk wWord) = g 5 * g 6 * (g 5)⁻¹ * (g 6)⁻¹ * g 3 := by
@@ -88,13 +71,6 @@ theorem rel_apply' {g : Fin 7 → G}
     (r.map fun x => if x.2 then g x.1 else (g x.1)⁻¹).prod = 1 := by
   rw [← lift_mk_prod]
   exact hrel r hr
-
-theorem comm_of_rel' {y e : G} (he : e * e = 1) (h : y * e * y⁻¹ * e = 1) : e * y = y * e := by
-  have h1 : y * e * y⁻¹ = e := by
-    have := eq_inv_of_mul_eq_one_left h
-    rw [this, inv_eq_of_mul_eq_one_right he]
-  calc e * y = (y * e * y⁻¹) * y := by rw [h1]
-    _ = y * e := by group
 
 theorem relFacts3 {g : Fin 7 → G}
     (hrel : ∀ r ∈ j3WordsRest, FreeGroup.lift g (FreeGroup.mk r) = 1) :
@@ -125,7 +101,7 @@ theorem relFacts3 {g : Fin 7 → G}
       (by simp [j3WordsRest])
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
     simp only [Bool.false_eq_true, ↓reduceIte, ↓reduceIte] at h
-    exact comm_of_rel' he3 (by simpa [mul_assoc] using h)
+    exact comm_of_rel_eval he3 (by simpa [mul_assoc] using h)
   · have h19 := rel_apply' hrel (r := [(6, true), (0, true), (6, true), (2, true)])
       (by simp [j3WordsRest])
     have h20 := rel_apply' hrel (r := [(6, false), (6, false), (0, false), (2, true)])

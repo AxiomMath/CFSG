@@ -128,20 +128,13 @@ noncomputable def cubicBasisEquiv218 (D : StrothTypeData B τ) (hBC : B ≤ C)
   exact ⟨e, ed, ea, eb⟩
 
 omit [Finite S] in
-theorem eq_c_zpow_mul_a_b218 (D : StrothTypeData B τ) {β : B} {i j l : ℤ}
-    (h : D.ec β = i • gen τ.k 0 + j • gen τ.k 1 + l • gen τ.k 2) :
-    β = D.c ^ i * D.a ^ j * D.b ^ l := by
-  apply D.ec_injective
-  rw [h, D.ec_mul, D.ec_mul, D.ec_zpow, D.ec_zpow, D.ec_zpow, D.ec_c, D.ec_a, D.ec_b]
-
-omit [Finite S] in
 theorem E_inclusion218 (D : StrothTypeData B τ) (hBC : B ≤ C)
     {d : S} (hdC : d ∈ C) (hd2 : d * d = (D.c : S))
     {k : Fin 3 → ℕ} (E : CubicBasisEquiv218 D hBC d hdC k) (β : B) {i j l : ℤ}
     (hβ : D.ec β = i • gen τ.k 0 + j • gen τ.k 1 + l • gen τ.k 2) :
     E.e (Additive.ofMul (⟨β, hBC β.2⟩ : C)) =
       (2 * i) • gen k 0 + j • gen k 1 + l • gen k 2 := by
-  have hβ' : β = D.c ^ i * D.a ^ j * D.b ^ l := eq_c_zpow_mul_a_b218 D hβ
+  have hβ' : β = D.c ^ i * D.a ^ j * D.b ^ l := eq_zpow_c_a_b_Idx4 D hβ
   have hdc : (⟨D.c, hBC D.c.2⟩ : C) = (⟨d, hdC⟩ : C) * ⟨d, hdC⟩ :=
     (dC_sq_of_type D hBC hdC hd2).symm
   have hcimg : E.e (Additive.ofMul (⟨D.c, hBC D.c.2⟩ : C)) = (2 : ℤ) • gen k 0 := by

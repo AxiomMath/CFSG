@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOneSevenN
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxM
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamTwoBender
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -25,7 +28,7 @@ theorem eq_bot_of_normal_isSolvable_alt5_prod
   have : Group.IsSolvable ↥N := hN
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hAnot : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) :=
-    CFSG.Quasithin.H13.CTK.not_isSolvable_alt5
+    not_isSolvable_alternatingGroup_five
   let p1 : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →* alternatingGroup (Fin 5) :=
     MonoidHom.fst _ _
   let p2 : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →* alternatingGroup (Fin 5) :=
@@ -138,7 +141,7 @@ theorem cyclic_sylow_of_r7_8 (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V
     omega
   have hSec : Sec7Hyp D 5 H := ⟨by norm_num, by norm_num, hM5, hHtop, hH, hrank⟩
   obtain ⟨P, hPsyl, hD'P⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge (p := 5) hD'le hD'5
+    RankThreeTheoremC.zje_exists_isSylowOf_ge (p := 5) hD'le hD'5
   let D₀ : Subgroup G := CFSG.RankThree.PartOne.omegaOne 5 P
   have halt := h78 H P D₀ hSec hPsyl rfl
   have hnotIrr : ¬ IrrOn (D.M ⊓ Subgroup.normalizer (D' : Set G)) D' :=
@@ -233,7 +236,7 @@ theorem cyclic_sylow_of_r7_8 (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V
     have hD'O_norm : D' ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 D.M : Set G) :=
       hD'M.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hM₀solv : Group.IsSolvable ↥M₀ :=
-      CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.isSolvable_sup_of_le_normalizer
+      isSolvable_sup_of_le_normalizer'
         (T := CFSG.Open.pCoreOf 2 D.M) (D := D') hD'O_norm hOsolv hD'solv
     have hM₀K_solv : Group.IsSolvable ↥(M₀.subgroupOf K) := by
       have : Group.IsSolvable ↥M₀ := hM₀solv

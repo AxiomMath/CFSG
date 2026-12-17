@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OrderTwoHull
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -9,22 +11,6 @@ namespace CFSG.LocalAnalysis
 
 open Subgroup
 open scoped Pointwise
-
-theorem eq_of_orderOf_eq_two_of_isCyclic_subgroup {G : Type*} [Group G] [Finite G]
-    {X : Subgroup G} (hX : IsCyclic X) {a b : G} (ha : a ∈ X) (hb : b ∈ X) (ha2 : orderOf a = 2)
-    (hb2 : orderOf b = 2) : a = b := by
-  have := Fintype.ofFinite X
-  have hx : orderOf (⟨a, ha⟩ : X) = 2 := by rwa [Subgroup.orderOf_mk]
-  have hy : orderOf (⟨b, hb⟩ : X) = 2 := by rwa [Subgroup.orderOf_mk]
-  have h := IsCyclic.card_orderOf_eq_totient (hx ▸ orderOf_dvd_card : 2 ∣ Fintype.card X)
-  rw [Nat.totient_two] at h
-  obtain ⟨c, hc⟩ := Finset.card_eq_one.mp h
-  have hxa : (⟨a, ha⟩ : X) ∈ ({c} : Finset X) :=
-    hc ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : (⟨b, hb⟩ : X) ∈ ({c} : Finset X) :=
-    hc ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  exact congrArg Subtype.val (hxa.trans hya.symm)
 
 theorem cyclic_standard_original_Sylow_conjugate_escape {G : Type} [Group G] [Finite G]
     [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {L : Subgroup G}
@@ -82,7 +68,7 @@ theorem cyclic_standard_original_Sylow_conjugate_escape {G : Type} [Group G] [Fi
     exact ⟨_, hx', rfl⟩
   have hinvol : ∀ x ∈ C, x ∈ T' → orderOf x = 2 → x = t := fun x hxC hxT hx2 => by
     have hx : x ∈ Sg := by rw [← hCT]; exact mem_inf.mpr ⟨hxC, hxT⟩
-    exact eq_of_orderOf_eq_two_of_isCyclic_subgroup hSgcyc hx htSg hx2 ht2
+    exact UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hSgcyc hx htSg hx2 ht2
   have hcomm : ∀ x ∈ T', x * t = t * x := fun x hx => by
     have h1 : x * t * x⁻¹ = t := hinvol _ (hCnorm x (hT'M hx) t t.2)
       (mul_mem (mul_mem hx (hST htSg)) (inv_mem hx))
@@ -149,7 +135,7 @@ theorem cyclic_standard_original_Sylow_conjugate_escape {G : Type} [Group G] [Fi
         exact this
       have : Group.IsNilpotent (V : Subgroup G) := V.isPGroup.isNilpotent
       obtain ⟨y, hyN, hyT⟩ :=
-        IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+        exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
       have hnorm : ∀ z ∈ T', (y : G) * z * (y : G)⁻¹ ∈ T' ∧ (y : G)⁻¹ * z * y ∈ T' := by
         intro z hz
         have hzV : (⟨z, hTV hz⟩ : V) ∈ T'.subgroupOf V := hz
@@ -167,11 +153,11 @@ theorem cyclic_standard_original_Sylow_conjugate_escape {G : Type} [Group G] [Fi
           (V.isPGroup.to_le hWV).of_equiv (subgroupOfEquivOfLe hWM).symm
         have hTW : (T : Subgroup M) ≤ W.subgroupOf M := fun s hs => by
           rw [mem_subgroupOf]
-          exact mem_sup_left ⟨s, hs, rfl⟩
+          exact Subgroup.mem_sup_left ⟨s, hs, rfl⟩
         have h1 := T.maximal_isPGroup.eq_of_ge hW2 hTW
         have hyW : (⟨y, hyM⟩ : M) ∈ W.subgroupOf M := by
           rw [mem_subgroupOf]
-          exact mem_sup_right (mem_zpowers _)
+          exact Subgroup.mem_sup_right (mem_zpowers _)
         rw [h1] at hyW
         rw [mem_subgroupOf]
         exact ⟨_, hyW, rfl⟩
@@ -253,7 +239,7 @@ theorem cyclic_standard_original_Sylow_conjugate_escape {G : Type} [Group G] [Fi
     have := h2.trans h3
     omega
   refine ⟨hRT, fun h => htg1 (by rw [h] at htgR; exact htgR), hRcyc, hRS, htgR, htg2,
-    fun y hy hy2 => eq_of_orderOf_eq_two_of_isCyclic_subgroup hSgg (hRle hy) (hRle htgR) hy2 htg2,
+    fun y hy hy2 => UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hSgg (hRle hy) (hRle htgR) hy2 htg2,
     hRT htgR, fun h => htg1 ?_⟩
   have h1 : tg ∈ R ⊓ Sg := mem_inf.mpr ⟨htgR, h⟩
   rw [hRS] at h1

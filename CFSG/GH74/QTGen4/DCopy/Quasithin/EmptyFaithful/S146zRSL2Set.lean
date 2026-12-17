@@ -28,7 +28,7 @@ theorem q_relIndex_eq_eight_F4 (h12 : Stage14612PartP_F4) (S : Setting146 G T M)
   have h3 := Subgroup.relIndex_mul_card H₀ H
   rw [inf_eq_left.mpr hdec.le, h2, h1, hb] at h3
   have hHcard : Nat.card H = 9 * 2 ^ (b + 3) := by rw [← h3]; ring
-  have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_le151 S.hyp.sylow hTH
+  have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.sylow hTH
   have hT := q_card_of_isSylowTwoOf hSyl
   rw [hHcard, q_factorization_two_mul 9 (b + 3) (by norm_num)] at hT
   have h4 := Subgroup.relIndex_mul_card (pCoreOf 2 H) T

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34U4Vertex
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -193,24 +195,6 @@ theorem hypUnitriangular_le_perfectCore_parP2 (hm : 2 ≤ m) :
     (sup_le (radQ2_le_perfectCore_parP2 h hm) (lev2Hom_range_le_perfectCore h)))
 
 omit h in
-theorem relIndex_sup_dvd_card {Y : Type} [Group Y] {N X : Subgroup Y}
-    (hX : X ≤ Subgroup.normalizer (N : Set Y)) : N.relIndex (N ⊔ X) ∣ Nat.card X := by
-  have hNX : N ≤ N ⊔ X := le_sup_left
-  have hXX : X ≤ N ⊔ X := le_sup_right
-  have : (N.subgroupOf (N ⊔ X)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNX).mpr (sup_le Subgroup.le_normalizer hX)
-  have htop : X.subgroupOf (N ⊔ X) ⊔ N.subgroupOf (N ⊔ X) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hXX hNX, sup_comm, Subgroup.subgroupOf_self]
-  have h2 : (N.subgroupOf (N ⊔ X)).index =
-      (N.subgroupOf (N ⊔ X)).relIndex (X.subgroupOf (N ⊔ X)) := by
-    rw [← Subgroup.relIndex_sup_right, htop, Subgroup.relIndex_top_right]
-  have hcX : Nat.card ↥(X.subgroupOf (N ⊔ X)) = Nat.card X :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXX).toEquiv
-  show (N.subgroupOf (N ⊔ X)).index ∣ Nat.card X
-  rw [h2, ← hcX]
-  exact Subgroup.relIndex_dvd_card _ _
-
-omit h in
 theorem le_of_isPGroup_of_sylow_le {Y : Type} [Group Y] [Finite Y] {P N U X : Subgroup Y}
     (hNP : N ≤ P) (hPN : P ≤ Subgroup.normalizer (N : Set Y)) (hUN : U ≤ N)
     (hU : IsSylowTwoOf U ⊤) (hX : IsPGroup 2 X) (hXP : X ≤ P) : X ≤ N := by
@@ -223,7 +207,7 @@ theorem le_of_isPGroup_of_sylow_le {Y : Type} [Group Y] [Finite Y] {P N U X : Su
       ← Subgroup.relIndex_mul_relIndex U N P hUN hNP]
     exact Dvd.dvd.mul_right (Dvd.dvd.mul_left h2 _) _)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hX
-  have hd1 : N.relIndex (N ⊔ X) ∣ 2 ^ k := hk ▸ relIndex_sup_dvd_card (hXP.trans hPN)
+  have hd1 : N.relIndex (N ⊔ X) ∣ 2 ^ k := hk ▸ CFSG.relIndex_sup_dvd_card (hXP.trans hPN)
   have hd2 : N.relIndex (N ⊔ X) ∣ N.relIndex P :=
     ⟨_, (Subgroup.relIndex_mul_relIndex N (N ⊔ X) P le_sup_left (sup_le hNP hXP)).symm⟩
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd1
@@ -262,22 +246,6 @@ theorem isMaximalTwoLocal_parP : IsMaximalTwoLocal (parP h) :=
 
 theorem isMaximalTwoLocal_parP2 : IsMaximalTwoLocal (parP2 h) :=
   isMaximalTwoLocal_of_isCoatom h (isCoatom_parP2 h) (pCoreOf_parP2_ne_bot h)
-
-omit h in
-theorem isSylowTwoOf_top_of_sylow {Y : Type} [Group Y] [Finite Y] (P : Sylow 2 Y) :
-    IsSylowTwoOf (P : Subgroup Y) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [show ((P : Subgroup Y).subgroupOf ⊤).index = (P : Subgroup Y).index from
-    Subgroup.relIndex_top_right _]
-  exact P.not_dvd_index
-
-theorem isSylowTwoOf_hypUnitriangular : IsSylowTwoOf (hypUnitriangular h 2 0) ⊤ := by
-  have := U4Par.finite_hypSU h
-  obtain ⟨P, hP⟩ :=
-    (unitary_order_and_Sylow (r := 2) (ε := 0) h (by norm_num) (by norm_num)).2.1
-  rw [← hP]
-  exact isSylowTwoOf_top_of_sylow P
 
 theorem isYAmalgamPair_parP_parP2 :
     IsYAmalgamPair (hypUnitriangular h 2 0) (parP h) (parP2 h) := by
@@ -320,20 +288,14 @@ theorem le_perfectCore_parP2_of_isPGroup (hm : 2 ≤ m) {X : Subgroup (hypSU h 2
     (Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _))
     (hypUnitriangular_le_perfectCore_parP2 h hm) (isSylowTwoOf_hypUnitriangular h) hX hXP
 
-omit h in
-theorem isPGroup_zpowers_of_pow {Y : Type} [Group Y] {x : Y} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem mem_perfectCore_parP_of_pow (hm : 2 ≤ m) {x : hypSU h 2 0} (hxP : x ∈ parP h) {k : ℕ}
     (hx : x ^ 2 ^ k = 1) : x ∈ perfectCore (parP h) :=
-  le_perfectCore_parP_of_isPGroup h hm (isPGroup_zpowers_of_pow hx)
+  le_perfectCore_parP_of_isPGroup h hm (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hx)
     ((Subgroup.zpowers_le (H := parP h)).mpr hxP) (Subgroup.mem_zpowers x)
 
 theorem mem_perfectCore_parP2_of_pow (hm : 2 ≤ m) {x : hypSU h 2 0} (hxP : x ∈ parP2 h) {k : ℕ}
     (hx : x ^ 2 ^ k = 1) : x ∈ perfectCore (parP2 h) :=
-  le_perfectCore_parP2_of_isPGroup h hm (isPGroup_zpowers_of_pow hx)
+  le_perfectCore_parP2_of_isPGroup h hm (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hx)
     ((Subgroup.zpowers_le (H := parP2 h)).mpr hxP) (Subgroup.mem_zpowers x)
 
 end CFSG.Quasithin.H13.U4Par

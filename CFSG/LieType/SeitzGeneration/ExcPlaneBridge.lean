@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcParabolicModel
 public import CFSG.LieType.SeitzGeneration.Inner
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LieType.SeitzGeneration.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,18 +12,12 @@ namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Open CFSG.AGLEmbeddingD2 CFSG.PreuniquenessRankFour.Helpers
 
-theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E F : Subgroup G} (hEF : E ≤ F)
-    (hF : IsElemAbelian p F) : IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
-
-theorem isPGroup_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {F : Subgroup G}
-    (hF : IsElemAbelian p F) : IsPGroup p F := CFSG.Open.IsElemAbelian.isPGroup hF
-
 theorem exists_isElemAbelian_card_of_le {G : Type*} [Group G] {p k : ℕ} (hp : p.Prime)
     {F : Subgroup G} (hF : IsElemAbelian p F) (hk : p ^ k ≤ Nat.card F) :
     ∃ E : Subgroup G, E ≤ F ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k := by
   have : Fact p.Prime := ⟨hp⟩
   have hfin : Finite F := Nat.finite_of_card_ne_zero (by have := pow_pos hp.pos k; omega)
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hF).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF).exists_card_eq
   have hkn : k ≤ n := by
     by_contra h
     have : p ^ n < p ^ k := Nat.pow_lt_pow_right hp.one_lt (not_le.mp h)
@@ -30,7 +25,7 @@ theorem exists_isElemAbelian_card_of_le {G : Type*} [Group G] {p k : ℕ} (hp : 
   obtain ⟨E', hE'⟩ := Sylow.exists_subgroup_card_pow_prime (G := F) p
     (show p ^ k ∣ Nat.card F from ⟨p ^ (n - k), by rw [hn, ← pow_add]; congr 1; omega⟩)
   exact ⟨E'.map F.subtype, Subgroup.map_subtype_le E',
-    isElemAbelian_of_le (Subgroup.map_subtype_le E') hF,
+    RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (Subgroup.map_subtype_le E') hF,
     by rw [Subgroup.card_map_of_injective F.subtype_injective, hE']⟩
 
 theorem exists_isElemAbelian_card_of_not_rankLE2 {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
@@ -43,7 +38,7 @@ theorem exists_isElemAbelian_card_of_not_rankLE2 {G : Type*} [Group G] {p : ℕ}
     push Not at h
     exact h
   have hfin : Finite F := Nat.finite_of_card_ne_zero (by have := pow_pos hp.pos 2; omega)
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hF).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF).exists_card_eq
   have h2n : 2 < n := by
     by_contra hn2
     have : p ^ n ≤ p ^ 2 := Nat.pow_le_pow_right hp.pos (not_lt.mp hn2)
@@ -69,11 +64,6 @@ theorem rankLE2_of_injective {K L : Type*} [Group K] [Group L] (f : K →* L)
     rw [← map_pow, hE x hx, map_one]
   · rw [Subgroup.card_map_of_injective hf, hc]
 
-theorem RankLE2.of_injective {K L : Type*} [Group K] [Group L] {p : ℕ} (f : K →* L)
-    (hf : Function.Injective f) (h : RankLE2 p L) : RankLE2 p K := fun F hF => by
-  have := h (F.map f) (elementary_abelian_map p hF f)
-  rwa [Subgroup.card_map_of_injective hf] at this
-
 theorem rankLE2_of_elemAbelian_cyclic {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     (h : ∀ F : Subgroup G, IsElemAbelian p F → IsCyclic F) : RankLE2 p G := by
   intro F hF
@@ -86,21 +76,9 @@ theorem rankLE2_of_elemAbelian_cyclic {G : Type*} [Group G] {p : ℕ} (hp : p.Pr
 theorem odd_card_of_isElemAbelian {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {F : Subgroup G} (hF : IsElemAbelian p F) : Odd (Nat.card F) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hF).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF).exists_card_eq
   rw [hn]
   exact (hp.eq_two_or_odd'.resolve_left hp2).pow
-
-theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (h : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro c hc
-  have hmem : c ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro n
-    have h1 := DFunLike.congr_fun hc n
-    rw [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rwa [h, Subgroup.mem_bot] at hmem
 
 theorem exists_plane_of_subgroup {K : Type*} [Group K] {p : ℕ}
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {E₀ R : Subgroup K}
@@ -139,8 +117,8 @@ theorem exists_plane_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G
   have hmapA : (A.comap ι).map ι = A := Subgroup.map_comap_eq_self (hrange hAN)
   have hmapR : (R.comap ι).map ι = R := Subgroup.map_comap_eq_self (hrange hRN)
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
-  have hA₀ : IsElemAbelian p (A.comap ι) := isElemAbelian_comap_of_injective ι hι hA
+    conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
+  have hA₀ : IsElemAbelian p (A.comap ι) := StandardType.ExcFrames.isElemAbelian_comap_frame ι hι hA
   have hA₀card : Nat.card (A.comap ι) = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hι, hmapA, hAcard]
   have hR₀p : IsPGroup r (R.comap ι) :=

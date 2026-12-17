@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515cd.Decomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -12,13 +14,6 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515cd
 
 variable {Γ : Type*} [Group Γ] {A G : Subgroup Γ}
-
-theorem kUp_eq_sSup_lcalA (hsol : sol G = ⊥) : kUp G A = sSup (lcalA G A) := by
-  have h : mcalA G A = lcalA G A := by
-    unfold mcalA lcalA
-    rw [mcal_eq_lcal_of_sol_eq_bot hsol]
-  unfold kUp
-  rw [h, sSup_eq_iSup]
 
 section Finite
 
@@ -34,7 +29,7 @@ theorem exists_mem_kUp_of_mem_kOf (hsol : sol G = ⊥) {x : Γ} (hx : x ∈ kOf 
   have hsup : kOf G = sSup (lcalA G A) ⊔ sSup (lcal G \ lcalA G A) := by
     rw [← hK.sSup_eq, ← sSup_union, Set.union_sdiff_cancel hsub]
   rw [hsup] at hx
-  obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hx
+  obtain ⟨y, hy, z, hz, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hx
   refine ⟨y, (kUp_eq_sSup_lcalA hsol).symm ▸ hy, ?_⟩
   rw [inv_mul_cancel_left, Subgroup.mem_centralizer_iff]
   exact fun k hk => (hcomm k ((kUp_eq_sSup_lcalA hsol) ▸ hk) z hz).eq
@@ -46,17 +41,17 @@ theorem exists_mem_kUp_of_sol_eq_bot
   set X₁ := X ⊓ kOf G with hX₁
   have hX₁X : X₁ ≤ X := inf_le_left
   have hXn : X ≤ Subgroup.normalizer (X₁ : Set Γ) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (le_normalizer_kOf G (hX.1 hg))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (Near.Thm41Aux.le_normalizer_kOf G (hX.1 hg))
   have hAk : ∀ a ∈ A, a ∈ Subgroup.normalizer (kOf G : Set Γ) := fun a ha =>
     mem_normalizer_kOf_of_mem_normalizer (h.normalizes ha)
   have hDk : ∀ d ∈ G ⊓ Subgroup.centralizer (A : Set Γ),
-      d ∈ Subgroup.normalizer (kOf G : Set Γ) := fun d hd => le_normalizer_kOf G hd.1
+      d ∈ Subgroup.normalizer (kOf G : Set Γ) := fun d hd => Near.Thm41Aux.le_normalizer_kOf G hd.1
   have hX₂ : IsDAInvariant A G (secCentralizer X X₁) :=
     ⟨(secCentralizer_le X X₁).trans hX.1,
       fun d hd => mem_normalizer_secCentralizer (hX.2.1 hd)
-        (mem_normalizer_inf (hX.2.1 hd) (hDk d hd)),
+        (mem_normalizer_inf_of_mem (hX.2.1 hd) (hDk d hd)),
       fun a ha => mem_normalizer_secCentralizer (hX.2.2 ha)
-        (mem_normalizer_inf (hX.2.2 ha) (hAk a ha))⟩
+        (mem_normalizer_inf_of_mem (hX.2.2 ha) (hAk a ha))⟩
   have hcent : ∀ J ∈ lcalA G A, secCentralizer X X₁ ≤ Subgroup.centralizer (J : Set Γ) := by
     intro J hJ
     rcases lemma_5_14 h hX₂ hsol hJ with hF | hC

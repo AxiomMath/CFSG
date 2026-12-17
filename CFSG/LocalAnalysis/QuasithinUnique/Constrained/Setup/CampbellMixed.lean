@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMixedTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellTwoElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -147,7 +149,7 @@ theorem U_facts (α : (S : Subgroup G) ≃* (S : Subgroup G))
       CFSG.pCore 2 G := by
     intro x hx
     exact h.sylow_inf_centralizer_Fcore_le ⟨aimg_le hx, Subgroup.mem_centralizer_iff.mpr
-      fun f hf => (mul_comm_of_commutator_eq_bot hUF hx hf).symm⟩
+      fun f hf => (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hUF hx hf).symm⟩
   refine ⟨hPQ, hPAdm, hUF, hUQ, ?_⟩
   exact h.adm_core_of_adm (adm_aimg α.symm (h.adm_sylow_of_adm_core hPAdm)) hUQ
 
@@ -206,7 +208,7 @@ theorem W_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
     rw [hP'symm]; exact hFiQ
   have hP'R : P' ≤ thompsonJ (CFSG.pCore 2 G) := by
     obtain ⟨A, hA, hle⟩ := hP'Adm
-    exact hle.trans (maxElem_le_thompsonJ hA)
+    exact hle.trans (B6.le_thompsonJ hA)
   have S1 : ⁅P, P'⁆ ≤ Za :=
     (Subgroup.commutator_mono le_rfl hP'R).trans (h.commutator_cj_Fa_R0_le α hV hF g)
   have hdP : delta (S : Subgroup G) α hh P = W := rfl
@@ -221,12 +223,12 @@ theorem W_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
   have hWS : W ≤ (S : Subgroup G) := aimg_le
   have hWT : W ≤ thompsonJ (S : Subgroup G) := by
     obtain ⟨A, hA, hle⟩ := hWAdmS
-    exact hle.trans (maxElem_le_thompsonJ hA)
+    exact hle.trans (B6.le_thompsonJ hA)
   have hWFZ : ⁅W, Fcore G⁆ ≤ Zfix S := by
     rw [← h.commutator_thompsonJ_Fcore]; exact Subgroup.commutator_mono hWT le_rfl
   have hWFd : ⁅W, Fcore G⁆ ≤ delta (S : Subgroup G) α hh Za := by
     rw [← S2]; exact delta_mono α hh S1
-  have hWFS : ⁅W, Fcore G⁆ ≤ (S : Subgroup G) := commutator_le_of_le hWS Fcore_le_sylow
+  have hWFS : ⁅W, Fcore G⁆ ≤ (S : Subgroup G) := Subgroup.commutator_le_of_le hWS Fcore_le_sylow
   have hZaS : Za ≤ (S : Subgroup G) := aimg_le
   have hZQ : Zfix S ≤ CFSG.pCore 2 G :=
     (inf_le_left : Zfix S ≤ Vmod G).trans (Vmod_le_Ecore.trans Ecore_le_core)
@@ -257,10 +259,10 @@ theorem W_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
       aimg (S : Subgroup G) α (Vmod G ⊓ Subgroup.center G) := by
     unfold delta
     rw [aimg_symm_aimg hDS, cj_eq_of_le_center inf_le_right hh]
-  have hPP'S : ⁅P, P'⁆ ≤ (S : Subgroup G) := commutator_le_of_le hPS hP'S
+  have hPP'S : ⁅P, P'⁆ ≤ (S : Subgroup G) := Subgroup.commutator_le_of_le hPS hP'S
   have hPP'dom : aimg (S : Subgroup G) α.symm ⁅P, P'⁆ ≤ CFSG.pCore 2 G := by
     rw [aimg_commutator hPS hP'S]
-    exact commutator_le_of_le hdomP hdomP'
+    exact Subgroup.commutator_le_of_le hdomP hdomP'
   have hPP' : ⁅P, P'⁆ = delta (S : Subgroup G) α hh ⁅W, Fcore G⁆ := by
     rw [← S2, delta_delta hQS α hh hPP'S hPP'dom hhh]
   have hPP'Da : ⁅P, P'⁆ ≤ aimg (S : Subgroup G) α (Vmod G ⊓ Subgroup.center G) := by
@@ -289,14 +291,14 @@ theorem W_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
     h.tr_Fcore_rep α g (Y := P') (h.adm_cj_of_adm_core hP'Adm g)
   have hPC : P ≤ Subgroup.centralizer (P' : Set G) :=
     hrepP.le.trans (sup_le (fun w hw => Subgroup.mem_centralizer_iff.mpr fun s hs =>
-      mul_comm_of_comm_eq_one (S3 s hs w hw)) inf_le_right)
+      Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one (S3 s hs w hw)) inf_le_right)
   have hPP'bot : ⁅P, P'⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun a ha b hb =>
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
       (Subgroup.mem_centralizer_iff.mp (hPC ha) b hb).symm
   have S5 : ⁅W, Fcore G⁆ = ⊥ := by rw [← S2, hPP'bot, delta_bot]
   have hWQ : W ≤ CFSG.pCore 2 G := fun x hx =>
     h.sylow_inf_centralizer_Fcore_le ⟨hWS hx, Subgroup.mem_centralizer_iff.mpr fun f hf =>
-      (mul_comm_of_commutator_eq_bot S5 hx hf).symm⟩
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot S5 hx hf).symm⟩
   have hWAdm : Adm (CFSG.pCore 2 G) W := h.adm_core_of_adm hWAdmS hWQ
   have hUhS : cj U hh ≤ (S : Subgroup G) := (cj_le_core hUQ hh).trans hQS
   have hαL : aimg (S : Subgroup G) α ⁅cj U hh, U⁆ = ⁅W, P⁆ := by
@@ -306,11 +308,11 @@ theorem W_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
   have hWPZa : ⁅W, P⁆ ≤ Za := by
     have hWR : W ≤ thompsonJ (CFSG.pCore 2 G) := by
       obtain ⟨A, hA, hle⟩ := hWAdm
-      exact hle.trans (maxElem_le_thompsonJ hA)
+      exact hle.trans (B6.le_thompsonJ hA)
     calc ⁅W, P⁆ ≤ ⁅thompsonJ (CFSG.pCore 2 G), P⁆ := Subgroup.commutator_mono hWR le_rfl
       _ = ⁅P, thompsonJ (CFSG.pCore 2 G)⁆ := Subgroup.commutator_comm _ _
       _ ≤ Za := h.commutator_cj_Fa_R0_le α hV hF g
-  have hLS : ⁅cj U hh, U⁆ ≤ (S : Subgroup G) := commutator_le_of_le hUhS hUS
+  have hLS : ⁅cj U hh, U⁆ ≤ (S : Subgroup G) := Subgroup.commutator_le_of_le hUhS hUS
   have hsZ : aimg (S : Subgroup G) α.symm Za = Zfix S := aimg_symm_aimg Zfix_le_sylow
   have hLZ : ⁅cj U hh, U⁆ ≤ Zfix S := by
     have h1 := aimg_mono (S := (S : Subgroup G)) (α := α.symm) (hαL.le.trans hWPZa)
@@ -338,9 +340,9 @@ theorem W_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
     h.tr_Fcore_rep α g (Y := W) (h.adm_cj_of_adm_core hWAdm g)
   have hPCW : P ≤ Subgroup.centralizer (W : Set G) :=
     hrepW.le.trans (sup_le (fun w hw => Subgroup.mem_centralizer_iff.mpr fun s hs =>
-      mul_comm_of_comm_eq_one (S7 s hs w hw)) inf_le_right)
+      Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one (S7 s hs w hw)) inf_le_right)
   have hWPbot : ⁅W, P⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hPCW hb) a ha
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hPCW hb) a ha
   have hLbot : ⁅cj U hh, U⁆ = ⊥ := (aimg_eq_bot_iff α hLS).mp (by rw [hαL, hWPbot])
   exact ⟨hWAdm, hWQ, S5, hLbot⟩
 
@@ -384,8 +386,8 @@ theorem mixed_conjugation_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
       rwa [hF] at this
     simp only [hF, hFi, cj_eq_self_of_normal (Y := Fcore G)]
     refine ⟨⟨hAdm, hAdm, hAdm, hAdm⟩, ⟨Fcore_le_sylow, Fcore_le_sylow⟩, ?_, ?_, ?_⟩ <;>
-      exact commutator_eq_bot_of_commute fun a ha b hb =>
-        (isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
+      exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
+        (B6.isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
   · obtain ⟨hWAdm, hWQ, hWF, hL⟩ := h.W_calculus α hV hV' hF hg hhh hhM
     obtain ⟨hPQ, hPAdm, hUF, hUQ, hUAdm⟩ := h.U_facts α hV hg
     have hFi : aimg (S : Subgroup G) α.symm (Fcore G) ≤ (S : Subgroup G) := aimg_le
@@ -420,7 +422,7 @@ theorem mixed_conjugation_calculus (α : (S : Subgroup G) ≃* (S : Subgroup G))
           (g * x * g), aimg (S : Subgroup G) α.symm (Fcore G)⁆ = ⊥ := by
         have h1 := aimg_commutator (S := (S : Subgroup G)) (α := α) hU₀S hFi
         rw [aimg_aimg_symm Fcore_le_sylow, hWF₀] at h1
-        exact (aimg_eq_bot_iff α (commutator_le_of_le hU₀S hFi)).mp h1
+        exact (aimg_eq_bot_iff α (Subgroup.commutator_le_of_le hU₀S hFi)).mp h1
       have e1 : cj (cj (aimg (S : Subgroup G) α.symm
           (cj (aimg (S : Subgroup G) α (Fcore G)) g)) g) (x * g) =
           cj (aimg (S : Subgroup G) α.symm (cj (aimg (S : Subgroup G) α (Fcore G)) g))

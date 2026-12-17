@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y14E
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Set
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,7 +20,7 @@ theorem exists_D₂_surj_eq (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v 
     (ha : a ∈ d.A₂) : ∃ x ∈ d.D₂, x * (d.t * x * d.t⁻¹) = a := by
   obtain ⟨c, hc, hca⟩ := h.C₂_conj a ha
   have ht' : d.t⁻¹ = d.t := h.t_inv
-  rw [h.C₂_eq_D₂_t hB, mem_sup_zpowers_of_normalizer h.t_mem_normalizer_D₂
+  rw [h.C₂_eq_D₂_t hB, mem_sup_zpowers_of_sq_mem h.t_mem_normalizer_D₂
     (by rw [h.t_sq]; exact one_mem _)] at hc
   rcases hc with hc | hc
   · refine ⟨c, hc, ?_⟩
@@ -117,8 +121,8 @@ theorem mem_D₂_of_kr₂ (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * 
     calc a * x' = x' * a * x'⁻¹ * x' := by rw [h1]
       _ = x' * a := by group
   have hx'N : x' ∈ normalizer (d.withT d.A₂ : Set G) := by
-    refine YamadaD.mem_normalizer_sup (YamadaPar.mem_normalizer_of_conj_eq fun a ha => ?_)
-      (YamadaPar.mem_normalizer_of_conj_eq fun y hy => ?_)
+    refine conj_sup_mem (mem_normalizer_of_forall_conj_eq fun a ha => ?_)
+      (mem_normalizer_of_forall_conj_eq fun y hy => ?_)
     · rw [← mem_centralizer_iff.mp hx'CA a ha, mul_inv_cancel_right]
     · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
       rw [(Commute.zpow_right (show Commute x' d.t from hx't.symm) k).eq, mul_inv_cancel_right]
@@ -197,7 +201,7 @@ theorem card_tD_le (h : Hyp d) (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d.V�
       _ ≤ {u : Fin 8 → ZMod 2 | ∀ m < 4, toMat 8 8 (eBits m) *ᵥ u = u}.ncard :=
           Set.ncard_image_le (Set.toFinite _)
       _ ≤ 16 := ncard_fix_le
-  calc Nat.card T = Nat.card φ.ker * Nat.card φ.range := card_eq_card_ker_mul_card_range φ
+  calc Nat.card T = Nat.card φ.ker * Nat.card φ.range := orth_card_eq_ker_mul_range φ
     _ ≤ 2 ^ 10 * 16 := Nat.mul_le_mul hker hrange
     _ = 2 ^ 14 := by norm_num
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrMap
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocB
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,12 +15,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] [Finite Γ₁] [Finite Γ₂] {f : Γ₁ →* Γ₂}
-
-omit [Finite Γ₁] [Finite Γ₂] in
-private lemma map_closure_pair (x y : Γ₁) :
-    closure ({f x, f y} : Set Γ₂) = (closure ({x, y} : Set Γ₁)).map f := by
-  rw [MonoidHom.map_closure]
-  simp
 
 omit [Finite Γ₁] [Finite Γ₂] in
 theorem f14b_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
@@ -60,7 +55,7 @@ theorem f14b_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
     · intro h M hmax hcyc
       have hle : M ≤ (gf.map f).S := le_of_lt hmax.1
       rw [hS] at hle
-      obtain ⟨M₁, _hM₁le, hM₁eq⟩ := exists_eq_map_of_le hf (V := gf.S) hle
+      obtain ⟨M₁, _hM₁le, hM₁eq⟩ := exists_eq_map_of_le hf (L := gf.S) hle
       have hmax₁ : IsMaximalIn gf.S M₁ := by
         have hmax' : IsMaximalIn (gf.S.map f) (M₁.map f) := by
           rw [← hS, hM₁eq]

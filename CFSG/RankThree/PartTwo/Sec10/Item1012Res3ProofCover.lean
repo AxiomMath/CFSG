@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec10.Item1012Res3ProofGL
 import CFSG.RankThree.PartTwo.KFacts.K71Residual
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiCField
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec9.Item95
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -34,7 +39,7 @@ theorem exists_conj_eq_of_isSylowOf {T S₁ S₂ : Subgroup G} {d : G} (hd3 : d 
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3, one_zpow]
   set ρ : D →* MulAut T := T.normalizerMonoidHom.comp (Subgroup.inclusion hDT) with hρ
   have hρapp : ∀ (g : D) (x : T), ((ρ g x : T) : G) = (g : G) * x * (g : G)⁻¹ := fun g x =>
-    Sec4.normalizerMonoidHom_apply_coe (hDT g.2) x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hDT g.2) x
   obtain ⟨Q₁, hQ₁⟩ := h₁
   obtain ⟨Q₂, hQ₂⟩ := h₂
   have hinv : ∀ (Q : Sylow 2 T) {S' : Subgroup G}, (Q : Subgroup T).map T.subtype = S' →
@@ -102,7 +107,7 @@ theorem exists_eq_mul_of_isSylowOf {H T S : Subgroup G} {d : G} (hd3 : d ^ 3 = 1
   have htH : t ∈ H := hTH t htT htd
   have hTHθ : T ⊓ H ≤ inSubgroup (aschbacherSolvableCore 3) H := by
     refine Sec6.le_theta_of_normal inf_le_right (fun x hx => ?_) ?_ ?_
-    · exact SteinbergBY.mem_normalizer_inf (hHT hx) (Subgroup.le_normalizer hx)
+    · exact mem_normalizer_inf_of_mem (hHT hx) (Subgroup.le_normalizer hx)
     · exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective inf_le_left)
     · exact fun h3 => hT3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hnS : t⁻¹ * h ∈ Subgroup.normalizer (S : Set G) := by
@@ -123,7 +128,7 @@ theorem inf_centralizer_le_theta {H S J : Subgroup G}
     J ⊓ Subgroup.centralizer (S : Set G) ≤ inSubgroup (aschbacherSolvableCore 3) H := by
   set Θ := inSubgroup (aschbacherSolvableCore 3) H with hΘ
   set X := J ⊓ Subgroup.centralizer (S : Set G) with hX
-  obtain ⟨hΘs, hΘ3⟩ := Sec6.theta_solvable_and_not_dvd H
+  obtain ⟨hΘs, hΘ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime H
   have hΘH : Θ ≤ H := Sec6.theta_le H
   have hHΘ : H ≤ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta H
   have hXH : X ≤ H := inf_le_left.trans hJH
@@ -134,28 +139,20 @@ theorem inf_centralizer_le_theta {H S J : Subgroup G}
     intro h hh
     obtain ⟨t, ht, n, ⟨hnH, hnS⟩, rfl⟩ := hfrat h hh
     have hnX : n ∈ Subgroup.normalizer (X : Set G) :=
-      SteinbergBY.mem_normalizer_inf (hJnorm ⟨hnH, hnS⟩)
+      mem_normalizer_inf_of_mem (hJnorm ⟨hnH, hnS⟩)
         (Sec10XSteps.normalizer_le_normalizer_centralizer_of hnS)
     refine Subgroup.mul_mem _ (Subgroup.le_normalizer ((le_sup_left : Θ ≤ Y) ht)) ?_
-    exact Sec10XSteps.mem_normalizer_sup_of_mem (hHΘ hnH) hnX
-  have hYs : Group.IsSolvable Y := isSolvable_sup_of_le_normalizer hXΘ hΘs hs
+    exact mem_normalizer_sup_of_mem (hHΘ hnH) hnX
+  have hYs : Group.IsSolvable Y := Sec6.isSolvable_sup_of_le_normalizer hXΘ hΘs hs
   have hY3 : ¬ 3 ∣ Nat.card Y :=
     Step1012ClaimProof.not_dvd_card_sup_of_le_normalizer Nat.prime_three hXΘ hΘ3 h3
   exact le_sup_right.trans (Sec6.le_theta_of_normal hYH hHY hYs hY3)
-
-theorem isSLThreePiAt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {q : ℕ}
-    (hX : Sec4.IsSLThreePiAt X q) : Sec4.IsSLThreePiAt Y q := by
-  obtain ⟨K, hK, hKf, h1 | h1⟩ := hX
-  · obtain ⟨hq, hq3, ⟨f⟩⟩ := h1
-    exact ⟨K, hK, hKf, Or.inl ⟨hq, hq3, ⟨e.symm.trans f⟩⟩⟩
-  · obtain ⟨hq, hq3, ⟨f⟩⟩ := h1
-    exact ⟨K, hK, hKf, Or.inr ⟨hq, hq3, ⟨e.symm.trans f⟩⟩⟩
 
 theorem type_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (hX : Sec4.IsSLThreePiAt X 4 ∨ Sec4.IsTripleCover X (alternatingGroup (Fin 6))) :
     Sec4.IsSLThreePiAt Y 4 ∨ Sec4.IsTripleCover Y (alternatingGroup (Fin 6)) := by
   rcases hX with h4 | h6
-  · exact Or.inl (isSLThreePiAt_of_mulEquiv e h4)
+  · exact Or.inl (Sec12.isSLThreePiAt_congr e h4)
   · exact Or.inr (KFacts.KS14.isTripleCover_congr e h6)
 
 theorem isQuasisimple_and_center_of_type {P : Type} [Group P] [Finite P]
@@ -232,7 +229,7 @@ theorem inf_le_centralizer_of_quasisimple {J S Θ : Subgroup G}
   have hMP : (M.map ξ).Normal := Subgroup.Normal.map hMn ξ hξs
   have hMPs : Group.IsSolvable (M.map ξ) :=
     Group.isSolvable_of_surjective (ξ.subgroupMap_surjective M)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hPq (M.map ξ) with hc | ht
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hPq (M.map ξ) with hc | ht
   · rintro x ⟨hxJ, hxΘ⟩
     have hm : (⟨x, hxJ⟩ : J) ∈ M := hxΘ
     apply hξker ⟨x, hxJ⟩
@@ -290,10 +287,10 @@ theorem exists_mem_thetaComponentsIn_of_cover {H S J : Subgroup G}
   set Θ := inSubgroup (aschbacherSolvableCore 3) H with hΘ
   set P := inSubgroup perfectResidual (Sec4.autIn H S) with hP
   obtain ⟨hPq, hPZ⟩ := isQuasisimple_and_center_of_type
-    (Sec6.isPerfect_inSubgroup_perfectResidual (Sec4.autIn H S)) htype
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual (Sec4.autIn H S)) htype
   set ξ₀ : J →* MulAut S := S.normalizerMonoidHom.comp (Subgroup.inclusion hJS) with hξ₀
   have hJP : Sec4.autIn J S = P := le_antisymm (autIn_le_perfectResidual hJH hJS hJperf) hcov
-  obtain ⟨hΘs, hΘ3⟩ := Sec6.theta_solvable_and_not_dvd H
+  obtain ⟨hΘs, hΘ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime H
   have hJΘ : J ≤ Subgroup.normalizer (Θ : Set G) := hJH.trans (Sec6.le_normalizer_theta H)
   have hJΘC := inf_le_centralizer_of_quasisimple hJS hJΘ hΘs hΘ3 hJP hPq hPZ
   have hmemiff : ∀ x ∈ J, x ∈ Θ ↔ x ∈ Subgroup.centralizer (S : Set G) := fun x hx =>
@@ -397,7 +394,7 @@ theorem residual_cover (H S : Subgroup G) :
   set J := inSubgroup perfectResidual (H ⊓ NS) with hJdef
   have hJHN : J ≤ H ⊓ NS := Subgroup.map_subtype_le _
   have hJS : J ≤ NS := hJHN.trans inf_le_right
-  refine ⟨hJHN, Sec6.isPerfect_inSubgroup_perfectResidual _, fun n hn =>
+  refine ⟨hJHN, PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _, fun n hn =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _ (Subgroup.le_normalizer hn),
     ?_⟩
   set f := S.normalizerMonoidHom with hf
@@ -486,7 +483,7 @@ theorem exists_eq_mul_of_sec10 (h : Sec10Std G A c L a R) {d : G} (hdA : d ∈ A
   have hS'eq : S' = S := hSmax S' ⟨hS'syl.le,
     (isPiSubgroup_piOf_iff Nat.prime_two S').mpr hS'syl.isPGroup, hS'A⟩ hSS'
   rw [hS'eq] at hS'syl
-  obtain ⟨hTs, hT3⟩ := Sec6.theta_solvable_and_not_dvd Ca
+  obtain ⟨hTs, hT3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Ca
   have hCaT : Ca ≤ Subgroup.normalizer (T : Set G) := Sec6.le_normalizer_theta Ca
   have hmemH : ∀ y : G, y ∈ Subgroup.centralizer ((Subgroup.closure {a, d} : Subgroup G) :
       Set G) ↔ y * a = a * y ∧ y * d = d * y := fun y =>

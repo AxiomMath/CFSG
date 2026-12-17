@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU5A8
 public import CFSG.GH74.Uniqueness.SU.SU5J2R
 public import CFSG.CGT.T75P.A8ExclGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -50,7 +51,7 @@ private theorem psi_ker_card : Nat.card psi.ker = 2 := by
 
 private theorem card_S8 : Nat.card S8 = 64 := by
   have h : Nat.card (J2Syl.imgA8) = 64 := by
-    rw [J2Syl.card_imgA8, J2Syl.card_A8_factorization]
+    rw [J2Syl.card_imgA8, card_A8_factorization]
     norm_num
   exact h
 
@@ -97,9 +98,6 @@ theorem S8_card_center : Nat.card (Subgroup.center S8) = 2 := by
 
 private theorem psi_R_sq : ∀ r : J2Syl, r ∈ J2Syl.R → (psi r) ^ 2 = 1 :=
   (by decide +kernel : ∀ r : J2Syl, r ∈ J2Syl.R → (psi r) ^ 2 = 1)
-
-private theorem z0_mem_R : J2Syl.z0 ∈ J2Syl.R := by
-  rw [J2Syl.mem_R]; decide +kernel
 
 theorem S8_exists_e16 : ∃ E : Subgroup S8, Nat.card E = 16 ∧ ∀ x ∈ E, x ^ 2 = 1 := by
   refine ⟨J2Syl.R.map psi, ?_, ?_⟩

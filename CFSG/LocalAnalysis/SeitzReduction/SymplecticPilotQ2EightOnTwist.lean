@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowTwist
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -21,18 +26,6 @@ theorem onNe_zero_of_map_eq_one {x : V} (hx : Q x = 1) : x ≠ 0 := by
   rw [QuadraticMap.map_zero] at hx
   exact zero_ne_one hx
 
-theorem onPolar_self (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, omegaInv_two_eq_zero, zero_mul]
-
-omit [CharP K 2] in
-theorem onReflect_commute {x y : V} (h : polar Q x y = 0) :
-    reflect Q x * reflect Q y = reflect Q y * reflect Q x := by
-  have e := reflect_conj (reflect_mem_orthogonalGroup Q x) y
-  rw [reflect_apply_of_polar_eq_zero h, reflect_inv] at e
-  calc reflect Q x * reflect Q y = reflect Q x * reflect Q y * reflect Q x * reflect Q x := by
-        rw [mul_assoc _ (reflect Q x), reflect_mul_self, mul_one]
-    _ = reflect Q y * reflect Q x := by rw [e]
-
 omit [CharP K 2] in
 theorem onReflect_mul_sq {x y : V} (h : polar Q x y = 0) :
     (reflect Q x * reflect Q y) ^ 2 = 1 := by
@@ -40,7 +33,7 @@ theorem onReflect_mul_sq {x y : V} (h : polar Q x y = 0) :
   calc reflect Q x * reflect Q y * (reflect Q x * reflect Q y) =
         reflect Q x * (reflect Q y * reflect Q x) * reflect Q y := by group
     _ = 1 := by
-      rw [← onReflect_commute h, ← mul_assoc, reflect_mul_self, one_mul, reflect_mul_self]
+      rw [← GH74.Filter.reflect_comm h, ← mul_assoc, reflect_mul_self, one_mul, reflect_mul_self]
 
 theorem onReflect_injective (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate) {x y : V}
     (hx : Q x = 1) (hy : Q y = 1) (h : reflect Q x = reflect Q y) : x = y := by
@@ -48,7 +41,7 @@ theorem onReflect_injective (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegene
   have e := congrArg (fun f : V ≃ₗ[K] V => f z) h
   simp only [reflect_apply_of_map_eq_one_two hx, reflect_apply_of_map_eq_one_two hy,
     polar_comm Q x z, hz, one_smul] at e
-  rcases omegaTwo_eq_zero_or_eq_one hK (polar Q y z) with h0 | h1
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q y z) with h0 | h1
   · rw [h0, zero_smul, add_zero] at e
     exact absurd (add_eq_left.1 e) (onNe_zero_of_map_eq_one hx)
   · rw [h1, one_smul] at e
@@ -74,11 +67,6 @@ end Reflect
 section Dim
 
 variable [FiniteDimensional K V]
-
-omit [FiniteDimensional K V] in
-theorem onPolarBilin_isRefl : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rw [polar_comm, h]
 
 theorem exists_nonsingular_perp_three (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : 6 ≤ finrank K V) {v : V} (hv : Q v = 1) (a x : V) :
@@ -110,7 +98,7 @@ theorem exists_nonsingular_perp_three (hK : Nat.card K = 2) (hQ : (polarBilin Q)
   have hsing : ∀ n ∈ T, Q n = 0 := by
     intro n hn
     obtain ⟨h1, h2, h3⟩ := (hmemT n).1 hn
-    rcases omegaTwo_eq_zero_or_eq_one hK (Q n) with h0 | h0
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q n) with h0 | h0
     · exact h0
     · exact absurd h3 (hc n h0 h1 h2)
   have hTT : T ≤ LinearMap.BilinForm.orthogonal B T := by
@@ -136,7 +124,7 @@ theorem exists_nonsingular_perp_three (hK : Nat.card K = 2) (hQ : (polarBilin Q)
     Submodule.eq_of_le_of_finrank_le hTT (by omega)
   have hvT : v ∈ T := by
     rw [hTeq, hT]
-    exact LinearMap.BilinForm.le_orthogonal_orthogonal onPolarBilin_isRefl
+    exact LinearMap.BilinForm.le_orthogonal_orthogonal ClassicalGroups.Orthogonal.polarBilin_isRefl
       (Submodule.subset_span (by simp))
   rw [hsing v hvT] at hv
   exact zero_ne_one hv
@@ -152,7 +140,7 @@ theorem eq_of_forall_nonsingular (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nond
     (hdim : 6 ≤ finrank K V) {v : V} (hv : Q v = 1) {A C : V ≃ₗ[K] V}
     (h : ∀ x, Q x = 1 → A x = C x) : A = C := by
   refine LinearEquiv.ext fun y => ?_
-  rcases omegaTwo_eq_zero_or_eq_one hK (Q y) with h0 | h1
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q y) with h0 | h1
   · obtain ⟨n, hn, hyn, -, -⟩ := exists_nonsingular_perp_three hK hQ hdim hv y y
     have hQyn : Q (y + n) = 1 := by
       rw [QuadraticMap.map_add Q, h0, hn, hyn, zero_add, add_zero]
@@ -166,7 +154,7 @@ theorem apply_eq_self_of_nonsingular_perp (hK : Nat.card K = 2)
     (hQ : (polarBilin Q).Nondegenerate) (hdim : 6 ≤ finrank K V) {v : V} (hv : Q v = 1) (a : V)
     {A : V ≃ₗ[K] V} (h : ∀ u, Q u = 1 → polar Q a u = 0 → polar Q v u = 0 → A u = u) {y : V}
     (hya : polar Q a y = 0) (hyv : polar Q v y = 0) : A y = y := by
-  rcases omegaTwo_eq_zero_or_eq_one hK (Q y) with h0 | h1
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q y) with h0 | h1
   · obtain ⟨n, hn, hna, hnv, hyn⟩ := exists_nonsingular_perp_three hK hQ hdim hv a y
     have hQyn : Q (y + n) = 1 := by
       rw [QuadraticMap.map_add Q, h0, hn, hyn, zero_add, add_zero]
@@ -176,11 +164,6 @@ theorem apply_eq_self_of_nonsingular_perp (hK : Nat.card K = 2)
       _ = y := by rw [h1', h n hn hna hnv, add_sub_cancel_right]
   · exact h y h1 hya hyv
 
-theorem on_commutator_le_self {X : Type*} [Group X] (H : Subgroup X) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem reflect_mul_reflect_mem_commutator (hK : Nat.card K = 2)
     (hQ : (polarBilin Q).Nondegenerate) (hdim : 6 ≤ finrank K V) {x y : V} (hx : Q x = 1)
     (hy : Q y = 1) : reflect Q x * reflect Q y ∈
@@ -188,19 +171,19 @@ theorem reflect_mul_reflect_mem_commutator (hK : Nat.card K = 2)
   by_cases hxy : x = y
   · rw [hxy, reflect_mul_self]
     exact Subgroup.one_mem _
-  rcases omegaTwo_eq_zero_or_eq_one hK (polar Q x y) with hB0 | hB1
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q x y) with hB0 | hB1
   swap
   · exact reflect_mul_reflect_mem_omega hx hy hB1
   have hx0 := onNe_zero_of_map_eq_one hx
   have hy0 := onNe_zero_of_map_eq_one hy
   have hyx : ∀ c : K, y ≠ c • x := by
     intro c h
-    rcases omegaTwo_eq_zero_or_eq_one hK c with rfl | rfl
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
     · exact hy0 (by rw [h, zero_smul])
     · exact hxy (by rw [h, one_smul])
   have hxy' : ∀ c : K, x ≠ c • y := by
     intro c h
-    rcases omegaTwo_eq_zero_or_eq_one hK c with rfl | rfl
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
     · exact hx0 (by rw [h, zero_smul])
     · exact hxy (by rw [h, one_smul])
   obtain ⟨z₁, hz₁x, hz₁y⟩ := omegaInv_exists_polar_eq_zero_polar_eq_one hQ hx0 hyx
@@ -211,7 +194,7 @@ theorem reflect_mul_reflect_mem_commutator (hK : Nat.card K = 2)
       rw [hz₀, polar_add_right, polar_comm Q x z₁, hz₁x, polar_comm Q x z₂, hz₂x, zero_add]
     have hz₀y : polar Q z₀ y = 1 := by
       rw [hz₀, polar_add_left, hz₁y, hz₂y, add_zero]
-    rcases omegaTwo_eq_zero_or_eq_one hK (Q z₀) with h0 | h1
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q z₀) with h0 | h1
     · obtain ⟨n, hn, hny, hnx, hnz⟩ := exists_nonsingular_perp_three hK hQ hdim hx y z₀
       refine ⟨z₀ + n, ?_, ?_, ?_⟩
       · rw [QuadraticMap.map_add Q, h0, hn, hnz, zero_add, add_zero]
@@ -311,8 +294,8 @@ theorem eq_reflect_or_eq_reflect_of_fix (hK : Nat.card K = 2) (hQ : (polarBilin 
   have hset : ∀ x, x ≠ 0 → τ x = polar Q v (τ x) • a + polar Q a (τ x) • v →
       τ x = a ∨ τ x = v ∨ τ x = a + v := by
     intro x hx0 hx
-    rcases omegaTwo_eq_zero_or_eq_one hK (polar Q v (τ x)) with h1 | h1 <;>
-      rcases omegaTwo_eq_zero_or_eq_one hK (polar Q a (τ x)) with h2 | h2 <;>
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q v (τ x)) with h1 | h1 <;>
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q a (τ x)) with h2 | h2 <;>
       rw [h1, h2] at hx <;> simp only [zero_smul, one_smul, zero_add, add_zero] at hx
     · exact absurd (τ.injective (hx.trans (map_zero τ).symm)) hx0
     · exact Or.inr (Or.inl hx)
@@ -473,7 +456,7 @@ theorem exists_tau_of_commute_conj (hK : Nat.card K = 2) (hQ : (polarBilin Q).No
           reflect Q v * (reflect Q v * reflect Q u * (reflect Q x * reflect Q v)) * reflect Q v
         calc reflect Q x * reflect Q v * (reflect Q v * reflect Q u) =
             reflect Q x * (reflect Q v * reflect Q v) * reflect Q u := by group
-          _ = reflect Q u * reflect Q x := by rw [reflect_mul_self, mul_one, onReflect_commute hux]
+          _ = reflect Q u * reflect Q x := by rw [reflect_mul_self, mul_one, GH74.Filter.reflect_comm hux]
           _ = (reflect Q v * reflect Q v) * reflect Q u * reflect Q x *
                 (reflect Q v * reflect Q v) := by rw [reflect_mul_self, one_mul, mul_one]
           _ = _ := by group
@@ -483,11 +466,6 @@ theorem exists_tau_of_commute_conj (hK : Nat.card K = 2) (hQ : (polarBilin Q).No
       have h1 : reflect Q (((A : V ≃ₗ[K] V) * reflect Q v) u) = reflect Q u := by
         rw [← reflect_conj hτO u, hc, mul_inv_cancel_right]
       exact onReflect_injective hK hQ (by rw [map_of_mem hτO, hu]) hu h1
-
-theorem on_eq_one_of_pow_two_of_pow_three {X : Type*} [Group X] {x : X} (h2 : x ^ 2 = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h2, h3, inv_one, one_mul]
 
 theorem eq_one_or_eq_conj_reflect_of_commute_conj (hK : Nat.card K = 2)
     (hQ : (polarBilin Q).Nondegenerate) (hdim : 6 ≤ finrank K V) {v : V} (hv : Q v = 1)
@@ -531,10 +509,10 @@ theorem eq_one_or_eq_conj_reflect_of_commute_conj (hK : Nat.card K = 2)
         (reflect Q b * reflect Q (a + v)) ^ n = 1 := by
       intro n hn
       rw [← key, ← Subgroup.coe_pow, ← map_pow, hn, map_one, Subgroup.coe_one]
-    rcases omegaTwo_eq_zero_or_eq_one hK (polar Q b a) with h0 | h1
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q b a) with h0 | h1
     · have h2 := hpow 2 (Subtype.ext (by rw [Subgroup.coe_pow]; exact onReflect_mul_sq h0))
       have h3 := reflect_mul_reflect_pow_three_two hb hQav (by rw [hab, h0, zero_add])
-      have h5 := onEq_of_reflect_mul_eq_one hK hQ hb hQav (on_eq_one_of_pow_two_of_pow_three h2 h3)
+      have h5 := onEq_of_reflect_mul_eq_one hK hQ hb hQav (GF2Type.Smith1980Orth.eq_one_of_pow_two_of_pow_three h2 h3)
       have h6 : polar Q b (a + v) = 0 := by rw [← h5]; exact onPolar_self b
       rw [hab, h0, zero_add] at h6
       exact one_ne_zero h6
@@ -543,7 +521,7 @@ theorem eq_one_or_eq_conj_reflect_of_commute_conj (hK : Nat.card K = 2)
         exact reflect_mul_reflect_pow_three_two hb ha h1))
       have h3 := onReflect_mul_sq (Q := Q) (x := b) (y := a + v)
         (by rw [hab, h1, CharTwo.add_self_eq_zero])
-      have h4 := on_eq_one_of_pow_two_of_pow_three h3 h2
+      have h4 := GF2Type.Smith1980Orth.eq_one_of_pow_two_of_pow_three h3 h2
       have h5 := onEq_of_reflect_mul_eq_one hK hQ hb hQav h4
       have h6 : (⟨_, hmem⟩ : Ω) = 1 := by
         rw [← MulEquiv.map_eq_one_iff α]
@@ -555,7 +533,7 @@ theorem eq_one_or_eq_conj_reflect_of_commute_conj (hK : Nat.card K = 2)
   · left
     have hall : ∀ x, Q x = 1 → τ x = reflect Q x := by
       intro x hx
-      rcases omegaTwo_eq_zero_or_eq_one hK (polar Q v x) with h0 | h1
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q v x) with h0 | h1
       · exact hperp x hx h0
       · exact h x hx h1
     refine MulEquiv.ext fun g => Subtype.ext ?_
@@ -570,7 +548,7 @@ theorem eq_one_or_eq_conj_reflect_of_commute_conj (hK : Nat.card K = 2)
   · right
     have hall : ∀ x, Q x = 1 → τ x = reflect Q (reflect Q v x) := by
       intro x hx
-      rcases omegaTwo_eq_zero_or_eq_one hK (polar Q v x) with h0 | h1
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q v x) with h0 | h1
       · rw [hperp x hx h0, reflect_apply_of_polar_eq_zero h0]
       · rw [h x hx h1, reflect_apply_of_map_eq_one_two hv, h1, one_smul]
     intro g

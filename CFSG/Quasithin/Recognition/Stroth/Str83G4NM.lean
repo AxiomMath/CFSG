@@ -157,7 +157,7 @@ theorem str83G4_exists_mem_of_mem_suzukiZ0
     have hmem : s * s ∈ pCore 2 ↥(L1 ⊔ S) :=
       (QuotientGroup.eq_one_iff (s * s)).mp hsq
     have hmemG : ((s * s : ↥(L1 ⊔ S)) : G) ∈ pCoreOf 2 (L1 ⊔ S) :=
-      (F1.mem_pCore_iff_coe (s * s)).mp hmem
+      (A38c8.mem_pCore_iff_coe' (s * s)).mp hmem
     rw [hpc] at hmemG
     simpa [pow_two] using hmemG
   have hsmem : (s : G) ∈ C ⊔ Q1 L1 L2 S := (hC (s : G)).mpr ⟨hsS, hs2⟩
@@ -174,7 +174,7 @@ theorem str83G4_exists_mem_of_mem_suzukiZ0
       obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hx
       change QuotientGroup.mk q = 1
       rw [QuotientGroup.eq_one_iff]
-      exact (F1.mem_pCore_iff_coe q).mpr (hpc ▸ Subgroup.mem_subgroupOf.mp hq)
+      exact (A38c8.mem_pCore_iff_coe' q).mpr (hpc ▸ Subgroup.mem_subgroupOf.mp hq)
     rw [hbot, sup_bot_eq]
   have hπs : QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S)) s ∈
       (C.subgroupOf (L1 ⊔ S)).map (QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S))) := by
@@ -230,7 +230,7 @@ theorem str83G4_exists_sectionSetup
   let : CommGroup (Ch3z.chiefMod L N) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod L N)) := l2ChiefSectionModule hE
   have hnt : ∃ g, sectionRep hHL hHN hNL hE hO e g ≠ 1 := by
-    obtain ⟨y, hyR, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+    obtain ⟨y, hyR, hyC⟩ := not_le_iff_exists_mem_notMem.mp hnc
     have hyH : y ∈ L1 ⊔ S := twoResidual_le _ hyR
     obtain ⟨n, hnN, hn⟩ : ∃ n ∈ N, y * n * y⁻¹ * n⁻¹ ∉ L := by
       by_contra hall

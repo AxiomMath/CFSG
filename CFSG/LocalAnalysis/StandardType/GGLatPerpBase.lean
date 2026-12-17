@@ -45,13 +45,6 @@ theorem lat_zmod_one_ne_zero {p : ℕ} (hp : p.Prime) : (1 : ZMod p) ≠ 0 := by
   have := hp.two_le
   omega
 
-theorem lat_zmod_two_ne_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  rw [show (2 : ZMod p) = ((2 : ℕ) : ZMod p) by norm_num, ZMod.natCast_eq_zero_iff] at h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) h
-  have := hp.two_le
-  omega
-
 theorem latChar_corootCoord (τ : Tag) (p : ℕ) (α β : Fin τ.rank → ℤ) :
     latChar p (corootCoord p (Tag.symmetrizedCartan τ) α) β =
       ((cartInt (Tag.symmetrizedCartan τ) α β : ℤ) : ZMod p) := by

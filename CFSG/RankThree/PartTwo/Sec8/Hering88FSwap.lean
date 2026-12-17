@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88Cases
 public import CFSG.RankThree.PartTwo.Sec8.Hering88FModel
 public import CFSG.RankThree.PartTwo.Sec8.Hering88FSmall
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -25,7 +27,7 @@ theorem not_isSolvable_inf_barCentralizer_abs {G : Type} [Group G] [Finite G]
   intro hsolv
   set T := inSubgroup perfectResidual (I' ⊓ Subgroup.centralizer ({d} : Set G)) with hT
   have hTp : Group.IsPerfect T := Item87Proof.isPerfect_residual _
-  have hTI : T ≤ I' ⊓ Subgroup.centralizer ({d} : Set G) := Item87Proof.residual_le _
+  have hTI : T ≤ I' ⊓ Subgroup.centralizer ({d} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hTY : T ≤ Y := hTI.trans (inf_le_left.trans hIY)
   have hT₀T : T₀ ≤ T := KFacts.le_inSubgroup_perfectResidual hT₀p (le_inf hT₀I hT₀d)
   have hT1 : T ≠ ⊥ := fun hbot => hT₀ (le_bot_iff.mp (hbot ▸ hT₀T))
@@ -34,11 +36,11 @@ theorem not_isSolvable_inf_barCentralizer_abs {G : Type} [Group G] [Finite G]
     imageModTheta_residual_inf_centralizer_eq hIY hdN hdI hd3
   have hπI : imageModTheta Y I' ≤ barCentralizer (Subgroup.zpowers x) Y := by
     rw [← KFacts.imageModTheta_centralizer_eq hxN ⟨1, by simpa using hx3⟩]
-    exact imageModTheta_mono' (le_inf hIY hIx)
+    exact Item812Res11.imageModTheta_mono (le_inf hIY hIx)
   have hPle : imageModTheta Y T ≤
       barCentralizer (Subgroup.zpowers x) Y ⊓ barCentralizer (Subgroup.zpowers d) Y := by
     rw [hπT]
-    exact (Item87Proof.residual_le _).trans (inf_le_inf_right _ hπI)
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_inf_right _ hπI)
   have hPbot : imageModTheta Y T = ⊥ := by
     by_contra hne
     have : Nontrivial (imageModTheta Y T) := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
@@ -66,7 +68,7 @@ theorem classB_core_abs {G : Type} [Group G] [Finite G] {Y I' : Subgroup G} {x d
   · exact hL
   exfalso
   set T := inSubgroup perfectResidual (I' ⊓ Subgroup.centralizer ({d} : Set G)) with hT
-  have hTI : T ≤ I' ⊓ Subgroup.centralizer ({d} : Set G) := Item87Proof.residual_le _
+  have hTI : T ≤ I' ⊓ Subgroup.centralizer ({d} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hTY : T ≤ Y := hTI.trans (inf_le_left.trans hIY)
   have hTeq : imageModTheta Y T = inSubgroup perfectResidual
       (barCentralizer (Subgroup.zpowers x) Y ⊓ barCentralizer (Subgroup.zpowers d) Y) := by
@@ -107,8 +109,8 @@ theorem exists_T₀ (hF : KF84Field) {G : Type} [Group G] [Finite G] {A : Subgro
     · exact Or.inl ⟨Item87Res2Proof.odd_of_isGammaTypeRee hRee, hSU⟩
     · exact Or.inr hL2
   have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-    le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-      ((Item87Proof.residual_le _).trans inf_le_right)
+    le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+      ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
     intro k hk
     have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -121,8 +123,8 @@ theorem exists_T₀ (hF : KF84Field) {G : Type} [Group G] [Finite G] {A : Subgro
       · exact (Subgroup.mem_centralizer_singleton_iff.mp hkb).symm
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp hk' d hdcl).symm
-  refine ⟨_, Item87Proof.isPerfect_residual _, hT₀, Item87Proof.residual_le _, ?_⟩
-  exact (Item87Proof.residual_le _).trans (inf_le_left.trans hKd)
+  refine ⟨_, Item87Proof.isPerfect_residual _, hT₀, PartOne.FieldFix.inSubgroup_perfectResidual_le_self _, ?_⟩
+  exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hKd)
 
 theorem not_isSolvable_inf_barCentralizer_swap (h45 : Sec4.Item4_5) (hF : KF84Field)
     {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G}
@@ -150,7 +152,7 @@ theorem not_isSolvable_inf_barCentralizer_swap (h45 : Sec4.Item4_5) (hF : KF84Fi
   have hdJ : d ∈ Subgroup.normalizer (sec8J X a : Set G) :=
     CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨hAX hdA, Subgroup.le_normalizer hda⟩)
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hT₀J : T₀ ≤ sec8J X a :=
     KFacts.le_inSubgroup_perfectResidual hT₀p
       (le_inf (hT₀le.trans (inf_le_left.trans hKX)) (hT₀le.trans inf_le_right))
@@ -188,10 +190,10 @@ theorem not_card_eq_projSL_statedSU {n n' : ℕ} (hn : 1 ≤ n) (hn' : 1 ≤ n')
       Nat.card (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ (3 * n)) F)) : False := by
   rw [Item87Proof.card_projSL_two_three hn', Item87Proof.card_statedSU_three_two hF] at hcard
   set f := 3 * n with hf
-  have ho1 : Odd ((2 ^ (3 * n')) ^ 2 - 1) := Item87Proof.odd_two_pow_sq_sub_one (by omega)
+  have ho1 : Odd ((2 ^ (3 * n')) ^ 2 - 1) := StandardType.l02qu6_odd_card_sub_one (by omega)
   have ho2 : Odd (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) :=
-    (Item87Proof.odd_two_pow_sq_sub_one (by omega)).mul
-      (Item87Proof.odd_two_pow_cube_add_one (by omega))
+    (StandardType.l02qu6_odd_card_sub_one (by omega)).mul
+      (odd_two_pow_cube_add_one (by omega))
   have heq : 3 * n' = 3 * f := by
     rcases lt_trichotomy (3 * n') (3 * f) with hlt | heq | hgt
     · exfalso

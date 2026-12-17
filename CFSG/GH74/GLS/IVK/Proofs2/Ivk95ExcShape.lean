@@ -28,7 +28,7 @@ theorem false_of_sl2_in_centralizer (h : Ivk95Cfg z) {I : Subgroup ↥(centraliz
 theorem false_of_shape (h : Ivk95Cfg z) {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁] [Finite F₂]
     (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd (Nat.card F₂))
     (S : Ivk47ab.Shape ↥(centralizer ({z} : Set J)) F₁ F₂) : False := by
-  rcases CFSG.LocalCores.component_normal_subgroup h.isComponent (GHInv.normal_I₂ S) with hle | hbot
+  rcases CFSG.LocalCores.component_normal_subgroup h.isComponent (Ivk47ab.Shape.normal₂ S) with hle | hbot
   · exact h.false_of_sl2_in_centralizer hodd₁ S.e₁ fun a ha b hb => S.comm a ha b (hle hb)
   · have hc := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
     exact h.false_of_sl2_in_centralizer hodd₂ S.e₂ fun a ha b hb =>

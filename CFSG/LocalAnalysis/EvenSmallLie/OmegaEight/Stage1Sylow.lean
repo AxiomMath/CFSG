@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -102,62 +105,6 @@ theorem exists_dvd_modEq_of_orderOf [Finite G] {E : Subgroup G} (hE : Nat.card E
   rw [hgq, show (128 : ℕ) = 2 ^ 7 by norm_num] at h1
   exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h1))
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at *
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_zpowers {g x : G} (h : g * x = x * g) :
-    g ∈ normalizer ((zpowers x : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  congr 1
-  change g * x * g⁻¹ = x
-  rw [h, mul_inv_cancel_right]
-
-theorem exists_mem_normalizer_not_mem [Finite G] {H T : Subgroup G} (hT : IsPGroup 2 T)
-    (hHT : H < T) : ∃ n ∈ T, n ∈ normalizer (H : Set G) ∧ n ∉ H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent T := hT.isNilpotent
-  have hlt : H.subgroupOf T < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply (lt_iff_le_not_ge.1 hHT).2
-    intro x hx
-    have : (⟨x, hx⟩ : T) ∈ H.subgroupOf T := h ▸ mem_top _
-    exact this
-  obtain ⟨⟨n, hnT⟩, hn1, hn2⟩ := IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent _ hlt)
-  have hconj : ∀ m : T, m ∈ normalizer ((H.subgroupOf T : Subgroup T) : Set T) →
-      ∀ x ∈ H, (m : G) * x * (m : G)⁻¹ ∈ H := by
-    intro m hm x hx
-    have hxT : x ∈ T := hHT.le hx
-    have := (mem_normalizer_iff.1 hm ⟨x, hxT⟩).1 hx
-    exact this
-  refine ⟨n, hnT, mem_normalizer_iff.2 fun x => ⟨hconj _ hn1 x, fun hx => ?_⟩, hn2⟩
-  have h2 := hconj _ (inv_mem hn1) _ hx
-  simpa [mul_assoc] using h2
-
-theorem t_mem_sup {X : Subgroup G} : t ∈ X ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-
-theorem pResidual_two_eq_top [Finite G] (hG : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : pResidual 2 G = ⊤ := by
-  refine eq_top_iff.2 (le_iInf fun N => le_iInf fun hN => le_iInf fun hp => ?_)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exfalso
-    have h2 : IsPGroup 2 G := fun x => by
-      obtain ⟨k, hk⟩ := hp x
-      rw [h, mem_bot] at hk
-      exact ⟨k, hk⟩
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hc : Nontrivial (center G) := h2.center_nontrivial
-    rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with hz | hz
-    · rw [hz] at hc
-      obtain ⟨x, y, hxy⟩ := hc
-      exact hxy (Subsingleton.elim x y)
-    · obtain ⟨a, b, hab⟩ := hnab
-      exact hab (mem_center_iff.mp (hz ▸ mem_top a : a ∈ center G) b).symm
-  · rw [h]
-
 namespace ShapeAB
 
 variable (hA : ShapeAB t L U Q P)
@@ -231,8 +178,8 @@ theorem mem_sup_iff {X : Subgroup G} (hXL : X ≤ L) {x : G} :
     · exact ⟨u, hu, Or.inl (mul_one u)⟩
     · exact ⟨u, hu, Or.inr rfl⟩
   · rintro ⟨u, hu, rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem isPGroup_sup {X : Subgroup G} (hXL : X ≤ L) (hU : IsPGroup 2 X) :
     IsPGroup 2 (X ⊔ zpowers t : Subgroup G) := by
@@ -275,7 +222,7 @@ theorem not_isSylow [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b
     rw [inv_inv]
     exact hUL hx
   have h := thompson_transfer_lemma S hUS hidx hA.orderOf_eq hQu
-  rw [pResidual_two_eq_top hG hnab] at h
+  rw [Stage2.pResidual_eq_top_of_simple hG hnab] at h
   exact h (mem_top t)
 
 theorem exists_conj_eq_mul [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
@@ -287,7 +234,7 @@ theorem exists_conj_eq_mul [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := hTH.exists_le_sylow
   have hlt : TH < S := lt_of_le_of_ne hS (fun h => hA.not_isSylow hG hnab hodd hUL S h.symm)
-  obtain ⟨n, hnS, hnN, hnTH⟩ := exists_mem_normalizer_not_mem S.isPGroup hlt
+  obtain ⟨n, hnS, hnN, hnTH⟩ := exists_mem_normalizer_ssub_twoGroup S.isPGroup hlt
   have hTHC : TH ≤ centralizer ({t} : Set G) :=
     sup_le (hUL.trans hA.le_centralizer) (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
   have hnt : n * t ≠ t * n := by
@@ -296,7 +243,7 @@ theorem exists_conj_eq_mul [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G
     have hVS : V ≤ S := sup_le hS (zpowers_le.2 hnS)
     have hV : V = TH := hA.sylow V (sup_le hTHC (zpowers_le.2
       (mem_centralizer_singleton_iff.2 hnt))) (S.isPGroup.to_le hVS) le_sup_left
-    exact hnTH (hV ▸ mem_sup_right (mem_zpowers n))
+    exact hnTH (hV ▸ Subgroup.mem_sup_right (mem_zpowers n))
   have hmem : n * t * n⁻¹ ∈ TH := (mem_normalizer_iff.1 hnN t).1 t_mem_sup
   have hcent : ∀ x ∈ TH, n * t * n⁻¹ * x = x * (n * t * n⁻¹) := by
     intro x hx
@@ -310,7 +257,7 @@ theorem exists_conj_eq_mul [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G
   obtain ⟨u, hu, hcase⟩ := (hA.mem_sup_iff hUL).1 hmem
   have hu' : ∀ y ∈ U, u * y = y * u := by
     intro y hy
-    have h1 := hcent y (mem_sup_left hy)
+    have h1 := hcent y (Subgroup.mem_sup_left hy)
     have hty : y * t = t * y := hA.commute_of_mem (hUL hy)
     rcases hcase with h | h <;> rw [h] at h1
     · exact h1

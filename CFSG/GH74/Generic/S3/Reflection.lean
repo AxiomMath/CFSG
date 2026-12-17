@@ -10,17 +10,9 @@ namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic Subgroup
 
-theorem ringChar_ne_two_of_odd_card {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    ringChar F ≠ 2 := by
-  intro hc
-  have h2F : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_odd_natCard h
-  apply h2F
-  have := ringChar.of_eq hc
-  simpa using CharP.cast_eq_zero F 2
-
 theorem b_S3_L4Reflection_lin : B_S3_L4Reflection_lin := by
   intro G _ _ hG F _ _ p f hp hp2 hF hq hq4 x z u Y hx hA3 hRefl
-  have hchar := ringChar_ne_two_of_odd_card (F := F)
+  have hchar := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card (K := F)
     (by rw [hF]; exact (hp.odd_of_ne_two hp2).pow)
   obtain ⟨j, hjY, hjj, hconj⟩ := exists_refl_conj_lin hA3 p f hp hp2 hF hq hq4
   obtain ⟨g1, hg1, hg1z⟩ := hA3.exists_noncommuting p f hp hp2 hF hq
@@ -51,7 +43,7 @@ theorem b_S3_L4Reflection_uni : B_S3_L4Reflection_uni := by
   have : Fact p.Prime := ⟨hp⟩
   have : CharP F₂ p :=
     CFSG.SectionRank.ClassicalOdd.charP_of_card (p := p) (f := f * 2) (by rw [hF₂, pow_mul])
-  have hchar := ringChar_ne_two_of_odd_card (F := F)
+  have hchar := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card (K := F)
     (by rw [hF]; exact (hp.odd_of_ne_two hp2).pow)
   obtain ⟨j, hjY, hjj, hconj⟩ := exists_refl_conj_uni p f hA3 hp2 hF₂ hF hq hq4
   obtain ⟨g1, hg1, hg1z⟩ := hA3.exists_noncommuting hF₂ hF hp2 hq

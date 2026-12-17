@@ -113,13 +113,13 @@ theorem nq_original_configuration_has_another_maximal_two_local
   set P : Subgroup G := ((P₀ : Subgroup ↥E).map E.subtype).map L.subtype with hPdef
   have hTL : T ≤ normalizer (L : Set G) := h.eq_normalizer ▸ h.t_le
   have hTE : T ≤ normalizer (EG : Set G) := fun t ht =>
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic E (hTL ht)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map E (hTL ht)
   have hOT : OG ≤ T := by
     have hMsyl : IsSylowIn 2 T M :=
       ⟨h.t_le, h.sylow.1, fun hd => h.sylow.2 (hd.trans (Subgroup.relIndex_dvd_index_of_le h.t_le))⟩
     have hOM : OG ≤ M := (map_subtype_le _).trans h.l_le
     have hMN : M ≤ normalizer (OG : Set G) := fun m hm =>
-      LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic N (h.eq_normalizer ▸ hm)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map N (h.eq_normalizer ▸ hm)
     exact hMsyl.le_of_normal hOM ((normal_subgroupOf_iff_le_normalizer hOM).mpr hMN)
       (CFSG.pCore_isPGroup.map _)
   have hPE : P ≤ EG := map_mono (map_subtype_le _)

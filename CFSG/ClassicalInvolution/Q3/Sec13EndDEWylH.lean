@@ -5,6 +5,15 @@ public import CFSG.ClassicalInvolution.Q3.Sec13RecogS
 public import CFSG.ClassicalInvolution.Q3.Sec13RecogQ8
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAGLFin
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -303,18 +312,6 @@ namespace DE4Hyp
 variable {Ω : Set (Subgroup G)} (h : DE4Hyp Ω)
 include h
 
-omit [Group G] [Finite G] h in
-private theorem dewh1_smul_inj : ∀ b : Lab2, b ≠ 0 → ∀ c c' : ZMod 2, c • b = c' • b → c = c' := by
-  decide
-
-omit [Finite G] h in
-private theorem dewh1_zpowers_invol {N : Subgroup G} {x g : G} (hN : IsUniqueInvolution N x)
-    (hg : g ∈ Subgroup.zpowers x) : g = 1 ∨ g = x := by
-  have hsq : g * g = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    rw [← (Commute.refl x).mul_zpow k, hN.sq, one_zpow]
-  exact hN.unique g ((Subgroup.zpowers_le.mpr hN.mem) hg) hsq
-
 omit h [Finite G] in
 private theorem dewh1_shift_mem_dew1V (S : TwinShift Ω) {N : Subgroup G} {x : G}
     (hN : N ∈ dew1V Ω x) (m : Lab2) : S.shift m N ∈ dew1V Ω x := by
@@ -322,7 +319,7 @@ private theorem dewh1_shift_mem_dew1V (S : TwinShift Ω) {N : Subgroup G} {x : G
   exact S.shift_mem m N hN.1
 
 omit [Finite G] h in
-private theorem dewh1_twins (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {N : Subgroup G} {x : G}
+public theorem dewh1_twins (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {N : Subgroup G} {x : G}
     (hN : N ∈ dew1V Ω x) : DewTwins Ω N (S.shift b N) x := by
   have hs := dewh1_shift_mem_dew1V S hN b
   refine ⟨hN.1, hs.1, hN.2, hs.2, ?_⟩
@@ -626,7 +623,7 @@ private theorem dewh1_coset (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {e a : 
   intro z
   rw [h.lam_mul S ((pCore 2 G).inv_mem he.1) ha.1 z, h.lam_inv S he.1 z,
     h.lam_eq_smul_dewFun S hb he z, h.lam_eq_smul_dewFun S hb ha z, hea]
-  exact lab2_add_self _
+  exact dd_lab2_add_self _
 
 private theorem dewh1_dewFun_mul (S : TwinShift Ω) {b : Lab2} {e c : G}
     (he : e ∈ dewA S b) (hc : c ∈ zGroup Ω) : dewFun S (e * c) = dewFun S e := by
@@ -652,7 +649,7 @@ private theorem dewh1_exists_elt (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {f
   funext z
   have h1 := h.lam_eq_smul_dewFun S hb hqA z
   rw [hql z] at h1
-  exact (DE4Hyp.dewh1_smul_inj b hb _ _ h1).symm
+  exact (dewe_smul_inj b hb _ _ h1).symm
 
 private theorem dewh1_label (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {f : G → ZMod 2}
     (_hf : f ∈ DE2Hyp.deq2Dual Ω) {e : G} (he : e ∈ dewA S b) (hef : dewFun S e = f)
@@ -661,7 +658,7 @@ private theorem dewh1_label (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {f : G 
   obtain ⟨φ, -, hφu, hφ⟩ := (h.lam_dewDelta_range S hb hK hu).1 e heK
   have h1 := h.lam_eq_smul_dewFun S hb he u
   rw [hφ u, hef] at h1
-  exact ((DE4Hyp.dewh1_smul_inj b hb _ _ h1).symm).trans hφu
+  exact ((dewe_smul_inj b hb _ _ h1).symm).trans hφu
 
 private theorem dewh1_eq_or_mul_x (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {x : G}
     {N : Subgroup G} (hN : N ∈ dew1V Ω x) {e₁ e₂ : G}
@@ -671,7 +668,7 @@ private theorem dewh1_eq_or_mul_x (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {
   have hg : e₁⁻¹ * e₂ ∈ dewDelta N (S.shift b N) ⊓ zGroup Ω :=
     ⟨(dewDelta N (S.shift b N)).mul_mem ((dewDelta N (S.shift b N)).inv_mem he₁) he₂, hD⟩
   rw [hinf] at hg
-  rcases DE4Hyp.dewh1_zpowers_invol hN.2 hg with h1 | h1
+  rcases deb_mem_zpowers_involution hN.2 hg with h1 | h1
   · left
     calc e₂ = e₁ * (e₁⁻¹ * e₂) := by group
       _ = e₁ := by rw [h1, mul_one]
@@ -680,7 +677,7 @@ private theorem dewh1_eq_or_mul_x (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {
       _ = e₁ * x := by rw [h1]
 
 omit h [Finite G] in
-private theorem dewh1_delta_swap (S : TwinShift Ω) {b : Lab2} {N : Subgroup G} (hN : N ∈ Ω) :
+public theorem dewh1_delta_swap (S : TwinShift Ω) {b : Lab2} {N : Subgroup G} (hN : N ∈ Ω) :
     dewDelta (S.shift b N) (S.shift b (S.shift b N)) = dewDelta N (S.shift b N) := by
   rw [S.shift_shift_self b hN]
   unfold dewDelta
@@ -1060,7 +1057,7 @@ theorem edgeSet_centralizes (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {f : G 
       exact hf0 (funext hcon)
     have h1 := h.lam_eq_smul_dewFun S hb he.1.1 y
     rw [h.lam_of_mem_zGroup S heD y, he.1.2] at h1
-    exact hfy (DE4Hyp.dewh1_smul_inj b hb _ _ (h1.symm.trans (zero_smul (ZMod 2) b).symm))
+    exact hfy (dewe_smul_inj b hb _ _ (h1.symm.trans (zero_smul (ZMod 2) b).symm))
   refine ⟨?_, ?_⟩
   · intro J hJ hJM hJs j hj
     obtain ⟨k, hk, j', hj', hkj, -⟩ := (h.mem_dewDelta_iff (CFSG.ClassicalInvolution.Q3.Sec13.DE4Hyp.dewh1_twins S hb hM)).mp heM
@@ -1101,22 +1098,6 @@ theorem dewh2_two_zeros {f : G → ZMod 2} (hf : f ∈ DE2Hyp.deq2Dual Ω) :
   exact ⟨u, hu, u', hu', hu1, hu'1, fun h0 => hgu (by rw [h0]; exact hgu'), hfu, hfu'⟩
 
 omit h in
-omit [Finite G] in
-theorem dewh2_zpowers_inv {x g : G} (hx : x * x = 1) (hg : g ∈ Subgroup.zpowers x) :
-    g = 1 ∨ g = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hx, one_zpow, one_mul]
-
-omit h in
-omit [Finite G] in
-theorem dewh2_mul_ne {a d : G} (hd : d ≠ 1) : a ≠ a * d :=
-  fun h0 => hd (mul_left_cancel (h0.symm.trans (mul_one a).symm))
-
-omit h in
 theorem dewh2_eq_of_four {α : Type*} {s : Set α} (hs : s.ncard = 4) (hfin : s.Finite)
     {a b c d y : α} (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s) (hd : d ∈ s) (hy : y ∈ s)
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
@@ -1133,11 +1114,6 @@ theorem dewh2_eq_of_four {α : Type*} {s : Set α} (hs : s.ncard = 4) (hfin : s.
   rw [← heq] at hy
   simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hy
 
-omit [Finite G] h in
-theorem dewh2_ne_shift (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : Subgroup G}
-    (hK : K ∈ Ω) : K ≠ S.shift b K :=
-  fun e => hb (S.shift_free b K hK e.symm)
-
 omit h [Finite G] in
 theorem dewh2_shift_not_mem (S : TwinShift Ω) {b : Lab2} {X : Set (Subgroup G)}
     (hX : IsDewPoint S b X) {M : Subgroup G} (hM : M ∈ Ω) (hMX : M ∉ X) :
@@ -1153,26 +1129,13 @@ theorem dewh2_shift_mem_dew1V (S : TwinShift Ω) {b : Lab2} {M : Subgroup G} {x 
   rw [dew1V_eq_twinSet hM.1 hM.2]
   exact S.shift_mem b M hM.1
 
-omit h [Finite G] in
-theorem dewh2_twins (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {M : Subgroup G} {x : G}
-    (hM : M ∈ dew1V Ω x) : DewTwins Ω M (S.shift b M) x :=
-  ⟨hM.1, (DE4Hyp.dewh2_shift_mem_dew1V S hM).1, hM.2, (DE4Hyp.dewh2_shift_mem_dew1V S hM).2,
-    DE4Hyp.dewh2_ne_shift S hb hM.1⟩
-
 theorem dewh2_inf_zGroup (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {M : Subgroup G} {x : G}
     (hM : M ∈ dew1V Ω x) : dewDelta M (S.shift b M) ⊓ zGroup Ω = Subgroup.zpowers x :=
-  h.dewDelta_inf_zGroup (CFSG.ClassicalInvolution.Q3.Sec13.DE4Hyp.dewh2_twins S hb hM)
+  h.dewDelta_inf_zGroup (dewh1_twins S hb hM)
 
 theorem dewh2_zpowers_le (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {M : Subgroup G} {x : G}
     (hM : M ∈ dew1V Ω x) : Subgroup.zpowers x ≤ dewDelta M (S.shift b M) :=
-  h.zpowers_le_dewDelta (CFSG.ClassicalInvolution.Q3.Sec13.DE4Hyp.dewh2_twins S hb hM)
-
-omit h [Finite G] in
-theorem dewh2_dewDelta_shift (S : TwinShift Ω) {b : Lab2} {M : Subgroup G} (hM : M ∈ Ω) :
-    dewDelta (S.shift b M) (S.shift b (S.shift b M)) = dewDelta M (S.shift b M) := by
-  rw [S.shift_shift_self b hM]
-  unfold dewDelta
-  rw [sup_comm]
+  h.zpowers_le_dewDelta (dewh1_twins S hb hM)
 
 theorem dewh2_exists_compl (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set (Subgroup G)}
     (hX : IsDewPoint S b X) {x : G} (hx : x ∈ zGroup Ω) (hx1 : x ≠ 1) :
@@ -1187,7 +1150,7 @@ theorem dewh2_exists_compl (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set
   have h3 := h.pt_twin_inter S hb hX hK
   rw [hI] at h3
   have h4 := congrArg Set.ncard h3
-  rw [Set.ncard_pair (DE4Hyp.dewh2_ne_shift S hb hKΩ), h.twin4 K hKΩ] at h4
+  rw [Set.ncard_pair (dewe_ne_shift S hb hKΩ), h.twin4 K hKΩ] at h4
   omega
 
 theorem dewh2_compl_pair (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set (Subgroup G)}
@@ -1219,9 +1182,9 @@ theorem dewh2_compl_pair (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set (
       · exact hbM
     exact hYX' hYX
   have hcardA₁ : ({K, S.shift b K} : Set (Subgroup G)).ncard = 2 :=
-    Set.ncard_pair (DE4Hyp.dewh2_ne_shift S hb hKΩ)
+    Set.ncard_pair (dewe_ne_shift S hb hKΩ)
   have hcardA₂ : ({M, S.shift b M} : Set (Subgroup G)).ncard = 2 :=
-    Set.ncard_pair (DE4Hyp.dewh2_ne_shift S hb hMΩ)
+    Set.ncard_pair (dewe_ne_shift S hb hMΩ)
   have hcardU : ({K, S.shift b K} ∪ {M, S.shift b M} : Set (Subgroup G)).ncard = 4 := by
     rw [Set.ncard_union_eq hdisj, hcardA₁, hcardA₂]
   have hsubU : ({K, S.shift b K} ∪ {M, S.shift b M} : Set (Subgroup G)) ⊆ dew1V Ω x := by
@@ -1274,7 +1237,7 @@ theorem dewh2_inv_mul (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {a a' : G}
   rw [← h.lam_eq_zero_iff S ((pCore 2 G).mul_mem hpa ha'.1)]
   intro z
   rw [h.lam_mul S hpa ha'.1 z, h.lam_inv S ha.1 z, h.lam_eq_smul_dewFun S hb ha z,
-    h.lam_eq_smul_dewFun S hb ha' z, congrFun hf z, ← add_smul, zmod2_add_self, zero_smul]
+    h.lam_eq_smul_dewFun S hb ha' z, congrFun hf z, ← add_smul, two_add_self, zero_smul]
 
 theorem dewh2_dewEps_ne (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y : Set (Subgroup G)}
     (hX : IsDewPoint S b X) (hY : IsDewPoint S b Y) (hXY : X ≠ Y) : dewEps X Y ≠ 0 := by
@@ -1316,9 +1279,9 @@ theorem edge_unique (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y : Set (Sub
       mul_mem (inv_mem (hΔ y hy hy1 hfy M hM hMX)) (hΔ' y hy hy1 hfy M hM hMX)
     rw [← h.dewh2_inf_zGroup S hb hM]
     exact Subgroup.mem_inf.mpr ⟨h1, hD⟩
-  rcases dewh2_zpowers_inv (h.zGroup_mul_self x hx) (hzp x hx hx1 hfx) with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (h.zGroup_mul_self x hx) (hzp x hx hx1 hfx) with h1 | h1
   · exact inv_mul_eq_one.mp h1
-  · rcases dewh2_zpowers_inv (h.zGroup_mul_self x' hx') (hzp x' hx' hx'1 hfx') with h2 | h2
+  · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (h.zGroup_mul_self x' hx') (hzp x' hx' hx'1 hfx') with h2 | h2
     · exact absurd (h1.symm.trans h2) hx1
     · exact absurd (h1.symm.trans h2) hxx'
 
@@ -1443,17 +1406,17 @@ theorem exists_edge (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y : Set (Sub
   · rcases h.dewh2_compl_pair S hb hXd hx hx1 hM₁ hM₁X hM hMX with h1 | h1
     · rw [h1]
       exact he₀₁
-    · rw [h1, DE4Hyp.dewh2_dewDelta_shift S hM₁.1]
+    · rw [h1, dewh1_delta_swap S hM₁.1]
       exact he₀₁
   · rcases h.dewh2_compl_pair S hb hXd hx' hx'1 hM₂ hM₂X hM hMX with h1 | h1
     · rw [h1]
       exact he₀₂
-    · rw [h1, DE4Hyp.dewh2_dewDelta_shift S hM₂.1]
+    · rw [h1, dewh1_delta_swap S hM₂.1]
       exact he₀₂
   · rcases h.dewh2_compl_pair S hb hXd hD'' hx''1 hM₃ hM₃X hM hMX with h1 | h1
     · rw [h1]
       exact he₀M₃
-    · rw [h1, DE4Hyp.dewh2_dewDelta_shift S hM₃.1]
+    · rw [h1, dewh1_delta_swap S hM₃.1]
       exact he₀M₃
 
 theorem dewEdge_isEdge (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y : Set (Subgroup G)}
@@ -1683,29 +1646,13 @@ private theorem dewh3_comm_of_isEdge (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0
   exact (h.edgeSet_centralizes S hb (h.dewEps_mem_dual S hb hX hY) hf0 he' hx hx1 hfx hM₀
     hΔ).1 K ⟨hX.1 hK, hKx⟩ hKM hKs
 
-omit h in
-omit [Finite G] in
-private theorem dewh3_mem_zpowers_involution {x u : G} (hx : x * x = 1) (hx1 : x ≠ 1)
-    (hu : u ∈ Subgroup.zpowers x) : u = 1 ∨ u = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have hord : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
-  rw [← zpow_mod_orderOf, hord]
-  simp only [Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [h0]
-    simp
-  · right
-    rw [h1]
-    simp
-
 omit h [Finite G] in
 private theorem dewh3_eq_one_of_zpowers {x w u : G} (hx : x * x = 1) (hx1 : x ≠ 1) (hw : w * w = 1)
     (hw1 : w ≠ 1) (hxw : x ≠ w) (hux : u ∈ Subgroup.zpowers x)
     (huw : u ∈ Subgroup.zpowers w) : u = 1 := by
-  rcases dewh3_mem_zpowers_involution hx hx1 hux with h1 | h1
+  rcases stepA_mem_zpowers_cases hx hx1 hux with h1 | h1
   · exact h1
-  · rcases dewh3_mem_zpowers_involution hw hw1 huw with h2 | h2
+  · rcases stepA_mem_zpowers_cases hw hw1 huw with h2 | h2
     · exact h2
     · exact absurd (h1.symm.trans h2) hxw
 
@@ -1781,7 +1728,7 @@ theorem dewEdge_trans (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y Z : Set 
     apply hf₃0
     funext x
     rw [hcoc3 x, ← heq]
-    exact zmod2_add_self _
+    exact two_add_self _
   obtain ⟨w, hwD, hw1, hfw₁, hfw₂⟩ := h.exists_involution_ker hf₁ hf₂
   have hfw₃ : f₃ w = 0 := by rw [hcoc3 w, hfw₁, hfw₂, zero_add]
   obtain ⟨M, hMw, hMX⟩ := h.dewh3_exists_not_mem S hb hX' hwD hw1
@@ -1863,7 +1810,7 @@ theorem dewEdge_trans (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y Z : Set 
   have hdQ : d ∈ pCore 2 G := (pCore 2 G).mul_mem ((pCore 2 G).inv_mem hδQ) hyP
   have hdlam : ∀ x, S.lam d x = 0 := fun x => by
     rw [hd_def, h.lam_mul S ((pCore 2 G).inv_mem hδQ) hyP x, h.lam_inv S hδQ x, hδlam x,
-      hlam_y x, ← add_smul, zmod2_add_self, zero_smul]
+      hlam_y x, ← add_smul, two_add_self, zero_smul]
   have hdD : d ∈ zGroup Ω := (h.lam_eq_zero_iff S hdQ).mp hdlam
   have hkj : k * j = j * k := h.commutes_of_dewTwins tw_a k hkK j hj
   have hkinv : k⁻¹ * j = j * k⁻¹ := by
@@ -2020,7 +1967,7 @@ theorem dewEdge_trans (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y Z : Set 
       exact mul_right_cancel hB
     have hd_zp : d ∉ Subgroup.zpowers a' := by
       intro hmem
-      rcases dewh3_mem_zpowers_involution hLa'.sq hLa'.ne_one hmem with h1 | h1
+      rcases stepA_mem_zpowers_cases hLa'.sq hLa'.ne_one hmem with h1 | h1
       · exact hd1 h1
       · exact hda' h1
     have hcard := h.card_inf_centralizer_dew hLΩ hLa' hdD hd_zp
@@ -2159,19 +2106,6 @@ theorem dewh4_dewTwins_shift (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : S
   have hzu : z = u := hz.eq hu
   refine ⟨hK, (S.shift_mem b K hK).1, hu, hzu ▸ hz', fun e => hb (S.shift_free b K hK e.symm)⟩
 
-omit h in
-omit [Finite G] in
-theorem dewh4_zpowers_involution {u g : G} (hu : u * u = 1) (hg : g ∈ Subgroup.zpowers u) :
-    g = 1 ∨ g = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two, hu]
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, hu2, one_zpow]
-  · right
-    have : u ^ (2 * m) = 1 := by rw [zpow_mul, hu2, one_zpow]
-    rw [zpow_add_one, this, one_mul]
-
 theorem dewh4_eq_of_dewEps_eq_zero (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0)
     (C : DewPointCoord S b) {X Y : Set (Subgroup G)} (hX : X ∈ dewPts S b)
     (hY : Y ∈ dewPts S b) (h0 : dewEps X Y = 0) : X = Y := by
@@ -2196,7 +2130,7 @@ theorem dewh4_mul_mem (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : Subgroup
   have hmem : q * e ∈ dewDelta K (S.shift b K) ⊓ zGroup Ω :=
     ⟨mul_mem hq he, hz⟩
   rw [h.dewDelta_inf_zGroup (dewh4_dewTwins_shift S hb hK hu)] at hmem
-  exact dewh4_zpowers_involution hu.sq hmem
+  exact eq_one_or_eq_of_mem_zpowers_of_mul_self hu.sq hmem
 
 theorem dewh4_edge_mem_delta (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y : Set (Subgroup G)}
     (hX : X ∈ dewPts S b) (hY : Y ∈ dewPts S b) (hXY : X ≠ Y) {K : Subgroup G} (hK : K ∈ Ω)
@@ -2407,7 +2341,7 @@ theorem dewh4_delta_le_closure (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K :
       rw [hlq x, hq0, Pi.zero_apply, zero_smul]
     have hmem : q ∈ dewDelta K (S.shift b K) ⊓ zGroup Ω := ⟨hq, hzq⟩
     rw [h.dewDelta_inf_zGroup (dewh4_dewTwins_shift S hb hK hu)] at hmem
-    rcases dewh4_zpowers_involution hu.sq hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu.sq hmem with h1 | h1
     · rw [h1]
       exact Cl.one_mem
     · rw [h1]
@@ -2572,20 +2506,6 @@ theorem dewh4_count_vec {lam : (Fin 3 → ZMod 2) → ZMod 2}
   simp only [Fintype.card_fin, ZMod.card] at htot
   omega
 
-omit h in
-omit [Finite G] in
-theorem dewh4_deq2Dual_add {f g : G → ZMod 2} (hf : f ∈ DE2Hyp.deq2Dual Ω)
-    (hg : g ∈ DE2Hyp.deq2Dual Ω) : f + g ∈ DE2Hyp.deq2Dual Ω := by
-  obtain ⟨hf1, hfout, hfadd⟩ := hf
-  obtain ⟨hg1, hgout, hgadd⟩ := hg
-  refine ⟨?_, ?_, ?_⟩
-  · simp [hf1, hg1]
-  · intro y hy
-    simp [hfout y hy, hgout y hy]
-  · intro y hy z hz
-    simp only [Pi.add_apply, hfadd y hy z hz, hgadd y hy z hz]
-    ring
-
 theorem dewh4_basis (S : TwinShift Ω) {b : Lab2} :
     ∃ ψ : (Fin 3 → ZMod 2) → dewA S b, (∀ u v, ψ (u + v) = ψ u * ψ v) ∧ ψ 0 = 1 ∧
       Function.Injective ψ ∧ (∀ v, ((ψ v : dewA S b) : G) ∈ zGroup Ω) ∧
@@ -2659,7 +2579,7 @@ theorem dewh4_sigma (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) (C : DewPointCo
   obtain ⟨hp2m, hp2ne, hp2x⟩ := (hmem p₂).2 (Or.inr (Or.inl rfl))
   obtain ⟨hp3m, hp3ne, hp3x⟩ := (hmem p₃).2 (Or.inr (Or.inr rfl))
   have hsum : C.coord p₁ + C.coord p₂ + C.coord X₀ ∈ DE2Hyp.deq2Dual Ω :=
-    dewh4_deq2Dual_add (dewh4_deq2Dual_add (C.bijOn.mapsTo hp1m) (C.bijOn.mapsTo hp2m))
+    dewp1_dual_add (dewp1_dual_add (C.bijOn.mapsTo hp1m) (C.bijOn.mapsTo hp2m))
       (C.bijOn.mapsTo hX₀)
   obtain ⟨Z, hZ, hZc⟩ := C.bijOn.surjOn hsum
   have hZx : C.coord Z x = C.coord X₀ x := by
@@ -2846,7 +2766,7 @@ theorem dewEdge_prod_eq_one (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X₀ :
     obtain ⟨hY1, hYout, -⟩ := hYd
     obtain ⟨hX1, hXout, -⟩ := hXd
     have hg : C.coord Y + C.coord X₀ ∈ DE2Hyp.deq2Dual Ω :=
-      dewh4_deq2Dual_add (C.bijOn.mapsTo hY.1) (C.bijOn.mapsTo hX₀)
+      dewp1_dual_add (C.bijOn.mapsTo hY.1) (C.bijOn.mapsTo hX₀)
     obtain ⟨hg1, hgout, hgadd⟩ := hg
     have hg0 : C.coord Y + C.coord X₀ ≠ 0 := by
       intro h0
@@ -3121,64 +3041,11 @@ private theorem dewh5_seven_fixed_unique {s : Equiv.Perm (Fin 8)} (hs7 : s ^ 7 =
     rw [hp] at this
     simpa using this
 
-omit h in
-private theorem dewh5_card_mul_le {M Δ V : Subgroup G} (hΔ : Δ ≤ M) (hV : V ≤ M)
-    (hdisj : Δ ⊓ V = ⊥) : Nat.card Δ * Nat.card V ≤ Nat.card M := by
-  let f : Δ × V → M := fun p => ⟨(p.1 : G) * (p.2 : G), M.mul_mem (hΔ p.1.2) (hV p.2.2)⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨⟨d, hd⟩, ⟨v, hv⟩⟩ ⟨⟨d', hd'⟩, ⟨v', hv'⟩⟩ hf
-    have h1 : d * v = d' * v' := congrArg Subtype.val hf
-    have h2 : d'⁻¹ * d = v' * v⁻¹ := by
-      calc d'⁻¹ * d = d'⁻¹ * (d * v) * v⁻¹ := by group
-        _ = d'⁻¹ * (d' * v') * v⁻¹ := by rw [h1]
-        _ = v' * v⁻¹ := by group
-    have h3 : d'⁻¹ * d ∈ Δ ⊓ V :=
-      ⟨Δ.mul_mem (Δ.inv_mem hd') hd, h2 ▸ V.mul_mem hv' (V.inv_mem hv)⟩
-    rw [hdisj, Subgroup.mem_bot] at h3
-    have hdd : d = d' := (inv_mul_eq_one.mp h3).symm
-    subst hdd
-    have h4 : v = v' := mul_left_cancel h1
-    subst h4
-    rfl
-  have := Nat.card_le_card_of_injective f hinj
-  simpa [Nat.card_prod] using this
-
-omit h in
-private theorem dewh5_mul_mem_of_card {M Δ V : Subgroup G} (hΔ : Δ ≤ M) (hV : V ≤ M)
-    (hdisj : Δ ⊓ V = ⊥) (hcard : Nat.card Δ * Nat.card V = Nat.card M) {x : G} (hx : x ∈ M) :
-    ∃ d ∈ Δ, ∃ v ∈ V, x = d * v := by
-  let f : Δ × V → M := fun p => ⟨(p.1 : G) * (p.2 : G), M.mul_mem (hΔ p.1.2) (hV p.2.2)⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨⟨d, hd⟩, ⟨v, hv⟩⟩ ⟨⟨d', hd'⟩, ⟨v', hv'⟩⟩ hf
-    have h1 : d * v = d' * v' := congrArg Subtype.val hf
-    have h2 : d'⁻¹ * d = v' * v⁻¹ := by
-      calc d'⁻¹ * d = d'⁻¹ * (d * v) * v⁻¹ := by group
-        _ = d'⁻¹ * (d' * v') * v⁻¹ := by rw [h1]
-        _ = v' * v⁻¹ := by group
-    have h3 : d'⁻¹ * d ∈ Δ ⊓ V :=
-      ⟨Δ.mul_mem (Δ.inv_mem hd') hd, h2 ▸ V.mul_mem hv' (V.inv_mem hv)⟩
-    rw [hdisj, Subgroup.mem_bot] at h3
-    have hdd : d = d' := (inv_mul_eq_one.mp h3).symm
-    subst hdd
-    have h4 : v = v' := mul_left_cancel h1
-    subst h4
-    rfl
-  have hbij : Function.Bijective f :=
-    hinj.bijective_of_nat_card_le (by rw [Nat.card_prod, hcard])
-  obtain ⟨⟨d, v⟩, hdv⟩ := hbij.2 ⟨x, hx⟩
-  exact ⟨d, d.2, v, v.2, (congrArg Subtype.val hdv).symm⟩
-
-omit h in
-omit [Finite G] in
-private theorem dewh5_conjSub_one_image (X : Set (Subgroup G)) : conjSub (1 : G) '' X = X := by
-  have e : conjSub (1 : G) = fun K => K := funext conjSub_one
-  rw [e, Set.image_id']
-
 private def dewh5_stab (X : Set (Subgroup G)) : Subgroup G where
   carrier := {g | conjSub g '' X = X}
   one_mem' := by
     show conjSub 1 '' X = X
-    exact dewh5_conjSub_one_image X
+    exact dewp1_conjSub_one_image X
   mul_mem' := by
     intro a c ha hc
     show conjSub (a * c) '' X = X
@@ -3188,7 +3055,7 @@ private def dewh5_stab (X : Set (Subgroup G)) : Subgroup G where
     show conjSub a⁻¹ '' X = X
     calc conjSub a⁻¹ '' X = conjSub a⁻¹ '' (conjSub a '' X) := by rw [ha]
       _ = conjSub (a⁻¹ * a) '' X := (conjSub_image_mul _ _ _).symm
-      _ = X := by rw [inv_mul_cancel]; exact dewh5_conjSub_one_image X
+      _ = X := by rw [inv_mul_cancel]; exact dewp1_conjSub_one_image X
 
 omit h [Finite G] in
 private theorem dewh5_mem_stab {X : Set (Subgroup G)} {g : G} :
@@ -3219,7 +3086,7 @@ private theorem dewh5_stab_sup (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X :
     h.exists_pCore_conjSub_image S hb (show IsDewPoint S b X from hX) hgX
   have hmem : q⁻¹ * g ∈ dewh5_stab X := by
     rw [dewh5_mem_stab, conjSub_image_mul, ← hqX, ← conjSub_image_mul, inv_mul_cancel]
-    exact dewh5_conjSub_one_image X
+    exact dewp1_conjSub_one_image X
   have hg : g = q * (q⁻¹ * g) := by group
   rw [hg, sup_comm]
   exact Subgroup.mul_mem_sup hq hmem
@@ -3457,8 +3324,6 @@ theorem transitive_of_card_seven {L : Subgroup (Equiv.Perm (Fin 8))} (h7 : 7 ∣
     rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
   rw [Equiv.Perm.mul_apply, ← h₁, hinv, h₂]
 
-private theorem dewh_card_affinePlane : ∀ β ∈ AE.affinePlanes, β.card = 4 := by decide +kernel
-
 private theorem dewh_wr_eq_ofVec_mul_ofPerm {n : ℕ} (v : Fin n → ZMod 2)
     (s : Equiv.Perm (Fin n)) : (⟨v, s⟩ : AE.Wr n) = AE.Wr.ofVec v * AE.Wr.ofPerm s :=
   AE.Wr.ext (funext fun i => by show v i = v i + 0; rw [add_zero]) (one_mul _).symm
@@ -3551,14 +3416,14 @@ private theorem dewh5_fixed_absurd (S : TwinShift Ω) {b b' : Lab2} (hb : b ≠ 
   have hDS : zGroup Ω ≤ dewh5_stab X ⊓ dewh5_stab Y₀ := le_inf hDX hDY
   have hcardS : Nat.card ↥(dewh5_stab X ⊓ dewh5_stab Y₀) ≤ 1344 :=
     h.dewh5_card_stab_le S hb hb' hbb' hX hY₀
-  have hprod := dewh5_card_mul_le hDS hLS hdisjDL
+  have hprod := card_mul_le_of_inf_bot hDS hLS hdisjDL
   rw [h.card_zGroup, hL] at hprod
   have hcardEq : Nat.card ↥(zGroup Ω) * Nat.card ↥L =
       Nat.card ↥(dewh5_stab X ⊓ dewh5_stab Y₀) := by
     rw [h.card_zGroup, hL]
     omega
   have hdec : ∀ x ∈ dewh5_stab X ⊓ dewh5_stab Y₀, ∃ d ∈ zGroup Ω, ∃ v ∈ L, x = d * v :=
-    fun x hx => dewh5_mul_mem_of_card hDS hLS hdisjDL hcardEq hx
+    fun x hx => exists_mul_eq_of_card hDS hLS hdisjDL hcardEq hx
   obtain ⟨u, huD, hu1⟩ : ∃ u ∈ zGroup Ω, u ≠ 1 := by
     have hnt : Nontrivial (zGroup Ω) := by
       rw [← Finite.one_lt_card_iff_nontrivial, h.card_zGroup]
@@ -3622,9 +3487,9 @@ private theorem dewh5_fixed_absurd (S : TwinShift Ω) {b b' : Lab2} (hb : b ≠ 
       rw [hLQ, Subgroup.mem_bot] at hxL
       rw [Subgroup.mem_bot]
       exact hxL
-    have h4 := dewh5_card_mul_le
-      (M := pCore 2 G ⊔ (K₀ ⊔ S.shift b K₀)) (Δ := L ⊓ (pCore 2 G ⊔ (K₀ ⊔ S.shift b K₀)))
-      (V := pCore 2 G) inf_le_right le_sup_left hdis
+    have h4 := card_mul_le_of_inf_bot
+      (N := pCore 2 G ⊔ (K₀ ⊔ S.shift b K₀)) (A := L ⊓ (pCore 2 G ⊔ (K₀ ⊔ S.shift b K₀)))
+      (B := pCore 2 G) inf_le_right le_sup_left hdis
     rw [hQWsup, h.card_pCore_eq] at h4
     omega
   have hLWeq : L ⊓ (K₀ ⊔ S.shift b K₀) = L ⊓ (pCore 2 G ⊔ (K₀ ⊔ S.shift b K₀)) := by
@@ -3830,7 +3695,7 @@ theorem dewh6_sl32_closure :
   have hpos : 0 < Nat.card H := Nat.card_pos
   have hle : 42 ≤ Nat.card H := Nat.le_of_dvd hpos d42
   have hidx : Nat.card H * H.index = 168 := by
-    rw [Subgroup.card_mul_index, TL4.card_sl3Two]
+    rw [Subgroup.card_mul_index, Quasithin.E9P2.FinL3.card_sl3]
   have hidx4 : H.index ≤ 4 := by nlinarith
   have hnc : H.normalCore = ⊥ := by
     rcases TL4.isSimpleGroup_sl3Two.eq_bot_or_eq_top_of_normal H.normalCore with h | h
@@ -3843,7 +3708,7 @@ theorem dewh6_sl32_closure :
       (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ⧸ H)) := by
     rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hnc]
   have hcard := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_perm, TL4.card_sl3Two] at hcard
+  rw [Nat.card_perm, Quasithin.E9P2.FinL3.card_sl3] at hcard
   have hfac : Nat.factorial H.index ≤ Nat.factorial 4 := Nat.factorial_le hidx4
   have h24 : Nat.factorial 4 = 24 := rfl
   change 168 ≤ Nat.factorial H.index at hcard
@@ -4096,7 +3961,7 @@ theorem dewh6_surj (σ : G →* Equiv.Perm (Fin 8)) (hσ : ∀ g, σ g ∈ AE.ag
     exact Subtype.ext (hinj x.1 x.2 y.1 y.2 hxy)
   have hrange : f.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
-    rw [Nat.card_congr (MonoidHom.ofInjective hf).toEquiv.symm, TL4.card_sl3Two]
+    rw [Nat.card_congr (MonoidHom.ofInjective hf).toEquiv.symm, Quasithin.E9P2.FinL3.card_sl3]
     simpa using hcard
   have hA : A ∈ f.range := by rw [hrange]; exact Subgroup.mem_top A
   obtain ⟨x, hx⟩ := MonoidHom.mem_range.mp hA
@@ -4507,14 +4372,6 @@ theorem dewh6_conj_mem {G : Type} [Group G] {f : Equiv.Perm (Fin 8)}
     exact (hβ2 g x.1 (hE _ x.2)).symm
 
 omit h in
-theorem dewh6_fwd_mul {G : Type} [Group G] {T : Subgroup G} {g k : G}
-    (h1 : ∀ t ∈ T, g * t * g⁻¹ ∈ T) (h2 : ∀ t ∈ T, k * t * k⁻¹ ∈ T) :
-    ∀ t ∈ T, (g * k) * t * (g * k)⁻¹ ∈ T := by
-  intro t ht
-  have := h1 _ (h2 t ht)
-  simpa [mul_assoc] using this
-
-omit h in
 theorem dewh6_normal_of_fwd {G : Type} [Group G] (T : Subgroup G) {g : G}
     (h1 : ∀ t ∈ T, g * t * g⁻¹ ∈ T) (h2 : ∀ t ∈ T, g⁻¹ * t * g⁻¹⁻¹ ∈ T) :
     g ∈ Subgroup.normalizer (T : Set G) := by
@@ -4632,7 +4489,7 @@ theorem exists_invariant_complement (S : TwinShift Ω) {b' : Lab2} (hb' : b' ≠
   have hN2 : l₂ ∈ Subgroup.normalizer ((dewh6_phi f β).range : Set G) :=
     dewh6_normal_of_fwd _ hL2 (fun t ht => by
       rw [hl2inv]
-      exact dewh6_fwd_mul hL2 hL2 t ht)
+      exact K3B_conj_mul hL2 hL2 t ht)
   have hLN : L ≤ Subgroup.normalizer ((dewh6_phi f β).range : Set G) := by
     refine hgenL.trans ((Subgroup.closure_le _).mpr ?_)
     intro x hx
@@ -4685,12 +4542,12 @@ theorem exists_good_complement (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
       simpa [mul_assoc] using this
   have hLT : L ⊓ T = ⊥ := eq_bot_iff.mpr (le_of_le_of_eq (inf_le_inf_left L hTQ) hLQ)
   have hLTcard : Nat.card ↥(L ⊔ T) = 1344 := by
-    have h1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := L) (B := T) hLN
+    have h1 := nfCard_sup_mul_card_inf (A := L) (B := T) hLN
     rw [hLT, Subgroup.card_bot, hL, hT8] at h1
     omega
   have hsupQ : ∀ g : G, g ∈ T ⊔ L → g ∈ pCore 2 G → g ∈ T := by
     intro g hg hgQ
-    obtain ⟨t, ht, l, hl, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hLN hg
+    obtain ⟨t, ht, l, hl, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hLN hg
     have hlQ : l ∈ pCore 2 G := by
       have := (pCore 2 G).mul_mem (inv_mem (hTQ ht)) hgQ
       rwa [inv_mul_cancel_left] at this
@@ -4752,7 +4609,7 @@ theorem exists_good_complement (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
             ((K ⊔ S.shift b K).mul_mem ((K ⊔ S.shift b K).inv_mem hx.2) hzP) hx.2
           simpa [mul_assoc] using this
         exact ⟨hyA, hyP⟩
-    have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hNorm
+    have hprod := nfCard_sup_mul_card_inf hNorm
     have hinf : ((T ⊔ L) ⊓ (K ⊔ S.shift b K)) ⊓ (dewA S b ⊓ (K ⊔ S.shift b K)) = ⊥ := by
       refine eq_bot_iff.mpr ?_
       rintro x ⟨⟨hxH, -⟩, ⟨hxA, -⟩⟩
@@ -4776,13 +4633,6 @@ theorem exists_good_complement (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
         _ ≤ 32 := hsup
     omega
   exact le_antisymm hup hlow
-
-omit [Finite G] h in
-private theorem dewh_twins (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : Subgroup G} {u : G}
-    (hK : K ∈ Ω) (hu : IsUniqueInvolution K u) : DewTwins Ω K (S.shift b K) u := by
-  obtain ⟨hJ, z, hz, hzJ⟩ := S.shift_mem b K hK
-  exact ⟨hK, hJ, hu, by rwa [show z = u from hz.eq hu] at hzJ,
-    fun heq => hb (S.shift_free b K hK heq.symm)⟩
 
 private theorem dewh_not_comm {K : Subgroup G} (hK : K ∈ Ω) {u : G}
     (hu : IsUniqueInvolution K u) : ∃ x ∈ K, ∃ y ∈ K, x * y ≠ y * x := by
@@ -4892,7 +4742,7 @@ theorem nonempty_aeIdentOn_e29_of_aglPts' (S : TwinShift Ω) {b : Lab2} (hb : b 
     ⟨hHc, hσinj, hβmem, hβker, fun x f hf => hβconj (x : G) f hf⟩
   obtain ⟨φ, hφinj, hφrange, hφβ, hφH⟩ := AESplitHyp.exists_hom_e29Sub hS hσrange
   obtain ⟨u, hu⟩ := h.exists_isUniqueInvolution hK
-  have tw : DewTwins Ω K (S.shift b K) u := DE4Hyp.dewh_twins S hb hK hu
+  have tw : DewTwins Ω K (S.shift b K) u := dd_twins S hb hK hu
   obtain ⟨α, hαS, hαK⟩ := P.plane K hK
   have hα4 : α.card = 4 := dewh_card_affinePlane α hαS
   have hdisj : dewDelta K (S.shift b K) ⊓ (H ⊓ (K ⊔ S.shift b K)) = ⊥ := by

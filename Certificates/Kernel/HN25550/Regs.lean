@@ -4,6 +4,7 @@ public import Certificates.Kernel.HN25550.Data
 public import Certificates.Data.Kernel.HNMultK
 public import CFSG.Certificates.Kernel.Orders.HN.Data.Sel
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -18,11 +19,6 @@ theorem roots : CFSG.KC.Ord.rootsOK RB vld 1 47 = true := by quickRfl
 theorem invs : CFSG.KC.Ord.invsOK RB mul vld 46 CFSG.KD.OrdHN.ONE = true := by quickRfl
 
 theorem rels : REL.all (relW RB mul 46 CFSG.KD.OrdHN.ONE) = true := by quickRfl
-
-theorem all_of_take_drop {α : Type} {f : α → Bool} (l : List α) (n : Nat)
-    (h1 : (l.take n).all f = true) (h2 : (l.drop n).all f = true) : l.all f = true := by
-  rw [← List.take_append_drop n l]
-  simp only [List.all_append, h1, h2, Bool.and_self]
 
 theorem irels0 :
     (List.take 24 IREL).all

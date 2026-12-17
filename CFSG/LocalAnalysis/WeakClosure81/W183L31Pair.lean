@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Sixteen21
 public import CFSG.LocalAnalysis.WeakClosure81.Twelve
 public import CFSG.LocalAnalysis.WeakClosure81.W183Mem
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -86,7 +87,7 @@ theorem w183l31_centralizer_le_conj (x : Ctx188 D V₀ V H i j) {g : G}
     Subgroup.centralizer (eOmegaZ H D.T : Set G) ≤ conjSubgroup D.M g := by
   have hlt : (⊥ : Subgroup G) < eOmegaZ H D.T ⊓ conjSubgroup V₀ g :=
     bot_lt_iff_ne_bot.mpr (x.inf_ne_bot_of_gam183 hg)
-  obtain ⟨w, hw, hwbot⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hw, hwbot⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hw1 : w ≠ 1 := fun h => hwbot (Subgroup.mem_bot.mpr h)
   exact (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hw.1)).trans
     (centralizer_le_conj_M x.hyp.setting x.hyp.ne_bot g hw.2 hw1)
@@ -209,7 +210,7 @@ theorem w183l31_inCalO (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.
   have hEq : conjSubgroup (eOmegaZ H D.T ⊓ V₀) h = eOmegaZ H D.T ⊓ conjSubgroup V₀ h := by
     rw [E3.conjSubgroup_inf, hEconj]
   have hconj_nonbot : conjSubgroup (eOmegaZ H D.T ⊓ V₀) h ≠ ⊥ := fun hbot =>
-    hEnonbot ((conjSubgroup_eq_bot_iff).1 hbot)
+    hEnonbot ((Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff).1 hbot)
   have hthird_dual : V₀ ≠ ⊥ → conjSubgroup V₀ h ⊓ D.M ≠ ⊥ := fun _ => by
     intro hbot
     refine hconj_nonbot (le_bot_iff.mp ?_)
@@ -264,29 +265,6 @@ theorem w183l31_U_eq (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T)
         rw [hrelC]
         exact h4
 
-omit [Finite G] in
-private theorem w183l31_normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) :=
-  Subgroup.le_normalizer_of_normal_subgroupOf (H := Subgroup.centralizer (X : Set G))
-    (K := Subgroup.normalizer (X : Set G))
-    (Subgroup.centralizer_le_normalizer (X : Set G))
-
-omit [Finite G] in
-private theorem w183l31_mem_sup_of_le_normalizer {A C : Subgroup G}
-    (hAC : A ≤ Subgroup.normalizer (C : Set G)) {x : G} :
-    x ∈ A ⊔ C ↔ ∃ a ∈ A, ∃ c ∈ C, a * c = x := by
-  constructor
-  · intro hx
-    have hx' : x ∈ (A : Set G) * (C : Set G) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right A C hAC]
-      exact hx
-    exact Set.mem_mul.mp hx'
-  · rintro ⟨a, ha, c, hc, rfl⟩
-    show a * c ∈ (↑(A ⊔ C) : Set G)
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right A C hAC]
-    exact Set.mem_mul.mpr ⟨a, ha, c, hc, rfl⟩
-
 theorem w183l31_exists_member_le_T (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
     {A : Subgroup (LGL 2 M.W)} (hA : A ∈ packFamilyU D V H i M) (hAT : A ≤ M.img D.T) :
     ∃ g : G, Gam183 V H (eOmegaZ H D.T) i g ∧ vInH V H g ≤ D.T ∧ M.img (vInH V H g) = A := by
@@ -304,7 +282,7 @@ theorem w183l31_exists_member_le_T (x : Ctx188 D V₀ V H i j) (M : ModDataE H (
     rw [hCdef]
     exact (le_inf H.le_normalizer
       ((Hyp183.normalizer_eOmegaZ H D.T).trans
-        (w183l31_normalizer_le_normalizer_centralizer (eOmegaZ H D.T)))).trans
+        (normalizer_le_normalizer_CE (eOmegaZ H D.T)))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hTC : D.T ≤ Subgroup.normalizer (C : Set G) := x.hyp.hyp171.2.1.trans hCnormH
   have hDgJ : Dg ≤ D.T ⊔ C := by
@@ -326,7 +304,7 @@ theorem w183l31_exists_member_le_T (x : Ctx188 D V₀ V H i j) (M : ModDataE H (
     isSylowIn_of_le_of_le x.hyp.isSylowIn_T le_sup_left
       (sup_le x.hyp.hyp171.2.1 inf_le_left)
   obtain ⟨y, hyJ, hDy⟩ := E3.exists_le_conj_of_isSylowIn hSJ hDgJ hDgP
-  obtain ⟨t, htT, c, hcC, htc⟩ := (w183l31_mem_sup_of_le_normalizer hTC).mp hyJ
+  obtain ⟨t, htT, c, hcC, htc⟩ := (mem_sup_iff_mul_of_le_normalizer hTC).mp hyJ
   rw [hCdef] at hcC
   have hcH : c ∈ H := hcC.1
   have hcCent : c ∈ Subgroup.centralizer (eOmegaZ H D.T : Set G) := hcC.2

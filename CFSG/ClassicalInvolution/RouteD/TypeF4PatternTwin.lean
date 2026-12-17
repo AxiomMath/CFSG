@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternMain
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Pair
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,7 +54,7 @@ theorem eq_one_of_mem_planeGroup_of_mem_center {F : Type} [Field F]
   rw [hg] at haP
   obtain ⟨b, ⟨A, rfl⟩, rfl⟩ := haP
   have hb : Models.SymplecticPairs.longBlock F 3 0 A ∈ Subgroup.center (StatedSp 3 F) :=
-    Models.SymplecticPairs.mem_center_of_conj_mem_center (g := g) ha
+    mem_center_of_conj (g := g) ha
   have h1 : Models.SymplecticPairs.longBlock F 3 0 A = 1 :=
     Models.SymplecticPairs.eq_one_of_mem_center_of_mem_suppGroup hb
       (Models.SymplecticPairs.isSupp_longBlock _ A) (t := Sum.inl (1 : Fin 3)) (by
@@ -70,7 +72,7 @@ theorem not_mem_of_commutes_ne (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω) (hex : 
   have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_natCard_galoisField hq
   have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, le_centralizer_of_isClassicalMember hz⟩
   have hMz : M ∈ centralizingMembers Ω {z} :=
-    ⟨hM, le_centralizer_of_commutes (Commutes.symm hKM) hz.mem⟩
+    ⟨hM, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hKM) hz.mem⟩
   obtain ⟨P, hP, hMP⟩ := typeC_exists_plane_of_ne (by norm_num) hq hΩ hex hK hz hP1 d hMz hMK
   have hzY : z ∈ locLayer Ω z := le_centralizingLayer hKz hz.mem
   have hzbM : locElt Ω z z hzY ∈ locImg Ω z M := locElt_mem_locImg (le_centralizingLayer hMz) hzM
@@ -85,7 +87,7 @@ theorem not_mem_of_commutes_ne (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω) (hex : 
     rw [MonoidHom.mem_ker, map_commutatorElement, haz, commutatorElement_eq_one_iff_mul_comm]
     exact d.commutes _ hzbK _ ⟨g, rfl⟩
   have ha : a ∈ Subgroup.center (StatedSp 3 (GaloisField p f)) :=
-    Models.SymplecticPairs.mem_center_of_forall_commutator_mem_center
+    comm_central_mem_center
       (Models.SymplecticPairs.isPerfect_statedSp_of_four_le h4) hcomm
   have ha1 : a = 1 := eq_one_of_mem_planeGroup_of_mem_center hP haP ha
   have hord : orderOf (locElt Ω z z hzY) = 2 := orderOf_locElt hzY hz.orderOf_eq_two
@@ -101,12 +103,12 @@ theorem twinProductNoExotic_of_sharedInvolution (hSI : G2D4.G2D4SharedInvolution
   have hKx : K ∈ centralizingMembers Ω {z * w} := by
     have : K ∈ centralizingMembers Ω {z * w, z} := by
       rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-      exact ⟨hKz, le_centralizer_of_commutes hKM hw.mem⟩
+      exact ⟨hKz, Q3.Q3W.le_centralizer_of_commutes3 hKM hw.mem⟩
     exact (mem_centralizingMembers_pair.mp this).1
   have hMx : M ∈ centralizingMembers Ω {z * w} := by
     have : M ∈ centralizingMembers Ω {z * w, z} := by
       rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-      exact ⟨⟨hM, le_centralizer_of_commutes (Commutes.symm hKM) hz.mem⟩,
+      exact ⟨⟨hM, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hKM) hz.mem⟩,
         le_centralizer_of_isClassicalMember hw⟩
     exact (mem_centralizingMembers_pair.mp this).1
   have hzw : z ≠ w := fun h =>

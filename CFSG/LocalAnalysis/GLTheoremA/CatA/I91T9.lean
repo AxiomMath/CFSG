@@ -19,22 +19,13 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 @[expose] def isA2n (k : ℕ) : TauCeti.CFSGIndex → Prop :=
   onLie fun | .A 2 q => q.p = 2 ∧ q.exponent = k | _ => False
 
-theorem twoPart_pow_two (k : ℕ) : twoPart (2 ^ k) = 2 ^ k := by
-  unfold twoPart
-  rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
-
 theorem twoPart_eight_mul {m : ℕ} (hm : Odd m) : twoPart (m * 2 ^ 3) = 8 := by
-  rw [FP.twoPart_mul_odd hm (by positivity), twoPart_pow_two]
+  rw [FP.twoPart_mul_odd hm (by positivity), K148Inner.twoPart_two_pow]
   norm_num
 
 theorem twoPart_360 : twoPart 360 = 8 := by
   have h : (360 : ℕ) = 45 * 2 ^ 3 := by norm_num
   rw [h, twoPart_eight_mul (by decide)]
-
-theorem twoPart_20160 : twoPart 20160 = 64 := by
-  have h : (20160 : ℕ) = 315 * 2 ^ 6 := by norm_num
-  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), twoPart_pow_two]
-  norm_num
 
 theorem orderA_two_gt {R : ℕ} (hR : 16 ≤ R) (h3 : R % 3 = 1) : 35942400 < orderA 2 R := by
   obtain ⟨Y, hYA, hXY⟩ := orderA_two_eq_mul h3
@@ -70,18 +61,6 @@ theorem orderTwistedA_two_gt {R : ℕ} (hR : 32 ≤ R) : 35942400 < orderTwisted
   have hbig : 35942401 ≤ R ^ 3 * ((R ^ 2 - 1) * (R ^ 3 + 1)) / 3 :=
     (Nat.le_div_iff_mul_le (by norm_num)).2 (by norm_num at hN ⊢; omega)
   omega
-
-theorem card_isA6 {S : Type} [Group S] [Finite S] (h : catalogIs S isA6) : Nat.card S = 360 := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | alternating n hn =>
-    simp only [isA6] at hi
-    subst hi
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-    norm_num [Nat.card_eq_fintype_card, Nat.factorial]
-  | cyclic _ _ => exact hi.elim
-  | sporadic _ => exact hi.elim
-  | lie _ => exact hi.elim
 
 theorem card_isA2n {S : Type} [Group S] [Finite S] {k : ℕ} (h : catalogIs S (isA2n k)) :
     Nat.card S = orderA 2 (2 ^ k) := by

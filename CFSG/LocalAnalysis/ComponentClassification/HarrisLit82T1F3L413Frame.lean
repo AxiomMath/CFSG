@@ -107,14 +107,10 @@ theorem mem_rt_of_commute (h2 : (2 : K) ≠ 0) (j : Fin 4) {y : spinGroup (quadP
   · exact mem_rt_of_commute_aux h2 pl_three_swap (perp_le_span_two true true) pl_zero_swap hy
       (hc 2 (by decide)) (hc 0 (by decide)) (hc 1 (by decide))
 
-theorem finite_spin8 [Finite K] : Finite (spinGroup (quadPlus 4 K)) :=
-  CFSG.LieType.Steinberg.finite_spinGroup_of_ker _
-    (coe_ker_spinMatrix_quadPlus (n := 4) (K := K))
-
 theorem map_rt_range [Finite K] (hodd : Odd (Nat.card K)) (h3K : 3 ≤ Nat.card K)
     (h3 : (3 : K) = 0) (β : MulAut (spinGroup (quadPlus 4 K))) {i j : Fin 4}
     (h : β (inv4 K i) = inv4 K j) : (rt K i).range.map β.toMonoidHom = (rt K j).range := by
-  have : Finite (spinGroup (quadPlus 4 K)) := finite_spin8
+  have : Finite (spinGroup (quadPlus 4 K)) := AGLEmbeddingD2.McLaughlin.Lie.finite_spinFour
   have h2 : (2 : K) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
   have hCi := centralizer_inv4 (K := K) i
   have hCj := centralizer_inv4 (K := K) j

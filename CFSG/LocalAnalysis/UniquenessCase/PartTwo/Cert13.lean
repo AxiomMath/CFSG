@@ -18,17 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open scoped MatrixGroups
 
-theorem s13_Cert13_ordA_one (q : ℕ) :
-    CFSG.Open.ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  simp [CFSG.Open.ordA]
-
-theorem s13_Cert13_gcd_two_pow (n : ℕ) (hn : 1 ≤ n) :
-    Nat.gcd 2 (2 ^ n - 1) = 1 := by
-  have h2n : Even (2 ^ n) := even_two.pow_of_ne_zero (by omega)
-  have hodd : Odd (2 ^ n - 1) :=
-    Nat.Even.sub_odd (Nat.one_le_pow' n 1) h2n odd_one
-  exact Nat.coprime_iff_gcd_eq_one.mp (Nat.coprime_two_left.mpr hodd)
-
 theorem s13_isL2_two_of_isL2Odd_five {X : Type} [Group X]
     (h : IsL2Odd X 5) : IsL2 X 2 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -49,7 +38,7 @@ theorem s13_dvd_card_of_isL2_or_isSz {X : Type} [Group X]
   · have hcard : Nat.card X = CFSG.Open.ordA 1 (2 ^ n) :=
       CFSG.GH74.card_of_lieModel_PSL (G := X) (n := 2) (p := 2) (f := n) (by norm_num) h
     have hn1 : 1 ≤ n := (CFSG.Blueprint.LieModel.admissible h).2.1
-    rw [hcard, s13_Cert13_ordA_one, s13_Cert13_gcd_two_pow n hn1, Nat.div_one]
+    rw [hcard, ComponentClassification.GSThmB.Cov.ordA_one_formula, s13_Cert13_gcd_two_pow n hn1, Nat.div_one]
     exact hdvd.trans
       (dvd_mul_of_dvd_right (Nat.sub_one_dvd_pow_sub_one (2 ^ n) 2) (2 ^ n))
   · rcases h with ⟨h, -⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩ | ⟨-, -, hsuz⟩

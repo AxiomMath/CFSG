@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsHarrisIdxTools
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

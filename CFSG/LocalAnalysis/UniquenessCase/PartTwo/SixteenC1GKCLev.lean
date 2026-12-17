@@ -77,29 +77,6 @@ theorem s16c1c_coded_apply {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hx : Coded 
   rw [vec_act, ← h, LinearMap.toMatrix'_mulVec]
   rfl
 
-theorem s16c1c_forall₂_exists_right {xs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
-    (h : List.Forall₂ Coded xs cs) {c : ℕ} (hc : c ∈ cs) : ∃ x ∈ xs, Coded x c := by
-  induction h with
-  | nil => simp at hc
-  | cons hab _ ih =>
-    rw [List.mem_cons] at hc
-    rcases hc with rfl | hc
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨x, hx, hxc⟩ := ih hc
-      exact ⟨x, List.mem_cons_of_mem _ hx, hxc⟩
-
-theorem s16c1c_forall₂_exists_left {xs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
-    (h : List.Forall₂ Coded xs cs) {x : V₀ ≃ₗ[ZMod 2] V₀} (hx : x ∈ xs) :
-    ∃ c ∈ cs, Coded x c := by
-  induction h with
-  | nil => simp at hx
-  | cons hab _ ih =>
-    rw [List.mem_cons] at hx
-    rcases hx with rfl | hx
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨c, hc, hxc⟩ := ih hx
-      exact ⟨c, List.mem_cons_of_mem _ hc, hxc⟩
-
 theorem s16c1c_lev_chain {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
     (hab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) (h2 : ∀ x ∈ P, x ^ 2 = 1)
     (hcode : ∀ x ∈ P, ∃ c ∈ (sylowWords true).map wordC, Coded x c) :
@@ -134,7 +111,7 @@ theorem s16c1c_lev_chain {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
         · rw [List.all_eq_true]
           intro h hh
           have hh' : h ∈ spanC cs' := hperm.subset hh
-          obtain ⟨y, hy, hyc⟩ := s16c1c_forall₂_exists_right (forall₂_spanG hF') hh'
+          obtain ⟨y, hy, hyc⟩ := LargeExtraspecial.O62.exists_coded_of_mem_right (forall₂_spanG hF') hh'
           have hyP : y ∈ P := spanG_subset hxsP y hy
           exact comm_of_coded hyc hc (hab y hyP x hxP)
         · have hn : c ∉ spanC cs' := not_mem_spanC_of_coded hF' hc hx_ne
@@ -214,11 +191,11 @@ theorem s16c1c_describe {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
       have h5 := s16c1c_lev_chain hab h2 hcode (y :: xs) (cy :: cs) hP' (.cons hcy hF) ⟨hn, hI⟩
       rw [List.length_cons, hlen, s16c1c_lev_five] at h5
       exact List.not_mem_nil h5
-    obtain ⟨c, hc, hyc⟩ := s16c1c_forall₂_exists_left (forall₂_spanG hF) hy'
+    obtain ⟨c, hc, hyc⟩ := LargeExtraspecial.O62.exists_coded_of_mem_left (forall₂_spanG hF) hy'
     exact ⟨c, (s16c1cSort_perm _).symm.subset hc, hyc⟩
   · intro c hc
     have hc' := (s16c1cSort_perm _).subset hc
-    obtain ⟨y, hy, hyc⟩ := s16c1c_forall₂_exists_right (forall₂_spanG hF) hc'
+    obtain ⟨y, hy, hyc⟩ := LargeExtraspecial.O62.exists_coded_of_mem_right (forall₂_spanG hF) hc'
     exact ⟨y, spanG_subset hP y hy, hyc⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

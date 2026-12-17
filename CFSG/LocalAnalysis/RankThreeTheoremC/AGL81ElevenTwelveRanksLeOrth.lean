@@ -5,6 +5,7 @@ import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeFactsOrth
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveRanksNotLe
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194OmegaPlanes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,17 +42,11 @@ theorem four_le_pRank_of_isLieOver_twistedD {Y : Type} [Group Y] [Finite Y] {r :
   exact CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.four_le_pRank_three_omegaMinus
     hr5 b c
 
-theorem center_eq_bot_of_mulEquiv {Y G : Type} [Group Y] [Group G] (e : Y ≃* G)
-    (h : Subgroup.center G = ⊥) : Subgroup.center Y = ⊥ := by
-  have h1 := Subgroup.map_center_eq e
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 h1
-
 theorem center_eq_bot_of_isLieOver_D {Y : Type} [Group Y] {r : ℕ} (h : IsLieOver Y (.D r) 2 1) :
     Subgroup.center Y = ⊥ := by
   obtain ⟨d, ⟨q, hqp, hqe, hd⟩, ⟨e⟩⟩ := h
   have hq : q.card = 2 := by rw [TauCeti.PrimePower.card_def, hqp, hqe, pow_one]
-  exact center_eq_bot_of_mulEquiv e
+  exact center_bot_of_mulEquiv e
     (CFSG.HardMathSupport.Curtis.Coordinator.PLType.tauCetiOrthFacts_holds.1 r d
       ⟨q, hq, Or.inl hd⟩).1
 
@@ -59,7 +54,7 @@ theorem center_eq_bot_of_isLieOver_twistedD {Y : Type} [Group Y] {r : ℕ}
     (h : IsLieOver Y (.twistedD r) 2 1) : Subgroup.center Y = ⊥ := by
   obtain ⟨d, ⟨q, hqp, hqe, hd⟩, ⟨e⟩⟩ := h
   have hq : q.card = 2 := by rw [TauCeti.PrimePower.card_def, hqp, hqe, pow_one]
-  exact center_eq_bot_of_mulEquiv e
+  exact center_bot_of_mulEquiv e
     (CFSG.HardMathSupport.Curtis.Coordinator.PLType.tauCetiOrthFacts_holds.1 r d
       ⟨q, hq, Or.inr hd⟩).1
 

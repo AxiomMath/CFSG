@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveOneSylow
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveSplit
 public import CFSG.LieType.SeitzGeneration.ExcHigh.NativeCond
 public import CFSG.RankThree.Lattice.SteinbergBIGenUnipotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -21,19 +22,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_of_forall (U E : Subgroup G) (h : ∀ x ∈ E, ∀ u ∈ U, x * u * x⁻¹ ∈ U) :
-    ∀ x ∈ E, U.map (MulAut.conj x).toMonoidHom = U := by
-  intro x hx
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨u, hu, rfl⟩
-    exact h x hx u hu
-  · intro u hu
-    refine ⟨x⁻¹ * u * x, ?_, ?_⟩
-    · have := h x⁻¹ (inv_mem hx) u hu
-      simpa using this
-    · show x * (x⁻¹ * u * x) * x⁻¹ = u
-      group
-
 theorem normalizesRGroup_of_conj (r : ℕ) (E : Subgroup G) (c : G)
     (h : NormalizesRGroup r (E.map (MulAut.conj c).toMonoidHom)) : NormalizesRGroup r E := by
   obtain ⟨U, hU1, hUp, hUn⟩ := h
@@ -48,7 +36,7 @@ theorem normalizesRGroup_of_conj (r : ℕ) (E : Subgroup G) (c : G)
         MonoidHom.id_apply]
       group
     rwa [this, Subgroup.map_id] at h2
-  · apply map_conj_eq_of_forall
+  · apply map_conj_eq_of_forall_mem
     intro x hx u hu
     obtain ⟨v, hv, rfl⟩ := hu
     have hcx : c * x * c⁻¹ ∈ E.map (MulAut.conj c).toMonoidHom := ⟨x, hx, rfl⟩
@@ -95,12 +83,12 @@ theorem normalizesRGroup_of_fixed_root {E : Subgroup (adjointGroup Tag.E8 K)}
     have hu : ((u : adjointGroup Tag.E8 K) : ModGL Tag.E8 K) ∈ rootSubgroup Tag.E8 K β := u.2
     have := e8Split_pow_ringChar Tag.E8 β hu
     simpa using this
-  · apply map_conj_eq_of_forall
+  · apply map_conj_eq_of_forall_mem
     intro x hx u hu
     have hu' : (u : ModGL Tag.E8 K) ∈ rootSubgroup Tag.E8 K β := hu
     have hxm : ((x : adjointGroup Tag.E8 K) : ModGL Tag.E8 K) ∈ monomialSubgroup Tag.E8 K := hE x hx
     have h1 :=
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup
         (k := K) hxm hβ
     have hrho : weylQuotientHom Tag.E8 K ⟨(x : ModGL Tag.E8 K), hxm⟩ • β = β := hfix x hx
     rw [hrho] at h1

@@ -110,7 +110,7 @@ theorem actual_simple_layer_centralizer_principal_regular_basis {G : Type} [Grou
     exact ((iso.subgroupMap (U : Subgroup (CFSG.generalizedFitting (Gamma t)))).isCyclic).mpr
       hcyc'
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := H t)
-  obtain ⟨principalH, hprincipalH⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisH
+  obtain ⟨principalH, hprincipalH⟩ := FiveKernel.exists_principal_label basisH
   obtain ⟨-, hΦ, hcoeff, hind, hspan, hrows, hgram⟩ :=
     projective_central_double_cover_principal_regular_integral_basis hp hpodd hf F
       hdata.field_card Δ hDΔ hΔE (k := n - 1) (by omega) hS hGnc πH hπH hZ hZcard basisH ideal

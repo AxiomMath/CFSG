@@ -44,31 +44,6 @@ theorem s16c11_charTwo_of_sylow_le (D : Data G) {X : Subgroup G} (hXM : X ≤ D.
   exact hO2M_O2X ((D.standing.charTwo D.M D.maxLocal.1)
     (Subgroup.mem_inf.2 ⟨hxM, hxcent⟩))
 
-omit [Finite G] in
-private theorem s16c11_routefx_le_normalizer_preBarSub_bot {M V₀ V : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hM : M ≤ stabTil V₀ V) :
-    M ≤ normalizer (preBarSub M V₀ V hV ⊥ : Set G) := by
-  have hKM : preBarSub M V₀ V hV ⊥ ≤ M := inf_le_left
-  have hker : ((actTil V₀ V hV).comp (Subgroup.inclusion hM)).ker =
-      (preBarSub M V₀ V hV ⊥).subgroupOf M := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_preBarSub]
-    constructor
-    · intro h1
-      refine ⟨x.2, hM x.2, ?_⟩
-      rw [Subgroup.mem_bot]
-      show actTil V₀ V hV (Subgroup.inclusion hM x) = 1
-      exact h1
-    · rintro ⟨-, h, h1⟩
-      rw [Subgroup.mem_bot] at h1
-      show actTil V₀ V hV (Subgroup.inclusion hM x) = 1
-      have : Subgroup.inclusion hM x = ⟨(x : G), h⟩ := Subtype.ext rfl
-      rw [this, h1]
-  have : ((preBarSub M V₀ V hV ⊥).subgroupOf M).Normal :=
-    hker ▸ (inferInstance :
-      ((actTil V₀ V hV).comp (Subgroup.inclusion hM)).ker.Normal)
-  exact Subgroup.le_normalizer_of_normal_subgroupOf hKM
-
 theorem s16c11_exists_preimage_of_solvable (D : Data G) {V₀ V : Subgroup G}
     (hV : IsElemAbelian 2 V) (h : Hyp125 D V₀ V)
     {Xbar : Subgroup (MulAut (Vtil V₀ V hV))} (hXM : Xbar ≤ Mbar D.M V₀ V hV)

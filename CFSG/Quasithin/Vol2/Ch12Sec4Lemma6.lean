@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -17,14 +20,6 @@ open scoped IsMulCommutative Pointwise
         Subgroup.normalizer (L : Set G)
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf [Finite G] {g x : G} (hg : orderOf g = 2)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  classical
-  rw [mem_zpowers_iff_mem_range_orderOf, hg] at hx
-  simp only [Finset.mem_image, Finset.mem_range] at hx
-  obtain ⟨k, hk, rfl⟩ := hx
-  interval_cases k <;> simp
 
 section L3
 
@@ -44,7 +39,7 @@ theorem cx_four_subgroup (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
     rw [h, Subgroup.card_bot] at hE4
     norm_num at hE4
   obtain ⟨⟨e, heE, heT⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (inf_centralizer_ne_bot_of_isPGroup hTp hET hTE hE1)
+    (inf_centralizer_ne_bot_of_le hTp hET hTE hE1)
   have he1' : e ≠ 1 := fun h => he1 (Subtype.ext h)
   have heL := cx_inf_centralizer_T_le hcx hf hV16 hnat ⟨hEV heE, heT⟩
   have hez := hf.eq_of_mem_zV ⟨hEV heE, heL⟩ he1'
@@ -66,7 +61,7 @@ theorem cx_four_subgroup (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
       · exact h' ▸ Subgroup.one_mem _
       · exact absurd (h.symm.trans h') hvz
   have hK4 : Nat.card ↥(Subgroup.zpowers v ⊔ Subgroup.zpowers z) = 4 := by
-    have h1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have h1 := card_sup_mul_card_inf_of_comm hcomm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hv2, hf.order] at h1
     exact h1
   have hKE : Subgroup.zpowers v ⊔ Subgroup.zpowers z ≤ E :=
@@ -184,7 +179,7 @@ theorem cx_two_mul_card_le (hcx : Cx1242 G T L V) (hf : CxFacts G T L V z)
     (hP : IsPGroup 2 P) : 2 * Nat.card P ≤ Nat.card T := by
   have hyp := hcx.hyp
   have hTM : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (L : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hyp.normalizes
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hyp.normalizes
   obtain ⟨S, hPS, hS⟩ := QuasithinUnique.exists_isSylowTwoOf_of_le hPM hP
   obtain ⟨m, hm, hSm⟩ := hTM.exists_conj hS
   have hmV : m ∈ Subgroup.normalizer (V : Set G) := hf.MN ▸ hm
@@ -258,7 +253,7 @@ theorem lemma12_4_6_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hpre : Pre1242)
     have h1 : (⟨x, hx⟩ : ↥S) ∈ (T ⊓ Subgroup.centralizer (E : Set G)).subgroupOf S :=
       h ▸ Subgroup.mem_top _
     exact h1
-  obtain ⟨s, hsN, hsR⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hRS')
+  obtain ⟨s, hsN, hsR⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hRS')
   have hsN' : (s : G) ∈ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

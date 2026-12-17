@@ -37,12 +37,6 @@ theorem hj_pCore_eq_bot_of_res1 (hfix : J2AutFixNine) (hE25 : J2HasE25) (h415 : 
     hj_exists_five_lift hfix hE25 h415 hS hθ hJ hAeq c' hc' hhyp t' ht'5 htc
   exact ⟨h5, hθ0⟩
 
-omit [Finite G] in
-theorem pCoreOf_two_eq_bot_of_pCore {L : Subgroup G} (h : CFSG.pCore 2 ↥L = ⊥) :
-    CFSG.Open.pCoreOf 2 L = ⊥ := by
-  change (CFSG.pCore 2 ↥L).map L.subtype = ⊥
-  rw [h, Subgroup.map_bot]
-
 theorem hj_pCoreOf_le_of_ctx155 (h154 : Item154R) (h415 : Sec4.Item4_15)
     {A L : Subgroup G} {c : G} (hR : Sec15R G A c L)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -78,7 +72,7 @@ theorem res1L112InPtJ2K_j2_of (hfix : J2AutFixNine) (hE25 : J2HasE25) (h415 : Se
   have hΩ := Gagen155Y1.omegaA_eq_singleton_of_j2_of_ncard_lt h134 h48 hR hJ hPt.1
   have hθ := hθS G A c L hS hJ
   have h142' : Concl142 A (lB A) := h142c G A c L hS
-  have hO2L := pCoreOf_two_eq_bot_of_pCore (hj_pCore_eq_bot_of_res1 hfix hE25 h415 hS h142' hθ
+  have hO2L := Quasithin.H13.Ch4.E443.pCoreOf_eq_bot_of_pCore (hj_pCore_eq_bot_of_res1 hfix hE25 h415 hS h142' hθ
     hJ hC hY hsimple (res1HJYFacts_of_res1OpenType hP)).1
   obtain ⟨hKL, hLK⟩ := hj_eq_inf_sup_of_j2Type h148 h134 h48 h142 hR hJ hθ hΩ
     hC.mem_k.prop.1 hKJ

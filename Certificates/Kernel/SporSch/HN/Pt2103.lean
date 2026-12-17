@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.SporSch.HNXPtSound
 public import CFSG.Certificates.Kernel.HNLocalSound
 public import CFSG.Sporadic.HNSchreier.PointwiseCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.HNLocal.Mat
 
 public section
 
@@ -159,7 +160,7 @@ theorem conj_J : S0J * K1J = C1J * S0J := by
 
 theorem consts_parts : constsOK CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M = true ∧
     masksOK CFSG.KD.LgHNX.MS = true :=
-  HNXP.andB_true' CFSG.KD.LgHNX.consts
+  Mat3.andB_true3 CFSG.KD.LgHNX.consts
 
 theorem PK_eq {i : ℕ} (hi : i < nPts) :
     PK i = HNXP.xvec CFSG.KD.LgHNX.TX i := by
@@ -258,7 +259,7 @@ theorem subI_K1 :
     unfold CFSG.KC.LL.HN.subI
     congr 1
   rw [e]
-  obtain ⟨h1, h2⟩ := CFSG.KS.HNLocal.subOne_sound CFSG.KD.OrdHN.consts K1_mat.1
+  obtain ⟨h1, h2⟩ := HNLocal.MatPf.subOne_sound' CFSG.KD.OrdHN.consts K1_mat.1
   have e3 : CFSG.KS.HNLocal.OM CFSG.KD.HNPt2103.K1 = matJ K1J := K1_mat.2
   exact ⟨h1, h2.trans (by rw [e3])⟩
 
@@ -362,8 +363,8 @@ theorem pointwiseChecks_ok :
   simp only [List.getElem!_toArray, List.getElem!_cons_zero, List.getElem!_cons_succ,
     Bool.and_eq_true, beq_iff_eq, and_assoc, List.size_toArray, List.length_cons,
     List.length_nil]
-  refine ⟨trivial, pisInv_arrJ _, pisInv_arrJ _, by decide +kernel, plettersOK_iff.2 l3,
-    plettersOK_iff.2 l1, plettersOK_iff.2 l2, plettersOK_iff.2 l4, trivial, pisInv_arrJ _, ?_, ?_,
+  refine ⟨trivial, pisInv_arrJ _, pisInv_arrJ _, by decide +kernel, CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 l3,
+    CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 l1, CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 l2, CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 l4, trivial, pisInv_arrJ _, ?_, ?_,
     ?_, base_conj, ?_, ?_, ?_, CFSG.ONSchreier.allBelowN_iff.2 n1, n2,
     CFSG.ONSchreier.allBelowN_iff.2 n3, n4, CFSG.ONSchreier.allBelowN_iff.2 n5⟩
   · rw [arrJ_get _ (by decide), seedWordIdx_gi _ (gi_lt _ (by decide)), ← gi_mul _ _ (by decide)]
@@ -378,9 +379,9 @@ theorem pointwiseChecks_ok :
       exact common_fix hx
     rw [key]
     exact beq_self_eq_true _
-  · exact HNNat.peq_maps fun x hx => by rw [HNNat.natWord_pt l1 hx, (nat_k x hx).1]
-  · exact HNNat.peq_maps fun x hx => by rw [HNNat.natWord_pt l2 hx, (nat_k x hx).2.1]
-  · exact HNNat.peq_maps fun x hx => by rw [HNNat.natWord_pt l4 hx, (nat_k x hx).2.2]
+  · exact KernelSpor.ON.peq_of fun x hx => by rw [HNNat.natWord_pt l1 hx, (nat_k x hx).1]
+  · exact KernelSpor.ON.peq_of fun x hx => by rw [HNNat.natWord_pt l2 hx, (nat_k x hx).2.1]
+  · exact KernelSpor.ON.peq_of fun x hx => by rw [HNNat.natWord_pt l4 hx, (nat_k x hx).2.2]
 
 end CertificateChecks.KernelSporSch.HNPt2103
 

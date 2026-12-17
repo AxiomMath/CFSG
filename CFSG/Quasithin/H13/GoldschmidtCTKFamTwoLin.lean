@@ -14,18 +14,12 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem unitri3_entries {u : SpecialLinearGroup (Fin 3) K} (hu : u ∈ unitriangular 3 K) :
-    (u : Matrix (Fin 3) (Fin 3) K) = !![1, u 0 1, u 0 2; 0, 1, u 1 2; 0, 0, 1] := by
-  obtain ⟨h1, h2⟩ := mem_unitriangular.1 hu
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h2, h1]
-
 theorem unitri3_mul_comm {u v : SpecialLinearGroup (Fin 3) K} (hu : u ∈ unitriangular 3 K)
     (hv : v ∈ unitriangular 3 K) :
     (u : Matrix (Fin 3) (Fin 3) K) * v =
       (1 + Matrix.single (0 : Fin 3) (2 : Fin 3) (u 0 1 * v 1 2 - v 0 1 * u 1 2)) *
         ((v : Matrix (Fin 3) (Fin 3) K) * u) := by
-  rw [unitri3_entries hu, unitri3_entries hv]
+  rw [Ch4.C135.ut_entries hu, Ch4.C135.ut_entries hv]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.single_apply]
@@ -35,7 +29,7 @@ theorem single_comm_unitri3 {w : SpecialLinearGroup (Fin 3) K} (hw : w ∈ unitr
     (t : K) :
     (1 + Matrix.single (0 : Fin 3) (2 : Fin 3) t) * (w : Matrix (Fin 3) (Fin 3) K) =
       (w : Matrix (Fin 3) (Fin 3) K) * (1 + Matrix.single (0 : Fin 3) (2 : Fin 3) t) := by
-  rw [unitri3_entries hw]
+  rw [Ch4.C135.ut_entries hw]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.single_apply]

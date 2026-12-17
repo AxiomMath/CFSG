@@ -123,7 +123,7 @@ theorem normHom_eq_one_of_sup_of_mem [Finite W] {A D D' : Subgroup (MulAut W)} {
   have hK : normHom D' v ∈ K := by
     rw [normHom_apply]
     exact Subgroup.prod_mem _ fun d _ => hKA d (hD'A d.2) v hvK
-  have : normHom D' v ∈ fixV (D ⊔ D') := by rw [fixV_sup]; exact ⟨hu, hu'⟩
+  have : normHom D' v ∈ fixV (D ⊔ D') := by rw [LocalAnalysis.RankThreeUC.fixV_sup_RT]; exact ⟨hu, hu'⟩
   rw [hsup] at this
   have h2 : normHom D' v ∈ fixV A ⊓ K := Subgroup.mem_inf.2 ⟨this, hK⟩
   rw [hfix, Subgroup.mem_bot] at h2
@@ -166,7 +166,7 @@ theorem hyperplaneHom_surjective [Finite W] (hW : ∀ w : W, w * w = 1) {p : ℕ
   classical
   by_cases hA : A = ⊥
   · have h1 : K = ⊥ := by
-      rw [hA, fixV_bot] at hfix
+      rw [hA, CGT.PushingUpLit.CGT6.fixV_bot] at hfix
       simpa using hfix
     rw [h1, Subgroup.mem_bot] at hk
     rw [hk]
@@ -358,7 +358,7 @@ theorem two_pow_le_card_fixV_inf (hW : ∀ w : W, w * w = 1) {p : ℕ} [Fact p.P
       have := hs hx
       rwa [MulAction.mem_stabilizer_iff] at this
     have hmU : m ∈ fixV U := by
-      rw [← hsup, fixV_sup]
+      rw [← hsup, LocalAnalysis.RankThreeUC.fixV_sup_RT]
       exact Subgroup.mem_inf.2 ⟨hmD, hmu⟩
     have : m ∈ fixV U ⊓ K := Subgroup.mem_inf.2 ⟨hmU, hmK⟩
     rw [hfix, Subgroup.mem_bot] at this

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtTDE68Bar
 public import CFSG.Quasithin.Background.E6EightSmall
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,25 +49,6 @@ theorem map_centralizer_le (y : Λ) :
     QuotientGroup.mk y * QuotientGroup.mk d
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
-theorem map_centralizer_normal (y : Λ) :
-    (((centralizer ({y} : Set Λ)).map (QuotientGroup.mk' (center Λ))).subgroupOf
-      (centralizer ({(QuotientGroup.mk y : Λ ⧸ center Λ)} : Set (Λ ⧸ center Λ)))).Normal := by
-  rw [normal_subgroupOf_iff_le_normalizer (map_centralizer_le y)]
-  have key : ∀ g ∈ centralizer ({(QuotientGroup.mk y : Λ ⧸ center Λ)} : Set (Λ ⧸ center Λ)),
-      ∀ x ∈ (centralizer ({y} : Set Λ)).map (QuotientGroup.mk' (center Λ)),
-        g * x * g⁻¹ ∈ (centralizer ({y} : Set Λ)).map (QuotientGroup.mk' (center Λ)) := by
-    intro g hg x hx
-    obtain ⟨d, hd, rfl⟩ := hx
-    obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective g
-    refine ⟨g₀ * d * g₀⁻¹, conj_mem_centralizer_of_mk_mem hg hd, ?_⟩
-    simp [QuotientGroup.mk'_apply]
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have h := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using h
-
 theorem false_of_component_of_centralizer
     (hfree : ∀ t : Λ ⧸ center Λ, orderOf t = 2 →
       ∀ B : Subgroup (centralizer ({t} : Set (Λ ⧸ center Λ))), ¬ CFSG.IsComponent B)
@@ -93,7 +75,7 @@ theorem false_of_component_of_centralizer
         exact ⟨⟨k, hK hk⟩, Subgroup.mem_subgroupOf.mpr hk, Subtype.ext hkz⟩
     rwa [heq] at h
   have hsub2 : ((K.map π).subgroupOf C).IsSubnormal := by
-    have hnorm : ((D.map π).subgroupOf C).Normal := map_centralizer_normal y
+    have hnorm : ((D.map π).subgroupOf C).Normal := normal_map_centralizer_subgroupOf_centralizer y
     have hle : (K.map π).subgroupOf C ≤ (D.map π).subgroupOf C := fun x hx => hKD' hx
     have hsn : (((K.map π).subgroupOf C).subgroupOf ((D.map π).subgroupOf C)).IsSubnormal := by
       have h := hsub1.comap (subgroupOfEquivOfLe hDC).toMonoidHom
@@ -121,38 +103,6 @@ theorem false_of_component_of_centralizer
       have h2 := congrArg (fun z : ↥((K.map π).subgroupOf C) => ((z : C) : Λ ⧸ center Λ)) h1
       exact h2
   exact hfree _ hy _ ⟨hqB, hsub2⟩
-
-theorem center_eq_bot_of_isQuasisimple_of_simple {X : Type*} [Group X]
-    (hq : CFSG.IsQuasisimple X) (hs : IsSimpleGroup X) : center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    obtain ⟨a₀, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b₀, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    congr 1
-    exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a₀) b₀).symm
-
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
-theorem not_isComponent_of_isSolvable {C : Type*} [Group C] [Group.IsSolvable C]
-    (B : Subgroup C) : ¬ CFSG.IsComponent B := by
-  rintro ⟨hq, -⟩
-  obtain ⟨hperf, -, a, b, hab⟩ := hq
-  have hB : Group.IsSolvable ↥B := Group.isSolvable_of_isSolvable_injective B.subtype_injective
-  have hnt : Nontrivial ↥B := by
-    obtain ⟨a₀, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b₀, rfl⟩ := QuotientGroup.mk_surjective b
-    by_contra h
-    rw [not_nontrivial_iff_subsingleton] at h
-    exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      Subsingleton.elim (a₀ * b₀) (b₀ * a₀)])
-  have : Group.IsPerfect ↥B := hperf
-  exact Group.IsPerfect.not_isSolvable ↥B hB
 
 @[expose] def InvolFixInner (X : Type*) [Group X] : Prop :=
   ∀ Q : Subgroup X, IsSylowTwoOf Q ⊤ → ∀ β : X ≃* X, (∀ w, β (β w) = w) →
@@ -294,7 +244,7 @@ theorem not_isComponentIn_of_fix_free (h : E68CentHyp L R u) (hfix : InvolFixInn
     intro x hx
     exact (hiff x).1 (Subgroup.mem_inf.mp (hKH (Subgroup.mem_subgroupOf.mp hx))).2
   have hq : CFSG.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv ((subgroupOfEquivOfLe hKH).trans (subgroupOfEquivOfLe hKL).symm)
+    LocalCores.isQuasisimple_of_mulEquiv ((subgroupOfEquivOfLe hKH).trans (subgroupOfEquivOfLe hKL).symm)
       hc.1
   let ψ : ↥(centralizer ({y₀} : Set ↥L)) →* ↥H :=
     { toFun := fun d => ⟨((d : ↥L) : Y), Subgroup.mem_inf.mpr ⟨(d : ↥L).2, (hiff d).2 d.2⟩⟩
@@ -339,7 +289,7 @@ theorem not_isComponentIn_of_fixed_solvable (h : E68CentHyp L R u)
   have hH : Group.IsSolvable ↥(L ⊓ centralizer ({u} : Set Y)) :=
     Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hle).symm.toMonoidHom)
       (subgroupOfEquivOfLe hle).symm.injective
-  exact not_isComponent_of_isSolvable _ hc
+  exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hc
 
 end Ambient
 

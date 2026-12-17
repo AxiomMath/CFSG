@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.E2.OddRank
 public import CFSG.GH74.E2.Shapes
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
 
 public section
 
@@ -21,27 +25,27 @@ theorem eq_one_of_fixed_ne_one {V : Type*} [Group V] [Finite V] (hV : Nat.card V
       calc π ^ 3 = MulAut.toPerm V (σ ^ 3) := (map_pow _ _ _).symm
         _ = 1 := by rw [hσ, map_one]
     simpa using this
-  have hmod := Equiv.Perm.card_compl_support_modEq hπ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hπ
   have hcardV : Fintype.card V = 4 := by rw [← Nat.card_eq_fintype_card]; exact hV
   rw [hcardV] at hmod
-  have hsub : ({1, v} : Finset V) ⊆ π.supportᶜ := by
+  have hsub : ({1, v} : Finset V) ⊆ π.supportFinsetᶜ := by
     intro y hy
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     rcases Finset.mem_insert.1 hy with rfl | hy
     · exact map_one σ
     · rw [Finset.mem_singleton] at hy
       rw [hy]
       exact hσv
-  have h2 : 2 ≤ (π.supportᶜ).card := by
+  have h2 : 2 ≤ (π.supportFinsetᶜ).card := by
     have := Finset.card_le_card hsub
     rwa [Finset.card_pair (Ne.symm hv)] at this
-  have h4 : (π.supportᶜ).card ≤ 4 := hcardV ▸ Finset.card_le_univ _
-  have h5 : (π.supportᶜ).card % 3 = 4 % 3 := hmod
-  have h6 : (π.supportᶜ).card = 4 := by omega
-  have h7 : π.supportᶜ = Finset.univ := Finset.eq_univ_of_card _ (by rw [h6, hcardV])
+  have h4 : (π.supportFinsetᶜ).card ≤ 4 := hcardV ▸ Finset.card_le_univ _
+  have h5 : (π.supportFinsetᶜ).card % 3 = 4 % 3 := hmod
+  have h6 : (π.supportFinsetᶜ).card = 4 := by omega
+  have h7 : π.supportFinsetᶜ = Finset.univ := Finset.eq_univ_of_card _ (by rw [h6, hcardV])
   ext y
-  have : y ∈ π.supportᶜ := by rw [h7]; exact Finset.mem_univ y
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at this
+  have : y ∈ π.supportFinsetᶜ := by rw [h7]; exact Finset.mem_univ y
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at this
   exact this
 
 section Helpers
@@ -256,7 +260,7 @@ theorem exists_irreducible_aut {Q : Subgroup C} (hQ : IsPGroup 2 Q) (hQn : Q.Nor
     by_contra hxF
     have hQ' : IsPGroup 2 ↥Q := hQ
     have hVcard : Nat.card (↥Q ⧸ frattini ↥Q) = 4 := by
-      rw [card_frattini_quotient_eq_two_pow_rank hQ', hrank]
+      rw [LocalAnalysis.SymplecticFourRankThompson.card_frattini_quotient_eq hQ', hrank]
       norm_num
     obtain ⟨σ, hσdef⟩ : ∃ σ : MulAut (↥Q ⧸ frattini ↥Q),
         σ = quotientAutomorphism (frattini ↥Q) φ := ⟨_, rfl⟩

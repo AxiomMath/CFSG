@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -65,13 +71,13 @@ theorem b_mem_P : c.b ∈ c.h.P := c.hbP
 
 theorem P'_le_S : c.P' ≤ c.h.S := by
   intro w hw
-  rw [mem_conjugate_iff] at hw
+  rw [SolAltLit.mem_conjugate_iff_conj] at hw
   have := (mem_normalizer_iff.mp (inv_mem c.hu) _).mp ((mem_inf.mp hw).1)
   rwa [show c.u⁻¹ * (c.u * w * c.u⁻¹) * c.u⁻¹⁻¹ = w by group] at this
 
 theorem conj_mem_P'_of_mem_S {t w : X} (ht : t ∈ c.h.S) (hw : w ∈ c.P') :
     t * w * t⁻¹ ∈ c.P' := by
-  rw [mem_conjugate_iff] at hw ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hw ⊢
   have htg : c.u * t * c.u⁻¹ ∈ c.h.S := (mem_normalizer_iff.mp c.hu t).mp ht
   have := c.h.conj_mem_P htg hw
   rwa [show c.u * t * c.u⁻¹ * (c.u * w * c.u⁻¹) * (c.u * t * c.u⁻¹)⁻¹ =
@@ -84,16 +90,16 @@ theorem b_mem_S : c.b ∈ c.h.S := (mem_inf.mp c.b_mem_P).1
 theorem z_mem_S : c.z ∈ c.h.S := c.h.D_le_S c.hzD
 
 theorem mem_P'_of_mem_P {x : X} (hx : x ∈ c.h.P) : c.u⁻¹ * x * c.u ∈ c.P' := by
-  rw [mem_conjugate_iff, show c.u * (c.u⁻¹ * x * c.u) * c.u⁻¹ = x by group]
+  rw [SolAltLit.mem_conjugate_iff_conj, show c.u * (c.u⁻¹ * x * c.u) * c.u⁻¹ = x by group]
   exact hx
 
 theorem conj_mem_P' {x : X} (hx : x ∈ c.h.P) : c.u * x * c.u⁻¹ ∈ c.P' := by
-  rw [mem_conjugate_iff, show c.u * (c.u * x * c.u⁻¹) * c.u⁻¹ =
+  rw [SolAltLit.mem_conjugate_iff_conj, show c.u * (c.u * x * c.u⁻¹) * c.u⁻¹ =
     (c.u * c.u) * x * (c.u * c.u)⁻¹ by group]
   exact c.h.conj_mem_P c.huu hx
 
 theorem mem_P_of_mem_P' {y : X} (hy : y ∈ c.P') : c.u * y * c.u⁻¹ ∈ c.h.P :=
-  mem_conjugate_iff.mp hy
+  SolAltLit.mem_conjugate_iff_conj.mp hy
 
 theorem z_mem_P' : c.z ∈ c.P' := c.hua ▸ c.mem_P'_of_mem_P c.h.a_mem_P
 
@@ -117,9 +123,9 @@ theorem P_inf_P' : c.h.P ⊓ c.P' = ⊥ := by
     have hv : v ∈ c.h.P ⊓ centralizer (c.h.S : Set X) :=
       mem_inf.mpr ⟨hvP, mem_centralizer_iff.mpr hvZ⟩
     rw [c.hC] at hv
-    exact (eq_one_or_of_mem_zpowers c.h.orderOf_a hv).resolve_left hv1
+    exact (eq_one_or_eq_of_mem_zpowers_two c.h.orderOf_a hv).resolve_left hv1
   have hwa := hPZ w hwP hwZ hw1
-  rw [mem_conjugate_iff] at hwg
+  rw [SolAltLit.mem_conjugate_iff_conj] at hwg
   have hpZ : ∀ t ∈ c.h.S, t * (c.u * w * c.u⁻¹) = c.u * w * c.u⁻¹ * t := by
     intro t ht
     have htg : c.u⁻¹ * t * c.u ∈ c.h.S := by
@@ -172,7 +178,7 @@ theorem rho_eq_one_iff {x : X} (hx : x ∈ c.h.S) : rhoE c.h.J x = 1 ↔ x ∈ c
   exact ⟨fun h => mem_inf.mpr ⟨hx, h⟩, fun h => (mem_inf.mp h).2⟩
 
 theorem conj_injective : Function.Injective (MulAut.conj : Jbar c.h →* MulAut (Jbar c.h)) :=
-  conj_injective_of_center_eq_bot c.hZJ
+  conj_injective_of_center_bot c.hZJ
 
 theorem rho_mem_innOf {d : X} (hd : d ∈ c.h.D) : rhoE c.h.J d ∈ innOf (Dbar c.h) := by
   rw [rhoE_of_mem_J (c.h.D_le_J hd)]
@@ -233,7 +239,7 @@ theorem orderOf_rho_z : orderOf (rhoE c.h.J c.z) = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact c.rho_z_mul_rho_z) c.rho_z_ne_one
 
 theorem mem_zpowers_e {σ : MulAut (Jbar c.h)} (h : σ ∈ zpowers c.e) : σ = 1 ∨ σ = c.e :=
-  eq_one_or_of_mem_zpowers c.orderOf_e h
+  eq_one_or_eq_of_mem_zpowers_two c.orderOf_e h
 
 theorem comm_inn_e {x y : MulAut (Jbar c.h)} (hx : x ∈ innOf (Dbar c.h))
     (hy : y ∈ zpowers c.e) : x * y = y * x := by
@@ -258,7 +264,7 @@ noncomputable abbrev W : Subgroup (MulAut (Jbar c.h)) := innOf (Dbar c.h) ⊔ zp
 
 theorem mem_W {σ : MulAut (Jbar c.h)} (hσ : σ ∈ c.W) :
     ∃ t ∈ Dbar c.h, σ = MulAut.conj t ∨ σ = MulAut.conj t * c.e := by
-  obtain ⟨τ, hτ, κ, hκ, rfl⟩ := exists_mul_of_mem_sup (fun x hx y hy => c.comm_inn_e hx hy) hσ
+  obtain ⟨τ, hτ, κ, hκ, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun x hx y hy => c.comm_inn_e hx hy) hσ
   obtain ⟨t, ht, rfl⟩ := hτ
   refine ⟨t, ht, ?_⟩
   rcases c.mem_zpowers_e hκ with rfl | rfl
@@ -320,13 +326,13 @@ theorem cent_le_W : rhoImg c.h.J c.P' ⊓
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx1, hx2⟩ := mem_inf.mp hx
-    rcases eq_one_or_of_mem_zpowers c.orderOf_rho_z hx1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two c.orderOf_rho_z hx1 with h | h
     · exact h ▸ one_mem _
     · rcases c.mem_zpowers_e hx2 with h' | h'
       · exact h' ▸ one_mem _
       · exact absurd (h'.symm.trans h) c.e_ne_rho_z
   have hcardK : Nat.card K = 4 := by
-    rw [hK, card_sup_of_commute hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers,
+    rw [hK, card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers,
       c.orderOf_rho_z, c.orderOf_e]
   have h4 := c.hC4 _ (c.isPGroup_rhoImg_P'.to_le inf_le_left) inf_le_right
   have heq := eq_of_le_of_card_ge hKle (by rw [hcardK]; exact h4)

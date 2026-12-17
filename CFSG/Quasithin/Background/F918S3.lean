@@ -64,13 +64,13 @@ theorem _root_.CFSG.Quasithin.d35InspSum_holds : CFSG.Quasithin.D35InspSum := by
   have hperm := fun g (hg : g ∈ A) => perm_of_normalizer hn hdir hR1 hR2 (hgL g hg) (hgL' g hg)
   obtain ⟨ha₁, ha₂⟩ : U₁.map a.toMonoidHom = U₂ ∧ U₂.map a.toMonoidHom = U₁ := by
     rcases hperm a haA with ⟨h, -⟩ | h
-    · exact absurd (mem_stabSub_iff_map_eq.mpr h) haU
+    · exact absurd (StabLat.mem_stabSub_iff_map.mpr h) haU
     · exact h
   have haa : a * a = 1 := by simpa [pow_two] using hAel.2 a haA
   set A₀ : Subgroup (MulAut Y) := A ⊓ stabSub U₁ with hA₀
   have hA₀A : A₀ ≤ A := inf_le_left
   have hmem : ∀ g, g ∈ A₀ ↔ g ∈ A ∧ U₁.map g.toMonoidHom = U₁ := fun g => by
-    rw [hA₀, Subgroup.mem_inf, mem_stabSub_iff_map_eq]
+    rw [hA₀, Subgroup.mem_inf, StabLat.mem_stabSub_iff_map]
   have hA₀L : A₀ ≤ Lb := by
     intro g hg
     obtain ⟨hgA, hg₁⟩ := (hmem g).1 hg

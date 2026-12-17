@@ -41,7 +41,7 @@ theorem noCfgS427_co2 :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Co2)) := by
     rw [RankThree.PartOne.SPOR.card_outer_Co2]
     norm_num
-  refine ⟨noCfgS427_of_subgroupModel (e.trans co2PermEquiv) (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  refine ⟨noCfgS427_of_subgroupModel (e.trans co2PermEquiv) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) good427_co2, noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   show ¬ (19 * 31 * 343) ∣ Nat.card Blueprint.NativeSporadic.Co2
@@ -80,7 +80,7 @@ theorem noCfgS427_co3 :
     rw [show Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Co3)) = 1 from
       CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1]
     norm_num
-  refine ⟨noCfgS427_of_subgroupModel (e.trans co3PermEquiv) (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  refine ⟨noCfgS427_of_subgroupModel (e.trans co3PermEquiv) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) good427_co3, noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   show ¬ (19 * 31 * 343) ∣ Nat.card Blueprint.NativeSporadic.Co3

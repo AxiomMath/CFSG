@@ -5,6 +5,7 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthInnerExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -177,13 +178,6 @@ theorem exists_components_named {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Qu
 end Components
 
 section Transfer
-
-theorem commutator_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : commutator G = ⊤) : commutator H = ⊤ := by
-  have h1 : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-      MonoidHom.range_eq_top.mpr e.surjective]
-  rw [← h1, h, Subgroup.map_top, MonoidHom.range_eq_top.mpr e.surjective]
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 

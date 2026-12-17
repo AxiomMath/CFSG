@@ -1,8 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnbalModel
-public import Certificates.Certificate23204
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutBase
+import Certificates.Kernel.L34FU.Glue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealDefs
+public import Certificates.Data.FooteLitL34FUCheck
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.ComponentClassification.TBLit.L34FU
 open CFSG Subgroup CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.GrSLit
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.GrSLit.L34Facts.Real
-
-theorem pow_eight_eq_one
-    {ρ : Equiv.Perm (Fin 42)} (hρ : ρ ∈ R) (h16 : ρ ^ 16 = 1) : ρ ^ 8 = 1 :=
-  Certificates.certificate23204.1 ρ hρ h16
 
 theorem exists_sixteen_witness
     {t i : ℕ} (ht : t < 64) (hi : i < 36) (hc : candOK t i = true) :
@@ -27,7 +25,7 @@ theorem exists_sixteen_witness
   have hconj : IsConj (⟨wordPerm (tg t) * repPerm i, hρR⟩ : R) r₄R :=
     (conjClass₄.1 _).2 ⟨candTab t i, Array.mem_toList_iff.mpr (_root_.Array.contains_iff_mem.mp h3), hrep⟩
   obtain ⟨c, hcR, hce⟩ := eq_conj_of_isConj hconj
-  exact Certificates.certificate23204.2.2 t ht i hi
+  exact CertificateChecks.KernelL34FU.facts23204.2.2 t ht i hi
     (((hrep.comp hrep).beq_iff TabRep.idTab).mp h2)
     (((hrep.comp tabRep_r₂).beq_iff (tabRep_r₂.comp hrep)).mp h1) ⟨c, hcR, hce⟩
 
@@ -110,9 +108,6 @@ theorem exists_conj_r₄_of_card {ρ : Equiv.Perm (Fin 42)}
     exact absurd (h1.trans h2) (by norm_num)
   · exact hc
 
-theorem g₄_mul_r₄ : g₄ * r₄ = r₄ * g₄ :=
-  Certificates.certificate23204.2.1
-
 theorem r₂_mul_r₃ : r₂ * r₃ = r₃ * r₂ := by
   have h := r₄_mul_self
   rw [r₄] at h
@@ -151,7 +146,7 @@ theorem conj_r₄_mul_mem_S
     · exact hS _ g₁_mem_S
     · exact hS _ g₂_mem_S
     · exact hS _ g₃_mem_S
-    · exact hcomm _ g₄_mul_r₄
+    · exact hcomm _ LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC.g₄_mul_r₄
     · exact hcomm _ r₂_mul_r₄
     · exact hcomm _ r₃_mul_r₄
   | one => simp

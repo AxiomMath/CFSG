@@ -32,7 +32,7 @@ theorem pCoreOf_le_s189 (h186 : Item186H) {A M H : Subgroup G} {c : G} (h : Sec1
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) (hSH.trans hHP)
   have hAN : A ≤ Subgroup.normalizer ((s189 M H ⊔ P : Subgroup G) : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨le_normalizer_s189 h ha, hHP (le_of_sec18H189 h ha)⟩
+      ⟨le_normalizer_s189 h ha, hHP (Item187Proof.r187_A_le h ha)⟩
   have hmem : s189 M H ⊔ P ∈ invariantPiSubgroups ⊤ A (piOf 2) :=
     (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mpr ⟨le_top, hPS, hAN⟩
   have heq := (mem_maxInvariantPiSubgroups_iff.mp (s189_mem_maxInvariant h186 h h7)).2 _ hmem
@@ -88,7 +88,7 @@ theorem step189TwoRank_of (h184 : Item184_1) (h186 : Item186H) (h7 : SevenRank18
     have hxC : (⟨x, hxH⟩ : ↥H) ∈ Subgroup.centralizer (CFSG.generalizedFitting ↥H : Set ↥H) := by
       rw [hF, Subgroup.mem_centralizer_iff]
       intro y hy
-      have hyP : (y : G) ∈ CFSG.Open.pCoreOf 2 H := (mem_pCore_iff_mem_pCoreOf y).mp hy
+      have hyP : (y : G) ∈ CFSG.Open.pCoreOf 2 H := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf y).mp hy
       have hcomm := Subgroup.mem_centralizer_iff.mp (hle hyP) (x : G) rfl
       exact Subtype.ext hcomm.symm
     have hxF := CFSG.centralizer_generalizedFitting_le ↥H hxC

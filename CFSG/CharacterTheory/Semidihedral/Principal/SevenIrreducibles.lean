@@ -531,8 +531,8 @@ theorem single_apply_ind {M : Type*} [DecidableEq M] (a x : M) (b : ℤ) :
     Finsupp.single a b x = b * (if x = a then 1 else 0) := by
   rw [Finsupp.single_apply]
   by_cases h : x = a
-  · rw [ite_eq_left h.symm, ite_eq_left h, mul_one]
-  · rw [ite_eq_right (Ne.symm h), ite_eq_right h, mul_zero]
+  · rw [ite_eq_left h, ite_eq_left h, mul_one]
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
 
 end SevenIrreducibles
 
@@ -574,7 +574,7 @@ theorem five_virtual_characters_produce_seven_irreducibles {G : Type} [Group G] 
   obtain ⟨n₃, hn₃, -⟩ := blocksVChar_exists_unique_expansion hβ₃
   obtain ⟨n₄, hn₄, -⟩ := blocksVChar_exists_unique_expansion hβ₄
   obtain ⟨n₅, hn₅, -⟩ := blocksVChar_exists_unique_expansion hβ₅
-  let p : BlocksIrr G := ⟨1, principal_mem_blocksIrr G⟩
+  let p : BlocksIrr G := ⟨1, DirectProduct.one_mem_blocksIrr G⟩
   choose d hdpos hdval using fun χ : BlocksIrr G => blocksIrr_degree_eq_natCast χ
   let S : Finset (BlocksIrr G) :=
     insert p (n₁.support ∪ n₂.support ∪ n₃.support ∪ n₄.support ∪ n₅.support)
@@ -662,7 +662,7 @@ theorem five_virtual_characters_produce_seven_irreducibles {G : Type} [Group G] 
     fun n hn x hx => Finsupp.notMem_support_iff.mp fun h => hx (hn h)
   have hm₁ : n₁ = Finsupp.single p 1 + (Finsupp.single c₁ ε - Finsupp.single c₂ ε) := by
     ext x
-    simp only [Finsupp.add_apply, Finsupp.sub_apply, single_apply_ind]
+    simp only [add_apply, sub_apply, single_apply_ind]
     by_cases hx : x ∈ S
     · rw [hf₁ x hx]
       ring
@@ -670,7 +670,7 @@ theorem five_virtual_characters_produce_seven_irreducibles {G : Type} [Group G] 
       simp [hzero n₁ hS₁ x hx, hxp, hx1, hx2]
   have hm₂ : n₂ = Finsupp.single c₁ ε - Finsupp.single c₃ ε := by
     ext x
-    simp only [Finsupp.sub_apply, single_apply_ind]
+    simp only [sub_apply, single_apply_ind]
     by_cases hx : x ∈ S
     · rw [hf₂ x hx]
       ring
@@ -678,7 +678,7 @@ theorem five_virtual_characters_produce_seven_irreducibles {G : Type} [Group G] 
       simp [hzero n₂ hS₂ x hx, hx1, hx3]
   have hm₃ : n₃ = Finsupp.single c₃ ε - Finsupp.single c₄ ε := by
     ext x
-    simp only [Finsupp.sub_apply, single_apply_ind]
+    simp only [sub_apply, single_apply_ind]
     by_cases hx : x ∈ S
     · rw [hf₃ x hx]
       ring
@@ -686,14 +686,14 @@ theorem five_virtual_characters_produce_seven_irreducibles {G : Type} [Group G] 
       simp [hzero n₃ hS₃ x hx, hx3, hx4]
   have hm₄ : n₄ = Finsupp.single c₂ ε + Finsupp.single c₅ ε₁ + Finsupp.single c₆ ε₂ := by
     ext x
-    simp only [Finsupp.add_apply, single_apply_ind]
+    simp only [add_apply, single_apply_ind]
     by_cases hx : x ∈ S
     · rw [hf₄ x hx]
     · obtain ⟨-, -, hx2, -, -, hx5, hx6, -⟩ := hout x hx
       simp [hzero n₄ hS₄ x hx, hx2, hx5, hx6]
   have hm₅ : n₅ = Finsupp.single c₁ ε + Finsupp.single c₅ ε₁ + Finsupp.single c₇ ε₃ := by
     ext x
-    simp only [Finsupp.add_apply, single_apply_ind]
+    simp only [add_apply, single_apply_ind]
     by_cases hx : x ∈ S
     · rw [hf₅ x hx]
     · obtain ⟨-, hx1, -, -, -, hx5, -, hx7⟩ := hout x hx

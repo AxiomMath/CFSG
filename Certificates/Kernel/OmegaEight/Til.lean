@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Certificates.Kernel.O8TilSound
 public import Certificates.Kernel.OmegaEight.TilChecks
 public import Certificates.Kernel.OmegaEight.T0
 public import Certificates.Kernel.OmegaEight.Forms
+import CFSG.Certificates.Kernel.O8TilProved
+public import CFSG.Certificates.Kernel.O8TilDefs
+import CFSG.Shared.Certificates.Kernel.O8SoundDefs
 
 public section
 
@@ -23,10 +25,6 @@ theorem zCheck_eq (ε : Eps) : zCheck ε = zCheckG (genRows ε) (c0Rows ε) (xCo
   unfold zCheck zCheckG treeCheck tilGen
   rw [prod4_eq]
   rfl
-
-theorem bindGM : ∀ s < 6, genRows .minus s = decR (mat GMinus s) := by
-  intro s hs
-  interval_cases s <;> rfl
 
 theorem bindCM : ∀ s < 6, c0Rows .minus s = decR (mat CMinus s) := by
   intro s hs
@@ -67,16 +65,16 @@ theorem kXM : xOK QM 4 GMinus CMinus TilXM (reflWords .minus) = true := kXM'
 
 theorem cert3497 : tilCheck .plus = true ∧ tilCheck .minus = true := by
   rw [tilCheck_eq, tilCheck_eq]
-  exact ⟨til_sound qBind_plus (by decide) bindGP bindCP bindUP bindTilXP bindTilP kXP kTabP
+  exact ⟨CFSG.KC.O8.til_sound_proved qBind_plus (by decide) gP bindCP bindUP bindTilXP bindTilP kXP kTabP
       kTilCloseP kTilInvP,
-    til_sound qBind_minus (by decide) bindGM bindCM bindUM bindTilXM bindTilM kXM kTabM
+    CFSG.KC.O8.til_sound_proved qBind_minus (by decide) gM bindCM bindUM bindTilXM bindTilM kXM kTabM
       kTilCloseM kTilInvM⟩
 
 theorem cert3498 : zCheck .plus = true ∧ zCheck .minus = true := by
   rw [zCheck_eq, zCheck_eq]
-  exact ⟨z_sound bindGP bindCP bindTilXP bindTilP bindTilTrP bindTilAP bindTilWP kTabP
+  exact ⟨CFSG.KC.O8.z_sound_proved gP bindCP bindTilXP bindTilP bindTilTrP bindTilAP bindTilWP kTabP
       kTilCloseP kZP kTilZFinP,
-    z_sound bindGM bindCM bindTilXM bindTilM bindTilTrM bindTilAM bindTilWM kTabM kTilCloseM kZM
+    CFSG.KC.O8.z_sound_proved gM bindCM bindTilXM bindTilM bindTilTrM bindTilAM bindTilWM kTabM kTilCloseM kZM
       kTilZFinM⟩
 
 end CertificateChecks.KernelO8

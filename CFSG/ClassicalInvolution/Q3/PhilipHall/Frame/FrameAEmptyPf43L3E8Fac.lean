@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Fac
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Cfg
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Shape3
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -40,15 +41,6 @@ private theorem mem_l3facSub {H N : Subgroup T} {hHN : H ≤ Subgroup.normalizer
     y ∈ l3facSub H N hHN X ↔ y ∈ H ∧ ∀ x ∈ X, x * y * x⁻¹ * y⁻¹ ∈ N :=
   Iff.rfl
 
-private theorem l3fac_hsN (K : Subgroup T) :
-    sigmaGen K ≤ Subgroup.normalizer (oddCoreOf (sigmaGen K) : Set T) := fun _ hg =>
-  mem_normalizer_iff_conjSub_eq.mpr
-    (Asc77.T7V.conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hg))
-
-private theorem l3fac_le_firstFactor {K L : Subgroup T}
-    (hL : L ∈ aStar (CoreAssembly.conjClass K) K) : L ≤ firstFactor K :=
-  (le_omegaGen hL).trans le_sup_left
-
 private theorem l3fac_conjSub_firstFactor_le {K X : Subgroup T} {m : T}
     (hA : ∀ L ∈ aStar (CoreAssembly.conjClass K) K, ∀ w ∈ L, m * w * m⁻¹ ∈ X)
     (hN : ∀ w ∈ oddCoreOf (sigmaGen K), m * w * m⁻¹ ∈ X) :
@@ -63,39 +55,7 @@ private theorem l3fac_conjSub_firstFactor_le {K X : Subgroup T} {m : T}
     group
   rwa [e] at h
 
-private theorem l3fac_mem_conjStab {Ω : Set (Subgroup T)} (hΩ : ConjInvariant Ω) {K L : Subgroup T}
-    (hK : K ∈ Ω) (hL : L ∈ aStar Ω K) {g : T} (hgL : conjSub g L ∈ aStar Ω K) :
-    g ∈ conjStab (aStar Ω K) := by
-  have hKg : conjSub g K ∈ aStar Ω K := hgL.trans (aStar_conj hΩ (mem_aStar_symm hK hL).2 g)
-  have hKg' : K ∈ aStar Ω (conjSub g K) := (mem_aStar_symm hK hKg).2
-  rw [mem_conjStab_iff]
-  intro M
-  constructor
-  · intro hM
-    have h1 : conjSub g M ∈ aStar Ω (conjSub g K) := hKg'.trans hM
-    have h2 := aStar_conj hΩ h1 g⁻¹
-    rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at h2
-  · intro hM
-    exact hKg.trans (aStar_conj hΩ hM g)
-
 variable [Finite T]
-
-private theorem l3fac_mk_injective {Ht R : Subgroup T} (hRHt : R ≤ Ht) (hR : IsPGroup 2 R) :
-    Function.Injective ((QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht)).comp
-      (Subgroup.inclusion hRHt)) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  obtain ⟨k, hk⟩ := hR a
-  have h1 : Subgroup.inclusion hRHt a ∈ classicalInvolutionOddCore ↥Ht :=
-    (QuotientGroup.eq_one_iff _).mp ha
-  have hk' : (Subgroup.inclusion hRHt a) ^ 2 ^ k = 1 := by
-    rw [← map_pow, hk, map_one]
-  have hodd : Odd (orderOf (Subgroup.inclusion hRHt a)) :=
-    (CFSG.ComponentClassification.OddCore.odd_card ↥Ht).of_dvd_nat
-      (Subgroup.orderOf_dvd_natCard _ h1)
-  have h3 : Subgroup.inclusion hRHt a = 1 :=
-    orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk'))
-  exact (Subgroup.inclusion_injective hRHt) (by rw [h3, map_one])
 
 end Aux
 
@@ -123,7 +83,7 @@ theorem oddCoreOf_le_of_mem_aStar (cfg : L3E8Cfg K z J zJ H Q E S) {L : Subgroup
   let ψ : ↥(oddCoreOf L) →* SecQuot (firstFactor K) :=
     (QuotientGroup.mk' (classicalInvolutionOddCore ↥(firstFactor K))).comp
       (Subgroup.inclusion hOHt)
-  have hφ : Function.Injective φ := l3fac_mk_injective hRHt hR2
+  have hφ : Function.Injective φ := w_mk_inclusion_injective hRHt hR2
   have hP : Nonempty (↥φ.range ≃* QuaternionGroup 2) :=
     ⟨(MonoidHom.ofInjective hφ).symm.trans ((Subgroup.equivMapOfInjective R₀
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm.trans e)⟩

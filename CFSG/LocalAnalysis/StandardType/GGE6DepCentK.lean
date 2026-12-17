@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKClassForm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,18 +16,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G]
 
-private theorem fixS_all : ∀ v : Vec6, (∀ i : Fin 5, (gS i).mulVec v = v) →
-    v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 ∧ v 3 = 0 := by decide +kernel
-
-private theorem xx_eq_single : (xx : Vec6) = Pi.single 5 1 := by decide +kernel
-
-private theorem vec_eq_smul_xs_add_smul_xx : ∀ u : Vec6,
-    u 0 = 0 → u 1 = 0 → u 2 = 0 → u 3 = 0 → u = u 4 • xs + u 5 • xx := by
-  decide +kernel
-
 private theorem three_smul_xx : (3 : ℕ) • (xx : Vec6) = 0 := by decide +kernel
-
-private theorem zmod3_ne_zero : ∀ w : ZMod 3, w ≠ 0 → w = 1 ∨ w = 2 := by decide +kernel
 
 private theorem smul_xs_xx (a d c : ZMod 3) :
     a • (xs : Vec6) + d • xx + (-a) • (xs + c • xx) = (d - a * c) • xx := by
@@ -128,7 +118,7 @@ theorem ggE6Dep_centK {Bs K : Subgroup G} {x y : G} (hxBs : x ∈ Bs) (hyBs : y 
       simpa [Subgroup.coe_pow] using Subtype.ext_iff.mp hγx3
     have hwzero : d - a * c = 0 := by
       by_contra hw
-      have hw12 : d - a * c = 1 ∨ d - a * c = 2 := zmod3_ne_zero _ hw
+      have hw12 : d - a * c = 1 ∨ d - a * c = 2 := zmod3_eq_one_or_two _ hw
       have hxCent : x ∈ Subgroup.centralizer (K : Set G) := by
         rcases hw12 with hw1 | hw2
         · have hβ'x : β' = γx := by

@@ -1,6 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -12,38 +22,19 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
 
-omit [Finite G] in
-theorem mem_normalizer_conj_iff (Q : Subgroup G) (g x : G) :
-    x ∈ normalizer (rightConjugate Q g : Set G) ↔ g * x * g⁻¹ ∈ normalizer (Q : Set G) := by
-  rw [← rightConjugate_eq_self_iff, ← rightConjugate_eq_self_iff, rightConjugate_mul]
-  constructor
-  · intro h
-    calc rightConjugate Q (g * x * g⁻¹) = rightConjugate (rightConjugate Q (g * x)) g⁻¹ := by
-          rw [rightConjugate_mul]
-      _ = Q := by rw [h, rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-  · intro h
-    calc rightConjugate Q (g * x) = rightConjugate (rightConjugate Q (g * x * g⁻¹)) g := by
-          rw [rightConjugate_mul, inv_mul_cancel_right]
-      _ = rightConjugate Q g := by rw [h]
-
-theorem isSylowOf_conj {T M : Subgroup G} (hT : IsSylowOf 2 T M) (x : G) :
-    IsSylowOf 2 (rightConjugate T x) (rightConjugate M x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact RankTwoSporadic.IsSylowOf.map hT (MulAut.conj x⁻¹).toMonoidHom
-
 theorem mem_normalizer_conj_of_commute (hA : AS76b.Hyp31 A) {g t c : G}
     (ht : t ∈ rightConjugate (centralizer (A : Set G)) g) (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1)
     (hc : c * t = t * c) : c ∈ normalizer (rightConjugate A g : Set G) := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
-  have h := mem_normalizer_of_commute_of_tightlyEmbedded (tightlyEmbedded_rightConjugate' hK g)
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
+  have h := mem_normalizer_of_commute_of_tightlyEmbedded (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g)
     ht ht1 ht2 hc
-  rw [mem_normalizer_conj_iff] at h ⊢
+  rw [RankTwoOddLie.mem_normalizer_rightConjugate_iff'] at h ⊢
   rwa [hA.standard.2.2.2.1] at h
 
 theorem eq_one_of_mem_inf (hA : AS76b.Hyp31 A) {y z : G} (hy : y ∉ normalizer (A : Set G))
     (hzK : z ∈ centralizer (A : Set G)) (hzy : z ∈ rightConjugate (centralizer (A : Set G)) y)
     (hz2 : z ^ 2 = 1) : z = 1 := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hyK : y ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.standard.2.2.2.1]
     exact hy
@@ -85,11 +76,11 @@ theorem four_le_card_of_isSylowOf (hA : AS76b.Hyp31 A) {g : G} {T : Subgroup G}
 theorem inf_centralizer_eq_bot (hA : AS76b.Hyp31 A) {g : G} (hg : g ∉ normalizer (A : Set G))
     {T : Subgroup G} (hT : IsSylowOf 2 T (rightConjugate (centralizer (A : Set G)) g)) :
     T ⊓ centralizer (A : Set G) = ⊥ := by
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.standard.2.2.2.1]
     exact hg
-  exact two_subgroup_of_odd_eq_bot _ (centralizer (A : Set G) ⊓
+  exact two_in_odd_eq_bot _ (centralizer (A : Set G) ⊓
     rightConjugate (centralizer (A : Set G)) g) hT.isPGroup.to_inf_left (hK.2 g hgK)
     (le_inf inf_le_right (inf_le_left.trans hT.le))
 
@@ -101,12 +92,12 @@ theorem exc_of_sylow (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A) {W : Type*} [Gro
     (hT2 : IsSylowOf 2 T (rightConjugate (centralizer (A : Set G)) g)) :
     Exc ((T.subgroupOf (normalizer (A : Set G))).map ψ) := by
   by_contra hExc
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hTab := sq_eq_one_of_isSylowOf h32 hA hT2
   have hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c →
       c ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) :=
     fun t ht ht1 c _ hct => mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 (hTab t ht) hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 (hTab t ht) hct
   refine not_yWitness_map hψ hT1 hTab hQ (hc _ ?_ ?_ hExc)
   · refine ⟨⟨⟨?_⟩⟩, ?_⟩
     · rintro ⟨_, x, hx, rfl⟩ ⟨_, y, hy, rfl⟩
@@ -115,7 +106,7 @@ theorem exc_of_sylow (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A) {W : Type*} [Gro
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact commute_of_sq_eq_one hTab hx hy
+      exact FooteLit.commute_of_sq_eq_one hTab hx hy
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by simpa using hTab _ hx)
@@ -146,7 +137,7 @@ theorem exc_of_sylow_conj (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A) {W : Type*}
   have hN : rightConjugate T' g⁻¹ ≤ normalizer (A : Set G) := by
     intro x hx
     have hx' := hTN ((mem_rightConjugate_iff _ g⁻¹ x).mp hx)
-    rw [mem_normalizer_conj_iff] at hx'
+    rw [RankTwoOddLie.mem_normalizer_rightConjugate_iff'] at hx'
     simpa [mul_assoc] using hx'
   exact exc_of_sylow h32 hA hψ hc hyg (hT2.of_le (le_inf hT2.le hN) inf_le_left) hT2
 
@@ -160,27 +151,11 @@ theorem mem_center_of_mem {z : G} (hzA : z ∈ A) (hzK : z ∈ centralizer (A : 
   exact mem_centralizer_iff.mp hzK b b.2
 
 omit [Finite G] in
-theorem odd_orderOf_of_mem (hZ : Odd (Nat.card (center A))) {z : G} (hzA : z ∈ A)
-    (hzK : z ∈ centralizer (A : Set G)) : Odd (orderOf z) := by
-  have h1 := Subgroup.orderOf_dvd_natCard (center A) (mem_center_of_mem hzA hzK)
-  rw [Subgroup.orderOf_mk] at h1
-  exact hZ.of_dvd_nat h1
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_sq_eq_one (hZ : Odd (Nat.card (center A))) {z : G} (hzA : z ∈ A)
-    (hzK : z ∈ centralizer (A : Set G)) (h2 : z ^ 2 = 1) : z = 1 := by
-  have hodd := odd_orderOf_of_mem hZ hzA hzK
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
-omit [Finite G] in
 theorem exists_pow_eq (hZ : Odd (Nat.card (center A))) {u v : G} (hu : u ∈ A) (hv : v ∈ A)
     (hk : v⁻¹ * u ∈ centralizer (A : Set G)) (hu2 : u ^ 2 = 1) : ∃ m : ℕ, v ^ m = u := by
   set z := v⁻¹ * u with hz
   have hzA : z ∈ A := A.mul_mem (A.inv_mem hv) hu
-  obtain ⟨k, hk'⟩ := odd_orderOf_of_mem hZ hzA hk
+  obtain ⟨k, hk'⟩ := odd_orderOf_of_mem_inf hZ hzA hk
   have hc : Commute u z⁻¹ := mem_centralizer_iff.mp (inv_mem hk) u hu
   refine ⟨orderOf z, ?_⟩
   have hv' : v = u * z⁻¹ := by rw [hz]; group
@@ -200,13 +175,6 @@ theorem commutatorElement_mem_centralizer (hψ : IsActionHom A X ψ)
     group
   have h2 := (hψ.eq_one_iff _).mp h1
   simpa [commutatorElement_def] using h2
-
-omit [Finite G] in
-theorem commutatorElement_mem_of_mem_left {n m : G} (hn : n ∈ A)
-    (hm : m ∈ normalizer (A : Set G)) : ⁅n, m⁆ ∈ A := by
-  have h : m * n⁻¹ * m⁻¹ ∈ A := (mem_normalizer_iff.mp hm n⁻¹).mp (A.inv_mem hn)
-  have h' := A.mul_mem hn h
-  rwa [commutatorElement_def, show n * m * n⁻¹ * m⁻¹ = n * (m * n⁻¹ * m⁻¹) by group]
 
 omit [Finite G] in
 theorem commute_of_map_mem (hψ : IsActionHom A X ψ) {n : normalizer (A : Set G)} (hn : ψ n ∈ X)
@@ -232,8 +200,8 @@ theorem commute_commutatorElement (hψ : IsActionHom A X ψ) {s : normalizer (A 
     (s : G) * ⁅a, b⁆ = ⁅a, b⁆ * s := by
   have hza := commutatorElement_mem_centralizer hψ hsa.symm
   have hzb := commutatorElement_mem_centralizer hψ hsb.symm
-  have hzaA : ⁅a, (s : G)⁆ ∈ A := commutatorElement_mem_of_mem_left ha s.2
-  have hzbA : ⁅b, (s : G)⁆ ∈ A := commutatorElement_mem_of_mem_left hb s.2
+  have hzaA : ⁅a, (s : G)⁆ ∈ A := comm_mem_of_normalizer ha s.2
+  have hzbA : ⁅b, (s : G)⁆ ∈ A := comm_mem_of_normalizer hb s.2
   have hcomm : ∀ {z y : G}, z ∈ centralizer (A : Set G) → y ∈ A → Commute z⁻¹ y :=
     fun hz hy => (mem_centralizer_iff.mp (inv_mem hz) _ hy).symm
   have e1 : (s : G) * a * (s : G)⁻¹ = ⁅a, (s : G)⁆⁻¹ * a := by

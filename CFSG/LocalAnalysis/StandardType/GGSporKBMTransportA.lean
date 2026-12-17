@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportCore
 import CFSG.Fischer.Classification.Recognition.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,48 +15,19 @@ open scoped commutatorElement
 
 variable {K K' : Type} [Group K] [Finite K] [Group K'] [Finite K']
 
-private theorem gkA_map_map_symm_self {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (X : Subgroup G) : Subgroup.map e.symm.toMonoidHom (Subgroup.map e.toMonoidHom X) = X := by
-  rw [Subgroup.map_map]
-  have hcomp : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by
-    ext g
-    simp
-  rw [hcomp, Subgroup.map_id]
-
-private theorem gkA_map_centralizer_eq {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (S : Set G) :
-    Subgroup.map e.toMonoidHom (Subgroup.centralizer S) =
-      Subgroup.centralizer (e '' S) := by
-  refine le_antisymm (Subgroup.map_centralizer_le_centralizer_image S e.toMonoidHom) ?_
-  intro y hy
-  rw [Subgroup.mem_map]
-  refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro s hs
-  apply e.injective
-  rw [map_mul, map_mul, e.apply_symm_apply]
-  exact hy (e s) ⟨s, hs, rfl⟩
-
-private theorem gkA_map_centralizer_subgroup {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (Q : Subgroup G) :
-    Subgroup.map e.toMonoidHom (Subgroup.centralizer (Q : Set G)) =
-      Subgroup.centralizer (Subgroup.map e.toMonoidHom Q : Set G') := by
-  rw [gkA_map_centralizer_eq]
-  simp only [Subgroup.coe_map, MulEquiv.coe_toMonoidHom]
-
 private noncomputable def gkA_centralizerEquiv (e : K ≃* K') (x : K) :
     ↥(Subgroup.centralizer ({x} : Set K)) ≃* ↥(Subgroup.centralizer ({e x} : Set K')) :=
   (Subgroup.equivMapOfInjective (Subgroup.centralizer ({x} : Set K)) e.toMonoidHom
       (fun _ _ h => e.injective h)).trans
     (MulEquiv.subgroupCongr
-      (CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x))
+      (Walter.map_centralizer_singleton_mulEquiv e x))
 
 omit [Finite K] [Finite K'] in
 private theorem gkA_centralizerEquiv_coe (e : K ≃* K') (x : K)
     (z : ↥(Subgroup.centralizer ({x} : Set K))) :
     ((gkA_centralizerEquiv e x z : ↥(Subgroup.centralizer ({e x} : Set K'))) : K') = e z.1 := by
   show ((MulEquiv.subgroupCongr
-      (CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x))
+      (Walter.map_centralizer_singleton_mulEquiv e x))
         ((Subgroup.equivMapOfInjective (Subgroup.centralizer ({x} : Set K)) e.toMonoidHom
           (fun _ _ h => e.injective h)) z) : K') = e z.1
   rw [MulEquiv.subgroupCongr_apply]
@@ -84,25 +57,18 @@ private theorem gkA_subgroupOf_map_centralizerEquiv (e : K ≃* K') (x : K) {J :
     rw [gkA_centralizerEquiv_coe]
     simpa using hgz
 
-private theorem gkA_isComponentOf_map_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {J X : Subgroup G} (h : IsComponentOf J X) :
-    IsComponentOf (Subgroup.map e.toMonoidHom J) (Subgroup.map e.toMonoidHom X) :=
-  CFSG.Assembly.isComponentOf_iff_open.mpr
-    (CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e
-      (CFSG.Assembly.isComponentOf_iff_open.mp h))
-
 private theorem gkA_isComponentOf_of_map_mulEquiv {G G' : Type} [Group G] [Group G']
     (e : G ≃* G') {J X : Subgroup G}
     (h : IsComponentOf (Subgroup.map e.toMonoidHom J) (Subgroup.map e.toMonoidHom X)) :
     IsComponentOf J X := by
-  have h' := gkA_isComponentOf_map_mulEquiv e.symm h
-  rwa [gkA_map_map_symm_self e J, gkA_map_map_symm_self e X] at h'
+  have h' := ClassicalPosition.bmstm_isComponentOf_map e.symm h
+  rwa [map_symm_map_equiv e J, map_symm_map_equiv e X] at h'
 
 private theorem gkA_largeEvenPComponent_map_centralizer_iff (p : ℕ) (e : K ≃* K') (x : K)
     (C : Subgroup K) :
     LargeEvenPComponent p (Subgroup.centralizer ({e x} : Set K')) (Subgroup.map e C) ↔
       LargeEvenPComponent p (Subgroup.centralizer ({x} : Set K)) C := by
-  rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x]
+  rw [← Walter.map_centralizer_singleton_mulEquiv e x]
   exact largeEvenPComponent_map_mulEquiv p e (Subgroup.centralizer ({x} : Set K)) C
 
 private theorem gkA_not_largeEvenPComponent_centralizer_of_map (p : ℕ) (e : K ≃* K') (x : K)
@@ -184,12 +150,12 @@ theorem bmCentreZ_of_mulEquiv (p : ℕ) (e : K ≃* K') (h : BMCentreZ p K) : BM
     have h2 : A ≤ Subgroup.comap e.toMonoidHom
         (Subgroup.centralizer ({e x} : Set K')) :=
       (Subgroup.map_le_iff_le_comap (f := e.toMonoidHom)).mp h1
-    rwa [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x,
+    rwa [← Walter.map_centralizer_singleton_mulEquiv e x,
       Subgroup.comap_map_eq_self_of_injective e.injective] at h2
   have hnorm : ∀ g ∈ Subgroup.centralizer ({x} : Set K), ∀ a ∈ A, g * a * g⁻¹ ∈ A := by
     intro g hg a ha
     have hg' : e g ∈ Subgroup.centralizer ({e x} : Set K') := by
-      rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x]
+      rw [← Walter.map_centralizer_singleton_mulEquiv e x]
       exact Subgroup.mem_map.mpr ⟨g, hg, rfl⟩
     have ha' : e a ∈ A' := ha
     have hstep := hnorm'ey (e g) hg' (e a) ha'
@@ -221,14 +187,14 @@ theorem bmPCentralF1_of_mulEquiv (p : ℕ) (e : K ≃* K') (h : BMPCentralF1 p K
     exact Subgroup.mem_map.mpr ⟨x, hxQ, rfl⟩
   · rw [hQ, ← Subgroup.map_commutator (BMOpCent p x) (BMOpCent p x) e.toMonoidHom,
       hcomm, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, hxe]
-  · rw [hQ, ← gkA_map_centralizer_subgroup e (BMOpCent p x),
+  · rw [hQ, ← map_centralizer_subgroup e (BMOpCent p x),
       ← Subgroup.map_inf (BMOpCent p x) (Subgroup.centralizer (BMOpCent p x : Set K))
         e.toMonoidHom e.injective, hcen, MonoidHom.map_zpowers,
       MulEquiv.coe_toMonoidHom, hxe]
   · have hmono := Subgroup.map_mono (f := e.toMonoidHom) hle
     rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective,
-      CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x,
-      gkA_map_centralizer_subgroup e (BMOpCent p x), ← hQ, hxe] at hmono
+      Walter.map_centralizer_singleton_mulEquiv e x,
+      map_centralizer_subgroup e (BMOpCent p x), ← hQ, hxe] at hmono
     exact hmono
 
 theorem bmPCentralF4_of_mulEquiv (p : ℕ) (e : K ≃* K') (h : BMPCentralF4 p K) :
@@ -253,12 +219,12 @@ theorem bmPCentralF4_of_mulEquiv (p : ℕ) (e : K ≃* K') (h : BMPCentralF4 p K
     have h2 : N ≤ Subgroup.comap e.toMonoidHom
         (Subgroup.centralizer ({e x} : Set K')) :=
       (Subgroup.map_le_iff_le_comap (f := e.toMonoidHom)).mp h1
-    rwa [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x,
+    rwa [← Walter.map_centralizer_singleton_mulEquiv e x,
       Subgroup.comap_map_eq_self_of_injective e.injective] at h2
   have hNnormal : ∀ g ∈ Subgroup.centralizer ({x} : Set K), ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
     intro g hg n hn
     have hg' : e g ∈ Subgroup.centralizer ({x'} : Set K') := by
-      rw [← hxe, ← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x]
+      rw [← hxe, ← Walter.map_centralizer_singleton_mulEquiv e x]
       exact Subgroup.mem_map.mpr ⟨g, hg, rfl⟩
     have hn' : e n ∈ N' := hn
     have hstep := hN'normal (e g) hg' (e n) hn'
@@ -303,11 +269,11 @@ theorem bSevenComp_of_mulEquiv (e : K ≃* K') (h : BSevenComp K) : BSevenComp K
   obtain ⟨J, hJ, hJuniv, hJcard, hJcore⟩ := h x hx
   have hX : Subgroup.map e.toMonoidHom (Subgroup.centralizer ({x} : Set K)) =
       Subgroup.centralizer ({e x} : Set K') :=
-    CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x
+    Walter.map_centralizer_singleton_mulEquiv e x
   refine ⟨Subgroup.map e.toMonoidHom J, ?_, ?_, ?_, ?_⟩
   · have hJmap : IsComponentOf (Subgroup.map e.toMonoidHom J)
         (Subgroup.centralizer ({e x} : Set K')) := by
-      have := gkA_isComponentOf_map_mulEquiv e hJ
+      have := ClassicalPosition.bmstm_isComponentOf_map e hJ
       rwa [hX] at this
     rwa [← hxe]
   · intro J'' hJ''
@@ -324,13 +290,13 @@ theorem bSevenComp_of_mulEquiv (e : K ≃* K') (h : BSevenComp K) : BSevenComp K
         (J ⊓ Subgroup.centralizer (J : Set K)) =
         Subgroup.map e.toMonoidHom J ⊓
           Subgroup.centralizer (Subgroup.map e.toMonoidHom J : Set K') := by
-      rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, gkA_map_centralizer_subgroup e J]
+      rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, map_centralizer_subgroup e J]
     rw [← hmapinf, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hJcard]
   · have hJleX : J ⊓ Subgroup.centralizer (J : Set K) ≤
         Subgroup.centralizer ({x} : Set K) := le_trans inf_le_left hJ.1
     have hpc := largeEvenPPrimeCore_map_mulEquiv 7 (gkA_centralizerEquiv e x)
     rw [← hxe, hpc, hJcore, gkA_subgroupOf_map_centralizerEquiv e x hJleX]
-    rw [← gkA_map_centralizer_subgroup e J,
+    rw [← map_centralizer_subgroup e J,
       ← Subgroup.map_inf J (Subgroup.centralizer (J : Set K)) e.toMonoidHom e.injective]
 
 theorem bSevenCentAbelian_of_mulEquiv (e : K ≃* K') (h : BSevenCentAbelian K) :
@@ -346,13 +312,13 @@ theorem bSevenCentAbelian_of_mulEquiv (e : K ≃* K') (h : BSevenCentAbelian K) 
     rw [h1, hcard']
   have haE : e.symm a' ∈ Subgroup.centralizer (E : Set K) := by
     have h1 : a' ∈ Subgroup.map e.toMonoidHom (Subgroup.centralizer (E : Set K)) := by
-      rw [gkA_map_centralizer_subgroup e E, hEmap]
+      rw [map_centralizer_subgroup e E, hEmap]
       exact ha'
     rw [Subgroup.mem_map_equiv] at h1
     exact h1
   have hbE : e.symm b' ∈ Subgroup.centralizer (E : Set K) := by
     have h1 : b' ∈ Subgroup.map e.toMonoidHom (Subgroup.centralizer (E : Set K)) := by
-      rw [gkA_map_centralizer_subgroup e E, hEmap]
+      rw [map_centralizer_subgroup e E, hEmap]
       exact hb'
     rw [Subgroup.mem_map_equiv] at h1
     exact h1
@@ -382,8 +348,8 @@ theorem bSevenSpread_of_mulEquiv (e : K ≃* K') (h : BSevenSpread K) : BSevenSp
   intro y hy hyne J hJ
   have hJmap : IsComponentOf (Subgroup.map e.toMonoidHom J)
       (Subgroup.centralizer ({e y} : Set K')) := by
-    have := gkA_isComponentOf_map_mulEquiv e hJ
-    rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e y] at this
+    have := ClassicalPosition.bmstm_isComponentOf_map e hJ
+    rwa [Walter.map_centralizer_singleton_mulEquiv e y] at this
   have heyE : e y ∈ E' := by
     rw [← hEmap]
     exact Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
@@ -394,7 +360,7 @@ theorem bSevenSpread_of_mulEquiv (e : K ≃* K') (h : BSevenSpread K) : BSevenSp
   have hJmapinf : Subgroup.map e.toMonoidHom (J ⊓ Subgroup.centralizer (J : Set K)) =
       Subgroup.map e.toMonoidHom J ⊓
         Subgroup.centralizer (Subgroup.map e.toMonoidHom J : Set K') := by
-    rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, gkA_map_centralizer_subgroup e J]
+    rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, map_centralizer_subgroup e J]
   have ht'mem' : t' ∈ Subgroup.map e.toMonoidHom
       (J ⊓ Subgroup.centralizer (J : Set K)) := by
     rw [hJmapinf]

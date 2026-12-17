@@ -15,10 +15,6 @@ open CFSG.Sporadic.J4.Native
 theorem comm_kEdges_length : kEdges.length = 6 :=
   Certificates.certificate4021.1
 
-theorem comm_cols :
-    (∀ c ∈ kCols, c.1 < 6 ∧ c.2 < 112) ∧ (∀ c ∈ fCols, c.1 < 2 ∧ c.2 < 112) :=
-  Certificates.certificate4021.2.1
-
 theorem comm_edges_lt : ∀ e ∈ kEdges, e.1 < 111 :=
   Certificates.certificate4021.2.2.1
 
@@ -47,14 +43,6 @@ theorem comm_rg : ∀ g < 2, (frApply (frTable (rg g)) v0Vec).beq
 theorem comm_u1 : ∀ i < 4, ∀ g < 2,
     (frApply (frTable (mgp g)) (u1s[i]!)).beq (frApply (frTable (rg g)) (bkRows[i]!)) = true :=
   Certificates.certificate4021.2.2.2.2.2.2.2.2.1
-
-theorem comm_excl : ∀ b0 b1 b2 b3 d0 d1 : Bool,
-    eqRows (tcomb b0 b1 b2 b3 d0 d1) idRows = true ∨
-      (wfRows (powBin (mulRows (jword (witWords.getD (combIdx b0 b1 b2 b3 d0 d1) []))
-        (tcomb b0 b1 b2 b3 d0 d1)) 86775571046077562880) = true ∧
-      eqRows (powBin (mulRows (jword (witWords.getD (combIdx b0 b1 b2 b3 d0 d1) []))
-        (tcomb b0 b1 b2 b3 d0 d1)) 86775571046077562880) idRows = false) :=
-  Certificates.certificate4021.2.2.2.2.2.2.2.2.2.1
 
 theorem comm_conj :
     eqRows (mulRows (mulRows yRows (wordRowsOf mWord0)) yRows)

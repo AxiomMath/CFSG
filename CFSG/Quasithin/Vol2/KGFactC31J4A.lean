@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataLocalFinal
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Red
 public import CFSG.Quasithin.Vol2.KGFactC31Concl
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -44,17 +46,6 @@ theorem summand_of_card_eleven [Finite A] {M₀ R V : Subgroup A} (hV : Nat.card
   rw [hc, hV] at hcard
   have h11 := Nat.pow_right_injective (le_refl 2) hcard
   rcases hm with rfl | rfl <;> omega
-
-theorem isQuasisimple_M24 :
-    CFSG.IsQuasisimple CFSG.Quasithin.A312M24.G24 := by
-  have hs : IsSimpleGroup CFSG.Quasithin.A312M24.G24 :=
-    CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
-  have hna : ∃ a b : CFSG.Quasithin.A312M24.G24, a * b ≠ b * a := by
-    refine CFSG.QuasithinUnique.Vol2Native.A312L.Seven.nonabelian_of_card_not_prime ?_
-    rw [show Nat.card CFSG.Quasithin.A312M24.G24 = 244823040 from
-      CFSG.Sporadic.Mathieu.card_M24]
-    norm_num
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna).1
 
 structure HFacts (H E T : Subgroup A) : Prop where
   EH : E ≤ H
@@ -175,7 +166,7 @@ theorem caseA [Finite A]
     (h.hM₀R.trans hNRH) (hHM.trans h.hMN) h.hper h.hM₀ne
   have hE2 : IsPGroup 2 ↥E := F.pGroup
   have hH2 : ¬ IsPGroup 2 ↥H := fun h2 =>
-    h.hM₀ne (eq_bot_of_perfect_of_isPGroup h.hper (by rw [hM₀eq]; exact h2))
+    h.hM₀ne (eq_bot_of_perfect_two h.hper (by rw [hM₀eq]; exact h2))
   have hOE : pCoreOf 2 H = E := pCoreOf_eq_of_max F.EH F.NE.ge hE2 F.max hH2
   have hVE : V = E := by
     have hVO := h.hVO
@@ -190,7 +181,7 @@ theorem caseA [Finite A]
     (QuotientGroup.quotientMulEquivOfEq hpc).trans (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
   have hshort : IsShort2 H := isShort2_of_irred F.NE.ge F.comm F.sq hE1 F.min F.CE hOE
     (hM₀eq ▸ h.hper) (hM₀eq ▸ h.hM₀ne)
-    (CFSG.LocalCores.isQuasisimple_of_mulEquiv eQ.symm isQuasisimple_M24)
+    (CFSG.LocalCores.isQuasisimple_of_mulEquiv eQ.symm J4Fam.isQuasisimple_G24)
   have hext : CFSG.Quasithin.C31Case6M24 M H := by
     show IsExt ↥(conjClosure H M) _ _
     rw [conjClosure_eq_self' (hM₀eq ▸ h.hMN)]

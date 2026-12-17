@@ -85,7 +85,7 @@ theorem mem_of_fix_two {K₀ K₁ : Subgroup (MulAut W)} {C : Subgroup W} {m : �
   have hw : w ∈ C ⊔ (commV K₀ ⊔ commV K₁) := hspan ▸ Subgroup.mem_top w
   obtain ⟨c, hc, u, hu, rfl⟩ := Subgroup.mem_sup.mp hw
   obtain ⟨v₀, hv₀, v₁, hv₁, rfl⟩ := Subgroup.mem_sup.mp hu
-  have hbv₁ : b v₁ ∈ commV K₁ := SecE.apply_mem_commV_of_commute hbK hv₁
+  have hbv₁ : b v₁ ∈ commV K₁ := apply_mem_commV_of_forall_commute hbK hv₁
   have hkey : b v₀ * v₀⁻¹ = v₁ * (b v₁)⁻¹ := by
     rw [map_mul, map_mul, hbC c hc] at hbw
     have h1 : b v₀ * b v₁ = v₀ * v₁ := mul_left_cancel hbw

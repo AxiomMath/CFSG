@@ -43,7 +43,7 @@ theorem str86_caseIIb_baum_inf_normal {L1 L2 S : Subgroup G} (_hF : F112HypW L1 
   have hZ2el : IsElemAbelian 2 (Z2 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q2 L1 L2 S)
   have hQ2S : Q2 L1 L2 S ≤ S := hCZ ▸ inf_le_left
-  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le (Q2 L1 L2 S)
+  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)
   have hZ2S : Z2 L1 L2 S ≤ S := hZ2Q2.trans hQ2S
   have hQ2C : Q2 L1 L2 S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) :=
     SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S)
@@ -60,7 +60,7 @@ theorem str86_caseIIb_baum_inf_normal {L1 L2 S : Subgroup G} (_hF : F112HypW L1 
     simpa [hW, hWM, hCZ] using h
   have hZ2WM : Z2 L1 L2 S ≤ WM := by
     simpa [hWM] using
-      C1Pack.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ (Q2 L1 L2 S)
+      AGLEmbeddingD2.GN.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ (Q2 L1 L2 S)
   have hZ2leAstar : Z2 L1 L2 S ≤ Astar := by
     rw [hAstar]
     exact le_sup_right
@@ -285,7 +285,7 @@ theorem str86_caseIIb_baum_inf_normal {L1 L2 S : Subgroup G} (_hF : F112HypW L1 
   have hK_R : (A ⊔ conjSubgroup A g : Subgroup G) ≤
       Subgroup.normalizer ((baum S ⊓ Q2 L1 L2 S : Subgroup G) : Set G) := by
     rw [hR_eq]
-    exact F7.le_normalizer_inf hK_Q2norm hK_Cnorm
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hK_Q2norm hK_Cnorm
   have hbigB_R : bigB L1 L2 S ≤
       Subgroup.normalizer ((baum S ⊓ Q2 L1 L2 S : Subgroup G) : Set G) := by
     have hbigB_P2 : bigB L1 L2 S ≤ P2 L1 L2 S := le_sup_right
@@ -304,7 +304,7 @@ theorem str86_caseIIb_baum_inf_normal {L1 L2 S : Subgroup G} (_hF : F112HypW L1 
         (Subgroup.centralizer (W : Set G) : Set G) :=
       hbigB_W.trans (F7.normalizer_le_normalizer_centralizer W)
     rw [hR_eq, CFSG.centralizer_sup_eq]
-    exact F7.le_normalizer_inf hbigB_Q2 (F7.le_normalizer_inf hbigB_CZ2 hbigB_CW)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hbigB_Q2 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hbigB_CZ2 hbigB_CW)
   have hKsupB_R : (A ⊔ conjSubgroup A g) ⊔ bigB L1 L2 S ≤
       Subgroup.normalizer ((baum S ⊓ Q2 L1 L2 S : Subgroup G) : Set G) :=
     sup_le hK_R hbigB_R

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.CGT.PushingUpLit.T2K
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem perfect_hom_trivial {L : Subgroup G} (hL : ⁅L, L⁆ = L) {Q : Type*} [Group Q]
-    (f : ↥L →* Q) (hf : ∀ a b : ↥L, f a * f b = f b * f a) (l : ↥L) : f l = 1 := by
-  have hle : L ≤ f.ker.map L.subtype := by
-    conv_lhs => rw [← hL]
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    refine ⟨⁅(⟨a, ha⟩ : ↥L), (⟨b, hb⟩ : ↥L)⁆, ?_, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 (hf _ _)
-  obtain ⟨k, hk, hkl⟩ := hle l.2
-  have : k = l := Subtype.ext hkl
-  rwa [this] at hk
 
 theorem comm_mem_of_perfect {L N K : Subgroup G} (hL : ⁅L, L⁆ = L) (hNL : N ≤ L) (hKN : K ≤ N)
     (hNK : ⁅N, L⁆ ≤ K) {x : G} (h : ∀ l ∈ L, ⁅x, l⁆ ∈ N) (l : G) (hl : l ∈ L) :
@@ -65,7 +54,7 @@ theorem comm_mem_of_perfect {L N K : Subgroup G} (hL : ⁅L, L⁆ = L) (hNL : N 
       group
     rw [e]
     exact hNN (Subgroup.commutator_mem_commutator (N.inv_mem q.2) (N.inv_mem p.2))
-  have h1 := perfect_hom_trivial hL f (fun a b => hcomm _ _) ⟨l, hl⟩
+  have h1 := map_eq_one_of_perfect hL f (fun a b => hcomm _ _) ⟨l, hl⟩
   have h2 : (⟨⁅x, l⁆, h l hl⟩ : ↥N) ∈ K.subgroupOf N := (QuotientGroup.eq_one_iff _).1 h1
   exact h2
 

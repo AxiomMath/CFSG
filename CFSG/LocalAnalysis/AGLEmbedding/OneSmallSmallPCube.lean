@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPKFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroBase
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -106,7 +107,7 @@ theorem D1OneSmallData.false_of_b0_cube (hAE : KFactL34AutExp)
   have hYbp : IsPGroup 3 Yb := Rbar.isPGroup.to_le inf_le_left
   have hYcyc : IsCyclic Yb := by
     by_contra hnc
-    have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp hd.cfg.red.ne_two hYbp hnc
+    have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hd.cfg.red.ne_two hYbp hnc
     have h1 : Open.pRank 3 Yb ≤ 1 :=
       hd.cfg.red.pRank_inf_centralizer_le_one_of_not_le hd.comp hKX₀
     omega

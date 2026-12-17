@@ -85,7 +85,7 @@ theorem natCard_eq_of_isSylow2In_of_isClassicalMember {K P : Subgroup G} {z : G}
   rw [hP.natCard_eq ⟨hRJ, hR2, hmax⟩, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
     Sylow.card_eq_multiplicity, Subgroup.card_eq_card_quotient_mul_card_subgroup
       (classicalInvolutionOddCore ↥J), Nat.card_congr e.toEquiv,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 
 theorem hypOmegaGen_of_mod (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {Ω : Set (Subgroup G)}

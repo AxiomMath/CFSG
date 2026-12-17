@@ -10,16 +10,16 @@ open Subgroup Equiv Equiv.Perm
 
 theorem alternatingGroup_le_of_cycle_of_threeCycle {α : Type*} [Fintype α] [DecidableEq α]
     (hα : Fintype.card α = 7) (R : Subgroup (Perm α)) {c g : Perm α} (hc : c.IsCycle)
-    (hcs : c.support = Finset.univ) (hcR : c ∈ R) (hg : g.IsThreeCycle) (hgR : g ∈ R) :
+    (hcs : c.supportFinset = Finset.univ) (hcR : c ∈ R) (hg : g.IsThreeCycle) (hgR : g ∈ R) :
     alternatingGroup α ≤ R := by
   have hpre : MulAction.IsPretransitive R α := by
     refine ⟨fun a b => ?_⟩
     have ha : c a ≠ a := by
-      have : a ∈ c.support := by rw [hcs]; exact Finset.mem_univ a
-      exact mem_support.1 this
+      have : a ∈ c.supportFinset := by rw [hcs]; exact Finset.mem_univ a
+      exact mem_supportFinset_iff.1 this
     have hb : c b ≠ b := by
-      have : b ∈ c.support := by rw [hcs]; exact Finset.mem_univ b
-      exact mem_support.1 this
+      have : b ∈ c.supportFinset := by rw [hcs]; exact Finset.mem_univ b
+      exact mem_supportFinset_iff.1 this
     obtain ⟨i, hi⟩ := hc.exists_pow_eq ha hb
     exact ⟨⟨c ^ i, R.pow_mem hcR i⟩, hi⟩
   have hprim : MulAction.IsPreprimitive R α := by
@@ -31,7 +31,7 @@ theorem alternatingGroup_le_of_cycle_of_threeCycle {α : Type*} [Fintype α] [De
 theorem quotient_equiv_alternatingGroup {N : Type*} [Group N] [Finite N] {α : Type*} [Fintype α]
     [DecidableEq α] (hα : Fintype.card α = 7) (ρ : N →* Perm α) (F : Subgroup N) [F.Normal]
     (hF : F ≤ ρ.ker) (hFcard : Nat.card F = 16) (hN : Nat.card N ≤ 40320) {g7 g3 : N}
-    (h7 : (ρ g7).IsCycle) (h7s : (ρ g7).support = Finset.univ) (h3 : (ρ g3).IsThreeCycle) :
+    (h7 : (ρ g7).IsCycle) (h7s : (ρ g7).supportFinset = Finset.univ) (h3 : (ρ g3).IsThreeCycle) :
     Nonempty (N ⧸ F ≃* alternatingGroup α) := by
   have hAR : alternatingGroup α ≤ ρ.range :=
     alternatingGroup_le_of_cycle_of_threeCycle hα ρ.range h7 h7s ⟨g7, rfl⟩ h3 ⟨g3, rfl⟩

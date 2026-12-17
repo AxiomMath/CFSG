@@ -124,7 +124,7 @@ private theorem card_le_of_isElemAbelian_le_of_marking_twD41 {G : Type} [Group G
     {E : Subgroup G} (hEN : E ≤ N) (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card ↥E ≤ 3 ^ 3 := by
   obtain ⟨ψ⟩ := nonempty_mulEquiv_twoOmega_of_marking hZ hN
   have hE₁ : CFSG.Open.IsElemAbelian 3 (E.comap N.subtype) :=
-    E6IDB.isElemAbelian_comap hE N.subtype_injective
+    LocalAnalysis.GLTheoremA.H301B.isElemAbelian_comap_of_inj hE N.subtype_injective
   have hE₂ : CFSG.Open.IsElemAbelian 3 ((E.comap N.subtype).map ψ.toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map hE₁ _
   have h := card_le_of_isElemAbelian_twoOmega hE₂

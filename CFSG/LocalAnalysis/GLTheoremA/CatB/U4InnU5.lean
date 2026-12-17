@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnRed
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -106,7 +109,7 @@ theorem u4InnModel_M5 : U4InnModel M5 := by
     rcases hτ with h | h
     · rw [h]
       exact pPrimeCore_centralizer_yM5
-    · rw [h, centralizer_inv_eq]
+    · rw [h, centralizer_inv_singleton]
       exact pPrimeCore_centralizer_yM5
   · exfalso
     exact hq.not_isSolvable

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -9,23 +12,6 @@ namespace CFSG.RankThree.PartOne.S15K
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.RankThree.PartOne.KCLinComm
 
 variable {K : Type} [Field K]
-
-theorem exists_pow_four_eq [Finite K] [CharP K 2] (c : K) : ∃ μ : K, μ ^ 4 = c := by
-  have h2 : Function.Surjective (fun x : K => x ^ 2) := by
-    refine Finite.surjective_of_injective ?_
-    intro a b hab
-    exact frobenius_inj K 2 (by simpa [frobenius_def] using hab)
-  obtain ⟨y, hy⟩ := h2 c
-  obtain ⟨μ, hμ⟩ := h2 y
-  refine ⟨μ, ?_⟩
-  rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul]
-  simpa [hμ] using hy
-
-theorem eq_one_of_pow_four_eq_one [CharP K 2] {x : K} (hx : x ^ 4 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have h : (x - 1) ^ 4 = 0 := by
-    linear_combination hx + (-2 * x ^ 3 + 3 * x ^ 2 - 2 * x + 1) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
 
 theorem exists_sl_lift_of_pow_eq_one [Finite K] [CharP K 2] {p : ℕ} (A : GL (Fin 4) K)
     (hA : (conjAut 4 K A) ^ p = 1) :
@@ -50,7 +36,7 @@ theorem exists_sl_lift_of_pow_eq_one [Finite K] [CharP K 2] {p : ℕ} (A : GL (F
     have : (A : Matrix (Fin 4) (Fin 4) K).det = (d : K) := rfl
     rw [this, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hBp : B ^ p = GeneralLinearGroup.scalar (Fin 4) (μ ^ p * c) := by
-    rw [hB, (commute_scalar_gl (K := K) (n := 4) μ A).mul_pow, ← hc, map_mul, map_pow]
+    rw [hB, (StandardType.TypeA.commute_scalar_GL (K := K) (d := 4) μ A).mul_pow, ← hc, map_mul, map_pow]
   have hν : μ ^ p * c = 1 := by
     have hdetU : Matrix.GeneralLinearGroup.det B = 1 := Units.ext hdetB
     have h1 : ((B ^ p : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 := by

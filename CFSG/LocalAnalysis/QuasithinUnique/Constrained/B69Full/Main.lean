@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.Block
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.One
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.Solv
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.Reindex
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -26,7 +27,7 @@ theorem b_6_9_of_compK (hComp : B69.AsB69ComponentK) : CFSG.ASVolI.B_6_9 := by
       refine ⟨B69.blkFamily H, B69.structConcl_of_blkCtx hB hmp hFF, ?_, ?_⟩
       · intro g hg K hK'
         obtain ⟨L, hL, rfl⟩ := B69.mem_blkFamily.1 hK'
-        exact B69.mem_blkFamily.2 ⟨B6.conjSub g L, B113.isComponentOf_conj hL hg,
+        exact B69.mem_blkFamily.2 ⟨B6.conjSub g L, CGT.Foote82.BranchAAux.isComponentOf_conj hL hg,
           (B69.conjSub_blk hg)⟩
       · intro K hK'
         obtain ⟨L, hL, rfl⟩ := B69.mem_blkFamily.1 hK'

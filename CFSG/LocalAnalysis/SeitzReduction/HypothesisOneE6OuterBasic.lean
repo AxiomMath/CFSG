@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneExceptionalBasic
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizerBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.SeitzReduction
 
 open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
-open CFSG.LieType.Chevalley (mulAut_conj_injective_of_center_eq_bot mulAut_mul_conj_mul_inv)
+open CFSG.LieType.Chevalley (mulAut_conj_injective_of_center_eq_bot)
 open CFSG.LieType.Chevalley.E6SecondGraphFull (SecondGraphFullCentralizer)
 
 theorem NoNormalZ4OrZ2xZ4.of_conj {C : Type*} [Group C] {H : Subgroup (MulAut C)}
@@ -114,7 +116,7 @@ theorem sup_inf_centralizer_conj_eq {J : Type*} [Group J] (hZJ : center J = ⊥)
   have hAτ : A ≤ centralizer ({MulAut.conj t} : Set (MulAut J)) := by
     intro a ha
     rw [mem_centralizer_singleton_iff]
-    have h2 := mulAut_mul_conj_mul_inv a t
+    have h2 := Fischer.mul_conj_mul_inv a t
     rw [hfix a ha] at h2
     calc a * MulAut.conj t = (a * MulAut.conj t * a⁻¹) * a := by group
       _ = MulAut.conj t * a := by rw [h2]
@@ -186,7 +188,7 @@ theorem noNormalZ4OrZ2xZ4_inf_centralizer_xi {G : Type*} [Group G] {C J : Subgro
     rwa [sup_inf_centralizer_conj_eq hZJ hfixA hIA] at h
   have hkerH : ∀ z : ZH, resH z = 1 → (z : MulAut C) = 1 ∨ (z : MulAut C) = η := by
     intro z hz
-    refine eq_one_or_eq_of_mem_zpowers hη2 ?_
+    refine mem_zpowers_of_sq hη2 ?_
     rw [← hker]
     exact ⟨Subgroup.inclusion hZHZ z, hz, rfl⟩
   intro B hB hiso
@@ -340,7 +342,7 @@ theorem sq_ne_of_abelianNormalInner {G : Type*} [Group G] {C J : Subgroup G} {P 
     rw [hwη'] at h1
     exact Subtype.ext h1.symm
   have hcomm : Commute η (MulAut.conj (⟨y, hJC y.2⟩ : C)) := by
-    have h1 := mulAut_mul_conj_mul_inv η (⟨y, hJC y.2⟩ : C)
+    have h1 := Fischer.mul_conj_mul_inv η (⟨y, hJC y.2⟩ : C)
     rw [hηJ y] at h1
     calc η * MulAut.conj (⟨y, hJC y.2⟩ : C) =
         (η * MulAut.conj (⟨y, hJC y.2⟩ : C) * η⁻¹) * η := by group

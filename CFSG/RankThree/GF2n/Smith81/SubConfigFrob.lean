@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec1Frobenius
 import CFSG.RankThree.GF2n.Stroth80.Sec41Alg
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -20,7 +23,7 @@ theorem killsAbelian_of_surjective {R X : Type} [Group R] [Group X] (hX : Group.
   obtain ⟨x, rfl⟩ := hs p
   have hker : N₀ ≤ (f.comp s).ker := fun y hy => hf _ (hN₀ y hy)
   have := hX
-  have h1 := Stroth80.hom_eq_one_of_perfect_of_comm hA
+  have h1 := hom_eq_one_of_perfect_of_comm hA
     ((QuotientGroup.lift N₀ (f.comp s) hker).comp e.symm.toMonoidHom) (e (QuotientGroup.mk x))
   simpa using h1
 
@@ -79,7 +82,7 @@ theorem centralizes_of_semilinAct_of_kills {N Y P C : Subgroup G} (hS : SemilinA
     rw [← h1, one_mul]
     rfl
   let sgm : ↥N →* (K ≃+* K) := MonoidHom.mk' σ hσmul
-  have : IsMulCommutative (K ≃+* K) := (Stroth80.isCyclic_ringEquiv K).isMulCommutative
+  have : IsMulCommutative (K ≃+* K) := (isCyclic_ringEquiv K).isMulCommutative
   have hσ1 : ∀ (p : G) (hp : p ∈ P), σ ⟨p, hPN hp⟩ = 1 := fun p hp =>
     hP _ (fun a b => Std.Commutative.comm (op := (· * ·)) a b)
       (sgm.comp (Subgroup.inclusion hPN)) (fun p' hp' => (htriv _ hp').2) ⟨p, hp⟩

@@ -9,7 +9,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.SpParabolic
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic.CycNodesStab
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -23,17 +22,14 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -48,6 +44,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrCore
 import CFSG.LocalAnalysis.AGLEmbedding.Reduction
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBorel
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -86,9 +84,9 @@ theorem spRootAlpha_torusSL_mem_normalizer (m : ℕ) {K : Type} [Field K] (c : K
     spRootAlpha m K (torusSL c) ∈
       Subgroup.normalizer (SymplecticFlag.unipotent (m + 2) K : Set ↥(StatedSp (m + 2) K)) := by
   rw [spRootAlpha_torusSL, SymplecticHigher.normalizer_unipotent]
-  exact SymplecticFlag.torus_le_borelSubgroup
+  exact (SymplecticFlag.torus_le_borelSubgroup
     (SymplecticTorusWeyl.torusHom_mem_torus
-      (Pi.mulSingle (0 : Fin (m + 2)) c * Pi.mulSingle 1 c⁻¹))
+      (Pi.mulSingle (0 : Fin (m + 2)) c * Pi.mulSingle 1 c⁻¹)) :)
 
 theorem spRootAlpha_torusSL_mulVec (m : ℕ) {K : Type} [Field K] (c : Kˣ) :
     (((spRootAlpha m K (torusSL c) : ↥(StatedSp (m + 2) K)) :

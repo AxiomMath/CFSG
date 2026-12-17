@@ -8,6 +8,11 @@ public import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.PartTwo.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -161,7 +166,7 @@ theorem final_contradiction (hI2 : TwoLocalRankTwoOddCoreAction)
     rw [Nat.card_zpowers, hc5]
     exact (Nat.Prime.coprime_iff_not_dvd h5).mpr hN5'
   have hcN : c ∈ normalizer ((inSubgroup (aschbacherSolvableCore 5) M : Subgroup G) : Set G) :=
-    le_normalizer_map_subtype M (aschbacherSolvableCore 5 M) hcM
+    le_normalizer_map_subtype' M (aschbacherSolvableCore 5 M) hcM
   have hcEn : c ∈ normalizer (E : Set G) := centralizer_le_normalizer _ hcE
   have hVπ : ∀ p : ℕ, p.Prime → p ∣ Nat.card (U ⊔ E : Subgroup G) → p = 2 ∨ p = q := by
     intro p hp hdvd
@@ -173,7 +178,7 @@ theorem final_contradiction (hI2 : TwoLocalRankTwoOddCoreAction)
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
     · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow h))
   obtain ⟨W, hVW, hWN, hcW, hWπ, g, hgN, hgX⟩ := exists_invariant_hall hq hNsolv hcop hcN
-    (sup_le hUθ hEθ) hVπ (mem_normalizer_sup hcU hcEn)
+    (sup_le hUθ hEθ) hVπ (mem_normalizer_sup' hcU hcEn)
     hXθ (IsPGroup.of_card hXr)
   have hUW : U ≤ W := le_sup_left.trans hVW
   have hO2 : inSubgroup (pCore 2) W = ⊥ := by
@@ -181,7 +186,7 @@ theorem final_contradiction (hI2 : TwoLocalRankTwoOddCoreAction)
     have hX'W : X.map (MulAut.conj g).toMonoidHom ≤ W := by
       rintro _ ⟨x, hx, rfl⟩
       exact hgX x hx
-    have := le_localRank_of_normalizes hq.one_lt hne (isPGroup_inSubgroup_pCore 2 W)
+    have := le_localRank_of_normalizes hq.one_lt hne (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 W)
       (Subgroup.map_isMulCommutative _ _)
       (by
         rintro _ ⟨x, hx, rfl⟩
@@ -189,7 +194,7 @@ theorem final_contradiction (hI2 : TwoLocalRankTwoOddCoreAction)
         rw [conj_pow, hXe x hx]
         group)
       (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hXr])
-      (hX'W.trans (le_normalizer_inSubgroup_pCore 2 W))
+      (hX'W.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 W))
     omega
   have : Group.IsSolvable (W.subgroupOf (inSubgroup (aschbacherSolvableCore 5) M)) := inferInstance
   have hWsolv : Group.IsSolvable W :=
@@ -214,21 +219,21 @@ theorem final_contradiction (hI2 : TwoLocalRankTwoOddCoreAction)
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 5 h5 (zpowers c) U hz5
       hU5 hzU
   have hcR : c ∈ normalizer ((⁅U, zpowers c⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator hcU (mem_normalizer_zpowers_self c)
+    mem_normalizer_commutator' hcU (mem_normalizer_zpowers_self c)
   have := hWsolv
   have hnontriv := nontrivial_action_on_pCore hq hq2 hWπ hO2 hR₁W hR₁2 hR₁
   have hcWn : c ∈ normalizer (W : Set G) := hcW
   have hqd := qd32_of_core_action hI2 hq hq5 hloc hc5
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers c) : c ∈ W ⊔ zpowers c)
-    (hR₁W.trans le_sup_left) hR₁2 hR₁ hcR hRc (isPGroup_inSubgroup_pCore q W)
+    (hR₁W.trans le_sup_left) hR₁2 hR₁ hcR hRc (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore q W)
     ((Subgroup.map_subtype_le _).trans le_sup_left)
-    (sup_le (le_normalizer_inSubgroup_pCore q W)
+    (sup_le (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore q W)
       (Subgroup.zpowers_le.mpr (mem_normalizer_inSubgroup_pCore q hcWn)))
     hnontriv
   have hEz : E ≤ normalizer ((zpowers c : Subgroup G) : Set G) := fun e he =>
-    mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_iff.mp hcE e he)
+    Quasithin.F6.mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_iff.mp hcE e he)
   have hER : E ≤ normalizer ((⁅U, zpowers c⁆ : Subgroup G) : Set G) := fun e he =>
-    mem_normalizer_commutator (hEU he) (hEz he)
+    mem_normalizer_commutator' (hEU he) (hEz he)
   exact hnt (centralizes_of_qd32 hQDA hq hq5 hEq hER hqd)
 
 end CFSG.RankThree.PartOne.Sec9Excl

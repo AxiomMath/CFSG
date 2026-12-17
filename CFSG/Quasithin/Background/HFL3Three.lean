@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HFL3Beta
 public import CFSG.Quasithin.Background.HL3NineM
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -170,7 +172,7 @@ theorem card_fixV_le_of_card_gt (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     exact hAe.2 r hrA
   obtain ⟨A', hA', hA'2⟩ := exists_sq_eq_one hn hK hr2
   have hdet : (A' : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    apply eq_one_of_sq_eq_one
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     rw [← Matrix.det_mul, ← Units.val_mul, hA'2, Units.val_one, Matrix.det_one]
   set u : SpecialLinearGroup (Fin 3) K := ⟨A', hdet⟩ with hu
   have hur : rho hK u = r := by
@@ -195,7 +197,7 @@ theorem card_fixV_le_of_card_gt (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
         rw [MulAut.mul_apply, MulAut.mul_apply] at h3
         calc r (w⁻¹ X) = w⁻¹ (w (r (w⁻¹ X))) := by rw [MulAut.inv_apply_self]
           _ = w⁻¹ X := by rw [h3]
-      have h4 := hs _ (mem_fixV_zpowers_iff.mpr h2)
+      have h4 := hs _ (mem_fixV_zpowers_iff_apply.mpr h2)
       rw [MulAut.mul_apply, MulAut.mul_apply, h4, MulAut.apply_inv_self]
     have hs' : w * s * w⁻¹ = rhoT hK (SpecialLinearGroup.toGL (W * g * W⁻¹)) := by
       rw [hw, ← hg, ← map_inv, ← map_mul, ← map_mul]
@@ -225,14 +227,14 @@ theorem card_fixV_le_of_card_gt (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   set W' := U ⊓ fixV (Subgroup.zpowers s) with hW'
   have hU : ∀ (c : K) (hc : bar n c = c), ∀ X ∈ U, smulH hc X ∈ U := by
     intro c hc X hX
-    rw [hUdef, mem_fixV_zpowers_iff, ← hg₀] at hX ⊢
+    rw [hUdef, mem_fixV_zpowers_iff_apply, ← hg₀] at hX ⊢
     change rhoT hK (SpecialLinearGroup.toGL g₀) (smulH hc X) = smulH hc X
     rw [rhoT_smulH]
     exact congrArg (smulH hc) hX
   have hsep : ∀ (c : K) (hc : bar n c = c), c ≠ 0 → smulH hc X₀ ∉ W' := by
     intro c hc hc0 hmem
     apply hsX₀
-    have h1 : s (smulH hc X₀) = smulH hc X₀ := mem_fixV_zpowers_iff.mp hmem.2
+    have h1 : s (smulH hc X₀) = smulH hc X₀ := mem_fixV_zpowers_iff_apply.mp hmem.2
     have hci : bar n c⁻¹ = c⁻¹ := by rw [map_inv₀, hc]
     have h2 : smulH hci (smulH hc X₀) = X₀ := mat_injective (by
       rw [mat_smulH, mat_smulH, smul_smul, inv_mul_cancel₀ hc0, one_smul])
@@ -248,7 +250,7 @@ theorem card_fixV_le_of_card_gt (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     rw [hg₀]
     exact hr1
   have hAW : fixV A ≤ W' := fun X hX =>
-    ⟨mem_fixV_zpowers_iff.mpr (hX r hrA), mem_fixV_zpowers_iff.mpr (hX s hsA)⟩
+    ⟨mem_fixV_zpowers_iff_apply.mpr (hX r hrA), mem_fixV_zpowers_iff_apply.mpr (hX s hsA)⟩
   have h5 : Nat.card (fixV A) ≤ Nat.card W' := Subgroup.card_le_of_le hAW
   have h6 : 2 ^ n * Nat.card W' ≤ 2 ^ n * 2 ^ (4 * n) := by
     calc 2 ^ n * Nat.card W' ≤ 2 ^ (5 * n) := hle.trans hUle

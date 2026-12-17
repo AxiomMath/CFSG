@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalRecognition
 public import CFSG.LieType.HighestRoot.CentTrialitySL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem false_of_psl2_25 (hQ : IsPSL 2 5 2 Q) {E : Subgroup Q} (hE : Nat.card �
 theorem card_statedSL3_five {K : Type} [Field K] [Finite K] (hK : Nat.card K = 5) :
     Nat.card ↥(StatedSL 3 K) = 372000 := by
   rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 3 K).toEquiv,
-    CFSG.BrauerLinearThree.card_SL_three, hK]
+    card_SL_three_field, hK]
   norm_num
 
 omit [Finite Q] in
@@ -84,7 +85,7 @@ theorem false_of_a36Case4 (hQ : A36Case4 Q) {E : Subgroup Q} (hE : Nat.card ↥E
   obtain ⟨-, -, ⟨e⟩, hp⟩ := hQ
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hq : Nat.card (Q ⧸ CFSG.fittingSubgroup Q) = 120 := by
-    have h := CFSG.LieType.HighestRoot.card_SL2 (F := ZMod 5)
+    have h := card_specialLinearGroup_two (K := ZMod 5)
     rw [Nat.card_zmod] at h
     rw [Nat.card_congr e.toEquiv]
     exact h

@@ -120,3 +120,16 @@ theorem oku4 (k : ℕ) (hk : k < 4) : okA u34Gens[k]! = true := by
 end CertificateChecks.KernelMisc.J2Fam
 
 end
+
+namespace CertificateChecks.KernelMisc.J2Cent
+open CFSG.ComponentClassification.J2Cover
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+open CFSG.RankThree.Native
+open CertificateChecks.KernelMisc.J2Fam
+set_option maxRecDepth 400000
+
+public theorem gensCa_spec :
+    ∀ k < gensCaArr.size, validA 315 gensCaArr[k]! = true ∧ inP gensCaArr[k]! = true :=
+  fun k hk => okA_spec (okga k (ga_size ▸ hk))
+
+end CertificateChecks.KernelMisc.J2Cent

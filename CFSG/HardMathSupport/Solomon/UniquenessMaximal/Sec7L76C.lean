@@ -179,8 +179,8 @@ theorem exists_ne_one_mem_preCentralizer {B N K T : Subgroup G} (hBel : IsElemAb
   have hAB : centralizerQuot B K ≤ B := (Subgroup.closure_le B).2 fun x hx => hx.1
   have hAc : centralizerQuot B K ≤ Subgroup.centralizer ((B ⊓ K : Subgroup G) : Set G) :=
     fun a ha => Subgroup.mem_centralizer_iff.2 fun f hf =>
-      (elemAbelian_comm hBel (hAB ha) hf.1).symm
-  obtain ⟨a, ha, f, hf, hbaf⟩ := exists_mul_of_mem_sup hAc (hsup ▸ hb)
+      (StandardType.a8nr_comm_of_mem hBel (hAB ha) hf.1).symm
+  obtain ⟨a, ha, f, hf, hbaf⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAc (hsup ▸ hb)
   have haN : a ∈ N := hBN (hAB ha)
   have hfN : f ∈ N := hBN hf.1
   have hAcen := (mem_preCentralizer_iff.1

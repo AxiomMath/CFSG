@@ -14,7 +14,7 @@ open CFSG.SmithE CFSG.SmithE.K CFSG.F4.Native CFSG.LargeExtraspecial.SMod20
 
 theorem qpins : QPins wd.W wd.M pb.P cs.L where
   w i hi := by
-    rw [← wtArr_wd hi, CFSG.LargeExtraspecial.SMod20.wtArr_get hi]
+    rw [← wtArr_wd hi, CFSG.SmithE.K.wtArr_get hi]
   m i hi := (wMask_eq_wd hi).symm
   p i hi a ha := by
     have hm : maskArr[i]! = wMask i := by simp [maskArr, getElem!_pos, hi]
@@ -23,7 +23,7 @@ theorem qpins : QPins wd.W wd.M pb.P cs.L where
       simp [ha, pts_length]
     rw [pb_get hi, testBit_ptBits, inPlane, hm, hu, pts_length]
     simp [ha]
-  c k hk := by rw [← tvArr_cs k, CFSG.LargeExtraspecial.SMod20.tvArr_get hk]
+  c k hk := by rw [← tvArr_cs k, CFSG.SmithE.K.tvArr_get hk]
   wl := wd_len
   ml := wdM_len
 

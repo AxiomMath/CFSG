@@ -323,7 +323,7 @@ theorem largeEvenMarking_twistedE6 {f : ℕ} (hf : 1 ≤ f) (hD : TwE6DiagInput 
             GGPsiInnerDiag (twistedE6Datum 2 f) ψ c →
               ∃ φ ∈ I, LargeEvenInduces θ (fun l l' => (l' : G) = c⁻¹ * l * c) φ :=
     ⟨GaloisField 2 (2 * f), inferInstance, inferInstance, hK, θ.symm.isSimpleGroup,
-      nonabelian_of_mulEquiv θ hnab, θ, key⟩
+      exists_noncomm_of_mulEquiv' θ hnab, θ, key⟩
   exact ⟨hcomm, ⟨.twE6, 0, f⟩, ⟨hf, rfl⟩, hraw⟩
 
 end Marking

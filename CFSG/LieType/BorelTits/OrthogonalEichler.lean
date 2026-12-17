@@ -27,7 +27,7 @@ theorem Q_eq_zero_of_polar_self (h2 : (2 : K) ≠ 0) {v : V} (hv : Φ.polar.β v
 
 theorem exists_mem_Q_ne_zero {W : Submodule K V} (hW : ¬Φ.polar.IsTotallyIsotropic W) :
     ∃ w ∈ W, Φ.Q w ≠ 0 := by
-  obtain ⟨u, hu, hu'⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨u, hu, hu'⟩ := not_le_iff_exists_mem_notMem.mp hW
   obtain ⟨v, hv, hvu⟩ : ∃ v ∈ W, Φ.polar.β v u ≠ 0 := by
     by_contra! h
     exact hu' h

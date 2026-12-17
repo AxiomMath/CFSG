@@ -179,8 +179,8 @@ theorem normHE_le_normU :
       ∀ u ∈ S ⊔ E, n * u * n⁻¹ ∈ S ⊔ E := by
     intro n hn hnz u hu
     have hle : S ⊔ E ≤ (S ⊔ E).comap (MulAut.conj n).toMonoidHom :=
-      sup_le (fun s hs => mem_sup_left (h.normHE_norm_S hn hnz hs))
-        (fun e he => mem_sup_right ((mem_normalizer_iff.1 hn e).1 he))
+      sup_le (fun s hs => Subgroup.mem_sup_left (h.normHE_norm_S hn hnz hs))
+        (fun e he => Subgroup.mem_sup_right ((mem_normalizer_iff.1 hn e).1 he))
     exact hle hu
   intro n hn
   have hn1 : n ∈ normalizer (E : Set G) := hn.1
@@ -248,8 +248,8 @@ theorem card_normHE :
     have hkE : (k : G) ∈ centralizer (E : Set G) :=
       mem_centralizer_iff.2 fun e he => (actOn_ker hX hk e he).symm
     have hkz : (k : G) * z = z * (k : G) := mem_centralizer_singleton_iff.1 k.2.2
-    have hzmem : z ∈ zpowers z ⊔ zpowers t := mem_sup_left (mem_zpowers z)
-    have htmem : t ∈ zpowers z ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have hzmem : z ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_left (mem_zpowers z)
+    have htmem : t ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     rcases h.centZ _ hkE hkz with h1 | h1 | h1 | h1
     · rw [Subgroup.coe_subtype, h1]; exact one_mem _
     · rw [Subgroup.coe_subtype, h1]; exact hzmem
@@ -352,7 +352,7 @@ theorem exists_sigma {α : G} (hα : AlphaSpec S z t α) : ∃ σ, OuterSigma L 
         _ = 1 := by rw [hcfg.z_sq, hσ2, mul_one]
     · intro hmem
       apply hσL
-      have hz : z⁻¹ ∈ L ⊔ zpowers z := mem_sup_right (inv_mem (mem_zpowers z))
+      have hz : z⁻¹ ∈ L ⊔ zpowers z := Subgroup.mem_sup_right (inv_mem (mem_zpowers z))
       have := mul_mem hz hmem
       simpa using this
     · calc z * σ₀ * z = z * (σ₀ * z) := by group

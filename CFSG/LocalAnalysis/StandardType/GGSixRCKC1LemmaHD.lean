@@ -10,12 +10,6 @@ namespace CFSG.StandardType.RCKC1
 
 open CFSG.LieType.Universal CFSG.StandardType CFSG.Open
 
-private theorem rckHD_mem_roots_of_ggLongRoot {K : Type*} [Group K]
-    {D : UniversalRootDatum K} {β : Fin D.rank → ℤ} (hβ : GGLongRoot D β) :
-    β ∈ D.roots := by
-  obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := hβ
-  exact CFSG.LieType.RootSystem.weylAction_mem_roots D.isFiniteType w hγ₀
-
 private theorem rckHD_spin_cent {m : ℕ} (hm : 3 ≤ m) {F : Type} [Field F]
     {β : Fin m → ℤ} (hβ : β ∈ (Spin.plusDatum m F hm).roots) :
     ∀ x ∈ Spin.plusRootGroup m F hm β, x ≠ 1 →
@@ -82,7 +76,7 @@ theorem rck_lemmaHC_D
       rw [← hM]
       simp only [ggU, lieUniversal, dite_eq_left hm]
     subst hM'
-    exact rckHD_spin_cent hm (rckHD_mem_roots_of_ggLongRoot hβ)
+    exact rckHD_spin_cent hm (RCKRP.ggLongRoot_mem_roots hβ)
   · generalize hM : ggU .POmegaPlus m g = M at β hβ ⊢
     have hM' : M = trivialUniversal := by
       rw [← hM]

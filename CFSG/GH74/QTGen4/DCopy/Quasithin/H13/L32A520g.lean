@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520gS331
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -26,7 +29,7 @@ theorem le_M_of_three_F4 (h331 : Stmt3_3_1_F4) (hThm : Thm14_5_3_F4) (h1222 : St
     (h1332 G T L S.hyp.hyp.h13 L S.hyp.hyp.h13.faithful).2.1.1
   have hO : oTwoUpper N ≤ Subgroup.normalizer (L : Set G) :=
     le_M_of_index_three_F4 h331 hThm h1222 h1332 h1334 S ((oTwoUpper_le N).trans (hNW.trans hWH))
-      (oTwoUpper_oTwoUpper N) (hTN.trans (normalizer_le_normalizer_oTwoUpper N))
+      (S15221.oTwoUpper_idem_eq N) (hTN.trans (normalizer_le_normalizer_oTwoUpper N))
       (by rw [relIndex_oTwoUpper_eq hQN hNW hN3, h3])
       (Subgroup.set_mul_normalizer_comm _ _ (((oTwoUpper_le N).trans hNW).trans hWL))
   rw [← oTwoUpper_sup_pCoreOf_eq hQN hN3]
@@ -96,11 +99,11 @@ theorem Y_le_N_L1Q_F4 : Y ≤ Subgroup.normalizer ((l1 T L V ⊔ pCoreOf 2 Y : S
   le_normalizer_of_comm_mem le_sup_right C.comm_F4 C.L1Q_le_F4
 
 theorem T_le_N_L1Q_F4 : T ≤ Subgroup.normalizer ((l1 T L V ⊔ pCoreOf 2 Y : Subgroup G) : Set G) :=
-  fun _ ht => F6.mem_normalizer_sup (C.Tl1_F4 ht) (C.TQ_F4 ht)
+  fun _ ht => mem_normalizer_sup' (C.Tl1_F4 ht) (C.TQ_F4 ht)
 
 theorem oTwoUpper_L1Q_F4 : oTwoUpper (l1 T L V ⊔ pCoreOf 2 Y) = l1 T L V :=
   le_antisymm (oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 Y) (C.QT_F4.trans C.Tl1_F4))
-    (calc l1 T L V = oTwoUpper (l1 T L V) := (oTwoUpper_oTwoUpper _).symm
+    (calc l1 T L V = oTwoUpper (l1 T L V) := (S15221.oTwoUpper_idem_eq _).symm
       _ ≤ _ := oTwoUpper_mono le_sup_left)
 
 theorem Y_le_N_l1_F4 : Y ≤ Subgroup.normalizer (l1 T L V : Set G) := by
@@ -145,7 +148,7 @@ theorem Y_le_M_F4 : Y ≤ Subgroup.normalizer (L : Set G) := by
     Subgroup.mem_normalizer_fintype fun x hx => hTN₁ d hd x hx
   have hN₁3 : (pCoreOf 2 Y).relIndex N₁ = 3 := by
     have hn := le_normalizer_of_comm_mem hQN₁ C.comm_F4 hN₁Y
-    have := U3.relIndex_sup_eq (C.L1Q_le_F4.trans hn)
+    have := burnsideF429_relIndex_sup (C.L1Q_le_F4.trans hn)
     rw [sup_comm N₁, hsup₁, inf_comm N₁, hinf₁, C.L1QY3_F4] at this
     exact this.symm
   have hN₁M := le_M_of_three_F4 C.h331 C.hThm C.h1222 C.h1332 C.h1334 C.S C.YH C.Y_le_N_l1_F4 C.QT_F4
@@ -286,7 +289,7 @@ theorem K_sup_F4 : kY T V Y ⊔ (l1 T L V ⊔ pCoreOf 2 Y) = Y :=
   le_antisymm (sup_le (kY_le T V Y) C.L1Q_le_F4) C.psi_facts_F4.2.2.1
 
 theorem K3_F4 : (pCoreOf 2 Y).relIndex (kY T V Y) = 3 := by
-  have h := U3.relIndex_sup_eq (K := l1 T L V ⊔ pCoreOf 2 Y) (T := kY T V Y)
+  have h := burnsideF429_relIndex_sup (L := l1 T L V ⊔ pCoreOf 2 Y) (T := kY T V Y)
     ((kY_le T V Y).trans C.Y_le_N_L1Q_F4)
   rw [sup_comm (l1 T L V ⊔ pCoreOf 2 Y) (kY T V Y), C.K_sup_F4,
     inf_comm (l1 T L V ⊔ pCoreOf 2 Y) (kY T V Y), C.K_inf_F4, C.L1Q3_F4] at h

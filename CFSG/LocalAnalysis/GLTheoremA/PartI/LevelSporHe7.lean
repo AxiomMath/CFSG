@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate10128
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestHe
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporR3E
+import Certificates.Kernel.HeLoc.DihKGlue
+public import CFSG.RankThree.PartOne.KS.HeSevenDihedralDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -71,7 +73,7 @@ theorem isChevSimple_seven_of_dihedral {T : Type} [Group T] [Finite T] [IsSimple
   · have hodd : Odd (Nat.card K) := by
       rw [hK]
       exact Odd.pow (hp.odd_of_ne_two hp2)
-    have hc := CFSG.GH74.GLS.Stage4.card_statedProj_statedSL_two_of_odd (F := K) hodd
+    have hc := StatedAPI.card_statedProj_statedSL_two_of_odd (F := K) hodd
     rw [← Nat.card_congr e.toEquiv, hT] at hc
     have hq : Nat.card K = 7 := by
       set q := Nat.card K with hqdef
@@ -86,7 +88,7 @@ theorem isChevSimple_seven_of_dihedral {T : Type} [Group T] [Finite T] [IsSimple
         have : 8 * (8 ^ 2 - 1) ≤ q * (q ^ 2 - 1) :=
           Nat.mul_le_mul h8 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h8 2) 1)
         omega
-    exact CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv e.symm
+    exact I141F.isChevSimple_congr' e.symm
       (isChevSimple_seven_L2 K hq)
   · exfalso
     have := Nat.card_congr e.toEquiv
@@ -96,8 +98,6 @@ theorem isChevSimple_seven_of_dihedral {T : Type} [Group T] [Finite T] [IsSimple
 section Concrete
 
 open CFSG.Sporadic.HeldB
-
-theorem heSeven_dihedral_check : heSevenDihedralOK () = true := Certificates.certificate10128
 
 @[expose] noncomputable def gC1 (i : Fin 3) : Equiv.Perm (Fin 8330) :=
   permOfArr 8330 heSevenC1Gens[i.val]!
@@ -110,7 +110,7 @@ theorem heRhoSigma_facts :
     heRho ^ 4 = 1 ∧ ¬ heRho ^ 2 = 1 ∧ heSigma * heSigma = 1 ∧
       heSigma * (heRho * heSigma) = heRho ^ 3 ∧ (∀ k < 4, heSigma ≠ heRho ^ k) ∧
       heRho ∈ heSevenC1 ∧ heSigma ∈ heSevenC1 := by
-  have h := heSeven_dihedral_check
+  have h := CertificateChecks.KernelHeLoc.Seven.heSevenDihedralOK_of
   unfold heSevenDihedralOK at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨hval, h4⟩, h2⟩, hs2⟩, hrel⟩, hne⟩ := h
@@ -199,7 +199,7 @@ theorem heSevenD1_dihedral_sylow :
       2 ^ (Nat.card ↥heSevenD1).factorization 2 := by
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card, hDcard,
       show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul_apply_of_coprime (by norm_num),
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 21 by norm_num)]
     norm_num
   exact ⟨Sylow.ofCard _ hcard, ⟨e⟩⟩
@@ -213,7 +213,7 @@ theorem kLevel_heSevenD1 : kLevel 7 ↥heSevenD1 ≤ 2 := by
   have hnab : ∃ a b : ↥heSevenD1, a * b ≠ b * a := by
     obtain ⟨g, hg, h, hh, hgh⟩ := hDnab
     exact ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hgh (congrArg Subtype.val e)⟩
-  exact (CFSG.LocalAnalysis.GLTheoremA.KDSpor.kLevel_le_one_of_chev
+  exact (i1412L_kLevel_le_one
     (isChevSimple_seven_of_dihedral hnab hDcard S hS)).trans (by norm_num)
 
 end Concrete
@@ -243,7 +243,7 @@ theorem kdSporRow_He_seven
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.He.card_He
   have hpr : ¬ (Nat.card ↥heP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥heP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥heP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥heP _ hfin hs hpr
   have b : ↥heP ≃* (TauCeti.CFSGIndex.sporadic .He).Group := e.symm.trans (hbr .He).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (heSevenLine j) ≤ heSevenQ ∧

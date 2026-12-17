@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Tools
 import CFSG.RankThree.PartTwo.Sec15.Read148PerfProof
 import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -115,40 +116,12 @@ namespace Wales1411W
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem commutator_zpowers_le {Y O : Subgroup G} {e : G}
-    (heO : e ∈ Subgroup.normalizer (O : Set G)) (h : ∀ y ∈ Y, ⁅y, e⁆ ∈ O) :
-    ⁅Y, Subgroup.zpowers e⁆ ≤ O := by
-  let H : Subgroup G :=
-    { carrier := {g | g ∈ Subgroup.normalizer (O : Set G) ∧ ∀ y ∈ Y, ⁅y, g⁆ ∈ O}
-      one_mem' := ⟨one_mem _, fun y _ => by simp [commutatorElement_def]⟩
-      mul_mem' := by
-        rintro g h ⟨hgO, hg⟩ ⟨hhO, hh⟩
-        refine ⟨mul_mem hgO hhO, fun y hy => ?_⟩
-        have e1 : ⁅y, g * h⁆ = ⁅y, g⁆ * (g * ⁅y, h⁆ * g⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e1]
-        exact mul_mem (hg y hy) ((Subgroup.mem_normalizer_iff.mp hgO _).mp (hh y hy))
-      inv_mem' := by
-        rintro g ⟨hgO, hg⟩
-        refine ⟨inv_mem hgO, fun y hy => ?_⟩
-        have e1 : ⁅y, g⁻¹⁆ = g⁻¹ * (⁅y, g⁆)⁻¹ * g⁻¹⁻¹ := by
-          simp only [commutatorElement_def]
-          group
-        rw [e1]
-        exact (Subgroup.mem_normalizer_iff.mp (inv_mem hgO) _).mp (inv_mem (hg y hy)) }
-  have hZ : Subgroup.zpowers e ≤ H := Subgroup.zpowers_le.mpr ⟨heO, h⟩
-  rw [Subgroup.commutator_le]
-  intro y hy z hz
-  exact (hZ hz).2 y hy
-
-omit [Finite G] in
 theorem commutator_zpowers_le_of_eq_sup {Y D : Subgroup G} {e : G}
     (hdec : Y = pPrimeCoreOf 3 Y ⊔ D)
     (heO : e ∈ Subgroup.normalizer (pPrimeCoreOf 3 Y : Set G))
     (heD : D ≤ Subgroup.centralizer ({e} : Set G)) :
     ⁅Y, Subgroup.zpowers e⁆ ≤ pPrimeCoreOf 3 Y := by
-  refine commutator_zpowers_le heO fun y hy => ?_
+  refine ggQ2x_commutator_zpowers_le heO fun y hy => ?_
   have hY : y ∈ Subgroup.normalizer (pPrimeCoreOf 3 Y : Set G) := le_normalizer_pPrimeCoreOf 3 Y hy
   have e1 : ⁅y, e⁆ = y * (e * y⁻¹ * e⁻¹ * y) * y⁻¹ := by
     simp only [commutatorElement_def]
@@ -165,7 +138,7 @@ variable {A Y : Subgroup G} [(ker148 A Y).Normal]
 
 omit [Finite G] in
 theorem img148_sup_eq_top : img148 A Y Y ⊔ img148 A Y A = ⊤ := by
-  rw [← YFrame.img_sup le_sup_left le_sup_right]
+  rw [← img148_sup le_sup_left le_sup_right]
   rw [img148, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, QuotientGroup.range_mk']
 
 omit [Finite G] in
@@ -420,7 +393,7 @@ theorem img_inf_centralizer_eq_bot (hAY : A ≤ Subgroup.normalizer (Y : Set G))
       (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have heK : e ∈ Y ⊔ A := le_sup_right (a := Y) heA
   have heT' : e ∈ Subgroup.normalizer (T' : Set G) :=
-    Late.le_normalizer_inf hAS (hAY.trans (normalizer_le_normalizer_pPrimeCoreOf 3 Y)) heA
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS (hAY.trans (normalizer_le_normalizer_pPrimeCoreOf 3 Y)) heA
   have hes : e * s * e⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp (hAS heA) s).mp hsS
   have hesK : e * s * e⁻¹ ∈ Y ⊔ A := mul_mem (mul_mem heK hsK) (inv_mem heK)
   have hc := Subgroup.mem_centralizer_singleton_iff.mp hxC
@@ -511,7 +484,7 @@ theorem claim1411HJConfCoreR_of_kfact
   have hTα := YFrame.maximal_img hA3 hY.2 hQY hT
   have hYimg : img148 A Y Y = img148 A Y S ⊔ img148 A Y T :=
     (congrArg (img148 A Y) hYST.symm).trans
-      (YFrame.img_sup (hS.prop.1.2.trans le_sup_left) (hT.prop.1.2.trans le_sup_left))
+      (img148_sup (hS.prop.1.2.trans le_sup_left) (hT.prop.1.2.trans le_sup_left))
   obtain ⟨h145a, h145b, h145c⟩ := rank3II_14_5_lB hA hbot' hY.2
   have hAX0 : A ≤ Subgroup.normalizer ((deltaZero A (lB A) Y : Subgroup G) : Set G) := by
     rw [h145b, ← hYΔ]
@@ -540,7 +513,7 @@ theorem claim1411HJConfCoreR_of_kfact
           (YFrame.img_le_normalizer_img hAX0)
         le_Y := Subgroup.map_mono (Subgroup.comap_mono hX0Y)
         eq_sup := (congrArg (img148 A Y) hYeq).trans
-          (YFrame.img_sup (hX0Y.trans le_sup_left) (hRY.trans le_sup_left))
+          (img148_sup (hX0Y.trans le_sup_left) (hRY.trans le_sup_left))
         le_centralizer_R := img_le_centralizer_img (hRY.trans le_sup_left) le_sup_right hRA
         not_three_dvd_R := not_three_dvd_card_img148 (hRY.trans le_sup_left) hR3
         isElemAbelian := isElemAbelian_img148 hA.1
@@ -571,7 +544,7 @@ theorem claim1411HJConfCoreR_of_kfact
             have hc := Subgroup.mem_centralizer_singleton_iff.mp
               (hYe' ⟨⟨y, hyK⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩)
             exact commutator_mem_pCore_of_commute hyK heK hc
-          have hle := commutator_zpowers_le
+          have hle := ggQ2x_commutator_zpowers_le
             ((normalizer_le_normalizer_pPrimeCoreOf 3 Y) (hY.2 heA)) hcomm
           obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hker e heA hle)
           refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -593,7 +566,7 @@ theorem claim1411HJConfCoreR_of_kfact
       eq_bot_of_le_img148 hY.2 (Subgroup.map_mono (Subgroup.comap_mono (inf_le_left.trans hSY)))
         (YFrame.img_le_normalizer_img hD)
         (not_three_dvd_card_img148 hSTK
-          (not_three_dvd_card_of_isPGroup (hS2.to_le inf_le_left)))
+          (not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left)))
     have hsupp : ∀ e' ∈ img148 A Y A, ¬ img148 A Y Y ≤ Subgroup.centralizer ({e'} : Set _) →
         img148 A Y S ⊓ Subgroup.centralizer ({e'} : Set _) = ⊥ ∨
           img148 A Y T ⊓ Subgroup.centralizer ({e'} : Set _) = ⊥ := by
@@ -661,7 +634,7 @@ theorem claim1411HJConfCoreR_of_kfact
     exact (KFacts.KS14.ks17J2NotList.2.1.false (φJ.symm.trans φ7)).elim
   ·
     obtain ⟨φJ⟩ := Wales154.quot_j2_of_allPointsHJ hR.toSec14Std hHJ hc' hL'
-    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 (n * m) (Sec15.IsLThreeEpsAt.of_mulEquiv φJ hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 (n * m) (Main148.isLThreeEpsAt_congr148 φJ hε)).elim
   ·
     exact hfin (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h6))))))
   ·

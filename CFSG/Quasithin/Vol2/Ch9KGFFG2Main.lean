@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch9KGFFG2Nat
 public import CFSG.Quasithin.Vol2.Ch9KGFFSpMain
 public import CFSG.Quasithin.Vol2.Ch9KGFFMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -41,7 +44,7 @@ theorem exists_parab_of_not_alt7
   have hπ's : Function.Surjective π' := hπ.comp e.symm.surjective
   have hne : π'.ker ≠ ⊤ := by
     intro htop
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hqA
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hqA
     obtain ⟨x, rfl⟩ := hπ's a
     obtain ⟨y, rfl⟩ := hπ's b
     have hx : x ∈ π'.ker := by rw [htop]; exact Subgroup.mem_top x
@@ -111,13 +114,13 @@ theorem exists_conj_of_parab_gen {Y K KY U : Subgroup G} (hKYc : KY ∈ cComp Y)
     CFSG.QuasithinUnique.Vol2Native.A312L.isParabolic2_top_map_equiv θ.symm
       (CFSG.QuasithinUnique.Vol2Native.A312L.isParabolic2_top_map_equiv ψe hpar')
   have hnePa : Pa ≠ ⊤ :=
-    A5.G3.map_ne_top_of_equiv θ.symm (A5.G3.map_ne_top_of_equiv ψe hne')
+    map_ne_top_equiv θ.symm (map_ne_top_equiv ψe hne')
   have hcore : (perfectCore Pa).map θ.toMonoidHom = (autOn K U).subgroupOf (autOn KY U) := by
     rw [hPa, ← map_perfectCore, ← map_perfectCore, Subgroup.map_map]
     have hid : θ.toMonoidHom.comp θ.symm.toMonoidHom = MonoidHom.id _ := by
       ext x
       simp
-    rw [hid, Subgroup.map_id, hP'', perfectCore_subgroupOf_of_le hPL, ← hKP]
+    rw [hid, Subgroup.map_id, hP'', C124.perfectCore_subgroupOf' hPL, ← hKP]
     exact map_psi_modO2Image hKYY hlt.le hred
   rcases perfectCore_parabolic_conj hU' hres hparPa hnePa with hbot | ⟨g, j, hgj⟩
   · exfalso
@@ -126,7 +129,7 @@ theorem exists_conj_of_parab_gen {Y K KY U : Subgroup G} (hKYc : KY ∈ cComp Y)
     have h1 : (InternalSec.autOnHom hKYN ⟨k, hlt.le hk⟩ : ↥(autOn KY U)) ∈
         (autOn K U).subgroupOf (autOn KY U) := by
       rw [Subgroup.mem_subgroupOf]
-      exact Setup.mem_autOn_iff.mpr ⟨⟨k, hKYN (hlt.le hk)⟩, hk, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨k, hKYN (hlt.le hk)⟩, hk, rfl⟩
     rw [← hcore, hbot, Subgroup.map_bot, Subgroup.mem_bot] at h1
     exact (InternalSec.mem_ker_autOnHom hKYN ⟨k, hlt.le hk⟩).1 h1
   · exact ⟨g, j, by rw [← hcore, hgj]⟩
@@ -233,7 +236,7 @@ theorem false_of_g24
     rw [← hU3]
     exact pow_card_eq_one'
   set θ : ↥(CFSG.Open.quasithinG2 F) ≃* ↥(autOn KY U) := MulEquiv.ofBijective πn
-    ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hR, hR.1⟩ with hθ
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hR, hR.1⟩ with hθ
   obtain ⟨ψ, hψ⟩ := G2M.exists_psiEquiv (F := F) hF2 (le_refl 2)
   set e₀ : ↥(cayleyGroup F) ≃* ↥(CFSG.Open.quasithinG2 F) := MulEquiv.subgroupCongr
     CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup.symm with he₀
@@ -241,7 +244,7 @@ theorem false_of_g24
   have hX : ¬ IsAlt 7 ↥(autOn KY U) := by
     rintro ⟨e7⟩
     have h7 := Nat.card_congr e7.toEquiv
-    rw [hcard, card_alternatingGroup1527d 7 (by norm_num)] at h7
+    rw [hcard, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h7
     exact absurd h7 (by decide)
   obtain ⟨P, hP, hKP⟩ := exists_parab_of_not_alt7 h36 h312 h314 h56 hSQ hT hKY hKl hTK hA5 hKYc
     hlt hYKY hred hJ hnK hKU hX
@@ -291,10 +294,10 @@ theorem false_of_g24
   have hO2 := pCoreOf_autOn_le hKN (hC.to_le (inf_le_inf_right _ hlt.le))
   have hU₀Q : ∀ q ∈ Q, ∀ u ∈ U₀.subgroupOf U, q u = u := by
     intro q hq u hu
-    obtain ⟨k, hk, hkq⟩ := Setup.mem_autOn_iff.mp (hO2 (hQO hq))
+    obtain ⟨k, hk, hkq⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (hO2 (hQO hq))
     rw [← hkq]
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have hku := Subgroup.mem_centralizer_iff.mp (hO2K hk) u hu
     rw [← hku, mul_inv_cancel_right]
   have hV : ∀ x : ↥U, x ^ 2 = 1 := fun x =>
@@ -351,7 +354,7 @@ theorem false_of_g24
   have hbot := inf_fixV_eq_bot_of_split hV hKL (hΦL _) h3 hhQ hKQ hhK hKP hU₀K' hU₀Q
   have hvU : v ∈ U := hU₀ hv
   have h2' : (⟨v, hvU⟩ : ↥U) ∈ fixV (autOn KY U) := by
-    rw [FFD.fixV_autOn_eq hKYN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKYN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
     intro k hk
     exact (Subgroup.mem_centralizer_iff.mp (hKYv hk) v rfl).symm
   have h2 : (⟨v, hvU⟩ : ↥U) ∈ U₀.subgroupOf U ⊓ fixV (autOn KY U) := ⟨hv, h2'⟩

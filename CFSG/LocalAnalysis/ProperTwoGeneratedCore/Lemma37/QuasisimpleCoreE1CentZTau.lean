@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1SigmaRBound
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1FusionTau
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,7 +18,7 @@ theorem exists_mul_conj_mem_of_not_two_dvd {G : Type} [Group G] [Finite G] {H P 
   let P' : Sylow 2 H := IsPGroup.toSylow (P := P.subgroupOf H) hP.comap_subtype hidx
   have hD : IsPGroup 2 ((P.map (MulAut.conj g).toMonoidHom).subgroupOf H) :=
     (hP.map _).comap_subtype
-  obtain ⟨k, -, hk⟩ := exists_conj_mem_sylow_of_le P' (X := ⊤) le_top le_top hD
+  obtain ⟨k, -, hk⟩ := exists_conj_le_of_le P' (X := ⊤) le_top le_top hD
   refine ⟨k, k.2, fun r hr => ?_⟩
   have hd : (⟨g * r * g⁻¹, hg r hr⟩ : H) ∈ (P.map (MulAut.conj g).toMonoidHom).subgroupOf H :=
     Subgroup.mem_subgroupOf.mpr ⟨r, hr, by simp [MulAut.conj_apply]⟩
@@ -86,7 +90,7 @@ theorem exists_mem_e1NBar_not_mem_e1KBar :
   set C := Subgroup.centralizer (E : Set (J ⧸ Subgroup.center J)) with hC
   set zb := caseC3Word (Subgroup.center J) u m y x 40 with hzb
   have hτz : τ * zb * τ⁻¹ = zb :=
-    conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hτN)
+    conj_iota_eq (d.normalizer_e1EBar_le hτN)
   have hτM := d.mem_e1M0_of_odd (d.normalizer_e1EBar_le hτN) (Odd.pow (by decide : Odd 3)) hτa
   have hHM : R ⊔ C ≤ e1M0 (Subgroup.center J) (u * (x * u * x⁻¹)) :=
     sup_le hb.e1RBar_le_e1M0 d.centralizer_e1EBar_le_e1M0

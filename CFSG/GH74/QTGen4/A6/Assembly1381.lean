@@ -8,6 +8,11 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1378
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -74,10 +79,10 @@ theorem isA6On_of_modules_At {G : Type} [Group G] [Finite G]
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hV.2.2.1
   rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, -, hc⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
   · exfalso
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h5
-    obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLN
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (H13.altDn_faithful_of_five_le (by norm_num)) h5
+    obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLN
     exact false_of_surjective_alt5 hA6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
-  · exact nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h6
+  · exact nonempty_mulEquiv_of_realizes (H13.altDn_faithful_of_five_le (by norm_num)) h6
   · exact nonempty_mulEquiv_of_realizes (altCoreModel_faithful (by norm_num)) hc
   · exact (false_of_psl32_of_a6CentralQuotient hA6 hl).elim
   · exact (h13316 T L hH hu).elim
@@ -96,8 +101,8 @@ theorem exists_setting4_At {G : Type} [Group G] [Finite G] (h1332 : Stmt13_3_2_A
   have hnat : AlternatingNatural (V := ↥V) (autOn L V) ⊤ ⊥ 6 := by
     rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
     · exfalso
-      obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h5
-      obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLV
+      obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (H13.altDn_faithful_of_five_le (by norm_num)) h5
+      obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLV
       exact false_of_surjective_alt5 hA6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
     · exact h6
     · exfalso
@@ -114,7 +119,7 @@ theorem exists_setting4_At {G : Type} [Group G] [Finite G] (h1332 : Stmt13_3_2_A
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -131,7 +136,7 @@ theorem exists_setting4_At {G : Type} [Group G] [Finite G] (h1332 : Stmt13_3_2_A
     uniqueM := uniqueM
     V_le_T := hVT
     fsu := hfsu
-    a6 := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) hnat
+    a6 := nonempty_mulEquiv_of_realizes (H13.altDn_faithful_of_five_le (by norm_num)) hnat
     centralQuot := hA6
     frame := F }⟩
 
@@ -157,7 +162,7 @@ theorem exists_setting134_At {G : Type} [Group G] [Finite G] (h1332 : Stmt13_3_2
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 5) hc.1
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -185,22 +190,22 @@ theorem a6CentralQuotient_of_isA6On_At {G : Type} [Group G] [Finite G]
   obtain ⟨hfive, -, -, -⟩ := h1332 T L hH L hH.faithful
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hV.2.2.1
   obtain ⟨e⟩ := hA6V
-  obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLN
+  obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLN
   obtain ⟨φ₁, hφ₁⟩ := exists_surjective_quot_of_alt6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
   have hle := Nat.card_le_card_of_surjective φ₁ hφ₁
-  rw [card_alt6] at hle
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
   rcases hfive with hf | h32 | hf | hhat | hu
   · obtain ⟨f⟩ := hf
-    rw [Nat.card_congr f.toEquiv, card_alt5] at hle
+    rw [Nat.card_congr f.toEquiv, card_alternatingGroup_fin_five] at hle
     omega
-  · rw [card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h32)] at hle
+  · rw [StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h32)] at hle
     omega
   · obtain ⟨f⟩ := hf
     have hZ : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
       have h1 : f z ∈ Subgroup.center ↥(alternatingGroup (Fin 6)) :=
-        map_center_le_center f.toMonoidHom f.surjective ⟨z, hz, rfl⟩
+        map_center_le_center_of_surjective f.toMonoidHom f.surjective ⟨z, hz, rfl⟩
       rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at h1
       rw [Subgroup.mem_bot]
       exact f.injective (h1.trans (map_one f).symm)
@@ -251,7 +256,7 @@ theorem stmt13_7_8_GH_of_inputs (h1332 : Stmt13_3_2_GH) (h13316 : Stmt13_3_16_GH
     exact hna
   have hab : IsElemAbelian 2 (conjClosure S.V3 S.G1) := by
     refine HypF91.isElemAbelian_conjClosure_of_forall
-      (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) fun k hk v hv => ?_
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) fun k hk v hv => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     exact congrArg Subtype.val (hcomm.is_comm.comm
@@ -260,7 +265,7 @@ theorem stmt13_7_8_GH_of_inputs (h1332 : Stmt13_3_2_GH) (h13316 : Stmt13_3_16_GH
   by_cases hM : S.G1 ≤ Subgroup.normalizer (L : Set G)
   · have hle : conjClosure V S.G1 ≤ V :=
       conjClosure_le fun _ hg _ hv => S.conj_mem_V_of_le_M hM hg hv
-    exact (F7.isElemAbelian_mono S.elemAbelian_V hle).1
+    exact (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V hle).1
   · exact (h1379 G hc T L V S hNS hNU (not_isHatA6_of_gen4 hc.1 hH) (S.G1_mem_Hz_of hM) hab).1
 
 theorem stmt13_3_2_GH_of_F4 (h : CFSG.Quasithin.H13.Stmt13_3_2_F4) : Stmt13_3_2_GH :=
@@ -324,7 +329,7 @@ theorem stmt13_7_8_F4_of_inputs (h1332 : CFSG.Quasithin.H13.Stmt13_3_2_F4)
     exact hna
   have hab : IsElemAbelian 2 (conjClosure S.V3 S.G1) := by
     refine HypF91.isElemAbelian_conjClosure_of_forall
-      (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) fun k hk v hv => ?_
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) fun k hk v hv => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     exact congrArg Subtype.val (hcomm.is_comm.comm
@@ -333,7 +338,7 @@ theorem stmt13_7_8_F4_of_inputs (h1332 : CFSG.Quasithin.H13.Stmt13_3_2_F4)
   by_cases hM : S.G1 ≤ Subgroup.normalizer (L : Set G)
   · have hle : conjClosure V S.G1 ≤ V :=
       conjClosure_le fun _ hg _ hv => S.conj_mem_V_of_le_M hM hg hv
-    exact (F7.isElemAbelian_mono S.elemAbelian_V hle).1
+    exact (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V hle).1
   · exact (h1379 G T L V S hNS hNU (not_isHatA6_of_gen4 Finite4.gen4 hH) (S.G1_mem_Hz_of hM)
       hab).1
 

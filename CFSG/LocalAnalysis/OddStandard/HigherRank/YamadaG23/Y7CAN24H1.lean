@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAN24Blk
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -101,7 +102,7 @@ theorem n24_eq_of_add_eq_zero {P Q : N24Mat3} (h : P + Q = 0) : P = Q :=
 
 theorem n24_eq_top_of_dvd_42 {R : Subgroup (GL (Fin 3) (ZMod 2))} (h : 42 ∣ Nat.card R) :
     R = ⊤ := by
-  have hs := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have hs := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hc := CFSG.ComponentClassification.GHarris.card_GL32_gh
   have hmul : Nat.card R * R.index = 168 := by rw [R.card_mul_index, hc]
   obtain ⟨k, hk⟩ := h

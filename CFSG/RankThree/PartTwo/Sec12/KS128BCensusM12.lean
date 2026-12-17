@@ -10,9 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec12.BCensus
 open CFSG.RankThree.PartTwo.Toolkit.M12 CFSG.GH74.M12.Hyp CFSG.Blueprint Subgroup
 open scoped commutatorElement
 
-theorem cz_check : czCheck = true :=
-  Certificates.certificate8115
-
 theorem centralizer_z_le_normalizer :
     centralizer ({⁅x, y⁆} : Set G12) ≤ normalizer (P0 : Set G12) := by
   intro g hg
@@ -23,7 +20,7 @@ theorem centralizer_z_le_normalizer :
     have h1 := congrArg (fun u : G12 => tbl u.1) hgz
     simp only [tblG_mul, tbl_z, htg] at h1
     exact h1
-  have hc := cz_check
+  have hc := CertificateChecks.Batch8115.cz_check_0
   simp only [czCheck, List.all_eq_true] at hc
   have hk' := hc k hk
   have hpred : predC [zT] (prodT k) = true := by
@@ -47,7 +44,7 @@ theorem isSolvable_normalizer_P0 :
 theorem factorization_card_G12 :
     (Nat.card G12).factorization 3 = 3 := by
   rw [CFSG.Sporadic.Mathieu.card_M12, show (95040 : ℕ) = 3 ^ 3 * 3520 by norm_num,
-    Nat.factorization_mul (pow_ne_zero 3 (by norm_num)) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero 3 (by norm_num)) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

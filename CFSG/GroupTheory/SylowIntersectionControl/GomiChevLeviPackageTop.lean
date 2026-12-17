@@ -45,16 +45,6 @@ private theorem pElementSubgroup_map_injective' {S S' : Type} [Group S] [Group S
   · rintro ⟨y, ⟨hy, k, hk⟩, rfl⟩
     exact ⟨⟨y, hy, rfl⟩, k, by rwa [orderOf_injective f hf y]⟩
 
-private theorem map_normalizer_subtype {G : Type} [Group G] (L : Subgroup G)
-    (U : Subgroup ↥L) :
-    (normalizer (U : Set ↥L)).map L.subtype =
-      L ⊓ normalizer ((U.map L.subtype : Subgroup G) : Set G) := by
-  have hUle : (U.map L.subtype : Subgroup G) ≤ L := Subgroup.map_subtype_le U
-  have hsub : (U.map L.subtype).subgroupOf L = U := by
-    apply Subgroup.map_injective L.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le hUle]
-  rw [inf_normalizer_eq_map_normalizer_subgroupOf hUle, hsub]
-
 private theorem map_center_subtype_eq {G : Type} [Group G] (L : Subgroup G)
     (M : Subgroup ↥L) :
     (center ↥(M.map L.subtype)).map (M.map L.subtype).subtype =
@@ -143,14 +133,14 @@ private theorem map_subtype_factor {G : Type} [Group G] {L : Subgroup G}
 theorem IsGomiLeviPackage.map_subtype {G : Type} [Group G] {L : Subgroup G}
     {U P : Subgroup ↥L} {ℳ : Set (Subgroup ↥L)} (h : IsGomiLeviPackage ⊤ U P ℳ) :
     IsGomiLeviPackage L (U.map L.subtype) (P.map L.subtype) ((fun M => M.map L.subtype) '' ℳ) := by
-  have hB := map_normalizer_subtype L U
+  have hB := LocalAnalysis.RankThreeUC.S15.normalizer_le_of_card_three_aux1 L U
   refine
     { le_parabolic := fun M hM => by
         obtain ⟨M₀, hM₀, rfl⟩ := hM
         exact Subgroup.map_mono (h.le_parabolic M₀ hM₀)
       inf_eq_bot := fun M hM => by
         obtain ⟨M₀, hM₀, rfl⟩ := hM
-        rw [pCoreOf_map_of_injective 2 L.subtype L.subtype_injective,
+        rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 L.subtype L.subtype_injective,
           ← Subgroup.map_inf_eq (pCoreOf 2 P) M₀ L.subtype L.subtype_injective,
           h.inf_eq_bot M₀ hM₀, Subgroup.map_bot]
       commute := fun M₁ h₁ M₂ h₂ hne => by
@@ -173,16 +163,16 @@ theorem IsGomiLeviPackage.map_subtype {G : Type} [Group G] {L : Subgroup G}
               Subgroup.le_normalizer_map L.subtype
           _ = Subgroup.normalizer
                 ((pCoreOf 2 (P.map L.subtype) ⊔ M₀.map L.subtype : Subgroup G) : Set G) := by
-              rw [Subgroup.map_sup, pCoreOf_map_of_injective 2 L.subtype L.subtype_injective]
+              rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 L.subtype L.subtype_injective]
       center_commutator_le := fun M hM => by
         obtain ⟨M₀, hM₀, rfl⟩ := hM
         rw [← map_center_subtype_map L M₀, ← Subgroup.map_commutator]
         exact (Subgroup.map_mono (h.center_commutator_le M₀ hM₀)).trans_eq
-          (pCoreOf_map_of_injective 2 L.subtype L.subtype_injective P).symm
+          (LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 L.subtype L.subtype_injective P).symm
       atom := map_subtype_atom h hB
       factor := map_subtype_factor h hB }
   · have h1 := Subgroup.map_mono (f := L.subtype) h.sylow_le
-    rw [Subgroup.map_sup, ← pCoreOf_map_of_injective 2 L.subtype L.subtype_injective,
+    rw [Subgroup.map_sup, ← LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 L.subtype L.subtype_injective,
       map_sSup_subtype] at h1
     exact h1
 

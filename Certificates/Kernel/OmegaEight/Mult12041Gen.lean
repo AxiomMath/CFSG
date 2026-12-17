@@ -6,7 +6,6 @@ public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.CoverData
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public meta import CFSG.Certificates.CosetTableShort
 public meta import CFSG.GroupTheory.LocalCores.Fitting
-public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public meta import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public meta import CFSG.Sporadic.SmallOddCore.CheckSpec

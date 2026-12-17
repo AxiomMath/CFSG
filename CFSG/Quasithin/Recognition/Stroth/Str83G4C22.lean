@@ -233,7 +233,7 @@ theorem str83G4_a0_sup_conjugate_q1
     calc (CFSG.conjugate (Q1 L1 L2 S) d.w).relIndex (CFSG.conjugate S d.w)
         = (Q1 L1 L2 S).relIndex S :=
           Subgroup.relIndex_pointwise_smul (MulAut.conj d.w⁻¹) (Q1 L1 L2 S) S
-      _ = (2 ^ (2 * a + 1)) ^ 2 := str83G4_relIndex_q1_s hfr
+      _ = (2 ^ (2 * a + 1)) ^ 2 := s1c_Q1_relIndex_S hfr
   have hmul := Subgroup.relIndex_mul_relIndex (H := V) (K := A0 ⊔ V)
     (L := CFSG.conjugate S d.w) le_sup_right hAVle
   have hone : (A0 ⊔ V).relIndex (CFSG.conjugate S d.w) = 1 := by

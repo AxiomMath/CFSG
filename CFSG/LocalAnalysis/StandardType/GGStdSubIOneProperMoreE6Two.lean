@@ -69,7 +69,7 @@ theorem mem_range_conj_adjointE6_two (hK : Nat.card K = 2)
   obtain ⟨g, a, hga⟩ := (hker _).1 (Prod.ext h1 h2)
   have hα : φ = MulAut.conj g * exactNormalAut .E6 K a 1 0 :=
     eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-      rw [hga h, exactQ_zero, AutSt.units_map_entrywiseHom_one, inv_one, mul_one, mul_one]
+      rw [hga h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one, mul_one]
   have ha1 : a = 1 := units_eq_one_of_card_two hK a
   have hN : exactNormalAut .E6 K a 1 0 = 1 := by
     rw [ha1]

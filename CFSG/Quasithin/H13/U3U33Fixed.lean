@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertU33Simple
 public import CFSG.Quasithin.Vol2.F134U33Native
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,22 +98,6 @@ theorem normalizer_u33_B
     : normalizer (u33Data.B : Set U33G) = u33Data.B :=
   normalizer_eq_self u33Data.T_le_B index_u33_B
 
-theorem mem_normalizer_of_map_conj_eq {X : Type*} [Group X] {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h1
-    exact this ▸ hy
-
 theorem stab_orbit_of_lattice {X V : Type*} [Group X] [Finite X] [Group V] [Finite V]
     (hV : Nat.card V = 64) (ψ : X →* MulAut V) (hfix : ∀ v : V, (∀ g, ψ g v = v) → v = 1)
     {S A B : Subgroup X} (hSidx : 63 < S.index)
@@ -197,7 +182,7 @@ theorem fixed_card_two_of_lattice {X V : Type*} [Group X] [Finite X] [Group V] [
     have h1 := MulAction.stabilizer_smul_eq_stabilizer_map_conj g p
     rw [← hpq] at h1
     have hgN : g ∈ normalizer ((MulAction.stabilizer X p : Subgroup X) : Set X) :=
-      mem_normalizer_of_map_conj_eq h1.symm
+      mem_normalizer_of_map_conj_eq' h1.symm
     have hg : g ∈ MulAction.stabilizer X p := by
       rcases hHp with h | h
       · rw [h, hAn] at hgN

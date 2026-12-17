@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.BlockFixed
 public import CFSG.CGT.PushingUpLit.BHS6.SixEleven
 public import CFSG.CGT.PushingUpLit.BHS6.OffenderNormalizes
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem baum_le_normalizer_of_subnormal (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   have hEmem : E ∈ btBlocksG G T := mem_btBlocksG_of_isBTBlock hE
   have hEy : A1b.conjSub y E ∈ btBlocksG G T := conjSub_mem_btBlocksG hEmem hyG
   rcases six_eleven hG hEmem hEy hsub (isSubnormal_conjSub hyG hsub) with h | h
-  · exact BHS.mem_normalizer_of_conjSub_eq h.symm
+  · exact FourOneTools.mem_normalizer_of_conjSub_eq h.symm
   · exfalso
     apply hwE
     have hwEy : w ∈ A1b.conjSub y E := by
@@ -66,7 +67,7 @@ theorem six_twelve_a (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : E ∈ btBlock
     E ≤ baumG G T ∧ baumG G T ≤ Subgroup.normalizer (E : Set Γ) := by
   obtain ⟨g, hg, hEb⟩ := hE
   have hT' : IsSylowOf 2 (A1b.conjSub g T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem (isSylowTwoOf_of_isSylowOf hT) hg)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem (isSylowTwoOf_of_isSylowOf hT) hg)
   refine ⟨?_, iSup₂_le fun x hx => ?_⟩
   · rw [← hEb.commutator]
     refine Subgroup.commutator_le.mpr fun e he b hb => ?_
@@ -84,7 +85,7 @@ theorem six_twelve_a (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : E ∈ btBlock
     rw [this]
     exact (baumG G T).mul_mem hbe ((baumG G T).inv_mem hb')
   · exact baum_le_normalizer_of_subnormal hG hT' hEb hsub
-      (isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem (isSylowTwoOf_of_isSylowOf hT) hx))
+      (AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem (isSylowTwoOf_of_isSylowOf hT) hx))
 
 end Finite
 

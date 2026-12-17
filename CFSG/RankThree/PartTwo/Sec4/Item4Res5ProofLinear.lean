@@ -3,6 +3,9 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.LinearAlgebra.Trace
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -19,13 +22,6 @@ theorem isSemisimple_of_pow_eq_one {f : Module.End K V} {n : ℕ} (hnK : (n : K)
   apply Module.End.isSemisimple_of_squarefree_aeval_eq_zero (p := X ^ n - C 1)
   · exact (Polynomial.separable_X_pow_sub_C (1 : K) hnK one_ne_zero).squarefree
   · simp [hf]
-
-theorem pow_apply_of_apply_eq_smul {f : Module.End K V} {v : V} {c : K} (h : f v = c • v)
-    (m : ℕ) : (f ^ m) v = c ^ m • v := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 variable [IsAlgClosed K] [FiniteDimensional K V]
 
@@ -59,7 +55,7 @@ theorem card_le_pow_finrank {n : ℕ} (hn0 : 0 < n) (hnK : (n : K) ≠ 0) {A : T
     rw [mem_nthRootsFinset hn0]
     have h1 : f (a ^ n) v = (χ.1 a) ^ n • v := by
       rw [map_pow]
-      exact pow_apply_of_apply_eq_smul (heig χ.1 v hv a) n
+      exact pow_apply_of_eq_smul (heig χ.1 v hv a) n
     rw [hA, map_one, one_apply_eq_self] at h1
     have h2 : ((χ.1 a) ^ n - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv0)
@@ -105,11 +101,8 @@ variable {ω : K}
 
 @[expose] def pw (ω : K) (m : ZMod 3) : K := ω ^ m.val
 
-theorem omega_pow_three (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
 theorem pw_add (hω : ω ^ 2 + ω + 1 = 0) (m n : ZMod 3) : pw ω (m + n) = pw ω m * pw ω n := by
-  have h3 := omega_pow_three hω
+  have h3 := cube_eq_one_of_sq_add hω
   have key : ∀ k : ℕ, ω ^ k = ω ^ (k % 3) := fun k => by
     conv_lhs => rw [← Nat.div_add_mod k 3, pow_add, pow_mul, h3, one_pow, one_mul]
   rw [pw, pw, pw, ZMod.val_add, ← pow_add, key (m.val + n.val)]
@@ -139,7 +132,7 @@ theorem pw_injective (h3 : (3 : K) ≠ 0) (hω : ω ^ 2 + ω + 1 = 0) :
   have hω2 : ω ^ 2 ≠ 1 := by
     intro h
     apply hω1
-    have h3' := omega_pow_three hω
+    have h3' := cube_eq_one_of_sq_add hω
     calc ω = ω ^ 3 * (ω ^ 2)⁻¹ := by field_simp
       _ = 1 := by rw [h3', h, inv_one, one_mul]
   have hω12 : ω ≠ ω ^ 2 := by
@@ -181,7 +174,7 @@ theorem eq_one_of_weights (h3 : (3 : K) ≠ 0) (hV : Module.finrank K V ≤ 4)
     A = 1 := by
   classical
   obtain ⟨ω, hω⟩ := exists_omega (K := K)
-  have hω3 := omega_pow_three hω
+  have hω3 := cube_eq_one_of_sq_add hω
   let Pe : ZMod 3 × ZMod 3 → Prop := fun w =>
     ∃ v : V, v ≠ 0 ∧ A v = pw ω w.1 • v ∧ B v = pw ω w.2 • v
   have hPF : ∀ w, Pe w → Pe (actF w) := by
@@ -190,14 +183,14 @@ theorem eq_one_of_weights (h3 : (3 : K) ≠ 0) (hV : Module.finrank K V ≤ 4)
     · show A (F v) = pw ω n • F v
       rw [← mul_apply_eq_comp, hAF, mul_apply_eq_comp, hBv, map_smul]
     · show B (F v) = pw ω (2 * m) • F v
-      rw [← mul_apply_eq_comp, hBF, mul_apply_eq_comp, pow_apply_of_apply_eq_smul hAv,
+      rw [← mul_apply_eq_comp, hBF, mul_apply_eq_comp, pow_apply_of_eq_smul hAv,
         map_smul, two_mul, pw_add hω, sq]
   have hPJ : ∀ w, Pe w → Pe (actJ w) := by
     rintro ⟨m, n⟩ ⟨v, hv0, hAv, hBv⟩
     refine ⟨J v, fun h => hv0 (hJ (by rw [h, map_zero])), ?_, ?_⟩
     · show A (J v) = pw ω (2 * m + n) • J v
       rw [← mul_apply_eq_comp, hAJ, mul_apply_eq_comp, mul_apply_eq_comp,
-        pow_apply_of_apply_eq_smul hAv, map_smul, hBv, smul_smul, map_smul, two_mul, pw_add hω,
+        pow_apply_of_eq_smul hAv, map_smul, hBv, smul_smul, map_smul, two_mul, pw_add hω,
         pw_add hω, sq, mul_comm]
     · show B (J v) = pw ω (m + n) • J v
       rw [← mul_apply_eq_comp, hBJ, mul_apply_eq_comp, mul_apply_eq_comp, hBv,
@@ -234,12 +227,12 @@ theorem eq_one_of_weights (h3 : (3 : K) ≠ 0) (hV : Module.finrank K V ≤ 4)
     have h' := congrArg Subtype.val this
     simpa [LinearMap.restrict_apply] using h'
   have hμ3 : μ ^ 3 = 1 := by
-    have h := pow_apply_of_apply_eq_smul hAw 3
+    have h := pow_apply_of_eq_smul hAw 3
     rw [hA3, one_apply_eq_self] at h
     have h2 : (μ ^ 3 - 1) • (w : V) = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hw0)
   have hβ3 : β ^ 3 = 1 := by
-    have h := pow_apply_of_apply_eq_smul hBw 3
+    have h := pow_apply_of_eq_smul hBw 3
     rw [hB3, one_apply_eq_self] at h
     have h2 : (β ^ 3 - 1) • (w : V) = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hw0)
@@ -308,12 +301,6 @@ section GLTwo
 
 variable [FiniteDimensional K V]
 
-theorem matrix_mul_self_fin_two (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 theorem trace_eq_zero_of_mul_self_eq_smul (hV : Module.finrank K V = 2) {Y : Module.End K V}
     {c : K} (hY : Y * Y = c • 1) (hns : ∀ d : K, Y ≠ d • 1) : LinearMap.trace K V Y = 0 := by
   classical
@@ -326,7 +313,7 @@ theorem trace_eq_zero_of_mul_self_eq_smul (hV : Module.finrank K V = 2) {Y : Mod
   apply hns ((c + M.det) / M.trace)
   apply (LinearMap.toMatrix b b).injective
   rw [← hM, map_smul, LinearMap.toMatrix_one]
-  have h := matrix_mul_self_fin_two M
+  have h := cayley_hamilton_two M
   rw [hMM] at h
   have h2 : M.trace • M = (c + M.det) • (1 : Matrix (Fin 2) (Fin 2) K) := by
     rw [add_smul, h]; abel

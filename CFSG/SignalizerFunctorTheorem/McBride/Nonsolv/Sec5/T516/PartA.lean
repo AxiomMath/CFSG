@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.CentralizerK
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516.Quot
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T516.KDown
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -23,18 +24,18 @@ theorem sol_mem_nsSet (h : KSetting p A G) : sol G ∈ nsSet p A G :=
     (CFSG.SignalizerFunctor.Helpers.mcBrideHypothesisB_of_le p (sol_le G) h.hypB)
     ⟨sol_le G, inf_le_left.trans (le_nrm_sol G),
       h.normalizes.trans (normalizer_le_nrm_sol G)⟩
-    (isSolvable_of_le inf_le_left (isSolvable_sol G))
+    (Near.Thm211.isSolvable_of_le inf_le_left (isSolvable_sol G))
 
 theorem kOf_mem_nsSet (h : KSetting p A G) (hM : mcalA G A = ∅) : kOf G ∈ nsSet p A G :=
   mem_nsSet_of_isDAInvariant h.elemAbelian
     (CFSG.SignalizerFunctor.Helpers.mcBrideHypothesisB_of_le p (kOf_le G) h.hypB)
-    ⟨kOf_le G, inf_le_left.trans (le_normalizer_kOf G),
+    ⟨kOf_le G, inf_le_left.trans (Near.Thm41Aux.le_normalizer_kOf G),
       le_normalizer_kOf_of_le_normalizer h.normalizes⟩
     (isSolvable_inf_centralizer_kOf h hM)
 
 theorem eq_bot_of_mcalA_eq_empty (h : KSetting p A G) (hM : mcalA G A = ∅)
     (hbot : ∀ N ∈ nsSet p A G, G ≤ Subgroup.normalizer (N : Set Γ) → N = ⊥) : G = ⊥ :=
-  (kOf_eq_bot_iff G).mp (hbot _ (kOf_mem_nsSet h hM) (le_normalizer_kOf G))
+  (kOf_eq_bot_iff G).mp (hbot _ (kOf_mem_nsSet h hM) (Near.Thm41Aux.le_normalizer_kOf G))
 
 end Aux
 
@@ -55,7 +56,7 @@ theorem isSolvable_inf_centralizer_of_nsOf_eq (n : ℕ) :
     rw [← AChief.qimg_inf_centralizer h.prime h.elemAbelian h.normalizes hA hG h.hypB.2.1]
       at hsolbar
     have hk : Group.IsSolvable ↥((G ⊓ Subgroup.centralizer (A : Set Γ)) ⊓ N) :=
-      isSolvable_of_le (fun x hx => Subgroup.mem_inf.mpr ⟨hx.2, hx.1.2⟩) hN.2.2.2.2.2
+      Near.Thm211.isSolvable_of_le (fun x hx => Subgroup.mem_inf.mpr ⟨hx.2, hx.1.2⟩) hN.2.2.2.2.2
     exact (isSolvable_qimg_iff_of_inf hk (inf_le_left.trans hG)).mp hsolbar
   · have hbot : ∀ N ∈ nsSet p A G, G ≤ Subgroup.normalizer (N : Set Γ) → N = ⊥ :=
       fun N hN hnorm => by_contra fun hne => hex ⟨N, hN, hne, hnorm⟩
@@ -63,7 +64,7 @@ theorem isSolvable_inf_centralizer_of_nsOf_eq (n : ℕ) :
       refine le_antisymm (kDown_le G A) ?_
       conv_lhs => rw [← hns]
       exact iSup₂_le fun Y hY =>
-        theorem_5_15_a h (isDAInvariant_of_mem_nsSet hY) hY.2.2.2.2.2
+        T515ab.le_kDown_of_isSolvable_inf_centralizer h (isDAInvariant_of_mem_nsSet hY) hY.2.2.2.2.2
     have hG : G = ⊥ := eq_bot_of_mcalA_eq_empty h (mcalA_eq_empty_of_kDown_eq_self hkd) hbot
     rw [hG, bot_inf_eq]
     infer_instance
@@ -93,7 +94,7 @@ theorem nsOf_eq_of_le
     intro d hd
     have e : nsOf p A T = sSup (nsSet p A T) := sSup_eq_iSup.symm
     rw [e]
-    exact L514.mem_normalizer_sSup (fun J hJ => map_conj_mem_nsSet hT hd hJ)
+    exact mem_normalizer_sSup_of_map_mem_gn (fun J hJ => map_conj_mem_nsSet hT hd hJ)
       (fun J hJ => map_conj_mem_nsSet hT (inv_mem hd) hJ)
   exact le_nsOf ⟨(nsOf_le p A T).trans hT.1, hDN, le_normalizer_nsOf p A T, hmem.2.2.2⟩
 

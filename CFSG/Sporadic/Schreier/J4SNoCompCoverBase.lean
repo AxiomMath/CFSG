@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SNoCompCheckBase
 public import CFSG.Sporadic.Schreier.J4SKernelBase
 public import CFSG.Sporadic.Schreier.J4SOddLocalBase
 public import CFSG.Sporadic.Schreier.J4SFormBase
@@ -14,6 +13,7 @@ public meta import CFSG.Sporadic.Schreier.J4SNoCompData
 public import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.SporSch.J4S.KsP
 
 @[expose] public noncomputable section
 
@@ -60,8 +60,6 @@ theorem dot_toVecD (x : Fin 112 → ZMod 2) (V : ℕ) :
     · simp [hb]
   simp only [Matrix.vecMul, dotProduct, hcol]
 
-theorem vmul_eq (u : ℕ) (X : Array ℕ) : O.vmul u X = vecMulN 112 X u := rfl
-
 theorem ofRow_toRow (w : Fin 112 → ZMod 2) : ofRow (toRow w) = w := rfl
 
 theorem toVecD_zero_apply (n : ℕ) : toVecD 112 n 0 = if n.testBit 0 then 1 else 0 := rfl
@@ -69,7 +67,7 @@ theorem toVecD_zero_apply (n : ℕ) : toVecD 112 n 0 = if n.testBit 0 then 1 els
 theorem bilV_toRow (V : ℕ) :
     bilV (toRow (toVecD 112 V)) = if bilB rootBits V then 1 else 0 := by
   unfold bilV bilB
-  rw [vmul_eq, vmul_eq, ← toVecD_zero_apply, toVecD_vecMulN, toVecD_vecMulN, ← dot_toVecD,
+  rw [CertificateChecks.KernelSporSch.J4KsP.vmul_eq, CertificateChecks.KernelSporSch.J4KsP.vmul_eq, ← toVecD_zero_apply, toVecD_vecMulN, toVecD_vecMulN, ← dot_toVecD,
     Matrix.dotProduct_mulVec, v, ofRow_toRow, ofRow_toRow, formF]
 
 theorem pathElt_eq_signedWord : ∀ p : List ℕ, (∀ l ∈ p, l = 1 ∨ l = 2) →

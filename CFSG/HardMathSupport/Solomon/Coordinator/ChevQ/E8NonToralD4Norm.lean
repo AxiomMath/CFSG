@@ -294,27 +294,21 @@ variable {L : Type} [Field L] {ι : Type} (a : ι → Fin Tag.E8.rank → Lˣ) {
 
 local notation "z₁" => t₁ * canonicalRep (coxeterSystem Tag.E8) L w₁
 
-private theorem iform_self_E8 {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β) :
-    iform β β = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hβ
-  have h : ∀ j : Fin Tag.E8.rank, 2 * Tag.E8.symmetrizer j j = 2 := by decide
-  rw [hj, h j]
-
 private theorem commute_rootRankOneGroup_E8 {β γ : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β)
     (hγ : IsRoot Tag.E8 γ) (h0 : iform β γ = 0) {x y : ModGL Tag.E8 L}
     (hx : x ∈ rootRankOneGroup Tag.E8 L β) (hy : y ∈ rootRankOneGroup Tag.E8 L γ) :
     Commute x y := by
   have h0' : iform γ β = 0 := by rw [iform_comm]; exact h0
-  have hββ := iform_self_E8 hβ
-  have hγγ := iform_self_E8 hγ
+  have hββ := Timmesfeld.CrossChar.iform_self_E8 hβ
+  have hγγ := Timmesfeld.CrossChar.iform_self_E8 hγ
   refine exceptional_Lang_strongly_orthogonal_root_rank_one_commutation Tag.E8 L hβ hγ h0
     (fun h => ?_) (fun h => ?_) x hx y hy
-  · have e := iform_self_E8 h
+  · have e := Timmesfeld.CrossChar.iform_self_E8 h
     rw [iform_add_left, iform_add_right, iform_add_right, hββ, hγγ, h0, h0'] at e
     omega
-  · have e := iform_self_E8 h
-    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, iform_neg_right,
-      iform_neg_left, iform_neg_left, iform_neg_right, hββ, hγγ, h0, h0'] at e
+  · have e := Timmesfeld.CrossChar.iform_self_E8 h
+    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, Timmesfeld.CrossChar.iform_neg_snd,
+      Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, hββ, hγγ, h0, h0'] at e
     omega
 
 private theorem triple_commute (ht₁ : t₁ ∈ torusGroup Tag.E8 L) {d : Fin Tag.E8.rank → ℤ}

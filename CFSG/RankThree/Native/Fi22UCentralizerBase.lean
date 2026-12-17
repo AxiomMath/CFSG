@@ -5,6 +5,7 @@ public import CFSG.RankThree.Native.Fi22UAction
 public import CFSG.Monster.B.Fischer.Fi22Centralizer
 public import CFSG.RankThree.Native.Fi22UCentralizerCheckInputs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import Certificates.Kernel.Sporadic.Fi22.F1Outer
 
 @[expose] public noncomputable section
 
@@ -26,7 +27,7 @@ theorem fi22OuterMPointsNat_getD_lt (j : Fin 693) : fi22OuterMPointsNat.getD j 0
     rw [fi22OuterMPointsNat_length]
     exact j.2
   rw [List.getD_eq_getElem _ _ hj]
-  exact fi22Outer_check.2.2.2.2.2.2.1 _ (List.getElem_mem hj)
+  exact CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.2.2.2.1 _ (List.getElem_mem hj)
 
 theorem fi22IPt_val (j : Fin 693) : (fi22IPt j : ℕ) = fi22OuterMPointsNat.getD j 0 :=
   Nat.mod_eq_of_lt (fi22OuterMPointsNat_getD_lt j)
@@ -55,7 +56,7 @@ theorem fi22OuterPerm3510_def (L : ℕ) : fi22OuterPerm3510 L = permOfArr 3510 (
 theorem fi22OuterCu_eq : fi22OuterCu = fi22OuterPerm693 0 := rfl
 
 theorem rep_fi22OuterCu_inv : Rep 693 (invCand 693 (fi22OuterArr693 0)) fi22OuterCu⁻¹ :=
-  (rep_permOfArr (fi22Outer_check.2.2.2.2.1 0 (by norm_num))).2
+  (rep_permOfArr (CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.2.1 0 (by norm_num))).2
 
 theorem mem_fi22OuterM_gen {i : ℕ} (hi : i < 3) : fi22OuterPerm3510 (3 + i) ∈ fi22OuterM := by
   rw [fi22OuterM, RawSchreierDatum.originalSubgroup]
@@ -93,7 +94,7 @@ theorem rep_commA {a b : ℕ} (ha : a < 151) (hb : b < 151) :
       (fi22OuterPerm3510 b * fi22OuterPerm3510 a * (fi22OuterPerm3510 b)⁻¹ *
         (fi22OuterPerm3510 a)⁻¹) :=
   rep_compA (rep_compA (rep_compA (rep_fi22OuterPerm3510 hb) (rep_fi22OuterPerm3510 ha))
-    (rep_permOfArr (fi22Outer_check.2.2.2.1 b hb)).2)
-    (rep_permOfArr (fi22Outer_check.2.2.2.1 a ha)).2
+    (rep_permOfArr (CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.1 b hb)).2)
+    (rep_permOfArr (CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.1 a ha)).2
 
 end CFSG.RankThree.Native.Fi22U

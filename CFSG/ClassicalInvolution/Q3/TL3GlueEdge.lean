@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLTInner
 public import CFSG.ClassicalInvolution.Q3.TL3GlueCoc
 public import CFSG.ClassicalInvolution.Q3.TL3S8Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,7 +22,7 @@ theorem oddCoreOf_tightCore_le (R : Subgroup G) : oddCoreOf (tightCore R) ≤ od
   have hKR : oddCoreOf (tightCore R) ≤ R :=
     (Subgroup.map_subtype_le _).trans (tightCore_le R)
   have hnorm : R ≤ Subgroup.normalizer ((oddCoreOf (tightCore R) : Subgroup G) : Set G) := by
-    refine GlueLie.le_normalizer_of_forall_conj_mem fun r hr o ho => ?_
+    refine le_normalizer_of_conj fun r hr o ho => ?_
     have hrK : r ∈ Subgroup.normalizer ((tightCore R : Subgroup G) : Set G) :=
       mem_normalizer_of_conjSub_eq
         (conjSub_tightCore_of_mem_normalizer (Subgroup.le_normalizer hr))
@@ -63,7 +65,7 @@ theorem TightDatum.edge_sylow (hd : TightDatum R S t) {J : Subgroup G}
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hT
   have huT : u ∈ T := mem_of_isPGroup hu hTJ hTs.2.1 (by omega)
   have hTc : T ≤ Subgroup.centralizer ({t} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' huniq hTN
+    T3.le_centralizer_of_le_normalizer' huniq hTN
   have hnt : J ∉ twinSet (CoreAssembly.conjClass (tightCore R)) (tightCore R) := by
     rw [hd.twinSet_eq]
     exact hJK

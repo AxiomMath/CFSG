@@ -24,9 +24,9 @@ theorem order_three_permutation_shape {u : Perm Ω} (hu : orderOf u = 3) :
   · have := congrArg Multiset.card (cycleType_def u)
     rw [hk, Multiset.card_replicate, Multiset.card_map] at this
     exact this.symm
-  · have hmem : c.support.card ∈ u.cycleType := by
+  · have hmem : c.supportFinset.card ∈ u.cycleType := by
       rw [cycleType_def]
-      exact Multiset.mem_map_of_mem (Finset.card ∘ support) hc
+      exact Multiset.mem_map_of_mem (Finset.card ∘ supportFinset) hc
     rw [hk] at hmem
     rw [IsThreeCycle, (mem_cycleFactorsFinset_iff.1 hc).1.cycleType,
       Multiset.eq_of_mem_replicate hmem]

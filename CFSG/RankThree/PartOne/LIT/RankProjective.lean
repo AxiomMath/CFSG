@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -82,9 +84,6 @@ theorem sq_eq_one_of_form (J : Matrix ι ι K) (hJ : J.det ≠ 0) [Nonempty ι] 
   rw [← map_pow]
   have : c ^ 2 = 1 := Units.ext (by simpa [sq] using hcc)
   rw [this, map_one]
-
-theorem not_dvd_two {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ∣ 2 := fun h =>
-  hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h)
 
 theorem pRank_projSL_two_le [Finite K] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrK : (r : K) ≠ 0) :
     CFSG.Open.pRank r (⊤ : Subgroup (projSL 2 K)) ≤ 2 := by

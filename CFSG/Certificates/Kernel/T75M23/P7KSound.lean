@@ -11,17 +11,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KC.TabWord CFSG.KC.Misc CFSG.CGT.T75M2
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Blueprint CFSG.CosetTable
 open CFSG.CGT.T75JM (V3 glAct FinCheck evalWord3 affPerm8 translate8 vecIdx idxVec)
 
-theorem iteN (f : Nat → Nat) (c i : Nat) (r : Nat) :
-    (if i = c then f c else r) = if i = c then f i else r := by
-  by_cases h : i = c
-  · rw [ite_eq_left h, ite_eq_left h, h]
-  · rw [ite_eq_right h, ite_eq_right h]
-
 theorem with8_eq (f : Nat → Nat) (k : (Nat → Nat) → Bool) : with8 f k = k f := by
   unfold with8
-  simp only [sB_eq]
+  simp only [CFSG.KS.PK.strictB_eq]
   refine congrArg k (funext fun i => ?_)
-  simp only [iteN f, ite_self]
+  simp only [N0K.iteN f, ite_self]
 
 variable {L : Int → Nat}
 
@@ -103,7 +97,7 @@ theorem pChecks_of (hL : LetterRd L) (h : pOkK L = true) :
   · refine allV3V3Inj_intro fun c d hcd => idx37_inj c d ?_
     have e : keyL (List.range 23) (ePk L (idx37 c)) = keyL (List.range 23) (ePk L (idx37 d)) :=
       keyP_congr _ fun p hp => fd_of_tabEq hL hcd (List.mem_range.1 hp)
-    exact eq_of_nodupN (f := fun i => keyL (List.range 23) (ePk L i)) h2 (idx37_lt c)
+    exact N0K.eq_of_nodupN (f := fun i => keyL (List.range 23) (ePk L i)) h2 (idx37_lt c)
       (idx37_lt d) e
   · unfold eTorsCheck7
     rw [Bool.and_eq_true, hE4]
@@ -143,9 +137,9 @@ theorem allAT_spec {g : Nat → Nat → Nat → Nat → Bool} (h : allAT L g = t
     (ha : a < 2520) (hk : k < 16) : g a k (ak L a) (tk L k) = true := by
   unfold allAT at h
   have := allW_spec h a (by rw [a7Words_length]; exact ha)
-  rw [Nat.zero_add, sB_eq, ← a7Words_getD ha] at this
+  rw [Nat.zero_add, CFSG.KS.PK.strictB_eq, ← a7Words_getD ha] at this
   have := List.all_eq_true.1 this k (List.mem_range.2 hk)
-  rwa [sB_eq] at this
+  rwa [CFSG.KS.PK.strictB_eq] at this
 
 theorem idx37_single : ∀ j : Fin 3, idx37 (Pi.single j (1 : ZMod 2)) = 2 ^ j.val := by decide
 
@@ -202,17 +196,12 @@ theorem e_cent_of (hL : LetterRd L) (h1 : n7InvCheck = true)
   rw [hval, hpt x hx, hpw _ hx]
   exact Nat.eq_of_beq_eq_true hx'
 
-theorem evalWord3_cons {H : Type*} [Group H] (x : Fin 3 → H) (p : Fin 3 × Bool)
-    (w : List (Fin 3 × Bool)) :
-    evalWord3 x (p :: w) = (if p.2 then x p.1 else (x p.1)⁻¹) * evalWord3 x w := by
-  simp [evalWord3]
-
 theorem evW_eval (haff : AffOk) (t : Fin 3 → V3) : ∀ (w : List (Fin 3 × Bool)) (i : Fin 8),
     (evalWord3 (fun k => affPerm8 (mv7 k) (t k)) w i).val =
       evW (vecIdx (t 0)).val (vecIdx (t 1)).val (vecIdx (t 2)).val w i.val
   | [], i => by simp [evalWord3, evW]
   | (k, b) :: w, i => by
-    rw [evalWord3_cons, Equiv.Perm.mul_apply, haff k b (t k), evW_eval haff t w]
+    rw [CGT.T75JM.evalWord3_cons, Equiv.Perm.mul_apply, haff k b (t k), evW_eval haff t w]
     fin_cases k <;> rfl
 
 theorem finCheck_of (haff : AffOk) (htr : TrOk)

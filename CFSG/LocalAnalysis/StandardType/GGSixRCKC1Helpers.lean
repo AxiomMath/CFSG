@@ -36,27 +36,6 @@ private theorem rckGH_orderOf_eq_two_pow_of_isPGroup {X : Type} [Group X] {H : S
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hH) x
   exact ⟨k, by rw [Subgroup.orderOf_coe x]; exact hk⟩
 
-private theorem rckGH_pCoreOf_le {X : Type} [Group X] (p : ℕ) (H : Subgroup X) :
-    pCoreOf p H ≤ H := by
-  unfold pCoreOf
-  exact Subgroup.map_subtype_le _
-
-private theorem rckGH_isPGroup_pCoreOf {X : Type} [Group X] (p : ℕ) (H : Subgroup X) :
-    IsPGroup p (pCoreOf p H) := by
-  unfold pCoreOf
-  exact (CFSG.pCore_isPGroup (p := p) (G := ↥H)).map H.subtype
-
-private theorem rckGH_pCoreOf_le_normalizer {X : Type} [Group X] (p : ℕ) (H : Subgroup X) :
-    H ≤ Subgroup.normalizer (pCoreOf p H : Set X) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro c hc y hy
-  unfold pCoreOf at hy ⊢
-  rw [Subgroup.mem_map] at hy ⊢
-  obtain ⟨w, hw, rfl⟩ := hy
-  exact Subgroup.mem_map.mpr
-    ⟨⟨c, hc⟩ * w * ⟨c, hc⟩⁻¹, (inferInstance : (pCore p ↥H).Normal).conj_mem w hw ⟨c, hc⟩,
-      by simp⟩
-
 private theorem rckGH_rootPairVia_map {M : LieUniversal} {X : Type} [Group X]
     {J : Subgroup X} {R Rm : Subgroup ↥J} {β : Fin M.D.rank → ℤ}
     (h : GGRootPairVia M (⊤ : Subgroup ↥J) R Rm β) :
@@ -83,7 +62,7 @@ theorem rck_K2_self {X : Type} [Group X] [Finite X] {J V : Subgroup X} {r : X}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H : Subgroup X := J ⊓ Subgroup.centralizer ({r} : Set X) with hHdef
   set Y : Subgroup X := pCoreOf 2 H with hYdef
-  have hYleH : Y ≤ H := rckGH_pCoreOf_le 2 H
+  have hYleH : Y ≤ H := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 H
   have hYJ : Y ≤ J := hYleH.trans inf_le_left
   have hYC : Y ≤ Subgroup.centralizer ({r} : Set X) := hYleH.trans inf_le_right
   have hVH : V ≤ H := by
@@ -91,10 +70,10 @@ theorem rck_K2_self {X : Type} [Group X] [Finite X] {J V : Subgroup X} {r : X}
     intro v hv
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subtype.ext_iff.mp (hV.1.is_comm.comm ⟨v, hv⟩ ⟨r, hrV⟩))
-  have hNY : H ≤ Subgroup.normalizer (Y : Set X) := rckGH_pCoreOf_le_normalizer 2 H
+  have hNY : H ≤ Subgroup.normalizer (Y : Set X) := ComponentClassification.AschbacherTheorem5.SectionSix.Linear.le_normalizer_pCoreOf 2 H
   rw [Subgroup.le_normalizer_iff]
   intro y hy v hv
-  obtain ⟨k, z, hzC, heq⟩ := hK1 Y (rckGH_isPGroup_pCoreOf 2 H)
+  obtain ⟨k, z, hzC, heq⟩ := hK1 Y (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 H)
     (hYJ.trans Subgroup.le_normalizer) hYC
     (fun c hcJ hcr => hNY (Subgroup.mem_inf.mpr
       ⟨hcJ, Subgroup.mem_centralizer_singleton_iff.mpr hcr⟩)) v hv y hy
@@ -116,7 +95,7 @@ theorem rck_K2_self {X : Type} [Group X] [Finite X] {J V : Subgroup X} {r : X}
     intro g
     apply Subtype.ext
     exact hzC (g : X) g.2
-  obtain ⟨m, hm⟩ := rckGH_orderOf_eq_two_pow_of_isPGroup (rckGH_isPGroup_pCoreOf 2 H) ⟨c, hcY⟩
+  obtain ⟨m, hm⟩ := rckGH_orderOf_eq_two_pow_of_isPGroup (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 H) ⟨c, hcY⟩
   have hcn : c ^ 2 ^ (max m 1) = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (by rw [hm]; exact pow_dvd_pow 2 (le_max_left m 1))
   have hrkn : (r ^ k) ^ 2 ^ (max m 1) = 1 := by
@@ -144,16 +123,6 @@ theorem rck_K2_self {X : Type} [Group X] [Finite X] {J V : Subgroup X} {r : X}
     rw [h1, hcdef, hz1, mul_one]
   rw [hyv]
   exact V.mul_mem (V.inv_mem (V.zpow_mem hrV k)) hv
-
-private theorem rckGH_false_of_mem_roots_trivialUniversal (L : LieUniversal) (hL : L = trivialUniversal)
-    {β : Fin L.D.rank → ℤ} (hβ : β ∈ L.D.roots) : False := by
-  subst hL
-  rcases hβ with ⟨w, i, -⟩ | ⟨w, i, -, -⟩ <;> exact i.elim0
-
-private theorem rckGH_GGLongRoot_mem_roots {U : Type} [Group U] {D : UniversalRootDatum U}
-    {γ : Fin D.rank → ℤ} (h : GGLongRoot D γ) : γ ∈ D.roots := by
-  obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := h
-  exact CFSG.LieType.CurtisTits.weylAction_mem_roots hγ₀ w
 
 private theorem rckGH_isPGroup_E8
     (K : Type) [Field K] [CharP K 2]
@@ -187,7 +156,7 @@ theorem rckGH_ggU_ggRootSub_isPGroup
     cases m with
     | zero =>
       intro β hβ u
-      exact (rckGH_false_of_mem_roots_trivialUniversal _ rfl hβ).elim
+      exact (LieKnownR2.Short.false_of_mem_roots_trivialUniversal _ rfl hβ).elim
     | succ m' =>
       intro β hβ u
       exact CFSG.StandardType.LieKnownR2.PSL.rootGroup_isPGroup_PSL hβ u rfl
@@ -216,7 +185,7 @@ theorem rckGH_ggU_ggRootSub_isPGroup
     · have e : ggU .POmegaPlus m g = trivialUniversal := by
         simp only [ggU, lieUniversal, dite_eq_right hm]
       intro β hβ u
-      exact (rckGH_false_of_mem_roots_trivialUniversal _ e hβ).elim
+      exact (LieKnownR2.Short.false_of_mem_roots_trivialUniversal _ e hβ).elim
   ·
     intro β hβ u
     have h : IsPGroup 2

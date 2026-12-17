@@ -30,12 +30,13 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
 public import Certificates.Certificate116
 public import Certificates.Certificate119
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -79,14 +80,11 @@ private lemma o2c_toLin'_pow {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
     (M : Matrix ι ι F) (n : ℕ) :
     Matrix.toLin' (M ^ n) = (Matrix.toLin' M) ^ n := by
   induction n with
-  | zero => rw [pow_zero, pow_zero, Matrix.toLin'_one]; rfl
-  | succ n ih => rw [pow_succ, pow_succ, Matrix.toLin'_mul, ih]; rfl
-
-private lemma o2c_rank_eq_finrank_range_toLin' {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (M : Matrix ι ι F) :
-    M.rank = finrank F ↥(LinearMap.range (Matrix.toLin' M)) := by
-  rw [Matrix.rank_eq_finrank_range_toLin M (Pi.basisFun F ι) (Pi.basisFun F ι),
-    Matrix.toLin_eq_toLin']
+  | zero => rw [pow_zero, pow_zero, Matrix.toLin'_apply', Matrix.mulVecLin_one]; rfl
+  | succ n ih =>
+    rw [pow_succ, pow_succ, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+      ← Matrix.toLin'_apply' (M ^ n), ih]
+    rfl
 
 private lemma o2c_toLin_fixIdem_sum {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (p : ℕ) (b : GL ι F) :
@@ -107,7 +105,7 @@ private lemma o2c_geom_sum_mul_left {ι F : Type} [Fintype ι] [DecidableEq ι] 
   rw [sub_mul, one_mul, sub_self] at h
   exact sub_eq_zero.mp h
 
-private lemma o2c_fixIdem_mul_left {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma o2c_fixIdem_mul_left {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {p : ℕ} (b : GL ι F) (hpow : b ^ p = 1) :
     (b : Matrix ι ι F) * fixIdem p b = fixIdem p b := by
   unfold fixIdem
@@ -119,7 +117,7 @@ private lemma o2c_toLin_fixIdem_mul_left {ι F : Type} [Fintype ι] [DecidableEq
       Matrix.toLin' (fixIdem p b) := by
   calc Matrix.toLin' (b : Matrix ι ι F) * Matrix.toLin' (fixIdem p b)
       = Matrix.toLin' ((b : Matrix ι ι F) * fixIdem p b) :=
-        (Matrix.toLin'_mul (b : Matrix ι ι F) (fixIdem p b)).symm
+        (Matrix.mulVecLin_mul (b : Matrix ι ι F) (fixIdem p b)).symm
     _ = Matrix.toLin' (fixIdem p b) := by rw [o2c_fixIdem_mul_left b hpow]
 
 private lemma o2c_fixIdem_apply_eq_self_iff {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -147,18 +145,6 @@ private lemma o2c_fixIdem_apply_eq_self_iff {ι F : Type} [Fintype ι] [Decidabl
       exact (Nat.cast_smul_eq_nsmul F p v).symm
     rw [LinearMap.smul_apply, hsum, smul_smul, inv_mul_cancel₀ hc, one_smul]
 
-private lemma o2c_toLin_spinMatrix {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (u : spinGroup Q) :
-    Matrix.toLin' (Spin.spinMatrix Q u : Matrix ι ι F) =
-      (Spin.spinAction Q u : (ι → F) →ₗ[F] (ι → F)) := by
-  rw [Spin.coe_spinMatrix, Matrix.toLin'_toMatrix']
-
-private lemma o2c_p_ne_zero {F : Type} [Field F] [CharP F 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : (p : F) ≠ 0 := by
-  intro hzero
-  have h2dvd : 2 ∣ p := (CharP.cast_eq_zero_iff F 2 p).mp hzero
-  exact hp2 ((hp.dvd_iff_eq (by norm_num)).mp h2dvd)
-
 private lemma o2c_spinMatrix_pow {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (Q : QuadraticForm F (ι → F)) {p : ℕ} (s : spinGroup Q) (hs : s ^ p = 1) :
     (Spin.spinMatrix Q s : GL ι F) ^ p = 1 := by
@@ -168,12 +154,12 @@ private lemma o2c_eps_mul_sub_one {ι F : Type} [Fintype ι] [DecidableEq ι] [F
     (Q : QuadraticForm F (ι → F)) {p : ℕ} (s : spinGroup Q) (hs : s ^ p = 1) :
     Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F)) *
         ((Spin.spinAction Q s : (ι → F) →ₗ[F] (ι → F)) - 1) = 0 := by
-  rw [← o2c_toLin_spinMatrix Q s]
+  rw [← a2_toLin_spinMatrix Q s]
   rw [o2c_toLin_fixIdem_sum]
   have hb : (Spin.spinMatrix Q s : GL ι F) ^ p = 1 := o2c_spinMatrix_pow Q s hs
   have hxL : (Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F)) ^ p = 1 := by
     rw [← o2c_toLin'_pow, ← Units.val_pow_eq_pow_val, hb, Units.val_one,
-      Matrix.toLin'_one]
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   rw [smul_mul_assoc, o2c_geom_sum_mul_sub_one _ hxL, smul_zero]
 
@@ -183,14 +169,14 @@ private lemma o2c_range_fixIdem {ι F : Type} [Fintype ι] [DecidableEq ι] [Fie
     LinearMap.range (Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F))) =
       fixedSpace (Spin.spinAction Q s) := by
   have hb := o2c_spinMatrix_pow Q s hs
-  have hc := o2c_p_ne_zero (F := F) hp hp2
+  have hc := natCast_ne_zero_of_odd (K := F) hp hp2
   apply le_antisymm
   · rintro v ⟨w, rfl⟩
     rw [mem_fixedSpace]
     show ((Spin.spinAction Q s : (ι → F) →ₗ[F] (ι → F)))
         (Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F)) w) =
       Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F)) w
-    rw [← o2c_toLin_spinMatrix Q s]
+    rw [← a2_toLin_spinMatrix Q s]
     calc Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F)
           (Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F)) w)
         = (Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F) *
@@ -200,7 +186,7 @@ private lemma o2c_range_fixIdem {ι F : Type} [Fintype ι] [DecidableEq ι] [Fie
   · intro w hw
     rw [mem_fixedSpace] at hw
     refine ⟨w, (o2c_fixIdem_apply_eq_self_iff (Spin.spinMatrix Q s) hb hc w).mpr ?_⟩
-    simpa only [o2c_toLin_spinMatrix Q s, LinearEquiv.coe_coe] using hw
+    simpa only [a2_toLin_spinMatrix Q s, LinearEquiv.coe_toLinearMap] using hw
 
 private lemma o2c_othersSpace_eq_range {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [CharP F 2] (Q : QuadraticForm F (ι → F)) (hQ : (polarBilin Q).Nondegenerate)
@@ -261,12 +247,12 @@ private lemma o2c_range_one_sub_fixIdem {ι F : Type} [Fintype ι] [DecidableEq 
       Matrix.toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F))) =
       fixedSpace (Spin.spinAction Q s) := by
     have hb := o2c_spinMatrix_pow Q s hs
-    have hc := o2c_p_ne_zero (F := F) hp hp2
+    have hc := natCast_ne_zero_of_odd (K := F) hp hp2
     ext v
     rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, eq_comm]
     rw [o2c_fixIdem_apply_eq_self_iff (Spin.spinMatrix Q s) hb hc v,
-      o2c_toLin_spinMatrix Q s, mem_fixedSpace]
-    simp only [LinearEquiv.coe_coe]
+      a2_toLin_spinMatrix Q s, mem_fixedSpace]
+    simp only [LinearEquiv.coe_toLinearMap]
   apply (Submodule.eq_of_le_of_finrank_eq ?_ ?_).symm
   · rw [← o2c_ker_fixIdem Q hQ hp hp2 s hs]
     intro r hr
@@ -290,14 +276,16 @@ private lemma o2c_mul_one_sub_eq_one_sub_iff {ι F : Type} [Fintype ι] [Decidab
   · intro hM r hr
     obtain ⟨w, rfl⟩ := hr
     have h1e : (1 - Matrix.toLin' e) = Matrix.toLin' (1 - e) := by
-      rw [map_sub, Matrix.toLin'_one]
+      rw [map_sub, Matrix.toLin'_apply' (1 : Matrix ι ι F), Matrix.mulVecLin_one]
       rfl
     rw [h1e]
     have h2 := congrArg (fun A : Matrix ι ι F => Matrix.toLin' A w) hM
-    simpa only [Matrix.toLin'_mul, LinearMap.comp_apply] using h2
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply] using h2
   · intro hfix
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, map_sub, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply' ((M : Matrix ι ι F) * (1 - e)), Matrix.mulVecLin_mul,
+      ← Matrix.toLin'_apply' (1 - e), map_sub, Matrix.toLin'_apply' (1 : Matrix ι ι F),
+      Matrix.mulVecLin_one]
     apply LinearMap.ext
     intro w
     rw [LinearMap.comp_apply]
@@ -335,27 +323,27 @@ private lemma o2c_mem_centralizer_iff {ι F : Type} [Fintype ι] [DecidableEq ι
             (Spin.spinAction Q s : (ι → F) →ₗ[F] (ι → F))
         = Matrix.toLin' (M : Matrix ι ι F) *
             Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F) := by
-          rw [o2c_toLin_spinMatrix Q s]
+          rw [a2_toLin_spinMatrix Q s]
       _ = Matrix.toLin' ((M : Matrix ι ι F) *
-            (Spin.spinMatrix Q s : Matrix ι ι F)) := (Matrix.toLin'_mul _ _).symm
+            (Spin.spinMatrix Q s : Matrix ι ι F)) := (Matrix.mulVecLin_mul _ _).symm
       _ = Matrix.toLin' ((Spin.spinMatrix Q s : Matrix ι ι F) *
             (M : Matrix ι ι F)) := by rw [h']
       _ = Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F) *
-            Matrix.toLin' (M : Matrix ι ι F) := Matrix.toLin'_mul _ _
+            Matrix.toLin' (M : Matrix ι ι F) := Matrix.mulVecLin_mul _ _
       _ = (Spin.spinAction Q s : (ι → F) →ₗ[F] (ι → F)) *
-            Matrix.toLin' (M : Matrix ι ι F) := by rw [o2c_toLin_spinMatrix Q s]
+            Matrix.toLin' (M : Matrix ι ι F) := by rw [a2_toLin_spinMatrix Q s]
   · intro h
-    rw [← o2c_toLin_spinMatrix Q s] at h
+    rw [← a2_toLin_spinMatrix Q s] at h
     apply Units.ext
     rw [Units.val_mul, Units.val_mul]
     apply Matrix.toLin'.injective
     calc Matrix.toLin' ((M : Matrix ι ι F) * (Spin.spinMatrix Q s : Matrix ι ι F))
         = Matrix.toLin' (M : Matrix ι ι F) *
-            Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F) := Matrix.toLin'_mul _ _
+            Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F) := Matrix.mulVecLin_mul _ _
       _ = Matrix.toLin' (Spin.spinMatrix Q s : Matrix ι ι F) *
             Matrix.toLin' (M : Matrix ι ι F) := h
       _ = Matrix.toLin' ((Spin.spinMatrix Q s : Matrix ι ι F) *
-            (M : Matrix ι ι F)) := (Matrix.toLin'_mul _ _).symm
+            (M : Matrix ι ι F)) := (Matrix.mulVecLin_mul _ _).symm
 
 theorem map_trivBlockOrth_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
     [CharP F 2] (Q : QuadraticForm F (ι → F)) (hQ : (polarBilin Q).Nondegenerate)
@@ -380,17 +368,17 @@ theorem map_trivBlockOrth_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
         (Spin.spinAction Q s : (ι → F) →ₗ[F] (ι → F)) =
         (Spin.spinAction Q s : (ι → F) →ₗ[F] (ι → F)) *
         (Spin.spinAction Q u : (ι → F) →ₗ[F] (ι → F)) := by
-      rwa [o2c_toLin_spinMatrix Q u] at hcomm
+      rwa [a2_toLin_spinMatrix Q u] at hcomm
     have hfixψ : ∀ r ∈ othersSpace (Spin.spinAction Q s).toLinearMap (Polynomial.X - 1),
         (Spin.spinAction Q u) r = r := by
       intro r hr
       have h := hfix r hr
-      rwa [o2c_toLin_spinMatrix Q u] at h
+      rwa [a2_toLin_spinMatrix Q u] at h
     have hiso : Spin.spinAction Q u ∈ isometryCentralizer Q (Spin.spinAction Q s) := by
       rw [mem_isometryCentralizer]
       refine ⟨fun v => Spin.map_spinAction Q u v, fun v => ?_⟩
       have h := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f v) hcommψ
-      simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using h
+      simpa only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using h
     have hblock : Spin.spinAction Q u ∈ supportedBlock Q (Spin.spinAction Q s)
         (Polynomial.X - 1) :=
       mem_supportedBlock.mpr ⟨hiso, hfixψ⟩
@@ -421,7 +409,7 @@ theorem map_trivBlockOrth_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
         ∀ u ∈ U, (Q.comp (fixedSpace (Spin.spinAction Q s)).subtype) u = 0 := by
       have h8' : 8 ≤ finrank F ↥(fixedSpace (Spin.spinAction Q s)) := by
         rw [← o2c_range_fixIdem Q hp hp2 s hs,
-          ← o2c_rank_eq_finrank_range_toLin'
+          ← bmsdopx_rank_eq_finrank_range
             (fixIdem p (Spin.spinMatrix Q s : GL ι F))]
         exact h8
       obtain ⟨m, hm⟩ := hx.even_finrank_fixed
@@ -448,15 +436,15 @@ theorem map_trivBlockOrth_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
         glFixing (1 - fixIdem p (Spin.spinMatrix Q s : GL ι F)))
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · refine (o2c_mem_centralizer_iff Q s (Spin.spinMatrix Q u)).mpr ?_
-      rw [o2c_toLin_spinMatrix Q u, hu_eq]
+      rw [a2_toLin_spinMatrix Q u, hu_eq]
       apply LinearMap.ext
       intro v
       have hv := (mem_isometryCentralizer.mp
         (supportedBlock_le_isometryCentralizer _ hg_block)).2 v
-      simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using hv
+      simpa only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using hv
     · refine (o2c_glFixing_iff Q hQ hp hp2 s hs (Spin.spinMatrix Q u)).mpr ?_
       intro r hr
-      rw [o2c_toLin_spinMatrix Q u, hu_eq]
+      rw [a2_toLin_spinMatrix Q u, hu_eq]
       exact (mem_supportedBlock.mp hg_block).2 r hr
 
 private lemma o2b_geom_sum_fixes_right {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
@@ -478,12 +466,6 @@ private lemma o2b_geom_sum_mul_left {ι F : Type} [Fintype ι] [DecidableEq ι] 
       ∑ i ∈ Finset.range p, (b : Matrix ι ι F) ^ i := by
   rw [(o2b_geom_sum_comm (p := p) b).eq]
   exact o2b_geom_sum_fixes_right b hpow
-
-private lemma o2b_fixIdem_mul_left {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] {p : ℕ}
-    (b : GL ι F) (hpow : b ^ p = 1) :
-    (b : Matrix ι ι F) * fixIdem p b = fixIdem p b := by
-  unfold fixIdem
-  rw [Matrix.mul_smul, o2b_geom_sum_mul_left b hpow]
 
 private lemma o2b_fixIdem_mulVec_of_fixed {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {p : ℕ} (b : GL ι F) (_hpow : b ^ p = 1) (hc : (p : F) ≠ 0) {v : ι → F}
@@ -520,14 +502,15 @@ theorem finrank_fixedSpace_spinAction {ι F : Type} [Fintype ι] [DecidableEq ι
     apply le_antisymm
     · rintro w ⟨v, rfl⟩
       rw [mem_fixedSpace, ← Spin.spinMatrix_mulVec Q s, Matrix.mulVecLin_apply,
-        Matrix.mulVec_mulVec, o2b_fixIdem_mul_left (Spin.spinMatrix Q s) hpow]
+        Matrix.mulVec_mulVec, o2c_fixIdem_mul_left (Spin.spinMatrix Q s) hpow]
     · intro v hv
       rw [mem_fixedSpace] at hv
       exact ⟨v, o2b_fixIdem_mulVec_of_fixed (Spin.spinMatrix Q s) hpow hc (by
         rw [Spin.spinMatrix_mulVec]; exact hv)⟩
   rw [show Matrix.rank (fixIdem p (Spin.spinMatrix Q s : GL ι F)) =
       Module.finrank F (LinearMap.range
-        (Matrix.mulVecLin (fixIdem p (Spin.spinMatrix Q s : GL ι F)))) from rfl,
+        (Matrix.mulVecLin (fixIdem p (Spin.spinMatrix Q s : GL ι F)))) from
+      (Matrix.finrank_range_mulVecLin _).symm,
     hrange]
 
 private lemma o2d_spinAction_injective {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -537,7 +520,7 @@ private lemma o2d_spinAction_injective {ι F : Type} [Fintype ι] [DecidableEq �
   apply hj
   apply Units.ext
   apply Matrix.toLin'.injective
-  rw [o2c_toLin_spinMatrix Q a, o2c_toLin_spinMatrix Q b, hab]
+  rw [a2_toLin_spinMatrix Q a, a2_toLin_spinMatrix Q b, hab]
 
 private lemma o2d_threeSingular {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
     [CharP F 2] (Q : QuadraticForm F (ι → F)) (hQ : (polarBilin Q).Nondegenerate)
@@ -550,7 +533,7 @@ private lemma o2d_threeSingular {ι F : Type} [Fintype ι] [DecidableEq ι] [Fie
     hx.polarBilin_fixed_nondegenerate
   have h8' : 8 ≤ finrank F ↥(fixedSpace (Spin.spinAction Q s)) := by
     rw [← o2c_range_fixIdem Q hp hp2 s hs,
-      ← o2c_rank_eq_finrank_range_toLin' (fixIdem p (Spin.spinMatrix Q s : GL ι F))]
+      ← bmsdopx_rank_eq_finrank_range (fixIdem p (Spin.spinMatrix Q s : GL ι F))]
     exact h8
   obtain ⟨m, hm⟩ := hx.even_finrank_fixed
   have hm2 : finrank F ↥(fixedSpace (Spin.spinAction Q s)) = 2 * m := by omega

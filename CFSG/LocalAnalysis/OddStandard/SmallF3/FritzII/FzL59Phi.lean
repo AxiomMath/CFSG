@@ -61,23 +61,6 @@ private theorem fz59phi_prod_inj_mod : ∀ a b c a' b' c' : Fin 3,
     a = a' ∧ b = b' ∧ c = c' := by
   decide +kernel
 
-private theorem fz59phi_mem_R (b : Fin 3 → Fin 2 → G) (i : Fin 3) (k : Fin 2) :
-    b i k ∈ fz59R b :=
-  Subgroup.subset_closure ⟨(i, k), rfl⟩
-
-private theorem fz59phi_cell_mem (b : Fin 3 → Fin 2 → G) (c : Fz59Cell) :
-    fz59CellElt b c ∈ fz59R b := by
-  obtain ⟨i, k⟩ := c
-  fin_cases k
-  · exact fz59phi_mem_R b i 0
-  · exact fz59phi_mem_R b i 1
-  · exact (fz59R b).mul_mem (fz59phi_mem_R b i 0) (fz59phi_mem_R b i 1)
-
-private theorem fz59phi_zz_mem {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
-    b i 0 ^ 2 ∈ fz59Z b := by
-  rw [fz59_mem_Z hb]
-  fin_cases i <;> simp
-
 private theorem fz59phi_zz_inj {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {i j : Fin 3}
     (h : b i 0 ^ 2 = b j 0 ^ 2) : i = j := by
   have ha : ∀ i, b i 0 ^ 2 * b i 0 ^ 2 = 1 := fun i => (hb.quat i).sq_mul_sq
@@ -116,7 +99,7 @@ private theorem fz59phi_conj_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {n 
         (n * b i 0 * n⁻¹) * (n * b i 1 * n⁻¹) * (n * b i 0 * n⁻¹)⁻¹ * (n * b i 1 * n⁻¹)⁻¹ := by
       group
     rw [e]
-    exact fz59_comm_mem_Z hb _ (hn' _ (fz59phi_mem_R b i 0)) _ (hn' _ (fz59phi_mem_R b i 1))
+    exact fz59_comm_mem_Z hb _ (hn' _ (fz59d_b_mem_R b i 0)) _ (hn' _ (fz59d_b_mem_R b i 1))
   rcases (fz59_mem_Z hb z).mp hz with rfl | rfl | rfl | rfl
   · simp
   · exact key 0
@@ -246,8 +229,8 @@ private theorem fz59phi_cell {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (c : 
 private theorem fz59phi_rowVec_cell {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (c : Fz59Cell)
     {z : G} (hz : z ∈ fz59Z b) : Fz59RowVec b (fz59CellElt b c * z) := by
   obtain ⟨hnZ, hval, -⟩ := fz59phi_cell hb c
-  refine ⟨(fz59R b).mul_mem (fz59phi_cell_mem b c) (fz59_Z_le_R b hz), ?_, b c.1 0 ^ 2,
-    fz59phi_zz_mem hb c.1, (hb.quat c.1).2.2.2, fz59phi_hasVal_mul hb hval hz⟩
+  refine ⟨(fz59R b).mul_mem (fz59u_cell_mem b c) (fz59_Z_le_R b hz), ?_, b c.1 0 ^ 2,
+    fz59d_zi_mem hb c.1, (hb.quat c.1).2.2.2, fz59phi_hasVal_mul hb hval hz⟩
   intro h
   apply hnZ
   have := (fz59Z b).mul_mem h ((fz59Z b).inv_mem hz)
@@ -269,7 +252,7 @@ private theorem fz59phi_rowVec {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {y 
     · exact ⟨2, h⟩
   have hq : q * q ≠ 1 := fun h => hyZ ((hZ q).mpr h)
   obtain ⟨c, hc⟩ := fz59phi_rowvec_mod q j hq (fun i k => by
-    have h := hval (b i k) (fz59phi_mem_R b i k)
+    have h := hval (b i k) (fz59d_b_mem_R b i k)
     rw [← hgen i k, ← hcomm] at h
     rcases h with h | h
     · left
@@ -388,7 +371,7 @@ theorem fz59_phi_one_of_mem {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b)
     (hΦ : Fz59CellAction b Φ) (n : normalizer ((fz59R b : Subgroup G) : Set G))
     (hn : (n : G) ∈ fz59R b) : Φ n = 1 := by
   refine fz59_phi_unique hb hΦ n 1 fun c => ?_
-  have hx := fz59phi_cell_mem b c
+  have hx := fz59u_cell_mem b c
   have hc := fz59_comm_mem_Z hb (n : G) hn (fz59CellElt b c) hx
   refine ⟨_, hc, ?_⟩
   have hcen := fz59_Z_central hb _ hc _ hx
@@ -464,7 +447,7 @@ theorem fz59_phi_prod {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b)
   let f : Fin 3 → G := fun j => fz59CellElt b (j, ω' j)
   have hxd : ∀ i, fz59CellElt b (Φ n (i, ω i)) = f (e i) := fun i => by rw [hstar i]
   have hcen : ∀ (i j : Fin 3), zz i * f j = f j * zz i := fun i j =>
-    fz59_Z_central hb _ (hzz i) _ (fz59phi_cell_mem b _)
+    fz59_Z_central hb _ (hzz i) _ (fz59u_cell_mem b _)
   have hconj : (n : G) * fz59Prod b ω * (n : G)⁻¹ =
       f (e 0) * f (e 1) * f (e 2) * (zz 0 * zz 1 * zz 2) := by
     have e1 : (n : G) * fz59Prod b ω * (n : G)⁻¹ =

@@ -5,6 +5,10 @@ public import CFSG.Sporadic.J4.QTRankInvBasic
 public import CFSG.Sporadic.J4.QT2ARad
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
 public import CFSG.Sporadic.J4.QT2LocRadMainBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.J4Q.C4002
 
 public section
 
@@ -354,7 +358,7 @@ theorem j4_involution_radical_b
         16 < (N ⊓ Subgroup.centralizer ({g} : Set J)).relIndex N := by
   rcases inv_conj_root_b hF hy hne with h | h
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
-    have hr := (radical_eta_T_b hF one_mem_tMasks).conj c
+    have hr := (radical_eta_T_b hF CertificateChecks.KernelJ4Q.one_mem).conj c
     rw [hc] at hr
     exact ⟨conjSub c (Eg uJ 11), hr⟩
   · obtain ⟨c, hc⟩ := isConj_iff.1 h

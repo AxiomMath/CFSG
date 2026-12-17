@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecO1J
 public import CFSG.Quasithin.Vol2.Ch11SecO2B
 public import CFSG.Quasithin.Vol2.Ch11SecFOblY
 public import CFSG.Quasithin.Vol2.Ch11SecFU2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,14 +39,14 @@ theorem obl11_5_7Sp4Y_of (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_
     factSp4VL1_holds h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁ hV₂ hV₃ hk hO
   obtain ⟨-, hUQ, -, -⟩ := h1155 G T L I n V₁ V₃ G₁ h hV₁ hV₃ hH₁ hH₁M le_rfl
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 G₁ :=
-    pCoreOf_le_pCoreOf_of_le_normalizer (kOf_le_normalizer_V₁ L V₁)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes (kOf_le_normalizer_V₁ L V₁)
       (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
   have hVO : ⁅V₃, pCoreOf 2 K⁆ ≤ V₁ :=
-    (Subgroup.commutator_mono (le_conjClosure_self _ _) hOK).trans hUQ
+    (Subgroup.commutator_mono (S1549C.le_conjClosure_self _ _) hOK).trans hUQ
   have hON : pCoreOf 2 K ≤ Subgroup.normalizer (V₃ : Set G) :=
     (SecD.pCoreOf_kOf_le_ROf h hV₁).2.trans (SecA.IsVi.le_normalizer hV₃)
-  have hV₃W : V₃ ≤ W := (SecA.IsVi.le_fsuV hV₃).trans (le_conjClosure_self _ _)
-  have hL₁K : LOf L V₁ ≤ K := le_conjClosure_self _ _
+  have hV₃W : V₃ ≤ W := (SecA.IsVi.le_fsuV hV₃).trans (S1549C.le_conjClosure_self _ _)
+  have hL₁K : LOf L V₁ ≤ K := S1549C.le_conjClosure_self _ _
   have hyV₁ : ∀ y ∈ Y, ∀ z ∈ V₁, y * z * y⁻¹ ∈ V₁ := fun y hy z hz => by
     rw [← Subgroup.mem_centralizer_iff.mp hy.1 z hz, mul_inv_cancel_right]
     exact hz
@@ -57,7 +59,7 @@ theorem obl11_5_7Sp4Y_of (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_
   have hYV : Y ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     intro y hy
     have hyN : y ∈ Subgroup.normalizer (V₃ : Set G) :=
-      SecD.mem_normalizer_of_conj (hA y hy) fun v hv => by
+      mem_normalizer_of_conj' (hA y hy) fun v hv => by
         simpa using hA y⁻¹ (Y.inv_mem hy) v hv
     have hcomm : ∀ a ∈ LOf L V₁, ∀ v ∈ V₃,
         y * (a * v * a⁻¹) * y⁻¹ * (a * (y * v * y⁻¹) * a⁻¹)⁻¹ ∈ V₁ := by
@@ -81,7 +83,7 @@ theorem obl11_5_7Sp4Y_of (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_
         O3.conj_comm_mem_of_isNaturalSection hnat hyN (hyV₁ y hy) hcomm hcop⟩
     exact inf_normalizer_V₁_le_normalizer_fsuV h1103 h hV₁
       ⟨(h1114 G T L I n V₁ V₃ h hV₁ hV₃).1 hsec, Y_le_normalizer_V₁ L V₁ hy⟩
-  exact SecD.le_normalizer_sup hYV ((Y_le_normalizer_V₁ L V₁).trans
+  exact Ch4.CentK.le_normalizer_sup_centKU5 hYV ((Y_le_normalizer_V₁ L V₁).trans
     (le_normalizer_conjClosure _ _))
 
 end CFSG.Quasithin.Vol2.Ch11.SecF

@@ -342,15 +342,6 @@ theorem pow_card_sub_one_eq_one_of_mem_blockTorus [Finite K] {I : Finset (Fin n)
       pow_card_eq_one']
   rw [hd, map_one, map_one]
 
-theorem odd_card_sub_one_of_charTwo [Finite K] [CharP K 2] : Odd (Nat.card K - 1) := by
-  have := Fintype.ofFinite K
-  obtain ⟨m, -, hm⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hm]
-  have hpos : 0 < (m : ℕ) := m.pos
-  have heven : Even (2 ^ (m : ℕ)) := (Nat.even_pow' hpos.ne').2 even_two
-  have h1 : 1 ≤ 2 ^ (m : ℕ) := Nat.one_le_two_pow
-  exact Nat.Even.sub_odd h1 heven odd_one
-
 end Odd
 
 end CFSG.SeitzReduction.LinearPilot

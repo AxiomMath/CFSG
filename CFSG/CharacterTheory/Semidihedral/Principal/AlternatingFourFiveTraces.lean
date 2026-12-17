@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicMultiplicity
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.RationalBound.TraceGap
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.CosetConstantKernel
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -45,11 +46,6 @@ theorem alternatingFour_card {A : Type*} [Group A] [Fintype A]
     (e : A ≃* alternatingGroup (Fin 4)) : Nat.card A = 12 := by
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
   decide
-
-theorem trace_idempotent_natural {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] (P : Module.End ℂ V) (hP : IsIdempotentElem P) :
-    ∃ m : ℕ, LinearMap.trace ℂ V P = m :=
-  ⟨Module.finrank ℂ (LinearMap.range P), (LinearMap.IsIdempotentElem.isProj_range P hP).trace⟩
 
 theorem range_finiteOrderEigenprojection {V : Type*} [AddCommGroup V] [Module ℂ V] (n : ℕ)
     (hn : 0 < n) (T : Module.End ℂ V) (hT : T ^ n = 1) (μ : ℂˣ) (hμ : μ ^ n = 1) :
@@ -347,7 +343,7 @@ theorem alternating_four_central_five_eigenspace_traces_mod_sixty
     · rw [hP]
       exact finiteOrderEigenprojection_idempotent 5
         (Units.mk0 ((5 : ℕ) : ℂ) (Nat.cast_ne_zero.mpr h5u.ne')) ζu rfl hζu5 _ hT0
-  obtain ⟨N, hN⟩ := trace_idempotent_natural (PA * P) hidemQ
+  obtain ⟨N, hN⟩ := trace_idempotent_nat (PA * P) hidemQ
   have htraceQ : LinearMap.trace ℂ θ.vector (PA * P) = (Nat.card A : ℂ)⁻¹ *
       ∑ h : A, ((5 : ℕ) : ℂ)⁻¹ * ∑ j ∈ Finset.range 5,
         ((ζu⁻¹ : ℂˣ) : ℂ) ^ j * θ.character (h * (g : G) ^ j) := by

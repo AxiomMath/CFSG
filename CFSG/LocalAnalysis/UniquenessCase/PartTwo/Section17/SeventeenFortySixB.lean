@@ -41,12 +41,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
@@ -63,13 +60,6 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -167,6 +157,16 @@ import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 import Certificates.Certificate9530
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -242,13 +242,6 @@ private theorem six_div_le_two_of_eM {e : ℕ} (h1 : e ≠ 1) (h2 : e ≠ 2) : 6
     calc 6 / e ≤ 6 / 3 := Nat.div_le_div_left h3 (by norm_num)
       _ = 2 := by norm_num
 
-private theorem four_div_le_two_of_eS {e : ℕ} (he : e ≠ 1) : 4 / e ≤ 2 := by
-  rcases Nat.eq_zero_or_pos e with rfl | hepos
-  · simp
-  · have h2 : 2 ≤ e := by omega
-    have h : 4 / e ≤ 4 / 2 := Nat.div_le_div_left h2 (by norm_num)
-    omega
-
 private theorem card_center_dvd_three_of_psu_six (hN : uc22p20rNativeGriess) {K : Type}
     [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimple K)
     (hodd : Odd (Nat.card (Subgroup.center K))) {n : ℕ}
@@ -318,7 +311,7 @@ theorem three_le_pRank_center_quotient_of_core {D : Data G} {V₀ V L X : Subgro
         pRank_center_le_one_of_card_dvd_three Nat.prime_three (by norm_num) hZ3
       have h3 : 3 ∣ 2 ^ n + 1 := by
         have hmod : (2 ^ n + 1) % 3 = 0 := by
-          rw [Nat.add_mod, CFSG.two_pow_mod_three_of_odd core.odd_n]
+          rw [Nat.add_mod, GLTheoremA.T123C.two_pow_mod_three core.odd_n]
         exact Nat.dvd_iff_mod_eq_zero.mpr hmod
       have heM1 : CFSG.LocalAnalysis.RankThreeUC.S15.eM (2 ^ n) 3 = 1 :=
         eM_eq_one_iff.mpr h3
@@ -359,7 +352,7 @@ theorem three_le_pRank_center_quotient_of_core {D : Data G} {V₀ V L X : Subgro
     have hZ : Subgroup.center (Bar2 L) = ⊥ :=
       uc22p20v_center_eq_bot hN hqK hoddK hmodelQuot hgen
     have hmodelK : LieModel (Bar2 L) .PSp 3 2 n :=
-      LieModel.of_quotient_center hZ hmodelQuot
+      GH74.E2.lieModel_of_center_bot hZ hmodelQuot
     obtain ⟨F, hFld, hFin, hChar, -, ⟨eSp⟩⟩ :=
       CFSG.SeitzReduction.SymplecticPilot.exists_mulEquiv_statedSp_of_lieModel
         (L := Bar2 L) hmodelK
@@ -499,7 +492,7 @@ theorem dvd_add_one_of_core
       hnotSub ((eP_eq_one_iff Nat.one_le_two_pow).mp h)
     have hle2 : rkLin 4 true (2 ^ n) p (Nat.card (Subgroup.center (Bar2 L))) ≤ 2 := by
       rw [rank_eq_two_of_in1512_aux_rkLin_true, ite_eq_right heP1]
-      exact four_div_le_two_of_eS heP1
+      exact uc22s218_u4_div_le_two heP1
     omega
   have hshape3 : (t = .PSU ∧ m = 6) ∨ (t = .PSp ∧ m = 3) ∨
       (t = .POmegaMinus ∧ m = 4) := by
@@ -516,7 +509,7 @@ theorem dvd_add_one_of_core
     by_cases hp3 : p = 3
     · subst hp3
       have hmod : (2 ^ n + 1) % 3 = 0 := by
-        rw [Nat.add_mod, CFSG.two_pow_mod_three_of_odd core.odd_n]
+        rw [Nat.add_mod, GLTheoremA.T123C.two_pow_mod_three core.odd_n]
       exact Nat.dvd_iff_mod_eq_zero.mpr hmod
     · by_contra hAdd
       have hZ3 : Nat.card (Subgroup.center (Bar2 L)) ∣ 3 :=
@@ -614,7 +607,7 @@ theorem dvd_add_one_of_core
       eS_ne_one_of_not_dvd Nat.one_le_two_pow hp hnotSub hAdd
     have hle2 : rkOmMinus 4 (2 ^ n) p ≤ 2 := by
       unfold rkOmMinus
-      have := four_div_le_two_of_eS heS1
+      have := uc22s218_u4_div_le_two heS1
       split_ifs <;> omega
     omega
 
@@ -910,7 +903,7 @@ theorem false_of_core_sp6 {D : Data G} {V₀ V L X : Subgroup G}
     rw [htab, uc22p20v_rkSp_of_eS heS1]
   obtain ⟨F, hFld, hFin, hChar, -, ⟨eSp⟩⟩ :=
     CFSG.SeitzReduction.SymplecticPilot.exists_mulEquiv_statedSp_of_lieModel
-      (L := Bar2 L) (LieModel.of_quotient_center hZ hmodelQuot)
+      (L := Bar2 L) (GH74.E2.lieModel_of_center_bot hZ hmodelQuot)
   let := hFld
   let := hFin
   let := hChar
@@ -936,9 +929,9 @@ theorem false_of_core_sp6 {D : Data G} {V₀ V L X : Subgroup G}
   let z : G := (zS : S)
   have hzS : z ∈ S := zS.2
   have hz_ord : orderOf z = p := by simpa [z] using hzSord
-  have hzM : z ∈ D.M := (mem_centOverO2_iff.mp (hScent hzS)).1
+  have hzM : z ∈ D.M := (UC410.mem_centOverO2_iff_uc410.mp (hScent hzS)).1
   have hzCent : ∀ l ∈ L, z * l * z⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-    (mem_centOverO2_iff.mp (hScent hzS)).2
+    (UC410.mem_centOverO2_iff_uc410.mp (hScent hzS)).2
   have hzCentE : z ∈ Subgroup.centralizer (Etilde : Set G) := hSE hzS
   let H : Subgroup G := D.M ⊓ Subgroup.centralizer (Etilde : Set G)
   have hHN : H ≤ Subgroup.normalizer (L : Set G) := inf_le_left.trans hML

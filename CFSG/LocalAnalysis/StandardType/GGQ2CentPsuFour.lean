@@ -38,11 +38,11 @@ private theorem ggQ2CentPsuFourAux_at
     calc ggBeta L θ' hN b = ggBeta L θ' hN b ^ 3 * ggBeta L θ' hN b := by rw [h3, one_mul]
       _ = ggBeta L θ' hN b ^ 4 := (pow_succ _ 3).symm
       _ = MulAut.conj r := hr
-  have hZ := ggQ2Cent_center_eq_bot hperf θ'
+  have hZ := center_eq_bot_of_marking hperf θ'
   have hinj : Function.Injective (MulAut.conj :
       LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ 1)) →*
         MulAut (LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ 1)))) :=
-    fun a b hab => ggQ2Cent_eq_of_conj_eq hZ hab
+    fun a b hab => eq_of_conj_eq_conj hZ hab
   let E := (ggBeta L θ' hN).range.comap (MulAut.conj :
       LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ 1)) →*
         MulAut (LargeEvenProj (LargeEvenSUGroup (Fin 4) K (2 ^ 1))))

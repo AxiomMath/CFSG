@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmall
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplectic
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

@@ -33,10 +33,6 @@ abbrev d4n1 : Fin Tag.D4.rank := ⟨1, by decide⟩
 abbrev d4n2 : Fin Tag.D4.rank := ⟨2, by decide⟩
 abbrev d4n3 : Fin Tag.D4.rank := ⟨3, by decide⟩
 
-theorem d4Graph_zero_f : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
 theorem d4Rho_n0 : d4Rho d4n0 = d4n1 := by decide
 theorem d4Rho_n1 : d4Rho d4n1 = d4n3 := by decide
 theorem d4Rho_n3 : d4Rho d4n3 = d4n0 := by decide
@@ -177,7 +173,7 @@ theorem u₀_mem_posUnipotent :
   rw [coe_u₀]
   refine list_prod_mem fun x hx => ?_
   obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-  exact xUnit_mem_posUnipotent i 1
+  exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1
 
 theorem rootCoord_u₀ (j : Fin Tag.D4.rank) :
     rootCoord (single_pos j) ((u₀ K : adjointGroup Tag.D4 K) : ModGL Tag.D4 K) = 1 := by
@@ -213,9 +209,9 @@ theorem rootCoord_xUnit_mul3 (j p q r : Fin Tag.D4.rank) (s t u : K) :
     rootCoord (single_pos j) (xUnit Tag.D4 K p s * xUnit Tag.D4 K q t * xUnit Tag.D4 K r u) =
       ((if p = j then s else 0) + (if q = j then t else 0)) + (if r = j then u else 0) := by
   have hpq : xUnit Tag.D4 K p s * xUnit Tag.D4 K q t ∈ posUnipotent Tag.D4 K :=
-    mul_mem (xUnit_mem_posUnipotent p s) (xUnit_mem_posUnipotent q t)
+    mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent p s) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent q t)
   rw [rootCoord_mul _ (mem_heightSeries_single hpq j)
-    (mem_heightSeries_single (xUnit_mem_posUnipotent r u) j), rootCoord_single_xUnit_mul_xUnit,
+    (mem_heightSeries_single (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent r u) j), rootCoord_single_xUnit_mul_xUnit,
     rootCoord_single_xUnit]
 
 theorem rootCoord_orbSum_zero (T : K ≃+* K) (c : K) :

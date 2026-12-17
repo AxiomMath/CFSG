@@ -249,3 +249,12 @@ theorem le_card_seedGroup : 604800 ≤ Nat.card seedGroup := by
   exact Nat.le_of_dvd Nat.card_pos h₃
 
 end CFSG.Sporadic.Bridge.J2
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Sporadic.Bridge.J2 (wfM mulL idL toM unitL lwordL wfM_idL toM_idL val_wordProd_of_lwordL nativeEquiv seedGroup)
+
+public theorem mulL_idL_idL' : mulL idL idL = idL := by decide +kernel
+
+end CFSG.Quasithin

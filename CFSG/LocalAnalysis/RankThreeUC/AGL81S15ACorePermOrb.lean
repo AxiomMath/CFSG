@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -99,17 +100,6 @@ theorem pmb_card_aff_top_le [Finite X] {r : ℕ} [NeZero r] :
   calc Nat.card (pmbAff X r (⊤ : Subgroup G))
       ≤ Nat.card (orbitRel.Quotient G X → ZMod r) := Nat.card_le_card_of_injective F hF
     _ = r ^ Nat.card (orbitRel.Quotient G X) := by rw [Nat.card_fun, Nat.card_zmod]
-
-theorem pmb_mul_card_le_of_lt [Finite G] {r : ℕ} [Fact r.Prime] (hG : IsPGroup r G)
-    {K L : Subgroup G} (h : K < L) : r * Nat.card K ≤ Nat.card L := by
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (hG.to_subgroup K)
-  obtain ⟨c, hc⟩ := IsPGroup.iff_card.mp (hG.to_subgroup L)
-  have hr : 1 < r := (Fact.out : r.Prime).one_lt
-  have hlt : Nat.card K < Nat.card L := Subgroup.card_lt_of_lt h
-  rw [ha, hc] at hlt ⊢
-  have hac : a < c := (Nat.pow_lt_pow_iff_right hr).mp hlt
-  calc r * r ^ a = r ^ (a + 1) := by ring
-    _ ≤ r ^ c := Nat.pow_le_pow_right hr.le hac
 
 theorem pmb_card_aff_mul_card_le [Finite G] [Finite X] {r : ℕ} [Fact r.Prime]
     (hG : IsPGroup r G) (K : Subgroup G) :

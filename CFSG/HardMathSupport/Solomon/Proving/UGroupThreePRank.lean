@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Proving.UGroupCaseBKlein
 public import CFSG.HardMathSupport.Solomon.Proving.UGroupCentral
 public import CFSG.HardMathSupport.Solomon.Proving.UGroupCaseB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -121,18 +122,6 @@ theorem odd_of_involution_conj {f a : G} {N : ℕ} {k : ℤ} (ha1 : a ≠ 1) (ha
 theorem mem_omegaOne {A : Subgroup G} {hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a} {y : G} :
     y ∈ omegaOne A hAab ↔ y ∈ A ∧ y ^ 2 = 1 := Iff.rfl
 
-theorem mem_normalizer_of_conj {M : Subgroup G} {t : G}
-    (h1 : ∀ x ∈ M, t * x * t⁻¹ ∈ M) (h2 : ∀ x ∈ M, t⁻¹ * x * t⁻¹⁻¹ ∈ M) :
-    t ∈ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => h1 x hx
-  · intro hx
-    have h := h2 _ hx
-    have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
-    rwa [e] at h
-
 theorem klein_of_nonunique_involution [Finite G] {T A : Subgroup G} {z x : G} (hT : IsPGroup 2 T)
     (hAT : A ≤ T) (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hAn : ∀ t ∈ T, ∀ a ∈ A, t * a * t⁻¹ ∈ A)
@@ -155,7 +144,7 @@ theorem klein_of_nonunique_involution [Finite G] {T A : Subgroup G} {z x : G} (h
     (hmem _).2 ⟨hAn t ht y (hMA y hy), by
       rw [conj_pow, ((hmem y).1 hy).2, mul_one, mul_inv_cancel]⟩
   have hMn : T ≤ Subgroup.normalizer (M : Set G) := fun t ht =>
-    mem_normalizer_of_conj (fun y hy => hMnorm t ht y hy)
+    keyRR_mem_normalizer_of (fun y hy => hMnorm t ht y hy)
       (fun y hy => hMnorm t⁻¹ (T.inv_mem ht) y hy)
   have hMcard : 4 ≤ Nat.card M := by
     have hK := isPPlane_kleinOf (ha := hx2) (hb := hz2) (hab := hAab x hx z hz) hx1 hz1 hxz

@@ -11,16 +11,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem isComponent_subgroupOf_of_le {L K H : Subgroup G} (hLK : L ≤ K) (hKH : K ≤ H)
-    (h : IsComponent (L.subgroupOf H)) : IsComponent (L.subgroupOf K) := by
-  refine ⟨?_, ?_⟩
-  · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLK).symm
-      (CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hLK.trans hKH)) h.1)
-  · have := h.2.comap (Subgroup.inclusion hKH)
-    convert this using 1
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-
 theorem IsComponentIn.le {K H : Subgroup G} (h : IsComponentIn K H) : K ≤ H :=
   h.1
 
@@ -168,14 +158,53 @@ theorem conjugate_conjugate_of_orderOf_eq_two {K : Subgroup G} {x : G} (hx : ord
     refine ⟨_, ⟨g, hg, rfl⟩, ?_⟩
     rw [hthis g]
 
-theorem commutator_zpowers_eq_bot_of_le_centralizer {K : Subgroup G} {x : G}
-    (h : K ≤ centralizer ({x} : Set G)) : ⁅K, zpowers x⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.zpowers_eq_closure,
-    Subgroup.centralizer_closure]
-  exact h
-
 theorem WalterChain.trans {X Y Z : Subgroup G} (h₁ : WalterChain X Y) (h₂ : WalterChain Y Z) :
     WalterChain X Z :=
   Relation.ReflTransGen.trans h₁ h₂
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem isComponentIn_map_iff' {A M : Type} [Group A] [Group M] (f : A →* M)
+    (hf : Function.Injective f) {K H : Subgroup A} :
+    IsComponentIn (K.map f) (H.map f) ↔ IsComponentIn K H := by
+  constructor
+  · intro h
+    have hle : K ≤ H := (Subgroup.map_le_map_iff_of_injective hf).mp h.1
+    refine ⟨hle, ?_⟩
+    let e : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
+    have heq : (K.subgroupOf H).map e.toMonoidHom = (K.map f).subgroupOf (H.map f) := by
+      apply Subgroup.map_injective (Subgroup.subtype_injective (H.map f))
+      rw [Subgroup.map_map]
+      have hcomp : ((H.map f).subtype).comp e.toMonoidHom = f.comp H.subtype := by
+        ext m
+        rfl
+      rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hle,
+        Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (Subgroup.map_mono hle)]
+    have h' : IsComponent ((K.subgroupOf H).map e.toMonoidHom) := by
+      rw [heq]
+      exact h.2
+    have hc := CFSG.LocalCores.isComponent_map_mulEquiv e.symm h'
+    have heq' : ((K.map f).subgroupOf (H.map f)).map e.symm.toMonoidHom = K.subgroupOf H := by
+      rw [← heq, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv]
+    rw [heq] at hc
+    rw [heq'] at hc
+    exact hc
+  · intro h
+    refine ⟨Subgroup.map_mono h.1, ?_⟩
+    let e : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
+    have heq : (K.subgroupOf H).map e.toMonoidHom = (K.map f).subgroupOf (H.map f) := by
+      apply Subgroup.map_injective (Subgroup.subtype_injective (H.map f))
+      rw [Subgroup.map_map]
+      have hcomp : ((H.map f).subtype).comp e.toMonoidHom = f.comp H.subtype := by
+        ext m
+        rfl
+      rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le h.1,
+        Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (Subgroup.map_mono h.1)]
+    rw [← heq]
+    exact CFSG.LocalCores.isComponent_map_mulEquiv e h.2
 
 end CFSG.OddStandard.SmallF3.Omega

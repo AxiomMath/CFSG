@@ -33,7 +33,7 @@ theorem b_lemma113a_of_rest
           rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
           simp [Nat.factorial]
         rcases p91.2.2.2 hex with h5 | h7
-        · have := card_eq_of_hasL2Model_five h5
+        · have := Th2.L625.card_of_l2_five h5
           omega
         · obtain ⟨e7⟩ := h7
           have h2520 : Nat.card (kBar K) = 2520 := by

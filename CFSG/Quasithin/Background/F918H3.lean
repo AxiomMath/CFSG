@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918Q2
 public import CFSG.Quasithin.Background.F918P6
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.LieType.BorelTits
 section Restrict
 
 variable {W : Type} [CommGroup W]
-
-theorem le_stabSub_of_forall_mem {X : Subgroup (MulAut W)} {Y : Subgroup W}
-    (h : ∀ x ∈ X, ∀ w ∈ Y, x w ∈ Y) : X ≤ stabSub Y :=
-  CFSG.Quasithin.le_stabSub_of_forall_memQ2 h
-
-theorem mem_stabSub_commSub {X : Subgroup (MulAut W)} {Y : Subgroup W} {g : MulAut W}
-    (hgY : g ∈ stabSub Y) (hgX : g ∈ Subgroup.normalizer (X : Set (MulAut W))) :
-    g ∈ stabSub (commSub Y X) :=
-  CFSG.Quasithin.StabLat.mem_stabSub_commSub hgY hgX
 
 theorem exists_mem_of_mem_sup_of_le_centSub {X Y : Subgroup (MulAut W)} {U : Subgroup W}
     (hYX : Y ≤ Subgroup.normalizer (X : Set (MulAut W))) (hY : Y ≤ centSub U) :
@@ -69,13 +61,6 @@ section SylowCount
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem relIndex_sup_of_le_normalizer_aux {B A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hA
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hA
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hA).toEquiv.symm
-
 theorem isSylowTwoOf_sup_of_inf_le {Mp T S : Subgroup G} (hST : S ≤ T)
     (hTn : T ≤ Subgroup.normalizer (Mp : Set G)) (hinf : Mp ⊓ T ≤ S)
     (hT : IsSylowTwoOf T (Mp ⊔ T)) : IsSylowTwoOf S (Mp ⊔ S) := by
@@ -91,9 +76,9 @@ theorem isSylowTwoOf_sup_of_inf_le {Mp T S : Subgroup G} (hST : S ≤ T)
   have hne : Mp.relIndex S ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hc : S.relIndex T ≠ 0 := Subgroup.index_ne_zero_of_finite
   have e1 : Mp.relIndex (Mp ⊔ S) = Mp.relIndex S := by
-    rw [sup_comm]; exact relIndex_sup_of_le_normalizer_aux hSn
+    rw [sup_comm]; exact relIndex_sup_of_le_normalizer_ctl hSn
   have e2 : Mp.relIndex (Mp ⊔ T) = Mp.relIndex T := by
-    rw [sup_comm]; exact relIndex_sup_of_le_normalizer_aux hTn
+    rw [sup_comm]; exact relIndex_sup_of_le_normalizer_ctl hTn
   have e3 : Mp.relIndex T = Mp.relIndex S * S.relIndex T := by
     have h := Subgroup.relIndex_mul_relIndex (Mp ⊓ T) S T hinf hST
     have hA : (Mp ⊓ T).relIndex S = Mp.relIndex S := by
@@ -119,56 +104,12 @@ end SylowCount
 
 section SQTKStable
 
-theorem isQuotientOfSQTK_of_le_aux {G : Type*} [Group G] {M N : Subgroup G} (hNM : N ≤ M)
-    (hM : IsQuotientOfSQTKTC ↥M) : IsQuotientOfSQTKTC ↥N := by
-  obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := hM
-  let N' : Subgroup ↥M := N.subgroupOf M
-  refine ⟨↥(N'.comap φ), inferInstance, inferInstance, ?_, hK.subgroup _, ?_⟩
-  · intro p hp hp2
-    exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (N'.comap φ).subtype
-      (N'.comap φ).subtype_injective).trans (hSQT p hp hp2)
-  · refine ⟨(Subgroup.subgroupOfEquivOfLe hNM).toMonoidHom.comp (φ.subgroupComap N'), ?_⟩
-    exact (Subgroup.subgroupOfEquivOfLe hNM).surjective.comp
-      (MonoidHom.subgroupComap_surjective φ N' hφ)
-
-theorem isQuotientOfSQTK_range_aux {N : Type*} [Group N] {Γ : Type*} [Group Γ] (ρ : N →* Γ)
-    (hN : IsQuotientOfSQTKTC N) : IsQuotientOfSQTKTC ↥ρ.range := by
-  obtain ⟨S, _, _, h1, h2, φ, hφ⟩ := hN
-  exact ⟨S, inferInstance, inferInstance, h1, h2, ρ.rangeRestrict.comp φ,
-    ρ.rangeRestrict_surjective.comp hφ⟩
-
-theorem isQuotientOfSQTK_autSub_aux {W : Type} [CommGroup W] {X M : Subgroup (MulAut W)}
-    {U : Subgroup W} (hXM : X ≤ M) (hM : IsQuotientOfSQTKTC ↥M) :
-    IsQuotientOfSQTKTC ↥(autSub X U) := by
-  have hN : IsQuotientOfSQTKTC ↥(X ⊓ stabSub U) :=
-    isQuotientOfSQTK_of_le_aux (inf_le_left.trans hXM) hM
-  have h := isQuotientOfSQTK_range_aux ((resHom U).comp (Subgroup.inclusion
-    (inf_le_right : X ⊓ stabSub U ≤ stabSub U))) hN
-  have e : autSub X U = ((resHom U).comp (Subgroup.inclusion
-      (inf_le_right : X ⊓ stabSub U ≤ stabSub U))).range := by
-    ext φ
-    constructor
-    · intro hφ
-      obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hφ
-      exact ⟨⟨(g : MulAut W), hg, g.2⟩, rfl⟩
-    · rintro ⟨g, rfl⟩
-      exact mem_autSub.mpr ⟨⟨(g : MulAut W), g.2.2⟩, g.2.1, rfl⟩
-  rw [e]
-  exact h
-
 end SQTKStable
 
 section D36Facts
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
-
-omit [Finite W] in
-private theorem d36r_conj_conj (s t : MulAut W) (L : Subgroup (MulAut W)) :
-    conjAutSub s (conjAutSub t L) = conjAutSub (s * t) L := by
-  unfold conjAutSub
-  rw [Subgroup.map_map]
-  congr 1
 
 private theorem d36r_l38 (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     A38Types ↥L ∧ (∀ x ∈ L, ∀ y ∈ conjAutSub t L, x * y = y * x) ∧
@@ -182,44 +123,14 @@ private theorem d36r_TM (n : D36Norm M Mp T L V t) : T ≤ M := n.std.hyp.sylow.
 
 private theorem d36r_LM (n : D36Norm M Mp T L V t) : L ≤ M := le_of_mem_cComp n.std.hyp.comp
 
-private theorem d36r_L_le_Mp (n : D36Norm M Mp T L V t) : L ≤ Mp := by
-  rw [n.Mp_eq]; exact le_sup_left
-
-private theorem d36r_Mp_le_M (n : D36Norm M Mp T L V t) : Mp ≤ M := by
-  rw [n.std.hyp.Mp_eq]
-  exact conjClosure_le fun s hs z hz =>
-    M.mul_mem (M.mul_mem (d36r_TM n hs) (d36r_LM n hz)) (M.inv_mem (d36r_TM n hs))
-
-private theorem d36r_T_le_normalizer (n : D36Norm M Mp T L V t) :
-    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [n.std.hyp.Mp_eq]; exact le_normalizer_conjClosure L T
-
 private theorem d36r_Lt_le_normalizer (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     conjAutSub t L ≤ Subgroup.normalizer (L : Set (MulAut W)) := fun y hy =>
   Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh =>
     (d36r_l38 hL38 n).2.1 h hh y hy)
 
-private theorem d36r_Mp_le_normalizer (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
-    Mp ≤ Subgroup.normalizer (L : Set (MulAut W)) := by
-  rw [n.Mp_eq]
-  exact sup_le Subgroup.le_normalizer (d36r_Lt_le_normalizer hL38 n)
-
 private theorem d36r_stab_V (n : D36Norm M Mp T L V t) : Mp ≤ stabSub V := by
   have hinv := n.std.hyp.irr.2.1
-  exact le_stabSub_of_forall_mem fun x hx w hw => hinv ⟨x, hx⟩ w hw
-
-private theorem d36r_stab_orbSup (n : D36Norm M Mp T L V t) : Mp ≤ stabSub (orbSup T V) := by
-  refine le_stabSub_of_forall_mem fun x hx w hw => ?_
-  have key : orbSup T V ≤ (orbSup T V).comap x.toMonoidHom := by
-    refine orbSup_le fun s hs => ?_
-    rintro _ ⟨v, hv, rfl⟩
-    show x (s v) ∈ orbSup T V
-    have hx' : s⁻¹ * x * s ∈ Mp :=
-      (Subgroup.mem_normalizer_iff''.mp (d36r_T_le_normalizer n hs) x).mp hx
-    have h1 : x (s v) = s ((s⁻¹ * x * s) v) := by simp [MulAut.mul_apply]
-    rw [h1]
-    exact map_le_orbSup hs ⟨_, (d36r_stab_V n hx' v).2 hv, rfl⟩
-  exact key hw
+  exact RonanD34.leStab_of_inv fun x hx w hw => hinv ⟨x, hx⟩ w hw
 
 private theorem d36r_nontriv (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     ∃ l ∈ L, ∃ v ∈ V, l v ≠ v := by
@@ -256,14 +167,10 @@ private theorem d36r_S_normalizer_Lt (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   · rw [← d36r_conj_conj] at h
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
 
-private theorem d36r_L_le_stabU (n : D36Norm M Mp T L V t) :
-    L ≤ stabSub (commSub (orbSup T V) L) := fun _ hg =>
-  mem_stabSub_commSub (d36r_stab_orbSup n (d36r_L_le_Mp n hg)) (Subgroup.le_normalizer hg)
-
 omit [Finite W] in
 private theorem d36r_S_le_stabU :
     T ⊓ Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commSub (orbSup T V) L) :=
-  fun _ hg => mem_stabSub_commSub (le_stabSub_orbSup T V hg.1) hg.2
+  fun _ hg => d321h_stab_commSub (le_stabSub_orbSup T V hg.1) hg.2
 
 private theorem d36r_Lt_le_centU (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     conjAutSub t L ≤ centSub (commSub (orbSup T V) L) := by
@@ -282,7 +189,7 @@ private theorem d36r_Lt_le_centU (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
 private theorem d36r_Mp_le_stabU (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     Mp ≤ stabSub (commSub (orbSup T V) L) := by
   rw [n.Mp_eq]
-  exact sup_le (d36r_L_le_stabU n) ((d36r_Lt_le_centU hL38 n).trans (centSub_le_stabSub _))
+  exact sup_le (L_le_stabUM6 n) ((d36r_Lt_le_centU hL38 n).trans (centSub_le_stabSub _))
 
 private theorem d36r_K1 (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     ∀ a ∈ Mp, ∃ l ∈ L, ∀ u ∈ commSub (orbSup T V) L, a u = l u := by
@@ -400,20 +307,6 @@ theorem autSub_ne_bot_of_exists {L : Subgroup (MulAut W)} {V U : Subgroup W} (hL
   have h1 : resHom U ⟨l, hLs hl⟩ = 1 := h0
   exact congrArg (fun f : MulAut ↥U => ((f ⟨v, hVU hv⟩ : ↥U) : W)) h1
 
-
-theorem isQuasisimple_map_subgroupOf_of_ne_bot {G Γ : Type*} [Group G] [Group Γ] {L X : Subgroup G}
-    (hLX : L ≤ X) (hL : CFSG.IsQuasisimple ↥L) (φ : ↥X →* Γ)
-    (hne : (L.subgroupOf X).map φ ≠ ⊥) : CFSG.IsQuasisimple ↥((L.subgroupOf X).map φ) := by
-  let ψ : ↥L →* ↥((L.subgroupOf X).map φ) :=
-    (φ.comp (Subgroup.inclusion hLX)).codRestrict _
-      (fun l => ⟨⟨(l : G), hLX l.2⟩, Subgroup.mem_subgroupOf.mpr l.2, rfl⟩)
-  have hsurj : Function.Surjective ψ := by
-    intro y
-    obtain ⟨x, hx, hxy⟩ := y.2
-    exact ⟨⟨(x : G), Subgroup.mem_subgroupOf.mp hx⟩, Subtype.ext hxy⟩
-  obtain ⟨y, hy⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
-  obtain ⟨l, rfl⟩ := hsurj y
-  exact CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hL hsurj ⟨l, hy⟩
 
 theorem d3Std_restrict (hD : D3Std M Mp T L V)
     (hST : S ≤ T) (hSL : S ≤ Subgroup.normalizer (L : Set (MulAut W)))
@@ -539,7 +432,7 @@ private theorem d36r_autSub_sup (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   · intro φ hφ
     obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hφ
     have hg' : (g : MulAut W) ∈ ((Mp ⊔ T : Subgroup (MulAut W)) : Set (MulAut W)) := hg
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (d36r_T_le_normalizer n)] at hg'
+    rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T (T_le_normalizer_MpQ2 n)] at hg'
     obtain ⟨m, hm, s', hs', hms⟩ := hg'
     have hmstab : m ∈ stabSub (commSub (orbSup T V) L) := d36r_Mp_le_stabU hL38 n hm
     have hs'stab : s' ∈ stabSub (commSub (orbSup T V) L) := by
@@ -550,7 +443,7 @@ private theorem d36r_autSub_sup (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     have hs'S : s' ∈ T ⊓ Subgroup.normalizer (L : Set (MulAut W)) :=
       ⟨hs', d36r_T_inf_stab_le hL38 n s' hs' hs'stab⟩
     obtain ⟨l, hl, hml⟩ := d36r_K1 hL38 n m hm
-    have hlstab : l ∈ stabSub (commSub (orbSup T V) L) := d36r_L_le_stabU n hl
+    have hlstab : l ∈ stabSub (commSub (orbSup T V) L) := L_le_stabUM6 n hl
     have e1 : resHom (commSub (orbSup T V) L) g =
         resHom (commSub (orbSup T V) L) ⟨l, hlstab⟩ *
           resHom (commSub (orbSup T V) L) ⟨s', hs'stab⟩ := by
@@ -562,7 +455,7 @@ private theorem d36r_autSub_sup (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     rw [e1]
     exact Subgroup.mul_mem_sup (mem_autSub.mpr ⟨⟨l, hlstab⟩, hl, rfl⟩)
       (mem_autSub.mpr ⟨⟨s', hs'stab⟩, hs'S, rfl⟩)
-  · exact sup_le (autSub_mono (d36r_L_le_Mp n |>.trans le_sup_left) _)
+  · exact sup_le (autSub_mono (d36_L_le_Mp n |>.trans le_sup_left) _)
       (autSub_mono (inf_le_left.trans le_sup_right) _)
 
 theorem d36_restrict (hL38 : D3L38) (n : D36Norm M Mp T L V t)
@@ -573,17 +466,17 @@ theorem d36_restrict (hL38 : D3L38) (n : D36Norm M Mp T L V t)
       (autSub L (commSub (orbSup T V) L)) (V.subgroupOf (commSub (orbSup T V) L)) := by
   have hSyl : IsSylowTwoOf (T ⊓ Subgroup.normalizer (L : Set (MulAut W)))
       (Mp ⊔ T ⊓ Subgroup.normalizer (L : Set (MulAut W))) :=
-    isSylowTwoOf_sup_of_inf_le inf_le_left (d36r_T_le_normalizer n)
-      (fun g hg => ⟨hg.2, d36r_Mp_le_normalizer hL38 n hg.1⟩)
+    isSylowTwoOf_sup_of_inf_le inf_le_left (T_le_normalizer_MpQ2 n)
+      (fun g hg => ⟨hg.2, Mp_le_normalizerQ2 hL38 n hg.1⟩)
       (isSylowTwoOf_mono_right n.std.hyp.sylow le_sup_right
-        (sup_le (d36r_Mp_le_M n) (d36r_TM n)))
+        (sup_le (Mp_le_MM6 n) (d36r_TM n)))
   have : IsSimpleGroup ↥L :=
     CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types (d36r_l38 hL38 n).1
   have hO2 : pCoreOf 2 (autSub L (commSub (orbSup T V) L)) = ⊥ :=
-    pCoreOf_autSub_eq_bot_of_isSimple (d36r_L_le_stabU n) (not_isSolvable_of_mem_cComp n.std.hyp.comp)
-      (autSub_ne_bot_of_exists (d36r_L_le_stabU n) (d36_V_le_U hL38 n) (d36r_nontriv hL38 n))
-  exact d3Std_restrict n.std inf_le_left inf_le_right (d36r_Mp_le_normalizer hL38 n) hSyl
-    (d36r_L_le_stabU n) d36r_S_le_stabU (d36r_Mp_le_stabU hL38 n) (d36r_K1 hL38 n)
+    pCoreOf_autSub_eq_bot_of_isSimple (L_le_stabUM6 n) (not_isSolvable_of_mem_cComp n.std.hyp.comp)
+      (autSub_ne_bot_of_exists (L_le_stabUM6 n) (d36_V_le_U hL38 n) (d36r_nontriv hL38 n))
+  exact d3Std_restrict n.std inf_le_left inf_le_right (Mp_le_normalizerQ2 hL38 n) hSyl
+    (L_le_stabUM6 n) d36r_S_le_stabU (d36r_Mp_le_stabU hL38 n) (d36r_K1 hL38 n)
     (d36_V_le_U hL38 n) (d36_U_eq hL38 n).le (d36r_nontriv hL38 n) hO2
     (by rw [← d36r_autSub_sup hL38 n]; exact hq)
 
@@ -611,7 +504,7 @@ theorem d36_restrict_aux (hL38 : D3L38) (n : D36Norm M Mp T L V t)
       rw [Subgroup.mem_subgroupOf, mem_centSub] at hk ⊢
       intro v hv
       have hgv : (g : MulAut W)⁻¹ v ∈ V :=
-        (d36r_stab_V n (d36r_L_le_Mp n ((L.inv_mem g.2) : (g : MulAut W)⁻¹ ∈ L)) v).2 hv
+        (d36r_stab_V n (d36_L_le_Mp n ((L.inv_mem g.2) : (g : MulAut W)⁻¹ ∈ L)) v).2 hv
       have h1 := hk _ hgv
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.mul_apply]
       rw [h1]

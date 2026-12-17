@@ -264,7 +264,7 @@ theorem G2_torusPair_inj
       torusElt G2.tag K g2I0 s' * torusElt G2.tag K g2I1 t') : s = s' ∧ t = t' := by
   have hv : ∀ {α : Fin G2.tag.rank → ℤ} (hα : IsRoot G2.tag α), rootVec G2.tag K α ≠ 0 :=
     fun hα => by
-      rw [rootVec_eq_single_of_isRoot hα]
+      rw [Chevalley.rootVec_eq_basisVec_of_isRoot hα]
       exact Finsupp.single_ne_zero.2 one_ne_zero
   have h23 := congrArg (fun g : ModGL G2.tag K =>
     (g : Module.End K (RootModule G2.tag K)) (rootVec G2.tag K g2Root23)) h
@@ -388,3 +388,14 @@ theorem ree_normal_positive_generation
 end ReeTag
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExcHypII
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+end CFSG.ComponentClassification.RankTwoExcHypII

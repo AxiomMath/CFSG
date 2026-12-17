@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.KC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Census
 public import CFSG.Sporadic.FischerOddCore.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,14 +25,14 @@ theorem orderOf_fiJP_a : orderOf (fiJP CFSG.Sporadic.Fi22.a) = 2 := by
 theorem card_centralizer_fiJP_a :
     Nat.card (Subgroup.centralizer ({fiJP CFSG.Sporadic.Fi22.a} : Set fi22P)) =
       18393661440 := by
-  rw [card_centralizer_mulEquiv, ← CFSG.Sporadic.Fi22.card_Ca]
+  rw [card_centralizer_equiv, ← CFSG.Sporadic.Fi22.card_Ca]
 
 
 theorem isConj_fi22OuterZP_fiJP_a : IsConj fi22OuterZP (fiJP CFSG.Sporadic.Fi22.a) := by
   rcases fi22P_involution_isConj (fiJP CFSG.Sporadic.Fi22.a) orderOf_fiJP_a with h | ⟨i, hi⟩
   · exact h
   · exfalso
-    have hc := card_centralizer_of_isConj hi
+    have hc := fi_card_centralizer_of_isConj hi
     rw [card_centralizer_fiJP_a] at hc
     fin_cases i
     · have := card_centralizer_x₁

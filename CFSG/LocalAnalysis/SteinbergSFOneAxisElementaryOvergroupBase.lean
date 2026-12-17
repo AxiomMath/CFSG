@@ -1,6 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisInvariantComplement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,49 +28,13 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_mul_card_inf {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G)) :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) = Nat.card A * Nat.card N := by
-  have := normal_subgroupOf_of_le_normalizer hAN
-  have := normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup G) := by
-    rw [← card_map_of_injective A.subtype_injective, subgroupOf_map_subtype, inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-theorem coe_sup_eq_mul_of_swap {H K : Subgroup G}
-    (hsw : ∀ k ∈ K, ∀ h ∈ H, ∃ h' ∈ H, ∃ k' ∈ K, k * h = h' * k') :
-    ((H ⊔ K : Subgroup G) : Set G) = (H : Set G) * (K : Set G) := by
-  let S : Subgroup G :=
-    { carrier := (H : Set G) * (K : Set G)
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        obtain ⟨h', hh', k', hk', e⟩ := hsw k₁ hk₁ h₂ hh₂
-        refine ⟨h₁ * h', mul_mem hh₁ hh', k' * k₂, mul_mem hk' hk₂, ?_⟩
-        calc h₁ * h' * (k' * k₂) = h₁ * (h' * k') * k₂ := by group
-          _ = h₁ * k₁ * (h₂ * k₂) := by rw [← e]; group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        obtain ⟨h', hh', k', hk', e⟩ := hsw k⁻¹ (inv_mem hk) h⁻¹ (inv_mem hh)
-        exact ⟨h', hh', k', hk', by rw [mul_inv_rev, e]⟩ }
-  have hS : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, one_mem _, mul_one h⟩)
-    fun k hk => ⟨1, one_mem _, k, hk, one_mul k⟩
-  refine Set.Subset.antisymm (fun x hx => hS hx) ?_
-  rintro _ ⟨h, hh, k, hk, rfl⟩
-  exact mul_mem (mem_sup_left hh) (mem_sup_right hk)
-
 theorem mem_or_mul_mem {N : Subgroup G} {t : G} (htt : t * t = 1)
     (htN : t ∈ normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ zpowers t) :
     x ∈ N ∨ t * x ∈ N := by
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left _ _ (zpowers_le.mpr htN)] at hx
   obtain ⟨y, hy, c, hc, rfl⟩ := hx
   obtain ⟨j, rfl⟩ := hc
-  rcases zpow_eq_one_or_eq htt j with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt j with h1 | h1
   · left
     simp only at h1 ⊢
     rw [h1, mul_one]
@@ -75,7 +49,7 @@ theorem inf_zpowers_eq_bot {N : Subgroup G} {t : G} (htt : t * t = 1) (htN : t �
   rw [eq_bot_iff]
   rintro x ⟨hxN, hxt⟩
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hxt
-  rcases zpow_eq_one_or_eq htt j with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt j with h | h
   · rw [h]
     exact one_mem _
   · rw [h] at hxN
@@ -87,7 +61,7 @@ theorem card_sup_zpowers [Finite G] {N : Subgroup G} {t : G} (htt : t * t = 1)
       N.relIndex (N ⊔ zpowers t) = 2 := by
   have ht1 : t ≠ 1 := fun h => htN' (h ▸ one_mem N)
   have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two, htt]) ht1
-  have h1 := card_sup_mul_card_inf (zpowers_le.mpr htN)
+  have h1 := card_sup_mul_card_inf_of_normalizes (zpowers_le.mpr htN)
   rw [inf_comm, inf_zpowers_eq_bot htt htN', card_bot, mul_one, Nat.card_zpowers, hord,
     sup_comm] at h1
   refine ⟨h1, ?_⟩
@@ -103,19 +77,6 @@ theorem card_le_two_mul {N D X : Subgroup G} (hN : N.relIndex D = 2) (hXD : X �
   rw [hN] at h2
   calc Nat.card X = N.relIndex X * Nat.card (N ⊓ X : Subgroup G) := h1.symm
     _ ≤ 2 * Nat.card (N ⊓ X : Subgroup G) := Nat.mul_le_mul_right _ h2
-
-theorem mem_map_conj_inv_iff {M : Subgroup G} {g x : G} :
-    x ∈ M.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ M := by
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    rwa [show g * (g⁻¹ * m * g) * g⁻¹ = m by group]
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem card_map_conj (M : Subgroup G) (g : G) :
-    Nat.card (M.map (MulAut.conj g).toMonoidHom) = Nat.card M :=
-  card_map_of_injective (MulAut.conj g).injective
 
 variable [Finite G]
 
@@ -208,17 +169,12 @@ theorem weylElt₁_mul_self : weylElt₁ K * weylElt₁ K = 1 := antiSp_ext weyl
 
 theorem weylElt₂_mul_self : weylElt₂ K * weylElt₂ K = 1 := antiSp_ext weylMat₂_mul_self
 
-theorem diagMat_eq (r s : K) :
-    diagMat r s = !![r⁻¹, 0, 0, 0; 0, s⁻¹, 0, 0; 0, 0, s, 0; 0, 0, 0, r] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [diagMat]
-
 theorem weylElt₁_conj_axisTorus {δ : antiSp K} (hδ : δ ∈ FullCenterTorus.axisTorus K Axis.one) :
     weylElt₁ K * δ * weylElt₁ K ∈ FullCenterTorus.axisTorus K Axis.one := by
   obtain ⟨r, hr, hδm⟩ := hδ
   refine ⟨r⁻¹, inv_ne_zero hr, ?_⟩
   change weylMat₁ K * glMat (δ : GL (Fin 4) K) * weylMat₁ K = diagMat r⁻¹ r⁻¹⁻¹
-  rw [hδm, inv_inv, diagMat_eq, diagMat_eq]
+  rw [hδm, inv_inv, FullCenterWeyl.diagMat_eq, FullCenterWeyl.diagMat_eq]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [weylMat₁, Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -255,7 +211,7 @@ theorem u_inv (a b c d : K) : (𝐮[a, b, c, d])⁻¹ = 𝐮[a, b + a * d, c, d]
   rw [← coe_inv, ← map_inv, uElt_inv]
 
 theorem u_zero : 𝐮[(0 : K), 0, 0, 0] = 1 := by
-  rw [uElt_zero_eq_one, map_one, OneMemClass.coe_one]
+  rw [EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one, OneMemClass.coe_one]
 
 theorem u_inj {a b c d A B C D : K} (h : 𝐮[a, b, c, d] = 𝐮[A, B, C, D]) :
     a = A ∧ b = B ∧ c = C ∧ d = D :=
@@ -467,12 +423,12 @@ theorem comm_M (h : OvHyp L K n φ TG t M) {x y : G} (hx : x ∈ M) (hy : y ∈ 
 
 theorem comm_A₁ (h : OvHyp L K n φ TG t M) {x a : G} (hx : x ∈ 𝐃₁) (ha : a ∈ 𝐀₁) :
     x * a = a * x :=
-  (mem_center_map_iff.mp ((center_D₁ h.heis).ge ha)).2 x hx
+  (Quasithin.SteinbergBQ.mem_map_center_subtype.mp ((center_D₁ h.heis).ge ha)).2 x hx
 
 theorem coe_M₁ (h : OvHyp L K n φ TG t M) :
     ((𝐌₁ : Subgroup G) : Set G) = (M : Set G) * (𝐀₁ : Set G) :=
   coe_mul_of_right_le_normalizer_left M 𝐀₁
-    (le_normalizer_of_commute fun _ ha _ hm => (h.comm_A₁ (h.M_le_D₁ hm) ha).symm)
+    (shift_le_normalizer_of_comm fun _ ha _ hm => (h.comm_A₁ (h.M_le_D₁ hm) ha).symm)
 
 omit [Finite G] [Finite K] in
 theorem M₁_le_D₁ (h : OvHyp L K n φ TG t M) : 𝐌₁ ≤ 𝐃₁ := sup_le h.M_le_D₁ (A₁_le_D₁ h.heis)
@@ -494,8 +450,8 @@ theorem comm_M₁ (h : OvHyp L K n φ TG t M) {x y : G} (hx : x ∈ 𝐌₁) (hy
     _ = m' * a' * (m * a) := by group
 
 theorem card_M₁ (h : OvHyp L K n φ TG t M) : Nat.card 𝐌₁ = (2 ^ n) ^ 4 := by
-  have h1 := card_sup_mul_card_inf (A := M) (N := 𝐀₁)
-    (le_normalizer_of_commute fun _ hm _ ha => h.comm_A₁ (h.M_le_D₁ hm) ha)
+  have h1 := card_sup_mul_card_inf_of_normalizes (H := M) (N := 𝐀₁)
+    (shift_le_normalizer_of_comm fun _ hm _ ha => h.comm_A₁ (h.M_le_D₁ hm) ha)
   rw [h.inf_eq_Z (pull_le φ _) ZP_le_A₁, h.card_M, card_pull φ (rootA K Axis.one),
     FullCenter.card_rootA, card_pull φ (antiUnipotentCenter K), (card_radicals (K := K)).2.2.2,
     h.two.card_K] at h1
@@ -517,10 +473,10 @@ theorem t_not_mem_sup (h : OvHyp L K n φ TG t M) {W : Subgroup G} (hWL : W ≤ 
 
 theorem t_not_mem_M₁ (h : OvHyp L K n φ TG t M) : t ∉ 𝐌₁ :=
   h.t_not_mem_sup (pull_le φ _)
-    (le_normalizer_of_commute fun _ ha _ hm => (h.comm_A₁ (h.M_le_D₁ hm) ha).symm)
+    (shift_le_normalizer_of_comm fun _ ha _ hm => (h.comm_A₁ (h.M_le_D₁ hm) ha).symm)
 
 theorem t_mem_N_M₁ (h : OvHyp L K n φ TG t M) : t ∈ normalizer (𝐌₁ : Set G) :=
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun y hy => (mem_normalizer_iff.mp h.t_mem_N y).mp hy)
     (fun a ha => by rw [h.two.comm (pull_le φ _ ha), mul_inv_cancel_right]; exact ha) hx
 
@@ -530,7 +486,7 @@ theorem M₁_sup_t (h : OvHyp L K n φ TG t M) : 𝐌₁ ⊔ zpowers t = 𝐃₁
   rw [← h.comp.sup_t] at had
   rw [show d = a * (a⁻¹ * d) by group]
   have hle : M ⊔ zpowers t ≤ 𝐌₁ ⊔ zpowers t := sup_le_sup_right le_sup_left _
-  exact mul_mem (mem_sup_left (mem_sup_right ha)) (hle had)
+  exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right ha)) (hle had)
 
 theorem card_D₁ (h : OvHyp L K n φ TG t M) :
     Nat.card 𝐃₁ = 2 * (2 ^ n) ^ 4 ∧ 𝐌₁.relIndex 𝐃₁ = 2 := by
@@ -546,7 +502,7 @@ theorem M₁_inf_B₁ (h : OvHyp L K n φ TG t M) : 𝐌₁ ⊓ 𝐁₁ = 𝐀�
   · exfalso
     apply h.t_not_mem_M₁
     rw [show t = (t * x) * x⁻¹ by group]
-    exact mul_mem (mem_sup_right h1) (inv_mem hx.1)
+    exact mul_mem (Subgroup.mem_sup_right h1) (inv_mem hx.1)
 
 theorem mem_A₁_of_comm (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐌₁)
     (hxt : x * t = t * x) : x ∈ 𝐀₁ :=
@@ -616,12 +572,12 @@ theorem normalizer_D₁_le (h : OvHyp L K n φ TG t M) :
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, h.comm_M₁ hx hy]
   have hYM := h.eq_M₁ hYD hYc (by rw [card_map_conj, h.card_M₁])
-  exact mem_normalizer_of_conj_le fun x hx => hYM ▸ ⟨x, hx, rfl⟩
+  exact mem_normalizer_of_forall fun x hx => hYM ▸ ⟨x, hx, rfl⟩
 
 omit [Finite K] in
 theorem w₁_mem_N₁ (h : OvHyp L K n φ TG t M) : 𝐰₁ ∈ 𝐍₁ := by
   rw [h.two.mem_normalizer_zpowers_sup_iff (h.two.L_le (w₁_mem (φ := φ))) (pull_le φ _)]
-  refine mem_normalizer_of_conj_le fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   obtain ⟨b, c, d, rfl⟩ := exists_u_eq_of_A₁ ha
   rw [w₁_conj]
   exact u_mem_A₁_iff.mpr rfl
@@ -673,7 +629,7 @@ theorem M₁_inf_Ja (h : OvHyp L K n φ TG t M) : 𝐌₁ ⊓ centralizer (𝐉�
 theorem w₁_conj_H (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐇) : 𝐰₁ * x * 𝐰₁⁻¹ ∈ 𝐇 := by
   rw [← h.M₁_inf_Ja]
   obtain ⟨hxM, hxc⟩ := mem_inf.mp hx
-  refine ⟨(mem_normalizer_iff.mp h.w₁_mem_N_M₁ x).mp (mem_sup_left hxM),
+  refine ⟨(mem_normalizer_iff.mp h.w₁_mem_N_M₁ x).mp (Subgroup.mem_sup_left hxM),
     mem_centralizer_iff.mpr fun j hj => ?_⟩
   have hj' : 𝐰₁⁻¹ * j * 𝐰₁ ∈ 𝐉ₐ := by
     have := w₁_conj_Ja (φ := φ) hj
@@ -689,7 +645,7 @@ theorem M_inf_Mw₁ (h : OvHyp L K n φ TG t M) :
   apply le_antisymm
   · intro x hx
     obtain ⟨hxM, hxw⟩ := mem_inf.mp hx
-    rw [mem_map_conj_inv_iff] at hxw
+    rw [mem_conjMap] at hxw
     rw [← SetLike.mem_coe, ← h.comp.H_mul_U₂ h.heis] at hxM
     obtain ⟨y, hy, u, hu, rfl⟩ := hxM
     obtain ⟨c, rfl⟩ := exists_u_eq_of_U₂ hu
@@ -708,22 +664,22 @@ theorem M_inf_Mw₁ (h : OvHyp L K n φ TG t M) :
     rw [u_zero, mul_one]
     exact hy
   · intro x hx
-    exact ⟨(mem_inf.mp hx).1, mem_map_conj_inv_iff.mpr (mem_inf.mp (h.w₁_conj_H hx)).1⟩
+    exact ⟨(mem_inf.mp hx).1, mem_conjMap.mpr (mem_inf.mp (h.w₁_conj_H hx)).1⟩
 
 theorem mul_Mw₁ (h : OvHyp L K n φ TG t M) :
     (M : Set G) * (M.map (MulAut.conj 𝐰₁⁻¹).toMonoidHom : Set G) = 𝐌₁ := by
   ext x
   constructor
   · rintro ⟨m, hm, y, hy, rfl⟩
-    rw [SetLike.mem_coe, mem_map_conj_inv_iff] at hy
-    exact mul_mem (mem_sup_left hm) ((mem_normalizer_iff.mp h.w₁_mem_N_M₁ y).mpr (mem_sup_left hy))
+    rw [SetLike.mem_coe, mem_conjMap] at hy
+    exact mul_mem (Subgroup.mem_sup_left hm) ((mem_normalizer_iff.mp h.w₁_mem_N_M₁ y).mpr (Subgroup.mem_sup_left hy))
   · intro hx
     rw [h.coe_M₁] at hx
     obtain ⟨m, hm, a, ha, rfl⟩ := hx
     obtain ⟨b, c, d, rfl⟩ := exists_u_eq_of_A₁ ha
     refine ⟨m * 𝐮[0, b, c, 0], mul_mem hm (h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)),
       𝐮[0, 0, 0, d], ?_, ?_⟩
-    · rw [SetLike.mem_coe, mem_map_conj_inv_iff, w₁_conj]
+    · rw [SetLike.mem_coe, mem_conjMap, w₁_conj]
       exact h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)
     · have e : uElt (0 : K) b c 0 * uElt 0 0 0 d = uElt 0 b c d := by
         rw [uElt_mul]
@@ -738,7 +694,7 @@ theorem sup_Mw₁ (h : OvHyp L K n φ TG t M) :
     exact ⟨1, one_mem _, y, hy, one_mul y⟩
   · rw [← SetLike.mem_coe, ← h.mul_Mw₁] at hx
     obtain ⟨m, hm, y, hy, rfl⟩ := hx
-    exact mul_mem (mem_sup_left hm) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hy)
 
 section Second
 
@@ -753,7 +709,7 @@ local notation "𝐌₂" => (M ⊔ M.map (MulAut.conj ((φ.symm (weylElt₂ K) :
 omit [Finite K] in
 theorem w₂_mem_N₂ (h : OvHyp L K n φ TG t M) : 𝐰₂ ∈ 𝐍₂ := by
   rw [h.two.mem_normalizer_zpowers_sup_iff (h.two.L_le (w₂_mem (φ := φ))) (pull_le φ _)]
-  refine mem_normalizer_of_conj_le fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   obtain ⟨a, b, c, rfl⟩ := exists_u_eq_of_A₂ ha
   rw [w₂_conj]
   exact u_mem_A₂_iff.mpr rfl
@@ -789,8 +745,8 @@ theorem hAct_w₂ (h : OvHyp L K n φ TG t M) {g : G} {x y : K} (hg : HAct φ t 
 theorem hAct_of_mem_M (h : OvHyp L K n φ TG t M) {m : G} (hm : m ∈ M) :
     ∃ y : K, HAct φ t m 0 y 0 := by
   obtain ⟨x, y, hxy⟩ := hAct_of_mem_D h.heis.sec (h.M_le_D₂ hm)
-  obtain rfl : x = 0 := (h.heis.mem_R_iff (mem_sup_right (h.M_le_D₂ hm)) hxy).mp
-    (mem_sup_right (h.M_le_D₁ hm))
+  obtain rfl : x = 0 := (h.heis.mem_R_iff (Subgroup.mem_sup_right (h.M_le_D₂ hm)) hxy).mp
+    (Subgroup.mem_sup_right (h.M_le_D₁ hm))
   exact ⟨y, hxy⟩
 
 theorem exists_M_hAct (h : OvHyp L K n φ TG t M) (y : K) : ∃ m ∈ M, HAct φ t m 0 y 0 := by
@@ -809,11 +765,11 @@ theorem exists_M_hAct (h : OvHyp L K n φ TG t M) (y : K) : ∃ m ∈ M, HAct φ
 omit [Finite K] in
 theorem Mw₂_le_D₂ (h : OvHyp L K n φ TG t M) : 𝐌ʷ₂ ≤ 𝐃₂ := fun y hy =>
   (mem_normalizer_iff.mp (le_normalizer_pCore_map h.w₂_mem_N₂) y).mpr
-    (h.M_le_D₂ (mem_map_conj_inv_iff.mp hy))
+    (h.M_le_D₂ (mem_conjMap.mp hy))
 
 theorem hAct_of_mem_Mw₂ (h : OvHyp L K n φ TG t M) {x : G} (hx : x ∈ 𝐌ʷ₂) :
     ∃ y : K, HAct φ t x y 0 0 := by
-  obtain ⟨y, hy⟩ := h.hAct_of_mem_M (mem_map_conj_inv_iff.mp hx)
+  obtain ⟨y, hy⟩ := h.hAct_of_mem_M (mem_conjMap.mp hx)
   have := h.hAct_w₂ hy
   rw [show 𝐰₂ * (𝐰₂ * x * 𝐰₂⁻¹) * 𝐰₂⁻¹ = 𝐰₂⁻¹⁻¹ * (𝐰₂ * x * 𝐰₂⁻¹) * 𝐰₂⁻¹ by rw [inv_inv],
     show 𝐰₂⁻¹⁻¹ * (𝐰₂ * x * 𝐰₂⁻¹) * 𝐰₂⁻¹ = (𝐰₂⁻¹ * 𝐰₂) * x * (𝐰₂⁻¹ * 𝐰₂) by
@@ -830,7 +786,7 @@ theorem M_inf_Mw₂ (h : OvHyp L K n φ TG t M) : M ⊓ 𝐌ʷ₂ = 𝐔₂ := b
     obtain ⟨-, rfl, -⟩ := HAct.unique h.two hy hy'
     have hxB : x ∈ 𝐁₂ := mem_B₂_of_hAct h.heis (SecondHyp.D_le_N (h.M_le_D₂ hxM)) hy
     have hxZ := h.mem_Z_of_comm hxM (mem_centralizer_singleton_iff.mp (h.heis.sec.B_le_C hxB))
-    have hmM : 𝐰₂ * x * 𝐰₂⁻¹ ∈ M := mem_map_conj_inv_iff.mp hxw
+    have hmM : 𝐰₂ * x * 𝐰₂⁻¹ ∈ M := mem_conjMap.mp hxw
     have hmB : 𝐰₂ * x * 𝐰₂⁻¹ ∈ 𝐁₂ := (mem_normalizer_iff.mp h.w₂_mem_N₂ x).mp hxB
     have hmZ := h.mem_Z_of_comm hmM (mem_centralizer_singleton_iff.mp (h.heis.sec.B_le_C hmB))
     obtain ⟨b, c, rfl⟩ := exists_u_eq_of_Z hxZ
@@ -838,7 +794,7 @@ theorem M_inf_Mw₂ (h : OvHyp L K n φ TG t M) : M ⊓ 𝐌ʷ₂ = 𝐔₂ := b
     obtain ⟨rfl, -⟩ := u_mem_Z_iff.mp hmZ
     exact u_mem_U₂_iff.mpr ⟨rfl, rfl, rfl⟩
   · intro u hu
-    refine mem_inf.mpr ⟨h.comp.ZP_le (U₂_le_ZP hu), mem_map_conj_inv_iff.mpr ?_⟩
+    refine mem_inf.mpr ⟨h.comp.ZP_le (U₂_le_ZP hu), mem_conjMap.mpr ?_⟩
     obtain ⟨c, rfl⟩ := exists_u_eq_of_U₂ hu
     rw [w₂_conj]
     exact h.comp.ZP_le (U₂_le_ZP hu)
@@ -851,7 +807,7 @@ theorem swap_Mw₂ (h : OvHyp L K n φ TG t M) {y : G} (hy : y ∈ 𝐌ʷ₂) {m
   obtain ⟨a, b, c, hc'⟩ := exists_u_eq_of_A₂ hc
   have hz : 𝐮[0, b, c + a * b, 0] ∈ M := h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)
   have hz' : 𝐮[a, 0, 0, 0] ∈ 𝐌ʷ₂ := by
-    rw [mem_map_conj_inv_iff, w₂_conj]
+    rw [mem_conjMap, w₂_conj]
     exact h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)
   have hu : 𝐮[a, 0, 0, 0] * m * (𝐮[a, 0, 0, 0])⁻¹ * m⁻¹ ∈ 𝐔₂ := by
     have := (mem_upperCentralSeries_two_iff.mp ((upper_D₂ h.heis).ge
@@ -865,7 +821,7 @@ theorem swap_Mw₂ (h : OvHyp L K n φ TG t M) {y : G} (hy : y ∈ 𝐌ʷ₂) {m
 
 theorem coe_M₂ (h : OvHyp L K n φ TG t M) :
     ((𝐌₂ : Subgroup G) : Set G) = (M : Set G) * (𝐌ʷ₂ : Set G) :=
-  coe_sup_eq_mul_of_swap fun _ hy _ hm => h.swap_Mw₂ hy hm
+  coe_sup_of_perm fun _ hy _ hm => h.swap_Mw₂ hy hm
 
 omit [Finite K] in
 theorem M₂_le_D₂ (h : OvHyp L K n φ TG t M) : 𝐌₂ ≤ 𝐃₂ := sup_le h.M_le_D₂ h.Mw₂_le_D₂
@@ -875,8 +831,8 @@ theorem A₂_le_M₂ (h : OvHyp L K n φ TG t M) : 𝐀₂ ≤ 𝐌₂ := by
   intro x hx
   obtain ⟨a, b, c, rfl⟩ := exists_u_eq_of_A₂ hx
   rw [u_split]
-  refine mul_mem (mem_sup_left (h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)))
-    (mem_sup_right (mem_map_conj_inv_iff.mpr ?_))
+  refine mul_mem (Subgroup.mem_sup_left (h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)))
+    (Subgroup.mem_sup_right (mem_conjMap.mpr ?_))
   rw [w₂_conj]
   exact h.comp.ZP_le (u_mem_Z_iff.mpr ⟨rfl, rfl⟩)
 
@@ -894,7 +850,7 @@ theorem M₂_inf_B₂ (h : OvHyp L K n φ TG t M) : 𝐌₂ ⊓ 𝐁₂ = 𝐀�
     (mem_B₂_of_hAct h.heis (SecondHyp.D_le_N (h.M_le_D₂ hm)) hym)))
   have hyB : y ∈ 𝐁₂ := mem_B₂_of_hAct h.heis (SecondHyp.D_le_N (h.Mw₂_le_D₂ hy)) hyy
   have hmB : 𝐰₂ * y * 𝐰₂⁻¹ ∈ 𝐁₂ := (mem_normalizer_iff.mp h.w₂_mem_N₂ y).mp hyB
-  have hmZ' := h.mem_Z_of_comm (mem_map_conj_inv_iff.mp hy)
+  have hmZ' := h.mem_Z_of_comm (mem_conjMap.mp hy)
     (mem_centralizer_singleton_iff.mp (h.heis.sec.B_le_C hmB))
   obtain ⟨b, c, hbc⟩ := exists_u_eq_of_Z hmZ'
   have hy' : y = 𝐰₂⁻¹ * 𝐮[0, b, c, 0] * 𝐰₂ := by rw [hbc]; group
@@ -903,12 +859,12 @@ theorem M₂_inf_B₂ (h : OvHyp L K n φ TG t M) : 𝐌₂ ⊓ 𝐁₂ = 𝐀�
   exact mul_mem (ZP_le_A₂ hmZ) (u_mem_A₂_iff.mpr rfl)
 
 theorem t_not_mem_M₂ (h : OvHyp L K n φ TG t M) : t ∉ 𝐌₂ := fun ht =>
-  h.two.t_not_mem (pull_le φ _ (h.M₂_inf_B₂.le ⟨ht, mem_sup_left (mem_zpowers t)⟩))
+  h.two.t_not_mem (pull_le φ _ (h.M₂_inf_B₂.le ⟨ht, Subgroup.mem_sup_left (mem_zpowers t)⟩))
 
 theorem t_mem_N_M₂ (h : OvHyp L K n φ TG t M) : t ∈ normalizer (𝐌₂ : Set G) := by
-  refine mem_normalizer_of_conj_le fun x hx => conj_mem_sup
+  refine mem_normalizer_of_forall fun x hx => conj_mem_sup_of_forall
     (fun y hy => (mem_normalizer_iff.mp h.t_mem_N y).mp hy) (fun y hy => ?_) hx
-  rw [mem_map_conj_inv_iff] at hy ⊢
+  rw [mem_conjMap] at hy ⊢
   have e : 𝐰₂ * (t * y * t⁻¹) * 𝐰₂⁻¹ = t * (𝐰₂ * y * 𝐰₂⁻¹) * t⁻¹ := by
     calc 𝐰₂ * (t * y * t⁻¹) * 𝐰₂⁻¹ = (𝐰₂ * t) * y * (𝐰₂ * t)⁻¹ := by group
       _ = (t * 𝐰₂) * y * (t * 𝐰₂)⁻¹ := by rw [h.w₂_comm_t]
@@ -921,19 +877,19 @@ theorem M₂_sup_t (h : OvHyp L K n φ TG t M) : 𝐌₂ ⊔ zpowers t = 𝐃₂
   obtain ⟨x, y, hxy⟩ := hAct_of_mem_D h.heis.sec hd
   obtain ⟨m, hm, hmy⟩ := h.exists_M_hAct y
   obtain ⟨m', hm', hm'x⟩ := h.exists_M_hAct x
-  have hy'M : 𝐰₂⁻¹ * m' * 𝐰₂ ∈ 𝐌ʷ₂ := mem_map_conj_inv_iff.mpr (by group; exact hm')
+  have hy'M : 𝐰₂⁻¹ * m' * 𝐰₂ ∈ 𝐌ʷ₂ := mem_conjMap.mpr (by group; exact hm')
   have hy'act : HAct φ t (𝐰₂⁻¹ * m' * 𝐰₂) x 0 0 := by
     have := h.hAct_w₂ hm'x
     rw [w₂_inv] at this ⊢
     exact this
-  have hp : m * (𝐰₂⁻¹ * m' * 𝐰₂) ∈ 𝐌₂ := mul_mem (mem_sup_left hm) (mem_sup_right hy'M)
+  have hp : m * (𝐰₂⁻¹ * m' * 𝐰₂) ∈ 𝐌₂ := mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hy'M)
   have hpact : HAct φ t (m * (𝐰₂⁻¹ * m' * 𝐰₂)) x y 0 :=
     (hmy.mul hy'act).congr (by ring) (by ring) (by ring)
   have hb := inv_mul_mem_B h.heis.sec (SecondHyp.D_le_N hd)
     (SecondHyp.D_le_N (h.M₂_le_D₂ hp)) hxy hpact
   have hBle : 𝐁₂ ≤ 𝐌₂ ⊔ zpowers t := sup_le le_sup_right (h.A₂_le_M₂.trans le_sup_left)
   rw [show d = m * (𝐰₂⁻¹ * m' * 𝐰₂) * ((m * (𝐰₂⁻¹ * m' * 𝐰₂))⁻¹ * d) by group]
-  exact mul_mem (mem_sup_left hp) (hBle hb)
+  exact mul_mem (Subgroup.mem_sup_left hp) (hBle hb)
 
 theorem card_D₂ (h : OvHyp L K n φ TG t M) : Nat.card 𝐃₂ = 2 * (2 ^ n) ^ 5 := by
   obtain ⟨-, -, -, -, -, hcard, -⟩ := h.heis.sec.exists_mulEquiv
@@ -963,7 +919,7 @@ theorem M₁_inf_M₂ (h : OvHyp L K n φ TG t M) : 𝐌₁ ⊓ 𝐌₂ = M := b
   · exfalso
     apply h.t_not_mem_M₁
     rw [show t = (t * x) * x⁻¹ by group]
-    exact mul_mem (mem_sup_left h1) (inv_mem hx1)
+    exact mul_mem (Subgroup.mem_sup_left h1) (inv_mem hx1)
 
 end Second
 

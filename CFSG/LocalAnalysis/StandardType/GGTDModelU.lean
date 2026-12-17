@@ -205,7 +205,7 @@ theorem exists_ggTDModel_U {K : Type} [Field K] [Finite K] {n p N : ℕ}
     simpa [Act, Pi.inv_apply] using LineU.ActsDiagU.inv (φ := φ) ha
   have act_unique : ∀ {a b : MulAut L'} {t : Fin (N + 1) → Kˣ}, Act a t → Act b t → a = b := by
     intro a b t ha hb
-    exact LineU.ActsDiagU.unique hM.surj ha hb
+    exact UnitTB.actsDiagU_unique hM.surj ha hb
   have act_ratio : ∀ {a : MulAut L'} {t u : Fin (N + 1) → Kˣ}, Act a t → Act a u →
       ∃ c : Kˣ, ∀ i, u i = c * t i := by
     intro a t u ha hb
@@ -401,7 +401,7 @@ theorem exists_ggTDModel_U {K : Type} [Field K] [Finite K] {n p N : ℕ}
       (∀ a ∈ A, ∃ t, Act a t) → ∀ s : ggTDTg μ N,
       (∀ i, (s : Fin (N + 1) → Kˣ) i ^ p = 1) → MulAut.conj (φ (dgm s)) ∈ A := by
     intro p A hsc hdiag s hs
-    refine LineU.conj_mem_of_selfCent_U (p := p) hsc ?_ (D := dgm s) (dgm_spec s) ?_
+    refine UnitTB.conj_mem_of_selfCent (p := p) hsc ?_ (D := dgm s) (dgm_spec s) ?_
     · intro a ha
       obtain ⟨t, ht⟩ := hdiag a ha
       exact ⟨fun i => (t i : K), ht⟩
@@ -544,7 +544,7 @@ theorem ggTorusTorW_unitary (hU : LineU.UnitaryUniversalCover) {K : Type} [Field
         (LargeEvenGUSet (Fin (N + 1)) K (2 ^ n))) := by
   intro L' _ _ ψ A hTB
   obtain ⟨hψ, hker, hperf, hAe, hAI, hr, h3, hsc⟩ := hTB
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hd5 : 5 ≤ N + 1 := by omega
   have hr' : p ^ (N + 1 - 3) ≤ Nat.card A := by
     have : N + 1 - 3 = N - 2 := by omega
@@ -595,7 +595,7 @@ theorem exists_eq_conj_diag_of_actsDiagU {K : Type} [Field K] {n d : ℕ}
     rw [Finset.prod_congr rfl fun k _ => hu k, Finset.prod_mul_distrib, ← hP, Finset.prod_const,
       Finset.card_univ, Fintype.card_fin, inv_pow, hlamd, mul_inv_cancel₀ hP0]
   obtain ⟨D, hD⟩ := LineU.exists_diagSU hK (u := fun k => t k * c) hun hprod
-  exact ⟨D, fun k => t k * c, hD, LineU.ActsDiagU.unique hφs (UnitTB.actsDiagU_mul_const ha hc0)
+  exact ⟨D, fun k => t k * c, hD, UnitTB.actsDiagU_unique hφs (UnitTB.actsDiagU_mul_const ha hc0)
     (LineU.actsDiagU_conj hD)⟩
 
 theorem ggTorusTorW_unitary_six_three

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtFrameAut
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtExc
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -11,20 +12,11 @@ open CFSG CFSG.Assembly Module
 
 variable {m : Fin 6} {T : Chk.Tabs}
 
-private theorem nat_all_iff' {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h x _
-    exact h x.val x.isLt
-
 private theorem scanN_of_scanLineN {ext q2 : Bool} {S : Chk.Search} {body : ℕ → ℕ → Bool}
     {c₀ : ℕ} (h : Chk.scanLineN T m ext q2 S body c₀ = true) :
     Chk.scanN T m ext q2 S (fun cv cy => !(cv == c₀) || body cv cy) = true := by
   simp only [Chk.scanN]
-  rw [nat_all_iff']
+  rw [nat_all_iff]
   intro cv _
   by_cases hc : cv = c₀
   · subst hc
@@ -32,7 +24,7 @@ private theorem scanN_of_scanLineN {ext q2 : Bool} {S : Chk.Search} {body : ℕ 
     simpa only [beq_self_eq_true, Bool.not_true, Bool.false_or] using h
   · rw [Bool.or_eq_true]
     right
-    rw [nat_all_iff']
+    rw [nat_all_iff]
     intro cy _
     simp [beq_false_of_ne hc]
 

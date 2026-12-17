@@ -46,8 +46,8 @@ theorem pComponent_normal_restriction (p : ℕ) [Fact p.Prime] (Y L : Subgroup G
     rw [heq] at hI
     exact (LocalComponents.equiv_iff (normalQuotientEquivImage p Y) (quotientImage p Y L)).mp hI
   · intro J hJL hJ hmap
-    have hJtop : IsSubnormal J ⊤ := Components.chain_of_mathlib_subnormal
-      (Components.mathlib_subnormal_of_chain hJ (inferInstance : Y.Normal).isSubnormal)
+    have hJtop : IsSubnormal J ⊤ := IsSubnormal.of_mathlib
+      (IsSubnormal.mathlib hJ (inferInstance : Y.Normal).isSubnormal)
     exact hminimal J hJL hJtop
       ((normal_quotientImage_eq_iff p Y J L (hJL.trans hLY) hLY).mp hmap)
 

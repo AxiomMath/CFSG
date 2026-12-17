@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofChar
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -49,13 +51,13 @@ theorem false_of_card_eq_two_pow_odd {k N Q g : ℕ} (hk : 1 ≤ k) (hg : g ∣ 
     nlinarith
   have hcop3 : Nat.Coprime (q ^ 3) g := by
     rw [hqdef, ← pow_mul]
-    exact coprime_two_pow_of_odd148 _ (by rcases hg13 with rfl | rfl <;> decide)
+    exact coprime_two_pow_of_odd _ (by rcases hg13 with rfl | rfl <;> decide)
   have hqN : q ^ 3 ∣ N := by
     refine hcop3.dvd_of_dvd_mul_right ?_
     rcases hq with h | h <;> rw [h] <;> exact Dvd.intro _ rfl
   have hcopQ : Nat.Coprime (q ^ 3) (Q ^ 3) := by
     rw [hqdef, ← pow_mul]
-    exact coprime_two_pow_of_odd148 _ hQ.pow
+    exact coprime_two_pow_of_odd _ hQ.pow
   obtain ⟨u, rfl⟩ : ∃ u, Q = u + 1 := ⟨Q - 1, by omega⟩
   have hu : Even u := by
     obtain ⟨j, hj⟩ := hQ
@@ -69,26 +71,26 @@ theorem false_of_card_eq_two_pow_odd {k N Q g : ℕ} (hk : 1 ≤ k) (hg : g ∣ 
       rw [h] at h3N
       have h2 : q ^ 3 ∣ (u ^ 2 * (u + 2)) * (u ^ 2 + 3 * u + 3) := by
         have h1' := hcopQ.dvd_of_dvd_mul_left h3N
-        rwa [succ_sq_sub_one148, succ_cube_sub_one148,
+        rwa [id_sq, id_cube,
           show u * (u + 2) * (u * (u ^ 2 + 3 * u + 3)) =
             u ^ 2 * (u + 2) * (u ^ 2 + 3 * u + 3) by ring] at h1'
       have hodd : Odd (u ^ 2 + 3 * u + 3) := by
         obtain ⟨j, rfl⟩ := hu
         exact ⟨2 * j ^ 2 + 3 * j + 1, by ring⟩
       rw [hqdef, ← pow_mul] at h2 ⊢
-      exact (coprime_two_pow_of_odd148 _ hodd).dvd_of_dvd_mul_right h2
+      exact (coprime_two_pow_of_odd _ hodd).dvd_of_dvd_mul_right h2
     · right
       rw [h] at h3N
       have h2 : q ^ 3 ∣ (u * (u + 2) ^ 2) * (u ^ 2 + u + 1) := by
         have h1' := hcopQ.dvd_of_dvd_mul_left h3N
-        rwa [succ_sq_sub_one148, show (u + 1) ^ 3 + 1 = (u + 2) * (u ^ 2 + u + 1) by ring,
+        rwa [id_sq, show (u + 1) ^ 3 + 1 = (u + 2) * (u ^ 2 + u + 1) by ring,
           show u * (u + 2) * ((u + 2) * (u ^ 2 + u + 1)) =
             u * (u + 2) ^ 2 * (u ^ 2 + u + 1) by ring] at h1'
       have hodd : Odd (u ^ 2 + u + 1) := by
         obtain ⟨j, rfl⟩ := hu
         exact ⟨2 * j ^ 2 + j, by ring⟩
       rw [hqdef, ← pow_mul] at h2 ⊢
-      exact (coprime_two_pow_of_odd148 _ hodd).dvd_of_dvd_mul_right h2
+      exact (coprime_two_pow_of_odd _ hodd).dvd_of_dvd_mul_right h2
   have hbound := two_pow_le_of_dvd148 (by omega) hu hu0 hdiv
   rw [pow_mul, ← hqdef] at hbound
   have hq4 : q ≤ 4 := by
@@ -174,7 +176,7 @@ theorem eq_of_card_eq_two_pow_mul_odd {X : Type} [Group X] {n : ℕ} (hn : 1 ≤
   have heq : 2 ^ a * (s * g) = 2 ^ (n * 3) * R := by
     rw [← hc, hX]
     ring
-  have := eq_of_two_pow_mul_odd148 (hs.mul hgo) hR heq
+  have := eq_of_pow_mul_odd (hs.mul hgo) hR heq
   omega
 
 theorem isEmpty_mulEquiv_a10_of_isoLThreePi_two {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)

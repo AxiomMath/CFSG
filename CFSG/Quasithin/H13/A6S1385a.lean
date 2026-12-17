@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B2FactorizationBlocks
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 namespace A6Tv
 
 variable {V : Type*} [CommGroup V]
-
-theorem card_sup_mul_card_inf (A B : Subgroup V) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have : B.Normal := Subgroup.normal_of_isMulCommutative B
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : B ≤ A ⊔ B)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem eq_top_of_invariant {X : Subgroup (MulAut V)} {W Y : Subgroup V}
     (hgen : (⨆ m ∈ X, W.map (m : MulAut V).toMonoidHom) = ⊤) (hWY : W ≤ Y)
@@ -60,32 +51,6 @@ theorem inf_eq_bot_or_le [Finite V] {W Y : Subgroup V} (hW : Nat.card W = 4) {c 
     interval_cases h : Nat.card ↥(W ⊓ Y) <;> omega
   have heq : W ⊓ Y = W := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h4, hW])
   exact heq ▸ inf_le_right
-
-theorem conjAut_inj {g : MulAut V} {A B : Subgroup (MulAut V)}
-    (h : B1.conjAut g A = B1.conjAut g B) : A = B := by
-  rw [← B1.conjAut_inv_conjAut g A, h, B1.conjAut_inv_conjAut]
-
-theorem conjAut_mul' (a b : MulAut V) (K : Subgroup (MulAut V)) :
-    B1.conjAut (a * b) K = B1.conjAut a (B1.conjAut b K) := by
-  ext x
-  simp only [B1.mem_conjAut, mul_inv_rev, mul_assoc]
-
-theorem conjAut_eq_iff {x : MulAut V} {B : Subgroup (MulAut V)} :
-    B1.conjAut x B = B ↔ x ∈ Subgroup.normalizer (B : Set (MulAut V)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx h
-    constructor
-    · intro hh
-      rw [← hx, B1.mem_conjAut]
-      simpa [mul_assoc] using hh
-    · intro hh
-      rw [← hx, B1.mem_conjAut] at hh
-      simpa [mul_assoc] using hh
-  · intro hx
-    ext y
-    rw [B1.mem_conjAut, hx (x⁻¹ * y * x)]
-    simp [mul_assoc]
 
 theorem mem_commSub_of_conjAut {B : Subgroup (MulAut V)} {c : MulAut V}
     (hcB : B1.conjAut c B = B) {u : V} (hu : u ∈ commSub (⊤ : Subgroup V) B) :

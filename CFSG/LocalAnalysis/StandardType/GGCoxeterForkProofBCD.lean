@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofAffine
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -14,7 +15,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   ∃ (n : ℕ) (e : Fin (n + 3) ≃ Λ), e 0 = b ∧
     ((∀ i j, C (e i) (e j) = CartanMatrix.B (n + 3) i j) ∨
       (∀ i j, C (e i) (e j) = CartanMatrix.C (n + 3) i j) ∨
-      (1 ≤ n ∧ ∀ i j, C (e i) (e j) = CartanMatrix.D (n + 3) i j))
+      (1 ≤ n ∧ ∀ i j, C (e i) (e j) = (CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev i j))
 
 section Rev
 
@@ -275,12 +276,13 @@ theorem ggForkNode_C (e : Fin (n + 3) ≃ Λ)
   split_ifs <;> omega
 
 theorem ggForkNode_D (e : Fin (n + 3) ≃ Λ) (hn : 1 ≤ n)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D (n + 3) i j) {k l : ℕ} (hk : k ≤ n + 2)
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev i j)
+    {k l : ℕ} (hk : k ≤ n + 2)
     (hl : l ≤ n + 2) : C (ggForkNode e k) (ggForkNode e l) =
       if k = l then 2 else if (k + 1 = l ∧ l ≤ n) ∨ (l + 1 = k ∧ k ≤ n) ∨
         (k = n ∧ n + 1 ≤ l) ∨ (l = n ∧ n + 1 ≤ k) then -1 else 0 := by
   rw [ggForkNode_of_le e hk, ggForkNode_of_le e hl, hC]
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+  simp only [D_apply']
   split_ifs <;> omega
 
 end Node

@@ -81,7 +81,7 @@ theorem zSplit_twE6_good (k K : Type) [Field k] [Finite k] [Field K] [Algebra k 
   have hbc : baseChangeGL (algebraMap k K) (z : ModGL TwistTag.E6.tag k) =
       (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit Tag.E6 (fun l => Units.map (algebraMap k K).toMonoidHom (a l)) : ModGL Tag.E6 K) := by
     show baseChangeGL (algebraMap k K) (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit Tag.E6 a : ModGL Tag.E6 k) = _
-    rw [baseChangeGL_rootDiagUnit (algebraMap k K) a]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (algebraMap k K) a]
   have hval : ((Units.map (algebraMap k K).toMonoidHom (a i)) : K) = 1 := by
     rw [hJ]
     simp

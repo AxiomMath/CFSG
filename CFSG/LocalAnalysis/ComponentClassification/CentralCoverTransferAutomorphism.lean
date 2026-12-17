@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverTransferComparison
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,7 +33,7 @@ theorem symm_map_mem_of_inducing {s : G} (hs : s ∈ S) : α.symm s ∈ S := by
 
 theorem eq_mk_one_of_inducing (e : ZMod 2) : τ ⟨e, 1⟩ = ⟨e, 1⟩ := by
   have hsnd : (τ ⟨e, 1⟩).snd = 1 := Subtype.ext (by rw [hτ]; simp)
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact map_one τ
   · exact CocycleExtension.mulEquiv_eq_mk_one_one τ CocycleExtension.mk_one_one_ne_one hsnd
 
@@ -199,12 +202,12 @@ theorem transportSum_mul (g k : G) :
   left_inv x := by
     refine CocycleExtension.ext ?_ (α.symm_apply_apply x.snd)
     change x.fst + hr.transportSum α τ x.snd + hr.transportSum α τ (α.symm (α x.snd)) = x.fst
-    rw [MulEquiv.symm_apply_apply, add_assoc, zmod_two_add_self, add_zero]
+    rw [MulEquiv.symm_apply_apply, add_assoc, two_add_self, add_zero]
   right_inv x := by
     refine CocycleExtension.ext ?_ (α.apply_symm_apply x.snd)
     change x.fst + hr.transportSum α τ (α.symm x.snd) + hr.transportSum α τ (α.symm x.snd) =
       x.fst
-    rw [add_assoc, zmod_two_add_self, add_zero]
+    rw [add_assoc, two_add_self, add_zero]
   map_mul' x y := by
     refine CocycleExtension.ext ?_ (map_mul α x.snd y.snd)
     change x.fst + y.fst + hr.transfer₂ f x.snd y.snd + hr.transportSum α τ (x.snd * y.snd) =
@@ -346,7 +349,7 @@ theorem transport_eq_transferAut {α : G ≃* G} {τ : CocycleExtension f ≃* C
   let W : MulAut (CocycleExtension (hr.transferCocycle f)) :=
     (Ψ.symm.trans (φ.trans Ψ)).trans (hr.transferAut hτ).symm
   have hW : W = 1 := by
-    apply eq_one_of_forall_inv_mul_mem_center
+    apply RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central
     intro y
     apply CocycleExtension.mem_center_of_snd_eq_one
     have h2 : (W y).snd = y.snd := by

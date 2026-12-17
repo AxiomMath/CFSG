@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7K1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf5Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,13 +24,6 @@ section Y1
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
-
-theorem hs_of_cfg (hc : P23Cfg n Y R S t K' W u e g) :
-    CFSG.ClassicalInvolution.Q8P.Asc77.Hyp23Setting (Om R) (tightCore R) K' t := by
-  have hC := CoreData.of_S hc.std.perp.core
-  have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
-  exact ⟨CFSG.ClassicalInvolution.Q8P.ascStand_of_twinCore hC, hc.std.perp.disc, hz, hc.std.hK',
-    hc.std.hne, hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)⟩
 
 theorem comm_ut (hc : P23Cfg n Y R S t K' W u e g) : u * t = t * u := by
   have hC := CoreData.of_S hc.std.perp.core
@@ -63,7 +58,7 @@ theorem B_isElemAbelian (hc : P23Cfg n Y R S t K' W u e g) :
   have hd := hc.data
   have hC := CoreData.of_S hc.std.perp.core
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
-  have hcomm := T7A.commutes_closure (comm_gen hc)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (comm_gen hc)
   have hue : u * e = e * u := T7K.comm_e_of_mem_W hd hd.huW
   have hsq : ∀ a ∈ ({u * e, u, t} : Set Y), a * a = 1 := by
     intro a ha
@@ -76,7 +71,7 @@ theorem B_isElemAbelian (hc : P23Cfg n Y R S t K' W u e g) :
     · exact hz.sq
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq (comm_gen hc) x hx
+  exact sq_closure hsq (comm_gen hc) x hx
 
 end Y1
 

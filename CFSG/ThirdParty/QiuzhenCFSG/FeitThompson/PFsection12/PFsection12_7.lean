@@ -117,39 +117,6 @@ public theorem theorem_12_17_representative_normalizer_mf_eq
     section8_normalizer_eq_of_nontrivial_normal_in_maximal
       (G := G) hMmax8 hMFM hMF_ne_bot hMFnorm
 
-/-- In a maximal subgroup, the Frobenius kernel `M_F` is a
-`σ(M)`-subgroup.  This is the PF `(12.17)` part of Theorem E(2) needed to
-turn the disjoint union of the `σ(L_i)` into coprimeness of the kernels
-`H_i = (L_i)_F`. -/
-public theorem theorem_12_17_mf_isPiSubgroup_sigma_of_maximal
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF) :
-    IsPiSubgroup (G := G) (section10SigmaPrimes M) MF := by
-  classical
-  rcases theorem_16_A (G := G) hM hMF with ⟨K, U, hA⟩
-  dsimp [section16TheoremAConclusions] at hA
-  rcases hA with
-    ⟨hA1, _hKcyc, _hKHall, _hKnorm, _hCompKM, _hUMsigmaNormal,
-      _hProduct, _hUnormal, _hCentralizersU, _hKstarNe, _hCentralizersK,
-      _hMFpos, hMFleSigma, _hSigmaLeDerived, _hDerivedProper, _hQuotNil,
-      _hSecondLeFitting, _hFittingEq, _hFittingLeDerived,
-      _hProperBranch⟩
-  have hSigmaHall :
-      section12HallSubgroupIn (section10SigmaPrimes M) (section10Msigma M) M :=
-    hA1.2.1
-  intro p hpMF
-  have hpSigmaSubgroup : p ∈ subgroupPrimeSet (section10Msigma M) :=
-    section8_subgroupPrimeSet_mono hMFleSigma hpMF
-  have hpSigmaCard : p.val ∣ Nat.card (section10Msigma M) := by
-    simpa [subgroupPrimeSet] using hpSigmaSubgroup
-  have hpSigmaSubgroupOf :
-      p.val ∣ Nat.card ((section10Msigma M).subgroupOf M) := by
-    rw [section12_card_subgroupOf_eq hSigmaHall.1]
-    exact hpSigmaCard
-  exact hSigmaHall.2.p_in_pi_of_p_dvd_card p hpSigmaSubgroupOf
-
 /-- PF `(12.17)`, condition `(7.10.c)`: kernels attached to distinct
 maximal-subgroup conjugacy representatives have coprime orders. -/
 public theorem theorem_12_17_representative_kernel_card_coprime
@@ -178,10 +145,10 @@ public theorem theorem_12_17_representative_kernel_card_coprime
     (hRepSystem.2 (Ms.get j) (List.get_mem Ms j)).1
   have hPi_i :
       IsPiSubgroup (G := G) (section10SigmaPrimes (Ms.get i)) (MF (Ms.get i)) :=
-    theorem_12_17_mf_isPiSubgroup_sigma_of_maximal (G := G) hMi hMFi
+    section16_mf_isPiSubgroup_sigma_of_maximal (G := G) hMi hMFi
   have hPi_j :
       IsPiSubgroup (G := G) (section10SigmaPrimes (Ms.get j)) (MF (Ms.get j)) :=
-    theorem_12_17_mf_isPiSubgroup_sigma_of_maximal (G := G) hMj hMFj
+    section16_mf_isPiSubgroup_sigma_of_maximal (G := G) hMj hMFj
   let i' : Fin (Ms.map section10SigmaPrimes).length :=
     ⟨i.1, by
       simp [List.length_map]⟩
@@ -489,7 +456,7 @@ public theorem theorem_12_17_centralizer_le_of_all_typeI_source_leaf
   have ha_ne_one : a ≠ 1 := ha.2
   have hcentralizer_ne_top :
       Subgroup.centralizer ({a} : Set G) ≠ ⊤ :=
-    section8_centralizer_singleton_ne_top_of_ne_one ha_ne_one
+    centralizer_singleton_ne_top_of_ne_one ha_ne_one
   rcases section9_exists_maximalSubgroupsContaining_of_ne_top
       hcentralizer_ne_top with ⟨M, hMcont⟩
   have hTypeI' := hTypeI
@@ -512,7 +479,7 @@ public theorem theorem_12_17_centralizer_le_of_all_typeI_source_leaf
     ⟨haASet, ha_ne_one, by
       simpa [Section2.elementCentralizer] using hcent_not_le⟩
   have hII := theorem_16_II (G := G) hmax hMF hKU (Or.inl rfl)
-  rcases theorem_16_II_canonical_D_data
+  rcases section16_theoremII_canonical_D_data
       (G := G) hmax hMF hKU (Or.inl rfl) haD with
     ⟨NK, NU, hNcont, hNMF, hNKU, haN, hNType, _hNcomp, _hNTypeII⟩
   rcases hII.2.1 a haD with ⟨N, hNunique⟩
@@ -645,7 +612,7 @@ public theorem theorem_12_17_conjugate_kernel_cover_nonidentity_source_leaf
     have hkM : (k : G) ∈ Ms.get i := hk.1
     simpa [hck'] using hkM
   have haRbot : section14R a = (⊥ : Subgroup G) :=
-    section16_section14R_eq_bot_of_centralizer_le_public
+    section16_section14R_eq_bot_of_centralizer_le
       (G := G) (hReps.1 (Ms.get i) hMmem') haSigma hane (by
         simpa [Section2.elementCentralizer] using haCent)
   have hr1 : r = 1 := by
@@ -880,7 +847,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     have := he1 i
     omega
   have hoddH (i : I) : Odd (Nat.card (H i)) :=
-    odd_of_card_dvd hmin.odd_order (Subgroup.card_subgroup_dvd_card (H i))
+    Odd.of_dvd_nat hmin.odd_order (Subgroup.card_subgroup_dvd_card (H i))
   have hi1gap (i : I) (hne : i ≠ i1) :
       Nat.card (H i1) + 2 ≤ Nat.card (H i) := by
     have hle : Nat.card (H i1) ≤ Nat.card (H i) :=
@@ -960,7 +927,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
           exact hEQ (Finset.mem_insert_of_mem hφ)
         have hψQ : ψ ∈ Q := hEQ (Finset.mem_insert_self ψ E)
         have hψself : Section1.scalarProduct G ψ ψ = 1 :=
-          scalarProduct_self_of_isSignedIrreducibleCharacter (hQ.1 ψ hψQ)
+          Section5.scalarProduct_self_of_signedIrreducible_pf54 (hQ.1 ψ hψQ)
         have hsumE : E.sum (fun φ => φ) =
             (fun g : G => ∑ φ : E, (φ : Section1.ClassFunction G) g) := by
           ext g
@@ -978,7 +945,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
           have hstar := congrArg star hψE
           simpa [Section1.scalarProduct_star_swap] using hstar
         rw [Finset.sum_insert hψ, Section1.scalarProduct_add_left,
-          Section5.scalarProduct_add_right, Section5.scalarProduct_add_right,
+          Section3.sp_add_right, Section3.sp_add_right,
           hψself, hψE, hEψ, ih hEsub, Finset.card_insert_of_notMem hψ,
           Nat.cast_add, Nat.cast_one]
         ring
@@ -1054,17 +1021,17 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
       simpa [X] using hsubX
     have hγmem : ν i (ζ i) ∈ Rfun i X :=
       hsubsetMem (Rfun i X) (ν i (ζ i)) (h52d X).1 hsubset
-        (scalarProduct_self_of_isSignedIrreducibleCharacter (hγsigned i))
+        (Section5.scalarProduct_self_of_signedIrreducible_pf54 (hγsigned i))
     have hdiffNormSource :
         Section1.scalarProduct (L i)
             (ζ i - Section1.conjugateCharacter (ζ i))
             (ζ i - Section1.conjugateCharacter (ζ i)) = 2 := by
       have hself : Section1.scalarProduct (L i) (ζ i) (ζ i) = 1 :=
-        scalarProduct_self_of_isIrreducibleCharacterOnGroup (hζ i).2.1
+        Section1.scalarProduct_irreducibleCharacter_self (hζ i).2.1
       have hbarself : Section1.scalarProduct (L i)
           (Section1.conjugateCharacter (ζ i))
           (Section1.conjugateCharacter (ζ i)) = 1 :=
-        scalarProduct_self_of_isIrreducibleCharacterOnGroup
+        Section1.scalarProduct_irreducibleCharacter_self
           (Section1.isIrreducibleCharacterOnGroup_conjugateCharacter
             (hζ i).2.1)
       have hcross : Section1.scalarProduct (L i) (ζ i)
@@ -1073,8 +1040,8 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
       have hcross' : Section1.scalarProduct (L i)
           (Section1.conjugateCharacter (ζ i)) (ζ i) = 0 :=
         h52c hζbar (hζ i).1 hζne.symm
-      rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-        Section5.scalarProduct_sub_right, hself, hcross, hcross', hbarself]
+      rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+        Section5.scalarProduct_sub_right_pf53, hself, hcross, hcross', hbarself]
       norm_num
     have hdiffNormTarget :
         Section1.scalarProduct G
@@ -1184,7 +1151,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     by_contra hχnot
     have hzero := constituentSetData_scalarProduct_left_eq_zero_of_not_mem
       ((hSX i).1 ⟨χ, hχ⟩) ((h126 i).1 χ hχ) hχnot
-    have hone := scalarProduct_self_of_isIrreducibleCharacterOnGroup
+    have hone := Section1.scalarProduct_irreducibleCharacter_self
       ((h126 i).1 χ hχ)
     exact one_ne_zero (hone.symm.trans hzero)
   have hRorth (i j : I) (hne : i ≠ j)
@@ -1366,12 +1333,12 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
         have hprincipal_zero :
             Section7.principalInducedCharacter (L i) (H i) l = 0 := by
           unfold Section7.principalInducedCharacter
-          exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+          exact Section1.inducedClassFunction_eq_zero_of_not_mem
             ((H i).subgroupOf (L i))
             (Section1.principalCharacter ((H i).subgroupOf (L i))) hlnotHsub
         have hχ_zero : χ l = 0 := by
           rw [hχeq]
-          exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+          exact Section1.inducedClassFunction_eq_zero_of_not_mem
             ((H i).subgroupOf (L i)) θ hlnotHsub
         simp [Section7.theorem_7_8_betaInput, Pi.sub_apply,
           hprincipal_zero, hχ_zero]
@@ -1412,7 +1379,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     let : ((H i).subgroupOf (L i)).Normal :=
       section16MFSubgroup_subgroupOf_normal (hMF i)
     have hζchar : Section1.IsCharacter (ζ i) :=
-      isCharacter_of_isIrreducibleCharacterOnGroup (hζ i).2.1
+      Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hζ i).2.1
     have hζbarDeg :
         Section1.degree (Section1.conjugateCharacter (ζ i)) =
           ((H i).relIndex (L i) : ℂ) := by
@@ -1484,7 +1451,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
       change Section1.degree (ζ i) -
         Section1.degree (Section1.conjugateCharacter (ζ i)) = 0
       rw [Section5.degree_conjugateCharacter_eq_of_isCharacter
-        (isCharacter_of_isIrreducibleCharacterOnGroup (hζ i).2.1)]
+        (Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hζ i).2.1)]
       exact sub_self _
     exact (hν i).2.2 _ ⟨hspan,
       (Section5.supportedOn_puncturedSet_iff_degree_eq_zero _).2 hdeg⟩
@@ -1529,7 +1496,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     β i + γ i - Section1.principalCharacter G
   have hΔvirt (i : I) : Theory.Character.IsVirtualCharacter (Δ i) := by
     exact Section3.isVirtualCharacter_sub
-      (Section3.isVirtualCharacter_add (by simpa [β] using hβvirt i)
+      (Section2.isVirtualCharacter_add (by simpa [β] using hβvirt i)
         (by simpa [γ] using hγvirt i))
       Section3.isVirtualCharacter_principalCharacter
   have hΔreal (i : I) : Δ i = Section1.conjugateCharacter (Δ i) := by
@@ -1606,7 +1573,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
           (Section1.principalCharacter G) = 1 := by
       simp [Section1.scalarProduct, Section1.principalCharacter]
     rw [hβeq, Section1.scalarProduct_add_left,
-      Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+      Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
       Section1.scalarProduct_smul_left, hpGself, hγprincipal i,
       hweightedPrincipal i, (hdecomp i).2.2.1]
     ring
@@ -1632,12 +1599,12 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
         Section1.scalarProduct G (Section1.principalCharacter G)
           (Section1.principalCharacter G) = 1 := by
       simp [Section1.scalarProduct, Section1.principalCharacter]
-    rw [Section5.scalarProduct_sub_left, hβγprincipal i, hpGself]
+    rw [Section5.scalarProduct_sub_left_pf53, hβγprincipal i, hpGself]
     ring
   have hβγflip (i j : I) :
       Section1.scalarProduct G (β i) (γ j) =
         Section1.scalarProduct G (γ j) (β i) := by
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         (by simpa [β] using hβvirt i) (by simpa [γ] using hγvirt j) with
       ⟨z, hz⟩
     calc
@@ -1669,8 +1636,8 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     have hcorrExpand :
         Section1.scalarProduct G (β i + γ i - pG) (β j + γ j - pG) =
           Section1.scalarProduct G (β i + γ i) (β j + γ j) - 1 := by
-      rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-        Section5.scalarProduct_sub_right]
+      rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+        Section5.scalarProduct_sub_right_pf53]
       simp [pG, hβγprincipal i, hprincipalβγ j, hpGself]
     have htotal :
         Section1.scalarProduct G (β i + γ i) (β j + γ j) =
@@ -1697,15 +1664,15 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
             Section1.scalarProduct G (γ j) (β i + γ i) =
           Section1.scalarProduct G (γ i) (β j) +
             Section1.scalarProduct G (γ j) (β i) := by
-      rw [Section5.scalarProduct_add_right, Section5.scalarProduct_add_right,
+      rw [Section3.sp_add_right, Section3.sp_add_right,
         hγij, hγji]
       ring
     have hrightExpand :
         Section1.scalarProduct G (β i + γ i) (β j + γ j) =
           Section1.scalarProduct G (γ j) (β i) +
             Section1.scalarProduct G (γ i) (β j) := by
-      rw [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
-        Section5.scalarProduct_add_right, hβorth i j hne, hγij,
+      rw [Section1.scalarProduct_add_left, Section3.sp_add_right,
+        Section3.sp_add_right, hβorth i j hne, hγij,
         hβγflip i j]
       ring
     calc
@@ -1847,7 +1814,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
   have hγi1eq : γ i1 = ε • χ := by simpa [γ] using hγi1
   have hχclass : Section1.IsClassFunction χ :=
     Section1.isCharacter_isClassFunction χ
-      (isCharacter_of_isIrreducibleCharacterOnGroup hχirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hχirr)
   have hνχorth (k : I) (hne : k ≠ i1)
       (φ : Section1.ClassFunction (L k)) (hφ : φ ∈ S k) :
       Section1.scalarProduct G (ν k φ) χ = 0 := by
@@ -1962,7 +1929,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     have hbasis :
         Section7.projectionBasisPackage (typeIASet (L k) (H k))
           (L k) (H k) η d :=
-      Section7.theorem_7_8_b_projectionBasisPackage_source_bridge
+      Section7.projectionBasisPackage_of_inducedFamilyEnumeration_source_bridge
         (h76 k) henum
     have htailS (q : Fin n) (hq : q ≠ iβ) : η (Fin.succ q) ∈ S k := by
       apply (hST (η (Fin.succ q))).2
@@ -2009,7 +1976,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
             Section1.scalarProduct G
               (τ k (η (Fin.succ q) - d q • η 0)) χ = 0 := by
           rw [hcomboEq, ← hντ, map_sub, map_smul,
-            Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left,
+            Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left,
             hνχorth k hne (η (Fin.succ q)) hqS,
             hνχorth k hne (ζ k) (hζ k).1]
           ring
@@ -2054,7 +2021,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
       have hprincipalH :
           Section1.IsCharacter
             (Section1.principalCharacter ((H k).subgroupOf (L k))) :=
-        isCharacter_of_isIrreducibleCharacterOnGroup
+        Section1.isCharacter_of_isIrreducibleCharacterOnGroup
           Section3.principalCharacter_isIrreducibleCharacterOnGroup
       unfold Section7.principalInducedCharacter
       exact Section1.isCharacter_inducedCF_of_isCharacter
@@ -2113,7 +2080,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     have hcoeffReal :
         star (Section1.scalarProduct G (β k) χ) =
           Section1.scalarProduct G (β k) χ := by
-      rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+      rcases Section2.scalarProduct_isVirtualCharacter_eq_int
           (by simpa [β] using hβvirt k)
           (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hχirr) with
         ⟨z, hz⟩
@@ -2175,7 +2142,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
       apply hcoeffGamma
       rw [hγi1eq, Section1.scalarProduct_smul_right, hzero]
       simp
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         (by simpa [β] using hβvirt k)
         (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hχirr) with
       ⟨z, hz⟩
@@ -2471,7 +2438,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
         intro hlHsub
         exact hlnotH hlHsub
       rcases (hS i φ).mp hφ with ⟨θ, _hθirr, _hθne, rfl⟩
-      exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+      exact Section1.inducedClassFunction_eq_zero_of_not_mem
         ((H i).subgroupOf (L i)) θ hlnotHsub
   have hτspanSupp (i : I) (α : Section1.ClassFunction (L i))
       (hα : Section5.integerSpanOn (S i) Section5.puncturedSet α) :
@@ -2503,7 +2470,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
         ν i (φ - (m : ℂ) • ζ i) = τ i (φ - (m : ℂ) • ζ i) :=
       (hν i).2.2 _ hcombo
     have hzero := hβτorth i hne (φ - (m : ℂ) • ζ i) hcombo
-    rw [← hagree, map_sub, map_smul, Section5.scalarProduct_sub_right,
+    rw [← hagree, map_sub, map_smul, Section5.scalarProduct_sub_right_pf53,
       Section1.scalarProduct_smul_right] at hzero
     have heC : ((H i).relIndex (L i) : ℂ) ≠ 0 := by
       exact_mod_cast (he i).ne'
@@ -2545,7 +2512,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
         (Section1.principalCharacter G - γ i1 +
           (a i1 : ℂ) • W i1 + r i1) (ν i φ) at hpair
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_add_left,
-      Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left,
+      Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left,
       hp, hγ, hW] at hpair
     simp only [sub_zero, mul_zero, zero_add] at hpair
     calc
@@ -2588,7 +2555,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
       Section1.scalarProduct G (r i1 - X) (ν i φ) = 0 := by
     have hi' := Finset.mem_filter.mp hi
     have hne : i ≠ i1 := (Finset.mem_erase.mp hi'.1).1
-    rw [Section5.scalarProduct_sub_left, hrνratio i hne φ hφ,
+    rw [Section5.scalarProduct_sub_left_pf53, hrνratio i hne φ hφ,
       hXν i hi φ hφ]
     ring
   have hGammaW (i : I) (hi : i ∈ calB) :
@@ -2643,7 +2610,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
           exact hi (Finset.mem_insert_of_mem hiU)
         rcases ih hiU with ⟨hleft, hright⟩
         constructor
-        · rw [Finset.sum_insert hj, Section5.scalarProduct_add_right,
+        · rw [Finset.sum_insert hj, Section3.sp_add_right,
             Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
             hWorth i j hij, hleft]
           simp
@@ -2682,7 +2649,7 @@ public theorem theorem_12_17_lowerBoundData_source_leaf
     nlinarith [Section5.cfNormSq_nonneg (r i1 - X)]
   have hdcoeffNorm (i : I) (hi : i ∈ calB) :
       1 ≤ Complex.normSq (dcoeff i) := by
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int
         (by simpa [β] using hβvirt i1)
         (by simpa [γ] using hγvirt i) with ⟨z, hz⟩
     have hz0 : z ≠ 0 := by

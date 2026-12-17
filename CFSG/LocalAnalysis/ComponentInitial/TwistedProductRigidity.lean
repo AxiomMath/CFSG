@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteQuadraticBases
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Mathlib.Algebra.Quandle
 
 public noncomputable section
 
@@ -10,11 +11,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 section Twisted
 
 variable {K : Type*} [Field K] [Fintype K] {n : ℕ}
-
-theorem pow_two_pow_mod (hcard : Fintype.card K = 2 ^ n) (x : K) (k : ℕ) :
-    x ^ 2 ^ k = x ^ 2 ^ (k % n) := by
-  conv_lhs => rw [← Nat.mod_add_div k n, pow_add, pow_mul, pow_mul, ← hcard,
-    FiniteField.pow_card_pow]
 
 theorem pow_two_pow_pow_two_pow (hcard : Fintype.card K = 2 ^ n) (x : K) (j t : Fin n) :
     (x ^ 2 ^ (j : ℕ)) ^ 2 ^ (t : ℕ) = x ^ 2 ^ ((j + t : Fin n) : ℕ) := by

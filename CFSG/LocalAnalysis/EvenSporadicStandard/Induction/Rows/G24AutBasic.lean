@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutRep
 public import CFSG.Sporadic.Co1Block.TwoBD
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -20,11 +21,11 @@ theorem gAi_get {j : ℕ} (hj : j < 3) : gAi[j]! = invCand nn gA[j]! := by
   rw [getElem!_map' gA (invCand nn) j (by simp [gA]; omega)]
 
 theorem rep_xa : Rep nn xa xBar := by
-  have h := strong_rep (j := 0) (by norm_num)
+  have h := CertificateChecks.KernelCo1B.Tri2045.strong_rep (j := 0) (by norm_num)
   rwa [strong0_eq] at h
 
 theorem rep_ya : Rep nn ya yBar := by
-  have h := strong_rep (j := 1) (by norm_num)
+  have h := CertificateChecks.KernelCo1B.Tri2045.strong_rep (j := 1) (by norm_num)
   rwa [strong1_eq] at h
 
 @[expose] noncomputable def gGen (σ : PP) : ℕ → PP := fun j =>
@@ -43,9 +44,9 @@ theorem mem_of_inD {g : Array ℕ} {G : PP} (hG : Rep nn g G) (h : inD g = true)
   mem_twoBD_of_sift hG h
 
 theorem xa_inv : isInvA nn xa (invCand nn xa) = true :=
-  isInvA_of_allPermsOK twoB_allPerms (j := 0) (by rw [twoBStrong_size]; norm_num)
+  isInvA_of_allPermsOK CertificateChecks.KernelCo1B.Tri2045.allPerms (j := 0) (by rw [twoBStrong_size]; norm_num)
 
 theorem ya_inv : isInvA nn ya (invCand nn ya) = true :=
-  isInvA_of_allPermsOK twoB_allPerms (j := 1) (by rw [twoBStrong_size]; norm_num)
+  isInvA_of_allPermsOK CertificateChecks.KernelCo1B.Tri2045.allPerms (j := 1) (by rw [twoBStrong_size]; norm_num)
 
 end CFSG.EvenSporadicStandard.G24Aut

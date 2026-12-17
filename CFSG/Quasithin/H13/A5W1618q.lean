@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A5W1618l
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -26,7 +29,7 @@ theorem eq_one_of_natAct_eq {K : Type} [Field K] [CharP K 2] {γ : ↥(StSL 2 K)
   have hx : ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).mulVec (Multiplicative.toAdd m) =
       Multiplicative.toAdd m := congrArg Multiplicative.toAdd hm
   exact Multiplicative.toAdd.injective
-    (eq_zero_of_mulVec_eq_of_pow_three (det_of_mem_statedSL γ) hM3 hM1 hx)
+    (eq_zero_of_mulVec_eq_of_pow_three (A7.det_of_mem_statedSL γ) hM3 hM1 hx)
 
 theorem exists_pow_three_of_isAltType {G : Type} [Group G] [Finite G] {K₀ : Subgroup G}
     {α : ↥K₀ →* ↥(alternatingGroup (Fin 5))} (hαs : Function.Surjective α)
@@ -80,7 +83,7 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
     (hCfix : ∀ g ∈ S.plus K, ∀ c ∈ C, g c = c)
     (hUV : ∀ g ∈ S.plus K, ∀ v : ↥(S.WK K), g v * v⁻¹ ∈ U) : False := by
   classical
-  have hcharK : CharP K' 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hK'4]; norm_num)
+  have hcharK : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hK'4]; norm_num)
   have hR := S.isTwoReducedIn_WK h1222 h517 hF hK.1 hT
   have hKW : K ≤ Subgroup.normalizer ((S.WK K : Subgroup G) : Set G) :=
     (le_sup_left.trans le_sup_left).trans hR.2.1
@@ -125,7 +128,7 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
     rw [e]
     exact K₀.mul_mem (K₀.inv_mem hk) haK
   have hKVQ : K₀ ⊓ V' ≤ blockQ K₀ := by
-    refine le_pCoreOf_of_normalizes inf_le_left (fun k hk => ?_) ?_
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left (fun k hk => ?_) ?_
     · exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hk, hHV (Subgroup.mem_sup_left hk)⟩
     · intro g
@@ -212,7 +215,7 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
     intro w
     obtain ⟨u, rfl⟩ := hβs w
     have hu : (u : G) ∈ X ⊔ blockZ K₀ := by rw [hXZ]; exact u.2
-    obtain ⟨x, hx, z, hz, hxz⟩ := S1417.exists_mul_of_mem_sup_of_commute hcXZ hu
+    obtain ⟨x, hx, z, hz, hxz⟩ := mem_sup_of_comm hcXZ hu
     refine ⟨x, hx, hXU hx, ?_⟩
     have hzk : (⟨z, hz.1⟩ : ↥(blockU K₀)) ∈ β₀.ker := by
       rw [hβk]
@@ -231,8 +234,8 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
     exact hmov12 h2.symm
   ·
     set yp : MulAut ↥(S.WK K) := conjAct (S.WK K) ⟨(y : G), hyW⟩ with hypdef
-    have hyN : yp ∈ S.plus K := hK₀im ▸ Setup.mem_autOn_iff.2 ⟨⟨(y : G), hyW⟩, y.2, rfl⟩
-    have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    have hyN : yp ∈ S.plus K := hK₀im ▸ CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨(y : G), hyW⟩, y.2, rfl⟩
+    have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     obtain ⟨γ, hγ⟩ : ∃ γ : ↥(StSL 2 K'), π γ = ⟨yp, hyN⟩ := hπ.1 _
     have hyp3 : yp ^ 3 = 1 := by
       have : (⟨(y : G), hyW⟩ : ↥(Subgroup.normalizer ((S.WK K : Subgroup G) : Set G))) ^ 3 = 1 :=
@@ -254,16 +257,16 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
         (y : G) * w * (y : G)⁻¹ := by
       intro w
       rw [hγ]
-      exact InternalSec.coe_conjAct_apply _ w
+      exact Ch4.G2Ru.conjAct_apply_coe _ w
     have hXUW : ∀ x (hx : x ∈ X), (⟨x, hVW (hXV hx)⟩ : ↥(S.WK K)) ∈ U := by
       have hle : X ≤ U.map (S.WK K).subtype := by
         rw [hXdef, Subgroup.commutator_le]
         intro k hk a ha
         have hkW := hK₀W hk
         have hkN : conjAct (S.WK K) ⟨k, hkW⟩ ∈ S.plus K :=
-          hK₀im ▸ Setup.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
+          hK₀im ▸ CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
         refine ⟨_, hUV _ hkN ⟨a, hVW ha⟩, ?_⟩
-        rw [Subgroup.subtype_apply, Subgroup.coe_mul, InternalSec.coe_conjAct_apply,
+        rw [Subgroup.subtype_apply, Subgroup.coe_mul, Ch4.G2Ru.conjAct_apply_coe,
           Subgroup.coe_inv, commutatorElement_def]
       intro x hx
       obtain ⟨w, hwU, hw⟩ := hle hx
@@ -300,7 +303,7 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
         ((S.WK K).inv_mem (hVW (hXV hx₁X)))
     set cW : ↥(S.WK K) := ⟨_, hcV⟩ with hcWdef
     have hcWe : cW = yp xW * xW⁻¹ := Subtype.ext (by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, hypdef, InternalSec.coe_conjAct_apply])
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, hypdef, Ch4.G2Ru.conjAct_apply_coe])
     have hcWU : cW ∈ U := hcWe ▸ hUV yp hyN xW
     have hcfix : (((π γ : ↥(S.plus K)) : MulAut ↥(S.WK K)) cW) = cW := by
       apply Subtype.ext
@@ -328,9 +331,9 @@ theorem false_of_altBlock_of_natural (h1222 : Stmt12_2_2)
       refine ⟨hx₁U, Subgroup.mem_centralizer_iff.mpr fun k hk => ?_⟩
       have hkW := hK₀W hk
       have hkN : conjAct (S.WK K) ⟨k, hkW⟩ ∈ S.plus K :=
-        hK₀im ▸ Setup.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
+        hK₀im ▸ CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
       have h1 := congrArg Subtype.val (hCfix _ hkN xW hxC)
-      rw [InternalSec.coe_conjAct_apply] at h1
+      rw [Ch4.G2Ru.conjAct_apply_coe] at h1
       calc k * x₁ = k * x₁ * k⁻¹ * k := by group
         _ = x₁ * k := by rw [h1]
     have h0 : β₀ ⟨x₁, hx₁U⟩ = 1 := by

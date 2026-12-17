@@ -102,7 +102,7 @@ theorem rational_e7_twisted_e6_triality_component_prime_divisibility
       (fun l _ hγ => wordWeylMatrix_mul_one_conj_pinnedX l hγ) (one_mem _)
       (map_conj_one_adjointGroup _ k) n7 (r7 x hx hx2) ℓ hℓ L hL hLc
   · exact prime_of_isFiniteToralTwistReduction p hp hk he (Or.inr (Or.inl rfl))
-      TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6 h6.theta
+      TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
       (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
       (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 k (Or.inl rfl))
       n6 (r6 x hx hx2) ℓ hℓ L hL hLc

@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Four
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5NoInv
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -19,7 +24,7 @@ theorem not_dvd_card_mulAut_of_card_le_256 {W : Type} [CommGroup W] [Finite W]
     by_contra h
     have : 2 ^ 9 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv
@@ -50,50 +55,11 @@ theorem odd_orderOf_of_isPGroup_seven {G : Type*} [Group G] {H : Subgroup G} (h7
   have h1 : x ^ 7 ^ k = 1 := by simpa using congrArg Subtype.val hk
   exact Odd.of_dvd_nat (Odd.pow (by decide)) (orderOf_dvd_of_pow_eq_one h1)
 
-theorem conj_mem_map_of_characteristic' {H : Type*} [Group H] {X : Subgroup H} {D : Subgroup X}
-    [hD : D.Characteristic] {g : H} (hg : g ∈ Subgroup.normalizer (X : Set H)) {x : H}
-    (hx : x ∈ D.map X.subtype) : g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-theorem map_pCore_le_pCore_of_isSubnormal' {H : Type*} [Group H] [Finite H] {p : ℕ}
-    {X : Subgroup H} (hX : X.IsSubnormal) :
-    (CFSG.pCore p X).map X.subtype ≤ CFSG.pCore p H := by
-  have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ Subgroup.normalizer (X : Set H) →
-      (CFSG.pCore p X).map X.subtype ≤ (CFSG.pCore p Y).map Y.subtype := by
-    intro X Y hXY hYN
-    have hLY : (CFSG.pCore p X).map X.subtype ≤ Y := (Subgroup.map_subtype_le _).trans hXY
-    have hle : ((CFSG.pCore p X).map X.subtype).subgroupOf Y ≤ CFSG.pCore p Y := by
-      apply le_sSup
-      refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using conj_mem_map_of_characteristic' (hYN y.2) hl
-      · exact ((CFSG.pCore_isPGroup).map X.subtype).of_equiv
-          (Subgroup.subgroupOfEquivOfLe hLY).symm
-    calc (CFSG.pCore p X).map X.subtype
-        = (((CFSG.pCore p X).map X.subtype).subgroupOf Y).map Y.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLY).symm
-      _ ≤ (CFSG.pCore p Y).map Y.subtype := Subgroup.map_mono hle
-  induction hX with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic' ?_ hl⟩,
-      (CFSG.pCore_isPGroup).map _⟩
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-    exact Subgroup.mem_top g
-  | step X Y hXY hY hN ih =>
-    exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
-
 theorem le_pCore_of_isSubnormal {H : Type*} [Group H] [Finite H] {p : ℕ} {Z : Subgroup H}
     (hZ : Z.IsSubnormal) (hp : IsPGroup p ↥Z) : Z ≤ CFSG.pCore p H := by
   have htop : CFSG.pCore p Z = ⊤ :=
     le_antisymm le_top (le_sSup ⟨inferInstance, hp.of_equiv Subgroup.topEquiv.symm⟩)
-  have h := map_pCore_le_pCore_of_isSubnormal' (p := p) hZ
+  have h := RouteC.routeC_pCore_map_le_of_isSubnormal (p := p) hZ
   rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   exact h
 
@@ -159,7 +125,7 @@ theorem le_commutator : K ≤ ⁅K, Y⁆ := by
     rw [← h.xsup]
     refine sup_le (le_sup_left.trans Subgroup.le_normalizer) ?_
     intro k hk
-    exact mem_normalizer_of_conj_mem (fun m hm => hkey k hk m hm)
+    exact mem_normalizer_of_conj' (fun m hm => hkey k hk m hm)
       (fun m hm => by simpa using hkey k⁻¹ (K.inv_mem hk) m hm)
   have hYC : Y ⊔ C = X := h.hgen (Y ⊔ C) (sup_le h.yx (hCK.trans h.kx)) le_sup_left hnorm
   intro k hk
@@ -187,7 +153,7 @@ theorem card_commV_commutator_le {r y : MulAut V} (hy : y ∈ Y) :
     exact mul_mem (Subgroup.mem_sup_right h1) h2
   have hle : Subgroup.zpowers ⁅r, y⁆ ≤ Y ⊔ Y.map (MulAut.conj r).toMonoidHom :=
     Subgroup.zpowers_le.mpr hcH
-  exact (Subgroup.card_le_of_le (commV_mono hle)).trans (card_commV_sup_conj_le h.ucard r)
+  exact (Subgroup.card_le_of_le (GroupTheory.commV_mono_g7m hle)).trans (card_commV_sup_conj_le h.ucard r)
 
 omit [Finite V] in
 theorem commutator_mem {r y : MulAut V} (hr : r ∈ K) (hy : y ∈ X) : ⁅r, y⁆ ∈ K := by
@@ -207,9 +173,9 @@ theorem commute_commutators {r₁ y₁ r₂ y₂ : MulAut V} (hr₁ : r₁ ∈ K
   have hS7 : IsPGroup 7 ↥S := h.k7.to_le hSK
   have hSodd : ∀ x ∈ S, Odd (orderOf x) := fun x hx => odd_orderOf_of_isPGroup_seven hS7 hx
   have hcommV : Nat.card ↥(commV S) ≤ 256 := by
-    have h1 := Subgroup.card_le_of_le (commV_sup_le (Subgroup.zpowers ⁅r₁, y₁⁆)
+    have h1 := Subgroup.card_le_of_le (Quasithin.commV_sup_le151c (Subgroup.zpowers ⁅r₁, y₁⁆)
       (Subgroup.zpowers ⁅r₂, y₂⁆))
-    have h2 := card_sup_le_mul (commV (Subgroup.zpowers ⁅r₁, y₁⁆))
+    have h2 := card_sup_le_mul627 (commV (Subgroup.zpowers ⁅r₁, y₁⁆))
       (commV (Subgroup.zpowers ⁅r₂, y₂⁆))
     have h3 := h.card_commV_commutator_le (r := r₁) hy₁
     have h4 := h.card_commV_commutator_le (r := r₂) hy₂
@@ -323,7 +289,7 @@ theorem eq_of_normalizes {X : Subgroup (MulAut V)} (hXG : X ≤ G) (hYX : Y ≤ 
       rintro x hx _ ⟨a', ha', rfl⟩
       exact ⟨⟨x, hx⟩ * a' * ⟨x, hx⟩⁻¹,
         (CFSG.pCore_normal (p := 7) (G := ↥X)).conj_mem a' ha' ⟨x, hx⟩, by simp⟩
-    exact mem_normalizer_of_conj_mem (key x hx) (fun a ha => by simpa using key x⁻¹ (X.inv_mem hx) a ha)
+    exact mem_normalizer_of_conj' (key x hx) (fun a ha => by simpa using key x⁻¹ (X.inv_mem hx) a ha)
   have hRK : R ≤ K := by
     have hRn : (R.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hRX).mpr hXR
     have hle : R.subgroupOf X ≤ CFSG.pCore 7 ↥X :=
@@ -452,7 +418,7 @@ theorem eq_of_normalizes {X : Subgroup (MulAut V)} (hXG : X ≤ G) (hYX : Y ≤ 
     have hcstab : c ∈ stabV W := le_stabV_commV _ (Subgroup.mem_zpowers c)
     have htnorm : t ∈ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup (MulAut V)) :
         Set (MulAut V)) := by
-      refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+      refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
       · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         have : t * c ^ k * t⁻¹ = c⁻¹ ^ k := by rw [← htc, conj_zpow]
         rw [this]

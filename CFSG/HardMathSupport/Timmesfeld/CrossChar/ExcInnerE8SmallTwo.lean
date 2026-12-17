@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodA2E8
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyE8Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.Blueprint CFSG.Blu
   CFSG.RankThree.PartOne.KE CFSG.RankThree.Lattice CFSG.LieType.SeitzGeneration
 
 set_option linter.unusedSectionVars false
-
-theorem primePower_p_eq_two {q : TauCeti.PrimePower} (hq2 : q.card = 2) : q.p = 2 := by
-  rw [TauCeti.PrimePower.card_def] at hq2
-  exact ((Nat.Prime.pow_eq_iff Nat.prime_two).1 hq2).1
 
 theorem orderOf_two_zmod_seven : orderOf ((2 : ℕ) : ZMod 7) = 3 := by
   rw [orderOf_eq_iff (by norm_num)]
@@ -39,11 +37,11 @@ theorem innerPlaneBalance_two_of_class (k : LieFamily) (hk : IsExceptionalFam k)
       InnerPlaneBalance p (CatT ⟨excIndex k q, hv⟩) := by
   intro q hv hq2
   have hpq : p ≠ q.p := by
-    rw [primePower_p_eq_two hq2]
+    rw [p_eq_two_of_card_eq_two hq2]
     omega
   obtain ⟨L, hF, hA, S, hSq, hAlg, hC, hsyl, ⟨ε⟩⟩ :=
     ha hk q hv p hp ⟨hp7, by rw [hq2]; exact he⟩ hpq
-  have hinj := conj_injective_of_mulEquiv ε (conj_injective_of_center_bot (hZ q hv))
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε (conj_injective_of_center_bot (hZ q hv))
   exact InnerPlaneBalance.of_mulEquiv ε
     (innerPlaneBalance_of_langSetup_rigid S hsyl (hrig L S (hSq.trans hq2) hAlg hC) hcp hinj)
 

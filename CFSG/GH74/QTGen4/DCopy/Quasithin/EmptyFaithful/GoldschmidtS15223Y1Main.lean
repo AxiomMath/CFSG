@@ -35,7 +35,7 @@ theorem input15222ThreeCanon_of_F4 (h5 : StageLemma15205_F4) (h159 : StageLemma1
     have h1 := Subgroup.relIndex_eq_one.mpr h
     rw [hD.h17.2.2] at h1
     omega
-  obtain ⟨t, htT, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hnTS
+  obtain ⟨t, htT, htS⟩ := not_le_iff_exists_mem_notMem.mp hnTS
   obtain ⟨Z₁, hZ₁sup, hZ₁inf, hNI, -⟩ := hii.2.2.2
   obtain ⟨hZs4, hZse⟩ := card_zS152 hB₀ hD
   have hZc : ∀ a ∈ zSOf T Mc M B₀, ∀ b ∈ zSOf T Mc M B₀, a * b = b * a := by
@@ -48,7 +48,7 @@ theorem input15222ThreeCanon_of_F4 (h5 : StageLemma15205_F4) (h159 : StageLemma1
   have htZ : t ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 t htT).symm
+    exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t htT).symm
   have htn : t ∉ Subgroup.centralizer (zSOf T Mc M B₀ : Set G) := fun hc => htS ⟨htT, hc⟩
   obtain ⟨hZle, hZtle⟩ := le_sup_conjSub_of_klein hZs4 hZc hD.h17.2.1 hZ₁sup hZ₁inf htZs htZ htn
   have hS2 : IsPGroup 2 (sOf152 T Mc M B₀) := hs.qtfe.sylow.1.to_le S_le_T152

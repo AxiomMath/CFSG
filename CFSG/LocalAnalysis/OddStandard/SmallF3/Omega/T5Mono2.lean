@@ -88,7 +88,7 @@ theorem monoD_map_orbit {σ : Equiv.Perm (Fin 6)} (hσ : σ ∈ monoD) :
     simpa only [Finset.mem_insert, Finset.mem_singleton] using hpre i
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem NFrame.permOrth_mul_signChange_basis {c : ZMod 3}
+public theorem NFrame.permOrth_mul_signChange_basis {c : ZMod 3}
     (fr : NFrame Q (Fin 6) c) (σ : Equiv.Perm (Fin 6)) (J : Finset (Fin 6)) (i : Fin 6) :
     (((fr.permOrth σ * fr.signChange J : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b i)) =
       (if i ∈ J then (-1 : ZMod 3) else 1) • fr.b (σ i) := by
@@ -100,7 +100,7 @@ private theorem NFrame.permOrth_mul_signChange_basis {c : ZMod 3}
     simp [hi]
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem NFrame.eq_of_smul_basis_eq_smul_basis {c : ZMod 3} (fr : NFrame Q (Fin 6) c)
+public theorem NFrame.eq_of_smul_basis_eq_smul_basis {c : ZMod 3} (fr : NFrame Q (Fin 6) c)
     {i j : Fin 6} {a d : ZMod 3} (ha : a ≠ 0)
     (h : a • fr.b i = d • fr.b j) : i = j := by
   by_contra hij

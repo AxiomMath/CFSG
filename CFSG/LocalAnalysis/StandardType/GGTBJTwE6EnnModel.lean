@@ -69,7 +69,7 @@ theorem ggTwE6_center_eq_bot {G : Type} [Group G] [Finite G] {X : Subgroup G} {n
           ψ₀.ker ≤ Subgroup.center L' → commutator L' = ⊤ → Subgroup.center L' = ⊥) := by
     intro lab _ hlabeq
     subst hlabeq
-    refine nbrC_labelAll_guard ?_
+    refine tm_labelAll_guard ?_
     exact TwE6Delta.labelAll (Q := fun R _ _ => ∀ (L' : Type) [Group L'] [Finite L']
         (ψ₀ : L' →* R), Function.Surjective ψ₀ → ψ₀.ker ≤ Subgroup.center L' →
           commutator L' = ⊤ → Subgroup.center L' = ⊥) rfl
@@ -192,7 +192,7 @@ theorem ggTwE6_model_of_innerDiag (hRig : GGLabelRigidInput) {G : Type} [Group G
         fun R _ I _ => GGTorusLift p 5 R ∧ GGTwE6ModelAt p n R I) := by
     intro lab hlab hlabeq
     subst hlabeq
-    refine nbrC_labelAll_guard ?_
+    refine tm_labelAll_guard ?_
     have h1 := largeEvenLabelAll_torusLift_twE6Add_holds hp hlab ⟨rfl, hpq⟩
     have h2 : LargeEvenLabelAll (⟨.twE6, 0, n⟩ : LargeEvenLabel)
         fun R _ I _ => GGTwE6ModelAt p n R I :=

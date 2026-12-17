@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrPow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrSpData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrSpAut
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -55,7 +56,7 @@ theorem parabIrr_of_three_le (C : SpCover Y P r K I) (hr3 : 3 ≤ r)
     intro n hn
     obtain ⟨g', σ, hg'⟩ := exists_conj_fieldSp_flag_of_three_le hr3 hI
       (fun x hx => C.autHom_mem_flagStabilizer ⟨n, hNY hn⟩ (hNP hn) hx)
-    obtain ⟨k, hk⟩ := exists_frobenius_two_pow σ
+    obtain ⟨k, hk⟩ := exists_frob_pow σ
     exact ⟨_, actsAsPow_of_conj_fieldSp C hp hp2 (by omega) hI htI hmax hbig hPY hBY hB hBP hW
       (hmB n hn) hk hg'⟩
   have hall := forall_eq_one_of_actsAsPow (ρ := C.autHom) hBY hNY hcyc hirr hNB hpow

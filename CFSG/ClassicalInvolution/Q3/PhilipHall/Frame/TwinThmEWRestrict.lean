@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TightFamily
 public import CFSG.ClassicalInvolution.Asc77.AscAETSecViol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,16 +30,6 @@ theorem inDistinct_canonical (hΩ : HypOmegaGen Ω) {W : Subgroup G} (hW : W ∈
   have := (Sec6Gen.eta_abelian_of_cyc66 hΩ (Sec6Gen.cyc66 hΩ) hS₁ hinv).2
   rw [hWη, this]
   exact hS₁.2.1
-
-theorem mem_USet_restrict_of_le (hΩ : HypOmegaGen Ω) {Y L U : Subgroup G} (hU : U ∈ USet Ω)
-    (hL : L ∈ Ω) (hLY : L ≤ Y) (hUL : U ≤ L) : U.subgroupOf Y ∈ USet (restrictFamily Ω Y) := by
-  have hdat := hΩ.exists_data_of_mem_USet hU
-  obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := hdat
-  obtain ⟨R, hR, hUR, hcyc, hidx⟩ := hU
-  obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
-  have hJL : L = J := hΩ.eq_of_le_of_le hL hJ (hRJ.2.1.to_le hUR) h4 hUL (hUR.trans hRJ.1)
-  subst hJL
-  exact CFSG.ClassicalInvolution.Asc77.AscAET.mem_USet_restrict_of_sylow hL hLY hRJ hUR hcyc hidx
 
 theorem mem_sylow_of_mem {Y : Subgroup G} {S' : Sylow 2 G} {S₁ : Sylow 2 ↥Y}
     (hS₁ : (S₁ : Subgroup ↥Y).map Y.subtype ≤ (S' : Subgroup G)) {x : ↥Y}
@@ -95,7 +86,7 @@ theorem exists_W_restrict (hΩ : HypOmegaGen Ω) {Y : Subgroup G} {S' : Sylow 2 
       intro V hV
       obtain ⟨J, hJ, hVJ⟩ := Sec6Gen.exists_member_of_mem_USet hΛ (hsub hV).1
       exact ⟨J.map Y.subtype, mem_restrictFamily_iff.mp hJ, Subgroup.map_subtype_le J,
-        by rwa [subgroupOf_map_subtype']⟩
+        by rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]⟩
     choose! L₀ hL₀Ω hL₀Y hVL₀ using hmem
     have hkey : ∀ V ∈ η₂, (L₀ V ⊓ W') ∈ USet Ω := by
       intro V hV
@@ -113,7 +104,7 @@ theorem exists_W_restrict (hΩ : HypOmegaGen Ω) {Y : Subgroup G} {S' : Sylow 2 
       have hUinf := hkey V hV
       have hM := hL₀Ω V hV
       have hMY := hL₀Y V hV
-      refine ⟨mem_USet_restrict_of_le hΩ hUinf hM hMY inf_le_left, ?_, ?_⟩
+      refine ⟨CGT.PushingUpLit.SolKNA.R4.Perp23.Three.mem_USet_restrict_of_le_free hΩ hUinf hM hMY inf_le_left, ?_, ?_⟩
       · intro x hx
         exact hmemS x (hW'S (Subgroup.mem_subgroupOf.mp hx).2)
       · rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_left.trans hMY)]

@@ -204,3 +204,43 @@ public lemma characterProduct_smul_left (z : ℂ) (φ ψ : ClassFunction G) :
 end ScalarProduct
 
 end CFSG.Theory.Character
+
+end
+
+namespace CFSG.BenderGlauberman
+universe u v
+open CFSG
+open scoped BigOperators
+open scoped TensorProduct
+open Theory.Character
+
+/-- A character transported along a group isomorphism is a character. -/
+public theorem isCharacter_congr {G : Type u} {H : Type v} [Group G] [Group H]
+    (e : H ≃* G) {χ : ClassFunction G} (hχ : IsCharacter χ) :
+    IsCharacter (fun h : H => χ (e h)) := by
+  rcases hχ with ⟨n, ρ, hχeq⟩
+  refine ⟨n, ρ.comp e, ?_⟩
+  ext h
+  rw [hχeq]
+  rfl
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+universe u
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open Theory.Character
+
+/-- `Disjoint` is symmetric. -/
+public lemma _root_.CFSG.BenderGlauberman.disjoint_symm {G : Type u} [Group G] [Fintype G]
+    {φ ψ : ClassFunction G} (h : Theory.Character.Disjoint φ ψ) :
+    Theory.Character.Disjoint ψ φ := by
+  unfold Theory.Character.Disjoint
+  intro χ hχ hχψ
+  by_contra hχφ
+  exact hχψ (h χ hχ hχφ)
+
+end CFSG.BenderGlauberman

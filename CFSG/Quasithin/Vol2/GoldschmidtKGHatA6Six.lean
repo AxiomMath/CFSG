@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitStmts
 public import CFSG.Quasithin.Vol2.GoldschmidtKGHatA6F4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -12,16 +17,6 @@ open CFSG.Fischer CFSG.Quasithin.Vol2.KGHat
 section F4Model
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem neg_eq_self_zmod2 (w : W) : -w = w := by
-  have h : (-1 : ZMod 2) = 1 := by decide
-  calc -w = (-1 : ZMod 2) • w := (neg_one_smul _ w).symm
-    _ = w := by rw [h, one_smul]
-
-theorem add_self_zmod2 (w : W) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w]
-  have h : (2 : ZMod 2) = 0 := by decide
-  rw [h, zero_smul]
 
 theorem sq_eq_add_one [Finite W] (hW : Nat.card W = 2 ^ 6) {Γ : Type} [Group Γ]
     (hΓ : Group.IsPerfect Γ) (ρ : Γ →* (W →ₗ[ZMod 2] W)) (z₀ : Γ)
@@ -42,7 +37,7 @@ theorem sq_eq_add_one [Finite W] (hW : Nat.card W = 2 ^ 6) {Γ : Type} [Group Γ
     intro w hw
     rw [hmemW₀] at hw
     have h : z (z w) = -(z w + w) := eq_neg_of_add_eq_zero_left (by rw [← add_assoc]; exact hw)
-    rw [h, neg_eq_self_zmod2]
+    rw [h, neg_V]
   obtain ⟨w₁, hw₁⟩ := hne
   have hu : z w₁ + w₁ ∈ W₀ := by
     rw [hmemW₀]
@@ -52,10 +47,10 @@ theorem sq_eq_add_one [Finite W] (hW : Nat.card W = 2 ^ 6) {Γ : Type} [Group Γ
     have e3 : (w₁ + z (z w₁)) + (z (z w₁) + z w₁) + (z w₁ + w₁) =
         (w₁ + w₁) + (z (z w₁) + z (z w₁)) + (z w₁ + z w₁) := by abel
     rw [e3]
-    simp [add_self_zmod2]
+    simp [add_self_V]
   have hu0 : z w₁ + w₁ ≠ 0 := fun h => by
     have h' : z w₁ = -w₁ := eq_neg_of_add_eq_zero_left h
-    exact hw₁ (by rw [h', neg_eq_self_zmod2])
+    exact hw₁ (by rw [h', neg_V])
   let z' : W₀ →ₗ[ZMod 2] W₀ := z.restrict (fun w hw => hinv z₀ w hw)
   have hzz' : ∀ x : W₀, z' (z' x) = z' x + x := fun x => Subtype.ext (hz' x x.2)
   let α' : Γ →* (W₀ →ₗ[ZMod 2] W₀) :=
@@ -257,22 +252,6 @@ theorem realizes_nat_range {V : Type} [CommGroup V] (H : Subgroup (MulAut V)) {K
       rw [hγ, he]
       simp
 
-theorem alt6_noncomm : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup (alternatingGroup (Fin 6)) :=
-    { (inferInstance : Group (alternatingGroup (Fin 6))) with mul_comm := h }
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by norm_num)
-  have hp := IsSimpleGroup.prime_card (α := alternatingGroup (Fin 6))
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 6)), Fintype.card_perm,
-    Fintype.card_fin] at h2
-  have h6 : (6 : ℕ).factorial = 720 := by decide
-  have h360 : Nat.card (alternatingGroup (Fin 6)) = 360 := by omega
-  rw [h360] at hp
-  exact absurd hp (by norm_num)
-
 theorem isHat_alt6 {X : Type} [Group X] (hp : Group.IsPerfect X)
     (hZ : Nat.card (Subgroup.center X) = 3)
     (e : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin 6)) :
@@ -280,7 +259,7 @@ theorem isHat_alt6 {X : Type} [Group X] (hp : Group.IsPerfect X)
   have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by norm_num)
   refine ⟨⟨hp, e.isSimpleGroup, ?_⟩, hZ, ⟨e⟩⟩
-  obtain ⟨x, y, hxy⟩ := alt6_noncomm
+  obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   refine ⟨e.symm x, e.symm y, fun h => hxy ?_⟩
   have h' := congrArg e h
   simpa using h'

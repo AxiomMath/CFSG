@@ -73,12 +73,6 @@ variable (hp : p.Prime) (hA : ∀ a : A, a ^ p = 1) (hpK : (p : K) ≠ 0)
 variable (Q : QuadraticForm K V) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
 variable (h2 : (2 : K) ≠ 0) (hρQ : ∀ (a : A) (v : V), Q (ρ a v) = Q v) (hp2 : p ≠ 2)
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem polar_comp_subtype' (U : Submodule K V) (u w : U) :
-    polar (Q.comp U.subtype) u w = polar Q (u : V) (w : V) := by
-  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, map_add]
-  rfl
-
 @[expose] noncomputable def restrictRep (U : Submodule K V) (hU : ∀ (b : A), ∀ v ∈ U, ρ b v ∈ U)
     (a : A) : U ≃ₗ[K] U :=
   LinearEquiv.ofLinearMap ((ρ a).restrict (hU a)) ((ρ a⁻¹).restrict (hU a⁻¹))
@@ -117,9 +111,9 @@ theorem int_dvd_of_weightPlane {H : Wt.Hyperplane A p} (hH : Wt.weightSpace ρ H
         fun w hw => hu ⟨w, hw⟩)
     refine ⟨fun u hu => key u fun w => ?_, fun u hu => key u fun w => ?_⟩
     · have := hu w
-      rwa [polarBilin_apply_apply, polar_comp_subtype' Q] at this
+      rwa [polarBilin_apply_apply, S172C.Cent.polar_comp_subtype_cent Q] at this
     · have := hu w
-      rwa [polarBilin_apply_apply, polar_comp_subtype' Q,
+      rwa [polarBilin_apply_apply, S172C.Cent.polar_comp_subtype_cent Q,
         polar_comm] at this
   have hgO : restrictRep ρ U hU a ∈ TauCeti.QuadraticMap.orthogonalGroup (Q.comp U.subtype) :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => hρQ a v

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.GLTwoSL
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -76,16 +80,6 @@ private theorem r10h5_relIndex_comm {f : ℕ} (hf : f.Prime) (hf3 : f ≠ 3) {A 
     exact (Nat.pow_le_pow_iff_right hf.one_lt).1 h3
   exact r10h5_relIndex_lin hf hf3 hV ρA hY E hE3 hEc
 
-private theorem r10h5_closure_comm {G : Type*} [Group G] {S : Set G}
-    (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ a ∈ closure S, ∀ b ∈ closure S, a * b = b * a := by
-  have h1 : closure S ≤ centralizer S := (closure_le _).2 fun a ha =>
-    mem_centralizer_iff.2 fun b hb => h b hb a ha
-  intro a ha b hb
-  have h2 := h1 ha
-  rw [← centralizer_closure] at h2
-  exact (mem_centralizer_iff.1 h2 b hb).symm
-
 private def r10h5_commHom {G : Type*} [Group G] (hcl : ∀ a b : G, ⁅a, b⁆ ∈ center G) (v : G) :
     G →* center G :=
   MonoidHom.mk' (fun g => ⟨⁅v, g⁆, hcl v g⟩) fun a b => Subtype.ext <| by
@@ -135,7 +129,7 @@ private theorem r10h5_card_quotient_center_le {G : Type*} [Group G] [Finite G] {
     exact Nat.le_of_mul_le_mul_right h4 hpos
   let B : Subgroup G := closure (insert v (center G : Set G))
   have hB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
-    refine r10h5_closure_comm fun a ha b hb => ?_
+    refine GroupTheory.TwoWeights.closure_comm fun a ha b hb => ?_
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
     · rfl
     · exact mem_center_iff.1 hb _
@@ -151,7 +145,7 @@ private theorem r10h5_card_quotient_center_le {G : Type*} [Group G] [Finite G] {
   have hvw : v * w = w * v := (r10h5_mem_ker_commHom hcl v w).1 hwK
   let A : Subgroup G := closure (insert w (insert v (center G : Set G)))
   have hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-    refine r10h5_closure_comm fun a ha b hb => ?_
+    refine GroupTheory.TwoWeights.closure_comm fun a ha b hb => ?_
     rcases ha with rfl | rfl | ha <;> rcases hb with rfl | rfl | hb
     · rfl
     · exact hvw.symm
@@ -206,7 +200,7 @@ private theorem r10h5_card_center_le {G : Type*} [Group G] [Finite G] {f : ℕ} 
   have hGp : IsPGroup f G := fun g => ⟨1, by simpa using hexp g⟩
   let B : Subgroup G := closure (insert v (center G : Set G))
   have hB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
-    refine r10h5_closure_comm fun a ha b hb => ?_
+    refine GroupTheory.TwoWeights.closure_comm fun a ha b hb => ?_
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
     · rfl
     · exact mem_center_iff.1 hb _
@@ -226,23 +220,6 @@ private theorem r10h5_card_center_le {G : Type*} [Group G] [Finite G] {f : ℕ} 
   calc Nat.card (center G) = f ^ a := ha
     _ ≤ f ^ 1 := Nat.pow_le_pow_right hf.pos (by omega)
     _ = f := pow_one f
-
-private theorem r10h5_commutator_central_mul {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ center G) (hw : w ∈ center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hzb : ∀ g : G, g * z = z * g := mem_center_iff.1 hz
-  have hwb : ∀ g : G, g * w = w * g := mem_center_iff.1 hw
-  have h1 : a * z * (b * w) = a * b * (z * w) := by
-    rw [show a * z * (b * w) = a * (z * b) * w by group, ← hzb b]
-    group
-  have h2 : b * w * (a * z) = b * a * (z * w) := by
-    rw [show b * w * (a * z) = b * (w * a) * z by group, ← hwb a, hwb z]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  have e : a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * z * (b * w) * (b * w * (a * z))⁻¹ := by
-    group
-  rw [e, h1, h2]
-  group
 
 private def r10h5_quotAut {G : Type*} [Group G] (φ : MulAut G) : MulAut (G ⧸ center G) :=
   QuotientGroup.congr (center G) (center G) φ (map_center_eq φ)
@@ -308,7 +285,7 @@ private theorem r10h5_aut_trivial {D : Type} [Group D] [Finite D] {f : ℕ} (hf 
     obtain ⟨z₂, hz₂, h₂⟩ : ∃ z ∈ center D, φ b₀ = b₀ * z :=
       ⟨b₀⁻¹ * φ b₀, hQ b₀, (mul_inv_cancel_left b₀ (φ b₀)).symm⟩
     rw [map_commutatorElement, h₁, h₂]
-    exact r10h5_commutator_central_mul hz₁ hz₂
+    exact commutatorElement_mul_center hz₁ hz₂
   have hZ : ∀ z ∈ center D, φ z = z := by
     intro z hz
     have hz' : z ∈ Subgroup.zpowers ⁅a₀, b₀⁆ := by
@@ -357,45 +334,6 @@ theorem relIndex_le_three_of_action {D : Type} [Group D] [Finite D] {f : ℕ} (h
     exact (r10h5_relIndex_anti hmono).trans hres
 
 
-private theorem r10h6_mem_centralizer_of_fixing {X : Type} [Group X] {f : ℕ} (hf : f.Prime)
-    (hf3 : f ≠ 3) {F : Subgroup X} {D : Subgroup F}
-    (hfix : IsPGroup f (fixingSubgroup (MulAut F) (D : Set F))) {r : X}
-    (hrN : r ∈ normalizer (F : Set X)) (hr3 : ∃ m : ℕ, r ^ 3 ^ m = 1)
-    (hrD : ∀ d ∈ D, (d : X) * r = r * (d : X)) : r ∈ centralizer (F : Set X) := by
-  set φ : MulAut F := F.normalizerMonoidHom ⟨r, hrN⟩ with hφ
-  have hφapp : ∀ g : F, ((φ g : F) : X) = r * g * r⁻¹ := fun _ => rfl
-  have hmem : φ ∈ fixingSubgroup (MulAut F) (D : Set F) := by
-    rw [mem_fixingSubgroup_iff (MulAut F)]
-    intro d hd
-    apply Subtype.ext
-    change ((φ d : F) : X) = d
-    rw [hφapp, ← hrD d hd, mul_inv_cancel_right]
-  obtain ⟨n, hn⟩ := hfix ⟨φ, hmem⟩
-  have hn' : φ ^ f ^ n = 1 := congrArg Subtype.val hn
-  obtain ⟨m, hm⟩ := hr3
-  have hm' : φ ^ 3 ^ m = 1 := by
-    have h1 : (⟨r, hrN⟩ : normalizer (F : Set X)) ^ 3 ^ m = 1 :=
-      Subtype.ext (by simpa using hm)
-    rw [hφ, ← map_pow, h1, map_one]
-  have hcop : Nat.Coprime (f ^ n) (3 ^ m) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes hf Nat.prime_three).2 hf3)
-  have hφ1 : φ = 1 := by
-    rw [← orderOf_eq_one_iff]
-    exact Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hn')
-      (orderOf_dvd_of_pow_eq_one hm')
-  rw [mem_centralizer_iff]
-  intro x hx
-  have h2 : ((φ ⟨x, hx⟩ : F) : X) = x := by rw [hφ1]; rfl
-  rw [hφapp] at h2
-  exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-
-private theorem r10h6_conj_mem_map {X : Type} [Group X] {F : Subgroup X}
-    {D : Subgroup F} (hD : D.Characteristic) {r : X} (hrN : r ∈ normalizer (F : Set X)) {k : X}
-    (hk : k ∈ D.map F.subtype) : r * k * r⁻¹ ∈ D.map F.subtype := by
-  obtain ⟨d, hd, rfl⟩ := mem_map.1 hk
-  exact mem_map.2 ⟨F.normalizerMonoidHom ⟨r, hrN⟩ d,
-    characteristic_iff_le_comap.mp hD (F.normalizerMonoidHom ⟨r, hrN⟩) hd, rfl⟩
-
 private theorem r10h6_comm_le_centralizer {X : Type} [Group X] {F : Subgroup X}
     {D : Subgroup F} (hDcomm : ⁅D, (⊤ : Subgroup F)⁆ ≤ D ⊓ centralizer (D : Set F)) :
     ⁅D.map F.subtype, D.map F.subtype⁆ ≤
@@ -417,25 +355,6 @@ private theorem r10h6_comm_center {X : Type} [Group X] {D' : Subgroup X}
   have h1 : ⁅(a : X), (b : X)⁆ ∈ centralizer (D' : Set X) :=
     h (commutator_mem_commutator a.2 b.2)
   exact Subtype.ext (mem_centralizer_iff.1 h1 g g.2)
-
-private theorem r10h6_card_comm_le {X : Type*} [Group X] [Finite X] {f : ℕ} (hf : f.Prime)
-    {D : Subgroup X} (hD : IsPGroup f D) (hexp : ∀ d ∈ D, d ^ f = 1)
-    (hrk : CFSG.Open.pRank f D ≤ 2) (E : Subgroup D) (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) :
-    Nat.card E ≤ f ^ 2 := by
-  have : Fact f.Prime := ⟨hf⟩
-  have hel : IsElemAbelian f E :=
-    ⟨⟨⟨fun a b => Subtype.ext (hE a a.2 b b.2)⟩⟩, fun x _ => Subtype.ext (hexp x x.2)⟩
-  have hel' : IsElemAbelian f (E.map D.subtype) :=
-    CFSG.SectionRank.isElemAbelian_map hel D.subtype
-  have hED : E.map D.subtype ≤ D := by
-    rintro _ ⟨x, -, rfl⟩
-    exact x.2
-  have hcard : Nat.card (E.map D.subtype) = Nat.card E :=
-    Subgroup.card_map_of_injective Subtype.val_injective
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (hD.to_le hED)
-  have hk2 : k ≤ 2 := (CFSG.SectionRank.le_pRank hf.one_lt hED hel' hk).trans hrk
-  rw [← hcard, hk]
-  exact Nat.pow_le_pow_right hf.pos hk2
 
 private def r10h6_conjAut {X : Type*} [Group X] (D : Subgroup X) (r : X)
     (hr : r ∈ normalizer (D : Set X)) : MulAut D where
@@ -474,7 +393,7 @@ private theorem r10h6_inter_eq {X : Type} [Group X] {f : ℕ} (hf : f.Prime) (hf
     have hyK' : ρ y = 1 := MonoidHom.mem_ker.1 hyK
     refine ⟨mem_subgroupOf.1 hyE, ?_⟩
     show (y : X) ∈ centralizer (F : Set X)
-    refine r10h6_mem_centralizer_of_fixing hf hf3 hfix (hYF y.2) ⟨1, ?_⟩ ?_
+    refine gl65_mem_centralizer_of_fixing hf hf3 hfix (hYF y.2) ⟨1, ?_⟩ ?_
     · simpa using hE3 _ (mem_subgroupOf.1 hyE)
     · intro d hd
       have hdD : F.subtype d ∈ D.map F.subtype := mem_map_of_mem F.subtype hd
@@ -517,13 +436,13 @@ theorem cyc_relIndex_le_three {X : Type} [Group X] [Finite X] {f : ℕ} (hf : f.
     have hYD : Y ≤ normalizer ((D.map F.subtype : Subgroup X) : Set X) := by
       rw [le_normalizer_iff]
       intro r hr k hk
-      exact r10h6_conj_mem_map hDchar (hYF hr) hk
+      exact pu_conj_mem hDchar (hYF hr) hk
     have hcl : ∀ a b : ↥(D.map F.subtype), ⁅a, b⁆ ∈ center ↥(D.map F.subtype) :=
       r10h6_comm_center (r10h6_comm_le_centralizer hDcomm)
     have hexpS : ∀ g : ↥(D.map F.subtype), g ^ f = 1 := fun g =>
       Subtype.ext (hexpD g g.2)
     have hES : ∀ S : Subgroup ↥(D.map F.subtype), (∀ a ∈ S, ∀ b ∈ S, a * b = b * a) →
-        Nat.card S ≤ f ^ 2 := fun S hS => r10h6_card_comm_le hf hPD hexpD hrkD S hS
+        Nat.card S ≤ f ^ 2 := fun S hS => gl65rep_card_comm_le hf hPD hexpD hrkD S hS
     obtain ⟨ρ, hρ⟩ : ∃ ρ : Y →* MulAut ↥(D.map F.subtype),
         ∀ (y : Y) (d : ↥(D.map F.subtype)),
           ((ρ y d : ↥(D.map F.subtype)) : X) = (y : X) * (d : X) * (y : X)⁻¹ :=

@@ -11,6 +11,12 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yBasic
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -75,21 +81,21 @@ theorem a6vi_core {P : Sylow 3 G} {x : G} {T : Subgroup G} {n n' : G}
   have hy₂' : (n' * n) * x * (n' * n)⁻¹ = y₂ := by rw [hy₂, hy]; group
   have hn'Q : n' ∈ normalizer (Q : Set G) := by
     rw [hQeq]
-    exact a6vi_mem_normalizer_sup hn'T (sr628_centralizer_le_normalizer_zpowers x hn'x)
+    exact mem_normalizer_sup_of_mem hn'T (ggCentralizer_le_normalizer_zpowers x hn'x)
   have hD : ∀ g : G, (zpowers x).map (MulAut.conj g).toMonoidHom ≤ Q →
       zpowers (g * x * g⁻¹) = zpowers x ∨ zpowers (g * x * g⁻¹) = zpowers y ∨
         zpowers (g * x * g⁻¹) = zpowers y₂ := by
     intro g hg
     rcases hconjT g hg with h0 | hT'
-    · exact Or.inl (by rw [← a6vi_map_conj_zpowers]; exact h0)
-    · have hwT : g * x * g⁻¹ ∈ T := hT' (by rw [a6vi_map_conj_zpowers]; exact mem_zpowers _)
+    · exact Or.inl (by rw [← spw_zpowers_conj]; exact h0)
+    · have hwT : g * x * g⁻¹ ∈ T := hT' (by rw [spw_zpowers_conj]; exact mem_zpowers _)
       by_contra hne
       push Not at hne
       obtain ⟨-, hne1, hne2⟩ := hne
       exact hL33 n (n' * n) g hnT (by rw [hy₂']; exact hy₂T) hwT (by rw [hy₂']; exact hL12)
         (fun h => hne1 h.symm) (by rw [hy₂']; exact fun h => hne2 h.symm)
   have hmapQ : ∀ g : G, g * x * g⁻¹ ∈ Q → (zpowers x).map (MulAut.conj g).toMonoidHom ≤ Q :=
-    fun g hg => by rw [a6vi_map_conj_zpowers]; exact zpowers_le.mpr hg
+    fun g hg => by rw [spw_zpowers_conj]; exact zpowers_le.mpr hg
   have hlineQ : ∀ w : G, (w = x ∨ w = y ∨ w = y₂) →
       ∃ g : G, w = g * x * g⁻¹ ∧ (zpowers x).map (MulAut.conj g).toMonoidHom ≤ Q := by
     intro w hw
@@ -106,7 +112,7 @@ theorem a6vi_core {P : Sylow 3 G} {x : G} {T : Subgroup G} {n n' : G}
     rw [e]
     refine hD (h * g) ?_
     rw [← a6vi_map_conj_mul]
-    exact a6vi_map_conj_le hh hg
+    exact map_conj_le_of_mem_normalizer hh hg
   obtain ⟨r, hrN, -, hr3Q, hrx, hry, hry₂⟩ :=
     a6vi_exists_three_cycle hQsyl hx1 hx3 hL01 hL02 hL12 hperm hn rfl hn'Q hn'xx rfl
   have hr3C : r ^ 3 ∈ centralizer ({x} : Set G) := hQsyl.le hr3Q
@@ -118,7 +124,7 @@ theorem a6vi_core {P : Sylow 3 G} {x : G} {T : Subgroup G} {n n' : G}
   have he₁Q : r * x * r⁻¹ ∈ Q := hconjQ x hxQ
   have he₂Q : r * (r * x * r⁻¹) * r⁻¹ ∈ Q := hconjQ _ he₁Q
   have hry' : zpowers (r * (r * x * r⁻¹) * r⁻¹) = zpowers y₂ := by
-    rw [a6vi_zpowers_conj_congr hrx r]; exact hry
+    rw [zpowers_conj hrx r]; exact hry
   set e₁ := r * x * r⁻¹ with he₁
   set e₂ := r * e₁ * r⁻¹ with he₂
   have hne1 : ∀ g : G, g * x * g⁻¹ ≠ 1 := fun g h => hx1 (by
@@ -223,10 +229,10 @@ theorem a6vi_core {P : Sylow 3 G} {x : G} {T : Subgroup G} {n n' : G}
   have hSR : (S : Subgroup G) = R := by
     by_contra hne
     have hlt : R < S := lt_of_le_of_ne hRS (Ne.symm hne)
-    obtain ⟨s, hsS, hsN, hsR⟩ := sr628_exists_mem_normalizer_not_mem S.isPGroup hlt
+    obtain ⟨s, hsS, hsN, hsR⟩ := kx_exists_mem_normalizer_not_mem_of_lt S.isPGroup hlt
     have hsQ : s ∈ normalizer (Q : Set G) := by
-      apply a6vi_mem_normalizer_of_map_eq
-      refine hU _ (a6vi_map_conj_le hsN hQR) ?_ ?_
+      apply mem_normalizer_of_map_conj_eq_self
+      refine hU _ (map_conj_le_of_mem_normalizer hsN hQR) ?_ ?_
       · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         calc s * a * s⁻¹ * (s * b * s⁻¹) = s * (a * b) * s⁻¹ := by group
@@ -246,7 +252,7 @@ theorem a6vi_core {P : Sylow 3 G} {x : G} {T : Subgroup G} {n n' : G}
       have := congrArg Subtype.val he
       simpa using this
     have hux : u * x * u⁻¹ ∈ zpowers x := by
-      have h1 := a6vi_zpowers_conj_congr hv v⁻¹
+      have h1 := zpowers_conj hv v⁻¹
       have e1 : v⁻¹ * (s * x * s⁻¹) * v⁻¹⁻¹ = u * x * u⁻¹ := by rw [hu]; group
       have e2 : v⁻¹ * (v * x * v⁻¹) * v⁻¹⁻¹ = x := by group
       rw [e1, e2] at h1

@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Ord
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Std
 public import CFSG.ClassicalInvolution.Q3.Step
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.Foundations
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 public import CFSG.GH74.GLS.IVK.L2.Lemma19c
@@ -42,7 +41,6 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -53,17 +51,12 @@ public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.J1
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10025
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -83,7 +76,7 @@ theorem factorization_card_griessHopfMultiplier_psp
     (hL : Blueprint.LieModel Y .PSp m p f) :
     (Nat.card (Open.griessHopfMultiplier Y)).factorization 2 =
       (Nat.gcd 2 (p ^ f - 1)).factorization 2 := by
-  rw [card_griessHopfMultiplier_eq hGA (models_lieModel_of_lieModel_of_ne_zero hm hL)]
+  rw [card_griessHopfMultiplier_eq hGA (Models.LieModel.of_blueprint_of_ne_zero hm hL)]
   rw [show Blueprint.Multiplier.genericOrders .PSp m p f = (Nat.gcd 2 (p ^ f - 1), 1) from rfl,
     mul_one]
   exact factorization_two_mul_odd (Nat.gcd_pos_of_pos_left _ two_pos).ne'

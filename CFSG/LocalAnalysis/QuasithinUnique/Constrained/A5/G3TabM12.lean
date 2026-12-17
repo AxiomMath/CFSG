@@ -36,27 +36,10 @@ theorem exists_conj_le_of_card_dvd {M : Type*} [Group M] [Finite M] {U H : Subgr
   rw [hmap]
   exact Subgroup.map_subtype_le Q₀
 
-theorem card_eq_of_odd_index {M : Type*} [Group M] [Finite M] {U : Subgroup M} {k m : ℕ}
-    (hU : IsPGroup 2 U) (hUi : ¬ 2 ∣ U.index) (hM : Nat.card M = 2 ^ k * m) (hm : ¬ 2 ∣ m) :
-    Nat.card U = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := hU.exists_card_eq
-  have h1 := Subgroup.card_mul_index U
-  rw [hj, hM] at h1
-  have hm0 : m ≠ 0 := fun h => by simp [h] at hm
-  have hi0 : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h2 : multiplicity 2 (2 ^ j * U.index) = multiplicity 2 (2 ^ k * m) :=
-    congrArg (fun n => multiplicity 2 n) h1
-  rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hUi, Nat.multiplicity_mul (by positivity) hm0,
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm] at h2
-  simp only [add_zero] at h2
-  rw [hj, h2]
-
 theorem false_of_m12 {X : Type} [Group X] [Finite X]
     (e : X ≃* CFSG.Blueprint.NativeSporadic.Carrier .M12) {H : Subgroup X} {n : ℕ} (hn : 4 ≤ n)
     (hH : Nat.card H = 60 * 2 ^ n) : False := by
-  have hck := M12Lat.cert_check
+  have hck := Certificates.certificate4079
   set M := Subgroup.closure {g | g ∈ M12Lat.cert.mGens} with hMdef
   have hMcard : Nat.card ↥M = 95040 :=
     M12Lat.cert.card_m (rawIsEnc 12) (LatCert.closedOK_of_check hck) (LatCert.sizesOK_of_check hck)
@@ -84,7 +67,7 @@ theorem false_of_m12 {X : Type} [Group X] [Finite X]
     rw [← h1]
     exact hU.2.2
   have hUcard : Nat.card U = 2 ^ 6 :=
-    card_eq_of_odd_index (m := 1485) hU.2.1 hUi (by rw [hMcard]; norm_num) (by omega)
+    Quasithin.H13.KGAutCover.card_eq_of_odd_index (m := 1485) hU.2.1 hUi (by rw [hMcard]; norm_num) (by omega)
   obtain ⟨g, hg⟩ := exists_conj_le_of_card_dvd hU.2.1 hUi hUcard
     (by rw [hH'960]; norm_num : 2 ^ 6 ∣ Nat.card H')
   set Y : Subgroup ↥M := H'.map (MulAut.conj g⁻¹).toMonoidHom with hY

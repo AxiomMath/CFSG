@@ -19,6 +19,12 @@ import Certificates.Kernel.Sporadic.OddCore.MulHPos
 import CFSG.Certificates.Kernel.Spor.PEnumRSound
 import CFSG.Certificates.Kernel.Spor.PEnumBSound
 import CFSG.Certificates.Kernel.Spor.HKeyUSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -38,13 +44,7 @@ theorem base : szOK 315 9 = true ∧ canonK 315 9 (mask 9) (315 * 9) idK = true 
       canonK 315 9 (mask 9) (315 * 9) (J2P.SI j))) = true := by
   simpa only [bAnd_iff] using k_base
 
-theorem hn : szOK 315 9 = true := base.1
-
-theorem hidc : canonK 315 9 (mask 9) (315 * 9) (pidn 315 9) = true := base.2.1
-
 theorem hidA : idA 315 = unpack 315 9 (pidn 315 9) := (idK_sound base.2.2.1).symm
-
-theorem hid : idT 315 = tabT (unpack 315 9 (pidn 315 9)) := by rw [idT_tabT, hidA]
 
 theorem Fc {k : Nat} (hk : k < 42) : canonK 315 9 (mask 9) (315 * 9) (F k) = true :=
   ((bAnd_iff _ _).1 (allN_spec base.2.2.2.1 k hk)).1
@@ -87,17 +87,17 @@ theorem sift_eq {X : Nat} (hX : canonK 315 9 (mask 9) (315 * 9) X = true) :
 
 theorem involF {X : Nat} (hX : canonK 315 9 (mask 9) (315 * 9) X = true) :
     involOK 315 (tabT (unpack 315 9 X)) = involK X := by
-  rw [involOK_unpack' (by norm_num) hid hidc hX]
+  rw [involOK_unpack' (by norm_num) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc hX]
   rfl
 
 theorem pows (X : Nat) : Pows 315 9 X (fun e => pw e X) := by
   refine ⟨rfl, fun e => ?_⟩
   change strictN (pw e X) (fun a => pc X a) = _
-  rw [strictN_app']
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem canonP {X : Nat} (hX : canonK 315 9 (mask 9) (315 * 9) X = true) (e : Nat) :
-    canonK 315 9 (mask 9) (315 * 9) (pw e X) = true := pows_canon (pows X) hidc hX e
+    canonK 315 9 (mask 9) (315 * 9) (pw e X) = true := pows_canon (pows X) CertificateChecks.KernelSpor.J2Loc.hidc hX e
 
 theorem compF {p q : Nat} (hp : canonK 315 9 (mask 9) (315 * 9) p = true)
     (hq : canonK 315 9 (mask 9) (315 * 9) q = true) :
@@ -112,12 +112,12 @@ theorem commF {p q : Nat} (hp : canonK 315 9 (mask 9) (315 * 9) p = true)
 theorem ordF {X : Nat} (hX : canonK 315 9 (mask 9) (315 * 9) X = true) (m : Nat) :
     ordTest 315 m (tabT (unpack 315 9 X)) =
       (isId m X && (divParts m).all fun e => notId e X) := by
-  rw [ordTest_unpack (pows X) hidA hidc hX]
+  rw [ordTest_unpack (pows X) hidA CertificateChecks.KernelSpor.J2Loc.hidc hX]
   congr 1
 
 theorem selF {X : Nat} (hX : canonK 315 9 (mask 9) (315 * 9) X = true) (p₁ p₂ : Nat) :
     selOK 315 [p₁, p₂] (tabT (unpack 315 9 X)) = selK p₁ p₂ X := by
-  rw [selOK_unpack (pows X) hid hidc hX]
+  rw [selOK_unpack (pows X) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc hX]
   unfold selK isId idK
   simp only [List.any_cons, List.any_nil, Bool.or_false]
   cases Nat.beq X (pidn 315 9) <;> cases Nat.beq (pw p₁ X) (pidn 315 9) <;>
@@ -153,9 +153,6 @@ theorem itabs_range (a k : Nat) (hk : a + k ≤ 42) :
       (((List.range k).map fun j => j2CentTbl (a + j)).toArray.map (invT 315)) :=
   TabsOK_inv (tabs_range a k hk) (invs_range a k hk)
 
-theorem eq_of {G G' : Nat → Nat} {k : Nat} (h : allN k (fun j => Nat.beq (G' j) (G j)) = true) :
-    ∀ j < k, G' j = G j := fun j hj => Nat.eq_of_beq_eq_true (allN_spec h j hj)
-
 theorem bindO : (allN 2 (fun j => bAnd(Nat.beq (J2R1.G j) (J2P.S j), Nat.beq (J2R1.GI j) (J2P.SI
     j))) =
       true ∧
@@ -172,15 +169,6 @@ theorem pair_of {k : Nat} {G GI S SI : Nat → Nat}
     (∀ j < k, G j = S j) ∧ ∀ j < k, GI j = SI j :=
   ⟨fun j hj => Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (allN_spec h j hj)).1,
     fun j hj => Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (allN_spec h j hj)).2⟩
-
-theorem pe_all' {k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
-    (h : penumSlK 315 9 (mask 9) (315 * 9) true G GI k cnt T PL POS SRT SRI 0 cnt = true) :
-    ∀ i < cnt, penumPtK 315 9 (mask 9) (315 * 9) true G GI k cnt T PL POS SRT SRI i = true :=
-  fun i hi => penumSl_spec h i (Nat.zero_le _) (by omega) hi
-
-theorem sl_all' {cnt : Nat} {P : Nat → Bool} (h : slK cnt P 0 cnt = true) :
-    ∀ c < cnt, P c = true :=
-  fun c hc => slK_spec h c (Nat.zero_le _) (by omega) hc
 
 theorem hsV_ofP {cnt : Nat} {T HV HS HSI : Nat → Nat}
     (hv : ∀ i < cnt, Nat.beq (hkeyU 315 9 (mask 9) (T i)) (HV i) = true)
@@ -217,14 +205,6 @@ theorem heads : penumHdK J2R1.R J2R1.cnt 3000 J2R1.T J2R1.PL = true ∧
     penumHdK idK J2C2.cnt 3000 J2C2.T J2C2.PL = true := by
   simpa only [bAnd_iff] using k_heads
 
-theorem cover {L N : Nat} {P : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → P i) : ∀ i < L * N, P i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 theorem sizes : J2R1.cnt = 1800 ∧ J2R2.cnt = 2520 ∧ J2R3.cnt = 315 ∧ J2SY.cnt = 256 ∧
     J2K1.cnt = 336 ∧ J2Q1a.cnt = 48 ∧ J2Q1b.cnt = 56 ∧ J2Q2a.cnt = 12 ∧ J2Q2b.cnt = 12 ∧
     J2Q2c.cnt = 20 ∧ J2Q3a.cnt = 80 ∧ J2Q3b.cnt = 192 ∧ J2Q3c.cnt = 192 ∧ J2E2a.cnt = 60 ∧
@@ -253,7 +233,7 @@ theorem r1_pe : ∀ i < J2R1.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2R1.G 
     (by rw [Nat.eq_of_beq_eq_true bindO.2.1]; exact Fc (by norm_num)) ?_
   have hc : J2R1.cnt = 450 * 4 := by rw [sizes.1]
   rw [hc]
-  refine cover (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < J2R1.cnt := by rw [hc]; omega
   interval_cases s
   · exact penumSlLC_spec o1E0 i h1 h2 hi
@@ -266,7 +246,7 @@ theorem r1_hs : ∀ i < J2R1.cnt, hsortPtK 315 9 (mask 9) J2R1.cnt J2R1.T J2R1.H
   refine hsV_ofP ?_ o1Hs
   have hc : J2R1.cnt = 900 * 2 := by rw [sizes.1]
   rw [hc]
-  refine cover (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < J2R1.cnt := by rw [hc]; omega
   interval_cases s
   · exact slK_spec o1H0 i h1 h2 hi
@@ -278,7 +258,7 @@ theorem r2_pe : ∀ i < J2R2.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2R2.G 
     (by rw [Nat.eq_of_beq_eq_true bindO.2.2.1]; exact Fc (by norm_num)) ?_
   have hc : J2R2.cnt = 420 * 6 := by rw [sizes.2.1]
   rw [hc]
-  refine cover (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < J2R2.cnt := by rw [hc]; omega
   interval_cases s
   · exact penumSlLC_spec o2E0 i h1 h2 hi
@@ -299,7 +279,7 @@ theorem r2_hs : ∀ i < J2R2.cnt, hsortPtK 315 9 (mask 9) J2R2.cnt J2R2.T J2R2.H
   refine hsV_ofP ?_ o2Hs
   have hc : J2R2.cnt = 840 * 3 := by rw [sizes.2.1]
   rw [hc]
-  refine cover (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < J2R2.cnt := by rw [hc]; omega
   interval_cases s
   · exact slK_spec o2H0 i h1 h2 hi
@@ -340,7 +320,7 @@ theorem pe_R {k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     (hh : penumHdK idK cnt 3000 T PL = true)
     (h : slK cnt (CFSG.KS.PEnumR.penumPtR 315 9 (mask 9) GI k cnt T PL POS SRT SRI) 0 cnt = true) :
     ∀ i < cnt, penumPtK 315 9 (mask 9) (315 * 9) true G GI k cnt T PL POS SRT SRI i = true :=
-  CFSG.KS.PEnumR.penumPtK_of_R hn hGI hG hh fun i hi => slK_spec h i (Nat.zero_le _) (by omega) hi
+  CFSG.KS.PEnumR.penumPtK_of_R CertificateChecks.KernelSpor.J2Loc.hn hGI hG hh fun i hi => slK_spec h i (Nat.zero_le _) (by omega) hi
 
 theorem syPK : ∀ i < J2SY.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2SY.G J2SY.GI 8 J2SY.cnt
     J2SY.T J2SY.PL J2SY.POS J2SY.SRT J2SY.SRI i = true := by
@@ -375,7 +355,7 @@ theorem recSY : mulClosureH 315 (cgL 1 8).toArray 3000 =hRec 315 9 J2SY.cnt J2SY
     congr 1
     change j + 1 = 1 + j
     omega
-  exact mulH_sound hn hG (TabsOK_congr hGI' (cg_tabs 1 8 (by norm_num))) heads.2.2.2.1 syPK
+  exact mulH_sound CertificateChecks.KernelSpor.J2Loc.hn hG (TabsOK_congr hGI' (cg_tabs 1 8 (by norm_num))) heads.2.2.2.1 syPK
     (hsV_ofU syH syHs)
 
 theorem recK1 : mulClosureH 315 (cgL 10 3).toArray 3000 = hRec 315 9 J2K1.cnt J2K1.T J2K1.PL ∧
@@ -383,7 +363,7 @@ theorem recK1 : mulClosureH 315 (cgL 10 3).toArray 3000 = hRec 315 9 J2K1.cnt J2
       (hRec 315 9 J2K1.cnt J2K1.T J2K1.PL).2.1 (hRec 315 9 J2K1.cnt J2K1.T J2K1.PL).2.2 = true ∧
     hkeysDistinct 315 (hRec 315 9 J2K1.cnt J2K1.T J2K1.PL).1.toList = true := by
   obtain ⟨hG, hGI⟩ := pair_of (S := fun _ => idK) (SI := (fun j => F (Nat.add 10 j))) bindM.1.2
-  exact mulH_sound hn hG (TabsOK_congr hGI (cg_tabs 10 3 (by norm_num))) heads.2.2.2.2.1 k1PK
+  exact mulH_sound CertificateChecks.KernelSpor.J2Loc.hn hG (TabsOK_congr hGI (cg_tabs 10 3 (by norm_num))) heads.2.2.2.2.1 k1PK
     (hsV_ofU k1H k1Hs)
 
 theorem recE2a : mulClosureH 315 (cgL 24 2).toArray 3000 = hRec 315 9 J2E2a.cnt J2E2a.T J2E2a.PL ∧
@@ -392,7 +372,7 @@ theorem recE2a : mulClosureH 315 (cgL 24 2).toArray 3000 = hRec 315 9 J2E2a.cnt 
           true ∧
     hkeysDistinct 315 (hRec 315 9 J2E2a.cnt J2E2a.T J2E2a.PL).1.toList = true := by
   obtain ⟨hG, hGI⟩ := pair_of (S := fun _ => idK) (SI := (fun j => F (Nat.add 24 j))) bindM.2.1
-  exact mulH_sound hn hG (TabsOK_congr hGI (cg_tabs 24 2 (by norm_num)))
+  exact mulH_sound CertificateChecks.KernelSpor.J2Loc.hn hG (TabsOK_congr hGI (cg_tabs 24 2 (by norm_num)))
       heads.2.2.2.2.2.2.2.2.2.2.2.2.2.1 e2aPK
     (hsV_ofU e2aH e2aHs)
 
@@ -402,7 +382,7 @@ theorem recE2b : mulClosureH 315 (cgL 27 2).toArray 3000 = hRec 315 9 J2E2b.cnt 
           true ∧
     hkeysDistinct 315 (hRec 315 9 J2E2b.cnt J2E2b.T J2E2b.PL).1.toList = true := by
   obtain ⟨hG, hGI⟩ := pair_of (S := fun _ => idK) (SI := (fun j => F (Nat.add 27 j))) bindM.2.2
-  exact mulH_sound hn hG (TabsOK_congr hGI (cg_tabs 27 2 (by norm_num)))
+  exact mulH_sound CertificateChecks.KernelSpor.J2Loc.hn hG (TabsOK_congr hGI (cg_tabs 27 2 (by norm_num)))
       heads.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 e2bPK
     (hsV_ofU e2bH e2bHs)
 
@@ -416,7 +396,7 @@ theorem recC1 : mulClosureH 315 (cgL 18 5).toArray 3000 = hRec 315 9 J2C1.cnt J2
     congr 1
     change 17 + (j + 1) = 18 + j
     omega
-  exact mulH_sound hn (J2Loc.ids_of J2Loc.idv.1.2.1) (TabsOK_congr hGI (cg_tabs 18 5 (by
+  exact mulH_sound CertificateChecks.KernelSpor.J2Loc.hn (J2Loc.ids_of J2Loc.idv.1.2.1) (TabsOK_congr hGI (cg_tabs 18 5 (by
       norm_num))) heads.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (J2Loc.pe_all J2Loc.c1E) (J2Loc.sl_all J2Loc.c1H)
 
@@ -430,7 +410,7 @@ theorem recC2 : mulClosureH 315 (cgL 32 4).toArray 3000 = hRec 315 9 J2C2.cnt J2
     congr 1
     change 31 + (j + 1) = 32 + j
     omega
-  exact mulH_sound hn (J2Loc.ids_of J2Loc.idv.1.2.2.2) (TabsOK_congr hGI (cg_tabs 32 4 (by
+  exact mulH_sound CertificateChecks.KernelSpor.J2Loc.hn (J2Loc.ids_of J2Loc.idv.1.2.2.2) (TabsOK_congr hGI (cg_tabs 32 4 (by
       norm_num))) heads.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
     J2Loc.c2_pe J2Loc.c2_hs
 
@@ -444,7 +424,7 @@ theorem recR1 : conjClosureH 315 j2PGTbls j2PGInvTbls (j2CentTbl 9) 3000 = hRec 
     conjTreeOK 315 j2PGTbls j2PGInvTbls (j2CentTbl 9) (hRec 315 9 J2R1.cnt J2R1.T J2R1.PL).1
       (hRec 315 9 J2R1.cnt J2R1.T J2R1.PL).2.1 (hRec 315 9 J2R1.cnt J2R1.T J2R1.PL).2.2 = true ∧
     hkeysDistinct 315 (hRec 315 9 J2R1.cnt J2R1.T J2R1.PL).1.toList = true :=
-  conjH_sound hn (rbind bindO.1.1).1 (rbind bindO.1.1).2
+  conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (rbind bindO.1.1).1 (rbind bindO.1.1).2
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindO.2.1]) heads.1 r1_pe r1_hs
 
 theorem recR2 : conjClosureH 315 j2PGTbls j2PGInvTbls (j2CentTbl 17) 3000 = hRec 315 9 J2R2.cnt
@@ -452,7 +432,7 @@ theorem recR2 : conjClosureH 315 j2PGTbls j2PGInvTbls (j2CentTbl 17) 3000 = hRec
     conjTreeOK 315 j2PGTbls j2PGInvTbls (j2CentTbl 17) (hRec 315 9 J2R2.cnt J2R2.T J2R2.PL).1
       (hRec 315 9 J2R2.cnt J2R2.T J2R2.PL).2.1 (hRec 315 9 J2R2.cnt J2R2.T J2R2.PL).2.2 = true ∧
     hkeysDistinct 315 (hRec 315 9 J2R2.cnt J2R2.T J2R2.PL).1.toList = true :=
-  conjH_sound hn (rbind bindO.1.2.1).1 (rbind bindO.1.2.1).2
+  conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (rbind bindO.1.2.1).1 (rbind bindO.1.2.1).2
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindO.2.2.1]) heads.2.1 r2_pe r2_hs
 
 theorem recR3 : conjClosureH 315 j2PGTbls j2PGInvTbls (j2CentTbl 31) 3000 = hRec 315 9 J2R3.cnt
@@ -460,7 +440,7 @@ theorem recR3 : conjClosureH 315 j2PGTbls j2PGInvTbls (j2CentTbl 31) 3000 = hRec
     conjTreeOK 315 j2PGTbls j2PGInvTbls (j2CentTbl 31) (hRec 315 9 J2R3.cnt J2R3.T J2R3.PL).1
       (hRec 315 9 J2R3.cnt J2R3.T J2R3.PL).2.1 (hRec 315 9 J2R3.cnt J2R3.T J2R3.PL).2.2 = true ∧
     hkeysDistinct 315 (hRec 315 9 J2R3.cnt J2R3.T J2R3.PL).1.toList = true :=
-  conjH_sound hn (rbind bindO.1.2.2).1 (rbind bindO.1.2.2).2
+  conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (rbind bindO.1.2.2).1 (rbind bindO.1.2.2).2
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindO.2.2.2]) heads.2.2.1 r3_pe
         (hsV_ofU o3H o3Hs)
 
@@ -483,9 +463,6 @@ theorem bindQ : (allN 3 (fun j => bAnd(Nat.beq (J2Q1a.G j) (F (Nat.add 10 j)),
   obtain ⟨a, b, c, r1, r2, r3, r4, r5, r6, r7, r8⟩ := h
   exact ⟨a, b, c, r1, r2, r3, r4, r5, r6, r7, r8⟩
 
-theorem qeq {k : Nat} {f : Nat → Bool} (h : allN k f = true) : ∀ j < k, f j = true :=
-  fun j hj => allN_spec h j hj
-
 theorem pe_q {k cnt R a : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     (hb : ∀ j < k, G j = F (Nat.add a j) ∧ GI j = I (Nat.add a j)) (hk : a + k ≤ 42)
     (hh : penumHdK R cnt 3000 T PL = true) (hR : canonK 315 9 (mask 9) (315 * 9) R = true)
@@ -499,7 +476,7 @@ theorem q1aPK : ∀ i < J2Q1a.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q1a.
     J2Q1a.cnt J2Q1a.T J2Q1a.PL J2Q1a.POS J2Q1a.SRT J2Q1a.SRI i = true := by
   refine pe_q (a := 10) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.1]; exact Fc (by norm_num)) q1aE
-  have h := qeq bindQ.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1⟩
 
@@ -507,7 +484,7 @@ theorem q1bPK : ∀ i < J2Q1b.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q1b.
     J2Q1b.cnt J2Q1b.T J2Q1b.PL J2Q1b.POS J2Q1b.SRT J2Q1b.SRI i = true := by
   refine pe_q (a := 10) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.1]; exact Fc (by norm_num)) q1bE
-  have h := qeq bindQ.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2⟩
 
@@ -515,7 +492,7 @@ theorem q2aPK : ∀ i < J2Q2a.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q2a.
     J2Q2a.cnt J2Q2a.T J2Q2a.PL J2Q2a.POS J2Q2a.SRT J2Q2a.SRI i = true := by
   refine pe_q (a := 18) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.1]; exact Fc (by norm_num)) q2aE
-  have h := qeq bindQ.2.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.2.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1⟩
 
@@ -523,7 +500,7 @@ theorem q2bPK : ∀ i < J2Q2b.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q2b.
     J2Q2b.cnt J2Q2b.T J2Q2b.PL J2Q2b.POS J2Q2b.SRT J2Q2b.SRI i = true := by
   refine pe_q (a := 18) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.1]; exact Fc (by norm_num)) q2bE
-  have h := qeq bindQ.2.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.2.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2.1⟩
 
@@ -531,7 +508,7 @@ theorem q2cPK : ∀ i < J2Q2c.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q2c.
     J2Q2c.cnt J2Q2c.T J2Q2c.PL J2Q2c.POS J2Q2c.SRT J2Q2c.SRI i = true := by
   refine pe_q (a := 18) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.1]; exact Fc (by norm_num)) q2cE
-  have h := qeq bindQ.2.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.2.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.2.2.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2.2.2⟩
 
@@ -539,7 +516,7 @@ theorem q3aPK : ∀ i < J2Q3a.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q3a.
     J2Q3a.cnt J2Q3a.T J2Q3a.PL J2Q3a.POS J2Q3a.SRT J2Q3a.SRI i = true := by
   refine pe_q (a := 32) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.2.1]; exact Fc (by norm_num)) q3aE
-  have h := qeq bindQ.2.2.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.2.2.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1⟩
 
@@ -547,7 +524,7 @@ theorem q3bPK : ∀ i < J2Q3b.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q3b.
     J2Q3b.cnt J2Q3b.T J2Q3b.PL J2Q3b.POS J2Q3b.SRT J2Q3b.SRI i = true := by
   refine pe_q (a := 32) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.2.2.1]; exact Fc (by norm_num)) q3bE
-  have h := qeq bindQ.2.2.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.2.2.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2.1⟩
 
@@ -555,7 +532,7 @@ theorem q3cPK : ∀ i < J2Q3c.cnt, penumPtK 315 9 (mask 9) (315 * 9) true J2Q3c.
     J2Q3c.cnt J2Q3c.T J2Q3c.PL J2Q3c.POS J2Q3c.SRT J2Q3c.SRI i = true := by
   refine pe_q (a := 32) (fun j hj => ?_) (by norm_num) heads.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.2.2.2]; exact Fc (by norm_num)) q3cE
-  have h := qeq bindQ.2.2.1 j hj
+  have h := CFSG.KS.allN_spec bindQ.2.2.1 j hj
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.2.2.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2.2.2⟩
 
@@ -567,11 +544,11 @@ theorem recQ1a : conjClosureH 315 (cgL 10 3).toArray ((cgL 10 3).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q1a.cnt J2Q1a.T J2Q1a.PL).1.toList = true := by
   have hb : ∀ j < 3, J2Q1a.G j = F (Nat.add 10 j) ∧ J2Q1a.GI j = I (Nat.add 10 j) := by
     intro j hj
-    have h := qeq bindQ.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.1,
       Nat.eq_of_beq_eq_true h.2.1⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 10 3 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 10 3 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 10 3 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.1]) heads.2.2.2.2.2.1 q1aPK
     (hsV_ofU q1aH q1aHs)
@@ -584,11 +561,11 @@ theorem recQ1b : conjClosureH 315 (cgL 10 3).toArray ((cgL 10 3).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q1b.cnt J2Q1b.T J2Q1b.PL).1.toList = true := by
   have hb : ∀ j < 3, J2Q1b.G j = F (Nat.add 10 j) ∧ J2Q1b.GI j = I (Nat.add 10 j) := by
     intro j hj
-    have h := qeq bindQ.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.2.2.1,
       Nat.eq_of_beq_eq_true h.2.2.2⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 10 3 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 10 3 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 10 3 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.1]) heads.2.2.2.2.2.2.1
         q1bPK
@@ -602,15 +579,15 @@ theorem recQ2a : conjClosureH 315 (cgL 18 5).toArray ((cgL 18 5).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q2a.cnt J2Q2a.T J2Q2a.PL).1.toList = true := by
   have hb : ∀ j < 5, J2Q2a.G j = F (Nat.add 18 j) ∧ J2Q2a.GI j = I (Nat.add 18 j) := by
     intro j hj
-    have h := qeq bindQ.2.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.2.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.1,
       Nat.eq_of_beq_eq_true h.2.1⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 18 5 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 18 5 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 18 5 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.1]) heads.2.2.2.2.2.2.2.1
         q2aPK
-    (sl_all' q2aH)
+    (CertificateChecks.KernelSpor.J2Loc.sl_all q2aH)
 
 theorem recQ2b : conjClosureH 315 (cgL 18 5).toArray ((cgL 18 5).toArray.map (invT 315))
       (j2CentTbl 26) 3000 = hRec 315 9 J2Q2b.cnt J2Q2b.T J2Q2b.PL ∧
@@ -620,15 +597,15 @@ theorem recQ2b : conjClosureH 315 (cgL 18 5).toArray ((cgL 18 5).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q2b.cnt J2Q2b.T J2Q2b.PL).1.toList = true := by
   have hb : ∀ j < 5, J2Q2b.G j = F (Nat.add 18 j) ∧ J2Q2b.GI j = I (Nat.add 18 j) := by
     intro j hj
-    have h := qeq bindQ.2.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.2.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.2.2.1,
       Nat.eq_of_beq_eq_true h.2.2.2.1⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 18 5 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 18 5 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 18 5 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.1]) heads.2.2.2.2.2.2.2.2.1
         q2bPK
-    (sl_all' q2bH)
+    (CertificateChecks.KernelSpor.J2Loc.sl_all q2bH)
 
 theorem recQ2c : conjClosureH 315 (cgL 18 5).toArray ((cgL 18 5).toArray.map (invT 315))
       (j2CentTbl 29) 3000 = hRec 315 9 J2Q2c.cnt J2Q2c.T J2Q2c.PL ∧
@@ -638,15 +615,15 @@ theorem recQ2c : conjClosureH 315 (cgL 18 5).toArray ((cgL 18 5).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q2c.cnt J2Q2c.T J2Q2c.PL).1.toList = true := by
   have hb : ∀ j < 5, J2Q2c.G j = F (Nat.add 18 j) ∧ J2Q2c.GI j = I (Nat.add 18 j) := by
     intro j hj
-    have h := qeq bindQ.2.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.2.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.2.2.2.2.1,
       Nat.eq_of_beq_eq_true h.2.2.2.2.2⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 18 5 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 18 5 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 18 5 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.1])
         heads.2.2.2.2.2.2.2.2.2.1 q2cPK
-    (sl_all' q2cH)
+    (CertificateChecks.KernelSpor.J2Loc.sl_all q2cH)
 
 theorem recQ3a : conjClosureH 315 (cgL 32 4).toArray ((cgL 32 4).toArray.map (invT 315))
       (j2CentTbl 36) 3000 = hRec 315 9 J2Q3a.cnt J2Q3a.T J2Q3a.PL ∧
@@ -656,11 +633,11 @@ theorem recQ3a : conjClosureH 315 (cgL 32 4).toArray ((cgL 32 4).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q3a.cnt J2Q3a.T J2Q3a.PL).1.toList = true := by
   have hb : ∀ j < 4, J2Q3a.G j = F (Nat.add 32 j) ∧ J2Q3a.GI j = I (Nat.add 32 j) := by
     intro j hj
-    have h := qeq bindQ.2.2.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.2.2.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.1,
       Nat.eq_of_beq_eq_true h.2.1⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 32 4 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 32 4 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 32 4 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.2.1])
         heads.2.2.2.2.2.2.2.2.2.2.1 q3aPK
@@ -674,11 +651,11 @@ theorem recQ3b : conjClosureH 315 (cgL 32 4).toArray ((cgL 32 4).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q3b.cnt J2Q3b.T J2Q3b.PL).1.toList = true := by
   have hb : ∀ j < 4, J2Q3b.G j = F (Nat.add 32 j) ∧ J2Q3b.GI j = I (Nat.add 32 j) := by
     intro j hj
-    have h := qeq bindQ.2.2.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.2.2.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.2.2.1,
       Nat.eq_of_beq_eq_true h.2.2.2.1⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 32 4 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 32 4 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 32 4 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.2.2.1])
         heads.2.2.2.2.2.2.2.2.2.2.2.1 q3bPK
@@ -692,11 +669,11 @@ theorem recQ3c : conjClosureH 315 (cgL 32 4).toArray ((cgL 32 4).toArray.map (in
     hkeysDistinct 315 (hRec 315 9 J2Q3c.cnt J2Q3c.T J2Q3c.PL).1.toList = true := by
   have hb : ∀ j < 4, J2Q3c.G j = F (Nat.add 32 j) ∧ J2Q3c.GI j = I (Nat.add 32 j) := by
     intro j hj
-    have h := qeq bindQ.2.2.1 j hj
+    have h := CFSG.KS.allN_spec bindQ.2.2.1 j hj
     simp only [bAnd_iff] at h
     exact ⟨Nat.eq_of_beq_eq_true h.2.2.2.2.1,
       Nat.eq_of_beq_eq_true h.2.2.2.2.2⟩
-  exact conjH_sound hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 32 4 (by norm_num)))
+  exact conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr (fun j hj => (hb j hj).1) (cg_tabs 32 4 (by norm_num)))
     (TabsOK_congr (fun j hj => (hb j hj).2) (cgi_tabs 32 4 (by norm_num)))
     (by rw [tabF (by norm_num), Nat.eq_of_beq_eq_true bindQ.2.2.2.2.2.2.2.2.2.2])
         heads.2.2.2.2.2.2.2.2.2.2.2.2.1 q3cPK
@@ -707,18 +684,6 @@ theorem u_tab : j2OuterTbl = tabT (unpack 315 9 (F 0)) := tabF (by norm_num)
 theorem ufacts : involK (F 0) = true ∧ bIf(sK (F 0), false, true) = true ∧
     allN 2 (fun j => bAnd(sK (J2P.S j), sK (pc (pc (F 0) (J2P.S j)) (I 0)))) = true := by
   simpa only [bAnd_iff] using k_u
-
-theorem notB {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem orB {a b : Bool} (h : bIf(a, true, b) = true) : (a || b) = true := by
-  cases a
-  · simpa using h
-  · rfl
-
-theorem succ_eq (a j : Nat) : Nat.add a j = a + j := rfl
 
 theorem sy_tabs' : TabsOK 315 9 8 (fun j => F (Nat.succ j)) (cgL 1 8).toArray :=
   TabsOK_congr (fun j _ => by
@@ -735,7 +700,7 @@ theorem sy_fw : ∀ j < 8, ∀ i < J2SY.cnt, r32 J2SY.POS (i * 8 + j) < J2SY.cnt
   obtain ⟨hG, hGI⟩ := pair_of (S := fun _ => idK) (SI := (fun j => F (Nat.succ j))) bindM.1.1
   intro j hj i hi
   have hp := syPK i hi
-  obtain ⟨h1, h2, -⟩ := (penumPt_specH hp).2.2.1 j hj
+  obtain ⟨h1, h2, -⟩ := (PEnum.penumPt_spec hp).2.2.1 j hj
   refine ⟨h1, ?_⟩
   rw [h2]
   change pcomp 315 9 (mask 9) (pcomp 315 9 (mask 9) (J2SY.G j) (J2SY.T i)) (J2SY.GI j) = _
@@ -749,7 +714,7 @@ theorem sy_cl : ∀ i < J2SY.cnt, ∀ j < 8 + 8, ∃ q < J2SY.cnt,
   have hT : ∀ i < J2SY.cnt, canonK 315 9 (mask 9) (315 * 9) (J2SY.T i) = true :=
     fun i hi => penumPt_canon (syPK i hi)
   have hdist : ∀ a < J2SY.cnt, ∀ b < J2SY.cnt, J2SY.T a = J2SY.T b → a = b :=
-    inj_of_sortH fun i hi => (penumPt_specH (syPK i hi)).2.2.2
+    CFSG.inj_of_sort fun i hi => (PEnum.penumPt_spec (syPK i hi)).2.2.2
   intro i hi j hj
   by_cases h : j < 8
   · rw [bothK_lt h]
@@ -770,7 +735,7 @@ theorem syl_ok : CFSG.Sporadic.SmallOddCore.sylowOK 315 3000 j2PGTbls j2PGInvTbl
   · exact permF (by norm_num)
   · rw [u_tab, involF (Fc (by norm_num))]
     exact hu1
-  · rw [u_tab, sift_eq (Fc (by norm_num)), notB (b := sK (F 0)) hu2]
+  · rw [u_tab, sift_eq (Fc (by norm_num)), MaxD2.bnot_e (c := sK (F 0)) hu2]
     rfl
   · exact invOKF (by norm_num)
   · rw [Array.all_eq_true]
@@ -802,7 +767,7 @@ theorem syl_ok : CFSG.Sporadic.SmallOddCore.sylowOK 315 3000 j2PGTbls j2PGInvTbl
         hj').1⟩,
       ?_⟩
     rw [compT_unpack hc (Fc (by norm_num)), sift_eq hc, sift_eq (compF hc (Fc (by norm_num)))]
-    exact orB (allN_spec k_syl j hj')
+    exact KernelSporSch.TitsPairs.or2 (allN_spec k_syl j hj')
   · exact closedOK_of_ex (fun i hi => penumPt_canon (syPK i hi))
       (TabsOK_both sy_tabs' sy_invs) sy_cl
   · rw [hRec_size, sizes.2.2.2.1]
@@ -934,11 +899,6 @@ theorem rec_lt {cnt i : Nat} {T PL : Nat → Nat} (hi : i < (hRec 315 9 cnt T PL
     i < cnt := by
   simpa [hRec] using hi
 
-theorem bIf_or' {a b : Bool} (h : bIf(a, true, b) = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem knorm : atK J2Q2a.cnt J2Q2a.T J2Nin2a 0 (F 24) = true ∧
     atK J2Q2a.cnt J2Q2a.T J2Nin2a 1 (F 25) = true ∧ atK J2Q2b.cnt J2Q2b.T J2Nin2b 0 (F 27) = true ∧
     atK J2Q2b.cnt J2Q2b.T J2Nin2b 1 (F 28) = true ∧ Nat.blt (r32 J2EInv 0) J2E2a.cnt = true ∧
@@ -1005,12 +965,12 @@ theorem sel1 : (hRec 315 9 J2K1.cnt J2K1.T J2K1.PL).1.all (fun y => !selOK 315 [
   rw [sel_tab (canonR k1PK) hi, rec_get hi]
   have h := allN_spec k_sel1 i hi'
   unfold sel1K at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : selK 3 7 (J2K1.T i)
   · rfl
   · rw [hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR q1aPK) hc h1)
     · exact Or.inr (mem_at (canonR q1bPK) hc h1)
 
@@ -1025,14 +985,14 @@ theorem sel2 : (hRec 315 9 J2C1.cnt J2C1.T J2C1.PL).1.all (fun y => !selOK 315 [
   rw [sel_tab (canonR (J2Loc.pe_all J2Loc.c1E)) hi, rec_get hi]
   have h := allN_spec k_sel2 i hi'
   unfold sel2K at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : selK 3 5 (J2C1.T i)
   · rfl
   · rw [hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR q2aPK) hc h1)
-    rcases bIf_or' h1 with h2 | h2
+    rcases MaxD2.bor_e h1 with h2 | h2
     · exact Or.inr (Or.inl (mem_at (canonR q2bPK) hc h2))
     · exact Or.inr (Or.inr (mem_at (canonR q2cPK) hc h2))
 
@@ -1070,7 +1030,7 @@ theorem sel35_of {y : Nat} (h : selK 3 5 y = true) : sel35K y = true := by
 theorem sel3_all : ∀ i < J2C2.cnt, sel3K i = true := by
   have hc : J2C2.cnt = 320 * 6 := rfl
   rw [hc]
-  refine cover (by norm_num) fun s hs i h1 h2 => ?_
+  refine CFSG.cover' (by norm_num) fun s hs i h1 h2 => ?_
   have hi : i < J2C2.cnt := by rw [hc]; omega
   interval_cases s
   · exact slK_spec sel3_0 i h1 h2 hi
@@ -1091,14 +1051,14 @@ theorem sel3 : (hRec 315 9 J2C2.cnt J2C2.T J2C2.PL).1.all (fun y => !selOK 315 [
   rw [sel_tab (canonR J2Loc.c2_pe) hi, rec_get hi]
   have h := sel3_all i hi'
   unfold sel3K at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : selK 3 5 (J2C2.T i)
   · rfl
   · rw [sel35_of hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR q3aPK) hc h1)
-    rcases bIf_or' h1 with h2 | h2
+    rcases MaxD2.bor_e h1 with h2 | h2
     · exact Or.inr (Or.inl (mem_at (canonR q3bPK) hc h2))
     · exact Or.inr (Or.inr (mem_at (canonR q3cPK) hc h2))
 
@@ -1121,7 +1081,7 @@ theorem row1 : CFSG.Sporadic.SmallOddCore.classOK 315 604800 3000 j2PGTbls j2PGI
   have hrep : (!j2Sift (j2CentTbl 9) && j2Sift (compT 315 (j2CentTbl 9) j2OuterTbl)) = true := by
     rw [siftF (by norm_num), u_tab, tabF (by norm_num), compT_unpack (Fc (by norm_num))
       (Fc (by norm_num)), sift_eq (compF (Fc (by norm_num)) (Fc (by norm_num))),
-      notB (b := sK (F 9)) kreps.2.2.2.1]
+      MaxD2.bnot_e (c := sK (F 9)) kreps.2.2.2.1]
     exact kreps.2.2.2.2.1
   have s1 : ((hRec 315 9 J2R1.cnt J2R1.T J2R1.PL).1.size == 1800) = true := by
     rw [hRec_size, sizes.1]
@@ -1233,14 +1193,14 @@ theorem scov_all : (hRec 315 9 J2SY.cnt J2SY.T J2SY.PL).1.all (fun s => !involOK
   rw [rec_get hi, involF hc]
   have h := allN_spec k_scov i hi'
   unfold scovK at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : involK (J2SY.T i)
   · rfl
   · rw [hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR r1_pe) hc h1)
-    rcases bIf_or' h1 with h2 | h2
+    rcases MaxD2.bor_e h1 with h2 | h2
     · exact Or.inr (Or.inl (mem_at (canonR r2_pe) hc h2))
     · exact Or.inr (Or.inr (mem_at (canonR r3_pe) hc h2))
 
@@ -1259,11 +1219,11 @@ theorem ucov_of {i t : Nat} (ht : t < 42) (h : ucovK i t = true) :
     conjT_unpack (Fc (by norm_num)) (Ic (by norm_num)) (Fc ht)]
   have hy := compF (compF (Fc (k := 0) (by norm_num)) (Fc ht)) (Ic (k := 0) (by norm_num))
   unfold ucovK at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [Bool.or_eq_true]
-  rcases bIf_or' h with h1 | h1
+  rcases MaxD2.bor_e h with h1 | h1
   · exact Or.inl (mem_at (canonR r1_pe) hy h1)
-  rcases bIf_or' h1 with h2 | h2
+  rcases MaxD2.bor_e h1 with h2 | h2
   · exact Or.inr (Or.inl (mem_at (canonR r2_pe) hy h2))
   · exact Or.inr (Or.inr (mem_at (canonR r3_pe) hy h2))
 
@@ -1292,7 +1252,7 @@ theorem strong_tab {j : Nat} (hj : j < 7) :
 
 theorem ap_S {j x : Nat} (hj : j < 7) (hx : x < 315) :
     ap (tabT (unpack 315 9 (J2P.S j))) x = pg 9 (mask 9) (J2P.S j) x := by
-  rw [ap_tabT _ (unpack_lt (allN_spec stab_facts.1 j hj)), CFSG.KC.Misc.PairCount.unpack_get hx]
+  rw [ap_tabT _ (unpack_lt (allN_spec stab_facts.1 j hj)), SporSch.unpack_getT hx]
 
 theorem stab_mem {s : Table} (hs : s ∈ ((List.range 7).map fun j =>
     (CFSG.Sporadic.Schreier.PairNative.j2StrongArrs ())[j]!.map UInt32.ofNat)) :
@@ -1322,7 +1282,7 @@ theorem stab_ok : j2StabOK = true := by
     have h := allN_spec stab_facts.2.2 x hx'
     cases e : Nat.beq x 1
     · rw [e] at h
-      have hn := notB h
+      have hn := MaxD2.bnot_e h
       unfold noneK at hn
       have hex : ∃ j < 7, bAnd(Nat.beq (pg 9 (mask 9) (J2P.S j) 1) 1,
           bIf(Nat.beq (pg 9 (mask 9) (J2P.S j) x) x, false, true)) = true := by

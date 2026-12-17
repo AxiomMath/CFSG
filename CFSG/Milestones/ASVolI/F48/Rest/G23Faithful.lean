@@ -4,6 +4,7 @@ module
 public import CFSG.Milestones.ASVolI.F48.Rest.G23ModelPrelude
 public import CFSG.Certificates.Kernel.G23F48.Frame
 public import Certificates.Data.Kernel.G23F48.Frame
+import CFSG.Mathlib.Data.Array
 
 public section
 

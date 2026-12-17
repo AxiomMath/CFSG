@@ -21,14 +21,6 @@ theorem choose_add_lt_choose (N r d : ℕ) (hN : N = 8 ∨ N = 9) (hr : 2 ≤ r)
     · simp [Nat.choose] at *; omega
     · simp [Nat.choose] at *; omega
 
-theorem padicValNat_le_of_le_two_pow {n k : ℕ} (hn : 0 < n) (h : n ≤ 2 ^ k) :
-    padicValNat 2 n ≤ k := by
-  have h1 : 2 ^ padicValNat 2 n ∣ n := by
-    rw [Nat.padicValNat_def]
-    exact pow_multiplicity_dvd 2 n
-  have h2 : 2 ^ padicValNat 2 n ≤ 2 ^ k := (Nat.le_of_dvd hn h1).trans h
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
-
 end CFSG.StandardType.FF81.RootFusionLin
 
 end

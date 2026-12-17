@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinPsi
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

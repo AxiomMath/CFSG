@@ -82,7 +82,7 @@ theorem exists_symplectic_basis_of_fixedNorm [CharP F 2] (D : Subgroup (StatedSp
     LinearMap.range (Matrix.mulVecLin (fixedNorm D)) with hU
   have hUmem : ∀ u : Fin n ⊕ Fin n → F, u ∈ U ↔ ∃ v, fixedNorm D *ᵥ v = u := by
     intro u
-    simp [hU, LinearMap.mem_range]
+    simp [hU]
   have hUalt : ((spForm F n).restrict U).IsAlt :=
     fun x => by simpa using (spForm_isAlt (F := F) (n := n)).self_eq_zero (x : Fin n ⊕ Fin n → F)
   have hUnd : ((spForm F n).restrict U).Nondegenerate := by
@@ -114,7 +114,7 @@ theorem exists_symplectic_basis_of_fixedNorm [CharP F 2] (D : Subgroup (StatedSp
       intro j j'
       have h := DFunLike.congr_fun (DFunLike.congr_fun (Matrix.toBilin'_comp (gram F n) B B)
         (Pi.single j 1)) (Pi.single j' 1)
-      simpa [spForm, Matrix.toLin'_apply, hBcol j, hBcol j'] using h
+      simpa [spForm, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hBcol j, hBcol j'] using h
     have hbJentry : ∀ j j' : Fin m ⊕ Fin m,
         spForm F n (b j : Fin n ⊕ Fin n → F) (b j' : Fin n ⊕ Fin n → F) =
           Matrix.J (Fin m) F j j' := by

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardPerfect
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplitLocal
 import CFSG.GroupTheory.Fitting.LayerProjection
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -56,13 +58,13 @@ theorem false_of_nonswap_of_covers {K : Type} [Field K] [Finite K] [CharP K 2]
       rintro z ⟨hzE, hzF⟩
       exact hXYinv z ⟨(hE hzE).1, (hF hzF).1⟩ (hE2 z hzE)
     have hJcard : Nat.card ↥(E ⊔ F) = 2 ^ (a + b) := by
-      rw [CFSG.LocalAnalysis.EvenBN.LinearThree.card_sup_of_commute hEF hinf, hEcard, hFcard,
+      rw [card_sup_of_comm hEF hinf, hEcard, hFcard,
         ← pow_add]
     have hJle : E ⊔ F ≤ centralizer ({d.t} : Set G) :=
       sup_le (fun x hx => (hE hx).2) fun y hy => (hF hy).2
     have hJab : CFSG.Open.IsElemAbelian 2 (E ⊔ F) :=
-      CFSG.Open.IsElemAbelian.sup_of_commute (isElemAbelian_two_of_forall hEc hE2)
-        (isElemAbelian_two_of_forall hFc hF2) hEF
+      CFSG.Open.IsElemAbelian.sup_of_commute (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hEc hE2)
+        (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hFc hF2) hEF
     have hJrank : a + b ≤ CFSG.Open.pRank 2 (centralizer ({d.t} : Set G)) :=
       CFSG.SectionRank.le_pRank (p := 2) (by norm_num) hJle hJab hJcard
     omega
@@ -97,7 +99,7 @@ theorem false_of_nonswap_of_covers {K : Type} [Field K] [Finite K] [CharP K 2]
         exact (Subgroup.map_eq_bot_iff _).1 hbot
       have hD : D = ⊥ := by
         rw [← Subgroup.map_subgroupOf_eq_of_le hDA,
-          CFSG.GroupTheory.eq_bot_of_commutator_eq_self_of_le_centralizer hsub
+          eq_bot_of_commutator_eq_self_of_le_centralizer hsub
             (hle.trans (Subgroup.center_le_centralizer _)), Subgroup.map_bot]
       rw [hD, Subgroup.mem_bot] at hcD
       rw [hcD, orderOf_one] at hc2
@@ -152,10 +154,10 @@ theorem false_of_nonswap_of_mulEquiv {K : Type} [Field K] [Finite K] [CharP K 2]
   refine false_of_nonswap_of_covers (d := d) e hf hKc πX
     (e₁.surjective.comp (QuotientGroup.mk'_surjective _)) hkerX.le ?_ πY
     (e₂.surjective.comp (QuotientGroup.mk'_surjective _)) hkerY.le ?_
-    (CFSG.SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 ht₁)
-    (CFSG.SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 ht₂) h₁₂
-    fun z hz hzz => congrArg Subtype.val <| CFSG.CGT.Timmesfeld75.eq_one_of_mul_self_of_odd_card
-      hZ (hcen (mem_sup_left hz.1) (h₁₂ hz.2) (h₂₁ hz.1)) (Subtype.ext hzz)
+    (mem_normalizer_iff_map.2 ht₁)
+    (mem_normalizer_iff_map.2 ht₂) h₁₂
+    fun z hz hzz => congrArg Subtype.val <| QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd
+      hZ (hcen (Subgroup.mem_sup_left hz.1) (h₁₂ hz.2) (h₂₁ hz.1)) (Subtype.ext hzz)
   · rw [hkerX]
     exact hoZ le_sup_left fun z => ⟨hZC z, h₂₁ z.1.2⟩
   · rw [hkerY]

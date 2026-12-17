@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.SingularSubgroup.Central
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannA3
 import CFSG.Quasithin.EmptyFaithful.A10ConfigurationSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -100,17 +102,17 @@ theorem le_normalizer_gomiV_sup (h : GomiThm45Counterexample c G S) {A : Subgrou
       ((gomiV G ⊔ omegaOneCenterOf (thompsonJ S) : Subgroup Ω) : Set Ω) := by
   have hSG : S ≤ G := h.isSylowTwoOf.1
   have hQS : pCoreOf 2 G ≤ S :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf
+    Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf
   have hQmap : (pCoreOf 2 G).map (MulAut.conj g).toMonoidHom = pCoreOf 2 G :=
-    CFSG.Quasithin.map_conj_eq_of_mem_normalizer
+    map_conj_eq_of_mem_normalizer'
       ((CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G) hg)
   have hGNW : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := (gomiV_moduleSetting G).2
   have hAV : A ≤ Subgroup.normalizer (gomiV G : Set Ω) := hA.1.trans (hSG.trans hGNW)
   have hBQ : gomiV G ⊔ (pCoreOf 2 G ⊓ A) ≤ pCoreOf 2 G :=
-    sup_le (gomiV_le_pCoreOf G) inf_le_left
+    sup_le (gomiV_le_pCoreOf_eoff G) inf_le_left
   have hB' := CFSG.Quasithin.A10.isMaxElemAbelian_map_conj hB g
     ((Subgroup.map_mono hBQ).trans
-      ((le_of_eq (CFSG.Quasithin.map_conj_eq_of_mem_normalizer
+      ((le_of_eq (map_conj_eq_of_mem_normalizer'
         ((CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G) hg))).trans hQS))
   have hZB : omegaOneCenterOf (thompsonJ S) ≤
       (gomiV G ⊔ (pCoreOf 2 G ⊓ A)).map (MulAut.conj g).toMonoidHom :=
@@ -180,9 +182,9 @@ private theorem le_normalizer_inf_g45ld (h : GomiThm45Counterexample c G S)
   set Z : Subgroup Ω := omegaOneCenterOf (thompsonJ S) with hZ
   set Zg : Subgroup Ω := Z.map (MulAut.conj g).toMonoidHom with hZg
   have hQS : pCoreOf 2 G ≤ S :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf
+    Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf
   have hQmap : (pCoreOf 2 G).map (MulAut.conj g).toMonoidHom = pCoreOf 2 G :=
-    CFSG.Quasithin.map_conj_eq_of_mem_normalizer
+    map_conj_eq_of_mem_normalizer'
       ((CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G) hg)
   have hSNZ : S ≤ Subgroup.normalizer (Z : Set Ω) :=
     (Subgroup.le_normalizer.trans

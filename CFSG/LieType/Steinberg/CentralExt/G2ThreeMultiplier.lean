@@ -6,6 +6,7 @@ public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.LieType.Steinberg.RankTwo.G2Extras
 public import CFSG.LieType.Steinberg.RankTwo.G2Comm
 public import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -109,12 +110,6 @@ theorem g2_base1 (δ : Fin 2 → ℤ) (hδ : List.ofFn δ ∈ Tag.G2.artifactRoo
     exact g2_orbit_of_path ([] : List (Fin 2)) (by intro i; fin_cases i <;> rfl)
       (by intro i; fin_cases i <;> rfl)
 
-theorem g2_iform_self {v : Fin (Tag.rank .G2) → ℤ} (hv : IsRoot .G2 v) :
-    iform v v = 2 ∨ iform v v = 6 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hv
-  rw [hj]
-  fin_cases j <;> decide
-
 theorem g2_not_isRoot_of_orth {a b : Fin (Tag.rank .G2) → ℤ} (ha : IsRoot .G2 a)
     (hb : IsRoot .G2 b) (hab : iform a b = 0) (p : ℕ × ℕ) (hp1 : 0 < p.1) (hp2 : 0 < p.2) :
     ¬IsRoot .G2 (p.1 • a + p.2 • b) := by
@@ -172,8 +167,8 @@ theorem g2_insep {γ δ : Fin (Tag.rank .G2) → ℤ} (hγ : IsRoot .G2 γ) (hδ
       ring
     rw [hy, iform_smul_left, iform_smul_right, hc] at hval
     have hcs := iform_sq_lt hγ hδ hne hne'
-    have hd1 := iform_self_dvd hγ δ
-    have hd2 := iform_self_dvd hδ γ
+    have hd1 := Adjoint.iform_dvd_of_isRoot hγ δ
+    have hd2 := Adjoint.iform_dvd_of_isRoot hδ γ
     rw [iform_comm δ γ] at hd2
     rcases g2_iform_self hγ with ha | ha <;> rcases g2_iform_self hδ with hb | hb <;>
       rw [ha, hb] at hval hcs <;> rw [ha] at hd1 <;> rw [hb] at hd2

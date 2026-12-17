@@ -17,7 +17,7 @@ private lemma le_derInf_of_perfect_T2J6a {G : Type} [Group G] [Finite G]
 
 private lemma derInf_le_of_le_T2J6a {G : Type} [Group G] [Finite G]
     {P X : Subgroup G} (hXP : X ≤ P) : F07.DerInf X ≤ F07.DerInf P :=
-  uc22p21c_le_Hinf ((uc22p21c_Hinf_le X).trans hXP) (uc22p21c_Hinf_perfect X)
+  uc22p21c_le_Hinf ((UC22.uc22s209_hinf_le X).trans hXP) (uc22p21c_Hinf_perfect X)
 
 private lemma pCore_quot_eq_bot_of_equiv_T2J6a {A T : Type} [Group A] [Group T]
     (hT : CFSG.pCore 2 T = ⊥) (e : A ⧸ CFSG.pCore 2 A ≃* T) :

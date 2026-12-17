@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E3ClosedOne
 public import CFSG.Quasithin.Background.E3ClosedTwo
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem e3_12_core (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) (hAV : A ≤ 
         (kerIn (K ⊓ Subgroup.normalizer (V : Set G)) K) ∧
       ¬ A ≤ kerIn (K ⊓ Subgroup.normalizer (V : Set G)) K := by
   set Y := kerIn (K ⊓ Subgroup.normalizer (V : Set G)) K with hY
-  have hAab : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAV hV
+  have hAab : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAV hV
   obtain ⟨hAK, -⟩ := card_le_of_isE hS hAS hAab hK
   have hYK : Y ≤ K := kerIn_le.trans inf_le_left
   have hYN : Y ≤ Subgroup.normalizer (V : Set G) := kerIn_le.trans inf_le_right
@@ -44,7 +45,7 @@ theorem e3_12_core (hV : IsElemAbelian 2 V) (hS : IsSylowIn 2 S H) (hAV : A ≤ 
   have hYn : (Y.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hYK).2 hKY
   have hcomm : IsPGroup 2 ↥⁅A.subgroupOf K, Y.subgroupOf K⁆ := by
     have hVK : IsPGroup 2 ↥((V ⊓ K).subgroupOf K) := by
-      have h2 : IsPGroup 2 ↥(V ⊓ K) := (B2F.isPGroup_of_isElemAbelian hV).to_le inf_le_left
+      have h2 : IsPGroup 2 ↥(V ⊓ K) := (G92.isPGroup_two_of_elem hV).to_le inf_le_left
       exact h2.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
     refine hVK.to_le (Subgroup.commutator_le.2 fun a ha y hy => ?_)
     have haV : (a : G) ∈ V := hAV ha

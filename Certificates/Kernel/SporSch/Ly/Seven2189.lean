@@ -8,6 +8,9 @@ public import CFSG.Certificates.Kernel.Spor.RawSlSound
 import Init.Data.Nat.Fold
 import Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -22,28 +25,20 @@ open CertificateChecks.KernelSporSch.LyBSF CertificateChecks.KernelSporSch.LySv
 
 local notation "U" X:max => unpackL 111 12 1332 X
 
-theorem chain_at {Q : Nat → Bool} {nG R : Nat}
-    (h : ∀ g < nG, ∀ r < R, Q (Nat.add (Nat.mul g R) r) = true) {t : Nat} (ht : t < nG * R) :
-    Q t = true := by
-  have hR : 0 < R := Nat.pos_of_ne_zero fun e => by simp [e] at ht
-  have e : Nat.add (Nat.mul (t / R) R) (t % R) = t := Nat.div_add_mod' t R
-  rw [← e]
-  exact h _ (Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])) _ (Nat.mod_lt _ hR)
-
 theorem chain_atB {Q : Nat → Bool} {nG R : Nat}
     (h : ∀ g < nG, ∀ r < R, Q (Nat.add (Nat.mul g R) r) = true) {t B : Nat} (ht : t < B)
     (hB : B ≤ nG * R := by decide) : Q t = true :=
-  chain_at h (Nat.lt_of_lt_of_le ht hB)
+  CFSG.chain_at h (Nat.lt_of_lt_of_le ht hB)
 
 theorem vAFi {i : Nat} (hi : i < 7) : vld (AF i) = true ∧ vld (AI i) = true :=
-  andOf (allN_spec vAF i hi)
+  SporSch.Pf.band_t (allN_spec vAF i hi)
 
 theorem vAFx {k : Nat} (hk : k ≤ 7) (i : Nat) : vld (AFx k i) = true ∧ vld (AIx k i) = true := by
   unfold AFx AIx
   by_cases h : i < k
   · rw [bl h]
     exact vAFi (by omega)
-  · rw [bl' h]
+  · rw [CFSG.blt_false h]
     exact ⟨vOne, vOne⟩
 
 def Rep7 (acc : Array (Mat × Mat)) (k : Nat) : Prop :=
@@ -56,7 +51,7 @@ theorem pairAt_rep7 {acc : Array (Mat × Mat)} {k : Nat} (h : Rep7 acc k) (i : N
   by_cases hi : i < k
   · rw [bl hi, ← h.2 i hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem (by omega),
       Option.getD_some, getElem!_pos acc i (by omega)]
-  · rw [bl' hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega), Option.getD_none,
+  · rw [CFSG.blt_false hi, Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega), Option.getD_none,
       idE]
 
 theorem extend_rep7 : ∀ (ws : List (List Int)) (acc : Array (Mat × Mat)) (k : Nat),
@@ -81,7 +76,7 @@ theorem extend_rep7 : ∀ (ws : List (List Int)) (acc : Array (Mat × Mat)) (k :
     simp only [Nat.add_zero, List.getD_cons_zero] at h0
     rw [h0] at hX
     have hinv : invM 5 111 (U (AF k)) = U (AI k) :=
-      invM_eq Nat.prime_five consts (hv (vAFi hk').1) (hv (vAFi hk').2) (allN_spec iAF k hk')
+      CFSG.KS.SporSch.LyM.invM_eqL Nat.prime_five consts (hv (vAFi hk').1) (hv (vAFi hk').2) (allN_spec iAF k hk')
     have hrep : Rep7 (acc.push (U (AF k), U (AI k))) (k + 1) := by
       refine ⟨by rw [Array.size_push, h.1], fun i hi => ?_⟩
       rcases Nat.lt_or_ge i k with hik | hik
@@ -104,8 +99,8 @@ theorem word_j {j : Nat} {W : List Int} {K : Nat → Nat} {m : Nat}
     (hk : bAnd(Nat.beq (K 0) ONE, bAnd(Nat.beq (K m) (AF j), Nat.ble W.length (Nat.mul m 16))) =
       true) :
     wordR 5 12 1332 111 8 L H CM RM (AFx j) (AIx j) ONE W = AF j := by
-  obtain ⟨h0, h⟩ := andOf hk
-  obtain ⟨hm, hl⟩ := andOf h
+  obtain ⟨h0, h⟩ := SporSch.Pf.band_t hk
+  obtain ⟨hm, hl⟩ := SporSch.Pf.band_t h
   rw [← Nat.eq_of_beq_eq_true h0, chain hall (Nat.le_of_ble_eq_true hl), Nat.eq_of_beq_eq_true hm]
 
 theorem tail_eq : strongWordsTail = [SW2, SW3, SW4, SW5, SW6] := by
@@ -185,7 +180,7 @@ theorem up_eq : unpackL 111 12 1332 LySv.UP = padU uArr := by
     rw [e2]
     exact e
   · rw [ite_eq_right hj]
-    rw [bl' hj] at e
+    rw [CFSG.blt_false hj] at e
     exact e
 
 theorem ofFn_of_rOK {X : Nat} {R : Array Nat} (h : rOK X R = true) (hs : R.size = 49) :
@@ -252,17 +247,10 @@ theorem gens5' (k : Nat) (h : hDag[k]!.1 = 0) : hDag[k]!.2.1 < 5 := by
   · rw [getElem!_neg hDag k hk]
     decide
 
-theorem foldl_congr {α β : Type} {f f' : β → α → β} :
-    ∀ (l : List α) (b : β), (∀ x ∈ l, ∀ y, f y x = f' y x) → l.foldl f b = l.foldl f' b
-  | [], _, _ => rfl
-  | x :: l, b, h => by
-    rw [List.foldl_cons, List.foldl_cons, h x (by simp)]
-    exact foldl_congr l _ fun x' hx' => h x' (by simp [hx'])
-
 theorem dag_congr {g g' : Nat → Array Nat} (h : ∀ j < 5, g j = g' j) : dagArr g = dagArr g' := by
   unfold dagArr
   rw [← Array.foldl_toList, ← Array.foldl_toList]
-  refine foldl_congr _ _ fun e he y => ?_
+  refine CFSG.foldl_eq_of_mem _ _ fun e he y => ?_
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem he
   rw [Array.getElem_toList]
   by_cases h0 : hDag[k].1 = 0
@@ -402,24 +390,14 @@ theorem hgiS : ∀ i, seedMInv (U B4) i = U (GSI i) := fun i => by
   | zero => exact matA_eq
   | succ i => rfl
 
-theorem vGS : ∀ i, vld (GS i) = true := fun i => by
-  cases i with
-  | zero => exact vA
-  | succ i => exact vB
-
-theorem vGSI : ∀ i, vld (GSI i) = true := fun i => by
-  cases i with
-  | zero => exact vA
-  | succ i => exact vB4
-
 theorem v_eq : evalWordM seedM (seedMInv (U B4)) (transporterWord ()) = U V := by
-  rw [(word_of hgS hgiS vGS vGSI _).1, Nat.eq_of_beq_eq_true vw]
+  rw [(word_of hgS hgiS KernelLyDih.vGS KernelLyDih.vGSI _).1, Nat.eq_of_beq_eq_true vw]
 
 theorem rt_eq : restrArr (mulM 5 111 (mulM 5 111 (invM 5 111 (U V)) matA) (U V)) = RT := by
   have v1 := vVV
   have v2 := vVI
   have v3 := vTT
-  rw [invM_eq Nat.prime_five consts (hv v1) (hv v2) vvi, matA_eq, mulE v2 vA, mulE (mulV v2 vA) v1,
+  rw [CFSG.KS.SporSch.LyM.invM_eqL Nat.prime_five consts (hv v1) (hv v2) vvi, matA_eq, mulE v2 vA, mulE (mulV v2 vA) v1,
     Nat.eq_of_beq_eq_true tt, restr_eq consts (hv v3) (hv vUP) up_eq]
   exact ofFn_of_rOK rT (by decide +kernel)
 
@@ -440,7 +418,7 @@ theorem facts : sevenCertificate () = true := by
   have v2 := vVI
   unfold sevenCertificate
   simp only []
-  rw [b4_eq, vals_eq, v_eq, rt_eq, invM_eq Nat.prime_five consts (hv v1) (hv v2) vvi, hp_eq]
+  rw [b4_eq, vals_eq, v_eq, rt_eq, CFSG.KS.SporSch.LyM.invM_eqL Nat.prime_five consts (hv v1) (hv v2) vvi, hp_eq]
   have l0 : ((hLevelGens.getD 0 []).map fun k => VALS.getD k (id7 ())).toArray = LySvD.lvV 0 := rfl
   have l1 : ((hLevelGens.getD 1 []).map fun k => VALS.getD k (id7 ())).toArray = LySvD.lvV 1 := rfl
   have l2 : ((hLevelGens.getD 2 []).map fun k => VALS.getD k (id7 ())).toArray = LySvD.lvV 2 := rfl
@@ -453,7 +431,7 @@ theorem facts : sevenCertificate () = true := by
     exact bb
   · rw [as_rep.1]
     rfl
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro j h2 h7
     rw [keyA h2 h7, stabA h2 h7, Bool.and_true]
     exact (beq_self_eq_true bpRootKey.data : _)

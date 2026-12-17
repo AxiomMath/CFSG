@@ -8,6 +8,7 @@ public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.Local.NonregularComplementElementTauTwoPrimes
 import CFSG.FeitThompson.Local.TauTwoSubgroupCentralizerUnique
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -59,11 +60,11 @@ theorem exists_isUniqueMaximalOvergroup_centralizer_of_mem_sigmaSupportingMaxima
     rw [Nat.card_zpowers] at hs
     exact hprimes s hs
   have hcent : centIn (sigmaCore T) ((zpowers x : Subgroup G) : Set G) ≠ ⊥ := by
-    rw [centIn_def, centralizer_coe_zpowers, ← centIn_def]
+    rw [centIn_def, centralizer_zpowers_om, ← centIn_def]
     exact hRne
   obtain ⟨-, huniq⟩ := FTS_tau_two_subgroup_centralizer_unique h₂ h₃ G hG T hTco
     (zpowers x) hXle hXne hXτ hcent
-  rw [centralizer_coe_zpowers] at huniq
+  rw [centralizer_zpowers_om] at huniq
   exact ⟨T, huniq, hRx, hRne, hprimes', hTM, hxMT, hsd, hσ, hτσ, hβ⟩
 
 theorem FTS_signalizer_unique_supporting_maximum

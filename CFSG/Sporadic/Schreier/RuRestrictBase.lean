@@ -57,7 +57,7 @@ theorem genSubgroup_pair {n : ℕ} (g₀ g₁ : Equiv.Perm (Fin n)) :
 theorem rep_ruCPair : ∀ k < #[ruC0A, ruC1A].size,
     Rep 4060 #[ruC0A, ruC1A][k]! ((fun k => [ruC0, ruC1].getD k 1) k) := by
   intro k hk
-  exact rep_pair_getD rep_ruC0 rep_ruC1 k hk
+  exact EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1 k hk
 
 theorem rep_ruNsPair' : ∀ k < #[ruNs0A, ruNs1A].size,
     Rep 4060 #[ruNs0A, ruNs1A][k]! ((fun k => [ruNs0, ruNs1].getD k 1) k) := by

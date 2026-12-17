@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.Harada75Conj
 public import CFSG.LocalAnalysis.OddStandard.Harada75Count
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

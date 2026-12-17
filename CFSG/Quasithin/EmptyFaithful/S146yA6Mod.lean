@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -390,15 +391,9 @@ section CP
 variable {P : Type} [Group P] [Finite P]
 
 omit [Finite P] in
-theorem normal_of_comm' (hcomm : ∀ x y : P, x * y = y * x) (H : Subgroup P) : H.Normal where
-  conj_mem n hn g := by
-    have : g * n * g⁻¹ = n := by rw [hcomm g n]; group
-    rwa [this]
-
-omit [Finite P] in
 theorem card_sup_mul_card_inf (hcomm : ∀ x y : P, x * y = y * x) (C₁ C₂ : Subgroup P) :
     Nat.card ↥(C₁ ⊔ C₂) * Nat.card ↥(C₁ ⊓ C₂) = Nat.card C₁ * Nat.card C₂ := by
-  have : C₂.Normal := normal_of_comm' hcomm C₂
+  have : C₂.Normal := normal_of_comm_group hcomm C₂
   have h1 := Subgroup.relIndex_mul_card (H := C₂) (K := C₁ ⊔ C₂)
   rw [inf_of_le_left le_sup_right, Subgroup.relIndex_sup_right] at h1
   have h2 := Subgroup.relIndex_mul_card (H := C₂) (K := C₁)
@@ -421,7 +416,7 @@ theorem fcs_sup_mul (hcomm : ∀ x y : P, x * y = y * x) (hsq : ∀ x : P, x ^ 2
   have hφ3' : ∀ y : P, ρ g (ρ g (ρ g y)) = y := fun y => by
     have := congrArg (fun ψ : MulAut P => ψ y) hφ3
     simpa [pow_succ, MulAut.mul_apply] using this
-  have : X₂.Normal := normal_of_comm' hcomm X₂
+  have : X₂.Normal := normal_of_comm_group hcomm X₂
   let π : P → P := fun w => w * ρ g w * ρ g (ρ g w)
   have hπmul : ∀ y z : P, π (y * z) = π y * π z := by
     intro y z
@@ -467,11 +462,11 @@ theorem sign_dP : Perm.sign dP = -1 := by decide
 theorem cP_comm : cP * aP = aP * cP := by decide
 theorem dP_comm : dP * (aP * a'P) = (aP * a'P) * dP := by decide
 theorem cycleType_aP : aP.cycleType = {3} := by
-  have h : aP.support.card = 3 := by decide
-  exact card_support_eq_three_iff.mp h
+  have h : aP.supportFinset.card = 3 := by decide
+  exact card_supportFinset_eq_three_iff.mp h
 theorem cycleType_a'P : a'P.cycleType = {3} := by
-  have h : a'P.support.card = 3 := by decide
-  exact card_support_eq_three_iff.mp h
+  have h : a'P.supportFinset.card = 3 := by decide
+  exact card_supportFinset_eq_three_iff.mp h
 theorem cycleType_bP : (aP * a'P).cycleType = {3, 3} := by
   have hd : Perm.Disjoint aP a'P := show ∀ x : Fin 6, aP x = x ∨ a'P x = x by decide
   rw [hd.cycleType_mul, cycleType_aP, cycleType_a'P]
@@ -655,7 +650,7 @@ theorem count_arg (hcomm : ∀ x y : P, x * y = y * x) (hsq : ∀ x : P, x ^ 2 =
   have hYWinv : Inv ρ (Y ⊓ W) := fun h v hv => ⟨hY h v hv.1, hW h v hv.2⟩
   have hsupinv : ∀ {X₁ X₂ : Subgroup P}, Inv ρ X₁ → Inv ρ X₂ → Inv ρ (X₁ ⊔ X₂) := by
     intro X₁ X₂ h₁ h₂ h v hv
-    have : X₂.Normal := normal_of_comm' hcomm X₂
+    have : X₂.Normal := normal_of_comm_group hcomm X₂
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hv
     rw [map_mul]
     exact Subgroup.mul_mem_sup (h₁ h y hy) (h₂ h z hz)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO7d
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112NotLie
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -48,7 +49,7 @@ theorem card_T {L : Type} [Group L] {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (h 
       3 K).symm).toEquiv, CFSG.OrderReductions.LinearOrders.card_specialLinear K 3 (by norm_num),
       hK, show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
   · right; right; right; left
-    have hc := SecA.C11P9B.card_mul_gcd_of_isPSU3 (X := L) h
+    have hc := B69.card_psu_three_mul (X := L) h
     rw [pow_one] at hc
     exact hc.symm
   · right; right; right; right

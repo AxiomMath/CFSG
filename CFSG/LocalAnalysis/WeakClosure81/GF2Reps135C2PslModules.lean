@@ -47,7 +47,7 @@ private theorem c2slmod_dim_two {f : ℕ} (ε : Fin f → Finset (Fin 2))
     intro r
     by_cases hr : ε r = ∅
     · simp [hr]
-    · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hr
+    · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hr
       have ha1 : (a : ℕ) = 1 := by
         have : (a : ℕ) ≠ 0 := fun h => h0 r (by rwa [show (⟨0, by omega⟩ : Fin 2) = a from
           Fin.ext h.symm])
@@ -100,7 +100,7 @@ theorem chev2SmallModules_psl
     · rw [h, pow_zero] at hKcard
       exact absurd hKcard (Nat.ne_of_gt Fintype.one_lt_card)
     · exact h
-  have hcard2 : Nat.card W = 2 ^ (k * d) := by rw [w135_card_eq_two_pow_rk hW, hrk]
+  have hcard2 : Nat.card W = 2 ^ (k * d) := by rw [SmithD37.natCard_eq_two_pow_rk hW, hrk]
   have hcardA : Nat.card W = Nat.card (Additive W) := (Nat.card_congr Additive.toMul).symm
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨s, ε, hs1, hEs, h0, hact, hper, -, ⟨k', _, _, hcardW⟩, hdesc, hrot, hmin⟩ :=

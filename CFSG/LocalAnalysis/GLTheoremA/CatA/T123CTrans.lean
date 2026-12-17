@@ -48,23 +48,6 @@ theorem glaPPrimeCoreOf_map {f : A →* B} (hf : Function.Injective f) (p : ℕ)
   rw [← h1, Subgroup.map_map, Subgroup.map_map]
   rfl
 
-omit [Finite A] [Finite B] in
-theorem isElemAbelian_map_iff {f : A →* B} (hf : Function.Injective f) (p : ℕ) (E : Subgroup A) :
-    CFSG.Open.IsElemAbelian p (E.map f) ↔ CFSG.Open.IsElemAbelian p E := by
-  constructor
-  · intro h
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · apply Subtype.ext
-      apply hf
-      have hc := h.1.is_comm.comm ⟨f a, ⟨a, a.2, rfl⟩⟩ ⟨f b, ⟨b, b.2, rfl⟩⟩
-      have hc' := congrArg Subtype.val hc
-      simpa using hc'
-    · apply hf
-      rw [map_pow, map_one]
-      exact h.2 (f x) ⟨x, hx, rfl⟩
-  · intro h
-    exact h.map f
-
 omit [Finite B] [Finite A] in
 theorem centMod_map_iff {f : A →* B} (hf : Function.Injective f) (p : ℕ) (M : Subgroup A) (a : A) :
     CentMod p (M.map f) (f a) ↔ CentMod p M a := by
@@ -239,12 +222,12 @@ theorem pRank_map_eq {f : A →* B} (hf : Function.Injective f) (p : ℕ) (X : S
         obtain ⟨a, _, ha⟩ := Subgroup.mem_map.1 (hE hb)
         exact ⟨a, ha⟩))
     refine ⟨E.comap f, fun a ha => (Subgroup.mem_map_iff_mem hf).1 (hE (Subgroup.mem_comap.1 ha)), ?_, ?_⟩
-    · rw [← isElemAbelian_map_iff hf p, hEm]
+    · rw [← ASVolI.burnsideC56_tr_isElemAbelian hf p, hEm]
       exact hEA
     · calc Nat.card (E.comap f) = Nat.card ((E.comap f).map f) := (Subgroup.card_map_of_injective hf).symm
         _ = p ^ k := by rw [hEm]; exact hc
   · rintro ⟨E, hE, hEA, hc⟩
-    exact ⟨E.map f, Subgroup.map_mono hE, (isElemAbelian_map_iff hf p E).2 hEA,
+    exact ⟨E.map f, Subgroup.map_mono hE, (ASVolI.burnsideC56_tr_isElemAbelian hf p E).2 hEA,
       by rw [Subgroup.card_map_of_injective hf]; exact hc⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.T123C

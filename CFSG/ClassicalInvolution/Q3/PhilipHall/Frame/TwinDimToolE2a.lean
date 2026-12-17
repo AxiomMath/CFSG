@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7HC4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Core
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf2Dich
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpWz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +36,7 @@ theorem eq_of_mk_eq_of_involutions {H : Type} [Group H] [Finite H] {x y : H} (hx
       _ = x * (x * y) * y := by rw [hxy]
       _ = (x * x) * (y * y) := by group
       _ = 1 := by rw [hx2, hy2, mul_one]
-  have := CFSG.ClassicalInvolution.Asc77.T7H.eq_one_of_mem_odd_of_sq
+  have := eq_one_of_mul_self_of_odd
     (CFSG.ComponentClassification.OddCore.odd_card H) hw hw2
   rw [hxi] at this
   exact (inv_eq_of_mul_eq_one_right this : x⁻¹ = y).symm.trans hxi |>.symm

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.Closure.Bender
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,14 +12,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Open CFSG.Timmesfeld.Connectivity
 
 variable {X : Type*} [Group X]
-
-theorem mem_map_conj_inv_iff {M : Subgroup X} {g t : X} :
-    t ∈ M.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * t * g⁻¹ ∈ M := by
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hm
-  · intro h
-    exact ⟨g * t * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem fusionStronglyEmbedded_iff (M : Subgroup X) :
     fusionStronglyEmbedded M ↔ BenderSuzuki.IsStronglyEmbeddedOrder M := by
@@ -37,7 +32,7 @@ omit [Finite X] in
 theorem mem_of_involution_mem (hM : fusionStronglyEmbedded M) {g t : X} (htM : t ∈ M)
     (htg : g * t * g⁻¹ ∈ M) (ht : orderOf t = 2) : g ∈ M := by
   by_contra hg
-  exact not_mem_of_odd_card (hM.2.2 g hg) ht (Subgroup.mem_inf.2 ⟨htM, mem_map_conj_inv_iff.2 htg⟩)
+  exact Goldschmidt.LemmaX.not_mem_of_odd_card (hM.2.2 g hg) ht (Subgroup.mem_inf.2 ⟨htM, mem_conjMap.2 htg⟩)
 
 theorem exists_sylow_le (hM : fusionStronglyEmbedded M) :
     ∃ P : Sylow 2 X, (P : Subgroup X) ≤ M := by
@@ -68,7 +63,7 @@ theorem exists_sylow_le (hM : fusionStronglyEmbedded M) :
     have : (⟨y, hy⟩ : P) ∈ Q'.subgroupOf P := by rw [htop]; trivial
     exact Subgroup.mem_subgroupOf.1 this
   have : Group.IsNilpotent P := P.isPGroup.isNilpotent
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyQ⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyconj : ∀ h ∈ Q', (y : X) * h * (y : X)⁻¹ ∈ Q' := by
     intro h hh
@@ -100,37 +95,22 @@ theorem exists_sylow_le (hM : fusionStronglyEmbedded M) :
     exact hyQ (Subgroup.mem_subgroupOf.2 ⟨_, hmem, rfl⟩)
   have hle : Q' ≤ M ⊓ M.map (MulAut.conj (y : X)⁻¹).toMonoidHom := by
     intro h hh
-    exact Subgroup.mem_inf.2 ⟨hQ'M hh, mem_map_conj_inv_iff.2 (hQ'M (hyconj h hh))⟩
+    exact Subgroup.mem_inf.2 ⟨hQ'M hh, mem_conjMap.2 (hQ'M (hyconj h hh))⟩
   have hodd := hM.2.2 (y : X) hyM
   have hdvd := Subgroup.card_dvd_of_le hle
   exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (hQeven.trans hdvd))
-
-theorem exists_conj_mem_sylow (P : Sylow 2 X) {t : X} {n : ℕ} (ht : t ^ 2 ^ n = 1) :
-    ∃ g : X, g * t * g⁻¹ ∈ (P : Subgroup X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (Subgroup.zpowers t) := by
-    rintro ⟨s, hs⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    refine ⟨n, Subtype.ext ?_⟩
-    simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-  obtain ⟨R, hR⟩ := h2.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X R P
-  refine ⟨g, ?_⟩
-  rw [← hg]
-  exact ⟨t, hR (Subgroup.mem_zpowers t), by simp [MulAut.conj_apply]⟩
 
 theorem isConj_of_orderOf_eq_two (hM : fusionStronglyEmbedded M) {s t : X} (hs : orderOf s = 2)
     (ht : orderOf t = 2) : IsConj s t := by
   obtain ⟨P, hPM⟩ := exists_sylow_le hM
   have hs2 : s ^ 2 ^ 1 = 1 := by rw [pow_one, ← hs, pow_orderOf_eq_one]
   have ht2 : t ^ 2 ^ 1 = 1 := by rw [pow_one, ← ht, pow_orderOf_eq_one]
-  obtain ⟨a, ha⟩ := exists_conj_mem_sylow P hs2
-  obtain ⟨b, hb⟩ := exists_conj_mem_sylow P ht2
+  obtain ⟨a, ha⟩ := exists_conj_mem_of_pow P hs2
+  obtain ⟨b, hb⟩ := exists_conj_mem_of_pow P ht2
   have haM := hPM ha
   have hbM := hPM hb
   have hord : ∀ (c u : X), orderOf u = 2 → orderOf (c * u * c⁻¹) = 2 := fun c u hu => by
-    rw [orderOf_conj_eq, hu]
+    rw [Monster.GMS.orderOf_conj_aux, hu]
   obtain ⟨g, hg⟩ : ∃ g, g ∉ M := by
     by_contra hall
     push Not at hall
@@ -154,7 +134,7 @@ theorem fusionStronglyEmbedded.of_le (hM : fusionStronglyEmbedded M) {K : Subgro
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 (Nat.not_odd_iff_even.1 hodd).two_dvd
   have ht2 : orderOf (t : X) = 2 := (Subgroup.orderOf_coe t).trans ht
   have htK : (t : X) ∈ K := (Subgroup.mem_inf.1 t.2).1
-  have hgtK : g * (t : X) * g⁻¹ ∈ K := mem_map_conj_inv_iff.1 (Subgroup.mem_inf.1 t.2).2
+  have hgtK : g * (t : X) * g⁻¹ ∈ K := mem_conjMap.1 (Subgroup.mem_inf.1 t.2).2
   obtain ⟨P, hPM⟩ := exists_sylow_le hM
   have hPK : (P : Subgroup X) ≤ K := hPM.trans hMK
   have key : ∀ u ∈ K, orderOf u = 2 → ∃ k ∈ K, k * u * k⁻¹ ∈ (P : Subgroup X) := by
@@ -164,18 +144,18 @@ theorem fusionStronglyEmbedded.of_le (hM : fusionStronglyEmbedded M) {K : Subgro
       rw [pow_one]
       simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
       rw [← hu, pow_orderOf_eq_one]
-    obtain ⟨k, hk⟩ := exists_conj_mem_sylow (P.subtype hPK) hu2
+    obtain ⟨k, hk⟩ := exists_conj_mem_of_pow (P.subtype hPK) hu2
     refine ⟨k, k.2, ?_⟩
     have := Subgroup.mem_subgroupOf.1 hk
     simpa using this
   obtain ⟨k, hkK, hk⟩ := key _ htK ht2
-  obtain ⟨k', hk'K, hk'⟩ := key _ hgtK (by rw [orderOf_conj_eq, ht2])
+  obtain ⟨k', hk'K, hk'⟩ := key _ hgtK (by rw [Monster.GMS.orderOf_conj_aux, ht2])
   have hmem : (k' * g * k⁻¹) * (k * (t : X) * k⁻¹) * (k' * g * k⁻¹)⁻¹ ∈ M := by
     have : (k' * g * k⁻¹) * (k * (t : X) * k⁻¹) * (k' * g * k⁻¹)⁻¹ =
         k' * (g * (t : X) * g⁻¹) * k'⁻¹ := by group
     rw [this]
     exact hPM hk'
-  have hh := mem_of_involution_mem hM (hPM hk) hmem (by rw [orderOf_conj_eq, ht2])
+  have hh := mem_of_involution_mem hM (hPM hk) hmem (by rw [Monster.GMS.orderOf_conj_aux, ht2])
   apply hg
   have : g = k'⁻¹ * (k' * g * k⁻¹) * k := by group
   rw [this]

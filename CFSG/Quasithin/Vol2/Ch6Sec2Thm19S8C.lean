@@ -300,7 +300,7 @@ theorem false_s8_ch619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
     (fun δ hδ hδker => t.coh σK (fun k => k.2.2) hsA δ hδ hδker)
   have hker0 := SzN28.ker_eq_bot_of_decomp Tm.ρ (Tm.phi β hβZ) K hKn hsplit.1 hsplit.2 Y hYZ _ hv
     hgen
-  obtain ⟨u, huZU, huZ⟩ := IsConcreteLE.exists_of_lt hZlt
+  obtain ⟨u, huZU, huZ⟩ := exists_mem_notMem_of_lt hZlt
   have hu0 : Tm.phi β hβZ (Tm.c ⟨u, huZU.1⟩) = 0 :=
     (Tm.phi_eq_zero_iff β hβZ hR.2.1 _).mpr ⟨⟨u, huZU.1⟩, huZU, rfl⟩
   exact huZ ((Tm.c_eq_zero_iff _).mp (hker0 _ hu0))

@@ -111,7 +111,7 @@ theorem card_sylow_eq_27 {g' : ℕ} (hG : Nat.card G = 27 * g') (hg' : g' % 3 = 
   have hg0 : g' ≠ 0 := by omega
   have h3 : ¬ 3 ∣ g' := by omega
   rw [Sylow.card_eq_multiplicity, hG, Nat.factorization_mul (by norm_num) hg0,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3, add_zero,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd h3, add_zero,
     show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
   simp
 

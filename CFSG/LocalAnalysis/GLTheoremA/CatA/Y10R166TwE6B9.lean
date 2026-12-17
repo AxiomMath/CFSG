@@ -19,12 +19,6 @@ variable {Ω : Type} [Field Ω] [CharP Ω 2]
 
 namespace TwE6B
 
-private theorem commutator_self_le {G : Type*} [Group G] (S : Subgroup G) : ⁅S, S⁆ ≤ S := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
 omit [CharP Ω 2] in
 theorem twE6Block_isSubnormal {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ} {K : Type} [Field K]
     [Algebra K Ω] [IsAlgClosure K Ω] (hFr : ∀ c, Fr c = c ^ (2 ^ n))
@@ -41,7 +35,7 @@ theorem twE6Block_isSubnormal {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ} {K : Type
   have hMnX : (M.subgroupOf X).Normal :=
     (Chevalley_toral_centralizer_root_generated_quotient Tag.E6 Ω (eBarTuple ω)).2.1
   have hHR : H ≤ TwistedDiag.thetaFixed Fr := fun x hx =>
-    commutator_self_le _ (mem_twE6C.1 hx.1)
+    Subgroup.commutator_le_self _ (mem_twE6C.1 hx.1)
   have hHX : H ≤ X := by
     intro x hx
     rw [hX]

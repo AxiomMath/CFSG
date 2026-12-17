@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FOMat
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FURed
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaFullCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -16,33 +18,13 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 
 namespace OmegaTwo
 
-theorem conj_injective_of_simple {P : Type*} [Group P] [IsSimpleGroup P]
-    (hnab : ∃ x y : P, x * y ≠ y * x) : Function.Injective (MulAut.conj : P →* MulAut P) := by
-  have hZ : center P = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center P) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnab
-      apply hxy
-      have hx : x ∈ center P := by rw [h]; exact mem_top x
-      exact ((mem_center_iff.mp hx) y).symm
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hyZ : y ∈ center P := mem_center_iff.mpr fun z => by
-    have h1 := congrArg (fun φ : MulAut P => φ z) hy
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc z * y = y * z * y⁻¹ * y := by rw [h1]
-      _ = y * z := by group
-  rw [hZ, mem_bot] at hyZ
-  exact hyZ
-
 theorem pPrimeCore_fixed_eq_bot_of_full {P : Type} [Group P] [Finite P]
     (hcj : Function.Injective (MulAut.conj : P →* MulAut P)) (β : MulAut P)
     (h0 : CFSG.oddCore ↥((⊤ : Subgroup (MulAut P)) ⊓ centralizer {β}) = ⊥) :
     pPrimeCore 2 ↥(fixedPoints β) = ⊥ := by
   have : Finite (MulAut P) := Finite.of_injective (fun e : MulAut P => (e : P → P))
     fun _ _ h => MulEquiv.ext (congrFun h)
-  rw [PSUTwo.oddCore_eq_pPrimeCore_two] at h0
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h0
   have hM := PSUTwo.pPrimeCore_eq_bot_of_normal h0
     ((inner P).subgroupOf (⊤ ⊓ centralizer {β}))
   have hle : inner P ⊓ centralizer {β} ≤ ⊤ ⊓ centralizer {β} := inf_le_inf_right _ le_top
@@ -112,7 +94,7 @@ theorem twoNilpFor_pOmegaPlus : POmegaPlusRow := by
   have hnab' : ∃ x y : matrixProjectiveDerived (coordinateQuadPlus n K), x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hnab
     exact ⟨ψ x, ψ y, fun h => hxy (ψ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hcj := OmegaTwo.conj_injective_of_simple hnab'
+  have hcj := conj_injective_of_simple hnab'
   have hfull := even_orthogonal_all_involution_full_centralizer_odd_core Y .POmegaPlus
     (Or.inl rfl) n f hm' K hK e
   have hconj := ((even_orthogonal_involutions_conjugate_into_semilinear_image Y .POmegaPlus
@@ -138,7 +120,7 @@ theorem twoNilpFor_pOmegaMinus : POmegaMinusRow := by
       x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hnab
     exact ⟨ψ x, ψ y, fun h => hxy (ψ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hcj := OmegaTwo.conj_injective_of_simple hnab'
+  have hcj := conj_injective_of_simple hnab'
   have hfull := even_orthogonal_all_involution_full_centralizer_odd_core Y .POmegaMinus
     (Or.inr rfl) n f hm' hn1 K hK b c hirr e
   have hconj := (even_orthogonal_involutions_conjugate_into_semilinear_image Y .POmegaMinus

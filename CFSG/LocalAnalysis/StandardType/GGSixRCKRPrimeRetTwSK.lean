@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimePairTwCover6Aux2
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwistedE6Base
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ2
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 
 public section
 
@@ -109,7 +108,7 @@ theorem rckRet_SK_tw
         rw [hΦ]
         convert htw using 2; exact Iff.rfl
       rw [hΦpin]
-      rw [canonicalRep_conj_pinnedX_two w' hγπ]
+      rw [QuasithinUnique.K1.canonicalRep_conj_charTwo w' hγπ]
     have h3 : pinnedX Tag.E6 GGL (w' • permLattice (τ := Tag.E6) TwistTag.E6.perm γ') 1 ∈
         rootSubgroup Tag.E6 GGL (S.ρ γ') := by
       rw [← h2, h1, one_pow]

@@ -50,8 +50,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
 public import CFSG.RankThree.Native.ONSevenDefs
 public import CFSG.RankThree.Native.ONSevenRestrict
@@ -61,22 +59,26 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2274
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Kernel.ThPump.Glue
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.Schreier.J4SProfile
+public meta import CFSG.Sporadic.Schreier.J4SProfile
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Data.CFSGNative.H13.J4Data
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -136,20 +138,6 @@ private theorem card_le_mul_of_conj {G : Type*} [Group G] [Finite G] {C K : Subg
     _ ≤ Nat.card K * Nat.card D := Nat.mul_le_mul_right _ h1
     _ = _ := by rw [hDcard]
 
-private theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (x : G) : (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
-
 private theorem isSubnormal_map_centralizer_th {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
     (s : G) {K : Subgroup G}
     (hsub : CFSG.Open.IsSubnormal K (Subgroup.centralizer ({s} : Set G))) :
@@ -157,7 +145,7 @@ private theorem isSubnormal_map_centralizer_th {G H : Type*} [Group G] [Group H]
       Nat.card (K.map φ.toMonoidHom) = Nat.card K := by
   refine ⟨?_, Subgroup.card_map_of_injective φ.injective⟩
   have h := hsub.map φ.toMonoidHom
-  rwa [map_centralizer_singleton_mulEquiv φ s] at h
+  rwa [map_centralizer_singleton_eq φ s] at h
 
 def NoSubnormal1080 (G : Type) [Group G] : Prop :=
   ∀ t : G, orderOf t = 3 → ∀ K : Subgroup G,
@@ -173,7 +161,7 @@ private theorem card_inf_centralizer_conj {G : Type*} [Group G] (m u s : G) :
     Nat.card ↥(Subgroup.centralizer ({m * s * m⁻¹} : Set G) ⊓
       Subgroup.centralizer ({m * u * m⁻¹} : Set G)) =
     Nat.card ↥(Subgroup.centralizer ({s} : Set G) ⊓ Subgroup.centralizer ({u} : Set G)) := by
-  rw [← map_conj_centralizer m s, ← map_conj_centralizer m u,
+  rw [← map_conj_cen m s, ← map_conj_cen m u,
     ← Subgroup.map_inf _ _ _ (MulAut.conj m).injective, card_map_conj]
 
 private theorem no_subnormal_1080_of_data {G : Type*} [Group G] [Finite G] {s : G}
@@ -183,7 +171,7 @@ private theorem no_subnormal_1080_of_data {G : Type*} [Group G] [Finite G] {s : 
       Nat.card ↥(Subgroup.centralizer ({s} : Set G) ⊓ Subgroup.centralizer ({e} : Set G)) ≤ 30)
     (h37 : 3 ^ 7 ∣ Nat.card (Subgroup.centralizer ({s} : Set G))) : False := by
   set C := Subgroup.centralizer ({s} : Set G) with hC
-  have hKC : K ≤ C := le_of_isSubnormal_open hsub
+  have hKC : K ≤ C := IsSubnormal.le hsub
   by_cases h5 : 5 ∣ Nat.card C
   swap
   · exact h5 ((by norm_num : 5 ∣ 1080).trans (hK ▸ Subgroup.card_dvd_of_le hKC))
@@ -244,7 +232,7 @@ private theorem no_subnormal_1080_of_data {G : Type*} [Group G] [Finite G] {s : 
       exact (Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 hrel)
   have hKconj : ∀ x ∈ C, x * (u : G) * x⁻¹ ∈ K := fun x hx =>
     hco _ (C.mul_mem (C.mul_mem hx huC) (C.inv_mem hx)) (by
-      rw [orderOf_conj_eq x (u : G)]
+      rw [Monster.GMS.orderOf_conj_aux x (u : G)]
       exact hu5)
   have hup : Nat.card C ≤ 1080 * 30 :=
     (card_le_mul_of_conj hKconj).trans (hK ▸ Nat.mul_le_mul_left _ (hb (u : G) hu5 hcommu))
@@ -267,27 +255,19 @@ local notation "R5" => slpJ a b prog5
 local notation "c5" => R5 94 * R5 105 * R5 94 ^ 4 * R5 105 ^ 4
 
 
-theorem thPump_bound {t : JTh} (ht3 : orderOf t = 3) (htc : t * c5 = c5 * t) :
-    Nat.card ↥(Subgroup.centralizer ({c5} : Set JTh) ⊓
-      Subgroup.centralizer ({t} : Set JTh)) ≤ 30 :=
-  Certificates.certificate36910 ht3 htc
-
-theorem exists_conj_c5 {u : JTh} (hu : orderOf u = 5) : ∃ m : JTh, m * u * m⁻¹ = c5 :=
-  CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThFive.exists_conj_c5 hu
-
 set_option maxRecDepth 20000 in
 theorem thPump_bound_conj {u s : JTh} (hu : orderOf u = 5) (hs : orderOf s = 3)
     (hus : u * s = s * u) :
     Nat.card ↥(Subgroup.centralizer ({s} : Set JTh) ⊓
       Subgroup.centralizer ({u} : Set JTh)) ≤ 30 := by
-  obtain ⟨m, hm⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_c5 hu
-  have ht3 : orderOf (m * s * m⁻¹) = 3 := by rw [orderOf_conj_eq]; exact hs
+  obtain ⟨m, hm⟩ := ThFive.exists_conj_c5 hu
+  have ht3 : orderOf (m * s * m⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux]; exact hs
   have htc : (m * s * m⁻¹) * c5 = c5 * (m * s * m⁻¹) := by
     rw [← hm]
     calc m * s * m⁻¹ * (m * u * m⁻¹) = m * (s * u) * m⁻¹ := by group
       _ = m * (u * s) * m⁻¹ := by rw [hus]
       _ = _ := by group
-  have h := thPump_bound ht3 htc
+  have h := CertificateChecks.KernelThPump.thPump_kernel ht3 htc
   rw [← card_inf_centralizer_conj m u s, hm, inf_comm]
   exact h
 

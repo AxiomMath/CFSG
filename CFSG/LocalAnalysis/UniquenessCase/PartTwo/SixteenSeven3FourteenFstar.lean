@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.ClassicalInvolution.Q3.Q3TLTShapeAb
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
@@ -16,7 +16,7 @@ theorem s16c1614_card_dvd_fstar_mul_aut (H : Type) [Group H] [Finite H] :
   have : (genFittingFStar H).Normal := CFSG.ClassicalInvolution.Q3.genFittingFStar_isNormal
   have hker : (MulAut.conjNormal : H →* MulAut ↥(genFittingFStar H)).ker ≤ genFittingFStar H := by
     intro x hx
-    apply CFSG.Open.Thm.generalized_fitting_self_centralizing H
+    apply Adapters.generalized_fitting_self_centralizing H
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
     have h2 : x * f * x⁻¹ = f := by

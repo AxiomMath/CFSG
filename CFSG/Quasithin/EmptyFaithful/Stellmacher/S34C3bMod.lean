@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34Mod1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34Mod2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34C3a
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -28,13 +29,6 @@ theorem isSwap_of_sq_of_not_alt (σ : Perm (Fin 5)) (h : σ * σ = 1)
       ∃ x y : Fin 5, x ≠ y ∧ σ = swap x y := by
     decide +kernel
   exact key σ h (fun h1 => ha (Equiv.Perm.mem_alternatingGroup.mpr h1))
-
-theorem IsSwap.ne_one' {t : Perm (Fin 5)} (ht : t.IsSwap) : t ≠ 1 := by
-  obtain ⟨x, y, hxy, rfl⟩ := ht
-  intro h
-  have := congrArg (fun f : Perm (Fin 5) => f x) h
-  simp at this
-  exact hxy this.symm
 
 theorem mem_oTwoRes_sup_of_alt' {δ : Geo H M} {θ : ↥(stab δ) →* Perm (Fin 5)}
     (hθ : Function.Surjective θ) (hker : ∀ x : ↥(stab δ), θ x = 1 ↔ (x : G) ∈ Qv δ) {g : G}
@@ -82,7 +76,7 @@ theorem nonempty_c3Data (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (h
       swap4 := fun t ht => by
         obtain ⟨g, rfl⟩ := hθ t
         rw [← hrk]
-        refine NG.four_le_rk hG h15 hng hδ g.2 fun hgQ => IsSwap.ne_one' ht ((hker g).mpr hgQ)
+        refine NG.four_le_rk hG h15 hng hδ g.2 fun hgQ => sign_swap_ne_one ht ((hker g).mpr hgQ)
       small := by
         obtain ⟨-, hnle, -⟩ := case3_data hG hirr h15 hng hp
         obtain ⟨y, hyV, hyQ⟩ := Set.not_subset.mp hnle

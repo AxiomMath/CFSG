@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenNGThreeCentral
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6GrpB
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCountP27
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -30,35 +31,6 @@ private theorem s1614_sh_mul_inv_right {G : Type*} [Group G] {a b c : G}
       _ = a := by group
   calc a * b⁻¹ = ((b⁻¹ * a * c⁻¹) * b) * b⁻¹ := by rw [h2]
     _ = b⁻¹ * a * c⁻¹ := by group
-
-private theorem s1614_sh_conj_nat {G : Type*} [Group G] {a b c : G}
-    (hc : ∀ g : G, g * c = c * g) (h : a * b * a⁻¹ = b * c) :
-    ∀ n : ℕ, a ^ n * b * (a ^ n)⁻¹ = b * c ^ n := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      have hac : a * c * a⁻¹ = c := by rw [hc a]; group
-      have hcan : a * c ^ n * a⁻¹ = c ^ n := by rw [← conj_pow, hac]
-      calc a ^ (n + 1) * b * (a ^ (n + 1))⁻¹
-          = a * (a ^ n * b * (a ^ n)⁻¹) * a⁻¹ := by group
-        _ = a * (b * c ^ n) * a⁻¹ := by rw [ih]
-        _ = (a * b * a⁻¹) * (a * c ^ n * a⁻¹) := by group
-        _ = (b * c) * c ^ n := by rw [h, hcan]
-        _ = b * c ^ (n + 1) := by group
-
-private theorem s1614_sh_zpowers_three {G : Type*} [Group G] {c : G} (hc3 : c ^ 3 = 1) {z : G}
-    (hz : z ∈ Subgroup.zpowers c) : z = 1 ∨ z = c ∨ z = c ^ 2 := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have h3 : c ^ m = c ^ (m % 3) := zpow_eq_zpow_emod' m hc3
-  have h0 : 0 ≤ m % 3 := Int.emod_nonneg (a := m) (b := 3) (by norm_num)
-  have hlt : m % 3 < 3 := Int.emod_lt_of_pos (a := m) (b := 3) (by norm_num)
-  have hcases : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rw [← hm, h3]
-  rcases hcases with h | h | h
-  · exact Or.inl (by rw [h]; simp)
-  · exact Or.inr (Or.inl (by rw [h]; simp))
-  · exact Or.inr (Or.inr (by rw [h]; simp))
 
 theorem s1614_shift {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x = 1)
     (hcard : Nat.card W = 2 ^ 6) {L : Subgroup (MulAut W)} (hL : IsPOnePlusTwo 3 ↥L) {ℓ : ↥L}
@@ -255,7 +227,7 @@ theorem s1614_shift {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x =
         _ = x₀ * (c₀ * x₁) * x₁⁻¹ := by rw [hc₀cent x₁]
         _ = x₀ * c₀ := by group
     have hcomp : w * x₀ * w⁻¹ = x₀ * c₀ ^ k :=
-      s1614_sh_conj_nat (a := (x₁ : ↥L)) (b := x₀) (c := c₀) hc₀cent hconj_x₀ k
+      conj_pow_eq_mul_pow189 (y := (x₁ : ↥L)) (t := x₀) (c := c₀) hc₀cent hconj_x₀ k
     have hℓpow : w * ℓ ^ e * w⁻¹ = ℓ ^ e := by
       have hcomm : Commute w (ℓ ^ e) :=
         ((show Commute (x₁ : ↥L) ℓ from (Subgroup.mem_center_iff.mp hℓ x₁)).pow_left

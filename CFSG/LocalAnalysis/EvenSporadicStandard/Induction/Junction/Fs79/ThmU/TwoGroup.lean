@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Basic
 public import CFSG.GH74.GLS.C3.Layer1.St1RigTwoGrp
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -54,79 +57,6 @@ theorem exists_central_involution [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T
   · intro t ht
     exact congrArg Subtype.val (hwc ⟨t, ht⟩).eq
 
-theorem exists_mem_normalizer_sq_mem [Finite G] {T P : Subgroup G} (hT : IsPGroup 2 T)
-    (hPT : P ≤ T) (hne : P ≠ T) :
-    ∃ g ∈ T, g ∈ normalizer (P : Set G) ∧ g ∉ P ∧ g * g ∈ P := by
-  classical
-  have : Fact (Nat.Prime 2) := Nat.fact_prime_two
-  have : Group.IsNilpotent ↥T := IsPGroup.isNilpotent hT
-  have hnc : NormalizerCondition ↥T := Group.normalizerCondition_of_isNilpotent
-  set P' : Subgroup ↥T := P.subgroupOf T with hP'
-  have hP'ne : P' ≠ ⊤ := by
-    rw [hP']
-    intro h
-    exact hne (le_antisymm hPT (Subgroup.subgroupOf_eq_top.mp h))
-  have hP'lt : P' < ⊤ := lt_of_le_of_ne le_top hP'ne
-  have hNlt : P' < Subgroup.normalizer P' := hnc P' hP'lt
-  obtain ⟨g', hg'N, hg'P⟩ : ∃ x : ↥T, x ∈ Subgroup.normalizer P' ∧ x ∉ P' := by
-    by_contra hcon
-    push Not at hcon
-    exact hNlt.2 hcon
-  obtain ⟨m, hm⟩ := hT.exists_orderOf_eq_pow g'
-  have hex : ∃ k : ℕ, g' ^ 2 ^ k ∈ P' :=
-    ⟨m, by rw [← hm, pow_orderOf_eq_one]; exact P'.one_mem⟩
-  set k := Nat.find hex with hk
-  have hkP : g' ^ 2 ^ k ∈ P' := by
-    rw [hk]
-    exact Nat.find_spec hex
-  have hkmin : ∀ j < k, g' ^ 2 ^ j ∉ P' := by
-    intro j hj
-    rw [hk] at hj
-    exact Nat.find_min hex hj
-  have hkpos : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with h0 | hpos
-    · exfalso
-      rw [h0, pow_zero, pow_one] at hkP
-      exact hg'P hkP
-    · exact hpos
-  set h : ↥T := g' ^ 2 ^ (k - 1) with hh
-  have hN : h ∈ Subgroup.normalizer P' := by
-    rw [hh]
-    exact pow_mem hg'N _
-  have hPn : h ∉ P' := by
-    intro hh'
-    have hlt : k - 1 < k := by omega
-    exact hkmin (k - 1) hlt (hh ▸ hh')
-  have hsq : h * h ∈ P' := by
-    have harith : 2 ^ (k - 1) * 2 = 2 ^ k := by
-      rw [← pow_succ]
-      congr 1
-      omega
-    have hh2 : h * h = g' ^ 2 ^ k := by
-      rw [hh, ← pow_two, ← pow_mul, harith]
-    rw [hh2]
-    exact hkP
-  refine ⟨(h : G), h.2, ?_, ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have hxT : x ∈ T := hPT hx
-      have hx' : (⟨x, hxT⟩ : ↥T) ∈ P' := Subgroup.mem_subgroupOf.mpr hx
-      exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hN ⟨x, hxT⟩).mp hx')
-    · intro hx
-      have hxT : x ∈ T := by
-        have hxeq : x = (h : G)⁻¹ * ((h : G) * x * (h : G)⁻¹) * (h : G) := by group
-        rw [hxeq]
-        exact T.mul_mem (T.mul_mem (T.inv_mem h.2) (hPT hx)) h.2
-      have hmem' : h * ⟨x, hxT⟩ * h⁻¹ ∈ P' := by
-        rw [Subgroup.mem_subgroupOf]
-        simpa using hx
-      exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hN ⟨x, hxT⟩).mpr hmem')
-  · intro hx
-    exact hPn (Subgroup.mem_subgroupOf.mpr hx)
-  · simpa using Subgroup.mem_subgroupOf.mp hsq
-
 theorem four_le_card_of_involutions [Finite G] {P : Subgroup G} {y z : G} (hy : orderOf y = 2)
     (hz : orderOf z = 2) (hyz : y ≠ z) (hcomm : y * z = z * y) (hyP : y ∈ P) (hzP : z ∈ P) :
     4 ≤ Nat.card P := by
@@ -142,7 +72,7 @@ theorem four_le_card_of_involutions [Finite G] {P : Subgroup G} {y z : G} (hy : 
     intro h
     have hyz' : y = z := by
       calc y = y * 1 := (mul_one y).symm
-        _ = y * (z * z) := by rw [mul_self_eq_one_of_orderOf hz]
+        _ = y * (z * z) := by rw [mul_self_eq_one_of_orderOf_eq_two hz]
         _ = (y * z) * z := by rw [mul_assoc]
         _ = 1 * z := by rw [h]
         _ = z := one_mul z
@@ -230,7 +160,7 @@ theorem exists_conj_in_center [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T) {y
     obtain ⟨t, htT, hyt⟩ := hne
     have htP : t ∈ P := by rw [hPT]; exact htT
     exact hyt (Subgroup.mem_centralizer_singleton_iff.mp htP.2).symm
-  obtain ⟨g, hgT, hgN, hgP, hggP⟩ := exists_mem_normalizer_sq_mem hT inf_le_left hPne
+  obtain ⟨g, hgT, hgN, hgP, hggP⟩ := exists_normalizing_sq hT inf_le_left hPne
   have hy'P : g * y * g⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hgN y).mp hyP
   have hy'2 : orderOf (g * y * g⁻¹) = 2 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hy]
@@ -251,8 +181,8 @@ theorem exists_conj_in_center [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T) {y
       Subgroup.mem_centralizer_singleton_iff.mp hy'P.2
     have hcomm : Commute y (g * y * g⁻¹) := hy'c.symm
     refine orderOf_eq_prime ?_ ?_
-    · rw [hcomm.mul_pow, pow_two, pow_two, mul_self_eq_one_of_orderOf hy,
-        mul_self_eq_one_of_orderOf hy'2, mul_one]
+    · rw [hcomm.mul_pow, pow_two, pow_two, mul_self_eq_one_of_orderOf_eq_two hy,
+        mul_self_eq_one_of_orderOf_eq_two hy'2, mul_one]
     · intro h1
       have hy'eq : g * y * g⁻¹ = y := by
         rw [eq_inv_of_mul_eq_one_right h1, inv_eq_self_of_orderOf_eq_two hy]

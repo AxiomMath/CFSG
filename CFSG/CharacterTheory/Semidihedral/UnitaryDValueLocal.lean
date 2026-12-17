@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueSetup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,34 +13,6 @@ namespace CFSG.Semidihedral.UnitaryDValue
 section General
 
 variable {G : Type*} [Group G]
-
-theorem conj_inv_eq (g a : G) : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-
-theorem mem_normalizer_of_conj_mem_of_finite [Finite G] {U : Subgroup G} {g : G}
-    (h : ∀ u ∈ U, g * u * g⁻¹ ∈ U) : g ∈ Subgroup.normalizer (U : Set G) := by
-  have hle : U.map (MulAut.conj g).toMonoidHom ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  have hcard : Nat.card (U.map (MulAut.conj g).toMonoidHom) = Nat.card U :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq : U.map (MulAut.conj g).toMonoidHom = U := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [← heq]
-    exact ⟨a, ha, rfl⟩
-  · intro ha
-    rw [← heq] at ha
-    obtain ⟨b, hb, hba⟩ := ha
-    have h' : g * b * g⁻¹ = g * a * g⁻¹ := hba
-    have : b = a := by simpa using h'
-    rw [← this]
-    exact hb
-
-theorem card_subgroupOf_of_le' {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem exists_mul_mem_normalizer_of_sylow [Finite G] {p : ℕ} [Fact p.Prime] {K U : Subgroup G}
     (hUK : U ≤ K) (P : Sylow p K) (hP : (P : Subgroup K) = U.subgroupOf K) {g : G}
@@ -48,10 +24,10 @@ theorem exists_mul_mem_normalizer_of_sylow [Finite G] {p : ℕ} [Fact p.Prime] {
   have hcardU₂ : Nat.card U₂ = Nat.card U :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   have hcard : Nat.card (U₂.subgroupOf K) = p ^ (Nat.card K).factorization p := by
-    rw [card_subgroupOf_of_le' hU₂K, hcardU₂, ← card_subgroupOf_of_le' hUK,
+    rw [natCard_subgroupOf hU₂K, hcardU₂, ← natCard_subgroupOf hUK,
       ← hP, Sylow.card_eq_multiplicity]
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K (Sylow.ofCard (U₂.subgroupOf K) hcard) P
-  refine ⟨c, c.2, mem_normalizer_of_conj_mem_of_finite fun u hu => ?_⟩
+  refine ⟨c, c.2, mem_normalizer_of_forall fun u hu => ?_⟩
   have hmem : (⟨g * u * g⁻¹, hU₂K ⟨u, hu, rfl⟩⟩ : K) ∈
       (Sylow.ofCard (U₂.subgroupOf K) hcard : Subgroup K) := by
     rw [Sylow.coe_ofCard]
@@ -96,7 +72,7 @@ theorem card_A_dvd : Nat.card D.A ∣ D.q + 1 := (Dvd.intro_left _ rfl).trans D.
 theorem factorization_m {r : ℕ} (hr2 : r ≠ 2) : D.m.factorization r = 0 := by
   obtain ⟨k, hk⟩ := D.m_pow
   rw [hk, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_apply,
-    ite_eq_right_iff.mpr (fun h => absurd h.symm hr2)]
+    ite_eq_right_iff.mpr (fun h => absurd h hr2)]
 
 theorem Q_cast {R : Type*} [CommRing R] :
     ((D.q ^ 2 - D.q + 1 : ℕ) : R) = (D.q : R) ^ 2 - D.q + 1 := by
@@ -146,14 +122,10 @@ theorem three_factorization_Q (h3 : 3 ∣ D.q + 1) : (D.q ^ 2 - D.q + 1).factori
   have hnd : ¬ 3 ∣ 3 * j ^ 2 - 3 * j + 1 := by
     have h2 : 3 * j ≤ 3 * j ^ 2 := by nlinarith
     omega
-  rw [hQ, Nat.factorization_mul (by norm_num) hne, Finsupp.add_apply,
+  rw [hQ, Nat.factorization_mul (by norm_num) hne, add_apply,
     Nat.Prime.factorization_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd hnd]
 
-
-theorem fact_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (r : ℕ) :
-    (a * b).factorization r = a.factorization r + b.factorization r := by
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
 
 theorem card_C_eq : Nat.card D.C = D.m * Nat.card D.A * (D.q + 1) := D.card_C
 
@@ -206,7 +178,7 @@ theorem factorization_card_G {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrq : r �
     fact_mul (Nat.mul_ne_zero (Nat.mul_ne_zero D.m_pos.ne' D.card_A_pos.ne') hq3) hq1,
     fact_mul (Nat.mul_ne_zero D.m_pos.ne' D.card_A_pos.ne') hq3,
     fact_mul D.m_pos.ne' D.card_A_pos.ne', fact_mul hqp D.Q_pos.ne',
-    D.factorization_m hr2, Nat.factorization_pow, Finsupp.smul_apply, D.factorization_q hr hrq,
+    D.factorization_m hr2, Nat.factorization_pow, smul_apply, D.factorization_q hr hrq,
     Nat.factorization_eq_zero_of_not_dvd (D.not_dvd_q_sub_one_of_dvd hr hr2 hrq)]
   simp only [smul_eq_mul, mul_zero, zero_add, add_zero]
   ring
@@ -303,11 +275,11 @@ theorem t_conj_eq_of_le_W {P : Subgroup G} (hPW : P ≤ D.W)
     have h2 : D.y⁻¹ * (D.t * v * D.t⁻¹) * D.y = (D.t * v * D.t⁻¹)⁻¹ :=
       D.y_inv_conj_W (hPW hv')
     have he : D.y * D.t * D.y⁻¹ * D.t = D.y * (D.t * (D.y⁻¹ * D.t)) := by group
-    rw [he, conj_mul_eq, conj_mul_eq, conj_mul_eq, inv_inv, h2, conj_inv_eq, conj_inv_eq,
+    rw [he, conj_frob_eq, conj_frob_eq, conj_frob_eq, inv_inv, h2, conj_inv_eq, conj_inv_eq,
       D.y_W _ (hPW (htP _ hv')), inv_inv] at h1
     exact h1
   have hcube : D.t ^ 3 * u * (D.t ^ 3)⁻¹ = u := D.C_conj D.t_cube_mem_C (hPC u hu)
-  rw [pow_three, conj_mul_eq, conj_mul_eq] at hcube
+  rw [pow_three, conj_frob_eq, conj_frob_eq] at hcube
   rw [hsq _ (htP u hu)] at hcube
   exact hcube
 
@@ -316,7 +288,7 @@ theorem t_pow_conj_eq_of_le_W {P : Subgroup G} (hPW : P ≤ D.W)
     D.t ^ i * u * (D.t ^ i)⁻¹ = u := by
   induction i with
   | zero => simp
-  | succ k ih => rw [pow_succ, conj_mul_eq, D.t_conj_eq_of_le_W hPW htP hu, ih]
+  | succ k ih => rw [pow_succ, conj_frob_eq, D.t_conj_eq_of_le_W hPW htP hu, ih]
 
 theorem t_conj_primaryPart {u : G} (hu : u ∈ D.primaryPart r) :
     D.t * u * D.t⁻¹ ∈ D.primaryPart r :=
@@ -334,10 +306,10 @@ theorem normalizer_T_conj_of_le_W {P : Subgroup G} (hPW : P ≤ D.W)
   rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
   · left
     intro u hu
-    rw [hg', pow_zero, mul_one, conj_mul_eq, hcu u hu, hti u hu]
+    rw [hg', pow_zero, mul_one, conj_frob_eq, hcu u hu, hti u hu]
   · right
     intro u hu
-    rw [hg', pow_one, conj_mul_eq, hcu u hu, conj_mul_eq, D.y_W u (hPW hu)]
+    rw [hg', pow_one, conj_frob_eq, hcu u hu, conj_frob_eq, D.y_W u (hPW hu)]
     have hu' : u⁻¹ ∈ P := P.inv_mem hu
     rw [hti _ hu']
 
@@ -382,7 +354,7 @@ theorem normalizer_conj_of_le_W {u₀ : G} (hu₀W : u₀ ∈ D.W) (hu₀ : u₀
       rcases hg' with rfl | rfl | rfl
       · simp
       · exact ht1
-      · rw [conj_mul_eq, ht1, ht1]
+      · rw [conj_frob_eq, ht1, ht1]
     intro g' hg' c hc
     rw [hfix g' hg'] at hc
     exact ⟨hc.1, D.W_centralizer u₀ hu₀W hu₀ hc⟩
@@ -418,13 +390,13 @@ theorem normalizer_conj_of_le_W {u₀ : G} (hu₀W : u₀ ∈ D.W) (hu₀ : u₀
   · left
     intro u hu
     have hcu := hcP u hu
-    rw [hg', conj_mul_eq, h u hu, inv_inv]
+    rw [hg', conj_frob_eq, h u hu, inv_inv]
     calc c⁻¹ * u * c = c⁻¹ * (c * u * c⁻¹) * c := by rw [hcu]
       _ = u := by group
   · right
     intro u hu
     have hcu := hcP u⁻¹ (P.inv_mem hu)
-    rw [hg', conj_mul_eq, h u hu, inv_inv]
+    rw [hg', conj_frob_eq, h u hu, inv_inv]
     calc c⁻¹ * u⁻¹ * c = c⁻¹ * (c * u⁻¹ * c⁻¹) * c := by rw [hcu]
       _ = u⁻¹ := by group
 
@@ -437,7 +409,7 @@ theorem relIndex_eq_two_of_act {u₀ τ : G} (hu₀ : u₀⁻¹ ≠ u₀)
       (Subgroup.normalizer (Subgroup.zpowers u₀ : Set G)) = 2 := by
   set P := Subgroup.zpowers u₀
   have hτN : τ ∈ Subgroup.normalizer (P : Set G) := by
-    apply mem_normalizer_of_conj_mem_of_finite
+    apply mem_normalizer_of_forall
     intro u hu
     rw [hτ u hu]
     exact P.inv_mem hu
@@ -445,7 +417,7 @@ theorem relIndex_eq_two_of_act {u₀ τ : G} (hu₀ : u₀⁻¹ ≠ u₀)
     intro g
     rw [Subgroup.mem_centralizer_iff]
     exact ⟨fun h u hu => conj_eq_of_comm (h u hu).symm,
-      fun h u hu => (comm_of_conj_eq (h u hu)).symm⟩
+      fun h u hu => (commute_of_conj_eq (h u hu)).symm⟩
   have hnot : ∀ g : G, (∀ u ∈ P, g * u * g⁻¹ = u⁻¹) → g ∉ Subgroup.centralizer (P : Set G) := by
     intro g hg hgC
     apply hu₀
@@ -455,9 +427,9 @@ theorem relIndex_eq_two_of_act {u₀ τ : G} (hu₀ : u₀⁻¹ ≠ u₀)
   simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul]
   rcases hact b b.2 with h | h
   · refine Or.inr ⟨(hcent b).mpr h, hnot _ fun u hu => ?_⟩
-    rw [conj_mul_eq, hτ u hu, h _ (P.inv_mem hu)]
+    rw [conj_frob_eq, hτ u hu, h _ (P.inv_mem hu)]
   · refine Or.inl ⟨(hcent _).mpr fun u hu => ?_, hnot _ h⟩
-    rw [conj_mul_eq, hτ u hu, h _ (P.inv_mem hu), inv_inv]
+    rw [conj_frob_eq, hτ u hu, h _ (P.inv_mem hu), inv_inv]
 
 theorem exists_sylow_index_two (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hrq : r ∣ D.q + 1)
     (hrA : ¬ r ∣ Nat.card D.A) :

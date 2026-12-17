@@ -27,15 +27,6 @@ theorem nonempty_statedProjOmegaMinus_equiv_orthDerived {n : ℕ} (hn : 4 ≤ n)
     (MulEquiv.ofBijective (piOrth (quadMinus n K b c))
       ⟨piOrth_injective hnd, piOrth_surjective⟩).symm⟩
 
-private theorem primePower_eq_of_card_eq {q : PrimePower} {k : ℕ} (hk : 1 ≤ k) (h : q.card = 2 ^ k) :
-    q = ⟨2, k, Nat.prime_two, hk⟩ := by
-  rw [PrimePower.card_def] at h
-  have h1 : q.p ∣ 2 ^ k := h ▸ dvd_pow_self q.p (Nat.pos_iff_ne_zero.mp q.exponent_pos)
-  have hp2 : q.p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
-  rw [hp2] at h
-  exact PrimePower.ext hp2 (Nat.pow_right_injective le_rfl h)
-
 theorem exists_omegaMinus_model {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2) (V : Type) (_ : AddCommGroup V)
       (_ : Module F V) (_ : FiniteDimensional F V) (Q : QuadraticForm F V),
@@ -51,7 +42,7 @@ theorem exists_omegaMinus_model {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k) :
   obtain ⟨b, c, hirr, ⟨φ⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj n q₀ hv rfl
   have hfin : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q₀, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q₀, hv⟩) = 2 ^ k := by
     rw [ValidLieTypeIndex.card_fixedField]
     simp [ValidLieTypeIndex.fieldOrder, q₀]
@@ -72,7 +63,7 @@ theorem exists_omegaMinus_model {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k) :
       cases x
       case twistedD r q =>
         obtain ⟨rfl, hq⟩ := hi
-        have hqq : q = q₀ := primePower_eq_of_card_eq hk hq
+        have hqq : q = q₀ := exists_omegaPlus_model_aux1 hk hq
         subst hqq
         obtain ⟨ψ⟩ := nonempty_statedProjOmegaMinus_equiv_orthDerived hn hirr
         exact ⟨(e.trans φ).trans ψ⟩

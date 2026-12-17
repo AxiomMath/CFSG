@@ -39,6 +39,7 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 import CFSG.RankThree.GroupTheory.ClassTwoThree
 import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -239,7 +240,7 @@ private theorem orderOf_reflO_mul_reflO {V : Type} [AddCommGroup V] [Module (ZMo
     have hh := congrArg (· * reflO Q w) h1
     simpa only [mul_assoc, hw2, mul_one, one_mul] using hh
   have huw' : u = w := eq_of_reflect_eq hnd hu (congrArg Subtype.val h2) hw
-  rw [huw', polar_self_zmod_two] at huw
+  rw [huw', polar_self_YR] at huw
   exact zero_ne_one huw
 
 private theorem polarBilin_nondegenerate_of_coord {V : Type} [AddCommGroup V] [Module (ZMod 2) V]

@@ -41,7 +41,7 @@ theorem rankThreeGamma_starImg_E_le_gen (h : NineSettingGen G M p Q H E 2) :
     (p := p) (k := 1) h.prime (hEQ.trans h.Q_le_H)
     (CFSG.Open.IsElemAbelian.isPGroup hE)
     (fun D hDE hD => inf_le_left.trans
-      ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hDE hD).trans hΓ))
+      ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hDE hD).trans hΓ))
 
 theorem starImg_E_le_normalizer_gen (h : NineSettingGen G M p Q H E 2)
     {C : Subgroup (StarGroup p H)} (hC : CFSG.IsComponent C) (hCM : ¬ C ≤ starImg p H M) :
@@ -66,9 +66,9 @@ theorem not_le_centralizer_of_mem_starImg_E_gen (h : NineSettingGen G M p Q H E 
     rw [Nat.card_zpowers, hord, pow_one]
   have hrank : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers e) :=
     CFSG.SectionRank.le_pRank (p := p) h.prime.one_lt le_rfl
-      (CFSG.Open.isElemAbelian_zpowers hep) hcard
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep) hcard
   have hzE : Subgroup.zpowers e ≤ starImg p H E := Subgroup.zpowers_le.mpr he
-  have hN := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+  have hN := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (p := p) (k := 1) hzE hrank
   have hcent : Subgroup.centralizer ({e} : Set (StarGroup p H)) =
       Subgroup.centralizer (Subgroup.zpowers e : Set (StarGroup p H)) := by

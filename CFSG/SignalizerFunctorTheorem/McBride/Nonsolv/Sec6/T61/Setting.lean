@@ -14,11 +14,6 @@ universe u
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 
-theorem lcal_kOf_eq_of_sol_eq_bot {G : Type*} [Group G] [Finite G] {X : Subgroup G}
-    (hsol : sol X = ⊥) : lcal (kOf X) = lcal X := by
-  have hss : IsSemisimple (kOf X) := isSemisimple_kOf hsol
-  rw [hss.lcal_eq, simpleComponents_kOf hsol]
-
 namespace Counterexample
 
 variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
@@ -29,7 +24,7 @@ theorem diagSetting_kOf_thetaOf
     DiagSetting p A (kOf (thetaOf θ B)) ∧
       ∀ J ∈ lcal (kOf (thetaOf θ B)), bN A θ B = A ⊓ Subgroup.normalizer (J : Set G) := by
   have hsol := h.sol_thetaOf hBA hB
-  have hl := lcal_kOf_eq_of_sol_eq_bot hsol
+  have hl := Near.Sec7S35.lcal_kOf_eq_lcal hsol
   refine ⟨⟨h.prime, h.elemAbelian,
     le_normalizer_kOf_of_le_normalizer (h.isFunctor.normalizes_thetaOf hBA), ?_, ?_, ?_⟩,
     fun J hJ => ?_⟩

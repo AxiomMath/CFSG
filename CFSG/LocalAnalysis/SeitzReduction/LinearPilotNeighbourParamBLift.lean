@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotBLiftFusion
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootTorusNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

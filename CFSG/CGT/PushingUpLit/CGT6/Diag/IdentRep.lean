@@ -4,22 +4,13 @@ public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Dimension.Free
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6.Diag.Ident
 
 open scoped Matrix
-
-theorem perfect_hom_one {G H : Type*} [Group G] [CommGroup H] [Group.IsPerfect G] (f : G →* H)
-    (g : G) : f g = 1 := by
-  have h1 : commutator G ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    simp [commutatorElement_def]
-  have h2 : g ∈ commutator G := Group.IsPerfect.mem_commutator
-  exact h1 h2
 
 section Rep
 
@@ -49,7 +40,7 @@ theorem repMat_mulVec (ρ : G →* AddMonoid.End A)
 theorem det_repMat [Group.IsPerfect G] (ρ : G →* AddMonoid.End A)
     (hlin : ∀ (g : G) (c : E) (a : A), ρ g (c • a) = c • ρ g a) (b : Module.Basis ι E A)
     (g : G) : (repMat ρ hlin b g).det = 1 := by
-  have h := perfect_hom_one ((Matrix.detMonoidHom.comp (repMat ρ hlin b)).toHomUnits) g
+  have h := eq_one_of_perfect ((Matrix.detMonoidHom.comp (repMat ρ hlin b)).toHomUnits) g
   have h2 := congrArg (fun u : Eˣ => (u : E)) h
   simpa using h2
 

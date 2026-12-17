@@ -43,7 +43,7 @@ theorem t_inv (h : Ctx P S t x T) : t⁻¹ = t := by
 
 theorem t_mul_t (h : Ctx P S t x T) : t * t = 1 := by rw [← pow_two, h.t_sq]
 
-theorem t_mem (h : Ctx P S t x T) : t ∈ P := h.sup_eq ▸ mem_sup_right (mem_zpowers t)
+theorem t_mem (h : Ctx P S t x T) : t ∈ P := h.sup_eq ▸ Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem x_pow_four (h : Ctx P S t x T) : x ^ 4 = 1 := by
   rw [← h.x_order]; exact pow_orderOf_eq_one x
@@ -174,12 +174,12 @@ theorem t_conj_M (hc : Ctx P S t x T) (hg : Good S t x ρ m) {g : G}
   have htx : t * x * t⁻¹ = x := by rw [← hc.x_comm]; group
   rcases hg.mem_M.1 hgM with h | h
   · rw [hg.conj_mem_zpowers h]
-    exact mem_sup_left (inv_mem h)
+    exact Subgroup.mem_sup_left (inv_mem h)
   · have : g = x * (x⁻¹ * g) := by group
     rw [this]
     have : t * (x * (x⁻¹ * g)) * t⁻¹ = (t * x * t⁻¹) * (t * (x⁻¹ * g) * t⁻¹) := by group
     rw [this, htx, hg.conj_mem_zpowers h]
-    exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left (inv_mem h))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left (inv_mem h))
 
 theorem t_normalizer_M (hc : Ctx P S t x T) (hg : Good S t x ρ m) :
     t ∈ normalizer ((zpowers ρ ⊔ zpowers x : Subgroup G) : Set G) := by
@@ -220,12 +220,12 @@ theorem x_comm_X (hc : Ctx P S t x T) (hg : Good S t x ρ m) {g : G}
 theorem cent_le_X (hc : Ctx P S t x T) (hg : Good S t x ρ m) {p : G} (hp : p ∈ P)
     (hpt : p * t = t * p) : p ∈ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t := by
   rcases hc.mem_P hp with h | h
-  · exact mem_sup_left (mem_sup_right (zpowers_le.2 (mem_zpowers x) (hc.cent p h hpt)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (zpowers_le.2 (mem_zpowers x) (hc.cent p h hpt)))
   · have hq : (t⁻¹ * p) * t = t * (t⁻¹ * p) := by
       calc (t⁻¹ * p) * t = t⁻¹ * (p * t) := by group
         _ = t⁻¹ * (t * p) := by rw [hpt]
         _ = t * (t⁻¹ * p) := by rw [hc.t_inv]
-    have hqM : t⁻¹ * p ∈ zpowers ρ ⊔ zpowers x := mem_sup_right (hc.cent _ h hq)
+    have hqM : t⁻¹ * p ∈ zpowers ρ ⊔ zpowers x := Subgroup.mem_sup_right (hc.cent _ h hq)
     exact (hg.mem_X hc).2 (Or.inr hqM)
 
 theorem involution_X (hc : Ctx P S t x T) (hg : Good S t x ρ m) {w : G}
@@ -282,13 +282,13 @@ theorem mem_X_of_even (hc : Ctx P S t x T) (hg : Good S t x ρ m) {g : G} (hgP :
   have hkX := hg.cent_le_X hc hkP hkt
   have : g = ρ ^ (-l) * k := by rw [hk]; group
   rw [this]
-  exact mul_mem (mem_sup_left (mem_sup_left (zpow_mem (mem_zpowers ρ) _))) hkX
+  exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _))) hkX
 
 theorem conj_t_odd (hc : Ctx P S t x T) (hg : Good S t x ρ m) {v : G} (hvP : v ∈ P)
     (hvN : v ∈ normalizer (((zpowers ρ ⊔ zpowers x) ⊔ zpowers t : Subgroup G) : Set G))
     (hvX : v ∉ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t) :
     ∃ j : ℤ, Odd j ∧ v * t * v⁻¹ = t * ρ ^ j := by
-  have htX : t ∈ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htX : t ∈ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hwX := (mem_normalizer_iff.1 hvN t).1 htX
   have hw2 : (v * t * v⁻¹) ^ 2 = 1 := by rw [conj_pow, hc.t_sq]; group
   obtain ⟨j, hj⟩ := hg.involution_X hc hwX hw2 (hc.conj_t_not_mem hvP)
@@ -321,7 +321,7 @@ theorem not_mem_T (hc : Ctx P S t x T)
   have hv2 : v ^ 2 = 1 := hc.T_sq v hvT
   have hvinv : v⁻¹ = v := by rw [inv_eq_iff_mul_eq_one, ← pow_two, hv2]
   have hvS : v ∉ S := hc.T_not_mem v hvT
-  have htX : t ∈ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htX : t ∈ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hvxS : v * x * v⁻¹ ∈ S := hc.conj_mem_S hvP hc.x_mem
   have hvxt : (v * x * v⁻¹) * t = t * (v * x * v⁻¹) := by
     have hw : v⁻¹ * t * v⁻¹⁻¹ ∈ (zpowers ρ ⊔ zpowers x) ⊔ zpowers t :=
@@ -519,18 +519,18 @@ theorem printed_branch [Finite G] {P S : Subgroup G} {t x : G} {T : Set G}
   · right
     obtain ⟨u, huP, huX, huN, hu2⟩ := exists_mem_normalizer_sq hc.pgroup (hg.X_le hc) hXP
     obtain ⟨j, hjodd, hj⟩ := hg.conj_t_odd hc huP huN huX
-    have htX : t ∈ X := mem_sup_right (mem_zpowers t)
+    have htX : t ∈ X := Subgroup.mem_sup_right (mem_zpowers t)
     have hX₁P : X ⊔ zpowers u = P := by
       refine eq_of_normalizer_le hc.pgroup (sup_le (hg.X_le hc) (zpowers_le.2 huP))
         fun g hgP hgN => ?_
       have hwT : g * t * g⁻¹ ∈ T := hc.T_conj g hgP t hc.T_t
       have hwX₁ : g * t * g⁻¹ ∈ X ⊔ zpowers u :=
-        (mem_normalizer_iff.1 hgN t).1 (mem_sup_left htX)
+        (mem_normalizer_iff.1 hgN t).1 (Subgroup.mem_sup_left htX)
       rcases (mem_sup_zpowers_iff huN hu2).1 hwX₁ with hw | hw
       · have hw2 : (g * t * g⁻¹) ^ 2 = 1 := by rw [conj_pow, hc.t_sq]; group
         obtain ⟨i, hi⟩ := hg.involution_X hc hw hw2 (hc.conj_t_not_mem hgP)
         rcases Int.even_or_odd i with he | ho
-        · exact mem_sup_left (hg.mem_X_of_even hc hgP hi he)
+        · exact Subgroup.mem_sup_left (hg.mem_X_of_even hc hgP hi he)
         ·
           obtain ⟨l, hl⟩ : ∃ l : ℤ, i = j + 2 * l := by
             obtain ⟨a, ha⟩ := ho
@@ -552,8 +552,8 @@ theorem printed_branch [Finite G] {P S : Subgroup G} {t x : G} {T : Set G}
           have hkX := hg.cent_le_X hc hkP hkt
           have hg' : g = ρ ^ (-l) * u * k := by rw [hk, hcdef]; group
           rw [hg']
-          refine mul_mem (mul_mem ?_ (mem_sup_right (mem_zpowers u))) (mem_sup_left hkX)
-          exact mem_sup_left (mem_sup_left (mem_sup_left (zpow_mem (mem_zpowers ρ) _)))
+          refine mul_mem (mul_mem ?_ (Subgroup.mem_sup_right (mem_zpowers u))) (Subgroup.mem_sup_left hkX)
+          exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (zpow_mem (mem_zpowers ρ) _)))
       ·
         exfalso
         have hwP : g * t * g⁻¹ ∈ P := P.mul_mem (P.mul_mem hgP hc.t_mem) (P.inv_mem hgP)

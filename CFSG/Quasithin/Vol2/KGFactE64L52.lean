@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import Certificates.Certificate7150
 public import CFSG.Quasithin.Vol2.KGFactRankInputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +30,6 @@ theorem ofB_and (a b : Bool) : ofB (a && b) = ofB a * ofB b := by
 theorem ofB_injective : Function.Injective ofB := by
   intro a b
   cases a <;> cases b <;> decide
-
-theorem ite_eq_self (x : ZMod 2) : (if x = 1 then (1 : ZMod 2) else 0) = x := by
-  revert x
-  decide
 
 @[expose] def toM (A : List Bool) : Matrix (Fin 5) (Fin 5) (ZMod 2) :=
   Matrix.of fun i j => ofB (m5 A i j)
@@ -115,7 +114,7 @@ theorem exists_code {u : SpecialLinearGroup (Fin 5) (ZMod 2)}
   refine ⟨codeOf u, mem_bools _, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [toM, ofCode, m5_map, codeOf, codeIdx, hd, ofB, ite_eq_self,
+    simp [toM, ofCode, m5_map, codeOf, codeIdx, hd, ofB, ite_eq_one,
       hl _ _ (show (0 : Fin 5) < 1 by decide), hl _ _ (show (0 : Fin 5) < 2 by decide),
       hl _ _ (show (0 : Fin 5) < 3 by decide), hl _ _ (show (0 : Fin 5) < 4 by decide),
       hl _ _ (show (1 : Fin 5) < 2 by decide), hl _ _ (show (1 : Fin 5) < 3 by decide),
@@ -219,7 +218,7 @@ theorem yElt_mem {N : Subgroup (SpecialLinearGroup (Fin 5) (ZMod 2))}
     (hU : unitriangular 5 (ZMod 2) ≤ N) {j : ℕ} (h1 : 1 ≤ j) (h2 : j + 1 < 5)
     (hr1 : reflection 5 (ZMod 2) j h1 (by omega) ∈ N)
     (hr2 : reflection 5 (ZMod 2) (j + 1) (by omega) h2 ∈ N) : yElt j h1 h2 ∈ N :=
-  N.mul_mem (N.mul_mem hr1 hr2) (hU (transvection_mem_unitriangular (yElt_lt h2) 1))
+  N.mul_mem (N.mul_mem hr1 hr2) (hU (K1.transvection_mem_unitriangular (yElt_lt h2) 1))
 
 theorem toM_powers (y : SpecialLinearGroup (Fin 5) (ZMod 2)) {Y : List Bool}
     (hy : (y : Matrix (Fin 5) (Fin 5) (ZMod 2)) = toM Y) (k : ℕ) {i : ℕ} (hi : i < 8) :
@@ -348,10 +347,6 @@ theorem nonempty_mulEquiv_sl52 {X : Type} [Group X] [Finite X]
     (e₀.trans (CFSG.QuasithinUnique.Id2519.projectiveSLEquivStatedProj 5 F).symm).trans ψ.symm
   exact ⟨φ.trans (Vol2Native.L239.L52.slEquivOfRingEquiv (ZMod.ringEquiv F hF').symm 5)⟩
 
-theorem card_sl52 : Nat.card (SpecialLinearGroup (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_five]
-
 theorem not_heInspCfg_l52 {X : Type} [Group X] [Finite X]
     (hX : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 5 2 1) : ¬ HeInspCfg X 3 := by
   intro hcfg
@@ -359,11 +354,11 @@ theorem not_heInspCfg_l52 {X : Type} [Group X] [Finite X]
   have : IsSimpleGroup (SpecialLinearGroup (Fin 5) (ZMod 2)) :=
     Vol2Native.A312L.sl_isSimple_of_card_two (Nat.card_zmod 2) (by norm_num)
   have : IsSimpleGroup X := MulEquiv.isSimpleGroup e
-  have hcardX : Nat.card X = 9999360 := by rw [Nat.card_congr e.toEquiv, card_sl52]
+  have hcardX : Nat.card X = 9999360 := by rw [Nat.card_congr e.toEquiv, card_sl_five_zmod_two]
   have hD := (badData_of_cfg (by rw [hcardX]; norm_num) hcfg).map e
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := 5) (by norm_num)
-  have hU : IsSylowTwoOf (unitriangular 5 (ZMod 2)) ⊤ := hP₀ ▸ isSylowTwoOf_top_of_sylow P₀
+  have hU : IsSylowTwoOf (unitriangular 5 (ZMod 2)) ⊤ := hP₀ ▸ L32A.C.SkPf.isSylowTwoOf_sylow P₀
   obtain ⟨N, y, a, b, hUN, -, hy, hord, ha, hb, hbad⟩ := hD.conj hU
   obtain ⟨j, hj, h1, h2, hr1, hr2⟩ := exists_reflections hUN hy hord
   have hy₀N : yElt j h1 h2 ∈ N := yElt_mem hUN h1 h2 hr1 hr2
@@ -373,7 +368,7 @@ theorem not_heInspCfg_l52 {X : Type} [Group X] [Finite X]
   have hord₀ : orderOf (yElt j h1 h2) = 7 := orderOf_eq_prime hy₀7 hy₀1
   have h49 : ¬ 49 ∣ Nat.card N := fun h => by
     have h' := h.trans (Subgroup.card_subgroup_dvd_card N)
-    rw [card_sl52] at h'
+    rw [card_sl_five_zmod_two] at h'
     norm_num at h'
   obtain ⟨g, hg, k, hk1, hk6, rfl⟩ := exists_conj_pow h49 hy hy₀N hord hord₀
   set φ : SpecialLinearGroup (Fin 5) (ZMod 2) →* SpecialLinearGroup (Fin 5) (ZMod 2) :=
@@ -388,7 +383,7 @@ theorem not_heInspCfg_l52 {X : Type} [Group X] [Finite X]
       conjP (yElt j h1 h2 ^ k) (φ z) i ∈ unitriangular 5 (ZMod 2) := by
     intro z hz i _
     have hz' : φ z ∈ pCoreOf 2 N := by
-      have := conj_mem_pCoreOf (N.inv_mem hg) hz
+      have := kzPCoreOfConj_kz3 (N.inv_mem hg) hz
       simpa [hφ] using this
     have hw : ((yElt j h1 h2 ^ k) ^ i)⁻¹ ∈ N := N.inv_mem (N.pow_mem (N.pow_mem hy₀N k) i)
     have := ((Ch1.SporLat.mem_pCoreOf_iff hUN hU2 hUodd _).mp hz').2 _ hw

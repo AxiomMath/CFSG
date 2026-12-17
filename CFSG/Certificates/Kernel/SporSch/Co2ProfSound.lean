@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.Co2Prof
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Prelude
 
 set_option exponentiation.threshold 600
 
@@ -11,22 +12,13 @@ namespace CFSG.KS.Co2P
 
 open CFSG.KC.Enum CFSG.KS.Co2M
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : ℕ) : Bool.rec (motive := fun _ => ℕ) e t c = if c then t else e := by
-  cases c <;> rfl
-
 theorem fiK_zero (p : ℕ → Bool) (X : ℕ) : fiK p 0 X = 0 := rfl
 
 theorem fiK_succ (p : ℕ → Bool) (n X : ℕ) :
     fiK p (n + 1) X = if p X then 0 else fiK p n (mw X X) + 1 := by
   change strictN X (fun X => Bool.rec (motive := fun _ => ℕ) (Nat.succ (fiK p n (mw X X))) 0 (p X))
     = _
-  rw [strictN_eq, nIf_eq]
+  rw [QMdlK.strictN_q, nIf_eq]
 
 theorem fiK_le (p : ℕ → Bool) : ∀ n X, fiK p n X ≤ n
   | 0, _ => le_rfl
@@ -48,7 +40,7 @@ theorem cK_eq (Z : ℕ) : ∀ n X, cK Z n X = 8 * fiK isI n X + fiK (isIZ Z) n X
         (strictN (mw X X) fun X2 => Bool.rec (motive := fun _ => ℕ)
           (Nat.add (cK Z n X2) 9) (Nat.mul 8 (Nat.succ (fiK isI n X2))) (isIZ Z X)) 0 (isI X) :=
       rfl
-    rw [e, strictN_eq, nIf_eq, strictN_eq, nIf_eq, fiK_succ, fiK_succ, cK_eq Z n]
+    rw [e, QMdlK.strictN_q, nIf_eq, QMdlK.strictN_q, nIf_eq, fiK_succ, fiK_succ, cK_eq Z n]
     by_cases h1 : isI X = true
     · simp [h1, isIZ_eq]
     · have h1' : isI X = false := by simpa using h1
@@ -85,7 +77,7 @@ theorem hB_eq (Y Z A : ℕ) : ∀ (l : List ℕ) (acc : ℕ),
   | [], acc => by simp [hB, Hs]
   | B :: l, acc => by
     change strictN (Nat.add acc (incK (keyM Y Z A B))) (hB Y Z A l) = _
-    rw [strictN_eq, hB_eq Y Z A l, List.map_cons, Hs_cons]
+    rw [QMdlK.strictN_q, hB_eq Y Z A l, List.map_cons, Hs_cons]
     change acc + incK (keyM Y Z A B) + _ = _
     omega
 
@@ -94,7 +86,7 @@ theorem hA_eq (Y Z : ℕ) (T₁ : List ℕ) : ∀ (T₀ : List ℕ) (acc : ℕ),
   | [], acc => by simp [hA, Hs]
   | A :: T₀, acc => by
     change strictN (hB Y Z A T₁ acc) (hA Y Z T₁ T₀) = _
-    rw [strictN_eq, hA_eq Y Z T₁ T₀, hB_eq, List.flatMap_cons, Hs_append]
+    rw [QMdlK.strictN_q, hA_eq Y Z T₁ T₀, hB_eq, List.flatMap_cons, Hs_append]
     omega
 
 theorem sum_lt (c : ℕ → ℕ) : ∀ m, (∀ j < m, c j < 2 ^ 16) →

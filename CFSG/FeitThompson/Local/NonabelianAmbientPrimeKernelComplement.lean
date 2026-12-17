@@ -28,6 +28,10 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -50,16 +54,6 @@ theorem le_normalizer_subgroupOf' {E D X : Subgroup G} (h : X ≤ normalizer (D 
     simpa [mem_subgroupOf] using
       Subgroup.mem_normalizer_iff.1 (h (mem_subgroupOf.1 hx)) (y : G)
 
-theorem isComplement'_subgroupOf' {E A B : Subgroup G} (hAE : A ≤ E) (hBE : B ≤ E)
-    (hnorm : E ≤ normalizer (A : Set G)) (hsup : A ⊔ B = E) (hinf : A ⊓ B = ⊥) :
-    (A.subgroupOf E).IsComplement' (B.subgroupOf E) := by
-  have : (A.subgroupOf E).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAE).2 hnorm
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ (disjoint_iff.2 ?_) ?_
-  · change (A ⊓ B).subgroupOf E = ⊥
-    rw [hinf, Subgroup.bot_subgroupOf]
-  · rw [← Subgroup.normal_mul (A.subgroupOf E) (B.subgroupOf E),
-      ← Subgroup.subgroupOf_sup hAE hBE, hsup, Subgroup.subgroupOf_self, Subgroup.coe_top]
-
 theorem sup_inf_of_isComplement'_subgroupOf {E A B : Subgroup G} (hAE : A ≤ E) (hBE : B ≤ E)
     (h : (A.subgroupOf E).IsComplement' (B.subgroupOf E)) : A ⊔ B = E ∧ A ⊓ B = ⊥ :=
   ⟨by rw [← Subgroup.map_subgroupOf_eq_of_le hAE, ← Subgroup.map_subgroupOf_eq_of_le hBE,
@@ -78,7 +72,7 @@ theorem mem_of_orderOf_eq_of_isHallPiSubgroup [Finite G] {π : Set ℕ} {E X : S
     z ∈ X := by
   have h1 : IsPiSubgroup π ((zpowers z).subgroupOf E) := by
     refine isPiSubgroup_iff.2 fun r hr => ?_
-    rw [natCard_subgroupOf_eq (zpowers_le.2 hzE), Nat.card_zpowers, hz,
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (zpowers_le.2 hzE), Nat.card_zpowers, hz,
       hq.primeFactors, Finset.mem_singleton] at hr
     exact hr ▸ hqπ
   have h3 := Subgroup.map_mono (f := E.subtype) (hXhall.le_of_isPiSubgroup h1)
@@ -119,10 +113,10 @@ theorem exists_invariant_isCyclic_complement [Finite G] {p : ℕ} (hp : p.Prime)
       A₀ ⊔ P₀ = P ∧ A₀ ⊓ P₀ = ⊥ ∧ Nat.card ↥P₀ = Nat.card ↥Y := by
   have := hPab
   let _ : CommGroup ↥P := IsMulCommutative.instCommGroup
-  have : IsCyclic ↥(Y.subgroupOf P) := isCyclic_subgroupOf hYP hYcyc
+  have : IsCyclic ↥(Y.subgroupOf P) := isCyclic_subgroupOf_of_isCyclic hYP hYcyc
   set α : ↥B →* MulAut ↥P := conjOnNormalized P hBP with hα
   have hA₀card' : Nat.card ↥(A₀.subgroupOf P) = p := by
-    rw [natCard_subgroupOf_eq hA₀P, hA₀card]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA₀P, hA₀card]
   have hprod : ((A₀.subgroupOf P : Subgroup ↥P) : Set ↥P)
       * ((Y.subgroupOf P : Subgroup ↥P) : Set ↥P) = Set.univ := by
     rw [← Subgroup.normal_mul, ← Subgroup.subgroupOf_sup hA₀P hYP, hsup, Subgroup.subgroupOf_self,
@@ -147,9 +141,9 @@ theorem exists_invariant_isCyclic_complement [Finite G] {p : ℕ} (hp : p.Prime)
       rw [hprodQ]; trivial
     obtain ⟨a, ha, q, hq, rfl⟩ := hz
     exact Subgroup.mul_mem_sup ha hq
-  refine ⟨Q.map P.subtype, Subgroup.map_subtype_le _, ?_, isCyclic_map_subtype hcycQ, ?_, ?_, ?_⟩
+  refine ⟨Q.map P.subtype, Subgroup.map_subtype_le _, ?_, PrimeFixedTIPGroupTransport.isCyclic_map_subtype hcycQ, ?_, ?_, ?_⟩
   · intro b hb
-    rw [FreeCore.mem_normalizer_iff_map]
+    rw [mem_normalizer_iff_map_eq]
     have hcomp : (MulAut.conj b).toMonoidHom.comp P.subtype
         = P.subtype.comp ((α ⟨b, hb⟩ : ↥P ≃* ↥P) : ↥P →* ↥P) := by
       ext x
@@ -160,7 +154,7 @@ theorem exists_invariant_isCyclic_complement [Finite G] {p : ℕ} (hp : p.Prime)
   · rw [← Subgroup.map_subgroupOf_eq_of_le hA₀P, ← Subgroup.map_sup, hsupQ, map_subtype_top]
   · rw [← Subgroup.map_subgroupOf_eq_of_le hA₀P,
       ← Subgroup.map_inf _ _ _ P.subtype_injective, hinfQ, Subgroup.map_bot]
-  · rw [Subgroup.card_subtype, hcardQ, natCard_subgroupOf_eq hYP]
+  · rw [Subgroup.card_subtype, hcardQ, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYP]
 
 theorem isThreeFactorPrimeKernelSetup_subgroupOf [Finite G] {p : ℕ} (hp : p.Prime)
     {M E E₁ E₂ E₃ A₀ P₀ : Subgroup G}
@@ -175,19 +169,19 @@ theorem isThreeFactorPrimeKernelSetup_subgroupOf [Finite G] {p : ℕ} (hp : p.Pr
   { prime := hp
     normal_E3 := hsplit.outer.normal_subgroupOf
     isComplement_E3 := by
-      have h := isComplement'_subgroupOf' hsplit.le_E₃ (sup_le hsplit.le_E₂ hsplit.le_E₁)
+      have h := isComplement'_subgroupOf hsplit.le_E₃ (sup_le hsplit.le_E₂ hsplit.le_E₁)
         hsplit.outer.le_normalizer hsplit.outer.sup_eq hsplit.outer.inf_eq_bot
       rwa [Subgroup.subgroupOf_sup hsplit.le_E₂ hsplit.le_E₁] at h
     E1_le_normalizer_P := le_normalizer_subgroupOf' (le_sup_right.trans hsplit.inner.le_normalizer)
     inf_P_E1 := by
       change (E₂ ⊓ E₁).subgroupOf E = ⊥
       rw [hsplit.inner.inf_eq_bot, Subgroup.bot_subgroupOf]
-    isPGroup_P := IsPGroup.of_card (by rw [natCard_subgroupOf_eq hsplit.le_E₂, hE₂card])
-    not_dvd_card_E3 := by rw [natCard_subgroupOf_eq hsplit.le_E₃]; exact hE₃nd
-    not_dvd_card_E1 := by rw [natCard_subgroupOf_eq hsplit.le_E₁]; exact hE₁nd
+    isPGroup_P := IsPGroup.of_card (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hsplit.le_E₂, hE₂card])
+    not_dvd_card_E3 := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hsplit.le_E₃]; exact hE₃nd
+    not_dvd_card_E1 := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hsplit.le_E₁]; exact hE₁nd
     normal_A0 := (Subgroup.normal_subgroupOf_iff_le_normalizer (hA₀E₂.trans hsplit.le_E₂)).2
       hEnormA₀
-    card_A0 := by rw [natCard_subgroupOf_eq (hA₀E₂.trans hsplit.le_E₂), hA₀card]
+    card_A0 := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (hA₀E₂.trans hsplit.le_E₂), hA₀card]
     A0_le_P := fun x hx => mem_subgroupOf.2 (hA₀E₂ (mem_subgroupOf.1 hx))
     P0_le_P := fun x hx => mem_subgroupOf.2 (hP₀E₂ (mem_subgroupOf.1 hx))
     E1_le_normalizer_P0 := le_normalizer_subgroupOf' hE₁P₀
@@ -284,7 +278,7 @@ theorem exists_prime_kernel_complement
   refine ⟨E₀, ⟨hA₀E, hE₀E, hEM.trans hMnorm, hsupE, hinfE⟩, ?_, ?_⟩
   ·
     have hord := hkernel.ordProj_card_sup
-    rw [← hsub, natCard_subgroupOf_eq hE₀E, natCard_subgroupOf_eq hP₀E, hP₀card] at hord
+    rw [← hsub, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hE₀E, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hP₀E, hP₀card] at hord
     refine (hp.dvd_iff_one_le_factorization Nat.card_pos.ne').2 ?_
     rcases Nat.eq_zero_or_pos ((Nat.card ↥E₀).factorization p) with h | h
     · rw [h, pow_zero] at hord

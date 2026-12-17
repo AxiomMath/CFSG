@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
 public import CFSG.GH74.GLS.IVK.Lifted.YModelOuter
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundGrp
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +93,7 @@ theorem outer_of_pgl [Finite G] {K : Subgroup G} (e : ↥K ≃* Matrix.SpecialLi
   have : Finite ↥K := inferInstance
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS, hSn⟩ := CFSG.GH74.GLS.Stage1.Thm2.Recip.exists_invariant_sylow
-    (CFSG.GH74.GLS.Stage1.Thm2.Recip.isPGroup_zpowers_of_mul_self_eq_one ht2) (zpowers_le.2 ht)
+    (isPGroup_two_zpowers_of_mul_self ht2) (zpowers_le.2 ht)
   obtain ⟨T, hT'⟩ := (CFSG.ABGLocalTools.isSylowOf_iff.2 hS).exists_sylow_eq_subgroupOf
   have hT : ∀ x ∈ (T : Subgroup ↥K), TwoThin.conjAut ht x ∈ (T : Subgroup ↥K) := by
     intro x hx
@@ -111,25 +113,6 @@ section PglOver
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-theorem mem_sup_zpowers_cases' {L : Subgroup Y} {t : Y} (ht : t ∈ normalizer (L : Set Y)) (ht2 : t * t = 1)
-    {x : Y} (hx : x ∈ L ⊔ zpowers t) : x ∈ L ∨ ∃ n ∈ L, x = n * t := by
-  have hnorm : zpowers t ≤ normalizer (L : Set Y) := by rwa [zpowers_le]
-  have hx' : x ∈ ((L ⊔ zpowers t : Subgroup Y) : Set Y) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm] at hx'
-  obtain ⟨h, hh, _, ⟨k, rfl⟩, rfl⟩ := hx'
-  have hsq : t ^ 2 = 1 := by rw [pow_two]; exact ht2
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    show h * t ^ (2 * m) ∈ L
-    rw [zpow_mul, zpow_two, ht2]
-    simpa using hh
-  · right
-    refine ⟨h, hh, ?_⟩
-    show h * t ^ (2 * m + 1) = h * t
-    rw [zpow_add, zpow_mul, zpow_one, zpow_two, ht2]
-    simp
-
 
 omit [Finite Y] in
 theorem card_sup_zpowers_of_invol {L : Subgroup Y} {t : Y} (ht : t ∈ normalizer (L : Set Y))
@@ -137,12 +120,12 @@ theorem card_sup_zpowers_of_invol {L : Subgroup Y} {t : Y} (ht : t ∈ normalize
     Nat.card ↥(L ⊔ zpowers t) = 2 * Nat.card ↥L := by
   set X' := L ⊔ zpowers t with hX'
   have hLX : L ≤ X' := le_sup_left
-  have htX : t ∈ X' := mem_sup_right (mem_zpowers t)
+  have htX : t ∈ X' := Subgroup.mem_sup_right (mem_zpowers t)
   have hidx : (L.subgroupOf X').index = 2 := by
     rw [Subgroup.index_eq_two_iff]
     refine ⟨⟨t, htX⟩, fun b => ?_⟩
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    rcases mem_sup_zpowers_cases' ht ht2 b.2 with hb | ⟨n, hn, hbn⟩
+    rcases sec126_mem_sup_zpowers ht ht2 b.2 with hb | ⟨n, hn, hbn⟩
     · right
       refine ⟨hb, fun h => htL ?_⟩
       have : t = (b : Y)⁻¹ * ((b : Y) * t) := by group
@@ -189,7 +172,7 @@ theorem pgl_of_nrm {L A' : Subgroup Y} {r : ℕ} (hodd : Odd r)
     show (x : Y) ∈ centralizer (L : Set Y) ↔ (x : Y) ∈ Zm
     constructor
     · intro hc
-      rcases mem_sup_zpowers_cases' htN ht2 x.2 with hxL | ⟨n, hn, hxn⟩
+      rcases sec126_mem_sup_zpowers htN ht2 x.2 with hxL | ⟨n, hn, hxn⟩
       · have : (⟨(x : Y), hxL⟩ : ↥L) ∈ center ↥L := by
           rw [Subgroup.mem_center_iff]
           intro g

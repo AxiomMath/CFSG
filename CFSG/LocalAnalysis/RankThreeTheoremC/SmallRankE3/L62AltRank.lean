@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S12Seven
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,27 +14,10 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3
 
 open CFSG.Open Subgroup
 
-private lemma l62_isElemAbelian_zpowers3 {G : Type} [Group G] {a : G} (ha3 : a ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers a) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · show x * y = y * x
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp x.2
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp y.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hk, ← hm]
-    exact (Commute.zpow_zpow_self a k m).eq
-  · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    calc (a ^ k) ^ 3 = (a ^ 3) ^ k := by group
-      _ = 1 := by rw [ha3, one_zpow]
-
-private lemma l62_nodup_four {α : Type*} {x y z t : α} (hxy : x ≠ y) (hxz : x ≠ z)
-    (hxt : x ≠ t) (hyz : y ≠ z) (hyt : y ≠ t) (hzt : z ≠ t) : [x, y, z, t].Nodup := by
-  simp [List.nodup_cons, hxy, hxz, hxt, hyz, hyt, hzt]
-
 private lemma l62_pRank_two_of_commuting {G : Type} [Group G] [Finite G] {a b : G}
     (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (ha1 : a ≠ 1) (hab : a * b = b * a)
     (hbn : b ∉ Subgroup.zpowers a) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) := by
-  have hEa : IsElemAbelian 3 (Subgroup.zpowers a) := l62_isElemAbelian_zpowers3 ha3
+  have hEa : IsElemAbelian 3 (Subgroup.zpowers a) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3
   have hdc : Subgroup.zpowers a ≤ Subgroup.centralizer ({b} : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hab)
   obtain ⟨hE, hcard⟩ := cl_step hEa hdc hb3 hbn
@@ -72,17 +56,17 @@ theorem l62_two_le_pRank_alternating (n : ℕ) (hn : 6 ≤ n) :
     rw [hσa, hσb]
     refine Equiv.Perm.Disjoint.mul_left ?_ ?_
     · refine Equiv.Perm.Disjoint.mul_right ?_ ?_
-      · exact Equiv.Perm.disjoint_swap_swap (l62_nodup_four (hq 0 1 (by decide))
+      · exact Equiv.Perm.disjoint_swap_swap (nodup_four (hq 0 1 (by decide))
           (hq 0 3 (by decide)) (hq 0 4 (by decide)) (hq 1 3 (by decide))
           (hq 1 4 (by decide)) (hq 3 4 (by decide)))
-      · exact Equiv.Perm.disjoint_swap_swap (l62_nodup_four (hq 0 1 (by decide))
+      · exact Equiv.Perm.disjoint_swap_swap (nodup_four (hq 0 1 (by decide))
           (hq 0 3 (by decide)) (hq 0 5 (by decide)) (hq 1 3 (by decide))
           (hq 1 5 (by decide)) (hq 3 5 (by decide)))
     · refine Equiv.Perm.Disjoint.mul_right ?_ ?_
-      · exact Equiv.Perm.disjoint_swap_swap (l62_nodup_four (hq 0 2 (by decide))
+      · exact Equiv.Perm.disjoint_swap_swap (nodup_four (hq 0 2 (by decide))
           (hq 0 3 (by decide)) (hq 0 4 (by decide)) (hq 2 3 (by decide))
           (hq 2 4 (by decide)) (hq 3 4 (by decide)))
-      · exact Equiv.Perm.disjoint_swap_swap (l62_nodup_four (hq 0 2 (by decide))
+      · exact Equiv.Perm.disjoint_swap_swap (nodup_four (hq 0 2 (by decide))
           (hq 0 3 (by decide)) (hq 0 5 (by decide)) (hq 2 3 (by decide))
           (hq 2 5 (by decide)) (hq 3 5 (by decide)))
   have hcomm : σa * σb = σb * σa := hdisj.commute.eq

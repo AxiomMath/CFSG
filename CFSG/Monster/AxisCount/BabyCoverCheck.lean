@@ -36,7 +36,4 @@ theorem orbitOK_8 : BabyOrbits babyOrbit8 :=
 theorem orbitOK_9 : BabyOrbits babyOrbit9 :=
   Certificates.certificate6001.2.2.2.2.2.2.2.2.2.1
 
-theorem babyDelta_ncard_le : babyDelta.ncard ≤ 46575 :=
-  Certificates.certificate6001.2.2.2.2.2.2.2.2.2.2
-
 end CFSG.Monster.AxisCount.Baby

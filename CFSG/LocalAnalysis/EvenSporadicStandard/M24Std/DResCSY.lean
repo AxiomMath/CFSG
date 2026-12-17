@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSP1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSSchur
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -98,7 +99,7 @@ theorem ySplit
     refine Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_
     exact (mem_centralizer_iff.1 (hcentO g.2) _ hxO).symm
   have hodd : Odd (Nat.card ρ.ker) := by
-    refine Odd.of_dvd_nat (odd_natCard_fusionOddCore Y) ?_
+    refine Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y) ?_
     have hle : ρ.ker.map (P1 φ).subtype ≤ fusionOddCore Y := by
       rintro _ ⟨x, hx, rfl⟩
       exact (rho6_eq_one_iff e hP x).1 hx

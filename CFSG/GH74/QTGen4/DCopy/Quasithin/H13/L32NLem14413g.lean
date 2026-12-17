@@ -37,7 +37,7 @@ theorem pCoreOf_H3_ne_bot_F4 : pCoreOf 2 (lOne L V₂ ⊔ X ⊔ T) ≠ ⊥ := by
   omega
 
 theorem sylow_H3_F4 : IsSylowTwoOf T (lOne L V₂ ⊔ X ⊔ T) :=
-  isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow XCtx.T_le_H3
+  isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow XCtx.T_le_H3
 
 theorem T_le_normalizer_L2_F4 : T ≤ Subgroup.normalizer (lOne L V₂ : Set G) := by
   intro t ht

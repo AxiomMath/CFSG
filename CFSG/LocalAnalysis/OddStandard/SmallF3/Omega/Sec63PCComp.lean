@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCDef
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTSub
 public import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,52 +18,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec63PC_le_of_isPerfect_of_card_quotient {C : Type*} [Group C] [Finite C]
-    {F K : Subgroup C} [F.Normal] {n : ℕ} (hq : Nat.card (C ⧸ F) = 2 ^ n)
-    (hK : Group.IsPerfect K) : K ≤ F := by
-  have hp : IsPGroup 2 (C ⧸ F) := IsPGroup.of_card hq
-  have : Group.IsNilpotent (C ⧸ F) := hp.isNilpotent
-  have hmap : Group.IsPerfect (K.map (QuotientGroup.mk' F)) := Group.IsPerfect.map _
-  by_contra hnot
-  have hne : K.map (QuotientGroup.mk' F) ≠ ⊥ := by
-    rw [Ne, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hnot
-  have : Nontrivial (K.map (QuotientGroup.mk' F)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-  exact Group.IsPerfect.not_isSolvable (K.map (QuotientGroup.mk' F)) inferInstance
-
-private theorem sec63PC_mem_of_orderOf_prime_of_normal {L : Type*} [Group L] [Finite L] {p : ℕ}
-    (hp : p.Prime) (hp2 : ¬ p ^ 2 ∣ Nat.card L) (R : Subgroup L) [R.Normal]
-    (hR : p ∣ Nat.card R) {y : L} (hy : orderOf y = p) : y ∈ R := by
-  have hcard : Nat.card L = Nat.card R * Nat.card (L ⧸ R) := by
-    rw [mul_comm]
-    exact Subgroup.card_eq_card_quotient_mul_card_subgroup R
-  have hq : ¬ p ∣ Nat.card (L ⧸ R) := fun h => hp2 (by
-    rw [hcard, pow_two]
-    exact Nat.mul_dvd_mul hR h)
-  have h1 : orderOf (QuotientGroup.mk y : L ⧸ R) ∣ p :=
-    hy ▸ orderOf_map_dvd (QuotientGroup.mk' R) y
-  have h2 : orderOf (QuotientGroup.mk y : L ⧸ R) ∣ Nat.card (L ⧸ R) := orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime hp).1 h1 with h | h
-  · rwa [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h
-  · exact absurd (h ▸ h2) hq
-
-private theorem sec63PC_mem_of_isSubnormal_of_orderOf_prime {L : Type*} [Group L] [Finite L]
-    {p : ℕ} (hp : p.Prime) (hp2 : ¬ p ^ 2 ∣ Nat.card L) {K : Subgroup L} (hK : K.IsSubnormal)
-    (hpK : p ∣ Nat.card K) {y : L} (hy : orderOf y = p) : y ∈ K := by
-  revert hpK
-  induction hK with
-  | top => exact fun _ => mem_top y
-  | step H M hHM _ hN ih =>
-    intro hpH
-    have hyM : y ∈ M := ih (hpH.trans (Subgroup.card_dvd_of_le hHM))
-    have : (H.subgroupOf M).Normal := hN
-    have hM2 : ¬ p ^ 2 ∣ Nat.card M := fun h => hp2 (h.trans (Subgroup.card_subgroup_dvd_card M))
-    have hHp : p ∣ Nat.card (H.subgroupOf M) := by
-      rwa [Nat.card_congr (subgroupOfEquivOfLe hHM).toEquiv]
-    have hy' : orderOf (⟨y, hyM⟩ : M) = p := by rw [Subgroup.orderOf_mk, hy]
-    exact Subgroup.mem_subgroupOf.mp
-      (sec63PC_mem_of_orderOf_prime_of_normal hp hM2 (H.subgroupOf M) hHp hy')
-
 theorem sec63PC_component_eq [Finite G] {H L K : Subgroup G} (hLH : L ≤ H)
     (hLn : ∀ h ∈ H, ∀ x ∈ L, h * x * h⁻¹ ∈ L) (hpow : ∃ a : ℕ, L.relIndex H = 2 ^ a)
     (hs : IsSimpleGroup ↥L) (hK : IsComponentIn K H) : K = L := by
@@ -70,7 +27,7 @@ theorem sec63PC_component_eq [Finite G] {H L K : Subgroup G} (hLH : L ≤ H)
   have hq : Nat.card (↥H ⧸ F) = 2 ^ a := by
     simpa [F, Subgroup.relIndex, Subgroup.index] using ha
   have hKsub : K.subgroupOf H ≤ F :=
-    sec63PC_le_of_isPerfect_of_card_quotient hq hK.2.1.1
+    le_of_isPerfect_of_card_quotient hq hK.2.1.1
   have hKle : K ≤ L := by
     intro x hx
     have hxH : x ∈ H := hK.1 hx
@@ -136,7 +93,7 @@ theorem sec63PC_fact_of_five [Finite G] {Y : Subgroup G} {t : G} {S : Set G}
     have hp2 : ¬ 5 ^ 2 ∣ Nat.card ↥C := by
       rw [show 5 ^ 2 = 25 by norm_num]
       exact h25C
-    have hcardVC : Nat.card (V.subgroupOf C) = Nat.card V := sec63PT_card_subgroupOf hV'.1
+    have hcardVC : Nat.card (V.subgroupOf C) = Nat.card V := toAConfig_aux_card hV'.1
     have h5V : 5 ∣ Nat.card V := by
       rw [hcardV]
       exact dvd_mul_of_dvd_left (by norm_num : 5 ∣ 360) m
@@ -147,7 +104,7 @@ theorem sec63PC_fact_of_five [Finite G] {Y : Subgroup G} {t : G} {S : Set G}
       rw [Subgroup.orderOf_mk]
       exact hx5
     have hyV : (⟨x, hxC⟩ : ↥C) ∈ V.subgroupOf C :=
-      sec63PC_mem_of_isSubnormal_of_orderOf_prime Nat.prime_five hp2 hV'.2.2 hpK hy
+      mem_of_isSubnormal_of_orderOf_prime Nat.prime_five hp2 hV'.2.2 hpK hy
     exact hyV
   have hclV : closure S ≤ V := by
     rw [Subgroup.closure_le]

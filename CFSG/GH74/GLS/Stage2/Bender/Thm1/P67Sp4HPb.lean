@@ -130,17 +130,6 @@ theorem sub_incl_coord_mem_orth (v : Fin 2 ⊕ Fin 2 → K) :
 
 end IsHypFrame
 
-theorem act_mem_HP {P : Submodule K (Fin 2 ⊕ Fin 2 → K)} {h : StatedSp 2 K} (hh : h ∈ HP P)
-    {w : Fin 2 ⊕ Fin 2 → K} (hw : w ∈ P) : act h w ∈ P := by
-  rw [← orth_orth P, mem_orth]
-  intro z hz
-  have h1 : spForm 2 K (act h w) z = 0 := by
-    have := spForm_act h w z
-    rw [hh z hz] at this
-    rw [this]
-    exact (mem_orth.mp hz) w hw
-  exact spForm_isRefl _ _ h1
-
 end HPSL2
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.Sp4

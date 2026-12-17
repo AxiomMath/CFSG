@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma6
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem6
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9W0
 public import CFSG.Quasithin.Background.A1bTransvection
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -40,7 +45,7 @@ theorem Cx5Facts.of (h1222 : Stmt12_2_2) (hpre : Pre1242) [Finite G] {T L V : Su
     rcases hcx.cx with ⟨h3 | hU, -⟩ | ⟨-, hc, -⟩
     · rw [card_quot_of_sl_three h3] at h9
       norm_num at h9
-    · rw [card_of_lieModel_psu_three_three hU] at h9
+    · rw [LieModel.card_psu_three_three hU] at h9
       norm_num at h9
     · exact hc
   obtain ⟨z, hz, hz2, hGz, -, hzZ⟩ := hpre G T L V hcx
@@ -142,7 +147,7 @@ theorem irr_lbar (hf : Cx5Facts G T L V z) :
     have ha : conjAct V ⟨l, hf.normalizes hl⟩ ∈ autOn L V :=
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hl)
     refine ⟨conjAct V ⟨l, hf.normalizes hl⟩ w, hW _ ha w hw, ?_⟩
-    exact A1b.conjAct_coe V ⟨l, hf.normalizes hl⟩ w
+    exact AutOn.coe_conjAct_apply V ⟨l, hf.normalizes hl⟩ w
   have hnorm : L ≤ Subgroup.normalizer ((W.map V.subtype : Subgroup G) : Set G) := by
     intro l hl
     rw [Subgroup.mem_normalizer_iff]
@@ -207,7 +212,7 @@ theorem isPGroup_inf_centralizer (hcx : Cx1242 G T L V) (hf : Cx5Facts G T L V z
     (h5 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))) :
     IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
   have hO2 : pCoreOf 2 (autOn L V) = ⊥ :=
-    pCoreOf_eq_bot_of_simple (hf.simple_lbar h5) (fun hp => by
+    He7.pCoreOf_two_eq_bot_of_simple (hf.simple_lbar h5) (fun hp => by
       obtain ⟨n, hn⟩ := hp.exists_card_eq
       rw [hf.card_lbar h5] at hn
       have h24 : n < 24 :=
@@ -248,7 +253,7 @@ theorem b4Hyp [IsMulCommutative ↥V] (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_ei
   have hSLT : SQTKGroup ↥(L ⊔ T) := InternalSec.sqtkGroup_of_localSQTK hloc hQne
   have hSX : SQTKGroup ↥(autOn (L ⊔ T) V) :=
     InternalSec.sqtkGroup_autOn hLTV hSLT (hf.isPGroup_inf_centralizer hcx h5)
-  have hLX : autOn L V ≤ autOn (L ⊔ T) V := autOn_mono le_sup_left
+  have hLX : autOn L V ≤ autOn (L ⊔ T) V := SBc17.autOn_mono_left le_sup_left
   have hn : ∀ y ∈ autOn (L ⊔ T) V, ∀ l ∈ autOn L V, y * l * y⁻¹ ∈ autOn L V :=
     InternalSec.autOn_normal_of (sup_le Subgroup.le_normalizer hyp.normalizes)
   have hq : CFSG.IsQuasisimple ↥(autOn L V) :=
@@ -298,7 +303,7 @@ theorem b4Hyp [IsMulCommutative ↥V] (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_ei
     rw [hZ] at h1
     exact h1
   have hF : autOn L V = quasithinGenFitting (autOn (L ⊔ T) V) :=
-    (InternalSec.quasithinGenFitting_eq_of_two_pow hLX hn (B1Red.isQuasisimple_to_open hq) h2
+    (InternalSec.quasithinGenFitting_eq_of_two_pow hLX hn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) h2
       hO2).symm
   have hirr := hf.irr_lbar
   refine ⟨hSX, hF, hq, ⟨?_, fun J hJ _ _ => hirr J fun a ha w hw => hJ ⟨a, ha⟩ w hw⟩⟩

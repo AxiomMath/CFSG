@@ -210,11 +210,6 @@ theorem tup_rep : ∀ e < tg0.1.size, ∃ h ∈ Hj, TupRep nPts q00 tg0.1[e]! h 
       rw [heq, ts50_get hF hl, frApply_toVec_eq_vecMul]
 
 omit hF in
-private theorem GD0_eq : GD0 = ⟨nPts, bs0.alpha, bs0.beta, tbi0, t20.1, t20.2, q00, lev0, qLen,
-    tg0.1, tg0.2.2.2, cacheDepth, NatMap.ofKeys cpts0 21,
-    mkCache t20.1 bs0.alpha bs0.beta tbi0 q00 cpts0, pairs0⟩ := GD0_def
-
-omit hF in
 private theorem gdata_fields {G : GData} {n slot cd : ℕ} {ta tb tbi par dep : ByteArray}
     {q0 : Array ℕ} {lev : Level} {last c : Array (Array ℕ)} {lastMap : Std.HashMap (Array ℕ) ℕ}
     {cm : NatMap} {pairs : Array ByteArray}
@@ -233,7 +228,7 @@ theorem GD0_fields : GD0.n = nPts ∧ GD0.ta = bs0.alpha ∧ GD0.tb = bs0.beta �
     GD0.par = t20.1 ∧ GD0.dep = t20.2 ∧ GD0.q0 = q00 ∧ GD0.lev = lev0 ∧ GD0.last = tg0.1 ∧
     GD0.cacheDepth = cacheDepth ∧ GD0.cacheMap.keys = cpts0 ∧
     GD0.cache = mkCache t20.1 bs0.alpha bs0.beta tbi0 q00 cpts0 ∧ GD0.pairs = pairs0 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := gdata_fields GD0_eq
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := gdata_fields GD0_def
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, (congrArg NatMap.keys h11).trans natMap_keys,
     h12, h13⟩
 

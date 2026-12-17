@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step44Split
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem mem_oddCore_of_pow_odd {c : G} (hc : c ∈ centralizer (E : Set G)) {m :
     rw [eq_inv_of_mul_eq_one_left h1]
     exact inv_mem (pow_mem ho _)
   have hEO : E ⊓ AS76b.oddCoreIn (centralizer (A : Set G)) = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ _ ((hD.isPGroup_sup.to_le le_sup_left).to_le inf_le_left)
+    two_in_odd_eq_bot _ _ ((hD.isPGroup_sup.to_le le_sup_left).to_le inf_le_left)
       (AS76b.odd_card_oddCoreIn _) inf_le_right
   have he1 : e = 1 := by
     have h2 : e ∈ E ⊓ AS76b.oddCoreIn (centralizer (A : Set G)) := ⟨he, heO⟩
@@ -253,7 +254,7 @@ variable {t₁ : G} (ht₁T : t₁ ∈ T)
 omit [Finite G] in
 include hc hf₀F in
 theorem thetaS_mem (i : Fin 256) : thetaS rep f₀ i ∈ E ⊔ F :=
-  mul_mem (mem_sup_left (hc.mem _)) (mem_sup_right (hf₀F _ (div64_lt i)))
+  mul_mem (Subgroup.mem_sup_left (hc.mem _)) (Subgroup.mem_sup_right (hf₀F _ (div64_lt i)))
 
 include hc15 h44 hD ht₁ hf₀t hf₀ψ in
 theorem f0_mul {m m' : ℕ} (hm : m < 4) (hm' : m' < 4) : f₀ m * f₀ m' = f₀ (m ^^^ m') := by

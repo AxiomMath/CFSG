@@ -104,7 +104,7 @@ theorem commutator_le_centralizer {L : Subgroup G} {c : G}
       · have hlq : l * q * l⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hNQ (hLN hl)) q).mp hq
         exact Q.mul_mem hlq (Q.inv_mem hq)
     refine h1.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_)
-    · exact Late.le_normalizer_inf Subgroup.le_normalizer (hLN.trans hNQ)
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hLN.trans hNQ)
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N).to_le inf_le_right
   have hOZ : ⁅CFSG.Open.pCoreOf 2 L, Z⁆ = ⊥ :=
     le_bot_iff.mp ((Subgroup.commutator_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 L) le_rfl).trans

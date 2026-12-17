@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Spread
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step23
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step26Easy
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -196,14 +198,14 @@ theorem mem_centralizer_sec2H_of_odd_orderOf {w : G}
     have hwO : w ∈ O := by
       rw [hCEO] at hwE
       exact Sec2.mem_of_mem_sup_of_odd_orderOf (fun q hq => by rw [← sq]; exact hF₁.elemE.2 q hq)
-        (AS76b.oddCoreIn_le _) (AS76b.odd_card_oddCoreIn _) hwE hwo
+        (Asc76X.oddCoreIn_le _) (AS76b.odd_card_oddCoreIn _) hwE hwo
     have hP2 := Sec2.isPGroup_sec2P E₁
     have hON : O ≤ normalizer (E₁ : Set G) :=
-      (AS76b.oddCoreIn_le _).trans (centralizer_le_normalizer _)
+      (Asc76X.oddCoreIn_le _).trans (centralizer_le_normalizer _)
     have hNP := Sec2.normalizer_le_normalizer_sec2P E₁
     have hPN := Sec2.sec2P_le E₁
     have hNO : normalizer (E₁ : Set G) ≤ normalizer (O : Set G) := fun n hn =>
-      AS76b.normalizer_le_normalizer_oddCoreIn _ (normalizer_le_normalizer_centralizer E₁ hn)
+      AS76b.normalizer_le_normalizer_oddCoreIn _ (normalizer_le_normalizer_CE E₁ hn)
     have hOP : O ⊓ sec2P E₁ = ⊥ := AS76b.oddCoreIn_inf_eq_bot hP2
     intro p hp
     rw [mem_centralizer_singleton_iff]
@@ -311,7 +313,7 @@ theorem mem_sec2S_of_pow_two {n : G} (hn : n ∈ sec2H E F)
   obtain ⟨θ, hθ, hVθ⟩ := V.2
   have hconj : ∀ W : Subgroup G, n ∈ normalizer (rightConjugate W θ : Set G) →
       θ * n * θ⁻¹ ∈ normalizer (W : Set G) := fun W hW => by
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff] at hW
+    rw [← rightConjugate_normalizer, mem_rightConjugate_iff] at hW
     exact hW
   have hn'F : θ * n * θ⁻¹ ∈ normalizer (F : Set G) := hconj F (hVθ ▸ hnV)
   have hn'E : ∀ W ∈ conjSet E H, θ * n * θ⁻¹ ∈ normalizer (W : Set G) := by
@@ -341,7 +343,7 @@ theorem mem_sec2S_of_pow_two {n : G} (hn : n ∈ sec2H E F)
     IsPGroup.of_card (n := k') (by rw [Nat.card_zpowers, hk'])
   have hQ2 := hsyl.isPGroup.to_sup_of_normal_left' hz2 (zpowers_le.mpr (hHS hn'H))
   have hQS := hsyl.eq_of_le le_sup_left (sup_le hsyl.le (zpowers_le.mpr hX)) hQ2
-  have hn'S : θ * n * θ⁻¹ ∈ sec2S A R E F := hQS ▸ mem_sup_right (mem_zpowers _)
+  have hn'S : θ * n * θ⁻¹ ∈ sec2S A R E F := hQS ▸ Subgroup.mem_sup_right (mem_zpowers _)
   have := (mem_normalizer_iff.mp (inv_mem (hHS hθ)) _).mp hn'S
   simpa [mul_assoc] using this
 
@@ -457,7 +459,7 @@ theorem forall_mem_sec2S_of_forall_mem_F {n : G} (hn : n ∈ sec2H E F)
     exact forall_mem_of_fix_E h11 hE16 hF hL hodd hx hxS hh hhS h4 h4' hn hfix hE' hFmem hv hvZ
       (hcen v hv.2)
   have hSx := (rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS).2
-  have hExmem : rightConjugate E x ∈ conjSet E H := ⟨x, mem_sup_right hx, rfl⟩
+  have hExmem : rightConjugate E x ∈ conjSet E H := ⟨x, Subgroup.mem_sup_right hx, rfl⟩
   have hExS : rightConjugate E x ≤ sec2S A R E F := hSx ▸ le_sup_right
   have hExN : rightConjugate E x ≤ normalizer (E : Set G) :=
     hExS.trans (sec2S_le_normalizer_left hF hL hodd)
@@ -516,7 +518,7 @@ theorem commutator_mem_centralizerMod {k : G} (hk : k ∈ sec2H E F)
       obtain ⟨θ, hθ, rfl⟩ := hV
       exact ⟨θ * q⁻¹, mul_mem hθ (inv_mem hq), rightConjugate_mul E θ q⁻¹⟩
     have h1 := hyV _ hVq
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff, inv_inv] at h1
+    rw [← rightConjugate_normalizer, mem_rightConjugate_iff, inv_inv] at h1
     have e : y⁻¹ * q⁻¹ * y * q = y⁻¹ * (q⁻¹ * y * q) := by group
     rw [e]
     exact mul_mem (inv_mem (hyV V hV)) h1
@@ -543,7 +545,7 @@ theorem commutator_mem_centralizerMod {k : G} (hk : k ∈ sec2H E F)
       _ = a := hqb' a ha
   have hP : sec2P E ≤ centralizerMod H K₀ N := by
     intro q hq
-    have hqH : q ∈ H := mem_sup_left hq
+    have hqH : q ∈ H := Subgroup.mem_sup_left hq
     refine mem_centralizerMod.mpr ⟨hqH, Sec2.mem_normalizer_centralizerMod (le_normalizer hqH)
       (hHS hqH) (hHZ hqH), fun y hy => ?_⟩
     have hc := hcK y hy q hqH
@@ -570,7 +572,7 @@ theorem commutator_mem_centralizerMod {k : G} (hk : k ∈ sec2H E F)
     exact hN _ hc hcF
   have hPF : sec2P F ≤ centralizerMod H K₀ N := by
     intro q hq
-    have hqH : q ∈ H := mem_sup_right hq
+    have hqH : q ∈ H := Subgroup.mem_sup_right hq
     refine mem_centralizerMod.mpr ⟨hqH, Sec2.mem_normalizer_centralizerMod (le_normalizer hqH)
       (hHS hqH) (hHZ hqH), fun y hy => ?_⟩
     have hc := hcK y hy q hqH
@@ -617,7 +619,7 @@ theorem mem_centralizerMod_of_forall {k : G} (hk : k ∈ sec2H E F)
     intro V hV
     obtain ⟨-, -, hZV, hVS⟩ := hpl V (Or.inl hV)
     obtain ⟨-, -, hnS⟩ := mem_centralizerMod.mp (mem_subgroupOf.mp hn)
-    have hinv : (n : G)⁻¹ ∈ normalizer (V : Set G) := Sec2.mem_normalizer_of_forall_conj_mem
+    have hinv : (n : G)⁻¹ ∈ normalizer (V : Set G) := mem_normalizer_of_forall_conj_mem
       fun v hv => by
         have h1 : (n : G)⁻¹ * v * (n : G)⁻¹⁻¹ = v * (v⁻¹ * (n : G)⁻¹ * v * n) := by group
         rw [h1]

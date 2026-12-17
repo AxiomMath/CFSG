@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SAutBase
 public import CFSG.Sporadic.Schreier.J4SKernelBase
 public import CFSG.GroupActions.SelfCentralizingCoreOuterPrimeBound
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
@@ -19,6 +18,7 @@ public meta import CFSG.Sporadic.Schreier.J4SProfile
 public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
+public import CFSG.Sporadic.Schreier.J4SProfileNodeBase
 
 @[expose] public noncomputable section
 
@@ -51,9 +51,5 @@ theorem not_dvd_card_outer_of_sylow_bound {G : Type*} [Group G] [Finite G] {p q 
     Nat.pow_le_pow_right hp.out.pos hpos
   rw [hb, pow_one] at h1
   exact absurd h1 (by have := hp.out.one_lt; omega)
-
-theorem card_outer_congr {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    Nat.card (Outer G) = Nat.card (Outer G') :=
-  Nat.card_congr (equivalence e).toEquiv
 
 end CFSG.Sporadic.J4Schreier

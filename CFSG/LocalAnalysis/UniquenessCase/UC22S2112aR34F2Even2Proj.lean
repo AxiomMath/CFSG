@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +14,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private lemma uc22s2112r34_proj_commute {K₁ K₂ : Subgroup X} (hc : ⁅K₁, K₂⁆ = ⊥) :
-    ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x := by
-  intro x hx y hy
-  have hcent : K₁ ≤ Subgroup.centralizer (K₂ : Set X) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hc
-  exact ((Subgroup.mem_centralizer_iff.mp (hcent hx)) y hy).symm
 
 omit [Finite X] in
 private lemma uc22s2112r34_proj_mul_comm_of_coe_mul_eq {A B C : Subgroup X}
@@ -44,7 +38,7 @@ private lemma uc22s2112r34_proj_inf_le_sylow {K₁ K₂ P : Subgroup X}
     K₁ ⊓ K₂ ≤ P ⊓ K₁ ∧ K₁ ⊓ K₂ ≤ P ⊓ K₂ ∧
       (P ⊓ K₁) ⊓ (P ⊓ K₂) = K₁ ⊓ K₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcomm := uc22s2112r34_proj_commute hc
+  have hcomm := mul_comm_of_commutator_bot hc
   have hnorm₁ : K₁ ⊓ K₂ ≤ Subgroup.normalizer ((P ⊓ K₁ : Subgroup X) : Set X) := by
     rw [Subgroup.le_normalizer_iff]
     intro x hx q hq
@@ -82,7 +76,7 @@ private lemma uc22s2112r34_proj_isSylow_sup {K₁ K₂ P : Subgroup X}
     (hQ₂ : CFSG.ABGLocalTools.IsSylowOf 2 (P ⊓ K₂) K₂) :
     CFSG.ABGLocalTools.IsSylowOf 2 ((P ⊓ K₁) ⊔ (P ⊓ K₂)) (K₁ ⊔ K₂) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcomm := uc22s2112r34_proj_commute hc
+  have hcomm := mul_comm_of_commutator_bot hc
   obtain ⟨-, -, hQinf⟩ := uc22s2112r34_proj_inf_le_sylow hc hKK hQ₁ hQ₂
   have hQcomm : ∀ x ∈ P ⊓ K₁, ∀ y ∈ P ⊓ K₂, x * y = y * x := by
     intro x hx y hy
@@ -167,7 +161,7 @@ private lemma uc22s2112r34_proj_inf_sup_eq_mul {K₁ K₂ P R : Subgroup X}
     (hRP : (R : Set X) * (P : Set X) = (P : Set X) * (R : Set X)) :
     ((((R ⊔ P) ⊓ (K₁ ⊔ K₂)) ⊓ K₁ : Subgroup X) : Set X) =
       ((R ⊓ K₁ : Subgroup X) : Set X) * ((P ⊓ K₁ : Subgroup X) : Set X) := by
-  have hcomm := uc22s2112r34_proj_commute hc
+  have hcomm := mul_comm_of_commutator_bot hc
   obtain ⟨hKinfQ₁, -, -⟩ := uc22s2112r34_proj_inf_le_sylow hc hKK hQ₁ hQ₂
   have hPinf : P ⊓ (K₁ ⊔ K₂) = (P ⊓ K₁) ⊔ (P ⊓ K₂) :=
     uc22s2112r34_proj_inf_sup_eq hc hKK hP hQ₁ hQ₂
@@ -242,15 +236,6 @@ private lemma uc22s2112r34_proj_inf_sup_eq_mul {K₁ K₂ P R : Subgroup X}
       (Subgroup.mem_sup_right hq₁.1),
       (K₁ ⊔ K₂).mul_mem (Subgroup.mem_sup_left hr₁.2) (Subgroup.mem_sup_left hq₁.2)⟩
 
-private lemma uc22s2112r34_proj_eq_bot_of_odd_isPGroup {T : Subgroup X}
-    (hT : IsPGroup 2 ↥T) (hodd : Odd (Nat.card T)) : T = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact hodd.not_two_dvd_nat (hk ▸ dvd_pow_self 2 hk0)
-  exact Subgroup.eq_bot_of_card_eq T (by rw [hk, hk0, pow_zero])
-
 theorem uc22s2112r34_proj_permutes {K₁ K₂ P R : Subgroup X} (hc : ⁅K₁, K₂⁆ = ⊥)
     (hKK : IsPGroup 2 ↥(K₁ ⊓ K₂)) (hP : IsPGroup 2 ↥P)
     (hQ₁ : CFSG.ABGLocalTools.IsSylowOf 2 (P ⊓ K₁) K₁)
@@ -266,7 +251,7 @@ theorem uc22s2112r34_eq_bot_of_swap {K₁ K₂ P R : Subgroup X} (hc : ⁅K₁, 
     (hwK : K₁.map (MulAut.conj w).toMonoidHom = K₂) (hRo : Odd (Nat.card R)) (hRK : R ≤ K₁)
     (hRP : (R : Set X) * (P : Set X) = (P : Set X) * (R : Set X)) : R = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcomm := uc22s2112r34_proj_commute hc
+  have hcomm := mul_comm_of_commutator_bot hc
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hRPbot : R ⊓ P = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
@@ -289,7 +274,7 @@ theorem uc22s2112r34_eq_bot_of_swap {K₁ K₂ P R : Subgroup X} (hc : ⁅K₁, 
     exact (R ⊔ P).mul_mem ((R ⊔ P).mul_mem (Subgroup.mem_sup_right hw)
       (Subgroup.mem_sup_left hr)) (Subgroup.mem_sup_right (P.inv_mem hw))
   have hRSbot : R ⊓ S = ⊥ := by
-    refine uc22s2112r34_proj_eq_bot_of_odd_isPGroup (T := R ⊓ S) ?_ ?_
+    refine eq_bot_of_two_group_odd (H := R ⊓ S) ?_ ?_
     · exact hKK.to_le (inf_le_inf hRK hSK₂)
     · exact Odd.of_dvd_nat hRo (Subgroup.card_dvd_of_le inf_le_left)
   have hRScomm : ∀ x ∈ R, ∀ y ∈ S, x * y = y * x := by

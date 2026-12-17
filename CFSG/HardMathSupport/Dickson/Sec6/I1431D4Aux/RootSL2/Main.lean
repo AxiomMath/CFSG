@@ -76,7 +76,7 @@ theorem trace_torusElt_D4 (i : Fin Tag.D4.rank) (c : Kˣ) :
   have h2 : LinearMap.trace K (RootModule Tag.D4 K)
       (torusElt Tag.D4 K i c : Module.End K (RootModule Tag.D4 K)) =
         ∑ b : Label Tag.D4, torusEigen i c b := by
-    rw [trace_rootModule_eq_sum]
+    rw [Solomon.Coordinator.ChevQ.E8NonToral.trace_eq_sum_coord]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [CFSG.RankThree.Chevalley.torusElt_single]
     simp

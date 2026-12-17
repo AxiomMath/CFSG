@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113BCSmall
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,7 +36,7 @@ variable {G : Type} [Group G]
 
 omit [Group G] in
 theorem isThreeCycle_of_pow_three {σ : Perm (Fin 7)} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1)
-    (hs : σ.support.card ≤ 4) : σ.IsThreeCycle := by
+    (hs : σ.supportFinset.card ≤ 4) : σ.IsThreeCycle := by
   have hord : orderOf σ = 3 := by
     rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h3) with h | h
     · exact absurd (orderOf_eq_one_iff.mp h) h1
@@ -45,7 +46,7 @@ theorem isThreeCycle_of_pow_three {σ : Perm (Fin 7)} (h3 : σ ^ 3 = 1) (h1 : σ
   rw [hk, hord, Multiset.sum_replicate, smul_eq_mul] at hsum
   have hk0 : k = 0 := by omega
   rw [hk0] at hsum
-  exact card_support_eq_three_iff.mp (by omega)
+  exact card_supportFinset_eq_three_iff.mp (by omega)
 
 theorem conjAut_eq_of_eq {Y U : Subgroup G} (e : O2Q Y ≃* alternatingGroup (Fin 7))
     (hYU : Y ≤ Subgroup.normalizer (U : Set G))
@@ -55,7 +56,7 @@ theorem conjAut_eq_of_eq {Y U : Subgroup G} (e : O2Q Y ≃* alternatingGroup (Fi
   have h1 : (QuotientGroup.mk y₁ : O2Q Y) = QuotientGroup.mk y₂ := e.injective h12
   rw [QuotientGroup.eq] at h1
   have h2 : ((y₁⁻¹ * y₂ : ↥Y) : G) ∈ Subgroup.centralizer (U : Set G) :=
-    hO ((mem_pCore_iff_mem_pCoreOf Y _).mp h1)
+    hO ((ASVolI.burnsideJ7_mem_pCore_iff Y _).mp h1)
   have h3 : A7ZK.conjAut hYU (y₁⁻¹ * y₂) = 1 := by
     refine MulEquiv.ext fun v => Subtype.ext ?_
     rw [A7ZK.coe_conjAut, MulAut.one_apply, ← Subgroup.mem_centralizer_iff.mp h2 v v.2,
@@ -195,7 +196,7 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
       Perm (Fin 7)) := fun _ => rfl
   have hφU : ∀ y : ↥Kh, φ y = 1 ↔ (y : G) ∈ U := by
     intro y
-    rw [← hOU, ← mem_pCore_iff_mem_pCoreOf Kh y, ← QuotientGroup.eq_one_iff, hφe]
+    rw [← hOU, ← ASVolI.burnsideJ7_mem_pCore_iff Kh y, ← QuotientGroup.eq_one_iff, hφe]
     constructor
     · intro h1
       have h2 : e (QuotientGroup.mk y) = 1 := Subtype.ext h1
@@ -237,9 +238,9 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
   have hYinj := BCOrd.injective_of_qcoord hc hVCL
   have hVcard := BCOrd.card_eq_of_qcoord hc hYinj
   have hV'L : V' ≤ L := by
-    have h1 : ⁅V', L⁆ ≤ V' ⊓ L := BCOrd.commutator_le_inf_of_le_normalizer (hVT.trans hTL) hLV
+    have h1 : ⁅V', L⁆ ≤ V' ⊓ L := commutator_le_inf_of_le_normalizer (hVT.trans hTL) hLV
     have h2 := BCOrd.le_of_qcoord hc hYinj (h1.trans inf_le_left)
-      (le_normalizer_commutator_of hLV Subgroup.le_normalizer) hV'.2.2
+      (A5.le_normalizer_commutator hLV Subgroup.le_normalizer) hV'.2.2
     exact h2.trans (h1.trans inf_le_right)
   have hd₀L : (d₀ : G) ∈ L := (hD.1 (hD₃ hd₀).1).1
   have hd₀N : (d₀ : G) ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
@@ -365,7 +366,7 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
   have hautTL := BCOrd.card_autOn_eq_of_qcoord hc (inf_le_right : T ⊓ L ≤ L)
   have hcardTL' : Nat.card ↥(T ⊓ L) = Nat.card (autOn (T ⊓ L) V') *
       Nat.card ↥((T ⊓ L) ⊓ Subgroup.centralizer (V' : Set G)) := by
-    rw [card_autOn_eq_relIndex (inf_le_left.trans hTV)]
+    rw [AutOn.card_autOn_eq_relIndex (inf_le_left.trans hTV)]
     have h1 := Subgroup.relIndex_mul_card ((T ⊓ L) ⊓ Subgroup.centralizer (V' : Set G)) (T ⊓ L)
     rw [inf_of_le_left inf_le_left] at h1
     exact h1.symm
@@ -433,7 +434,7 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
       have htq1 : tq ≠ 1 := by
         intro h1
         rw [htq, QuotientGroup.eq_one_iff] at h1
-        exact htQ ((mem_pCore_iff_mem_pCoreOf L _).mp h1)
+        exact htQ ((ASVolI.burnsideJ7_mem_pCore_iff L _).mp h1)
       obtain ⟨k, hk⟩ := hT2 ⟨t, ht.1⟩
       have htk : tq ^ 2 ^ k = 1 := by
         rw [htq, ← QuotientGroup.mk_pow]
@@ -466,7 +467,7 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
         (by rw [Subgroup.orderOf_coe, hy]) hcomm
       apply hd₀Q
       rw [hdq, QuotientGroup.eq_one_iff] at hdq1
-      exact (mem_pCore_iff_mem_pCoreOf L _).mp hdq1
+      exact (ASVolI.burnsideJ7_mem_pCore_iff L _).mp hdq1
     have htV : t ∈ V' := hO2V htQ
     have htC := hnat.mem_centralizer_of_conj_eq_of_odd hd₀L hodd hd₀V htV
       (by rw [htd, mul_inv_cancel_right])
@@ -516,9 +517,9 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
     exact hπ0
   have hπ₀c : π₀.IsThreeCycle := by
     refine BCFalse.isThreeCycle_of_pow_three hπ₀3 (fun h1 => hπ₀0 (by rw [h1]; rfl)) ?_
-    calc π₀.support.card ≤ (Finset.univ.filter p56).card := by
+    calc π₀.supportFinset.card ≤ (Finset.univ.filter p56).card := by
           refine Finset.card_le_card fun i hi => ?_
-          rw [Perm.mem_support] at hi
+          rw [Perm.mem_supportFinset_iff] at hi
           rw [Finset.mem_filter]
           exact ⟨Finset.mem_univ i, by_contra fun hn => hi (hπ₀b i hn)⟩
       _ ≤ 4 := by decide
@@ -615,9 +616,9 @@ theorem false_of_card_le {T M L D K Kh W D₃ V' : Subgroup G} {n : ℕ} (h : Hy
   ·
     have hπ₁c : π₁.IsThreeCycle := by
       refine BCFalse.isThreeCycle_of_pow_three hπ₁3 hπ₁1 ?_
-      calc π₁.support.card ≤ (Finset.univ.filter fun i => ¬ p56 i).card := by
+      calc π₁.supportFinset.card ≤ (Finset.univ.filter fun i => ¬ p56 i).card := by
             refine Finset.card_le_card fun i hi => ?_
-            rw [Perm.mem_support] at hi
+            rw [Perm.mem_supportFinset_iff] at hi
             rw [Finset.mem_filter]
             exact ⟨Finset.mem_univ i, fun hn => hi (hπ₁a i hn)⟩
         _ ≤ 4 := by decide

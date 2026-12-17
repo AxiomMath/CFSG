@@ -1,8 +1,8 @@
 module
 
-public import Certificates.Certificate4179
 public import Certificates.Data.J4Rad.C15Native
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheckB
+public import Certificates.Kernel.J4Loc.C15Asm
 
 public section
 
@@ -66,7 +66,7 @@ theorem imgW_mem_w15 {w : List ℤ} (hw : ∀ ℓ ∈ w, ℓ ∈ letters)
   exact ⟨srt_mem_trioL (by rw [List.length_map, h8]) hL, List.mem_toFinset.1 hZ.2⟩
 
 theorem c15_spec : C15Spec := by
-  obtain ⟨-, hrel, W, hW, hne⟩ := Certificates.certificate4179
+  obtain ⟨-, hrel, W, hW, hne⟩ := CertificateChecks.KernelJ4Loc.k4179_all
   have hA : ∀ ℓ ∈ wordA, ℓ ∈ letters := wordZA_letters
   have hB : ∀ ℓ ∈ wordB, ℓ ∈ letters := wordZB_letters
   have hzA : wordImgF wordA {1131} = {1131} := wordImgF_wordZA_z
@@ -109,7 +109,7 @@ theorem c15_spec : C15Spec := by
 theorem w15_enum :
     ∃ f : Fin 15 → List ℕ, (∀ j, f j ∈ w15L) ∧
       ∀ i j, (f i).toFinset = (f j).toFinset → i = j := by
-  have h15 := Certificates.certificate4179.1
+  have h15 := CertificateChecks.KernelJ4Loc.k4179_all.1
   have hfin : TrioZ.Finite := Set.finite_of_ncard_ne_zero (by rw [h15]; decide)
   have : Finite TrioZ := hfin.to_subtype
   have hcard : Nat.card TrioZ = 15 := by rw [Nat.card_coe_set_eq, h15]

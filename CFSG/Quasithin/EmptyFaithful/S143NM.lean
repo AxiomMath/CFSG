@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143NK
 public import CFSG.Quasithin.EmptyFaithful.S143ND
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -18,19 +22,9 @@ section IndexTwo
 
 variable {A : Type*} [Group A] {Ω K : Subgroup A}
 
-theorem conj_mem_of_relIndex_two (hle : Ω ≤ K) (h : Ω.relIndex K = 2) {x y : A} (hx : x ∈ K)
-    (hy : y ∈ Ω) : x * y * x⁻¹ ∈ Ω := by
-  have hn : (Ω.subgroupOf K).Normal := Subgroup.normal_of_index_eq_two h
-  have := hn.conj_mem ⟨y, hle hy⟩ (Subgroup.mem_subgroupOf.mpr hy) ⟨x, hx⟩
-  exact Subgroup.mem_subgroupOf.mp this
-
-theorem mul_self_mem_of_relIndex_two (h : Ω.relIndex K = 2) {x : A} (hx : x ∈ K) : x * x ∈ Ω := by
-  have := Subgroup.mul_self_mem_of_index_two h ⟨x, hx⟩
-  exact Subgroup.mem_subgroupOf.mp this
-
 theorem mem_of_cube_of_relIndex_two (h : Ω.relIndex K = 2) {x : A} (hx : x ∈ K) (h3 : x ^ 3 = 1) :
     x ∈ Ω := by
-  have h2 := mul_self_mem_of_relIndex_two h hx
+  have h2 := mul_self_mem_of_relIndex_eq_two h hx
   have h3' : x * (x * x) = 1 := by
     rw [← pow_three]
     exact h3
@@ -169,17 +163,6 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} {c : Counter
   {δ : G} (hδD : δ ∈ dOf T M) (hδ : δ ∈ Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G))
   (hδA : δ ∉ c.Ac hrW hrV hr2)
 
-omit [Finite G] in
-theorem mem_zpowers_of_sq_eq_one {δ : G} (h : δ * δ = 1) {w : G} (hw : w ∈ Subgroup.zpowers δ) :
-    w = 1 ∨ w = δ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have h2 : δ ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 include hS htT htRQ hM hδ hδA in
 theorem not_mem_uOfL22_delta : δ ∉ uOfL22 T M := by
   intro hδU
@@ -191,7 +174,7 @@ include hS htT htRQ hM hC1 hδ hδA in
 theorem U_inf_zpowers_delta : ∀ u ∈ uOfL22 T M, u ∈ Subgroup.zpowers δ → u = 1 := by
   intro u hu hu'
   have hδ2 : δ * δ = 1 := Gamma_sq hS htT htRQ hM hC1 hδ
-  rcases mem_zpowers_of_sq_eq_one hδ2 hu' with h | h
+  rcases CFSG.zpowers_cases hδ2 hu' with h | h
   · exact h
   · exact absurd (h ▸ hu) (not_mem_uOfL22_delta hS htT htRQ hM hδ hδA)
 
@@ -202,7 +185,7 @@ theorem exists_decomp_of_qOf_centralizer (hq : qOf T = uOfL22 T M ⊔ dOf T M) {
   have hDN : dOf T M ≤ Subgroup.normalizer (uOfL22 T M : Set G) := fun d hd =>
     Subgroup.centralizer_le_normalizer _ hd.2
   rw [hq] at hw
-  obtain ⟨u, hu, e, he, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hDN).1 hw
+  obtain ⟨u, hu, e, he, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hw
   have hcu : δ * u = u * δ := (Subgroup.mem_centralizer_iff.mp hδD.2 u hu).symm
   have heδ : e * δ = δ * e := by
     have : u * (e * δ) = u * (δ * e) := by

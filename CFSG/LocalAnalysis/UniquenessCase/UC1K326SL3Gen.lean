@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenUnitary
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFourCover
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryCover
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

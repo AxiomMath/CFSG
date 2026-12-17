@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadPlaneDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjOrbit
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -105,11 +106,6 @@ theorem e6PW_exists_torV (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {b : Fin Tag.E6.rank 
   show ω ^ ((m i : ZMod 3)).val = b i
   rw [ZMod.val_natCast, Nat.mod_eq_of_lt (hm3 i)]
   exact hm i
-
-theorem e6PW_pow_val_add (h3 : ω ^ 3 = 1) (a b : ZMod 3) :
-    ω ^ (a + b).val = ω ^ a.val * ω ^ b.val := by
-  rw [ZMod.val_add, ← pow_add]
-  exact (pow_eq_pow_mod _ h3).symm
 
 theorem e6PW_pow_val_mul (h3 : ω ^ 3 = 1) (a b : ZMod 3) :
     ω ^ (a * b).val = (ω ^ b.val) ^ a.val := by

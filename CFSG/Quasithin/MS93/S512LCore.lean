@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S512LNat
 public import CFSG.Quasithin.MS93.S512LOff
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -38,7 +41,7 @@ theorem core_v₁ (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
         puTrans h.le L (baseA _)⁆ := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hd : (puAmalgam h.le).treeGraph.dist (baseA _) α' = critDist (puAmalgam h.le) := hc.2.1
@@ -62,11 +65,11 @@ theorem core_v₁ (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
   set V₀ := ⁅V₁, Lt⁆ with hV₀def
   have hV₀V₁ : V₀ ≤ V₁ := commutator_le_left_of_le_normalizer (hLA.trans hAV₁)
   have hAV₀ : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer (V₀ : Set _) :=
-    le_normalizer_commutator hAV₁ hALt
+    CFSG.le_normalizer_commutator_of hAV₁ hALt
   have hV₀L : ⁅V₀, Lt⁆ = V₀ := by
     have hn : stab _ (baseA (puAmalgam h.le)) ≤
         Subgroup.normalizer ((⁅V₀, Lt⁆ : Subgroup _) : Set _) :=
-      le_normalizer_commutator hAV₀ hALt
+      CFSG.le_normalizer_commutator_of hAV₀ hALt
     exact le_antisymm (commutator_le_left_of_le_normalizer (hLA.trans hAV₀))
       (S5B.commutator_le_of_perfect (S512N.perfect_puTrans h) (hV₁st.trans hn) (hLA.trans hn)
         le_rfl le_rfl)
@@ -100,7 +103,7 @@ theorem core_v₁ (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
       (Subgroup.centralizer_le (zm_le_qv_self _ hγM hb0))
   have hN : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer ((⁅V₀, V₀⁆ : Subgroup _) : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator hAV₀ hAV₀
+    CFSG.le_normalizer_commutator_of hAV₀ hAV₀
   have hV₁' : ⁅V₁, V₁⁆ ≤ ⁅V₀, V₀⁆ :=
     (Subgroup.commutator_mono hVsup hVsup).trans (S310.commutator_sup_sup_le
       ((hV₀V₁.trans hV₁st).trans hN) ((hZγV.trans hV₁st).trans hN) le_rfl
@@ -146,7 +149,7 @@ theorem false_of_core (h14 : MS14AS) (hSQ : SQTKQuot)
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hk : 1 < 2 ^ k := Nat.one_lt_two_pow (by omega)
   have hfin := S310.finite_stab_of_isMVtx h hα
   have hLn : (L.subgroupOf M).Normal :=
@@ -197,7 +200,7 @@ theorem false_of_core (h14 : MS14AS) (hSQ : SQTKQuot)
   have hAV₀ : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer
       ((⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆ :
         Subgroup _) : Set _) :=
-    le_normalizer_commutator hAV₁ (stab_le_normalizer_puTrans h.le hLn _)
+    CFSG.le_normalizer_commutator_of hAV₁ (stab_le_normalizer_puTrans h.le hLn _)
   have hV₀o : ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆ ≤
       S5.voSub h.le L (baseA _) :=
     Subgroup.commutator_mono (S512N.nclStab_le_vv h hγM hdαγ.le) le_rfl
@@ -206,7 +209,7 @@ theorem false_of_core (h14 : MS14AS) (hSQ : SQTKQuot)
     hV₀o.trans ((voSub_le_vv h).trans ((S310.vv_le_qv_baseA h hb).trans (qv_le_stab _ _)))
   have hV₀'st : ⁅⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆,
       ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆⁆ ≤
-      stab _ (baseA (puAmalgam h.le)) := commutator_le_of_le hV₀st hV₀st
+      stab _ (baseA (puAmalgam h.le)) := commutator_le_M hV₀st hV₀st
   have : Finite ↥⁅⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆,
       ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆⁆ :=
     Finite.of_injective _ (Subgroup.inclusion_injective hV₀'st)

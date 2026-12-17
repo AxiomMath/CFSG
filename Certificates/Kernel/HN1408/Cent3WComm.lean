@@ -19,12 +19,12 @@ theorem wcK_parts {R RT WC : Nat → Nat} (h : wcK R RT WC = true) :
       base2 (fun p => Nat.beq (ev (WC 2) (ev (WC 3) p)) (ev (WC 4) (ev (WC 3) (ev (WC 2) p)))) =
         true := by
   unfold wcK at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, h⟩ := mkA h
-  obtain ⟨e, h⟩ := mkA h
-  obtain ⟨f, g⟩ := mkA h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨f, g⟩ := SporSch.Pf.band_t h
   exact ⟨fun i hi => Nat.blt_eq.mp (allN_spec a i hi), Nat.eq_of_beq_eq_true b,
     Nat.eq_of_beq_eq_true c, Nat.eq_of_beq_eq_true d, Nat.eq_of_beq_eq_true e, f, g⟩
 

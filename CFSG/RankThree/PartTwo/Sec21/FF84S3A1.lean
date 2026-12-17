@@ -11,7 +11,7 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
 open Equiv Equiv.Perm Subgroup
 
 theorem isThreeCycle_c : (List.formPerm [0, 1, 2] : P8).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 theorem cycleType_c : (List.formPerm [0, 1, 2] : P8).cycleType = {3} :=
   isThreeCycle_c.cycleType
@@ -19,7 +19,7 @@ theorem cycleType_c : (List.formPerm [0, 1, 2] : P8).cycleType = {3} :=
 theorem cycleType_m₁ : m₁.cycleType = {3, 3} := by
   have h1 : (List.formPerm [0, 1, 2] : P8).IsThreeCycle := isThreeCycle_c
   have h2 : (List.formPerm [3, 4, 5] : P8).IsThreeCycle :=
-    card_support_eq_three_iff.mp (by decide +kernel)
+    card_supportFinset_eq_three_iff.mp (by decide +kernel)
   have hd : Equiv.Perm.Disjoint (List.formPerm [0, 1, 2] : P8) (List.formPerm [3, 4, 5]) :=
     fun z => by revert z; decide
   show (List.formPerm [0, 1, 2] * List.formPerm [3, 4, 5] : P8).cycleType = {3, 3}

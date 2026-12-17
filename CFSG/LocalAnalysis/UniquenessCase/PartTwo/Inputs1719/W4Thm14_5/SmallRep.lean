@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -54,7 +55,7 @@ theorem subRep_isIrreducible (θ : I ≃* Multiplicative W) {X L : Subgroup (Mul
   have hirrV : ∀ J : Subgroup I, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤ :=
     fun J hJL => hJ J hJL bot_le le_top
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)

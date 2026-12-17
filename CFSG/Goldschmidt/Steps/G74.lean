@@ -4,6 +4,9 @@ public import CFSG.Goldschmidt.Steps.G74Basic
 import CFSG.Goldschmidt.Steps.Completion
 import CFSG.Goldschmidt.Steps.Balance
 import CFSG.Walter.Bender1970.S4.ComponentTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Goldschmidt.Basic
+import CFSG.Shared.Walter.Bender1970.S3.Basic
 
 public section
 
@@ -87,7 +90,7 @@ theorem G74_of (h31 : S_G31) (h36 : S_G36) (h71 : S_G71) (h73 : S_G73) : S_G74 :
       intro hle
       have hinv : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (A₀ : Set G) :=
         fun n hn => Subgroup.inf_normalizer_le_normalizer_inf ⟨hn,
-          GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup K (hle hn)⟩
+          normalizer_le_centralizer_normalizer K (hle hn)⟩
       rcases hG.irreducible A₀ inf_le_left hinv with h0 | h0
       · exact hA₀ne h0
       · refine G73.not_inf_le_centralizer h31 hS hG.elem hK fun x hx => ?_
@@ -184,18 +187,18 @@ theorem G74_of (h31 : S_G31) (h36 : S_G36) (h71 : S_G71) (h73 : S_G73) : S_G74 :
         refine (normalClosureIn_le_sup h71 hG h8 ha₁ ha₁1 hH₁).trans
           (sup_le (sup_le (G73.le_of_mem_benderM hG ha hH) ?_) ?_)
         · exact sSup_le fun L hL => hcomp a₁ ha₁ ha₁1 H₁ hH₁ L hL
-        · refine (Balance.oddCoreOf_le_of_normal (G73.normalClosureIn_le H₁ A) ?_).trans hO
+        · refine (Ppp.oddCoreOf_mono (G73.normalClosureIn_le H₁ A) ?_).trans hO
           exact (Subgroup.normal_subgroupOf_iff_le_normalizer (G73.normalClosureIn_le H₁ A)).mpr
             (G73.le_normalizer_normalClosureIn H₁ A)
       have hAQ : A ≤ normalClosureIn H₁ A :=
-        (le_inf le_rfl hAH₁).trans (G73.inf_le_normalClosureIn H₁ A)
+        (le_inf le_rfl hAH₁).trans (G55.inf_le_normalClosureIn H₁ A)
       exact (le_sup_normalizer hG.le hG.closed (G73.normalClosureIn_le H₁ A)
         (G73.le_normalizer_normalClosureIn H₁ A) hAQ).trans (sup_le hQ hNH)
-    refine not_forall_centralizer_le hG hHco.1 fun c hc hc1 => ?_
+    refine Sec8.false_of_centralizer_le hG hHco.1 fun c hc hc1 => ?_
     obtain ⟨H₁, hH₁⟩ := G73.benderM_nonempty hG hc1
     exact (CFSG.Walter.centralizer_le_of_mem_benderM hH₁).trans (hH₁H c hc hc1 H₁ hH₁)
   have h2b : Nat.card A₀ ^ 2 ≤ Nat.card A := by
-    obtain ⟨g, hgN, hgH⟩ := IsConcreteLE.not_le_iff_exists.mp h3
+    obtain ⟨g, hgN, hgH⟩ := not_le_iff_exists_mem_notMem.mp h3
     have hA₀g : conjSub g A₀ ≤ A := fun x hx =>
       (Subgroup.mem_normalizer_iff.mp hgN x).mpr (mem_conjSub.mp hx).1
     have hc := card_sup_of_inf_eq_bot hG.elem.1 inf_le_left hA₀g (h4 g hgN hgH)

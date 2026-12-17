@@ -361,24 +361,6 @@ private theorem map_eq_of_characteristic_subgroupOf {C : Type} [Group C] {S Q : 
     exact hmaps ψ hψ y hy
   · exact ⟨ψ.symm x, hmaps ψ.symm hψ' x hx, by simp⟩
 
-private theorem eq_one_or_eq_lyz_of_mem_lyS :
-    ∀ x ∈ lyS lySeed, (∀ p ∈ lyS lySeed, x * p = p * x) → x = 1 ∨ x = lyz lySeed := by
-  intro x hx hc
-  have hcen : (⟨x, hx⟩ : lyS lySeed) ∈ Subgroup.center (lyS lySeed) := by
-    rw [Subgroup.mem_center_iff]
-    intro p
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul]
-    exact (hc p p.2).symm
-  rw [center_lyS, mem_zpowers_zS] at hcen
-  rcases hcen with h | h
-  · left
-    have h' := congrArg Subtype.val h
-    rw [Subgroup.coe_one] at h'
-    exact h'
-  · right
-    exact congrArg Subtype.val h
-
 section
 
 
@@ -430,7 +412,7 @@ theorem asch54SporGenAt_ly :
     (fun X _ _ hX => (isCalL0_nonabelian_not_sectionalTwoRankLE X hX).1)
     (Nat.le_of_dvd two_pos card_outer_J_dvd) isSylowIn_lyS isLPair_lyC_lyN fun ψ hψ => by
       have hz : ψ (lyz lySeed) = lyz lySeed := apply_eq_of_center_eq_pair lyz_mem_lyS lyz_ne_one
-        (fun p hp => (lyz_comm_S p hp).symm) eq_one_or_eq_lyz_of_mem_lyS hψ
+        (fun p hp => (lyz_comm_S p hp).symm) Sporadic.Ly.lyCenter_characterization hψ
       refine ⟨?_, ?_⟩
       · rw [full_involution_centralizer.1]
         exact map_centralizer_singleton_eq_of_apply_eq hz

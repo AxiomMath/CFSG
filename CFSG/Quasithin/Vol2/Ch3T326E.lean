@@ -94,14 +94,14 @@ theorem commute_autOn (hA37 : Vol2Native.A37ForSQTKCat) {t : G} (ht : t ∈ T)
       (Subgroup.normalizer (conjClosure L T : Set G)))) : a * b = b * a := by
   set VM := conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G))
     with hVM
-  obtain ⟨g, hgL, rfl⟩ := Setup.mem_autOn_iff.mp ha
-  obtain ⟨x, hxL, rfl⟩ := Setup.mem_autOn_iff.mp hb
+  obtain ⟨g, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha
+  obtain ⟨x, hxL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hb
   have hcomm : ⁅(g : G), (x : G)⁆ ∈ Subgroup.centralizer (VM : Set G) :=
     c.pCoreOf_L_le (Vol2.Ch10.SecA.commutator_conjugate_le_of_fsu hA37 c.fsu ht htn
       (Subgroup.commutator_mem_commutator hgL hxL)).1
   ext v
   rw [MulAut.mul_apply, MulAut.mul_apply]
-  simp only [Setup.coe_conjAct_apply]
+  simp only [F95gens_conjAct_apply]
   set u := (x : G) * ((g : G) * v * (g : G)⁻¹) * (x : G)⁻¹ with hu
   have huVM : u ∈ VM := by
     have hgv : (g : G) * v * (g : G)⁻¹ ∈ VM := (Subgroup.mem_normalizer_iff.mp g.2 v).mp v.2

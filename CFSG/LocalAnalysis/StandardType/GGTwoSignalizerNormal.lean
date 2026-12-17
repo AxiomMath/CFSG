@@ -6,7 +6,10 @@ public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -40,7 +43,7 @@ section Simple
 theorem isQuasisimple_of_presents {G : Type} [Group G] {U : Type} [Group U]
     {G₀ : Subgroup G} {Δ : UniversalRootDatum U} {t : StatedLieTag} {n f : ℕ} {ψ : U →* G}
     (h : GGPresentsG0 G₀ Δ t n f ψ) : CFSG.Assembly.IsQuasisimple ↥G₀ :=
-  ⟨h.2.2.1, CFSG.Timmesfeld.isSimpleGroup_of_lieModel h.2.2.2⟩
+  ⟨h.2.2.1, Evidence.isSimpleGroup_of_lieModel h.2.2.2⟩
 
 end Simple
 

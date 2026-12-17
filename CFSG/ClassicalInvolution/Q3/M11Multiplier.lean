@@ -47,7 +47,7 @@ theorem m11SdY_mem : m11SdY ∈ NativeSporadic.M11 := by
 
 theorem m11SdX_pow_eight : m11SdX ^ 8 = 1 := by decide +kernel
 
-private theorem m11SdX_pow_four : m11SdX ^ 4 ≠ 1 := by decide +kernel
+public theorem m11SdX_pow_four : m11SdX ^ 4 ≠ 1 := by decide +kernel
 
 theorem m11SdY_sq : m11SdY ^ 2 = 1 := by decide +kernel
 
@@ -154,7 +154,7 @@ theorem injective_of_perfect_central_two {E : Type*} [Group E] [Finite E]
   set S := Subgroup.closure ({x, y} : Set ↥NativeSporadic.M11) with hSdef
   have hidx : S.index = 495 := by
     have := Subgroup.card_mul_index S
-    rw [hS, card_m11_kernel] at this
+    rw [hS, CFSG.Sporadic.Mathieu.card_M11] at this
     omega
   have hodd : ¬ 2 ∣ S.index := by rw [hidx]; norm_num
   obtain ⟨a, ha⟩ := hπ x
@@ -220,3 +220,30 @@ theorem injective_of_perfect_central_two {E : Type*} [Group E] [Finite E]
 end Multiplier
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8
+open CFSG.Blueprint
+open CFSG.Sporadic.Mathieu
+open Equiv
+open CFSG.ClassicalInvolution.Q3
+open scoped Pointwise
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+
+public theorem card_m11SdS_eq_sylow :
+    Nat.card m11SdS = 2 ^ (Nat.card ↥NativeSporadic.M11).factorization 2 := by
+  rw [card_m11SdS, CFSG.Sporadic.Mathieu.card_M11]
+  have hv : multiplicity 2 7920 = 4 := by
+    have h : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have : multiplicity 2 495 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+    omega
+  have h2 : (7920 : ℕ).factorization 2 = 4 := by
+    rw [Nat.factorization_def _ Nat.prime_two]
+    exact hv
+  rw [h2]
+  norm_num
+
+end CFSG.ClassicalInvolution.Q3.Q3T8

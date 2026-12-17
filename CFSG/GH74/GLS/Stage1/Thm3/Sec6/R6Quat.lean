@@ -3,6 +3,7 @@ module
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm2.Recip
-
-theorem comm_of_isCyclic {H : Type*} [Group H] (hc : IsCyclic H) (x y : H) : x * y = y * x := by
-  obtain ⟨g, hg⟩ := hc
-  obtain ⟨m, rfl⟩ := hg x
-  obtain ⟨n, rfl⟩ := hg y
-  exact ((Commute.refl g).zpow_zpow m n).eq
 
 theorem quat_noncomm (m : ℕ) (hm : 2 ≤ m) :
     QuaternionGroup.a (1 : ZMod (2 * m)) * QuaternionGroup.xa 0 ≠
@@ -54,11 +49,11 @@ theorem quat_of_unique_invol {G : Type} [Group G] [Finite G] {Q : Subgroup G} {z
       have hw2 : ((w : ↥Q) : G) * ((w : ↥Q) : G) = 1 := by
         have h1 := w.2
         rw [← orderOf_coe (w : ↥Q)] at h1
-        exact mul_self_eq_one_of_orderOf_eq_two h1
+        exact mul_self_of_orderOf_eq_two h1
       have hw1 : ((w : ↥Q) : G) ≠ 1 := by
         have h1 := w.2
         rw [← orderOf_coe (w : ↥Q)] at h1
-        exact ne_one_of_orderOf_eq_two h1
+        exact fendel_ne_one h1
       exact hz _ (w : ↥Q).2 hw2 hw1
     apply Subtype.ext
     apply Subtype.ext

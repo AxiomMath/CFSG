@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.KGFact12614
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Background.FFC4Ord3
 public import CFSG.Quasithin.EmptyFaithful.Insp9Ord
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,27 +29,6 @@ theorem le_or_inf_eq_bot {K N : Subgroup Γ} (hK : IsSimpleGroup ↥K)
     rw [Subgroup.subgroupOf_eq_bot] at h
     exact disjoint_iff.1 h.symm
   · exact Or.inl (Subgroup.subgroupOf_eq_top.1 h)
-
-theorem le_normalizer_of_commute {H₁ H₂ : Subgroup Γ} (h : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a) :
-    H₁ ≤ Subgroup.normalizer (H₂ : Set Γ) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [h a ha b hb, mul_inv_cancel_right]
-    exact hb
-  · intro hb
-    have e := h a⁻¹ (H₁.inv_mem ha) _ hb
-    have e2 : b = a⁻¹ * (a * b * a⁻¹) * a := by group
-    rw [e2, e, inv_mul_cancel_right]
-    exact hb
-
-theorem eq_one_of_pow_two_pow {x : Γ} {k : ℕ} (h2 : x ^ 2 ^ k = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [(Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)).gcd_eq_one, Nat.dvd_one,
-    orderOf_eq_one_iff] at h
-  exact h
 
 end Group
 
@@ -77,11 +59,11 @@ theorem factM22M23NoFF_of
     rwa [show a⁻¹ * (a * b * a⁻¹) * a⁻¹⁻¹ = b by group] at this
   have hpowA : ∀ a ∈ A, ∃ k : ℕ, a ^ 2 ^ k ∈ Kb := by
     intro a ha
-    obtain ⟨⟨x, hxN⟩, hxX, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 ha
+    obtain ⟨⟨x, hxN⟩, hxX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     obtain ⟨k, hk⟩ := hpow x hxX
     refine ⟨k, ?_⟩
     rw [← map_pow]
-    exact QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, by simpa using hk, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, by simpa using hk, rfl⟩
   have hKbs : IsSimpleGroup ↥Kb := by
     rcases hiso with he | he
     · obtain ⟨e⟩ := he
@@ -104,7 +86,7 @@ theorem factM22M23NoFF_of
     have hk1 : (x : MulAut ↥W) ^ 2 ^ k ∈ Kb ⊓ H := ⟨hk, H.pow_mem x.2 _⟩
     rw [hH, Subgroup.mem_bot] at hk1
     have hx3' : (x : MulAut ↥W) ^ 3 = 1 := by simpa using congrArg Subtype.val hx3
-    exact Subtype.ext (eq_one_of_pow_two_pow hk1 hx3')
+    exact Subtype.ext (eq_one_of_pow_two_pow_of_pow_three hk1 hx3')
   have hKbJ : Kb ≤ J := by
     rcases le_or_inf_eq_bot hKbs (hKbA.trans hAJ) with h | h
     · exact h
@@ -189,10 +171,10 @@ theorem factM22M23NoFF_of
     have hN₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut ↥W)) := by
       rw [← hsup]
       exact sup_le Subgroup.le_normalizer
-        (le_normalizer_of_commute fun b hb a ha => (hcomm a ha b hb).symm)
+        (shift_le_normalizer_of_comm fun b hb a ha => (hcomm a ha b hb).symm)
     have hN₂ : J ≤ Subgroup.normalizer (G₂ : Set (MulAut ↥W)) := by
       rw [← hsup]
-      exact sup_le (le_normalizer_of_commute hcomm) Subgroup.le_normalizer
+      exact sup_le (shift_le_normalizer_of_comm hcomm) Subgroup.le_normalizer
     have hK₁ : Kb ≤ G₁ := by
       rcases le_or_inf_eq_bot hKbs (hKbJ.trans hN₁) with h | h
       · exact h
@@ -208,7 +190,7 @@ theorem factM22M23NoFF_of
     have hG₂J : G₂ ≤ J := by rw [hJt]; exact le_sup_right.trans le_sup_left
     have hN₂ : J ≤ Subgroup.normalizer (G₂ : Set (MulAut ↥W)) := by
       rw [hJt]
-      exact sup_le (sup_le (le_normalizer_of_commute hcomm) Subgroup.le_normalizer)
+      exact sup_le (sup_le (shift_le_normalizer_of_comm hcomm) Subgroup.le_normalizer)
         ((Subgroup.zpowers_le (H := Subgroup.normalizer (G₂ : Set (MulAut ↥W)))).2 ht₂)
     rcases le_or_inf_eq_bot hKbs (hKbJ.trans hN₂) with h | h
     · have h3 := Subgroup.card_le_of_le h
@@ -223,7 +205,7 @@ theorem factM22M23NoFF_of
     have hN₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut ↥W)) := by
       rw [← hsup]
       exact sup_le Subgroup.le_normalizer
-        (le_normalizer_of_commute fun b hb a ha => (hcomm a ha b hb).symm)
+        (shift_le_normalizer_of_comm fun b hb a ha => (hcomm a ha b hb).symm)
     rcases le_or_inf_eq_bot hKbs (hKbJ.trans hN₁) with h | h
     · have h168 := Subgroup.card_le_of_le h
       rw [Nat.card_congr e₁.toEquiv, card_statedSL_three1527d, Nat.card_zmod] at h168

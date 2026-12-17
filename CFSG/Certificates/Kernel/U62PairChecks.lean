@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.U62PairGrp
 public import CFSG.Certificates.Kernel.U6Sound
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIICoverU62Facts
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -110,13 +112,6 @@ theorem genRep {TV GV : ℕ} (hTV : decA TV 12 46 = tvGens)
     rfl
 
 
-theorem bAnd_eq_true {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem notB_eq_true {a : Bool} : CFSG.KLie.CT.notB a = true ↔ a = false := by
-  cases a <;> simp [CFSG.KLie.CT.notB]
-
 theorem evalCodes_u62SbG : ∀ w : List ℤ, (∀ z ∈ w, 1 ≤ z ∧ z ≤ 13) →
     evalCodes u62SbG w = (w.map fun z => u62SbG.getD (z.toNat - 1) 1).prod
   | [], _ => rfl
@@ -141,7 +136,7 @@ theorem repRep {GV RV : ℕ} {gen : ℕ → SU0}
     getD_map_list (List.map fun z : ℤ => z.natAbs - 1) u62RWords j hj' []
   have h := hrep j hj
   unfold repAt at h
-  rw [strictB_eq, bAnd_eq_true, bAnd_eq_true, notB_eq_true, Nat.beq_eq, hRW] at h
+  rw [strictB_eq, band_true, band_true, U45.notB45, Nat.beq_eq, hRW] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨(((u62RWords.getD j []).map (fun z => z.natAbs - 1)).map gen).prod, ?_, ?_, h2, h3⟩
   · rw [h1]
@@ -191,7 +186,7 @@ theorem lstRep {GV LV PT LB : ℕ} {gen : ℕ → SU0}
       have h' : (strictB (f16 PT i) fun p => strictB (f8 LB i) fun l =>
           bAnd(Nat.blt p i, bAnd(Nat.blt l 13,
             Nat.beq (mulK (f72 LV p) (f72 GV l)) (f72 LV i)))) = true := h
-      rw [strictB_eq, strictB_eq, bAnd_eq_true, bAnd_eq_true, Nat.blt_eq, Nat.blt_eq,
+      rw [strictB_eq, strictB_eq, band_true, band_true, Nat.blt_eq, Nat.blt_eq,
         Nat.beq_eq] at h'
       obtain ⟨hp, hl, he⟩ := h'
       obtain ⟨ℓp, hℓp, hmem⟩ := ih _ hp (by omega)
@@ -205,14 +200,14 @@ theorem sortAt_spec {LV SO n i : ℕ} (h : sortAt LV SO n i = true) :
     f16 SO i < n ∧ (i + 1 < n → f16 SO (i + 1) < n ∧
       keyK (f72 LV (f16 SO i)) < keyK (f72 LV (f16 SO (i + 1)))) := by
   unfold sortAt at h
-  rw [strictB_eq, bAnd_eq_true, Nat.blt_eq] at h
+  rw [strictB_eq, band_true, Nat.blt_eq] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨h1, fun hi => ?_⟩
   have hb : Nat.blt (Nat.succ i) n = true := by rw [Nat.blt_eq]; exact hi
   rw [hb] at h2
   have h3 : (strictB (f16 SO (Nat.succ i)) fun b => bAnd(Nat.blt b n,
       Nat.blt (keyK (f72 LV (f16 SO i))) (keyK (f72 LV b)))) = true := h2
-  rw [strictB_eq, bAnd_eq_true, Nat.blt_eq, Nat.blt_eq] at h3
+  rw [strictB_eq, band_true, Nat.blt_eq, Nat.blt_eq] at h3
   exact h3
 
 
@@ -253,35 +248,6 @@ theorem sbEnum {LV SO : ℕ} (hcard : Nat.card u62Sb = 32768)
   exact (congrArg Subtype.val hF).symm
 
 
-theorem allN_eq_true {n : ℕ} {f : ℕ → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
-  | succ n ih =>
-    change CFSG.KLie.CT.andB (f n) (allN n f) = true ↔ _
-    rw [CFSG.KC.U6.Snd.andB_iff, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ l hl
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
-      · exact h2 l h
-      · exact h ▸ h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun l hl => h l (Nat.lt_succ_of_lt hl)⟩
-
-theorem anyN_eq_true {n : ℕ} {f : ℕ → Bool} : anyN n f = true ↔ ∃ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun h => Bool.noConfusion h, fun ⟨i, hi, _⟩ => absurd hi (Nat.not_lt_zero i)⟩
-  | succ n ih =>
-    change CFSG.KLie.CT.orB (f n) (anyN n f) = true ↔ _
-    rw [orB_eq_true, ih]
-    constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨n, Nat.lt_succ_self n, h⟩
-      · exact ⟨i, Nat.lt_succ_of_lt hi, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact Or.inr ⟨i, hi, h⟩
-      · exact Or.inl h
-
 theorem vecOfCode_UP {UP : ℕ} (hUP : decA UP 12 693 = uPts) {p : ℕ} (hp : p < 693) :
     vecOfCode (fget UP p 12) = uVec p := by
   have h : fget UP p 12 = uPts[p]! := by
@@ -309,9 +275,9 @@ theorem phi_not_mem {UP LV XP NXP : ℕ}
   obtain ⟨i, hi, ℓ, hℓ, hΦ⟩ := henum _ hmem
   have h := hphi i hi
   unfold phiAt at h
-  rw [strictB_eq, anyN_eq_true] at h
+  rw [strictB_eq, O8.PA.ctAnyN_iff] at h
   obtain ⟨k, -, hk⟩ := h
-  rw [strictB_eq, strictB_eq, CFSG.KC.U6.Snd.andB_iff, CFSG.KC.U6.Snd.notB_iff, Nat.blt_eq] at hk
+  rw [strictB_eq, strictB_eq, SortTree.andB_true_iff, U45.notB45, Nat.blt_eq] at hk
   obtain ⟨hp, hfalse⟩ := hk
   have hpt : piSU ℓ ⟨f16 XP k, hp⟩ = fieldPerm frob4 ⟨f16 XP k, hp⟩ := by rw [hΦ]
   obtain ⟨c, hc, hcv⟩ := (piSU_eq_phi_iff ℓ ⟨f16 XP k, hp⟩).1 hpt
@@ -365,9 +331,9 @@ theorem fixed_point_iff {GV UP : ℕ} {gen : ℕ → SU0} (hUP : decA UP 12 693 
         exact absurd (Fin.ext hh) hq0
     rw [hq] at h
     have h' : CFSG.KLie.CT.notB (allN 13 fun k => eqV (mvK (f72 GV k) (fget UP q 12)) (fget UP q 12)) = true := h
-    rw [CFSG.KC.U6.Snd.notB_iff] at h'
+    rw [U45.notB45] at h'
     have : allN 13 (fun k => eqV (mvK (f72 GV k) (fget UP q 12)) (fget UP q 12)) = true := by
-      rw [allN_eq_true]
+      rw [CFSG.KC.U6.Snd.allN_iff]
       intro k hk
       rw [key k hk, (hg k hk).2]
       exact hall _ (by
@@ -382,7 +348,7 @@ theorem fixed_point_iff {GV UP : ℕ} {gen : ℕ → SU0} (hUP : decA UP 12 693 
     have hq : Nat.beq (0 : Fin 693).1 0 = true := rfl
     rw [hq] at h
     have h' : allN 13 (fun k => eqV (mvK (f72 GV k) (fget UP (0 : Fin 693) 12)) (fget UP (0 : Fin 693) 12)) = true := h
-    rw [allN_eq_true] at h'
+    rw [CFSG.KC.U6.Snd.allN_iff] at h'
     rw [← (hg k hk).2]
     exact (key k hk).1 (h' k hk)
 
@@ -396,7 +362,7 @@ theorem norm_mem {GV LV NI : ℕ} {gen : ℕ → SU0}
   obtain ⟨k, hk, rfl⟩ := mem_u62SbG hgm
   have h := hnorm k hk
   unfold normAt at h
-  rw [strictB_eq, bAnd_eq_true, Nat.blt_eq] at h
+  rw [strictB_eq, band_true, Nat.blt_eq] at h
   obtain ⟨hi, he⟩ := h
   obtain ⟨ℓ, hℓ, hmem⟩ := hl _ hi
   rw [← (hg k hk).2, conj_frSU, piSU_eq_of_eqP (RepSU_barK (hg k hk).1) hℓ he]

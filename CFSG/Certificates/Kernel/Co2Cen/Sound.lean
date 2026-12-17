@@ -9,6 +9,12 @@ public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
 public import CFSG.Perm.ChainSpec
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 set_option exponentiation.threshold 600
 
@@ -28,8 +34,6 @@ theorem allK_of {n : Nat} {f : Nat → Bool} (h : ∀ k < n, f k = true) : allK 
     change andK (f n) (allK n f) = true
     rw [andK_eq, Bool.and_eq_true]
     exact ⟨h n (by omega), ih fun k hk => h k (by omega)⟩
-
-theorem beq_of_eq {a b : Nat} (h : a = b) : Nat.beq a b = true := by rw [h, Nat.beq_refl]
 
 theorem elemOf_eq (x : Nat) : elemOf x = x % 2 ^ 484 := by
   have e : elemOf x = x &&& (2 ^ 484 - 1) := rfl
@@ -58,11 +62,11 @@ theorem scanC_sound {CF CR : Nat → Nat} {ex : Nat → Nat → Bool} {T bad k :
   have hb : Nat.beq (mulV (elemAt CF k) T) (mulV T (elemAt CF k)) = true := by
     rw [← MatP_mulV, ← MatP_mulV] at hc
     rw [MatP_inj' (mulV_lt _ _) (mulV_lt _ _) hc, Nat.beq_refl]
-  rw [implK_eq, hb, iteT rfl, bIf_eq'] at h
+  rw [implK_eq, hb, KS.PF.iteT rfl, KS.Raw.Orb.bIf_eq] at h
   by_cases hf : scFlag (CR k) = true
-  · rw [iteT hf] at h
+  · rw [KS.PF.iteT hf] at h
     exact Or.inl ⟨hf, h⟩
-  · rw [iteF hf] at h
+  · rw [KS.PF.iteF hf] at h
     right
     have e : MatP 22 (Nat.xor (mulV (elemAt CF k) T) IDP) =
         MatP 22 (elemAt CF k) * MatP 22 T + 1 := by
@@ -76,7 +80,7 @@ theorem MatP_bitMul (G : Nat → Nat) (u : Nat) : ∀ n,
   | 0 => MatP_IDP
   | n + 1 => by
     change MatP 22 (nIf(bit u n, mulV (bitMul G n u) (G n), bitMul G n u)) = _
-    rw [nIf_eq', bit_eq]
+    rw [SlpM.chk_nIf, bit_eq]
     simp only [bitProd]
     rw [← MatP_bitMul G u n]
     cases u.testBit n
@@ -91,7 +95,7 @@ theorem exW_sound {G : Nat → Nat} {n X q : Nat} (h : exW G n X q = true) :
 theorem fixV_iff {MK : Nat → Nat} {v : Nat} :
     fixV MK v = true ↔ ∀ k < 5, vmF 10 (MK k) v = v :=
   ⟨fun h k hk => Nat.eq_of_beq_eq_true (allK_spec h k hk),
-    fun h => allK_of fun k hk => beq_of_eq (h k hk)⟩
+    fun h => allK_of fun k hk => beq_t (h k hk)⟩
 
 theorem fixK_sound {MK F : Nat → Nat} {nF : Nat} (h : fixK MK F nF = true) :
     (∀ i < nF, F i < 1024 ∧ ∀ k < 5, vmF 10 (MK k) (F i) = F i) ∧
@@ -101,10 +105,10 @@ theorem fixK_sound {MK F : Nat → Nat} {nF : Nat} (h : fixK MK F nF = true) :
   refine ⟨fun i hi => ?_, fun v hv hfix => ?_⟩
   · have e := allK_spec h.1 i hi
     simp only [andK_eq, Bool.and_eq_true] at e
-    exact ⟨blt_iff.1 e.1, fixV_iff.1 e.2⟩
+    exact ⟨blt_eq_true.1 e.1, fixV_iff.1 e.2⟩
   · have e := allK_spec h.2 v hv
     simp only [implK_eq] at e
-    rw [iteT (fixV_iff.2 hfix)] at e
+    rw [KS.PF.iteT (fixV_iff.2 hfix)] at e
     exact invHit_spec e
 
 section Tuple
@@ -119,15 +123,15 @@ theorem recW_spec {s : Nat} (h : recW R G WG NG N s = true) :
   unfold recW at h
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
   obtain ⟨h0, hs, h⟩ := h
-  rw [bIf_eq'] at h
+  rw [KS.Raw.Orb.bIf_eq] at h
   refine ⟨Nat.eq_of_beq_eq_true h0, hs, fun e => ?_, fun e => ?_⟩
   · subst e
-    rw [iteT (Nat.beq_refl 0)] at h
+    rw [KS.PF.iteT (Nat.beq_refl 0)] at h
     exact fun i hi => Nat.eq_of_beq_eq_true (allK_spec h i hi)
-  · rw [iteF (by rw [beq_false e]; exact Bool.false_ne_true)] at h
+  · rw [KS.PF.iteF (by rw [nbeqF e]; exact Bool.false_ne_true)] at h
     simp only [Bool.and_eq_true] at h
     have he : twEdge (R s) (R (twPar (R s))) (G (twLet (R s))) = true := h.2.2
-    exact ⟨blt_iff.1 h.1, blt_iff.1 h.2.1, fun i hi => Nat.eq_of_beq_eq_true (allK_spec he i hi)⟩
+    exact ⟨blt_eq_true.1 h.1, blt_eq_true.1 h.2.1, fun i hi => Nat.eq_of_beq_eq_true (allK_spec he i hi)⟩
 
 theorem tw_conj (hok : ∀ s < N, recW R G WG NG N s = true) :
     ∀ s < N, ∃ g ∈ genMonN NG G, ∀ i < 5,
@@ -178,14 +182,14 @@ theorem tw_inj (hok : ∀ s < N, recW R G WG NG N s = true) :
     have h := (recW_spec (hok i hi)).2.1
     unfold twSort at h
     simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
-    exact blt_iff.1 h.1
+    exact blt_eq_true.1 h.1
   have hlt : ∀ i, i + 1 < N → twKey (R (twSrt (R i))) < twKey (R (twSrt (R (i + 1)))) := by
     intro i hi
     have h := (recW_spec (hok i (by omega))).2.1
     unfold twSort at h
     simp only [letB_eq] at h
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, iteT rfl] at h
-    exact blt_iff.1 h.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, KS.PF.iteT rfl] at h
+    exact blt_eq_true.1 h.2
   intro a ha b hb e
   refine sorted_inj (σ := fun i => twSrt (R i)) (f := fun i => twKey (R i)) hs hlt a ha b hb ?_
   exact twKey_eq (recW_spec (hok a ha)).1 (recW_spec (hok b hb)).1 fun i hi =>

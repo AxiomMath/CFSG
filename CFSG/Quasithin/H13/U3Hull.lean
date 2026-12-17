@@ -83,7 +83,7 @@ theorem not_iso_a5_of_U3
     intro o ho
     have hoC : (o : G) ∈ centralizer (V : Set G) := by
       have h1 : (o : G) ∈ pCoreOf 2 L := ⟨o, mem_open_pCore_of_mem_pCore ho, rfl⟩
-      have h2 := A6.pCoreOf_le_pCoreOf_sup hF.1 h1
+      have h2 := pCoreOf_le_pCoreOf_sup_of_le hF.1 h1
       rw [← hTC] at h2
       exact h2.2
     rw [MonoidHom.mem_ker]
@@ -181,7 +181,7 @@ theorem comm_eq_bot
   intro g _ hle
   have hcs : conjSub g V = CFSG.conjugate V g⁻¹ := by
     ext x
-    rw [mem_conjSub, mem_conjugate_iff', inv_inv]
+    rw [mem_conjSub, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
   by_contra hne
   rw [hcs] at hle hne
   obtain ⟨-, -, -, hC⟩ := h12_4 G T L V z S.hH S.hU3 S.hF S.V₂ S.V₃
@@ -204,12 +204,12 @@ theorem u3_abelian_centralizer_hull
     rw [S.H_eq]
     apply le_antisymm
     · refine iSup₂_le fun h hh x hx => ?_
-      rw [mem_conjugate_iff'] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       have := mem_conjClosure (Z := V) (inv_mem hh) hx
       rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at this
     · refine conjClosure_le fun k hk v hv => ?_
       have hmem : k * v * k⁻¹ ∈ CFSG.conjugate V k⁻¹ := by
-        rw [mem_conjugate_iff', inv_inv]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
         simpa [mul_assoc] using hv
       exact (le_iSup₂ (f := fun h (_ : h ∈ centralizer ({z} : Set G)) =>
         CFSG.conjugate V h) k⁻¹ (inv_mem hk)) hmem
@@ -223,16 +223,16 @@ theorem u3_abelian_centralizer_hull
       have hkM := hHM (inv_mem hk)
       rcases hTI _ hkM with h | h
       · have : k * v * k⁻¹ ∈ CFSG.conjugate V k⁻¹ := by
-          rw [mem_conjugate_iff', inv_inv]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
           simpa [mul_assoc] using hv
         rwa [h] at this
       · exfalso
         have hz : z ∈ V ⊓ CFSG.conjugate V k⁻¹ := mem_inf.2 ⟨S.hzV, by
-          rw [mem_conjugate_iff', S.conj_V₁_of_H (inv_mem hk) S.z_mem_V₁]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, S.conj_V₁_of_H (inv_mem hk) S.z_mem_V₁]
           exact S.hzV⟩
         rw [h] at hz
         exact S.hz1 hz
-    exact (F7.isElemAbelian_mono hVea hle).1
+    exact (RankThree.PartTwo.Sec5.isElemAbelian_of_le hVea hle).1
   · have hcod' : ∀ F : Subgroup G, F ≤ V → F.relIndex V ≤ 8 →
         centralizer (F : Set G) ≤ normalizer (V : Set G) :=
       fun F hFV hidx => hcod G T L V z hH hU3 hF F hFV hidx

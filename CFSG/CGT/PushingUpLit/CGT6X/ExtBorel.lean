@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6X.ExtCocycle
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightSL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,21 +116,15 @@ theorem borel_index : (borel K).index = Nat.card K + 1 := by
 
 variable [CharP K 2]
 
-theorem even_card_of_charTwo : Even (Nat.card K) := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact Nat.even_pow.2 ⟨even_two, n.pos.ne'⟩
-
 theorem odd_borel_index : Odd (borel K).index := by
   rw [borel_index]
-  exact even_card_of_charTwo.add_one
+  exact card_F_even.add_one
 
 theorem odd_card_torus : Odd (Nat.card (diagHom K).range) := by
   rw [Nat.card_congr (MonoidHom.ofInjective (diagHom_injective (K := K))).symm.toEquiv,
     Nat.card_units]
   have hq : 1 < Nat.card K := Finite.one_lt_card
-  have := even_card_of_charTwo (K := K)
+  have := card_F_even (F := K)
   obtain ⟨m, hm⟩ := this
   exact ⟨m - 1, by omega⟩
 

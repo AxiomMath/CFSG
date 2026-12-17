@@ -18,12 +18,6 @@ section A1
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem g2Act_injective {g h : ↥(cayleyGroup F)} (hgh : ∀ w, g2Act g w = g2Act h w) : g = h := by
-  have h1 : g * h⁻¹ = 1 := cayley_eq_one fun w => by
-    rw [g2Act_mul_apply, hgh, g2Act_apply_inv]
-  calc g = g * h⁻¹ * h := by group
-    _ = h := by rw [h1, one_mul]
-
 theorem g2Act_kE_mul (α p q' α' p' q'' : F) (w : Ix3 → F) :
     g2Act (kE α p q' * kE α' p' q'') w = g2Act (kE (α + α') (p + p') (q' + q'')) w := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
@@ -42,7 +36,7 @@ theorem A1_elem : (∀ γ ∈ A1 F, γ * γ = 1) ∧ ∀ γ ∈ A1 F, ∀ δ ∈
     simp
   · obtain ⟨α, p, q', rfl⟩ := exists_eq_of_mem_A1 hγ
     obtain ⟨α', p', q'', rfl⟩ := exists_eq_of_mem_A1 hδ
-    refine g2Act_injective fun w => ?_
+    refine Vol2.Ch11.G2Q8.cayley_ext_Q fun w => ?_
     change g2Act (kE α p q' * kE α' p' q'') w = g2Act (kE α' p' q'' * kE α p q') w
     rw [g2Act_kE_mul, g2Act_kE_mul, add_comm α, add_comm p, add_comm q']
 
@@ -72,7 +66,7 @@ theorem asB45G2Even_holds : AsB45G2Even := by
   have hπinj : Function.Injective πM := fun g g' h => by
     have h1 := ψ.injective h
     exact θL.symm.injective (Subtype.ext h1)
-  have hirrW := CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hirr
+  have hirrW := B42Ln.irr_of_isIrrSec hirr
   have hirrM : ∀ U : Submodule (ZMod 2) M, (∀ g, ∀ u ∈ U, πM g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     refine B42L2.irr_map θ hirrW U fun x hx u hu => ?_
@@ -80,7 +74,7 @@ theorem asB45G2Even_holds : AsB45G2Even := by
     have h1 := hU (θL ⟨l, hl⟩) u hu
     rwa [hπM, MulEquiv.symm_apply_apply] at h1
   have hntM : Nontrivial M := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hirr.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)

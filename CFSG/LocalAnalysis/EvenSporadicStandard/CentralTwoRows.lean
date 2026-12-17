@@ -11,14 +11,13 @@ public import CFSG.Sporadic.Recognition.J4Multiplier
 public import CFSG.Sporadic.Recognition.McLMultiplierCert
 public import CFSG.Sporadic.Recognition.HeMultiplierCert
 public import Certificates.Certificate15024
-public import Certificates.Certificate15026
 public import Certificates.Certificate15030
-public import Certificates.Certificate15031
 public import Certificates.Certificate15033
 public import Certificates.Certificate15034
-public import Certificates.Certificate15035
-public import Certificates.Certificate15042
-public import Certificates.Certificate15043
+import Certificates.Kernel.CosetJ.J4
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.Ru
+import Certificates.Kernel.CosetJ.Suz2
 
 public section
 
@@ -109,7 +108,7 @@ theorem rowBound_J4 :
     obtain ⟨e⟩ := hs
     exact center_eq_bot_of_noPerfectDoubleCover
       (CFSG.Sporadic.Recognition.J4Multiplier.noPerfectDoubleCover_J4
-        Certificates.certificate15042 Certificates.certificate15043) hq hZ e
+        CertificateChecks.KernelCosetJ.J4.foxCert CertificateChecks.KernelCosetJ.J4.formCert) hq hZ e
 
 theorem rowBound_McL :
     RowBound .McL :=
@@ -129,14 +128,14 @@ theorem rowBound_Ru :
     RowBound .Ru :=
   rowBound_of_card_center_le_two rfl (by decide) fun L _ _ hq hZ hs =>
     CFSG.ComponentClassification.RankTwoSporadic.Ru.ruCentralTwoGroupOrderBound_of_checks
-      Certificates.certificate15024 Certificates.certificate15026 L hq hZ hs
+      Certificates.certificate15024 CertificateChecks.KernelCosetJ.Ru.index_le L hq hZ hs
 
 theorem rowBound_Suz :
     RowBound .Suz :=
   rowBound_of_card_center_le_two rfl (by decide) fun L _ _ hq hZ hs =>
     CFSG.ComponentClassification.RankTwoSporadic.Suz.suzCentralTwoGroupOrderBound_of_checks
-      Certificates.certificate15030 Certificates.certificate15031
+      Certificates.certificate15030 CertificateChecks.KernelCosetJ.Rho0.check
       Certificates.certificate15033 Certificates.certificate15034
-      Certificates.certificate15035 L hq hZ hs
+      CertificateChecks.KernelCosetJ.Suz2.card L hq hZ hs
 
 end CFSG.EvenSporadicStandard

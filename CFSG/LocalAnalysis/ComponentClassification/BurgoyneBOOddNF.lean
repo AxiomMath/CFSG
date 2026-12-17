@@ -4,20 +4,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePOmegaOdd
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBOTwin
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOShape
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Foundations
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBFinal
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Data.Matrix.Mul
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public noncomputable section
 
@@ -120,7 +116,7 @@ theorem inner_odd_twin (hK : ringChar K ≠ 2) (hd7 : 7 ≤ d) (hdodd : Odd d)
         omega]
       exact Finset.card_pair (by simp [Fin.ext_iff])
     have hJd : 2 * (jSet : Finset (Fin d)).card ≠ d := by omega
-    have hodd : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have hodd : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     by_cases h3K : Nat.card K = 3
     · left
       refine hbot (θ' := θ.trans (oTransport S 1 hS)) ?_
@@ -232,17 +228,5 @@ theorem inner_odd_twin (hK : ringChar K ≠ 2) (hd7 : 7 ≤ d) (hdodd : Odd d)
     (by omega) (by omega) (by omega) (by omega) (fun h3 => hNF (by omega))
     (fun h3 => hNFc (by omega))
 
-
-theorem field_odd_core_bot (hK : ringChar K ≠ 2) (hd5 : 5 ≤ d) {ℓ e : ℕ}
-    (hℓ : ℓ.Prime) (he : 1 ≤ e) (hKc : Nat.card K = ℓ ^ e) {R : GL (Fin d) K}
-    (hR : (R : Matrix (Fin d) (Fin d) K)ᵀ = R) (hker : OKer (oQ R))
-    {X : Type} [Group X] [Finite X]
-    (hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X))
-    (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a)
-    (θ : GeneralizedFitting.subgroup X ≃* StatedProj (matrixDerived (oQ R)))
-    {t : X} (hsurj : OSurjX θ t) (ht : orderOf t = 2) {g : similarityPairs (oQ R)}
-    (hg1 : g.val.right ≠ 1) (htg : socleAction θ t = oκ _ g) : oddCentralizerCore t = ⊥ :=
-  CFSG.ComponentClassification.Burgoyne.C.field_oddCentralizerCore_eq_bot hK hd5 hℓ he hKc hR hker
-    hsimple hnab θ hsurj ht hg1 htg
 
 end CFSG.ComponentClassification.Burgoyne.O

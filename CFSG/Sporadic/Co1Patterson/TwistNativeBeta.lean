@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativeCore
+import Certificates.Kernel.Co1B.C21141
 
 public section
 
@@ -137,7 +138,7 @@ theorem h4OK_parts :
       Native.mul (Native.mul (Native.mul (twRow h4Idx) (yprodRow c)) iotaARows)
         (Native.mul (Native.mul (twRow h4Idx) (yprodRow c)) iotaARows) ≠ Native.one) ∧
     Native.mul (twRow h4pIdx) (twRow h4pIdx) = Native.one := by
-  have h := tw_h4_check
+  have h := CertificateChecks.KernelCo1B.tw_h4
   simp only [h4OK, Bool.and_eq_true, List.all_eq_true, List.mem_range, bne_iff_ne, ne_eq,
     beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2⟩
@@ -170,13 +171,13 @@ theorem h4_coset_sq_ne_one {q : centralizer ({aNC} : Set NativeSporadic.Co1)}
   rcases eq_yprodH_of_phi hq with h1 | h1 <;> rw [h1, ← hcq] at he
   · have hX := (rep_h4H.mul (rep_yprodG c)).mul (rep_h4H.mul (rep_yprodG c))
     refine (h4OK_parts.1 c hc).1 ((rows_eq_iff hX MRep.one ?_ validRows_one).2 ?_)
-    · exact valid_mul (valid_mul hv4 hvy) (valid_mul hv4 hvy)
+    · exact validRows_mul (validRows_mul hv4 hvy) (validRows_mul hv4 hvy)
     · simpa only [map_mul, centEmb_yprodH] using he
   · have hX := ((rep_h4H.mul (rep_yprodG c)).mul rep_iotaA).mul
       ((rep_h4H.mul (rep_yprodG c)).mul rep_iotaA)
     refine (h4OK_parts.1 c hc).2 ((rows_eq_iff hX MRep.one ?_ validRows_one).2 ?_)
-    · exact valid_mul (valid_mul (valid_mul hv4 hvy) dagOK_parts.2.1)
-        (valid_mul (valid_mul hv4 hvy) dagOK_parts.2.1)
+    · exact validRows_mul (validRows_mul (validRows_mul hv4 hvy) dagOK_parts.2.1)
+        (validRows_mul (validRows_mul hv4 hvy) dagOK_parts.2.1)
     · simp only [map_mul, centEmb_yprodH, hz, mul_assoc] at he ⊢
       exact he
 

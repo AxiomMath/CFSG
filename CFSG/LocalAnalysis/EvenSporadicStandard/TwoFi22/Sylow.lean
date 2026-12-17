@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -75,7 +77,7 @@ theorem tL_mem_sylow (ht : orderOf t = 2) (P : Sylow 2 (centralizer ({t} : Set G
     have : g * tL * g⁻¹ = tL := by rw [hc]; group
     rw [← conj_zpow, this]
     exact mem_zpowers_iff.2 ⟨k, rfl⟩
-  have htL2 : tL * tL = 1 := Subtype.ext (mul_self_of_orderOf_two ht)
+  have htL2 : tL * tL = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two ht)
   have hp : IsPGroup 2 (zpowers tL) := by
     refine IsPGroup.of_card (n := 1) ?_
     have h1 : tL ^ 2 = 1 := by rw [pow_two]; exact htL2

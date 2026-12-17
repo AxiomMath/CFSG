@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -14,24 +16,6 @@ namespace CFSG.KC.TwoF4LocSound
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.TwoF4LieK CFSG.KC.TwoF4LocK
   CFSG.Monster.B.Co2.Native CFSG.RuF45 CFSG.TwoF4Lie CFSG.TwoF4Loc
-
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem all_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
-theorem flatMap_congr' {α β : Type} {l : List α} {f g : α → List β} (h : ∀ x ∈ l, f x = g x) :
-    l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.flatMap_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem a hx)]
 
 theorem cn_canon {P : Nat} (hP : cn P = true) : canonK 1755 11 (mask 11) (1755 * 11) P = true := hP
 
@@ -122,7 +106,7 @@ theorem fixesN_U (hpts : ∀ i < 8775, pts[i]! = lp i) {P : Nat} (hP : cn P = tr
   simp only [Nat.le_refl, decide_true, Nat.sub_self, Bool.true_and]
   have h4680 : decide (1755 < 4680) = true := by decide
   rw [h4680, Bool.true_and]
-  apply all_congr'
+  apply all_eq_of
   intro k hk
   have hk3 := List.mem_range.1 hk
   rw [hpts _ (by omega), get_U hP, onLine_eq hpts (by norm_num)]
@@ -135,7 +119,7 @@ theorem fixesS_U (hpts : ∀ i < 8775, pts[i]! = lp i) {P : Nat} (hP : cn P = tr
 theorem locCol_eq (hpts : ∀ i < 8775, pts[i]! = lp i) : locCol pts = colK lp := by
   unfold locCol colK
   rw [List.filter_congr fun w hw => by rw [onLine_eq hpts (List.mem_range.1 hw)]]
-  apply flatMap_congr'
+  apply flatMap_congr_mem
   intro w hw
   have hw' := List.mem_range.1 (List.mem_filter.1 hw).1
   rw [hpts (3 * w) (by omega), hpts (3 * w + 1) (by omega), hpts (3 * w + 2) (by omega)]
@@ -144,7 +128,7 @@ theorem locCollFixed_U (hpts : ∀ i < 8775, pts[i]! = lp i) {P : Nat} (hP : cn 
     locCollFixed pts (unpack 1755 11 P) = collK lp P := by
   unfold locCollFixed collK
   rw [locCol_eq hpts]
-  exact all_congr' fun q _ => by rw [get_U hP]
+  exact all_eq_of fun q _ => by rw [get_U hP]
 
 theorem all_of_mem {cl : List Nat} (h1 : ((colK lp).all fun x => cl.contains x) = true)
     (h2 : (cl.all fun x => (colK lp).contains x) = true) (f : Nat → Bool) :
@@ -167,7 +151,7 @@ theorem locLineOK_U (hpts : ∀ i < 8775, pts[i]! = lp i) {C : Nat} (hC : cn C =
   unfold locLineOK lineK
   simp only [onLine_eq hpts (show (0 : Nat) < 2925 by norm_num), get_U hC]
   congr 1
-  apply all_congr'
+  apply all_eq_of
   intro k hk
   rw [hpts k (by have := List.mem_range.1 hk; omega)]
 
@@ -219,7 +203,7 @@ theorem chain_U (hG : G.size = 4 ∧ ∀ j < 4, G[j]! = unpack 1755 11 (F j))
     change (strictB (conj (W j) A (WI j)) fun A' => strictB (conj (W j) B (WI j)) fun B' =>
         (if kd == 0 then fixHK (W j) else fixNK lp (W j)) && fixSK lp A' && fixSK lp B' &&
           chainK lp cl Z W WI rest A' B') = true at h
-    rw [strictB_app', strictB_app'] at h
+    rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
     simp only [Bool.and_eq_true] at h
     obtain ⟨⟨⟨hk, hA'⟩, hB'⟩, hr⟩ := h
     simp only [List.map_cons, locChainOK]
@@ -247,7 +231,7 @@ theorem row_U (hG : G.size = 4 ∧ ∀ j < 4, G[j]! = unpack 1755 11 (F j))
             (locConj (wArr G (invArrs 1755 G) w) (unpack 1755 11 Z)) (unpack 1755 11 T)
             (ch.map fun e => (e.1, ws.getD e.2 ""))))) = true := by
   unfold TwoF4LocK.rowK at h
-  rw [strictB_app'] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hwi, hci⟩, hinv⟩, hp⟩, hr⟩ := h
   obtain ⟨hwo, hwa, hcm⟩ := word_U hG hFI hwi

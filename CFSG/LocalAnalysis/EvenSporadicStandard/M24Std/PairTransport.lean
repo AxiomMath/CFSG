@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -156,7 +157,7 @@ end ListImage
 theorem exists_listImage {L : Subgroup G} (e : L ≃* NativeSporadic.M24) {l : List S24}
     (h1 : (1 : S24) ∈ l) (hmul : ∀ x ∈ l, ∀ y ∈ l, x * y ∈ l) :
     ∃ X : Subgroup G, ListImage L e X l := by
-  obtain ⟨R, hR⟩ := exists_subgroup_of_list l h1 hmul
+  obtain ⟨R, hR⟩ := subgroupOfList_exists l h1 hmul
   refine ⟨R.map (pinV e), ?_, fun x => ?_⟩
   · rintro _ ⟨q, -, rfl⟩
     exact pinV_mem e q

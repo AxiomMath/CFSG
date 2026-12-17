@@ -17,15 +17,12 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.E1Inherit
 import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -33,6 +30,12 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import Certificates.Certificate43
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -120,7 +123,7 @@ private lemma add_one_ne_one {t : F} (h : t ≠ 0) : t + 1 ≠ 1 :=
 omit [Fintype F] in
 private lemma commutator_uElt_wElt [CharP F 2] : ⁅(uElt (1 : F) : SL2), (wElt : SL2)⁆ = keyElt := by
   rw [commutatorElement_def, inv_eq_of_mul_eq_one_right uElt_one_mul_self,
-    inv_eq_of_mul_eq_one_right (show (wElt : SL2) * wElt = 1 from CFSG.LinearAlgebra.sl2W_mul_self)]
+    inv_eq_of_mul_eq_one_right (show (wElt : SL2) * wElt = 1 from StandardType.SympMinus.smuElt_sl2W_mul_self)]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [coe_keyElt, coe_uElt, Matrix.SpecialLinearGroup.coe_mul,
@@ -177,7 +180,7 @@ private lemma sqElt_mem_commU_g45n2 [CharP F 2] : (sqElt : SL2) ∈ commU := by
   have hmem : ⁅(wElt : SL2), uElt (1 : F)⁆ ∈ commU :=
     Subgroup.commutator_mem_commutator (Subgroup.mem_top _) hu
   have hval : ⁅(wElt : SL2), uElt (1 : F)⁆ = sqElt := by
-    have hw2 : (wElt : SL2) * wElt = 1 := CFSG.LinearAlgebra.sl2W_mul_self
+    have hw2 : (wElt : SL2) * wElt = 1 := StandardType.SympMinus.smuElt_sl2W_mul_self
     have hx2 : (uElt (1 : F) : SL2) * uElt (1 : F) = 1 := uElt_one_mul_self
     rw [commutatorElement_def, inv_eq_of_mul_eq_one_right hw2,
       inv_eq_of_mul_eq_one_right hx2]
@@ -229,7 +232,7 @@ private lemma upperUnipotent_le_commU_g45n2 [CharP F 2] (h4 : 4 ≤ Nat.card F) 
   obtain ⟨t, rfl⟩ := (CFSG.Timmesfeld.RankOne.mem_upperUnipotent_iff F).1 hx
   by_cases ht1 : t = 1
   · subst ht1
-    obtain ⟨a, ha0, ha1⟩ := CFSG.Quasithin.MS93.S37R.exists_ne_zero_ne_one' (F := F) (by omega)
+    obtain ⟨a, ha0, ha1⟩ := exists_ne_zero_ne_one' (E := F) (by omega)
     have hb1 : a + 1 ≠ 1 := add_one_ne_one ha0
     have hsum : a + (a + 1) = 1 := by
       rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add]
@@ -500,7 +503,7 @@ private lemma conj_ne_keyElt_of_card_two_g45n2 [CharP F 2] (hcard : Nat.card F =
     rw [Subgroup.mem_centralizer_iff] at hg
     exact (hg t (by simp)).symm
   have hbot : t ∈ (⊥ : Subgroup SL2) := by
-    rw [← CFSG.Timmesfeld.RankOne.center_SL2_eq_bot F]
+    rw [← center_sl_eq_bot F]
     exact hcenter
   exact ht1 (Subgroup.mem_bot.mp hbot)
 
@@ -588,7 +591,7 @@ theorem twoResidual_commutator_eq (hF : Fintype.card F = 2 ^ m) :
       CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4
     have hK : commutator SL2 = ⊤ := Group.IsPerfect.commutator_eq_top
     rw [hK]
-    exact le_of_eq (CFSG.Quasithin.C124.twoResidual_eq_self_of_perfect' (Y := ⊤)
+    exact le_of_eq (C126.Nat.twoResidual_eq_of_perfect (L := ⊤)
       Group.IsPerfect.commutator_eq_top).symm
   · have hcardF : Nat.card F = 2 := by
       have h2 : 2 ≤ Nat.card F := by

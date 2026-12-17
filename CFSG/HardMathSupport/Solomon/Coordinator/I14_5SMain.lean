@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I14_5SStep
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Cover
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Local
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -65,7 +66,7 @@ theorem i145s_main (h : Lemma27Ns.Input14_5) (h18 : Lemma514CoverNs.Input18_1)
         rw [hZ3] at h1
         omega
       have hK' : CFSG.Open.IsKGroup (A ⧸ Z) :=
-        i145s_openKGroup_of_surjective hK (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z)
+        Open.IsKGroup.of_surjective hK (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z)
       have hQ' : IsPGroup 3 (Q.map (QuotientGroup.mk' Z)) :=
         hQ.of_surjective ((QuotientGroup.mk' Z).subgroupMap Q)
           ((QuotientGroup.mk' Z).subgroupMap_surjective Q)
@@ -73,13 +74,13 @@ theorem i145s_main (h : Lemma27Ns.Input14_5) (h18 : Lemma514CoverNs.Input18_1)
         (ih (A ⧸ Z) hcardZ hK' (hSP A hcore Z hZc hZp) _ hQ')
     ·
       have hKtop : CFSG.Open.IsKGroup ↥(⊤ : Subgroup A) :=
-        i145s_openKGroup_of_surjective hK (Subgroup.topEquiv.symm : A ≃* ↥(⊤ : Subgroup A)).toMonoidHom
+        Open.IsKGroup.of_surjective hK (Subgroup.topEquiv.symm : A ≃* ↥(⊤ : Subgroup A)).toMonoidHom
           (Subgroup.topEquiv.symm : A ≃* ↥(⊤ : Subgroup A)).surjective
       have hKH : CFSG.Open.IsKGroup ↥H :=
         hKtop.of_le le_top
       set U : Subgroup ↥H := GLAPPrimeCore 3 ↥H with hU
       have hKB : CFSG.Open.IsKGroup (↥H ⧸ U) :=
-        i145s_openKGroup_of_surjective hKH (QuotientGroup.mk' U) (QuotientGroup.mk'_surjective U)
+        Open.IsKGroup.of_surjective hKH (QuotientGroup.mk' U) (QuotientGroup.mk'_surjective U)
       have hQH3 : IsPGroup 3 (Q.subgroupOf H) :=
         hQ.comap_of_injective H.subtype H.subtype_injective
       have hQB : IsPGroup 3 ((Q.subgroupOf H).map (QuotientGroup.mk' U)) :=
@@ -95,9 +96,9 @@ theorem i145s_main (h : Lemma27Ns.Input14_5) (h18 : Lemma514CoverNs.Input18_1)
       have hbadB := ih (↥H ⧸ U) hcardB hKB (i145s_primeCore_three_quotient ↥H) _ hQB
       have hle := i145s_cop_step H Q hQ hQH hDH hbadB
       have hbal : GLAPLayer 3 (Subgroup.centralizer (Q : Set A)) ≤ GLAPLayer 3 H := by
-        have := h18 A H (isKGroup_of_openIsKGroup hKH) Q hQH hQ
+        have := h18 A H (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKH) Q hQH hQ
         rwa [inf_eq_right.2 hDH] at this
-      have hLH : ⁅GLAPLayer 3 H, GLAPPrimeCoreOf 3 H⁆ = ⊥ := h A (isKGroup_of_openIsKGroup hK) hcore x hx1
+      have hLH : ⁅GLAPLayer 3 H, GLAPPrimeCoreOf 3 H⁆ = ⊥ := h A (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hK) hcore x hx1
       have hperf := Lemma27Ns.lc_layer_perfect (G := A) (Subgroup.centralizer (Q : Set A))
       generalize GLAPLayer 3 (Subgroup.centralizer (Q : Set A)) = L at hperf hbal hle ⊢
       generalize GLAPPrimeCoreOf 3 (Subgroup.centralizer (Q : Set A)) = W at hle ⊢

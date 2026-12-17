@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Mat
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -51,10 +52,6 @@ theorem det_coe_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
   simp
   linear_combination hτ
 
-theorem det_coe_cycThree : ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  rw [coe_cycThree, det_fin_three]
-  simp
-
 @[expose] def dSL {τ : K} (hτ : τ ^ 3 = 1) : SpecialLinearGroup (Fin 3) K :=
   ⟨(diagTau hτ : Matrix (Fin 3) (Fin 3) K), det_coe_diagTau hτ⟩
 
@@ -102,7 +99,7 @@ theorem exists_scalar_of_proj_eq {x y : SpecialLinearGroup (Fin 3) K}
   have hy : SpecialLinearGroup.toGL y =
       SpecialLinearGroup.toGL x * GeneralLinearGroup.scalar (Fin 3) u := by
     rw [hu, mul_inv_cancel_left]
-  rw [hy, map_inv, scalar_mul_comm, inv_mul_cancel_left]
+  rw [hy, map_inv, glScalar_comm, inv_mul_cancel_left]
 
 theorem exists_scalar_of_conjAut_eq {A : GL (Fin 3) K} {g g' : SpecialLinearGroup (Fin 3) K}
     (h : conjAut 3 K A (proj 3 K g) = proj 3 K g') :
@@ -162,3 +159,29 @@ theorem autCent_projectiveSL {p : ℕ} [Fact p.Prime] (hK : Nat.card K = p)
     exact false_of_conj_inv_hessian hτ hτ1 hu hv
 
 end CFSG.RankThree.PartTwo.Sec17.Proof17Res7
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck159
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.Assembly.RankThreeEven (projImage projSU projSL)
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.RankThree.PartTwo.Sec17.Proof17Res7 (cSL linearModelEquiv coe_linearModelEquiv_proj toGL_cSL)
+variable {F : Type} [Field F]
+
+public theorem fieldAut_proj_cSL (σ : F ≃+* F) :
+    fieldAut 3 F σ (proj 3 F (cSL : Matrix.SpecialLinearGroup (Fin 3) F)) =
+      proj 3 F (cSL : Matrix.SpecialLinearGroup (Fin 3) F) := by
+  rw [fieldAut_proj]
+  congr 1
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [cSL, coe_cycThree]
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck159

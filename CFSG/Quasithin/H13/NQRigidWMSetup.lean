@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FFStarOffenderMoving
 public import CFSG.Quasithin.H13.NQBlockWitnessSingleton
+import CFSG.Shared.Quasithin.H13.NQSetupDefs
 
 public section
 
@@ -63,59 +64,14 @@ theorem exists_noncomm_of_isSimpleGroup {X : Type*} [Group X] [Finite X] [IsSimp
   · apply hne
     rw [← hg, ← Nat.card_zpowers, h, card_top]
 
-theorem isQuasisimple_of_simple_nonab {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : CFSG.IsQuasisimple Y := by
-  have hZ : center Y = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab ((mem_center_iff.mp (h ▸ mem_top b)) a)
-  have hperf : Group.IsPerfect Y := by
-    refine ⟨?_⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have : ⁅a, b⁆ ∈ commutator Y := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_def] at this
-      exact hab (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp this))
-    · exact h
-  let e : Y ⧸ center Y ≃* Y :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
-
-theorem ne_bot_of_isSimpleGroup {Ω : Type*} [Group Ω] {K : Subgroup Ω} (hK : IsSimpleGroup ↥K) :
-    K ≠ ⊥ := by
-  intro h
-  obtain ⟨x, y, hxy⟩ := hK.toNontrivial.exists_pair_ne
-  apply hxy
-  have hx : (x : Ω) = 1 := (eq_bot_iff_forall K).mp h (x : Ω) x.2
-  have hy : (y : Ω) = 1 := (eq_bot_iff_forall K).mp h (y : Ω) y.2
-  exact Subtype.ext (hx.trans hy.symm)
-
-theorem commutator_eq_or_eq_bot_of_simple {Ω : Type*} [Group Ω] {K A : Subgroup Ω}
-    (hK : IsSimpleGroup ↥K) (hA : A ≤ normalizer (K : Set Ω)) : ⁅K, A⁆ = K ∨ ⁅K, A⁆ = ⊥ :=
-  CFSG.Quasithin.AutOn.commutator_eq_or_eq_bot_of_simple hK hA
-
 end Simple
 
 section Vc
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem qtnqVc_isTwoReducedIn (M : Subgroup G) : IsTwoReducedIn M (qtnqVc M) := by
-  refine isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 ⟨map_subtype_le _, ?_⟩
-  have hsub : (qtnqVc M).subgroupOf M = primeReducedAggregate (↥M) 2 :=
-    comap_map_eq_self_of_injective M.subtype_injective _
-  rw [hsub]
-  exact isPrimeReduced_primeReducedAggregate 2
-
 instance qtnqVc_isMulCommutative (M : Subgroup G) : IsMulCommutative ↥(qtnqVc M) :=
-  (qtnqVc_isTwoReducedIn M).2.2.1.1
+  (NQCore.isTwoReducedIn_qtnqVc M).2.2.1.1
 
 variable {T L M : Subgroup G}
 
@@ -159,14 +115,6 @@ end AutOn
 section Offender
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_offender_of_thompson {T L Y W : Subgroup G} [IsMulCommutative ↥W]
-    (hT : IsSylowTwoOf T Y) (hTL : T ≤ normalizer (L : Set G)) (hred : IsTwoReducedIn Y W)
-    (hLW : L ≤ normalizer (W : Set G)) (hsimp : IsSimpleGroup ↥(autOn L W))
-    (hJ : L = ⁅L, thompsonJ T⁆) :
-    ∃ A : Subgroup G, IsMaxElemAbelian T A ∧
-      IsFFStarOffender (autOn Y W) (autOn A W) ∧ ⁅autOn L W, autOn A W⁆ = autOn L W :=
-  CFSG.Quasithin.AutOn.exists_isFFStarOffender_moving hT hTL hred hLW hsimp hJ
 
 end Offender
 

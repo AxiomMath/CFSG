@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecD553A
 public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.Quasithin.Background.A1bReduced
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_centralizer_of_le_abelian {A B V : Subgroup G} (hV : IsMulCommutative ↥V)
-    (hA : A ≤ V) (hB : B ≤ V) : A ≤ Subgroup.centralizer (B : Set G) := fun a ha => by
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact congrArg Subtype.val (hV.is_comm.comm (⟨b, hB hb⟩ : ↥V) ⟨a, hA ha⟩)
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -47,7 +42,7 @@ theorem le_cClos_of_abelian (hRank : RankV2Fact) (hComm : PointCommFact) (h : Hy
     exact hne (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
       (le_centralizer_of_le_abelian hVab hV₂V hAg))
   have hAel : IsElemAbelian 2 A :=
-    A1b.isElemAbelian_of_le hAg (E3.isElemAbelian_conjSubgroup hVel g)
+    RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hVel g)
   have hrank := hRank G T L I n V₂ hset hkind hV₂ A hAT hAel
   have hBA : A ⊓ Subgroup.centralizer (V₂ : Set G) ≤ A := inf_le_left
   have hmB : E3.mQuot (conjSubgroup V g) (A ⊓ Subgroup.centralizer (V₂ : Set G)) < m := by
@@ -102,7 +97,7 @@ theorem le_cClos_of_abelian (hRank : RankV2Fact) (hComm : PointCommFact) (h : Hy
     convert this using 1
     group
   have hV₁eq : V₁ = conjSubgroup V₁ (y' * g) :=
-    Subgroup.eq_of_le_of_card_ge (hV₁A.trans (hcomm.trans hVg)) (card_conjSubgroup V₁ _).le
+    Subgroup.eq_of_le_of_card_ge (hV₁A.trans (hcomm.trans hVg)) (Sec1217.card_conj1217 V₁ _).le
   have hyg : y' * g ∈ Subgroup.normalizer (V₁ : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp hV₁eq.symm
   have hVgle : conjSubgroup V g ≤ conjClosure V (Subgroup.normalizer (V₁ : Set G)) := by

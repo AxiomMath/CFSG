@@ -1,7 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovHS
-public import Certificates.Certificate23300
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.HS3850.SmallFacts
+public import Certificates.Data.SolMaxH35HS
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,16 +15,13 @@ open CFSG.ComponentClassification.GSThmB CFSG.ComponentClassification.GSThmB.Cov
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.LocalAnalysis.ComponentInitial
 
-theorem hs_h35_check : hsH35Check = true :=
-  Certificates.certificate23300
-
 theorem d_facts :
     hsDPerm 0 * hsDPerm 0 = 1 ∧ hsDPerm 0 ≠ 1 ∧ nfix (hsT2 * hsDPerm 0) = 30 := by
-  have h := hs_h35_check
+  have h := KD.HS3850.hsH35Check_true
   simp only [hsH35Check, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨hdd, hd1⟩, hf⟩ := h
   have hd : TabRep dTab (hsDPerm 0) := tabRep_hsDGens 0 (by simp [hsDGens])
-  have hk := covHS_klein_check
+  have hk := KD.HS3850.kleinCheck_true
   simp only [kleinCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at hk
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, hp2⟩, hs2⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := hk
   have ht2 : TabRep t2Tab hsT2 := tabRep_natArr hp2 hs2
@@ -143,7 +143,7 @@ theorem false_of_fixed
         calc g * hsDPerm 0 * g⁻¹ * (g * hsDPerm 0 * g⁻¹) = g * (hsDPerm 0 * hsDPerm 0) * g⁻¹ := by
               group
           _ = 1 := by rw [hdd]; group
-      rcases Cov.eq_one_or_eq_of_mem_zpowers ht2 hk with h1 | h1
+      rcases mem_zpowers_involution ht2 hk with h1 | h1
       · exfalso
         have htk : ρ t = 1 := by
           rw [← MonoidHom.mem_ker, hker]

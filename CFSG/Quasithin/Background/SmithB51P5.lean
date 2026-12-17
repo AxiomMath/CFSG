@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB51P5L2
 public import CFSG.Quasithin.Background.B5P4
 public import CFSG.Quasithin.Background.SmithB51P5L3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem alternatingNatural_of_part4b (hI : B51IrrInputs) (hV : ∀ v : V, v ^ 2 
   have hMU : L ⊔ T ≤ stabSub (commV L) := hMG.trans hGU
   have hMC : L ⊔ T ≤ stabSub (⊥ : Subgroup V) := hMG.trans hGC
   have hLeq : L = ⁅L ⊔ T, L ⊔ T⁆ := by
-    refine eq_of_autSec_eq hMU hMC hfM le_sup_left (commutator_le_self _) ?_
+    refine eq_of_autSec_eq hMU hMC hfM le_sup_left (Subgroup.commutator_le_self _) ?_
     rw [autSec_commutator hMU hMC]
     exact hLcomm
   obtain ⟨n, hn, hSn⟩ := hS

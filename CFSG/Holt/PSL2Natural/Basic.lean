@@ -3,6 +3,8 @@ module
 public import CFSG.Holt.PSL2Natural.Defs
 public import CFSG.Holt.PSL2Natural.BasicSharp
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.example_1_3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,14 +16,6 @@ open scoped LinearAlgebra.Projectivization MatrixGroups Matrix
 namespace PSL2Natural
 
 variable {F : Type*} [Field F]
-
-private theorem sl2_smul_vec (A : SL(2, F)) (x y : F) :
-    A • (![x, y] : Fin 2 → F) =
-      ![A.val 0 0 * x + A.val 0 1 * y, A.val 1 0 * x + A.val 1 1 * y] := by
-  ext i
-  fin_cases i <;>
-    simp [show A • (![x, y] : Fin 2 → F) = A.val *ᵥ ![x, y] from rfl, Matrix.mulVec,
-      dotProduct, Fin.sum_univ_two]
 
 private def pInf : ℙ F (Fin 2 → F) := Projectivization.mk F ![1, 0] (by simp)
 
@@ -128,11 +122,6 @@ theorem card_projectiveLine [Finite F] :
     Nat.card (ℙ F (Fin 2 → F)) = Nat.card F + 1 :=
   Projectivization.card_of_finrank_two F _ (Module.finrank_fin_fun F)
 
-theorem even_card [Finite F] [CharP F 2] : Even (Nat.card F) := by
-  have := Fintype.ofFinite F
-  rw [Nat.even_iff, ← Fintype.card_eq_nat_card]
-  exact FiniteField.even_card_of_char_two (ringChar.eq F 2)
-
 end PSL2Natural
 
 namespace IsNaturalPSL2
@@ -160,12 +149,12 @@ theorem card_eq_two_pow_add_one (hK : IsNaturalPSL2 K n) (hn : n ≠ 0) :
 
 theorem odd_card (hK : IsNaturalPSL2 K n) : Odd (Nat.card Δ) := by
   rw [hK.card_eq]
-  exact PSL2Natural.even_card.add_one
+  exact card_F_even.add_one
 
 theorem three_le_card (hK : IsNaturalPSL2 K n) : 3 ≤ Nat.card Δ := by
   rw [hK.card_eq]
   have := Finite.one_lt_card (α := GaloisField 2 n)
-  have := PSL2Natural.even_card (F := GaloisField 2 n)
+  have := card_F_even (F := GaloisField 2 n)
   obtain ⟨k, hk⟩ := this
   omega
 

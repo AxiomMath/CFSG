@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -14,19 +19,6 @@ namespace PGLStep
 section General
 
 variable {K : Type*} [Group K]
-
-theorem commutator_le_of_index_two {J : Subgroup K} (hJ : J.index = 2) :
-    commutator K ≤ J := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [commutatorElement_def]
-  simp only [Subgroup.mul_mem_iff_of_index_two hJ, inv_mem_iff]
-  tauto
-
-theorem le_of_commutator_eq_self {J : Subgroup K} (hJ : J.index = 2) {A : Subgroup K}
-    (hA : ⁅A, A⁆ = A) : A ≤ J := by
-  rw [← hA]
-  exact (Subgroup.commutator_mono le_top le_top).trans (commutator_le_of_index_two hJ)
 
 theorem comap_commutator_eq_self {G : Type*} [Group G] {ι : K →* G}
     (hι : Function.Injective ι) {M : Subgroup G} (hMle : M ≤ ι.range) (hM : ⁅M, M⁆ = M) :
@@ -91,25 +83,9 @@ section Prime
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem subsingleton_ringEquiv_of_card_prime {p : ℕ} [Fact p.Prime] (hK : Nat.card F = p) :
-    Subsingleton (F ≃+* F) := by
-  have hord : addOrderOf (1 : F) = p := by
-    have hdvd : addOrderOf (1 : F) ∣ p := hK ▸ addOrderOf_dvd_natCard (1 : F)
-    rcases (Nat.dvd_prime Fact.out).mp hdvd with h | h
-    · simp at h
-    · exact h
-  have htop : AddSubgroup.zmultiples (1 : F) = ⊤ := by
-    apply AddSubgroup.eq_top_of_card_eq
-    rw [Nat.card_zmultiples, hord, hK]
-  refine ⟨fun σ τ => ?_⟩
-  ext x
-  have hx : x ∈ AddSubgroup.zmultiples (1 : F) := htop ▸ AddSubgroup.mem_top x
-  obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
-  simp
-
 theorem mem_pGammaL2PGLRange_of_card_prime {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p)
     (x : PGammaL2 F) : x ∈ pGammaL2PGLRange F := by
-  have := subsingleton_ringEquiv_of_card_prime hF
+  have := Quasithin.Background.Harris.KFact2d.subsingleton_ringEquiv_of_card hF
   have h : x.right = 1 := Subsingleton.elim _ _
   refine ⟨x.left, ?_⟩
   have := SemidirectProduct.inl_left_mul_inr_right x
@@ -118,27 +94,6 @@ theorem mem_pGammaL2PGLRange_of_card_prime {p : ℕ} [Fact p.Prime] (hF : Nat.ca
 end Prime
 
 section Arithmetic
-
-theorem mod_eight_of_two_part {q : ℕ} (hq : Odd q) (h16 : ¬ 2 ^ 4 ∣ q * (q ^ 2 - 1)) :
-    q % 8 = 3 ∨ q % 8 = 5 := by
-  by_contra hcon
-  have hmod : q % 8 = 1 ∨ q % 8 = 7 := by
-    obtain ⟨k, hk⟩ := hq
-    omega
-  apply h16
-  rcases hmod with h | h
-  · obtain ⟨a, rfl⟩ : ∃ a, q = 8 * a + 1 := ⟨q / 8, by omega⟩
-    have : (8 * a + 1) ^ 2 - 1 = 16 * (4 * a ^ 2 + a) := by
-      apply Nat.sub_eq_of_eq_add
-      ring
-    rw [this]
-    exact Dvd.dvd.mul_left (Dvd.intro _ rfl) _
-  · obtain ⟨a, rfl⟩ : ∃ a, q = 8 * a + 7 := ⟨q / 8, by omega⟩
-    have : (8 * a + 7) ^ 2 - 1 = 16 * (4 * a ^ 2 + 7 * a + 3) := by
-      apply Nat.sub_eq_of_eq_add
-      ring
-    rw [this]
-    exact Dvd.dvd.mul_left (Dvd.intro _ rfl) _
 
 end Arithmetic
 
@@ -175,7 +130,7 @@ theorem card_centralizer_pgl2_involution (hF : IsOddPrimePower (Nat.card F)) {ε
       rw [← orderOf_injective _ Matrix.ProjectiveSpecialLinearGroup.toPGL_injective t, ht, hg]
     obtain ⟨m, hm, ⟨e⟩⟩ := CFSG.ABGDGroups.psl2_centralizer_involution_dihedral hF hε hε1 ht2
     have h1 : Nat.card (J₀ ⊓ C : Subgroup (PGL2 F)) = 2 * m := by
-      have hmap := CFSG.ABGDGroups.map_inf_centralizer_of_injective
+      have hmap := map_inf_centralizer_singleton
         (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F))
         Matrix.ProjectiveSpecialLinearGroup.toPGL_injective ⊤ t
       rw [ht, ← MonoidHom.range_eq_map] at hmap
@@ -276,7 +231,7 @@ theorem main_of_embedding (hF : IsOddPrimePower (Nat.card F)) {ι : K →* PGamm
       rw [hMpsl]
       exact Subgroup.commutator_eq_self
     have hLJ : L ≤ J :=
-      le_of_commutator_eq_self hJ (comap_commutator_eq_self hι hMle hMperf)
+      perfect_le_of_index_two hJ (comap_commutator_eq_self hι hMle hMperf)
     have h2 := Subgroup.index_dvd_of_le hLJ
     rw [hJ] at h2
     exact (Nat.not_even_iff_odd.mpr hLodd) (even_iff_two_dvd.mpr h2)
@@ -316,7 +271,7 @@ theorem main_of_embedding (hF : IsOddPrimePower (Nat.card F)) {ι : K →* PGamm
       ⟨_, rfl⟩
     have hcent : κ.range ⊓ Subgroup.centralizer ({κ g'} : Set K) =
         (⊤ ⊓ Subgroup.centralizer ({g'} : Set (PGL2 F))).map κ := by
-      rw [CFSG.ABGDGroups.map_inf_centralizer_of_injective κ hκinj ⊤ g',
+      rw [map_inf_centralizer_singleton κ hκinj ⊤ g',
         ← MonoidHom.range_eq_map]
     have hcardC : Nat.card (κ.range ⊓ Subgroup.centralizer ({κ g'} : Set K) : Subgroup K) =
         c := by
@@ -387,7 +342,7 @@ theorem main_of_embedding (hF : IsOddPrimePower (Nat.card F)) {ι : K →* PGamm
     have hJ₀le : (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range ≤
         J.comap κ := by
       rw [← CFSG.GorensteinWalter.pgl2_commutator_eq_psl2_range_of_card_gt_three F hF hq3]
-      exact commutator_le_of_index_two hJ''
+      exact Wreathed.BrauerWong.commutator_le_of_index_two hJ''
     have hJeq : J.comap κ =
         (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
       have h1 := Subgroup.relIndex_mul_index hJ₀le

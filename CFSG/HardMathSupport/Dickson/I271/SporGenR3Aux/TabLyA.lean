@@ -45,25 +45,12 @@ theorem tabLy_three_dvd (S : LyStd ρ x₁ x₂ x₃) :
   rwa [Subgroup.orderOf_mk, LyData.orderOf_x₁ S] at h
 
 
-theorem tabLy_centerQuot (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
-    Nonempty (↥(centralizer ({(x₁ : G)} : Set G)) ⧸
-      Subgroup.center ↥(centralizer ({(x₁ : G)} : Set G)) ≃* NativeSporadic.McL) := by
-  obtain ⟨eM⟩ := D.centQuot_mcl S.pow₁ S.rho₁
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq (D.center_centralizer S)).trans eM⟩
-
-
-theorem tabLy_quasisimple (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
-    CFSG.Open.IsQuasisimple ↥(centralizer ({(x₁ : G)} : Set G)) := by
-  obtain ⟨e⟩ := tabLy_centerQuot D S
-  have hperf := D.isPerfect_centralizer S
-  exact ⟨hperf.commutator_eq_top,
-    @MulEquiv.isSimpleGroup _ _ NativeSporadic.McL _ CFSG.Sporadic.McL.isSimpleGroup_McL e⟩
 
 theorem tabLy_core (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     GLAPPrimeCore 3 ↥(centralizer ({(x₁ : G)} : Set G)) = ⊥ :=
   glaPPrimeCore_eq_bot_of_normal_quasisimple Nat.prime_three le_rfl
     (fun _g hg _l hl => Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hl) (Subgroup.inv_mem _ hg))
-    (tabLy_quasisimple D S) (tabLy_three_dvd S) (tabLy_isPGroup_cent D S)
+    (Sporadic.LyI301.isQuasisimple_centralizer D S) (tabLy_three_dvd S) (tabLy_isPGroup_cent D S)
 
 theorem tabLy_pSimple (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     Nonempty (PSimple 3 (centralizer ({(x₁ : G)} : Set G)) ≃* NativeSporadic.McL) := by
@@ -78,7 +65,7 @@ theorem tabLy_threeA (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
   obtain ⟨eB⟩ := hBr
   refine shapeRkAt_of_normal_quasisimple Nat.prime_three le_rfl
     (fun g hg l hl => Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hl) (Subgroup.inv_mem _ hg))
-    (tabLy_quasisimple D S) (tabLy_three_dvd S) (tabLy_isPGroup_cent D S)
+    (Sporadic.LyI301.isQuasisimple_centralizer D S) (tabLy_three_dvd S) (tabLy_isPGroup_cent D S)
     (Or.inr (Or.inr ⟨.McL, List.mem_singleton_self _, ⟨eP.trans eB⟩⟩)) ?_
   intro _
   exact rkAut_of_equiv (pQuotEquivSelf _ (tabLy_core D S)).symm hRk

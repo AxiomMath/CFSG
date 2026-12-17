@@ -8,6 +8,9 @@ public import CFSG.GH74.QTGen4.Recog.G23.HLettersJ
 public import CFSG.GH74.QTGen4.Recog.G23.HLettersD
 public import CFSG.GH74.QTGen4.Recog.G23.HInv
 public import CFSG.GH74.QTGen4.Recog.G23.MSylowE
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Assembly.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -108,21 +111,6 @@ theorem lettersH_pow_four {X : Type*} [Group X] (x : X) (h12 : x ^ 12 = 1) {k : 
     rw [hoi]
     exact (pow_dvd_pow 2 h4).trans (by norm_num)
   exact orderOf_dvd_iff_pow_eq_one.mp h5
-
-theorem lettersH_pow_two_of_mem_pCore {H : Subgroup G} {g : G}
-    (hg : g ∈ CFSG.Open.pCoreOf 2 H) : ∃ k : ℕ, g ^ 2 ^ k = 1 := by
-  unfold CFSG.Open.pCoreOf at hg
-  rw [open_pCore_eq, Subgroup.mem_map] at hg
-  obtain ⟨x, hx, hxg⟩ := hg
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥H)) ⟨x, hx⟩
-  have h2 : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  refine ⟨k, ?_⟩
-  have h1 : (x : G) ^ 2 ^ k = 1 := by
-    rw [← Subgroup.coe_pow, h2, Subgroup.coe_one]
-  rw [← hxg]
-  exact h1
 
 @[expose] def lettersHConj {K : Subgroup G} {w : G} (hw : ∀ u ∈ K, w * u * w⁻¹ ∈ K) : K →* K where
   toFun u := ⟨w * u * w⁻¹, hw u u.2⟩
@@ -269,10 +257,10 @@ theorem lettersH_side {H K : Subgroup G} {w : G} (hw2 : w * w = 1)
     intro A
     rw [hαcg]
     rfl
-  rcases gap2_det_pm g.det hg0 with hd1 | hdm1
+  rcases omm_sign_eq g.det hg0 with hd1 | hdm1
   ·
     exfalso
-    obtain ⟨n, hn⟩ := lettersH_pow_two_of_mem_pCore hpin
+    obtain ⟨n, hn⟩ := HardMathSupport.Cooperstein.Proving.K1.pCoreOf_two_pow hpin
     have hψt : ψ (lettersHConj hw ⟨p, hp⟩ * ⟨p, hp⟩) = α slX * slX := by
       rw [map_mul, hαapp, hψp]
     have hcoe : ((lettersHConj hw ⟨p, hp⟩ * ⟨p, hp⟩ : ↥K) : G) = w * p * w⁻¹ * p := by

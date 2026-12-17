@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Type
 import CFSG.RankThree.PartTwo.Sec13.Item136
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -66,24 +68,6 @@ theorem inf_center_ne_bot_of_card_nine {P F : Subgroup X} (hP : Nat.card P = 27)
   have hPZ : P ≤ Z := le_inf le_rfl (hKeq ▸ hK)
   have := Subgroup.card_le_of_le hPZ
   omega
-
-theorem isQuasisimple_of_isSimpleGroup' {Q : Type*} [Group Q] (hQ : IsSimpleGroup Q)
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : IsQuasisimple Q := by
-  have hc : Subgroup.center Q = ⊥ := Sec15.center_eq_bot_of_isSimpleGroup hQ hnab
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases (inferInstance : (commutator Q).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have hmem : ⁅a, b⁆ ∈ commutator Q := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 end Order27
 
@@ -177,7 +161,7 @@ theorem exists_hj_at_point (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.It
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -188,7 +172,7 @@ theorem exists_hj_at_point (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.It
   rcases h134 G A b Lb hdata hJ d hdA hd1 ⟨_, hS⟩ K hK hJK with
     ⟨-, -, h1⟩ | ⟨-, -, -, -, -, -, h2⟩ | ⟨-, -, h3, -⟩
   · rw [h1, Set.mem_singleton_iff] at he
-    exact ⟨Lb, (lA_eq_of_zpowers_eq he) ▸ hLb, hJ⟩
+    exact ⟨Lb, (Sec13.lA_congr he) ▸ hLb, hJ⟩
   · rcases h2 with ⟨h2, -⟩ | ⟨I, -, -, -, a, -, -, h2, -, La, hLa, hJa⟩
     · rw [h2] at he
       obtain ⟨x, hx, hxe⟩ := he
@@ -237,7 +221,7 @@ theorem exists_hj_data (h131 : Item131) (hspor : SporadicModels131) (hSLC : SLTw
     exact hx ((Subgroup.mem_bot).mp (this ▸ Subgroup.mem_top x))
   have hq : IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := by
     obtain ⟨e⟩ := hJ
-    refine isQuasisimple_of_isSimpleGroup' e.isSimpleGroup ?_
+    refine Quasithin.H13.S126T2.isQuasisimple_of_simple_nc e.isSimpleGroup ?_
     obtain ⟨a, b, hab⟩ := hJnab
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have hθ := aschbacherSolvableCore_eq_pCore_two hq hc0

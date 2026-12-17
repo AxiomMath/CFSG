@@ -16,13 +16,6 @@ variable {G : Type} [Group G]
 @[expose] def sec4D₀ (T T₁ T₂ : Subgroup G) : Set G :=
   {d | d ∈ classD T ∧ d ∈ sec4R T T₁ T₂ ∧ d ∉ T}
 
-theorem conj_mem_classD {T : Subgroup G} {d : G} (hd : d ∈ classD T) (g : G) :
-    g * d * g⁻¹ ∈ classD T := by
-  obtain ⟨k, t, ht, ht1, hdk⟩ := hd
-  refine ⟨k * g⁻¹, t, ht, ht1, ?_⟩
-  rw [hdk]
-  group
-
 end Defs
 
 section Closure
@@ -79,7 +72,7 @@ theorem Sec4Hyp.normIn_left_le_closure (h : Sec4Hyp T T₁ a T₂) :
   have hlT : l ∈ T := (mem_normIn.1 hl).1
   have hcomm : ⁅y, l⁆ ∈ normIn T₁ T := h.sec3.cfg.symm.comm_mem_normIn hyT₁ hl
   have hmem : y * l * y⁻¹ ∈ sec4D₀ T T₁ T₂ := by
-    refine ⟨conj_mem_classD ⟨1, l, hlT, hl1, by group⟩ y, ?_, fun hT' => ?_⟩
+    refine ⟨classD_conj_mul ⟨1, l, hlT, hl1, by group⟩ y, ?_, fun hT' => ?_⟩
     · have e : y * l * y⁻¹ = ⁅y, l⁆ * l := by
         simp only [commutatorElement_def]
         group
@@ -118,7 +111,7 @@ theorem Sec4Hyp.mem_normalizer_sec4N (h : Sec4Hyp T T₁ a T₂) {x : G}
   refine Subgroup.closure_induction (p := fun z _ => x * z * x⁻¹ ∈
     Subgroup.closure (sec4D₀ T T₁ T₂)) ?_ ?_ ?_ ?_ hz
   · rintro d ⟨hdD, hdR, hdT⟩
-    refine Subgroup.subset_closure ⟨conj_mem_classD hdD x, ?_, fun hT' => hdT ?_⟩
+    refine Subgroup.subset_closure ⟨classD_conj_mul hdD x, ?_, fun hT' => hdT ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 hxR d).1 hdR
     · have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer _).inv_mem hxT) _).1 hT'
       simpa [mul_assoc] using this

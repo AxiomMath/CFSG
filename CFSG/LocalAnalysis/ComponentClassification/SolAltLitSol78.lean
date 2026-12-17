@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitSol78Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitStandard
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainTargetProduction
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.ComponentClassification.SolAltLit
 
 open CFSG Subgroup
 open scoped Pointwise commutatorElement
-
-theorem alternating_nonabelian {n : ℕ} (hn : 4 ≤ n) :
-    ∃ a b : alternatingGroup (Fin n), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hZ : center (alternatingGroup (Fin n)) = ⊤ :=
-    eq_top_iff.2 fun a _ => mem_center_iff.2 fun b => h b a
-  rw [alternatingGroup.center_eq_bot (by simpa using hn)] at hZ
-  have : Nontrivial (alternatingGroup (Fin n)) :=
-    alternatingGroup.nontrivial_of_three_le_card (by simp; omega)
-  exact bot_ne_top hZ
-
-theorem alternating_isPerfect {n : ℕ} (hn : 5 ≤ n) :
-    Group.IsPerfect (alternatingGroup (Fin n)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hn)
-  exact (LocalCores.isQuasisimple_of_isSimpleGroup (alternating_nonabelian (by omega))).1.1
 
 section General
 
@@ -144,13 +128,6 @@ theorem le_centralizer_of_le_centralizer {t : X} {J : Subgroup X} {n : ℕ} (hn 
   exact (Subgroup.mem_inf.1 hj').1
 
 omit [Finite X] in
-theorem le_normalizer_map_subtype {K : Subgroup X} (H : Subgroup K) [H.Normal] :
-    K ≤ normalizer ((H.map K.subtype : Subgroup X) : Set X) := by
-  have h := Subgroup.le_normalizer_map (H := H) K.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
-
-omit [Finite X] in
 theorem not_le_of_card_eq_four {E Q : Subgroup X} (hE : Nat.card E = 4)
     (hQ : Nat.Coprime 2 (Nat.card Q)) : ¬ E ≤ Q := by
   intro hEQ
@@ -263,7 +240,7 @@ theorem conjugate_eq_of_centralizes_core {y : X} {J : Subgroup X}
     rw [ho1, one_mul]
     exact hj
   have hJcM : conjugate J c ≤ M := by
-    rw [← conjugate_eq_of_mem_normalizer (hnorm hc)]
+    rw [← Quasithin.SteinbergBS.conjugate_of_mem_normalizer (hnorm hc)]
     exact Subgroup.map_mono le_sup_right
   obtain ⟨j₀, hj₀o⟩ := exists_prime_orderOf_dvd_card' 2 hJ2
   have hj₀2 : orderOf (j₀ : X) = 2 := by rw [Subgroup.orderOf_coe, hj₀o]

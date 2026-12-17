@@ -75,9 +75,9 @@ public theorem secondCase_a7_involutions_in_coset_conjugate_by_intersection
         (theorem_2_6 hmin c)
   have hVnormal : IsNormalIn V c.H := by
     rw [← hVeqH]
-    exact twoCoreOf_isNormalIn c.H
+    exact twoCoreOf_isNormalIn_local c.H
   have hyNV : y ∈ Subgroup.normalizer (V : Set G) :=
-    le_normalizer_of_isNormalIn hVnormal hyH
+    le_normalizer_of_isNormalIn_local hVnormal hyH
   have hScard : Nat.card (c.S : Subgroup G) = 8 :=
     secondCase_a7_S_card_eq_eight hmin c w d hA7 hmodel
   let PR : Subgroup R := P.subgroupOf R

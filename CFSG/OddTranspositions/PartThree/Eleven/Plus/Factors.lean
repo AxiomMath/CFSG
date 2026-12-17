@@ -5,6 +5,7 @@ public import CFSG.OddTranspositions.PartThree.Eleven.PlusFacts
 public import Certificates.Certificate1383003
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import TauCeti.GroupTheory.DerivedCentralQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,9 +30,6 @@ private theorem h_simpleA : plusFactorsSimpleA () = true :=
 private theorem h_simpleB : plusFactorsSimpleB () = true :=
   Certificates.certificate1383003.2.2.2.2.2.1
 
-private theorem h_tableOK : plusFactorsTableOK () = true :=
-  Certificates.certificate1383003.2.2.2.2.2.2.1
-
 private theorem h_memGens : plusFactorsMemGens () = true :=
   Certificates.certificate1383003.2.2.2.2.2.2.2.1
 
@@ -50,11 +48,6 @@ private theorem h_nonabelian : plusFactorsNonabelian () = true :=
 private theorem h_involutions : plusFactorsInvolutions () = true :=
   Certificates.certificate1383003.2.2.2.2.2.2.2.2.2.2.2.2
 
-private theorem plusBase_lt : ∀ p ∈ plusBase, p < 60 := by
-  intro p hp
-  simp only [plusBase, List.mem_cons, List.mem_nil_iff, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl <;> norm_num
-
 private noncomputable def DA : Subgroup (Equiv.Perm (Fin 60)) :=
   Subgroup.closure (permsA 60 plusFactorsAgens)
 
@@ -65,13 +58,13 @@ private theorem DA_spec :
     (∀ x, x ∈ DA ↔ ∃ i < (plusFactorsCA ()).pts.size, permOfArr 60 (plusFactorsCA ()).pts[i]! = x) ∧
       Nat.card DA = (plusFactorsCA ()).pts.size ∧
       ∀ i < (plusFactorsCA ()).pts.size, validA 60 (plusFactorsCA ()).pts[i]! = true := by
-  simpa only [DA] using enumOK_spec plusBase_lt h_enumA
+  simpa only [DA] using enumOK_spec CertificateChecks.KernelPlusF.keysOK h_enumA
 
 private theorem DB_spec :
     (∀ x, x ∈ DB ↔ ∃ i < (plusFactorsCB ()).pts.size, permOfArr 60 (plusFactorsCB ()).pts[i]! = x) ∧
       Nat.card DB = (plusFactorsCB ()).pts.size ∧
       ∀ i < (plusFactorsCB ()).pts.size, validA 60 (plusFactorsCB ()).pts[i]! = true := by
-  simpa only [DB] using enumOK_spec plusBase_lt h_enumB
+  simpa only [DB] using enumOK_spec CertificateChecks.KernelPlusF.keysOK h_enumB
 
 private theorem sizeA_eq : (plusFactorsCA ()).pts.size = 60 := by
   simpa only [plusFactorsSizeA, beq_iff_eq] using h_sizeA
@@ -86,11 +79,11 @@ private theorem cardDB : Nat.card DB = 60 := by
   rw [DB_spec.2.1, sizeB_eq]
 
 private theorem simpleDA : IsSimpleGroup DA :=
-  isSimpleGroup_of_conjSimpleOK plusBase_lt h_enumA (by rw [sizeA_eq]; norm_num)
+  isSimpleGroup_of_conjSimpleOK CertificateChecks.KernelPlusF.keysOK h_enumA (by rw [sizeA_eq]; norm_num)
     (by simpa only [plusFactorsSimpleA] using h_simpleA)
 
 private theorem simpleDB : IsSimpleGroup DB :=
-  isSimpleGroup_of_conjSimpleOK plusBase_lt h_enumB (by rw [sizeB_eq]; norm_num)
+  isSimpleGroup_of_conjSimpleOK CertificateChecks.KernelPlusF.keysOK h_enumB (by rw [sizeB_eq]; norm_num)
     (by simpa only [plusFactorsSimpleB] using h_simpleB)
 
 private theorem Agens_valid {k : ℕ} (hk : k < plusFactorsAgens.size) :
@@ -98,9 +91,6 @@ private theorem Agens_valid {k : ℕ} (hk : k < plusFactorsAgens.size) :
 
 private theorem Bgens_valid {k : ℕ} (hk : k < plusFactorsBgens.size) :
     validA 60 plusFactorsBgens[k]! = true := enumOK_gens_valid h_enumB hk
-
-private theorem table_valid {i : ℕ} (hi : i < 60) : validA 60 plusTable[i]! = true :=
-  allLt_spec (by simpa only [plusFactorsTableOK] using h_tableOK) hi
 
 private theorem memGens_A :
     allLt plusFactorsAgens.size (fun k =>
@@ -183,25 +173,9 @@ private theorem commGens_commute (k : ℕ) (hk : k < plusFactorsAgens.size) (l :
     eq_of_eqA (rep_commutatorA (Agens_valid hk) (Bgens_valid hl)) rep_idA heq
   exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
-private theorem commute_closure {G : Type*} [Group G] {S T : Set G}
-    (h : ∀ s ∈ S, ∀ t ∈ T, Commute s t) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure T, Commute a b := by
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem s hs =>
-    intro b hb
-    induction hb using Subgroup.closure_induction with
-    | mem t ht => exact h s hs t ht
-    | one => exact Commute.one_right s
-    | mul x y _ _ ihx ihy => exact ihx.mul_right ihy
-    | inv x _ ihx => exact ihx.inv_right
-  | one => intro b _; exact Commute.one_left b
-  | mul x y _ _ ihx ihy => intro b hb; exact (ihx b hb).mul_left (ihy b hb)
-  | inv x _ ihx => intro b hb; exact (ihx b hb).inv_left
-
 private theorem DA_commute_DB : ∀ a ∈ DA, ∀ b ∈ DB, Commute a b := by
   rw [DA, DB]
-  refine commute_closure ?_
+  refine outer_commute_closure ?_
   intro s hs t ht
   obtain ⟨k, hk, rfl⟩ := hs
   obtain ⟨l, hl, rfl⟩ := ht
@@ -349,13 +323,13 @@ private theorem Agens_conj_mem_DB (i : ℕ) (hi : i < 60) (k : ℕ)
   have hall := allLt_spec conjGens_check hi
   simp only [Bool.and_eq_true] at hall
   have hany := allLt_spec hall.1 hk
-  have hrep := rep_conjA (table_valid hi) (rep_of_validA (Agens_valid hk))
+  have hrep := rep_conjA (s11p1_valid hi) (rep_of_validA (Agens_valid hk))
   have hval : conjG i (permOfArr 60 plusFactorsAgens[k]!) =
       permOfArr 60 plusTable[i]! * permOfArr 60 plusFactorsAgens[k]! *
         (permOfArr 60 plusTable[i]!)⁻¹ := by
     simp only [conjG, MulAut.conj_apply]
   rw [hval]
-  exact enumOK_mem_of_any plusBase_lt h_enumB hrep hany
+  exact enumOK_mem_of_any CertificateChecks.KernelPlusF.keysOK h_enumB hrep hany
 
 private theorem DA_map_conjG_le_DB (i : ℕ) (hi : i < 60) :
     DA.map (conjG i).toMonoidHom ≤ DB := by
@@ -469,7 +443,7 @@ private theorem involutions_spec : ∀ x : plusPerm, orderOf x = 2 →
       obtain ⟨r, hr, he⟩ := mem_rowMem hrow
       refine ⟨⟨r, hr⟩, ?_⟩
       have hv : permOfArr 60 plusTable[r]! = (x : Equiv.Perm (Fin 60)) :=
-        (eq_of_eqA (rep_of_validA (table_valid hr)) (rep_of_validA hpv) he).trans hpx
+        (eq_of_eqA (rep_of_validA (s11p1_valid hr)) (rep_of_validA hpv) he).trans hpx
       simpa only [plusRefl] using hv.symm
     · rcases hcases with hprod | hcases
       · right; left
@@ -495,8 +469,8 @@ private theorem involutions_spec : ∀ x : plusPerm, orderOf x = 2 →
           apply Subtype.ext
           show (x : Equiv.Perm (Fin 60)) =
             plusRefl (⟨r, hr⟩ : Fin 60) * plusRefl (⟨s, hs⟩ : Fin 60)
-          exact ((eq_of_eqA (rep_compA (rep_of_validA (table_valid hr))
-            (rep_of_validA (table_valid hs))) (rep_of_validA hpv) he).trans hpx).symm
+          exact ((eq_of_eqA (rep_compA (rep_of_validA (s11p1_valid hr))
+            (rep_of_validA (s11p1_valid hs))) (rep_of_validA hpv) he).trans hpx).symm
         exact ⟨av, hav, bv, hbv, hne, hcab, hxab⟩
       · rcases hcases with hA | hB
         · right; right; left

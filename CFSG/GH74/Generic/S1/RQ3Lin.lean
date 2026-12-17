@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.RQ3Odd
 public import CFSG.GH74.Generic.S1.SymBlocksLin
 public import CFSG.GH74.Generic.Front.DataLin
+import CFSG.Init.Core
 
 public section
 
@@ -63,8 +64,8 @@ theorem odd_le_blkLin [Finite F] (hF : Nat.card F = 3) (a b c d : Fin 4) (hab : 
     (hP : ∀ g ∈ P, (g : GL (Fin 4) F) * reflDiag F c = reflDiag F c * (g : GL (Fin 4) F) ∧
       (g : GL (Fin 4) F) * reflDiag F d = reflDiag F d * (g : GL (Fin 4) F))
     (hodd : OddGenerated P) : P ≤ blkLin a b := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF]; exact ⟨1, rfl⟩)
-  have hall := fin4_cases a b c d hab hac had hbc hbd hcd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF]; exact ⟨1, rfl⟩)
+  have hall := fin_four_cover a b c d hab hac had hbc hbd hcd
   have hdiag : ∀ g ∈ P, IsDiagAt c d ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
     intro g hg
     obtain ⟨h1, h3⟩ := hP g hg
@@ -133,7 +134,7 @@ theorem linBlockOps3_blk [Finite F] (hF : Nat.card F = 3) (a b : Fin 4) :
 theorem lin_blk_center3 [Finite F] (hF : Nat.card F = 3) :
     ∃ z ∈ (linBlockOps3 hF).blk 0 1, orderOf z = 2 ∧
       ∀ g ∈ (linBlockOps3 hF).blk 0 1, g * z = z * g := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF]; exact ⟨1, rfl⟩)
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF]; exact ⟨1, rfl⟩)
   let zS : ↥(StatedSL 4 F) :=
     ⟨⟨zDiag F, zDiag F, zDiag_mul_self, zDiag_mul_self⟩, by
       rw [statedSL_eq_detOne, mem_detOne]

@@ -13,6 +13,7 @@ import all CFSG.Timmesfeld.Orders.Distinct
 import CFSG.RankThree.GF2n.Stroth80.Sec3Zsig
 import CFSG.LinearAlgebra.CoprimeActions.InvolutionDimensionBounds
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

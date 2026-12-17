@@ -80,17 +80,6 @@ order `p` whose centralizer splits with a cyclic complement. -/
 
 end
 
-public theorem CFSG.generatorRank_le_natCard_local
-    (G : Type*) [Group G] [Finite G] :
-    generatorRank G ≤ Nat.card G := by
-  let : Fintype G := Fintype.ofFinite G
-  obtain ⟨S, hS_card, _hS_top⟩ := Group.rank_spec G
-  calc
-    generatorRank G = Group.rank G := generatorRank_eq_group_rank G
-    _ = S.card := by rw [← hS_card]
-    _ ≤ Fintype.card G := by simpa using Finset.card_le_univ S
-    _ = Nat.card G := by simp [Nat.card_eq_fintype_card]
-
 public theorem CFSG.generatorRank_le_groupRank_of_commutative_pgroup
     {p : ℕ} [Fact p.Prime]
     (G : Type*) [Group G] [Finite G] [IsMulCommutative G] [Fact (IsPGroup p G)] :

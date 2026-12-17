@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK6J
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -41,7 +44,7 @@ theorem r2Line_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : 
   have hU₁ := eq_U1_of_isFlagW hsq hf hg (by rw [hK]; exact hF₁)
   have hU₂ := eq_U2_of_isFlagW hsq hf hg (by rw [hK]; exact hF₂)
   have hlf := KGNat.factLineSL3_holds K n hn hK _ hsq _ _ π hπ
-    (fun h hh z hz => SecA.autOn_fixes_cV h hh z hz) _ hP _ hF₂
+    (fun h hh z hz => K7.fix_of_autOn h hh z hz) _ hP _ hF₂
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun a ha => K7.r2_le_normalizer hfl (hAR ha)
   choose b c hbc using fun a : ↥A => exists_rad2_of_mem_r2 hfl hK hf hU₂ (hAR a.2)
   obtain ⟨x, hx⟩ : ∃ x : ↥V → (Fin 3 → K), ∀ w, x w =
@@ -145,13 +148,13 @@ theorem r2Line_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : 
     rcases h₀ with h' | h'
     · exact h' (by simpa using congrFun h 0)
     · exact h' (by simpa using congrFun h 1)
-  obtain ⟨B₂, hB₂⟩ := Ch10.SecC.C10KH.exists_sl2_mulVec_eq_single hu
+  obtain ⟨B₂, hB₂⟩ := exists_sl_mulVec_one_zero_eq hu
   have hMe : (blockSL B₂ : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = ![b a₀, c a₀, 0] := by
     have e0 := congrFun hB₂ 0
     have e1 := congrFun hB₂ 1
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at e0 e1
     rw [blockSL_mulVec]
-    refine KGNat.vec3_eq ?_ ?_ (by simp) <;> simp [e0, e1]
+    refine vec3_ext ?_ ?_ (by simp) <;> simp [e0, e1]
   have hmem : ((rho3 π (g * blockSL B₂ * g⁻¹) : ↥(autOn L V)) : MulAut ↥V) ∈
       autOn (LOf L V₂) V := by
     rw [SecA.autOn_lOf hfl.le_normalizer hfl.le₂, hU₂]

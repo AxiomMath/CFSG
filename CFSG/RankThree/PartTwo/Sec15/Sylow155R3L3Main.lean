@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.CoverSLThree46
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L3Abs
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L3Inner
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L3Outer
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models_2
 
 public section
 

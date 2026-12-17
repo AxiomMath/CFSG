@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartnerS
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_conj_e6FixedToF4_highRoot_eq_yRep_t [CharP k 2]
     rw [mul_smul, hw₁, ← hw₂, inv_smul_smul]
   set n' := canonicalRep (coxeterSystem .F4) k (w₂⁻¹ * w₁) with hn'
   have hW : n' * pinnedX Tag.F4 k (Pi.single 1 1) 1 * n'⁻¹ = pinnedX Tag.F4 k root0122 1 := by
-    rw [hn', canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single .F4 _) 1, hw]
+    rw [hn', StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single .F4 _) 1, hw]
   refine ⟨n' * e6FixedToF4 k ⟨_, hn⟩, mul_mem (canonicalRep_mem_adjointGroup _ k _)
     (e6FixedToF4_mem_adjointGroup h2 _), ?_⟩
   calc n' * e6FixedToF4 k ⟨_, hn⟩ * e6FixedToF4 k ⟨_, ht⟩ * (n' * e6FixedToF4 k ⟨_, hn⟩)⁻¹ =
@@ -120,7 +122,7 @@ theorem commutator_centralizer_of_coe_eq {k : Type} [Field k] [Finite k] [CharP 
 theorem xiFixPerfectE6Input_holds : XiFixPerfectE6Input := by
   intro f K' _ _ hf hK' η hη hx
   have hf1 : 1 ≤ f := by omega
-  have := charP_two_of_natCard_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   have hM' : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
     rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
   obtain ⟨ι⟩ := E6GraphFullCoset.nonempty_ringHom_of_card hf1 hK' hM'
@@ -140,8 +142,8 @@ theorem xiFixPerfectTwistedE6Input_holds : XiFixPerfectTwistedE6Input := by
   intro f K₂ _ _ σ hf hK₂ hσ η hη hx
   have hf1 : 1 ≤ f := by omega
   have hk : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  have := charP_two_of_natCard_eq_two_pow hk
-  have : Finite (GaloisField 2 f) := finite_of_natCard_eq_two_pow hk
+  have := charTwo_of_natCard_eq_two_pow hk
+  have : Finite (GaloisField 2 f) := finite_of_card_eq_two_pow hk
   obtain ⟨ι⟩ := E6GraphFullCoset.nonempty_ringHom_of_card hf1 hk hK₂
   let _ : Algebra (GaloisField 2 f) K₂ := ι.toAlgebra
   obtain ⟨ht, -, -, -, -, ⟨eJ, -, heJ, hsec⟩⟩ :=

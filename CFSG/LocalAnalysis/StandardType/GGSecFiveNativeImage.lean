@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 import CFSG.LocalAnalysis.StandardType.GGSecFiveNativeImageLin
 import CFSG.LocalAnalysis.StandardType.GGSecFiveReflMaxBasic
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBarBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.MeasureTheory.MeasurableSpace.Constructions
 
 public section
 
@@ -177,34 +179,6 @@ private theorem lin_sub_smul_mem_span {p n : ℕ} [Fact p.Prime] {G : Type} [Gro
     rw [ofMul_mul, ofMul_inv, sub_eq_add_neg]
   rw [hsub]
   exact bCoordIota_mem_span_of_mem_zpowers hx eta (hca b)
-
-private theorem mem_zpowers_of_supported {p n : ℕ} (hp : p.Prime)
-    {u w : Fin n → Multiplicative (ZMod p)} (i0 : Fin n)
-    (hu : ∀ i, i ≠ i0 → u i = 1) (hw : ∀ i, i ≠ i0 → w i = 1)
-    (hui : u i0 ≠ 1) : w ∈ Subgroup.zpowers u := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hA : (u i0).toAdd ≠ 0 := fun h => hui (toAdd_eq_zero.mp h)
-  obtain ⟨c, hc⟩ : ∃ c : ℕ, (u i0) ^ c = w i0 := by
-    refine ⟨(((w i0).toAdd / (u i0).toAdd).val), ?_⟩
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
-    exact div_mul_cancel₀ (w i0).toAdd hA
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨(c : ℤ), ?_⟩
-  rw [zpow_natCast]
-  funext i
-  rw [Pi.pow_apply]
-  by_cases hi : i = i0
-  · subst hi; exact hc
-  · rw [hu i hi, hw i hi, one_pow]
-
-private theorem eta_ne_one_of_ne_one {p n : ℕ} {G : Type} [Group G] {Bs : Subgroup G}
-    {x : G} (hx : x ∈ Bs) {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))}
-    (hx1 : x ≠ 1) : eta ⟨x, hx⟩ ≠ 1 := by
-  intro h
-  apply hx1
-  have h' : (⟨x, hx⟩ : ↥Bs) = 1 := eta.injective (by simpa using h)
-  simpa using congrArg Subtype.val h'
 
 private theorem pow_eq_self_of_natCast_eq_one {M : Type*} [Group M] {p c : ℕ} (hp : p.Prime)
     {g : M} (hg : g ^ p = 1) (hc : (c : ZMod p) = 1) : g ^ c = g := by
@@ -549,7 +523,7 @@ private theorem natCast_eq_one_or_neg_one_of_bCoordinateBlock
     apply eta.injective
     simpa [MulAut.congr_apply] using ha_fix
   obtain ⟨t, ht, _, hw⟩ := bCoord_eq_smul_basis_of_axis hx hxi0
-    (eta_ne_one_of_ne_one (eta := eta) hx hx1)
+    (CFSG.eta_ne_one_of_ne_one (eta := eta) hx hx1)
   obtain ⟨σ, ε, hε, hσ_i0, hσ_coord⟩ :=
     signed_form_of_mem_bCoordinateBlock hx haB hfix_a_x ht hw
   exact eq_one_or_eq_neg_one_of_linRefl_sub_smul_signedPerm (p := p) (n := n) hn (i0 := i0)
@@ -577,7 +551,7 @@ theorem GGSecFiveRouteCfg.mem_of_native_of_mem_bCoordinateBlock
     apply eta.injective
     simpa [MulAut.congr_apply] using ha_fix
   obtain ⟨_, _, hui, _⟩ := bCoord_eq_smul_basis_of_axis hx hxi0
-    (eta_ne_one_of_ne_one (eta := eta) hx hx1)
+    (CFSG.eta_ne_one_of_ne_one (eta := eta) hx hx1)
   have hc_pm := natCast_eq_one_or_neg_one_of_bCoordinateBlock hR hn hx hxi0 hrefl haB hca
   rcases hc_pm with hc1 | hcneg
   · have hpow : ∀ g : ↥Bs, g ^ c = g := fun g =>
@@ -644,7 +618,7 @@ theorem GGSecFiveRouteCfg.mem_ggAutomizer_of_native_aPermutationFull
   have hfixA := fix_eta_x_of_map_eq hx hR hLA
   have hxconst : ∀ a b, eta ⟨x, hx⟩ a = eta ⟨x, hx⟩ b :=
     (forall_aPermutationFull_fix_iff (eta ⟨x, hx⟩)).mp hfixA
-  have heta_ne_one := eta_ne_one_of_ne_one (eta := eta) hx hx1
+  have heta_ne_one := CFSG.eta_ne_one_of_ne_one (eta := eta) hx hx1
   let i0 : Fin n := ⟨0, by omega⟩
   obtain ⟨t, ht, hw⟩ := aCoord_eq_smul_one i0 hx hxconst heta_ne_one
   have hfix_a_x := ggRM_AL_fixes_x (ggSecFiveRouteCfg'_of_routeCfg hR) hx a ha
@@ -695,7 +669,7 @@ theorem GGSecFiveRouteCfg.exists_perm_of_native_aPermutationFull [Fact p.Prime]
   have hxconst : ∀ a b, eta ⟨x, hx⟩ a = eta ⟨x, hx⟩ b :=
     (forall_aPermutationFull_fix_iff (eta ⟨x, hx⟩)).mp (fix_eta_x_of_map_eq hx hR hLA)
   obtain ⟨t, ht, hw⟩ := aCoord_eq_smul_one ⟨0, Nat.succ_pos m⟩ hx hxconst
-    (eta_ne_one_of_ne_one (eta := eta) hx hx1)
+    (CFSG.eta_ne_one_of_ne_one (eta := eta) hx hx1)
   obtain ⟨σ, -, -, hσ⟩ := signed_form_of_mem_aPermutationFull hLA hx ha
     (ggRM_AL_fixes_x (ggSecFiveRouteCfg'_of_routeCfg hR) hx a ha) ht hw
   refine ⟨σ, fun i => ?_⟩

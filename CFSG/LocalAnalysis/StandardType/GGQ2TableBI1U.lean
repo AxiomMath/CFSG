@@ -51,7 +51,7 @@ theorem ggU_recipe_frameW {l n p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) (
           GGTorusTBGroup p r R I L' ψ A → Nat.card ↥A = p ^ l := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have := (TableBU.unitaryFieldData_of_card hK hn).charP
   have hdq : (l + 1, 2 ^ n) ≠ (3, 2) := by
     rintro h

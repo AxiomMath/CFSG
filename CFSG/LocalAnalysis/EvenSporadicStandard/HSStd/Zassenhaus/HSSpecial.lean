@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.SylowTran
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SylowConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -102,29 +103,6 @@ theorem zas_std_Q :
 
 section Transport
 
-theorem centralizer_map_equiv {M N : Type*} [Group M] [Group N] (σ : M ≃* N) (T : Subgroup M)
-    (z : M) (h : centralizer (T : Set M) = zpowers z) :
-    centralizer ((T.map σ.toMonoidHom : Subgroup N) : Set N) = zpowers (σ z) := by
-  ext x
-  obtain ⟨y, rfl⟩ := σ.surjective x
-  rw [mem_centralizer_iff]
-  have h1 : (∀ h' ∈ (T.map σ.toMonoidHom : Subgroup N), h' * σ y = σ y * h') ↔
-      y ∈ centralizer (T : Set M) := by
-    rw [mem_centralizer_iff]
-    constructor
-    · intro hh t ht
-      have := hh (σ t) ⟨t, ht, rfl⟩
-      exact σ.injective (by simpa using this)
-    · rintro hh _ ⟨t, ht, rfl⟩
-      simpa using congrArg σ (hh t ht)
-  have h2 : σ y ∈ zpowers (σ z) ↔ y ∈ zpowers z := by
-    rw [mem_zpowers_iff, mem_zpowers_iff]
-    refine exists_congr fun k => ?_
-    rw [← map_zpow]
-    exact σ.injective.eq_iff
-  rw [h2, ← h]
-  exact h1
-
 @[expose] def AdmZ {M : Type*} [Group M] (z : M) (F : Subgroup M) : Prop :=
   IsElemAbelian 2 F ∧ Nat.card F = 16 ∧ z ∈ F ∧ ∀ e ∈ F, e ≠ 1 → ∃ a : M, a * z * a⁻¹ = e
 
@@ -181,7 +159,7 @@ theorem exists_equiv_std (hstd : HSStdQ T₀ z₀) {M : Type*} [Group M] (σ : M
   have hcentQ : centralizer (((T.map σ.toMonoidHom : Subgroup ↥hs100P) ⊓ ⊤ : Subgroup ↥hs100P) :
       Set ↥hs100P) ⊓ ⊤ = zpowers (σ z) := by
     simp only [inf_top_eq]
-    exact centralizer_map_equiv σ T z hcent
+    exact innerCentralizer_map_equiv σ T z hcent
   obtain ⟨g, hg1, hg2⟩ := exists_conj_of_one_sylow (⊤ : Subgroup ↥hs100P) T₀ hstd.pgroup
     hstd.index z₀ (mem_top _) hstd.ne_one (fun x hx => hstd.comm x hx.1)
     (T.map σ.toMonoidHom) hSw hSwi (σ z) hzw2 hcentQ

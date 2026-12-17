@@ -32,36 +32,7 @@ theorem mem_pCoreOf_of_odd_quotient1515c {K : Subgroup G}
     Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
   have h4 : z = 1 := orderOf_eq_one_iff.mp h3
   have h6 : (⟨x, hx⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq_one_iff _).mp h4
-  exact (C2Six.mem_pCore_two_iff (L := K) (y := ⟨x, hx⟩)).mp h6
-
-omit [Finite G] in
-theorem exists_pow_mem_of_mem_sup1515c {K Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hN : Q ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ Q) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ K := by
-  have hxset : x ∈ ((K ⊔ Q : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hN] at hxset
-  obtain ⟨y, hy, r, hr, rfl⟩ := hxset
-  obtain ⟨k, hk⟩ := hQ ⟨r, hr⟩
-  refine ⟨k, ?_⟩
-  set X : Subgroup G := K ⊔ Q with hX
-  have hKX : K ≤ X := le_sup_left
-  have hQX : Q ≤ X := le_sup_right
-  have hXN : X ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hN
-  have : (K.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXN
-  have hyX : y ∈ X := hKX hy
-  have hrX : r ∈ X := hQX hr
-  have hrk : (⟨r, hrX⟩ : ↥X) ^ 2 ^ k = 1 := by
-    apply Subtype.ext
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : (QuotientGroup.mk (⟨y, hyX⟩ : ↥X) : ↥X ⧸ K.subgroupOf X) = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr hy
-  have h2 : (⟨y * r, X.mul_mem hyX hrX⟩ : ↥X) ^ 2 ^ k ∈ K.subgroupOf X := by
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
-    have : (⟨y * r, X.mul_mem hyX hrX⟩ : ↥X) = ⟨y, hyX⟩ * ⟨r, hrX⟩ := rfl
-    rw [this, QuotientGroup.mk_mul, h1, one_mul, ← QuotientGroup.mk_pow, hrk, QuotientGroup.mk_one]
-  have h3 := Subgroup.mem_subgroupOf.mp h2
-  simpa using h3
+  exact (H13.KGFFZ.mem_pCore_iff' (I := K) (k := ⟨x, hx⟩)).mp h6
 
 theorem isSylowTwoOf_sup_of_odd_quotient1515c {K Q : Subgroup G} (hQ : IsPGroup 2 Q)
     (hN : Q ≤ Subgroup.normalizer (K : Set G))
@@ -103,7 +74,7 @@ theorem isSolvable_sup_of_odd_quotient1515c {K Q : Subgroup G} (hQ : IsPGroup 2 
   have : Group.IsSolvable ↥K := isSolvable_of_odd_quotient1515c hK
   have : Group.IsNilpotent ↥Q := hQ.isNilpotent
   have : Group.IsSolvable ↥Q := inferInstance
-  exact A3.isSolvable_sup_of_le_normalizer hN
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hN
 
 end OddQuotient
 

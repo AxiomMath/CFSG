@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.LinearAlgebra.Matrix.CharP
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -157,17 +158,10 @@ theorem eq_scalar_of_comm_unip (h3 : (3 : F) ≠ 0) {G : Matrix (Fin 3) (Fin 3) 
     ext i j
     fin_cases i <;> fin_cases j <;> simp [g01, g10, g20, g21, g11, g22, g02, g12]
 
-theorem sl2_mul_self (B : Matrix (Fin 2) (Fin 2) F) (hB : B.det = 1) :
-    B * B = B.trace • B - 1 := by
-  rw [Matrix.det_fin_two] at hB
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;> grind
-
 theorem pow_char_eq_one_of_trace {p : ℕ} [hp : Fact p.Prime] [CharP F p]
     (B : Matrix (Fin 2) (Fin 2) F) (hB : B.det = 1) (ht : B.trace = 2) : B ^ p = 1 := by
   have hN : (B - 1) * (B - 1) = 0 := by
-    have h := sl2_mul_self B hB
+    have h := sq_eq B hB
     rw [ht] at h
     rw [sub_mul, mul_sub, mul_sub, h, mul_one, one_mul, one_mul]
     rw [two_smul]
@@ -182,7 +176,7 @@ theorem pow_char_eq_one_of_trace {p : ℕ} [hp : Fact p.Prime] [CharP F p]
 
 theorem pow_three_eq_one_of_trace (B : Matrix (Fin 2) (Fin 2) F) (hB : B.det = 1)
     (ht : B.trace = -1) : B ^ 3 = 1 := by
-  have h := sl2_mul_self B hB
+  have h := sq_eq B hB
   rw [ht, neg_one_smul] at h
   calc B ^ 3 = B * (B * B) := by rw [pow_three]
     _ = 1 := by

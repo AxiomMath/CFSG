@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphTwisted
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,8 +82,8 @@ theorem commute_twLevi_zero_three (hθ : ∀ c, θ (θ c) = c) :
   dsimp only [twLevi]
   rw [CFSG.LieType.CurtisTits.levi_singleton, CFSG.LieType.CurtisTits.levi_singleton,
     CFSG.LieType.CurtisTits.rankOne, CFSG.LieType.CurtisTits.rankOne]
-  refine forall_commute_sup_left (forall_commute_sup_right ?_ ?_)
-    (forall_commute_sup_right ?_ ?_)
+  refine forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_twistedRootGroup_zero_three hθ (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_twistedRootGroup_zero_three hθ (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_twistedRootGroup_zero_three hθ (Or.inr rfl) (Or.inl rfl) hx hy
@@ -273,9 +275,9 @@ theorem iSup_range_twGraphFamily
       · rw [twGraphFamily_of_mem_of_mem h0 h3]
         exact range_twGraphPairLift hθ ΦX ΦY hc ⟨_, rfl⟩
       · rw [twGraphFamily_of_three_not_mem h0 h3]
-        exact mem_sup_right ⟨_, rfl⟩
+        exact Subgroup.mem_sup_right ⟨_, rfl⟩
     · rw [twGraphFamily_of_zero_not_mem h0]
-      exact mem_sup_left ⟨_, rfl⟩
+      exact Subgroup.mem_sup_left ⟨_, rfl⟩
   · refine sup_le ?_ ?_
     · refine range_le_of_forall_twLevi_singleton ΦX fun i hi x => ?_
       have hi0 := zero_not_mem_singleton_of_ne_F4 (ne_zero_of_mem_nodes_X hi)

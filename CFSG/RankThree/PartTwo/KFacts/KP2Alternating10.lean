@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -276,7 +279,7 @@ theorem imgTable_surj : ∀ a b c : Fin 6, a.val / 2 ≠ b.val / 2 → a.val / 2
 theorem axisElt_mem : ∀ a : Fin 6, ∃ i j k : Fin 3, axisElt a = eTwentySevenF i j k := by
   decide +kernel
 
-theorem axisElt_of_support_card : ∀ i j k : Fin 3, (eTwentySevenF i j k).support.card = 3 →
+theorem axisElt_of_support_card : ∀ i j k : Fin 3, (eTwentySevenF i j k).supportFinset.card = 3 →
     ∃ a : Fin 6, eTwentySevenF i j k = axisElt a := by
   decide +kernel
 
@@ -287,7 +290,7 @@ theorem axisElt_same_axis : ∀ a b : Fin 6, a.val / 2 = b.val / 2 →
 theorem axisGen_ne : ∀ a b : Fin 3, a ≠ b → axisGen b ≠ axisGen a ∧ axisGen b ≠ (axisGen a)⁻¹ := by
   decide +kernel
 
-theorem axisGen_support_card : ∀ a : Fin 3, (axisGen a).support.card = 3 := by
+theorem axisGen_support_card : ∀ a : Fin 3, (axisGen a).supportFinset.card = 3 := by
   decide +kernel
 
 theorem axisGen_mem (a : Fin 3) : axisGen a ∈ eTwentySeven := by
@@ -347,7 +350,7 @@ theorem exists_axisElt_of_mem_normTen {g : Perm (Fin 10)} (hg : g ∈ normTen) (
     ∃ b : Fin 6, g * axisGen a * g⁻¹ = axisElt b := by
   obtain ⟨i, j, k, hijk⟩ := (mem_normalizer_iff.1 hg (axisGen a)).1 (axisGen_mem a)
   obtain ⟨b, hb⟩ := axisElt_of_support_card i j k (by
-    rw [← hijk, Perm.card_support_conj]
+    rw [← hijk, Perm.card_supportFinset_conj]
     exact axisGen_support_card a)
   exact ⟨b, hijk.trans hb⟩
 
@@ -524,20 +527,6 @@ theorem embedSeven_vOneF (m : Fin 4) : embedSeven (vOneF m) = kTwoF m := by
 
 theorem embedSeven_vTwoF (m : Fin 4) : embedSeven (vTwoF m) = kOneF m := by
   fin_cases m <;> exact embedSeven_eq_of _ _ (by decide +kernel) (by decide +kernel)
-
-theorem le_normalizer_of_conj {G : Type*} [Group G] {A K : Subgroup G}
-    (h : ∀ b ∈ A, ∀ y ∈ K, b * y * b⁻¹ ∈ K) : A ≤ normalizer (K : Set G) := by
-  intro b hb
-  refine mem_normalizer_iff.2 fun y => ⟨h b hb y, fun hy => ?_⟩
-  have := h b⁻¹ (inv_mem hb) _ hy
-  rwa [show b⁻¹ * (b * y * b⁻¹) * b⁻¹⁻¹ = y by group] at this
-
-theorem eq_one_of_pow_three {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
-    (h3 : ¬ 3 ∣ Nat.card Q) {y : G} (hy : y ∈ Q) (h : y ^ 3 = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_three).1 h1 with h1 | h1
-  · exact orderOf_eq_one_iff.1 h1
-  · exact absurd (h1 ▸ Subgroup.orderOf_dvd_natCard Q hy) h3
 
 theorem dThree_pow_three : dThree ^ 3 = 1 := by
   decide +kernel
@@ -896,7 +885,7 @@ theorem le_of_cent_le {Q W : Subgroup (Perm (Fin 10))} (h3 : ¬ 3 ∣ Nat.card Q
   set R := Q ⊓ centralizer ({eTwentySevenF i j 0} : Set (Perm (Fin 10))) with hR
   have hR3 : ¬ 3 ∣ Nat.card R := fun h => h3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hRn : planeTwo ≤ normalizer (R : Set (Perm (Fin 10))) := by
-    refine le_normalizer_of_conj fun b hb y hy => mem_inf.2 ⟨?_, ?_⟩
+    refine le_normalizer_of_forall_conj fun b hb y hy => mem_inf.2 ⟨?_, ?_⟩
     · exact (mem_normalizer_iff.1 (hE (planeTwo_le hb)) y).1 (mem_inf.1 hy).1
     · obtain ⟨k, l, rfl⟩ := hb
       have hb' : Commute (eTwentySevenF 0 k l) (eTwentySevenF i j 0) :=
@@ -918,7 +907,7 @@ theorem le_of_cent_le {Q W : Subgroup (Perm (Fin 10))} (h3 : ¬ 3 ∣ Nat.card Q
     exact h3' (mem_inf.2 ⟨hyQ, mem_centralizer_of_pow (axis_pow l hl).2.2 hyb⟩)
   obtain ⟨a, b', c, hyE⟩ := mem_eTwentySeven_of_commute_diagFree hi hj hk hl
     (mem_centralizer_singleton_iff.1 (mem_inf.1 hyR).2) hyb
-  have hy1 : y = 1 := eq_one_of_pow_three h3 hyQ (by rw [hyE]; exact eTwentySevenF_pow_three a b' c)
+  have hy1 : y = 1 := eq_one_of_pow_three_of_not_dvd h3 hyQ (by rw [hyE]; exact eTwentySevenF_pow_three a b' c)
   rw [hy1]
   exact one_mem W
 
@@ -1024,7 +1013,7 @@ theorem eTwentySeven_le_normalizer_k :
     eTwentySeven ≤ normalizer (kOne : Set (Perm (Fin 10))) ∧
     eTwentySeven ≤ normalizer (kTwo : Set (Perm (Fin 10))) ∧
     eTwentySeven ≤ normalizer (kThree : Set (Perm (Fin 10))) := by
-  refine ⟨le_normalizer_of_conj ?_, le_normalizer_of_conj ?_, le_normalizer_of_conj ?_⟩ <;>
+  refine ⟨le_normalizer_of_forall_conj ?_, le_normalizer_of_forall_conj ?_, le_normalizer_of_forall_conj ?_⟩ <;>
   · rintro _ ⟨i, j, k, rfl⟩ _ ⟨m, rfl⟩
     first
     | exact (kF_conj i j k m).1
@@ -1105,10 +1094,6 @@ theorem exists_embedFour {τ : Perm (Fin 10)} (h : ∀ p : Fin 10, p.val < 6 →
   show (τ (finFourEquiv y)).val = (τ (finFourEquiv y)).val - 6 + 6
   omega
 
-theorem sq_eq_one_cases : ∀ σ : Perm (Fin 4), Perm.sign σ = 1 → σ ^ 2 = 1 →
-    σ = 1 ∨ σ = swap 0 1 * swap 2 3 ∨ σ = swap 0 2 * swap 1 3 ∨ σ = swap 0 3 * swap 1 2 := by
-  decide +kernel
-
 theorem embedFour_kThreeF : embedFour (swap 0 1 * swap 2 3) = kThreeF 1 ∧
     embedFour (swap 0 2 * swap 1 3) = kThreeF 2 ∧ embedFour (swap 0 3 * swap 1 2) = kThreeF 3 :=
   ⟨embedFour_eq_of _ _ (by decide +kernel) (by decide +kernel),
@@ -1163,3 +1148,23 @@ instance kThree_normal : (kThree.subgroupOf centTen).Normal where
     · rw [conj_pow, pow_two, (kF_sq m).2.2, mul_one, mul_inv_cancel]
 
 end CFSG.RankThree.PartTwo.KFacts.KP2
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Equiv
+open Equiv.Perm
+open CFSG.RankThree.PartTwo.KFacts.KP2 (dThree embedSeven embedSeven_injective embedSeven_commute exists_eq_of_commute_dThree_of_mem sign_embedSeven embedSeven_apply_of_ge)
+open scoped commutatorElement
+
+public theorem isThreeCycle_dThree : dThree.IsThreeCycle := by
+  have h : dThree = swap (8 : Fin 10) 7 * swap 8 9 := by
+    rw [swap_comm]
+    rfl
+  rw [h]
+  exact isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429

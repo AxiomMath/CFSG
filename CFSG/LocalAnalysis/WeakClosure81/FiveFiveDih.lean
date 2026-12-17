@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,22 +21,6 @@ private def b5_dih_word {S : Type*} [Group S] (r s : S) (M : ℕ) : DihedralGrou
   | .r j => r ^ j.val
   | .sr j => s * r ^ j.val
 
-private theorem b5_dih_pow_val_add {S : Type*} [Monoid S] {M : ℕ} [NeZero M] {c : S}
-    (hc : c ^ M = 1) (x y : ZMod M) : c ^ (x + y).val = c ^ x.val * c ^ y.val := by
-  rw [ZMod.val_add, ← pow_add]
-  exact pow_eq_pow_of_modEq (Nat.mod_modEq _ _) hc
-
-private theorem b5_dih_pow_val_sub_mul {S : Type*} [Monoid S] {M : ℕ} [NeZero M] {c : S}
-    (hc : c ^ M = 1) (x y : ZMod M) : c ^ (y - x).val * c ^ x.val = c ^ y.val := by
-  rw [← b5_dih_pow_val_add hc, sub_add_cancel]
-
-private theorem b5_dih_conj_pow {S : Type*} [Group S] {r s : S} (hs : s * s = 1)
-    (hrel : s * r * s = r⁻¹) (n : ℕ) : s * r ^ n * s = (r ^ n)⁻¹ := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have h := conj_pow (a := s) (b := r) (i := n)
-  rw [hsinv, hrel, inv_pow] at h
-  exact h.symm
-
 private def b5_dih_wordHom {S : Type*} [Group S] (r s : S) (M : ℕ) [NeZero M] (hr : r ^ M = 1)
     (hs : s * s = 1) (hrel : s * r * s = r⁻¹) : DihedralGroup M →* S where
   toFun := b5_dih_word r s M
@@ -43,26 +30,26 @@ private def b5_dih_wordHom {S : Type*} [Group S] (r s : S) (M : ℕ) [NeZero M] 
   map_mul' := by
     have hcomm : ∀ n : ℕ, r ^ n * s = s * (r ^ n)⁻¹ := by
       intro n
-      rw [← b5_dih_conj_pow hs hrel n, ← mul_assoc, ← mul_assoc, hs, one_mul]
+      rw [← dihedral_t_pow hs hrel n, ← mul_assoc, ← mul_assoc, hs, one_mul]
     have hsub : ∀ x y : ZMod M, r ^ (y - x).val = (r ^ x.val)⁻¹ * r ^ y.val := by
       intro x y
-      rw [eq_inv_mul_iff_mul_eq, (Commute.pow_pow_self r _ _).eq, b5_dih_pow_val_sub_mul hr]
+      rw [eq_inv_mul_iff_mul_eq, (Commute.pow_pow_self r _ _).eq, Semidihedral.Principal.pow_val_sub_mul_of_pow_eq_one hr]
     intro a b
     cases a with
     | r x =>
       cases b with
       | r y =>
-        simp only [DihedralGroup.r_mul_r, b5_dih_word, b5_dih_pow_val_add hr]
+        simp only [DihedralGroup.r_mul_r, b5_dih_word, pow_val_add_of_pow_eq_one hr]
       | sr y =>
         simp only [DihedralGroup.r_mul_sr, b5_dih_word, hsub, ← mul_assoc, hcomm]
     | sr x =>
       cases b with
       | r y =>
-        simp only [DihedralGroup.sr_mul_r, b5_dih_word, b5_dih_pow_val_add hr, mul_assoc]
+        simp only [DihedralGroup.sr_mul_r, b5_dih_word, pow_val_add_of_pow_eq_one hr, mul_assoc]
       | sr y =>
         simp only [DihedralGroup.sr_mul_sr, b5_dih_word, hsub]
         rw [show s * r ^ x.val * (s * r ^ y.val) = (s * r ^ x.val * s) * r ^ y.val by group,
-          b5_dih_conj_pow hs hrel]
+          dihedral_t_pow hs hrel]
 
 private theorem b5_dih_wordHom_bijective {S : Type*} [Group S] {r s : S} {M : ℕ} [NeZero M]
     [Finite S] (hM : 2 ≤ M) (hcard : Nat.card S = 2 * M)
@@ -138,7 +125,7 @@ theorem nonempty_mulEquiv_dihedralGroup_of_inverts {H X : Subgroup G} {p : ℕ} 
     rw [← Subgroup.inf_relIndex_right X (Subgroup.zpowers a), inf_comm, hdisj,
       Subgroup.relIndex_bot_left, Nat.card_zpowers a, ha_order]
   have hrel1 : X.relIndex (Subgroup.zpowers a ⊔ X) = X.relIndex (Subgroup.zpowers a) :=
-    CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hzp_norm
+    relIndex_sup_of_le_normalizer_ctl hzp_norm
   have hXH : X ≤ H := by rw [hH]; exact le_sup_left
   have hsup : Subgroup.zpowers a ⊔ X = H := by rw [sup_comm, ← hH]
   have hidx : (X.subgroupOf H).index = 2 := by

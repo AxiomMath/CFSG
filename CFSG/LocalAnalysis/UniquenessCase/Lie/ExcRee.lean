@@ -103,7 +103,7 @@ theorem uc22pwex_f4_borelWit {G : Type} [Group G] [Finite G] {n : ℕ}
       exact ⟨hx'.1 h1, hz2⟩
     · rintro ⟨h1, h2⟩
       exact ⟨hx'.2 h1, y.2⟩
-  have : CharP K 2 := uc22pwex_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact uc22pwex_borelWit_of_equiv e _
     (ReeTag.isPGroup_reeFixedPosUnipotent_subgroupOf (t := ReeTag.F4) (K := K) (a := a))
     (ReeTag.not_dvd_index_reeFixedPosUnipotent (t := ReeTag.F4) (K := K) (a := a)) Φ.range hN hE hc

@@ -16,7 +16,7 @@ open Subgroup QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem toSign_injective' {a b : (ZMod 3)ˣ} (h : toSign a = toSign b) : a = b := by
+public theorem toSign_injective' {a b : (ZMod 3)ˣ} (h : toSign a = toSign b) : a = b := by
   revert a b
   decide
 

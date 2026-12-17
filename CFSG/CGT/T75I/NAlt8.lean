@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -9,40 +10,6 @@ namespace CFSG.CGT.T75I
 open Matrix CFSG.GH74.Exceptional CFSG.ComponentClassification.PresentationLocal Equiv
   Equiv.Perm
 open scoped Matrix
-
-theorem exists_iso_alt8_carm :
-    ∃ φ : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2),
-      ∀ k : CarmichaelIndex 8, φ (carmichaelCycle k) = l42Gen k := by
-  classical
-  obtain ⟨φ, hφx⟩ := exists_hom_carmichaelCycle (n := 8) (by norm_num) l42Gen l42Gen_pow_three
-    l42Gen_mul_sq
-  have hinj : Function.Injective φ := by
-    have : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-      alternatingGroup.isSimpleGroup (by simp)
-    rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with h | h
-    · exact (MonoidHom.ker_eq_bot_iff φ).mp h
-    · exfalso
-      let k₀ : CarmichaelIndex 8 := ⟨2, by decide⟩
-      have hk : carmichaelCycle k₀ ∈ φ.ker := h ▸ Subgroup.mem_top _
-      rw [MonoidHom.mem_ker, hφx] at hk
-      have : l42Mat 0 = 1 := by
-        have := congrArg Units.val hk
-        simpa [l42Gen, l42Unit, carmichaelIndexToFin6, k₀] using this
-      exact absurd this (by decide)
-  have hcard : Nat.card (alternatingGroup (Fin 8)) = Nat.card (GL (Fin 4) (ZMod 2)) := by
-    rw [card_GL_four_two, nat_card_alternatingGroup, Nat.card_fin]
-    decide
-  exact ⟨MulEquiv.ofBijective φ (Function.Injective.bijective_of_nat_card_le hinj hcard.ge), hφx⟩
-
-theorem mulVec_inv_mulVec (A : GL (Fin 4) (ZMod 2)) (v : Fin 4 → ZMod 2) :
-    ((A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
-      ((A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
-theorem mulVec_mulVec_inv (A : GL (Fin 4) (ZMod 2)) (v : Fin 4 → ZMod 2) :
-    (A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
-      (((A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 theorem card_fix_conj_mat (A B : GL (Fin 4) (ZMod 2)) :
     Nat.card {v : Fin 4 → ZMod 2 //
@@ -57,15 +24,15 @@ theorem card_fix_conj_mat (A B : GL (Fin 4) (ZMod 2)) :
     { toFun := fun v => ⟨((A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v.1,
         ?_⟩
       invFun := fun v => ⟨(A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v.1, ?_⟩
-      left_inv := fun v => Subtype.ext (mulVec_mulVec_inv A v.1)
-      right_inv := fun v => Subtype.ext (mulVec_inv_mulVec A v.1) }
+      left_inv := fun v => Subtype.ext (GL_mulVec_inv A v.1)
+      right_inv := fun v => Subtype.ext (GL_inv_mulVec A v.1) }
   · have h := v.2
     rw [e] at h
     have h' := congrArg (fun w => ((A⁻¹ : GL (Fin 4) (ZMod 2)) :
       Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ w) h
-    simp only [mulVec_inv_mulVec] at h'
+    simp only [GL_inv_mulVec] at h'
     exact h'
-  · rw [e, mulVec_inv_mulVec, v.2]
+  · rw [e, GL_inv_mulVec, v.2]
 
 theorem exists_even_conj_type22 {p q a b : Fin 8} (hpq : p ≠ q) (hab : a ≠ b) (hpa : p ≠ a)
     (hpb : p ≠ b) (hqa : q ≠ a) (hqb : q ≠ b) :

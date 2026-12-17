@@ -5,6 +5,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.FFC6P
 public import CFSG.Quasithin.Recognition.HSTypeZQ
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,38 +86,6 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-omit [Finite G] in
-theorem parL1_exists_complement_of_elemAbelian {F C : Subgroup G} (hF : IsElemAbelian 2 F)
-    (hCF : C ≤ F) : ∃ K : Subgroup G, K ≤ F ∧ C ⊓ K = ⊥ ∧ C ⊔ K = F := by
-  let _ : CommGroup ↥F := commGroupOfElemAbelian hF
-  have hsq : ∀ v : ↥F, v ^ 2 = 1 := fun v => Subtype.ext (by
-    rw [Subgroup.coe_pow, hF.2 (v : G) v.2, Subgroup.coe_one])
-  obtain ⟨S, -, hSd, hSc⟩ := FFC.B59.exists_complement_in (V := ↥F) hsq
-    (C := C.subgroupOf F) (F := ⊤) le_top
-  refine ⟨S.map F.subtype, Subgroup.map_subtype_le S, ?_, ?_⟩
-  · refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
-    obtain ⟨hxC, hxK⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨y, hyS, rfl⟩ := Subgroup.mem_map.mp hxK
-    have hyC : y ∈ C.subgroupOf F := Subgroup.mem_subgroupOf.mpr hxC
-    have hy : y ∈ S ⊓ C.subgroupOf F := ⟨hyS, hyC⟩
-    rw [hSd, Subgroup.mem_bot] at hy
-    simp [hy]
-  · apply le_antisymm
-    · exact sup_le hCF (Subgroup.map_subtype_le S)
-    · intro x hx
-      have hy : (⟨x, hx⟩ : ↥F) ∈ S ⊔ C.subgroupOf F := by
-        rw [hSc]; exact Subgroup.mem_top _
-      obtain ⟨s, hs, c, hc, hsc⟩ := Subgroup.mem_sup.mp hy
-      have hsK : (s : G) ∈ S.map F.subtype := Subgroup.mem_map.mpr ⟨s, hs, rfl⟩
-      have hcC : (c : G) ∈ C := Subgroup.mem_subgroupOf.mp hc
-      have hx' : (s : G) * (c : G) = x := by rw [← Subgroup.coe_mul, hsc]
-      have h1 : (s : G) ∈ C ⊔ S.map F.subtype :=
-        (le_sup_right : S.map F.subtype ≤ C ⊔ S.map F.subtype) hsK
-      have h2 : (c : G) ∈ C ⊔ S.map F.subtype :=
-        (le_sup_left : C ≤ C ⊔ S.map F.subtype) hcC
-      rw [← hx']
-      exact Subgroup.mul_mem _ h1 h2
-
 theorem parL1_exists_complement_kuR (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
     (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
     (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
@@ -123,7 +93,7 @@ theorem parL1_exists_complement_kuR (h : KuHyp G T M H P z) (hCard : KuLeaf Leaf
   have hV2E : kuV2 T M ≤ kuA P H := by
     rw [← h.kuA_inf_pCore_M hEq hTC hV2W]; exact inf_le_left
   obtain ⟨K, hKE, hKd, hKs⟩ :=
-    parL1_exists_complement_of_elemAbelian (h.isElemAbelian_kuA hCard hComm hEq hTC hV2W) hV2E
+    E6.exists_compl_of_le (h.isElemAbelian_kuA hCard hComm hEq hTC hV2W) hV2E
   have hER : kuA P H ≤ kuR T M := h.kuA_le_kuR hComm hV2W
   refine ⟨K, hKE.trans hER, ?_, ?_⟩
   · refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
@@ -201,7 +171,7 @@ theorem parL1_exists_complement_L1 (h : KuHyp G T M H P z) (hCard : KuLeaf LeafC
   · have hN : Kc ≤ Subgroup.normalizer
         ((pCoreOf 2 M).subgroupOf (oTwoUpper M) : Set ↥(oTwoUpper M)) := by
       rw [Subgroup.normalizer_eq_top]; exact le_top
-    have hp := card_sup_mul_card_inf_of_le_normalizer hN
+    have hp := card_sup_mul_card_inf_of_normalizes hN
     rw [sup_comm, hK2, inf_comm, hK1, Subgroup.card_top, Subgroup.card_bot, mul_one,
       h.card_oTwoUpper, hVcard] at hp
     rw [Subgroup.card_map_of_injective (oTwoUpper M).subtype_injective]
@@ -237,7 +207,7 @@ theorem parL1_exists_isParabolic (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCar
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨c, rfl⟩
       exact halt c
-    · rw [card_alt_fin5, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hCc]
+    · rw [card_alternatingGroup_fin_five, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hCc]
   obtain ⟨a, ha⟩ := MonoidHom.mem_range.mp
     (show ParL1.a₀ ∈ ψ.range by rw [hrange]; exact ParL1.a₀_mem)
   obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp

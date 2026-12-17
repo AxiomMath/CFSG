@@ -23,7 +23,7 @@ theorem z18_V1_dec (h : L41GPh16 t L S x₁ x₂ lam rho) {v : G}
     intro k hk
     have hkM : k ∈ l41M t x₁ x₂ rho :=
       z18_V1_le_M h.toL41GPh15 (Subgroup.mem_sup_right (Subgroup.subset_closure hk))
-    exact mem_normalizer_of_conj_mem fun q hq => h.q1facts.normal_Q1.2 k hkM q hq
+    exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun q hq => h.q1facts.normal_Q1.2 k hkM q hq
   have hv' : v ∈ ((l41Q1 t x₁ x₂ rho ⊔ closure ({t, lam} : Set G) : Subgroup G) : Set G) := hv
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hKn] at hv'
   obtain ⟨q, hq, k, hk, rfl⟩ := Set.mem_mul.mp hv'
@@ -40,7 +40,7 @@ theorem z18_exists_M (h : L41GPh17 t L S x₁ x₂ lam rho) {V₂ : Subgroup G}
   have htl : t * lam = lam * t := m13_t_comm_L h.toL41GPh5 (generators_mem_L h.toCtx0).2.2
   refine z18_exists_M_abs hV₂ hN (fun a ha b hb => z18_Y_comm h.toL41GPh11 ha hb)
     (fun y hy => z18_Y_sq h.toL41GPh11 hy) hY16 (z18_cent_V2_Y' h hV₂ hV₁ hN)
-    le_sup_left hV₁ ?_ ?_ (t_mul_self h.hyp) (n4_lam_sq h.toCtx0) htl h.q1facts.t_not_mem ?_ ?_
+    le_sup_left hV₁ ?_ ?_ (S4B.p12a_hyp_t_sq h.hyp) (n4_lam_sq h.toCtx0) htl h.q1facts.t_not_mem ?_ ?_
     (fun v hv => z18_V1_dec h.toL41GPh16 hv)
     (fun x hx hxt => z18_mem_V1_of_comm h hV₂ hV₁ hx hxt) hbig (z18_hlam h)
   · exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
@@ -64,7 +64,7 @@ theorem l41_final_of (h : L41GPh17 t L S x₁ x₂ lam rho) (hs : IsSimpleGroup 
     have hV1 := Subgroup.card_subgroup_dvd_card (l41V1 t x₁ x₂ rho lam)
     rw [h.q1facts.card_V1] at hV1
     exact Nat.dvd_trans (by norm_num : 4 ∣ 2 ^ 10) hV1
-  exact z18_final_of_index_two hs h4 hV₂ hodd hMV hMidx (t_mul_self h.hyp) htV₂ htM
+  exact z18_final_of_index_two hs h4 hV₂ hodd hMV hMidx (S4B.p12a_hyp_t_sq h.hyp) htV₂ htM
     hMu (fun g u hu => z18_tG_Q1 h.toL41GPh16 g hu) (z18_hlam h)
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

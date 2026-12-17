@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Fitting
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.HypA
+import CFSG.Adapters.WholeGroupLayer
 
 public section
 
@@ -112,9 +113,9 @@ theorem hypA_fixed_of_not_central
     exact Subgroup.mem_normalizer_iff.mp (hTN (hmem c hc)) (y : Γ)
   · have hCf : IsFStarSimple ↥(signalizerFixedSubgroup f) := by
       refine ⟨?_, ?_⟩
-      · rw [← signalizerGeneralizedFitting_eq]
+      · rw [← Adapters.signalizerGeneralizedFitting_eq_foundations]
         exact h2.1
-      · rw [← signalizerGeneralizedFitting_eq, isMulCommutative_iff]
+      · rw [← Adapters.signalizerGeneralizedFitting_eq_foundations, isMulCommutative_iff]
         push Not
         exact h2.2
     exact (isFStarSimple_congr

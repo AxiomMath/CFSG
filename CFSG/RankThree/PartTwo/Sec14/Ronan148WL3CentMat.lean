@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec4.RonanK432L3HardMat
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -75,19 +76,6 @@ theorem exists_cycThree_pow_conj_diagUnits (k : ℕ) (a b c : Kˣ) :
           simp only [mul_assoc]
       _ = diagUnits c' a' b' := by rw [h, cycThree_conj_diagUnits]
 
-theorem pow_three_eq_one_of_conj {Y d : GL (Fin 3) K} {c : Kˣ}
-    (h : Y * d * Y⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * d) : c ^ 3 = 1 := by
-  have h1 := congrArg GeneralLinearGroup.det h
-  rw [map_mul, map_mul, map_mul, map_inv, mul_comm (GeneralLinearGroup.det Y),
-    mul_assoc, mul_inv_cancel, mul_one] at h1
-  have h2 : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) c) = c ^ 3 :=
-    Units.ext (by
-      rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
-  rw [h2] at h1
-  have h3 : c ^ 3 * GeneralLinearGroup.det d = 1 * GeneralLinearGroup.det d := by
-    rw [one_mul, ← h1]
-  exact mul_right_cancel h3
-
 theorem monomial_of_conj_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {Y : GL (Fin 3) K}
     {c : Kˣ} (h : Y * diagTau hτ * Y⁻¹ = GeneralLinearGroup.scalar (Fin 3) c * diagTau hτ) :
     ∃ (a b c' : Kˣ) (k : ℕ), k < 3 ∧ Y = diagUnits a b c' * cycThree ^ k := by
@@ -95,7 +83,7 @@ theorem monomial_of_conj_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {
     rintro rfl
     simp at hτ
   set t := Units.mk0 τ hτ0 with ht
-  have hc3 := pow_three_eq_one_of_conj h
+  have hc3 := Sec4.pow_three_eq_one_of_conj_eq_scalar_mul h
   have hroots : c = t ^ (2 * 0) ∨ c = t ^ (2 * 1) ∨ c = t ^ (2 * 2) := by
     have hc3' : (c : K) ^ 3 = 1 := by
       rw [← Units.val_pow_eq_pow_val, hc3, Units.val_one]
@@ -252,21 +240,6 @@ theorem commute_diagUnits_of_commute_diagE {ε : Kˣ} (hε : ε ≠ 1) {Y : GL (
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_diagonal, Matrix.diagonal_mul, l01, l02, l10, l20, mul_comm]
-
-theorem frobGL_diagUnits (σ : K ≃+* K) (a b c : Kˣ) :
-    frobGL σ (diagUnits a b c) = diagUnits (Units.map (σ : K →* K) a)
-      (Units.map (σ : K →* K) b) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagUnits, coe_diagUnits, Matrix.diagonal_map (map_zero σ)]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-theorem frobGL_cycThree (σ : K ≃+* K) : frobGL σ cycThree = cycThree := by
-  apply Units.ext
-  rw [coe_frobGL, coe_cycThree]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem frobGL_diagTau (σ : K ≃+* K) {τ : K} (hτ : τ ^ 3 = 1) (hστ : σ τ = τ) :
     frobGL σ (diagTau hτ) = diagTau hτ := by

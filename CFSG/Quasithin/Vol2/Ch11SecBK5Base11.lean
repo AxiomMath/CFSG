@@ -97,7 +97,7 @@ theorem g2Phi_injective : Function.Injective (g2Phi (K := K)) := fun _ _ h =>
 theorem g2Phi_surjective {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1) :
     Function.Surjective (g2Phi (K := K)) := by
   rintro ⟨_, g, rfl⟩
-  exact ⟨⟨g, (g2Derived_eq hc0 hc1).ge g.2⟩, rfl⟩
+  exact ⟨⟨g, (KGNat.commutator_quasithinG2_eq hc0 hc1).ge g.2⟩, rfl⟩
 
 theorem lmG_lin (γ : ↥⁅quasithinG2 K, quasithinG2 K⁆) (x : Ix3 → K) :
     (lmG K).lin γ x = ((g2Phi γ : GL Ix3 K) : Matrix Ix3 Ix3 K).mulVec x := by

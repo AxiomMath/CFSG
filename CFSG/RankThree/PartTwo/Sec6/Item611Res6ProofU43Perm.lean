@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Multipliers.U43Bridge
 public import CFSG.Certificates.SchreierBaseImageDecoding
+import Certificates.Kernel.Multipliers.U43BFacts
 
 public section
 
@@ -203,10 +204,6 @@ noncomputable abbrev chQ : RawSchreierDatum 820 :=
 theorem chQ_base_toList : chQ.base.toList = [0, 1, 9] :=
   RawSchreierDatum.ofArrays_base_toList
 
-theorem eq_of_rep {n : ℕ} {t : Array ℕ} {g g' : Equiv.Perm (Fin n)}
-    (h : CFSG.Monster.B.Co2.Rep n t g) (h' : CFSG.Monster.B.Co2.Rep n t g') : g = g' :=
-  Equiv.ext fun i => Fin.ext (by rw [← h i, ← h' i])
-
 theorem chQ_base_get (i : Fin chQ.baseCount) :
     chQ.base.get i = 0 ∨ chQ.base.get i = 1 ∨ chQ.base.get i = 9 := by
   have hmem : chQ.base.get i ∈ chQ.base.toList := by
@@ -219,8 +216,8 @@ section Base
 
 
 theorem validSchreier_chQ : ValidSchreier chQ :=
-  (validSchreier_of_chainOK (chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv)
-    (by norm_num) chain_check).1
+  (validSchreier_of_chainOK (chainArrays_ofArrays (chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv)
+    (by norm_num) CertificateChecks.KernelU43B.chain_check).1
 
 theorem chQ_eq : chQ.originalSubgroup = Subgroup.closure {psi xElt, psi yElt} := by
   rw [RawSchreierDatum.originalSubgroup]
@@ -229,11 +226,11 @@ theorem chQ_eq : chQ.originalSubgroup = Subgroup.closure {psi xElt, psi yElt} :=
   simp only [chQ, Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original, Set.mem_insert_iff,
     Set.mem_singleton_iff]
   have h0 := (CFSG.Monster.B.Co2.rep_permOfArr
-    ((chainCheckFacts chain_check).strong_inv 0 (by decide))).1
+    ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 0 (by decide))).1
   have h1 := (CFSG.Monster.B.Co2.rep_permOfArr
-    ((chainCheckFacts chain_check).strong_inv 1 (by decide))).1
-  have e0 : CFSG.Monster.B.Co2.permOfArr 820 chainS[0]! = psi xElt := eq_of_rep h0 rep_tabA
-  have e1 : CFSG.Monster.B.Co2.permOfArr 820 chainS[1]! = psi yElt := eq_of_rep h1 rep_tabB
+    ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 1 (by decide))).1
+  have e0 : CFSG.Monster.B.Co2.permOfArr 820 chainS[0]! = psi xElt := Monster.B.Co2.Rep.unique h0 rep_tabA
+  have e1 : CFSG.Monster.B.Co2.permOfArr 820 chainS[1]! = psi yElt := Monster.B.Co2.Rep.unique h1 rep_tabB
   constructor
   · rintro ⟨i, hi, rfl⟩
     interval_cases i

@@ -9,6 +9,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E6Ma
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryE6Main
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2IsogenyE6
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2InterfaceE6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -186,7 +188,7 @@ theorem linearBlockStandardPair_theta_deltaE6_three (hp2 : p ≠ 2) (hq3 : p ^ e
         signDiagE6 (GaloisField p e) δ' := hnd
     rw [← h1]
     group
-  have hpair := linearBlockStandardPair_map_conj hW' ν
+  have hpair := StandardType.ggLinearBlockPair_map_conj hW' ν
   rw [conj_stdRankOne_theta_E6_three hp2 hq3 hadm hνθ, hν_R] at hpair
   exact ⟨_, hpair⟩
 
@@ -231,8 +233,8 @@ theorem linearBlockStandardPair_of_split_E6_three (hp2 : p ≠ 2) (hq3 : p ^ e =
             signDiagE6 (GaloisField p e) thetaE6) *
           (↑(e6Isogeny (GaloisField p e) u) : ModGL .E6 (GaloisField p e))⁻¹ := by rw [hu]
       _ = _ := by group
-  have hfin := linearBlockStandardPair_map_conj hW₁ u⁻¹
-  rw [conj_stdRankOne_theta_E6_three hp2 hq3 hadm huinv, ← hR₂u, a2_map_conj_inv_map_conj] at hfin
+  have hfin := StandardType.ggLinearBlockPair_map_conj hW₁ u⁻¹
+  rw [conj_stdRankOne_theta_E6_three hp2 hq3 hadm huinv, ← hR₂u, map_conj_inv_map_conj_eq] at hfin
   exact ⟨_, hfin⟩
 
 end Split

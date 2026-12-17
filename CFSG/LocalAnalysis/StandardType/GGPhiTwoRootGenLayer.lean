@@ -299,7 +299,7 @@ theorem mem_torusGroup_of_forall_commute_zetaVec
     obtain ⟨j, hj⟩ := hnot
     have h1 := hαtriv (Pi.single j (1 : ZMod p))
     dsimp only [a] at h1
-    rw [zetaVec_single hζ j, ExcSplitL.rootChar_mulSingle] at h1
+    rw [zetaVec_single hζ j, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv] at h1
     have h2 : (p : ℤ) ∣ α j := by
       rw [← hζo]
       exact orderOf_dvd_iff_zpow_eq_one.2 h1

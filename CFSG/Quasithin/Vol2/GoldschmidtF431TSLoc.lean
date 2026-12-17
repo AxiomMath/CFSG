@@ -41,15 +41,6 @@ omit [Finite D] in
 theorem P2_maxLocal : IsMaximalTwoLocal A.P2 :=
   ((A.yam.2.2 A.P2).mpr (Or.inr rfl)).1
 
-omit [Finite D] in
-theorem mem_normalizer_of_autStab {P : Subgroup D} {d : D} (h : MulAut.conj d ∈ autStab P) :
-    d ∈ Subgroup.normalizer (P : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have := h x
-  rw [MulAut.conj_apply] at this
-  exact this
-
 theorem iK_mem_Mb1_iff (d : D) : iK A hgen d ∈ A.Mb1 ↔ d ∈ A.P1 :=
   ⟨fun h => normalizer_le_of_isMaximalTwoLocal (P1_maxLocal A) (mem_normalizer_of_autStab h.2),
     iK_mem_Mb1 A hgen⟩
@@ -63,17 +54,6 @@ end MaxLocal
 section Sylow
 
 variable {D H : Type*} [Group D] [Group H] (Φ : D →* H)
-
-theorem isSylowTwoOf_map_inj (hΦ : Function.Injective Φ) {S X : Subgroup D}
-    (h : IsSylowTwoOf S X) : IsSylowTwoOf (S.map Φ) (X.map Φ) := by
-  refine ⟨Subgroup.map_mono h.1, ?_, ?_⟩
-  · exact h.2.1.of_equiv (Subgroup.equivMapOfInjective S Φ hΦ)
-  · have e : ∀ (A B : Subgroup D), (A.subgroupOf B).index = A.relIndex B := fun _ _ => rfl
-    have e' : ∀ (A B : Subgroup H), (A.subgroupOf B).index = A.relIndex B := fun _ _ => rfl
-    have := h.2.2
-    rw [e] at this
-    rw [e', Subgroup.relIndex_map_map_of_injective S X hΦ]
-    exact this
 
 theorem isSylowTwoOf_of_odd_inf {Y N S : Subgroup H} [N.Normal] (hodd : ¬ 2 ∣ N.index)
     (h : IsSylowTwoOf S (Y ⊓ N)) : IsSylowTwoOf S Y := by
@@ -136,13 +116,13 @@ theorem perfectCore_Mb2 : perfectCore A.Mb2 = (perfectCore A.P2).map (iK A hgen)
 include hcen hodd in
 theorem iK_mem_centerOf_perfectCore_Mb1 {w : D} (hw : w ∈ centerOf (perfectCore A.P1)) :
     iK A hgen w ∈ centerOf (perfectCore A.Mb1) := by
-  rw [perfectCore_Mb1 A hgen hcen hodd, centerOf_map_of_injective _ (iK_injective A hgen hcen)]
+  rw [perfectCore_Mb1 A hgen hcen hodd, ASVolI.burnsideB46_centerOf_map _ (iK_injective A hgen hcen)]
   exact Subgroup.mem_map_of_mem _ hw
 
 include hcen hodd in
 theorem iK_mem_centerOf_perfectCore_Mb2 {w : D} (hw : w ∈ centerOf (perfectCore A.P2)) :
     iK A hgen w ∈ centerOf (perfectCore A.Mb2) := by
-  rw [perfectCore_Mb2 A hgen hcen hodd, centerOf_map_of_injective _ (iK_injective A hgen hcen)]
+  rw [perfectCore_Mb2 A hgen hcen hodd, ASVolI.burnsideB46_centerOf_map _ (iK_injective A hgen hcen)]
   exact Subgroup.mem_map_of_mem _ hw
 
 end PerfectCore

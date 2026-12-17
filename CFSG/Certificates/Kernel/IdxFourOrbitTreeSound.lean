@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.IdxFourOrbitTreeK
 public import CFSG.Certificates.Kernel.IdxFourChainSound
 public import CFSG.GF2Type.Smith1979.IdxFourModelOrbitInputs
 public import CFSG.GF2Type.Smith1979.IdxFourModelBasic
+import CFSG.Init.Prelude
 
 public section
 
@@ -12,21 +13,18 @@ namespace CFSG.KC.IF4O
 open CFSG.KC.IF4C CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.Viol
 open CFSG.GF2Type.Smith1979.IdxFour
 
-theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, beq_iff_eq])
-
 theorem wtK_eq (n : Nat) : wtK n = Orb.wtN n := rfl
 
 theorem peK_eq (n : Nat) : peK n = Orb.prodExpN n := rfl
 
 theorem o378K_eq (n : Nat) : o378K n = Orb.inO378b n := by
-  simp only [o378K, Orb.inO378b, nbeq, wtK_eq, peK_eq]
+  simp only [o378K, Orb.inO378b, nbeq_eq, wtK_eq, peK_eq]
 
 theorem singK_eq (n : Nat) : singK n = (Orb.inO378b n || Orb.inO1701b n) := by
   have key : ∀ w p : Nat, (Nat.beq w 2 || Nat.beq w 4 || Nat.beq w 6) =
       (((w == 2) || ((w == 6) && (p == 0))) || ((w == 4) || ((w == 6) && (p != 0)))) := by
     intro w p
-    simp only [nbeq]
+    simp only [nbeq_eq]
     by_cases e : p = 0 <;>
       rcases (by omega : w = 2 ∨ w = 4 ∨ w = 6 ∨ (w ≠ 2 ∧ w ≠ 4 ∧ w ≠ 6)) with
         rfl | rfl | rfl | ⟨h2, h4, h6⟩ <;> simp_all [beq_false_of_ne]

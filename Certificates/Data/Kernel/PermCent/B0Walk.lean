@@ -84,7 +84,7 @@ theorem cover_of_walk {bs Φ Bl : List (CV 45)} {allV : List (Fin 5 → ZMod 2)}
       (fun r => coverF (fun σ => decide (Equiv.Perm.sign σ = 1)) r S5 0) = true) :
     S5.all (fun σ => !decide (Equiv.Perm.sign σ = 1) ||
       ((productsC (L.map Prod.fst)).filter (normBC Bl)).any fun n => act3C bs Φ allV n σ) = true := by
-  rw [strictB_eqS] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
   refine List.all_eq_true.2 fun σ hσ => ?_
   cases hs : decide (Equiv.Perm.sign σ = 1)
   · rfl
@@ -388,7 +388,7 @@ theorem cover_of_walkT (L : List (List (CV 45) × Nat))
     (s5l ()).all (fun σ => !decide (Equiv.Perm.sign σ = 1) ||
       ((productsC (L.map Prod.fst)).filter (normBC blC)).any fun n =>
         act3C ((bl ()).map cOf) phC (allVecs ()) n σ) = true := by
-  rw [strictB_eqS] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
   refine List.all_eq_true.2 fun σ hσ => ?_
   cases hs : decide (Equiv.Perm.sign σ = 1)
   · rfl

@@ -43,3 +43,30 @@ public theorem Representation.isCompletelyReducible_of_ringChar_eq_zero_or_prime
       exact hprime.not_dvd_one hdiv1
   let : NeZero (Fintype.card G : F) := ⟨hne_card⟩
   exact MonoidAlgebra.Submodule.instIsSemisimpleModule'
+
+namespace CFSG
+open Matrix
+open Module
+variable {K : Type} [Field K]
+
+end CFSG
+
+namespace CFSG
+
+open scoped commutatorElement in
+open Matrix in
+public theorem matOf_eq_one_of_fix {F : Type} [Field F] {M : Matrix (Fin 3) (Fin 3) F}
+    (h : ∀ x : Fin 3 → F, M *ᵥ x = x) : M = 1 := by
+  refine Matrix.ext_of_mulVec_single fun j => ?_
+  rw [Matrix.one_mulVec]
+  exact h _
+
+end CFSG
+
+namespace CFSG
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.TL4.finrank_d4 : Module.finrank F (Fin 4 ⊕ Fin 4 → F) = 8 := by
+  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
+
+end CFSG

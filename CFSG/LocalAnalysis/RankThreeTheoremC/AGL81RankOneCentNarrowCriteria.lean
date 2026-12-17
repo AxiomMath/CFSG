@@ -30,7 +30,7 @@ theorem narrowGamma_map_le {K L : Type*} [Group K] [Finite K] [Group L] [Finite 
   rw [Subgroup.map_le_iff_le_comap]
   refine sup_le (iSup₂_le fun A ⟨hAT, hA, hAc⟩ => ?_) (iSup₂_le fun x ⟨hxT, hxo, h2⟩ => ?_)
   · rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_equiv_normalizer_eq]
-    exact normalizer_le_narrowGamma (Subgroup.map_mono hAT) (isElemAbelian_map _ hA)
+    exact normalizer_le_narrowGamma (Subgroup.map_mono hAT) (StandardType.ggIE_isElemAbelian_map _ hA)
       (by rw [Subgroup.card_map_of_injective e.injective, hAc])
   · rw [← Subgroup.map_le_iff_le_comap]
     obtain ⟨E, hET, hE, hEc⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank h2
@@ -44,7 +44,7 @@ theorem narrowGamma_map_le {K L : Type*} [Group K] [Finite K] [Group L] [Finite 
     · rintro _ ⟨k, hk, rfl⟩
       exact hcent k hk
     · refine CFSG.SectionRank.le_pRank hp.one_lt (E := E.map e.toMonoidHom) ?_
-        (isElemAbelian_map _ hE) (by rw [Subgroup.card_map_of_injective e.injective, hEc])
+        (StandardType.ggIE_isElemAbelian_map _ hE) (by rw [Subgroup.card_map_of_injective e.injective, hEc])
       rintro _ ⟨k, hk, rfl⟩
       exact ⟨⟨k, (hET hk).1, rfl⟩, hcent k (hET hk).2⟩
 
@@ -88,23 +88,6 @@ theorem narrowGamma_eq_top_of_closure_centralizer {p : ℕ} {K : Type*} [Group K
   exact Subgroup.mem_centralizer_singleton_iff.2
     (congrArg Subtype.val (hA.1.is_comm.comm ⟨b, hb⟩ ⟨a, haA⟩))
 
-theorem mem_normalizer_of_forall_conj_mem {X : Type*} [Group X] [Finite X] {E : Subgroup X}
-    {g : X} (h : ∀ s ∈ E, g * s * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set X) := by
-  have hmap : E.map (MulAut.conj g).toMonoidHom = E := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro _ ⟨s, hs, rfl⟩
-      exact h s hs
-    · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨h s, fun hs => ?_⟩
-  rw [← hmap] at hs
-  obtain ⟨t, ht, hts⟩ := hs
-  have hts' : t = s := by
-    simpa [MulAut.conj_apply] using hts
-  rw [← hts']
-  exact ht
-
 theorem narrowGamma_eq_top_of_sevenModel {p : ℕ} {X : Type*} [Group X] [Finite X]
     [hp : Fact p.Prime] {Q : Subgroup X} {z : X} {gens : Set X}
     (D : CFSG.HardMathSupport.Dickson.I271.SevenModel X p Q z gens) {E : Subgroup X}
@@ -132,7 +115,7 @@ theorem narrowGamma_eq_top_of_sevenModel {p : ℕ} {X : Type*} [Group X] [Finite
       rintro a (rfl | rfl)
       · exact Subgroup.mem_centralizer_singleton_iff.2 hzw.eq
       · exact Subgroup.mem_centralizer_singleton_iff.2 rfl
-  · exact normalizer_le_narrowGamma hE'Q hE' hE'2 (mem_normalizer_of_forall_conj_mem hgE')
+  · exact normalizer_le_narrowGamma hE'Q hE' hE'2 (Quasithin.A4.mem_normalizer_of_conj_mem hgE')
 
 theorem narrowGamma_eq_top_of_seitz (hS : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo) {p : ℕ}
     {d : TauCeti.ValidLieTypeIndex} (hp : p.Prime) (hp2 : p ≠ 2) (hpd : p ≠ d.1.characteristic)
@@ -142,7 +125,7 @@ theorem narrowGamma_eq_top_of_seitz (hS : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo)
   set L := (TauCeti.CFSGIndex.lie d).Group
   have : Finite L := Finite.of_equiv K e.toEquiv
   set A' : Subgroup L := A.map e.toMonoidHom with hA'
-  have hA'el : IsElemAbelian p A' := isElemAbelian_map _ hA
+  have hA'el : IsElemAbelian p A' := StandardType.ggIE_isElemAbelian_map _ hA
   have hA'c : Nat.card A' = p ^ 2 := by rw [hA', Subgroup.card_map_of_injective e.injective, hAc]
   have hZL : ∀ l : L, MulAut.conj l = 1 → l = 1 := by
     intro l hl
@@ -160,7 +143,7 @@ theorem narrowGamma_eq_top_of_seitz (hS : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo)
     intro l hl
     exact Subgroup.mem_bot.2 (hZL l (MonoidHom.mem_ker.1 hl))
   have hgen := hS d p hp hp2 hpd hexc (A'.map (MulAut.conj : L →* MulAut L))
-    (isElemAbelian_map _ hA'el) (by rw [Subgroup.card_map_of_injective hinj, hA'c])
+    (StandardType.ggIE_isElemAbelian_map _ hA'el) (by rw [Subgroup.card_map_of_injective hinj, hA'c])
   have hK : Subgroup.closure {k : K | ∃ a ∈ A, a ≠ 1 ∧ k * a = a * k} = ⊤ := by
     rw [eq_top_iff]
     intro k _

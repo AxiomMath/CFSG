@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatC2Syl
 public import CFSG.Quasithin.H13.NQCatT513L24
 public import CFSG.Quasithin.H13.NQCatC2Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem l24_facts {R S : Subgroup A} (hR : CFSG.Blueprint.LieModel (ModO2 R) .PS
     have hyN : (y : A) ∈ R ⊓ Subgroup.normalizer ((S ⊓ R : Subgroup A) : Set A) := by
       refine ⟨y.2, ?_⟩
       have hyP : y ∈ Subgroup.normalizer (P : Set ↥R) := by
-        apply mem_normalizer_of_conj_mem
+        apply mem_normalizer_of_forall
         intro s hs
         have h1 : π (y * s * y⁻¹) ∈ P.map π := by
           rw [map_mul, map_mul, map_inv]
@@ -50,7 +51,7 @@ theorem l24_facts {R S : Subgroup A} (hR : CFSG.Blueprint.LieModel (ModO2 R) .PS
           rw [← hkerπ, MonoidHom.mem_ker, map_mul, map_inv, hs'e, inv_mul_cancel]
         have := P.mul_mem hs' h2
         rwa [mul_inv_cancel_left] at this
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro s hs
       exact (Subgroup.mem_normalizer_iff.mp hyP ⟨s, hs.2⟩).mp
         (show (⟨s, hs.2⟩ : ↥R) ∈ P from hs)
@@ -87,7 +88,7 @@ theorem l24_facts {R S : Subgroup A} (hR : CFSG.Blueprint.LieModel (ModO2 R) .PS
       rintro _ ⟨b, rfl⟩
       have hbN : ((b : ↥R) : A) ∈ Subgroup.normalizer ((S ⊓ R : Subgroup A) : Set A) :=
         (hX (b.2 : ((b : ↥R) : A) ∈ X)).2
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro _ ⟨s, hs, rfl⟩
       refine ⟨(b : ↥R) * s * (b : ↥R)⁻¹, ?_, by simp [fX]⟩
       have hs' : (s : A) ∈ S ⊓ R := hs
@@ -103,25 +104,20 @@ theorem l24_facts {R S : Subgroup A} (hR : CFSG.Blueprint.LieModel (ModO2 R) .PS
     obtain ⟨m, hm⟩ := hXo
     interval_cases hc : Nat.card X <;> omega
 
-omit [Finite A] in
-theorem mem_map_conj_iff {R : Subgroup A} {s y : A} :
-    y ∈ R.map (MulAut.conj s).toMonoidHom ↔ s⁻¹ * y * s ∈ R := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem conj_mem_inf_normalizer {R₁ R₂ S : Subgroup A} {s : A} (hs : s ∈ S)
     (hR₂ : R₂ = R₁.map (MulAut.conj s).toMonoidHom) {y : A}
     (hy : y ∈ R₁ ⊓ Subgroup.normalizer ((S ⊓ R₁ : Subgroup A) : Set A)) :
     s * y * s⁻¹ ∈ R₂ ⊓ Subgroup.normalizer ((S ⊓ R₂ : Subgroup A) : Set A) := by
   subst hR₂
-  refine Subgroup.mem_inf.mpr ⟨mem_map_conj_iff.mpr
+  refine Subgroup.mem_inf.mpr ⟨mem_conj_map.mpr
     (by rw [show s⁻¹ * (s * y * s⁻¹) * s = y by group]; exact hy.1),
-    mem_normalizer_of_conj_mem fun t ht => ?_⟩
+    mem_normalizer_of_forall fun t ht => ?_⟩
   have ht' : s⁻¹ * t * s ∈ S ⊓ R₁ := Subgroup.mem_inf.mpr
-    ⟨mul_mem (mul_mem (inv_mem hs) ht.1) hs, mem_map_conj_iff.mp ht.2⟩
+    ⟨mul_mem (mul_mem (inv_mem hs) ht.1) hs, mem_conj_map.mp ht.2⟩
   have h1 := (Subgroup.mem_normalizer_iff.mp hy.2 _).mp ht'
   have e : s * y * s⁻¹ * t * (s * y * s⁻¹)⁻¹ = s * (y * (s⁻¹ * t * s) * y⁻¹) * s⁻¹ := by group
   rw [e]
-  refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hs h1.1) (inv_mem hs), mem_map_conj_iff.mpr ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hs h1.1) (inv_mem hs), mem_conj_map.mpr ?_⟩
   rw [show s⁻¹ * (s * (y * (s⁻¹ * t * s) * y⁻¹) * s⁻¹) * s = y * (s⁻¹ * t * s) * y⁻¹ by group]
   exact h1.2
 
@@ -130,15 +126,15 @@ theorem conj_inv_mem_inf_normalizer {R₁ R₂ S : Subgroup A} {s : A} (hs : s �
     (hy : y ∈ R₂ ⊓ Subgroup.normalizer ((S ⊓ R₂ : Subgroup A) : Set A)) :
     s⁻¹ * y * s ∈ R₁ ⊓ Subgroup.normalizer ((S ⊓ R₁ : Subgroup A) : Set A) := by
   subst hR₂
-  refine Subgroup.mem_inf.mpr ⟨mem_map_conj_iff.mp hy.1,
-    mem_normalizer_of_conj_mem fun t ht => ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨mem_conj_map.mp hy.1,
+    mem_normalizer_of_forall fun t ht => ?_⟩
   have ht' : s * t * s⁻¹ ∈ S ⊓ R₁.map (MulAut.conj s).toMonoidHom := Subgroup.mem_inf.mpr
     ⟨mul_mem (mul_mem hs ht.1) (inv_mem hs),
-      mem_map_conj_iff.mpr (by rw [show s⁻¹ * (s * t * s⁻¹) * s = t by group]; exact ht.2)⟩
+      mem_conj_map.mpr (by rw [show s⁻¹ * (s * t * s⁻¹) * s = t by group]; exact ht.2)⟩
   have h1 := (Subgroup.mem_normalizer_iff.mp hy.2 _).mp ht'
   have e : s⁻¹ * y * s * t * (s⁻¹ * y * s)⁻¹ = s⁻¹ * (y * (s * t * s⁻¹) * y⁻¹) * s := by group
   rw [e]
-  exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hs) h1.1) hs, mem_map_conj_iff.mp h1.2⟩
+  exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hs) h1.1) hs, mem_conj_map.mp h1.2⟩
 
 variable {Q₁ Q₂ : Subgroup A}
 
@@ -197,7 +193,7 @@ theorem b_facts (h : CommPair Q₁ Q₂) {R₁ R₂ S B : Subgroup A} {s : A} (h
     intro y i j hy hc he
     rw [← he]
     exact Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨hy.2, le_normalizer_of_forall_comm (Y := Subgroup.zpowers y)
+      ⟨hy.2, LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (B := Subgroup.zpowers y)
         (fun a ha b hb => by
           obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
           exact (Commute.zpow_right (hc a ha) n).eq) (Subgroup.mem_zpowers y)⟩
@@ -263,9 +259,9 @@ theorem le_inf_normalizer_of_img (h : CommPair Q₁ Q₂) {R₁ R₂ S X : Subgr
   rw [hSRe]
   refine mul_mem (Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨ha'.2, ?_⟩)
     (Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨?_, hb'.2⟩)
-  · exact le_normalizer_of_forall_comm (X := S ⊓ R₂) (Y := Q₁)
+  · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (A := S ⊓ R₂) (B := Q₁)
       (fun u hu v hv => (h.comm v hv u (hR₂Q (Subgroup.mem_inf.mp hu).2)).symm) (h.img₁_le X ha)
-  · exact le_normalizer_of_forall_comm (X := S ⊓ R₁) (Y := Q₂)
+  · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (A := S ⊓ R₁) (B := Q₂)
       (fun u hu v hv => h.comm u (hR₁Q (Subgroup.mem_inf.mp hu).2) v hv) (h.img₂_le X hb)
 
 end CFSG.Quasithin.H13.NQCat.C2

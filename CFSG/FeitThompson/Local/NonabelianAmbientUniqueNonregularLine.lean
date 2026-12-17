@@ -29,6 +29,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -77,18 +80,6 @@ theorem map_conj_inv_eq_self_of_mem_centralizer {A : Subgroup G} {g : G}
     have h2 : (MulAut.conj g⁻¹ : G →* G) a = a := by simpa using key a ha
     rw [h2]; exact ha
   · exact ⟨x, hx, by simpa using key x hx⟩
-
-theorem mem_normalizer_inf_of_mem_of_mem {H K : Subgroup G} {g : G}
-    (hH : g ∈ normalizer (H : Set G)) (hK : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conj_smul_eq] at hH hK ⊢
-  rw [smul_inf, hH, hK]
-
-theorem mem_normalizer_centralizer_of_mem_normalizer {K : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conj_smul_eq] at hg ⊢
-  rw [← centralizer_conj_smul, hg]
 
 theorem eq_of_le_of_le_of_ne_of_natCard_eq_sq [Finite G] (hp : p.Prime) {A A₀ B : Subgroup G}
     (hAcard : Nat.card A = p ^ 2) (hA₀card : Nat.card A₀ = p) (h₀B : A₀ ≤ B) (hBA : B ≤ A)
@@ -194,7 +185,7 @@ theorem FNI_nonabelian_ambient_unique_nonregular_line
   have hA₀card : Nat.card A₀ = p := by
     rw [hA₀def, Nat.card_zpowers, orderOf_eq_prime (hAexp e heA) he1]
   have hcentA₀ : centralizer ((A₀ : Subgroup G) : Set G) = centralizer ({e} : Set G) := by
-    rw [hA₀def]; exact centralizer_coe_zpowers e
+    rw [hA₀def]; exact centralizer_zpowers_om e
   have hA₀C : sigmaCore M ⊓ centralizer ((A₀ : Subgroup G) : Set G) ≠ ⊥ := by
     rw [hcentA₀]; exact heC
   obtain ⟨hUniq, -⟩ :=
@@ -217,7 +208,7 @@ theorem FNI_nonabelian_ambient_unique_nonregular_line
       have hgP : g ∈ P := hRM ▸ mem_inf.2 ⟨hgR, hgMmem⟩
       have hfix : MulAut.conj g⁻¹ • A₀ = A₀ :=
         map_conj_inv_eq_self_of_mem_centralizer
-          (le_centralizer_of_isMulCommutative_of_le hPcomm (hA₀A.trans hAP) hgP)
+          (commutative_subgroup_le_centralizer hPcomm (hA₀A.trans hAP) hgP)
       exact hXA₀ (by rw [← hgX, hfix])
     have hCX : centralizer (X : Set G)
         = MulAut.conj g⁻¹ • centralizer ((A₀ : Subgroup G) : Set G) := by
@@ -243,7 +234,7 @@ theorem FNI_nonabelian_ambient_unique_nonregular_line
     have hXacard : Nat.card (zpowers a : Subgroup G) = p := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hAexp a ha) ha1]
     have hcent : centralizer ((zpowers a : Subgroup G) : Set G) = centralizer ({a} : Set G) :=
-      centralizer_coe_zpowers a
+      centralizer_zpowers_om a
     by_cases hXaA₀ : (zpowers a : Subgroup G) = A₀
     · rw [← hcent, hXaA₀]
       exact inf_le_right
@@ -262,8 +253,8 @@ theorem FNI_nonabelian_ambient_unique_nonregular_line
   rw [← hsemi.sup_eq]
   refine sup_le (hSA₀.trans (centralizer_le_normalizer _)) fun x hx => ?_
   rw [hA₀eq]
-  exact mem_normalizer_inf_of_mem_of_mem (hEnormA hx)
-    (mem_normalizer_centralizer_of_mem_normalizer (hsemi.le_normalizer (hSC.le hx)))
+  exact mem_normalizer_inf_of_mem (hEnormA hx)
+    (mem_normalizer_centralizer_of_mem (hsemi.le_normalizer (hSC.le hx)))
 
 end
 

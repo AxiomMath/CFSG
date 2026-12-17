@@ -8,9 +8,9 @@ public import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SymplecticB
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -31,7 +31,7 @@ theorem isLocallyBalancedAbs_two_psp {ℓ f r : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   have hinj := CFSG.RankThree.PartOne.KCSpFull.spConj_injective hℓ hf hK hr hrq
   have O := CFSG.RankThree.PartOne.KCSpComm.spOuter hℓ hf hr hK
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : NeZero r := ⟨by omega⟩
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj ?_ ?_
   · intro E hEin hE hEc H hH
@@ -51,7 +51,7 @@ theorem isLocallyBalancedAbs_two_psp {ℓ f r : ℕ} (hℓ : ℓ.Prime) (hf : 1 
       have hcap' : Nat.card ↥(D ⊓ innerAut (StatedProj (StatedSp r K))) = p := hcap
       rw [hbot, Subgroup.card_bot] at hcap'
       exact hp.one_lt.ne hcap'
-    obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+    obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     obtain ⟨hpf, σ, hσ, h, -, hxh⟩ :=
       CFSG.RankThree.PartOne.KCSpComm.noninner_element_data O hp hp2 (A := D) hxD hxin
     have hcomm : y * x = x * y := congrArg Subtype.val
@@ -92,7 +92,7 @@ theorem crossCharTwoFamCat_C : CrossCharTwoFamCat .C := by
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr : 3 ≤ r := hrange.1
   have hq2 : q.p ≠ 2 := hrange.2
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = q.p ^ q.exponent := by
@@ -113,7 +113,7 @@ theorem crossCharTwoFamAt_B_symplectic : CrossCharTwoFamAt .B regimeBSpTwo := by
   subst hd
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = q.p ^ q.exponent := by

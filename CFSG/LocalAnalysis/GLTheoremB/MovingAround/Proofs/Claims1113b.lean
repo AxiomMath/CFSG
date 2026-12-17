@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input1919
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem inner_typec_core (hI23 : Input23_20_W) (h112 : Prop112Statement) (h111 :
     refine sup_le ?_ ?_
     ·
       have hsub : IsSubnormal (K ⊓ Subgroup.centralizer ({x} : Set G)) (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) :=
-        isSubnormal_inf hsnKC _
+        IsSubnormal.inf hsnKC _
       have hcore : GLAPPrimeCoreOf 3 (K ⊓ Subgroup.centralizer ({x} : Set G)) ≤
           GLAPPrimeCoreOf 3 (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) :=
         glaPPrimeCoreOf_le_of_isSubnormal (by norm_num) hsub
@@ -65,7 +66,7 @@ theorem inner_typec_core (hI23 : Input23_20_W) (h112 : Prop112Statement) (h111 :
       unfold GLAPLayer
       refine sSup_le fun Q hQ => ?_
       have hsubQ : IsSubnormal (K ⊓ Subgroup.centralizer ({x} : Set G)) (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) :=
-        isSubnormal_inf hsnKC _
+        IsSubnormal.inf hsnKC _
       have hQ' : GLAPComponent 3 (Cg a ⊓ Subgroup.centralizer ({x} : Set G)) Q :=
         l119_glaPComponent_of_isSubnormal (by norm_num) hsubQ hQ
       have hJ : GLAPComponent 3 (Cg2 x a) Q := by
@@ -134,7 +135,7 @@ theorem inducesInner_of_plane_core (h1111 : Lemma1111Statement) (h1112 : Lemma11
     have h1 := Claims11x.eq_one_of_mem_coprime hN hT hmem (T.mul_mem (T.inv_mem hx) hy)
     rw [inv_mul_eq_one] at h1
     exact h1
-  have hD3 : IsPGroup 3 ↥D := Lemma118T.isPGroup_of_isElemAbelian hDel
+  have hD3 : IsPGroup 3 ↥D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDel
   have ha'D : a' ∉ D := fun h1 => hnotL (hDL h1)
   have hD'L : D.map π ≤ Lq ⊓ Subgroup.centralizer ({π a'} : Set (↥M ⧸ GLAPPrimeCore 3 ↥M)) := by
     rintro _ ⟨x, hx, rfl⟩
@@ -154,8 +155,8 @@ theorem inducesInner_of_plane_core (h1111 : Lemma1111Statement) (h1112 : Lemma11
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.1 (hDC hx)).symm k).eq
   have hSel : IsElemAbelian 3 S :=
-    isElemAbelian_sup_of_commute hDel (CFSG.Open.isElemAbelian_zpowers ha3') hDa
-  have hS3 : IsPGroup 3 ↥S := Lemma118T.isPGroup_of_isElemAbelian hSel
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hDel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3') hDa
+  have hS3 : IsPGroup 3 ↥S := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel
   have hSmap : S.map π ≤ E' ⊔ Subgroup.zpowers (π a') := by
     rw [hS, Subgroup.map_sup, MonoidHom.map_zpowers]
     exact sup_le_sup_right hDE' _
@@ -204,7 +205,7 @@ theorem inducesInner_of_plane_core (h1111 : Lemma1111Statement) (h1112 : Lemma11
   have hScard : Nat.card S = 27 := by
     have hc : ∀ x ∈ D, ∀ y ∈ Subgroup.zpowers a', x * y = y * x := fun x hx y hy =>
       (Subgroup.mem_centralizer_iff.1 (hDa hx) y hy).symm
-    rw [hS, CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_eq_mul_of_commute hc hDS, hD9,
+    rw [hS, card_sup_of_comm hc hDS, hD9,
       Nat.card_zpowers, orderOf_eq_prime ha3' ha'1]
   have hAscard : Nat.card As = 3 ^ 3 := by
     rw [hAs, Subgroup.card_map_of_injective M.subtype_injective, hScard]
@@ -242,7 +243,7 @@ theorem inducesInner_of_plane_core (h1111 : Lemma1111Statement) (h1112 : Lemma11
       · interval_cases j <;> norm_num at hge
       · omega
     rw [this]
-  have hIel : IsElemAbelian 3 (Es ⊓ As) := isElemAbelian_mono hEsel inf_le_left
+  have hIel : IsElemAbelian 3 (Es ⊓ As) := RankFourTheoremC.crossRank_isElemAbelian_of_le hEsel inf_le_left
   have hIr : CFSG.Open.pRank 3 (Es ⊓ As) = 2 := Lemma118T.pRank_eq_of_isElemAbelian_card hIel hIcard
   have hEAp : IsPGroup 3 ↥(Es ⊔ As) := by
     have hle : Es ⊔ As ≤ T.map M.subtype :=
@@ -250,7 +251,7 @@ theorem inducesInner_of_plane_core (h1111 : Lemma1111Statement) (h1112 : Lemma11
     exact (hT3.map M.subtype).to_le hle
   have hrkM : ∀ F : Subgroup G, F ≤ M → IsElemAbelian 3 F → CFSG.Open.pRank 3 F ≤ 4 :=
     fun F hFM hF => (Claims11x.pRank_le_tilde hFM hF).trans hrk4
-  obtain ⟨R, hR, hEsR⟩ := Lemma1112b.exists_isSylowIn_ge hEsM (Lemma118T.isPGroup_of_isElemAbelian hEsel)
+  obtain ⟨R, hR, hEsR⟩ := Lemma135.sylow_above3 hEsM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEsel)
   have hD0' := (h104v h.toCex117Base.toSec11.toSec10Fails h.pair (Or.inr hA3) hR).1 Es
     ⟨hEsR, hEsel, hEscard⟩
   obtain ⟨-, -, A1, hA1, hEsA1⟩ := hD0'
@@ -283,7 +284,7 @@ theorem inducesInner_of_plane_core (h1111 : Lemma1111Statement) (h1112 : Lemma11
   have hSec' : Sec11 G m 3 B M Es As := ⟨h.toCex117Base.toSec11.toSec10Fails, hpair⟩
   have hL34 : IsLThreeFour (barOf 3 K ⧸ Subgroup.center (barOf 3 K)) := by
     have hL := (h1111 h).2.2
-    exact l119_isLThreeFour_congr (l119_center_bot_quot (Lemma1112.center_eq_bot_of_isLThreeFour hL)).symm hL
+    exact HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv (l119_center_bot_quot (Lemma1112.center_eq_bot_of_isLThreeFour hL)).symm hL
   have hcfg := Inputs1114.cfg_of h1111 h119 h1112 h
   have hAsC : As ≤ Cg a := fun x hx => Subgroup.mem_centralizer_singleton_iff.2
     (congrArg Subtype.val (hAsel.1.is_comm.comm ⟨x, hx⟩ ⟨a, haAs⟩))
@@ -327,7 +328,7 @@ theorem nonsolvChevClaim_core (hQ : Lemma1113b.NonsolvQuasisimpleClaim)
   by_contra hchev
   obtain ⟨hnotL, hrk4, hSyl, hExp⟩ := hI29 _ Lq hLn hqs hKL hfaith hchev (Claims11x.four_le_pRank_tilde h)
     (π a') hord hC4' hrk3 hsolv
-  obtain ⟨Q', hQ', -⟩ := Lemma1112b.exists_isSylowIn_ge
+  obtain ⟨Q', hQ', -⟩ := Lemma135.sylow_above3
     (bot_le : ⊥ ≤ Lq ⊓ Subgroup.centralizer ({π a'} : Set (↥M ⧸ GLAPPrimeCore 3 ↥M))) IsPGroup.of_bot
   obtain ⟨hQexp, q₁, hq₁, q₂, hq₂, hq12⟩ := hSyl Q' hQ'
   have hord' : ∃ k : ℕ, orderOf a' = 3 ^ k := by

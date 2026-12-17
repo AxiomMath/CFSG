@@ -40,3 +40,23 @@ structure A38Facts : Prop where
 abbrev A39Facts : Prop := SchreierFact
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+
+public theorem outSolvable_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    (h : OutSolvable A) : OutSolvable B := by
+  obtain ⟨n, hn⟩ := h
+  let φ : MulAut A →* MulAut B := (MulAut.congr e).toMonoidHom
+  have hφ : Function.Surjective φ := (MulAut.congr e).surjective
+  refine ⟨n, (Subgroup.derivedSeries_le_map_derivedSeries (f := φ) hφ n).trans ?_⟩
+  rintro _ ⟨y, hy, rfl⟩
+  obtain ⟨a, rfl⟩ := hn hy
+  refine ⟨e a, ?_⟩
+  ext b
+  simp [φ, MulAut.congr_apply]
+
+end CFSG.LocalAnalysis.WeakClosure81

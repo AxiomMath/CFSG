@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterMuOneCore
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -99,7 +102,7 @@ theorem muOneCent_mem_V_of_comm_t_mem_szA₁ {z : G} (hz : z ∈ outerV₁ L T U
     (hσ : z * t * z⁻¹ * t⁻¹ ∈ szA₁ (szT₁ L T)) : z ∈ V := by
   obtain ⟨hzU, hzC⟩ := mem_outerV₁.mp hz
   have hzTV := hL.muOne_mem_sup_of_comm_t_mem_szA₁ hS hzU hσ
-  obtain ⟨y₁, hy₁, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hzTV
+  obtain ⟨y₁, hy₁, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hzTV
   have hy₁A : y₁ ∈ szA₁ (szT₁ L T) := by
     refine mem_szA₁.mpr ⟨hy₁, mem_centralizer_iff.mpr fun y₀ hy₀ => ?_⟩
     have hz₀ := mem_centralizer_iff.mp hzC y₀ hy₀
@@ -134,7 +137,7 @@ theorem muOneCent_conj_V₁ {w : G} (hwT : w ∈ T) (hwV : ∀ r ∈ V, w * r * 
       _ = w * (z * t * z⁻¹ * t⁻¹) * w⁻¹ := by group
       _ = ρ := by rw [← hρ]; exact hwV ρ hσz
   have e1 : ρ = r * ρ * r⁻¹ * (r * t * r⁻¹ * t⁻¹) := by
-    have h := SzC1.comm_t_mul r z t
+    have h := comm_t_mul r z t
     rw [hσw, ← hρ] at h
     exact h
   have hχ : ρ⁻¹ * (r * ρ * r⁻¹) ∈ szA₁ (szT₁ L T) := hL.conj_V₁ r hrU ρ hσz
@@ -166,7 +169,7 @@ theorem muOneCent_conj_U₁ {w : G} (hwT : w ∈ T) (hwV : ∀ r ∈ V, w * r * 
   have hV₁N : szT₁ L T ≤ normalizer (outerV₁ L T U₁ : Set G) := fun y hy =>
     mem_normalizer_outerV₁ (Subgroup.le_normalizer (hT₁U₁ hy)) (Subgroup.le_normalizer hy)
   rw [hlam] at hu
-  obtain ⟨y, hy, z, hz, rfl⟩ := ncyc_exists_mul_of_mem_sup hV₁N hu
+  obtain ⟨y, hy, z, hz, rfl⟩ := gmh_exists_mul_of_mem_sup hV₁N hu
   have hzC := (mem_outerV₁.mp hz).2
   have hwy : w * y * w⁻¹ ∈ szT₁ L T := (mem_normalizer_iff.mp (hTN₁ hwT) y).mp hy
   have hzA := hL.muOneCent_conj_V₁ hS hwT hwV hz
@@ -278,7 +281,7 @@ theorem muOneCent_card_le (hμV : ¬ U₁ ≤ centralizer (V : Set G))
         _ = u * r * w := by rw [hwr]; group
     exact hL.muOne_mem_szA₁_of_commute hS hc hμV hK hμ hu hSu hrV (mul_right_cancel h1).symm
   have hV₁card : Nat.card (outerV₁ L T U₁) ≤ (2 ^ f) ^ 3 := by
-    have hp := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hp := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := outerV₁ L T U₁) (B := szT₁ L T) hV₁N
     rw [sup_comm, ← hlam, hL.muOne_card_U₁ hS, hT₁card] at hp
     have hle : Nat.card (outerV₁ L T U₁ ⊓ szT₁ L T : Subgroup G) ≤ 2 ^ f := by
@@ -298,7 +301,7 @@ theorem muOneCent_card_le (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     mem_normalizer_of_forall_inv_mul_mul_mem fun r hr => by
       simpa using hL.muOne_conj_V hS (inv_mem (mem_outerV₁.mp (mem_inf.mp hz).1).1) hr
   have hXcard : Nat.card X ≤ (2 ^ f) ^ 2 := by
-    have hp := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hp := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := X) hXN
     rw [hS.conf.card] at hp
     have h1 : Nat.card (V ⊔ X : Subgroup G) ≤ (2 ^ f) ^ 3 :=
@@ -365,7 +368,7 @@ theorem muOneCent_exists_conj_eq (hμV : ¬ U₁ ≤ centralizer (V : Set G))
         _ = x * (g * s * g⁻¹) := by rw [hxdef]; group
     have hTH : Nat.card T ≤ Nat.card H := hKcard ▸ Subgroup.card_le_of_le hKH
     have hHN : H ≤ normalizer (U₁ : Set G) := inf_le_left.trans (hL.muOne_sup_le_normalizer hS)
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := U₁) (B := H) hHN
     rw [hL.muOne_card_U₁ hS] at hprod
     have hinf : Nat.card (U₁ ⊓ H : Subgroup G) ≤ (2 ^ f) ^ 3 := by
@@ -378,7 +381,7 @@ theorem muOneCent_exists_conj_eq (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     have htnot : t ∉ U₁ ⊔ H := by
       intro htH
       rw [sup_comm] at htH
-      obtain ⟨h, hh, u₀, hu₀, hhu⟩ := ncyc_exists_mul_of_mem_sup hHN htH
+      obtain ⟨h, hh, u₀, hu₀, hhu⟩ := gmh_exists_mul_of_mem_sup hHN htH
       have hct : h * t⁻¹ ∈ U₁ := by
         rw [show h * t⁻¹ = t * u₀⁻¹ * t⁻¹ by rw [← hhu]; group]
         exact (mem_normalizer_iff.mp (hL.T_le htT) _).mp (inv_mem hu₀)
@@ -396,9 +399,9 @@ theorem muOneCent_exists_conj_eq (hμV : ¬ U₁ ≤ centralizer (V : Set G))
       rcases h01 with h0 | h1
       · rw [h0, zero_mul] at hri
         exact (Nat.card_pos (α := (U ⊔ T : Subgroup G))).ne' hri.symm
-      · exact htnot (relIndex_eq_one.mp h1 (mem_sup_right htT))
+      · exact htnot (relIndex_eq_one.mp h1 (Subgroup.mem_sup_right htT))
     have hSU : U ⊔ T = U₁ ⊔ T := by rw [hL.muOne_sup_eq hS, sup_comm]
-    have hprodT := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprodT := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := U₁) (B := T) hL.T_le
     have hU₁T : U₁ ⊓ T = szT₁ L T :=
       le_antisymm (fun z hz => hL.muOne_mem_T₁_of_mem_T hS (mem_inf.mp hz).1 (mem_inf.mp hz).2)
@@ -420,7 +423,7 @@ theorem muOneCent_exists_conj_eq (hμV : ¬ U₁ ≤ centralizer (V : Set G))
         _ ≤ (2 ^ f) ^ 5 * Nat.card H := Nat.mul_le_mul_left _ hTH
     have e4 : 0 < (2 ^ f) ^ 5 * Nat.card H := Nat.mul_pos (pow_pos hq0 5) hHpos
     omega
-  obtain ⟨y, hy, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) huTV
+  obtain ⟨y, hy, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) huTV
   have hwr : w * r = r * w := by
     calc w * r = w * r * w⁻¹ * w := by group
       _ = r * w := by rw [hwV r hr]

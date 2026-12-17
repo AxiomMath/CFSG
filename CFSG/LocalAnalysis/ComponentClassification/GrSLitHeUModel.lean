@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZFactsModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -15,10 +16,10 @@ namespace HeGS
 theorem gsFixedLayer_eq_heK0 {p : Equiv.Perm (Fin 8330)} (hpZ : p ∈ heZ0) (hp1 : p ≠ 1) :
     gsFixedLayer heP p = heK0 := by
   have hpZ' := hpZ
-  rw [heZ0, LocalAnalysis.ComponentInitial.mem_map_center_iff] at hpZ'
+  rw [heZ0, Quasithin.SteinbergBQ.mem_map_center_subtype] at hpZ'
   obtain ⟨hpK, hpc⟩ := hpZ'
   have hconj : p ∈ Sporadic.Schreier.conjClass heP (heGenPerm 0) := by
-    rcases eq_of_comm_heK0 (heK0_le_heP hpK) (fun k hk => (hpc k hk).symm) with h | h | h | h
+    rcases eq_of_comm_heK0 (CFSG.ComponentClassification.GrSLit.HeGS.heK0_le hpK) (fun k hk => (hpc k hk).symm) with h | h | h | h
     · exact absurd h hp1
     · rw [h]
       exact ⟨1, one_mem _, by group⟩
@@ -31,7 +32,7 @@ theorem gsFixedLayer_eq_heK0 {p : Equiv.Perm (Fin 8330)} (hpZ : p ∈ heZ0) (hp1
   have hS : heK0.map (MulAut.conj c⁻¹).toMonoidHom ≤ centralizerIn heP (heGenPerm 0) := by
     rintro _ ⟨k, hk, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    refine mem_centralizerIn.mpr ⟨mul_mem (mul_mem (inv_mem hc) (heK0_le_heP hk)) hc, ?_⟩
+    refine mem_centralizerIn.mpr ⟨mul_mem (mul_mem (inv_mem hc) (CFSG.ComponentClassification.GrSLit.HeGS.heK0_le hk)) hc, ?_⟩
     have h1 := hpc k hk
     calc c⁻¹ * k * c * heGenPerm 0 = c⁻¹ * (k * (c * heGenPerm 0 * c⁻¹)) * c := by group
       _ = c⁻¹ * ((c * heGenPerm 0 * c⁻¹) * k) * c := by rw [h1]

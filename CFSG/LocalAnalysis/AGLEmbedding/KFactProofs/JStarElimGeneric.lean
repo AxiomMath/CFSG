@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarGenericDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem center_bot_of_simple_nonab {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h' | h'
-  · exact h'
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    exact hab (Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top a) b).symm
 
 theorem JStarElimDataOf.card_dvd_card {L₀ L : Type} [Group L₀] [Finite L₀] [Group L] {p B : ℕ}
     [IsSimpleGroup L] (hnc : ∃ a b : L, a * b ≠ b * a) (hOut : Group.IsSolvable (Outer L₀))
@@ -74,7 +68,7 @@ theorem JStarElimDataOf.orderTest {L₀ L : Type} [Group L₀] [Finite L₀] [Gr
     (h : JStarElimDataOf L₀ p B L) :
     Nat.card L ∣ Nat.card L₀ ∧ ∀ k : ℕ, p ^ k ∣ Nat.card L₀ → p ^ k ∣ B :=
   ⟨h.card_dvd_card hnc hOut, fun _ hk =>
-    h.pow_dvd_of_center_eq_bot (center_bot_of_simple_nonab hnc₀) hk⟩
+    h.pow_dvd_of_center_eq_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc₀) hk⟩
 
 theorem outer_solvable_of_simple_comm {L₀ : Type} [Group L₀] [Finite L₀] [IsSimpleGroup L₀]
     (hab : ∀ a b : L₀, a * b = b * a) : Group.IsSolvable (Outer L₀) := by
@@ -108,19 +102,6 @@ theorem JStarElimDataOf.orderTest_of_schreier {L₀ L : Type} [Group L₀] [Fini
     · have : Fact (Nat.card L).Prime := ⟨h1 ▸ hpr⟩
       have : IsCyclic L := isCyclic_of_prime_card rfl
       exact hab' (IsCyclic.isMulCommutative.is_comm.comm a b)
-
-theorem nonabelian_of_simple_of_sq_dvd {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    {q : ℕ} (hq : q.Prime) (h : q ^ 2 ∣ Nat.card G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  have : IsMulCommutative G := ⟨⟨hcomm⟩⟩
-  have hpr : (Nat.card G).Prime := Group.is_simple_iff_prime_card.mp inferInstance
-  rcases hpr.eq_one_or_self_of_dvd q ((dvd_pow_self q two_ne_zero).trans h) with h1 | h1
-  · exact hq.one_lt.ne' h1
-  · rw [h1] at h
-    have h2 := Nat.le_of_dvd hpr.pos h
-    have h3 := hpr.two_le
-    nlinarith
 
 theorem isCatalogGroup_of_list {p : ℕ} (hp : 2 ≤ p) {L₀ : Type} [Group L₀]
     (h : (∃ d : TauCeti.ValidLieTypeIndex, P1ThreeLieList p d ∧

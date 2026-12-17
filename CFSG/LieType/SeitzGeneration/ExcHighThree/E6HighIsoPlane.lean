@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6Reduction
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.RegularSolvable
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Purity
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootF4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -107,7 +108,7 @@ theorem planeCl_e6_of_isotropic (K : Type) [Field K] [Finite K] (hq : Nat.card K
   have hE₁le : E₁ ≤ (embE6F4 K).range := by
     rintro _ ⟨x, hx, rfl⟩
     exact hg x hx
-  have hι := embE6F4_injective K
+  have hι := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K
   set E₃ : Subgroup (adjointGroup .F4 K) := E₁.comap (embE6F4 K) with hE₃def
   have hE₃map : E₃.map (embE6F4 K) = E₁ := Subgroup.map_comap_eq_self hE₁le
   have hcardE₁ : Nat.card E₁ = 3 ^ 2 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOmegaBigCocycle
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

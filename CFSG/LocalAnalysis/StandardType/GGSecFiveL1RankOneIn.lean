@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGPosTagWeyl
 public import CFSG.LocalAnalysis.StandardType.GGRankOneSl2
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePresTags
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -29,7 +30,7 @@ private theorem l1f_exists_sl2_range_rankOne {K : Type} [Group K] {D : Universal
     have hM' : M ∈ Subgroup.closure
         (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
           Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) := by
-      rw [CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       exact Subgroup.mem_top M
     have hs : (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
         Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) ⊆
@@ -40,23 +41,23 @@ private theorem l1f_exists_sl2_range_rankOne {K : Type} [Group K] {D : Universal
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφu c]
         exact Subgroup.mem_sup_left
-          (((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩)
       · obtain ⟨c, rfl⟩ := hx
         change φ (sl2Lower c) ∈
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφl c]
         exact Subgroup.mem_sup_right
-          (((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
     exact Subgroup.mem_comap.mp
       (Subgroup.mem_closure.mp hM'
         ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).comap φ) hs)
   · change D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1) ≤ φ.range
     apply sup_le
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, by rw [hφu c, hc]⟩
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
       exact ⟨sl2Lower c, by rw [hφl c, hc]⟩
 
 private theorem l1f_rootLevi_perfect {K : Type} [Group K] {D : UniversalRootDatum K}
@@ -78,46 +79,6 @@ private theorem l1f_rootLevi_perfect {K : Type} [Group K] {D : UniversalRootDatu
     Group.IsPerfect.ofSurjective (f := φ.rangeRestrict) hsurj
   rw [← hφrange]
   exact Subgroup.isPerfect_iff.1 hperfR
-
-private lemma l1f_rootGroup_map_conj_weylLift {K G : Type} [Group K] [Group G]
-    (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
-    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (γ : Fin D.rank → ℤ)
-    (hγ : γ ∈ D.roots) :
-    (D.rootGroup (weylAction D.isFiniteType u γ)).map ψ =
-      (D.rootGroup γ).map ((MulAut.conj (ψ (ν u))).toMonoidHom.comp ψ) := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    refine ⟨(ν u)⁻¹ * y * ν u, ?_, ?_⟩
-    · have h := hν.conj_mem (u⁻¹) (weylAction D.isFiniteType u γ)
-        (weylAction_mem_roots D.isFiniteType u hγ) y hy
-      rw [map_inv ν u, inv_inv, weylAction_inv_apply_apply] at h
-      exact h
-    · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-        map_inv]
-      group
-  · rintro x ⟨z, hz, rfl⟩
-    refine ⟨ν u * z * (ν u)⁻¹, hν.conj_mem u γ hγ z hz, ?_⟩
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-
-private lemma l1f_ggRootLevi_map_conj_weylLift {K G : Type} [Group K] [Group G]
-    (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
-    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (i : Fin D.rank) :
-    (ggRootLevi D (weylAction D.isFiniteType u (Pi.single i 1))).map ψ =
-      ((ggRootLevi D (Pi.single i 1 : Fin D.rank → ℤ)).map ψ).map
-        (MulAut.conj (ψ (ν u))).toMonoidHom := by
-  have hsingle : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-    (isCTRootSystem D.isFiniteType D.divisible).single_mem i
-  have h1 := l1f_rootGroup_map_conj_weylLift D ν hν ψ u (Pi.single i 1) hsingle
-  have hsingle' : -(Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-    CFSG.LieType.Steinberg.OfCartan.neg_mem_roots D.isFiniteType hsingle
-  have h2 := l1f_rootGroup_map_conj_weylLift D ν hν ψ u (-(Pi.single i 1)) hsingle'
-  change (D.rootGroup (weylAction D.isFiniteType u (Pi.single i 1)) ⊔
-      D.rootGroup (-(weylAction D.isFiniteType u (Pi.single i 1)))).map ψ =
-    ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-(Pi.single i 1))).map ψ).map
-      (MulAut.conj (ψ (ν u))).toMonoidHom
-  rw [← map_neg (weylAction D.isFiniteType u) (Pi.single i 1)]
-  rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_map, Subgroup.map_map,
-    h1, h2]
 
 theorem ggSecFiveRankOneInPerfInput_holds :
     GGSecFiveRankOneInPerfInput := by
@@ -148,7 +109,7 @@ theorem ggSecFiveRankOneInPerfInput_holds :
       ggRootLevi (ggU t n f).D
         (weylAction (ggU t n f).D.isFiniteType w (Pi.single i 1)) := by
     obtain ⟨ν, hν⟩ := (ggTagFacts_of_admissible hadm h3).2.1
-    have hconj := l1f_ggRootLevi_map_conj_weylLift (ggU t n f).D ν hν
+    have hconj := ggRootLevi_map_conj_weylLift (ggU t n f).D ν hν
       (MonoidHom.id (ggU t n f).K) w i
     have hγ_eq : ggRootLevi (ggU t n f).D
         (weylAction (ggU t n f).D.isFiniteType w (Pi.single i 1)) =

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Phase1
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Swap
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 

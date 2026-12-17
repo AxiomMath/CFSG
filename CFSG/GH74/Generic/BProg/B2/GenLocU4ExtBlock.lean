@@ -4,6 +4,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4SuBase
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -17,13 +18,6 @@ namespace GenLocU4ExtBlock
 section Mat
 
 variable {K : Type} [Field K]
-
-theorem pow_eq_self_of_sq_neg_one {q : ℕ} (hq : q % 4 = 1) {a : K} (ha : a * a = -1) : a ^ q = a := by
-  obtain ⟨k, hk⟩ : ∃ k, q = 4 * k + 1 := ⟨q / 4, by omega⟩
-  have h4 : a ^ 4 = 1 := by
-    have : a ^ 4 = (a * a) * (a * a) := by ring
-    rw [this, ha]; norm_num
-  rw [hk, pow_succ, pow_mul, h4, one_pow, one_mul]
 
 theorem det_eq_one_of_sq_neg_one {q : ℕ} (hq : q % 4 = 1) (h2 : (2 : K) ≠ 0)
     (B : Matrix (Fin 2) (Fin 2) K) (hsq : B * B = -1) (hU : (B.map (· ^ q))ᵀ * B = 1) :

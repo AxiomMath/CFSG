@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.K426KSound
 public import CFSG.Certificates.Kernel.HeDihKSound
 public import CFSG.Certificates.Kernel.D4Sound
 public import CFSG.Certificates.Kernel.Misc.ArrEnumSound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -26,24 +27,20 @@ theorem aNg : AE.ng = 2 := Nat.eq_of_beq_eq_true nE.2.1
 theorem sN : SE.N = 9 := Nat.eq_of_beq_eq_true nE.2.2.1
 theorem sNg : SE.ng = 2 := Nat.eq_of_beq_eq_true nE.2.2.2
 
-theorem map_get {f : Array Nat → Array Nat} {a : Array (Array Nat)} {k : Nat} (hk : k < a.size) :
-    (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), getElem!_pos a k hk, Array.getElem_map]
-
 theorem aTSize : aTuples.size = 2 := rfl
 theorem sTSize : sTuples.size = 2 := rfl
 
 theorem aGet : ∀ k < 2, (aGens (levels ()))[k]! = unpack 1782 11 (AE.G k) := by
   intro k hk
   obtain ⟨h1, h2⟩ := rbA k hk
-  have e : (aGens (levels ()))[k]! = rebuild (levels ()) aTuples[k]! := map_get (by
+  have e : (aGens (levels ()))[k]! = rebuild (levels ()) aTuples[k]! := CFSG.map_getElem! (by
     rw [aTSize]; exact hk)
   rw [e, rebuild_eq h1, Nat.eq_of_beq_eq_true h2]
 
 theorem sGet : ∀ k < 2, (sGens (levels ()))[k]! = unpack 1782 11 (SE.G k) := by
   intro k hk
   obtain ⟨h1, h2⟩ := rbS k hk
-  have e : (sGens (levels ()))[k]! = rebuild (levels ()) sTuples[k]! := map_get (by
+  have e : (sGens (levels ()))[k]! = rebuild (levels ()) sTuples[k]! := CFSG.map_getElem! (by
     rw [sTSize]; exact hk)
   rw [e, rebuild_eq h1, Nat.eq_of_beq_eq_true h2]
 
@@ -106,13 +103,6 @@ theorem memA {x : Nat} (h : memIdxK AE.N AE.T AE.S x = true) :
     (aCert (levels ())).pts.toList.any (eqA 1782 (unpack 1782 11 x)) = true :=
   any_of_memIdxK hw enumA.2.1 enumA.2.2 pAT h
 
-theorem inP_of {G : Nat} (h : Nat.beq (Nat.shiftRight G (1782 * 11)) 0 = true ∧
-    allN 1782 (fun t => Nat.blt (pg 11 (mask 11) G t) 1782) = true ∧
-    siftK 1782 11 (mask 11) (1782 * 11) (pidn 1782 11) SuzC.LR SuzC.TRI SuzC.BP 6 0 G = true) :
-    inP (levels ()) (unpack 1782 11 G) = true := by
-  unfold inP CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.levels
-  exact siftA_of Suz2306.binds Suz2306.perm SuzC.hl h
-
 theorem c1 : derivedLeOK 1782 (cGens (levels ())) (aGens (levels ())) cKeys (aCert (levels ()))
     360 = true :=
   derivedLeOK_of hw enumA.1 enumA.2.1 enumA.2.2 pAT c_gen pC bindA pA aN derA
@@ -127,7 +117,7 @@ theorem c2 : allLt (aGens (levels ())).size (fun l => inP (levels ()) (aGens (le
   rw [aGet l hl, yGet, inP_of (siftAG l hl)]
   unfold commA
   rw [comp_unpack' hw hp hy, comp_unpack' hw hy hp,
-    eqA_unpack' hw (permB_pcomp hw hp hy) (permB_pcomp hw hy hp)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp hy) (CFSG.KC.Wit3.permB_mul hw hy hp)]
   exact commY l hl
 
 theorem c3 : wordsOneOK 1782 (aGens (levels ())) j3tLiftRels = true := by
@@ -153,7 +143,7 @@ theorem c6 : commA 1782 (sGens (levels ()))[0]! (sGens (levels ()))[1]! = true :
   rw [sGet 0 (by norm_num), sGet 1 (by norm_num)]
   unfold commA
   rw [comp_unpack' hw h0 h1, comp_unpack' hw h1 h0,
-    eqA_unpack' hw (permB_pcomp hw h0 h1) (permB_pcomp hw h1 h0)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw h0 h1) (CFSG.KC.Wit3.permB_mul hw h1 h0)]
   exact commS
 
 theorem c7 : allLt (sGens (levels ())).size
@@ -190,14 +180,14 @@ theorem c10 : eqA 1782 (conjA 1782 (tArr (levels ())) (sGens (levels ()))[0]!)
     (sGens (levels ()))[0]! = true := by
   have h0 := (pAS 0 (by norm_num)).2
   rw [sGet 0 (by norm_num), tGet, conj_unpack' hw pT h0,
-    eqA_unpack' hw (permB_pcomp hw pT (permB_pcomp hw h0 (permB_pinvS hw pT))) h0]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw pT (CFSG.KC.Wit3.permB_mul hw h0 (CFSG.KC.Wit3.permB_inv hw pT))) h0]
   exact conjTS.1
 
 theorem c11 : eqA 1782 (conjA 1782 (tArr (levels ())) (sGens (levels ()))[1]!)
     (powArr 1782 (sGens (levels ()))[1]! 2) = true := by
   have h1 := (pAS 1 (by norm_num)).2
   rw [sGet 1 (by norm_num), tGet, conj_unpack' hw pT h1, pow_unpack' hw h1,
-    eqA_unpack' hw (permB_pcomp hw pT (permB_pcomp hw h1 (permB_pinvS hw pT)))
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw pT (CFSG.KC.Wit3.permB_mul hw h1 (CFSG.KC.Wit3.permB_inv hw pT)))
       (permB_ppow hw h1 2)]
   exact conjTS.2
 

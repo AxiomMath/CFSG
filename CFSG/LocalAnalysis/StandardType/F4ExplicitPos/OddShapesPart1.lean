@@ -83,38 +83,6 @@ theorem f4_typeA_rank_le_two_odd
     · exact (not_comp_eq_longA3_F4_odd hNodd hμ hcomp).elim
   · omega
 
-private theorem image_image_smul_odd {S : Set (Fin Tag.F4.rank → ℤ)}
-    {v w : WeylGroup Tag.F4} :
-    (fun α => v • α) '' ((fun α => w • α) '' S) =
-      (fun α => (v * w) • α) '' S := by
-  rw [Set.image_image]
-  congr 1
-  funext α
-  exact (mul_smul v w α).symm
-
-private theorem singleton_shape_odd
-    (x : Option (Fin Tag.F4.rank)) :
-    ∃ (w : WeylGroup Tag.F4) (j : Fin Tag.F4.rank),
-      kacF4.rootsOf ({x} : Set (Option (Fin Tag.F4.rank))) =
-        (fun α => w • α) ''
-          ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)) := by
-  obtain ⟨w, j, hwj⟩ :=
-    isRoot_iff_exists_smul_single.1 (KacData.isRoot_extRoot kacF4 x)
-  refine ⟨w, j, ?_⟩
-  rw [rootsOf_singleton kacF4 x]
-  ext γ
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_image]
-  constructor
-  · rintro (rfl | rfl)
-    · exact ⟨Pi.single j 1, Or.inl rfl, hwj⟩
-    · exact ⟨-Pi.single j 1, Or.inr rfl, by rw [smul_neg, hwj]⟩
-  · rintro ⟨α, hα, rfl⟩
-    rcases hα with rfl | rfl
-    · left
-      exact hwj
-    · right
-      rw [smul_neg, hwj]
-
 theorem f4_rank_le_two_component_shape_odd
     {Ω : Type} [Field Ω] [IsAlgClosed Ω]
     {N : ℕ} (hN : 0 < N) (_hNodd : N % 2 = 1) (hNΩ : (N : Ω) ≠ 0)
@@ -161,44 +129,44 @@ theorem f4_rank_le_two_component_shape_odd
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   ·
     have hC : C = ({none} : Finset (Option (Fin Tag.F4.rank))) := by rw [hCdef]; decide +kernel
-    obtain ⟨w, j, hw⟩ := singleton_shape_odd none
+    obtain ⟨w, j, hw⟩ := singleton_shape none
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         (fun α => w • α) ''
           ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)) := by
       simpa [hC] using hw
-    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul_odd]⟩⟩
+    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul]⟩⟩
   ·
     have hC : C = ({some 0} : Finset (Option (Fin Tag.F4.rank))) := by rw [hCdef]; decide +kernel
-    obtain ⟨w, j, hw⟩ := singleton_shape_odd (some 0)
+    obtain ⟨w, j, hw⟩ := singleton_shape (some 0)
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         (fun α => w • α) ''
           ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)) := by
       simpa [hC] using hw
-    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul_odd]⟩⟩
+    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul]⟩⟩
   ·
     have hC : C = ({some 1} : Finset (Option (Fin Tag.F4.rank))) := by rw [hCdef]; decide +kernel
-    obtain ⟨w, j, hw⟩ := singleton_shape_odd (some 1)
+    obtain ⟨w, j, hw⟩ := singleton_shape (some 1)
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         (fun α => w • α) ''
           ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)) := by
       simpa [hC] using hw
-    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul_odd]⟩⟩
+    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul]⟩⟩
   ·
     have hC : C = ({some 2} : Finset (Option (Fin Tag.F4.rank))) := by rw [hCdef]; decide +kernel
-    obtain ⟨w, j, hw⟩ := singleton_shape_odd (some 2)
+    obtain ⟨w, j, hw⟩ := singleton_shape (some 2)
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         (fun α => w • α) ''
           ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)) := by
       simpa [hC] using hw
-    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul_odd]⟩⟩
+    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul]⟩⟩
   ·
     have hC : C = ({some 3} : Finset (Option (Fin Tag.F4.rank))) := by rw [hCdef]; decide +kernel
-    obtain ⟨w, j, hw⟩ := singleton_shape_odd (some 3)
+    obtain ⟨w, j, hw⟩ := singleton_shape (some 3)
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         (fun α => w • α) ''
           ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)) := by
       simpa [hC] using hw
-    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul_odd]⟩⟩
+    exact ⟨v * w, Or.inl ⟨j, by rw [hi', hroots, image_image_smul]⟩⟩
   ·
     have hC : C = ({none, some 0} : Finset (Option (Fin Tag.F4.rank))) := by
       rw [hCdef]; decide +kernel
@@ -211,7 +179,7 @@ theorem f4_rank_le_two_component_shape_odd
           by simpa [hC] using (f4_long01_isRoot a b hab).2.1⟩),
         frameRoots_f4Sigma01]
     exact ⟨v * (coxeterSystem Tag.F4).wordProd f4WordLong,
-      Or.inr (Or.inl (by rw [hi', hroots, image_image_smul_odd]))⟩
+      Or.inr (Or.inl (by rw [hi', hroots, image_image_smul]))⟩
   ·
     have hC : C = ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by
       rw [hCdef]; decide +kernel
@@ -223,7 +191,7 @@ theorem f4_rank_le_two_component_shape_odd
       decide +kernel
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         parabolicRoots Tag.F4 f4LongSupport :=
-      rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
+      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
     exact ⟨v, Or.inr (Or.inl (by rw [hi', hroots]))⟩
   ·
     have hC : C = ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) := by
@@ -236,7 +204,7 @@ theorem f4_rank_le_two_component_shape_odd
       decide +kernel
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) = b2LeviRoots := by
       rw [b2LeviRoots]
-      exact rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := nodesTU) hnone hCJ
+      exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := nodesTU) hnone hCJ
     exact ⟨v, Or.inr (Or.inr (Or.inr (by rw [hi', hroots])))⟩
   ·
     have hC : C = ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by
@@ -249,7 +217,7 @@ theorem f4_rank_le_two_component_shape_odd
       decide +kernel
     have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) =
         parabolicRoots Tag.F4 f4ShortSupport :=
-      rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
+      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
     exact ⟨v, Or.inr (Or.inr (Or.inl (by rw [hi', hroots])))⟩
 
 theorem rootDiagUnit_pow_eq_one_of_coord {Ω : Type} [Field Ω] {N : ℕ}

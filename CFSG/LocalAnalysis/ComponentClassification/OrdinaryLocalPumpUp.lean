@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionLayerOrbitLocation
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalComponentBlock
 public import CFSG.LocalAnalysis.ComponentClassification.OddQuotientLocalRecognition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem ordinary_local_enters_twoLayer {G : Type*} [Group G] [Finite G]
     rfl
   have hlocal := OrdinaryComponentTransport.map_nested equivalence component
     (Subgroup.centralizer {element}) hcomponent
-  rw [UniversalComponentBlock.singleton_centralizer_map, hprojection] at hlocal
+  rw [map_centralizer_singleton_eq, hprojection] at hlocal
   let : Group.IsPerfect (component.subgroupOf (Subgroup.centralizer {element})) := ⟨hcomponent.2.2.1⟩
   let inclusion := Subgroup.subgroupOfEquivOfLe hcentralizer
   let : Group.IsPerfect component :=
@@ -87,7 +88,7 @@ theorem enters_twoLayer_of_proper_outer {G : Type*} [Group G] [Finite G]
   have hprojection : equivalence.toMonoidHom = QuotientGroup.mk' (⊥ : Subgroup G) := by ext member; rfl
   have hlocal := OrdinaryComponentTransport.map_nested equivalence component
     (Subgroup.centralizer {element}) hcomponent
-  rw [UniversalComponentBlock.singleton_centralizer_map, hprojection] at hlocal
+  rw [map_centralizer_singleton_eq, hprojection] at hlocal
   have hcoreLocal := OddQuotientLocalRecognition.core_local_image_of_odd_quotient
     (⊥ : Subgroup G) (by rw [Subgroup.card_bot]; decide) element horder component hcentralizer hlocal
   let : Group.IsPerfect (component.subgroupOf (Subgroup.centralizer {element})) := ⟨hcomponent.2.2.1⟩

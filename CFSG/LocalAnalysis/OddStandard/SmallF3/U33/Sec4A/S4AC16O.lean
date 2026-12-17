@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16J
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16K
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16L
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16N
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,11 +58,11 @@ theorem c16_false (h : L41GPh15 t L S x₁ x₂ lam rho)
     intro x hxQ hfix
     have hxc : x ∈ centralizer ({rho} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact n4_comm_of_conj_eq hfix
+      exact mul_comm_of_conj_eq hfix
     have hxt : x ∈ zpowers t := by
       rw [← q14_cent_Q_rho h.toL41GPh10]
       exact Subgroup.mem_inf.mpr ⟨hxQ, hxc⟩
-    exact pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hxt
+    exact eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hxt
   have htQ : t ∈ l41Q t x₁ x₂ rho := q14_t_mem_Q h.toL41GPh8
   have hQm := c16_beta_qm H hR hR3 hQt
   have hQc : Nat.card (l41Q t x₁ x₂ rho) = 2 ^ 9 := by

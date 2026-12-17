@@ -15,12 +15,8 @@ namespace CFSG.GH74.E2
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.GH74.Generic
 
-theorem j2Sec_check :
-    (opsP 5 14).secCheck j2Sec = true :=
-  Certificates.certificate5006
-
 theorem rankCertified_J2 : RankCertified NativeSporadic.J2 3 :=
-  rankCertified_of_secCheck (specP 5 14) j2Sec j2Sec_check (by decide)
+  rankCertified_of_secCheck (specP 5 14) j2Sec Certificates.certificate5006 (by decide)
 
 theorem rankCertified_of_isSporadic_J2 {S : Type} [Group S]
     (h : NativeSporadic.IsSporadic S .J2) : RankCertified S 3 := by

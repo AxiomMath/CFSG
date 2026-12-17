@@ -47,7 +47,7 @@ theorem false_of_R_Y_of_local (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : S
     exact Nat.Coprime.pow_right k (by norm_num)
   have hNRW : NR ≤ Subgroup.normalizer (W : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 NR))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 NR))
   have hEW : E ≤ Subgroup.normalizer (W : Set G) := hER.trans hNRW
   have hBW : B ≤ Subgroup.normalizer (W : Set G) := h.B_le_E.trans hEW
   have hYNR : Y ≤ NR := hYR.trans (Subgroup.centralizer_le_normalizer _)
@@ -155,7 +155,7 @@ theorem false_of_R_Y_of_local (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : S
   set θZ' := inSubgroup (aschbacherSolvableCore 3) Z' with hθZ'
   have hθZ'eq : θZ' = Z' ⊓ T := theta_eq_inf_of_mem_thetaComponentsIn hZ'
   have hZ'p := isPerfect_of_mem_thetaComponentsIn hZ'
-  have hZ'q := isQuasisimple_of_mem_thetaComponentsIn hZ'
+  have hZ'q := Sec18.quasisimple_of_mem_thetaComponentsIn hZ'
   have hZ'Yθ : Z' ≤ Y ⊔ θZ' := by
     intro z hz
     have hz' : z ∈ (Y : Set G) * (T : Set G) := by
@@ -182,13 +182,13 @@ theorem false_of_R_Y_of_local (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : S
     have hXZ' : U ⊔ θZ' ≤ Z' := sup_le hUZ' (theta_le Z')
     have hZ'X : Z' ≤ Subgroup.normalizer ((U ⊔ θZ' : Subgroup G) : Set G) := by
       refine hZ'Yθ.trans (sup_le ?_ ?_)
-      · apply le_normalizer_sup_of_conj
+      · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
         · intro y hy x hx
           exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
-            (le_normalizer_commutator_right V₀ Y hy) x).mp hx)
+            (Subgroup.normalizer_commutator_ge_right V₀ Y hy) x).mp hx)
         · intro y hy x hx
           exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hYθZ' hy) x).mp hx)
-      · apply le_normalizer_sup_of_conj
+      · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
         · intro t ht u hu
           have h1 : u⁻¹ * t * u⁻¹⁻¹ ∈ θZ' := (Subgroup.mem_normalizer_iff.mp
             (le_normalizer_theta Z' (Z'.inv_mem (hUZ' hu))) t).mp ht
@@ -205,7 +205,7 @@ theorem false_of_R_Y_of_local (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : S
       have hUsol : Group.IsSolvable U := by
         have : Group.IsNilpotent U := hU2.isNilpotent
         infer_instance
-      have hXsol := isSolvable_sup_of_le_normalizer hUθN (theta_solvable_and_not_dvd Z').1 hUsol
+      have hXsol := isSolvable_sup_of_le_normalizer hUθN (Item422Proof.inSubgroup_theta_solvable_coprime Z').1 hUsol
       rw [sup_assoc, sup_idem] at hcov
       rw [sup_comm] at hXsol
       have hsol : Group.IsSolvable Z' := hcov ▸ hXsol

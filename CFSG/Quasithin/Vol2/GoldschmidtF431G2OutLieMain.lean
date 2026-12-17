@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructLoc
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -14,12 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasith
   CFSG.QuasithinUnique CFSG.GH74.GLS.Stage4.Hex CFSG.Quasithin.H13.F431.D4q.Struct
 
 section Generic
-
-theorem map_conj_conj_inv' {H : Type} [Group H] (S : Subgroup H) (c : H) :
-    (S.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 end Generic
 
@@ -55,10 +50,10 @@ theorem exists_normalized_g2 {D : Type} [Group D] {f : ℕ} (hD : LieModel D .G2
   have hP1 : ∀ (X : Subgroup D) (Y : Subgroup (C K)),
       X.map ε₀.toMonoidHom = Y.map (MulAut.conj c).toMonoidHom →
         (X.map ε₀.toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = Y :=
-    fun X Y h => by rw [h, map_conj_conj_inv']
+    fun X Y h => by rw [h, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   refine ⟨K, hF, hFin, hcp, hKc, hf, ⟨ε₀⟩, E2.toLieAmalgamExt, ⟨?_, ?_⟩, ⟨(L1.trans L2).toKIso⟩⟩
   · show E1.TD.map (MulAut.conj c⁻¹).toMonoidHom = U K
-    rw [show E1.TD = A.TD.map ε₀.toMonoidHom from rfl, hTD, map_conj_conj_inv']
+    rw [show E1.TD = A.TD.map ε₀.toMonoidHom from rfl, hTD, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
     rfl
   · have q1 : ∀ i, (A.P1.map ε₀.toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom =
         (parabolicSubgroup Tag.G2 K {Setup.X6.g2Index i}).subgroupOf (adjointGroup Tag.G2 K) →

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.FixedPointQuotientCard
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -53,25 +54,13 @@ section JLevel
 
 variable {J Z : Subgroup G} [(Z.subgroupOf J).Normal]
 
-omit [Finite G] [(Z.subgroupOf J).Normal] in
-private theorem mk_eq_iff {a b : G} (ha : a ∈ J) (hb : b ∈ J) :
-    (QuotientGroup.mk ⟨a, ha⟩ : ↥J ⧸ Z.subgroupOf J) = QuotientGroup.mk ⟨b, hb⟩ ↔
-      a⁻¹ * b ∈ Z := by
-  rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-  rfl
-
-omit [Finite G] in
-private theorem mk_eq_one_iff {a : G} (ha : a ∈ J) :
-    (QuotientGroup.mk ⟨a, ha⟩ : ↥J ⧸ Z.subgroupOf J) = 1 ↔ a ∈ Z := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
 omit [Finite G] in
 private theorem quot_comm (hJ' : ∀ a ∈ J, ∀ b ∈ J, ⁅a, b⁆ ∈ Z) (u v : ↥J ⧸ Z.subgroupOf J) :
     u * v = v * u := by
   obtain ⟨⟨a, ha⟩, rfl⟩ := QuotientGroup.mk_surjective u
   obtain ⟨⟨b, hb⟩, rfl⟩ := QuotientGroup.mk_surjective v
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  refine (mk_eq_iff (Z := Z) (J.mul_mem ha hb) (J.mul_mem hb ha)).mpr ?_
+  refine (qmk_eq_iff (H := Z) (J.mul_mem ha hb) (J.mul_mem hb ha)).mpr ?_
   have h1 := hJ' b⁻¹ (J.inv_mem hb) a⁻¹ (J.inv_mem ha)
   have h2 : (a * b)⁻¹ * (b * a) = ⁅b⁻¹, a⁻¹⁆ := by
     rw [commutatorElement_def]
@@ -83,7 +72,7 @@ omit [Finite G] in
 private theorem quot_sq (hJ2 : ∀ j ∈ J, j * j ∈ Z) (v : ↥J ⧸ Z.subgroupOf J) : v * v = 1 := by
   obtain ⟨⟨a, ha⟩, rfl⟩ := QuotientGroup.mk_surjective v
   rw [← QuotientGroup.mk_mul]
-  exact (mk_eq_one_iff (Z := Z) (J.mul_mem ha ha)).mpr (hJ2 a ha)
+  exact (qmk_eq_one_iff (U := Z) (J.mul_mem ha ha)).mpr (hJ2 a ha)
 
 theorem exists_conj_mul_mem_of_card_fix_sq
     (hJ' : ∀ a ∈ J, ∀ b ∈ J, ⁅a, b⁆ ∈ Z) (hJ2 : ∀ j ∈ J, j * j ∈ Z)
@@ -103,7 +92,7 @@ theorem exists_conj_mul_mem_of_card_fix_sq
     intro v
     obtain ⟨⟨j, hj⟩, rfl⟩ := QuotientGroup.mk_surjective v
     rw [hσ j hj, hσ _ ((Subgroup.mem_normalizer_iff.mp hx j).mp hj)]
-    refine (mk_eq_iff (Z := Z) _ hj).mpr ?_
+    refine (qmk_eq_iff (H := Z) _ hj).mpr ?_
     have h1 := hJ' (x * x) hxx j⁻¹ (J.inv_mem hj)
     have h2 : (x * (x * j * x⁻¹) * x⁻¹)⁻¹ * j = ⁅x * x, j⁻¹⁆ := by
       have e : x * (x * j * x⁻¹) * x⁻¹ = (x * x) * j * (x * x)⁻¹ := by group
@@ -131,7 +120,7 @@ theorem exists_conj_mul_mem_of_card_fix_sq
         (QuotientGroup.mk ⟨x * x, hxx⟩ : ↥J ⧸ Z.subgroupOf J)⁻¹ := by
     intro y hy hyy
     rw [← hσ' _ hy, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv]
-    refine (mk_eq_iff (Z := Z) (J.mul_mem (hxJ' _ hy) hy) (J.inv_mem hxx)).mpr ?_
+    refine (qmk_eq_iff (H := Z) (J.mul_mem (hxJ' _ hy) hy) (J.inv_mem hxx)).mpr ?_
     have h1 : (x⁻¹ * (x⁻¹ * y) * x * (x⁻¹ * y))⁻¹ * (x * x)⁻¹ = (y * y)⁻¹ := by group
     show (x⁻¹ * (x⁻¹ * y) * x * (x⁻¹ * y))⁻¹ * (x * x)⁻¹ ∈ Z
     rw [h1]
@@ -156,7 +145,7 @@ theorem exists_conj_mul_mem_of_card_fix_sq
   have heJ : (x⁻¹ * y₁)⁻¹ * (x⁻¹ * u * x) * (x⁻¹ * y₂) * u⁻¹ ∈ J :=
     J.mul_mem (J.mul_mem (J.mul_mem (J.inv_mem h₁) (hxJ' u hu)) h₂) (J.inv_mem hu)
   refine ⟨u, hu, (x⁻¹ * y₁)⁻¹ * (x⁻¹ * u * x) * (x⁻¹ * y₂) * u⁻¹, ?_, ?_⟩
-  · refine (mk_eq_one_iff (Z := Z) heJ).mp ?_
+  · refine (qmk_eq_one_iff (U := Z) heJ).mp ?_
     have h1 : (QuotientGroup.mk ⟨(x⁻¹ * y₁)⁻¹ * (x⁻¹ * u * x) * (x⁻¹ * y₂) * u⁻¹, heJ⟩ :
         ↥J ⧸ Z.subgroupOf J) =
         ā₁⁻¹ * σ (QuotientGroup.mk ⟨u, hu⟩) * ā₂ * (QuotientGroup.mk ⟨u, hu⟩)⁻¹ := by

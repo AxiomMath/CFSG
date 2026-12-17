@@ -124,26 +124,12 @@ theorem betaU_coe (ρ : Γ →* SL(3, F)) (hρ : L1Rep ρ) (x : Γ) :
   rfl
 
 omit [Finite F] [CharP F 2] in
-private theorem ablk_dualHom_blk (K : SL(2, F)) :
-    ablk (dualHom F 3 (CFSG.Quasithin.SL3Model.blk K)) =
-      ((K⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ := by
-  rw [dualHom_apply, ← map_inv CFSG.Quasithin.SL3Model.blk]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [ablk, slT_coe, CFSG.Quasithin.SL3Model.blk_coe, Matrix.adjugate_fin_two]
-
-omit [Finite F] [CharP F 2] in
 theorem Umat_blk (K : SL(2, F)) :
     Umat (CFSG.Quasithin.SL3Model.blk K) = ((K⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ := by
   have h00 : (CFSG.Quasithin.SL3Model.blk K : Matrix (Fin 3) (Fin 3) F) 0 0 = 1 := by
     simp [CFSG.Quasithin.SL3Model.blk_coe]
   unfold Umat
   rw [h00, one_smul, ablk_dualHom_blk]
-
-omit [Finite F] [CharP F 2] in
-theorem dualHom_inv_coe (N : SL(2, F)) :
-    (((dualHom F 2 N)⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ = N.1 := by
-  rw [dualHom_apply, ← slT_inv, inv_inv, slT_coe, Matrix.transpose_transpose]
 
 omit [Finite F] [CharP F 2] in
 theorem actUg_blk (K : SL(2, F)) (v : Fin 2 → F) :

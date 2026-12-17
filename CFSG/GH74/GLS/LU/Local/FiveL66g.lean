@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66f
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -37,16 +40,16 @@ theorem FiveCtx.card_TT (c : FiveCtx G p f z S K₁ K₂ t u) : Nat.card ↥(TT 
   have hz2 : z * z = 1 := c.hs.z_sq
   have ht2 : t * t = 1 := c.hs.t_sq
   have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ zpowers t, a * b = b * a :=
-    commute_zpowers_zu c.hs.zt_comm
+    zpowers_commute c.hs.zt_comm
   have hdisj : zpowers z ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    rcases mem_zpowers_of_sq_eq_one hz2 hx1 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hx1 with h1 | h1
     · rw [h1]; exact Subgroup.one_mem _
-    · rcases mem_zpowers_of_sq_eq_one ht2 hx2 with h2 | h2
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hx2 with h2 | h2
       · rw [h2]; exact Subgroup.one_mem _
       · exact absurd (h2.symm.trans h1) c.t_ne_z
-  rw [TT, card_sup_of_commute_disjoint hcomm hdisj]
+  rw [TT, card_sup_eq_mul hcomm hdisj]
   have hz : Nat.card ↥(zpowers z) = 2 := by rw [Nat.card_zpowers]; exact c.hs.z_inv
   have ht : Nat.card ↥(zpowers t) = 2 := by
     rw [Nat.card_zpowers]
@@ -63,7 +66,7 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K�
 
 theorem conj_mem_normalizer_of_cj {K : Subgroup G} {g u : G}
     (h : ∀ a ∈ cj K g, u * a * u⁻¹ ∈ cj K g) : g * u * g⁻¹ ∈ normalizer (K : Set G) := by
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro k hk
   have ha : g⁻¹ * k * g ∈ cj K g := by
     rw [mem_cj]; simpa [mul_assoc] using hk

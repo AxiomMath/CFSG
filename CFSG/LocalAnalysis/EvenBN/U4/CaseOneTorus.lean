@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOnePrelim
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusEight
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,8 +11,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 namespace Setting
@@ -107,8 +108,8 @@ theorem exists_transitive_torus_V2 (hS : Setting h L η t Q T) {k₂ : Type} [Fi
       rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
     have hjR : j ∈ normalizer (miyamotoRG h L η t Q : Set G) := by
       rw [← hS.F2_sup_V2]
-      exact mem_normalizer_sup ((hMH.trans inf_le_left) (hJM hj)) (hJV hj)
-    exact mem_normalizer_inf hjR (mem_normalizer_centralizer (mem_normalizer_of_mem_centralizer'
+      exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes ((hMH.trans inf_le_left) (hJM hj)) (hJV hj)
+    exact mem_normalizer_inf_of_mem hjR (mem_normalizer_centralizer_of_mem (mem_normalizer_of_mem_centralizer'
       (centralizer_le (SetLike.coe_subset_coe.2 hS.I1G_le_IG) hjI)))
   · exact mem_normalizer_of_mem_centralizer' (hS.M2G_le_centralizer_E (hJM hj))
   · obtain ⟨c, hcM, hcd, hcab⟩ :=
@@ -141,7 +142,7 @@ theorem centerIn_U_le_F_of_case_one (hS : Setting h L η t Q T) {k₂ : Type} [F
   have hwW : w ∈ 𝓦 := (mem_inf.1 hw).1
   intro z hz
   have hzF1 : z ∈ miyamotoF1G h L η t := hS.centerIn_U_le_F1 hz
-  have hzw : z * w = w * z := (mem_centralizer_iff.1 (mem_inf.1 hz).2 w (mem_sup_right hw)).symm
+  have hzw : z * w = w * z := (mem_centralizer_iff.1 (mem_inf.1 hz).2 w (Subgroup.mem_sup_right hw)).symm
   have hzR : z * w ∈ miyamotoRG h L η t Q :=
     mul_mem (le_sup_left.trans hS.P1_le_miyamotoRG hzF1) (mem_inf.1 hwW).1
   have hzz : z * z = 1 := hS.F1_mul_self z hzF1

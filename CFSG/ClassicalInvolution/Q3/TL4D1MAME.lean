@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4D1MAMF
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMB
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMD
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAN
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -59,7 +60,7 @@ theorem modelMembers_of_regular (hn : 5 ≤ n) {P : Subgroup (Perm (Fin n))}
     have hxc : x * y = y * x := by
       rcases hBv x hx (hs.trans h) with rfl | rfl
       · rw [one_mul, mul_one]
-      · exact (TC.Thin.isUniqueInvolution_comm hw hy).symm
+      · exact (Sec13.comm_uniqueInvolution hw hy).symm
     rw [hxc] at hxy
     exact hw.ne_one (mul_right_cancel (a := 1) (by rw [one_mul]; exact hxy)).symm
   have hsP : s ∈ P := hs ▸ permBar_mem_of_mem (hBM hx)
@@ -69,7 +70,7 @@ theorem modelMembers_of_regular (hn : 5 ≤ n) {P : Subgroup (Perm (Fin n))}
     rw [← hs, ← ht]
     exact pairCond_of_conj hwu hBv hx hy hxy h9 a c
   obtain ⟨a, hsa, hta, hsta, hua⟩ := exists_regular_modPi hn hs2 ht2 hst hs1 hsign hu hP
-  have hss := apply_apply_of_mul_self hs2
+  have hss := sigma_sq_apply hs2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by
     rw [← Perm.mul_apply, ← hst, Perm.mul_apply]
   have e5 : t a ≠ s a := fun h => hsta (by rw [h, hss])

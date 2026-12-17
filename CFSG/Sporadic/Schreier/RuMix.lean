@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate15501
 public import CFSG.Sporadic.Schreier.RuWitReps
+import Certificates.Kernel.SporSch.Ru.Mix
+import Certificates.Kernel.SporSch.Ru.Wit
+public import CFSG.Sporadic.Schreier.RuMixInputs
 
 public section
 
@@ -16,11 +18,11 @@ theorem rep_ruMix
     {p : ℕ} (hp : p ∈ [5, 7, 13]) : Rep 4060 (ruMixA p) (ruMix p) :=
   rep_compA (rep_ruYp hp) (rep_compA (rep_compA (rep_ruLGen (i := 0) (by decide))
     (rep_ruYp hp)) (rep_ruInv (rep_ruLGen (i := 0) (by decide))
-      (ruWit_check.2.2.2.2.2.1 0 (by decide))))
+      (CertificateChecks.KernelSporSch.RuW.facts.2.2.2.2.2.1 0 (by decide))))
 
 theorem orderOf_ruMix_thirteen :
     orderOf (ruMix 13) = 7 := by
-  have h := Certificates.certificate15501
+  have h := CertificateChecks.KernelSporSch.RuMix.c15501
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
   refine orderOf_eq_prime (eq_of_eqA (rep_powA (rep_ruMix (by decide)) 7) rep_idA h.1)
     fun h1 => ?_
@@ -30,7 +32,7 @@ theorem orderOf_ruMix_thirteen :
 
 theorem orderOf_ruMix_five :
     orderOf (ruMix 5) = 13 := by
-  have h := Certificates.certificate15501
+  have h := CertificateChecks.KernelSporSch.RuMix.c15501
   have : Fact (Nat.Prime 13) := ⟨by decide⟩
   refine orderOf_eq_prime (eq_of_eqA (rep_powA (rep_ruMix (by decide)) 13) rep_idA h.2.2.1)
     fun h1 => ?_

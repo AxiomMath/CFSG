@@ -13,12 +13,12 @@ variable {Y : Type*} [Group Y] [Finite Y] {K E : Subgroup Y}
 omit [Finite Y] in
 theorem mc_conj_inj (e : Y) {H H' : Subgroup Y} (h : GLBConj e H = GLBConj e H') : H = H' := by
   have := congrArg (GLBConj e⁻¹) h
-  rwa [mc_conj_conj, mc_conj_conj, mul_inv_cancel, gLBConj_one, gLBConj_one] at this
+  rwa [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, LocalAnalysis.GLTheoremB.gLBConj_gLBConj, mul_inv_cancel, gLBConj_one, gLBConj_one] at this
 
 omit [Finite Y] in
 theorem mc_conj_comm (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) {a b : Y} (ha : a ∈ E)
     (hb : b ∈ E) (H : Subgroup Y) : GLBConj a (GLBConj b H) = GLBConj b (GLBConj a H) := by
-  rw [mc_conj_conj, mc_conj_conj, hEc b hb a ha]
+  rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, LocalAnalysis.GLTheoremB.gLBConj_gLBConj, hEc b hb a ha]
 
 omit [Finite Y] in
 theorem mc_conj_eq_iff (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) {e f : Y} (he : e ∈ E)
@@ -39,7 +39,7 @@ omit [Finite Y] in
 theorem mc_conj_inv_self {H : Subgroup Y} {h : Y} (hh : GLBConj h H = H) :
     GLBConj h⁻¹ H = H := by
   have := congrArg (GLBConj h⁻¹) hh
-  rw [mc_conj_conj, mul_inv_cancel, gLBConj_one] at this
+  rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, mul_inv_cancel, gLBConj_one] at this
   exact this.symm
 
 omit [Finite Y] in
@@ -49,7 +49,7 @@ theorem mc_ne_of_moves (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) {e f f' :
   intro heq
   apply h
   have h1 := congrArg (GLBConj f'⁻¹) heq
-  rw [mc_conj_conj f'⁻¹ f (GLBConj e K), mc_conj_conj f'⁻¹ f' (GLBConj e K), mul_inv_cancel,
+  rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj f'⁻¹ f (GLBConj e K), LocalAnalysis.GLTheoremB.gLBConj_gLBConj f'⁻¹ f' (GLBConj e K), mul_inv_cancel,
     gLBConj_one] at h1
   exact (mc_conj_eq_iff hEc he (E.mul_mem hf (E.inv_mem hf'))).1 h1
 

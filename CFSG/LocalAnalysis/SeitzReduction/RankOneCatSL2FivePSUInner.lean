@@ -136,7 +136,7 @@ theorem oddFivePSUInnerInput_holds : OddFivePSUInnerInput := by
   obtain ⟨L, hL, hLm⟩ := hF.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := FiveList.exists_component_of_map_inf Z hZc ψ hinv φS hφS _ _ hmap
     hnormal hL
-  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieModel.of_mulEquiv eN hLm
   have hdimV : 2 ≤ finrank K (Fin n → K) := by rw [Module.finrank_fin_fun]; omega
   obtain ⟨l, -, -, hN1, hP0, hM0, hcompl, hsplit, hpaired, -⟩ :=
     projective_unitary_involution_centralizer_matrix_structure h hp2 hdimV (idForm_isSymm h n)
@@ -152,7 +152,7 @@ theorem oddFivePSUInnerInput_holds : OddFivePSUInnerInput := by
     intro P hP0 hlP M hM hMm
     let eI := CatalogueBUnitaryB.sesqUnitaryIsometryEquiv h (B.domRestrict₁₂ P P)
     have hM' := LocalCores.isComponent_map_mulEquiv eI hM
-    have hM'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hM'm := LinearPilot.lieModel_quotient_center_congr
       (M.equivMapOfInjective eI.toMonoidHom eI.injective) hMm
     rcases FiveList.lieModel_of_isComponent_unitary h.prime hp2 h.one_le h.card_eq_sq
         (Submodule.one_le_finrank_iff.mpr hP0) _ (hsymm P)
@@ -166,7 +166,7 @@ theorem oddFivePSUInnerInput_holds : OddFivePSUInnerInput := by
   ·
     obtain ⟨-, hlP, hlM, e, -⟩ := hsplit hN1
     have hN' := LocalCores.isComponent_map_mulEquiv e hN
-    have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := LinearPilot.lieModel_quotient_center_congr
       (N.equivMapOfInjective e.toMonoidHom e.injective) hNm
     have hdimsum := Submodule.finrank_add_eq_of_isCompl hcompl
     rw [Module.finrank_fin_fun] at hdimsum
@@ -200,11 +200,11 @@ theorem oddFivePSUInnerInput_holds : OddFivePSUInnerInput := by
         (FiveList.card_fixed_dvd_card_mul Z ψ hinv)
         (FiveList.card_normOneScalars_dvd_six h hq (by omega))
     rcases FiveList.exists_component_factor hN' with ⟨M, hM, ⟨eM⟩⟩ | ⟨M, hM, ⟨eM⟩⟩
-    · obtain ⟨hd2, hf1⟩ := key _ hP0 hlP M hM (FiveList.lieModel_centerQuotient_of_mulEquiv eM hN'm)
+    · obtain ⟨hd2, hf1⟩ := key _ hP0 hlP M hM (LinearPilot.lieModel_quotient_center_congr eM hN'm)
       refine ⟨?_, hf1⟩
       by_contra hn3
       exact h2part hf1 (by omega) (by omega)
-    · obtain ⟨hd2, hf1⟩ := key _ hM0 hlM M hM (FiveList.lieModel_centerQuotient_of_mulEquiv eM hN'm)
+    · obtain ⟨hd2, hf1⟩ := key _ hM0 hlM M hM (LinearPilot.lieModel_quotient_center_congr eM hN'm)
       refine ⟨?_, hf1⟩
       by_contra hn3
       exact h2part hf1 (by omega) (by omega)
@@ -216,7 +216,7 @@ theorem oddFivePSUInnerInput_holds : OddFivePSUInnerInput := by
     obtain ⟨hadmE, hmodE⟩ := FiveList.lieModel_of_isComponent_GL h.prime (j := 2 * f)
       (by have := h.one_le; omega) h.card (Submodule.one_le_finrank_iff.mpr hP0) hN'
     obtain ⟨-, -, h5⟩ := eq_five_of_lieModel_PSL_two_two
-      (FiveList.lieModel_centerQuotient_of_mulEquiv (N.equivMapOfInjective _ eG.injective) hNm)
+      (LinearPilot.lieModel_quotient_center_congr (N.equivMapOfInjective _ eG.injective) hNm)
       hp2 hadmE hmodE
     have := eq_one_of_five_pow_eq_five h5
     have := h.one_le

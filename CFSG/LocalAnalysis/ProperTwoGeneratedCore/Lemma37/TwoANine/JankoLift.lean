@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Elementary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,10 +23,6 @@ variable {J : Type*} [Group J]
 @[expose] noncomputable def liftOdd (e : J ⧸ center J ≃* alternatingGroup (Fin 9))
     (g : alternatingGroup (Fin 9)) : J :=
   Classical.epsilon fun x => proj e x = g ∧ Odd (orderOf x)
-
-private theorem orderOf_conj' {X : Type*} [Group X] (g a : X) :
-    orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq a
 
 namespace IsTwoANine
 
@@ -94,8 +92,8 @@ theorem eq_liftOdd_of_proj_eq {x : J} (hx : Odd (orderOf x)) (hxg : proj e x = g
 
 theorem conj_liftOdd (u : J) :
     u * liftOdd e g * u⁻¹ = liftOdd e (proj e u * g * (proj e u)⁻¹) :=
-  hJ.eq_liftOdd_of_proj_eq e (by rw [orderOf_conj']; exact hg)
-    (by rw [orderOf_conj']; exact hJ.odd_orderOf_liftOdd e hg)
+  hJ.eq_liftOdd_of_proj_eq e (by rw [Monster.GMS.orderOf_conj_aux]; exact hg)
+    (by rw [Monster.GMS.orderOf_conj_aux]; exact hJ.odd_orderOf_liftOdd e hg)
     (by rw [map_mul, map_mul, map_inv, hJ.proj_liftOdd e hg])
 
 theorem liftOdd_inv : liftOdd e g⁻¹ = (liftOdd e g)⁻¹ :=
@@ -111,7 +109,7 @@ omit hg
 
 theorem commute_of_odd_orderOf {u x : J} (hx : Odd (orderOf x))
     (h : Commute (proj e u) (proj e x)) : Commute u x := by
-  have h1 : u * x * u⁻¹ = x := hJ.eq_of_proj_eq_of_odd e (by rw [orderOf_conj']; exact hx) hx
+  have h1 : u * x * u⁻¹ = x := hJ.eq_of_proj_eq_of_odd e (by rw [Monster.GMS.orderOf_conj_aux]; exact hx) hx
     (by rw [map_mul, map_mul, map_inv, h.eq, mul_inv_cancel_right])
   calc u * x = u * x * u⁻¹ * u := by rw [inv_mul_cancel_right]
     _ = x * u := by rw [h1]
@@ -131,7 +129,7 @@ theorem card_centralizer_of_odd {x : J} (hx : Odd (orderOf x)) :
 theorem exists_conj_eq_liftOdd {x : J} {g : alternatingGroup (Fin 9)} (hx : Odd (orderOf x))
     (hg : Odd (orderOf g)) (hxg : IsConj (proj e x) g) : ∃ h : J, h * x * h⁻¹ = liftOdd e g := by
   obtain ⟨c, hc⟩ := isConj_iff.mp hxg
-  refine ⟨someLift e c, hJ.eq_liftOdd_of_proj_eq e hg (by rw [orderOf_conj']; exact hx) ?_⟩
+  refine ⟨someLift e c, hJ.eq_liftOdd_of_proj_eq e hg (by rw [Monster.GMS.orderOf_conj_aux]; exact hx) ?_⟩
   rw [map_mul, map_mul, map_inv, proj_someLift, hc]
 
 end IsTwoANine

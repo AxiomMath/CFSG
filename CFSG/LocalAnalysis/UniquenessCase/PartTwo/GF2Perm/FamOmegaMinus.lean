@@ -16,16 +16,6 @@ open CFSG.AGLEmbedding.ParabHub CFSG.AGLEmbedding.ParabPrime
   CFSG.LieType.Steinberg.CentralExt CFSG.AGLEmbeddingD2.Tits.GN516.Nodes
   CFSG.SectionRank.EvenCover
 
-private theorem cartanB_ne_zero_iff_path {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    cartanB m i j ≠ 0 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
-  refine ⟨fun h => ?_, ?_⟩
-  · by_contra hc
-    exact h (OddCT.cartanB_of_far hij (fun h' => hc (Or.inl h')) fun h' => hc (Or.inr h'))
-  · rintro (h | h)
-    · simp [OddCT.cartanB_of_succ h]
-    · rw [OddCT.cartanB_of_pred h]
-      split_ifs <;> simp
-
 private theorem minusDatum_endNodes_short
     {G : Type} [Group G] {m : ℕ}
     {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -40,7 +30,7 @@ private theorem minusDatum_endNodes_short
         ∃ x ∈ rankOne (minusDatum m hirr).rootGroup a,
           ∃ y ∈ rankOne (minusDatum m hirr).rootGroup a, x * y ≠ y * x := by
   have h4 : 4 ≤ Nat.card (ShortField b c) := by
-    rw [SpinMinusClosed.card_shortField, hF2]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hF2]
     norm_num
   have : Finite (spinGroup (quadMinus m F b c)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
@@ -63,7 +53,7 @@ private theorem minusDatum_endNodes_short
     lt_of_lt_of_le (by norm_num) (h4.trans (card_le_card_rootGroup_of_hasTorusSL2 hsT))
   have hpath : ∀ i j : Fin (minusDatum m hirr).rank, i ≠ j →
       ((minusDatum m hirr).cartan i j ≠ 0 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val) :=
-    fun _ _ hij => cartanB_ne_zero_iff_path hij
+    fun _ _ hij => GroupTheory.cartanB_ne_zero_iff hij
   have hset : endNodesThree (minusDatum m hirr) (minusTorus m hirr) = {a} :=
     endNodesThree_eq_of_path h (by omega) hpath (a := a) (b := s)
       (Or.inl ⟨rfl, by show m - 2 + 1 = m - 1; omega⟩) h6a hb

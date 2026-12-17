@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Y9
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPfMembers
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,7 +70,7 @@ theorem mem_of_mem_sup_odd {E H : Subgroup G} {e : G} (hHE : H ≤ E)
       _ = o⁻¹ * e := by group
   have hodd : Odd (orderOf o⁻¹) := by
     rw [orderOf_inv]
-    exact Odd.of_dvd_nat (odd_natCard_oddCoreOf E) (Subgroup.orderOf_dvd_natCard _ ho)
+    exact Odd.of_dvd_nat (Asc77.oddCoreOf_odd_natCard E) (Subgroup.orderOf_dvd_natCard _ ho)
   have h1 := mul_pow_orderOf hcomm he2 hodd
   rw [← hh'] at h1
   rw [← h1]
@@ -303,7 +304,7 @@ theorem p23E7Cen3_of_lemL (hL : P23E7LemL n) (hNC : P23E7NC n) (hN2 : P23E7N2 n)
   have hZ2 : IsPGroup 2 Z := hZd.isPGroup
   have he2 : e * e = 1 := hd.he2
   have ht2 : t * t = 1 := hZd.sq t hZd.ht
-  have hOodd : Odd (Nat.card (oddCoreOf (Subgroup.centralizer ({t} : Set Y)))) := odd_natCard_oddCoreOf (Subgroup.centralizer ({t} : Set Y))
+  have hOodd : Odd (Nat.card (oddCoreOf (Subgroup.centralizer ({t} : Set Y)))) := Asc77.oddCoreOf_odd_natCard (Subgroup.centralizer ({t} : Set Y))
   have hZC : ∀ {a : Y}, a ∈ Z → a ∈ (Subgroup.centralizer ({t} : Set Y)) := fun ha => hZd.le_t ha
   have heC : e ∈ (Subgroup.centralizer ({t} : Set Y)) := hZC hZd.he
   have htC : t ∈ (Subgroup.centralizer ({t} : Set Y)) := hZC hZd.ht
@@ -368,7 +369,7 @@ theorem p23E7Cen3_of_lemL (hL : P23E7LemL n) (hNC : P23E7NC n) (hN2 : P23E7N2 n)
       rw [hπconj hm (hZC hfZ) (hZC hmf), hcen, mul_inv_cancel_right]
     have h2 : (m * f * m⁻¹)⁻¹ * f ∈ oddCoreOf (Subgroup.centralizer ({t} : Set Y)) := (F7I.piC_eq_iff _ _).mp h1
     have h3 : (m * f * m⁻¹)⁻¹ * f ∈ Z := Z.mul_mem (Z.inv_mem hmf) hfZ
-    exact inv_mul_eq_one.mp (Sec13.L94T.eq_one_of_isPGroup_of_odd hZ2 hOodd h3 h2)
+    exact inv_mul_eq_one.mp (eq_one_of_two_odd hZ2 hOodd h3 h2)
   have hnc : ∀ {m : Y} (hm : m ∈ (Subgroup.centralizer ({t} : Set Y)) ⊓ Subgroup.normalizer (Z : Set Y)) (hmZ : m * e * m⁻¹ ∈ Z),
       (∀ q, q * F7I.piC (Subgroup.centralizer ({t} : Set Y)) ⟨m * e * m⁻¹, hZC hmZ⟩ = F7I.piC (Subgroup.centralizer ({t} : Set Y)) ⟨m * e * m⁻¹, hZC hmZ⟩ * q) → False := by
     intro m hm hmZ hcq

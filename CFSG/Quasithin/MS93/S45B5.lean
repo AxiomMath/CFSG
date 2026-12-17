@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S45Y2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -240,8 +243,8 @@ theorem commutator_qv_ltil_le_top (hZV : c.HZV) (hp : IsGoodPath _ p N)
   have hKQ : stab (puAmalgam h.le) (p a) ≤
       Subgroup.normalizer (Qv (puAmalgam h.le) (p a) : Set _) := stab_le_normalizer_qv _ _
   have hKX : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X : Set _) :=
-    le_normalizer_sup (le_normalizer_sup (S4A.le_normalizer_conjCl _ _)
-      (S4A.le_normalizer_conjCl _ _)) (le_normalizer_sup (S4A.le_normalizer_conjCl _ _)
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _)
+      (S4A.le_normalizer_conjCl _ _)) (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _)
       (S4A.le_normalizer_conjCl _ _))
   have hd2 : (puAmalgam h.le).treeGraph.dist (p a) (p (a + 2)) = 2 := by
     rw [hd a (a + 2) (by omega) (by omega)]; omega
@@ -279,7 +282,7 @@ theorem commutator_qv_ltil_le_top (hZV : c.HZV) (hp : IsGoodPath _ p N)
       ((qv_le_stab_of_adj _ hm34).trans (stab_le_normalizer_qv _ _))
   have h4 : Qv (puAmalgam h.le) (p (a - 2)) ⊓ Qv _ (p a) ≤
       Wh ⊔ (Qv _ (p (a - 4)) ⊓ (Qv _ (p (a - 2)) ⊓ Qv _ (p a))) := by
-    rw [← sup_inf_eq_of_le (le_inf (hWhQ (a - 2) (by omega) (by omega))
+    rw [← CFSG.sup_inf_eq_of_le' (le_inf (hWhQ (a - 2) (by omega) (by omega))
       (hWhQ a (by omega) le_rfl)) hWh4]
     exact le_inf (inf_le_left.trans h3) le_rfl
   set D := Qv (puAmalgam h.le) (p (a - 4)) ⊓ (Qv _ (p (a - 2)) ⊓ Qv _ (p a)) with hD
@@ -372,15 +375,15 @@ theorem commutator_qv_ltil_le_top' (hZV : c.HZV) (hQ4 : c.HQ4) (hp : IsGoodPath 
   have hKWh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hKX₁ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₁ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
   have hKX₂ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₂ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
   have hKX₁' : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₁' : Set _) :=
-    le_normalizer_sup (S45.le_normalizer_commutator hKX₁ Subgroup.le_normalizer) hKWh
+    A1a.le_normalizer_sup (CFSG.le_normalizer_commutator_of hKX₁ Subgroup.le_normalizer) hKWh
   have hKX₂' : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₂' : Set _) :=
-    le_normalizer_sup (S45.le_normalizer_commutator hKX₂ Subgroup.le_normalizer) hKWh
+    A1a.le_normalizer_sup (CFSG.le_normalizer_commutator_of hKX₂ Subgroup.le_normalizer) hKWh
   have hKXt : stab (puAmalgam h.le) (p a) ≤
-      Subgroup.normalizer ((X₁' ⊔ X₂' : Subgroup _) : Set _) := le_normalizer_sup hKX₁' hKX₂'
+      Subgroup.normalizer ((X₁' ⊔ X₂' : Subgroup _) : Set _) := A1a.le_normalizer_sup hKX₁' hKX₂'
   have hX₁'X₁ : X₁' ≤ X₁ :=
     sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hKX₁) le_sup_right
   have hX₂'X₂ : X₂' ≤ X₂ :=

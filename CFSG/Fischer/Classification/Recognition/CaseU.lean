@@ -14,9 +14,6 @@ open CFSG.Blueprint.Fischer (K)
 
 variable {n : ℕ}
 
-theorem add_self_vecK {m : ℕ} (z : Fin m → K) : z + z = 0 := by
-  rw [← two_smul K z, two_eq_zero, zero_smul]
-
 theorem pow_four_K {μ : K} (hμ : μ ≠ 0) : μ ^ 4 = μ := by
   have h := frob_mul_self hμ
   rw [frob_apply] at h
@@ -47,7 +44,7 @@ theorem pow_four_smul {g : SUid frob (n + 2)} {μ : K} (hμ : μ ≠ 0) (hg : g 
     calc g • g • x = μ • (μ • x + a) + (μ • a + e • v₀ n) := by
           rw [hax, smul_add, smul_comm g μ x, hax, he]
       _ = μ ^ 2 • x + e • v₀ n + (μ • a + μ • a) := by rw [sq, mul_smul, smul_add]; abel
-      _ = μ ^ 2 • x + e • v₀ n := by rw [add_self_vecK, add_zero]
+      _ = μ ^ 2 • x + e • v₀ n := by rw [O2Mod.vadd_self, add_zero]
   obtain ⟨e, he⟩ := h2 x
   have hv2 : g • g • v₀ n = μ ^ 2 • v₀ n := by rw [hg, smul_comm, hg, smul_smul, sq]
   calc (g ^ 4) • x = g • g • (g • g • x) := by simp only [pow_succ, pow_zero, one_mul, mul_smul]
@@ -96,7 +93,7 @@ theorem tvU_mul_tvU_smul {w : Fin (n + 2) → K} (hw : herm frob w w = 0)
     herm_smul_right, herm_add_right, hwv, hw, add_zero, mul_zero, add_zero, smul_add]
   calc y + (herm frob w y • v₀ n + herm frob w y • w) + herm frob w y • w =
       y + herm frob w y • v₀ n + (herm frob w y • w + herm frob w y • w) := by abel
-    _ = y + herm frob w y • v₀ n := by rw [add_self_vecK, add_zero]
+    _ = y + herm frob w y • v₀ n := by rw [O2Mod.vadd_self, add_zero]
 
 theorem tvU_mul_tvU_mem_QU {w : Fin (n + 2) → K} (hw : herm frob w w = 0)
     (hvw : herm frob (v₀ n) w = 0) : tvU w * tvU (v₀ n + w) ∈ QU n := by
@@ -278,8 +275,8 @@ theorem not_isComponentOf_case4 {G : Type} [Group G] {D : Set G}
   set χ := ψ.trans (MulAut.conj (QuotientGroup.mk g : PG (n + 2))) with hχ
   have hχd : χ d = tq (v₀ n) := by
     rw [hχ, MulEquiv.trans_apply, MulAut.conj_apply, ← hvd, conj_tq g hv, hgv]
-  have h := IsComponentOf.map_mulEquiv χ hK
-  rw [map_centralizer_singleton, hχd] at h
+  have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map χ hK
+  rw [Walter.map_centralizer_singleton_mulEquiv, hχd] at h
   exact SpU.U.not_isComponentOf_centralizer (by omega) _ h
 
 theorem componentOrder_case4 {G : Type} [Group G] [Finite G] {D : Set G} (_hH : Hyp G D)

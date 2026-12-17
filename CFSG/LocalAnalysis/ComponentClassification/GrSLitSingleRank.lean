@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEnd4
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingle
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma41Outer
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,13 +19,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem conjugate_eq_of_mem_normalizer {H : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (H : Set X)) : conjugate H g = H := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact (mem_normalizer_iff.mp hg x).symm
 
 omit [Finite X] in
 theorem conjugate_eq_self_of_le_centralizer {J : Subgroup X} {t : X}
@@ -40,23 +38,7 @@ theorem conjugate_eq_self_of_le_centralizer {J : Subgroup X} {t : X}
           _ = t * h * t⁻¹ := by group
       rw [e]
       exact hh
-  exact conjugate_eq_of_mem_normalizer hN
-
-omit [Finite X] in
-theorem conjugate_sup (A B : Subgroup X) (g : X) :
-    conjugate (A ⊔ B) g = conjugate A g ⊔ conjugate B g :=
-  Subgroup.map_sup A B _
-
-theorem le_coreActionKernel_of_ne {M K L : Subgroup X} (hKM : K ≤ M) (hLM : L ≤ M)
-    (hK : IsPComponent 2 (K.subgroupOf M)) (hL : IsPComponent 2 (L.subgroupOf M)) (hne : K ≠ L) :
-    L ≤ coreActionKernel K := by
-  have hc := GrS5.commutator_le_inf_oddIn hKM hLM hK hL hne
-  have hN := (GrS5.commutator_le_of_ne hKM hLM hK hL hne).2
-  intro x hx
-  refine ⟨hN hx, fun k hk => ?_⟩
-  have h1 := hc (commutator_mem_commutator (inv_mem hk) (inv_mem hx))
-  rw [commutatorElement_def, inv_inv, inv_inv] at h1
-  exact h1.1
+  exact CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hN
 
 theorem oddIn_le_coreActionKernel {M K : Subgroup X} (hKM : K ≤ M)
     (hK : IsPComponent 2 (K.subgroupOf M)) : oddIn M ≤ coreActionKernel K := by
@@ -85,20 +67,20 @@ theorem conjugate_eq_or_eq_of_le_centralizer {M J K K' : Subgroup X} (hKM : K �
   have hL' := UnbalancedCorr.isPComponent_conjugate_subgroupOf htM hK'
   have hJL : J ≤ conjugate K t ⊔ conjugate K' t ⊔ oddIn M := by
     have h1 : conjugate J t ≤ conjugate (K ⊔ K' ⊔ oddIn M) t := Subgroup.map_mono hJKK
-    rwa [conjugate_eq_self_of_le_centralizer ht, conjugate_sup, conjugate_sup,
-      conjugate_eq_of_mem_normalizer (GrS4.self_le_normalizer_oddIn M htM)] at h1
+    rwa [conjugate_eq_self_of_le_centralizer ht, OddStandard.SmallF3.Omega.sec5b_conjugate_sup, OddStandard.SmallF3.Omega.sec5b_conjugate_sup,
+      CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (GrS4.self_le_normalizer_oddIn M htM)] at h1
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hLK, hLK'⟩ := hcon
   by_cases hL'K : conjugate K' t = K
   · apply hJK'
     refine hJL.trans (sup_le (sup_le ?_ ?_) (oddIn_le_coreActionKernel hK'M hK'))
-    · exact le_coreActionKernel_of_ne hK'M hLM hK' hL (Ne.symm hLK')
-    · exact le_coreActionKernel_of_ne hK'M hL'M hK' hL' (by rw [hL'K]; exact hne.symm)
+    · exact HeSN.le_coreActionKernel_of_ne hK'M hLM hK' hL (Ne.symm hLK')
+    · exact HeSN.le_coreActionKernel_of_ne hK'M hL'M hK' hL' (by rw [hL'K]; exact hne.symm)
   · apply hJK
     refine hJL.trans (sup_le (sup_le ?_ ?_) (oddIn_le_coreActionKernel hKM hK))
-    · exact le_coreActionKernel_of_ne hKM hLM hK hL (Ne.symm hLK)
-    · exact le_coreActionKernel_of_ne hKM hL'M hK hL' (Ne.symm hL'K)
+    · exact HeSN.le_coreActionKernel_of_ne hKM hLM hK hL (Ne.symm hLK)
+    · exact HeSN.le_coreActionKernel_of_ne hKM hL'M hK hL' (Ne.symm hL'K)
 
 theorem exists_mem_ne_one_ne {T : Subgroup X} (hT : 3 ≤ Nat.card T) (u : X) :
     ∃ t ∈ T, t ≠ 1 ∧ t ≠ u := by
@@ -128,15 +110,15 @@ theorem exists_involution_mem_normalizer {K K' T : Subgroup X} (hT2 : IsPGroup 2
     · push Not at hall
       obtain ⟨t₂, ht₂, ht₂N⟩ := hall
       have h₂ : conjugate K t₂ = K' :=
-        (horb t₂ ht₂).resolve_left fun h => ht₂N (mem_normalizer_of_conjugate_eq h)
+        (horb t₂ ht₂).resolve_left fun h => ht₂N (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)
       obtain ⟨t₁, ht₁, ht₁1, ht₁₂⟩ := exists_mem_ne_one_ne (by omega : 3 ≤ Nat.card T) t₂
       by_cases ht₁N : t₁ ∈ normalizer (K : Set X)
       · exact ⟨t₁, mem_inf.mpr ⟨ht₁, ht₁N⟩, ht₁1⟩
       · have h₁ : conjugate K t₁ = K' :=
-          (horb t₁ ht₁).resolve_left fun h => ht₁N (mem_normalizer_of_conjugate_eq h)
+          (horb t₁ ht₁).resolve_left fun h => ht₁N (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)
         refine ⟨t₁ * t₂⁻¹, mem_inf.mpr ⟨mul_mem ht₁ (inv_mem ht₂),
-          mem_normalizer_of_conjugate_eq ?_⟩, ?_⟩
-        · rw [← conjugate_conjugate, h₁, ← h₂, conjugate_conjugate_inv]
+          LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_⟩, ?_⟩
+        · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h₁, ← h₂, conjugate_conjugate_inv]
         · intro h
           exact ht₁₂ (mul_inv_eq_one.mp h)
   obtain ⟨t, ht, ht1⟩ := hne
@@ -183,18 +165,18 @@ theorem mem_coreActionKernel_of_diagonal (hMax : MaximalTwoComponentInput) {a : 
     hJM hKM hK'M hJNK hJNK' hOK hOK' hJKK haa (Or.inl h)
   have hOMN : M ≤ normalizer ((oddIn M : Subgroup X) : Set X) := GrS4.self_le_normalizer_oddIn M
   set Q : Subgroup X := conjugate K a ⊔ oddIn M with hQ
-  have hQK : Q ≤ coreActionKernel K := sup_le (le_coreActionKernel_of_ne hKM hK'M hKc hK'c hne)
+  have hQK : Q ≤ coreActionKernel K := sup_le (HeSN.le_coreActionKernel_of_ne hKM hK'M hKc hK'c hne)
     (oddIn_le_coreActionKernel hKM hKc)
   have hJQ : J ≤ normalizer (Q : Set X) := fun j hj =>
-    mem_normalizer_sup (hJNK' hj) (hOMN (hJM hj))
+    mem_normalizer_sup_of_mem (hJNK' hj) (hOMN (hJM hj))
   have hKQ : K ≤ normalizer (Q : Set X) := fun k hk =>
-    mem_normalizer_sup (hKNK' hk) (hOMN (hKM hk))
+    mem_normalizer_sup_of_mem (hKNK' hk) (hOMN (hKM hk))
   set P : Subgroup X := K ⊓ (J ⊔ Q) with hP
   have hOKP : oddIn K ≤ P := le_inf (map_subtype_le _) (hOK.trans (le_sup_right.trans le_sup_right))
   have hKNP : K ≤ normalizer (P : Set X) := by
     intro k hk
     have haka : a * k * a ∈ conjugate K a := by
-      rw [mem_conjugate_iff, show a * (a * k * a) * a⁻¹ = (a * a) * k by group, haa, one_mul]
+      rw [SolAltLit.mem_conjugate_iff_conj, show a * (a * k * a) * a⁻¹ = (a * a) * k by group, haa, one_mul]
       exact hk
     have hc : (a * k * a)⁻¹ * k⁻¹ * (a * k * a) * k ∈ oddIn M := by
       have h1 := commutator_mem_commutator (inv_mem haka) (inv_mem hk)
@@ -202,10 +184,10 @@ theorem mem_coreActionKernel_of_diagonal (hMax : MaximalTwoComponentInput) {a : 
       have h2 := hOK (hKK' h1).1
       rwa [commutatorElement_def, inv_inv, inv_inv] at h2
     obtain ⟨n, hn, hyc⟩ := FooteLit.exists_mul_mem_centralizer_of_involution
-      (UnbalancedCorr.odd_card_map_pPrimeCore M) haa (hOMN haM) hc
+      (UnbalancedGS.odd_card_map_pPrimeCore_two M) haa (hOMN haM) hc
     have hyJ : k * (a * k * a) * n ∈ normalizer (J : Set X) :=
       GrS4.centralizer_le_normalizer_of_gsMaximalSetting hMax hg hyc
-    have hqQ : a * k * a * n ∈ Q := mul_mem (mem_sup_left haka) (mem_sup_right hn)
+    have hqQ : a * k * a * n ∈ Q := mul_mem (Subgroup.mem_sup_left haka) (Subgroup.mem_sup_right hn)
     have hqC : a * k * a * n ∈ coreActionKernel K := hQK hqQ
     have hyK : k * (a * k * a) * n ∈ normalizer (K : Set X) := by
       rw [mul_assoc]
@@ -214,8 +196,8 @@ theorem mem_coreActionKernel_of_diagonal (hMax : MaximalTwoComponentInput) {a : 
       rw [mul_assoc]
       exact mul_mem (hKQ hk) (le_normalizer hqQ)
     have hyP : k * (a * k * a) * n ∈ normalizer (P : Set X) :=
-      mem_normalizer_inf hyK (mem_normalizer_sup hyJ hyQ)
-    refine FooteLit.mem_normalizer_of_map_conj_le ?_
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyK (mem_normalizer_sup_of_mem hyJ hyQ)
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨p, hp, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     set q := a * k * a * n with hq
@@ -237,10 +219,10 @@ theorem mem_coreActionKernel_of_diagonal (hMax : MaximalTwoComponentInput) {a : 
       rw [← h]
       exact inf_le_right
     have hsQ : s ∈ normalizer (Q : Set X) :=
-      mem_normalizer_sup hsK' (hOMN (hNJ (mem_normalizer_of_conjugate_eq
+      mem_normalizer_sup_of_mem hsK' (hOMN (hNJ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         (conjugate_eq_self_of_le_centralizer hJs))))
     refine mem_coreActionKernel_of_comm hKM hKc hsK fun g hg k hk => ?_
-    obtain ⟨j, hj, q, hq, rfl⟩ := exists_mul_of_mem_sup hJQ (hKJQ hg)
+    obtain ⟨j, hj, q, hq, rfl⟩ := mem_sup_decomp hJQ (hKJQ hg)
     have hsj : s * j = j * s := (mem_centralizer_singleton_iff.mp (hJs hj)).symm
     have e : (j * q)⁻¹ * (s * (j * q) * s⁻¹) = q⁻¹ * (s * q * s⁻¹) := by
       rw [show s * (j * q) * s⁻¹ = s * j * q * s⁻¹ by group, hsj]
@@ -258,9 +240,9 @@ theorem mem_coreActionKernel_of_diagonal (hMax : MaximalTwoComponentInput) {a : 
     apply hJnot
     intro j hj
     have hJKQ : J ≤ K ⊔ Q := by rw [hQ, ← sup_assoc]; exact hJKK
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup hKQ (hJKQ hj)
+    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_decomp hKQ (hJKQ hj)
     have hpP : p ∈ P := ⟨hp, by
-      have := mul_mem (mem_sup_left hj : p * q ∈ J ⊔ Q) (mem_sup_right (inv_mem hq))
+      have := mul_mem (Subgroup.mem_sup_left hj : p * q ∈ J ⊔ Q) (Subgroup.mem_sup_right (inv_mem hq))
       rwa [mul_inv_cancel_right] at this⟩
     refine mul_mem ⟨le_normalizer hp, fun k hk => ?_⟩ (hQK hq)
     have h1 := h (commutator_mem_commutator (inv_mem hk) (inv_mem hpP))

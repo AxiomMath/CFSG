@@ -55,7 +55,7 @@ theorem ggInnerDiagOn_of_fieldAt {G : Type} [Group G] [Finite G] {X' : Subgroup 
     rwa [hc] at hR
   have hR3 : LieModel (↥X' ⧸ Subgroup.center ↥X') (markTag lab) (markRank lab) 2
       (markDeg lab) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv θ.symm hR2
+    LieModel.of_mulEquiv θ.symm hR2
   have hmark : LargeEvenMarking ↥X' (fun _ _ _ _ _ _ => True) :=
     largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial)
       (largeEvenMarking_of_lieModel_centerQuot (Group.isPerfect_def.mp hq.1) hR3)

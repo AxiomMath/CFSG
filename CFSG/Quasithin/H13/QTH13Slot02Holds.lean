@@ -20,6 +20,9 @@ public import CFSG.Quasithin.Vol2.KGFactJ4GenL52Gen
 public import CFSG.Quasithin.Vol2.Ch4Sec4Prime443Produce
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PrimeAssembly
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4W2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -39,7 +42,7 @@ theorem ys02_of_holds :
   have h22 := CFSG.Quasithin.asc22Three_of_a37 hA37
   have h425 := CFSG.Quasithin.H13.Ch4.thm4_2_5_of_c27 hC27
   have hNoBig := CFSG.Quasithin.H13.Ch4.NSB.conf4212NoSumBig_holds h22 hC27 hA36 hA37 hA38
-    hA39 h425 h48 CFSG.Quasithin.B5.asB51_holds CFSG.Quasithin.asI16Cover_of
+    hA39 h425 h48 CFSG.Quasithin.B5.asB51_holds VolI.asI16Cover_holds
     CFSG.Quasithin.asI16CoverA8_of
   have hCRK := CFSG.Quasithin.H13.Ch4.CentK.conf4212CentKND_of hA36 hA37 hA38 hA39 h48 h425
   have hNoSum2 := CFSG.Quasithin.H13.Ch4.CentK.conf4212NoSum2ND_of hA37 hA38 hA39 hCRK
@@ -49,7 +52,7 @@ theorem ys02_of_holds :
   have hKX6 := CFSG.Quasithin.H13.Ch4.j4KXNormal6_of hA36 hA37 hA38 hA39 h48 h425
     CFSG.Quasithin.H13.Ch4.inspBM22Cover_holds
     CFSG.QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved
-    CFSG.Quasithin.C129Native.a38ForSQTKCat_proved
+    A7.a38ForSQTKCat_holds
   have hJ4 := CFSG.Quasithin.H13.Ch4.NoJ4.conf4212NoJ4_of6 hA37 hA38 hA39 hOut hBlk hNC hKX6
   have hKGg := CFSG.Quasithin.H13.Ch4.G2Ru.kgG2BlockRu_holds
   have hKGr := CFSG.Quasithin.H13.Ch4.G2Ru.kgG2BlockRuFF_holds
@@ -65,7 +68,7 @@ theorem ys02_of_holds :
         (CFSG.Quasithin.C48Cover.c48SporCoverFact_holds (G := G)))
       (CFSG.Quasithin.C48Pf.c48C41FourStep_of (G := G)
         (CFSG.Quasithin.C22Pf.asc22Three_of (G := G) hA37) (hC27 G)
-        CFSG.Quasithin.B5.asB51_holds CFSG.Quasithin.asI16Cover_of
+        CFSG.Quasithin.B5.asB51_holds VolI.asI16Cover_holds
         CFSG.Quasithin.asI16CoverA8_of CFSG.Quasithin.C48Pf.fourModFact_holds)
       (CFSG.Quasithin.H13.VolI.asc129Statement_holds G) (CFSG.Quasithin.asc19Statement_holds G)
   have h4213 := CFSG.Quasithin.H13.Ch4.stmt4_2_13FF_of_open_centk h48 hSum hNoBig hC27 hKGg hKGr hNoSum2 hJ4
@@ -77,7 +80,7 @@ theorem ys02_of_holds :
               (CFSG.Quasithin.C58NS.MPB.minParabolicBlockSubnormal_holds
                   (CFSG.QuasithinUnique.Bridge.asB113_of_timmesfeld CFSG.Quasithin.B15P4.asB15Part4)))
           (CFSG.Quasithin.a37ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved)
-          (CFSG.Quasithin.a38ForSQTK_of_cat CFSG.Quasithin.C129Native.a38ForSQTKCat_proved)
+          (CFSG.Quasithin.a38ForSQTK_of_cat A7.a38ForSQTKCat_holds)
           (CFSG.Quasithin.a39ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a39ForSQTKCat_proved))
   have hA134 := CFSG.SectionRank.QTK.CentreFact.a134Fact_holds
   have hA21 := CFSG.Quasithin.asA21SQTKSection

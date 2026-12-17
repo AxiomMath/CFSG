@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InGeo
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -186,18 +187,6 @@ theorem fi24in_exists_not_commute {c : R} (hc : c ∈ W) :
       calc c = tR * (tR * c) := (tR_mul_tR_mul c).symm
         _ = tR * (tR * xb) := by rw [h1]
         _ = xb := tR_mul_tR_mul xb)
-
-theorem fi24in_conj_comm_iff {X : Type*} [Group X] (g u v : X) :
-    g⁻¹ * u * g * v = v * (g⁻¹ * u * g) ↔ u * (g * v * g⁻¹) = g * v * g⁻¹ * u := by
-  constructor
-  · intro h
-    calc u * (g * v * g⁻¹) = g * (g⁻¹ * u * g * v) * g⁻¹ := by group
-      _ = g * (v * (g⁻¹ * u * g)) * g⁻¹ := by rw [h]
-      _ = g * v * g⁻¹ * u := by group
-  · intro h
-    calc g⁻¹ * u * g * v = g⁻¹ * (u * (g * v * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * v * g⁻¹ * u) * g := by rw [h]
-      _ = v * (g⁻¹ * u * g) := by group
 
 theorem fi24in_beta_points {Y : R}
     (h₁ : tR * (Y * tR * Y⁻¹) = Y * tR * Y⁻¹ * tR)

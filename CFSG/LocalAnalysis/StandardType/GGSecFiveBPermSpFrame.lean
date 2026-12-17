@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpEquiv
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpLFrame
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpKFrame
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -19,22 +20,10 @@ theorem ggSecFiveBSp_fin_val_zero {n : ℕ} [NeZero n] : (0 : Fin n).val = 0 := 
   change 0 % n = 0
   exact Nat.zero_mod n
 
-theorem ggSecFiveBSp_fin_val_one {n : ℕ} [NeZero n] (hn : 1 < n) :
-    (1 : Fin n).val = 1 := by
-  change 1 % n = 1
-  exact Nat.mod_eq_of_lt hn
-
 private theorem ggSecFiveBSp_fin_val_two {n : ℕ} [NeZero n] (hn : 2 < n) :
     (2 : Fin n).val = 2 := by
   change 2 % n = 2
   exact Nat.mod_eq_of_lt hn
-
-theorem ggSecFiveBSp_fin_one_ne_zero {n : ℕ} [NeZero n] (hn : 1 < n) :
-    (1 : Fin n) ≠ 0 := by
-  intro h
-  have h' := congrArg Fin.val h
-  rw [ggSecFiveBSp_fin_val_one hn, ggSecFiveBSp_fin_val_zero] at h'
-  omega
 
 theorem ggSecFiveBSp_fin_one_ne_two {n : ℕ} [NeZero n] (hn : 2 < n) :
     (1 : Fin n) ≠ 2 := by
@@ -56,22 +45,11 @@ theorem ggSecFiveBSp_fin_castSucc_zero {r : ℕ} :
   rw [Fin.val_castSucc, ggSecFiveBSp_fin_val_zero (n := r + 1),
     ggSecFiveBSp_fin_val_zero (n := r + 2)]
 
-theorem ggSecFiveBSp_fin_succ_zero {r : ℕ} :
-    ((0 : Fin (r + 1)).succ : Fin (r + 2)) = 1 := by
-  ext
-  rw [Fin.val_succ, ggSecFiveBSp_fin_val_zero (n := r + 1),
-    ggSecFiveBSp_fin_val_one (n := r + 2) (by omega)]
-
 theorem ggSecFiveBSp_fin_succ_one {r : ℕ} (hr : 2 ≤ r) :
     ((1 : Fin (r + 1)).succ : Fin (r + 2)) = 2 := by
   ext
   rw [Fin.val_succ, ggSecFiveBSp_fin_val_one (n := r + 1) (by omega),
     ggSecFiveBSp_fin_val_two (n := r + 2) (by omega)]
-
-private theorem ggSecFiveBSp_fin_succ_last {r : ℕ} :
-    (Fin.last r).succ = (Fin.last (r + 1) : Fin (r + 2)) := by
-  ext
-  rw [Fin.val_succ, Fin.val_last, Fin.val_last]
 
 theorem ggSecFiveBSp_fin_last_succ_ne_two {r : ℕ} (hr : 2 ≤ r) :
     (Fin.last (r + 1) : Fin (r + 2)) ≠ 2 := by
@@ -174,12 +152,12 @@ private theorem ggSecFiveBSp_firstMap {G : Type} [Group G] [Finite G]
       (σ.comp (blockSL2 (GaloisField 2 f) (r + 1) 0)).range := by
     have h := ggSecFiveBPermSp_reflComm_L hp2 hr hBc hBsmax hxBs hLcomp hLF
       (0 : Fin (r + 1))
-    simpa only [ggSecFiveBSp_fin_castSucc_zero, ggSecFiveBSp_fin_succ_zero] using h
+    simpa only [ggSecFiveBSp_fin_castSucc_zero, Fin.succ_zero_eq_one] using h
   have hK10 : ⁅Subgroup.centralizer (ggBsCoordEq Bs eta (π 2) (π 1) : Set G), Bs⁆ =
       (κ.comp (shortBlock (GaloisField 2 f) h10)).range := by
     have h := ggSecFiveBPermSp_reflComm_K hp2 hf hr hBc hBsmax hyBs hKcomp hKF
       (i := (1 : Fin (r + 1))) (j := (0 : Fin (r + 1))) (hij := h10)
-    simpa only [ggSecFiveBSp_fin_succ_one (r := r) hr, ggSecFiveBSp_fin_succ_zero] using h
+    simpa only [ggSecFiveBSp_fin_succ_one (r := r) hr, Fin.succ_zero_eq_one] using h
   calc (σ.comp (blockSL2 (GaloisField 2 f) (r + 1) 0)).range.map
         (MulAut.conj g).toMonoidHom
       = (⁅Subgroup.centralizer (ggBsCoordEq Bs eta (π 0) (π 1) : Set G), Bs⁆).map
@@ -213,7 +191,7 @@ private theorem ggSecFiveBSp_longMap {G : Type} [Group G] [Finite G]
       (κ.comp (longBlock (GaloisField 2 f) (r + 1) (Fin.last r))).range := by
     have h := ggSecFiveBPermSp_singletonComm_K hp2 hf hr hBc hBsmax hyBs hKcomp hKF
       (Fin.last r)
-    simpa only [ggSecFiveBSp_fin_succ_last] using h
+    simpa only [fin_succ_last_last] using h
   calc (κ.comp (longBlock (GaloisField 2 f) (r + 1) (Fin.last r))).range.map
         (MulAut.conj g).toMonoidHom
       = (⁅Subgroup.centralizer (ggBsCoordZero Bs eta (π (Fin.last (r + 1))) : Set G),
@@ -277,14 +255,14 @@ theorem ggSecFiveBPermSp_agreement_crossing_of_frames {G : Type} [Group G] [Fini
   refine ⟨ggSecFiveBSp_rangeAgreement hp2 hf hr hBc hBsmax hxBs hX₁ hyBs hX₂ hσ hκ, ?_⟩
   obtain ⟨w, φ, g, hw_eq, hwcoord, hgconj⟩ :=
     ggSecFiveBSp_conjData (r := r) (n := n) (p := p) (L := X₁) (Bs := Bs) (π := π) hr hA
-  have h10 : (1 : Fin (r + 1)) ≠ 0 := ggSecFiveBSp_fin_one_ne_zero (by omega)
+  have h10 : (1 : Fin (r + 1)) ≠ 0 := LieType.SeitzGeneration.singerUG_one_ne_zero (by omega)
   have hw0 : w (π 0) = π 2 := by
     rw [hw_eq]
     exact Equiv.swap_apply_left _ _
   have hw1 : w (π 1) = π 1 := by
     rw [hw_eq]
     exact Equiv.swap_apply_of_ne_of_ne
-      (π.injective.ne (ggSecFiveBSp_fin_one_ne_zero (n := r + 2) (by omega)))
+      (π.injective.ne (LieType.SeitzGeneration.singerUG_one_ne_zero (p := r + 2) (by omega)))
       (π.injective.ne (ggSecFiveBSp_fin_one_ne_two (n := r + 2) (by omega)))
   have hwlast : w (π (Fin.last (r + 1))) = π (Fin.last (r + 1)) := by
     rw [hw_eq]

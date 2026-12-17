@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongTh
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3ReducedA
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -61,12 +64,12 @@ theorem le_two_of_isElemAbelian (_hred : ReducedNongeneration 3 X T X₀)
   have hEx : E ≤ centralizer ((zpowers x : Subgroup X) : Set X) :=
     le_centralizer_iff.mp (zpowers_le.mpr (center_le_centralizer _ hxZ))
   have hJ := elementary_abelian_sup_of_commuting 3 hE
-    (CFSG.AGLEmbedding.isElemAbelian_zpowers hxp) hEx
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) hEx
   have hxT : x ∈ (T : Subgroup X) := mem_sylow_of_mem_center hxZ hxo T
   have hJT : E ⊔ zpowers x ≤ T := sup_le (hET.trans inf_le_left) (zpowers_le.mpr hxT)
   have heq := elementary_subgroup_eq_of_rank_bound 3 hp hJ le_sup_left a ha
     (by have := pRank_mono 3 hp hJT; omega)
-  exact hxK ((hET (heq ▸ mem_sup_right (mem_zpowers x))).2)
+  exact hxK ((hET (heq ▸ Subgroup.mem_sup_right (mem_zpowers x))).2)
 
 theorem normalizer_le_subgroupOf (hxo : orderOf x = 3)
     (hΓ : ∀ D : Subgroup X, D ≤ X₀ → IsPGroup 3 D → ¬ IsCyclic (D ⊔ zpowers x : Subgroup X) →
@@ -210,7 +213,7 @@ theorem kfc1_local
       obtain ⟨a, b, hab⟩ := hnab
       exact ⟨⟨a, mem_top a⟩, ⟨b, mem_top b⟩, fun h => hab (congrArg Subtype.val h)⟩
     have hrk : 2 ≤ Open.pRank 3 (TK : Subgroup K) :=
-      two_le_pRank_of_isPGroup_not_isCyclic hp (by norm_num) TK.isPGroup hncTK
+      RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp (by norm_num) TK.isPGroup hncTK
     obtain ⟨-, hmax, hrows⟩ := hG3 K hKgrp ⊤ inferInstance hsimpTop hnabTop hcent TK hrk hgamlt
     simp only [inf_top_eq] at hmax hrows
     have hMeq : ∀ N : Subgroup K,
@@ -334,27 +337,6 @@ theorem le_frattini_of_isCyclic {p : ℕ} [Fact p.Prime] {B D : Subgroup X} (hB 
   intro d hd
   exact ⟨⟨d, hDB hd⟩, hD'le (mem_subgroupOf.mpr hd), rfl⟩
 
-omit [Finite X] in
-theorem coe_mem_normalizer_map {K : Subgroup X} {H : Subgroup K} {n : K}
-    (hn : n ∈ normalizer (H : Set K)) :
-    (n : X) ∈ normalizer ((H.map K.subtype : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  by_cases hy : y ∈ K
-  · constructor
-    · rintro ⟨d, hd, rfl⟩
-      exact ⟨_, (mem_normalizer_iff.mp hn d).mp hd, rfl⟩
-    · rintro ⟨d, hd, hdy⟩
-      have : (⟨y, hy⟩ : K) ∈ H := (mem_normalizer_iff.mp hn ⟨y, hy⟩).mpr (by
-        rw [show n * ⟨y, hy⟩ * n⁻¹ = d from Subtype.ext hdy.symm]
-        exact hd)
-      exact ⟨_, this, rfl⟩
-  · refine iff_of_false (fun ⟨d, _, hdy⟩ => hy (hdy ▸ d.2)) fun ⟨d, _, hdy⟩ => hy ?_
-    have hdy' : (d : X) = n * y * (n : X)⁻¹ := hdy
-    have h := mul_mem (mul_mem (inv_mem n.2) d.2) n.2
-    rw [hdy'] at h
-    simpa [mul_assoc] using h
-
 end InnerQ.KFC1
 
 open CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree in
@@ -370,7 +352,7 @@ theorem kFactKFC1_of_central
   have hKX₀ : ¬ K ≤ X₀ := hred.not_le_of_not_mem_of_center hxZ hxo hK hKn hxK
   have hTX₀ : (T : Subgroup X) ≤ X₀ := hred.sylow_le
   obtain ⟨TK, hTK⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal T
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨hM, hsq, hcase⟩ := InnerQ.KFC1.kfc1_local hG3 hO hS hcat hred hT3 hxZ hxo hΓ hK hxK TK hTK
   set B := (T : Subgroup X) ⊓ K with hBdef
@@ -437,7 +419,7 @@ theorem kFactKFC1_of_central
       have hD'N : normalizer ((TK : Subgroup K) : Set K) ≤ normalizer (D' : Set K) := by
         intro n hn
         have hnX : (n : X) ∈ normalizer (D : Set X) := hDN ⟨n.2, by
-          have := InnerQ.KFC1.coe_mem_normalizer_map hn
+          have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
           rwa [hTK] at this⟩
         rw [mem_normalizer_iff]
         intro d

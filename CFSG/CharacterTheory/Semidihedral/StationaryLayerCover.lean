@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.StationaryLayerCoverSupport
 public import CFSG.CharacterTheory.Semidihedral.LocalSylowNormalizerFactorization
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,13 +53,13 @@ theorem centralized_or_inverted_of_layer_cover
   have : Fact ell.Prime := ⟨hell⟩
   set Pa := ((P : Subgroup (N t)).map (N t).subtype).map (C t).subtype with hPa
   set V := Subgroup.closure ({t, s} : Set G) with hV
-  have hellodd : Odd ell := (actual_centralizer_core_odd t).of_dvd_nat hellN
+  have hellodd : Odd ell := (Local.odd_card_N t).of_dvd_nat hellN
   have hVK : IsKleinFour V := actual_involution_pair_isKleinFour t s ht hs hsC hts
   obtain ⟨htV, hV2, hVC⟩ := original_involution_pair_properties t s ht hs hsC
   have hsV : s ∈ V := Subgroup.subset_closure (by simp)
   have ht1 : t ≠ 1 := fun h => by simp [h] at ht
   have hs1 : s ≠ 1 := fun h => by simp [h] at hs
-  have : Group.IsPerfect G := isPerfect_of_nonabelian hGnonab
+  have : Group.IsPerfect G := isPerfect_of_simple hGnonab
   obtain ⟨S', hVS'⟩ := hV2.exists_le_sylow
   let f' : SemidihedralGroup n ≃* S' := fS.trans (Sylow.equiv S S')
   let D := ambientOddCore (Subgroup.normalizer (V : Set G))
@@ -95,7 +96,7 @@ theorem centralized_or_inverted_of_layer_cover
     infer_instance
   have hNaodd : Odd (Nat.card Na) := by
     rw [Subgroup.card_map_of_injective (C t).subtype_injective]
-    exact actual_centralizer_core_odd t
+    exact Local.odd_card_N t
   let ND := Na ⊔ D
   have hNDodd : Odd (Nat.card ND) := odd_card_sup_in_parent (C t) Na D hNaC hDt hNan hNaodd hDodd
   have hNDt : ND ≤ C t := sup_le hNaC hDt
@@ -222,7 +223,7 @@ theorem centralized_or_inverted_of_layer_cover
   have hKcore : CFSG.pPrimeCore 2 (Subgroup.normalizer (F : Set G)) ≠ ⊥ := by
     intro hbot
     have h1 := original_odd_subgroup_le_normalizer_core F hFodd
-    rw [ambientOddCore, original_oddCore_eq_twoPrimeCore, hbot, Subgroup.map_bot] at h1
+    rw [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, hbot, Subgroup.map_bot] at h1
     exact hF1 (le_bot_iff.mp h1)
   have hquat := nontrivial_odd_core_local_layer_cover_forces_quaternion_factorization
     G hGnonab hrecognition n hn S fS t s ht hs hsC hts hnonab hcentral hnc p f hp hpodd hf hq

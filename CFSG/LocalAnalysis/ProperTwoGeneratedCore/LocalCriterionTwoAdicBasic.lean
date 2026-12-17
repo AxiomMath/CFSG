@@ -36,7 +36,4 @@ theorem odd_cofactor_divisibility (d c : ℤ) (hd : d ≠ 0) (hc : Odd c) :
   have heven' : c % 2 = 0 := Int.even_iff.mp heven
   omega
 
-theorem two_power_coprime_three (e : ℕ) : IsCoprime ((2 : ℤ) ^ e) 3 :=
-  (by norm_num : IsCoprime (2 : ℤ) 3).pow_left
-
 end CFSG.ProperTwoGeneratedCore.LocalCriterionTwoAdic

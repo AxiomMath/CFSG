@@ -7,6 +7,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -16,20 +17,12 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.HardMathSupport.Lang.AnisoE6 CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 
-theorem rootChar_single_apply {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
-    (i : Fin τ.rank) : rootChar a (Pi.single i 1) = a i := by
-  simp [rootChar, Pi.single_apply]
-
-theorem rootChar_neg_single_apply {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
-    (i : Fin τ.rank) : rootChar a (-Pi.single i 1) = (a i)⁻¹ := by
-  simp [rootChar, Pi.single_apply]
-
 theorem rootDiagUnit_conj_xUnit {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
     (i : Fin τ.rank) (c : K) :
     rootDiagUnit τ a * xUnit τ K i c * (rootDiagUnit τ a)⁻¹ = xUnit τ K i ((a i : K) * c) := by
   have hα : IsRoot τ (Pi.single i 1) := isRoot_single τ i
   rw [← pinnedX_single τ K i c, ← pinnedX_single τ K i ((a i : K) * c)]
-  rw [rootDiagUnit_conj_pinnedX a hα c, rootChar_single_apply]
+  rw [rootDiagUnit_conj_pinnedX a hα c, RankThree.PartOne.KE.CTTorus.rootChar_single]
 
 theorem rootDiagUnit_conj_yUnit {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
     (i : Fin τ.rank) (c : K) :
@@ -78,13 +71,6 @@ theorem dOmega_compat (K : Type) [Field K] (ω : Kˣ) :
     simp only [dOmega]
     rw [Pi.mulSingle_eq_of_ne hp, Pi.mulSingle_eq_of_ne hi]
     simp
-
-theorem zpow_eq_of_emod_three {K : Type} [Field K] (ω : Kˣ) (hω : orderOf ω = 3) (m n : ℤ)
-    (h : m % 3 = n % 3) : ω ^ m = ω ^ n := by
-  have h3 : ω ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← hω, pow_orderOf_eq_one]
-  have hmn : m = n + 3 * ((m - n) / 3) := by omega
-  rw [hmn, zpow_add, zpow_mul, h3, one_zpow, mul_one]
 
 theorem dOmega_eq_torus (K : Type) [Field K] (ω : Kˣ) (hω : orderOf ω = 3) :
     rootDiagUnit TwistTag.E6.tag (dOmega ω) =
@@ -414,3 +400,85 @@ theorem hCent_proved : ∀ (K : Type) [Field K] [Finite K], Nat.card K % 3 = 1 �
 end CFSG.LieType.SeitzGeneration.ExcHighThree
 
 end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.AnisoE6
+open CFSG.LieType.SeitzGeneration
+open CFSG.LieType.SeitzGeneration.ExcHighThree
+set_option linter.unusedSectionVars false
+
+public theorem coe_embE6F4_yE (K : Type) [Field K] (j : Fin Tag.F4.rank) (c : K) :
+    ((embE6F4 K (yE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
+      f4OrbitYUnit K j c := by
+  have hT : (e6FixedF4EquivAll K).symm (yE Tag.F4 K j c) = OY j c := by
+    rw [MulEquiv.symm_apply_eq, psi_OY]
+  have h1 : ((embE6F4 K (yE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
+      (((e6FixedF4EquivAll K).symm (yE Tag.F4 K j c) :
+        twistedFixedGroup TwistTag.E6 K (RingHom.id K)) : ModGL TwistTag.E6.tag K) := by
+    unfold embE6F4 isoE6F4
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
+    rfl
+  rw [h1, hT]
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.AnisoE6
+open CFSG.LieType.SeitzGeneration
+open CFSG.LieType.SeitzGeneration.ExcHighThree
+set_option linter.unusedSectionVars false
+
+public theorem coe_embE6F4_xE (K : Type) [Field K] (j : Fin Tag.F4.rank) (c : K) :
+    ((embE6F4 K (xE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
+      f4OrbitXUnit K j c := by
+  have hT : (e6FixedF4EquivAll K).symm (xE Tag.F4 K j c) = OX j c := by
+    rw [MulEquiv.symm_apply_eq, psi_OX]
+  have h1 : ((embE6F4 K (xE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
+      (((e6FixedF4EquivAll K).symm (xE Tag.F4 K j c) :
+        twistedFixedGroup TwistTag.E6 K (RingHom.id K)) : ModGL TwistTag.E6.tag K) := by
+    unfold embE6F4 isoE6F4
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
+    rfl
+  rw [h1, hT]
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+
+public theorem range_embE6F4 (K : Type) [Field K] : (embE6F4 K).range = fixE6 K := by
+  ext x
+  constructor
+  · rintro ⟨y, rfl⟩
+    exact (isoE6F4 K y).2
+  · intro hx
+    exact ⟨(isoE6F4 K).symm ⟨x, hx⟩, by simp [embE6F4]⟩
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+open CFSG.LieType.SeitzGeneration.ExcHighThree
+set_option linter.unusedSectionVars false
+
+public theorem embE6F4_inj (K : Type) [Field K] : Function.Injective (embE6F4 K) :=
+  Subtype.val_injective.comp (isoE6F4 K).injective
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+
+public theorem card_fixE6 (K : Type) [Field K] [Finite K] :
+    Nat.card (fixE6 K) = CFSG.Open.ordF4 (Nat.card K) := by
+  rw [Nat.card_congr (isoE6F4 K).symm.toEquiv,
+    CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4]
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree

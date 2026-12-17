@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPCube
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15P812GlueB
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ConjRank857
 import CFSG.LocalAnalysis.UniquenessCase.UC22R8107Odd
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -92,9 +93,9 @@ theorem mem_uniqueSet_of_outer {D : Data G} (h82 : F08.R82 D)
       ← zpowers_eq_closure, ← zpowers_eq_closure, ← zpowers_eq_closure]
     exact sup_comm _ _
   have hAR : A ≤ R := sup_le (sup_le (zpowers_le.2 ha₁.1) (zpowers_le.2 ha₂.1)) (zpowers_le.2 hbR)
-  have hbA : b ∈ A := mem_sup_right (mem_zpowers b)
-  have ha₁A : a₁ ∈ A := mem_sup_left (mem_sup_left (mem_zpowers a₁))
-  have ha₂A : a₂ ∈ A := mem_sup_left (mem_sup_right (mem_zpowers a₂))
+  have hbA : b ∈ A := Subgroup.mem_sup_right (mem_zpowers b)
+  have ha₁A : a₁ ∈ A := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a₁))
+  have ha₂A : a₂ ∈ A := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers a₂))
   have hc₁ := le_centralizer_of_pRank_eq_one r₁ hRp hR₁ (zpowers_le.2 ha₁) hc₁3 (mem_zpowers a₁)
   have hc₂ := le_centralizer_of_pRank_eq_one r₂ hRp hR₂ (zpowers_le.2 ha₂) hc₂3 (mem_zpowers a₂)
   have hfix : ∀ {t u : G} {K : Subgroup G}, t ∈ centralizer (K : Set G) → u ∈ K →
@@ -114,10 +115,10 @@ theorem mem_uniqueSet_of_outer {D : Data G} (h82 : F08.R82 D)
     (hR₂ hbR) hb3 hb₂
     (fun u hu hu₁ => rhoL_eq_one_of_mem hL₂ hL₁ h12.symm (zpowers_le.2 ha₁.2 hu₁) hu) ha₂.2 ho₂
     (centralizer_le (SetLike.coe_subset_coe.2 hB₂) hc₂)
-  have ht₁b := hfix ht₁c (mem_sup_left (mem_zpowers b))
-  have ht₁a₂ := hfix ht₁c (mem_sup_right (mem_zpowers a₂))
-  have ht₂b := hfix ht₂c (mem_sup_left (mem_zpowers b))
-  have ht₂a₁ := hfix ht₂c (mem_sup_right (mem_zpowers a₁))
+  have ht₁b := hfix ht₁c (Subgroup.mem_sup_left (mem_zpowers b))
+  have ht₁a₂ := hfix ht₁c (Subgroup.mem_sup_right (mem_zpowers a₂))
+  have ht₂b := hfix ht₂c (Subgroup.mem_sup_left (mem_zpowers b))
+  have ht₂a₁ := hfix ht₂c (Subgroup.mem_sup_right (mem_zpowers a₁))
   obtain ⟨x, hxRL, hxb, hxa₁⟩ := exists_transvection hL₁ r₁ hs₁ hR hR₁ ha₁ ho₁ hbR hb3 hb₁
   have hxa₁' : x * a₁ * x⁻¹ = a₁ := by rw [hxa₁, mul_inv_cancel_right]
   have hxa₂ : x * a₂ * x⁻¹ = a₂ := by

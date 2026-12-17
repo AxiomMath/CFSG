@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515eD
 public import CFSG.RankThree.ThinCatalog.SporadicJ1
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115List
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -38,13 +40,13 @@ theorem two_le_pRank_three_of_lemma115SporadicName
     exact key (G := NativeSporadic.J4) e
       (CFSG.RankThree.ThinCatalog.two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)
   · have : Finite NativeSporadic.HS := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := HS_sylow3_square_witness
+    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
     exact key (G := NativeSporadic.HS) e
-      (CFSG.RankThree.ThinCatalog.two_le_pRank_of_square_witness h3p hx hy hxy hQ)
+      (Vol2Native.two_le_pRank_of_square_witness h3p hx hy hxy hQ)
   · have : Finite NativeSporadic.He := Finite.of_equiv S e.toEquiv
     exact key (G := NativeSporadic.He) e two_le_pRank_He_1515e
   · have : Finite NativeSporadic.Ru := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact key (G := NativeSporadic.Ru) e
       (CFSG.RankThree.ThinCatalog.two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)
 

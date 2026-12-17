@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Two
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.RankThree.PartTwo.Census.TripleCoverLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +55,7 @@ theorem false_of_components {X : Type} [Group X] [Finite X] (hrank : localRank 3
     rw [hf1, one_mul]
     exact (mem_center_iff.mp (hZz hw) n).symm
   have hyBc : ∀ β ∈ F ⊔ zpowers z, β * y = y * β :=
-    Sec4.commute_sup_of_commute (fun β hβ => hLN β (hFL hβ) y hyN) fun β hβ =>
+    commute_sup_of_commute (fun β hβ => hLN β (hFL hβ) y hyN) fun β hβ =>
       (mem_center_iff.mp (hZz hβ) y).symm
   obtain ⟨hEe, hEc⟩ := Sec6.isElemAbelian_sup_zpowers_three hBe hyB hy3 hyBc
   have hyU : y ∈ normalizer (Ub : Set X) := by

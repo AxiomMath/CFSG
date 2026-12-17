@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.GMS.S35
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,8 +29,8 @@ variable {G : Type*} [Group G]
 theorem orderOf_mul_of_mem_typeSet {a z₀ b y : G} (ha : orderOf a = 2) (hz : orderOf z₀ = 2)
     {K : GMSType} (hK : y ∈ typeSet a z₀ b K) : orderOf (b * y) = typeOrder K := by
   cases K with
-  | twoA => exact (orderOf_eq_of_isConj hK.2).symm.trans ha
-  | twoB => exact (orderOf_eq_of_isConj hK.2).symm.trans hz
+  | twoA => exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hK.2).symm.trans ha
+  | twoB => exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hK.2).symm.trans hz
   | threeA =>
     obtain ⟨⟨-, -, -, w, hw, hwB⟩, hty⟩ := hK
     exact (s348_card hty hw hwB).1
@@ -55,16 +57,10 @@ section Involutions
 
 variable {G : Type*} [Group G] {a : G}
 
-theorem sq_eq_one_of_isConj (ha : orderOf a = 2) {x : G} (hx : IsConj a x) : x * x = 1 :=
-  mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hx).symm.trans ha)
-
-theorem ne_one_of_isConj (ha : orderOf a = 2) {x : G} (hx : IsConj a x) : x ≠ 1 :=
-  ne_one_of_orderOf ((orderOf_eq_of_isConj hx).symm.trans ha)
-
 theorem mul_comm_of_isConj_mul (ha : orderOf a = 2) {x y : G} (hx : IsConj a x) (hy : IsConj a y)
     (hxy : IsConj a (x * y)) : x * y = y * x :=
-  mul_comm_of_mul_self_eq_one (sq_eq_one_of_isConj ha hx) (sq_eq_one_of_isConj ha hy)
-    (sq_eq_one_of_isConj ha hxy)
+  mul_comm_of_mul_self_eq_one (S365.sq_of_isConj_a ha hx) (S365.sq_of_isConj_a ha hy)
+    (S365.sq_of_isConj_a ha hxy)
 
 end Involutions
 

@@ -19,20 +19,13 @@ omit [Finite G] in
 theorem le_normalizer_QP {z : G} {M P Q : Subgroup G} {p : ℕ} (hP : M ≤ normalizer (P : Set G))
     (hQ : QP z p P Q) : M ≤ normalizer (Q : Set G) := by
   have := hQ.2.1
-  have h := le_normalizer_of_characteristic hP (Q.subgroupOf P)
+  have h := le_normalizer_map_of_characteristic hP (Q.subgroupOf P)
   rwa [Subgroup.map_subgroupOf_eq_of_le hQ.1] at h
-
-omit [Finite G] in
-theorem mem_normalizer_inf {g : G} {H K : Subgroup G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hH hK ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hH x).mp hx.1, (hK x).mp hx.2⟩, fun hx => ⟨(hH x).mpr hx.1, (hK x).mpr hx.2⟩⟩
 
 theorem Op_Fm_eq {q : ℕ} (hq : q.Prime) (M : Subgroup G) : Op q (Fm M) = Op q M := by
   have : Fact q.Prime := ⟨hq⟩
   refine le_antisymm ?_ ?_
-  · refine le_Op_of_isPGroup_of_le_Fm hq ?_ (Op_le q (Fm M) |>.trans le_rfl)
+  · refine le_Op_of_isPGroup_of_le_Fm hq ?_ (Thm2.Op_le' q (Fm M) |>.trans le_rfl)
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (pCore_isPGroup (p := q) (G := ↥(Fm M)))
     exact IsPGroup.of_card (n := n) (by rw [card_Op, hn])
   · have hOF : Op q M ≤ Fm M := Op_le_Fm q hq M
@@ -40,7 +33,7 @@ theorem Op_Fm_eq {q : ℕ} (hq : q.Prime) (M : Subgroup G) : Op q (Fm M) = Op q 
     have hKn : K.Normal := ⟨fun x hx g => by
       rw [hK, Subgroup.mem_subgroupOf] at hx ⊢
       have hgM : ((g : ↥(Fm M)) : G) ∈ M := Fm_le M g.2
-      have := (mem_normalizer_iff.mp (le_normalizer_Op q M hgM) (x : G)).mp hx
+      have := (mem_normalizer_iff.mp (Thm2.le_normalizer_Op' q M hgM) (x : G)).mp hx
       simpa using this⟩
     have hKp : IsPGroup q ↥K := (isPGroup_Op q hq M).of_equiv (Subgroup.subgroupOfEquivOfLe hOF).symm
     have hKle : K ≤ pCore q ↥(Fm M) := le_sSup ⟨hKn, hKp⟩

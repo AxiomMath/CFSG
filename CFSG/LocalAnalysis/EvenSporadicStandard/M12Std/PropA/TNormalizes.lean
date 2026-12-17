@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.A5Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobBalance
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -162,7 +164,7 @@ theorem map_conj_eq_of_alt5_comp {G : Type} [Group G] [Finite G] {x t : G} {J J�
       rw [map_one]
       exact hjR
     exact congrArg Subtype.val h1
-  have hcard60 : Nat.card ↥J₁ = 60 := alt5_card hJ₁A.some
+  have hcard60 : Nat.card ↥J₁ = 60 := Semidihedral.Principal.FiveKernel.card_eq_sixty hJ₁A.some
   have hcard1 : Nat.card ↥J₁ = 1 := by
     rw [hJ₁bot]
     exact Subgroup.card_bot

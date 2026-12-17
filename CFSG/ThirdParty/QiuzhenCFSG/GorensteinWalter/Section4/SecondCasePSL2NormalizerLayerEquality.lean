@@ -131,7 +131,7 @@ private theorem secondCase_H_solvable
   have hUsolvH : Group.IsSolvable US := by
     let e : US ≃* U := Subgroup.subgroupOfEquivOfLe hUleH
     let : Group.IsSolvable U := hUsolv
-    exact isSolvable_of_mulEquiv e.symm
+    exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv e.symm
   let S' : Subgroup c.H := S.subgroupOf c.H
   have hS2' : IsPGroup 2 S' := hS2.comap_subtype
   let q : c.H →* c.H ⧸ US := QuotientGroup.mk' US
@@ -223,7 +223,7 @@ public theorem secondCase_psl2_normalizer_layer_eq_component
   have hZFne : ZF ≠ ⊥ := by
     have hFnil : Group.IsNilpotent (↥F) := by
       let e : F.subgroupOf c.FU ≃* F := Subgroup.subgroupOfEquivOfLe hFleFU
-      have : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent c.U
+      have : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent_local c.U
       have : Group.IsNilpotent (F.subgroupOf c.FU) := inferInstance
       exact Group.nilpotent_of_mulEquiv e
     have : Group.IsNilpotent (↥F) := hFnil
@@ -263,7 +263,7 @@ public theorem secondCase_psl2_normalizer_layer_eq_component
   have hCsolv : Group.IsSolvable C := by
     let : Group.IsSolvable c.H := secondCase_H_solvable hmin c
     let : Group.IsSolvable (C.subgroupOf c.H) := inferInstance
-    exact isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hC)
+    exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hC)
   let EN : Subgroup M := E.subgroupOf M
   have hENnormal : EN.Normal := by
     rw [Subgroup.normal_subgroupOf_iff hEleM]
@@ -275,7 +275,7 @@ public theorem secondCase_psl2_normalizer_layer_eq_component
   have hCsolvM : Group.IsSolvable CM := by
     let e : CM ≃* C := Subgroup.subgroupOfEquivOfLe hCE
     let : Group.IsSolvable C := hCsolv
-    exact isSolvable_of_mulEquiv e.symm
+    exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv e.symm
   have hCMsurj : Function.Surjective (q.comp CM.subtype) := by
     intro a
     refine QuotientGroup.induction_on a ?_

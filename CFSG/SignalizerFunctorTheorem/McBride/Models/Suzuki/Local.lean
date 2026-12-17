@@ -8,6 +8,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Models
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_6
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
+import CFSG.Shared.Open.Catalog
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG.Open CFSG.BenderSuzuki.MatrixGroups
 open CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.SzModel
-
-theorem sz_eq_suzukiMatrixGroup (n : ℕ) : Sz n = SuzukiMatrixGroup n :=
-  (show CFSG.Theory.Comparator.SzModel n = Sz n by
-      simp only [CFSG.Theory.Comparator.SzModel, CFSG.Theory.Comparator.SzGenerators, Sz,
-        SzGenerators]).symm.trans (CFSG.BenderSuzuki.szModel_eq_suzukiMatrixGroup n)
 
 noncomputable def szEquiv (n : ℕ) : Sz n ≃* SuzukiMatrixGroup n :=
   MulEquiv.subgroupCongr (sz_eq_suzukiMatrixGroup n)

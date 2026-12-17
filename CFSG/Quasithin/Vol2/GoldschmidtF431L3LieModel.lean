@@ -128,22 +128,6 @@ theorem l3DData_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2] (hq : 4
 
 end Data
 
-theorem mem_normalizer_map_equiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    (H : Subgroup G) (g : G') :
-    g ∈ Subgroup.normalizer ((H.map φ.toMonoidHom : Subgroup G') : Set G') ↔
-      φ.symm g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  have e : ∀ x : G, φ.symm (g * φ x * g⁻¹) = φ.symm g * x * (φ.symm g)⁻¹ := fun x => by simp
-  constructor
-  · intro h x
-    have h1 := h (φ x)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, e] at h1
-    exact h1
-  · intro h y
-    obtain ⟨x, rfl⟩ := φ.surjective y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, e]
-    exact h x
-
 end CFSG.Quasithin.H13.F431.L3
 
 namespace CFSG.Quasithin.H13.F431
@@ -186,7 +170,7 @@ theorem sup_eq_top_psl3 {D : Type} [Group D] {f : ℕ} (hD : LieModel D .PSL 3 2
 
 theorem f431Generation_psl3 (f : ℕ) : F431Generation .PSL 3 f := by
   intro D _ hD A
-  exact range_conj_le_K A (sup_eq_top_psl3 hD A)
+  exact D4q.Hex.range_conj_le_K_of_sup A (sup_eq_top_psl3 hD A)
 
 theorem f431L3Lie (f : ℕ) : F431L3Lie f := by
   intro hf D _ hD A hodd
@@ -205,7 +189,7 @@ theorem f431L3Lie (f : ℕ) : F431L3Lie f := by
     · exact ⟨_, _, _, _, hdata.swap, h1, h2⟩
   have hfinD : Finite D := Finite.of_injective E E.injective
   have hfinX : Finite (projectiveSL 3 F) := Finite.of_equiv D E.toEquiv
-  have hfinAut : Finite (MulAut D) := finite_mulAut_of_finite
+  have hfinAut : Finite (MulAut D) := ggIE_finite_mulAut
   have hgen := f431Generation_psl3 f D hD A
   have hK : ∀ d : D, (MulAut.conj d : MulAut D) ∈ A.K := fun d => hgen ⟨d, rfl⟩
   have hcen := (f431ModelFacts_psl3 f D hD).2
@@ -258,13 +242,13 @@ theorem f431L3Lie (f : ℕ) : F431L3Lie f := by
     have hnS : (Subgroup.normalizer (r : Set (projectiveSL 3 F))).map E.symm.toMonoidHom =
         Subgroup.normalizer (S : Set D) := by
       ext g
-      rw [Subgroup.mem_map_equiv, hS, mem_normalizer_map_equiv E.symm r g]
+      rw [Subgroup.mem_map_equiv, hS, RankThree.PartOne.KCRootAxis.mem_normalizer_map E.symm r g]
     have hPS : P = Subgroup.normalizer (S : Set D) := by
       rw [← hnS, ← hP, Subgroup.map_map]
       ext g
       simp
     have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-      rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hcore]
+      rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hcore]
     have hrS : r.map Φ = S.map ΦD := by
       rw [hS, Subgroup.map_map]
     ext x

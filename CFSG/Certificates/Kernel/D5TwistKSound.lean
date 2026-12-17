@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.D5TwistK
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -238,23 +240,6 @@ theorem allVK_lt : ∀ v ∈ allVK, v < 4 ^ 5 := by
 theorem fixedVK_sub (S : List Nat) : ∀ v ∈ fixedVK S, v ∈ allVK := fun _ hv =>
   (List.mem_filter.mp hv).1
 
-theorem all_map_eq {α β : Type} {l : List α} {f : α → β} {p : β → Bool} {q : α → Bool}
-    (h : ∀ a ∈ l, p (f a) = q a) : (l.map f).all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.map_cons, List.all_cons]
-    rw [h a List.mem_cons_self, ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-
-theorem filter_map_eq {α β : Type} {l : List α} {f : α → β} {p : β → Bool} {q : α → Bool}
-    (h : ∀ a ∈ l, p (f a) = q a) : (l.map f).filter p = (l.filter q).map f := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.map_cons, List.filter_cons]
-    rw [h a List.mem_cons_self, ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-    cases q a <;> simp
-
 theorem flatMap_map_eq {α β γ δ : Type} {l : List α} {d : α → β} {F : β → List γ}
     {G : α → List δ} {e : δ → γ} (h : ∀ a ∈ l, F (d a) = (G a).map e) :
     (l.map d).flatMap F = (l.flatMap G).map e := by
@@ -268,9 +253,9 @@ theorem fixedVecs_sim (hV : allVecs () = allVK.map (decN 5)) (S : List Nat) :
     fixedVecs (S.map (decN 25)) = (fixedVK S).map (decN 5) := by
   unfold fixedVecs fixedVK
   rw [hV]
-  apply filter_map_eq
+  apply CFSG.filter_mapG
   intro v hv
-  apply all_map_eq
+  apply CFSG.all_mapL
   intro s _
   rw [mulV_decN, decN_beq (mvK_lt _ _) (allVK_lt v hv)]
 
@@ -372,7 +357,7 @@ theorem caseOk_of (hL : LFacts) (b : Nat) (gam : Array Nat) (lam c : Nat) (neg :
   have eLines : cLines b = (linesK b).map (decN 5) := by
     unfold cLines linesK
     rw [eWj', fixedVecs_sim hL.vecs]
-    apply filter_map_eq
+    apply CFSG.filter_mapG
     intro z hz
     have hzV := fixedVK_sub _ z hz
     have hzb := allVK_lt z hzV
@@ -382,7 +367,7 @@ theorem caseOk_of (hL : LFacts) (b : Nat) (gam : Array Nat) (lam c : Nat) (neg :
     intro z hz
     unfold cRz rzK
     rw [eSp']
-    apply filter_map_eq
+    apply CFSG.filter_mapG
     intro r _
     rw [mulV_decN, decN_beq (mvK_lt _ _) hz]
   have eOz : ∀ z, z < 4 ^ 5 →
@@ -395,7 +380,7 @@ theorem caseOk_of (hL : LFacts) (b : Nat) (gam : Array Nat) (lam c : Nat) (neg :
   have eL15 : cLines15 b gam lam c = (lines15K b (raK g (invK g))).map (decN 5) := by
     unfold cLines15 lines15K
     rw [eLines]
-    apply filter_map_eq
+    apply CFSG.filter_mapG
     intro z hz
     rw [(eOz z (allVK_lt z (hlinesV z hz))).1, List.length_map]
   have hl15V : ∀ z ∈ lines15K b (raK g (invK g)), z ∈ allVK := fun z hz =>
@@ -452,15 +437,15 @@ theorem caseOk_of (hL : LFacts) (b : Nat) (gam : Array Nat) (lam c : Nat) (neg :
       unfold negM
       rw [hL.mo, mulM_decN, decN_beq hpb (mulK_lt _ _)]
       exact hA3
-  · refine Eq.trans (all_map_eq ?_) hB4
+  · refine Eq.trans (CFSG.all_mapL ?_) hB4
     intro s _
     rw [mulM_decN, hL.id, decN_beq (mulK_lt _ _) hL.idb]
-  · refine Eq.trans (all_map_eq ?_) hB5
+  · refine Eq.trans (CFSG.all_mapL ?_) hB5
     intro s _
     rw [mulM_decN, hL.id, decN_beq (mulK_lt _ _) hL.idb]
-  · refine Eq.trans (all_map_eq ?_) hB6
+  · refine Eq.trans (CFSG.all_mapL ?_) hB6
     intro r _
-    apply all_map_eq
+    apply CFSG.all_mapL
     intro s _
     rw [mulM_decN, mulM_decN, contains_decN hspb (mulK_lt _ _)]
   · rw [List.length_map]
@@ -469,21 +454,21 @@ theorem caseOk_of (hL : LFacts) (b : Nat) (gam : Array Nat) (lam c : Nat) (neg :
     exact hB8
   · rw [List.length_map]
     exact hB9
-  · refine Eq.trans (all_map_eq ?_) hB10
+  · refine Eq.trans (CFSG.all_mapL ?_) hB10
     intro z hz
     have hzV := hl15V z hz
     rw [hL.line z hzV, hL.xv, bne, bne, decN_beq (lineK_lt z) hL.xvb]
-  · refine Eq.trans (all_map_eq ?_) hB11
+  · refine Eq.trans (CFSG.all_mapL ?_) hB11
     intro z hz
     have hzV := hl15V z hz
     rw [(eOz z (allVK_lt z hzV)).1, fixedVecs_sim hL.vecs, hL.zline z hzV]
-    apply all_map_eq
+    apply CFSG.all_mapL
     intro v hv
     exact contains_decN (hL.zlineb z hzV) (allVK_lt v (fixedVK_sub _ v hv))
-  · refine Eq.trans (all_map_eq ?_) hB12
+  · refine Eq.trans (CFSG.all_mapL ?_) hB12
     intro s _
     rw [mulM_decN, hL.id, decN_beq (mulK_lt _ _) hL.idb]
-  · refine Eq.trans (all_map_eq ?_) hB13
+  · refine Eq.trans (CFSG.all_mapL ?_) hB13
     intro r hr
     exact contains_decN hclb (hspb r hr)
 
@@ -501,7 +486,7 @@ theorem check_of_twin (hL : LFacts) (hS : ch712503S () = true) (hA : ch712503A (
   · rw [eS0, List.length_map]
     exact hS1
   · rw [eS0]
-    refine Eq.trans (all_map_eq ?_) hS2
+    refine Eq.trans (CFSG.all_mapL ?_) hS2
     intro s _
     rw [mulM_decN, hL.id, decN_beq (mulK_lt _ _) hL.idb]
   · apply List.all_eq_true.mpr

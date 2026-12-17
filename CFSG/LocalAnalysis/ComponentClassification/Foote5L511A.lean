@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -16,7 +22,7 @@ theorem card_centralizer_ge_four {A : Subgroup G} (hAsq : ∀ a ∈ A, a * a = 1
     (hA8 : Nat.card A = 8) {v : G} (hv2 : v * v = 1) (hvA : ∀ a ∈ A, v * a * v⁻¹ ∈ A) :
     4 ≤ Nat.card ↥(A ⊓ centralizer ({v} : Set G)) := by
   classical
-  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hAsq ha hb
+  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => four_comm hAsq ha hb
   have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
   generalize hC : A ⊓ centralizer ({v} : Set G) = C
   let φ : ↥A →* ↥A :=
@@ -89,7 +95,7 @@ theorem exists_mem_not_mem_of_lt' {T V X : Subgroup G} (hT : IsPGroup 2 T) (hVX 
       exact (mem_normalizer_iff.mp (hTX g.2) a).mp ha⟩
     exact Subgroup.Normal.map this _ (QuotientGroup.mk'_surjective V')
   have hQ : IsPGroup 2 (T ⧸ V') := hT.to_quotient V'
-  obtain ⟨x₀, hx₀X, hx₀V⟩ := IsConcreteLE.exists_of_lt hVX
+  obtain ⟨x₀, hx₀X, hx₀V⟩ := exists_mem_notMem_of_lt hVX
   have hX'ne : X' ≠ ⊥ := by
     intro h1
     have h2 : QuotientGroup.mk' V' (⟨x₀, hXT hx₀X⟩ : T) ∈ X' :=
@@ -131,7 +137,7 @@ theorem exists_normal_e8_ge {T A V : Subgroup G} (hT : IsPGroup 2 T) (hAT : A �
   obtain ⟨v, hvV, hv1, huv⟩ : ∃ v ∈ V, v ≠ 1 ∧ u ≠ v := by
     by_contra hno
     push Not at hno
-    have h1 := SmallLocal.card_le_of_forall_mem_finset ({1, u} : Finset G) fun w hw => by
+    have h1 := card_le_of_forall_mem_finset ({1, u} : Finset G) fun w hw => by
       by_cases hw1 : w = 1
       · rw [hw1]
         exact Finset.mem_insert_self _ _
@@ -139,7 +145,7 @@ theorem exists_normal_e8_ge {T A V : Subgroup G} (hT : IsPGroup 2 T) (hAT : A �
         exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
     have h2 : ({1, u} : Finset G).card ≤ 2 := Finset.card_le_two
     omega
-  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hVsq ha hb
+  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => four_comm hVsq ha hb
   set C := A ⊓ centralizer (V : Set G) with hCdef
   have hCv : A ⊓ centralizer ({v} : Set G) ≤ C := by
     intro x hx
@@ -163,7 +169,7 @@ theorem exists_normal_e8_ge {T A V : Subgroup G} (hT : IsPGroup 2 T) (hAT : A �
   have hCsq : ∀ a ∈ C, a * a = 1 := fun a ha => hAsq a (mem_inf.mp ha).1
   set X := C ⊔ V with hXdef
   have hXT : X ≤ T := sup_le (inf_le_left.trans hAT) hVT
-  have hTC : T ≤ normalizer (C : Set G) := le_normalizer_of_conj_mem fun g hg a ha =>
+  have hTC : T ≤ normalizer (C : Set G) := le_normalizer_of_conj fun g hg a ha =>
     mem_inf.mpr ⟨(mem_normalizer_iff.mp (hTA hg) a).mp (mem_inf.mp ha).1,
       mem_centralizer_iff.mpr fun w hw => by
         have h1 := hCc a ha _ ((mem_normalizer_iff.mp (hTV (inv_mem hg)) w).mp hw)
@@ -171,48 +177,48 @@ theorem exists_normal_e8_ge {T A V : Subgroup G} (hT : IsPGroup 2 T) (hAT : A �
         calc w * (g * a * g⁻¹) = g * ((g⁻¹ * w * g) * a) * g⁻¹ := by group
           _ = g * (a * (g⁻¹ * w * g)) * g⁻¹ := by rw [h1]
           _ = g * a * g⁻¹ * w := by group⟩
-  have hTX : T ≤ normalizer (X : Set G) := le_normalizer_of_conj_mem fun g hg y hy => by
-    obtain ⟨a, ha, w, hw, rfl⟩ := exists_mul_of_mem_sup_commute hCc hy
+  have hTX : T ≤ normalizer (X : Set G) := le_normalizer_of_conj fun g hg y hy => by
+    obtain ⟨a, ha, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hCc hy
     rw [show g * (a * w) * g⁻¹ = (g * a * g⁻¹) * (g * w * g⁻¹) by group]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hTC hg) a).mp ha))
-      (mem_sup_right ((mem_normalizer_iff.mp (hTV hg) w).mp hw))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hTC hg) a).mp ha))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hTV hg) w).mp hw))
   have hVX : V < X := lt_of_le_of_ne le_sup_right fun h1 =>
-    hdV (h1 ▸ (mem_sup_left hdC : d ∈ X))
+    hdV (h1 ▸ (Subgroup.mem_sup_left hdC : d ∈ X))
   obtain ⟨x, hxX, hxV, hxT⟩ := exists_mem_not_mem_of_lt' hT hVX hXT hTV hTX
   have hXsq : ∀ y ∈ X, y * y = 1 := fun y hy => sq_eq_one_of_mem_sup hCsq hVsq hCc hy
   have hx2 := hXsq x hxX
   have hxVc : ∀ w ∈ V, w * x = x * w := by
     intro w hw
-    obtain ⟨a, ha, w', hw', rfl⟩ := exists_mul_of_mem_sup_commute hCc hxX
+    obtain ⟨a, ha, w', hw', rfl⟩ := exists_mul_of_mem_sup_of_comm hCc hxX
     rw [← mul_assoc, ← hCc a ha w hw, mul_assoc, hVc w hw w' hw', mul_assoc]
   have hcz : ∀ w ∈ V, ∀ y ∈ zpowers x, w * y = y * w := by
     intro w hw y hy
-    rcases eq_one_or_eq_of_mem_zpowers_sq hx2 hy with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hy with rfl | rfl
     · rw [mul_one, one_mul]
     · exact hxVc w hw
   have hdisj : V ⊓ zpowers x = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
-    rcases eq_one_or_eq_of_mem_zpowers_sq hx2 (mem_inf.mp hy).2 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 (mem_inf.mp hy).2 with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.mp hy).1 hxV
   have hx1 : x ≠ 1 := fun h1 => hxV (h1 ▸ one_mem _)
   have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx2) hx1
   refine ⟨V ⊔ zpowers x, le_sup_left, sup_le hVT (zpowers_le.mpr (hXT hxX)), ?_, ?_, ?_⟩
-  · refine le_normalizer_of_conj_mem fun g hg y hy => ?_
-    obtain ⟨w, hw, y', hy', rfl⟩ := exists_mul_of_mem_sup_commute hcz hy
+  · refine le_normalizer_of_conj fun g hg y hy => ?_
+    obtain ⟨w, hw, y', hy', rfl⟩ := exists_mul_of_mem_sup_of_comm hcz hy
     rw [show g * (w * y') * g⁻¹ = (g * w * g⁻¹) * (g * y' * g⁻¹) by group]
-    refine mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hTV hg) w).mp hw)) ?_
-    rcases eq_one_or_eq_of_mem_zpowers_sq hx2 hy' with rfl | rfl
+    refine mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hTV hg) w).mp hw)) ?_
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hy' with rfl | rfl
     · rw [mul_one, mul_inv_cancel]
       exact one_mem _
     · rw [show g * y' * g⁻¹ = (g * y' * g⁻¹ * y'⁻¹) * y' by group]
-      exact mul_mem (mem_sup_left (hxT g hg)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (hxT g hg)) (Subgroup.mem_sup_right (mem_zpowers _))
   · exact fun y hy => sq_eq_one_of_mem_sup hVsq (fun y hy => by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hx2 hy with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hy with rfl | rfl
       · exact one_mul 1
       · exact hx2) hcz hy
   · rw [card_sup_eq_mul_of_disjoint_of_le_normalizer V (zpowers x)
-      (le_normalizer_of_commute hcz) (disjoint_iff.mpr hdisj), hV4, Nat.card_zpowers, hxo]
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcz) (disjoint_iff.mpr hdisj), hV4, Nat.card_zpowers, hxo]
 
 end CFSG.ComponentClassification.Foote5

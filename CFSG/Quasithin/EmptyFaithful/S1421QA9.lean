@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QNSDefs
 public import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,19 +16,14 @@ section Fixed
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_eq_zero (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [this, zero_smul]
-
 theorem sub_one_apply_eq_zero_of_fixed {f : Module.End (ZMod 2) V} {m : ℕ} (hm : Odd m)
     (hfm : f ^ m = 1) {v : V} (h : f ((f - 1) v) = (f - 1) v) : (f - 1) v = 0 := by
   rw [LinearMap.sub_apply, one_apply_eq_self, map_sub] at h
   have h2 : f (f v) = v := by
     calc f (f v) = f v - v + f v := sub_eq_iff_eq_add.1 h
       _ = (f v + f v) - v := by abel
-      _ = 0 - v := by rw [add_self_eq_zero]
-      _ = v := by rw [zero_sub]; exact neg_eq_of_add_eq_zero_left (add_self_eq_zero v)
+      _ = 0 - v := by rw [f2_add_self]
+      _ = v := by rw [zero_sub]; exact neg_eq_of_add_eq_zero_left (f2_add_self v)
   have h5 : ∀ k : ℕ, (f ^ (2 * k)) v = v := by
     intro k
     induction k with
@@ -148,27 +145,6 @@ theorem facts_of_isSpecialPow [Finite Q] (hQ : IsSpecialPow 2 2 4 Q) :
   · exact ⟨hcomm.symm, fun x => hfr ▸ CFSG.pth_power_mem_frattini_of_isPGroup (p := 2) x, hZ,
       h512⟩
 
-theorem mulAut_apply_eq_of_mem_center (hc : Nat.card (center Q) = 2) (φ : MulAut Q) {z : Q}
-    (hz : z ∈ center Q) : φ z = z := by
-  have hφz : φ z ∈ center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro r
-    obtain ⟨s, rfl⟩ := φ.surjective r
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz s]
-  by_cases h1 : z = 1
-  · rw [h1, map_one]
-  · obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : center Q)).1 hc
-    have hne : (⟨φ z, hφz⟩ : center Q) ≠ 1 := fun h => h1 (φ.injective
-      ((congrArg Subtype.val h).trans (map_one φ).symm))
-    have hne' : (⟨z, hz⟩ : center Q) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
-    exact congrArg Subtype.val ((hy _ hne).trans (hy _ hne').symm)
-
-theorem mul_self_eq_one_of_mem_center (hc : Nat.card (center Q) = 2) {z : Q}
-    (hz : z ∈ center Q) : z * z = 1 := by
-  have h : (⟨z, hz⟩ : center Q) ^ Nat.card (center Q) = 1 := pow_card_eq_one'
-  rw [hc, sq] at h
-  exact congrArg Subtype.val h
-
 theorem exists_ofMul_of (v : Additive (Group.Abelianization Q)) :
     ∃ q : Q, Additive.ofMul (Group.Abelianization.of q) = v := by
   obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
@@ -241,7 +217,7 @@ theorem exists_symplectic_rep (hQ : IsSpecialPow 2 2 4 Q) :
       refine Subtype.ext ?_
       show ⁅g x, g y⁆ = ⁅x, y⁆
       rw [← map_commutatorElement]
-      exact mulAut_apply_eq_of_mem_center hc g
+      exact apply_eq_of_mem_center hc g
         (CFSG.OddSolvableUnitary.commutatorElement_mem_center hZ x y)
     rw [this]
   · intro g m hm hgm hρ
@@ -257,12 +233,12 @@ theorem exists_symplectic_rep (hQ : IsSpecialPow 2 2 4 Q) :
       have hw : x⁻¹ * g x ∈ center Q := by
         have := inv_mem h3
         rwa [mul_inv_rev, inv_inv] at this
-      have hww := mul_self_eq_one_of_mem_center hc hw
+      have hww := mul_self_eq_one_of_mem_center_of_card_two hc hw
       have hgx : g x = x * (x⁻¹ * g x) := (mul_inv_cancel_left x (g x)).symm
       generalize x⁻¹ * g x = w at hgx hw hww
       calc (g * g) x = g (g x) := rfl
         _ = g (x * w) := by rw [← hgx]
-        _ = g x * w := by rw [map_mul, mulAut_apply_eq_of_mem_center hc g hw]
+        _ = g x * w := by rw [map_mul, apply_eq_of_mem_center hc g hw]
         _ = x * (w * w) := by rw [hgx, mul_assoc]
         _ = x := by rw [hww, mul_one]
     obtain ⟨k, rfl⟩ := hm

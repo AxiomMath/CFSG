@@ -5,6 +5,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Certificates.Kernel.TcRes.Kit
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,12 +33,12 @@ theorem leaf_walk {W T M : ℕ} {ok : ℕ → Bool} : ∀ n p rest,
     rw [andB_eq_true] at h
     rcases i with _ | i
     · have h1 := h.1
-      rw [orB_eq_true, ble_eq_true] at h1
+      rw [orB_eq_true, ble_gl] at h1
       rcases h1 with h1 | h1
       · omega
       · simpa using h1
     · have := ih (Nat.succ p) (Nat.shiftRight rest W) h.2 i (by omega) (by omega)
-      rw [nshr, nshr, ← Nat.shiftRight_add, show W + W * i = W * (i + 1) by ring] at this
+      rw [Nat.shiftRight_eq, Nat.shiftRight_eq, ← Nat.shiftRight_add, show W + W * i = W * (i + 1) by ring] at this
       exact this
 
 theorem pl5_of_leaf {RC BS LF : ℕ → ℕ} {ADJ PW : ℕ}
@@ -45,13 +48,13 @@ theorem pl5_of_leaf {RC BS LF : ℕ → ℕ} {ADJ PW : ℕ}
     (hleaf (p / 16) (by omega)) (p % 16) (Nat.mod_lt _ (by norm_num)) (by
       change p / 16 * 16 + p % 16 < 1612
       omega)
-  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [nshr, Nat.shiftRight_eq_div_pow]
+  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow]
   have e2 : Nat.land p 15 = p % 16 := by
-    rw [nland]
+    rw [raw_land]
     exact Nat.and_two_pow_sub_one_eq_mod p 4
   change pl5OK RC BS ADJ PW (Nat.land (Nat.shiftRight (LF (Nat.shiftRight p 4))
     (Nat.mul (Nat.land p 15) 448)) M448) = true
-  rw [e1, e2, nmul, mul_comm]
+  rw [e1, e2, r_mul, mul_comm]
   exact h
 
 theorem pl_of_leaf {RC LF : ℕ → ℕ} {ADJ PW NEG START : ℕ}
@@ -64,13 +67,13 @@ theorem pl_of_leaf {RC LF : ℕ → ℕ} {ADJ PW NEG START : ℕ}
     16 _ _ hl (p % 16) (Nat.mod_lt _ (by norm_num)) (by
       change p / 16 * 16 + p % 16 < fld START 16 75
       omega)
-  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [nshr, Nat.shiftRight_eq_div_pow]
+  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow]
   have e2 : Nat.land p 15 = p % 16 := by
-    rw [nland]
+    rw [raw_land]
     exact Nat.and_two_pow_sub_one_eq_mod p 4
   change plOK RC ADJ PW NEG (Nat.land (Nat.shiftRight (LF (Nat.shiftRight p 4))
     (Nat.mul (Nat.land p 15) 547)) M547) = true
-  rw [e1, e2, nmul, mul_comm]
+  rw [e1, e2, r_mul, mul_comm]
   exact h
 
 end CFSG.KC.TcRes

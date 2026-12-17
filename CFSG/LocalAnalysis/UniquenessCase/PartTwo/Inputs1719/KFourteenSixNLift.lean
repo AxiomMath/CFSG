@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.CardMapInfKer
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 
 public section
 
@@ -39,13 +41,6 @@ structure Hyp146N (N T A : Subgroup G) (r : ℕ) : Prop where
 
 variable {N T A : Subgroup G} {r : ℕ}
 
-omit [Finite G] in
-theorem map_subtype_map_conj {H : Subgroup G} (S : Subgroup ↥H) (y : ↥H) :
-    (S.map (MulAut.conj y).toMonoidHom).map H.subtype =
-      (S.map H.subtype).map (MulAut.conj (y : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem Hyp146N.conjClosure_le (h : Hyp146N N T A r) : UC22.conjClosure N A ≤ N :=
   UC22.uc22p22v_conjClosure_le Subgroup.le_normalizer h.le
 
@@ -53,7 +48,7 @@ theorem Hyp146N.exists_conj_eq (h : Hyp146N N T A r) {g : G} (hg : g ∈ N) :
     ∃ x ∈ UC22.conjClosure N A,
       A.map (MulAut.conj g).toMonoidHom = A.map (MulAut.conj x).toMonoidHom := by
   have : Fact r.Prime := ⟨h.prime⟩
-  have hAH : A ≤ UC22.conjClosure N A := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ UC22.conjClosure N A := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hBH : A.map (MulAut.conj g).toMonoidHom ≤ UC22.conjClosure N A := by
     have hgn : (UC22.conjClosure N A).map (MulAut.conj g).toMonoidHom =
         UC22.conjClosure N A :=
@@ -97,7 +92,7 @@ theorem Hyp146N.not_dvd_card_OInf (h : Hyp146N N T A r)
     CFSG.SignalizerFunctorTheorem.Nonsolvable.solvableRadical_characteristic
   have hnorm : N ≤ Subgroup.normalizer (UC22.OInf (UC22.conjClosure N A) : Set G) :=
     (UC22.uc22p22v_le_normalizer_conjClosure N A).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.solvableRadical ↥(UC22.conjClosure N A)))
   have hdvd' : r ∣ Nat.card (CFSG.solvableRadical ↥(UC22.conjClosure N A)) := by
     have hmap : UC22.OInf (UC22.conjClosure N A) =
@@ -112,7 +107,7 @@ theorem Hyp146N.not_dvd_card_OInf (h : Hyp146N N T A r)
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz]
   have hBR : B ≤ CFSG.solvableRadical ↥(UC22.conjClosure N A) :=
     Subgroup.zpowers_le.mpr z.2
-  have hAH : A ≤ UC22.conjClosure N A := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ UC22.conjClosure N A := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hAcard : Nat.card (A.subgroupOf (UC22.conjClosure N A)) = r := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, h.card]
   have hrankTop : CFSG.Open.pRank r (⊤ : Subgroup ↥(UC22.conjClosure N A)) ≤ 1 := by
@@ -170,7 +165,7 @@ theorem Hyp146N.card_barIn (h : Hyp146N N T A r)
     (hns : ¬ Group.IsSolvable ↥(UC22.conjClosure N A)) :
     Nat.card (barIn (UC22.conjClosure N A) A) = r := by
   have : Fact r.Prime := ⟨h.prime⟩
-  have hAH : A ≤ UC22.conjClosure N A := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ UC22.conjClosure N A := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hOInf_card : Nat.card (UC22.OInf (UC22.conjClosure N A)) =
       Nat.card (CFSG.solvableRadical ↥(UC22.conjClosure N A)) :=
     Subgroup.card_map_of_injective (UC22.conjClosure N A).subtype_injective
@@ -226,7 +221,7 @@ theorem Hyp146N.isSylowOf_barIn (h : Hyp146N N T A r) :
 
 theorem Hyp146N.permutes_barIn (h : Hyp146N N T A r) :
     UC22.Permutes (barIn (UC22.conjClosure N A) A) (barIn (UC22.conjClosure N A) T) := by
-  have hAH : A ≤ UC22.conjClosure N A := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ UC22.conjClosure N A := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hsub : ((A.subgroupOf (UC22.conjClosure N A) :
         Subgroup ↥(UC22.conjClosure N A)) : Set ↥(UC22.conjClosure N A)) *
       ((T.subgroupOf (UC22.conjClosure N A) :
@@ -295,7 +290,7 @@ theorem Hyp146N.permutes_barIn (h : Hyp146N N T A r) :
 theorem Hyp146N.normalClosure_barIn (h : Hyp146N N T A r) :
     normalClosure (barIn (UC22.conjClosure N A) A : Set (UC22.BarInf (UC22.conjClosure N A))) =
       ⊤ := by
-  have hAH : A ≤ UC22.conjClosure N A := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ UC22.conjClosure N A := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hsurj : Function.Surjective
       (QuotientGroup.mk' (CFSG.solvableRadical ↥(UC22.conjClosure N A))) :=
     QuotientGroup.mk'_surjective _
@@ -363,7 +358,7 @@ theorem Hyp146N.pRank_barInf_le_one (h : Hyp146N N T A r) {p : ℕ} (hp : p.Prim
   have hPcyc : IsCyclic ↥((P : Subgroup ↥(UC22.conjClosure N A)).map
       (UC22.conjClosure N A).subtype) := by
     by_contra hnc
-    have h2 := CFSG.LocalAnalysis.UniquenessCase.UC6.two_le_pRank_of_not_isCyclic
+    have h2 := RankThreeTheoremC.two_le_pRank_of_not_isCyclic
       hp hp2 hPmap hnc
     omega
   have hPcyc' : IsCyclic ↥(P : Subgroup ↥(UC22.conjClosure N A)) :=

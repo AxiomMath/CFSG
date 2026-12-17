@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataChart
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGlobal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -95,11 +97,11 @@ theorem Q2FrameChart.lift_forkBlock_le_q2PieceCore (C₀ : Q2FrameChart τ 0)
   have hA : ⁅(C₀.lift (forkBlock F r P)).subgroupOf (q2NbrCore τ (0 : Fin (r + 1))),
       (C₀.lift (forkBlock F r P)).subgroupOf (q2NbrCore τ (0 : Fin (r + 1)))⁆ =
       (C₀.lift (forkBlock F r P)).subgroupOf (q2NbrCore τ (0 : Fin (r + 1))) :=
-    commutator_subgroupOf_eq_of_le_perfect (C₀.lift_le _) (C₀.commutator_lift _)
+    commutator_subgroupOf_self (C₀.lift_le _) (C₀.commutator_lift _)
   have hB : ⁅(q2PieceCore τ {Fin.last r}).subgroupOf (q2NbrCore τ (0 : Fin (r + 1))),
       (q2PieceCore τ {Fin.last r}).subgroupOf (q2NbrCore τ (0 : Fin (r + 1)))⁆ =
       (q2PieceCore τ {Fin.last r}).subgroupOf (q2NbrCore τ (0 : Fin (r + 1))) :=
-    commutator_subgroupOf_eq_of_le_perfect hME (commutator_centralizerPerfectCore _)
+    commutator_subgroupOf_self hME (commutator_centralizerPerfectCore _)
   have hAB := le_of_map_le_of_perfect C₀.ker_toGL_le hA hB (by
     rw [C₀.map_toGL, C₀.map_toGL, C₀.map_lift (forkBlock_le_statedOmega hF hr P)
       (commutator_forkBlock hF hr P)]
@@ -349,7 +351,7 @@ theorem map_q2Node_succ (hr : 2 ≤ r) (hC : ∀ k, Q2FrameChart τ k) (hF : 4 �
       rw [mem_plusNodeSet, mem_consecutiveBlock, Fin.val_succ]
       have := x.isLt
       omega
-    rw [hflip, flipGL_empty, map_conj_one_eq, hset]
+    rw [hflip, flipGL_empty, map_conj_one', hset]
   · have hj : j.succ.val = r := by rw [Fin.val_succ]; omega
     rw [q2Node_of_eq _ hj, (hC 0).map_lift (forkBlock_le_statedOmega hF (by omega) ∅)
       (commutator_forkBlock hF (by omega) ∅), forkBlock, siegelNode]
@@ -396,10 +398,10 @@ theorem q2NbrCore_zero_le_iSup [CharP F 2] (hr : 3 ≤ r) (hC : ∀ k, Q2FrameCh
   have hrange : (⊤ : Subgroup E).map (hC 0).toGL = StatedOmega (StatedQuadPlus (r + 1) F) := by
     rw [← MonoidHom.range_eq_map, (hC 0).range_toGL]
   have hA : ⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ = (⊤ : Subgroup E) := by
-    have h := commutator_subgroupOf_eq_of_le_perfect (le_refl E)
+    have h := commutator_subgroupOf_self (le_refl E)
       (commutator_q2FrameCore τ (rootParam (0 : Fin (r + 1))))
     rwa [Subgroup.subgroupOf_self] at h
-  have hB := commutator_subgroupOf_eq_of_le_perfect (iSup_le hXE) hXp
+  have hB := commutator_subgroupOf_self (iSup_le hXE) hXp
   have hle := le_of_map_le_of_perfect (hC 0).ker_toGL_le hA hB (by rw [hrange, himg])
   intro x hx
   exact hle (Subgroup.mem_top (⟨x, hx⟩ : E))

@@ -291,7 +291,7 @@ theorem exists_frame_of_comm_U5Five (h : UnitaryFieldData 2 m k) (hk : Nat.card 
   have huU : u ∈ primeFormUnitary h (idGram k 5) :=
     TableBUD.mem_primeFormUnitary_of_pow_eq_one h h5 (by norm_num) hM (c := ((c⁻¹ : kˣ) : k))
       (by rw [hu, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
-        TableBUD.scalar_mul_eq_smul]) hu5
+        scalar_mul_eq_smul_mat]) hu5
   have huρ : ρ ⟨u, hUN u huU⟩ = ρ ⟨M, hN hM⟩ := by
     have e : (⟨u, hUN u huU⟩ : NN) = ⟨Matrix.GeneralLinearGroup.scalar (Fin 5) c⁻¹,
         TableB.scalar_mem_normalizer _ ⟨c⁻¹, rfl⟩⟩ * ⟨M, hN hM⟩ := rfl
@@ -317,7 +317,7 @@ theorem exists_frame_of_comm_U5Five (h : UnitaryFieldData 2 m k) (hk : Nat.card 
           rw [hu, ← mul_assoc ((P : GL (Fin 5) k)⁻¹),
             ← TypeA.PGLTor.scalar_mul_comm c ((P : GL (Fin 5) k)⁻¹)]
           simp only [mul_assoc]
-  rw [hM', Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul]
+  rw [hM', Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
   exact hd.smul _
 
 theorem card_ge_of_frame_U5Five (h : UnitaryFieldData 2 m k) (hk : Nat.card k = (2 ^ m) ^ 2)
@@ -361,7 +361,7 @@ theorem card_ge_of_frame_U5Five (h : UnitaryFieldData 2 m k) (hk : Nat.card k = 
     field_simp
   choose D hD using fun v => LineU.exists_diagSU h (hunorm v) (hprod v)
   have hmem : ∀ v, MulAut.conj (φ (D v)) ∈ A := fun v =>
-    LineU.conj_mem_of_selfCent_U hsc hdiag (hD v) (hu5 v)
+    UnitTB.conj_mem_of_selfCent hsc hdiag (hD v) (hu5 v)
   let F : Fin 5 × Fin 5 × Fin 5 → A := fun v => ⟨MulAut.conj (φ (D v)), hmem v⟩
   have hF : Function.Injective F := by
     intro v w hvw
@@ -626,7 +626,7 @@ theorem exists_reg_of_heis_U5Five (h : UnitaryFieldData 2 m k) (hk : Nat.card k 
     · rw [← Units.val_pow_eq_pow_val, hw5, Units.val_one]
     · have h1 := congrArg (fun Z : GL (Fin 5) k => (Z : Matrix (Fin 5) (Fin 5) k)) hrel
       simp only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar] at h1
-      rw [h1, TableBUD.scalar_mul_eq_smul]
+      rw [h1, scalar_mul_eq_smul_mat]
   refine ⟨α₀, ⟨M₀, ⟨hM₀, hreg⟩, fun g g' hgg' => ?_⟩, hα₀⟩
   rw [hα₀eq]
   have e : ((unitarySU 2 m k 5).normalizerMonoidHom ⟨M₀, hN hM₀⟩ g :

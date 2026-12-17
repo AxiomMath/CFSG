@@ -159,11 +159,11 @@ theorem e22s_isE_of_quasisimple_normal {G : Type} [Group G] [Finite G] {T A K J 
         (Subgroup.Normal.subgroupOf
           (Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_twoResidual ⊤))) _)
         (by rw [sup_comm]; exact (sup_twoResidual_eq hSK).symm)
-        (isSolvable_of_isPGroup_two hSK.isPGroup)
+        (H13.S126T2.isSolvable_of_isPGroup hSK.isPGroup)
     exact le_antisymm (h1.trans (le_perfectCore_of_perfect le_top hJperf')) h3
   have hker2 : Group.IsSolvable φ.ker := by
     rw [hker]
-    exact isSolvable_of_isPGroup_two hR'2
+    exact H13.S126T2.isSolvable_of_isPGroup hR'2
   have hZ : IsTwoClosed ((CFSG.Open.pCore 2 (↥K ⧸ R')).comap φ) := by
     have := hL'n
     have := hL's

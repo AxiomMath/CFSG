@@ -21,13 +21,13 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -38,19 +38,6 @@ namespace ExcNons
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.RankThree.PartOne.KE
   CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
-
-private lemma ggKGNt_mul_pow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x y : G}
-    (hcomm : Commute x y) {a b : ℕ} (hx : x ^ p ^ a = 1) (hy : y ^ p ^ b = 1) :
-    (x * y) ^ p ^ (a + b) = 1 := by
-  have hx' : x ^ p ^ (a + b) = 1 := by
-    rw [show p ^ (a + b) = p ^ a * p ^ b from pow_add p a b, pow_mul, hx, one_pow]
-  have hy' : y ^ p ^ (a + b) = 1 := by
-    rw [show p ^ (a + b) = p ^ b * p ^ a by rw [pow_add, mul_comm], pow_mul, hy, one_pow]
-  rw [hcomm.mul_pow (p ^ (a + b)), hx', hy', mul_one]
-
-private lemma ggKGNt_inv_pow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x : G} {k : ℕ}
-    (hx : x ^ p ^ k = 1) : x⁻¹ ^ p ^ k = 1 := by
-  rw [inv_pow, hx, inv_one]
 
 private def ggKGNt_pTorsion {G : Type*} [Group G] (p : ℕ) (TF : Subgroup G)
     (hcomm : ∀ x ∈ TF, ∀ y ∈ TF, Commute x y) : Subgroup G where
@@ -134,7 +121,7 @@ theorem exists_nons_frame_conj_into_torus {τ : Tag} (hτ : τ = .E7 ∨ τ = .E
     exact pow_ne_zero _ (Nat.succ_ne_zero _)
   have hMp : ((M.charpoly.eval (Nat.card K : ℤ)).natAbs).factorization p = τ.rank * a := by
     rw [hMfac, Nat.factorization_pow]
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     rw [Nat.factorization_def (Nat.card K + 1) hp, ← Nat.padicValNat_def, ← ha]
   by_cases hord0 : (Nat.card (adjointGroup τ K)).factorization p ≤ τ.rank * a
   · have hordS : (Nat.card (adjointGroup τ K)).factorization p ≤

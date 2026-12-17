@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -84,19 +85,6 @@ theorem center_map_eq_pm {F K : Type*} [Field F] [Field K] (σ : F →+* K)
     ext i j
     fin_cases i <;> fin_cases j <;> simp [hM01, hM10, h, ← hM00]
 
-theorem card_SL_two (K : Type*) [Field K] [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Nat.card_eq_fintype_card]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Fintype.card K
-  have hsub : q ^ 2 - q = q * (q - 1) := by
-    rw [sq, Nat.mul_sub_one]
-  have hpos : 0 < q - 1 := by omega
-  rw [hsub, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring]
-  exact Nat.mul_div_cancel _ hpos
-
 private lemma eq_of_mul_self_eq_one_iff {K : Type*} [Field K] {a b : K} (ha : a * a = 1)
     (hb : b * b = 1) (h : a = 1 ↔ b = 1) : a = b := by
   rcases mul_self_eq_one_iff.mp ha with rfl | rfl <;>
@@ -105,32 +93,6 @@ private lemma eq_of_mul_self_eq_one_iff {K : Type*} [Field K] {a b : K} (ha : a 
   · exact (h.mp rfl).symm
   · exact h.mpr rfl
   · rfl
-
-theorem card_center_SL_two_le (K : Type*) [Field K] :
-    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) ≤ 2 := by
-  classical
-  have hcent : ∀ x : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K),
-      (x : Matrix.SpecialLinearGroup (Fin 2) K) 0 0 * (x : Matrix.SpecialLinearGroup (Fin 2) K) 0 0
-        = 1 := by
-    intro x
-    obtain ⟨r, hr, hreq⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp x.2
-    have h00 : (x : Matrix.SpecialLinearGroup (Fin 2) K) 0 0 = r := by
-      rw [← hreq]; simp [Matrix.scalar_apply]
-    rw [h00, ← sq]
-    simpa using hr
-  let f : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) → Bool :=
-    fun x => decide ((x : Matrix.SpecialLinearGroup (Fin 2) K) 0 0 = 1)
-  have hf : Function.Injective f := by
-    intro x y hxy
-    have hiff : (x : Matrix.SpecialLinearGroup (Fin 2) K) 0 0 = 1 ↔
-        (y : Matrix.SpecialLinearGroup (Fin 2) K) 0 0 = 1 := decide_eq_decide.mp hxy
-    have hab := eq_of_mul_self_eq_one_iff (hcent x) (hcent y) hiff
-    apply Subtype.ext
-    apply Subtype.ext
-    rw [← Matrix.SpecialLinearGroup.scalar_eq_self_of_mem_center x.2 0,
-      ← Matrix.SpecialLinearGroup.scalar_eq_self_of_mem_center y.2 0, hab]
-  have h := Nat.card_le_card_of_injective f hf
-  simpa using h
 
 theorem card_SL_le_two_mul_PSL (K : Type*) [Field K] [Finite K] :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) ≤
@@ -157,10 +119,6 @@ theorem exists_involution_psl (K : Type*) [Field K] :
     rw [hgg]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
-
-theorem card_alternatingGroup_fin_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem exists_involution_alt_five : ∃ τ : alternatingGroup (Fin 5), τ ≠ 1 ∧ τ * τ = 1 := by
   have hne : Equiv.swap (0 : Fin 5) 1 * Equiv.swap 2 3 ≠ 1 := by decide

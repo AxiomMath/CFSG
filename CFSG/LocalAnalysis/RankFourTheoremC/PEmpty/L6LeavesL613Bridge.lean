@@ -133,26 +133,14 @@ theorem section_dvd_component (hpl : Plane63 p X P x z) (hβ : BetaStructure p X
     (CFSG.AGLEmbedding.catalogSimpleSections_iff_isKGroup).mp hpl.catalog
   have hKY : CFSG.Open.IsKGroup (X ⧸ D) :=
     hKX.of_surjective π (QuotientGroup.mk'_surjective D)
-  have : IsSimpleGroup ↥C.1 := isSimpleGroup_of_component C.2 (hβ.centreless C)
+  have : IsSimpleGroup ↥C.1 := RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot C.2 (hβ.centreless C)
   have hcat : IsCatalogGroup ↥C.1 :=
     ((isSecOf_self C.1).mono le_top).isCatalogGroup
-      (exists_noncomm_of_component C.2 (hβ.centreless C)) hKY
+      (RankThreeUC.AGL81C.exists_not_comm_of_isComponent_center_eq_bot C.2 (hβ.centreless C)) hKY
   exact section_card_dvd_component hp hβ.centreless hβ.card_components hxbp hxzb hzb1 hzbp
     hβ.z_mem_layer hβ.transitive hxU hzU hUc hrank C hcat hSch hnab hpS hS'
 
 end Beta
-
-theorem one_le_pRank_of_dvd {A : Type} [Group A] [Finite A] {f : ℕ} (hf : f.Prime)
-    (h : f ∣ Nat.card A) : 1 ≤ Open.pRank f (⊤ : Subgroup A) := by
-  have : Fact f.Prime := ⟨hf⟩
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' f h
-  have hfa : a ^ f = 1 := by
-    rw [← ha]
-    exact pow_orderOf_eq_one a
-  refine CFSG.SectionRank.le_pRank hf.one_lt (le_top : zpowers a ≤ ⊤)
-    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian f _).1
-      (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hfa)) ?_
-  rw [Nat.card_zpowers, ha, pow_one]
 
 section Beta
 
@@ -183,10 +171,10 @@ theorem pRank_ge_of_beta (_hpl : Plane63 p X P x z) (hβ : BetaStructure p X P x
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).trans
       (layerPiEquiv hβ.centreless hβ.transitive hβ.card_components C₀)
-  have : IsSimpleGroup ↥C₀.1 := isSimpleGroup_of_component C₀.2 (hβ.centreless C₀)
+  have : IsSimpleGroup ↥C₀.1 := RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot C₀.2 (hβ.centreless C₀)
   have h2 := ((hI ↥X₁ (D.subgroupOf X₁) ↥C₀.1 p inferInstance
-    (exists_noncomm_of_component C₀.2 (hβ.centreless C₀)) ⟨e⟩ f hf hf2).2
-    (one_le_pRank_of_dvd hf hfC))
+    (RankThreeUC.AGL81C.exists_not_comm_of_isComponent_center_eq_bot C₀.2 (hβ.centreless C₀)) ⟨e⟩ f hf hf2).2
+    (UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hf hfC))
   rw [pRank_top_subtype hf.one_lt] at h2
   exact h2.trans (CFSG.SectionRank.pRank_mono hf.one_lt le_top)
 

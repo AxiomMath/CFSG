@@ -23,35 +23,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private lemma reflection_product_mem_S0
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    {r s : G} (hrS : r ∈ (c.S : Subgroup G)) (hr0 : r ∉ c.S0)
-    (hsS : s ∈ (c.S : Subgroup G)) (hs0 : s ∉ c.S0) :
-    r * s ∈ c.S0 := by
-  classical
-  let K : Subgroup (c.S : Subgroup G) :=
-    c.S0.subgroupOf (c.S : Subgroup G)
-  have hmap : K.map (c.S : Subgroup G).subtype = c.S0 := by
-    apply Subgroup.map_subgroupOf_eq_of_le c.S0_le_S
-  have hcard := Subgroup.card_mul_index K
-  have hKcard : Nat.card K = Nat.card c.S0 := by
-    have h := Subgroup.card_subtype (c.S : Subgroup G) K
-    rw [hmap] at h
-    exact h.symm
-  have hKindex : K.index = 2 := by
-    rw [hKcard, c.S_index_two] at hcard
-    exact Nat.mul_right_cancel (Nat.card_pos (α := c.S0))
-      (by simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hcard)
-  have hiff := Subgroup.mul_mem_iff_of_index_two hKindex
-    (G := (c.S : Subgroup G)) (H := K)
-    (a := (⟨r, hrS⟩ : c.S)) (b := (⟨s, hsS⟩ : c.S))
-  have hmem : (⟨r, hrS⟩ : c.S) * ⟨s, hsS⟩ ∈ K := by
-    rw [hiff]
-    dsimp [K]
-    simp [Subgroup.mem_subgroupOf, hr0, hs0]
-  exact Subgroup.mem_subgroupOf.mp hmem
-
 /-- If `S0` centralizes `U`, the inverted set in `U` of any reflection cannot
 be a subgroup.  In particular, the normal-subgroup exception in equation (8)
 cannot occur. -/
@@ -81,7 +52,7 @@ public theorem secondCase_linear_no_normal_inverted_exception
       have hwS0 : w ∈ c.S0 := hrsS0
       have hsH : s ∈ c.H := centralizerSetup_S_le_H c hsS
       have hyU : s * x * s⁻¹ ∈ c.U :=
-        (centralizerSetup_U_isNormalIn_H c).2 s hsH x hxU
+        (U_isNormalIn_H c).2 s hsH x hxU
       have hwy : (s * x * s⁻¹) * w = w * (s * x * s⁻¹) :=
         (Subgroup.mem_centralizer_iff.mp (hS0centU hwS0))
           (s * x * s⁻¹) hyU

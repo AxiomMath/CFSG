@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -92,7 +94,7 @@ theorem not_commW_le_vp {g : Perm (Fin 5)} (hg : g ≠ 1) (p : Fin 5) :
   intro h
   obtain ⟨w, hw, h1, h2⟩ := exists_ne_vp g hg p
   have := h ((mem_commW_zpowers_iff g w).mpr hw)
-  rw [mem_zpowers_iff_of_mul_self (vp_mul_self p)] at this
+  rw [mem_zpowers_sq (vp_mul_self p)] at this
   rcases this with h3 | h3
   · exact h1 h3
   · exact h2 h3

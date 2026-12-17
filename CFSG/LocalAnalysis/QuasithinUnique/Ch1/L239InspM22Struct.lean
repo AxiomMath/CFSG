@@ -38,13 +38,6 @@ end Basic
 
 section Simple
 
-theorem isSubnormal_of_simple {A : Type*} [Group A] [IsSimpleGroup A] {H K : Subgroup A}
-    (h : IsSubnormal H K) (hK : K = ⊥ ∨ K = ⊤) : H = ⊥ ∨ H = ⊤ :=
-  by
-    rcases hK with rfl | rfl
-    · exact Or.inl (le_bot_iff.1 h.le)
-    · exact h.eq_bot_or_top
-
 end Simple
 
 section Core
@@ -189,7 +182,7 @@ theorem Alt2Struct.quotient_card (h : Alt2Struct K E m)
       Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = Nat.card (alternatingGroup (Fin m)) := by
   obtain ⟨α, hα, hker⟩ := h.hom
   have h1 : IsSubnormal ((B.subgroupOf K).map α) ⊤ := by
-    have := A3.subnormal_map α (A3.subnormal_top_iff.mpr hsub)
+    have := A3.subnormal_map α (IsSubnormal.top_iff.mpr hsub)
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr hα] at this
   have hmemE : ∀ b : ↥B, α ⟨b, hBK b.2⟩ = 1 → (b : G) ∈ E := by
     intro b hb
@@ -269,14 +262,6 @@ theorem quotOrder_ne (n : ℕ) (hn : 2 ≤ n) :
     have h3 : 16 * 255 ≤ 2 ^ n * (4 ^ n - 1) :=
       Nat.mul_le_mul (by simpa using h1) (by simp at h2; omega)
     omega
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem Alt2Struct.not_hasChi0Block (h : Alt2Struct K E m)
     (hs : IsSimpleGroup (alternatingGroup (Fin m)))

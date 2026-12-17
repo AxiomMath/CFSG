@@ -1,8 +1,9 @@
 module
 
 public import Certificates.Kernel.G2Three.Sec1T1Glue
-public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabHom
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -195,7 +196,7 @@ theorem K1_iso : Nonempty (↥(frameOf m).K₁ ≃* Matrix.SpecialLinearGroup (F
     subst hij
     exact Subtype.ext (enc_unique m.inj hxi hyj)
   have hcard : Nat.card K = Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) := by
-    rw [(tabK1 m).2.1, card_SL23]
+    rw [(tabK1 m).2.1, sl23_card]
   exact ⟨MulEquiv.ofBijective φ (hφ.bijective_of_nat_card_le hcard.ge)⟩
 
 theorem K2_iso : Nonempty (↥(frameOf m).K₂ ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) := by
@@ -295,7 +296,7 @@ theorem pG_closure : closure (pG '' {s | s < 4}) = ⊤ := by
   have hle := Subgroup.card_le_card_group (closure (pG '' {s | s < 4}))
   rw [Nat.card_eq_fintype_card (α := Fin 36), Fintype.card_fin] at h36
   apply Subgroup.eq_top_of_card_eq
-  rw [card_S3S3] at hle ⊢
+  rw [card_symThree_prod] at hle ⊢
   omega
 
 theorem H_hom : ∃ F : G → Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3),
@@ -474,7 +475,7 @@ theorem T1_hom : ∃ φ : ↥(g23T1 m) →* Equiv.Perm (Fin 3) × Equiv.Perm (Fi
   have hpg := r1_pGen
   simp only [Bool.and_eq_true] at hpg
   obtain ⟨⟨hpI, hpC⟩, -⟩ := hpg
-  have hσ2 := sigma_sq m
+  have hσ2 := OddStandard.HigherRank.G2Three.Sec1Proof.frame_sigma_sq m
   have ht2 : pG 3 * pG 3 = 1 := by decide
   have hFU : ∀ s < 8, F (uE1 m s) = pU s := fun s hs => by
     obtain ⟨hlt, he⟩ := idxK_at hpI (by norm_num) s hs
@@ -542,7 +543,7 @@ theorem T1_hom : ∃ φ : ↥(g23T1 m) →* Equiv.Perm (Fin 3) × Equiv.Perm (Fi
 theorem T1_S3S3 : SecProp (g23T1 m) (frameOf m).A
     (fun Y _ _ _ => Nonempty (Y ≃* Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3))) := by
   obtain ⟨φ, hs, hA, -⟩ := T1_hom m
-  exact (secProp_iso (A_le_T1 m) φ hs hA (by rw [card_T1, card_S3S3, card_A])).1
+  exact (secProp_iso (A_le_T1 m) φ hs hA (by rw [card_T1, card_symThree_prod, T5Glue.card_A])).1
 
 theorem isFrob18 {Y : Type} [Group Y] (hY : Nat.card Y = 18) {w₁ w₂ d : Y}
     (hgen : closure ({w₁, w₂, d} : Set Y) = ⊤) (h1 : w₁ ^ 3 = 1) (h2 : w₂ ^ 3 = 1)
@@ -641,11 +642,11 @@ theorem isFrob18 {Y : Type} [Group Y] (hY : Nat.card Y = 18) {w₁ w₂ d : Y}
   · rw [eq_top_iff, ← hgen, closure_le]
     intro x hx
     rcases hx with rfl | rfl | hx
-    · exact mem_sup_left (subset_closure (Set.mem_insert _ _))
-    · exact mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl))
+    · exact Subgroup.mem_sup_left (subset_closure (Set.mem_insert _ _))
+    · exact Subgroup.mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl))
     · rw [Set.mem_singleton_iff] at hx
       rw [hx]
-      exact mem_sup_right (mem_zpowers d)
+      exact Subgroup.mem_sup_right (mem_zpowers d)
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxW, hxD⟩ := mem_inf.mp hx
@@ -698,7 +699,7 @@ theorem Aq_hom [(Aq m).Normal] : ∃ ψ : ↥(g23H m) ⧸ Aq m →* Equiv.Perm (
     Function.Injective ψ ∧
       ∀ s < 8, ψ (QuotientGroup.mk (⟨uE1 m s, uE1_mem m s⟩ : ↥(g23H m))) = pU s := by
   obtain ⟨φ, hs, hA, hU⟩ := T1_hom m
-  have hker := (secProp_iso (A_le_T1 m) φ hs hA (by rw [card_T1, card_S3S3, card_A])).2
+  have hker := (secProp_iso (A_le_T1 m) φ hs hA (by rw [card_T1, card_symThree_prod, T5Glue.card_A])).2
   let φH : ↥(g23H m) →* Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) :=
     φ.comp (Subgroup.inclusion (H_le_T1 m))
   have hA'ker : Aq m = φH.ker := by
@@ -719,7 +720,7 @@ theorem Aq_hom [(Aq m).Normal] : ∃ ψ : ↥(g23H m) ⧸ Aq m →* Equiv.Perm (
 theorem Aq_card [(Aq m).Normal] : Nat.card (↥(g23H m) ⧸ Aq m) = 18 := by
   have h := Subgroup.card_mul_index (Aq m)
   have hcA : Nat.card (Aq m) = 32 := by
-    rw [← card_A m]
+    rw [← T5Glue.card_A m]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (A_le_H m)).toEquiv
   rw [hcA, card_H, Subgroup.index_eq_card] at h
   omega

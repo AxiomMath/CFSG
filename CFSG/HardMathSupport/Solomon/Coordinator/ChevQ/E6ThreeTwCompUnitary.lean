@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.IrredMatrix
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.DiagCube
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -20,7 +22,7 @@ open CFSG.ClassicalGroups.UnitaryFlag (unitarySU mem_unitarySU_iff)
 open CFSG.HardMathSupport.Lang.UnitaryAutomorphisms (hpair hpair_mulVec hpair_comm
   hpair_smul_right hpair_pow_pow hpair_pow_shift pow_three_mulVec irred_frame)
 open CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd (adjU_mul adjU_smul
-  det_mem_rootsOfUnityU three_ne_zero_of_cube_rootU)
+  det_mem_rootsOfUnityU)
 
 section Linear
 
@@ -244,7 +246,7 @@ theorem twExists_unitaryFrame (hF : UnitaryFieldData p n F) (h3 : 3 ∣ p ^ n + 
   · obtain ⟨μ, hμ⟩ := hcube
     obtain ⟨Q, hQ, hAQ⟩ := twExists_unitaryFrame_of_cube hF h3 hAu hA3 hμ hA
     obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hF Nat.prime_three h3
-    exact ⟨Q, 3, three_ne_zero_of_cube_rootU hζ.pow_eq_one (hζ.ne_one (by norm_num)), hQ, hAQ⟩
+    exact ⟨Q, 3, twThree_ne_zero hζ.pow_eq_one (hζ.ne_one (by norm_num)), hQ, hAQ⟩
   · exact irred_frame hF A hAu hA3 fun x hx => hcube ⟨x, hx⟩
 
 theorem twExists_unitaryIsom_conj_of_frame (hF : UnitaryFieldData p n F)

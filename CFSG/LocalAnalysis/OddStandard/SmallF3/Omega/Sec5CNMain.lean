@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CNAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5InputsB3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 
 public section
 
@@ -68,7 +70,7 @@ theorem asc82Fact513Comm_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h52a : As
     intro h1
     rw [h1, orderOf_one] at hs2'
     omega
-  refine sec5b513_conjugate_eq_iff.mpr ?_
+  refine sec63P_conjugate_eq_iff.mpr ?_
   by_cases hcase : x⁻¹ * t * x = t ∨ x⁻¹ * t * x = t * z
   · obtain ⟨c₀, hc₀P, hc₀4, hc₀t⟩ :=
       hπ.exists_swap c.t_mem_sup₃₄ c.t_mul_self c.t_ne_one (c.t_ne_z h37)
@@ -78,6 +80,6 @@ theorem asc82Fact513Comm_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h52a : As
       (Subgroup.mem_centralizer_singleton_iff.mpr hgz)) hc₀N hc₀P hc₀t hxP hcase
   · push Not at hcase
     exact sec5cn_core_of_eq h36 h52a hO hAut c rfl (c.P_le_cent hxP) hs2 hs1 hsz hxt hcase.1
-      hcase.2 fun k hk => (hRC _ hsP (sec5cn_pow4_of_mul_self hs2) k hk).symm
+      hcase.2 fun k hk => (hRC _ hsP (pow_four_of_mul_self_eq_one hs2) k hk).symm
 
 end CFSG.OddStandard.SmallF3.Omega

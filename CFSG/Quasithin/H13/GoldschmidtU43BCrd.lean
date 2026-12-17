@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BNorm
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem crd_zero (g : Fin 4 → G) : crd g 0 = 1 := by
   simp [crd, zp_zero]
 
 theorem zp_crd (g : Fin 4 → G) (m : V4) (b : ZMod 2) : zp (crd g m) b = crd g (b • m) := by
-  rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · rw [zp_zero, zero_smul, crd_zero]
   · rw [zp_one, one_smul]
 
@@ -44,7 +45,7 @@ include hg
 
 theorem zp_comm (i j : Fin 4) (a b : ZMod 2) :
     zp (g i) a * zp (g j) b = zp (g j) b * zp (g i) a := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl <;>
     simp [zp_zero, zp_one, hg.comm i j]
 
 theorem commute (i j : Fin 4) (a b : ZMod 2) : Commute (zp (g i) a) (zp (g j) b) :=

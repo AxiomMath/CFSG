@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.McL.Dce
 public import CFSG.Certificates.Kernel.LceSTabSound
 public import Mathlib.GroupTheory.FreeGroup.Basic
 import CFSG.Certificates.Kernel.DceTwCore
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -19,15 +20,8 @@ abbrev Mat25 : Type := Matrix (Fin 25) (Fin 25) (ZMod 2)
 theorem andB_iff (a b : Bool) : Th.andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> decide
 
-theorem brec_true {α : Sort*} (a b : α) : Bool.rec (motive := fun _ => α) a b true = b := rfl
-
-theorem brec_false {α : Sort*} (a b : α) : Bool.rec (motive := fun _ => α) a b false = a := rfl
-
 theorem notB_iff (b : Bool) : McL.Dce.notB b = true ↔ b = false := by
   cases b <;> decide
-
-theorem strictN_eq (v : ℕ) (k : ℕ → ℕ) : Loop.strictN v k = k v := by
-  cases v <;> rfl
 
 theorem allRec_iff (f : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) true (fun q acc => Th.andB acc (f q)) n = true ↔
@@ -56,9 +50,6 @@ theorem isN_iff {TL NL c : ℕ} : McL.Dce.isN TL NL c = true ↔ c < NL ∧ c �
     cases h : c.beq TL
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true h) h2
-
-theorem land255_lt (x : ℕ) : Nat.land x 255 < 256 :=
-  Nat.lt_of_le_of_lt Nat.and_le_right (by omega)
 
 theorem sD_mkSt {D : ℕ} (hD : D < 256) (p : ℕ) : McL.Dce.sD (McL.Dce.mkSt D p) = D := by
   change (D ||| p <<< 8) &&& 255 = D
@@ -273,16 +264,6 @@ theorem Mg_word {y : Mat25ˣ} (hy : y ∈ Mg LT TL NL) :
     · exact hw c h
     · exact hw' c h
 
-theorem bval_map {H K : Type*} [Group H] [Group K] (f : H →* K) (z : ℕ → H) (W n : ℕ) :
-    f (bval z W n) = bval (fun i => f (z i)) W n := by
-  unfold bval
-  rw [map_list_prod, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro i _
-  simp only [Function.comp_apply, letV]
-  split_ifs <;> simp
-
 theorem nRels_model {nRN : ℕ} {NRN : ℕ → ℕ} (hNL : NL < 128)
     (hlet : McL.Dce.lettersOK LT LI TL NL = true) (hnrel : McL.Dce.nRelsHold LT NRN TL NL nRN = true) :
     ∀ r < nRN, bval (Lf LT TL NL) (LceS.wWord (NRN r)) (LceS.wLen (NRN r)) = 1 := by
@@ -458,7 +439,7 @@ theorem cntInner_inv (ok : ℕ → ℕ → Bool) (wd : ℕ) : ∀ n J S, CntInv 
     change CntInv ok (Loop.strictN (Bool.rec (motive := fun _ => ℕ) 0 (Nat.succ S)
         (Th.andB (Nat.blt 0 S) (ok (Nat.sub S 1) (McL.Dce.bits J 0 wd))))
       (cntInner ok wd n (Nat.shiftRight J wd)))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     apply cntInner_inv ok wd n
     cases hc : Th.andB (Nat.blt 0 S) (ok (Nat.sub S 1) (McL.Dce.bits J 0 wd))
     · intro k hk
@@ -480,7 +461,7 @@ theorem cntRun_inv (ok : ℕ → ℕ → Bool) (wd : ℕ) (cnt str : ℕ → ℕ
   | [], _, h => h
   | C :: Cs, S, h => by
     change CntInv ok (Loop.strictN (cntInner ok wd (cnt C) (str C) S) (cntRun ok wd cnt str Cs))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact cntRun_inv ok wd cnt str Cs _ (cntInner_inv ok wd _ _ _ h)
 
 theorem runHdr_eq (HB : ℕ → ℕ) (Cs : List ℕ) (S : ℕ) :

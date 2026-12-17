@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727Sk
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

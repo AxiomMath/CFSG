@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co1Planes.Checks
 public import Certificates.Kernel.Co1ThreeK.GlueCensus
 public import Certificates.Kernel.Co1B.Iota
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -15,15 +16,10 @@ namespace CertificateChecks.KernelCo1Planes
 open CFSG.KS.SporSch.M24 CFSG.KS.Raw CFSG.Sporadic.Co1Schreier.Native CFSG.KC.Co1Census
   CFSG.KC.Co1Planes CFSG.RankThree.PartOne.SPOR CertificateChecks.KernelCo1ThreeK
 
-theorem validRows_unpackW (X : Nat) :
-    CFSG.Sporadic.Co1.InvNative.validRows (unpack 24 24 X) = true := by
-  rw [← unpackR_eq_unpack]
-  exact CFSG.KC.Co1F2.validRows_unpackR _
-
 theorem getD_unpackK {M : Nat → Nat} {N : Nat} (k : Nat) :
     ((List.range N).map (fun i => unpack 24 24 (M i))).getD k (unpack 24 24 CFSG.KC.Co1B.oneK) =
       unpack 24 24 (getK M N k) := by
-  rw [← one_unpack]
+  rw [← KernelCo1Syl5.one_u]
   exact getD_unpack k
 
 theorem inv_one_unpack : inv (unpack 24 24 CFSG.KC.Co1B.oneK) = unpack 24 24 CFSG.KC.Co1B.oneK :=
@@ -44,7 +40,7 @@ include hinv in
 theorem conjProd_eq (T : Nat) : ∀ ws : List Nat,
     co1ConjProd ((List.range N).map fun i => unpack 24 24 (M i)) (unpack 24 24 T) ws =
       unpack 24 24 (conjProdK M MI N T ws)
-  | [] => by rw [co1ConjProd, conjProdK, List.foldr_nil, List.foldr_nil, one_unpack]
+  | [] => by rw [co1ConjProd, conjProdK, List.foldr_nil, List.foldr_nil, KernelCo1Syl5.one_u]
   | k :: ws => by
     have ih := conjProd_eq T ws
     unfold co1ConjProd conjProdK at ih ⊢
@@ -58,7 +54,7 @@ theorem line_eq (T p X : Nat) (ws : List Nat) (ex : Nat) :
   rw [Bool.eq_iff_iff]
   simp only [co1LineOK, lineK, conjProd_eq hinv, getD_unpackK, inv_getK hinv,
     mul_unpackW,
-    pow_unpackW, one_unpack, beq_unpackW, bne, validRows_unpackW, List.length_map,
+    pow_unpackW, KernelCo1Syl5.one_u, KernelCo1B.C25171.eqU, bne, CFSG.KS.SporSch.M24.co1Bfs_validRows_unpack, List.length_map,
     List.length_range, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
     and_true]
 
@@ -70,7 +66,7 @@ theorem block1_eq (T : Nat) :
   rw [Bool.eq_iff_iff]
   simp only [co1Block1OK, block1K, line_eq hinv, getD_unpackK, mul_unpackW,
     pow_unpackW,
-    one_unpack, beq_unpackW, bne, validRows_unpackW, List.length_map, List.length_range,
+    KernelCo1Syl5.one_u, KernelCo1B.C25171.eqU, bne, CFSG.KS.SporSch.M24.co1Bfs_validRows_unpack, List.length_map, List.length_range,
     Bool.and_eq_true, decide_eq_true_eq, and_true]
 
 include hinv in
@@ -81,7 +77,7 @@ theorem block2_eq (T : Nat) :
   rw [Bool.eq_iff_iff]
   simp only [co1Block2OK, block2K, line_eq hinv, getD_unpackK, mul_unpackW,
     pow_unpackW,
-    one_unpack, beq_unpackW, bne, validRows_unpackW, List.length_map, List.length_range,
+    KernelCo1Syl5.one_u, KernelCo1B.C25171.eqU, bne, CFSG.KS.SporSch.M24.co1Bfs_validRows_unpack, List.length_map, List.length_range,
     Bool.true_and, Bool.and_true, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
     decide_eq_true_eq]
 

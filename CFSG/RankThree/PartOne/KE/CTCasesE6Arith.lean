@@ -39,6 +39,11 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -47,10 +52,6 @@ namespace CFSG.RankThree.PartOne.KE.CTE6
 theorem eq_five_or_seven {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp7 : p ≤ 7) :
     p = 5 ∨ p = 7 := by
   interval_cases p <;> first | omega | (exfalso; revert hp; decide)
-
-theorem natCast_ne_zero_of_lt {p c : ℕ} (hc : 0 < c) (hcp : c < p) :
-    ((c : ℕ) : ZMod p) ≠ 0 :=
-  fun h => absurd (Nat.le_of_dvd hc ((ZMod.natCast_eq_zero_iff c p).1 h)) (by omega)
 
 theorem not_dvd_natCast_of_lt {p c : ℕ} (hc : 0 < c) (hcp : c < p) : ¬ (p : ℤ) ∣ (c : ℤ) :=
   fun h => Nat.not_dvd_of_pos_of_lt hc hcp (Int.natCast_dvd_natCast.1 h)
@@ -72,15 +73,6 @@ theorem pow_ne_one_of_orderOf {p q m d : ℕ} (hord : orderOf (q : ZMod p) = m) 
     (q : ZMod p) ^ d ≠ 1 :=
   fun h => hmd (hord ▸ orderOf_dvd_iff_pow_eq_one.2 h)
 
-theorem dvd_pow_sub_one_iff {p q m d : ℕ} (hq : 1 ≤ q) (hord : orderOf (q : ZMod p) = m) :
-    p ∣ q ^ d - 1 ↔ m ∣ d := by
-  rw [← hord, orderOf_dvd_iff_pow_eq_one, ← ZMod.natCast_eq_zero_iff,
-    Nat.cast_sub (Nat.one_le_pow _ _ hq), sub_eq_zero]
-  simp
-
-theorem ordProj_eq_one_of_not_dvd {p n : ℕ} (h : ¬ p ∣ n) : ordProj[p] n = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd h, pow_zero]
-
 theorem ordProj_eq_of_int_factor {p N n : ℕ} (hn : n ≠ 0) (hN : N ≠ 0) {R : ℤ}
     (hfac : (N : ℤ) = n * R) (hpR : ¬ (p : ℤ) ∣ R) : ordProj[p] N = ordProj[p] n := by
   have hR0 : R ≠ 0 := by
@@ -92,7 +84,7 @@ theorem ordProj_eq_of_int_factor {p N n : ℕ} (hn : n ≠ 0) (hN : N ≠ 0) {R 
     simpa [Int.natAbs_mul] using this
   have hRn : R.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hR0
   have hpR' : ¬ p ∣ R.natAbs := fun h => hpR (Int.natCast_dvd.2 h)
-  rw [hNn, Nat.ordProj_mul p hn hRn, ordProj_eq_one_of_not_dvd hpR', mul_one]
+  rw [hNn, Nat.ordProj_mul p hn hRn, ordProj_eq_one hpR', mul_one]
 
 theorem prod_map_ordProj_eq_single {p q m : ℕ} (hq : 1 ≤ q) (hord : orderOf (q : ZMod p) = m)
     {D : List ℕ} (hD : D.Nodup) {d₀ : ℕ} (hd₀ : d₀ ∈ D) (hrest : ∀ d ∈ D, d ≠ d₀ → ¬ m ∣ d) :
@@ -102,8 +94,8 @@ theorem prod_map_ordProj_eq_single {p q m : ℕ} (hq : 1 ≤ q) (hord : orderOf 
     refine List.prod_eq_one fun y hy => ?_
     obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hy
     rw [hD.mem_erase_iff] at hd
-    exact ordProj_eq_one_of_not_dvd (fun h => hrest d hd.2 hd.1
-      ((dvd_pow_sub_one_iff hq hord).1 h))
+    exact ordProj_eq_one (fun h => hrest d hd.2 hd.1
+      ((LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf hq hord).1 h))
   rw [h1, mul_one]
 
 theorem prime_dvd_eight {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 8) : ℓ = 2 := by
@@ -114,27 +106,15 @@ theorem prime_dvd_nine {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 9) : ℓ = 3 
   have : ℓ ≤ 9 := Nat.le_of_dvd (by norm_num) h
   interval_cases ℓ <;> first | omega | (exfalso; revert hℓ; decide)
 
-theorem prime_dvd_twelve {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 12) : ℓ = 2 ∨ ℓ = 3 := by
-  have : ℓ ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases ℓ <;> first | omega | (exfalso; revert hℓ; decide)
-
 theorem prime_dvd_eighteen {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 18) : ℓ = 2 ∨ ℓ = 3 := by
   have : ℓ ≤ 18 := Nat.le_of_dvd (by norm_num) h
   interval_cases ℓ <;> first | omega | (exfalso; revert hℓ; decide)
 
-theorem no_root5_phi8 : ∀ y : ZMod 5, y ^ 4 + 1 ≠ 0 := by decide
-
 theorem no_root7_phi8 : ∀ y : ZMod 7, y ^ 4 + 1 ≠ 0 := by decide
-
-theorem no_root5_phi12 : ∀ y : ZMod 5, y ^ 4 - y ^ 2 + 1 ≠ 0 := by decide
 
 theorem no_root7_phi12 : ∀ y : ZMod 7, y ^ 4 - y ^ 2 + 1 ≠ 0 := by decide
 
-theorem no_root5_phi9 : ∀ y : ZMod 5, y ^ 6 + y ^ 3 + 1 ≠ 0 := by decide
-
 theorem no_root7_phi9 : ∀ y : ZMod 7, y ^ 6 + y ^ 3 + 1 ≠ 0 := by decide
-
-theorem no_root5_phi18 : ∀ y : ZMod 5, y ^ 6 - y ^ 3 + 1 ≠ 0 := by decide
 
 theorem no_root7_phi18 : ∀ y : ZMod 7, y ^ 6 - y ^ 3 + 1 ≠ 0 := by decide
 
@@ -164,7 +144,7 @@ theorem e6Eight_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : (p : ℤ) ∣
     have h2 : ((2 : ℕ) : ZMod p) = 0 := by
       push_cast
       linear_combination hx - h4'
-    exact natCast_ne_zero_of_lt (by norm_num) (by omega) h2
+    exact natCast_zmod_ne_zero (by norm_num) (by omega) h2
 
 theorem e6Eight_factors {p q : ℕ} (hord : orderOf (q : ZMod p) = 8) :
     ¬ (p : ℤ) ∣ (q : ℤ) ^ 2 - 1 ∧ ¬ (p : ℤ) ∣ (q : ℤ) - 1 ∧ ¬ (p : ℤ) ∣ (q : ℤ) ^ 2 + 1 := by
@@ -201,13 +181,13 @@ theorem e6Twelve_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
       have h2 : ((2 : ℕ) : ZMod p) = 0 := by
         push_cast
         linear_combination (x ^ 2 + 1) * hx - h6'
-      exact natCast_ne_zero_of_lt (by norm_num) (by omega) h2
+      exact natCast_zmod_ne_zero (by norm_num) (by omega) h2
     · intro h4
       have h4' : x ^ 4 = 1 := by simpa using h4
       have h3 : ((3 : ℕ) : ZMod p) = 0 := by
         push_cast
         linear_combination (x ^ 2 + 2) * hx - (x ^ 2 + 1) * h4'
-      exact natCast_ne_zero_of_lt (by norm_num) (by omega) h3
+      exact natCast_zmod_ne_zero (by norm_num) (by omega) h3
 
 theorem e6Twelve_factors {p q : ℕ} (hp : p.Prime) (hord : orderOf (q : ZMod p) = 12) :
     ¬ (p : ℤ) ∣ (q : ℤ) ^ 2 + (q : ℤ) + 1 ∧ ¬ (p : ℤ) ∣ (q : ℤ) - 1 ∧
@@ -252,7 +232,7 @@ theorem e6Nine_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     have h3z : ((3 : ℕ) : ZMod p) = 0 := by
       push_cast
       linear_combination hx - (x ^ 3 + 2) * h3'
-    exact natCast_ne_zero_of_lt (by norm_num) (by omega) h3z
+    exact natCast_zmod_ne_zero (by norm_num) (by omega) h3z
 
 theorem e6Nine_factors {p q : ℕ} (hord : orderOf (q : ZMod p) = 9) :
     ¬ (p : ℤ) ∣ (q : ℤ) ^ 3 - 1 :=
@@ -279,7 +259,7 @@ theorem e7Nine_factors {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     have h2' : ((2 : ℕ) : ZMod p) = 0 := by
       push_cast
       linear_combination h0 - h9
-    exact natCast_ne_zero_of_lt (by norm_num) (by omega) h2'
+    exact natCast_zmod_ne_zero (by norm_num) (by omega) h2'
   exact ⟨h1, hpz.not_dvd_mul h2 h4⟩
 
 theorem e7Eighteen_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -309,13 +289,13 @@ theorem e7Eighteen_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
       have h2 : ((2 : ℕ) : ZMod p) = 0 := by
         push_cast
         linear_combination (x ^ 3 + 1) * hx - h9'
-      exact natCast_ne_zero_of_lt (by norm_num) (by omega) h2
+      exact natCast_zmod_ne_zero (by norm_num) (by omega) h2
     · intro h6
       have h6' : x ^ 6 = 1 := by simpa using h6
       have h3 : ((3 : ℕ) : ZMod p) = 0 := by
         push_cast
         linear_combination (x ^ 3 + 2) * hx - (x ^ 3 + 1) * h6'
-      exact natCast_ne_zero_of_lt (by norm_num) (by omega) h3
+      exact natCast_zmod_ne_zero (by norm_num) (by omega) h3
 
 theorem e7Eighteen_factors {p q : ℕ} (hp : p.Prime) (hord : orderOf (q : ZMod p) = 18) :
     ¬ (p : ℤ) ∣ (q : ℤ) + 1 ∧

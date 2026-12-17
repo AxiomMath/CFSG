@@ -41,7 +41,7 @@ theorem qTwo_frameL {B Bs L D J : Subgroup G} {x : G} {𝒦 : Finset (Subgroup G
   unfold LargeEvenMarking at hMark
   unfold LargeEvenMarkingLegacy at hMark
   obtain ⟨hcomL, lab, hlab, hraw⟩ := hMark
-  obtain ⟨R, hR, I, F, hQ⟩ := qTwoFrameLP_rawDatumLegacy_exists hraw
+  obtain ⟨R, hR, I, F, hQ⟩ := GGQ2Prime.rawDatumLegacy_exists hraw
   obtain ⟨θ, hP⟩ := hQ.2.2
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) := hP.1
   obtain ⟨Δ, hΔN, hΔle, hΔ2, hΔmax, ψ, hψsurj, hψker, hψcompat⟩ :=
@@ -76,7 +76,7 @@ theorem qTwo_frameL {B Bs L D J : Subgroup G} {x : G} {𝒦 : Finset (Subgroup G
   let Ab : Subgroup (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin m) F0 (2 ^ 1)))) :=
     (ρZ.range).map (MulAut.congr e).toMonoidHom
   have hAb : IsElemAbelian 3 Ab := by
-    have h := (qTwoFrameLP_isElemAbelian_top hE).map ρZ
+    have h := (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hE).map ρZ
     have h2 := h.map (MulAut.congr e).toMonoidHom
     rw [← show (ρZ.range).map (MulAut.congr e).toMonoidHom =
         Subgroup.map (MulAut.congr e).toMonoidHom (Subgroup.map ρZ ⊤) from by

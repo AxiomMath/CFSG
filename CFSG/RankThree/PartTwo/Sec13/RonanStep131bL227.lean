@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 public import CFSG.RankThree.PartTwo.Sec13.Item131a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -94,10 +95,6 @@ theorem eight_dvd_card_of_isTripleCover {Q S : Type} [Group Q] [Group S] (h8 : 8
     Nat.card_congr e.toEquiv]
   exact Dvd.dvd.mul_right h8 _
 
-theorem eight_dvd_card_alternating_seven : 8 ∣ Nat.card (alternatingGroup (Fin 7)) := by
-  rw [KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
-  norm_num
-
 theorem eight_dvd_card_M22 : 8 ∣ Nat.card CFSG.Blueprint.NativeSporadic.M22 := by
   rw [KFacts.KS14.card_nativeM22]
   norm_num
@@ -182,7 +179,7 @@ theorem pieceL227_holds (h131a : Item131a) : PieceL227 := by
   · exact L227.eight_dvd_card_thetaQuot_of_dvd_lBarA hD
       (L227.eight_dvd_card_of_isZ3PGLThreePi h)
   · exact L227.eight_dvd_card_thetaQuot_of_dvd_lBarA hD
-      (L227.eight_dvd_card_of_equiv_prod L227.eight_dvd_card_alternating_seven e)
+      (L227.eight_dvd_card_of_equiv_prod eight_dvd_card_alternating_seven e)
   · exact L227.eight_dvd_card_thetaQuot_of_dvd_lBarA hD
       (L227.eight_dvd_card_of_equiv_prod L227.eight_dvd_card_M22 e)
   · exact L227.eight_dvd_card_thetaQuot_of_dvd_lBarA hD
@@ -192,7 +189,7 @@ theorem pieceL227_holds (h131a : Item131a) : PieceL227 := by
   · exact L227.eight_dvd_card_thetaQuot_of_dvd_lBarA hD
       (L227.eight_dvd_card_of_isSLThreePiTwo h)
   · exact L227.eight_dvd_card_of_isSLThreePi h
-  · exact L227.eight_dvd_card_of_isTripleCover L227.eight_dvd_card_alternating_seven h
+  · exact L227.eight_dvd_card_of_isTripleCover eight_dvd_card_alternating_seven h
   · exact L227.eight_dvd_card_of_isTripleCover L227.eight_dvd_card_M22 h
 
 end CFSG.RankThree.PartTwo.Sec13.RonanStep131b

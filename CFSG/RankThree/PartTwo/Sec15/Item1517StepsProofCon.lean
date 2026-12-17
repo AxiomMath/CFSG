@@ -100,7 +100,7 @@ theorem step1517Con_of (h153 : Item153MainR) (hobs : Claim153ObsR) (h1411 : Item
   have hwL : w ∈ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3 (normalizer_le_of_omegaA_eq hΩ hw)
   have hLY₁ : L ≤ Y₁ := by
-    rw [← Late.map_conj_eq_of_mem_normalizer hwL, hY₁def]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwL, hY₁def]
     exact Subgroup.map_mono hLY₀
   have hYN : Y ≤ Subgroup.normalizer (Y₁ : Set G) := by
     rw [hYL]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC33e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC33b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC36g
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -49,7 +51,7 @@ theorem mk_mem_T_of_coprime_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
     rw [map_pow, pow_orderOf_eq_one]
   generalize orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥H) l) = m at hcop h1
   have hm : (l : G) ^ m ∈ pCoreOf 2 H := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at h1
     simpa using h1
   have hmL : (l : G) ^ m ∈ pCoreOf 2 (l1 T L V) :=
@@ -122,7 +124,7 @@ theorem mk_l1_mem_normalizer_szS1_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2
               (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, hyH⟩)⁻¹) := by group
       rw [e']
       exact mul_mem hs.2 h1
-  refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   have h1 := key s⁻¹ (inv_mem hs)
   have e : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, hyH⟩ * s *
       (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, hyH⟩)⁻¹ =

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ApClass
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ApFuse
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeS
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -68,7 +69,7 @@ theorem ap_exists_tuple {p f : ℕ} [Fact p.Prime] (hq : (p ^ f) % 3 = 2) {L : T
     rw [← rootChar_pow, ha3]
     simp [rootChar]
   obtain ⟨A', hA'3, hA'1, hA'⟩ := d4_tuple_of_kernel_longA2 hcube hW
-  rcases cube_root_cases hA3 hA1 hA'3 hA'1 with h | h
+  rcases kd147c_unit_eq_or_inv hA3 hA1 hA'3 hA'1 with h | h
   · exact ⟨A, W, hA3, hA1, by rw [← ha, hA', h]⟩
   · refine ⟨A⁻¹, W, by rw [inv_pow, hA3, inv_one], inv_ne_one.2 hA1, ?_⟩
     have e : threeSixTuple ((p ^ f : ℕ) : ℤ) (-1) (1, A⁻¹) = a⁻¹ := by
@@ -76,7 +77,7 @@ theorem ap_exists_tuple {p f : ℕ} [Fact p.Prime] (hq : (p ^ f) % 3 = 2) {L : T
       simp
     have hinv : weylTuple W a⁻¹ = (weylTuple W a)⁻¹ := by
       funext j
-      simp [weylTuple, rootChar_inv_apply]
+      simp [weylTuple, HardMathSupport.C14Torus.rootChar_inv_left]
     rw [e, hinv, hA', h]
     funext j
     fin_cases j

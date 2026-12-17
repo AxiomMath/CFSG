@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtToral
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaL34PUCons
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThree
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeFusion
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

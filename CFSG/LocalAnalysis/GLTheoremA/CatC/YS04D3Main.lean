@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3Sub
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3Triv
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3Nrm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -12,21 +13,21 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall Tables112 TableL2)
+open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (Tables112 TableL2)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData (coordinatePlusWitnessEquiv)
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
 theorem d3_two_lt_pRank_mulAut {Q : Type} [Group Q] [Finite Q] (hcen : Subgroup.center Q = ⊥)
     {H : Subgroup Q} (hH : IsElemAbelian 3 H) (hcard : 3 ^ 3 ≤ Nat.card H) :
     2 < CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut Q)) := by
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hH
+  have hinj := conj_injective_of_center_bot hcen
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hH
   have hEel : IsElemAbelian 3 (H.map (MulAut.conj : Q →* MulAut Q)) := by
-    refine isElemAbelian_of_forall ?_ ?_
+    refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
-      exact isElemAbelian_commute hH hx hy
+      exact RankThreeUC.S15.tiPair_comm hH hx hy
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow, hH.2 x hx, map_one]
   have hEcard : Nat.card (H.map (MulAut.conj : Q →* MulAut Q)) = 3 ^ k := by
@@ -60,7 +61,7 @@ theorem noTrialityCharThreeAt_aux (hGA : CFSG.Open.GriessAllModelsStatement) (T1
   set ψ : MulAut (PSimple 3 J) ≃* MulAut (D4Model K) := MulAut.congr e with hψ
   have hBel : IsElemAbelian 3 (actImage 3 J B) := isElemAbelian_actImage hB.1 hBJ
   set E' : Subgroup (MulAut (D4Model K)) := (actImage 3 J B).map ψ.toMonoidHom with hE'
-  have hE'el : IsElemAbelian 3 E' := isElemAbelian_map_equiv ψ hBel
+  have hE'el : IsElemAbelian 3 E' := T123CB.isElemAbelian_map ψ hBel
   have hE'card : Nat.card E' = Nat.card (actImage 3 J B) :=
     Subgroup.card_map_of_injective ψ.injective
   have hE'nE : ¬ E' ≤ D4Img K := fun h => hnot (fun a ha => h ⟨a, ha, rfl⟩)
@@ -68,7 +69,7 @@ theorem noTrialityCharThreeAt_aux (hGA : CFSG.Open.GriessAllModelsStatement) (T1
   obtain ⟨F, z, hFel, hFcard, hz2, hz1, hFz⟩ := h4 K n hK3
   have hL4 : 3 ^ (4 * n) ≤ Nat.card (actImage 3 J B) := by
     have h1 := card_mul_le_card_actImage hB hBJ hZ hcen (F.map e.symm.toMonoidHom) (e.symm z) ⊥
-      bot_le (by simp) (isElemAbelian_map_equiv e.symm hFel)
+      bot_le (by simp) (T123CB.isElemAbelian_map e.symm hFel)
       (by rw [← map_pow, hz2, map_one])
       (fun h => hz1 (by simpa using congrArg e h))
       (by
@@ -96,7 +97,7 @@ theorem noTrialityCharThreeAt_aux (hGA : CFSG.Open.GriessAllModelsStatement) (T1
   ·
     obtain ⟨A, hAel, hAcard⟩ := h6 K n hK3
     have hle := d3_card_le_card_actImage_of_trivial_two hB hBJ hZ hcen (A.map e.symm.toMonoidHom)
-      (isElemAbelian_map_equiv e.symm hAel) hTN hT hT2 hBT hT1
+      (T123CB.isElemAbelian_map e.symm hAel) hTN hT hT2 hBT hT1
     rw [Subgroup.card_map_of_injective e.symm.injective] at hle
     have h6n : 3 ^ (6 * n) ≤ Nat.card (actImage 3 J B) := hAcard.trans hle
     rw [← hE'card] at h6n

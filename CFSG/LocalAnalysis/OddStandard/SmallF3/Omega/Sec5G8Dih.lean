@@ -75,7 +75,7 @@ theorem sec5g8_dihedral (hy : Sec5B59Hyp) (h4 : Asc82FactReflCentQ6)
       have h1 := Subgroup.relIndex_eq_one.mpr hle
       rw [hrel] at h1
       omega
-    obtain ⟨d, hdR, hdE⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨d, hdR, hdE⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have haE : a ∈ E := (sec5p510_E_gens t a b).2.1
     have hbE : b ∈ E := (sec5p510_E_gens t a b).2.2
     have haR : a ∈ R := hER haE

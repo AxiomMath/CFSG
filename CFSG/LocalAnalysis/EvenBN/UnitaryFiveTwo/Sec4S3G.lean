@@ -2,6 +2,7 @@ module
 
 import all CFSG.Fischer.F4
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3D
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
 
 public section
 
@@ -22,7 +23,7 @@ theorem X₂_comm_e₂ {x : G} (hx : x ∈ d.X₂) : x * d.e₂ = d.e₂ * x := 
   obtain ⟨ξ, hξ, rfl⟩ := hx
   have h1 : ξ ∈ Ssub ⊓ centralizer ({e₂SU} : Set SU52) := by
     rw [Ssub_inf_centralizer_e₂SU]
-    exact mem_sup_left hξ
+    exact Subgroup.mem_sup_left hξ
   have h2 := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 h1).2
   change d.ι ξ * d.ι e₂SU = d.ι e₂SU * d.ι ξ
   rw [← map_mul, ← map_mul, h2]
@@ -60,7 +61,7 @@ theorem mem_X₂_sup_V₂_of_comm_e₂ (h : d.Hyp) {x : G} (hx : x ∈ d.A₁ �
   rw [← hξφ, map_mul]
   have hξX : d.ι ξ ∈ d.X₂ := ⟨ξ, hξ, rfl⟩
   have hφV : d.ι φ ∈ d.V₂ := h.Z₂_le_V₂ ⟨φ, hφZ, rfl⟩
-  exact mul_mem (mul_mem (mem_sup_left hξX) (mem_sup_right hφV)) (mem_sup_right hv)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left hξX) (Subgroup.mem_sup_right hφV)) (Subgroup.mem_sup_right hv)
 
 theorem D₃_inf_centralizer_e₂ (h : d.Hyp) :
     d.D₃ ⊓ centralizer ({d.e₂} : Set G) = d.X₂ ⊔ d.V₂ := by
@@ -114,7 +115,7 @@ theorem D₃_inf_centralizer_e₂ (h : d.Hyp) :
     have hαZ : α ∈ Z₂sub := mem_Z₂sub_of_mat hα hxi h20
     have hθZ : x * d.t * x⁻¹ * d.t ∈ d.Z₂ ⊔ d.W := by
       rw [← hθ]
-      exact mul_mem (mem_sup_left ⟨α, hαZ, rfl⟩) (mem_sup_right hw)
+      exact mul_mem (Subgroup.mem_sup_left ⟨α, hαZ, rfl⟩) (Subgroup.mem_sup_right hw)
     have hA₁V₂ : x ∈ d.A₁ ⊔ d.V₂ := (h.sec4_13_4.2.2.2.1 x hxD₁).2 hθZ
     exact h.mem_X₂_sup_V₂_of_comm_e₂ hA₁V₂ hxe
   · refine sup_le (fun x hx => Subgroup.mem_inf.2 ⟨?_, mem_centralizer_singleton_iff.2 (X₂_comm_e₂ hx)⟩)
@@ -136,7 +137,7 @@ theorem M_le_normalizer_D₃ (h : d.Hyp) : d.M ≤ normalizer (d.D₃ : Set G) :
 theorem card_X₂_sup_V₂ (h : d.Hyp) : Nat.card (d.X₂ ⊔ d.V₂ : Subgroup G) = 2 ^ 8 := by
   have hN : d.X₂ ≤ normalizer (d.V₂ : Set G) := fun x hx =>
     h.A₁_le_normalizer_V₂ (X₂_le_A₁ hx)
-  have e := card_sup_mul_card_inf_of_le_normalizer d.V₂ d.X₂ hN
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.V₂ d.X₂ hN
   have hinf : d.V₂ ⊓ d.X₂ = ⊥ := by
     rw [eq_bot_iff, ← h.X₂_inf_D₂]
     exact fun x hx => Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2,
@@ -145,11 +146,11 @@ theorem card_X₂_sup_V₂ (h : d.Hyp) : Nat.card (d.X₂ ⊔ d.V₂ : Subgroup 
   omega
 
 theorem card_M (h : d.Hyp) : Nat.card d.M = 2 ^ 10 := by
-  have e := card_sup_mul_card_inf_of_le_normalizer d.D₃ d.M h.M_le_normalizer_D₃
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.D₃ d.M h.M_le_normalizer_D₃
   have hsup : d.D₃ ⊔ d.M = d.D₁ := by
     refine le_antisymm (sup_le D₃_le_D₁' M_le_D₁) fun x hx => ?_
     obtain ⟨u, hu, m, hm, rfl⟩ := h.exists_eq_mul_of_mem_D₁ hx
-    exact mul_mem (mem_sup_left hu) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hm)
   have hinf : d.D₃ ⊓ d.M = d.X₂ ⊔ d.V₂ := by
     rw [← h.D₃_inf_centralizer_e₂]
     apply le_antisymm

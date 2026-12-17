@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndUnitaryTools
 import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -86,10 +92,6 @@ theorem conj_mul_conj_eq {t w : G} (htw : t * w = w * t) (x : G) :
     _ = w⁻¹ * x * (t * w) * w⁻¹ * x * (t⁻¹ * w) := by rw [h1, h2]
     _ = w⁻¹ * (x * (t * x * t⁻¹)) * w := by group
 
-theorem isSimpleGroup_of_lieModel_PSU_four {Q : Type} [Group Q] (hQ : LieModel Q .PSU 4 2 1) :
-    IsSimpleGroup Q :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hQ
-
 theorem le_rootPair_sup {U M M' : Subgroup G} {w : G} (hU : U = (U ⊓ M) ⊔ (U ⊓ M')) :
     U ≤ rootPair U M w ⊔ M' :=
   calc U = (U ⊓ M) ⊔ (U ⊓ M') := hU
@@ -115,14 +117,14 @@ variable (h : YamadaSection4 F d)
 include h
 
 theorem t_P₁ : d.t ∈ normalizer (d.P₁ : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₁_H))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₁_H))
 
 theorem t_Uc : d.t ∈ normalizer (d.Uc : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_P₁ (mem_normalizer_conjR h.t_P₁
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P₁ (mem_normalizer_conjR h.t_P₁
     (t_comm_of_mem_H (mul_mem (mul_mem h.w₂_H h.w₃_H) h.w₂_H)))
 
 theorem t_Yc : d.t ∈ normalizer (d.Yc : Set G) :=
-  mem_normalizer_sup h.t_Uc (mem_normalizer_conjR h.t_Uc (t_comm_of_mem_H h.w₃_H))
+  mem_normalizer_sup_of_mem h.t_Uc (mem_normalizer_conjR h.t_Uc (t_comm_of_mem_H h.w₃_H))
 
 theorem Ua_decomp {M : Subgroup G} (hp : IsCentralPair d.L₂ M d.t) :
     d.Ua = (d.Ua ⊓ M) ⊔ (d.Ua ⊓ conjR M d.t) :=
@@ -197,15 +199,15 @@ theorem rootPair_Ub_quasisimple {M : Subgroup G} (hp : IsCentralPair d.L₁ M d.
   ·
     have key : rootPair d.Ub M d.w₂ ≤
         ((d.X₂ ⊔ conjR d.X₂ d.w₂).comap (diagHom M d.t hcomm)).map M.subtype := by
-      refine sup_le (fun v hv => ⟨⟨v, hv.2⟩, mem_sup_left (hX₂ v hv), rfl⟩) ?_
+      refine sup_le (fun v hv => ⟨⟨v, hv.2⟩, Subgroup.mem_sup_left (hX₂ v hv), rfl⟩) ?_
       intro x hx
       have hy : d.w₂ * x * d.w₂⁻¹ ∈ d.Ub ⊓ M := mem_conjR.mp hx
-      have hxM : x ∈ M := hZM (mem_sup_right hx)
+      have hxM : x ∈ M := hZM (Subgroup.mem_sup_right hx)
       have hxy : x = d.w₂⁻¹ * (d.w₂ * x * d.w₂⁻¹) * d.w₂ := by group
       refine ⟨⟨x, hxM⟩, ?_, rfl⟩
       change (diagHom M d.t hcomm) ⟨x, hxM⟩ ∈ d.X₂ ⊔ conjR d.X₂ d.w₂
       rw [diagHom_apply]
-      refine mem_sup_right (mem_conjR.mpr ?_)
+      refine Subgroup.mem_sup_right (mem_conjR.mpr ?_)
       change d.w₂ * (x * (d.t * x * d.t⁻¹)) * d.w₂⁻¹ ∈ d.X₂
       rw [hxy, conj_mul_conj_eq htw]
       convert hX₂ _ hy using 1
@@ -249,7 +251,7 @@ theorem rootPair_Ub_quasisimple {M : Subgroup G} (hp : IsCentralPair d.L₁ M d.
         rw [h3, h.t_inv]
         calc z = (d.t * d.t) * z * (d.t * d.t) := by rw [h.t_sq, one_mul, mul_one]
           _ = d.t * (d.t * z * d.t) * d.t := by group
-      refine ⟨⟨y, mem_sup_left hy⟩, ?_⟩
+      refine ⟨⟨y, Subgroup.mem_sup_left hy⟩, ?_⟩
       rw [hψ, hzy]
     have hX₂w : conjR d.X₂ d.w₂ ≤ ψ.range := by
       intro x hx
@@ -276,7 +278,7 @@ theorem exists_M₂ {M₁ : Subgroup G} (hp₁ : IsCentralPair d.L₁ M₁ d.t)
     have : Group.IsPerfect SL(3, F) := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le
       (by norm_num)
     have : Group.IsPerfect M := Group.IsPerfect.ofSurjective hθ
-    exact YamadaEnd.commutator_eq_self_of_isPerfect this
+    exact commutator_eq_self_of_perfect this
   have htw : d.t * d.w₂ = d.w₂ * d.t := t_comm_of_mem_H h.w₂_H
   have hYb : d.Yb = rootPair d.Ub M d.w₂ ⊔ conjR (rootPair d.Ub M d.w₂) d.t :=
     sup_conjR_eq_rootPair h.t_Ub htw (h.Ub_decomp₂ hp)
@@ -428,7 +430,7 @@ theorem unitaryCase_of
   have hGC' : conjR G₁ d.t ≤ centralizer (G₁ : Set G) := le_centralizer_iff.mp hGC
   have hcomm : ∀ u ∈ G₁, ∀ v ∈ G₁, v * (d.t * u * d.t⁻¹) = d.t * u * d.t⁻¹ * v :=
     fun u hu v hv => (mem_centralizer_iff.mp (hGC hv) _ (conj_mem_conjR_of_sq h.t_sq hu)).symm
-  have htop : commutator G₁ = ⊤ := commutator_eq_top_of_commutator_eq hperf
+  have htop : commutator G₁ = ⊤ := commutator_top_of_perfect hperf
   have : Group.IsPerfect G₁ := Group.isPerfect_def.2 htop
   have hΔH : (diagHom G₁ d.t hcomm).range ≤ d.H := by
     rintro _ ⟨x, rfl⟩
@@ -441,7 +443,7 @@ theorem unitaryCase_of
   have hLΔ : d.L ≤ (diagHom G₁ d.t hcomm).range :=
     le_range_diagHom hc (fun a ha => conj_mem_conjR_of_sq h.t_sq ha)
       (fun a ha => conj_mem_of_mem_conjR ha) hcomm (hG₀ ▸ h.L_le_G₀) h.L_le_H
-      (commutator_eq_self_of_quasisimple h.setting.standard.1)
+      (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple h.setting.standard.1)
   let q : G₁ →* d.L := (diagHom G₁ d.t hcomm).codRestrict d.L fun x => hΔL ⟨x, rfl⟩
   have hq : Function.Surjective q := by
     rintro ⟨l, hl⟩
@@ -471,7 +473,7 @@ theorem unitaryCase_of
     exact this
   have hZeq : center G₁ = q.ker := le_antisymm hcen hker
   have hLie : LieModel d.L .PSU 6 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq h.center_eq).trans QuotientGroup.quotientBot) h.lie
   have hdvd : Nat.card q.ker ∣ 3 * 2 ^ 2 := card_ker_dvd_twelve hLie q hq hker
   have hodd : Odd (Nat.card q.ker) := by
@@ -492,7 +494,7 @@ theorem unitaryCase_of
     exact mem_bot.mpr (MonoidHom.mem_ker.mp (hcen hz))
   let e := CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective q hq hker hZmap
   have hlie₁ : LieModel (G₁ ⧸ center G₁) .PSU 6 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h.lie
+    LieModel.of_mulEquiv e.symm h.lie
   have hqs : CFSG.Open.IsQuasisimple G₁ := by
     have : IsSimpleGroup (d.L ⧸ center d.L) := h.setting.standard.1.2
     exact ⟨htop, e.isSimpleGroup⟩

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate450215
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Bridge
+import CFSG.Certificates.Kernel.RouteP.Slp
 
 public section
 
@@ -12,21 +13,10 @@ open CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Native
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
   CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi24Three
 
-theorem allIn_zero_iff {n : ℕ} {p : ℕ → Bool} :
-    allIn 0 n p = true ↔ ∀ i < n, p i = true := by
-  rw [allIn_eq_true]
-  exact ⟨fun h i hi => h i (Nat.zero_le _) hi, fun h i _ hi => h i hi⟩
-
 theorem allIn_one_iff {n : ℕ} {p : ℕ → Bool} :
     allIn 1 n p = true ↔ ∀ i, 0 < i → i < n → p i = true := by
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   exact ⟨fun h i hi hin => h i hi hin, fun h i hi hin => h i hi hin⟩
-
-theorem instrRegsLt_of_progOK {r : ℕ} {prog : List Instr} (h : progOK r prog = true) :
-    ∀ ins ∈ prog, instrRegsLt r ins := by
-  intro ins hins
-  have := List.all_eq_true.1 h ins hins
-  cases ins <;> simp_all [instrRegsLt]
 
 structure ObjFacts (run : Array Table × Bool) (gs : Array Table) : Prop where
   flag : run.2 = true
@@ -50,11 +40,8 @@ theorem ObjFacts.of_objOKAt {run : Array Table × Bool} {gs : Array Table}
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩
 
-theorem objOK_eq_true : objOK () = true :=
-  Certificates.certificate450215
-
 theorem objFacts : ObjFacts (objRun ()) (genTabs ()) :=
-  ObjFacts.of_objOKAt objOK_eq_true
+  ObjFacts.of_objOKAt Certificates.certificate450215
 
 abbrev objTabs : Array Table := (objRun ()).1
 
@@ -143,7 +130,7 @@ noncomputable def bElt : Q3 := objElt bReg
 theorem rep_objElt {r : ℕ}
     (hr : r < 59) : Rep 920808 objTabs[r]! (objElt r) := by
   have hprog : ∀ ins ∈ objProg (), instrRegsLt (2 + 57) ins :=
-    instrRegsLt_of_progOK objFacts.prog
+    KS.RouteP.instrRegsLt_of_progOK' objFacts.prog
   have hok : (runSLP 920808 (objProg ()) (mTabs () ++ Array.replicate 57 (idT 920808))).2 =
       true := objFacts.flag
   exact rep_runSLP_m (objProg ()) 57 hprog hok r (by omega)
@@ -186,7 +173,7 @@ theorem aElt_smul_planePt
   rw [smul_val_of_rep rep_aElt (planePt i), planePt_val, planePt_val, PA_val]
   have := objFacts.abPlane
   simp only [abPlaneOK] at this
-  have h := (allIn_zero_iff.1 this) i.val i.isLt
+  have h := (CFSG.KS.TW.allIn_iff.1 this) i.val i.isLt
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
 
@@ -196,7 +183,7 @@ theorem bElt_smul_planePt
   rw [smul_val_of_rep rep_bElt (planePt i), planePt_val, planePt_val, PB_val]
   have := objFacts.abPlane
   simp only [abPlaneOK] at this
-  have h := (allIn_zero_iff.1 this) i.val i.isLt
+  have h := (CFSG.KS.TW.allIn_iff.1 this) i.val i.isLt
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -206,7 +193,7 @@ theorem epsElt_smul_planePt
   rw [smul_val_of_rep (rep_epsElt j) (planePt i), planePt_val]
   have := objFacts.epsPlane
   simp only [epsPlaneOK] at this
-  have h := (allIn_zero_iff.1 ((allIn_zero_iff.1 this) j.val j.isLt)) i.val i.isLt
+  have h := (CFSG.KS.TW.allIn_iff.1 ((CFSG.KS.TW.allIn_iff.1 this) j.val j.isLt)) i.val i.isLt
   simp only [beq_iff_eq] at h
   exact h
 

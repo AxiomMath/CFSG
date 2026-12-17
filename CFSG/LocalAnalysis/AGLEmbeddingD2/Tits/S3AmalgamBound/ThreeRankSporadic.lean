@@ -4,6 +4,11 @@ public import CFSG.RankThree.ThinCatalog.SporadicJ1
 public import CFSG.LocalAnalysis.SectionRank.SporadicWitnesses
 public import CFSG.RankThree.PartOne.TCB.Sporadic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.SporadicTwoRankThree
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -36,7 +41,7 @@ theorem two_le_pRank_three_sqtk {s : SporadicName} (hs : s ∈ sqtkSporadicNames
   | J1 => exact absurd rfl hJ
   | J2 =>
     have : Finite NativeSporadic.J2 := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact two_le_pRank_three_of_mulEquiv (G := NativeSporadic.J2) e
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)
   | J4 =>
@@ -46,17 +51,17 @@ theorem two_le_pRank_three_sqtk {s : SporadicName} (hs : s ∈ sqtkSporadicNames
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)
   | HS =>
     have : Finite NativeSporadic.HS := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := HS_sylow3_square_witness
+    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
     exact two_le_pRank_three_of_mulEquiv (G := NativeSporadic.HS) e
-      (two_le_pRank_of_square_witness h3p hx hy hxy hQ)
+      (QuasithinUnique.Vol2Native.two_le_pRank_of_square_witness h3p hx hy hxy hQ)
   | He =>
     have : Finite NativeSporadic.He := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact two_le_pRank_three_of_mulEquiv (G := NativeSporadic.He) e
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)
   | Ru =>
     have : Finite NativeSporadic.Ru := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact two_le_pRank_three_of_mulEquiv (G := NativeSporadic.Ru) e
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy)
   | _ => exact absurd hs (by simp [sqtkSporadicNames])

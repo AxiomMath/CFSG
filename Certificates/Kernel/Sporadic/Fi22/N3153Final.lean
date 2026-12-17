@@ -11,12 +11,12 @@ public import CFSG.Monster.B.Fischer.Fi22GraphBoundBase
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.NativeSchreierEnum
-public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckBase
 public import CFSG.Monster.B.Fischer.Fi22CoverBase
-public import CFSG.Monster.B.Fischer.Fi22CoverCheckBase
-public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckBase
 public import CFSG.Monster.B.Fischer.Fi22LocalBase
 public import CFSG.Sporadic.FischerOddCore.RefineSpec
+public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
 
 public section
 
@@ -32,9 +32,6 @@ theorem gp0 : GP 0 = Fi22CGT.F 0 := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem gp1 : GP 1 = Fi22CGT.F 1 := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem gp2 : GP 2 = Fi22E2073.E := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem gp3 : GP 3 = pidn 3510 12 := Nat.eq_of_beq_eq_true (by quickRfl)
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem of_blocks {f : Nat → Bool}
     (h : ∀ s < 55, allBlk (Nat.mul 64 s) (fun x => bIf(Nat.blt x 3510, f x, true)) 64 = true) :
@@ -113,10 +110,10 @@ theorem facts3153 :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) nbr_eq rows symm id_eq rfl
     (by decide) (fun s hs => ?_) ?_⟩
   · have h := Cell.all s hs
-    rw [cellB, strictB_eq] at h
+    rw [cellB, CFSG.KS.PF.strictB_eqP] at h
     exact h
   · have h := inj
-    rw [strictB_eq] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     exact h
 
 end CertificateChecks.KernelSpor.N3153

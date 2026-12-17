@@ -34,7 +34,7 @@ theorem noncomm_of_check {n : ℕ} {S : List (Equiv.Perm (Fin n))} {D : Data} (h
     simp only [checkR, Bool.and_eq_true] at hR
     exact hR.1
   have hinvs := invsOK_of_checkNormal hNorm
-  simp only [checkNonComm, anyBelow_eq_true, Bool.not_eq_true'] at hT
+  simp only [checkNonComm, KS.MaxD2.anyBelow_iff, Bool.not_eq_true'] at hT
   obtain ⟨i, hi, j, hj, hnot⟩ := hT
   have hi' : i < D.nW.length := by simpa [nGens] using hi
   have hj' : j < D.nW.length := by simpa [nGens] using hj
@@ -80,7 +80,7 @@ theorem noncomm_of_checkHeis {n : ℕ} {S : List (Equiv.Perm (Fin n))} {D : Data
     simp only [Certificates.MaxD2Heis.checkHR, Bool.and_eq_true] at hR
     exact hR.1
   have hinvs := invsOK_of_checkHNormal hNorm
-  simp only [Certificates.MaxD2Heis.checkHNonComm, anyBelow_eq_true, Bool.not_eq_true'] at hT
+  simp only [Certificates.MaxD2Heis.checkHNonComm, KS.MaxD2.anyBelow_iff, Bool.not_eq_true'] at hT
   obtain ⟨i, hi, j, hj, hnot⟩ := hT
   have hi' : i < D.nW.length := by simpa [nGens] using hi
   have hj' : j < D.nW.length := by simpa [nGens] using hj

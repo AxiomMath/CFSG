@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Sylow
 public import CFSG.Milestones.CL_LIT_Monster_existence_Griess_Conway
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -21,10 +23,6 @@ open Subgroup CFSG.Blueprint CFSG.Monster.Existence CFSG.Open
 section Pure
 
 variable {G : Type} [Group G]
-
-theorem orderOf_eq_of_isConj'' {u v : G} (h : IsConj u v) : orderOf u = orderOf v := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact SemiconjBy.orderOf_eq c (show c * u = v * c by rw [← hc]; group)
 
 theorem not_dvd_twoBCentralizerOrder : ¬ 31 ∣ twoBCentralizerOrder := by
   unfold twoBCentralizerOrder
@@ -122,7 +120,7 @@ theorem isThShape_of_commute {a : G} {c : Fin 9 → G}
   obtain ⟨i, hi⟩ := hcov f f' hf hf'
   have hsh := hshape f f' i hf hf' hi
   have hordi : orderOf (f * f') = suborbitClassOrder i := by
-    rw [orderOf_eq_of_isConj'' hi, hord i]
+    rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hi, hord i]
   have hxmem : x ∈ cent2 f f' :=
     ⟨mem_centralizer_singleton_iff.2 hfx.symm, mem_centralizer_singleton_iff.2 hf'x.symm⟩
   have h31 : 31 ∣ Nat.card (cent2 f f') := hx ▸ Subgroup.orderOf_dvd_natCard _ hxmem
@@ -221,7 +219,7 @@ theorem exists_second_involution [Finite G] {a : G} {c : Fin 9 → G} (ha : orde
   obtain ⟨β', hβ'S, hxβ'⟩ := hne
   refine ⟨β', hβ'S.1, ?_, hxβ'.symm⟩
   rintro rfl
-  have ht2 : orderOf β' = 2 := (orderOf_eq_of_isConj'' ht).symm.trans ha
+  have ht2 : orderOf β' = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class ht).symm.trans ha
   have htt : β' * β' = 1 := by
     have := pow_orderOf_eq_one β'
     rwa [ht2, pow_two] at this
@@ -242,7 +240,7 @@ theorem noOrder186_of_noOrder93_Th
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro g hg
   have hAcard : ∀ α : G, IsConj a α → Nat.card ↥(cent α) = 2 * monsterBabyOrder := fun α hα =>
-    card_cent_of_isTwoACentralizer ((orderOf_eq_of_isConj'' hα).symm.trans ha) (hA α hα) hB
+    card_cent_of_isTwoACentralizer ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hα).symm.trans ha) (hA α hα) hB
   have hg0 : g ≠ 1 := by
     rintro rfl
     simp at hg
@@ -273,8 +271,8 @@ theorem noOrder186_of_noOrder93_Th
       (isThShape_of_commute hord hcov hshape hx (hFconj u hu) (hFconj v hv) hne hu.1 hu.2.2
         hv.2.2).1
   obtain ⟨f₀, hf₀A, hf₀t, hf₀x⟩ := exists_second_involution ha h3i hord hocc hshape hAcard
-    (CFSG.RankThree.OddKernel.card_Th_eq) hx (hFconj t htF) htx
-  have hf₀o : orderOf f₀ = 2 := (orderOf_eq_of_isConj'' hf₀A).symm.trans ha
+    (CFSG.Sporadic.Th.card_nativeTh_kernel) hx (hFconj t htF) htx
+  have hf₀o : orderOf f₀ = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hf₀A).symm.trans ha
   have hf₀F : f₀ ∈ invComm x := by
     refine ⟨?_, ?_, hf₀x⟩
     · have := pow_orderOf_eq_one f₀
@@ -306,7 +304,7 @@ section Native
 theorem noOrder186_M_of_noOrder93_Th (hTh93 : NoOrder 93 NativeSporadic.Th) :
     NoOrder 186 NativeSporadic.M := by
   have hB : Nat.card NativeSporadic.B = monsterBabyOrder := by
-    rw [CFSG.RankThree.OddKernel.card_B_eq]
+    rw [ComponentClassification.CatLeaf.card_nativeB']
     norm_num [monsterBabyOrder]
   have h := noOrder186_of_noOrder93_Th CFSG.Milestones.cl_lit_monster_existence_griess_conway
     hB hTh93

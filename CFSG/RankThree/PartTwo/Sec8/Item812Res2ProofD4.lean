@@ -54,7 +54,6 @@ import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 import CFSG.LieType.Multipliers.U42Bridge
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
@@ -62,7 +61,6 @@ import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -85,20 +83,10 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -110,6 +98,16 @@ import Certificates.Certificate3083
 import Certificates.Certificate8033
 import Certificates.Certificate8171
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -183,7 +181,7 @@ theorem kF89TrialityD4_of
   ·
     rintro ⟨ψ⟩
     have h360 : Nat.card (perfectResidual (barCentralizer (Subgroup.zpowers a) X)) = 360 := by
-      rw [Nat.card_congr ψ.toEquiv, KFacts.card_alternatingGroup_six]
+      rw [Nat.card_congr ψ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have hdvd1 : 360 ∣ Nat.card (barCentralizer (Subgroup.zpowers a) X) :=
       h360 ▸ Subgroup.card_subgroup_dvd_card _
     have hdvd2 : Nat.card (barCentralizer (Subgroup.zpowers a) X) ∣
@@ -212,7 +210,7 @@ theorem kF89TrialityD4_of
     set C := barCentralizer (Subgroup.zpowers a) X with hC
     set φ : C ≃* α.toMonoidHom.eqLocus (MonoidHom.id _) :=
       (e.subgroupMap C).trans (MulEquiv.subgroupCongr hfix) with hφ
-    refine ((MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv φ)).symm.trans ?_)
+    refine ((MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv φ)).symm.trans ?_)
     exact ((perfectResidual C).equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans ψ
 
 end CFSG.RankThree.PartTwo.Sec8

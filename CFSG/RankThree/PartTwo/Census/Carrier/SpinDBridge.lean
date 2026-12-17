@@ -63,10 +63,6 @@ def typeDGroupEquivStatedProj (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.D r
 open CFSG.Adapters.RankTwoModelTransports (glCongr glCongr_statedScalars)
 open CFSG.Assembly.RankThreeEven (projImage projOmegaPlus)
 
-theorem statedQuadPlus_comp {K L : Type} [Field K] [Field L] (φ : K ≃+* L) (r : ℕ)
-    (v : Fin r ⊕ Fin r → K) : StatedQuadPlus r L (φ ∘ v) = φ (StatedQuadPlus r K v) := by
-  simp only [StatedQuadPlus, Function.comp_apply, map_sum, map_mul]
-
 theorem projImage_statedOmegaPlus_eq_projOmegaPlus (r : ℕ) (K : Type) [Field K] :
     projImage (StatedOmega (StatedQuadPlus r K)) = projOmegaPlus r K :=
   rfl
@@ -74,7 +70,7 @@ theorem projImage_statedOmegaPlus_eq_projOmegaPlus (r : ℕ) (K : Type) [Field K
 def typeDGroupEquivProjOmegaPlus (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.D r q).Valid)
     (hp : q.p = 2) [Fact q.p.Prime] :
     ValidLieTypeIndex.Group ⟨.D r q, hv⟩ ≃* projOmegaPlus r (GaloisField q.p q.exponent) :=
-  haveI := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.D r q, hv⟩
+  haveI := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.D r q, hv⟩
   let φ : ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) ≃+* GaloisField q.p q.exponent :=
     CFSG.ClassicalModels.finiteFieldEquivGaloisField _ q.p q.exponent q.exponent_pos (by
       rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
@@ -84,7 +80,7 @@ def typeDGroupEquivProjOmegaPlus (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.
           LieTypeIndex.fieldExponent_D r q])
   (typeDGroupEquivStatedProj r q hv hp).trans
     (CFSG.RankThree.PartOne.statedProjEquivOfGLEquiv (glCongr φ)
-      (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ (statedQuadPlus_comp φ r))
+      (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ (Blueprint.EvenSource.statedQuadPlus_map φ r))
       (glCongr_statedScalars φ) (projImage_statedOmegaPlus_eq_projOmegaPlus r _))
 
 theorem nonempty_typeDGroupEquivProjOmegaPlus (r f : ℕ) (q : PrimePower)
@@ -112,7 +108,7 @@ theorem statedClassicalModel_typeD_even (r : ℕ) (q : PrimePower) (hv : (LieTyp
   have hr : 4 ≤ r := TypeDDiagramLieIndex.four_le_rank ⟨⟨.D r q, hv⟩, by simp⟩
   refine ⟨⟨q.prime_p, q.exponent_pos, hr⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩), inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, ?_,
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_,
     ⟨e.trans (Carrier.SpinD.typeDGroupEquivStatedProj r q hv hp)⟩⟩
   rw [ValidLieTypeIndex.card_fixedField]
   simp [ValidLieTypeIndex.fieldOrder]

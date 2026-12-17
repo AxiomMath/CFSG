@@ -41,14 +41,14 @@ private theorem weylElt_conj_sign (k : Fin n) (r : RootSubgroupIndex n) :
     | positiveLong a =>
       refine ⟨.positiveLong (Equiv.swap k ⟨k.val + 1, h⟩ a), 1, Or.inl rfl, ?_, fun c => ?_⟩
       · simp only [stdVec]
-        rw [Pi.smul_comp, single_comp_swap]
+        rw [Pi.smul_comp, Symplectic.single_comp_swap]
       · simp only [RootSubgroupIndex.hom_positiveLong, positiveLongRootTransvectionHom_apply,
           toAdd_ofAdd, Int.cast_one, one_mul]
         exact shortWeyl_conj_positiveLong hk a c
     | negativeLong a =>
       refine ⟨.negativeLong (Equiv.swap k ⟨k.val + 1, h⟩ a), 1, Or.inl rfl, ?_, fun c => ?_⟩
       · simp only [stdVec]
-        rw [Pi.neg_comp, Pi.smul_comp, single_comp_swap]
+        rw [Pi.neg_comp, Pi.smul_comp, Symplectic.single_comp_swap]
       · simp only [RootSubgroupIndex.hom_negativeLong, negativeLongRootTransvectionHom_apply,
           toAdd_ofAdd, Int.cast_one, one_mul]
         exact shortWeyl_conj_negativeLong hk a c
@@ -56,7 +56,7 @@ private theorem weylElt_conj_sign (k : Fin n) (r : RootSubgroupIndex n) :
       refine ⟨.difference _ _ ((Equiv.swap k ⟨k.val + 1, h⟩).injective.ne hab),
         sgnAt a k * sgnAt b k, sgnAt_mul a b k, ?_, fun c => ?_⟩
       · simp only [stdVec]
-        rw [Pi.sub_comp, single_comp_swap, single_comp_swap]
+        rw [Pi.sub_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
       · simp only [RootSubgroupIndex.hom_difference, differenceShortRootHom_apply, toAdd_ofAdd]
         rw [cast_sgnAt_mul]
         exact shortWeyl_conj_difference hk hab c
@@ -65,7 +65,7 @@ private theorem weylElt_conj_sign (k : Fin n) (r : RootSubgroupIndex n) :
         sgnAt a k * sgnAt b k, sgnAt_mul a b k, ?_, fun c => ?_⟩
       · rw [stdVec_short_positiveSum]
         simp only [stdVec]
-        rw [Pi.add_comp, single_comp_swap, single_comp_swap]
+        rw [Pi.add_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
       · simp only [RootSubgroupIndex.hom_short, ShortRootFamily.hom_positiveSum,
           positiveSumShortRootHom_apply, RootSubgroupIndex.hom_positiveSum, toAdd_ofAdd]
         rw [cast_sgnAt_mul]
@@ -75,7 +75,7 @@ private theorem weylElt_conj_sign (k : Fin n) (r : RootSubgroupIndex n) :
         sgnAt a k * sgnAt b k, sgnAt_mul a b k, ?_, fun c => ?_⟩
       · rw [stdVec_short_negativeSum]
         simp only [stdVec]
-        rw [Pi.neg_comp, Pi.add_comp, single_comp_swap, single_comp_swap]
+        rw [Pi.neg_comp, Pi.add_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
       · simp only [RootSubgroupIndex.hom_short, ShortRootFamily.hom_negativeSum,
           negativeSumShortRootHom_apply, RootSubgroupIndex.hom_negativeSum, toAdd_ofAdd]
         rw [cast_sgnAt_mul]

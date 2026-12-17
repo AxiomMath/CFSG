@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Iso
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Normalize
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3TypeAMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -137,7 +138,7 @@ theorem eq_of_mem_center {c : L} (hc : c ∈ Subgroup.center L) :
 theorem eq_of_mem_of_mem_centralizer {l : QuasiQuotient u} (hl : l ∈ L)
     (hlK : l ∈ Subgroup.centralizer (L : Set (QuasiQuotient u))) :
     l = 1 ∨ l = quasiCentral u :=
-  d.eq_of_mem_center (OneComponent.mem_center_of_mem_centralizer (l := ⟨l, hl⟩) hlK)
+  d.eq_of_mem_center (mem_center_of_mem_centralizer_twistedA (l := ⟨l, hl⟩) hlK)
 
 theorem eq_of_mem_of_mul_self {l : QuasiQuotient u} (hl : l ∈ L) (hll : l * l = 1) :
     l = 1 ∨ l = quasiCentral u := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitOmField
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RankXTriality
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -105,19 +108,6 @@ theorem mem_residual_of_pow_three (h415 : Sec4.Item4_15)
   have := mem_of_pow_three_of_map_eq f (perfectResidual ↥CL) hN hk hx'
   exact ⟨⟨x, hxL⟩, ⟨_, this, rfl⟩, rfl⟩
 
-theorem conj_mem_thetaComponentsAt_of_mem_centralizer {d x : G}
-    (hx : x ∈ Subgroup.centralizer ({d} : Set G)) {K : Subgroup G}
-    (hK : K ∈ thetaComponentsAt 3 d) :
-    K.map (MulAut.conj x).toMonoidHom ∈ thetaComponentsAt 3 d := by
-  set H := Subgroup.centralizer ({d} : Set G) with hH
-  obtain ⟨K', hK', rfl⟩ := hK
-  refine ⟨K'.map (MulAut.conj (⟨x, hx⟩ : H)).toMonoidHom,
-    map_mulEquiv_mem_thetaComponents Nat.prime_three (MulAut.conj (⟨x, hx⟩ : H)) hK', ?_⟩
-  show (K'.map (MulAut.conj (⟨x, hx⟩ : H)).toMonoidHom).map H.subtype =
-    (K'.map H.subtype).map (MulAut.conj x).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 end LSide
 
 section Bar
@@ -149,24 +139,13 @@ theorem exists_sylow_of_center_eq {L : Subgroup G} {d : G}
     rw [hsd'] at h1
     exact h1
 
-theorem le_normalizer_inSubgroup_theta (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) K : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  constructor
-  · exact Sec12.conj_mem_inSubgroup_theta (Subgroup.le_normalizer hk)
-  · intro ht
-    have := Sec12.conj_mem_inSubgroup_theta (Subgroup.le_normalizer (inv_mem hk)) ht
-    simpa [mul_assoc] using this
-
 theorem mem_thetaQuotCentralizer_of_centralizes {J K : Subgroup G} {g : G}
     (hgN : g ∈ Subgroup.normalizer (K : Set G)) (hgJ : ∀ j ∈ J, g * j = j * g)
     (hJK : J ≤ K) (hK : K = J ⊔ inSubgroup (aschbacherSolvableCore 3) K) :
     g ∈ Sec4.thetaQuotCentralizer K := by
   refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hgN, fun l hl => ?_⟩
   have hJN : J ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) K : Set G) :=
-    hJK.trans (le_normalizer_inSubgroup_theta K)
+    hJK.trans (Sec17.Proof171Steps.le_normalizer_theta K)
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right J _ hJN
   have hl' : l ∈ ((J ⊔ inSubgroup (aschbacherSolvableCore 3) K : Subgroup G) : Set G) := by
     rw [← hK]
@@ -208,7 +187,7 @@ theorem facts134 (h131 : Item131) (hspor : SporadicModels131) (h415 : Sec4.Item4
   obtain ⟨-, -, -, hJ2z⟩ := hspor'
   obtain ⟨φ⟩ := hJ
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ hJ2z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
   have hcL : c ∉ L := not_mem_of_center_eq_bot h hZ
   have h9 : Nat.card (A ⊓ L : Subgroup G) = 9 := by
     obtain ⟨-, -, h9 | hPGL⟩ := facts_of_not_mem h131 hspor slTwoCenter h hcL

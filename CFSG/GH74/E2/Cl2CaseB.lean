@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.E2.Cl2CaseDefs
 public import CFSG.GH74.E2.Cl2BPair
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -14,110 +16,59 @@ section Calc
 
 variable {Q : Type*} [Group Q] {a b : MulAut Q} {N : Subgroup Q}
 
-private theorem caseB_cube {g : MulAut Q} (hg : g ^ 3 = 1) (x : Q) : g (g (g x)) = x := by
-  have := congrArg (fun f : MulAut Q => f x) hg
-  simpa [pow_succ, MulAut.mul_apply] using this
-
-private theorem caseB_comm (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (q : Q) : q * n = n * q :=
-  Subgroup.mem_center_iff.mp (h.N_central hn) q
-
-private theorem caseB_conj (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (q : Q) : q * n * q⁻¹ = n := by
-  rw [caseB_comm h hn q]
-  group
-
-private theorem caseB_conj' (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (q : Q) : n * q * n⁻¹ = q := by
-  rw [← caseB_comm h hn q]
-  group
-
 private theorem caseB_N_inv (h : Cl3 Q a b N) (x : Q) : a x ∈ N ↔ x ∈ N := by
   refine ⟨fun hx => ?_, h.N_inva x⟩
-  rw [← caseB_cube h.bpair.a_cube x]
+  rw [← cC_cube h.bpair.a_cube x]
   exact h.N_inva _ (h.N_inva _ hx)
-
-private theorem caseB_dsub (g g' : Q) : ⁅g, g'⁆ ∈ dsub Q :=
-  Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top g')
-
-private theorem caseB_commN (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (z : Q) : ⁅u, z⁆ ∈ N := by
-  rw [h.N_eq]
-  exact Subgroup.commutator_mem_commutator hu (Subgroup.mem_top z)
-
-private theorem caseB_commN' (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (z : Q) :
-    ⁅z, u⁆ ∈ N := by
-  rw [← commutatorElement_inv]
-  exact N.inv_mem (caseB_commN h hu z)
-
-private theorem caseB_N_le (h : Cl3 Q a b N) : N ≤ dsub Q := by
-  rw [h.N_eq]
-  exact Subgroup.commutator_le_left _ _
-
-private theorem caseB_comm_one (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (k : Q) : ⁅n, k⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (caseB_comm h hn k).symm
-
-private theorem caseB_mul_central_left (h : Cl3 Q a b N) {n : Q} (hn : n ∈ N) (w k : Q) :
-    ⁅n * w, k⁆ = ⁅w, k⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, caseB_comm_one h hn k, mul_one,
-    caseB_conj' h hn]
-
-private theorem caseB_mul_left (h : Cl3 Q a b N) {g g' k : Q} (hg' : ⁅g', k⁆ ∈ N) :
-    ⁅g * g', k⁆ = ⁅g', k⁆ * ⁅g, k⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, caseB_conj h hg' g]
-
-private theorem caseB_mul_right (h : Cl3 Q a b N) {g k k' : Q} (hk' : ⁅g, k'⁆ ∈ N) :
-    ⁅g, k * k'⁆ = ⁅g, k⁆ * ⁅g, k'⁆ := by
-  have h1 := caseB_conj h hk' k
-  calc ⁅g, k * k'⁆ = ⁅g, k⁆ * (k * ⁅g, k'⁆ * k⁻¹) := by
-        rw [commutatorElement_mul_right_eq_mul_conj]
-        simp only [mul_assoc]
-    _ = ⁅g, k⁆ * ⁅g, k'⁆ := by rw [h1]
 
 private theorem caseB_inv_left (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (k : Q) :
     ⁅u⁻¹, k⁆ = ⁅u, k⁆⁻¹ := by
-  have h1 : ⁅u⁻¹ * u, k⁆ = ⁅u, k⁆ * ⁅u⁻¹, k⁆ := caseB_mul_left h (caseB_commN h hu k)
+  have h1 : ⁅u⁻¹ * u, k⁆ = ⁅u, k⁆ * ⁅u⁻¹, k⁆ := caseA_mul_left h (caseA_commN h hu k)
   rw [inv_mul_cancel, commutatorElement_one_left] at h1
   exact eq_inv_of_mul_eq_one_right h1.symm
 
 private theorem caseB_triple_swap (h : Cl3 Q a b N) (g g' k : Q) :
     ⁅⁅g, g'⁆, k⁆ = ⁅⁅g', g⁆, k⁆⁻¹ := by
   rw [← commutatorElement_inv g' g]
-  exact caseB_inv_left h (caseB_dsub g' g) k
+  exact caseB_inv_left h (caseA_dsub g' g) k
 
 private theorem caseB_conj_right (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q) (x y : Q) :
     ⁅u, x * y * x⁻¹⁆ = ⁅u, y⁆ := by
-  have hy : ⁅u, y⁆ ∈ N := caseB_commN h hu y
+  have hy : ⁅u, y⁆ ∈ N := caseA_commN h hu y
   have hxi : ⁅u, x⁻¹⁆ = ⁅u, x⁆⁻¹ := by
-    have h1 := caseB_mul_right h (g := u) (k := x) (k' := x⁻¹) (caseB_commN h hu x⁻¹)
+    have h1 := caseA_mul_right h (g := u) (k := x) (k' := x⁻¹) (caseA_commN h hu x⁻¹)
     rw [mul_inv_cancel, commutatorElement_one_right] at h1
     exact eq_inv_of_mul_eq_one_right h1.symm
-  rw [mul_assoc, caseB_mul_right h (caseB_commN h hu _), caseB_mul_right h (caseB_commN h hu _),
-    hxi, ← mul_assoc, caseB_comm h hy, mul_assoc, mul_inv_cancel, mul_one]
+  rw [mul_assoc, caseA_mul_right h (caseA_commN h hu _), caseA_mul_right h (caseA_commN h hu _),
+    hxi, ← mul_assoc, caseA_comm h hy, mul_assoc, mul_inv_cancel, mul_one]
 
 private theorem caseB_triple_mul_left (h : Cl3 Q a b N) (g g' g'' k : Q) :
     ⁅⁅g * g', g''⁆, k⁆ = ⁅⁅g, g''⁆, k⁆ * ⁅⁅g', g''⁆, k⁆ := by
   have e : ⁅g * g', g''⁆ = ⁅g, ⁅g', g''⁆⁆ * (⁅g', g''⁆ * ⁅g, g''⁆) := by
     simp only [commutatorElement_def]
     group
-  have hc : ⁅g, ⁅g', g''⁆⁆ ∈ N := caseB_commN' h (caseB_dsub g' g'') g
-  rw [e, caseB_mul_central_left h hc]
-  exact caseB_mul_left h (g := ⁅g', g''⁆) (g' := ⁅g, g''⁆) (caseB_commN h (caseB_dsub g g'') k)
+  have hc : ⁅g, ⁅g', g''⁆⁆ ∈ N := caseA_commN' h (caseA_dsub g' g'') g
+  rw [e, caseA_mul_central_left h hc]
+  exact caseA_mul_left h (g := ⁅g', g''⁆) (g' := ⁅g, g''⁆) (caseA_commN h (caseA_dsub g g'') k)
 
 private theorem caseB_triple_mul_mid (h : Cl3 Q a b N) (g g' g'' k : Q) :
     ⁅⁅g, g' * g''⁆, k⁆ = ⁅⁅g, g'⁆, k⁆ * ⁅⁅g, g''⁆, k⁆ := by
   have e : ⁅g, g' * g''⁆ = ⁅g, g'⁆ * (⁅g', ⁅g, g''⁆⁆ * ⁅g, g''⁆) := by
     simp only [commutatorElement_def]
     group
-  have hc : ⁅g', ⁅g, g''⁆⁆ ∈ N := caseB_commN' h (caseB_dsub g g'') g'
+  have hc : ⁅g', ⁅g, g''⁆⁆ ∈ N := caseA_commN' h (caseA_dsub g g'') g'
   have e2 : ⁅g, g'⁆ * (⁅g', ⁅g, g''⁆⁆ * ⁅g, g''⁆) = ⁅g', ⁅g, g''⁆⁆ * (⁅g, g'⁆ * ⁅g, g''⁆) := by
-    rw [← mul_assoc, caseB_comm h hc, mul_assoc]
-  rw [e, e2, caseB_mul_central_left h hc,
-    caseB_mul_left h (g := ⁅g, g'⁆) (g' := ⁅g, g''⁆) (caseB_commN h (caseB_dsub g g'') k)]
-  exact (caseB_comm h (caseB_commN h (caseB_dsub g g'') k) _).symm
+    rw [← mul_assoc, caseA_comm h hc, mul_assoc]
+  rw [e, e2, caseA_mul_central_left h hc,
+    caseA_mul_left h (g := ⁅g, g'⁆) (g' := ⁅g, g''⁆) (caseA_commN h (caseA_dsub g g'') k)]
+  exact (caseA_comm h (caseA_commN h (caseA_dsub g g'') k) _).symm
 
 private theorem caseB_triple_mul_right (h : Cl3 Q a b N) (g g' k k' : Q) :
     ⁅⁅g, g'⁆, k * k'⁆ = ⁅⁅g, g'⁆, k⁆ * ⁅⁅g, g'⁆, k'⁆ :=
-  caseB_mul_right h (caseB_commN h (caseB_dsub g g') k')
+  caseA_mul_right h (caseA_commN h (caseA_dsub g g') k')
 
 private theorem caseB_triple_mem (h : Cl3 Q a b N) (g g' k : Q) : ⁅⁅g, g'⁆, k⁆ ∈ N :=
-  caseB_commN h (caseB_dsub g g') k
+  caseA_commN h (caseA_dsub g g') k
 
 private theorem caseB_symm (h : Cl3 Q a b N) {y z : Q} (hyz : ⁅y, z⁆ = 1) (x : Q) :
     ⁅⁅x, y⁆, z⁆ = ⁅⁅x, z⁆, y⁆ := by
@@ -125,22 +76,22 @@ private theorem caseB_symm (h : Cl3 Q a b N) {y z : Q} (hyz : ⁅y, z⁆ = 1) (x
   have h1 : y * z * y⁻¹ = z := by
     rw [(commutatorElement_eq_one_iff_mul_comm.mp hyz)]
     group
-  rw [h1, hyz, commutatorElement_one_left, mul_one, caseB_conj_right h (caseB_dsub z x),
+  rw [h1, hyz, commutatorElement_one_left, mul_one, caseB_conj_right h (caseA_dsub z x),
     caseB_triple_swap h z x y] at hw
   exact mul_inv_eq_one.mp hw
 
 private theorem caseB_E1 (h : Cl3 Q a b N) (hG2 : ∀ u ∈ dsub Q, b u * (a u)⁻¹ ∈ N) {x z : Q}
     (hx : b x = x) (hz : a z = z) (y : Q) : ⁅⁅x, b y⁆, z⁆ = a ⁅⁅x, y⁆, z⁆ := by
   have h1 : ⁅x, b y⁆ = b ⁅x, y⁆ := by rw [map_commutatorElement, hx]
-  have hn := hG2 _ (caseB_dsub x y)
+  have hn := hG2 _ (caseA_dsub x y)
   have h2 : b ⁅x, y⁆ = (b ⁅x, y⁆ * (a ⁅x, y⁆)⁻¹) * a ⁅x, y⁆ := by group
-  rw [h1, h2, caseB_mul_central_left h hn, map_commutatorElement a ⁅x, y⁆ z, hz]
+  rw [h1, h2, caseA_mul_central_left h hn, map_commutatorElement a ⁅x, y⁆ z, hz]
 
 private theorem caseB_d (h : Cl3 Q a b N) (hc : CaseBHyp Q a b N) {x y z : Q} (hx : b x = x)
     (hy : a y = y) (hz : a z = z) : ⁅⁅x, y⁆, z⁆ = 1 := by
   obtain ⟨⟨hNb, hNa⟩, hG2, hfa⟩ := hc
   have hQ2 : ∀ {p q : Q}, a p = p → a q = q → ⁅p, q⁆ = 1 := fun {p q} hp hq =>
-    hfa _ (caseB_dsub p q) (by rw [map_commutatorElement, hp, hq])
+    hfa _ (caseA_dsub p q) (by rw [map_commutatorElement, hp, hq])
   have hba : ∀ w : Q, a w = w → a (b w) = b w := fun w hw => by
     have := congrArg (fun f : MulAut Q => f w) h.bpair.comm
     simp only [MulAut.mul_apply] at this
@@ -158,7 +109,7 @@ private theorem caseB_d (h : Cl3 Q a b N) (hc : CaseBHyp Q a b N) {x y z : Q} (h
   have h3 : a (a w) = w := h1.symm.trans h2
   have h4 : a w = w := by
     have := congrArg a h3
-    rw [caseB_cube h.bpair.a_cube] at this
+    rw [cC_cube h.bpair.a_cube] at this
     exact this.symm
   exact hNa w hwN h4
 
@@ -181,7 +132,7 @@ variable {Q : Type*} [Group Q] [Finite Q] {a b : MulAut Q} {N : Subgroup Q}
 private theorem caseB_Q1 (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseBHyp Q a b N) {g g' : Q}
     (hg : b g = g) (hg' : b g' = g') : ⁅g, g'⁆ ∈ N := by
   obtain ⟨⟨hNb, hNa⟩, hG2, hfa⟩ := hc
-  have hud : ⁅g, g'⁆ ∈ dsub Q := caseB_dsub g g'
+  have hud : ⁅g, g'⁆ ∈ dsub Q := caseA_dsub g g'
   have hbu : b ⁅g, g'⁆ = ⁅g, g'⁆ := by rw [map_commutatorElement, hg, hg']
   generalize ⁅g, g'⁆ = u at hud hbu ⊢
   have hn : b u * (a u)⁻¹ ∈ N := hG2 u hud
@@ -191,11 +142,11 @@ private theorem caseB_Q1 (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseBHyp Q 
     simpa [mul_inv_rev] using this
   have hx : u⁻¹ * a u ∈ N := by
     have h3 : u⁻¹ * a u = u⁻¹ * (a u * u⁻¹) * u⁻¹⁻¹ := by group
-    rw [h3, caseB_conj h hn' u⁻¹]
+    rw [h3, caseA_conj h hn' u⁻¹]
     exact hn'
-  have : N.Normal := ⟨fun n hn q => by rw [caseB_conj h hn q]; exact hn⟩
+  have : N.Normal := ⟨fun n hn q => by rw [caseA_conj h hn q]; exact hn⟩
   obtain ⟨d, hd, hfix⟩ := exists_fixed_mul_mem hQ h.bpair.a_cube (caseB_N_inv h) hx
-  have h1 : u * d = 1 := hfa _ ((dsub Q).mul_mem hud (caseB_N_le h hd)) hfix
+  have h1 : u * d = 1 := hfa _ ((dsub Q).mul_mem hud (caseA_N_le h hd)) hfix
   rw [eq_inv_of_mul_eq_one_left h1]
   exact N.inv_mem hd
 
@@ -219,14 +170,14 @@ private theorem caseB_c (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseBHyp Q a
   have h1 : ψ (y * n) = ψ y := by
     rw [map_mul, MonoidHom.mem_ker.mp hn, mul_one]
   have h2 : ψ (y * n) = 1 :=
-    caseB_comm_one h (caseB_Q1 hQ h hc hx hfix) z
+    caseA_comm_one h (caseB_Q1 hQ h hc hx hfix) z
   exact h1.symm.trans h2
 
 private theorem caseB_gens (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseBHyp Q a b N)
     {g g' k : Q} (hg : b g = g ∨ a g = g) (hg' : b g' = g' ∨ a g' = g')
     (hk : b k = k ∨ a k = k) : ⁅⁅g, g'⁆, k⁆ = 1 := by
   rcases hg with hg | hg <;> rcases hg' with hg' | hg'
-  · exact caseB_comm_one h (caseB_Q1 hQ h hc hg hg') k
+  · exact caseA_comm_one h (caseB_Q1 hQ h hc hg hg') k
   · rcases hk with hk | hk
     · exact caseB_c hQ h hc hg hk g'
     · exact caseB_d h hc hg hg' hk
@@ -235,7 +186,7 @@ private theorem caseB_gens (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseBHyp 
     · rw [caseB_c hQ h hc hg' hk g, inv_one]
     · rw [caseB_d h hc hg' hg hk, inv_one]
   · have hQ2 : ⁅g, g'⁆ = 1 :=
-      hc.2.2 _ (caseB_dsub g g') (by rw [map_commutatorElement, hg, hg'])
+      hc.2.2 _ (caseA_dsub g g') (by rw [map_commutatorElement, hg, hg'])
     rw [hQ2, commutatorElement_one_left]
 
 theorem caseB (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseBHyp Q a b N) : False := by

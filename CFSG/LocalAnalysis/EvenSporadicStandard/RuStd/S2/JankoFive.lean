@@ -25,7 +25,7 @@ theorem janko_five_dvd {G : Type} [Group G] [Finite G] {f t r r₁ : G} {D E : S
     25 ∣ Nat.card ↥(centralizer ({f} : Set G) ⊓ centralizer ({r'} : Set G)) := by
   have hset := jankoSetting_of_G hf5 ht2 hft hD hDf hDt hDdisj htD hCt hE hE8 hE2 htE hr hrE
     hr₁ hr₁E hr3 hr₁3 htrans
-  rw [JankoFive.card_inf_centralizer (centralizer ({f} : Set G)) hr']
+  rw [Solomon78.card_inf_centralizer_eq (centralizer ({f} : Set G)) hr']
   exact hset.five_dvd_centralizer_three (r' := ⟨r', hr'⟩)
     (by rw [← Subgroup.orderOf_coe]; exact hr'3)
 

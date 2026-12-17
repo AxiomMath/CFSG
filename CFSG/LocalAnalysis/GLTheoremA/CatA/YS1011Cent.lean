@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.SeitzReduction.CrossChar
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -66,18 +68,6 @@ private theorem psl_of_involvedSL2 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
 end DicksonI3013
 
 section I3013
-
-private theorem card_alt_five_i3013 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem card_alt_six_i3013 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem card_alt_eight_i3013 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 private theorem exists_valid_of_onLie_two {S : Type} [Group S] (i : TauCeti.CFSGIndex)
     (hi : CFSG.Yardstones.Md0ec50421ce4.onLie (fun d => d.characteristic = 2) i)
@@ -144,12 +134,12 @@ theorem i3013_holds (G : Type) [Group G] [Finite G] :
     CFSG.ClassicalModels.finiteFieldEquivGaloisField (ZMod r) r 1 Nat.one_pos hcardZ
   let eF := eS.trans (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv T (Fin 2))
   have hM : CFSG.Models.LieModel (PSimple p K) .PSL 2 r 1 :=
-    CFSG.Models.lieModel_of_statedClassicalModel
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.Assembly.LowTwoRank.statedClassicalModel_psl_two_of_mulEquiv (PSimple p K) r 1
         (by simpa using h5) eF)
   have hBP : CFSG.Blueprint.LieModel (PSimple p K) .PSL 2 r 1 :=
     CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (t := .PSL) (by decide) hM
-  have hadmOdd := CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hBP
+  have hadmOdd := Blueprint.LieModel.admissible hBP
   have hr2 : r ≠ 2 := by omega
   have hodd : CFSG.Blueprint.OddLieType (PSimple p K) :=
     ⟨.PSL, 2, r, 1, hr, hr2, hadmOdd, hBP⟩
@@ -183,7 +173,7 @@ theorem i3013_holds (G : Type) [Group G] [Finite G] :
     obtain ⟨i, hi, ⟨e⟩⟩ := hc2
     obtain ⟨d, hd, ⟨e'⟩⟩ := exists_valid_of_onLie_two i hi e
     obtain ⟨t, n, f, hX⟩ := CFSG.StandardType.ChevTwo.exists_lieModel_two_of_valid d hd e'
-    have hadm := CFSG.SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hX
+    have hadm := Blueprint.LieModel.admissible hX
     rcases CFSG.SeitzReduction.CrossChar.eq_of_lieModel_two_of_oddLieType hO hX hodd with
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · left
@@ -207,15 +197,15 @@ theorem i3013_holds (G : Type) [Group G] [Finite G] :
       have hi' : (n = 5 ∧ (2 = 2 ∨ 2 = 5)) ∨ (n = 6 ∧ (2 = 2 ∨ 2 = 3)) ∨ (n = 8 ∧ 2 = 2) := hi
       rcases hi' with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
       · left
-        exact (Nat.card_congr e.toEquiv).trans card_alt_five_i3013
+        exact (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
       · exfalso
         have h360 : Nat.card (PSimple p K) = 360 :=
-          (Nat.card_congr e.toEquiv).trans card_alt_six_i3013
+          (Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
         have hN : r * (r ^ 2 - 1) = 720 := by rw [← hformOdd, h360]
         exact no_formula hr h5 hN (by norm_num) (by decide)
       · exfalso
         have h20160 : Nat.card (PSimple p K) = 20160 :=
-          (Nat.card_congr e.toEquiv).trans card_alt_eight_i3013
+          (Nat.card_congr e.toEquiv).trans card_alt8
         have hN : r * (r ^ 2 - 1) = 40320 := by rw [← hformOdd, h20160]
         exact no_formula hr h5 hN (by norm_num) (by decide)
     | lie d =>

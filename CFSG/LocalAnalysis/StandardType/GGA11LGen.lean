@@ -46,7 +46,7 @@ private theorem a11lg_diagTorus_pow_seven {s : SpecialLinearGroup (Fin 4) (Galoi
       diagonal (fun i => (t i : GaloisField 2 3)) := by
     have h := congrArg (fun g : GL (Fin 4) (GaloisField 2 3) =>
       (g : Matrix (Fin 4) (Fin 4) (GaloisField 2 3))) ht
-    rw [TauCeti.diagGL_coe] at h
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply] at h
     simpa using h.symm
   rw [hsmat, Matrix.diagonal_pow, ← Matrix.diagonal_one]
   congr 1
@@ -191,8 +191,8 @@ private theorem a11lg_n2_mem_normalizer {G : Type} [Group G] {Bs : Subgroup G} {
 private theorem a11lg_diagGL_decomp (t : Fin 4 → (GaloisField 2 3)ˣ) :
     ∃ (s : SpecialLinearGroup (Fin 4) (GaloisField 2 3)) (c : (GaloisField 2 3)ˣ),
       s ∈ SpecialLinearGroup.diagonalTorus (GaloisField 2 3) 4 ∧
-      TauCeti.diagGL t = SpecialLinearGroup.toGL s *
-        TauCeti.diagGL (fun _ : Fin 4 => c) := by
+      Matrix.GeneralLinearGroup.diagonal t = SpecialLinearGroup.toGL s *
+        Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c) := by
   let P : (GaloisField 2 3)ˣ := ∏ i, t i
   let c : (GaloisField 2 3)ˣ := P ^ 2
   let d : Fin 4 → (GaloisField 2 3)ˣ := fun i => t i * c⁻¹
@@ -214,9 +214,9 @@ private theorem a11lg_diagGL_decomp (t : Fin 4 → (GaloisField 2 3)ˣ) :
   · exact SpecialLinearGroup.mem_diagonalTorus_iff.mpr (isDiag_diagonal _)
   have htoGL : SpecialLinearGroup.toGL
       (⟨Matrix.diagonal (fun i => (d i : GaloisField 2 3)), hdet⟩ :
-        SpecialLinearGroup (Fin 4) (GaloisField 2 3)) = TauCeti.diagGL d := by
+        SpecialLinearGroup (Fin 4) (GaloisField 2 3)) = Matrix.GeneralLinearGroup.diagonal d := by
     ext i j
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     rfl
   rw [htoGL, ← map_mul]
   congr 1
@@ -238,30 +238,30 @@ private theorem a11lg_toGL_conj_mem_diagTorus
   obtain ⟨s, c, hsT, hdec⟩ := a11lg_diagGL_decomp t
   have hu_s : u * s * u⁻¹ ∈ SpecialLinearGroup.diagonalTorus (GaloisField 2 3) 4 :=
     (Subgroup.mem_normalizer_iff.mp hu s).mp hsT
-  have hDcenter : TauCeti.diagGL (fun _ : Fin 4 => c) ∈
+  have hDcenter : Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c) ∈
       Subgroup.center (GL (Fin 4) (GaloisField 2 3)) := by
     rw [Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar]
-    exact ⟨c, by rw [TauCeti.diagGL_coe, Matrix.scalar_apply]⟩
-  have hc : Commute (TauCeti.diagGL (fun _ : Fin 4 => c)) (SpecialLinearGroup.toGL u) :=
+    exact ⟨c, by rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.scalar_apply]⟩
+  have hc : Commute (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c)) (SpecialLinearGroup.toGL u) :=
     (Subgroup.mem_center_iff.mp hDcenter (SpecialLinearGroup.toGL u)).symm
   rw [hdec]
   have heq : SpecialLinearGroup.toGL u *
-        (SpecialLinearGroup.toGL s * TauCeti.diagGL (fun _ : Fin 4 => c)) *
+        (SpecialLinearGroup.toGL s * Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c)) *
         (SpecialLinearGroup.toGL u)⁻¹ =
       SpecialLinearGroup.toGL (u * s * u⁻¹) *
-        TauCeti.diagGL (fun _ : Fin 4 => c) := by
+        Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c) := by
     rw [map_mul, map_mul, map_inv]
     calc SpecialLinearGroup.toGL u *
-          (SpecialLinearGroup.toGL s * TauCeti.diagGL (fun _ : Fin 4 => c)) *
+          (SpecialLinearGroup.toGL s * Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c)) *
           (SpecialLinearGroup.toGL u)⁻¹
         = SpecialLinearGroup.toGL u * SpecialLinearGroup.toGL s *
-            (TauCeti.diagGL (fun _ : Fin 4 => c) * (SpecialLinearGroup.toGL u)⁻¹) := by
+            (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c) * (SpecialLinearGroup.toGL u)⁻¹) := by
           noncomm_ring
       _ = SpecialLinearGroup.toGL u * SpecialLinearGroup.toGL s *
-            ((SpecialLinearGroup.toGL u)⁻¹ * TauCeti.diagGL (fun _ : Fin 4 => c)) := by
+            ((SpecialLinearGroup.toGL u)⁻¹ * Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c)) := by
           rw [hc.inv_right.eq]
       _ = SpecialLinearGroup.toGL u * SpecialLinearGroup.toGL s *
-            (SpecialLinearGroup.toGL u)⁻¹ * TauCeti.diagGL (fun _ : Fin 4 => c) := by
+            (SpecialLinearGroup.toGL u)⁻¹ * Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 4 => c) := by
           noncomm_ring
   rw [heq]
   refine (TauCeti.diagonalTorus (GaloisField 2 3) 4).mul_mem ?_ ?_
@@ -290,42 +290,6 @@ private theorem a11lg_toGL_mem_normalizer
       rw [map_inv]; group] at h
 
 
-private theorem a11lg_center_eq_bot :
-    Subgroup.center (SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3)) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro a ha
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at ha
-  obtain ⟨r, hr, hrA⟩ := ha
-  have hr4 : r ^ 4 = 1 := by simpa using hr
-  have hr0 : r ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by norm_num : 4 ≠ 0)] at hr4
-    exact one_ne_zero hr4.symm
-  have hr7 : r ^ 7 = 1 := by
-    have h := ggSL9_units_pow_seven (Units.mk0 r hr0)
-    have h' := congrArg (fun z : (GaloisField 2 3)ˣ => (z : GaloisField 2 3)) h
-    simpa [Units.val_pow_eq_pow_val] using h'
-  have hr1 : r = 1 := by
-    have h := (pow_gcd_eq_one (a := r) (m := 4) (n := 7)).mpr ⟨hr4, hr7⟩
-    simpa using h
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_one]
-  have hcoe : (↑a : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (GaloisField 2 3)) = 1 := by
-    rw [← hrA, hr1]
-    ext i j
-    simp [Matrix.scalar_apply, Matrix.one_apply]
-  rw [hcoe]
-
-private theorem a11lg_phi_injective {G : Type} [Group G]
-    (φ : SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3) →* G)
-    (hker : φ.ker ≤ Subgroup.center (SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3))) :
-    Function.Injective φ := by
-  rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
-  intro a ha
-  have hc := hker ha
-  rw [a11lg_center_eq_bot, Subgroup.mem_bot] at hc
-  exact hc
-
 
 private theorem a11lg_permMatrix_apply (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
     (σ.permMatrix (GaloisField 2 3)) i j = if σ i = j then 1 else 0 := by
@@ -346,7 +310,7 @@ private theorem a11lg_permMatrix_apply (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
 private theorem a11lg_monomial_mul_compIndicator {U : Finset (Fin 4)}
     {d : Fin 4 → (GaloisField 2 3)ˣ} {σ : Equiv.Perm (Fin 4)}
     {m : SpecialLinearGroup (Fin 4) (GaloisField 2 3)}
-    (hm : SpecialLinearGroup.toGL m = TauCeti.diagGL d * TauCeti.permutationGL σ) :
+    (hm : SpecialLinearGroup.toGL m = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) :
     (m : Matrix (Fin 4) (Fin 4) (GaloisField 2 3)) *
         CFSG.RankThree.CALinearPlane.compIndicator (GaloisField 2 3) U =
       CFSG.RankThree.CALinearPlane.compIndicator (GaloisField 2 3) (U.image σ) *
@@ -356,7 +320,7 @@ private theorem a11lg_monomial_mul_compIndicator {U : Finset (Fin 4)}
         (Equiv.Perm.permMatrix (GaloisField 2 3) σ⁻¹) := by
     have h := congrArg (fun g : GL (Fin 4) (GaloisField 2 3) =>
       (g : Matrix (Fin 4) (Fin 4) (GaloisField 2 3))) hm
-    rw [GeneralLinearGroup.coe_mul, TauCeti.diagGL_coe, TauCeti.permutationGL_coe] at h
+    rw [GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, TauCeti.permutationGL_coe] at h
     exact h
   ext i j
   rw [CFSG.RankThree.CALinearPlane.mul_compIndicator_apply,
@@ -385,7 +349,7 @@ private theorem a11lg_monomial_mul_compIndicator {U : Finset (Fin 4)}
 private theorem a11lg_monomial_conj_coordBlockSL {U : Finset (Fin 4)}
     {d : Fin 4 → (GaloisField 2 3)ˣ} {σ : Equiv.Perm (Fin 4)}
     {m : SpecialLinearGroup (Fin 4) (GaloisField 2 3)}
-    (hm : SpecialLinearGroup.toGL m = TauCeti.diagGL d * TauCeti.permutationGL σ) :
+    (hm : SpecialLinearGroup.toGL m = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) :
     Subgroup.map (MulAut.conj m).toMonoidHom
         (CFSG.RankThree.CALinearPlane.coordBlockSL (GaloisField 2 3) U) =
       CFSG.RankThree.CALinearPlane.coordBlockSL (GaloisField 2 3) (U.image σ) := by
@@ -601,24 +565,6 @@ private theorem a11lg_monomial_conj_coordBlockSL {U : Finset (Fin 4)}
     rw [hcoe]
     exact ⟨h1, h2⟩
 
-private theorem a11lg_commutator_mem {G : Type} [Group G] (K : Subgroup G) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) : ⁅a, b⁆ ∈ K := by
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
-private theorem a11lg_transvection_mem_coordBlockSL {F : Type} [Field F] {U : Finset (Fin 4)}
-    {i j : Fin 4} (hij : i ≠ j) (hi : i ∈ U) (hj : j ∈ U) (c : F) :
-    SpecialLinearGroup.transvection hij c ∈ coordBlockSL F U := by
-  rw [mem_coordBlockSL_iff]
-  intro k l hkl
-  rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply,
-    Matrix.single_apply]
-  rcases hkl with hk | hl
-  · have hki : i ≠ k := fun h => hk (h ▸ hi)
-    simp [hki]
-  · have hlj : j ≠ l := fun h => hl (h ▸ hj)
-    simp [hlj]
-
 private theorem a11lg_eq_univ_erase_of_card {U : Finset (Fin 4)} (hU : U.card = 3) :
     ∃ a : Fin 4, a ∉ U ∧ U = Finset.univ.erase a := by
   have h : Uᶜ.card = 1 := by rw [Finset.card_compl, Fintype.card_fin, hU]
@@ -687,9 +633,9 @@ private theorem a11lg_closure_blocks_eq_top {F : Type} [Field F] (U U' : Finset 
     Subgroup.subset_closure (Set.mem_union_right _ hx)
   change SpecialLinearGroup.transvection hij c ∈ K
   by_cases h1 : i ∈ U ∧ j ∈ U
-  · exact hKU (a11lg_transvection_mem_coordBlockSL hij h1.1 h1.2 c)
+  · exact hKU (ClassicalInvolution.ModelFacts.Orth15.SqL4.transvection_mem_blk hij h1.1 h1.2 c)
   by_cases h2 : i ∈ U' ∧ j ∈ U'
-  · exact hKU' (a11lg_transvection_mem_coordBlockSL hij h2.1 h2.2 c)
+  · exact hKU' (ClassicalInvolution.ModelFacts.Orth15.SqL4.transvection_mem_blk hij h2.1 h2.2 c)
   have hcross : (i ∉ U ∧ i ∈ U' ∧ j ∈ U ∧ j ∉ U') ∨
       (j ∉ U ∧ j ∈ U' ∧ i ∈ U ∧ i ∉ U') := by
     rcases not_and_or.mp h1 with hiU | hjU
@@ -719,8 +665,8 @@ private theorem a11lg_closure_blocks_eq_top {F : Type} [Field F] (U U' : Finset 
           SpecialLinearGroup.transvection hkj (1 : F)⁆ by
       rw [SpecialLinearGroup.commutatorElement_transvection, mul_one]]
     exact a11lg_commutator_mem K
-      (hKU' (a11lg_transvection_mem_coordBlockSL hik hiU' hkU' c))
-      (hKU (a11lg_transvection_mem_coordBlockSL hkj hkU hjU 1))
+      (hKU' (ClassicalInvolution.ModelFacts.Orth15.SqL4.transvection_mem_blk hik hiU' hkU' c))
+      (hKU (ClassicalInvolution.ModelFacts.Orth15.SqL4.transvection_mem_blk hkj hkU hjU 1))
   · have hik : i ≠ k := fun h => hiU' (h ▸ hkU')
     have hkj : k ≠ j := fun h => hjU (h ▸ hkU)
     rw [show SpecialLinearGroup.transvection hij c =
@@ -728,8 +674,8 @@ private theorem a11lg_closure_blocks_eq_top {F : Type} [Field F] (U U' : Finset 
           SpecialLinearGroup.transvection hkj (1 : F)⁆ by
       rw [SpecialLinearGroup.commutatorElement_transvection, mul_one]]
     exact a11lg_commutator_mem K
-      (hKU (a11lg_transvection_mem_coordBlockSL hik hiU hkU c))
-      (hKU' (a11lg_transvection_mem_coordBlockSL hkj hkU' hjU' 1))
+      (hKU (ClassicalInvolution.ModelFacts.Orth15.SqL4.transvection_mem_blk hik hiU hkU c))
+      (hKU' (ClassicalInvolution.ModelFacts.Orth15.SqL4.transvection_mem_blk hkj hkU' hjU' 1))
 
 private theorem a11lg_lin_not_mem {u : Fin 4 → (Fin 4 → ZMod 7)}
     (hspan : Submodule.span (ZMod 7) (Set.range u) = ⊤) :
@@ -895,7 +841,7 @@ theorem a11LGenInput_holds
   obtain ⟨ιL, hιLx, hιLL, hιLJ⟩ :=
     A8Coord.ggA8Nbr_lModel hcfg.2.1.2.1 hcfg.2.1.2.2.2 (GGConfig.bstar_inf_centralizer_L hcfg)
       hx1 hxBs φ hrange hker hdiag hJ
-  have hφinj : Function.Injective φ := a11lg_phi_injective φ hker
+  have hφinj : Function.Injective φ := a8ca_phi_injective φ hker
   have hmap : Subgroup.map φ (SpecialLinearGroup.diagonalTorus (GaloisField 2 3) 4) =
       Bs ⊓ L := by
     apply le_antisymm
@@ -1008,7 +954,7 @@ theorem a11LGenInput_holds
     rw [← Subgroup.map_map, a11lg_monomial_conj_coordBlockSL (U := U) hdσ]
   have hDdef : D = B ⊓ Subgroup.centralizer (J : Set G) := hcfg.2.2.1.2.2.2.2.2.2
   have hDJ : Bs ⊓ Subgroup.centralizer (J : Set G) = D := by
-    apply le_antisymm (ggA8Nbr_bstar_inf_centralizer_J_le hMp hcfg hInnL hmodL hnb)
+    apply le_antisymm (a11_bstar_inf_centralizer_J_le hMp hcfg hInnL hmodL hnb)
     rw [hDdef]
     exact inf_le_inf_right _ hcfg.2.1.1
   have hJ2ne : J.map (MulAut.conj (n 2)).toMonoidHom ≠ J := by

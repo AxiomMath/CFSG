@@ -11,12 +11,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-theorem conj_mem_subgroupOf {M : Type*} [Group M] {A S : Subgroup M} {g x : A}
-    (h : (g : M) * x * (g : M)⁻¹ ∈ S) : g * x * g⁻¹ ∈ S.subgroupOf A := h
-
-theorem conj_inv_mem_subgroupOf {M : Type*} [Group M] {A S : Subgroup M} {g x : A}
-    (h : (g : M)⁻¹ * x * g ∈ S) : g⁻¹ * x * g ∈ S.subgroupOf A := h
-
 theorem inv_conj_mem_of_mem_normalizer {M : Type*} [Group M] {S : Subgroup M} {h g : M}
     (hN : h ∈ Subgroup.normalizer (S : Set M)) (hg : g ∈ S) : h⁻¹ * g * h ∈ S := by
   have := (Subgroup.mem_normalizer_iff.mp (inv_mem hN) g).mp hg

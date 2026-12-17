@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistence
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralizerSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -116,7 +119,7 @@ theorem mem_center_of_cyclic (h : Setting J Q B) (hno : ∀ z, ¬ FourGen Q z)
     obtain ⟨u, -, hu⟩ := involution_conjugate_into_sylow Q ⊤ le_top y (Subgroup.mem_top y) hy
     have hord : orderOf (u⁻¹ * y * u) = 2 := by
       simpa only [MulAut.conj_apply, inv_inv, hy] using (MulAut.conj u⁻¹).orderOf_eq y
-    have heq := eq_of_orderOf_eq_two_of_isCyclic hQc hu h.centralElt_mem_sylow hord
+    have heq := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hQc hu h.centralElt_mem_sylow hord
       h.orderOf_centralElt
     have hy' : y = u * centralElt J * u⁻¹ := by
       rw [← heq]
@@ -168,7 +171,7 @@ theorem mem_center_of_cyclic (h : Setting J Q B) (hno : ∀ z, ¬ FourGen Q z)
         simp only [MulAut.conj_apply] at h1
         rw [h1, Subgroup.orderOf_coe]
         exact hc
-      have heq := eq_of_orderOf_eq_two_of_isCyclic hC hmem c.2 hord
+      have heq := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hC hmem c.2 hord
         (by rw [Subgroup.orderOf_coe, hc])
       have heq' := congrArg Subtype.val heq
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at heq'

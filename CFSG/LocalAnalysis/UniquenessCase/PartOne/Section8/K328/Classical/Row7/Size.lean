@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 import CFSG.Adapters.LieModelSmallOrders
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalSpCent
 import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_3
 
 public section
 
@@ -90,7 +91,7 @@ private theorem k328r7s_phiA_root (F : Type) [Field F] [CharP F 2] :
   rw [k328r7s_phiA_apply, LinearMap.toMatrixAlgEquiv_apply, Algebra.lsmul_coe]
   fin_cases i <;> fin_cases j <;>
     simp only [k328r7s_b_zero, k328r7s_b_one, smul_eq_mul, mul_one, k328r7s_repr_one,
-      k328r7s_repr_root, k328r7s_root_mul, map_add, Finsupp.add_apply,
+      k328r7s_repr_root, k328r7s_root_mul, map_add, add_apply,
       Finsupp.single_eq_same, k328r7s_M, Matrix.of_apply,
       Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one, Matrix.empty_val',
@@ -98,20 +99,20 @@ private theorem k328r7s_phiA_root (F : Type) [Field F] [CharP F 2] :
   all_goals simp
 
 private noncomputable def k328r7s_c0 (F : Type) [Field F] : AdjoinRoot (W2.cyc3' F) →ₗ[F] F :=
-  (Finsupp.lapply (0 : Fin 2) : (Fin 2 →₀ F) →ₗ[F] F).comp
+  (FunLike.evalLinearMap F (Fin 2 →₀ F) 0).comp
     ((k328r7s_b F).repr : AdjoinRoot (W2.cyc3' F) →ₗ[F] (Fin 2 →₀ F))
 
 private noncomputable def k328r7s_c1 (F : Type) [Field F] : AdjoinRoot (W2.cyc3' F) →ₗ[F] F :=
-  (Finsupp.lapply (1 : Fin 2) : (Fin 2 →₀ F) →ₗ[F] F).comp
+  (FunLike.evalLinearMap F (Fin 2 →₀ F) 1).comp
     ((k328r7s_b F).repr : AdjoinRoot (W2.cyc3' F) →ₗ[F] (Fin 2 →₀ F))
 
 private theorem k328r7s_c0_apply (F : Type) [Field F] (z : AdjoinRoot (W2.cyc3' F)) :
     k328r7s_c0 F z = (k328r7s_b F).repr z 0 := by
-  simp [k328r7s_c0, Finsupp.lapply_apply]
+  simp [k328r7s_c0, FunLike.evalLinearMap_apply]
 
 private theorem k328r7s_c1_apply (F : Type) [Field F] (z : AdjoinRoot (W2.cyc3' F)) :
     k328r7s_c1 F z = (k328r7s_b F).repr z 1 := by
-  simp [k328r7s_c1, Finsupp.lapply_apply]
+  simp [k328r7s_c1, FunLike.evalLinearMap_apply]
 
 private theorem k328r7s_c0_one (F : Type) [Field F] :
     k328r7s_c0 F (1 : AdjoinRoot (W2.cyc3' F)) = 1 := by
@@ -669,17 +670,6 @@ private theorem k328r7s_card_Y (F : Type) [Field F] [Fintype F] [DecidableEq F] 
     exact h
   rw [Subgroup.card_map_of_injective (k328r7s_rho_injective F), hsu]
 
-private theorem k328r7s_card_pos {K : Type} [Group K] [Finite K] {Z X : Subgroup K}
-    (h : Pos K Z X) : Nat.card X = 60480 ∨ Nat.card X = 16547328 := by
-  obtain ⟨-, -, -, -, -, hZ, hL⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥X), hZ]
-  rcases hL with h | h
-  · left
-    rw [CFSG.Blueprint.LieModel.card_psl_three_four h]
-  · right
-    rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_eight
-      (h.statedClassicalModel (by decide))]
-
 theorem row7_size (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (z₀ t₀ : GL (Fin 3 ⊕ Fin 3) F)
     (hz : (z₀ : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = rhoL F 0 1)
@@ -696,8 +686,8 @@ theorem row7_size (F : Type) [Field F] [Fintype F] [DecidableEq F]
   have hz' : (z₀ : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = k328r7s_z0 F := by
     rw [hz, k328r7s_rhoL_zero_one]
   have hcases : Nat.card X = 60480 ∨ Nat.card X = 16547328 := by
-    rw [← card_subgroupOf_of_le hXH]
-    exact k328r7s_card_pos hP
+    rw [← PartTwo.s16c4v1_shp_card_subgroupOf hXH]
+    exact k328r3s_pos_card hP
   have hdvdStd : Nat.card (stdComp (StatedSp 3 F) z₀) ∣ 16547328 := by
     have h := Subgroup.card_dvd_of_le (k328r7s_stdComp_le_Y F hF z₀ hz')
     rwa [k328r7s_card_Y F hF] at h

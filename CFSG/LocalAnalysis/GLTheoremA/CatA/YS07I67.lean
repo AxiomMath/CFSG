@@ -83,13 +83,8 @@ public import CFSG.RankThree.PartTwo.Toolkit.M12Local
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.Co1.Module.Involutions
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
 public import CFSG.Sporadic.HeldB.OuterFixed
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -97,17 +92,19 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import Certificates.Certificate14953
-public import Certificates.Certificate3164
 public import Certificates.Certificate5133
-public import Certificates.Certificate8026Base
-public import Certificates.Certificate8064
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -125,15 +122,6 @@ open TauCeti CFSG.LocalAnalysis.GLTheoremB
 
 @[expose] def evenList (j : TauCeti.CFSGIndex) : Prop := S9.isList67 j ∨ sevenIdx j
 
-theorem odd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  have h1 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  have h2 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  rw [Nat.odd_iff]; omega
-
-theorem odd_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f + 1) := by
-  have h1 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  rw [Nat.odd_iff]; omega
-
 theorem generic_two_odd {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2 f) :
     Odd ((genericOrders t n 2 f).1 * (genericOrders t n 2 f).2) := by
   have hf : 1 ≤ f := hadm.2.1
@@ -142,8 +130,8 @@ theorem generic_two_odd {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
     Odd.of_dvd_nat hm (Nat.gcd_dvd_right x m)
   cases t <;> simp only [genericOrders] <;> simp [hq]
   all_goals first
-    | exact hg _ _ (odd_two_pow_sub_one hf)
-    | exact hg _ _ (odd_two_pow_add_one hf)
+    | exact hg _ _ (odd_two_pow_sub_one' hf)
+    | exact hg _ _ (odd_two_pow_add_one_of_pos hf)
     | exact hg _ _ (Even.add_one (Even.pow_of_ne_zero hq (by have := hadm.2.2; omega)))
     | simp_all [StatedLieAdmissible]
 
@@ -233,7 +221,7 @@ theorem evenTwA
     {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twistedA r q).Valid) (hq2 : q.p = 2)
     (e : Q ⧸ Subgroup.center Q ≃* ValidLieTypeIndex.Group ⟨.twistedA r q, hv⟩) :
     evenList (.lie ⟨.twistedA r q, hv⟩) := by
-  have hm := lieModel_twistedA' r q hv e
+  have hm := lieModel_twistedA_pp r q hv e
   rw [hq2] at hm
   rcases exc_PSU_ne (chev2_exc_ne hGA hQ hm hev) with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · obtain rfl : r = 3 := by omega
@@ -394,14 +382,6 @@ theorem phiQT_surj (p : ℕ) (L : Subgroup G) : Function.Surjective (phiQT p L) 
   obtain ⟨w, rfl⟩ := psiQT_surj p L z
   exact ⟨w, rfl⟩
 
-theorem commutator_sub_top {p : ℕ} {X L : Subgroup G} (hL : GLAPComponent p X L) :
-    ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := by
-  have hmap : Subgroup.map L.subtype (⊤ : Subgroup ↥L) = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective (f := L.subtype) Subtype.val_injective
-  rw [Subgroup.map_commutator, hmap]
-  exact glaPComponent_perfect hL
-
 theorem commutator_QT {p : ℕ} {X L : Subgroup G} (hL : GLAPComponent p X L) :
     ⁅(⊤ : Subgroup (QT p L)), (⊤ : Subgroup (QT p L))⁆ = ⊤ := by
   have hsurj : Function.Surjective (QuotientGroup.mk' (⁅(⊤ : Subgroup ↥L), GLAPPrimeCore p ↥L⁆) :
@@ -497,37 +477,19 @@ end Cover
 
 section Exclusion
 
-private theorem finite_mulAut (S : Type) [Group S] [Finite S] : Finite (MulAut S) :=
-  Finite.of_injective (fun f : MulAut S => (f : S → S)) (fun _ _ h => MulEquiv.ext (congrFun h))
-
 theorem cube_dvd_of_elemAb {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
     {E : Subgroup M} (hE : CFSG.Open.IsElemAbelian p E) (h3 : p ^ 3 ≤ Nat.card E) :
     p ^ 3 ∣ Nat.card E := by
   have := Fact.mk hp
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_card_eq
   rw [hn] at h3 ⊢
   exact pow_dvd_pow p ((Nat.pow_le_pow_iff_right hp.one_lt).1 h3)
 
 theorem cube_dvd_mulAut {S : Type} [Group S] [Finite S] {p : ℕ} (hp : p.Prime)
     {E : Subgroup (MulAut S)} (hE : CFSG.Open.IsElemAbelian p E) (h3 : p ^ 3 ≤ Nat.card E) :
     p ^ 3 ∣ Nat.card (MulAut S) := by
-  have := finite_mulAut S
+  have := quotFiniteMulAut S
   exact (cube_dvd_of_elemAb hp hE h3).trans (Subgroup.card_subgroup_dvd_card E)
-
-theorem isElemAbelian_map {M N : Type} [Group M] [Group N] {p : ℕ} (f : M →* N) {E : Subgroup M}
-    (hE : CFSG.Open.IsElemAbelian p E) : CFSG.Open.IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, he⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    have := congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    simp only [Subgroup.coe_mul] at this
-    show a.1 * b.1 = b.1 * a.1
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, this]
-  · intro z hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    rw [← map_pow, he x hx, map_one]
 
 theorem not_cube_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 3 ∣ 120) : False := by
   have : p ≤ 4 := by
@@ -610,20 +572,6 @@ theorem no_alt8 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [F
       (by norm_num) (by norm_num)] at h
   exact not_cube_dvd_40320 hp hp2 (by simpa [Nat.factorial] using h)
 
-theorem conj_inj_of_center_bot {M : Type} [Group M] (hc : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgz : g ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun φ : MulAut M => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc h * g = (g * h * g⁻¹) * g := by rw [this]
-      _ = g * h := by group
-  rw [hc, Subgroup.mem_bot] at hgz
-  exact hgz
-
 theorem no_L27_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 7) {E : Subgroup (MulAut (CFSG.GorensteinWalter.PSL2 F))}
     (hE : CFSG.Open.IsElemAbelian p E) (h3 : p ^ 3 ≤ Nat.card E) : False := by
@@ -678,7 +626,7 @@ theorem no_L27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S F : Type} [Group S] [
     (hE : CFSG.Open.IsElemAbelian p E) (h3 : p ^ 3 ≤ Nat.card E) : False := by
   have hc : Nat.card (E.map (MulAut.congr e).toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.congr e).injective
-  exact no_L27_core hp hp2 hF (isElemAbelian_map _ hE) (hc ▸ h3)
+  exact no_L27_core hp hp2 hF (S9.l94t_isElemAbelian_map _ hE) (hc ▸ h3)
 
 theorem card_le_pRank {H : Type} [Group H] [Finite H] {p : ℕ} (hp : p.Prime) {A : Subgroup H}
     (hA : CFSG.Open.IsElemAbelian p A) (n : ℕ) (hn : Nat.card A = p ^ n) :
@@ -706,7 +654,7 @@ theorem no_L34 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S K : Type} [Group S] [
     False := by
   rcases eq_or_ne p 3 with rfl | hp3
   · have hr := CFSG.RankThree.PartTwo.KFacts.L34.pRank_three_mulAut_of_mulEquiv hK e
-    obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+    obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_card_eq
     have h3n : 3 ≤ n := (Nat.pow_le_pow_iff_right (by norm_num)).1 (hn ▸ h3)
     have := card_le_pRank Nat.prime_three hE n hn
     omega
@@ -751,9 +699,9 @@ theorem not_even_U33 (hGA : CFSG.Open.GriessAllModelsStatement) {Q : Type} [Grou
     (hQ : CFSG.Open.IsQuasisimple Q) (hev : Even (Nat.card (Subgroup.center Q)))
     {q : PrimePower} (hv : (LieTypeIndex.twistedA 2 q).Valid) (hq3 : q.card = 3)
     (e : Q ⧸ Subgroup.center Q ≃* ValidLieTypeIndex.Group ⟨.twistedA 2 q, hv⟩) : False := by
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_three (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_three (s := 1) (by norm_num)
     (hq3.trans (by norm_num))
-  have hm := lieModel_twistedA' 2 q hv e
+  have hm := lieModel_twistedA_pp 2 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hQ hm (a := 1) (b := 1) (c := 1) (d := 1)
     (by decide) (by decide) (by norm_num)
@@ -807,7 +755,7 @@ theorem no_G24_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact hE.2 (MulAut.conj a) ha
   have hdvd : Nat.card P ∣ 251596800 := hcardG ▸ Subgroup.card_subgroup_dvd_card P
   rcases eq_or_ne p 3 with rfl | hp3
-  · obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hPel).exists_card_eq
+  · obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hPel).exists_card_eq
     have hn3 : n = 3 := by
       have hle : 3 ^ 3 ≤ 3 ^ n := by rw [← hn, hPcard]; exact h3
       have h3n : 3 ≤ n := (Nat.pow_le_pow_iff_right (by norm_num)).1 hle
@@ -827,7 +775,7 @@ theorem no_G24 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [Fi
     False := by
   have hc : Nat.card (E.map (MulAut.congr e).toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.congr e).injective
-  exact no_G24_core hp hp2 (isElemAbelian_map _ hE) (hc ▸ h3)
+  exact no_G24_core hp hp2 (S9.l94t_isElemAbelian_map _ hE) (hc ▸ h3)
 
 theorem no_Sz8 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [Finite S]
     (h : CFSG.Blueprint.SuzukiModel S 2 3) {E : Subgroup (MulAut S)}
@@ -865,7 +813,7 @@ theorem no_seven {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [
         hE h3
     · exact absurd h0 (by norm_num)
   ·
-    have hq := primePower_eq_of_card_eq Nat.prime_two (s := 2) (by norm_num)
+    have hq := primePower_eq_of_card_pow Nat.prime_two (s := 2) (by norm_num)
       (hc.trans (by norm_num))
     have hKq : Nat.card (GaloisField 2 2) = q.card := by
       rw [hc, GaloisField.card 2 2 (by norm_num)]; norm_num
@@ -878,7 +826,7 @@ theorem no_seven {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Group S] [
     exact no_G24 hp hp2 ((f.trans b.symm).trans eA) hE h3
   ·
     subst hm
-    exact no_Sz8 hp hp2 (CFSG.SectionRank.suzukiModel_of_mulEquiv f
+    exact no_Sz8 hp hp2 (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv f
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index 1 hv)) hE h3
   ·
     have hl := CFSG.Models.lieModel_A 1 q hv f

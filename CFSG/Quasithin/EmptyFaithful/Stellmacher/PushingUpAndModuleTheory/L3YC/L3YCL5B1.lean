@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCHeis
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -139,12 +140,10 @@ theorem generate_V1 {B : Type} [Group B] (θ : B →* SpecialLinearGroup (Fin 5)
      0, 0, 0, 0, 1;
      0, 0, 0, 1, 1]
 
-theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
-
 theorem omega0_cube : omega0 * omega0 * omega0 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [omega0, Matrix.mul_apply, Fin.sum_univ_five, zmod2_one_add_one]
+    simp [omega0, Matrix.mul_apply, Fin.sum_univ_five, one_add_one_zmod_two]
 
 @[expose] def Dm : Matrix (Fin 2) (Fin 2) (ZMod 2) := !![0, 1; 1, 1]
 @[expose] def Dm2 : Matrix (Fin 2) (Fin 2) (ZMod 2) := !![1, 1; 1, 0]
@@ -172,14 +171,14 @@ theorem omega_conj (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (X : Matrix (Fin 3) (Fi
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [omega0, m1, Dm2, Matrix.mul_apply, Fin.sum_univ_five, Fin.sum_univ_two,
-      zmod2_one_add_one]
+      one_add_one_zmod_two]
 
 theorem omega_conj' (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (X : Matrix (Fin 3) (Fin 2) (ZMod 2)) :
     (omega0 * omega0) * m1 A X * omega0 = m1 A (X * Dm) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [omega0, m1, Dm, Matrix.mul_apply, Fin.sum_univ_five, Fin.sum_univ_two,
-      zmod2_one_add_one]
+      one_add_one_zmod_two]
 
 section Config
 
@@ -230,7 +229,7 @@ theorem mem_theta_iff (hαs : Function.Surjective α)
         rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel]; rfl
       have hYY : Y + Y = 0 := by
         ext i j
-        simp [Heis.zmod2_add_self]
+        simp [zmod2_add_self]
       rw [← Matrix.mul_assoc, this, Matrix.one_mul, add_assoc, hYY, add_zero]
 
 theorem m1_transvection_block (k j : Fin 3) (hkj : k ≠ j) :

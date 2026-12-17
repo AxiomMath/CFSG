@@ -6,6 +6,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCFOddInnerFieldLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenE7E8Noninner
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenE6Noninner
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE6Six
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE7Four
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE8Twelve
 
 public section
 

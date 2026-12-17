@@ -1,10 +1,10 @@
 
 module
+public import CFSG.Sporadic.SuzOddCore.CertChainCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.CertChainCheckInputs
+public import CFSG.Sporadic.SuzOddCore.GraphArraysCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.GraphArraysCheckInputs
 
-public import CFSG.Sporadic.SuzOddCore.GraphArraysCheck
-public import CFSG.Sporadic.SuzOddCore.CertChainCheckBase
-public meta import CFSG.Sporadic.SuzOddCore.GraphArraysCheck
-public meta import CFSG.Sporadic.SuzOddCore.CertChainCheckBase
 
 public section
 

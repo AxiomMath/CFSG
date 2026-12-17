@@ -1,15 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTypesPerm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
 
 open Subgroup
-
-private theorem odd_three : Odd 3 :=
-  ⟨1, rfl⟩
 
 namespace IsTwoANine
 
@@ -75,21 +74,21 @@ theorem card_centralizer_of_cycleType_eq_three {x : J} (hx3 : x ^ 3 = 1)
     Nat.card (centralizer ({x} : Set J)) = 2160 := by
   have hx1 : x ≠ 1 := fun h => ne_one_of_cycleType_eq hx (by decide) (by rw [h, map_one])
   obtain ⟨u, hu⟩ := hJ.exists_conj_of_isConj e hx3 hx1 Janko.orderOf_sbar₁ (Janko.isConj_sbar₁ hx)
-  rw [← Janko.card_centralizer_conj u x, hu, hJ.card_centralizer_liftOdd_sbar₁ e]
+  rw [← natCard_centralizer_conj u x, hu, hJ.card_centralizer_liftOdd_sbar₁ e]
 
 theorem card_centralizer_of_cycleType_eq_three_three {x : J} (hx3 : x ^ 3 = 1)
     (hx : ((proj e x : alternatingGroup (Fin 9)) : Equiv.Perm (Fin 9)).cycleType = {3, 3}) :
     Nat.card (centralizer ({x} : Set J)) = 108 := by
   have hx1 : x ≠ 1 := fun h => ne_one_of_cycleType_eq hx (by decide) (by rw [h, map_one])
   obtain ⟨u, hu⟩ := hJ.exists_conj_of_isConj e hx3 hx1 Janko.orderOf_sbar₂ (Janko.isConj_sbar₂ hx)
-  rw [← Janko.card_centralizer_conj u x, hu, hJ.card_centralizer_liftOdd_sbar₂ e]
+  rw [← natCard_centralizer_conj u x, hu, hJ.card_centralizer_liftOdd_sbar₂ e]
 
 theorem card_centralizer_of_cycleType_eq_three_three_three {x : J} (hx3 : x ^ 3 = 1)
     (hx : ((proj e x : alternatingGroup (Fin 9)) : Equiv.Perm (Fin 9)).cycleType = {3, 3, 3}) :
     Nat.card (centralizer ({x} : Set J)) = 162 := by
   have hx1 : x ≠ 1 := fun h => ne_one_of_cycleType_eq hx (by decide) (by rw [h, map_one])
   obtain ⟨u, hu⟩ := hJ.exists_conj_of_isConj e hx3 hx1 Janko.orderOf_sbar₃ (Janko.isConj_sbar₃ hx)
-  rw [← Janko.card_centralizer_conj u x, hu, hJ.card_centralizer_liftOdd_sbar₃ e]
+  rw [← natCard_centralizer_conj u x, hu, hJ.card_centralizer_liftOdd_sbar₃ e]
 
 private theorem exists_invert_of {g b : alternatingGroup (Fin 9)} (hg : orderOf g = 3)
     (hb : (b : Equiv.Perm (Fin 9)).cycleType = {2, 2, 2, 2}) (hbg : b * g * b⁻¹ = g⁻¹) :

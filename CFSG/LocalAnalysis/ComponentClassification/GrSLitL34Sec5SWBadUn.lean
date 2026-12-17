@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryCentralizer
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,7 +15,7 @@ theorem exists_sq_ne_one_of_unitary {G : Type} [Group G] [Finite G] {J S : Subgr
     {b : G} (hbS : b ∈ S) (hU : IsL34Unitary J b) (hZc : IsCyclic ↥(S ⊓ zStarIn J)) :
     ∃ y ∈ S ⊓ J, y * b = b * y ∧ y * y ≠ 1 ∧ y * y * (y * y) = 1 := by
   have hbN : b ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    UnbalancedLayer.normalizer_inf_mem (le_normalizer hbS) hU.1
+    mem_normalizer_inf_of_mem (le_normalizer hbS) hU.1
   obtain ⟨-, -, -, hQ8, hcyc, -, -, -⟩ :=
     L34Facts.l34UnitaryCentralizerFact G J (S ⊓ J) b hJ hL hU hP hbN
   have hzJ : zStarIn J ≤ J := map_subtype_le _

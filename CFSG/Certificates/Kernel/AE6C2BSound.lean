@@ -18,8 +18,6 @@ theorem strictLLA_eq {β : Sort _} (L : List (List Nat)) (k : List (List Nat) �
     change strictLA l (fun l' => strictLLA t fun r => k (l' :: r)) = k (l :: t)
     rw [strictLA_eq, ih]
 
-theorem strictB_eqC (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem tblAux_spec {p s M T B : Nat} : ∀ (L : List Nat) (i : Nat), tblAux p s M T B L i = true →
     ∀ k (hk : k < L.length), lane9 T (keyM p M L[k]) = i + k ∧
       laneM s M B (i + k) = Nat.mod L[k] M
@@ -38,7 +36,7 @@ theorem tblAux_spec {p s M T B : Nat} : ∀ (L : List Nat) (i : Nat), tblAux p s
       exact (Bool.false_ne_true h).elim
     rw [h1, h2] at h
     change strictB (Nat.succ i) (tblAux p s M T B L) = true at h
-    rw [strictB_eqC] at h
+    rw [C690.gcSB] at h
     cases k with
     | zero =>
       rw [Nat.add_zero]
@@ -99,12 +97,6 @@ theorem qsAllK_eq {mem : Nat → Bool} {PL G : List Nat} (h : ∀ y, mem y = mem
   unfold qsAllK qsAllN qsN
   simp only [strictNA_eq, h]
 
-theorem rec_true {b x : Bool} (h : Bool.rec (motive := fun _ => Bool) false x b = true) :
-    b = true ∧ x = true := by
-  cases b
-  · exact (Bool.false_ne_true h).elim
-  · exact ⟨rfl, h⟩
-
 theorem lsN_share {P Q3 L3 : List Nat} {Qs : List (List Nat)} (hQ : Qs = [P, P, P, Q3, P, P, P, P]) :
     lsN Qs L3 = [L3.filter (commAllN P), L3.filter (commAllN P), L3.filter (commAllN P),
       L3.filter (commAllN Q3), L3.filter (commAllN P), L3.filter (commAllN P),
@@ -116,8 +108,8 @@ theorem basicF_sound {G P L3I B : List Nat} {CZ : List (List Nat)} (h : basicF G
     (c2BasicN G P (qsAllN P G) (lsRec P L3I) &&
       lsN (qsAllN P G) (l3N ((qsAllN P G).getD 3 []) B CZ) == lsRec P L3I) = true := by
   unfold basicF at h
-  simp only [strictLA_eq, strictLLA_eq, strictB_eqC] at h
-  obtain ⟨ht, hx⟩ := rec_true h
+  simp only [strictLA_eq, strictLLA_eq, C690.gcSB] at h
+  obtain ⟨ht, hx⟩ := SporSch.Pf.band_t h
   have hm : ∀ y, memK keyP 3240 M5 (buildT keyP M5 P) (buildB 3240 M5 P) P.length y = memN P y :=
     fun y => (memK_eq ht y).trans (memN_eq P y).symm
   rw [qsAllK_eq (mem := memK keyP 3240 M5 (buildT keyP M5 P) (buildB 3240 M5 P) P.length) hm]

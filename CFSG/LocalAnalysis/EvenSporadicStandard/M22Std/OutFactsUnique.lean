@@ -66,10 +66,6 @@ theorem length_classTabs (β : MulAut (Carrier .M22)) :
   obtain ⟨α, -, hα⟩ := (mem_classTabs_iff β l).1 hl
   exact ⟨_, hα⟩
 
-theorem conj_injective_m22 :
-    Function.Injective (MulAut.conj : Carrier .M22 → MulAut (Carrier .M22)) :=
-  fun y z h => tab_injective (by rw [← autTab_conj, ← autTab_conj, h])
-
 theorem card_innerImage {F : Subgroup (Carrier .M22)} (hF : Nat.card F = 16) :
     Nat.card (innerImage (Carrier .M22) F) = 16 := by
   rw [innerImage, Subgroup.card_map_of_injective conj_injective_m22, hF]
@@ -96,14 +92,11 @@ theorem closure_class_eq {G : Type*} [Group G] [Finite G] (E : Subgroup G) (hE :
     interval_cases n <;> omega
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [h16, hE])
 
-theorem uniqRepOK_spec : uniqRepOK s0Tabs f1Tabs s0Reps = true :=
-  Certificates.certificate24802
-
 theorem exists_rep {E : Subgroup (MulAut (Carrier .M22))} (hES : E ≤ s0)
     (hEn : ∀ α ∈ s0, ∀ β ∈ E, α * β * α⁻¹ ∈ E) (hEsq : ∀ α ∈ E, α * α = 1)
     {a1 : MulAut (Carrier .M22)} (ha1E : a1 ∈ E) (ha11 : a1 ≠ 1) :
     ∃ a0 ∈ E, a0 ≠ 1 ∧ autConjClass s0 a0 = autConjClass s0 a1 ∧ autTab a0 ∈ s0Reps := by
-  have hchk := uniqRepOK_spec
+  have hchk := CertificateChecks.Batch24802.uniqRepOK_0
   simp only [uniqRepOK, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
     decide_eq_true_eq] at hchk
   obtain ⟨⟨hRT, hcov⟩, -⟩ := hchk
@@ -154,7 +147,7 @@ theorem s0_unique {F : Subgroup (Carrier .M22)}
   have hcls : ((classTabs s0Tabs (autTab a0)).length == 8) = true := by
     rw [length_classTabs, ha08]
     rfl
-  have hchk := uniqRepOK_spec
+  have hchk := CertificateChecks.Batch24802.uniqRepOK_0
   simp only [uniqRepOK, Bool.and_eq_true, List.all_eq_true] at hchk
   have h1 := hchk.2 _ haR
   unfold uniqAt at h1

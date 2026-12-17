@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P71FrA
 public import CFSG.GH74.GLS.Stage4.T2P71Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -48,7 +51,7 @@ theorem A_two_sub (h : T6Ctx N u p) (h' : T6Ctx N.swap u p) {P E : Subgroup G} (
   obtain ⟨n, hnE, hnT, hnN⟩ := t6_exists_normalizer_elt hE2 hTE (Ne.symm hne)
   have hnz : n * N.z * n⁻¹ = N.z := by
     have hmem := hnN N.z (Subgroup.mem_zpowers _)
-    rcases t2C_zpowers_cases hz2 hmem with h1 | h1
+    rcases zpowers_cases hz2 hmem with h1 | h1
     · exfalso
       have : N.z = n⁻¹ * (n * N.z * n⁻¹) * n := by group
       rw [h1] at this
@@ -104,7 +107,7 @@ theorem exists_conj_involution [Finite G] {A : Subgroup G} {z z' : G} (hz : z �
     rw [← hkz]
     exact ⟨z', Subgroup.mem_zpowers _, by simp [MulAut.conj_apply]⟩
   have hz2 : z * z = 1 := by rw [← pow_two]; exact hzo ▸ pow_orderOf_eq_one z
-  rcases t2C_zpowers_cases hz2 hmem with h1 | h1
+  rcases zpowers_cases hz2 hmem with h1 | h1
   · exfalso
     have : z' = k⁻¹ * (k * z' * k⁻¹) * k := by group
     rw [h1] at this

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOne
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessNorm
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessSim
 public import CFSG.RankThree.SteinbergR3ECAOddD4Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,7 +37,7 @@ theorem d4_mem_matrixProjectiveImage (G : Type) [Group G] {ℓ f : ℕ}
   intro αP u v hu hv huv hind ĝ hgl hαPfix
   have hconjeq : αP * MulAut.conj (matrixProjectiveProjection Q ĝ) * αP⁻¹ =
       MulAut.conj (matrixProjectiveProjection Q ĝ) := by
-    rw [mulAut_conj_conj, hαPfix]
+    rw [Fischer.mul_conj_mul_inv, hαPfix]
   have hchar : ringChar K = ℓ := (coordinate_model_witness_plus h K hK e).1
   by_cases h2 : (2 : K) = 0
   ·
@@ -81,7 +84,7 @@ theorem d4_mem_matrixProjectiveImage (G : Type) [Group G] {ℓ f : ℕ}
         (Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1))
         (reindexVectorEquiv (plusIndexEquiv 4)
           (Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1)) = 0 := by
-      rw [CFSG.RankThree.EvenD4Centralizer.polar_map_isometry
+      rw [polar_iso
         (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr, polar_single_add_single]
       simp
     obtain ⟨k, hkO, hku, hkv⟩ := exists_isometry_pair h2 Q hu hv huv hQu₀ hQv₀ huv₀

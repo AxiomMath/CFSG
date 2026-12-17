@@ -6,6 +6,7 @@ import CFSG.Quasithin.Vol2.Ch4Sec3L4314Row
 import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
 import CFSG.Quasithin.Background.GoldschmidtS146RArith
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -52,31 +53,10 @@ section Orders
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-theorem exists_card_of_isExt {X : Type} [Group X] {PV PY : ∀ (V : Type) [Group V], Prop}
-    (h : IsExt X PV PY) : ∃ (V : Subgroup X) (_ : V.Normal), PV ↥V ∧ PY (X ⧸ V) ∧
-      Nat.card X = Nat.card (X ⧸ V) * Nat.card ↥V := by
-  obtain ⟨V, hV, hPV, hPY⟩ := h
-  exact ⟨V, hV, hPV, hPY, V.card_eq_card_quotient_mul_card_subgroup⟩
-
 omit [Finite Q] in
 theorem card_eq_modO2_mul (B : Subgroup Q) :
     Nat.card ↥B = Nat.card (ModO2 B) * Nat.card ↥(CFSG.pCore 2 ↥B) :=
   (CFSG.pCore 2 ↥B).card_eq_card_quotient_mul_card_subgroup
-
-theorem pCore_two_eq_bot_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.pCore 2 X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 X)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hp : IsPGroup 2 X := by
-      have h2 := (CFSG.pCore_isPGroup (p := 2) (G := X))
-      rw [h] at h2
-      exact h2.of_equiv Subgroup.topEquiv
-    have hnil : Group.IsNilpotent X := hp.isNilpotent
-    have hsolv : Group.IsSolvable X := inferInstance
-    exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
 
 theorem pCore_two_eq_bot_of_mem_cComp {Y : Type} [Group Y] (hY : SQTKHypCat Y)
     {L : Subgroup Y} (hL : L ∈ cComp (⊤ : Subgroup Y)) : CFSG.pCore 2 ↥L = ⊥ :=
@@ -103,7 +83,7 @@ theorem card_of_a312Nonquasi {B L : Subgroup Q} (hBL : B ≤ L) (h : A312Nonquas
     have h3 : Nat.card OL = Nat.card (CFSG.oddCore ↥L) :=
       Subgroup.card_map_of_injective L.subtype_injective
     rw [h1]
-    exact (h3 ▸ A312.odd_card_oddCore ↥L).of_dvd_nat h2
+    exact (h3 ▸ ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L).of_dvd_nat h2
   have : (OL.subgroupOf (B ⊔ OL)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBO
   have hφ : Nat.card (↥B ⧸ V) = (OL.subgroupOf (B ⊔ OL)).index :=
     Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B OL hBO).toEquiv
@@ -154,7 +134,7 @@ theorem not_a312Case_of_code22 (hM : A314ModelFacts) (hmod : Nat.card (ModO2 B) 
     norm_num
   have hnotS : IsSimpleGroup ↥B → (∃ a b : ↥B, a * b ≠ b * a) → False := by
     intro _ hnc
-    have h1 := pCore_two_eq_bot_of_simple hnc
+    have h1 := CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnc
     rw [h1, Subgroup.card_bot] at hO
     norm_num at hO
   unfold A312Case at hcase
@@ -205,7 +185,7 @@ theorem not_a312Case_of_code22 (hM : A314ModelFacts) (hmod : Nat.card (ModO2 B) 
   ·
     obtain ⟨p, hp, hp3, hext, -⟩ := h
     obtain ⟨V, _, hV, hYq, hc⟩ := exists_card_of_isExt hext
-    rw [card_of_isElemAbelianOfRank hV, A313.IsSL2.card_eq hp hYq, hcard] at hc
+    rw [He16.card_isElemAbelianOfRank hV, A313.IsSL2.card_eq hp hYq, hcard] at hc
     have hp5 : 5 ≤ p := by
       rcases (by omega : p = 4 ∨ 5 ≤ p) with rfl | h5
       · norm_num at hp
@@ -308,7 +288,7 @@ theorem not_a312Case_of_code22 (hM : A314ModelFacts) (hmod : Nat.card (ModO2 B) 
       have h2 : 2 ^ 2 * 15 * 2 ^ k = 2 ^ (k + 2) * 15 := by ring
       have h3 : (11520 : ℕ) = 2 ^ 8 * 45 := by norm_num
       rw [h2, h3] at hc
-      have := Ch4.L4314Row.eq_of_two_pow_mul_eq (by decide) (by decide) hc.symm
+      have := eq_of_two_pow_mul (by decide) (by decide) hc.symm
       omega
     · obtain ⟨V, _, hV, hYq, hc⟩ := exists_card_of_isExt h1
       rw [Ch4.L4314Row.card_isZ4Cubed hV, Ch4.L4314Row.card_L32 hYq] at hc

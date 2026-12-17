@@ -15,18 +15,6 @@ section Quotient
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_classicalOddCore_of_sq {Y : Type} [Group Y] [Finite Y] {u : Y}
-    (hu : u ∈ classicalInvolutionOddCore Y) (h : u * u = 1) : u = 1 := by
-  have hodd := CFSG.ComponentClassification.OddCore.odd_card Y
-  have h2 : orderOf (⟨u, hu⟩ : classicalInvolutionOddCore Y) ∣ 2 := by
-    refine orderOf_dvd_of_pow_eq_one ?_
-    apply Subtype.ext
-    simpa [pow_two] using h
-  have h3 := orderOf_dvd_natCard (⟨u, hu⟩ : classicalInvolutionOddCore Y)
-  have h4 := Nat.eq_one_of_dvd_coprimes (Nat.coprime_two_left.mpr hodd) h2 h3
-  have h5 : (⟨u, hu⟩ : classicalInvolutionOddCore Y) = 1 := orderOf_eq_one_iff.mp h4
-  exact congrArg Subtype.val h5
-
 theorem isUniqueInvolution_locImg {Ω : Set (Subgroup G)} (hex : ExactMembers Ω) {x : G}
     {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {x}) {w : G} (hw : IsUniqueInvolution L w) :
     IsUniqueInvolution (locImg Ω x L) (locMk Ω x ⟨w, le_centralizingLayer hL hw.mem⟩) := by

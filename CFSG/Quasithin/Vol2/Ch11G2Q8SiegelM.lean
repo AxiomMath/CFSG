@@ -22,7 +22,7 @@ theorem g2Act_tL (s a b c d e f : F) :
   rcases k with k | k <;> fin_cases k <;> simp [q6]
 
 theorem tL_mul (s t : F) : tL s * tL t = tL (s + t) := by
-  apply cayley_ext
+  apply cayley_ext_Q
   intro w
   rw [q6_eta w, g2Act_mul_apply, g2Act_tL, g2Act_tL, g2Act_tL]
   refine q6_congr ?_ rfl rfl rfl rfl ?_ <;> ring
@@ -30,7 +30,7 @@ theorem tL_mul (s t : F) : tL s * tL t = tL (s + t) := by
 theorem g2T_torHom2_comm_tL (a : Fˣ) (s : F) :
     g2T (torHom2 F a) * tL s = tL s * g2T (torHom2 F a) := by
   have ha : (a : F) ≠ 0 := a.ne_zero
-  apply cayley_ext
+  apply cayley_ext_Q
   intro w
   rw [q6_eta w, g2Act_mul_apply, g2Act_mul_apply, g2Act_tL, g2Act_g2T_q6, g2Act_g2T_q6,
     g2Act_tL, torHom2_apply]
@@ -153,15 +153,15 @@ theorem eq_tL_of_shape {y : ↥(cayleyGroup F)} (hC : ∀ w, InC w → g2Act y w
   have hβ0 : β = 0 := by linear_combination k7 + δ * hr2
   have hγ0 : γ = 0 := by linear_combination l2 + α * hr4
   have hαδ : α = δ := by linear_combination k2 + γ * hr2 - δ * h2
-  refine ⟨α, cayley_ext fun w => ?_⟩
+  refine ⟨α, cayley_ext_Q fun w => ?_⟩
   have hw : w = (q6 (w (.inl 0)) (w (.inl 1)) 0 0 (w (.inr 1)) (w (.inr 2)) +
       w (.inl 2) • q6 0 0 1 0 0 0) + w (.inr 0) • q6 0 0 0 1 0 0 := by
     conv_lhs => rw [q6_eta w]
-    rw [smul_q6, smul_q6]
+    rw [JonesParshall.q6_smul, JonesParshall.q6_smul]
     funext j
     rcases j with j | j <;> fin_cases j <;> simp [q6]
   have hwC : InC (q6 (w (.inl 0)) (w (.inl 1)) 0 0 (w (.inr 1)) (w (.inr 2))) := ⟨rfl, rfl⟩
-  rw [hw, map_add, map_add, map_add, map_add, g2Act_smul, g2Act_smul, g2Act_smul, g2Act_smul,
+  rw [hw, map_add, map_add, map_add, map_add, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul,
     hC _ hwC, g2Act_tL_of_inC _ hwC, hu2, hv0, hβ0, hγ0, ← hαδ, g2Act_tL, g2Act_tL]
   funext j
   rcases j with j | j <;> fin_cases j <;> simp [q6]
@@ -179,5 +179,82 @@ theorem conj_tL_mem {γ : ↥(cayleyGroup F)} (hγ : γ ∈ stabQ (stdF F 2)) (s
       rw [map_sub, g2Act_mul_apply, g2Act_mul_apply, g2Act_apply_inv]
     rw [e]
     exact (mem_stabQ.mp hγ _).mp (g2Act_tL_sub_mem s _)
+
+end CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+end
+
+namespace CFSG.Quasithin.B42G2F
+open CFSG.Open
+open CFSG.Quasithin.Explicit
+open CFSG.Quasithin.JonesParshall
+variable {K : Type} [Field K] [Fintype K] [CharP K 2]
+
+omit [Fintype K] in
+public theorem tL_one_ne_one : (CFSG.Quasithin.Vol2.Ch11.G2Q8.tL (1 : K)) ≠ 1 := by
+  intro h
+  have h1 := congrArg (fun g => g2Act g (q6 0 0 1 0 0 0)) h
+  simp only [CFSG.Quasithin.Vol2.Ch11.G2Q8.g2Act_tL, map_one, AddMonoid.End.coe_one, id_eq,
+    mul_one, mul_zero, add_zero, zero_add] at h1
+  have := (q6_inj h1).1
+  exact one_ne_zero this
+
+end CFSG.Quasithin.B42G2F
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB.BK4
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.Explicit
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem g2Act_tL_sub (s : F) (w : Ix3 → F) :
+    g2Act (G2Q8.tL s) w - w = q6 (s * w (.inl 2)) 0 0 0 0 (s * w (.inr 0)) := by
+  conv_lhs => rw [q6_eta w, G2Q8.g2Act_tL]
+  funext k
+  rcases k with k | k <;> fin_cases k <;> simp [q6]
+
+end CFSG.Quasithin.Vol2.Ch11.SecB.BK4
+
+namespace CFSG.Quasithin.Vol2.Ch11.G2Q8
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Quasithin.JonesParshall
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem tL_zero : tL (0 : K) = 1 :=
+  cayley_eq_one fun w => by
+    rw [q6_eta w, g2Act_tL]
+    simp
+
+end CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB.K5
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.Explicit
+open CFSG.Quasithin.Vol2.Ch11.G2Q8
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem polarQ_maps {S : Submodule K (Ix3 → K)} {g : ↥(cayleyGroup K)} (hg : g ∈ stabQ S)
+    {x : Ix3 → K} (hx : ∀ y ∈ S, polarQ x y = 0) : ∀ y ∈ S, polarQ (g2Act g x) y = 0 := by
+  intro y hy
+  have h1 : g2Act g⁻¹ y ∈ S := by
+    rw [mem_stabQ.mp hg, g2Act_apply_inv]
+    exact hy
+  rw [← g2Act_apply_inv g y, polarQ_g2Act]
+  exact hx _ h1
+
+end CFSG.Quasithin.Vol2.Ch11.SecB.K5
+
+namespace CFSG.Quasithin.Vol2.Ch11.G2Q8
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem tL_mul_self (s : K) : tL s * tL s = 1 := by
+  rw [tL_mul, CharTwo.add_self_eq_zero, tL_zero]
 
 end CFSG.Quasithin.Vol2.Ch11.G2Q8

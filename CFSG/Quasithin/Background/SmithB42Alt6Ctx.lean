@@ -174,7 +174,7 @@ theorem card_le_index_pow [Finite S] (C : Ctx G L) (hirr : XMod.IsIrrSec ↥L (�
     exact hvL
   have h1 := Subgroup.index_iInf_le K
   rw [hK, Subgroup.index_bot] at h1
-  have h2 : ∀ i, (K i).index = (fixV B).index := fun i => B42A57.index_fixV_conj B _
+  have h2 : ∀ i, (K i).index = (fixV B).index := fun i => B45Exc.HSRu.index_fixV_map_conj B _
   simp only [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1
   exact h1
 

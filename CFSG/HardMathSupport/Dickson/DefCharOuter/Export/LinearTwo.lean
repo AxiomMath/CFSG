@@ -56,15 +56,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -84,7 +81,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -111,10 +107,13 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+public import Certificates.Certificate7014
 
 public section
 
@@ -126,7 +125,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCLinearSubfield
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.ComponentClassification
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv)
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo CFSG.GorensteinWalter
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (psl2Equiv congr_pglAction_mk
   congr_psl2FieldAut)
@@ -323,24 +321,17 @@ theorem isChevSimple_projectiveSL_two {p f : ℕ} (hp : p.Prime)
     exact Or.inl ⟨TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩,
       TauCeti.LieTypeIndex.characteristic_A 1 q, ⟨e⟩⟩
 
-theorem exists_finset_card_four {F : Type*} [Finite F] (h : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, ← Finset.card_univ] at h
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq h
-  exact ⟨t, ht⟩
-
 theorem simple_nonabelian_projectiveSL_two {F : Type} [Field F] [Finite F]
     (h : 4 ≤ Nat.card F) :
     IsSimpleGroup (projectiveSL 2 F) ∧ ∃ a b : projectiveSL 2 F, a * b ≠ b * a := by
-  have hcond : 3 ≤ 2 ∨ ∃ s : Finset F, s.card = 4 := Or.inr (exists_finset_card_four h)
+  have hcond : 3 ≤ 2 ∨ ∃ s : Finset F, s.card = 4 := Or.inr (exists_finset_card_four_of_le h)
   obtain ⟨hnt, hsimp, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2)
     le_rfl hcond
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := F) (n := 2) le_rfl hcond
   let e := LinearCover.projectiveSpecialLinearEquivProjectiveSL 2 F
   have := hnt
   refine ⟨e.symm.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isPerfect hperf
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hperf
   exact ⟨e a, e b, fun h => hab (by simpa using congrArg e.symm h)⟩
 
 theorem outerCentData_fieldAut_two {p f : ℕ} (hp : p.Prime)
@@ -426,7 +417,7 @@ theorem outerCentData_fieldAut_two {p f : ℕ} (hp : p.Prime)
       exact dvd_pow_self p (by omega)
     have hchev : IsChevSimple p ↥(fixSubgroup (fieldAut 2 K τ)) := by
       rw [hC]
-      exact isChevSimple_of_mulEquiv (MonoidHom.ofInjective hinj)
+      exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (MonoidHom.ofInjective hinj)
         (isChevSimple_projectiveSL_two hp hp2 hf' hkcard h3)
     have hK4 : 4 ≤ Nat.card K := by
       rw [hK]
@@ -478,7 +469,7 @@ theorem exists_conj_fieldAut_of_outer_two {p f : ℕ} (hp : p.Prime) (hf : 1 ≤
       exact Matrix.ProjGenLinGroup.mk_eq_one.1 (pglAction_injective K h1)
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hAp
     obtain ⟨c, hc⟩ := hAp
-    obtain ⟨g', hg'⟩ := conjAut_eq_conj_proj_of_pow_eq_scalar' hc.symm
+    obtain ⟨g', hg'⟩ := conjAut_eq_conj_proj_of_pow_eq_scalar hc.symm
     exact hout ⟨LinearFlag.proj 2 K g', hg'.symm.trans hβA.symm⟩
   · have hne : β₀ ≠ 1 := fun h => hD ⟨1, by rw [map_one, h]⟩
     obtain ⟨σ, hσ, g, hgσ⟩ := CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent
@@ -498,7 +489,7 @@ theorem outerCentData_projectiveSL_two {p f : ℕ} (hp : p.Prime)
   rintro ⟨a, ha⟩
   apply hout
   refine ⟨h a, ?_⟩
-  rw [← CFSG.HardMathSupport.Dickson.I271.mulAut_mul_conj_mul_inv, ha]
+  rw [← mul_conj_mul_inv, ha]
 
 theorem outerCentData_A_one (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) {S : Type} [Group S] [Finite S]

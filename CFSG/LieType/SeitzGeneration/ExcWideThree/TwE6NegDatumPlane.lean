@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate214102
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Cont
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcWideThree
 
 open CFSG.Blueprint.Chevalley CFSG.HardMathSupport.Timmesfeld.Steinberg
   CFSG.LieType.Steinberg.Adjoint
-
-theorem twA2Plane_exists
-    (x y z : Fin Tag.E6.rank → ZMod 3)
-    (hreg : ∀ α, IsRoot Tag.E6 α → triPairing x α = 0 → triPairing y α = 0 →
-      triPairing z α ≠ 0) :
-    ∃ β₁ β₂ : Fin Tag.E6.rank → ℤ, IsRoot Tag.E6 β₁ ∧ IsRoot Tag.E6 β₂ ∧
-      IsRoot Tag.E6 (β₁ + β₂) ∧ triPairing x (β₁ - β₂) = 0 ∧ triPairing y (β₁ - β₂) = 0 ∧
-      triPairing z (β₁ - β₂) = 0 ∧
-      ∃ δ : Fin Tag.E6.rank → ℤ, triPairing x δ = 0 ∧ triPairing y δ = 0 ∧
-        triPairing z δ = 0 ∧ ¬ (3 : ℤ) ∣ iform δ (β₁ + β₂) :=
-  Certificates.certificate214102 x y z hreg
 
 private theorem twNeg_three_mul_card_le {G : Type*} [Group G] {E H H' : Subgroup G}
     (hE : Nat.card E = 3 ^ 3) (hH'E : H' ≤ E) (hHH' : H < H') :
@@ -51,7 +41,7 @@ private theorem twNeg_step {G : Type*} [Group G] {E H : Subgroup G} (hE : Nat.ca
       _ = Nat.card E := hE.symm
       _ ≤ Nat.card ↥(H ⊔ Subgroup.closure {(1 : G)}) :=
         Subgroup.card_le_of_le (h.trans le_sup_left)
-  · obtain ⟨x, hxE, hxH⟩ := IsConcreteLE.not_le_iff_exists.1 h
+  · obtain ⟨x, hxE, hxH⟩ := not_le_iff_exists_mem_notMem.1 h
     refine ⟨x, hxE, (min_le_left _ _).trans (twNeg_three_mul_card_le hE ?_ ?_)⟩
     · exact sup_le hHE ((Subgroup.closure_le E).2 (Set.singleton_subset_iff.2 hxE))
     · refine lt_of_le_of_ne le_sup_left fun h' => hxH ?_
@@ -83,13 +73,6 @@ private theorem twNeg_exists_gen {G : Type*} [Group G] (E : Subgroup G)
   rw [← hEq]
   exact sup_le (sup_le (sup_le bot_le (hcl h1)) (hcl h2)) (hcl h3)
 
-private theorem twNeg_prod_zpow {M ι : Type*} [CommGroup M] (ξ : M) (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 private theorem twNeg_triPairing_three_smul {τ : Tag} (b : Fin τ.rank → ZMod 3)
     (v : Fin τ.rank → ℤ) : triPairing b ((3 : ℤ) • v) = 0 := by
   have h3 : ((3 : ℤ) : ZMod 3) = 0 := by decide
@@ -116,7 +99,7 @@ private theorem twNeg_rootChar_eq_one {τ : Tag} {L : Type} [Field L] {ω : Lˣ}
   have e : CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar
       (fun i => ω ^ k i) m = ω ^ (∑ i, (k i : ℤ) * m i) := by
     unfold CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar
-    rw [← twNeg_prod_zpow]
+    rw [← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     show (ω ^ k i) ^ m i = _
     rw [← zpow_natCast, ← zpow_mul]
@@ -245,7 +228,7 @@ theorem exists_a2Plane_of_regular (K : Type) [Field K]
         ∃ δ : Fin TwistTag.E6.tag.rank → ℤ, triPairing (fun i => (k₁ i : ZMod 3)) δ = 0 ∧
           triPairing (fun i => (k₂ i : ZMod 3)) δ = 0 ∧
           triPairing (fun i => (k₃ i : ZMod 3)) δ = 0 ∧ ¬ (3 : ℤ) ∣ iform δ (β₁ + β₂) :=
-    twA2Plane_exists (fun i => (k₁ i : ZMod 3)) (fun i => (k₂ i : ZMod 3))
+    Certificates.certificate214102 (fun i => (k₁ i : ZMod 3)) (fun i => (k₂ i : ZMod 3))
       (fun i => (k₃ i : ZMod 3)) (fun α hα h₁ h₂ h₃ => hreg α hα (hkill α h₁ h₂ h₃))
   have hrange : ∀ x : E₀, (twNegDiag K σ g0).comp E₀.subtype x ∈
       (rootDiagUnitHom TwistTag.E6.tag (AlgebraicClosure K)).range := by

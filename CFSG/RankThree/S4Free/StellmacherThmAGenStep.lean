@@ -62,7 +62,7 @@ theorem two_mul_rk_le_rkIdx_of_inv (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup (Mu
   rcases two_le_mRel_or_three_dvd hV ha2 hay hyodd haS hyS hnt with h4 | h3
   ·
     have hfix : fixV A = fixV (Subgroup.zpowers a) ⊓ fixV B := by
-      rw [← hAeq, FixVLat.fixV_sup_eq, inf_comm]
+      rw [← hAeq, fixV_sup_eq_inf, inf_comm]
     have hsplit := codimOn_eq_add hBA (⊤ : Subgroup V)
     rw [codimOn_top, codimOn_top, inf_top_eq] at hsplit
     have hrel : mRel (fixV A) (fixV B) = mRel (fixV (Subgroup.zpowers a)) (fixV B) := by
@@ -194,7 +194,7 @@ theorem two_mul_le_mRel_of_orderOf_two (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup
     intro w hw hyw
     have hwfix : w ∈ fixV Z := by
       rw [hZ]
-      exact mem_fixV_zpowers_iff.mpr hyw
+      exact Quasithin.mem_fixV_zpowers_iff_apply.mpr hyw
     have hmem : w ∈ Y' ⊓ fixV Z := ⟨hw, hwfix⟩
     rw [hfix] at hmem
     exact hmem
@@ -215,7 +215,7 @@ theorem two_mul_le_mRel_of_orderOf_two (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup
   have hle : 4 * n ≤ rk Y' := Nat.le_of_dvd hpos h4
   have hsplit := mRel_add_rk (fixV (Subgroup.zpowers a)) Y'
   have hmono : mRel (fixV (Subgroup.zpowers a)) Y' ≤ mRel (fixV (Subgroup.zpowers a)) W :=
-    mRel_le_of_le_right (isPGroup_subgroup hV W) hY'W
+    mRel_le_of_le_right (H47W.isPGroup_two_sub hV W) hY'W
   omega
 
 end CFSG.RankThree.S4Free.Stell

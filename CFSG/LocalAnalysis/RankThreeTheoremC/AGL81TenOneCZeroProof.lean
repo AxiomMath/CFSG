@@ -24,21 +24,16 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
 public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -115,7 +110,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJCompetitor
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenThreeAt
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
@@ -129,6 +123,10 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -186,13 +184,9 @@ theorem hasWGen_of_isSimpleGroup {Q : Type} [Group Q] [IsSimpleGroup Q]
 theorem hasWGen_perm_three : HasWGen (Equiv.Perm (Fin 3)) :=
   ⟨⊤, IsSubnormal.refl ⊤, Or.inr (Or.inl ⟨Subgroup.topEquiv⟩)⟩
 
-theorem isSubnormal_top_of_normal {Q : Type} [Group Q] {T : Subgroup Q} (hT : T.Normal) :
-    IsSubnormal T ⊤ :=
-  IsSubnormal.step le_top (hT.subgroupOf ⊤) (IsSubnormal.refl ⊤)
-
 theorem hasWGen_perm_of_five_le {n : ℕ} (hn : 5 ≤ n) : HasWGen (Equiv.Perm (Fin n)) := by
   have h5 : 5 ≤ Nat.card (Fin n) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn
-  have hs := isSubnormal_top_of_normal (alternatingGroup.normal (α := Fin n))
+  have hs := GLTheoremB.isSubnormal_of_normal (alternatingGroup.normal (α := Fin n))
   exact ⟨alternatingGroup (Fin n), hs, Or.inl ⟨le_top, hs,
     CFSG.ComponentClassification.CatalogueBAlternating.alternating_quasisimple h5⟩⟩
 
@@ -206,7 +200,7 @@ theorem hasWGen_perm_prod_of_five_le {r m : ℕ} (hm : 5 ≤ m) :
     obtain ⟨a, ha, rfl⟩ := hx
     refine ⟨g.2 * a * g.2⁻¹, (alternatingGroup.normal (α := Fin m)).conj_mem a ha g.2, ?_⟩
     ext <;> simp
-  have hs := isSubnormal_top_of_normal hTn
+  have hs := GLTheoremB.isSubnormal_of_normal hTn
   let e : ↥(alternatingGroup (Fin m)) ≃* ↥T :=
     (alternatingGroup (Fin m)).equivMapOfInjective _ (fun a b h => congrArg Prod.snd h)
   exact ⟨T, hs, Or.inl ⟨le_top, hs, CFSG.Open.IsQuasisimple.of_mulEquiv e.symm
@@ -253,7 +247,7 @@ theorem hasWGen_lie_typeB_two {k : ℕ} {d : TauCeti.ValidLieTypeIndex} {q : Tau
   obtain ⟨d, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, he⟩ := CFSG.HardMathSupport.Curtis.Coordinator.PLType.primePower_card_two hq
+  obtain ⟨hp, he⟩ := primePower_card_two hq
   have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even k q hv hp hk
     (MulEquiv.refl _)
   have hs := CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ _ _ _ hmod
@@ -398,7 +392,7 @@ theorem agl81TenOneCZero_of (h98 : AGL81NineEightFour G) (h85 : Asc81bEightFive)
   suffices hW : HasWGen (↥PN ⧸ CFSG.pCore 2 ↥PN) by
     rw [hPN, hNS] at hW
     exact cZero_nonempty_of_hasWGen hXM hW
-  have hQ : CFSG.pCore 2 (↥PN ⧸ CFSG.pCore 2 ↥PN) = ⊥ := pCore_quotient_pCore_eq_bot' 2
+  have hQ : CFSG.pCore 2 (↥PN ⧸ CFSG.pCore 2 ↥PN) = ⊥ := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hX : ¬ InClassXBlock L := (hT.nineThree_not_one hK h85 hD2 hL).1
   have hSy := hT.not_isSylowTwoOf_inf hK h85 hD2 hL
   have hLq : Open.IsQuasisimple ↥(barM M L) := hL.component.2.2

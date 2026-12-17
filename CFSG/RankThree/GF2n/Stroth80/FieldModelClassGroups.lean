@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +25,7 @@ theorem conj_mem_classGroup' {τ : G} (hV : τ ∈ Subgroup.normalizer (V : Set 
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     rcases hx with hx | hx
-    · exact V_le_classGroup ((mem_iff_conj_of_normalizer hV x).mp hx)
+    · exact V_le_classGroup ((conclC_conj_mem hV x).mp hx)
     · obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp hx
       refine le_classGroup_of_mem (conj_mem_classOf hV hQ hU) ?_
       exact mem_conjSubgroup.mpr
@@ -41,30 +43,11 @@ theorem classGroup_congr {γ γ' : G → K} (h : classOf V Q γ = classOf V Q γ
     classGroup V Q γ = classGroup V Q γ' := by
   simp only [classGroup, h]
 
-omit [Finite G] in
-theorem commute_of_closure' {S T : Set G} (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-  have h1 : ∀ x ∈ S, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-    intro x hx y hy
-    have hle : Subgroup.closure T ≤ Subgroup.centralizer ({x} : Set G) :=
-      (Subgroup.closure_le _).mpr fun t ht =>
-        Subgroup.mem_centralizer_iff.mpr fun z hz => by
-          rw [Set.mem_singleton_iff.mp hz]
-          exact h x hx t ht
-    exact Subgroup.mem_centralizer_iff.mp (hle hy) x rfl
-  intro x hx y hy
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer ({y} : Set G) :=
-    (Subgroup.closure_le _).mpr fun s hs =>
-      Subgroup.mem_centralizer_iff.mpr fun z hz => by
-        rw [Set.mem_singleton_iff.mp hz]
-        exact (h1 s hs y hy).symm
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) y rfl).symm
-
 theorem commute_classGroup (H : Hyp79 M V Q) {n : ℕ} {U₀ : Subgroup G}
     (D₀ : MulData V U₀ Q (GaloisField 2 n)) {γ' : G → GaloisField 2 n}
     (hne : classOf V Q γ' ≠ classOf V Q D₀.γ) :
     ∀ x ∈ classGroup V Q γ', ∀ y ∈ classGroup V Q D₀.γ, x * y = y * x := by
-  refine commute_of_closure' ?_
+  refine d4_closure_commute ?_
   rintro x (hx | hx) y (hy | hy)
   · exact H.V_central hx (H.V_le_Q hy)
   · obtain ⟨U, hU, hyU⟩ := Set.mem_iUnion₂.mp hy
@@ -275,7 +258,7 @@ theorem natData_transfer {g : G} {n : ℕ} (N : NatData V Q g n)
   have hc : ∀ v (hv : v ∈ V), c v = Multiplicative.toAdd (N.ψ ⟨v, hVW hv⟩) 0 := by
     intro v hv
     simp only [c, dite_eq_left (hVW hv)]
-  have hτV' : ∀ v ∈ V, τ * v * τ⁻¹ ∈ V := fun v hv => (mem_iff_conj_of_normalizer hτV v).mp hv
+  have hτV' : ∀ v ∈ V, τ * v * τ⁻¹ ∈ V := fun v hv => (conclC_conj_mem hτV v).mp hv
   have hcadd : ∀ x ∈ V, ∀ y ∈ V, c (x * y) = c x + c y := by
     intro x hx y hy
     rw [hc _ (V.mul_mem hx hy), hc x hx, hc y hy]

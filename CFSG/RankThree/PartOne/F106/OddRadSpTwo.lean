@@ -24,14 +24,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] {r : ℕ}
 
-theorem perfectResidual_le_ker_of_comm {G A : Type*} [Group G] [CommGroup A] (φ : G →* A) :
-    perfectResidual G ≤ φ.ker := by
-  refine (iInf_le _ 1).trans ?_
-  rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [MonoidHom.mem_ker, map_commutatorElement,
-    commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)]
-
 theorem four_le_natDegree_of_nontrivial {x : StatedSp r K}
     (blocks : SpPrimaryBlocks 2 1 5 x (proj r K x)) {h : primaryFactors (spEnd x)}
     (hh : (h : K[X]) ≠ X - 1) : 4 ≤ (h : K[X]).natDegree := by
@@ -98,7 +90,7 @@ theorem eq_one_of_mem_perfectResidual_radical_sp_two (hK : Nat.card K = 2) (hr1 
           (a : K[X]).natDegree * primaryMultiplicity (spEnd x) (a : K[X])) hne]
         exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
       have hmX : primaryMultiplicity (spEnd x) (X - 1) = 2 := by
-        rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], primaryMultiplicity_X_sub_C_eq]
+        rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], KCUnitaryScalar.primaryMultiplicity_X_sub_C]
         exact hd2
       have hnX : (X - 1 : K[X]).natDegree = 1 := natDegree_X_sub_C 1
       have := Nat.mul_le_mul h4 hlt
@@ -115,7 +107,7 @@ theorem eq_one_of_mem_perfectResidual_radical_sp_two (hK : Nat.card K = 2) (hr1 
             (spEnd_comm_iff.mp (Subgroup.mem_centralizer_singleton_iff.mp g.2)))
       let ψ : ↥(Subgroup.centralizer ({x} : Set (StatedSp r K))) →*
           (AdjoinRoot (h : K[X]))ˣ := (blockDetHom (spLin r K x) (h : K[X])).comp ψ0
-      have hker := perfectResidual_le_ker_of_comm ψ hg
+      have hker := PartTwo.Sec10.ks_perfectResidual_le_ker ψ hg
       have hdet : blockGLDet (spEnd x) (h : K[X])
           (blockRestrict (spLin r K x) (h : K[X]) (ψ0 g)) = 1 := hker
       have h1 : blockRestrict (spLin r K x) (h : K[X]) (ψ0 g) = 1 :=

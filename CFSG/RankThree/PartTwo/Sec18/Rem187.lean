@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item186a
 public import CFSG.RankThree.PartTwo.KFacts.KS18SL34
 import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -47,8 +49,8 @@ theorem eq_inSubgroup_perfectResidual_of_isSubnormal {X J : Subgroup G}
     (J.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 L)) with hJ₁
   have hJ₁sn : J₁.IsSubnormal := hsnL.map (QuotientGroup.mk'_surjective _)
   have hJp : Group.IsPerfect (J.subgroupOf L) :=
-    (Subgroup.isPerfect_iff).mpr (commutator_subgroupOf_eq hJL hJ)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq hJ₁sn with
+    (Subgroup.isPerfect_iff).mpr (perfect_subgroupOf hJL hJ)
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hJ₁sn with
     htop | hcen
   ·
     have hsup' : J.subgroupOf L ⊔ CFSG.pCore 2 L = ⊤ := by
@@ -103,26 +105,6 @@ theorem eq_of_mem_oTwoComponentsIn_of_mem_scriptH {A M H K : Subgroup G}
   exact eq_inSubgroup_perfectResidual_of_isSubnormal (mem_scriptH_iff_mem_scriptH₀.mp hH).1.2.1
     hKH hsn (commutator_eq_of_mem_oTwoComponentsIn hK) (ne_bot_of_mem_oTwoComponentsIn hK)
 
-theorem pCoreOf_le_pCoreOf_of_eq_sup {K L : Subgroup G} (hKL : K ≤ L)
-    (hsup : L = K ⊔ CFSG.Open.pCoreOf 2 L) :
-    CFSG.Open.pCoreOf 2 K ≤ CFSG.Open.pCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := CFSG.Open.pCoreOf 2 K ⊔ CFSG.Open.pCoreOf 2 L with hP
-  have hK2 := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
-  have hL2 := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L
-  have hKO : K ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 L : Set G) :=
-    hKL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
-  have hP2 : IsPGroup 2 P :=
-    hK2.to_sup_of_normal_right' hL2 ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKO)
-  have hLP : L ≤ Subgroup.normalizer (P : Set G) := by
-    refine hsup.le.trans (sup_le (fun x hx => Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hx, hKO hx⟩) ?_)
-    exact (le_sup_right : CFSG.Open.pCoreOf 2 L ≤ P).trans Subgroup.le_normalizer
-  have hPL : P ≤ L :=
-    sup_le ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKL)
-      (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
-  exact le_sup_left.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hPL hLP hP2)
-
 theorem exists_mem_scriptHStar_pCoreOf_ne_bot (h182 : Item182) (hSL : KFacts.KS18SL34)
     {A M : Subgroup G} (h : Sec18Std G A M) {H₀ : Subgroup G} (hH₀ : H₀ ∈ scriptH A M)
     (hH₀2 : CFSG.Open.pCoreOf 2 H₀ ≠ ⊥) :
@@ -132,7 +114,7 @@ theorem exists_mem_scriptHStar_pCoreOf_ne_bot (h182 : Item182) (hSL : KFacts.KS1
   set R₀ := CFSG.Open.pCoreOf 2 H₀ with hR₀
   have hR₀2 : IsPGroup 2 R₀ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H₀
   set X := Subgroup.normalizer (R₀ : Set G) with hX
-  have hXtop : X ≠ ⊤ := normalizer_ne_top_of_isPGroup_two h.nonabelian hR₀2 hH₀2
+  have hXtop : X ≠ ⊤ := SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian hR₀2 hH₀2
   have hH₀X : H₀ ≤ X := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H₀
   obtain ⟨K, hK, -, hH₁, -⟩ := h182 G A M h H₀ hH₀ X hH₀X hXtop
   have hAH₀ := le_of_mem_scriptH₀ (mem_scriptH_iff_mem_scriptH₀.mp hH₀).1
@@ -156,7 +138,7 @@ theorem exists_mem_scriptHStar_pCoreOf_ne_bot (h182 : Item182) (hSL : KFacts.KS1
   rcases hcase with h1 | ⟨hL34, -, -, -, ⟨e⟩, -⟩
   ·
     rw [← hKeq, hK'eq] at h1
-    have hle := pCoreOf_le_pCoreOf_of_eq_sup (le_sup_left.trans h1.symm.le) h1
+    have hle := Sec15.Proof155w.pCoreOf_le_pCoreOf_of_eq_sup (le_sup_left.trans h1.symm.le) h1
     exact fun hbot => hK2 (le_bot_iff.mp (hbot ▸ hle))
   ·
     exfalso
@@ -193,7 +175,7 @@ theorem rank3II_rem_18_7_of (h182 : Item182) (h1841 : Item184_1) (hSL : KFacts.K
     have hle : CFSG.Open.pCoreOf 2 (inSubgroup perfectResidual H) ≤ CFSG.Open.pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (Subgroup.map_subtype_le _))
-        ((le_normalizer_inSubgroup_perfectResidual H).trans
+        ((Sec6.le_normalizer_residual H).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     exact fun hbot => hH2 (le_bot_iff.mp (hbot ▸ hle))

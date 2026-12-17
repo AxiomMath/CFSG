@@ -36,7 +36,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -47,14 +46,12 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.FLcAutMat
 public import CFSG.Quasithin.Background.FLcFlagU
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -79,11 +76,9 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.Timmesfeld.Orders.Exceptional
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -210,7 +205,7 @@ theorem coe_mul_self_eq_one {x : MG} (hx : x ^ 2 = 1) :
   simpa [pow_two] using this
 
 theorem isElemAbelian_A1 : IsElemAbelian 2 A1 := by
-  refine ⟨CFSG.QuasithinUnique.GammaExtra.isMulCommutative_iff_forall.mpr fun a ha b hb => ?_,
+  refine ⟨wsup_isMulCommutative_iff.mpr fun a ha b hb => ?_,
     fun x hx => ?_⟩
   · exact Subtype.ext (of_decide_eq_true
       (List.all_eq_true.mp (List.all_eq_true.mp A1L_comm _ ha) _ hb))
@@ -219,7 +214,7 @@ theorem isElemAbelian_A1 : IsElemAbelian 2 A1 := by
     simpa [pow_two] using this
 
 theorem isElemAbelian_A2 : IsElemAbelian 2 A2 := by
-  refine ⟨CFSG.QuasithinUnique.GammaExtra.isMulCommutative_iff_forall.mpr fun a ha b hb => ?_,
+  refine ⟨wsup_isMulCommutative_iff.mpr fun a ha b hb => ?_,
     fun x hx => ?_⟩
   · exact Subtype.ext (of_decide_eq_true
       (List.all_eq_true.mp (List.all_eq_true.mp A2L_comm _ ha) _ hb))
@@ -277,7 +272,7 @@ theorem isMaxElemAbelian_A2 : IsMaxElemAbelian P0 A2 :=
 
 theorem thompsonJ_P0 : thompsonJ P0 = D0 := by
   apply le_antisymm
-  · refine CFSG.QuasithinUnique.GammaExtra.thompsonJ_le fun A hA x hx => ?_
+  · refine QuasithinUnique.Setup.Campbell.thompsonJ_le_of_forall fun A hA x hx => ?_
     have hxP : (x : Equiv.Perm (Fin 11)) ∈ P0L := mem_P0.mp (hA.1 hx)
     have hx2 : (x : Equiv.Perm (Fin 11)) * x = 1 := coe_mul_self_eq_one (hA.2.1.2 x hx)
     have h12 := of_decide_eq_true (List.all_eq_true.mp invs_sub_A12 _ hxP) hx2
@@ -294,8 +289,8 @@ theorem thompsonJ_P0 : thompsonJ P0 = D0 := by
       Subtype.ext hdab
     rw [hd2]
     exact Subgroup.mul_mem _
-      (CFSG.QuasithinUnique.GammaExtra.le_thompsonJ isMaxElemAbelian_A1 ha)
-      (CFSG.QuasithinUnique.GammaExtra.le_thompsonJ isMaxElemAbelian_A2 hb)
+      (B6.le_thompsonJ isMaxElemAbelian_A1 ha)
+      (B6.le_thompsonJ isMaxElemAbelian_A2 hb)
 
 theorem sb_ne_one : sb ≠ 1 := by decide +kernel
 
@@ -315,7 +310,7 @@ theorem gb_sq : gb * gb = 1 := Subtype.ext sb_sq
 section Core
 
 theorem core {m : MG} (hm : ∀ d ∈ D0, m * d * m⁻¹ ∈ D0) : m ∈ P0 := by
-  have hnorm : m ∈ Subgroup.normalizer (D0 : Set MG) := mem_normalizer_of_conj_le hm
+  have hnorm : m ∈ Subgroup.normalizer (D0 : Set MG) := mem_normalizer_of_forall_conj_mem hm
   have hnorm' : m⁻¹ ∈ Subgroup.normalizer (D0 : Set MG) := inv_mem hnorm
   have hcent : ∀ p ∈ P0, p * zM = zM * p := fun p hp => by
     apply Subtype.ext

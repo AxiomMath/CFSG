@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Transport
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.Fitting.MulEquiv
 
 public section
 
@@ -37,16 +39,11 @@ theorem le_fittingSubgroupOf_of_nilpotent {H N : Subgroup Γ} (hNH : N ≤ H)
   intro x hx
   exact ⟨⟨x, hNH hx⟩, hle hx, rfl⟩
 
-theorem isNilpotent_fittingSubgroupOf [Finite Γ] (H : Subgroup Γ) :
-    Group.IsNilpotent (CFSG.fittingSubgroupOf H) := by
-  have : Group.IsNilpotent (CFSG.fittingSubgroup ↥H) := inferInstance
-  exact Group.nilpotent_of_mulEquiv (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective)
-
 theorem fittingSubgroupOf_map_of_injective {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
     (hφ : Function.Injective φ) (H : Subgroup X) :
     CFSG.fittingSubgroupOf (H.map φ) = (CFSG.fittingSubgroupOf H).map φ := by
   let e : H ≃* H.map φ := Subgroup.equivMapOfInjective H φ hφ
-  have h1 := fittingSubgroup_map_equiv e
+  have h1 := WholeGroup.fittingSubgroup_map_mulEquiv e
   have h2 : (H.map φ).subtype.comp e.toMonoidHom = φ.comp H.subtype := by
     ext x
     rfl
@@ -63,36 +60,6 @@ theorem fittingSubgroupOf_conj_mem_of_mem_normalizer {H : Subgroup Γ} {a : Γ}
   rw [hmap] at h1
   rw [h1]
   exact ⟨x, hx, rfl⟩
-
-theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
-    [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ k : ℕ, Subgroup.derivedSeries (∀ i, G i) k ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k) := by
-    intro k
-    induction k with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) k, Subgroup.derivedSeries (∀ i, G i) k⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) k)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ
-             (fun i => ⁅Subgroup.derivedSeries (G i) k, Subgroup.derivedSeries (G i) k⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (k + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose n hn using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hn i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := n) (Finset.mem_univ i))
 
 section DirectProduct
 

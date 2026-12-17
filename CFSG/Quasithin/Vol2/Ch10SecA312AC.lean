@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Vol2.Ch10SecA312AA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,27 +16,11 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem pCoreOf_eq_map (B : Subgroup X) : pCoreOf 2 B = (CFSG.pCore 2 ↥B).map B.subtype :=
-  CFSG.openPCoreOf_eq_map_pCore 2 B
-
-omit [Finite X] in
-theorem not_isPGroup_two_of_quasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ IsPGroup 2 Q := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent Q := h2.isNilpotent
-  obtain ⟨a, b, hab⟩ := hQ.2.2
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-  have : Nontrivial Q := (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := Q)).ne
-    (Group.isPerfect_def.mp hQ.1)
-
 theorem false_of_pCore_eq_bot {B V : Subgroup X} (h : CFSG.pCore 2 ↥B = ⊥) (hVB : V ≤ B)
     (hV : IsElemAbelian 2 V) (hBV : B ≤ Subgroup.normalizer (V : Set X)) (hcomm : ⁅V, B⁆ = V)
     (hV1 : V ≠ ⊥) (hc : pCoreOf 2 B ≤ Subgroup.centralizer (V : Set X)) : False := by
   refine false_of_V hVB hV hBV hcomm hV1 hc fun v hv _ _ b _ => ?_
-  rw [pCoreOf_eq_map, h, Subgroup.map_bot, Subgroup.mem_bot] at hv
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore, h, Subgroup.map_bot, Subgroup.mem_bot] at hv
   rw [hv, mul_one, one_mul]
 
 theorem false_of_quasisimple_quotient {B V : Subgroup X} (W : Subgroup ↥B) [W.Normal] {p : ℕ}
@@ -50,7 +36,7 @@ theorem false_of_quasisimple_quotient {B V : Subgroup X} (W : Subgroup ↥B) [W.
   have hNn : N.Normal := hV'n.map _ (QuotientGroup.mk'_surjective W)
   have hNp : IsPGroup 2 N := hV'p.map _
   have hNZ : N ≤ Subgroup.center (↥B ⧸ W) := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hNn with h | h
+    rcases LocalCores.quasisimple_normal_subgroups hq hNn with h | h
     · exfalso
       apply not_isPGroup_two_of_quasisimple hq
       rw [h] at hNp
@@ -106,22 +92,12 @@ theorem false_of_quasisimple {B V : Subgroup X} (hq : CFSG.IsQuasisimple ↥B) (
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientBot).symm hq)
     hVB hV hBV hcomm hV1
 
-theorem not_isPGroup_of_perfect {B : Subgroup X} (hB : ⁅B, B⁆ = B) (hB1 : B ≠ ⊥) :
-    ¬ IsPGroup 2 B := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent B := h2.isNilpotent
-  have hs : Group.IsSolvable B := inferInstance
-  have h1 := (isSolvable_iff_perfectCore_eq_bot B).1 hs
-  rw [perfectCore_eq_self_of_perfect hB] at h1
-  exact hB1 h1
-
 theorem false_of_simple {T B V : Subgroup X} (hB : B ∈ lFamily T) (hs : IsSimpleGroup ↥B)
     (hVB : V ≤ B) (hV : IsElemAbelian 2 V) (hBV : B ≤ Subgroup.normalizer (V : Set X))
     (hcomm : ⁅V, B⁆ = V) (hV1 : V ≠ ⊥) (hc : pCoreOf 2 B ≤ Subgroup.centralizer (V : Set X)) :
     False := by
   have hBc : quasithinIsCComponent B (B ⊔ T) := hB
-  have hnp : ¬ IsPGroup 2 ↥B := not_isPGroup_of_perfect hBc.2.1 hBc.1
+  have hnp : ¬ IsPGroup 2 ↥B := not_isPGroup_two_of_perfect hBc.2.1 hBc.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h : CFSG.pCore 2 ↥B = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 ↥B) with h | h
@@ -133,48 +109,6 @@ theorem false_of_simple {T B V : Subgroup X} (hB : B ∈ lFamily T) (hs : IsSimp
       exact IsPGroup.of_equiv this Subgroup.topEquiv
   exact false_of_pCore_eq_bot h hVB hV hBV hcomm hV1 hc
 
-theorem center_map_normal {Y : Type*} [Group Y] {W : Subgroup Y} [W.Normal] :
-    ((Subgroup.center ↥W).map W.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨c, hc, rfl⟩ := hx
-  have hmap := Subgroup.characteristic_iff_map_eq.mp (inferInstance :
-    (Subgroup.center ↥W).Characteristic) (MulAut.conjNormal g : MulAut ↥W)
-  have hc' : (MulAut.conjNormal g : MulAut ↥W) c ∈ Subgroup.center ↥W := by
-    rw [← hmap]
-    exact ⟨c, hc, rfl⟩
-  refine ⟨_, hc', ?_⟩
-  rw [Subgroup.coe_subtype, MulAut.conjNormal_apply]
-
-theorem le_center_of_card_two {Y : Type*} [Group Y] {M : Subgroup Y} (hM : M.Normal)
-    (h2 : Nat.card M = 2) : M ≤ Subgroup.center Y := by
-  intro m hm
-  rw [Subgroup.mem_center_iff]
-  intro g
-  by_cases hm1 : m = 1
-  · rw [hm1, one_mul, mul_one]
-  · have hc : g * m * g⁻¹ ∈ M := hM.conj_mem m hm g
-    have hc1 : g * m * g⁻¹ ≠ 1 := by
-      intro h
-      apply hm1
-      calc m = g⁻¹ * (g * m * g⁻¹) * g := by group
-        _ = 1 := by rw [h]; group
-    have hcard : ∀ a b : M, a ≠ 1 → b ≠ 1 → a = b := by
-      intro a b ha hb
-      obtain ⟨x, y, hxy, hu⟩ := Nat.card_eq_two_iff.mp h2
-      have mem : ∀ c : M, c = x ∨ c = y := fun c => by
-        have : c ∈ ({x, y} : Set M) := hu ▸ Set.mem_univ c
-        simpa using this
-      rcases mem 1 with h1 | h1 <;> rcases mem a with h3 | h3 <;> rcases mem b with h4 | h4 <;>
-        first
-        | exact h3.trans h4.symm
-        | exact absurd (h3.trans h1.symm) ha
-        | exact absurd (h4.trans h1.symm) hb
-    have := hcard ⟨g * m * g⁻¹, hc⟩ ⟨m, hm⟩ (fun h => hc1 (congrArg Subtype.val h))
-      (fun h => hm1 (congrArg Subtype.val h))
-    have h5 : g * m * g⁻¹ = m := congrArg Subtype.val this
-    calc g * m = g * m * g⁻¹ * g := by group
-      _ = m * g := by rw [h5]
-
 theorem false_of_center_card_two {B V : Subgroup X} (W : Subgroup ↥B) [W.Normal]
     (hW2 : IsPGroup 2 W) (hZ : Nat.card (Subgroup.center ↥W) = 2)
     (hs : IsSimpleGroup (↥B ⧸ W)) (hnp : ¬ IsPGroup 2 (↥B ⧸ W)) (hVB : V ≤ B)
@@ -182,7 +116,7 @@ theorem false_of_center_card_two {B V : Subgroup X} (W : Subgroup ↥B) [W.Norma
     (hV1 : V ≠ ⊥) (hc : pCoreOf 2 B ≤ Subgroup.centralizer (V : Set X)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hWle : W ≤ CFSG.pCore 2 ↥B :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance hW2
+    SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance hW2
   have hle : CFSG.pCore 2 ↥B ≤ W := by
     have hn : ((CFSG.pCore 2 ↥B).map (QuotientGroup.mk' W)).Normal :=
       (inferInstance : (CFSG.pCore 2 ↥B).Normal).map _ (QuotientGroup.mk'_surjective W)
@@ -204,7 +138,7 @@ theorem false_of_center_card_two {B V : Subgroup X} (W : Subgroup ↥B) [W.Norma
     le_center_of_card_two hZn (by
       rw [Subgroup.card_map_of_injective W.subtype_injective, hZ])
   refine false_of_V hVB hV hBV hcomm hV1 hc fun v hv hvc _ b hb => ?_
-  rw [pCoreOf_eq_map, heq] at hv hvc
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore, heq] at hv hvc
   obtain ⟨v', hv'W, rfl⟩ := hv
   have hv'Z : v' ∈ (Subgroup.center ↥W).map W.subtype := by
     refine ⟨⟨v', hv'W⟩, Subgroup.mem_center_iff.mpr fun u => ?_, rfl⟩

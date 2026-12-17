@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13Cls
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -88,7 +89,7 @@ theorem card_centE_inf_AV_le (h : Hyp d) (hC : HypC d) (hV : ∀ v ∈ d.V₁, v
       _ ≤ {u : Fin 8 → ZMod 2 | ∀ m < 4, toMat 8 8 (eBits m) *ᵥ u = u}.ncard :=
           Set.ncard_image_le (Set.toFinite _)
       _ ≤ 16 := ncard_fix_le
-  calc Nat.card C = Nat.card ψ.ker * Nat.card ψ.range := card_eq_card_ker_mul_card_range ψ
+  calc Nat.card C = Nat.card ψ.ker * Nat.card ψ.range := orth_card_eq_ker_mul_range ψ
     _ ≤ 4 * 16 := Nat.mul_le_mul hker hrange
     _ = 2 ^ 6 := by norm_num
 
@@ -118,7 +119,7 @@ theorem cls_theta_one (h : Hyp d) [(d.V₁.subgroupOf d.AV).Normal] : d.cls (d.t
 
 theorem cls_theta_V₁ (h : Hyp d) [(d.V₁.subgroupOf d.AV).Normal] {v : G} (hv : v ∈ d.V₁) :
     d.cls (d.theta v) = 1 :=
-  (Hyp.cls_eq_one_iff (mem_sup_right (zpowers_z_le_V₁ h (h.crossed_V₁ hv)))).mpr
+  (Hyp.cls_eq_one_iff (Subgroup.mem_sup_right (zpowers_z_le_V₁ h (h.crossed_V₁ hv)))).mpr
     (zpowers_z_le_V₁ h (h.crossed_V₁ hv))
 
 theorem card_centE_le (h : Hyp d) (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1)
@@ -169,7 +170,7 @@ theorem card_centE_le (h : Hyp d) (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d.
       _ ≤ {u : Fin 8 → ZMod 2 | ∀ m < 4, toMat 8 8 (eBits m) *ᵥ u = u}.ncard :=
           Set.ncard_image_le (Set.toFinite _)
       _ ≤ 16 := ncard_fix_le
-  calc Nat.card C = Nat.card φ.ker * Nat.card φ.range := card_eq_card_ker_mul_card_range φ
+  calc Nat.card C = Nat.card φ.ker * Nat.card φ.range := orth_card_eq_ker_mul_range φ
     _ ≤ 2 ^ 6 * 16 := Nat.mul_le_mul hker hrange
     _ = 2 ^ 10 := by norm_num
 

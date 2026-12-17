@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecPerm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_of_mem_centralizer_z {g : G} (hg : g ∈ centralizer ({z} : Set G
 
 theorem eq_one_of_isConj_mul {r : Perm (Fin (m + 3))}
     (h1 : r ⟨m + 1, by omega⟩ = ⟨m + 1, by omega⟩) (h2 : r ⟨m + 2, by omega⟩ = ⟨m + 2, by omega⟩)
-    (hsupp : r.support.card + 7 ≤ m + 1) (hns : ¬ r.IsSwap) (hconj : IsConj z (z * O.φ r)) :
+    (hsupp : r.supportFinset.card + 7 ≤ m + 1) (hns : ¬ r.IsSwap) (hconj : IsConj z (z * O.φ r)) :
     r = 1 := by
   classical
   by_contra hr1
@@ -78,7 +79,7 @@ theorem eq_one_of_isConj_mul {r : Perm (Fin (m + 3))}
   have hφr : O.φ r = O.D.ι r' := by rw [← hr', φ_apply, O.hcompat]
   have hmemC : z * O.φ r ∈ centralizer ({z} : Set G) := by
     rw [hφr]
-    exact mul_mem (NearData.self_mem_centralizer z) (O.D.ι_mem r')
+    exact mul_mem (self_mem_centralizer z) (O.D.ι_mem r')
   have hne : z * O.φ r ≠ z := by
     intro h
     apply hr1
@@ -89,17 +90,17 @@ theorem eq_one_of_isConj_mul {r : Perm (Fin (m + 3))}
   have hP : z * O.φ r ∈ Partners z := ⟨hconj, hne, mem_centralizer_singleton_iff.1 hmemC⟩
   have hπ : O.D.π ⟨z * O.φ r, hmemC⟩ = r' := by
     have : (⟨z * O.φ r, hmemC⟩ : centralizer ({z} : Set G)) =
-        ⟨z, NearData.self_mem_centralizer z⟩ * ⟨O.D.ι r', O.D.ι_mem r'⟩ :=
+        ⟨z, self_mem_centralizer z⟩ * ⟨O.D.ι r', O.D.ι_mem r'⟩ :=
       Subtype.ext (show z * O.φ r = z * (O.D.ι r' : G) by rw [hφr])
     rw [this, O.D.π_z_mul, O.D.π_ι]
-  have hsupp' : r'.support.card + 7 ≤ m + 1 := by
-    have := Perm.card_support_extend_domain (finIncl m) (g := r')
+  have hsupp' : r'.supportFinset.card + 7 ≤ m + 1 := by
+    have := Perm.card_supportFinset_extend_domain (finIncl m) (g := r')
     rw [show r'.extendDomain (finIncl m) = r from hr'] at this
     omega
   have hns' : ¬ r'.IsSwap := fun h => hns (by rw [← hr']; exact inclPerm_isSwap h)
   have hnear : IsNearPerm (O.D.π ⟨z * O.φ r, hmemC⟩) := by
     rw [hπ]
-    have := NearData.fixFin_card_add_support_card r'
+    have := AltStdCycTwo.StageF.card_fixFin_add_card_support r'
     constructor <;> omega
   have := (O.D.near _ hP hnear).1
   rw [hπ] at this

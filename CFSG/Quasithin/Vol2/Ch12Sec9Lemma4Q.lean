@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9List
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.H13.LinearOrders
 public import CFSG.Quasithin.Vol2.Ch11SecA02Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -38,54 +40,11 @@ theorem normal3_of_simple [IsSimpleGroup Q] (ψ : Q →* G) : Normal3 ψ.range :
     omega
   · rw [← Subgroup.map_comap_eq_self hMN, h, ← MonoidHom.range_eq_map]
 
-theorem le_center_or_eq_top (hQ : CFSG.IsQuasisimple Q) (M : Subgroup Q) [M.Normal] :
-    M ≤ Subgroup.center Q ∨ M = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  set π := QuotientGroup.mk' (Subgroup.center Q) with hπ
-  have hn : (M.map π).Normal := Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M.map π) with h | h
-  · left
-    intro x hx
-    have : π x ∈ M.map π := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff x).1 this
-  · right
-    have hdec : ∀ x : Q, ∃ m ∈ M, m⁻¹ * x ∈ Subgroup.center Q := by
-      intro x
-      have : π x ∈ M.map π := by rw [h]; exact Subgroup.mem_top _
-      obtain ⟨m, hm, hmx⟩ := this
-      exact ⟨m, hm, (QuotientGroup.eq).1 hmx⟩
-    have key1 : ∀ a b c : Q, c ∈ Subgroup.center Q → ⁅a * c, b⁆ = ⁅a, b⁆ := by
-      intro a b c hc
-      have hcb : c * b = b * c := (Subgroup.mem_center_iff.1 hc b).symm
-      rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-      calc a * c * b * (c⁻¹ * a⁻¹) * b⁻¹ = a * (c * b) * c⁻¹ * a⁻¹ * b⁻¹ := by group
-        _ = a * (b * c) * c⁻¹ * a⁻¹ * b⁻¹ := by rw [hcb]
-        _ = a * b * a⁻¹ * b⁻¹ := by group
-    have key2 : ∀ a b c : Q, c ∈ Subgroup.center Q → ⁅a, b * c⁆ = ⁅a, b⁆ := by
-      intro a b c hc
-      have hca : c * a⁻¹ = a⁻¹ * c := (Subgroup.mem_center_iff.1 hc a⁻¹).symm
-      rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-      calc a * (b * c) * a⁻¹ * (c⁻¹ * b⁻¹) = a * b * (c * a⁻¹) * c⁻¹ * b⁻¹ := by group
-        _ = a * b * (a⁻¹ * c) * c⁻¹ * b⁻¹ := by rw [hca]
-        _ = a * b * a⁻¹ * b⁻¹ := by group
-    rw [eq_top_iff]
-    calc (⊤ : Subgroup Q) = commutator Q := hperf.commutator_eq_top.symm
-      _ ≤ M := by
-        rw [commutator_def, Subgroup.commutator_le]
-        intro x _ y _
-        obtain ⟨m, hm, hmx⟩ := hdec x
-        obtain ⟨m', hm', hmy⟩ := hdec y
-        have hx : x = m * (m⁻¹ * x) := by group
-        have hy : y = m' * (m'⁻¹ * y) := by group
-        rw [hx, hy, key1 _ _ _ hmx, key2 _ _ _ hmy, commutatorElement_def]
-        exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
-
 theorem normal3_of_quasisimple [Finite Q] (hQ : CFSG.IsQuasisimple Q)
     (hZ : Nat.card (Subgroup.center Q) ≤ 3) (ψ : Q →* G) : Normal3 ψ.range := by
   intro M hMN hM h3
   have := comap_normal ψ hM
-  rcases le_center_or_eq_top hQ (M.comap ψ) with h | h
+  rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hQ (M.comap ψ) with h | h
   · exfalso
     have hle : Nat.card M ≤ Nat.card (Subgroup.center Q) := by
       rw [← Subgroup.map_comap_eq_self hMN]
@@ -159,7 +118,7 @@ theorem list3
       isSimpleGroup_sl_four_zmod_two
     have : IsSimpleGroup Q := e.isSimpleGroup
     refine Or.inl ⟨⟨e⟩, ?_, normal3_of_simple ψ⟩
-    rw [card_range_of_simple hne, Nat.card_congr e.toEquiv, card_sl_four_zmod_two]
+    rw [card_range_of_simple hne, Nat.card_congr e.toEquiv, card_SL_four_two]
   · obtain ⟨e⟩ := h
     have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
@@ -175,7 +134,7 @@ theorem list3
     have hdvd := card_range_dvd ψ
     rw [hQc] at hdvd
     have hker : ψ.ker ≤ Subgroup.center Q := by
-      rcases le_center_or_eq_top h.1 ψ.ker with hk | hk
+      rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy h.1 ψ.ker with hk | hk
       · exact hk
       · exfalso
         apply hne
@@ -196,7 +155,7 @@ theorem list3
     have : IsSimpleGroup Q :=
       @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2 e
     refine Or.inr (Or.inl ⟨Or.inr (Or.inr ?_), normal3_of_simple ψ⟩)
-    rw [card_range_of_simple hne, Nat.card_congr e.toEquiv, L1295B.card_M23]
+    rw [card_range_of_simple hne, Nat.card_congr e.toEquiv, Sporadic.Schreier.m23_card]
     norm_num
   · obtain ⟨e⟩ := h
     have : IsSimpleGroup Q :=

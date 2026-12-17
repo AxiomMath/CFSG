@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Geom
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab3Ker
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab4Comm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +40,7 @@ theorem swap_conj (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB :
           group
       _ = 1 := by rw [hzz]; group
   have hcomm : ∀ u ∈ conjClosure V B, ∀ w ∈ conjClosure V B, u * w = w * u :=
-    fun u hu w hw => isElemAbelian_comm h.abel hu hw
+    fun u hu w hw => StandardType.a8nr_comm_of_mem h.abel hu hw
   have hz1U : x * z * x⁻¹ ∈ conjClosure V B := mem_conjClosure hxB h.nat.z_mem_V
   have hz2U : x * x * z * (x * x)⁻¹ ∈ conjClosure V B := mem_conjClosure hxxB h.nat.z_mem_V
   have h1 : q * (z * (x * z * x⁻¹)) * q⁻¹ = (z * (x * z * x⁻¹)) * c :=
@@ -144,7 +146,7 @@ theorem centralizes_c_of_fix (h : OneSide A B z V) (h2 : OneSide B A c V₂) {k 
   have hkC : k ∈ C := ⟨hk, Subgroup.mem_centralizer_iff.mpr fun y hy => by
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
-    exact (mul_eq_of_conj_eq hkc).symm⟩
+    exact (CFSG.commute_of_conj_eq hkc).symm⟩
   have hAC : A ≤ C := h.gold.vertex_left.le_of_not_mem hTC inf_le_left hkC hkT
   intro g hg
   have h3 : c * g = g * c := Subgroup.mem_centralizer_iff.mp (hAC hg).2 c rfl
@@ -169,8 +171,8 @@ theorem swap_data (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB :
     exact hnot fun q hq => hcon q hq
   · have hzQB : z ∈ Subgroup.centralizer (pCoreOf 2 B : Set D) :=
       Subgroup.centralizer_le h.gold.pCoreOf_right_le h.nat.z_mem.2
-    have hz1 := conj_mem_centralizer' (le_normalizer_pCoreOf 2 B hxB) hzQB
-    have hz2 := conj_mem_centralizer' (le_normalizer_pCoreOf 2 B (B.mul_mem hxB hxB)) hzQB
+    have hz1 := conj_mem_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 B hxB) hzQB
+    have hz2 := conj_mem_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 B (B.mul_mem hxB hxB)) hzQB
     intro q _ hqB
     have e1 : q * (x * z * x⁻¹) = (x * z * x⁻¹) * q := Subgroup.mem_centralizer_iff.mp hz1 q hqB
     have e2 : q * (x * x * z * (x * x)⁻¹) = (x * x * z * (x * x)⁻¹) * q :=
@@ -203,7 +205,7 @@ theorem zeta_false (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB 
           _ = b * a := by rw [hka, hkb]
     exact hg (centralizes_c_of_fix h h2 hk hkT hkc g hgA)
   have hcomm : ∀ u ∈ conjClosure V B, ∀ w ∈ conjClosure V B, u * w = w * u :=
-    fun u hu w hw => isElemAbelian_comm h.abel hu hw
+    fun u hu w hw => StandardType.a8nr_comm_of_mem h.abel hu hw
   have hz1U : x * z * x⁻¹ ∈ conjClosure V B := mem_conjClosure hxB h.nat.z_mem_V
   have hz2U : x * x * z * (x * x)⁻¹ ∈ conjClosure V B :=
     mem_conjClosure (B.mul_mem hxB hxB) h.nat.z_mem_V
@@ -220,11 +222,6 @@ theorem zeta_false (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB 
       (fun q hqA hqB => ⟨(hfix q hqA hqB).1, (hfix q hqA hqB).2⟩) hq heq.symm
   · exact hcfix (Ne.symm h12) (fun q hqA hqB => (hsw q hqA hqB).2)
       (fun q hqA hqB => (hfix q hqA hqB).2) (Or.inr hc) heq.symm hc21
-
-omit [Finite D] in
-theorem mul_comm_of_comm_eq_one {a b : D} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-    _ = b * a := by rw [h, one_mul]
 
 theorem pair_core (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB : x ∈ B)
     (hx3 : x * x * x = 1) (hxz : x * z * x⁻¹ ≠ z)
@@ -251,9 +248,9 @@ theorem pair_core (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB :
   have iden : ∀ (u₂ u k : D), u₂ * (k * u * k⁻¹) * u₂⁻¹ * (k * u * k⁻¹)⁻¹ =
       k * (u * (k⁻¹ * u₂ * k) * u⁻¹ * (k⁻¹ * u₂ * k)⁻¹)⁻¹ * k⁻¹ := fun u₂ u k => by group
   rcases comm_B_side h he₂B hv₂ hw with hB1 | hB1
-  · exact mul_comm_of_comm_eq_one hB1
+  · exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one hB1
   · rcases comm_B_side h heB hv hw' with hB2 | hB2
-    · apply mul_comm_of_comm_eq_one
+    · apply Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one
       rw [iden, hB2]
       group
     · exfalso
@@ -326,8 +323,8 @@ theorem pair_N (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB : x 
       (Subgroup.mem_normalizer_iff.mp (h.nat.reduced.2.1 hk) _).mp huV
     exact Subgroup.mem_centralizer_iff.mp (h.nat.le_center hwV).2 _ hu₂QA
   by_cases hkT : k ∈ A ⊓ B
-  · have hwU : k * (g * v * g⁻¹) * k⁻¹ ∈ conjClosure V B := conj_mem_conjClosure_self hkT.2 hu
-    exact isElemAbelian_comm h.abel hu₂ hwU
+  · have hwU : k * (g * v * g⁻¹) * k⁻¹ ∈ conjClosure V B := GoldAmL3E.conjClosure_conj_mem hkT.2 hu
+    exact StandardType.a8nr_comm_of_mem h.abel hu₂ hwU
   obtain ⟨y, hyA, hy3, hyT, hy2T, hkf⟩ := k_form h
   obtain ⟨k₀, t, hk₀, htT, rfl⟩ := hkf k hk hkT
   obtain ⟨e₂, v₂', he₂, hv₂', h₂eq⟩ := gen_form h hxB hxT hx2T hg₂ hg₂T hv₂

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24CQuat
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc1
 public import CFSG.ClassicalInvolution.Asc77.AscT7K2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_conj_W {W₁ : Subgroup G} (hW₁ : W₁ ∈ WSet Ω) : ∃ h : G
         (S₀ : Subgroup G) := iSup₂_le fun U hU => hU.2
     have hηeq : η = η₀ := huniq η hηG fun m hm U hU => hinv m (hMS₀ hm) U hU
     obtain ⟨η₁, ⟨S₁, hS₁, hinv₁⟩, rfl⟩ := hW₁
-    obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₁ S₀
+    obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S₀
     have hinv₁' : ∀ s ∈ (S₀ : Subgroup G), ∀ U ∈ conjSub x '' η₁,
         conjSub s U ∈ conjSub x '' η₁ := by
       intro s hs U hU
@@ -54,7 +55,7 @@ theorem exists_conj_W {W₁ : Subgroup G} (hW₁ : W₁ ∈ WSet Ω) : ∃ h : G
       group
     have hη₁' : conjSub x '' η₁ ∈ etaG Ω := by
       refine ⟨S₀, ?_, hinv₁'⟩
-      have := conjSub_image_mem_etaSet hst.hyp.conjInvariant hS₁ x
+      have := AschTight.Sec7.etaSet_conj hst.hyp.conjInvariant hS₁ x
       rwa [hx] at this
     have hη₁eq : conjSub x '' η₁ = η₀ :=
       huniq _ hη₁' fun m hm U hU => hinv₁' m (hMS₀ hm) U hU
@@ -201,7 +202,7 @@ theorem mem_sup_of_conj_z {g : G} (hne : g * z * g⁻¹ ≠ z)
     have := orderOf_dvd_of_pow_eq_one e3
     rw [C.orderOf_x₁] at this
     omega
-  have hr2 : IsPGroup 2 ↥(Subgroup.zpowers C.D.F.ρ.r) := T7A.isPGroup_zpowers_of_orderOf_four hor
+  have hr2 : IsPGroup 2 ↥(Subgroup.zpowers C.D.F.ρ.r) := isPGroup_zpowers_of_orderOf_four hor
   have hrN : C.D.F.ρ.r ∈ Subgroup.normalizer (conjSub g K : Set G) :=
     hΩ.omega5 _ hL K hK hLK _ hzL _ hrK hnc hr2 hcomm.symm
   have hU : Subgroup.zpowers C.D.F.ρ.r ∈ USet Ω := by
@@ -243,7 +244,7 @@ theorem exists_sylow_pair_of_le {Y : Subgroup G} (hY : IsPGroup 2 Y) (hYK : Y �
     rwa [hgK] at this
   · have := hR₀'.conj g
     rwa [hgK'] at this
-  · rw [← T7A.conjSub_sup_eq, hg]
+  · rw [← AschTight.Sec7.conjSub_sup_eq, hg]
     exact hYP
 
 end S24

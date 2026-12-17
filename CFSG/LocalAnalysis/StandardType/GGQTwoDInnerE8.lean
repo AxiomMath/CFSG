@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleE
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoBCDefs_2
 
 public section
 
@@ -554,31 +557,6 @@ def ggQ2xE8_dataSet (ε : ZMod 3) : List (GGBCV 8) :=
 abbrev ggQ2xE8_s (ε : ZMod 3) (j : Fin 8) (v : GGBCV 8) : GGBCV 8 :=
   v - (ggQ2xE8_z ε j ⬝ᵥ v) • ggQ2xE8_z ε j
 
-lemma ggQ2xE8_dot_apply {n : ℕ} (c v : GGBCV n) : ggBCDot c v = c ⬝ᵥ v := by
-  simp only [ggBCDot, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply,
-    smul_eq_mul]
-  rfl
-
-private lemma ggQ2xE8_coord (a b p q : ZMod 3) :
-    a - (2 * p * q) * b = a + (p * q) * b := by
-  revert a b p q; decide
-
-lemma ggQ2xE8_refl_apply {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV n) :
-    ggBCRefl c hc v = v + ((c ⬝ᵥ c) * (c ⬝ᵥ v)) • c := by
-  have hcast : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
-  have hcc : c ⬝ᵥ c * (c ⬝ᵥ c) = 1 := hcast _ hc
-  have hinv : (c ⬝ᵥ c)⁻¹ = c ⬝ᵥ c := inv_eq_of_mul_eq_one_right hcc
-  change Module.preReflection c ((2 / (c ⬝ᵥ c)) • ggBCDot c) v =
-    v + ((c ⬝ᵥ c) * (c ⬝ᵥ v)) • c
-  change v - (((2 / (c ⬝ᵥ c)) • ggBCDot c) v) • c =
-    v + ((c ⬝ᵥ c) * (c ⬝ᵥ v)) • c
-  rw [div_eq_mul_inv, hinv]
-  rw [show (((2 * (c ⬝ᵥ c)) • ggBCDot c) v) = (2 * (c ⬝ᵥ c)) * (c ⬝ᵥ v) by
-    rw [LinearMap.smul_apply, ggQ2xE8_dot_apply, smul_eq_mul]]
-  ext i
-  simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  exact ggQ2xE8_coord (v i) (c i) (c ⬝ᵥ c) (c ⬝ᵥ v)
-
 lemma ggQ2xE8_norm (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) (j : Fin 8) :
     ggQ2xE8_z ε j ⬝ᵥ ggQ2xE8_z ε j = 2 := by
   rcases hε with h | h <;> rw [h] <;> fin_cases j <;> decide
@@ -589,21 +567,8 @@ lemma ggQ2xE8_hz (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) (j : Fin 8) :
 
 lemma ggQ2xE8_pairing (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) (i j : Fin 8) :
     ggBCDot (ggQ2xE8_z ε i) (ggQ2xE8_z ε j) = (CartanMatrix.E 8 i j : ZMod 3) := by
-  rw [ggQ2xE8_dot_apply]
+  rw [ggQ2x_ggBCDot_apply]
   rcases hε with h | h <;> rw [h] <;> fin_cases i <;> fin_cases j <;> decide
-
-lemma ggQ2xE8_isCartan : GGIntCartan CoxeterMatrix.E₈ (CartanMatrix.E 8) := by
-  refine ⟨?_, ?_⟩
-  · intro i; fin_cases i <;> decide
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> first | exact (hij rfl).elim | decide
-
-lemma ggQ2xE8_isWeyl : GGIsWeylMatrix CoxeterMatrix.E₈ := by
-  refine Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), ?_⟩)))
-  apply CoxeterMatrix.ext
-  funext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
 
 def ggQ2xE8_C : Matrix (Fin 8) (Fin 8) (ZMod 3) :=
   Matrix.of (fun i j => (CartanMatrix.E 8 i j : ZMod 3))
@@ -650,13 +615,13 @@ noncomputable abbrev ggQ2xE8_D (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) : GGQ2Li
     · exact absurd (by decide) hcC
     · exact absurd (by decide) hcC
   isWeyl := ggQ2xE8_isWeyl
-  isCartan := ggQ2xE8_isCartan
+  isCartan := CFSG.StandardType.ggIntCartan_E₈
   pairing := ggQ2xE8_pairing ε hε
 
 lemma ggQ2xE8_D_basis (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) :
     (ggQ2xE8_D ε hε).Basis := by
   constructor
-  · apply linearIndependent_of_det_ne_zero
+  · apply alg_linearIndependent_of_det_ne_zero
       (h := (ggQ2xE8_D ε hε).coroot) (α := (ggQ2xE8_D ε hε).root)
     have hM : Matrix.of (fun i j => (ggQ2xE8_D ε hε).root i ((ggQ2xE8_D ε hε).coroot j))
         = ggQ2xE8_C := by
@@ -818,7 +783,7 @@ private lemma ggQ2xE8_cover_w2_or (v : GGBCV 8) (hw : ggBCWt v = 2) (ε : ZMod 3
 private lemma ggQ2xE8_cover_hs_1 {v : GGBCV 8} (hne : ∀ i, v i ≠ 0)
     (hprod : ∏ i, v i = 1) : v ∈ ggQ2xE8_dataSet 1 := by
   have h0 : v 0 = 1 ∨ v 0 = -1 :=
-    ggQ2xQ_zmod3_cases_of_sq (ggQ2xQ_zmod3_sq_eq_one (hne 0))
+    ggQ2xQ_zmod3_cases_of_sq (sign_sq (hne 0))
   rcases h0 with h0 | h0
   · rw [ggQ2xE8_vsplit v, h0]
     refine ggQ2xE8_cover_hs1_1 (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7)
@@ -832,7 +797,7 @@ private lemma ggQ2xE8_cover_hs_1 {v : GGBCV 8} (hne : ∀ i, v i ≠ 0)
 private lemma ggQ2xE8_cover_hs_m1 {v : GGBCV 8} (hne : ∀ i, v i ≠ 0)
     (hprod : ∏ i, v i = -1) : v ∈ ggQ2xE8_dataSet (-1) := by
   have h0 : v 0 = 1 ∨ v 0 = -1 :=
-    ggQ2xQ_zmod3_cases_of_sq (ggQ2xQ_zmod3_sq_eq_one (hne 0))
+    ggQ2xQ_zmod3_cases_of_sq (sign_sq (hne 0))
   rcases h0 with h0 | h0
   · rw [ggQ2xE8_vsplit v, h0]
     refine ggQ2xE8_cover_hs1_m1 (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7)
@@ -853,7 +818,7 @@ private lemma ggQ2xE8_s_mem_w2_or (v : GGBCV 8) (hw : ggBCWt v = 2) (ε : ZMod 3
 private lemma ggQ2xE8_s_mem_hs_1 {v : GGBCV 8} (hne : ∀ i, v i ≠ 0)
     (hprod : ∏ i, v i = 1) (k : Fin 8) : ggQ2xE8_RootSet 1 (ggQ2xE8_s 1 k v) := by
   have h0 : v 0 = 1 ∨ v 0 = -1 :=
-    ggQ2xQ_zmod3_cases_of_sq (ggQ2xQ_zmod3_sq_eq_one (hne 0))
+    ggQ2xQ_zmod3_cases_of_sq (sign_sq (hne 0))
   rcases h0 with h0 | h0
   · rw [ggQ2xE8_vsplit v, h0]
     refine ggQ2xE8_closure_hs1_1 (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7)
@@ -867,7 +832,7 @@ private lemma ggQ2xE8_s_mem_hs_1 {v : GGBCV 8} (hne : ∀ i, v i ≠ 0)
 private lemma ggQ2xE8_s_mem_hs_m1 {v : GGBCV 8} (hne : ∀ i, v i ≠ 0)
     (hprod : ∏ i, v i = -1) (k : Fin 8) : ggQ2xE8_RootSet (-1) (ggQ2xE8_s (-1) k v) := by
   have h0 : v 0 = 1 ∨ v 0 = -1 :=
-    ggQ2xQ_zmod3_cases_of_sq (ggQ2xQ_zmod3_sq_eq_one (hne 0))
+    ggQ2xQ_zmod3_cases_of_sq (sign_sq (hne 0))
   rcases h0 with h0 | h0
   · rw [ggQ2xE8_vsplit v, h0]
     refine ggQ2xE8_closure_hs1_m1 (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7)
@@ -902,13 +867,11 @@ lemma ggQ2xE8_simpleRefl_apply (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1)
     (ggQ2xE8_D ε hε).simpleRefl k v = ggQ2xE8_s ε k v := by
   change Module.preReflection (ggQ2xE8_z ε k) (ggBCDot (ggQ2xE8_z ε k)) v = ggQ2xE8_s ε k v
   change v - (ggBCDot (ggQ2xE8_z ε k) v) • ggQ2xE8_z ε k = ggQ2xE8_s ε k v
-  rw [ggQ2xE8_dot_apply]
-
-private lemma ggQ2xE8_two_mul : ∀ x : ZMod 3, (2 : ZMod 3) * x = -x := by decide
+  rw [ggQ2x_ggBCDot_apply]
 
 private lemma ggQ2xE8_two_smul (r : ZMod 3) (z : GGBCV 8) :
     ((2 : ZMod 3) * r) • z = -(r • z) := by
-  rw [show (2 : ZMod 3) * r = -r from ggQ2xE8_two_mul r]
+  rw [show (2 : ZMod 3) * r = -r from two_mul_eq_neg r]
   exact neg_smul r z
 
 lemma ggQ2xE8_simpleRefl_eq_refl (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1)
@@ -920,11 +883,8 @@ lemma ggQ2xE8_simpleRefl_eq_refl (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1)
     ggBCRefl (ggQ2xE8_z ε k) (ggQ2xE8_hz ε hε k) v
   change v - (ggBCDot (ggQ2xE8_z ε k) v) • ggQ2xE8_z ε k =
     ggBCRefl (ggQ2xE8_z ε k) (ggQ2xE8_hz ε hε k) v
-  rw [ggQ2xE8_dot_apply, ggQ2xE8_refl_apply, ggQ2xE8_norm ε hε k]
+  rw [ggQ2x_ggBCDot_apply, ggQ2xE8_refl_apply, ggQ2xE8_norm ε hε k]
   rw [ggQ2xE8_two_smul (ggQ2xE8_z ε k ⬝ᵥ v) (ggQ2xE8_z ε k), sub_eq_add_neg]
-
-private lemma ggQ2xE8_iso_scalar : ∀ r d p q : ZMod 3, d * d = 1 →
-    r + d * p * q + d * q * (p + d * p * d) = r := by decide
 
 lemma ggQ2xE8_refl_isometry {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (x y : GGBCV n) :
     (ggBCRefl c hc x) ⬝ᵥ (ggBCRefl c hc y) = x ⬝ᵥ y := by
@@ -933,7 +893,7 @@ lemma ggQ2xE8_refl_isometry {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (x y
   rw [ggQ2xE8_refl_apply, ggQ2xE8_refl_apply]
   simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   rw [dotProduct_comm (c : GGBCV n) x, dotProduct_comm (c : GGBCV n) y]
-  rw [ggQ2xE8_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
+  rw [ggQ2x_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
 
 @[expose] def ggQ2xE8_IsIso {n : ℕ} (b : GGBCV n ≃ₗ[ZMod 3] GGBCV n) : Prop :=
   ∀ x y, (b x) ⬝ᵥ (b y) = x ⬝ᵥ y
@@ -993,7 +953,7 @@ private lemma ggQ2xE8_weyl_maps (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) :
         change Module.preReflection (ggQ2xE8_z ε j) (ggBCDot (ggQ2xE8_z ε j)) c =
           ggQ2xE8_s ε j c
         change c - (ggBCDot (ggQ2xE8_z ε j) c) • ggQ2xE8_z ε j = ggQ2xE8_s ε j c
-        rw [ggQ2xE8_dot_apply]
+        rw [ggQ2x_ggBCDot_apply]
       convert ggQ2xE8_s_mem ε hε c hc j using 1
   · exact ⟨ggQ2xE8_isIso_one, fun c hc => hc⟩
   · rintro x y _ _ ⟨hix, hpx⟩ ⟨hiy, hpy⟩
@@ -1072,7 +1032,7 @@ private lemma ggQ2xE8_wprod_mem (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) (word :
     | cons j t ih =>
       intro acc hacc
       rw [List.foldl_cons]
-      exact ih _ (Subgroup.mul_mem _ (ggQ2xQ_simpleRefl_mem_weyl (ggQ2xE8_D ε hε) j) hacc)
+      exact ih _ (Subgroup.mul_mem _ (ggQ2x_simpleRefl_mem_weyl (ggQ2xE8_D ε hε) j) hacc)
   match word with
   | [] => exact Subgroup.one_mem _
   | _ :: rest => exact h rest 1 (Subgroup.one_mem _)

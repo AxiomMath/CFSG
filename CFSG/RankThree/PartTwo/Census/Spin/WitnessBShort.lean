@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierBWeyl
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessBTwo
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -287,7 +288,7 @@ theorem exists_shortOp (hF : (rootData n K).IsFrobenius σ F) {c : Kˣ}
 omit [Field K] in
 theorem short_anticomm (i : Fin (n + 1)) :
     crB n i * zeta n * (zeta n * anB n i) + zeta n * anB n i * (crB n i * zeta n) = 1 := by
-  have hc := commute_mul_of_anticomm₂ (zeta_an n i) (zeta_cr n i)
+  have hc := mul_comm_of_anticomm (zeta_an n i) (zeta_cr n i)
   calc crB n i * zeta n * (zeta n * anB n i) + zeta n * anB n i * (crB n i * zeta n)
       = crB n i * (zeta n * zeta n) * anB n i + zeta n * (anB n i * crB n i) * zeta n := by
         noncomm_ring

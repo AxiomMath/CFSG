@@ -12,22 +12,12 @@ namespace CFSG.GF2Type.Smith1979.IdxFour
 
 open CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.Case25.U43Weights
 
-private theorem eq_zero_of_theta0_eq {x : V12} (h : theta0 x = x) : x = 0 := by
-  have hz : ∀ a c : ZMod 2, c = a → a + c = c → a = 0 ∧ c = 0 := by decide
-  have key : ∀ i, x (lo i) = 0 ∧ x (hi i) = 0 := fun i => by
-    have h1 := congrFun h (lo i)
-    have h2 := congrFun h (hi i)
-    rw [theta0_lo] at h1
-    rw [theta0_hi] at h2
-    exact hz _ _ h1 h2
-  exact ext_lo_hi (fun i => (key i).1) (fun i => (key i).2)
-
 private theorem ne_one_of_eq_theta0e {A : Type} [Group A] {ρ : A →* G12} {θ : A}
     (hθ : ρ θ = theta0e) : θ ≠ 1 := by
   rintro rfl
   rw [map_one] at hθ
   have h : theta0 (Pi.single 0 1 : V12) = Pi.single 0 1 := (DFunLike.congr_fun hθ _).symm
-  have := congrFun (eq_zero_of_theta0_eq h) 0
+  have := congrFun (StepA.theta0_fix h) 0
   simp at this
 
 private theorem fixedSpace_top_eq_bot {A : Type} [CommGroup A] {ρ : A →* G12} {θ : A}
@@ -36,7 +26,7 @@ private theorem fixedSpace_top_eq_bot {A : Type} [CommGroup A] {ρ : A →* G12}
   intro v hv
   have hfix := (LemmaW.mem_fixedSpace (rep ρ)).mp hv θ (Subgroup.mem_top θ)
   rw [rep_apply, hθ, theta0e_apply] at hfix
-  exact eq_zero_of_theta0_eq hfix
+  exact StepA.theta0_fix hfix
 
 private theorem weightSpace_eq_bot_of_mem {A : Type} [CommGroup A] [Finite A]
     (hA3 : ∀ a : A, a ^ 3 = 1) {ρ : A →* G12} {θ : A} (hθ : ρ θ = theta0e) {H : Subgroup A}
@@ -45,7 +35,7 @@ private theorem weightSpace_eq_bot_of_mem {A : Type} [CommGroup A] [Finite A]
   intro v hv
   have hfix := ((LemmaW.mem_weightSpace_iff (rep ρ) hA3 H v).mp hv).1 θ h
   rw [rep_apply, hθ, theta0e_apply] at hfix
-  exact eq_zero_of_theta0_eq hfix
+  exact StepA.theta0_fix hfix
 
 private theorem card_le_six {α : Type*} {S : Finset α} {d : α → ℕ} (hsum : ∑ x ∈ S, d x = 12)
     (h2 : ∀ x ∈ S, 2 ≤ d x) : S.card ≤ 6 := by

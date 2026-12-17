@@ -1,6 +1,18 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,30 +21,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem card_inf_centralizer_conj_eq_sixS {W : Subgroup G} {g : G} (hg : g ∈ normalizer (W : Set G))
-    (z : G) :
-    Nat.card (W ⊓ centralizer ({g * z * g⁻¹} : Set G) : Subgroup G) =
-      Nat.card (W ⊓ centralizer ({z} : Set G) : Subgroup G) := by
-  have h : (W ⊓ centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
-      W ⊓ centralizer ({g * z * g⁻¹} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨w, ⟨hw, hwz⟩, rfl⟩
-      refine ⟨(mem_normalizer_iff.1 hg w).1 hw, ?_⟩
-      calc g * w * g⁻¹ * (g * z * g⁻¹) = g * (w * z) * g⁻¹ := by group
-        _ = g * (z * w) * g⁻¹ := by rw [hwz]
-        _ = g * z * g⁻¹ * (g * w * g⁻¹) := by group
-    · rintro ⟨hx, hxz⟩
-      refine ⟨g⁻¹ * x * g, ⟨?_, ?_⟩, by group⟩
-      · refine (mem_normalizer_iff.1 hg (g⁻¹ * x * g)).2 ?_
-        rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-      · calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-          _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [hxz]
-          _ = z * (g⁻¹ * x * g) := by group
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem card_inf_centralizer_conj_mul_eq_sixS {W : Subgroup G} {g t : G}
     (hg : g ∈ normalizer (W : Set G)) (hgt : g * t = t * g) (h : G) :
@@ -54,7 +42,7 @@ theorem exists_commutator_subgroup_card_le_sixS [Finite G] {W : Subgroup G}
     (hroot : Nat.card W ≤ m * Nat.card (W ⊓ centralizer ({x} : Set G) : Subgroup G)) :
     ∃ M : Subgroup G, (∀ w ∈ W, x * w * x⁻¹ * w⁻¹ ∈ M) ∧ M ≤ W ∧ Nat.card M ≤ m := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hAB : ∀ a ∈ W, x * a * x⁻¹ * a⁻¹ ∈ W := fun a ha => tcomm_mem hxW ha
   set φ := tcommHom (t := x) hWc hxW le_rfl hAB with hφ
   have hker : Nat.card φ.ker = Nat.card (W ⊓ centralizer ({x} : Set G) : Subgroup G) :=
@@ -77,9 +65,9 @@ theorem card_sup_le_mul_of_le_of_exponent_two_sixS [Finite G] {W M N : Subgroup 
   have hN : N ≤ normalizer (M : Set G) := by
     rw [le_normalizer_iff]
     intro b hb a ha
-    rw [mul_comm_of_forall_mul_self_eq_one hW (hNW hb) (hMW ha), mul_inv_cancel_right]
+    rw [comm_of_sq hW (hNW hb) (hMW ha), mul_inv_cancel_right]
     exact ha
-  have h := card_sup_mul_card_inf_of_le_normalizer_sOne hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have hpos : 0 < Nat.card (M ⊓ N : Subgroup G) := Nat.card_pos
   calc Nat.card (M ⊔ N : Subgroup G) = Nat.card (M ⊔ N : Subgroup G) * 1 := (mul_one _).symm
     _ ≤ Nat.card (M ⊔ N : Subgroup G) * Nat.card (M ⊓ N : Subgroup G) :=
@@ -99,7 +87,7 @@ theorem card_inf_centralizer_mul_mul_le_of_root_pair_sixS [Finite G] {W : Subgro
     Nat.card (W ⊓ centralizer ({x * y * t} : Set G) : Subgroup G) ≤
       Nat.card (W ⊓ centralizer ({t} : Set G) : Subgroup G) := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   set V : Subgroup G := W ⊓ centralizer ({t} : Set G) with hVdef
   have hhW : x * y ∈ normalizer (W : Set G) := mul_mem hxW hyW
   have hht : x * y * t = t * (x * y) := by
@@ -125,7 +113,7 @@ theorem card_inf_centralizer_mul_mul_le_of_root_pair_sixS [Finite G] {W : Subgro
         _ = (y * x) * w * (x⁻¹ * y⁻¹) * w⁻¹ := by rw [hxy, hinv]
         _ = _ := by group
     rw [e]
-    exact mul_mem (mem_sup_right (hMy _ hxw)) (mem_sup_left (hMx w hw))
+    exact mul_mem (Subgroup.mem_sup_right (hMy _ hxw)) (Subgroup.mem_sup_left (hMx w hw))
   have h1 := card_inf_centralizer_mul_le_card_mul hW ht htW hhW hh2 hhB
   have hABt : ∀ a ∈ B, t * a * t⁻¹ * a⁻¹ ∈ W := fun a ha => tcomm_mem htW (hBW ha)
   set ψ := tcommHom hWc htW hBW hABt with hψ
@@ -252,18 +240,6 @@ section Decomp
 
 variable [Finite G] {A W₀ D : Subgroup G} {t : G}
 
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_mul_of_mem_sup_of_commute)
-
-omit [Finite G] in
-theorem card_sup_eq_mul_sixS {M N : Subgroup G} (hc : ∀ a ∈ M, ∀ b ∈ N, a * b = b * a)
-    (hinf : M ⊓ N = ⊥) : Nat.card (M ⊔ N : Subgroup G) = Nat.card M * Nat.card N := by
-  have hN : N ≤ normalizer (M : Set G) := by
-    rw [le_normalizer_iff]
-    intro b hb a ha
-    rw [← hc a ha b hb, mul_inv_cancel_right]
-    exact ha
-  have h := card_sup_mul_card_inf_of_le_normalizer_sOne hN
-  rwa [hinf, Subgroup.card_bot, mul_one] at h
 
 theorem eq_sup_and_card_le_of_swap_sixS (ht : t * t = 1)
     (hinf : A ⊓ A.map (MulAut.conj t).toMonoidHom = ⊥)
@@ -280,11 +256,11 @@ theorem eq_sup_and_card_le_of_swap_sixS (ht : t * t = 1)
   set E : Subgroup G := W₀ ⊓ A with hE
   set E' : Subgroup G := W₀ ⊓ A' with hE'
   have hWc : ∀ v ∈ W₀, ∀ w ∈ W₀, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₀2 hv hw
-  have htt : ∀ z : G, t * (t * z * t⁻¹) * t⁻¹ = z := conj_conj_of_mul_self ht
+    comm_of_sq hW₀2 hv hw
+  have htt : ∀ z : G, t * (t * z * t⁻¹) * t⁻¹ = z := conj_conj_of_sq ht
   have hcA' : ∀ b ∈ A', ∀ a ∈ A, b * a = a * b := fun b hb a ha => (hc a ha b hb).symm
   have hconjA : ∀ a ∈ A, t * a * t⁻¹ ∈ A' := fun a ha => ⟨a, ha, rfl⟩
-  have hconjA' : ∀ b ∈ A', t * b * t⁻¹ ∈ A := fun b hb => (mem_map_conj_iff_of_mul_self ht).1 hb
+  have hconjA' : ∀ b ∈ A', t * b * t⁻¹ ∈ A := fun b hb => (diag_mem_map_conj_iff ht).1 hb
   have huniq : ∀ a₁ ∈ A, ∀ a₂ ∈ A, ∀ b₁ ∈ A', ∀ b₂ ∈ A', a₁ * b₁ = a₂ * b₂ → a₁ = a₂ := by
     intro a₁ ha₁ a₂ ha₂ b₁ hb₁ b₂ hb₂ h
     have h1 : a₂⁻¹ * a₁ = b₂ * b₁⁻¹ := by
@@ -328,7 +304,7 @@ theorem eq_sup_and_card_le_of_swap_sixS (ht : t * t = 1)
     exact hδ.symm
   have hEV : W₀ ≤ E ⊔ V₀ := by
     intro w hw
-    obtain ⟨a, ha, b, hb, hwab⟩ := exists_mul_of_mem_sup_of_commute hc (hW₀ hw)
+    obtain ⟨a, ha, b, hb, hwab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hW₀ hw)
     have htw : t * w * t⁻¹ ∈ W₀ := (mem_normalizer_iff.1 htW₀ w).1 hw
     have h1 := hfac (t * w * t⁻¹) htw (t * b * t⁻¹) (hconjA' b hb) (t * a * t⁻¹) (hconjA a ha)
       (by rw [hwab, show t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) by group,
@@ -351,7 +327,7 @@ theorem eq_sup_and_card_le_of_swap_sixS (ht : t * t = 1)
       exact mul_mem ha (inv_mem (hconjA' b hb))
     have h4 : w = (w * u⁻¹) * u := by group
     rw [h4]
-    exact mul_mem (mem_sup_left hev) (mem_sup_right (Subgroup.mem_inf.2 ⟨h1, hut⟩))
+    exact mul_mem (Subgroup.mem_sup_left hev) (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨h1, hut⟩))
   have hcard1 : Nat.card W₀ ≤ Nat.card E * Nat.card V₀ :=
     (Subgroup.card_le_of_le hEV).trans
       (card_sup_le_mul_of_le_of_exponent_two_sixS hW₀2 inf_le_left inf_le_left)
@@ -372,7 +348,7 @@ theorem eq_sup_and_card_le_of_swap_sixS (ht : t * t = 1)
   have hsup : E ⊔ E' ≤ W₀ := sup_le inf_le_left inf_le_left
   refine ⟨le_antisymm ?_ hsup, hVE⟩
   have hcard2 : Nat.card W₀ ≤ Nat.card (E ⊔ E' : Subgroup G) := by
-    rw [card_sup_eq_mul_sixS hcE hinfE, hE'c, hWV, sq]
+    rw [card_sup_of_comm hcE hinfE, hE'c, hWV, sq]
     exact Nat.mul_le_mul hVE hVE
   exact (Subgroup.eq_of_le_of_card_ge hsup hcard2).symm.le
 
@@ -413,7 +389,7 @@ theorem exists_faithful_factor_of_swap_sixS (ht : t * t = 1)
     intro y hy
     have hmem : δ y ∈ A ⊔ A' := by
       rw [hδ, swapDiagHom_apply]
-      exact mul_mem (mem_sup_left y.2) (mem_sup_right (conj_mem_map_conj_sixS y))
+      exact mul_mem (Subgroup.mem_sup_left y.2) (Subgroup.mem_sup_right (conj_mem_map_conj_sixS y))
     exact mem_normalizer_inf_of_mem (hF₀W hy) (sup_le_normalizer_of_commute hc hmem)
   have hy2 : ∀ y : A, δ y ∈ F₀ → (y : G) * y = 1 := by
     intro y hy
@@ -421,17 +397,17 @@ theorem exists_faithful_factor_of_swap_sixS (ht : t * t = 1)
     have h2 : y * y = 1 := hδinj (by rw [h1, map_one])
     exact congrArg Subtype.val h2
   refine ⟨X, ?_, map_subtype_le _, ?_, ?_, ?_⟩
-  · refine isPGroup_of_forall_mul_self_eq_one fun x hx => ?_
+  · refine isPGroup_of_mul_self fun x hx => ?_
     obtain ⟨y, rfl, hy⟩ := hmemX x hx
     exact hy2 y hy
   · intro x hx
     obtain ⟨y, rfl, hy⟩ := hmemX x hx
-    refine mem_normalizer_of_mul_self_of_conj_mem (hy2 y hy) fun w hw => ?_
+    refine mem_normalizer_of_involution (hy2 y hy) fun w hw => ?_
     rw [hW₀] at hw ⊢
-    obtain ⟨e, he, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute hcE hw
+    obtain ⟨e, he, e', he', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcE hw
     rw [show (y : G) * (e * e') * (y : G)⁻¹ = ((y : G) * e * (y : G)⁻¹) * ((y : G) * e' * (y : G)⁻¹)
       by group, hcent' y e' he', hact y e he]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 (hδE y hy) e).1 he)) (mem_sup_right he')
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hδE y hy) e).1 he)) (Subgroup.mem_sup_right he')
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.1 hx
@@ -453,7 +429,7 @@ theorem exists_faithful_factor_of_swap_sixS (ht : t * t = 1)
     have hδC : δ y ∈ F₀ ⊓ centralizer ((W₀ ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) := by
       refine Subgroup.mem_inf.2 ⟨hy, mem_centralizer_iff.2 fun v hv => ?_⟩
       have hvW : v ∈ E ⊔ E' := hW₀ ▸ (Subgroup.mem_inf.1 hv).1
-      obtain ⟨e, he, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute hcE hvW
+      obtain ⟨e, he, e', he', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcE hvW
       have h1 : δ y * (e * e') * (δ y)⁻¹ = e * e' := by
         rw [show δ y * (e * e') * (δ y)⁻¹ = (δ y * e * (δ y)⁻¹) * (δ y * e' * (δ y)⁻¹) by group,
           hcE1 e he, hcE2 e' he']

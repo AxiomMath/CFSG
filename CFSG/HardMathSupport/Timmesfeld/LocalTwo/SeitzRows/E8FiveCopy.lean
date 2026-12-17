@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Native
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -230,7 +231,7 @@ theorem e8Five_centralizer_layer (K : Type) [Field K] [Finite K] {p : ℕ} (hp :
     exact ⟨ψ, hψinj, hψ, hψHQ, hψR, hψadj, hPψ⟩
   have hkd := e8Five_kernel_of_fixed 1 (Or.inl rfl) Fr hFr hp hp5 hΦ hb hap hb1
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [CFSG.RankThree.Chevalley.rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   rcases hkd with hA | ⟨v, hSeq, hs, hu⟩
   ·
     have hspan : rootSpan .E8 L (rootCharKernel b) = ⊥ := by

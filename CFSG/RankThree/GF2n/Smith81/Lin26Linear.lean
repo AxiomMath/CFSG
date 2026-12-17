@@ -98,7 +98,7 @@ theorem det_restrict_mul_det_restrict {K E : Type*} [Field K] [AddCommGroup E] [
         (e.symm : Module.Dual K W₁ →ₗ[K] W₂)) = ν • LinearMap.id := by
     apply LinearMap.ext
     intro φ
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.smul_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply,
       LinearMap.id_apply]
     exact hT φ
   have hdetT := LinearMap.det_conj (f.restrict hf₂) e

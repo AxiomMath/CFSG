@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.B4Natural
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +140,7 @@ theorem burnsideB49x_equiv_end_zero (h3 : 3 ≤ finrank (ZMod 2) E) (M : E → E
     simp only [LinearMap.add_apply, hc, hc', hc''] at h
     rw [← e1, ← e2, two_add_self] at h
     have hc0 : c = 0 := by
-      rcases zmod_two_eq_zero_or_one c with h0 | h0
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with h0 | h0
       · exact h0
       · rw [h0, one_smul] at h
         exact absurd h hu

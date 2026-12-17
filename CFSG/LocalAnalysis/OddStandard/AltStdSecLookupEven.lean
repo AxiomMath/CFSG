@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupOdd
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupFix
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -52,14 +53,14 @@ theorem fixed_lookup_evenLie (hGLS : GLS3OddLieAutComponentsInput)
   · exfalso
     obtain ⟨τ, n, f, hadm, hmod⟩ := heven
     have hPc : IsPComponent 2 B :=
-      LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hB
+      GH74.E2.isPComponent_two_of_component hB
     have : IsSimpleGroup (alternatingGroup (Fin m)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
     obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hPc e
     rcases hEO S τ n f hadm hmod σ hσ2' hout B hPc with ⟨τ', n', f', hadm', hmod'⟩ | hA | hU
     · exact false_of_lieModel_alt hO hm eZ hadm' hmod'
     · obtain ⟨eA⟩ := hA
-      have h1 := card_eq_of_equiv_alt (Y := alternatingGroup (Fin m)) (m := 6) (by norm_num)
+      have h1 := card_of_alt (X := alternatingGroup (Fin m)) (m := 6) (by norm_num)
         (eZ.symm.trans eA)
       have h2 := dvd_card_of_isLargeAlt (Y := alternatingGroup (Fin m))
         ⟨m, hm, ⟨MulEquiv.refl _⟩⟩

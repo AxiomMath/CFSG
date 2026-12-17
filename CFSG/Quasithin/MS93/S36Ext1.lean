@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S36Lin
 public import CFSG.Quasithin.MS93.S33Base
 public import CFSG.Quasithin.MS93.S33Trans
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -24,11 +27,11 @@ theorem le_normalizer_tImage {K : Subgroup G} (hKn : T ≤ Subgroup.normalizer (
     (ψ : MulAut ↥T) : T ≤ Subgroup.normalizer (tImage ψ K : Set G) := by
   have key : ∀ t ∈ T, ∀ x ∈ tImage ψ K, t * x * t⁻¹ ∈ tImage ψ K := by
     intro t ht x hx
-    obtain ⟨k, hk, rfl⟩ := mem_tImage.mp hx
+    obtain ⟨k, hk, rfl⟩ := S36SP.mem_tImage.mp hx
     obtain ⟨t', ht'⟩ := ψ.surjective ⟨t, ht⟩
     have htt : t = ((ψ t' : ↥T) : G) := by rw [ht']
     rw [htt]
-    refine mem_tImage.mpr ⟨t' * k * t'⁻¹, ?_, ?_⟩
+    refine S36SP.mem_tImage.mpr ⟨t' * k * t'⁻¹, ?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hKn t'.2) k).mp hk
     · simp [map_mul, map_inv]
   intro t ht
@@ -56,7 +59,7 @@ theorem s33i_data (h : PUHyp M T L) (ψ : MulAut ↥T)
   obtain ⟨n, F, hF, hFt, a, hq, ha, hU, hXZU, hZU, hR, hRH⟩ := hS
   have hZM : Z0q M T ≤ M := Z0q_le M T
   have hψM : tImage ψ (Z0q M T) ≤ M := (tImage_le ψ _).trans h.le
-  have hQM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hQM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hcrit : critR (puAmalgam h.le) (baseA _)
       ((puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _) =
       imM h.le ⁅Z0q M T, tImage ψ (Z0q M T)⁆ := by
@@ -67,9 +70,9 @@ theorem s33i_data (h : PUHyp M T L) (ψ : MulAut ↥T)
       ← S33.imM_sup h.le hQM hZM, sup_eq_left.mpr h.Z0q_le_pCoreOf]
   have hRle : ⁅Z0q M T, tImage ψ (Z0q M T)⁆ ≤ ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ :=
     Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl
-  rw [hcrit, S33.card_imM h.le (commutator_le_of_le hZM hψM)] at hR
+  rw [hcrit, S33.card_imM h.le (commutator_le_M hZM hψM)] at hR
   rw [hcrit, hQZ, zm_inr h ψ, ← imM_commutator h.le hQM hψM,
-    S33.relIndex_imM h.le (commutator_le_of_le hQM hψM)] at hRH
+    S33.relIndex_imM h.le (commutator_le_M hQM hψM)] at hRH
   refine ⟨n, F, hF, hFt, a, hq, ha, hU, hXZU, hZU, hR, ?_⟩
   have := Subgroup.relIndex_mul_card ⁅Z0q M T, tImage ψ (Z0q M T)⁆
     ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆
@@ -79,7 +82,7 @@ theorem s33i_data (h : PUHyp M T L) (ψ : MulAut ↥T)
 theorem not_le_tImage_inv (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 2)
     {ψ : MulAut ↥T} (hψ : ¬ Z0q M T ≤ tImage ψ (pCoreOf 2 M)) :
     ¬ Z0q M T ≤ tImage ψ⁻¹ (pCoreOf 2 M) := by
-  rw [le_tImage_inv_iff ψ (Z0q_le_T h) h.pCore_le]
+  rw [le_tImage_inv_iff ψ (PUHyp.Z0q_le_T h) h.pCore_le]
   exact (not_le_tImage_iff h hb ψ).mp hψ
 
 end Data
@@ -88,11 +91,6 @@ section Structure
 
 variable [Finite G] {M T L : Subgroup G} (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
   {a : ↥L →* ↥(StatedSL 3 F)} (N : NatSec L (Uq M T L) ⊥ a false)
-
-omit [Fintype F] in
-include h in
-theorem T_le_normalizer_Uq : T ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-  h.le.trans (le_normalizer_Uq h.le_normalizer)
 
 omit [Fintype F] in
 include h in
@@ -139,21 +137,21 @@ theorem commutator_H_le [CharP F 2] (ha : Function.Surjective a)
   set Q' := tImage ψ⁻¹ Q with hQ'def
   set q := Fintype.card F with hqdef
   have hq2 : 2 ≤ q := Fintype.one_lt_card
-  have hZT : Zα ≤ T := Z0q_le_T h
+  have hZT : Zα ≤ T := PUHyp.Z0q_le_T h
   have hQT : Q ≤ T := h.pCore_le
   have hUT : U ≤ T := (Uq_le_Z0q h.L_le).trans hZT
   have hBT : B ≤ T := tImage_le _ _
   have hQ'T : Q' ≤ T := tImage_le _ _
   have hBQ' : B ≤ Q' := tImage_mono ψ⁻¹ h.Z0q_le_pCoreOf
   have hTU := T_le_normalizer_Uq h
-  have hQn : T ≤ Subgroup.normalizer (Q : Set G) := h.le.trans (le_normalizer_pCoreOf M)
+  have hQn : T ≤ Subgroup.normalizer (Q : Set G) := h.le.trans (AGLEmbeddingD2.le_normalizer_twoCore M)
   have hZn : T ≤ Subgroup.normalizer (Zα : Set G) := h.le.trans (le_normalizer_Z0q M T)
   have hTQ' : T ≤ Subgroup.normalizer (Q' : Set G) := le_normalizer_tImage hQn ψ⁻¹
   have hTB : T ≤ Subgroup.normalizer (B : Set G) := le_normalizer_tImage hZn ψ⁻¹
   have hUc := N.card_eq
   rw [Nat.card_eq_fintype_card (α := F)] at hUc
   have hBQ : ¬ B ≤ Q := (not_le_tImage_iff h hb ψ⁻¹).mp (not_le_tImage_inv h hb hψ)
-  obtain ⟨b₀, hb₀B, hb₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hBQ
+  obtain ⟨b₀, hb₀B, hb₀Q⟩ := not_le_iff_exists_mem_notMem.mp hBQ
   have hcent := S33.inf_centralizer_Uq h
   have hR'U : ⁅U, B⁆ = ⁅Zα, B⁆ := (S33.commutator_Z0q_eq h hBT).symm
   have hcR' : Nat.card ↥⁅U, B⁆ = q := by rw [hR'U]; exact hR'
@@ -215,7 +213,7 @@ theorem commutator_H_le [CharP F 2] (ha : Function.Surjective a)
     intro x hx
     refine ⟨hπ'U hx, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
     have hbX : b ∈ tImage ψ⁻¹ (Xq M) := tImage_mono ψ⁻¹ h.Z0q_le_Xq hb
-    exact (commute_of_mem_tImage (fun q hq x hx => commute_of_mem_pCoreOf_Xq hq hx)
+    exact (commute_of_mem_tImage (fun q hq x hx => S33.pCoreOf_comm_xq hq hx)
       (hπ'Q' hx) hbX).symm
   have hπ'eq : π' = ⁅Q', Zα⁆ := by
     rw [hπ', ← S33.commutator_Z0q_eq h hQ'T, Subgroup.commutator_comm]
@@ -234,10 +232,10 @@ theorem commutator_H_le [CharP F 2] (ha : Function.Surjective a)
     nlinarith
   have hπ'n : ∀ y ∈ Q', ∀ x ∈ π', y * x * y⁻¹ ∈ π' := fun y hy x hx =>
     (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_commutator hTU hTQ' (hQ'T hy)) x).mp hx
+      (CFSG.le_normalizer_commutator_of hTU hTQ' (hQ'T hy)) x).mp hx
   have hR'n : ∀ y ∈ Q', ∀ x ∈ ⁅U, B⁆, y * x * y⁻¹ ∈ ⁅U, B⁆ := fun y hy x hx =>
     (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_commutator hTU hTB (hQ'T hy)) x).mp hx
+      (CFSG.le_normalizer_commutator_of hTU hTB (hQ'T hy)) x).mp hx
   have key : ∀ y ∈ Q', ∀ x ∈ π', y * x * y⁻¹ * x⁻¹ ∈ ⁅U, B⁆ := by
     intro y hy x hx
     obtain ⟨f, hf⟩ := exists_isCoordMap N (hTU (hQ'T hy))
@@ -268,11 +266,11 @@ theorem commutator_Vq_le (hb : critDist (puAmalgam h.le) = 2) {ψ : MulAut ↥T}
     (hHQ : ⁅⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆, pCoreOf 2 M⁆ ≤ ⁅Z0q M T, tImage ψ (Z0q M T)⁆) :
     ⁅Vq M L, pCoreOf 2 M⁆ ≤ Uq M T L := by
   have hZψT : tImage ψ (Z0q M T) ≤ T := tImage_le _ _
-  have hQM : pCoreOf 2 M ≤ M := pCoreOf_le' M
-  have hQn := le_normalizer_pCoreOf M
+  have hQM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
+  have hQn := AGLEmbeddingD2.le_normalizer_twoCore M
   have hconjQ : ∀ g ∈ M, ∀ q ∈ pCoreOf 2 M, g * q * g⁻¹ ∈ pCoreOf 2 M :=
     fun g hg q hq => (Subgroup.mem_normalizer_iff.mp (hQn hg) q).mp hq
-  have hHM : ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ ≤ M := commutator_le_of_le hQM (hZψT.trans h.le)
+  have hHM : ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ ≤ M := commutator_le_M hQM (hZψT.trans h.le)
   set N := normalClosureIn M ⁅pCoreOf 2 M, tImage ψ (Z0q M T)⁆ with hN
   have hNM : N ≤ M := normalClosureIn_le M _
   have hNn : M ≤ Subgroup.normalizer (N : Set G) :=

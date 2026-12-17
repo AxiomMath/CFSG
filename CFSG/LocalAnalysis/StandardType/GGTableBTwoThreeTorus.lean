@@ -186,7 +186,7 @@ theorem unipSub_ne_bot {m : ℕ} (hm : 1 ≤ m) : unipSub (compIndicator K (J01 
   rw [hbot, Subgroup.mem_bot] at hmem
   have := congrArg (fun g : SpecialLinearGroup (Fin (m + 2)) K =>
     (g : Matrix (Fin (m + 2)) (Fin (m + 2)) K) 0 i2) hmem
-  simp [CFSG.LinearGroups.coe_transvection, h02] at this
+  simp [h02] at this
 
 theorem torus_step {m : ℕ} {T' : Subgroup (SpecialLinearGroup (Fin (J01 m).card) K)}
     (hT' : IsElemAbelian 3 T') :
@@ -201,14 +201,14 @@ theorem torus_step {m : ℕ} {T' : Subgroup (SpecialLinearGroup (Fin (J01 m).car
     rw [hT'', ← range_blockSLOn]
     exact Subgroup.map_le_range _ _
   have hg0 : IsElemAbelian 3 (Subgroup.zpowers (g0 m K)) :=
-    isElemAbelian_zpowers g0_pow_three
+    LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers g0_pow_three
   have hcomm : ∀ a ∈ Subgroup.zpowers (g0 m K), ∀ c ∈ T'', a * c = c * a := by
     intro a ha c hc
     have hc' := Subgroup.mem_centralizer_singleton_iff.mp
       (coordBlockSL_le_centralizer_g0 (hT''J hc))
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     exact ((Commute.zpow_left hc'.symm k)).eq
-  refine ⟨TableB.isElemAbelian_sup hg0 (TableB.isElemAbelian_map hT' _) hcomm, ?_, ?_⟩
+  refine ⟨HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hg0 (TableB.isElemAbelian_map hT' _) hcomm, ?_, ?_⟩
   · have hN : T'' ≤ Subgroup.normalizer ((Subgroup.zpowers (g0 m K) : Subgroup _) :
         Set (SpecialLinearGroup (Fin (m + 2)) K)) := fun c hc =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun a ha =>

@@ -76,7 +76,7 @@ theorem QData.normalizer_fixes_t (h : QData P S s x a) (hnot : ¬ x * s * x⁻¹
     ∀ n ∈ normalizer ((QData.group P S x : Subgroup G) : Set G), n * t * n⁻¹ = t := by
   intro n hn
   have hsQ : s ∈ QData.group P S x :=
-    mem_sup_left (mem_sup_right (by rw [h.S_eq]; exact mem_zpowers s))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (by rw [h.S_eq]; exact mem_zpowers s))
   have hqQ : n * s * n⁻¹ ∈ QData.group P S x := (mem_normalizer_iff.1 hn s).1 hsQ
   have ha1 : 1 ≤ a := le_trans (by norm_num) h.two_le
   have hpow : 2 ^ (a - 1) + 2 ^ (a - 1) = 2 ^ a := by
@@ -98,7 +98,7 @@ theorem QData.normalizer_fixes_t (h : QData P S s x a) (hnot : ¬ x * s * x⁻¹
     subst ha
     rw [hconj, show (2 : ℕ) ^ (2 - 1) = 2 by norm_num, sq]
     refine h.mul_self_mem_zpowers_of_commute hqQ fun p hp => ?_
-    have hpQ : p ∈ QData.group P S x := mem_sup_left (mem_sup_left hp)
+    have hpQ : p ∈ QData.group P S x := Subgroup.mem_sup_left (Subgroup.mem_sup_left hp)
     have hc := h.commute_s_of_conj_s_eq hxs ((mem_normalizer_iff''.1 hn p).1 hpQ)
     calc n * s * n⁻¹ * p = n * (s * (n⁻¹ * p * n)) * n⁻¹ := by group
       _ = n * ((n⁻¹ * p * n) * s) * n⁻¹ := by rw [hc]

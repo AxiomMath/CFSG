@@ -98,7 +98,7 @@ end Final
 
 theorem nonempty_mulEquiv_PSU3_of_lieModel {G : Type} [Group G]
     (h : LieModel G .PSU 3 3 1) : Nonempty (G ≃* Open.PSU3 3 1) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have := Fintype.ofFinite K
   have := Fintype.ofFinite (GaloisField 3 (2 * 1))
   have hc : Fintype.card K = Fintype.card (GaloisField 3 (2 * 1)) := by

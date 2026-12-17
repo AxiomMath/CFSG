@@ -9,6 +9,7 @@ import CFSG.GH74.Generic.BProg.B3.S3T2A7LocGen
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Conclusion76Basic
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveOneGen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CStarImgEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem nineTwelveOneSigmaThree_holds
     ⟨by rw [hk], CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_of_le
       (by rw [hk]) (AGL81C.kSub_le 3 M H) hL.2⟩
   have hZ : Subgroup.center ↥(AGL81C.kStar 3 M H) = ⊥ :=
-    CFSG.GH74.Generic.BProg.B3.S3T2A7Loc.center_eq_bot_of_centralizer hcent
+    kdSporC_center_eq_bot hcent
   obtain ⟨eLO⟩ := AGL81C.IsPComponentIn.nonempty_quotEquiv_starImg Nat.prime_three hL
   have hstar : AGL81C.starImg 3 H L = AGL81C.kStar 3 M H := by
     rw [AGL81C.kStar_eq_starImg 3 M H, hk]

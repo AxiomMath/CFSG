@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431G2F48Main
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qF48Main
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4OctRGD2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Rec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -179,31 +181,6 @@ theorem burnsideF48_isQuasiEquivalent_comap {α β : RankTwoAmalgam.{0}} (ψ : �
     show _ = ψA.toEquiv d ((ψA.toEquiv d).symm (χ.toEquiv d (ψA.toEquiv d x)))
     rw [MulEquiv.apply_symm_apply]
 
-theorem burnsideF48_isGenLie_of_equiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H')
-    {κ : ChF.GLKind} {p f : ℕ} (h : ChF.IsGenLie H κ p f) : ChF.IsGenLie H' κ p f := by
-  cases κ
-  · obtain ⟨hp, hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hf, K, hK, hKf, hc, σ, hσ, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, σ, hσ, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hodd, h1 | h3⟩ := h
-    · obtain ⟨hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h1
-      exact ⟨hp, hodd, Or.inl ⟨hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩⟩
-    · obtain ⟨hf, hadm, a, ha, K, hK, hKf, hc, ⟨e'⟩⟩ := h3
-      exact ⟨hp, hodd, Or.inr ⟨hf, hadm, a, ha, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩⟩
-  · obtain ⟨hp, hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hf, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-  · obtain ⟨hp, hf, hadm, a, ha, K, hK, hKf, hc, ⟨e'⟩⟩ := h
-    exact ⟨hp, hf, hadm, a, ha, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩
-
 theorem burnsideF48_map_comap_of_le {M E : Type} [Group M] [Group E] (φ : M →* E)
     (hφ : Function.Injective φ) {H : Subgroup M} {A : Subgroup E} (hA : A ≤ H.map φ) :
     A = (A.comap φ).map φ ∧ A.comap φ ≤ H := by
@@ -322,27 +299,6 @@ theorem burnsideF48_coatom_map_iff {M E : Type} [Group M] [Group E] (φ : M →*
     have := hPmax _ hlt hR₀H
     rw [hRe, this]
 
-theorem burnsideF48_mem_normalizer_map_iff {M E : Type} [Group M] [Group E] (φ : M →* E)
-    (hφ : Function.Injective φ) (S : Subgroup M) (m : M) :
-    φ m ∈ Subgroup.normalizer ((S.map φ : Subgroup E) : Set E) ↔
-      m ∈ Subgroup.normalizer (S : Set M) := by
-  have hmem : ∀ (A : Subgroup M) (y : M), φ y ∈ A.map φ ↔ y ∈ A := by
-    intro A y
-    constructor
-    · rintro ⟨t, ht, hts⟩
-      rwa [← hφ hts]
-    · intro hy
-      exact ⟨y, hy, rfl⟩
-  constructor
-  · intro h
-    rw [Subgroup.mem_normalizer_iff]
-    intro s
-    have h1 := Subgroup.mem_normalizer_iff.1 h (φ s)
-    rw [← map_mul, ← map_inv, ← map_mul] at h1
-    rw [← hmem S s, h1, hmem S (m * s * m⁻¹)]
-  · intro h
-    exact Subgroup.le_normalizer_map φ ⟨m, h, rfl⟩
-
 theorem burnsideF48_isLieParabolics_of_map {M E : Type} [Group M] [Group E] (φ : M →* E)
     (hφ : Function.Injective φ) {p : ℕ} {H B P₁ P₂ : Subgroup M}
     (h : ChF.IsLieParabolics p (H.map φ) (B.map φ) (P₁.map φ) (P₂.map φ)) :
@@ -364,7 +320,7 @@ theorem burnsideF48_isLieParabolics_of_map {M E : Type} [Group M] [Group E] (φ 
   · rw [hS'e] at hB
     ext m
     rw [← hmem B m, hB, Subgroup.mem_inf, Subgroup.mem_inf, hmem H m,
-      burnsideF48_mem_normalizer_map_iff φ hφ S₀ m]
+      e2_mem_normalizer_map_iff φ hφ S₀ m]
   · exact fun e => hne (by rw [e])
   · apply Subgroup.map_injective hφ
     rw [Subgroup.map_inf_eq _ _ _ hφ]
@@ -384,7 +340,7 @@ theorem burnsideF48_isLieExtGroup_of_equiv {G G' : Type} [Group G] [Group G'] (e
   obtain ⟨Gq, hGen, hNorm, hcent, B, P₁, P₂, hLP, hdyn⟩ := h
   refine ⟨Gq.map e.toMonoidHom, ?_, ?_, ?_, B.map e.toMonoidHom, P₁.map e.toMonoidHom,
     P₂.map e.toMonoidHom, ?_, ?_⟩
-  · exact burnsideF48_isGenLie_of_equiv (e.subgroupMap Gq) hGen
+  · exact burnsideF4j_isGenLie_congr (e.subgroupMap Gq) hGen
   · exact hNorm.map e.toMonoidHom e.surjective
   · rw [Subgroup.eq_bot_iff_forall]
     intro x hx
@@ -399,34 +355,11 @@ theorem burnsideF48_isLieExtGroup_of_equiv {G G' : Type} [Group G] [Group G'] (e
   · exact burnsideF48_isLieParabolics_map e.toMonoidHom e.injective hLP
   · intro g hg
     have h1 : e.symm g ∈ Subgroup.normalizer (B : Set G) := by
-      have := (burnsideF48_mem_normalizer_map_iff e.toMonoidHom e.injective B (e.symm g)).1
+      have := (e2_mem_normalizer_map_iff e.toMonoidHom e.injective B (e.symm g)).1
       exact this (by simpa using hg)
     have h2 := hdyn _ h1
-    have := (burnsideF48_mem_normalizer_map_iff e.toMonoidHom e.injective P₁ (e.symm g)).2 h2
+    have := (e2_mem_normalizer_map_iff e.toMonoidHom e.injective P₁ (e.symm g)).2 h2
     simpa using this
-
-open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
-theorem burnsideF48_nbrs_finite {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] [Finite α.G1]
-    [Finite α.G2] {c : α.Completion Y} (hc : c.IsFaithful) (u : c.Γ) :
-    (CosetGeom.nbrs u).Finite := by
-  obtain ⟨g, hg⟩ := exists_smul_eq_baseVert c u
-  have hcard : Nat.card (CosetGeom.nbrs u) =
-      Nat.card (CosetGeom.nbrs (c.baseVert (CosetGeom.vtype u))) :=
-    calc Nat.card (CosetGeom.nbrs u)
-        = Nat.card (CosetGeom.nbrs (g • c.baseVert (CosetGeom.vtype u))) := by rw [hg]
-      _ = _ := card_nbrs_smul g _
-  refine Set.finite_of_ncard_pos ?_
-  rw [← Nat.card_coe_set_eq, hcard]
-  generalize CosetGeom.vtype u = b
-  cases b
-  · have h1 : Nat.card (CosetGeom.nbrs c.xv) = α.α1.range.index := nbrs_xv_card hc
-    show 0 < Nat.card (CosetGeom.nbrs c.xv)
-    rw [h1]
-    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  · have h1 : Nat.card (CosetGeom.nbrs c.lv) = α.α2.range.index := nbrs_lv_card hc
-    show 0 < Nat.card (CosetGeom.nbrs c.lv)
-    rw [h1]
-    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
 theorem burnsideF48_ball_finite {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] [Finite α.G1]
@@ -438,7 +371,7 @@ theorem burnsideF48_ball_finite {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] [
     have : c.graph.dist x v = 0 := Nat.le_zero.mp hv
     exact ((connected_graph c).dist_eq_zero_iff.mp this).symm
   | succ k ih =>
-    refine (ih.union (ih.biUnion fun u _ => burnsideF48_nbrs_finite hc u)).subset fun v hv => ?_
+    refine (ih.union (ih.biUnion fun u _ => burnsideF4b_nbrs_finite hc u)).subset fun v hv => ?_
     by_cases hle : c.graph.dist x v ≤ k
     · exact Or.inl hle
     · right
@@ -514,12 +447,6 @@ theorem burnsideF48_finite_of_small {α : RankTwoAmalgam.{0}} {Y : Type} [Group 
   have hy : y ∈ c.φ1.range ⊔ c.φ2.range := by rw [c.gen]; exact Subgroup.mem_top y
   exact ⟨⟨y, hy⟩, rfl⟩
 
-theorem burnsideF48_isLieParabolics_swap {E : Type} [Group E] {p : ℕ} {H B P₁ P₂ : Subgroup E}
-    (h : ChF.IsLieParabolics p H B P₁ P₂) : ChF.IsLieParabolics p H B P₂ P₁ := by
-  obtain ⟨hS, hne, hinf, hmax⟩ := h
-  refine ⟨hS, hne.symm, by rw [inf_comm]; exact hinf, fun Q => ?_⟩
-  rw [hmax Q, or_comm]
-
 theorem burnsideF48_normalizer_eq_self {D : Type} [Group D] [Finite D] {p : ℕ} (hp : p.Prime)
     {B P₁ P₂ : Subgroup D} (h : ChF.IsLieParabolics p (⊤ : Subgroup D) B P₁ P₂) :
     Subgroup.normalizer (P₁ : Set D) = P₁ := by
@@ -547,23 +474,6 @@ theorem burnsideF48_normalizer_eq_self {D : Type} [Group D] [Finite D] {p : ℕ}
     exact hBP₁ this
   rw [sup_eq_right.mpr hle] at hfr
   exact hP₁ne hfr
-
-theorem burnsideF48_mem_normalizer_subgroupOf_iff {E : Type} [Group E] {Gp X : Subgroup E}
-    (hX : X ≤ Gp) (g : ↥Gp) :
-    g ∈ Subgroup.normalizer ((X.subgroupOf Gp : Subgroup ↥Gp) : Set ↥Gp) ↔
-      (g : E) ∈ Subgroup.normalizer (X : Set E) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    by_cases hy : y ∈ Gp
-    · have := h ⟨y, hy⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · refine iff_of_false (fun hyX => hy (hX hyX)) (fun hyX => hy ?_)
-      have h1 : (g : E)⁻¹ * ((g : E) * y * (g : E)⁻¹) * (g : E) ∈ Gp :=
-        Gp.mul_mem (Gp.mul_mem (Gp.inv_mem g.2) (hX hyX)) g.2
-      simpa [mul_assoc] using h1
-  · intro h y
-    simpa [Subgroup.mem_subgroupOf] using h (y : E)
 
 noncomputable abbrev burnsideF48_conj {E : Type} [Group E] (Gp : Subgroup E) [Gp.Normal] :
     E →* MulAut ↥Gp :=
@@ -708,7 +618,7 @@ theorem burnsideF48_normalizer_le {E : Type} [Group E] {Gp M₁ M₂ : Subgroup 
       ((Subgroup.normalizer ((Gp ⊓ M₁ : Subgroup E) : Set E)).inv_mem hhN)
     simpa using this
   have hg := hsn ⟨n, hn⟩
-    ((burnsideF48_mem_normalizer_subgroupOf_iff (inf_le_left : Gp ⊓ M₁ ≤ Gp) ⟨n, hn⟩).2 hnN)
+    ((kg7One_mem_normalizer_iff (inf_le_left : Gp ⊓ M₁ ≤ Gp) ⟨n, hn⟩).2 hnN)
   exact M₁.mul_mem (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hg)).2 hh.1
 
 theorem burnsideF48_isLieParabolics_subgroupOf {E : Type} [Group E] {p : ℕ} {Gp M₁ M₂ : Subgroup E}
@@ -747,15 +657,6 @@ theorem burnsideF48_exists_data_of_yam {κ : ChF.GLKind} {f : ℕ} {E : Type} [G
     · rw [hsn2] at hg
       exact hg
 
-open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
-theorem burnsideF48_mem_stv_lv_iff {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) (g : c.G0) : g ∈ stv c c.lv ↔ g ∈ (f2 (c := c)).range := by
-  constructor
-  · intro hg
-    exact stv_lv_le_range_f2 c hg
-  · rintro ⟨a, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a)
-
 open CFSG.Quasithin CFSG.Quasithin.H13.F431 CFSG.Quasithin.RankTwoAmalgam
   CFSG.Quasithin.RankTwoAmalgam.Completion in
 theorem burnsideF48_mem_stv_xv_setting {D : Type} [Group D] (A : LieAmalgamExt D) (hfin : Finite D)
@@ -775,24 +676,12 @@ theorem burnsideF48_mem_stv_lv_setting {D : Type} [Group D] (A : LieAmalgamExt D
     (pm : ℕ) (hpm : 3 ≤ pm) (x : (A.setting hfin pm hpm).ι.G0) :
     x ∈ stv (A.setting hfin pm hpm).ι (A.setting hfin pm hpm).ι.lv ↔
       settingToAut A hfin pm hpm x ∈ A.N2 := by
-  rw [burnsideF48_mem_stv_lv_iff]
+  rw [burnsideF45_mem_stv_lv_iff]
   constructor
   · rintro ⟨a, rfl⟩
     exact a.2
   · intro h
     exact ⟨⟨_, h⟩, Subtype.ext (Subtype.ext rfl)⟩
-
-theorem burnsideF48_center_eq_bot {E : Type} [Group E] {Gp : Subgroup E}
-    (hC : Subgroup.centralizer (Gp : Set E) = ⊥) : Subgroup.center ↥Gp = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have : (z : E) ∈ Subgroup.centralizer (Gp : Set E) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have := Subgroup.mem_center_iff.1 hz ⟨x, hx⟩
-    exact congrArg Subtype.val this
-  rw [hC, Subgroup.mem_bot] at this
-  exact Subtype.ext this
 
 theorem burnsideF48_K_eq {κ : ChF.GLKind} {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 κ 2 f Gp M₁ M₂) {T : Subgroup ↥Gp} (hd : burnsideF48_Data hyp T) :
@@ -824,7 +713,7 @@ theorem burnsideF48_isLieExtGroup_of_isExtension {κ : ChF.GLKind} {f : ℕ} {E 
     (hext : ((burnsideF48_lieExt hyp hd).toLieAmalgamExt.setting hfin pm hpm).IsExtension Ġ) :
     ChF.IsLieExtGroup Ġ κ 2 f := by
   have : Gp.Normal := hyp.normal
-  have hZ : Subgroup.center ↥Gp = ⊥ := burnsideF48_center_eq_bot hyp.centralizer_trivial
+  have hZ : Subgroup.center ↥Gp = ⊥ := kdSporC_center_eq_bot hyp.centralizer_trivial
   have hKeq := burnsideF48_K_eq hyp hd
   set A : LieAmalgamExt ↥Gp := (burnsideF48_lieExt hyp hd).toLieAmalgamExt with hA
   set S := A.setting hfin pm hpm with hS
@@ -879,7 +768,7 @@ theorem burnsideF48_isLieExtGroup_of_isExtension {κ : ChF.GLKind} {f : ℕ} {E 
     exact burnsideF48_isLieParabolics_map eN.toMonoidHom eN.injective hd.lp
   have hIL' := burnsideF48_isLieParabolics_map ν hνinj hIL
   rw [← MonoidHom.range_eq_map] at hIL'
-  exact ⟨ν.range, burnsideF48_isGenLie_of_equiv (eN.trans (MonoidHom.ofInjective hνinj))
+  exact ⟨ν.range, burnsideF4j_isGenLie_congr (eN.trans (MonoidHom.ofInjective hνinj))
     hyp.model, hνnorm, hνcent, S.N12.map ν, S.N1.map ν,
     ((stv S.ι S.ι.lv).subgroupOf S.N).map ν, hIL', hνdyn⟩
 
@@ -904,7 +793,7 @@ theorem burnsideF48_concl_of_setting {κ : ChF.GLKind} {f : ℕ} {E : Type} [Gro
   set A : LieAmalgamExt ↥Gp := L.toLieAmalgamExt with hA
   set S := A.setting hfin pm hpm with hS
   let ψ : (RankTwoAmalgam.ofSubgroups M₁ M₂).Iso S.α := L.iso
-  have : Finite (MulAut ↥Gp) := finite_mulAut_of_finite
+  have : Finite (MulAut ↥Gp) := ggIE_finite_mulAut
   have hG1 : Finite S.α.G1 := inferInstanceAs (Finite ↥A.N1)
   have hG2 : Finite S.α.G2 := inferInstanceAs (Finite ↥A.N2)
   have hN : ∀ (Y : Type) [Group Y] (β : ChF.Cpl M₁ M₂ Y), β.IsFaithful → β.IsSmall κ.m →
@@ -956,15 +845,6 @@ theorem burnsideF48_concl_of_setting {κ : ChF.GLKind} {f : ℕ} {E : Type} [Gro
       have h2 := (h48 Y _ hβN hsN).2 hNtop
       obtain ⟨φ, -, -⟩ := burnsideF48_isQuasiEquivalent_comap ψ β S.ι h2
       exact ⟨(burnsideF48_G0Equiv β).trans (φ.trans eK.symm)⟩
-
-theorem burnsideF48_parabolics_of_compat (hcompat : ChF.NativeChartCompatibilityGoal)
-    {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
-    (hyp : ChF.HypF_4_4 κ p f Gp M₁ M₂) :
-    ChF.IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂) := by
-  obtain ⟨h1, h2, h3⟩ := hyp.toHypF_4_4g.chart_matches
-  have hlp := (hcompat κ p f E Gp hyp.toHypF_4_4g.chart).1
-  rw [← h1, ← h2, ← h3] at hlp
-  exact hlp
 
 open CFSG.Quasithin.H13.F431 CFSG.Blueprint in
 theorem burnsideF48_concl_two_of_F431 {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : ℕ}
@@ -1296,7 +1176,7 @@ theorem burnsideF48_isLieExtGroup_of_isExtension_M {κ : ChF.GLKind} {p f : ℕ}
       exact ⟨⟨_, h⟩, Subtype.ext (Subtype.ext rfl)⟩
   have hl : ∀ x : ι₀.G0, x ∈ stv ι₀ ι₀.lv ↔ ChF.toE ι₀ x ∈ M₂ := by
     intro x
-    rw [burnsideF48_mem_stv_lv_iff]
+    rw [burnsideF45_mem_stv_lv_iff]
     constructor
     · rintro ⟨a, rfl⟩
       exact a.2
@@ -1345,7 +1225,7 @@ theorem burnsideF48_isLieExtGroup_of_isExtension_M {κ : ChF.GLKind} {p f : ℕ}
   have hIL' := burnsideF48_isLieParabolics_map ν hνinj hIL
   rw [← MonoidHom.range_eq_map] at hIL'
   have hρrange : ρ.range = Gp := by rw [MonoidHom.range_eq_map, hρtop]
-  exact ⟨ν.range, burnsideF48_isGenLie_of_equiv
+  exact ⟨ν.range, burnsideF4j_isGenLie_congr
     (((MonoidHom.ofInjective hρinj).trans (MulEquiv.subgroupCongr hρrange)).symm.trans
       (MonoidHom.ofInjective hνinj)) hyp.model, hνnorm, hνcent, S.N12.map ν, S.N1.map ν,
     ((stv S.ι S.ι.lv).subgroupOf S.N).map ν, hIL', hνdyn⟩
@@ -1412,7 +1292,7 @@ theorem burnsideF48_isExtension_M {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Grou
       exact ⟨⟨_, h⟩, Subtype.ext (Subtype.ext rfl)⟩
   have hl : ∀ x : ι₀.G0, x ∈ stv ι₀ ι₀.lv ↔ ChF.toE ι₀ x ∈ M₂ := by
     intro x
-    rw [burnsideF48_mem_stv_lv_iff]
+    rw [burnsideF45_mem_stv_lv_iff]
     constructor
     · rintro ⟨a, rfl⟩
       exact a.2
@@ -1461,9 +1341,9 @@ theorem burnsideF48_isExtension_M {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Grou
   · intro g hg
     rw [hN12] at hg
     rw [hN1]
-    exact (burnsideF48_mem_normalizer_subgroupOf_iff
+    exact (kg7One_mem_normalizer_iff
       ((inf_le_right.trans le_sup_left) : Gp ⊓ M₁ ≤ M₁ ⊔ M₂) g).2 (hyp.dynkin _
-        ((burnsideF48_mem_normalizer_subgroupOf_iff
+        ((kg7One_mem_normalizer_iff
           (((inf_le_right.trans inf_le_left).trans le_sup_left) : Gp ⊓ (M₁ ⊓ M₂) ≤ M₁ ⊔ M₂)
           g).1 hg))
 
@@ -1508,45 +1388,12 @@ theorem burnsideF48_mem_stv_lv_iff' {E : Type} [Group E] {M₁ M₂ : Subgroup E
     x ∈ stv (RankTwoAmalgam.inclusionCompletion M₁ M₂ (M₁ ⊔ M₂) rfl)
         (RankTwoAmalgam.inclusionCompletion M₁ M₂ (M₁ ⊔ M₂) rfl).lv ↔
       ChF.toE (RankTwoAmalgam.inclusionCompletion M₁ M₂ (M₁ ⊔ M₂) rfl) x ∈ M₂ := by
-  rw [burnsideF48_mem_stv_lv_iff]
+  rw [burnsideF45_mem_stv_lv_iff]
   constructor
   · rintro ⟨a, rfl⟩
     exact a.2
   · intro h
     exact ⟨⟨_, h⟩, Subtype.ext (Subtype.ext rfl)⟩
-
-theorem burnsideF48_pCoreOf_le_sylow {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    {H P S : Subgroup E} (hS : ChF.IsSylowOf p S H) (hSP : S ≤ P) (hPH : P ≤ H) :
-    pCoreOf p P ≤ S := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hSH, hSp, hSidx⟩ := hS
-  have h1 : IsPGroup p (S.subgroupOf P) := hSp.comap_subtype
-  have hdvd : S.relIndex P ∣ S.relIndex H :=
-    ⟨P.relIndex H, (Subgroup.relIndex_mul_relIndex S P H hSP hPH).symm⟩
-  have h2 : ¬ p ∣ (S.subgroupOf P).index := fun h => hSidx (h.trans hdvd)
-  let T : Sylow p ↥P := h1.toSylow h2
-  have hcore : CFSG.pCore p ↥P ≤ (T : Subgroup ↥P) := by
-    have : (CFSG.pCore p ↥P).Normal := CFSG.LieType.BorelTits.pCore_normal p
-    exact (CFSG.LieType.BorelTits.pCore_isPGroup p).le_sylow_of_normal T
-  have h3 : (T : Subgroup ↥P) = S.subgroupOf P := rfl
-  rw [h3] at hcore
-  have := Subgroup.map_mono (f := P.subtype) hcore
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSP] at this
-
-theorem burnsideF48_pCoreOf_le {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    {Gp M₁ M₂ : Subgroup E}
-    (hP : ChF.IsLieParabolics p Gp (Gp ⊓ (M₁ ⊓ M₂)) (Gp ⊓ M₁) (Gp ⊓ M₂)) :
-    pCoreOf p (Gp ⊓ M₁) ≤ M₂ ∧ pCoreOf p (Gp ⊓ M₂) ≤ M₁ := by
-  obtain ⟨S, hS, hB⟩ := hP.1
-  have hSB : S ≤ Gp ⊓ (M₁ ⊓ M₂) := by
-    rw [hB]; exact le_inf hS.1 Subgroup.le_normalizer
-  refine ⟨?_, ?_⟩
-  · have hSP : S ≤ Gp ⊓ M₁ := hSB.trans (inf_le_inf_left _ inf_le_left)
-    exact (burnsideF48_pCoreOf_le_sylow hp hS hSP inf_le_left).trans
-      (hSB.trans (inf_le_right.trans inf_le_right))
-  · have hSP : S ≤ Gp ⊓ M₂ := hSB.trans (inf_le_inf_left _ inf_le_right)
-    exact (burnsideF48_pCoreOf_le_sylow hp hS hSP inf_le_left).trans
-      (hSB.trans (inf_le_right.trans inf_le_left))
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
 theorem burnsideF48_mem_Qbar_xv {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Group E]
@@ -1632,28 +1479,9 @@ theorem burnsideF48_Ql_eq_Qbar {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Group E
     have hxM : ChF.toE (burnsideF48_setting hyp hp hm).ι x ∈ M₂ :=
       ((CFSG.LieType.BorelTits.pCoreOf_le p _) hx).2
     have hx' := (burnsideF48_mem_stv_lv_iff' (M₁ := M₁) (M₂ := M₂) x).2 hxM
-    rw [burnsideF48_mem_stv_lv_iff] at hx'
+    rw [burnsideF45_mem_stv_lv_iff] at hx'
     obtain ⟨a, rfl⟩ := hx'
     exact ⟨a, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-
-open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
-theorem burnsideF48_Qvert_eq_of_equivariant {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) (Q : c.Γ → Subgroup c.G0)
-    (hQ : ∀ (g : c.G0) (v : c.Γ), Q (g • v) = conjSub g (Q v)) (u : c.Γ) :
-    c.Qvert (Q c.xv) (Q c.lv) u = Q u := by
-  have hb : ∀ b : Bool, cond b (Q c.lv) (Q c.xv) = Q (c.baseVert b) := by
-    intro b
-    cases b <;> rfl
-  have hterm : ∀ g : c.G0, g • c.baseVert (CosetGeom.vtype u) = u →
-      conjSub g (cond (CosetGeom.vtype u) (Q c.lv) (Q c.xv)) = Q u := by
-    intro g hg
-    rw [hb, ← hQ, hg]
-  obtain ⟨g0, hg0⟩ := exists_smul_eq_baseVert c u
-  unfold Completion.Qvert
-  exact le_antisymm (iSup₂_le fun g hg => (hterm g hg).le)
-    ((hterm g0 hg0).ge.trans (le_iSup₂ (f := fun (g : c.G0)
-      (_ : g • c.baseVert (CosetGeom.vtype u) = u) =>
-        conjSub g (cond (CosetGeom.vtype u) (Q c.lv) (Q c.xv))) g0 hg0))
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion in
 theorem burnsideF48_Qu_eq_Qbar {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Group E]
@@ -1661,7 +1489,7 @@ theorem burnsideF48_Qu_eq_Qbar {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Group E
     (u : (burnsideF48_setting hyp hp hm).ι.Γ) :
     ChF.Qu (M₁ := M₁) (M₂ := M₂) p Gp (burnsideF48_setting hyp hp hm).ι u =
       (burnsideF48_setting hyp hp hm).Qbar u := by
-  have h := burnsideF48_Qvert_eq_of_equivariant (burnsideF48_setting hyp hp hm).ι
+  have h := burnsideF45_Qvert_eq_of_equivariant (burnsideF48_setting hyp hp hm).ι
     (burnsideF48_setting hyp hp hm).Qbar
     (fun g v => (burnsideF48_setting hyp hp hm).Qbar_smul g v) u
   rw [← burnsideF48_Qx_eq_Qbar hyp hp hm, ← burnsideF48_Ql_eq_Qbar hyp hp hm] at h
@@ -1676,7 +1504,7 @@ theorem burnsideF48_Qbar_xv_le_stv {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Gro
     (burnsideF48_setting hyp hp hm).Qbar (burnsideF48_setting hyp hp hm).ι.xv ≤
       stv (burnsideF48_setting hyp hp hm).ι w := by
   have : Finite E := hyp.finite
-  have hcore := (burnsideF48_pCoreOf_le hp hP).1
+  have hcore := (burnsideF4b_pCoreOf_le hp hP).1
   have hlv : (burnsideF48_setting hyp hp hm).Qbar (burnsideF48_setting hyp hp hm).ι.xv ≤
       stv (burnsideF48_setting hyp hp hm).ι (burnsideF48_setting hyp hp hm).ι.lv := fun x hx =>
     (burnsideF48_mem_stv_lv_iff' x).2 (hcore ((burnsideF48_mem_Qbar_xv hyp hp hm x).1 hx))
@@ -1698,7 +1526,7 @@ theorem burnsideF48_Qbar_lv_le_stv {κ : ChF.GLKind} {p f : ℕ} {E : Type} [Gro
     (burnsideF48_setting hyp hp hm).Qbar (burnsideF48_setting hyp hp hm).ι.lv ≤
       stv (burnsideF48_setting hyp hp hm).ι w := by
   have : Finite E := hyp.finite
-  have hcore := (burnsideF48_pCoreOf_le hp hP).2
+  have hcore := (burnsideF4b_pCoreOf_le hp hP).2
   have hxv : (burnsideF48_setting hyp hp hm).Qbar (burnsideF48_setting hyp hp hm).ι.lv ≤
       stv (burnsideF48_setting hyp hp hm).ι (burnsideF48_setting hyp hp hm).ι.xv := fun x hx =>
     (burnsideF48_mem_stv_xv_iff x).2 (hcore ((burnsideF48_mem_Qbar_lv hyp hp hm x).1 hx))

@@ -103,7 +103,7 @@ theorem isKleinFour_of_isSylowOf_centralizer_alt
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
     · exact absurd h hne
     · exact h
-  obtain ⟨c, _, hRc⟩ := IsSylowOf.exists_conj hc.sylowR hR
+  obtain ⟨c, _, hRc⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hc.sylowR hR
   have hcardR : Nat.card R = 4 := by
     rw [hRc, Subgroup.card_map_of_injective (MulAut.conj c).injective, hcardR₀]
   have hExpR : Monoid.exponent ↥R = 2 := by

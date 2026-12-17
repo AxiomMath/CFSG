@@ -25,38 +25,23 @@ namespace CFSG.LieType.Steinberg.Adjoint
 
 open CFSG.Blueprint.Chevalley
 
-theorem e7AdjData_checkTables : e7AdjData.checkTables = true := by
-  exact Certificates.certificate119.1
-
-theorem e7AdjData_checkSimple : e7AdjData.checkSimple = true := by
-  exact Certificates.certificate119.2.1
-
-theorem e7AdjData_checkPairNorm : e7AdjData.checkPairNorm = true := by
-  exact Certificates.certificate119.2.2.1
-
-theorem e7AdjData_nR : AdjData.nR .E7 = 126 := by
-  exact Certificates.certificate119.2.2.2.1
-
 theorem e7AdjData_checkWeyl : e7AdjData.checkWeyl = true := by
-  rw [AdjData.checkWeyl, e7AdjData_nR, show (126 : ℕ) = 7 * 18 from rfl]
+  rw [AdjData.checkWeyl, CertificateChecks.Batch119.e7AdjData_nR, show (126 : ℕ) = 7 * 18 from rfl]
   refine e7AdjData.checkWeylRange_of_slices 0 18 7 fun s hs => ?_
   interval_cases s
-  exacts [e7AdjData_checkWeyl_0, e7AdjData_checkWeyl_1, e7AdjData_checkWeyl_2,
-    e7AdjData_checkWeyl_3, e7AdjData_checkWeyl_4, e7AdjData_checkWeyl_5, e7AdjData_checkWeyl_6]
+  exacts [CertificateChecks.Batch79.e7AdjData_checkWeyl_0, CertificateChecks.Batch79.e7AdjData_checkWeyl_1, CertificateChecks.Batch79.e7AdjData_checkWeyl_2,
+    CertificateChecks.Batch79.e7AdjData_checkWeyl_3, CertificateChecks.Batch79.e7AdjData_checkWeyl_4, CertificateChecks.Batch79.e7AdjData_checkWeyl_5, CertificateChecks.Batch79.e7AdjData_checkWeyl_6]
 
 theorem e7AdjData_checkPairs : e7AdjData.checkPairs = true := by
-  rw [AdjData.checkPairs, e7AdjData_nR, show (126 : ℕ) = 7 * 18 from rfl]
+  rw [AdjData.checkPairs, CertificateChecks.Batch119.e7AdjData_nR, show (126 : ℕ) = 7 * 18 from rfl]
   refine e7AdjData.checkPairsRange_of_slices 0 18 7 fun s hs => ?_
   interval_cases s
-  exacts [e7AdjData_checkPairs_0, e7AdjData_checkPairs_1, e7AdjData_checkPairs_2,
-    e7AdjData_checkPairs_3, e7AdjData_checkPairs_4, e7AdjData_checkPairs_5,
-    e7AdjData_checkPairs_6]
+  exacts [CertificateChecks.Batch78.e7AdjData_checkPairs_0, CertificateChecks.Batch78.e7AdjData_checkPairs_1, CertificateChecks.Batch78.e7AdjData_checkPairs_2,
+    CertificateChecks.Batch78.e7AdjData_checkPairs_3, CertificateChecks.Batch78.e7AdjData_checkPairs_4, CertificateChecks.Batch78.e7AdjData_checkPairs_5,
+    CertificateChecks.Batch78.e7AdjData_checkPairs_6]
 
 theorem e7AdjData_valid : e7AdjData.Valid :=
-  ⟨e7AdjData_checkTables, e7AdjData_checkSimple, e7AdjData_checkWeyl, e7AdjData_checkPairs,
-    e7AdjData_checkPairNorm⟩
-
-theorem e7AdjData_checkPinned : e7AdjData.checkPinned = true := by
-  exact Certificates.certificate119.2.2.2.2
+  ⟨CertificateChecks.Batch119.e7AdjData_checkTables, CertificateChecks.Batch119.e7AdjData_checkSimple, e7AdjData_checkWeyl, e7AdjData_checkPairs,
+    CertificateChecks.Batch119.e7AdjData_checkPairNorm⟩
 
 end CFSG.LieType.Steinberg.Adjoint

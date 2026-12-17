@@ -184,11 +184,6 @@ theorem pslToProj_injective {n : Type} [Fintype n] [DecidableEq n]
     ((CFSG.LieType.TwoRank.projGenLinGroup_map_injective (n := n) f).comp
       (Matrix.ProjectiveSpecialLinearGroup.toPGL_injective (n := n) (R := E)))
 
-theorem center_statedSp_eq_bot {n : ℕ} {E : Type} [Field E] [CharP E 2] :
-    Subgroup.center (StatedSp n E) = ⊥ :=
-  (CFSG.LieType.Universal.Symplectic.center_eq n E).trans
-    (CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot (n := n))
-
 end Projective
 
 section Beta

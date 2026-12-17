@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.EvenBN.Tits.I21Filter
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rx
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FAt
 import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6SigOdd
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_3
 
 public section
 
@@ -224,15 +225,6 @@ private theorem exists_noncyclic_three_subgroup_inf (h : TwelveCtx G M p Q H)
     exact hPnc ((MulEquiv.isCyclic (Subgroup.equivMapOfInjective P H.subtype
       H.subtype_injective)).mpr hc)
 
-private theorem two_le_pRank_three_of_not_isCyclic {R : Subgroup G}
-    (hR3 : IsPGroup 3 R) (hRnc : ¬ IsCyclic ↥R) :
-    2 ≤ CFSG.Open.pRank 3 R := by
-  rcases Nat.lt_or_ge (CFSG.Open.pRank 3 R) 2 with hlt | hge
-  · refine absurd (isCyclic_of_pRank_le_one Nat.prime_three (by norm_num) hR3 ?_) hRnc
-    rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-    omega
-  · exact hge
-
 theorem false_of_fi22_kStar (hFi : KFactFi22SectionThreeRank) (h : TwelveCtx G M p Q H)
     {X₁ : Subgroup (StarGroup p H)} (hX₁ : X₁ ≤ starImg p H M) {d : ℕ}
     (hK : CFSG.Blueprint.NativeSporadic.IsSporadic ↥(kStar p M H) .Fi22)
@@ -296,7 +288,7 @@ private theorem center_kStar_eq_bot_of_isPSLType_three (hp : p.Prime)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨e⟩ := hK
   have h := Subgroup.map_center_eq e
-  rw [CFSG.Quasithin.F420.center_projectiveSpecialLinearGroup_eq_bot (n := 3)
+  rw [HardMathSupport.Solomon.LocalBalance.Lemma513Ns.center_psl_eq_bot (n := 3)
     (by norm_num)] at h
   exact (Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center ↥(kStar p M H))
     (f := e.toMonoidHom) e.injective).mp h
@@ -374,7 +366,7 @@ private theorem normalizer_inf_le_starImg_inf (h : TwelveCtx G M p Q H)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hxN ⊢
     rw [hPstar_eq, Subgroup.map_sup, hxN,
       show Subgroup.map (↑(MulAut.conj x)) V = V.map (MulAut.conj x).toMonoidHom from rfl,
-      CFSG.OddStandard.Solomon75.Sec6SigOdd.map_conj_eq_of_mem_centralizer (hKcV hxK)]
+      map_conj_eq_of_mem_centralizer (hKcV hxK)]
   rw [← starImg_inf_eq_of_primeComplementCore_le h]
   refine le_inf inf_le_left ?_
   intro x hx

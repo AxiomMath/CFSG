@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CLift
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -37,31 +42,10 @@ theorem four_dvd_of_no_index_two [Finite G] (h2 : 2 ∣ Nat.card G)
   obtain ⟨N, -, hNS⟩ := exists_normal_isComplement'_of_isCyclic_sylow_two S hcyc
   exact h N (by rw [hNS.symm.index_eq_card, hk])
 
-theorem no_index_two_of_perfect [Group.IsPerfect G] (H : Subgroup G) : H.index ≠ 2 := by
-  intro hH
-  have hle : commutator G ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def, mul_mem_iff_of_index_two hH, mul_mem_iff_of_index_two hH,
-      mul_mem_iff_of_index_two hH, inv_mem_iff, inv_mem_iff]
-    tauto
-  rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at hH
-  omega
-
-theorem mem_of_index_two_of_odd {H : Subgroup G} (hH : H.index = 2) {g : G}
-    (hg : Odd (orderOf g)) : g ∈ H := by
-  obtain ⟨m, hm⟩ := hg
-  have h1 : g = (g ^ (m + 1)) ^ 2 := by
-    rw [← pow_mul, show (m + 1) * 2 = orderOf g + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [h1]
-  exact sq_mem_of_index_two hH _
-
 theorem no_index_two_of_closure_odd {S : Set G} (hS : closure S = ⊤)
     (hodd : ∀ s ∈ S, Odd (orderOf s)) (H : Subgroup G) : H.index ≠ 2 := by
   intro hH
-  have hle : closure S ≤ H := (closure_le H).mpr fun s hs => mem_of_index_two_of_odd hH (hodd s hs)
+  have hle : closure S ≤ H := (closure_le H).mpr fun s hs => mem_of_odd_of_index_two hH (hodd s hs)
   rw [hS, top_le_iff] at hle
   rw [hle, Subgroup.index_top] at hH
   omega
@@ -158,7 +142,7 @@ theorem oddLift_fixed (hZ : Nat.card (center Y) = 2) (hker : π.ker = center Y) 
     by_contra hne
     have hk1 : y⁻¹ * α y ≠ 1 := fun h => hne (by rw [← mul_inv_cancel_left y (α y), h, mul_one])
     have hodd : Odd (orderOf (α y)) := by rw [MulEquiv.orderOf_eq]; exact hy
-    apply not_odd_orderOf_mul_central hy hk (sq_eq_one_of_mem_center hZ hk) hk1
+    apply not_odd_orderOf_mul_central hy hk (ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_self_eq_one_of_mem_center hZ hk) hk1
     rwa [mul_inv_cancel_left]
   exact fun y hy => key hy
 
@@ -189,7 +173,7 @@ theorem abelian_or_center_of_le_map (hZ : Nat.card (center Y) = 2) (hker : π.ke
     intro z hz
     by_cases hz1 : z = 1
     · rw [hz1]; exact one_mem _
-    rw [eq_of_card_two hZ hz (hker hk) hz1 hk1]
+    rw [LieType.Multipliers.L34Upper.eq_of_card_two hZ hz (hker hk) hz1 hk1]
     exact mul_mem (inv_mem ha) hb
   set A := (B.comap π) ⊓ N
   have hπA : Function.Injective (π.comp A.subtype) := fun a b hab =>
@@ -237,7 +221,7 @@ theorem piZ_comm (α : MulAut Y) (y : Y) : piZ (α y) = barAut α (piZ y) :=
 theorem ker_piZ_eq : (piZ (Y := Y)).ker = center Y := QuotientGroup.ker_mk' _
 
 theorem sq_ker_piZ (hZ : Nat.card (center Y) = 2) : ∀ k ∈ (piZ (Y := Y)).ker, k * k = 1 :=
-  fun _ hk => sq_eq_one_of_mem_center hZ (ker_piZ (Y := Y) hk)
+  fun _ hk => ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_self_eq_one_of_mem_center hZ (ker_piZ (Y := Y) hk)
 
 theorem concl_odd_outer [Finite Y] (hZ : Nat.card (center Y) = 2) (α : MulAut Y)
     {T : Set (Y ⧸ center Y)} (hT : ∀ t ∈ T, barAut α t = t) (hTo : ∀ t ∈ T, Odd (orderOf t))

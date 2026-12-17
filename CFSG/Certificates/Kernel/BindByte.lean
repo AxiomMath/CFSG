@@ -4,6 +4,14 @@ public import CFSG.Certificates.Kernel.HOrbSound
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.LceSP.Base
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -11,51 +19,16 @@ namespace CFSG.Certificates.BindL
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Bind CFSG.Certificates.LCE
 
-theorem andB_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem orB_iff (a b : Bool) : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by
-  cases v <;> rfl
-
-theorem brec_eq {α : Sort*} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by
-  cases c <;> rfl
-
-theorem allRec_iff (f : ℕ → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun q acc => andB acc (f q)) n = true ↔
-      ∀ q < n, f q = true
-  | 0 => ⟨fun _ q hq => absurd hq (Nat.not_lt_zero q), fun _ => rfl⟩
-  | n + 1 => by
-    change andB (Nat.rec (motive := fun _ => Bool) true (fun q acc => andB acc (f q)) n) (f n) =
-      true ↔ _
-    rw [andB_iff, allRec_iff f n]
-    constructor
-    · rintro ⟨h1, h2⟩ q hq
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hq with h | rfl
-      · exact h1 q h
-      · exact h2
-    · intro h
-      exact ⟨fun q hq => h q (by omega), h n (by omega)⟩
-
-theorem shr1 (x : ℕ) : Nat.shiftRight x 1 = x / 2 := by
-  change x >>> 1 = x / 2
-  rw [Nat.shiftRight_eq_div_pow, pow_one]
-
-theorem land1 (x : ℕ) : Nat.land x 1 = x % 2 := Nat.and_one_is_mod x
-
 theorem fold_spec (f : ℕ → ℕ) : ∀ k, (∀ j < k, f j < 256) →
     HO.byteFold f k < 256 ^ k ∧ ∀ i < k, HO.byteFold f k / 256 ^ i % 256 = f i
   | 0, _ => ⟨by simp [HO.byteFold], fun _ h => absurd h (Nat.not_lt_zero _)⟩
   | k + 1, hf => by
     obtain ⟨hlt, hb⟩ := fold_spec f k (fun j hj => hf j (by omega))
-    have hlt2 : HO.byteFold f k < 2 ^ (8 * k) := by rw [HO.two_pow_eight_mul]; exact hlt
+    have hlt2 : HO.byteFold f k < 2 ^ (8 * k) := by rw [two_pow_eight_mul]; exact hlt
     have e : HO.byteFold f (k + 1) = HO.byteFold f k + f k * 256 ^ k := by
       change HO.byteFold f k ||| (f k <<< (8 * k)) = _
       rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt hlt2, Nat.shiftLeft_eq,
-        HO.two_pow_eight_mul, Nat.add_comm]
+        two_pow_eight_mul, Nat.add_comm]
     rw [e]
     have hk := hf k (by omega)
     refine ⟨?_, fun i hi => ?_⟩
@@ -63,7 +36,7 @@ theorem fold_spec (f : ℕ → ℕ) : ∀ k, (∀ j < k, f j < 256) →
         _ = (f k + 1) * 256 ^ k := by ring
         _ ≤ 256 * 256 ^ k := Nat.mul_le_mul_right _ (by omega)
         _ = 256 ^ (k + 1) := by ring
-    · rw [HO.byte_concat hlt]
+    · rw [Co1D.byte_concat hlt]
       split_ifs with h
       · exact hb i h
       · have : i = k := by omega
@@ -72,7 +45,7 @@ theorem fold_spec (f : ℕ → ℕ) : ∀ k, (∀ j < k, f j < 256) →
 
 theorem fold_byte (f : ℕ → ℕ) {k : ℕ} (hf : ∀ j < k, f j < 256) {i : ℕ} (hi : i < k) :
     wLet (HO.byteFold f k) i = f i := by
-  rw [HO.wLet_eq]
+  rw [Co1D.wLet_eq]
   exact (fold_spec f k hf).2 i hi
 
 @[expose] def sbE (SB s : ℕ) : ℕ := Nat.land (Nat.shiftRight SB (24 * s)) 16777215
@@ -83,7 +56,7 @@ theorem findSub_spec (SB g : ℕ) : ∀ ns, findSub SB ns g = 0 ∨
   | ns + 1 => by
     have e : findSub SB (ns + 1) g = Bool.rec (motive := fun _ => ℕ) (findSub SB ns g)
         (Nat.succ (Nat.shiftRight (sbE SB ns) 8)) (Nat.beq (Nat.land (sbE SB ns) 255) g) := rfl
-    rw [e, brec_eq]
+    rw [e, bool_rec_eq]
     split_ifs with hb
     · rw [Nat.beq_eq] at hb
       exact Or.inr ⟨ns, by omega, hb, rfl⟩
@@ -95,8 +68,8 @@ theorem subsOK_spec {PRT : ℕ → ℕ} {SB ns : ℕ} (h : subsOK PRT SB ns true
     ∀ s < ns, 0 < wLen (PRT (Nat.shiftRight (sbE SB s) 8)) ∧
       wLet (wWord (PRT (Nat.shiftRight (sbE SB s) 8))) 0 = 2 * Nat.land (sbE SB s) 255 + 1 := by
   intro s hs
-  have h1 := (allRec_iff _ ns).1 h s hs
-  simp only [andB_iff, Nat.blt_eq, Nat.beq_eq] at h1
+  have h1 := (LceP.allRec_iff _ ns).1 h s hs
+  simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at h1
   exact h1
 
 theorem findSub_rel {PRT : ℕ → ℕ} {SB ns PR g : ℕ} (hsub : subsOK PRT SB ns true = true)
@@ -162,15 +135,15 @@ theorem relsSub_sound' {G : Type*} [Group G] (pg cg : ℕ → G) {CRT PRT : ℕ 
     (hPL : ∀ r < PR, ∀ q < wLen (PRT r), wLet (wWord (PRT r)) q < 254) :
     ∀ r < R, bval cg (wWord (CRT r)) (wLen (CRT r)) = 1 := by
   intro r hr
-  have hall := (allRec_iff (fun r => andB (Nat.blt (hget Hs r) PR)
+  have hall := (LceP.allRec_iff (fun r => andB (Nat.blt (hget Hs r) PR)
     (subRel M (PRT (hget Hs r)) (CRT r))) R).1 h r hr
-  simp only [andB_iff, Nat.blt_eq] at hall
+  simp only [Co1D.andB_iff, Nat.blt_eq] at hall
   obtain ⟨hlt, hsub⟩ := hall
   unfold subRel at hsub
-  simp only [andB_iff, Nat.beq_eq] at hsub
+  simp only [Co1D.andB_iff, Nat.beq_eq] at hsub
   obtain ⟨hok, hlen, hw⟩ := hsub
-  have hok' := (allRec_iff _ _).1 hok
-  simp only [Nat.blt_eq, shr1] at hok'
+  have hok' := (LceP.allRec_iff _ _).1 hok
+  simp only [Nat.blt_eq, SlpM.chk_shr] at hok'
   rw [hlen, hw, mapW_eq, ← hP _ hlt]
   have hL := hPL _ hlt
   have hf : ∀ q < wLen (PRT (hget Hs r)),
@@ -179,7 +152,7 @@ theorem relsSub_sound' {G : Type*} [Group G] (pg cg : ℕ → G) {CRT PRT : ℕ 
     intro q hq
     have h1 := hL q hq
     have h2 := hok' q hq
-    simp only [shr1, land1]
+    simp only [SlpM.chk_shr, SlpM.chk_land]
     have h3 := (hM _ (by omega) h2).1
     omega
   unfold bval
@@ -190,7 +163,7 @@ theorem relsSub_sound' {G : Type*} [Group G] (pg cg : ℕ → G) {CRT PRT : ℕ 
   rw [fold_byte _ hf hq]
   have h1 := hL q hq
   have h2 := hok' q hq
-  simp only [shr1, land1]
+  simp only [SlpM.chk_shr, SlpM.chk_land]
   obtain ⟨h3, h4⟩ := hM _ (by omega) h2
   exact letV_ren pg cg h1 h3 h4
 

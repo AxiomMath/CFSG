@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Tab
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,7 +68,7 @@ theorem spanStep_represents {B : Array ℕ} {W : Submodule (ZMod 2) V₀}
       obtain ⟨a, ha, c, hc, rfl⟩ := hw
       rw [Submodule.mem_span_singleton] at hc
       obtain ⟨k, hk⟩ := hc
-      rcases zmod2_eq_zero_or_eq_one k with rfl | rfl
+      rcases zmod2_cases k with rfl | rfl
       · rw [zero_smul] at hk
         subst hk
         simp only [add_zero]
@@ -108,9 +109,9 @@ theorem spanArr_represents (S : List ℕ) :
       intro b hb
       have hb0 : b = 0 := by simpa using hb
       subst hb0
-      rw [vec_zero]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]
       exact Submodule.zero_mem _)
-    (by intro w hw; rw [Submodule.mem_bot] at hw; subst hw; exact ⟨0, by simp, vec_zero⟩)
+    (by intro w hw; rw [Submodule.mem_bot] at hw; subst hw; exact ⟨0, by simp, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero⟩)
   rw [spanArr_eq_foldl]
   simpa using h
 

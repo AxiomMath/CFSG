@@ -285,7 +285,7 @@ theorem exists_elemAbelian_lift_fixed (hA3 : IsPGroup 3 A) {H : Subgroup L'}
       exact (qmk_eq_one_iff).mp this
     refine ⟨Nat.card L', Subtype.ext (Subtype.ext ?_)⟩
     simpa using h1.2
-  have hEb3 : IsPGroup 3 Eb := isPGroup_three_of_isElemAbelian hEb
+  have hEb3 : IsPGroup 3 Eb := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hEb
   have hr : Eb ≤ πA.range := by
     intro xb hxb
     obtain ⟨x, hxH, hx, hxfix⟩ := exists_fixed_lift_mem hA3 hH (hEbH hxb) (hfix · · xb hxb)
@@ -388,7 +388,7 @@ theorem three_dvd_orderOf_qmk {x : L'} (h : 3 ∣ orderOf x) : 3 ∣ orderOf (qm
 theorem ggDeltaAdm_descent (hperf : commutator L' = ⊤) (hA : CFSG.Open.IsElemAbelian 3 A)
     (hadm : GGDeltaAdm 3 L' A) : GGDeltaAdm 3 (Qt L') (A.map (qAutHom L')) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hA3 : IsPGroup 3 A := isPGroup_three_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 A := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hA
   have hcard : Nat.card (A.map (qAutHom L')) = Nat.card A :=
     Subgroup.card_map_of_injective (qAutHom_injective hperf)
   refine ⟨fun eb he3 hfix => ?_, ?_⟩

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3InnerFour
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3InnerMem
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,13 +23,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {Y T L₁ L₂ : Subgroup (LGL 2 V)} {Γ : Set (Subgroup (LGL 2 V))}
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {𝒢 : Set (Subgroup (LGL 2 V))}
   {Zs : Submodule (ZMod 2) V} {m i₀ : ℕ} {δ : Subgroup (LGL 2 V) → ℕ}
-
-private theorem w183k3_eight_le_card_of_three_le_mRank {A : Subgroup (LGL 2 V)}
-    (h : 3 ≤ mRank A) : 8 ≤ Nat.card A := by
-  have : Nonempty ↥A := (OneMemClass.coe_nonempty A).to_subtype
-  have hlog : 3 ≤ Nat.log 2 (Nat.card A) := by simpa only [mRank] using h
-  have hpow : 2 ^ 3 ≤ Nat.card A := Nat.pow_le_of_le_log Nat.card_pos.ne' hlog
-  simpa using hpow
 
 theorem w183k3_false_of_swap (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br3TwoComp Y T L₁ L₂)
     {X₀ : Subgroup (MulAut (↥L₁ ⧸ Subgroup.center ↥L₁))}
@@ -50,7 +45,7 @@ theorem w183k3_false_of_swap (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br
   have hSyl : IsSylowIn 2 (T ⊓ X₁) X₁ := w183two_isSylowIn_inf_X₁ hc.sylow hL.toBase
   obtain ⟨D₀, hD₀mem, hD₀X₁⟩ := w183two_exists_type_one hc.h131 hTY hL.toBase hone hne
   have hD₀card : 8 ≤ Nat.card D₀ :=
-    w183k3_eight_le_card_of_three_le_mRank (hrk D₀ hD₀mem)
+    w183b2_eight_le_card_of_three_le_mRank (hrk D₀ hD₀mem)
   obtain ⟨D, hDmem, hDT, -, -, -, hgen⟩ :=
     w183k3_exists_normal_member (R := X₁) (L := L₁) (T := T)
       hc.h131 inf_le_left hL.core₁ hSyl hX₀ hX₀n hnc hD₀mem hD₀X₁
@@ -91,7 +86,7 @@ theorem w183k3_false_of_swap (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br
   have hD2 : IsPGroup 2 D := (hc.h131.isElemAb D hDmem).isPGroup
   have hDle : D ≤ (⊥ : Subgroup (LGL 2 V)) := by
     have h1 : D ≤ D ⊓ (quasiCentre L₁ ⊔ quasiCentre L₂) := le_inf le_rfl hleK
-    rwa [isPGroup_inf_odd_eq_bot hD2 hL.odd_kStar] at h1
+    rwa [RonanF13.inf_eq_bot_of_odd hD2 hL.odd_kStar] at h1
   exact hc.h131.ne_bot D hDmem (le_bot_iff.mp hDle)
 
 theorem br3_false_of_one_sided (rows : Br3Rows) (hc : Br2Common Y Γ VA T 𝒢 Zs m i₀ δ)
@@ -125,7 +120,7 @@ theorem br3_false_of_one_sided (rows : Br3Rows) (hc : Br2Common Y Γ VA T 𝒢 Z
       exact IsElemAbelian.map (IsElemAbelian.subgroupOf (hc.h131.isElemAb D₀ hD₀mem) X₁) ψ
     have hD₀card : 8 ≤ Nat.card (imgOf ψ D₀) := by
       rw [hL.core₁.card_imgOf_psiQuot hD₀X₁ (hc.h131.isElemAb D₀ hD₀mem).isPGroup]
-      exact w183k3_eight_le_card_of_three_le_mRank (hrk D₀ hD₀mem)
+      exact w183b2_eight_le_card_of_three_le_mRank (hrk D₀ hD₀mem)
     have hX₀ : autNoDynkin (↥L₁ ⧸ Subgroup.center ↥L₁) ≤ ψ.range := by
       rw [← hgen (imgOf ψ D₀) hD₀Ae hD₀card]
       refine sup_le ?_ (imgOf_le_range ψ D₀)
@@ -141,7 +136,7 @@ theorem br3_false_of_one_sided (rows : Br3Rows) (hc : Br2Common Y Γ VA T 𝒢 Z
       · rw [imgOf]
         exact IsElemAbelian.map (IsElemAbelian.subgroupOf (hc.h131.isElemAb D hD) X₁) ψ
       · rw [hL.core₁.card_imgOf_psiQuot hDX (hc.h131.isElemAb D hD).isPGroup]
-        exact w183k3_eight_le_card_of_three_le_mRank (hrk D hD)
+        exact w183b2_eight_le_card_of_three_le_mRank (hrk D hD)
     exact w183k3_false_of_swap hc.toBr1Base hL hX₀ hX₀n hmem hnc hone hrk hne
 
 end W183K3

@@ -219,7 +219,7 @@ theorem w16q_exists_theta (d : DichCfg M V₀ V U S H φ)
     intro i hi
     rw [Subgroup.mem_centralizer_iff]
     intro j hj
-    exact B2F.isElemAbelian_comm hIea hj hi
+    exact RankThreeTheoremC.parity_comm hIea hj hi
   let ρK : ↥K →* ↥(D.img K) :=
     (D.ρ.comp (Subgroup.inclusion hKH)).codRestrict (D.img K) fun k =>
       D.mem_img.mpr ⟨Subgroup.inclusion hKH k, by simp, rfl⟩
@@ -239,7 +239,7 @@ theorem w16q_exists_theta (d : DichCfg M V₀ V U S H φ)
       exact (D.ρ_eq_one_iff (Subgroup.inclusion hKH k)).mpr (by
         rw [Subgroup.mem_centralizer_iff]
         intro j hj
-        exact B2F.isElemAbelian_comm hIea hj hk)
+        exact RankThreeTheoremC.parity_comm hIea hj hk)
   have hker_φ : φ.ker = I.subgroupOf K := by
     ext k
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]

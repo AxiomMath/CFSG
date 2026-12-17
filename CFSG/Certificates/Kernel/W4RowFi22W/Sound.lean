@@ -27,11 +27,9 @@ variable {n w h : ℕ} {L : ℕ → ℕ} {ℓ : ℕ → Equiv.Perm (Fin n)} {E :
   | [] => 1
   | r :: rs => refsPerm ℓ E rs * refPerm ℓ E r
 
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem actW_cons (k : ℕ) (l : List ℕ) (p : ℕ) :
     actW w L (k :: l) p = actW w L l (at' w (L k) p) :=
-  strictN_eq' _ _
+  KS.QMdlK.strictN_q _ _
 
 theorem actPerm_append (a b : List ℕ) : actPerm ℓ (a ++ b) = actPerm ℓ b * actPerm ℓ a := by
   induction a with
@@ -122,7 +120,7 @@ theorem refsAct_eq : ∀ (rs : List ℕ) (p : ℕ) (hp : p < n),
   | [], _, _ => rfl
   | r :: rs, p, hp => by
     have e : refsAct w h L E (r :: rs) p = refsAct w h L E rs (refAct w h L E r p) :=
-      strictN_eq' _ _
+      KS.QMdlK.strictN_q _ _
     rw [e, refAct_eq H hE r p hp, refsAct_eq rs _ (refPerm ℓ E r ⟨p, hp⟩).2]
     simp [refsPerm, Equiv.Perm.mul_apply]
 

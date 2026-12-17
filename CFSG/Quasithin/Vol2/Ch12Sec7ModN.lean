@@ -117,14 +117,14 @@ theorem codes_all_of
         · exact hPrx
         · exact hPry
     · have h1' : presv p1c ry.toB6 = false := by simpa using h1
-      refine hcl _ (fun g' hg' => ?_) g (mem_of_genAll (cert_gen1 ry hryd h1' hry2) g hg)
+      refine hcl _ (fun g' hg' => ?_) g (mem_of_genAll (CFSG.KP.C7215.c11 ry hryd h1' hry2) g hg)
       rcases List.mem_append.1 hg' with hg' | hg'
       · exact hs0 g' hg'
       · simp only [List.mem_cons, List.not_mem_nil, or_false] at hg'
         rw [hg']
         exact hPry
   · have h2' : presv l2c rx.toB6 = false := by simpa using h2
-    refine hcl _ (fun g' hg' => ?_) g (mem_of_genAll (cert_gen1 rx hrxd hrx1 h2') g hg)
+    refine hcl _ (fun g' hg' => ?_) g (mem_of_genAll (CFSG.KP.C7215.c11 rx hrxd hrx1 h2') g hg)
     rcases List.mem_append.1 hg' with hg' | hg'
     · exact hs0 g' hg'
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hg'
@@ -225,7 +225,7 @@ theorem lemma12_7_2_zero
     exact Bool.false_ne_true this
   have hmax1 : IsMaxSubgroupIn (L ⊔ Q) (P1 T L V) := by
     refine ⟨hlt1, fun K hPK hKLQ => ?_⟩
-    obtain ⟨x, hxK, hxP⟩ := IsConcreteLE.exists_of_lt hPK
+    obtain ⟨x, hxK, hxP⟩ := exists_mem_notMem_of_lt hPK
     obtain ⟨A, hAK, hxN, hAe⟩ := hcodeMc K hKLQ x hxK
     have hA1 : presv p1c A.toB6 = false := by
       by_contra hne
@@ -236,7 +236,7 @@ theorem lemma12_7_2_zero
     exact hall_of K (hB1.trans hPK.le) hKLQ hAK hA1 ⟨aA, A4.autOn_mono hPK.le haA1, haA⟩ hwA2
   have hmax2 : IsMaxSubgroupIn (L ⊔ Q) (P2 T L V) := by
     refine ⟨hlt2, fun K hPK hKLQ => ?_⟩
-    obtain ⟨x, hxK, hxP⟩ := IsConcreteLE.exists_of_lt hPK
+    obtain ⟨x, hxK, hxP⟩ := exists_mem_notMem_of_lt hPK
     obtain ⟨A, hAK, hxN, hAe⟩ := hcodeMc K hKLQ x hxK
     have hA2 : presv l2c A.toB6 = false := by
       by_contra hne

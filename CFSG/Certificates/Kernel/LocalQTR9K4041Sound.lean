@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTR9CodeSound
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Init.Core
 
 public section
 
@@ -30,12 +31,12 @@ theorem s4041k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (x1 u0 d2 : R9
   subst hx hu hd ht
   have hr : ∀ r ∈ L, sl4041 (codeR x1) (codeR u0) (codeR d2) (Tl.map codeR) w2 cent (codeR r) =
       true := fun r h => allSLc_sound hs r ((hL r).1 h)
-  simp only [sl4041, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hr
-  simp only [P.notB_iff, P.impB_iff, P.anyL_iff, P.beq_iff, S.memL_iff, mulK_codeR, cofK_codeR,
+  simp only [sl4041, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hr
+  simp only [P.notB_iff, P.impB_iff, P.anyL_iff, beq_eq_true, S.memL_iff, mulK_codeR, cofK_codeR,
     oneK_eq, codeR_eq_iff, invoK_codeR, commK_codeR, anyLL_iff, List.mem_cons,
     List.not_mem_nil, or_false, allL_mapR] at hr
-  simp only [c4041, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hk
-  simp only [P.notB_iff, P.impB_iff, P.anyL_iff, P.allL_iff, P.beq_iff, allLL_iff, mulK_codeR,
+  simp only [c4041, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hk
+  simp only [P.notB_iff, P.impB_iff, P.anyL_iff, P.allL_iff, beq_eq_true, allLL_iff, mulK_codeR,
     cofK_codeR, oneK_eq, codeR_eq_iff, commK_codeR, P.andB_iff] at hk
   obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11⟩ := hk
   have hI : ∀ a ∈ L.filter (fun r => r != rone && rmul r r == rone), a ∈ L ∧

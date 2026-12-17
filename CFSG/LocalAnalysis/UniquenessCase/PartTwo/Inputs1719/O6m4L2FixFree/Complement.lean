@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.Families
 import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem nondegenerate_polarBilin_complement {K V : Type} [Field K] [AddCommGroup
     (hd : Disjoint W A) (hs : W ⊔ A = Φ.polar.perp W) (q : QuadraticForm K ↥A)
     (hq : ∀ a a' : ↥A, QuadraticMap.polar q a a' = Φ.polar.β ↑a ↑a') :
     (QuadraticMap.polarBilin q).Nondegenerate := by
-  apply CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall
+  apply nondegenerate_polarBilin
   intro v hv
   apply Subtype.ext
   apply eq_zero_of_polar_eq_zero_complement Φ hd hs v.2

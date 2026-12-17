@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.A8S.TopPerm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,7 +30,7 @@ theorem card_centralizer_dvd_one_ninety_two {σ : alternatingGroup (Fin 8)} (h2 
 theorem card_centralizer_dvd_one_ninety_two_of_mulEquiv {X : Type} [Group X]
     (e : X ≃* alternatingGroup (Fin 8)) {α : X} (h2 : α * α = 1) (h1 : α ≠ 1) :
     Nat.card (Subgroup.centralizer ({α} : Set X)) ∣ 192 := by
-  rw [card_centralizer_mulEquiv e α]
+  rw [card_centralizer_congr e α]
   refine card_centralizer_dvd_one_ninety_two ?_ ?_
   · rw [pow_two, ← map_mul, h2, map_one]
   · intro h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,7 +44,7 @@ theorem commSub_stable_of_commute {X : Subgroup (MulAut W)} {c : MulAut W}
       refine ⟨y, hy, ?_⟩
       show c * y * c⁻¹ = y
       rw [hc y hy, mul_inv_cancel_right]
-  have h := commSub_map_conj X c
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj X c
   rw [hX] at h
   rw [h]
   exact ⟨u, hu, rfl⟩
@@ -184,7 +185,7 @@ theorem card_commSub (h : Hyp101 G X) :
       obtain ⟨x, hx, -⟩ := h.2.2.2.2.1 w₀ hw₀ hw₀1 w hwS hw1
       exact ⟨x, Subtype.ext hx⟩
   have h1 := Nat.card_congr (Equiv.ofBijective f hf)
-  rw [card_diff_one] at h1
+  rw [card_diff_one'] at h1
   have h2 : 0 < Nat.card (commSub (⊤ : Subgroup W) X) := Nat.card_pos
   omega
 
@@ -196,7 +197,7 @@ theorem fixV_eq_of_le (hW : ∀ w : W, w ^ 2 = 1) (h : Hyp101 G X) {A : Subgroup
     push Not at hall
     exact hA ((Subgroup.eq_bot_iff_forall A).2 hall)
   have hv' : v ∈ fixV X ⊔ commSub ⊤ X := by
-    rw [fixV_sup_commSub_eq_top' hW h.2.2.2.1]
+    rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW h.2.2.2.1]
     exact Subgroup.mem_top v
   obtain ⟨u, hu, c, hc, rfl⟩ := Subgroup.mem_sup.1 hv'
   have hac : a c = c := by
@@ -247,7 +248,7 @@ theorem commSub_le_fixV_of_commute (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X)
     by_contra hall
     push Not at hall
     have h1 : w' ∈ fixV X ⊓ commSub ⊤ X := ⟨hall, hU'U hw'U'⟩
-    rw [fixV_inf_commSub_eq_bot' hW hX.2.2.2.1] at h1
+    rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hX.2.2.2.1] at h1
     exact hw'1 h1
   have hc1 : x w' * w'⁻¹ ∈ commSub (⊤ : Subgroup W) Y :=
     (commSub ⊤ Y).mul_mem (hXU' x hx w' hw'U') ((commSub ⊤ Y).inv_mem hw'U')
@@ -295,7 +296,7 @@ theorem commSub_inf_commSub_eq_bot (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X)
   rw [eq_bot_iff]
   intro w hw
   have h2 : w ∈ fixV Y ⊓ commSub ⊤ Y := ⟨h1 hw.1, hw.2⟩
-  rwa [fixV_inf_commSub_eq_bot' hW hY.2.2.2.1] at h2
+  rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hY.2.2.2.1] at h2
 
 end Hyp
 
@@ -304,3 +305,21 @@ end Pf
 end Asc81c
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w16g_commSub_top_sup_le (X Y : Subgroup (MulAut W)) :
+    commSub (⊤ : Subgroup W) (X ⊔ Y) ≤
+      commSub (⊤ : Subgroup W) X ⊔ commSub (⊤ : Subgroup W) Y := by
+  have h := CFSG.Quasithin.Asc81c.Pf.commSub_iSup (fun b : Bool => cond b X Y)
+  rw [iSup_bool_eq, iSup_bool_eq] at h
+  exact h.le
+
+end CFSG.LocalAnalysis.WeakClosure81

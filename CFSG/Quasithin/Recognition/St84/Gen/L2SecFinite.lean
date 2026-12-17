@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinDS
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F7TwoFix
 public import CFSG.Quasithin.Background.F918H5
@@ -121,7 +120,7 @@ private theorem l2SecFin_core (hQ : ∀ p ∈ pCoreOf 2 L, ∀ v ∈ V, ⁅p, v�
   intro p hp v hv
   have hpL : (p : G) ∈ pCoreOf 2 L := by
     have hmem := Subgroup.mem_map_of_mem (f := L.subtype) hp
-    rwa [CFSG.Quasithin.Vol2.Ch10.SecB.KRP.map_pCoreOf_subgroupOf le_rfl] at hmem
+    rwa [LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map le_rfl] at hmem
   have hcoe : ((⁅p, v⁆ : ↥L) : G) = ⁅(p : G), (v : G)⁆ :=
     map_commutatorElement (f := L.subtype) (g₁ := p) (g₂ := v)
   exact Subgroup.mem_subgroupOf.mpr

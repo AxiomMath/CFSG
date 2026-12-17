@@ -6,6 +6,8 @@ public import CFSG.LargeExtraspecial.A2ModBasic
 public import CFSG.LargeExtraspecial.AS35YLSCen
 public import CFSG.LargeExtraspecial.S12InspPSLMain
 public import CFSG.LargeExtraspecial.S12InspSpOSp
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -63,7 +65,7 @@ theorem a2Action_EhatAsc_YN (hS : S.SixHyp) (hc : center S.LbarAsc = ⊥) :
   refine ⟨S.q_nondegenerate, actHat_YL_injective hc, actHat_YL_isometry hc, ?_⟩
   rintro _ ⟨l, hl, rfl⟩
   rw [actHat_YL_mk]
-  exact isTypeA_of_mem_DbarAsc_YL hS hl
+  exact AS35V.isTypeA_of_mem_DbarAsc hS hl
 
 theorem card_quot_dvd_YN (hc : center S.LbarAsc = ⊥) :
     Nat.card (S.LbarAsc ⧸ center S.LbarAsc) ∣
@@ -90,7 +92,7 @@ theorem two_mul_card_quot_le_YN (hS : S.SixHyp) (hst : S.Asc512Standing)
 theorem false_of_lieModel_PSL4_YN (hc : center S.LbarAsc = ⊥)
     (hw : S.width = 4) (hL : LieModel (S.LbarAsc ⧸ center S.LbarAsc) .PSL 4 2 1)
     (hirr : S.LbarIrred_YL) : False := by
-  obtain ⟨φ⟩ := psl_nonempty_mulEquiv_sl_of_lieModel hL
+  obtain ⟨φ⟩ := Quasithin.Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL
   have hdim : finrank (ZMod 2) S.Qt = 8 := by rw [S.finrank_Qt_eq_two_mul_width, hw]
   set H := S.LbarAsc.map S.O.subtype
   have ψ : H ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) :=

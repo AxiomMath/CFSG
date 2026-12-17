@@ -29,7 +29,7 @@ theorem crossed_image_trivial_or_top {N X E I : Subgroup G} {t : G}
     (htrans : ∀ e ∈ E, e ≠ 1 → ∀ e' ∈ E, e' ≠ 1 → ∃ c ∈ I, c * e * c⁻¹ = e') :
     N ⊓ centralizer (E : Set G) ≤ centralizer ({t} : Set G) ∨
       CFSG.LocalAnalysis.EvenBN.Common.RegularNormalData N X E (N ⊓ centralizer (E : Set G)) t := by
-  have htX : t ∈ X := hsup ▸ mem_sup_right (mem_zpowers t)
+  have htX : t ∈ X := hsup ▸ Subgroup.mem_sup_right (mem_zpowers t)
   have hEX : E ≤ X := hsup ▸ le_sup_left
   have hcommX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : X) ⟨y, hy⟩)
@@ -51,7 +51,7 @@ theorem crossed_image_trivial_or_top {N X E I : Subgroup G} {t : G}
   by_cases hall : N ⊓ centralizer (E : Set G) ≤ centralizer ({t} : Set G)
   · exact Or.inl hall
   right
-  obtain ⟨y₀, hy₀, hy₀t⟩ := IsConcreteLE.not_le_iff_exists.mp hall
+  obtain ⟨y₀, hy₀, hy₀t⟩ := not_le_iff_exists_mem_notMem.mp hall
   set e₀ := y₀⁻¹ * t * y₀ * t
   have he₀E : e₀ ∈ E := hcross y₀ hy₀.1
   have he₀1 : e₀ ≠ 1 := by

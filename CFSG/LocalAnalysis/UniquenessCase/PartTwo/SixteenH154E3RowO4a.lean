@@ -145,25 +145,6 @@ private theorem s16h_natNorm_elemAbelian_le_omegaMinus4_one {K : Type} [Field K]
     _ ≤ q ^ 1 := Nat.pow_le_pow_right hq.pos hk1
     _ = q := pow_one q
 
-omit [Finite W] in
-private theorem s16h_e3_o4a_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
 theorem s16h_H5_row_O4_two_one {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t) (h : s16h_H5RowO4 L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 2)
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) : s16h_BlockBound A L q 1 := by
@@ -174,7 +155,7 @@ theorem s16h_H5_row_O4_two_one {A L : Subgroup (MulAut W)} {t : MulAut W}
   let : Finite K := hKfin
   let : CharP K 2 := hKchar
   have hU : E ≤ stabSub (commSub ⊤ L) := fun g hg =>
-    s16h_e3_o4a_commSub_stab (L := L) (g := g) (Subgroup.mem_inf.mp (hE hg)).2
+    s16h_zresGroup_commSub_stab (L := L) (g := g) (Subgroup.mem_inf.mp (hE hg)).2
   have hcard := card_autSub_mul (A := E) (U := commSub ⊤ L) hU
   have hle : Nat.card ↥D ≤ q :=
     s16h_natNorm_elemAbelian_le_omegaMinus4_one (K := K) (b := b) (c := c)
@@ -196,18 +177,18 @@ theorem s16h_H5_row_O4_two_fix {A L : Subgroup (MulAut W)} {t : MulAut W}
     s16h_H5_row_O4_two_bridge_strong hc h (q := 3) Nat.prime_three (by norm_num) hE hEab
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by norm_num) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by norm_num) hKcard
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (mem_inf.mp (hE he)).2
-  have hEU : E ≤ stabSub U := fun e he => s16h_e3_o4a_commSub_stab (L := L) (g := e) (hEN he)
+  have hEU : E ≤ stabSub U := fun e he => s16h_zresGroup_commSub_stab (L := L) (g := e) (hEN he)
   have hEfix : E ≤ stabSub (fixV L) := fun e he =>
-    s16h_H5O4a_normalizer_le_stabSub_fixV (hEN he)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (hEN he)
   have hEZ : E ≤ stabSub Z := fun e he =>
-    s16h_H5O4a_stabSub_inf (hEU he) (hEfix he)
+    s16h_stabSub_inf (hEU he) (hEfix he)
   have hLU : L ≤ stabSub U := fun l hl =>
-    s16h_e3_o4a_commSub_stab (Subgroup.le_normalizer hl)
-  have hLfix : L ≤ stabSub (fixV L) := s16h_H5O4a_le_stabSub_fixV L
+    s16h_zresGroup_commSub_stab (Subgroup.le_normalizer hl)
+  have hLfix : L ≤ stabSub (fixV L) := s16h_le_stabSub_fixV L
   have hLZ : L ≤ stabSub Z := fun l hl =>
-    s16h_H5O4a_stabSub_inf (hLU hl) (hLfix hl)
+    s16h_stabSub_inf (hLU hl) (hLfix hl)
   set X₀ : Subgroup (MulAut W) := stabSub U ⊓ stabSub Z with hX₀def
   have hX₀U : X₀ ≤ stabSub U := inf_le_left
   have hX₀Z : X₀ ≤ stabSub Z := inf_le_right

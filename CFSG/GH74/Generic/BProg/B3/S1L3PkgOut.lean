@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B2.PumpupTableOutU3
 public import CFSG.GH74.Generic.S3.V1InnerLib
 
 import CFSG.GH74.KGroups.L3EpsUniInv
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -83,16 +84,16 @@ theorem exists_psl2_fixed {L : Type} [Group L] [Finite L] (hL : B1.QShape3SD L) 
       Nonempty (↥N ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) k) := by
   obtain ⟨p, f, hp, hp2, hq, h | h⟩ := hL
   · have h5 : 5 ≤ p ^ f := by omega
-    obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv (stated_of_lieModel_PSL h.1)
+    obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv (B2.T4.T4OutCore.stated_PSL h.1)
     have hpodd : Odd p := hp.odd_of_ne_two hp2
     have hf : Odd f := odd_of_pow_mod_four_eq_three hpodd h.2
     have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
     obtain ⟨N, hN, hfix, hnorm, hN2⟩ := exists_psl2_fixed_lin hp hF hf h2 (by omega) e hγ hγout
     exact ⟨p, f, F, inferInstance, inferInstance, N, hp, hp2, hf.pos, h5, hF, hN, hfix, hnorm, hN2⟩
   · have h5 : 5 ≤ p ^ f := by omega
     obtain ⟨k, _, _, N, hk, hN, hfix, hnorm, hN2⟩ :=
-      exists_psl2_fixed_uni hp hp2 h5 (stated_of_lieModel_PSU h.1) hγ hγout
+      exists_psl2_fixed_uni hp hp2 h5 (B2.T4.T4OutCore.stated_PSU h.1) hγ hγout
     have hf : 1 ≤ f := by
       by_contra hf0
       have : f = 0 := by omega

@@ -7,6 +7,11 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -25,7 +30,7 @@ theorem conclusion_of_simple {A N : Subgroup G} (h : Hyp31 A) (hN : N.Normal)
   have hq := h.standard.1
   have hCN : centralizer (N : Set G) = ⊥ :=
     eq_bot_of_normal_le_centralizer h normal_centralizer (centralizer_le hAN)
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_not_commute hq
+  obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm hq
   have hnonab : ∃ x y : N, x * y ≠ y * x :=
     ⟨⟨a, hAN ha⟩, ⟨b, hAN hb⟩, fun e => hab (congrArg Subtype.val e)⟩
   obtain ⟨hNq, -⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab
@@ -86,7 +91,7 @@ theorem conj_inf_eq_bot {g h : G} (hne : conj L g ≠ conj L h) : conj L g ⊓ c
 
 theorem commute_of_ne {g h : G} (hne : conj L g ≠ conj L h) {x y : G} (hx : x ∈ conj L g)
     (hy : y ∈ conj L h) : x * y = y * x :=
-  commute_of_inf_eq_bot ((S.conj_le g).trans (S.le_normalizer h))
+  mul_comm_of_inf_eq_bot ((S.conj_le g).trans (S.le_normalizer h))
     ((S.conj_le h).trans (S.le_normalizer g)) (S.conj_inf_eq_bot hne) hx hy
 
 theorem normalClosure_eq : normalClosure (L : Set G) = N := by
@@ -152,18 +157,18 @@ theorem false_of_not_le (hAN : ¬ A ≤ N) : False := by
     exact S.ne_bot (le_bot_iff.mp hle)
   obtain ⟨y, hyN, hy2, hyu⟩ := exists_involution_commute huu
     (by rw [normalizer_eq_top_iff.mpr S.normal]; exact mem_top u) hNeven
-  have hyK := hKN y hyN (mem_normalizer_of_commute hstd huK hu hyu)
+  have hyK := hKN y hyN (standardComponentIsStandard.mem_normalizer_of_commute hstd huK hu hyu)
   have hyy : y * y = 1 := by rw [← sq, ← hy2, pow_orderOf_eq_one]
   have hinv : ∀ g, ∃ z ∈ conj L g, z ∈ centralizer (A : Set G) ∧ orderOf z = 2 := by
     intro g
     obtain ⟨z, hzL, hz2, hzy⟩ :=
       exists_involution_commute hyy (S.le_normalizer g hyN) (S.even_card g)
-    exact ⟨z, hzL, hKN z (S.conj_le g hzL) (mem_normalizer_of_commute hstd hyK hy2 hzy), hz2⟩
+    exact ⟨z, hzL, hKN z (S.conj_le g hzL) (standardComponentIsStandard.mem_normalizer_of_commute hstd hyK hy2 hzy), hz2⟩
   have hall : ∀ g h, conj L g ≠ conj L h → conj L g ≤ centralizer (A : Set G) := by
     intro g h hne x hx
     obtain ⟨z, hzL, hzK, hz2⟩ := hinv h
     exact hKN x (S.conj_le g hx)
-      (mem_normalizer_of_commute hstd hzK hz2 (S.commute_of_ne hne hx hzL))
+      (standardComponentIsStandard.mem_normalizer_of_commute hstd hzK hz2 (S.commute_of_ne hne hx hzL))
   have hLN : ∀ g, conj L g = L := by
     by_contra hcon
     push Not at hcon
@@ -247,10 +252,10 @@ theorem not_mem_normalizer_conj (hAN : A ≤ N) (hdiag : ∀ g, ¬ A ≤ conj L 
   intro hug
   have huu : u * u = 1 := by rw [← sq, ← hu, pow_orderOf_eq_one]
   obtain ⟨y, hyL, hy2, hyu⟩ := exists_involution_commute huu hug (S.even_card g)
-  have hyK := hKL g y hyL (mem_normalizer_of_commute hstd huK hu hyu)
+  have hyK := hKL g y hyL (standardComponentIsStandard.mem_normalizer_of_commute hstd huK hu hyu)
   have hother : ∀ h, conj L h ≠ conj L g → conj L h ≤ centralizer (A : Set G) :=
     fun h hne x hx =>
-      hKL h x hx (mem_normalizer_of_commute hstd hyK hy2 (S.commute_of_ne hne hx hyL))
+      hKL h x hx (standardComponentIsStandard.mem_normalizer_of_commute hstd hyK hy2 (S.commute_of_ne hne hx hyL))
   set M : Subgroup G := ⨆ (h : G) (_ : conj L h ≠ conj L g), conj L h
   have hMK : M ≤ centralizer (A : Set G) := iSup₂_le fun h hne => hother h hne
   have hMnorm : M ≤ normalizer (conj L g : Set G) :=
@@ -264,7 +269,7 @@ theorem not_mem_normalizer_conj (hAN : A ≤ N) (hdiag : ∀ g, ¬ A ≤ conj L 
       exact le_sup_left
     · exact le_sup_of_le_right
         (le_iSup₂ (f := fun (h : G) (_ : conj L h ≠ conj L g) => conj L h) h hh)
-  exact hdiag g (le_of_le_sup (commutator_self_eq hq) (hAnorm g) hMnorm hMK hle)
+  exact hdiag g (le_of_le_sup (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq) (hAnorm g) hMnorm hMK hle)
 
 theorem false_of_diagonal (hAN : A ≤ N) (hdiag : ∀ g, ¬ A ≤ conj L g) : False := by
   have hq := S.hyp.standard.1
@@ -302,7 +307,7 @@ theorem false_of_diagonal (hAN : A ≤ N) (hdiag : ∀ g, ¬ A ≤ conj L g) : F
     have hNK : N ≤ centralizer (A : Set G) := by
       rw [← S.normalClosure_eq]
       exact normalClosure_le_of_forall hcon
-    exact not_le_centralizer_self hq (hAN.trans hNK)
+    exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple hq (hAN.trans hNK)
   have h12 := hne huK hu g
   have hnotle : ¬ A ≤ conj L g ⊔ conj L (u * g) := by
     intro hle
@@ -334,7 +339,7 @@ theorem false_of_diagonal (hAN : A ≤ N) (hdiag : ∀ g, ¬ A ≤ conj L g) : F
       _ = x * (v⁻¹ * a * v) := by group
       _ = x * a := by rw [hva]
   have hAnorm12 : A ≤ normalizer ((conj L g ⊔ conj L (u * g) : Subgroup G) : Set G) :=
-    le_normalizer_sup (hAnorm g) (hAnorm (u * g))
+    le_normalizer_sup' (hAnorm g) (hAnorm (u * g))
   have hcen12 := (le_or_inf_le_centralizer hq hAnorm12).resolve_left hnotle
   apply hg
   intro x hx
@@ -350,7 +355,7 @@ theorem false_of_diagonal (hAN : A ≤ N) (hdiag : ∀ g, ¬ A ≤ conj L g) : F
       _ = u * (u * x * u * x) := by group
       _ = u * (x * (u * x * u)) := by rw [hxx']
   have hyK := mem_centralizer_of_mem hq hAnorm12 hcen12
-    (mem_normalizer_of_commute hstd huK hu hyu) (mul_mem (mem_sup_left hx) (mem_sup_right hx'))
+    (standardComponentIsStandard.mem_normalizer_of_commute hstd huK hu hyu) (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hx'))
   rw [mem_centralizer_iff]
   intro a ha
   have h1 : a * (x * (u * x * u⁻¹)) = x * (u * x * u⁻¹) * a := mem_centralizer_iff.mp hyK a ha
@@ -377,7 +382,7 @@ end Lemma34
 theorem asc08Lemma34 : Asc08Lemma34 := by
   intro G _ _ A h
   have hq := h.standard.1
-  have hA1 : A ≠ ⊥ := fun hA => Lemma34.not_le_centralizer_self hq (hA ▸ bot_le)
+  have hA1 : A ≠ ⊥ := fun hA => EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple hq (hA ▸ bot_le)
   obtain ⟨N, ⟨hNn, hN1⟩, hNmin⟩ :=
     (Set.toFinite {M : Subgroup G | M.Normal ∧ M ≠ ⊥}).exists_minimal
       ⟨⊤, inferInstance, fun h => hA1 (le_bot_iff.mp (h ▸ le_top))⟩
@@ -386,7 +391,7 @@ theorem asc08Lemma34 : Asc08Lemma34 := by
   obtain ⟨r, T, hr, hTN, hTs, -, hTn, -⟩ :=
     CFSG.LocalCores.minimal_normal_simple_factors hNn hN1 hmin
   have S : Lemma34.Setup A N (T ⟨0, hr⟩) :=
-    ⟨h, hNn, hmin, hTN _, hTs _, Lemma34.le_normalizer_of_normal_subgroupOf (hTN _) (hTn _)⟩
+    ⟨h, hNn, hmin, hTN _, hTs _, le_normalizer_of_subgroupOf_normal (hTN _) (hTn _)⟩
   by_cases hAN : A ≤ N
   · by_cases hex : ∃ g, A ≤ Lemma34.conj (T ⟨0, hr⟩) g
     · obtain ⟨g, hg⟩ := hex

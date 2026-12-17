@@ -23,12 +23,12 @@ open MulAction
         exact MulAction.mem_orbit_iff.mpr ⟨g,
           ((mem_equivariantSubgroup (c⁻¹).val).mp (c⁻¹).property g y).symm.trans
             (congrArg c.val.symm hg)⟩)
-      left_inv o := Quotient.inductionOn' o (fun x => congrArg Quotient.mk''
+      left_inv o := Quotient.inductionOn o (fun x => congrArg Quotient.mk''
         (c.val.symm_apply_apply x))
-      right_inv o := Quotient.inductionOn' o (fun x => congrArg Quotient.mk''
+      right_inv o := Quotient.inductionOn o (fun x => congrArg Quotient.mk''
         (c.val.apply_symm_apply x)) }
-  map_one' := Equiv.ext fun o => Quotient.inductionOn' o (fun _ => rfl)
-  map_mul' _ _ := Equiv.ext fun o => Quotient.inductionOn' o (fun _ => rfl)
+  map_one' := Equiv.ext fun o => Quotient.inductionOn o (fun _ => rfl)
+  map_mul' _ _ := Equiv.ext fun o => Quotient.inductionOn o (fun _ => rfl)
 
 theorem equivariantOrbitHom_mk {P Ω : Type*} [Group P] [MulAction P Ω]
     (c : equivariantSubgroup P Ω) (x : Ω) :
@@ -47,7 +47,7 @@ theorem mem_orbitKernel {P Ω : Type*} [Group P] [MulAction P Ω]
   · intro hc
     apply Equiv.ext
     intro o
-    exact Quotient.inductionOn' o hc
+    exact Quotient.inductionOn o hc
 
 theorem orbitKernel_normal (P Ω : Type*) [Group P] [MulAction P Ω] :
     (orbitKernel P Ω).Normal := inferInstanceAs (equivariantOrbitHom P Ω).ker.Normal

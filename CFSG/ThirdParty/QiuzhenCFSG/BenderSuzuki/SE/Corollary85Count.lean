@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Permutation
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -15,20 +16,6 @@ open PFAppendixIII PFchapter1section1
 open scoped Pointwise
 
 universe u v
-
-private theorem eq_bot_of_isPGroup_two_of_odd_card
-    {G : Type*} [Group G] [Finite G] (A : Subgroup G)
-    (hA_two : IsPGroup 2 A) (hA_odd : Odd (Nat.card A)) :
-    A = ⊥ := by
-  obtain ⟨n, hn⟩ := hA_two.exists_card_eq
-  have hn_zero : n = 0 := by
-    by_contra hn_ne
-    have hEven : Even (Nat.card A) := by
-      rw [hn]
-      exact even_two.pow_of_ne_zero hn_ne
-    exact (Nat.not_even_iff_odd.mpr hA_odd) hEven
-  apply Subgroup.card_eq_one.mp
-  simpa [hn_zero] using hn
 
 /-- The rank-one data supplied by Proposition 8.4 form Peterfalvi's local
 Hypothesis (A1) inside `N_X(Y)`. -/
@@ -103,7 +90,7 @@ public theorem normalizer_fixedPoint_hypothesisA1
       apply Subtype.ext
       have hnStab : (n : X) ∈ MulAction.stabilizer X
           (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-        rw [baseCoset_stabilizer]
+        rw [MulAction.stabilizer_quotient]
         exact hn.1
       exact MulAction.mem_stabilizer_iff.mp hnStab
     · intro hn
@@ -115,7 +102,7 @@ public theorem normalizer_fixedPoint_hypothesisA1
         (show (n : X) ∈ MulAction.stabilizer X
             (QuotientGroup.mk 1 : conjugateCosetSpace M) from
           MulAction.mem_stabilizer_iff.mpr hnval) |> fun h => by
-            rwa [baseCoset_stabilizer] at h
+            rwa [MulAction.stabilizer_quotient] at h
       exact ⟨hnM, n.property⟩
   have hD_eq : D = H ⊓ rightConjugate H tn := by
     ext x
@@ -167,16 +154,16 @@ public theorem normalizer_fixedPoint_hypothesisA1
     simpa [D0] using hM.inf_rightConjugate_card_odd htM
   have hD1le : D1 ≤ D0 := inf_le_left
   have hD1dvd : Nat.card D1 ∣ Nat.card D0 := by
-    rw [← natCard_subgroupOf_eq D1 D0 hD1le]
+    rw [← rankThree_card_subgroupOf_eq D1 D0 hD1le]
     exact Subgroup.card_subgroup_dvd_card (D1.subgroupOf D0)
   have hD1odd : Odd (Nat.card D1) := Odd.of_dvd_nat hD0odd hD1dvd
   have hDcard : Nat.card D = Nat.card D1 :=
-    natCard_subgroupOf_eq D1 N inf_le_right
+    rankThree_card_subgroupOf_eq D1 N inf_le_right
   have hDodd : Odd (Nat.card D) := by
     rw [hDcard]
     exact hD1odd
   have hQcard : Nat.card Q = Nat.card S :=
-    natCard_subgroupOf_eq S N (hSle.trans inf_le_right)
+    rankThree_card_subgroupOf_eq S N (hSle.trans inf_le_right)
   have hQp : IsPGroup 2 Q := by
     exact hSp.of_equiv
       (Subgroup.subgroupOfEquivOfLe (hSle.trans inf_le_right)).symm
@@ -189,7 +176,7 @@ public theorem normalizer_fixedPoint_hypothesisA1
         (Subgroup.subgroupOfEquivOfLe inf_le_left)
     have hInfOdd : Odd (Nat.card I) := by
       have hIdvd : Nat.card I ∣ Nat.card D := by
-        rw [← natCard_subgroupOf_eq I D inf_le_right]
+        rw [← rankThree_card_subgroupOf_eq I D inf_le_right]
         exact Subgroup.card_subgroup_dvd_card (I.subgroupOf D)
       exact Odd.of_dvd_nat hDodd hIdvd
     have hbot := eq_bot_of_isPGroup_two_of_odd_card I hInfP hInfOdd
@@ -299,7 +286,7 @@ private theorem normalizer_fixedPoint_rankOne_count
       apply Subtype.ext
       have hnStab : (n : X) ∈ MulAction.stabilizer X
           (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-        rw [baseCoset_stabilizer]
+        rw [MulAction.stabilizer_quotient]
         exact hn.1
       exact MulAction.mem_stabilizer_iff.mp hnStab
     · intro hn
@@ -311,7 +298,7 @@ private theorem normalizer_fixedPoint_rankOne_count
         (show (n : X) ∈ MulAction.stabilizer X
             (QuotientGroup.mk 1 : conjugateCosetSpace M) from
           MulAction.mem_stabilizer_iff.mpr hnval) |> fun h => by
-            rwa [baseCoset_stabilizer] at h
+            rwa [MulAction.stabilizer_quotient] at h
       exact ⟨hnM, n.property⟩
   have hD_eq : D = H ⊓ rightConjugate H tn := by
     ext x
@@ -363,17 +350,17 @@ private theorem normalizer_fixedPoint_rankOne_count
     simpa [D0] using hM.inf_rightConjugate_card_odd htM
   have hD1le : D1 ≤ D0 := inf_le_left
   have hD1dvd : Nat.card D1 ∣ Nat.card D0 := by
-    rw [← natCard_subgroupOf_eq D1 D0 hD1le]
+    rw [← rankThree_card_subgroupOf_eq D1 D0 hD1le]
     exact Subgroup.card_subgroup_dvd_card (D1.subgroupOf D0)
   have hD1odd : Odd (Nat.card D1) :=
     Odd.of_dvd_nat hD0odd hD1dvd
   have hDcard : Nat.card D = Nat.card D1 :=
-    natCard_subgroupOf_eq D1 N inf_le_right
+    rankThree_card_subgroupOf_eq D1 N inf_le_right
   have hDodd : Odd (Nat.card D) := by
     rw [hDcard]
     exact hD1odd
   have hQcard : Nat.card Q = Nat.card S :=
-    natCard_subgroupOf_eq S N (hSle.trans inf_le_right)
+    rankThree_card_subgroupOf_eq S N (hSle.trans inf_le_right)
   have hQp : IsPGroup 2 Q := by
     exact hSp.of_equiv
       (Subgroup.subgroupOfEquivOfLe (hSle.trans inf_le_right)).symm
@@ -386,7 +373,7 @@ private theorem normalizer_fixedPoint_rankOne_count
         (Subgroup.subgroupOfEquivOfLe inf_le_left)
     have hInfOdd : Odd (Nat.card I) := by
       have hIdvd : Nat.card I ∣ Nat.card D := by
-        rw [← natCard_subgroupOf_eq I D inf_le_right]
+        rw [← rankThree_card_subgroupOf_eq I D inf_le_right]
         exact Subgroup.card_subgroup_dvd_card (I.subgroupOf D)
       exact Odd.of_dvd_nat hDodd hIdvd
     have hbot := eq_bot_of_isPGroup_two_of_odd_card I hInfP hInfOdd

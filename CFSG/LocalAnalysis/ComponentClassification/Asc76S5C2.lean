@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -14,19 +18,13 @@ variable {G : Type} [Group G] [Finite G]
 theorem one_lt_pRank_of_isSylowOf {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hm : 1 < Open.pRank 2 K) : 1 < Open.pRank 2 R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E, hEK, hE, hE4⟩ := Asc76X.exists_fourGroup_le hm
+  obtain ⟨E, hEK, hE, hE4⟩ := AS76b.exists_elemAbelian_four hm
   have hEp : IsPGroup 2 E := by
     have h4 : Nat.card E = 2 ^ 2 := by rw [hE4]; norm_num
     exact IsPGroup.of_card h4
   obtain ⟨c, -, hc⟩ := exists_rightConjugate_le_of_isSylowOf hR hEp hEK
   exact Asc76X.one_lt_pRank_of_fourGroup hc (Asc76X.isElemAbelian_rightConjugate hE c)
     (by rw [rightConjugate_card, hE4])
-
-omit [Finite G] in
-theorem le_oUpperTwoPrime_of_isPGroup {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 P) :
-    P ≤ oUpperTwoPrime K := fun x hx => by
-  obtain ⟨m, hm⟩ := hP ⟨x, hx⟩
-  exact mem_oUpperTwoPrime (hPK hx) (n := m) (by simpa using congrArg Subtype.val hm)
 
 theorem isElemAbelian_of_not_isDihedralTwoGroup (h22 : Asc76Lemma22) (h75 : Asc75Theorem4)
     (h4' : Asc76Theorem4) (hU : UniqueOfInverts) {A R : Subgroup G}
@@ -38,19 +36,19 @@ theorem isElemAbelian_of_not_isDihedralTwoGroup (h22 : Asc76Lemma22) (h75 : Asc7
   set K := centralizer (A : Set G) with hKdef
   set K₀ := oUpperTwoPrime K with hK₀def
   have hNA : normalizer (K : Set G) = normalizer (A : Set G) := normalizer_centralizer_eq hA
-  have hRK₀ : R ≤ K₀ := le_oUpperTwoPrime_of_isPGroup hR.le hR.isPGroup
-  have hK₀K : K₀ ≤ K := oUpperTwoPrime_le K
+  have hRK₀ : R ≤ K₀ := CGT.PushingUpLit.SolKNA.le_oUpperTwoPrime_of_isPGroup hR.le hR.isPGroup
+  have hK₀K : K₀ ≤ K := AS81.oUpper_le' K
   have hRK₀s : IsSylowOf 2 R K₀ := hR.of_le hRK₀ hK₀K
   have hNK : normalizer (K : Set G) ≤ normalizer (K₀ : Set G) :=
     normalizer_le_normalizer_oUpperTwoPrime K
   have hReven : Even (Nat.card R) :=
-    even_iff_two_dvd.mpr (two_dvd_card_of_isSylowOf hR (tightlyEmbedded_centralizer hA).1)
+    even_iff_two_dvd.mpr (two_dvd_card_of_isSylowOf hR (standardComponentIsStandard.tightlyEmbedded_centralizer hA).1)
   have hK₀even : Even (Nat.card K₀) :=
     even_iff_two_dvd.mpr (hReven.two_dvd.trans (card_dvd_of_le hRK₀))
   have hNeq : normalizer (K₀ : Set G) = normalizer (K : Set G) :=
-    le_antisymm (normalizer_le_normalizer_of_tightlyEmbedded (tightlyEmbedded_centralizer hA) hK₀K
+    le_antisymm (normalizer_le_normalizer_of_tightlyEmbedded (standardComponentIsStandard.tightlyEmbedded_centralizer hA) hK₀K
       hK₀even) hNK
-  refine isElemAbelian_of_theorem4 h4' hA hO hg hK₀K hNK (oUpperTwoPrime_oUpperTwoPrime K)
+  refine isElemAbelian_of_theorem4 h4' hA hO hg hK₀K hNK (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.oUpperTwoPrime_idem K)
     (fun y heven => ?_) hRK₀s (one_lt_pRank_of_isSylowOf hR hm)
   by_cases hy : y ∈ normalizer (K : Set G)
   · have hKy : rightConjugate K₀ y = K₀ := (rightConjugate_eq_self_iff K₀ y).mpr (hNK hy)
@@ -66,7 +64,7 @@ theorem isElemAbelian_of_not_isDihedralTwoGroup (h22 : Asc76Lemma22) (h75 : Asc7
   have hTs := isSylowOf_of_not_isDihedralTwoGroup h22 h75 h4' hU hA hO hII hm hR hRd hyA hT hT1
   have hTK₀ : T ≤ rightConjugate K₀ y := by
     rw [hK₀def, ← Asc76X.oUpperTwoPrime_rightConjugate]
-    exact le_oUpperTwoPrime_of_isPGroup hTs.le hT.isPGroup
+    exact CGT.PushingUpLit.SolKNA.le_oUpperTwoPrime_of_isPGroup hTs.le hT.isPGroup
   refine ⟨T, hTs.of_le hTK₀ (rightConjugate_le_rightConjugate hK₀K y), ?_⟩
   rw [hNeq, hNA]
   exact hT.le.trans inf_le_right
@@ -82,10 +80,10 @@ theorem commutator_inf_normalizer_eq_bot {A R T : Subgroup G}
   have hTN : T ≤ normalizer (K : Set G) := by
     rw [normalizer_centralizer_eq hA]
     exact hT.le.trans inf_le_right
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_le (le_sup_right : T ≤ K ⊔ T) hT.isPGroup
+  obtain ⟨S, hS, hTS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right : T ≤ K ⊔ T) hT.isPGroup
   have hR' : IsSylowOf 2 (S ⊓ K) K := hS.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTN)
   have hTR' : T ≤ normalizer ((S ⊓ K : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (le_normalizer (hTS ht)) (hTN ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hTS ht)) (hTN ht)
   have hO : Overlap A (S ⊓ K) g T := ⟨hA, hg, hT, hT1, hR', hTR'⟩
   have hcardT : Nat.card T = Nat.card (S ⊓ K : Subgroup G) := by
     rw [hTs.card_eq, hR'.card_eq, rightConjugate_card]
@@ -116,8 +114,8 @@ theorem commutator_inf_normalizer_eq_bot {A R T : Subgroup G}
     card_sup_of_le_normalizer hXK hKX
   have hfac : 2 ^ (Nat.card (K ⊔ X : Subgroup G)).factorization 2 =
       Nat.card R * Nat.card X := by
-    rw [hcardKX, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hm,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [hcardKX, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hm,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       smul_eq_mul, mul_one, pow_add, ← hR.card_eq]
   have hsylR' : IsSylowOf 2 (S ⊓ K ⊔ X) (K ⊔ X) := by
     refine isSylowOf_of_card (sup_le_sup_right inf_le_right X) ?_
@@ -136,6 +134,6 @@ theorem commutator_inf_normalizer_eq_bot {A R T : Subgroup G}
   rw [eq_bot_iff, commutator_le]
   intro x hx r hr
   rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
-  exact congrArg Subtype.val (hab.is_comm.comm ⟨x, mem_sup_right hx⟩ ⟨r, mem_sup_left hr⟩)
+  exact congrArg Subtype.val (hab.is_comm.comm ⟨x, Subgroup.mem_sup_right hx⟩ ⟨r, Subgroup.mem_sup_left hr⟩)
 
 end CFSG.ComponentClassification.Asc76.Sec5

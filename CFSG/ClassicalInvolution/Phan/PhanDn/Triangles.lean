@@ -285,33 +285,10 @@ theorem ncard_inv_le (hσ : IsUnitaryInvolution σ) [Finite K] {q : ℕ}
     rwa [Nat.card_coe_set_eq, card_fixed_eq hσ hK] at hcard
 
 
-private theorem isFlipflopSub_of_flipPt {p : Submodule K (Fin n ⊕ Fin n → K)}
-    (hp : IsFlipflopPt σ p) : IsFlipflopSub σ p := by
-  obtain ⟨v, hv, hq, hh⟩ := hp.exists_eq_span
-  have hv0 : v ≠ 0 := by
-    rintro rfl
-    exact hh (by simp)
-  rw [hv]
-  exact (isFlipflopSub_span_singleton_iff hv0).mpr ⟨hq, hh⟩
-
-private theorem finrank_of_flipPt {p : Submodule K (Fin n ⊕ Fin n → K)}
-    (hp : IsFlipflopPt σ p) : Module.finrank K p = 1 := by
-  obtain ⟨v, hv, -, hh⟩ := hp.exists_eq_span
-  have hv0 : v ≠ 0 := by
-    rintro rfl
-    exact hh (by simp)
-  rw [hv, finrank_span_singleton hv0]
-
 private theorem quadPlus_eq_zero_of_qSing {W : Submodule K (Fin n ⊕ Fin n → K)}
     (hW : QSing W) {w : Fin n ⊕ Fin n → K} (hw : w ∈ W) : quadPlus n K w = 0 := by
   have h : (quadPlusForm n K).Q w = 0 := (qSing_iff_isTotallySingular W).mp hW w hw
   rwa [quadPlusForm_Q] at h
-
-private theorem polar_eq_zero_of_qSing {W : Submodule K (Fin n ⊕ Fin n → K)} (hW : QSing W)
-    {u v : Fin n ⊕ Fin n → K} (hu : u ∈ W) (hv : v ∈ W) :
-    polar (quadPlus n K) u v = 0 := by
-  have h := (mem_qPerp.mp (QSing.le_qPerp hW hu)) v hv
-  rwa [polar_comm] at h
 
 private theorem exists_flipflop_of_rad_side (hσ : ∀ x, σ (σ x) = x)
     {M U W Y : Submodule K (Fin n ⊕ Fin n → K)} (hM : IsFlipLine σ M)
@@ -500,13 +477,13 @@ private noncomputable def radical_data (hσ : IsUnitaryInvolution σ)
         exact hne (Submodule.finrank_eq_zero.mp (by omega))
       have hle1 : Module.finrank K ↥(L ⊓ c.1) ≤ 1 := by
         have h := Submodule.finrank_mono (inf_le_right : L ⊓ c.1 ≤ c.1)
-        rwa [finrank_of_flipPt c.2] at h
+        rwa [FlipFrame.finrank_eq_one_of_isFlipflopPt c.2] at h
       have h1 : Module.finrank K ↥(L ⊓ c.1) = 1 := by omega
       have heq : L ⊓ c.1 = c.1 :=
-        Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h1, finrank_of_flipPt c.2])
+        Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h1, FlipFrame.finrank_eq_one_of_isFlipflopPt c.2])
       exact hcL (heq ▸ inf_le_left)
     have hd := Submodule.finrank_sup_add_finrank_inf_eq L c.1
-    rw [hinf, finrank_bot, add_zero, hLline.2, finrank_of_flipPt c.2] at hd
+    rw [hinf, finrank_bot, add_zero, hLline.2, FlipFrame.finrank_eq_one_of_isFlipflopPt c.2] at hd
     rw [hUeq]
     omega
   have hUeqR : U = L ⊔ K ∙ r := by
@@ -862,17 +839,17 @@ private noncomputable def bCoords (hσ : IsUnitaryInvolution σ)
   have hUac : a.1 ⊔ c.1 ≤ U := sup_le (le_trans haL hLU) hcU
   have ha_ne : a.1 ≠ ⊥ := by
     intro h
-    have h1 := finrank_of_flipPt a.2
+    have h1 := FlipFrame.finrank_eq_one_of_isFlipflopPt a.2
     rw [h, finrank_bot] at h1
     omega
   have hb_ne : b.1 ≠ ⊥ := by
     intro h
-    have h1 := finrank_of_flipPt b.2
+    have h1 := FlipFrame.finrank_eq_one_of_isFlipflopPt b.2
     rw [h, finrank_bot] at h1
     omega
   have hc_ne : c.1 ≠ ⊥ := by
     intro h
-    have h1 := finrank_of_flipPt c.2
+    have h1 := FlipFrame.finrank_eq_one_of_isFlipflopPt c.2
     rw [h, finrank_bot] at h1
     omega
   have huaex : ∃ u, u ∈ a.1 ∧ u ≠ 0 := by
@@ -895,13 +872,13 @@ private noncomputable def bCoords (hσ : IsUnitaryInvolution σ)
   have hw0 : w ≠ 0 := (Classical.choose_spec hwce).2
   have haK : a.1 = K ∙ u := (Submodule.eq_of_le_of_finrank_eq
     ((Submodule.span_singleton_le_iff_mem _ _).mpr hua)
-    (by rw [finrank_span_singleton hu0, finrank_of_flipPt a.2])).symm
+    (by rw [finrank_span_singleton hu0, FlipFrame.finrank_eq_one_of_isFlipflopPt a.2])).symm
   have hbK : b.1 = K ∙ v := (Submodule.eq_of_le_of_finrank_eq
     ((Submodule.span_singleton_le_iff_mem _ _).mpr hvb)
-    (by rw [finrank_span_singleton hv0, finrank_of_flipPt b.2])).symm
+    (by rw [finrank_span_singleton hv0, FlipFrame.finrank_eq_one_of_isFlipflopPt b.2])).symm
   have hcK : c.1 = K ∙ w := (Submodule.eq_of_le_of_finrank_eq
     ((Submodule.span_singleton_le_iff_mem _ _).mpr hwc)
-    (by rw [finrank_span_singleton hw0, finrank_of_flipPt c.2])).symm
+    (by rw [finrank_span_singleton hw0, FlipFrame.finrank_eq_one_of_isFlipflopPt c.2])).symm
   have hwL : w ∉ L := by
     intro hw
     apply hcL
@@ -1015,13 +992,13 @@ private noncomputable def bZ (hσ : IsUnitaryInvolution σ) [Finite K] {q : ℕ}
   obtain ⟨hzp, hzL⟩ := hzpts
   have hz_ne : z ≠ ⊥ := by
     intro h
-    have h1 := finrank_of_flipPt hzp
+    have h1 := FlipFrame.finrank_eq_one_of_isFlipflopPt hzp
     rw [h, finrank_bot] at h1
     omega
   choose z₀ hz₀z hz₀0 using Submodule.exists_mem_ne_zero_of_ne_bot hz_ne
   have hzK : z = K ∙ z₀ := (Submodule.eq_of_le_of_finrank_eq
     ((Submodule.span_singleton_le_iff_mem _ _).mpr hz₀z)
-    (by rw [finrank_span_singleton hz₀0, finrank_of_flipPt hzp])).symm
+    (by rw [finrank_span_singleton hz₀0, FlipFrame.finrank_eq_one_of_isFlipflopPt hzp])).symm
   have hz₀L : z₀ ∈ L := hzL hz₀z
   rw [hLdef] at hz₀L
   choose zu hzu' zv hzv' hzuv using Submodule.mem_sup.mp hz₀L
@@ -1075,7 +1052,7 @@ private noncomputable def bZ (hσ : IsUnitaryInvolution σ) [Finite K] {q : ℕ}
   have hz₀aniso : flipHerm σ z₀ z₀ ≠ 0 := by
     have hsub : IsFlipflopSub σ (K ∙ z₀) := by
       rw [← hzK]
-      exact isFlipflopSub_of_flipPt hzp
+      exact FlipFrame.isFlipflopSub_of_isFlipflopPt hzp
     exact (isFlipflopSub_span_singleton_iff hz₀0).mp hsub |>.2
   have hzvecaniso : flipHerm σ (C.u + θ • C.v) (C.u + θ • C.v) ≠ 0 := by
     intro h0
@@ -1878,7 +1855,7 @@ theorem cycleHomotopic_triangle (hσ : IsUnitaryInvolution σ) [Finite K] {q : �
   have hcsing : (quadPlusForm n K).IsTotallySingular c.1 := by
     intro u hu
     rw [quadPlusForm_Q]
-    exact (isFlipflopSub_of_flipPt c.2).total u hu
+    exact (FlipFrame.isFlipflopSub_of_isFlipflopPt c.2).total u hu
   have hLorthc : L ≤ (quadPlusForm n K).polar.perp c.1 := by
     intro l hl
     rw [ReflForm.mem_perp]

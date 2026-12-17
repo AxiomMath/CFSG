@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Trace6091.TwinEq
 public import CFSG.Assembly.LowTwoRankDefs
 public import Certificates.Certificate3015
 public import Certificates.Data.BT2K1Vocab
+import CFSG.Mathlib.Data.Bool.Basic
 
 @[expose] public section
 
@@ -39,20 +40,6 @@ theorem kTheta : ∀ q < 2048, pairT 3 (thetaT (2 * q)) = pairT 3 (thetaT (2 * q
   · have := kTheta3 (q - 1536) (by omega)
     rwa [Nat.sub_add_cancel h] at this
 
-theorem tb_xor (a b : ℕ) : (a ^^^ b).testBit 0 = (a.testBit 0 ^^ b.testBit 0) :=
-  Nat.testBit_xor a b 0
-
-theorem pi0_bit (a : ℕ) : (Model.pi0N a).testBit 0 = false := by
-  unfold Model.pi0N
-  cases h : a.testBit 0
-  · rw [ite_eq_right (by simp), Nat.xor_zero, h]
-  · rw [ite_eq_left rfl, tb_xor, h]
-    decide
-
-theorem pi0_of {a : ℕ} (h : a.testBit 0 = false) : Model.pi0N a = a := by
-  unfold Model.pi0N
-  rw [ite_eq_right (by simp [h]), Nat.xor_zero]
-
 theorem pi0_odd {a : ℕ} (h : a.testBit 0 = true) : Model.pi0N a = a ^^^ 63 := by
   unfold Model.pi0N
   rw [ite_eq_left h]
@@ -70,11 +57,11 @@ theorem theta_eq {p : ℕ} (hp : p < 4096) (h0 : p.testBit 0 = false) :
     simp
 
 theorem bit_3 {p : ℕ} (h0 : p.testBit 0 = false) : (p ^^^ 3).testBit 0 = true := by
-  rw [tb_xor, h0]
+  rw [CFSG.tb_xor, h0]
   decide
 
 theorem bit_60 {p : ℕ} (h0 : p.testBit 0 = false) : (p ^^^ 60).testBit 0 = false := by
-  rw [tb_xor, h0]
+  rw [CFSG.tb_xor, h0]
   decide
 
 theorem shift_eq {p : ℕ} (h0 : p.testBit 0 = false) : Model.shiftN 3 p = p ^^^ 60 := by

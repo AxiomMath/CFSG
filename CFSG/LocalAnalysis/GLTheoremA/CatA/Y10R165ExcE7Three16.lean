@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE7Three15
 public import CFSG.RankThree.PartOne.KE.E7ThreeFrame
+import CFSG.Shared.RankThree.E6.RootLatticeTools
 
 public noncomputable section
 

@@ -19,6 +19,12 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
 public import CFSG.RankThree.Chevalley.SteinbergCFOddE6E7RootInverters
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -30,26 +36,12 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.PartOne.KE CFSG.RankThree.PartOne CFSG.RankThree.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.Steinberg.Adjoint
 
-private theorem iform_self_eq_two_of_symm_one
-    {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
-    iform γ γ = 2 :=
-  TableBExcTwo.iform_self_eq_two_of_isRoot hsym hγ
-
-private theorem abs_iform_le_two_of_symm_one
-    {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1) {β γ : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) (hγ : IsRoot τ γ) : |iform β γ| ≤ 2 := by
-  have h := CFSG.ClassicalInvolution.ModelFacts.Levi.iform_sq_le β γ
-  rw [iform_self_eq_two_of_symm_one hsym hβ,
-    iform_self_eq_two_of_symm_one hsym hγ] at h
-  rw [abs_le]
-  constructor <;> nlinarith
-
 private theorem eq_or_neg_of_iform_eq_two_of_symm_one
     {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1)
     {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β)
     (h : iform α β = 2 ∨ iform α β = -2) : β = α ∨ β = -α := by
-  have hαα := iform_self_eq_two_of_symm_one hsym hα
-  have hββ := iform_self_eq_two_of_symm_one hsym hβ
+  have hαα := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hα
+  have hββ := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hβ
   rcases h with h | h
   · left
     by_contra hne
@@ -63,17 +55,6 @@ private theorem eq_or_neg_of_iform_eq_two_of_symm_one
     rw [iform_add_left, iform_add_right, iform_add_right, hαα, hββ, iform_comm β α, h] at hpos
     omega
 
-private theorem rootReflection_smul_eq_sub
-    {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (v : Fin τ.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
-  rw [rootReflection_smul hβ]
-  have h2 : iform β β = 2 := iform_self_eq_two_of_symm_one hsym hβ
-  have h := corootPair_mul hβ v
-  rw [h2] at h
-  have hcp : corootPair β v = iform β v :=
-    mul_right_cancel₀ (two_ne_zero) (by rw [h]; ring)
-  rw [hcp]
-
 private theorem step_pinnedX_one_of_frobRootMap
     {τ : Tag} {L : Type} [Field L] [CharP L 2]
     (D : LangDatum τ L) {ρ : Equiv.Perm (Fin τ.rank → ℤ)} (hρ : FrobRootMap D ρ)
@@ -85,8 +66,8 @@ private theorem step_pinnedX_one_of_frobRootMap
   obtain ⟨ε₁, hε₁, h₁⟩ := hπ γ hγ
   have hπγ : IsRoot τ (π γ) := (hπroot γ).2 hγ
   obtain ⟨ε₂, hε₂, h₂⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hπγ
-  have e₁ := eq_one_of_mul_self_eq_one_of_charTwo hε₁
-  have e₂ := eq_one_of_mul_self_eq_one_of_charTwo hε₂
+  have e₁ := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₁
+  have e₂ := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₂
   have hs : D.step (pinnedX τ L γ 1) = pinnedX τ L (w • π γ) 1 := by
     have h0 : D.step (pinnedX τ L γ 1) = D.n * D.Φ (pinnedX τ L γ 1) * D.n⁻¹ := by
       simp [LangDatum.step, MulAut.conj_apply]
@@ -102,12 +83,6 @@ private theorem step_pinnedX_one_of_frobRootMap
 private theorem familyKernel_finite {τ : Tag} {L : Type} [Field L]
     {ι : Type} (a : ι → Fin τ.rank → Lˣ) : (familyKernel a).Finite :=
   (finite_setOf_isRoot τ).subset fun _ hγ => hγ.1
-
-private theorem rootChar_neg_unit {τ : Tag} {L : Type} [Field L] {a : Fin τ.rank → Lˣ}
-    (v : Fin τ.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ := by
-  have h := rootChar_zsmul a (-1) v
-  rw [neg_one_smul] at h
-  simpa using h
 
 private theorem familyKernel_neg {τ : Tag} {L : Type} [Field L] {ι : Type}
     {a : ι → Fin τ.rank → Lˣ} {γ : Fin τ.rank → ℤ} (h : γ ∈ familyKernel a) :
@@ -164,7 +139,7 @@ private theorem nref_conj_pinnedX_one
     {α β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     nref τ L α * pinnedX τ L β 1 * (nref τ L α)⁻¹ =
       pinnedX τ L (rootReflection α • β) 1 :=
-  canonicalRep_mul_pinnedX_mul_inv_of_two h2 (rootReflection α) hβ 1
+  RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 (rootReflection α) hβ 1
 
 private theorem nref_mem_familyGroup
     {τ : Tag} {L : Type} [Field L]
@@ -197,7 +172,7 @@ private theorem conjData_neg
   · rw [nref_conj_pinnedX_one h2 hβ.1, rootReflection_smul_self hβ.1]
   · rw [nref_conj_pinnedX_one h2 (IsRoot.neg hβ.1), hfix]
   · intro ε hε h1 _
-    have hneg : iform β (-ε) = 0 := by rw [iform_neg_right, h1, neg_zero]
+    have hneg : iform β (-ε) = 0 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h1, neg_zero]
     constructor
     · rw [nref_conj_pinnedX_one h2 hε.1, rootReflection_smul_of_iform_eq_zero hβ.1 h1]
     · rw [nref_conj_pinnedX_one h2 (IsRoot.neg hε.1),
@@ -208,7 +183,7 @@ private theorem rootReflection_smul_of_iform_eq_neg_one
     {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ) (hif : iform β γ = -1) :
     rootReflection γ • β = β + γ ∧ rootReflection β • (β + γ) = γ ∧
       rootReflection γ • (-β) = -(β + γ) ∧ rootReflection β • (-(β + γ)) = -γ := by
-  have hselfβ : iform β β = 2 := iform_self_eq_two_of_symm_one hsym hβ
+  have hselfβ : iform β β = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hβ
   have hsγβ : rootReflection γ • β = β + γ := by
     rw [rootReflection_smul_eq_sub hsym hγ, iform_comm γ β, hif, neg_one_smul,
       sub_neg_eq_add]
@@ -319,8 +294,8 @@ private theorem rootReflection_smul_of_iform_eq_one_pos
     {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ) (hif : iform β γ = 1) :
     rootReflection γ • β = β - γ ∧ rootReflection β • (β - γ) = -γ ∧
       rootReflection γ • (-γ) = γ := by
-  have hselfβ : iform β β = 2 := iform_self_eq_two_of_symm_one hsym hβ
-  have hselfγ : iform γ γ = 2 := iform_self_eq_two_of_symm_one hsym hγ
+  have hselfβ : iform β β = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hβ
+  have hselfγ : iform γ γ = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hγ
   have hsγβ : rootReflection γ • β = β - γ := by
     rw [rootReflection_smul_eq_sub hsym hγ, iform_comm γ β, hif, one_smul]
   have hsβ : rootReflection β • (β - γ) = -γ := by
@@ -334,7 +309,7 @@ private theorem rootReflection_smul_of_iform_eq_one_neg
     {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ) (hif : iform β γ = 1) :
     rootReflection γ • (-β) = γ - β ∧ rootReflection β • (γ - β) = γ ∧
       rootReflection γ • γ = -γ := by
-  have hselfβ : iform β β = 2 := iform_self_eq_two_of_symm_one hsym hβ
+  have hselfβ : iform β β = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hβ
   have hsγβ : rootReflection γ • β = β - γ := by
     rw [rootReflection_smul_eq_sub hsym hγ, iform_comm γ β, hif, one_smul]
   have hsβ' : rootReflection β • (γ - β) = γ := by
@@ -475,7 +450,7 @@ private theorem local_conj
   by_cases h2 : γ = -β
   · subst h2
     exact ⟨nref τ L β, conjData_neg hβ⟩
-  have hb := abs_iform_le_two_of_symm_one hsym hβ.1 hγ.1
+  have hb := KC.TcRes.cbK_abs_iform_le hsym hβ.1 hγ.1
   rw [abs_le] at hb
   have hnot2 : iform β γ ≠ 2 := fun h =>
     (eq_or_neg_of_iform_eq_two_of_symm_one hsym hβ.1 hγ.1 (Or.inl h)).elim h1 h2
@@ -485,10 +460,6 @@ private theorem local_conj
   rcases hval with hv | hv
   · exact ⟨nref τ L β * nref τ L γ, conjData_minus_one hsym hβ hγ hv⟩
   · exact ⟨nref τ L γ * nref τ L β * nref τ L γ, conjData_plus_one hsym hβ hγ hv⟩
-
-private theorem famKernel_conj_mul_conj {G : Type*} [Group G] {m n x y z : G}
-    (hn : n * x * n⁻¹ = y) (hm : m * y * m⁻¹ = z) : (m * n) * x * (m * n)⁻¹ = z := by
-  rw [show (m * n) * x * (m * n)⁻¹ = m * (n * x * n⁻¹) * m⁻¹ by group, hn, hm]
 
 private theorem exists_conj_of_famConn
     {τ : Tag} {L : Type} [Field L]
@@ -616,54 +587,6 @@ private theorem prod_range_shift_of_pairwise_commute {G : Type*} [Monoid G] (f :
     conv_rhs => rw [List.prod_range_succ]
     rw [ih', mul_assoc, h0.eq, ← mul_assoc]
 
-private theorem step_eq_frobTwistGL
-    {τ : Tag} {L : Type} [Field L] [CharP L 2]
-    (D : LangDatum τ L) {f : ℕ} {P : ModGL τ L}
-    (hΦ : ∀ g, D.Φ g = P * Units.map (entrywiseHom (iterateFrobenius L 2 f)) g * P⁻¹) :
-    D.step = frobTwistGL τ L 2 f (D.n * P) := by
-  apply MonoidHom.ext
-  intro g
-  rw [frobTwistGL_apply]
-  change D.n * D.Φ g * D.n⁻¹ =
-    (D.n * P) * Units.map (entrywiseHom (iterateFrobenius L 2 f)) g * (D.n * P)⁻¹
-  rw [hΦ g]
-  group
-
-private theorem famKernel_step_mem_torusGroup
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {f : ℕ} {D : LangDatum τ L}
-    {Q : ModGL τ L} (hstep : D.step = frobTwistGL τ L 2 f Q)
-    (hQ : Q ∈ Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L))) :
-    (torusGroup τ L).map D.step ≤ torusGroup τ L := by
-  have : PerfectRing L 2 := IsAlgClosed.perfectRing L 2
-  rw [hstep, map_frobTwistGL_torusGroup 2 f hQ]
-
-private theorem famKernel_step_mem_rootSpan
-    {τ : Tag} {L : Type} [Field L] {D : LangDatum τ L}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} (hρ : FrobRootMap D ρ) {ι : Type}
-    {a : ι → Fin τ.rank → Lˣ} (hρΨ : Set.MapsTo ρ (familyKernel a) (familyKernel a)) :
-    (rootSpan τ L (familyKernel a)).map D.step ≤ rootSpan τ L (familyKernel a) := by
-  have hmap : (rootSpan τ L (familyKernel a)).map D.step =
-      rootSpan τ L (ρ '' familyKernel a) := by
-    simp only [rootSpan, Subgroup.map_iSup]
-    rw [iSup_image]
-    exact iSup_congr fun γ => iSup_congr fun hγ => hρ.map_rootSubgroup γ hγ.1
-  rw [hmap]
-  exact rootSpan_mono hρΨ.image_subset
-
-private theorem n_mul_P_mem_normalizer
-    {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L)
-    {P : ModGL τ L}
-    (hP : P = 1 ∨ ∃ (t : TwistTag) (h : t.tag = τ), P = diagramAt τ L t h) :
-    D.n * P ∈ Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L)) := by
-  obtain ⟨w, hn⟩ := D.n_weyl
-  refine mul_mem ?_ ?_
-  · rw [hn]
-    exact canonicalRep_mem_normalizer (R := L) w
-  · rcases hP with rfl | ⟨t, ht, rfl⟩
-    · exact Subgroup.one_mem _
-    · subst ht
-      exact diagramMap_mem_normalizer t
-
 private theorem step_mem_familyGroup
     {τ : Tag} {L : Type} [Field L]
     [IsAlgClosed L] [CharP L 2] (D : LangDatum τ L) {f : ℕ} (hq : D.q = 2 ^ f)
@@ -734,15 +657,6 @@ private theorem exists_lang_solution_of_familyGroup
     exists_inv_mul_frobTwistGL_familyGroup_inf_centralizer (p := 2) a
       (∅ : Set (ModGL τ L)) hf (D.n * P) hS n₀ (by rw [hcl]; exact hn₀)
   exact ⟨ζ, by rwa [hcl] at hζ, by rwa [← hstepEq] at hζeq⟩
-
-private theorem mapsTo_familyKernel_of_frobRootMap
-    {τ : Tag} {L : Type} [Field L] {ι : Type}
-    {a : ι → Fin τ.rank → Lˣ} (D : LangDatum τ L) {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
-    (hρ : FrobRootMap D ρ) (ha : ∀ i, rootDiagUnit τ (a i) ∈ D.torus) :
-    Set.MapsTo ρ (familyKernel a) (familyKernel a) := by
-  intro γ hγ
-  refine ⟨(hρ.isRoot_iff γ).2 hγ.1, fun i => ?_⟩
-  rw [hρ.rootChar_eq (a i) (ha i) γ hγ.1, hγ.2 i, one_pow]
 
 private theorem iform_iterate_eq
     {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L)
@@ -847,8 +761,8 @@ private theorem famKernel_orbit_commute_X_neg
   intro i j hi hj hij
   have h0 : iform (ρ^[i] β) (-(ρ^[j] β)) = 0 := by
     rcases lt_or_gt_of_ne hij with h | h
-    · rw [iform_neg_right, hortho i j h hj, neg_zero]
-    · rw [iform_neg_right, iform_comm, hortho j i h hi, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hortho i j h hj, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm, hortho j i h hi, neg_zero]
   exact TableBExcTwo.commute_pinnedX_of_iform_eq_zero L hsym (hroot i)
     (IsRoot.neg (hroot j)) h0 1 1
 
@@ -862,8 +776,8 @@ private theorem famKernel_orbit_commute_negX
   intro i j hi hj hij
   have h0 : iform (-(ρ^[i] β)) (-(ρ^[j] β)) = 0 := by
     rcases lt_or_gt_of_ne hij with h | h
-    · rw [iform_neg_left, iform_neg_right, hortho i j h hj, neg_zero, neg_zero]
-    · rw [iform_neg_left, iform_neg_right, iform_comm, hortho j i h hi, neg_zero, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hortho i j h hj, neg_zero, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm, hortho j i h hi, neg_zero, neg_zero]
   exact TableBExcTwo.commute_pinnedX_of_iform_eq_zero L hsym (IsRoot.neg (hroot i))
     (IsRoot.neg (hroot j)) h0 1 1
 
@@ -918,11 +832,11 @@ private theorem famKernel_orbit_prod_mem_sq
   · refine list_prod_sq_eq_one_of_pairwise_commute hpairF ?_
     intro x hx
     obtain ⟨i, _, rfl⟩ := List.mem_map.1 hx
-    exact pinnedX_one_pow_two _
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_sq _
   · refine list_prod_sq_eq_one_of_pairwise_commute hpairG ?_
     intro x hx
     obtain ⟨i, _, rfl⟩ := List.mem_map.1 hx
-    exact pinnedX_one_pow_two _
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_sq _
 
 private theorem famKernel_orbit_uv_eq_prod
     {τ : Tag} {L : Type} [Field L]
@@ -974,7 +888,7 @@ private theorem nref_conj_evenH_of_pos
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   intro j hj1 hjm
   have h0 : iform β (ρ^[j] β) = 0 := hortho 0 j (by omega) hjm
-  have h0' : iform β (-(ρ^[j] β)) = 0 := by rw [iform_neg_right, h0, neg_zero]
+  have h0' : iform β (-(ρ^[j] β)) = 0 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
   have e1 : nref τ L β * famKernelOrbitX L ρ β j * (nref τ L β)⁻¹ =
       famKernelOrbitX L ρ β j := by
     rw [show famKernelOrbitX L ρ β j = pinnedX τ L (ρ^[j] β) 1 from rfl,
@@ -1016,9 +930,9 @@ private theorem nref_conj_evenH_zero
       (famKernelOrbitEvenH L ρ β 0)⁻¹ := by
   obtain ⟨e1, e2⟩ := nref_conj_pinnedX_zero (ρ := ρ) hβ
   have hfi : (famKernelOrbitX L ρ β 0)⁻¹ = famKernelOrbitX L ρ β 0 :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact pinnedX_one_pow_two (ρ^[0] β))
+    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_sq (ρ^[0] β))
   have hgi : (famKernelOrbitNegX L ρ β 0)⁻¹ = famKernelOrbitNegX L ρ β 0 :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact pinnedX_one_pow_two (-(ρ^[0] β)))
+    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_sq (-(ρ^[0] β)))
   calc nref τ L β * famKernelOrbitEvenH L ρ β 0 * (nref τ L β)⁻¹
       = (nref τ L β * famKernelOrbitX L ρ β 0 * (nref τ L β)⁻¹) *
           (nref τ L β * famKernelOrbitNegX L ρ β 0 * (nref τ L β)⁻¹) := by
@@ -1223,7 +1137,7 @@ private theorem famKernel_orbit_static_data
         Commute (famKernelOrbitNegX L ρ β i) (famKernelOrbitNegX L ρ β j)) ∧
       (∀ i j, i < m → j < m → i ≠ j →
         Commute (famKernelOrbitEvenH L ρ β i) (famKernelOrbitEvenH L ρ β j)) := by
-  have hρΨ := mapsTo_familyKernel_of_frobRootMap D hρ ha
+  have hρΨ := mapsTo_familyKernel_aux D hρ ha
   obtain ⟨m, hm0, hconn, hmin⟩ := famKernel_orbit_min ρ hρΨ hβ
   obtain ⟨hb, hortho⟩ := famKernel_orbit_orthogonal D hρ hρΨ hβ hmin
   have hroot : ∀ i, IsRoot τ (ρ^[i] β) := fun i => (hb i).1
@@ -1395,17 +1309,6 @@ private theorem exists_uv_data_of_familyKernel
   exact ⟨n, famKernelOrbitU L ρ β m, famKernelOrbitV L ρ β m, hnM, huM, hvM,
     hu2, hv2, hord, hnu, hnv⟩
 
-private theorem famKernel_conj_sq_eq_one {G : Type*} [Group G] {ζ u : G} (hu : u ^ 2 = 1) :
-    (ζ * u * ζ⁻¹) ^ 2 = 1 := by
-  have h1 : ζ * u * ζ⁻¹ = (MulAut.conj ζ) u := by rw [MulAut.conj_apply]
-  rw [h1, ← map_pow, hu, map_one]
-
-private theorem famKernel_conj_orderOf {G : Type*} [Group G] (ζ x : G) :
-    orderOf (ζ * x * ζ⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj ζ).toMonoidHom (MulAut.conj ζ).injective x
-  change orderOf ((MulAut.conj ζ) x) = orderOf x at h
-  rwa [MulAut.conj_apply] at h
-
 private theorem map_conj_fixed {G : Type*} [Group G] (F : G →* G) {ζ n u : G}
     (hζ : F ζ = ζ * n) (hn : n * F u * n⁻¹ = u) : F (ζ * u * ζ⁻¹) = ζ * u * ζ⁻¹ := by
   calc F (ζ * u * ζ⁻¹) = F ζ * F u * (F ζ)⁻¹ := by rw [map_mul, map_mul, map_inv]
@@ -1424,7 +1327,7 @@ private theorem exists_fixed_involutions_of_familyKernel
       y ^ 2 = 1 ∧ orderOf (x * y) = 3 ∧ D.step x = x ∧ D.step y = y := by
   obtain ⟨n, u, v, hnM, huM, hvM, hu2, hv2, hord, hnu, hnv⟩ :=
     exists_uv_data_of_familyKernel D hρ ha hsym hβ
-  have hρΨ := mapsTo_familyKernel_of_frobRootMap D hρ ha
+  have hρΨ := mapsTo_familyKernel_aux D hρ ha
   have hstepM : ∀ g ∈ familyGroup (K := L) a, D.step g ∈ familyGroup (K := L) a :=
     fun g hg => step_mem_familyGroup D hq hρ hρΨ hg
   obtain ⟨ζ, hζM, hζeq⟩ := exists_lang_solution_of_familyGroup D hf hq hstepM hnM
@@ -1436,20 +1339,10 @@ private theorem exists_fixed_involutions_of_familyKernel
   have hyM : ζ * v * ζ⁻¹ ∈ familyGroup (K := L) a :=
     mul_mem (mul_mem hζM hvM) (inv_mem hζM)
   have hxy : (ζ * u * ζ⁻¹) * (ζ * v * ζ⁻¹) = ζ * (u * v) * ζ⁻¹ := by group
-  exact ⟨ζ * u * ζ⁻¹, hxM, ζ * v * ζ⁻¹, hyM, famKernel_conj_sq_eq_one hu2,
-    famKernel_conj_sq_eq_one hv2,
-    by rw [hxy, famKernel_conj_orderOf, hord],
+  exact ⟨ζ * u * ζ⁻¹, hxM, ζ * v * ζ⁻¹, hyM, ct_rt_conj_pow_two hu2,
+    ct_rt_conj_pow_two hv2,
+    by rw [hxy, Monster.GMS.orderOf_conj_aux, hord],
     map_conj_fixed D.step hstepζ hnu, map_conj_fixed D.step hstepζ hnv⟩
-
-private theorem symmetrizer_E6_eq_one : ∀ i, Tag.E6.symmetrizer i i = 1 := by
-  intro i
-  rw [show Tag.E6.symmetrizer = 1 from rfl]
-  simp
-
-private theorem symmetrizer_E7_eq_one : ∀ i, Tag.E7.symmetrizer i i = 1 := by
-  intro i
-  rw [show Tag.E7.symmetrizer = 1 from rfl]
-  simp
 
 theorem exists_step_fixed_involutions_of_familyKernel_nonempty
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
@@ -1462,7 +1355,7 @@ theorem exists_step_fixed_involutions_of_familyKernel_nonempty
   obtain ⟨β, hβ⟩ := hΦ
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved τ L D
   rcases hτ with rfl | rfl
-  · exact exists_fixed_involutions_of_familyKernel D hf hq hρ ha symmetrizer_E6_eq_one hβ
-  · exact exists_fixed_involutions_of_familyKernel D hf hq hρ ha symmetrizer_E7_eq_one hβ
+  · exact exists_fixed_involutions_of_familyKernel D hf hq hρ ha e6_symmetrizer_one hβ
+  · exact exists_fixed_involutions_of_familyKernel D hf hq hρ ha HardMathSupport.Malle.SeitzCube.symmetrizer_E7 hβ
 
 end CFSG.StandardType

@@ -135,12 +135,6 @@ private lemma wcgapen_blocks_gram {C Cinv : Matrix (Fin 2) (Fin 2) F} [CharP F 2
   · simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul]
     rw [mul_comm d b, ← add_smul, CharTwo.add_self_eq_zero, zero_smul]
 
-private lemma wcgapen_det_rel (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-        (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-  have h := g.2
-  rwa [Matrix.det_fin_two] at h
-
 private lemma wcgapenEmbM_mul (b c : F) (hc : c ≠ 0) [CharP F 2]
     (g h : Matrix.SpecialLinearGroup (Fin 2) F) :
     wcgapenEmbM b c ((g * h : Matrix.SpecialLinearGroup (Fin 2) F) :
@@ -189,7 +183,7 @@ private lemma wcgapenEmbM_gram (b c : F) (hc : c ≠ 0) [CharP F 2]
     (wcgapenC_mul_Cinv b c hc) (wcgapenCinv_mul_C b c hc)
     ((g : Matrix (Fin 2) (Fin 2) F) 0 0) ((g : Matrix (Fin 2) (Fin 2) F) 0 1)
     ((g : Matrix (Fin 2) (Fin 2) F) 1 0) ((g : Matrix (Fin 2) (Fin 2) F) 1 1)
-    (wcgapen_det_rel g)
+    (det_two g)
 
 private lemma wcgapenEmbM_isUnit_det (b c : F) (hc : c ≠ 0) [CharP F 2]
     (g : Matrix.SpecialLinearGroup (Fin 2) F) :

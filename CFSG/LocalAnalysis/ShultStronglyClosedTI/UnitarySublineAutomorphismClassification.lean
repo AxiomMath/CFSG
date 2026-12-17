@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineAutomorphismMaps
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryAutomorphismCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -16,10 +17,10 @@ theorem eq_one_or_conj_of_fix [Finite K] {q : ℕ} (hcard : Nat.card K = q ^ 2)
     (hfixed : Nat.card {x : K // J.conj x = x} = q) {σ : K ≃+* K}
     (hσ : ∀ x, J.conj x = x → σ x = x) : σ = 1 ∨ σ = J.conj := by
   set k0 := FixedBy.subfield K J.conj
-  have hfin := huppert_II_10_4_fixedField_finrank_two J q hcard hfixed
+  have hfin := BenderSuzuki.External.hermitian_fixedField_finrank_two J q hcard hfixed
   have hcardG : Nat.card (K ≃ₐ[k0] K) = 2 := (IsGalois.card_aut_eq_finrank k0 K).trans hfin
-  let σ' : K ≃ₐ[k0] K := AlgEquiv.ofRingEquiv (f := σ) (fun x => hσ _ x.2)
-  let c' : K ≃ₐ[k0] K := AlgEquiv.ofRingEquiv (f := J.conj) (fun x => x.2)
+  let σ' : K ≃ₐ[k0] K := AlgEquiv.ofCommutes (e := σ) (fun x => hσ _ x.2)
+  let c' : K ≃ₐ[k0] K := AlgEquiv.ofCommutes (e := J.conj) (fun x => x.2)
   have hc' : c' ≠ 1 := by
     intro h
     have hall : ∀ x : K, J.conj x = x := fun x => by
@@ -61,10 +62,6 @@ theorem mul_scalar_eq_of_conj {A g g' : GL (Fin 3) K} {u : Kˣ}
       _ = A * g * A⁻¹ * GeneralLinearGroup.scalar (Fin 3) u * A := by rw [hc]; group
   have := congrArg Units.val h'
   simpa only [Units.val_mul, GeneralLinearGroup.coe_scalar] using this
-
-theorem det_ne_zero_GL (A : GL (Fin 3) K) : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by
-  rw [← GeneralLinearGroup.val_det_apply]
-  exact Units.ne_zero _
 
 theorem col_zero_of_fix_upper (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {A : GL (Fin 3) K}
     (hA : A ∈ J.unitarySubgroup) {u : Kˣ}

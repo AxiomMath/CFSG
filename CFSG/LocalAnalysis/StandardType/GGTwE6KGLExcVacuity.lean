@@ -59,9 +59,9 @@ private theorem dPair_G2_kglExc {g n : ℕ} (hg : 1 ≤ g) (hn : Odd n) (hgn : g
     (by omega)
   obtain ⟨p', hp', hpM'⟩ := exists_ppd_dvd_ordTrialityD4 (κ := 12) hn.pos (Or.inr (Or.inr rfl))
     (by omega)
-  exact ⟨not_dvd_of_ppd_kglExc (profile_ordG2' hg) hp (by omega) hpM
+  exact ⟨not_dvd_of_ppd_kglExc (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg) hp (by omega) hpM
       (not_Z_G2_kglExc hgo ⟨n, rfl⟩),
-    not_dvd_of_ppd_kglExc (profile_ordG2' hg) hp' (by omega) hpM'
+    not_dvd_of_ppd_kglExc (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg) hp' (by omega) hpM'
       (not_Z_G2_kglExc hgo ⟨3 * n, by ring⟩)⟩
 
 private theorem not_ordD_four_dvd_ordTrialityD4_kglExc {g n : ℕ} (hg : 1 ≤ g) (hn : Odd n)
@@ -160,7 +160,7 @@ theorem largeEvenLabelAll_noJ1_dPair_exc {lab : LargeEvenLabel} (hlab : LargeEve
   have hg : 1 ≤ lab.n := hlab.1
   rcases htag with h | h | h
   · exact largeEvenLabelAll_noJ1_dPair_of_card (largeEvenLabelAll_card_G2_kglExc h)
-      (pos_of_profile_kglExc (profile_ordG2' hg))
+      (pos_of_profile_kglExc (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg))
       (fun _ _ hn hgn => Or.inl (dPair_G2_kglExc hg hn hgn).1)
       (fun _ _ hn hgn => Or.inl (dPair_G2_kglExc hg hn hgn).2)
   · exact largeEvenLabelAll_noJ1_dPair_of_card (largeEvenLabelAll_card_triD4_kglExc hlab h)
@@ -181,7 +181,7 @@ theorem largeEvenLabelAll_noJ1_aPair_exc {lab : LargeEvenLabel} (hlab : LargeEve
   obtain ⟨N, hc, e, Z, hP, hZ⟩ : ∃ N, (LargeEvenLabelAll lab fun R _ _ _ => Nat.card R = N) ∧
       ∃ e Z, Profile N e Z ∧ ∀ k, Z k → k ∣ lab.n * 12 := by
     rcases htag with h | h | h
-    · exact ⟨_, largeEvenLabelAll_card_G2_kglExc h, _, _, profile_ordG2' hg,
+    · exact ⟨_, largeEvenLabelAll_card_G2_kglExc h, _, _, RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg,
         fun _ => dvd_twelve_G2_kglExc⟩
     · exact ⟨_, largeEvenLabelAll_card_triD4_kglExc hlab h, _, _, profile_ordTrialityD4' hg,
         fun _ => dvd_twelve_D4_kglExc⟩

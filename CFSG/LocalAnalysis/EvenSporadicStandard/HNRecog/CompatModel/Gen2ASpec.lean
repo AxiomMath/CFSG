@@ -42,7 +42,7 @@ theorem gen2a_basic :
   have rAB : Rep 1408 (compT 1408 (tabW wordA) (tabW wordB)) (elemA * elemB) := Rep.compT rA rB
   have ne : ∀ {T U : Table} {s t : Equiv.Perm (Fin 1408)}, Rep 1408 T s → Rep 1408 U t →
       tblEq 1408 T U = false → s ≠ t := fun hT hU hf e => by
-    rw [(tblEq_iff_eq hT hU).2 e] at hf
+    rw [(KS.Tbl.tblEq_iff_eq hT hU).2 e] at hf
     exact Bool.noConfusion hf
   refine ⟨(Subgroup.orderOf_coe modelC1).symm.trans
       (orderOf_eq_two_of_involOK (by norm_num) r1 hi1),
@@ -92,13 +92,13 @@ theorem gen2a_closure :
     have hxp := hperm' x hx'
     rcases List.mem_append.1 hx' with hx1 | hx2
     · obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hx1
-      rw [rep_unique (rep_tp hxp) (hrU w hw)]
+      rw [TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hxp) (hrU w hw)]
       exact hU w hw
     · obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hx2
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hu
       have hri : Rep 1408 (invT 1408 (tabW w)) (elemW w)⁻¹ :=
         Rep.inv_of_invOK (hrU w hw) (List.all_eq_true.1 hinv (tabW w) (List.mem_map.2 ⟨w, hw, rfl⟩))
-      rw [rep_unique (rep_tp hxp) hri]
+      rw [TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hxp) hri]
       exact (K.map P1408.subtype).inv_mem (hU w hw)
   have hgen : ∀ j : Fin 7, h1408GenPerm j ∈ K.map P1408.subtype := by
     intro j
@@ -111,7 +111,7 @@ theorem gen2a_closure :
       exact of_decide_eq_true (hl l hl')
     obtain ⟨x, hx, hrx⟩ := rep_wordTbl (n := 1408) (by norm_num) hperm' p.2 hlet
     rw [hpj] at he
-    rw [← (tblEq_iff_eq hrx (rep_h1408Gen j)).1 he]
+    rw [← (KS.Tbl.tblEq_iff_eq hrx (rep_h1408Gen j)).1 he]
     exact hle hx
   have hP : P1408 ≤ K.map P1408.subtype := by
     show closure (Set.range h1408GenPerm) ≤ _

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152N2Grp
 public import CFSG.Quasithin.EmptyFaithful.S152N2Fix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -111,7 +113,7 @@ theorem shapeConcl_of_s3s3 [Finite Γ] {X Tb : Subgroup Γ} (hTb : IsSylowTwoOf 
   have hbeq : b = b₀ := by
     rw [hBeq] at hbB
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hbB
-    rcases zpow_eq_one_or_self' hb₀2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hb₀2 k with h | h
     · exact absurd h hb1
     · exact h
   subst hbeq

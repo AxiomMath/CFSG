@@ -4,9 +4,9 @@ public import CFSG.Sporadic.HNSchreier.Primitive
 public import CFSG.Sporadic.HNSchreier.Order
 public import CFSG.Sporadic.HN.ConjSimple
 public import Certificates.Certificate2096
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import Certificates.Kernel.SporSch.HN.Order2104
 
 public noncomputable section
 
@@ -21,7 +21,7 @@ theorem prep_ppow {t : Array ℕ} {g : Equiv.Perm X} (h : PRep hnsData.n t g) :
     rw [pow_succ]
     exact prep_pcomp (prep_ppow h e) h
 
-private theorem prep_ppow_of_rep {n : ℕ} {t : Array ℕ}
+public theorem prep_ppow_of_rep {n : ℕ} {t : Array ℕ}
     {g : Equiv.Perm (Fin n)} (h : PRep n t g) :
     ∀ e, PRep n (ppow n t e) (g ^ e)
   | 0 => by simpa [ppow] using (prep_pid (n := n))
@@ -81,7 +81,7 @@ theorem order_parts :
       (a0 * a1 * a1 * a0 * a1 * a0 * a1 * a0 * a1 * a0 * a1 * a0))) ^ 19 = 1 ∧
     a0 * ((a0 * a1 * a1 * a0 * a1 * a0 * a1 * a0 * a1 * a0 * a1 * a0)⁻¹ * a1 *
       (a0 * a1 * a1 * a0 * a1 * a0 * a1 * a0 * a1 * a0 * a1 * a0)) ≠ 1 := by
-  exact order_parts_of_checks prep_a0 prep_a1 order_cert
+  exact order_parts_of_checks prep_a0 prep_a1 CertificateChecks.KernelSporSch.HNOrd2104.orderChecks_ok
 
 abbrev a0P : PH := ⟨a0, a0_mem⟩
 

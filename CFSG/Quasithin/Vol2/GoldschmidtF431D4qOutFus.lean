@@ -184,7 +184,7 @@ theorem fusion_Kb {x : ↥Kb} (hx : x ∈ (Tsub σ ⊥).subgroupOf Kb) (hx2 : or
       rw [this, h]; group)
     refine ⟨Loc.conjK σ Kb hinn (g * u * g⁻¹),
       (mem_invSet σ Kb hinn).2 ⟨_, hgV, hi2, hi1, rfl⟩, Or.inr ⟨Loc.conjK σ Kb hinn g,
-        (Loc.mem_MbSt σ).2 (Loc.conj_mem_autStab_of_mem hg), ?_⟩⟩
+        (Loc.mem_MbSt σ).2 (D4Hex.conj_mem_autStab hg), ?_⟩⟩
     rw [hxe, ← map_inv, ← map_mul, ← map_mul]
 
 end KLevel

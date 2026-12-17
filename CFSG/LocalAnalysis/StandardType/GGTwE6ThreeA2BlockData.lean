@@ -70,17 +70,17 @@ theorem pairRefl_a2PairE6 (i : Fin 3) : pairRefl (a2PairE6 i) = gE6 i := by
   · have h := isA2Pair_a2PairE6 0
     refine ext_single fun j => ?_
     rw [pairRefl, mul_smul, rootReflection_smul h.isRoot_fst,
-      rootReflection_smul h.isRoot_snd, gE6, wordProd_smul]
+      rootReflection_smul h.isRoot_snd, gE6, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel +revert
   · have h := isA2Pair_a2PairE6 1
     refine ext_single fun j => ?_
     rw [pairRefl, mul_smul, rootReflection_smul h.isRoot_fst,
-      rootReflection_smul h.isRoot_snd, gE6, wordProd_smul]
+      rootReflection_smul h.isRoot_snd, gE6, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel +revert
   · have h := isA2Pair_a2PairE6 2
     refine ext_single fun j => ?_
     rw [pairRefl, mul_smul, rootReflection_smul h.isRoot_fst,
-      rootReflection_smul h.isRoot_snd, gE6, wordProd_smul]
+      rootReflection_smul h.isRoot_snd, gE6, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel +revert
 
 @[expose] def pairFormE6 (α : Fin Tag.E6.rank → ℤ) (v : Fin Tag.E6.rank → ZMod 3) : ZMod 3 :=

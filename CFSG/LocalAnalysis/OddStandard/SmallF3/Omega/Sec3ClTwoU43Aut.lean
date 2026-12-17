@@ -82,7 +82,7 @@ theorem cl_exists_simil_of_mulAut_six_minus (hQ : Q.Nondegenerate)
     obtain ⟨h, rfl⟩ := α.surjective g
     rw [← map_mul, ← map_mul, hn h]
   obtain ⟨abar, habar, -⟩ :=
-    sec63PT_exists_induced_aut (omegaToProj_surjective hQ) hα hker
+    exists_induced_aut (omegaToProj_surjective hQ) hα hker
   obtain ⟨x, hx⟩ := ffSimOmegaAct_surjective' hQ hdim hs h2 abar
   obtain ⟨γ, rfl⟩ := QuotientGroup.mk_surjective x
   have habar' : ∀ y : omegaGroup hQ,

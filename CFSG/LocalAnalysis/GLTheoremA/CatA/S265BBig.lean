@@ -94,7 +94,7 @@ theorem exists_diag_conj_of_isElemAbelian {N : ℕ} (hN5 : 5 ≤ N) (hN9 : N ≤
     have := Nat.card_le_card_of_injective ι hinj
     rwa [Struct.card_units_eq_three xunK_card_four] at this
   have hcardP : 3 * Nat.card A ≤ Nat.card P := by
-    have h := Good.card_eq_card_range_mul_card_ker s
+    have h := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_range_mul_ker s
     rw [hrange] at h
     rw [h, Nat.mul_comm (Nat.card A)]
     exact Nat.mul_le_mul_right _ hker3

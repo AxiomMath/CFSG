@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageBranch
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpConf
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpMove
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -92,25 +95,6 @@ structure U3C1OuterV₁Facts {G : Type} [Group G] (L T V U₁ : Subgroup G) (f k
     (∃ g ∈ normalizer ((T ⊔ outerV₁ L T U₁ : Subgroup G) : Set G), g ∉ T ⊔ outerV₁ L T U₁ ∧
       ∃ y ∈ szT₁ L T, ∃ u ∈ outerV₁ L T U₁, g * t * g⁻¹ = y * u * t ∧ y * u ∉ szT₁ L T ⊔ V) →
     ∀ x ∈ outerV₁ L T U₁, t * x * t⁻¹ = x⁻¹
-
-theorem outerStep_mem_or_mul_mem {G : Type} [Group G] {Y : Subgroup G} {t : G} (ht : t * t = 1)
-    (htN : t ∈ normalizer (Y : Set G)) {x : G} (hx : x ∈ Y ⊔ zpowers t) : x ∈ Y ∨ x * t ∈ Y := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [sup_comm] at hx
-  obtain ⟨b, hb, a, ha, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr htN) hx
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
-  rcases Int.even_or_odd n with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · left
-    have htt : t ^ (j + j) = 1 := by
-      rw [← two_mul, zpow_mul, zpow_two, ht, one_zpow]
-    rw [htt, one_mul]
-    exact ha
-  · right
-    have htt : t ^ (2 * j + 1) = t := by
-      rw [zpow_add, zpow_mul, zpow_two, ht, one_zpow, one_mul, zpow_one]
-    rw [htt]
-    have := (mem_normalizer_iff.mp htN a).mp ha
-    rwa [htinv] at this
 
 theorem mem_normalizer_outerV₁ {G : Type} [Group G] [Finite G] {L T U₁ : Subgroup G} {g : G}
     (hgU : g ∈ normalizer (U₁ : Set G)) (hgT : g ∈ normalizer (szT₁ L T : Set G)) :
@@ -203,7 +187,7 @@ theorem outerStep_exists_escape (h : U3Start G L f t T)
       have e := hV₁c y' hy' r (hVV₁ hr)
       rw [show y'⁻¹ * r * y' = r by rw [mul_assoc, ← e, inv_mul_cancel_left]]
       exact hr
-  obtain ⟨y', hy', r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup hT₁NV hyu
+  obtain ⟨y', hy', r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup hT₁NV hyu
   have huV : u ∈ V := by
     have e : u * r⁻¹ = y⁻¹ * y' := by
       calc u * r⁻¹ = y⁻¹ * (y * u) * r⁻¹ := by group
@@ -298,7 +282,7 @@ theorem outerStep_exists_escape (h : U3Start G L f t T)
     calc (w⁻¹ * z) * t = w⁻¹ * (z * t * z⁻¹) * z := by group
       _ = w⁻¹ * (w * t * w⁻¹) * z := by rw [e]
       _ = t * (w⁻¹ * z) := by group
-  have hwP' : w ∈ P' := hPP' (mem_sup_right hw)
+  have hwP' : w ∈ P' := hPP' (Subgroup.mem_sup_right hw)
   have hH : T ⊔ zpowers (w⁻¹ * z) ≤ centralizer ({t} : Set G) :=
     sup_le h.le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hc'))
   have hHP : T ⊔ zpowers (w⁻¹ * z) ≤ P' :=
@@ -306,9 +290,9 @@ theorem outerStep_exists_escape (h : U3Start G L f t T)
   have heq := hTsyl.eq_of_le le_sup_left hH (hP'2.to_le hHP)
   have hwzT : w⁻¹ * z ∈ T := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   rw [show z = w * (w⁻¹ * z) by group]
-  exact mul_mem (mem_sup_right hw) (mem_sup_left hwzT)
+  exact mul_mem (Subgroup.mem_sup_right hw) (Subgroup.mem_sup_left hwzT)
 
 theorem outerStep_false_of_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)
@@ -352,7 +336,7 @@ theorem t_mem_U (hL : U3C1OuterLevelData G L f t T D V U U₁ k) : t ∈ U :=
 
 theorem V_le_V₁ (hL : U3C1OuterLevelData G L f t T D V U U₁ k) {R₂ : Subgroup G}
     (hc : U3C1OuterConf G L f t T R₂ D V k) : V ≤ outerV₁ L T U₁ := fun _ hr =>
-  mem_outerV₁.mpr ⟨hL.sup_le_U₁ (mem_sup_right hr), hc.le_centralizer hr⟩
+  mem_outerV₁.mpr ⟨hL.sup_le_U₁ (Subgroup.mem_sup_right hr), hc.le_centralizer hr⟩
 
 theorem comm_t_mem (hL : U3C1OuterLevelData G L f t T D V U U₁ k)
     (h : U3Start G L f t T) (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)
@@ -367,8 +351,8 @@ theorem comm_t_mem (hL : U3C1OuterLevelData G L f t T D V U U₁ k)
   have hxR : x * t * x⁻¹ ∈ szR (szT₁ L T) V t :=
     (mem_normalizer_iff.mp (hL.U_le hx) t).mp (mem_szR_right _ _ _)
   have htN : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-    h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (mem_sup_left htT)
-  rcases outerStep_mem_or_mul_mem ht2 htN hxR with h1 | h1
+    h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (Subgroup.mem_sup_left htT)
+  rcases mem_or_mul_mem_of_mem_sup ht2 htN hxR with h1 | h1
   · exfalso
     apply hL.t_not_mem
     have hx' : x⁻¹ ∈ U := inv_mem hx
@@ -380,7 +364,7 @@ theorem comm_t_mem (hL : U3C1OuterLevelData G L f t T D V U U₁ k)
         have e := hVc y' hy' r hr
         rw [show y'⁻¹ * r * y' = r by rw [mul_assoc, ← e, inv_mul_cancel_left]]
         exact hr
-    obtain ⟨y, hy, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup hT₁NV h1
+    obtain ⟨y, hy, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup hT₁NV h1
     have hxe : x * t * x⁻¹ = y * r * t := by
       rw [hyr, mul_assoc (x * t * x⁻¹) t t, ht2, mul_one]
     have hyt : y * t = t * y := mem_centralizer_iff.mp htC y hy
@@ -446,7 +430,7 @@ theorem lambda (hL : U3C1OuterLevelData G L f t T D V U U₁ k)
       mem_inf.mpr ⟨hL.U₁_le hzU₁, hzt⟩
     rw [hL.inf_centralizer] at hmem
     obtain ⟨y, hy, z', hz', hyz⟩ := exists_mul_eq_of_mem_sup_zpowers htC hmem
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz' with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz' with hz1 | hz1
     · rw [← hyz, hz1, mul_one]
       exact hy
     · exfalso
@@ -508,7 +492,7 @@ theorem lambda (hL : U3C1OuterLevelData G L f t T D V U U₁ k)
     calc y' * w = (w * y' * w⁻¹) * w := by rw [hwC y' hy']
       _ = w * y' := by group⟩
   rw [show x = y⁻¹ * w by rw [hwdef]; group]
-  exact mul_mem (mem_sup_left (inv_mem hy)) (mem_sup_right hwV₁)
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hy)) (Subgroup.mem_sup_right hwV₁)
 
 theorem conf_succ (hL : U3C1OuterLevelData G L f t T D V U U₁ k)
     (h : U3Start G L f t T) (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)

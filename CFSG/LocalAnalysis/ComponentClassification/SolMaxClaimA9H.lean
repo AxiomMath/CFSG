@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9E
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78InputsGen
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36J
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -266,8 +267,8 @@ theorem surjective_of_card_coreQuot_le {A B : Type*} [Group A] [Finite A] [Group
       exact QuotientGroup.eq.mp h1
     have h1 : b = f a * ((f a)⁻¹ * b) := by group
     rw [h1]
-    exact mul_mem (mem_sup_left ⟨a, rfl⟩) (mem_sup_right hz)
-  have htop := eq_top_of_sup_center_of_perfect hB hsup
+    exact mul_mem (Subgroup.mem_sup_left ⟨a, rfl⟩) (Subgroup.mem_sup_right hz)
+  have htop := eq_top_of_sup_center hB hsup
   exact MonoidHom.range_eq_top.mp htop
 
 end CFSG.ComponentClassification.SolMax

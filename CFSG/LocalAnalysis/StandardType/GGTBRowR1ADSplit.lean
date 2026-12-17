@@ -13,6 +13,7 @@ import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 import CFSG.LieType.Universal.SpinOmega.Kernel
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Seitz2313Cover
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -108,37 +109,6 @@ section Presentation
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Seitz2313Cover (EvenTag modelUniv_eq
   lieModel_unique_even)
 
-private theorem ggR1ADs_of_lieModel
-    {G : Type} [Group G] [Finite G] {p : ℕ} {K : Subgroup G} {t : StatedLieTag} {n f : ℕ}
-    (hp : p.Prime) (ht : t = .PSL ∨ t = .POmegaPlus ∨ t = .E6 ∨ t = .E7 ∨ t = .E8)
-    (hpf : p ∣ 2 ^ f - 1) [Finite (ggU t n f).K]
-    (hsplit : 2 ≤ f → ∀ (E : Type) [Group E] [Finite E] (π : E →* (ggU t n f).K),
-      Function.Surjective π → π.ker ≤ Subgroup.center E →
-        ∃ s : (ggU t n f).K →* E, ∀ g, π (s g) = g)
-    (hK : commutator ↥K = ⊤) (hX : LieModel (↥K ⧸ Subgroup.center ↥K) t n 2 f) :
-    ∃ ψ : (ggU t n f).K →* G, StatedLieAdmissible t n 2 f ∧
-      ψ.ker ≤ Subgroup.center (ggU t n f).K ∧ ψ.range = K ∧ p ∣ 2 ^ f - 1 := by
-  have hadm := hX.admissible
-  have hf : 2 ≤ f := by
-    by_contra hlt
-    obtain rfl : f = 1 := by have := hadm.2.1; omega
-    exact hp.one_lt.ne' (Nat.dvd_one.mp (by simpa using hpf))
-  have hev : EvenTag t := by rcases ht with rfl | rfl | rfl | rfl | rfl <;> trivial
-  have hiso : ∀ M : LieUniversal, M = ggU t n f →
-      LieModel (M.K ⧸ Subgroup.center M.K) t n 2 f →
-        Nonempty (↥K ⧸ Subgroup.center ↥K ≃* (ggU t n f).K ⧸ Subgroup.center (ggU t n f).K) := by
-    rintro M rfl hY
-    exact lieModel_unique_even hev hX hY
-  obtain ⟨φ, hφ, hker⟩ := ggExists_universal_cover_of_marking hK
-    (hiso _ (modelUniv_eq hev n 2 f Nat.prime_two)
-      (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero t n 2 f Nat.prime_two hev.isFundTag
-        hadm).2)
-    fun E _ _ π hπ hc => (hsplit hf E π hπ hc).imp fun s hs => MonoidHom.ext hs
-  refine ⟨K.subtype.comp φ, hadm,
-    fun x hx => hker (MonoidHom.mem_ker.2 (Subtype.ext (MonoidHom.mem_ker.1 hx))), ?_, hpf⟩
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hφ, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
 end Presentation
 
 theorem ggR1AD_psl_of_lieModel
@@ -159,7 +129,7 @@ theorem ggR1AD_psl_of_lieModel
     exact CFSG.LieType.Steinberg.CentralExt.SLClosed.sl_exists_section_of_separating
       (by omega) (CFSG.LieType.Steinberg.CentralExt.SLClosed.separating_of_card
         (by omega) (by omega) (by omega) (by omega)) hπ hcen
-  exact ggR1ADs_of_lieModel (t := .PSL) (n := m + 1) (f := n) hp (.inl rfl) hpn hsec hL hX
+  exact ggR1Sp_of_lieModel (t := .PSL) (n := m + 1) (f := n) hp (.inl rfl) hpn hsec hL hX
 
 theorem ggR1AD_splitLie_tagged
     {G : Type} [Group G] [Finite G] {p : ℕ} {Bs L : Subgroup G} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -201,7 +171,7 @@ theorem ggR1AD_splitLie_tagged
       intro π hπ hcen
       exact CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.spinPlus_exists_section_of_central
         hm3 (by rw [hc]; exact four_le_two_pow hf) hπ hcen
-    exact ggR1ADs_of_lieModel (t := .POmegaPlus) (n := m) (f := n) hp
+    exact ggR1Sp_of_lieModel (t := .POmegaPlus) (n := m) (f := n) hp
       (.inr (.inl rfl)) hpn hsec h.1 hX
   have hAorD : ((tag = .A ∧ 3 ≤ l) ∧ ¬ p ∣ l + 1) ∨ tag = .D := hAD
   rcases hAorD with ⟨⟨rfl, h3⟩, hpA⟩ | rfl

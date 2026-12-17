@@ -53,7 +53,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -74,7 +78,7 @@ theorem isSolvable_outer_of_fusionIsBenderGroup {X : Type} [Group X] (h : fusion
           (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ f) (GaloisField 2 (2 * f))) :=
       MulEquiv.refl _
     have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSU 3 2 f :=
-      ⟨CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible f hf, GaloisField 2 (2 * f),
+      ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two f hf, GaloisField 2 (2 * f),
         inferInstance, inferInstance, hc,
         ⟨(e.trans (CFSG.ShultStronglyClosedTI.glaSUCanonicalEquivNative f).symm).trans eC⟩⟩
     exact
@@ -88,46 +92,12 @@ theorem isSolvable_outer_of_fusionIsBenderGroup {X : Type} [Group X] (h : fusion
             (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a (GaloisField 2 (2 * a + 1)))).symm⟩⟩
     exact (CFSG.LocalAnalysis.ComponentInitial.Suzuki_model_Schreier X 2 (2 * a + 1) hmodel).2
 
-theorem isSolvable_normalizer_sylow_two {X : Type*} [Group X] [Finite X] (S : Sylow 2 X) :
-    Group.IsSolvable ↥(normalizer ((S : Subgroup X) : Set X)) := by
-  set N := normalizer ((S : Subgroup X) : Set X) with hN
-  have hSN : (S : Subgroup X) ≤ N := le_normalizer
-  have hTn : ((S : Subgroup X).subgroupOf N).Normal := normal_in_normalizer
-  have hS : Group.IsSolvable ↥(S : Subgroup X) := by
-    have := S.isPGroup.isNilpotent
-    infer_instance
-  have hT : Group.IsSolvable ↥((S : Subgroup X).subgroupOf N) :=
-    Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hSN).toMonoidHom)
-      (subgroupOfEquivOfLe hSN).injective
-  have hodd : Odd (Nat.card (↥N ⧸ (S : Subgroup X).subgroupOf N)) := by
-    change Odd ((S : Subgroup X).relIndex N)
-    refine Nat.not_even_iff_odd.1 fun he => S.not_dvd_index ?_
-    exact dvd_trans (even_iff_two_dvd.1 he) (relIndex_dvd_index_of_le hSN)
-  have hQ : Group.IsSolvable (↥N ⧸ (S : Subgroup X).subgroupOf N) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact Group.isSolvable_of_ker_le_range ((S : Subgroup X).subgroupOf N).subtype
-    (QuotientGroup.mk' ((S : Subgroup X).subgroupOf N))
-    (by rw [QuotientGroup.ker_mk', range_subtype])
-
 theorem bender_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (h : fusionIsBenderGroup X)
     (e : X ≃* Y) : fusionIsBenderGroup Y := by
   rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
   · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
   · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
   · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
-theorem exists_fusionBenderBorel {X : Type} [Group X] [Finite X] (h : fusionIsBenderGroup X) :
-    ∃ q k : ℕ, fusionBenderBorel X q k := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv _ e.toEquiv
-    exact ⟨_, _, (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
-      f hf).map_mulEquiv e.symm⟩
-  · have : Finite (PSU3 2 f) := Finite.of_equiv _ e.toEquiv
-    exact ⟨_, _, (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2
-      f hf).map_mulEquiv e.symm⟩
-  · have : Finite (Sz a) := Finite.of_equiv _ e.toEquiv
-    exact ⟨_, _, (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4
-      a ha).map_mulEquiv e.symm⟩
 
 theorem isSolvable_centralizer_of_fusionBenderBorel {X : Type} [Group X] [Finite X] {q k : ℕ}
     (hB : fusionBenderBorel X q k) {R : Subgroup X} (hR : IsPGroup 2 R) (hR1 : R ≠ ⊥) :
@@ -161,7 +131,7 @@ theorem isSolvable_centralizer_of_fusionBenderBorel {X : Type} [Group X] [Finite
       have h3 := card_dvd_of_le hzle
       rwa [Nat.card_zpowers, hr'] at h3
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  have := isSolvable_normalizer_sylow_two Q
+  have := ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow Q
   exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
 
 variable {G : Type} [Group G] [Finite G]
@@ -211,7 +181,7 @@ theorem false_of_bender_normal {A N E : Subgroup G} [hN : N.Normal]
   have hθΨ : ∀ a : A, θ a ∈ Ψ := fun a => by
     obtain ⟨n, hn⟩ := hinner a
     exact ⟨n, hcent a n hn, hn.symm⟩
-  have hθ1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+  have hθ1 := hom_eq_one
     (θ.codRestrict Ψ hθΨ)
   have hAN : ∀ a ∈ A, ∀ x ∈ N, a * x * a⁻¹ = x := by
     intro a ha x hx
@@ -281,7 +251,7 @@ theorem exists_bender_normal {K E : Subgroup G} (hO : standardComponentOddCore G
     have hTN : T ≤ N := by
       rw [hT, closure_le]
       rintro x ⟨hxL, k, hk⟩
-      refine ⟨⟨x, hxL⟩, mem_of_two_element_of_odd_index hidx (k := k) ?_, rfl⟩
+      refine ⟨⟨x, hxL⟩, mem_of_pow_two_pow_eq_one hidx (k := k) ?_, rfl⟩
       exact Subtype.ext (by simpa using hk)
     have hET : E ≤ T := fun x hx => subset_closure ⟨hEL hx, 1, by simpa using hE.2 x hx⟩
     have hTbot : T ≠ ⊥ := by
@@ -313,7 +283,7 @@ theorem exists_even_overlap {A : Subgroup G} (hA : standardComponentIsStandard A
       Even (Nat.card (rightConjugate (centralizer (A : Set G)) g ⊓ normalizer (A : Set G) :
         Subgroup G)) := by
   set K := centralizer (A : Set G) with hK
-  have htight := tightlyEmbedded_centralizer hA
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hNK := normalizer_centralizer_eq hA
   have hNtop : normalizer (K : Set G) ≠ ⊤ := by
     rw [hNK]

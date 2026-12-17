@@ -106,12 +106,12 @@ theorem Env.cent_of_corB (I : Inputs) (e : Env hc n t m X) (h44 : Stroth44Statem
   have hXM : X ≤ M := e.X_le_M
   have hHn : (bar M Q (H0 M Z)).Normal := hc.normal_bar_H0
   have hZV : (Z.subgroupOf (Vt M (LB M Q B) B Z t)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer sec39_Z_le_Vt).mpr fun v hv =>
+    (Subgroup.normal_subgroupOf_iff_le_normalizer aux_Z_le_Vt).mpr fun v hv =>
       hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hc.Vt_le_Q t hv))
-  have hNbH : bar M Q (hc.CN t) ≤ bar M Q (H0 M Z) := bar_mono (e.CN_le_H0 I)
+  have hNbH : bar M Q (hc.CN t) ≤ bar M Q (H0 M Z) := Smith81.Smith23E1.B8.bar_mono_le (e.CN_le_H0 I)
   have hcardNb : Nat.card (bar M Q (hc.CN t)) = Nat.card Z := by
     have h1 : Nat.card (bar M Q (hc.CN t)) * Nat.card Q = Nat.card (hc.CN t) :=
-      card_bar_mul hQN hNM
+      Tim37.card_bar_mul_card_of_le hQN hNM
     rw [e.hs.cardN] at h1
     have hQpos : 0 < Nat.card Q := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hQpos (by rw [h1, mul_comm])

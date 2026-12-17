@@ -94,7 +94,7 @@ theorem k1419ClsLinBlock_exists {F : Type} [Field F] [Finite F] {n : ℕ} (A : G
     simpa [MonoidHom.mulSingle_apply] using this
   have hM'T : M.comap θ ≤ (StatedSL (d i) (D i)).map
       (MonoidHom.mulSingle (fun k => GL (Fin (d k)) (D k)) i) := by
-    have h1 := commutator_eq_self_of_isComponentOf_top hM'top
+    have h1 := AGLEmbedding.commutator_eq_self_of_component hM'top
     have h2 := Subgroup.commutator_mono hi hi
     rw [h1] at h2
     exact h2.trans (commutator_factorSub_le (H := fun k => GL (Fin (d k)) (D k))
@@ -123,9 +123,9 @@ theorem k1419ClsLinBlock_exists {F : Type} [Field F] [Finite F] {n : ℕ} (A : G
       rw [hMeq] at ha
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      have hy1 := eq_one_of_mem_statedSL_of_le_one (by omega) hy
+      have hy1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL (by omega) hy
       rw [hy1, map_one, map_one]
-    exact not_isQuasisimple_of_comm
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by simp [hall a a.2, hall b b.2])) hM.2.2
   refine ⟨r, D, d, hFld, hFin, hAlg, Φ, θ, ?_, hΦinj, hθinj, hθrange.trans hcent, hθapply,
     ⟨i, hd2, hMeq⟩⟩

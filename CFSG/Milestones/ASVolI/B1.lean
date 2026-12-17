@@ -28,7 +28,6 @@ public import CFSG.Quasithin.Background.B1Solvable
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.Quasithin.Background.B1MoreTwelve
 public import CFSG.Quasithin.Background.G2
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -40,22 +39,25 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -176,7 +178,7 @@ private theorem burnsideB1a_rk_iff {V : Type} [CommGroup V] [Finite V] (A : Subg
       rkIdx (fixV A) ≤ rk A := by
   have h1 : rk (⊥ : Subgroup (MulAut V)) = 0 := rk_bot
   have h2 : rk (fixV (⊥ : Subgroup (MulAut V))) = rk V := by
-    rw [CFSG.Quasithin.B1.fixV_bot, rk_top]
+    rw [S146zU.UF0.fixV_bot, rk_top]
   have h3 : rk (fixV A) + rkIdx (fixV A) = rk V := rk_add_rkIdx (fixV A)
   rw [h1, h2]
   constructor <;> intro h <;> omega
@@ -309,7 +311,7 @@ theorem as_B_1_4 : B_1_4 := by
 
 section BurnsideB1b
 
-private theorem burnsideB1b_autSec_eq {V : Type*} [CommGroup V] (X : Subgroup (MulAut V))
+public theorem burnsideB1b_autSec_eq {V : Type*} [CommGroup V] (X : Subgroup (MulAut V))
     {W U : Subgroup V} (hUW : U ≤ W) :
     CFSG.ASVolI.ChB.autSec X W U = CFSG.Quasithin.autSec X W U := by
   ext φ
@@ -392,13 +394,13 @@ private theorem burnsideB1b_commV_le_iff {V : Type*} [CommGroup V] (W : Subgroup
     rintro c ⟨x, hx, v, rfl⟩
     exact (CFSG.Quasithin.mem_centQuot.1 (h hx)) v
 
-private theorem burnsideB1b_allTCF {M : Type*} [Group M] [Finite M] {X : Subgroup M}
+public theorem burnsideB1b_allTCF {M : Type*} [Group M] [Finite M] {X : Subgroup M}
     (h : CFSG.ASVolI.ChB.TwoChiefFactorsCentral X) :
     CFSG.Quasithin.AllTwoChiefFactorsCentral X := by
   intro A B hAB
   obtain ⟨hBA, hAX, hXA, hXB, hmin, hpow⟩ := hAB
   have hBX : B ≤ X := hBA.le.trans hAX
-  obtain ⟨n, hn⟩ := CFSG.Quasithin.B6.exists_relIndex_eq_two_pow (hAX.trans hXB) hpow
+  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' (hAX.trans hXB) hpow
   have hBn : (B.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hBX).2 hXB
   have hAn : (A.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAX).2 hXA
   have hmin' : ∀ J : Subgroup M, B ≤ J → J ≤ A → (J.subgroupOf X).Normal → J = B ∨ J = A := by
@@ -410,26 +412,18 @@ private theorem burnsideB1b_allTCF {M : Type*} [Group M] [Finite M] {X : Subgrou
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJX).1 hJn)
   exact h B A hBA hAX hBn hAn hmin' ⟨n, hn⟩
 
-private theorem burnsideB1b_twoResidual_eq {M : Type*} [Group M] [Finite M] (X : Subgroup M) :
-    CFSG.Quasithin.twoResidual X = CFSG.Quasithin.oTwoUpper X :=
-  le_antisymm
-    (CFSG.Quasithin.twoResidual_le_of_isTwoQuotient (CFSG.Quasithin.oTwoUpper_le X)
-      (CFSG.Quasithin.le_normalizer_oTwoUpper X)
-      (fun _y hy => CFSG.Quasithin.exists_pow_mem_oTwoUpper X hy))
-    (CFSG.Quasithin.oTwoUpper_le_of_pow_mem (CFSG.Quasithin.twoResidual_isTwoQuotient X))
-
 end BurnsideB1b
 
 theorem as_B_1_5 : B_1_5 := by
   intro V _ _ hV G A hA
   refine ⟨fun W hW hWA => ?_, ?_, ?_, ?_⟩
-  · exact ⟨CFSG.Quasithin.B1_5_1 hA hW hWA,
+  · exact ⟨Quasithin.B7_1_1 hA hW hWA,
       fun hmin => CFSG.Quasithin.B1_5_2 hV hmin hW hWA,
       fun hmin hq => CFSG.Quasithin.B1_5_5 hV hmin hW hWA hq,
       fun hm => CFSG.Quasithin.B1_5_6 hV hA hW hWA hm,
       fun hf hq => CFSG.Quasithin.B1_5_7 hV hA hW hWA hf hq⟩
   · intro hmin X _ htr hXA hcf I hI a ha
-    exact CFSG.Quasithin.B1_5_3 hV hmin ((burnsideB1b_twoResidual_eq X).symm.trans htr) hXA
+    exact Quasithin.B7_2_2 hV hmin ((H13.twoResidual_eq_oTwoUpper_bridge X).symm.trans htr) hXA
       (burnsideB1b_allTCF hcf) a ha I hI
   · intro L hL
     exact CFSG.Quasithin.B15P4.asB15Part4 V hV G A hA L hL
@@ -596,61 +590,13 @@ private theorem burnsideB1c_relPPrime_eq_oddCoreOfSub {Γ : Type*} [Group Γ] (H
     rw [← Subgroup.map_le_iff_le_comap]
     apply le_sSup
     refine ⟨Subgroup.map_subtype_le N, ?_, ?_⟩
-    · rw [CFSG.Quasithin.map_subtype_subgroupOf']
+    · rw [map_subtype_subgroupOf_eq]
       exact hN
     · have hc : Nat.card ↥(N.map H.subtype) = Nat.card ↥N :=
         Nat.card_congr
           (Subgroup.equivMapOfInjective N H.subtype (Subgroup.subtype_injective H)).symm.toEquiv
       rw [hc]
       exact Nat.coprime_two_left.mpr hodd
-
-private theorem burnsideB1c_relPPrime_map_le {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (H : Subgroup A) (p : ℕ) :
-    (CFSG.Open.relPPrimeCore p H).map f ≤ CFSG.Open.relPPrimeCore p (H.map f) := by
-  rw [Subgroup.map_le_iff_le_comap]
-  apply sSup_le
-  rintro N ⟨hNH, hN, hcop⟩
-  rw [← Subgroup.map_le_iff_le_comap]
-  apply le_sSup
-  refine ⟨Subgroup.map_mono hNH, ?_, ?_⟩
-  · rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hNH)]
-    rintro _ _ ⟨n, hn, rfl⟩ ⟨k, hk, rfl⟩
-    have hnorm := (Subgroup.normal_subgroupOf_iff hNH).mp hN n k hn hk
-    exact ⟨k * n * k⁻¹, hnorm, by simp⟩
-  · have hc : Nat.card ↥(N.map f) = Nat.card ↥N :=
-      Nat.card_congr (Subgroup.equivMapOfInjective N f hf).symm.toEquiv
-    rw [hc]
-    exact hcop
-
-private theorem burnsideB1c_map_symm_map {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (H : Subgroup A) : (H.map φ.toMonoidHom).map φ.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have hc : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id A := by
-    ext x
-    simp
-  rw [hc, Subgroup.map_id]
-
-private theorem burnsideB1c_map_map_symm {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (X : Subgroup B) : (X.map φ.symm.toMonoidHom).map φ.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have hc : φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id B := by
-    ext x
-    simp
-  rw [hc, Subgroup.map_id]
-
-private theorem burnsideB1c_relPPrime_map_eq {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (H : Subgroup A) (p : ℕ) :
-    CFSG.Open.relPPrimeCore p (H.map φ.toMonoidHom) =
-      (CFSG.Open.relPPrimeCore p H).map φ.toMonoidHom := by
-  apply le_antisymm
-  · have h := burnsideB1c_relPPrime_map_le φ.symm.toMonoidHom φ.symm.injective
-      (H.map φ.toMonoidHom) p
-    rw [burnsideB1c_map_symm_map φ H] at h
-    calc CFSG.Open.relPPrimeCore p (H.map φ.toMonoidHom)
-        = ((CFSG.Open.relPPrimeCore p (H.map φ.toMonoidHom)).map φ.symm.toMonoidHom).map
-            φ.toMonoidHom := (burnsideB1c_map_map_symm φ _).symm
-      _ ≤ (CFSG.Open.relPPrimeCore p H).map φ.toMonoidHom := Subgroup.map_mono h
-  · exact burnsideB1c_relPPrime_map_le φ.toMonoidHom φ.injective H p
 
 end BurnsideB1c
 
@@ -902,7 +848,7 @@ theorem as_B_1_12 : B_1_12 := by
     have hpc : (CFSG.Open.pCoreOf 2 (CFSG.Quasithin.twelveM T K)).subgroupOf
         (CFSG.Quasithin.twelveM T K) = CFSG.pCore 2 ↥(CFSG.Quasithin.twelveM T K) := by
       unfold CFSG.Open.pCoreOf
-      exact CFSG.Quasithin.map_subtype_subgroupOf' _
+      exact map_subtype_subgroupOf_eq _
     let φ := QuotientGroup.quotientMulEquivOfEq hpc
     have hφ : ∀ x : ↥(CFSG.Quasithin.twelveM T K),
         φ (CFSG.Quasithin.secMk (CFSG.Quasithin.twelveM T K)
@@ -979,7 +925,7 @@ theorem as_B_1_12 : B_1_12 := by
         (QuotientGroup.mk' (CFSG.pCore 2 ↥(CFSG.Quasithin.twelveM T K)))) =
           CFSG.Open.relPPrimeCore 2 ((Mb (e i)).map φ.toMonoidHom) := by
       intro i
-      rw [burnsideB1c_relPPrime_map_eq φ (Mb (e i)) 2,
+      rw [Open.relPPrimeCore_map_mulEquiv φ (Mb (e i)) 2,
         burnsideB1c_relPPrime_eq_oddCoreOfSub, ← h7 (e i)]
       unfold CFSG.Quasithin.secImg
       rw [Subgroup.map_map, hcomp]

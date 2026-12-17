@@ -514,3 +514,26 @@ def liftText : String :=
 def liftArrs : Array (Array ℕ) := parsePerms liftText
 
 end CFSG.LieType.Multipliers.O73
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.YGroups
+open CFSG.LieType.Multipliers.O73
+
+public theorem f1_mem : y322WordF1 ∈ eWords := by
+  unfold eWords
+  exact List.mem_append_left _ (List.mem_append_right _ (List.mem_cons_self ..))
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.LieType.Multipliers.O73
+
+public theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
+  have h : ∀ i, (v i).val < 3 := fun i => ZMod.val_lt (v i)
+  have := h (.inl 0); have := h (.inl 1); have := h (.inl 2)
+  have := h (.inr (.inl 0)); have := h (.inr (.inl 1)); have := h (.inr (.inl 2))
+  have := h (.inr (.inr ()))
+  unfold _root_.CFSG.LieType.Multipliers.O73.code
+  omega
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7

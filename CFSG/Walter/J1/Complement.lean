@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.J1.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_odd_complement {K T : Subgroup G} (hTK : T ≤ K) (hT2 : IsPGroup
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hnT : (n : G) ∈ Subgroup.normalizer (T : Set G) := by
-      refine mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       have hxQ : (⟨x, hTK hx⟩ : K) ∈ (Q : Subgroup K) := by
         rw [hQP]
         simpa [P₀, Subgroup.mem_subgroupOf] using hx

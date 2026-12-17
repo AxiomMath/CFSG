@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP10Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,11 +35,9 @@ theorem pow_three_of_card_six {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q 
   rw [hcard] at this
   exact congrArg Subtype.val this
 
-theorem fhatA_mem_A2h : fhatA ∈ A2h := ⟨fhatL, A_cent_check.2.2.2.2.2.1, repL_fhat⟩
-
 theorem A2h_le_Kh : A2h ≤ p10Kh := fun _ hg =>
   mem_p10Kh.2 ⟨mem_p10Nh.2 (Subgroup.le_normalizer hg),
-    Subgroup.mem_centralizer_singleton_iff.2 (A2h_comm hg fhatA_mem_A2h)⟩
+    Subgroup.mem_centralizer_singleton_iff.2 (A2h_comm hg F_mem_A2h)⟩
 
 namespace RhoData
 
@@ -54,7 +53,7 @@ variable {G : Type} [Group G] (d : RhoData G)
 
 theorem H0_le_H [Finite G] : d.H0 ≤ d.H := by
   rintro _ ⟨a, ha, rfl⟩
-  refine normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   obtain ⟨b, hb, rfl⟩ := hs
   have ha' : a ∈ Subgroup.normalizer (A2h : Set Ah) := mem_p10Nh.1 ha
   refine ⟨a * b * a⁻¹, (Subgroup.mem_normalizer_iff.1 ha' b).1 hb, ?_⟩
@@ -64,11 +63,11 @@ theorem N0_le_H0 : d.N0 ≤ d.H0 := Subgroup.map_mono p10Kh_le_Nh
 
 theorem rho_mem_H [Finite G] :
     d.ρ ∈ d.H := by
-  refine normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   obtain ⟨b, hb, rfl⟩ := hs
   obtain ⟨l, -, hl⟩ := id hb
   obtain ⟨p, -, hp⟩ := d.conj_Kh (A2h_le_Kh hb) hl
-  exact ⟨b * fhatA ^ p, A2h.mul_mem hb (A2h.pow_mem fhatA_mem_A2h p), hp.symm⟩
+  exact ⟨b * fhatA ^ p, A2h.mul_mem hb (A2h.pow_mem F_mem_A2h p), hp.symm⟩
 
 theorem card_H0 :
     Nat.card d.H0 = 192 := by
@@ -114,7 +113,7 @@ theorem H_eq_sup [Finite G]
 theorem H0_le_normalizer_N0 [Finite G] :
     d.H0 ≤ Subgroup.normalizer (d.N0 : Set G) := by
   rintro _ ⟨a, ha, rfl⟩
-  refine normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   obtain ⟨k, hk, rfl⟩ := hs
   have h1 : (⟨k, p10Kh_le_Nh hk⟩ : p10Nh) ∈ p10Kh.subgroupOf p10Nh := hk
   have := normal_Kh.conj_mem _ h1 ⟨a, ha⟩
@@ -122,7 +121,7 @@ theorem H0_le_normalizer_N0 [Finite G] :
 
 theorem rho_mem_normalizer_N0 [Finite G] :
     d.ρ ∈ Subgroup.normalizer (d.N0 : Set G) := by
-  refine normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall fun s hs => ?_
   obtain ⟨k, hk, rfl⟩ := hs
   obtain ⟨l, -, hl⟩ := rep_mem_Kh k hk
   obtain ⟨p, -, hp⟩ := d.conj_Kh hk hl

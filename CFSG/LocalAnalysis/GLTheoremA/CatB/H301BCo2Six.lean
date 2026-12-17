@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate101707
 public import CFSG.Sporadic.Co2I301.Spec
 public import CFSG.Sporadic.Co2I301.SpecSixAux
+import Certificates.Kernel.Co2I301.RowProof
+public import Certificates.Data.Co2RowChk
 
 public noncomputable section
 
@@ -17,16 +18,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Mathieu CFSG.Sp
 
 section Image
 
-
-theorem toPerm63_sixAction_mem_closure (c : locC) :
-    toPerm63 (sixAction c) ∈ Subgroup.closure {π | ∃ i < 2, sixPi i = π} := by
-  have h : sixAction c ∈ sixAction.range := ⟨c, rfl⟩
-  rw [sixAction_range] at h
-  have h2 := Subgroup.mem_map_of_mem toPerm63 h
-  rw [MonoidHom.map_closure] at h2
-  refine Subgroup.closure_mono ?_ h2
-  rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-  exact ⟨i, hi, (toPerm63_sixAction_cGen hi).symm⟩
 
 end Image
 
@@ -52,7 +43,7 @@ theorem six_x0_facts (c₁ c₂ c₃ : locC) (h₁ : (c₁ : Equiv.Perm (Fin 230
   have r₁' : Rep 2300 i301K1 (c₁ : Equiv.Perm (Fin 2300)) := by rw [h₁]; exact r₁
   have r₂' : Rep 2300 i301K2 (c₂ : Equiv.Perm (Fin 2300)) := by rw [h₂]; exact r₂
   have r₃' : Rep 2300 i301D (c₃ : Equiv.Perm (Fin 2300)) := by rw [h₃]; exact r₃
-  have h := Certificates.certificate101707
+  have h := CertificateChecks.KernelCo2I301.row_check
   simp only [co2RowCheck, sixX0Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨hpow, hchain⟩, hcn⟩, -⟩ := h
   rw [sixRec_baseArr] at hchain hcn
@@ -110,7 +101,7 @@ theorem six_x0_facts (c₁ c₂ c₃ : locC) (h₁ : (c₁ : Equiv.Perm (Fin 230
         rw [hAB]
         exact hcomm.eq
       · rw [← hset]
-        exact toPerm63_sixAction_mem_closure c
+        exact Sporadic.Co2I301.toPerm63_sixAction_mem c
     have hc3' : toPerm63 (sixAction c) * toPerm63 (sixAction c) * toPerm63 (sixAction c) = 1 := by
       rw [← pow_three', ← map_pow, ← map_pow, hc3, map_one, map_one]
     rw [← hD]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormE6Split
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreToralInd
 public import CFSG.LocalAnalysis.StandardType.GGExcElemToralFrobeniusFixed
 public import CFSG.LocalAnalysis.StandardType.GGExcElemToralLangStep
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -80,7 +81,7 @@ theorem _root_.CFSG.StandardType.ExcElemToral.exists_conj_le_torusPow_of_toralWi
       change iterateFrobenius L 2 f (ι t) = ι t
       rw [iterateFrobenius_def, ← map_pow, ← hKf]
       exact congrArg ι (FiniteField.pow_card t)
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hgx : ∀ x : E, g * rootDiagUnit τ (a x) * g⁻¹ = φ (x : adjointGroup τ K) := by
     intro x
@@ -112,7 +113,7 @@ theorem _root_.CFSG.StandardType.ExcElemToral.exists_conj_le_torusPow_of_toralWi
     rw [hhj] at hz'
     change D * baseChangeGL ι j * φ x * (D * baseChangeGL ι j)⁻¹ = rootDiagUnit τ (a hxE) at hz'
     have hDa : D * rootDiagUnit τ (a hxE) = rootDiagUnit τ (a hxE) * D :=
-      CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm hD (rootDiagUnit_mem_torusGroup _)
+      RankThree.Chevalley.commute_of_mem_torusGroup hD (rootDiagUnit_mem_torusGroup _)
     change (baseChangeGL ι) (j * (x : ModGL τ K) * j⁻¹) = _
     rw [map_mul, map_mul, map_inv]
     change baseChangeGL ι j * φ x * (baseChangeGL ι j)⁻¹ = _
@@ -154,7 +155,7 @@ theorem _root_.CFSG.StandardType.ExcElemToral.exists_conj_le_torusPow_of_nonTors
     rintro ⟨y, ⟨x, hx, rfl⟩⟩
     exact ⟨⟨x, hx⟩, rfl⟩
   let : Finite A := Finite.of_surjective _ hsur
-  have halg := CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K 2
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   obtain ⟨g, hg, hgt⟩ := LieCore.isToralSubgroup_of_nonTorsion hp hp2 h3 h5
     (Ne.symm hp2) halg hA (inferInstance : Finite A) hAe
   exact ExcElemToral.exists_conj_le_torusPow_of_toralWitness hp hpq E hE g hg
@@ -185,7 +186,7 @@ theorem card_eq_six_of_selfCent_five {K : Type} [Field K] [Finite K] [CharP K 2]
     have hx : c⁻¹ * t * c ∈ E := by
       apply hsc
       · intro e he
-        have hc := CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm
+        have hc := RankThree.Chevalley.commute_of_mem_torusGroup
           ht.1 (hct e he).1
         have hc' : t * (c * e * c⁻¹) = (c * e * c⁻¹) * t := Subtype.ext hc
         calc (c⁻¹ * t * c) * e = c⁻¹ * (t * (c * e * c⁻¹)) * c := by group

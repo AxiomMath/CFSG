@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.Background.A4Defs
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -16,20 +18,6 @@ open scoped commutatorElement
 namespace A312
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSylowTwoOf_inf_of_subnormal {T H L : Subgroup G} (h : IsSubnormal L H) :
-    IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := A4.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
 
 theorem inf_sup_le_of_sylow {T L N : Subgroup G} (hTL : IsSylowTwoOf (T ⊓ L) L)
     (hT2 : IsPGroup 2 T) (hLN : L ≤ Subgroup.normalizer (N : Set G)) :
@@ -96,19 +84,12 @@ theorem commutator_le_of_le_normalizer {B L X : Subgroup G}
   rw [this]
   exact L.mul_mem h1 (L.inv_mem (hXL hx))
 
-omit [Finite G] in
-theorem commutatorElement_mem {B : Subgroup G} {b t : G} (hb : b ∈ B) (ht : t ∈ B) :
-    ⁅b, t⁆ ∈ B := by
-  have : ⁅b, t⁆ = (b * t * b⁻¹) * t⁻¹ := by simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact B.mul_mem (B.mul_mem (B.mul_mem hb ht) (B.inv_mem hb)) (B.inv_mem ht)
-
 theorem commutator_inf_eq_self {T M B : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hTM : T ≤ M)
     (hB : B ∈ cComp M) : ⁅B, T ⊓ B⁆ = B := by
   have hBM : B ≤ M := le_of_mem_cComp hB
   have hTM' : IsSylowTwoOf T M := A4.isSylowTwoOf_mono hT hTM le_top
   have hTB : IsSylowTwoOf (T ⊓ B) B :=
-    isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hB) hTM'
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hB) hTM'
   rcases cComp_commutator_dichotomy_of_le hB (inf_le_left.trans hTM : T ⊓ B ≤ M) with
     ⟨hle, -⟩ | heq
   · exfalso
@@ -126,7 +107,7 @@ theorem commutator_inf_eq_self {T M B : Subgroup G} (hT : IsSylowTwoOf T ⊤) (h
       le_solvRad inf_le_left ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hNnorm)
         hNsolv
     have hcommR : ∀ b ∈ B, ∀ t ∈ T ⊓ B, ⁅b, t⁆ ∈ R := fun b hb t ht =>
-      hNR ⟨commutatorElement_mem hb ht.2, hle (Subgroup.commutator_mem_commutator hb ht)⟩
+      hNR ⟨comm_mem_T hb ht.2, hle (Subgroup.commutator_mem_commutator hb ht)⟩
     obtain ⟨-, ⟨hsimple, hnonab⟩, -⟩ := cComp_structure hB
     have hTR : T ⊓ B ≤ R := by
       intro t ht
@@ -197,7 +178,7 @@ theorem eq_bot_of_le_sSup {T B : Subgroup G} (hT : IsSylowTwoOf T ⊤) (h37 : A3
         exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp this)
       exact (Subgroup.le_centralizer_iff.mpr h1).trans (Subgroup.centralizer_le_normalizer _)
     have hTL : IsSylowTwoOf (T ⊓ L) L :=
-      isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hL) hT
+      L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
     have hT2 : IsPGroup 2 T := hT.2.1
     have hTY := inf_sup_le_of_sylow hTL hT2 hLN
     have hYN : L ⊔ N ≤ Subgroup.normalizer (N : Set G) := sup_le hLN Subgroup.le_normalizer

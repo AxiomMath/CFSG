@@ -57,7 +57,7 @@ theorem false_of_noFix_frame
       group
     have Y' := X.conj' hkm hτ'
     have htN' := t_mem_Nbar_of_noFix X hno hkm hτ' Y'
-    have hτtN : τ * t ∈ Nbar S g t := mul_mem hτN (self_mem_Nbar X.H X.ht)
+    have hτtN : τ * t ∈ Nbar S g t := mul_mem hτN (S5.mem_Nbar_self X.H X.ht)
     have hτtt : t ≠ τ * t := fun h => X.ht1 (by
       have := Y.ht1
       have e : τ = 1 := by

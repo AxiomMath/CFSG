@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpLevi
 public import CFSG.ClassicalInvolution.Q3.Q3NMDiag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -197,7 +198,7 @@ theorem oddCoreIn_fixed_conjSp_of_sim_involution [Finite F] (hF : Nat.card F = 3
       formJ n F * (A : GL (Fin n ⊕ Fin n) F) = (-1 : F) • formJ n F)
     (hA2 : (A : GL (Fin n ⊕ Fin n) F) * A = 1) :
     oddCoreIn (fixedSubgroup (autToCentralQuotient (StatedSp n F) (conjSp n F A))) = ⊥ := by
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   obtain ⟨g, hg, hAg⟩ := exists_sp_standardizing h2 hA hA2
   set G : gsp n F := ⟨g, statedSp_le_gsp hg⟩ with hGdef
   set A₀ : gsp n F := ⟨Levi.a₀GL F n, a₀_mem_gsp⟩ with hA₀

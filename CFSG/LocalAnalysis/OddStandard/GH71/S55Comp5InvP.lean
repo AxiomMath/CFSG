@@ -136,16 +136,6 @@ theorem orderOf_ne_two_mul_statedProj {p : ℕ} [hp : Fact p.Prime] (hp3 : p ≠
 
 namespace C5
 
-omit [Finite K] in
-theorem det_of_mem_statedSL {n : ℕ} {A : GL (Fin n) K} (hA : A ∈ StatedSL n K) :
-    (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
-omit [Finite K] in
-theorem det_of_mem_statedSU {n q : ℕ} {A : GL (Fin n) K} (hA : A ∈ StatedSU n q K) :
-    (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hA
-
 end C5
 
 theorem orderOf_ne_two_mul_psl3 {p q : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) (h2 : (2 : K) ≠ 0)
@@ -160,7 +150,7 @@ theorem orderOf_ne_two_mul_psl3 {p q : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) 
       (projectiveSpecialLinearGroupEquivStatedProj 3 K)
   rw [← MulEquiv.orderOf_eq e w]
   exact orderOf_ne_two_mul_statedProj (by omega) h2 (hK ▸ h0) (hK ▸ h1) (hK ▸ h2')
-    (fun _ hA => det_of_mem_statedSL hA) (e w)
+    (fun _ hA => Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 hA) (e w)
 
 theorem orderOf_ne_two_mul_psu3 {p q : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) (h2 : (2 : K) ≠ 0)
     (hK : Nat.card K = q ^ 2) (hpq : p ∣ q ^ 2 - q + 1) (w : StatedProj (StatedSU 3 q K)) :
@@ -173,7 +163,7 @@ theorem orderOf_ne_two_mul_psu3 {p q : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) 
     · exact h
   obtain ⟨h0, h1, h2', -, h4, -⟩ := cyc6_excl hp5 hq hpq
   refine orderOf_ne_two_mul_statedProj (by omega) h2 ?_ ?_ ?_
-    (fun _ hA => det_of_mem_statedSU hA) w
+    (fun _ hA => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hA) w
   · rw [hK]
     exact fun h => h0 (hp.out.dvd_of_dvd_pow h)
   · rw [hK, show q ^ 2 - 1 = (q + 1) * (q - 1) by simpa using Nat.pow_two_sub_pow_two q 1]

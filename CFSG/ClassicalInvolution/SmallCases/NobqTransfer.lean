@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Basic
 public import CFSG.ClassicalInvolution.SmallCases.NobqCriteria
 public import CFSG.Dihedral.BrauerSuzuki.Helpers
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -37,7 +38,7 @@ theorem eq_of_orderOf_eq_two_of_datum {R : Subgroup G} (S : Sylow 2 R) {n : ℕ}
     exact hu
   obtain ⟨c, s, hs, hs2, hcs⟩ := exists_conj_mem_sylow_of_orderOf_eq_two S hu'
   have hsq : ∀ x : (S : Subgroup R), orderOf x = 2 → e x = QuaternionGroup.a (n : ZMod (2 * n)) :=
-    fun x hx => quat_unique_order_two (by rw [MulEquiv.orderOf_eq]; exact hx)
+    fun x hx => quaternionGroup_eq_a_of_orderOf_eq_two (by rw [MulEquiv.orderOf_eq]; exact hx)
   have hst : s = t' := by
     have h1 := hsq ⟨s, hs⟩ (by rw [Subgroup.orderOf_mk]; exact hs2)
     have h2 := hsq ⟨t', ht'S⟩ (by rw [Subgroup.orderOf_mk]; exact ht2')

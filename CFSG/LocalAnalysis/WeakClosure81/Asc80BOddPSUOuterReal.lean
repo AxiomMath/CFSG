@@ -117,15 +117,6 @@ private theorem self_adjoint_sign {n : ℕ} (hn : 0 < n)
   · right
     rw [hXg, hneg, neg_one_smul]
 
-private theorem map_realMat_bar (h : UnitaryFieldData p f K) {n : ℕ}
-    (M : Matrix (Fin n) (Fin n) h.fixedField) :
-    (M.map h.fixedField.subtype).map h.bar = M.map h.fixedField.subtype := by
-  rw [Matrix.map_map]
-  have hcomp : (h.bar : K → K) ∘ h.fixedField.subtype = h.fixedField.subtype := by
-    ext x
-    exact h.mem_fixedField.mp x.2
-  rw [hcomp]
-
 private theorem realMat_inv (h : UnitaryFieldData p f K) {n : ℕ}
     {M : Matrix (Fin n) (Fin n) h.fixedField} (hunit : IsUnit M.det) :
     (M.map h.fixedField.subtype)⁻¹ = (M⁻¹).map h.fixedField.subtype := by
@@ -142,15 +133,15 @@ private theorem hgne_map (h : UnitaryFieldData p f K) {n : ℕ}
       (g.map h.fixedField.subtype)⁻¹ ≠ d • (A.map h.fixedField.subtype) := by
   intro d hd
   have hgr : (g.map h.fixedField.subtype).map h.bar = g.map h.fixedField.subtype :=
-    map_realMat_bar h g
+    ComponentClassification.Burgoyne.U.map_bar_fmap h g
   have hAr : (A.map h.fixedField.subtype).map h.bar = A.map h.fixedField.subtype :=
-    map_realMat_bar h A
+    ComponentClassification.Burgoyne.U.map_bar_fmap h A
   have hginv : (g.map h.fixedField.subtype)⁻¹ = (g⁻¹).map h.fixedField.subtype :=
     realMat_inv h hgun
   have hginvr : ((g.map h.fixedField.subtype)⁻¹).map h.bar =
       (g.map h.fixedField.subtype)⁻¹ := by
     rw [hginv]
-    exact map_realMat_bar h (g⁻¹)
+    exact ComponentClassification.Burgoyne.U.map_bar_fmap h (g⁻¹)
   have hbar : h.bar d = d := by
     have hmap := congrArg (fun M => M.map h.bar) hd
     rw [Matrix.map_mul, Matrix.map_mul,
@@ -217,7 +208,7 @@ private theorem orth_conj_Y_case (h : UnitaryFieldData p f K) {n : ℕ}
     ∃ W : Submodule K (Fin n → K), W ≠ ⊥ ∧ (∀ x ∈ W, ∀ y ∈ W, gramForm h G x y = 0) ∧
       (∀ w ∈ W, X *ᵥ w ∈ W) ∧ ∀ w ∈ W, (fun i => h.bar (w i)) ∈ W := by
   let YK : Matrix (Fin n) (Fin n) K := Y.map h.fixedField.subtype
-  have hYKr : YK.map h.bar = YK := map_realMat_bar h Y
+  have hYKr : YK.map h.bar = YK := ComponentClassification.Burgoyne.U.map_bar_fmap h Y
   have hYK1 : YK ≠ 1 := by
     intro h1
     have h2 : Y.map h.fixedField.subtype = (1 : Matrix (Fin n) (Fin n) h.fixedField).map
@@ -266,7 +257,7 @@ theorem real_stable_or_orth_conj (h : UnitaryFieldData p f K) (hp : p ≠ 2) (hn
       have hXk_map : Xk.map ι = X := realMat_map h hXr
       have hGk_det : IsUnit Gk.det := realMat_isUnit_det h hGr hG
       have hk : ringChar k ≠ 2 :=
-        CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylow.ringChar_fixedField_ne_two
+        GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar
           h hp
       have hGk_symm : Gkᵀ = Gk := by
         apply Matrix.map_injective h.fixedField.subtype_injective
@@ -335,7 +326,7 @@ theorem real_stable_or_orth_conj (h : UnitaryFieldData p f K) (hp : p ≠ 2) (hn
           refine ⟨hGsymm, hXG, ?_⟩
           obtain ⟨g, hgΦ, hg1, hgc, hgne⟩ := hg
           let gK := g.map ι
-          have hgrK : gK.map h.bar = gK := map_realMat_bar h g
+          have hgrK : gK.map h.bar = gK := ComponentClassification.Burgoyne.U.map_bar_fmap h g
           have hgΦK : gKᵀ * G * gK = G := by
             have hmap := congrArg (fun M => M.map ι) hgΦ
             simp only [Matrix.map_mul, Matrix.transpose_map, hGk_map] at hmap
@@ -408,7 +399,7 @@ theorem real_stable_or_orth_conj (h : UnitaryFieldData p f K) (hp : p ≠ 2) (hn
           refine ⟨hGsymm, hXG, ?_⟩
           obtain ⟨g, hgΦ, hg1, hgc, hgne⟩ := hg
           let gK := g.map ι
-          have hgrK : gK.map h.bar = gK := map_realMat_bar h g
+          have hgrK : gK.map h.bar = gK := ComponentClassification.Burgoyne.U.map_bar_fmap h g
           have hgΦK : gKᵀ * G * gK = G := by
             have hmap := congrArg (fun M => M.map ι) hgΦ
             simp only [Matrix.map_mul, Matrix.transpose_map, hGk_map] at hmap

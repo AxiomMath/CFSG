@@ -102,7 +102,7 @@ private theorem exists_conj_ne_commute_mul_mem_aux {G : Type} [Group G] [Finite 
     have hcard : Nat.card M = Nat.card (M.map L.subtype) := by
       rw [Subgroup.card_map_of_injective L.subtype_injective]
     rw [hcard]
-    exact (CFSG.OddStandard.SmallF3.Omega.odd_card_oddCoreIn H).of_dvd_nat
+    exact (OddStandard.SmallF3.Omega.s888GT3_odd_card_oddCoreIn H).of_dvd_nat
       (Subgroup.card_dvd_of_le hle)
   have hMle : M ≤ Subgroup.center ↥L := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hL hMn with htop | hle

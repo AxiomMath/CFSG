@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddTranspLocal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -158,7 +159,7 @@ theorem z_mem_pCore : (a * c * b) ^ n ∈ CFSG.pCore 2 G := by
   have h2 : IsPGroup 2 (Subgroup.zpowers ((a * c * b) ^ n)) := by
     rintro ⟨g, hg⟩
     refine ⟨1, Subtype.ext ?_⟩
-    rcases (mem_zpowers_of_mul_self hzz).mp hg with rfl | rfl
+    rcases (mem_zpowers_sq hzz).mp hg with rfl | rfl
     · simp
     · simp [pow_two, hzz]
   have hle2 : Subgroup.zpowers ((a * c * b) ^ n) ≤ CFSG.pCore 2 G := le_sSup ⟨hn, h2⟩
@@ -285,7 +286,7 @@ theorem exists_eq_mul_of_mem_commutator [Finite G] {e : G} (he : e ∈ D ∩ (S 
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
     obtain ⟨q, hq, t, ht, rfl⟩ := hy
-    rcases (mem_zpowers_of_mul_self he2).mp ht with h1 | h1
+    rcases (mem_zpowers_sq he2).mp ht with h1 | h1
     · rw [h1, commutatorElement_one_right]
       exact hone
     · rw [h1]

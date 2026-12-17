@@ -54,7 +54,7 @@ theorem facts_of_six (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
   refine ⟨?_, hNil, h17, h18⟩
   set W := uJ154 T M with hW
   have hMN : M ≤ Subgroup.normalizer (W : Set G) := le_normalizer_uJ154 T M
-  have hVT : W ≤ T := (uJ154_le_VZ T M).trans (isTwoReducedIn_VZ h hM.1.1).2
+  have hVT : W ≤ T := (uJ154_le_VZ T M).trans (s14118_isTwoReducedIn h hM.1.1).2
   have hW0 : W ≠ ⊥ := by
     intro hbot
     rw [hbot, Subgroup.card_bot] at hcard16

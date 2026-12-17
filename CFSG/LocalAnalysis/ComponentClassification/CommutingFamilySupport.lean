@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingFamilyCentralQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -139,24 +140,6 @@ theorem support_subproduct {G Index : Type*} [Group G] [Fintype Index]
   · intro hcoordinates index hindex
     by_contra hnot
     exact (support_coordinates family hcommutes member index).mp hindex (hcoordinates index hnot)
-
-theorem centralizer_transport {G : Type*} [Group G]
-    (automorphism : G ≃* G) (factor : Subgroup G) (member : G) :
-    automorphism member ∈ Subgroup.centralizer (factor.map automorphism.toMonoidHom : Set G) ↔
-      member ∈ Subgroup.centralizer (factor : Set G) := by
-  constructor
-  · intro hcentral
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro other hother
-    apply automorphism.injective
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.mp hcentral (automorphism other) (Subgroup.mem_map.mpr ⟨other, hother, rfl⟩)
-  · intro hcentral
-    apply Subgroup.mem_centralizer_iff.mpr
-    rintro other ⟨lift, hlift, rfl⟩
-    change automorphism lift * automorphism member = automorphism member * automorphism lift
-    rw [← map_mul, ← map_mul]
-    exact congrArg automorphism (Subgroup.mem_centralizer_iff.mp hcentral lift hlift)
 
 theorem support_transport {G Index : Type*} [Group G]
     (family : Index → Subgroup G) (automorphism : G ≃* G) (permutation : Equiv.Perm Index)

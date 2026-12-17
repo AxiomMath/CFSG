@@ -8,6 +8,7 @@ module
 public import CFSG.ThirdParty.OddOrder.Isaacs.PermutationGroups.Orbitals
 public import Mathlib.GroupTheory.GroupAction.Primitive
 public import Mathlib.Data.Fintype.Pigeonhole
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
 
 /-!
 # Isaacs, Finite Group Theory — Ch. 8: orbital graphs (Thm 8.35, Lem 8.36)
@@ -40,12 +41,6 @@ open scoped Pointwise
 variable {G Ω : Type*} [Group G] [MulAction G Ω]
 
 section Helpers
-
-/-- Orbitals are `G`-invariant, pairwise. -/
-private lemma mem_orbit_smul_pair {p : Ω × Ω} (g : G) {a b : Ω}
-    (h : (a, b) ∈ orbit G p) : (g • a, g • b) ∈ orbit G p := by
-  have h2 := MulAction.smul_orbit g p ▸ Set.smul_mem_smul_set h
-  rwa [Prod.smul_mk] at h2
 
 /-- Paths transport along the action for an invariant relation. -/
 private lemma reflTransGen_smul {r : Ω → Ω → Prop}
@@ -177,7 +172,7 @@ theorem orbital_connected_of_isPreprimitive [Finite Ω] [IsPreprimitive G Ω]
     {p : Ω × Ω} (hp : p.1 ≠ p.2) (x y : Ω) :
     Relation.ReflTransGen (fun a b => (a, b) ∈ orbit G p) x y := by
   have hinv : ∀ (g : G) (a b : Ω), (a, b) ∈ orbit G p →
-      (g • a, g • b) ∈ orbit G p := fun g a b h => mem_orbit_smul_pair g h
+      (g • a, g • b) ∈ orbit G p := fun g a b h => smul_pair_mem_orbit g h
   apply reflTransGen_of_reflTransGen_or (G := G) hinv
   -- the topological component of `x` is a block
   set r : Ω → Ω → Prop :=
@@ -185,8 +180,8 @@ theorem orbital_connected_of_isPreprimitive [Finite Ω] [IsPreprimitive G Ω]
   set B : Set Ω := {z | Relation.ReflTransGen r x z} with hBdef
   have hinvr : ∀ (g : G) (a b : Ω), r a b → r (g • a) (g • b) := by
     rintro g a b (h | h)
-    · exact Or.inl (mem_orbit_smul_pair g h)
-    · exact Or.inr (mem_orbit_smul_pair g h)
+    · exact Or.inl (smul_pair_mem_orbit g h)
+    · exact Or.inr (smul_pair_mem_orbit g h)
   have hcomp : ∀ g : G, g • B = {z | Relation.ReflTransGen r (g • x) z} := by
     intro g
     ext z
@@ -213,7 +208,7 @@ theorem orbital_connected_of_isPreprimitive [Finite Ω] [IsPreprimitive G Ω]
   have hxB : x ∈ B := Relation.ReflTransGen.refl
   obtain ⟨g₀, hg₀⟩ := exists_smul_eq G p.1 x
   have hnb : (x, g₀ • p.2) ∈ orbit G p := by
-    have h2 := mem_orbit_smul_pair (p := p) g₀ (a := p.1) (b := p.2)
+    have h2 := smul_pair_mem_orbit (p := p) g₀ (a := p.1) (b := p.2)
       (by rw [Prod.mk.eta]; exact mem_orbit_self p)
     rwa [hg₀] at h2
   have hnex : g₀ • p.2 ≠ x := by

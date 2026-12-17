@@ -19,7 +19,7 @@ theorem kFactBlockInvertedThree_of_hP2 (h93 : Asc81bNineThree) (h86 : Asc81bEigh
 theorem kFactBlockInvertedThree_holds (h93 : Asc81bNineThree)
     (hTPLT : CitedBlockTransvectionPLType) : KFactBlockInvertedThree :=
   kFactBlockInvertedThree_of_hP2 h93
-    (asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved) hTPLT
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved) hTPLT
     kFactParabolicThreeInv_holds
 
 end CFSG.AGLEmbedding

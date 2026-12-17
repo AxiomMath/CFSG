@@ -39,29 +39,12 @@ theorem sign_permNine (p : Perm (Fin 4) × Perm (Fin 5)) :
   rw [sign_permCongr, sign_sumCongr]
 
 theorem card_support_permNine (p : Perm (Fin 4) × Perm (Fin 5)) :
-    (permNine p).support.card = p.1.support.card + p.2.support.card := by
-  simp only [Perm.support, Finset.card_filter]
+    (permNine p).supportFinset.card = p.1.supportFinset.card + p.2.supportFinset.card := by
+  simp only [Perm.supportFinset, Finset.card_filter]
   rw [show (∑ i : Fin 9, if permNine p i ≠ i then 1 else 0) =
       ∑ i : Fin (4 + 5), if permNine p i ≠ i then 1 else 0 from rfl, Fin.sum_univ_add]
   simp only [permNine_castAdd, permNine_natAdd, ne_eq]
   congr 1 <;> refine Finset.sum_congr rfl fun i _ => ?_ <;> simp [Fin.ext_iff]
-
-theorem cycleType_eq_replicate {α : Type*} [Fintype α] [DecidableEq α] {π : Perm α}
-    (h : π * π = 1) : π.cycleType = Multiset.replicate (π.support.card / 2) 2 := by
-  have h2 : ∀ n ∈ π.cycleType, n = 2 := by
-    intro n hn
-    have hd := dvd_of_mem_cycleType hn
-    have hle := two_le_of_mem_cycleType hn
-    have ho : orderOf π ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-    have := Nat.le_of_dvd (by norm_num) (hd.trans ho)
-    omega
-  have hsum := sum_cycleType π
-  have hrep : π.cycleType = Multiset.replicate (Multiset.card π.cycleType) 2 :=
-    Multiset.eq_replicate.mpr ⟨rfl, h2⟩
-  rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-  rw [hrep, ← hsum]
-  congr 1
-  omega
 
 @[expose] def fourRep : Perm (Fin 4) := swap 0 1 * swap 2 3
 
@@ -104,11 +87,11 @@ theorem card_centralizer_altRep2 :
   omega
 
 theorem perm4_card_support_of_fpf : ∀ σ : Perm (Fin 4), σ * σ = 1 → (∀ i, σ i ≠ i) →
-    σ.support.card = 4 := by
+    σ.supportFinset.card = 4 := by
   decide +kernel
 
 theorem perm4_card_support_of_odd : ∀ σ : Perm (Fin 4), σ * σ = 1 → sign σ = -1 →
-    σ.support.card = 2 := by
+    σ.supportFinset.card = 2 := by
   decide +kernel
 
 theorem perm4_pow_four_of_commute : ∀ σ : Perm (Fin 4), σ * fourRep = fourRep * σ →
@@ -116,11 +99,11 @@ theorem perm4_pow_four_of_commute : ∀ σ : Perm (Fin 4), σ * fourRep = fourRe
   decide +kernel
 
 theorem perm5_card_support_of_even : ∀ τ : Perm (Fin 5), sign τ = 1 → τ * τ = 1 → τ ≠ 1 →
-    τ.support.card = 4 := by
+    τ.supportFinset.card = 4 := by
   decide +kernel
 
 theorem perm5_card_support_of_odd : ∀ τ : Perm (Fin 5), sign τ = -1 → τ * τ = 1 →
-    τ.support.card = 2 := by
+    τ.supportFinset.card = 2 := by
   decide +kernel
 
 theorem perm5_four_group : ∀ a b : Perm (Fin 5), (sign a = 1 ∧ a * a = 1 ∧ a ≠ 1) →

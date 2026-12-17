@@ -131,11 +131,6 @@ theorem card_centralizer_conj
         apply Subtype.ext
         simp [mul_assoc] }
 
-theorem gens_mem_QA : ∀ g ∈ [PA, PB, sg0, sg1, sg2], g ∈ QA.originalSubgroup := by
-  intro g hg
-  rw [QA_closure']
-  exact Subgroup.subset_closure hg
-
 theorem l34_involution_cases :
     ∀ g ∈ QA.originalSubgroup, g ^ 2 = 1 →
     (∃ u v : Equiv.Perm (Fin 42), E4Wit g u v) ∨

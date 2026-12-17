@@ -115,7 +115,7 @@ theorem square_map (h : FCHyp L K n φ t) (i : Axis) :
   let A' : Subgroup ↥𝐖[i] := 𝐔[i].subgroupOf 𝐖[i]
   have : A'.Normal := hn
   have hAZ : A' ≤ center ↥𝐖[i] := fun a ha => mem_center_iff.mpr fun g => Subtype.ext
-    (comm_ZP h (F_le_H h (W_le_F i g.2)) (pull_mono φ (rootU_le_center i) (mem_subgroupOf.mp ha)))
+    (comm_ZP h (F_le_H h (W_le_F i g.2)) (pull_mono φ (OneAxisRadical.rootU_le_center i) (mem_subgroupOf.mp ha)))
   let α : A' ≃* Multiplicative K := (subgroupOfEquivOfLe (U_le_W h i)).trans ι.symm
   let β : (↥𝐖[i] ⧸ A') ≃* Multiplicative K := θq.trans ι.symm
   have hαc : ∀ (a : A') (c : K), Multiplicative.toAdd (α a) = c ↔

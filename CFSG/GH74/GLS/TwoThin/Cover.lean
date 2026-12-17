@@ -75,7 +75,7 @@ theorem ker_hatMap_eq_pPrimeCore {X K : Subgroup G} (hXK : X ≤ K)
   apply le_antisymm
   · have hnorm : (hatMap hXK).ker.Normal := MonoidHom.normal_ker _
     exact le_sSup ⟨hnorm, Nat.coprime_two_left.mpr (odd_card_ker_hatMap hXK)⟩
-  · exact normal_odd_le_ker (hatMap hXK) hsurj (pPrimeCore_quotient_eq_bot ↥K) _
+  · exact normal_odd_le_ker (hatMap hXK) hsurj (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥K) _
       (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
 
 theorem quasisimple_of_cover {X K : Subgroup G} (hXK : X ≤ K)
@@ -140,3 +140,25 @@ theorem cover_data {K X : Subgroup G} (hXK : X ≤ K)
     group
 
 end CFSG.GH74.GLS.TwoThin
+
+end
+
+namespace CFSG.GH74.GLS.Bg.Iii2.L41
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pPrimeCoreOf_le_of_cover {Λ K : Subgroup G} (hΛK : Λ ≤ K)
+    (hcov : ∀ k ∈ K, ∃ l ∈ Λ, ∃ o ∈ pPrimeCoreOf 2 K, k = l * o) :
+    pPrimeCoreOf 2 Λ ≤ pPrimeCoreOf 2 K := by
+  rintro _ ⟨o, ho, rfl⟩
+  have hker := ker_hatMap_eq_pPrimeCore hΛK hcov
+  have h1 : hatMap hΛK o = 1 := by
+    rw [← MonoidHom.mem_ker, hker]
+    exact ho
+  exact (hatMap_eq_one_iff hΛK o).mp h1
+
+end CFSG.GH74.GLS.Bg.Iii2.L41

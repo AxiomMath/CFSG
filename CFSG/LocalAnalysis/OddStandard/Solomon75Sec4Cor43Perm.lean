@@ -11,7 +11,7 @@ open Equiv Equiv.Perm Subgroup
 namespace AhatData
 
 theorem eq_one_of_forall_comm_altFixOf {n : ℕ} {σ g : Perm (Fin n)}
-    (hm : 4 ≤ (σ.support)ᶜ.card) (hg : g ∈ altFixOf σ)
+    (hm : 4 ≤ (σ.supportFinset)ᶜ.card) (hg : g ∈ altFixOf σ)
     (hcomm : ∀ t ∈ altFixOf σ, t * g = g * t) : g = 1 := by
   by_contra hg1
   obtain ⟨a, ha⟩ : ∃ a, g a ≠ a := by
@@ -24,12 +24,12 @@ theorem eq_one_of_forall_comm_altFixOf {n : ℕ} {σ g : Perm (Fin n)}
   have hσb : σ (g a) = g a := by
     by_contra hne
     exact ha (g.injective (hg.1 _ hne))
-  have hfix : ∀ x, σ x = x → x ∈ (σ.support)ᶜ := fun x hx => by
-    simp [Perm.mem_support, hx]
-  have hfix' : ∀ x ∈ (σ.support)ᶜ, σ x = x := fun x hx => by
-    simpa [Perm.mem_support] using hx
-  have hcard : 1 < ((σ.support)ᶜ \ {a, g a}).card := by
-    have h1 := Finset.le_card_sdiff ({a, g a} : Finset (Fin n)) ((σ.support)ᶜ)
+  have hfix : ∀ x, σ x = x → x ∈ (σ.supportFinset)ᶜ := fun x hx => by
+    simp [Perm.mem_supportFinset_iff, hx]
+  have hfix' : ∀ x ∈ (σ.supportFinset)ᶜ, σ x = x := fun x hx => by
+    simpa [Perm.mem_supportFinset_iff] using hx
+  have hcard : 1 < ((σ.supportFinset)ᶜ \ {a, g a}).card := by
+    have h1 := Finset.le_card_sdiff ({a, g a} : Finset (Fin n)) ((σ.supportFinset)ᶜ)
     have h2 : ({a, g a} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
     omega
   obtain ⟨c, hc, d, hd, hcd⟩ := Finset.one_lt_card.1 hcard

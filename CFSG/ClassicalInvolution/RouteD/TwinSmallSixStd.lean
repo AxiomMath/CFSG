@@ -109,7 +109,7 @@ theorem stdPair_zero_three (hp2 : p ≠ 2) (x : SpinM p f 6) (tM : Bool) :
         ((rootSL2 Fr 3 4 (by omega) (by omega) (by omega) true false).map
           (MulAut.conj w).toMonoidHom) := hW₁
     rw [hA, hB] at hW₂
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₂ x⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₂ x⟩
   · obtain ⟨W₁, hW₁⟩ := stdPair_dNode_minus (m := 6) (f := f) (by norm_num) hp2 w
       (a := ⟨2, by omega⟩) (b := ⟨4, by omega⟩) edge24
     rw [dNode_lt (by omega) _ w _ (by show 2 + 1 < 6 - 1; omega),
@@ -120,7 +120,7 @@ theorem stdPair_zero_three (hp2 : p ≠ 2) (x : SpinM p f 6) (tM : Bool) :
         ((rootSL2 Fr 3 4 (by omega) (by omega) (by omega) true true).map
           (MulAut.conj w).toMonoidHom) := hW₁
     rw [hA, hC] at hW₂
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₂ x⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₂ x⟩
 
 end Std
 

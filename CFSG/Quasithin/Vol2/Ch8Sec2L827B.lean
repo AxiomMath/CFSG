@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,23 +63,11 @@ theorem eq_one_of_pow_five_827 {R : Type*} [Group R] [Finite R]
 theorem card_mulAut_827 {W : Type*} [Group W] [Finite W] (hcomm : ∀ a b : W, a * b = b * a)
     (hW2 : ∀ w : W, w ^ 2 = 1) (hW : Nat.card W = 16) : Nat.card (MulAut W) = 20160 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hW2
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hW2
     (n := 4) (by rw [hW]; norm_num)
   rw [Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv, Matrix.card_GL_field,
     ZMod.card, Fin.prod_univ_four]
   norm_num
-
-theorem prime_dvd_20160_827 {s : ℕ} (hs : s.Prime) (h : s ∣ 20160) :
-    s = 2 ∨ s = 3 ∨ s = 5 ∨ s = 7 := by
-  have h' : s ∣ 2 ^ 6 * (3 ^ 2 * (5 * 7)) := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hs).mp h' with h2 | h2
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hs Nat.prime_two).mp (hs.dvd_of_dvd_pow h2))
-  rcases (Nat.Prime.dvd_mul hs).mp h2 with h3 | h3
-  · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).mp
-      (hs.dvd_of_dvd_pow h3)))
-  rcases (Nat.Prime.dvd_mul hs).mp h3 with h5 | h7
-  · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hs (by norm_num)).mp h5)))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hs (by norm_num)).mp h7)))
 
 theorem card_of_isPGroup_827 {W : Type*} [Group W] [Finite W] (hcomm : ∀ a b : W, a * b = b * a)
     (hW2 : ∀ w : W, w ^ 2 = 1) (hW : Nat.card W = 16) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -98,7 +88,7 @@ theorem card_of_isPGroup_827 {W : Type*} [Group W] [Finite W] (hcomm : ∀ a b :
     intro j hj
     by_contra hc
     exact hj ((pow_dvd_pow p (not_lt.mp hc)).trans hdvd)
-  rcases prime_dvd_20160_827 hp hp' with rfl | rfl | rfl | rfl
+  rcases prime_dvd_L34 hp hp' with rfl | rfl | rfl | rfl
   · exact absurd rfl hp2
   · have h3 : k < 2 := by have := hbound 3 (by norm_num); omega
     interval_cases k

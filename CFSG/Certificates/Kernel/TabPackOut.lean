@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.TabPackM22
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsCheck
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -79,10 +81,6 @@ theorem class_enc {T : List (List Nat)} (hT : ∀ x ∈ T, W 22 x) {x : List Nat
   simp only [Function.comp_apply, tmul_eq]
   rw [enc_tm (W_tm (hT a ha) hx) (tinv_W (hT a ha)), enc_tm (hT a ha) hx]
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  apply Bool.eq_iff_iff.2
-  simp [Nat.beq_eq]
-
 theorem uniqOK_eq {T F : List (List Nat)} (hT : ∀ x ∈ T, W 22 x) (hF : ∀ x ∈ F, W 22 x) :
     uniqOK T F = uniqN (T.map enc) (T.map fun a => (enc a, enc (tinv a))) (F.map enc) := by
   have hI := filter_W (f := isInvT 22) hT
@@ -91,7 +89,7 @@ theorem uniqOK_eq {T F : List (List Nat)} (hT : ∀ x ∈ T, W 22 x) (hF : ∀ x
   rw [← filter_enc (fun x hx => isInv_enc (by decide) (hT x hx)),
     ← filter_enc (I := T.filter (isInvT 22)) (f := fun x => (classTabs T x).length == 8)
       (g := fun y => Nat.beq (classN (T.map fun a => (enc a, enc (tinv a))) y).length 8)
-      (fun x hx => by rw [← class_enc hT (hI x hx), List.length_map, beq_nat])]
+      (fun x hx => by rw [← class_enc hT (hI x hx), List.length_map, KC.NatBuckets.beqN])]
   refine all_enc hI8 fun a ha => ?_
   have hC := class_W hT (hI8 a ha)
   rw [← class_enc hT (hI8 a ha)]
@@ -106,7 +104,7 @@ theorem uniqOK_eq {T F : List (List Nat)} (hT : ∀ x ∈ T, W 22 x) (hF : ∀ x
         (T.map enc)).length 16 := by
     rw [← filter_enc (g := fun l' => allR (fun x => commN 22 l' x) ((classTabs T a).map enc))
       (fun l hl => all_enc (g := fun x => commN 22 (enc l) x) hC
-      fun x hx => comm_enc (hT l hl) (hC x hx)), List.length_map, beq_nat]
+      fun x hx => comm_enc (hT l hl) (hC x hx)), List.length_map, KC.NatBuckets.beqN]
   have p3 : ((classTabs T a).all fun x => decide (x ∈ F)) =
       allR (fun x => memN x (F.map enc)) ((classTabs T a).map enc) :=
     all_enc (g := fun x' => memN x' (F.map enc)) hC fun x hx => decide_mem_enc (hC x hx) hF
@@ -127,7 +125,7 @@ theorem uniqAt_eq {T F : List (List Nat)} (hT : ∀ x ∈ T, W 22 x) (hF : ∀ x
   simp only [uniqAt, uniqA, comm_eq]
   rw [← class_enc hT ha]
   have p0 : ((classTabs T a).length == 8) = Nat.beq ((classTabs T a).map enc).length 8 := by
-    rw [List.length_map, beq_nat]
+    rw [List.length_map, KC.NatBuckets.beqN]
   have p1 : ((classTabs T a).all fun x => (classTabs T a).all fun y => commT x y) =
       allR (fun x => allR (fun y => commN 22 x y) ((classTabs T a).map enc))
         ((classTabs T a).map enc) :=
@@ -139,7 +137,7 @@ theorem uniqAt_eq {T F : List (List Nat)} (hT : ∀ x ∈ T, W 22 x) (hF : ∀ x
         (T.map enc)).length 16 := by
     rw [← filter_enc (g := fun l' => allR (fun x => commN 22 l' x) ((classTabs T a).map enc))
       (fun l hl => all_enc (g := fun x => commN 22 (enc l) x) hC
-      fun x hx => comm_enc (hT l hl) (hC x hx)), List.length_map, beq_nat]
+      fun x hx => comm_enc (hT l hl) (hC x hx)), List.length_map, KC.NatBuckets.beqN]
   have p3 : ((classTabs T a).all fun x => decide (x ∈ F)) =
       allR (fun x => memN x (F.map enc)) ((classTabs T a).map enc) :=
     all_enc (g := fun x' => memN x' (F.map enc)) hC fun x hx => decide_mem_enc (hC x hx) hF

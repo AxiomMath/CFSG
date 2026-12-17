@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanE114Good
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuL32
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
 public import CFSG.Quasithin.EmptyFaithful.ModHHe2
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -45,7 +46,7 @@ theorem heY7_not_solvable (hl : HeLat J) : ¬ Group.IsSolvable ↥(hl.Y 7) := by
   have hU : IsPGroup 2 ↥(hl.S.subgroupOf (hl.Y 7)) :=
     hl.S_pgroup.of_equiv (Subgroup.subgroupOfEquivOfLe (hl.S_le_Y 7)).symm
   obtain ⟨H, hUH, hHq, hk2, hk7⟩ :=
-    M24a.exists_hall_two_p hZs (hl.S.subgroupOf (hl.Y 7)) hU 7 (by norm_num)
+    M23Excl.exists_hall_two_p' hZs (hl.S.subgroupOf (hl.Y 7)) hU 7 (by norm_num)
   have hSH : hl.S ≤ H.map (hl.Y 7).subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le (hl.S_le_Y 7)]
     exact Subgroup.map_mono hUH

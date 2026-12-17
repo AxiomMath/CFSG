@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.SectionRank.QTK.EvenBlocks3
 import CFSG.LocalAnalysis.SectionRank.QTK.EvenMinus8
 import CFSG.RankThree.PartOne.KF.ClsSpWit
 import CFSG.RankThree.PartTwo.KFacts.KS21LocalRankOmega
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -32,9 +33,9 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem false_of_three_le_localRank_cover (he : CFSG.Open.evenRank G ≤ 2) {Y : Subgroup G}
     {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h : 3 ≤ localRank r ↥Y) : False := by
-  have h1 := localRank_le_evenRank (G := ↥Y) hr hr2
+  have h1 := RankThree.PartTwo.Sec19.SimsC198.Transport.localRank_le_evenRank (H := ↥Y) hr hr2
   have h2 : CFSG.Open.evenRank ↥Y ≤ CFSG.Open.evenRank G :=
-    CFSG.RankThree.PartTwo.evenRank_subgroup_le Y
+    RankThree.PartOne.Sec9A.evenRank_subgroup_le Y
   omega
 
 theorem qtkSimpleList_of_cover_psl_even (he : CFSG.Open.evenRank G ≤ 2) {Y : Subgroup G}
@@ -55,7 +56,7 @@ theorem qtkSimpleList_of_cover_psl_even (he : CFSG.Open.evenRank G ≤ 2) {Y : S
     · subst hf1
       exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inl ⟨n, h45, hm⟩))))
     · obtain ⟨r, hr, hr2, hr5, hrd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
+        exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
       have hrZ : ¬ r ∣ Nat.card (center ↥Y) := fun h => by
         rcases hZ r hr hr2 h with ⟨-, h1, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ |
             ⟨-, ⟨-, -, h1, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩⟩
@@ -134,7 +135,7 @@ theorem qtkSimpleList_of_cover_psu_even (he : CFSG.Open.evenRank G ≤ 2) {Y : S
           (by norm_num) (Or.inr fun h => hr5 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).1
             h)))).elim
   · obtain ⟨r, hr, hr2, hrd⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf
+      StandardType.ggK1Dl_odd_prime_dvd hf
     by_cases hrZ : r ∣ Nat.card (center ↥Y)
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
       set e' : (↥Y ⧸ center ↥Y) ≃* unitaryPSU hU (m + 3) :=
@@ -170,7 +171,7 @@ theorem qtkSimpleList_of_cover_psp_even (he : CFSG.Open.evenRank G ≤ 2) {Y : S
     · subst hf1
       exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr hm))))
     · obtain ⟨r, hr, hr2, -, hrd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
+        exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
       exact (false_of_three_le_localRank he e hr hr2 (hnd r hr hr2)
         (CFSG.RankThree.PartOne.KFU.le_localRank_statedSp_torus hr hr2
           (by rw [Nat.card_units, hK]; exact hrd) (by norm_num))).elim
@@ -214,7 +215,7 @@ theorem qtkSimpleList_of_cover_even_classical (he : CFSG.Open.evenRank G ≤ 2) 
           (three_le_localRank_statedProj_statedOmegaMinus_four_two (by rw [hK, pow_one])
             hirr)).elim
       · obtain ⟨r, hr, hr2, -, hrd⟩ :=
-          CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one (f := f)
+          exists_prime_ne_five_dvd_two_pow_sub_one (f := f)
             (by omega)
         exact (false_of_three_le_localRank he e hr hr2 (hnd r hr hr2)
           (CFSG.RankThree.PartTwo.KFacts.KS21LocalRank.le_localRank_statedOmegaMinus_torus hr

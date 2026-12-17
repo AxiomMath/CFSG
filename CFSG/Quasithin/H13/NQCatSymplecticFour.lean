@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.NQTermCommonSylow
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExterior
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -113,7 +114,7 @@ theorem even_symplectic_four_common_sylow_odd_subgroup_normalizer_action_is_cycl
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (StatedProj (StatedSp 2 k)) P₀ U
   have hUc : (U : Subgroup (StatedProj (StatedSp 2 k))) =
       ((unipotent 2 k).map π.toMonoidHom).map (MulAut.conj c).toMonoidHom := by
-    rw [← hc, coe_smul_sylow_eq_map, hP₀, hπ]
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hP₀, hπ]
     rfl
   have hdat := hdat₀.map (MulAut.conj c)
   rw [← hUc] at hdat
@@ -160,7 +161,7 @@ theorem even_symplectic_four_common_sylow_odd_subgroup_normalizer_action_is_cycl
       (MulAut.conj : StatedProj (StatedSp 2 k) →* MulAut (StatedProj (StatedSp 2 k))).range,
         ∀ a ∈ A, α a = a := by
     rintro α ⟨hαΓ, g, rfl⟩ a ha
-    exact hfix g (mem_normalizer_of_map_conj_eq hαΓ.2) (mem_normalizer_of_map_conj_eq hαΓ.1) a ha
+    exact hfix g (mem_normalizer_of_map_conj_eq' hαΓ.2) (mem_normalizer_of_map_conj_eq' hαΓ.1) a ha
   obtain ⟨-, -, -, -, ⟨γ, hγ⟩, hall⟩ :=
     ComponentClassification.UnbalancedCatalog.even_symplectic_two_exterior_square_automorphism
       hf1 hk

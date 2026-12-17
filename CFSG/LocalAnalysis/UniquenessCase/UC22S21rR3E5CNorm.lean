@@ -18,6 +18,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31LieG
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
 import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,17 +47,6 @@ theorem uc22r3e5c_pCoreOf_eq_inf {X L : Subgroup G} (hLX : L ≤ X)
       (L.inv_mem hs)⟩
   exact CFSG.ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_right hN h2
 
-omit [Finite G] in
-theorem uc22r3e5c_bar2_map_range {X L : Subgroup G} (hLX : L ≤ X) :
-    ((QuotientGroup.mk' (CFSG.pCore 2 ↥X)).comp (Subgroup.inclusion hLX)).range =
-      (L.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) := by
-  ext z
-  constructor
-  · rintro ⟨l, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨⟨l, hLX l.2⟩, l.2, rfl⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-
 theorem uc22r3e5c_bar2_map_ker {X L : Subgroup G} (hLX : L ≤ X)
     (hLXn : X ≤ normalizer (L : Set G)) :
     ((QuotientGroup.mk' (CFSG.pCore 2 ↥X)).comp (Subgroup.inclusion hLX)).ker =
@@ -75,20 +66,20 @@ theorem uc22r3e5c_bar2_map_ker {X L : Subgroup G} (hLX : L ≤ X)
     have hxQ : (⟨l, hLX l.2⟩ : ↥X) ∈ Q := by
       simpa [hQker] using hmem
     have hxG : (l : G) ∈ pCoreOf 2 X :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := X) ⟨l, hLX l.2⟩).mpr hxQ
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := X) ⟨l, hLX l.2⟩).mpr hxQ
     have hx : (l : G) ∈ pCoreOf 2 L := by
       rw [uc22r3e5c_pCoreOf_eq_inf hLX hLXn]
       exact ⟨hxG, l.2⟩
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := L) l).mp hx
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L) l).mp hx
   · intro h
     have hxG : (l : G) ∈ pCoreOf 2 L :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := L) l).mpr h
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L) l).mpr h
     have hx : (l : G) ∈ pCoreOf 2 X := by
       rw [uc22r3e5c_pCoreOf_eq_inf hLX hLXn] at hxG
       exact hxG.1
     have hmem : (⟨l, hLX l.2⟩ : ↥X) ∈ π.ker := by
       rw [hQker]
-      exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := X) ⟨l, hLX l.2⟩).mp hx
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := X) ⟨l, hLX l.2⟩).mp hx
     exact MonoidHom.mem_ker.mp hmem
 
 theorem uc22r3e5c_bar2_map_mulEquiv {X L : Subgroup G} (hLX : L ≤ X)
@@ -145,7 +136,7 @@ theorem uc22r3e5c_bar2_sup_comm {X L K : Subgroup G}
     rw [h1]
     exact hcomm hmemComm
   have hmem : ⁅a, b⁆ ∈ CFSG.pCore 2 ↥X :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := X) (⁅a, b⁆)).mp hmemG
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := X) (⁅a, b⁆)).mp hmemG
   let π : ↥X →* Bar2 X := QuotientGroup.mk' (CFSG.pCore 2 ↥X)
   have h1 : π ⁅a, b⁆ = 1 := (QuotientGroup.eq_one_iff (⁅a, b⁆)).mpr hmem
   rw [map_commutatorElement] at h1
@@ -207,29 +198,6 @@ theorem uc22r3e5c_bar2_sup_mulEquiv {X L K : Subgroup G}
   exact ⟨e.trans (MulEquiv.prodCongr eUL.symm eKL.symm)⟩
 
 
-theorem uc22r3e5c_isPGroup_prod {A B : Type} [Group A] [Group B]
-    {PA : Subgroup A} {PB : Subgroup B} (hA : IsPGroup 2 PA) (hB : IsPGroup 2 PB) :
-    IsPGroup 2 (PA.prod PB) := by
-  have main : IsPGroup 2 (PA.prod PB) := by
-    intro x
-    obtain ⟨m, hm⟩ := hA ⟨x.1.1, x.2.1⟩
-    obtain ⟨k, hk⟩ := hB ⟨x.1.2, x.2.2⟩
-    refine ⟨max m k, ?_⟩
-    apply Subtype.ext
-    have ham : x.1.1 ^ 2 ^ m = 1 := congrArg Subtype.val hm
-    have hbk : x.1.2 ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    have ham' : x.1.1 ^ 2 ^ max m k = 1 := by
-      obtain ⟨c, hc⟩ := pow_dvd_pow 2 (le_max_left m k)
-      calc x.1.1 ^ 2 ^ max m k = (x.1.1 ^ 2 ^ m) ^ c := by rw [← pow_mul, hc]
-        _ = 1 := by rw [ham, one_pow]
-    have hbk' : x.1.2 ^ 2 ^ max m k = 1 := by
-      obtain ⟨c, hc⟩ := pow_dvd_pow 2 (le_max_right m k)
-      calc x.1.2 ^ 2 ^ max m k = (x.1.2 ^ 2 ^ k) ^ c := by rw [← pow_mul, hc]
-        _ = 1 := by rw [hbk, one_pow]
-    show (x.1.1 ^ 2 ^ max m k, x.1.2 ^ 2 ^ max m k) = (1, 1)
-    rw [ham', hbk']
-  by_cases h : PA = ⊥ <;> exact main
-
 theorem uc22r3e5c_prod_le_normalizer {A B : Type} [Group A] [Group B]
     {PA QA : Subgroup A} {PB QB : Subgroup B}
     (hA : QA ≤ Subgroup.normalizer (PA : Set A))
@@ -273,7 +241,7 @@ theorem uc22r3e5c_prod_map_fst_prod_snd {A B : Type} [Group A] [Finite A] [Group
   have hPA2 : IsPGroup 2 (P.map πA) := hP.2.1.map πA
   have hPB2 : IsPGroup 2 (P.map πB) := hP.2.1.map πB
   have hPprod2 : IsPGroup 2 ((P.map πA).prod (P.map πB)) :=
-    uc22r3e5c_isPGroup_prod hPA2 hPB2
+    isPGroup_prod hPA2 hPB2
   have hPle : P ≤ (P.map πA).prod (P.map πB) := by
     intro x hx
     exact Subgroup.mem_prod.mpr
@@ -375,7 +343,7 @@ theorem uc22r3e5c_comap_barImage {X S : Subgroup G} (hO2 : pCoreOf 2 X ≤ S) :
   refine Subgroup.comap_map_eq_self ?_
   rw [QuotientGroup.ker_mk']
   intro q hq
-  exact Subgroup.mem_subgroupOf.mpr (hO2 ((CFSG.mem_openPCoreOf_iff q).mpr hq))
+  exact Subgroup.mem_subgroupOf.mpr (hO2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff q).mpr hq))
 
 omit [Finite G] in
 theorem uc22r3e5c_mem_of_barImage_normalizer {X Y S : Subgroup G} (hYX : Y ≤ X)
@@ -449,21 +417,6 @@ theorem uc22r3e5c_isSylowTwoOf_of_le {S X Y : Subgroup G} (hS : IsSylowTwoOf S X
     (hSY : S ≤ Y) (hYX : Y ≤ X) : IsSylowTwoOf S Y :=
   CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr
     ((CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mp hS).of_le hSY hYX)
-
-omit [Finite G] in
-theorem uc22r3e5c_le_normalizer_inf {Z X : Subgroup G}
-    (hZX : Z ≤ Subgroup.normalizer (X : Set G)) :
-    Z ≤ Subgroup.normalizer ((Z ⊓ X : Subgroup G) : Set G) :=
-  (le_inf Subgroup.le_normalizer hZX).trans Subgroup.inf_normalizer_le_normalizer_inf
-
-omit [Finite G] in
-theorem uc22r3e5c_pCoreOf_le_of_sylow {X S : Subgroup G} (hS : IsSylowTwoOf S X) :
-    pCoreOf 2 X ≤ S := by
-  have hcore : CFSG.pCore 2 ↥X ≤ S.subgroupOf X :=
-    CFSG.Quasithin.pCore_two_le_subgroupOf hS
-  calc pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype := rfl
-    _ ≤ (S.subgroupOf X : Subgroup ↥X).map X.subtype := Subgroup.map_mono hcore
-    _ = S := Subgroup.map_subgroupOf_eq_of_le hS.1
 
 omit [Finite G] in
 theorem uc22r3e5c_pCore_eq_subgroupOf_of_sylow_normal {S Y : Subgroup G}
@@ -540,7 +493,7 @@ theorem uc22r3e5c_isSolvable_inf_sup_B0 {D : Data G} {Ch : Choice2011 G} (c : Ct
 theorem uc22r3e5c_isSylowTwoOf_inf {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M) :
     IsSylowTwoOf (D.T ⊓ conjClosure D.M L) (conjClosure D.M L) := by
   have hXleM : conjClosure D.M L ≤ D.M :=
-    uc22p22v_conjClosure_le (N := D.M) (E := L) (F := D.M)
+    uc22p22v_conjClosure_le (M := D.M) (K := L) (W := D.M)
       (Subgroup.le_normalizer (H := D.M)) hL.1.le
   have hXnormM : D.M ≤ normalizer (conjClosure D.M L : Set G) :=
     uc22p22v_le_normalizer_conjClosure D.M L
@@ -660,7 +613,7 @@ theorem uc22r3e5c_normalizes_inf {D : Data G}
   have hTX : D.T ≤ Subgroup.normalizer (X : Set G) :=
     D.sylowM.le.trans (uc22p22v_le_normalizer_conjClosure D.M L)
   have hZX : Z ≤ Subgroup.normalizer (X : Set G) := sup_le hB0X hTX
-  have hZY : Z ≤ Subgroup.normalizer (Y : Set G) := uc22r3e5c_le_normalizer_inf hZX
+  have hZY : Z ≤ Subgroup.normalizer (Y : Set G) := CFSG.le_normalizer_inf_of_le_normalizer hZX
   have hSN : Z ≤ Subgroup.normalizer (S : Set G) :=
     hZY.trans (CFSG.CGT.PushingUp.normalizer_le_normalizer_of_characteristic' hSleY hSchar)
   intro a ha

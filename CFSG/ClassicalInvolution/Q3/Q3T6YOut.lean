@@ -52,11 +52,6 @@ theorem twinProd_act_mem_inn3' {K J : Subgroup F} {t : F} (hJ : Mem3 J t)
   obtain ⟨n, hn, rfl⟩ := hle hp
   exact ⟨n.2, hn⟩
 
-theorem oddCoreOf_conj_mem {Y : Subgroup F} {a n : F} (ha : a ∈ Y) (hn : n ∈ oddCoreOf Y) :
-    a * n * a⁻¹ ∈ oddCoreOf Y :=
-  (Subgroup.mem_normalizer_iff.mp
-    (AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer ha)) n).mp hn
-
 theorem not_mem_inn3_of_outer' {Y : Subgroup F} {y x : F} (hY : Mem3 Y y)
     (eY : Y ⧸ classicalInvolutionOddCore Y ≃* SL(2, ZMod 3))
     (hxY : x ∈ Subgroup.normalizer (Y : Set F)) (hx2 : x * x = 1)
@@ -116,14 +111,14 @@ theorem not_mem_inn3_of_outer' {Y : Subgroup F} {y x : F} (hY : Mem3 Y y)
         group
       rwa [e1] at this
     have hx0 : (k : F)⁻¹ * (x * (k : F) * x⁻¹) ∈ oddCoreOf Y := by
-      have h2 := oddCoreOf_conj_mem (Y.inv_mem k.2) hxkc
+      have h2 := Q3AM.conj_mem_oddCoreOf_of_mem_tri (Y.inv_mem k.2) hxkc
       have e2 : (k : F)⁻¹ * ⁅x, (k : F)⁆ * ((k : F)⁻¹)⁻¹ = (k : F)⁻¹ * (x * (k : F) * x⁻¹) := by
         simp only [commutatorElement_def]
         group
       rwa [e2] at h2
     have hxO : ∀ n ∈ oddCoreOf Y, x * n * x⁻¹ ∈ oddCoreOf Y := fun n hn =>
       (Subgroup.mem_normalizer_iff.mp
-        (AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' hxY) n).mp hn
+        (Asc77.mem_normalizer_oddCore_of_mem_normalizer hxY) n).mp hn
     obtain ⟨n, hn, hfix⟩ :=
       exists_fixed_mul_mem hx2 (oddCoreOf_odd_natCard Y) hxO hx0
     set k₁ : F := (k : F) * n with hk₁

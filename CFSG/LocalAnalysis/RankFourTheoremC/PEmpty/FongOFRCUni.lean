@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLiePS
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevUni
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevToral
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem pRank_statedProj_SU_eq_of_pow {F F₀ : Type} [Field F] [Field F₀] [Fi
   have hpq₀ : ¬ p ∣ q₀ := fun h => hpq (hq ▸ h.trans (dvd_pow_self _ hp.ne_zero))
   have hiff : p ∣ q + 1 ↔ p ∣ q₀ + 1 := by
     rw [hq]
-    exact OFRC.dvd_pow_prime_add_one_iff
+    exact dvd_pow_add_one_iff
   have hdiv₀ : ¬ p ∣ Nat.gcd n (q₀ + 1) := fun h =>
     hdiv (Nat.dvd_gcd (h.trans (Nat.gcd_dvd_left _ _)) (hiff.2 (h.trans (Nat.gcd_dvd_right _ _))))
   rw [pRank_statedProj_SU_formula hp hp2 hℓ hqℓ hn hF hpq hdiv,
@@ -62,7 +63,7 @@ theorem outerFixedRankCrossAt_PSU : OuterFixedRankCrossAt .PSU := by
   have hcl' := hcl
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨⟨hℓp, hf, hn3, hne⟩, F, hF, hFin, hFcard, ⟨e⟩⟩ := hcl
-  have hpq : ¬ p ∣ ℓ ^ f := OFRC.not_dvd_pow_of_ne hp hℓp hℓ
+  have hpq : ¬ p ∣ ℓ ^ f := not_dvd_pow hp hℓp hℓ
   have hK : CFSG.Open.pRank p (⊤ : Subgroup K) =
       CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedSU n (ℓ ^ f) F))) :=
     CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e
@@ -75,7 +76,7 @@ theorem outerFixedRankCrossAt_PSU : OuterFixedRankCrossAt .PSU := by
     rintro ⟨rfl, h2⟩
     have hq : ℓ ^ f = (ℓ ^ (f / p)) ^ p := by rw [← pow_mul, Nat.div_mul_cancel hpf]
     have hnot : ¬ p ∣ ℓ ^ f + 1 := by
-      rw [hq, OFRC.dvd_pow_prime_add_one_iff, h2]
+      rw [hq, dvd_pow_add_one_iff, h2]
       intro h
       have := Nat.le_of_dvd (by norm_num) h
       omega

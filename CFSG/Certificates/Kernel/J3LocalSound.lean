@@ -6,6 +6,11 @@ public import CFSG.Certificates.Kernel.OpsF2FrMcert
 public import CFSG.Certificates.Kernel.J3LocalLanes
 import all CFSG.Certificates.Kernel.OpsF2KMcertSound
 import CFSG.Certificates.Kernel.Co1BTrSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -16,15 +21,12 @@ open CFSG.RankThree.Asc83Table.Native CFSG.KC.Loop CFSG.KLie.CT CFSG.KC.M1F2
 open CFSG.Sporadic.SmallF2.Native (transposeRows ofBits)
 open CFSG.KC.Co1F2 (unpackR)
 
-theorem strictB_eqL (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem testBit_orN_pw (c : Nat → Bool) (k : Nat) : ∀ n,
     (orN n fun i => Bool.rec (motive := fun _ => Nat) 0 (pw2 i) (c i)).testBit k =
       (decide (k < n) && c k)
   | 0 => by simp [orN]
   | n + 1 => by
-    rw [CFSG.KC.F2W.orN_succ, Nat.testBit_or, testBit_orN_pw c k n, nIf_eq, pw2_eqP]
+    rw [CFSG.KC.F2W.orN_succ, Nat.testBit_or, testBit_orN_pw c k n, nIf_eq, KS.SporSch.PF2.pw2_eq]
     by_cases hk : k = n
     · subst hk
       cases c k <;> simp
@@ -61,12 +63,6 @@ theorem tF_eq (X : Nat) : unpackR 80 (tF X) = transposeRows 80 (unpackR 80 X) :=
     simp [hk, j.isLt]
   · simp [hk]
 
-theorem nbeq (x y : Nat) : Nat.beq x y = decide (x = y) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
-
-theorem beqN (x y : Nat) : (x == y) = Nat.beq x y := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem vmF_unit_aux (d M t : Nat) : ∀ k, Nat.rec (motive := fun _ => Nat) 0
     (fun k acc => if (2 ^ t).testBit k then rowF d M k ^^^ acc else acc) k =
       if t < k then rowF d M t else 0
@@ -88,7 +84,7 @@ theorem vne_fr (u w : Nat) : (ops2fr 80).vne u w = !Nat.beq (u % 2 ^ 80) (w % 2 
 
 theorem vne_T {u w : Nat} (hu : u < 2 ^ 80) (hw : w < 2 ^ 80) (h : u ≠ w) :
     (ops2fr 80).vne u w = true := by
-  rw [vne_fr, Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hw, nbeq]
+  rw [vne_fr, Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hw, cen_beq]
   simp [h]
 
 theorem matNe_eq (a b : Nat) :
@@ -103,12 +99,12 @@ theorem matNe_eq (a b : Nat) :
     have ht' := List.mem_range.1 ht
     rw [hvm, hvm, hu, CFSG.KC.F2W.vecMulN_unpackR, CFSG.KC.F2W.vecMulN_unpackR,
       vmF_unit a ht', vmF_unit b ht', vne_fr, Nat.mod_eq_of_lt (CFSG.KC.F2W.rowF_lt _ _ _),
-      Nat.mod_eq_of_lt (CFSG.KC.F2W.rowF_lt _ _ _), nbeq]
+      Nat.mod_eq_of_lt (CFSG.KC.F2W.rowF_lt _ _ _), cen_beq]
   have hK : (opsF2K 80).eq a b = Nat.beq (a % 2 ^ (80 * 80)) (b % 2 ^ (80 * 80)) :=
     ((hom2 80 (by norm_num)).eq trivial trivial).symm.trans (beq_unpackR (by norm_num) a b)
   have hf := fields_eq_iff (w := 80) (by norm_num) 80 a b
   unfold matNe
-  rw [hK, nbeq]
+  rw [hK, cen_beq]
   by_cases hP : a % 2 ^ (80 * 80) = b % 2 ^ (80 * 80)
   · rw [decide_eq_true hP, Bool.not_true, List.any_eq_false]
     intro t ht
@@ -184,7 +180,7 @@ theorem extra_of_K {J : J3Cert} {Ra : Array (Array Nat)} {Rl : List Nat}
       rcases moved_of_K h1 h2 hP (List.all_eq_true.1 hm k hk) i hi with h | h
       · exact absurd h hc
       · exact vne_T (CFSG.KC.F2W.vmF_lt _ _ _) (hP i hi) h
-  · rw [hget _ r0, colAct_eq, hroot, beqN]
+  · rw [hget _ r0, colAct_eq, hroot, NatBuckets.beqN]
     exact hrt
   · refine List.all_eq_true.2 fun k hk => ?_
     rw [hbw, colAct_eq, hroot, hvne]
@@ -193,7 +189,7 @@ theorem extra_of_K {J : J3Cert} {Ra : Array (Array Nat)} {Rl : List Nat}
     rw [hbw, one_eqF, matNe_eq]
     exact List.all_eq_true.1 hne k hk
   · refine List.all_eq_true.2 fun s hs => ?_
-    rw [hget _ (hsr s hs), colAct_eq, hroot, beqN]
+    rw [hget _ (hsr s hs), colAct_eq, hroot, NatBuckets.beqN]
     exact List.all_eq_true.1 hss s hs
   · have hC : (J.cs.map fun c => Ra[c]!) = (J.cs.map (getN Rl)).map (unpackR 80) := by
       rw [List.map_map]
@@ -216,14 +212,14 @@ theorem extra_of_K {J : J3Cert} {Ra : Array (Array Nat)} {Rl : List Nat}
         unpackR 80 ((opsF2K 80).pow CK[l] 2) := by
       rw [List.map_toArray, getElem!_toArrayL (by simpa using hl'), List.getElem_map,
         List.getElem_map, pow_eqF]
-    rw [e1, e2, e3, matNe_eq, matNe_eq, beqN, ← powN_eq (opsF2K 80) 3 _ 2 (by norm_num)]
+    rw [e1, e2, e3, matNe_eq, matNe_eq, NatBuckets.beqN, ← powN_eq (opsF2K 80) 3 _ 2 (by norm_num)]
     simpa using hq
   · refine List.all_eq_true.2 fun k _ => List.all_eq_true.2 fun m hm' => ?_
     have hw : wordLt J.nregs (basisW J.rb k ++ hW J.rh (m + 1)) = true := by
       simp [wordLt, basisW, hW, r0, r1, r2, s0, s1]
     rw [hev _ hw, pow_eqF, one_eqF, matNe_eq, ← powN_eq (opsF2K 80) 4 _ 3 (by norm_num)]
     exact List.all_eq_true.1 (List.all_eq_true.1 hcube k (by assumption)) m hm'
-  · rw [beqN]
+  · rw [NatBuckets.beqN]
     exact hlen
 
 theorem j3Check_of_K {sA sB : String} {A B : Nat} (eA : (ops2 80).decode sA = unpackR 80 A)
@@ -232,7 +228,7 @@ theorem j3Check_of_K {sA sB : String} {A B : Nat} (eA : (ops2 80).decode sA = un
     (hP : ∀ i < n, P i < 2 ^ 80) (h : fullK A B P n J = true) :
     j3Check sA sB pts n J = true := by
   unfold fullK at h
-  rw [strictB_eqL, strictB_eqL, regsN_eq, Bool.and_eq_true] at h
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, regsN_eq, Bool.and_eq_true] at h
   obtain ⟨hc, hx⟩ := h
   have hp : J.prog.all (Op.lt J.nregs) = true := by
     unfold certN at hc

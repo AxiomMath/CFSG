@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionProperHull
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.RankOne
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionRecognizedThreePointQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionRecognizedThreePointRoot
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 
@@ -61,7 +62,7 @@ theorem properHull_rank_two_commuting_class {H Y : Subgroup G} {z : G}
     have hcard := Subgroup.card_le_of_le hle
     rw [hVcard, Nat.card_zpowers, hzorder] at hcard
     omega
-  obtain ⟨w, hwV, hwZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨w, hwV, hwZ⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hw1 : w ≠ 1 := fun heq => hwZ (heq ▸ (Subgroup.zpowers zL).one_mem)
   have hwz : w ≠ zL := fun heq => hwZ (heq ▸ Subgroup.mem_zpowers zL)
   have hwsq : w ^ 2 = 1 := by

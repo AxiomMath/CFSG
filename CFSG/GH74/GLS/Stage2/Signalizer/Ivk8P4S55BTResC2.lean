@@ -48,7 +48,7 @@ theorem barIn_I_perfect (hd : Data5A2 z k S T Tstar p H P t q I Q₁) :
 theorem barIn_I_ne_bot (hd : Data5A2 z k S T Tstar p H P t q I Q₁) : barIn H I ≠ ⊥ := by
   intro hbot
   have h4 := (isFourSubgroup_barIn_Q₁ hd).2
-  have hle : barIn H Q₁ ≤ ⊥ := hbot ▸ L52Two.barIn_mono hd.Q₁_le
+  have hle : barIn H Q₁ ≤ ⊥ := hbot ▸ Final.Thm6.barIn_mono hd.Q₁_le
   rw [le_bot_iff.mp hle, card_bot] at h4
   omega
 
@@ -58,18 +58,18 @@ theorem eq_one_of_mem_centralizers (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T 
     (hwJ : w ∈ centralizer (J : Set (HBar H))) (hwI : w ∈ centralizer (barIn H I : Set (HBar H)))
     (hww : w * w = 1) : w = 1 := by
   have hQJ : barIn H Q₁ ≤ centralizer (J : Set (HBar H)) :=
-    (L52Two.barIn_mono hd.Q₁_le).trans hIJ
+    (Final.Thm6.barIn_mono hd.Q₁_le).trans hIJ
   set A := zpowers w with hA
   have hAsq : ∀ y ∈ A, y * y = 1 := by
     rintro _ ⟨n, rfl⟩
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hww, one_zpow]
   have hwQ : w ∈ centralizer (barIn H Q₁ : Set (HBar H)) :=
-    Subgroup.centralizer_le (L52Two.barIn_mono hd.Q₁_le) hwI
+    Subgroup.centralizer_le (Final.Thm6.barIn_mono hd.Q₁_le) hwI
   have hinf : A ⊓ barIn H Q₁ = ⊥ := by
     rw [eq_bot_iff]
     rintro v ⟨hvA, hvQ⟩
     rw [Subgroup.mem_bot]
-    refine eq_one_of_mem_barIn_comm hd (L52Two.barIn_mono hd.Q₁_le hvQ) (fun i hi => ?_)
+    refine eq_one_of_mem_barIn_comm hd (Final.Thm6.barIn_mono hd.Q₁_le hvQ) (fun i hi => ?_)
       (hAsq v hvA)
     exact ((Subgroup.mem_centralizer_iff.mp ((zpowers_le.mpr hwI) hvA)) i hi).symm
   have hbot := eq_bot_of_elem_le_centralizer hL31 h hd hJ hQJ (zpowers_le.mpr hwJ)
@@ -188,13 +188,13 @@ theorem quot_type (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H P g X Y
     (hIJ : barIn H I ≤ centralizer (J : Set (HBar H))) :
     Nonempty ((↥J ⧸ center ↥J) ≃* alternatingGroup (Fin 7)) ∨
       IVK.IsL2 (↥J ⧸ center ↥J) Odd := by
-  have he := pPrimeCore_eq_center hJ.1 (odd_card_center hL31 h hd hJ hIJ)
+  have he := P2S3.pPrimeCore_eq_center hJ.1 (odd_card_center hL31 h hd hJ hIJ)
   have hQJ : barIn H Q₁ ≤ centralizer (J : Set (HBar H)) :=
-    (L52Two.barIn_mono hd.Q₁_le).trans hIJ
+    (Final.Thm6.barIn_mono hd.Q₁_le).trans hIJ
   have e : (↥J ⧸ pPrimeCore 2 ↥J) ≃* (↥J ⧸ center ↥J) := QuotientGroup.quotientMulEquivOfEq he
   rcases hat_type hL31 h hd hJ hQJ with he7 | hL2
   · obtain ⟨e7⟩ := he7
     exact Or.inl ⟨e.symm.trans e7⟩
-  · exact Or.inr (Odd87.Transport.isL2_of_mulEquiv e hL2)
+  · exact Or.inr (P27.QId.isL2_of_mulEquiv e hL2)
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT

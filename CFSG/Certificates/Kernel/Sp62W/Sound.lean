@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Misc.BfsKSound
 public import CFSG.Certificates.Kernel.Misc.G22WSound
 public import CFSG.Quasithin.H13.L32NKGG22
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalData
+import CFSG.Init.Prelude
 
 public section
 
@@ -97,21 +98,11 @@ theorem allSl_of {m S : ℕ} {f : ℕ → Bool} (hS : m ≤ 4096 * S)
   rw [e, hb] at h1
   simpa using h1
 
-theorem recAnd_of_all (f : ℕ → Bool) : ∀ n, (∀ i < n, f i = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n = true
-  | 0, _ => rfl
-  | n + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n) (f n) = true
-    rw [h n (by omega)]
-    exact recAnd_of_all f n fun i hi => h i (by omega)
-
 theorem allBelow_of_sl {m hi S : ℕ} {f : ℕ → Bool} (hS : m ≤ 4096 * S)
     (h : ∀ j < S, allSl m f j = true) : allBelow m hi f = true := by
   have hf := allSl_of hS h
   unfold allBelow
-  refine recAnd_of_all _ hi fun h' _ => recAnd_of_all (fun l => (fun i =>
+  refine recAnd_of _ hi fun h' _ => recAnd_of (fun l => (fun i =>
     bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h' 6) l)) 64 fun l _ => ?_
   dsimp only
   by_cases hb : Nat.blt (Nat.add (Nat.shiftLeft h' 6) l) m = true
@@ -225,3 +216,12 @@ theorem allCheck_mono {p q : List ℕ → Bool} {tab : Array (List ℕ)} (h : al
 end CFSG.KC.Sp62W
 
 end
+
+namespace CFSG.KC.Sp62F
+open CFSG.KD.Sp62W
+open CFSG.KC.Mat8P
+open CFSG.KGroups.Sp6
+
+public theorem numC_oneC : numC oneC = oneP := by decide
+
+end CFSG.KC.Sp62F

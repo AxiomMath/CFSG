@@ -2,22 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7Cop
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.H248L227
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator
-
-theorem pGroup_inf_eq_bot_of_coprime {K : Type*} [Group K] {q : ℕ} {R N : Subgroup K}
-    (hR : IsPGroup q R) (hN : Nat.Coprime q (Nat.card N)) : R ⊓ N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨k, hk⟩ := hR ⟨x, hx.1⟩
-  have h1 : orderOf x ∣ q ^ k := orderOf_dvd_of_pow_eq_one (congrArg Subtype.val hk)
-  have h2 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx.2
-  have h3 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes (hN.pow_left k) h1 h2
-  exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 h3)
 
 theorem exists_normalizer_mul {K : Type*} [Group K] [Finite K] {q : ℕ} (hq : q.Prime)
     {N Q : Subgroup K} [N.Normal] (hN : Nat.Coprime q (Nat.card N)) (hQ : IsPGroup q Q) (x : K)

@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C121.Ctx
 public import CFSG.CGT.PushingUpLit.SubnormalTwoGroup
 public import CFSG.Milestones.ASVolI.C121.Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -84,8 +86,8 @@ theorem not_le_pCore : ¬ Y ≤ pCoreOf 2 Y := by
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have : CharP F 2 := charP_of_card_eq_prime_pow D.card
-      have : IsSimpleGroup SL(2, F) := CFSG.Quasithin.C126.Nat.isSimpleGroup_sl2 h4
-      rw [CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+      have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
+      rw [Vol2.KGNat.commutator_SL2_eq_top h4]
       exact top_ne_bot
     · have hn1 : n = 1 := by have := D.one_le; omega
       have h3 := burnsideC121_card_commutator_sl2_two (F := F) (by rw [D.card, hn1]; rfl)
@@ -159,7 +161,7 @@ theorem thompsonJ_le_pCore_H
   have hD₀p : IsPGroup 2 D₀ := c.P_pGroup.to_le hD₀P
   have hY1 : ∀ y ∈ Y, ∀ x ∈ D₀, y * x * y⁻¹ ∈ D₀ := by
     intro y hy
-    refine C124.conj_mem_sup (fun x hx => ?_) (fun j hj => ?_)
+    refine conj_mem_sup_of (fun x hx => ?_) (fun j hj => ?_)
     · exact Subgroup.mem_sup_left
         ((Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 Y hy) x).1 hx)
     · have hc : y * j * y⁻¹ * j⁻¹ ∈ pCoreOf 2 Y :=
@@ -169,7 +171,7 @@ theorem thompsonJ_le_pCore_H
       exact D₀.mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hj)
   have hP1 : ∀ p ∈ P, ∀ x ∈ D₀, p * x * p⁻¹ ∈ D₀ := by
     intro p hp
-    refine C124.conj_mem_sup (fun x hx => ?_) (fun j hj => ?_)
+    refine conj_mem_sup_of (fun x hx => ?_) (fun j hj => ?_)
     · exact Subgroup.mem_sup_left
         ((Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_pCoreOf 2 Y
           (c.P_le_normalizer hp)) x).1 hx)
@@ -179,8 +181,8 @@ theorem thompsonJ_le_pCore_H
     intro x hx
     obtain ⟨y, hy, p, hp, rfl⟩ := c.H_prod x hx
     refine Subgroup.mul_mem _ ?_ ?_
-    · exact C124.mem_normalizer_of_conj (hY1 y hy) (by simpa using hY1 y⁻¹ (Y.inv_mem hy))
-    · exact C124.mem_normalizer_of_conj (hP1 p hp) (by simpa using hP1 p⁻¹ (P.inv_mem hp))
+    · exact mem_normalizer_of_conj' (hY1 y hy) (by simpa using hY1 y⁻¹ (Y.inv_mem hy))
+    · exact mem_normalizer_of_conj' (hP1 p hp) (by simpa using hP1 p⁻¹ (P.inv_mem hp))
   exact le_sup_right.trans (le_pCoreOf_of_le_normalizer 2 hD₀H hHN hD₀p)
 
 theorem commutator_thompsonJ_eq (hYS : ¬ Y ≤ Subgroup.normalizer (baum T : Set Ω)) :

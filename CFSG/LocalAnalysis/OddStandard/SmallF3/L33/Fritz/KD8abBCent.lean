@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abBCoord
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abT2b
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -15,38 +16,6 @@ namespace KD8abB
 open KD7 KD8ab Sec8
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem exists_conj_le_of_max {K P Q : Subgroup X} (hPK : P ≤ K) (hQK : Q ≤ K)
-    (hP : IsPGroup 2 P) (hQ : IsPGroup 2 Q)
-    (hmax : ∀ R : Subgroup X, IsPGroup 2 R → P ≤ R → R ≤ K → R = P) :
-    ∃ k ∈ K, ∀ x ∈ Q, k⁻¹ * x * k ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P' : Sylow 2 K :=
-    { toSubgroup := P.subgroupOf K
-      maximal_isPGroup := ⟨hP.comap_subtype, fun {R} hR hle => by
-        have hR' : IsPGroup 2 (R.map K.subtype) := hR.map _
-        have hPR : P ≤ R.map K.subtype := fun x hx => ⟨⟨x, hPK hx⟩, hle hx, rfl⟩
-        have h := hmax _ hR' hPR (map_subtype_le R)
-        rintro x hx
-        have : (x : X) ∈ R.map K.subtype := ⟨x, hx, rfl⟩
-        rw [h] at this
-        exact this⟩ }
-  obtain ⟨Q', hQ'⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K P' Q'
-  refine ⟨k, k.2, fun x hx => ?_⟩
-  have h1 : (⟨x, hQK hx⟩ : K) ∈ (Q' : Subgroup K) := hQ' (show (⟨x, hQK hx⟩ : K) ∈
-    Q.subgroupOf K from hx)
-  rw [← hk, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at h1
-  obtain ⟨b, hb, hbx⟩ := h1
-  rw [MulAut.smul_def, MulAut.conj_apply] at hbx
-  have hb' : (b : X) ∈ P := hb
-  have : (k : X)⁻¹ * x * k = b := by
-    have := congrArg Subtype.val hbx
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv] at this
-    rw [← this]
-    group
-  rw [this]
-  exact hb'
 
 variable {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} {S : KDBase A C}
   {T₁ : Subgroup X}
@@ -69,7 +38,7 @@ theorem mem_E₁_of_mem_centralizer {P : Subgroup X} (hP : IsPGroup 2 P) {e : X}
     sup_le le_normalizer hnorm
   obtain ⟨k, hk, hkQ⟩ := exists_conj_le_of_max B.G.D₁.S₁_le hQK B.isPGroup_S₁ hQ
     B.G.D₁.S₁_maximal
-  have hke : k⁻¹ * e * k ∈ B.G.D₁.S₁ := hkQ e (mem_sup_right (mem_zpowers e))
+  have hke : k⁻¹ * e * k ∈ B.G.D₁.S₁ := hkQ e (Subgroup.mem_sup_right (mem_zpowers e))
   have hc : ∀ f ∈ S.E S.y, k⁻¹ * e * k * f = f * (k⁻¹ * e * k) := by
     intro f hf
     have hf' : k * f * k⁻¹ ∈ S.E S.y := by

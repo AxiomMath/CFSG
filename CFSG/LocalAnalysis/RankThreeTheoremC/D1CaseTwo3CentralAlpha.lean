@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralAxis
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -82,9 +83,9 @@ theorem D1CaseTwoDataU.false_of_alpha (hKF : KFactBlockFieldIndex)
     localGroup_le_normalizer_pCoreOf 2 H haH
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hmk
   have haL' : mk a ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM a.2 haL
+    TenThreeThree.mem_normalizer_barM a.2 haL
   have haS' : mk a ∈ Subgroup.normalizer (barM M S : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM a.2 haS
+    TenThreeThree.mem_normalizer_barM a.2 haS
   have haJ : mk a ∈ Subgroup.normalizer (blockPL M S L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     Subgroup.mem_normalizer_fintype (blockPL_conj_mem hph.asc81bHyp haL' haS')
   have ha3 : IsPGroup 3 (Subgroup.zpowers (mk a)) := by

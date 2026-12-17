@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TPSLift
 public import CFSG.ClassicalInvolution.Q3.Q3TPSNorm
 public import CFSG.ClassicalInvolution.RouteD.TwinYStatements
 public import CFSG.ClassicalInvolution.WeakCT.DLWeakAgree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +33,7 @@ theorem inj_longBlock_conj {X : Type} [Group X] (ρ : StatedSp 2 F₃ →* X)
   intro s hs
   have h1 : (MulAut.conj c).toMonoidHom (longBlock F₃ 2 1 s) ∈ ρ.ker := hs
   have h2 : c * longBlock F₃ 2 1 s * c⁻¹ ∈ Subgroup.center (StatedSp 2 F₃) := hρ h1
-  have h3 := Models.SymplecticPairs.mem_center_of_conj_mem_center h2
+  have h3 := mem_center_of_conj h2
   have h4 : longBlock F₃ 2 1 s = 1 := by
     refine eq_one_of_mem_center_of_mem_suppGroup h3 ?_ (S := coords (1 : Fin 2))
       (t := Sum.inl (0 : Fin 2)) (by simp [mem_coords])
@@ -57,7 +58,7 @@ theorem twinSp2ShortNodePair3 (h3 : OddThreeFreeInput) :
   have hsingle : ∀ L ∈ conjClass3 K, ∃ g : G, L = conjSub g K := fun L hL => by
     obtain ⟨g, hg⟩ := hL
     exact ⟨g, hg.symm⟩
-  have hadmP := Q3Z.statedLieAdmissible_psp2
+  have hadmP := Q3Z.admissible_psp_two_three
   have h2 : (2 : F₃) ≠ 0 := Ring.two_ne_zero ringChar_galoisField_three_ne_two
   have h01 : (0 : Fin 2) ≠ 1 := zero_ne_one
   obtain ⟨c⟩ := nonempty_tctxS3 yData3S_psp2 h3 hR hshape
@@ -87,14 +88,14 @@ theorem twinSp2ShortNodePair3 (h3 : OddThreeFreeInput) :
   obtain ⟨g₀, hg₀⟩ := exists_planeGroup_eq_conj_longBlock hP (1 : Fin 2)
   let ψ' : StatedSp 2 F₃ →* locQuot (conjClass3 K) z := c.d.ψ.comp (MulAut.conj g₀).toMonoidHom
   have hker' : ψ'.ker ≤ Subgroup.center (StatedSp 2 F₃) :=
-    WeakCT.ker_comp_mulEquiv_le_center c.d.ker_le _
+    Phan.ker_comp_mulEquiv_le_center c.d.ker_le _
   have hnorm' : ψ'.range.Normal := by
-    have : ψ'.range = c.d.ψ.range := WeakCT.range_comp_mulEquiv c.d.ψ (MulAut.conj g₀)
+    have : ψ'.range = c.d.ψ.range := Phan.range_comp_mulEquiv c.d.ψ (MulAut.conj g₀)
     rw [this]
     exact TCtxS3.normal_range c
   have hθ' : θ.range = (longBlock F₃ 2 1).range.map ψ' := by
     rw [hθrange, hK₂R, hg₀]
-    exact (WeakCT.map_comp_mulEquiv c.d.ψ (MulAut.conj g₀) _).symm
+    exact (map_comp_mulEquiv c.d.ψ (MulAut.conj g₀) _).symm
   obtain ⟨g₁, hg₁L, hg₁fix⟩ := exists_fixed_shortRoot3 ψ' hker' hnorm'
     (Gaps.locAut hΩ.conjInvariant hzz) hτ θ hθ' hθτ h01
   set g : StatedSp 2 F₃ := g₀ * g₁ with hgdef

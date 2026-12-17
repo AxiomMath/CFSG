@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.C24PfB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {H R M L V K : Subgroup G}
 theorem conjClosure_le_normalizer (hA3 : A3Orbits G) (h : HypC28 H R M L V)
     (hK : K ∈ cComp H) : conjClosure L M ≤ Subgroup.normalizer (K : Set G) := by
   have hRH : R ≤ H := h.le_M.trans h.le_H
-  obtain ⟨T, hT, -⟩ := EscapingLocal.exists_isSylowTwoOf_ge hRH h.pgroup
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge hRH h.pgroup
   obtain ⟨hHT, hcase⟩ := hA3 H T K h.sqtk hT hK
   have hM₀H : conjClosure L M ≤ H := (C2Nine.conjClosure_le_M h).trans h.le_H
   suffices hHH : ⁅H, H⁆ ≤ Subgroup.normalizer (K : Set G) by
@@ -46,7 +49,7 @@ theorem conjClosure_le_normalizer (hA3 : A3Orbits G) (h : HypC28 H R M L V)
       rw [hTK] at this
       exact this
     have h2 : conjByElt x K' = K ∨ conjByElt x K' = K' := by
-      have e : conjByElt x K' = conjByElt (x * t) K := C22Pf.map_conj_map_conj K t x
+      have e : conjByElt x K' = conjByElt (x * t) K := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K t x
       have := hmemH (x * t) (H.mul_mem hx (hTH htT))
       rw [hTK] at this
       rw [e]
@@ -61,7 +64,7 @@ theorem conjClosure_le_normalizer (hA3 : A3Orbits G) (h : HypC28 H R M L V)
       (conjByElt (x * y) K = K ↔ (conjByElt x K = K ↔ conjByElt y K = K)) := by
     intro x hx y hy
     have e : conjByElt (x * y) K = conjByElt x (conjByElt y K) :=
-      (C22Pf.map_conj_map_conj K y x).symm
+      (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K y x).symm
     rw [e]
     rcases hdi y hy with ⟨hy1, -⟩ | ⟨hy1, -⟩
     · rw [hy1]
@@ -94,7 +97,7 @@ theorem le_normalizer_conjClosure_of {X : Subgroup G}
     (hX : ∀ m ∈ M, X ≤ Subgroup.normalizer ((conjByElt m L : Subgroup G) : Set G)) :
     X ≤ Subgroup.normalizer (conjClosure L M : Set G) := by
   intro k hk
-  refine C22Pf.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hle : conjClosure L M ≤ (conjClosure L M).comap (MulAut.conj k).toMonoidHom := by
     refine conjClosure_le fun m hm l hl => ?_
     show k * (m * l * m⁻¹) * k⁻¹ ∈ conjClosure L M
@@ -122,7 +125,7 @@ theorem not_commutator_le_pCoreOf (hC129 : ASC129Statement G) (hC111 : ASC111Sta
   have hYN : Y ≤ Subgroup.normalizer (M₀ : Set G) :=
     sup_le (hOK.trans (le_normalizer_conjClosure L M)) Subgroup.le_normalizer
   have hM₀Y : IsSubnormal M₀ Y :=
-    A4.subnormal_of_normal le_sup_right (Subgroup.normal_subgroupOf_of_le_normalizer hYN)
+    A3.subnormal_of_normal le_sup_right (Subgroup.normal_subgroupOf_of_le_normalizer hYN)
   have hOY : pCoreOf 2 K ≤ pCoreOf 2 Y := by
     refine le_pCoreOf_of_le_normalizer 2 le_sup_left (sup_le ?_ ?_) (pCoreOf_isPGroup 2 K)
     · exact Subgroup.le_normalizer
@@ -139,7 +142,7 @@ theorem not_commutator_le_pCoreOf (hC129 : ASC129Statement G) (hC111 : ASC111Sta
       hc).trans hOY
   have hKM₀ : K ≤ H ⊓ Subgroup.normalizer (M₀ : Set G) := le_inf hKH
     (le_normalizer_conjClosure_of hKN)
-  obtain ⟨T, hT, hRT⟩ := EscapingLocal.exists_isSylowTwoOf_ge h.le_M h.pgroup
+  obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge h.le_M h.pgroup
   rwa [c2_12 hC129 hC111 hC19 hA3 h hT hRT] at hKM₀
 
 end C41Pf

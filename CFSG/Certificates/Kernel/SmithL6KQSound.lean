@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.SmithTypeE.LMod.Basic
 public import CFSG.Certificates.Kernel.SmithL6KWSound
 public import Certificates.Data.Kernel.SmithL6KQ
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -25,13 +26,6 @@ theorem zipAllK_get {f : Nat → Nat → Bool} : ∀ {A B : List Nat}, zipAllK f
   | [], [], _ => ⟨rfl, fun j hj => by simp at hj⟩
   | [], _ :: _, h => by simp [zipAllK] at h
   | _ :: _, [], h => by simp [zipAllK] at h
-
-theorem getDQ_eq {l : List Nat} {n : Nat} (h : n < l.length) : l.getD n 0 = l[n] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-theorem getDQ_mem {l : List Nat} {n : Nat} (h : n < l.length) : l.getD n 0 ∈ l := by
-  rw [getDQ_eq h]
-  exact List.getElem_mem h
 
 theorem qbit_smul (b : Bool) (v : V) : bit b • v = if b then v else 0 := by
   cases b <;> simp [bit]
@@ -100,13 +94,6 @@ theorem apKQ_lt {p : Nat} (hp : p < 1953) (c : Nat) : apK (C.getD p []) c < 2 ^ 
 
 end Model
 
-theorem mem_P {P : List Nat} (hP : planePts 0 = P.toArray) {p : Nat} (h : p ∈ P) :
-    p < 1953 ∧ inPlane 0 p = true := by
-  have : p ∈ planePts 0 := by
-    rw [hP]
-    simpa using h
-  exact mem_planePts.1 this
-
 theorem mem_P_of_planeSet {P : List Nat} (hP : planePts 0 = P.toArray) {p : Fin 1953}
     (hp : p ∈ planeSet 0) : p.val ∈ P := by
   have : p.val ∈ planePts 0 := mem_planePts.2 ⟨p.2, mem_planeSet.1 hp⟩
@@ -136,7 +123,7 @@ theorem qa_sound {W Ms P U : List Nat} {C : List (List Nat)}
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', List.contains_iff_mem]
       at h1
     obtain ⟨⟨hc, hk⟩, hf⟩ := h1
-    obtain ⟨hp, hpi⟩ := mem_P hP hc
+    obtain ⟨hp, hpi⟩ := mem_planePts0 hP hc
     refine ⟨_, _, hp, hpi, hk, by rwa [hW 0 (by decide), hW _ hk] at hf, ?_⟩
     have e : (qaVecsK W C G).getD s 0 =
         apK (C.getD G[s].1 []) (W.getD G[s].2 0) ^^^ W.getD G[s].2 0 := by
@@ -171,7 +158,7 @@ theorem qa_sound {W Ms P U : List Nat} {C : List (List Nat)}
   · obtain ⟨p, k, hp, hpi, hk, hok, he⟩ := hgen s s.2
     refine ⟨⟨p, hp⟩, mem_planeSet.2 hpi, ⟨k, hk⟩, fun ho => ?_, ?_⟩
     · have h1 := (pairs_parts (by decide : 0 < 1395) hk).2.2.1
-      rw [wtArr_get (by decide), wtArr_get hk, hok,
+      rw [CFSG.SmithL6.Kernel.wtArr_get (by decide), CFSG.SmithL6.Kernel.wtArr_get hk, hok,
         (opp_iff_meetCard (by decide) hk).1 ho] at h1
       exact absurd h1 (by decide)
     · rw [hA]
@@ -215,9 +202,9 @@ theorem cv_sound {W P U : List Nat} {C : List (List Nat)}
     intro t ht
     have ht' : t < G.length := by omega
     obtain ⟨hc, -⟩ := hG _ (List.getElem_mem ht')
-    obtain ⟨hp, hpi⟩ := mem_P hP hc
+    obtain ⟨hp, hpi⟩ := mem_planePts0 hP hc
     refine ⟨_, G[t].2, hp, hpi, ?_⟩
-    rw [getDQ_eq (by simp [cvVecsK]; omega)]
+    rw [getD0_of_lt (by simp [cvVecsK]; omega)]
     simp [cvVecsK]
   constructor
   · intro hv

@@ -13,47 +13,16 @@ open CFSG.Blueprint.Chevalley CoxeterSystem
 
 variable {τ : Tag} {R : Type*} [CommRing R]
 
-theorem rootCertificate_basis_table :
-    τ.rank ≤ τ.rootCertificate.roots.length ∧
-      (∀ j : Fin τ.rank, τ.rootCertificate.root j = Pi.single j 1) ∧
-      ∀ k < τ.rootCertificate.roots.length, ∀ i : Fin τ.rank,
-        τ.rootCertificate.image k i < τ.rootCertificate.roots.length ∧
-          τ.rootCertificate.root (τ.rootCertificate.image k i) =
-            reflect τ i (τ.rootCertificate.root k) := by
-  have h := τ.rootCertificate_check
-  simp only [RootCertificate.check, RootCertificate.checkBasis, RootCertificate.checkTable,
-    Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_finRange, List.mem_range,
-    true_implies] at h
-  exact ⟨h.1.1.1, fun j => RootCertificate.eq_of_ofFn_beq (h.1.1.2 j),
-    fun k hk i => ⟨(h.2 k hk i).1, RootCertificate.eq_of_ofFn_beq (h.2 k hk i).2⟩⟩
-
-theorem rootCertificate_image_lt {k : ℕ} (hk : k < τ.rootCertificate.roots.length)
-    (i : Fin τ.rank) : τ.rootCertificate.image k i < τ.rootCertificate.roots.length :=
-  (rootCertificate_basis_table.2.2 k hk i).1
-
-theorem rootCertificate_root_image {k : ℕ} (hk : k < τ.rootCertificate.roots.length)
-    (i : Fin τ.rank) :
-    τ.rootCertificate.root (τ.rootCertificate.image k i) =
-      reflect τ i (τ.rootCertificate.root k) :=
-  (rootCertificate_basis_table.2.2 k hk i).2
-
 theorem isRoot_rootCertificate_root {k : ℕ} (hk : k < τ.rootCertificate.roots.length) :
     IsRoot τ (τ.rootCertificate.root k) :=
   RootCertificate.isRoot_root τ.rootCertificate_check k hk
-
-theorem rootCertificate_root_injOn {k k' : ℕ} (hk : k < τ.rootCertificate.roots.length)
-    (hk' : k' < τ.rootCertificate.roots.length)
-    (h : τ.rootCertificate.root k = τ.rootCertificate.root k') : k = k' := by
-  have hn := τ.rootCertificate_checkNodup
-  simp only [RootCertificate.checkNodup, decide_eq_true_eq] at hn
-  exact List.inj_on_of_nodup_map hn (List.mem_range.2 hk) (List.mem_range.2 hk') (by rw [h])
 
 @[expose] def downAt (τ : Tag) (k : ℕ) (i : Fin τ.rank) : ℕ :=
   if k = i then 2 else if k = τ.rootCertificate.image i i then 0 else τ.stringData.down k i
 
 theorem stringDown_rootCertificate_root {k : ℕ} (hk : k < τ.rootCertificate.roots.length)
     (i : Fin τ.rank) : stringDown τ i (τ.rootCertificate.root k) = downAt τ k i := by
-  obtain ⟨hr, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨hr, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have hi : (i : ℕ) < τ.rootCertificate.roots.length := lt_of_lt_of_le i.2 hr
   have hneg : τ.rootCertificate.root (τ.rootCertificate.image i i) = -Pi.single i 1 := by
     rw [rootCertificate_root_image hi, hb, reflect_single_self]
@@ -62,9 +31,9 @@ theorem stringDown_rootCertificate_root {k : ℕ} (hk : k < τ.rootCertificate.r
   · rw [h₁, hb, stringDown_single]
   · rw [h₂, hneg, stringDown_neg_single]
   have hne : τ.rootCertificate.root k ≠ Pi.single i 1 := fun h =>
-    h₁ (rootCertificate_root_injOn hk hi (h.trans (hb i).symm))
+    h₁ (Steinberg.Minuscule.MinData.root_injOn hk hi (h.trans (hb i).symm))
   have hne' : τ.rootCertificate.root k ≠ -Pi.single i 1 := fun h =>
-    h₂ (rootCertificate_root_injOn hk (rootCertificate_image_lt hi i) (h.trans hneg.symm))
+    h₂ (Steinberg.Minuscule.MinData.root_injOn hk (rootCertificate_image_lt hi i) (h.trans hneg.symm))
   obtain ⟨-, hS⟩ := StringData.isRoot_root_add_iff τ.rootCertificate_check τ.stringData_check hk
     i hne hne'
   obtain ⟨-, hΦ⟩ := isRoot_add_smul_single_iff (isRoot_rootCertificate_root hk) i hne hne'
@@ -205,3 +174,29 @@ theorem braidCheckPair_of_lt {i j : Fin τ.rank} (hij : i < j) :
   exact ⟨fun k => List.ofFn_injective (eq_of_beq (hp.1 k)), hp.2⟩
 
 end CFSG.LieType.Chevalley.RootWalk
+
+end
+
+namespace CFSG.LieType.Steinberg.Adjoint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley.RootWalk
+variable {τ : Tag}
+
+public theorem simple_lt (j : Fin τ.rank) : (j : ℕ) < τ.rootCertificate.roots.length :=
+  lt_of_lt_of_le j.2 Blueprint.Chevalley.cert_basis_table.1
+
+end CFSG.LieType.Steinberg.Adjoint
+
+namespace CFSG.LieType.Simplicity
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.RootWalk
+variable {τ : Tag} {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem torusElt_hVecSum
+    (i : Fin τ.rank) (t : Kˣ) (c : Fin τ.rank → ℤ) :
+    (torusElt τ K i t : Module.End K (RootModule τ K)) (hVecSum K c) = hVecSum K c := by
+  simp only [hVecSum, map_sum, map_smul, torusElt_hVec]
+
+end CFSG.LieType.Simplicity

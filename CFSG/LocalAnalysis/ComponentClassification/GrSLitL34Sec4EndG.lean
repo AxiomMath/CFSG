@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndT2
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -143,7 +147,7 @@ theorem normalizer_le_of_inverts {T₁ T : Subgroup G} {c z : G}
   have hcinv : c⁻¹ = c := inv_eq_of_mul_eq_one_right hcc
   have hcN : zpowers c ≤ normalizer (T₁ : Set G) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_map_le_self ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨s, hs, rfl⟩
     show c * s * c⁻¹ ∈ T₁
     rw [hcinv, hinv s hs]
@@ -155,7 +159,7 @@ theorem normalizer_le_of_inverts {T₁ T : Subgroup G} {c z : G}
       rw [← coe_mul_of_right_le_normalizer_left T₁ (zpowers c) hcN]
       exact ht
     obtain ⟨s, hs, u, hu, rfl⟩ := ht'
-    rcases eq_one_or_eq_of_mem_zpowers hcc hu with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hu with rfl | rfl
     · left
       simpa using hs
     · exact Or.inr ⟨s, hs, rfl⟩
@@ -169,7 +173,7 @@ theorem normalizer_le_of_inverts {T₁ T : Subgroup G} {c z : G}
     · exact h
     · exact absurd (hsc s hs) htt
   intro n hn
-  refine mem_normalizer_of_map_le_self ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨s, hs, rfl⟩
   change n * s * n⁻¹ ∈ T₁
   have hconjT : ∀ u ∈ T₁, n * u * n⁻¹ ∈ T := fun u hu => (mem_normalizer_iff.mp hn u).mp (hT₁T hu)

@@ -9,12 +9,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA
 
 open CFSG.Open CFSG.RankThree.GF2n.SzExplicit Matrix
 
-theorem torusMat_mulVec (a : ℕ) (x : (F a)ˣ) (v : Fin 4 → F a) :
-    torusMat a x *ᵥ v = ![(x : F a) ^ (1 + 2 ^ a) * v 0, (x : F a) ^ (2 ^ a) * v 1,
-      ((x : F a) ^ (2 ^ a))⁻¹ * v 2, ((x : F a) ^ (1 + 2 ^ a))⁻¹ * v 3] := by
-  ext i
-  fin_cases i <;> simp [torusMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-
 theorem card_F (a : ℕ) : Nat.card (F a) = 2 ^ (2 * a + 1) :=
   GaloisField.card 2 (2 * a + 1) (by omega)
 

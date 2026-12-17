@@ -27,11 +27,6 @@ theorem localSetting_of_witness {p : ℕ} {P : Sylow p G} {M T : Subgroup G} (hS
   u2 := fun X hX1 hX2 h2 => hw.u2 _ ⟨X, hX1, hX2, rfl⟩ (by rwa [inf_comm])
 
 omit [Finite G] in
-theorem pElementSubgroup_le (p : ℕ) (M : Subgroup G) :
-    CFSG.RankThree.PartOne.pElementSubgroup p M ≤ M :=
-  (Subgroup.closure_le M).mpr fun _ hx => hx.1
-
-omit [Finite G] in
 theorem le_normalizer_pElementSubgroup (p : ℕ) (M : Subgroup G) :
     M ≤ normalizer ((CFSG.RankThree.PartOne.pElementSubgroup p M : Subgroup G) : Set G) := by
   intro m hm

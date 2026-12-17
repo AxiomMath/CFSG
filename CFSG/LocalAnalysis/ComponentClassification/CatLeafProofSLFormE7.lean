@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormUnifo
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormOrbit
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE7Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE7Twist
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -21,8 +22,8 @@ theorem e7Word2_1_fix_four : applyWordIdx e7Certificate e7Word2_1 4 = 4 := by
 theorem thetaMap_e7Word2_1_alpha5 :
     thetaMap (ToralSign.wordElt .E7 e7Word2_1) 1 (Pi.single (e7Node 4) 1) =
       Pi.single (e7Node 4) 1 := by
-  obtain ⟨hl4, hr4⟩ := root_fin e7Certificate_check (e7Node 4)
-  obtain ⟨-, he⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 hl4
+  obtain ⟨hl4, hr4⟩ := root_fin CertificateChecks.Batch113.e7Certificate_check (e7Node 4)
+  obtain ⟨-, he⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 hl4
   rw [thetaMap_one_apply, ← hr4, ← he]
   change e7Certificate.root (applyWordIdx e7Certificate e7Word2_1 4) = _
   rw [e7Word2_1_fix_four]
@@ -104,7 +105,7 @@ theorem oddExcInnerDiagSLForm_E7
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hf hK hαg hα2
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic

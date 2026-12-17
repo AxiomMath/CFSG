@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143LE
 public import CFSG.Quasithin.EmptyFaithful.S143NA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_decomp_of_mem_centralizer
   have hγN : γ ∈ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) :=
     Subgroup.centralizer_le_normalizer _ hγ
   rw [hNA] at hγN
-  obtain ⟨k, hk, δ, hδ, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hDKN).1 hγN
+  obtain ⟨k, hk, δ, hδ, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDKN).1 hγN
   have hc1 : cmat z a r r1 (k * δ) = I4 :=
     (hB.cmat_eq_one_iff_mem_centralizer (Subgroup.mul_mem _ (hKN hk) (hDN hδ))).mpr hγ
   have hδ1 : cmat z a r r1 δ = I4 := by
@@ -154,10 +156,10 @@ theorem mem_kdOf_iff {p : Fin 6}
       rw [hq]
       show psiA cm z a r r1 (k * δ * k⁻¹ * δ⁻¹) = 1
       rw [h1, psiA_one hB]
-    exact (rawD_unit_eq_zero_iff p _ hs1).mp ((dW_eq_one_iff _ _).mp h2)
+    exact (CertificateChecks.Batch17007.rawD_unit_eq_zero_iff_0 p _ hs1).mp ((dW_eq_one_iff _ _).mp h2)
   · intro hfix
     have h2 : dW (CFSG.Quasithin.S143.A6Model.unitVec p) (hM.q ⟨k, hk⟩ : Equiv.Perm (Fin 6)) = 1 :=
-      (dW_eq_one_iff _ _).mpr ((rawD_unit_eq_zero_iff p _ hs1).mpr hfix)
+      (dW_eq_one_iff _ _).mpr ((CertificateChecks.Batch17007.rawD_unit_eq_zero_iff_0 p _ hs1).mpr hfix)
     have h3 : psiA cm z a r r1 (k * δ * k⁻¹ * δ⁻¹) = psiA cm z a r r1 1 := by
       rw [psiA_one hB]
       exact hq.symm.trans h2
@@ -194,7 +196,7 @@ theorem exists_conj_zdelta
     rw [h3] at hz1
     have hne : p ≠ s p := fun h => hp h.symm
     rw [hs] at hz1 ⊢
-    rcases swap_comm_cases p (s p) σ₀ (psi cm ⟨false, false, false, true⟩) ⟨hne, hσ₀s, hσ₀p⟩ with
+    rcases CertificateChecks.Batch17007.swap_comm_cases_4 p (s p) σ₀ (psi cm ⟨false, false, false, true⟩) ⟨hne, hσ₀s, hσ₀p⟩ with
       h | h
     · exact absurd h hz1
     · exact h

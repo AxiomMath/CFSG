@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,10 +92,10 @@ theorem le_pCoreOf_sup_of_commutator_le {P J R : Subgroup G} (hP2 : IsPGroup 2 P
   have hPC : P ≤ Subgroup.normalizer (C : Set G) :=
     le_normalizer_centralizerSection hPJ (hPJ.trans hNO)
   have hPW : P ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_sup (Late.le_normalizer_inf Subgroup.le_normalizer hPC) (hPJ.trans hNO)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hPC) (hPJ.trans hNO)
   have hJW : J ≤ Subgroup.normalizer (W : Set G) := by
     intro j hj
-    refine Sec13.Item138Proof.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨v, hv, rfl⟩
@@ -104,7 +106,7 @@ theorem le_pCoreOf_sup_of_commutator_le {P J R : Subgroup G} (hP2 : IsPGroup 2 P
         group
       rw [he]
       exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hv)
-    · rw [Late.map_conj_eq_of_mem_normalizer (hJO hj)]
+    · rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hJO hj)]
       exact le_sup_right
   exact hRV.trans (le_sup_left.trans
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWH (sup_le hPW hJW) hW2))

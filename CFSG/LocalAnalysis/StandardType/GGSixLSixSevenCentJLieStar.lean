@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenCentJLieKnown
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -46,9 +50,9 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_data' (hctx : GGSixCtxV2 p B Bs x L D J
   have hQG₀ : Q ≤ G₀ := hQN₀.trans inf_le_left
   have hQN : Q ≤ N := hQN₀.trans inf_le_right
   have hPN : P ≤ N := Subgroup.map_subtype_le _
-  have hP2 : IsPGroup 2 P := ggPCoreOf_two_isPGroup N
-  have hQ2 : IsPGroup 2 Q := ggPCoreOf_two_isPGroup N₀
-  have hNP : N ≤ Subgroup.normalizer (P : Set G) := fun g hg => mem_normalizer_pCoreOf hg
+  have hP2 : IsPGroup 2 P := Quasithin.H13.I1277.pcore_isPGroup N
+  have hQ2 : IsPGroup 2 Q := Quasithin.H13.I1277.pcore_isPGroup N₀
+  have hNP : N ≤ Subgroup.normalizer (P : Set G) := fun g hg => ggMem_normalizer_pCoreOf hg
   have hchar : N ⊓ Subgroup.centralizer (P : Set G) ≤ P := hctx.charTwo N ⟨R, hR1, hR2, rfl⟩
   have hCJN : Subgroup.centralizer (J : Set G) ≤ N :=
     (Subgroup.centralizer_le hRJ).trans (Subgroup.centralizer_le_normalizer _)
@@ -60,26 +64,26 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_data' (hctx : GGSixCtxV2 p B Bs x L D J
     · intro s hs
       show s ∈ Subgroup.normalizer ((G₀ : Subgroup G) : Set G)
       rw [← hgen]
-      exact ggMem_normalizer_sup ((inf_le_left : S ⊓ _ ≤ S).trans inf_le_right hs) (hCJ₀ hs.2)
+      exact mem_normalizer_sup_of_mem ((inf_le_left : S ⊓ _ ≤ S).trans inf_le_right hs) (hCJ₀ hs.2)
   have hPN₀ : P ⊓ N₀ ≤ Q := ggPR_inf_le_ggQR p B x L D J R
   have hSN₀ : ⁅S, N₀⁆ ≤ Q := by
     refine Subgroup.commutator_le.mpr fun s hs m hm => ?_
     have hsP : s ∈ P := hs.1
     have hsM : s ∈ ggM p B x L D J := hSM hs
-    refine hPN₀ ⟨ggCommutatorElement_mem_left hsP (hNP hm.2), ?_, ?_⟩
+    refine hPN₀ ⟨comm_mem_of_normalizer hsP (hNP hm.2), ?_, ?_⟩
     · exact ggCommutatorElement_mem_right hm.1 hsM
     · exact N.mul_mem (N.mul_mem (N.mul_mem (hPN hsP) hm.2) (N.inv_mem (hPN hsP)))
         (N.inv_mem hm.2)
   have hSQ : S ≤ Q := by
     refine ggLe_of_le_sup_of_odd (hP2.to_le inf_le_left) hQ2 inf_le_right ?_ hodd (hSQC hSM hSN₀)
-    exact hQG₀.trans fun g hg => mem_normalizer_centralizer (Subgroup.le_normalizer hg)
-  have hPQ : P ≤ Q := ggLe_of_inf_normalizer_le hP2 hQ2 (hQN.trans hNP) hSQ
+    exact hQG₀.trans fun g hg => mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hg)
+  have hPQ : P ≤ Q := le_of_inf_normalizer_le hP2 hQ2 (hQN.trans hNP) hSQ
   have hCJP : Subgroup.centralizer (J : Set G) ≤ Subgroup.normalizer (P : Set G) := hCJN.trans hNP
   by_cases hPQe : P = Q
   · intro g hg
     show g ∈ Subgroup.normalizer ((G₀ : Subgroup G) : Set G)
     rw [← hgen]
-    exact ggMem_normalizer_sup (hPQe ▸ hCJP hg) (hCJ₀ hg)
+    exact mem_normalizer_sup_of_mem (hPQe ▸ hCJP hg) (hCJ₀ hg)
   · by_cases hQcent : Q ≤ Subgroup.centralizer (P : Set G)
     · exact absurd (le_antisymm hPQ (le_inf hQN hQcent |>.trans hchar)) hPQe
     · have hZ : ggCenterOf Q ≤ P := by
@@ -121,7 +125,7 @@ theorem ggSixHcase_of_itemFour' {R : Subgroup G} (hRJ : R ≤ J)
           g * h⁻¹ ∈ Subgroup.centralizer ((J ⊔ ggPR R : Subgroup G) : Set G) := by
   intro hZ hPQ hne hQc
   have hNP : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (ggPR R : Set G) :=
-    fun g hg => mem_normalizer_pCoreOf hg
+    fun g hg => ggMem_normalizer_pCoreOf hg
   have hCJN : Subgroup.centralizer (J : Set G) ≤ Subgroup.normalizer (R : Set G) :=
     (Subgroup.centralizer_le hRJ).trans (Subgroup.centralizer_le_normalizer _)
   exact Or.inr fun g hg => h4 (ggPR R) hZ hPQ hne hQc (inf_le_right.trans hNP) g hg (hNP (hCJN hg))
@@ -148,7 +152,7 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_knownStarAt {ψ : (ggU t n f).K →* G}
   have hBBs : B ≤ Bs := hctx.bstar.1
   have hL : IsComponentOf L (Subgroup.centralizer ({x} : Set G)) := hctx.sstar.2.2.2.1
   have hLc : IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {x}) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL
+    IsComponentOf.of_le_of_le hL
       (le_inf le_sup_left hL.1) inf_le_right
   have hmkL : LargeEvenMarking ↥L (fun lab _ _ _ _ _ => LargeEvenSplit p lab) :=
     largeEvenMarking_mono (fun _ _ _ _ _ _ h => h.1) hctx.stdType.1

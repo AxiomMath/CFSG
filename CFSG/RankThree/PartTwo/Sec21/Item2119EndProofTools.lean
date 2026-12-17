@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2Proof2120
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -63,7 +65,7 @@ theorem false_of_isIrreducibleOn {A : Subgroup G} {d : G} (hirr : IsIrreducibleO
   set B : Subgroup A := Subgroup.zpowers ⟨d, hdA⟩ with hB
   have hBW : ∀ φ ∈ wStar A, B.map φ.toMonoidHom = B := by
     rintro _ ⟨w, rfl⟩
-    rw [hB, Item2113Proof.map_eq_iff_mem_normalizer, Item2113Proof.map_subtype_zpowers]
+    rw [hB, Item2113Proof.map_eq_iff_mem_normalizer, map_zpowers_subtype]
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
@@ -86,47 +88,6 @@ section Matrices
 
 variable {K : Type} [Field K]
 
-theorem eq_diagonal_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
-    {N : Matrix (Fin 3) (Fin 3) K}
-    (hN : N * ((Sec4.diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      ((Sec4.diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * N) :
-    N = diagonal fun i => N i i := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    norm_num at hτ
-  have hdiag : ((Sec4.diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      diagonal ![τ, τ ^ 2, 1] := by
-    rw [Sec4.coe_diagTau]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [diagonal]
-  rw [hdiag] at hN
-  have h01 : τ ≠ τ ^ 2 := by
-    intro h
-    apply hτ1
-    have h' : τ * (τ - 1) = 0 := by linear_combination -h
-    exact sub_eq_zero.mp ((mul_eq_zero.mp h').resolve_left hτ0)
-  have h12 : τ ^ 2 ≠ 1 := fun h2 => hτ1 (by linear_combination hτ - τ * h2)
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp
-  · rw [diagonal_apply_ne _ hij]
-    fin_cases i <;> fin_cases j
-    · exact absurd rfl hij
-    · exact Sec4.entry_eq_zero_of_commute_diagonal hN (by simpa using h01)
-    · exact Sec4.entry_eq_zero_of_commute_diagonal hN (by simpa using hτ1)
-    · exact Sec4.entry_eq_zero_of_commute_diagonal hN (by simpa using h01.symm)
-    · exact absurd rfl hij
-    · exact Sec4.entry_eq_zero_of_commute_diagonal hN (by simpa using h12)
-    · exact Sec4.entry_eq_zero_of_commute_diagonal hN (by simpa using hτ1.symm)
-    · exact Sec4.entry_eq_zero_of_commute_diagonal hN (by simpa using h12.symm)
-    · exact absurd rfl hij
-
-theorem eq_one_of_scalar_eq_one {u : Kˣ} (h : GeneralLinearGroup.scalar (Fin 3) u = 1) : u = 1 := by
-  have h00 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp only [Item21Late2Proof.scalar_apply_self', Units.val_one, Matrix.one_apply_eq] at h00
-  exact Units.ext (by rw [h00, Units.val_one])
-
 theorem mk_eq_one_of_commute_diagTau (h2 : (2 : K) = 0) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     {Y s g : GL (Fin 3) K} (hY : g⁻¹ * Y * g = Sec4.diagTau hτ)
     (hc : ProjGenLinGroup.mk s * ProjGenLinGroup.mk Y =
@@ -135,7 +96,7 @@ theorem mk_eq_one_of_commute_diagTau (h2 : (2 : K) = 0) {τ : K} (hτ : τ ^ 3 =
   set D : GL (Fin 3) K := Sec4.diagTau hτ with hDdef
   set N : GL (Fin 3) K := g⁻¹ * s * g with hNdef
   have hsc : ∀ (X : GL (Fin 3) K) (v : Kˣ), X * GeneralLinearGroup.scalar (Fin 3) v =
-      GeneralLinearGroup.scalar (Fin 3) v * X := fun X v => (SL3Lines.scalar_mul_comm v X).symm
+      GeneralLinearGroup.scalar (Fin 3) v * X := fun X v => (km4_scalar_comm v X).symm
   have h1 : ProjGenLinGroup.mk (s * Y * s⁻¹) = ProjGenLinGroup.mk Y := by
     rw [map_mul, map_mul, map_inv, hc, mul_inv_cancel_right]
   obtain ⟨u, hu⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp h1
@@ -208,11 +169,11 @@ theorem mk_eq_one_of_commute_diagTau (h2 : (2 : K) = 0) {τ : K} (hτ : τ ^ 3 =
     rw [← Units.val_mul, ← Units.val_mul, hcomm]
   set n : Fin 3 → K := fun i => (N : Matrix (Fin 3) (Fin 3) K) i i with hn
   have hNdiag : (N : Matrix (Fin 3) (Fin 3) K) = diagonal n :=
-    eq_diagonal_of_commute_diagTau hτ hτ1 hcommM
+    Sec12.Item125DiagSU.eq_diagonal_of_commute_diagTau hτ hτ1 hcommM
   have hsq : ∀ i, n i ^ 2 = μ := by
     intro i
     have e1 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) i i) hN2
-    simp only [pow_two, Units.val_mul, Item21Late2Proof.scalar_apply_self'] at e1
+    simp only [pow_two, Units.val_mul, scalar_apply_self] at e1
     rw [hNdiag, diagonal_mul_diagonal, diagonal_apply_eq] at e1
     rw [pow_two]
     exact e1

@@ -39,7 +39,7 @@ theorem not_T₂_le_centralizer (h : Ctx71 G z S U u) (hB : AlternatingBalanceDa
       (h.sq_eq_one_of_mem_U (U.mul_mem h.z_mem h.u_mem))
   set D := pPrimeCoreOf 2 (Cen z) ⊓ Cen u with hDdef
   have hDu : D ≤ Cen u := inf_le_right
-  have hDodd : Odd (Nat.card D) := odd_card_of_le inf_le_left (odd_card_pPrimeCoreOf' _)
+  have hDodd : Odd (Nat.card D) := odd_card_of_le inf_le_left (L52Two.odd_card_O _)
   have hDbar : barIn (Cen u) D ≤ X := by
     refine le_trans ?_ (hB2' _ _ _ hfr X hX3 hXS zb hzbU hzbc)
     refine le_pPrimeCoreOf_of_odd ?_ ?_ ?_
@@ -51,7 +51,7 @@ theorem not_T₂_le_centralizer (h : Ctx71 G z S U u) (hB : AlternatingBalanceDa
       congr 1
       apply Subtype.ext
       exact mem_centralizer_singleton_iff.mp
-        (pPrimeCoreOf_le' _ (Subgroup.mem_subgroupOf.mp hw).1)
+        (L128.pPrimeCoreOf_le _ (Subgroup.mem_subgroupOf.mp hw).1)
     · have hd : (D ⊓ pPrimeCoreOf 2 (Cen u)).relIndex D ∣ Nat.card D := relIndex_dvd_card _ _
       rw [IVK812.relIndex_eq_card_barIn hDu] at hd
       exact Odd.of_dvd_nat hDodd hd
@@ -63,7 +63,7 @@ theorem not_T₂_le_centralizer (h : Ctx71 G z S U u) (hB : AlternatingBalanceDa
       refine h1.trans (IVK812.barIn_le_normalizer ?_)
       intro y hy
       exact inf_normalizer_le_normalizer_inf
-        ⟨le_normalizer_pPrimeCoreOf' _ hy.2, le_normalizer hy.1⟩
+        ⟨Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _ hy.2, le_normalizer hy.1⟩
   set Q₀ := P₁ ⊓ Cen u with hQ₀
   have hQ₀u : Q₀ ≤ Cen u := inf_le_right
   have hQne : barIn (Cen u) Q₀ ≠ ⊥ := fun hb =>

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P43fTerm
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Sylow
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fFrame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,15 +62,12 @@ theorem psi_one : psi 1 = 1 := by
   rw [mul_one] at this
   exact (mul_eq_left.1 this.symm)
 
-omit F in
-theorem x_mem_C : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
-
-theorem psi_x : psi x = 1 := (F.psi_ker x x_mem_C).2 F.x_mem_CxK
+theorem psi_x : psi x = 1 := (F.psi_ker x t_mem_C).2 F.x_mem_CxK
 
 theorem psi_K_odd [Finite G] : ∀ k ∈ K, psi k = 1 → Odd (orderOf k) := by
   intro k hk h
   have hmem := (F.psi_K_ker k hk).1 h
-  exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hmem)
+  exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hmem)
 
 theorem psi_tt {u w : G} (hu : u ∈ T ⊓ K) (hw : w ∈ T ⊓ K) :
     psi (tt a u w) = psi u * psi (a⁻¹ * w * a) :=
@@ -86,19 +84,19 @@ theorem psi_P_ne_one [Finite G] {u : G} (hu : u ∈ T ⊓ K) (hu1 : u ≠ 1) : p
   exact hu1 this
 
 theorem supp_psi_P [Finite G] {u : G} (hu : u ∈ T ⊓ K) (hu2 : u * u = 1) (hu1 : u ≠ 1) :
-    (psi u).support.card = 4 := by
+    (psi u).supportFinset.card = 4 := by
   obtain ⟨i, hi⟩ := F.psi_P u hu
   exact card_support_eq_four_of_even (F.psi_P_sq hu hu2) (F.psi_P_ne_one hu hu1)
-    (by rw [hi]; exact sign_a7P i)
+    (by rw [hi]; exact CFSG.LieType.SteinbergBR.SmallAlt.a7P_sign i)
 
 theorem swap_rule [Finite G] :
     ∃ g : G, ∀ u ∈ T ⊓ K, ∀ w ∈ T ⊓ K, g * tt a u w * g⁻¹ = tt a w u := by
   have ha2 : a * a ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ F.core.a_sq_mem
   obtain ⟨p₀, hp₀, q₀, hq₀, hpq⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ha2
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ha2
   refine ⟨q₀⁻¹ * a, fun u hu w hw => ?_⟩
   have h1 : a * u * a⁻¹ ∈ conjugate (T ⊓ K) a := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have : a * (a * u * a⁻¹) * a⁻¹ = (a * a) * u * (a * a)⁻¹ := by group
     rw [this]
     exact F.core.P_norm _ F.core.a_sq_mem u hu
@@ -125,8 +123,8 @@ theorem swap_rule [Finite G] :
 
 theorem k_rule' [Finite G] {u u' w : G} (hu : u ∈ T ⊓ K) (hu' : u' ∈ T ⊓ K) (hw : w ∈ T ⊓ K)
     (hu2 : u * u = 1) (hu'2 : u' * u' = 1) (hw2 : w * w = 1)
-    (hsupp : (psi u * psi (a⁻¹ * w * a)).support.card =
-      (psi u' * psi (a⁻¹ * w * a)).support.card) :
+    (hsupp : (psi u * psi (a⁻¹ * w * a)).supportFinset.card =
+      (psi u' * psi (a⁻¹ * w * a)).supportFinset.card) :
     IsConj (tt a u w) (tt a u' w) := by
   obtain ⟨k, -, hk⟩ := k_rule F.K_le F.K_norm psi F.psi_mul F.psi_K_odd F.psi_surj
     (F.tt_mem_C hu hw) (F.tt_mem_C hu' hw) (F.tt_sq hu hw hu2 hw2) (F.tt_sq hu' hw hu'2 hw2)
@@ -214,7 +212,7 @@ theorem S_centralizes_v [Finite G] : ∀ s ∈ S, s * (z * x) * s⁻¹ = z * x :
     intro t ht
     have ht' : t ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ ht
     obtain ⟨p, hp, q, hq, rfl⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
     have h1 : p * z = z * p := F.z_central p hp
     have h2 : q * z = z * q := (F.core.comm_P_conj z F.z_mem q hq).symm
     calc p * q * z = p * (q * z) := by group
@@ -267,7 +265,7 @@ theorem not_isConj_v_of_Q [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T
   have hWu : W ≤ centralizer ({u} : Set G) := by
     intro w hw
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hs1 : g * w * g⁻¹ ∈ S := mem_conjugate_iff'.1 hw
+    have hs1 : g * w * g⁻¹ ∈ S := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw
     have h1 := F.S_centralizes_v _ hs1
     have hgu : g * u * g⁻¹ = z * x := hg
     have h2 : (g * w * g⁻¹) * (z * x) = (z * x) * (g * w * g⁻¹) := by
@@ -280,7 +278,7 @@ theorem not_isConj_v_of_Q [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T
         _ = (g * u * g⁻¹) * (g * w * g⁻¹) := h2
         _ = g * (u * w) * g⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel h3)
-  have hcard : Nat.card ↥W = Nat.card ↥S := card_conjugate' S g
+  have hcard : Nat.card ↥W = Nat.card ↥S := Stage1.Thm3.Sec8.conjugate_card S g
   have hbd := card_le_of_le_centralizer_Q hG hs e7 hP2 hu hord
     (fun q hq => (forall_of_isElementaryAbelian F.Q_el).1 u hu q hq) hWp hWu
   have := F.card_S_ge
@@ -307,7 +305,7 @@ theorem Q_le_conj [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
   by_contra hqP
   have hqT' : q ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ hq.1
   obtain ⟨u, hu, w, hw, hqe⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj hqT'
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj hqT'
   have hwT : w ∈ T := F.core.conj_le F.core.P_le hw
   have hwC : w ∈ centralizer ({x} : Set G) := F.T_le_C hwT
   have hpq : psi u * psi w = 1 := by
@@ -367,7 +365,7 @@ theorem Q_le_conj [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
         exact hq
       rw [F.core.PQ_disj, Subgroup.mem_bot] at hzQ
       exact hzQ
-    have hw₀ : a * w * a⁻¹ ∈ T ⊓ K := mem_conjugate_iff'.1 hw
+    have hw₀ : a * w * a⁻¹ ∈ T ⊓ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw
     have hw₀2 : (a * w * a⁻¹) * (a * w * a⁻¹) = 1 := by
       calc (a * w * a⁻¹) * (a * w * a⁻¹) = a * (w * w) * a⁻¹ := by group
         _ = 1 := by rw [hw2]; group

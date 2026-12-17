@@ -4,6 +4,13 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionQD32
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionGeometry
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionCD
 public import CFSG.RankThree.PartOne.S9.StatementsSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,9 +50,9 @@ theorem exclusion_core (hRTST : ResidualTwoSubgroupTransfer)
   have hBR : B ≤ centralizer (R : Set G) := inf_le_right
   have hRH : R ≤ H := hRθ.trans (Subgroup.map_subtype_le _)
   set Oq : Subgroup G := inSubgroup (pCore q) H with hOq
-  have hOqq : IsPGroup q Oq := isPGroup_inSubgroup_pCore q H
-  have hHOq : H ≤ normalizer (Oq : Set G) := le_normalizer_inSubgroup_pCore q H
-  have hDOq : D ≤ Oq := by rw [hD]; exact omegaOne_le q Oq
+  have hOqq : IsPGroup q Oq := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore q H
+  have hHOq : H ≤ normalizer (Oq : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore q H
+  have hDOq : D ≤ Oq := by rw [hD]; exact LocalAnalysis.UniquenessCase.PartOne.Section8.omegaOne_le_self q Oq
   have hDq : IsPGroup q D := hOqq.to_le hDOq
   have hDH : D ≤ H := hDOq.trans (Subgroup.map_subtype_le _)
   have hHD : H ≤ normalizer (D : Set G) := by
@@ -67,7 +74,7 @@ theorem exclusion_core (hRTST : ResidualTwoSubgroupTransfer)
     hBDn hBR hRD hfrat hQD hDq hzR hz1 hzc hrR hr2 hrc
   set M : Subgroup G := normalizer (Y : Set G) with hM
   have hMtop : M ≠ ⊤ := normalizer_ne_top_of_simple hnonab hq hYc
-  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_simple hnonab
+  have hZ : Subgroup.center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have hA3 : Nat.card A = 5 ^ 3 := by rw [hAcard]; norm_num
   have hB2 : Nat.card (A ⊓ centralizer (R : Set G) : Subgroup G) = 5 ^ 2 := by
     rw [hBcard]; norm_num
@@ -75,7 +82,7 @@ theorem exclusion_core (hRTST : ResidualTwoSubgroupTransfer)
     hB2 hcR
   have hzθ : z ∈ inSubgroup (aschbacherSolvableCore 5) M := hRM M hBY hMtop ⟨hzR, hzY⟩
   have hMθ : M ≤ normalizer ((inSubgroup (aschbacherSolvableCore 5) M : Subgroup G) : Set G) :=
-    le_normalizer_map_subtype M (aschbacherSolvableCore 5 M)
+    le_normalizer_map_subtype' M (aschbacherSolvableCore 5 M)
   set P : Subgroup G := D ⊓ centralizer (Y : Set G) with hPdef
   set F : Subgroup G := D ⊓ centralizer ({r} : Set G) with hFdef
   set E : Subgroup G := F ⊓ centralizer (Y : Set G) with hEdef
@@ -90,14 +97,14 @@ theorem exclusion_core (hRTST : ResidualTwoSubgroupTransfer)
   have hED : E ≤ D := hEP.trans inf_le_left
   have hEq : IsPGroup q E := hDq.to_le hED
   have hEθ : E ≤ inSubgroup (aschbacherSolvableCore 5) M := hEP.trans hPθ
-  have hK2 : IsPGroup 2 K := isPGroup_inSubgroup_pCore 2 _
+  have hK2 : IsPGroup 2 K := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hV2 : IsPGroup 2 V := hK2.to_le inf_le_left
   have hCr : centralizer ({r} : Set G) ≤ normalizer (K : Set G) :=
-    le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
   have hECr : E ≤ centralizer ({r} : Set G) := (inf_le_left.trans inf_le_right)
   have hEV : E ≤ normalizer (V : Set G) := fun e he =>
-    mem_normalizer_inf (hCr (hECr he))
-      (mem_normalizer_centralizer (centralizer_le_normalizer _ he.2))
+    mem_normalizer_inf_of_mem (hCr (hECr he))
+      (mem_normalizer_centralizer_of_mem (centralizer_le_normalizer _ he.2))
   set U : Subgroup G := ⁅V, E⁆ with hUdef
   have hUV : U ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hEV
   have hU2 : IsPGroup 2 U := hV2.to_le hUV
@@ -118,11 +125,11 @@ theorem exclusion_core (hRTST : ResidualTwoSubgroupTransfer)
   have hcr : c ∈ centralizer ({r} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hcR r hrR).symm
   have hcV : c ∈ normalizer (V : Set G) :=
-    mem_normalizer_inf (hCr hcr) (mem_normalizer_centralizer (hBY hcB))
+    mem_normalizer_inf_of_mem (hCr hcr) (mem_normalizer_centralizer_of_mem (hBY hcB))
   have hcE : c ∈ centralizer (E : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun e he => (hcDcomm e (hED he)).symm
   have hcU : c ∈ normalizer (U : Set G) :=
-    mem_normalizer_commutator hcV (centralizer_le_normalizer _ hcE)
+    mem_normalizer_commutator' hcV (centralizer_le_normalizer _ hcE)
   have hUne : U ≠ ⊥ := hnt
   have hKD : K ⊓ D = ⊥ := inf_eq_bot_of_isPGroup Nat.prime_two hq (Ne.symm hq2) hK2 hDq
   have hz5 : IsPGroup 5 (zpowers c) :=

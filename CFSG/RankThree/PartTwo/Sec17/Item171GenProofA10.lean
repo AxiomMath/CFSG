@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -186,7 +189,7 @@ theorem le_iSup_sup_pCoreOf_of_a10 (h : Sec17Std G A c L Y₀)
         le_iSup_of_le w (le_iSup_of_le hw le_rfl)) _
   have hLT : L ⊔ V ≤ T := by
     have := hLwT 1 (one_mem W)
-    rwa [Late.map_conj_one] at this
+    rwa [LieType.Steinberg.map_conj_one] at this
   obtain ⟨hT3, hTw⟩ := hT
   obtain ⟨F, hF, hFne⟩ :=
     Set.exists_ne_of_one_lt_ncard (by rw [hT3]; norm_num) (Subgroup.zpowers c)
@@ -217,7 +220,7 @@ theorem le_iSup_sup_pCoreOf_of_a10 (h : Sec17Std G A c L Y₀)
   have hkerθ : f.ker ≤ aschbacherSolvableCore 3 ↥L := by
     have := hker2.isNilpotent
     exact (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.2.1
-      f.ker inferInstance inferInstance (Proof171.not_three_dvd_of_isPGroup_two hker2)
+      f.ker inferInstance inferInstance (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hker2)
   have hcardL : 2520 ≤ Nat.card (imgTen Y₀ φ L) := by
     rw [himgL]
     have h1 := Subgroup.card_ker_mul_card_range f
@@ -333,7 +336,7 @@ theorem le_iSup_sup_pCoreOf_of_a10 (h : Sec17Std G A c L Y₀)
   have haxis : ∀ x : Perm (Fin 10), x ∈ eTwentySeven → x.IsThreeCycle → ∃ e : Fin 6,
       x = axisElt e := by
     rintro _ ⟨i, j, k, rfl⟩ hx
-    exact axisElt_of_support_card i j k hx.card_support
+    exact axisElt_of_support_card i j k hx.card_supportFinset
   obtain ⟨ea, hea⟩ := haxis _ (hψmem c hcA) (by
     rw [Equiv.Perm.IsThreeCycle, cycleType_conj]
     exact hψc3)
@@ -396,10 +399,10 @@ theorem le_iSup_sup_pCoreOf_of_a10 (h : Sec17Std G A c L Y₀)
     rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
     have hn : ψA a ∈ Subgroup.normalizer (imgTen Y₀ φ Q : Set (Perm (Fin 10))) :=
       actTen_mem_normalizer_imgTen Y₀ φ (hAM a.2) (hAQ a.2)
-    refine Proof171Steps.mem_normalizer_of_map_conj_eq'' ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [hR, Late.map_conj_map_conj, show (MulAut.conj g).toMonoidHom (ψA a) * g =
         g * ψA a from by simp [MulAut.conj_apply], ← Late.map_conj_map_conj,
-      Proof171Steps.map_conj_eq_of_mem_normalizer' hn]
+      map_conj_eq_of_mem_normalizer' hn]
   have hRK : ∃ K : Subgroup (Perm (Fin 10)), (K = kOne ∨ K = kTwo ∨ K = kThree) ∧ R ≤ K := by
     rcases le_kOne_or_le_kTwo_or_le_kThree hR3 hER with h1 | h1 | h1
     · exact ⟨kOne, Or.inl rfl, h1⟩

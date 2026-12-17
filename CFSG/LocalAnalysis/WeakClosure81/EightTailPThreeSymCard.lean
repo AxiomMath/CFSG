@@ -18,7 +18,7 @@ theorem card_eq_two_of_sevenElevenAlt {X : Type} [Group X] [Finite X] {S : Subgr
     (hodd : Odd (Nat.card (Subgroup.center X))) (h : IsSymGp (X ⧸ fusionOddCore X) m)
     (halt : SevenElevenAlt X S) : Nat.card S = 2 := by
   have hZO : Subgroup.center X ≤ fusionOddCore X :=
-    CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+    EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
   rcases halt with ⟨⟨n', h1⟩, -⟩ | h2 | ⟨-, h3⟩ | ⟨hS2, -⟩ | ⟨hS2, -⟩ | ⟨hS2, -⟩
   · rcases h1 with ⟨m', hsp, hroot⟩ | ⟨m', hpsu, huroot⟩ | ⟨hsz, -⟩
     ·

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Geck
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -144,7 +145,7 @@ private theorem kd147_e9_of_commuting {K G : Type} [Field K] [Group G] [Finite G
     rintro h hh
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact (hxy.zpow_zpow j k).eq
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hint, hcx, hcy, Subgroup.card_bot] at hcard
   have hPeq : Subgroup.closure ({ι₁ (kd147M K), ι₂ (kd147M K)} : Set G) =
       Subgroup.zpowers (ι₁ (kd147M K)) ⊔ Subgroup.zpowers (ι₂ (kd147M K)) := by
@@ -179,17 +180,6 @@ private theorem kd147_e9_of_commuting {K G : Type} [Field K] [Group G] [Finite G
 
 private def kd147α : Fin 2 → Fin CFSG.Blueprint.Chevalley.Tag.G2.rank → ℤ := ![![1, 0], ![1, 2]]
 
-private theorem kd147_g2_of_catalog {T : Type} [Group T] (h : catalogIs T (onLie isG2Big)) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid),
-      2 < q.card ∧ ¬ 3 ∣ q.card ∧
-        Nonempty (T ≃* TauCeti.ValidLieTypeIndex.Group ⟨.G2 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex h
-  cases d with
-  | G2 q =>
-    obtain ⟨h1, h2⟩ := hP
-    exact ⟨q, hv, h1, h2, ⟨e⟩⟩
-  | _ => exact hP.elim
-
 theorem kd147_clause_b {S : Type} [Group S] [Finite S] {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.G2 q).Valid)
     (eS : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.G2 q, hv⟩) :
@@ -219,7 +209,7 @@ theorem kd147_of_clause_c
     (hc : ∀ (S : Type) [Group S] [Finite S], catalogIs S (onLie isG2Big) → ∀ z : S,
       orderOf z = 3 → GLAPLayer 3 (Subgroup.centralizer ({z} : Set S)) ≠ ⊥) : KD147 := by
   intro S _ _ hS
-  obtain ⟨q, hv, -, hq3, ⟨eS⟩⟩ := kd147_g2_of_catalog hS
+  obtain ⟨q, hv, -, hq3, ⟨eS⟩⟩ := kd91_g2_of_catalog hS
   exact ⟨kd147_clause_a hv hq3 eS, kd147_clause_b hv eS, hc S hS⟩
 
 end CFSG.LocalAnalysis.GLTheoremA

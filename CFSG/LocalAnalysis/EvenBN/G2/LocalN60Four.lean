@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalN60
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Sporadic.Schreier.LySylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -15,21 +20,6 @@ namespace LocalN60FourAux
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem exists_isSylowOf_ge {A B : Subgroup G} (hAB : A ≤ B) (hA : IsPGroup 2 A) :
-    ∃ V : Subgroup G, IsSylowOf 2 V B ∧ A ≤ V := by
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (hA.comap_subtype (K := B))
-  refine ⟨(Q : Subgroup B).map B.subtype, ⟨Q, rfl⟩, fun a ha => ?_⟩
-  exact ⟨⟨a, hAB ha⟩, hQ (mem_subgroupOf.2 ha), rfl⟩
-
-theorem mul_self_of_isElementaryAbelian {E : Subgroup G} (hE : CFSG.IsElementaryAbelian 2 E)
-    {e : G} (he : e ∈ E) : e * e = 1 := by
-  have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) e he
-  rwa [sq] at this
-
-theorem mul_comm_of_isElementaryAbelian {E : Subgroup G} (hE : CFSG.IsElementaryAbelian 2 E)
-    {e e' : G} (he : e ∈ E) (he' : e' ∈ E) : e * e' = e' * e :=
-  congrArg Subtype.val (mul_comm' (⟨e, he⟩ : E) ⟨e', he'⟩)
 
 end Generic
 
@@ -59,7 +49,7 @@ theorem yamadaM₆_inf_yamadaL₂_le (hW : CFSG.Walter.WalterOrderForm) (h : Set
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     yamadaM₆ d t ⊓ yamadaL₂ d t ≤ yamadaM₂ d t := by
   have hD := hQ.doubling
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   have htM₂ : t ∈ normalizer (yamadaM₂ d t : Set G) :=
     h.yamadaL₂_le_normalizer_yamadaM₂ d hK hD htL₂
   intro x hx
@@ -95,8 +85,8 @@ theorem yamadaP_inf_centralizer_J₁_le_yamadaB (hW : CFSG.Walter.WalterOrderFor
   have hJ₃J : d.J₃ ≤ d.J := d.image_mono inf_le_left
   refine h.le_yamadaB_of_four d hK (hP2.to_le inf_le_left) inf_le_right (fun j hj => ?_)
     (fun x hx => ?_)
-  · exact Common.mem_normalizer_inf (hJP (hJ₃J hj))
-      (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.centralizer_le_normalizer _
+  · exact mem_normalizer_inf_of_mem (hJP (hJ₃J hj))
+      (mem_normalizer_centralizer_of_mem (Subgroup.centralizer_le_normalizer _
         (mem_centralizer_iff.2 fun j' hj' => d.J₁_comm_J₃ hj' hj)))
   · obtain ⟨⟨hxP, hxJ₁⟩, hxJ₃⟩ := hx
     have hxJ : x ∈ centralizer (d.J : Set G) := by
@@ -216,7 +206,7 @@ theorem yamada_5_60_3_sylow_four (hW : CFSG.Walter.WalterOrderForm) (h : Setup G
         rw [commutatorElement_def]
         exact mul_mem (mul_mem (mul_mem he he') (inv_mem he)) (inv_mem he')⟩
     rwa [hYE, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact ⟨V, E, hV, hAV, hVN, hEV, hYE, hYEV, isElementaryAbelian_of_forall hEc hEsq⟩
+  exact ⟨V, E, hV, hAV, hVN, hEV, hYE, hYEV, IsElementaryAbelian.two_of_forall_mul_self hEc hEsq⟩
 
 theorem yamada_5_60_3_complement_four (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) (hK4 : Nat.card K = 4) :
@@ -238,10 +228,10 @@ theorem yamada_5_60_3_complement_four (hW : CFSG.Walter.WalterOrderForm) (h : Se
     have heA : e ∈ yamadaP d t ⊓ centralizer (d.J₁ : Set G) := by
       have := mul_mem ha (inv_mem (hYA hy))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_right ⟨he, heA⟩) (mem_sup_left hy)
-  · exact isElementaryAbelian_of_forall
-      (fun x hx y hy => LocalN60FourAux.mul_comm_of_isElementaryAbelian hEel hx.1 hy.1)
-      (fun x hx => LocalN60FourAux.mul_self_of_isElementaryAbelian hEel hx.1)
+    exact mul_mem (Subgroup.mem_sup_right ⟨he, heA⟩) (Subgroup.mem_sup_left hy)
+  · exact IsElementaryAbelian.two_of_forall_mul_self
+      (fun x hx y hy => Sporadic.LySchreier.ea_comm hEel hx.1 hy.1)
+      (fun x hx => Sporadic.LySchreier.ea_sq hEel hx.1)
 
 end LocalFour
 

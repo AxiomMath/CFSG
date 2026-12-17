@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item166Res2ProofTheta
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.OddKernel.SimpleQuotient
 import CFSG.RankThree.PartTwo.Sec5.Bender.Core
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -44,20 +45,15 @@ theorem r116_inl_range_inf_centralizer {P : Type*} [Group P] (σ : MulAut P) :
     exact ⟨MonoidHom.mem_range.mpr ⟨w, rfl⟩,
       Subgroup.mem_centralizer_singleton_iff.mpr (r116_inl_mul_inr (σ := σ) (w := w) hw)⟩
 
-theorem r116_assembly_pRank_eq {G : Type*} [Group G] [Finite G] (p : ℕ) (K : Subgroup G) :
-    CFSG.Assembly.pRank p K = CFSG.pRank p ↥K :=
-  ((CFSG.SectionRank.pRank_eq_open_pRank_top p ↥K).trans
-    (CFSG.SectionRank.pRank_eq_pRank_top_subgroup K).symm).symm
-
 theorem r116_pRank_le {P : Type*} [Group P] [Finite P] (p : ℕ) (hp : 1 < p) (σ : MulAut P) :
     CFSG.Assembly.pRank p ((SemidirectProduct.inl : P →* P ⋊[MonoidHom.id (MulAut P)] MulAut P).range ⊓
       Subgroup.centralizer ({SemidirectProduct.inr σ} : Set (P ⋊[MonoidHom.id (MulAut P)] MulAut P))) ≤
     CFSG.Assembly.pRank p (MonoidHom.eqLocus σ.toMonoidHom (MonoidHom.id P)) := by
-  rw [r116_inl_range_inf_centralizer σ, r116_assembly_pRank_eq, r116_assembly_pRank_eq]
+  rw [r116_inl_range_inf_centralizer σ, LocalAnalysis.RankThreeUC.AGL81C.open_pRank_eq, LocalAnalysis.RankThreeUC.AGL81C.open_pRank_eq]
   let e := Subgroup.equivMapOfInjective (MonoidHom.eqLocus σ.toMonoidHom (MonoidHom.id P))
     (SemidirectProduct.inl : P →* P ⋊[MonoidHom.id (MulAut P)] MulAut P)
     SemidirectProduct.inl_injective
-  exact CFSG.RankThree.OddKernel.pRank_le_of_injective hp e.symm.toMonoidHom e.symm.injective
+  exact ComponentClassification.FooteLit.pRank_le_pRank_of_injective hp e.symm.toMonoidHom e.symm.injective
 
 theorem rank3II_3_6_pow_hom {N : Type*} [Group N] {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hq : q.Prime) (hq3 : 3 < q) {P : Type*} [Group P] [Finite P] (hP : IsPGroup p P)
@@ -141,10 +137,6 @@ theorem e1c_normalizer_le_inSubgroup {G : Type*} [Group G] [Finite G] (p : ℕ) 
   refine ⟨e1c_conj_mem_inSubgroup p hg, fun h => ?_⟩
   have := e1c_conj_mem_inSubgroup p (Subgroup.inv_mem _ hg) h
   simpa [mul_assoc] using this
-
-theorem e1c_phi_apply {G : Type*} [Group G] (P : Subgroup G)
-    (n : Subgroup.normalizer (P : Set G)) (h : P) :
-    ((P.normalizerMonoidHom n h : P) : G) = (n : G) * (h : G) * (n : G)⁻¹ := rfl
 
 theorem e1c_core_bot {G : Type*} [Group G] {θ : Subgroup G} {p : ℕ}
     (h : CFSG.inSubgroup (CFSG.pCore p) θ = ⊥) : CFSG.pCore p θ = ⊥ := by

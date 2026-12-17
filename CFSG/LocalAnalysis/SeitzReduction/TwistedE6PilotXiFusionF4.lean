@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassRepsCenter
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerTBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -23,7 +25,7 @@ theorem commutator_centralizer_frameT [Finite k] [CharP k 2] (hq : 4 ≤ Nat.car
         centralizer ({frameT k} : Set (adjointGroup .F4 k))⁆ =
       centralizer ({frameT k} : Set (adjointGroup .F4 k)) := by
   have h := F4Pilot.factF3Perfect hq F4Pilot.TwoCentral.t
-  rw [← (weylEltC_conj_frame (K := k)).1, centralizer_conj_eq_map, ← map_commutator] at h
+  rw [← (weylEltC_conj_frame (K := k)).1, Assembly.Dichotomy.centralizer_conj_eq, ← map_commutator] at h
   exact map_injective (fun a b hab => (MulAut.conj (weylEltC k weylWordT)).injective hab) h
 
 theorem mem_centralizer_frameT_of_mem_posUnipotent [CharP k 2] {u : ModGL .F4 k}
@@ -32,11 +34,6 @@ theorem mem_centralizer_frameT_of_mem_posUnipotent [CharP k 2] {u : ModGL .F4 k}
       centralizer ({frameT k} : Set (adjointGroup .F4 k)) := by
   rw [mem_centralizer_singleton_iff]
   exact Subtype.ext (f4x_central (Or.inr rfl) 1 hu)
-
-theorem rootDiagUnit_mem_adjointGroup_F4 (a : Fin Tag.F4.rank → kˣ) :
-    rootDiagUnit .F4 a ∈ adjointGroup .F4 k := by
-  obtain ⟨⟨M, hM, -⟩, hrest⟩ := G2_F4_root_character_diagonals_inner .F4 (Or.inr rfl) k
-  exact (hrest M hM a).2.2.1
 
 theorem eq_one_or_isConj_frameT_of_forall_commute [Finite k] [CharP k 2] (hq : 3 ≤ Nat.card k)
     {z : adjointGroup .F4 k}
@@ -52,7 +49,7 @@ theorem eq_one_or_isConj_frameT_of_forall_commute [Finite k] [CharP k 2] (hq : 3
     omega
   obtain ⟨B, hB⟩ := exists_ne (1 : kˣ)
   obtain ⟨a, har, has⟩ := exists_rootChar_eq (1 : kˣ) B
-  set h : adjointGroup .F4 k := ⟨rootDiagUnit .F4 a, rootDiagUnit_mem_adjointGroup_F4 a⟩
+  set h : adjointGroup .F4 k := ⟨rootDiagUnit .F4 a, F4Pilot.f4RootDiagUnit_mem_adjointGroup a⟩
   have hhC : h ∈ centralizer ({frameT k} : Set (adjointGroup .F4 k)) := by
     rw [mem_centralizer_singleton_iff]
     apply Subtype.ext
@@ -84,7 +81,7 @@ theorem eq_one_or_isConj_frameT_of_forall_commute [Finite k] [CharP k 2] (hq : 3
     rfl
   · right
     obtain ⟨a', har', -⟩ := exists_rootChar_eq (Units.mk0 d hd)⁻¹ (1 : kˣ)
-    refine isConj_iff.2 ⟨⟨rootDiagUnit .F4 a', rootDiagUnit_mem_adjointGroup_F4 a'⟩, ?_⟩
+    refine isConj_iff.2 ⟨⟨rootDiagUnit .F4 a', F4Pilot.f4RootDiagUnit_mem_adjointGroup a'⟩, ?_⟩
     apply Subtype.ext
     change rootDiagUnit .F4 a' * (z : ModGL .F4 k) * (rootDiagUnit .F4 a')⁻¹ = f4x k 47 1
     rw [hcd, f4x, rootDiagUnit_conj_pinnedX a' h47, har', Units.val_inv_eq_inv_val, Units.val_mk0,

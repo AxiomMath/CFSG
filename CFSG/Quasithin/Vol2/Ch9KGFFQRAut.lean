@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKHS
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -65,7 +68,7 @@ theorem index_le_two_of_card_mulAut_le {S : Type} [Group S] [Finite S]
 
 theorem autRankLe_m22 :
     AutRankLe ↥NativeSporadic.M22 5 := by
-  have hinj := conj_injective_of_center_eq_bot CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  have hinj := conj_inj_of_center_bot J4.center_M22
   have hfin : Finite ↥NativeSporadic.M22 :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.QuasithinUnique.Setup.X1.m22_card_eq]; norm_num)
   refine autRankLe_of_index (k := 1) hinj
@@ -86,7 +89,7 @@ theorem autRankLe_hs :
       have hp := Group.is_simple_iff_prime_card.1 hs
       rw [hc] at hp
       norm_num at hp
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hfin : Finite (NativeSporadic.Carrier .HS) := CFSG.Sporadic.HS.fam_hs_simplicity.1
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       (NativeSporadic.Carrier .HS)) ≤ 2 :=
@@ -155,7 +158,7 @@ theorem autRankLe_ruP :
     AutRankLe ↥CFSG.Sporadic.RuSchreier.ruP 6 := by
   have hb := CFSG.Sporadic.RuSchreier.conj_bijective
   have hfin : Finite ↥CFSG.Sporadic.RuSchreier.ruP :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.RuSchreier.card_ruP']; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [Sporadic.RuSchreier.card_ruP]; norm_num)
   have hidx : (MulAut.conj : ↥CFSG.Sporadic.RuSchreier.ruP →* MulAut _).range.index ≤ 2 ^ 0 := by
     rw [MonoidHom.range_eq_top_of_surjective _ hb.2, Subgroup.index_top, pow_zero]
   exact autRankLe_of_index hb.1 hidx card_le_of_elemAb_ruP

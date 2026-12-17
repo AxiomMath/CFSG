@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Tau
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,14 +18,6 @@ section Span
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem eq_one_of_ne_zero_zmod_two {a : ZMod 2} (h : a ≠ 0) : a = 1 :=
-  (zmod_two_eq_zero_or_one a).resolve_left h
-
 theorem map_add_eq_polar (a b : V) : Q (a + b) = Q a + Q b + polar Q a b := by
   rw [polar]
   ring
@@ -34,8 +29,8 @@ theorem aniso_span_pair {a b : V} (ha : Q a = 1) (hb : Q b = 1) (hab : polar Q a
     decide
   intro w hw hq
   obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hw
-  rcases zmod_two_eq_zero_or_one s with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one t with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl <;>
+    rcases zmod2_cases t with rfl | rfl
   · rw [zero_smul, zero_smul, add_zero]
   · rw [zero_smul, one_smul, zero_add] at hq
     exact absurd (hb.symm.trans hq) one_ne_zero
@@ -51,8 +46,8 @@ theorem finrank_span_pair_eq_two {a b : V} (ha : Q a = 1) (hb : Q b = 1) (hab : 
     intro s t hst
     have h0 := aniso_span_pair ha hb hab (s • a + t • b)
       (Submodule.mem_span_pair.mpr ⟨s, t, rfl⟩)
-    rcases zmod_two_eq_zero_or_one s with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;>
+      rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · rw [zero_smul, one_smul, zero_add] at hst
       rw [hst, map_zero] at hb
@@ -77,7 +72,7 @@ theorem exists_singular_polar_eq_one (hQ : Q.polarBilin.Nondegenerate)
   have hcon' : ∀ u, Q u = 0 → polar Q u v = 0 := by
     intro u hu
     by_contra h
-    exact hcon ⟨u, hu, eq_one_of_ne_zero_zmod_two h⟩
+    exact hcon ⟨u, hu, zmod_two_eq_one h⟩
   have hv0 : v ≠ 0 := by
     rintro rfl
     rw [map_zero] at hv
@@ -88,10 +83,10 @@ theorem exists_singular_polar_eq_one (hQ : Q.polarBilin.Nondegenerate)
     refine hQ.1 v fun y => ?_
     rw [polarBilin_apply_apply, polar_comm]
     by_contra h'
-    exact h ⟨y, eq_one_of_ne_zero_zmod_two h'⟩
+    exact h ⟨y, zmod_two_eq_one h'⟩
   have hy1 : Q y = 1 := by
     by_contra h
-    have h0 := hcon' y ((zmod_two_eq_zero_or_one _).resolve_right h)
+    have h0 := hcon' y ((zmod2_cases _).resolve_right h)
     rw [hy] at h0
     exact one_ne_zero h0
   let f : V →ₗ[ZMod 2] ZMod 2 := Q.polarBilin.flip v
@@ -103,7 +98,7 @@ theorem exists_singular_polar_eq_one (hQ : Q.polarBilin.Nondegenerate)
     rw [LinearMap.mem_ker, hf] at hh
     have hyh : Q (y + h) = 1 := by
       by_contra hne
-      have h0 := hcon' (y + h) ((zmod_two_eq_zero_or_one _).resolve_right hne)
+      have h0 := hcon' (y + h) ((zmod2_cases _).resolve_right hne)
       rw [polar_add_left, hy, hh, add_zero] at h0
       exact one_ne_zero h0
     have e := map_add_eq_polar (Q := Q) y h
@@ -141,7 +136,7 @@ theorem eq_top_of_aniso_le {W₀ W' : Submodule (ZMod 2) V} (hsup : W₀ ⊔ W' 
     (hU : ∀ L : Submodule (ZMod 2) V, finrank (ZMod 2) L = 2 → (∀ w ∈ L, Q w = 0 → w = 0) →
       L ≤ U) : U = ⊤ := by
   have hval : ∀ w ∈ W₀, w ≠ 0 → Q w = 1 := fun w hw hne =>
-    eq_one_of_ne_zero_zmod_two fun h => hne (hW₀a w hw h)
+    zmod_two_eq_one fun h => hne (hW₀a w hw h)
   obtain ⟨w₁, hw₁, hw₁0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := W₀) (by
     intro h
     rw [h, finrank_bot] at hW₀
@@ -151,7 +146,7 @@ theorem eq_top_of_aniso_le {W₀ W' : Submodule (ZMod 2) V} (hsup : W₀ ⊔ W' 
     have h1 := finrank_span_singleton (K := ZMod 2) hw₁0
     rw [h, hW₀] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨w₂, hw₂, hw₂n⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w₂, hw₂, hw₂n⟩ := exists_mem_notMem_of_lt hlt
   have hw₂0 : w₂ ≠ 0 := fun h => hw₂n (h ▸ Submodule.zero_mem _)
   have hw₁₂ : w₁ + w₂ ≠ 0 := by
     intro h
@@ -190,7 +185,7 @@ theorem eq_top_of_aniso_le {W₀ W' : Submodule (ZMod 2) V} (hsup : W₀ ⊔ W' 
     exact sub_mem h3 hw₁U
   have hW'U : W' ≤ U := by
     intro v hv
-    rcases zmod_two_eq_zero_or_one (Q v) with h0 | h1
+    rcases zmod2_cases (Q v) with h0 | h1
     · exact hsing v hv h0
     · obtain ⟨u, hu0, hu1⟩ := exists_singular_polar_eq_one (Q := Q.comp W'.subtype) hW' h3
         (v := ⟨v, hv⟩) h1
@@ -213,7 +208,7 @@ theorem eq_zero_of_fixed_of_sq_ne_one (h2 : finrank (ZMod 2) V = 2) {r : V ≃�
     have h1 := finrank_span_singleton (K := ZMod 2) hw0
     rw [h, finrank_top, h2] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨w', -, hw'⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w', -, hw'⟩ := exists_mem_notMem_of_lt hlt
   have hli : LinearIndependent (ZMod 2) ![w, w'] := by
     rw [LinearIndependent.pair_iff' hw0]
     intro a ha
@@ -228,7 +223,7 @@ theorem eq_zero_of_fixed_of_sq_ne_one (h2 : finrank (ZMod 2) V = 2) {r : V ≃�
     rfl
   obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp (hspan ▸ Submodule.mem_top : r w' ∈ _)
   have hb : b = 1 := by
-    rcases zmod_two_eq_zero_or_one b with rfl | rfl
+    rcases zmod2_cases b with rfl | rfl
     · exfalso
       apply hw'
       rw [zero_smul, add_zero] at hab

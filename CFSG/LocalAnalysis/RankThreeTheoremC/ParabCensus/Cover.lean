@@ -10,23 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus
 open CFSG.AGLEmbedding Subgroup
 open scoped commutatorElement
 
-theorem le_normalizer_of_commutator_le {Γ : Type*} [Group Γ] {H N : Subgroup Γ} (hNH : N ≤ H)
-    (h : ⁅H, H⁆ ≤ N) : H ≤ normalizer (N : Set Γ) := by
-  have hconj : ∀ {x y : Γ}, x ∈ H → y ∈ N → x * y * x⁻¹ ∈ N := by
-    intro x y hx hy
-    have hc : ⁅x, y⁆ ∈ N := h (Subgroup.commutator_mem_commutator hx (hNH hy))
-    have e : x * y * x⁻¹ = ⁅x, y⁆ * y := by rw [commutatorElement_def]; group
-    rw [e]
-    exact N.mul_mem hc hy
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · exact hconj hg
-  · intro hn
-    have h1 : g⁻¹ * (g * n * g⁻¹) * (g⁻¹)⁻¹ ∈ N := hconj (H.inv_mem hg) hn
-    rwa [show g⁻¹ * (g * n * g⁻¹) * (g⁻¹)⁻¹ = n by group] at h1
-
 theorem not_two_dvd_relIndex_pi {k : ℕ} {G : Fin k → Type} [∀ j, Group (G j)]
     [∀ j, Finite (G j)] {S T : ∀ j, Subgroup (G j)} (hST : ∀ j, S j ≤ T j)
     {Λ : Subgroup (∀ j, G j)} (h1 : Subgroup.pi Set.univ S ≤ Λ)

@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.Exceptional.KdStructure
 public import CFSG.Timmesfeld.Bridge.RootSetsConn20
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.Timmesfeld.Bridge.RootStructWTIProps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -16,38 +18,6 @@ structure TwoLocalSetting (G : Type*) [Group G] (D : Set G) : Prop where
   sing : ∀ d ∈ D, rootSet D d = {d}
   noLevi : Moufang.NoLevi D
   noPlane : Moufang.ExcNoPlane D
-
-theorem mem_zpowers_iff_of_mul_self {G : Type*} [Group G] {x w : G} (hx : x * x = 1) :
-    w ∈ Subgroup.zpowers x ↔ w = 1 ∨ w = x := by
-  have hxx : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  constructor
-  · intro hw
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, hxx, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, hxx, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem commute_of_mem_closure_pair {G : Type*} [Group G] {a d x y : G} (had : Commute a d)
-    (hx : x ∈ Subgroup.closure ({a, d} : Set G)) (hy : y ∈ Subgroup.closure ({a, d} : Set G)) :
-    Commute x y := by
-  have h1 : Subgroup.closure ({a, d} : Set G) ≤ Subgroup.centralizer ({a, d} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro w hw
-    rcases hz with rfl | rfl <;> rcases hw with rfl | rfl
-    exacts [rfl, had.symm.eq, had.eq, rfl]
-  have h2 : Subgroup.closure ({a, d} : Set G) ≤ Subgroup.centralizer ({y} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.1 (h1 hy) z hz
-  exact Subgroup.mem_centralizer_singleton_iff.1 (h2 hx)
 
 namespace TwoLocalSetting
 
@@ -105,7 +75,7 @@ theorem commute_of_mem_line {a d x y : G} (ha : a ∈ D) (hd : d ∈ D) (had : C
     (hx : x ∈ rootGroup D a ⊔ rootGroup D d) (hy : y ∈ rootGroup D a ⊔ rootGroup D d) :
     Commute x y := by
   rw [S.line_eq ha hd] at hx hy
-  exact commute_of_mem_closure_pair had hx hy
+  exact Quasithin.F6.commute_of_mem_closure_pair had hx hy
 
 theorem cases {a e f : G} (ha : a ∈ D) (he : e ∈ D) (hf : f ∈ D) (hae : Commute a e)
     (haf : Commute a f) (hea : e ≠ a) (hfa : f ≠ a) :

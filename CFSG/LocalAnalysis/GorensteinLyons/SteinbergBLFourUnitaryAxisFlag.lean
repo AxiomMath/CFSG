@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLFourUnitaryTransvections
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXExtraspecialOddAction
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public noncomputable section
 
@@ -95,7 +97,7 @@ variable (B) in
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self e)⟩
   inv_mem' {g} hg := ⟨inv_mem hg.1, fun x hx => by
     have h := hg.2 _ (apply_mem_axisPerp (inv_mem hg.1) hx)
-    rw [generalLinearGroup_apply_inv_apply] at h
+    rw [coe_apply_inv_apply] at h
     rw [← neg_sub]
     exact Submodule.neg_mem _ h⟩
 

@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrG2
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoBlock
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoData
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoNode
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -20,28 +23,6 @@ open scoped commutatorElement
 section Core
 
 variable {G : Type*} [Group G]
-
-theorem pCoreOf_le (A : Subgroup G) : CFSG.Open.pCoreOf 2 A ≤ A := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
-theorem isPGroup_pCoreOf (A : Subgroup G) : IsPGroup 2 (CFSG.Open.pCoreOf 2 A) :=
-  CFSG.pCore_isPGroup.map A.subtype
-
-theorem conj_mem_pCoreOf {A : Subgroup G} {a o : G} (ha : a ∈ A)
-    (ho : o ∈ CFSG.Open.pCoreOf 2 A) : a * o * a⁻¹ ∈ CFSG.Open.pCoreOf 2 A := by
-  obtain ⟨o', ho', rfl⟩ := ho
-  refine ⟨⟨a, ha⟩ * o' * ⟨a, ha⟩⁻¹, (CFSG.pCore_normal (p := 2) (G := ↥A)).conj_mem _ ho' _, ?_⟩
-  simp
-
-theorem le_pCoreOf {A N : Subgroup G} (hNA : N ≤ A) (hN : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N)
-    (h2 : IsPGroup 2 N) : N ≤ CFSG.Open.pCoreOf 2 A := by
-  have hnorm : (N.subgroupOf A).Normal := ⟨fun n hn a => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hN a a.2 n hn⟩
-  have hle : N.subgroupOf A ≤ CFSG.pCore 2 ↥A := le_sSup ⟨hnorm, h2.comap_subtype⟩
-  intro n hn
-  exact ⟨⟨n, hNA hn⟩, hle (by rwa [Subgroup.mem_subgroupOf]), rfl⟩
 
 @[expose] def centMod (A M O : Subgroup G) (hO : ∀ a ∈ A, ∀ o ∈ O, a * o * a⁻¹ ∈ O) :
     Subgroup G where
@@ -77,7 +58,7 @@ theorem rankOne_simple [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) (i : Fin (
     IsSimpleGroup ↥(rankOne (g2Datum K).rootGroup i) ∧
       ∃ a b : ↥(rankOne (g2Datum K).rootGroup i), a * b ≠ b * a := by
   obtain ⟨eL⟩ := CFSG.AGLEmbedding.LeviBlock.nonempty_sl2_mulEquiv_rankOne_g2 (F := K) i
-  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := sl2_isSimpleGroup h4
+  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := Quasithin.H.Om4.sl2_isSimple h4
   exact ⟨eL.symm.isSimpleGroup, ⟨eL (sl2Upper 1 * sl2Lower 1), eL (sl2Upper 1), fun h =>
     sl2_upper_lower_not_commute (eL.injective (by simpa [map_mul] using h))⟩⟩
 
@@ -141,16 +122,16 @@ theorem eq_one_of_conj_mul_mem (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjointGro
   have hUA : U ≤ A := CFSG.AGLEmbedding.LeviBlock.posUnipotentExcept_le_of_borel_le hBA i
   have hAU := CFSG.AGLEmbedding.LeviBlock.le_normalizer_posUnipotentExcept_of_negIndices_eq hB
     hBA hI
-  have hUO : U ≤ O := le_pCoreOf hUA
+  have hUO : U ≤ O := ASVolI.burnsideI22P7_le_pCoreOf hUA
     (fun a ha n hn => (Subgroup.mem_normalizer_iff.1 (hAU ha) n).1 hn)
     (CFSG.AGLEmbedding.LeviBlock.isPGroup_posUnipotentExcept hB i)
   have hMO : M ⊓ O = ⊥ := CFSG.AGLEmbedding.LeviBlock.inf_eq_bot_of_simple_of_isPGroup hnc
-    (fun m hm => Subgroup.mem_normalizer_fintype fun o ho => conj_mem_pCoreOf (hMA hm) ho)
-    (isPGroup_pCoreOf A)
+    (fun m hm => Subgroup.mem_normalizer_fintype fun o ho => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hMA hm) ho)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
   have hTA : T ≤ A := (le_sup_left (b := posUnipotent (g2Datum K))).trans hBA
   have hTN : T ≤ Subgroup.normalizer ((M ⊔ U : Subgroup (adjointGroup .G2 K)) :
       Set (adjointGroup .G2 K)) := fun t ht =>
-    CFSG.AGLEmbedding.ParabAutIrr.mem_normalizer_sup (iSup_torus_le_normalizer_rankOne hB.ct i ht)
+    i183_mem_normalizer_sup (iSup_torus_le_normalizer_rankOne hB.ct i ht)
       (CFSG.AGLEmbedding.ToralCensus.iSup_torus_le_normalizer_posUnipotentExcept hB.ct i ht)
   have hMU : M ≤ Subgroup.normalizer (U : Set (adjointGroup .G2 K)) :=
     rankOne_le_normalizer_posUnipotentExcept hB.ct hB.extras i
@@ -173,12 +154,12 @@ theorem eq_one_of_conj_mul_mem (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjointGro
     have hxσA : x (σ c) ∈ A := hMA (xPar_mem_rankOne i (σ c))
     have hE := hW (x c) (xPar_mem_rankOne i c)
     rw [g2FieldHom_xPar] at hE
-    have hE' := conj_mem_pCoreOf (A.inv_mem htA) hE
+    have hE' := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem htA) hE
     have hq : u * x (σ c) * u⁻¹ * (x (σ c))⁻¹ ∈ O := by
       have e : u * x (σ c) * u⁻¹ * (x (σ c))⁻¹ = u * (x (σ c) * u⁻¹ * (x (σ c))⁻¹) := by group
       rw [e]
-      exact O.mul_mem huO (conj_mem_pCoreOf hxσA (O.inv_mem huO))
-    have hq' := conj_mem_pCoreOf (hMA hm) hq
+      exact O.mul_mem huO (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hxσA (O.inv_mem huO))
+    have hq' := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hMA hm) hq
     have hyz : φ m' * x (σ c) * (φ m')⁻¹ * (t⁻¹ * x c * t⁻¹⁻¹)⁻¹ ∈ O := by
       have e : φ m' * x (σ c) * (φ m')⁻¹ * (t⁻¹ * x c * t⁻¹⁻¹)⁻¹ =
           (φ m' * (u * x (σ c) * u⁻¹ * (x (σ c))⁻¹) * (φ m')⁻¹)⁻¹ *
@@ -216,13 +197,13 @@ theorem commutator_mem_of_centMod (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjoint
   have hUA : U ≤ A := CFSG.AGLEmbedding.LeviBlock.posUnipotentExcept_le_of_borel_le hBA i
   have hAU := CFSG.AGLEmbedding.LeviBlock.le_normalizer_posUnipotentExcept_of_negIndices_eq hB
     hBA hI
-  have hUO : U ≤ O := le_pCoreOf hUA
+  have hUO : U ≤ O := ASVolI.burnsideI22P7_le_pCoreOf hUA
     (fun a ha n hn => (Subgroup.mem_normalizer_iff.1 (hAU ha) n).1 hn)
     (CFSG.AGLEmbedding.LeviBlock.isPGroup_posUnipotentExcept hB i)
   have hMO : M ⊓ O = ⊥ := CFSG.AGLEmbedding.LeviBlock.inf_eq_bot_of_simple_of_isPGroup hnc
-    (fun m hm => Subgroup.mem_normalizer_fintype fun o ho => conj_mem_pCoreOf (hMA hm) ho)
-    (isPGroup_pCoreOf A)
-  have hO : ∀ a ∈ A, ∀ o ∈ O, a * o * a⁻¹ ∈ O := fun a ha o ho => conj_mem_pCoreOf ha ho
+    (fun m hm => Subgroup.mem_normalizer_fintype fun o ho => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hMA hm) ho)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
+  have hO : ∀ a ∈ A, ∀ o ∈ O, a * o * a⁻¹ ∈ O := fun a ha o ho => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj ha ho
   have hc : ⁅g₁, g₂⁆ ∈ centMod A M O hO := by
     rw [commutatorElement_def]
     have h₁ : g₁ ∈ centMod A M O hO := ⟨hg₁, hW₁⟩
@@ -238,7 +219,7 @@ theorem commutator_mem_of_centMod (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjoint
   have hmc : m ∈ centMod A M O hO := by
     have e : m = ⁅g₁, g₂⁆ * u⁻¹ := by rw [← hmu, mul_inv_cancel_right]
     rw [e]
-    exact Subgroup.mul_mem _ hc (Subgroup.inv_mem _ (mem_centMod_of_mem (pCoreOf_le A) hMA
+    exact Subgroup.mul_mem _ hc (Subgroup.inv_mem _ (mem_centMod_of_mem (StandardType.RCKC1.rckGL1_pCoreOf_le A) hMA
       (hUO hu)))
   have hcen : (⟨m, hm⟩ : ↥M) ∈ Subgroup.center ↥M := by
     rw [Subgroup.mem_center_iff]

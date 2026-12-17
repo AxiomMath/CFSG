@@ -30,7 +30,7 @@ private theorem residueMemberImage_conjSub_eq {X : Subgroup H}
   let π := QuotientGroup.mk' (Subgroup.center L)
   let A : Subgroup ↥L := (P k).subgroupOf L
   have hX'eq : (conjSub A g).map L.subtype = conjSub (P k) (g : H) := by
-    rw [← ModelRank.conjSub_map L.subtype A g,
+    rw [← CaseH.conjSub_map L.subtype A g,
       Subgroup.map_subgroupOf_eq_of_le (frameResidue_le_residueGroup hP)]
     rfl
   have hX'sub : (conjSub (P k) (g : H)).subgroupOf L = conjSub A g := by
@@ -41,7 +41,7 @@ private theorem residueMemberImage_conjSub_eq {X : Subgroup H}
       conjSub (residueMemberImage (Δ := Δ) (P := P) (Q := Q) (k := k) (P k)) (π g) := by
     change ((conjSub (P k) (g : H)).subgroupOf L).map π =
       conjSub (((P k).subgroupOf L).map π) (π g)
-    rw [hX'sub, ← ModelRank.conjSub_map π A g]
+    rw [hX'sub, ← CaseH.conjSub_map π A g]
   have hroot_conj : CFSG.GH74.Uniqueness.Bender.rootCenter
         (T : Subgroup (residueQuotient Δ P Q k)) =
       (CFSG.GH74.Uniqueness.Bender.rootCenter
@@ -109,11 +109,11 @@ theorem conjSub_mem_frameResidue_perm_iff
   · rintro ⟨hXΔ, hXc⟩
     refine ⟨?_, fun i hi => ?_⟩
     · have := hΔ.conjSub_mem hXΔ g⁻¹
-      rwa [Aux.conjSub_conjSub_inv] at this
+      rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
     · have hne : π i ≠ π k := fun h' => hi (π.injective h')
       have hc := hXc (π i) hne
       rw [← hP i, ← hQ i] at hc
-      exact ⟨(Aux.commuting_conjSub_iff g).1 hc.1, (Aux.commuting_conjSub_iff g).1 hc.2⟩
+      exact ⟨(ARS.commuting_conjSub_iff' g).1 hc.1, (ARS.commuting_conjSub_iff' g).1 hc.2⟩
   · rintro ⟨hXΔ, hXc⟩
     refine ⟨hΔ.conjSub_mem hXΔ g, fun i hi => ?_⟩
     have hjk : π.symm i ≠ k := fun h' => hi (by rw [← Equiv.apply_symm_apply π i, h'])
@@ -123,7 +123,7 @@ theorem conjSub_mem_frameResidue_perm_iff
     have hQi : Q i = conjSub (Q (π.symm i)) g := by
       rw [hQ (π.symm i), Equiv.apply_symm_apply]
     rw [hPi, hQi]
-    exact ⟨(Aux.commuting_conjSub_iff g).2 hc.1, (Aux.commuting_conjSub_iff g).2 hc.2⟩
+    exact ⟨(ARS.commuting_conjSub_iff' g).2 hc.1, (ARS.commuting_conjSub_iff' g).2 hc.2⟩
 
 theorem conjSub_residueGroup_of_perm
     (hP : ∀ i, conjSub (P i) g = P (π i)) (hQ : ∀ i, conjSub (Q i) g = Q (π i))
@@ -155,15 +155,15 @@ theorem isSmallFrame_perm_iff
       (conjSub_mem_frameResidue_perm_iff hP hQ hΔ).2 hX
     have hle : conjSub X g ≤ P (π k) ⊔ Q (π k) := h _ hX'
     have hPk : conjSub (P (π k)) g⁻¹ = P k := by
-      rw [← hP k, Aux.conjSub_conjSub_inv]
+      rw [← hP k, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
     have hQk : conjSub (Q (π k)) g⁻¹ = Q k := by
-      rw [← hQ k, Aux.conjSub_conjSub_inv]
+      rw [← hQ k, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
     have hsup : conjSub (P (π k) ⊔ Q (π k)) g⁻¹ =
         conjSub (P (π k)) g⁻¹ ⊔ conjSub (Q (π k)) g⁻¹ :=
       Subgroup.map_sup _ _ _
     have hle' : conjSub (conjSub X g) g⁻¹ ≤
         conjSub (P (π k) ⊔ Q (π k)) g⁻¹ := Subgroup.map_mono hle
-    rw [Aux.conjSub_conjSub_inv, hsup, hPk, hQk] at hle'
+    rw [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', hsup, hPk, hQk] at hle'
     exact hle'
   · intro h Y hY
     have hY' : conjSub Y g⁻¹ ∈ frameResidue Δ P Q k := by

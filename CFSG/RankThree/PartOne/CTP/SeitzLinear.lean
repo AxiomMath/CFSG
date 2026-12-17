@@ -6,16 +6,8 @@ public import CFSG.RankThree.PartOne.KC.LinearPlaneCore
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -37,6 +29,11 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -78,23 +75,6 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem natCast_ne_zero_of_not_dvd_card {p : ℕ} (hp : p.Prime) (hpF : ¬ p ∣ Nat.card F) :
-    (p : F) ≠ 0 := by
-  intro h0
-  have := Fintype.ofFinite F
-  obtain ⟨m, hq, hcard⟩ := FiniteField.card F (ringChar F)
-  have hdvd : ringChar F ∣ p := (ringChar.spec F p).mp h0
-  have hchar : ringChar F = p := (Nat.prime_dvd_prime_iff_eq hq hp).mp hdvd
-  rw [← Nat.card_eq_fintype_card, hchar] at hcard
-  exact hpF (hcard ▸ dvd_pow_self p m.ne_zero)
-
-theorem exists_primitiveRoot_of_dvd {p : ℕ} (hp : p.Prime) (h : p ∣ Nat.card F - 1) :
-    ∃ ζ : F, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : p ∣ Nat.card Fˣ := by rwa [Nat.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  exact ⟨(x : F), IsPrimitiveRoot.coe_units_iff.mpr (hx ▸ IsPrimitiveRoot.orderOf x)⟩
-
 theorem closure_centralizers_psl_elementary {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpF : ¬ p ∣ Nat.card F) (hsplit : p ∣ Nat.card F - 1 → ¬ p ∣ n)
     (E : Subgroup (ProjectiveSpecialLinearGroup (Fin n) F)) [CFSG.IsElementaryAbelian p E]
@@ -119,7 +99,7 @@ theorem closure_centralizers_psl_elementary {n p : ℕ} (hn : 1 ≤ n) (hp : p.P
       { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
         exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>
           Subtype.ext (he x x.2) }
-    exact closure_centralizers_sl_nonsplit hp (by omega) (natCast_ne_zero_of_not_dvd_card hp hpF)
+    exact closure_centralizers_sl_nonsplit hp (by omega) (LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF)
       hpF hs E' (hcd.trans hcard)
 
 end Field

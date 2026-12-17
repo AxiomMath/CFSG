@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofFX
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item1411StepsProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,14 +19,6 @@ open scoped Pointwise commutatorElement
 namespace Proof152ResT
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 omit [Finite G] in
 theorem mem_of_commutatorElement_mem {X W : Subgroup G} (hWX : W ≤ X)
@@ -74,7 +67,7 @@ theorem le_normalizer_sup_of_commutator_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠
     Subgroup.coe_mul_of_left_le_normalizer_right P O hPO
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
   intro x hx
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   rw [← SetLike.mem_coe, hPW] at hy
   obtain ⟨u, hu, w, hw, rfl⟩ := hy
   have hxu : x * u * x⁻¹ ∈ P ⊔ W := by
@@ -194,7 +187,7 @@ theorem commutator_pCoreOf_mem_scriptQ_of_le (hA : Late.IsE27 A) (h146 : Item146
       _ ≤ _ := h147
   have hAV : A ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) :=
     hAX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
-  exact mem_scriptQ_of_le (delta_mem_scriptQ hA h146 hK) hle (le_normalizer_commutator hAV hAX)
+  exact mem_scriptQ_of_le (delta_mem_scriptQ hA h146 hK) hle (le_normalizer_commutator_of hAV hAX)
 
 theorem commutator_le_delta_of_eq_delta (hA : Late.IsE27 A) (h1444 : Item1444 A (lB A))
     (h146 : Item146 A (lB A)) {X : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Set G))
@@ -219,7 +212,7 @@ theorem commutator_le_of_mem_scriptQPiStar (hA : Late.IsE27 A) (h146 : Item146 A
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
   have hWO : W ≤ O := Subgroup.le_normalizer_iff_commutator_le_left.mp hXO
   have hXW : X ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_commutator (A := X) hXO Subgroup.le_normalizer
+    le_normalizer_commutator_of (H := X) hXO Subgroup.le_normalizer
   have hT2 : IsPGroup 2 T := isPGroup_of_mem_scriptQPi Nat.prime_two hT.prop
   have hW2 : IsPGroup 2 W := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) X).to_le hWO
   have hTWQ : T ⊔ W ∈ scriptQ A (lB A) :=
@@ -246,7 +239,7 @@ theorem coe_sup_eq_mul_of_mem_scriptQPiStar (hA : Late.IsE27 A) (h146 : Item146 
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
   have hWO : W ≤ O := Subgroup.le_normalizer_iff_commutator_le_left.mp hXO
   have hXW : X ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_commutator (A := X) hXO Subgroup.le_normalizer
+    le_normalizer_commutator_of (H := X) hXO Subgroup.le_normalizer
   have hWT := commutator_le_of_mem_scriptQPiStar hA h146 hW hT
   have hXPW := le_normalizer_sup_of_commutator_le hp2 hPX hOX (hWO.trans hOX) hP
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) X) (hPX.trans hXO)
@@ -276,7 +269,7 @@ theorem step152ConfTPerm_of_le
   have hX := hctx.mem_comp
   have hX3 : X = oPrimeResidualOf 3 X :=
     eq_oPrimeResidualOf_of_le (isPerfect_of_mem_thetaComponentsIn hX)
-      (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hctx.le_x hctx.mem_y4.2.1
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hctx.le_x hctx.mem_y4.2.1
       (isPerfect_of_mem_scriptY4 hctx.mem_y4) (ne_bot_of_mem_scriptY4 hctx.mem_y4)
   have hX0 : X = deltaZero A (lB A) X :=
     eq_deltaZero_of_bot hA hbot hctx.norm_x hX3 hctx.delta_x

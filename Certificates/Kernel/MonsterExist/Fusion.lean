@@ -65,14 +65,6 @@ theorem toSC_betaOf_mul {g : Native.Gen} (hg : g.validB = true) (x y : Model.Pau
   | xi => exact toSC_mul_of_conjQ conjQ_xi_toQ x y
   | tau => exact toSC_mul x y
 
-theorem unpackP_sign_part {y : ℕ} (hy : y < 2 ^ 25) :
-    unpackP (y / 16777216 * 16777216) = ((unpackP y).1, 0, 0) := by
-  have h : y / 16777216 < 2 := by omega
-  have hs : (unpackP y).1 = Nat.beq (y / 16777216 % 2) 1 := rfl
-  rw [hs]
-  generalize y / 16777216 = t at h
-  interval_cases t <;> rfl
-
 theorem toSC_applyRow_fus {j : ℕ} (hr : fusRowOK j = true) (hv : (fusGen j).validB = true)
     {y : ℕ} (hy : y < 2 ^ 25) :
     toSC (unpackP (applyRow (rowAt FusT.n0 j) y)) = toSC (betaOf (fusGen j) (unpackP y)) := by
@@ -85,7 +77,7 @@ theorem toSC_applyRow_fus {j : ℕ} (hr : fusRowOK j = true) (hv : (fusGen j).va
   have he := allBelow_true hT.2
   have hs : toSC (unpackP (y / 16777216 * 16777216)) =
       toSC (betaOf (fusGen j) ((unpackP y).1, 0, 0)) := by
-    rw [unpackP_sign_part hy]
+    rw [CFSG.KC.WordRelK.unpackP_sign hy]
     cases (unpackP y).1
     · exact (hom_one toSC toSC_mul).trans
         (hom_one (fun x => toSC (betaOf (fusGen j) x)) hφ).symm

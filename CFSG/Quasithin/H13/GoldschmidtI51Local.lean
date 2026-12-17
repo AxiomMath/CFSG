@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.GoldschmidtI51Bridge
 public import CFSG.Quasithin.H13.GoldschmidtI51Models
 public import CFSG.Quasithin.H13.GoldschmidtI51ModelsA6
 public import CFSG.Quasithin.H13.GoldschmidtI51Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,7 +26,7 @@ theorem TT_le (i : Fin 3) : TT Gs ≤ Gs i := by
   · exact inf_le_right
 
 theorem QQ_le_TT (hD : IsDSystem D Gs) (i : Fin 3) : QQ Gs i ≤ TT Gs :=
-  pCoreOf_le_sylow (hD.d3sylow i)
+  GroupTheory.pCoreOf_le_of_isSylowTwoOf_eoff (hD.d3sylow i)
 
 omit [Finite G] in
 theorem TT_le_inf (i j : Fin 3) : TT Gs ≤ Gs i ⊓ Gs j := le_inf (TT_le i) (TT_le j)
@@ -175,9 +176,9 @@ theorem model0 (hD : IsDSystem .C3 Gs) :
         Y.map (A6g.subtype.comp φ) = W.map A6g.subtype := fun Y W h => by
       rw [← Subgroup.map_map, h]
     have hX1 : X1a.map A6g.subtype = P1sub ⊓ A6g :=
-      CFSG.Quasithin.H13.A6.map_subtype_subgroupOf inf_le_right
+      map_subgroupOf_subtype inf_le_right
     have hX2 : X2a.map A6g.subtype = P2sub ⊓ A6g :=
-      CFSG.Quasithin.H13.A6.map_subtype_subgroupOf inf_le_right
+      map_subgroupOf_subtype inf_le_right
     have hrange : (A6g.subtype.comp φ).range = A6g := by
       rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hφ, Subgroup.map_top,
         Subgroup.range_subtype]
@@ -185,7 +186,7 @@ theorem model0 (hD : IsDSystem .C3 Gs) :
       rw [← hker]; ext x; simp [MonoidHom.mem_ker]
     have hTψ : ((TT Gs).subgroupOf (Gs 0)).map (A6g.subtype.comp φ) = D6sub ⊓ A6g := by
       rw [hmap _ _ hT]
-      exact CFSG.Quasithin.H13.A6.map_subtype_subgroupOf QA6sub_le_A6
+      exact map_subgroupOf_subtype QA6sub_le_A6
     rcases hh with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact ⟨A6g, P1sub ⊓ A6g, P2sub ⊓ A6g, A6g.subtype.comp φ, Or.inr rfl, hrange, hkerψ,
         by rw [hmap _ _ h1, hX1], by rw [hmap _ _ h2, hX2], hTψ, Or.inl ⟨rfl, rfl⟩⟩

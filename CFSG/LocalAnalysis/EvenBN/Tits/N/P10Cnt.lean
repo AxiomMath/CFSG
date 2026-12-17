@@ -64,21 +64,21 @@ theorem node10_Q2_decomp (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : 
 
 theorem node10_Q2_eq_D (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0 z₀)
     (hR : d.ρ.range = titsD.subgroupOf titsA) : d.s56Q2 = d.s56V ⊔ zpowers d.t := by
-  refine le_antisymm (fun q hq => ?_) (sup_le (Data.s56_V_le_Q2 d) (zpowers_le.2 (t_mem_Q2 hd)))
+  refine le_antisymm (fun q hq => ?_) (sup_le (Data.s56_V_le_Q2 d) (zpowers_le.2 (P2b.t_mem_Q2 hd)))
   obtain ⟨v, hv, hc⟩ := node10_Q2_decomp h49 hd hz hq
   rw [CA_eq_A_of_range hd hR] at hc
   have hA : d.A ≤ d.s56V ⊔ zpowers d.t :=
     sup_le (le_sup_of_le_left (hd.s56_E_le_V h49)) le_sup_right
   have e : q = (q * v⁻¹) * v := by group
   rw [e]
-  exact mul_mem (hA hc) (mem_sup_left hv)
+  exact mul_mem (hA hc) (Subgroup.mem_sup_left hv)
 
 theorem node10_Q2_eq_Â (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0 z₀)
     {y : G} (hy : IsV5 d y) : d.s56Q2 = d.s56V ⊔ zpowers d.t ⊔ zpowers y := by
   have hCy := CA_eq_A_sup_of_IsV5 hd hy
   refine le_antisymm (fun q hq => ?_) (sup_le (sup_le (Data.s56_V_le_Q2 d)
-    (zpowers_le.2 (t_mem_Q2 hd))) (zpowers_le.2 (CA_le_Q2 (by
-      rw [hCy]; exact mem_sup_right (mem_zpowers y)))))
+    (zpowers_le.2 (P2b.t_mem_Q2 hd))) (zpowers_le.2 (CA_le_Q2 (by
+      rw [hCy]; exact Subgroup.mem_sup_right (mem_zpowers y)))))
   obtain ⟨v, hv, hc⟩ := node10_Q2_decomp h49 hd hz hq
   rw [hCy] at hc
   have hA : d.A ⊔ zpowers y ≤ d.s56V ⊔ zpowers d.t ⊔ zpowers y :=
@@ -86,7 +86,7 @@ theorem node10_Q2_eq_Â (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d
       le_sup_right)) le_sup_right
   have e : q = (q * v⁻¹) * v := by group
   rw [e]
-  exact mul_mem (hA hc) (mem_sup_left (mem_sup_left hv))
+  exact mul_mem (hA hc) (Subgroup.mem_sup_left (Subgroup.mem_sup_left hv))
 
 theorem node10_card_P (hd : d.Hyp) (hQ : IsElemAbQuot d.s56P d.B 5) :
     Nat.card d.s56P = 2 ^ 11 := by
@@ -297,7 +297,7 @@ theorem node10_sylow (h49 : d.Thm49Statement) (hd : d.Hyp)
     rw [h3]
     exact hrN
   obtain ⟨p, hp, c, hc, hpc⟩ := Set.mem_mul.1 hmem
-  have hpR : p ∈ R := hPT (mem_sup_right hp)
+  have hpR : p ∈ R := hPT (Subgroup.mem_sup_right hp)
   have hcR : c ∈ R := by
     have h := mul_mem (inv_mem hpR) hr
     rw [← hpc] at h
@@ -309,7 +309,7 @@ theorem node10_sylow (h49 : d.Thm49Statement) (hd : d.Hyp)
     rw [← hCR]
     exact mem_inf.2 ⟨hcR, (mem_inf.1 hc).2⟩
   rw [← hpc]
-  exact mul_mem (mem_sup_right hp) (mem_sup_left hcT)
+  exact mul_mem (Subgroup.mem_sup_right hp) (Subgroup.mem_sup_left hcT)
 
 theorem node10_part_B (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0 z₀)
     (h09 : Node09 d z₀) :

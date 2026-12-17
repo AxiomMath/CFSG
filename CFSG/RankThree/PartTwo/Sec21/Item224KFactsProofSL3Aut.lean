@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3Mat
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeSL
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -169,12 +174,6 @@ theorem exists_scalar_mul_of_slConjugation_eq {N D : GL (Fin 3) K}
         ext i j
         rw [Matrix.mul_diagonal, Matrix.smul_apply, smul_eq_mul, mul_comm]
 
-theorem trace_conj_GL (A : GL (Fin 3) K) (M : Matrix (Fin 3) (Fin 3) K) :
-    ((A : Matrix (Fin 3) (Fin 3) K) * M * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).trace =
-      M.trace := by
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Matrix.one_mul]
-
 theorem det_conj_GL (A : GL (Fin 3) K) (M : Matrix (Fin 3) (Fin 3) K) :
     ((A : Matrix (Fin 3) (Fin 3) K) * M * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).det =
       M.det := by
@@ -279,26 +278,10 @@ theorem pow_two_pow_of_cube {ω : K} (hω3 : ω ^ 3 = 1) (k : ℕ) :
     · have hk : Even k := Nat.not_odd_iff_even.mp (Nat.odd_add_one.mp h)
       rw [ih.1 hk]
 
-theorem ne_one_of_sq_add [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  rintro rfl
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (1 : K) ^ 2 + 1 + 1 = 1 := by
-    rw [one_pow, add_assoc, ← two_mul, h2, zero_mul, add_zero]
-  rw [this] at hω
-  exact one_ne_zero hω
-
-theorem sq_ne_one_of_sq_add [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 2 ≠ 1 := by
-  intro h
-  apply ne_one_of_sq_add hω
-  have h3 := cube_eq_one_of_sq_add hω
-  calc ω = ω ^ 3 * (ω ^ 2)⁻¹ := by
-        rw [h, inv_one, mul_one, pow_succ, h, one_mul]
-    _ = 1 := by rw [h3, h, inv_one, mul_one]
-
 theorem ne_sq_of_sq_add [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω0 : ω ≠ 0) :
     ω ≠ ω ^ 2 := by
   intro h
-  apply ne_one_of_sq_add hω
+  apply omega_ne_one hω
   have h2 : ω * ω = ω * 1 := by rw [← sq, ← h, mul_one]
   exact mul_left_cancel₀ hω0 h2
 
@@ -364,7 +347,7 @@ theorem mem_zpowers_of_fix [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 
         hconj] at h1
       simpa [hχ, scalarSL_coe] using h1
   have hne := ne_sq_of_sq_add hω hω0
-  have hsq1 := sq_ne_one_of_sq_add hω
+  have hsq1 := omega_sq_ne_one hω
   have hεk : ε = k % 2 := by
     rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
     · simp only [hχ, ↓reduceIte, hρ] at hχω
@@ -391,7 +374,7 @@ theorem mem_zpowers_of_fix [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 
       rw [← inv_pow, map_pow, hχω]
   have hχd : ∀ i, χ (d i) = d i := by
     intro i
-    rcases cube_root_cases hω (hd3 i) with h | h | h
+    rcases StandardType.KG87B.cube_root_cases hω (hd3 i) with h | h | h
     · rw [h, ← pow_zero ω, hχpow]
     · rw [h, ← pow_one ω, hχpow]
     · rw [h, hχpow]
@@ -437,7 +420,7 @@ theorem mem_zpowers_of_fix [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 
           rw [Matrix.mul_assoc _ ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K),
             ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one]
       _ = diagonal d * A := by rw [h1]
-  have hAdiag := eq_diagonal_of_commute hd hAx
+  have hAdiag := eq_diagonal_of_mul_diagonal_eq hd hAx
   have hAP' : (A : Matrix (Fin 3) (Fin 3) K) * cycMat =
       (cycMat : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K) := by
     have h1 := congrArg (fun g : SpecialLinearGroup (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K))

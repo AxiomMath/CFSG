@@ -23,7 +23,7 @@ theorem exceptional_Lang_affine_equations_field_extension {k L : Type} [Field k]
     intro y
     obtain ⟨j, x, hx, hx0⟩ := hsurj y
     let Ij : Ideal (A j) := Ideal.span (Set.range (eqs j))
-    have hker : Ij ≤ RingHom.ker x := by
+    have hker : Ij ≤ RingHom.ker x.toRingHom := by
       rw [Ideal.span_le]
       rintro a ⟨i, rfl⟩
       exact RingHom.mem_ker.mpr (hx0 i)

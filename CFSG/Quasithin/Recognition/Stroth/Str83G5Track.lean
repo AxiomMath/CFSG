@@ -5,6 +5,7 @@ public import Mathlib.Data.Int.Interval
 public import Mathlib.Algebra.Ring.Int.Parity
 
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,13 +62,9 @@ theorem trackPar_le_normalizer (hQ₁ : P₁ ≤ normalizer (Q₁ : Set G))
   · exact hQ₁
   · exact hQ₂
 
-theorem mem_map_conj_iff {K : Subgroup G} {g y : G} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem mem_qv_iff {i : ℤ} {y : G} :
     y ∈ qv Q₁ Q₂ x₁ x₂ i ↔ (trackElt x₁ x₂ i)⁻¹ * y * trackElt x₁ x₂ i ∈ trackPar Q₁ Q₂ i :=
-  mem_map_conj_iff
+  mem_map_conj_iff'
 
 theorem mem_win_iff {a b : ℤ} {y : G} :
     y ∈ win Q₁ Q₂ x₁ x₂ a b ↔ ∀ i, a ≤ i → i ≤ b → y ∈ qv Q₁ Q₂ x₁ x₂ i := by
@@ -113,21 +110,21 @@ theorem map_qv_tau_pow (i k : ℤ) :
     (qv Q₁ Q₂ x₁ x₂ i).map (MulAut.conj ((x₂ * x₁) ^ k)).toMonoidHom =
       qv Q₁ Q₂ x₁ x₂ (i + 2 * k) := by
   ext y
-  rw [mem_map_conj_iff, mem_qv_iff, mem_qv_iff, trackElt_add_two_mul, trackPar_add_two_mul]
+  rw [mem_map_conj_iff', mem_qv_iff, mem_qv_iff, trackElt_add_two_mul, trackPar_add_two_mul]
   simp only [mul_inv_rev, mul_assoc]
 
 theorem map_win_tau_pow (a b k : ℤ) :
     (win Q₁ Q₂ x₁ x₂ a b).map (MulAut.conj ((x₂ * x₁) ^ k)).toMonoidHom =
       win Q₁ Q₂ x₁ x₂ (a + 2 * k) (b + 2 * k) := by
   ext y
-  rw [mem_map_conj_iff, mem_win_iff, mem_win_iff]
+  rw [mem_map_conj_iff', mem_win_iff, mem_win_iff]
   constructor
   · intro h i h1 h2
     have := h (i - 2 * k) (by omega) (by omega)
-    rw [← mem_map_conj_iff, map_qv_tau_pow, sub_add_cancel] at this
+    rw [← mem_map_conj_iff', map_qv_tau_pow, sub_add_cancel] at this
     exact this
   · intro h i h1 h2
-    rw [← mem_map_conj_iff, map_qv_tau_pow]
+    rw [← mem_map_conj_iff', map_qv_tau_pow]
     exact h _ (by omega) (by omega)
 
 theorem relIndex_shift {j a b j' a' b' : ℤ} (k : ℤ) (hj : j' = j + 2 * k) (ha : a' = a + 2 * k)
@@ -292,7 +289,7 @@ theorem map_qv_x₁ (i : ℤ) :
     (qv Q₁ Q₂ x₁ x₂ i).map (MulAut.conj x₁).toMonoidHom = qv Q₁ Q₂ x₁ x₂ (-i) := by
   have heN := trackPar_le_normalizer hQ₁ hQ₂ i (T.mem_trackPar i)
   ext y
-  rw [mem_map_conj_iff, mem_qv_iff, mem_qv_iff, trackPar_neg]
+  rw [mem_map_conj_iff', mem_qv_iff, mem_qv_iff, trackPar_neg]
   generalize trackElt x₁ x₂ i = s at heN ⊢
   generalize trackElt x₁ x₂ (-i) = t at heN ⊢
   have key : s⁻¹ * (x₁⁻¹ * y * x₁) * s =
@@ -303,23 +300,23 @@ theorem map_qv_x₁ (i : ℤ) :
 
 theorem mem_qv_neg_iff (i : ℤ) {y : G} :
     y ∈ qv Q₁ Q₂ x₁ x₂ i ↔ x₁⁻¹ * y * x₁ ∈ qv Q₁ Q₂ x₁ x₂ (-i) := by
-  rw [← mem_map_conj_iff, T.map_qv_x₁ hQ₁ hQ₂, neg_neg]
+  rw [← mem_map_conj_iff', T.map_qv_x₁ hQ₁ hQ₂, neg_neg]
 
 theorem map_qv_x₂ (i : ℤ) :
     (qv Q₁ Q₂ x₁ x₂ i).map (MulAut.conj x₂).toMonoidHom = qv Q₁ Q₂ x₁ x₂ (2 - i) := by
   ext y
-  rw [mem_map_conj_iff, T.mem_qv_neg_iff hQ₁ hQ₂, show (2 : ℤ) - i = -i + 2 * 1 by ring,
-    ← map_qv_tau_pow (-i) 1, mem_map_conj_iff, zpow_one]
+  rw [mem_map_conj_iff', T.mem_qv_neg_iff hQ₁ hQ₂, show (2 : ℤ) - i = -i + 2 * 1 by ring,
+    ← map_qv_tau_pow (-i) 1, mem_map_conj_iff', zpow_one]
   simp only [mul_inv_rev, mul_assoc]
 
 theorem mem_qv_two_sub_iff (i : ℤ) {y : G} :
     y ∈ qv Q₁ Q₂ x₁ x₂ i ↔ x₂⁻¹ * y * x₂ ∈ qv Q₁ Q₂ x₁ x₂ (2 - i) := by
-  rw [← mem_map_conj_iff, T.map_qv_x₂ hQ₁ hQ₂, sub_sub_cancel]
+  rw [← mem_map_conj_iff', T.map_qv_x₂ hQ₁ hQ₂, sub_sub_cancel]
 
 theorem map_win_x₁ (a b : ℤ) :
     (win Q₁ Q₂ x₁ x₂ a b).map (MulAut.conj x₁).toMonoidHom = win Q₁ Q₂ x₁ x₂ (-b) (-a) := by
   ext y
-  rw [mem_map_conj_iff, mem_win_iff, mem_win_iff]
+  rw [mem_map_conj_iff', mem_win_iff, mem_win_iff]
   constructor
   · intro h i h1 h2
     rw [T.mem_qv_neg_iff hQ₁ hQ₂]
@@ -332,7 +329,7 @@ theorem map_win_x₂ (a b : ℤ) :
     (win Q₁ Q₂ x₁ x₂ a b).map (MulAut.conj x₂).toMonoidHom =
       win Q₁ Q₂ x₁ x₂ (2 - b) (2 - a) := by
   ext y
-  rw [mem_map_conj_iff, mem_win_iff, mem_win_iff]
+  rw [mem_map_conj_iff', mem_win_iff, mem_win_iff]
   constructor
   · intro h i h1 h2
     rw [T.mem_qv_two_sub_iff hQ₁ hQ₂]
@@ -395,3 +392,25 @@ end TrackData
 end CFSG.Quasithin.Stroth.G5
 
 end
+
+namespace CFSG.Quasithin.Stroth.G5
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem qv_zero (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 0 = Q₁ := by
+  ext y
+  rw [mem_qv_iff]
+  simp [trackElt, trackPar]
+
+end CFSG.Quasithin.Stroth.G5
+
+namespace CFSG.Quasithin.Stroth.G5
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem qv_one_eq (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 1 = Q₂ := by
+  ext y
+  rw [mem_qv_iff]
+  simp [trackElt, trackPar]
+
+end CFSG.Quasithin.Stroth.G5

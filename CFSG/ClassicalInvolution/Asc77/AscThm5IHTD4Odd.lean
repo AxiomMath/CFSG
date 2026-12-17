@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscThm5IHChart
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4OddCore
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4ThreeD4One
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4NonToral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,15 +33,15 @@ theorem thm5IH_oddCore_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K]
       ∀ n ∈ N, c * n * c⁻¹ ∈ N)
     (hNodd : Odd (Nat.card N)) : N = ⊥ := by
   have h2K : (2 : K) ≠ 0 := two_ne_zero_of_neg_one_ne_one hK
-  have hoddK : Odd (Nat.card K) := thm5IH_odd_card_of_two_ne_zero h2K
+  have hoddK : Odd (Nat.card K) := odd_card_of_two_ne_zero h2K
   have h2F : (2 : fixedField σ) ≠ 0 := fun h => h2K (by
     have h' := congrArg (fixedField σ).subtype h
     rwa [map_ofNat, map_zero] at h')
-  have hoddF : Odd (Nat.card (fixedField σ)) := thm5IH_odd_card_of_two_ne_zero h2F
+  have hoddF : Odd (Nat.card (fixedField σ)) := odd_card_of_two_ne_zero h2F
   have hBc : ∀ C : SL(2, K), slB σ hσ C ∈
       Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := fun C => by
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul,
-      ← map_mul, ← neg_one_mul_comm_SL2]
+      ← map_mul, ← neg_one_comm]
   have hNBnormal : (N.comap (slB σ hσ)).Normal := ⟨fun x hx g => by
     show slB σ hσ (g * x * g⁻¹) ∈ N
     rw [map_mul, map_mul, map_inv]
@@ -108,7 +110,7 @@ theorem thm5IH_td4_oddCoreTrivial (hp2 : p ≠ 2) {e : ℕ}
           (iterateFrobenius (GaloisField p (3 * e)) p e) := fun g => hrange ▸ ⟨g, rfl⟩
   set σ := iterateFrobenius (GaloisField p (3 * e)) p e with hσdef
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : slLong σ hσ (-1) ≠ 1 := by
     intro h
     have h' := twistedIncl_slLong_neg_one hσ

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10CorIIIBArith
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10CorIIIBComp
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 import CFSG.Sporadic.Mathieu.M11
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,16 +39,6 @@ theorem c3b_nonabelian_of_inF {G : Type} [Group G] {L : Subgroup G} (h : InF L) 
   refine ⟨a, b, fun h => hab ?_⟩
   have hL : a * b = b * a := Subtype.ext h
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hL]
-
-theorem c3b_center_eq_bot {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ center G := by
-      rw [h]
-      exact mem_top a
-    exact absurd (mem_center_iff.mp ha b).symm hab
 
 section M11
 
@@ -80,7 +71,7 @@ theorem asc82CorIII_of_orders
     by_cases hp3 : p = 3
     · subst hp3
       exact hS.notChev3 ⟨τ, n, f, hadm, hmG⟩
-    · rcases c3b_lieModel_of_component hCL1 (c3b_center_eq_bot hnab) hp hp2 hadm hmG
+    · rcases c3b_lieModel_of_component hCL1 (center_eq_bot_of_nonabelian hnab) hp hp2 hadm hmG
           hS.involution hS.component with ⟨τ', n', f', hadm', hm'⟩ | h3
       · obtain ⟨-, hmul, hfac⟩ := hO _ τ' n' p f' hadm' hm'
         exact c3b_false_of_fOrder hadm' hp2 hp3 hmul hfac (c3b_card_quot_center_of_inF hS.inF)

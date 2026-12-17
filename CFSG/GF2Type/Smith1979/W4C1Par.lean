@@ -3,6 +3,11 @@ module
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
 public import CFSG.LargeExtraspecial.S4CETool
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -106,7 +111,7 @@ theorem map_subE (g : Γ) :
       ext w
       obtain ⟨e, rfl⟩ := Submodule.Quotient.mk_surjective _ w
       simp only [mul_apply_eq_comp, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply,
-        LinearEquiv.coe_coe, map_mul]
+        LinearEquiv.coe_toLinearMap, map_mul]
       rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -137,10 +142,6 @@ theorem resW_eq_one_iff (g : Γ) : resW ρ hO hD g = 1 ↔ ∀ e ∈ perp Q D, �
     rw [resW_mk, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq]
     exact h e e.2
 
-omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 include hO in
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_four_eq_one {g : Γ} (h1 : ∀ d ∈ D, ρ g d = d)
@@ -160,8 +161,8 @@ theorem pow_four_eq_one {g : Γ} (h1 : ∀ d ∈ D, ρ g d = d)
   have hgb : ρ g b = b := h1 b hb
   have hv : ρ g v = v + a := by rw [ha_def]; abel
   have hga : ρ g a = a + b := by rw [hb_def]; abel
-  have hbb : b + b = 0 := add_self_zmod2 b
-  have haa : a + a = 0 := add_self_zmod2 a
+  have hbb : b + b = 0 := add_self_V b
+  have haa : a + a = 0 := add_self_V a
   have h2v : ρ g (ρ g v) = v + b := by
     rw [hv, map_add, hga, hv]
     calc v + a + (a + b) = v + (a + a) + b := by abel
@@ -333,7 +334,7 @@ theorem card_stabilizer_mul {k : ℕ} (hk : finrank (ZMod 2) U = k) {x : U} (hx 
       have : g x = 0 := h0
       exact g.injective (by rw [this, map_zero])
     · intro hy
-      obtain ⟨g, hg⟩ := CFSG.LargeExtraspecial.S4.exists_linearEquiv_apply_eq_of_ne (F := ZMod 2)
+      obtain ⟨g, hg⟩ := exists_linearEquiv_apply_eq_of_ne (F := ZMod 2)
         hx hy
       exact ⟨g, hg⟩
   have h1 := Subgroup.card_mul_index (MulAction.stabilizer (U ≃ₗ[ZMod 2] U) x)
@@ -540,7 +541,7 @@ theorem ker_resD_sq (hDeq : perp Q D = D) {g : Γ} (hg : resD ρ hD g = 1) : g *
       _ = ρ g v + ρ g (ρ g v - v) := map_add _ _ _
       _ = ρ g v + (ρ g v - v) := by rw [h5]
   rw [e1]
-  have h6 := add_self_zmod2 (ρ g v - v)
+  have h6 := add_self_V (ρ g v - v)
   calc ρ g v + (ρ g v - v) = v + ((ρ g v - v) + (ρ g v - v)) := by abel
     _ = v := by rw [h6, add_zero]
 

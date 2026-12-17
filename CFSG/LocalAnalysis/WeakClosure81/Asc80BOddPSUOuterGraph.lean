@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LinearRank.UnitaryDiagonal
 import CFSG.HardMathSupport.Lang.Proving.HermitianIsotropic
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSUOuterRealForm
 import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylowHom
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,12 +14,6 @@ open Matrix CFSG.Open CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ}
-
-private lemma map_mulVec {k K : Type*} [Field k] [Field K] (φ : k →+* K) {ι : Type*}
-    [Fintype ι] (M : Matrix ι ι k) (x : ι → k) :
-    M.map φ *ᵥ (fun i => φ (x i)) = fun i => φ ((M *ᵥ x) i) := by
-  funext i
-  simp only [mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul]
 
 private lemma map_dotProduct {k K : Type*} [Field k] [Field K] (φ : k →+* K) {ι : Type*}
     [Fintype ι] (x y : ι → k) :
@@ -97,7 +92,7 @@ theorem exists_real_isotropic_stable (h : UnitaryFieldData p f K) (hn : 5 ≤ n)
       v ⬝ᵥ (M.map φ *ᵥ v) = φ (x ⬝ᵥ (M *ᵥ x)) := by
     intro M
     show (fun i => φ (x i)) ⬝ᵥ (M.map φ *ᵥ fun i => φ (x i)) = φ (x ⬝ᵥ (M *ᵥ x))
-    rw [map_mulVec, map_dotProduct]
+    rw [kl3clc_map_mulVec, map_dotProduct]
   have hvne : v ≠ 0 := by
     intro hv
     apply hx0
@@ -110,7 +105,7 @@ theorem exists_real_isotropic_stable (h : UnitaryFieldData p f K) (hn : 5 ≤ n)
   have hvbar : (fun i => h.bar (v i)) = v := funext hvr
   have hur : ∀ i, h.bar (u i) = u i := by
     intro i
-    have hh := congrFun (map_mulVec h.bar X v) i
+    have hh := congrFun (kl3clc_map_mulVec h.bar X v) i
     rw [hvbar, hXr] at hh
     exact hh.symm
   have hubar : (fun i => h.bar (u i)) = u := funext hur
@@ -577,7 +572,7 @@ theorem exists_stable_isotropic_of_real (h : UnitaryFieldData p f K)
       (fun i => h.bar (fP x i)) = M.map h.bar *ᵥ (fun i => h.bar (x i)) := by
     intro x
     rw [hfP]
-    exact (map_mulVec h.bar M x).symm
+    exact (kl3clc_map_mulVec h.bar M x).symm
   have hAP' : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * M = μ⁻¹ • (M * X) := by
     have hh := hAP
     rw [Matrix.smul_mul] at hh

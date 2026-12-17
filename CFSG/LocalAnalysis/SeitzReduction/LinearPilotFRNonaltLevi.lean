@@ -167,10 +167,6 @@ end Isometry
 
 section Spec
 
-theorem isPerfect_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    [Group.IsPerfect H] : Group.IsPerfect G :=
-  Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-
 theorem levi_spec [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hq : 4 ≤ Nat.card K) {r : ℕ}
     (hr : n = 2 * r + 2) (hr1 : 1 ≤ r) (i : Fin n) :
     IsSimpleGroup (levi (K := K) i) ∧ ⁅levi (K := K) i, levi (K := K) i⁆ = levi i ∧
@@ -189,7 +185,7 @@ theorem levi_spec [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hq : 4 ≤ Nat
       CFSG.RankThree.PartOne.KCRootAxis.sl2_isSimpleGroup hq
     have : Group.IsPerfect (SpecialLinearGroup (Fin 2) K) :=
       InvPlacement.isPerfect_specialLinearGroup_of_four_le hq (Fin 2)
-    have : Group.IsPerfect (levi (K := K) i) := isPerfect_of_mulEquiv e'
+    have : Group.IsPerfect (levi (K := K) i) := Quasithin.LRed6.isPerfect_of_equiv e'
     refine ⟨e'.isSimpleGroup_congr.2 hs, Subgroup.commutator_eq_self, ?_⟩
     have hcyc := CFSG.RankThree.PartOne.KCRootAxis.out_sl2_isCyclic (K := K)
     exact commutatorElement_mem_inner_of_mulEquiv e' (fun a b => hcyc.commGroup.mul_comm a b)
@@ -199,7 +195,7 @@ theorem levi_spec [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hq : 4 ≤ Nat
     set e' : levi (K := K) i ≃* StatedProj (StatedSp r K) := e.trans e₃ with he'
     have hne : ¬(r = 2 ∧ Nat.card K = 2) := fun h => by omega
     obtain ⟨hs, hp⟩ := CFSG.RankThree.PartOne.KCSpComm.simple_perfect_statedProj (k := K) hr2 hne
-    have : Group.IsPerfect (levi (K := K) i) := isPerfect_of_mulEquiv e'
+    have : Group.IsPerfect (levi (K := K) i) := Quasithin.LRed6.isPerfect_of_equiv e'
     refine ⟨e'.isSimpleGroup_congr.2 hs, Subgroup.commutator_eq_self, ?_⟩
     rcases (by omega : r = 2 ∨ 3 ≤ r) with rfl | hr3
     · exact commutatorElement_mem_inner_of_mulEquiv e' (statedSp_two_outer_comm hK)

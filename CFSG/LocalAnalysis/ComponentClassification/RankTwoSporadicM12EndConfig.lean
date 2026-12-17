@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12End175
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1a
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12EndModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -78,7 +80,7 @@ theorem false_of_config
   have hRK : IsSylowOf 2 (S₀ ⊓ K) K :=
     hS₀.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTKN)
   have hTRK : T ≤ normalizer ((S₀ ⊓ K : Subgroup G) : Set G) := fun t ht =>
-    Asc76.Sec5.mem_normalizer_inf (le_normalizer (hTS₀ ht)) (hTKN ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hTS₀ ht)) (hTKN ht)
   set RK := S₀ ⊓ K with hRKdef
   obtain ⟨hRKab, hRKcard⟩ := sq_eq_one_of_isSylowOf_conj (T := RK) (g := 1) hR hRab
     (by rw [rightConjugate_one]; exact hRK)
@@ -96,7 +98,7 @@ theorem false_of_config
   have htD : ((ψ t : ↥autModel) : Equiv.Perm (Fin 24)) ∈ blockGroup := by
     rw [htψ]
     exact (mem_normalizer_iff.mp
-      ((normal_subgroupOf_iff_le_normalizer blockGroup_le_autModel).1 m12_normal hwR) _).mp
+      ((normal_subgroupOf_iff_le_normalizer blockGroup_le_autModel).1 ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SM.normal_blockGroup_subgroupOf hwR) _).mp
       hF.mem_P
   have ht₀1 : permOfArr 24 (m12T0 m12E0) ≠ 1 := by
     intro h1
@@ -121,7 +123,7 @@ theorem false_of_config
       simpa using (hψ.eq_one_iff _).mp h1
     have e1 : (t : G) = a' * (a'⁻¹ * t) := by group
     rw [e1]
-    exact mul_mem (mem_sup_left ha') (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left ha') (Subgroup.mem_sup_right hk)
   obtain ⟨a, ha, r, hr, htar⟩ := Asc76.Sec5.exists_mul_of_mem_sup_centralizer hRK htAK
     (hTRK htT) (m := 1) (by rw [pow_one]; exact ht2)
   have hrK : r ∈ K := hRK.le hr
@@ -142,7 +144,7 @@ theorem false_of_config
     exact mem_normalizer_conj_of_commute' hA htK ht1 ht2
       (mem_centralizer_iff.mp (hRKC hx) t htT).symm
   exact false_of_endgame_out hA hZ blockGroup_le_autModel
-    ((normal_subgroupOf_iff_le_normalizer blockGroup_le_autModel).1 m12_normal)
+    ((normal_subgroupOf_iff_le_normalizer blockGroup_le_autModel).1 ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SM.normal_blockGroup_subgroupOf)
     m12Commutator_mem hF hψ hcen hg hRK hRKab hRK4 hT hTab hT4 hTN hRKN
 
 end CFSG.ComponentClassification.RankTwoSporadic.M12

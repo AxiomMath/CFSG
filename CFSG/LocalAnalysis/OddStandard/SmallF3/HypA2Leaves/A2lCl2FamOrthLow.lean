@@ -10,8 +10,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageSplit
 public import CFSG.LieType.Universal.SymplecticRoots
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -67,7 +68,7 @@ theorem cl24_orthogonal_five_component_oddLieCentralQuotient {K W : Type} [Field
     exact absurd (h1 ▸ hodd) (by decide)
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
-  exact ⟨.PSp, 2, e, hRel e rfl, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨.PSp, 2, e, hRel e rfl, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide,
       LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)⟩
 
@@ -83,7 +84,7 @@ theorem cl24_orthogonal_split_four_component_oddLieCentralQuotient {K W : Type} 
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   by_cases hK3 : Nat.card K = 3
-  · have := ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+  · have := ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
       hodd Q hQ hdim hS).2 hK3).1
     exact (not_isComponent_of_isSolvable hM).elim
   obtain ⟨-, e', -, -, hsup, hq₁, hq₂, hn₁, hn₂, -, hperf, -⟩ :=

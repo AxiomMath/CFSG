@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.WordsSSound
 public import CFSG.Permutation.FinPack
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -64,15 +65,6 @@ theorem rel_sq {A : List ℕ} {X : ℕ} (h : Rel3 7 49 A X) : Rel3 7 49 (mmulL 3
   have hm := mul3s_sound consts7 h.1 h.1
   exact ⟨hm.1, by rw [mul7, hm.2, h.2, toMatL_mmulL]⟩
 
-theorem exists_left_of_forall₂ {α β : Type} {R : α → β → Prop} :
-    ∀ {l1 : List α} {l2 : List β}, List.Forall₂ R l1 l2 → ∀ b ∈ l2, ∃ a ∈ l1, R a b
-  | [], [], List.Forall₂.nil, _, hb => by simp at hb
-  | a :: l1, b :: l2, List.Forall₂.cons hab hr, b', hb' => by
-    rcases List.mem_cons.1 hb' with rfl | hb'
-    · exact ⟨a, List.mem_cons_self, hab⟩
-    · obtain ⟨a', ha', h⟩ := exists_left_of_forall₂ hr b' hb'
-      exact ⟨a', List.mem_cons_of_mem _ ha', h⟩
-
 theorem closed_of_check {As G : List (List ℕ)} {qs gs : List ℕ} (hA : ∀ A ∈ As, A.length ≤ 49)
     (hG : List.Forall₂ (Rel3 7 49) G gs) (hqs : words7 (As.map (pk3 49)) = qs)
     (hc : closeB qs gs = true) :
@@ -81,10 +73,10 @@ theorem closed_of_check {As G : List (List ℕ)} {qs gs : List ℕ} (hA : ∀ A 
   have hF := forall₂_wordsS consts7 As hA
   change List.Forall₂ (Rel3 7 49) (wordsL 3 7 As) (words7 (As.map (pk3 49))) at hF
   rw [hqs] at hF
-  obtain ⟨X, hX, rX⟩ := exists_of_forall₂ hF A hA'
-  obtain ⟨Y, hY, rY⟩ := exists_of_forall₂ hG γ hγ
+  obtain ⟨X, hX, rX⟩ := fa_left hF A hA'
+  obtain ⟨Y, hY, rY⟩ := fa_left hG γ hγ
   have hm := memK_iff.1 (allK_iff.1 (allK_iff.1 hc X hX) Y hY)
-  obtain ⟨B, hB, rB⟩ := exists_left_of_forall₂ hF _ hm
+  obtain ⟨B, hB, rB⟩ := fa_right hF _ hm
   have mP : mat3 7 49 (mul7 X Y) = mat3 7 49 X * mat3 7 49 Y := (mul3s_sound consts7 rX.1 rY.1).2
   have e : toMatL 3 7 B = toMatL 3 7 (mmulL 3 7 A γ) := by
     rw [toMatL_mmulL, ← rX.2, ← rY.2, ← mP, rB.2]

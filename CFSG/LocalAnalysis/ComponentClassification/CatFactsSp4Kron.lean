@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -37,12 +38,6 @@ theorem kron_smul_left (c : K) (g h : Matrix (Fin 2) (Fin 2) K) :
 theorem formJ_eq_kron : formJ 2 K = kron J₁ 1 := by
   simp [formJ, kron, J₁]
 
-theorem transpose_mul_J₁_mul {R : Type*} [CommRing R] (g : Matrix (Fin 2) (Fin 2) R) :
-    gᵀ * !![0, 1; -1, 0] * g = g.det • !![0, 1; -1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, det_fin_two] <;> ring
-
 theorem kron_left_injective (X Y : Matrix (Fin 2) (Fin 2) K) (h : kron J₁ X = kron J₁ Y) :
     X = Y := by
   have := (fromBlocks_inj.mp h).2.1
@@ -51,7 +46,7 @@ theorem kron_left_injective (X Y : Matrix (Fin 2) (Fin 2) K) (h : kron J₁ X = 
 theorem kron_symplectic_iff (g h : Matrix (Fin 2) (Fin 2) K) :
     (kron g h)ᵀ * formJ 2 K * kron g h = formJ 2 K ↔ g.det • (hᵀ * h) = 1 := by
   rw [formJ_eq_kron, kron_transpose, kron_mul, kron_mul, Matrix.mul_one,
-    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_J₁_mul g, kron_smul_left]
+    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_gram_two_mul g, kron_smul_left]
   exact ⟨kron_left_injective _ _, fun h' => by rw [h']⟩
 
 @[expose] def diag2 (a b : K) : Matrix (Fin 2) (Fin 2) K := !![a, 0; 0, b]
@@ -100,8 +95,8 @@ theorem blk_injective (g h g' h' : Matrix (Fin 2) (Fin 2) K) (hb : blk g h = blk
 theorem blk_symplectic_iff (g h : Matrix (Fin 2) (Fin 2) K) :
     (blk g h)ᵀ * formJ 2 K * blk g h = formJ 2 K ↔ g.det = 1 ∧ h.det = 1 := by
   rw [formJ_eq_blk, blk_transpose, blk_mul, blk_mul,
-    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_J₁_mul g,
-    show hᵀ * J₁ * h = h.det • J₁ from transpose_mul_J₁_mul h]
+    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_gram_two_mul g,
+    show hᵀ * J₁ * h = h.det • J₁ from transpose_mul_gram_two_mul h]
   constructor
   · intro hb
     obtain ⟨h1, h2⟩ := blk_injective _ _ _ _ hb
@@ -179,3 +174,57 @@ theorem mem_spScalars_iff (g : StatedSp 2 K) :
       by_cases hij : i = j <;> simp [hij, Matrix.neg_apply]
 
 end CFSG.ComponentClassification.CatFactsSp4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsSp4
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem kron_neg_one_neg_one : kron (-1 : Matrix (Fin 2) (Fin 2) K) (-1) = 1 := by
+  rw [← kron_one_one]
+  ext i j
+  rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;> simp [kron]
+
+end CFSG.ComponentClassification.CatFactsSp4
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.Assembly.LowTwoRank
+open CFSG.ComponentClassification.CatFactsSp4
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.Odd87.fieldAlpha_proj (A : gsp 2 K) (σ : K ≃+* K) (x : ↥(StatedSp 2 K)) :
+    (SymplecticHigher.conjAut 2 K A * fieldAut 2 K σ) (proj 2 K x) =
+      proj 2 K ((conjSp 2 K A * fieldSp 2 K σ) x) := rfl
+
+end CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+open CFSG
+open CFSG.ComponentClassification.CatFactsSp4
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem trace_kron_one (g : Matrix (Fin 2) (Fin 2) K) : (kron g 1).trace = 2 * g.trace := by
+  simp [kron, Matrix.trace, Fintype.sum_sum_type, Fin.sum_univ_two]
+  ring
+
+end CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.Sp4
+open Matrix
+open CFSG.ComponentClassification.CatFactsSp4
+variable {K : Type} [Field K]
+
+public theorem kron_one_left (h : Matrix (Fin 2) (Fin 2) K) : kron 1 h = fromBlocks h 0 0 h := by
+  simp [kron]
+
+end CFSG.ClassicalInvolution.Q3.TA3.Sp4

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTPerm10
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpTType
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpType
+public import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,25 +15,19 @@ open Subgroup CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
 
 namespace A8Cycles
 
-theorem mem_alt8_of_two_swaps {a b c d : Fin 8} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 8) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  rfl
-
 @[expose] def five : alternatingGroup (Fin 8) :=
   ⟨(Equiv.swap 0 1 * Equiv.swap 1 2) * (Equiv.swap 2 3 * Equiv.swap 3 4),
-    mul_mem (mem_alt8_of_two_swaps (by decide) (by decide))
-      (mem_alt8_of_two_swaps (by decide) (by decide))⟩
+    mul_mem (CFSG.mem_alt8_of_two_swaps (by decide) (by decide))
+      (CFSG.mem_alt8_of_two_swaps (by decide) (by decide))⟩
 
 @[expose] def three : alternatingGroup (Fin 8) :=
-  ⟨Equiv.swap 5 6 * Equiv.swap 6 7, mem_alt8_of_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 5 6 * Equiv.swap 6 7, CFSG.mem_alt8_of_two_swaps (by decide) (by decide)⟩
 
 @[expose] def wFive : alternatingGroup (Fin 8) :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 1 5, mem_alt8_of_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 1 * Equiv.swap 1 5, CFSG.mem_alt8_of_two_swaps (by decide) (by decide)⟩
 
 @[expose] def wThree : alternatingGroup (Fin 8) :=
-  ⟨Equiv.swap 4 5 * Equiv.swap 5 6, mem_alt8_of_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 4 5 * Equiv.swap 5 6, CFSG.mem_alt8_of_two_swaps (by decide) (by decide)⟩
 
 theorem five_pow : five ^ 5 = 1 := by decide
 

@@ -97,10 +97,10 @@ theorem QShapeNS.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h 
   · obtain ⟨p, f, hp, hp2, hq, h⟩ := h
     refine Or.inr (Or.inl ⟨p, f, hp, hp2, hq, ?_⟩)
     rcases h with h | h
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
+    · exact Or.inl (LieModel.of_mulEquiv e h)
+    · exact Or.inr (LieModel.of_mulEquiv e h)
   · obtain ⟨f, h⟩ := h
-    exact Or.inr (Or.inr (Or.inl ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h⟩))
+    exact Or.inr (Or.inr (Or.inl ⟨f, LieModel.of_mulEquiv e h⟩))
   · obtain ⟨e'⟩ := h
     exact Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))
 
@@ -185,3 +185,22 @@ structure IsAdmPair (x : G) (K A : Subgroup G) (y : G) (Lb : Subgroup (Centraliz
 end Pairs
 
 end CFSG.GH74.Generic.BProg
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.T4.T4ElimAssembly
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open CFSG.Blueprint
+
+public theorem qShape3_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3 A) :
+    QShape3 B := by
+  obtain ⟨p, f, hp, hp2, hq, h⟩ := h
+  refine ⟨p, f, hp, hp2, hq, ?_⟩
+  rcases h with h | h
+  · exact Or.inl (LieModel.of_mulEquiv e h)
+  · exact Or.inr (LieModel.of_mulEquiv e h)
+
+end CFSG.GH74.Generic.BProg.B2.T4.T4ElimAssembly

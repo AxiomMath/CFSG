@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.L3FUnitaryLine
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -23,12 +24,6 @@ theorem eq_one_of_conj_smul_trace {M N T : Matrix (Fin 3) (Fin 3) K} (hNM : N * 
     smul_eq_mul] at ht
   have : (c - 1) * Matrix.trace T = 0 := by linear_combination -ht
   exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right htr)
-
-theorem mul_eq_mul_of_conj_eq' {M N T : Matrix (Fin 3) (Fin 3) K} (hNM : N * M = 1)
-    (hc : M * T * N = T) : M * T = T * M := by
-  calc M * T = M * T * (N * M) := by rw [hNM, mul_one]
-    _ = M * T * N * M := by rw [mul_assoc (M * T) N M]
-    _ = T * M := by rw [hc]
 
 theorem trace_swapMat : Matrix.trace (swapMat K) = -1 := by
   simp [swapMat, Matrix.trace_fin_three]
@@ -89,11 +84,11 @@ theorem eq_smul_one_of_conj_smul {M N : Matrix (Fin 3) (Fin 3) K} (hNM : N * M =
     (by rw [trace_swapMat']; exact neg_ne_zero.2 one_ne_zero)
   rw [hcE1, one_smul] at hcE
   rw [hcE1', one_smul] at hcE'
-  have h2 := mul_eq_mul_of_conj_eq' hNM hcE
-  have h3 := mul_eq_mul_of_conj_eq' hNM hcE'
+  have h2 := mul_eq_mul_of_conj_eq hNM hcE
+  have h3 := mul_eq_mul_of_conj_eq hNM hcE'
   have hcD1 : cD = 1 := eq_one_of_conj_smul_diag hNM hMN hω.pow_eq_one h2 hcD hcD0
   rw [hcD1, one_smul] at hcD
-  have h1 := mul_eq_mul_of_conj_eq' hNM hcD
+  have h1 := mul_eq_mul_of_conj_eq hNM hcD
   exact Sec19.Item19Res6Proof.eq_smul_one_of_commute M hω h1 h2 h3
 
 end Matrices
@@ -163,7 +158,7 @@ theorem psuConj_eq_one_of_fixes (h : UnitaryFieldData p f K) (hQ : p ^ f % 3 = 2
     have h1 : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hQ]
     have h2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ (by omega)
     omega
-  obtain ⟨ω, hω⟩ := Sec19.Item19Res5Proof.exists_isPrimitiveRoot_three hK3
+  obtain ⟨ω, hω⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
   have hω3 : ω ^ 3 = 1 := hω.pow_eq_one
   have hωk : ω ∈ k := (hk ω).2 (ringEquiv_fix_of_cube hσ3 hω3)
   have hωN : h.norm ω = 1 := by

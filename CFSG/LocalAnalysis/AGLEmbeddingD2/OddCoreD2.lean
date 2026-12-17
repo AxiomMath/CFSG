@@ -98,7 +98,7 @@ theorem false_of_oddCore_not_centralized (h : D2L2Data p M H R X) (hD1 : D1For G
   have hrank : 4 ≤ Open.pRank s Sg :=
     stmtOddCoreRankScalar hs hs2 hp hp5 hsp Sg (barM M X) (mk ⟨t, htM⟩) lam
       CFSG.pCore_isPGroup (le_top.trans hSgN) h.isElemAbelian_barM h.card_barM
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htX) hlam
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) hlam
       (barM_conj_pow_eq_pow htM hscal)
       (fun k hk0 hkm _ hY₀ hcard => h.pow_notMem_normalizer_barM htM htX horb hk0 hkm hY₀ hcard)
       hns

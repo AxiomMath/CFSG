@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFFamilies
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerTransport
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -22,20 +25,6 @@ variable {X : Type} [Group X] [Finite X]
 private theorem f153_map_conj_eq_self {G H : Type*} [Group G] [Group H] (f : G →* H)
     (l y : G) (h : f l * f y = f y * f l) : f (l * y * l⁻¹) = f y := by
   rw [map_mul, map_mul, map_inv, h, mul_inv_cancel_right]
-
-private theorem f153_oResidual_normal (Y : Type*) [Group Y] : (oResidual 2 Y).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    refine Subgroup.subset_closure ?_
-    have h : orderOf (g * y * g⁻¹) = orderOf y := by
-      simpa using (MulAut.conj g).orderOf_eq y
-    change Nat.Coprime (orderOf (g * y * g⁻¹)) 2
-    rw [h]
-    exact hy
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa [mul_assoc] using Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
 
 
 theorem comm_W315_ne_bot
@@ -94,8 +83,8 @@ theorem not_thompsonJ_le_centralizer_W315
   have hWn : (W315 X).Normal :=
     Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (isTwoReducedIn_W315 hq hWL).2.1)
   have hCn : (Subgroup.centralizer (W315 X : Set X)).Normal := Subgroup.normal_centralizer
-  have hLn : (oResidual 2 X).Normal := f153_oResidual_normal X
-  have hKn : (oResidual 2 (X ⧸ CFSG.pCore 2 X)).Normal := f153_oResidual_normal _
+  have hLn : (oResidual 2 X).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual X
+  have hKn : (oResidual 2 (X ⧸ CFSG.pCore 2 X)).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual _
   have hK : CFSG.IsComponent (oResidual 2 (X ⧸ CFSG.pCore 2 X)) := ⟨hq, hKn.isSubnormal⟩
   have hWQ : W315 X ≤ Subgroup.centralizer (CFSG.pCore 2 X : Set X) :=
     (Subgroup.closure_le _).mpr fun x hx => hx.1.2
@@ -167,11 +156,6 @@ theorem not_thompsonJ_le_centralizer_W315
       exact le_sSup ⟨Subgroup.normalCore_normal S, hcoreP⟩
     exact hJ (hJcore.trans hcoreQ)
 
-omit [Finite X] in
-theorem pCore_le_centralizer_W315 :
-    CFSG.pCore 2 X ≤ Subgroup.centralizer (W315 X : Set X) :=
-  CFSG.AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self _
-
 theorem oResidual_quotient_eq_map {S : Subgroup X} (hS2 : IsPGroup 2 S)
     (hXS : oResidual 2 X ⊔ S = ⊤) :
     oResidual 2 (X ⧸ CFSG.pCore 2 X) =
@@ -235,8 +219,8 @@ theorem exists_central_factor_W315 (hS2 : IsPGroup 2 S)
     rw [hφ1]
     have h1 : QuotientGroup.mk' Q (l : X) = 1 := congrArg Subtype.val hl
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact pCore_le_centralizer_W315 h1
-  have hq' := CFSG.HardMathSupport.Cooperstein.Coordinator.isQuasisimple_to_open' hq
+    exact SimsBaumann.sbl2triv_pCore_le_centralizer h1
+  have hq' := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hLn : L.Normal := Stage1.Thm6.Prod.oResidual_normal 2 X
   have hcen : ∀ a ∈ φ.ker, π a ∈ Subgroup.center ↥K := by
     have hN : (φ.ker.map π).Normal := Subgroup.Normal.map inferInstance π hπ
@@ -272,13 +256,13 @@ theorem isQuasisimple_autOn_W315 (hS2 : IsPGroup 2 S) (hXS : oResidual 2 X ⊔ S
     (hWL : ⁅W315 X, oResidual 2 X⁆ ≠ ⊥) :
     CFSG.IsQuasisimple ↥(autOn (oResidual 2 X) (W315 X)) := by
   obtain ⟨h, hs, hk⟩ := exists_central_factor_W315 hS2 hXS hq hWL
-  have hq' := isQuasisimple_to_open' hq
+  have hq' := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hperf : ⁅(⊤ : Subgroup ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X))),
       (⊤ : Subgroup ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)))⁆ = ⊤ := by
     rw [← _root_.commutator_def]; exact hq'.1
   obtain ⟨e⟩ := StarAux.nonempty_quotientCenterEquiv_of_central_ker h hs hk hperf
   have := hq'.2
-  exact isQuasisimple_of_open' ⟨StarAux.commutator_eq_top_of_surjective h hs hq'.1,
+  exact B1Red.isQuasisimple_of_open ⟨StarAux.commutator_eq_top_of_surjective h hs hq'.1,
     e.symm.isSimpleGroup⟩
 
 theorem nonempty_autOn_centerQuotientEquiv_W315 (hS2 : IsPGroup 2 S)
@@ -288,7 +272,7 @@ theorem nonempty_autOn_centerQuotientEquiv_W315 (hS2 : IsPGroup 2 S)
     Nonempty (↥(autOn (oResidual 2 X) (W315 X)) ⧸ Subgroup.center ↥(autOn (oResidual 2 X) (W315 X)) ≃*
       ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) ⧸ Subgroup.center ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X))) := by
   obtain ⟨h, hs, hk⟩ := exists_central_factor_W315 hS2 hXS hq hWL
-  have hq' := isQuasisimple_to_open' hq
+  have hq' := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hperf : ⁅(⊤ : Subgroup ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X))),
       (⊤ : Subgroup ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)))⁆ = ⊤ := by
     rw [← _root_.commutator_def]; exact hq'.1
@@ -307,7 +291,7 @@ theorem quasithinGenFitting_autOn_top (hS2 : IsPGroup 2 S) (hXS : oResidual 2 X 
   refine CFSG.Quasithin.InternalSec.quasithinGenFitting_eq_of_two_pow
     (CFSG.Quasithin.InternalSec.autOn_le_autOn_of_le le_top)
     (CFSG.Quasithin.InternalSec.autOn_normal_of (fun y _ => ?_))
-    (isQuasisimple_to_open' (isQuasisimple_autOn_W315 hS2 hXS hq hWL))
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_autOn_W315 hS2 hXS hq hWL))
     (CFSG.Quasithin.InternalSec.autOn_two_of hLV fun y hy => ?_)
     (CFSG.QuasithinUnique.Setup.pCoreOf_autOn_eq_bot (isTwoReducedIn_W315 hq hWL))
   · exact (Subgroup.normalizer_eq_top_iff.mpr hLn) ▸ Subgroup.mem_top y
@@ -341,12 +325,12 @@ theorem ffHyp_W315 (hK : CFSG.Open.IsKGroup X) (hS2 : IsPGroup 2 S)
     exact (Subgroup.map_eq_bot_iff_of_injective _
       (autOn (⊤ : Subgroup X) (W315 X)).subtype_injective).mp h5
   · obtain ⟨e⟩ := nonempty_autOn_centerQuotientEquiv_W315 hS2 hXS hq hWL
-    have hq' := isQuasisimple_to_open' hq
+    have hq' := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
     have hnonab : ∃ a b : ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) ⧸
         Subgroup.center ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)), a * b ≠ b * a := hq.2.2
     have hcat : CFSG.Open.IsCatalogGroup (↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) ⧸
         Subgroup.center ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X))) :=
-      ((catalogSimpleSections_of_isKGroup hK).quotient (CFSG.pCore 2 X))
+      ((AGLEmbedding.catalogSimpleSections_of_isKGroup hK).quotient (CFSG.pCore 2 X))
         (oResidual 2 (X ⧸ CFSG.pCore 2 X))
         (Subgroup.center ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X))) inferInstance hq'.2 hnonab
     exact CFSG.AGLEmbedding.IsCatalogGroup.of_mulEquiv e hcat
@@ -383,30 +367,6 @@ theorem false_of_noFFModule_of_pushing_up
 
 end Core
 
-theorem le_normalizer_map_subtype_of_normal {G : Type} [Group G] {H : Subgroup G}
-    {C : Subgroup ↥H} (hC : C.Normal) :
-    H ≤ Subgroup.normalizer ((C.map H.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    have hn' : n ∈ C.map H.subtype := hn
-    obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hn'
-    refine Subgroup.mem_map.mpr ⟨(⟨g, hg⟩ : H) * c * (⟨g, hg⟩ : H)⁻¹, hC.conj_mem c hc _, ?_⟩
-    simp
-  · intro hn
-    have hn' : g * n * g⁻¹ ∈ C.map H.subtype := hn
-    obtain ⟨c, hc, hcn⟩ := Subgroup.mem_map.mp hn'
-    have hconj : (⟨g, hg⟩ : H)⁻¹ * c * (⟨g, hg⟩ : H) ∈ C := by
-      have h := hC.conj_mem c hc (⟨g, hg⟩ : H)⁻¹
-      rwa [inv_inv] at h
-    refine Subgroup.mem_map.mpr ⟨_, hconj, ?_⟩
-    have key : H.subtype ((⟨g, hg⟩ : H)⁻¹ * c * (⟨g, hg⟩ : H)) = g⁻¹ * H.subtype c * g := by
-      simp
-    rw [key, hcn]
-    group
-
 theorem leaf_false_of_noFFModule {G : Type} [Group G] [Finite G] {Y S : Subgroup G}
     (hKH : CFSG.Open.IsKGroup ↥(Y ⊔ S))
     (hY : generalizedFitting ↥Y = CFSG.pCore 2 ↥Y)
@@ -433,7 +393,7 @@ theorem leaf_false_of_noFFModule {G : Type} [Group G] [Finite G] {Y S : Subgroup
       have h2 := hSmap
       rw [h, Subgroup.map_bot] at h2
       exact h2.symm
-    exact (Push153.thompsonJ_le_self S).trans (hSb.le.trans bot_le)
+    exact (B6.thompsonJ_le S).trans (hSb.le.trans bot_le)
   have hQS' : CFSG.pCore 2 ↥(Y ⊔ S) ≤ S.subgroupOf (Y ⊔ S) := by
     intro x hx
     rw [Subgroup.mem_subgroupOf]
@@ -462,7 +422,7 @@ theorem leaf_false_of_noFFModule {G : Type} [Group G] [Finite G] {Y S : Subgroup
       exact hC'b ((Subgroup.map_eq_bot_iff_of_injective C' (Y ⊔ S).subtype_injective).mp h)
     · exact Subgroup.map_le_iff_le_comap.mpr hC'S
     · let ι : ↥(S.subgroupOf (Y ⊔ S)) ≃* ↥S := Subgroup.subgroupOfEquivOfLe (le_sup_right : S ≤ Y ⊔ S)
-      have hc := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.characteristic_map_equiv' ι hC'char
+      have hc := characteristic_map_equiv ι hC'char
       have heq : (C'.subgroupOf (S.subgroupOf (Y ⊔ S))).map ι.toMonoidHom =
           (C'.map (Y ⊔ S).subtype).subgroupOf S := by
         ext x

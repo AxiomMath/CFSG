@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K133.ProjUnip4
 public import CFSG.RankThree.PartOne.K133.InnerRed
 public import CFSG.RankThree.PartOne.CTP.SeitzToral
 public import CFSG.RankThree.PartOne.LIT.RankProjective
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.RankThree.PartOne.K133
 
 open CFSG CFSG.RankThree.GroupTheory CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem exists_natCast_of_card_eq_prime {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
-    (hcard : Nat.card K = p) (c : K) : ∃ k : ℕ, (k : K) = c := by
-  have hbij : Function.Bijective (ZMod.castHom (dvd_refl p) K) :=
-    (ZMod.castHom (dvd_refl p) K).injective.bijective_of_nat_card_le (by rw [hcard, Nat.card_zmod])
-  obtain ⟨z, rfl⟩ := hbij.2 c
-  refine ⟨z.val, ?_⟩
-  rw [← map_natCast (ZMod.castHom (dvd_refl p) K) z.val, ZMod.natCast_zmod_val]
 
 theorem exists_lift_elemAb_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
     {p N : ℕ} (hp : p.Prime) (hN : ¬ p ∣ N) (M : Subgroup (GL ι K))
@@ -89,10 +82,6 @@ theorem statedProj_card_le_of_bound {ι : Type} [Fintype ι] [DecidableEq ι] {K
     exact ⟨⟨x, hx⟩, rfl⟩
   exact (Nat.card_le_card_of_surjective _ hsurj).trans hle
 
-theorem statedSL_det_eq_one {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K} (hg : g ∈ StatedSL n K) :
-    (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
 theorem statedSL_scalar_pow {n : ℕ} {K : Type} [Field K] (z : StatedSL n K)
     (hz : (z : GL (Fin n) K) ∈ StatedScalars (Fin n) K) : z ^ n = 1 := by
   apply Subtype.ext
@@ -100,7 +89,7 @@ theorem statedSL_scalar_pow {n : ℕ} {K : Type} [Field K] (z : StatedSL n K)
   have hc : (z : GL (Fin n) K) ∈ Subgroup.center (GL (Fin n) K) := by
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
     exact hz
-  have := LIT.pow_card_eq_one_of_det (z : GL (Fin n) K) hc (statedSL_det_eq_one z.2)
+  have := LIT.pow_card_eq_one_of_det (z : GL (Fin n) K) hc (Open.StatedAPI.det_of_mem_statedSL z.2)
   simpa using this
 
 theorem goodRes_statedProj_four_char {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
@@ -110,7 +99,7 @@ theorem goodRes_statedProj_four_char {K : Type} [Field K] [Finite K] {p : ℕ} [
     (hOut : ∀ E : Subgroup (MulAut (StatedProj M)), IsElementaryAbelian p E → E ≤ inner (StatedProj M)) :
     GoodRes p (StatedProj M) := by
   have hp : p.Prime := Fact.out
-  have hZ : Subgroup.center (StatedProj M) = ⊥ := center_eq_bot_of_simple_nonabelian hne
+  have hZ : Subgroup.center (StatedProj M) = ⊥ := center_eq_bot_of_nonabelian hne
   refine goodRes_of_inner_noConfig_el hp hZ hOut ?_
   intro C hC hCc Kb hKs hKn hpKb hall
   exact statedProj_four_no_config hp5 hK hι M C hC hCc Kb hKn hall

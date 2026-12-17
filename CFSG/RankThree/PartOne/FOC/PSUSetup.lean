@@ -51,7 +51,7 @@ theorem phiS_apply_of_mem_normOneScalars {g : ↥(gramSU h (idGram K n))}
   obtain ⟨c, -, -, hc⟩ := hg
   refine ⟨(c : K), fun v => ?_⟩
   change (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) v = _
-  rw [hc, GeneralLinearGroup.coe_scalar, Matrix.toLin'_apply, Matrix.scalar_apply]
+  rw [hc, GeneralLinearGroup.coe_scalar, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.scalar_apply]
   ext i
   simp [Matrix.mulVec_diagonal]
 

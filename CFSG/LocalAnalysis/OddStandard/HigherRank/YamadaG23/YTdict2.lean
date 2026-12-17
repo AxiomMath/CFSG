@@ -37,7 +37,7 @@ theorem s3_outer_of_not_mem_M (hS : HRSetting G L) {x : G} (hxH : x ∈ s.H)
 theorem s3_jSub_H (hS : HRSetting G L) (hOut : (innerAut (L ⧸ center L)).index = 2)
     (hRT : s.R ≠ s.T) : jSub L s.H = ⊤ := by
   have hnotle : ¬ s.T ≤ s.R := fun h => hRT (le_antisymm h s.R_le_T).symm
-  obtain ⟨x, hxT, hxR⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨x, hxT, hxR⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hxH : x ∈ s.H := s.sylow_T.1 hxT
   have hxM : x ∉ L ⊔ centIn s.H L := s3_not_mem_M s hS hxT hxR
   have hxN : x ∈ normalizer (L : Set G) := s3_T_le_N s hS hxT

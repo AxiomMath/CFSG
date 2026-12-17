@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.StarQuot
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -84,7 +85,7 @@ private theorem exists_lift_isPGroup (hp : p.Prime) {E : Subgroup (StarGroup p H
     exact E.one_mem
   obtain ⟨n, hn⟩ := hE.exists_card_eq
   have hcardU : Nat.card ↥U = Nat.card O * Nat.card E := by
-    simpa [U, O, π] using CFSG.ABGLocalTools.card_comap_mk' O E
+    simpa [U, O, π] using HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk O E
   have hdvd : p ^ n ∣ Nat.card ↥U := by
     rw [hcardU, hn]
     exact Dvd.intro_left _ rfl
@@ -138,7 +139,7 @@ private theorem exists_isPGroup_r_normalizing (hp : p.Prime) (hr : r.Prime) (hpr
   have hOcop : p.Coprime (Nat.card O) := by
     simpa [O] using primeComplementCore_coprime (G := ↥H) p
   have hcardT₁ : Nat.card ↥T₁ = Nat.card O * Nat.card T := by
-    simpa [T₁, O, π] using CFSG.ABGLocalTools.card_comap_mk' O T
+    simpa [T₁, O, π] using HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk O T
   have hrT : r ∣ Nat.card T := by
     rcases hT2.card_eq_or_dvd with h1 | h1
     · exact absurd (Subgroup.card_eq_one.mp h1) hT

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSlDvdRootGenHyp
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenAvoidKG
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPSL
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG.Assembly Matrix CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.RankThree.CALinearPlane
 
 namespace SlDvdRootGen
-
-private theorem two_dvd_card_of_charP_two {K : Type} [Field K] [Finite K] [CharP K 2] :
-    2 ∣ Nat.card K := by
-  have := Fintype.ofFinite K
-  have h0 : ((Fintype.card K : ℕ) : K) = 0 := by simp
-  rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff K 2 _).mp h0
 
 end SlDvdRootGen
 
@@ -31,7 +25,7 @@ theorem ggTorusRootGenAvoidKG_linearDvd {K : Type} [Field K] [Finite K] [CharP K
   intro L' _ _ ψ hψ hker hperf A hA hAI hrA h3 hsc ρ
   have hp2 : p ≠ 2 := by
     rintro rfl
-    have h2 : 2 ∣ Nat.card K := SlDvdRootGen.two_dvd_card_of_charP_two
+    have h2 : 2 ∣ Nat.card K := two_dvd_card
     have h1 : 0 < Nat.card K := Nat.card_pos
     omega
   have hp3 : 3 ≤ p := by
@@ -78,10 +72,10 @@ theorem ggTorusRootGenAvoidKG_linearDvd {K : Type} [Field K] [Finite K] [CharP K
           rw [TypeANbrDvd.permAut_apply, TypeANbrDvd.permAut_apply]
           exact hρ'.trans h₀.symm
         have hswap : Equiv.swap i j = Equiv.swap i₀ j₀ := hinj hperm
-        calc ({i, j} : Finset (Fin d)) = (Equiv.swap i j).support :=
-              (Equiv.Perm.support_swap hij).symm
-          _ = (Equiv.swap i₀ j₀).support := by rw [hswap]
-          _ = {i₀, j₀} := Equiv.Perm.support_swap hij₀
+        calc ({i, j} : Finset (Fin d)) = (Equiv.swap i j).supportFinset :=
+              (Equiv.Perm.supportFinset_swap hij).symm
+          _ = (Equiv.swap i₀ j₀).supportFinset := by rw [hswap]
+          _ = {i₀, j₀} := Equiv.Perm.supportFinset_swap hij₀
       · push Not at h
         exact ⟨⟨0, by omega⟩, ⟨0, by omega⟩, fun i j hij hρ' => absurd hρ' (h i j hij)⟩
     apply le_antisymm le_top

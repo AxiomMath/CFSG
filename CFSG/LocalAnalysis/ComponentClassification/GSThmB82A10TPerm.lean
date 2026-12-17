@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29M
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -44,10 +45,6 @@ abbrev r0 : Perm (Fin 10) := swap 8 9
 private theorem mem_U0_of {w : W} {u : Perm (Fin 10)} (hw : phiFun w = u) (hs : sign u = 1) :
     u ∈ U0 :=
   Subgroup.mem_inf.mpr ⟨mem_P.mpr ⟨w, hw⟩, mem_alternatingGroup.mpr hs⟩
-
-private theorem r_two_comm :
-    ∀ x : DihedralGroup 4, DihedralGroup.r 2 * x = x * DihedralGroup.r 2 := by
-  decide
 
 private theorem phi_comm {c1 c2 : DihedralGroup 4} (h1 : c1 = 1 ∨ c1 = DihedralGroup.r 2)
     (h2 : c2 = 1 ∨ c2 = DihedralGroup.r 2) (c3 : Multiplicative (ZMod 2)) {e : Perm (Fin 10)}
@@ -182,7 +179,7 @@ theorem mem_centralizer_U0_iff (g : Perm (Fin 10)) :
 
 theorem eq_r0_of_isSwap {g : Perm (Fin 10)} (hg : g.IsSwap) (hc : ∀ u ∈ U0, g * u = u * g) :
     g = r0 := by
-  have h2 := card_support_eq_two.mpr hg
+  have h2 := card_supportFinset_eq_two.mpr hg
   have hE := (mem_centralizer_U0_iff g).mp hc
   simp only [E8, Finset.mem_insert, Finset.mem_singleton] at hE
   rcases hE with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -233,17 +230,17 @@ theorem mem_of_commute_t {t g : Perm (Fin 10)} (htU : ∀ u ∈ U0, t * u * t⁻
 
 theorem isSwap_of_support_subset {α : Type*} [DecidableEq α] [Fintype α] {g : Perm α}
     {Δ : Finset α} (hΔ : Δ.card = 4) (hg2 : g * g = 1) (hgs : sign g = -1)
-    (hsupp : g.support ⊆ Δ) : g.IsSwap := by
+    (hsupp : g.supportFinset ⊆ Δ) : g.IsSwap := by
   have hg1 : g ≠ 1 := by
     rintro rfl
     rw [sign_one] at hgs
     exact absurd hgs (by decide)
   obtain ⟨hct, hcard, hm⟩ := cycleType_of_orderOf_two (orderOf_eq_prime (by rw [sq, hg2]) hg1)
-  have hle : g.support.card ≤ 4 := hΔ ▸ Finset.card_le_card hsupp
+  have hle : g.supportFinset.card ≤ 4 := hΔ ▸ Finset.card_le_card hsupp
   rw [sign_of_cycleType, hct, Multiset.sum_replicate, Multiset.card_replicate,
     smul_eq_mul] at hgs
-  rw [← card_support_eq_two]
-  rcases (by omega : g.support.card / 2 = 1 ∨ g.support.card / 2 = 2) with h | h
+  rw [← card_supportFinset_eq_two]
+  rcases (by omega : g.supportFinset.card / 2 = 1 ∨ g.supportFinset.card / 2 = 2) with h | h
   · omega
   · rw [h] at hgs
     exact absurd hgs (by decide)

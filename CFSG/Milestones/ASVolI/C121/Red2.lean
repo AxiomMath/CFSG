@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Milestones.ASVolI.C121.Red1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,15 +21,6 @@ theorem burnsideC121_noTwoQuotient_oTwoUpper {Ω : Type} [Group Ω] [Finite Ω] 
   obtain ⟨k₁, hk₁⟩ := exists_pow_mem_oTwoUpper X hx
   obtain ⟨k₂, hk₂⟩ := h2 _ hk₁
   exact ⟨k₁ + k₂, by rw [pow_add, pow_mul]; exact hk₂⟩
-
-theorem burnsideC121_le_normalizer_of_conj {Ω : Type} [Group Ω] {L K : Subgroup Ω}
-    (h : ∀ m ∈ L, ∀ x ∈ K, m * x * m⁻¹ ∈ K) : L ≤ Subgroup.normalizer (K : Set Ω) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h m hm x, fun hx => ?_⟩
-  have := h m⁻¹ (L.inv_mem hm) _ hx
-  simpa [mul_assoc] using this
 
 theorem burnsideC121_commutator_le_of_gen {Ω : Type} [Group Ω] {L Q V Y : Subgroup Ω}
     (hLQ : L ≤ Subgroup.normalizer (Q : Set Ω)) (hLV : L ≤ Subgroup.normalizer (V : Set Ω))
@@ -52,7 +48,7 @@ theorem burnsideC121_commutator_le_of_gen {Ω : Type} [Group Ω] {L Q V Y : Subg
   have hmemK : ∀ l, l ∈ K ↔ l ∈ L ∧ ∀ q ∈ Q, ⁅q, l⁆ ∈ V := fun l => Iff.rfl
   have hKL : K ≤ L := fun l hl => ((hmemK l).1 hl).1
   have hLK : L ≤ Subgroup.normalizer (K : Set Ω) := by
-    refine burnsideC121_le_normalizer_of_conj fun m hm l hl => ?_
+    refine le_normalizer_of_conj fun m hm l hl => ?_
     obtain ⟨hlL, hlQ⟩ := (hmemK l).1 hl
     refine (hmemK _).2 ⟨L.mul_mem (L.mul_mem hm hlL) (L.inv_mem hm), fun q hq => ?_⟩
     have hq' : m⁻¹ * q * m⁻¹⁻¹ ∈ Q :=
@@ -68,12 +64,6 @@ theorem burnsideC121_commutator_le_of_gen {Ω : Type} [Group Ω] {L Q V Y : Subg
   intro q hq l hl
   have hlK : l ∈ K := by rw [hKeq]; exact hl
   exact ((hmemK l).1 hlK).2 q hq
-
-theorem burnsideC121_e12_e21_ne {F : Type} [Field F] :
-    SL2Model.e12 (1 : F) * SL2Model.e21 1 ≠ SL2Model.e21 1 * SL2Model.e12 1 := by
-  intro h
-  have h3 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h3
 
 theorem burnsideC121_L_le_X {Ω : Type} [Group Ω] {X L : Subgroup Ω} (hLX : L = oTwoUpper X) :
     L ≤ X := by
@@ -120,7 +110,7 @@ theorem burnsideC121_eq_of_block {Ω : Type} [Group Ω] [Finite Ω] {X L Y : Sub
     have hml' : ((m : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) =
         ((⟨l, hl⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) := hml
     have ho : ((m⁻¹ * ⟨l, hl⟩ : ↥L) : Ω) ∈ pCoreOf 2 L :=
-      (CFSG.mem_openPCoreOf_iff _).2 (QuotientGroup.eq.1 hml')
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).2 (QuotientGroup.eq.1 hml')
     exact C124.exists_pow_mem_of_prod hNL hLN (pCoreOf_le 2 L) (pCoreOf_isPGroup 2 L) hl
       ⟨m, hm, _, ho, by simp⟩
   ·
@@ -138,7 +128,7 @@ theorem burnsideC121_eq_of_block {Ω : Type} [Group Ω] [Finite Ω] {X L Y : Sub
           ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
         simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
         rw [hcomm, mul_inv_cancel_right, mul_inv_cancel]
-      exact (CFSG.mem_openPCoreOf_iff _).2 ((QuotientGroup.eq_one_iff _).1 h1)
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).2 ((QuotientGroup.eq_one_iff _).1 h1)
     have hOYY : pCoreOf 2 L ⊓ Y ≤ pCoreOf 2 Y :=
       C1.le_pCoreOf_of_normalized inf_le_right
         (fun y hy => Subgroup.inf_normalizer_le_normalizer_inf
@@ -151,12 +141,12 @@ theorem burnsideC121_eq_of_block {Ω : Type} [Group Ω] [Finite Ω] {X L Y : Sub
       obtain ⟨y₁, hy₁⟩ := hαs (SL2Model.e12 1)
       obtain ⟨y₂, hy₂⟩ := hαs (SL2Model.e21 1)
       have hk : y₁ * y₂ * y₁⁻¹ * y₂⁻¹ ∈ α.ker := by
-        rw [hαk, ← CFSG.mem_openPCoreOf_iff]
+        rw [hαk, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
         exact hOYY ⟨hc y₂ y₂.2 y₁ (hYL y₁.2), (y₁ * y₂ * y₁⁻¹ * y₂⁻¹).2⟩
       have h1 : α (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) = 1 := hk
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hy₁, hy₂, mul_inv_eq_one,
         mul_inv_eq_iff_eq_mul] at h1
-      exact burnsideC121_e12_e21_ne h1
+      exact SimsE2.E214N.e12_mul_e21_ne h1
     ·
       have hMY : Y ⊔ pCoreOf 2 L ≤ Subgroup.normalizer (Y : Set Ω) :=
         sup_le Subgroup.le_normalizer hOY
@@ -168,7 +158,7 @@ theorem burnsideC121_eq_of_block {Ω : Type} [Group Ω] [Finite Ω] {X L Y : Sub
         exact C124.exists_pow_mem_of_prod le_sup_left hMY le_sup_right (pCoreOf_isPGroup 2 L) hx
           ⟨y, hy, o, ho, rfl⟩
       have hLM : L ≤ Subgroup.normalizer ((Y ⊔ pCoreOf 2 L : Subgroup Ω) : Set Ω) := by
-        refine burnsideC121_le_normalizer_of_conj fun l hl x hx => ?_
+        refine le_normalizer_of_conj fun l hl x hx => ?_
         have hx' : x ∈ ((Y ⊔ pCoreOf 2 L : Subgroup Ω) : Set Ω) := hx
         rw [Subgroup.coe_mul_of_right_le_normalizer_left Y _ hOY] at hx'
         obtain ⟨y, hy, o, ho, rfl⟩ := hx'
@@ -181,13 +171,13 @@ theorem burnsideC121_eq_of_block {Ω : Type} [Group Ω] [Finite Ω] {X L Y : Sub
         have := hLM.trans (normalizer_le_normalizer_oTwoUpper _)
         rwa [← hYM] at this
       have hU : IsElemAbelian 2 (blockU Y) :=
-        ⟨⟨⟨fun a b => Subtype.ext (C1.blockU_comm hYs _ a.2 _ (C1.blockU_le_blockQ hYs b.2))⟩⟩,
+        ⟨⟨⟨fun a b => Subtype.ext (C1.blockU_comm hYs _ a.2 _ (H13.Ch4.G2Ru.blockU_le_blockQ hYs b.2))⟩⟩,
           fun x hx => hYs.2.2.1.2 x hx⟩
       have hZU : blockZ Y ≤ blockU Y := inf_le_left
       have hcard : Nat.card (blockU Y) ≤ 4 * Nat.card (blockZ Y) := by
         have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup β.ker
         rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective β hβs).toEquiv,
-          C126.A5.card_evenWeight_three, hβk,
+          C116Two.alt3_card_mult, hβk,
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZU).toEquiv] at h1
         exact h1.le
       have hsec := burnsideC121_perfect_centralizes_section hU hZU
@@ -235,7 +225,7 @@ theorem blockU_le_omega (hYs : IsShort2 Y) : blockU Y ≤ omegaOneCenterOf (pCor
   have hX := c.charTwo
   unfold CharTwo at hX
   intro u hu
-  have huY : u ∈ Y := ((C1.blockU_le_blockQ hYs).trans (C1.blockQ_le Y)) hu
+  have huY : u ∈ Y := ((H13.Ch4.G2Ru.blockU_le_blockQ hYs).trans (Setup.Campbell.blockQ_le_self Y)) hu
   have huC : u ∈ Subgroup.centralizer (pCoreOf 2 X : Set Ω) :=
     Subgroup.mem_centralizer_iff.2 fun q hq => (Subgroup.mem_centralizer_iff.1 (hQC hq) u hu).symm
   have huQ : u ∈ pCoreOf 2 X := hX ⟨c.hY.le huY, huC⟩
@@ -271,10 +261,10 @@ theorem reduction (hLX : L = oTwoUpper X) (hLc : L ∈ cComp X)
     fun N h1 h2 h3 => burnsideC121_eq_of_block hLX hLq hperf hYL (hOLQ.trans c.Q_le_normalizer)
       c.hY.perf hblk h1 h2 h3
   have hWQel : IsElemAbelian 2 (omegaOneCenterOf (pCoreOf 2 X)) :=
-    B2F.isElemAbelian_omegaOneCenterOf _
-  have hWQQ : omegaOneCenterOf (pCoreOf 2 X) ≤ pCoreOf 2 X := C1GN.omegaOneCenterOf_le_self _
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
+  have hWQQ : omegaOneCenterOf (pCoreOf 2 X) ≤ pCoreOf 2 X := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hWQC : omegaOneCenterOf (pCoreOf 2 X) ≤ Subgroup.centralizer (pCoreOf 2 X : Set Ω) :=
-    (C1GN.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
   have hLWQ : L ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 X) : Set Ω) :=
     fun l hl => normalizer_le_normalizer_omegaOneCenterOf _ (hLQ hl)
   have hUYW : blockU Y ≤ omegaOneCenterOf (pCoreOf 2 X) := c.blockU_le_omega hYs
@@ -284,9 +274,9 @@ theorem reduction (hLX : L = oTwoUpper X) (hLc : L ∈ cComp X)
   have hULO : blockU L ≤ pCoreOf 2 L := Subgroup.le_normalizer_iff_commutator_le_left.mp hLO
   have hULW : blockU L ≤ omegaOneCenterOf (pCoreOf 2 X) :=
     (Subgroup.commutator_mono hOLQ le_rfl).trans hQL
-  have hUL : IsElemAbelian 2 (blockU L) := B2F.isElemAbelian_mono hULW hWQel
+  have hUL : IsElemAbelian 2 (blockU L) := Fan86.Sigma3.elem_mono hULW hWQel
   have hUYO : blockU Y ≤ pCoreOf 2 L := fun u hu => hQLO ⟨hWQQ (hUYW hu),
-    hYL (((C1.blockU_le_blockQ hYs).trans (C1.blockQ_le Y)) hu)⟩
+    hYL (((H13.Ch4.G2Ru.blockU_le_blockQ hYs).trans (Setup.Campbell.blockQ_le_self Y)) hu)⟩
   have hUYUL : blockU Y ≤ blockU L := by
     rw [← C1.commutator_blockU hYs]
     exact Subgroup.commutator_mono hUYO hYL
@@ -309,7 +299,7 @@ theorem reduction (hLX : L = oTwoUpper X) (hLc : L ∈ cComp X)
       rw [eq_top_iff]
       intro a _
       exact (QuotientGroup.eq_one_iff a).1
-        (burnsideC121_hom_trivial_of_perfect (QuotientGroup.mk' N) a)
+        (eq_one_of_perfect_of_isSolvable (QuotientGroup.mk' N) a)
     ·
       have hZL : blockZ L ≤ blockU L := inf_le_left
       refine lt_of_le_of_ne hZL fun h => ?_
@@ -320,8 +310,8 @@ theorem reduction (hLX : L = oTwoUpper X) (hLc : L ∈ cComp X)
       intro W' hZW hWU hLW
       have hYW : Y ≤ Subgroup.normalizer (W' : Set Ω) := hYL.trans hLW
       have hW'Q : W' ≤ pCoreOf 2 X := (hWU.trans hULW).trans hWQQ
-      have hW'el : IsElemAbelian 2 W' := B2F.isElemAbelian_mono (hWU.trans hULW) hWQel
-      have hUYel : IsElemAbelian 2 (blockU Y) := B2F.isElemAbelian_mono hUYW hWQel
+      have hW'el : IsElemAbelian 2 W' := Fan86.Sigma3.elem_mono (hWU.trans hULW) hWQel
+      have hUYel : IsElemAbelian 2 (blockU Y) := Fan86.Sigma3.elem_mono hUYW hWQel
       have hZYU : blockZ Y ≤ blockU Y := inf_le_left
       have hYUY : Y ≤ Subgroup.normalizer (blockU Y : Set Ω) := C1.le_normalizer_blockU Y
       have hYZY : Y ≤ Subgroup.normalizer (blockZ Y : Set Ω) := fun y hy =>
@@ -329,10 +319,10 @@ theorem reduction (hLX : L = oTwoUpper X) (hLc : L ∈ cComp X)
       have hZN : blockZ Y ≤ Subgroup.normalizer ((W' ⊓ blockU Y : Subgroup Ω) : Set Ω) := by
         intro z hz
         refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun g hg => ?_)
-        exact B2F.isElemAbelian_comm hUYel hg.2 hz.1
+        exact LocalAnalysis.RankThreeTheoremC.parity_comm hUYel hg.2 hz.1
       have hYW'' : Y ≤ Subgroup.normalizer
           (((W' ⊓ blockU Y) ⊔ blockZ Y : Subgroup Ω) : Set Ω) := fun y hy =>
-        C1.mem_normalizer_sup (Subgroup.inf_normalizer_le_normalizer_inf ⟨hYW hy, hYUY hy⟩)
+        mem_normalizer_sup' (Subgroup.inf_normalizer_le_normalizer_inf ⟨hYW hy, hYUY hy⟩)
           (hYZY hy)
       rcases hYs.2.2.2.2.2 ((W' ⊓ blockU Y) ⊔ blockZ Y) le_sup_right
           (sup_le inf_le_right hZYU) hYW'' with h | h
@@ -348,7 +338,7 @@ theorem reduction (hLX : L = oTwoUpper X) (hLc : L ∈ cComp X)
           rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
           exact hW'Y.trans inf_le_right
         rw [CFSG.CGT.PushingUpLit.SixThree.commutator_commutator_eq c.noTwoQuotient
-          (B2F.isPGroup_of_isElemAbelian hW'el) hYW] at hbot
+          (G92.isPGroup_two_of_elem hW'el) hYW] at hbot
         have hYC : Y ≤ Subgroup.centralizer (W' : Set Ω) :=
           Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hbot)
         have hLC := hgen (L ⊓ Subgroup.centralizer (W' : Set Ω)) inf_le_left

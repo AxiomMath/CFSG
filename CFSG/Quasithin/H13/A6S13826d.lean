@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13826c
 public import CFSG.Quasithin.Background.SmithB42Alt6Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,16 +15,6 @@ open scoped Pointwise
 namespace A6Md
 
 variable {S : Type} [CommGroup S]
-
-theorem card_sup_mul_inf (A B : Subgroup S) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have : B.Normal := Subgroup.normal_of_isMulCommutative B
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : B ≤ A ⊔ B)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem natural_of_isIrr [Finite S] (hS : ∀ s : S, s * s = 1) {L : Subgroup (MulAut S)}
     (ιL : ↥L ≃* alternatingGroup (Fin 6)) {M : Subgroup S} (hM : XMod.IsIrr ↥L M)

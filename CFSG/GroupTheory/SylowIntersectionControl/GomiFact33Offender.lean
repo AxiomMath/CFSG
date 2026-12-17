@@ -10,21 +10,18 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 import CFSG.Goldschmidt.Statements
@@ -40,11 +37,6 @@ import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyStatements
 import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
-import CFSG.Walter.Bender1970.S3
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -58,7 +50,6 @@ import Certificates.Certificate108
 import Certificates.Certificate109
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -72,6 +63,19 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import CFSG.Walter.Bender1970.S1.FixedPointFree
+import CFSG.Walter.Bender1970.S1.QdNotInvolved
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.Bender1970.S3.CoreExchangeRank
+import CFSG.Walter.Bender1970.S3.InvolutionClasses
+import CFSG.Walter.PSL2Facts.FieldAut
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

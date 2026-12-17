@@ -46,3 +46,12 @@ theorem cand_fact : ∀ x : MB, x * x = 1 → x ≠ 1 → inQC x = false → cco
 end MB
 
 end CFSG.ComponentClassification.HSFLit.Sec8
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.Sec8.MB
+
+public theorem nfBits_eq (x : MB) : nfBits x =
+    [bit x 0, bit x 1, bit x 2, bit x 3, bit x 4, bit x 5, bit x 6, bit x 7] := rfl
+
+end CFSG.ComponentClassification.HSFLit.Sec8.MB

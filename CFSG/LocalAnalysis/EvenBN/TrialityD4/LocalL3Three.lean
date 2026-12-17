@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalL3Two
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LeviLongThree
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -127,7 +133,7 @@ theorem card_yamadaM₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay
     Nat.card (yamadaM₃ d t) = (2 ^ f) ^ 16 := by
   have htL₃ : t ∈ yamadaL₃ d t := by
     rw [h.yamadaL₃_eq_sup d hlay]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have htM₃ : t ∈ normalizer (yamadaM₃ d t : Set G) :=
     mem_normalizer_inf_D4 (le_normalizer htL₃)
       (mem_normalizer_centralizer_D4 (h.t_mem_normalizer_yamadaY₂_D1 d))
@@ -153,7 +159,7 @@ theorem leviLong_map_le_normalizer_yamadaM₂ (h : Setup G L f t) (d : TrialityD
   rw [h.yamadaM₂_eq_inf_centralizer d (h.yamada_5_9_1 d hlay) (h.yamada_5_9_2 d hlay)]
   rintro _ ⟨l, hl, rfl⟩
   exact mem_normalizer_inf_D4 (le_normalizer_yamadaL₂ d t (h.centralizer_inf_normalizer_Y_le d
-    (Subgroup.mem_inf.2 ⟨h.L_le_centralizer l.2, coe_mem_normalizer_map
+    (Subgroup.mem_inf.2 ⟨h.L_le_centralizer l.2, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map
       (d.leviLong_le_normalizer_Y hl)⟩)))
     (mem_normalizer_centralizer_D4 (h.leviLong_map_le_normalizer_yamadaY₂ d hlay ⟨l, hl, rfl⟩))
 
@@ -240,7 +246,7 @@ theorem commute_x₄_of_mem_yamadaM₃ (h : Setup G L f t) (d : TrialityD4Data L
       (Subgroup.mem_inf.1 hb).1
   have hbE := ((h.mem_centralizerW₂Y₂_iff d hNH h561 h562 h591 h592 h593 h5101 h5102).1
     ((h.mem_translationsW₂_iff d hNH h561 h562 h591 h592 h593 h5101 h5102).1 hbT).1).2
-  have hXW₂ : ((d.x₄ c : L) : G) ∈ yamadaW₂ d t := mem_sup_left ⟨d.x₄ c, d.x₄_mem_W c, rfl⟩
+  have hXW₂ : ((d.x₄ c : L) : G) ∈ yamadaW₂ d t := Subgroup.mem_sup_left ⟨d.x₄ c, d.x₄_mem_W c, rfl⟩
   have hgX : ((d.x₄ c : L) : G) * ((d.leviThree : L) : G) =
       ((d.leviThree : L) : G) * ((d.x₄ c : L) : G) :=
     mem_centralizer_iff.1 (leviLong_map_le_centralizer_U₄ d ⟨_, d.leviThree_mem_leviLong, rfl⟩)
@@ -302,7 +308,7 @@ theorem inv_mul_conj_mem_yamadaM₂ (h : Setup G L f t) (d : TrialityD4Data L (2
       normalizer ((d.Y.map L.subtype : Subgroup G) : Set G) := by
     obtain ⟨l, hl, rfl⟩ := ha
     exact Subgroup.mem_inf.2 ⟨h.L_le_centralizer l.2,
-      coe_mem_normalizer_map (d.leviLong_le_normalizer_Y hl)⟩
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (d.leviLong_le_normalizer_Y hl)⟩
   have hxL : x ∈ yamadaL₃ d t := (Subgroup.mem_inf.1 hx).1
   obtain ⟨hw, ex⟩ := hφ ⟨x, hxL⟩
   obtain ⟨hax, haw, eax⟩ := hφeq a haN ⟨x, hxL⟩
@@ -372,7 +378,7 @@ theorem yamadaM₂_sup_centralizer_leviThree (h : Setup G L f t) (d : TrialityD4
   set B := yamadaM₃ d t ⊓ centralizer ((zpowers ((d.leviThree : L) : G) : Subgroup G) : Set G)
     with hB
   have hBN : B ≤ normalizer (yamadaM₂ d t : Set G) := inf_le_left.trans hM₃N
-  have h1 := card_sup_mul_card_inf_eq_D4 hBN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
   have hinf : yamadaM₂ d t ⊓ B = yamadaM₂ d t ⊓
       centralizer ((zpowers ((d.leviThree : L) : G) : Subgroup G) : Set G) := by
     rw [hB, ← inf_assoc, inf_eq_left.2 hM₂M₃]
@@ -424,9 +430,9 @@ theorem yamadaM₂_inf_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^
   rw [coe_mul_of_left_le_normalizer_right _ _ (M_le_normalizer_yamadaY₂ d h592)] at hx'
   obtain ⟨_, ⟨m, hm, rfl⟩, y, hy, e⟩ := hx'
   have em : ((m : L) : G) = x * y⁻¹ := eq_mul_inv_of_mul_eq e
-  have hyW₂ : y ∈ yamadaW₂ d t := mem_sup_right hy
+  have hyW₂ : y ∈ yamadaW₂ d t := Subgroup.mem_sup_right hy
   have hmW : m ∈ d.W := d.mem_W_of_mem_M_of_commute hm fun w hw => by
-    have hwW₂ : ((w : L) : G) ∈ yamadaW₂ d t := mem_sup_left ⟨w, hw, rfl⟩
+    have hwW₂ : ((w : L) : G) ∈ yamadaW₂ d t := Subgroup.mem_sup_left ⟨w, hw, rfl⟩
     have hxw : ((w : L) : G) * x = x * ((w : L) : G) := mem_centralizer_iff.1 hxC _ hwW₂
     have hyw : ((w : L) : G) * y = y * ((w : L) : G) := yamadaW₂_mul_comm d h592 hwW₂ hyW₂
     apply Subtype.ext
@@ -438,7 +444,7 @@ theorem yamadaM₂_inf_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^
       _ = ((w : L) : G) * x * y⁻¹ := by rw [← hxw]
       _ = ((w : L) : G) * (x * y⁻¹) := by group
   rw [← e]
-  exact mul_mem (mem_sup_left ⟨m, hmW, rfl⟩) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left ⟨m, hmW, rfl⟩) (Subgroup.mem_sup_right hy)
 
 theorem card_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay : h.LayerHyp d) :
     Nat.card (yamadaW₃ d t) = (2 ^ f) ^ 10 := by
@@ -449,7 +455,7 @@ theorem card_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay
     h592 (h.yamada_5_9_3 d hlay) (h.yamada_5_10_1 d hlay) (h.yamada_5_10_2 d hlay)
   have hW₃N : yamadaW₃ d t ≤ normalizer (yamadaM₂ d t : Set G) := fun x hx =>
     h5171.2.2.1 (yamadaL₃_le_normalizer_yamadaL₂ d (Subgroup.mem_inf.1 hx).1)
-  have h1 := card_sup_mul_card_inf_eq_D4 hW₃N
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hW₃N
   rw [h.yamadaM₂_sup_yamadaW₃ d hlay, h.yamadaM₂_inf_yamadaW₃ d hlay,
     h.card_yamadaM₃ d hlay, h.card_yamadaW₂ d h592, (h.card_yamadaM₂_and d hlay).1] at h1
   refine Nat.eq_of_mul_eq_mul_left (n := (2 ^ f) ^ 13) (by positivity) ?_
@@ -539,7 +545,7 @@ theorem mul_self_eq_one_of_mem_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Dat
     (mem_normalizer_iff.1 (h.yamadaL₃_le_normalizer_yamadaW₃ d hlay hs) x).1 hx
   obtain ⟨c', hc'⟩ := h.exists_mul_self_eq_x₄_of_mem_yamadaW₃ d hlay hsx
   have hconjL : d.x₁ a * d.x₄ c * (d.x₁ a)⁻¹ = d.x₅ (d.tr (a * c)) * d.x₄ c := by
-    rw [conj_eq_commutatorElement_mul, d.comm₁₄]
+    rw [conj_eq_commutator_mul, d.comm₁₄]
   have hconj : ((d.x₁ a : L) : G) * ((d.x₄ c : L) : G) * ((d.x₁ a : L) : G)⁻¹ =
       ((d.x₅ (d.tr (a * c)) : L) : G) * ((d.x₄ c : L) : G) := by
     have := congrArg Subtype.val hconjL
@@ -581,7 +587,7 @@ theorem yamadaW₃_le_yamadaC₅ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
       D_le_yamadaD₁ d t ⟨w, (d.W_le_F.trans d.F_le_D) hw, rfl⟩
     have hcw := h512 c⁻¹ (inv_mem hc) _ hwD₁
     have hxw : ((w : L) : G) * x = x * ((w : L) : G) :=
-      mem_centralizer_iff.1 hxC _ (mem_sup_left ⟨w, hw, rfl⟩)
+      mem_centralizer_iff.1 hxC _ (Subgroup.mem_sup_left ⟨w, hw, rfl⟩)
     have e2 : ((s * w * s⁻¹ * w⁻¹ : L) : G) =
         c⁻¹ * ((w : L) : G) * c⁻¹⁻¹ * ((w : L) : G)⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, es]
@@ -613,7 +619,7 @@ theorem yamadaW₃_le_yamadaF₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
 theorem v_mem_normalizer_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     ((d.v : L) : G) ∈ normalizer (yamadaW₃ d t : Set G) :=
   mem_normalizer_inf_D4 (h.v_mem_normalizer_yamadaL₃ d) (mem_normalizer_centralizer_D4
-    (mem_normalizer_sup (coe_mem_normalizer_map (d.leviLong_le_normalizer_W d.v_mem_leviLong))
+    (conj_sup_mem (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (d.leviLong_le_normalizer_W d.v_mem_leviLong))
       (v_mem_normalizer_yamadaY₂ d)))
 
 theorem inf_conj_v_le_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
@@ -630,10 +636,10 @@ theorem inf_conj_v_le_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
   have hF₃C₅ : yamadaF₃ d t ≤ yamadaC₅ d t := fun y hy =>
     (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hy).2).2
   have hvW : ((d.v : L) : G) ∈ normalizer ((d.W.map L.subtype : Subgroup G) : Set G) :=
-    coe_mem_normalizer_map (d.leviLong_le_normalizer_W d.v_mem_leviLong)
+    Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (d.leviLong_le_normalizer_W d.v_mem_leviLong)
   intro x hx
   obtain ⟨hx₁, hx₂⟩ := Subgroup.mem_inf.1 hx
-  rw [mem_map_conj_iff_D4] at hx₂
+  rw [mem_map_conj_iff'] at hx₂
   have hxM₃ : x ∈ yamadaM₃ d t := (Subgroup.mem_inf.1 hx₁).1
   have hle : yamadaW₂ d t ≤ centralizer ({x} : Set G) := by
     refine sup_le (fun w hw => ?_) fun y hy =>
@@ -647,7 +653,7 @@ theorem inf_conj_v_le_yamadaW₃ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
       (D_le_yamadaD₁ d t (map_mono (d.W_le_F.trans d.F_le_D) hw'))
     have h3 : x * w * x⁻¹ * w⁻¹ ∈
         (yamadaV₁ d t).map (MulAut.conj ((d.v : L) : G)).toMonoidHom := by
-      rw [mem_map_conj_iff_D4]
+      rw [mem_map_conj_iff']
       rw [show ((d.v : L) : G)⁻¹ * (x * w * x⁻¹ * w⁻¹) * ((d.v : L) : G) =
         (((d.v : L) : G)⁻¹ * x * ((d.v : L) : G)) * (((d.v : L) : G)⁻¹ * w * ((d.v : L) : G)) *
           (((d.v : L) : G)⁻¹ * x * ((d.v : L) : G))⁻¹ *
@@ -671,7 +677,7 @@ theorem yamada_5_21 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay : h
   refine ⟨le_antisymm (le_inf (h.yamadaW₃_le_yamadaF₃ d hlay) fun x hx => ?_)
     (h.inf_conj_v_le_yamadaW₃ d hlay), ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩,
     h.card_yamadaW₃ d hlay⟩
-  · rw [mem_map_conj_iff_D4]
+  · rw [mem_map_conj_iff']
     apply h.yamadaW₃_le_yamadaF₃ d hlay
     have := (mem_normalizer_iff.1 (inv_mem (h.v_mem_normalizer_yamadaW₃ d)) x).1 hx
     rwa [inv_inv] at this

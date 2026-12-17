@@ -13,8 +13,6 @@ public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F420Orders
@@ -66,6 +64,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1G22
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 public import CFSG.Sporadic.Schreier.M23
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 
@@ -104,10 +105,10 @@ theorem centerFree_of_mulEquiv {Q : Subgroup A} {G : Type} [Group G] (e : ↥Q �
 theorem CenterFree.map_conj {Q : Subgroup A} (hZ : CenterFree Q) (g : A) :
     CenterFree (Q.map (MulAut.conj g).toMonoidHom) := by
   intro z hz hzc
-  rw [mem_map_conj_iff] at hz
+  rw [mem_conj_map] at hz
   have h1 : g⁻¹ * z * g = 1 := hZ _ hz fun x hx => by
     have hx' : g * x * g⁻¹ ∈ Q.map (MulAut.conj g).toMonoidHom :=
-      mem_map_conj_iff.mpr (by rw [show g⁻¹ * (g * x * g⁻¹) * g = x by group]; exact hx)
+      mem_conj_map.mpr (by rw [show g⁻¹ * (g * x * g⁻¹) * g = x by group]; exact hx)
     have := hzc _ hx'
     calc g⁻¹ * z * g * x = g⁻¹ * (z * (g * x * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * x * g⁻¹) * z) * g := by rw [this]
@@ -183,7 +184,7 @@ theorem factC2Hall_holds :
     exact Subgroup.map_mono hRQ
   have hBQ : B ≤ Q₁ ⊔ Q₂ := hB.1.trans (inf_le_left.trans (sup_le_sup hRQ hR₂Q))
   have hBD₀ : B ≤ Subgroup.normalizer (img hinnD hZQ hDN : Set A) := fun b hb =>
-    mem_normalizer_of_conj_mem' fun x hx => conj_mem_img hinnD hZQ hDN (hBQ hb) (hBD hb) hx
+    mem_normalizer_of_forall_conj_mem fun x hx => conj_mem_img hinnD hZQ hDN (hBQ hb) (hBD hb) hx
   have hT : ∀ X : Subgroup A, X ≤ Q₁ ⊔ Q₂ → IsPGroup 2 ↥X → S ⊓ (Q₁ ⊔ Q₂) ≤ X →
       X = S ⊓ (Q₁ ⊔ Q₂) := fun X hXQ hX2 hSX => hSQ.eq_of_le hSX hXQ hX2
   have hperm : ∀ t ∈ S ⊓ (Q₁ ⊔ Q₂), ∀ x ∈ img hinnD hZQ hDN, ∃ x' ∈ img hinnD hZQ hDN,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.K159.RowFourFixed
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -138,14 +140,6 @@ theorem eq_phi (hx : OddOrderIsometry Q 3 x) (hpq : 3 ∣ Nat.card K + 1) {h : K
     omega
   · exact (eq_of_monic_of_dvd_of_natDegree_le hmon monic_phi.1 h2
       (by rw [monic_phi.2, hdeg])).symm
-
-omit [CharP K 2] [FiniteDimensional K V] in
-omit [Finite K] in
-theorem phi_ne : (X ^ 2 + X + 1 : K[X]) ≠ X - 1 := by
-  intro h
-  have h1 := congrArg natDegree h
-  rw [monic_phi.2, show (X - 1 : K[X]) = X - C 1 by rw [C_1], natDegree_X_sub_C] at h1
-  omega
 
 omit [CharP K 2] in
 theorem phi_mem (hx : OddOrderIsometry Q 3 x) (hpq : 3 ∣ Nat.card K + 1) (hx1 : x ≠ 1) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.ModCBase
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign_2
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,71 +11,17 @@ open CFSG CFSG.Assembly.Dichotomy Subgroup
 
 variable {T : Type} [Group T]
 
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup T) (hna : ∃ a b : T, a * b ≠ b * a) :
-    center T = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hna
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center T) with h | h
-  · exact h
-  · exact absurd (mem_center_iff.mp (h ▸ mem_top b) a) hab
-
-theorem exists_noncomm_of_not_prime [Finite T] (hs : IsSimpleGroup T)
-    (hp : ¬ (Nat.card T).Prime) : ∃ a b : T, a * b ≠ b * a := by
-  by_contra h
-  have hc : ∀ a b : T, a * b = b * a := fun a b => by
-    by_contra hab
-    exact h ⟨a, b, hab⟩
-  have := hs
-  let _ : CommGroup T := { (inferInstance : Group T) with mul_comm := hc }
-  exact hp (IsSimpleGroup.prime_card (α := T))
-
-theorem center_eq_bot_of_equiv {G₀ : Type} [Group G₀] (e : T ≃* G₀) (h : center G₀ = ⊥) :
-    center T = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [mem_bot]
-  have hez : e z ∈ center G₀ := by
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hz g']
-  rw [h, mem_bot] at hez
-  exact e.injective (by rw [hez, map_one])
-
-theorem center_eq_bot_of_centralizer {A : Type} [Group A] {P : Subgroup A}
-    (h : centralizer (P : Set A) = ⊥) : center ↥P = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [mem_bot]
-  have hz' : (z : A) ∈ centralizer (P : Set A) := by
-    rw [mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (mem_center_iff.mp hz ⟨g, hg⟩)
-  rw [h, mem_bot] at hz'
-  exact Subtype.ext hz'
-
 theorem conj_range_normal : (MulAut.conj : T →* MulAut T).range.Normal :=
   ⟨fun _ ⟨s, hs⟩ g => ⟨g s, by
     rw [← hs]
     ext x
     simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]⟩⟩
 
-theorem conj_injective (hZ : center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [injective_iff_map_eq_one]
-  intro t ht
-  rw [← mem_bot, ← hZ, mem_center_iff]
-  intro g
-  have h2 := congrArg (fun f : MulAut T => f g) ht
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  rw [mul_inv_eq_iff_eq_mul] at h2
-  exact h2.symm
-
 theorem exists_inner_normal (hZ : center T = ⊥) {H : Subgroup (MulAut T)}
     (hH : (MulAut.conj : T →* MulAut T).range ≤ H) :
     ∃ S : Subgroup ↥H, S.Normal ∧ Nonempty (↥S ≃* T) ∧ centralizer (S : Set ↥H) = ⊥ := by
   refine ⟨(MulAut.conj : T →* MulAut T).range.subgroupOf H, conj_range_normal.subgroupOf H,
-    ⟨(subgroupOfEquivOfLe hH).trans (MonoidHom.ofInjective (conj_injective hZ)).symm⟩, ?_⟩
+    ⟨(subgroupOfEquivOfLe hH).trans (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).symm⟩, ?_⟩
   rw [eq_bot_iff_forall]
   intro h hh
   rw [mem_centralizer_iff] at hh
@@ -145,7 +92,7 @@ theorem locBal1Two_of_inner (hZ : center T = ⊥)
   intro H hH b hb
   let φ : T →* ↥H := (MulAut.conj : T →* MulAut T).codRestrict H fun g => hH ⟨g, rfl⟩
   have hinj : Function.Injective φ := fun s t hst =>
-    conj_injective hZ (congrArg Subtype.val hst)
+    conj_inj_of_center_bot hZ (congrArg Subtype.val hst)
   have hsurj : Function.Surjective φ := by
     intro h
     obtain ⟨g, hg⟩ := hInn h.1

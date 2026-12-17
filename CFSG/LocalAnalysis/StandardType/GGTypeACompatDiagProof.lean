@@ -150,7 +150,7 @@ theorem GGTypeANbrCfg.exists_lift_K_upperBlock (hMp : GGInnerDiagMpInput)
     Subgroup.mem_centralizer_singleton_iff.mpr (hN.y_comm_of_mem_K k hk).symm
   have hJc : IsComponentOf J (φ.range ⊓ Subgroup.centralizer (D : Set G)) := by
     rw [hrange]
-    exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJxy hJle
+    exact IsComponentOf.of_le_of_le hJxy hJle
       (inf_le_inf hKy hCD)
   obtain ⟨r, hr⟩ := exists_eq_map_blockSpecialLinear_erase hN.prime hN.isElemAbelian hker hdiag hD
     hN.y_mem hN.x_mem (fun s => hN.y_comm_of_mem_K (φ s) (hrange ▸ ⟨s, rfl⟩))
@@ -189,3 +189,72 @@ end Target
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.SpecialLinear
+open Matrix
+
+public theorem a8cl_exists_diagLift
+    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
+    {L D J : Subgroup G} (hMp : GGInnerDiagMpInput) (hcfg : GGConfig 7 B Bs x L D J)
+    (hInnL : GGInnerDiagOn Bs L)
+    (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 2 3) :
+    ∃ φ : SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3) →* G, φ.range = L ∧
+      φ.ker ≤ Subgroup.center (SpecialLinearGroup (Fin (3 + 1)) (GaloisField 2 3)) ∧
+      ∀ b ∈ Bs, GGActsDiag φ b := by
+  have hperf : commutator L = ⊤ := hcfg.1.2.2.2.2.2.2.2.1.1
+  obtain ⟨φ, hrange, hker⟩ := exists_slLift_of_classicalModel (n := 3) (f := 3)
+    (by norm_num) (by norm_num) (by norm_num) hperf hmod
+  have hA := exists_mem_ggInducedPairs_of_innerDiagOn hMp (n := 3) (f := 3) (by norm_num)
+    hmod.1 hInnL hker hrange
+  have hbig : 7 ^ ((3 + 1) / 7 + 3) ≤ Nat.card Bs := by
+    have h34 : 7 ^ 3 ≤ 7 ^ 4 := by norm_num
+    have h43 : (3 + 1) / 7 + 3 = 3 := by norm_num
+    rw [h43]
+    exact h34.trans hcfg.tableB_facts.2.2.2.2
+  exact exists_lift_actsDiag_of_bstar (p := 7) (n := 3) (f := 3) (M := L) (z := x)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcfg.2.1.2.1
+    (GGConfig.bstar_inf_centralizer_L hcfg) hbig hker hrange hA
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.SpecialLinear
+open Matrix
+
+public theorem a11_bstar_inf_centralizer_J_le {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
+    {x : G} {L D J : Subgroup G} (hMp : GGInnerDiagMpInput) (hcfg : GGConfig 7 B Bs x L D J)
+    (hInnL : GGInnerDiagOn Bs L)
+    (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 2 3) {y : G} {K : Subgroup G}
+    (hnb : GGNbr 7 B x D J y K) : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D := by
+  obtain ⟨φ, hrange, hker, hdiag⟩ := a8cl_exists_diagLift hMp hcfg hInnL hmod
+  have hxB : x ∈ Bs := hcfg.tableB_facts.2.2.1
+  have hyB : y ∈ Bs := hcfg.2.1.1 hnb.1.2.1
+  obtain ⟨dx, hdx⟩ := hdiag x hxB
+  obtain ⟨dy, hdy⟩ := hdiag y hyB
+  have hb : ∀ k : Fin 2, (![x, y] k, InnerDiagA.diagGL (![dx, dy] k)) ∈
+      LinFusion.ggInducedPairs φ := by
+    intro k
+    fin_cases k
+    · exact ggActsVec_iff_mem_ggInducedPairs.1 hdx
+    · exact ggActsVec_iff_mem_ggInducedPairs.1 hdy
+  have hrng : Set.range ![x, y] = {x, y} := by
+    ext g
+    simp [eq_comm]
+    tauto
+  have hDc : Subgroup.centralizer (D : Set G) = Subgroup.centralizer (Set.range ![x, y]) := by
+    rw [hnb.2.1, Subgroup.centralizer_closure, hrng]
+  have hJc : IsComponentOf J (φ.range ⊓ Subgroup.centralizer (Set.range ![x, y])) := by
+    rw [hrange, ← hDc]
+    exact hcfg.2.2.1.2.2.2.2.2.1
+  obtain ⟨i, hI, h22, hJi⟩ := (LinSemisimple.isComponentOf_iff_exists_eq_map_blockSpecialLinear
+    hker hb).1 hJc
+  obtain ⟨T, hT1, hT2, hTJ, hBT⟩ := exists_twoSubgroup_le_map_blockSpecialLinear hker
+    (fun b hb' => hdiag b (hcfg.2.1.1 hb')) hI
+  exact ggStdSubBstarCentralizer_of_twoSubgroup hcfg ⟨T, hT1, hT2, hJi ▸ hTJ, hBT⟩
+
+end CFSG.StandardType

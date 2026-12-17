@@ -5,9 +5,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.Adapters.LieModelSmallOrders
 import CFSG.LocalAnalysis.StandardType.GGExclNoIso
 import CFSG.LocalAnalysis.StandardType.Marking
@@ -38,7 +36,9 @@ import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 import CFSG.Quasithin.EmptyFaithful.S146zYRes
 import CFSG.Quasithin.H13.NQCoreP134Main
 import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-import Certificates.Certificate8026Base
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -50,31 +50,7 @@ open CFSG.LocalAnalysis.GLTheoremA (IsClsLab IsExcLab IsChar3Lab partition_lab c
   excOK_of_excLab excOrd_inj)
 open CFSG.LocalAnalysis.GLTheoremA.MI (derived_labelUniq)
 
-private theorem labelRigid_centerQuot_nonabelian {H : Type*} [Group H] [IsSimpleGroup H]
-    (hna : ∃ a b : H, a * b ≠ b * a) : ∃ a b : H ⧸ Subgroup.center H, a * b ≠ b * a :=
-  nonabelian_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple_nonabelian hna)).trans
-      QuotientGroup.quotientBot).symm hna
-
-private theorem labelRigid_sz_nonabelian {a : ℕ} (ha : 1 ≤ a)
-    (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ∃ x y : LargeEvenCenterQuot (LargeEvenSzGroup a K), x * y ≠ y * x := by
-  have hsimple := CFSG.LieType.Ree.suzuki_simple (a := a) (K := K) ha hK
-  have hperfect := CFSG.LieType.Ree.suzuki_perfect (a := a) (K := K) ha hK
-  have hna : ∃ g h : suzukiGroup a K, g * h ≠ h * g := by
-    by_contra h
-    push Not at h
-    have : Nontrivial (suzukiGroup a K) := hsimple.2.1
-    have : Group.IsPerfect (suzukiGroup a K) := hperfect.2
-    have : IsMulCommutative (suzukiGroup a K) := ⟨Std.Commutative.mk h⟩
-    exact not_subsingleton (suzukiGroup a K) Group.IsPerfect.subsingleton_of_isMulCommutative
-  have : IsSimpleGroup (suzukiGroup a K) := hsimple.2.2
-  have hq : ∃ x y : LargeEvenCenterQuot (suzukiGroup a K), x * y ≠ y * x :=
-    labelRigid_centerQuot_nonabelian hna
-  obtain ⟨e⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
-  exact nonabelian_of_mulEquiv e.symm hq
-
-private theorem labelRigid_g2der_nonabelian
+public theorem labelRigid_g2der_nonabelian
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) :
     ∃ x y : LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true), x * y ≠ y * x := by
   obtain ⟨e₁⟩ := centerQuot_commutator_chevGroup_equiv K .G2
@@ -103,7 +79,7 @@ private theorem labelRigid_g2der_nonabelian
       rw [hcard] at hp
       norm_num at hp
     exact labelRigid_centerQuot_nonabelian hneq
-  exact nonabelian_of_mulEquiv e₁.symm hna
+  exact exists_noncomm_of_mulEquiv' e₁.symm hna
 
 private theorem labelRigid_rawDatum_imp
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
@@ -238,26 +214,6 @@ private theorem labelRigid_markedModel_of_hasLabel
       (fun R' _ I F hq hm => hq.elim fun e => hm.of_mulEquiv e.symm) h)
   exact hm
 
-private theorem labelRigid_b2der_eq {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab)
-    (hb : lab.tag = .B2der) : lab = ⟨.B2der, 0, 1⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  dsimp only at hb
-  subst hb
-  simp only [LargeEvenInLambda2] at hl
-  obtain ⟨-, hr, hn⟩ := hl
-  subst hr hn
-  rfl
-
-private theorem labelRigid_g2der_eq {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab)
-    (hg : lab.tag = .G2der) : lab = ⟨.G2der, 0, 1⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  dsimp only at hg
-  subst hg
-  simp only [LargeEvenInLambda2] at hl
-  obtain ⟨-, hr, hn⟩ := hl
-  subst hr hn
-  rfl
-
 section Cert
 
 
@@ -334,11 +290,11 @@ private theorem labelRigid_char3 {X : Type} [Group X] {lab lab' : LargeEvenLabel
   unfold IsChar3Lab at hk
   rcases hk with hb | hg
   · by_cases hb' : lab'.tag = .B2der
-    · rw [labelRigid_b2der_eq hl hb, labelRigid_b2der_eq hl' hb']
+    · rw [TableCRes.tcDict_label_B2der hl hb, TableCRes.tcDict_label_B2der hl' hb']
     · exact absurd (ggMarkedModel_card_b2der hb hM)
         (ggMarkedModel_card_ne_three_sixty hb' hM')
   · by_cases hg' : lab'.tag = .G2der
-    · rw [labelRigid_g2der_eq hl hg, labelRigid_g2der_eq hl' hg']
+    · rw [TableCRes.tcDict_label_G2der hl hg, TableCRes.tcDict_label_G2der hl' hg']
     · have hd : CFSG.LocalAnalysis.GLTheoremA.MI.DerivedLab lab := Or.inl hg
       have hne : lab.tag ≠ lab'.tag := by
         rw [hg]
@@ -370,3 +326,42 @@ theorem ggLabelRigidInput_holds :
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.KG
+open CFSG.Open
+open CFSG.Assembly
+
+public theorem kgt_ggHasLabel_twA {X : Type} [Group X] (r f : ℕ)
+    (h : StatedClassicalModel X .PSU (r + 1) 2 f) :
+    GGHasLabel (⟨.twA, r, f⟩ : LargeEvenLabel) X := by
+  show LargeEvenRecipeUnitary (r + 1) (2 ^ f) (fun R _ _ _ => Nonempty (X ≃* R))
+  exact recipeUnitary_of_statedClassicalModel h
+
+end CFSG.StandardType.KG
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+
+public theorem uniLeaf_ggMarkingAll_of_label_eq
+    {K : Type} [Group K] {lab : LargeEvenLabel}
+    (hmark : LargeEvenMarking K (fun l _ _ _ _ _ => l = lab))
+    {H Q : LargeEvenLabel → Prop}
+    (hQ : ∀ lab', LargeEvenInLambda2 lab' → GGLabelIso lab lab' → H lab' → Q lab') :
+    GGMarkingAll (K := K) (fun lab' _ _ _ _ _ => H lab' → Q lab') := by
+  intro P hP
+  obtain ⟨hlab, hhas⟩ := uniLeaf_lab_of_eq_marking hmark
+  obtain ⟨hcomm, lab', hlab', hraw'⟩ := hP
+  have hhas' : GGHasLabel lab' (K ⧸ Subgroup.center K) :=
+    CFSG.StandardType.largeEvenRawDatum_mono (fun R _ I F hQ' => by
+      obtain ⟨-, -, hθ⟩ := hQ'
+      obtain ⟨θ, -⟩ := hθ
+      exact ⟨θ⟩) hraw'
+  have hiso : GGLabelIso lab lab' :=
+    CFSG.StandardType.ggLabelRigidInput_holds lab lab' (K ⧸ Subgroup.center K) hlab hlab' hhas hhas'
+  refine ⟨hcomm, lab', hlab', CFSG.StandardType.largeEvenRawDatum_mono (fun R _ I F hQ' => ?_) hraw'⟩
+  obtain ⟨hs, hna, hθ⟩ := hQ'
+  obtain ⟨θ, hPθ⟩ := hθ
+  exact ⟨hs, hna, θ, hPθ, fun hH => hQ lab' hlab' hiso hH⟩
+
+end CFSG.StandardType.TablePThreeKG

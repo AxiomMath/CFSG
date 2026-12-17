@@ -6,6 +6,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.NoncommCoprod
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -81,17 +82,6 @@ theorem lin_card_le_of_fixed {G : Type*} [Group G] [Finite G] {V D S Z : Subgrou
     rfl
   have h := Nat.card_le_card_of_injective f hf
   rwa [Nat.card_prod] at h
-
-private theorem mem_zpowers_cases {G : Type*} [Group G] {a : G} (ha : a * a = 1) {t : G}
-    (ht : t ∈ Subgroup.zpowers a) : t = 1 ∨ t = a := by
-  obtain ⟨n, rfl⟩ := ht
-  show a ^ n = 1 ∨ a ^ n = a
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 private theorem comm_mem_of_stable {G : Type*} [Group G] {V : Subgroup G} {a : G}
     (haN : ∀ v ∈ V, a * v * a⁻¹ ∈ V) {v : G} (hv : v ∈ V) : ⁅a, v⁆ ∈ V := by

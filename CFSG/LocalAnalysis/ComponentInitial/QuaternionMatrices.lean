@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -15,22 +19,6 @@ section Lift
 
 variable {G : Type*} [Group G] {x y : G}
 
-theorem pow_val_add (hx4 : x ^ 4 = 1) (i j : ZMod 4) :
-    x ^ (i + j).val = x ^ i.val * x ^ j.val := by
-  rw [← pow_add, ZMod.val_add, ← pow_eq_pow_mod _ hx4]
-
-theorem pow_mul_eq_mul_inv (hyx : y * x * y⁻¹ = x⁻¹) (m : ℕ) : x ^ m * y = y * (x ^ m)⁻¹ := by
-  have h : y * x ^ m * y⁻¹ = (x ^ m)⁻¹ := by
-    have := map_pow (MulAut.conj y) x m
-    rw [MulAut.conj_apply, MulAut.conj_apply, hyx, inv_pow] at this
-    exact this
-  have h2 : y * (x ^ m)⁻¹ * y⁻¹ = x ^ m := by
-    have := map_inv (MulAut.conj y) (x ^ m)
-    rw [MulAut.conj_apply, MulAut.conj_apply, h, inv_inv] at this
-    exact this
-  calc x ^ m * y = y * (x ^ m)⁻¹ * y⁻¹ * y := by rw [h2]
-    _ = y * (x ^ m)⁻¹ := by group
-
 @[expose] def quaternionLift (hx4 : x ^ 4 = 1) (hyx : y * x * y⁻¹ = x⁻¹) (hy2 : y ^ 2 = x ^ 2) :
     QuaternionGroup 2 →* G where
   toFun g := match g with
@@ -43,20 +31,20 @@ theorem pow_mul_eq_mul_inv (hyx : y * x * y⁻¹ = x⁻¹) (m : ℕ) : x ^ m * y
     have hc : ∀ m n : ℕ, Commute (x ^ m) (x ^ n) := fun m n => Commute.pow_pow_self x m n
     rcases g with i | i <;> rcases h with j | j
     · change x ^ (i + j).val = x ^ i.val * x ^ j.val
-      exact pow_val_add hx4 i j
+      exact pow_val_add_four hx4 i j
     · rw [QuaternionGroup.a_mul_xa]
       change y * x ^ (j - i).val = x ^ i.val * (y * x ^ j.val)
       have h1 : x ^ (j - i).val * x ^ i.val = x ^ j.val := by
-        rw [← pow_val_add hx4, sub_add_cancel]
+        rw [← pow_val_add_four hx4, sub_add_cancel]
       rw [← mul_assoc, pow_mul_eq_mul_inv hyx, ← h1, mul_assoc, ← (hc _ _).eq]
       group
     · rw [QuaternionGroup.xa_mul_a]
       change y * x ^ (i + j).val = y * x ^ i.val * x ^ j.val
-      rw [pow_val_add hx4, mul_assoc]
+      rw [pow_val_add_four hx4, mul_assoc]
     · rw [QuaternionGroup.xa_mul_xa]
       change x ^ ((2 : ℕ) + j - i : ZMod 4).val = y * x ^ i.val * (y * x ^ j.val)
       have h1 : x ^ ((2 : ℕ) + j - i : ZMod 4).val * x ^ i.val = x ^ 2 * x ^ j.val := by
-        rw [← pow_val_add hx4, sub_add_cancel, pow_val_add hx4]
+        rw [← pow_val_add_four hx4, sub_add_cancel, pow_val_add_four hx4]
         rfl
       have h2 : x ^ ((2 : ℕ) + j - i : ZMod 4).val = x ^ 2 * x ^ j.val * (x ^ i.val)⁻¹ := by
         rw [← h1]
@@ -199,11 +187,6 @@ theorem quatHom_injective (hK : ringChar K ≠ 2) {a b : K} (h : a ^ 2 + b ^ 2 =
   · apply h2
     rw [← hg2, map_pow, hg, one_pow]
 
-theorem quaternion_center (g : QuaternionGroup 2) (hg : ∀ x, g * x = x * g) :
-    g = 1 ∨ g = .a 2 := by
-  revert g
-  decide
-
 section Values
 
 variable {a b : K} (h : a ^ 2 + b ^ 2 = -1)
@@ -296,7 +279,7 @@ theorem odd_field_two_dimensional_quaternion_matrices [Finite K] (hK : ringChar 
         apply Subtype.ext
         rw [map_mul, map_mul, SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul, hc]
         exact (scalar_commute c (fun _ => Commute.all _ _) _).eq
-      rcases quaternion_center g hcomm with rfl | rfl
+      rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g hcomm with rfl | rfl
       · exact Or.inl (by rw [map_one, SpecialLinearGroup.coe_one])
       · exact Or.inr (quatHom_a_two h)
     · rintro (h1 | h1)
@@ -306,3 +289,41 @@ theorem odd_field_two_dimensional_quaternion_matrices [Finite K] (hK : ringChar 
 end QuaternionMatrices
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.Q8D8Rec
+
+open CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices in
+public theorem q8d8_q8_hom {W : Type} [Group W] {z x y : W} (hzz : z * z = 1) (hz1 : z ≠ 1)
+    (hx : x * x = z) (hy : y * y = z) (hxy : x * y = z * (y * x)) :
+    ∃ f : QuaternionGroup 2 →* W, Function.Injective f ∧
+      (∀ k : ZMod 4, f (QuaternionGroup.a k) = x ^ k.val) ∧
+      (∀ k : ZMod 4, f (QuaternionGroup.xa k) = y * x ^ k.val) := by
+  have hx4 : x ^ 4 = 1 := by
+    rw [show x ^ 4 = (x * x) * (x * x) by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq], hx, hzz]
+  have hy2 : y ^ 2 = x ^ 2 := by rw [sq, sq, hx, hy]
+  have hxinv : x⁻¹ = z * x := by
+    have h : z * x * x = 1 := by rw [mul_assoc, hx, hzz]
+    exact (eq_inv_of_mul_eq_one_left h).symm
+  have hyx' : y * x = z * (x * y) := by
+    calc y * x = (z * z) * (y * x) := by rw [hzz, one_mul]
+      _ = z * (z * (y * x)) := mul_assoc _ _ _
+      _ = z * (x * y) := by rw [← hxy]
+  have hyx : y * x * y⁻¹ = x⁻¹ := by
+    rw [hxinv, hyx', mul_assoc, mul_inv_cancel_right]
+  refine ⟨quaternionLift hx4 hyx hy2, ?_, fun k => rfl, fun k => rfl⟩
+  · rw [injective_iff_map_eq_one]
+    rintro (k | k) hk
+    · have hk' : x ^ k.val = 1 := (quaternionLift_a hx4 hyx hy2 k).symm.trans hk
+      rw [q8d8_pow_val_eq_one hzz hz1 hx hk']
+      exact QuaternionGroup.one_def.symm
+    · exfalso
+      have hk' : y * x ^ k.val = 1 := (quaternionLift_xa hx4 hyx hy2 k).symm.trans hk
+      have hy' : y = (x ^ k.val)⁻¹ := eq_inv_of_mul_eq_one_left hk'
+      have hc : y * x = x * y := by
+        rw [hy']
+        exact ((Commute.pow_self x k.val).inv_left).eq
+      exact hz1 (q8d8_eq_one_of_commute hxy hc)
+
+end CFSG.Quasithin.Q8D8Rec

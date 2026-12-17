@@ -17,35 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R76Sig)
 
-private theorem k891centaz_normalizer_map_conj {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (H : Set G)).map (MulAut.conj g).toMonoidHom := by
-  refine le_antisymm ?_ (Subgroup.le_normalizer_map (H := H)
-    (f := (MulAut.conj g).toMonoidHom))
-  have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  have hH : (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-    rw [Subgroup.map_map, hcomp, Subgroup.map_id]
-  have hle := Subgroup.le_normalizer_map (H := H.map (MulAut.conj g).toMonoidHom)
-    (f := (MulAut.conj g⁻¹).toMonoidHom)
-  rw [hH] at hle
-  have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hle
-  rw [Subgroup.map_map] at h2
-  have hcomp' : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  rw [hcomp', Subgroup.map_id] at h2
-  exact h2
-
-private theorem k891centaz_map_conj_self {G : Type} [Group G] {H : Subgroup G} {h : G}
-    (hh : h ∈ H) : H.map (MulAut.conj h).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hh)
-
 theorem s891_cent_az {G : Type} [Group G] [Finite G] (D : Data G)
     (hSg : SigmaStd D) (h63 : UC6.R6_3 D) (h76 : R76Sig D)
     (L S R A : Subgroup G) (n : ℕ) (hset : R891Set D L S n) (hbasic : R891Basic D L S)
@@ -136,21 +107,21 @@ theorem s891_cent_az {G : Type} [Group G] [Finite G] (D : Data G)
   have hZrank : 1 ≤ CFSG.Open.pRank 3 (ZOf (S ⊓ L)) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_rfl hZel (by rw [hZcard]; norm_num)
   have hNA : Subgroup.normalizer (A : Set G) ≤ D.M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
       (p := 3) (k := 1) (P := A ⊔ ZOf (S ⊓ L)) (Q := A) le_sup_left hArank).trans hΓE0
   have hNZ : Subgroup.normalizer (ZOf (S ⊓ L) : Set G) ≤ D.M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
       (p := 3) (k := 1) (P := A ⊔ ZOf (S ⊓ L)) (Q := ZOf (S ⊓ L))
       le_sup_right hZrank).trans hΓE0
   have hNB : ∀ B : Subgroup G, B ≤ L → Nat.card B = 3 →
       Subgroup.normalizer (B : Set G) ≤ D.M := by
     intro B hBL hBcard
     rcases hctx.classes.classes B hBL hBcard with ⟨l, hlL, rfl⟩ | ⟨l, hlL, rfl⟩
-    · rw [k891centaz_normalizer_map_conj]
+    · rw [sec8t84_normalizer_map]
       calc (Subgroup.normalizer (ZOf (S ⊓ L) : Set G)).map (MulAut.conj l).toMonoidHom
           ≤ D.M.map (MulAut.conj l).toMonoidHom := Subgroup.map_mono hNZ
         _ = D.M := k891centaz_map_conj_self (hLM hlL)
-    · rw [k891centaz_normalizer_map_conj]
+    · rw [sec8t84_normalizer_map]
       calc (Subgroup.normalizer (A : Set G)).map (MulAut.conj l).toMonoidHom
           ≤ D.M.map (MulAut.conj l).toMonoidHom := Subgroup.map_mono hNA
         _ = D.M := k891centaz_map_conj_self (hLM hlL)
@@ -208,7 +179,7 @@ theorem s891_cent_az {G : Type} [Group G] [Finite G] (D : Data G)
     have hNZg : Subgroup.normalizer
         (((ZOf (S ⊓ L)).map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤ D.M :=
       hNB _ hZg_L hZg_card
-    rw [k891centaz_normalizer_map_conj] at hNZg
+    rw [sec8t84_normalizer_map] at hNZg
     have hNZ_le : Subgroup.normalizer (ZOf (S ⊓ L) : Set G) ≤
         D.M ⊓ D.M.map (MulAut.conj g⁻¹).toMonoidHom := by
       refine le_inf hNZ ?_
@@ -234,7 +205,7 @@ theorem s891_cent_az {G : Type} [Group G] [Finite G] (D : Data G)
   have hE9 : ∀ E : Subgroup G, E ≤ S ⊓ L → IsElemAbelian 3 E → Nat.card E = 9 →
       rankThreeGamma 1 3 E ≤ D.M := by
     intro E hESL hEel hEcard
-    refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+    refine UniqueFourCatalog.glbCore_le_of ?_
     intro Q hQE hQrank
     by_cases hQeq : Q = E
     · exact hQeq ▸ hNE E hESL hEel hEcard

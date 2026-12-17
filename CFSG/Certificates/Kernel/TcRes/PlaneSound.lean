@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.TcRes.RootSound
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -59,7 +64,7 @@ theorem tab_lanes {U L M : ℕ → ℕ} (htab : ∀ i < 9, tabsOK U L M i = true
     fld (U m) 12 u = dg u m ∧ fld (L m) 12 u = b2n (ldOK u m) ∧
       fld (M m) 12 u = b2n (mPred u m) := by
   have h := htab (u / 81) (by omega)
-  simp only [tabsOK, allLt_iff, nadd, nmul] at h
+  simp only [tabsOK, allLt_iff, CFSG.r_add, CFSG.r_mul] at h
   have h2 := h (u % 81) (Nat.mod_lt _ (by norm_num))
   rw [Nat.div_add_mod] at h2
   simp only [tabOK, allLt_iff, andB_eq_true, beq_eq_true] at h2
@@ -70,7 +75,7 @@ theorem dg_lt (u m : ℕ) : dg u m < 3 := Nat.mod_lt _ (by norm_num)
 theorem rc_lane {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 72, rcOK RC V g = true) {g : ℕ} (hg : g < 72)
     {m : ℕ} (hm : m < 6) : fld (RC m) 5 g = (fld (fld V 96 g) 16 m + 2) % 3 := by
   have h := hrc g hg
-  simp only [rcOK, strictB_eq, allLt_iff, beq_eq_true, nadd, nmod] at h
+  simp only [rcOK, strictB_eq, allLt_iff, beq_eq_true, CFSG.r_add, CFSG.nmod_eq] at h
   exact h m hm
 
 theorem natCast_zmod3_eq_zero (n : ℕ) : (n : ZMod 3) = 0 ↔ n % 3 = 0 := by
@@ -400,14 +405,14 @@ theorem swWalk_spec (L M LF : ℕ → ℕ) (K q tot : ℕ) : ∀ c p prev,
   | succ c ih =>
     intro p prev h
     change swStep L M LF K q tot p prev (swWalk L M LF K q tot c (p + 1)) = true at h
-    simp only [swStep, strictB_eq, andB_eq_true, blt_eq_true, nadd, nmul] at h
+    simp only [swStep, strictB_eq, andB_eq_true, blt_eq_true, CFSG.r_add, CFSG.r_mul] at h
     obtain ⟨-, -, hr, -, h1, h2, hw⟩ := h
     obtain ⟨i1, i2⟩ := ih _ _ hw
     have hfirst : ∀ c' (p' prev' : ℕ), swWalk L M LF K q tot (c' + 1) p' prev' = true →
         prev' < 729 * pu1 (prec LF p') + pu2 (prec LF p') := by
       intro c' p' prev' h'
       change swStep L M LF K q tot p' prev' (swWalk L M LF K q tot c' (p' + 1)) = true at h'
-      simp only [swStep, strictB_eq, andB_eq_true, blt_eq_true, nadd, nmul] at h'
+      simp only [swStep, strictB_eq, andB_eq_true, blt_eq_true, CFSG.r_add, CFSG.r_mul] at h'
       exact h'.2.2.2.1
     have hs : ∀ t, p + 1 + t = p + (t + 1) := fun t => by omega
     refine ⟨fun t ht => ?_, fun t t' htt ht' => ?_⟩
@@ -483,7 +488,7 @@ theorem sweepRaw_of_checks
     SweepRaw (KSet w (sOf (q % 3) : ZMod 3)) (fld START 16 q) (fld START 16 (q + 1))
       (fun p => (v3 (pu1 (prec LF p)), v3 (pu2 (prec LF p)))) := by
   classical
-  simp only [swOK, strictB_eq, andB_eq_true, beq_eq_true, nsub, Nat.succ_eq_add_one] at hsw
+  simp only [swOK, strictB_eq, andB_eq_true, beq_eq_true, CFSG.r_sub, Nat.succ_eq_add_one] at hsw
   obtain ⟨hnp, hwalk⟩ := hsw
   have hK := kq_le U RC REPS q
   have hKl := fun u (hu : u < 729) => kq_lane hvec htab hrc hw hu
@@ -602,7 +607,7 @@ theorem squash_rec (x : ℕ) : ∀ n, n ≤ 72 → ∀ i,
       Nat.lor (Nat.shiftLeft a 1) (Nat.land (Nat.shiftRight x (Nat.mul (Nat.sub 71 g) 5)) 1)) n)
       fun a => Nat.lor (Nat.shiftLeft a 1)
         (Nat.land (Nat.shiftRight x (Nat.mul (Nat.sub 71 n) 5)) 1)).testBit i = _
-    rw [strictN_eq, nlor, nshl, nland, nshr, nmul, nsub, Nat.testBit_or, Nat.testBit_shiftLeft,
+    rw [strictN_eq, raw_lor, r_shl, raw_land, Nat.shiftRight_eq, r_mul, r_sub, Nat.testBit_or, Nat.testBit_shiftLeft,
       Nat.testBit_and, Nat.testBit_shiftRight]
     rcases i with _ | i
     · rw [show (71 - n) * 5 + 0 = 5 * (72 - (n + 1) + 0) by omega]
@@ -695,7 +700,7 @@ theorem dotmask_bit {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 72, rcOK RC V g 
 theorem kmask_bit {vec : ℕ → Fin Tag.E6.rank → ℤ} {RC : ℕ → ℕ} {V : ℕ} (hvec : vec = vecOf 6 V)
     (hrc : ∀ g < 72, rcOK RC V g = true) (u1 u2 g : ℕ) :
     (kmask RC u1 u2).testBit g = true ↔ g ∈ PhiP vec (v3 u1) (v3 u2) := by
-  rw [kmask, strictN_eq, strictN_eq, nland, Nat.testBit_and]
+  rw [kmask, strictN_eq, strictN_eq, raw_land, Nat.testBit_and]
   subst hvec
   rcases lt_or_ge g 72 with hg | hg
   · rw [Bool.and_eq_true, dotmask_bit hrc u1 hg, dotmask_bit hrc u2 hg]
@@ -703,20 +708,6 @@ theorem kmask_bit {vec : ℕ → Fin Tag.E6.rank → ℤ} {RC : ℕ → ℕ} {V 
   · rw [squash_testBit, decide_eq_false (by omega)]
     simp only [Bool.false_and, Bool.false_eq_true, false_iff]
     exact fun h => absurd h.1 (by omega)
-
-theorem testBit_or_pow (a g x : ℕ) : (a ||| 1 <<< g).testBit x = (a.testBit x || decide (x = g)) := by
-  rw [Nat.testBit_or, Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
-  by_cases h : x = g
-  · subst h
-    simp
-  · simp [h, Ne.symm h]
-
-theorem pow_testBit (g x : ℕ) : (1 <<< g).testBit x = decide (x = g) := by
-  rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
-  by_cases h : x = g
-  · subst h
-    simp
-  · simp [h, Ne.symm h]
 
 end PlaneDecode
 
@@ -739,7 +730,7 @@ theorem finOK_close {P C rt NB : ℕ} (h : finOK ph P 0 C rt NB = true) {acc : �
   have hC : C ≠ 0 := fun h0 => by
     rw [h0, Nat.zero_testBit] at hx
     exact absurd hx (by decide)
-  simp only [finOK, orB_eq_true, beq_eq_true, strictB_eq, andB_eq_true, nland] at h
+  simp only [finOK, orB_eq_true, beq_eq_true, strictB_eq, andB_eq_true, CFSG.raw_land] at h
   rcases h with h | ⟨-, h⟩
   · exact absurd h hC
   · rcases h with h | h
@@ -781,7 +772,7 @@ theorem entWalk_spec {ADJ P : ℕ} (hP : ∀ g, P.testBit g = true ↔ g ∈ S)
   | succ c ih =>
     intro rest acc C rt NB hI h
     rw [entWalk_succ] at h
-    simp only [andB_eq_true, notB_eq_true, boolRec_true, beq_eq_true, beq_eq_false] at h
+    simp only [andB_eq_true, notB_eq_true, boolRec_true, beq_eq_true, beqF_iff] at h
     obtain ⟨hPg, hacc, hroot, hnon⟩ := h
     rw [bit_iff, hP] at hPg
     by_cases hgp : (rest &&& 127) = ((rest >>> 7) &&& 127)
@@ -841,7 +832,7 @@ theorem planeRec_of_checks {vec : ℕ → Fin Tag.E6.rank → ℤ} {rt : ℕ →
       fun h => absurd rfl h⟩ hpl
   have := (hD.adj g hg.1 pa hpa.1).1
   apply this
-  rw [CFSG.KC.TcRes.Lane.beq_eq_true, CFSG.KC.TcRes.Lane.fld_one_eq_one]
+  rw [beq_eq_true, CFSG.KC.TcRes.Lane.fld_one_eq_one]
   exact h
 
 theorem componentOrbitLength_eq_one_of_neg {τ : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}

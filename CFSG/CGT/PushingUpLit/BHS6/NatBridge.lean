@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.BHS.OffenderBridge
 public import CFSG.CGT.PushingUpLit.BHS6.SixFour
 public import CFSG.CGT.PushingUpLit.BHS6.Conj
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -20,7 +23,7 @@ variable {Γ : Type} [Group Γ]
 
 theorem actOn_apply_coe {V X : Subgroup Γ} (hX : X ≤ Subgroup.normalizer (V : Set Γ)) (x : ↥X)
     (v : ↥V) : ((actOn V X hX x v : ↥V) : Γ) = (x : Γ) * v * (x : Γ)⁻¹ :=
-  conjAct_apply' V (Subgroup.inclusion hX x) v
+  AutOn.coe_conjAct_apply V (Subgroup.inclusion hX x) v
 
 theorem range_actOn (V X : Subgroup Γ) (hX : X ≤ Subgroup.normalizer (V : Set Γ)) :
     (actOn V X hX).range = autOn X V := by
@@ -73,10 +76,6 @@ theorem ker_actOnRange (V X : Subgroup Γ) (hX : X ≤ Subgroup.normalizer (V : 
 @[expose] noncomputable def fixOn {V : Subgroup Γ} (hV : IsElemAbelian 2 V) (X : Subgroup Γ) :
     Subgroup ↥V :=
   @fixV ↥V (commGroupOfElemAbelian hV) (autOn X V)
-
-theorem commutator_le_of_le_normalizer {V X : Subgroup Γ}
-    (hX : X ≤ Subgroup.normalizer (V : Set Γ)) : ⁅X, V⁆ ≤ V :=
-  Subgroup.le_normalizer_iff_commutator_le_right.mp hX
 
 theorem map_commOn {V X : Subgroup Γ} (hV : IsElemAbelian 2 V)
     (hX : X ≤ Subgroup.normalizer (V : Set Γ)) :
@@ -211,7 +210,7 @@ theorem isNatSectionBy_autOn {V X W : Subgroup Γ} {S M : Type*} [Group S] [Grou
     rw [hcomm, Subgroup.mem_subgroupOf] at hp ⊢
     rw [actOn_apply_coe]
     have hn : (g : Γ) ∈ Subgroup.normalizer ((⁅X, V⁆ : Subgroup Γ) : Set Γ) :=
-      mem_normalizer_commutator (Subgroup.le_normalizer g.2) (hXV g.2)
+      mem_normalizer_commutator_of_mem (Subgroup.le_normalizer g.2) (hXV g.2)
     exact (Subgroup.mem_normalizer_iff.mp hn _).mp hp
   ·
     have hρs := actOnRange_surjective V X hXV
@@ -281,9 +280,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit CFSG.QuasithinUnique
 
 variable {E : Subgroup Γ}
 
-theorem mem_pCore_iff_mem_pCoreOf (x : ↥E) :
-    x ∈ CFSG.pCore 2 ↥E ↔ (x : Γ) ∈ pCoreOf 2 E := (CFSG.mem_openPCoreOf_iff x).symm
-
 theorem map_shortU_eq_pCoreOf (hperf : ⁅pCoreOf 2 E, E⁆ = pCoreOf 2 E) :
     (shortU ↥E).map E.subtype = pCoreOf 2 E := by
   rw [map_shortU_subtype, blockU, oTwoIn_eq_pCoreOf, hperf]
@@ -324,7 +320,7 @@ theorem pCore_eq_inf_centralizer (hchar : CharTwo E)
     CFSG.pCore 2 ↥E = (E ⊓ Subgroup.centralizer (pCoreOf 2 E : Set Γ)).subgroupOf E := by
   ext x
   rw [Subgroup.mem_subgroupOf, inf_centralizer_pCoreOf_eq hchar hW,
-    mem_pCore_iff_mem_pCoreOf]
+    Quasithin.szN4_mem_pCore_iff]
 
 theorem isNatSL_of_isNaturalSLTwoModule {n : ℕ} (hchar : CharTwo E)
     (hW : ∀ x ∈ pCoreOf 2 E, ∀ y ∈ pCoreOf 2 E, x * y = y * x)
@@ -477,14 +473,14 @@ theorem bridge_data_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : I
   have hNn : ∀ g ∈ E, ∀ n ∈ (⁅E, V⁆ ⊔ C₀ : Subgroup Γ),
       g * n * g⁻¹ ∈ (⁅E, V⁆ ⊔ C₀ : Subgroup Γ) := by
     intro g hg n hn
-    obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm hn
+    obtain ⟨a, ha, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hn
     have hgc : g * c = c * g := Subgroup.mem_centralizer_iff.mp (hC₀c hc) g hg
     have h3 : g * (a * c) * g⁻¹ = (g * a * g⁻¹) * c := by
       calc g * (a * c) * g⁻¹ = (g * a * g⁻¹) * (g * c * g⁻¹) := by group
         _ = (g * a * g⁻¹) * c := by rw [hgc]; group
     rw [h3]
     have hgN : g ∈ Subgroup.normalizer ((⁅E, V⁆ : Subgroup Γ) : Set Γ) :=
-      mem_normalizer_commutator (Subgroup.le_normalizer hg) (hEV hg)
+      mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hg) (hEV hg)
     exact mul_mem ((le_sup_left : (⁅E, V⁆ : Subgroup Γ) ≤ ⁅E, V⁆ ⊔ C₀)
       ((Subgroup.mem_normalizer_iff.mp hgN a).mp ha)) ((le_sup_right : C₀ ≤ ⁅E, V⁆ ⊔ C₀) hc)
   have hirr := pCoreOf_irred hE hchar (⁅E, V⁆ ⊔ C₀) le_sup_right (sup_le hVW hC₀W) hNn
@@ -510,7 +506,7 @@ theorem bridge_data_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : I
       exact (Subgroup.mem_centralizer_iff.mp (hEC he) v hv).symm
     · intro w hw
       have hw' : w ∈ (⁅E, V⁆ ⊔ C₀ : Subgroup Γ) := h ▸ hw
-      obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm hw'
+      obtain ⟨a, ha, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hw'
       exact ⟨a, ha, c, hc, rfl⟩
   refine ⟨hVW, hfac, le_antisymm ?_ ?_⟩
   · intro k hk
@@ -530,7 +526,7 @@ theorem bridge_data_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : I
     have hWz := (six_four_a hG hT hE).2
     rw [blockW_eq_pCoreOf hE] at hWz
     have hkz : k ∈ Subgroup.centralizer (pCoreOf 2 G : Set Γ) :=
-      (C1GN.omegaOneCenterOf_le_centerOf _ (hWz hkW)).2
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hWz hkW)).2
     exact Subgroup.mem_centralizer_iff.mp hkz v (hVQ hv)
 
 theorem isSLNatSection_autOn_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T G)
@@ -558,9 +554,9 @@ theorem isElemAbelian_omegaOneCenter_pCoreOf (G : Subgroup Γ) :
     IsElemAbelian 2 (omegaOneCenterOf (pCoreOf 2 G)) := by
   have hcomm : ∀ x ∈ omegaOneCenterOf (pCoreOf 2 G), ∀ y ∈ omegaOneCenterOf (pCoreOf 2 G),
       x * y = y * x := fun x hx y hy => by
-    have h1 := C1GN.omegaOneCenterOf_le_centerOf _ hx
-    exact (Subgroup.mem_centralizer_iff.mp h1.2 y (C1GN.omegaOneCenterOf_le_self _ hy)).symm
-  refine isElemAbelian_of_forall' hcomm fun x hx => ?_
+    have h1 := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx
+    exact (Subgroup.mem_centralizer_iff.mp h1.2 y (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hy)).symm
+  refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hcomm fun x hx => ?_
   unfold omegaOneCenterOf omegaOneOf at hx
   induction hx using Subgroup.closure_induction with
   | mem x hx => exact hx.2
@@ -571,14 +567,8 @@ theorem isElemAbelian_omegaOneCenter_pCoreOf (G : Subgroup Γ) :
   | inv x hx hx2 => rw [inv_pow, hx2, inv_one]
 
 omit [Finite Γ] in
-theorem le_normalizer_omegaOneCenter_pCoreOf (G : Subgroup Γ) :
-    G ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 G) : Set Γ) := fun g hg => by
-  refine mem_normalizer_of_conjSub_eq ?_
-  rw [← omegaOneCenterOf_conjSub, conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf_self' G hg)]
-
-omit [Finite Γ] in
 theorem omegaOneCenter_le_pCoreOf (G : Subgroup Γ) :
-    omegaOneCenterOf (pCoreOf 2 G) ≤ pCoreOf 2 G := C1GN.omegaOneCenterOf_le_self _
+    omegaOneCenterOf (pCoreOf 2 G) ≤ pCoreOf 2 G := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
 
 theorem commutator_omegaOneCenter_eq (hG : CharTwo G) (hT : IsSylowOf 2 T G)
     (hE : IsBTBlock G T E) : ⁅E, omegaOneCenterOf (pCoreOf 2 G)⁆ = blockW E := by

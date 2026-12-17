@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch11SecAKE15
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,9 +34,6 @@ theorem a5_noncomm : a5u * a5w ≠ a5w * a5u := by
   decide
 
 variable {S : Type} [Group S] {B : Subgroup S}
-
-theorem coe_mem_pCoreOf_iff {x : ↥B} : (x : S) ∈ pCoreOf 2 B ↔ x ∈ CFSG.pCore 2 ↥B :=
-  CFSG.mem_openPCoreOf_iff x
 
 theorem relIndex_pCoreOf_eq : (pCoreOf 2 B).relIndex B = Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) := by
   rw [Subgroup.relIndex, pCoreOf, Subgroup.subgroupOf,
@@ -73,7 +71,7 @@ theorem false_of_pCore_eq_bot (h2 : (2 : K) ≠ 0)
       (QuotientGroup.quotientMulEquivOfEq hO.symm)).trans eA
   have hZ : ∀ x ∈ B, (∀ y ∈ B, x * y = y * x) → x = 1 := by
     intro x hx hxy
-    have h1 : eB ⟨x, hx⟩ = 1 := C10KH.a5_center _ fun y => by
+    have h1 : eB ⟨x, hx⟩ = 1 := alternatingGroup_five_center _ fun y => by
       obtain ⟨⟨w, hw⟩, rfl⟩ := eB.surjective y
       rw [← map_mul, ← map_mul]
       exact congrArg eB (Subtype.ext (hxy w hw))

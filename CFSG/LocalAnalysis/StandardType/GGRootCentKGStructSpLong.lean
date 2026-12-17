@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGRootCentKGMarking
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGSpCent
 import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresAlt
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_kgPieces_siegDiag {F : Type} [Field F] [Finite F] [CharP F 2] {f 
   have hC₀ : C₀ = Q ⊔ (L ⊔ ⊥) := by
     show ψ.range ⊓ Subgroup.centralizer {ψ (siegDiag F i 1)} =
       (transvRadical F i).map ψ ⊔ ((complSp F i).map ψ ⊔ ⊥)
-    rw [RCSTSp.range_inf_centralizer_of_injective hψ, centralizer_siegDiag_eq_sup,
+    rw [ggRCQL_range_inf_centralizer hψ, centralizer_siegDiag_eq_sup,
       Subgroup.map_sup, sup_bot_eq]
   have hQ : pCoreOf 2 C₀ = Q := by
     show pCoreOf 2 (ψ.range ⊓ Subgroup.centralizer {ψ (siegDiag F i 1)}) =
@@ -46,7 +47,7 @@ theorem exists_kgPieces_siegDiag {F : Type} [Field F] [Finite F] [CharP F 2] {f 
   have hperfC : ⁅Subgroup.centralizer ({siegDiag F i 1} : Set (StatedSp (m + 3) F)),
       Subgroup.centralizer ({siegDiag F i 1} : Set (StatedSp (m + 3) F))⁆ =
       Subgroup.centralizer ({siegDiag F i 1} : Set (StatedSp (m + 3) F)) := by
-    rcases LayerCores.card_eq_two_or_four_le (D := F) with h2 | h4
+    rcases spFlag_card_eq_two_or_four_le (K := F) with h2 | h4
     · exact commutator_centralizer_siegDiag_two h2 (by omega) i
     · exact commutator_centralizer_siegDiag (m := m + 2) h4 (by omega)
   have hmapC : (Subgroup.centralizer ({siegDiag F i 1} : Set (StatedSp (m + 3) F))).map ψ =

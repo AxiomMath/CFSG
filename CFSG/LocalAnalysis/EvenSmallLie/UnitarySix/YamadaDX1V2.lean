@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDV2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -9,21 +12,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaD
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_card_le_two {K : Subgroup G} [Finite K] (hK : Nat.card K ≤ 2) {b b' : G}
-    (hb : b ∈ K) (hb' : b' ∈ K) (h1 : b ≠ 1) (h1' : b' ≠ 1) : b = b' := by
-  by_contra hne
-  have hsub : ({1, b, b'} : Set G) ⊆ K := by
-    rintro x (rfl | rfl | rfl)
-    · exact one_mem _
-    · exact hb
-    · exact hb'
-  have h3 : ({1, b, b'} : Set G).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem (by simp [Ne.symm h1, Ne.symm h1']), Set.ncard_pair hne]
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [h3, ← Nat.card_coe_set_eq] at hle
-  change 3 ≤ Nat.card K at hle
-  omega
 
 namespace Hyp
 
@@ -44,7 +32,7 @@ theorem X₈_cent_X₁ [Finite G] {b : G} (hb : b ∈ d.X₈) (h1 : b * d.u₁ =
   rwa [h.X₈_inf_z, mem_bot] at this
 
 theorem j₀_mem_normalizer_X₈ [Finite G] : d.j₀ ∈ normalizer (d.X₈ : Set G) := by
-  have := le_normalizer_commutator_right d.A₄ d.J h.j₀_mem_J
+  have := qd46_le_normalizer_commutator d.A₄ d.J h.j₀_mem_J
   rwa [h.comm_A₄_J] at this
 
 theorem card_X₈_cent_u₁ [Finite G] :
@@ -110,9 +98,9 @@ theorem comm_X₁_DJ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {x y : G} (hx
     (hy : y ∈ ⁅d.D₄, d.J⁆) : ∃ b ∈ d.X₈, b * x = x * b ∧ ∃ v ∈ d.V₁,
       x * y * x⁻¹ * y⁻¹ = b * v := by
   have hyD := h.comm_D₄_J_le hy
-  have hc := h.comm_X₁_D₄ hx hyD (mem_sup_left (h.crossed_comm_D₄_J hy))
+  have hc := h.comm_X₁_D₄ hx hyD (Subgroup.mem_sup_left (h.crossed_comm_D₄_J hy))
   have hle : d.Z₂S ⊔ d.V₁ ≤ d.X₈ ⊔ d.V₁ :=
-    sup_le (sup_le le_sup_left (zpowers_le.mpr (mem_sup_right h.z_mem_V₁))) le_sup_right
+    sup_le (sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right h.z_mem_V₁))) le_sup_right
   obtain ⟨b, hb, v, hv, hbv⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
     (fun b hb v hv => h.D₄_comm (h.A₄_le_D₄ (h.X₈_le_A₄ hb)) (V₁_le_D₄ hv)) (hle hc)
   refine ⟨b, hb, ?_, v, hv, hbv.symm⟩
@@ -157,7 +145,7 @@ theorem comm_u₁_mul_of_not [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {y y'
   obtain ⟨b', hb', hbu', v', hv', hc'⟩ := h.comm_X₁_DJ hV h.u₁_mem hy'
   have hb1 : b ≠ 1 := fun e => hn (by rw [hc, e, one_mul]; exact hv)
   have hb1' : b' ≠ 1 := fun e => hn' (by rw [hc', e, one_mul]; exact hv')
-  have hbb : b = b' := eq_of_card_le_two h.card_X₈_cent_u₁
+  have hbb : b = b' := eq_of_card_le_two' h.card_X₈_cent_u₁
     (mem_inf.mpr ⟨hb, mem_centralizer_singleton_iff.mpr hbu⟩)
     (mem_inf.mpr ⟨hb', mem_centralizer_singleton_iff.mpr hbu'⟩) hb1 hb1'
   have hbD := h.A₄_le_D₄ (h.X₈_le_A₄ hb)
@@ -207,7 +195,7 @@ theorem comm_u₁_of_comm_u₂ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {w 
   exact hv₁
 
 theorem j₀_mem_normalizer_DJ [Finite G] : d.j₀ ∈ normalizer ((⁅d.D₄, d.J⁆ : Subgroup G) : Set G) :=
-  le_normalizer_commutator_right d.D₄ d.J h.j₀_mem_J
+  qd46_le_normalizer_commutator d.D₄ d.J h.j₀_mem_J
 
 theorem comm_u₁_conj_j₀ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {y : G}
     (hy : y ∈ ⁅d.D₄, d.J⁆) (h1 : d.u₁ * y * d.u₁⁻¹ * y⁻¹ ∈ d.V₁) :

@@ -30,7 +30,7 @@ theorem ctx11_of_tm : Ctx11OfTMStmt := by
       card_R := S4B.p0_card_R c8c, normal_R := S4B.p0_normal_R c8c,
       R_quot := S4B.p0_R_quot c8c, coset := S4B.p0_coset c8c }
   have c8e : Ctx8e t L S x₁ x₂ lam rho tau :=
-    { toCtx8d := c8d, CR_rho := S4B.p0_CR_rho c8d, tR := S4B.p0_tR c8d,
+    { toCtx8d := c8d, CR_rho := S4B.p0_CR_rho c8d, tR := S4B.p0g_tR_class c8d,
       ttauR := S4B.p0_ttauR c8d, tauR := S4B.p0_tauR c8d, tM_O := S4B.p0_tM_O c8d,
       tauM := S4B.p0_tauM c8d, tauO := S4B.p0_tauO c8d }
   exact

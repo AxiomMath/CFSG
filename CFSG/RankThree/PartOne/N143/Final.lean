@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.N143.CaseB2
 public import CFSG.RankThree.PartOne.N143.CaseSup
 public import CFSG.RankThree.PartOne.S12.Sec141Struct
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.RankThree.PartOne.N143
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
-
-theorem two_pow_mod_three (f : ℕ) : 2 ^ f % 3 = 1 ∨ 2 ^ f % 3 = 2 := by
-  have h3 : ¬ 3 ∣ 2 ^ f := fun h =>
-    absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
-  omega
 
 theorem node143Comm_of_jfacts {Q : (X : Type) → [Group X] → Prop} (hSchreier : SchreierFor InCatalog)
     (hRow1 : KF123Row 1) (h107 : InSec10Seven) (h109 : InSec10Nine) (h122 : Node122)

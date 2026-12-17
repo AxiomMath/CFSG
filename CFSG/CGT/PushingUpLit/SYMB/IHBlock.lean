@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SYMB.IHInterface
 public import CFSG.CGT.PushingUpLit.BHS6.SymAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,7 +43,7 @@ theorem seven_three_ih [Finite Γ] {G T L S : Subgroup Γ} (hG : CharTwo G) (hih
     have h2 : A1b.conjSub l (cStarIn L S₁) = A1b.conjSub l L := by
       rw [← h1, heq, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hl)]
     exact (B6.conjSub l).injective h2
-  exact ⟨hcharL, hne, hih L S (Nine.card_lt_of_lt hLG) hcharL (hS : IsSylowOf 2 S L) hne⟩
+  exact ⟨hcharL, hne, hih L S (r889_card_lt_of_lt hLG) hcharL (hS : IsSylowOf 2 S L) hne⟩
 
 structure IHData (G T L S : Subgroup Γ) (𝒢 : Set (Subgroup Γ)) : Prop where
   sylow : IsSylowTwoOf S L
@@ -95,7 +96,7 @@ theorem normal_join (d : IHData G T L S 𝒢) :
         exact le_iSup₂ (f := fun E (_ : E ∈ 𝒢) => E) _ hmem h1
     exact hle hx
   intro g hg
-  exact B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => by
+  exact r5e_mem_normalizer_of_conj (key g hg) fun x hx => by
     simpa using key g⁻¹ (L.inv_mem hg) x hx
 
 theorem normalizes_block (d : IHData G T L S 𝒢) {F : Subgroup Γ} (hF : F ∈ 𝒢) :

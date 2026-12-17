@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NLem1445d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444o
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1445c
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -40,7 +41,7 @@ theorem normalizer_cent_le_F4
     have := Subgroup.card_le_of_le hVC
     rw [S.card8, Subgroup.card_bot] at this
     omega
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge (⟨_, hne, S.isPGroup_cent_F4, rfl⟩ : IsTwoLocal _)
+  obtain ⟨M, hM, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨_, hne, S.isPGroup_cent_F4, rfl⟩ : IsTwoLocal _)
   have hMeq := huniq M hM (S.le_normalizer_cent_F4.trans hle)
   rw [hMeq, hNL] at hle
   exact hle
@@ -250,7 +251,7 @@ theorem T_le_L_F4 (hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥)
       M = Subgroup.normalizer (L : Set G))
     (hNL : Subgroup.normalizer (L : Set G) = L ⊔ T) : T ≤ L := by
   by_contra hTL
-  obtain ⟨t, htT, htL⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+  obtain ⟨t, htT, htL⟩ := not_le_iff_exists_mem_notMem.mp hTL
   obtain ⟨l, hl, hlt⟩ := S.exists_mem_L_conj_eq_F4 (Subgroup.mem_sup_right htT)
   have hs₀ : l⁻¹ * t ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) := by
     refine ⟨(L ⊔ T).mul_mem ((L ⊔ T).inv_mem (Subgroup.mem_sup_left hl))
@@ -306,7 +307,7 @@ theorem lemma1445One_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
     (h39 : A39ForSQTK) (hRest : Lemma14323Rest_F4) (hCTL : Lemma1444CTL_F4) : Lemma1445One_F4 := by
   intro G _ _ T L V h hext h32 hG2
   classical
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨V₂, g, hV₂, hgP, hgH⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)
   obtain ⟨D, Q₁, Q₂, S⟩ := exists_setup5_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest hCTL h hext

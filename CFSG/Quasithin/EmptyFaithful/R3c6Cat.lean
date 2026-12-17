@@ -11,11 +11,6 @@ namespace CFSG.Quasithin.R3c6
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1
   CFSG.Quasithin.R3c5
 
-theorem isSz_of_mulEquiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {f : ℕ} (h : IsSz f Y) :
-    IsSz f X := by
-  obtain ⟨hp, a, ha, K, _, _, hf, hK, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, inferInstance, inferInstance, hf, hK, ⟨e.trans e'⟩⟩
-
 section Cases
 
 theorem notOdd_lemma115LieCharTwo {X : Type} [Group X] (hnoSz : ¬ ∃ e : ℕ, IsSz e X)
@@ -50,7 +45,7 @@ theorem not_isOddOrder_of_lemma115 {L : Subgroup G} {z : G} (hcases : Lemma115Ca
     have hp : Group.IsPerfect ↥L := hq.1
     let eC := R3c3.quotCenterEquivOfSimple hs hp
     rw [Nat.card_congr eC.toEquiv]
-    exact notOdd_lemma115LieCharTwo (fun ⟨e, he⟩ => hnoSz ⟨e, isSz_of_mulEquiv' eC he⟩) hlie
+    exact notOdd_lemma115LieCharTwo (fun ⟨e, he⟩ => hnoSz ⟨e, E2.isSz_of_mulEquiv' eC he⟩) hlie
   ·
     rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hcpc).toEquiv]
     rcases hL34 with hm | hm
@@ -72,7 +67,7 @@ theorem not_isOddOrder_of_lemma115 {L : Subgroup G} {z : G} (hcases : Lemma115Ca
   ·
     have hcpc : Subgroup.center ↥L = CFSG.pCore 2 ↥L :=
       le_antisymm (by exact R3c3.center_le_pCore_of_centerOf_eq hcen)
-        (CFSG.QuasithinUnique.Id2519.pCore_le_center_of_isQuasisimple hq)
+        (H13.NQRigid.pCore_le_center_of_quasisimple hq)
     rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hcpc).toEquiv, Nat.card_congr e.toEquiv]
     exact notOdd_sporadic hs
 

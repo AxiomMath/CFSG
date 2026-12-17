@@ -326,7 +326,7 @@ theorem TBJOmData.pair_signed_le (hp2 : p ≠ 2)
     have hH : (Δ.reflFixed a b ⊓ Δ.reflFixed b c).map
         (MulAut.conj w).toMonoidHom = Δ.reflFixed a b ⊓ Δ.reflFixedPos b c := by
       rw [Subgroup.map_inf _ _ _ (MulAut.conj w).injective, hH₀, hH₁]
-    have hpair := CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hW
+    have hpair := ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj w).toMonoidHom (MulAut.conj w).injective
     rw [hU, hV] at hpair
     exact ⟨W.map (MulAut.conj w).toMonoidHom, hconj W _ _ w hWΩ hwΩ hH, hpair⟩
@@ -337,7 +337,7 @@ theorem TBJOmData.pair_signed_le (hp2 : p ≠ 2)
     rw [Δ.rankOne_comm_index c b, Δ.rankOnePos_comm_index b a] at hW
     rw [Δ.reflFixed_comm_index c b, Δ.reflFixedPos_comm_index b a,
       inf_comm (Δ.reflFixed b c)] at hWΩ
-    exact ⟨W, hWΩ, CFSG.ClassicalInvolution.Models.OrthogonalPairs.unitaryBlockStandardPair_swap hW⟩
+    exact ⟨W, hWΩ, ClassicalInvolution.RouteD.typeU_standardPair_symm hW⟩
   · obtain ⟨W, hWΩ, hW⟩ := hbase a b c hab hbc hac
     obtain ⟨w, hwΩ, _, hwconj⟩ := Δ.dinvMove a c hac
     have hU := Δ.rankOne_map_dinv (i := b) (j := a) (k := c)
@@ -359,7 +359,7 @@ theorem TBJOmData.pair_signed_le (hp2 : p ≠ 2)
     have hH : (Δ.reflFixed a b ⊓ Δ.reflFixed b c).map
         (MulAut.conj w).toMonoidHom = Δ.reflFixedPos a b ⊓ Δ.reflFixedPos b c := by
       rw [Subgroup.map_inf _ _ _ (MulAut.conj w).injective, hH₀, hH₁]
-    have hpair := CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hW
+    have hpair := ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj w).toMonoidHom (MulAut.conj w).injective
     rw [hU, hV] at hpair
     exact ⟨W.map (MulAut.conj w).toMonoidHom, hconj W _ _ w hWΩ hwΩ hH, hpair⟩

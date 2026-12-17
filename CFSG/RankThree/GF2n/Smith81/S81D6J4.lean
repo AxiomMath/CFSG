@@ -66,11 +66,11 @@ private theorem jFunW_of_pos {m : Matrix (Fin 2) (Fin 2) K} {w : W K} {b : Idx0}
   toFun w := Finsupp.equivFunOnFinite.symm (jFunW m w)
   map_add' v w := by
     ext b
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.add_apply, jFunW]
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, add_apply, jFunW]
     split_ifs <;> ring
   map_smul' c v := by
     ext b
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.smul_apply, smul_eq_mul, RingHom.id_apply, jFunW]
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, smul_apply, smul_eq_mul, RingHom.id_apply, jFunW]
     split_ifs <;> ring
 
 theorem jOpW_apply (m : Matrix (Fin 2) (Fin 2) K) (w : W K) (b : Idx0) :

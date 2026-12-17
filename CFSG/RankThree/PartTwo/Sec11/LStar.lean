@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Steps
 public import CFSG.RankThree.PartTwo.Sec10.Item108
 public import CFSG.RankThree.PartTwo.KFacts.K73Lines
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -115,7 +116,7 @@ theorem item115_of_lStar (h97 : Sec9.Item97) (hL : Sec10.HWNormalizesL)
   set φ := A.normalizerMonoidHom with hφ
   set σ₀ := φ ⟨l₀, hl₀W⟩ with hσ₀
   have hσ₀app : ∀ x : A, ((σ₀ x : A) : G) = l₀ * x * l₀⁻¹ := fun x =>
-    Sec4.normalizerMonoidHom_apply_coe hl₀W x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hl₀W x
   have hσ₀T : σ₀ ∈ Sec12.transvectionGroup A ⟨d, hdA⟩ := by
     refine ⟨Subtype.ext (by rw [hσ₀app, hl₀d, mul_inv_cancel_right]), fun x => ?_⟩
     rw [Sec12.mem_zpowers_subtype_iff, Subgroup.coe_mul, hσ₀app, Subgroup.coe_inv]
@@ -157,7 +158,7 @@ theorem item115_of_lStar (h97 : Sec9.Item97) (hL : Sec10.HWNormalizesL)
     simpa [hσ₀app] using this
   have hpow : ∀ (n : ℕ) (x : A), ((σ₀ ^ n) x : G) = l₀ ^ n * x * (l₀ ^ n)⁻¹ := by
     intro n x
-    rw [hσ₀, ← map_pow, Sec4.normalizerMonoidHom_apply_coe]
+    rw [hσ₀, ← map_pow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     simp
   have hl₀dm : l₀ * d ^ m₀ = d ^ m₀ * l₀ := (Commute.pow_right hl₀d m₀).eq
   have hl₀an : ∀ n : ℕ, l₀ ^ n * a * (l₀ ^ n)⁻¹ = a * d ^ (m₀ * n) := by
@@ -199,9 +200,9 @@ theorem item115_of_lStar (h97 : Sec9.Item97) (hL : Sec10.HWNormalizesL)
     obtain ⟨g, hgW, -, rfl⟩ := Sec4.mem_autIn_iff.mp hτ
     have hgc : g * c * g⁻¹ = c := by
       have := congrArg Subtype.val hτc
-      rwa [Sec4.normalizerMonoidHom_apply_coe] at this
+      rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
     have hgH : g ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-      Sec10.mem_normalizer_zpowers_of_conj_mem (by rw [hgc]; exact Subgroup.mem_zpowers c)
+      mem_normalizer_zpowers (by rw [hgc]; exact Subgroup.mem_zpowers c)
     have hgL := hL G A c L a R h.toHyp91 ⟨hgH, hgW⟩
     set l₁ := g * l₀ * g⁻¹ with hl₁
     have hl₁L : l₁ ∈ L :=
@@ -235,7 +236,7 @@ theorem item115_of_lStar (h97 : Sec9.Item97) (hL : Sec10.HWNormalizesL)
           exact hm.symm
         have heq : φ ⟨l₁, hl₁W⟩ = σ₀ ^ 1 := by
           ext x
-          rw [hpow, Sec4.normalizerMonoidHom_apply_coe]
+          rw [hpow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
           exact hext l₁ (l₀ ^ 1) (by rw [hl₁c, hl₀cn]) (by rw [hl₁a, hl₀an, hdm])
             (by rw [hl₁d, mul_inv_cancel_right, hl₀dn]) x x.2
         rw [heq]
@@ -246,7 +247,7 @@ theorem item115_of_lStar (h97 : Sec9.Item97) (hL : Sec10.HWNormalizesL)
           omega
         have heq : φ ⟨l₁, hl₁W⟩ = σ₀ ^ 2 := by
           ext x
-          rw [hpow, Sec4.normalizerMonoidHom_apply_coe]
+          rw [hpow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
           exact hext l₁ (l₀ ^ 2) (by rw [hl₁c, hl₀cn]) (by rw [hl₁a, hl₀an, hdm])
             (by rw [hl₁d, mul_inv_cancel_right, hl₀dn]) x x.2
         rw [heq]

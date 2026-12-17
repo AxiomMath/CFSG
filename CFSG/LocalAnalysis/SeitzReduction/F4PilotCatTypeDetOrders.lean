@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -25,7 +27,7 @@ theorem profile_idxA {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
       (p ∣ ∏ i ∈ Finset.Icc 2 (n + 1), ((2 ^ f) ^ i - 1) ↔ idxA n f k) := by
     intro p k hp hk
     rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
-    exact exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f i
+    exact exists_congr fun i => and_congr_right fun _ => RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f i
   have hm : ordA n (2 ^ f) = 2 ^ (f * (n * (n + 1) / 2)) *
       (∏ i ∈ Finset.Icc 2 (n + 1), ((2 ^ f) ^ i - 1)) / Nat.gcd (n + 1) (2 ^ f - 1) := by
     rw [ordA, pow_mul]
@@ -53,7 +55,7 @@ theorem profile_idxBC {n f : ℕ} (hf : 1 ≤ f) :
       pow_mul 2 f (n * n)]
   refine Profile.of_eq hm hP (fun p k hp hk => ?_)
   rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
-  exact exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _
+  exact exists_congr fun i => and_congr_right fun _ => RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _
 
 theorem profile_idxD {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
     Profile (ordD n (2 ^ f)) (f * (n * (n - 1))) (idxD n f) := by
@@ -66,9 +68,9 @@ theorem profile_idxD {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
       pow_mul 2 f (n * (n - 1)), mul_assoc]
   refine Profile.of_eq hm (h1.mul hP) (fun p k hp hk => ?_)
   rw [hp.prime.dvd_mul, (Nat.Prime.prime hp.prime).dvd_finsetProd_iff,
-    PrimDiv.dvd_pow_sub_one_iff hp hk]
+    RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   exact or_congr_right
-    (exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _)
+    (exists_congr fun i => and_congr_right fun _ => RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _)
 
 theorem profile_idx2D {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
     Profile (ordTwistedD n (2 ^ f)) (f * (n * (n - 1))) (idx2D n f) := by
@@ -83,7 +85,7 @@ theorem profile_idx2D {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
   rw [hp.prime.dvd_mul, (Nat.Prime.prime hp.prime).dvd_finsetProd_iff,
     PrimDiv.dvd_pow_add_one_iff hp hk]
   exact or_congr_right
-    (exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _)
+    (exists_congr fun i => and_congr_right fun _ => RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _)
 
 theorem idxA_le {n f k : ℕ} (hf : 0 < f) (hk : idxA n f k) : k ≤ f * (n + 1) := by
   obtain ⟨i, hi, h⟩ := hk

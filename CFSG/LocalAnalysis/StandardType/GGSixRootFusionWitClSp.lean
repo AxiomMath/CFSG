@@ -87,7 +87,7 @@ theorem exists_spSplit_frame {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : S
     intro y hy
     obtain ⟨u, hu⟩ := hA₀ y hy
     refine ⟨u, ?_⟩
-    rw [hu, RestSp.frameDiag, equivStatedSp_diagonal, hφ₀a, hψS]
+    rw [hu, RestSp.frameDiag, ggSecFiveBPermSpK_equivStatedSp_diagonal, hφ₀a, hψS]
   have hφinj : Function.Injective φ₀ := by
     intro a c h
     rw [hφ₀a, hφ₀a] at h

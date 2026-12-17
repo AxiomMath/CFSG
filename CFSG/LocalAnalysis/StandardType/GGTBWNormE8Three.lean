@@ -50,24 +50,13 @@ theorem card_lt_of_nonToral {K : Type} [Field K] [Finite K] [CharP K 2]
   · rw [Subgroup.card_map_of_injective hinj]
     exact h'
 
-theorem ggTorusLift_E8_three_seven {K : Type} [Field K] [Finite K] [CharP K 2] :
-    GGTorusLift 3 7 (RecipeGroup Tag.E8 K) := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hKf⟩ := FiniteField.card K 2
-  have hK : Nat.card K = 2 ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card, hKf]
-  rcases SCFourCover.three_dvd_two_pow_add_one_or_sub_one (f : ℕ) with h3 | h3
-  · exact ggTorusLift_E8Plus Nat.prime_three (by norm_num) (by rw [hK]; exact h3)
-  · exact ggTorusLift_mono Nat.prime_three
-      (TableBExc.ggTorusLift_E8 Nat.prime_three (by norm_num) (by rw [hK]; exact h3))
-      (by norm_num)
-
 theorem ggTorusWNormSCLift_recipe_E8_three {K : Type} [Field K] [Finite K] [CharP K 2] :
     GGTorusWNormSCLift 3 (RecipeGroup Tag.E8 K) (RecipeID Tag.E8 K) := by
   intro L _ _ ψ hψ hker hperf A hA hAI h27 hsc hrank _ Γ _ _ M C V _ _ ι φ h α _ _ _ _ hgen s hs
   obtain ⟨e, -, E, hE, hEcard, -, hAE⟩ :=
     exists_e8_model_of_tableB (r := 3) ψ A ⟨hψ, hker, hperf, hA, hAI, h27, h27, hsc⟩
   have hlift : GGTorusLift 3 7 (RecipeGroup Tag.E8 K) := by
-    exact ggTorusLift_E8_three_seven
+    exact TableBExcTwo.ggTorusLift_E8Two
   have h7 : 3 ^ 7 ≤ Nat.card E := hEcard ▸ hrank 7 hlift
   have hT : ExcFramesHalf.IsToralSubgroup Tag.E8 (AlgebraicClosure K)
       (E.map ((baseChangeGL (algebraMap K (AlgebraicClosure K))).comp

@@ -11,6 +11,8 @@ import CFSG.Certificates.Kernel.Th.Spec.DceMat
 import CFSG.Certificates.Kernel.DceLoops
 import CFSG.Certificates.Kernel.J4.ChainSound
 import CFSG.Certificates.Kernel.LceSP.Base
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.DceLoops
 
 @[expose] public section
 
@@ -38,16 +40,6 @@ def BlockOK (RB : ℕ → ℕ) (rm PR n p BL b : ℕ) : Prop :=
     runTree RB PT rm PR (blkFr BL b) (blkTo BL b) TC 2 = p ^ (blkTo BL b - blkFr BL b) + 1 ∧
     DceS.runSorted PT 11 (p ^ (blkTo BL b - blkFr BL b)) SC 1 = SS ∧
     DceS.sortedCount SS = p ^ (blkTo BL b - blkFr BL b)
-
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem regsIn_spec {L n r : ℕ} (h : regsIn L n r = true) :
-    ∀ k < n, 0 < regAt L k ∧ regAt L k < r := by
-  have hf := (CFSG.KC.Th.Spec.Dce.allB_iff (fun k => regBelow (regAt L k) r) n).1 h
-  intro k hk
-  obtain ⟨h1, h2⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 (hf k hk)
-  exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2⟩
 
 theorem exists_seedGroup (hk : constsOK c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE = true)
     {SA SB : ℕ} {LA LB : List Char} (hA : SeedS.decOK SA LA = true)
@@ -113,14 +105,7 @@ private theorem runTree_cons (RB PT : ℕ → ℕ) (rm PR fr tb C : ℕ) (Cs : L
     runTree RB PT rm PR fr tb (C :: Cs) s =
       runTree RB PT rm PR fr tb Cs (treeChunk RB PT rm PR fr tb (Nat.land C (nat_lit 65535))
         (Nat.shiftRight C (nat_lit 16)) s) :=
-  strictN_eq' _ _
-
-private theorem brec_zero {Q : ℕ → Prop} (h0 : Q 0) {Y : ℕ} {c : Bool}
-    (h : c = true → Q Y) :
-    Q (Bool.rec (motive := fun _ => ℕ) (nat_lit 0) Y c) := by
-  cases c
-  · exact h0
-  · exact h rfl
+  F2W.strictN_eq _ _
 
 private theorem treeChunk_inv (RB PT : ℕ → ℕ) (rm PR fr tb : ℕ) :
     ∀ m J s, TreeInv RB PT rm PR fr tb s →
@@ -134,14 +119,14 @@ private theorem treeChunk_inv (RB PT : ℕ → ℕ) (rm PR fr tb : ℕ) :
               (andB (Nat.blt fr (bitsN J 12 5)) (andB (Nat.ble (bitsN J 12 5) tb)
                 (Nat.beq (PT (s - 1)) (vecB rm (PT (bitsN J 0 12))
                   (RB (regAt PR (Nat.sub (bitsN J 12 5) 1)))))))))) :=
-      strictN_eq' _ _
+      F2W.strictN_eq _ _
     rw [e]
     apply treeChunk_inv
     refine brec_zero (Q := TreeInv RB PT rm PR fr tb) (Or.inl rfl) fun hc => ?_
-    obtain ⟨h0, hc⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hc
-    obtain ⟨h1, hc⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hc
-    obtain ⟨h2, hc⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hc
-    obtain ⟨h3, h4⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hc
+    obtain ⟨h0, hc⟩ := stAndB.1 hc
+    obtain ⟨h1, hc⟩ := stAndB.1 hc
+    obtain ⟨h2, hc⟩ := stAndB.1 hc
+    obtain ⟨h3, h4⟩ := stAndB.1 hc
     have hs0 : 0 < s := Nat.blt_eq.mp h0
     rcases h with h | ⟨hs2, hk⟩
     · omega
@@ -184,14 +169,11 @@ private theorem baseFixed_spec {RB : ℕ → ℕ} {rm PR v tb n : ℕ}
   rw [Nat.ble_eq_true_of_le htk] at hk'
   exact Nat.eq_of_beq_eq_true hk'
 
-private theorem runSorted_eq_sortRun (get : ℕ → ℕ) (qb m : ℕ) (Cs : List ℕ) (S : ℕ) :
-    DceS.runSorted get qb m Cs S = CFSG.Certificates.DceLoop.sortRun get qb m Cs S := rfl
-
 private theorem sorted_spec {PT : ℕ → ℕ} {m : ℕ} {SC : List ℕ} {SS : ℕ}
     (hs : DceS.runSorted PT 11 m SC 1 = SS) (hc : DceS.sortedCount SS = m) :
     ∀ q < m, ∀ q' < m, PT q = PT q' → q = q' := by
   have hs' : CFSG.Certificates.DceLoop.sortRun PT 11 m SC 1 = SS :=
-    (runSorted_eq_sortRun PT 11 m SC 1).symm.trans hs
+    (Dce.runSorted_eq PT 11 m SC 1).symm.trans hs
   exact (CFSG.Certificates.DceLoop.sortRun_spec hs' hc).2
 
 private noncomputable def blkAcc (BL : ℕ) : ℕ → ℕ :=
@@ -215,8 +197,8 @@ private theorem blkAcc_succ {BL b : ℕ} (h : 0 < blkAcc BL (b + 1)) :
     (Nat.sub (blkAcc BL b) (nat_lit 1))) (Nat.blt (blkFr BL b) (blkTo BL b))) = c at h ⊢
   cases c
   · exact absurd h (Nat.lt_irrefl 0)
-  · obtain ⟨h1, h2⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hc
-    obtain ⟨h2, h3⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 h2
+  · obtain ⟨h1, h2⟩ := stAndB.1 hc
+    obtain ⟨h2, h3⟩ := stAndB.1 h2
     exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, Nat.blt_eq.mp h3, rfl⟩
 
 private theorem blkAcc_pos {BL m : ℕ} (h : 0 < blkAcc BL m) :

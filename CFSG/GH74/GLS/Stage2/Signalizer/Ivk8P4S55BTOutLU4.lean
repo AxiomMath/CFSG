@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOutL
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem outTwoNilp_u4 :
     exact h1
   · rw [← hFker, MonoidHom.mem_ker]
     simp only [map_mul, map_inv]
-    rw [CFSG.RankThree.PartOne.OutStructure.ringAut_comm K (F α) (F β)]
+    rw [ringAut_comm K (F α) (F β)]
     group
 
 end OutLU4
@@ -101,7 +102,7 @@ open OutLU4 in
 theorem outCell_fu4 : OutCell FU4 := by
   intro Y _ _ _ hY
   obtain ⟨p, f, hp, hf, -, -, hLie⟩ := hY
-  obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hLie
+  obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLie
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hcard, ← pow_mul, mul_comm]⟩
   exact OutL.outTwoNilp_of_equiv
     (e.trans (CFSG.ComponentClassification.Burgoyne.U.uTransport h (by norm_num))) (outTwoNilp_u4 h)

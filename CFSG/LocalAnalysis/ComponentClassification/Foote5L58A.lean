@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -57,9 +59,9 @@ include h
 theorem mem_coreActionKernel_footeF_conjugate {g x y : G} (hx : x ∈ conjugate Q g)
     (hy : y ∈ conjugate Q g) (hx2 : orderOf x = 2) (hxy : x * y = y * x) :
     y ∈ coreActionKernel (footeF L₀ x) := by
-  have hv := mem_conjugate_iff.mp hx
-  have hv' := mem_conjugate_iff.mp hy
-  have hv2 : orderOf (g * x * g⁻¹) = 2 := by rw [orderOf_conj', hx2]
+  have hv := SolAltLit.mem_conjugate_iff_conj.mp hx
+  have hv' := SolAltLit.mem_conjugate_iff_conj.mp hy
+  have hv2 : orderOf (g * x * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx2]
   have h1 : footeF L₀ x = conjugate (footeF L₀ (g * x * g⁻¹)) g := by
     rw [← footeF_conj h.sec4.huniq, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
   rw [h1]

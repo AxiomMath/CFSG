@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -23,11 +25,6 @@ theorem mem_span_singleton_subtype {V : Type*} [AddCommGroup V] [Module (ZMod 2)
     exact ⟨k, rfl⟩
   · rintro ⟨k, hk⟩
     exact ⟨k, Subtype.ext hk⟩
-
-theorem finite_linearEquiv_of_finite {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W] :
-    Finite (W ≃ₗ[ZMod 2] W) :=
-  Finite.of_injective (fun e : W ≃ₗ[ZMod 2] W => (e : W → W)) fun _ _ h =>
-    LinearEquiv.ext (congrFun h)
 
 theorem commSpace_eq_of_transvections (ψ : A →* (U ≃ₗ[ZMod 2] U)) (c : U)
     (hψ : ∀ x u, ψ x u - u ∈ (ZMod 2) ∙ c) {a : U ≃ₗ[ZMod 2] U} (ha : a ∈ ψ.range)
@@ -116,12 +113,12 @@ theorem transvection_mem_centreGroup {c : U} {φ : Module.Dual (ZMod 2) U} (h : 
 omit [FiniteDimensional (ZMod 2) U] in
 theorem apply_centre_of_mem_centreGroup {c : U} (hc : c ≠ 0) {e : U ≃ₗ[ZMod 2] U}
     (he : e ∈ centreGroup U c) : e c = c := by
-  rcases OrthoF2.mem_span_singleton_iff.mp (he c) with h | h
+  rcases mem_span_singleton_iff.mp (he c) with h | h
   · exact sub_eq_zero.mp h
   · exfalso
     have : e c = 0 := by
       calc e c = (e c - c) + c := (sub_add_cancel _ _).symm
-        _ = 0 := by rw [h, OrthoF2.vec_add_self]
+        _ = 0 := by rw [h, f2_add_self]
     exact hc (e.injective (this.trans (map_zero e).symm))
 
 omit [FiniteDimensional (ZMod 2) U] in
@@ -131,7 +128,7 @@ theorem mul_self_of_mem_centreGroup {c : U} (hc : c ≠ 0) {e : U ≃ₗ[ZMod 2]
   obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (he u)
   have heu : e u = u + k • c := by rw [hk]; abel
   rw [mul_apply_eq_comp, heu, map_add, map_smul, apply_centre_of_mem_centreGroup hc he, heu,
-    add_assoc, ← add_smul, CFSG.LargeExtraspecial.OrthoF2.zmod2_add_self, zero_smul, add_zero]
+    add_assoc, ← add_smul, Quasithin.G11.g12_add_self, zero_smul, add_zero]
   rfl
 
 theorem card_centreGroup {c : U} (hc : c ≠ 0) :

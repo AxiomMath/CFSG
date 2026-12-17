@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCEndFacts
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCEndTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +47,7 @@ theorem sylow_centralizer (h : Config a J E) {S : Subgroup X}
     have hx' : (⟨x, hx⟩ : ↥(T : Subgroup ↥C)) ∈ U := htop ▸ mem_top _
     exact hx'
   obtain ⟨u, huN, huU⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent U hUtop)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent U hUtop)
   set t : X := ((u : ↥C) : X) with ht
   have htC : t ∈ C := (u : ↥C).2
   have htS : t ∉ S := fun h' => huU h'
@@ -84,20 +86,20 @@ theorem sylow_centralizer (h : Config a J E) {S : Subgroup X}
     rw [hP₀, mem_subgroupOf] at h2
     exact htS h2
   have hJ'C : conjugate J t ≤ C := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h2 := mul_mem (mul_mem (inv_mem htC) (h.le_centralizer hy)) htC
     rwa [show t⁻¹ * (t * y * t⁻¹) * t = y by group] at h2
   have hJ'c : IsPComponent 2 ((conjugate J t).subgroupOf C) := by
     have h1 := isPComponent_conjugate h.isPComponent (⟨t, htC⟩ : ↥C)
     rwa [conjugate_subgroupOf_eq] at h1
-  have hJne : J ≠ conjugate J t := fun he => htJ (mem_normalizer_of_conjugate_eq he.symm)
+  have hJne : J ≠ conjugate J t := fun he => htJ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq he.symm)
   have hJ'K : conjugate J t ≤ coreActionKernel J :=
     le_coreActionKernel_of_component_ne h.le_centralizer hJ'C h.isPComponent hJ'c hJne
   have hSJ' : S ≤ normalizer ((conjugate J t : Subgroup X) : Set X) := fun s hs =>
     mem_normalizer_iff.mpr fun y => by
       have hs' : t * s * t⁻¹ ∈ normalizer (J : Set X) := hSN (htSS s hs)
       have h1 := mem_normalizer_iff.mp hs' (t * y * t⁻¹)
-      simp only [mem_conjugate_iff] at h1 ⊢
+      simp only [SolAltLit.mem_conjugate_iff_conj] at h1 ⊢
       rw [h1, show t * s * t⁻¹ * (t * y * t⁻¹) * (t * s * t⁻¹)⁻¹ = t * (s * y * s⁻¹) * t⁻¹ by
         group]
   have hDne : S ⊓ J ≠ ⊥ := fun hbot => by
@@ -111,17 +113,17 @@ theorem sylow_centralizer (h : Config a J E) {S : Subgroup X}
       refine mem_inf.mpr ⟨?_, ?_⟩
       · have h1 := (mem_normalizer_iff.mp (inv_mem htN) x).mp (mem_inf.mp hxD).1
         rwa [inv_inv] at h1
-      · rw [mem_conjugate_iff, show t * (t⁻¹ * x * t) * t⁻¹ = x by group]
+      · rw [SolAltLit.mem_conjugate_iff_conj, show t * (t⁻¹ * x * t) * t⁻¹ = x by group]
         exact (mem_inf.mp hxD).2
     rw [hbot, mem_bot] at hmem
     apply hx1
     calc x = t * (t⁻¹ * x * t) * t⁻¹ := by group
       _ = 1 := by rw [hmem]; group
-  obtain ⟨q, hqD', hq2, hqS⟩ := exists_involution_center_of_normal hS2 inf_le_left
-    (le_normalizer_inf Subgroup.le_normalizer hSJ') hD'ne
+  obtain ⟨q, hqD', hq2, hqS⟩ := exists_involution_center hS2 inf_le_left
+    (le_normalizer_inf' Subgroup.le_normalizer hSJ') hD'ne
   have hqa := hΩ q (mem_inf.mpr ⟨(mem_inf.mp hqD').1, hJ'K (mem_inf.mp hqD').2⟩) hq2 hqS
   have haJ' : a ∈ conjugate J t := hqa ▸ (mem_inf.mp hqD').2
-  rw [mem_conjugate_iff] at haJ'
+  rw [SolAltLit.mem_conjugate_iff_conj] at haJ'
   have hta : t * a = a * t := mem_centralizer_singleton_iff.mp htC
   rw [hta, mul_inv_cancel_right] at haJ'
   exact h.not_mem haJ'
@@ -154,8 +156,8 @@ theorem false_of_fusion (h : Config a J E) {S : Subgroup X}
       ⟨fun hy => UnbalancedLayer.conj_mem_coreActionKernel (hSN hs) hy, fun hy => by
         have h1 := UnbalancedLayer.conj_mem_coreActionKernel (inv_mem (hSN hs)) hy
         rwa [show s⁻¹ * (s * y * s⁻¹) * s⁻¹⁻¹ = y by group] at h1⟩
-  have hSnP : S ≤ normalizer (P : Set X) := le_normalizer_inf Subgroup.le_normalizer hSnK
-  have hSnD : S ≤ normalizer (D : Set X) := le_normalizer_inf Subgroup.le_normalizer hSN
+  have hSnP : S ≤ normalizer (P : Set X) := le_normalizer_inf' Subgroup.le_normalizer hSnK
+  have hSnD : S ≤ normalizer (D : Set X) := le_normalizer_inf' Subgroup.le_normalizer hSN
   have hDP : D ⊓ P = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -166,7 +168,7 @@ theorem false_of_fusion (h : Config a J E) {S : Subgroup X}
   have hDne : D ≠ ⊥ := fun hbot => by
     rw [hbot, card_bot] at hD8
     omega
-  obtain ⟨z, hzD, hz, hzS⟩ := exists_involution_center_of_normal hS2 inf_le_left hSnD hDne
+  obtain ⟨z, hzD, hz, hzS⟩ := exists_involution_center hS2 inf_le_left hSnD hDne
   obtain ⟨g, hg⟩ := hfus z hzD hz hzS
   obtain ⟨n, hnS, hna⟩ :=
     exists_mem_normalizer_conj hSC (h.sylow_centralizer hSH hSsyl hΩ) hzS hg
@@ -203,8 +205,8 @@ theorem false_of_fusion (h : Config a J E) {S : Subgroup X}
     group
   have hPQ : P ⊓ Q = ⊥ := by
     by_contra hne
-    obtain ⟨q, hq, hq2, hqS⟩ := exists_involution_center_of_normal hS2
-      (inf_le_left.trans inf_le_left) (le_normalizer_inf hSnP hSnQ) hne
+    obtain ⟨q, hq, hq2, hqS⟩ := exists_involution_center hS2
+      (inf_le_left.trans inf_le_left) (le_normalizer_inf' hSnP hSnQ) hne
     have h1 := hΩ q (mem_inf.mp hq).1 hq2 hqS
     have h3 := hQa q (mem_inf.mp hq).2 hq2 hqS
     have h4 : a * z = a * 1 := by rw [mul_one, ← h3, h1]
@@ -212,8 +214,8 @@ theorem false_of_fusion (h : Config a J E) {S : Subgroup X}
     exact absurd hz (by norm_num)
   have hDQ : D ⊓ Q = ⊥ := by
     by_contra hne
-    obtain ⟨q, hq, hq2, hqS⟩ := exists_involution_center_of_normal hS2
-      (inf_le_left.trans inf_le_left) (le_normalizer_inf hSnD hSnQ) hne
+    obtain ⟨q, hq, hq2, hqS⟩ := exists_involution_center hS2
+      (inf_le_left.trans inf_le_left) (le_normalizer_inf' hSnD hSnQ) hne
     have h3 := hQa q (mem_inf.mp hq).2 hq2 hqS
     have h4 := mul_mem (mem_inf.mp (mem_inf.mp hq).1).2 (inv_mem (mem_inf.mp hzD).2)
     rw [h3, mul_inv_cancel_right] at h4
@@ -237,9 +239,9 @@ theorem false_of_fusion (h : Config a J E) {S : Subgroup X}
       exact (hbZ (hZP ▸ hbSK)).elim
     · omega
   have hc := centralizes_of_count inf_le_left inf_le_left hQS
-    (commute_of_inf_eq_bot (inf_le_left.trans hSnP) (inf_le_left.trans hSnD) hDP)
-    (commute_of_inf_eq_bot (inf_le_left.trans hSnQ) (hQS.trans hSnD) hDQ)
-    (commute_of_inf_eq_bot (inf_le_left.trans hSnQ) (hQS.trans hSnP) hPQ) hDP hPQ hQP
+    (tmOver_commute_of_inf_eq_bot (inf_le_left.trans hSnP) (inf_le_left.trans hSnD) hDP)
+    (tmOver_commute_of_inf_eq_bot (inf_le_left.trans hSnQ) (hQS.trans hSnD) hDQ)
+    (tmOver_commute_of_inf_eq_bot (inf_le_left.trans hSnQ) (hQS.trans hSnP) hPQ) hDP hPQ hQP
     (h.card_le_sixteen hS2 hSN) hD8.ge hZD.le hP4
   exact hbE fun e he => hc e (hES he) b hbSK
 

@@ -16,7 +16,7 @@ theorem btWalkF_succ (w m : Nat) (G R : Nat → Nat) (D i p : Nat) :
       pg w m (G (btLab (btRec R i))) (btWalkF w m G R D (btPar (btRec R i)) p) := by
   change strictN (btRec R i) (fun r => strictN (btWalkF w m G R D (btPar r) p)
     (fun q => pg w m (G (btLab r)) q)) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem btPre_spec {n w d mc B : Nat} {C PRE : Nat → Nat} (h : btPreK n w (mask w) d mc B C PRE = true)
     {j t : Nat} (hj : j < mc) (ht : t < d) :

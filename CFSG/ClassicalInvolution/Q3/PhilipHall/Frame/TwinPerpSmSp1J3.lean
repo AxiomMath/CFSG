@@ -2,7 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp1Wit
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafQ16J3
-public import Certificates.Certificate397506
+import Certificates.Kernel.Q8Wit.J3Glue
+public import Certificates.Data.TwinPerpSmSp1WitJ3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -34,7 +36,7 @@ theorem j3Wit_xg_mem : ∀ l < j3Wit.xg.size,
 
 theorem leaf_j3 {n : ℕ} :
     NoTwinS n (fun F _ => CFSG.Blueprint.NativeSporadic.IsSporadic F .J3) := by
-  have h := Certificates.certificate397506
+  have h := CertificateChecks.KernelQ8W.J3.q8Wit_true
   refine noTwinS_of_q8Wit CFSG.Sporadic.SmallOddCore.j3_autModel
     (Subgroup.closure (permsA 6156 (qGens j3Wit.syl)))
     (syl_le_of_q8WitCheck j3Wit h _ fun l hl =>
@@ -45,11 +47,11 @@ theorem leaf_j3 {n : ℕ} :
   intro Y _ _ R' S t hP hF
   obtain ⟨ψ⟩ := hF
   have := hP.core.simple
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   refine ⟨⟨ψ.trans CFSG.Sporadic.Schreier.j3PermEquiv⟩, ?_⟩
   exact isPGroup_core_of_oddCore hP
     (CFSG.Sporadic.SmallOddCore.ctuc_j3_almost_simple_involution_centralizer_odd_core_trivial
-      (genFittingFStar Y) ⟨ψ⟩ (Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab) t
+      (genFittingFStar Y) ⟨ψ⟩ (centralizer_genFittingFStar_eq_bot hP.core.nonab) t
       hP.core.datum.order)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1

@@ -173,7 +173,7 @@ theorem graphFixedRootGroup_inf_eqLocus_eq
   · refine Subgroup.mem_inf.2 ⟨hle hg, ?_⟩
     obtain ⟨x, -, rfl⟩ := hg
     change Units.map (entrywiseHom τ) (baseChangeGL ι x) = baseChangeGL ι x
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hτι]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hτι]
 
 theorem exists_eq_mul_inv_entrywise_trialityOpposition
     {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)

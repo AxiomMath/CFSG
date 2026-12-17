@@ -13,6 +13,9 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerOrth
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -167,15 +170,11 @@ section Fixed
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W]
   [FiniteDimensional K W]
 
-omit [Finite K] [FiniteDimensional K W] in
-theorem polar_self_eq_zero (R : QuadraticForm K W) (w : W) : QuadraticMap.polar R w w = 0 := by
-  rw [QuadraticMap.polar_self, two_smul, CharTwo.add_self_eq_zero]
-
 omit [Finite K] in
 theorem even_finrank_of_regular (R : QuadraticForm K W)
     (hR : (QuadraticMap.polarBilin R).Nondegenerate) : Even (finrank K W) :=
   LinearMap.BilinForm.IsAlt.even_finrank (B := QuadraticMap.polarBilin R)
-    (fun w => by rw [QuadraticMap.polarBilin_apply_apply]; exact polar_self_eq_zero R w) hR
+    (fun w => by rw [QuadraticMap.polarBilin_apply_apply]; exact rckFlagOm_polar_self R w) hR
 
 theorem exists_totallySingular_three (R : QuadraticForm K W)
     (hR : (QuadraticMap.polarBilin R).Nondegenerate) (hW : 8 ≤ finrank K W) :
@@ -243,7 +242,7 @@ theorem orthDerived_facts (R : QuadraticForm K W) (hR : (QuadraticMap.polarBilin
   · obtain ⟨-, hcenter, -⟩ :=
       CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hR hT
     refine ⟨isQuasisimple_orthDerived hR hT, ?_, fun g hg n hn hgn =>
-      CFSG.RankThree.PartOne.mem_orthDerived_of_pow_eq_one hR hT hn hg hgn⟩
+      SeitzReduction.SymplecticPilot.nm_mem_orthDerived_of_pow_eq_one hR hT hn hg hgn⟩
     rw [hcenter, scalars_subgroupOf_orthDerived_eq_bot R hR]
   · push Not at hT
     obtain ⟨k, hk⟩ := even_finrank_of_regular R hR
@@ -263,12 +262,6 @@ section EndNode
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [Finite K] in
-theorem natCast_ne_zero_of_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  intro h
-  have := (CharP.cast_eq_zero_iff K 2 p).mp h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp this).symm
 
 theorem mem_zpowers_of_fixes (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup (orthDerived Q)}
@@ -290,7 +283,7 @@ theorem mem_zpowers_of_fixes (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {p
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hE : IsoGroup (QuadraticMap.polarBilin Q) p E₀ :=
     { sep := hQ.1
-      alt := fun v => by rw [QuadraticMap.polarBilin_apply_apply]; exact polar_self_eq_zero Q v
+      alt := fun v => by rw [QuadraticMap.polarBilin_apply_apply]; exact rckFlagOm_polar_self Q v
       comm := by
         intro g hg h hh
         obtain ⟨⟨a, ha, rfl⟩, -⟩ := hmemE.mp hg

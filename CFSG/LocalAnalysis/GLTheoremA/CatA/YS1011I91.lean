@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwistedF4DiagRaw
 public import CFSG.GH74.KGroups.Cover
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDOdd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -33,21 +34,6 @@ theorem i91_rawIff {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     simp only [LargeEvenRawDatum, CFSG.StandardType.LargeEvenRawDatum,
       LargeEvenRecipeTwF4Inherited, LargeEvenRecipeTwF4, ite_eq_right h0]
   all_goals exact Iff.rfl
-
-theorem i91_or_split {lab : LargeEvenLabel} {A B : LargeEvenRawCont}
-    (h : LargeEvenRawDatum lab fun R _ I F => A R I F ∨ B R I F) :
-    LargeEvenRawDatum lab A ∨ LargeEvenRawDatum lab B := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum] at h ⊢
-  all_goals try split_ifs at h ⊢
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact hq.elim (fun hq => Or.inl ⟨K, i1, i2, hK, b, c, hbc, hq⟩)
-         (fun hq => Or.inr ⟨K, i1, i2, hK, b, c, hbc, hq⟩))
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact hq.elim (fun hq => Or.inl ⟨K, i1, i2, hK, hq⟩)
-         (fun hq => Or.inr ⟨K, i1, i2, hK, hq⟩))
 
 section Induced
 
@@ -76,9 +62,6 @@ theorem i91Phi_zpow {p : ℕ} (J : Subgroup G) {R : Type} [Group R] (θ : PSimpl
     i91Phi p J θ (g ^ k)⁻¹ = (i91Phi p J θ g⁻¹) ^ k := by
   rw [← inv_zpow, map_zpow]
 
-theorem i91_zpow_pow {b : G} {p : ℕ} (hbp : b ^ p = 1) (k : ℤ) : (b ^ k) ^ p = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbp, one_zpow]
-
 theorem i91_zpowers_mem {p : ℕ} (J : Subgroup G) {b : G}
     (hbN : b ∈ Subgroup.normalizer (J : Set G)) {R : Type} [Group R] (θ : PSimple p J ≃* R)
     {I : Set (MulAut R)} (hI : i91Phi p J θ ⟨b, hbN⟩⁻¹ ∈ I)
@@ -105,7 +88,7 @@ theorem i91_zpowers_odd {p : ℕ} (J : Subgroup G) {b : G}
   have hk : b ^ k ∈ Subgroup.normalizer (J : Set G) := Subgroup.zpow_mem _ hbN k
   refine ⟨i91Phi p J θ ⟨b ^ k, hk⟩⁻¹, hodd _ ?_, i91Phi_induces J θ ⟨b ^ k, hk⟩⟩
   have hpN : (⟨b ^ k, hk⟩ : ↥(Subgroup.normalizer (J : Set G))) ^ p = 1 :=
-    Subtype.ext (by simpa using i91_zpow_pow hbp k)
+    Subtype.ext (by simpa using invAutD_zpow_pow hbp k)
   rw [← map_pow, inv_pow, hpN, inv_one, map_one]
 
 end Induced
@@ -281,7 +264,7 @@ theorem i91_holds (G : Type) [Group G] [Finite G] (p : ℕ) : I91FieldAt G p := 
       intro R _ I F h
       obtain ⟨⟨⟨⟨hs, hna, θ, -⟩, hPa⟩, hPfc⟩, hPinn⟩ := h
       exact i91_pointwise J hbN hbp hne hs hna θ hPa hPfc hPinn
-    rcases i91_or_split (A := i91FieldCont p J b ⟨tg, rk, nn⟩) (B := i91InnCont p J b) Dg with
+    rcases MI.canonRawDatum_or (Q₁ := i91FieldCont p J b ⟨tg, rk, nn⟩) (Q₂ := i91InnCont p J b) Dg with
       hfp | hin
     · exact Or.inl ⟨hbN, hcomm, ⟨tg, rk, nn⟩, hlab, hfp⟩
     · exact (hnon.2 ⟨Subgroup.zpowers_le.mpr hbN, hcomm, ⟨tg, rk, nn⟩, hlab, hin⟩).elim

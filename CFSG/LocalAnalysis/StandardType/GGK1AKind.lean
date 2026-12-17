@@ -22,10 +22,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
@@ -33,6 +31,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -226,59 +227,6 @@ private theorem ggK1Ak_orbits_eq_nontrivial {p nf : ℕ} {tw : Bool} {m : List �
         (fun j => (⟨⟨.A, m.getD j 0 - 1, 2 * nf⟩, true⟩ : GGKacOrbit)) := by
   simp only [ggMultDatumA, ite_eq_right h]
 
-theorem ggK1ACo_kindOrbit_multiset (p nf : ℕ) (tw : Bool) (m : List ℕ) :
-    (ggK1ACo_orbitKindList p nf tw m).map (ggK1ACo_kindOrbit nf) =
-      (ggMultDatumA p nf (ggMultOrd p nf) tw m).orbits := by
-  classical
-  rw [ggK1ACo_orbitKindList]
-  by_cases htriv : (tw = false ∧ ggMultOrd p nf = 1) ∨ (tw = true ∧ ggMultOrd p nf = 2)
-  · rw [ggK1ACo_expectedKindList, ite_eq_left htriv, ggK1Ak_orbits_eq_trivial htriv]
-    rw [List.filter_map, List.map_map]
-    rw [List.filter_filter]
-    simp only [Function.comp_apply]
-    rw [List.filter_congr (fun j _ => ggK1Ak_filter_pred_if tw (m.getD j 0))]
-    apply List.map_congr_left
-    intro j hj
-    rw [List.mem_filter] at hj
-    obtain ⟨-, hj2⟩ := hj
-    have hj2' : 2 ≤ m.getD j 0 := by simpa using hj2
-    cases tw
-    · have hd1 : ggMultOrd p nf = 1 := by
-        rcases htriv with ⟨-, hh⟩ | ⟨hh, -⟩
-        · exact hh
-        · exact absurd hh (by simp)
-      rw [hd1]
-      change ggK1ACo_kindOrbit nf (ggK1ACo_Kind.sl (m.getD j 0) 1) =
-        ggMultBlockA (m.getD j 0 - 1) nf 1
-      rw [ggK1Ak_kindOrbit_sl_one hj2']
-    · have hd2 : ggMultOrd p nf = 2 := by
-        rcases htriv with ⟨hh, -⟩ | ⟨-, hh⟩
-        · exact absurd hh (by simp)
-        · exact hh
-      rw [hd2]
-      change ggK1ACo_kindOrbit nf (ggK1ACo_Kind.su (m.getD j 0) 1) =
-        ggMultBlockA (m.getD j 0 - 1) nf 2
-      rw [ggK1Ak_kindOrbit_su_one hj2']
-  · rw [ggK1ACo_expectedKindList, ite_eq_right htriv, ggK1Ak_orbits_eq_nontrivial htriv]
-    rw [List.filter_append, List.map_append]
-    congr 1
-    · by_cases h0 : 0 < m.headD 0
-      · rw [ite_eq_left h0]
-        exact ggK1Ak_head_list tw h0
-      · rw [ite_eq_right h0, ite_eq_right (by omega : ¬ 2 ≤ m.headD 0)]
-        rfl
-    · rw [List.filter_map, List.map_map, List.filter_filter]
-      simp only [Function.comp_apply]
-      rw [List.filter_congr (fun j _ => ggK1Ak_filter_pred_j m j)]
-      apply List.map_congr_left
-      intro j hj
-      rw [List.mem_filter] at hj
-      obtain ⟨-, hj2⟩ := hj
-      have hj2' : 2 ≤ m.getD j 0 := (of_decide_eq_true hj2).2
-      change ggK1ACo_kindOrbit nf (ggK1ACo_Kind.sl (m.getD j 0) 2) =
-        (⟨⟨.A, m.getD j 0 - 1, 2 * nf⟩, true⟩ : GGKacOrbit)
-      rw [ggK1Ak_kindOrbit_sl_two hj2']
-
 private theorem ggK1Ak_natCard_eq {E : Type} (hF : Fintype E) {N : ℕ}
     (h : @Fintype.card E hF = N) : Nat.card E = N := by
   rw [@Nat.card_eq_fintype_card E hF]
@@ -362,7 +310,7 @@ theorem ggK1ACo_kind_label {nf : ℕ} {K : Type} [Field K] (kind : ggK1ACo_Kind)
         intro x y
         rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
         · exact Subsingleton.elim _ _
-        · exact CFSG.LieType.SemisimpleCentralizers.OrderThree.mul_comm_statedSU_of_le_one
+        · exact l02qu4_mul_comm_statedSU_of_le_one
             le_rfl x y
       have hcommHe : ∀ x y : H, x * y = y * x := by
         intro x y
@@ -516,14 +464,6 @@ theorem ggK1ACo_orbit_arith {p nf : ℕ} {tw : Bool} {m : List ℕ} (hnf : 1 ≤
       have hj2' : 2 ≤ m.getD j 0 := (of_decide_eq_true hj2).2
       rw [← ho] at hqs ⊢
       exact ggK1Ak_A2nf_arith hnf (by omega)
-
-private theorem ggK1Ak_card_fiber {ι γ : Type} [Fintype ι] [DecidableEq γ] (f : ι → γ) (c : γ) :
-    Fintype.card {i : ι // f i = c} =
-      Multiset.count c (Multiset.map f (Finset.univ : Finset ι).val) := by
-  classical
-  rw [Fintype.card_subtype, Finset.card_def, Multiset.count_map, Finset.filter_val]
-  congr 1
-  exact Multiset.filter_congr fun a _ => eq_comm
 
 private theorem ggK1Ak_exists_equiv_of_multiset {α β γ : Type} [Fintype α] [Fintype β]
     [DecidableEq γ] (f : α → γ) (g : β → γ)

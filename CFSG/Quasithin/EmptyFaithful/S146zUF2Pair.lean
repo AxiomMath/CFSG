@@ -28,7 +28,7 @@ theorem pair_isFFStarOffender_of_card_eq (P : PairPkg Γ L₁ L₂ τ) (hV : ∀
     rw [B1.card_bot_mul_card_fixV]
     exact hcard.le
   · exact (pair_card_mul_card_fixV_le P hV (hB.trans hAΓ) hB0
-      (B6.isElemAbelian2_mono hA2 hB)).trans hcard.le
+      (CGT.PushingUpLit.BHS.isElemAbelian2_mono' hA2 hB)).trans hcard.le
 
 theorem pair_four_mul_card_stabilizer_le (P : PairPkg Γ L₁ L₂ τ) {A : Subgroup (MulAut V)}
     (hA : IsFFStarOffender Γ A) {s : V} (hs : s ∉ fixV A) :

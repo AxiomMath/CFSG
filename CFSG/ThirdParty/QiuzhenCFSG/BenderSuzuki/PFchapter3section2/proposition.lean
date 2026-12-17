@@ -136,7 +136,7 @@ public theorem proposition
   have hSexpFour : ∀ x : G, x ∈ S → x ^ 4 = 1 := by
     intro x hxS
     have hpow :=
-      (higmanTheorem_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
+      (External.Higman.theorem1_center_quotient_orders_and_exponent hSuzuki).2.2.2.2
         (⟨x, hxS⟩ : S)
     exact congrArg Subtype.val hpow
   have hsS : s ∈ S := by
@@ -153,7 +153,7 @@ public theorem proposition
       · apply Subtype.ext
         exact hch.1.s_involution.sq_eq_one
     have hmem : (⟨s, hsS⟩ : S) ∈ involutions S := hsSubI
-    rw [(higmanTheorem_involutions_center hSuzuki).1] at hmem
+    rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hmem
     exact hmem.1
   have hstructure : ∃ r : G, r ∈ S ∧ orderOf r = 4 ∧
       t * s * t = r⁻¹ * t * r := by
@@ -928,7 +928,7 @@ public theorem proposition
           have hrrCenter :
               (⟨rrOf k, hrrS'⟩ : S) ∈ Subgroup.center S := by
             have hmem : (⟨rrOf k, hrrS'⟩ : S) ∈ involutions S := hrrSubI
-            rw [(higmanTheorem_involutions_center hSuzuki).1] at hmem
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hmem
             exact hmem.1
           have hcomm : Commute (rrOf k) r := by
             exact (congrArg Subtype.val
@@ -1186,7 +1186,7 @@ public theorem proposition
                 ⟨hkToInvInjective, hkToInvSurjective⟩)).symm
           let invToCenter : InvS → CenterSharp := fun x => by
             have hx : x.1 ∈ involutions S := x.property
-            rw [(higmanTheorem_involutions_center hSuzuki).1] at hx
+            rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hx
             exact ⟨⟨x.1, hx.1⟩, hx.2⟩
           have hinvToCenterInjective : Function.Injective invToCenter := by
             intro x y hxy
@@ -1195,7 +1195,7 @@ public theorem proposition
           have hinvToCenterSurjective : Function.Surjective invToCenter := by
             intro z
             have hz : ((z.1 : Subgroup.center S) : S) ∈ involutions S := by
-              rw [(higmanTheorem_involutions_center hSuzuki).1]
+              rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
               exact ⟨z.1.property, z.property⟩
             refine ⟨⟨((z.1 : Subgroup.center S) : S), hz⟩, ?_⟩
             apply Subtype.ext
@@ -1276,7 +1276,7 @@ public theorem proposition
                 exact hz (hpairInj 0 z 0 0 hval).2
               have hzInv : zS ∈ involutions S := by
                 exact ⟨hzNe, Subtype.ext (hpairZeroSq z)⟩
-              rw [(higmanTheorem_involutions_center hSuzuki).1] at hzInv
+              rw [(External.Higman.theorem1_involutions_center hSuzuki).1] at hzInv
               exact hzInv.1
           have hfieldToCenterInjective : Function.Injective fieldToCenter := by
             intro z w hzw
@@ -1288,7 +1288,7 @@ public theorem proposition
             intro z
             rcases hpairSurj ((z : Subgroup.center S) : G) z.1.property with
               ⟨a, w, haw⟩
-            have hsqSub := (higmanTheorem_involutions_center hSuzuki).2 z
+            have hsqSub := (External.Higman.theorem1_involutions_center hSuzuki).2 z
             have hsqG : ((z : Subgroup.center S) : G) ^ 2 = 1 := by
               simpa using
                 congrArg Subtype.val (congrArg Subtype.val hsqSub)
@@ -1319,7 +1319,7 @@ public theorem proposition
               (Equiv.ofBijective fieldToCenter
                 ⟨hfieldToCenterInjective, hfieldToCenterSurjective⟩)).symm
           rw [hcardS, hcardCenter]
-        rcases higmanTheorem_order_center_sq_typeA hSuzuki hKcyclic
+        rcases External.Higman.theorem1_order_center_sq_typeA_coordinates hSuzuki hKcyclic
             hactualFaithful hactualRegular hcardCenterSq with
           ⟨m, hm, thetaF, pairLiftF, cocycleF, eK, eQ, eZ,
             _hperiodF, _hthetaF, _haddLeftF, _haddRightF, _hdiagF,
@@ -1341,7 +1341,7 @@ public theorem proposition
               eQ.injective (by simpa using heQOne)
             have hrCenter : rS ∈ Subgroup.center S :=
               (QuotientGroup.eq_one_iff rS).mp (by simpa using hmkOne)
-            have hrSqSub := (higmanTheorem_involutions_center hSuzuki).2
+            have hrSqSub := (External.Higman.theorem1_involutions_center hSuzuki).2
               (⟨rS, hrCenter⟩ : Subgroup.center S)
             have hrSq : r ^ 2 = 1 :=
               congrArg Subtype.val (congrArg Subtype.val hrSqSub)
@@ -1783,7 +1783,7 @@ public theorem proposition
               norm_num at hdvd
             have hzInvS : IsInvolution zS := by
               have hzMem : zS ∈ involutions S := by
-                rw [(higmanTheorem_involutions_center hSuzuki).1]
+                rw [(External.Higman.theorem1_involutions_center hSuzuki).1]
                 exact ⟨hzCenter, hzNe⟩
               exact hzMem
             have hzInvG : IsInvolution (zS : G) := by
@@ -2010,7 +2010,7 @@ public theorem proposition
                         (K.mul_mem aK.property ell₁.property) k₁.1.property]
                     _ = ((aK * ell₁ * k₁.1) ^ 2 : G) := by simp
             have hKodd : Odd (Nat.card K) :=
-              odd_of_card_dvd hch.1.section2.hA.A1.D_odd
+              Odd.of_dvd_nat hch.1.section2.hA.A1.D_odd
                 (Subgroup.card_dvd_of_le hch.1.section2.K_le_D)
             have hfactorK : ell₂ * k₂.1 = aK * ell₁ * k₁.1 :=
               by

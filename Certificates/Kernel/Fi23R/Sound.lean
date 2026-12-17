@@ -25,7 +25,7 @@ theorem tAf_succ (f k m : Nat) : tAf G (f + 1) k m = if k = 0 then tb G 43 m els
       strictN (tb G (nat_lit 91) k) fun p => nIf(Nat.beq (tb G (nat_lit 92) k) (nat_lit 1),
         tb G (nat_lit 39) (tAf G f p (tb G (nat_lit 39) m)),
         tb G (nat_lit 40) (tAf G f p (tb G (nat_lit 41) m)))) := rfl
-  rw [e, nIf_eq, strictN_eq, nIf_eq]
+  rw [e, CFSG.KC.SlpM.chk_nIf, CFSG.KS.QMdlK.strictN_q, CFSG.KC.SlpM.chk_nIf]
   simp only [Nat.beq_eq]
 
 theorem tAf_lt : ∀ f k m, m < 31671 → tAf G f k m < 31671
@@ -69,7 +69,7 @@ theorem tAf_treeAct {D bi : Table} (hD : ∀ m < 31671, ap D m = tb G 43 m)
 theorem lf_eq (c x : Nat) : lf G c x = if c < 128 then tb G c x else tA G (c - 128) x := by
   have e : lf G c x = nIf(Nat.blt c (nat_lit 128), tb G c x, tA G (Nat.sub c (nat_lit 128)) x) :=
     rfl
-  rw [e, nIf_eq]
+  rw [e, CFSG.KC.SlpM.chk_nIf]
   simp only [Nat.blt_eq]
   rfl
 
@@ -77,7 +77,7 @@ theorem wa_nil (x : Nat) : wa G [] x = x := rfl
 
 theorem wa_cons (c : Nat) (w : List Nat) (x : Nat) : wa G (c :: w) x = wa G w (lf G c x) := by
   have e : wa G (c :: w) x = strictN (lf G c x) (wa G w) := rfl
-  rw [e, strictN_eq]
+  rw [e, CFSG.KS.QMdlK.strictN_q]
 
 theorem wa_append : ∀ (u v : List Nat) (x : Nat), wa G (u ++ v) x = wa G v (wa G u x)
   | [], _, _ => rfl
@@ -88,7 +88,7 @@ theorem foldr_count (q : Nat → Bool) (lo : Nat) : ∀ (L : List Nat) (s : Nat)
       s + (L.map (lo + ·)).countP q
   | [], s => rfl
   | a :: L, s => by
-    rw [List.foldr_cons, foldr_count q lo L s, nIf_eq, List.map_cons, List.countP_cons]
+    rw [List.foldr_cons, foldr_count q lo L s, CFSG.KC.SlpM.chk_nIf, List.map_cons, List.countP_cons]
     change (if q (lo + a) = true then _ else _) = _
     split_ifs with h <;> simp; omega
 
@@ -129,7 +129,7 @@ theorem wapp_ind (P : Nat → Prop) (gens : List Nat)
         wapp G gens f (Nat.shiftRight c (nat_lit 4))
           (tA G (List.getD gens (Nat.sub (Nat.land c (nat_lit 15)) (nat_lit 1)) (nat_lit 0)) p)) :=
       rfl
-    rw [e, nIf_eq]
+    rw [e, CFSG.KC.SlpM.chk_nIf]
     split_ifs
     · exact h
     · exact wapp_ind P gens hstep f _ _ (hstep _ _ h)
@@ -145,7 +145,7 @@ theorem orbSl_spec {wY : List Nat} {ex : Nat → Bool} {Wr : Nat → Nat} {gens 
     bIf_eq, ite_eq_left (by rw [show Nat.add lo l = lo + l from rfl, Nat.beq_eq]; exact hfix),
     strictB_eq, bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨-, h2⟩ := h1
-  rw [nIf_eq] at h2
+  rw [CFSG.KC.SlpM.chk_nIf] at h2
   refine ⟨_, _, ?_, Nat.eq_of_beq_eq_true h2⟩
   split_ifs
   · exact Or.inr rfl

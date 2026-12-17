@@ -645,7 +645,7 @@ theorem uniPlaneGen_twE6 {k : Type} [Field k] [Finite k] {σ : k ≃+* k} {q : �
   have hq0 : q ≠ 0 := by rintro rfl; simp at h1
   have hq1 : q ≠ 1 := by rintro rfl; norm_num at h1
   have hq2le : 2 ≤ q := by omega
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq k q hkq hq2le
+  obtain ⟨hp, f, hf, hqf⟩ := ExcHighThree.exists_pow_ringChar_of_card_sq k q hkq hq2le
   let qp : TauCeti.PrimePower := ⟨ringChar k, f, hp, hf⟩
   have hqp : qp.card = q := by
     rw [TauCeti.PrimePower.card_def]

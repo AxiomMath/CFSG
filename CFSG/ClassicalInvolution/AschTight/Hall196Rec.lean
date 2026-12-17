@@ -100,7 +100,7 @@ theorem isSL2ModOdd_of_surjective {H P : Subgroup G} {z : G} (hP : IsSylow2In P 
     have ht2 : IsPGroup 2 (Subgroup.zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
     obtain ⟨S'', hS'', htS''⟩ := IsSylow2In.exists_ge ht2 le_top
-    obtain ⟨g, -, hg⟩ := exists_conjSub_eq_of_isSylow2In hPb hS''
+    obtain ⟨g, -, hg⟩ := Thompson.exists_conj_of_isSylow2In hPb hS''
     have htg : t ∈ conjSub g ((P.subgroupOf H).map
         (QuotientGroup.mk' (classicalInvolutionOddCore ↥H))) :=
       hg ▸ htS'' (Subgroup.mem_zpowers t)
@@ -192,7 +192,7 @@ theorem isSL2ModOdd_sec19Y [IsSimpleGroup G] (hstar : C19_11aTmp p f) {K : Subgr
   ·
     right
     have hFc : ringChar F ≠ 2 :=
-      ringChar_ne_two_of_odd_natCard F (odd_natCard_of_isOddPrimePower hF)
+      ringChar_ne_two_of_odd_natCard F (GH74.GLS.IVK.odd_of_isOddPrimePower hF)
     let ψ : ↥(sec19Y K z) →* GorensteinWalter.PSL2 F :=
       eF.toMonoidHom.comp ((MulEquiv.subgroupCongr hrange).toMonoidHom.comp ρ₀.rangeRestrict)
     have hψ : Function.Surjective ψ := eF.surjective.comp

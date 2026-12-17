@@ -207,7 +207,7 @@ theorem transvection_full_img (S : Setting V V₁ L T)
   congr 1
   simp only [ψ]
   by_cases h0 : fval e = 0
-  · rw [ite_eq_left h0, h0, zero_smul, HatU.π_one D]
+  · rw [ite_eq_left h0, h0, zero_smul, HatModelU.π_one D]
   · rw [ite_eq_right h0, hπz', (hc01 (fval e)).resolve_left h0, one_smul]
 
 theorem twelve_one (S : Setting V V₁ L T) {g : G}

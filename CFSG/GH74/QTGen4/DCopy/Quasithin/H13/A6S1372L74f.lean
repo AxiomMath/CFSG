@@ -9,6 +9,8 @@ public import CFSG.Quasithin.H13.A6S1372L76A
 public import CFSG.Quasithin.H13.A6S1372L76W
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -52,7 +54,7 @@ theorem isFaithfulLocal_of_cComp_F4
   have hp : IsPGroup 2 ↥(⁅U₀, K⁆) := (pCoreOf_isPGroup 2 H).to_le (hc2.trans hU₀Q)
   have hcO : ⁅U₀, K⁆ ≤ pCoreOf 2 K :=
     le_pCoreOf_of_le_normalizer 2 hc1 (fun k hk =>
-      SBd5.mem_normalizer_commutator_of (hKN hk) (Subgroup.le_normalizer hk)) hp
+      mem_normalizer_commutator_of_mem (hKN hk) (Subgroup.le_normalizer hk)) hp
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 H := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hΩ : ⁅U₀, K⁆ ≤ omegaOneCenterOf (pCoreOf 2 K) := by
     intro x hx
@@ -78,7 +80,7 @@ theorem isFaithfulLocal_of_cComp_F4
   have hXC : IsXClass K := ⟨ne_bot_of_mem_cComp hKc, eq_oTwoUpper_of_perfect hperf,
     A4.charTwo_of_subnormal (subnormal_of_mem_cComp hKc) hF.charTwo_H⟩
   have hloc := isLocal_of_mem_cComp_of_sylow
-    (isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH) hH.1.2 hKc
+    (isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH) hH.1.2 hKc
   exact isFaithfulLocal_iff_isXf.mpr ⟨hloc, hXC, hVY⟩
 
 theorem L1_le_of_hat_F4 (hF : A318Facts) (h36 : A36ForSQTK)
@@ -98,7 +100,7 @@ theorem L1_le_of_hat_F4 (hF : A318Facts) (h36 : A36ForSQTK)
 
   have hQ : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := by
     obtain ⟨e⟩ := hE
-    have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := A6L76A.isSimpleGroup_alt (by norm_num)
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := Bridge.alt_isSimple (by norm_num)
     have ha : swap (0 : Fin 6) 1 * swap 1 2 ∈ alternatingGroup (Fin 6) := by
       rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
         Equiv.Perm.sign_swap (by decide)]
@@ -137,7 +139,7 @@ theorem L1_le_of_hat_F4 (hF : A318Facts) (h36 : A36ForSQTK)
     intro x hx
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
-    have hxO : (x : G) ∈ pCoreOf 2 K := (A6L74.mem_pCoreOf_iff (H := K) x).2 hx
+    have hxO : (x : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) x).2 hx
 
     set O : Subgroup ↥H := (pCoreOf 2 K).subgroupOf H with hOdef
     have hOn : O.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer

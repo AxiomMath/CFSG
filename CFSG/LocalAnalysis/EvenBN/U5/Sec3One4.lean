@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelSylowOuter
 public import CFSG.LocalAnalysis.EvenBN.U5.OuterInvolution
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -22,15 +27,6 @@ theorem ElemAbMod.map {N E : Subgroup G} (hE : ElemAbMod N E) (φ : G →* G') :
     exact ⟨x * x, hE.1 x hx, map_mul _ _ _⟩
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     exact ⟨⁅x, y⁆, hE.2 x hx y hy, map_commutatorElement _ _ _⟩
-
-theorem zpow_eq_one_or_eq_of_mul_self {t : G} (ht : t * t = 1) (k : ℤ) :
-    t ^ k = 1 ∨ t ^ k = t := by
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, hk, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, hk, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 theorem mul_self_t_mul {t e : G} (ht : t * t = 1) (hte : e * t = t * e) :
     t * e * (t * e) = e * e := by
@@ -78,12 +74,12 @@ variable {G : Type} [Group G] [Finite G]
 theorem exists_of_mem_zpowers_sup_of_commute {t : G} (ht : t * t = 1) {E : Subgroup G}
     (hE : ∀ e ∈ E, e * t = t * e) {x : G} (hx : x ∈ zpowers t ⊔ E) :
     ∃ e ∈ E, x = e ∨ x = t * e := by
-  obtain ⟨y, hy, e, he, hye⟩ := exists_mul_of_mem_sup_of_commute (fun y hy e he => by
+  obtain ⟨y, hy, e, he, hye⟩ := y_mem_sup_of_commute (fun y hy e he => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     exact (Commute.zpow_left (hE e he).symm k).eq) hx
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
   refine ⟨e, he, ?_⟩
-  rcases zpow_eq_one_or_eq_of_mul_self ht k with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht k with h1 | h1
   · left
     rw [hye, h1, one_mul]
   · right
@@ -94,32 +90,22 @@ theorem ElemAbMod.zpowers_sup {t : G} (ht : t * t = 1) {N E : Subgroup G} (hE : 
   refine ⟨fun x hx => ?_, fun x hx y hy => ?_⟩
   · obtain ⟨e, he, hxe | hxe⟩ := exists_of_mem_zpowers_sup_of_commute ht hEt hx
     · rw [hxe]
-      exact mem_sup_right (hE.1 e he)
+      exact Subgroup.mem_sup_right (hE.1 e he)
     · rw [hxe, mul_self_t_mul ht (hEt e he)]
-      exact mem_sup_right (hE.1 e he)
+      exact Subgroup.mem_sup_right (hE.1 e he)
   · obtain ⟨a, ha, hxa | hxa⟩ := exists_of_mem_zpowers_sup_of_commute ht hEt hx <;>
     obtain ⟨b, hb, hyb | hyb⟩ := exists_of_mem_zpowers_sup_of_commute ht hEt hy <;>
     rw [hxa, hyb]
-    · exact mem_sup_right (hE.2 a ha b hb)
+    · exact Subgroup.mem_sup_right (hE.2 a ha b hb)
     · rw [commutatorElement_t_mul_right ht (hEt a ha) (hEt b hb)]
-      exact mem_sup_right (hE.2 a ha b hb)
+      exact Subgroup.mem_sup_right (hE.2 a ha b hb)
     · rw [commutatorElement_t_mul_left ht (hEt a ha) (hEt b hb)]
-      exact mem_sup_right (hE.2 a ha b hb)
+      exact Subgroup.mem_sup_right (hE.2 a ha b hb)
     · rw [commutatorElement_t_mul_left ht (hEt a ha) (by rw [mul_assoc, hEt b hb]),
         commutatorElement_t_mul_right ht (hEt a ha) (hEt b hb)]
-      exact mem_sup_right (hE.2 a ha b hb)
+      exact Subgroup.mem_sup_right (hE.2 a ha b hb)
 
 end GenericFinite
-
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {X : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (X : Set G)) : X.map (MulAut.conj n).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hn x).1 hx
-  · intro y hy
-    refine ⟨n⁻¹ * y * n, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (mem_normalizer_iff.1 (inv_mem hn) y).1 hy
-    rwa [inv_inv] at this
 
 namespace Data
 
@@ -258,7 +244,7 @@ theorem Hyp.mem_zpowers_sup_of_act_mem (hd : d.Hyp) {M : Subgroup G} (hM : M ≤
   have hct : a⁻¹ * x ∈ zpowers d.t :=
     (hd.sec3_1').1 ▸ ⟨hc, hd.T_le_centralizer hcT⟩
   rw [show x = a * (a⁻¹ * x) by group]
-  exact mul_mem (mem_sup_right haM) (mem_sup_left hct)
+  exact mul_mem (Subgroup.mem_sup_right haM) (Subgroup.mem_sup_left hct)
 
 theorem Hyp.card_le_of_elemAbMod_B₁ (hd : d.Hyp) {E : Subgroup G} (hET : E ≤ d.T)
     (hE : ElemAbMod d.B₁ E) :
@@ -321,11 +307,11 @@ theorem Hyp.ZtP_eq (hd : d.Hyp) : d.ZtP = zpowers d.t ⊔ d.Zp := by
   apply le_antisymm
   · rintro x ⟨hxt, hxc⟩
     obtain ⟨p, hp, hxp | hxp⟩ := hd.exists_of_mem_zpowers_sup d.P_le_L hxt <;> subst x
-    · refine mem_sup_right (hZP ▸ ⟨hp, mem_centralizer_iff.2 fun y hy => ?_⟩)
-      exact mem_centralizer_iff.1 hxc y (mem_sup_right hy)
-    · refine mul_mem (mem_sup_left (mem_zpowers _))
-        (mem_sup_right (hZP ▸ ⟨hp, mem_centralizer_iff.2 fun y hy => ?_⟩))
-      have h1 := mem_centralizer_iff.1 hxc y (mem_sup_right hy)
+    · refine Subgroup.mem_sup_right (hZP ▸ ⟨hp, mem_centralizer_iff.2 fun y hy => ?_⟩)
+      exact mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right hy)
+    · refine mul_mem (Subgroup.mem_sup_left (mem_zpowers _))
+        (Subgroup.mem_sup_right (hZP ▸ ⟨hp, mem_centralizer_iff.2 fun y hy => ?_⟩))
+      have h1 := mem_centralizer_iff.1 hxc y (Subgroup.mem_sup_right hy)
       have hyt := hd.comm_t (d.P_le_L hy)
       have : d.t * (y * p) = d.t * (p * y) := by
         calc d.t * (y * p) = (d.t * y) * p := by group
@@ -381,16 +367,16 @@ theorem Hyp.card_le_of_elemAbMod_ZtP (hd : d.Hyp) {E : Subgroup G} (hZE : d.ZtP 
     have hyP : y ∈ d.P := hy.2
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hxP hyP) (inv_mem hxP)) (inv_mem hyP)
-  have htE : d.t ∈ E := hZE (by rw [hd.ZtP_eq]; exact mem_sup_left (mem_zpowers _))
+  have htE : d.t ∈ E := hZE (by rw [hd.ZtP_eq]; exact Subgroup.mem_sup_left (mem_zpowers _))
   have hEeq : E = zpowers d.t ⊔ E₀ := by
     apply le_antisymm
     · intro x hx
       obtain ⟨p, hp, hxp | hxp⟩ := hd.exists_of_mem_zpowers_sup d.P_le_L (hEt hx) <;> subst x
-      · exact mem_sup_right ⟨hx, hp⟩
+      · exact Subgroup.mem_sup_right ⟨hx, hp⟩
       · have hpE : p ∈ E := by
           have := mul_mem (inv_mem htE) hx
           rwa [inv_mul_cancel_left] at this
-        exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right ⟨hpE, hp⟩)
+        exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right ⟨hpE, hp⟩)
     · exact sup_le (zpowers_le.2 htE) inf_le_left
   have hcard : Nat.card E = 2 * Nat.card E₀ := by
     rw [hEeq]
@@ -448,7 +434,7 @@ theorem Hyp.weakly_closed_tP (hd : d.Hyp) (c : G) (hc : ∀ r ∈ d.tP, c⁻¹ *
 theorem Hyp.normalizer_T_le (hd : d.Hyp) :
     normalizer (d.T : Set G) ≤ normalizer (d.tP : Set G) := by
   intro n hn
-  refine mem_normalizer_of_conj_le fun r hr => ?_
+  refine mem_normalizer_of_forall fun r hr => ?_
   have h := hd.weakly_closed_tP n⁻¹ (fun r hr => by
     rw [inv_inv]
     exact (mem_normalizer_iff.1 hn r).1 (hd.tP_le_T hr)) r hr
@@ -456,7 +442,7 @@ theorem Hyp.normalizer_T_le (hd : d.Hyp) :
 
 theorem normalizer_tP_le_normalizer_ZtP (d : Data G h) :
     normalizer (d.tP : Set G) ≤ normalizer (d.ZtP : Set G) :=
-  fun _ hn => mem_normalizer_of_conj_le fun _ hz => conj_mem_centerIn hn hz
+  fun _ hn => mem_normalizer_of_forall fun _ hz => conj_mem_centerIn hn hz
 
 theorem Hyp.normalizer_tP_le (hd : d.Hyp) :
     normalizer (d.tP : Set G) ≤ normalizer (d.B₂ : Set G) := by
@@ -464,8 +450,8 @@ theorem Hyp.normalizer_tP_le (hd : d.Hyp) :
   set φ : G →* G := (MulAut.conj n).toMonoidHom with hφ
   have hinj : Function.Injective φ := (MulAut.conj n).injective
   have hZ : d.ZtP.map φ = d.ZtP :=
-    map_conj_eq_of_mem_normalizer (d.normalizer_tP_le_normalizer_ZtP hn)
-  have ht : d.tP.map φ = d.tP := map_conj_eq_of_mem_normalizer hn
+    map_conj_eq_of_mem_normalizer' (d.normalizer_tP_le_normalizer_ZtP hn)
+  have ht : d.tP.map φ = d.tP := map_conj_eq_of_mem_normalizer' hn
   obtain ⟨hZB, hBt, hBe, hBc⟩ := hd.B₂_spec
   have h1 : d.ZtP ≤ d.B₂.map φ := hZ ▸ Subgroup.map_mono hZB
   have h2 : d.B₂.map φ ≤ d.tP := ht ▸ Subgroup.map_mono hBt
@@ -473,7 +459,7 @@ theorem Hyp.normalizer_tP_le (hd : d.Hyp) :
   have h4 : Nat.card (d.B₂.map φ) = 2 * (2 ^ f) ^ 7 := by
     rw [Subgroup.card_map_of_injective hinj, hBc]
   have e := (hd.card_le_of_elemAbMod_ZtP h1 h2 h3).2 h4
-  refine mem_normalizer_of_conj_le fun b hb => ?_
+  refine mem_normalizer_of_forall fun b hb => ?_
   rw [← e]
   exact ⟨b, hb, rfl⟩
 

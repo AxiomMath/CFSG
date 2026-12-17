@@ -153,8 +153,8 @@ theorem qv_inf_qv_le_qv (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 M
   have hW2 := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxρ hψ).1
   have hW'2 := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxρ' hψ).1
   have hne' : fixN (natImage ψ (Qv (puAmalgam c.pu.le) ρ)) ≠ fixN (natImage ψ (Qv _ ρ')) :=
-    fun heq => hne ((S45.eq_iff_of_natVec_iff hψ (usup_le_uloc' c.pu hfull hx hxρ)
-      (usup_le_uloc' c.pu hfull hx hxρ') (mem_usup_iff c.pu c.via h464' hsq hx hxρ hψ)
+    fun heq => hne ((S45.eq_iff_of_natVec_iff hψ (S46.usup_le_uloc c.pu hfull hx hxρ)
+      (S46.usup_le_uloc c.pu hfull hx hxρ') (mem_usup_iff c.pu c.via h464' hsq hx hxρ hψ)
       (mem_usup_iff c.pu c.via h464' hsq hx hxρ' hψ)).mpr heq)
   obtain ⟨v, hv', hv⟩ : ∃ v ∈ fixN (natImage ψ (Qv (puAmalgam c.pu.le) ρ')),
       v ∉ fixN (natImage ψ (Qv (puAmalgam c.pu.le) ρ)) := by

@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.CFSGNative.Recognition.HSPinnedData
 public import CFSG.Certificates.Kernel.Spor.BfsReplay
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
 
 public section
 
@@ -60,19 +63,6 @@ theorem pIns_eq {β : Type} (q h l : Nat) (pos pts par lab : Array Nat)
   unfold pIns
   split <;> rfl
 
-theorem rangeArr_get {p : Nat → Nat} {m y : Nat} (hy : y < m) :
-    ((List.range m).map p).toArray[y]! = p y := by
-  rw [getElem!_pos _ y (by simpa using hy)]
-  simp
-
-theorem rangeArr_size (p : Nat → Nat) (m : Nat) : ((List.range m).map p).toArray.size = m := by
-  simp
-
-theorem rangeArr_push (p : Nat → Nat) (m : Nat) :
-    (((List.range m).map p).toArray).push (p m) = ((List.range (m + 1)).map p).toArray := by
-  rw [List.range_succ, List.map_append]
-  simp
-
 theorem ext_rangeArr {a : Array Nat} {N : Nat} {f : Nat → Nat} (hs : a.size = N)
     (hf : ∀ v < N, a[v]! = f v) : a = ((List.range N).map f).toArray := by
   apply Array.ext
@@ -87,29 +77,7 @@ theorem allIn_congr {lo hi : Nat} {f g : Nat → Bool} (h : ∀ i, lo ≤ i → 
   funext k hk
   exact h _ (by omega) (by omega)
 
-theorem allIn_iff' {lo hi : Nat} {f : Nat → Bool} :
-    allIn lo hi f = true ↔ ∀ i, lo ≤ i → i < hi → f i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i h1 h2
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' h1] using this
-  · intro h ⟨k, hk⟩ _
-    exact h (lo + k) (by omega) (by omega)
-
 @[expose] def foOf (pr lb : Nat → Nat) (y : Nat) : Nat := 2 * pr y + lb y - 1
-
-theorem fo_mono' {n : Nat} {fo : Nat → Nat} (h : ∀ y, 1 ≤ y → y + 1 < n → fo y < fo (y + 1)) :
-    ∀ y z, 1 ≤ y → y < z → z < n → fo y < fo z := by
-  intro y z hy hyz hz
-  induction z with
-  | zero => omega
-  | succ z ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hyz with h1 | h1
-    · exact Nat.lt_trans (ih h1 (by omega)) (h z (by omega) hz)
-    · subst h1
-      exact h y hy hz
 
 structure PInv (n : Nat) (p pr lb fo : Nat → Nat) (k m : Nat) (pos pts par lab : Array Nat) :
     Prop where
@@ -249,7 +217,7 @@ theorem pairBFS_sim {A B : Array Nat} {n : Nat} {p a b pr lb ps : Nat → Nat}
     have e3 := key (y + 1) (by omega) h2
     unfold LexLt at e1
     omega
-  have hmono := fo_mono' hfo1
+  have hmono := fo_mono hfo1
   have hstep : ∀ j (s : PSt), j < n →
       (∃ m, PInv n p pr lb (foOf pr lb) (2 * j) m s.1 s.2.1 s.2.2.2.2.1 s.2.2.2.2.2 ∧
         s.2.2.1 = ((List.range j).map a).toArray ∧ s.2.2.2.1 = ((List.range j).map b).toArray) →
@@ -413,19 +381,19 @@ theorem pairOrbOK_eq {A B : Array Nat} {n : Nat} {p a b pr lb ps : Nat → Nat}
   · intro h
     refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hAs, hBs⟩, D.n_pos⟩, D.n_le⟩, trivial⟩, trivial⟩, trivial⟩, trivial⟩, trivial⟩,
       rangeArr_get D.n_pos⟩, ?_⟩, ?_⟩, ?_⟩, h⟩
-    · refine allIn_iff'.2 fun i _ hi => ?_
+    · refine KS.PK.mth_allIn_iff.2 fun i _ hi => ?_
       simp only [rangeArr_get (p := p) hi, rangeArr_get (p := a) hi, rangeArr_get (p := b) hi]
       simp only [rangeArr_get (p := p) (D.a_lt i hi), rangeArr_get (p := p) (D.b_lt i hi),
         Bool.and_eq_true, decide_eq_true_eq]
       exact ⟨⟨⟨⟨D.p_lt i hi, D.a_lt i hi⟩, (D.img_a i hi).symm⟩, D.b_lt i hi⟩, (D.img_b i hi).symm⟩
-    · refine allIn_iff'.2 fun i h1 hi => ?_
+    · refine KS.PK.mth_allIn_iff.2 fun i h1 hi => ?_
       have t := D.tree i h1 hi
       simp only [rangeArr_get (p := pr) hi, rangeArr_get (p := lb) hi]
       simp only [rangeArr_get (p := a) (Nat.lt_trans t.1 hi),
         rangeArr_get (p := b) (Nat.lt_trans t.1 hi), Bool.and_eq_true, Bool.or_eq_true,
         decide_eq_true_eq]
       exact t
-    · refine allIn_iff'.2 fun v _ hv => ?_
+    · refine KS.PK.mth_allIn_iff.2 fun v _ hv => ?_
       simp only [rangeArr_get (p := ps) hv, decide_eq_true_eq]
       intro hlt
       rw [rangeArr_get hlt]

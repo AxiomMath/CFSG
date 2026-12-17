@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWPat2Base
 public import CFSG.LocalAnalysis.StandardType.GGTwoDepSmallS0
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

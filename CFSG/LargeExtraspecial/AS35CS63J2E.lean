@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35CS63Inn
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -23,39 +24,6 @@ namespace S63
             centralizer (N : Set Y) ≤ N
 
 variable {X : Type} [Group X] [Finite X] {ζ : X} {F : Subgroup X}
-
-omit [Finite X] in
-theorem exists_of_mem_sup_centralizer {τ : X} (hτ : τ ∈ F ⊔ centralizer (F : Set X)) :
-    ∃ f ∈ F, f⁻¹ * τ ∈ centralizer (F : Set X) := by
-  let S₁ : Subgroup X :=
-    { carrier := {x | ∃ f ∈ F, f⁻¹ * x ∈ centralizer (F : Set X)}
-      mul_mem' := by
-        rintro x y ⟨f, hf, hfx⟩ ⟨g, hg, hgy⟩
-        refine ⟨f * g, mul_mem hf hg, ?_⟩
-        have e : (f * g)⁻¹ * (x * y) = (g⁻¹ * (f⁻¹ * x) * g) * (g⁻¹ * y) := by group
-        rw [e]
-        refine mul_mem ?_ hgy
-        have h1 := mem_centralizer_iff.mp hfx g hg
-        rw [show g⁻¹ * (f⁻¹ * x) * g = f⁻¹ * x by rw [mul_assoc, ← h1]; group]
-        exact hfx
-      one_mem' := ⟨1, one_mem _, by rw [inv_one, one_mul]; exact one_mem _⟩
-      inv_mem' := by
-        rintro x ⟨f, hf, hfx⟩
-        refine ⟨f⁻¹, inv_mem hf, ?_⟩
-        have h1 := mem_centralizer_iff.mp hfx f⁻¹ (inv_mem hf)
-        have e : f⁻¹⁻¹ * x⁻¹ = f * (f⁻¹ * x)⁻¹ * f⁻¹ := by group
-        rw [e]
-        have h2 : f * (f⁻¹ * x)⁻¹ * f⁻¹ = (f⁻¹ * x)⁻¹ := by
-          have h3 := mem_centralizer_iff.mp (inv_mem hfx) f⁻¹ (inv_mem hf)
-          calc f * (f⁻¹ * x)⁻¹ * f⁻¹ = f * ((f⁻¹ * x)⁻¹ * f⁻¹) := by group
-            _ = f * (f⁻¹ * (f⁻¹ * x)⁻¹) := by rw [h3]
-            _ = (f⁻¹ * x)⁻¹ := by group
-        rw [h2]
-        exact inv_mem hfx }
-  have hle : F ⊔ centralizer (F : Set X) ≤ S₁ :=
-    sup_le (fun f hf => ⟨f, hf, by rw [inv_mul_cancel]; exact one_mem _⟩)
-      (fun c hc => ⟨1, one_mem _, by rw [inv_one, one_mul]; exact hc⟩)
-  exact hle hτ
 
 omit [Finite X] in
 theorem orderOf_piU_zeta (hC : SmithConf ζ F) (hs : IsSimpleGroup (UZ ζ)) :
@@ -157,7 +125,7 @@ theorem smithJ2Input_of (hJc : J2CentInput) :
   have hπinj : Function.Injective (piU ζ) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hZ]
   obtain ⟨τ, hτc, hτne⟩ := hC.nonIsolated
-  obtain ⟨f, hf, hfc⟩ := exists_of_mem_sup_centralizer (hC.hyp.conj_mem_E τ hτc.2 hτc.1)
+  obtain ⟨f, hf, hfc⟩ := exists_mem_mul_centralizer (hC.hyp.conj_mem_E τ hτc.2 hτc.1)
   have hτU := mem_normalClosure_of_isConj hτc.2
   have hcU : f⁻¹ * τ ∈ normalClosure ({ζ} : Set X) := mul_mem (inv_mem (hFU hf)) hτU
   have hπc : piU ζ ⟨f⁻¹ * τ, hcU⟩ ∈

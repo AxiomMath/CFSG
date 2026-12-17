@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreStab
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourNonInnerData
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -205,7 +206,7 @@ theorem exists_langSetup_pair_of_inndiag_twE6 {ℓ f : ℕ}
       C ∈ adjointGroup TwistTag.E6.tag L ∧ C * u * C⁻¹ ∈ torusGroup TwistTag.E6.tag L ∧
         C * u' * C⁻¹ ∈ torusGroup TwistTag.E6.tag L :=
     exists_conj_pair_mem_torusGroup monomialToralAt_E6_three
-      (hℓ3) (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hu'G hcommu hup hu'p hstab
+      (hℓ3) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hu'G hcommu hup hu'p hstab
   obtain ⟨D, hΦ, hDq, hmem, hmem'⟩ := exists_langDatum_of_toral_pair_twisted TwistTag.E6 f hf
     huF.2 hu'F.2 (g := C⁻¹) (inv_mem hC) (by rw [inv_inv]; exact hCu) (by rw [inv_inv]; exact hCu')
   set ι₀ : ↥(twistedE6RootGroup K σ) →* ModGL TwistTag.E6.tag L :=

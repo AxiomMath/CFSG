@@ -35,7 +35,7 @@ theorem false_of_VH_two (hFV : FactsVM) (hFL : FactsL2) (hG16 : ASInputs.AS_G_1_
   have hVHK : VH = conjClosure (quasithinOmegaOneCenter T) K := VZ_eq_conjClosure hTK hHKT
   have hBZ : B ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := fun b hb =>
     Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      (Subgroup.mem_centralizer_iff.mp (E3.omegaOneCenter_le_inf_centralizer T hz).2 b
+      (Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenter_le_inf_centralizer T hz).2 b
         (hBT hb)).symm
   have hgen := iSup_map_fixV_eq_top hVHel hVHK hKN hBN hBZ
   have hfix : ∀ r ∈ autI hVHel B, r ≠ 1 → fixV (Subgroup.zpowers r) = fixV (autI hVHel B) := by

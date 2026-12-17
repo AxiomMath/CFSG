@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.CaseIComponents
 public import CFSG.Timmesfeld.Exceptional.CaseIWeakTI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +34,7 @@ theorem not_isPGroup_two [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d₀
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 (hcyc ▸ Subgroup.mem_top e)
     exact (Commute.refl d).zpow_right k
   have hdvd := orderOf_dvd_of_pow_eq_one
-    ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).1 hde)
+    ((commute_iff_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).1 hde)
   rw [h4] at hdvd
   exact absurd hdvd (by decide)
 
@@ -165,7 +167,7 @@ theorem commConnected_of_quotient (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g
     have he := conj_mem_of_isClass hclass g he₀
     have h4' : orderOf (s * (g * e₀ * g⁻¹)) = 4 := by
       rw [← hg, show g * d₀ * g⁻¹ * (g * e₀ * g⁻¹) = g * (d₀ * e₀) * g⁻¹ by group,
-        orderOf_conj_eq]
+        Monster.GMS.orderOf_conj_aux]
       exact h4
     obtain ⟨hf, hsf, -, -⟩ := sq_mem_of_orderOf_eq_four hD hsD he h4'
     have hsfD := mul_sq_mem_of_orderOf_eq_four hclass hD hsD he h4'

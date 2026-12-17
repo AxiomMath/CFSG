@@ -12,33 +12,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_sl4tf_map_conj_one {T : Type*} [Group T] (X : Subgroup T) :
-    X.map (MulAut.conj (1 : T)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
-
-private theorem s16h_sl4tf_map_conj_mul {T : Type*} [Group T] (X : Subgroup T) (x y : T) :
-    (X.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      X.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext t
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem s16h_sl4tf_exists_conj_eq {D : Data G} {V₀ V L : Subgroup G}
-    (_h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {φ : MulAut (Vtil V₀ V hV)}
-    (hφ : φ ∈ Mbar D.M V₀ V hV) :
-    ∃ m : G, m ∈ D.M ∧ barSub V₀ V hV (conjSubgroup L m) =
-      (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom := by
-  obtain ⟨g, hgM, hgφ⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
-  have hgm : (g : G)⁻¹ ∈ stabTil V₀ V := (stabTil _ _).inv_mem g.2
-  have hgt : actTil V₀ V hV ⟨(g : G)⁻¹, hgm⟩ = (actTil V₀ V hV g)⁻¹ := by
-    rw [show (⟨(g : G)⁻¹, hgm⟩ : stabTil V₀ V) = ⟨g, g.2⟩⁻¹ from rfl, map_inv]
-  refine ⟨(g : G)⁻¹, D.M.inv_mem hgM, ?_⟩
-  rw [← hgφ, s15_Infra_barSub_conjSubgroup V₀ V hV hgm L]
-  congr 1
-  rw [hgt, inv_inv]
-
 private theorem s16h_sl4tf_relIndex_stabilizer_eq_two {T : Type*} [Group T]
     {X K : Subgroup (MulAut T)} {x₁ : MulAut T} (hx₁ : x₁ ∈ X)
     (hx₁K : K.map (MulAut.conj x₁).toMonoidHom ≠ K)
@@ -57,15 +30,15 @@ private theorem s16h_sl4tf_relIndex_stabilizer_eq_two {T : Type*} [Group T]
     fun b _ _ h => Subgroup.map_injective (MulAut.conj b).injective h
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨x₁, hx₁⟩, fun b => xor_iff_iff_not.mpr ⟨fun hbg hb => ?_, fun hb => ?_⟩⟩
-  · rw [hmemA, Subgroup.coe_mul, ← s16h_sl4tf_map_conj_mul] at hbg
+  · rw [hmemA, Subgroup.coe_mul, ← Subgroup.map_conj_map_conj] at hbg
     rw [hmemA] at hb
     exact hx₁K (hinj b K' K (hbg.trans hb.symm))
   · rw [hmemA] at hb
-    rw [hmemA, Subgroup.coe_mul, ← s16h_sl4tf_map_conj_mul]
+    rw [hmemA, Subgroup.coe_mul, ← Subgroup.map_conj_map_conj]
     by_contra hne
     have h1 := huniq _ (X.mul_mem b.2 hx₁) _ b.2
-      (by rw [← s16h_sl4tf_map_conj_mul]; exact hne) hb
-    rw [← s16h_sl4tf_map_conj_mul] at h1
+      (by rw [← Subgroup.map_conj_map_conj]; exact hne) hb
+    rw [← Subgroup.map_conj_map_conj] at h1
     exact hx₁K (hinj b K' K h1)
 
 theorem s16h_sl4_two_frame_of_setting (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
@@ -84,7 +57,7 @@ theorem s16h_sl4_two_frame_of_setting (D : Data G) {V L : Subgroup G} (h : Setti
   have hAS : lBar ⊥ V hV L ∈ {X : Subgroup (MulAut (Vtil ⊥ V hV)) |
       ∃ φ ∈ Mbar D.M ⊥ V hV,
         X = (lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom} :=
-    ⟨1, (Mbar D.M ⊥ V hV).one_mem, (s16h_sl4tf_map_conj_one _).symm⟩
+    ⟨1, (Mbar D.M ⊥ V hV).one_mem, (map_conj_one' _).symm⟩
   have hSxy' : {X : Subgroup (MulAut (Vtil ⊥ V hV)) |
       ∃ φ ∈ Mbar D.M ⊥ V hV,
         X = (lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom} = {x0, y0} := hSxy0
@@ -113,7 +86,7 @@ theorem s16h_sl4_two_frame_of_setting (D : Data G) {V L : Subgroup G} (h : Setti
           X = (lBar ⊥ V hV L).map (MulAut.conj θ).toMonoidHom} := ⟨φ, hφ, rfl⟩
     rw [hSAB] at hmem
     simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hmem
-  obtain ⟨m₀, hm₀M, hKm₀⟩ := s16h_sl4tf_exists_conj_eq (V₀ := ⊥) h.hyp151 hV hψM
+  obtain ⟨m₀, hm₀M, hKm₀⟩ := s16n9b_exists_conj_eq (V₀ := ⊥) h.hyp151 hV hψM
   have hKB : barSub ⊥ V hV (conjSubgroup L m₀) = B := hKm₀.trans hAB
   have hne1 : m₀ * (1 : G)⁻¹ ∉ nBar D.M ⊥ V hV L := by
     intro hmem
@@ -196,7 +169,7 @@ theorem s16h_sl4_two_frame_of_setting (D : Data G) {V L : Subgroup G} (h : Setti
     have hmem : B.map (MulAut.conj φ).toMonoidHom ∈
         {X : Subgroup (MulAut (Vtil ⊥ V hV)) | ∃ θ ∈ Mbar D.M ⊥ V hV,
           X = (lBar ⊥ V hV L).map (MulAut.conj θ).toMonoidHom} := by
-      rw [← hAB, s16h_sl4tf_map_conj_mul]
+      rw [← hAB, Subgroup.map_conj_map_conj]
       exact ⟨φ * ψ, (Mbar D.M ⊥ V hV).mul_mem hφ hψM, rfl⟩
     rw [hSAB] at hmem
     rcases (by simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hmem) with h | h

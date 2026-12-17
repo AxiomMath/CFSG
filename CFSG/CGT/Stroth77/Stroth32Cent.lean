@@ -38,19 +38,15 @@ theorem odd_of_fix {M : Type*} [AddCommGroup M] (hm : 1 ≤ m) (θ : M →+ M) {
   have := mul_left_cancel₀ (pow_ne_zero m (two_ne_zero : (2 : ℤ) ≠ 0)) h2
   exact ⟨w, by linarith⟩
 
-theorem two_pow_dvd_of_dvd_two_mul {x : ℤ} (h : (2 : ℤ) ^ (m + 1) ∣ 2 * x) : (2 : ℤ) ^ m ∣ x := by
-  obtain ⟨c, hc⟩ := h
-  exact ⟨c, mul_left_cancel₀ (two_ne_zero : (2 : ℤ) ≠ 0) (by rw [hc, pow_succ]; ring)⟩
-
 theorem eq_of_twist₁ {y : Torus (StrothTypeIndex.t100 m).k}
     (h : (StrothTypeIndex.t100 m).action.φuv y = y) :
     ∃ α s r : ℤ, y = Torus.ofInt _ ![α, α + 2 ^ m * s, α + 2 ^ m * r] := by
   obtain ⟨v, rfl⟩ := Torus.exists_ofInt y
   rw [t100_φuv, t100_ofInt_eq_iff] at h
   obtain ⟨-, h1, h2⟩ := h
-  obtain ⟨r, hr⟩ := two_pow_dvd_of_dvd_two_mul (m := m) (x := v 0 - v 2)
+  obtain ⟨r, hr⟩ := dvd_of_dvd_two_mul (m := m) (x := v 0 - v 2)
     (by convert h1 using 1; simp; ring)
-  obtain ⟨s, hs⟩ := two_pow_dvd_of_dvd_two_mul (m := m) (x := v 0 - v 1)
+  obtain ⟨s, hs⟩ := dvd_of_dvd_two_mul (m := m) (x := v 0 - v 1)
     (by convert h2 using 1; simp; ring)
   refine ⟨v 0, -s, -r, ?_⟩
   congr 1
@@ -66,9 +62,9 @@ theorem eq_of_twist₂ {y : Torus (StrothTypeIndex.t100 m).k}
   rw [t100_φt, t100_ofInt_eq_iff] at ht
   obtain ⟨-, h1, -⟩ := huv
   obtain ⟨-, -, h2⟩ := ht
-  obtain ⟨r, hr⟩ := two_pow_dvd_of_dvd_two_mul (m := m) (x := v 2)
+  obtain ⟨r, hr⟩ := dvd_of_dvd_two_mul (m := m) (x := v 2)
     (by convert h2 using 1; simp; ring)
-  obtain ⟨s, hs⟩ := two_pow_dvd_of_dvd_two_mul (m := m) (x := v 0 - v 1 - v 2)
+  obtain ⟨s, hs⟩ := dvd_of_dvd_two_mul (m := m) (x := v 0 - v 1 - v 2)
     (by convert h1 using 1; simp; ring)
   refine ⟨v 0, -r - s, r, ?_⟩
   congr 1
@@ -84,9 +80,9 @@ theorem eq_of_twist₃ {y : Torus (StrothTypeIndex.t100 m).k}
   rw [t100_φt, ← Torus.ofInt_neg, t100_ofInt_eq_iff] at ht
   obtain ⟨-, h1, -⟩ := huv
   obtain ⟨-, h2, -⟩ := ht
-  obtain ⟨r, hr⟩ := two_pow_dvd_of_dvd_two_mul (m := m) (x := v 2 - v 0)
+  obtain ⟨r, hr⟩ := dvd_of_dvd_two_mul (m := m) (x := v 2 - v 0)
     (by convert h2 using 1; simp; ring)
-  obtain ⟨s, hs⟩ := two_pow_dvd_of_dvd_two_mul (m := m) (x := v 0 - v 1 - v 2)
+  obtain ⟨s, hs⟩ := dvd_of_dvd_two_mul (m := m) (x := v 0 - v 1 - v 2)
     (by convert h1 using 1; simp; ring)
   refine ⟨v 0, -r - s, r, ?_⟩
   congr 1

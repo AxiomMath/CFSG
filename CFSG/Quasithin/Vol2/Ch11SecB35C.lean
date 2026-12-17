@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E2TwoCLie
 public import CFSG.Quasithin.Vol2.KGNatSL2
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch11StatementsA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -56,7 +57,7 @@ theorem isPSL_two_of_mulEquiv_SL2 {X : Type} [Group X] {F : Type} [Field F] [Fin
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
   have ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* SL(2, F) :=
-    (QuotientGroup.quotientMulEquivOfEq KGNat.center_SL2_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans QuotientGroup.quotientBot
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, fun h => ?_, fun h => ?_⟩, F, inferInstance,
     inferInstance, hF, ⟨e.trans (ePSL.symm.trans
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F))⟩⟩

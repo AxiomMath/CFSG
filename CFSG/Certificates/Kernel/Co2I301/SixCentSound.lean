@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Co2I301.SixCent
 public import CFSG.Certificates.Kernel.Co2I301.SixSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -33,7 +36,7 @@ theorem vv_eq {P : ℕ} {g : Equiv.Perm (Fin 63)} (hP : R7 P g) {y : ℕ} (hy : 
     vv P y = vg g y := by
   rcases Nat.eq_zero_or_pos y with rfl | h0
   · rfl
-  · have hb : Nat.beq y 0 = false := beq_false (by omega)
+  · have hb : Nat.beq y 0 = false := nbeqF (by omega)
     have e : vv P y = Nat.succ (pt P (Nat.pred y)) := by
       unfold vv
       rw [hb]
@@ -73,22 +76,16 @@ theorem vg_ext {g h : Equiv.Perm (Fin 63)} (H : ∀ y < 64, vg g y = vg h y) : g
 @[expose] def Form (F : ℕ → ℕ → ℕ) (g : Equiv.Perm (Fin 63)) : Prop :=
   ∀ a < 64, ∀ b < 64, F (vg g a) (vg g b) = F a b
 
-theorem xor_lt64 {a b : ℕ} (ha : a < 64) (hb : b < 64) : Nat.xor a b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
-
-theorem allN_true {n : ℕ} {f : ℕ → Bool} (h : allN n f = true) : ∀ i < n, f i = true :=
-  allN_spec h
-
 theorem lin_of_linK {P : ℕ} {g : Equiv.Perm (Fin 63)} (hP : R7 P g) (h : linK P = true) :
     Lin g := by
   intro a ha b hb
-  have e := beq_true (allN_true (allN_true h a ha) b hb)
+  have e := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec (CFSG.KS.allN_spec h a ha) b hb)
   rwa [vv_eq hP (xor_lt64 ha hb), vv_eq hP ha, vv_eq hP hb] at e
 
 theorem form_of_formK {F : ℕ → ℕ → ℕ} {P : ℕ} {g : Equiv.Perm (Fin 63)} (hP : R7 P g)
     (h : formK F (vv P) = true) : Form F g := by
   intro a ha b hb
-  have e := beq_true (allN_true (allN_true h a ha) b hb)
+  have e := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec (CFSG.KS.allN_spec h a ha) b hb)
   rwa [vv_eq hP ha, vv_eq hP hb] at e
 
 theorem lin_mul {g h : Equiv.Perm (Fin 63)} (hg : Lin g) (hh : Lin h) : Lin (g * h) := by
@@ -198,7 +195,7 @@ theorem vg_eq_candM {XC : ℕ} {X g : Equiv.Perm (Fin 63)} (hX : R7 XC X) (hL : 
     hcomm (vg X (vg X v0)) (vg_lt _ _), hcomm (vg X v0) (vg_lt _ _), hcomm v0 hv]
 
 theorem eqK_spec {f g : ℕ → ℕ} (h : eqK f g = true) : ∀ x < 64, f x = g x := fun x hx =>
-  beq_true (allN_true h x hx)
+  Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h x hx)
 
 theorem eqK_of {f g : ℕ → ℕ} (h : ∀ x < 64, f x = g x) : eqK f g = true := by
   unfold eqK
@@ -217,11 +214,6 @@ theorem formK_of {F : ℕ → ℕ → ℕ} {f : ℕ → ℕ} (h : ∀ a < 64, �
   rw [h a ha b hb]
   exact Nat.beq_refl _
 
-theorem bAnd_tt {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem fw_cases {w1 w2 w3 y : ℕ} (h : y = w1 ∨ y = w2 ∨ y = w3) : ∃ i < 3, fw w1 w2 w3 i = y := by
   rcases h with rfl | rfl | rfl
   · exact ⟨0, by norm_num, rfl⟩
@@ -234,22 +226,22 @@ theorem sixCentK_sound {F : ℕ → ℕ → ℕ} {C : ℕ → ℕ} {P0 P1 XC DC 
     ∀ g ∈ Subgroup.closure {A, B}, g * X = X * g → g ^ 3 = 1 → g = 1 ∨ g = D ∨ g = D * D := by
   intro g hg hc h3
   unfold sixCentK at h
-  obtain ⟨hv, h⟩ := bAnd_tt h
-  obtain ⟨hw1p, h⟩ := bAnd_tt h
-  obtain ⟨hw1, h⟩ := bAnd_tt h
-  obtain ⟨hw2p, h⟩ := bAnd_tt h
-  obtain ⟨hw2, h⟩ := bAnd_tt h
-  obtain ⟨hl0, h⟩ := bAnd_tt h
-  obtain ⟨hl1, h⟩ := bAnd_tt h
-  obtain ⟨hf0, h⟩ := bAnd_tt h
-  obtain ⟨hf1, h⟩ := bAnd_tt h
-  obtain ⟨hx1, h⟩ := bAnd_tt h
-  obtain ⟨hx2, h⟩ := bAnd_tt h
-  obtain ⟨hfix, h⟩ := bAnd_tt h
-  obtain ⟨hbas, hcand⟩ := bAnd_tt h
-  have hv' : v0 < 64 := blt_true hv
-  have hw1' : w1 < 64 := blt_true hw1
-  have hw2' : w2 < 64 := blt_true hw2
+  obtain ⟨hv, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hw1p, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hw1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hw2p, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hw2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hl0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hl1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hf0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hf1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hx1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hx2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hfix, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hbas, hcand⟩ := SporSch.Pf.band_t h
+  have hv' : v0 < 64 := lt_of_blt hv
+  have hw1' : w1 < 64 := lt_of_blt hw1
+  have hw2' : w2 < 64 := lt_of_blt hw2
   obtain ⟨hL, hF⟩ := lin_form_of_mem ⟨lin_of_linK h0 hl0, form_of_formK h0 hf0⟩
     ⟨lin_of_linK h1 hl1, form_of_formK h1 hf1⟩ hg
   have hfixed : ∀ w, 0 < w → w < 64 → vv XC w = w →
@@ -258,21 +250,21 @@ theorem sixCentK_sound {F : ℕ → ℕ → ℕ} {C : ℕ → ℕ} {P0 P1 XC DC 
     have hXw : vg X w = w := by rw [← vv_eq hX hw]; exact hxw
     have hfx : vg X (vg g w) = vg g w := by
       rw [← vg_mul _ _ hw, ← hc, vg_mul _ _ hw, hXw]
-    have hy := allN_true hfix (vg g w) (vg_lt _ _)
-    have hne : Nat.beq (vg g w) 0 = false := beq_false (by have := vg_pos g hw0 hw; omega)
+    have hy := CFSG.KS.allN_spec hfix (vg g w) (vg_lt _ _)
+    have hne : Nat.beq (vg g w) 0 = false := nbeqF (by have := vg_pos g hw0 hw; omega)
     have hfx' : Nat.beq (vv XC (vg g w)) (vg g w) = true := by
       rw [vv_eq hX (vg_lt _ _), hfx]
       exact Nat.beq_refl _
-    have hy2 := (bIf_true ((bIf_true hy).1 hfx')).2 hne
+    have hy2 := (KC.Co2R3.Snd.bif_true ((KC.Co2R3.Snd.bif_true hy).1 hfx')).2 hne
     cases e1 : Nat.beq (vg g w) w1
-    · have hy3 := (bIf_true hy2).2 e1
+    · have hy3 := (KC.Co2R3.Snd.bif_true hy2).2 e1
       cases e2 : Nat.beq (vg g w) w2
-      · exact Or.inr (Or.inr (beq_true ((bIf_true hy3).2 e2)))
-      · exact Or.inr (Or.inl (beq_true e2))
-    · exact Or.inl (beq_true e1)
-  obtain ⟨i, hi, ei⟩ := fw_cases (hfixed w1 (blt_true hw1p) hw1' (beq_true hx1))
-  obtain ⟨j, hj, ej⟩ := fw_cases (hfixed w2 (blt_true hw2p) hw2' (beq_true hx2))
-  have hok := allN_true (allN_true (allN_true hcand (vg g v0) (vg_lt _ _)) i hi) j hj
+      · exact Or.inr (Or.inr (Nat.eq_of_beq_eq_true ((KC.Co2R3.Snd.bif_true hy3).2 e2)))
+      · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true e2))
+    · exact Or.inl (Nat.eq_of_beq_eq_true e1)
+  obtain ⟨i, hi, ei⟩ := fw_cases (hfixed w1 (lt_of_blt hw1p) hw1' (Nat.eq_of_beq_eq_true hx1))
+  obtain ⟨j, hj, ej⟩ := fw_cases (hfixed w2 (lt_of_blt hw2p) hw2' (Nat.eq_of_beq_eq_true hx2))
+  have hok := CFSG.KS.allN_spec (CFSG.KS.allN_spec (CFSG.KS.allN_spec hcand (vg g v0) (vg_lt _ _)) i hi) j hj
   rw [ei, ej] at hok
   have hM : ∀ x < 64, candM XC C (vg g v0) (vg g w1) (vg g w2) x = vg g x := fun x hx =>
     (vg_eq_candM hX hL hc hv' hw1' hw2' (eqK_spec hbas) hx).symm
@@ -287,13 +279,13 @@ theorem sixCentK_sound {F : ℕ → ℕ → ℕ} {C : ℕ → ℕ} {P0 P1 XC DC 
     rw [hM a ha, hM b hb]
     exact hF a ha b hb
   unfold candOK at hok
-  have hok' := (bIf_true hok).1 hcube
+  have hok' := (KC.Co2R3.Snd.bif_true hok).1 hcube
   cases e1 : eqK (candM XC C (vg g v0) (vg g w1) (vg g w2)) (fun x => x)
-  · have hok2 := (bIf_true hok').2 e1
+  · have hok2 := (KC.Co2R3.Snd.bif_true hok').2 e1
     cases e2 : eqK (candM XC C (vg g v0) (vg g w1) (vg g w2)) (vv DC)
-    · have hok3 := (bIf_true hok2).2 e2
+    · have hok3 := (KC.Co2R3.Snd.bif_true hok2).2 e2
       cases e3 : eqK (candM XC C (vg g v0) (vg g w1) (vg g w2)) (fun x => vv DC (vv DC x))
-      · exact absurd ((bIf_true ((bIf_true hok3).2 e3)).1 hform) Bool.false_ne_true
+      · exact absurd ((KC.Co2R3.Snd.bif_true ((KC.Co2R3.Snd.bif_true hok3).2 e3)).1 hform) Bool.false_ne_true
       · refine Or.inr (Or.inr (vg_ext fun y hy => ?_))
         rw [← hM y hy, eqK_spec e3 y hy, vg_mul _ _ hy, vv_eq hD hy, vv_eq hD (vg_lt _ _)]
     · refine Or.inr (Or.inl (vg_ext fun y hy => ?_))

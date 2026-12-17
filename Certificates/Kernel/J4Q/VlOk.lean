@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.J4Q.VlBase
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem xi_enc : WfA (x0GenRows[0]!) ∧ encR (x0GenRows[0]!) = xiV := x0Gen_enc
 
 theorem xiI_enc : WfA (x0InvRows[0]!) ∧ encR (x0InvRows[0]!) = xiIV := x0Inv_enc (i := 0) (by decide)
 
-theorem w0_ok : VecOK W0 := ⟨rootV, rootV_wf', rfl⟩
+theorem w0_ok : VecOK W0 := ⟨rootV, rootV_wf, rfl⟩
 
 theorem xiConj_enc {T : Array V2} {t : Nat} (hT : WfA T ∧ encR T = t) :
     WfA (vlXiConj T) ∧ encR (vlXiConj T) = cjV t :=
@@ -132,26 +134,6 @@ theorem vlEta_get {e : Nat} (he : e < 2048) : vlEtaTab[e]! = etaE e := by
   rw [getElem!_pos _ e (by simp [he])]
   simp [etaE]
 
-theorem filterMap_ite {α β : Type} (p : α → Bool) (g : α → β) : ∀ l : List α,
-    l.filterMap (fun a => if p a then some (g a) else none) = (l.filter p).map g
-  | [] => rfl
-  | a :: l => by
-    cases h : p a <;> simp [h, filterMap_ite p g l]
-
-theorem flatMap_congr' {α β : Type} {f g : α → List β} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.flatMap f = l.flatMap g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.flatMap_cons, List.flatMap_cons, h x List.mem_cons_self,
-      flatMap_congr' fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem filter_congr' {α : Type} {p q : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, p x = q x) →
-    l.filter p = l.filter q
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.filter_cons, List.filter_cons, h x List.mem_cons_self,
-      filter_congr' fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
 theorem range2048_chk : (List.range 2048 ==
     (List.range 32).flatMap fun c' => (List.range 64).map (Nat.add (Nat.mul 64 c'))) = true := by
   quickRfl
@@ -181,7 +163,7 @@ theorem valid_filter (hS : ∀ t < 256, segK t = true) {j : Nat} (hj : j < 75) :
   have hv := beq_iff_eq.1 (allR_spec vlel_chk j hj)
   have e : getL VLEL j = getLV VLEL j := rfl
   rw [beq_iff_eq.1 range2048_chk, List.filter_flatMap, e, hv]
-  refine flatMap_congr' fun c' hc => ?_
+  refine CFSG.flatMap_congr' fun c' hc => ?_
   exact beq_iff_eq.1 (seg_of hS hj (List.mem_range.1 hc))
 
 theorem ql_mem (hS : ∀ t < 256, segK t = true) {q : Nat × Nat} (hq : q ∈ QL) :
@@ -198,12 +180,12 @@ theorem vlPairs_eq (hJ : ∀ j < 75, vlJK j = true) (hE : ∀ t < 32, etaCK t = 
     vlPairs = QL.map fun q => (iTS (getN 0 VLI q.1), q.2) := by
   unfold vlPairs QL
   rw [vlTables_eq, List.flatMap_map, List.map_flatMap]
-  refine flatMap_congr' fun j hj => ?_
+  refine CFSG.flatMap_congr' fun j hj => ?_
   have hj' := List.mem_range.1 hj
   dsimp only
-  rw [filterMap_ite, List.map_map, ← valid_filter hS hj']
+  rw [CFSG.filterMap_ite, List.map_map, ← valid_filter hS hj']
   congr 1
-  refine filter_congr' fun e he => ?_
+  refine CFSG.zfFilter_congr fun e he => ?_
   have he' := List.mem_range.1 he
   rw [vlEta_get he', liftRows_eq (tab_mem hj'),
     vlValid_eq (mul_enc hK (ef_enc hE he') (lift_enc hJ hj'))]
@@ -256,14 +238,14 @@ theorem any_idx {α : Type} (d : α) (f : α → Bool) (l : List α) :
 theorem any_grp {G : List (Array V2)} {T : Array V2} {t : Nat} (hT : WfA T ∧ encR T = t)
     (hw : ∀ M ∈ G, WfA M) : G.any (eqRows T) = (G.map encR).any (Nat.beq t) := by
   rw [List.any_map]
-  exact any_congr_mem4 fun M hM => eqRows_of hT ⟨hw M hM, rfl⟩
+  exact CFSG.any_congr_mem4 fun M hM => eqRows_of hT ⟨hw M hM, rfl⟩
 
 theorem any_acc {acc : List (List (Array V2))} {p : Nat} (hI : GInv p acc) {T : Array V2} {t : Nat}
     (hT : WfA T ∧ encR T = t) :
     acc.any (fun G => G.any (eqRows T)) =
       (List.range (getN 0 VLC p)).any fun h => (grpK h).any (Nat.beq t) := by
   rw [any_idx [] _ acc, hI.1]
-  refine any_congr_mem4 fun h hh => ?_
+  refine CFSG.any_congr_mem4 fun h hh => ?_
   have hh' := List.mem_range.1 hh
   rw [any_grp hT (hI.2 h hh').1, (hI.2 h hh').2]
 
@@ -330,11 +312,11 @@ theorem pairAt_parts {p : Nat} (h : pairAtK p = true) :
   beta_reduce at h
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨hd, hh, hall, -, hr⟩ := h
-  refine ⟨hd, lt_of_blt hh, hall, fun hb => ?_, fun hb => ?_⟩
+  refine ⟨hd, CFSG.lt_of_blt hh, hall, fun hb => ?_, fun hb => ?_⟩
   · rw [hb] at hr
     dsimp only at hr
     simp only [Bool.and_eq_true] at hr
-    exact ⟨lt_of_blt hr.1, Nat.eq_of_beq_eq_true hr.2.1, hr.2.2⟩
+    exact ⟨CFSG.lt_of_blt hr.1, Nat.eq_of_beq_eq_true hr.2.1, hr.2.2⟩
   · rw [hb] at hr
     dsimp only at hr
     simp only [Bool.and_eq_true, notB_eq, Bool.not_eq_eq_eq_not, Bool.not_true] at hr

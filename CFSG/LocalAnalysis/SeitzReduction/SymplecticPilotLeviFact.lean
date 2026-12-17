@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCoresMonomial
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCoresAbstract
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainPieceTablesSp6
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -126,18 +128,11 @@ theorem spBlock_eq_range_spEmbed (N : Finset (Fin n)) :
   (MonoidHom.ofInjective (spEmbed_injective (K := F) (planeEnum_injective N))).trans
     (MulEquiv.subgroupCongr (spBlock_eq_range_spEmbed N).symm)
 
-theorem isPerfect_statedSp_of_four_le (hF : 4 ≤ Nat.card F) (m : ℕ) :
-    Group.IsPerfect (StatedSp m F) := by
-  have := CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin F m (Or.inl (Or.inr hF))
-  exact Group.IsPerfect.ofSurjective
-    (f := (CFSG.LieType.Universal.Symplectic.equivStatedSp m F).toMonoidHom)
-    (CFSG.LieType.Universal.Symplectic.equivStatedSp m F).surjective
-
 theorem commutator_spBlock_eq (hF : 4 ≤ Nat.card F) (N : Finset (Fin n)) :
     ⁅spBlock F N, spBlock F N⁆ = spBlock F N := by
-  have := isPerfect_statedSp_of_four_le hF N.card
+  have := LocalAnalysis.ComponentInitial.SymplecticSixCover.isPerfect_statedSp_of_four_le hF N.card
   rw [spBlock_eq_range_spEmbed]
-  exact CFSG.SeitzReduction.F4Pilot.commutator_range_eq_of_isPerfect _
+  exact range_perfect _
 
 theorem center_spBlock_eq_bot [CharP F 2] (N : Finset (Fin n)) : center (spBlock F N) = ⊥ := by
   rw [eq_bot_iff]
@@ -149,7 +144,7 @@ theorem center_spBlock_eq_bot [CharP F 2] (N : Finset (Fin n)) : center (spBlock
     apply (spBlockEquiv N).injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact hz (spBlockEquiv N g)
-  rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hz'
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hz'
   rw [← MulEquiv.apply_symm_apply (spBlockEquiv N) z, hz', map_one]
 
 end Blocks
@@ -343,5 +338,82 @@ theorem perfectCore_spBlock_inf_centralizer_planeTorusSp [Finite F] (hF : 4 ≤ 
   exact h
 
 end Lift
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+end
+
+namespace CFSG.SeitzReduction.OmegaPilot
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+variable {F : Type} [Field F] {r : ℕ}
+
+public theorem liftParam_id (u : Fin r → Fˣ) :
+    SymplecticPilot.liftParam (RingHom.id F) u = u := by
+  funext i
+  ext
+  simp [SymplecticPilot.liftParam]
+
+end CFSG.SeitzReduction.OmegaPilot
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Matrix
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem permSp_mem_spBlock_of_fix {N : ℕ} {π : Equiv.Perm (Fin N)} {R : Finset (Fin N)}
+    (hπ : ∀ i, i ∉ R → π i = i) : permSp K π ∈ spBlock K R := by
+  rw [mem_spBlock]
+  intro a b hab
+  rw [mat_permSp, spIncl_apply, Matrix.one_apply]
+  have hp : ∀ c : Fin N ⊕ Fin N, planeOf (Sum.map π π c) = π (planeOf c) := fun c => by
+    rcases c with i | i <;> rfl
+  have hfix : ∀ c : Fin N ⊕ Fin N, c ∉ planeCoords R → Sum.map π π c = c := fun c hc => by
+    rw [mem_planeCoords] at hc
+    rcases c with i | i
+    · simp only [Sum.map_inl, hπ i hc]
+    · simp only [Sum.map_inr, hπ i hc]
+  by_cases hb : b ∈ planeCoords R
+  · have ha : a ∉ planeCoords R := fun ha => hab ⟨ha, hb⟩
+    have h1 : a ≠ Sum.map π π b := by
+      rintro rfl
+      apply ha
+      rw [mem_planeCoords] at hb ⊢
+      rw [hp]
+      by_contra hc
+      have h2 := hπ _ hc
+      exact hc (by rwa [π.injective h2])
+    have h2 : a ≠ b := fun h => ha (h ▸ hb)
+    rw [ite_eq_right h1, ite_eq_right h2]
+  · rw [hfix b hb]
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.SeitzReduction.SymplecticPilot (planeOf diagSpEntry)
+open scoped commutatorElement
+variable {K : Type} [Field K] {m : ℕ} {j : Fin m}
+
+public theorem diagSpEntry_mulSingle_of_planeOf_ne (c : Kˣ) {a : Fin m ⊕ Fin m} (ha : planeOf a ≠ j) :
+    diagSpEntry (Pi.mulSingle j c) a = 1 :=
+  SymplecticPilot.diagSpEntry_mulSingle_of_not_mem j c
+    (fun h => ha (SymplecticPilot.planeOf_eq_of_mem_coords h))
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open CFSG.Open (StatedSp)
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open scoped MatrixGroups
+variable {F : Type} [Field F] {n : ℕ}
+
+public theorem spBlock_univ : spBlock F (Finset.univ : Finset (Fin n)) = ⊤ := by
+  rw [eq_top_iff]
+  intro x _
+  exact mem_spBlock.mpr fun a b hab =>
+    (hab ⟨mem_planeCoords.mpr (Finset.mem_univ _), mem_planeCoords.mpr (Finset.mem_univ _)⟩).elim
 
 end CFSG.SeitzReduction.SymplecticPilot

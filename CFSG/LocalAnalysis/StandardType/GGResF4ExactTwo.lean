@@ -37,14 +37,15 @@ public import CFSG.LocalAnalysis.StandardType.GGF4OrderThreeRank
 public import CFSG.LocalAnalysis.StandardType.GGF4OrderThreeLabel
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvT2
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
 namespace CFSG.StandardType
 open CFSG.Assembly
-
-private theorem f4_isWeylMatrix : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
 
 lemma ggResF4_hasLabel_F4
     {G : Type} [Group G] [Finite G] {Bs L : Subgroup G}
@@ -70,10 +71,10 @@ theorem ggResF4_exactTwo_parabolic_card_le_twelve
     (hJ : ggAutomizer J Bs ≠ ⊥)
     (hAL : Nat.card ↥(ggAutomizer L Bs) = 1152) :
     Nat.card ↥(ggAutomizer J Bs) ≤ 12 := by
-  have hdataF4 := ggWeylTypeData_of_isWeylMatrix f4_isWeylMatrix
+  have hdataF4 := ggWeylTypeData_of_isWeylMatrix ggIsWeylMatrix_F₄
   have hdataF4' : GGWeylTypeData 4 1152
       (Nat.card ↥(Subgroup.center (CoxeterMatrix.F₄).Group)) := by
-    simpa [l04fFRC_ord_card_coxeterF4] using hdataF4
+    simpa [OrthF3.ct_oj_card_coxeterF4] using hdataF4
   have hdataF4'' : GGWeylTypeData 4 (Nat.card ↥(ggAutomizer L Bs))
       (Nat.card ↥(Subgroup.center (CoxeterMatrix.F₄).Group)) := by
     simpa [hAL] using hdataF4'
@@ -197,7 +198,7 @@ theorem ggResF4_automizerJ_card_ge_48
       (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
     ggF4OrderThree_layer_label hF4 hz1 hz3 hJlayer hJcomp
   have hC3J : GGHasLabel ⟨.C, 3, f⟩ (↥J ⧸ Subgroup.center ↥J) := by
-    apply ggHasLabel_of_mulEquiv (QuotientGroup.congr
+    apply ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr
       (Subgroup.center ↥(J.subgroupOf L)) (Subgroup.center ↥J) eJ
       (Subgroup.map_center_eq eJ))
     exact hC3L
@@ -452,7 +453,7 @@ lemma ggResF4_card_Bs_le_five_of_label
     (Subgroup.inclusion hρle).comp ρ.rangeRestrict
   let eInn : ↥(MulAut.conj : ↥L →* MulAut ↥L).range ≃* (↥L ⧸ Subgroup.center ↥L) :=
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : ↥L →* MulAut ↥L)).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (CFSG.GroupTheory.ker_conj_eq_center (G := ↥L)))
+      (QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj (X := ↥L)))
   let g : ↥Bs →* (↥L ⧸ Subgroup.center ↥L) := eInn.toMonoidHom.comp f
   have hker : g.ker = (Bs ⊓ Subgroup.centralizer (L : Set G)).subgroupOf Bs := by
     ext b
@@ -961,7 +962,7 @@ theorem GGResHyp.false_of_F4_L_label_of_A3
     Group.IsPerfect.ofSurjective (f := eJ.toMonoidHom) eJ.surjective
   have hJperf : commutator ↥J = ⊤ := Group.isPerfect_def.mp hJperfClass
   have hC3J : GGHasLabel ⟨.C, 3, n⟩ (↥J ⧸ Subgroup.center ↥J) := by
-    apply ggHasLabel_of_mulEquiv (QuotientGroup.congr
+    apply ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr
       (Subgroup.center ↥(J.subgroupOf L)) (Subgroup.center ↥J) eJ
       (Subgroup.map_center_eq eJ))
     exact hC3L
@@ -1003,7 +1004,7 @@ private theorem rawDatumLegacy_torusLift_F4
   obtain ⟨K, hField, hFinite, hKcard, hQ⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hpq : 3 ∣ Nat.card K - 1 := by rw [hKcard]; exact hminus
   exact ⟨K, hField, hFinite, hKcard, hQ,
     TableBF4.ggTorusLift_F4 Nat.prime_three (by norm_num) hpq⟩
@@ -1046,7 +1047,7 @@ theorem GGResHyp.actual_J_card_eq_1152_of_split_F4
   subst tag
   subst n'
   have hminus : 3 ∣ 2 ^ n - 1 := by
-    rcases ggThree_dvd_two_pow_sub_or_add n with h | h
+    rcases ltqS1_three_dvd n with h | h
     · exact h
     · exact absurd h hplus
   have hdiv : 3 ∣ (2 ^ n - 1) * (2 ^ n + 1) := dvd_mul_of_dvd_left hminus _
@@ -1093,7 +1094,7 @@ theorem GGResHyp.actual_J_card_eq_1152_of_split_F4
     (by norm_num) hodd hminus hBs hSC hN hTor
   calc Nat.card (ggAutomizer J Bs) = Nat.card (CoxeterMatrix.F₄).Group :=
         Nat.card_congr e.toEquiv.symm
-    _ = 1152 := l04fFRC_ord_card_coxeterF4
+    _ = 1152 := OrthF3.ct_oj_card_coxeterF4
 
 theorem GGResHyp.exists_F4_framePair_of_marking_nonsplit
     {G : Type} [Group G] [Finite G]

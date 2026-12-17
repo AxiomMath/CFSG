@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenOrth
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailFinal
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticOmega
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,10 +16,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly TableB
 
 namespace SmallOrth
-
-theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hK
 
 theorem conjunct_of_elt {p r : ℕ} {R : Type} [Group R] (hp : p.Prime)
     (hZ : Subgroup.center R = ⊥) (hZp : GGCenterPrime p R) (hlift : GGTorusLift p r R)
@@ -46,13 +44,13 @@ theorem largeEvenLabelAll_orthGood {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabe
   ·
     dsimp only at ht hl hpn
     subst ht
-    have hp2 := ne_two_of_dvd_two_pow_sub_one' hn1 hpn
+    have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn1 hpn
     intro Q hQ
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     split_ifs at hQ ⊢ with h3'
     · omega
     · obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ
-      have : CharP K 2 := charP_two_of_card_pow hn1 hK
+      have : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hK
       have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
       exact ⟨K, i1, i2, hK, hQ', conjunct_of_elt hp
         (TableBOrth.center_omegaPlus_eq_bot hp hp2 hpK (by omega))
@@ -68,21 +66,21 @@ theorem largeEvenLabelAll_orthGood {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabe
     · omega
     · obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ
       have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-      have : CharP K 2 := charP_two_of_card_pow hn1 hK
+      have : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hK
       have hcen := ggOrthRestCenterInput_holds.2 K l hK2 hl
       exact ⟨K, i1, i2, hK, hQ', conjunct_of_elt hp hcen.1 hcen.2
         (ggOrthRestTorusLiftInput_holds.2 K l hK2 hl) (h2 K l hK2 hl)⟩
   ·
     dsimp only at ht hl hpn
     subst ht
-    have hp2 := ne_two_of_dvd_two_pow_sub_one' hn1 hpn
+    have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn1 hpn
     intro Q hQ
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     split_ifs at hQ ⊢ with h2' h3'
     · omega
     · omega
     · obtain ⟨K, i1, i2, hK, b, c, hbc, hQ'⟩ := hQ
-      have : CharP K 2 := charP_two_of_card_pow hn1 hK
+      have : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hK
       have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
       exact ⟨K, i1, i2, hK, b, c, hbc, hQ', conjunct_of_elt hp
         (TableBOrth.center_omegaMinus_eq_bot hp hp2 hpK (by omega) hbc)
@@ -98,7 +96,7 @@ theorem largeEvenLabelAll_orthGood {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabe
     · omega
     · omega
     · obtain ⟨K, i1, i2, hK, b, c, hbc, hQ'⟩ := hQ
-      have : CharP K 2 := charP_two_of_card_pow hn1 hK
+      have : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hK
       have hcen := ggOrthRestCenterInput_holds.1 K n (l - 1) p b c hK (by omega) hp hpn hbc
       exact ⟨K, i1, i2, hK, b, c, hbc, hQ', conjunct_of_elt hp hcen.1 hcen.2
         (ggOrthRestTorusLiftInput_holds.1 K n (l - 1) p b c hK (by omega) hp hpn hbc)

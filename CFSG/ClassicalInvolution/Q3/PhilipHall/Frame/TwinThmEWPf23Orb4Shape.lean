@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE187P2
 public import CFSG.ClassicalInvolution.Q3.Q3T8Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,9 +30,6 @@ theorem orb4_q8_cent_cases : ∀ a y : QuaternionGroup 2, a * a ≠ 1 → a * y 
 
 theorem orb4_q8_noncentral : ∀ a : QuaternionGroup 2, a * a ≠ 1 → ∃ r, a * r ≠ r * a := by decide
 
-theorem orb4_q8_orderOf_a_one : orderOf (QuaternionGroup.a 1 : QuaternionGroup 2) = 4 := by
-  rw [QuaternionGroup.orderOf_a_one]
-
 theorem orb4_sq_ne_one_of_orderOf_eq_four {u : G} (hu : orderOf u = 4) : u * u ≠ 1 := by
   intro h
   have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
@@ -40,7 +40,7 @@ theorem IsQ8.exists_order_four {R : Subgroup G} (h : IsQ8 R) : ∃ x ∈ R, orde
   obtain ⟨e⟩ := h
   refine ⟨((e.symm (QuaternionGroup.a 1) : ↥R) : G), (e.symm _).2, ?_⟩
   rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
-  exact orb4_q8_orderOf_a_one
+  exact q8_order_a
 
 theorem IsQ8.noncentral {R : Subgroup G} (h : IsQ8 R) {u : G} (hu : u ∈ R) (hu4 : orderOf u = 4) :
     ∃ r ∈ R, u * r ≠ r * u := by
@@ -136,12 +136,6 @@ theorem commutes_conj_twins [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGe
   exact hΩ.commutes_of_twin_of_isPGroup hKa hKb hne hta htb (conjSub_mono hR₀K)
     (conjSub_mono hR₀K)
     (hS₁.to_le (sup_le (orb4_conjSub_le_of_mem ha hR₀S) (orb4_conjSub_le_of_mem hb hR₀S)))
-
-private theorem inv_conj_conj {d : G} (hd : d * d = 1) (a : G) :
-    d * (d * a * d⁻¹) * d⁻¹ = a := by
-  have : d * (d * a * d⁻¹) * d⁻¹ = (d * d) * a * (d * d)⁻¹ := by group
-  rw [this, hd]
-  group
 
 theorem orbit4_core [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     {K₀ R₀ H S S₁ A : Subgroup G} {t d₁ d₂ : G} (hK₀ : K₀ ∈ Ω) (ht : IsUniqueInvolution K₀ t)
@@ -255,7 +249,7 @@ theorem orbit4_core [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     have e1 : d₂ * (x * y₂⁻¹) * d₂⁻¹ = y₂ * x⁻¹ := by
       calc d₂ * (x * y₂⁻¹) * d₂⁻¹ = (d₂ * x * d₂⁻¹) * (d₂ * y₂⁻¹ * d₂⁻¹) := by group
         _ = y₂ * (d₂ * y₂ * d₂⁻¹)⁻¹ := by rw [← hy₂]; group
-        _ = y₂ * x⁻¹ := by rw [hy₂, inv_conj_conj g₂.sq]
+        _ = y₂ * x⁻¹ := by rw [hy₂, conj_conj_eq_of_mul_self g₂.sq]
     have e2 : y₂ * x⁻¹ = x * y₂⁻¹ := by
       have : (x * y₂⁻¹)⁻¹ = y₂ * x⁻¹ := by group
       rw [← this, hci]
@@ -346,16 +340,6 @@ theorem orbit4_core [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     rw [Subgroup.mem_centralizer_singleton_iff, ← h]
     exact hxw
 
-
-theorem orb4_conjSub_inf (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊓ B) = conjSub g A ⊓ conjSub g B := by
-  ext x
-  simp only [mem_conjSub_iff, Subgroup.mem_inf]
-
-theorem orb4_conjSub_sup (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B := by
-  unfold conjSub
-  exact Subgroup.map_sup _ _ _
 
 theorem orb4_rset_commutes [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) (S : Sylow 2 G)
     {R R' : Subgroup G} (hR : R ∈ RSet Ω) (hR' : R' ∈ RSet Ω) (hRS : R ≤ (S : Subgroup G))
@@ -642,7 +626,7 @@ theorem shape_commute [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) 
           · exact ⟨hRa, hRaS⟩
           · exact ⟨hRb, hRbS⟩) hsupp hc hcd
       rwa [sSup_pair] at this
-    rw [orb4_conjSub_inf, hP, hWn c hc]
+    rw [T3CII.late_conjSub_infE, hP, hWn c hc]
   · intro w hw hww _
     exact orb4_commute_AD' hΩ S hQ8 hRa hRb hRaS hRbS hne hua hu4 hub hu'4 hz hz'
       (Subgroup.mem_inf.mp hw).1 (hWab _ (Subgroup.mem_inf.mp hw).2 u huW)
@@ -797,11 +781,11 @@ theorem shape_noncommute [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen �
     have h3 : conjSub t R₃ = R₁ := by rw [hR₃def, ← conjSub_mul, ht2, conjSub_one]
     have h4 : conjSub t R₄ = R₂ := by rw [hR₄def, ← conjSub_mul, ht2, conjSub_one]
     have := conj_mem_conjSub (n := t) hx
-    rwa [orb4_conjSub_sup, h3, h4] at this
+    rwa [Sec7.conjSub_sup_eq, h3, h4] at this
   have hconjP' : ∀ x ∈ R₁ ⊔ R₂, t * x * t⁻¹ ∈ R₃ ⊔ R₄ := by
     intro x hx
     have := conj_mem_conjSub (n := t) hx
-    rwa [orb4_conjSub_sup, ← hR₃def, ← hR₄def] at this
+    rwa [Sec7.conjSub_sup_eq, ← hR₃def, ← hR₄def] at this
   have hd₁ : z * zt ∈ ((R₁ ⊔ R₂) ⊔ (R₃ ⊔ R₄)) ⊓ W := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ ?_ ?_, W.mul_mem ?_ ?_⟩
     · rw [← hz]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (R₁.mul_mem hu hu))
@@ -836,7 +820,7 @@ theorem shape_noncommute [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen �
     exact (hc13.mul_right hc13).mul_left (hc23.mul_right hc23)
   refine ⟨((R₁ ⊔ R₂) ⊔ (R₃ ⊔ R₄)) ⊓ W, hd₁, hd₂, ?_, ?_⟩
   · intro c hc _ hcd
-    rw [orb4_conjSub_inf, hP c hc hcd, hWn c hc]
+    rw [T3CII.late_conjSub_infE, hP c hc hcd, hWn c hc]
   · intro w hw hww hwt
     obtain ⟨hwP, hwW⟩ := Subgroup.mem_inf.mp hw
     obtain ⟨a, ha, a', ha', rfl⟩ := exists_mul_of_mem_sup_of_commutes hPP' hwP

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.RankThree.PartTwo.Sec4.Item413Cases
 public import CFSG.RankThree.PartTwo.Sec4.Item47WStatement
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -192,7 +194,7 @@ theorem isSpecial413_of_le_inner {X : Type} [Group X] [Finite X]
     by_cases hsM : s = .McL
     · subst hsM
       have hZ : Subgroup.center X = ⊥ :=
-        center_eq_bot_of_mulEquiv e₁ (hZspor .McL (by simp [sporadicCovers46]))
+        GorensteinWalter.center_eq_bot_of_mulEquiv e₁ (hZspor .McL (by simp [sporadicCovers46]))
       exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hZ, Or.inr (Or.inl ⟨e₁⟩)⟩)))
     · exact (false_of_rankInnerModel e₁ hB hBi hk hk4 (hin.rankSporadic s hs hsM)).elim
   ·
@@ -278,7 +280,7 @@ theorem alt413_three
       Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* projSL 4 (GaloisField 3 1)) ∨
       Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* projSU 4 3 1)) :
     Alt413 L A E c := by
-  have hθZ := aschbacherSolvableCore_le_center hL.1
+  have hθZ := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1
   have hZθ : Subgroup.center L = aschbacherSolvableCore 3 L := by
     refine le_antisymm (fun z hz => ?_) hθZ
     have h1 : (z : L ⧸ aschbacherSolvableCore 3 L) ∈

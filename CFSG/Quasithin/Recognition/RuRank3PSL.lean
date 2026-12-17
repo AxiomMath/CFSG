@@ -14,7 +14,7 @@ public meta import Certificates.Data.CFSGNative.Schreier.Enum3
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Quasithin.Recognition.RuRank3PSLInputs
-public import Certificates.Certificate7044
+import Certificates.Kernel.PSL26.Facts
 
 public section
 
@@ -216,53 +216,32 @@ theorem rep_powArr {n : ℕ} {g : Array ℕ} {G : Equiv.Perm (Fin n)} (hg : Rep 
     rw [pow_succ']
     exact rep_compA hg (rep_powArr hg k)
 
-theorem psl26_check :
-    ruChainOK 26 psl26Strong 3 9 [0, 1, 2] psl26Words = true ∧
-    rawOrbitSizes 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) = [26, 25, 12] ∧
-    eqA 26 psl26Strong[0]! psl26X = true ∧ eqA 26 psl26Strong[1]! psl26S = true ∧
-    eqA 26 psl26Strong[2]! psl26T = true ∧ psl26OrdersOK psl26Levels = true ∧
-    psl26D.size = 26 ∧ eqA 26 psl26D[0]! (idA 26) = true ∧ psl26DClosed psl26X = true ∧
-    psl26DClosed psl26S = true ∧ psl26DClosed (invCand 26 psl26X) = true ∧
-    psl26DClosed (invCand 26 psl26S) = true ∧ (psl26D.all fun e => !eqA 26 e psl26T) = true ∧
-    psl26RelOK = true ∧
-    (ChainArrays.lev 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) 0).pts.size = 26 ∧
-    (ChainArrays.lev 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) 1).pts.size = 25 ∧
-    (ChainArrays.lev 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) 2).pts.size = 12 :=
-  Certificates.certificate7044
-
 theorem psl26_chainOK :
     ruChainOK 26 psl26Strong 3 9 [0, 1, 2] psl26Words = true :=
-  psl26_check.1
+  CertificateChecks.KernelPSL26.facts7044.1
 
 theorem psl26_orbitSizes :
     rawOrbitSizes 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) = [26, 25, 12] :=
-  psl26_check.2.1
+  CertificateChecks.KernelPSL26.facts7044.2.1
 
 theorem psl26_gens :
     eqA 26 psl26Strong[0]! psl26X = true ∧ eqA 26 psl26Strong[1]! psl26S = true ∧
     eqA 26 psl26Strong[2]! psl26T = true :=
-  ⟨psl26_check.2.2.1, psl26_check.2.2.2.1, psl26_check.2.2.2.2.1⟩
-
-theorem psl26_orders :
-    psl26OrdersOK psl26Levels = true := psl26_check.2.2.2.2.2.1
+  ⟨CertificateChecks.KernelPSL26.facts7044.2.2.1, CertificateChecks.KernelPSL26.facts7044.2.2.2.1, CertificateChecks.KernelPSL26.facts7044.2.2.2.2.1⟩
 
 theorem psl26_D :
     psl26D.size = 26 ∧ eqA 26 psl26D[0]! (idA 26) = true ∧
     psl26DClosed psl26X = true ∧ psl26DClosed psl26S = true ∧
     psl26DClosed (invCand 26 psl26X) = true ∧ psl26DClosed (invCand 26 psl26S) = true ∧
     (psl26D.all fun e => !eqA 26 e psl26T) = true := by
-  obtain ⟨-, -, -, -, -, -, h1, h2, h3, h4, h5, h6, h7, -⟩ := psl26_check
+  obtain ⟨-, -, -, -, -, -, h1, h2, h3, h4, h5, h6, h7, -⟩ := CertificateChecks.KernelPSL26.facts7044
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
-
-theorem psl26_rel : psl26RelOK = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := psl26_check
-  exact h
 
 theorem psl26_levels :
     (ChainArrays.lev 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) 0).pts.size = 26 ∧
     (ChainArrays.lev 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) 1).pts.size = 25 ∧
     (ChainArrays.lev 26 psl26Strong (ruBaseArr 26 [0, 1, 2]) 2).pts.size = 12 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ := psl26_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ := CertificateChecks.KernelPSL26.facts7044
   exact h
 
 @[expose] noncomputable def pslX : PSL(2, F25) := ((matX : SL(2, F25)) : PSL(2, F25))
@@ -350,7 +329,7 @@ theorem psl2F25_pow (g : PSL(2, F25)) :
   have ha' : a < 26 := hsz.1 ▸ ha
   have hb' : b < 25 := hsz.2.1 ▸ hb
   have hc' : c < 12 := hsz.2.2 ▸ hc
-  have hcheck := allLt_spec (allLt_spec (allLt_spec psl26_orders ha') hb') hc'
+  have hcheck := allLt_spec (allLt_spec (allLt_spec CertificateChecks.KernelPSL26.orders ha') hb') hc'
   have hrep : Rep 26 (Array.ofFn (n := 26) fun p => tr3 psl26Levels a b c p.val)
       (sigma26 g) := by
     intro p
@@ -377,7 +356,7 @@ theorem mem_closure_xs_psl26D {g : Equiv.Perm (Fin 26)}
     (hg : g ∈ Subgroup.closure {sigma26 pslX, sigma26 pslS}) :
     ∃ i < 26, Rep 26 psl26D[i]! g := by
   obtain ⟨hsz, h0, hclX, hclS, hclXi, hclSi, -⟩ := psl26_D
-  have hR := psl26_rel
+  have hR := CertificateChecks.KernelPSL26.rel
   simp only [psl26RelOK, Bool.and_eq_true] at hR
   obtain ⟨⟨-, hXi⟩, hSi⟩ := hR
   have rX : Rep 26 psl26X (sigma26 pslX) := rep_sigma26X
@@ -411,7 +390,7 @@ theorem psl225_witnesses {K : Type*} [Group K]
   let φ : K ≃* PSL(2, F25) := e.trans pslF25EquivGalois.symm
   let ψ : K →* Equiv.Perm (Fin 26) := sigma26.comp φ.toMonoidHom
   have hψ : Function.Injective ψ := sigma26_injective.comp φ.injective
-  have hR := psl26_rel
+  have hR := CertificateChecks.KernelPSL26.rel
   simp only [psl26RelOK, Bool.and_eq_true, Bool.not_eq_true'] at hR
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hX13, hX1⟩, hS2⟩, hS1⟩, hT2⟩, hT1⟩, hSXSX⟩, hTS⟩, -⟩, -⟩ := hR
   have rX : Rep 26 psl26X (ψ (φ.symm pslX)) := by

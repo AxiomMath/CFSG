@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylIrredLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailFinal
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailHolds
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeNbrKnownLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -188,7 +189,7 @@ theorem exists_fixGeom_all (hm : 4 ≤ m) {n p : ℕ} (hn : 1 ≤ n) (hp : p.Pri
       exact exists_not_commute_projOmegaPlus_two (k := k) h2 hm
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))) = ⊥ := by
     obtain ⟨x, y, hxy⟩ := hna
-    exact TableBOrth.center_eq_bot_of_simple hxy
+    exact center_eq_bot_of_ne hxy
   have hrange : (subfieldInj k hm1).range = ggFixSub f := by
     ext r
     rw [mem_range_subfieldInj_iff k hp hp2 hσ hσk hm3 hσf r, mem_ggFixSub]

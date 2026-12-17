@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E2TwoProofTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,42 +16,12 @@ section Inj
 
 variable {G G' : Type} [Group G] [Group G'] {f : G →* G'}
 
-theorem mem_normalizer_map_iff (hf : Function.Injective f) {P : Subgroup G} {g : G} :
-    f g ∈ Subgroup.normalizer (P.map f : Set G') ↔ g ∈ Subgroup.normalizer (P : Set G) := by
-  simp only [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    have := h (f x)
-    rw [← map_mul, ← map_inv, ← map_mul, Subgroup.mem_map_iff_mem hf,
-      Subgroup.mem_map_iff_mem hf] at this
-    exact this
-  · intro h y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨g * x * g⁻¹, (h x).mp hx, by simp⟩
-    · rintro ⟨z, hz, hzy⟩
-      have hy : y = f (g⁻¹ * z * g) := by
-        rw [map_mul, map_mul, map_inv, hzy]
-        group
-      rw [hy]
-      refine ⟨g⁻¹ * z * g, (h _).mpr ?_, rfl⟩
-      simpa [mul_assoc] using hz
-
-theorem mem_centralizer_map_iff (hf : Function.Injective f) {P : Subgroup G} {g : G} :
-    f g ∈ Subgroup.centralizer (P.map f : Set G') ↔ g ∈ Subgroup.centralizer (P : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    exact hf (by rw [map_mul, map_mul]; exact h (f x) ⟨x, hx, rfl⟩)
-  · rintro h _ ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, h x hx]
-
 theorem zOf_map (hf : Function.Injective f) (P : Subgroup G) : (zOf P).map f = zOf (P.map f) := by
   apply le_antisymm
   · rintro _ ⟨x, ⟨hx, hxc⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, (mem_centralizer_map_iff hf).mpr hxc⟩
+    exact ⟨⟨x, hx, rfl⟩, (CFSG.mem_centralizer_map_iff_of_injective hf).mpr hxc⟩
   · rintro _ ⟨⟨x, hx, rfl⟩, hxc⟩
-    exact ⟨x, ⟨hx, (mem_centralizer_map_iff hf).mp hxc⟩, rfl⟩
+    exact ⟨x, ⟨hx, (CFSG.mem_centralizer_map_iff_of_injective hf).mp hxc⟩, rfl⟩
 
 end Inj
 
@@ -126,7 +98,7 @@ theorem innIota_mem_T_iff (x : ↥L) :
       intro y hy
       rw [mem_innPre, ← indAut_eq_innAut]
       exact indAut_mem_autOn (Subgroup.mem_subgroupOf.mp hy).1 (Subgroup.le_normalizer y.2)
-    have heq := eq_of_isSylowTwoOf_le hSyl d.isPGroup_innPre hle le_top
+    have heq := H13.eq_of_sylow_le_kz2 hSyl d.isPGroup_innPre hle le_top
     have : x ∈ innPre T L := hx
     rw [heq] at this
     exact (Subgroup.mem_subgroupOf.mp this).1
@@ -155,7 +127,7 @@ theorem autCard_eq :
       (((innAut L).range.subgroupOf (autOn ⊤ L) : Subgroup ↥(autOn ⊤ L)) : Set ↥(autOn ⊤ L)) = ⊤ :=
     Subgroup.normalizer_eq_top_iff.mpr hX.normal
   rw [hN, hX.cent, inf_top_eq, inf_bot_eq, Subgroup.relIndex_bot_left]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (autOn_le_autOn_of_le le_top)).toEquiv
+  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (AutOn.autOn_mono le_top)).toEquiv
 
 end Factor
 
@@ -210,13 +182,13 @@ theorem isBorelIn_of_aut
       rw [hB] at hyB
       have h1 := hyB.2
       rw [← hS'map] at h1
-      have h3 := (mem_normalizer_map_iff hinj).mp h1
-      have h4 := (mem_normalizer_map_iff L.subtype_injective (g := ⟨y, hyL⟩)).mpr h3
+      have h3 := (CFSG.mem_normalizer_map_iff_of_injective hinj).mp h1
+      have h4 := (CFSG.mem_normalizer_map_iff_of_injective L.subtype_injective (g := ⟨y, hyL⟩)).mpr h3
       exact h4
     · rintro ⟨hyL, hyN⟩
       refine ⟨?_, hyL⟩
-      have h3 := (mem_normalizer_map_iff L.subtype_injective (g := ⟨y, hyL⟩)).mp hyN
-      have h1 := (mem_normalizer_map_iff hinj).mpr h3
+      have h3 := (CFSG.mem_normalizer_map_iff_of_injective L.subtype_injective (g := ⟨y, hyL⟩)).mp hyN
+      have h1 := (CFSG.mem_normalizer_map_iff_of_injective hinj).mpr h3
       rw [hS'map] at h1
       have hyK : innIota L ⟨y, hyL⟩ ∈ (innAut L).range.subgroupOf (autOn ⊤ L) := by
         rw [← range_innIota]
@@ -246,16 +218,16 @@ theorem inf_eq_centralizer_of_aut
         (innAut L).range.subgroupOf (autOn ⊤ L) :=
       ⟨(h2.innIota_mem_M_iff hF ⟨y, hyL⟩).mpr hyM, hyK y hyL⟩
     rw [h] at hyB
-    have h3 := (mem_centralizer_map_iff hinj).mp hyB.2
+    have h3 := (CFSG.mem_centralizer_map_iff_of_injective hinj).mp hyB.2
     rw [← hZ]
-    exact (mem_centralizer_map_iff L.subtype_injective (g := ⟨y, hyL⟩)).mpr h3
+    exact (CFSG.mem_centralizer_map_iff_of_injective L.subtype_injective (g := ⟨y, hyL⟩)).mpr h3
   · rintro ⟨hyL, hyC⟩
     refine ⟨?_, hyL⟩
     rw [← hZ] at hyC
-    have h3 := (mem_centralizer_map_iff L.subtype_injective (g := ⟨y, hyL⟩)).mp hyC
+    have h3 := (CFSG.mem_centralizer_map_iff_of_injective L.subtype_injective (g := ⟨y, hyL⟩)).mp hyC
     have hyB : innIota L ⟨y, hyL⟩ ∈ (innAut L).range.subgroupOf (autOn ⊤ L) ⊓
         Subgroup.centralizer ((zOf ((T ⊓ L).subgroupOf L)).map (innIota L) :
-          Set ↥(autOn ⊤ L)) := ⟨hyK y hyL, (mem_centralizer_map_iff hinj).mpr h3⟩
+          Set ↥(autOn ⊤ L)) := ⟨hyK y hyL, (CFSG.mem_centralizer_map_iff_of_injective hinj).mpr h3⟩
     rw [← h] at hyB
     exact (h2.innIota_mem_M_iff hF ⟨y, hyL⟩).mp hyB.1
 

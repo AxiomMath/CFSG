@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsSevenSevenCand
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowFstarLift
 import CFSG.CGT.Timmesfeld75.OddCenter
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

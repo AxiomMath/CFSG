@@ -16,6 +16,12 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCentralTransfe
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Involution
 public import TauCeti.GroupTheory.QuotientGroup.MulAut
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -415,7 +421,7 @@ private lemma K0_GL_dvd {Q : Subgroup Γ} [Q.Normal] {r m : ℕ} (hr : r.Prime)
     Nat.card (Γ ⧸ K0 Q) ∣ Nat.card (GL (Fin m) (ZMod r)) := by
   let : Fact r.Prime := ⟨hr⟩
   let : (K0 Q).Normal := MonoidHom.normal_ker _
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := r) (W := Q ⧸ Subgroup.center Q) (n := m)
     (fun a b => hQquotComm.is_comm.comm a b) hQquotExp hm
   have hcardMulAut : Nat.card (MulAut (Q ⧸ Subgroup.center Q)) =
@@ -423,11 +429,6 @@ private lemma K0_GL_dvd {Q : Subgroup Γ} [Q.Normal] {r m : ℕ} (hr : r.Prime)
     CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e
   rw [← hcardMulAut]
   exact K0_card_dvd Q
-
-private lemma card_alternating_six :
-    Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  norm_num
 
 private noncomputable def toA6 {T : Type*} [Group T]
     (hT : CFSG.RankThree.PartTwo.Sec4.IsTripleCover T (alternatingGroup (Fin 6))) :
@@ -473,7 +474,7 @@ private lemma K0_top_of_image_top {Q : Subgroup Γ} [Q.Normal] [Group.IsPerfect 
     exact codisjoint_iff.mp (Subgroup.map_eq_range_iff.mp h)
   have : Group.IsPerfect T := Group.IsPerfect.ofSurjective hπ
   have hπKtop : (K0 Q).map π = ⊤ :=
-    CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (L := (K0 Q).map π)
+    ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (H := (K0 Q).map π)
       (Z := σT.ker) (by rw [hσT_ker]) hsup
   have hsupΓ : K0 Q ⊔ π.ker = ⊤ := by
     rw [eq_top_iff]
@@ -524,7 +525,7 @@ private lemma three_dvd_of_image_bot {Q : Subgroup Γ} [Q.Normal] {π : Γ →* 
     exact QuotientGroup.lift_mk' (N := K0 Q) (φ := σT.comp π) hle g
   have hdvd : Nat.card (alternatingGroup (Fin 6)) ∣ Nat.card (Γ ⧸ K0 Q) :=
     Subgroup.card_dvd_of_surjective hφbar_surj
-  rw [← card_alternating_six]
+  rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact hdvd
 
 omit [Finite Γ] in
@@ -667,7 +668,7 @@ private lemma atMostOne_of_no_outside {Q : Subgroup Γ}
   have hy2c : orderOf (⟨y, hyc⟩ : Subgroup.center Q) = 2 := by
     rw [Subgroup.orderOf_mk]
     exact hy
-  have heq := CFSG.Semidihedral.Principal.eq_of_orderOf_eq_two_of_isCyclic hx2c hy2c
+  have heq := eq_of_orderOf_two hx2c hy2c
   exact congrArg (fun w : Subgroup.center Q => (w : Q)) heq
 
 private lemma quaternion_center_card {k : ℕ} (hk2 : 2 ≤ k) :
@@ -1206,7 +1207,7 @@ private lemma centralizer_is_two_group {Q : Subgroup Γ} [Q.Normal] [Group.IsPer
   obtain ⟨μ, hμ⟩ := hC_scalar g g.2
   let D : Γ →* 𝕜ˣ := ((LinearMap.det : Module.End 𝕜 V →* 𝕜).comp ρ).toHomUnits
   have hDg : D (g : Γ) = 1 :=
-    CFSG.CGT.PushingUpLit.CGT6.Diag.Ident.perfect_hom_one D (g : Γ)
+    eq_one_of_perfect D (g : Γ)
   have hdet : LinearMap.det (ρ (g : Γ)) = 1 := by
     have hval : ((D (g : Γ) : 𝕜ˣ) : 𝕜) = 1 := by rw [hDg]; rfl
     simpa [D] using hval
@@ -1343,7 +1344,7 @@ private lemma T_card {T : Type*} [Group T]
   have hmul := Subgroup.card_mul_index (Subgroup.center T)
   rw [hcenter, Subgroup.index_eq_card] at hmul
   have hquot : Nat.card (T ⧸ Subgroup.center T) = 360 := by
-    rw [Nat.card_congr eA.toEquiv, card_alternating_six]
+    rw [Nat.card_congr eA.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rw [hquot] at hmul
   omega
 

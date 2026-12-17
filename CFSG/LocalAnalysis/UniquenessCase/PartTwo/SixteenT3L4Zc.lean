@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3L4Stab
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem s16t_l4_zc_quot (hS : S16tL4Setting D V₀ V L hV) {Y : Subgroup G}
       Close16Quot3 (Y ⊓ centralizer ({w} : Set G)) (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) Ψ ∧
         Ψ.ker ≠ ⊥ := by
   have hZM : Y ⊓ centralizer ({w} : Set G) ≤ D.M := inf_le_left.trans hY.le
-  obtain ⟨φ, hφs, hφk⟩ := s16t_l4_exists_hom_barSub (hV := hV) (s16t_l4_le_stabTil hS) hZM
+  obtain ⟨φ, hφs, hφk⟩ := c8_exists_hom_barSub (hV := hV) (s16t_l4_le_stabTil hS) hZM
   have hbar := s16t_l4_barSub_cent_eq hS hY hw hpt
   obtain ⟨f, hfs, hf2, hf8⟩ := hpt.quot
   let e := MulEquiv.subgroupCongr hbar
@@ -51,7 +52,7 @@ theorem s16t_l4_zc_quot (hS : S16tL4Setting D V₀ V L hV) {Y : Subgroup G}
     rw [← MonoidHom.comap_ker]
     exact IsPGroup.comap_of_ker_isPGroup hf2 g hg2
   have := GoldS146P.sl_simple 3 le_rfl
-  have hcard := close16_card_sl_three_two
+  have hcard := E9P2.FinL3.card_sl3
   refine ⟨f.comp g, ⟨hfs.comp hgs, GoldS146P.sl_simple 3 le_rfl, ?_, ?_, hker2⟩, ?_⟩
   · rintro ⟨⟨h⟩⟩
     obtain ⟨a, b, hab⟩ := GoldS146P.sl_nonabelian 3 le_rfl

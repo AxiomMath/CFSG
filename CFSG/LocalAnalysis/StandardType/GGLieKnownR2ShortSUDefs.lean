@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.ModelRankSU
 public import Certificates.Certificate43
 
@@ -644,34 +643,34 @@ private theorem suTorus_of_frame {F : Type} [Field F] {m : ℕ}
     field_simp
   obtain ⟨g, hg⟩ := exists_SU_of_isometry σ hσ (Matrix.toLin' M)
     (fun x y => by
-      rw [suForm_β_eq_uForm hσ, suForm_β_eq_uForm hσ, Matrix.toLin'_apply,
-        Matrix.toLin'_apply, hiso])
-    (by rw [LinearMap.toMatrix'_toLin', hdet])
+      rw [suForm_β_eq_uForm hσ, suForm_β_eq_uForm hσ, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply, hiso])
+    (by rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, hdet])
   refine ⟨g, ?_, ?_, ?_, ?_, ?_⟩
   · have h := hg v
     rw [natRep_apply] at h
-    rw [suMat_apply, h, Matrix.toLin'_apply, hM v, hw'v, g3, hv'v, hwv]
+    rw [suMat_apply, h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM v, hw'v, g3, hv'v, hwv]
     simp only [mul_one, mul_zero, zero_smul, add_zero]
     module
   · have h := hg w
     rw [natRep_apply] at h
-    rw [suMat_apply, h, Matrix.toLin'_apply, hM w, hw'w, g7, hv'w, g4]
+    rw [suMat_apply, h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM w, hw'w, g7, hv'w, g4]
     simp only [mul_one, mul_zero, zero_smul, add_zero]
     module
   · have h := hg v'
     rw [natRep_apply] at h
-    rw [suMat_apply, h, Matrix.toLin'_apply, hM v', hw'v', g8, g5, g2]
+    rw [suMat_apply, h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM v', hw'v', g8, g5, g2]
     simp only [mul_one, mul_zero, zero_smul, add_zero]
     module
   · have h := hg w'
     rw [natRep_apply] at h
-    rw [suMat_apply, h, Matrix.toLin'_apply, hM w', g6, g1, g10, g9]
+    rw [suMat_apply, h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM w', g6, g1, g10, g9]
     simp only [mul_one, mul_zero, zero_smul, add_zero]
     module
   · intro y hy1 hy2 hy3 hy4
     have h := hg y
     rw [natRep_apply] at h
-    rw [suMat_apply, h, Matrix.toLin'_apply, hM y, hy1, hy2, hy3, hy4]
+    rw [suMat_apply, h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM y, hy1, hy2, hy3, hy4]
     simp only [mul_zero, zero_smul, add_zero]
 
 theorem exists_mem_SU_torus {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}

@@ -55,7 +55,7 @@ private theorem Sec108Data.bar_CN_le_normalizer_bar_LB (D : Sec108Data hc t Y) :
     have h := hc.CN_normalizes_conj_LB h35 D.good.1.mem_LB
       (Rt M (LB M Q B) t).one_mem hn
     rwa [conjSubgroup_one] at h
-  exact HS6.piM_mem_normalizer hc.hyp.Q_normal.1 hnM (conjSubgroup_eq_self_iff.mpr hnN)
+  exact HS6.piM_mem_normalizer hc.hyp.Q_normal.1 hnM (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hnN)
 
 private theorem Sec108Data.isPGroup_bar_CN_sup_bar_LB (D : Sec108Data hc t Y) :
     IsPGroup 2 ↥(bar M Q (hc.CN t) ⊔ bar M Q (LB M Q B)) :=
@@ -109,13 +109,13 @@ private theorem Sec108Data.exists_sylow_of_le_normalizer (D : Sec108Data hc t Y)
       exact hmin S ⟨hSN, hSp, hS0S⟩ (lt_of_le_of_ne hTS (Ne.symm hne))⟩
   have hN' : Subgroup.normalizer (T : Set (Mbar M Q)) ≤ N := by
     intro g hg
-    have hgT : conjSubgroup g T = T := conjSubgroup_eq_self_iff.mpr hg
+    have hgT : conjSubgroup g T = T := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
     have hle : conjSubgroup g (bar M Q (LB M Q B)) ≤ N := by
       calc conjSubgroup g (bar M Q (LB M Q B)) ≤ conjSubgroup g T :=
             Subgroup.map_mono (le_sup_right.trans hS0T)
         _ = T := hgT
         _ ≤ N := hTN
-    exact conjSubgroup_eq_self_iff.mp (D.conj_bar_LB_eq_of_le_normalizer hle)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (D.conj_bar_LB_eq_of_le_normalizer hle)
   have hmax : ∀ S : Subgroup (Mbar M Q), S ≤ N → IsPGroup 2 S → T ≤ S → S ≤ T :=
     fun S hSN hSp hTS => (hTmax S hSN hSp (hS0T.trans hTS) hTS).le
   obtain ⟨P, hP⟩ := exists_sylow_two_of_normalizer_le hTp hTN hmax hN'
@@ -134,14 +134,14 @@ private theorem Sec108Data.conj_B_le_Vt (D : Sec108Data hc t Y) {m y : G} (hm : 
     (hy : y ∈ Y) (hy1 : y ≠ 1) (hx : m⁻¹ * y * m ∈ LB M Q B) :
     conjSubgroup m B ≤ Vt M (LB M Q B) B Z t := by
   have hBx : B ≤ Vt M (LB M Q B) B Z (m⁻¹ * y * m) := by
-    have h := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z)
+    have h := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z)
       (t := m⁻¹ * y * m) (m := 1) M.one_mem (by simpa [conjSubgroup_one] using hx)
     rwa [conjSubgroup_one] at h
   have h1 : conjSubgroup m (Vt M (LB M Q B) B Z (m⁻¹ * y * m)) =
       Vt M (conjSubgroup m (LB M Q B)) (conjSubgroup m B) Z y := by
     have h := Vt_conjG m M (LB M Q B) B Z (m⁻¹ * y * m)
     rw [show m * (m⁻¹ * y * m) * m⁻¹ = y by group,
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm), hc.conj_Z_eq hm] at h
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm), hc.conj_Z_eq hm] at h
     exact h.symm
   have h2 : Vt M (conjSubgroup m (LB M Q B)) (conjSubgroup m B) Z y =
       Vt M (LB M Q B) B Z y :=
@@ -282,19 +282,6 @@ private theorem Sec108Data.sup_conj_B_le (D : Sec108Data hc t Y)
     (AM.M₀.img_mono (le_sup_left : B ≤ B ⊔ Z) hxr)
 
 omit [(Q.subgroupOf M).Normal] in
-private theorem Sec108Data.bV_sum_ne_zero (D : Sec108Data hc t Y)
-    (AM : Smith81.Smith23E1.ActionModel M Q Z) {β : Fin 3 → AM.K} (hβ : β ≠ 0) :
-    (∑ i, β i • (D.bV AM i : AM.M₀.E)) ≠ 0 := by
-  intro h0
-  apply hβ
-  have hsum : (∑ i, β i • D.bV AM i : ↥(AM.Vsp hc t)) = 0 := by
-    apply Subtype.ext
-    have h0' : (∑ i, β i • (D.bV AM i : AM.M₀.E)) = 0 := h0
-    simpa using h0'
-  funext i
-  exact Fintype.linearIndependent_iff.mp (D.bV AM).linearIndependent β hsum i
-
-omit [(Q.subgroupOf M).Normal] in
 private theorem Sec108Data.le_sup_conj_B (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {m y : G} (hm : m ∈ M) (_hy : y ∈ Y)
     (_hy1 : y ≠ 1) (_hx : m⁻¹ * y * m ∈ LB M Q B) {c β : Fin 3 → AM.K} (_hc0 : c ≠ 0)
@@ -360,7 +347,7 @@ private theorem Sec108Data.exists_normalizer_BZ (D : Sec108Data hc t Y)
 
 private theorem Sec108Data.bar_sup_Q_eq (D : Sec108Data hc t Y) :
     bar M Q (Y ⊔ Q) = bar M Q Y := by
-    refine le_antisymm ?_ (HS6.bar_mono (le_sup_left : Y ≤ Y ⊔ Q))
+    refine le_antisymm ?_ (Smith23E1.B8.bar_mono_le (le_sup_left : Y ≤ Y ⊔ Q))
     intro z hz
     obtain ⟨x, hx, -, rfl⟩ := (HS6.mem_bar (M := M) (Q := Q) z).mp hz
     obtain ⟨y', hy', w, hw, hyw⟩ := D.exists_root_mul hx
@@ -384,12 +371,12 @@ private theorem Sec108Data.mem_normalizer_root_of_conj_mem_LB (D : Sec108Data hc
       (B.map (MulAut.conj (r * m)).toMonoidHom) ⊔ (Z.map (MulAut.conj (r * m)).toMonoidHom)
     rw [Subgroup.map_sup]
   have hrmN : r * m ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
-    rw [← conjSubgroup_eq_self_iff, hsup, hZ, heq]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, hsup, hZ, heq]
   have hrmLB : r * m ∈ Subgroup.normalizer (LB M Q B : Set G) :=
     (stroth_11_1a hc D.hyp.width D.hyp.n_gt hrmM).mp hrmN
   have hpiN : HS6.piM M Q (r * m) ∈
       Subgroup.normalizer (bar M Q (LB M Q B) : Set (Mbar M Q)) :=
-    HS6.piM_mem_normalizer hc.hyp.Q_normal.1 hrmM (conjSubgroup_eq_self_iff.mpr hrmLB)
+    HS6.piM_mem_normalizer hc.hyp.Q_normal.1 hrmM (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hrmLB)
   have hpiY : HS6.piM M Q (r * m) ∈
       Subgroup.normalizer (bar M Q Y : Set (Mbar M Q)) := hN hpiN
   have hbarEQ : bar M Q (Y ⊔ Q) = bar M Q Y := D.bar_sup_Q_eq
@@ -458,7 +445,7 @@ theorem Sec108Data.stronglyClosed_bar_Rt (D : Sec108Data hc t Y)
       g⁻¹ * a * g ∈ bar M Q Y := by
   intro a ha g hg
   have ha2 : a * a = 1 := by
-    have h := hc.isElemAbelian_bar_LB.2 a (HS6.bar_mono (D.root_le_LB) ha)
+    have h := hc.isElemAbelian_bar_LB.2 a (Smith23E1.B8.bar_mono_le (D.root_le_LB) ha)
     rwa [pow_two] at h
   have hx2 : (g⁻¹ * a * g) * (g⁻¹ * a * g) = 1 := by
     calc (g⁻¹ * a * g) * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group
@@ -523,12 +510,12 @@ theorem Sec108Data.exists_sylow_stronglyClosed (D : Sec108Data hc t Y)
       ∀ a ∈ bar M Q Y, ∀ g : Mbar M Q, g⁻¹ * a * g ∈ (S : Subgroup (Mbar M Q)) →
         g⁻¹ * a * g ∈ bar M Q Y := by
   obtain ⟨S, hCN, hLB, hSN⟩ := D.exists_sylow_le_normalizer
-  refine ⟨S, (HS6.bar_mono D.root_le_LB).trans hLB, ?_⟩
+  refine ⟨S, (Smith23E1.B8.bar_mono_le D.root_le_LB).trans hLB, ?_⟩
   intro a ha g hxS
   set x : Mbar M Q := g⁻¹ * a * g with hx
   have hxH : x ∈ bar M Q (H0 M Z) := by
     have haH : a ∈ bar M Q (H0 M Z) :=
-      HS6.bar_mono ((smith_1_12 D.sit).1 : Y ≤ H0 M Z) ha
+      Smith23E1.B8.bar_mono_le ((smith_1_12 D.sit).1 : Y ≤ H0 M Z) ha
     have hconj := hc.normal_bar_H0.conj_mem a haH g⁻¹
     simpa [hx] using hconj
   have hxN : x ∈ Subgroup.normalizer (bar M Q Y : Set (Mbar M Q)) := hN (hSN hxS)

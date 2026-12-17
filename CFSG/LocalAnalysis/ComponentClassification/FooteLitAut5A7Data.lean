@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5A7
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLBalanceTools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5Transport
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -83,7 +86,7 @@ theorem center_le_a7 (X : Subgroup (MulAut A7))
       fun r hr => hRX ⟨r, hr, rfl⟩
   have hnorm : ∀ x ∈ X, ∀ r ∈ (R : Subgroup A7), x r ∈ (R : Subgroup A7) := fun x hx r hr => by
     have h1 : MulAut.conj (x r) ∈ X := by
-      rw [← mulAut_conj_conj5]
+      rw [← Fischer.mul_conj_mul_inv]
       exact mul_mem (mul_mem hx (hRX ⟨r, hr, rfl⟩)) (inv_mem hx)
     have h2 : x r ∈ X.comap (MulAut.conj : A7 →* MulAut A7) := h1
     rwa [hY] at h2

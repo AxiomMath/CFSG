@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4AE286Aut
 public import CFSG.ClassicalInvolution.Q3.TL4AE286Move
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,7 +72,7 @@ theorem comm_mem_oddCoreOf_of_sylow {L P : Subgroup G}
   have hk' : k ∈ oddCoreOf L ⊔ P := by
     rw [sup_comm]
     exact le_sup_oddCoreOf_of_isSylow2In h2 hP hk
-  obtain ⟨o, ho, p, hp, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hPN hk'
+  obtain ⟨o, ho, p, hp, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hPN hk'
   have hyO : y * o * y⁻¹ ∈ oddCoreOf L :=
     (Subgroup.mem_normalizer_iff.mp (mem_normalizer_oddCore_of_mem_normalizer hy) o).mp ho
   have e : ⁅y, o * p⁆ = (y * o * y⁻¹) * ⁅y, p⁆ * o⁻¹ := by
@@ -96,7 +100,7 @@ theorem exists_pow_three_conj {A : Type} [Group A] [Finite A] {H : Subgroup A} (
   have hβe : β ^ s ^ Nat.totient (3 ^ k) = β := by
     rw [pow_eq_pow_mod _ hβ, he1, ← pow_eq_pow_mod 1 hβ, pow_one]
   refine ⟨x₁ ^ s ^ Nat.totient (3 ^ k), ?_, fun g => ?_⟩
-  · apply isPGroup_zpowers_of_pow_three_pow (a := a)
+  · apply RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow (k := a)
     have hpos : 0 < Nat.totient (3 ^ k) := Nat.totient_pos.mpr (by positivity)
     obtain ⟨c, hc⟩ : s ∣ s ^ Nat.totient (3 ^ k) := dvd_pow_self s hpos.ne'
     rw [← pow_mul, hc, show s * c * 3 ^ a = (3 ^ a * s) * c by ring, ← hN, pow_mul,
@@ -125,7 +129,7 @@ theorem tightAE286NoneR_three (n : ℕ) : TightAE286NoneR 3 n := by
     ⟨J', hJ', rfl⟩
   obtain ⟨α, hα, b, hlab⟩ := I.label _ hPJ
   have hlab' := map_eq_memBar_not_of_mul_eq hL hm5 hm7 I hJ hJ' hu hw' he hlab
-  have hcl := conjInvariant_conjClass (tightCore R)
+  have hcl := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨a, ha⟩ := hy3 ⟨y, Subgroup.mem_zpowers y⟩
   have ha' : y ^ 3 ^ a = 1 := by simpa using congrArg Subtype.val ha
   have hβ1 : I.inducedAutOf hm5 (linkAct hL hyt) ^ 3 ^ a = 1 :=

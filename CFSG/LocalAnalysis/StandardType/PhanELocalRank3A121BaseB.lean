@@ -10,19 +10,6 @@ open CFSG.Monster.B.Geometry Module
 
 variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-private theorem plh_e_mem_W2 {c₀ y : Fin 4 → K}
-    (hc₀ : c₀ ∈ (Vtail : Submodule K (Fin 4 → K)))
-    (hy : y ∈ (Vtail : Submodule K (Fin 4 → K))) :
-    y 3 • c₀ - c₀ 3 • y ∈ (W2 : Submodule K (Fin 4 → K)) := by
-  rw [mem_W2_iff]
-  constructor
-  · have hc0 : c₀ 0 = 0 := by simpa [Vtail] using hc₀
-    have hy0 : y 0 = 0 := by simpa [Vtail] using hy
-    simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hc0, hy0]
-  · simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-
 omit [CharP K 2] in
 private theorem plh_card_special_le_one {y : Fin 4 → K} (hy3 : y 3 ≠ 0) :
     Nat.card {s : K // 1 + y 3 * s = 0} ≤ 1 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootSetsConn8
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +25,7 @@ theorem mem_normalizer_of_conj_mem_L (hC : ConnCex D) (h : Step6 D a b c x z P) 
   have hle : Subgroup.closure {y | y ∈ D ∧ y ∈ P} ≤ P.comap (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.closure_le]
     exact fun l hl => hg l hl.1 hl.2
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro p hp
   have hp' : p ∈ Subgroup.closure {y | y ∈ D ∧ y ∈ P} := by
     rw [← h.hPL]

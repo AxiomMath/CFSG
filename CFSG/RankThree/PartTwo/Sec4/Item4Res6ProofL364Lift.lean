@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Field
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Hyper
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,8 +31,8 @@ theorem card_le_three_mul_inf {E : Subgroup (MulAut Y64)}
       Subgroup.normalizer
         ((linearAutGroup 3 K64 : Subgroup _) : Set (MulAut Y64)) := by
     rintro _ ⟨σ, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
-    rw [linearAutGroup_three_eq_range] at hx ⊢
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+    rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hx ⊢
     obtain ⟨A, rfl⟩ := hx
     refine ⟨Matrix.GeneralLinearGroup.map (σ : K64 →+* K64) A, ?_⟩
     rw [fieldAut_mul_conjAut, mul_inv_cancel_right]
@@ -43,7 +44,7 @@ theorem card_le_three_mul_inf {E : Subgroup (MulAut Y64)}
         KFacts.linear_order_three_field_descent (by norm_num) b (hE.2 b hb) hbN
       refine ⟨conjAut 3 K64 H * conjAut 3 K64 (Matrix.GeneralLinearGroup.map (σ : K64 →+* K64) H⁻¹),
         ?_, fieldAut 3 K64 σ, ⟨σ, rfl⟩, ?_⟩
-      · rw [linearAutGroup_three_eq_range]
+      · rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
         exact ⟨_, map_mul _ _ _⟩
       · rw [hH, ← map_inv, mul_assoc, fieldAut_mul_conjAut, ← mul_assoc]
   exact card_le_three_mul_card_inf hE hcyc hCN hBNC
@@ -134,7 +135,7 @@ theorem exists_σ_fixed_lift {E : Subgroup (MulAut Y64)} (hEc : IsMulCommutative
     (hf : fieldAut 3 K64 σ4 ∈ E) {a : MulAut Y64} (ha : a ∈ E ⊓ linearAutGroup 3 K64) :
     ∃ A : GL (Fin 3) K64, mapσ A = A ∧ a = conjAut 3 K64 A := by
   have ha2 := ha.2
-  rw [linearAutGroup_three_eq_range] at ha2
+  rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at ha2
   obtain ⟨A₀, rfl⟩ := ha2
   have hcomm : fieldAut 3 K64 σ4 * conjAut 3 K64 A₀ = conjAut 3 K64 A₀ * fieldAut 3 K64 σ4 :=
     congrArg Subtype.val (hEc.is_comm.comm ⟨_, hf⟩ ⟨_, ha.1⟩)

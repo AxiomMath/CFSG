@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,53 +42,17 @@ theorem exists_zpow_mul_of_mem_sup {x g : X} {K : Subgroup X}
       (fun k hk => ⟨0, k, hk, by simp⟩)
   exact hle hg
 
-theorem inf_centralizer_conj {S : Subgroup X} {c : X} (hc : c ∈ S) (x : X) :
-    S ⊓ centralizer ({c * x * c⁻¹} : Set X) =
-      (S ⊓ centralizer ({x} : Set X)).map (MulAut.conj c).toMonoidHom := by
-  ext y
-  simp only [Subgroup.mem_inf, mem_centralizer_iff, Set.mem_singleton_iff, forall_eq,
-    Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨hyS, hy⟩
-    refine ⟨c⁻¹ * y * c, ⟨?_, ?_⟩, by group⟩
-    · simpa using S.mul_mem (S.mul_mem (S.inv_mem hc) hyS) hc
-    · have h : c * x * c⁻¹ * y = y * (c * x * c⁻¹) := hy
-      calc x * (c⁻¹ * y * c) = c⁻¹ * (c * x * c⁻¹ * y) * c := by group
-        _ = c⁻¹ * (y * (c * x * c⁻¹)) * c := by rw [h]
-        _ = c⁻¹ * y * c * x := by group
-  · rintro ⟨y', ⟨hy'S, hy'⟩, rfl⟩
-    refine ⟨S.mul_mem (S.mul_mem hc hy'S) (S.inv_mem hc), ?_⟩
-    have h : x * y' = y' * x := hy'
-    calc c * x * c⁻¹ * (c * y' * c⁻¹) = c * (x * y') * c⁻¹ := by group
-      _ = c * (y' * x) * c⁻¹ := by rw [h]
-      _ = c * y' * c⁻¹ * (c * x * c⁻¹) := by group
-
 end Elements
 
 section Bar
 
 variable {X : Type*} [Group X]
 
-theorem inf_eq_bot_of_isPGroup {P O : Subgroup X} (hP : IsPGroup 2 P) (hO : Odd (Nat.card O)) :
-    P ⊓ O = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hP ⟨g, hg.1⟩
-  have h1 : orderOf g = 2 ^ k := by simpa using hk
-  have h2 : orderOf g ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hg.2
-  have h3 : Nat.Coprime (orderOf g) (Nat.card O) := by
-    rw [h1]
-    exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hO)
-  have h4 : orderOf g = 1 := Nat.Coprime.eq_one_of_dvd h3 h2
-  exact orderOf_eq_one_iff.1 h4
-
 variable [Finite X] (O : Subgroup X) [O.Normal]
 
 theorem relIndex_sup_odd {P : Subgroup X} (hP : IsPGroup 2 P) (hO : Odd (Nat.card O)) :
     P.relIndex (P ⊔ O) = Nat.card O := by
-  have hPO : P ⊓ O = ⊥ := inf_eq_bot_of_isPGroup hP hO
+  have hPO : P ⊓ O = ⊥ := Quasithin.RonanF13.inf_eq_bot_of_odd hP hO
   have h1 : O.relIndex (O ⊔ P) = Nat.card P := by
     rw [Subgroup.relIndex_sup_left, ← Subgroup.inf_relIndex_right, inf_comm, hPO,
       Subgroup.relIndex_bot_left]
@@ -97,26 +65,6 @@ theorem relIndex_sup_odd {P : Subgroup X} (hP : IsPGroup 2 P) (hO : Odd (Nat.car
   have hpos : 0 < Nat.card P := Nat.card_pos
   rw [sup_comm P O]
   exact Nat.eq_of_mul_eq_mul_right hpos h3
-
-omit [Finite X] in
-theorem mem_normalizer_of_conj_le {P : Subgroup X} [Finite P] {n : X}
-    (h : ∀ p ∈ P, n * p * n⁻¹ ∈ P) : n ∈ normalizer (P : Set X) := by
-  have hle : P.map (MulAut.conj n).toMonoidHom ≤ P := by
-    rintro _ ⟨p, hp, rfl⟩
-    simpa [MulAut.conj_apply] using h p hp
-  have hcard : Nat.card P ≤ Nat.card (P.map (MulAut.conj n).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj n).injective]
-  have heq : P.map (MulAut.conj n).toMonoidHom = P := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h g hg, fun hg => ?_⟩
-  have : n * g * n⁻¹ ∈ P.map (MulAut.conj n).toMonoidHom := by rw [heq]; exact hg
-  obtain ⟨p, hp, hpg⟩ := this
-  have : p = g := by
-    have := hpg
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-    simpa using this
-  exact this ▸ hp
 
 theorem map_normalizer_mk_eq {P : Subgroup X} (hP : IsPGroup 2 P) (hO : Odd (Nat.card O)) :
     (normalizer (P : Set X)).map (QuotientGroup.mk' O) =
@@ -160,7 +108,7 @@ theorem map_normalizer_mk_eq {P : Subgroup X} (hP : IsPGroup 2 P) (hO : Odd (Nat
   obtain ⟨c, hcPt, hc⟩ :=
     CFSG.GH74.GLS.Bg.Thompson.exists_conj_into_sylow (p := 2) hKPt hKp hPPt hP hidx
   have hn' : c⁻¹ * a ∈ normalizer (P : Set X) := by
-    apply mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro p hp
     have := hc (a * p * a⁻¹) ⟨p, hp, by simp [MulAut.conj_apply]⟩
     have e : c⁻¹ * a * p * (c⁻¹ * a)⁻¹ = c⁻¹ * (a * p * a⁻¹) * c := by group

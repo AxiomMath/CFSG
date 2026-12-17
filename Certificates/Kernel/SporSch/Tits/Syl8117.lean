@@ -10,7 +10,6 @@ public import CFSG.Sporadic.Schreier.TitsStab
 public import CFSG.Sporadic.Schreier.TitsInv
 public import CFSG.Sporadic.Schreier.TitsEnum
 public import CFSG.Sporadic.Schreier.TitsCentral
-public import CFSG.Sporadic.Schreier.TitsCentralCheck
 public import CFSG.Sporadic.Schreier.TitsLocalCheck
 public import CFSG.Certificates.Kernel.LocalQTCovTPrim
 public import CFSG.Certificates.Kernel.BfsPinUnpack
@@ -34,6 +33,10 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Certificates.Kernel.Spor.DecLinesRead
+import Certificates.Kernel.Sporadic.Tits.Final2268
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
+import CFSG.Shared.Sporadic.Schreier.TitsInvCheck
 
 public section
 
@@ -53,22 +56,13 @@ open CertificateChecks.KernelSporSch.Heis3 CFSG.KC.PkPow
 theorem bnd {n w P : Nat} {σ : Equiv.Perm (Fin n)} (h : Rep n (unpack n w P) σ) :
     ∀ i < n, pg w (mask w) P i < n := fun i hi => by
   have := h.lt hi
-  rwa [CFSG.KS.Raw.Orb.unpack_get hi] at this
+  rwa [SporSch.unpack_getT hi] at this
 
 theorem repP {n w P Q : Nat} (hn : n < 2 ^ 32) {σ τ : Equiv.Perm (Fin n)}
     (hP : Rep n (unpack n w P) σ) (hQ : Rep n (unpack n w Q) τ) :
     Rep n (unpack n w (pcomp n w (mask w) P Q)) (σ * τ) := by
   rw [← CFSG.KC.LQT.Cov.T.compA_unpack hn (bnd hQ)]
   exact rep_compA hP hQ
-
-theorem band {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 theorem eqP {n w P Q : Nat} {σ τ : Equiv.Perm (Fin n)} (hP : Rep n (unpack n w P) σ)
     (hQ : Rep n (unpack n w Q) τ) (h : Nat.beq P Q = true) : σ = τ := by
@@ -96,27 +90,17 @@ theorem neP {P Q P' Q' : Nat} {σ τ σ' τ' : Equiv.Perm (Fin 1755)}
   exact absurd h (by decide)
 
 theorem id_rep : Rep 1755 (unpack 1755 11 (pidn 1755 11)) 1 := by
-  rw [CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num)]
+  rw [SporSch.unpack_pidn₀ (by norm_num) (by norm_num)]
   exact rep_idA
-
-theorem wordK_eq {wd : List Int} (hl : lettersK 13 wd = true) :
-    wordEqK 1755 11 (mask 11) (pidn 1755 11) TitsD.S TitsD.SI 13 wd (wK wd) = true := by
-  have e : Nat.beq (wordK 1755 11 (mask 11) (pidn 1755 11) TitsD.S TitsD.SI wd) (wK wd) = true :=
-    Nat.beq_refl _
-  unfold wordEqK
-  rw [hl, e]; rfl
 
 theorem repD {wd : List Int} (hl : lettersK 13 wd = true) :
     Rep 1755 (unpack 1755 11 (wK wd)) (wordIn 13 titsT wd) := by
   rw [← wa_eq (wordK_eq hl)]
   exact rep_wordArr_titsT (lettersK_sound hl)
 
-theorem wordIn_nil {G : Type*} [Group G] (k : ℕ) (gs : ℕ → G) : wordIn k gs [] = 1 := by
-  simp [wordIn, toLetters]
-
 theorem wordIn_powWord {G : Type*} [Group G] (k : ℕ) (gs : ℕ → G) (w : List ℤ) :
     ∀ n, wordIn k gs (powWord w n) = wordIn k gs w ^ n
-  | 0 => by rw [pow_zero, ← wordIn_nil k gs]; rfl
+  | 0 => by rw [pow_zero, ← CFSG.QuasithinUnique.Setup.X6.TitsLat.wordIn_nil k gs]; rfl
   | n + 1 => by
     rw [pow_succ', ← wordIn_powWord k gs w n, ← wordIn_append]
     rfl
@@ -143,7 +127,7 @@ theorem wordIn_neg {G : Type*} [Group G] (k : ℕ) (gs : ℕ → G) (l : ℤ) :
 
 theorem wordIn_invW {G : Type*} [Group G] (k : ℕ) (gs : ℕ → G) :
     ∀ w : List ℤ, wordIn k gs (invW w) = (wordIn k gs w)⁻¹
-  | [] => by rw [wordIn_nil]; exact (inv_one).symm
+  | [] => by rw [CFSG.QuasithinUnique.Setup.X6.TitsLat.wordIn_nil]; exact (inv_one).symm
   | l :: w => by
     have e : invW (l :: w) = invW w ++ [-l] := by simp [invW]
     have e' : l :: w = [l] ++ w := rfl
@@ -175,7 +159,7 @@ theorem rel3_facts :
   have rY := repD lY
   have rZ := repD lZ
   have hn : (1755 : Nat) < 2 ^ 32 := by norm_num
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨eqP (repP hn rX (repP hn rX rX)) id_rep h1, eqP (repP hn rY (repP hn rY rY)) id_rep h2,
     eqP (repP hn rZ (repP hn rZ rZ)) id_rep h3, eqP (repP hn rX rY) (repP hn rY rX) h4,
@@ -328,7 +312,7 @@ theorem card_fix_nfix {P : Nat} {σ : Equiv.Perm (Fin 2925)} (h : Rep 2925 (unpa
     congr 1
     funext x
     rw [Function.comp_apply, Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff,
-      ← CFSG.KS.Raw.Orb.unpack_get x.2, h x, Fin.ext_iff]
+      ← SporSch.unpack_getT x.2, h x, Fin.ext_iff]
   rw [hl, Fintype.card_subtype, List.countP_eq_length_filter,
     ← List.toFinset_card_of_nodup ((List.nodup_finRange 2925).filter _), List.toFinset_filter,
     List.toFinset_finRange]
@@ -338,7 +322,7 @@ theorem LC_of {P : Nat} {σ : Equiv.Perm (Fin 2925)} (h : Rep 2925 (unpack 2925 
     (hp : p513 (nfix 2925 12 P) = true) : LC σ := by
   rw [LC, card_fix_nfix h]
   unfold p513 at hp
-  obtain ⟨h5, h13⟩ := band hp
+  obtain ⟨h5, h13⟩ := Pf.band_t hp
   refine ⟨fun hd => ?_, fun hd => ?_⟩
   · have e : Nat.beq (Nat.mod (nfix 2925 12 P) 5) 0 = true := by
       rw [Nat.beq_eq]
@@ -375,7 +359,7 @@ theorem LC_base :
   have h := lines
   rw [strictB_eq, strictB_eq, strictB_eq] at h
   unfold lines3 at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have rX := repS lX
   have rY := repS lY
@@ -516,7 +500,7 @@ theorem b1_sift : siftA 1755 (rawLevels 1755 titsNArrs (baseArr 1755 titsNBase))
 theorem agrSyl : Agrees TitsN.LR TitsN.TR (invTB TitsN.BP TitsT TitsB1) invTest :=
   fun t0 t1 t2 t3 t4 h => by
     rw [invTB_eq bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8) (by norm_num) TitsN.hs
-      TitsInv.ndN h TitsInv.cT TitsInv.sTN cB b1_sift, invTest, TitsInv.t_eq, b1_eq]
+      TitsCentral.ndNc h TitsInv.cT TitsInv.sTN cB b1_sift, invTest, TitsInv.t_eq, b1_eq]
 
 theorem all5_inv : all5 1755 titsNLevels invTest = true :=
   all5K_soundA bindsN permN TitsN.hl agrSyl TitsSylE.all
@@ -531,9 +515,9 @@ theorem inv_of_mem_titsN
   have hnQ : n ∈ titsQN.originalSubgroup := by rw [titsQN_facts.2.2.1]; exact hn
   have h5 : titsQN.baseCount = 5 := by
     change (finList 1755 titsNBase).length = 5
-    simp [finList, titsCentral_check.2.2.1]
+    simp [finList, TitsCentral.facts.2.2.1]
   obtain ⟨a, ha, hp⟩ := all5_spec titsN_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.2.1 h5 all5_inv hnQ
+    Tits2268.chains.2.2.1 h5 all5_inv hnQ
   rw [invTest, (commA_iff ha titsTInv_rep).2 ht, (commA_iff ha rB).2 hb,
     (eqA_iff (rep_compA ha ha) rep_idA).2 h2] at hp
   simp only [Bool.and_self, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hp

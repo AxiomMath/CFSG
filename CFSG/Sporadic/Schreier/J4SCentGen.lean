@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.ExtraspecialCyclotomicModule
 public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -34,13 +36,7 @@ theorem eq_one_of_mul_self_eq_one_of_isField {K : Type*} [Semiring K] [Algebra (
     _ = (u + 1) + 1 := by rw [add_assoc]
     _ = 1 := by rw [hu1, zero_add]
 
-theorem orderOf_two_zmod_eleven : orderOf (2 : ZMod 11) = 11 - 1 :=
-  (orderOf_eq_iff (by norm_num)).2 ⟨by decide, by decide⟩
-
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_zmod_two (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem finrank_range_le_one {U W : Submodule (ZMod 2) V} [FiniteDimensional (ZMod 2) V]
     (hUW : IsCompl U W) (hU : finrank (ZMod 2) U = 2) {N : V →ₗ[ZMod 2] V}
@@ -157,31 +153,31 @@ theorem odd_card_pointwiseFixingAut_of_realization {G : Type*} [Group G] [Finite
   set N : V →ₗ[ZMod 2] V := (a : V →ₗ[ZMod 2] V) - LinearMap.id with hN
   have hNW : ∀ w ∈ centralImage ρ z, N w = 0 := by
     intro w hw
-    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, haW w hw, LinearMap.id_apply, sub_self]
+    rw [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, haW w hw, LinearMap.id_apply, sub_self]
   have hNU : LinearMap.range N ≤ centralFixed ρ z := by
     rintro _ ⟨v, rfl⟩
     have hv : v ∈ centralFixed ρ z ⊔ centralImage ρ z := by
       rw [hcompl.sup_eq_top]
       exact Submodule.mem_top
     obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.1 hv
-    rw [map_add, hNW w hw, add_zero, hN, LinearMap.sub_apply, LinearEquiv.coe_coe,
+    rw [map_add, hNW w hw, add_zero, hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.id_apply]
     exact (centralFixed ρ z).sub_mem (haU u hu) hu
   have hNN : ∀ v, N (N v) = 0 := by
     intro v
     have e1 : a (a v) = v := by rw [← mul_apply_eq_comp, ha2]; rfl
     rw [hN, LinearMap.sub_apply, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.id_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [map_sub, e1]
     have key : v - a v - (a v - v) = (v + v) - (a v + a v) := by abel
-    rw [key, add_self_zmod_two, add_self_zmod_two, sub_zero]
+    rw [key, f2_add_self, f2_add_self, sub_zero]
   have hN0 : N ≠ 0 := by
     intro h
     apply ha1
     apply LinearEquiv.ext
     intro v
     have h1 := congrArg (fun f : V →ₗ[ZMod 2] V => f v) h
-    simp only [hN, LinearMap.sub_apply, LinearMap.zero_apply, sub_eq_zero, LinearEquiv.coe_coe,
+    simp only [hN, LinearMap.sub_apply, LinearMap.zero_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap,
       LinearMap.id_apply] at h1
     rw [h1]
     rfl

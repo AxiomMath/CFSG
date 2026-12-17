@@ -108,7 +108,7 @@ private theorem uc22s2342_normalizer_wClos0_le (D : Data G) (Ch : Choice2011 G)
   have hloc : IsTwoLocal (Subgroup.normalizer (W0 : Set G)) :=
     ⟨W0, hW0_ne, hW0_p, rfl⟩
   obtain ⟨K, hKmax, hKle⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22u_exists_isMaxTwoLocal hloc
+    WeakClosure81.exists_isMaxTwoLocalSubgroup_le hloc
   have hKmem : K ∈ calMOf (c.L ⊔ D.T) := ⟨hKmax, hLT_norm_W0.trans hKle⟩
   rw [c.hN] at hKmem
   have hK : K = c.N := Set.mem_singleton_iff.mp hKmem

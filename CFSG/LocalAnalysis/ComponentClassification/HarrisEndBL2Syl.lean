@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Qc
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Norm4
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.Generic.Front.Final
 public import CFSG.GH74.Generic.FrontEnd
@@ -40,15 +39,12 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public noncomputable section
 
@@ -63,14 +59,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S
 local notation "β₀" => w ^ (orderOf w / 2) * t ^ i * z ^ j
 local notation "T₀" => (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X)
 local notation "X₈" => (closure {t, w ^ (orderOf w / 2), z} : Subgroup X)
-
-theorem EndB.comm_of_sq {G : Type*} [Group G] {H : Subgroup G} (h : ∀ a ∈ H, a * a = 1)
-    {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a := by
-  have h1 := h _ (mul_mem ha hb)
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = b * a := by rw [mul_inv_rev, hai, hbi]
 
 namespace Setting46e
 

@@ -252,9 +252,9 @@ theorem mem_omegaStarNbr_of_normalizes {r : ℕ} (hΩ : HypOmegaGen Ω) (h2 : �
     omega
   · exact ⟨hJ, hJK, V, hVU, hVJ, hVN⟩
   ·
-    have hVJ' : V = J := ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ hVR hVJ).eq_of_le
+    have hVJ' : V = J := ((Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hVR hVJ).eq_of_le
       (h2 J hJ) le_rfl hVJ).symm
-    rw [hVJ', TL4.oddCoreOf_eq_bot_of_isPGroup (h2 K hK)] at hVK
+    rw [hVJ', TL4.E3S3O.oddCoreOf_eq_bot_of_two (h2 K hK)] at hVK
     have hc : Commutes J K := fun x hx y hy => by
       have hc := hVK (Subgroup.commutator_mem_commutator hx hy)
       rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc

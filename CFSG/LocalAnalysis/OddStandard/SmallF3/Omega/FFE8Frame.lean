@@ -28,7 +28,7 @@ theorem ffE8_frame_sim (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V 
     ∃ (ε : ZMod 3) (_ : ε = 1 ∨ ε = -1) (fr : PFrame Q FFE8Idx (ffE8Norm ε)),
       Ē = (ffE8Group fr).map (ffSim Q) ∧
         z = ffSim Q (fr.signChange (ffE8Hat Finset.univ)) := by
-  obtain ⟨E, t, ν', hV, hĒ, hz, -⟩ := ffE8_bridge hQ hdim hsgn h
+  obtain ⟨E, t, ν', hV, hĒ, hz, -⟩ := ffOutFFE8Bridge_main hQ hdim hsgn h
   obtain ⟨ε, hε, fr, hE, ht⟩ := ffE8_frame hQ hdim hsgn hV
   exact ⟨ε, hε, fr, by rw [hĒ, hE], by rw [hz, ht]⟩
 

@@ -30,8 +30,8 @@ theorem setOf_conj_eq_self_eq_normalizer (D : Set G) :
   simp only [Set.mem_ofPred_eq, SetLike.mem_coe]
   rw [← Subgroup.inv_mem_iff (H := Subgroup.normalizer D),
     Subgroup.mem_normalizer_iff_conj_image_eq]
-  exact ⟨fun hg => Eq.trans (Set.image_congr' fun x => by simp) hg,
-    fun hg => Eq.trans (Set.image_congr' fun x => by simp) hg⟩
+  exact ⟨fun hg => Eq.trans (Set.image_congr' rfl fun x => by simp) hg,
+    fun hg => Eq.trans (Set.image_congr' rfl fun x => by simp) hg⟩
 
 structure IsCyclicTIPair (W W1 W2 : Subgroup G) : Prop where
   left_ne_bot : W1 ≠ ⊥
@@ -133,7 +133,7 @@ theorem isTIWithNormalizer : IsTIWithNormalizer (cyclicTIDiff W W1 W2) W where
     refine Set.disjoint_iff_inter_eq_empty.2 (Eq.trans ?_ (h.inter_eq_empty _ hg'))
     rw [Set.inter_comm]
     congr 1
-    exact Set.image_congr' fun x => by simp [MulAut.conj]
+    exact Set.image_congr' rfl fun x => by simp [MulAut.conj]
 
 theorem even_natCard_sub_one_left : Even (Nat.card W1 - 1) :=
   Nat.Odd.sub_odd h.odd_natCard_left odd_one

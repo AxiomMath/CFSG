@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Ivk8NormPGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -107,10 +108,6 @@ theorem res_injOn {K : Subgroup (Equiv.Perm (Fin N))} (hK : K ≤ resStab o)
     exact ⟨⟨x, hx⟩, rfl⟩
   · have : φ.rangeRestrict ⟨x, hx⟩ = φ.rangeRestrict ⟨y, hy⟩ := Subtype.ext hxy
     exact congrArg Subtype.val (hinj this)
-
-theorem mem_zpowers_sub {G : Type*} [Group G] {S : Subgroup G} (y u : S) :
-    u ∈ zpowers y ↔ (u : G) ∈ zpowers (y : G) := by
-  simp only [mem_zpowers_iff, Subtype.ext_iff, coe_zpow]
 
 theorem hN_of_res (hk : k < 16777216) (hw : k + 1 < 2 ^ wd k) {p : ℕ} (hp : p.Prime) {K H : Subgroup (Equiv.Perm (Fin N))}
     (hK : K ≤ resStab o)

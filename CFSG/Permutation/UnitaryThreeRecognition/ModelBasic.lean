@@ -179,7 +179,7 @@ theorem coe_root (z : Coord J) :
   rfl
 
 theorem root_injective : Function.Injective (root J hJ) :=
-  CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  BenderSuzuki.Converse.hUPSU_injective J hJ
 
 @[expose] def rootGroup : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J) :=
   (root J hJ).range
@@ -330,17 +330,11 @@ theorem weyl_smul_pzero : weyl J hJ • pzero J hJ = pinf J hJ := by
   fin_cases i <;> simp [hermitianWeylGL, hermitianWeylMatrix, Matrix.mulVec, dotProduct,
     Fin.sum_univ_three]
 
-omit hJ in
-theorem hermitianWeylGL_mul_self : (hermitianWeylGL : GL (Fin 3) K) * hermitianWeylGL = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hermitianWeylGL, hermitianWeylMatrix, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem weyl_mul_weyl : weyl J hJ * weyl J hJ = 1 := by
   apply Subtype.ext
   change Matrix.ProjGenLinGroup.mk (hermitianWeylGL (K := K)) *
       Matrix.ProjGenLinGroup.mk hermitianWeylGL = 1
-  rw [← map_mul, hermitianWeylGL_mul_self, map_one]
+  rw [← map_mul, ComponentClassification.AschbacherToolkit.Bender.UnitaryAut.weylGL_mul_self, map_one]
 
 theorem weyl_sq : weyl J hJ ^ 2 = 1 := by
   rw [pow_two, weyl_mul_weyl]
@@ -598,3 +592,33 @@ theorem weyl_mul_root_mul_weyl (z : Coord J) (hz : z ≠ 1) :
 end Standard
 
 end CFSG.UnitaryThreeRecognition.Model
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+open CFSG.UnitaryThreeRecognition.Model
+variable {E : Type} [Field E] (J : HermitianForm 3 E)
+
+public theorem coord_comm_of_fst_zero (z w : Coord J) (hz : z.1.1 = 0) : z * w = w * z := by
+  apply Subtype.ext
+  rw [coord_mul_val, coord_mul_val]
+  ext <;> simp [hz, add_comm]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+open CFSG.UnitaryThreeRecognition.Model
+variable {E : Type} [Field E] (J : HermitianForm 3 E) (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
+
+public theorem root_mem_center_of_fst_zero (z : Coord J) (hz : z.1.1 = 0) :
+    root J hJ z ∈ rootGroup J hJ ⊓
+      Subgroup.centralizer (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J)) := by
+  refine ⟨root_mem_rootGroup J hJ z, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
+  obtain ⟨w, rfl⟩ := (mem_rootGroup J hJ).1 hg
+  rw [← map_mul, ← map_mul, coord_comm_of_fst_zero J z w hz]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

@@ -13,6 +13,11 @@ namespace CFSG.KC.BM.LoadChain
 
 open CFSG.KC.BM
 
+theorem mulW_cons' (B : List Nat) (Ws : List (List Nat)) (A : Nat) :
+    mulW (B :: Ws) A = mulW Ws (mulS B A) := by
+  change forceB (mulS B A) (mulW Ws) = _
+  rw [BenesW.forceB_eq]
+
 theorem mulW4_chain {B : List Nat} {Ws Ds : List (List Nat)}
     {A0 A1 A2 A3 M0 M1 M2 M3 C0 C1 C2 C3 : Nat}
     (h1 : mulW4 [B] A0 A1 A2 A3 (rhs4 [] M0 M1 M2 M3) = true)
@@ -24,9 +29,9 @@ theorem mulW4_chain {B : List Nat} {Ws Ds : List (List Nat)}
     intro A M h
     have e : mulS B A = M := by
       have h' := Nat.eq_of_beq_eq_true h
-      rw [F4.mulW_cons] at h'
+      rw [mulW_cons'] at h'
       exact h'
-    rw [F4.mulW_cons, e]
+    rw [mulW_cons', e]
   rw [F4.mulW4_eq, F4.rhs4_eq] at h2
   rw [F4.mulW4_eq, F4.rhs4_eq, g e0, g e1, g e2, g e3]
   exact h2
@@ -43,9 +48,9 @@ theorem mulW_chain {B : List Nat} {Ws : List (List Nat)} {x y z : Nat}
     (h1 : Nat.beq (mulW [B] x) y = true) (h2 : Nat.beq (mulW Ws y) z = true) :
     Nat.beq (mulW (B :: Ws) x) z = true := by
   have e : mulW [B] x = y := Nat.eq_of_beq_eq_true h1
-  rw [F4.mulW_cons] at e
+  rw [mulW_cons'] at e
   change mulS B x = y at e
-  rw [F4.mulW_cons, e]
+  rw [mulW_cons', e]
   exact h2
 
 theorem beq_join {x y v : Nat} (h1 : Nat.beq x v = true) (h2 : Nat.beq y v = true) :

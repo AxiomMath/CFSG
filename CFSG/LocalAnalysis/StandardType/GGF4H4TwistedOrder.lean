@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthKSLOrder
 import all CFSG.LocalAnalysis.StandardType.GGF4H4TwistedAux1
 import CFSG.LocalAnalysis.StandardType.GGTwE6KGLNoJ1Ppd
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDetOrders
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,24 +14,16 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
   CFSG.SeitzReduction.F4Pilot
 
-private theorem ggF4TWO_one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h1 := Finite.one_lt_card (α := K)
-    rw [h, pow_zero] at h1
-    exact absurd h1 (lt_irrefl 1)
-  · exact hn
-
 private theorem ggF4TWO_one_le_C {X : Type} [Group X] {f₁ : ℕ}
     (h : GGHasLabel (⟨.C, 3, f₁⟩ : LargeEvenLabel) X) : 1 ≤ f₁ := by
   obtain ⟨K, _, _, hK, -⟩ := h
-  exact ggF4TWO_one_le_of_card hK
+  exact one_le_of_card_field hK
 
 private theorem ggF4TWO_one_le_twD4 {X : Type} [Group X] {f₁ : ℕ}
     (h : GGHasLabel (⟨.twD, 4, f₁⟩ : LargeEvenLabel) X) : 1 ≤ f₁ := by
   have h' : LargeEvenRecipeOmegaMinus 3 (2 ^ f₁) fun R' _ _ _ => Nonempty (X ≃* R') := h
   obtain ⟨K, _, _, hK, -⟩ := h'
-  exact ggF4TWO_one_le_of_card hK
+  exact one_le_of_card_field hK
 
 section Cert
 

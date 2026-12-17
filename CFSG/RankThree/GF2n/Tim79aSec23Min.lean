@@ -32,7 +32,7 @@ theorem sup_eq_or_commutator_le {N : Subgroup G} (hWN : wOf V H ≤ N) (hNX : N 
     refine Tim78.le_inSubgroup_pCore (hWN.trans le_sup_left) ?_ ?_
     · intro x hx
       exact H_le_normalizer_wOf V H (hKH hx)
-    · exact CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian
+    · exact Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian
   have hO : inSubgroup (pCore 2) (N ⊔ P) ≠ ⊥ := by
     intro hbot
     have hW : wOf V H = ⊥ := le_bot_iff.mp (hbot ▸ hWK)
@@ -56,7 +56,7 @@ theorem sup_eq_or_commutator_le {N : Subgroup G} (hWN : wOf V H ≤ N) (hNX : N 
   have hT : inSubgroup (pCore 2) (N ⊔ P) ⊓ N ≤ inSubgroup (pCore 2) N := by
     refine Tim78.le_inSubgroup_pCore inf_le_right ?_ ?_
     · intro x hx
-      exact mem_normalizer_inf (hKn (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer hx)
+      exact ABGLocalTools.mem_normalizer_inf (hKn (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer hx)
     · exact hK2.to_le inf_le_left
   have hNX' : (N.subgroupOf (xOf V H)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNX).2 fun x hx => hNn (hXH hx)

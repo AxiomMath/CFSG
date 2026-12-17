@@ -6,6 +6,8 @@ public import Mathlib.FieldTheory.Finiteness
 
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderFlip
 import CFSG.Holt.H78.Lemma16Basic
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +55,7 @@ theorem mul_self_eq_one_of_apply_eq (h2 : (2 : K) = 0) {M : Type u} [AddCommGrou
     have := finrank_span_singleton (K := K) hm
     rw [htop, finrank_top, hM] at this
     exact absurd this (by norm_num)
-  obtain ⟨m', -, hm'⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨m', -, hm'⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hli : LinearIndependent K ![m, m'] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
@@ -90,11 +92,6 @@ theorem mul_self_eq_one_of_apply_eq (h2 : (2 : K) = 0) {M : Type u} [AddCommGrou
     have : bs 1 = m' := by simp [bs]
     rw [this, hc, map_add, map_smul, hfm, hc, ← add_assoc, ← add_smul,
       show c + c = 0 by rw [← two_mul, h2, zero_mul], zero_smul, zero_add]
-
-theorem eq_one_of_pow_eight_eq_one {P : Type*} [Group P] {p : P} (hodd : Odd (orderOf p))
-    (h8 : p ^ 8 = 1) : p = 1 := by
-  have hd : orderOf p ∣ 2 ^ 3 := orderOf_dvd_of_pow_eq_one h8
-  exact orderOf_eq_one_iff.mp ((hodd.coprime_two_right.pow_right 3).eq_one_of_dvd hd)
 
 theorem card_dvd_of_flag [Finite K] [FiniteDimensional K V] {P : Type*} [Group P] [Finite P]
     (h2 : (2 : K) = 0) (ρ : P →* Module.End K V) (hinj : Function.Injective ρ)
@@ -173,10 +170,10 @@ theorem card_dvd_of_flag [Finite K] [FiniteDimensional K V] {P : Type*} [Group P
         Submodule.Quotient.eq] at h
       exact h
     have h4 := pow_four_eq_one_of_flag h2 (ρ (p ^ 2)) (hA (p ^ 2)) hBA (hB (p ^ 2))
-    refine eq_one_of_pow_eight_eq_one (hodd.of_dvd_nat (orderOf_dvd_natCard p)) ?_
+    refine eq_one_of_pow_eight (hodd.of_dvd_nat (orderOf_dvd_natCard p)) ?_
     exact hinj (by rw [map_one, show p ^ 8 = (p ^ 2) ^ 4 by rw [← pow_mul], map_pow, h4])
   have : Finite (B ⧸ A') := Module.finite_of_finite K
-  have hdvd := CFSG.Holt.H78.L16.natCard_dvd_natCard_of_free hfree
+  have hdvd := free_action_card_dvd hfree
   have hcard : Nat.card {m : B ⧸ A' // m ≠ 0} = Nat.card K ^ 2 - 1 := by
     have := Fintype.ofFinite (B ⧸ A')
     rw [← hM, ← Module.natCard_eq_pow_finrank, Nat.card_eq_fintype_card,

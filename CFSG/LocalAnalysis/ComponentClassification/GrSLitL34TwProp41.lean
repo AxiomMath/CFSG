@@ -81,7 +81,7 @@ theorem prop41
   let m' : ↥(normalizer (W : Set G)) := ⟨a', ha'M⟩
   have hm'2 : m' * m' = 1 := Subtype.ext ha'2
   have hm'T : (m' : G) ∈ T := ha'T
-  have hm'X : ρ m' ∈ imgT T (normalizer (W : Set G)) ρ := mem_imgT_iff.mpr ⟨m', hm'T, rfl⟩
+  have hm'X : ρ m' ∈ imgT T (normalizer (W : Set G)) ρ := mem_imgT_iff_uu.mpr ⟨m', hm'T, rfl⟩
   have hρm'1 : ρ m' ≠ 1 := by
     intro h1
     have h2 : (m' : G) ∈ oddIn (normalizer (W : Set G)) := (hker m').mp h1
@@ -98,13 +98,13 @@ theorem prop41
         (fun z : ↥P0 => (⟨ρ ⟨z.1, hTM (mem_inf.mp z.2).1⟩, ?_⟩ :
           ↥(imgT T (normalizer (W : Set G)) ρ ⊓ centralizer ({ρ m'} : Set WrE)))) ?_)
       · obtain ⟨hzT, hzC⟩ := mem_inf.mp z.2
-        refine mem_inf.mpr ⟨mem_imgT_iff.mpr ⟨_, hzT, rfl⟩, ?_⟩
+        refine mem_inf.mpr ⟨mem_imgT_iff_uu.mpr ⟨_, hzT, rfl⟩, ?_⟩
         have hcomm : Commute (⟨z.1, hTM hzT⟩ : ↥(normalizer (W : Set G))) m' :=
           Subtype.ext (mem_centralizer_singleton_iff.mp hzC).eq
         exact mem_centralizer_singleton_iff.mpr (hcomm.map ρ)
       · rintro ⟨z, hz⟩
         obtain ⟨hzX, hzC⟩ := mem_inf.mp hz
-        obtain ⟨m₂, hm₂T, rfl⟩ := mem_imgT_iff.mp hzX
+        obtain ⟨m₂, hm₂T, rfl⟩ := mem_imgT_iff_uu.mp hzX
         have hcomm : ρ (m₂ * m') = ρ (m' * m₂) := by
           rw [map_mul, map_mul]
           exact (mem_centralizer_singleton_iff.mp hzC)

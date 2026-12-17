@@ -51,13 +51,13 @@ open CFSG.KC.Enum CFSG.KC.Fi23S CFSG.KS.Raw.Orb CFSG.Sporadic.Fi23.Native CFSG.S
 theorem cyK_zero (h : Nat → Nat) (q l x : Nat) :
     cyK h q 0 l x = if x = q then l else 0 := by
   change Bool.rec (motive := fun _ => Nat) 0 l (Nat.beq x q) = _
-  rw [nIf_eq]
+  rw [CFSG.KC.SlpM.chk_nIf]
   simp only [Nat.beq_eq]
 
 theorem cyK_succ (h : Nat → Nat) (q f l x : Nat) :
     cyK h q (f + 1) l x = if x = q then l else cyK h q f (l + 1) (h x) := by
   change Bool.rec (motive := fun _ => Nat) (cyK h q f (Nat.succ l) (h x)) l (Nat.beq x q) = _
-  rw [nIf_eq]
+  rw [CFSG.KC.SlpM.chk_nIf]
   simp only [Nat.beq_eq, Nat.succ_eq_add_one]
 
 abbrev cBody (h : Nat → Nat) (q : Nat) (l : Nat) (s : Option Nat × Nat) :

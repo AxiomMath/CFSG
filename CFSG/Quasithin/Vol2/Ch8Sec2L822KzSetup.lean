@@ -9,6 +9,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem relIndex_oTwoUpper_eq_nine_kz {H : Subgroup G} (φ : ↥H →* S3Wr)
     (hs : Function.Surjective φ) (hk : φ.ker = (pCoreOf 2 H).subgroupOf H) :
     (pCoreOf 2 (oTwoUpper H)).relIndex (oTwoUpper H) = 9 := by
   have hXH : oTwoUpper H ≤ H := oTwoUpper_le H
-  have hpX : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := pCoreOf_oTwoUpper_eq H
+  have hpX : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := ASVolI.burnsideC56_pCoreOf_oTwoUpper H
   have hrange := range_comp_oTwoUpper φ hs
   set ψ : ↥(oTwoUpper H) →* S3Wr := φ.comp (Subgroup.inclusion hXH) with hψ
   have hker' : ψ.ker = (pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H) := by
@@ -168,18 +169,18 @@ theorem exists_z_prop134_kz (h134 : EmptyFaithfulMultiple.Prop134E9He)
       hpC)
   have hTsyl : IsSylowTwoOf T Gz := isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTz
   have hXH : twoResidual H ≤ H := by
-    rw [F6.twoResidual_eq_oTwoUpper H]
+    rw [twoResidual_eq_oTwoUpper_bridge H]
     exact oTwoUpper_le H
   have hXGz : twoResidual H ≤ Gz := hXH.trans hHz
   have hX : IsXi T (twoResidual H) :=
     isXi_of_quot_S3Wr (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1) hH.1.2 φ hφs hφk
   have hrelT : (pCoreOf 2 (twoResidual H)).relIndex (twoResidual H) = 9 := by
-    rw [F6.twoResidual_eq_oTwoUpper H]
+    rw [twoResidual_eq_oTwoUpper_bridge H]
     exact relIndex_oTwoUpper_eq_nine_kz φ hφs hφk
   obtain ⟨P, hPX, hP3, hPcard⟩ :
       ∃ P : Subgroup G, P ≤ twoResidual H ∧ IsPGroup 3 P ∧ Nat.card P = 9 := by
-    rw [F6.twoResidual_eq_oTwoUpper H]
-    exact exists_sylow3_oTwoUpper_kz (by rw [← F6.twoResidual_eq_oTwoUpper H]; exact hrelT)
+    rw [twoResidual_eq_oTwoUpper_bridge H]
+    exact exists_sylow3_oTwoUpper_kz (by rw [← twoResidual_eq_oTwoUpper_bridge H]; exact hrelT)
   have hcon : Kz134Concl_kz Gz T (twoResidual H) P :=
     h134 G Gz T (twoResidual H) P hSQ hpC hTsyl hXGz hX hrelT hPX hP3 hPcard
   exact ⟨z, hz1, hzV, hzΩ, hHz, hTz, P, hPX, hP3, hPcard, hcon⟩

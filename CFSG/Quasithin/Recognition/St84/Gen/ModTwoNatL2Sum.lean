@@ -84,7 +84,7 @@ private theorem card_le_card_mul_card_fixUpper [Finite F] [CharP F 2] [Module (Z
   classical
   let : Fintype F := Fintype.ofFinite F
   have h2 : 2 ∣ Fintype.card F :=
-    (CharP.cast_eq_zero_iff F 2 _).mp (FiniteField.cast_card_eq_zero F)
+    (CharP.cast_eq_zero_iff F 2 _).mp (Nat.cast_card_eq_zero F)
   have hpos : 0 < Fintype.card F := Fintype.card_pos
   have hodd : ((Fintype.card Fˣ : ℕ) : ZMod 2) = 1 := by
     rw [Fintype.card_units, ← ZMod.natCast_mod (Fintype.card F - 1) 2,

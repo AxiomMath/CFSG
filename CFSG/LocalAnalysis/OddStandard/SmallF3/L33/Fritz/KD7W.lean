@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD7Two
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -25,10 +27,10 @@ theorem Bzt_comm (S : KDBase A C) {g : X} (hg : g ∈ A.T) {b : X} (hb : b ∈ B
   exact (mem_centralizer_singleton_iff.mp (hle hb)).symm
 
 theorem Bzt_le_T (S : KDBase A C) : Bzt S ≤ A.T :=
-  sup_le (zpowers_le.mpr (z_mem_T S)) (zpowers_le.mpr A.t_mem_T)
+  sup_le (zpowers_le.mpr (KD46.z_mem_T S)) (zpowers_le.mpr A.t_mem_T)
 
 theorem elemAbelianTwo_Bzt (S : KDBase A C) : ElemAbelianTwo (Bzt S) :=
-  Sec7.elemAbelianTwo_sup (elemAbelianTwo_z S) (SD.t_sq (A := A)) fun _ ha =>
+  ComponentClassification.HSDihedral.elem_sup_zpowers (elemAbelianTwo_z S) (SD.t_sq (A := A)) fun _ ha =>
     comm_zpowers_z S A.t_mem_T ha
 
 namespace Setup
@@ -36,8 +38,8 @@ namespace Setup
 variable {S : KDBase A C} (P : Setup S)
 
 theorem u_form : ∃ b ∈ Bzt S, P.D.u = b * (P.F.xF * P.F.yF) := by
-  have hz : S.z ∈ Bzt S := mem_sup_left (mem_zpowers _)
-  have ht : t ∈ Bzt S := mem_sup_right (mem_zpowers _)
+  have hz : S.z ∈ Bzt S := Subgroup.mem_sup_left (mem_zpowers _)
+  have ht : t ∈ Bzt S := Subgroup.mem_sup_right (mem_zpowers _)
   rcases P.D.u_eq with h | h <;> rcases P.hui with h' | h'
   · exact ⟨1, one_mem _, by rw [h, h', one_mul]⟩
   · exact ⟨S.z, hz, by rw [h, h']⟩
@@ -82,15 +84,15 @@ theorem u_y : P.D.u * P.F.yF * P.D.u⁻¹ = S.z * P.F.yF := by
   rw [hu, show b * (P.F.xF * P.F.yF) * P.F.yF * (b * (P.F.xF * P.F.yF))⁻¹ =
       b * (P.F.xF * (P.F.yF * P.F.yF * P.F.yF⁻¹) * P.F.xF⁻¹) * b⁻¹ by group,
     mul_inv_cancel_right, P.F.xF_conj_yF]
-  exact Sec7.conj_eq_of_comm (Bzt_comm S (mul_mem (z_mem_T S) P.F.yF_mem_T) hb).symm
+  exact conj_of_comm (Bzt_comm S (mul_mem (KD46.z_mem_T S) P.F.yF_mem_T) hb).symm
 
 theorem u_conj_Q₀ {a : X} (ha : a ∈ P.Q₀) : P.D.u * a * P.D.u⁻¹ ∈ P.Q₀ := by
-  have huS : P.D.u ∈ P.D.S₁ := by rw [P.D.S₁_eq]; exact mem_sup_right (mem_zpowers _)
+  have huS : P.D.u ∈ P.D.S₁ := by rw [P.D.S₁_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
   have hq : P.D.q0 = .homocyclic ∨ P.D.q0 = .e4q8 ∨ P.D.q0 = .exceptional := Or.inr P.hq
   have hQ₁ : P.D.u ∈ normalizer (P.D.Q₁ : Set X) :=
-    Sec7.mem_normalizer_of_map_eq (P.D.Q₁_char hq P.D.u (le_normalizer huS))
+    mem_normalizer_of_map_conj_eq_self (P.D.Q₁_char hq P.D.u (le_normalizer huS))
   have hE : P.D.u ∈ normalizer (S.E P.F.yF : Set X) := P.D.S₁_le huS
-  exact Sec7.conj_mem_of_map_eq (P.D.Q0_invariant P.D.u ⟨hE, hQ₁⟩) ha
+  exact mem_of_map_eq (P.D.Q0_invariant P.D.u ⟨hE, hQ₁⟩) ha
 
 theorem mem_zk_of_mem_E0 {e : X} (he : e ∈ P.E₀) (hfix : P.D.u * e * P.D.u⁻¹ = e) :
     e ∈ (zpowers S.z ⊔ zpowers P.F.kF : Subgroup X) := by
@@ -105,7 +107,7 @@ theorem mem_zk_of_mem_E0 {e : X} (he : e ∈ P.E₀) (hfix : P.D.u * e * P.D.u�
     have : P.D.u * e * P.D.u⁻¹ = S.z * e := by
       rw [hec, show P.D.u * (c * P.F.yF) * P.D.u⁻¹ = (P.D.u * c * P.D.u⁻¹) *
           (P.D.u * P.F.yF * P.D.u⁻¹) by group, P.u_y, P.u_comm_zk h, mul_inv_cancel_right,
-        ← mul_assoc, P.F.elemAbelianTwo_zk.comm c h S.z (mem_sup_left (mem_zpowers _)),
+        ← mul_assoc, P.F.elemAbelianTwo_zk.comm c h S.z (Subgroup.mem_sup_left (mem_zpowers _)),
         mul_assoc]
     rw [hfix] at this
     exact z_ne_one S (by simpa using this.symm)
@@ -115,9 +117,9 @@ theorem u_conj_E0 {e : X} (he : e ∈ P.E₀) : P.D.u * e * P.D.u⁻¹ ∈ P.E�
   rw [P.F.E0_eq'] at he'
   rcases Sec7.mem_or_of_mem_sup P.F.elemAbelianTwo_zk P.F.yF_sq
       (fun _ hb => P.F.yF_comm_zk hb) he' with h | h
-  · rw [Sec7.conj_eq_of_comm (P.u_comm_zk h)]; exact he
+  · rw [conj_of_comm (P.u_comm_zk h)]; exact he
   · have hec : e = (e * P.F.yF) * P.F.yF := by rw [mul_assoc, P.F.yF_yF, mul_one]
-    rw [hec, Sec7.conj_mul_eq, Sec7.conj_eq_of_comm (P.u_comm_zk h), P.u_y]
+    rw [hec, conj_mul_eq_mul_conj, conj_of_comm (P.u_comm_zk h), P.u_y]
     exact mul_mem (mul_mem he P.F.yF_mem_E0) (mul_mem P.F.z_mem_E0 P.F.yF_mem_E0)
 
 theorem mul_u_conj_mem {g : X} (hg : g ∈ P.E₀) :
@@ -127,11 +129,11 @@ theorem mul_u_conj_mem {g : X} (hg : g ∈ P.E₀) :
   rcases Sec7.mem_or_of_mem_sup P.F.elemAbelianTwo_zk P.F.yF_sq
       (fun _ hb => P.F.yF_comm_zk hb) hg' with h | h
   · left
-    rw [Sec7.conj_eq_of_comm (P.u_comm_zk h), ← pow_two, P.F.elemAbelianTwo_zk.sq_eq_one g h]
+    rw [conj_of_comm (P.u_comm_zk h), ← pow_two, P.F.elemAbelianTwo_zk.sq_eq_one g h]
   · right
     set c := g * P.F.yF with hc
     have hgc : g = c * P.F.yF := by rw [hc, mul_assoc, P.F.yF_yF, mul_one]
-    rw [hgc, Sec7.conj_mul_eq, Sec7.conj_eq_of_comm (P.u_comm_zk h), P.u_y]
+    rw [hgc, conj_mul_eq_mul_conj, conj_of_comm (P.u_comm_zk h), P.u_y]
     have hcy : P.F.yF * c = c * P.F.yF := P.F.yF_comm_zk h
     have hzy : P.F.yF * S.z = S.z * P.F.yF := P.F.z_comm_yF.symm
     calc c * P.F.yF * (c * (S.z * P.F.yF)) = (c * c) * S.z * (P.F.yF * P.F.yF) := by

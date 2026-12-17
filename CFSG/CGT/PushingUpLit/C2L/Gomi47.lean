@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.C2L.Gomi42
 public import CFSG.CGT.PushingUpLit.C2L.Gomi41
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,26 +28,13 @@ structure Gomi46Facts (G : Type) [Group G] : Prop where
 
 namespace Gomi47
 
-omit [Group G] in
-theorem mem_map_conj_inv_iff' [Group G] {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-theorem mem_map_conj_iff' {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  simpa using (mem_map_conj_inv_iff' (H := H) (g := g⁻¹) (y := y))
-
 variable [Finite G]
 
 theorem isSylowOf_top_of_le {S N R : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hSN : S ≤ N)
     (hR : IsSylowOf 2 R N) : IsSylowOf 2 R ⊤ := by
   obtain ⟨n, -, hn⟩ := exists_eq_map_conj_of_isSylowOf (hS.of_le hSN le_top) hR
   rw [hn]
-  exact isSylowOf_top_map_conj hS n
+  exact LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 hS n
 
 theorem false_of_invariant_assignment
     (hO : ∀ N : Subgroup G, N.Normal → Odd (Nat.card N) → N = ⊥)
@@ -64,7 +53,7 @@ theorem false_of_invariant_assignment
       IsSylowOf 2 Q ⊤ := fun Q hQ => isSylowOf_top_of_le hP hPN hQ
   have hNf : ∀ Q : Subgroup G, IsSylowOf 2 Q (Subgroup.normalizer (f P : Set G)) → f Q = f P := by
     intro Q hQ
-    have hH₁Q : f P ≤ Q := le_of_isSylowOf_of_normal hQ hH₁N le_rfl hH₁2
+    have hH₁Q : f P ≤ Q := T2K.le_of_isPGroup_normal hQ hH₁N le_rfl hH₁2
     refine (hcon P Q hP (hNsyl Q hQ) fun h => hH₁ne ?_).symm
     have := le_inf hfP hH₁Q
     rw [h] at this
@@ -94,7 +83,7 @@ theorem false_of_invariant_assignment
         rw [h1, orderOf_one] at hord
         omega
       have hvN : g * (t : G) * g⁻¹ ∈ Subgroup.normalizer (f P : Set G) :=
-        mem_map_conj_inv_iff'.1 htNg
+        mem_map_conj_inv.1 htNg
       have hvord : orderOf (g * (t : G) * g⁻¹) = 2 := by
         rw [← hord]
         simpa [mul_assoc] using orderOf_injective (MulAut.conj g).toMonoidHom
@@ -102,13 +91,13 @@ theorem false_of_invariant_assignment
       have hzp : ∀ s : G, orderOf s = 2 → IsPGroup 2 (Subgroup.zpowers s) := fun s hs => by
         refine IsPGroup.of_card (n := 1) ?_
         rw [Nat.card_zpowers, hs, pow_one]
-      obtain ⟨Q, hQ, hQt⟩ := exists_isSylowOf_ge ((Subgroup.zpowers_le).2 htN) (hzp _ hord)
-      obtain ⟨R, hR, hRv⟩ := exists_isSylowOf_ge ((Subgroup.zpowers_le).2 hvN) (hzp _ hvord)
+      obtain ⟨Q, hQ, hQt⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' ((Subgroup.zpowers_le).2 htN) (hzp _ hord)
+      obtain ⟨R, hR, hRv⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' ((Subgroup.zpowers_le).2 hvN) (hzp _ hvord)
       have htQ : (t : G) ∈ Q := hQt (Subgroup.mem_zpowers _)
       have hvR : g * (t : G) * g⁻¹ ∈ R := hRv (Subgroup.mem_zpowers _)
       have hRg : IsSylowOf 2 (R.map (MulAut.conj g⁻¹).toMonoidHom) ⊤ :=
-        isSylowOf_top_map_conj (hNsyl R hR) g⁻¹
-      have htRg : (t : G) ∈ R.map (MulAut.conj g⁻¹).toMonoidHom := mem_map_conj_inv_iff'.2 hvR
+        LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 (hNsyl R hR) g⁻¹
+      have htRg : (t : G) ∈ R.map (MulAut.conj g⁻¹).toMonoidHom := mem_map_conj_inv.2 hvR
       have hne : Q ⊓ R.map (MulAut.conj g⁻¹).toMonoidHom ≠ ⊥ := by
         intro h
         have : (t : G) ∈ Q ⊓ R.map (MulAut.conj g⁻¹).toMonoidHom := ⟨htQ, htRg⟩
@@ -138,22 +127,22 @@ theorem gomiD_map_conj_iff {S D : Subgroup G} (g : G) :
     GomiD (S.map (MulAut.conj g).toMonoidHom) (D.map (MulAut.conj g).toMonoidHom) ↔ GomiD S D := by
   refine ⟨fun h => ?_, fun h => h.map_conj g⟩
   have := h.map_conj g⁻¹
-  rwa [map_conj_inv_map_conj, map_conj_inv_map_conj] at this
+  rwa [wj_map_conj_map_conj_inv, wj_map_conj_map_conj_inv] at this
 
 theorem Dtop_map_conj (S : Subgroup G) (g : G) :
     Dtop (S.map (MulAut.conj g).toMonoidHom) = (Dtop S).map (MulAut.conj g).toMonoidHom := by
   ext y
-  rw [mem_map_conj_iff']
+  rw [mem_conj_map]
   simp only [Dtop, Subgroup.mem_sInf, Set.mem_ofPred_eq]
   constructor
   · intro h D hD
     have h1 := h (D.map (MulAut.conj g).toMonoidHom) ((gomiD_map_conj_iff g).2 hD)
-    exact mem_map_conj_iff'.1 h1
+    exact mem_conj_map.1 h1
   · intro h D hD
     have hD' : GomiD S (D.map (MulAut.conj g⁻¹).toMonoidHom) := by
       have := hD.map_conj g⁻¹
-      rwa [map_conj_inv_map_conj] at this
-    have h2 := mem_map_conj_inv_iff'.1 (h _ hD')
+      rwa [wj_map_conj_map_conj_inv] at this
+    have h2 := mem_map_conj_inv.1 (h _ hD')
     simpa [mul_assoc] using h2
 
 @[expose] def DtopP1 (S : Subgroup G) : Prop :=
@@ -179,9 +168,9 @@ theorem DtopP2.map_conj {S : Subgroup G} (h : DtopP2 S) (g : G) :
   have h1 : GomiH0In S (H.map (MulAut.conj g⁻¹).toMonoidHom) := by
     refine ⟨hH.1.map_conj g⁻¹, ?_⟩
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hH.2
-    rwa [map_conj_inv_map_conj] at this
+    rwa [wj_map_conj_map_conj_inv] at this
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (h _ h1)
-  rwa [map_conj_map_conj_inv] at h2
+  rwa [pairMap_conj_conj_inv] at h2
 
 theorem dtopP12_of_sylow {P S : Subgroup G} (hP : IsSylowOf 2 P ⊤) (hS : IsSylowOf 2 S ⊤)
     (h1 : DtopP1 P) (h2 : DtopP2 P) : DtopP1 S ∧ DtopP2 S := by
@@ -274,7 +263,7 @@ theorem eq_or_eq_of_normalized
     exact hPi (h.trans (Subgroup.relIndex_dvd_index_of_le hPN))
   have hlt' : H.subgroupOf N < P.subgroupOf N := by
     refine lt_of_le_of_ne (fun x hx => hHP hx) fun h => ?_
-    obtain ⟨t, htP, htH⟩ := IsConcreteLE.exists_of_lt hHltP
+    obtain ⟨t, htP, htH⟩ := exists_mem_notMem_of_lt hHltP
     have ht : (⟨t, hPN htP⟩ : N) ∈ P.subgroupOf N := htP
     rw [← h] at ht
     exact htH ht
@@ -314,7 +303,7 @@ theorem eq_or_eq_of_normalized
         Subgroup.normalizer ((D.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
       intro z hz
       have hzP : (z : G) ∈ Subgroup.normalizer (P : Set G) := by
-        apply Gomi41.mem_normalizer_of_forall_conj_mem
+        apply mem_normalizer_of_forall
         intro y hy
         exact (Subgroup.mem_normalizer_iff.1 hz ⟨y, hPN hy⟩).1 hy
       have hzD : (z : G) ∈ Subgroup.normalizer (D : Set G) := hD z z.2 hzP
@@ -348,7 +337,7 @@ theorem dtopP2_of_class (hc : CFSG.Assembly.IsCharTwoType G)
       g ∈ Subgroup.normalizer
         ((sInf {D : Subgroup G | GomiD P D ∧ H ≤ D} : Subgroup G) : Set G) := by
     intro g hgH hgP
-    apply Gomi41.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro d hd
     refine Subgroup.mem_sInf.2 fun D hD => ?_
     have hD' : D.map (MulAut.conj g⁻¹).toMonoidHom ∈
@@ -362,23 +351,13 @@ theorem dtopP2_of_class (hc : CFSG.Assembly.IsCharTwoType G)
           Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.inv_mem _ hgH)
         rw [← hHc]
         exact Subgroup.map_mono hD.2
-    exact mem_map_conj_inv_iff'.1 (Subgroup.mem_sInf.1 hd _ hD')
+    exact mem_map_conj_inv.1 (Subgroup.mem_sInf.1 hd _ hD')
   rcases eq_or_eq_of_normalized hc hP hcl hZ hH.1 hH.2 hHD hDP hnorm with h | h
   · rw [h] at h1
     exact h1
   · exfalso
     have hPM : P ≤ M := h ▸ sInf_le hMS
     exact (GomiD.lt hP hM).not_ge hPM
-
-theorem exists_isOtherSylow {P D : Subgroup G} (hD : GomiD P D) :
-    ∃ R : Subgroup G, IsOtherSylow P D R := by
-  have hnc := hD.1.1.not_twoClosed
-  rw [twoClosed_iff_forall_eq] at hnc
-  push Not at hnc
-  obtain ⟨S₁, S₂, h₁, h₂, hne⟩ := hnc
-  by_cases h : S₁ = P ⊓ Subgroup.normalizer (D : Set G)
-  · exact ⟨S₂, h₂, fun h' => hne (h.trans h'.symm)⟩
-  · exact ⟨S₁, h₁, h⟩
 
 omit [Finite G] in
 theorem gomiE'_symm {P D₁ D₂ : Subgroup G} (h : GomiE' P D₁ D₂) : GomiE' P D₂ D₁ :=
@@ -402,11 +381,6 @@ theorem isElemAbelian_omegaOneCenterIn (Q : Subgroup G) :
     rw [pow_two]
     exact hx2
 
-omit [Finite G] in
-theorem isElemAbelian_sup {A B : Subgroup G} (hA : CFSG.Open.IsElemAbelian 2 A)
-    (hB : CFSG.Open.IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    CFSG.Open.IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
 theorem no_gomiE' (hF : Gomi46Facts G) (hc : CFSG.Assembly.IsCharTwoType G) {P : Subgroup G}
     (hP : IsSylowOf 2 P ⊤) (hcl : ClassLETwo P) {D₁ D₂ Q₁ Q₂ : Subgroup G}
     (hD₁ : GomiD P D₁) (hD₂ : GomiD P D₂) (hne : D₁ ≠ D₂) (hQ₁ : IsOtherSylow P D₁ Q₁)
@@ -415,13 +389,13 @@ theorem no_gomiE' (hF : Gomi46Facts G) (hc : CFSG.Assembly.IsCharTwoType G) {P :
   have hPN : ∀ H : Subgroup G, GomiH H → H ≤ P → P ≤ Subgroup.normalizer (H : Set G) :=
     fun H hH hHP => hH.le_normalizer_of_classLETwo hc hcl hHP
   have hD₁Q₁ : D₁ ≤ Q₁ :=
-    le_of_isSylowOf_of_normal hQ₁.1 Subgroup.le_normalizer le_rfl hD₁.1.1.isPGroup
+    T2K.le_of_isPGroup_normal hQ₁.1 Subgroup.le_normalizer le_rfl hD₁.1.1.isPGroup
   have hD₂Q₂ : D₂ ≤ Q₂ :=
-    le_of_isSylowOf_of_normal hQ₂.1 Subgroup.le_normalizer le_rfl hD₂.1.1.isPGroup
+    T2K.le_of_isPGroup_normal hQ₂.1 Subgroup.le_normalizer le_rfl hD₂.1.1.isPGroup
   have hX₁D₁ : omegaOneCenterIn Q₁ ≤ D₁ := omegaOneCenterIn_le_of_le hc hD₁.1.1 hD₁Q₁
   have hX₂D₂ : omegaOneCenterIn Q₂ ≤ D₂ := omegaOneCenterIn_le_of_le hc hD₂.1.1 hD₂Q₂
   have hYab : CFSG.Open.IsElemAbelian 2 (omegaOneCenterIn Q₁ ⊔ omegaOneCenterIn Q₂) :=
-    isElemAbelian_sup (isElemAbelian_omegaOneCenterIn Q₁) (isElemAbelian_omegaOneCenterIn Q₂)
+    Quasithin.S151S8.isElemAbelian_sup_of_comm (isElemAbelian_omegaOneCenterIn Q₁) (isElemAbelian_omegaOneCenterIn Q₂)
       fun a ha b hb => by
         obtain ⟨-, hac, -⟩ := mem_omegaOneCenterIn_iff.1 ha
         exact (hac b (hD₁Q₁ (hX₂ hb))).symm
@@ -494,13 +468,13 @@ theorem dtopP1_of_good (hc : CFSG.Assembly.IsCharTwoType G)
   have hD2 : IsPGroup 2 (Dtop P) := hD₁.1.1.isPGroup.to_le (Dtop_le hD₁)
   have hDne : Dtop P ≠ ⊥ := by
     have hP1 : P ≠ ⊥ := fun h => hD₁.1.1.ne_bot (le_bot_iff.1 (h ▸ hD₁.1.2))
-    have hXne : omegaOneCenterIn P ≠ ⊥ := omegaOneCenterIn_ne_bot hP.isPGroup hP1
+    have hXne : omegaOneCenterIn P ≠ ⊥ := RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot hP.isPGroup hP1
     have hXD : omegaOneCenterIn P ≤ Dtop P :=
       le_Dtop fun D hD => omegaOneCenterIn_le_of_le hc hD.1.1 hD.1.2
     exact fun h => hXne (le_bot_iff.1 (h ▸ hXD))
   have hPND : P ≤ Subgroup.normalizer (Dtop P : Set G) := by
     intro x hx
-    apply Gomi41.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro d hd
     refine Subgroup.mem_sInf.2 fun Di hDi => ?_
     exact (Subgroup.mem_normalizer_iff.1 (hPN Di hDi.1.1 hDi.1.2 hx) d).1
@@ -509,10 +483,10 @@ theorem dtopP1_of_good (hc : CFSG.Assembly.IsCharTwoType G)
       R ≤ Subgroup.normalizer (Dtop P : Set G) := by
     intro Di R hDi hR y hy
     have hDiR : Di ≤ R :=
-      le_of_isSylowOf_of_normal hR.1 Subgroup.le_normalizer le_rfl hDi.1.1.isPGroup
+      T2K.le_of_isPGroup_normal hR.1 Subgroup.le_normalizer le_rfl hDi.1.1.isPGroup
     have hRsyl : IsSylowOf 2 R ⊤ := isSylowOf_top_of_le hP (hPN Di hDi.1.1 hDi.1.2) hR.1
     have hRcl := hcl R hRsyl
-    apply Gomi41.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro d hd
     have hdR : d ∈ R := hDiR (Dtop_le hDi hd)
     have hycR : ⁅y, d⁆ ∈ R := by
@@ -552,7 +526,7 @@ theorem dtopP1_of_good (hc : CFSG.Assembly.IsCharTwoType G)
     have hPs : IsSylowOf 2 P (Subgroup.normalizer (Dtop P : Set G)) := hP.of_le hPND le_top
     have hne : P ≠ R := fun h => hR.2 (by rw [← h]; exact (inf_eq_left.2 hPDi).symm)
     have hinf := hDi.inf_eq hP (hP.of_le hPDi le_top) hR.1 hne
-    exact (le_inf (oTwoIn_le_of_isSylowOf hPs) (oTwoIn_le_of_isSylowOf hRs)).trans hinf.le
+    exact (le_inf (A78One.oTwoIn_le_of_isSylowOf hPs) (A78One.oTwoIn_le_of_isSylowOf hRs)).trans hinf.le
 
 @[expose] def omegaInv (Δ : Subgroup G) : Subgroup G :=
   Subgroup.closure {x : G | x ∈ Δ ∧ x * x = 1}
@@ -569,7 +543,7 @@ theorem mem_omegaInv_of {Δ : Subgroup G} {x : G} (hx : x ∈ Δ) (hx2 : x * x =
 theorem normalizer_le_normalizer_omegaInv (Δ : Subgroup G) :
     Subgroup.normalizer (Δ : Set G) ≤ Subgroup.normalizer (omegaInv Δ : Set G) := by
   intro q hq
-  apply Gomi41.mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   intro d hd
   refine Subgroup.closure_induction (p := fun z _ => q * z * q⁻¹ ∈ omegaInv Δ) ?_ ?_ ?_ ?_ hd
   · rintro z ⟨hzΔ, hz2⟩
@@ -639,12 +613,6 @@ theorem commutator_mem_omegaOneCenterIn {R Δ : Subgroup G} (hRcl : ClassLETwo R
     rw [e, hc]
     exact (omegaOneCenterIn R).inv_mem (ha y hy)
 
-omit [Finite G] in
-theorem classLETwo_map_conj {S : Subgroup G} (h : ClassLETwo S) (g : G) :
-    ClassLETwo (S.map (MulAut.conj g).toMonoidHom) := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
-  rw [← map_commutatorElement, ← map_commutatorElement, h a ha b hb c hc, map_one]
-
 theorem le_normalizer_of_bad (hA : GomiAmbient G) {P D₁ D₂ Q₁ : Subgroup G}
     (hP : IsSylowOf 2 P ⊤) (hE : GomiE P D₁ D₂) (hQ₁ : IsOtherSylow P D₁ Q₁)
     (hX₁ : omegaOneCenterIn Q₁ ≤ D₂) : P ≤ Subgroup.normalizer (D₁ : Set G) := by
@@ -658,7 +626,7 @@ theorem le_normalizer_of_bad (hA : GomiAmbient G) {P D₁ D₂ Q₁ : Subgroup G
     · exact h
   have hg₁ : GomiH D₁ := hD₁.1.1
   have hD₁Q₁ : D₁ ≤ Q₁ :=
-    le_of_isSylowOf_of_normal hQ₁.1 Subgroup.le_normalizer le_rfl hg₁.isPGroup
+    T2K.le_of_isPGroup_normal hQ₁.1 Subgroup.le_normalizer le_rfl hg₁.isPGroup
   have hQ₁cl : ClassLETwo Q₁ := hA.classTwo _ hg₁.isTwoLocal hg₁.not_twoClosed Q₁ hQ₁.1
   have hX₁D₁ : omegaOneCenterIn Q₁ ≤ D₁ := omegaOneCenterIn_le_of_le hc hg₁ hD₁Q₁
   have hΔQ₁ : D₁ ⊓ D₂ ≤ Q₁ := inf_le_left.trans hD₁Q₁
@@ -667,7 +635,7 @@ theorem le_normalizer_of_bad (hA : GomiAmbient G) {P D₁ D₂ Q₁ : Subgroup G
     exact mem_omegaInv_of ⟨hX₁D₁ hx, hX₁ hx⟩ hx2
   have hQ₁N : Q₁ ≤ Subgroup.normalizer (omegaInv (D₁ ⊓ D₂) : Set G) := by
     intro y hy
-    apply Gomi41.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro d hd
     have hc' := (commutator_mem_omegaOneCenterIn hQ₁cl hΔQ₁ hd).2 y hy
     have e : y * d * y⁻¹ = ⁅y, d⁆ * d := by rw [commutatorElement_def]; group
@@ -685,7 +653,7 @@ theorem le_normalizer_of_bad (hA : GomiAmbient G) {P D₁ D₂ Q₁ : Subgroup G
     fun q hq => normalizer_le_normalizer_omegaInv _ (hQΔ hq)
   have hDmne : omegaInv (D₁ ⊓ D₂) ≠ ⊥ := by
     have hQ₁ne : Q₁ ≠ ⊥ := fun h => hg₁.ne_bot (le_bot_iff.1 (h ▸ hD₁Q₁))
-    have hXne : omegaOneCenterIn Q₁ ≠ ⊥ := omegaOneCenterIn_ne_bot hQ₁.1.isPGroup hQ₁ne
+    have hXne : omegaOneCenterIn Q₁ ≠ ⊥ := RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot hQ₁.1.isPGroup hQ₁ne
     exact fun h => hXne (le_bot_iff.1 (h ▸ hX₁Dm))
   have hDm2 : IsPGroup 2 (omegaInv (D₁ ⊓ D₂)) :=
     hg₁.isPGroup.to_le ((omegaInv_le _).trans inf_le_left)
@@ -693,8 +661,8 @@ theorem le_normalizer_of_bad (hA : GomiAmbient G) {P D₁ D₂ Q₁ : Subgroup G
     ⟨_, hDmne, hDm2, rfl⟩
   have hnc : ¬ TwoClosed (Subgroup.normalizer (omegaInv (D₁ ⊓ D₂) : Set G)) := by
     intro hTC
-    obtain ⟨S₁, hS₁, hQS⟩ := exists_isSylowOf_ge hQN hP.isPGroup.to_inf_left
-    obtain ⟨S₂, hS₂, hQ₁S⟩ := exists_isSylowOf_ge hQ₁N hQ₁.1.isPGroup
+    obtain ⟨S₁, hS₁, hQS⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' hQN hP.isPGroup.to_inf_left
+    obtain ⟨S₂, hS₂, hQ₁S⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' hQ₁N hQ₁.1.isPGroup
     have hSS : S₁ = S₂ := twoClosed_iff_forall_eq.1 hTC _ _ hS₁ hS₂
     have hQsyl : IsSylowOf 2 (P ⊓ Subgroup.normalizer (D₁ : Set G))
         (Subgroup.normalizer (D₁ : Set G)) := hD₁.isSylowOf_inf_normalizer hP

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowPSL
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverL4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRows
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -26,7 +27,7 @@ theorem a2l_rowPSL_three (hC : HypA2.ChevOddInChev2) {X : Type} [Group X] [Finit
   have hq : CFSG.IsQuasisimple SL(4, F) :=
     CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (by norm_num)
   set J : Subgroup SL(4 + m, F) := (blockSL F 4 m).range with hJ
-  let eJ : ↥J ≃* SL(4, F) := (MonoidHom.ofInjective a2l_blockSL_injective).symm
+  let eJ : ↥J ≃* SL(4, F) := (MonoidHom.ofInjective RankThree.PartOne.KGD.blockSL_injective').symm
   have hqJ : CFSG.IsQuasisimple ↥J := CFSG.IsQuasisimple.of_mulEquiv eJ hq
   have hcenJ : Nat.card (center ↥J) ≤ 2 := by
     have h1 := Subgroup.card_map_of_injective (K := center ↥J) (f := eJ.toMonoidHom) eJ.injective

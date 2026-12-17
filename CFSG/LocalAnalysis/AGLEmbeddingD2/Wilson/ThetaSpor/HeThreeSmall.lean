@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.PrimCert
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeCheckBase
+import Certificates.Kernel.SchreierFam.C12637K
 
 public section
 
@@ -57,10 +58,6 @@ theorem lettersIn_sigma {m k : ℕ} {sigma : List (Array ℕ)} (hlen : sigma.len
     rw [e]
     exact (permChk_spec (hperm (l - k) hj)).2 x
 
-theorem heThreeSigmaA_length : heThreeSigmaA.length = 4 := rfl
-
-theorem heThreeSigmaB_length : heThreeSigmaB.length = 4 := rfl
-
 theorem heThreeXA_eq :
     heThreeXA.originalSubgroup =
       Subgroup.closure {g | ∃ j < 4, permOrId 35 (heThreeSigmaA.getD j #[]) = g} := by
@@ -71,10 +68,10 @@ theorem heThreeXA_eq :
   constructor
   · rintro ⟨a, ha, rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
-    refine ⟨j, heThreeSigmaA_length ▸ hj, ?_⟩
+    refine ⟨j, CertificateChecks.KernelSchreierFam.len_XA ▸ hj, ?_⟩
     rw [List.getD_eq_getElem _ _ hj]
   · rintro ⟨j, hj, rfl⟩
-    have hj' : j < heThreeSigmaA.length := heThreeSigmaA_length ▸ hj
+    have hj' : j < heThreeSigmaA.length := CertificateChecks.KernelSchreierFam.len_XA ▸ hj
     exact ⟨_, List.getElem_mem hj', by rw [List.getD_eq_getElem _ _ hj']⟩
 
 theorem heThreeXB_eq :
@@ -87,10 +84,10 @@ theorem heThreeXB_eq :
   constructor
   · rintro ⟨a, ha, rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
-    refine ⟨j, heThreeSigmaB_length ▸ hj, ?_⟩
+    refine ⟨j, CertificateChecks.KernelSchreierFam.len_XB ▸ hj, ?_⟩
     rw [List.getD_eq_getElem _ _ hj]
   · rintro ⟨j, hj, rfl⟩
-    have hj' : j < heThreeSigmaB.length := heThreeSigmaB_length ▸ hj
+    have hj' : j < heThreeSigmaB.length := CertificateChecks.KernelSchreierFam.len_XB ▸ hj
     exact ⟨_, List.getElem_mem hj', by rw [List.getD_eq_getElem _ _ hj']⟩
 
 theorem card_heThreeXA :
@@ -103,13 +100,13 @@ theorem card_heThreeXB :
 
 theorem lettersInA :
     LettersIn heThreeXA.originalSubgroup heThreeLettersA :=
-  lettersIn_sigma heThreeSigmaA_length (fun j hj => (bigDataA.gens j hj).2.2.2.1) (fun j hj => by
+  lettersIn_sigma CertificateChecks.KernelSchreierFam.len_XA (fun j hj => (bigDataA.gens j hj).2.2.2.1) (fun j hj => by
     rw [heThreeXA_eq]
     exact Subgroup.subset_closure ⟨j, hj, rfl⟩)
 
 theorem lettersInB :
     LettersIn heThreeXB.originalSubgroup heThreeLettersB :=
-  lettersIn_sigma heThreeSigmaB_length (fun j hj => (bigDataB.gens j hj).2.2.2.1) (fun j hj => by
+  lettersIn_sigma CertificateChecks.KernelSchreierFam.len_XB (fun j hj => (bigDataB.gens j hj).2.2.2.1) (fun j hj => by
     rw [heThreeXB_eq]
     exact Subgroup.subset_closure ⟨j, hj, rfl⟩)
 

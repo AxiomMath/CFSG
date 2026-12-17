@@ -86,11 +86,11 @@ theorem nonabelian_commutator_R3_of_four_le (hf : IsF3Form f) (hm : 4 ≤ m)
       exact one_ne_zero (neg_eq_zero.1 hwv)
   have hc : reflBar f v * reflBar f w = reflBar f w * reflBar f v :=
     (reflBar_commute_iff hf hm hv hw).2 (Or.inl hvw)
-  have key : ∀ σ τ : Equiv.Perm (Fin 3), σ.support.card = 2 → τ.support.card = 2 →
+  have key : ∀ σ τ : Equiv.Perm (Fin 3), σ.supportFinset.card = 2 → τ.supportFinset.card = 2 →
       σ * τ = τ * σ → σ = τ := by
     decide
-  have hsw : ∀ {u}, f u u = 1 → (φ (reflBar f u)).support.card = 2 := fun hu =>
-    Equiv.Perm.card_support_eq_two.2 ((hφ _).1 (reflBar_mem_D3 hu))
+  have hsw : ∀ {u}, f u u = 1 → (φ (reflBar f u)).supportFinset.card = 2 := fun hu =>
+    Equiv.Perm.card_supportFinset_eq_two.2 ((hφ _).1 (reflBar_mem_D3 hu))
   exact hne (φ.injective (key _ _ (hsw hv) (hsw hw) (by rw [← map_mul, ← map_mul, hc])))
 
 end CFSG.LargeExtraspecial.S12InspF3

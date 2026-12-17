@@ -114,23 +114,54 @@ lemma CFSG.fixingSubgroupOf_univ_eq_ker_toMulAut {G A : Type*} [Group G] [Group 
   · intro ha g _
     exact DFunLike.congr_fun ha g
 
-theorem CFSG.centerIn_eq_map_center_local {G : Type*} [Group G] (H : Subgroup G) :
-    centerIn H = (Subgroup.center H).map H.subtype := by
-  simp [centerIn]
-  ext x
-  constructor
-  · rintro ⟨hxH, hx_centralizer⟩
-    refine ⟨⟨x, hxH⟩, ?_, rfl⟩
-    exact Subgroup.mem_center_iff.mpr fun h =>
-      Subtype.ext (Subgroup.mem_centralizer_iff.mp hx_centralizer (h : G) h.property)
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.property, ?_⟩
-    intro g hg
-    calc
-      g * (h : G) = (⟨g, hg⟩ * h : H).val := by simp
-      _ = (h * ⟨g, hg⟩ : H).val := by
-            rw [Subgroup.mem_center_iff.mp hh ⟨g, hg⟩]
-      _ = (h : G) * g := by simp
-
 
 end
+
+section
+
+public theorem _root_.CFSG.BenderSuzuki.External.hkt_iv62_f_pCore_quotient_pCore_eq_bot
+    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] :
+    pCore p (G ⧸ pCore p G) = ⊥ := by
+  let q : G →* G ⧸ pCore p G := QuotientGroup.mk' (pCore p G)
+  have hmap :
+      (pCore p G).map q = pCore p (G ⧸ pCore p G) := by
+    exact pCore_map_mk'_eq_of_normal_isPGroup (G := G) (p := p) (pCore p G)
+      (pCore_isPGroup (G := G) (p := p))
+  calc
+    pCore p (G ⧸ pCore p G) = (pCore p G).map q := hmap.symm
+    _ = ⊥ := by
+      change (pCore p G).map (QuotientGroup.mk' (pCore p G)) = ⊥
+      exact QuotientGroup.map_mk'_self (N := pCore p G)
+
+end
+
+namespace CFSG.BenderSuzuki.External
+universe u
+
+public theorem hkt_hasNormalPComplement_of_normal_subgroup_and_pgroup_quotient
+    {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H : Subgroup G) [H.Normal]
+    (hGHp : IsPGroup p (G ⧸ H))
+    (hHcomp : HasNormalPComplement p H) :
+    HasNormalPComplement p G := by
+  classical
+  let K : Subgroup H := pPrimeCore p H
+  let N : Subgroup G := K.map H.subtype
+  have : K.Characteristic := pPrimeCore_characteristic (p := p) (G := H)
+  have hNnorm : N.Normal := by
+    dsimp [N, K]
+    infer_instance
+  have hNcop : Nat.Coprime p (Nat.card N) := by
+    have hcard : Nat.card N = Nat.card K := by
+      simpa [N] using
+        (Subgroup.card_map_of_injective (K := K) (f := H.subtype) H.subtype_injective)
+    rw [hcard]
+    exact pPrimeCore_coprime_card (G := H) (p := p)
+  have hHKp : IsPGroup p (H ⧸ K) :=
+    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) (H := H) hHcomp
+  have hGNp : IsPGroup p (G ⧸ N) :=
+    isPGroup_quotient_map_subtype_of_extension (G := G) (p := p)
+      H K hHKp hGHp
+  exact ⟨N, hNnorm, hNcop, hGNp⟩
+
+end CFSG.BenderSuzuki.External

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,47 +17,14 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem sbl2cyc_pCore_quotient {Y : Type*} [Group Y] :
-    CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) = ⊥ := by
-  set N : Subgroup Y := CFSG.pCore 2 Y with hN
-  set K : Subgroup Y := (CFSG.pCore 2 (Y ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := Y ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := Y) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
-private theorem sbl2cyc_exists_pow_mem {Y : Type*} [Group Y] [Finite Y] (y : Y) :
-    ∃ a : ℕ, y ^ 2 ^ a ∈ oResidual 2 Y := by
-  obtain ⟨a, m, hm, hmn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨a, Subgroup.subset_closure ?_⟩
-  have hdvd : orderOf (y ^ 2 ^ a) ∣ m :=
-    orderOf_dvd_of_pow_eq_one (by rw [← pow_mul, ← hmn, pow_orderOf_eq_one])
-  exact Nat.Coprime.coprime_dvd_left hdvd (Nat.coprime_two_right.mpr hm)
-
-private theorem sbl2cyc_eq_one_of_centralizes {Y : Type} [Group Y] [Finite Y]
+public theorem sbl2cyc_eq_one_of_centralizes {Y : Type} [Group Y] [Finite Y]
     (hQ : CFSG.pCore 2 Y = ⊥) (hZ : Subgroup.center ↥(oResidual 2 Y) = ⊥) {c : Y}
     (hc : ∀ l ∈ oResidual 2 Y, l * c = c * l) : c = 1 := by
   have : (oResidual 2 Y).Normal := Stage1.Thm6.Prod.oResidual_normal 2 Y
   have hCn : (Subgroup.centralizer (oResidual 2 Y : Set Y)).Normal := inferInstance
   have hCp : IsPGroup 2 ↥(Subgroup.centralizer (oResidual 2 Y : Set Y)) := by
     rintro ⟨g, hg⟩
-    obtain ⟨a, ha⟩ := sbl2cyc_exists_pow_mem g
+    obtain ⟨a, ha⟩ := sbred_exists_pow_mem g
     refine ⟨a, Subtype.ext ?_⟩
     have hz : (⟨g ^ 2 ^ a, ha⟩ : ↥(oResidual 2 Y)) ∈ Subgroup.center ↥(oResidual 2 Y) := by
       rw [Subgroup.mem_center_iff]
@@ -70,22 +38,6 @@ private theorem sbl2cyc_eq_one_of_centralizes {Y : Type} [Group Y] [Finite Y]
     le_sSup ⟨hCn, hCp⟩
   have hmem := hle (Subgroup.mem_centralizer_iff.2 hc)
   rwa [hQ, Subgroup.mem_bot] at hmem
-
-private theorem sbl2cyc_center_sl2 (K : Type) [Field K] [CharP K 2] :
-    Subgroup.center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have hr1 : r = 1 := by
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 this
-    linear_combination this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
 
 private noncomputable def sbl2cycAct (Y : Type) [Group Y] : Y →* Outer ↥(oResidual 2 Y) :=
   haveI : (oResidual 2 Y).Normal := Stage1.Thm6.Prod.oResidual_normal 2 Y
@@ -133,7 +85,7 @@ private theorem sbl2cyc_exists_hom {n : ℕ} (hn : 2 ≤ n)
       intro g
       obtain ⟨g', rfl⟩ := ψ.surjective g
       rw [← map_mul, ← map_mul, hz g']
-    rw [sbl2cyc_center_sl2, Subgroup.mem_bot] at hz'
+    rw [center_specialLinear_two_eq_bot, Subgroup.mem_bot] at hz'
     exact Subgroup.mem_bot.2 (ψ.injective (by rw [hz', map_one]))
   refine ⟨(sbl2cycAct _).comp (QuotientGroup.mk' (CFSG.pCore 2 X)), ?_, ?_, ?_⟩
   · have h := (even_SL2_full_automorphism_semilinear_model (F := GaloisField 2 n) (by omega)

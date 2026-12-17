@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
 import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedCentral
 import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +64,7 @@ theorem le_of_layer_le_of_not_isPConstrained (hS : D1Global G) {p : ℕ}
   have hinf := inf_comap_ne_bot_of_dvd_card O (P.subtype hPH) hdvd
   set E : Subgroup G := layerPreimage p H with hE
   have hEH : E ≤ H := map_subtype_le _
-  have hHE : H ≤ normalizer (E : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hHE : H ≤ normalizer (E : Set G) := le_normalizer_map_subtype' H _
   have hSE : (P : Subgroup G) ⊓ E ≠ ⊥ := by
     intro hbot
     apply hinf

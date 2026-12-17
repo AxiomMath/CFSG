@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.BlockStructure
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenThree
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.CGT.PushingUpLit.BHS6
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Quasithin.G6 CFSG.QuasithinUnique
   CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
-
-theorem isSwap_of_sq_eq_one_fin_three :
-    ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 → σ ^ 2 = 1 → σ.IsSwap := by
-  have h : ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 → σ ^ 2 = 1 →
-      ∃ x y : Fin 3, x ≠ y ∧ σ = Equiv.swap x y := by
-    decide
-  exact h
 
 variable {Γ : Type} [Group Γ]
 
@@ -40,14 +35,14 @@ theorem block_structure_three (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBT
   classical
   subst hWE
   have hBN : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hJ : thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) := hJB.trans hBN
   have h6 := six_four_d hG hT hE
   rw [blockW_eq_pCoreOf hE] at h6
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   have hW2 : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa [sq] using hWe.2 v v.2)
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hJW : thompsonJ T ≤ Subgroup.normalizer (W : Set Γ) :=
     hJ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -78,7 +73,7 @@ theorem block_structure_three (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBT
   have hβbij : Function.Bijective D.β := ⟨hβinj, D.surj⟩
   have hWcard : Nat.card ↥W = 4 := by
     rw [Nat.card_congr (Equiv.ofBijective D.β hβbij)]
-    exact card_coreMod_three'
+    exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
   have hrk : rk ↥W = 2 := by
     have h := card_eq_two_pow_rk hW2
     rw [hWcard] at h
@@ -146,7 +141,7 @@ theorem block_structure_three (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBT
     exact Subgroup.mem_centralizer_iff.mp (hJC hj) w hw
   obtain ⟨A₀, hA₀, hA₀c⟩ := hB
   have hA₀N : A₀ ≤ Subgroup.normalizer (W : Set Γ) := (B6.le_thompsonJ hA₀).trans hJW
-  have hA₀ne : autOn A₀ W ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hA₀N hA₀c
+  have hA₀ne : autOn A₀ W ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hA₀N hA₀c
   have hA₀J : autOn A₀ W ≤ autOn (thompsonJ T) W := autOn_le_autOn W (B6.le_thompsonJ hA₀)
   have hJB' : autOn (thompsonJ T) W ≤ autOn (baum T) W := autOn_le_autOn W hJB
   have hBcard : Nat.card ↥(autOn (baum T) W) ≤ 2 := hcard2 _ (isPGroup_autOn hB2 hBW)
@@ -175,7 +170,7 @@ theorem block_structure_three (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBT
       rwa [hautcard] at this
     exact Subgroup.card_eq_iff_eq_top _ |>.mp (by rw [hautcard]; exact Nat.dvd_antisymm hd h6')
   have hBN' : autOn (baum T) W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hBW hBN
+    H13.Ch9.autOn_le_normalizer hBW hBN
   set Y : Subgroup (Equiv.Perm (Fin 3)) := ((autOn (baum T) W).subgroupOf
     (Subgroup.normalizer (autOn E W : Set (MulAut ↥W)))).map ψ with hYdef
   have hY : Nat.card ↥Y = 2 := by
@@ -188,7 +183,7 @@ theorem block_structure_three (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBT
     have := pow_card_eq_one' (G := ↥Y) (x := ⟨t, htY⟩)
     rw [hY] at this
     exact congrArg Subtype.val this
-  have htswap : t.IsSwap := isSwap_of_sq_eq_one_fin_three t ht1 ht2
+  have htswap : t.IsSwap := isSwap_of_sq_eq_one t ht1 ht2
   have hord : orderOf t = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime ht2 ht1

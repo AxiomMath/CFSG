@@ -12,6 +12,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck159FieldCent
 public import CFSG.RankThree.PartTwo.Sec14.Item1446
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.PartTwo.Sec15.Item1424StepsProofCore
 
 public section
 
@@ -51,96 +54,6 @@ theorem exists_pow_eq_one_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {S A :
   have hvA : v ∈ A := hcon v (hSR ▸ hv) hvp
   exact huv (hAc u huA v hvA)
 
-theorem exists_noncomm_of_sylow_lift {M C : Type*} [Group M] [Finite M] [Group C]
-    (f : M →* C) (hker : ∀ z : M, f z = 1 → ∀ k : ℕ, z ^ 3 ^ k = 1 → z = 1) (S : Sylow 3 M)
-    {Q : Subgroup C} (hQ : IsPGroup 3 Q) (hQf : Q ≤ f.range) {x y : C} (hxQ : x ∈ Q)
-    (hyQ : y ∈ Q) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hxy : x * y ≠ y * x) :
-    ∃ u ∈ (S : Subgroup M), ∃ v ∈ (S : Subgroup M), u ^ 3 = 1 ∧ v ^ 3 = 1 ∧ u * v ≠ v * u := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set g : M →* f.range := f.rangeRestrict with hg
-  have hgs : Function.Surjective g := f.rangeRestrict_surjective
-  have : Finite f.range := Finite.of_surjective g hgs
-  let T₀ : Sylow 3 f.range := S.mapSurjective hgs
-  have hQ' : IsPGroup 3 (Q.subgroupOf f.range) := hQ.comap_subtype
-  obtain ⟨T, hQT⟩ := hQ'.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq f.range T₀ T
-  have hconj : ∀ q ∈ Q.subgroupOf f.range, ∃ u ∈ (S : Subgroup M), g u = h⁻¹ * q * h := by
-    intro q hq
-    have hqT : q ∈ ((h • T₀ : Sylow 3 f.range) : Subgroup f.range) := hh ▸ hQT hq
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hqT
-    obtain ⟨t, ht, rfl⟩ := hqT
-    have ht' : t ∈ (S : Subgroup M).map g := ht
-    obtain ⟨u, hu, hut⟩ := Subgroup.mem_map.mp ht'
-    refine ⟨u, hu, ?_⟩
-    rw [hut]
-    simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]
-  have hcube : ∀ z : f.range, z ^ 3 = 1 → (h⁻¹ * z * h) ^ 3 = 1 := by
-    intro z hz
-    rw [show h⁻¹ * z * h = h⁻¹ * z * h⁻¹⁻¹ by rw [inv_inv], conj_pow, hz, mul_one, mul_inv_cancel]
-  have hlift : ∀ (z : C) (hz : z ∈ Q), z ^ 3 = 1 → ∃ u ∈ (S : Subgroup M), u ^ 3 = 1 ∧
-      g u = h⁻¹ * (⟨z, hQf hz⟩ : f.range) * h := by
-    intro z hz hz3
-    obtain ⟨u, hu, hgu⟩ := hconj ⟨z, hQf hz⟩ hz
-    refine ⟨u, hu, ?_, hgu⟩
-    have hz3' : (⟨z, hQf hz⟩ : f.range) ^ 3 = 1 := Subtype.ext (by simpa using hz3)
-    have h1 : f (u ^ 3) = 1 := by
-      have hg3 : g (u ^ 3) = 1 := by rw [map_pow, hgu]; exact hcube _ hz3'
-      exact congrArg Subtype.val hg3
-    obtain ⟨k, hk⟩ := S.isPGroup ⟨u, hu⟩
-    refine hker (u ^ 3) h1 k ?_
-    rw [← pow_mul, mul_comm, pow_mul]
-    have hk' : u ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    rw [hk', one_pow]
-  obtain ⟨u, hu, hu3, hgu⟩ := hlift x hxQ hx
-  obtain ⟨v, hv, hv3, hgv⟩ := hlift y hyQ hy
-  refine ⟨u, hu, v, hv, hu3, hv3, fun hcomm => hxy ?_⟩
-  have h1 : g (u * v) = g (v * u) := by rw [hcomm]
-  rw [map_mul, map_mul, hgu, hgv] at h1
-  have h2 := congrArg (fun z => h * z * h⁻¹) h1
-  simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] at h2
-  exact congrArg Subtype.val h2
-
-theorem aschbacherSolvableCore_eq_bot_of_isoLThreePi_two {X : Type} [Group X] [Finite X]
-    {n : ℕ} (hn : 1 ≤ n) (hX : Sec4.IsoLThreePi X 2 (3 * n)) :
-    aschbacherSolvableCore 3 X = ⊥ := by
-  have hs : IsSimpleGroup X := Proof1424Steps.isSimpleGroup_of_isoLThreePi_two (by omega) hX
-  have h9 : 9 ∣ Nat.card X :=
-    Proof155w2.nine_dvd_card_of_isLThreePi ⟨2, 3 * n, ⟨Nat.prime_two⟩, by omega, hX⟩
-  rcases (aschbacherSolvableCore_normal 3 X).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have h3 := (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.1
-    rw [h, Subgroup.card_top] at h3
-    exact h3 (dvd_trans (by norm_num) h9)
-
-theorem exists_pair_inf_centralizer {X : Subgroup G}
-    (hθ : aschbacherSolvableCore 3 X = ⊥) {a : G} (ha : a ∈ Subgroup.normalizer (X : Set G))
-    (h : ∃ Q : Subgroup (X ⧸ aschbacherSolvableCore 3 X),
-      Q ≤ Sec8.barCentralizer (Subgroup.zpowers a) X ∧ IsPGroup 3 Q ∧
-        ∃ x ∈ Q, ∃ y ∈ Q, x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ x * y ≠ y * x) :
-    ∃ Q : Subgroup G, Q ≤ X ⊓ Subgroup.centralizer {a} ∧ IsPGroup 3 Q ∧
-      ∃ x ∈ Q, ∃ y ∈ Q, x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ x * y ≠ y * x := by
-  obtain ⟨Q, hQle, hQ⟩ := h
-  obtain ⟨Q', hQ'le, hQ'⟩ :=
-    CFSG.RankThree.PartTwo.Sec15.Liebeck159.exists_isPGroup_pair_map
-    (X.subtype.comp (thetaBotEquiv hθ).toMonoidHom)
-    (Subtype.val_injective.comp (thetaBotEquiv hθ).injective)
-    (T := Sec8.barCentralizer (Subgroup.zpowers a) X) ⟨Q, hQle, hQ⟩
-  refine ⟨Q', hQ'le.trans ?_, hQ'⟩
-  rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨w, rfl⟩ := (thetaBotEquiv hθ).symm.surjective y
-  rw [thetaBotEquiv_symm_apply] at hy
-  have hy1 := (KFacts.mem_barCentralizer_zpowers_iff ha _).mp hy
-  have hy' : (compAction X ⟨a, ha⟩) w = w := by
-    have := congrArg (thetaBotEquiv hθ) hy1
-    rwa [thetaQuotMulAut_mk, thetaBotEquiv_mk, thetaBotEquiv_mk] at this
-  have hy'' : a * (w : G) * a⁻¹ = w := congrArg Subtype.val hy'
-  have hw : (X.subtype.comp (thetaBotEquiv hθ).toMonoidHom)
-      ((thetaBotEquiv hθ).symm w) = (w : G) := by
-    simp [MonoidHom.comp_apply]
-  rw [hw]
-  exact ⟨w.2, Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hy'').symm⟩
-
 section Certs
 
 
@@ -152,10 +65,10 @@ theorem exists_noncomm_of_isSylowOf_inf_centralizer {A Y J : Subgroup G} [(ker14
     {S : Subgroup G} (hS : CFSG.ABGLocalTools.IsSylowOf 3 S (J ⊓ Subgroup.centralizer {c})) :
     ∃ u ∈ S, ∃ v ∈ S, u ^ 3 = 1 ∧ v ^ 3 = 1 ∧ u * v ≠ v * u := by
   have hθ : aschbacherSolvableCore 3 ↥(img148 A Y J) = ⊥ :=
-    aschbacherSolvableCore_eq_bot_of_isoLThreePi_two hn hX
+    Liebeck159.aschbacherSolvableCore_eq_bot_of_isoLThreePi_two hn hX
   have hX' : Sec4.IsoLThreePi
       (↥(img148 A Y J) ⧸ aschbacherSolvableCore 3 ↥(img148 A Y J)) 2 (3 * n) :=
-    Sec8.Item82OneProof.isoLThreePi_of_mulEquiv (thetaBotEquiv hθ) hX
+    Sec14.isoLThreePi_of_mulEquiv148 (thetaBotEquiv hθ) hX
   have ha3 : alpha148 A Y c hcA ^ 3 = 1 := by
     rw [alpha148_eq_mk', ← map_pow]
     have : (⟨c, Subgroup.mem_sup_right hcA⟩ : ↥(Y ⊔ A)) ^ 3 = 1 :=
@@ -180,7 +93,7 @@ theorem exists_noncomm_of_isSylowOf_inf_centralizer {A Y J : Subgroup G} [(ker14
     have h1 : (z : G) ∈ pPrimeCoreOf 3 Y :=
       (mk'_ker148_eq_one_iff (A := A) (Y := Y) (g := Subgroup.inclusion hMJA z)).mp hz
     have h2 : (z : G) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact Subtype.ext (eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h1 h2)
+    exact Subtype.ext (eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h1 h2)
   have hQf : Q₁ ≤ f.range := by
     rw [hfrange, ← hcent]
     exact hQ₁le

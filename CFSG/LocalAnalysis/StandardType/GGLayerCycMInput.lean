@@ -27,11 +27,6 @@ theorem ggLieLayerInputOn_six_of_input (h : GGLieLayerInputOn GGLieLayerLabel) :
   h.mono fun _ hlab => by
     rcases hlab with h | h <;> simp [GGLieLayerLabel, h]
 
-theorem conj_mem_largeEvenChevIDImage {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (K : Type)
-    [Field K] (H : Subgroup (LargeEvenChevGL A K)) (x : LargeEvenCenterQuot H) :
-    MulAut.conj x ∈ LargeEvenChevIDImage A K H :=
-  Subgroup.subset_closure (Or.inl ⟨x, rfl⟩)
-
 theorem ggLayerCenterCyclicExcSixRestInput_of_lieLayer (hG : CFSG.Open.GriessAllModelsStatement)
     (h : GGLieLayerInputOn fun lab => lab.tag = .E6 ∨ lab.tag = .twE6) :
     GGLayerCenterCyclicExcSixRestInput := by
@@ -59,7 +54,7 @@ theorem ggLayerInnerModelOn_triD4_of_lieLayer (hG : CFSG.Open.GriessAllModelsSta
   refine ⟨K, i1, i2, hK, hq, fun _ _ r => ?_⟩
   have := (finite_ggPSections_recipe_triD4 hn K hK hp hp2).1
   exact LayerCycM.ggModelLayerCyclic_of_layerLieTwo hG hp hp2
-    (hP _ (conj_mem_largeEvenChevIDImage _ _ _ r))
+    (hP _ (LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage _ _ _ r))
 
 end Twisted
 
@@ -83,7 +78,7 @@ theorem ggLayerInnerModelOn_twF4_of_lieLayer (hG : CFSG.Open.GriessAllModelsStat
   refine ⟨K, i1, i2, hK, hq, fun _ _ r => ?_⟩
   have := (finite_ggPSections_recipe_twF4 ha K hK hp hp2).1
   exact LayerCycM.ggModelLayerCyclic_of_layerLieTwo hG hp hp2
-    (hP _ (conj_mem_largeEvenChevIDImage _ _ _ r))
+    (hP _ (LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage _ _ _ r))
 
 end TwF4
 

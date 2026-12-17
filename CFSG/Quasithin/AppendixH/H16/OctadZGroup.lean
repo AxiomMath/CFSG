@@ -21,20 +21,14 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.Ma
 theorem hasArr_dPerm (u : Fin 16) : HasArr (dPerm u) (dArr u) :=
   hasArr_permOfArr (dArr_ok u u.2)
 
-private theorem dPerm_mul_closed : ∀ u v : Fin 16, dPerm u * dPerm v = dPerm (xorF u v) := by
+public theorem dPerm_mul_closed : ∀ u v : Fin 16, dPerm u * dPerm v = dPerm (xorF u v) := by
   decide +kernel
-
-theorem dPerm_mul (u v : Fin 16) : dPerm u * dPerm v = dPerm (xorF u v) :=
-  dPerm_mul_closed u v
 
 theorem dPerm_zero : dPerm 0 = 1 := by
   decide +kernel
 
-private theorem dPerm_sq_closed : ∀ u : Fin 16, dPerm u * dPerm u = 1 := by
+public theorem dPerm_sq_closed : ∀ u : Fin 16, dPerm u * dPerm u = 1 := by
   decide +kernel
-
-theorem dPerm_mul_self (u : Fin 16) : dPerm u * dPerm u = 1 :=
-  dPerm_sq_closed u
 
 private theorem dArr_inj_of_eq : ∀ u < 16, ∀ v < 16,
     (∀ j < 24, (dArr u)[j]! = (dArr v)[j]!) → u = v := by
@@ -63,11 +57,11 @@ theorem dPerm_mem_octStab (u : Fin 16) : dPerm u ∈ octStab octad0 :=
   carrier := Set.range dPerm
   mul_mem' := by
     rintro _ _ ⟨u, rfl⟩ ⟨v, rfl⟩
-    exact ⟨xorF u v, (dPerm_mul u v).symm⟩
+    exact ⟨xorF u v, (dPerm_mul_closed u v).symm⟩
   one_mem' := ⟨0, dPerm_zero⟩
   inv_mem' := by
     rintro _ ⟨u, rfl⟩
-    exact ⟨u, by rw [eq_inv_iff_mul_eq_one]; exact dPerm_mul_self u⟩
+    exact ⟨u, by rw [eq_inv_iff_mul_eq_one]; exact dPerm_sq_closed u⟩
 
 theorem mem_dGrp_iff {g : S24} : g ∈ dGrp ↔ ∃ u : Fin 16, dPerm u = g :=
   Iff.rfl
@@ -94,13 +88,13 @@ theorem dGrp_isE2k : IsE2k 4 dGrp := by
     · apply Subtype.ext
       obtain ⟨u, hu⟩ := mem_dGrp_iff.mp a.2
       obtain ⟨v, hv⟩ := mem_dGrp_iff.mp b.2
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hu, ← hv, dPerm_mul, dPerm_mul]
+      rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hu, ← hv, dPerm_mul_closed, dPerm_mul_closed]
       congr 1
       apply Fin.ext
       simp [xorF, Nat.xor_comm]
     · intro x hx
       obtain ⟨u, hu⟩ := mem_dGrp_iff.mp hx
-      rw [← hu, pow_two, dPerm_mul_self u]
+      rw [← hu, pow_two, dPerm_sq_closed u]
   · rw [card_dGrp]
     norm_num
 
@@ -172,7 +166,7 @@ theorem card_fixO_sup_dGrp : Nat.card ↥(fixO ⊔ dGrp) = 128 := by
   have hI : Nat.card ↥(fixO ⊓ dGrp) = 2 := by
     have : Fact (Nat.Prime 2) := ⟨by norm_num⟩
     rw [inf_comm, dGrp_inf_fixO, Nat.card_zpowers,
-      orderOf_eq_prime (p := 2) (by rw [pow_two, ← dPerm_one, dPerm_mul_self])
+      orderOf_eq_prime (p := 2) (by rw [pow_two, ← dPerm_one, dPerm_sq_closed])
         (by decide +kernel)]
   have hI' : Nat.card ↥(K' ⊓ D') = 2 := by
     rw [hinf_eq]

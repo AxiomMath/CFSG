@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Tits83.Octagon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,7 +47,7 @@ private def Vsub (i : ℤ) (Vi Vni : Subgroup G) : Subgroup G := Vi ⊔ Wmid T i
 
 private theorem Vni_le_normalizer_Kleft {i : ℤ} {Vni : Subgroup G} (hi : 0 < i)
     (hVni : Vni ≤ T.U (n - i)) : Vni ≤ Subgroup.normalizer (Kleft T i : Set G) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun c hc => ?_
+  refine le_normalizer_of_forall_map_conj_le fun c hc => ?_
   refine CFSG.LieType.Steinberg.map_conj_le_iff.2 fun x hx => ?_
   have hc' : c ∈ T.U (n - i) := hVni hc
   obtain ⟨f, hf, hfx⟩ := (T.mem_win_iff_prod (a := 1) (b := n - i - 1) (by omega)).1 hx
@@ -69,7 +72,7 @@ private theorem Vni_le_normalizer_Kleft {i : ℤ} {Vni : Subgroup G} (hi : 0 < i
       simp only [commutatorElement_def]
       group
     rw [e]
-    refine _root_.IsConcreteLE.le_iff.mp ?_ hinv
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ hinv
     refine iSup₂_le fun t ht => ?_
     have ht' : k < t ∧ t < n - i := ht
     exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -81,7 +84,7 @@ private theorem Vni_le_normalizer_Kleft {i : ℤ} {Vni : Subgroup G} (hi : 0 < i
 
 private theorem Vi_le_normalizer_Kright {i : ℤ} {Vi : Subgroup G} (hi : 0 < i)
     (hVi : Vi ≤ T.U i) : Vi ≤ Subgroup.normalizer (Kright T i : Set G) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun c hc => ?_
+  refine le_normalizer_of_forall_map_conj_le fun c hc => ?_
   refine CFSG.LieType.Steinberg.map_conj_le_iff.2 fun x hx => ?_
   have hc' : c ∈ T.U i := hVi hc
   obtain ⟨f, hf, hfx⟩ := (T.mem_win_iff_prod (a := i + 1) (b := n - 1) (by omega)).1 hx
@@ -101,7 +104,7 @@ private theorem Vi_le_normalizer_Kright {i : ℤ} {Vi : Subgroup G} (hi : 0 < i)
   have hle : T.U k ≤ Kright T i := le_iSup₂_of_le k ⟨hk'.1, hk'.2⟩ le_rfl
   have hcomm : ⁅c, f k⁆ ∈ Kright T i := by
     have h := T.comm i k (by omega) (by omega) c hc' (f k) hfk
-    refine _root_.IsConcreteLE.le_iff.mp ?_ h
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
     refine iSup₂_le fun t ht => ?_
     have ht' : i < t ∧ t < k := ht
     exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -113,7 +116,7 @@ private theorem Vi_le_normalizer_Kright {i : ℤ} {Vi : Subgroup G} (hi : 0 < i)
 
 private theorem Vni_le_normalizer_Wmid {i : ℤ} {Vni : Subgroup G} (hi : 0 < i)
     (hVni : Vni ≤ T.U (n - i)) : Vni ≤ Subgroup.normalizer (Wmid T i : Set G) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun c hc => ?_
+  refine le_normalizer_of_forall_map_conj_le fun c hc => ?_
   refine CFSG.LieType.Steinberg.map_conj_le_iff.2 fun x hx => ?_
   have hc' : c ∈ T.U (n - i) := hVni hc
   obtain ⟨f, hf, hfx⟩ := (T.mem_win_iff_prod (a := i + 1) (b := n - i - 1) (by omega)).1 hx
@@ -138,7 +141,7 @@ private theorem Vni_le_normalizer_Wmid {i : ℤ} {Vni : Subgroup G} (hi : 0 < i)
       simp only [commutatorElement_def]
       group
     rw [e]
-    refine _root_.IsConcreteLE.le_iff.mp ?_ hinv
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ hinv
     refine iSup₂_le fun t ht => ?_
     have ht' : k < t ∧ t < n - i := ht
     exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -158,7 +161,7 @@ private theorem Vi_le_normalizer_Wmid {i : ℤ} {Vi : Subgroup G} (hi : 0 < i)
 private theorem Vi_le_normalizer_Wmid_sup_Vni {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 < i)
     (hi2 : 2 * i < n) (hVi : Vi ≤ T.U i) (hVni : Vni ≤ T.U (n - i)) :
     Vi ≤ Subgroup.normalizer ((Wmid T i ⊔ Vni : Subgroup G) : Set G) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le
+  refine le_normalizer_of_forall_map_conj_le
     (A := Vi) (M := Wmid T i ⊔ Vni) fun c hc => ?_
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
@@ -170,7 +173,7 @@ private theorem Vi_le_normalizer_Wmid_sup_Vni {i : ℤ} {Vi Vni : Subgroup G} (h
     have hcomm : ⁅c, x⁆ ∈ Wmid T i := by
       have h := T.comm i (n - i) (by omega) (by omega) c (hVi hc) x hx'
       have h' : c * x * c⁻¹ * x⁻¹ ∈ Wmid T i := by
-        refine _root_.IsConcreteLE.le_iff.mp ?_ h
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
         refine iSup₂_le fun t ht => ?_
         have ht' : i < t ∧ t < n - i := ht
         exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -194,24 +197,6 @@ private theorem coe_Vsub {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 < i) (hi2 : 2 *
   rw [Subgroup.coe_mul_of_right_le_normalizer_left (Wmid T i) Vni hVniW]
   rw [mul_assoc]
 
-private theorem sup_inf_assoc_of_normalizes {A B C : Subgroup G} (hAC : A ≤ C)
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) : (A ⊔ B) ⊓ C = A ⊔ (B ⊓ C) := by
-  apply le_antisymm
-  · intro x hx
-    have hxAB : x ∈ A ⊔ B := hx.1
-    have hxC : x ∈ C := hx.2
-    have hprod : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-      Subgroup.coe_mul_of_left_le_normalizer_right A B hAB
-    have hxAB' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hxAB
-    rw [hprod] at hxAB'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hxAB'
-    have hbC : b ∈ C := by
-      have h : a⁻¹ * (a * b) ∈ C := C.mul_mem (C.inv_mem (hAC ha)) hxC
-      simpa [mul_assoc] using h
-    exact (A ⊔ B ⊓ C).mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ⟨hb, hbC⟩)
-  · refine sup_le (le_inf le_sup_left hAC) ?_
-    exact le_inf (inf_le_left.trans le_sup_right) inf_le_right
-
 private theorem Aleft_inf_Bright_eq_Vsub {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 < i)
     (hi2 : 2 * i < n) (hVi : Vi ≤ T.U i) (hVni : Vni ≤ T.U (n - i)) :
     Aleft T i Vni ⊓ Bright T i Vi = Vsub T i Vi Vni := by
@@ -222,12 +207,12 @@ private theorem Aleft_inf_Bright_eq_Vsub {i : ℤ} {Vi Vni : Subgroup G} (hi : 0
     hVi.trans (le_iSup₂_of_le i ⟨by omega, by omega⟩ le_rfl)
   have h1 : (Vni ⊔ Kleft T i) ⊓ Bright T i Vi =
       Vni ⊔ (Kleft T i ⊓ Bright T i Vi) :=
-    sup_inf_assoc_of_normalizes hVniB (Vni_le_normalizer_Kleft T hi hVni)
+    sup_inf_eq_of_le' hVniB (Vni_le_normalizer_Kleft T hi hVni)
   have h2 : Kleft T i ⊓ Bright T i Vi = Vi ⊔ (Kleft T i ⊓ Kright T i) := by
     calc Kleft T i ⊓ Bright T i Vi = (Vi ⊔ Kright T i) ⊓ Kleft T i := by
           rw [Bright, inf_comm]
       _ = Vi ⊔ (Kright T i ⊓ Kleft T i) :=
-          sup_inf_assoc_of_normalizes hViKleft (Vi_le_normalizer_Kright T hi hVi)
+          sup_inf_eq_of_le' hViKleft (Vi_le_normalizer_Kright T hi hVi)
       _ = Vi ⊔ (Kleft T i ⊓ Kright T i) := by rw [inf_comm]
   have hK1K2 : Kleft T i ⊓ Kright T i = Wmid T i := by
     simp only [Kleft, Kright, Wmid]
@@ -247,7 +232,7 @@ private theorem Vsub_map_conj_le_Aleft {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 <
     have ha' : a ∈ T.U i := hVi ha
     have hcomm : ⁅g, a⁆ ∈ Kleft T i := by
       have h := T.comm 0 i hi (by omega) g hg a ha'
-      refine _root_.IsConcreteLE.le_iff.mp ?_ h
+      refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
       refine iSup₂_le fun t ht => ?_
       have ht' : 0 < t ∧ t < i := ht
       exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -263,7 +248,7 @@ private theorem Vsub_map_conj_le_Aleft {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 <
     have hk' : i + 1 ≤ k ∧ k ≤ n - i - 1 := hk
     have hcomm : ⁅g, x⁆ ∈ Kleft T i := by
       have h := T.comm 0 k (by omega) (by omega) g hg x hx
-      refine _root_.IsConcreteLE.le_iff.mp ?_ h
+      refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
       refine iSup₂_le fun t ht => ?_
       have ht' : 0 < t ∧ t < k := ht
       exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -278,7 +263,7 @@ private theorem Vsub_map_conj_le_Aleft {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 <
     have hc' : c ∈ T.U (n - i) := hVni hc
     have hcomm : ⁅g, c⁆ ∈ Kleft T i := by
       have h := T.comm 0 (n - i) (by omega) (by omega) g hg c hc'
-      refine _root_.IsConcreteLE.le_iff.mp ?_ h
+      refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
       refine iSup₂_le fun t ht => ?_
       have ht' : 0 < t ∧ t < n - i := ht
       exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -300,7 +285,7 @@ private theorem Vsub_map_conj_le_Bright {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 
     have hcomm : ⁅g, a⁆ ∈ Kright T i := by
       have h := T.comm i n (by omega) (by omega) a ha' g hg
       have h' : a * g * a⁻¹ * g⁻¹ ∈ Kright T i := by
-        refine _root_.IsConcreteLE.le_iff.mp ?_ h
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
         refine iSup₂_le fun t ht => ?_
         have ht' : i < t ∧ t < n := ht
         exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -324,7 +309,7 @@ private theorem Vsub_map_conj_le_Bright {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 
     have hcomm : ⁅g, x⁆ ∈ Kright T i := by
       have h := T.comm k n (by omega) (by omega) x hx g hg
       have h' : x * g * x⁻¹ * g⁻¹ ∈ Kright T i := by
-        refine _root_.IsConcreteLE.le_iff.mp ?_ h
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
         refine iSup₂_le fun t ht => ?_
         have ht' : k < t ∧ t < n := ht
         exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -347,7 +332,7 @@ private theorem Vsub_map_conj_le_Bright {i : ℤ} {Vi Vni : Subgroup G} (hi : 0 
     have hcomm : ⁅g, c⁆ ∈ Kright T i := by
       have h := T.comm (n - i) n (by omega) (by omega) c hc' g hg
       have h' : c * g * c⁻¹ * g⁻¹ ∈ Kright T i := by
-        refine _root_.IsConcreteLE.le_iff.mp ?_ h
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
         refine iSup₂_le fun t ht => ?_
         have ht' : n - i < t ∧ t < n := ht
         exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -482,7 +467,7 @@ private theorem conjClosure_le {A Y Z : Subgroup G} (h : ∀ a ∈ A,
 
 private theorem conjClosure_normalized (A Y : Subgroup G) :
     A ≤ Subgroup.normalizer (conjClosure A Y : Set G) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun a ha => ?_
+  refine le_normalizer_of_forall_map_conj_le fun a ha => ?_
   simp only [conjClosure, Subgroup.map_iSup]
   refine iSup₂_le fun b hb => ?_
   rw [← CFSG.LieType.Steinberg.map_conj_mul a b Y]
@@ -576,7 +561,7 @@ theorem lemma214 (hn : 3 ≤ n) {i : ℤ} (hi : 0 < i) (hi2 : 2 * i < n) (Vi Vni
       (A := T.U 0) (B := fun k => chainP T X k)
       (fun k => chainP_normalized_U0 T hX0 k)
   have hYn : T.U n ≤ Subgroup.normalizer (Y : Set G) := by
-    refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun u hu => ?_
+    refine le_normalizer_of_forall_map_conj_le fun u hu => ?_
     have hmap : Y.map (MulAut.conj u).toMonoidHom =
         ⨆ k, (chainP T X k).map (MulAut.conj u).toMonoidHom := by
       dsimp [Y]

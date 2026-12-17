@@ -63,7 +63,7 @@ theorem ggSixTCResidualExcluded_of_facts
       rw [h] at hJJ
       have hbot : ⁅J, J⁆ = ⊥ := le_bot_iff.mp hJJ
       rw [ggComponent_perfect hJcomp] at hbot
-      exact ggComponent_ne_bot hJcomp hbot
+      exact ne_bot_of_isComponentOf' hJcomp hbot
   have hodZ : Odd (Nat.card ↥(Subgroup.center ↥L)) := by
     have h := hz x hxD hx1
     rw [← hLK] at h
@@ -84,7 +84,7 @@ theorem ggSixTCResidualExcluded_of_facts
       rw [hEC] at hxbot
       exact hx1 (Subgroup.mem_bot.mp hxbot)
     obtain ⟨hab, hcard⟩ :=
-      isElemAbelian_sup_zpowers_of_card Nat.prime_three hEab hEcard hx3 hxE hcomm
+      LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hEab hEcard hx3 hxE hcomm
     refine ⟨E ⊔ Subgroup.zpowers x, sup_le_sup_right hEL (Subgroup.zpowers x), hab, ?_⟩
     simpa using hcard
   obtain ⟨T, hTx, hT2, hBT, hne⟩ := hc.stdType.2.1

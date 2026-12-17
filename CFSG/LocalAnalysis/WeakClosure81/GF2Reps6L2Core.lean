@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Lift
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Mod
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6ParrottL2
 public import CFSG.Quasithin.Background.CommVCommute
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,34 +14,10 @@ open CFSG.Quasithin Subgroup
 
 variable {V : Type*} [CommGroup V]
 
-private theorem conjAct_conj_of_mem {P : Type*} [Group P] {L : Subgroup P} {x : P}
-    (hx : x ∈ L) :
-    conjAct L ⟨x, L.le_normalizer hx⟩ = MulAut.conj (⟨x, hx⟩ : ↥L) := by
-  ext y
-  rw [AutOn.coe_conjAct_apply, MulAut.conj_apply]
-  rfl
-
 private theorem apply_commV_eq_of_isQuadratic {A : Subgroup (MulAut V)} (hA : IsQuadratic A)
     {a b : MulAut V} (ha : a ∈ A) (hb : b ∈ A) (v : V) :
     b (a v * v⁻¹) = a v * v⁻¹ :=
   hA (Subgroup.subset_closure ⟨a, ha, v, rfl⟩) b hb
-
-private theorem mem_center_of_conj_eq_one {X : Type*} [Group X] {z : X}
-    (hz : MulAut.conj z = 1) : z ∈ center X := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : z * g * z⁻¹ = g := by
-    have := congrArg (fun τ : MulAut X => τ g) hz
-    simpa [MulAut.conj_apply] using this
-  calc g * z = z * g * z⁻¹ * z := by rw [h1]
-    _ = z * g := by group
-
-private theorem sq_eq_one_of_conj_sq_eq_one {X : Type*} [Group X] (hZ : center X = ⊥)
-    {x : X} (h : MulAut.conj x * MulAut.conj x = 1) : x * x = 1 := by
-  have hc : MulAut.conj (x * x) = 1 := by rw [map_mul]; exact h
-  have hcent : x * x ∈ center X := mem_center_of_conj_eq_one hc
-  rw [hZ] at hcent
-  exact Subgroup.mem_bot.mp hcent
 
 private theorem commute_of_card_four {G : Type*} [Group G] {A : Subgroup G}
     (hA4 : Nat.card A = 4) {a b : G} (ha : a ∈ A)
@@ -117,7 +94,7 @@ private theorem exists_foote_data {L A : Subgroup (MulAut V)} (hZ : center ↥L 
       _ = MulAut.conj t₀ := ht₀.symm
   have ht₀N : (t₀ : MulAut V) ∈ N := L.le_normalizer t₀.2
   have hαt₀ : conjAct L ⟨(t₀ : MulAut V), ht₀N⟩ = MulAut.conj t₀ :=
-    conjAct_conj_of_mem t₀.2
+    conjAct_mk_eq_conj t₀.2
   have ht₀sq : t₀ * t₀ = 1 := by
     have hconj : MulAut.conj (t₀ * t₀) = 1 := by
       have hsqN : (⟨t, hAL htA⟩ : ↥N) * ⟨t, hAL htA⟩ = 1 :=
@@ -322,13 +299,13 @@ private theorem false_of_inner [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       Subtype.ext (hA2 t htA)
     have hconj : MulAut.conj t₀ * MulAut.conj t₀ = 1 := by
       rw [← hαt, ← map_mul, hsqN, map_one]
-    exact sq_eq_one_of_conj_sq_eq_one hZ hconj
+    exact mul_self_eq_one_of_conj hZ hconj
   have hu₀sq : u₀ * u₀ = 1 := by
     have hsqN : (⟨u, hAL huA⟩ : ↥(Subgroup.normalizer (L : Set (MulAut V)))) * ⟨u, hAL huA⟩ = 1 :=
       Subtype.ext (hA2 u huA)
     have hconj : MulAut.conj u₀ * MulAut.conj u₀ = 1 := by
       rw [← hαu, ← map_mul, hsqN, map_one]
-    exact sq_eq_one_of_conj_sq_eq_one hZ hconj
+    exact mul_self_eq_one_of_conj hZ hconj
   have ht₀1' : t₀ ≠ 1 := fun h => ht₀1 (by rw [h]; rfl)
   have hu₀1' : u₀ ≠ 1 := fun h => hu₀1 (by rw [h]; rfl)
   have htuN : (⟨t, hAL htA⟩ : ↥(Subgroup.normalizer (L : Set (MulAut V)))) * ⟨u, hAL huA⟩ =
@@ -449,7 +426,7 @@ private theorem false_of_inner [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   have hu₀N : (u₀ : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
     L.le_normalizer u₀.2
   have hαu₀ : conjAct L ⟨(u₀ : MulAut V), hu₀N⟩ = MulAut.conj u₀ :=
-    conjAct_conj_of_mem u₀.2
+    conjAct_mk_eq_conj u₀.2
   have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
   have hu₀inv : (u₀ : MulAut V)⁻¹ = (u₀ : MulAut V) :=
     inv_eq_of_mul_eq_one_right (congrArg (fun z : ↥L => (z : MulAut V)) hu₀sq)
@@ -533,7 +510,7 @@ theorem inner_of_l2AutFacts [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L A : Subgro
       L.le_normalizer a₀.2
     have hαa : conjAct L ⟨a, hAL haA⟩ = MulAut.conj a₀ := ha₀.symm
     have hαa₀ : conjAct L ⟨(a₀ : MulAut V), ha₀N⟩ = MulAut.conj a₀ :=
-      conjAct_conj_of_mem a₀.2
+      conjAct_mk_eq_conj a₀.2
     have hNmul : a * (a₀ : MulAut V)⁻¹ ∈
         Subgroup.normalizer (L : Set (MulAut V)) :=
       (Subgroup.normalizer (L : Set (MulAut V))).mul_mem (hAL haA)

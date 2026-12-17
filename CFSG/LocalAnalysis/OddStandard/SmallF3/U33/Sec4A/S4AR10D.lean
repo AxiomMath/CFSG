@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR10B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11E
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +74,7 @@ theorem r10_contra_aux [Finite G] (sl : SL34Data R Z X Y) {τ : G} (hτ2 : τ * 
     rw [pow_two]
     exact hτ2
   have hord : orderOf τ = 2 := orderOf_eq_prime hτsq hτ1
-  have hE₂el : IsElemAbelian 2 (zpowers τ) := isElemAbelian_zpowers hτsq
+  have hE₂el : IsElemAbelian 2 (zpowers τ) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hτsq
   have hE₂card : Nat.card (zpowers τ) = 2 := by
     rw [Nat.card_zpowers]
     exact hord
@@ -80,7 +82,7 @@ theorem r10_contra_aux [Finite G] (sl : SL34Data R Z X Y) {τ : G} (hτ2 : τ * 
     rw [eq_bot_iff]
     intro u hu
     obtain ⟨hu1, hu2⟩ := Subgroup.mem_inf.mp hu
-    rcases pt_eq_one_or_of_mem_zpowers hord hu2 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hord hu2 with rfl | rfl
     · exact Subgroup.one_mem _
     · exfalso
       rw [hE₁def] at hu1
@@ -93,7 +95,7 @@ theorem r10_contra_aux [Finite G] (sl : SL34Data R Z X Y) {τ : G} (hτ2 : τ * 
     exact (hc.zpow_right n).eq
   have hEel : IsElemAbelian 2 (E₁ ⊔ zpowers τ) := hE₁el.sup_of_commute hE₂el hcomm
   have hEcard : 16 ≤ Nat.card ↥(E₁ ⊔ zpowers τ) := by
-    have h1 := m11_card_mul_le_sup hinf
+    have h1 := sa_card_mul_le_sup hinf
     rw [hE₂card] at h1
     omega
   obtain ⟨K, hKE, hK16⟩ := exists_sub_card_sixteen hEel.isPGroup hEcard

@@ -7,12 +7,6 @@ public section
 
 namespace CFSG.ClassicalInvolution
 
-theorem pPrimeCore_two_eq_oddCore (G : Type*) [Group G] : CFSG.pPrimeCore 2 G = CFSG.oddCore G := by
-  unfold CFSG.pPrimeCore CFSG.oddCore
-  congr 1
-  ext N
-  exact and_congr_right fun _ => Nat.coprime_two_left
-
 theorem eq_bot_of_pPrimeCore_eq_bot {G : Type*} [Group G] (hG : CFSG.pPrimeCore 2 G = ⊥)
     (N : Subgroup G) [N.Normal] (hN : Odd (Nat.card N)) : N = ⊥ := by
   rw [← le_bot_iff, ← hG]

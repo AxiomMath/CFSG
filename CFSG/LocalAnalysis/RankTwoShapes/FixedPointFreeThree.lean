@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.FixedPointFree
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -54,10 +57,6 @@ private theorem rcomm_delta_commute_of_conj_eq (phi : MulAut Q)
   group at h
   simpa [mul_assoc] using h
 
-theorem fpfThree_cube (α : MulAut Q) (hα : α ^ 3 = 1) (x : Q) : α (α (α x)) = x := by
-  have hq := congrArg (fun g : MulAut Q => g x) hα
-  simpa [pow_succ] using hq
-
 private theorem rcomm_mul_left_of_central (hcen : ∀ x w g : Q, Commute (rcomm x w) g)
     (x y z : Q) : rcomm (x * y) z = rcomm x z * rcomm y z := by
   rw [rcomm_mul_left]
@@ -68,22 +67,12 @@ private theorem rcomm_mul_left_of_central (hcen : ∀ x w g : Q, Commute (rcomm 
 
 variable [Finite Q]
 
-theorem fpfThree_norm (α : MulAut Q) (hα : α ^ 3 = 1) (hfpf : ∀ x : Q, α x = x → x = 1)
-    (x : Q) : x * α x * α (α x) = 1 := by
-  have hFPF : MonoidHom.FixedPointFree (fun q : Q => α q) := fun q hq => hfpf q hq
-  have hperiod : (fun q : Q => α q)^[3] = id := by
-    ext q
-    have hq := congrArg (fun g : MulAut Q => g q) hα
-    simpa [pow_succ, Function.iterate_succ_apply] using hq
-  have hnorm := MonoidHom.FixedPointFree.prod_pow_eq_one hFPF hperiod x
-  simpa [Function.iterate_succ_apply, mul_assoc, Finset.prod_range_succ] using hnorm
-
 theorem fpfThree_commute (α : MulAut Q) (hα : α ^ 3 = 1) (hfpf : ∀ x : Q, α x = x → x = 1)
     (q : Q) : Commute q (α q) := by
   have hq := fpfThree_norm α hα hfpf q
   have hqq := fpfThree_norm α hα hfpf (q * α q)
   simp only [map_mul] at hqq
-  rw [fpfThree_cube α hα] at hqq
+  rw [alpha_three_apply α hα] at hqq
   have hc : α (α q) = (q * α q)⁻¹ := eq_inv_of_mul_eq_one_right hq
   rw [hc] at hqq
   group at hqq
@@ -172,3 +161,44 @@ theorem fixedPointFree_three_class_two (α : MulAut Q) (hα : α ^ 3 = 1)
     fpfThree_norm α hα hfpf⟩
 
 end CFSG.RankTwoShapes
+
+end
+
+namespace CFSG.ComponentClassification.Foote5
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inv_conj_mem_L512 {V : Subgroup G} {g : G} (hg : ∀ w ∈ V, g * w * g⁻¹ ∈ V) {w : G}
+    (hw : w ∈ V) : g⁻¹ * w * g ∈ V := by
+  have h1 := (mem_normalizer_iff.mp (inv_mem (mem_normalizer_of_forall_conj_mem hg)) w).mp hw
+  rwa [inv_inv] at h1
+
+end CFSG.ComponentClassification.Foote5
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem cn_mem_normalizer_sup_of_mem {A B C : Subgroup X} (hAC : A ≤ C)
+    (hBn : C ≤ normalizer (B : Set X)) {o : X} (ho : o ∈ B) :
+    o ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
+  apply mem_normalizer_of_map_le
+  rw [Subgroup.map_sup]
+  refine sup_le ?_ ?_
+  · rintro _ ⟨a, ha, rfl⟩
+    have h1 : a⁻¹ * o * a ∈ B := by
+      have := (mem_normalizer_iff.1 (hBn (C.inv_mem (hAC ha))) o).1 ho
+      rwa [inv_inv] at this
+    have h2 : (MulAut.conj o).toMonoidHom a = a * ((a⁻¹ * o * a) * o⁻¹) := by
+      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+      group
+    rw [h2]
+    exact Subgroup.mul_mem_sup ha (B.mul_mem h1 (B.inv_mem ho))
+  · rintro _ ⟨b, hb, rfl⟩
+    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+    exact le_sup_right (a := A) (B.mul_mem (B.mul_mem ho hb) (B.inv_mem ho))
+
+end CFSG.OddStandard.Solomon75

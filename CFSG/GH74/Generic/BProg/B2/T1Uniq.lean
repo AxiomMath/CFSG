@@ -6,6 +6,8 @@ import CFSG.GH74.Generic.BProg.B2.Thm2AssemblyC2
 import CFSG.GH74.Generic.BProg.B2.Thm2AssemblyC3
 import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14
 public import CFSG.GH74.Generic.BProg.B2.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem odd_orderOf_of_mk_eq_one {y : G} (hyM : y ∈ M)
 theorem eq_one_of_mem_sup_of_commute {Y : Type} [Group Y] {L₁ L₂ : Subgroup Y}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h1 : center ↥L₁ = ⊥) (h2 : center ↥L₂ = ⊥) {z : Y}
     (hz : z ∈ L₁ ⊔ L₂) (hzc : ∀ w ∈ L₁ ⊔ L₂, w * z = z * w) : z = 1 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (Thm2AssemblyC3.mem_sup_iff hc).1 hz
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hz
   have ha1 : a = 1 := by
     have hmem : (⟨a, ha⟩ : ↥L₁) ∈ center ↥L₁ := by
       rw [Subgroup.mem_center_iff]
@@ -157,8 +159,8 @@ theorem preuniq_of_core
       rw [← hF]; exact hbar
     rw [hsup] at hyH hbar
     have h1' : ybar = 1 :=
-      eq_one_of_mem_sup_of_commute hc (Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hL₁.1 hs₁)
-        (Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hL₂.1 hs₂) hyH
+      eq_one_of_mem_sup_of_commute hc (L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₁.1 hs₁)
+        (L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₂.1 hs₂) hyH
         (fun w hw => Subgroup.mem_centralizer_iff.1 hbar w hw)
     have := odd_orderOf_of_mk_eq_one hyM h1'
     rw [hy2] at this

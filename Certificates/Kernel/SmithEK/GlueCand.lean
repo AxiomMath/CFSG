@@ -95,8 +95,8 @@ theorem vec_mem (h : InvHyp A π) {i i' : ℕ} (hi : i < 891) (hi' : i' < 891)
     (him : ⇑π '' wPlane i = wPlane i') :
     decode (wd.W.getD i' 0 ^^^ wd.W.getD i 0) ∈ commSpace A := by
   have e : decode (wd.W.getD i' 0 ^^^ wd.W.getD i 0) = A (wtV i) - wtV i := by
-    rw [decode_xor, ← wtArr_wd hi', ← wtArr_wd hi, CFSG.LargeExtraspecial.SMod20.wtArr_get hi', CFSG.LargeExtraspecial.SMod20.wtArr_get hi,
-      sub_eq_add_V,
+    rw [decode_xor, ← wtArr_wd hi', ← wtArr_wd hi, CFSG.SmithE.K.wtArr_get hi', CFSG.SmithE.K.wtArr_get hi,
+      CFSG.GF2Type.SmithTypeE.L6.sub_eq_add_V,
       h.wtV_eq hi hi' him]
     rfl
   rw [e]
@@ -123,8 +123,8 @@ theorem rep_concl {k : ℕ} (hk : k < 29) (h : InvHyp A π)
     have hq := hsing _ (vec_mem h hi hi' him)
     have e1 := hwt _ hi'
     have e2 := hwt _ hi
-    rw [wtV, ← CFSG.LargeExtraspecial.SMod20.wtArr_get hi', wtArr_wd hi'] at e1
-    rw [wtV, ← CFSG.LargeExtraspecial.SMod20.wtArr_get hi, wtArr_wd hi] at e2
+    rw [wtV, ← CFSG.SmithE.K.wtArr_get hi', wtArr_wd hi'] at e1
+    rw [wtV, ← CFSG.SmithE.K.wtArr_get hi, wtArr_wd hi] at e2
     rw [decode_xor, QuadraticMap.map_add (⇑q), hpol, fModel_decode, hfB, e1, e2] at hq
     exact absurd hq (by decide)
   ·

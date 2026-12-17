@@ -41,7 +41,7 @@ theorem card_commW_le_relIndex (hS : Sit H M S) (hp : S34.PD β α') (c : Chart2
         ⟨⁅v, (u1 : G)⁆, hmem _ u1.2⟩ * ⟨⁅v, (u2 : G)⁆, hmem _ u2.2⟩ := by
       apply Subtype.ext
       show ⁅v, (u1 : G) * u2⁆ = ⁅v, (u1 : G)⁆ * ⁅v, (u2 : G)⁆
-      have hab := F7.isElemAbelian_comm (Vn_isElemAbelian hS α') u1.2 (hmem _ u2.2)
+      have hab := StandardType.a8nr_comm_of_mem (Vn_isElemAbelian hS α') u1.2 (hmem _ u2.2)
       calc ⁅v, (u1 : G) * u2⁆ = ⁅v, (u1 : G)⁆ * ((u1 : G) * ⁅v, (u2 : G)⁆ * (u1 : G)⁻¹) := by
             simp only [commutatorElement_def]; group
         _ = ⁅v, (u1 : G)⁆ * ⁅v, (u2 : G)⁆ := by rw [hab]; simp

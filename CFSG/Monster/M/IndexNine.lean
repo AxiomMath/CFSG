@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSe
 public import CFSG.Monster.VisQuot.SylowT
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.YGroups.Y443.Tri.Finiteness
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -20,12 +21,6 @@ open CFSG.Monster.Visible (Gvis)
 open CFSG.Monster.VisQuot (Tmat Tvis mem_toMat toMat_le_centralizer rhoQvis_le_Tvis xGmat_mem_Tmat
   isSylowTwoOf_Tmat)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
-
-theorem xGmat_ne_one : xGmat ≠ 1 := by
-  intro h
-  have h1 : CFSG.Monster.Generated.xmat = (1 : SpaceB ≃ₗ[ℚ] SpaceB) := congrArg Subtype.val h
-  rw [CFSG.Monster.Generated.xmat_eq_xB] at h1
-  exact CFSG.Monster.Griess.one_ne_xB h1.symm
 
 theorem mem_Tmat_and_commute_iff (t : Gmat) :
     (t ∈ Tmat ∧ ∀ y ∈ Tmat, t * y = y * t) ↔ t = 1 ∨ t = xGmat := by

@@ -26,17 +26,6 @@ private theorem card_ambientDerived_three :
   rw [← card_derivedSeries]
   exact card_derivedSeries_C₄.2.2.2
 
-private theorem commute_of_mem_ambientDerived_two
-    {a b : Equiv.Perm (Fin 42)}
-    (ha : a ∈ ambientDerived C₄ 2) (hb : b ∈ ambientDerived C₄ 2) : a * b = b * a := by
-  have hbot : ⁅ambientDerived C₄ 2, ambientDerived C₄ 2⁆ = ⊥ := by
-    apply Subgroup.eq_bot_of_card_eq
-    simpa only [ambientDerived] using card_ambientDerived_three
-  have hmem : ⁅a, b⁆ ∈ ⁅ambientDerived C₄ 2, ambientDerived C₄ 2⁆ :=
-    Subgroup.commutator_mem_commutator ha hb
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact commutatorElement_eq_one_iff_mul_comm.1 hmem
-
 private theorem conj_mem_ambientDerived {c : Equiv.Perm (Fin 42)} (hc : c ∈ C₄) :
     ∀ (k : ℕ) {x : Equiv.Perm (Fin 42)}, x ∈ ambientDerived C₄ k →
       c * x * c⁻¹ ∈ ambientDerived C₄ k := by
@@ -96,7 +85,7 @@ theorem conj_eq_inv_of_mem_derived {u p : Equiv.Perm (Fin 42)}
     calc
       u * (p * q) * u⁻¹ = q * (u * q * u⁻¹) := by rw [hqdef]; group
       _ = q * p := by rw [huq]
-      _ = p * q := commute_of_mem_ambientDerived_two hqP hp
+      _ = p * q := ComponentClassification.Foote5.L34Group.commute_of_mem_derived hqP hp
   have hvcent : p * q ∈ Subgroup.centralizer ({u} : Set (Equiv.Perm (Fin 42))) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (mul_inv_eq_iff_eq_mul.1 huv).symm

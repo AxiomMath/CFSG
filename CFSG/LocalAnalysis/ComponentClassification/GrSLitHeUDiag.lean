@@ -54,7 +54,7 @@ theorem commute_of_diagonal {a : X} (ha : a * a = 1) {C M T : Subgroup X} (hMC :
   set K := M ⊔ N with hK
   set H := K ⊓ centralizer ({a} : Set X) with hH
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hmemN : ∀ x, x ∈ N ↔ a * x * a⁻¹ ∈ M := fun x => UnbalancedLayer.mem_conjugate_iff
+  have hmemN : ∀ x, x ∈ N ↔ a * x * a⁻¹ ∈ M := fun x => SolAltLit.mem_conjugate_iff_conj
   have hMN : ∀ m ∈ M, a * m * a⁻¹ ∈ N := fun m hm => by
     rw [hmemN, show a * (a * m * a⁻¹) * a⁻¹ = (a * a) * m * (a * a)⁻¹ by group, ha]
     simpa using hm
@@ -111,7 +111,7 @@ theorem commute_of_diagonal {a : X} (ha : a * a = 1) {C M T : Subgroup X} (hMC :
           _ = m₁ * (a * m₁ * a⁻¹) * (m₂ * (a * m₂ * a⁻¹)) := by group }
   have hδ : ∀ m : ↥M, δ m = (m : X) * (a * m * a⁻¹) := fun m => rfl
   have hδK : ∀ m : ↥M, δ m ∈ K := fun m =>
-    mul_mem (mem_sup_left m.2) (mem_sup_right (hMN m m.2))
+    mul_mem (Subgroup.mem_sup_left m.2) (Subgroup.mem_sup_right (hMN m m.2))
   have hδa : ∀ m : ↥M, δ m ∈ centralizer ({a} : Set X) := by
     intro m
     rw [mem_centralizer_singleton_iff, hδ]

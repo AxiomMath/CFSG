@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec711Setup
 public import CFSG.RankThree.GF2n.Stroth80.Sec83Card
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailAssembly1015
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -37,7 +38,7 @@ theorem n12Lemma2_of (h34 : Stroth34Statement) (h52c : Stroth52cStatement) :
     N12Lemma2Statement := by
   classical
   intro G _ _ M Q Z B hc n t hs
-  have hVW := Vt_le_Wt_of_34 h34 hc hs.toSec5
+  have hVW := HS6.Vt_le_Wt h34 hc hs.toSec5
   have hVab : ∀ a ∈ Vt M (LB M Q B) B Z t, ∀ b ∈ Vt M (LB M Q B) B Z t, ⁅a, b⁆ = 1 := by
     intro a ha b hb
     have h1 := Subgroup.mem_centralizer_iff.mp (hVW ha).2 b hb
@@ -55,7 +56,7 @@ theorem n12Lemma2_of (h34 : Stroth34Statement) (h52c : Stroth52cStatement) :
     set W := Wt Q V with hW
     obtain ⟨hZQ, hZc, hcomm, hsq⟩ := n12Q_holds G M Q Z B hc
     have hnd := n12Lemma1_holds G M Q Z B hc lam hlam
-    have hZV : Z ≤ V := sec39_Z_le_Vt
+    have hZV : Z ≤ V := aux_Z_le_Vt
     have hVQ : V ≤ Q := hc.Vt_le_Q t
     have hWQ : W ≤ Q := inf_le_left
     have hZW : Z ≤ W := hZV.trans (by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3TenFam
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10DirectSupport
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,31 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
-
-omit [Finite T] in
-private theorem s16t_ten_decomp_unique {A B : Subgroup T} (hd : Disjoint A B)
-    {u u' : T} (hu : u ∈ A) (hu' : u' ∈ A) {v v' : T} (hv : v ∈ B) (hv' : v' ∈ B)
-    (h : u * v = u' * v') : u = u' ∧ v = v' := by
-  have hkey : u⁻¹ * u' = v * v'⁻¹ := by
-    calc u⁻¹ * u' = u⁻¹ * u' * (v' * v'⁻¹) := by group
-      _ = u⁻¹ * (u' * v') * v'⁻¹ := by group
-      _ = u⁻¹ * (u * v) * v'⁻¹ := by rw [← h]
-      _ = v * v'⁻¹ := by group
-  have hmem : u⁻¹ * u' ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem hu) hu', by rw [hkey]; exact B.mul_mem hv (B.inv_mem hv')⟩
-  rw [hd.eq_bot, Subgroup.mem_bot] at hmem
-  have hu_eq : u = u' := inv_mul_eq_one.1 hmem
-  refine ⟨hu_eq, ?_⟩
-  have hv_eq : v * v'⁻¹ = 1 := by rw [← hkey, hu_eq]; exact inv_mul_cancel u'
-  exact mul_inv_eq_one.1 hv_eq
-
-private theorem s16t_ten_rk_add_one_le_of_lt {V : Type*} [CommGroup V] [Finite V]
-    (hV : ∀ v : V, v ^ 2 = 1) {H K : Subgroup V} (h : H < K) : rk ↥H + 1 ≤ rk ↥K := by
-  have hle : rk ↥H ≤ rk ↥K := rk_mono h.le
-  have hne : rk ↥H ≠ rk ↥K := by
-    intro heq
-    exact h.ne (eq_of_le_of_rk_le hV h.le (le_of_eq heq.symm))
-  omega
 
 
 theorem s16t_ten_fix_complement_of_four (hT : ∀ t : T, t ^ 2 = 1) {ι : Type} [Fintype ι]

@@ -26,38 +26,6 @@ theorem isOfType_chev_of_harrisF {p : ℕ} {K : Type*} [Group K] (h : IsOfType (
   obtain ⟨n, -, hn⟩ := hY'
   exact ⟨.PSL, 2, n, hn⟩
 
-theorem pPrimeCore_eq_bot {Y : Type} [Group Y] [Finite Y] (hq : IsQuasisimple Y)
-    (hZ : IsPGroup 2 ↥(center Y)) : pPrimeCore 2 Y = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : (pPrimeCore 2 Y).Normal := pPrimeCore_normal
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hn with h | h
-  · exfalso
-    have hodd : Odd (Nat.card Y) := by
-      have h1 := pPrimeCore_coprime_card (p := 2) (G := Y)
-      rw [h, card_top] at h1
-      exact Nat.coprime_two_left.mp h1
-    have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-    have : Group.IsPerfect Y := hq.1
-    have := LocalCores.isQuasisimple_nontrivial hq
-    exact Group.IsPerfect.not_isSolvable Y hsolv
-  · rw [eq_bot_iff]
-    intro x hx
-    rw [mem_bot]
-    have hxZ := h hx
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hZ) ⟨x, hxZ⟩
-    rw [Subgroup.orderOf_mk] at hk
-    have hdvd : orderOf x ∣ Nat.card (pPrimeCore 2 Y) := Subgroup.orderOf_dvd_natCard _ hx
-    have hodd : Odd (Nat.card (pPrimeCore 2 Y)) :=
-      Nat.coprime_two_left.mp pPrimeCore_coprime_card
-    have h1 := hodd.of_dvd_nat hdvd
-    rw [hk] at h1
-    rcases k with _ | k
-    · rw [pow_zero, orderOf_eq_one_iff] at hk
-      exact hk
-    · exfalso
-      rw [pow_succ] at h1
-      exact (Nat.not_odd_iff_even.mpr (Even.mul_left even_two _)) h1
-
 theorem single_of_lieModel_layerIn {G : Type} [Group G] [Finite G] {C : Subgroup G} {p m : ℕ}
     (hp2 : p ≠ 2) (hL : Blueprint.LieModel ↥(GSThmB.layerIn C) .PSL 2 p m) :
     IsTwoComponentIn (GSThmB.layerIn C) C ∧
@@ -67,7 +35,7 @@ theorem single_of_lieModel_layerIn {G : Type} [Group G] [Finite G] {C : Subgroup
   set P := pLayer ↥C 2 with hPdef
   have hEC : GSThmB.layerIn C ≤ C := map_subtype_le P
   have hEP : (GSThmB.layerIn C).subgroupOf C = P := subgroupOf_map_subtype_eq P
-  obtain ⟨hs, hnab⟩ := L415.simple_nonabelian_of_lieModel hL
+  obtain ⟨hs, hnab⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hL
   have heven := even_card_of_lieModel_psl2 hp2 hL
   have hOE : pPrimeCore 2 ↥(GSThmB.layerIn C) = ⊥ := by
     have : (pPrimeCore 2 ↥(GSThmB.layerIn C)).Normal := pPrimeCore_normal
@@ -216,7 +184,7 @@ end L36
 theorem harris36NonsimpleInput_of_printed (h : Harris81Lemma36NonsimpleInput) :
     Harris36NonsimpleInput := by
   intro Y _ _ hq hns hZ p m hp hp2 hm h16 hF hnM τ hτ hK
-  have hO := L36.pPrimeCore_eq_bot hq hZ
+  have hO := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hq hZ
   obtain ⟨hKc, huniq, hKL⟩ := L36.single_of_lieModel_layerIn hp2 hK
   rcases h Y hq hO p hp hp2 (L36.isOfType_chev_of_harrisF hF) τ hτ m hm h16 _ hKc huniq hKL hns
     hnM with ⟨hJ2, hZ2, hout⟩ | ⟨hHS, hZ2, hFst, hin⟩ | ⟨hL34, hZ16, hout⟩ | ⟨k, hmk, hL⟩

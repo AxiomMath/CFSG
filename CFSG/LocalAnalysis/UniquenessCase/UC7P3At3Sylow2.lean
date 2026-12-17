@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.I18_10Basic
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.RankThree.PartOne.CTP.StrongPQuotient
 import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_isSylowOf_two_of_index_eq_three (k : Sec7Core4 G) {H : Subgroup G
   have hSHM : S ≤ H ⊓ k.M := hSY.trans hYM
   have hSH : S ≤ H := hSHM.trans inf_le_left
   have hSF : (S.subgroupOf H).map (QuotientGroup.mk' K₀) ≤ F :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i1810_le_of_not_dvd_index
+    i1810_le_of_not_dvd_index
       (hS2.comap_subtype.map _) (by rw [hidx]; norm_num)
   refine ⟨S, CFSG.ABGLocalTools.isSylowOf_iff.2 ⟨hSHM, hS2, fun h => ?_⟩,
     hSY.trans inf_le_right, ?_, hSF⟩

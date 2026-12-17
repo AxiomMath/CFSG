@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8CartanW
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12c
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,7 +59,7 @@ theorem factCartanPointG2_holds : FactCartanPointG2 := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have := finite_cayleyGroup (F := K)
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [eq_map_psiG_of_sylow hg, inf_normalizer_eqG hf hc0 hc1 g] at hD
@@ -94,7 +95,7 @@ theorem factCartanLineG2_holds : FactCartanLineG2 := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have := finite_cayleyGroup (F := K)
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [eq_map_psiG_of_sylow hg, inf_normalizer_eqG hf hc0 hc1 g] at hD

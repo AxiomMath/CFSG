@@ -327,7 +327,7 @@ noncomputable def jankoHyp [(zpowers f).Normal] : JankoHyp₀ (Γ ⧸ zpowers f)
   abelian_sylow := h.quot_abelian_sylow
   t := QuotientGroup.mk t
   orderOf_t := by
-    have htz : t ∉ zpowers f := fun hm => h.t_not_mem (mem_sup_left hm)
+    have htz : t ∉ zpowers f := fun hm => h.t_not_mem (Subgroup.mem_sup_left hm)
     refine orderOf_eq_prime ?_ (mk_ne_one_of_not_mem htz)
     rw [← QuotientGroup.mk_pow, pow_two, h.t_mul_t, QuotientGroup.mk_one]
   F := D.map (QuotientGroup.mk' (zpowers f))
@@ -345,7 +345,7 @@ noncomputable def jankoHyp [(zpowers f).Normal] : JankoHyp₀ (Γ ⧸ zpowers f)
       exact QuotientGroup.eq.1 this
     have e : t = d * (d⁻¹ * t) := by group
     rw [e]
-    exact mul_mem (mem_sup_right hd) (mem_sup_left hz)
+    exact mul_mem (Subgroup.mem_sup_right hd) (Subgroup.mem_sup_left hz)
   centralizer_eq := by
     apply le_antisymm
     · intro x hx

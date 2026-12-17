@@ -10,27 +10,6 @@ namespace CFSG.StronglyEmbedded.UniqueCoset
 open CFSG.GH74.Uniqueness CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
 
-theorem isSolvable_normalizer_sylow {X : Type*} [Group X] [Finite X] (S : Sylow 2 X) :
-    Group.IsSolvable ↥(Subgroup.normalizer ((S : Subgroup X) : Set X)) := by
-  set N := Subgroup.normalizer ((S : Subgroup X) : Set X) with hN
-  have hSN : (S : Subgroup X) ≤ N := Subgroup.le_normalizer
-  have hTn : ((S : Subgroup X).subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hS : Group.IsSolvable ↥(S : Subgroup X) := by
-    have := S.isPGroup.isNilpotent
-    infer_instance
-  have hT : Group.IsSolvable ↥((S : Subgroup X).subgroupOf N) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hSN).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hSN).injective
-  have hodd : Odd (Nat.card (↥N ⧸ (S : Subgroup X).subgroupOf N)) := by
-    change Odd ((S : Subgroup X).relIndex N)
-    refine Nat.not_even_iff_odd.1 fun he => S.not_dvd_index ?_
-    exact dvd_trans (even_iff_two_dvd.1 he) (Subgroup.relIndex_dvd_index_of_le hSN)
-  have hQ : Group.IsSolvable (↥N ⧸ (S : Subgroup X).subgroupOf N) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact Group.isSolvable_of_ker_le_range ((S : Subgroup X).subgroupOf N).subtype
-    (QuotientGroup.mk' ((S : Subgroup X).subgroupOf N))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 theorem isSolvable_outer_of_isBenderGroup {K : Type} [Group K]
     (h : BenderSuzuki.IsBenderGroup K) : Group.IsSolvable (Outer K) := by
   obtain ⟨n, i, e, hT⟩ := Bender.isBenderGroup_iff_exists_benderType.mp h
@@ -48,26 +27,6 @@ theorem isSolvable_outer_of_isBenderGroup {K : Type} [Group K]
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 variable {G : Type} [Group G]
-
-theorem mem_of_conjNormal_mem_inner {F : Subgroup G} [F.Normal]
-    (hFc : Subgroup.centralizer (F : Set G) = ⊥) {g : G}
-    (hg : MulAut.conjNormal g ∈ inner ↥F) : g ∈ F := by
-  obtain ⟨f, hf⟩ := hg
-  have hcen : (f : G)⁻¹ * g ∈ Subgroup.centralizer (F : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have hfx : (f : G) * x * (f : G)⁻¹ = g * x * g⁻¹ := by
-      have := congrArg (fun φ : MulAut ↥F => ((φ ⟨x, hx⟩ : ↥F) : G)) hf
-      simpa [MulAut.conj_apply, MulAut.conjNormal_apply] using this
-    calc x * ((f : G)⁻¹ * g) = (f : G)⁻¹ * ((f : G) * x * (f : G)⁻¹) * g := by group
-      _ = (f : G)⁻¹ * (g * x * g⁻¹) * g := by rw [hfx]
-      _ = (f : G)⁻¹ * g * x := by group
-  rw [hFc, Subgroup.mem_bot] at hcen
-  have hgf : g = f := by
-    calc g = (f : G) * ((f : G)⁻¹ * g) := by group
-      _ = f := by rw [hcen, mul_one]
-  rw [hgf]
-  exact f.2
 
 theorem conj_mem_of_mem_centralizer {H : Subgroup G} {z a : G}
     (h1 : ∃! c : G ⧸ H, z • c = c) (ha : z • (a : G ⧸ H) = a) {c : G}
@@ -109,7 +68,7 @@ theorem exists_sylow_eq_normalizer_of_ZDConclusion (hz : orderOf z = 2) {F : Sub
   rcases hZD with hrank | ⟨-, -, -, -, -, -, -, -, -, hBorel, -⟩
   · exfalso
     have h2 : 2 ≤ CFSG.Assembly.twoRank ↥L :=
-      CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound ↥L hnab heven
+      Assembly.LowTwoRank.two_le_twoRank ↥L hnab heven
     have h4 : CFSG.Assembly.twoRank ↥L = CFSG.Open.twoRank ↥L := rfl
     omega
   obtain ⟨e, he⟩ := exists_mulEquiv_derivedBar ↥L hD hO
@@ -146,7 +105,7 @@ theorem isSolvable_centralizer_of_ZDConclusion (hz : orderOf z = 2)
   have hLn : L.Normal := hLF ▸ hFn
   have hB : Group.IsSolvable ↥(H.subgroupOf L) := by
     rw [show H.subgroupOf L = _ from hS]
-    exact isSolvable_normalizer_sylow S
+    exact ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow S
   have hHL : Group.IsSolvable ↥(H ⊓ L) := by
     have := Group.isSolvable_of_surjective
       (f := ((H.subgroupOf L).equivMapOfInjective L.subtype L.subtype_injective).toMonoidHom)
@@ -177,7 +136,7 @@ theorem isSolvable_centralizer_of_ZDConclusion (hz : orderOf z = 2)
   intro c hc
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hc
-  have hcL : (c : G) ∈ L := hLF ▸ mem_of_conjNormal_mem_inner hFc hc
+  have hcL : (c : G) ∈ L := hLF ▸ LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.mem_of_conjNormal_mem_inner hFc hc
   exact ⟨⟨c, Subgroup.mem_inf.2 ⟨c.2, hcL⟩⟩, rfl⟩
 
 theorem isSolvable_centralizer_of_uniqueCoset (hH : H ≠ ⊤) (hz : orderOf z = 2)

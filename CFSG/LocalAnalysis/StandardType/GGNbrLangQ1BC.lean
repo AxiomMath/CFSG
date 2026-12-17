@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1RLevel
 public import CFSG.LocalAnalysis.StandardType.GGCentInnerDiagModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem ggAutFixedSubgroup_inner_actor_spProj {K : Type} [Field K] [Finite K] [C
   obtain ⟨s, hs⟩ := hA hu
   have hconj : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenSpGroup K m) →* MulAut _) :=
-    mulAut_conj_injective (TableBSymp.center_spProj_eq_bot (K := K) (m := m))
+    conj_injective_of_center_bot (TableBSymp.center_spProj_eq_bot (K := K) (m := m))
   have hord : orderOf u = orderOf s := by
     rw [← hs]
     exact orderOf_injective _ hconj s
@@ -34,7 +35,7 @@ theorem ggAutFixedSubgroup_inner_actor_spProj {K : Type} [Field K] [Finite K] [C
     exact hodd
   have hmap : (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenSpGroup K m)))).map
         e.toMonoidHom = Subgroup.centralizer ({e s} : Set ↥(LargeEvenSpGroup K m)) := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ s
+    have h := map_inf_centralizer_singleton e.toMonoidHom e.injective ⊤ s
     rwa [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at h
   let eC : ↥(Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenSpGroup K m)))) ≃*
       ↥(Subgroup.centralizer ({e s} : Set ↥(LargeEvenSpGroup K m))) :=
@@ -44,7 +45,7 @@ theorem ggAutFixedSubgroup_inner_actor_spProj {K : Type} [Field K] [Finite K] [C
   have hC'' : IsComponentOf C'
       (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenSpGroup K m)))) := by
     have h := hC'
-    rw [← hs, ggAutFixedSubgroup_mulAut_conj] at h
+    rw [← hs, D4Inner.four_ggAutFixed_conj] at h
     exact h
   have hmark : LargeEvenMarking ↥C' (fun _ _ _ _ _ _ => True) :=
     largeEvenMarking_of_isComponentOf_mulEquiv eC

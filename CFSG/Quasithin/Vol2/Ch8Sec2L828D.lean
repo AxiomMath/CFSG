@@ -131,7 +131,7 @@ omit [Finite G] in
 theorem eq_of_le_sup_828 {B K N T : Subgroup G} (hB : B ∈ cComp (B ⊔ T)) (hK : K ∈ cComp N)
     (hBK : B ≤ K) (hKBT : K ≤ B ⊔ T) : K = B := by
   have hBsub : IsSubnormal B K := A3.subnormal_of_le_of_le (subnormal_of_mem_cComp hB) hBK hKBT
-  have hBN : IsSubnormal B N := A3.subnormal_trans hBsub (subnormal_of_mem_cComp hK)
+  have hBN : IsSubnormal B N := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hBsub (subnormal_of_mem_cComp hK)
   by_contra hne
   exact not_subnormal_of_mem_cComp hK (lt_of_le_of_ne hBK (Ne.symm hne))
     (ne_bot_of_mem_cComp hB) (perfect_of_mem_cComp hB) hBN

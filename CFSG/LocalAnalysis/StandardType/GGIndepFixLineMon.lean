@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineMonA
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -87,15 +88,15 @@ private lemma l6km_monomial_involution {p N : ℕ} [Fact p.Prime] {V : Type} [Ad
         have h1r : f.repr (((a : ↥Q) : ↥T ≃ₗ[ZMod p] ↥T) (f k)) =
             ck • Finsupp.single (π a k) (1 : ZMod p) := by
           rw [hck, map_smul, Module.Basis.repr_self]
-        rw [map_sub, Finsupp.sub_apply, h1r, Module.Basis.repr_self, Finsupp.smul_apply,
+        rw [map_sub, sub_apply, h1r, Module.Basis.repr_self, smul_apply,
           Finsupp.single_eq_of_ne (Ne.symm hk), Finsupp.single_eq_same]
         ring
       have hR : (f.repr (lam • dp)) k = 0 := by
         have hpr : f.repr (((a : ↥Q) : ↥T ≃ₗ[ZMod p] ↥T) (f i0)) =
             cp • Finsupp.single (π a i0) (1 : ZMod p) := by
           rw [hcp, map_smul, Module.Basis.repr_self]
-        rw [hdp, map_smul, Finsupp.smul_apply, map_sub, Finsupp.sub_apply, hpr,
-          Module.Basis.repr_self, Finsupp.smul_apply,
+        rw [hdp, map_smul, smul_apply, map_sub, sub_apply, hpr,
+          Module.Basis.repr_self, smul_apply,
           Finsupp.single_eq_of_ne hkj0, Finsupp.single_eq_of_ne hki0]
         ring
       have hEq : (f.repr (((a : ↥Q) : ↥T ≃ₗ[ZMod p] ↥T) (f k) - f k)) k
@@ -162,10 +163,10 @@ private lemma l6km_fixed_bound {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
         = ∑ j : Fin n, (f.repr w j) *
             (f.repr (((Afun i : ↥(ggFixLineQ S)) : ↥T ≃ₗ[ZMod p] ↥T) (f j)) (qq i)) := by
       rw [h1]
-      rw [Finsupp.finsetSum_apply]
+      rw [sum_apply]
       apply Finset.sum_congr rfl
       intro j _
-      rw [Finsupp.smul_apply, smul_eq_mul]
+      rw [smul_apply, smul_eq_mul]
     have hsum : ∑ j : Fin n, (f.repr w j) *
             (f.repr (((Afun i : ↥(ggFixLineQ S)) : ↥T ≃ₗ[ZMod p] ↥T) (f j)) (qq i))
         = (f.repr w (pp i)) * c := by
@@ -185,14 +186,14 @@ private lemma l6km_fixed_bound {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
                   simpa using h2'
                 exact hj this
               have hz : (f.repr (((Afun i : ↥(ggFixLineQ S)) : ↥T ≃ₗ[ZMod p] ↥T) (f j)) (qq i)) = 0 := by
-                rw [hcj', map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+                rw [hcj', map_smul, Module.Basis.repr_self, smul_apply,
                   Finsupp.single_eq_of_ne hneq]
                 ring
               rw [hz, mul_zero]
             · intro hnotin
               exact absurd (Finset.mem_univ (pp i)) hnotin
         _ = (f.repr w (pp i)) * c := by
-            rw [hcf, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+            rw [hcf, map_smul, Module.Basis.repr_self, smul_apply,
               Finsupp.single_eq_same]
             ring
     have hq := h2
@@ -272,9 +273,9 @@ private lemma l6km_fixed_bound {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
   let Ψ : ↥F →ₗ[ZMod p] ZMod p :=
     { toFun := fun v => (f.repr (φ.symm (v : V))) k0
       map_add' := fun a b => by
-        rw [Submodule.coe_add, map_add, map_add, Finsupp.add_apply]
+        rw [Submodule.coe_add, map_add, map_add, add_apply]
       map_smul' := fun c a => by
-        rw [Submodule.coe_smul, map_smul, map_smul, Finsupp.smul_apply]
+        rw [Submodule.coe_smul, map_smul, map_smul, smul_apply]
         rfl }
   have hΨinj : Function.Injective Ψ := by
     intro a b hab
@@ -342,7 +343,7 @@ theorem ggFixLine_not_monomial {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
       have hri_ne : r i ≠ 1 := by
         intro hone'
         have hh : r i (h i) = h i := by rw [hone']; rfl
-        rw [S.r_form i (h i), l6km_pair_diag S i] at hh
+        rw [S.r_form i (h i), l6f2_pair_diag S i] at hh
         have h2 : (2 : ZMod p) • h i = 0 := by
           have h3 : -((2 : ZMod p) • h i) = 0 := by
             have := congrArg (fun z => z - h i) hh

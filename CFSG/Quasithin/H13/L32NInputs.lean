@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NItems143
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneExist
 public import CFSG.Foundations.Basic
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.Open CFSG.Blueprint
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem le_of_tildeOf_le {V₁ X Y : Subgroup G} (hX : X ≤ Subgroup.normalizer (V₁ : Set G))
-    (hY : V₁ ≤ Y) (h : tildeOf V₁ X ≤ tildeOf V₁ Y) : X ≤ Y := by
-  intro x hx
-  obtain ⟨y, hy, hxy⟩ := h ⟨⟨x, hX hx⟩, hx, rfl⟩
-  rw [secMk_eq_secMk_iff] at hxy
-  have hyY : (y : G) ∈ Y := hy
-  have hx' : x = y * ((y : G)⁻¹ * x) := by group
-  rw [hx']
-  exact Y.mul_mem hyY (hY hxy)
 
 namespace Hyp14310One
 
@@ -37,15 +28,6 @@ theorem conjClosure_eq (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two) :
     (conjClosure_le fun _ ht l hl =>
       (Subgroup.mem_normalizer_iff.1 (h.normalizes h13322 ht) l).1 hl)
     (le_conjClosure L T)
-
-omit [Finite G] in
-theorem qt13Excluded_of_alt (hA : Alt12_2_2 G) : QT13Excluded G := by
-  rcases hA with ⟨t, n, f, hf, -, hadm, hL⟩ | hU | hM22 | hM23 | hJ4
-  · exact Or.inl ⟨t, n, f, hf, hadm, hL⟩
-  · exact Or.inl ⟨.PSU, 5, 2, le_rfl, ⟨Nat.prime_two, by norm_num, by norm_num, by decide⟩, hU⟩
-  · exact Or.inr (Or.inr (Or.inr (Or.inl hM22)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hM23))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hJ4))))))
 
 theorem hyp1223 (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two) : Hyp1223 G T L V where
   simple := h.fsu.simple
@@ -65,7 +47,7 @@ theorem hyp1281One (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two)
     (hV : StmtL32NModule) : Hyp1281One G T L V 3 where
   hyp := h.hyp1223 h13322
   n_mem := Or.inl rfl
-  quot := nonempty_equiv_SL32_of_lieModel h.hyp.linear
+  quot := LieModel.nonempty_mulEquiv_SL_three_two h.hyp.linear
   natural := (hV G T L V h.hyp h.fsu).2.2.2.2
   not_linear := fun hL => h.hyp.h13.not_excluded (Or.inr (Or.inl (Or.inl hL)))
   not_alt9 := fun hA => h.hyp.h13.not_excluded (Or.inr (Or.inr (Or.inl hA)))

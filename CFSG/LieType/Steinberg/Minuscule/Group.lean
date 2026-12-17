@@ -395,3 +395,125 @@ end Valid
 end MinData
 
 end CFSG.LieType.Steinberg.Minuscule
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.ExcRank
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+open scoped MatrixGroups commutatorElement
+
+public theorem nm_conj_hm_orth
+    {k : Type*} [Field k]
+    {a b : Fin (Tag.rank .E6)} (hba : Tag.cartan .E6 b a = 0) (t : kˣ) :
+    e6Data_valid.nm k a * e6Data_valid.hm k b t * (e6Data_valid.nm k a)⁻¹ =
+      e6Data_valid.hm k b t := by
+  rw [e6Data_valid.nm_conj_hm, hba, neg_zero, zpow_zero, e6Data_valid.hm_one, mul_one]
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.ExcRank
+
+namespace CFSG.RankThree.GF2n.Smith81.S81Z
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem hm_inv_unit (i : Fin (Tag.rank .E7)) (c : Kˣ) :
+    e7Data_valid.hm K i c⁻¹ = (e7Data_valid.hm K i c)⁻¹ := by
+  apply eq_inv_of_mul_eq_one_right
+  rw [← e7Data_valid.hm_mul K i c c⁻¹, mul_inv_cancel]
+  exact e7Data_valid.hm_one K i
+
+end CFSG.RankThree.GF2n.Smith81.S81Z
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Minuscule
+variable {k : Type} [Field k]
+
+public theorem minGroup_hom_eq_of_gens {τ : Tag} {D : MinData τ} (hV : D.Valid) {H : Type*} [Group H]
+    (ψ₁ ψ₂ : ↥(hV.minGroup k) →* H)
+    (hgen : ∀ γ : Fin τ.rank → ℤ, IsRoot τ γ → ∀ c : k, ψ₁ (hV.xm k γ c) = ψ₂ (hV.xm k γ c)) :
+    ψ₁ = ψ₂ := by
+  have key : ∀ x : (Module.End k (Fin D.d →₀ k))ˣ,
+      x ∈ Subgroup.closure {g | ∃ γ, IsRoot τ γ ∧ ∃ c, g = hV.xu k γ c} →
+        ∀ h : x ∈ hV.minGroup k, ψ₁ ⟨x, h⟩ = ψ₂ ⟨x, h⟩ := by
+    intro x hx
+    induction hx using Subgroup.closure_induction with
+    | mem x hx =>
+      obtain ⟨γ, hγ, c, rfl⟩ := hx
+      intro h
+      exact hgen γ hγ c
+    | one =>
+      intro h
+      exact (map_one ψ₁).trans (map_one ψ₂).symm
+    | mul x y hx hy ihx ihy =>
+      intro h
+      have e : (⟨x * y, h⟩ : ↥(hV.minGroup k)) = ⟨x, hx⟩ * ⟨y, hy⟩ := rfl
+      rw [e, map_mul, map_mul]
+      exact congrArg₂ (· * ·) (ihx hx) (ihy hy)
+    | inv x hx ih =>
+      intro h
+      have e : (⟨x⁻¹, h⟩ : ↥(hV.minGroup k)) = (⟨x, hx⟩ : ↥(hV.minGroup k))⁻¹ := rfl
+      rw [e, map_inv, map_inv, ih hx]
+  refine MonoidHom.ext fun g => ?_
+  obtain ⟨x, hx⟩ := g
+  exact key x hx hx
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Minuscule.MinData.Valid
+open CFSG.Blueprint.Chevalley
+variable {k : Type} [Field k]
+
+public theorem xm_pow_e6 (γ : Fin (Tag.rank .E6) → ℤ) (c : k) (n : ℕ) :
+    (e6Data_valid.xm k γ c) ^ n = e6Data_valid.xm k γ (n • c) := by
+  induction n with
+  | zero => simp [e6Data_valid.xm_zero]
+  | succ n ih => rw [pow_succ, ih, ← e6Data_valid.xm_add, succ_nsmul]
+
+end CFSG.ClassicalInvolution.ModelFacts
+
+namespace CFSG.StandardType.TwE6Per
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+variable {k : Type} [Field k]
+
+public theorem _root_.CFSG.SeitzReduction.E7Pilot.endo_pow_e6 (g : e6Data_valid.minGroup k) (m : ℕ) :
+    e6Data_valid.endo k (g ^ m) = e6Data_valid.endo k g ^ m := by
+  induction m with
+  | zero => rfl
+  | succ m ih => rw [pow_succ, e6Data_valid.endo_mul, ih, pow_succ]
+
+end CFSG.StandardType.TwE6Per
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.A2Isogeny.endo_pow_nat {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type) [Field k]
+    (g : hV.minGroup k) (m : ℕ) : hV.endo k (g ^ m) = (hV.endo k g) ^ m := by
+  induction m with
+  | zero => exact hV.endo_one k
+  | succ m ih => rw [pow_succ, hV.endo_mul, ih, pow_succ]
+
+end CFSG.ClassicalInvolution.Q3
+
+namespace CFSG.StandardType.LieKnownR2.OddCenter
+
+public theorem finite_minGroup_two
+    {τ : CFSG.Blueprint.Chevalley.Tag}
+    {D : CFSG.LieType.Steinberg.Minuscule.MinData τ} (hV : D.Valid) (K : Type*) [Field K]
+    [Finite K] : Finite ↥(hV.minGroup K) := by
+  have : Finite (Module.End K (Fin D.d →₀ K)) := Module.finite_of_finite K
+  infer_instance
+
+end CFSG.StandardType.LieKnownR2.OddCenter

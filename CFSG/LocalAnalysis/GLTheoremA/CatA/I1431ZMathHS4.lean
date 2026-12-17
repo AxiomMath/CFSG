@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ZMathHS2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -17,7 +21,7 @@ theorem noU42Comp_of_centralizer_equiv {Q : Type} [Group Q] [Finite Q] {k : Q} {
     (hc : Nat.card (T ⧸ Subgroup.center T) ≠ 25920) : NoU42Comp 3 k := by
   set C := Subgroup.centralizer ({k} : Set Q) with hC
   have hq' : CFSG.Open.IsQuasisimple ↥C :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isQuasisimple_of_mulEquiv' e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have ec : ↥(Subgroup.center ↥C) ≃* ↥(Subgroup.center T) :=
     ((Subgroup.center ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (Subgroup.map_center_eq e))
@@ -90,19 +94,19 @@ theorem noU42Comp_suzM (k : ↥suzM) (hk : orderOf k = 3) : NoU42Comp 3 k := by
     · refine noU42Comp_of_centralizer_eq (b := ⟨fuseXA, fuseXA_mem⟩)
         (centralizer_sub_eq suzM ?_) noU42Comp_xA
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq fuseXA_pow he
+      exact centralizer_pow_eq_of_pow_three fuseXA_pow he
     · obtain ⟨hcard, -, hle, hnorm, hcent⟩ := TabSuzB.caseB_spec
       refine noU42Comp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective suzM.subtype suzM.subtype_injective ?_
       rw [map_centralizer_subtype', hy,
-        CFSG.Quasithin.Kleidman.centralizer_pow_eq (c := fuseXB) xBPerm_pow he]
+        centralizer_pow_eq_of_pow_three (c := fuseXB) xBPerm_pow he]
       show CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 3
         (centralizer {xBPerm} ⊓ suzM)
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 6) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨hC, hCcard⟩ := Cy_eq
       refine noU42Comp_of_not_dvd ?_
-      rw [card_centralizer_sub, hy, CFSG.Quasithin.Kleidman.centralizer_pow_eq yPerm_pow he, ← hC,
+      rw [card_centralizer_sub, hy, centralizer_pow_eq_of_pow_three yPerm_pow he, ← hC,
         hCcard]
       norm_num
   have h' := noU42Comp_conj hY H
@@ -120,7 +124,7 @@ theorem row_suz (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOute
   have : IsSimpleGroup ↥suzM :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Suz.isSimpleGroup_Suz e.symm
   exact row_of_model (s := .Suz) (Q := ↥suzM) hOut (e.symm.trans (hbr .Suz).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     noU42Comp_suzM
 
 end CFSG.LocalAnalysis.GLTheoremA.I1431Z

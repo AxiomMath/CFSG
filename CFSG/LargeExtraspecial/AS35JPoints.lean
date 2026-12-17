@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35JGen
 public import CFSG.LargeExtraspecial.AS35HLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem sup_Qa_eq_HAt_J (hS : S.SixHyp) {t h : G} (ht : t ∈ S.DSet) (hh : h * 
       _ = h₂ * S.z * h₂⁻¹ := by group
   have heq := ((hS.sixFour _ hH).2 _ hg hgM).1
   have h1 := congrArg (fun K : Subgroup G => K.map (MulAut.conj h₁).toMonoidHom) heq
-  rw [AS35J.map_conj_eq_self_of_mem hh₁, Subgroup.map_sup, ← Qa_eq_map, ← Qa_mul,
+  rw [map_conj_self_of_mem hh₁, Subgroup.map_sup, ← Qa_eq_map, ← Qa_mul,
     mul_inv_cancel_left] at h1
   exact h1.symm
 

@@ -11,19 +11,14 @@ namespace CFSG.StandardType.SCFourCover
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.Steinberg
   CFSG.HardMathSupport.Timmesfeld.Torality CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem prod_zpow_eq {G : Type*} [CommGroup G] (y : G) (e : Fin Tag.E6.rank → ℤ) :
-    ∏ k, y ^ e k = y ^ ∑ k, e k := by
-  have h : ∀ n : ℤ, y ^ n = zpowersHom G y (Multiplicative.ofAdd n) := fun _ => rfl
-  simp only [h, ofAdd_sum, map_prod]
-
-private theorem rootChar_pow_val {Ω : Type} [Field Ω] (ζ : Ωˣ) (x : Fin Tag.E6.rank → ZMod 3)
+public theorem rootChar_pow_val {Ω : Type} [Field Ω] (ζ : Ωˣ) (x : Fin Tag.E6.rank → ZMod 3)
     (v : Fin Tag.E6.rank → ℤ) :
     rootChar (fun k => ζ ^ (x k).val) v = ζ ^ ∑ k, ((x k).val : ℤ) * v k := by
   simp only [rootChar]
-  rw [← prod_zpow_eq]
+  rw [← NTPlane.n1d1_prod_zpow_eq]
   exact Finset.prod_congr rfl fun k _ => by rw [← zpow_natCast, ← zpow_mul]
 
-private theorem cast_sum_eq (x : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
+public theorem cast_sum_eq (x : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
     ((∑ k, ((x k).val : ℤ) * v k : ℤ) : ZMod 3) = triPairing x v := by
   simp only [triPairing, Int.cast_sum, Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val]
 

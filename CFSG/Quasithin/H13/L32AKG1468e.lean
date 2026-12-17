@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AKG1468d
 public import CFSG.Quasithin.Background.A312SporE8
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -43,7 +45,7 @@ theorem e8Elt_ruEBasis
   have b2 : 2 * (c 2).val < 32 := by omega
   rw [A312S.e8Elt, ruEBasis_eq, ruEBasis_eq, ruEBasis_eq, ruEIdx_zero, ruEIdx_one, ruEIdx_two,
     ruU1Elt_pow h0, ruU1Elt_pow h1, ruU1Elt_pow h2, ruU1Elt_mul b0 b1,
-    ruU1Elt_mul (xor_lt_32 b0 b1) b2]
+    ruU1Elt_mul (xor_lt32 b0 b1) b2]
 
 theorem e8_index_eq_zero : ∀ a b c : ZMod 2,
     (1 * a.val) ^^^ (25 * b.val) ^^^ (2 * c.val) = 0 → a = 0 ∧ b = 0 ∧ c = 0 := by decide
@@ -58,7 +60,7 @@ theorem ruE8 :
     have h1 := ZMod.val_lt (c 1)
     have h2 := ZMod.val_lt (c 2)
     have hlt : (1 * (c 0).val) ^^^ (25 * (c 1).val) ^^^ (2 * (c 2).val) < 32 :=
-      xor_lt_32 (xor_lt_32 (by omega) (by omega)) (by omega)
+      xor_lt32 (xor_lt32 (by omega) (by omega)) (by omega)
     have hz : (1 * (c 0).val) ^^^ (25 * (c 1).val) ^^^ (2 * (c 2).val) = 0 := by
       by_contra hne
       exact ruU1Elt_ne_one hlt (Nat.pos_of_ne_zero hne) hc
@@ -176,19 +178,11 @@ theorem ruN_le_normalizer :
   rw [← this]
   exact hx
 
-theorem mem_normalizer_subgroupOf {Γ : Type} [Group Γ] {P H : Subgroup Γ} {x : ↥P}
-    (hx : (x : Γ) ∈ Subgroup.normalizer (H : Set Γ)) :
-    x ∈ Subgroup.normalizer ((H.subgroupOf P : Subgroup ↥P) : Set ↥P) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact (Subgroup.mem_normalizer_iff.mp hx) g
-
 theorem mem_normalizer_ruEP
     {x : ↥ruP} (hx : (x : Equiv.Perm (Fin 4060)) ∈
       Subgroup.normalizer (ruESub : Set (Equiv.Perm (Fin 4060)))) :
     x ∈ Subgroup.normalizer (ruEP : Set ↥ruP) :=
-  mem_normalizer_subgroupOf hx
+  uc22pwex_mem_normalizer_subgroupOf hx
 
 theorem ruNs_mem_normalizer
     {k : ℕ} (hk : k < 2) :
@@ -324,7 +318,7 @@ theorem ruJ_le_pCoreOf_oTwoUpper :
     (Subgroup.normal_subgroupOf_iff_le_normalizer ruJ_leC).mp ruJ_normal
   have hKN : oTwoUpper (ruC.subgroupOf ruP) ≤
       Subgroup.normalizer ((ruJ.subgroupOf ruP : Subgroup ↥ruP) : Set ↥ruP) := fun c hc =>
-    mem_normalizer_subgroupOf (hJN (Subgroup.mem_subgroupOf.mp (oTwoUpper_le _ hc)))
+    uc22pwex_mem_normalizer_subgroupOf (hJN (Subgroup.mem_subgroupOf.mp (oTwoUpper_le _ hc)))
   have hJp : IsPGroup 2 (ruJ.subgroupOf ruP) := IsPGroup.of_card (n := 11) (by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (ruJ_leC.trans ruC_le)).toEquiv, card_ruJ]
     norm_num)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStructGrp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -130,18 +131,6 @@ private lemma p9uPeel_factor {Z Q : Subgroup G} [Finite ↥Z] (hZ : ScalarLike Z
   · rw [MonoidHom.mem_ker, map_mul, map_inv, hab, inv_mul_cancel]
   · group
 
-private lemma p9uPeel_mem_center_map_iff (H : Subgroup G) (x : G) :
-    x ∈ (Subgroup.center ↥H).map H.subtype ↔ x ∈ H ∧ ∀ y ∈ H, y * x = x * y := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, fun y hy => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz (⟨y, hy⟩ : ↥H))
-  · rintro ⟨hxH, hcomm⟩
-    refine ⟨⟨x, hxH⟩, ?_, rfl⟩
-    exact Subgroup.mem_center_iff.2
-      (fun y => Subtype.ext (by simpa [Subgroup.coe_mul] using hcomm y y.2))
-
 theorem card_eq_nine_mul_card_inf_centralizer_pair {Z Q : Subgroup G} [Finite ↥Z]
     (hZ : ScalarLike Z) (hQ : IsGoodIn Z Q) {g h : G} (hg : g ∈ Q) (hh : h ∈ Q)
     (hgh : g * h ≠ h * g) :
@@ -170,8 +159,8 @@ theorem card_center_inf_centralizer_pair {Z Q : Subgroup G} [Finite ↥Z]
         (Q ⊓ Subgroup.centralizer ({g, h} : Set G)).subtype
       = (Subgroup.center ↥Q).map Q.subtype := by
     ext x
-    rw [p9uPeel_mem_center_map_iff (Q ⊓ Subgroup.centralizer ({g, h} : Set G)) x,
-      p9uPeel_mem_center_map_iff Q x]
+    rw [mem_map_subtype_center (Q ⊓ Subgroup.centralizer ({g, h} : Set G)) x,
+      mem_map_subtype_center Q x]
     constructor
     · rintro ⟨hxQ₁, hcommQ₁⟩
       have hxQ : x ∈ Q := (Subgroup.mem_inf.1 hxQ₁).1

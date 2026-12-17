@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRModel
 public import Certificates.Data.GMS78RuSModelData
+public import CFSG.Init.Data.Fin.Basic
+import CFSG.Certificates.Kernel.GMS78RuSoundS
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -89,21 +92,17 @@ theorem shear_shear (F G : Fin 256 → Fin 8) (x : RuR) :
   change x.t ^^^ G x.m ^^^ F x.m = x.t ^^^ (G x.m ^^^ F x.m)
   ac_rfl
 
-theorem fin8_xor_xor_self (a b : Fin 8) : a ^^^ b ^^^ b = a := by
-  revert a b
-  decide
-
 @[expose] def cAut (lam : ℕ → Fin 8) : MulAut RuR where
   toFun x := ⟨x.m, x.t ^^^ linExt lam x.m.val⟩
   invFun x := ⟨x.m, x.t ^^^ linExt lam x.m.val⟩
   left_inv x := by
     refine RuR.ext rfl ?_
     change x.t ^^^ linExt lam x.m.val ^^^ linExt lam x.m.val = x.t
-    exact fin8_xor_xor_self _ _
+    exact xor_xor_self _ _
   right_inv x := by
     refine RuR.ext rfl ?_
     change x.t ^^^ linExt lam x.m.val ^^^ linExt lam x.m.val = x.t
-    exact fin8_xor_xor_self _ _
+    exact xor_xor_self _ _
   map_mul' x y := by
     refine RuR.ext rfl ?_
     change (x * y).t ^^^ linExt lam (x * y).m.val =
@@ -117,7 +116,7 @@ theorem cAut_apply (lam : ℕ → Fin 8) (x : RuR) :
     cAut lam x = ⟨x.m, x.t ^^^ linExt lam x.m.val⟩ := rfl
 
 theorem cAut_mul_self (lam : ℕ → Fin 8) : cAut lam * cAut lam = 1 :=
-  MulEquiv.ext fun _ => RuR.ext rfl (fin8_xor_xor_self _ _)
+  MulEquiv.ext fun _ => RuR.ext rfl (xor_xor_self _ _)
 
 theorem cAut_m (lam : ℕ → Fin 8) (x : RuR) : (cAut lam x).m = x.m := rfl
 
@@ -257,8 +256,6 @@ theorem dCode_injective : Function.Injective dCode := by
   revert i j
   decide
 
-theorem dCode_zero : dCode 0 = linId := rfl
-
 theorem dCode_dMul : ∀ d e : Fin 8, linComp (dCode d) (dCode e) = dCode (dMul d e) := by
   decide
 
@@ -299,7 +296,7 @@ theorem maskCoeff_selB (y : Fin 8) (b : Bool) (c : ℕ) :
 
 theorem maskOf_lt (f : Fin 8 → Bool) : maskOf f < 256 := by
   unfold maskOf
-  repeat' first | apply xor_lt | exact selB_lt _ (nB_lt (by decide))
+  repeat' first | apply xor_lt_256 | exact selB_lt _ (nB_lt (by decide))
 
 theorem maskCoeff_maskOf (f : Fin 8 → Bool) (y : Fin 8) : maskCoeff y (maskOf f) = f y := by
   simp only [maskOf, maskCoeff_xor, maskCoeff_selB, maskCoeff_nB 0 (by decide),
@@ -358,7 +355,7 @@ theorem d8_coboundary (m : Fin 8 → ℕ) (hm : ∀ d, m d < 256)
     (hc : ∀ d e, m (dMul d e) = m d ^^^ nAd (dCode d) (m e)) :
     ∃ ι < 256, ∀ d, m d = ι ^^^ nAd (dCode d) ι := by
   refine ⟨maskOf fun y => maskCoeff y (m y), maskOf_lt _, fun d => ?_⟩
-  refine maskCoeff_ext (hm d) (xor_lt (maskOf_lt _) (nAd_lt _ _)) fun y => ?_
+  refine maskCoeff_ext (hm d) (xor_lt_256 (maskOf_lt _) (nAd_lt _ _)) fun y => ?_
   obtain ⟨e, rfl⟩ := dMul_surj d y
   have h := congrArg (maskCoeff (dMul d e)) (hc d e)
   rw [maskCoeff_xor, maskCoeff_nAd d e (hm e)] at h
@@ -519,7 +516,7 @@ theorem twAut_m (hm : ∀ k : nK, ∀ x, (ψ k x).m = ((k : MulAut RuR) x).m) (k
 theorem twAut_A1 (hA : ∀ k : nK, ∀ t, ψ k ⟨0, t⟩ = (k : MulAut RuR) ⟨0, t⟩) (k : nK)
     (t : Fin 8) : twAut ψ k ⟨0, t⟩ = ⟨0, t⟩ := by
   rw [twAut, MulAut.mul_apply, inv_apply_eq, nAut_A1, hA, codeOf_spec, nAut_A1,
-    ← linApply_linComp, linComp_self_linInv (codeOf_mem k), linApply_linId]
+    ← linApply_linComp, linComp_self_linInv (codeOf_mem k), KC.GMS.Snd.linApply_id]
 
 theorem psi_apply (hm : ∀ k : nK, ∀ x, (ψ k x).m = ((k : MulAut RuR) x).m)
     (hA : ∀ k : nK, ∀ t, ψ k ⟨0, t⟩ = (k : MulAut RuR) ⟨0, t⟩) (k : nK) (x : RuR) :

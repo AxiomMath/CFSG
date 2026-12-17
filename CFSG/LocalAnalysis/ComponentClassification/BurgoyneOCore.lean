@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOBlock
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOModel
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -12,9 +14,8 @@ open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat
-  signMat_mul_self commute_signMat_iff commute_compInd_compl isSubnormal_subgroupOf_of_normalizes
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat signMat_mul_self
+  commute_signMat_iff commute_compInd_compl isSubnormal_subgroupOf_of_normalizes)
 
 variable {K : Type} [Field K] {d : ℕ}
 
@@ -256,9 +257,9 @@ theorem block_fix_of_components (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : 
       have hl' : (l : GL (Fin d) K) ∈ L i := mem_subgroupOf.1 hl
       simpa using hLn _ hx' _ hl'
     have hc := commute_of_mem_pPrimeCore ((map_mono hLF).trans hle) hQim hQsub
-      (even_card_of_isQuasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
+      (GH74.GLS.Prop27.even_card_of_quasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change _ * conjProjH (matrixDerived (oQ (diagGL hw))) Y * _ =
       conjProjH (matrixDerived (oQ (diagGL hw))) Y
     rw [hc, mul_inv_cancel_right]
@@ -283,3 +284,40 @@ theorem block_fix_of_components (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : 
   exact kappa_eq_of_fix g hperfF (fun Y hY => hFsup hY) (mem_subgroupOf.2 hX)
 
 end CFSG.ComponentClassification.Burgoyne.O
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne.B
+open Matrix
+open CFSG
+open QuadraticMap
+open CFSG.ComponentClassification.Burgoyne.O
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL)
+open scoped MatrixGroups
+variable {K : Type} [Field K] {d : ℕ} {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
+
+public theorem polar_oQ_diag (x y : Fin d → K) :
+    polar (oQ (diagGL hw)) x y = 2 * ∑ i, w i * x i * y i := by
+  simp only [polar, oQ_apply, coe_diagGL, mulVec_diagonal, dotProduct, Pi.add_apply]
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  congr 1
+  funext i
+  ring
+
+end CFSG.ComponentClassification.Burgoyne.B
+
+namespace CFSG.ComponentClassification.Burgoyne.C
+open Matrix
+open CFSG
+open CFSG.ComponentClassification.Burgoyne.O
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat compInd commute_compInd_iff commute_signMat_iff det_signMat)
+open scoped MatrixGroups commutatorElement
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem signGL_empty : signGL K (∅ : Finset (Fin d)) = 1 := by
+  apply Units.ext
+  rw [coe_signGL, Units.val_one]
+  ext i j
+  simp [signMat, diagonal_apply, Matrix.one_apply]
+
+end CFSG.ComponentClassification.Burgoyne.C

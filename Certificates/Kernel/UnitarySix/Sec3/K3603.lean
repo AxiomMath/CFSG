@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.UnitarySix.Sec3.K3603Chk
 public import Certificates.Kernel.UnitarySix.Sec3.E3602
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -81,7 +83,7 @@ theorem coordNGen_k : coordNGenCheck = true := by
   unfold coordNGenCheck
   rw [Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [kNA, hidA, unpack_get (by norm_num), pt1_eq _ (canon_lt hid (by norm_num))]
+  · rw [kNA, CFSG.KC.U6Sec3.idA_eq_pidn, unpack_get (by norm_num), pt1_eq _ (canon_lt CFSG.KC.U6Sec3.canon_pidn (by norm_num))]
     exact hk.1
   · refine Array.all_eq_true'.2 fun x hx => ?_
     obtain ⟨i, hi, rfl⟩ := Array.getElem_of_mem hx
@@ -129,7 +131,7 @@ theorem coordW_L : coordWAt (unpack 693 10 (prodL 693 10 (mask 10) L)) = coordWL
         kWK (pg 10 (mask 10) (CLam.S j) (ptL 10 (mask 10) L (pg 10 (mask 10) (CLam.SI j) 3)))
           (pg 10 (mask 10) (CLam.S j) (ptL 10 (mask 10) L (pg 10 (mask 10) (CLam.SI j) 1))) ==
           pg 10 (mask 10) sec3WW (16 * j + kWL L) := by
-    refine range_all_congr fun j hj => ?_
+    refine CFSG.all_range_congr fun j hj => ?_
     have hj3 : j < chLam.gens.length := hl ▸ hj
     have hP := chLam_P j hj3
     rw [← chLam_K.hO j hj3, kWA_eqK, conj_get hL hP (by norm_num), conj_get hL hP (by norm_num),
@@ -144,7 +146,7 @@ theorem coordWPair_L {L L' : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10
     coordWPairAt (unpack 693 10 (prodL 693 10 (mask 10) L))
       (unpack 693 10 (prodL 693 10 (mask 10) L')) = coordWPairL L L' := by
   unfold coordWPairAt coordWPairL
-  rw [kWA_eqK, CFSG.Monster.B.Co2.compA_get (by norm_num), CFSG.Monster.B.Co2.compA_get
+  rw [kWA_eqK, KernelSpor.OddCore.compA_get (by norm_num), KernelSpor.OddCore.compA_get
     (by norm_num), prodL_get hL' (i := 3) (by norm_num), prodL_get hL' (i := 1) (by norm_num),
     prodL_get hL (ptL_lt hL' (by norm_num)), prodL_get hL (ptL_lt hL' (by norm_num)),
     kWA_L hL, kWA_L hL']

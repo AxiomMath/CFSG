@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81D6J4
 public import CFSG.RankThree.GF2n.Smith81.S81YE4PairW
 public import CFSG.RankThree.GF2n.Smith81.S81E7Conj
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,12 +24,6 @@ private theorem range_xuWUnit_sub_one_le [CharP K 2] {β : Fin (Tag.rank .E7) �
   refine LinearMap.mem_range.mpr ⟨c • v, ?_⟩
   simp [xuWUnit_apply]
 
-private theorem odd_dvd_four_eq_one {n : ℕ} (hodd : Odd n) (hdvd : n ∣ 4) : n = 1 := by
-  rw [Nat.odd_iff] at hodd
-  have hpos : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; norm_num at hdvd)
-  have hle : n ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  interval_cases n <;> omega
-
 theorem ranges_disjoint_theta4 [CharP K 2] (a b : K) :
     LinearMap.range (((xuWUnit theta4_mem_Perp a : (Module.End K (W K))ˣ) : Module.End K (W K)) - 1) ⊓
       LinearMap.range (((xuWUnit (neg_mem_Perp theta4_mem_Perp) b : (Module.End K (W K))ˣ) :
@@ -41,7 +36,7 @@ theorem ranges_disjoint_theta4 [CharP K 2] (a b : K) :
   rw [range_EW theta4_mem_Perp, Finsupp.mem_supported'] at hA
   rw [range_EW (neg_mem_Perp theta4_mem_Perp), Finsupp.mem_supported'] at hB
   ext c
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   by_cases hc : pr (c : Fin e7Data.d) theta4 = 1
   · have hc' : ¬ pr (c : Fin e7Data.d) (-theta4) = 1 := by
       rw [pr_neg, hc]
@@ -102,7 +97,7 @@ theorem e4_odd_disj [CharP K 2] {r s : W K ≃ₗ[K] W K} (hr : IsRt4 r) (hs : I
   have hδe : δ = -theta4 := by
     by_contra hne'
     have h4 : (r * s) ^ 4 = 1 := hpow hne'
-    have hone : orderOf (r * s) = 1 := odd_dvd_four_eq_one hodd (orderOf_dvd_of_pow_eq_one h4)
+    have hone : orderOf (r * s) = 1 := eq_one_of_odd_of_dvd_four hodd (orderOf_dvd_of_pow_eq_one h4)
     exact hne (orderOf_eq_one_iff.1 hone)
   subst hδe
   have hEs' : act4 E * s * (act4 E)⁻¹ = vAut0 K (xuWUnit (neg_mem_Perp theta4_mem_Perp) b) := hEs
@@ -124,12 +119,12 @@ theorem e4_odd_disj [CharP K 2] {r s : W K ≃ₗ[K] W K} (hr : IsRt4 r) (hs : I
       act4 E w ∈ LinearMap.range ((xuWUnit theta4_mem_Perp a : Module.End K (W K)) - 1) := by
     rintro _ ⟨v, rfl⟩
     refine LinearMap.mem_range.mpr ⟨act4 E v, ?_⟩
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hpr]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hpr]
   have hks : ∀ w ∈ LinearMap.range ((s : W K →ₗ[K] W K) - 1),
       act4 E w ∈ LinearMap.range ((xuWUnit (neg_mem_Perp theta4_mem_Perp) b : Module.End K (W K)) - 1) := by
     rintro _ ⟨v, rfl⟩
     refine LinearMap.mem_range.mpr ⟨act4 E v, ?_⟩
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hps]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hps]
   rw [Submodule.eq_bot_iff]
   intro w hw
   obtain ⟨h1, h2⟩ := Submodule.mem_inf.1 hw

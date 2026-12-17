@@ -15,10 +15,6 @@ namespace FFO
 
 variable {G : Type} [Group G]
 
-theorem conj_pow_eq_inv {a y : G} (h : a * y * a⁻¹ = y⁻¹) (n : ℕ) :
-    a * y ^ n * a⁻¹ = (y ^ n)⁻¹ := by
-  rw [← conj_pow, h, inv_pow]
-
 theorem exists_pow_not_mem_pow_mem {K : Subgroup G} {y : G} {r e : ℕ}
     (hord : orderOf y = r ^ e) (hy : y ∉ K) :
     ∃ k : ℕ, y ^ (r ^ k) ∉ K ∧ (y ^ (r ^ k)) ^ r ∈ K := by

@@ -23,7 +23,7 @@ theorem irred_E : ∀ N : Subgroup G, N ≤ Esub K₁ Iz →
   by_cases hNZ : N ≤ Zsub S K₁
   · exact Or.inl hNZ
   right
-  obtain ⟨n, hnN, hnZ⟩ := IsConcreteLE.not_le_iff_exists.mp hNZ
+  obtain ⟨n, hnN, hnZ⟩ := not_le_iff_exists_mem_notMem.mp hNZ
   obtain ⟨hnU, hnp⟩ := X.mem_E_iff.mp (hNE hnN)
   have hxe := (mem_evenWeight_iff _).mp (P.toPiData.bf n).2
   have hx0 : (P.toPiData.bf n).1 ≠ 0 := fun h => hnZ (X.mem_Z_iff.mpr ⟨hnU, Or.inl h⟩)
@@ -82,7 +82,7 @@ theorem irred_B : ∀ N : Subgroup G, N ≤ S ⊓ K₁ → K₁ ⊓ Iz ≤ Subgr
   by_cases hNU : N ≤ blockU K₁
   · exact Or.inl hNU
   right
-  obtain ⟨n, hnN, hnU⟩ := IsConcreteLE.not_le_iff_exists.mp hNU
+  obtain ⟨n, hnN, hnU⟩ := not_le_iff_exists_mem_notMem.mp hNU
   have hnB := hNB hnN
   have hv : P.toPiData.pf n ∈ klein p := (X.mem_S_iff hnB.2).mp hnB.1
   have hv1 : P.toPiData.pf n ≠ 1 := fun h => hnU (X.mem_U_of_pf hnB.2 h)

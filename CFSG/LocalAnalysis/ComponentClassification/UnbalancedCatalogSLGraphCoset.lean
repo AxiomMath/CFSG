@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLSemilinearInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenLinearTwoOutcome
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -41,14 +43,6 @@ theorem conjModel_of_mem {X : Type*} [Group X] {P : Type*} [Group P]
   obtain ⟨q, rfl⟩ := θ.surjective p
   rw [conjModel_apply, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   rfl
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (mem_center_iff.mp (h ▸ mem_top b) a)
 
 end EvenLinearSL
 
@@ -96,7 +90,7 @@ theorem even_linear_higher_almost_simple_graph_coset_reduction {X : Type} [Group
       rw [mem_center_iff]
       intro y
       exact Subtype.ext (mem_centralizer_iff.mp hxC y y.2)
-    rw [center_eq_bot_of_simple hnonab, mem_bot] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, mem_bot] at hcen
     exact congrArg Subtype.val hcen
   have himage : F.map ρ = inner (projectiveSL n K) := by
     apply le_antisymm

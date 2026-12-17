@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoSU34
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitBlock
 import CFSG.LocalAnalysis.StandardType.GGQTwoSixGensWindows
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -18,13 +19,13 @@ open CFSG.Assembly CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.PhanDn
 variable {G : Type} [Group G] [Finite G]
 
 
-private lemma qtwoDB11_dSign_mul_self (m : ℕ) (a b : Fin m) :
+public lemma qtwoDB11_dSign_mul_self (m : ℕ) (a b : Fin m) :
     dSign m a b * dSign m a b = 1 := by
   refine (dBasis m).ext' fun i => ?_
   rw [mul_apply_eq_comp, dSign_apply, map_smul, dSign_apply, smul_smul]
   by_cases h : i = a ∨ i = b <;> simp [h]
 
-private lemma qtwoDB11_dSign_invol (m : ℕ) (a b : Fin m) (v : DVec m) :
+public lemma qtwoDB11_dSign_invol (m : ℕ) (a b : Fin m) (v : DVec m) :
     dSign m a b (dSign m a b v) = v := by
   have h := congrArg (fun f : DVec m ≃ₗ[ZMod 3] DVec m => f v)
     (qtwoDB11_dSign_mul_self m a b)
@@ -95,7 +96,7 @@ private lemma qtwoDB11_iSup_coordBlockSU_three_eq_top {K : Type} [Field K] [Fini
       ext x
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto]
-    rw [← coordBlockSU_sup_three (K := K) hK hA hB hAB]
+    rw [← qTwoS34_sup_eq (K := K) hK hA hB hAB]
     exact sup_le (le_iSup₂_of_le {a, b, c} hA le_rfl)
       (le_iSup₂_of_le {b, c, d} hB le_rfl)
 
@@ -150,7 +151,7 @@ private lemma qtwoDB11_coordBlockSU_eq_iSup_three {K : Type} [Field K] [Finite K
     coordBlockSU K 2 1 T =
       ⨆ (_A : Finset (Fin N)) (_ : _A ⊆ T) (_ : _A.card = 3), coordBlockSU K 2 1 _A :=
   le_antisymm (qtwoDB11_coordBlockSU_le_iSup_three hK hT)
-    (iSup_le fun _A => iSup_le fun hA => iSup_le fun _ => qTwoS34_coordBlockSU_mono hA)
+    (iSup_le fun _A => iSup_le fun hA => iSup_le fun _ => ggQTwoDUnitSix_coordBlockSU_mono hA)
 
 theorem ggQTwoDUnit_shared_three (hEA : GGQTwoEdgeAmbientInput) {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)} {ι : Type} {M : CoxeterMatrix ι}

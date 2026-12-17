@@ -7,6 +7,8 @@ import CFSG.GroupTheory.CharacteristicNormalizer
 import CFSG.Quasithin.EmptyFaithful.A10ConfigurationSetup
 import CFSG.Quasithin.EmptyFaithful.S1414Group
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -23,23 +25,6 @@ private lemma ncl_le (N X : Subgroup G) (hX : X ≤ N) : ncl N X ≤ N := by
   refine (Subgroup.closure_le N).mpr ?_
   rintro y ⟨g, hg, x, hx, rfl⟩
   exact N.mul_mem (N.mul_mem hg (hX hx)) (N.inv_mem hg)
-
-omit [Finite G] in
-private lemma ncl_normal (N X : Subgroup G) : N ≤ normalizer (ncl N X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, ncl, MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨s, ⟨m, hm, x, hx, rfl⟩, rfl⟩
-    refine ⟨g * m, N.mul_mem hg hm, x, hx, ?_⟩
-    show g * (m * x * m⁻¹) * g⁻¹ = g * m * x * (g * m)⁻¹
-    group
-  · rintro ⟨m, hm, x, hx, rfl⟩
-    refine ⟨(g⁻¹ * m) * x * (g⁻¹ * m)⁻¹,
-      ⟨g⁻¹ * m, N.mul_mem (N.inv_mem hg) hm, x, hx, rfl⟩, ?_⟩
-    show g * ((g⁻¹ * m) * x * (g⁻¹ * m)⁻¹) * g⁻¹ = m * x * m⁻¹
-    group
 
 private def modCentralizer (N N₂ Q R : Subgroup G) (hRN : R ≤ N)
     (hNQ : N ≤ normalizer (Q : Set G)) : Subgroup G where
@@ -156,40 +141,12 @@ private lemma le_modCentralizer_Q (N N₂ Q R : Subgroup G) (hRN : R ≤ N)
   exact Q.mul_mem hq hxq
 
 omit [Finite G] in
-private lemma omegaOneCenterIn_eq_omegaOneCenterOf (T : Subgroup G) :
-    CFSG.RankThree.PartOne.omegaOneCenterIn T = CFSG.Quasithin.omegaOneCenterOf T := by
-  rw [CFSG.RankThree.PartOne.omegaOneCenterIn, CFSG.Quasithin.omegaOneCenterOf,
-    CFSG.Quasithin.omegaOneOf, CFSG.Quasithin.centerOf, CFSG.RankThree.PartOne.omegaOne,
-    ← CFSG.centerIn_eq_map_center]
-  unfold CFSG.centerIn
-  rfl
-
-omit [Finite G] in
-private lemma omegaOneCenterIn_characteristic (T : Subgroup G) :
-    ((CFSG.RankThree.PartOne.omegaOneCenterIn T).subgroupOf T).Characteristic := by
-  rw [omegaOneCenterIn_eq_omegaOneCenterOf T]
-  exact CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T
-
-omit [Finite G] in
-private lemma le_centralizer_omegaOneCenterIn (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (CFSG.RankThree.PartOne.omegaOneCenterIn T : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
-
-omit [Finite G] in
 private lemma isElemAbelian_omegaOneCenterIn (T : Subgroup G) :
     IsElemAbelian 2 (CFSG.RankThree.PartOne.omegaOneCenterIn T) := by
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hb := (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp b.2).2.1
+  · have hb := (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp b.2).2.1
     exact hb a (CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le T a.2)
-  · exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hx).2.2
-
-omit [Finite G] in
-private lemma omegaOneCenterIn_le (T : Subgroup G) :
-    CFSG.RankThree.PartOne.omegaOneCenterIn T ≤ T :=
-  CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le T
+  · exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hx).2.2
 
 omit [Finite G] in
 private lemma normalizer_le_calCGS_of_characteristic {R C : Subgroup G} (hC1 : C ≠ ⊥)
@@ -594,20 +551,20 @@ private lemma R0V_facts (N N₂ Q R : Subgroup G) (hRN : R ≤ N)
   have hZ : CFSG.centerIn R ≤ CFSG.centerIn R₀ :=
     centerIn_le_centerIn N N₂ Q R hRN hNQ hZR₀
   have hV₁_le_V : V₁ ≤ V := omegaOneCenterIn_le_of_centerIn_le hZ
-  have hV_le_R₀ : V ≤ R₀ := omegaOneCenterIn_le R₀
+  have hV_le_R₀ : V ≤ R₀ := RankThree.PartOne.Sec15Final.omegaOneCenterIn_le R₀
   have hV_le_R : V ≤ R := hV_le_R₀.trans hR₀_le_R
   have hR₀_le_CV : R₀ ≤ Subgroup.centralizer (V : Set G) :=
-    le_centralizer_omegaOneCenterIn R₀
-  have hcharV : ((V.subgroupOf R₀).Characteristic) := omegaOneCenterIn_characteristic R₀
+    RankThreeUC.le_centralizer_omegaOneCenterIn R₀
+  have hcharV : ((V.subgroupOf R₀).Characteristic) := RankThreeUC.omegaOneCenterIn_characteristic R₀
   have hNR₀V : Subgroup.normalizer (R₀ : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic
-      (omegaOneCenterIn_le R₀) hcharV
+      (RankThree.PartOne.Sec15Final.omegaOneCenterIn_le R₀) hcharV
   have hV₁_ne_bot : V₁ ≠ ⊥ :=
     CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot hR2 hRne
   have hV_el : IsElemAbelian 2 V := isElemAbelian_omegaOneCenterIn R₀
   exact ⟨hR₀_le_R, hR₀_normal, hN₂R₀, hQ_le_R₀, hV₁_le_V, hV_le_R, hR₀_le_CV,
     hR₀_normal.trans hNR₀V, hN₂R₀.trans hNR₀V, hV₁_ne_bot,
-    omegaOneCenterIn_characteristic R, hV_el,
+    RankThreeUC.omegaOneCenterIn_characteristic R, hV_el,
     (CFSG.Quasithin.B6.isElemAbelian_iff.mp hV_el).1,
     fun v hv => by simpa [sq] using (CFSG.Quasithin.B6.isElemAbelian_iff.mp hV_el).2 v hv⟩
 theorem false_of_action {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ} {g : G}
@@ -625,7 +582,7 @@ theorem false_of_action {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ
   let N₂ : Subgroup G := ncl N B'
   have hRN : R ≤ N := (CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans c.memN.2
   have hN₂N : N₂ ≤ N := ncl_le N B' ((c.le.trans c.memH.2.2.1).trans c.memN.2)
-  have hN₂norm : N ≤ Subgroup.normalizer (N₂ : Set G) := ncl_normal N B'
+  have hN₂norm : N ≤ Subgroup.normalizer (N₂ : Set G) := le_normalizer_ncl N B'
   have hNQ : N ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N
   have hR_ne_bot : R ≠ ⊥ := c.memH.2.1
@@ -641,14 +598,14 @@ theorem false_of_action {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ
       hN₂norm hN₂N (pCoreOf_le_of_calCGS_le c.toCex8105 hC) hcharN hR2 hR_ne_bot
   have hQ_le_CV : Q ≤ Subgroup.centralizer (V : Set G) := hQ_le_R₀.trans hR₀_le_CV
   have hNV₁M : Subgroup.normalizer (V₁ : Set G) ≤ D.M :=
-    (normalizer_le_calCGS_of_characteristic hV₁_ne_bot (omegaOneCenterIn_le R) hV₁_char).trans
+    (normalizer_le_calCGS_of_characteristic hV₁_ne_bot (RankThree.PartOne.Sec15Final.omegaOneCenterIn_le R) hV₁_char).trans
       hC
   have hCX : N₂ ⊓ Subgroup.centralizer (V : Set G) ≤ Q :=
     inf_centralizer_le_pCoreOf N N₂ Q V₁ V D.M hN₂_le_NV hQ_le_CV hV₁_le_V hNV₁M
       (not_ncl_le c) hsimp
   by_cases hJ : CFSG.Quasithin.thompsonJ R ≤ R₀
   · exact false_of_thompsonJ_le hC rfl hJ hR₀_le_R hN₂R₀
-      (CFSG.Quasithin.S1414.thompsonJ_ne_bot hR2 hR_ne_bot)
+      (Quasithin.H13.thompsonJ_ne_bot' hR2 hR_ne_bot)
       (CFSG.Quasithin.S1414.characteristic_thompsonJ R)
       (CFSG.Quasithin.B6.thompsonJ_le R) (not_ncl_le c)
   · obtain ⟨A, hA, hA_not⟩ :

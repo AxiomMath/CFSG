@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S33BadEq
 public import CFSG.Quasithin.MS93.S33BadHat
 public import CFSG.Quasithin.MS93.S38G2Rep
 public import CFSG.Quasithin.MS93.S38G2Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem isOffG2_of_isXOff (hR : S38G.G2Rep h f φ) {F : Subgroup G} (hF : IsXOff
   have h2 : (Subgroup.centralizer (F : Set G)).relIndex (Uq M T L) ≤
       (Subgroup.centralizer (F : Set G)).relIndex (Xq M) :=
     Subgroup.relIndex_le_of_le_right h.Uq_le_Xq Subgroup.index_ne_zero_of_finite
-  have hcomm := isMulCommutative_subgroup_iff.mp hFe.1
+  have hcomm := wsup_isMulCommutative_iff.mp hFe.1
   have hBc : ∀ a ∈ (F.subgroupOf M).map φ, ∀ b ∈ (F.subgroupOf M).map φ, a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul]

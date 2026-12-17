@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.GammaUColK
 public import CFSG.Certificates.Kernel.GammaUFrameSound
 public import CFSG.GF2Type.Smith1979.GammaU.StepCInputs
 public import CFSG.GF2Type.Smith1979.GammaU.ResidualPairInputs
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -26,8 +27,6 @@ theorem anyB_iff (n : Nat) (f : Nat → Bool) : anyB n f = true ↔ ∃ k < n, f
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
       · exact Or.inr ⟨k, hk, hf⟩
       · exact Or.inl hf
-
-theorem xor_eq (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
 
 theorem appN_rowsP (S n : Nat) : appN (rowsP S) n = ap12 S n := by
   have hr : ∀ x ∈ rowsP S, x < 4096 := by
@@ -58,12 +57,12 @@ theorem killOK_spec {S F e : Nat} (h : killOK S F e = true) (n : Nat) :
     refine linMap_ext fun j => ?_
     have := Nat.eq_of_beq_eq_true (hz j j.2)
     have hv := congrArg vecOf this
-    rw [vecOf_ap12, xor_eq, vecOf_xor, vecOf_ap12, vecOf_zero] at hv
+    rw [vecOf_ap12, raw_xor, vecOf_xor, vecOf_ap12, vecOf_zero] at hv
     simpa using hv
   intro hn
   apply hne
   have hv : vecOf (ap12 F e) = 0 := by
-    rw [← hn, vecOf_ap12, xor_eq, vecOf_xor, vecOf_ap12]
+    rw [← hn, vecOf_ap12, raw_xor, vecOf_xor, vecOf_ap12]
     have := congrArg (fun f => f (vecOf n)) hlin
     simpa using this
   exact (vecOf_eq_zero (ap12_lt F e)).1 hv

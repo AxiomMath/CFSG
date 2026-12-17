@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtModelRing
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtModelBasic
 import CFSG.LocalAnalysis.StandardType.ZS.TableWeylChar
 import CFSG.LocalAnalysis.StandardType.ZS.PrimExtEta
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -117,7 +118,7 @@ theorem coord_vecR (φ : R →+* ZMod p) (f : Module.Basis (Fin n) (ZMod p) U) (
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji
-    rw [ite_eq_right hji, mul_zero]
+    rw [ite_eq_right hji.symm, mul_zero]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
 theorem covecR_vecR (φ : R →+* ZMod p) (f : Module.Basis (Fin n) (ZMod p) U) (c v : Fin n → R) :
@@ -692,7 +693,7 @@ theorem refl_mul_comm (hv : T.Valid good) (hp : p ≠ 2) {i j : Fin N}
     T.refl φ f i * T.refl φ f j = T.refl φ f j * T.refl φ f i := by
   rw [ReflTable.refl, dite_eq_left (covecU_vecU (φ := φ) (f := f) hv hp i),
     ReflTable.refl, dite_eq_left (covecU_vecU (φ := φ) (f := f) hv hp j)]
-  refine reflection_mul_comm (covecU_vecU (φ := φ) (f := f) hv hp i)
+  refine reflection_mul_comm_of_apply_eq_zero (covecU_vecU (φ := φ) (f := f) hv hp i)
     (covecU_vecU (φ := φ) (f := f) hv hp j) ?_ ?_
   · rw [show T.covecU φ f i (T.vecU φ f j) =
         (2 : ZMod p)⁻¹ * φ (dotProduct (T.coroot i) (T.root j)) from

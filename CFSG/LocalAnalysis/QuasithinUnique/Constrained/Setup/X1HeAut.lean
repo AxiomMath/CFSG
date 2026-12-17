@@ -1,9 +1,22 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeTrans
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.InnerClass
+import Certificates.Kernel.LocalQT.SV.C4134
+public import CFSG.Foundations.Catalog
+public meta import CFSG.Foundations.Catalog
+public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public meta import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeCheckInputs
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeData
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
+public import CFSG.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -56,7 +69,7 @@ theorem he_rank_R
     : ∀ B : Subgroup ↥heAutGroup, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
     (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 6 :=
   sylVerify_sound (N := 2048) (a := 11) (m := 3935925) (by norm_num)
-    (by rw [card_heAutGroup]; norm_num) (by decide) regIn_heSylGens he_syl_check
+    (by rw [card_heAutGroup]; norm_num) (by decide) regIn_heSylGens KD.LQT.C4134.syl
 
 theorem gen3_of_check
     {t : PArr} {τ : Equiv.Perm (Fin 8330)} (ht : PRep 8330 t τ)
@@ -97,13 +110,13 @@ theorem he_gen_perm
       heP ≤ Subgroup.closure (conjSet gs {x}) := by
   have hord : orderOf x = 2 := orderOf_eq_prime hx2 hx1
   have c0 := gen3_of_check (PRep.of_sq (rep_heGen (k := 0) (by norm_num))
-    (by rw [← sq]; exact heGen0_sq) : PRep 8330 heT0P (heGenPerm 0)) rfl he_conj0_check
+    (by rw [← sq]; exact heGen0_sq) : PRep 8330 heT0P (heGenPerm 0)) rfl KD.LQT.C4134.c0
   have c1 := gen3_of_check (PRep.of_sq rep_heT1 (by
     rw [← sq]
     have := pow_orderOf_eq_one heT1P
-    rwa [orderOf_heT1P] at this) : PRep 8330 heT1ArrP heT1P) rfl he_conj1_check
+    rwa [orderOf_heT1P] at this) : PRep 8330 heT1ArrP heT1P) rfl KD.LQT.C4134.c1
   have cu := gen3_of_check (PRep.of_sq rep_heU (by rw [← sq]; exact heAutU_sq) :
-    PRep 8330 heUP heAutU) rfl he_conjU_check
+    PRep 8330 heUP heAutU) rfl KD.LQT.C4134.cU
   by_cases hxP : x ∈ heP
   · rcases involution_conj_cases hxP hord with ⟨c, hc, hxc⟩ | ⟨c, hc, hxc⟩
     · exact gen3_transfer hc hxc c0

@@ -38,7 +38,7 @@ theorem false_of_inputs (hin : Hss36Inputs H M S) (hH6 : FactH6 G) (hH7 : FactH7
   have h7 := C.seven h4 hH8 h6 hI8 hH7 hH6 hstar hH11 hH12 P
   have hb := C.bMin_eq_five h4 h5 P h7
   obtain ⟨μ, C'⟩ := C.exists_mirror
-  have hμ : μ ∈ nbrs α' := mem_nbrs_comm C'.hc.adj
+  have hμ : μ ∈ nbrs α' := S42B1.nbrs_symm C'.hc.adj
   have hd : dist μ β = bMin H M := C'.hc.dist_eq
   set P' := mirrorPath P hμ hd (by omega) with hP'
   have h7' := C'.seven h4 hH8 h6 hI8 hH7 hH6 hstar hH11 hH12 P'

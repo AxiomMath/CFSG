@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,8 +55,8 @@ theorem commute_of_sq_eq_one (hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) 
     rw [sq]
     nth_rewrite 2 [← hinv]
     exact mul_inv_cancel _
-  have h1 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hcA, hc⟩)) (k := 1)
+  have h1 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨hcA, hc⟩)) (n := 1)
     (by rw [pow_one]; exact hsq)
   calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
     _ = b * a := by rw [h1, one_mul]
@@ -62,7 +67,7 @@ theorem psi_conj_eq_conj' {n b : G}
     ψ ⟨n * b * n⁻¹, le_normalizer hnb⟩ = MulAut.conj (ψ ⟨n, hn⟩ x) := by
   have e : (⟨n * b * n⁻¹, le_normalizer hnb⟩ : normalizer (A : Set G)) =
       ⟨n, hn⟩ * ⟨b, le_normalizer hb⟩ * ⟨n, hn⟩⁻¹ := rfl
-  rw [e, map_mul, map_mul, map_inv, hbx, RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv]
+  rw [e, map_mul, map_mul, map_inv, hbx, conj_apply_eq]
 
 variable (hψ : IsActionHom A (MulAut.conj : ↥C →* MulAut ↥C).range ψ)
   (hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)))
@@ -163,7 +168,7 @@ theorem eq_of_mem_twoLift {a b : G} (ha : a ∈ twoLift ψ U) (hb : b ∈ twoLif
 include hU2 in
 theorem card_twoLift (hZC : center ↥C = ⊥) :
     Nat.card (twoLift ψ U) = Nat.card (U.subgroupOf C) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have key : ∀ a : twoLift ψ U, ∃ y : U.subgroupOf C,
       ψ ⟨a, le_normalizer (twoLift_le a.2)⟩ = MulAut.conj (y : ↥C) := by
     intro a
@@ -191,7 +196,7 @@ theorem mem_normalizer_twoLift {n : G} (hn : n ∈ normalizer (A : Set G))
     · rw [conj_pow, ha2, mul_one, mul_inv_cancel]
     · have e : (⟨m * a * m⁻¹, le_normalizer hmaA⟩ : normalizer (A : Set G)) =
           ⟨m, hm⟩ * ⟨a, le_normalizer haA⟩ * ⟨m, hm⟩⁻¹ := rfl
-      rw [e, map_mul, map_mul, map_inv, hy, RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv]
+      rw [e, map_mul, map_mul, map_inv, hy, conj_apply_eq]
   refine mem_normalizer_iff.2 fun a => ⟨key n hn (fun y hy => (h y).1 hy) a, fun ha => ?_⟩
   have hn' : n⁻¹ ∈ normalizer (A : Set G) := inv_mem hn
   have hU' : ∀ y : ↥C, (y : M) ∈ U → ((ψ ⟨n⁻¹, hn'⟩ y : ↥C) : M) ∈ U := by
@@ -223,7 +228,7 @@ theorem twoLift_eq_sup (hUc' : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) {U₁ U�
     rw [e2, map_mul, hb₁ψ, hb₂ψ, ← map_mul]
     exact hy
   rw [e]
-  exact mul_mem (mem_sup_left hb₁) (mem_sup_right hb₂)
+  exact mul_mem (Subgroup.mem_sup_left hb₁) (Subgroup.mem_sup_right hb₂)
 
 omit hUc in
 theorem map_conj_twoLift (hUc' : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) {U' : Subgroup M}

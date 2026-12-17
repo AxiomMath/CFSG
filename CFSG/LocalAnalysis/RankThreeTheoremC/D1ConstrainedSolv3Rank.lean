@@ -12,27 +12,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isElemAbelian_barM {p : ℕ} {M E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (barM M E) := by
-  obtain ⟨hcomm, hexp⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha', ha⟩ := a.2
-    obtain ⟨b', hb', hb⟩ := b.2
-    apply Subtype.ext
-    change (a : ↥M ⧸ CFSG.pCore 2 ↥M) * b = b * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    have := hcomm.is_comm.comm ⟨(a' : G), Subgroup.mem_subgroupOf.mp ha'⟩
-      ⟨(b' : G), Subgroup.mem_subgroupOf.mp hb'⟩
-    exact congrArg (Subtype.val : ↥E → G) this
-  · obtain ⟨x', hx', rfl⟩ := hx
-    rw [← map_pow]
-    have h1 : (x' : G) ^ p = 1 := hexp (x' : G) (Subgroup.mem_subgroupOf.mp hx')
-    have h2 : x' ^ p = 1 := Subtype.ext h1
-    rw [h2, map_one]
-
-omit [Finite G] in
 theorem card_barM_of_faithful {M L P E : Subgroup G} (hEP : E ≤ P) (hPM : P ≤ M)
     (hfaith : P ⊓ ((Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))).comap
       (QuotientGroup.mk' (CFSG.pCore 2 ↥M))).map M.subtype = ⊥) :
@@ -70,7 +49,7 @@ theorem dvd_card_barM_of_faithful (hOut : KFactOutElemRank) {p : ℕ} (hp : p.Pr
   have hEN : barM M E ≤ Subgroup.normalizer ((barM M L : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) :
       Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨m, hm, rfl⟩
-    exact mk_mem_normalizer_barM (hPM (hEP (Subgroup.mem_subgroupOf.mp hm)))
+    exact TenThreeThree.mem_normalizer_barM (hPM (hEP (Subgroup.mem_subgroupOf.mp hm)))
       (hPL (hEP (Subgroup.mem_subgroupOf.mp hm)))
   have hEC : barM M E ⊓ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) = ⊥ := by
     rw [eq_bot_iff]
@@ -89,17 +68,6 @@ theorem dvd_card_barM_of_faithful (hOut : KFactOutElemRank) {p : ℕ} (hp : p.Pr
   have h1 : p ^ 1 < p ^ 3 := Nat.pow_lt_pow_right (by omega) (by norm_num)
   rw [pow_one] at h1
   omega
-
-omit [Finite G] in
-theorem card_barM_dvd {M L : Subgroup G} (hLM : L ≤ M) :
-    Nat.card ↥(barM M L) ∣ Nat.card ↥L := by
-  let f : ↥L →* ↥(barM M L) :=
-    ((QuotientGroup.mk' (CFSG.pCore 2 ↥M)).comp (Subgroup.inclusion hLM)).codRestrict (barM M L)
-      (fun x => ⟨⟨x, hLM x.2⟩, Subgroup.mem_subgroupOf.mpr x.2, rfl⟩)
-  have hf : Function.Surjective f := by
-    rintro ⟨_, ⟨m, hm, rfl⟩⟩
-    exact ⟨⟨m, Subgroup.mem_subgroupOf.mp hm⟩, Subtype.ext rfl⟩
-  exact Subgroup.card_dvd_of_surjective hf
 
 theorem mem_of_dvd_card_of_sylow {p : ℕ} [Fact p.Prime] {P L : Subgroup G} (hP : IsPGroup p P)
     (hPL : P ≤ Subgroup.normalizer (L : Set G)) {z : G} (hzP : z ∈ P) (hz : orderOf z = p)

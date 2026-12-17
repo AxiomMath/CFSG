@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6ClsC
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Sect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -63,7 +65,7 @@ theorem card_D_eq [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
   rw [hcardC, ← hA] at hL0
   have hL0' : Nat.card (Cat8.L0 (StatedProj (StatedSp 2 K)) c.a) = 2 ^ m * (q ^ 2 * c' * d) := by
     have e : (p ^ f) ^ 2 * (((p ^ f) ^ 2) ^ 2 - 1) = (2 ^ m * (q ^ 2 * c' * d)) * 2 := by
-      rw [← hK, show (q ^ 2) ^ 2 = q ^ 4 by ring, pow_four_sub_one hq1, hqm, hqd]
+      rw [← hK, show (q ^ 2) ^ 2 = q ^ 4 by ring, four_sub_one_eq hq1, hqm, hqd]
       ring
     rw [e] at hL0
     exact Nat.eq_of_mul_eq_mul_right two_pos hL0
@@ -79,7 +81,7 @@ theorem exists_YZ [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
       smat Z * mat A = mat A * smat Z ∧ smat Z * smat Y = smat Y * smat Z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hc : ∀ z : StatedProj (StatedSp 2 K), z ∈ center _ → z = 1 :=
     fun z hz => center_P_eq_one hodd hz
   obtain ⟨hQs, -⟩ := fixOf_conjSp_nonsquare hp hp2 hf hK A hd0 hdsq hAA hμ

@@ -9,6 +9,8 @@ public import CFSG.RankThree.GF2n.Parrott.ActionQAIdentificationOutsideEquality
 import CFSG.RankThree.GF2n.Parrott.SpinFixedCardMore
 import CFSG.RankThree.GF2n.Parrott.Section4SylowFiveStructure
 import CFSG.RankThree.GF2n.Parrott.SpinTFacts
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -162,7 +164,7 @@ private theorem lemma34_mem_of_commutator_mem (h : Tim79a.ParrottHyp z)
   have hσE : ∀ e ∈ E, (σ : G) * e * (σ : G)⁻¹ ∈ E := fun e he =>
     (Subgroup.mem_normalizer_iff.mp hσN e).mp he
   have hσJ : ∀ j ∈ J z, (σ : G) * j * (σ : G)⁻¹ ∈ J z := fun j hj =>
-    lemma34_conj_mem_J σ.2 hj
+    conj_mem_J_of_mem_H σ.2 hj
   set T : MulAut (QuotientV.V z) := conjV h σ with hT
   set W : Subgroup (QuotientV.V z) := imageInV hEJ with hW
   have hTW : ∀ w ∈ W, T w ∈ W := by
@@ -182,7 +184,7 @@ private theorem lemma34_mem_of_commutator_mem (h : Tim79a.ParrottHyp z)
     rw [hbot] at this
     exact (Subgroup.mem_bot).mp this
   intro r hr hcomm
-  obtain ⟨j, hj, e, he, rfl⟩ := lemma34_exists_mul_of_mem_sup hJN hr
+  obtain ⟨j, hj, e, he, rfl⟩ := mem_sup_decomp hJN hr
   have hσjE : (σ : G) * j * (σ : G)⁻¹ * j⁻¹ ∈ E := by
     have h1 : (σ : G) * (j * e) * (σ : G)⁻¹ * (j * e)⁻¹ =
         ((σ : G) * j * (σ : G)⁻¹ * j⁻¹) * (j * ((σ : G) * e * (σ : G)⁻¹ * e⁻¹) * j⁻¹) := by
@@ -222,37 +224,6 @@ section Quotient
 
 variable {N E : Subgroup G} {Y : Type} [Group Y] {q : ↥N →* Y}
 
-omit [Finite G] in
-private theorem lemma34_qmod_mk_eq_iff (hqE : ∀ n : ↥N, q n = 1 ↔ (n : G) ∈ E) (a b : ↥N) :
-    q a = q b ↔ (a : G)⁻¹ * b ∈ E := by
-  rw [← inv_mul_eq_one, ← map_inv, ← map_mul, hqE]
-  rfl
-
-omit [Finite G] in
-private theorem lemma34_qmod_mem_push_iff (hqE : ∀ n : ↥N, q n = 1 ↔ (n : G) ∈ E) {S : Subgroup G}
-    (hES : E ≤ S) (n : ↥N) : q n ∈ (S.subgroupOf N).map q ↔ (n : G) ∈ S := by
-  constructor
-  · rintro ⟨m, hm, hmn⟩
-    have h1 := (lemma34_qmod_mk_eq_iff hqE m n).mp hmn
-    have h2 : (n : G) = (m : G) * ((m : G)⁻¹ * n) := by group
-    rw [h2]
-    exact S.mul_mem hm (hES h1)
-  · intro hn
-    exact ⟨n, hn, rfl⟩
-
-omit [Finite G] in
-private theorem lemma34_qmod_card_push (hqE : ∀ n : ↥N, q n = 1 ↔ (n : G) ∈ E) {R : Subgroup G}
-    (hRN : R ≤ N) : Nat.card ((R.subgroupOf N).map q) = E.relIndex R := by
-  let φ : ↥R →* Y := q.comp (Subgroup.inclusion hRN)
-  have hrange : φ.range = (R.subgroupOf N).map q := by
-    rw [MonoidHom.range_comp, Subgroup.inclusion_range]
-  have hker : φ.ker = E.subgroupOf R := by
-    ext r
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact hqE (Subgroup.inclusion hRN r)
-  rw [← hrange, Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv.symm, hker]
-  rfl
-
 end Quotient
 
 private theorem lemma34_transitive_of_fixedPointFree_elements (h : Tim79a.ParrottHyp z)
@@ -285,7 +256,7 @@ private theorem lemma34_transitive_of_fixedPointFree_elements (h : Tim79a.Parrot
         rfl⟩
   have hD'card : Nat.card (((J z ⊔ E).subgroupOf (Subgroup.normalizer (E : Set G) ⊓ H z)).map q) =
       16 := by
-    rw [lemma34_qmod_card_push hqE hRM]
+    rw [lemma34_card_push hqE hRM]
     exact relIndex_sup_J_of_isParrottE h hE
   have hDn : ∀ g : Q, ∀ d ∈ ((J z ⊔ E).subgroupOf (Subgroup.normalizer (E : Set G) ⊓ H z)).map q,
       g * d * g⁻¹ ∈ ((J z ⊔ E).subgroupOf (Subgroup.normalizer (E : Set G) ⊓ H z)).map q := by
@@ -293,7 +264,7 @@ private theorem lemma34_transitive_of_fixedPointFree_elements (h : Tim79a.Parrot
     obtain ⟨m', rfl⟩ := hq g
     obtain ⟨m, hm, rfl⟩ := hd
     rw [← map_inv, ← map_mul, ← map_mul]
-    exact (lemma34_qmod_mem_push_iff hqE le_sup_right _).mpr (hMR _ m'.2 _ hm)
+    exact (lemma34_mem_push_iff hqE le_sup_right _).mpr (hMR _ m'.2 _ hm)
   have hfree : ∀ σ : ↥(Subgroup.normalizer (E : Set G) ⊓ H z),
       (∀ r ∈ J z ⊔ E, (σ : G) * r * (σ : G)⁻¹ * r⁻¹ ∈ E → r ∈ E) →
       ∀ d ∈ ((J z ⊔ E).subgroupOf (Subgroup.normalizer (E : Set G) ⊓ H z)).map q,
@@ -328,8 +299,8 @@ private theorem lemma34_transitive_of_fixedPointFree_elements (h : Tim79a.Parrot
   let s' : ↥(Subgroup.normalizer (E : Set G) ⊓ H z) := ⟨s, hRM hs⟩
   have hr1 : q r' ≠ 1 := fun h1 => hrE ((hqE r').mp h1)
   have hs1 : q s' ≠ 1 := fun h1 => hsE ((hqE s').mp h1)
-  obtain ⟨g', hg'⟩ := hT (q r') ((lemma34_qmod_mem_push_iff hqE le_sup_right r').mpr hr) (q s')
-    ((lemma34_qmod_mem_push_iff hqE le_sup_right s').mpr hs) hr1 hs1
+  obtain ⟨g', hg'⟩ := hT (q r') ((lemma34_mem_push_iff hqE le_sup_right r').mpr hr) (q s')
+    ((lemma34_mem_push_iff hqE le_sup_right s').mpr hs) hr1 hs1
   obtain ⟨m', rfl⟩ := hq g'
   refine ⟨(m' : G), m'.2, ?_⟩
   have h1 : q (m' * r' * m'⁻¹ * s'⁻¹) = 1 := by

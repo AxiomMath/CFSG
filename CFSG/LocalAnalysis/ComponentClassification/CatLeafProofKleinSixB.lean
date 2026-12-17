@@ -173,13 +173,13 @@ theorem quadPlus_three_component [Finite K] {p e : ℕ} (hp : p.Prime) (hp2 : p 
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
   have hrq : CFSG.IsQuasisimple (rhoGL (K := K)).range :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eD hq
-  obtain ⟨eS⟩ := nonempty_centerQuotient_equiv_range hSL rhoGL (ne_bot_of_isQuasisimple hrq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hSL rhoGL (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hrq)
   let eTot : M ⧸ Subgroup.center M ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) K :=
     (QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans eS.symm
   have hadm : StatedLieAdmissible .PSL 4 p e :=
     ⟨hp, he, by norm_num, fun h => by have := (Prod.mk.inj h).1; omega,
       fun h => by have := (Prod.mk.inj h).1; omega⟩
-  exact ⟨.PSL, 4, e, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨.PSL, 4, e, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, K, inferInstance, inferInstance, hK,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 4 K⟩⟩⟩)⟩
 

@@ -36,17 +36,14 @@ public import Certificates.Certificate3007
 public import Certificates.Certificate3008
 public import Certificates.Certificate3009
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -63,21 +60,12 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
 public import Certificates.Certificate10015
-public import Certificates.Certificate10016
 public import Certificates.Certificate10017
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16001
 public import Certificates.Certificate16015
 public import Certificates.Certificate16016
@@ -96,7 +84,6 @@ public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.KGroups.L34Aut
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
@@ -118,7 +105,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineNormal
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -126,16 +112,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3InnerNotQRankTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenSp4Main
 public import CFSG.Models.Transport
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.G2A5Setting
@@ -161,11 +138,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -173,19 +146,9 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
@@ -194,6 +157,17 @@ import CFSG.ClassicalInvolution.Models.SymplecticPairs.Pairs
 import CFSG.GH74.Statements
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrCore
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedAKit
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -210,9 +184,9 @@ theorem agl81TenThirteenPerfect_holds
     (h984 : AGL81NineEightFour G) (h94 : AGL81NineFourCfg G) (hSp62 : AGL81TenThirteenSp62 G)
     (hSp48 : AGL81TenThirteenSp48 G) (hA10 : AGL81TenThirteenA10 G) :
     AGL81TenThirteenPerfect G := by
-  have hSch : KFactCatalogSchreier := kFactCatalogSchreier_holds
+  have hSch : KFactCatalogSchreier := AGLEmbedding.kFactCatalogSchreier
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree RankThreeTheoremC.bhsLocalCStar_proved
   have hGAS : CFSG.Open.GriessAllModelsStatement :=
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hZr : CFSG.AGLEmbedding.OddCenterRest :=

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinAut
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.UniAut
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,11 +20,6 @@ theorem card_le_of_mulEquiv_mulAut {X Y : Type*} [Group X] [Group Y] (e : X ≃*
   have h1 := h (E.map (MulAut.congr e).toMonoidHom) (CFSG.SectionRank.isElemAbelian_map hE _)
   rwa [Subgroup.card_map_of_injective hinj] at h1
 
-theorem congr_conj {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem meets_inner_of_mulEquiv_mulAut {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p : ℕ}
     (h : ∀ D : Subgroup (MulAut Y), CFSG.Open.IsElemAbelian p D → Nat.card D = p ^ 2 →
       ∃ x ∈ D ⊓ (MulAut.conj : Y →* MulAut Y).range, x ≠ 1)
@@ -37,7 +33,7 @@ theorem meets_inner_of_mulEquiv_mulAut {X Y : Type*} [Group X] [Group Y] (e : X 
   obtain ⟨x, hxD, hxx⟩ := Subgroup.mem_map.1 hxD
   refine ⟨x, Subgroup.mem_inf.2 ⟨hxD, e.symm y, ?_⟩, ?_⟩
   · have h2 : MulAut.congr e (MulAut.conj (e.symm y)) = MulAut.conj y := by
-      rw [congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     apply (MulAut.congr e).injective
     refine h2.trans ?_
     exact hxx.symm

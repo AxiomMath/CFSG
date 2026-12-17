@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6Lift
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6Count
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,16 +16,10 @@ section Torus
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem torusGroup_le_adjointGroup' : torusGroup Tag.E6 K ≤ adjointGroup Tag.E6 K :=
-  (Subgroup.closure_le _).2 (by
-    rintro _ ⟨q, rfl⟩
-    exact torusElt_mem_adjointGroup q.1 q.2)
-
 @[expose] noncomputable def torusCoordAdj :
     (Fin Tag.E6.rank → Kˣ) →* adjointGroup Tag.E6 K where
   toFun c := ⟨(torusCoordHom Tag.E6 K c : (Module.End K (RootModule Tag.E6 K))ˣ),
-    torusGroup_le_adjointGroup' (torusCoordHom Tag.E6 K c).2⟩
+    RankThree.Classical2.torusGroup_le_adjointGroup_E6 (torusCoordHom Tag.E6 K c).2⟩
   map_one' := Subtype.ext (by simp)
   map_mul' c d := Subtype.ext (by simp)
 
@@ -102,18 +97,6 @@ theorem exists_elemAbelian_E6_torus (h3 : 3 ∣ Nat.card K - 1) (h9 : 9 ∣ Nat.
   rw [hcard, card_ker_pow_three h3]
   rfl
 
-theorem mem_zpowers_of_pow_three {ζ : Kˣ} (hζ : orderOf ζ = 3) (h3 : 3 ∣ Nat.card K - 1)
-    {y : Kˣ} (hy : y ^ 3 = 1) : y ∈ Subgroup.zpowers ζ := by
-  have hle : Subgroup.zpowers ζ ≤ (powMonoidHom 3 : Kˣ →* Kˣ).ker := by
-    rw [Subgroup.zpowers_le, MonoidHom.mem_ker, powMonoidHom_apply, ← hζ]
-    exact pow_orderOf_eq_one ζ
-  have hcard : Nat.card (powMonoidHom 3 : Kˣ →* Kˣ).ker ≤ Nat.card (Subgroup.zpowers ζ) := by
-    rw [IsCyclic.card_powMonoidHom_ker, Nat.card_units, Nat.gcd_eq_right h3,
-      Nat.card_zpowers, hζ]
-  have := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [this, MonoidHom.mem_ker, powMonoidHom_apply]
-  exact hy
-
 omit [Finite K] in
 theorem weylElt_conj_torusCoordAdj (i : Fin Tag.E6.rank) (c : Fin Tag.E6.rank → Kˣ) :
     (⟨weylElt Tag.E6 K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup Tag.E6 K) *
@@ -181,7 +164,7 @@ theorem six_le_pRank_of_cover_E6 (h3 : 3 ∣ Nat.card K - 1) {L : Type} [Group L
     intro x hx
     have hx3 : x ^ 3 = 1 := hx
     have hxi : ∀ i, ∃ m : ℤ, ζ ^ m = x i := fun i =>
-      Subgroup.mem_zpowers_iff.1 (mem_zpowers_of_pow_three hζ h3 (by
+      Subgroup.mem_zpowers_iff.1 (mem_zpowers_of_pow_three' hζ h3 (by
         have := congrFun hx3 i
         simpa using this))
     choose m hm using hxi

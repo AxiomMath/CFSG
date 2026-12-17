@@ -20,13 +20,6 @@ section J3
 
 set_option linter.unusedSectionVars false
 
-theorem fixN_pow_of_pow_three {c : Equiv.Perm (Fin 6156)} (hc : c ^ 3 = 1) {e : ℕ}
-    (he : e = 1 ∨ e = 2) : fixN (c ^ e) = fixN c := by
-  rcases he with rfl | rfl
-  · simp
-  · have : c ^ 2 = c⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hc)
-    rw [this, fixN_inv]
-
 theorem j3tXA_pow : j3tXA ^ 3 = 1 := (j3tReps_spec (c := 0) (by norm_num)).2
 
 theorem j3tXB_pow : j3tXB ^ 3 = 1 := (j3tReps_spec (c := 1) (by norm_num)).2
@@ -73,11 +66,6 @@ theorem j3_sep {x y : Equiv.Perm (Fin 6156)} (hx : x ∈ j3P) (hy : y ∈ j3P) (
     rw [hx', hy']
     group
 
-theorem inv_eq_sq_of_pow_three {G : Type} [Group G] {a : G} (h : a ^ 3 = 1) : a⁻¹ = a ^ 2 :=
-  (eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact h)).symm
-
-theorem Eel_zero : Eel 0 = 1 := by simp [Eel]
-
 theorem Eel_nine : Eel 9 = Lp 2 := by simp [Eel]
 
 theorem Eel_three : Eel 3 = Lp 4 := by simp [Eel]
@@ -96,7 +84,7 @@ theorem j3_pair_B : orderOf (Lp 2) = 3 ∧ Lp 4 ^ 3 = 1 ∧ fixN (Lp 2) = 0 ∧ 
   have hne : Lp 2 ≠ 1 := by
     intro h
     have := Eel_ne (m := 9) (m' := 0) (by norm_num) (by norm_num)
-    rw [Eel_nine, Eel_zero] at this
+    rw [Eel_nine, CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.Eel_zero] at this
     exact this h
   refine ⟨orderOf_eq_prime h2 hne, Lp_pow3 (by norm_num), ?_, ?_, Lp_comm_24, ?_⟩
   · rw [← Eel_nine]
@@ -106,7 +94,7 @@ theorem j3_pair_B : orderOf (Lp 2) = 3 ∧ Lp 4 ^ 3 = 1 ∧ fixN (Lp 2) = 0 ∧ 
   · intro hmem
     rcases mem_zpowers_cases_of_pow_three h2 hmem with h | h | h
     · have := Eel_ne (m := 3) (m' := 0) (by norm_num) (by norm_num)
-      rw [Eel_three, Eel_zero] at this
+      rw [Eel_three, CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.Eel_zero] at this
       exact this h
     · have := Eel_ne (m := 9) (m' := 3) (by norm_num) (by norm_num)
       rw [Eel_nine, Eel_three] at this
@@ -124,7 +112,7 @@ theorem j3_pair_A : orderOf (Lp 0) = 3 ∧ (Lp 2 * Lp 0) ^ 3 = 1 ∧ fixN (Lp 0)
   have hne : Lp 0 ≠ 1 := by
     intro h
     have := Eel_ne (m := 1) (m' := 0) (by norm_num) (by norm_num)
-    rw [Eel_one, Eel_zero] at this
+    rw [Eel_one, CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.Eel_zero] at this
     exact this h
   have hcomm : Lp 2 * Lp 0 = Lp 0 * Lp 2 := Lp_comm_20
   refine ⟨orderOf_eq_prime h0 hne, ?_, ?_, ?_, ?_, ?_⟩
@@ -138,7 +126,7 @@ theorem j3_pair_A : orderOf (Lp 0) = 3 ∧ (Lp 2 * Lp 0) ^ 3 = 1 ∧ fixN (Lp 0)
   · intro hmem
     rcases mem_zpowers_cases_of_pow_three h0 hmem with h | h | h
     · have := Eel_ne (m := 10) (m' := 0) (by norm_num) (by norm_num)
-      rw [Eel_ten, Eel_zero] at this
+      rw [Eel_ten, CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.Eel_zero] at this
       exact this h
     · have := Eel_ne (m := 10) (m' := 1) (by norm_num) (by norm_num)
       rw [Eel_ten, Eel_one] at this

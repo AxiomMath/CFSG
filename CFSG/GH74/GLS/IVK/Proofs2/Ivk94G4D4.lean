@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abD4
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4ExOrd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,58 +13,6 @@ open CFSG.GH74.GLS CFSG.GH74.GLS.Stage4.Rest CFSG.Blueprint CFSG.Blueprint.Cheva
   CFSG.LieType.Chevalley CFSG.LieType.Steinberg.TwistedD4 CFSG.ClassicalInvolution.G2D4Models
   Subgroup CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 open scoped MatrixGroups
-
-theorem shape_card_eq {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁]
-    [Finite F₂] (S : Shape Y F₁ F₂) :
-    Nat.card Y = Nat.card SL(2, F₁) * Nat.card SL(2, F₂) := by
-  have h₁ := S.sq_scalar₁
-  have h₂ := S.sq_scalar₂
-  have hsurj := S.psi_surjective S.g₁ S.g₂ h₁ h₂ rfl rfl
-  have hker := S.ker_psi S.g₁ S.g₂ h₁ h₂ rfl rfl
-  have hrange : (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl).range = ⊤ := MonoidHom.range_eq_top.2 hsurj
-  have hk2 : Nat.card (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl).ker = 2 := by
-    rw [hker, Nat.card_zpowers]
-    refine orderOf_eq_prime ?_ ?_
-    · have hsq : ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) ^ 2 = 1 := by
-        rw [pow_two]
-        exact Prod.ext CFSG.ClassicalInvolution.G2D4Models.neg_one_mul_neg_one_SL2
-          CFSG.ClassicalInvolution.G2D4Models.neg_one_mul_neg_one_SL2
-      show (SemidirectProduct.inl ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) :
-        Pgrp S.g₁ S.g₂ h₁ h₂) ^ 2 = 1
-      rw [← map_pow, hsq, map_one]
-    · intro h
-      have h' : ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) = 1 :=
-        SemidirectProduct.inl_injective (by rw [map_one]; exact h)
-      have h1 : (-1 : SL(2, F₁)) = 1 := congrArg Prod.fst h'
-      apply S.z_ne
-      have h2 := S.symm_neg_one₁
-      rw [h1, map_one] at h2
-      exact (congrArg Subtype.val h2).symm
-  have hcardP : Nat.card (Pgrp S.g₁ S.g₂ h₁ h₂) =
-      Nat.card SL(2, F₁) * Nat.card SL(2, F₂) * 2 := by
-    rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, Nat.card_prod]
-    have : Nat.card ℤˣ = 2 := by
-      rw [Nat.card_eq_two_iff]
-      refine ⟨1, -1, by decide, Set.eq_univ_iff_forall.2 fun u => ?_⟩
-      rcases Int.units_eq_one_or u with rfl | rfl <;> simp
-    rw [this]
-  have h := Subgroup.card_ker_mul_card_range (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl)
-  rw [hk2, hrange, Subgroup.card_top, hcardP] at h
-  linarith
-
-theorem card_centralizer_equiv {G H : Type} [Group G] [Group H] (φ : G ≃* H) (z : G) :
-    Nat.card ↥(centralizer ({z} : Set G)) = Nat.card ↥(centralizer ({φ z} : Set H)) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨φ x, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        exact (Subgroup.mem_centralizer_singleton_iff.1 x.2).map φ⟩
-      invFun := fun y => ⟨φ.symm y, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        apply φ.injective
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-        exact Subgroup.mem_centralizer_singleton_iff.1 y.2⟩
-      left_inv := fun x => Subtype.ext (φ.symm_apply_apply _)
-      right_inv := fun y => Subtype.ext (φ.apply_symm_apply _) }
 
 theorem card_centralizer_d4 {p f : ℕ} [Fact p.Prime] {M : Type} [Group M]
     (hp2 : p ≠ 2) (hM : LieModel M .trialityD4 0 p f) (z : M) (hz : orderOf z = 2) :
@@ -86,7 +36,7 @@ theorem card_centralizer_d4 {p f : ℕ} [Fact p.Prime] {M : Type} [Group M]
   let ψ : M ≃* twistedGroup (sig0 p f) := φ.trans (MulAut.conj g)
   have hψz : ψ z = τL hσ := hg
   obtain ⟨S, -⟩ := exists_native_shape_d4 hσ hD
-  rw [card_centralizer_equiv ψ z, hψz]
+  rw [card_centralizer_mulEquiv_ex ψ z, hψz]
   have hY := shape_card_eq S
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hD.card, hcardF] at hY

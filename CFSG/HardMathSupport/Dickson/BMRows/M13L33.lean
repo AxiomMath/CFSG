@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.BMRows.M13L33Base
 import all CFSG.HardMathSupport.Dickson.BMRows.M13L33Base
 
 public import Certificates.Certificate17632
+import Certificates.Kernel.KDenseP.L33
 
 public section
 
@@ -25,13 +26,7 @@ open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Existence
 
 section Facts
 
-theorem l33_facts :
-    (∀ r ∈ l33Rels, evalRel l33Gen r = 1) ∧
-      gw yW * gw thirteenX = gw thirteenX * gw yW ∧
-      gw j1W * gw thirteenX = gw thirteenX * gw j1W ∧ gw j1W ≠ 1 :=
-  Certificates.certificate17632
-
-noncomputable def l33Mon : PG 2 l33Rels →* Gmat := l33Hom l33Gen l33_facts.1
+noncomputable def l33Mon : PG 2 l33Rels →* Gmat := l33Hom l33Gen CertificateChecks.KernelKDenseP.L33.facts17632.1
 
 theorem l33Mon_of (i : Fin 2) : l33Mon (PresentedGroup.of i) = l33Gen i := l33Hom_of _ _ i
 
@@ -42,7 +37,7 @@ theorem range_l33Mon_le : l33Mon.range ≤ Subgroup.centralizer ({gw thirteenX} 
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   revert i
   rw [Fin.forall_fin_two]
-  exact ⟨by rw [l33Gen_zero]; exact l33_facts.2.2.1, by rw [l33Gen_one]; exact l33_facts.2.1⟩
+  exact ⟨by rw [l33Gen_zero]; exact CertificateChecks.KernelKDenseP.L33.facts17632.2.2.1, by rw [l33Gen_one]; exact CertificateChecks.KernelKDenseP.L33.facts17632.2.1⟩
 
 section Iso
 
@@ -52,7 +47,7 @@ theorem l33Mon_injective : Function.Injective l33Mon := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal l33Mon.ker with h | h
   · exact h
   · exfalso
-    apply l33_facts.2.2.2
+    apply CertificateChecks.KernelKDenseP.L33.facts17632.2.2.2
     have : PresentedGroup.of (0 : Fin 2) ∈ l33Mon.ker := h ▸ Subgroup.mem_top _
     rw [MonoidHom.mem_ker, l33Mon_of] at this
     exact this

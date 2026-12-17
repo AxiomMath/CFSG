@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -24,13 +25,6 @@ theorem mat_mul (l₁ l₂ : ↥L) : mat φ (l₁ * l₂) = mat φ l₁ * mat φ
 theorem mem_pCore_of_mat {l : ↥L} (h : mat φ l = 1) : l ∈ CFSG.pCore 2 ↥L := by
   have h1 : φ (QuotientGroup.mk l) = 1 := Subtype.ext (Units.ext h)
   exact (QuotientGroup.eq_one_iff l).mp (φ.injective (by rw [h1, map_one]))
-
-theorem eq_one_of_mulVec {M : Matrix (Fin 3) (Fin 3) K} (h : ∀ x, M *ᵥ x = x) : M = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one] at this
-  have h2 : M i j = (Pi.single j 1 : Fin 3 → K) i := this
-  rw [h2, Matrix.one_apply, Pi.single_apply]
 
 theorem exists_mat (g : ↥(StatedSL 3 K)) : ∃ l : ↥L, mat φ l = ((g : GL (Fin 3) K) :
     Matrix (Fin 3) (Fin 3) K) := by
@@ -118,7 +112,7 @@ theorem cact_of_mem (c : NatCoord φ I) (l : ↥L) (x : Fin 3 → K) :
 theorem mem_pCore_of_cact (c : NatCoord φ I)
     (l : ↥L) (h : ∀ x, c.cact l (c.le_normalizer l.2) x = x) :
     l ∈ CFSG.pCore 2 ↥L :=
-  mem_pCore_of_mat φ (eq_one_of_mulVec fun x => by rw [← c.cact_of_mem, h])
+  mem_pCore_of_mat φ (matOf_eq_one_of_fix fun x => by rw [← c.cact_of_mem, h])
 
 end NatCoord
 

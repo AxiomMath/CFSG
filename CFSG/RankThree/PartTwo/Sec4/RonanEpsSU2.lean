@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsGood
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanEps
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.LieType.Universal.Unitary (SUid SUid_eq_statedSU)
 open CFSG.LieType.BorelTits (unitaryInvolution)
-
-theorem card_galoisField_two_mul_one (p : ℕ) [Fact p.Prime] :
-    Nat.card (GaloisField p (2 * 1)) = (p ^ 1) ^ 2 := by
-  rw [GaloisField.card p (2 * 1) (by norm_num)]
-  ring
 
 theorem exists_SUid_two_mulEquiv_sl2 (p : ℕ) [Fact p.Prime] :
     ∃ (F₀ : Type) (_ : Field F₀) (_ : Finite F₀), Nat.card F₀ = p ∧

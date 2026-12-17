@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRows
 public import Certificates.Certificate7148
 import CFSG.Blueprint.NativeSporadic
+import CFSG.Shared.Quasithin.Vol2.KGFactE64M24Base
 
 public section
 
@@ -23,7 +24,7 @@ theorem m24_member_ok
     ∀ y ∈ (m24Ctx m24Lat_of_cert).Y j, orderOf y = 7 →
       ∀ a ∈ pCoreOf 2 ((m24Ctx m24Lat_of_cert).Y j),
       ∀ b ∈ pCoreOf 2 ((m24Ctx m24Lat_of_cert).Y j), ¬ Bad y a b :=
-  Certificates.certificate7148 j hj
+  CertificateChecks.M24F.e64 j hj
 
 theorem not_heInspCfg_m24 :
     ¬ HeInspCfg (NativeSporadic.Carrier .M24) 3 := by

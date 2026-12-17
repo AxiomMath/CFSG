@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521Defs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bQ8
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,16 +44,8 @@ theorem autData_conjNormal_aux_hasQ8 {G P : Type} [Group G] [Group P] (ρ : G �
   obtain ⟨a, rfl⟩ := e.surjective y
   simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.congr_apply,
     MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-  rw [K21bRedProof.normalizerMonoidHom_coe, he, he, K21bRedProof.normalizerMonoidHom_coe]
+  rw [actN_mk_coe, he, he, actN_mk_coe]
   simp
-
-theorem autData_conjNormal_aux_isSylowOf_map {G G' : Type*} [Group G] [Group G'] [Finite G] {p : ℕ}
-    [Fact p.Prime] (φ : G →* G') {P K : Subgroup G} (h : CFSG.ABGLocalTools.IsSylowOf p P K) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map φ) (K.map φ) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (φ.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 theorem autData_conjNormal {Y : Type} [Group Y] [Finite Y] (π : X →* Y) {Jn : Subgroup X}
     (_hJn : Jn.Normal) [hN : (Jn.map π).Normal] {T R A : Subgroup X} (hA : AConfig T R A)
@@ -78,11 +72,11 @@ theorem autData_conjNormal {Y : Type} [Group Y] [Finite Y] (π : X →* Y) {Jn :
   obtain ⟨e, he⟩ := autData_conjNormal_aux_equiv ρ hinf
   refine ⟨CFSG.SectionRank.isElemAbelian_map hA.elemAbelian ρ,
     (Nat.card_congr e.toEquiv).symm.trans hA.card_eq, hT.2.1.map ρ, ?_,
-    permutable_map ρ hA.perm, autData_conjNormal_aux_hasQ8 ρ e he hA.quaternion, ?_⟩
+    K21bAbsProof.permutable_map ρ hA.perm, autData_conjNormal_aux_hasQ8 ρ e he hA.quaternion, ?_⟩
   · have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤ :=
       CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hT.1, hT.2.1, hT.2.2⟩
     have hmap := autData_conjNormal_aux_isSylowOf_map ρ hSyl
-    have := K21bRedProof.finite_mulAut ↥(Jn.map π)
+    have := quotFiniteMulAut ↥(Jn.map π)
     have := K21bRedProof.innAut_normal ↥(Jn.map π)
     refine CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hmap ?_ ?_
     · rintro _ ⟨k, rfl⟩

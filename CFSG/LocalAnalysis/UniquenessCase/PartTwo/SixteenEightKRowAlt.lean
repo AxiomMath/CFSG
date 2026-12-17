@@ -24,7 +24,7 @@ theorem s16k_false_of_altNatural (h : S16gRowCtx D V₀ V L hV)
   obtain ⟨p, hpσ⟩ := h.std.hx.sig_nonempty
   have hp : p.Prime := (D.sig_prime p hpσ).1
   have hp2 : p ≠ 2 := (D.sig_prime p hpσ).2
-  have hn5 := s16k_five_le_of_isAlt h.quasi hA
+  have hn5 := s16h_five_le_of_isAlt h.quasi hA
   obtain ⟨Q, _, _, L', N, -, -, ⟨eL⟩, -, hnorm, hrk, htr⟩ := s16k_exists_quot_data h
   have hC := s16k_centralizer_alt_trivial hn5 (htr _ hN)
   have h0 : CFSG.Open.pRank p (⊥ : Subgroup (MulAut Q)) ≤ 0 :=

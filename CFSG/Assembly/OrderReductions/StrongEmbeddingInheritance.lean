@@ -16,6 +16,9 @@ public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.InvolutionGraph
 public import CFSG.Assembly.OrderReductions.StrongEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -71,29 +74,6 @@ theorem map_inf_of_ker_le {source target : Type*} [Group source] [Group target]
     rwa [← mul_assoc, mul_inv_cancel, one_mul] at product_mem
   exact Subgroup.mem_map.mpr ⟨second_element, ⟨second_mem_first, second_mem⟩, second_image⟩
 
-theorem map_conjugate {source target : Type*} [Group source] [Group target]
-    (homomorphism : source →* target) (subgroup : Subgroup source) (conjugator : source) :
-    (subgroup.map (MulAut.conj conjugator).toMonoidHom).map homomorphism =
-      (subgroup.map homomorphism).map (MulAut.conj (homomorphism conjugator)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext element
-  change homomorphism (conjugator * element * conjugator⁻¹) =
-    homomorphism conjugator * homomorphism element * (homomorphism conjugator)⁻¹
-  rw [map_mul, map_mul, map_inv]
-
-theorem map_card_mul_kernel_card {source target : Type*} [Group source] [Group target]
-    (homomorphism : source →* target) (subgroup : Subgroup source) :
-    Nat.card (subgroup.map homomorphism) * Nat.card (homomorphism.ker.subgroupOf subgroup) =
-      Nat.card subgroup := by
-  let restriction := homomorphism.domRestrict subgroup
-  have kernel_eq : restriction.ker = homomorphism.ker.subgroupOf subgroup := rfl
-  have range_eq : restriction.range = subgroup.map homomorphism := MonoidHom.domRestrict_range _ _
-  have quotient_card := Nat.card_congr (QuotientGroup.quotientKerEquivRange restriction).toEquiv
-  have product_eq := restriction.ker.card_eq_card_quotient_mul_card_subgroup
-  rw [quotient_card, kernel_eq, range_eq] at product_eq
-  exact product_eq.symm
-
 theorem surjective_odd_kernel_stronglyEmbedded {source target : Type*} [Group source]
     [Finite source] [Group target] (homomorphism : source →* target)
     (surjective : Function.Surjective homomorphism)
@@ -122,7 +102,7 @@ theorem surjective_odd_kernel_stronglyEmbedded {source target : Type*} [Group so
   have odd_intersection := strong.2.2 preimage outside
   have odd_image := odd_intersection.of_dvd_nat
     ((subgroup ⊓ subgroup.map (MulAut.conj preimage).toMonoidHom).card_map_dvd homomorphism)
-  rw [map_inf_of_ker_le homomorphism subgroup _ kernel_le, map_conjugate,
+  rw [map_inf_of_ker_le homomorphism subgroup _ kernel_le, Timmesfeld.RankOne.map_map_conj,
     equal_conjugator] at odd_image
   exact odd_image
 
@@ -146,7 +126,7 @@ theorem odd_normal_quotient_stronglyEmbedded {group : Type*} [Group group] [Fini
     refine ⟨homomorphism conjugator, ?_⟩
     change homomorphism conjugator • subgroup.map homomorphism = conjugate.val.map homomorphism
     rw [← conjugates, CFSG.OrderReductions.StrongEmbedding.subgroup_smul,
-      CFSG.OrderReductions.StrongEmbedding.subgroup_smul, map_conjugate]⟩
+      CFSG.OrderReductions.StrongEmbedding.subgroup_smul, Timmesfeld.RankOne.map_map_conj]⟩
 
 theorem conjugatesMap_equivariant {source target : Type*} [Group source] [Group target]
     (homomorphism : source →* target) (subgroup : Subgroup source) (conjugator : source)
@@ -157,7 +137,7 @@ theorem conjugatesMap_equivariant {source target : Type*} [Group source] [Group 
   change (conjugator • conjugate.val).map homomorphism =
     homomorphism conjugator • conjugate.val.map homomorphism
   rw [CFSG.OrderReductions.StrongEmbedding.subgroup_smul, CFSG.OrderReductions.StrongEmbedding.subgroup_smul,
-    map_conjugate]
+    Timmesfeld.RankOne.map_map_conj]
 
 theorem kernel_le_conjugate {source target : Type*} [Group source] [Group target]
     (homomorphism : source →* target) (subgroup : Subgroup source)
@@ -190,7 +170,7 @@ theorem conjugatesMap_bijective {source target : Type*} [Group source] [Group ta
     refine ⟨⟨preimage • subgroup, ⟨preimage, rfl⟩⟩, ?_⟩
     apply Subtype.ext
     change (preimage • subgroup).map homomorphism = conjugate.val
-    rw [CFSG.OrderReductions.StrongEmbedding.subgroup_smul, map_conjugate,
+    rw [CFSG.OrderReductions.StrongEmbedding.subgroup_smul, Timmesfeld.RankOne.map_map_conj,
       equal_conjugator, ← CFSG.OrderReductions.StrongEmbedding.subgroup_smul, conjugates]
 
 @[expose] noncomputable def conjugatesEquiv {source target : Type*} [Group source] [Group target]

@@ -66,3 +66,131 @@ end CharTwo
     IsIrreducibleSp4 (W ⊔ W.map (MulAut.conj g).toMonoidHom)
 
 end CFSG.Quasithin.Ch3E213M
+
+end
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem act_smul (g : antiSp k) (r : k) (v : Fin 4 → k) : natAct g (r • v) = r • natAct g v :=
+  Matrix.mulVec_smul _ _ _
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem bil_act (g : antiSp k) (x y : Fin 4 → k) :
+    spBil (natAct g x) (natAct g y) = spBil x y := by
+  have hJ : (glMat (g : GL (Fin 4) k)).transpose * minorJ k * glMat (g : GL (Fin 4) k) =
+      minorJ k := mem_antiSp.mp g.2
+  simp only [spBil, natAct, Matrix.toBilin'_apply']
+  rw [← Matrix.vecMul_transpose _ x, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
+    Matrix.mulVec_mulVec, hJ]
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem act_act_inv (g : antiSp k) (x : Fin 4 → k) : natAct g (natAct g⁻¹ x) = x := by
+  rw [← natAct_mul, mul_inv_cancel, natAct_one]
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem bil_apply (x y : Fin 4 → k) :
+    spBil x y = x 0 * y 3 + x 1 * y 2 + x 2 * y 1 + x 3 * y 0 :=
+  minorForm_apply x y
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem act_add (g : antiSp k) (u v : Fin 4 → k) : natAct g (u + v) = natAct g u + natAct g v :=
+  Matrix.mulVec_add _ _ _
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem act_single_apply (g : antiSp k) (i j : Fin 4) :
+    natAct g (Pi.single j 1) i = glMat (g : GL (Fin 4) k) i j := by
+  simp [natAct]
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k]
+
+public theorem act_inv_act (g : antiSp k) (x : Fin 4 → k) : natAct g⁻¹ (natAct g x) = x := by
+  rw [← natAct_mul, inv_mul_cancel, natAct_one]
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp glMat minorJ minorJ_apply uElt uMat glMat_uElt antiSp_ext)
+variable {k : Type} [Field k]
+
+public theorem natLin_apply (g : antiSp k) (v : Fin 4 → k) : natLin g v = natAct g v :=
+  Matrix.mulVecLin_apply _ _
+
+end CFSG.Quasithin.Ch3E213M
+
+namespace CFSG.Quasithin.Ch3E213M
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp glMat minorJ mem_antiSp uElt)
+variable {k : Type} [Field k]
+
+public theorem natAct_sub (g : antiSp k) (u v : Fin 4 → k) :
+    natAct g (u - v) = natAct g u - natAct g v :=
+  Matrix.mulVec_sub _ _ _
+
+end CFSG.Quasithin.Ch3E213M
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {k : Type} [Field k] [CharP k 2]
+
+public theorem bil_self (x : Fin 4 → k) : spBil x x = 0 :=
+  minorForm_isAlt x
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+variable {k : Type} [Field k]
+
+public theorem bil_symm (x y : Fin 4 → k) : spBil x y = spBil y x := by
+  rw [bil_apply, bil_apply]
+  ring
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+variable {k : Type} [Field k] [CharP k 2]
+
+omit [CharP k 2] in
+public theorem bil_single (x : Fin 4 → k) (i : Fin 4) : spBil x (Pi.single i 1) = x (Fin.rev i) := by
+  fin_cases i <;> simp [bil_apply, Fin.rev]
+
+end CFSG.Quasithin.Ch3E213M.G41
+
+namespace CFSG.Quasithin.Ch3E213M.G41
+variable {k : Type} [Field k] [CharP k 2]
+
+omit [CharP k 2] in
+public theorem bil_isRefl : (spBil : LinearMap.BilinForm k (Fin 4 → k)).IsRefl := fun x y h => by
+  rw [bil_symm]
+  exact h
+
+end CFSG.Quasithin.Ch3E213M.G41

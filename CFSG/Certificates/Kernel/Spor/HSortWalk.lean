@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Spor.MulH
 import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -20,14 +22,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PEnum
 @[expose] noncomputable def hsSlK (n w m cnt : Nat) (T HS HSI : Nat → Nat) (lo len : Nat) : Bool :=
   strictB (hkeyK n w m (T (r32 HS lo))) (fun h => hsWalkK n w m cnt T HS HSI len lo h)
 
-theorem hsW_strictB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem hsW_and (a b : Bool) : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem hsW_if (c t : Bool) : bIf(c, t, true) = true ↔ (c = true → t = true) := by
-  cases c <;> simp
-
 theorem hsWalkK_succ {n w m cnt : Nat} {T HS HSI : Nat → Nat} (r i h : Nat) :
     hsWalkK n w m cnt T HS HSI (Nat.succ r) i h = strictB (r32 HS i) (fun s =>
       bAnd(Nat.blt s cnt, bAnd(Nat.beq (r32 HSI s) i, bIf(Nat.blt (Nat.succ i) cnt,
@@ -43,11 +37,11 @@ theorem hsWalkK_spec {n w m cnt : Nat} {T HS HSI : Nat → Nat} : ∀ rem i,
   | zero => intro i _ d hd; omega
   | succ r ih =>
     intro i hw d hd hc
-    simp only [hsWalkK_succ, hsW_strictB, hsW_and, hsW_if] at hw
+    simp only [hsWalkK_succ, PackFld.strictB_eqP, bAnd_iff, bIf_true_iff] at hw
     obtain ⟨h1, h2, h3⟩ := hw
     rcases d with _ | d
     · unfold hsortPtK
-      simp only [Nat.add_zero, hsW_strictB, hsW_and, hsW_if]
+      simp only [Nat.add_zero, PackFld.strictB_eqP, bAnd_iff, bIf_true_iff]
       exact ⟨h1, h2, fun hs => (h3 hs).1⟩
     · have hs : Nat.blt (Nat.succ i) cnt = true := Nat.blt_eq.mpr (by omega)
       have e : i + (d + 1) = Nat.succ i + d := by omega
@@ -58,10 +52,10 @@ theorem hsSlK_spec {n w m cnt : Nat} {T HS HSI : Nat → Nat} {lo len : Nat}
     (h : hsSlK n w m cnt T HS HSI lo len = true) :
     slK cnt (hsortPtK n w m cnt T HS HSI) lo len = true := by
   unfold hsSlK at h
-  rw [hsW_strictB] at h
+  rw [PackFld.strictB_eqP] at h
   unfold slK
   refine CFSG.KC.BfsPin.allN_intro fun d hd => ?_
-  rw [hsW_strictB]
+  rw [PackFld.strictB_eqP]
   rcases Nat.lt_or_ge (Nat.add lo d) cnt with hc | hc
   · have hb : Nat.blt (Nat.add lo d) cnt = true := Nat.blt_eq.mpr hc
     rw [hb]

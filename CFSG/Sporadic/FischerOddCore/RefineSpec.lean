@@ -5,6 +5,7 @@ public import CFSG.Certificates.NativeRefine
 public import Mathlib.Data.List.GetD
 import Mathlib.Tactic.NormNum.Inv
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -113,7 +114,7 @@ end Refine
 
 theorem cellCount_eq (c : Array ℕ) (col : ℕ) :
     cellCount n c col = Set.ncard {w : Fin n | c[(w : ℕ)]! = col} := by
-  rw [cellCount, ← card_fin_subtype_eq_countP, ← Nat.card_coe_set_eq]
+  rw [cellCount, ← card_fin_subtype_eq_countP', ← Nat.card_coe_set_eq]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun w => by simp)
 
 theorem colInj_injective {c : Array ℕ} (h : colInj n c = true) {v w : Fin n}

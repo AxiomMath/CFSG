@@ -4,18 +4,13 @@ public import CFSG.Sporadic.Th.TableSpec
 public import CFSG.Certificates.Kernel.RouteP.TextSplit
 public import Certificates.Kernel.RouteP.Text.Texts
 public import Mathlib.RingTheory.WittVector.IsPoly
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
 namespace CertificateChecks.KernelRouteP
 
 open CFSG.KC.RouteP CFSG.KS.RouteP CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Native
-
-theorem allIn_zero_eq (n : Nat) (p : Nat → Bool) :
-    CFSG.Sporadic.Th.Native.allIn 0 n p = (List.range n).all p := by
-  apply Bool.eq_iff_iff.mpr
-  rw [CFSG.Sporadic.Th.allIn_eq_true, List.all_eq_true]
-  simp
 
 theorem array_range_eq (n : Nat) : Array.range n = (List.range n).toArray := by
   apply Array.toList_inj.mp
@@ -71,15 +66,11 @@ theorem getElem!_one_map (L : List (List Char)) :
 
 @[expose] noncomputable def baseCoverK : List Char := (splitSepL TBase.chars coverSep).getD 1 []
 
-theorem ascii_of_all {cs : List Char} (h : cs.all (fun c => decide (c.toNat < 128)) = true) :
-    ∀ c ∈ cs, c.toNat < 128 := by
-  simpa using h
-
 theorem baseSplit : (baseText.splitOn "\n[cover]")[1]! = String.ofList baseCoverK := by
   have e : ("\n[cover]" : String) = String.ofList coverSep := by
     rw [← String.toList_inj, String.toList_ofList]
     decide +kernel
-  rw [TBase.eq, e, splitOn_ofList_sep (ascii_of_all (by decide +kernel)) (ascii_of_all (by decide +kernel))
+  rw [TBase.eq, e, splitOn_ofList_sep (CFSG.ascii_of_all (by decide +kernel)) (CFSG.ascii_of_all (by decide +kernel))
     (by decide),
     getElem!_one_map]
   rfl

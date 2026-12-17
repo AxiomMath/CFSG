@@ -101,7 +101,7 @@ private theorem gomi410alpha_ker_bnsl (B W : Subgroup Ω) [IsMulCommutative ↥W
   change (specialLinearGroupEquivStatedSL 2 K).symm
       (eπ.symm (actOnRange W B hBW b)) = 1 ↔ b ∈ CFSG.pCore 2 ↥B
   rw [MulEquiv.map_eq_one_iff, MulEquiv.map_eq_one_iff, ← MonoidHom.mem_ker,
-    ker_actOnRange W B hBW, Subgroup.mem_subgroupOf, hker, CFSG.mem_openPCoreOf_iff]
+    ker_actOnRange W B hBW, Subgroup.mem_subgroupOf, hker, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
 
 private theorem gomi410beta_surjective_bnsl (B W : Subgroup Ω) [IsMulCommutative ↥W]
     (hBW : B ≤ Subgroup.normalizer (W : Set Ω))

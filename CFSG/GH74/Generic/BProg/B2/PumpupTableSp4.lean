@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3
 public import CFSG.GH74.Generic.BProg.B2.PumpupTableL3
 import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.Blueprint CFSG.Assembly
   CFSG.GH74.Generic.BProg.B2.PumpupTableBasic CFSG.GH74.Generic.BProg.B2.PumpupTableTwoInv
   CFSG.GH74.Generic.BProg.B2.PumpupTableL3 CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3
 open scoped MatrixGroups
-
-theorem stated_of_lieModel_psp {X : Type} [Group X] {n p f : ℕ} (h : LieModel X .PSp n p f) :
-    StatedClassicalModel X .PSp n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
 
 section Certified
 
@@ -30,7 +28,7 @@ theorem false_of_sl2_component {N : Type} [Group N] [Finite N] {H L : Subgroup N
   have hsq : ∀ x : ↥L, (x : N) * x = 1 → (x : N) ≠ 1 →
       ((e x : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1 := by
     intro x hx2 hx1
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (e x) ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2 (e x) ?_ ?_
     · rw [← map_pow, pow_two]
       have : x * x = 1 := Subtype.ext hx2
       rw [this, map_one]
@@ -46,9 +44,9 @@ theorem false_of_sl2_component {N : Type} [Group N] [Finite N] {H L : Subgroup N
 theorem pumpupIn_sp4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) : PumpupEmptyIn (fun X _ => LieModel X .PSp 2 p f) := by
   intro N _ _ H t L hs htH hH
-  obtain ⟨hadm, F, _, _, hF, ⟨ψ⟩⟩ := stated_of_lieModel_psp hH
+  obtain ⟨hadm, F, _, _, hF, ⟨ψ⟩⟩ := stated_of_lieModel_PSp hH
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hk : ringChar F ≠ 2 := fun h => h2 (by
     have : CharP F 2 := h ▸ ringChar.charP F
     exact CharTwo.two_eq_zero)
@@ -63,12 +61,12 @@ theorem pumpupIn_sp4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set Φ : ↥H ≃* StatedProj (StatedSp 2 F) := ψ.trans φ with hΦ
   have hB := isCompIn_centralizer_subgroupOf htH hs.comp
   have hcomp : IsPComponent 2 ((L.subgroupOf H).subgroupOf
-      (centralizer {(⟨t, htH⟩ : ↥H)})) := isPComponent_two_of_isComponent hB.2
+      (centralizer {(⟨t, htH⟩ : ↥H)})) := E2.isPComponent_two_of_component hB.2
   have hmap := isPComponent_map_subgroupOf 2 Φ hB.1 hcomp
   have hMX : (L.subgroupOf H).map Φ.toMonoidHom ≤ centralizer {Φ ⟨t, htH⟩} := by
-    rw [← CFSG.ComponentClassification.CatFactsSp4.map_centralizer_singleton]
+    rw [← map_centralizer_singleton_eq]
     exact Subgroup.map_mono hB.1
-  rw [CFSG.ComponentClassification.CatFactsSp4.map_centralizer_singleton] at hmap
+  rw [map_centralizer_singleton_eq] at hmap
   let eM : ↥L ≃* ↥((L.subgroupOf H).map Φ.toMonoidHom) :=
     (Subgroup.subgroupOfEquivOfLe hLH).symm.trans
       ((L.subgroupOf H).equivMapOfInjective Φ.toMonoidHom Φ.injective)

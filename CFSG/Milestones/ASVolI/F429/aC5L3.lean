@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F429.aR5Gen
 public import CFSG.Milestones.ASVolI.F429.Defs
 public import CFSG.Milestones.ASVolI.F4L3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -126,7 +128,7 @@ theorem burnsideF429a_L3_key_of_setup {F : Type} [Field F] [Finite F] [CharP F 2
   have hfixd : ∀ d ∈ oPPrime 2 (Subgroup.normalizer (R : Set (projectiveSL 3 F))), d ∈ torus3 F →
       fieldAut 3 F σ d = d := by
     intro d hdo hdT
-    have hdN := map_mem_normalizer_map Φ (torus3_le_normalizer hdT)
+    have hdN := map_mem_normalizer Φ (torus3_le_normalizer hdT)
     have hΦd : Φ d ∈ oPPrime 2 (Gp ⊓ M) ⊓ (M₁ ⊓ M₂) := by
       refine ⟨?_, ?_⟩
       · rw [hL]
@@ -154,7 +156,7 @@ theorem burnsideF429a_L3_key_of_setup {F : Type} [Field F] [Finite F] [CharP F 2
     have h4 : ρ b (proj 3 F (dMat s₁ s₂)) * (proj 3 F (dMat s₁ s₂))⁻¹ ∈ torus3 F := by
       rw [hact, burnsideF447_fieldAut_dMat]
       exact Subgroup.mul_mem _ (dP_mem_torus3 _ _) (Subgroup.inv_mem _ hdT)
-    have h5 := burnsideF447_two_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) h3 h4
+    have h5 := eq_one_of_pgroup_of_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) h3 h4
     rw [← hact]
     exact mul_inv_eq_one.mp h5
   have hfix : ∀ a : Fˣ, Units.map σ.toMonoidHom a = a := by

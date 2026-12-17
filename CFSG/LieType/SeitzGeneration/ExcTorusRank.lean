@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusFam
 public import CFSG.LieType.SeitzGeneration.RegimesOuterNarrow
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -50,7 +51,7 @@ theorem elemAbelian_card_eq_one_of_ordProj {G : Type*} [Group G] [Finite G] {p :
     intro hd
     have hpos : 0 < Nat.card G := Nat.card_pos
     exact (Nat.Prime.factorization_pos_of_dvd hp hpos.ne' hd).ne' h0
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hF).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF).exists_card_eq
   have hnn : n = 0 := by
     by_contra hn0
     apply hnd
@@ -83,3 +84,83 @@ theorem elemAbelian_card_eq_one_of_degCount_zero {τ : Tag}
 end Order
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+
+public theorem degCount_E6_eq_two {e : ℕ} (h : degCount Tag.E6 e = 2) : e = 4 ∨ e = 6 := by
+  have h30 := le_thirty_of_degCount_pos (τ := Tag.E6) (e := e) (by simp) (by omega)
+  have key : ∀ e ≤ 30, degCount Tag.E6 e = 2 → e = 4 ∨ e = 6 := by decide
+  exact key e h30 h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+
+public theorem degCount_E7_eq_two {e : ℕ} (h : degCount Tag.E7 e = 2) : e = 4 := by
+  have h30 := le_thirty_of_degCount_pos (τ := Tag.E7) (e := e) (by simp) (by omega)
+  have key : ∀ e ≤ 30, degCount Tag.E7 e = 2 → e = 4 := by decide
+  exact key e h30 h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+
+public theorem degCount_E8_eq_two {e : ℕ} (h : degCount Tag.E8 e = 2) :
+    e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by
+  have h30 := le_thirty_of_degCount_pos (τ := Tag.E8) (e := e) (by simp) (by omega)
+  have key : ∀ e ≤ 30, degCount Tag.E8 e = 2 → e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by decide
+  exact key e h30 h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+
+public theorem degCount_le_two_of {τ : Tag}
+    (hτ : τ = Tag.F4 ∨ τ = Tag.E6 ∨ τ = Tag.E7 ∨ τ = Tag.E8) {S : List ℕ}
+    (hS : ∀ e ≤ 30, e ∈ S ∨ degCount τ e ≤ 2) {e : ℕ} (he : e ∉ S) : degCount τ e ≤ 2 := by
+  by_cases h30 : e ≤ 30
+  · exact (hS e h30).resolve_left he
+  · have : ¬ 0 < degCount τ e := fun h => h30 (le_thirty_of_degCount_pos hτ h)
+    omega
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo
+open CFSG.Open
+open CFSG.LieType.SeitzGeneration
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem degCount_F4_pos_of_dvd_ordF4 {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q) (hpq : ¬ p ∣ q)
+    (h : p ∣ ordF4 q) : 0 < degCount Tag.F4 (orderOf ((q : ℕ) : ZMod p)) := by
+  obtain ⟨e, he⟩ : ∃ e, orderOf ((q : ℕ) : ZMod p) = e := ⟨_, rfl⟩
+  rw [he]
+  have key : ∀ d ∈ degreesW Tag.F4, p ∣ q ^ d - 1 → 0 < degCount Tag.F4 e := by
+    intro d hd hdvd
+    have hed : e ∣ d := (dvd_pow_sub_one_iff_orderOf hq he).1 hdvd
+    exact List.length_pos_of_mem (List.mem_filter.2 ⟨hd, by simpa using hed⟩)
+  unfold ordF4 at h
+  simp only [hp.dvd_mul] at h
+  rcases h with ((((h | h) | h) | h) | h)
+  · exact absurd (hp.dvd_of_dvd_pow h) hpq
+  · exact key 12 (by decide) h
+  · exact key 8 (by decide) h
+  · exact key 6 (by decide) h
+  · exact key 2 (by decide) h
+
+end CFSG.HardMathSupport.Timmesfeld.LocalTwo

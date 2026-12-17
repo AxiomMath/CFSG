@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YCompon
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.FpfInvolution
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.RadicalLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -168,7 +169,7 @@ theorem not_normalizes_of_eq {Y : Type*} [Group Y] {F T₂ : Subgroup Y} {v : Y}
       have h2 := congrArg ψ hxy
       simp only [map_mul, MulEquiv.apply_symm_apply] at h2
       simpa using h2
-    obtain ⟨x, hx3⟩ := exists_orderOf_eq_three_a5
+    obtain ⟨x, hx3⟩ := exists_order_three_alt5
     have hx_ne : x ≠ 1 := by
       rintro rfl
       rw [orderOf_one] at hx3
@@ -196,12 +197,12 @@ theorem v_conj_eq {Y : Type} [Group Y] [Finite Y] {P F : Subgroup Y} {v : Y}
     component_commute_of_ne hT.comp₁ hT.comp₂ hT.ne
   have hdisj : T₁ ⊓ T₂ = ⊥ := component_inf_eq_bot h.free hT.comp₁ hT.comp₂ hT.ne
   have hcomp : IsComponentOf (T₁.map (MulAut.conj v).toMonoidHom) ⊤ :=
-    isComponentOf_map_conj hT.comp₁ v
+    AGLEmbedding.isComponentOf_top_map_conj hT.comp₁ v
   rcases hT.only _ hcomp with h1 | h1
   · exfalso
     have hc₂ : T₂.map (MulAut.conj v).toMonoidHom = T₂ := by
       have hcomp₂ : IsComponentOf (T₂.map (MulAut.conj v).toMonoidHom) ⊤ :=
-        isComponentOf_map_conj hT.comp₂ v
+        AGLEmbedding.isComponentOf_top_map_conj hT.comp₂ v
       rcases hT.only _ hcomp₂ with h2 | h2
       · exact absurd (Subgroup.map_injective (f := (MulAut.conj v).toMonoidHom)
           (MulAut.conj v).injective (by rw [h1, h2])) hT.ne
@@ -225,7 +226,7 @@ theorem v_conj_eq {Y : Type} [Group Y] [Finite Y] {P F : Subgroup Y} {v : Y}
         (fun a ha b hb => (hcomm b hb a (hF₂ ▸ ha)).symm) h.v_sq h.v_ne_one h.F_comm
         h.centralizer_le hv₁
     · have hFcard : Nat.card F = 60 := by
-        rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_fin_five]
       have hcent := centralizes_of_diagonal hcomm hdisj hF hdiag.1 hdiag.2 hT.card₁ hT.card₂
         hFcard hv₁ hv₂ h.F_comm
       have hle : T₁ ⊔ T₂ ≤ Subgroup.centralizer ({v} : Set Y) := by

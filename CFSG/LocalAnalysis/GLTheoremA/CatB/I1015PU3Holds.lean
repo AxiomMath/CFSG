@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotOuter
 import CFSG.GroupTheory.HuppertProduct.RankBound
 import CFSG.RankThree.PartOne.BRANCH.RankArith
 import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphismsCongr
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -67,7 +72,7 @@ private theorem bend_primeFormD (h : UnitaryFieldData 2 n K) (h1 : 1 < n) :
   have hq := hq_aux h1
   have hinner : CFSG.ComponentClassification.OuterAutomorphisms.inner (pI h) ≤
       primeFormD h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) :=
-    CFSG.SeitzReduction.UnitaryPilot.inner_le_primeFormD h _
+    Quasithin.U31521.inner_le_primeFormD_aux h _
   intro E hE hED T hT2 hT0 hnorm
   let c : pI h →* MulAut (pI h) := MulAut.conj
   let T' : Subgroup (MulAut (pI h)) := T.map c
@@ -80,9 +85,9 @@ private theorem bend_primeFormD (h : UnitaryFieldData 2 n K) (h1 : 1 < n) :
     push Not at hcon
     exact hnc hcon
   have hcenter : Subgroup.center (pI h) = ⊥ :=
-    CFSG.ComponentClassification.OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hinj : Function.Injective c :=
-    CFSG.ComponentClassification.OutcomeLocal.conj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   have hT'2 : IsPGroup 2 T' := hT2.map c
   have hT'le : T' ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner (pI h) :=
     Subgroup.map_le_range (f := c) T
@@ -100,12 +105,12 @@ private theorem bend_primeFormD (h : UnitaryFieldData 2 n K) (h1 : 1 < n) :
     constructor
     · rintro ⟨y, hy, rfl⟩
       exact ⟨α y, hnorm α hα y hy,
-        (CFSG.ComponentClassification.OutcomeLocal.mulAut_mul_conj_mul_inv α y).symm⟩
+        (Fischer.mul_conj_mul_inv α y).symm⟩
     · rintro ⟨y, hy, hxy⟩
       refine ⟨α⁻¹ y, hnorm α⁻¹ (E.inv_mem hα) y hy, ?_⟩
       calc MulAut.conj (α⁻¹ y) = α⁻¹ * MulAut.conj y * α := by
             simpa using
-              (CFSG.ComponentClassification.OutcomeLocal.mulAut_mul_conj_mul_inv α⁻¹ y).symm
+              (Fischer.mul_conj_mul_inv α⁻¹ y).symm
         _ = α⁻¹ * (α * x * α⁻¹) * α := by rw [← hxy]
         _ = x := by group
   obtain ⟨θ, hθ⟩ :=
@@ -137,7 +142,7 @@ private theorem i1015U3Res_primeFormP (h : UnitaryFieldData 2 n K) (h1 : 1 < n) 
     rw [← ker_primeFormFieldFactor h isPrimeFormGram_one (by norm_num) hq]
     infer_instance
   have hinner : CFSG.ComponentClassification.OuterAutomorphisms.inner (pI h) ≤ D :=
-    CFSG.SeitzReduction.UnitaryPilot.inner_le_primeFormD h
+    Quasithin.U31521.inner_le_primeFormD_aux h
       ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)
   refine ⟨D, hDnormal, hinner, ?_, ?_⟩
   · exact count_primeFormD h h1
@@ -152,7 +157,7 @@ theorem i1015U3Res_of_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L)
   · dsimp only [Q]
     exact hPn.comap c.toMonoidHom
   · intro α hα
-    exact hinner ((congr_mem_inner_iff e α).2 hα)
+    exact hinner ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).2 hα)
   · intro A hA
     have hA' : IsElemAbelian 3 (A.map c.toMonoidHom) := hA.map c.toMonoidHom
     have hc := hcount (A.map c.toMonoidHom) hA'
@@ -230,7 +235,7 @@ theorem i1015U3Res_holds :
   have h1 : 1 < Q.exponent := by
     have hcard2 : Q.card = 2 ^ Q.exponent := by
       rw [TauCeti.PrimePower.card_def, h2q]
-    rcases CFSG.RankThree.PartOne.BRANCH.two_pow_mod_three Q.exponent with
+    rcases l3u3_inn_two_pow_mod_three Q.exponent with
       ⟨hmod, -⟩ | ⟨-, hodd⟩
     · rw [hcard2] at hqmod
       omega

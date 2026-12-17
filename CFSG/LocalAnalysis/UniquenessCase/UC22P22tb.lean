@@ -25,7 +25,6 @@ import CFSG.Quasithin.Background.C1PackC126B
 import CFSG.Quasithin.Background.C1PackNat
 import CFSG.Quasithin.Background.C1PackSolvBasic
 import CFSG.Quasithin.Background.C2Inputs
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2TwoProofDefs
 import CFSG.Quasithin.Background.F2Equiv
@@ -35,7 +34,6 @@ import CFSG.Quasithin.Background.F9Geometry
 import CFSG.Quasithin.Background.RonanE111Ind
 import CFSG.Quasithin.Background.RonanE111Jsub
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 import CFSG.Quasithin.EmptyFaithful.S14117Rank
 import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -75,13 +73,13 @@ theorem uc22p22tb_dich {V H S : Subgroup G} (hV : IsElemAbelian 2 V) (hS : IsSyl
   set J := H ⊓ centralizer (cClos V (i + j) S : Set G) with hJ
   have hSJ : S ≤ normalizer (J : Set G) :=
     CFSG.Quasithin.A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (CFSG.Quasithin.A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (Subgroup.le_normalizer.trans (CFSG.Quasithin.E3.normalizer_le_normalizer_cClos (V := V) (i := i + j) S)))
   suffices hres : twoResidual H ≤ J by
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hres.trans inf_le_right)
   by_cases hHM : H ≤ J ⊔ S
-  · exact CFSG.Quasithin.RonanE111.twoResidual_le_of_le_sup_two hSJ hS.isPGroup hHM
+  · exact PartTwo.TwelveEighteen.twoResidual_le_of_le_sup_two hSJ hS.isPGroup hHM
   · exfalso
     obtain ⟨A, hA, -, K, hK, hKM⟩ := CFSG.LocalAnalysis.WeakClosure81.exists_isE_not_le_of_inF2 hV hS hF
       le_sup_right hHM (PartTwo.TwelveEighteen.exists_gammaSet_not_le_pCoreOf hS hHN)

@@ -101,10 +101,6 @@ end Conj
 
 section Transport
 
-theorem layer_map_mulEquiv {X X' : Type*} [Group X] [Group X'] (Φ : X ≃* X') :
-    (CFSG.layer X).map Φ.toMonoidHom = CFSG.layer X' :=
-  CFSG.WholeGroup.layer_map_mulEquiv Φ
-
 theorem WreathOutcome.map {X X' : Type} [Group X] [Group X'] (Φ : X ≃* X') {t : X}
     {A : Subgroup X} {m : ℕ} (h : WreathOutcome t A m) :
     WreathOutcome (Φ t) (A.map Φ.toMonoidHom) m := by
@@ -121,7 +117,7 @@ theorem WreathOutcome.map {X X' : Type} [Group X] [Group X'] (Φ : X ≃* X') {t
     apply hKne
     rw [hconj] at hcon
     exact Subgroup.map_injective Φ.injective hcon
-  · rw [← layer_map_mulEquiv Φ, hlayer, Subgroup.map_sup, hconj]
+  · rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer Φ, hlayer, Subgroup.map_sup, hconj]
   · ext g
     constructor
     · rintro ⟨a, ha, rfl⟩
@@ -187,7 +183,7 @@ theorem caseIIIAt_transport (h : ExactShape z L n) (e : L ≃* alternatingGroup 
       map_mul' := fun x y => Subtype.ext (by simp [mul_assoc]) }
   have hcC : ∀ x, ((cC x : ↥(centralizer (corr (X := G) e (altSub S') : Set G))) : G) =
       lg * (x : G) * lg⁻¹ := fun x => rfl
-  have hodd := ClassicalInvolution.QuaternionStructure.oddCore_map_mulEquiv cC
+  have hodd := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux cC
   let Φ : Sec G (corr (X := G) e (altSub S)) ≃* Sec G (corr (X := G) e (altSub S')) :=
     QuotientGroup.congr _ _ cC hodd
   have hΦmk : ∀ x, Φ (QuotientGroup.mk x) = QuotientGroup.mk (cC x) := fun x => rfl

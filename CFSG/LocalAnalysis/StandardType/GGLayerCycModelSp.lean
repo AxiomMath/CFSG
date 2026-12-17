@@ -46,7 +46,7 @@ theorem ggModelLayerCyclic_gspConj [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n
     (hA : A ∈ Subgroup.normalizer (LargeEvenSpGroup K m : Set (GL (Fin m ⊕ Fin m) K)))
     (hAs : A ∈ LargeEvenGSpSet K m) : GGModelLayerCyclic p (ggMatConjAut hA) := by
   classical
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   refine ggModelLayerCyclic_of_cycCoreFamily fun _ hαp => ?_
   set H := LargeEvenSpGroup K m with hHdef
   obtain ⟨μ, hμ, hAμ⟩ := hAs

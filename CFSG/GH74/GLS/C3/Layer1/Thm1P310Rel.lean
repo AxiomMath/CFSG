@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1P310
 public import CFSG.GH74.GLS.C3.Layer1.Th2T1RelBase
 public import CFSG.GH74.GLS.C3.Layer1.Th2T1RelLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -64,7 +67,7 @@ theorem b_thm1_L310_V0_rel_proved
     rw [hDeq] at hd ⊢
     exact ⟨V.mul_mem (V.mul_mem hv hd.1) (V.inv_mem hv), P34Real.CMK_conj hJn (hVC hv) hd.2⟩
   have hPD : (T ⊓ K) ⊓ secD K f V = ⊥ := inf_eq_bot_of_normal hV2 hPVle hPV hDn hzD hzu
-  have hcomm := commute_of_inf_eq_bot hPVle hDV hPV hDn hPD
+  have hcomm := P34.commute_of_inf_bot hPVle hDV hPV hDn hPD
   have hxD : x ∈ secD K f V := cfg.x_mem_secD hsup hJn
   have hfD : f ∈ secD K f V := cfg.f_mem_secD hsup hJn
   have hxf : x * f = f * x := cfg.hxf
@@ -89,7 +92,7 @@ theorem b_thm1_L310_V0_rel_proved
   have hSV : ((hV2.toSylow hVtop : Sylow 2 G) : Subgroup G) = V := IsPGroup.toSylow_coe hV2 hVtop
   have hCMKn : centralizer ({f} : Set G) ≤
       normalizer ((CMK (centralizer ({f} : Set G)) (pumpJ K f) : Subgroup G) : Set G) := fun g hg =>
-    Thm1L3.mem_normalizer_of_conj_le (fun a ha => P34Real.CMK_conj hJn hg ha)
+    mem_normalizer_of_forall_conj_mem (fun a ha => P34Real.CMK_conj hJn hg ha)
   have hDsyl : IsSylowOf 2 (secD K f V) (CMK (centralizer ({f} : Set G)) (pumpJ K f)) := by
     rw [hDeq]
     exact cfg.sylowV.inf_of_le_normalizer inf_le_left hCMKn
@@ -128,7 +131,7 @@ theorem b_thm1_L310_V0_rel_proved
   have hEcard : Nat.card E = r * (r ^ 2 - 1) := by
     rw [hEdef, IVK.card_innDiagSub e₀ hF₀, Thm1L34.card_kBar_of_hasL2Model hJmodel]
     obtain ⟨k, rfl⟩ := hrodd
-    rw [PumpClass.ordA_one_odd]
+    rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
     have h2 : (2 * k + 1) ^ 2 - 1 = 4 * k * (k + 1) := by
       have : (2 * k + 1) ^ 2 = 4 * k * (k + 1) + 1 := by ring
       omega
@@ -138,7 +141,7 @@ theorem b_thm1_L310_V0_rel_proved
     · rw [Thm1L34.card_kBar_of_hasL2Model hK2]
       obtain ⟨k, hk⟩ := hrodd
       have hr2 : r ^ 2 = 2 * (2 * k * (k + 1)) + 1 := by rw [hk]; ring
-      rw [hr2, PumpClass.ordA_one_odd, Nat.add_sub_cancel]
+      rw [hr2, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd, Nat.add_sub_cancel]
       exact ⟨(2 * k * (k + 1) + 1) * (2 * (2 * k * (k + 1)) + 1), by ring⟩
     · rw [Thm1L34.card_kBar_of_alt7 hKA7, hr5']
       norm_num
@@ -163,7 +166,7 @@ theorem b_thm1_L310_V0_rel_proved
   have hinv : ∀ u ∈ V, u * u = 1 → u ∈ (T ⊓ K) ⊔ secD K f V := fun u hu huu =>
     hPDmem ⟨u, hu⟩ (hinvE u hu huu)
   have hcyc : ∃ b ∈ V, ∀ v ∈ V, ∃ k : ℤ, (b ^ k) ⁻¹ * v ∈ (T ⊓ K) ⊔ secD K f V := by
-    have := IVK.ringAut_isCyclic F₀
+    have := isCyclic_ringEquiv F₀
     obtain ⟨b, hb⟩ := exists_gen_of_cyclic ((fieldProj e₀).comp ρ)
     refine ⟨(b : G), b.2, fun v hv => ?_⟩
     obtain ⟨k, hk⟩ := hb ⟨v, hv⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChartPure
+import CFSG.Certificates.Kernel.L34Cov.SigmaSound
 
 public section
 
@@ -88,7 +89,7 @@ theorem exists_pos_twist (P : Pos d) (hC : ChCoverParts)
   have hi36 : i < 36 := by rcases hi with rfl | rfl | rfl <;> norm_num
   have hcomm : repPerm i * repPerm 3 = repPerm 3 * repPerm i := by
     rcases hi with rfl | rfl | rfl
-    · rw [repPerm_zero, one_mul, mul_one]
+    · rw [KC.L34Cov.repPerm_zero, one_mul, mul_one]
     · exact repPerm_comm_r4 hC (Or.inl rfl)
     · exact repPerm_comm_r4 hC (Or.inr rfl)
   refine ⟨⟨(MulAut.conj (repPerm i)⁻¹).toMonoidHom.comp P.q, l', hl', fun e => ?_,
@@ -103,13 +104,13 @@ theorem exists_pos_twist (P : Pos d) (hC : ChCoverParts)
       exact hno k (by omega) y hy s hs hys hp
     have hvc : repPerm i * repPerm k = repPerm k * repPerm i := by
       rcases hk03 with rfl | rfl
-      · simp [repPerm_zero]
+      · simp [KC.L34Cov.repPerm_zero]
       · exact hcomm
     refine ⟨(repPerm i)⁻¹ * (wordPerm (tg t) * repPerm k) * repPerm i, ?_, fun e => ?_⟩
     · refine ⟨(repPerm i)⁻¹ * wordPerm (tg t) * repPerm i,
         (repPerm_inv_conj_T0 hi36 _).2 (tg_mem_T0 t ht), repPerm k, ?_, ?_⟩
       · rcases hk03 with rfl | rfl
-        · exact Or.inl repPerm_zero
+        · exact Or.inl KC.L34Cov.repPerm_zero
         · rw [repPerm_three]
           exact Or.inr (Or.inr (Or.inr rfl))
       · calc (repPerm i)⁻¹ * (wordPerm (tg t) * repPerm k) * repPerm i

@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -104,20 +105,6 @@ theorem card_thetaQuot_eq {L Y : Subgroup G} (hLY : L ≤ Y)
   calc Nat.card (↥L ⧸ θ) = Nat.card (↥L ⧸ f.ker) := by rw [heq]
     _ = Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hsurj).toEquiv
-
-theorem checkSL_a7 : ∀ q < 14, 2 ≤ q → q ^ 3 ∣ 2520 →
-    2520 * Nat.gcd 3 (q - 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  decide +kernel
-
-theorem checkSU_a7 : ∀ q < 14, 2 ≤ q → q ^ 3 ∣ 2520 →
-    2520 * Nat.gcd 3 (q + 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  decide +kernel
-
-theorem not_isoLThreePi_of_card_2520 {X : Type} [Group X] (hX : Nat.card X = 2520) (p e : ℕ)
-    [Fact p.Prime] : ¬ Sec4.IsoLThreePi X p e :=
-  KFacts.KS14.not_isoLThreePi_of_card hX
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSL_a7)
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_a7) p e
 
 end Proof1514
 

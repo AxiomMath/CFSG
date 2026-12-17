@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79KAutL5
 public import CFSG.GroupTheory.GL52.OrderThree
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -69,7 +74,7 @@ theorem mid_eq_one {R : Subgroup G52} (hp : IsPGroup 2 R)
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact hn g g.2 x hx⟩
   have hp' : IsPGroup 2 R' := hp.of_equiv (Subgroup.subgroupOfEquivOfLe hRC).symm
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hnormal : (R'.map piHom).Normal := Subgroup.Normal.map inferInstance piHom piHom_surjective
   have h2 : IsPGroup 2 (R'.map piHom) := hp'.map piHom
   intro r hr
@@ -204,7 +209,7 @@ private theorem commDim_le_one {x : G52}
           exact congrFun h r
     refine ⟨∑ c, t c * v c, ?_⟩
     ext r
-    simp only [toLin'_apply, mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [ht r c]
     ring
@@ -282,7 +287,7 @@ private theorem exists_conj_normalizer {y z s : G52} (hy : orderOf y = 3) (hz : 
   obtain ⟨Q, hQ⟩ := exists_sylow_zpowers_sup hy hz hyz hzy
   obtain ⟨Q0, hQ0⟩ := exists_sylow_eq_of_card_pow (p := 3) (k := 2) (H := syl3R)
     (by rw [syl3_card_R]; norm_num) (fun P => by rw [syl3_card_sylow P]; norm_num)
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q0 Q
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q0 Q
   rw [hQ0] at hc
   have hyQ : y ∈ (Q : Subgroup G52) := by
     rw [hQ]; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers y)
@@ -290,7 +295,7 @@ private theorem exists_conj_normalizer {y z s : G52} (hy : orderOf y = 3) (hz : 
     rw [hQ]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
   have hsN : s ∈ Subgroup.normalizer ((Q : Subgroup G52) : Set G52) := by
     rw [hQ]
-    refine syl3_mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
     · show s * y * s⁻¹ ∈ _
@@ -312,7 +317,7 @@ private theorem exists_conj_normalizer {y z s : G52} (hy : orderOf y = 3) (hz : 
     rwa [← this]
   · have hN : Subgroup.normalizer ((Q : Subgroup G52) : Set G52) =
         (Subgroup.normalizer (syl3R : Set G52)).map (MulAut.conj c).toMonoidHom := by
-      rw [hc, normalizer_map_conj]
+      rw [hc, AGLEmbeddingD2.normalizer_map_conj]
     rw [hN] at hsN
     obtain ⟨g, hg, hgs⟩ := hsN
     have : g = c⁻¹ * s * c := by

@@ -42,14 +42,14 @@ theorem three_mem_of_component (hD4 : D4OuterThree3) {Y : Type} [Group Y] [Finit
   · exfalso
     have hs : Group.IsSolvable SL(2, ZMod 3) :=
       CFSG.GroupTheory.groups_order_below_sixty_solvable (by rw [natCard_sl2Three]; norm_num)
-    exact not_isSolvable_of_quasisimple hqs (Group.isSolvable_of_surjective hf)
+    exact AGLEmbedding.LeviBlock.spFlag_not_isSolvable hqs (Group.isSolvable_of_surjective hf)
   · have hinj : Function.Injective f := by
       rw [← MonoidHom.ker_eq_bot_iff]
-      rw [Sporadic.Schreier.m11_center_eq_bot'] at hker
+      rw [RankTwoSporadic.M11.m11_center_eq_bot] at hker
       exact le_bot_iff.mp hker
     let e := MulEquiv.ofBijective f ⟨hinj, hf⟩
     have hinn := Sporadic.Schreier.inner_eq_top_of_card_le
-      Sporadic.Schreier.m11_center_eq_bot' Sporadic.Schreier.m11_mulAut_card
+      RankTwoSporadic.M11.m11_center_eq_bot Sporadic.Schreier.m11_mulAut_card
     have hβ : (MulAut.congr e).symm (MulAut.conjNormal x : MulAut T) ∈
         OuterAutomorphisms.inner _ := by
       rw [hinn]

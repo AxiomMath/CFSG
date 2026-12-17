@@ -11,11 +11,6 @@ namespace CFSG.StandardType.GGKG3
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem kg3_commutator_self_le_self {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem k3b
     {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup .E6 L 7) (hS : IsK3Setup S)
     (g : S.Γ) (hg : g ∈ Subgroup.normalizer ((S.E.subgroupOf S.Γ : Subgroup S.Γ) : Set S.Γ)) :
@@ -58,7 +53,7 @@ theorem k3b
   have hgA : (g : ModGL .E6 L) ∈
       adjointGroup .E6 L ⊓ Subgroup.normalizer (S.E : Set (ModGL .E6 L)) := by
     refine Subgroup.mem_inf.2 ⟨?_, hgN⟩
-    have hΓ : S.Γ ≤ S.D.model := kg3_commutator_self_le_self S.D.model
+    have hΓ : S.Γ ≤ S.D.model := Subgroup.commutator_le_self S.D.model
     exact (S.D.mem_model.1 (hΓ g.2)).1
   have hCV : adjointGroup .E6 L ⊓ Subgroup.centralizer (S.E : Set (ModGL .E6 L)) =
       torusGroup .E6 L := by
@@ -69,7 +64,7 @@ theorem k3b
         (Subgroup.mem_centralizer_iff.1 hzE (k3Diag ζ y)
           ((k3_E_eq S hS hζ (k3Diag ζ y)).2 ⟨y, hy, rfl⟩)).symm
     · intro z hz
-      refine Subgroup.mem_inf.2 ⟨CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' hz, ?_⟩
+      refine Subgroup.mem_inf.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hz, ?_⟩
       exact Subgroup.mem_centralizer_iff.2 fun y hy => hTcomm y (hVH hy) z hz
   obtain ⟨h, hh, c, hgc⟩ :=
     CFSG.RankThree.Chevalley.exists_eq_mul_canonicalRep_of_mem_normalizer hVH hCV hgA

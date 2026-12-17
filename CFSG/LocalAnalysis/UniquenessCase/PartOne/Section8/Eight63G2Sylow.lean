@@ -83,9 +83,9 @@ theorem factorization_ordG2_of_dvd_sub_one {q r : ℕ} (hr : r.Prime) (hr3 : 3 <
   calc
     (ordG2 q).factorization r = ((q - 1) ^ 2).factorization r +
         (q ^ 6 * (q + 1) ^ 2 * (q ^ 4 + q ^ 2 + 1)).factorization r := by
-      rw [hord, Nat.factorization_mul hA hB, Finsupp.add_apply]
+      rw [hord, Nat.factorization_mul hA hB, add_apply]
     _ = 2 * (q - 1).factorization r := by
-      rw [Nat.factorization_pow, hBfactor, Finsupp.smul_apply, smul_eq_mul, add_zero]
+      rw [Nat.factorization_pow, hBfactor, smul_apply, smul_eq_mul, add_zero]
 
 section Certificates
 
@@ -128,7 +128,7 @@ theorem exists_sylow_abelian_adjointGroup_G2
     exact factorization_ordG2_of_dvd_sub_one hr hr3 hqpos hrd
   obtain ⟨P⟩ := Sylow.nonempty (p := r) (G := T)
   have hTfac : (Nat.card T).factorization r = (Nat.card G).factorization r := by
-    rw [hTcard, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hfactG]
+    rw [hTcard, Nat.factorization_pow, smul_apply, smul_eq_mul, hfactG]
   have hPcard : Nat.card (P.map T.subtype) = r ^ (Nat.card G).factorization r := by
     rw [Subgroup.card_map_of_injective T.subtype_injective, P.card_eq_multiplicity, hTfac]
   let S : Sylow r G := Sylow.ofCard (P.map T.subtype) hPcard

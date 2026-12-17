@@ -33,11 +33,11 @@ theorem frameΦ_apply (A₀ : GL (Fin n ⊕ Fin n) K) (ε : Fin n ⊕ Fin n ≃ 
 
 theorem toMatrix_toLin' (C : Matrix (Fin e) (Fin e) K) :
     LinearMap.toMatrix (Pi.basisFun K (Fin e)) (Pi.basisFun K (Fin e)) (Matrix.toLin' C) = C := by
-  rw [LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+  rw [LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 theorem toLin'_pow_apply (C : Matrix (Fin e) (Fin e) K) (m : ℕ) (z : Fin e → K) :
     (Matrix.toLin' C ^ m) z = (C ^ m) *ᵥ z := by
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_pow]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_apply, Matrix.mulVecLin_pow]
 
 theorem mat_mulVec_frameΦ {A₀ : GL (Fin n ⊕ Fin n) K}
     {ε : Fin n ⊕ Fin n ≃ (Fin e × Fin s) ⊕ Fin r} {C : Matrix (Fin e) (Fin e) K}
@@ -73,7 +73,7 @@ theorem toLin'_sub_surj {C : Matrix (Fin e) (Fin e) K} (hC : IsUnit (C - 1)) (z 
     ∃ z₀, Matrix.toLin' C z₀ - z₀ = z := by
   obtain ⟨u, hu⟩ := hC
   refine ⟨((u⁻¹ : (Matrix (Fin e) (Fin e) K)ˣ) : Matrix (Fin e) (Fin e) K) *ᵥ z, ?_⟩
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have h1 : C *ᵥ (((u⁻¹ : (Matrix (Fin e) (Fin e) K)ˣ) : Matrix (Fin e) (Fin e) K) *ᵥ z) -
       ((u⁻¹ : (Matrix (Fin e) (Fin e) K)ˣ) : Matrix (Fin e) (Fin e) K) *ᵥ z =
       (C - 1) *ᵥ (((u⁻¹ : (Matrix (Fin e) (Fin e) K)ˣ) : Matrix (Fin e) (Fin e) K) *ᵥ z) := by
@@ -145,7 +145,7 @@ theorem form_frameΦ_single (i : Fin s) (z : Fin e → K) (d : Fin s → Fin e �
   have h0 := SpNS.frame_orth_single (toLin'_sub_surj hC) (frameΦ_form hreal) i z
     (d := d - Pi.single i (d i)) w (by simp)
   rw [jForm_eq_form] at h0
-  rw [e, form_add_right, h0, add_zero, blockForm_apply]
+  rw [e, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, h0, add_zero, blockForm_apply]
 
 theorem blockForm_nondegenerate (i : Fin s) : (blockForm A₀ ε i).Nondegenerate := by
   have hrefl : (blockForm A₀ ε i).IsRefl := (blockForm_isAlt i).isRefl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceDelTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,7 +40,7 @@ theorem delResidualProp : DelResidualProp := by
   have hperf : ⁅oddOrderSubgroup P, thompsonJ R⁆ = oddOrderSubgroup P := by
     rw [← hJS]
     have hle : ⁅oddOrderSubgroup P, thompsonJ (baum R)⁆ ≤ oddOrderSubgroup P :=
-      Campbell.commutator_le_left_of_normalizes (hJP.trans (Subgroup.le_normalizer.trans
+      comm_le_of_le_normalizer (hJP.trans (Subgroup.le_normalizer.trans
         (normalizer_le_normalizer_oddOrderSubgroup P)))
     exact eq_of_le_of_not_lt hle fun h => hJW (hthomp.2.1 (hthomp.1.1 h))
   have hS2 : IsPGroup 2 (baum R) := hS.sylow.2.1.to_le hSR
@@ -56,8 +58,8 @@ theorem delResidualProp : DelResidualProp := by
     have hfix : ∀ a ∈ Fs, ((a ⟨w, hwV⟩ : V) : G) = w := by
       intro a ha
       rw [← himg] at ha
-      obtain ⟨g, hgB, rfl⟩ := mem_autOn_iff.1 ha
-      rw [coe_conjAct_apply]
+      obtain ⟨g, hgB, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
+      rw [Quasithin.F95gens_conjAct_apply]
       have h1 := Subgroup.mem_centralizer_iff.1 hwC (g : G) hgB
       show (g : G) * w * (g : G)⁻¹ = w
       rw [h1, mul_inv_cancel_right]

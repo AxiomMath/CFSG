@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Dickson.Bal207.CompShape
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4ElementCentralizer
 import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,56 +17,6 @@ namespace CFSG.HardMathSupport.Dickson.Bal207
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open scoped commutatorElement
-
-theorem excRee_map_fixSubgroup_of_commute {S : Type} [Group S] (β ω : MulAut S)
-    (hω : ω * β = β * ω) : (fixSubgroup β).map ω.toMonoidHom = fixSubgroup β := by
-  have hcomm : ∀ x, ω (β x) = β (ω x) := fun x => congrArg (fun φ : MulAut S => φ x) hω
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : β x = x := hx
-    show β (ω x) = ω x
-    rw [← hcomm, hx']
-  · intro hy
-    have hy' : β y = y := hy
-    refine ⟨ω.symm y, ?_, ω.apply_symm_apply y⟩
-    show β (ω.symm y) = ω.symm y
-    apply ω.injective
-    rw [hcomm, ω.apply_symm_apply]
-    exact hy'
-
-theorem excRee_compShape_of_unique {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
-    (β : MulAut S) (N : Subgroup S) (hlayer : PerfectInLayer β)
-    (hall : ∀ L : Subgroup S, CFSG.Open.IsComponentOf L (fixSubgroup β) → L = N)
-    (hT : T (↥N ⧸ Subgroup.center ↥N)) : CompShape T β where
-  layer := hlayer
-  type := fun L hL => by
-    rw [hall L hL]
-    exact hT
-  norm := fun ω hω L hL => by
-    have h1 : CFSG.Open.IsComponentOf (L.map ω.toMonoidHom) ((fixSubgroup β).map ω.toMonoidHom) :=
-      CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (ω : S ≃* S) hL
-    rw [excRee_map_fixSubgroup_of_commute β ω hω] at h1
-    rw [hall _ h1, hall L hL]
-
-theorem excRee_normal_of_commutator_le {G : Type*} [Group G] {H : Subgroup G}
-    (h : commutator G ≤ H) : H.Normal :=
-  ⟨fun n hn g => by
-    have h1 : ⁅g, n⁆ ∈ H :=
-      h (Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top n))
-    have h2 : g * n * g⁻¹ = ⁅g, n⁆ * n := by simp [commutatorElement_def]
-    rw [h2]
-    exact H.mul_mem h1 hn⟩
-
-theorem excRee_quotient_comm_of_commutator_le {G : Type*} [Group G] {H : Subgroup G} [H.Normal]
-    (h : commutator G ≤ H) : ∀ x y : G ⧸ H, x * y = y * x := by
-  intro x y
-  induction x using QuotientGroup.induction_on with | H x => ?_
-  induction y using QuotientGroup.induction_on with | H y => ?_
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-  have h1 : (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by simp [commutatorElement_def, mul_assoc]
-  rw [h1]
-  exact h (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
 
 theorem excRee_compShape_of_comm_mem {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
     [Finite S] (β : MulAut S) {N : Subgroup S} (hNC : N ≤ fixSubgroup β)
@@ -75,7 +30,7 @@ theorem excRee_compShape_of_comm_mem {T : ∀ (Q : Type) [Group Q], Prop} {S : T
       simp [commutatorElement_def]
     rw [this]
     exact hCN _ x.2 _ y.2
-  have hNn : (N.subgroupOf (fixSubgroup β)).Normal := excRee_normal_of_commutator_le hCN'
+  have hNn : (N.subgroupOf (fixSubgroup β)).Normal := normal_of_commutator_le hCN'
   have hsol : Group.IsSolvable (↥(fixSubgroup β) ⧸ N.subgroupOf (fixSubgroup β)) :=
     Group.isSolvable_of_comm (excRee_quotient_comm_of_commutator_le hCN')
   have hcomp : CFSG.Open.IsComponentOf N (fixSubgroup β) :=
@@ -118,11 +73,6 @@ theorem excRee_suzuki_simple {K : Type} [Field K] [Finite K]
   exact Group.IsPerfect.not_isSolvable (suzukiGroup 2 K)
     (Group.isSolvable_of_comm (fun a b => hcon a b))
 
-theorem excRee_congr_self {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
-
 section Inner
 
 
@@ -150,7 +100,7 @@ theorem excRee_compShape_inner {K : Type} [Field K] [Finite K] [CharP K ReeTag.F
     CFSG.HardMathSupport.Malle.LocalAction.exists_centralizer_decomp hK P _ hEP hEel y
       (Subgroup.mem_zpowers y) hy1
   have hC : fixSubgroup (MulAut.conj y) = Subgroup.centralizer ({y} : Set _) :=
-    CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj y
+    Solomon.Coordinator.b3Lie_fixSubgroup_conj y
   have hSC : S ≤ fixSubgroup (MulAut.conj y) := by
     rw [hC, ← hsup]
     exact le_sup_right
@@ -165,9 +115,9 @@ theorem excRee_compShape_inner {K : Type} [Field K] [Finite K] [CharP K ReeTag.F
   intro c₁ hc₁ c₂ hc₂
   rw [hC, ← hsup] at hc₁ hc₂
   obtain ⟨a₁, ha₁, s₁, hs₁, rfl⟩ :=
-    CFSG.HardMathSupport.Malle.LocalAction.mem_sup_of_commute hcomm hc₁
+    mem_sup_of_comm hcomm hc₁
   obtain ⟨a₂, ha₂, s₂, hs₂, rfl⟩ :=
-    CFSG.HardMathSupport.Malle.LocalAction.mem_sup_of_commute hcomm hc₂
+    mem_sup_of_comm hcomm hc₂
   have := hAcyc
   have hA12 : a₁ * a₂ = a₂ * a₁ :=
     congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨a₁, ha₁⟩ : ↥A) ⟨a₂, ha₂⟩)
@@ -190,7 +140,7 @@ theorem excRee_compShape_field {K : Type} [Field K] [Finite K] [CharP K ReeTag.F
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
   have : Finite (ReeTag.F4.reeGamma K 2) := Subtype.finite
   obtain ⟨b, hkcard, hchar, ⟨eC⟩⟩ :=
-    exists_fixSubgroup_fieldAut_equiv' hK Nat.prime_five (by norm_num) σ hσ
+    LieComp.exists_fixSubgroup_fieldAut_equiv hK Nat.prime_five (by norm_num) σ hσ
   have := hchar
   have : Finite (fixSubfield σ) := Subtype.finite
   have hfix2 : Nat.card (fixSubfield σ) = 2 := by
@@ -241,7 +191,7 @@ theorem excRee_compShape {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prim
   · exact excRee_compShape_inner hK (orderOf_eq_prime hy hy1)
   · refine CompShape.of_congr (excReeType_isoInvariant K)
       ((((MulAut.conj g)⁻¹ : MulAut _) : ↥(ReeTag.F4.reeGamma K 2) ≃* _)) ?_
-    rw [excRee_congr_self]
+    rw [congr_self_eq]
     have : (MulAut.conj g)⁻¹ * (MulAut.conj g * ReeTag.F4.reeGammaFieldAut K 2 σ *
         (MulAut.conj g)⁻¹) * ((MulAut.conj g)⁻¹)⁻¹ = ReeTag.F4.reeGammaFieldAut K 2 σ := by
       group

@@ -4,7 +4,6 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Order
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapConjGenArith
 public import CFSG.RankThree.Chevalley.SteinbergBNExceptionalCyclotomicExhaustion
 public import CFSG.RankThree.PartOne.KLC.Degenerate
-public import CFSG.Foundations
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Close
@@ -19,11 +18,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -34,6 +31,9 @@ public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import Certificates.Certificate43
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

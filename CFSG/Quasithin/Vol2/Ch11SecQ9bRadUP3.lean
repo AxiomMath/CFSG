@@ -140,7 +140,7 @@ theorem le_normalizer_of_J1_T (hFb : Facts12b) (h331 : Stmt3_3_1) (hN : NatFacts
   have hSJ : IsSporadic .J1 ↥(modO2Image H K) := ⟨e.symm.trans j⟩
   have hTsyl : QuasithinUnique.IsSylowTwoOf T H :=
     isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right
-  have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hL₁H : LOf L V₁ ≤ H := hLK.trans le_sup_left
   have hJ1 := hFb.j1 _ (modO2Image H K) (modO2Image H T) (modO2Image H (LOf L V₁)) hSn hSJ
     (isSylowTwoOf_modO2Image hTsyl)

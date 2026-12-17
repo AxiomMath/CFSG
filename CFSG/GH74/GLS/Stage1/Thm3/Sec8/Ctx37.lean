@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx36
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx22
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -80,7 +83,7 @@ theorem exists_Sigma (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
   have hA_inf : Aof S K₁ W₂ h ⊓ ((zpowers e ⊔ zpowers e₁) ⊔ (zpowers h ⊔ zpowers t)) = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    obtain ⟨n, hn, e₀, he₀, hge⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers h ⊔ zpowers t)
+    obtain ⟨n, hn, e₀, he₀, hge⟩ := mem_sup_of_normalizer (A := zpowers h ⊔ zpowers t)
       (B := zpowers e ⊔ zpowers e₁) hD.H_le_normalizer
       (sup_comm (zpowers e ⊔ zpowers e₁) (zpowers h ⊔ zpowers t) ▸ hg.2)
     have hgY : g ∈ Y := hC.2.2.1.1 hg.1
@@ -105,7 +108,7 @@ theorem exists_Sigma (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
     hs.A_normS hII hq hrec (hYS (hE0Y hx)) ha
   have hE0A : zpowers e ⊔ zpowers e₁ ≤ normalizer ((Aof S K₁ W₂ h : Subgroup G) : Set G) := by
     intro x hx
-    exact Basic.mem_normalizer_of_invol (hsq x (hE0E₁ hx)) (fun p hp => hAnorm x hx p hp)
+    exact mem_normalizer_of_involution (hsq x (hE0E₁ hx)) (fun p hp => hAnorm x hx p hp)
   have hbot : Aof S K₁ W₂ h ⊓ (zpowers e ⊔ zpowers e₁) = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -113,7 +116,7 @@ theorem exists_Sigma (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
       Subgroup.mem_inf.2 ⟨hg.1, Subgroup.mem_sup_left hg.2⟩
     rwa [hA_inf] at this
   have hAEcard : Nat.card ↥(Aof S K₁ W₂ h ⊔ (zpowers e ⊔ zpowers e₁)) = 64 := by
-    have h1 := Basic.card_sup_mul_card_inf' (A := Aof S K₁ W₂ h) (B := zpowers e ⊔ zpowers e₁) hE0A
+    have h1 := M.card_sup_mul_card_inf (A := Aof S K₁ W₂ h) (B := zpowers e ⊔ zpowers e₁) hE0A
     rw [hbot, Subgroup.card_bot, mul_one, hs.card_A hII hq hrec hk, hD.card_E₀] at h1
     omega
   have hAEY : Aof S K₁ W₂ h ⊔ (zpowers e ⊔ zpowers e₁) = Y := by

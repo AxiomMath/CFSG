@@ -15,18 +15,6 @@ section E5
 
 variable {G : Type} [Group G]
 
-private theorem quad_pi_one'' {Q Z : Subgroup G} {K : Type} [Field K] {γ : G → K}
-    (M₀ : Tim79.QuadModel Q Z K γ) : M₀.π 1 = 0 := by
-  have h := M₀.π_mul 1 Q.one_mem 1 Q.one_mem
-  rw [mul_one] at h
-  exact left_eq_add.mp h
-
-private theorem quad_pi_inv'' {Q Z : Subgroup G} {K : Type} [Field K] {γ : G → K}
-    (M₀ : Tim79.QuadModel Q Z K γ) {x : G} (hx : x ∈ Q) : M₀.π x⁻¹ = -M₀.π x := by
-  have h := M₀.π_mul x hx x⁻¹ (Q.inv_mem hx)
-  rw [mul_inv_cancel, quad_pi_one''] at h
-  exact (neg_eq_of_add_eq_zero_right h.symm).symm
-
 theorem noA2All_of_inCaseE5_uniform [Finite G] (hFE1 : Smith24E5UniformStatement)
     {M Q Z B : Subgroup G} (IH : Smith1981Below (Nat.card G)) (hc : SmithECfg M Q Z B)
     (h5 : InCaseE5 M Q Z B) : NoA2All M Q Z := by
@@ -74,10 +62,10 @@ theorem noA2All_of_inCaseE5_uniform [Finite G] (hFE1 : Smith24E5UniformStatement
         add_mem' := by
           rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
           exact ⟨a * b, V₁.mul_mem ha hb, by rw [M₀.π_mul a (h1Q ha) b (h1Q hb), map_add]⟩
-        zero_mem' := ⟨1, V₁.one_mem, by rw [quad_pi_one'', map_zero]⟩
+        zero_mem' := ⟨1, V₁.one_mem, by rw [Tim79.QuadModel.pi_one, map_zero]⟩
         neg_mem' := by
           rintro _ ⟨a, ha, rfl⟩
-          exact ⟨a⁻¹, V₁.inv_mem ha, by rw [quad_pi_inv'' M₀ (h1Q ha), map_neg]⟩ }
+          exact ⟨a⁻¹, V₁.inv_mem ha, by rw [Tim79.QuadModel.pi_inv M₀ (h1Q ha), map_neg]⟩ }
     have hT : ∀ g ∈ EAut K, ∀ s ∈ T, g s ∈ T := by
       rintro g hgE _ ⟨v, hv, rfl⟩
       have hγ : g ∈ φ.range := by
@@ -103,7 +91,7 @@ theorem noA2All_of_inCaseE5_uniform [Finite G] (hFE1 : Smith24E5UniformStatement
         obtain ⟨v, hv, he⟩ := hmem
         have e' : M₀.π v = M₀.π y := ψ.injective he
         have hz : y * v⁻¹ ∈ Z := (M₀.π_ker _ (Q.mul_mem hy (Q.inv_mem (h1Q hv)))).mp (by
-          rw [M₀.π_mul y hy v⁻¹ (Q.inv_mem (h1Q hv)), quad_pi_inv'' M₀ (h1Q hv), e',
+          rw [M₀.π_mul y hy v⁻¹ (Q.inv_mem (h1Q hv)), Tim79.QuadModel.pi_inv M₀ (h1Q hv), e',
             add_neg_cancel])
         have hy' : y = (y * v⁻¹) * v := by group
         rw [hy']

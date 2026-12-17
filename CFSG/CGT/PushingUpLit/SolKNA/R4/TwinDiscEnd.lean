@@ -114,7 +114,7 @@ theorem sigmaStarNorm_eq_topR (I : TwinDiscInputsR r n) (h : TwinCoreHypR r n Y 
           rcases Set.mem_insert_iff.mp hJperp with h' | h'
           · exact absurd (by rw [h']; exact mem_twinSet_self hK hf.hz) hnot
           · exact Relation.ReflTransGen.single ⟨hJ''.1, Or.inl
-              (omegaNbr_subset_omegaStarNbr_gen hΩ K h')⟩
+              (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K h')⟩
         obtain ⟨y, hy⟩ := hs.trans K hK J'' hJ''.1
         have hyH : y ∈ sigmaStarNorm Ω K :=
           T7A.mem_sigmaStarNorm_of_conj hΩ.conjInvariant hK (hy ▸ hJd)

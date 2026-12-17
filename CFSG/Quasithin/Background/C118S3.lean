@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C118BridgeOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
 
 public section
 
@@ -46,7 +48,7 @@ theorem isC118PairFor_of_baum (Cls : ClassPred) {G : Type*} [Group G] [Finite G]
   have hbb : baum (baum T) = baum T := C1GN.baum_baum T
   have hBT : baum T ≤ T := C1GN.baum_le T
   have hC₁B : C₁ ≤ baum T :=
-    h1Z.trans ((C1GN.omegaOneCenterOf_le_centerOf _).trans inf_le_left)
+    h1Z.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_left)
   have hC₁T : C₁ ≤ T := hC₁B.trans hBT
   have hCharT : (C₁.subgroupOf T).Characteristic :=
     C1GN.characteristic_subgroupOf_trans hBT hC₁B (C1GN.characteristic_baum T) h1ch
@@ -123,7 +125,7 @@ theorem exists_isC118PairFor_of_bridge (Cls : ClassPred)
             Subgroup.map_mono X₁.cenT_le_omega
         _ = omegaOneCenterOf ((⊤ : Subgroup ↥(baum R)).map (baum R).subtype) :=
             (C1GN.omegaOneCenterOf_map_subtype (baum R) ⊤).symm
-        _ = omegaOneCenterOf (baum R) := by rw [map_top_subtype]
+        _ = omegaOneCenterOf (baum R) := by rw [FeitThompson.map_top_subtype]
         _ = omegaOneCenterOf R := by rw [hbb]
     · exact characteristic_subgroupOf_congr hbb (by rw [hsub1]; exact X₁.characteristic_cenT)
     · exact fun h => X₁.cstarT_ne_bot
@@ -143,7 +145,7 @@ theorem exists_isC118PairFor_of_bridge (Cls : ClassPred)
         exact Or.inr (Or.inr (isL2OrA3Block_of_supplement hcl'.charTwo hseed hV'S hV'n hV'e hSV'
           hsup))
       · refine Or.inr (Or.inl ?_)
-        have := le_normalizer_map_subtype H (X₁.cstarT.map (seedDataOf ι hι H hH S hS ρ ψ hseed).f)
+        have := uc22s218_le_normalizer_map_subtype H (X₁.cstarT.map (seedDataOf ι hι H hH S hS ρ ψ hseed).f)
         rwa [seedDataOf_map] at this
       · refine Or.inl ?_
         have := map_subtype_le_centerOf H (X₁.cenT.map (seedDataOf ι hι H hH S hS ρ ψ hseed).f) hX

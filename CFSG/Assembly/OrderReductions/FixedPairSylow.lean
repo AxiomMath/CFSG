@@ -15,6 +15,9 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.InvolutionGraph
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -90,33 +93,6 @@ theorem sylow_of_normalizer_control {group : Type*} [Group group] [Finite group]
           ⟨Subgroup.mem_subgroupOf.mp normalizes, element.property⟩)
     · exact Subgroup.subgroupOf_mono _ subgroup.le_normalizer
   exact ⟨sylow, le_antisymm (Subgroup.subgroupOf_eq_top.mp full) contains⟩
-
-theorem sylow_extension_of_normalizer_le {group : Type*} [Group group] [Finite group]
-    (prime : ℕ) [Fact (Nat.Prime prime)] (ambient : Subgroup group)
-    (internal : Sylow prime ambient)
-    (normalizer_le : Subgroup.normalizer
-      ((internal : Subgroup ambient).map ambient.subtype : Set group) ≤ ambient) :
-    ∃ sylow : Sylow prime group,
-      (sylow : Subgroup group) = (internal : Subgroup ambient).map ambient.subtype := by
-  let image := (internal : Subgroup ambient).map ambient.subtype
-  have image_prime : IsPGroup prime image := internal.isPGroup.map ambient.subtype
-  apply sylow_of_normalizer_control prime image image_prime
-  intro larger larger_prime contains
-  let intersection := Subgroup.normalizer (image : Set group) ⊓ larger
-  have intersection_le : intersection ≤ ambient := inf_le_left.trans normalizer_le
-  have intersection_prime : IsPGroup prime intersection := larger_prime.to_le inf_le_right
-  have internal_prime : IsPGroup prime (intersection.subgroupOf ambient) :=
-    intersection_prime.of_equiv (Subgroup.subgroupOfEquivOfLe intersection_le).symm
-  have internal_le : (internal : Subgroup ambient) ≤ intersection.subgroupOf ambient := by
-    intro element mem_internal
-    have mem_image := Subgroup.mem_map_of_mem ambient.subtype mem_internal
-    exact ⟨image.le_normalizer mem_image, contains mem_image⟩
-  have maximal := internal.maximal_isPGroup.eq_of_ge internal_prime internal_le
-  intro element mem_intersection
-  have mem_internal : (⟨element, intersection_le mem_intersection⟩ : ambient) ∈
-      intersection.subgroupOf ambient := mem_intersection
-  rw [maximal] at mem_internal
-  exact Subgroup.mem_map_of_mem ambient.subtype mem_internal
 
 theorem internal_sylow_controls_normalizer {group : Type*} [Group group]
     (prime : ℕ) (ambient : Subgroup group) (internal : Sylow prime ambient)
@@ -322,26 +298,6 @@ theorem exists_ambient_sylow_fixed_pair_of_odd {group points : Type*}
   rw [equal_image]
   exact ⟨contains, image_fixed⟩
 
-theorem fixedPoints_map_subtype {group points : Type*} [Group group]
-    [MulAction group points] (ambient : Subgroup group) (subgroup : Subgroup ambient) :
-    MulAction.fixedPoints (subgroup.map ambient.subtype) points =
-      MulAction.fixedPoints subgroup points := by
-  ext point
-  constructor
-  · intro fixed
-    apply MulAction.mem_fixedPoints.mpr
-    intro element
-    exact MulAction.mem_fixedPoints.mp fixed
-      ⟨element.val.val, Subgroup.mem_map_of_mem ambient.subtype element.property⟩
-  · intro fixed
-    apply MulAction.mem_fixedPoints.mpr
-    intro element
-    obtain ⟨original, mem_original, equal_image⟩ := Subgroup.mem_map.mp element.property
-    have original_fixed := MulAction.mem_fixedPoints.mp fixed ⟨original, mem_original⟩
-    change original.val • point = point at original_fixed
-    change element.val • point = point
-    rwa [← equal_image]
-
 theorem conjugate_smul_mem_fixedPoints {group points : Type*} [Group group]
     [MulAction group points] (subgroup : Subgroup group) (element : group)
     {point : points} (fixed : point ∈ MulAction.fixedPoints subgroup points) :
@@ -385,7 +341,7 @@ theorem pair_realization_stabilizer_transitive {group points : Type*}
     first_group first_prime base first first_distinct first_fixed
   obtain ⟨second_sylow, _, _, second_image_fixed, _⟩ := exists_sylow_fixed_pair prime
     second_group second_prime base second second_distinct second_fixed
-  rw [fixedPoints_map_subtype] at first_image_fixed second_image_fixed
+  rw [FiveTransitive.OyamaMinimalOrbitChoice.fixedPoints_map_subtype] at first_image_fixed second_image_fixed
   obtain ⟨element, conjugates⟩ := MulAction.exists_smul_eq
     (MulAction.stabilizer group base) first_sylow second_sylow
   have first_is_fixed : first ∈ MulAction.fixedPoints
@@ -474,26 +430,6 @@ theorem all_pairs_realization_two_pretransitive {group points : Type*}
   rw [fixed_pair] at fixed_base
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at fixed_base
   exact fixed_base.elim base_first base_second
-
-theorem sylow_smul_subgroup_eq {group : Type*} [Group group]
-    (prime : ℕ) (sylow : Sylow prime group) (element : group) :
-    ((element • sylow : Sylow prime group) : Subgroup group) =
-      (sylow : Subgroup group).map (MulAut.conj element).toMonoidHom := by
-  ext acting
-  change acting ∈ ((element • sylow : Sylow prime group) : Set group) ↔ _
-  rw [Sylow.coe_smul]
-  rfl
-
-theorem sylow_subtype_smul_image {group : Type*} [Group group]
-    (prime : ℕ) (ambient : Subgroup group) (sylow : Sylow prime ambient) (element : ambient) :
-    (((element • sylow : Sylow prime ambient) : Subgroup ambient).map ambient.subtype) =
-      ((sylow : Subgroup ambient).map ambient.subtype).map
-        (MulAut.conj element.val).toMonoidHom := by
-  have intertwines : ambient.subtype.comp (MulAut.conj element).toMonoidHom =
-      (MulAut.conj element.val).toMonoidHom.comp ambient.subtype := by
-    ext acting
-    rfl
-  rw [sylow_smul_subgroup_eq, Subgroup.map_map, intertwines, ← Subgroup.map_map]
 
 theorem exists_fixed_pair_orbit_flip {group points : Type*} [Group group] [Finite group]
     [MulAction group points] (prime : ℕ) [Fact (Nat.Prime prime)]
@@ -698,3 +634,24 @@ theorem involution_power_flips_pair {group points : Type*}
           (moves_first.trans fixes_second.symm)))
 
 end CFSG.OrderReductions.FixedPairSylow
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open CFSG
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Res8Hess.exists_invariant_sylow {A Q : Subgroup G} (hA : IsPGroup 3 A)
+    (hQ : ¬ 3 ∣ Nat.card Q) (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) (r : ℕ) [Fact r.Prime] :
+    ∃ S : Sylow r Q,
+      A ≤ Subgroup.normalizer (((S : Subgroup Q).map Q.subtype : Subgroup G) : Set G) := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨S, hS⟩ := exists_invariant 3 r
+    hA hQ (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ))
+  refine ⟨S, fun a ha => ?_⟩
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  conv_rhs => rw [← hS ⟨a, ha⟩]
+  rw [Subgroup.map_map, Subgroup.map_map]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec4

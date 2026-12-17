@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockD
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingComponents
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -45,7 +47,7 @@ theorem rhoBlock_ker [Finite G] (B LS : Subgroup G) (A : Subgroup (MulAut V))
   have h2 : b ∈ CFSG.pCore 2 ↥B ↔ (b : G) ∈ pCoreOf 2 B := by
     unfold pCoreOf
     exact (Subgroup.mem_map_iff_mem B.subtype_injective).symm
-  rw [h1, conjNormal_eq_one_iff, h2, hcore]
+  rw [h1, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff, h2, hcore]
   constructor
   · intro hC
     refine ⟨b.2, ?_⟩
@@ -155,7 +157,7 @@ theorem delBlockTypeProp
     ·
       have hIQ : modComm V (Lc i) ≤ pCoreOf 2 (blockOf (⊤ : Subgroup G) R V hX (Lc i)) := by
         rw [← (hCore.coreComm i).1]
-        exact commutator_le_of_le_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
+        exact commutator_le_left_of_le_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
       have hIC : modComm V (Lc i) ≤ Subgroup.centralizer
           ((pCoreOf 2 (blockOf (⊤ : Subgroup G) R V hX (Lc i)) : Subgroup G) : Set G) := by
         have h1 : modComm V (Lc i) ≤ omegaOneCenterOf (pCoreOf 2 LS) :=

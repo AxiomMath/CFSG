@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35QIxEnd2
 public import CFSG.LargeExtraspecial.AS35QIxBad2
 public import CFSG.LargeExtraspecial.AS35QIxEnd1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -88,7 +90,7 @@ theorem not_propP (hS : S.SixHyp) {a : G} (ha : a ∈ S.M) (haa : a * a = 1)
   have hcomm : e * (T.xh * e * T.xh⁻¹) = (T.xh * e * T.xh⁻¹) * e :=
     (S.polar_cl_eq_zero_iff heQ he'Q).mp (by rw [hecl, he'cl]; exact T.polar_l_110_011)
   have he'e' : (T.xh * e * T.xh⁻¹) * (T.xh * e * T.xh⁻¹) = 1 :=
-    IxSetup.conj_mul_self_of T.xh e hee
+    conj_mul_self_of T.xh e hee
   set f := e * T.xh * e⁻¹ * T.xh⁻¹ with hfdef
   have hfe : f = e * (T.xh * e * T.xh⁻¹)⁻¹ := by rw [hfdef]; group
   have hfQ : f ∈ S.QG := by rw [hfe]; exact S.QG.mul_mem heQ (S.QG.inv_mem he'Q)
@@ -107,7 +109,7 @@ theorem not_propP (hS : S.SixHyp) {a : G} (ha : a ∈ S.M) (haa : a * a = 1)
     exact T.l_ne_l 1 (by simp) h2
   have hff : f * f = 1 := by
     rw [hfe, inv_eq_of_mul_eq_one_right he'e']
-    exact IxSetup.mul_mul_self_of_comm hee he'e' hcomm
+    exact mul_mul_self_eq_one hee he'e' hcomm
   have hfa : a * f * a⁻¹ = f := by
     rw [hfdef]
     have hxinv : a * T.xh⁻¹ * a⁻¹ = T.xh⁻¹ := by
@@ -124,7 +126,7 @@ theorem not_propP (hS : S.SixHyp) {a : G} (ha : a ∈ S.M) (haa : a * a = 1)
   have hcinv := T.conj_inv_of_not_comm (⟨_, rfl⟩ : S.ρ ⟨_, hg⟩ ∈ S.Mbar) hgζ
   obtain ⟨v, hvfix, hvq, hvt⟩ := exists_singular_fix_not_fix S.q_nondegenerate T.finrank_Qt
     T.hζ2 T.qζ (S.rhoL_mem hg) (S.rhoL_mul_self hg hcc) (T.rhoL_inv_zeta hg hcinv)
-    T.tb_mem_O (coe_mul_self T.tb_mul_self) (T.apply_comm_of_comm T.tb_comm_zeta)
+    T.tb_mem_O (GF2Type.Smith1979.IdxFour.coe_mul_self_O T.tb_mul_self) (T.apply_comm_of_comm T.tb_comm_zeta)
     (coe_ne_one T.tb_ne_one)
   obtain ⟨u, huQ, rfl⟩ := S.exists_cl v
   have huc : (T.g⁻¹ * a * T.g) * u * (T.g⁻¹ * a * T.g)⁻¹ = u :=
@@ -143,7 +145,7 @@ theorem not_propP (hS : S.SixHyp) {a : G} (ha : a ∈ S.M) (haa : a * a = 1)
   have hbQt : b ∈ S.Qa T.g := by
     rw [S.mem_Qa_iff_inv_conj_mem, hbdef, show T.g⁻¹ * (T.g * u * T.g⁻¹) * T.g = u by group]
     exact huQ
-  have hbb : b * b = 1 := by rw [hbdef]; exact IxSetup.conj_mul_self_of T.g u huu
+  have hbb : b * b = 1 := by rw [hbdef]; exact conj_mul_self_of T.g u huu
   have hba : b * a = a * b := by
     have e1 : a = T.g * (T.g⁻¹ * a * T.g) * T.g⁻¹ := by group
     have huc' : u * (T.g⁻¹ * a * T.g) = (T.g⁻¹ * a * T.g) * u := by

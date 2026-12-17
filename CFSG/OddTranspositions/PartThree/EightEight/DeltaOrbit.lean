@@ -9,14 +9,12 @@ import CFSG.OddTranspositions.PartThree.EightFive.Transitive
 import CFSG.Timmesfeld.Bridge.Asc72ConjOrbit
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Bridge.Asc73Quotient
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 
@@ -120,7 +118,7 @@ theorem eq_empty_or_eq_empty_of_commute (hD : IsOddTransp D) (hN : IsNormalSet D
   by_cases hA : A = ∅
   · exact Or.inl hA
   right
-  obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr hA
+  obtain ⟨a, ha⟩ := Set.ne_empty_iff_nonempty.mp hA
   have haO : a ∈ conjOrbit (localGroup D z) x := by rw [← hAB]; exact Or.inl ha
   have horb : conjOrbit (localGroup D z) a = conjOrbit (localGroup D z) x := by
     obtain ⟨m, hm, rfl⟩ := haO

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatIncl
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHeCertificateInputs
 public import CFSG.Blueprint.NativeSporadic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 100000
 

@@ -43,98 +43,6 @@ universe u v
 
 /-! ## (12.16) -/
 
-/-- PF `(1.10.a)` with the ambient primitive root replaced by one whose order
-is any common multiple of the orders of the elements under consideration. -/
-private theorem theorem_12_16_virtualCharacter_congruent_at_mul_of_order_dvd
-    {K0 : Type*} [Group K0] [Finite K0]
-    {p M0 : ℕ} {etaRoot eps : ℂ}
-    (heps : IsPrimitiveRoot eps p) (hp : p ≠ 0)
-    (hetaRoot : IsPrimitiveRoot etaRoot M0) (hM0 : M0 ≠ 0)
-    (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
-    {chi : K0 → ℂ} (hchi : Theory.Character.IsVirtualCharacter chi)
-    {x y : K0}
-    (hx_order : orderOf x = p)
-    (hy_order_dvd : orderOf y ∣ M0)
-    (hcomm : x * y = y * x) :
-    ∃ hxy : chi (x * y) ∈ Theory.Character.cyclotomicOrder etaRoot,
-      ∃ hy : chi y ∈ Theory.Character.cyclotomicOrder etaRoot,
-        Theory.Character.CongruentModOneSub etaRoot eps (chi (x * y)) (chi y)
-          hepsMem hxy hy := by
-  classical
-  rcases hchi with ⟨r, m, n, rho, hchieq⟩
-  let A := Theory.Character.cyclotomicOrder etaRoot
-  have hrep : ∀ i : Fin r,
-      ∃ hxy : (rho i).character (x * y) ∈ A,
-        ∃ hy : (rho i).character y ∈ A,
-          Theory.Character.CongruentModOneSub etaRoot eps
-            ((rho i).character (x * y)) ((rho i).character y) hepsMem hxy hy := by
-    intro i
-    let N := orderOf y
-    have hN : N ≠ 0 := Nat.ne_of_gt (orderOf_pos y)
-    have hNM : N ∣ M0 := by
-      simpa [N] using hy_order_dvd
-    have hxpow : x ^ p = 1 := by
-      rw [← hx_order]
-      exact pow_orderOf_eq_one x
-    have hf : (rho i x) ^ p = 1 := by
-      rw [← MonoidHom.map_pow, hxpow, MonoidHom.map_one]
-    have hTpow : (rho i y) ^ N = 1 := by
-      subst N
-      rw [← MonoidHom.map_pow, pow_orderOf_eq_one, MonoidHom.map_one]
-    have hcommEnd : rho i x * rho i y = rho i y * rho i x := by
-      calc
-        rho i x * rho i y = rho i (x * y) := (map_mul (rho i) x y).symm
-        _ = rho i (y * x) := by rw [hcomm]
-        _ = rho i y * rho i x := map_mul (rho i) y x
-    rcases Theory.Character.finite_order_commuting_trace_mul_congruent
-        (η := etaRoot) (ξ := eps) (p := p) (N := N) (M := M0)
-        heps hp hetaRoot hM0 hNM hepsMem (f := rho i x) (T := rho i y)
-        hN hf hTpow hcommEnd with
-      ⟨hmul, hy, hcong⟩
-    have hxy : (rho i).character (x * y) ∈ A := by
-      simpa [Representation.character, map_mul] using hmul
-    refine ⟨hxy, hy, ?_⟩
-    simpa [Theory.Character.CongruentModOneSub, Representation.character, map_mul] using hcong
-  choose hxyi hyi hcongi using hrep
-  have hxy_mem : chi (x * y) ∈ A := by
-    rw [hchieq]
-    exact A.sum_mem fun i _ =>
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)
-  have hy_mem : chi y ∈ A := by
-    rw [hchieq]
-    exact A.sum_mem fun i _ =>
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)
-  refine ⟨hxy_mem, hy_mem, ?_⟩
-  let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
-  change Theory.Character.congruentModIn A oneSub
-    (⟨chi (x * y), hxy_mem⟩ : A)
-    (⟨chi y, hy_mem⟩ : A)
-  let zterm : Fin r → A := fun i =>
-    ⟨(m i : ℂ) * (rho i).character (x * y),
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)⟩
-  let wterm : Fin r → A := fun i =>
-    ⟨(m i : ℂ) * (rho i).character y,
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)⟩
-  unfold Theory.Character.congruentModIn
-  have hdiff :
-      (⟨chi (x * y), hxy_mem⟩ : A) - ⟨chi y, hy_mem⟩ =
-        ∑ i : Fin r, (zterm i - wterm i) := by
-    ext
-    change chi (x * y) - chi y = ((∑ i : Fin r, (zterm i - wterm i) : A) : ℂ)
-    rw [hchieq]
-    simp [Theory.Character.virtualCharacterOfRepresentations, zterm, wterm,
-      Finset.sum_sub_distrib]
-  rw [hdiff]
-  refine Ideal.sum_mem _ fun i _ => ?_
-  have hci : Theory.Character.congruentModIn A oneSub
-      (⟨(rho i).character (x * y), hxyi i⟩ : A)
-      (⟨(rho i).character y, hyi i⟩ : A) := by
-    simpa [Theory.Character.CongruentModOneSub, oneSub] using hcongi i
-  change Theory.Character.congruentModIn A oneSub (zterm i) (wterm i)
-  have hmul := Theory.Character.congruentModIn_mul_left hci
-    (⟨(m i : ℂ), Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)⟩ : A)
-  simpa [zterm, wterm] using hmul
-
 private theorem theorem_12_16_double_complement_card_le
     {p e : ℕ} (hp : Nat.Prime p) (hoddp : Odd p) (hodde : Odd e)
     (hdiv : e ∣ p - 1 ∨ e ∣ p + 1) :
@@ -255,8 +163,8 @@ private theorem theorem_12_16_value_abs_ge
     ⟨etaRoot, eps, hetaRoot, heps, hepsMem⟩
   let A := Theory.Character.cyclotomicOrder etaRoot
   let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
-  rcases theorem_12_16_virtualCharacter_congruent_at_mul_of_order_dvd
-      (K0 := G) (p := p) (M0 := Nat.card G)
+  rcases Section13.theorem_13_6_virtualCharacter_congruent_at_mul_of_order_dvd
+      (K := G) (p := p) (M := Nat.card G)
       (etaRoot := etaRoot) (eps := eps)
       heps hp.ne_zero hetaRoot (Nat.card_pos (α := G)).ne' hepsMem
       hpsiVirt hxorder (orderOf_dvd_natCard g) hcomm with
@@ -264,8 +172,8 @@ private theorem theorem_12_16_value_abs_ge
   let xL : L := ⟨x, hxL⟩
   have hxLorder : orderOf xL = p := by
     simpa [xL, Subgroup.orderOf_coe] using hxorder
-  rcases theorem_12_16_virtualCharacter_congruent_at_mul_of_order_dvd
-      (K0 := L) (p := p) (M0 := Nat.card G)
+  rcases Section13.theorem_13_6_virtualCharacter_congruent_at_mul_of_order_dvd
+      (K := L) (p := p) (M := Nat.card G)
       (etaRoot := etaRoot) (eps := eps)
       (x := xL) (y := (1 : L))
       heps hp.ne_zero hetaRoot (Nat.card_pos (α := G)).ne' hepsMem
@@ -463,9 +371,9 @@ private theorem theorem_12_16_projection_energy_sum_lt_one
   let X : Set G := Section2.dadeSupport A RM
   let Y : Set G := Section2.dadeSupport B RL
   have hnotX : (1 : G) ∉ X := by
-    simpa [X] using one_not_mem_dadeSupport_of_hypothesis2 h22M
+    simpa [X] using Section8.one_not_mem_dadeSupport_of_hypothesis2 h22M
   have hnotY : (1 : G) ∉ Y := by
-    simpa [Y] using one_not_mem_dadeSupport_of_hypothesis2 h22L
+    simpa [Y] using Section8.one_not_mem_dadeSupport_of_hypothesis2 h22L
   have hdisXY : Disjoint X Y := by simpa [X, Y] using hdisjoint
   have hpointwise (g : G) :
       (if g ∈ X then Complex.normSq (psi g) else 0) +
@@ -478,7 +386,7 @@ private theorem theorem_12_16_projection_energy_sum_lt_one
       · simp [hgX, hgY]
       · simp [hgX, hgY, Complex.normSq_nonneg]
   have hpsiOne : psi 1 ≠ 0 := by
-    simpa [Section1.degree_apply] using degree_ne_zero_of_signedIrreducible hsigned
+    simpa [Section1.degree_apply] using Section4.degree_ne_zero_of_signed_irreducible_pf41 hsigned
   have hstrictAtOne :
       (if (1 : G) ∈ X then Complex.normSq (psi 1) else 0) +
           (if (1 : G) ∈ Y then Complex.normSq (psi 1) else 0) <
@@ -517,7 +425,7 @@ private theorem theorem_12_16_projection_energy_sum_lt_one
   have h7L := (Section7.theorem_7_3 B L RL psi) h22L hclass
   have hself : Section5.cfNormSq psi = 1 := by
     unfold Section5.cfNormSq
-    rw [scalarProduct_self_of_isSignedIrreducibleCharacter hsigned]
+    rw [Section5.scalarProduct_self_of_signedIrreducible_pf54 hsigned]
     norm_num
   calc
     Section7.weightedProjectionEnergy A M RM psi +
@@ -563,7 +471,7 @@ private theorem theorem_12_16_projection_energy_lower_frobenius
     have hlocal : (H.subgroupOf L).IsComplement' (E.subgroupOf L) :=
       section12ComplementIn_left_normal_isComplement' hcomp hHnormal
     rw [Subgroup.relIndex, hlocal.symm.index_eq_card,
-      natCard_subgroupOf_eq E L hcomp.2.1, he]
+      rankThree_card_subgroupOf_eq E L hcomp.2.1, he]
   have htwo : 2 * H.relIndex L ≤ Nat.card H - 1 :=
     Section7.theorem_7_11_two_mul_relIndex_le_card_sub_one hodd hfrob
   have hhalf : H.relIndex L ≤ (Nat.card H - 1) / 2 := by
@@ -654,10 +562,10 @@ private theorem theorem_12_16_quotient_card_lt_four
     Nat.card (K ⧸ K'.subgroupOf K) < 4 := by
   have hK'K : K' ≤ K := by
     rw [hK']
-    exact section12_ambientDerivedSubgroup_le
+    exact section15_ambientDerived_le
   have hMLcardLe : Nat.card (M ⊓ L : Subgroup G) ≤ Nat.card H := by
     have hsubDvd := Subgroup.card_subgroup_dvd_card ((M ⊓ L).subgroupOf H)
-    rw [natCard_subgroupOf_eq (M ⊓ L) H hMLleH] at hsubDvd
+    rw [rankThree_card_subgroupOf_eq (M ⊓ L) H hMLleH] at hsubDvd
     exact Nat.le_of_dvd Nat.card_pos hsubDvd
   have hKnormal : (K.subgroupOf M).Normal :=
     section16MFSubgroup_subgroupOf_normal hKMF
@@ -667,24 +575,24 @@ private theorem theorem_12_16_quotient_card_lt_four
   have hcardM :
       Nat.card M = Nat.card K * Nat.card (M ⊓ L : Subgroup G) := by
     have hmul := hcompLocal.card_mul_card
-    rw [natCard_subgroupOf_eq K M hcompM.1,
-      natCard_subgroupOf_eq (M ⊓ L) M hcompM.2.1] at hmul
+    rw [rankThree_card_subgroupOf_eq K M hcompM.1,
+      rankThree_card_subgroupOf_eq (M ⊓ L) M hcompM.2.1] at hmul
     exact hmul.symm
   have hcardMle : Nat.card M ≤ Nat.card K * Nat.card H := by
     rw [hcardM]
     exact Nat.mul_le_mul_left (Nat.card K) hMLcardLe
   have hK'cardLe : Nat.card K' ≤ Nat.card K := by
     have hle := Subgroup.card_le_card_group (K'.subgroupOf K)
-    rwa [natCard_subgroupOf_eq K' K hK'K] at hle
+    rwa [rankThree_card_subgroupOf_eq K' K hK'K] at hle
   have hcardKlt : Nat.card K < 4 * Nat.card K' :=
     theorem_12_16_quotient_card_lt_four_arithmetic
       Nat.card_pos Nat.card_pos Nat.card_pos Nat.card_pos
       hK'cardLe hegt hcardMle hlowerM hlowerL hupper
   let : (K'.subgroupOf K).Normal := by
-    rw [hK', section12_ambientDerivedSubgroup_subgroupOf_eq]
+    rw [hK', section15_ambientDerived_subgroupOf_eq]
     exact Subgroup.derivedSeries_normal K 1
   have hK'subCard : Nat.card (K'.subgroupOf K) = Nat.card K' :=
-    natCard_subgroupOf_eq K' K hK'K
+    rankThree_card_subgroupOf_eq K' K hK'K
   have hquotMul :
       Nat.card (K ⧸ K'.subgroupOf K) * Nat.card K' = Nat.card K := by
     have hmul := (Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -834,7 +742,7 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
   have hU0leS : U0 ≤ S := le_sup_right
   have hK'K : K' ≤ K := by
     rw [hK']
-    exact section12_ambientDerivedSubgroup_le
+    exact section15_ambientDerived_le
   have hK'leS : K' ≤ S := hK'K.trans hKleS
   have hfrobS : IsFrobeniusGroupWithKernelComplement Ksub Rsub := by
     simpa [S, Ksub, Rsub, section12FrobeniusJoinWithKernel] using
@@ -876,19 +784,19 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
         rw [show derivedSubgroup K = _root_.commutator K from
           Subgroup.derivedSeries_one K]
         exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
-      refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
+      refine lt_of_le_of_ne section15_ambientDerived_le ?_
       intro hEq
       have hDtop : derivedSubgroup K = (⊤ : Subgroup K) := by
         have hsubtop : (ambientDerivedSubgroup K).subgroupOf K = ⊤ := by
           rw [hEq]
           exact Subgroup.subgroupOf_eq_top.2 le_rfl
-        simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hsubtop
+        simpa [section15_ambientDerived_subgroupOf_eq] using hsubtop
       exact hcommLt.ne hDtop
     rw [hK'] at hKleK'
     exact (not_le_of_gt hDlt) hKleK'
   have hpRsub : p ∣ Nat.card Rsub := by
     have hcardRsub : Nat.card Rsub = Nat.card U0 := by
-      simpa [Rsub] using natCard_subgroupOf_eq U0 S hU0leS
+      simpa [Rsub] using rankThree_card_subgroupOf_eq U0 S hU0leS
     rw [hcardRsub]
     exact hpCardU0
   have hKsubsolv : Group.IsSolvable Ksub := by
@@ -900,11 +808,11 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
     theorem_12_16_prime_dvd_frobenius_kernel_quotient_card_sub_one
       hp hfrobS hKsubsolv hNleKsub hKnN hpRsub
   have hcardKsub : Nat.card Ksub = Nat.card K :=
-    natCard_subgroupOf_eq K S hKleS
+    rankThree_card_subgroupOf_eq K S hKleS
   have hcardN : Nat.card N = Nat.card K' :=
-    natCard_subgroupOf_eq K' S hK'leS
+    rankThree_card_subgroupOf_eq K' S hK'leS
   have hcardNsub : Nat.card (N.subgroupOf Ksub) = Nat.card K' := by
-    rw [natCard_subgroupOf_eq N Ksub hNleKsub, hcardN]
+    rw [rankThree_card_subgroupOf_eq N Ksub hNleKsub, hcardN]
   have hlocalMul :
       Nat.card (Ksub ⧸ N.subgroupOf Ksub) * Nat.card K' = Nat.card K := by
     have hmul := (Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -912,13 +820,13 @@ private theorem theorem_12_16_prime_dvd_quotient_card_sub_one
     rw [hcardNsub, hcardKsub] at hmul
     exact hmul
   let : (K'.subgroupOf K).Normal := by
-    rw [hK', section12_ambientDerivedSubgroup_subgroupOf_eq]
+    rw [hK', section15_ambientDerived_subgroupOf_eq]
     exact Subgroup.derivedSeries_normal K 1
   have hambientMul :
       Nat.card (K ⧸ K'.subgroupOf K) * Nat.card K' = Nat.card K := by
     have hmul := (Subgroup.card_eq_card_quotient_mul_card_subgroup
       (α := K) (s := K'.subgroupOf K)).symm
-    rw [natCard_subgroupOf_eq K' K hK'K] at hmul
+    rw [rankThree_card_subgroupOf_eq K' K hK'K] at hmul
     exact hmul
   have hcardQuot :
       Nat.card (Ksub ⧸ N.subgroupOf Ksub) =
@@ -1072,7 +980,7 @@ private theorem theorem_12_16_exists_notation_12_13_data
     have hlocal : (H.subgroupOf L).IsComplement' (E.subgroupOf L) :=
       section12ComplementIn_left_normal_isComplement' hcomp hHnormal
     rw [Subgroup.relIndex, hlocal.symm.index_eq_card,
-      natCard_subgroupOf_eq E L hcomp.2.1]
+      rankThree_card_subgroupOf_eq E L hcomp.2.1]
   let e : ℕ := Nat.card E
   have hdegreeE : Section1.degree chi = (e : ℂ) := by
     simpa [e, hrel] using hchiDegree
@@ -1125,9 +1033,9 @@ private theorem theorem_12_16_not_frobenius_of_quotient_noncyclic
     (lemma_3_1 (K.subgroupOf M) R hKne hRne hKnormal hcomp).2
       hcentralizer
   have hoddM : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hoddR : Odd (Nat.card R) :=
-    odd_of_card_dvd hoddM (Subgroup.card_subgroup_dvd_card R)
+    Odd.of_dvd_nat hoddM (Subgroup.card_subgroup_dvd_card R)
   have hZR : IsZGroup R :=
     isZGroup_of_frobenius_complement_of_odd (K.subgroupOf M) R hfrobKR hoddR
   let e : M ⧸ K.subgroupOf M ≃* R := hcomp.symm.QuotientMulEquiv
@@ -1372,7 +1280,7 @@ private theorem theorem_12_16_contradiction_of_projection_packages
     h78.2.2.2.2.2.2.1
   have hchiVirt : Theory.Character.IsVirtualCharacter chi :=
     Section5.isVirtualCharacter_of_isCharacter
-      (isCharacter_of_isIrreducibleCharacterOnGroup hchiIrr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hchiIrr)
   have hpsiSigned : Section3.IsSignedIrreducibleCharacter psi := by
     rw [hpsi]
     exact Section6.theorem_6_8_coherentExtension_mem_signedIrreducible
@@ -1403,7 +1311,7 @@ private theorem theorem_12_16_contradiction_of_projection_packages
   have hoddp : Odd p := Odd.of_dvd_nat IsMinCE.odd_order hpDvdG
   have hodde : Odd e := by
     rw [he]
-    exact odd_of_card_dvd IsMinCE.odd_order
+    exact Odd.of_dvd_nat IsMinCE.odd_order
       (Subgroup.card_subgroup_dvd_card E)
   have h12 := theorem_12_12 M K K' P0 L H Ls E x p e
     h128copy h129copy hfrob hcompL he
@@ -1434,7 +1342,7 @@ private theorem theorem_12_16_contradiction_of_projection_packages
     have hcardE : Nat.card E = Nat.card Eloc := by
       have hindexE := hcompELoc.symm.index_eq_card
       have hindexEloc := hcompLoc.symm.index_eq_card
-      rw [natCard_subgroupOf_eq E L hcompL.2.1] at hindexE
+      rw [rankThree_card_subgroupOf_eq E L hcompL.2.1] at hindexE
       exact hindexE.symm.trans hindexEloc
     rw [hcardE]
     exact (Subgroup.one_lt_card_iff_ne_bot Eloc).2 hElocne
@@ -1445,7 +1353,7 @@ private theorem theorem_12_16_contradiction_of_projection_packages
     omega
   have hK'K : K' ≤ K := by
     rw [hK']
-    exact section12_ambientDerivedSubgroup_le
+    exact section15_ambientDerived_le
   have hlowerM := theorem_12_16_projection_energy_lower
     (section16MFSubgroup_le hKMF) hK'K hRhoM.2 h15.1 hbound (by omega)
   have hlowerL := theorem_12_16_projection_energy_lower_frobenius
@@ -1475,22 +1383,22 @@ private theorem theorem_12_16_contradiction_of_projection_packages
       rw [show derivedSubgroup K = _root_.commutator K from
         Subgroup.derivedSeries_one K]
       exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
-    refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
+    refine lt_of_le_of_ne section15_ambientDerived_le ?_
     intro hEq
     have hDtop : derivedSubgroup K = (⊤ : Subgroup K) := by
       have hsubtop : (ambientDerivedSubgroup K).subgroupOf K = ⊤ := by
         rw [hEq]
         exact Subgroup.subgroupOf_eq_top.2 le_rfl
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hsubtop
+      simpa [section15_ambientDerived_subgroupOf_eq] using hsubtop
     exact hcommLt.ne hDtop
   let : (K'.subgroupOf K).Normal := by
-    rw [hK', section12_ambientDerivedSubgroup_subgroupOf_eq]
+    rw [hK', section15_ambientDerived_subgroupOf_eq]
     exact Subgroup.derivedSeries_normal K 1
   have hquotMul :
       Nat.card (K ⧸ K'.subgroupOf K) * Nat.card K' = Nat.card K := by
     have hmul := (Subgroup.card_eq_card_quotient_mul_card_subgroup
       (α := K) (s := K'.subgroupOf K)).symm
-    rw [natCard_subgroupOf_eq K' K hK'K] at hmul
+    rw [rankThree_card_subgroupOf_eq K' K hK'K] at hmul
     exact hmul
   have hquotNeOne : Nat.card (K ⧸ K'.subgroupOf K) ≠ 1 := by
     intro hcard

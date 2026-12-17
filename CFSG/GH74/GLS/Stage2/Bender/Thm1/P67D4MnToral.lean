@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MinusStmt
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnFrame
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnH90
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutG2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,7 +47,7 @@ theorem d4Minus_out_of_toral (hA2m : D4OuterThreeA2Minus) {p f : ℕ} [Fact p.Pr
       rootDiagUnit TwistTag.D4.tag ![1, 1, b, 1] := by
     rw [map_mul, map_mul, map_inv, hy₁, hδ, d4MinusPsi_fieldActor Fr hcomm hg₀P, hy₁]
     exact hrel
-  have hconj := conj_twist_eq δ y₁ t
+  have hconj := conj_twist δ y₁ t
   by_cases hb1 : b = 1
   ·
     have hs1 : y₁ * t * (δ y₁)⁻¹ = 1 := by

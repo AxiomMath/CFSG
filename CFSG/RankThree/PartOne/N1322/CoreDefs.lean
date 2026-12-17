@@ -64,7 +64,8 @@ theorem IsRefl.conj {g : GL (Fin 3) K} (h : IsRefl g) (P : GL (Fin 3) K) :
 
 theorem exists_vecMulVec_of_rank_one {N : Matrix (Fin 3) (Fin 3) K} (h : N.rank = 1) :
     ∃ r φ : Fin 3 → K, r ≠ 0 ∧ N = vecMulVec r φ := by
-  have hfr : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := h
+  have hfr : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := by
+    rw [Matrix.finrank_range_mulVecLin]; exact h
   obtain ⟨v, hv0, hv⟩ := (finrank_eq_one_iff' (K := K) (V := LinearMap.range N.mulVecLin)).mp hfr
   have hmem : ∀ j : Fin 3, N *ᵥ Pi.single j (1 : K) ∈ LinearMap.range N.mulVecLin :=
     fun j => ⟨Pi.single j 1, rfl⟩

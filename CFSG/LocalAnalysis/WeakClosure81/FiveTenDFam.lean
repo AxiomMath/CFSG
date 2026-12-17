@@ -46,7 +46,7 @@ theorem FiveTenHyp.exists_dFam {H M T : Subgroup G} {Ω : Set (Subgroup G)}
     exact (A1b.conjSub_inj k).1 (hbot.trans (Subgroup.map_bot _).symm)
   have hA₁1 : conjSubgroup A g ≠ ⊥ := hne A g⁻¹ hA1
   have hA₁2 : IsPGroup 2 (conjSubgroup A g) :=
-    E1.isPGroup_of_isElemAbelian (h.invColl.isElemAbelian _ hA₁Ω)
+    IsElemAbelian.isPGroup (h.invColl.isElemAbelian _ hA₁Ω)
   obtain ⟨S₁, hS₁, hA₁S₁⟩ := exists_isSylowIn_ge 2 (le_inf hAg hAD) hA₁2
   have hS₁D : IsSylowIn 2 S₁ D := isSylowIn_of_odd_relIndex hS₁ hodd
   have hS₁M : S₁ ≤ M := hS₁.le.trans inf_le_left

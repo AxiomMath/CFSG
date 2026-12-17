@@ -12,6 +12,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec15.Item1513Res3ProofCentGen
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -25,7 +29,7 @@ namespace KL3FactsProof
 theorem sigTwo_map_equiv {X Y : Type} [Group X] [Finite X] [Group Y] [Finite Y] (ψ : X ≃* Y)
     (a : X) : (sigTwo a).map ψ.toMonoidHom = sigTwo (ψ a) := by
   unfold sigTwo
-  rw [KFacts.KP4.map_pCore_two, KFacts.KP4.map_theta, KFacts.KP4.map_centralizer_singleton]
+  rw [GF2n.Stroth80.map_inSubgroup_pCore_two_equiv, KFacts.KP4.map_theta, map_centralizer_singleton_eq]
 
 theorem pCoreOf_le_sigTwo {X : Type} [Group X] [Finite X] (a : X) :
     CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({a} : Set X)) ≤ sigTwo a := by
@@ -73,10 +77,10 @@ theorem torusPair_alt7 {X : Type} [Group X] [Finite X]
     exact CFSG.RankThree.GroupTheory.SteinbergBY.le_inSubgroup_pCore hV2 le_rfl
       Subgroup.le_normalizer
   have hV1 : V1 ≤ sigTwo c1 := hV V1 c1 theta_c1 (by
-    rw [V1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Res4A7.vOne_le_alternatingGroup).toEquiv,
+    rw [V1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup).toEquiv,
       KFacts.KP2.card_vOne])
   have hV2 : V2 ≤ sigTwo c2 := hV V2 c2 theta_c2 (by
-    rw [V2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Res4A7.vTwo_le_alternatingGroup).toEquiv,
+    rw [V2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup).toEquiv,
       KFacts.KP2.card_vTwo])
   set g := v1 1 * v2 1 with hg
   have hgJ : g ∈ sigTwo c1 ⊔ sigTwo c2 :=
@@ -173,20 +177,6 @@ section Main
 open Matrix CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec17.Proof17Res7
 open CFSG.Assembly.RankThreeEven (projImage)
 
-theorem centralizer_inv_singleton {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * (x⁻¹ * g) * x := by group
-      _ = x * (g * x⁻¹) * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    calc g * x⁻¹ = x⁻¹ * (x * g) * x⁻¹ := by group
-      _ = x⁻¹ * (g * x) * x⁻¹ := by rw [h]
-      _ = x⁻¹ * g := by group
-
 theorem torusPair_lThreePi {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (he : 1 ≤ e) (h9 : ¬ (p ^ e % 9 = 1 ∨ p ^ e % 9 = 8))
     (hiso : Sec4.IsoLThreePi X p e) (D : Subgroup X) (hD : CFSG.Assembly.IsElemAbelian 3 D)
@@ -196,7 +186,7 @@ theorem torusPair_lThreePi {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.P
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h9X : (Nat.card X).factorization 3 = 2 :=
     Sec13.Item138Proof.factorization_card_three_eq_two he hiso h9
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have : Finite (ProjGenLinGroup (Fin 3) K) := by
     unfold ProjGenLinGroup
@@ -208,7 +198,7 @@ theorem torusPair_lThreePi {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.P
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, hco, hcd⟩ := Sec19.Step1915WProof.exists_heisPair hK hq hτ hτ1
   set E := Subgroup.zpowers dM ⊔ Subgroup.zpowers cM with hE
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   set S₀ := Sylow.ofCard E (by rw [hE9, h9M]; norm_num) with hS₀
@@ -289,7 +279,7 @@ theorem torusPair_lThreePi {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.P
     exact congrArg Subtype.val (hD.1.is_comm.comm ⟨d, hd⟩ ⟨x, hx⟩)
   have hDJ : D ≤ Subgroup.normalizer
       ((sigTwo (Φ dM) ⊔ sigTwo (Φ cM⁻¹) : Subgroup X) : Set X) :=
-    Sec14.le_normalizer_sup
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
       ((hDcent _ (hΦE dM hdE)).trans (Proof15Res3NT.centralizer_le_normalizer_sigTwo _))
       ((hDcent _ (hΦE _ hcE)).trans (Proof15Res3NT.centralizer_le_normalizer_sigTwo _))
   set R := (sigTwo (Φ dM) ⊔ sigTwo (Φ cM⁻¹)).map Φ.symm.toMonoidHom with hR
@@ -329,7 +319,7 @@ theorem torusPair_lThreePi {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.P
       have hEb : Subgroup.zpowers dM ⊔ Subgroup.zpowers b' = E := by
         refine Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.zpowers_le.mpr hdE)
           (Subgroup.zpowers_le.mpr hb'E)) ?_
-        rw [Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hb'3 hb' (fun z hz =>
+        rw [Sec20.Res7.card_sup_zpowers _ hb'3 hb' (fun z hz =>
           hEcomm z (Subgroup.zpowers_le.mpr hdE hz) b' hb'E), Nat.card_zpowers, hdo, hE9]
       rw [← hEb]
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)

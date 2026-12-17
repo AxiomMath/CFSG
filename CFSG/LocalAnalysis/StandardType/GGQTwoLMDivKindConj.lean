@@ -10,6 +10,7 @@ import CFSG.Quasithin.Vol2.Ch11SecDFacts
 import CFSG.Quasithin.Vol2.Ch11StatementsF
 import CFSG.Quasithin.Vol2.Ch11StatementsH
 import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,7 +28,7 @@ theorem qTwoLMDivKind_mem_center_of_map (hF : Nat.card F0 = 4) (hm : 4 ≤ m)
     CFSG.ClassicalGroups.Unitary.isPerfect_SUid
       (CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution (p := 2) (f := 1) hK)
       (by omega) (fun h3 => absurd h3 (by omega))
-  refine @CFSG.Quasithin.Vol2.Ch11.O6.mem_center_of_comm_mem_center (Su F0 2 1 m) _ hperf s ?_
+  refine @mem_center_of_comm_mem_center (Su F0 2 1 m) _ hperf s ?_
   intro u
   apply hπ
   rw [MonoidHom.mem_ker]

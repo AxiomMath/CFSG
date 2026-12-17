@@ -3,42 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ProperSectionBKGroup
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.ComponentClassification.UnbalancedCorr
 
 open Subgroup
-
-theorem closure_odd_orderOf_eq_top_of_isPerfect {X : Type*} [Group X] [Finite X]
-    [Group.IsPerfect X] : closure {x : X | Odd (orderOf x)} = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := closure {x : X | Odd (orderOf x)} with hNdef
-  have hN : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    induction hn using Subgroup.closure_induction with
-    | mem x hx =>
-      apply Subgroup.subset_closure
-      show Odd (orderOf (g * x * g⁻¹))
-      have := (MulAut.conj g).orderOf_eq x
-      rw [MulAut.conj_apply] at this
-      rw [this]
-      exact hx
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [this]
-      exact N.mul_mem ihx ihy
-    | inv x _ ih =>
-      have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [this]
-      exact N.inv_mem ih
-  have h2 : IsPGroup 2 (X ⧸ N) :=
-    CFSG.Glauberman.isPGroup_quotient_of_pPrime_order_elements_mem N fun x hx =>
-      Subgroup.subset_closure (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hx))
-  rcases subsingleton_or_nontrivial (X ⧸ N) with h | h
-  · exact eq_top_iff.mpr fun x _ => (QuotientGroup.eq_one_iff x).mp (Subsingleton.elim _ _)
-  · exact absurd h2.isNilpotent (Group.IsPerfect.not_isNilpotent _)
 
 theorem not_isPGroup_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime]
     (hQ : IsQuasisimple Q) : ¬ IsPGroup p Q := fun h => by
@@ -112,7 +83,7 @@ theorem kGroup_odd_times_two_normalizer_component_transport_of_inputs
       exact commutatorElement_eq_one_iff_mul_comm.mp h
     let f := MonoidHom.noncommCoprod R.subtype B.subtype hc
     have hf : ∀ x, f x ∈ R ⊔ B := fun x =>
-      mul_mem (mem_sup_left x.1.2) (mem_sup_right x.2.2)
+      mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
     let f' := f.codRestrict (R ⊔ B) hf
     have hbij : Function.Bijective f' := by
       refine ⟨fun x y hxy => ?_, fun ⟨z, hz⟩ => ?_⟩
@@ -173,7 +144,7 @@ theorem kGroup_odd_times_two_normalizer_component_transport_of_inputs
     have hkR : k⁻¹ * h ∈ R := QuotientGroup.eq.mp hkh
     have h3 : θ (k⁻¹ * h) = 1 := by
       rw [← MonoidHom.mem_ker, hθN]
-      exact mem_sup_left hkR
+      exact Subgroup.mem_sup_left hkR
     rw [map_mul, map_inv, inv_mul_eq_one] at h3
     exact h3
   have hP : IsQuasisimple ↥(M.map π) := by
@@ -346,7 +317,7 @@ theorem kGroup_odd_times_two_normalizer_component_transport_of_inputs
       have hk' := congrArg Subtype.val hk
       exact ⟨k, Subtype.ext (Subtype.ext hk')⟩
     have hker := CFSG.LieType.CentralExt.ker_eq_bot_of_sylow_quaternion
-      closure_odd_orderOf_eq_top_of_isPerfect ψ hψsurj hψker h2ker _ hr3 e
+      closure_odd_eq_top ψ hψsurj hψker h2ker _ hr3 e
     have hbij : Function.Bijective ψ := ⟨(MonoidHom.ker_eq_bot_iff ψ).mp hker, hψsurj⟩
     have hPU : pRank 2 ↥(M.map π) = pRank 2 ↥(M.map θ) := by
       rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]

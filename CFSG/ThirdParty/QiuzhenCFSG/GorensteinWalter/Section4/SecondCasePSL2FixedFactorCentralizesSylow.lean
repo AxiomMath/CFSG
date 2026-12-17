@@ -7,6 +7,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralOddRotationCe
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.QuotientCenterAutomorphism
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 namespace CFSG
 end CFSG
@@ -48,21 +51,6 @@ private theorem eq_one_of_isPGroup_of_odd_order
       exact False.elim (ha.not_two_dvd_nat h2dvd)
   exact orderOf_eq_one_iff.mp hord
 
-private theorem eq_one_of_odd_dvd_two_pow {n k : ℕ}
-    (hn : Odd n) (hdiv : n ∣ 2 ^ k) : n = 1 := by
-  rcases (Nat.dvd_prime_pow Nat.prime_two).mp hdiv with ⟨j, hj, hnj⟩
-  by_cases hj0 : j = 0
-  · simpa [hj0] using hnj
-  · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
-    have htwo : 2 ∣ n := by
-      rw [hnj]
-      exact ⟨2 ^ (j - 1), by
-        calc
-          2 ^ j = 2 ^ (j - 1 + 1) := by congr 1; omega
-          _ = 2 ^ (j - 1) * 2 := by rw [pow_succ]
-          _ = 2 * 2 ^ (j - 1) := by rw [mul_comm]⟩
-    exact False.elim (hn.not_two_dvd_nat htwo)
-
 private theorem mulAut_eq_one_of_isKleinFour_fixed_two
     {A : Type u} [Group A] [Finite A]
     (hA : IsKleinFour A) (φ : MulAut A)
@@ -89,29 +77,6 @@ private theorem mulAut_eq_one_of_isKleinFour_fixed_two
     simpa using hφb
   · rw [h]
     simp
-
-private theorem quotient_involution_of_involution_local
-    {E : Type u} [Group E] [Finite E]
-    (Z : Subgroup E) [Z.Normal] (hZodd : Odd (Nat.card Z))
-    {x : E} (hx : IsInvolution x) :
-    IsInvolution (QuotientGroup.mk' Z x) := by
-  constructor
-  · intro hqx
-    have hxZ : x ∈ Z :=
-      (QuotientGroup.eq_one_iff (N := Z) x).mp hqx
-    let xZ : Z := ⟨x, hxZ⟩
-    have hxZI : IsInvolution xZ := by
-      constructor
-      · intro hone
-        exact hx.1 (congrArg Subtype.val hone)
-      · exact Subtype.ext hx.2
-    have hxZorder : orderOf xZ = 2 :=
-      orderOf_eq_prime hxZI.2 hxZI.1
-    have htwo : 2 ∣ Nat.card Z := by
-      rw [← hxZorder]
-      exact orderOf_dvd_natCard xZ
-    exact hZodd.not_two_dvd_nat htwo
-  · simpa using congrArg (QuotientGroup.mk' Z) hx.2
 
 private theorem sylow_two_unique_in_dihedral_join
     {Q : Type u} [Group Q] [Finite Q]
@@ -300,7 +265,7 @@ public theorem secondCase_psl2_fixed_factor_centralizes_componentSylow
       simpa [tE, pow_two] using c.t_involution.2
   have hqtI : IsInvolution qt := by
     change IsInvolution (QuotientGroup.mk' (Subgroup.center d.E) tE)
-    exact quotient_involution_of_involution_local
+    exact quotient_involution_of_odd_kernel
       (Subgroup.center d.E) d.center_odd htI
   have htS : c.t ∈ (c.S : Subgroup G) :=
     c.S0_le_S c.t_mem_S0
@@ -318,7 +283,7 @@ public theorem secondCase_psl2_fixed_factor_centralizes_componentSylow
     exact Subgroup.mem_map.mpr ⟨tE, htSE, rfl⟩
   have hqsI : IsInvolution qs := by
     change IsInvolution (q s)
-    exact quotient_involution_of_involution_local
+    exact quotient_involution_of_odd_kernel
       (Subgroup.center d.E) d.center_odd hsI
   have hqsP : qs ∈ (P : Subgroup Q) := by
     rw [show qs = q s by rfl, Sylow.coe_mapSurjective]
@@ -662,7 +627,7 @@ public theorem secondCase_psl2_fixed_factor_centralizes_componentSylow
       _ = orderOf (⟨aE, haSE⟩ : SE) := Subgroup.orderOf_coe _
       _ = 2 ^ k := hak
   have hzordone : orderOf zE = 1 :=
-    eq_one_of_odd_dvd_two_pow hzodd (by simpa [haord] using hzdiv)
+    Quasithin.SBc15.L3.odd_dvd_two_pow hzodd (by simpa [haord] using hzdiv)
   have hzone : zE = 1 := orderOf_eq_one_iff.mp hzordone
   have hyeq : yE = aE := by
     calc

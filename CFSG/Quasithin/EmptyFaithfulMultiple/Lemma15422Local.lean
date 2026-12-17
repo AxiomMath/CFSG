@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Setting
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Cases
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,26 +18,6 @@ namespace L15422
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem eq_of_isSylowTwoOf_of_le {S S' H : Subgroup G} (hS : IsSylowTwoOf S H) (hSS' : S ≤ S')
-    (hS'H : S' ≤ H) (hS' : IsPGroup 2 S') : S' = S := by
-  have hmul := Subgroup.relIndex_mul_relIndex S S' H hSS' hS'H
-  have hSH : ¬ 2 ∣ S.relIndex H := hS.2.2
-  have hodd : ¬ 2 ∣ S.relIndex S' := fun h => hSH (hmul ▸ Dvd.dvd.mul_right h _)
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hS'
-  have hdvd : S.relIndex S' ∣ 2 ^ a := ha ▸ Subgroup.relIndex_dvd_card S S'
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hb0 : b = 0 := by
-    by_contra hb0
-    exact hodd (hb ▸ dvd_pow_self 2 hb0)
-  rw [hb0, pow_zero] at hb
-  exact le_antisymm (Subgroup.relIndex_eq_one.mp hb) hSS'
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_sq {z : G} (hz : z ^ 2 = 1) : IsPGroup 2 (Subgroup.zpowers z) := by
-  have hdvd : orderOf z ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one]; exact hz)
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
 
 end Sylow
 
@@ -53,9 +36,9 @@ theorem omegaOneCenter_le_T₀ : quasithinOmegaOneCenter T ≤ s.T₀ := by
   have hZ : quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
     (Subgroup.closure_le _).mpr fun z hz => hz.1
   have hET : omegaOneCenterOf (thompsonJ T) ≤ T :=
-    ((B2F.omegaOneCenterOf_le_centerOf _).trans inf_le_left).trans (thompsonJ_le_self T)
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_left).trans (thompsonJ_le_self T)
   exact (hZ.trans (le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le hET)))).trans
-    (baum_le_T₀ s)
+    (Setting15419.baum_le_T₀ s)
 
 theorem inf_normalizer_eq_T₀ (hyp : MultipleCentralizerHypothesis G T) (h19 : Stmt15419 G T)
     (h20 : Stmt15420 G T) :
@@ -70,7 +53,7 @@ theorem inf_normalizer_eq_T₀ (hyp : MultipleCentralizerHypothesis G T) (h19 : 
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 s.I)
   have hH : InH s.I H := ⟨hIH, fun hb => (h19 s).2.2.1 (le_bot_iff.mp (hb ▸ hle))⟩
   have hsyl := h20 s H hH
-  refine ⟨eq_of_isSylowTwoOf_of_le hsyl (le_inf (T₀_le s) ((T₀_le_I s).trans hIH)) inf_le_right
+  refine ⟨SmithC27.sylow_eq_of_le_of_isPGroup hsyl (le_inf (Setting15419.T₀_le s) ((T₀_le_I s).trans hIH)) inf_le_right
     (hyp.sylow.1.to_le inf_le_left), hsyl⟩
 
 theorem stmt15417_apply (hyp : MultipleCentralizerHypothesis G T) (h17 : Stmt15417 G T)
@@ -81,7 +64,7 @@ theorem stmt15417_apply (hyp : MultipleCentralizerHypothesis G T) (h17 : Stmt154
   have hT₀ := isSylowTwoOf_T₀ s h19 h20
   obtain ⟨heq, hsyl⟩ := inf_normalizer_eq_T₀ s hyp h19 h20
   have h := h17 (pCoreOf 2 s.I) (Subgroup.normalizer (pCoreOf 2 s.I : Set G)) s.I
-    (h19 s).2.2.1 ((CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hT₀).trans (T₀_le s))
+    (h19 s).2.2.1 ((CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hT₀).trans (Setting15419.T₀_le s))
     (sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)) le_rfl
     (by rw [heq]; exact hsyl) (by rw [heq]; exact T₀_le_I s)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 s.I)
@@ -100,8 +83,8 @@ theorem exists_lemma115Hyp (hyp : MultipleCentralizerHypothesis G T) (h17 : Stmt
     ∃ Mz : Subgroup G, Lemma115Hyp s.I s.T₀ Mz z := by
   have hz2 : z ^ 2 = 1 := (mem_quasithinOmegaOneCenter_iff.mp hz).2.2
   have hloc : IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)) :=
-    ⟨Subgroup.zpowers z, Subgroup.zpowers_ne_bot.mpr hz1, isPGroup_zpowers_of_sq hz2, rfl⟩
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge hloc
+    ⟨Subgroup.zpowers z, Subgroup.zpowers_ne_bot.mpr hz1, GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2, rfl⟩
+  obtain ⟨M, hM, hle⟩ := H13.U3.exists_maxTwoLocal_le hloc
   have hC : Subgroup.centralizer ({z} : Set G) ≤ M := by
     have h : Subgroup.centralizer ({z} : Set G) =
         Subgroup.centralizer (Subgroup.zpowers z : Set G) := by
@@ -119,7 +102,7 @@ theorem charTwo_inf_centralizer (hyp : MultipleCentralizerHypothesis G T) (h17 :
   have hzI : z ∈ s.I := T₀_le_I s (omegaOneCenter_le_T₀ s hz)
   have hzM : z ∈ Mz := h.centralizer_z_le (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hX : Subgroup.zpowers z ≤ s.I ⊓ Mz := Subgroup.zpowers_le.mpr ⟨hzI, hzM⟩
-  have hc := h.charTwo_inf.inf_centralizer hX (isPGroup_zpowers_of_sq hz2)
+  have hc := h.charTwo_inf.inf_centralizer hX (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2)
   have heq : s.I ⊓ Mz ⊓ Subgroup.centralizer (Subgroup.zpowers z : Set G) =
       s.I ⊓ Subgroup.centralizer ({z} : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -139,7 +122,7 @@ theorem sq_eq_one_of_mem_oddCoreIn (hyp : MultipleCentralizerHypothesis G T)
     (hnot : ¬ IsLThreeTwoOrASix G) (h14 : Stmt15414 G T) (h17 : Stmt15417 G T)
     (h19 : Stmt15419 G T) (h20 : Stmt15420 G T) {y : G} (hy : y ∈ oddCoreIn s.I) :
     y ^ 2 = 1 := by
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_ne_of_card_eq_four (h14 hnot).2
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_nonid (h14 hnot).2
   have hab1 : a * b ≠ 1 := by
     intro h
     have hb2 : b ^ 2 = 1 := (mem_quasithinOmegaOneCenter_iff.mp hb).2.2
@@ -185,7 +168,7 @@ theorem mem_centralizer_sup {L : Subgroup G} {z : G} (hz : z ∈ quasithinOmegaO
     · exact Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp hzL) x hx)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr
-        ((Subgroup.mem_centralizer_iff.mp hzT) x (T₀_le s hx))
+        ((Subgroup.mem_centralizer_iff.mp hzT) x (Setting15419.T₀_le s hx))
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
@@ -195,14 +178,14 @@ theorem exists_mem_centralizer_G₁ (hnot : ¬ IsLThreeTwoOrASix G) (h14 : Stmt1
     ∃ z ∈ quasithinOmegaOneCenter T, z ≠ 1 ∧ z ∈ Subgroup.centralizer (s.G₁ : Set G) := by
   obtain ⟨z, hz, hz1, hzX⟩ := exists_mem_centralizer_of_isYFamily hnot h14 s.famX
   exact ⟨z, hz, hz1, mem_centralizer_sup s hz
-    (Subgroup.centralizer_le (factor_L₁ s).le hzX)⟩
+    (Subgroup.centralizer_le (L15421.factor_L₁ s).le hzX)⟩
 
 omit [Finite G] in
 theorem exists_mem_centralizer_G₂ (hnot : ¬ IsLThreeTwoOrASix G) (h14 : Stmt15414 G T) :
     ∃ z ∈ quasithinOmegaOneCenter T, z ≠ 1 ∧ z ∈ Subgroup.centralizer (s.G₂ : Set G) := by
   obtain ⟨z, hz, hz1, hzY⟩ := exists_mem_centralizer_of_isYFamily hnot h14 s.famY
   exact ⟨z, hz, hz1, mem_centralizer_sup s hz
-    (Subgroup.centralizer_le (factor_L₂ s).le hzY)⟩
+    (Subgroup.centralizer_le (L15421.factor_L₂ s).le hzY)⟩
 
 theorem exists_mem_L₁ (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
     (h19 : Stmt15419 G T) :
@@ -210,13 +193,13 @@ theorem exists_mem_L₁ (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt154
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨z, hzZ, hzCV⟩, hz1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (h19 s).2.2.2.2.2
   have hz1 : z ≠ 1 := fun h => hz1' (Subtype.ext h)
-  have hf := factor_L₁ s
+  have hf := L15421.factor_L₁ s
   have hV₁O : s.V₁ ≤ pCoreOf 2 s.L₁ :=
     hf.commutator_le_pCoreOf hyp h12 s.inM₁ s.famX s.le_X
   have hV₁L : s.V₁ ≤ s.L₁ := hV₁O.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 s.L₁)
   have hLI : s.L₁ ≤ s.I := le_sup_left.trans le_sup_left
   have hV₁T : s.V₁ ≤ T := (hV₁O.trans (sixTwoFactor_pCoreOf_le_baum h12 s.inM₁ s.famX s.le_X
-    hf)).trans ((baum_le_T₀ s).trans (T₀_le s))
+    hf)).trans ((Setting15419.baum_le_T₀ s).trans (Setting15419.T₀_le s))
   have hV₁V : s.V₁ ≤ VZ T s.M₁ := hf.commutator_le_vZ s.le_X
   have hVe := (vZ_le_pCoreOf hyp s.inM₁).2
   have hCN : centerOf s.I ≤ Subgroup.normalizer (s.V₁ : Set G) := fun c hc =>
@@ -238,7 +221,7 @@ theorem exists_mem_L₁ (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt154
       (Subgroup.centralizer_le_normalizer _)
   have hcO : c ∈ pCoreOf 2 s.I :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (Subgroup.zpowers_le.mpr hc.1) hcN
-      (isPGroup_zpowers_of_sq hc2) (Subgroup.mem_zpowers c)
+      (GroupTheory.isPGroup_zpowers_of_sq_eq_one hc2) (Subgroup.mem_zpowers c)
   exact ⟨c * v, hzZ, hz1, v, hV₁L hv, by rw [mul_inv_cancel_right]; exact hcO⟩
 
 end L15422

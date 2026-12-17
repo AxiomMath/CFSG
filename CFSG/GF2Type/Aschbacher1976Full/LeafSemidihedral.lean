@@ -10,10 +10,6 @@ namespace CFSG.GF2Type.Aschbacher1976Full.LeafSemidihedral
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_Hz_iff {z g : G} : g ∈ Hz z ↔ g * z = z * g :=
-  Subgroup.mem_centralizer_singleton_iff
-
 theorem exists_sylow_of_equiv {z : G} (hz : orderOf z = 2) {n : ℕ} (hn : 4 ≤ n)
     (e : ↥(Hz z) ≃* CFSG.Open.SemidihedralGroup n) :
     ∃ S : Sylow 2 G, (S : Subgroup G) = Hz z := by
@@ -24,7 +20,7 @@ theorem exists_sylow_of_equiv {z : G} (hz : orderOf z = 2) {n : ℕ} (hn : 4 ≤
     rintro rfl
     rw [orderOf_one] at hz
     exact absurd hz (by norm_num)
-  have hzH : z ∈ Hz z := mem_Hz_iff.mpr rfl
+  have hzH : z ∈ Hz z := Shape.mem_Hz.mpr rfl
   have hcenter : Nat.card (Subgroup.center ↥(Hz z)) = 2 :=
     (Nat.card_congr (Subgroup.centerCongr e).toEquiv).trans
       (CFSG.Semidihedral.center_card n hn)
@@ -35,7 +31,7 @@ theorem exists_sylow_of_equiv {z : G} (hz : orderOf z = 2) {n : ℕ} (hn : 4 ≤
   have hzH_mem : zH ∈ Subgroup.center ↥(Hz z) := by
     refine Subgroup.mem_center_iff.mpr fun g => Subtype.ext ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hzH_val]
-    exact mem_Hz_iff.mp g.2
+    exact Shape.mem_Hz.mp g.2
   have hzeq : Subgroup.zpowers zH = Subgroup.center ↥(Hz z) := by
     apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzH_mem)
     rw [Nat.card_zpowers, hzH_order, hcenter]
@@ -48,7 +44,7 @@ theorem exists_sylow_of_equiv {z : G} (hz : orderOf z = 2) {n : ℕ} (hn : 4 ≤
       have hw : x⁻¹ * h * x ∈ Hz z := (hx (x⁻¹ * h * x)).mpr (by
         rw [show x * (x⁻¹ * h * x) * x⁻¹ = h by group]
         exact hh)
-      have hwz := mem_Hz_iff.mp hw
+      have hwz := Shape.mem_Hz.mp hw
       calc h * (x * z * x⁻¹) = x * ((x⁻¹ * h * x) * z) * x⁻¹ := by group
         _ = x * (z * (x⁻¹ * h * x)) * x⁻¹ := by rw [hwz]
         _ = (x * z * x⁻¹) * h := by group
@@ -79,7 +75,7 @@ theorem exists_sylow_of_equiv {z : G} (hz : orderOf z = 2) {n : ℕ} (hn : 4 ≤
         have := congrArg Subtype.val hkey
         rw [hzH_val, huH_val] at this
         exact this.symm
-      exact mem_Hz_iff.mpr (calc x * z = (x * z * x⁻¹) * x := by group
+      exact Shape.mem_Hz.mpr (calc x * z = (x * z * x⁻¹) * x := by group
         _ = z * x := by rw [h2])
   obtain ⟨S, hS⟩ := CFSG.EvenSmallLie.OmegaEight.Child8.exists_sylow_eq_of_normalizer_le
     (p := 2) hP (fun Q _ hle hle' => le_antisymm hle' hle) hN

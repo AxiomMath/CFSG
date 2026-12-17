@@ -20,24 +20,19 @@ variable {F : Type} [Field F] {n : ℕ}
   map_add' a b := form_add_left a b u
   map_smul' c a := by simp [form_smul_left]
 
-theorem exists_inv_planeGroup (h2 : (2 : F) ≠ 0) {P : Submodule F (Fin n ⊕ Fin n → F)}
-    (hP : IsHyperbolicPlane P) :
-    ∃ i, IsLongRootSp2 (planeGroup P) i ∧ minusSpace i = P :=
-  exists_isLongRootSp2_of_isHyperbolicPlane h2 hP
-
 theorem planeGroup_injective (h2 : (2 : F) ≠ 0) {P₁ P₂ : Submodule F (Fin n ⊕ Fin n → F)}
     (h₁ : IsHyperbolicPlane P₁) (h₂ : IsHyperbolicPlane P₂)
     (h : planeGroup P₁ = planeGroup P₂) : P₁ = P₂ := by
-  obtain ⟨i₁, hi₁, hm₁⟩ := exists_inv_planeGroup h2 h₁
-  obtain ⟨i₂, hi₂, hm₂⟩ := exists_inv_planeGroup h2 h₂
+  obtain ⟨i₁, hi₁, hm₁⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 h₁
+  obtain ⟨i₂, hi₂, hm₂⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 h₂
   rw [h] at hi₁
   rw [← hm₁, ← hm₂, hi₁.involution_unique h2 hi₂]
 
 theorem commutes_planeGroup_iff (h2 : (2 : F) ≠ 0) {P₁ P₂ : Submodule F (Fin n ⊕ Fin n → F)}
     (h₁ : IsHyperbolicPlane P₁) (h₂ : IsHyperbolicPlane P₂) (hne : P₁ ≠ P₂) :
     Commutes (planeGroup P₁) (planeGroup P₂) ↔ ∀ u ∈ P₁, ∀ v ∈ P₂, form u v = 0 := by
-  obtain ⟨i₁, hi₁, hm₁⟩ := exists_inv_planeGroup h2 h₁
-  obtain ⟨i₂, hi₂, hm₂⟩ := exists_inv_planeGroup h2 h₂
+  obtain ⟨i₁, hi₁, hm₁⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 h₁
+  obtain ⟨i₂, hi₂, hm₂⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 h₂
   have hne' : i₁ ≠ i₂ := by
     rintro rfl
     exact hne (hm₁.symm.trans hm₂)
@@ -62,7 +57,7 @@ theorem form_eq_zero_of_span_pair {u w x y : Fin n ⊕ Fin n → F} (h₁ : form
   intro a ha b hb
   obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp ha
   obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.mp hb
-  simp only [form_add_left, form_add_right, form_smul_left, form_smul_right, h₁, h₂, h₃, h₄]
+  simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, h₁, h₂, h₃, h₄]
   ring
 
 theorem exists_separating_psp (h2 : (2 : F) ≠ 0) (hn : 3 ≤ n)

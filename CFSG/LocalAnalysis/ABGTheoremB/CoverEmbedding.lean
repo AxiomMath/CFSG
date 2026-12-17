@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public noncomputable section
 
@@ -43,43 +46,11 @@ theorem normal_comap_iff_range_le_normalizer (hι : Function.Injective ι) {Z : 
     (Z.comap ι).Normal ↔ ι.range ≤ Subgroup.normalizer (Z : Set B) := by
   rw [normal_iff_range_le_normalizer_map hι, Subgroup.map_comap_eq_self hZ]
 
-theorem map_centralizer_eq_range_inf (hι : Function.Injective ι) (X : Subgroup A) :
-    (Subgroup.centralizer (X : Set A)).map ι =
-      ι.range ⊓ Subgroup.centralizer ((X.map ι : Subgroup B) : Set B) := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at ha
-    refine Subgroup.mem_inf.mpr ⟨⟨a, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, ha x hx]
-  · intro hb
-    obtain ⟨⟨a, rfl⟩, hb⟩ := Subgroup.mem_inf.mp hb
-    refine ⟨a, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hb
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro x hx
-    apply hι
-    rw [map_mul, map_mul]
-    exact hb _ ⟨x, hx, rfl⟩
-
 theorem map_centralizer_comap_eq_range_inf (hι : Function.Injective ι) {Z : Subgroup B}
     (hZ : Z ≤ ι.range) :
     (Subgroup.centralizer ((Z.comap ι : Subgroup A) : Set A)).map ι =
       ι.range ⊓ Subgroup.centralizer (Z : Set B) := by
   rw [map_centralizer_eq_range_inf hι, Subgroup.map_comap_eq_self hZ]
-
-private theorem oddCore_map_mulEquiv_aux {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.oddCore_normal X).map _ e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]; exact odd_card_oddCore X⟩
-  · have hle : (CFSG.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.oddCore X :=
-      le_sSup ⟨(CFSG.oddCore_normal Y).map _ e.symm.surjective,
-        by rw [Subgroup.card_map_of_injective e.symm.injective]; exact odd_card_oddCore Y⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
 
 private theorem isSolvable_map_of_injective {X Y : Type*} [Group X] [Group Y] {f : X →* Y}
     (hf : Function.Injective f) (K : Subgroup X) [Group.IsSolvable K] :
@@ -117,14 +88,8 @@ theorem map_solvableRadical_of_injective (hι : Function.Injective ι) :
     exact (MonoidHom.ofInjective_apply hι).symm
   rw [← solvableRadical_map_mulEquiv_aux (MonoidHom.ofInjective hι), Subgroup.map_map, ← hcomp]
 
-private theorem hasNormalSL2_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {q : ℕ} (h : HasNormalSL2 X q) : HasNormalSL2 Y q := by
-  obtain ⟨L, F, hF, hFin, hL, hq, ⟨φ⟩⟩ := h
-  exact ⟨L.map e.toMonoidHom, F, hF, hFin, hL.map _ e.surjective, hq,
-    ⟨(L.equivMapOfInjective e.toMonoidHom e.injective).symm.trans φ⟩⟩
-
 theorem hasNormalSL2_congr (e : A ≃* B) (q : ℕ) : HasNormalSL2 A q ↔ HasNormalSL2 B q :=
-  ⟨hasNormalSL2_of_mulEquiv e, hasNormalSL2_of_mulEquiv e.symm⟩
+  ⟨Wreathed.OriginalAllPrime.LocalQD.hasNormalSL2_of_mulEquiv e, Wreathed.OriginalAllPrime.LocalQD.hasNormalSL2_of_mulEquiv e.symm⟩
 
 theorem hasNormalSL2_iff_range (hι : Function.Injective ι) (q : ℕ) :
     HasNormalSL2 A q ↔ HasNormalSL2 ι.range q :=
@@ -144,22 +109,6 @@ section Quotient
 
 variable {K : Type*} [Group K]
 
-private theorem card_comap_mk'_aux (M : Subgroup K) [M.Normal] (V : Subgroup (K ⧸ M)) :
-    Nat.card (V.comap (QuotientGroup.mk' M)) = Nat.card M * Nat.card V := by
-  have hMV : M ≤ V.comap (QuotientGroup.mk' M) := by
-    intro x hx
-    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr hx]
-    exact one_mem _
-  have h1 := Subgroup.relIndex_mul_card M (V.comap (QuotientGroup.mk' M))
-  rw [inf_eq_left.mpr hMV] at h1
-  have h2 : M.relIndex (V.comap (QuotientGroup.mk' M)) = Nat.card V := by
-    have h := Subgroup.relIndex_comap (⊥ : Subgroup (K ⧸ M)) (QuotientGroup.mk' M)
-      (V.comap (QuotientGroup.mk' M))
-    rw [MonoidHom.comap_bot, QuotientGroup.ker_mk', Subgroup.map_comap_eq_self_of_surjective
-      (QuotientGroup.mk'_surjective M), Subgroup.relIndex_bot_left] at h
-    exact h
-  rw [← h1, h2, mul_comm]
-
 theorem normal_map_mk'_iff (M : Subgroup K) [M.Normal] {Y : Subgroup K} (hMY : M ≤ Y) :
     (Y.map (QuotientGroup.mk' M)).Normal ↔ Y.Normal := by
   constructor
@@ -168,20 +117,6 @@ theorem normal_map_mk'_iff (M : Subgroup K) [M.Normal] {Y : Subgroup K} (hMY : M
     rwa [Subgroup.comap_map_eq_self (by rwa [QuotientGroup.ker_mk'])] at h'
   · intro h
     exact h.map _ (QuotientGroup.mk'_surjective M)
-
-theorem oddCore_quotient_oddCore [Finite K] : CFSG.oddCore (K ⧸ CFSG.oddCore K) = ⊥ := by
-  set P := (CFSG.oddCore (K ⧸ CFSG.oddCore K)).comap (QuotientGroup.mk' (CFSG.oddCore K))
-    with hP
-  have hPn : P.Normal := (CFSG.oddCore_normal _).comap _
-  have hPodd : Odd (Nat.card P) := by
-    rw [hP, card_comap_mk'_aux]
-    exact (odd_card_oddCore K).mul (odd_card_oddCore _)
-  have hPO : P ≤ CFSG.oddCore K := le_sSup ⟨hPn, hPodd⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff]
-  exact hPO hx
 
 theorem solvableRadical_quotient_oddCore [Finite K] :
     CFSG.solvableRadical (K ⧸ CFSG.oddCore K) =
@@ -196,7 +131,7 @@ theorem solvableRadical_quotient_oddCore [Finite K] :
       exact one_mem _
     have : Group.IsSolvable (CFSG.solvableRadical (K ⧸ CFSG.oddCore K)) :=
       CFSG.ABGLocalTools.solvableRadical_isSolvable
-    have : Group.IsSolvable (CFSG.oddCore K) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCore K)
+    have : Group.IsSolvable (CFSG.oddCore K) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K)
     let g : P →* CFSG.solvableRadical (K ⧸ CFSG.oddCore K) :=
       MonoidHom.codRestrict ((QuotientGroup.mk' (CFSG.oddCore K)).comp P.subtype) _
         (fun x => x.2)
@@ -223,7 +158,7 @@ theorem solvableRadical_quotient_oddCore [Finite K] :
 theorem oddCore_range_eq_bot_of_injective [Finite K] {B : Type*} [Group B]
     {ι : K ⧸ CFSG.oddCore K →* B} (hι : Function.Injective ι) : CFSG.oddCore ι.range = ⊥ := by
   have h := map_oddCore_of_injective hι
-  rw [oddCore_quotient_oddCore, Subgroup.map_bot, eq_comm,
+  rw [SeitzReduction.F4Pilot.oddCore_quotient_eq_bot, Subgroup.map_bot, eq_comm,
     Subgroup.map_eq_bot_iff_of_injective _ ι.range.subtype_injective] at h
   exact h
 

@@ -17,18 +17,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZH
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_16
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLayerCentralizesSolvableNormalized
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -396,20 +397,6 @@ private theorem tcPSL_mul_comm_of_ne {X : Type} [Group X] [Finite X] {Q K₁ K�
   calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
     _ = b * a := by rw [hmem, one_mul]
 
-private theorem tcPSL_subsingleton_of_comm {G : Type*} [Group G] (hG : commutator G = ⊤)
-    (hcomm : ∀ x y : G, x * y = y * x) : Subsingleton G := by
-  have hbot : commutator G ≤ ⊥ := by
-    rw [_root_.commutator_def]
-    refine Subgroup.commutator_le.mpr fun x _ y _ => ?_
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm x y
-  rw [hG] at hbot
-  refine ⟨fun x y => ?_⟩
-  have hx : x ∈ (⊥ : Subgroup G) := hbot (Subgroup.mem_top x)
-  have hy : y ∈ (⊥ : Subgroup G) := hbot (Subgroup.mem_top y)
-  rw [Subgroup.mem_bot] at hx hy
-  rw [hx, hy]
-
 theorem isComponentOf_map_of_normal {U X : Type} [Group U] [Group X] (ψ : U →* X)
     (hψ : ψ.ker ≤ Subgroup.center U) {C H : Subgroup U} (hHC : H ≤ C)
     (hnorm : (H.subgroupOf C).Normal) (hq : IsQuasisimple ↥H) :
@@ -443,7 +430,7 @@ theorem eq_of_isComponentOf_of_le {X : Type} [Group X] [Finite X] {Q K₁ K₂ J
     intro x y
     apply Subtype.ext
     exact tcPSL_mul_comm_of_ne h₁ h₂ hne (hJ₁ x.2) (hJ₂ y.2)
-  have hsub : Subsingleton ↥J := tcPSL_subsingleton_of_comm hJ.1.commutator_eq_top hcomm
+  have hsub : Subsingleton ↥J := subsingleton_of_perfect_comm hJ.1.commutator_eq_top hcomm
   have hquot : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hJ.2.1.toNontrivial
   have hnt : Nontrivial ↥J := (QuotientGroup.mk'_surjective (Subgroup.center ↥J)).nontrivial
   obtain ⟨a, b, hab⟩ := hnt
@@ -574,24 +561,6 @@ section Zpowers
 open CFSG.Assembly
 open scoped commutatorElement
 
-private theorem tcPSL_conj_central {U : Type} [Group U] {z : U} (hz : z ∈ Subgroup.center U)
-    (w : U) : z * w * z⁻¹ = w := by
-  rw [← Subgroup.mem_center_iff.mp hz w, mul_inv_cancel_right]
-
-private theorem tcPSL_comm_central_left {U : Type} [Group U] {z : U} (hz : z ∈ Subgroup.center U)
-    (a b : U) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  calc ⁅z * a, b⁆ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [tcPSL_conj_central hz]
-    _ = ⁅a, b⁆ := by rw [commutatorElement_def]
-
-private theorem tcPSL_comm_central_right {U : Type} [Group U] {z : U} (hz : z ∈ Subgroup.center U)
-    (a b : U) : ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  calc ⁅a, z * b⁆ = a * (z * (b * a⁻¹ * b⁻¹) * z⁻¹) := by
-        rw [commutatorElement_def]; group
-    _ = a * (b * a⁻¹ * b⁻¹) := by rw [tcPSL_conj_central hz]
-    _ = ⁅a, b⁆ := by rw [commutatorElement_def]; group
-
 theorem exists_pow_eq_of_mem_zpowers {G : Type} [Group G] {p : ℕ} (hp : p.Prime) {x g : G}
     (hx1 : x ≠ 1) (hxp : x ^ p = 1) (hg1 : g ≠ 1) (hg : g ∈ Subgroup.zpowers x) :
     ∃ j : ℕ, x = g ^ j := by
@@ -636,7 +605,7 @@ theorem le_of_map_le_of_perfect {U Y : Type} [Group U] [Group Y] (ψ : U →* Y)
     intro h₁ hh₁ h₂ hh₂
     obtain ⟨v₁, hv₁, z₁, hz₁, rfl⟩ := key h₁ hh₁
     obtain ⟨v₂, hv₂, z₂, hz₂, rfl⟩ := key h₂ hh₂
-    rw [tcPSL_comm_central_left hz₁, tcPSL_comm_central_right hz₂, commutatorElement_def]
+    rw [commutatorElement_center_mul_left hz₁, commutatorElement_central_mul_right hz₂, commutatorElement_def]
     exact J'.mul_mem (J'.mul_mem (J'.mul_mem hv₁ hv₂) (J'.inv_mem hv₁)) (J'.inv_mem hv₂)
   have htop : (⊤ : Subgroup ↥H).map H.subtype = H := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]

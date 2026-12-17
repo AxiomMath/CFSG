@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClQuad
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClGlobal
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -68,7 +69,7 @@ theorem exists_pointRad_of_singular (hnd : F.Nondegenerate) (halt : F.IsAlt)
   rw [hs, hf] at h3
   have hc0 : c = 0 := by
     linear_combination (-1 : K) * h2 + (-1 : K) * h3 -
-      (F f (s - f)) * (two_eq_zero_K (K := K))
+      (F f (s - f)) * (Smith81.seg_two (K := K))
   refine ⟨d, ⟨hdH, hdP'⟩, ?_⟩
   rw [hc0, zero_smul, add_zero] at hdc
   have : d f = f + (s - f) := by

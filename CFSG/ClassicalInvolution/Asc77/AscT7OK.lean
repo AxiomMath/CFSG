@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7OJ
 public import CFSG.ClassicalInvolution.Asc77.AscT7OD
 public import CFSG.ClassicalInvolution.Asc77.AscT7OI
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,7 +34,7 @@ theorem alphaOf_klein_of_twist (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       e ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩} : Set X)) = ⊥ := by
   classical
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set zE : ↥(elementaryGroup Q) := ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩ with hzE
   have hLaE : ∀ b : SL(2, F), fr.La b ∈ elementaryGroup Q := fun b => fr.La_mem_elementaryGroup b
   have hLinv : (fr.La (-1))⁻¹ = fr.La (-1) := inv_eq_of_mul_eq_one_right fr.La_neg_one_mul_self

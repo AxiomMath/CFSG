@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelSLAxis
 import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Dim4
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -219,7 +220,7 @@ theorem SLSetting.exists_config_of_not_isStar {ρ : SL(2 + 2, K) →* (V ≃ₗ[
   have hy3 : movedSpace (ρ (tvSL _ _ h03)) ≤
       LinearMap.BilinForm.orthogonal (polarBilin Qf) (movedSpace (ρ (tvSL _ _ h13))) :=
     fun x hx => mem_orthogonal_iff_polar.mpr fun y hy =>
-      polar_eq_zero_of_totallySingular hWα (m13 hy) (m03 hx)
+      polar_eq_zero_of_totally_singular hWα (m13 hy) (m03 hx)
   have hP5 := (hs.not_commute_of_dot h01 h13 h03 (by simp [dotProduct_single]) (hne 0)
     (hne 3)).2.2
   have hno : ¬ movedSpace (ρ (tvSL _ _ h02)) ≤

@@ -176,7 +176,7 @@ theorem isIrreducible_matrixBaseChange_of_cert [NeZero n] (M : G →* Matrix (Fi
       map_smul' := fun t x => by rw [dotProduct_smul, RingHom.id_apply, smul_eq_mul] } with hwK
   have hwK0 : wK ∘ₗ Matrix.toLin' (A.map φ) = 0 := by
     refine LinearMap.ext fun x => ?_
-    rw [LinearMap.comp_apply, Matrix.toLin'_apply, LinearMap.zero_apply]
+    rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.zero_apply]
     change (φ ∘ w) ⬝ᵥ (A.map φ *ᵥ x) = 0
     rw [Matrix.dotProduct_mulVec]
     have h1 : (φ ∘ w) ᵥ* A.map φ = 0 := by
@@ -201,10 +201,10 @@ theorem isIrreducible_matrixBaseChange_of_cert [NeZero n] (M : G →* Matrix (Fi
       _ = 0 := by rw [hTx, Matrix.mulVec_zero]
   have hAU : ∀ U : Subrepresentation ρ, ∀ u ∈ U, Matrix.toLin' (A.map φ) u ∈ U := by
     intro U u hu
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact list_sum_map_mulVec_mem φ M l U hu
   refine isIrreducible_of_norton ρ _ hAU (fun x hx hx0 U hxU => ?_) wK hwK0 hsep
-  rw [Matrix.toLin'_apply] at hx
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx
   obtain ⟨t, rfl⟩ := hkerK x hx
   have ht : t ≠ 0 := fun h => hx0 (by rw [h, zero_smul])
   apply hspinv U

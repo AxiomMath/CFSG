@@ -4,6 +4,10 @@ public import Certificates.Kernel.SmithEK.ChecksNT
 public import Certificates.Kernel.SmithEK.GlueN
 public import Certificates.Kernel.SmithEK.GlueOU
 public import CFSG.Certificates.Kernel.SmithEK.NTSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -28,15 +32,11 @@ theorem collI_get {v : Nat} (hv : v < 675) : collI[v]! = ivUnpack (at' 105 pt.FP
   rw [collI_eq_FL, getElem!_pos _ v (by rw [List.size_toArray, List.length_map]; exact hl),
     List.getElem_toArray, List.getElem_map, ivFL_facts.2 v, List.getD_eq_getElem _ _ hl]
 
-theorem ivUnpack_get {p k : Nat} (hk : k < 21) : (ivUnpack p)[k]! = at' 5 p k := by
-  unfold ivUnpack
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hk]
-
 theorem collI_facts : collI.size = 675 ∧
     ∀ v < 675, collI[v]!.size = 21 ∧ ∀ k < 21, (collI[v]!)[k]! < 21 := by
   refine ⟨by rw [collI_eq_FL, List.size_toArray, List.length_map, ivFL_facts.1],
     fun v hv => ⟨by rw [collI_get hv, ivUnpack, Array.size_ofFn], fun k hk => ?_⟩⟩
-  rw [collI_get hv, ivUnpack_get hk]
+  rw [collI_get hv, xUnpack_get hk]
   exact ivLt_sound c21275lt_0 hv hk
 
 theorem swr_get {g : Nat} (hg : g < 34) :
@@ -58,7 +58,7 @@ theorem srSig_get {g : Nat} (hg : g < 34) {k : Nat} (hk : k < 21) :
     rw [eqLN_true c21275swr_0, List.length_map, ← c21262sw, List.length_map, Array.length_toList,
       sw_lt.1]
   have hs := sgK_sound c21275sr_0 g (by rw [hsw]; exact hg)
-  have hsk : (pt.SR.getD g []).getD k 0 < 21 := hs.2.1 _ (getD_mem (by rw [hs.1]; exact hk))
+  have hsk : (pt.SR.getD g []).getD k 0 < 21 := hs.2.1 _ (CFSG.getD_mem (by rw [hs.1]; exact hk))
   have e1 := hs.2.2 k hk
   obtain ⟨h1, h2⟩ := sw_lt.2 _ (sw_mem hg)
   have e2 : (stabWords[g]!.2 + 1024 * stabWords[g]!.1) % 1024 = stabWords[g]!.2 := by omega
@@ -67,16 +67,11 @@ theorem srSig_get {g : Nat} (hg : g < 34) {k : Nat} (hk : k < 21) :
   have hb := ap_tvTabs_TP h1 (hlt k hk)
   have ha := ap_tvTabs_TP h2 hb.2
   unfold stabSig
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hk]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   change uaPos uaPts[0]! (stabAp tvTabs (stabWords[g]!.2, stabWords[g]!.1) (uaPts[0]!)[k]!) = _
   unfold stabAp
   rw [hb.1, ha.1, ← e1, ← CFSG.LargeExtraspecial.SMod20.wPt_val (by omega) hsk,
     CFSG.LargeExtraspecial.SMod20.uaPos_wPt (by omega) hsk]
-
-theorem ntMap_get! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {g : Nat}
-    (hg : g < a.size) : (a.map f)[g]! = f a[g]! := by
-  rw [getElem!_pos (a.map f) g (by rw [Array.size_map]; exact hg), Array.getElem_map,
-    getElem!_pos a g hg]
 
 theorem reachI : CFSG.SmithL6.K.Reach 675 34 (ivRootK pt.RT pt.FP)
     (fun g u v => collComp (collComp (stabWords.map (stabSig tvTabs uaPts[0]!))[g]! collI[u]!)
@@ -88,12 +83,12 @@ theorem reachI : CFSG.SmithL6.K.Reach 675 34 (ivRootK pt.RT pt.FP)
     rw [eqLN_true c21275swr_0, List.length_map, ← c21262sw, List.length_map, Array.length_toList,
       sw_lt.1]
   have hsr := sgK_sound c21275sr_0 g (by rw [hsw]; exact hg)
-  rw [beq_iff_eq, ntMap_get! _ _ hs, ntMap_get! _ _ hs]
-  refine array_ext_getElem! (collComp_size _ _) ?_ fun k hk => ?_
+  rw [beq_iff_eq, CFSG.arr_map_get! _ _ hs, CFSG.arr_map_get! _ _ hs]
+  refine CFSG.arr_ext (collComp_size _ _) ?_ fun k hk => ?_
   · rw [collI_get hv, ivUnpack, Array.size_ofFn]
-  have hr : (pt.SR.getD g []).getD k 0 < 21 := hsr.2.1 _ (getD_mem (by rw [hsr.1]; exact hk))
+  have hr : (pt.SR.getD g []).getD k 0 < 21 := hsr.2.1 _ (CFSG.getD_mem (by rw [hsr.1]; exact hk))
   have hu' := ivLt_sound c21275lt_0 hu hr
-  rw [collComp_get hk, srSig_get hg hk, collComp_get hr, collI_get hu, ivUnpack_get hr,
-    stabSig_get hg hu', collI_get hv, ivUnpack_get hk, ivEdgeK_sound he hk]
+  rw [collComp_get hk, srSig_get hg hk, collComp_get hr, collI_get hu, xUnpack_get hr,
+    stabSig_get hg hu', collI_get hv, xUnpack_get hk, ivEdgeK_sound he hk]
 
 end CertificateChecks.KernelSmithEK

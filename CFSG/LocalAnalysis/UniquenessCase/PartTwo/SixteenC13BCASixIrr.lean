@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918V2F
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,35 +15,6 @@ open scoped Pointwise
 section Helpers
 
 variable {W : Type} [CommGroup W]
-
-private lemma s16c13bcA_smul_eq_map (x : MulAut W) (I : Subgroup W) :
-    x • I = I.map x.toMonoidHom := by
-  have hf : MulDistribMulAction.toMonoidEnd _ _ x = x.toMonoidHom := by
-    ext y
-    rfl
-  rw [Subgroup.pointwise_smul_def, hf]
-
-private lemma s16c13bcA_map_one (I : Subgroup W) :
-    I.map (1 : MulAut W).toMonoidHom = I := by
-  have h : (1 : MulAut W).toMonoidHom = MonoidHom.id W := MonoidHom.ext fun _ => rfl
-  rw [h, Subgroup.map_id]
-
-private lemma s16c13bcA_map_mul_map (a b : MulAut W) (I : Subgroup W) :
-    (I.map a.toMonoidHom).map b.toMonoidHom = I.map (b * a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private lemma s16c13bcA_map_inv_map (σ : MulAut W) (I : Subgroup W) :
-    (I.map σ⁻¹.toMonoidHom).map σ.toMonoidHom = I := by
-  rw [s16c13bcA_map_mul_map, mul_inv_cancel, s16c13bcA_map_one]
-
-private lemma s16c13bcA_map_zsq (z : MulAut W) (I : Subgroup W) :
-    (I.map z.toMonoidHom).map z.toMonoidHom = I.map (z ^ 2).toMonoidHom := by
-  rw [s16c13bcA_map_mul_map, pow_two]
-
-private lemma s16c13bcA_map_zcube (z : MulAut W) (I : Subgroup W) :
-    (I.map (z ^ 2).toMonoidHom).map z.toMonoidHom = I.map (z ^ 3).toMonoidHom := by
-  rw [s16c13bcA_map_mul_map, show z * z ^ 2 = z ^ 3 from (pow_succ' z 2).symm]
 
 private lemma s16c13bcA_isIrr_map {L : Subgroup (MulAut W)} {σ : MulAut W}
     (hσ : σ ∈ Subgroup.normalizer (L : Set (MulAut W))) {J : Subgroup W}
@@ -83,9 +55,9 @@ private lemma s16c13bcA_isIrr_map {L : Subgroup (MulAut W)} {σ : MulAut W}
       simp [MulAut.mul_apply]
     rcases hirr _ hinv' bot_le hle with h1 | h1
     · left
-      rw [← s16c13bcA_map_inv_map σ J', h1, Subgroup.map_bot]
+      rw [← map_inv_map σ J', h1, Subgroup.map_bot]
     · right
-      rw [← s16c13bcA_map_inv_map σ J', h1]
+      rw [← map_inv_map σ J', h1]
 
 private lemma s16c13bcA_closure {L : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W} {x : MulAut W}
     (hxL : x ∈ Subgroup.normalizer (L : Set (MulAut W)))
@@ -98,7 +70,7 @@ private lemma s16c13bcA_fix_of_fixes {L : Subgroup (MulAut W)} {J : Subgroup W}
     (hJ : XMod.IsIrr ↥L J) (hE : Z391.EndUnitsTrivial L J)
     {c : MulAut W} (hc : ∀ l ∈ L, c * l = l * c) (hcJ : J.map c.toMonoidHom = J) :
     ∀ x ∈ J, c x = x := by
-  have hcJ' : c • J = J := by rw [s16c13bcA_smul_eq_map]; exact hcJ
+  have hcJ' : c • J = J := by rw [s1611e3_smul_eq_map]; exact hcJ
   have hpt := Z391.v2f_smul_eq_self (Λ := L) (c := c) hc (P := J) (R := J)
     hE hJ.1 (XMod.Iso.refl J) hcJ'
   intro x hx
@@ -127,7 +99,7 @@ theorem s16c13bcA_members {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
       (Subgroup.mem_centralizer_iff.2 fun l hl => (hzL l hl).symm)
   have hz2N : z ^ 2 ∈ Subgroup.normalizer (L : Set (MulAut W)) := pow_mem hzN 2
   have hz2W : (J₀ ⊔ J₁).map (z ^ 2).toMonoidHom = J₀ ⊔ J₁ := by
-    rw [← s16c13bcA_map_zsq, hzW, hzW]
+    rw [← s16c13bc_map_zsq, hzW, hzW]
   have hP0irr : XMod.IsIrr ↥L (J₀.map z.toMonoidHom) ∧
       J₀.map z.toMonoidHom ≤ J₀ ⊔ J₁ := s16c13bcA_closure hzN hzW hJ₀ le_sup_left
   have hP1irr : XMod.IsIrr ↥L (J₀.map (z ^ 2).toMonoidHom) ∧
@@ -143,26 +115,26 @@ theorem s16c13bcA_members {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
         intro h
         have h2 : J₁.map (z ^ 2).toMonoidHom = J₀ := by
           have h1 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h
-          rw [s16c13bcA_map_zsq, hz0] at h1
+          rw [s16c13bc_map_zsq, hz0] at h1
           exact h1
         have h1 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h2
-        rw [s16c13bcA_map_zcube, hz3, s16c13bcA_map_one, hz0] at h1
+        rw [s16c13bc_map_zcube, hz3, Quasithin.n5_map_one, hz0] at h1
         exact hJ01 h1.symm
       have hR'ne0 : J₁.map (z ^ 2).toMonoidHom ≠ J₀ := by
         intro h
         have h1 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h
-        rw [s16c13bcA_map_zcube, hz3, s16c13bcA_map_one, hz0] at h1
+        rw [s16c13bc_map_zcube, hz3, Quasithin.n5_map_one, hz0] at h1
         exact hJ01 h1.symm
       have hR'ne1 : J₁.map (z ^ 2).toMonoidHom ≠ J₁ := by
         intro h
         have h1 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h
-        rw [s16c13bcA_map_zcube, hz3, s16c13bcA_map_one] at h1
+        rw [s16c13bc_map_zcube, hz3, Quasithin.n5_map_one] at h1
         exact hz1ne h1.symm
       have heq := Z391.v2f_eq_of_le_sup (A := ↥L) (P := J₀) (P' := J₁)
         (R := J₁.map z.toMonoidHom) (R' := J₁.map (z ^ 2).toMonoidHom)
         hJ₀ hJ₁ hE₀ hR.1 hR'.1 hR.2 hR'.2 hRne0 hz1ne hR'ne0 hR'ne1
       have h1 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) heq
-      rw [s16c13bcA_map_zsq, s16c13bcA_map_zcube, hz3, s16c13bcA_map_one] at h1
+      rw [s16c13bc_map_zsq, s16c13bc_map_zcube, hz3, Quasithin.n5_map_one] at h1
       exact hR'ne1 h1
     have hfix1 := s16c13bcA_fix_of_fixes hJ₁ hE₁ hzL hz1
     obtain ⟨u, hu, hzu⟩ := hzne
@@ -172,12 +144,12 @@ theorem s16c13bcA_members {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     have hP1ne : J₀.map (z ^ 2).toMonoidHom ≠ J₀ := by
       intro h
       have h3 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h
-      rw [s16c13bcA_map_zcube, hz3, s16c13bcA_map_one] at h3
+      rw [s16c13bc_map_zcube, hz3, Quasithin.n5_map_one] at h3
       exact hz0 h3.symm
     have hP0P1 : J₀.map z.toMonoidHom ≠ J₀.map (z ^ 2).toMonoidHom := by
       intro h
       have h1 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h
-      rw [s16c13bcA_map_zsq, s16c13bcA_map_zcube, hz3, s16c13bcA_map_one] at h1
+      rw [s16c13bc_map_zsq, s16c13bc_map_zcube, hz3, Quasithin.n5_map_one] at h1
       exact hP1ne h1
     have hJ1mem : J₁ = J₀.map z.toMonoidHom ∨ J₁ = J₀.map (z ^ 2).toMonoidHom := by
       by_cases h0 : J₁ = J₀.map z.toMonoidHom
@@ -229,13 +201,13 @@ theorem s16c13bcA_stable_member {W : Type} [CommGroup W] {L : Subgroup (MulAut W
   have hzpowW : ∀ k : ℕ, (J₀ ⊔ J₁).map (z ^ k).toMonoidHom = J₀ ⊔ J₁ := by
     intro k
     induction k with
-    | zero => rw [pow_zero, s16c13bcA_map_one]
+    | zero => rw [pow_zero, Quasithin.n5_map_one]
     | succ k ih =>
-      rw [pow_succ', ← s16c13bcA_map_mul_map, ih, hzW]
+      rw [pow_succ', ← s1611e3_map_mul_map, ih, hzW]
   let Y : Fin 3 → Subgroup W := fun i => J₀.map (z ^ (i : ℕ)).toMonoidHom
   have hY0 : Y 0 = J₀ := by
     show J₀.map (z ^ 0).toMonoidHom = J₀
-    rw [pow_zero, s16c13bcA_map_one]
+    rw [pow_zero, Quasithin.n5_map_one]
   have hY1 : Y 1 = J₀.map z.toMonoidHom := by
     show J₀.map (z ^ 1).toMonoidHom = J₀.map z.toMonoidHom
     rw [pow_one]

@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnPlane
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364
 public import CFSG.LieType.SeitzGeneration.HyperIrrGroup
 public import CFSG.LieType.SeitzGeneration.OuterSUField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -97,75 +101,10 @@ theorem relIndex_closure_pair_of_indep [Finite X] {p : ℕ} (hp : p.Prime) {E : 
     exact h
   exact Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2) h'
 
-theorem card_inf_eq_sq_of_decomp [Finite X] {p : ℕ} (hp : p.Prime) {E D : Subgroup X}
-    (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ 3) {φ : X} (hφE : φ ∈ E) (hφD : φ ∉ D)
-    (hdec : ∀ x ∈ E, ∃ j : ℤ, x * (φ ^ j)⁻¹ ∈ D) : Nat.card (E ⊓ D : Subgroup X) = p ^ 2 := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  set B : Subgroup X := E ⊓ D with hB
-  have hφ1 : φ ≠ 1 := fun h => hφD (h ▸ one_mem _)
-  have hord : orderOf φ = p := orderOf_eq_prime (hE.2 _ hφE) hφ1
-  let ψ : B × Subgroup.zpowers φ → E := fun bz =>
-    ⟨(bz.1 : X) * bz.2, E.mul_mem bz.1.2.1 (Subgroup.zpowers_le.2 hφE bz.2.2)⟩
-  have hsurj : Function.Surjective ψ := by
-    rintro ⟨x₀, hx₀⟩
-    obtain ⟨j, hj⟩ := hdec x₀ hx₀
-    refine ⟨(⟨x₀ * (φ ^ j)⁻¹, E.mul_mem hx₀ (E.inv_mem (E.zpow_mem hφE j)), hj⟩,
-      ⟨φ ^ j, Subgroup.zpow_mem_zpowers _ j⟩), ?_⟩
-    apply Subtype.ext
-    show x₀ * (φ ^ j)⁻¹ * φ ^ j = x₀
-    group
-  have h1 := Nat.card_le_card_of_surjective ψ hsurj
-  rw [Nat.card_prod, Nat.card_zpowers, hord, hc] at h1
-  have hBE : B ≤ E := inf_le_left
-  obtain ⟨i, hi3, hBi⟩ := (Nat.dvd_prime_pow hp).1 (hc ▸ Subgroup.card_dvd_of_le hBE)
-  have hBne : Nat.card B ≠ p ^ 3 := by
-    intro h3
-    have hBeq : B = E := Subgroup.eq_of_le_of_card_ge hBE (by rw [hc, h3])
-    exact hφD (hBeq ▸ hφE : φ ∈ B).2
-  rw [hBi] at h1 hBne ⊢
-  have hp1 := hp.one_lt
-  have h12 : p ^ 1 < p ^ 2 := Nat.pow_lt_pow_right hp1 (by norm_num)
-  interval_cases i
-  · rw [pow_zero] at h1
-    nlinarith
-  · rw [pow_one] at h1
-    nlinarith
-  · rfl
-  · exact absurd rfl hBne
-
-theorem seitzHyperGamma_map_congr_le {p : ℕ} (e : MulAut X) (E : Subgroup (MulAut X)) :
-    seitzHyperGamma p (E.map (MulAut.congr e).toMonoidHom) ≤
-      (seitzHyperGamma p E).map e.toMonoidHom := by
-  have hinj : Function.Injective (MulAut.congr e).toMonoidHom := (MulAut.congr e).injective
-  refine iSup₂_le fun F' hF' => ?_
-  obtain ⟨hF'E, hF'p⟩ := hF'
-  set F := F'.comap (MulAut.congr e).toMonoidHom with hF
-  have hFE : F ≤ E := by
-    intro a ha
-    obtain ⟨a', ha', hfa⟩ := hF'E ha
-    rw [← hinj hfa]
-    exact ha'
-  have hmap : F.map (MulAut.congr e).toMonoidHom = F' := by
-    rw [hF, Subgroup.map_comap_eq, inf_of_le_right (hF'E.trans (Subgroup.map_le_range _ E))]
-  have hFp : F.relIndex E = p := by
-    rw [← Subgroup.relIndex_map_map_of_injective F E hinj, hmap]
-    exact hF'p
-  intro y hy
-  refine ⟨e⁻¹ y, ?_, by simp⟩
-  refine (le_iSup₂_of_le F ⟨hFE, hFp⟩ le_rfl : fixedPoints F ≤ seitzHyperGamma p E) ?_
-  rw [mem_fixedPoints]
-  intro a ha
-  have h1 := (mem_fixedPoints.1 hy) ((MulAut.congr e).toMonoidHom a)
-    (hmap ▸ Subgroup.mem_map_of_mem _ ha)
-  have h2 : e (a (e⁻¹ y)) = y := by simpa [MulAut.congr_apply] using h1
-  have h3 := congrArg (e⁻¹ : MulAut X) h2
-  rwa [MulAut.inv_apply_self] at h3
-
 theorem mem_seitzHyperGamma_of_map_congr {p : ℕ} {e : MulAut X} {E : Subgroup (MulAut X)}
     {y : X} (hy : y ∈ seitzHyperGamma p (E.map (MulAut.congr e).toMonoidHom)) :
     e⁻¹ y ∈ seitzHyperGamma p E := by
-  obtain ⟨z, hz, rfl⟩ := seitzHyperGamma_map_congr_le e E hy
+  obtain ⟨z, hz, rfl⟩ := E6Three.seitzHyperGamma_congr_le_map e E hy
   show e⁻¹ (e z) ∈ seitzHyperGamma p E
   rw [MulAut.inv_apply_self]
   exact hz
@@ -231,7 +170,7 @@ theorem exists_map_eq_smul_of_commute [Finite K] (hn : 3 ≤ n) {σ : K ≃+* K}
   have h1 : GeneralLinearGroup.map (σ : K →+* K) z = GeneralLinearGroup.scalar (Fin n) u * z := by
     rw [hu, inv_mul_cancel_right]
   have h2 := congrArg (fun B : GL (Fin n) K => (B : Matrix (Fin n) (Fin n) K)) h1
-  simp only [Units.val_mul, scalarGL_coe_eq_smul] at h2
+  simp only [Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one] at h2
   ext i j
   have h3 := congrFun (congrFun h2 i) j
   simpa [GeneralLinearGroup.map_apply, Matrix.smul_apply] using h3
@@ -306,7 +245,7 @@ theorem card_inf_linearAutGroup {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f
     (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ 3) (hσE : fieldAut n K σ ∈ E) :
     Nat.card (E ⊓ linearAutGroup n K : Subgroup (MulAut (projectiveSL n K))) = p ^ 2 := by
   have : Finite (MulAut (projectiveSL n K)) := MulEquiv.finite_left
-  exact card_inf_eq_sq_of_decomp hp hE hc hσE hσout
+  exact E6Three.card_inf_eq_sq_of_decomp hp hE hc hσE hσout
     (fun x₀ hx₀ => exists_zpow_mul_mem_linearAutGroup hℓ hf hn hK hp hp2 hσ hE hx₀)
 
 theorem range_le_seitzHyperGamma (hS : KFactSeitzRankTwo) {m : ℕ} (hm : 2 ≤ m) {ℓ f p : ℕ}
@@ -540,7 +479,7 @@ theorem seitzHyperGamma_eq_top_of_not_le_linearAut
   let G : GL (Fin (m + 1)) K := GeneralLinearGroup.scalar (Fin (m + 1)) (Units.mk0 μ hμ0) * x
   have hGcoe : (G : Matrix (Fin (m + 1)) (Fin (m + 1)) K) =
       μ • (x : Matrix (Fin (m + 1)) (Fin (m + 1)) K) := by
-    rw [Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hGE : conjAut (m + 1) K G ∈ E' := by
     rw [map_mul, conjAut_scalar, one_mul]
@@ -647,7 +586,7 @@ theorem exists_zpow_mul_mem_primeFormD (h : UnitaryFieldData ℓ f K) (hn : 3 �
     isCyclic_ringEquiv_of_card h.prime (by have := h.one_le; omega) h.card
   have hfinAut : Finite (K ≃+* K) := Finite.of_injective _ DFunLike.coe_injective
   have hτ : primeFormFieldFactor h hC hn hne x₀ ∈ Subgroup.zpowers σ :=
-    OuterSUField.mem_zpowers_of_pow_eq_one hp hσ hτp
+    mem_zpowers_of_pow_eq_one_of_isCyclic hp hσ hτp
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hτ
   refine ⟨j, ?_⟩
   rw [← ker_primeFormFieldFactor h hC hn hne, MonoidHom.mem_ker, map_mul, map_inv, map_zpow,
@@ -676,7 +615,7 @@ theorem glAut_conj_eq_of_semi (σ : K ≃+* K) {z g : GL (Fin n) K} {c : Kˣ}
     (hz : glAut σ z = z * GeneralLinearGroup.scalar (Fin n) c) (hg : glAut σ g = g) :
     glAut σ (z * g * z⁻¹) = z * g * z⁻¹ := by
   have hsg : GeneralLinearGroup.scalar (Fin n) c * g = g * GeneralLinearGroup.scalar (Fin n) c :=
-    (commute_scalarGL c g).eq
+    (scalar_commute_n c g).eq
   rw [map_mul, map_mul, map_inv, hz, hg]
   calc z * GeneralLinearGroup.scalar (Fin n) c * g * (z * GeneralLinearGroup.scalar (Fin n) c)⁻¹
       = z * (GeneralLinearGroup.scalar (Fin n) c * g) * (GeneralLinearGroup.scalar (Fin n) c)⁻¹ *
@@ -800,7 +739,7 @@ theorem range_subfieldPSU_le_seitzHyperGamma (hS : KFactSeitzRankTwo)
     exact hσ1
   set B : Subgroup (MulAut (primeFormP h (idGram K (m + 1)))) :=
     E ⊓ primeFormD h (idGram K (m + 1)) with hBdef
-  have hBc : Nat.card B = p ^ 2 := card_inf_eq_sq_of_decomp hp hE hcard hσE hσD
+  have hBc : Nat.card B = p ^ 2 := E6Three.card_inf_eq_sq_of_decomp hp hE hcard hσE hσD
     (fun x hx => exists_zpow_mul_mem_primeFormD h hn hne hp hσ hE hx)
   have hBa : IsElemAbelian p B := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hE.2 x hx.1⟩
@@ -950,7 +889,7 @@ theorem seitzHyperGamma_eq_top_of_not_le_primeFormD
     exact hM
   have hE'a : IsElemAbelian p E' := isElemAbelian_map_congr _ hE
   have hE'c : Nat.card E' = p ^ 3 := (card_map_congr _ E).trans hc
-  have hBc := card_inf_eq_sq_of_decomp hp hE'a hE'c hσE' hσD
+  have hBc := E6Three.card_inf_eq_sq_of_decomp hp hE'a hE'c hσE' hσD
     (fun x hx => exists_zpow_mul_mem_primeFormD h hn hne hp hσord hE'a hx)
   obtain ⟨b, hbB, hb1⟩ : ∃ b ∈ E' ⊓ primeFormD h (idGram K (m + 1)), b ≠ 1 := by
     by_contra hcon

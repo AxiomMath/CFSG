@@ -14,7 +14,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem qTwoLMPrimeC_base_card_outer_centerQuot {L : Subgroup G} {m : ℕ}
+public theorem qTwoLMPrimeC_base_card_outer_centerQuot {L : Subgroup G} {m : ℕ}
     (h3 : ¬ 3 ∣ m) (hL : LieModel (L ⧸ Subgroup.center L) .PSU m 2 1) :
     Nat.card (Outer (L ⧸ Subgroup.center L)) = 2 := by
   have h4 : 4 ≤ m := qTwoLMFrameC_four_le hL
@@ -42,9 +42,9 @@ theorem qTwoLMPrimeC_ker {B Bs L : Subgroup G} {x : G} (hG : GGThmIHyp 3 B x L)
   have hxBs : x ∈ Bs := hBs.1 hxB
   have hxC : x ∈ Subgroup.centralizer (L : Set G) := mem_centralizer_of_le_centralizer hLC.1
   have hE : IsElemAbelian 3 (Bs ⊓ Subgroup.centralizer (L : Set G)) :=
-    TableB.isElemAbelian_mono hBs.2.1 inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs.2.1 inf_le_left
   have hcE : IsCyclic ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) :=
-    hcyc _ inf_le_right (TableB.isPGroup_of_isElemAbelian hE)
+    hcyc _ inf_le_right (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : Subgroup.zpowers x ≤ Bs ⊓ Subgroup.centralizer (L : Set G) :=
     (Subgroup.zpowers_le).mpr ⟨hxBs, hxC⟩
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm

@@ -115,11 +115,11 @@ theorem exists_seam_prod [CharP Fld 2] {m₁ : ℕ} (L₁ : SLPath M m₁) (L₂
     Dt₁ * SpecialLinearGroup.toGL A₀₁, Dt₂ * SpecialLinearGroup.toGL A₀₂,
     ?_, ?_, ?_, ?_⟩
   · intro b hb
-    exact hmbSP_stabV_mul (hmbSP_diag_stabV hdiag₁ (d₁.getD b 0))
-      (hmbSP_blockSL_stabV d₁ A₀₁ hA₀₁ b hb)
+    exact hmbSM_map_Vsub_mul (hmbSM_map_Vsub_diagonal hdiag₁ (d₁.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL d₁ A₀₁ hA₀₁ b hb)
   · intro b hb
-    exact hmbSP_stabV_mul (hmbSP_diag_stabV hdiag₂ (d₂.getD b 0))
-      (hmbSP_blockSL_stabV d₂ A₀₂ hA₀₂ b hb)
+    exact hmbSM_map_Vsub_mul (hmbSM_map_Vsub_diagonal hdiag₂ (d₂.getD b 0))
+      (hmbSM_map_Vsub_of_mem_blockSL d₂ A₀₂ hA₀₂ b hb)
   · intro c
     have htype : (hmbSP_chart hct hext L₁ L₂ hJ₁ hz₂ hz hcomm hR).e ''
         {j : ↥(insert z J₁) | (j : Fin D.rank) ∈ I} =

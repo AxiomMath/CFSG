@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12P
 public import CFSG.Quasithin.Vol2.Ch4Sec3L43L34
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -155,7 +156,7 @@ theorem exists_pow_five {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
     obtain ⟨h, rfl⟩ := hf s
     exact ⟨ρ.rangeRestrict h, MonoidHom.liftOfRightInverseAux_comp_apply _ _ _ _ _ h⟩
   have h60 : Nat.card ↥(StatedSL 2 F) ∣ Nat.card ↥ρ.range := Subgroup.card_dvd_of_surjective hφ
-  rw [Nat.card_congr (SecD.statedSLEquiv' 2 F).toEquiv, C11P9A.card_SL2_four hF] at h60
+  rw [Nat.card_congr (SecD.statedSLEquiv' 2 F).toEquiv, card_sl2_four hF] at h60
   obtain ⟨σ, hσ⟩ := exists_prime_orderOf_dvd_card' (G := ↥ρ.range) 5 (dvd_trans (by norm_num) h60)
   refine ⟨(σ : MulAut ↥E), ?_, ?_⟩
   · have h := pow_orderOf_eq_one σ

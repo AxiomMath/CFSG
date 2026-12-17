@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y7a_isSylowIn_map_subtype_three_p3 {V : Subgroup G} (P : Sylow 3 ↥V) :
-    IsSylowIn 3 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 theorem y7a_exists_P3 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
     ∃ P₃ : Subgroup G, P₃ ≤ normIn L c.s.fr.A ∧
       (∀ k ∈ P₃, k * c.s.fr.z * k⁻¹ = c.s.fr.z) ∧
@@ -34,7 +24,7 @@ theorem y7a_exists_P3 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
         ((c.s.fr.A : Set G) \ ((closure {c.s.fr.a₁, c.s.fr.b₁} : Set G) ∪
           (closure {c.s.fr.a₂, c.s.fr.b₂} : Set G))) := by
   obtain ⟨P₃, hP₃⟩ : ∃ P₃ : Subgroup G, IsSylowIn 3 (normIn L c.s.fr.A) P₃ :=
-    ⟨_, y7a_isSylowIn_map_subtype_three_p3 (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
+    ⟨_, isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
   have hP₃_cent : P₃ ≤ centEl L c.s.fr.z := by
     rw [← hH.hLF.fact18.1.1]; exact hP₃.1
   have hP3z : ∀ k ∈ P₃, k * c.s.fr.z * k⁻¹ = c.s.fr.z := by

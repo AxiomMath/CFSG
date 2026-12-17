@@ -3,20 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKnownDefs
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrLabels
 public import CFSG.LocalAnalysis.StandardType.GGTPNNarrow
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
-
-private theorem tanb_two_le_of_dvd_two_pow_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (h : p ∣ 2 ^ f - 1) : 2 ≤ f := by
-  by_contra hf2
-  have : f = 1 := by omega
-  subst this
-  norm_num at h
-  exact hp.ne_one h
 
 theorem ggTypeANbrTablePInput_of_narrow (hCD : GGTypeACompatDiagBInput)
     (_hRig : GGLabelRigidInput)
@@ -30,7 +23,7 @@ theorem ggTypeANbrTablePInput_of_narrow (hCD : GGTypeACompatDiagBInput)
   have hn : 3 ≤ n := GGTypeANbrCfg.three_le hcfg0
   have hf : 1 ≤ f := GGTypeANbrCfg.one_le_f hcfg0
   have hpf : p ∣ 2 ^ f - 1 := GGTypeANbrCfg.dvd_two_pow_sub_one hcfg0
-  have hf2 : 2 ≤ f := tanb_two_le_of_dvd_two_pow_sub_one hp hf hpf
+  have hf2 : 2 ≤ f := two_le_of_dvd_two_pow_sub_one hp hf hpf
   have hLmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSL (n + 1) 2 f := hTAbr.1
   have hΛL : LargeEvenInLambda2 ⟨.A, n, f⟩ := largeEvenInLambda2_typeA hLmod
   have hhL : GGHasLabel ⟨.A, n, f⟩ (L ⧸ Subgroup.center L) := ggHasLabel_typeA hLmod

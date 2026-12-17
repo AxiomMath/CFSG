@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3Aux
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9ProdA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -54,33 +55,6 @@ private theorem s1611e3_c6_alt_perfect {X : Type} [Group X] (h : IsAlt X 5) :
     Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by simp))
   exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
 
-private theorem s1611e3_c6_altNat_map {T : Type} [CommGroup T] (x : MulAut T)
-    {H : Subgroup (MulAut T)} {U : Subgroup T} {n : ℕ}
-    (h : AlternatingNatural H U ⊥ n) :
-    AlternatingNatural (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥ n := by
-  obtain ⟨π, hπ⟩ := h
-  exact ⟨_, by
-    simpa only [conjAutSub, Subgroup.map_bot] using d321b_realizes_map x hπ⟩
-
-private theorem s1611e3_c6_sumOfNat_map {T : Type} [CommGroup T] (x : MulAut T)
-    {N : Subgroup (MulAut T) → Subgroup T → Subgroup T → Prop}
-    (hN : ∀ H U, N H U ⊥ →
-      N (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥)
-    {H : Subgroup (MulAut T)} {U : Subgroup T} {k : ℕ}
-    (h : SumOfNat N H U ⊥ k) :
-    SumOfNat N (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥ k := by
-  obtain ⟨I, -, hind, hsup, hnat⟩ := h
-  refine ⟨fun i => (I i).map x.toMonoidHom, fun i => bot_le, ?_, ?_,
-    fun i => hN _ _ (hnat i)⟩
-  · intro i
-    have hle := Subgroup.map_mono (f := x.toMonoidHom) (hind i)
-    rw [Subgroup.map_inf_eq _ _ x.toMonoidHom x.injective, Subgroup.map_sup,
-      Subgroup.map_bot] at hle
-    simp only [Subgroup.map_iSup x.toMonoidHom] at hle
-    simpa using hle
-  · have h := congrArg (fun V : Subgroup T => V.map x.toMonoidHom) hsup
-    rwa [Subgroup.map_sup, Subgroup.map_bot, Subgroup.map_iSup x.toMonoidHom] at h
-
 private theorem s1611e3_c6_alt_transport {T : Type} [CommGroup T] (x : MulAut T)
     {A : Subgroup (MulAut T)} {W : Subgroup T}
     (hAlt : IsAlt ↥A 5)
@@ -92,7 +66,7 @@ private theorem s1611e3_c6_alt_transport {T : Type} [CommGroup T] (x : MulAut T)
   · obtain ⟨eA⟩ := hAlt
     exact ⟨(Subgroup.equivMapOfInjective A (MulAut.conj x).toMonoidHom
       (MulAut.conj x).injective).symm.trans eA⟩
-  · exact s1611e3_c6_sumOfNat_map x (fun _ _ h => s1611e3_c6_altNat_map x h) hSum
+  · exact s16h_e3_sumOfNat_map x (fun _ _ h => s16h_e3_altNat_map x h) hSum
 
 private theorem s1611e3_c6_v1 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (h6 : Case168_6 D V₀ V hV L) : v1Sub D.M V₀ V hV L = V₀ := by
@@ -169,7 +143,7 @@ private theorem s1611e3_c6_structure {D : Data G} {V₀ V L : Subgroup G} {hV : 
     le_stabTil hc.setting.hyp151.hyp125.pairFacts.le_normalizer
       hc.setting.hyp151.hyp125.pairFacts.le_normalizer₀
   have hTsyl : IsSylowIn 2 Tb Mb :=
-    s1611e3_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
+    s16c1_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
   have huniq : ∀ a ∈ Mb, ∀ b ∈ Mb, A.map (MulAut.conj a).toMonoidHom ≠ A →
       A.map (MulAut.conj b).toMonoidHom ≠ A →
       A.map (MulAut.conj a).toMonoidHom = A.map (MulAut.conj b).toMonoidHom := by
@@ -555,9 +529,9 @@ theorem s1611e3_case6_prod {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup 
       h17, h18, h19, h20, h21, ?_⟩
     intro _
     exact s1611e3_c6_alt_transport x hAltc hSumAlt
-  · have hPSL := s16c167_isPSL_of_isL3 hL3
+  · have hPSL := s16n9b_isPSL_of_isL3 hL3
     have hSC := s16c167_isPSL_simpleCentreless hPSL
-    have hperfA := s16c167_isPSL_isPerfect hPSL
+    have hperfA := s16h_e3_l3_isPerfect_of_isPSL hPSL
     have hout : Group.IsSolvable
         (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥(lBar V₀ V hV L)) :=
       s16c167_isPSL_outer_solvable hPSL

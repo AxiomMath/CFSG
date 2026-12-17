@@ -39,7 +39,7 @@ theorem evenCent_unitary_split (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f) {X : Type} [Gr
     (hr : 1 ≤ finrank K (eigP l (unitaryOp (suOp h a))))
     (hs : 2 ≤ finrank K (eigM l (unitaryOp (suOp h a)))) :
     EvenCentComm X (π a) ∧ EvenCentInv X (π a) := by
-  have htwo := two_ne_zero_of_odd h hp2
+  have htwo := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have : Finite K := h.finite
   obtain ⟨hc, eP, eM, hF⟩ := exists_split_unitary_coord h hp2 a hl0 hAA hlN
   set β := eigCoord hc eP eM

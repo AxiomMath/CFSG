@@ -11,13 +11,6 @@ open Polynomial CFSG.Blueprint
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem isPGroup_suzukiU
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) : IsPGroup 2 (suzukiU a K) := by
-  have hcard : Nat.card (suzukiU a K) = (2 ^ (2 * a + 1)) ^ 2 :=
-    (suzuki_unipotent_structure (a := a) (K := K) hK).2.1
-  refine IsPGroup.of_card (n := (2 * a + 1) * 2) ?_
-  rw [hcard, pow_mul]
-
 theorem not_dvd_index_suzukiU
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ¬ 2 ∣ (suzukiU a K).index := by
@@ -48,7 +41,7 @@ theorem not_dvd_index_suzukiU
 
 noncomputable def suzukiUSylow
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : Sylow 2 (suzukiGroup a K) :=
-  (isPGroup_suzukiU hK).toSylow (not_dvd_index_suzukiU hK)
+  (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).toSylow (not_dvd_index_suzukiU hK)
 
 theorem suzuki_center_suzukiU
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :

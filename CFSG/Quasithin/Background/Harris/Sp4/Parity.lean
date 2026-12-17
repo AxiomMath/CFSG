@@ -14,30 +14,9 @@ section Conj
 
 variable {M : Type} [AddCommGroup M] [Module (ZMod 2) M]
 
-theorem dispRank_conj (a t : M ≃ₗ[ZMod 2] M) : dispRank (a * t * a⁻¹) = dispRank t := by
-  unfold dispRank
-  have h : (a * t * a⁻¹).toLinearMap - 1 =
-      a.toLinearMap ∘ₗ (t.toLinearMap - 1) ∘ₗ a⁻¹.toLinearMap := by
-    ext v
-    simp
-  have hr : LinearMap.range a⁻¹.toLinearMap = ⊤ := LinearEquiv.range a⁻¹
-  rw [h, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ hr]
-  exact LinearEquiv.finrank_map_eq a _
-
 end Conj
 
 variable {F : Type} [Field F] [CharP F 2] [Fintype F]
-
-theorem rk_minorAut_pow_odd {f : ℕ} (hodd : Odd f) (z : antiSp F) :
-    rk0 ((minorAut F ^ f) z) = rk1 z ∧ rk1 ((minorAut F ^ f) z) = rk0 z := by
-  have h1 := rank_natRepS_parity z f
-  have h2 := rank_natRepS_parity z (f + 1)
-  rw [rank_natRepS_eq] at h1 h2
-  have hf : f % 2 = 1 := Nat.odd_iff.mp hodd
-  have hf1 : (f + 1) % 2 = 0 := by omega
-  simp only [hf, hf1, one_ne_zero, ite_false, ite_true] at h1 h2
-  refine ⟨h1, ?_⟩
-  rw [← h2, rk1, pow_succ', MulAut.mul_apply, minorAut_apply]
 
 section Outer
 
@@ -71,8 +50,8 @@ theorem normAut_mem_inner_of_odd {f : ℕ} (hf : 2 ≤ f) (hodd : Odd f) (hK : N
     rw [hy, ← map_mul, hxx, map_one]
   have hπy : π y = a.1 * π x * a.1⁻¹ := π_normAut π H.inj A H.norm a x
   have hdy : dispRank (π y) = dispRank (π x) := by
-    rw [hπy, dispRank_conj]
-  have hrk := rk_minorAut_pow_odd hodd w
+    rw [hπy, B42G2F.dispRank_conj]
+  have hrk := ASVolI.burnsideK3_rk_minorAut_pow_odd hodd w
   have hy0 : rk0 y = 2 := by
     rw [hαx, (rk_conj c _).1, hrk.1, hw]; exact rk1_invX
   have hy1 : rk1 y = 1 := by

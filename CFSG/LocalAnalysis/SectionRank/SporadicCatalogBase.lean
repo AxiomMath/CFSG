@@ -5,13 +5,22 @@ public import CFSG.LocalAnalysis.SectionRank.SylowWitness
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J3LocalDet
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
 public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.He.Simple
 public import CFSG.Sporadic.Ru
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicKernel
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Kernel.LocalQT.SR.J2Local
+public import Certificates.Certificate8019
+public import Certificates.Data.CFSGNative.SectionRank.HeLocal
+public meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 @[expose] public section
 
@@ -23,10 +32,6 @@ open scoped commutatorElement
 theorem not_sq_dvd_mul_of_coprime {r A m : ℕ} (hr : Nat.Coprime r A) (hm : ¬ r ^ 2 ∣ m) :
     ¬ r ^ 2 ∣ A * m := fun h =>
   hm ((Nat.Coprime.pow_left 2 hr).dvd_of_dvd_mul_left h)
-
-theorem coprime_pow_of_ne {r p : ℕ} (hr : r.Prime) (hp : p.Prime) (hne : r ≠ p) (k : ℕ) :
-    Nat.Coprime r (p ^ k) :=
-  Nat.Coprime.pow_right _ ((Nat.coprime_primes hr hp).2 hne)
 
 theorem not_sq_dvd_prod_primes {r : ℕ} (hr : r.Prime) :
     ∀ {l : List ℕ}, (∀ p ∈ l, p.Prime) → l.Nodup → ¬ r ^ 2 ∣ l.prod
@@ -62,12 +67,12 @@ theorem J2_perfect_odd_cover_trivial
   refine ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd fun r hr hr2 hsq _ Cp => ?_
   by_cases h3 : r = 3
   · subst h3
-    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := J2_sylow3_cubic_witness
+    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact OddCover.cubic_extraspecial_sylow_central_kernel π hπ hC hx hy hz hzx hzy hQ
       (by rw [hcard]; decide) hhx hhy hhz (by decide +revert) Cp
   by_cases h5 : r = 5
   · subst h5
-    obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := J2_sylow5_square_witness
+    obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := CertificateChecks.KernelLocalQT.j2_sylow5
     exact sylow_kernel_eq_bot_of_square_witness π hπ hC hx hy hxy hQ (by rw [hcard]; decide)
       hhx hhy (by decide +revert) Cp
   · exfalso
@@ -83,12 +88,12 @@ theorem HS_perfect_odd_cover_trivial
   refine ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd fun r hr hr2 hsq _ Cp => ?_
   by_cases h3 : r = 3
   · subst h3
-    obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := HS_sylow3_square_witness
+    obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
     exact sylow_kernel_eq_bot_of_square_witness π hπ hC hx hy hxy hQ (by rw [hcard]; decide)
       hhx hhy (by decide +revert) Cp
   by_cases h5 : r = 5
   · subst h5
-    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := HS_sylow5_cubic_witness
+    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
     exact OddCover.cubic_extraspecial_sylow_central_kernel π hπ hC hx hy hz hzx hzy hQ
       (by rw [hcard]; decide) hhx hhy hhz (by decide +revert) Cp
   · exfalso
@@ -104,17 +109,17 @@ theorem He_perfect_odd_cover_trivial
   refine ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd fun r hr hr2 hsq _ Cp => ?_
   by_cases h3 : r = 3
   · subst h3
-    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := He_sylow3_cubic_witness
+    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact OddCover.cubic_extraspecial_sylow_central_kernel π hπ hC hx hy hz hzx hzy hQ
       (by rw [hcard]; decide) hhx hhy hhz (by decide +revert) Cp
   by_cases h5 : r = 5
   · subst h5
-    obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := He_sylow5_square_witness
+    obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := CertificateChecks.KernelLocalQT.he_sylow5
     exact sylow_kernel_eq_bot_of_square_witness π hπ hC hx hy hxy hQ (by rw [hcard]; decide)
       hhx hhy (by decide +revert) Cp
   by_cases h7 : r = 7
   · subst h7
-    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := He_sylow7_cubic_witness
+    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := CertificateChecks.KernelLocalQT.he_sylow7
     exact OddCover.cubic_extraspecial_sylow_central_kernel π hπ hC hx hy hz hzx hzy hQ
       (by rw [hcard]; decide) hhx hhy hhz (by decide +revert) Cp
   · exfalso
@@ -131,12 +136,12 @@ theorem Ru_perfect_odd_cover_trivial
   refine ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd fun r hr hr2 hsq _ Cp => ?_
   by_cases h3 : r = 3
   · subst h3
-    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := Ru_sylow3_cubic_witness
+    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact OddCover.cubic_extraspecial_sylow_central_kernel π hπ hC hx hy hz hzx hzy hQ
       (by rw [hcard]; decide) hhx hhy hhz (by decide +revert) Cp
   by_cases h5 : r = 5
   · subst h5
-    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := Ru_sylow5_cubic_witness
+    obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
     exact OddCover.cubic_extraspecial_sylow_central_kernel π hπ hC hx hy hz hzx hzy hQ
       (by rw [hcard]; decide) hhx hhy hhz (by decide +revert) Cp
   · exfalso

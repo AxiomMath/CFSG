@@ -28,7 +28,7 @@ theorem mem_NormH0_of_fixes (h310chi : Stroth310ChiStatement) (h52a : Stroth52aS
   have hzbH : zb ∈ bar M Q (H0 M Z) := mk_mem_bar _ hzH
   have hzbH' : zb⁻¹ ∈ bar M Q (H0 M Z) := Subgroup.inv_mem _ hzbH
   have hzz : ∀ e : M₀.E, (ρ zb).toAdd ((ρ zb⁻¹).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, mul_inv_cancel]
+    rw [← toAdd_mul_apply, mul_inv_cancel]
     exact act_one_apply e
   obtain ⟨act, hactρ, hinj, -⟩ := endg_act_data hc hS.model ρ hS.conj
   obtain ⟨hψV, -, hψW⟩ := psi_facts_tbar h310chi hS hs
@@ -39,7 +39,7 @@ theorem mem_NormH0_of_fixes (h310chi : Stroth310ChiStatement) (h52a : Stroth52aS
     have h1 := hS.iso zb⁻¹ hzbH' ((ρ zb).toAdd v) e
     have hzv : (ρ zb).toAdd v = v := hzV v hv
     have e1 : (ρ zb⁻¹).toAdd ((ρ zb).toAdd v) = v := by
-      rw [← act_mul_apply, inv_mul_cancel]
+      rw [← toAdd_mul_apply, inv_mul_cancel]
       exact act_one_apply v
     rw [e1, hzv] at h1
     show M₀.B v ((ρ zb⁻¹).toAdd e - e) = 0
@@ -55,7 +55,7 @@ theorem mem_NormH0_of_fixes (h310chi : Stroth310ChiStatement) (h52a : Stroth52aS
     refine Equiv.ext fun e => ?_
     rw [hactρ, hactρ]
     have e1 : (ρ (zb * a * zb⁻¹)).toAdd e = (ρ zb).toAdd ((ρ a).toAdd ((ρ zb⁻¹).toAdd e)) := by
-      rw [act_mul_apply, act_mul_apply]
+      rw [toAdd_mul_apply, toAdd_mul_apply]
     rw [e1, act_eq_cscal h310chi h52a hMp hS hs hr hZ0 ha ((ρ zb⁻¹).toAdd e),
       act_eq_cscal h310chi h52a hMp hS hs hr hZ0 ha e, map_add, hS.lin zb hzbH, hzz,
       hzV _ (hψV _), hψ]
@@ -68,7 +68,7 @@ theorem mem_NormH0_of_fixes (h310chi : Stroth310ChiStatement) (h52a : Stroth52aS
     rw [QuotientGroup.mk'_apply, hzb, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv,
       ← QuotientGroup.mk_mul]
     rfl
-  have hmem := (mk_mem_bar_iff_sec4 hQZ0 (⟨z * a * z⁻¹, hm⟩ : ↥M)).mp (by
+  have hmem := (mk_mem_bar_iff hQZ0 (⟨z * a * z⁻¹, hm⟩ : ↥M)).mp (by
     rw [hmk, hkey _ (mk_mem_bar _ ha)]
     exact mk_mem_bar _ ha)
   exact hmem

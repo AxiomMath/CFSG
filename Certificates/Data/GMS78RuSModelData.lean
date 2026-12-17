@@ -56,3 +56,30 @@ open CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ
     dMul p.2.2 q.2.2)
 
 end CFSG.GMS78RuS
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuN
+open CFSG.GMS78RuSim
+open CFSG.GMS78RuS
+
+public theorem dCode_zero : dCode 0 = linId := rfl
+
+end CFSG.ComponentClassification.GMS78.RuN
+
+namespace CFSG.ComponentClassification.GMS78.RuSModel
+open CFSG.GMS78RuS
+
+public theorem fin8Of_val (d : Fin 8) : fin8Of d.val = d := by
+  ext
+  simp [fin8Of, Nat.mod_eq_of_lt d.isLt]
+
+end CFSG.ComponentClassification.GMS78.RuSModel
+
+namespace CFSG.ComponentClassification.GMS78.RuNR
+open CFSG.GMS78RuSim
+open CFSG.GMS78RuS
+
+public theorem dCode_fix_one : ∀ d : Fin 8, linApply (dCode d) 1 = 1 := by decide
+
+end CFSG.ComponentClassification.GMS78.RuNR

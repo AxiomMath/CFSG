@@ -52,7 +52,7 @@ theorem complete_of_spectrum_subsingleton
       intro t ht hdvd
       exact absurd (show t ∈ signalizerSpectrum prime rank actor values from ⟨ht, S, hS, hdvd⟩)
         (hempty ▸ Set.notMem_empty t)
-    · obtain ⟨r, hrmem⟩ := Set.nonempty_iff_ne_empty.mpr hempty
+    · obtain ⟨r, hrmem⟩ := Set.ne_empty_iff_nonempty.mp hempty
       refine ⟨r, hrmem.1, fun h => signalizer_spectrum_prime_excluded prime rank prime_prime actor
         values conditions.coprime (h ▸ hrmem), fun S hS => ?_⟩
       apply (prime_supported_singleton_iff_pgroup r hrmem.1 (values S)).mp

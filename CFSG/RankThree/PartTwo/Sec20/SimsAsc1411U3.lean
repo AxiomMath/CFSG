@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411U3Group
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Order
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Outer
 import CFSG.Models.PGL
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,30 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec20
 open Subgroup CFSG.Assembly.LowTwoRank
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
-
-omit [Finite X] in
-private theorem relIndex_centralizer_conj' {I : Subgroup X} (hI : I.Normal) (g x : X) :
-    (centralizer ({g * x * g⁻¹} : Set X)).relIndex I =
-      (centralizer ({x} : Set X)).relIndex I := by
-  have hcomap : (centralizer ({g * x * g⁻¹} : Set X)).comap
-      (MulAut.conj g).toMonoidHom = centralizer ({x} : Set X) := by
-    ext y
-    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      have h1 : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
-        calc g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-          _ = g * y * g⁻¹ * (g * x * g⁻¹) := hy.symm
-          _ = g * (y * x) * g⁻¹ := by group
-      exact (mul_left_cancel (mul_right_cancel h1)).symm
-    · intro hy
-      calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-        _ = g * (x * y) * g⁻¹ := by rw [hy]
-        _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [← hcomap, Subgroup.relIndex_comap]
-  congr 1
-  exact (Subgroup.normal_iff_map_conj_eq.mp hI g).symm
 
 theorem conjNormal_not_mem_range_of_hyp1411 (h : Hyp1411 X L S)
     [(L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X))).Normal]
@@ -86,7 +63,7 @@ theorem noSmall1411_of_U3 (h : Hyp1411 X L S) {m : ℕ} (hm : 2 ≤ m)
     exact mem_top _
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hvb : (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 4 := by
-    rw [relIndex_centralizer_conj' hIn, htinv]
+    rw [relIndex_centralizer_conj_eight hIn, htinv]
     exact hle
   have hvv : ℓ * t⁻¹ * ℓ⁻¹ * (ℓ * t⁻¹ * ℓ⁻¹) = 1 := by
     rw [htinv]

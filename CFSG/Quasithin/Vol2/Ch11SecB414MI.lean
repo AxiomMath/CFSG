@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch11SecB414MG
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -10,8 +13,6 @@ namespace CFSG.Quasithin.H13.Ch4.B414.M
 open Matrix
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem two_eq_zero' : (2 : F) = 0 := CharTwo.two_eq_zero
 
 @[expose] def Wp : AddSubgroup (Matrix (Fin 3) (Fin 3) F) where
   carrier := {M | ∀ i j : Fin 3, ¬ (i = 0 ∧ j ≠ 0) → M i j = 0}
@@ -36,7 +37,7 @@ theorem two_eq_zero' : (2 : F) = 0 := CharTwo.two_eq_zero
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     refine ⟨W2.add_mem ha hb, ?_⟩
     simp only [Matrix.add_apply]
-    rcases ha' with h | h <;> rcases hb' with h' | h' <;> simp [h, h', two_eq_zero' (F := F),
+    rcases ha' with h | h <;> rcases hb' with h' | h' <;> simp [h, h', RankThree.GF2n.Smith81.seg_two (K := F),
       one_add_one_eq_two]
   neg_mem' := by
     rintro a ⟨ha, ha'⟩
@@ -71,7 +72,7 @@ theorem two_eq_zero' : (2 : F) = 0 := CharTwo.two_eq_zero
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     refine ⟨W4.add_mem ha hb, ?_⟩
     simp only [Matrix.add_apply]
-    rcases ha' with h | h <;> rcases hb' with h' | h' <;> simp [h, h', two_eq_zero' (F := F),
+    rcases ha' with h | h <;> rcases hb' with h' | h' <;> simp [h, h', RankThree.GF2n.Smith81.seg_two (K := F),
       one_add_one_eq_two]
   neg_mem' := by
     rintro a ⟨ha, ha'⟩
@@ -105,7 +106,7 @@ theorem W3_le_W4a : (W3 : AddSubgroup (Matrix (Fin 3) (Fin 3) F)) ≤ W4a := by
   rintro M ⟨h1, h2, h3, h4⟩
   refine ⟨⟨?_, h2, h3⟩, Or.inl h1⟩
   rw [Matrix.trace_fin_three, h1, h4]
-  linear_combination M 2 2 * two_eq_zero' (F := F)
+  linear_combination M 2 2 * RankThree.GF2n.Smith81.seg_two (K := F)
 
 theorem W4a_le_W4 : (W4a : AddSubgroup (Matrix (Fin 3) (Fin 3) F)) ≤ W4 := fun _ h => h.1
 
@@ -171,7 +172,7 @@ theorem W3_cnj {M : Matrix (Fin 3) (Fin 3) F} (hM : M ∈ (W3 : AddSubgroup _)) 
   · rw [cnj_col0 h10 h20 2 (by decide), h2, h3]; ring
   · have ht := trace_cnj A M
     rw [hdet, one_mul, Matrix.trace_fin_three, Matrix.trace_fin_three, h00, h1, h4] at ht
-    linear_combination ht + (M 2 2 - cnj A M 2 2) * two_eq_zero' (F := F)
+    linear_combination ht + (M 2 2 - cnj A M 2 2) * RankThree.GF2n.Smith81.seg_two (K := F)
 
 omit [CharP F 2] in
 theorem W4_cnj {M : Matrix (Fin 3) (Fin 3) F} (hM : M ∈ (W4 : AddSubgroup _)) :
@@ -198,7 +199,7 @@ theorem W4_cnj_sub {M : Matrix (Fin 3) (Fin 3) F} (hM : M ∈ (W4 : AddSubgroup 
   simp only [Matrix.sub_apply]
   rw [Matrix.trace_fin_three] at c1 h1
   rw [c4] at c1
-  linear_combination c1 - h1 + (M 2 2 - cnj A M 2 2) * two_eq_zero' (F := F)
+  linear_combination c1 - h1 + (M 2 2 - cnj A M 2 2) * RankThree.GF2n.Smith81.seg_two (K := F)
 
 end Cnj
 

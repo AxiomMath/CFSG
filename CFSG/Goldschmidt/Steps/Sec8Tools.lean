@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.OddCore
 import CFSG.Adapters.Involutions
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,49 +17,9 @@ section OddCore
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj {K : Subgroup G} {h y : G} :
-    y ∈ K.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * y * h ∈ K := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro hy
-    exact ⟨_, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem oddCoreOf_le (H : Subgroup G) : oddCoreOf H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem le_normalizer_oddCoreOf (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (oddCoreOf H : Set G) := by
-  have heq : (oddCoreOf H).subgroupOf H = goldschmidtOddCore H :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  have hn : ((oddCoreOf H).subgroupOf H).Normal := by
-    rw [heq]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (oddCoreOf_le H)).mp hn
-
-theorem le_oddCoreOf {H N : Subgroup G} (hNH : N ≤ H)
-    (hN : H ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) :
-    N ≤ oddCoreOf H := by
-  have hodd' : Odd (Nat.card (N.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have hle : N.subgroupOf H ≤ goldschmidtOddCore H :=
-    le_sSup ⟨(Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hN, hodd'⟩
-  have hm := Subgroup.map_mono (f := H.subtype) hle
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNH] at hm
-
 theorem odd_card_oddCoreOf [Finite G] (H : Subgroup G) : Odd (Nat.card (oddCoreOf H)) := by
   rw [oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
   exact CFSG.ComponentClassification.OddCore.odd_card H
-
-theorem eq_one_of_pow_two_of_odd [Finite G] {K : Subgroup G} (hK : Odd (Nat.card K)) {x : G}
-    (hx : x ∈ K) {k : ℕ} (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card K := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : K)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card K) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hK)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem le_normalizer_oddCoreOf_of_le_normalizer [Finite G] {Q H : Subgroup G}
     (hHQ : H ≤ Subgroup.normalizer (Q : Set G)) :
@@ -68,15 +29,15 @@ theorem le_normalizer_oddCoreOf_of_le_normalizer [Finite G] {Q H : Subgroup G}
   have hcard : Nat.card ((oddCoreOf Q).map (MulAut.conj h).toMonoidHom) =
       Nat.card (oddCoreOf Q) := Subgroup.card_map_of_injective (MulAut.conj h).injective
   have hle : (oddCoreOf Q).map (MulAut.conj h).toMonoidHom ≤ oddCoreOf Q := by
-    refine le_oddCoreOf ?_ (fun q hq => ?_) (hcard ▸ odd_card_oddCoreOf Q)
+    refine Completion.le_oddCoreOf ?_ (fun q hq => ?_) (hcard ▸ odd_card_oddCoreOf Q)
     · rintro _ ⟨x, hx, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hHQ hh) x).mp (oddCoreOf_le Q hx)
+      exact (Subgroup.mem_normalizer_iff.mp (hHQ hh) x).mp (G310.oddCoreOf_le Q hx)
     · have hq' : h⁻¹ * q * h ∈ Q := by
         have := (Subgroup.mem_normalizer_iff.mp (hHQ (H.inv_mem hh)) q).mp hq
         simpa using this
-      have hN := Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf Q hq')
+      have hN := Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf Q hq')
       refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
-      rw [mem_map_conj, mem_map_conj, hN]
+      rw [mem_map_conj_iff', mem_map_conj_iff', hN]
       constructor <;> intro h' <;> convert h' using 1 <;> group
 
   exact Subgroup.eq_of_le_of_card_ge hle hcard.ge
@@ -85,7 +46,7 @@ theorem exists_mul_of_eq_oddCoreOf_sup {Q B : Subgroup G} (hQ : Q = oddCoreOf Q 
     {q : G} (hq : q ∈ Q) : ∃ o ∈ oddCoreOf Q, ∃ b ∈ B, o * b = q := by
   have hBQ : B ≤ Q := hQ ▸ le_sup_right
   rw [hQ, ← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left (oddCoreOf Q) B
-    (hBQ.trans (le_normalizer_oddCoreOf Q))] at hq
+    (hBQ.trans (Completion.le_normalizer_oddCoreOf Q))] at hq
   obtain ⟨o, ho, b, hb, rfl⟩ := Set.mem_mul.mp hq
   exact ⟨o, ho, b, hb, rfl⟩
 
@@ -118,25 +79,6 @@ end OddCore
 section Normalizer
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  exact and_congr (hH h) (hK h)
-
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-theorem normalizer_le_normalizer_centralizer (Q : Subgroup G) :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).1
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
 
 end Normalizer
 

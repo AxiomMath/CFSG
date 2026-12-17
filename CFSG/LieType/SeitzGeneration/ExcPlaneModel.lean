@@ -52,7 +52,7 @@ theorem chevalleyModel_cat_trialityD4 {q : PrimePower}
   rw [PrimePower.card_def] at hK
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.D4 q.prime_p q.exponent_pos K hK
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [PrimePower.card_def]
     exact hσ'' x

@@ -8,6 +8,7 @@ public import CFSG.Monster.GMS.S36LinesBasic
 public import CFSG.Monster.GMS.S4Defs
 public import CFSG.Monster.GMS.S57
 public import CFSG.Monster.Tri.ASegBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +26,7 @@ theorem commute_of_adj' (ha : orderOf a = 2) {x y : ConjVert a} (h : (twoAGraph 
   S36Lines.mul_comm_of_isConj_mul ha x.2 y.2 h.2
 
 theorem mul_self_of_vertex (ha : orderOf a = 2) (x : ConjVert a) : (x : G) * x = 1 :=
-  S36Lines.sq_eq_one_of_isConj ha x.2
+  S365.sq_of_isConj_a ha x.2
 
 theorem exists_pow_conj_of_odd {x u : G} (hx : x * x = 1) (hu : u * u = 1)
     (hodd : Odd (orderOf (x * u))) : ∃ k : ℕ, (u * x) ^ k * u * ((u * x) ^ k)⁻¹ = x := by
@@ -160,7 +161,7 @@ theorem aseg_h83_2_of (hG : GMSF1Type d₀ a z₀) (F : ASegFacts a z₀) :
   obtain ⟨t, ht, ht2⟩ := F.linesHaveInvolutions x y v x.2 y.2
     ((S57.adj_iff_mem_twoANbr ha y v).1 hyv)
   obtain ⟨⟨htx, hty⟩, htv⟩ := Subgroup.mem_inf.1 ht
-  exact ⟨t, mul_self_eq_one_of_orderOf ht2, ne_one_of_orderOf ht2,
+  exact ⟨t, mul_self_of_orderOf_eq_two ht2, fendel_ne_one ht2,
     Subgroup.mem_centralizer_singleton_iff.1 htx, Subgroup.mem_centralizer_singleton_iff.1 hty,
     Subgroup.mem_centralizer_singleton_iff.1 htv⟩
 

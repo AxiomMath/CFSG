@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.EdgeStab
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -301,7 +304,7 @@ theorem le_oTwoPrime_stabilizer (h : Hyp30 Γ G) {v : V} {N : Subgroup G}
     have hsub : (Subgroup.normalizer (S1 : Set G)).subgroupOf N =
         Subgroup.normalizer ((Sa : Subgroup N) : Set N) := by
       rw [Subgroup.subgroupOf_normalizer_eq (H := S1) (N := N) hS1le,
-        subgroupOf_map_subtype_eq]
+        subgroupOf_map_subtype_eq_ef36]
     have hSb_le : (Sb : Subgroup N) ≤ Subgroup.normalizer ((Sa : Subgroup N) : Set N) := by
       intro x hx
       have hxS2 : (x : G) ∈ S2 := Subgroup.mem_map_of_mem N.subtype hx
@@ -534,13 +537,6 @@ theorem le_of_normal_isSylowTwoOf {S P H : Subgroup G} [Finite ↥H] (hS : IsSyl
   have hx' : (⟨x, hPH hx⟩ : H) ∈ P.subgroupOf H := Subgroup.mem_subgroupOf.mpr hx
   exact hyle hx' 
 
-theorem isPGroup_zpowers_of_pow_two {x : G} {m : ℕ} (hm : x ^ 2 ^ m = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  refine IsPGroup.of_card (n := k) ?_
-  rw [Nat.card_zpowers, hk]
-
 theorem mem_pCoreOf_of_fixes_two (h : Hyp30 Γ G) {α : V} {x : G}
     (hxα : x ∈ MulAction.stabilizer G α) (hx2 : ∃ m : ℕ, x ^ 2 ^ m = 1)
     {a b : V} (ha : Γ.Adj α a) (hb : Γ.Adj α b) (hab : a ≠ b)
@@ -561,7 +557,7 @@ theorem mem_pCoreOf_of_fixes_two (h : Hyp30 Γ G) {α : V} {x : G}
   have hSn : (S.subgroupOf H).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
-  have hz2 : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_two hx2.choose_spec
+  have hz2 : IsPGroup 2 (Subgroup.zpowers x) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx2.choose_spec
   have hzx : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hxH
   have hxS : x ∈ S := le_of_normal_isSylowTwoOf hSylow hSn hzx hz2 (Subgroup.mem_zpowers x)
   have hSeq : S = vertexSylowMap h (localSubgroup_spec h α) a := by
@@ -694,7 +690,7 @@ theorem oTwoRes_trans (h : Hyp30 Γ G) {α β : V} (hαβ : Γ.Adj α β) :
           = Nat.card (PSL(2, GaloisField 2 (nOf Γ α))) :=
             Nat.card_congr hN.quot.some.toEquiv
         _ = 6 := by
-            have hc := CFSG.Walter.psl2_even_card (f := nOf Γ α)
+            have hc := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := nOf Γ α)
               (by have := (h.valency α).1; omega)
             rw [hn1] at hc ⊢
             exact hc
@@ -721,7 +717,7 @@ theorem oTwoRes_trans (h : Hyp30 Γ G) {α β : V} (hαβ : Γ.Adj α β) :
       have hgordG : orderOf (g : G) = 3 := by
         rw [Subgroup.orderOf_coe]; exact hgord
       have hpow : ∃ k : ℕ, Nat.card (pCoreOf 2 (MulAction.stabilizer G α)) = 2 ^ k :=
-        (pCoreOf_isPGroup' (MulAction.stabilizer G α)).exists_card_eq
+        (ASVolI.burnsideI23x_pCoreOf_isPGroup (MulAction.stabilizer G α)).exists_card_eq
       obtain ⟨k, hk⟩ := hpow
       rw [hgordG, hk] at hdiv
       have hcop : Nat.Coprime (2 ^ k) 3 :=
@@ -964,7 +960,7 @@ theorem sup_pCoreOf_eq_edgeSylow_of_not_le (h : Hyp30 Γ G) {α β : V} (hαβ :
   have hNβ : IsLocL2 Γ G β (nOf Γ β) Nβ := Hyp30.isLocL2_oTwoPrime h β
   have hNα : IsLocL2 Γ G α (nOf Γ α) (oTwoPrime Gα) := Hyp30.isLocL2_oTwoPrime h α
   have hQαS : Qα ≤ S := by
-    have hle := le_edgeSylow_of_isPGroup h hNα hαβ (pCoreOf_isPGroup' Gα) ?_
+    have hle := le_edgeSylow_of_isPGroup h hNα hαβ (ASVolI.burnsideI23x_pCoreOf_isPGroup Gα) ?_
     · rw [← edgeSylow_eq_pCoreOf_edge h hαβ hNα hNβ] at hle
       exact hle
     · refine le_inf hNα.oTwo_le ?_
@@ -977,7 +973,7 @@ theorem sup_pCoreOf_eq_edgeSylow_of_not_le (h : Hyp30 Γ G) {α β : V} (hαβ :
       rw [show S = pCoreOf 2 (oTwoPrime Gα ⊓ Gβ) from
         edgeSylow_eq_pCoreOf_edge h hαβ hNα hNβ]
       exact pCoreOf_inf_eq h hαβ hNα hNβ
-    have hle := le_edgeSylow_of_isPGroup h hNβ hαβ.symm (pCoreOf_isPGroup' Gβ) ?_
+    have hle := le_edgeSylow_of_isPGroup h hNβ hαβ.symm (ASVolI.burnsideI23x_pCoreOf_isPGroup Gβ) ?_
     · rw [← h1] at hle
       exact hle
     · refine le_inf hNβ.oTwo_le ?_
@@ -1094,3 +1090,14 @@ theorem sup_pCoreOf_eq_edgeSylow (h : Hyp30 Γ G) {α β : V} (hαβ : Γ.Adj α
   · exact sup_pCoreOf_eq_edgeSylow_of_not_le h hαβ hle
 
 end CFSG.Quasithin.St84
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open CFSG.Open
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement MatrixGroups
+variable {V : Type*} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V} {X : Setup Γ G}
+
+end CFSG.Quasithin.St84.Setup

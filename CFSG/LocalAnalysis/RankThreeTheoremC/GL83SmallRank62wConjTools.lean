@@ -12,17 +12,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G]
 
-theorem sr630e_exists_isSylowOf_le [Finite G] {p : ℕ} [Fact p.Prime] {B H : Subgroup G}
-    (hBH : B ≤ H) (hB : IsPGroup p B) : ∃ W : Subgroup G, IsSylowOf p W H ∧ B ≤ W := by
-  have hB' : IsPGroup p (B.subgroupOf H) := hB.comap_subtype
-  obtain ⟨S, hS⟩ := hB'.exists_le_sylow
-  refine ⟨(S : Subgroup H).map H.subtype, ⟨S, rfl⟩, fun b hb => ?_⟩
-  exact ⟨⟨b, hBH hb⟩, hS (show (⟨b, hBH hb⟩ : H) ∈ B.subgroupOf H from hb), rfl⟩
-
-theorem sr630e_inv_conj_pow (k b : G) (n : ℕ) : (k⁻¹ * b * k) ^ n = k⁻¹ * b ^ n * k := by
-  have h := conj_pow (i := n) (a := k⁻¹) (b := b)
-  rwa [inv_inv] at h
-
 theorem sr630e_inf_eq_zpowers [Finite G] {p : ℕ} (hp : p.Prime) {B C : Subgroup G} {x z : G}
     (hBc : Nat.card B = p ^ 2) (hxB : x ∈ B) (hxC : x ∈ C) (hx1 : x ≠ 1) (hxp : x ^ p = 1)
     (hzB : z ∈ B) (hzC : z ∉ C) : B ⊓ C = zpowers x := by
@@ -58,13 +47,5 @@ theorem sr630e_mem_zpowers_of_mem [Finite G] {p : ℕ} (hp : p.Prime) {x c : G} 
   have heq : zpowers c = zpowers x := Subgroup.eq_of_le_of_card_ge hle (by rw [hcp, hcx])
   rw [heq]
   exact mem_zpowers x
-
-theorem sr630e_orderOf_conj (g h : G) : orderOf (g * h * g⁻¹) = orderOf h := by
-  have h1 := orderOf_injective (MulAut.conj g).toMonoidHom
-    (fun a b hab => (MulAut.conj g).injective hab) h
-  simpa [MulAut.conj_apply] using h1
-
-theorem sr630e_isElemAbelian_map {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A)
-    (φ : G →* G) : IsElemAbelian p (A.map φ) := CFSG.Open.IsElemAbelian.map hA _
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

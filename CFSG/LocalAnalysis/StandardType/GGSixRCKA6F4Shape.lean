@@ -23,20 +23,6 @@ open CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
 
 open scoped MatrixGroups
 
-private theorem rckCS_fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (x : G) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : x * y = y * x := by
-      calc x * y = x * y * x⁻¹ * x := by group
-        _ = y * x := by rw [h]
-    exact h'.symm
-  · intro h
-    calc x * y * x⁻¹ = y * x * x⁻¹ := by rw [← h]
-      _ = y := by group
-
 theorem rckF4_comp_shape
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (x : ↥(adjointGroup Tag.F4 K)) (hx : orderOf x = 3) :
@@ -94,12 +80,12 @@ theorem rckF4_comp_shape
       obtain ⟨i, hiq, -⟩ := hcomp L hL
       exact absurd
         (isSolvable_rationalComponent_of_a2a2 S hT hap hω3 hω1 hk3 hk0 hak hA2 hq2 i)
-        (not_isSolvable_of_isQuasisimple' hiq)
+        (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hiq)
   ·
     intro L hL
     have hcent : CFSG.Open.IsComponentOf L
         (Subgroup.centralizer ({x} : Set ↥(adjointGroup Tag.F4 K))) := by
-      rw [← rckCS_fixSubgroup_conj_eq_centralizer (x := x)]
+      rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj (x := x)]
       exact hL
     obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ :=
       CFSG.StandardType.A6Red.ggA6F4_comp_iso_sp (K := K) hK x hx L hcent
@@ -110,7 +96,7 @@ theorem rckF4_comp_shape
       exact charP_of_card_eq_prime_pow (f := 1)
         (by rw [← Nat.card_eq_fintype_card, hFcard]; norm_num)
     have hcenter : Subgroup.center (CFSG.Open.StatedSp 3 F) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := 3) (by norm_num)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (n := 3) (by norm_num)
     have hmap : (Subgroup.center ↥L).map e.toMonoidHom = ⊥ :=
       (Subgroup.map_center_eq e).trans hcenter
     exact Subgroup.map_injective e.injective (hmap.trans (Subgroup.map_bot _).symm)

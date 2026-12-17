@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,32 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_mul_card_inf_of_normal (A B : Subgroup G) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup G, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    ext g; simp [Subgroup.mem_subgroupOf]
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
-
 
 theorem factorization_card_pow {p : ℕ} [hp : Fact p.Prime] {k : ℕ} :
     (p ^ k).factorization p = k := by
@@ -50,7 +27,7 @@ theorem card_inf_sylow [Finite G] {p : ℕ} [hp : Fact p.Prime] {N H P : Subgrou
     (hPp : IsPGroup p ↥P) (hPc : Nat.card P = p ^ (Nat.card H).factorization p) :
     Nat.card ↥(P ⊓ N) = p ^ (Nat.card N).factorization p := by
   have hPN : P ≤ Subgroup.normalizer (N : Set G) := hPH.trans hHN
-  have h1 := card_sup_mul_card_inf hPN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPN
   have hNP : N ⊔ P ≤ H := sup_le hNH hPH
   have h0P : Nat.card P ≠ 0 := Nat.card_pos.ne'
   have h0N : Nat.card N ≠ 0 := Nat.card_pos.ne'
@@ -70,7 +47,7 @@ theorem card_inf_sylow [Finite G] {p : ℕ} [hp : Fact p.Prime] {N H P : Subgrou
   obtain ⟨j, hj⟩ := exists_card_eq_pow hpI
   have hjv : j = (Nat.card N).factorization p := by
     have : (Nat.card ↥(N ⊓ P)).factorization p = j := by rw [hj, factorization_card_pow]
-    simp only [Finsupp.add_apply] at hv3
+    simp only [add_apply] at hv3
     omega
   rw [inf_comm, hj, hjv]
 
@@ -98,17 +75,8 @@ theorem exists_invariant_sylow [Finite G] {p : ℕ} [hp : Fact p.Prime] {M B : S
   intro b hb
   have hb1 : b ∈ Subgroup.normalizer (P' : Set G) := Subgroup.le_normalizer (hBP' hb)
   have hb2 : b ∈ Subgroup.normalizer (M : Set G) := hBM hb
-  exact CFSG.LocalAnalysis.GLTheoremB.mem_normalizer_inf hb1 hb2
+  exact i183_mem_normalizer_inf hb1 hb2
 
-
-theorem card_le_of_isPGroup [Finite G] {p : ℕ} [hp : Fact p.Prime] {P M : Subgroup G}
-    (hPM : P ≤ M) (hP : IsPGroup p ↥P) : Nat.card P ≤ p ^ (Nat.card M).factorization p := by
-  obtain ⟨j, hj⟩ := exists_card_eq_pow hP
-  have hdvd : Nat.card P ∣ Nat.card M := Subgroup.card_dvd_of_le hPM
-  have := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2 hdvd p
-  rw [hj, factorization_card_pow] at this
-  rw [hj]
-  exact Nat.pow_le_pow_right hp.out.pos this
 
 theorem eq_of_le_sylow [Finite G] {p : ℕ} [hp : Fact p.Prime] {S S' M : Subgroup G}
     (hSS : S ≤ S') (hS'M : S' ≤ M) (hS' : IsPGroup p ↥S')
@@ -130,12 +98,12 @@ theorem card_sup_sylow [Finite G] {p : ℕ} [hp : Fact p.Prime] {M₁ M₂ S T :
     hcomm s hs t ht
   have hTn : T ≤ Subgroup.normalizer (S : Set G) := hTc'.trans (Subgroup.centralizer_le_normalizer _)
   have hSn1 : S ≤ Subgroup.centralizer (T : Set G) := fun s hs t ht => (hcomm s hs t ht).symm
-  have h1 := card_sup_mul_card_inf hTn
-  have h2 := card_sup_mul_card_inf h12
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTn
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf h12
   set D : Subgroup G := M₁ ⊓ M₂ with hD
   have hDM₁ : D ≤ M₁ := inf_le_left
   have hM₁D : M₁ ≤ Subgroup.normalizer (D : Set G) :=
-    fun g hg => mem_normalizer_inf (Subgroup.le_normalizer hg) (h21 hg)
+    fun g hg => i183_mem_normalizer_inf (Subgroup.le_normalizer hg) (h21 hg)
   have e1 : S = (S ⊔ T) ⊓ M₁ :=
     eq_of_le_sylow (le_inf le_sup_left hS) inf_le_right (hST.to_inf_left) hSc
   have e2 : T = (S ⊔ T) ⊓ M₂ :=
@@ -165,7 +133,7 @@ theorem card_sup_sylow [Finite G] {p : ℕ} [hp : Fact p.Prime] {M₁ M₂ S T :
       (Nat.card M₁ * Nat.card M₂).factorization p := by rw [h2]
   rw [Nat.factorization_mul (h0 _) (h0 _), Nat.factorization_mul (h0 _) (h0 _)] at f1
   rw [Nat.factorization_mul (h0 _) (h0 _), Nat.factorization_mul (h0 _) (h0 _)] at f2
-  simp only [Finsupp.add_apply] at f1 f2
+  simp only [add_apply] at f1 f2
   have g1 : (Nat.card ↥(S ⊓ T)).factorization p = (Nat.card D).factorization p := by
     rw [hIc, factorization_card_pow]
   have g2 : (Nat.card S).factorization p = (Nat.card M₁).factorization p := by

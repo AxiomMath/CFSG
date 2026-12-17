@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN8Basic
 public import CFSG.Quasithin.EmptyFaithful.SzN4Local
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,39 +46,6 @@ end Facts
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem szN8_odd_of_three {P : Subgroup G} (hP3 : IsPGroup 3 P) {x : G} (hx : x ∈ P) :
-    Odd (orderOf x) := by
-  obtain ⟨n, hn⟩ := hP3 ⟨x, hx⟩
-  have h1 : x ^ 3 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have h2 : orderOf x ∣ 3 ^ n := orderOf_dvd_of_pow_eq_one h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h2
-  rw [hj]
-  exact Odd.pow (by decide)
-
-theorem szN8_eq_one_of_three {P L : Subgroup G} (hP3 : IsPGroup 3 P) {x : G} (hx : x ∈ P)
-    (hxL : x ∈ pCoreOf 2 L) : x = 1 :=
-  szN4_eq_one_of_mem_pCoreOf_of_pow (L := L) hxL (m := orderOf x) (szN8_odd_of_three hP3 hx)
-    (pow_orderOf_eq_one x)
-
-omit [Finite G] in
-theorem szN8_mem_of_two_pow_mem {N : Subgroup G} {y : G} (hy : Odd (orderOf y)) {j : ℕ}
-    (h : y ^ (2 ^ j) ∈ N) : y ∈ N := by
-  obtain ⟨k, hk⟩ := hy
-  have e : 2 * (k + 1) = orderOf y + 1 := by omega
-  have key : ∀ i : ℕ, y ^ ((orderOf y + 1) ^ i) = y := by
-    intro i
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      have e1 : (orderOf y + 1) ^ (i + 1) =
-          orderOf y * (orderOf y + 1) ^ i + (orderOf y + 1) ^ i := by ring
-      rw [e1, pow_add, pow_mul, pow_orderOf_eq_one, one_pow, one_mul, ih]
-  have h1 : (y ^ (2 ^ j)) ^ ((k + 1) ^ j) = y := by
-    rw [← pow_mul, ← mul_pow, e, key]
-  have h2 := N.pow_mem h ((k + 1) ^ j)
-  rwa [h1] at h2
 
 end Helpers
 
@@ -202,7 +172,7 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
   have hP3 : IsPGroup 3 P := S.isPGroup.map Y.subtype
   have haP : a ∈ P := ⟨a', hS (Subgroup.mem_zpowers a'), rfl⟩
   have hPe : ∀ x ∈ P, x ^ 3 = 1 := fun x hx =>
-    szN8_odd_pow_three hQe (hPY hx) (szN8_odd_of_three hP3 hx)
+    szN8_odd_pow_three hQe (hPY hx) (odd_orderOf_of_mem_isPGroup_three hP3 hx)
   obtain ⟨u, hu⟩ := IsPGroup.iff_card.mp (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥Y) 2)
   obtain ⟨b, hb23, hb⟩ : ∃ b : ℕ, (b = 2 ∨ b = 3) ∧ Nat.card (OTwoQuot Y) = 3 ^ b := by
     rcases hQcard with h | h
@@ -215,7 +185,7 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
     rw [hb, hu]
   have hPcard : Nat.card P = 3 ^ b := by
     rw [Subgroup.card_map_of_injective Y.subtype_injective, S.card_eq_multiplicity, hYcard,
-      Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.factorization_pow, Nat.factorization_pow]
     simp [Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num)]
@@ -223,7 +193,7 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
     szN8_normalizer_le_Cs L (hYN (hPY hx))
   have hinnerP : ∀ y ∈ P, ∃ x ∈ L, x⁻¹ * y ∈ szN8Cs L := by
     intro y hy
-    obtain ⟨x, hxL, hx⟩ := hinner y (hPY hy) (szN8_odd_of_three hP3 hy)
+    obtain ⟨x, hxL, hx⟩ := hinner y (hPY hy) (odd_orderOf_of_mem_isPGroup_three hP3 hy)
     refine ⟨x, hxL, szN8_mem_Cs.mpr ⟨?_, hx⟩⟩
     exact (Subgroup.normalizer _).mul_mem
       ((Subgroup.normalizer _).inv_mem (Subgroup.le_normalizer hxL)) (hYN (hPY hy))
@@ -233,21 +203,21 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
   have hS6 : Nat.card P ≤ 3 * Nat.card ↥(P ⊓ szN8Cs L) :=
     szN8_index_le_three hP3 hPe hP𝒞N hinnerP hL𝒞p hrank
   have hPAle : P ⊓ L ≤ oTwoUpper (Y ⊓ L) := fun x hx =>
-    mem_oTwoUpper_of_odd ⟨hPY hx.1, hx.2⟩ (szN8_odd_of_three hP3 hx.1)
+    mem_oTwoUpper_of_odd ⟨hPY hx.1, hx.2⟩ (odd_orderOf_of_mem_isPGroup_three hP3 hx.1)
   have hPBle : P ⊓ szN8Cs L ≤ oTwoUpper (Y ⊓ szN8Cs L) := fun x hx =>
-    mem_oTwoUpper_of_odd ⟨hPY hx.1, hx.2⟩ (szN8_odd_of_three hP3 hx.1)
+    mem_oTwoUpper_of_odd ⟨hPY hx.1, hx.2⟩ (odd_orderOf_of_mem_isPGroup_three hP3 hx.1)
   have hcomm : ∀ x ∈ P ⊓ L, ∀ y ∈ P ⊓ szN8Cs L, x * y = y * x := by
     intro x hx y hy
     have h1 : x * y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 L := (szN8_mem_Cs.mp hy.2).2 x hx.2
     have h2 : x * y * x⁻¹ * y⁻¹ ∈ P :=
       P.mul_mem (P.mul_mem (P.mul_mem hx.1 hy.1) (P.inv_mem hx.1)) (P.inv_mem hy.1)
-    have h3 := szN8_eq_one_of_three hP3 h2 h1
+    have h3 := LocalAnalysis.UniquenessCase.UC22.R8107E3.eq_one_of_mem_of_mem_pCoreOf hP3 h2 h1
     exact commutatorElement_eq_one_iff_mul_comm.mp (by rw [commutatorElement_def]; exact h3)
   have hPAB : (P ⊓ L) ⊓ (P ⊓ szN8Cs L) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     have h1 : x ∈ pCoreOf 2 L := hL𝒞 ⟨hx.1.2, hx.2.2⟩
-    exact Subgroup.mem_bot.mpr (szN8_eq_one_of_three hP3 hx.1.1 h1)
+    exact Subgroup.mem_bot.mpr (LocalAnalysis.UniquenessCase.UC22.R8107E3.eq_one_of_mem_of_mem_pCoreOf hP3 hx.1.1 h1)
   have hPAN : P ⊓ L ≤ Subgroup.normalizer ((P ⊓ szN8Cs L : Subgroup G) : Set G) := by
     intro x hx
     rw [Subgroup.mem_normalizer_iff]
@@ -265,7 +235,7 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
       have e3 : (x * h * x⁻¹) * x⁻¹ * x = x * h * x⁻¹ := by group
       rw [e3] at e
       rwa [← e]
-  have hcardAB := szN8_card_sup_mul_card_inf hPAN
+  have hcardAB := nfCard_sup_mul_card_inf hPAN
   rw [hPAB, Subgroup.card_bot, mul_one] at hcardAB
   have hPA3 : Nat.card ↥(P ⊓ L) = 3 := by
     have hle := hrank (P ⊓ L) inf_le_right (hP3.to_inf_left) (fun x hx => hPe x hx.1)
@@ -316,7 +286,7 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
       have h2 : y ^ N'.index ∈ oTwoUpper (Y ⊓ L) ⊔ oTwoUpper (Y ⊓ szN8Cs L) :=
         Subgroup.mem_subgroupOf.mp h1
       rw [hj] at h2
-      exact szN8_mem_of_two_pow_mem hyo h2
+      exact mem_of_odd_of_two_pow_mem hyo h2
     calc Y = oTwoUpper Y := hY2.symm
       _ ≤ _ := h1
   refine ⟨le_antisymm hYle hNY, ?_⟩
@@ -370,7 +340,7 @@ theorem szN8_decomp {Y L : Subgroup G} (hYN : Y ≤ Subgroup.normalizer (L : Set
       have h1 : ((x : ↥Y)) ∈ CFSG.Open.pCore 2 ↥Y := (QuotientGroup.eq_one_iff _).mp hx
       have h2 : ((x : ↥Y) : G) ∈ pCoreOf 2 Y := ⟨_, h1, rfl⟩
       have h3 : ((x : ↥Y) : G) ∈ P := ⟨_, x.2, rfl⟩
-      have h4 := szN8_eq_one_of_three hP3 h3 h2
+      have h4 := LocalAnalysis.UniquenessCase.UC22.R8107E3.eq_one_of_mem_of_mem_pCoreOf hP3 h3 h2
       refine Subgroup.mem_bot.mpr (Subtype.ext (Subtype.ext h4))
     have hcardS : Nat.card (OTwoQuot Y) ≤ Nat.card ↥(S : Subgroup ↥Y) := by
       have hmap : Nat.card ↥((S : Subgroup ↥Y).map Y.subtype) = Nat.card ↥(S : Subgroup ↥Y) :=

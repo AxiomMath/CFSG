@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLProof
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +42,7 @@ theorem e6RowXiCaseLInput_holds : E6RowXiCaseLInput := by
     exact hZ
   have hΛL := perfectCore_inf_centralizer_le hw.standard (isSolvable_outer_of_mulEquiv_F4 e)
     hw.mem_centralizer hw.orderOf_eq M
-  have := charP_two_of_natCard_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   obtain ⟨J, eJ, hmod⟩ := exists_xiCaseLModel_E6 hf hK' hη hx
   exact false_of_caseL_model hf hw.card_eq e hw.center_eq_bot hw.orderOf_eq hw.mem_centralizer
     hK' hmod e₀ htN hψ hZM eM htM hφ hΛL hwM hwL hwx hwΛ hcomm htwN hφ'
@@ -72,8 +74,8 @@ theorem twistedE6RowXiCaseLInput_holds : TwistedE6RowXiCaseLInput := by
   have hΛL := perfectCore_inf_centralizer_le hw.standard (isSolvable_outer_of_mulEquiv_F4 e)
     hw.mem_centralizer hw.orderOf_eq M
   have hk : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  have := charP_two_of_natCard_eq_two_pow hk
-  have : Finite (GaloisField 2 f) := finite_of_natCard_eq_two_pow hk
+  have := charTwo_of_natCard_eq_two_pow hk
+  have : Finite (GaloisField 2 f) := finite_of_card_eq_two_pow hk
   obtain ⟨J, eJ, A, hmod⟩ := exists_xiCaseLModel_twistedE6 hf hK₂ hσ hη hx
   exact false_of_caseL_model hf hw.card_eq e hw.center_eq_bot hw.orderOf_eq hw.mem_centralizer
     hk hmod e₀ htN hψ hZM eM htM hφ hΛL hwM hwL hwx hwΛ hcomm htwN hφ'

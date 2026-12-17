@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Plane
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Sylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -31,7 +34,7 @@ theorem ExtremalObstruction.isPConstrained_normalizer_zpowers (hS : Setting G)
     le_normalizer_zpowers_of_le_centralizer hzc
   have hCN₀ : centralizer (D : Set G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      (centralizer_singleton_le_normalizer_zpowers z)
+      (ggCentralizer_le_normalizer_zpowers z)
   have hCM : centralizer (D : Set G) ≤ M := hCN₀.trans hN₀M
   have hzN₀ : z ∈ normalizer ((zpowers z : Subgroup G) : Set G) := le_normalizer (mem_zpowers z)
   have hcat : CFSG.AGLEmbedding.CatalogSimpleSections
@@ -86,7 +89,7 @@ theorem ExtremalObstruction.isPConstrained_normalizer_zpowers_of_inf_le (hS : Se
     CFSG.ABGLocalTools.IsPConstrained p (normalizer ((zpowers z : Subgroup G) : Set G)) := by
   have hCM : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   exact hext.isPConstrained_normalizer_zpowers hS hD1 hK hp hPD hDab hzD hz1 hzc hzp hN₀M
     ((hext.isSylowOf_centralizer_iff hS hD1 hp hPD hDab hCM hzD hz1 hzc hN₀M).mpr hCP)
 

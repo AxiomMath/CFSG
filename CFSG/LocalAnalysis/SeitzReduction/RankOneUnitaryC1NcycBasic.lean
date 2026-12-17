@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryNotSylowBasic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
 
 public section
 
@@ -12,30 +15,6 @@ open Subgroup CFSG.GH74.Uniqueness.Bender
 section General
 
 variable {G : Type*} [Group G]
-
-theorem ncyc_exists_mul_of_mem_sup {H K : Subgroup G} (hH : H ≤ normalizer (K : Set G)) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hx' : x ∈ ((H ⊔ K : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_left_le_normalizer_right H K hH] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem ncyc_mem_zpowers_of_orderOf_dvd {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (h : orderOf x ∣ orderOf y) : x ∈ zpowers y := by
-  have hle : zpowers x ≤ zpowers y := by
-    rw [IsCyclic.subgroup_le_iff_card_dvd, Nat.card_zpowers, Nat.card_zpowers]
-    exact h
-  exact hle (mem_zpowers x)
-
-theorem ncyc_mem_zpowers_or_mem_zpowers {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    (hC : IsPGroup 2 C) (x y : C) : x ∈ zpowers y ∨ y ∈ zpowers x := by
-  obtain ⟨α, hα⟩ := IsPGroup.iff_orderOf.mp hC x
-  obtain ⟨β, hβ⟩ := IsPGroup.iff_orderOf.mp hC y
-  rcases le_total α β with h | h
-  · left
-    exact ncyc_mem_zpowers_of_orderOf_dvd (by rw [hα, hβ]; exact Nat.pow_dvd_pow 2 h)
-  · right
-    exact ncyc_mem_zpowers_of_orderOf_dvd (by rw [hα, hβ]; exact Nat.pow_dvd_pow 2 h)
 
 theorem ncyc_card_inf_centralizer_mul_le [Finite G] {T₁ U A₁ W : Subgroup G} {x : G}
     (hcomm : ∀ y ∈ T₁, ∀ u ∈ U, y * u = u * y) (hinf : T₁ ⊓ U ≤ A₁) (hA₁W : A₁ ≤ W)
@@ -64,7 +43,7 @@ theorem ncyc_card_inf_centralizer_mul_le [Finite G] {T₁ U A₁ W : Subgroup G}
   have hCle : C ≤ W ⊔ U := by
     intro c hc
     obtain ⟨hcTU, hcx⟩ := mem_inf.mp hc
-    obtain ⟨y, hy, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hT₁N hcTU
+    obtain ⟨y, hy, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hT₁N hcTU
     have hxc : x * (y * u) * x⁻¹ = y * u := by
       have := mem_centralizer_singleton_iff.mp hcx
       calc x * (y * u) * x⁻¹ = (y * u) * x * x⁻¹ := by rw [this]
@@ -80,11 +59,11 @@ theorem ncyc_card_inf_centralizer_mul_le [Finite G] {T₁ U A₁ W : Subgroup G}
           _ = u * (x * u * x⁻¹)⁻¹ := by rw [h1]; group
       rw [e]
       exact mul_mem hu (inv_mem (hxU u hu))
-    exact mul_mem (mem_sup_left (hW y hy hmem)) (mem_sup_right hu)
+    exact mul_mem (Subgroup.mem_sup_left (hW y hy hmem)) (Subgroup.mem_sup_right hu)
   have hCU : C ⊓ U = U ⊓ centralizer ({x} : Set G) := by
     ext z
     simp only [mem_inf, hCdef]
-    exact ⟨fun ⟨⟨_, h2⟩, h3⟩ => ⟨h3, h2⟩, fun ⟨h1, h2⟩ => ⟨⟨mem_sup_right h1, h2⟩, h1⟩⟩
+    exact ⟨fun ⟨⟨_, h2⟩, h3⟩ => ⟨h3, h2⟩, fun ⟨h1, h2⟩ => ⟨⟨Subgroup.mem_sup_right h1, h2⟩, h1⟩⟩
   have hCN : C ≤ normalizer (U : Set G) := by
     intro c hc
     exact (sup_le hT₁N hUnn) (mem_inf.mp hc).1
@@ -129,7 +108,7 @@ theorem pow_four_eq_one_of_mem_sup (h : U3Start G L f t T)
   have hy4 : y ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hA₁sq _ (hsq y hy)]
   have hz4 : z ^ 4 = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
     · exact one_pow 4
     · rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h.sq_eq_one, one_pow]
   rw [hyz.mul_pow, hy4, hz4, one_mul]
@@ -137,12 +116,12 @@ theorem pow_four_eq_one_of_mem_sup (h : U3Start G L f t T)
 theorem exists_pow_four_eq_one (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {a b : G} (ha : a ∈ T)
     (hb : b ∈ T) : ∃ k : ℤ, (a ^ k * b) ^ 4 = 1 ∨ (b ^ k * a) ^ 4 = 1 := by
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨φ, hker, hcyc⟩ := h.exists_outHom_of_card_sylow hS2
   have hp : IsPGroup 2 φ.range :=
     h.isPGroup.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   have hcyc' : IsCyclic φ.range := hcyc
-  rcases ncyc_mem_zpowers_or_mem_zpowers hp (φ.rangeRestrict ⟨a, ha⟩)
+  rcases mem_zpowers_or_of_isCyclic hp (φ.rangeRestrict ⟨a, ha⟩)
       (φ.rangeRestrict ⟨b, hb⟩) with hab | hba
   · obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hab
     have hk' : φ ⟨b, hb⟩ ^ k = φ ⟨a, ha⟩ := by
@@ -181,7 +160,7 @@ theorem false_of_conj_of_pow_four (h : U3Start G L f t T)
       _ = g * ((g⁻¹ * t * g) * p) * g⁻¹ := by rw [hpc]
       _ = t * (g * p * g⁻¹) := by group
   have hP'p : IsPGroup 2 P' := hP.map _
-  obtain ⟨c, -, hc⟩ := exists_conj_mem_of_isSylowOf hTsyl hP'C hP'p
+  obtain ⟨c, -, hc⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hTsyl hP'C hP'p
   set ψ := MulAut.conj (c⁻¹ * g) with hψdef
   have hψ : ∀ x : G, c⁻¹ * ((MulAut.conj g).toMonoidHom x) * c = ψ x := by
     intro x

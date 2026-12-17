@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Tags
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Top
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23GL32
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Solv
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -18,8 +19,6 @@ open Equiv CFSG.KC.Misc.Clos CFSG.KC.Misc.GH23 CFSG.OddStandard.SmallF3.HarrisU3
 theorem xn_pos : ∀ x < 49, 0 < XN x := by decide +kernel
 
 theorem nn41 : NN 41 = 168 := by decide +kernel
-
-theorem members_length : members.length = 41 := by decide +kernel
 
 theorem ref_lo {r : ℕ} (h : r < 42) :
     gE r = eM r ∧ gN r = NN r ∧ refGens r = (List.range (NG r)).map (gM r) := by
@@ -73,8 +72,8 @@ theorem ref_exact {r : ℕ} (hr : r < 91) :
     rw [h1, h2]
     have hb := XK.all x hx
     unfold xB at hb
-    obtain ⟨ht, hb⟩ := CFSG.KC.Misc.Clos.andB_eq_true hb
-    obtain ⟨hs, hc⟩ := CFSG.KC.Misc.Clos.andB_eq_true hb
+    obtain ⟨ht, hb⟩ := CFSG.KS.Mat3.andB_true3 hb
+    obtain ⟨hs, hc⟩ := CFSG.KS.Mat3.andB_true3 hb
     exact gh23_clos h3 (ref_valid hr) (xn_pos x hx) (all_of_allR ht) (all_of_allR hs)
       (all_of_allR hc)
 
@@ -282,8 +281,8 @@ theorem member_spec (m : ℕ) (hm : m < 41) :
       unfold closedAt at hc
       rw [CFSG.KC.Misc.Clos.allN_iff] at hc
       have hc' := hc j hj
-      rw [CFSG.KC.Misc.Clos.letB_eq] at hc'
-      obtain ⟨h1, h2⟩ := CFSG.KC.Misc.Clos.andB_eq_true hc'
+      rw [CFSG.KC.Misc.E6Std.letB_eq'] at hc'
+      obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hc'
       exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
     obtain ⟨e1⟩ := gh23_gl_exact (φ := wM m) (ψ := fun t => wM m (NN m + t)) (gens_ok m hm)
       (member_exact m hm).2 q2_exact.2 (member_exact m hm).1 q2_exact.1 hNN hCT
@@ -300,7 +299,7 @@ theorem member_spec (m : ℕ) (hm : m < 41) :
 theorem members_spec : ∀ m ∈ members, GH23Spec (gh23Sub m.gens) := by
   intro m hm
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hm
-  have hs := member_spec i (by rw [members_length] at hi; exact hi)
+  have hs := member_spec i (by rw [GH23Lat.members_length] at hi; exact hi)
   rwa [List.getD_eq_getElem _ _ hi] at hs
 
 end CertificateChecks.KernelMisc.GH23Tag

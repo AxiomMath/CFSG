@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Tools2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -29,20 +33,6 @@ theorem good53_of_conj {S L Q : Subgroup G} {w x : G}
   · rw [show (x * g)⁻¹ * w * (x * g) = g⁻¹ * (x⁻¹ * w * x) * g by group]
     exact hgZ s hs
 
-omit [Finite G] in
-theorem mem_normalizer_of_le_centralizer {P : Subgroup G} {w : G}
-    (hP : P ≤ centralizer ({w} : Set G)) : w ∈ normalizer (P : Set G) :=
-  mem_normalizer_iff.mpr fun y => ⟨fun hy => by
-    rw [(mem_centralizer_singleton_iff.mp (hP hy)).symm, mul_inv_cancel_right]; exact hy,
-    fun hy => by
-      have h1 := mem_centralizer_singleton_iff.mp (hP hy)
-      have h2 : y = w * y * w⁻¹ := by
-        calc y = w⁻¹ * (w * y * w⁻¹) * w := by group
-          _ = w⁻¹ * (w * (w * y * w⁻¹) * w⁻¹) * w := by rw [← h1, mul_inv_cancel_right]
-          _ = w * y * w⁻¹ := by group
-      rw [h2]
-      exact hy⟩
-
 theorem exists_conj_isSylowOf_centralizer_of_sylow_normalizer
     {L Q S : Subgroup G} (hS : IsSylowOf 2 S (normalizer (L : Set G)))
     (hQ : Q = S ⊓ coreActionKernel L)
@@ -57,21 +47,21 @@ theorem exists_conj_isSylowOf_centralizer_of_sylow_normalizer
   set K := centralizer ({w} : Set G) ⊓ normalizer (L : Set G) with hK
   have hRK : S ⊓ L ≤ K := le_inf (fun r hr =>
     mem_centralizer_singleton_iff.mpr (hcomm r hr w hwQ)) (inf_le_left.trans hS.le)
-  obtain ⟨S₀, hS₀, hRS₀⟩ := exists_isSylowOf_ge_of_le hRK (hS.isPGroup.to_le inf_le_left)
+  obtain ⟨S₀, hS₀, hRS₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hRK (hS.isPGroup.to_le inf_le_left)
   have hwK : w ∈ K := ⟨mem_centralizer_singleton_iff.mpr rfl, hS.le (hQS hwQ)⟩
   have hwS₀ : w ∈ S₀ := by
     have hw2 : IsPGroup 2 (zpowers w) := hQsyl.to_le (zpowers_le.mpr hwQ)
     have hwN : zpowers w ≤ normalizer (S₀ : Set G) :=
-      zpowers_le.mpr (mem_normalizer_of_le_centralizer (hS₀.le.trans inf_le_left))
+      zpowers_le.mpr (u1cb1_c_mem (hS₀.le.trans inf_le_left))
     have heq := hS₀.eq_of_le le_sup_left (sup_le hS₀.le (zpowers_le.mpr hwK))
       (hS₀.isPGroup.to_sup_of_normal_left' hw2 hwN)
-    exact heq ▸ mem_sup_right (mem_zpowers w)
+    exact heq ▸ Subgroup.mem_sup_right (mem_zpowers w)
   obtain ⟨x, hxN, hx⟩ :=
-    exists_conj_le_of_isSylowOf hS (hS₀.le.trans inf_le_right) hS₀.isPGroup
+    LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS (hS₀.le.trans inf_le_right) hS₀.isPGroup
   have hxR : x ∈ normalizer ((S ⊓ L : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conjugate_eq (eq_of_le_of_card_ge (conjugate_le_of_forall
-      fun r hr => mem_inf.mpr ⟨hx r (hRS₀ hr), ?_⟩) (card_conjugate_eq_card _ x).ge)
-    exact conj_mem_of_mem_normalizer hxN (mem_inf.mp hr).2
+    refine CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (eq_of_le_of_card_ge (conjugate_le_of_forall
+      fun r hr => mem_inf.mpr ⟨hx r (hRS₀ hr), ?_⟩) (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ x).ge)
+    exact conj_inv_mem_of_mem_normalizer hxN (mem_inf.mp hr).2
   have hw'Q : x⁻¹ * w * x ∈ Q := by
     rw [hQ]
     refine mem_inf.mpr ⟨hx w hwS₀, ?_⟩
@@ -96,7 +86,7 @@ theorem exists_conj_isSylowOf_centralizer_of_sylow_normalizer
       _ = x * ((x⁻¹ * w * x) * p) * x⁻¹ := by rw [h2]
       _ = w * (x * p * x⁻¹) := by group
   have h2 : Nat.card P' ≤ Nat.card S₀ := by
-    rw [← card_conjugate_eq_card P' x⁻¹, hS₀.card_eq]
+    rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card P' x⁻¹, hS₀.card_eq]
     exact card_le_twoPart (hP'.isPGroup.map _) h1
   have h3 : conjugate S₀ x ≤ S ⊓ centralizer ({x⁻¹ * w * x} : Set G) := by
     refine conjugate_le_of_forall fun a ha => mem_inf.mpr ⟨hx a ha, ?_⟩
@@ -106,7 +96,7 @@ theorem exists_conj_isSylowOf_centralizer_of_sylow_normalizer
       _ = x⁻¹ * (w * a) * x := by rw [h4]
       _ = x⁻¹ * w * x * (x⁻¹ * a * x) := by group
   calc Nat.card P' ≤ Nat.card S₀ := h2
-    _ = Nat.card (conjugate S₀ x) := (card_conjugate_eq_card _ _).symm
+    _ = Nat.card (conjugate S₀ x) := (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _).symm
     _ ≤ _ := card_le_of_le h3
 
 theorem isSylowOf_centralizer_of_not_good_generic
@@ -147,7 +137,7 @@ theorem isSylowOf_centralizer_of_not_good_generic
     have hlt : S ⊓ centralizer ({w} : Set G) < S := lt_of_le_of_ne inf_le_left fun h1 =>
       hwZ fun s hs => mem_centralizer_singleton_iff.mp (mem_inf.mp (h1.symm ▸ hs :
         s ∈ S ⊓ centralizer ({w} : Set G))).2
-    obtain ⟨n, hnS, hnS0, hnN⟩ := exists_mem_normalizer_not_mem_of_lt hS2 hlt
+    obtain ⟨n, hnS, hnS0, hnN⟩ := exists_mem_normalizer_of_lt hS2 hlt
     have h1 : n * w * n⁻¹ ∈ S ⊓ centralizer ({w} : Set G) :=
       (mem_normalizer_iff.mp hnN w).mp hwS0
     have h2 : n * w * n⁻¹ * (n * w * n⁻¹) = 1 := by
@@ -171,11 +161,11 @@ theorem isSylowOf_centralizer_of_not_good_generic
     · exact ⟨n, hnS, h3⟩
   refine ⟨?_, hn⟩
   by_contra hnot
-  obtain ⟨S₁, hS₁, hS0S₁⟩ := exists_isSylowOf_ge_of_le (inf_le_right :
+  obtain ⟨S₁, hS₁, hS0S₁⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (inf_le_right :
     S ⊓ centralizer ({w} : Set G) ≤ centralizer ({w} : Set G)) (hS2.to_le inf_le_left)
   have hlt : S ⊓ centralizer ({w} : Set G) < S₁ :=
     lt_of_le_of_ne hS0S₁ fun h1 => hnot (h1 ▸ hS₁)
-  obtain ⟨s, hsS₁, hsS0, hsN⟩ := exists_mem_normalizer_not_mem_of_lt hS₁.isPGroup hlt
+  obtain ⟨s, hsS₁, hsS0, hsN⟩ := exists_mem_normalizer_of_lt hS₁.isPGroup hlt
   have hsw : s ∈ centralizer ({w} : Set G) := hS₁.le hsS₁
   have hsz : ¬ s * z = z * s := by
     intro hsz
@@ -184,7 +174,7 @@ theorem isSylowOf_centralizer_of_not_good_generic
     have hs2 : IsPGroup 2 (zpowers s) := hS₁.isPGroup.to_le (zpowers_le.mpr hsS₁)
     have hp := (hS2.to_le inf_le_left).to_sup_of_normal_left' hs2 (zpowers_le.mpr hsN)
     have heq := hS0.eq_of_le le_sup_left (sup_le hS0.le (zpowers_le.mpr hsK)) hp
-    exact hsS0 (heq ▸ mem_sup_right (mem_zpowers s))
+    exact hsS0 (heq ▸ Subgroup.mem_sup_right (mem_zpowers s))
   have hzs : s * z * s⁻¹ ∈ S ⊓ centralizer ({w} : Set G) :=
     (mem_normalizer_iff.mp hsN z).mp hzS0
   have hzsK : s * z * s⁻¹ ∈ coreActionKernel K :=
@@ -194,7 +184,7 @@ theorem isSylowOf_centralizer_of_not_good_generic
     rw [show s * z * s⁻¹ * (s * z * s⁻¹) = s * (z * z) * s⁻¹ by group, hz22]; group
   have hsR : s ∈ normalizer ((S ⊓ L : Subgroup G) : Set G) := by
     rw [← hroot]
-    exact FooteLit.mem_normalizer_inf' hsN (hCW hsw)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsN (hCW hsw)
   have hgood : ∀ g ∈ normalizer ((S ⊓ L : Subgroup G) : Set G), g⁻¹ * w * g = z →
       Good53 S L P w := fun g hg hgz =>
     ⟨g, hg, by rw [hgz]; exact hzP, by rw [hgz]; exact hzS⟩

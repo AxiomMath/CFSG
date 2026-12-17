@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.I112L227
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Final
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,7 +15,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup lieOrderBridge_holds)
-open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (lie_char_part amb_lie_order card_alt)
+open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (lie_char_part amb_lie_order)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut barOf)
 
@@ -98,7 +102,7 @@ theorem not_isChevSimple_L227 {r : ℕ} (hr3 : r ≠ 3) {X : Type} [Group X] [Fi
     | alternating n hn5 =>
       simp only [ambiguousChev] at hi
       have hc : Nat.card X = n.factorial / 2 :=
-        (Nat.card_congr e.toEquiv).trans (card_alt n (by omega))
+        (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> rw [hcard] at hc <;>
         norm_num [Nat.factorial] at hc
     | lie d =>
@@ -118,7 +122,7 @@ theorem alt_case {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 5 ≤ n)
   have hα3 : α ^ 3 = 1 := by rw [hα, ← map_pow, hβ, map_one]
   have hα1 : α ≠ 1 := fun h => hβ1 ((MulAut.congr e).injective (by rw [← hα, h, map_one]))
   have hC : GLAPComponent 3 (fixSubgroup α) (I.map e.toMonoidHom) := by
-    rw [hα, CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr e β]
+    rw [hα, kdc_fixSubgroup_congr e β]
     exact glaPComponent_map Nat.prime_three e.toMonoidHom
       (CFSG.HardMathSupport.Dickson.DefCharOuter.Export.FixedData3.coprime_inf_ker
         e.toMonoidHom e.injective _) hI
@@ -127,7 +131,7 @@ theorem alt_case {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 5 ≤ n)
     (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3
       (I.equivMapOfInjective e.toMonoidHom e.injective)).trans f
   have hc : Nat.card (PSimple 3 I) = m.factorial / 2 :=
-    (Nat.card_congr e2.toEquiv).trans (card_alt m (by omega))
+    (Nat.card_congr e2.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt m (by omega))
   rw [hcard] at hc
   rcases lt_or_ge m 8 with h8 | h8
   · interval_cases m <;> norm_num [Nat.factorial] at hc
@@ -136,66 +140,15 @@ theorem alt_case {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 5 ≤ n)
     omega
 
 
-private theorem lieIndexChar_eq (d : TauCeti.LieTypeIndex) :
-    CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = d.characteristic := by
-  cases d <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar]
-
 theorem lie_ne_three_case {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (d : TauCeti.ValidLieTypeIndex)
     (e : S ≃* (TauCeti.CFSGIndex.lie d).Group) (hd3 : d.1.characteristic ≠ 3)
     (β : MulAut S) (hβ : β ^ 3 = 1) (I : Subgroup S) (hI : GLAPComponent 3 (fixSubgroup β) I)
     (hL : catalogIs (PSimple 3 I) (onLie (isL2 27))) : False := by
   have h := (lieComp_holds S hs hna d ⟨e⟩ β hβ I hI).1.chev
-  rw [lieIndexChar_eq] at h
+  rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic] at h
   exact not_isChevSimple_L227 hd3 hL h
 
-
-private theorem prime_pow_27 {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h : p ^ f = 27) :
-    p = 3 ∧ f = 3 := by
-  have hp3 : p = 3 := by
-    have hd : p ∣ 3 := hp.dvd_of_dvd_pow (show p ∣ 3 ^ 3 by
-      rw [show (3 : ℕ) ^ 3 = 27 by norm_num, ← h]
-      exact dvd_pow_self p hf.ne')
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (show 3 ^ f = 3 ^ 3 by norm_num [h])⟩
-
-private theorem isL2_elim {n : ℕ} {ℓ : TauCeti.LieTypeIndex} (h : isL2 n ℓ) :
-    ∃ q : TauCeti.PrimePower, ℓ = .A 1 q ∧ q.card = n := by
-  cases ℓ
-  case A r q =>
-    rcases r with _ | _ | r
-    · exact False.elim h
-    · exact ⟨q, rfl, h⟩
-    · exact False.elim h
-  all_goals exact False.elim h
-
-theorem catalog_iso_psl {S : Type} [Group S] (h : catalogIs S (onLie (isL2 27))) :
-    Nonempty (S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 3)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic p hp => exact False.elim hi
-  | alternating n hn => exact False.elim hi
-  | lie d =>
-    obtain ⟨ℓ, hv⟩ := d
-    have hℓ : isL2 27 ℓ := hi
-    obtain ⟨q, rfl, hq⟩ := isL2_elim hℓ
-    obtain ⟨p, f, hpp, hff⟩ := q
-    have hpf : p ^ f = 27 := (TauCeti.PrimePower.card_def _).symm.trans hq
-    obtain ⟨rfl, rfl⟩ := prime_pow_27 hpp hff hpf
-    have : Fact (Nat.Prime 3) := ⟨hpp⟩
-    exact ⟨e.trans (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 ⟨3, 3, hpp, hff⟩ hv)⟩
-  | sporadic name => exact False.elim hi
-
-theorem isL227_of_catalogIs {X : Type} [Group X] (h : catalogIs X (onLie (isL2 27))) :
-    CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven X := by
-  obtain ⟨e⟩ := catalog_iso_psl h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨GaloisField 3 3, inferInstance, inferInstance, ?_, ⟨e.trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 (GaloisField 3 3))⟩⟩
-  rw [GaloisField.card 3 3 (by norm_num)]
-  norm_num
 
 theorem lie_three_inner_case {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (d : TauCeti.ValidLieTypeIndex)
@@ -224,7 +177,7 @@ theorem lie_three_outer_case {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup
   have hdata := ((CFSG.HardMathSupport.Dickson.DefCharOuter.Export.outerCentAll_holds
     (CFSG.Yardstones.Md42047359a2a.lieFamily d.1)).2 S hs hna d rfl ⟨e⟩ 3 Nat.prime_three
       (by norm_num) hd3.symm β hord hout)
-  exact hdata.l227 rfl I hI (isL227_of_catalogIs hL) ξ hξ hξβ hN
+  exact hdata.l227 rfl I hI (H196OC.isLTwoTwentySeven_of_catalogIs hL) ξ hξ hξβ hN
 
 
 theorem s_level (hSpor : KDL227Spor) {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)

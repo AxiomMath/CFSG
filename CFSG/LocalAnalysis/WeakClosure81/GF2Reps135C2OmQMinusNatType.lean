@@ -16,31 +16,10 @@ section Helpers
 
 variable {K k : Type} [Field K] [Finite K] [CharP K 2] [Field k] [CharP k 2] {b c : K}
 
-private theorem c2slomqmn_epsHt_single {n : ℕ} (i : Fin (n - 1)) (z : ℤ) :
-    epsHt n (Pi.single i z) = (((n - 1 : ℕ) : ℤ) - i) * z := by
-  simp [epsHt, Pi.single_apply]
-
 private theorem c2slomqmn_zero_succ_lt {n : ℕ} (hn : 4 ≤ n) :
     (⟨0, by omega⟩ : Fin (n - 1)).val + 1 < n - 1 := by
   have h0 : (⟨0, by omega⟩ : Fin (n - 1)).val = 0 := rfl
   omega
-
-private theorem c2slomqmn_epsHt_le {n : ℕ}
-    (a : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) :
-    epsHt n (minusWt n a) ≤ ((n - 1 : ℕ) : ℤ) := by
-  rcases a with a | a | a
-  · simp only [minusWt, c2slomqmn_epsHt_single]
-    have ha : (a : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by
-      have := a.2
-      omega
-    linarith
-  · simp only [minusWt, c2slomqmn_epsHt_single]
-    have ha : (a : ℤ) < ((n - 1 : ℕ) : ℤ) := by
-      have := a.2
-      omega
-    linarith
-  · simp only [minusWt, map_zero]
-    positivity
 
 omit [Finite K] [CharP K 2] [CharP k 2] in
 private theorem c2slomqmn_naturalRep_map_vector {n : ℕ} (φ : K →+* k)
@@ -171,7 +150,7 @@ private theorem c2slomqmn_highestVec_mem_fixU {n : ℕ} (hn : 4 ≤ n)
     have h := c2slomqmn_epsHt_le a
     have h0 : epsHt n (minusWt n (.inl (⟨0, by omega⟩ : Fin (n - 1)))) =
         ((n - 1 : ℕ) : ℤ) := by
-      simp only [minusWt, c2slomqmn_epsHt_single]
+      simp only [minusWt, HardMathSupport.Curtis.NaturalModuleCensus.epsHt_single]
       simp
     simpa only [AddMonoidHom.smul_apply, one_smul, h0] using
       (show epsHt n (minusWt n a) - ((n - 1 : ℕ) : ℤ) < 1 by omega)

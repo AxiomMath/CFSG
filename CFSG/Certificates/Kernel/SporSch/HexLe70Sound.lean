@@ -68,8 +68,8 @@ theorem get!_le70 {cs : List Char} (h : le70K cs = true) (i : Nat) :
   have hb := bytes_le70 (le70K_mem h)
   rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode]
   generalize hl : cs.flatMap String.utf8EncodeChar = l at hb
-  change (l.toByteArray.data[i]!).toNat ≤ 70
-  rw [List.data_toByteArray, getElem!_def]
+  change (l.toArray[i]!).toNat ≤ 70
+  rw [getElem!_def]
   rcases hq : l.toArray[i]? with _ | x
   · decide
   · rw [List.getElem?_toArray] at hq

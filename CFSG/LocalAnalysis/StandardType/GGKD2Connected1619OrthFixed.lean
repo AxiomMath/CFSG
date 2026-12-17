@@ -40,83 +40,6 @@ open CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LocalAnalysis.GLTheoremA.T171Sh
 open scoped Classical
 
-private theorem ltromf_isSolvable_supportedFixedDerived_of_finrank_le_two
-    {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-    (hx : OddOrderIsometry Q p x) (h2 : Module.finrank K (fixedSpace x) ≤ 2) :
-    Group.IsSolvable ↥(supportedFixedDerived Q x) := by
-  classical
-  set R := Q.comp (fixedSpace x).subtype with hR
-  have hRnd : (QuadraticMap.polarBilin R).Nondegenerate := hx.polarBilin_fixed_nondegenerate
-  have : Group.IsSolvable ↥(orthDerived R) := by
-    rcases Nat.lt_or_ge (Module.finrank K (fixedSpace x)) 2 with h1 | h2'
-    · refine CFSG.GH74.Generic.S3.isSolvable_of_comm fun a b => ?_
-      have ha1 : (a : fixedSpace x ≃ₗ[K] fixedSpace x) = 1 :=
-        eq_one_of_dicksonHom_eq_one_of_finrank_le_one hRnd (by omega)
-          (dicksonHom_apply_orthDerived_eq_one hRnd a.2)
-      have hb1 : (b : fixedSpace x ≃ₗ[K] fixedSpace x) = 1 :=
-        eq_one_of_dicksonHom_eq_one_of_finrank_le_one hRnd (by omega)
-          (dicksonHom_apply_orthDerived_eq_one hRnd b.2)
-      refine Subtype.ext ?_
-      show (a : fixedSpace x ≃ₗ[K] fixedSpace x) * b = b * a
-      rw [ha1, hb1]
-    · have hdim : Module.finrank K (fixedSpace x) = 2 := by omega
-      refine CFSG.GH74.Generic.S3.isSolvable_of_comm fun a b => ?_
-      have ha : dicksonHom R hRnd
-          ⟨(a : fixedSpace x ≃ₗ[K] fixedSpace x), orthDerived_le_orthogonalGroup a.2⟩ = 1 :=
-        dicksonHom_apply_orthDerived_eq_one hRnd a.2
-      have hb : dicksonHom R hRnd
-          ⟨(b : fixedSpace x ≃ₗ[K] fixedSpace x), orthDerived_le_orthogonalGroup b.2⟩ = 1 :=
-        dicksonHom_apply_orthDerived_eq_one hRnd b.2
-      exact Subtype.ext (commute_of_dicksonHom_eq_one hRnd hdim
-        (orthDerived_le_orthogonalGroup a.2) (orthDerived_le_orthogonalGroup b.2) ha hb)
-  refine Group.isSolvable_of_isSolvable_injective
-    (f := (supportedFixedDerivedEquiv hx).toMonoidHom) ?_
-  exact (supportedFixedDerivedEquiv hx).injective
-
-private theorem ltromf_supportedFixedDerived_le_sup_centralizer
-    {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-    (hx : OddOrderIsometry Q p x) (hlist : FixedLayerListed Q x)
-    {F : Subgroup (V ≃ₗ[K] V)} (hFq : CFSG.IsQuasisimple ↥F)
-    (hFle : F ≤ supportedFixedDerived Q x)
-    (hFn : (F.subgroupOf (supportedFixedDerived Q x)).Normal) :
-    supportedFixedDerived Q x ≤ F ⊔ Subgroup.centralizer (F : Set (V ≃ₗ[K] V)) := by
-  classical
-  have : Finite V := Module.finite_of_finite K
-  have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
-    fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  obtain ⟨n, Ff, hFf, hcomm, hsup, -⟩ := exists_fixedFactors_comm hx
-  have hFcomp : CFSG.Open.IsComponentOf F (supportedFixedDerived Q x) :=
-    ⟨hFle, CFSG.Open.IsSubnormal.step hFle hFn (CFSG.Open.IsSubnormal.refl _),
-      (isQuasisimple_iff_open ↥F).1 ((isQuasisimple_iff_native ↥F).2 hFq)⟩
-  have hFfcomp : ∀ i, CFSG.Open.IsComponentOf (Ff i) (supportedFixedDerived Q x) := by
-    intro i
-    have hq := (isQuasisimple_iff_open ↥(Ff i)).1
-      ((isQuasisimple_iff_native ↥(Ff i)).2 (hFf i).1)
-    exact ⟨(hFf i).2.1, CFSG.Open.IsSubnormal.step (hFf i).2.1 (hFf i).2.2
-      (CFSG.Open.IsSubnormal.refl _), hq⟩
-  have hperf : ∀ P : Subgroup (V ≃ₗ[K] V), P ≤ supportedFixedDerived Q x →
-      commutator ↥P = ⊤ → P ≤ ⨆ i, Ff i := by
-    intro P hP _
-    rw [hsup hlist]
-    exact hP
-  obtain ⟨i, hi⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.component_mem_named_factors Ff hFfcomp
-      hperf hFcomp
-  rw [← hsup hlist]
-  refine iSup_le fun j => ?_
-  by_cases hji : j = i
-  · subst hji
-    rw [hi]
-    exact le_sup_left
-  · refine le_sup_of_le_right ?_
-    intro b hb
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    rw [hi] at ha
-    exact (hcomm j i hji b hb a ha).symm
-
 theorem orthFixedBlock_action {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type}
     [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V}
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (_hV : 8 ≤ Module.finrank F V)
@@ -146,7 +69,7 @@ theorem orthFixedBlock_action {F : Type} [Field F] [Finite F] [CharP F 2] {V : T
     by_contra hlt
     push Not at hlt
     have h2 : Module.finrank F (fixedSpace (x : V ≃ₗ[F] V)) ≤ 2 := by omega
-    have hsol := ltromf_isSolvable_supportedFixedDerived_of_finrank_le_two hxodd h2
+    have hsol := LocalAnalysis.GLTheoremA.T171Sh.isSolvable_supportedFixedDerived_of_finrank_le_two hxodd h2
     exact (CFSG.Quasithin.EmptyFaithfulMultiple.Insp15418.not_isQuasisimple_of_isSolvable
       (G.subgroupOf (supportedFixedDerived Q (x : V ≃ₗ[F] V)))) hFq'
   have hlist : FixedLayerListed Q (x : V ≃ₗ[F] V) := by
@@ -198,7 +121,7 @@ theorem orthFixedBlock_action {F : Type} [Field F] [Finite F] [CharP F 2] {V : T
       omegaGroup_le_orthDerived_of_listed _ hQW hlist.1 hlist.2 hω⟩
   have hle_sup : supportedFixedDerived Q (x : V ≃ₗ[F] V) ≤
       G ⊔ Subgroup.centralizer (G : Set (V ≃ₗ[F] V)) :=
-    ltromf_supportedFixedDerived_le_sup_centralizer hxodd hlist hGq hGle hGn
+    LocalAnalysis.GLTheoremA.T171Sh.supportedFixedDerived_le_sup_centralizer_of_quasisimple hxodd hlist hGq hGle hGn
   obtain ⟨f, hfG, hfconj⟩ :=
     CFSG.GroupTheory.exists_forall_conj_eq_of_mem_sup_centralizer (C := G) (k := yW) (hle_sup hyWP)
   have hfOr : f ∈ orthDerived Q := hxodd.supportedFixedDerived_le_orthDerived (hGle hfG)

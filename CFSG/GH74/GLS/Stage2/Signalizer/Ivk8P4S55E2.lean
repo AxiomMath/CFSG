@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E2Pair
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E2Sect
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E2SL2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55CrossParts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_smaller_pair (hf : Hyp89 p ρ K a) {k : Γ} {J : Subgroup Γ}
     have hbp : π b' ^ p = 1 := by rw [← map_pow, hbpow, map_one]
     have hP : IsPGroup p (↥J ⧸ N) := by
       have h3 : IsPGroup p ↥(Subgroup.closure ({1, π b'} : Set (↥J ⧸ N))) :=
-        isPGroup_closure_one_pair_of_pow hf.prime hbp
+        isPGroup_closure_one_pair hf.prime hbp
       rw [h1] at hclos
       rw [hclos] at h3
       exact h3.of_equiv Subgroup.topEquiv

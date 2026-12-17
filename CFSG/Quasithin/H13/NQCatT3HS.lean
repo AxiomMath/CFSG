@@ -70,7 +70,7 @@ theorem three_hs
     · norm_num
   obtain ⟨hT2, hTi⟩ := pImg_SQ e h
   have hT : Nat.card T = 2 ^ 9 :=
-    CFSG.QuasithinUnique.A5.G3.card_eq_of_odd_index hT2 hTi (m := 86625)
+    KGAutCover.card_eq_of_odd_index hT2 hTi (m := 86625)
       (by rw [hP]; norm_num) (by decide)
   have hET : Nat.card ↥(E ⊔ T) = 9 * 2 ^ 9 := by rw [hcard, hE, hT]
   rcases CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_overgroups ⟨ψQ.trans e₀⟩

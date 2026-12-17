@@ -35,7 +35,7 @@ theorem lem13812_one_F4 (h139 : Stmt13_3_9_F4) (h37 : A37ForSQTK)
       H.mul_mem (H.mul_mem (hTH ht) (hKH hk)) (H.inv_mem (hTH ht))
     have hYM : Y ≤ M := conjClosure_le fun t ht k hk =>
       M.mul_mem (M.mul_mem (hTM ht) (hKM hk)) (M.inv_mem (hTM ht))
-    have hYperf : ⁅Y, Y⁆ = Y := A6O2F.perfect_conjClosure (perfect_of_mem_cComp hK)
+    have hYperf : ⁅Y, Y⁆ = Y := L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfect_of_mem_cComp hK)
     have hYres : oTwoRes Y = Y := by
       rw [oTwoRes_eq_oTwoUpper]
       exact (eq_oTwoUpper_of_perfect hYperf).symm

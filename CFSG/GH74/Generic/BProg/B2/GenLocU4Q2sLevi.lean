@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocU4Q2sPsi
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -114,7 +116,7 @@ theorem gMat_suOf (q : ℕ) (M : Matrix (Fin 4) (Fin 4) K) (hM : IsUnitaryU q M)
 theorem unitary_det_of_mem [Finite K] (hp : p.Prime) (hK : Nat.card K = (p ^ f) ^ 2) (g : ↥(StatedSU 4 (p ^ f) K)) :
     IsUnitaryU (p ^ f) (gMat g) ∧ (gMat g).det = 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hmem : ((g : GL (Fin 4) K)) ∈ SUid (unitaryInvolution K p f) 4 := by
     rw [SUid_eq_statedSU hK 4]
     exact g.2
@@ -129,7 +131,7 @@ theorem exists_sq_of_fixed [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.c
     {d : K} (hd0 : d ≠ 0) (hd : d ^ (p ^ f) = d) : ∃ l : K, l * l = d := by
   have := Fintype.ofFinite K
   have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have hchar : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hring : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
   obtain ⟨k, hk⟩ : ∃ k, p ^ f = 4 * k + 1 := ⟨p ^ f / 4, by omega⟩
   have hc : Fintype.card K / 2 = 4 * k * (2 * k + 1) := by
@@ -205,15 +207,6 @@ theorem z_blocks {i : K} (hi : i * i = -1) (h2 : (2 : K) ≠ 0) (bar : K →+* K
   rw [hc, hB]
   exact psi_smul_one hi h2 c
 
-theorem five_le_of_mod_four' [Finite K] {p f : ℕ} (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1) :
-    5 ≤ p ^ f := by
-  have hne : p ^ f ≠ 1 := by
-    intro h1
-    rw [h1] at hK
-    have : Nat.card K = 1 := by simpa using hK
-    exact (not_subsingleton K) (Nat.card_eq_one_iff_unique.1 this).1
-  omega
-
 end GenLocU4Q2sLevi
 
 namespace GenLocU4Q2s
@@ -237,7 +230,7 @@ theorem cx_le_of_hyp_yM (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f
   obtain ⟨bar, hbar, hbb⟩ : ∃ bar : K →+* K, (∀ c, bar c = c ^ (p ^ f)) ∧ ∀ c, bar (bar c) = c :=
     ⟨hdata.bar, fun c => rfl, hdata.bar_bar⟩
   have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
-  have h5 : 5 ≤ p ^ f := five_le_of_mod_four' hK hq
+  have h5 : 5 ≤ p ^ f := five_le_of_uni hK hq
   obtain ⟨i, hi⟩ : ∃ i : K, i * i = -1 := by
     have := Fintype.ofFinite K
     have h4 : Fintype.card K % 4 ≠ 3 := by
@@ -247,7 +240,7 @@ theorem cx_le_of_hyp_yM (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f
     exact ⟨r, hr.symm⟩
   have hbi : bar i = i := by
     rw [hbar]
-    exact GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hi
+    exact pow_eq_self_of_sq_neg_one hq hi
   have hfun : (fun x : K => x ^ (p ^ f)) = ⇑bar := funext fun c => (hbar c).symm
   have hzU' : (z.map bar)ᵀ * z = 1 := (isUnitaryU_iff_bar bar hbar z).1 hzU
   obtain ⟨Az, Bz, hzAB, u1, u2, s1, s2, c1, c2, hAn⟩ := z_blocks hi h2 bar hbi hzU' hz hzx hzy hzn

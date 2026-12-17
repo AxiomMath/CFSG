@@ -71,7 +71,7 @@ theorem e7CentModelQ_holds :
   ⟨rootSL2 .E7 (ZMod 2) α (uSL 1 * vSL 1), by
     have hmem : rootSL2 .E7 (ZMod 2) α (uSL 1 * vSL 1) ∈
         (rootSL2 .E7 (ZMod 2) α).range := ⟨uSL 1 * vSL 1, rfl⟩
-    rw [range_rootSL2_of_isRoot hα] at hmem
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα] at hmem
     exact (sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _)) hmem⟩
 
 theorem e7CentBstar_coe
@@ -84,7 +84,7 @@ theorem e7CentBstar_orderOf
     orderOf (e7CentBstar α hα) = 3 := by
   rw [← Subgroup.orderOf_coe, e7CentBstar_coe]
   rw [orderOf_injective _ (rootSL2_injective_of_field (K := ZMod 2) α)]
-  exact orderOf_eq_prime uSL_mul_vSL_pow_three uSL_mul_vSL_ne_one
+  exact orderOf_eq_prime HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three EPilot.uSL_one_mul_vSL_one_ne_one
 
 private theorem e7CentBstar_conj_self
     {α : Fin (Tag.rank .E7) → ℤ} (hα : IsRoot .E7 α) :
@@ -120,10 +120,10 @@ theorem e7CentRootSL2_conj
     rw [hmap] at h
     simpa [MulAut.conj_apply] using h
   have h3 : (n * rootSL2 .E7 (ZMod 2) a (uSL 1 * vSL 1) * n⁻¹) ^ 3 = 1 := by
-    rw [conj_pow, ← map_pow, uSL_mul_vSL_pow_three, map_one, mul_one, mul_inv_cancel]
+    rw [conj_pow, ← map_pow, HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three, map_one, mul_one, mul_inv_cancel]
   have horder : orderOf (rootSL2 .E7 (ZMod 2) a (uSL 1 * vSL 1)) = 3 := by
     rw [orderOf_injective _ (rootSL2_injective_of_field (K := ZMod 2) a)]
-    exact orderOf_eq_prime uSL_mul_vSL_pow_three uSL_mul_vSL_ne_one
+    exact orderOf_eq_prime HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three EPilot.uSL_one_mul_vSL_one_ne_one
   have hx1 : rootSL2 .E7 (ZMod 2) a (uSL 1 * vSL 1) ≠ 1 := by
     intro h
     rw [h, orderOf_one] at horder

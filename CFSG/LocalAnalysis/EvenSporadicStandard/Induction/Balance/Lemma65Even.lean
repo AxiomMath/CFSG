@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Normal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Indep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Cover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

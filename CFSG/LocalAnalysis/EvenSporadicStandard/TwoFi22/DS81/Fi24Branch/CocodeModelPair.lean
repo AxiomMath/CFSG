@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate450101
 public import CFSG.Quasithin.Background.HMathieuO2Data
+import CFSG.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -12,17 +13,8 @@ open CFSG.Monster.Code CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.
   CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeModelOrbitBits
   CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeModelLzMasks
 
-theorem testBit_foldl_or (l : List ℕ) : ∀ (b n : ℕ),
-    (l.foldl (fun b m => b ||| 1 <<< m) b).testBit n = (b.testBit n || decide (n ∈ l)) := by
-  induction l with
-  | nil => intro b n; simp
-  | cons a l ih =>
-    intro b n
-    rw [List.foldl_cons, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases h1 : a = n <;> by_cases h2 : n ∈ l <;> simp [h1, h2, eq_comm]
-
 theorem testBit_bitsOf (l : List ℕ) (n : ℕ) : (bitsOf l).testBit n = decide (n ∈ l) := by
-  rw [bitsOf, testBit_foldl_or, Nat.zero_testBit, Bool.false_or]
+  rw [bitsOf, testBit_foldl, Nat.zero_testBit, Bool.false_or]
 
 @[expose] def Duad : Set W11 := {v | ∃ m ∈ o2Masks24, toW 11 m = v}
 
@@ -52,11 +44,6 @@ theorem z0_not_mem_Duad : z0 ∉ Duad := by
   have := o2_nodup.2 m hm
   rw [hm0] at this
   exact absurd this (by decide)
-
-theorem pair_z0_ne_one : z0 ≠ 1 := by
-  intro h
-  have : (31 : ℕ) = 0 := toW_inj (by norm_num) (by norm_num) (h.trans (toW_zero 11).symm)
-  omega
 
 theorem kappa_pairVec_mem_Duad (k l : Fin 24) (hkl : k ≠ l) :
     cocodeCoords.κ (pairVec k l) ∈ Duad := by
@@ -95,7 +82,7 @@ theorem ncard_Duad : Duad.ncard = 276 := by
 theorem orbit_subset :
     MulAction.orbit ↥(img11 AutPerm) z0 ⊆ {v | v ≠ 1 ∧ v ∉ Duad} := by
   rintro _ ⟨⟨g, hg⟩, rfl⟩
-  refine ⟨fun h => pair_z0_ne_one (g.injective (h.trans (map_one g).symm)), fun h => ?_⟩
+  refine ⟨fun h => coc24_z0_ne_one (g.injective (h.trans (map_one g).symm)), fun h => ?_⟩
   have hg' : g⁻¹ ∈ img11 AutPerm := (img11 AutPerm).inv_mem hg
   have h2 : g⁻¹ (g z0) ∈ Duad := apply_mem_Duad hg' h
   have e : g⁻¹ (g z0) = z0 := MulAut.inv_apply_self _ _ z0

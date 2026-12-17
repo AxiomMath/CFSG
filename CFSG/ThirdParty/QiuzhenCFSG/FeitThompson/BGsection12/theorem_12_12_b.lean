@@ -159,13 +159,13 @@ private theorem CFSG.section12_exponent_eq_of_CA_msigma_complement_in_E2
   let C : Subgroup G := subgroupCentralizerIn A (section10Msigma M)
   have : Fact p.val.Prime := ⟨p.2⟩
   have hE₂p : IsPGroup p.val E₂ :=
-    section12_E2_isPGroup_of_tau2_singleton
+    CFSG.section12_E2_isPGroup_of_tau2_singleton_pre
       (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
       hM hE hp hA hSylow
   have hCE₂ : C ≤ E₂ := by
     simpa [C] using
-      section12_CA_msigma_le_E2_of_tau2
+      CFSG.section12_CA_msigma_le_E2_of_tau2_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
         hM hE hp hA
@@ -176,7 +176,7 @@ private theorem CFSG.section12_exponent_eq_of_CA_msigma_complement_in_E2
       hM hE hp hA).1
   have hCnormE : section10NormalIn C E := by
     simpa [C] using
-      section12_CA_msigma_normalIn_E
+      CFSG.section12_CA_msigma_normalIn_E_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) hE hAnorm
   have hE₂E : E₂ ≤ E := hE.2.2.2.1.1.trans hE.2.1.1
@@ -197,7 +197,7 @@ private theorem CFSG.section12_exponent_eq_of_CA_msigma_complement_in_E2
         symm
         simpa using Monoid.exponent_eq_of_mulEquiv hcompP₀'.QuotientMulEquiv
   obtain ⟨Z, hZE₂, hZcyc, hCdisjZ, hE₂eqZ⟩ :=
-    section12_CA_msigma_split_E2_cyclic_factor
+    CFSG.section12_CA_msigma_split_E2_cyclic_factor_pre
       (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
       hM hE hp hA hSylow
@@ -215,7 +215,7 @@ private theorem CFSG.section12_exponent_eq_of_CA_msigma_complement_in_E2
         symm
         simpa using Monoid.exponent_eq_of_mulEquiv hcompZ'.QuotientMulEquiv
   have hE₂_le_centA : E₂ ≤ Subgroup.centralizer (A : Set G) :=
-    section12_E2_le_centralizer_rankTwo_tau2_of_theorem_12_7
+    CFSG.section12_E2_le_centralizer_rankTwo_tau2_of_theorem_12_7_pre
       (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
       (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
       hM hE hp hA hSylow
@@ -319,32 +319,6 @@ private theorem CFSG.section12_exponent_eq_of_CA_msigma_complement_in_E2
     _ = Monoid.exponent Z := by rw [hquot_exp_Z]
     _ = Monoid.exponent E₂ := hExpZ_eq_E₂
 
-omit [IsMinCE G] in
-public theorem CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card
-    {B : Subgroup G} {q : Nat.Primes} (hqB : q.val ∣ Nat.card B) :
-    ∃ z : G, z ∈ B ∧ z ≠ 1 ∧
-      Subgroup.zpowers z ∈ section10PrimeOrderSubgroupsIn q B := by
-  classical
-  have : Fact q.val.Prime := ⟨q.property⟩
-  obtain ⟨z₀, hz₀_order⟩ := exists_prime_orderOf_dvd_card' (G := B) q.val hqB
-  let z : G := z₀
-  have hzB : z ∈ B := z₀.property
-  have hz_order : orderOf z = q.val := by
-    simpa [z, Subgroup.orderOf_coe] using hz₀_order
-  have hz_ne : z ≠ 1 := by
-    intro hz1
-    have hq_one : q.val = 1 := by
-      rw [← hz_order, hz1, orderOf_one]
-    exact q.property.ne_one hq_one
-  have hX_card : Nat.card (Subgroup.zpowers z) = q.val := by
-    rw [Nat.card_zpowers]
-    exact hz_order
-  exact ⟨z, hzB, hz_ne,
-    by
-      simpa [section10PrimeOrderSubgroupsIn] using
-        (⟨Subgroup.zpowers_le.2 hzB, hX_card⟩ :
-          Subgroup.zpowers z ≤ B ∧ Nat.card (Subgroup.zpowers z) = q.val)⟩
-
 private theorem CFSG.section12_tau1_primeSupport_of_centralizer_of_complement
     {M E E₁₂ E₁ E₂ E₃ A E₀ : Subgroup G} {p : Nat.Primes}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -361,7 +335,7 @@ private theorem CFSG.section12_tau1_primeSupport_of_centralizer_of_complement
   have hE₀E : E₀ ≤ E := hE₀comp.2.1
   have hC_le_E₀ : elementCentralizerIn E₀ x ≤ E₀ := inf_le_left
   obtain ⟨z, hzC, hzne, hZq⟩ :=
-    section12_exists_primeOrder_zpowers_of_prime_dvd_card
+    CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card_pre
       (B := elementCentralizerIn E₀ x) (q := q) hqC
   have hzE₀ : z ∈ E₀ := hC_le_E₀ hzC
   have hzE : z ∈ E := hE₀E hzE₀
@@ -453,59 +427,6 @@ private theorem CFSG.section12_tau1_primeSupport_of_centralizer_of_complement
         exact hZsubE hzsub
       exact hzE3
 
-private theorem CFSG.section12_complementToMsigma_ne_bot
-    {M E : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    (hcomp : section12ComplementToMsigma M E) :
-    E ≠ ⊥ := by
-  classical
-  intro hEbot
-  let N : Subgroup M := section10MsigmaSubgroup M
-  let Ec : Subgroup M := E.subgroupOf M
-  have hcomp' : Ec.IsComplement' N :=
-    section12_complement_to_msigma_isComplement' (M := M) (E := E) hcomp
-  have hEc_bot : Ec = ⊥ := by
-    ext x
-    constructor
-    · intro hx
-      change x = 1
-      apply Subtype.ext
-      have hxbot : (x : G) ∈ (⊥ : Subgroup G) := by
-        simpa [Ec, hEbot] using hx
-      simpa using hxbot
-    · intro hx
-      change (x : G) ∈ E
-      rw [hEbot]
-      change (x : G) = 1
-      exact congrArg Subtype.val (by simpa using hx)
-  have hNtop : N = ⊤ := by
-    have hcomp_bot : (⊥ : Subgroup M).IsComplement' N := by
-      simpa [hEc_bot] using hcomp'
-    exact Subgroup.isComplement'_bot_left.mp hcomp_bot
-  have hder_top : derivedSubgroup M = ⊤ := by
-    apply top_le_iff.mp
-    rw [← hNtop]
-    exact (theorem_10_2_c (M := M) hM).2
-  have hM_ne_bot : M ≠ ⊥ := by
-    intro hMbot
-    have hMsigma_le_M : section10Msigma M ≤ M := by
-      intro x hx
-      rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-      exact y.property
-    have hMsigma_bot : section10Msigma M = ⊥ := by
-      exact le_bot_iff.mp (by simpa [hMbot] using hMsigma_le_M)
-    exact (theorem_10_2_e (M := M) hM) hMsigma_bot
-  have : Nontrivial M := (Subgroup.nontrivial_iff_ne_bot (H := M)).2 hM_ne_bot
-  have hsolvM : Group.IsSolvable M :=
-    IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.2 hM.1)
-  have : Group.IsSolvable M := hsolvM
-  have hcomm_lt : commutator M < (⊤ : Subgroup M) :=
-    Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M)
-  have hcomm_top : commutator M = (⊤ : Subgroup M) := by
-    have h := hder_top
-    rw [show derivedSubgroup M = commutator M from Subgroup.derivedSeries_one M] at h
-    exact h
-  exact hcomm_lt.ne hcomm_top
-
 private theorem CFSG.section12_frobeniusJoinWithKernel_of_trivial_centralizers
     {M E : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -552,7 +473,7 @@ private theorem CFSG.section12_frobeniusJoinWithKernel_of_trivial_centralizers
       rw [section12_card_subgroupOf_eq (H := E) (K := section10Msigma M ⊔ E)
         le_sup_right] at hcard
       exact hcard
-    exact section12_complementToMsigma_ne_bot hM hcomp
+    exact CFSG.section12_complement_ne_bot hM hcomp
       ((Subgroup.eq_bot_iff_card (H := E)).2 hcardE)
   refine (lemma_3_1 (K := K) (R := R) hKne hRne hKnorm hKR).2 ?_
   intro x hxne
@@ -722,26 +643,8 @@ private theorem CFSG.section12_tau2_sylow_omegaOne_eq_rankTwo_of_abelian
   · simpa [hSM_eq_S] using hOmegaS
   · simpa [hSM_eq_S] using hNormS_not
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_powMonoidHom_range_characteristic
-    {H : Type*} [CommGroup H] (d : Nat) :
-    ((powMonoidHom d : H →* H).range).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro e
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    rcases MonoidHom.mem_range.mp hy with ⟨z, rfl⟩
-    exact MonoidHom.mem_range.mpr ⟨e z, by simp [powMonoidHom_apply]⟩
-  · intro hx
-    rcases MonoidHom.mem_range.mp hx with ⟨y, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨(e.symm y) ^ d, ?_, ?_⟩
-    · exact MonoidHom.mem_range.mpr ⟨e.symm y, rfl⟩
-    · simp [powMonoidHom_apply]
-
 omit [IsMinCE G] in
-private theorem CFSG.section12_primeOrderSubgroupIn_of_ne_bot_ne_self_of_rankTwo
+public theorem CFSG.section12_primeOrderSubgroupIn_of_ne_bot_ne_self_of_rankTwo
     {A X : Subgroup G} {p : Nat.Primes}
     (hAcard : Nat.card A = p.val ^ 2)
     (hXA : X ≤ A) (hXne : X ≠ ⊥) (hXproper : X ≠ A) :
@@ -772,7 +675,7 @@ private theorem CFSG.section12_primeOrderSubgroupIn_of_ne_bot_ne_self_of_rankTwo
   exact ⟨hXA, by simp [hk_card, hk_eq_one]⟩
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_zpowers_mem_primeOrderSubgroupsIn_of_pow_eq_one
+public theorem CFSG.section12_zpowers_mem_primeOrderSubgroupsIn_of_pow_eq_one
     {B : Subgroup G} {p : Nat.Primes} {x : G}
     (hxB : x ∈ B) (hxpow : x ^ p.val = 1) (hxne : x ≠ 1) :
     Subgroup.zpowers x ∈ section10PrimeOrderSubgroupsIn p B := by
@@ -782,7 +685,7 @@ private theorem CFSG.section12_zpowers_mem_primeOrderSubgroupsIn_of_pow_eq_one
   exact ⟨Subgroup.zpowers_le.2 hxB, hcard⟩
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_eq_of_le_primeOrderSubgroupsIn
+public theorem CFSG.section12_eq_of_le_primeOrderSubgroupsIn
     {A X Y : Subgroup G} {p : Nat.Primes}
     (hX : X ∈ section10PrimeOrderSubgroupsIn p A)
     (hY : Y ∈ section10PrimeOrderSubgroupsIn p A)
@@ -824,14 +727,14 @@ private theorem CFSG.section12_tau2_sylow_le_E2_of_abelian
     section12_E2_hall_in_E hE.2.1 hE.2.2.2.1
   rcases hE2HallIn with ⟨_hE2E, hHallE2E⟩
   have hSπsingleton : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) (S : Subgroup G) :=
-    section8_isPiSubgroup_singleton_of_isPGroup S.isPGroup
+    CFSG.isPiSubgroup_singleton_of_isPGroup S.isPGroup
   have hSπ : IsPiSubgroup (G := G) (section12Tau2Primes M) (S : Subgroup G) := by
     intro q hqS
     have hqsingleton : q ∈ ({p} : Set Nat.Primes) := hSπsingleton q hqS
     have hqp : q = p := by simpa using hqsingleton
     simpa [hqp] using hp
   have hSsubπ : IsPiSubgroup (G := E) (section12Tau2Primes M) ((S : Subgroup G).subgroupOf E) :=
-    section12_isPiSubgroup_subgroupOf hSπ hSleE
+    IsPiSubgroup.subgroupOf hSπ hSleE
   have : (E₂.subgroupOf E).Normal := hE2norm.2
   have hSsub_le_E2sub :
       (S : Subgroup G).subgroupOf E ≤ E₂.subgroupOf E :=
@@ -921,7 +824,7 @@ private theorem CFSG.section12_exists_tau2_cyclic_factor_of_abelian_sylow_of_the
         exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hExp_dvd z
       simpa [d, pow_mul] using congrArg Subtype.val hpow
     have hxOmega : ((z : Ssub) ^ d : G) ∈ section12OmegaOneSubgroup p Ssub :=
-      section12_mem_omegaOneSubgroup_of_mem_pow_eq_one
+      CFSG.section12_mem_omegaOneSubgroup_of_mem_pow_eq_one_pre
         (G := G) (H := Ssub) (p := p) (x := ((z : Ssub) ^ d : G))
         (by exact ((z : Ssub) ^ d).property) hzpow
     simpa [I, Isub, Ssub, powMonoidHom_apply, hOmegaS] using hxOmega
@@ -1043,7 +946,7 @@ private theorem CFSG.section12_exists_tau2_cyclic_factor_of_abelian_sylow_of_the
       have haPowA₁ : (⟨a, haA₁⟩ : A₁) ^ Nat.card A₁ = 1 := pow_card_eq_one'
       simpa [hA₁card] using congrArg Subtype.val haPowA₁
     have haOmegaZ : a ∈ section12OmegaOneSubgroup p Z :=
-      section12_mem_omegaOneSubgroup_of_mem_pow_eq_one
+      CFSG.section12_mem_omegaOneSubgroup_of_mem_pow_eq_one_pre
         (G := G) (H := Z) (p := p) (x := a) haZ hapow
     have hzaPrime : Subgroup.zpowers a ∈ section10PrimeOrderSubgroupsIn p A₁ :=
       section12_zpowers_mem_primeOrderSubgroupsIn_of_pow_eq_one
@@ -1065,7 +968,7 @@ private theorem CFSG.section12_exists_tau2_cyclic_factor_of_abelian_sylow_of_the
     have hOmegaZ_le_A : section12OmegaOneSubgroup p Z ≤ A := by
       have hOmegaZ_le_OmegaS :
           section12OmegaOneSubgroup p Z ≤ section12OmegaOneSubgroup p Ssub :=
-        section12_primeOrder_le_omegaOneSubgroup_of_le
+        CFSG.section12_primeOrder_le_omegaOneSubgroup_of_le_pre
           (G := G) (H := Ssub) (X := section12OmegaOneSubgroup p Z) hOmegaZ_primeS
       intro x hx
       have hxOmegaS : x ∈ section12OmegaOneSubgroup p Ssub := hOmegaZ_le_OmegaS hx
@@ -1093,13 +996,13 @@ private theorem CFSG.section12_exists_tau2_cyclic_factor_of_abelian_sylow_of_the
       have hNormS_le_NI :
           Subgroup.normalizer (Ssub : Set G) ≤ Subgroup.normalizer (I : Set G) := by
         have : Isub.Characteristic :=
-          section12_powMonoidHom_range_characteristic (H := Ssub) d
+          CFSG.characteristic_range_powMonoidHom (H := Ssub) d
         simpa [I, Ssub] using
           (section8_normalizer_map_subtype_le_of_characteristic
             (H := Ssub) (K := Isub))
       have hNI_ne_top : Subgroup.normalizer (I : Set G) ≠ ⊤ :=
-        section12_normalizer_ne_top_of_ne_bot_ne_top
-          (G := G) (Q := I) hIne (section12_primeOrder_ne_top hIprime)
+        CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
+          (G := G) (Q := I) hIne (CFSG.section12_primeOrder_ne_top_pre hIprime)
       rcases eq_top_or_exists_le_coatom (Subgroup.normalizer (I : Set G)) with
         htop | ⟨N, hNcoatom, hNle⟩
       · exact hNI_ne_top htop
@@ -1161,7 +1064,7 @@ private theorem CFSG.section12_exists_tau2_cyclic_factor_of_abelian_sylow_of_the
       exact ⟨hTZleZ, hTcard⟩
     have hTprimeOmegaZ : T ∈ section10PrimeOrderSubgroupsIn p (section12OmegaOneSubgroup p Z) := by
       rcases hTprimeZ with ⟨hTZ, hTcard⟩
-      exact ⟨section12_primeOrder_le_omegaOneSubgroup_of_le (G := G) (H := Z) (X := T)
+      exact ⟨CFSG.section12_primeOrder_le_omegaOneSubgroup_of_le_pre (G := G) (H := Z) (X := T)
           ⟨hTZ, hTcard⟩,
         hTcard⟩
     have hTI : T = I :=
@@ -1259,7 +1162,7 @@ private theorem CFSG.section12_commutator_eq_bot_of_tau1_primeOrder_trivial_cent
     exact hQ_pi12 r hr
   have hQ_E_inv : IsInvariant PUnit.{1} E (Q.subgroupOf E) :=
     ⟨fun _ _ => ⟨id, id⟩⟩
-  rcases proposition_1_5_b hE_solv hcopE π12 (Q.subgroupOf E) hQ_E_pi12 hQ_E_inv with
+  rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hE_solv hcopE π12 (Q.subgroupOf E) hQ_E_pi12 hQ_E_inv with
     ⟨H_E, hH_E_hall, _, hQ_E_le_H⟩
   rcases exists_conj_eq_of_isHallSubgroup_of_solvable hE_solv hH_E_hall hHallE12 with
     ⟨e : E, he⟩
@@ -1312,7 +1215,7 @@ private theorem CFSG.section12_commutator_eq_bot_of_tau1_primeOrder_trivial_cent
   have hQe_E12_inv : IsInvariant PUnit.{1} E₁₂
       ((Q.map (MulAut.conj eG).toMonoidHom).subgroupOf E₁₂) :=
     ⟨fun _ _ => ⟨id, id⟩⟩
-  rcases proposition_1_5_b hE12_solv hcopE12 π1
+  rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hE12_solv hcopE12 π1
     ((Q.map (MulAut.conj eG).toMonoidHom).subgroupOf E₁₂) hQe_E12_pi1 hQe_E12_inv with
     ⟨H_E12, hH_E12_hall, _, hQe_E12_le_H⟩
   rcases exists_conj_eq_of_isHallSubgroup_of_solvable hE12_solv hH_E12_hall hHallE1 with
@@ -1721,7 +1624,7 @@ private theorem CFSG.section12_exponent_eq_iSup_of_pairwise_coprime_order
       simpa using (Monoid.exponent_pi (M := fun i => H i))
 
 omit [IsMinCE G] in
-private theorem CFSG.section12_isCyclic_pi_of_pairwise_coprime_cyclic
+public theorem CFSG.section12_isCyclic_pi_of_pairwise_coprime_cyclic
     {ι : Type*} [Fintype ι] [DecidableEq ι] (H : ι → Subgroup G)
     (hcyc : ∀ i, IsCyclic (H i))
     (hcoprime : Pairwise fun i j => Nat.Coprime (Nat.card (H i)) (Nat.card (H j))) :
@@ -1755,190 +1658,6 @@ private theorem CFSG.section12_isCyclic_iSup_of_pairwise_coprime_cyclic
   let e := section12_mulEquiv_iSup_of_pairwise_coprime_order (G := G) H hcomm hcoprime
   exact e.isCyclic.mp
     (section12_isCyclic_pi_of_pairwise_coprime_cyclic (G := G) H hcyc hcoprime)
-
-omit [IsMinCE G] in
-private lemma CFSG.unique_subgroup_of_prime_order_in_cyclic
-    {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {p : ℕ} [Fact p.Prime] (H K : Subgroup G)
-    (hH : Nat.card H = p) (hK : Nat.card K = p) : H = K := by
-  have hp_prime : Nat.Prime p := Fact.out
-  have hp_pos : 0 < p := Nat.Prime.pos hp_prime
-  have hp_dvd_cardG : p ∣ Nat.card G := by
-    rw [← hH]
-    exact Subgroup.card_subgroup_dvd_card H
-  obtain ⟨g, hg⟩ := IsCyclic.exists_monoid_generator (α := G)
-  have hg_order : orderOf g = Nat.card G := by
-    apply orderOf_eq_card_of_forall_mem_zpowers
-    intro x
-    have hx := hg x
-    rcases (Submonoid.mem_powers_iff _ _).mp hx with ⟨k, hk⟩
-    rw [← hk]
-    exact ⟨(k : ℤ), by simp⟩
-  set d := Nat.card G / p with hd_def
-  have hd_mul : d * p = Nat.card G := Nat.div_mul_cancel hp_dvd_cardG
-  have hd_dvd : d ∣ Nat.card G := by
-    rw [← hd_mul]
-    exact ⟨p, rfl⟩
-  have hd_pos : 0 < d := by
-    by_contra hd0
-    have hd0' : d = 0 := Nat.eq_zero_of_not_pos hd0
-    rw [hd0', zero_mul] at hd_mul
-    have hcard_pos : 0 < Nat.card G := Nat.card_pos_iff.mpr ⟨⟨1⟩, inferInstance⟩
-    omega
-  set g0 := g ^ d with hg0_def
-  have hg0_order : orderOf g0 = p := by
-    rw [hg0_def, orderOf_pow, hg_order]
-    have h_gcd : Nat.gcd (Nat.card G) d = d := Nat.gcd_eq_right hd_dvd
-    rw [h_gcd]
-    exact Nat.div_eq_of_eq_mul_right hd_pos hd_mul.symm
-  let G0 : Subgroup G := Subgroup.zpowers g0
-  have hG0_card : Nat.card G0 = p := by
-    rw [Nat.card_zpowers, hg0_order]
-  have h_eq_G0 (L : Subgroup G) (hL : Nat.card L = p) : L = G0 := by
-    have hL_ne_bot : L ≠ ⊥ := by
-      intro hbot
-      have hcard1 : Nat.card L = 1 := by
-        simp [hbot]
-      rw [hL] at hcard1; exact hp_prime.ne_one hcard1
-    have : Nontrivial L := (Subgroup.nontrivial_iff_ne_bot L).mpr hL_ne_bot
-    obtain ⟨h, hh⟩ := IsCyclic.exists_monoid_generator (α := L)
-    have hh_order_L : orderOf (h : L) = p := by
-      have h_eq : orderOf (h : L) = Nat.card L :=
-        orderOf_eq_card_of_forall_mem_zpowers (by
-          intro x; have hx := hh x
-          rcases ((Submonoid.mem_powers_iff _ _).mp hx) with ⟨n, hn⟩
-          rw [← hn]; exact ⟨(n : ℤ), by simp⟩)
-      rw [hL] at h_eq; exact h_eq
-    have hh_order_G : orderOf (h : G) = p := by
-      rw [Subgroup.orderOf_coe (h : L), hh_order_L]
-    have hh_mem : (h : G) ∈ Submonoid.powers g := hg (h : G)
-    rcases ((Submonoid.mem_powers_iff _ _).mp hh_mem) with ⟨k, hk⟩
-    rw [← hk] at hh_order_G; rw [orderOf_pow, hg_order] at hh_order_G
-    set gk := Nat.gcd (Nat.card G) k with hgk_def
-    have hgk_dvd_N : gk ∣ Nat.card G := Nat.gcd_dvd_left _ _
-    have hN_eq_gk_mul_p : Nat.card G = gk * p := by
-      calc
-        Nat.card G = gk * (Nat.card G / gk) := (Nat.mul_div_cancel' hgk_dvd_N).symm
-        _ = gk * p := by rw [hh_order_G]
-    have hgk_eq_d : gk = d := by
-      have h_eq : gk * p = d * p := by rw [← hN_eq_gk_mul_p, hd_mul]
-      apply Nat.eq_of_mul_eq_mul_right hp_pos
-      simpa [mul_comm, mul_left_comm, mul_assoc] using h_eq
-    have hd_dvd_k : d ∣ k := by rw [← hgk_eq_d]; exact Nat.gcd_dvd_right _ _
-    rcases hd_dvd_k with ⟨m, hm⟩
-    have h_mem_G0 : (h : G) ∈ G0 := by
-      rw [← hk, hm, pow_mul, ← hg0_def]
-      exact Subgroup.mem_zpowers_iff.mpr ⟨(m : ℤ), by simp⟩
-    have hL_le_G0 : L ≤ G0 := by
-      intro x hx
-      have hx_mem : (⟨x, hx⟩ : L) ∈ Submonoid.powers (h : L) := hh ⟨x, hx⟩
-      rcases ((Submonoid.mem_powers_iff _ _).mp hx_mem) with ⟨n, hn⟩
-      have hx_eq : x = (h : G) ^ n := by simpa using congrArg Subtype.val hn.symm
-      rw [hx_eq]; exact Subgroup.pow_mem G0 h_mem_G0 n
-    apply Subgroup.eq_of_le_of_card_ge hL_le_G0
-    rw [hG0_card, hL]
-  exact (h_eq_G0 H hH).trans (h_eq_G0 K hK).symm
-
-omit [IsMinCE G] in
-private theorem CFSG.section12_all_sylow_comm_of_one
-    {p : Nat.Primes} {S : Sylow p.val G}
-    (hScomm : IsMulCommutative (S : Subgroup G)) :
-    ∀ P : Sylow p.val G, IsMulCommutative (P : Subgroup G) := by
-  classical
-  have : Fact p.val.Prime := ⟨p.2⟩
-  intro P
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S P
-  have hconj_comm :
-      IsMulCommutative ((g • S : Sylow p.val G) : Subgroup G) := by
-    let : IsMulCommutative (S : Subgroup G) := hScomm
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.map_isMulCommutative
-      (f := (MulAut.conj g).toMonoidHom) (H := (S : Subgroup G))
-  rw [← hg]
-  exact hconj_comm
-
-private theorem CFSG.section12_tau2_sylow_comm_of_abelian_sylow
-    {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p q : Nat.Primes}
-    {S : Sylow p.val G} (Q : Sylow q.val G)
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hE : section12EData M E E₁₂ E₁ E₂ E₃)
-    (hp : p ∈ section12Tau2Primes M)
-    (_hA : A ∈ section12RankTwoElementaryAbelianIn p E)
-    (_hAS : A ≤ (S : Subgroup G)) (hScomm : IsMulCommutative (S : Subgroup G))
-    (hq : q ∈ section12Tau2Primes M) :
-    IsMulCommutative (Q : Subgroup G) := by
-  have hpab : ¬ section12HasNonabelianSylowSubgroup p G := by
-    intro hpnonab
-    rcases hpnonab with ⟨P, hPnoncomm⟩
-    exact hPnoncomm (section12_all_sylow_comm_of_one (G := G) (p := p) (S := S) hScomm P)
-  have hqab :
-      ¬ section12HasNonabelianSylowSubgroup q G :=
-    section12_all_tau2_sylow_comm_of_one
-      (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
-      (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (p := p)
-      hM hE hp hpab q hq
-  by_contra hQnoncomm
-  exact hqab ⟨Q, hQnoncomm⟩
-
-private theorem CFSG.section12_E2_global_hall_of_abelian_sylow
-    {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p : Nat.Primes} {S : Sylow p.val G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hE : section12EData M E E₁₂ E₁ E₂ E₃)
-    (hp : p ∈ section12Tau2Primes M)
-    (hA : A ∈ section12RankTwoElementaryAbelianIn p E)
-    (hAS : A ≤ (S : Subgroup G)) (hScomm : IsMulCommutative (S : Subgroup G)) :
-    IsHallSubgroup (section12Tau2Primes M) E₂ := by
-  classical
-  have : Fact p.val.Prime := ⟨p.2⟩
-  have hE2HallIn :
-      section12HallSubgroupIn (section12Tau2Primes M) E₂ E :=
-    section12_E2_hall_in_E hE.2.1 hE.2.2.2.1
-  rcases hE2HallIn with ⟨hE2E, hHallE2E⟩
-  refine isHallSubgroup_of (G := G) (section12Tau2Primes M) E₂ ?_ ?_
-  · intro q hqcard
-    have hqcard_sub : q.val ∣ Nat.card (E₂.subgroupOf E) := by
-      simpa [section12_card_subgroupOf_eq hE2E] using hqcard
-    exact hHallE2E.p_in_pi_of_p_dvd_card q hqcard_sub
-  · intro q hqτ2 hqidx
-    have hmul : E₂.relIndex E * E.index = E₂.index :=
-      Subgroup.relIndex_mul_index hE2E
-    have hprod : q.val ∣ E₂.relIndex E * E.index := by
-      simpa [hmul] using hqidx
-    rcases q.2.dvd_mul.mp hprod with hqrel | hqEidx
-    · exact (hHallE2E.p_in_pi_of_p_dvd_index q
-        (by simpa [Subgroup.relIndex] using hqrel)) hqτ2
-    · obtain ⟨B, hB⟩ :=
-        section12_exists_rankTwo_in_E_of_tau2
-          (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
-          (E₂ := E₂) (E₃ := E₃) hM hE hqτ2
-      have : Fact q.val.Prime := ⟨q.2⟩
-      have hBq : IsPGroup q.val B := by
-        have hElem := (section12_rankTwo_elementary hB).2
-        have : IsElementaryAbelian q.val B := hElem
-        exact IsElementaryAbelian.isPGroup q.val B
-      obtain ⟨Q, hB_le_Q⟩ :=
-        IsPGroup.exists_le_sylow (G := G) (p := q.val) hBq
-      have hQcomm : IsMulCommutative (Q : Subgroup G) :=
-        section12_tau2_sylow_comm_of_abelian_sylow
-          (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
-          (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A)
-          (p := p) (q := q) (S := S) Q
-          hM hE hp hA hAS hScomm hqτ2
-      have hQ_le_CB : (Q : Subgroup G) ≤ Subgroup.centralizer (B : Set G) := by
-        intro x hx
-        rw [Subgroup.mem_centralizer_iff]
-        intro b hb
-        exact (setLike_mul_comm
-          (s := (Q : Subgroup G)) hx (hB_le_Q hb)).symm
-      have hCB_le_E : Subgroup.centralizer (B : Set G) ≤ E := by
-        have h6B :=
-          corollary_12_6_b (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
-            (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := B) (p := q)
-            hM hE hqτ2 hB
-        simpa [h6B.2.1] using h6B.1
-      have hQ_le_E : (Q : Subgroup G) ≤ E := hQ_le_CB.trans hCB_le_E
-      exact Q.not_dvd_index
-        (hqEidx.trans (Subgroup.index_dvd_of_le hQ_le_E))
 
 private theorem CFSG.section12_elementCentralizerIn_E_le_E2_of_abelian
     {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p : Nat.Primes} {S : Sylow p.val G}
@@ -2059,7 +1778,7 @@ private theorem CFSG.section12_elementCentralizerIn_E_le_E2_of_abelian
   have hYπ : IsPiSubgroup (G := G) (section12Tau2Primes M) Y :=
     section8_isPiSubgroup_of_subgroupPrimeSet_subset hYτ2
   have hYsubπ : IsPiSubgroup (G := E) (section12Tau2Primes M) (Y.subgroupOf E) :=
-    section12_isPiSubgroup_subgroupOf hYπ hYleE
+    IsPiSubgroup.subgroupOf hYπ hYleE
   have hYsub_le_E2sub :
       Y.subgroupOf E ≤ E₂.subgroupOf E :=
     section12_piSubgroup_le_normal_hall
@@ -2203,7 +1922,7 @@ private theorem
       have hs_pow : (s : G) ^ p.val = 1 := by
         exact (orderOf_dvd_iff_pow_eq_one).mp (by rw [hs_order_eq_pG])
       have hsOmegaS : (s : G) ∈ section12OmegaOneSubgroup p Ssub :=
-        section12_mem_omegaOneSubgroup_of_mem_pow_eq_one
+        CFSG.section12_mem_omegaOneSubgroup_of_mem_pow_eq_one_pre
           (G := G) (H := Ssub) (p := p) (x := (s : G)) s.property hs_pow
       have hsA : (s : G) ∈ A := by simpa [Ssub, hOmegaS] using hsOmegaS
       rw [hfix_eq]
@@ -2215,7 +1934,7 @@ private theorem
         exact (Subgroup.mem_centralizer_iff.mp hxCentA (s : G) hsA).symm⟩
     have hsolvS : Group.IsSolvable Ssub := by infer_instance
     have htrivS : ActsTrivially (A := QE Qe) (G := Ssub) :=
-      proposition_1_6_e (G := Ssub) (A := QE Qe) hsolvS hcopQE_S hScomm hfix
+      CFSG.actsTrivially_of_isMulCommutative_and_prime_order_mem_fixedPointSubgroup (G := Ssub) (A := QE Qe) hsolvS hcopQE_S hScomm hfix
     have hQE_le_CES' : QE Qe ≤ CES := by
       intro x hx
       refine ⟨hQE_le_E hx, ?_⟩
@@ -2247,9 +1966,9 @@ private theorem
   have hqrankE_le_one : primeRank q.val E ≤ 1 := by
     let eE : E.subgroupOf M ≃* E := Subgroup.subgroupOfEquivOfLe hE.1.2.1
     have hqrankE_le_Esub : primeRank q.val E ≤ primeRank q.val (E.subgroupOf M) :=
-      section12_primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) q.val eE
+      CFSG.primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) q.val eE
     have hqrankEsub_le_M : primeRank q.val (E.subgroupOf M) ≤ primeRank q.val M := by
-      exact section8_primeRank_le_of_subgroup (G := M) (E.subgroupOf M) q.val
+      exact CFSG.primeRank_le_of_subgroup (R := M) (E.subgroupOf M) q.val
     have hqrankE_le_M : primeRank q.val E ≤ primeRank q.val M :=
       hqrankE_le_Esub.trans hqrankEsub_le_M
     simpa [hqτ1.2.2] using hqrankE_le_M.trans (le_of_eq hqτ1.2.2)
@@ -2316,7 +2035,7 @@ private theorem
     section12_omegaOneSubgroup_card_eq_prime_of_cyclic_pSubgroup
       (G := G) (H := QE) (p := q) hQE_p hQE_cyc hQE_ne_bot
   obtain ⟨z, hzOmegaQ, hzne, hZprimeOmegaQ⟩ :=
-    section12_exists_primeOrder_zpowers_of_prime_dvd_card
+    CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card_pre
       (G := G) (B := ΩQ) (q := q) (by rw [hOmegaQ_card])
   have hzE : z ∈ E := hQE_le_E (hOmegaQ_le_QE hzOmegaQ)
   have hzTau13 :
@@ -2384,9 +2103,9 @@ private theorem
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
       hM hE hp hA).2.2
   have hXne : X ≠ ⊥ := section12_primeOrder_ne_bot (G := G) (A := A) (X := X) (p := p) hX
-  have hXtop : X ≠ ⊤ := section12_primeOrder_ne_top (G := G) (A := A) (X := X) (p := p) hX
+  have hXtop : X ≠ ⊤ := CFSG.section12_primeOrder_ne_top_pre (G := G) (A := A) (X := X) (p := p) hX
   have hNX_ne_top : Subgroup.normalizer (X : Set G) ≠ ⊤ :=
-    section12_normalizer_ne_top_of_ne_bot_ne_top hXne hXtop
+    CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hXne hXtop
   obtain ⟨Mstar, hMstar⟩ :=
     section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hNX_ne_top
   have hMstar_ne : Mstar ≠ M := by
@@ -2523,7 +2242,7 @@ private theorem
           hQEsub_le_Q (by simpa [QEsub, Subgroup.mem_subgroupOf] using hx), rfl⟩
     let Q0 : Subgroup G := subgroupCentralizerIn QG Ssub
     have h8c :=
-      lemma_12_8_c (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
+      CFSG.section12_lemma_12_8_c_core_pre (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p) (S := S)
         hM hE hp hA hAS hScomm
     have hQG_p : IsPGroup q.val QG := by
@@ -2739,7 +2458,7 @@ private theorem
           simpa [hStop] using hSsub_le_M
         exact hM.1 (top_le_iff.mp htop_le_M)
       have hN_ne_top : N ≠ ⊤ :=
-        section12_normalizer_ne_top_of_ne_bot_ne_top hS_ne_bot hSsub_ne_top
+        CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hS_ne_bot hSsub_ne_top
       obtain ⟨Mstar, hMstarN⟩ :=
         section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hN_ne_top
       have hN_le_Mstar : N ≤ Mstar := hMstarN.2
@@ -2884,8 +2603,8 @@ private theorem
         exact hy.1
       have hC1_le_S : C1 ≤ Ssub := by
         simpa [C1] using
-          section12_commutator_le_left_of_le_normalizer
-            (G := G) (K := Ssub) (A := X) hX_le_normS
+          Quasithin.F112W.commutator_le_self_of_le_normalizer
+            (Y := G) (V := Ssub) (A := X) hX_le_normS
       have hcomm_map :
           (commutatorAction (A := ↥X) (G := ↥Ssub)).map Ssub.subtype = C1 := by
         simpa [C1] using
@@ -2926,7 +2645,7 @@ private theorem
       have hcompl_action :
           IsCompl (fixedPointSubgroup (↥X) (↥Ssub))
             (commutatorAction (A := ↥X) (G := ↥Ssub)) :=
-        proposition_1_6_d (G := Ssub) (A := X) hsolvS hcop_X_S hScomm
+        CFSG.isCompl_fixedPointSubgroup_commutatorAction_of_solvable_coprime_of_isMulCommutative (G := Ssub) (A := X) hsolvS hcop_X_S hScomm
       have hC0s_C1s_disj :
           Disjoint (C0.subgroupOf Ssub) (C1.subgroupOf Ssub) := by
         rw [disjoint_iff]
@@ -2999,7 +2718,7 @@ private theorem
           · exact False.elim (hYne ((Subgroup.card_eq_one (H := Y)).mp hYone))
           · exact hYdvd
         obtain ⟨z, _hzY, _hzne, hZprime⟩ :=
-          section12_exists_primeOrder_zpowers_of_prime_dvd_card
+          CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card_pre
             (G := G) (B := Y) (q := p) hp_dvd_Y
         exact ⟨Subgroup.zpowers z, hZprime⟩
       obtain ⟨X0p, hX0p_C0⟩ := hprime_exists hC0_p hC0_ne_bot
@@ -3025,10 +2744,10 @@ private theorem
           (G := G) (H := C1) (K := Ssub) (p := p) hC1_le_S
         simpa [Ssub, hOmegaS] using hmono
       have hX0p_le_OmegaC0 : X0p ≤ section12OmegaOneSubgroup p C0 :=
-        section12_primeOrder_le_omegaOneSubgroup_of_le
+        CFSG.section12_primeOrder_le_omegaOneSubgroup_of_le_pre
           (G := G) (H := C0) (X := X0p) (p := p) hX0p_C0
       have hX1p_le_OmegaC1 : X1p ≤ section12OmegaOneSubgroup p C1 :=
-        section12_primeOrder_le_omegaOneSubgroup_of_le
+        CFSG.section12_primeOrder_le_omegaOneSubgroup_of_le_pre
           (G := G) (H := C1) (X := X1p) (p := p) hX1p_C1
       have hOmegaC0_ne_bot : section12OmegaOneSubgroup p C0 ≠ ⊥ := by
         intro hbot
@@ -3192,7 +2911,7 @@ private theorem CFSG.section12_exists_tau2_regular_full_exponent_subgroup_of_abe
   have hE2comm : IsMulCommutative E₂ := h8a.1
   have hE2normE : section10NormalIn E₂ E := h8a.2
   have hHallE2 : IsHallSubgroup (section12Tau2Primes M) E₂ :=
-    section12_E2_global_hall_of_abelian_sylow
+    CFSG.section12_E2_global_hall_of_abelian_sylow_pre
       (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
       (E₂ := E₂) (E₃ := E₃) (A := A) (p := p) (S := S)
       hM hE hp hA hAS hScomm
@@ -3224,7 +2943,7 @@ private theorem CFSG.section12_exists_tau2_regular_full_exponent_subgroup_of_abe
     obtain ⟨Q, hB_le_Q⟩ :=
       IsPGroup.exists_le_sylow (G := G) (p := q.val) hBq
     have hQcomm : IsMulCommutative (Q : Subgroup G) :=
-      section12_tau2_sylow_comm_of_abelian_sylow
+      CFSG.section12_tau2_sylow_comm_of_abelian_sylow_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A)
         (p := p) (q := q) (S := S) Q
@@ -3428,7 +3147,7 @@ private theorem CFSG.section12_exists_tau2_regular_full_exponent_subgroup_of_abe
   let q : Nat.Primes := ⟨q0, hq0prime⟩
   have : Fact q.val.Prime := ⟨q.2⟩
   obtain ⟨z, hzR, hzne, hXprimeR⟩ :=
-    section12_exists_primeOrder_zpowers_of_prime_dvd_card
+    CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card_pre
       (G := G) (B := R) (q := q) hq0div
   let X : Subgroup G := Subgroup.zpowers z
   have hX_le_R : X ≤ R := by
@@ -3489,7 +3208,7 @@ private theorem CFSG.section12_exists_tau2_regular_full_exponent_subgroup_of_abe
   have hXsub_eq_OmegaSub :
       X.subgroupOf P₀ =
         (section12OmegaOneSubgroup q (Zfac i)).subgroupOf P₀ := by
-    apply unique_subgroup_of_prime_order_in_cyclic
+    apply CFSG.unique_subgroup_of_prime_order_in_cyclic_pre
       (p := q.val)
       (G := P₀)
       (H := X.subgroupOf P₀)
@@ -3592,7 +3311,7 @@ private theorem CFSG.section12_pack_frobenius_from_abelian_tau2_factor
     exact hE₂ne hE₂bot
   have hE1E2_bot : E₁ ⊓ E₂ = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard
-      (section12_coprime_card_E1_E2 (G := G) (M := M) (E := E)
+      (CFSG.section12_coprime_card_E1_E2_pre (G := G) (M := M) (E := E)
         (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE)).eq_bot
   have hE1E2_disj : Disjoint E₁ E₂ := by
     rw [disjoint_iff]
@@ -3609,7 +3328,7 @@ private theorem CFSG.section12_pack_frobenius_from_abelian_tau2_factor
     · exact hE1P₀_disj.symm
   have hcopP₀E₁ : Nat.Coprime (Nat.card P₀) (Nat.card E₁) := by
     have hcop : Nat.Coprime (Nat.card E₁) (Nat.card E₂) :=
-      section12_coprime_card_E1_E2
+      CFSG.section12_coprime_card_E1_E2_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE
     exact (hcop.of_dvd_right (Subgroup.card_dvd_of_le hP₀E₂)).symm
@@ -3625,12 +3344,12 @@ private theorem CFSG.section12_pack_frobenius_from_abelian_tau2_factor
     section12_exponent_eq_lcm_of_complement_normal_coprime
       (G := G) (H := E₁₂) (K := E₂) (L := E₁)
       hcompE₁₂ h12.2.2.2
-      (section12_coprime_card_E1_E2
+      (CFSG.section12_coprime_card_E1_E2_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE).symm
   have hE12E3_bot : E₁₂ ⊓ E₃ = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard
-      (section12_coprime_card_E12_E3 (G := G) (M := M) (E := E)
+      (CFSG.section12_coprime_card_E12_E3_pre (G := G) (M := M) (E := E)
         (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE)).eq_bot
   have hE12E3_disj : Disjoint E₁₂ E₃ := by
     rw [disjoint_iff]
@@ -3651,7 +3370,7 @@ private theorem CFSG.section12_pack_frobenius_from_abelian_tau2_factor
     · exact hDE3_disj.symm
   have hcopE₃D : Nat.Coprime (Nat.card E₃) (Nat.card D) := by
     have hcop : Nat.Coprime (Nat.card E₁₂) (Nat.card E₃) :=
-      section12_coprime_card_E12_E3
+      CFSG.section12_coprime_card_E12_E3_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE
     exact (hcop.of_dvd_left (Subgroup.card_dvd_of_le hDE12)).symm
@@ -3670,7 +3389,7 @@ private theorem CFSG.section12_pack_frobenius_from_abelian_tau2_factor
     section12_exponent_eq_lcm_of_complement_normal_coprime
       (G := G) (H := E) (K := E₃) (L := E₁₂)
       hcompE hE₃normE
-      (section12_coprime_card_E12_E3
+      (CFSG.section12_coprime_card_E12_E3_pre
         (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
         (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE).symm
   have hE₀exp : Monoid.exponent E₀ = Monoid.exponent E := by
@@ -3837,13 +3556,13 @@ public theorem CFSG.theorem_12_12_b
       section12_frobeniusJoinWithKernel_of_trivial_centralizers
         (G := G) (M := M) (E := E) hM hE.1 hcentE
   · have hτ2nonempty : (section12Tau2Primes M).Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr hτ2empty
+      Set.ne_empty_iff_nonempty.mp hτ2empty
     rcases hτ2nonempty with ⟨p, hp⟩
     obtain ⟨A, hA⟩ := section12_exists_rankTwo_in_E_of_tau2 hM hE hp
     by_cases hSylow : section12HasNonabelianSylowSubgroup p G
     · let C : Subgroup G := subgroupCentralizerIn A (section10Msigma M)
       obtain ⟨P₀, hP₀E₂, hE₂eq, hdisj, hE₁normP₀⟩ :=
-        section12_CA_msigma_complement_in_E2
+        CFSG.section12_CA_msigma_complement_in_E2_pre
           (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
           (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
           hM hE hp hA hSylow
@@ -3867,7 +3586,7 @@ public theorem CFSG.theorem_12_12_b
       have hE3E : E₃ ≤ E := hE.2.2.2.2.1
       have hCE2 : C ≤ E₂ := by
         simpa [C] using
-          section12_CA_msigma_le_E2_of_tau2
+          CFSG.section12_CA_msigma_le_E2_of_tau2_pre
             (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
             (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p)
             hM hE hp hA
@@ -3932,7 +3651,7 @@ public theorem CFSG.theorem_12_12_b
             exact E₁₂.mul_mem (E₁₂.inv_mem (hDE12 hdD)) hxE12
           have hE12E3_bot : E₁₂ ⊓ E₃ = ⊥ :=
             (Subgroup.disjoint_of_coprime_natCard
-              (section12_coprime_card_E12_E3 (G := G) (M := M) (E := E)
+              (CFSG.section12_coprime_card_E12_E3_pre (G := G) (M := M) (E := E)
                 (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE)).eq_bot
           have hz_one : z = 1 := by
             have hzbot : z ∈ (⊥ : Subgroup G) := by
@@ -3978,7 +3697,7 @@ public theorem CFSG.theorem_12_12_b
             exact E₂.mul_mem hdE2 (E₂.inv_mem hrE2)
           have hE1E2_bot : E₁ ⊓ E₂ = ⊥ :=
             (Subgroup.disjoint_of_coprime_natCard
-              (section12_coprime_card_E1_E2 (G := G) (M := M) (E := E)
+              (CFSG.section12_coprime_card_E1_E2_pre (G := G) (M := M) (E := E)
                 (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE)).eq_bot
           have he_one : e = 1 := by
             have hebot : e ∈ (⊥ : Subgroup G) := by
@@ -4012,7 +3731,7 @@ public theorem CFSG.theorem_12_12_b
         exact hE₂ne hE₂bot
       have hE1E2_bot : E₁ ⊓ E₂ = ⊥ :=
         (Subgroup.disjoint_of_coprime_natCard
-          (section12_coprime_card_E1_E2 (G := G) (M := M) (E := E)
+          (CFSG.section12_coprime_card_E1_E2_pre (G := G) (M := M) (E := E)
             (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE)).eq_bot
       have hE1E2_disj : Disjoint E₁ E₂ := by
         rw [disjoint_iff]
@@ -4029,7 +3748,7 @@ public theorem CFSG.theorem_12_12_b
         · exact hE1P₀_disj.symm
       have hcopP₀E₁ : Nat.Coprime (Nat.card P₀) (Nat.card E₁) := by
         have hcop : Nat.Coprime (Nat.card E₁) (Nat.card E₂) :=
-          section12_coprime_card_E1_E2
+          CFSG.section12_coprime_card_E1_E2_pre
             (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
             (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE
         exact (hcop.of_dvd_right (Subgroup.card_dvd_of_le hP₀E₂)).symm
@@ -4045,12 +3764,12 @@ public theorem CFSG.theorem_12_12_b
         section12_exponent_eq_lcm_of_complement_normal_coprime
           (G := G) (H := E₁₂) (K := E₂) (L := E₁)
           hcompE₁₂ h12.2.2.2
-          (section12_coprime_card_E1_E2
+          (CFSG.section12_coprime_card_E1_E2_pre
             (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
             (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE).symm
       have hE12E3_bot : E₁₂ ⊓ E₃ = ⊥ :=
         (Subgroup.disjoint_of_coprime_natCard
-          (section12_coprime_card_E12_E3 (G := G) (M := M) (E := E)
+          (CFSG.section12_coprime_card_E12_E3_pre (G := G) (M := M) (E := E)
             (E₁₂ := E₁₂) (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE)).eq_bot
       have hE12E3_disj : Disjoint E₁₂ E₃ := by
         rw [disjoint_iff]
@@ -4071,7 +3790,7 @@ public theorem CFSG.theorem_12_12_b
         · exact hDE3_disj.symm
       have hcopE₃D : Nat.Coprime (Nat.card E₃) (Nat.card D) := by
         have hcop : Nat.Coprime (Nat.card E₁₂) (Nat.card E₃) :=
-          section12_coprime_card_E12_E3
+          CFSG.section12_coprime_card_E12_E3_pre
             (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
             (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE
         exact (hcop.of_dvd_left (Subgroup.card_dvd_of_le hDE12)).symm
@@ -4090,7 +3809,7 @@ public theorem CFSG.theorem_12_12_b
         section12_exponent_eq_lcm_of_complement_normal_coprime
           (G := G) (H := E) (K := E₃) (L := E₁₂)
           hcompE hE₃normE
-          (section12_coprime_card_E12_E3
+          (CFSG.section12_coprime_card_E12_E3_pre
             (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
             (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE).symm
       have hE₀exp : Monoid.exponent E₀ = Monoid.exponent E := by

@@ -18,13 +18,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -39,10 +37,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -108,3 +107,35 @@ structure GGLangData (L : Type) [Field L] [IsAlgClosed L] (t : StatedLieTag) (n 
 end Assembly
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem dictOrb_reidx_symm {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
+    ggLangReidx h (ggLangReidx h.symm v) = v := by
+  subst h
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGFinModel.G5
+
+public theorem g5_reidx_injective {R N : ℕ} (h : R = N) :
+    Function.Injective (ggLangReidx (R := R) (N := N) h) := by
+  intro a b hab
+  funext i
+  have := congrFun hab (Fin.cast h i)
+  simpa [ggLangReidx] using this
+
+end CFSG.StandardType.GGFinModel.G5
+
+namespace CFSG.StandardType.GGFinModel.G5
+
+public theorem g5_ggLangReidx_single {R N : ℕ} (h : R = N) (k : Fin R) :
+    ggLangReidx h (Pi.single k 1 : Fin R → ℤ) = Pi.single (Fin.cast h k) 1 := by
+  subst h
+  ext j
+  simp [ggLangReidx, Pi.single_apply]
+
+end CFSG.StandardType.GGFinModel.G5

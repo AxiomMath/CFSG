@@ -115,7 +115,7 @@ theorem ggTPLayerModel_E6
   have hLle : rootSpan Tag.E6 K (kgKernelE6 {kgZetaE6 ζ hζ (Multiplicative.toAdd (κ c))})
       ≤ (kgThetaHom g).range := by
     rw [kgThetaHom_range g hg]
-    exact E6Pilot.rootSpan_le_adjointGroup_E6 (K := K) _
+    exact RankThree.Lattice.e6RootSpan_le_adjointGroup (Ω := K) _
   have e1 : ER ≃* rootSpan Tag.E6 K
       {γ : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 γ ∧ iform γ β = 0} :=
     (ggTP_comapEquiv (kgThetaHom g) (kgThetaHom_injective g)

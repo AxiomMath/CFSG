@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityThreeLabels
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityMinimalDegree
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -140,7 +141,7 @@ theorem actual_root_intrinsic_three_characters
       (oddPowerCoefficient (basis.representation (ι i)) (actualRoot S e) root (2 ^ n) : ℂ) from
         actual_root_odd_power_average n hn S e (basis.representation (ι i)) root hroot, hc]
   · intro χ hχ
-    obtain ⟨ψ, hψ⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis χ.property
+    obtain ⟨ψ, hψ⟩ := Walter.WardLocal.mem_range_basis basis χ.property
     have hψblock : ψ ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) principal := by
       change (χ : G → ℂ) ∈ BlocksBlockOf ideal G (1 : G → ℂ) at hχ
       rw [← hψ, ← hprincipal, ← CFSG.BlockBasics.coefficientBlock_image basis ideal principal]
@@ -214,7 +215,7 @@ theorem actual_root_intrinsic_minimal_degree
   · exact ⟨_, hc, actual_root_odd_power_average n hn S e (basis.representation label)
       root hroot⟩
   · intro ψ hψ ⟨c, hc, havg⟩
-    obtain ⟨labelψ, heq⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis ψ.property
+    obtain ⟨labelψ, heq⟩ := Walter.WardLocal.mem_range_basis basis ψ.property
     have hmem : labelψ ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) principal := by
       change (ψ : G → ℂ) ∈ BlocksBlockOf ideal G (1 : G → ℂ) at hψ
       rw [← heq, ← hprincipal, ← CFSG.BlockBasics.coefficientBlock_image basis ideal principal]

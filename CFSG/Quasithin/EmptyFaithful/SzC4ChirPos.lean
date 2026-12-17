@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c10MSa
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -262,7 +263,7 @@ theorem exists_lift (h : Hyp6 L S α Pbar) {Rbar : Subgroup (SLt 4)} {gb : SLt 4
       have := hRnorm x⁻¹ (P.inv_mem hx) _ hy
       simpa [mul_assoc] using this
   have hR2 : IsPGroup 2 ↥(PP L α Rbar) := by
-    refine CFSG.Quasithin.A38c10.MS.isPGroup_two_of_pow fun x hx => ?_
+    refine isPGroup_of_forall_pow fun x hx => ?_
     obtain ⟨hxL, hxR⟩ := mem_PP.1 hx
     obtain ⟨a, ha⟩ := hPD.R_two ⟨_, hxR⟩
     have h1 : α (⟨x, hxL⟩ ^ 2 ^ a) = 1 := by

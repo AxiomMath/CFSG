@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Fi24.MatSpec
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,8 +30,6 @@ theorem vecW_zero : vecW W.zero = 0 := by
 
 theorem mem_rowSpan {r : ℕ} (X : Array W) (i : Fin r) : vecW (rowW X i.val) ∈ rowSpan r X :=
   Submodule.subset_span ⟨i, rfl⟩
-
-private theorem sub_eq_add_two : ∀ x y : ZMod 3, x - y = x + 2 * y := by decide
 
 theorem rowSpan_eq_of_addRow {r : ℕ} {X Y : Array W} (k : Fin r)
     (hk : vecW (rowW Y k.val) = vecW (rowW X k.val))
@@ -199,7 +198,7 @@ theorem elimStage_spec {X : Array W} (hX : RowsWF X) {r j : ℕ} (hr : r < X.siz
         rw [vecW_sub hiw hpvw, hpvr]
         ext t
         simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        exact sub_eq_add_two _ _⟩
+        exact sub_eq_add_two_mul _ _⟩
     · exact ⟨1, by rw [vecW_add hiw hpvw, hpvr]; simp⟩
     · exact ⟨0, by simp⟩
 

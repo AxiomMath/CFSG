@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Parrott946.Glue17o
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 set_option maxRecDepth 400000
 
@@ -114,27 +115,6 @@ theorem card_normB :
   rw [← Nat.card_eq_of_bijective F hF, Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 4),
     Fintype.card_fin]
 
-theorem mem_normalizer_zpowers {G : Type*} [Group G] [Finite G] {x g : G}
-    (h : g * x * g⁻¹ ∈ zpowers x) : g ∈ normalizer (zpowers x : Set G) := by
-  have hc : ∀ y ∈ zpowers x, g * y * g⁻¹ ∈ zpowers x := by
-    rintro _ ⟨m, rfl⟩
-    change g * x ^ m * g⁻¹ ∈ zpowers x
-    rw [← conj_zpow]
-    exact (zpowers x).zpow_mem h m
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨hc y, fun hy => ?_⟩
-  let φ : zpowers x → zpowers x := fun z => ⟨g * z * g⁻¹, hc z z.2⟩
-  have hφ : Function.Injective φ := by
-    intro a b hab
-    apply Subtype.ext
-    have e := congrArg Subtype.val hab
-    simpa [φ] using e
-  obtain ⟨z, hz⟩ := Finite.surjective_of_injective hφ ⟨_, hy⟩
-  have e := congrArg Subtype.val hz
-  simp only [φ, mul_left_inj, mul_right_inj] at e
-  exact e ▸ z.2
-
 theorem arith_b5 : ∀ a ≤ 7, ∀ n : ℕ, 4 * (5 * 2 ^ a) * n = 51840 → n % 5 = 1 →
     5 * 2 ^ a ≠ 160 → 5 * 2 ^ a = 10 := by
   intro a ha
@@ -171,7 +151,7 @@ theorem card_CB : Nat.card CB = 10 := by
       exact pow_mem_pw5 n
     · intro hg
       obtain ⟨k, -, hk⟩ := mem_pw5.1 hg
-      refine mem_normalizer_zpowers ⟨k, ?_⟩
+      refine CFSG.mem_normalizer_zpowers_of_mem ⟨k, ?_⟩
       apply Subtype.ext
       simp only [zpow_natCast, Subgroup.coe_pow, Subgroup.coe_mul, Subgroup.coe_inv]
       exact hk.symm

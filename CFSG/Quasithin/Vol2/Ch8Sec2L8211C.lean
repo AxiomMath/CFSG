@@ -32,7 +32,7 @@ theorem w0Basis_mem_combos : ∀ a ∈ w0Basis, a ∈ combos w0Basis := by
   decide +kernel
 
 theorem eq_top_of_W0_lt {Y : Subgroup W9} (h1 : W0 < Y) (h3 : L34 ≤ stabSub Y) : Y = ⊤ := by
-  obtain ⟨y, hyY, hyW⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨y, hyY, hyW⟩ := exists_mem_notMem_of_lt h1
   obtain ⟨m, hm, rfl⟩ := toW_surj 9 y
   have hmW : m ∉ combos w0Basis := fun h => hyW (toW_mem_maskSub h)
   obtain ⟨e, he, hme⟩ := irrV_cover m hm hmW
@@ -141,7 +141,7 @@ theorem w0Basis_mem_combos : ∀ a ∈ w0Basis, a ∈ combos w0Basis := by
 
 theorem eq_top_of_W0_lt {Y : Subgroup W11} (h1 : W0 < Y) (h3 : img11 Lz ≤ stabSub Y) :
     Y = ⊤ := by
-  obtain ⟨y, hyY, hyW⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨y, hyY, hyW⟩ := exists_mem_notMem_of_lt h1
   obtain ⟨m, hm, rfl⟩ := toW_surj 11 y
   have hmW : m ∉ combos w0Basis := fun h => hyW (toW_mem_maskSub h)
   obtain ⟨e, he, hme⟩ := irrV_cover m hm hmW

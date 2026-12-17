@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918V3SZTop
 public import CFSG.Quasithin.Background.SmithD39TwoSzHolds
 public import CFSG.Quasithin.EmptyFaithful.S146R5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,11 +23,11 @@ theorem suzukiModel_conjAutSub_iff (g : MulAut W) (K : Subgroup (MulAut W)) (n :
   let e' : ↥K ⧸ Subgroup.center ↥K ≃* ↥(conjAutSub g K) ⧸ Subgroup.center ↥(conjAutSub g K) :=
     QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥(conjAutSub g K)) e
       (Subgroup.map_center_eq e)
-  exact ⟨H13.suzukiModel_of_mulEquiv e', H13.suzukiModel_of_mulEquiv e'.symm⟩
+  exact ⟨H13.suzukiModel_congr e', H13.suzukiModel_congr e'.symm⟩
 
 theorem isComponentOf_conjAutSub {K M : Subgroup (MulAut W)} (hK : IsComponentOf K M)
     {g : MulAut W} (hg : g ∈ M) : IsComponentOf (conjAutSub g K) M := by
-  have h := B15P4.isComponentOf_map_equiv (MulAut.conj g) hK
+  have h := Goldschmidt.G37.open_isComponentOf_map (MulAut.conj g) hK
   have hM : M.map (MulAut.conj g).toMonoidHom = M :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
   rwa [hM] at h
@@ -141,13 +142,13 @@ theorem d39_two_L
     constructor
     · rintro ⟨hyA, hyC⟩
       refine ⟨hconjA y hyA, ?_⟩
-      have h := conj_mem_centralizer hxN' hyC
+      have h := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN' hyC
       rwa [inv_inv] at h
     · rintro ⟨hyA, hyC⟩
       rw [hmemA'] at hyA
       have e : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
       rw [e] at hyA
-      have h := conj_mem_centralizer hxN hyC
+      have h := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN hyC
       rw [e] at h
       exact ⟨hyA, h⟩
   refine ⟨⟨conjAutSub x X', ?_, ?_, ?_, ?_⟩, hMp, ?_, ?_⟩
@@ -158,7 +159,7 @@ theorem d39_two_L
       Subgroup.mem_centralizer_iff.mpr fun z hz => (hX'c _ hy z hz).symm
     have hmem : x * (x⁻¹ * y * x) * x⁻¹ ∈ M ⊓ Subgroup.centralizer (Mp : Set (MulAut W)) :=
       Subgroup.mem_inf.mpr ⟨M.mul_mem (M.mul_mem hxM (hX'M hy)) (M.inv_mem hxM),
-        conj_mem_centralizer hxN hyc⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN hyc⟩
     have e : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
     rwa [e] at hmem
   ·
@@ -217,10 +218,10 @@ theorem d39_two_L
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       obtain ⟨hn1, hn2⟩ := Subgroup.mem_inf.mp hn
       exact Subgroup.mem_inf.mpr ⟨M.mul_mem (M.mul_mem g.2 hn1) (M.inv_mem g.2),
-        conj_mem_centralizer (hLn g.2) hn2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLn g.2) hn2⟩
     have hKM : IsComponentOf K M :=
       ⟨(le_of_mem_cComp hKc).trans inf_le_left,
-        A3.subnormal_trans (subnormal_of_mem_cComp hKc)
+        LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (subnormal_of_mem_cComp hKc)
           (A3.subnormal_of_normal inf_le_left hCnorm),
         A3.isQuasisimple_iff_open.mp hKq⟩
     obtain ⟨n, hn⟩ := hKsz
@@ -232,7 +233,7 @@ theorem d39_two_L
       have hc : x * u * x⁻¹ ∈ Subgroup.centralizer (Mp : Set (MulAut W)) := by
         rw [hMp]
         exact (Subgroup.mem_inf.mp (le_of_mem_cComp hKc hu)).2
-      have hc' := conj_mem_centralizer hxN' hc
+      have hc' := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN' hc
       have e : x⁻¹ * (x * u * x⁻¹) * x⁻¹⁻¹ = u := by group
       rw [e] at hc'
       exact (Subgroup.mem_centralizer_iff.mp hc' z hz).symm

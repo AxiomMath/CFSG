@@ -108,3 +108,18 @@ theorem isElementaryAbelian_map {p : ℕ} {X Y : Type*} [Group X] [Group Y] (f :
 end Transport
 
 end CFSG.QuasithinUnique.Setup.Layer
+
+end
+
+namespace CFSG.Quasithin.B42L2
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup.Layer
+open scoped MatrixGroups LinearAlgebra.Projectivization
+variable {V : Type} [CommGroup V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : V ≃* Multiplicative W)
+
+public theorem toAdd_binPsi (φ : MulAut V) (v : V) :
+    binPsi θ φ (Multiplicative.toAdd (θ v)) = Multiplicative.toAdd (θ (φ v)) := by
+  rw [binPsi_apply]
+  simp
+
+end CFSG.Quasithin.B42L2

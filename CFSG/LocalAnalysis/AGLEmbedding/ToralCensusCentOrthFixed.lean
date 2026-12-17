@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
 import CFSG.RankThree.PartOne.KC.AlternatingSymplecticBasis
 import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoOFix
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentSpBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +83,7 @@ theorem perfectNoncycThreeIn_orth_card_two (hK : Nat.card K = 2)
 
 theorem perfectNoncycThreeIn_orth_six (hQ : (polarBilin Q).Nondegenerate)
     (hd : 6 ≤ finrank K W) : PerfectNoncycThreeIn (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  rcases card_eq_two_or_four_le K with hK2 | hK4
+  rcases natCard_eq_two_or_four_le K with hK2 | hK4
   · exact perfectNoncycThreeIn_orth_card_two hK2 hQ hd
   · obtain ⟨P, hP⟩ := exists_two_hypPairs hQ hd
     exact perfectNoncycThreeIn_of_hypPairs hP hK4

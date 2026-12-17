@@ -49,7 +49,7 @@ theorem eq_of_epsMask_fix {m : ℕ} (hm : m < 2 ^ 11)
     m = 0 ∨ m = 256 ∨ m = 1216 ∨ m = 1472 := by
   have hfix : m ∈ fixMasks (planeTabs ()) := by
     simp only [fixMasks, List.mem_filter, List.mem_range]
-    refine ⟨by simpa using hm, allIn_zero_iff.2 fun i hi => ?_⟩
+    refine ⟨by simpa using hm, CFSG.KS.TW.allIn_iff.2 fun i hi => ?_⟩
     have h1 := epsListFrom_smul_planeXN 11 0 m i (by norm_num) hi
     have h2 := h ⟨i, hi⟩
     change epsMask m • planeXN i = planeXN i at h2

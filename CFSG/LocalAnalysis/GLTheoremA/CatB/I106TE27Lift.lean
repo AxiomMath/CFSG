@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -23,23 +26,6 @@ section Commuting
 
 variable {M : Type*} [Monoid M] {a₀ a₁ a₂ : M}
 
-theorem pow_mul_pow_mul_pow (h01 : Commute a₀ a₁) (h02 : Commute a₀ a₂) (h12 : Commute a₁ a₂)
-    (i j k i' j' k' : ℕ) :
-    a₀ ^ i * a₁ ^ j * a₂ ^ k * (a₀ ^ i' * a₁ ^ j' * a₂ ^ k') =
-      a₀ ^ (i + i') * a₁ ^ (j + j') * a₂ ^ (k + k') := by
-  have c1 : Commute (a₁ ^ j * a₂ ^ k) (a₀ ^ i') :=
-    (h01.pow_pow i' j).symm.mul_left (h02.pow_pow i' k).symm
-  have c2 : Commute (a₂ ^ k) (a₁ ^ j') := (h12.pow_pow j' k).symm
-  calc a₀ ^ i * a₁ ^ j * a₂ ^ k * (a₀ ^ i' * a₁ ^ j' * a₂ ^ k')
-      = a₀ ^ i * ((a₁ ^ j * a₂ ^ k) * a₀ ^ i') * a₁ ^ j' * a₂ ^ k' := by
-        simp only [mul_assoc]
-    _ = a₀ ^ i * (a₀ ^ i' * (a₁ ^ j * a₂ ^ k)) * a₁ ^ j' * a₂ ^ k' := by rw [c1.eq]
-    _ = a₀ ^ (i + i') * a₁ ^ j * (a₂ ^ k * a₁ ^ j') * a₂ ^ k' := by
-        rw [pow_add]; simp only [mul_assoc]
-    _ = a₀ ^ (i + i') * a₁ ^ j * (a₁ ^ j' * a₂ ^ k) * a₂ ^ k' := by rw [c2.eq]
-    _ = a₀ ^ (i + i') * a₁ ^ (j + j') * a₂ ^ (k + k') := by
-        simp only [pow_add, mul_assoc]
-
 theorem prod3_mul_prod3 (h01 : Commute a₀ a₁) (h02 : Commute a₀ a₂) (h12 : Commute a₁ a₂)
     (h0 : a₀ ^ 3 = 1) (h1 : a₁ ^ 3 = 1) (h2 : a₂ ^ 3 = 1) (v w : Fin 3 × Fin 3 × Fin 3) :
     prod3 a₀ a₁ a₂ v * prod3 a₀ a₁ a₂ w = prod3 a₀ a₁ a₂ (v + w) := by
@@ -61,19 +47,6 @@ variable {f : H →* G}
 theorem LiftComm.symm {x y : G} (h : LiftComm f x y) : LiftComm f y x :=
   fun a b ha hb => (h b a hb ha).symm
 
-theorem conj_eq_of_mem_center {z : H} (hz : z ∈ center H) (g : H) : z * g * z⁻¹ = g := by
-  rw [← mem_center_iff.mp hz g]
-  group
-
-theorem conj_central_eq {z : H} (hz : z ∈ center H) (g : H) : g * z * g⁻¹ = z := by
-  rw [mem_center_iff.mp hz g]
-  group
-
-theorem commute_of_commutator_eq_one {a b : H} (h : a * b * a⁻¹ * b⁻¹ = 1) : Commute a b := by
-  show a * b = b * a
-  have : a * b * (b * a)⁻¹ = 1 := by rw [← h]; group
-  exact mul_inv_eq_one.mp this
-
 theorem commutator_eq_of_lift (hc : ∀ z, f z = 1 → z ∈ center H) {a a' b b' : H}
     (ha : f a' = f a) (hb : f b' = f b) :
     a' * b' * a'⁻¹ * b'⁻¹ = a * b * a⁻¹ * b⁻¹ := by
@@ -83,8 +56,8 @@ theorem commutator_eq_of_lift (hc : ∀ z, f z = 1 → z ∈ center H) {a a' b b
     ⟨b⁻¹ * b', hc _ (by simp [hb]), by group⟩
   calc a * z₁ * (b * z₂) * (a * z₁)⁻¹ * (b * z₂)⁻¹
       = a * z₁ * b * (z₂ * (z₁⁻¹ * a⁻¹) * z₂⁻¹) * b⁻¹ := by group
-    _ = a * (z₁ * b * z₁⁻¹) * a⁻¹ * b⁻¹ := by rw [conj_eq_of_mem_center hz₂]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [conj_eq_of_mem_center hz₁]
+    _ = a * (z₁ * b * z₁⁻¹) * a⁻¹ * b⁻¹ := by rw [center_conj_eq hz₂]; group
+    _ = a * b * a⁻¹ * b⁻¹ := by rw [center_conj_eq hz₁]
 
 theorem commutator_mem_center (hc : ∀ z, f z = 1 → z ∈ center H) {a b : H}
     (hab : f a * f b = f b * f a) : a * b * a⁻¹ * b⁻¹ ∈ center H :=
@@ -128,11 +101,11 @@ theorem liftComm_of_inv_fix (hsurj : Function.Surjective f)
   subst ha hb
   have hcz : a * b * a⁻¹ * b⁻¹ ∈ center H := commutator_mem_center hc hxy
   refine commute_of_commutator_eq_inv h3 hxy ?_
-  calc a * b * a⁻¹ * b⁻¹ = m * (a * b * a⁻¹ * b⁻¹) * m⁻¹ := (conj_central_eq hcz m).symm
+  calc a * b * a⁻¹ * b⁻¹ = m * (a * b * a⁻¹ * b⁻¹) * m⁻¹ := (conj_central hcz m).symm
     _ = (m * a * m⁻¹) * (m * b * m⁻¹) * (m * a * m⁻¹)⁻¹ * (m * b * m⁻¹)⁻¹ := by group
     _ = a⁻¹ * b * a⁻¹⁻¹ * b⁻¹ := commutator_eq_of_lift hc (by simp [hnx]) (by simp [hny])
     _ = a⁻¹ * (a * b * a⁻¹ * b⁻¹)⁻¹ * a⁻¹⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹)⁻¹ := conj_central_eq (Subgroup.inv_mem _ hcz) a⁻¹
+    _ = (a * b * a⁻¹ * b⁻¹)⁻¹ := conj_central (Subgroup.inv_mem _ hcz) a⁻¹
 
 theorem liftComm_of_cycle₂ (hsurj : Function.Surjective f)
     (hc : ∀ z, f z = 1 → z ∈ center H) (h3 : ∀ z, f z = 1 → ∃ n : ℕ, z ^ 3 ^ n = 1)
@@ -143,7 +116,7 @@ theorem liftComm_of_cycle₂ (hsurj : Function.Surjective f)
   subst ha hb
   have hcz : a * b * a⁻¹ * b⁻¹ ∈ center H := commutator_mem_center hc hxy
   refine commute_of_commutator_eq_inv h3 hxy ?_
-  calc a * b * a⁻¹ * b⁻¹ = m * (a * b * a⁻¹ * b⁻¹) * m⁻¹ := (conj_central_eq hcz m).symm
+  calc a * b * a⁻¹ * b⁻¹ = m * (a * b * a⁻¹ * b⁻¹) * m⁻¹ := (conj_central hcz m).symm
     _ = (m * a * m⁻¹) * (m * b * m⁻¹) * (m * a * m⁻¹)⁻¹ * (m * b * m⁻¹)⁻¹ := by group
     _ = b * (a * b) * b⁻¹ * (a * b)⁻¹ := commutator_eq_of_lift hc (by simp [hsx]) (by simp [hsy])
     _ = (a * b * a⁻¹ * b⁻¹)⁻¹ := by group
@@ -161,23 +134,23 @@ theorem liftComm_of_cycle₃ (hsurj : Function.Surjective f)
   have zad := commutator_mem_center hc hxw
   have zbd := commutator_mem_center hc hyw
   have e1 : a * b * a⁻¹ * b⁻¹ = b * d * b⁻¹ * d⁻¹ := by
-    calc a * b * a⁻¹ * b⁻¹ = m * (a * b * a⁻¹ * b⁻¹) * m⁻¹ := (conj_central_eq zab m).symm
+    calc a * b * a⁻¹ * b⁻¹ = m * (a * b * a⁻¹ * b⁻¹) * m⁻¹ := (conj_central zab m).symm
       _ = (m * a * m⁻¹) * (m * b * m⁻¹) * (m * a * m⁻¹)⁻¹ * (m * b * m⁻¹)⁻¹ := by group
       _ = b * d * b⁻¹ * d⁻¹ := commutator_eq_of_lift hc (by simp [hnx]) (by simp [hny])
   have e2 : a * d * a⁻¹ * d⁻¹ = (a * b * a⁻¹ * b⁻¹)⁻¹ := by
-    calc a * d * a⁻¹ * d⁻¹ = m * (a * d * a⁻¹ * d⁻¹) * m⁻¹ := (conj_central_eq zad m).symm
+    calc a * d * a⁻¹ * d⁻¹ = m * (a * d * a⁻¹ * d⁻¹) * m⁻¹ := (conj_central zad m).symm
       _ = (m * a * m⁻¹) * (m * d * m⁻¹) * (m * a * m⁻¹)⁻¹ * (m * d * m⁻¹)⁻¹ := by group
       _ = b * (a * b) * b⁻¹ * (a * b)⁻¹ :=
         commutator_eq_of_lift hc (by simp [hnx]) (by simp [hnw])
       _ = (a * b * a⁻¹ * b⁻¹)⁻¹ := by group
   have e3 : b * d * b⁻¹ * d⁻¹ = (a * d * a⁻¹ * d⁻¹)⁻¹ * (b * d * b⁻¹ * d⁻¹)⁻¹ := by
-    calc b * d * b⁻¹ * d⁻¹ = m * (b * d * b⁻¹ * d⁻¹) * m⁻¹ := (conj_central_eq zbd m).symm
+    calc b * d * b⁻¹ * d⁻¹ = m * (b * d * b⁻¹ * d⁻¹) * m⁻¹ := (conj_central zbd m).symm
       _ = (m * b * m⁻¹) * (m * d * m⁻¹) * (m * b * m⁻¹)⁻¹ * (m * d * m⁻¹)⁻¹ := by group
       _ = d * (a * b) * d⁻¹ * (a * b)⁻¹ :=
         commutator_eq_of_lift hc (by simp [hny]) (by simp [hnw])
       _ = (a * d * a⁻¹ * d⁻¹)⁻¹ * (a * (b * d * b⁻¹ * d⁻¹)⁻¹ * a⁻¹) := by group
       _ = (a * d * a⁻¹ * d⁻¹)⁻¹ * (b * d * b⁻¹ * d⁻¹)⁻¹ := by
-        rw [conj_central_eq (Subgroup.inv_mem _ zbd) a]
+        rw [conj_central (Subgroup.inv_mem _ zbd) a]
   have hab : a * b * a⁻¹ * b⁻¹ = 1 := by
     have h := e3
     rw [e2, ← e1, inv_inv, mul_inv_cancel] at h
@@ -213,7 +186,7 @@ theorem exists_lift_pow_three (hsurj : Function.Surjective f)
     have h1 : m * (a * w) * m⁻¹ = (m * a * m⁻¹) * (m * w * m⁻¹) := by group
     have h2 : m * a * m⁻¹ = z * a⁻¹ := by rw [hzdef]; group
     have h4 : a⁻¹ * w = w * a⁻¹ := mem_center_iff.mp hwc a⁻¹
-    calc m * (a * w) * m⁻¹ = z * a⁻¹ * w := by rw [h1, h2, conj_central_eq hwc m]
+    calc m * (a * w) * m⁻¹ = z * a⁻¹ * w := by rw [h1, h2, conj_central hwc m]
       _ = z * (w * a⁻¹) := by rw [mul_assoc, h4]
       _ = (z * w) * a⁻¹ := (mul_assoc z w a⁻¹).symm
       _ = (a * w)⁻¹ := by rw [hzw, mul_inv_rev]
@@ -221,7 +194,7 @@ theorem exists_lift_pow_three (hsurj : Function.Surjective f)
   have hfy : f ((a * w) ^ 3) = 1 := by rw [map_pow, map_mul, hfw, mul_one, hx]
   have hyc : (a * w) ^ 3 ∈ center H := hc _ hfy
   have hyy : (a * w) ^ 3 = ((a * w) ^ 3)⁻¹ := by
-    calc (a * w) ^ 3 = m * (a * w) ^ 3 * m⁻¹ := (conj_central_eq hyc m).symm
+    calc (a * w) ^ 3 = m * (a * w) ^ 3 * m⁻¹ := (conj_central hyc m).symm
       _ = (m * (a * w) * m⁻¹) ^ 3 := conj_pow.symm
       _ = ((a * w) ^ 3)⁻¹ := by rw [hconj, inv_pow]
   refine eq_one_of_sq_eq_one h3 hfy ?_

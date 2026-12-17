@@ -65,7 +65,7 @@ theorem innerPlaneBalance_Gamma_of_lift (S : LangSetup .E8 L 5) {Fr : L →+* L}
   have hTc : ∀ x ∈ S.D.torus.subgroupOf S.Γ, ∀ y ∈ S.D.torus.subgroupOf S.Γ, x * y = y * x := by
     intro x hx y hy
     apply Subtype.ext
-    exact E8Lift.torusGroup_mul_comm ((mem_torus_iff S).1 hx).1 ((mem_torus_iff S).1 hy).1
+    exact RankThree.Chevalley.commute_of_mem_torusGroup ((mem_torus_iff S).1 hx).1 ((mem_torus_iff S).1 hy).1
   refine innerPlaneBalance_of_dichotomy S.hp hinj (S.D.torus.subgroupOf S.Γ) hTc v
     (fun t ht => hvT t ht) hvp hvn hord hP ?_
   intro u huT hu1 hu5 hk H hH

@@ -38,7 +38,7 @@ theorem oddKer_inf_centralizer_eq_bot (hs : Sector L S t)
         inf_comm]
     rw [h1]
     exact Odd.of_dvd_nat hKodd (Subgroup.card_dvd_of_le inf_le_left)
-  have hle : N ≤ CFSG.oddCore H := le_oddCore_of_normal_odd hNn hNodd
+  have hle : N ≤ CFSG.oddCore H := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hNn hNodd
   rw [hbal, le_bot_iff] at hle
   refine eq_bot_iff.2 fun k hk => ?_
   have hkN : (⟨k, hk.2⟩ : H) ∈ N := hk.1

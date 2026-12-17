@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Prod32.LangDefs
 public import CFSG.GH74.GLS.IVK.Prod32.Out
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,19 +15,8 @@ namespace CFSG.GH74.GLS.IVK.Prod3.PglQ
 
 variable {F : Type} [Field F]
 
-theorem mem_statedSL_det {A : GL (Fin 2) F} :
-    A ∈ StatedSL 2 F ↔ (A : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-theorem statedSL_normal' : (StatedSL 2 F).Normal := by
-  constructor
-  intro A hA g
-  rw [mem_statedSL_det] at hA ⊢
-  simp only [Units.val_mul, Matrix.det_mul, hA, mul_one]
-  rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
-
 @[expose] noncomputable def glAct : GL (Fin 2) F →* MulAut (SL2 F) :=
-  haveI := statedSL_normal' (F := F)
+  haveI := ComponentClassification.HarrisLit.L3U3.statedSL_two_normal (F := F)
   MulAut.conjNormal (H := StatedSL 2 F)
 
 theorem glAct_apply (g : GL (Fin 2) F) (s : SL2 F) :
@@ -108,7 +100,7 @@ theorem exists_sl_of_isSquare_det (g : GL (Fin 2) F)
     rw [hc]; simp
   let u : Fˣ := Units.mk0 c hc0
   have hmem : g * GeneralLinearGroup.scalar (Fin 2) u⁻¹ ∈ StatedSL 2 F := by
-    rw [mem_statedSL_det]
+    rw [LangC.mem_sl_iff]
     simp only [Units.val_mul, Matrix.det_mul]
     rw [GeneralLinearGroup.coe_scalar]
     simp [hc, u, pow_two]
@@ -158,9 +150,9 @@ theorem mem_X_decomp (hcomm : ∀ a ∈ Kn, ∀ b ∈ Ka, a * b = b * a) {y : H}
     (∃ k₁ ∈ Kn, ∃ k₂ ∈ Ka, x = k₁ * k₂) ∨ (∃ k₁ ∈ Kn, ∃ k₂ ∈ Ka, x = k₁ * k₂ * y) := by
   rcases CFSG.GH74.GLS.Stage1.Thm3.Sec5.mem_or_mul_inv_mem hyK hy2 hx with h | h
   · left
-    exact (mem_sup_of_comm hcomm x).1 h
+    exact (mem_sup_iff_of_comm' hcomm x).1 h
   · right
-    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := (mem_sup_of_comm hcomm _).1 h
+    obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := (mem_sup_iff_of_comm' hcomm _).1 h
     exact ⟨k₁, hk₁, k₂, hk₂, by rw [← hk]; group⟩
 
 theorem psi_mk_eq_glAct (hXN : X ≤ normalizer (Ka : Set H)) (e : ↥Ka ≃* SL2 F) {x : H} (hx : x ∈ X)
@@ -178,17 +170,17 @@ theorem pgl_quot [Finite H] [Finite F] {y : H} (hX : X = Kn ⊔ Ka ⊔ zpowers y
     (hodd : Odd (Nat.card F)) :
     ∃ θ : ↥X →* PGL2 F, Function.Surjective θ ∧ ∀ x : ↥X, θ x = 1 ↔ (x : H) ∈ Kn := by
   obtain ⟨hyKa1, d, hd, hdy⟩ := hyKa
-  have hyKaN : y ∈ normalizer (Ka : Set H) := mem_normalizer_of_conj_le hyKa1
+  have hyKaN : y ∈ normalizer (Ka : Set H) := mem_normalizer_of_forall_conj_mem hyKa1
   have hyK1 : ∀ x ∈ Kn ⊔ Ka, y * x * y⁻¹ ∈ Kn ⊔ Ka := by
     intro x hx
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_of_comm hcomm x).1 hx
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_comm' hcomm x).1 hx
     have : y * (k₁ * k₂) * y⁻¹ = (y * k₁ * y⁻¹) * (y * k₂ * y⁻¹) := by group
     rw [this]
     exact Subgroup.mul_mem_sup (hyKn k₁ hk₁) (hyKa1 k₂ hk₂)
-  have hyK : y ∈ normalizer ((Kn ⊔ Ka : Subgroup H) : Set H) := mem_normalizer_of_conj_le hyK1
+  have hyK : y ∈ normalizer ((Kn ⊔ Ka : Subgroup H) : Set H) := mem_normalizer_of_forall_conj_mem hyK1
   have hKnN : Kn ≤ normalizer (Ka : Set H) := by
     intro n hn
-    refine mem_normalizer_of_conj_le (fun x hx => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun x hx => ?_)
     have h1 : n * x * n⁻¹ = x := by rw [hcomm n hn x hx]; group
     rw [h1]
     exact hx
@@ -197,7 +189,7 @@ theorem pgl_quot [Finite H] [Finite F] {y : H} (hX : X = Kn ⊔ Ka ⊔ zpowers y
     exact sup_le (sup_le hKnN le_normalizer) (zpowers_le.2 hyKaN)
   have hKaX : Ka ≤ X := by rw [hX]; exact le_sup_right.trans le_sup_left
   have hKnX : Kn ≤ X := by rw [hX]; exact le_sup_left.trans le_sup_left
-  have hyX : y ∈ X := by rw [hX]; exact mem_sup_right (mem_zpowers y)
+  have hyX : y ∈ X := by rw [hX]; exact Subgroup.mem_sup_right (mem_zpowers y)
   have psi_kn : ∀ (k₁ : H) (hk₁ : k₁ ∈ Kn), psi hXN e ⟨k₁, hKnX hk₁⟩ = 1 := by
     intro k₁ hk₁
     rw [← map_one (glAct (F := F))]
@@ -258,7 +250,7 @@ theorem pgl_quot [Finite H] [Finite F] {y : H} (hX : X = Kn ⊔ Ka ⊔ zpowers y
         have hsq := isSquare_det_of_mem_center hcen
         rw [Units.val_mul, Matrix.det_mul] at hsq
         have hdet1 : (((e k₂ : SL2 F) : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-          mem_statedSL_det.1 (e k₂).2
+          LangC.mem_sl_iff.1 (e k₂).2
         rw [hdet1, one_mul] at hsq
         exact hd hsq
     · intro hx

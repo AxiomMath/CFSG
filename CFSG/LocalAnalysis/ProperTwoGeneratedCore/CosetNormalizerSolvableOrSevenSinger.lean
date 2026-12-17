@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerSolvableOrSevenCoordinates
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerAffine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -11,15 +12,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndex
 open CFSG.ProperTwoGeneratedCore.CosetNormalizer
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_subgroupOf_iff {L U : Subgroup G} (hUL : U ≤ L) (n : L) :
-    n ∈ Subgroup.normalizer ((U.subgroupOf L : Subgroup L) : Set L) ↔
-      (n : G) ∈ Subgroup.normalizer (U : Set G) := by
-  have h := Subgroup.comap_normalizer_eq_of_le_range (H := U) (f := L.subtype)
-    (by rw [Subgroup.range_subtype]; exact hUL)
-  change n ∈ Subgroup.normalizer ((U.comap L.subtype : Subgroup L) : Set L) ↔ _
-  rw [← h]
-  rfl
 
 theorem inf_normalizer_le_normalizer_coset {L U : Subgroup G} {u : G}
     (huL : ∀ l ∈ L, Commute u l) :
@@ -81,14 +73,14 @@ theorem subgroupOfCosetPerm_range_map {L U : Subgroup G} (hUL : U ≤ L) {u : G}
   ext σ
   constructor
   · rintro ⟨_, ⟨n, rfl⟩, rfl⟩
-    have hnU := (mem_normalizer_subgroupOf_iff hUL (n : L)).mp n.2
+    have hnU := (mem_normalizer_subgroupOf_iff_coe_mem hUL (n : L)).mp n.2
     have hn := inf_normalizer_le_normalizer_coset huL ⟨(n : L).2, hnU⟩
     exact ⟨⟨((n : L) : G), hn⟩, Subgroup.mem_subgroupOf.mpr ⟨(n : L).2, hnU⟩,
       (subgroupOfCosetPerm_normalizerMonoidHom hUL huL n hn).symm⟩
   · rintro ⟨m, hm, rfl⟩
     obtain ⟨hmL, hmU⟩ := Subgroup.mem_subgroupOf.mp hm
     let n : Subgroup.normalizer ((U.subgroupOf L : Subgroup L) : Set L) :=
-      ⟨⟨m, hmL⟩, (mem_normalizer_subgroupOf_iff hUL ⟨m, hmL⟩).mpr hmU⟩
+      ⟨⟨m, hmL⟩, (mem_normalizer_subgroupOf_iff_coe_mem hUL ⟨m, hmL⟩).mpr hmU⟩
     exact ⟨_, ⟨n, rfl⟩, subgroupOfCosetPerm_normalizerMonoidHom hUL huL n m.2⟩
 
 theorem coset_conjugation_image_of_singer {L U : Subgroup G} (hUL : U ≤ L) {u : G}
@@ -109,7 +101,7 @@ theorem coset_conjugation_image_of_singer {L U : Subgroup G} (hUL : U ≤ L) {u 
             (cosetNormalizerPerm ((fun v : G => u * v) '' (U : Set G))),
           (σ : Equiv.Perm ((fun v : G => u * v) '' (U : Set G))) x = y := by
   rw [← subgroupOfCosetPerm_range_map hUL huL]
-  refine ⟨isCyclic_map _ _, ?_, fun x y hx hy => ?_⟩
+  refine ⟨isCyclic_map_of_isCyclic _ _, ?_, fun x y hx hy => ?_⟩
   · rw [Subgroup.card_map_of_injective (subgroupOfCosetPerm_injective hUL u), hcard]
   · obtain ⟨a, rfl⟩ := (subgroupOfCosetEquiv hUL u).surjective x
     obtain ⟨b, rfl⟩ := (subgroupOfCosetEquiv hUL u).surjective y

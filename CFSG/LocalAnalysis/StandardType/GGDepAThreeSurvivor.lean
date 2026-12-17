@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeSurvWeyl
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepAFrame
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -28,24 +29,6 @@ private theorem lr7sv_conjHom_apply {V : Type} [AddCommGroup V] [Module (ZMod 3)
     (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6)
     (m : Module.End (ZMod 3) (GGDepAE 3 6)) (v : V) :
     lr7sv_conjHom θ m v = θ.symm (m (θ v)) := rfl
-
-private theorem lr7sv_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot, smul_eq_mul]
-
-private theorem lr7sv_coe_pow {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (e : V ≃ₗ[ZMod 3] V) (n : ℕ) :
-    ((e ^ n : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) = (e : V →ₗ[ZMod 3] V) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, LinearEquiv.coe_toLinearMap_one, Module.End.one_eq_id]
-  | succ n ih => rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
-private theorem lr7sv_linearEquiv_ext {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {e f : V ≃ₗ[ZMod 3] V}
-    (h : (e : V →ₗ[ZMod 3] V) = (f : V →ₗ[ZMod 3] V)) : e = f := by
-  apply LinearEquiv.coe_injective
-  funext v
-  exact congrArg (fun m : V →ₗ[ZMod 3] V => m v) h
 
 private theorem lr7sv_conj_mem {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (θ : V ≃ₗ[ZMod 3] GGDepAE 3 6)

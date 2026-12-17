@@ -20,20 +20,13 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
 
-theorem le_sec19X_of_mem {A : Subgroup G}
-    (hA : A ∈ USet (CoreAssembly.conjClass K) ∨ A ∈ RSet (CoreAssembly.conjClass K))
-    (hAz : A ≤ Subgroup.centralizer ({z} : Set G)) : A ≤ sec19X K z :=
-  le_iSup₂ (f := fun B (_ : B ∈ {A : Subgroup G | (A ∈ USet (CoreAssembly.conjClass K) ∨
-    A ∈ RSet (CoreAssembly.conjClass K)) ∧ A ≤ Subgroup.centralizer ({z} : Set G)}) => B) A
-    ⟨hA, hAz⟩
-
 namespace TightStd3
 
 theorem isUniqueInvolution (ht : TightStd3 K z) : IsUniqueInvolution K z :=
   ht.member.isUniqueInvolution (MemberType.cert_sl2 3 1)
 
 theorem le_centralizer (ht : TightStd3 K z) : K ≤ Subgroup.centralizer ({z} : Set G) :=
-  isSubnormal_le ht.member.subnormal
+  IsSubnormal.le ht.member.subnormal
 
 theorem centralizer_le_normalizer (ht : TightStd3 K z) :
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (K : Set G) :=

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,17 +12,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
-
-theorem exists_pow_mul_eq {L : Subgroup X} {l w : X} (hl : l ∈ L)
-    (hw : w ∈ normalizer (L : Set X)) (m : ℕ) : ∃ l' ∈ L, (l * w) ^ m = l' * w ^ m := by
-  induction m with
-  | zero => exact ⟨1, one_mem _, by rw [pow_zero, pow_zero, one_mul]⟩
-  | succ m ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hwm : w ^ m ∈ normalizer (L : Set X) := pow_mem hw m
-    refine ⟨l' * (w ^ m * l * (w ^ m)⁻¹), mul_mem hl' ((mem_normalizer_iff.mp hwm l).mp hl), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 theorem exists_mul_of_mem_oddGen [Finite X] {G L K : Subgroup X}
     (hKL : K ≤ normalizer (L : Set X))
@@ -36,11 +28,11 @@ theorem exists_mul_of_mem_oddGen [Finite X] {G L K : Subgroup X}
       refine mem_oddGen (pow_mem hw _) ?_
       have h1 : ((l⁻¹ * z) ^ 2 ^ b) ^ c = 1 := by rw [← pow_mul, ← hord, pow_orderOf_eq_one]
       exact hc.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
-    obtain ⟨l₁, hl₁, h1⟩ := exists_pow_mul_eq hl (hKL hw) (2 ^ b)
+    obtain ⟨l₁, hl₁, h1⟩ := exists_pow_eq_mul hl (hKL hw) (2 ^ b)
     have hcop : Nat.Coprime (2 ^ b) (orderOf z) :=
       Nat.Coprime.pow_left b (Nat.coprime_two_left.mpr hodd)
     obtain ⟨d, hd⟩ := exists_pow_eq_self_of_coprime hcop
-    obtain ⟨l₂, hl₂, h2⟩ := exists_pow_mul_eq hl₁ (hKL (oddGen_le K hv)) d
+    obtain ⟨l₂, hl₂, h2⟩ := exists_pow_eq_mul hl₁ (hKL (oddGen_le K hv)) d
     refine ⟨l₂, hl₂, ((l⁻¹ * z) ^ 2 ^ b) ^ d, pow_mem hv d, ?_⟩
     rw [← h2, ← h1, ← hzlw, hd]
   | one => exact ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
@@ -107,7 +99,7 @@ theorem IsPermAction.exists_mul_of_mem_oddGen_centralizer (hρ : IsPermAction θ
   · have hwN : w ∈ normalizer (M : Set X) := hHN (hCa hw)
     have hwA : ρ ⟨w, hwN⟩ ∈ alternatingGroup (Fin n) := by
       rw [Perm.mem_alternatingGroup]
-      refine sign_eq_one_of_odd_orderOf ?_
+      refine CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf ?_
       have h1 : Odd (orderOf (⟨w, hwN⟩ : ↥(normalizer (M : Set X)))) := by
         rw [Subgroup.orderOf_mk]
         exact hodd
@@ -158,7 +150,7 @@ theorem IsPermAction.exists_lift_oddCentGen_inf (hρL : IsPermAction θL ρL) [F
       rw [hρL.apply_of_mem hn x, hx]
     let f : ↥L →* Perm (Fin n) := ρL.comp (Subgroup.inclusion le_normalizer)
     have hfx : f x = π := hρx
-    obtain ⟨k, hk, hfk⟩ := exists_pow_odd_of_odd_map f x (by rw [hfx]; exact hodd)
+    obtain ⟨k, hk, hfk⟩ := exists_odd_pow_map_eq f x (by rw [hfx]; exact hodd)
     refine ⟨((x ^ k : ↥L) : X), (x ^ k).2, mem_oddGen ⟨(x ^ k).2, ?_⟩ ?_, ?_⟩
     · rw [Subgroup.coe_pow]
       exact pow_mem hxc k
@@ -181,7 +173,7 @@ theorem IsPermAction.exists_lift_oddCentGen_inf (hρL : IsPermAction θL ρL) [F
 
 theorem IsPermAction.exists_involution_mem_oddGen_inf (hρL : IsPermAction θL ρL) [Finite X]
     (hn : 4 ≤ n) {c : X} (hc : c ∈ normalizer (L : Set X)) (hc2 : c * c = 1)
-    (hcA : ρL ⟨c, hc⟩ ∈ alternatingGroup (Fin n)) (h8 : 8 ≤ (ρL ⟨c, hc⟩).support.card) :
+    (hcA : ρL ⟨c, hc⟩ ∈ alternatingGroup (Fin n)) (h8 : 8 ≤ (ρL ⟨c, hc⟩).supportFinset.card) :
     ∃ (y : X) (hy : y ∈ L), y ∈ oddGen (L ⊓ centralizer ({c} : Set X)) ∧ y * y = 1 ∧
       ρL ⟨y, le_normalizer hy⟩ = ρL ⟨c, hc⟩ := by
   classical
@@ -224,7 +216,7 @@ theorem exists_kernel_involution [Finite X] {H : Subgroup X} (hMH : M ≤ H)
     (hNT : ∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ → normalizer (T : Set X) ≤ H) {a g : X}
     (ha : a ∈ Q) (ha1 : a ≠ 1) {x : X} (hxo : x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)))
     (hx2 : x * x = 1) (hx' : g * x * g⁻¹ ∈ H) (hx'M : g * x * g⁻¹ ∉ M)
-    (h8 : 8 ≤ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card) :
+    (h8 : 8 ≤ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card) :
     ∃ (y : X) (hy : y ∈ M), y * y = 1 ∧ y * (g * x * g⁻¹) = g * x * g⁻¹ * y ∧
       ρ ⟨y, le_normalizer hy⟩ = ρ ⟨g * x * g⁻¹, hHN hx'⟩ ∧
       y ∈ oddGen (centralizer ({g * x * g⁻¹} : Set X) ⊓ centralizer ({a} : Set X)) ∧
@@ -241,7 +233,7 @@ theorem exists_kernel_involution [Finite X] {H : Subgroup X} (hMH : M ≤ H)
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   obtain ⟨La, hLaM, hLaC, -, -, ⟨θLa, hθLa⟩, hLaN⟩ :=
     exists_layer_of_kernel hMH hMpc θ haH haK ha2 hCa
@@ -301,7 +293,7 @@ theorem exists_kernel_involution [Finite X] {H : Subgroup X} (hMH : M ≤ H)
       (H := Q.subgroupOf (H ⊓ UnbalancedLayer.coreActionKernel M))
       (by rw [Nat.card_congr (subgroupOfEquivOfLe hQK).toEquiv]; exact hQcard)
       (x := ⟨y * (g * x * g⁻¹), mem_inf.mpr ⟨hkH, hkK⟩⟩)
-      (isPGroup_zpowers_of_mul_self (Subtype.ext hk2))
+      (isPGroup_two_zpowers_of_mul_self (Subtype.ext hk2))
     rw [mem_subgroupOf] at hc
     have hcQ : (c : X) * (y * (g * x * g⁻¹)) * (c : X)⁻¹ ∈ Q := by simpa using hc
     have hc1 : (c : X) * (y * (g * x * g⁻¹)) * (c : X)⁻¹ ≠ 1 := by
@@ -316,7 +308,7 @@ theorem exists_kernel_involution [Finite X] {H : Subgroup X} (hMH : M ≤ H)
     have h1 : (c : X) * z * (c : X)⁻¹ ∈ H := by
       apply hN
       apply Subgroup.centralizer_le_normalizer
-      rw [centralizer_zpowers_eq']
+      rw [centralizer_zpowers']
       exact (mem_centralizer_conj_iff (c := (c : X))).mp hz
     have h2 := mul_mem (mul_mem (inv_mem hcH) h1) hcH
     rwa [show (c : X)⁻¹ * ((c : X) * z * (c : X)⁻¹) * c = z by group] at h2

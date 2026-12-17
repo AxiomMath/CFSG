@@ -6,6 +6,7 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -15,18 +16,8 @@ open Equiv Equiv.Perm Subgroup
 
 variable {n : ℕ}
 
-theorem cycleType_involution {σ : Perm (Fin n)} (hσ : σ * σ = 1) :
-    σ.cycleType = Multiset.replicate (σ.cycleType.card) 2 := by
-  have hord : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hσ)
-  refine Multiset.eq_replicate_card.2 fun m hm => ?_
-  have h1 : m ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hm
-  have h2 : 2 ≤ m := Equiv.Perm.two_le_of_mem_cycleType hm
-  have h3 : m ∣ 2 := h1.trans hord
-  have := Nat.le_of_dvd (by norm_num) h3
-  omega
-
 theorem card_support_involution {σ : Perm (Fin n)} (hσ : σ * σ = 1) :
-    σ.support.card = 2 * σ.cycleType.card := by
+    σ.supportFinset.card = 2 * σ.cycleType.card := by
   rw [← Equiv.Perm.sum_cycleType, cycleType_involution hσ]
   simp [Multiset.sum_replicate, mul_comm]
 
@@ -36,30 +27,14 @@ theorem sign_involution {σ : Perm (Fin n)} (hσ : σ * σ = 1) :
   simp only [Multiset.sum_replicate, smul_eq_mul, Multiset.card_replicate]
   rw [pow_add, Even.neg_one_pow ⟨σ.cycleType.card, by ring⟩, one_mul]
 
-theorem card_centralizer_involution {σ : Perm (Fin n)} (hσ : σ * σ = 1) (hσ1 : σ ≠ 1) :
-    Nat.card (centralizer ({σ} : Set (Perm (Fin n)))) =
-      (n - 2 * σ.cycleType.card).factorial * 2 ^ σ.cycleType.card * σ.cycleType.card.factorial := by
-  rw [Equiv.Perm.nat_card_centralizer]
-  have hk : 0 < σ.cycleType.card := by
-    rw [Multiset.card_pos]
-    intro h0
-    apply hσ1
-    exact Equiv.Perm.cycleType_eq_zero.1 h0
-  have hct := cycleType_involution hσ
-  set k := σ.cycleType.card with hkdef
-  rw [hct]
-  simp [Multiset.sum_replicate, Multiset.prod_replicate, Multiset.toFinset_replicate, hk.ne', Multiset.count_replicate]
-  left
-  rw [Nat.mul_comm k 2]
-
-theorem exists_swap_mul_swap {σ : Perm (Fin n)} (hσ : σ * σ = 1) (h4 : σ.support.card = 4) :
+theorem exists_swap_mul_swap {σ : Perm (Fin n)} (hσ : σ * σ = 1) (h4 : σ.supportFinset.card = 4) :
     ∃ a b c d : Fin n, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       σ = swap a b * swap c d := by
   classical
-  have hne : σ.support.Nonempty := by rw [← Finset.card_pos, h4]; norm_num
+  have hne : σ.supportFinset.Nonempty := by rw [← Finset.card_pos, h4]; norm_num
   obtain ⟨a, ha⟩ := hne
-  have ha' : a ∈ σ.support := ha
-  rw [Equiv.Perm.mem_support] at ha
+  have ha' : a ∈ σ.supportFinset := ha
+  rw [Equiv.Perm.mem_supportFinset_iff] at ha
   obtain ⟨b, hb⟩ : ∃ b, b = σ a := ⟨_, rfl⟩
   have hab : a ≠ b := fun h => ha (by rw [hb] at h; exact h.symm)
   have hσb : σ b = a := by
@@ -80,19 +55,19 @@ theorem exists_swap_mul_swap {σ : Perm (Fin n)} (hσ : σ * σ = 1) (h4 : σ.su
       _ = swap a b * (swap a b * σ) * σ := by rw [hcomm]
       _ = (swap a b * swap a b) * (σ * σ) := by simp only [mul_assoc]
       _ = 1 := by rw [h2, hσ, one_mul]
-  have hb' : b ∈ σ.support.erase a := by
-    simp [Finset.mem_erase, Equiv.Perm.mem_support, hab.symm, hσb, hab]
-  have hsupp : σ'.support ⊆ ((σ.support.erase a).erase b) := by
+  have hb' : b ∈ σ.supportFinset.erase a := by
+    simp [Finset.mem_erase, Equiv.Perm.mem_supportFinset_iff, hab.symm, hσb, hab]
+  have hsupp : σ'.supportFinset ⊆ ((σ.supportFinset.erase a).erase b) := by
     intro x hx
-    rw [Equiv.Perm.mem_support] at hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx
     have hxa : x ≠ a := fun h => hx (h ▸ hσ'a)
     have hxb : x ≠ b := fun h => hx (h ▸ hσ'b)
     have hxσ : σ x ≠ x := by
       intro h
       apply hx
       simp [hσ', Perm.mul_apply, h, swap_apply_of_ne_of_ne hxa hxb]
-    simp [Finset.mem_erase, hxa, hxb, Equiv.Perm.mem_support, hxσ]
-  have hcard2 : σ'.support.card ≤ 2 := by
+    simp [Finset.mem_erase, hxa, hxb, Equiv.Perm.mem_supportFinset_iff, hxσ]
+  have hcard2 : σ'.supportFinset.card ≤ 2 := by
     have h1 := Finset.card_le_card hsupp
     rw [Finset.card_erase_of_mem hb', Finset.card_erase_of_mem ha', h4] at h1
     simpa using h1
@@ -102,15 +77,15 @@ theorem exists_swap_mul_swap {σ : Perm (Fin n)} (hσ : σ * σ = 1) (h4 : σ.su
       have : swap a b * σ = 1 := hσ' ▸ h1
       calc σ = swap a b * (swap a b * σ) := (swap_mul_self_mul a b σ).symm
         _ = swap a b := by rw [this, mul_one]
-    rw [hσs, Equiv.Perm.card_support_swap hab] at h4
+    rw [hσs, Equiv.Perm.card_supportFinset_swap hab] at h4
     omega
-  have h2 : 2 ≤ σ'.support.card := Equiv.Perm.two_le_card_support_of_ne_one hne1
-  have hsw : σ'.IsSwap := Equiv.Perm.card_support_eq_two.1 (le_antisymm hcard2 h2)
+  have h2 : 2 ≤ σ'.supportFinset.card := Equiv.Perm.two_le_card_supportFinset_of_ne_one hne1
+  have hsw : σ'.IsSwap := Equiv.Perm.card_supportFinset_eq_two.1 (le_antisymm hcard2 h2)
   obtain ⟨c, d, hcd, hσ'cd⟩ := hsw
-  have hc : c ∈ σ'.support := by
-    rw [Equiv.Perm.mem_support, hσ'cd]; simpa using hcd.symm
-  have hd : d ∈ σ'.support := by
-    rw [Equiv.Perm.mem_support, hσ'cd]; simpa using hcd
+  have hc : c ∈ σ'.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hσ'cd]; simpa using hcd.symm
+  have hd : d ∈ σ'.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hσ'cd]; simpa using hcd
   have hc' := hsupp hc
   have hd' := hsupp hd
   simp only [Finset.mem_erase] at hc' hd'

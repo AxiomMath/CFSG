@@ -130,7 +130,7 @@ theorem exists_cubeConjData {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [Cha
     iterHom_surj_componentRootSpan S i hs
   have hz0center : ∀ x ∈ rootSpan τ L (componentRoots (rootCharHom a) i),
       x * (g⁻¹ * iterHom S.D.step s g) = (g⁻¹ * iterHom S.D.step s g) * x :=
-    displacement_central_of_conj_eq hgS hFmem hFsurj (iterHom_eq_self_of_fixed hyF s) hgconj
+    displacement_central_of_conj_eq hgS hFmem hFsurj (HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s) hgconj
   have hz0S : g⁻¹ * iterHom S.D.step s g ∈
       rootSpan τ L (componentRoots (rootCharHom a) i) :=
     mul_mem (inv_mem hgS) (hFmem g hgS)

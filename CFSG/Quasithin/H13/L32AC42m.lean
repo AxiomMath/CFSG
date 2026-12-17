@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC42l
 public import CFSG.Quasithin.H13.L32AC41g
 public import CFSG.Quasithin.H13.L32AC42g
 public import CFSG.Quasithin.H13.L32AC42k
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -22,7 +24,7 @@ theorem eq_one_of_comm (h2 : ∀ y ∈ G₁, ∃ e : ℕ, y ^ 2 ^ e ∈ K₁)
     (hKn : ∀ y ∈ G₁, ∀ k ∈ K₁, y * k * y⁻¹ ∈ K₁) (hZ : Subgroup.center ↥K₁ = ⊥)
     (hO2 : pCoreOf 2 G₁ = ⊥) {c : MulAut W} (hc : c ∈ G₁) (hck : ∀ k ∈ K₁, c * k = k * c) :
     c = 1 := by
-  have : Finite (MulAut W) := finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   set N : Subgroup (MulAut W) := G₁ ⊓ Subgroup.centralizer (K₁ : Set (MulAut W)) with hN
   have hcen : ∀ y ∈ K₁, y ∈ Subgroup.centralizer (K₁ : Set (MulAut W)) → y = 1 := by
     intro y hy hyc
@@ -132,12 +134,12 @@ theorem exists_outer (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3
   have hq' : CFSG.IsQuasisimple ↥(K₁.subgroupOf (ffJ G₁)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKJ).symm hq
   obtain ⟨e5⟩ := perm_perfect_normal_equiv (by norm_num) π hπ.1 _ hKJn
-    hq'.1.commutator_eq_top (exists_noncomm_of_quasisimple hq')
+    hq'.1.commutator_eq_top (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
   obtain ⟨eK⟩ := C.nonempty_kb_equiv D h28 h1222 h1332 h1334 h5 hLie hx hcup hKs
   refine ⟨⟨eK.trans ((Subgroup.subgroupOfEquivOfLe hKJ).symm.trans e5.symm)⟩, ?_⟩
   have hAJ : A ≤ ffJ G₁ := le_iSup₂_of_le A hA le_rfl
   obtain ⟨σ, hσT⟩ : T'.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     apply hA.2.1
     rw [Subgroup.closure_empty, Subgroup.map_bot] at hAT
@@ -225,7 +227,7 @@ theorem lemma14_7_42_s5s3_of_inputs (h310 : D310) (hB42 : AsB42) (hA21 : AsA21SQ
     hn hLie hl1K
   have C0 : Hyp42 T L V H K := ⟨S, hK, hq, hKn, hHeq, hl1K, hc⟩
   have hHeq' : conjClosure K T ⊔ (l1 T L V ⊔ T) = H := by
-    rw [conjClosure_T_eq_self ((Setting147.TH' S).trans hKn)]
+    rw [L1295B.conjClosure_eq ((Setting147.TH' S).trans hKn)]
     exact hHeq.symm
   rw [hHeq'] at hF918
   obtain ⟨I, C⟩ := C0.exists_top42 hF918.toHypF98
@@ -245,7 +247,7 @@ theorem lemma14_7_42_s5s3_of_inputs (h310 : D310) (hB42 : AsB42) (hA21 : AsA21SQ
     ⟨le_top, hVs.1.2⟩ hst
   obtain ⟨hinv, -⟩ := mem_irrPlus_top_iff.mp (⟨le_top, hVs.1.2⟩ : Vs ∈ IrrPlus (D.autOf K) ⊤)
   have hKs : D.autOf K ≤ stabSub Vs := fun g hg =>
-    B5.mem_stabSub_of_inv (hinv g hg) (hinv g⁻¹ (inv_mem hg))
+    LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hinv g hg) (hinv g⁻¹ (inv_mem hg))
   have hTs : D.autOf T ≤ stabSub Vs := fun g hg => hst g hg
   obtain ⟨eK⟩ := C.nonempty_kb_equiv D h28 h1222 h1332 h1334 h5 hLie hx hcup hKs
   have hZb := C.center_eq_bot h28 h1222 h1332 h1334 hLie
@@ -258,7 +260,7 @@ theorem lemma14_7_42_s5s3_of_inputs (h310 : D310) (hB42 : AsB42) (hA21 : AsA21SQ
     rw [Subgroup.mem_bot, ← eK.apply_symm_apply z, h1, map_one]
   have hrb := C.pRank_kb h1222 h1332 h1334 h34
   have hr : CFSG.Open.pRank 3 (autSub (D.autOf K) Vs) ≤ 1 := by
-    have : Finite (MulAut ↥Vs) := B42R.finite_mulAut
+    have : Finite (MulAut ↥Vs) := instFiniteMulAut_cFSG
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup,
       ← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) eK,
       ← CFSG.SectionRank.pRank_eq_open_pRank_top, hrb]

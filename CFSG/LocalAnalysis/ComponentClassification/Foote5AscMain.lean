@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscInv
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscComp
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscQuasi
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 

@@ -399,7 +399,7 @@ private theorem pairTwo_cycle_derived_quasisimple
     have hker : u.ker ≤ Subgroup.center C₀ := by
       rw [(MonoidHom.ker_eq_bot_iff u).2 hu]
       exact bot_le
-    have h := isQuasisimple_range_of_ker_le_center
+    have h := GH74.Generic.S1.isQuasisimple_range_of_ker
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_componentRootSpan_of_sq_ne_one ht i)
       u hker
     have hr : u.range = C := by
@@ -456,7 +456,7 @@ private theorem pairTwo_cycle_derived_quasisimple
   have hN_le : N.range ≤ ⁅P.Afix, P.Afix⁆ := by
     rintro _ ⟨c, rfl⟩
     exact map_mem_commutator_of_perfect hC.1 N P.Afix hNA c
-  have hNqs := isQuasisimple_range_of_ker_le_center hC N hNker
+  have hNqs := GH74.Generic.S1.isQuasisimple_range_of_ker hC N hNker
   refine ⟨?_, ?_⟩
   · rwa [← le_antisymm hderived_le hN_le] at hNqs
   · intro z hz
@@ -637,13 +637,13 @@ private theorem pairTwo_mapJ_eq_derived {X : Type} [Group X] {n f p : ℕ}
       ⁅(pairTwo_cycle B hB hb).Afix, (pairTwo_cycle B hB hb).Afix⁆ := by
     rw [← hJJ]
     exact Subgroup.commutator_mono (pairTwo_mapJ_le_fixed B hB hb) (pairTwo_mapJ_le_fixed B hB hb)
-  have hJQ := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le B.attach_J hle
+  have hJQ := IsComponentOf.of_le_of_le B.attach_J hle
     (pairTwo_derived_le_joint B hB hb)
   have hqs := pairTwo_cycle_derived B hB hb
   have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hle).1 hJQ
   have htop : (((J.subgroupOf G₀).map B.η).subgroupOf
       ⁅(pairTwo_cycle B hB hb).Afix, (pairTwo_cycle B hB hb).Afix⁆) = ⊤ := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hqs hc.2 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hqs hc.2 with h | h
     · exact h
     · exfalso
       obtain ⟨a, b, hab⟩ := hc.1.2.2
@@ -657,22 +657,6 @@ private theorem pairTwo_mapJ_eq_derived {X : Type} [Group X] {n f p : ℕ}
     ⁅(pairTwo_cycle B hB hb).Afix, (pairTwo_cycle B hB hb).Afix⁆.subtype) htop
   simpa only [Subgroup.map_subgroupOf_eq_of_le hle, Subgroup.map_top,
     Subgroup.range_subtype] using heq
-
-private theorem pairTwo_norm {G : Type*} [Group G] {F : G →* G}
-    (P : CycFamily F 2) (y : P.S 0) : P.norm y = (y : G) * F y := by
-  classical
-  unfold CycFamily.norm CycFamily.mu
-  rw [MonoidHom.comp_apply, Subgroup.noncommPiCoprod_apply]
-  have hp := Finset.noncommProd_toFinset ([0, 1] : List (ZMod 2))
-    (fun k => (P.diag y k : G)) (by
-      intro j hj k hk hjk
-      exact P.comm j k hjk _ (P.diag y j).2 _ (P.diag y k).2) (by decide)
-  have hset : ([0, 1] : List (ZMod 2)).toFinset = Finset.univ := by
-    decide
-  rw [hset] at hp
-  rw [hp]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rfl
 
 private theorem pairTwo_rational_curve_le_mapJ {X : Type} [Group X] {n f p : ℕ}
     {ψ : (ggU .twistedE6 n f).K →* X} {G₀ B₁ D J : Subgroup X} {x : X}
@@ -716,12 +700,6 @@ private theorem pairTwo_rational_curve_le_mapJ {X : Type} [Group X] {n f p : ℕ
   apply (pairTwo_cycle_structure B hB hb).2
   exact (pairTwo_cycle B hB hb).mem_normImage.2 ⟨⟨z, hzS⟩, hzC, hnorm⟩
 
-private theorem pairTwo_aut_conj {C : Type*} [Group C] (a : MulAut C) (c : C) :
-    a⁻¹ * MulAut.conj c * a = MulAut.conj (a⁻¹ c) := by
-  ext y
-  change a⁻¹ (c * a y * c⁻¹) = a⁻¹ c * y * (a⁻¹ c)⁻¹
-  rw [map_mul, map_mul, map_inv, MulAut.inv_apply_self]
-
 private theorem pairTwo_innerDiag_root_transport
     {U C : Type*} [Group U] [Group C] (Δ : UniversalRootDatum U) (q : U →* C)
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) (κ : MulAut C)
@@ -743,7 +721,7 @@ private theorem pairTwo_innerDiag_root_transport
     have e := he z hz
     change (κ * MulAut.conj (q u))⁻¹ * MulAut.conj (q z) *
       (κ * MulAut.conj (q u)) = MulAut.conj (q (h * z * h⁻¹)) at e
-    rw [pairTwo_aut_conj] at e
+    rw [inv_mul_conj_mul] at e
     have e' := hinj e
     change (q u)⁻¹ * κ⁻¹ (q z) * q u = q (h * z * h⁻¹) at e'
     rw [map_mul, map_mul, map_inv]
@@ -927,7 +905,7 @@ theorem twE6PairTwo_holds : TwE6PairTwo := by
     intro he
     rw [he, Set.ncard_empty] at hcard
     omega
-  obtain ⟨α, hα⟩ := Set.nonempty_iff_ne_empty.2 hnon
+  obtain ⟨α, hα⟩ := Set.ne_empty_iff_nonempty.1 hnon
   have hαm : -α ∈ B.rootsJ := (isRootComponent_componentRoots B.iJ).neg_mem α hα
   let β := CFSG.LieType.Steinberg.TwistedE6.proj α
   have hβ : β ∈ (ggU .twistedE6 n f).D.roots :=

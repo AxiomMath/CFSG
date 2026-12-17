@@ -4,8 +4,10 @@ module
 public import CFSG.Fischer.T46Base
 import all CFSG.Fischer.T46Base
 
-public import CFSG.Sporadic.Fi22.LocalCert
 import all CFSG.Fischer.F4
+import Certificates.Kernel.T46K.Chain
+public meta import Certificates.Data.CFSGNative.Fi22.Local
+public import Certificates.Data.Kernel.Fi22.Orb
 
 public section
 
@@ -19,7 +21,7 @@ attribute [local irreducible] CFSG.F4.Native.uPts ptIdx uVec
 theorem localCert_parts : uPtsOK = true ∧
     chainOK 693 t46Letters t46Base t46Q t46Base t46Trees 3 = true ∧
     orbitSizes t46Trees = [693, 512, 120, 36, 6] := by
-  have h := CFSG.Sporadic.Fi22.local_certificate
+  have h := CertificateChecks.KernelT46.t46_chain
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

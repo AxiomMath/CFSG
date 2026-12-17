@@ -5,6 +5,7 @@ import CFSG.Timmesfeld.Transvection.OddModelHeis
 import CFSG.Timmesfeld.ARS.CaseHAlign
 import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValField
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -105,7 +106,7 @@ private theorem su2_mulAut_aligned_lift
         α (suLong (unitaryInvolution F 2 n) (Sum.inr (0 : Fin (2 / 2))) c) =
           suLong (unitaryInvolution F 2 n) (Sum.inr (0 : Fin (2 / 2))) (ε'⁻¹ * τ' c) := by
   let σ : F ≃+* F := unitaryInvolution F 2 n
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow τ
+  obtain ⟨i, hi⟩ := exists_frob_pow τ
   let τF : F ≃+* F := iterateFrobeniusEquiv F 2 i
   have hτ_apply : ∀ x : fixedSubfield F 2 n, ((τ x : fixedSubfield F 2 n) : F) = τF (x : F) := by
     intro x

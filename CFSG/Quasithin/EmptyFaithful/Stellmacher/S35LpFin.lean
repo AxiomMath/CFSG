@@ -23,10 +23,6 @@ theorem std_even_fix (h : Perm (Fin 5)) (h4 : h 4 = 4) (hs : Perm.sign h = 1) (h
     decide +kernel
   exact key h h4 hs hh
 
-theorem sign_conj_inv (c g : Perm (Fin 5)) : Perm.sign (c⁻¹ * g * c) = Perm.sign g := by
-  rw [Perm.sign_mul, Perm.sign_mul, Perm.sign_inv, mul_comm, ← mul_assoc, Int.units_mul_self,
-    one_mul]
-
 theorem zc_cj_std (c : Perm (Fin 5)) : zc (cj c S5Syl) = c * zStd * c⁻¹ :=
   zc_eq (card_cj_S5Syl c) (isCentInv_cj_std_iff.mpr rfl)
 

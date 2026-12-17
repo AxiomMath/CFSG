@@ -14,21 +14,6 @@ section Iii
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem rank_ge_of_card {p : ℕ} [Fact p.Prime] {E : Subgroup G} (hE : IsElemAbelian p E)
-    {k : ℕ} (hk : p ^ k ≤ Nat.card E) : k ≤ CFSG.Open.pRank p E := by
-  obtain ⟨r, hr⟩ : ∃ r : ℕ, Nat.card E = p ^ r :=
-    exists_card_eq_pow (fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩)
-  rw [hr] at hk
-  have hkr : k ≤ r := (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).1 hk
-  exact hkr.trans (CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt le_rfl hE hr)
-
-private theorem exists_isSCp_top_above {p : ℕ} {Y : Subgroup G} (hY : IsElemAbelian p Y) :
-    ∃ H : Subgroup G, IsSCp p ⊤ H ∧ Y ≤ H := by
-  obtain ⟨H, hYH, hHmax⟩ :=
-    (Set.toFinite {X : Subgroup G | IsElemAbelian p X}).exists_le_maximal
-      (show Y ∈ {X : Subgroup G | IsElemAbelian p X} from hY)
-  refine ⟨H, ⟨le_top, hHmax.1, fun E _ hE hHE => le_antisymm (hHmax.2 hE hHE) hHE⟩, hYH⟩
-
 private theorem inD_of_meet {p : ℕ} (hp : p.Prime) {M E A : Subgroup G} (hEA : IsDDpStar p M E A)
     {F F' : Subgroup G} (hF : inD p M F) (hF' : IsSCp p ⊤ F')
     (hk : CFSG.Open.pRank p (E ⊓ A) + 1 ≤ CFSG.Open.pRank p (F ⊓ F')) : inD p M F' := by
@@ -40,7 +25,7 @@ private theorem inD_of_meet {p : ℕ} (hp : p.Prime) {M E A : Subgroup G} (hEA :
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
       have hd' : d ∈ F' := (Subgroup.mem_inf.1 hd).2
-      exact (elemAbelian_comm hF'.2.1 hx hd').symm
+      exact (StandardType.a8nr_comm_of_mem hF'.2.1 hx hd').symm
     have hnorm : F' ≤ Subgroup.normalizer ((F ⊓ F' : Subgroup G) : Set G) :=
       hcent.trans (Subgroup.centralizer_le_normalizer _)
     have hrank2 : 2 ≤ CFSG.Open.pRank p (F ⊓ F') := by omega
@@ -71,7 +56,7 @@ private theorem good_of_commute {p : ℕ} (hp : p.Prime) {M E A : Subgroup G} (h
     (hZgood : ∀ H : Subgroup G, IsSCp p ⊤ H → Z ≤ H → inD p M H) :
     ∀ H : Subgroup G, IsSCp p ⊤ H → Y ≤ H → inD p M H := by
   intro H hH hYH
-  obtain ⟨H', hH'sc, hYZH'⟩ := exists_isSCp_top_above (isElemAbelian_sup_of_commute hY hZ hYZ)
+  obtain ⟨H', hH'sc, hYZH'⟩ := exists_isSCp_top_above (AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hY hZ hYZ)
   have hH'D : inD p M H' := hZgood H' hH'sc (le_sup_right.trans hYZH')
   refine inD_of_meet hp hEA hH'D hH ?_
   have hYle : Y ≤ H' ⊓ H := le_inf (le_sup_left.trans hYZH') hYH
@@ -136,39 +121,10 @@ private theorem good_of_rtg {p : ℕ} (hp : p.Prime) {M E A : Subgroup G} (hEA :
     obtain ⟨h1, h2, h3, h4, -⟩ := hr x y hxy
     exact good_of_commute hp hEA h1 h2 h3 h4 ih
 
-omit [Finite G] in
-private theorem card_gLBConj (y : G) (H : Subgroup G) : Nat.card (GLBConj y H) = Nat.card H := by
-  unfold GLBConj
-  exact Subgroup.card_map_of_injective (MulAut.conj y⁻¹).injective
-
-omit [Finite G] in
-private theorem gLBConj_fix_of_mem {M : Subgroup G} {y : G} (hy : y ∈ M) : GLBConj y M = M :=
-  gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hy)
-
-omit [Finite G] in
-private theorem gLBConj_le_of_mem {M H : Subgroup G} {y : G} (hy : y ∈ M) (hH : H ≤ M) :
-    GLBConj y H ≤ M := by
-  calc GLBConj y H ≤ GLBConj y M := gLBConj_mono y hH
-    _ = M := gLBConj_fix_of_mem hy
-
-omit [Finite G] in
-private theorem isSCp_gLBConj_of_mem' {p : ℕ} {M A : Subgroup G} {y : G} (hy : y ∈ M)
-    (hA : IsSCp p M A) : IsSCp p M (GLBConj y A) := by
-  refine ⟨gLBConj_le_of_mem hy hA.1, CFSG.SectionRank.isElemAbelian_map hA.2.1 _, ?_⟩
-  intro E hEM hE hAE
-  have hE' : GLBConj y⁻¹ E ≤ M := gLBConj_le_of_mem (M.inv_mem hy) hEM
-  have hA' : A ≤ GLBConj y⁻¹ E := by
-    have h := gLBConj_mono y⁻¹ hAE
-    rwa [gLBConj_inv_gLBConj] at h
-  have heq : GLBConj y⁻¹ E = A :=
-    hA.2.2 _ hE' (CFSG.SectionRank.isElemAbelian_map hE _) hA'
-  calc E = GLBConj y (GLBConj y⁻¹ E) := (gLBConj_gLBConj_inv y E).symm
-    _ = GLBConj y A := by rw [heq]
-
 private theorem inD_gLBConj_of_mem {p : ℕ} (hp : 1 < p) {M B : Subgroup G} {y : G} (hy : y ∈ M)
     (hconj : IsUniquenessTwoLocal_conjStatement) (hB : inD p M B) :
     inD p M (GLBConj y B) := by
-  refine ⟨⟨isSCp_gLBConj_of_mem' hy hB.1.1, ?_⟩, hconj hB.2 hy⟩
+  refine ⟨⟨isSCp_gLBConj_of_mem hy hB.1.1, ?_⟩, hconj hB.2 hy⟩
   exact hB.1.2.trans
     (CFSG.SectionRank.pRank_le_map hp (MulAut.conj y⁻¹).toMonoidHom (MulAut.conj y⁻¹).injective B)
 
@@ -266,7 +222,7 @@ private theorem exists_centralizing_of_plane {p : ℕ} [Fact p.Prime] {B U : Sub
     exact Nat.le_of_mul_le_mul_right h3 hp.pos
   set Wb : Subgroup G := (MulAction.stabilizer ↥B u1').map B.subtype with hWb
   have hWb_le : Wb ≤ B := Subgroup.map_subtype_le _
-  have hWb_e : IsElemAbelian p Wb := isElemAbelian_mono hBe hWb_le
+  have hWb_e : IsElemAbelian p Wb := RankFourTheoremC.crossRank_isElemAbelian_of_le hBe hWb_le
   have hWb_card : Nat.card Wb = Nat.card (MulAction.stabilizer ↥B u1') :=
     Subgroup.card_map_of_injective B.subtype_injective
   have hWb_dvd : p ^ 3 ∣ Nat.card Wb := by
@@ -341,38 +297,21 @@ section Sylow
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem exists_sylow_map_eq {p : ℕ} {Y X : Subgroup G} (hX : IsSylowIn p Y X) :
-    ∃ S : Sylow p ↥Y, (S : Subgroup ↥Y).map Y.subtype = X := by
-  have hXY : IsPGroup p ↥(X.subgroupOf Y) :=
-    hX.2.1.comap_of_injective Y.subtype Subtype.val_injective
-  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow hXY
-  refine ⟨S, ?_⟩
-  have hmap : IsPGroup p ↥((S : Subgroup ↥Y).map Y.subtype) := S.isPGroup.map Y.subtype
-  have hle : X ≤ (S : Subgroup ↥Y).map Y.subtype := fun x hx =>
-    ⟨⟨x, hX.1 hx⟩, hS (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-  exact hX.2.2 _ (Subgroup.map_subtype_le _) hmap hle
-
-omit [Finite G] in
-private theorem isPGroup_gLBConj' {p : ℕ} {H : Subgroup G} (hH : IsPGroup p ↥H) (g : G) :
-    IsPGroup p ↥(GLBConj g H) :=
-  hH.map (MulAut.conj g⁻¹).toMonoidHom
-
-omit [Finite G] in
-private theorem isSylowIn_gLBConj' {p : ℕ} {P : Subgroup G} (hP : IsSylowIn p ⊤ P) (g : G) :
+public theorem isSylowIn_gLBConj' {p : ℕ} {P : Subgroup G} (hP : IsSylowIn p ⊤ P) (g : G) :
     IsSylowIn p ⊤ (GLBConj g P) := by
-  refine ⟨le_top, isPGroup_gLBConj' hP.2.1 g, fun R' _ hR'p hR'le => ?_⟩
+  refine ⟨le_top, Lemma1314b.isPGroup_gLBConj hP.2.1 g, fun R' _ hR'p hR'le => ?_⟩
   have h1 : P ≤ GLBConj g⁻¹ R' := by
     have h := gLBConj_mono g⁻¹ hR'le
     rwa [gLBConj_inv_gLBConj] at h
-  have h2 : GLBConj g⁻¹ R' = P := hP.2.2 _ le_top (isPGroup_gLBConj' hR'p g⁻¹) h1
+  have h2 : GLBConj g⁻¹ R' = P := hP.2.2 _ le_top (Lemma1314b.isPGroup_gLBConj hR'p g⁻¹) h1
   rw [← h2, gLBConj_gLBConj_inv]
 
 private theorem isSylowIn_top_of_sylow_in {p : ℕ} [Fact p.Prime] {M P R : Subgroup G}
     (hPsyl : IsSylowIn p ⊤ P) (hPM : P ≤ M) (hR : IsSylowIn p M R) : IsSylowIn p ⊤ R := by
   have hPM' : IsSylowIn p M P :=
     ⟨hPM, hPsyl.2.1, fun R' _ hR'p hPR' => hPsyl.2.2 R' le_top hR'p hPR'⟩
-  obtain ⟨SP, hSP⟩ := exists_sylow_map_eq hPM'
-  obtain ⟨SR, hSR⟩ := exists_sylow_map_eq hR
+  obtain ⟨SP, hSP⟩ := Lemma113b.exists_sylow_map_eq' hPM'
+  obtain ⟨SR, hSR⟩ := Lemma113b.exists_sylow_map_eq' hR
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥M SP SR
   have hRP : R = GLBConj (g : G)⁻¹ P := by
     ext x
@@ -485,7 +424,7 @@ theorem lemma104_iv_of (h102 : Lemma102Statement) (h31 : Input31_6)
   obtain ⟨W, hWB, hWe, hWc, hWcomm⟩ := exists_centralizing_of_plane hBp hBe hBcard hm4 hUB hUe hUc
   have hUW : U ≤ Subgroup.centralizer (W : Set G) := fun u hu =>
     Subgroup.mem_centralizer_iff.2 (fun w hw => hWcomm w hw u hu)
-  have hUWe : IsElemAbelian p (U ⊔ W) := isElemAbelian_sup_of_commute hUe hWe hUW
+  have hUWe : IsElemAbelian p (U ⊔ W) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hUe hWe hUW
   obtain ⟨Es, hEs, hUWEs⟩ := exists_isSCp_top_above hUWe
   have hWEs : W ≤ Es := le_sup_right.trans hUWEs
   have hUEs : U ≤ Es := le_sup_left.trans hUWEs
@@ -500,11 +439,11 @@ theorem lemma104_iv_of (h102 : Lemma102Statement) (h31 : Input31_6)
     · intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      exact elemAbelian_comm hEs.2.1 (hWEs hw) hx
+      exact StandardType.a8nr_comm_of_mem hEs.2.1 (hWEs hw) hx
     · intro w hw
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
-      exact elemAbelian_comm hBe hb (hWB hw)
+      exact StandardType.a8nr_comm_of_mem hBe hb (hWB hw)
   have hEsD : inD p M Es := lemma104_iii_holds h hEA hEs hBD hconn
   have hUrank : 2 ≤ CFSG.Open.pRank p U := CFSG.SectionRank.le_pRank hp1 le_rfl hUe hUc
   have hUM : Subgroup.normalizer (U : Set G) ≤ M := by
@@ -533,12 +472,12 @@ theorem lemma104_iv_of (h102 : Lemma102Statement) (h31 : Input31_6)
     obtain ⟨y, hyM, hyp⟩ := exists_conj_pGroup_aux hRM hRp hBM hBp
     have hByR : GLBConj y B ≤ R := by
       have hle : R ⊔ GLBConj y B = R :=
-        hR.2.2 (R ⊔ GLBConj y B) (sup_le hRM (gLBConj_le_of_mem hyM hBM)) hyp le_sup_left
+        hR.2.2 (R ⊔ GLBConj y B) (sup_le hRM (GLTheoremA.S11.y10xD_glbConj_le hyM hBM)) hyp le_sup_left
       exact le_sup_right.trans hle.le
     have hByD : inD p M (GLBConj y B) := inD_gLBConj_of_mem hp1 hyM hconj hBD
     have hByE : IsElemAbelian p (GLBConj y B) := CFSG.SectionRank.isElemAbelian_map hBe _
     have hByc : Nat.card (GLBConj y B) = p ^ m := by
-      rw [card_gLBConj, hBcard]
+      rw [Lemma1112b.card_glbConj, hBcard]
     obtain ⟨B2, hB2le, hB2e, hB2c⟩ :=
       exists_le_isElemAbelian_card hByE (n := 5) (by rw [hByc]; exact pow_dvd_pow p hm5)
     have hB2R : IsEkIn p 5 R B2 := ⟨hB2le.trans hByR, hB2e, hB2c⟩

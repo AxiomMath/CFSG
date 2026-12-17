@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinD
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 
 public section
@@ -48,7 +49,7 @@ theorem su3_center_no_involution (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
   have hF : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   obtain ⟨φ, -⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have hEq := SUid_eq_statedSU (F := GaloisField p (2 * e)) (p := p) (f := e) hF 3
   let ψ : (modelUniv .PSU 3 p e Fact.out).K ≃*
@@ -69,7 +70,7 @@ theorem su3_center_no_involution (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     hF (n := 3) le_rfl hnq).2
   rw [hscal, Subgroup.mem_subgroupOf] at hc
   obtain ⟨c, hcg⟩ := hc
-  have hdet := det_eq_one_of_mem_statedSU (ψ g).2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (ψ g).2
   have hψ2 : ψ g * ψ g = 1 := by rw [← map_mul, h2, map_one]
   have hψ2' : ((ψ g : GL (Fin 3) (GaloisField p (2 * e))) *
       (ψ g : GL (Fin 3) (GaloisField p (2 * e)))) = 1 := congrArg Subtype.val hψ2

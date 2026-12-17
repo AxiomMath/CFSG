@@ -12,33 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16h_e3_altNat_map {T : Type} [CommGroup T] (x : MulAut T)
-    {H : Subgroup (MulAut T)} {U : Subgroup T} {n : ℕ}
-    (h : AlternatingNatural H U ⊥ n) :
-    AlternatingNatural (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥ n := by
-  obtain ⟨π, hπ⟩ := h
-  exact ⟨_, by
-    simpa only [conjAutSub, Subgroup.map_bot] using d321b_realizes_map x hπ⟩
-
-private theorem s16h_e3_sumOfNat_map {T : Type} [CommGroup T] (x : MulAut T)
-    {N : Subgroup (MulAut T) → Subgroup T → Subgroup T → Prop}
-    (hN : ∀ H U, N H U ⊥ →
-      N (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥)
-    {H : Subgroup (MulAut T)} {U : Subgroup T} {k : ℕ}
-    (h : SumOfNat N H U ⊥ k) :
-    SumOfNat N (H.map (MulAut.conj x).toMonoidHom) (U.map x.toMonoidHom) ⊥ k := by
-  obtain ⟨I, -, hind, hsup, hnat⟩ := h
-  refine ⟨fun i => (I i).map x.toMonoidHom, fun i => bot_le, ?_, ?_,
-    fun i => hN _ _ (hnat i)⟩
-  · intro i
-    have hle := Subgroup.map_mono (f := x.toMonoidHom) (hind i)
-    rw [Subgroup.map_inf_eq _ _ x.toMonoidHom x.injective, Subgroup.map_sup,
-      Subgroup.map_bot] at hle
-    simp only [Subgroup.map_iSup x.toMonoidHom] at hle
-    simpa using hle
-  · have h := congrArg (fun V : Subgroup T => V.map x.toMonoidHom) hsup
-    rwa [Subgroup.map_sup, Subgroup.map_bot, Subgroup.map_iSup x.toMonoidHom] at h
-
 private theorem s16h_e3_card_sup_le_mul {W : Type} [CommGroup W] [Finite W] {A B : Subgroup W} :
     Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
   have h := card_sup_mul_card_inf A B
@@ -105,7 +78,7 @@ theorem s16h_e3_commSub_ge_eight_of_stab {W : Type} [CommGroup W] [Finite W]
           commSub U (Subgroup.zpowers b) := by
         rw [CFSG.RankThree.S4Free.Stell.map_commSub l U (Subgroup.zpowers τ⁻¹),
           MonoidHom.map_zpowers,
-          CFSG.RankThree.S4Free.Stell.map_eq_self_of_mem_stabSub (hLstabU hl)]
+          ASVolI.ChH.Transport.map_eq_self_of_mem_stabSub (hLstabU hl)]
         rfl
       rw [← h1, show S = commSub U (Subgroup.zpowers τ) from rfl, Subgroup.zpowers_inv]
     have hcardb : Nat.card ↥(commSub U (Subgroup.zpowers b)) = Nat.card ↥S := by
@@ -168,8 +141,8 @@ theorem s16h_e3_a5_involution_rank {W : Type} [CommGroup W] [Finite W]
     exact StabLat.mem_stabSub_commSub (by intro u; simp) (Subgroup.le_normalizer hl)
   rcases F.perm τ hτ with hfix | hswap
   · obtain ⟨hLfix, hL'fix, hUfix, hU'fix⟩ := hfix
-    have hstabU : τ ∈ stabSub U := StabLat.mem_stabSub_of_map_eq hUfix
-    have hstabU' : τ ∈ stabSub U' := StabLat.mem_stabSub_of_map_eq hU'fix
+    have hstabU : τ ∈ stabSub U := s16n9b_mem_stabSub_of_map_eq hUfix
+    have hstabU' : τ ∈ stabSub U' := s16n9b_mem_stabSub_of_map_eq hU'fix
     have hstabL : ∀ l ∈ L, τ * l * τ⁻¹ ∈ L := by
       intro l hl
       have hmem : MulAut.conj τ l ∈ L := by

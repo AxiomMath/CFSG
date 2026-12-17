@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoNormalizerEL
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoRegular
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -50,7 +55,7 @@ theorem card_centralizer_conj_inf {G : Type*} [Group G] (k a b : G) (hb : k * b 
     Nat.card (centralizer ({k * a * k⁻¹} : Set G) ⊓ centralizer ({b} : Set G) : Subgroup G) =
       Nat.card (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G) : Subgroup G) := by
   conv_lhs => rw [← hb]
-  rw [JankoInvolution.centralizer_conj_eq, JankoInvolution.centralizer_conj_eq,
+  rw [Assembly.Dichotomy.centralizer_conj_eq, Assembly.Dichotomy.centralizer_conj_eq,
     ← map_inf_eq _ _ _ (MulAut.conj k).injective, card_map_of_injective (MulAut.conj k).injective]
 
 open Janko
@@ -101,8 +106,8 @@ theorem ρ_notMem_normalizer_P₁ : ρ e ∉ normalizer (zpowers (s₁ e) : Set 
     (mem_normalizer_iff.mp hN _).mp (mem_zpowers _)
   have hρ := hH.proj_liftOdd e odd_orderOf_ρbar
   have hs := hH.proj_liftOdd e odd_orderOf_sbar₁
-  rcases JankoPTwoThree.eq_or_eq_inv_of_mem_zpowers (orderOf_s₁ hH e) hmem
-    (JankoPTwoThree.conj_ne_one (s₁_ne_one hH e)) with h | h
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three (orderOf_s₁ hH e) hmem
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (s₁_ne_one hH e)) with h | h
   · have h' := proj_eq_of_coe_eq e (u := liftOdd e ρbar * liftOdd e sbar₁ * (liftOdd e ρbar)⁻¹)
       (v := liftOdd e sbar₁) h
     rw [map_mul, map_mul, map_inv, hρ, hs] at h'
@@ -117,8 +122,8 @@ theorem t_notMem_normalizer_zpowers_ρ : t e ∉ normalizer (zpowers (ρ e) : Se
   have hmem : t e * ρ e * (t e)⁻¹ ∈ zpowers (ρ e) :=
     (mem_normalizer_iff.mp hN _).mp (mem_zpowers _)
   have hρ := hH.proj_liftOdd e odd_orderOf_ρbar
-  rcases JankoPTwoThree.eq_or_eq_inv_of_mem_zpowers (orderOf_ρ hH e) hmem
-    (JankoPTwoThree.conj_ne_one (ρ_ne_one hH e)) with h | h
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three (orderOf_ρ hH e) hmem
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (ρ_ne_one hH e)) with h | h
   · have h' := proj_eq_of_coe_eq e (u := someLift e tbar * liftOdd e ρbar * (someLift e tbar)⁻¹)
       (v := liftOdd e ρbar) h
     rw [map_mul, map_mul, map_inv, hρ, proj_someLift] at h'

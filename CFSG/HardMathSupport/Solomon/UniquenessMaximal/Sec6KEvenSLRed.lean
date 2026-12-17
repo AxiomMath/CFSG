@@ -30,7 +30,7 @@ theorem repHom_injective (G : Subgroup (GL (Fin 3) F)) : Function.Injective (rep
   apply Units.ext
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  simpa [Matrix.toLin'_apply, repHom_apply] using LinearMap.congr_fun hgh v
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, repHom_apply] using LinearMap.congr_fun hgh v
 
 end Rep
 

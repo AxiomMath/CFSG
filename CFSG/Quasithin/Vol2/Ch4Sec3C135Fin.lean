@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C135Pi
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Cnt
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135MS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Quasithin.H13.Ch4 Matrix
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F]
-
-omit [Finite G] in
-theorem mul_comm_of_isElemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 A) {x y : G}
-    (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hA hx hy
 
 theorem card_le_mul_card_inf {K V W : Subgroup G} (hKV : K ≤ V) (hWV : W ≤ V) {N : ℕ}
     (hV : Nat.card V ≤ N * Nat.card K) : Nat.card W ≤ N * Nat.card ↥(K ⊓ W) := by
@@ -129,7 +127,7 @@ theorem card_inf_U_le [Finite F] {A : Subgroup G} (hAG : A ≤ G₀) (hA : IsEle
     Nat.card ↥(A ⊓ centerOf (c134Q G₀ L)) ≤
       Nat.card (fixAll (H.qU.rep (hAG.trans H.le_normalizer_U) (le_normalizer_bot A))) := by
   refine Nat.card_le_card_of_injective (fun x => ⟨H.qU.κ ⟨x, x.2.2⟩, fun a =>
-    H.qU.rep_κ_of_commute _ _ a _ (mul_comm_of_isElemAbelian hA a.2 x.2.1)⟩) ?_
+    H.qU.rep_κ_of_commute _ _ a _ (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA a.2 x.2.1)⟩) ?_
   intro x y hxy
   have h := Subtype.ext_iff.mp hxy
   have h' := Subtype.ext_iff.mp (H.qU_injective h)
@@ -166,7 +164,7 @@ theorem card_inf_W_le [Finite F] [CharP F 2] (hTQ : ¬ pCoreOf 2 G₀ ≤ c134Q 
       intro a
       rw [← hx]
       exact C.qW.rep_κ_of_commute _ _ a (Subgroup.inclusion hle x)
-        (mul_comm_of_isElemAbelian hA a.2 x.2.1)
+        (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA a.2 x.2.1)
     · intro x y h
       have h' := Subtype.ext_iff.mp h
       exact Subtype.ext (Multiplicative.toAdd.injective h')
@@ -233,7 +231,7 @@ theorem πf_fixed (hTQ : ¬ pCoreOf 2 G₀ ≤ c134Q G₀ L) {A : Subgroup G} (h
     C.q2.rep (hAG.trans H.le_normalizer_Q) (hAG.trans (C.le_normalizer_W_of_ne hTQ)) a
       (C.πf ht) = C.πf ht := by
   have hat : (a : G) * t * (a : G)⁻¹ = t := by
-    rw [mul_comm_of_isElemAbelian hA a.2 htA, mul_inv_cancel_right]
+    rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA a.2 htA, mul_inv_cancel_right]
   have hmem : (a : G) * t * (a : G)⁻¹ ∈ pCoreOf 2 G₀ := by rw [hat]; exact ht
   have h1 := C.πf_conj (hAG a.2) (C.le_normalizer_V_of_ne hTQ (hAG a.2)) ht hmem
   calc C.q2.rep (hAG.trans H.le_normalizer_Q) (hAG.trans (C.le_normalizer_W_of_ne hTQ)) a
@@ -247,7 +245,7 @@ theorem πf_mem_span {A : Subgroup G} (hA : IsElemAbelian 2 A) {w : G} (hwA : w 
     (htA : t ∈ A) : ∃ c : F, C.πf ht = c • C.eW ⟨w, hwW⟩ := by
   set q := C.qPart ht with hq
   have hv := C.qPart_spec ht
-  have htw : t * w = w * t := mul_comm_of_isElemAbelian hA htA hwA
+  have htw : t * w = w * t := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA htA hwA
   have hvw : t * (q : G)⁻¹ * w = w * (t * (q : G)⁻¹) :=
     (Subgroup.mem_centralizer_iff.mp hv.2 w hwW).symm
   have h1 : (q : G)⁻¹ * w = w * (q : G)⁻¹ := by
@@ -295,7 +293,7 @@ theorem false_of_ne [Finite F] (hq : 2 ≤ Nat.card F) {R₀ : Subgroup G} (hMS 
   by_cases hI : ∃ v ∈ A ⊓ C.V, v ∉ C.W
   · obtain ⟨v, hv, hvW⟩ := hI
     have hBV : A ⊓ pCoreOf 2 G₀ ≤ C.V := fun b hb =>
-      C.mem_V_of_commute hv.2 hvW hb.2 (mul_comm_of_isElemAbelian hA hb.1 hv.1)
+      C.mem_V_of_commute hv.2 hvW hb.2 (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hb.1 hv.1)
     have hle := card_le_mul_card_inf hBV C.W_le_V (hVA.trans hAB)
     have hle2 : Nat.card ↥(A ⊓ pCoreOf 2 G₀ ⊓ C.W) ≤ Nat.card ↥(A ⊓ C.W) :=
       Subgroup.card_le_of_le (inf_le_inf_right _ inf_le_left)

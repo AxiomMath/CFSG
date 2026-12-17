@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront09R92a
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R98W
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R9R5
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09l
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem r913A5S_holds (hKF : KFactShape92A5Normalizer) (D : Data G) (h92 : R92 D
   have hDX : D₃ ≤ Opp 3 Y := hY.1.2.2.1
   have hDL : D₃ ≤ L9 Y H := hDX.trans hXL
   have hD3 : Nat.card D₃ = 3 := hY.1.2.2.2
-  have hLH : L9 Y H ≤ H := L9_le_of_le hYH
+  have hLH : L9 Y H ≤ H := PartOne.Section9.L9_le_of_le hYH
   obtain ⟨h1, h2⟩ := h92 Y H D₃ hY.1 (ne_top_of_hyp97' hY)
   have hYHM : Y ≤ H ⊓ D.M := le_inf hYH hY.1.1.1
   have hHMX : H ⊓ D.M ≤ normalizer (Opp 3 Y : Set G) :=
@@ -58,7 +59,7 @@ theorem r913A5S_holds (hKF : KFactShape92A5Normalizer) (D : Data G) (h92 : R92 D
   have hψk : ψ.ker ≤ CFSG.pCore 2 ↥(Opp 3 Y) := fun x hx => by
     have hcov : Opp 3 Y = Opp 3 Y ⊔ pCoreOf 2 (Opp 3 Y) :=
       (sup_eq_left.2 (CFSG.LieType.BorelTits.pCoreOf_le 2 _)).symm
-    exact (CFSG.mem_openPCoreOf_iff x).1 (inf_I9_le_pCoreOf le_rfl hcov hA5 (hXY.trans hYH)
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).1 (inf_I9_le_pCoreOf le_rfl hcov hA5 (hXY.trans hYH)
       (mem_inf.2 ⟨x.2, (hker _).1 (MonoidHom.mem_ker.1 hx)⟩))
   have hKA5 : IsAlt (Bar2 ψ.range) 5 := by
     obtain ⟨e⟩ := hA5
@@ -145,7 +146,7 @@ theorem r913A5S_holds (hKF : KFactShape92A5Normalizer) (D : Data G) (h92 : R92 D
     have hnL : j⁻¹ * (l : G) ∈ L9 Y H := mul_mem (inv_mem hjL) l.2
     rw [show l = ⟨j, hjL⟩ * ⟨j⁻¹ * l, hnL⟩ from Subtype.ext (by simp), map_mul]
     exact mul_mem (le_normalizer (hJ2 j hjJ hjL)) (hnorm _ (hHMX ⟨hLH hnL, hnM⟩))
-  obtain ⟨Q, hQ⟩ := hSH.inf_of_le_normalizer hLH (le_normalizer_L9 Y H)
+  obtain ⟨Q, hQ⟩ := hSH.inf_of_le_normalizer hLH (PartOne.Section9.le_normalizer_L9 Y H)
   have hT : ((Q.mapSurjective hφ : Sylow 2 (Lbar9 Y H)) : Subgroup (Lbar9 Y H)) ≤
       normalizer (ψ.range : Set (Lbar9 Y H)) := by
     rw [Sylow.coe_mapSurjective]

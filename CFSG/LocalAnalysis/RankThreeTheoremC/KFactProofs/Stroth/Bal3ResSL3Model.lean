@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Covers
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinHighCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverBase
+import CFSG.Models.Transport
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -18,23 +20,7 @@ section Scalars
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem card_scalars_dvd_three' {p f : ℕ} {H : Subgroup (GL (Fin 3) F)}
-    (hH : (Nat.card F = p ^ f ∧ H = StatedSL 3 F) ∨
-      (Nat.card F = (p ^ f) ^ 2 ∧ H = StatedSU 3 (p ^ f) F)) :
-    Nat.card ((StatedScalars (Fin 3) F).subgroupOf H) ∣ 3 :=
-  SectionRank.OddCover.card_scalars_dvd (by norm_num) H fun x c hc => by
-    have hdet := SectionRank.OddCover.det_eq_one_of_linUni hH x.1.2
-    rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
-
 end Scalars
-
-theorem isPerfect_statedSL_three (F : Type) [Field F] : Group.IsPerfect (StatedSL 3 F) := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3)
-    (by norm_num)
-  exact Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 F).toMonoidHom)
-    (specialLinearGroupEquivStatedSL 3 F).surjective
 
 theorem exists_mulEquiv_statedSL_of_cover (hGA : GriessAllModelsStatement) {K : Type} [Group K]
     [Finite K] (hperf : Group.IsPerfect K) (hc : Nat.card (center K) = 3) {r f : ℕ}
@@ -50,7 +36,7 @@ theorem exists_mulEquiv_statedSL_of_cover (hGA : GriessAllModelsStatement) {K : 
   have hga : (genericOrders .PSL 3 r f).1 = Nat.gcd 3 (r ^ f - 1) := rfl
   have ha : 3 ∣ (genericOrders .PSL 3 r f).1 := by rw [hga]; exact Nat.dvd_gcd dvd_rfl hd
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSL 3 F)) .PSL 3 r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
   have hdv : (genericOrders .PSL 3 r f).1 ∣
@@ -64,9 +50,9 @@ theorem exists_mulEquiv_statedSL_of_cover (hGA : GriessAllModelsStatement) {K : 
     rw [hcard]
     refine (factorization_card_table hp hp2 hadm (Or.inl rfl) ha).trans ?_
     exact (Nat.factorization_le_iff_dvd (genericOrders_fst_pos hadm).ne' Nat.card_pos.ne').2 hdv 3
-  have hHperf := isPerfect_statedSL_three F
+  have hHperf := Quasithin.B513N.perfect_statedSL3 F
   set D := (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F) with hD
-  have hDc : D ≤ Subgroup.center (StatedSL 3 F) := scalars_le_center _
+  have hDc : D ≤ Subgroup.center (StatedSL 3 F) := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _
   let α : StatedSL 3 F →* StatedProj (StatedSL 3 F) := QuotientGroup.mk' D
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective D
   have hαk : α.ker = D := QuotientGroup.ker_mk' D
@@ -94,7 +80,7 @@ theorem exists_mulEquiv_statedSU_of_cover (hGA : GriessAllModelsStatement) {K : 
   have hga : (genericOrders .PSU 3 r f).1 = Nat.gcd 3 (r ^ f + 1) := rfl
   have ha : 3 ∣ (genericOrders .PSU 3 r f).1 := by rw [hga]; exact Nat.dvd_gcd dvd_rfl hd
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSU 3 (r ^ f) F)) .PSU 3 r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
   have hdv : (genericOrders .PSU 3 r f).1 ∣
@@ -113,7 +99,7 @@ theorem exists_mulEquiv_statedSU_of_cover (hGA : GriessAllModelsStatement) {K : 
   have hHperf : Group.IsPerfect (StatedSU 3 (r ^ f) F) :=
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hF (by norm_num) hadm.2.2.2
   set D := (StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 (r ^ f) F) with hD
-  have hDc : D ≤ Subgroup.center (StatedSU 3 (r ^ f) F) := scalars_le_center _
+  have hDc : D ≤ Subgroup.center (StatedSU 3 (r ^ f) F) := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _
   let α : StatedSU 3 (r ^ f) F →* StatedProj (StatedSU 3 (r ^ f) F) := QuotientGroup.mk' D
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective D
   have hαk : α.ker = D := QuotientGroup.ker_mk' D
@@ -140,7 +126,7 @@ theorem isSLThreePi_of_cover (hGA : GriessAllModelsStatement) {K : Type} [Group 
     subst hq''
     have hm : CFSG.Models.LieModel (TauCeti.CFSGIndex.lie ⟨.A 2 q, hv⟩).Group .PSL 3 q.p
         q.exponent := lieModel_typeA 2 q hv
-    have hmK := models_lieModel_of_mulEquiv e.symm hm
+    have hmK := Models.LieModel.of_mulEquiv e.symm hm
     have hcl : StatedClassicalModel (K ⧸ center K) .PSL 3 q.p q.exponent := by
       rcases hmK.2 with h | ⟨h0, -⟩
       · exact h

@@ -20,13 +20,6 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind FieldKind TriPiece)
 
 section OutHolds
 
-theorem exists_label_of_hasLabel {X : Type} [Group X] {P : GLALabel → Prop} (h : HasLabel X P) :
-    ∃ lab : GLALabel, P lab ∧ HasLabel X (fun l : GLALabel => l = lab) := by
-  obtain ⟨hX, lab, hlam, hraw⟩ := h
-  obtain ⟨_, _, _, _, -, -, -, hS⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  exact ⟨lab, hS, hX, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
-
 theorem triPiece_holds : TriPiece :=
   CFSG.LocalAnalysis.GLTheoremA.Y10GField.triPiece_of_innDiag
     CFSG.LocalAnalysis.GLTheoremA.Y10GField.innDiagOrth_holds

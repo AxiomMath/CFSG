@@ -27,7 +27,7 @@ theorem setting_of_stdHyp
   have := h.simple
   have hS := fun S => card_sylow_eq_two_of_M24 h hL S
   have hZ : center L = ⊥ := center_eq_bot_of_isSporadic_M24 hL
-  have hq : IsSporadic (L ⧸ center L) .M24 := isSporadic_quotient_of_center_eq_bot hZ hL
+  have hq : IsSporadic (L ⧸ center L) .M24 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ hL
   have hinn : ∀ α : MulAut (L ⧸ center L), ∃ q, α = MulAut.conj q :=
     HypOne.M24.allInner_of_isSporadic hq
   obtain ⟨hC, hd, hle⟩ := h.centralizer_eq_prod_of_center_eq_bot hS ht ht2
@@ -115,39 +115,5 @@ theorem conj_not_mem
     exact L.mul_mem hl hl
 
 end Setting
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mul_self {x b : G} (hx : x * x = 1) (hb : b ∈ zpowers x) :
-    b = 1 ∨ b = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  have h := zpow_mod_orderOf x k
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h1 | h2'
-  · left
-    rw [orderOf_eq_one_iff.1 h1]
-    simp
-  · rw [h2'] at h
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [← h]
-      simp [h0]
-    · right
-      rw [← h]
-      simp [h1]
-
-theorem exists_sylow_ge {A : Subgroup G} (hAL : A ≤ L) (hAp : IsPGroup 2 A) :
-    ∃ U : Subgroup G, A ≤ U ∧ U ≤ L ∧ IsPGroup 2 U ∧ ¬ 2 ∣ (U.subgroupOf L).index := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hAp' : IsPGroup 2 (A.subgroupOf L) := hAp.of_equiv (Subgroup.subgroupOfEquivOfLe hAL).symm
-  obtain ⟨Q, hQ⟩ := hAp'.exists_le_sylow
-  refine ⟨(Q : Subgroup L).map L.subtype, ?_, Subgroup.map_subtype_le _, ?_, ?_⟩
-  · intro x hx
-    exact ⟨⟨x, hAL hx⟩, hQ hx, rfl⟩
-  · exact Q.isPGroup.of_equiv (Subgroup.equivMapOfInjective _ L.subtype L.subtype_injective)
-  · have : ((Q : Subgroup L).map L.subtype).subgroupOf L = Q := by
-      rw [Subgroup.subgroupOf]
-      exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-    rw [this]
-    exact Sylow.not_dvd_index Q
 
 end CFSG.EvenSporadicStandard.M24Std

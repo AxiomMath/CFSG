@@ -64,10 +64,6 @@ theorem spJ_det_ne_zero : (spJ m K).det ≠ 0 := by
 theorem spForm_nondegenerate : (spForm m K).Nondegenerate :=
   LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr spJ_det_ne_zero
 
-theorem finrank_spSpace : Module.finrank K (Fin m ⊕ Fin m → K) = 2 * m := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
-
 end Form
 
 section Equiv
@@ -86,13 +82,13 @@ theorem mem_statedSp_iff_forall (A : GL (Fin m ⊕ Fin m) K) :
   constructor
   · intro h x y
     have := congrArg (fun F => F x y) hcomp
-    simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', h] at this
+    simp only [LinearMap.BilinForm.comp_apply, h] at this
     exact this.trans (by rw [← hJ, ← spJ]; rfl)
   · intro h
     apply (Matrix.toBilin' (R₁ := K)).injective
     rw [← hcomp]
     refine LinearMap.ext fun x => LinearMap.ext fun y => ?_
-    simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply']
+    simp only [LinearMap.BilinForm.comp_apply]
     exact h x y
 
 theorem map_toLin_statedSp :

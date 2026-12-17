@@ -34,7 +34,6 @@ import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
 import CFSG.RankThree.PartOne.Q1327T.Defs
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115
 import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -48,10 +47,15 @@ import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.Walter.Bender1970.S3.OStar
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -165,7 +169,7 @@ theorem uc22p2213a_false_of_odd_dvd (D : Data G) (Ch : Choice2011 G) (h117 : R11
     exact CFSG.Blueprint.LieModel.of_mulEquiv e hL2
   have hcb := uc22p2213a_centralizesBar_of_prime hL2' hr hrn (hrL hL2') (hfix K' hK' haB) har
   exact uc22p22f_pCoreOf_le_cent hV h1930 c
-    (uc22p22r_pCoreOf_le_of_isSubnormal hK'C.1 (hcb.2 k hk))
+    (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK'C.1 (hcb.2 k hk))
 
 theorem uc22p2213a_false_of_not_isPowTwo (D : Data G) (Ch : Choice2011 G) (h117 : R117W D)
     (h869P : F08.R869NPair D) (hV : S22_V D Ch) (h1930 : H1930 D) (c : Ctx22b D Ch)

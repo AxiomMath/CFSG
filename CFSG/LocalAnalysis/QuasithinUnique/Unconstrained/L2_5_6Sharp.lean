@@ -58,9 +58,6 @@ theorem m11_stab_card_le :
 theorem m11_stab4_eq_bot : CFSG.Sporadic.Bridge.M11.stab4 = ⊥ :=
   Subgroup.eq_bot_of_card_le _ m11_stab_card_le.2.2.2
 
-theorem perm_inv_apply_self (f : Perm (Fin 11)) (x : Fin 11) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
 theorem m11_eq_one_of_fix_base
     {g : Perm (Fin 11)} (hg : g ∈ CFSG.Blueprint.NativeSporadic.M11)
     (h0 : g 0 = 0) (h1 : g 1 = 1) (h2 : g 2 = 2) (h3 : g 3 = 3) : g = 1 := by

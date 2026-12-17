@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_15Perf
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,69 +13,9 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L20
 
 open Subgroup CFSG CFSG.GorensteinWalter CFSG.GH74.GLS.Stage2.Local
 
-theorem le_normalizer_map_subtype' {G : Type} [Group G] (M : Subgroup G) (K : Subgroup M) [K.Normal] :
-    M ≤ normalizer ((K.map M.subtype : Subgroup G) : Set G) := by
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨m, hm⟩ * y * ⟨m, hm⟩⁻¹, Normal.conj_mem y hy _, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨m, hm⟩⁻¹ * y * ⟨m, hm⟩⁻¹⁻¹, Normal.conj_mem y hy _, ?_⟩
-    have h1 : (y : G) = m * x * m⁻¹ := hyx
-    show (m⁻¹ * (y : G) * m⁻¹⁻¹ : G) = x
-    rw [h1]
-    group
-
 section Cosets
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_zpowers_cases {J : Subgroup G} {z : G} (hz2 : z * z = 1)
-    (hJn : ∀ j ∈ J, z * j * z⁻¹ ∈ J) {b : G} (hb : b ∈ J ⊔ zpowers z) : b ∈ J ∨ b * z ∈ J := by
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  have hJn' : ∀ j ∈ J, z⁻¹ * j * z ∈ J := fun j hj => by simpa [hzi] using hJn j hj
-  have hconj : ∀ j ∈ J, z * j * z ∈ J := fun j hj => by simpa [hzi] using hJn j hj
-  rw [Subgroup.sup_eq_closure] at hb
-  induction hb using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact Or.inl hx
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz2
-      have hk : z ^ k = z ^ (k % 2) := by
-        conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-        rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-      rcases Int.emod_two_eq_zero_or_one k with h | h
-      · left; rw [hk, h]; simp
-      · right; rw [hk, h]; simp [hz2]
-  | one => exact Or.inl J.one_mem
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact Or.inl (J.mul_mem hx hy)
-    · right
-      have e : x * y * z = x * (y * z) := by group
-      rw [e]; exact J.mul_mem hx hy
-    · right
-      have h1 : z⁻¹ * y * z ∈ J := hJn' y hy
-      have e : x * y * z = (x * z) * (z⁻¹ * y * z) := by group
-      rw [e]; exact J.mul_mem hx h1
-    · left
-      have h1 : z * (y * z) * z⁻¹ ∈ J := hJn _ hy
-      have e : x * y = (x * z) * (z * (y * z) * z⁻¹) := by
-        calc x * y = x * (z * z) * y := by rw [hz2]; group
-          _ = (x * z) * (z * (y * z) * z⁻¹) := by group
-      rw [e]; exact J.mul_mem hx h1
-  | inv x _ hx =>
-    rcases hx with hx | hx
-    · exact Or.inl (J.inv_mem hx)
-    · right
-      have h0 : z⁻¹ * x⁻¹ ∈ J := by simpa [mul_inv_rev] using J.inv_mem hx
-      have h1 : z * (z⁻¹ * x⁻¹) * z⁻¹ ∈ J := hJn _ h0
-      have e : z * (z⁻¹ * x⁻¹) * z⁻¹ = x⁻¹ * z := by
-        rw [show z * (z⁻¹ * x⁻¹) * z⁻¹ = x⁻¹ * z⁻¹ by group, hzi]
-      rw [e] at h1; exact h1
 
 end Cosets
 
@@ -207,7 +149,7 @@ theorem pgl2_of_dihedral
   have hJG₁ : J ≤ G₁ := le_sup_left
   have hzG₁ : z ∈ G₁ := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  have hcases : ∀ b ∈ G₁, b ∈ J ∨ b * z ∈ J := fun b hb => mem_sup_zpowers_cases hz2 hJn hb
+  have hcases : ∀ b ∈ G₁, b ∈ J ∨ b * z ∈ J := fun b hb => mem_sup_cases hz2 hJn hb
   have hG₁n : ∀ h ∈ G₁, ∀ j ∈ J, h * j * h⁻¹ ∈ J := by
     intro h hh j hj
     rcases hcases h hh with h1 | h1
@@ -256,7 +198,7 @@ theorem pgl2_of_dihedral
       have hNJ : N ≤ J := by
         rintro _ ⟨o', ho', rfl⟩
         exact pPrimeCore_le_of_index_two hJ₁i ho'
-      have hNnorm : G₁ ≤ normalizer (N : Set G) := le_normalizer_map_subtype' G₁ (pPrimeCore 2 ↥G₁)
+      have hNnorm : G₁ ≤ normalizer (N : Set G) := uc22s218_le_normalizer_map_subtype G₁ (pPrimeCore 2 ↥G₁)
       set N' : Subgroup ↥J := N.subgroupOf J with hN'
       have hN'n : N'.Normal := ⟨fun n hn g => by
         rw [hN', Subgroup.mem_subgroupOf] at hn ⊢

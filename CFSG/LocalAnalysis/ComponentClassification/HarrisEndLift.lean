@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitAssembly46e
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -43,16 +44,11 @@ theorem mem_barOf {P : Subgroup X} {a : ↥M ⧸ pPrimeCore 2 ↥M} :
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, hx, rfl⟩
 
-omit [Finite X] in
-theorem isPGroup_subgroupOf {P : Subgroup X} (hPM : P ≤ M) (hP : IsPGroup 2 P) :
-    IsPGroup 2 (P.subgroupOf M) :=
-  hP.of_equiv (subgroupOfEquivOfLe hPM).symm
-
 theorem mk_injOn {P : Subgroup X} (hPM : P ≤ M) (hP : IsPGroup 2 P) {x y : X} (hx : x ∈ P)
     (hy : y ∈ P)
     (h : (QuotientGroup.mk ⟨x, hPM hx⟩ : ↥M ⧸ pPrimeCore 2 ↥M) = QuotientGroup.mk ⟨y, hPM hy⟩) :
     x = y :=
-  congrArg Subtype.val (GSThmB.OddQuot.injOn_of_isPGroup (isPGroup_subgroupOf hPM hP) hx hy h)
+  congrArg Subtype.val (GSThmB.OddQuot.injOn_of_isPGroup (sec63PT_isPGroup_subgroupOf hPM hP) hx hy h)
 
 @[expose] def barHom {P : Subgroup X} (hPM : P ≤ M) : ↥P →* ↥M ⧸ pPrimeCore 2 ↥M :=
   (QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (inclusion hPM)
@@ -103,18 +99,6 @@ theorem barOf_inf_centralizer {P : Subgroup X} (hPM : P ≤ M) (hP : IsPGroup 2 
     have hyx : y * (x : X) ∈ P := mul_mem hyP hx
     exact mk_injOn hPM hP hxy hyx h1
 
-omit [Finite X] in
-theorem map_subtype_centralizer_mk {y : X} (hyM : y ∈ M) :
-    (centralizer {(⟨y, hyM⟩ : ↥M)}).map M.subtype = centralizer ({y} : Set X) ⊓ M := by
-  ext g
-  constructor
-  · rintro ⟨g', hg', rfl⟩
-    exact ⟨mem_centralizer_singleton_iff.mpr (congrArg Subtype.val
-      (mem_centralizer_singleton_iff.mp hg')), g'.2⟩
-  · rintro ⟨hgy, hgM⟩
-    exact ⟨⟨g, hgM⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext
-      (mem_centralizer_singleton_iff.mp hgy)), rfl⟩
-
 theorem isSylowOf_barOf_centralizer {P : Subgroup X} {y : X} (hyM : y ∈ M) (hy2 : y ^ 2 = 1)
     (hP : IsSylowOf 2 P (centralizer ({y} : Set X) ⊓ M)) :
     IsSylowOf 2 (barOf M P)
@@ -127,7 +111,7 @@ theorem isSylowOf_barOf_centralizer {P : Subgroup X} {y : X} (hyM : y ∈ M) (hy
     rw [← isSylowOf_map_subtype_iff M, map_subtype_centralizer_mk hyM, subgroupOf_map_subtype,
       inf_of_le_left hPM]
     exact hP
-  have h2 := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) h1
+  have h2 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) h1
   rwa [← GSThmB.OddQuot.centralizer_singleton_map_eq hyy] at h2
 
 theorem isSylowOf_barOf {P : Subgroup X} (hP : IsSylowOf 2 P M) :
@@ -138,7 +122,7 @@ theorem isSylowOf_barOf {P : Subgroup X} (hP : IsSylowOf 2 P M) :
     rw [← isSylowOf_map_subtype_iff M, subgroupOf_map_subtype, inf_of_le_left hPM,
       ← MonoidHom.range_eq_map, range_subtype]
     exact hP
-  have h2 := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) h1
+  have h2 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥M)) h1
   rwa [← MonoidHom.range_eq_map, QuotientGroup.range_mk'] at h2
 
 end HarrisEnd
@@ -150,6 +134,6 @@ theorem Setting46e.exists_W (hs : Setting46e t L p f S w z V i j) :
     ∃ W : Subgroup X, IsSylowOf 2 W (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j}) ∧
       V ⊓ centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j} ≤ W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact exists_isSylowOf_ge (hs.sylow_V.isPGroup.to_le inf_le_left) inf_le_right
+  exact RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hs.sylow_V.isPGroup.to_le inf_le_left) inf_le_right
 
 end CFSG.ComponentClassification.HarrisLit

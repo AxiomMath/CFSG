@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E2Three
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAlt3
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,44 +21,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem subgroupOf_commutator {Nv A B : Subgroup G} (hA : A ≤ Nv) (hB : B ≤ Nv) :
-    ⁅A, B⁆.subgroupOf Nv = ⁅A.subgroupOf Nv, B.subgroupOf Nv⁆ := by
-  have hAB : ⁅A, B⁆ ≤ Nv := Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact Nv.mul_mem (Nv.mul_mem (Nv.mul_mem (hA ha) (hB hb)) (Nv.inv_mem (hA ha)))
-      (Nv.inv_mem (hB hb))
-  apply Subgroup.map_injective Nv.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left hA, inf_of_le_left hB, inf_of_le_left hAB]
-
-omit [Finite G] in
-theorem autI_commutator {V : Subgroup G} (hV : IsElemAbelian 2 V) {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (V : Set G)) (hB : B ≤ Subgroup.normalizer (V : Set G)) :
-    autI hV ⁅A, B⁆ = ⁅autI hV A, autI hV B⁆ := by
-  have hAB : ⁅A, B⁆ ≤ Subgroup.normalizer (V : Set G) :=
-    Subgroup.commutator_le.mpr fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact (Subgroup.normalizer (V : Set G)).mul_mem
-        ((Subgroup.normalizer (V : Set G)).mul_mem
-          ((Subgroup.normalizer (V : Set G)).mul_mem (hA ha) (hB hb))
-          ((Subgroup.normalizer (V : Set G)).inv_mem (hA ha)))
-        ((Subgroup.normalizer (V : Set G)).inv_mem (hB hb))
-  rw [autI_eq_map_convHom hV (le_refl _) hAB, autI_eq_map_convHom hV (le_refl _) hA,
-    autI_eq_map_convHom hV (le_refl _) hB, subgroupOf_commutator hA hB, Subgroup.map_commutator]
-
-theorem charTwo_of_card_two_pow {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
-    (hcard : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  have h2 : ringChar F = 2 := by
-    rw [FiniteField.even_card_iff_char_two]
-    rw [hcard]
-    simp [Nat.pow_mod, Nat.pos_iff_ne_zero.mp hn]
-  rw [← h2]
-  exact ringChar.charP F
-
 theorem isSimpleGroup_sl2_of_card_two_pow {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 2 ≤ n)
     (hcard : Fintype.card F = 2 ^ n) : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hchar : CharP F 2 := charTwo_of_card_two_pow (by omega) hcard
+  have hchar : CharP F 2 := charP_two_of_card_line (by omega) hcard
   have h4 : ∃ s : Finset F, s.card = 4 := by
     have h2 : 4 ≤ 2 ^ n := by
       calc 4 = 2 ^ 2 := by norm_num

@@ -12,7 +12,7 @@ namespace CFSG.RankThree.PartTwo.Sec11
 theorem exists_heisenberg_statedSL {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1) :
     ∃ H : Subgroup (StatedSL 3 K), IsPGroup 3 H ∧
       ∃ x ∈ H, ∃ y ∈ H, x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ x * y ≠ y * x := by
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_three_dvd (K := K) (by
+  obtain ⟨ω, hω3, hω1⟩ := rcfa_cube_root (K' := K) (by
     have : 0 < Nat.card K := Nat.card_pos
     omega)
   have hsc3 : (Matrix.scalar (Fin 3) ω : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by

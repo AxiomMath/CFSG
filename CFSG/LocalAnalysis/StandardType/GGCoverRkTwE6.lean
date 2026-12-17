@@ -5,17 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGCoverRkTwE6Auto
 public import CFSG.LocalAnalysis.StandardType.GGWPlusTwE6
 public import CFSG.LocalAnalysis.StandardType.GGWPlusPositionRk
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBMeta
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley
-
-private lemma mulAut_conj_eq {G : Type*} [Group G] (a : MulAut G) (r : G) :
-    a * MulAut.conj r * a⁻¹ = MulAut.conj (a r) := by
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 private lemma mulAut_conj_inv {G : Type*} [Group G] (r : G) :
     (MulAut.conj r)⁻¹ = MulAut.conj r⁻¹ :=
@@ -31,17 +27,8 @@ private lemma transport_id {G : Type*} [Group G] (a : MulAut G) (r i : G) :
     rw [mulAut_conj_inv,
       show ((a i)⁻¹ * r * i)⁻¹ = i⁻¹ * r⁻¹ * (a i) from by group]
     rw [map_mul, map_mul, map_inv, map_inv]
-  rw [h1, ← mulAut_conj_eq a i]
+  rw [h1, ← Fischer.mul_conj_mul_inv a i]
   group
-
-private theorem ofAdd_pow_three_zmod3 {n : ℕ} (x : Multiplicative (Fin n → ZMod 3)) :
-    x ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  show (3 : ℕ) • Multiplicative.toAdd x = 0
-  funext i
-  simp only [Pi.smul_apply, Pi.zero_apply]
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 3) 3, CharP.cast_eq_zero (ZMod 3) 3, zero_smul]
 
 private lemma commute_conj {G : Type*} [Group G] (g x y : MulAut G) (h : Commute x y) :
     Commute (g * x * g⁻¹) (g * y * g⁻¹) := by
@@ -60,7 +47,7 @@ theorem ggCoverPTableBRk_twE6_three
   have hr : 3 ^ 5 ≤ Nat.card (ggLAutImage L' θ E) := by
     simpa using pow_pred_le_card_ggLAutImage hP Nat.prime_three hr6
   have hA : IsElemAbelian 3 (ggLAutImage L' θ E) :=
-    ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hP.2.1 _) (ggLAut L' θ)
+    ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hP.2.1 _) (ggLAut L' θ)
   have hI : (ggLAutImage L' θ E : Set (MulAut (TwE6Delta.RecipeR K n))) ⊆
       TwE6Delta.RecipeI K n := by
     intro a ha
@@ -89,7 +76,7 @@ theorem ggCoverPTableBRk_twE6_three
   have htopel : IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin Tag.E6.rank → ZMod 3))) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩
     · exact Subtype.ext (mul_comm (a : Multiplicative (Fin Tag.E6.rank → ZMod 3)) b)
-    · exact ofAdd_pow_three_zmod3 x
+    · exact pow_three_eq_one_mult x
   have hdiagel : IsElemAbelian 3 D.diag.range := by
     have h := CFSG.Open.IsElemAbelian.map htopel D.diag
     rwa [Subgroup.map_top] at h

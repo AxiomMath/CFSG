@@ -229,3 +229,84 @@ end B56
       B56Case1 G ∨ B56Case2 G ∨ B56Case3 G ∨ B56Case4 G ∨ B56Case5 G
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G64
+open CFSG.Open
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem _root_.CFSG.Quasithin.InternalSec.commV_le_of_b56Piece {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V}
+    (hp : B56Piece Gi Wi C) : commV Gi ≤ Wi := by
+  rcases hp with ⟨hW, -⟩ | ⟨hW, -⟩ | ⟨-, hle, -⟩
+  · rw [hW]; exact le_sup_left
+  · rw [hW]; exact le_sup_left
+  · exact hle
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem commSub_eq_xmodCommOf (L : Subgroup (MulAut W)) (V : Subgroup W) :
+    commSub V L = XMod.commOf ↥L V := by
+  unfold commSub XMod.commOf
+  congr 1
+  ext c
+  constructor
+  · rintro ⟨x, hx, w, hw, rfl⟩
+    exact ⟨⟨x, hx⟩, w, hw, rfl⟩
+  · rintro ⟨a, l, hl, rfl⟩
+    exact ⟨a, a.2, l, hl, rfl⟩
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {X : Type} [CommGroup X]
+
+public theorem n7_isQuasisimple_autSub {L : Subgroup (MulAut X)} {U : Subgroup X} (hLs : L ≤ stabSub U)
+    (hq : CFSG.IsQuasisimple ↥L) (hne : ∃ l ∈ L, ∃ u ∈ U, l u ≠ u) :
+    CFSG.IsQuasisimple ↥(autSub L U) := by
+  obtain ⟨l, hl, u, hu, hlu⟩ := hne
+  let ψ : ↥L →* ↥(autSub L U) :=
+    ((resHom U).comp (Subgroup.inclusion hLs)).codRestrict (autSub L U)
+      (fun l => mem_autSub.2 ⟨Subgroup.inclusion hLs l, l.2, rfl⟩)
+  refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective (φ := ψ) hq ?_ ⟨⟨l, hl⟩, fun h1 => hlu ?_⟩
+  · intro φ
+    obtain ⟨g, hg, hgφ⟩ := mem_autSub.1 φ.2
+    exact ⟨⟨g, hg⟩, Subtype.ext hgφ⟩
+  · have h2 : resHom U ⟨l, hLs hl⟩ = 1 := congrArg Subtype.val h1
+    exact congrArg (fun φ : MulAut ↥U => ((φ ⟨u, hu⟩ : ↥U) : X)) h2
+
+end CFSG.Quasithin
+
+namespace CFSG.GroupTheory
+open scoped MatrixGroups LinearAlgebra.Projectivization
+open CFSG.Quasithin (fixV commV IsFFStarOffender BinaryNaturalSL FFModel)
+
+public theorem altDn_five_ker_subgroupOf_eq_bot :
+    ((FFModel.altDn 5).ker).subgroupOf (FFModel.altDn 5).sec = ⊥ := by
+  rw [eq_bot_iff]
+  rintro ⟨x, hxs⟩ hx
+  rw [Subgroup.mem_subgroupOf] at hx
+  obtain ⟨hxz, hxc⟩ := hx
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxz
+  have hcoord : ∀ i : Fin 5,
+      Multiplicative.toAdd ((CFSG.Quasithin.G6.allOnes 5) ^ k) i = ((k : ℤ) : ZMod 2) := by
+    intro i
+    rw [toAdd_zpow]
+    show k • (1 : ZMod 2) = _
+    rw [zsmul_one]
+  have hsum : ∑ i : Fin 5, Multiplicative.toAdd ((CFSG.Quasithin.G6.allOnes 5) ^ k) i = 0 := hxc
+  simp only [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+  have h5 : ((5 : ℕ) : ZMod 2) = 1 := by decide
+  rw [h5, one_mul] at hsum
+  rw [Subgroup.mem_bot]
+  apply Subtype.ext
+  apply Multiplicative.toAdd.injective
+  funext i
+  show Multiplicative.toAdd ((CFSG.Quasithin.G6.allOnes 5) ^ k) i = 0
+  rw [hcoord i, hsum]
+
+end CFSG.GroupTheory

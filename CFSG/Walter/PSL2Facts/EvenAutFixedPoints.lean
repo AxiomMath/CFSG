@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRSmallSL2
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.LieType.Chevalley.E6GraphInvolutionForms
+import CFSG.Mathlib.FieldTheory.Fixed
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,12 +16,6 @@ namespace CFSG.Walter
 open CFSG.Open CFSG.GorensteinWalter CFSG.ASVolI CFSG.SeitzReduction.LinearPilot
 open CFSG.GroupTheory
 open scoped MatrixGroups
-
-theorem psl2QuotientMap_injective_of_charTwo {K : Type} [Field K] [CharP K 2] :
-    Function.Injective (psl2QuotientMap K) := by
-  change Function.Injective (QuotientGroup.mk' (Subgroup.center (SL(2, K))))
-  rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk',
-    CFSG.Walter.sl2_center_eq_bot_of_charTwo]
 
 theorem burnsideAut_sl2DiagHom_injective (K : Type) [Field K] :
     Function.Injective (burnsideAut_sl2DiagHom K) := by
@@ -88,7 +84,7 @@ private theorem exists_fixed_unit {K : Type} [Field K] [Finite K] {a : ℕ}
   have hμord : orderOf μ = orderOf μR := orderOf_injective _ hinj μR
   refine ⟨μ, ?_, ?_⟩
   · change σ (((μR : R) : R) : K) = (((μR : R) : R) : K)
-    exact (CFSG.Walter.mem_fixedSubfield_iff σ _).mp (μR : R).2
+    exact (mem_fixedSubfield_iff σ _).mp (μR : R).2
   · rw [hμord, hμR, Nat.card_units, fixedField_card_eq_two_pow hK σ]
 
 private noncomputable def psl2DiagInner (K : Type) [Field K] :
@@ -102,7 +98,7 @@ private noncomputable def psl2InnerU (K : Type) [Field K] :
 private theorem odd_card_psl2DiagInner {K : Type} [Field K] [Finite K] {a : ℕ}
     (hK : Nat.card K = 2 ^ a) (ha1 : 1 ≤ a) : Odd (Nat.card (psl2DiagInner K)) := by
   rw [psl2DiagInner, Subgroup.card_map_of_injective
-    (CFSG.ASVolI.burnsideAut_conj_injective (CFSG.GorensteinWalter.psl2_center_eq_bot K))]
+    (conj_injective_of_center_bot (CFSG.GorensteinWalter.psl2_center_eq_bot K))]
   exact burnsideAut_card_psl2Diag_odd ha1 hK
 
 private theorem psl2FieldAut_mem_normalizer_diagInner {K : Type} [Field K] [Finite K]
@@ -186,10 +182,10 @@ private theorem card_zpowers_eq_of_mul_mem {A : Type} [Group A] [Finite A]
   let X := Subgroup.zpowers θ₀
   have hCE : C ⊓ E = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_isPGroup_two_of_odd (H := E) (K := C) hE2 hCodd
+    exact RankThree.OddKernel.inf_eq_bot_of_odd (A := E) (N := C) hE2 hCodd
   have hXE : X ⊓ E = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_isPGroup_two_of_odd (H := E) (K := X) hE2 hXodd
+    exact RankThree.OddKernel.inf_eq_bot_of_odd (A := E) (N := X) hE2 hXodd
   have hsup : E ⊔ C = E ⊔ X := sup_zpowers_eq_sup_of_mul_mem hu hθ
   have hcardC :=
     CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf
@@ -259,7 +255,7 @@ private theorem fieldMuConj_injective_of_fixedField_card_two {K : Type} [Field K
       _ = ν⁻¹ * (μ * (σu μ)⁻¹) * σu μ := by rw [← h]
       _ = ν⁻¹ * μ := by group
   have hmem : ((ν⁻¹ * μ : Kˣ) : K) ∈ R := by
-    rw [CFSG.Walter.mem_fixedSubfield_iff]
+    rw [mem_fixedSubfield_iff]
     simpa [σu] using congrArg Units.val hfix
   let xR : R := ⟨((ν⁻¹ * μ : Kˣ) : K), hmem⟩
   have hx0 : xR ≠ 0 := by
@@ -436,7 +432,7 @@ private theorem exists_conj_map_zpowers_eq_of_mul_mem {A : Type} [Group A] [Fini
     rw [show Nat.card C = orderOf θ from Nat.card_zpowers θ]
     exact hθodd
   have hEC : E ⊓ C = ⊥ :=
-    inf_eq_bot_of_isPGroup_two_of_odd (H := E) (K := C) hE2 hCodd
+    RankThree.OddKernel.inf_eq_bot_of_odd (A := E) (N := C) hE2 hCodd
   have hθ₀mem : θ₀ ∈ E ⊔ C := by
     have hθ₀eq : θ₀ = u⁻¹ * θ := by rw [hθeq]; group
     rw [hθ₀eq]

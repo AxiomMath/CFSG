@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCentral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Facts
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -32,24 +33,9 @@ theorem subgroupOf_pullK (θ : ↥K →* S) (T : Subgroup S) :
 theorem pullK_mono (θ : ↥K →* S) {T T' : Subgroup S} (h : T ≤ T') : pullK θ T ≤ pullK θ T' :=
   map_mono (comap_mono h)
 
-theorem card_comap_of_le_range {A B : Type*} [Group A] [Group B] (f : A →* B) {T : Subgroup B}
-    (hT : T ≤ f.range) : Nat.card (T.comap f) = Nat.card f.ker * Nat.card T := by
-  let g : ↥(T.comap f) →* ↥T := (f.comp (T.comap f).subtype).codRestrict T fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨s, hs⟩
-    obtain ⟨a, ha⟩ := hT hs
-    exact ⟨⟨a, by simpa [ha] using hs⟩, Subtype.ext ha⟩
-  have hker : g.ker = f.ker.subgroupOf (T.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, mem_subgroupOf, MonoidHom.mem_ker]
-    exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-  rw [← Subgroup.card_ker_mul_card_of_surjective hg, hker]
-  congr 1
-  exact Nat.card_congr (subgroupOfEquivOfLe (ker_le_comap f T)).toEquiv
-
 theorem card_pullK (θ : ↥K →* S) {T : Subgroup S} (hT : T ≤ θ.range) :
     Nat.card (pullK θ T) = Nat.card θ.ker * Nat.card T := by
-  rw [pullK, card_subtype, card_comap_of_le_range θ hT]
+  rw [pullK, card_subtype, LocalAnalysis.ComponentInitial.OddQuadraticFive.FullCoset.card_comap_eq θ hT]
 
 theorem card_le_mul_card_map {A B : Type*} [Group A] [Group B] (f : A →* B) [Finite f.ker]
     (U : Subgroup A) : Nat.card U ≤ Nat.card f.ker * Nat.card (U.map f) := by
@@ -125,24 +111,6 @@ section Perfect
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem commutator_sup_eq_of_le_center {M N : Subgroup A} (hN : N ≤ center A) :
-    ⁅M ⊔ N, M ⊔ N⁆ = ⁅M, M⁆ := by
-  have : N.Normal := normal_of_le_center hN
-  refine le_antisymm ?_ (commutator_mono le_sup_left le_sup_left)
-  rw [commutator_le]
-  intro a ha b hb
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_normal_right.mp ha
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := mem_sup_of_normal_right.mp hb
-  have c1 : ∀ c : A, ⁅a₂, c⁆ = 1 := fun c =>
-    commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp (hN ha₂) c).symm
-  have c2 : ∀ c : A, ⁅c, b₂⁆ = 1 := fun c =>
-    commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp (hN hb₂) c)
-  have e : ⁅a₁ * a₂, b₁ * b₂⁆ = ⁅a₁, b₁⁆ := by
-    rw [commutatorElement_mul_left_eq_conj_mul, c1, commutatorElement_mul_right_eq_mul_conj, c2]
-    simp
-  rw [e]
-  exact commutator_mem_commutator ha₁ hb₁
-
 theorem exists_perfect_comap (θ : A →* B) (hker : θ.ker ≤ center A) {Y : Subgroup B}
     (hY : Y ≤ θ.range) (hperf : ⁅Y, Y⁆ = Y) :
     ∃ Y₀ : Subgroup A, ⁅Y₀, Y₀⁆ = Y₀ ∧ Y₀.map θ = Y ∧ Y₀ ⊔ θ.ker = Y.comap θ := by
@@ -153,7 +121,7 @@ theorem exists_perfect_comap (θ : A →* B) (hker : θ.ker ≤ center A) {Y : S
   refine ⟨⁅Y.comap θ, Y.comap θ⁆, ?_, h1, h2⟩
   calc ⁅⁅Y.comap θ, Y.comap θ⁆, ⁅Y.comap θ, Y.comap θ⁆⁆
       = ⁅⁅Y.comap θ, Y.comap θ⁆ ⊔ θ.ker, ⁅Y.comap θ, Y.comap θ⁆ ⊔ θ.ker⁆ :=
-        (commutator_sup_eq_of_le_center hker).symm
+        (commutator_sup_central_eq hker).symm
     _ = ⁅Y.comap θ, Y.comap θ⁆ := by rw [h2]
 
 end Perfect

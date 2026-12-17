@@ -343,7 +343,7 @@ theorem eq_one_of_pow_ringChar_of_pow_card_sub_one [Fintype F] {g : G}
   have hcop : Nat.Coprime (ringChar F) (Fintype.card F - 1) := by
     rw [Nat.Prime.coprime_iff_not_dvd hprime]
     intro hdvd
-    have hcard : ringChar F ∣ Fintype.card F := ringChar.dvd (FiniteField.cast_card_eq_zero F)
+    have hcard : ringChar F ∣ Fintype.card F := ringChar.dvd (Nat.cast_card_eq_zero F)
     have hpos : 0 < Fintype.card F := Fintype.card_pos
     have : ringChar F ∣ Fintype.card F - (Fintype.card F - 1) := Nat.dvd_sub hcard hdvd
     rw [Nat.sub_sub_self hpos] at this

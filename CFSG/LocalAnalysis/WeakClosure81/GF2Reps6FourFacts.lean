@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,12 +63,6 @@ theorem commY_map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
         (orderOf (β * (MulAut.conj x * β * (MulAut.conj x)⁻¹)) / 2) ∧
     H ⊔ H.map (MulAut.conj k).toMonoidHom = ⊤
 
-private lemma map_conj_map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (H : Subgroup X)
-    (k : X) :
-    ((H.map (MulAut.conj k).toMonoidHom).map e.toMonoidHom) =
-      ((H.map e.toMonoidHom).map (MulAut.conj (e k)).toMonoidHom) := by
-  rw [← CFSG.map_mulAut_congr e (MulAut.conj k) H, CFSG.mulAut_congr_conj e k]
-
 theorem FourGenWith.map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') {H : Subgroup X}
     {β : MulAut X} {x : X} (h : FourGenWith H β x) :
     FourGenWith (H.map e.toMonoidHom) (MulAut.congr e β) (e x) := by
@@ -74,7 +70,7 @@ theorem FourGenWith.map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') {H :
   let inner' : MulAut X' := MulAut.congr e β *
       (MulAut.conj (e x) * MulAut.congr e β * (MulAut.conj (e x))⁻¹)
   have hEelem : MulAut.congr e inner = inner' := by
-    simp [inner, inner', map_mul, map_inv, CFSG.mulAut_congr_conj e x]
+    simp [inner, inner', map_mul, map_inv, congr_conj_eq e x]
   obtain ⟨k, hk, hsup⟩ := h
   have hk' : MulAut.conj k * β * (MulAut.conj k)⁻¹ = β * inner ^ (orderOf inner / 2) :=
     hk
@@ -82,7 +78,7 @@ theorem FourGenWith.map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') {H :
   · have h := congrArg (MulAut.congr e) hk'
     have hleft : MulAut.congr e (MulAut.conj k * β * (MulAut.conj k)⁻¹) =
         MulAut.conj (e k) * MulAut.congr e β * (MulAut.conj (e k))⁻¹ := by
-      simp [map_mul, map_inv, CFSG.mulAut_congr_conj e k]
+      simp [map_mul, map_inv, congr_conj_eq e k]
     have hord : orderOf inner = orderOf inner' := by
       rw [← hEelem, MulEquiv.orderOf_eq]
     have hright : MulAut.congr e (β * inner ^ (orderOf inner / 2)) =
@@ -91,7 +87,7 @@ theorem FourGenWith.map {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') {H :
     rw [hleft, hright] at h
     exact h
   · have h := congrArg (fun K : Subgroup X => K.map e.toMonoidHom) hsup
-    rw [Subgroup.map_sup, map_conj_map,
+    rw [Subgroup.map_sup, map_conj_map_equiv,
       Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h
     exact h
 
@@ -123,7 +119,7 @@ theorem FourFacts.of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X'
       (MulAut.conj : X' →* MulAut X').range := by
     have hcomp : E.toMonoidHom.comp (MulAut.conj : X →* MulAut X) =
         (MulAut.conj : X' →* MulAut X').comp e.toMonoidHom :=
-      MonoidHom.ext fun x => CFSG.mulAut_congr_conj e x
+      MonoidHom.ext fun x => congr_conj_eq e x
     calc (MulAut.conj : X →* MulAut X).range.map E.toMonoidHom
         = ((⊤ : Subgroup X).map (MulAut.conj : X →* MulAut X)).map
             E.toMonoidHom := by
@@ -152,7 +148,7 @@ theorem FourFacts.of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X'
   obtain ⟨β, hβ, x, heven, h4, hgen, hgeninv⟩ := h B hcard hinv hnot
   have hEelem : E (β * (MulAut.conj x * β * (MulAut.conj x)⁻¹)) =
       E β * (MulAut.conj (e x) * E β * (MulAut.conj (e x))⁻¹) := by
-    simp [E, map_mul, map_inv, CFSG.mulAut_congr_conj e x]
+    simp [E, map_mul, map_inv, congr_conj_eq e x]
   refine ⟨E β, ?_, e x, ?_, ?_, ?_, ?_⟩
   · rw [← hBmap]
     exact Subgroup.mem_map_of_mem E.toMonoidHom hβ

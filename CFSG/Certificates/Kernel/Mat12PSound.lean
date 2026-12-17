@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Mat12P
 public import CFSG.Certificates.Kernel.Mat8PSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -38,15 +39,6 @@ theorem and_lanes_succQ (Z K : ℕ) :
     congr 2
     omega
 
-theorem and_one_mul_testBitQ (Z c b : ℕ) :
-    ((Z &&& 1) * c).testBit b = (Z.testBit 0 && c.testBit b) := by
-  rw [Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one Z with h | h
-  · have : Z.testBit 0 = false := by simp [Nat.testBit_zero, h]
-    simp [h, this]
-  · have : Z.testBit 0 = true := by simp [Nat.testBit_zero, h]
-    simp [h, this]
-
 theorem lanes_mul_testBitQ : ∀ (n Z c : ℕ), c < 2 ^ 12 → ∀ j b, b < 12 →
     ((Z &&& lanesQ n) * c).testBit (12 * j + b) =
       (decide (j < n) && Z.testBit (12 * j) && c.testBit b)
@@ -59,7 +51,7 @@ theorem lanes_mul_testBitQ : ∀ (n Z c : ℕ), c < 2 ^ 12 → ∀ j b, b < 12 �
         _ < 2 ^ 12 := by omega
     rw [Nat.add_comm ((Z &&& 1) * c), Nat.testBit_two_pow_mul_add _ h1]
     rcases j with _ | j
-    · simp only [Nat.mul_zero, Nat.zero_add, hb, ite_true, and_one_mul_testBitQ Z c b]
+    · simp only [Nat.mul_zero, Nat.zero_add, hb, ite_true, testBit_and_one_mul Z c b]
       simp
     · have hj : ¬ (12 * (j + 1) + b < 12) := by omega
       rw [ite_eq_right hj, show 12 * (j + 1) + b - 12 = 12 * j + b by omega,
@@ -106,10 +98,6 @@ theorem mulQ_eq (X Y : ℕ) : mulQ X Y =
 theorem mvN_cons (c : ℕ) (A : List ℕ) (v : ℕ) :
     mvN (c :: A) v = (if v.testBit 0 then c else 0) ^^^ mvN A (v / 2) := rfl
 
-theorem testBit_iteQ (c : Bool) (a b : ℕ) :
-    (if c then a else 0).testBit b = (c && a.testBit b) := by
-  cases c <;> simp
-
 theorem mvN_lt : ∀ (A : List ℕ) (v : ℕ), (∀ c ∈ A, c < 2 ^ 12) → mvN A v < 2 ^ 12
   | [], _, _ => by simp [mvN]
   | c :: A, v, h => by
@@ -130,7 +118,7 @@ theorem col_eqQ (X Y j : ℕ) (hj : j < 12) :
   apply Nat.eq_of_testBit_eq
   intro b
   by_cases hb : b < 12
-  · simp only [unpackQ, mvN_cons, mvN, Nat.testBit_xor, testBit_iteQ, Nat.testBit_div_two,
+  · simp only [unpackQ, mvN_cons, mvN, Nat.testBit_xor, CFSG.testBit_ite, Nat.testBit_div_two,
       colQ_testBit, mulQ_eq, hb, Nat.zero_testBit, decide_true, Bool.true_and]
     rw [termQ_testBit X Y 0 0 j b rfl hj hb, termQ_testBit X Y 1 12 j b rfl hj hb,
       termQ_testBit X Y 2 24 j b rfl hj hb, termQ_testBit X Y 3 36 j b rfl hj hb,

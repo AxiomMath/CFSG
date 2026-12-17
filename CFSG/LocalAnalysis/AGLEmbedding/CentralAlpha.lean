@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CentralAlphaAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentCase
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.KFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -27,7 +31,7 @@ theorem isCyclic_map_center (h : ReducedNongeneration p X R X₀) {K : Subgroup 
     (hK : IsComponentOf K ⊤) (hKn : K.Normal) :
     IsCyclic ((Subgroup.center K).map K.subtype) := by
   have : IsCyclic (CFSG.pCore p X) := h.isCyclic_pCore_of_component hK
-  have hle : (Subgroup.center K).map K.subtype ≤ CFSG.pCore p X := le_sSup ⟨normal_map_center hKn,
+  have hle : (Subgroup.center K).map K.subtype ≤ CFSG.pCore p X := le_sSup ⟨center_map_normal hKn,
     (isPGroup_center_of_isComponentOf h.prime h.core_eq_bot hK).map K.subtype⟩
   exact Subgroup.isCyclic_of_le hle
 
@@ -113,7 +117,7 @@ theorem mem_of_conjNormal_apply_eq (h : ReducedNongeneration p X R X₀) {z : X}
     (hk : MulAut.conjNormal (H := K) f k = k) : (k : X) ∈ X₀ := by
   have hp := h.prime
   have hfC : f ∉ Subgroup.centralizer (K : Set X) := fun hfC =>
-    hf (by rwa [← MonoidHom.mem_ker, ker_conjNormal_eq_centralizer])
+    hf (by rwa [← MonoidHom.mem_ker, ker_conjNormal])
   have hfz : f ∉ Subgroup.zpowers z := fun hfz =>
     hfC (Subgroup.zpowers_le.mpr (Subgroup.center_le_centralizer _ hz) hfz)
   have hQR : Subgroup.zpowers z ⊔ Subgroup.zpowers f ≤ R :=
@@ -195,7 +199,7 @@ theorem false_of_normal_of_pow_mem (h : ReducedNongeneration p X R X₀) {N W : 
 theorem false_of_kOutNormalSylow (h : ReducedNongeneration p X R X₀) {K : Subgroup X}
     [K.Normal] (hKX₀ : K ≤ X₀) (hCX₀ : Subgroup.centralizer (K : Set X) ≤ X₀)
     (hout : KOutNormalSylow p K) : False := by
-  have : (MulAut.conj : K →* MulAut K).range.Normal := normal_range_mulAutConj K
+  have : (MulAut.conj : K →* MulAut K).range.Normal := normal_range_conj K
   obtain ⟨S, hS⟩ := (R.isPGroup.map (MulAut.conjNormal (H := K))).exists_le_sylow
   have := (hout S).comap (MulAut.conjNormal (H := K))
   refine h.false_of_normal_of_pow_mem
@@ -226,7 +230,7 @@ theorem outTwo_of_mem (h : ReducedNongeneration p X R X₀)
   have : Fact p.Prime := ⟨hp⟩
   have hnc := h.not_isCyclic_inf_of_mem hz hzp hK hzK
   obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   refine ⟨h.mem_zpowers_of_mem_inf_centralizer hz hzp hK hKn hzK, ?_⟩
   rcases hKF K hK.2.2 (hX.isCatalogGroup_center_quotient hK) p hp h.ne_two

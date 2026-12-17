@@ -47,11 +47,11 @@ theorem linComm_map_linConj (Φ : V₁ ≃ₗ[ZMod 2] V₂) (E : Subgroup (V₁ 
   constructor
   · rintro ⟨_, ⟨g, hg, rfl⟩, x, rfl⟩
     refine ⟨g (Φ.symm x) - Φ.symm x, ⟨g, hg, Φ.symm x, rfl⟩, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, LinearEquiv.apply_symm_apply, MulEquiv.coe_toMonoidHom,
+    rw [LinearEquiv.coe_toLinearMap, map_sub, LinearEquiv.apply_symm_apply, MulEquiv.coe_toMonoidHom,
       linConj_apply]
   · rintro ⟨_, ⟨g, hg, x, rfl⟩, rfl⟩
     refine ⟨linConj Φ g, ⟨g, hg, rfl⟩, Φ x, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, linConj_apply, LinearEquiv.symm_apply_apply]
+    rw [LinearEquiv.coe_toLinearMap, map_sub, linConj_apply, LinearEquiv.symm_apply_apply]
 
 theorem linRank_linConj (Φ : V₁ ≃ₗ[ZMod 2] V₂) (g : V₁ ≃ₗ[ZMod 2] V₁) :
     linRank (linConj Φ g) = linRank g := by
@@ -60,7 +60,7 @@ theorem linRank_linConj (Φ : V₁ ≃ₗ[ZMod 2] V₂) (g : V₁ ≃ₗ[ZMod 2]
       LinearMap.id) = (LinearMap.range ((g : V₁ →ₗ[ZMod 2] V₁) - LinearMap.id)).map
         (Φ : V₁ →ₗ[ZMod 2] V₂) := by
     ext y
-    simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       Submodule.mem_map, linConj_apply]
     constructor
     · rintro ⟨x, rfl⟩
@@ -138,10 +138,10 @@ theorem qtBinarySixProfile_of_map_linConj (Φ : V₁ ≃ₗ[ZMod 2] V₂)
     rw [heq, LinearMap.BilinForm.nondegenerate_congr_iff]
     exact hnd
   · intro x
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     exact halt (Φ x)
   · intro g hg x y
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     have := hinv (linConj Φ g) ⟨g, hg, rfl⟩ (Φ x) (Φ y)
     rwa [linConj_apply, linConj_apply, LinearEquiv.symm_apply_apply,
       LinearEquiv.symm_apply_apply] at this

@@ -52,12 +52,12 @@ theorem tw_flag : (dag twBaseRows twDerivs).2.2 = true := by rw [tw_dag]
 
 theorem twRow_get (j : Nat) : twRow j = unpackR 24 (getL oneK TWS (j - 1)) := by
   rw [twRow, twRows, tw_dag, ← one_eq]
-  exact getD_map_u oneK TWS (j - 1)
+  exact CFSG.KC.Co1BSpin.getD_map_unpack oneK TWS (j - 1)
 
 theorem invTw (k : Nat) : inv (unpackR 24 (getL oneK TWS k)) = unpackR 24 (getL oneK TWIS k) := by
   have h := dag_snd twBaseRows twDerivs
   rw [tw_dag] at h
-  rw [← getD_map_u, ← getD_map_u, one_eq]
+  rw [← CFSG.KC.Co1BSpin.getD_map_unpack, ← CFSG.KC.Co1BSpin.getD_map_unpack, one_eq]
   by_cases hk : k < 83
   · have h1 : ((TWS.map (unpackR 24)).map inv).getD k one = inv ((TWS.map (unpackR 24)).getD k one) := by
       rw [List.getD_eq_getElem _ _ (by simpa [TWS_len] using hk),

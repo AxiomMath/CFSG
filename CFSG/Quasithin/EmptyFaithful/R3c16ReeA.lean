@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualRee
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ReeRankOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,15 +22,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem pow_mem_sup_of_pow_eq_one {W H : Subgroup G} (hH : H ≤ Subgroup.normalizer (W : Set G))
-    {m : ℕ} (hm : ∀ h ∈ H, h ^ m = 1) {x : G} (hx : x ∈ W ⊔ H) : x ^ m ∈ W := by
-  have hx' : x ∈ ((W ⊔ H : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left W H hH] at hx'
-  obtain ⟨w, hw, h, hh, rfl⟩ := hx'
-  obtain ⟨u', hu', e⟩ := exists_mul_pow_eq_mul_pow hw (hH hh) m
-  rw [e, hm h hh, mul_one]
-  exact hu'
-
 theorem mem_of_pow_mem_of_threePow {W : Subgroup G} {x : G} {m k : ℕ} (hk : x ^ (3 ^ k) = 1)
     (hm : ¬ 3 ∣ m) (hxm : x ^ m ∈ W) : x ∈ W := by
   have hcop : Nat.Coprime m (orderOf x) := by
@@ -35,41 +32,7 @@ theorem mem_of_pow_mem_of_threePow {W : Subgroup G} {x : G} {m k : ℕ} (hk : x 
   rw [← hn]
   exact pow_mem hxm n
 
-theorem eq_one_of_isPGroup_two_of_threePow {W : Subgroup G} (hW : IsPGroup 2 ↥W) {x : G}
-    (hxW : x ∈ W) {k : ℕ} (hk : x ^ (3 ^ k) = 1) : x = 1 := by
-  obtain ⟨i, hi⟩ := hW ⟨x, hxW⟩
-  have h2 : x ^ (2 ^ i) = 1 := congrArg Subtype.val hi
-  have hcop : Nat.Coprime (2 ^ i) (3 ^ k) := Nat.Coprime.pow _ _ (by norm_num)
-  have : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hk)
-  exact orderOf_eq_one_iff.1 this
-
-theorem isPerfect_of_isSimpleGroup_of_nonabelian {R : Type*} [Group R] [IsSimpleGroup R]
-    (h : ∃ x y : R, x * y ≠ y * x) : Group.IsPerfect R := by
-  refine ⟨?_⟩
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup R) ⊤).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    have hmem : ⁅x, y⁆ ∈ commutator R :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    have hb' : commutator R = ⊥ := hb
-    rw [hb', Subgroup.mem_bot] at hmem
-    exact hxy (commutatorElement_eq_one_iff_mul_comm.1 hmem)
-  · exact ht
-
 end Group
-
-theorem not_three_dvd_two_pow_sub_one (a : ℕ) : ¬ 3 ∣ 2 ^ (2 * a + 1) - 1 := by
-  have h4 : 4 ^ a % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * a + 1) = 2 * 4 ^ a := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  have hpos : 0 < 4 ^ a := by positivity
-  rw [h2]
-  omega
 
 section Ree
 
@@ -91,7 +54,7 @@ theorem ree_threeElement_mem_sup_block
   classical
   have h3 : ¬ 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact not_three_dvd_two_pow_sub_one a
+    exact not_three_dvd_two_pow_odd_sub_one a
   have hU2 : IsPGroup 2 ↥(F4.reeFixedPosUnipotent K a) :=
     (isPGroup_posUnipotent F4.prime F4.tag).to_le
       (inf_le_left : F4.reeFixedPosUnipotent K a ≤ _)
@@ -104,7 +67,7 @@ theorem ree_threeElement_mem_sup_block
     have hyU : y ^ (Nat.card K - 1) ∈ F4.reeFixedPosUnipotent K a :=
       pow_card_sub_one_mem_reeFixedPosUnipotent (hle hy)
     exact hy1 (eq_one_of_isPGroup_two_of_threePow hU2 (mem_of_pow_mem_of_threePow hk h3 hyU) hk)
-  · obtain ⟨j₀, hj₀⟩ := Set.nonempty_iff_ne_empty.2 hJe
+  · obtain ⟨j₀, hj₀⟩ := Set.ne_empty_iff_nonempty.1 hJe
     have hJsub : J ⊆ {j₀} := by
       intro j hj
       by_contra hne
@@ -121,7 +84,7 @@ theorem ree_threeElement_mem_sup_block
       rw [← reeParabolic_singleton_eq_sup]
       exact hMP hy
     have hyN : y ^ (Nat.card K - 1) ∈ reePosWeylGroup K a j₀ :=
-      pow_mem_sup_of_pow_eq_one (W := reePosWeylGroup K a j₀) (H := F4.reeFixedTorus K a)
+      pow_mem_sup_of_pow_eq_one (N := reePosWeylGroup K a j₀) (T' := F4.reeFixedTorus K a)
         (reeFixedTorus_le_normalizer_reePosWeylGroup j₀) (fun h hh => reeFixedTorus_pow_card_sub_one hh)
         (by rw [sup_comm]; exact hyP)
     have hyN' : y ∈ reePosWeylGroup K a j₀ := mem_of_pow_mem_of_threePow hk h3 hyN
@@ -139,10 +102,10 @@ theorem ree_threeElement_mem_sup_block
     rcases hcases j₀ with rfl | rfl
     · rw [h0]
       obtain ⟨hs, hnab⟩ := isSimpleGroup_rankOneGroupOne ha hK
-      exact @isPerfect_of_isSimpleGroup_of_nonabelian _ _ hs hnab
+      exact @Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup _ _ hs hnab
     · rw [h1]
       obtain ⟨hs, hnab⟩ := isSimpleGroup_rankOneGroupTwo ha hK
-      exact @isPerfect_of_isSimpleGroup_of_nonabelian _ _ hs hnab
+      exact @Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup _ _ hs hnab
 
 end Ree
 

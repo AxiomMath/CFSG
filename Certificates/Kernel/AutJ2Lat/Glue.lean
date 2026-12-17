@@ -37,10 +37,6 @@ theorem pi_one : PI 1 (imgW 9 (oneW 315 9)) := fun p hp => by
   rw [oneW, imgW_ofFnW (fun j hj => lt_trans hj (by norm_num)) hp]
   rfl
 
-theorem evalElt_app {Γ : Type} [Group Γ] (els : Array Γ) (u v : List ℕ) :
-    evalElt els (u ++ v) = evalElt els u * evalElt els v := by
-  simp [evalElt, List.map_append, List.prod_append]
-
 private def piWordProp {Γ : Type} [Group Γ] (ρ : Γ →* Equiv.Perm (Fin 315)) (els : Array Γ)
     (cs : List ℕ) (w : List ℕ) : Prop :=
   PI (ρ (evalElt els w)) (imgW 9 (w.foldr (fun l acc => mulW 315 9 (cs.getD l 0) acc)

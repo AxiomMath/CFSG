@@ -37,7 +37,7 @@ theorem pRank_normalizerQuotient_le_normalizer {X : Type} [Group X] [Finite X]
       (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := S))).toEquiv
   have hnd : ¬ p ∣ Nat.card Ssub := by
     rw [hcard]
-    exact CFSG.QuasithinUnique.K1.not_dvd_card_of_isPGroup_two hS hp hp2
+    exact LieType.CentralExt.not_dvd_card_of_isPGroup_two hS hp hp2
   let e : Subgroup.normalizerQuotient S ≃* (B ⧸ Ssub) :=
     ((QuotientGroup.quotientMulEquivOfEq hker).symm.trans
       (QuotientGroup.quotientKerEquivOfSurjective f hsurj)).symm
@@ -151,7 +151,7 @@ theorem pRank_three_normalizer_of_rank {X : Type} [Group X] [Finite X] [IsSimple
       3 < CFSG.Open.pRank 3 (Subgroup.normalizer ((S : Subgroup X) : Set X)) := by
     intro S
     have hS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup X) ⊤ :=
-      CFSG.Quasithin.H13.KG22.isSylowTwoOf_of_sylow S
+      HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' S
     obtain ⟨r, hrp, hr2, hrdvd, hbig⟩ :=
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.k_CartanRankLarge_holds
         X t n 2 hm.1 (by norm_num : 2 < 2 ^ 2) hL hq' hodd (S : Subgroup X) hS hrank

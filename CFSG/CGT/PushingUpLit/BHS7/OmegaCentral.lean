@@ -40,7 +40,7 @@ theorem mem_normalizer_biSup {𝒮 : Set (Subgroup Γ)} (f : Subgroup Γ → Sub
     rw [hz K]
     exact le_iSup₂_of_le (f := fun (K' : Subgroup Γ) (_ : K' ∈ 𝒮) => f K')
       (A1b.conjSub z K) (hz' K hK) le_rfl
-  exact mem_normalizer_of_conjSub_le (key g hf h) (key g⁻¹ hf' h')
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key g hf h) (key g⁻¹ hf' h')
 
 variable {G T : Subgroup Γ}
 
@@ -84,48 +84,5 @@ theorem omega_not_le_omegaR (h : MinCex G T) {E : Subgroup Γ}
   intro w hw e he
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact Subgroup.mem_centralizer_iff.mp (hER he).2 w (blockW_le_omegaW hE hw)
-
-omit [Finite Γ] in
-theorem mem_of_odd_orderOf_sup {R T : Subgroup Γ} (hT : IsPGroup 2 ↥T)
-    (hTR : T ≤ Subgroup.normalizer (R : Set Γ)) {x : Γ} (hx : x ∈ R ⊔ T)
-    (hodd : Odd (orderOf x)) : x ∈ R := by
-  have hRH : R ≤ R ⊔ T := le_sup_left
-  have hHN : R ⊔ T ≤ Subgroup.normalizer (R : Set Γ) := sup_le Subgroup.le_normalizer hTR
-  have : (R.subgroupOf (R ⊔ T)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hRH).mpr hHN
-  have hx' : x ∈ T ⊔ R := by rwa [sup_comm]
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right T R hTR] at hx'
-  obtain ⟨t, ht, r, hr, rfl⟩ := hx'
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  set π := QuotientGroup.mk' (R.subgroupOf (R ⊔ T)) with hπ
-  have hxH : t * r ∈ R ⊔ T := hx
-  have hπr : π ⟨r, (le_sup_left : R ≤ R ⊔ T) hr⟩ = 1 := by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact hr
-  have hπx : π ⟨t * r, hxH⟩ = π ⟨t, (le_sup_right : T ≤ R ⊔ T) ht⟩ := by
-    have : (⟨t * r, hxH⟩ : ↥(R ⊔ T)) = ⟨t, (le_sup_right : T ≤ R ⊔ T) ht⟩ *
-        ⟨r, (le_sup_left : R ≤ R ⊔ T) hr⟩ := rfl
-    rw [this, map_mul, hπr, mul_one]
-  have hd1 : orderOf (π ⟨t * r, hxH⟩) ∣ orderOf (t * r) := by
-    have h1 := orderOf_map_dvd π (⟨t * r, hxH⟩ : ↥(R ⊔ T))
-    have h2 : orderOf (⟨t * r, hxH⟩ : ↥(R ⊔ T)) = orderOf (t * r) := Subgroup.orderOf_mk _ _
-    rwa [h2] at h1
-  have hd2 : orderOf (π ⟨t * r, hxH⟩) ∣ 2 ^ k := by
-    rw [hπx]
-    refine orderOf_dvd_of_pow_eq_one ?_
-    rw [← map_pow]
-    have : (⟨t, (le_sup_right : T ≤ R ⊔ T) ht⟩ : ↥(R ⊔ T)) ^ (2 ^ k) = 1 := by
-      have h3 : t ^ (2 ^ k) = 1 := by
-        have := congrArg (fun z : ↥T => (z : Γ)) hk
-        simpa using this
-      exact Subtype.ext h3
-    rw [this, map_one]
-  have hcop : Nat.Coprime (2 ^ k) (orderOf (t * r)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  have h1 : orderOf (π ⟨t * r, hxH⟩) = 1 :=
-    Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hd2 hd1)
-  have h2 : π ⟨t * r, hxH⟩ = 1 := orderOf_eq_one_iff.mp h1
-  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-  exact h2
 
 end CFSG.CGT.PushingUpLit.BHS7

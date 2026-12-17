@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Reduce
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Prod
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Swap
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,22 +13,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup
 open scoped commutatorElement
-
-theorem odd_of_forall_sq_eq_one {H : Type*} [Group H] [Finite H]
-    (h : ∀ x : H, x * x = 1 → x = 1) : Odd (Nat.card H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hodd
-  have hev : 2 ∣ Nat.card H := by
-    rcases Nat.even_or_odd (Nat.card H) with h' | h'
-    · exact even_iff_two_dvd.1 h'
-    · exact absurd h' hodd
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 hev
-  have hsq : z * z = 1 := by
-    rw [← pow_two, ← hz]
-    exact pow_orderOf_eq_one z
-  have := h z hsq
-  rw [this, orderOf_one] at hz
-  exact absurd hz (by norm_num)
 
 section ProdSetup
 
@@ -78,10 +65,6 @@ noncomputable abbrev Pf (e : B) (J₀ : Subgroup B) [(zpowers e).Normal] (D' : S
     Subgroup ↥(Kt J₀) :=
   ⁅D'.comap (fK e J₀), D'.comap (fK e J₀)⁆
 
-theorem perfect_of_simple_nonab {G : Type*} [Group G] [IsSimpleGroup G]
-    (hn : ∃ x y : G, x * y ≠ y * x) : Group.IsPerfect G :=
-  (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hn).1.1
-
 theorem prod_factors (h : GomiU42Setup B e t J₀ E₂) (hL : LayerOut e t J₀)
     (hp : ProdData e t J₀ D₁ D₂) :
     (Pf e J₀ D₁).Normal ∧ (Pf e J₀ D₂).Normal ∧ ⁅Pf e J₀ D₁, Pf e J₀ D₂⁆ = ⊥ ∧
@@ -92,8 +75,8 @@ theorem prod_factors (h : GomiU42Setup B e t J₀ E₂) (hL : LayerOut e t J₀)
   have := hp.simple₂
   exact exists_perfect_factors (P := ↥(Kt J₀)) (X := Xq e)
     (Subgroup.isPerfect_iff.2 h.perfect_Kt) (fK e J₀) (fK_ker_le_center h hL) D₁ D₂
-    (hp.sup.trans (fK_range hL).symm) hp.comm (perfect_of_simple_nonab hp.nonab₁)
-    (perfect_of_simple_nonab hp.nonab₂)
+    (hp.sup.trans (fK_range hL).symm) hp.comm (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hp.nonab₁)
+    (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hp.nonab₂)
 
 noncomputable def fP (hmap : (Pf e J₀ D₁).map (fK e J₀) = D₁) :
     ↥(Pf e J₀ D₁) →* ↥D₁ :=
@@ -158,7 +141,7 @@ theorem Pf_center_eq_bot (hGA : CFSG.Open.GriessAllModelsStatement)
       apply Subtype.ext
       exact congrArg (fun z : ↥(center ↥(Pf e J₀ D₁)) =>
         (((z : ↥(Pf e J₀ D₁)) : ↥(Kt J₀)) : ↥(Kt J₀))) hx
-    have := eq_one_of_sq_eq_one_of_odd (odd_card_center_Kt h hL) hsq
+    have := eq_one_of_mul_self_of_odd_card_group (odd_card_center_Kt h hL) hsq
     apply Subtype.ext
     apply Subtype.ext
     exact congrArg (fun z : ↥(center ↥(Kt J₀)) => (z : ↥(Kt J₀))) this

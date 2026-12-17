@@ -18,21 +18,6 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem s16h_not_isCyclic_of_isElemAbelian_sq {q : ℕ} (hq : q.Prime) {E : Subgroup X}
-    (hE : IsElemAbelian q E) (hcard : q ^ 2 ≤ Nat.card E) : ¬ IsCyclic E := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have h1 : orderOf g ∣ q :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hE.2 g g.2))
-  rw [hg] at h1
-  have h2 : Nat.card E ≤ q := Nat.le_of_dvd hq.pos h1
-  have h3 : q ^ 2 ≤ q := le_trans hcard h2
-  have h4 : q < q ^ 2 := by
-    calc q = q ^ 1 := (pow_one q).symm
-      _ < q ^ 2 := Nat.pow_lt_pow_right hq.one_lt (by norm_num)
-  omega
-
 theorem s16h_join_elemAbelian_of_prime {A B : Subgroup X} {q : ℕ} (hq : q.Prime)
     (hA : IsSimpleGroup ↥A) (hcard : Nat.card ↥A = Nat.card ↥B) (hne : B ≠ A)
     (hcomm : ⁅A, B⁆ = ⊥) (hqA : q ∣ Nat.card ↥A) :

@@ -53,13 +53,6 @@ theorem injective_of_exists_ne_one {G : Type*} [Group G] (hK : Nat.card K = 4)
   rw [center_Su_four_eq_bot (K := K) hK, le_bot_iff] at hker
   exact (MonoidHom.ker_eq_bot_iff θ).mp hker
 
-private theorem card_Su_two (hK : Nat.card K = 4) : Nat.card (Su K 2 1 2) = 6 := by
-  have hF : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
-  obtain ⟨P, hP⟩ := exists_wittMatrix (F := K) (p := 2) (f := 1) hF 2
-  rw [← Nat.card_congr (conjEquiv P hP).toEquiv,
-    CFSG.LieType.Steinberg.card_SU_two hF]
-  norm_num
-
 theorem eq_one_of_hom_Su_two {A : Type*} [Group A] (hK : Nat.card K = 4)
     (χ : Su K 2 1 2 →* A) (h3 : ∀ a : A, a ^ 3 = 1) : χ = 1 := by
   have hF : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
@@ -194,7 +187,7 @@ theorem eq_one_of_hom_Su_two {A : Type*} [Group A] (hK : Nat.card K = 4)
     rwa [hordST] at h
   have h6dvd : 6 ∣ Nat.card D :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide : Nat.Coprime 2 3) h2dvd h3dvd
-  have hcard : Nat.card (Su K 2 1 2) = 6 := card_Su_two hK
+  have hcard : Nat.card (Su K 2 1 2) = 6 := StandardType.QTwo.qTwoS34_card_Su_two hK
   have hdvd : Nat.card D ∣ 6 := hcard ▸ Subgroup.card_subgroup_dvd_card D
   have hDcard : Nat.card D = 6 := Nat.dvd_antisymm hdvd h6dvd
   have hDtop : D = ⊤ := Subgroup.eq_top_of_card_eq D (by rw [hDcard, hcard])

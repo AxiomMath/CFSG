@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
 
 public section
 
@@ -10,43 +12,12 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Th
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem centralizer_card_of_reps {n : ℕ} (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
-    (hQ : ValidSchreier Q) {gens gensInv : Array Table} {gg : ℕ → Equiv.Perm (Fin n)}
-    (hg : ∀ l < gens.size,
-      Rep n gens[l]! (gg l) ∧ Rep n gensInv[l]! (gg l)⁻¹ ∧ gg l ∈ Q.originalSubgroup)
-    (g₀ : Equiv.Perm (Fin n))
-    (hg₀ : ∀ h ∈ Q.originalSubgroup, g₀⁻¹ * h * g₀ ∈ Q.originalSubgroup)
-    (data : List (Equiv.Perm (Fin n) × Subgroup (Equiv.Perm (Fin n))))
-    (hreps : ∀ d ∈ data, g₀⁻¹ * d.1 ∈ Q.originalSubgroup ∧ orderOf d.1 = 2) (cap : ℕ)
-    (hok : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) (data.map fun d => toTable d.1) cap =
-      true)
-    (hK : ∀ d ∈ data, d.2 ≤ centralizerIn Q.originalSubgroup d.1 ∧
-      (conjClosure n gens gensInv (toTable d.1) cap).1.size * Nat.card d.2 =
-        Nat.card Q.originalSubgroup) :
-    ∀ u, g₀⁻¹ * u ∈ Q.originalSubgroup → orderOf u = 2 →
-      ∃ d ∈ data, Nat.card (centralizerIn Q.originalSubgroup u) = Nat.card d.2 := by
-  have hok' : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) ((data.map Prod.fst).map toTable)
-      cap = true := by
-    rw [List.map_map]
-    exact hok
-  obtain ⟨hcov, hsize⟩ := exists_conj_of_repsOK hn Q hQ hg g₀ hg₀ (by norm_num)
-    (data.map Prod.fst) (fun r hr => by
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
-      exact hreps d hd) cap hok'
-  intro u hu ho
-  obtain ⟨r, hr, c, hc, rfl⟩ := hcov u hu ho
-  obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
-  obtain ⟨hKle, hKcard⟩ := hK d hd
-  have hcent := centralizerIn_eq_of_le Q.originalSubgroup d.1 hKle (hsize _ hr) hKcard
-  refine ⟨d, hd, ?_⟩
-  rw [centralizerIn_conj _ hc, hcent, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 theorem m22_inner_centralizer_card :
     ∀ u ∈ NativeSporadic.M22, orderOf u = 2 →
       Nat.card (centralizerIn NativeSporadic.M22 u) = 384 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -54,7 +25,7 @@ theorem m22_inner_centralizer_card :
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [← m22Certificate_originalSubgroup]
   intro u hu ho
-  obtain ⟨d, hd, hcard⟩ := centralizer_card_of_reps hn m22Certificate hQ
+  obtain ⟨d, hd, hcard⟩ := LAlt.card_centralizerIn_of_reps hn m22Certificate hQ
     (pairTables_spec hn hA hB) 1 (fun h hh => by simpa using hh)
     [(m22Rep1, m22CentQ1.originalSubgroup)]
     (fun d hd => by
@@ -65,7 +36,7 @@ theorem m22_inner_centralizer_card :
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       subst hd
       refine ⟨hK1, ?_⟩
-      rw [hsz, hKc1, m22Certificate_originalSubgroup, m22_card]) u (by simpa using hu) ho
+      rw [hsz, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]) u (by simpa using hu) ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   subst hd
   rw [hcard, hKc1]
@@ -76,7 +47,7 @@ theorem m22_outer_centralizer_card :
         Nat.card (centralizerIn NativeSporadic.M22 u) = 1344 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_outer_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -89,7 +60,7 @@ theorem m22_outer_centralizer_card :
     exact inv_conj_mem _ m22_delta_normalizes m22_delta_sq
   rw [← m22Certificate_originalSubgroup]
   intro u hu ho
-  obtain ⟨d, hd, hcard⟩ := centralizer_card_of_reps hn m22Certificate hQ
+  obtain ⟨d, hd, hcard⟩ := LAlt.card_centralizerIn_of_reps hn m22Certificate hQ
     (pairTables_spec hn hA hB) m22Delta hg₀
     [(m22OutRep1, m22OutCentQ1.originalSubgroup), (m22OutRep2, m22OutCentQ2.originalSubgroup)]
     (fun d hd => by
@@ -101,9 +72,9 @@ theorem m22_outer_centralizer_card :
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl
       · refine ⟨hK1, ?_⟩
-        rw [hsz.1, hKc1, m22Certificate_originalSubgroup, m22_card]
+        rw [hsz.1, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
       · refine ⟨hK2, ?_⟩
-        rw [hsz.2, hKc2, m22Certificate_originalSubgroup, m22_card]) u hu ho
+        rw [hsz.2, hKc2, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]) u hu ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl
   · exact Or.inl (by rw [hcard, hKc1])
@@ -112,11 +83,6 @@ theorem m22_outer_centralizer_card :
 section Fixed
 
 variable {M : Type*} [Group M]
-
-theorem card_fixSub_of_conjOn (N : Subgroup M) (α : MulAut N) (u : M)
-    (hα : ∀ h : N, (α h : M) = u * h * u⁻¹) :
-    Nat.card (fixSub α) = Nat.card (centralizerIn N u) := by
-  rw [← map_fixSub_conjOn N α u hα, Subgroup.card_map_of_injective N.subtype_injective]
 
 theorem inner_fixSub_card (N : Subgroup M) (hcenter : Subgroup.center N = ⊥) {P : ℕ → Prop}
     (hw : ∀ u ∈ N, orderOf u = 2 → P (Nat.card (centralizerIn N u))) (α : MulAut N)
@@ -141,7 +107,7 @@ theorem inner_fixSub_card (N : Subgroup M) (hcenter : Subgroup.center N = ⊥) {
     intro h
     rw [← hg, MulAut.conj_apply]
     rfl
-  rw [card_fixSub_of_conjOn N α (g : M) hαg]
+  rw [OddStandard.HigherRank.YamadaG23.lit_card_fixSub N α (g : M) hαg]
   exact hw (g : M) g.2 (by rw [Subgroup.orderOf_coe]; exact hgord)
 
 theorem outer_fixSub_card (N : Subgroup M) [Finite N] (δ : M)
@@ -179,7 +145,7 @@ theorem outer_fixSub_card (N : Subgroup M) [Finite N] (δ : M)
     rw [hαg, h1]
     simp
   have ho : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
-  rw [card_fixSub_of_conjOn N α u hαg]
+  rw [OddStandard.HigherRank.YamadaG23.lit_card_fixSub N α u hαg]
   exact hw u hu ho
 
 end Fixed
@@ -196,7 +162,7 @@ theorem m22_inner_fixed_card
   have hcongr : Nat.card {x : NativeSporadic.M22 // α x = x} = Nat.card (fixSub α) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixSub.symm)
   rw [hcongr]
-  exact LSporB.inner_fixSub_card (P := fun k => k = 384) NativeSporadic.M22 m22_center_eq_bot'
+  exact LSporB.inner_fixSub_card (P := fun k => k = 384) NativeSporadic.M22 Quasithin.H13.J4.center_M22
     (fun u hu ho => LSporB.m22_inner_centralizer_card u hu ho) α hα hα1 hin
 
 theorem m22_outer_fixed_card
@@ -207,7 +173,7 @@ theorem m22_outer_fixed_card
     Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixSub.symm)
   rw [hcongr]
   exact LSporB.outer_fixSub_card (P := fun k => k = 320 ∨ k = 1344) NativeSporadic.M22 m22Delta
-    m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card
+    m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card
     (fun u hu ho => LSporB.m22_outer_centralizer_card u hu ho) α hα hout
 
 theorem m22_fixed_card

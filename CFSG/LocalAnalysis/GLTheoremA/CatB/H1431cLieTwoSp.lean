@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -17,7 +19,7 @@ theorem lieSTwoAt_B (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : LieOrderBr
     LieSTwoAt fun d => ∃ n q, d = .B n q := by
   rintro Y _ _ hY - hRk ⟨d, hv⟩ ⟨n, q, rfl⟩ - hf ⟨e⟩ α hα hα3 hα1
   have hq : q.card = 2 := hf
-  obtain ⟨hp2, -⟩ := I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp2, -⟩ := primePower_card_two hq
   have hrange := (TauCeti.LieTypeIndex.valid_iff _).1 hv
   have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hrange.1
   simp only [] at hr
@@ -33,7 +35,7 @@ theorem lieSTwoAt_B (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : LieOrderBr
       (le_refl 3) e
     have hinn := I1431C2.sp_mem_inner_of_statedModel hmodel hα hα3
     exact lieSTwo_of_no_pump hLO fun J hJ h4 =>
-      lieSTwo_false_of_inner (I1431C2.cl_center_eq_bot_of_simple hn) hα3 hα1 hJ h4 hinn
+      lieSTwo_false_of_inner (center_eq_bot_of_nonabelian hn) hα3 hα1 hJ h4 hinn
         (by rw [hcard]; norm_num)
   · have hcard : Nat.card (Y ⧸ Subgroup.center Y) = 47377612800 := by
       rw [hLO ⟨_, hv⟩ _ ⟨e⟩]

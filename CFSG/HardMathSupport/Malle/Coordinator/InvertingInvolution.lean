@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.OuterFiveCoprime
 public import CFSG.HardMathSupport.Malle.Coordinator.CaseTwoEndgame
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,24 +14,14 @@ namespace CFSG.HardMathSupport.Malle.Coordinator
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_of_pow_eq_one_of_coprime {x : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a = 1) (hb : x ^ b = 1) : x = 1 := by
-  have h := pow_gcd_eq_one.mpr ⟨ha, hb⟩
-  rwa [hab.gcd_eq_one, pow_one] at h
-
-theorem exists_pow_prime_pow_eq_one {p : ℕ} {P : Subgroup G} (hP : IsPGroup p P) {x : G}
-    (hx : x ∈ P) : ∃ n : ℕ, x ^ (p ^ n) = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨x, hx⟩
-  exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-
 theorem eq_one_of_isPGroup_of_pow_eq_one {p : ℕ} {P : Subgroup G} (hP : IsPGroup p P) {x : G}
     (hx : x ∈ P) {b : ℕ} (hb : Nat.Coprime p b) (hxb : x ^ b = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := exists_pow_prime_pow_eq_one hP hx
+  obtain ⟨n, hn⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hP hx
   exact eq_one_of_pow_eq_one_of_coprime (hb.pow_left n) hn hxb
 
 theorem exists_orderOf_eq_pow_succ {p : ℕ} (hp : p.Prime) {P : Subgroup G} (hP : IsPGroup p P)
     {x : G} (hx : x ∈ P) (hx1 : x ≠ 1) : ∃ j : ℕ, orderOf x = p ^ (j + 1) := by
-  obtain ⟨n, hn⟩ := exists_pow_prime_pow_eq_one hP hx
+  obtain ⟨n, hn⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hP hx
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hn)
   rcases j with _ | j
   · exact absurd (orderOf_eq_one_iff.mp (by simpa using hj)) hx1
@@ -46,11 +41,6 @@ theorem mul_conj_eq_inv {Z : Subgroup G} {c g : G} (hc : c ∈ Subgroup.centrali
   have hcz := Subgroup.mem_centralizer_iff.mp hc z⁻¹ (Z.inv_mem hz)
   calc c * g * z * (c * g)⁻¹ = c * (g * z * g⁻¹) * c⁻¹ := by group
     _ = z⁻¹ := by rw [hg z hz, ← hcz]; group
-
-theorem mul_eq_inv_mul_of_conj {s x : G} (hs2 : s * s = 1) (h : s * x * s = x⁻¹) :
-    s * x = x⁻¹ * s := by
-  calc s * x = s * x * s * s := by rw [mul_assoc (s * x), hs2, mul_one]
-    _ = x⁻¹ * s := by rw [h]
 
 theorem conj_eq_inv_of_centralizer {P : Subgroup G} (hab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a)
     {s : G} (hsP : s ∈ Subgroup.normalizer (P : Set G)) (hs2 : s * s = 1)
@@ -90,7 +80,7 @@ theorem exists_inverting_involution [Finite G] {K P Z : Subgroup G} [K.Normal]
     have h5 : u ^ 5 ∈ K := by
       have h := K.pow_index_mem u
       rwa [hKidx] at h
-    exact mem_of_pow_mem_of_coprime hcop h5 (by rw [hub]; exact K.one_mem)
+    exact mem_of_pow_mem_of_pow_mem hcop h5 (by rw [hub]; exact K.one_mem)
   have huN : u ∈ Subgroup.normalizer (P : Set G) := by
     rw [hu]
     exact Subgroup.pow_mem _ (Subgroup.mul_mem _ hiP hiP) _
@@ -234,7 +224,7 @@ theorem isolated_of_inverting_involution [Finite G] {K M P Z : Subgroup G}
           (Subgroup.mem_inf.mpr ⟨hPK hyP, Subgroup.mem_centralizer_singleton_iff.mpr hys.symm⟩)
         rw [hj] at h
         exact (dvd_pow_self 5 (Nat.succ_ne_zero j)).trans h
-      rw [← hgs, card_inf_centralizer_conj (hMK hgM)] at h5
+      rw [← hgs, ru_card_inf_centralizer_conj (hMK hgM)] at h5
       exact hInv u huK hu1 hu2 (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h3 h5)
   exact isolated_of_odd_index hNM hodd huN hu2 hCu hstar
 

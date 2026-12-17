@@ -232,7 +232,7 @@ theorem mul_setReflection_mul_inv (u : WeylGroup τ) {O : Set (Fin τ.rank → �
     obtain ⟨β₀, hβ₀, rfl⟩ := hO
     have hβ₀K := D.mem_kernelRoots_of_mem_simpleRootsJ hβ₀
     have h0 : iform β γ = 0 := D.orbit_orthogonal β₀ hβ₀K β hβ γ hγ hβγ
-    exact commute_rootReflection_of_iform_eq_zero
+    exact LieType.Chevalley.rootReflection_commute
       (IsRoot.smul (D.thetaOrbit_subset_kernelRoots hβ₀K hβ).1 u)
       (IsRoot.smul (D.thetaOrbit_subset_kernelRoots hβ₀K hγ).1 u) (by rw [iform_smul, h0])
   refine (setReflection_eq_list_prod ((D.finite_of_mem_orbits hO).image _) hcomm
@@ -436,10 +436,6 @@ theorem eq_one_of_forall_image_thetaOrbit {w : WeylGroup τ} (hw : w ∈ D.fixed
     exact ⟨β, self_mem_thetaOrbit _ _, rfl⟩
   exact not_mem_negRoots_of_mem_posRoots_unionRoots
     (D.thetaOrbit_subset_posRootsJ (D.mem_posRootsJ_of_mem_orbits hO hβ) h1) (hneg ⟨β, hβ, rfl⟩)
-
-theorem image_setReflection_self {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
-    (fun γ => setReflection O • γ) '' O = (fun γ => -γ) '' O :=
-  Set.image_congr fun _ hβ => D.setReflection_smul_of_mem hO hβ
 
 theorem bijOn_image_setReflection {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
     Set.BijOn (fun P => (fun γ => setReflection O • γ) '' P) (D.posOrbits \ {O})

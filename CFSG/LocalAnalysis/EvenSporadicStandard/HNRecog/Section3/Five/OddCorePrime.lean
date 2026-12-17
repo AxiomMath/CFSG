@@ -6,20 +6,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GraphLoca
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Counting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Inversion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma isConj_orderOf_eq {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have h' := MulEquiv.orderOf_eq (MulAut.conj c) x
-  simp only [MulAut.conj_apply] at h'
-  rw [hc] at h'
-  exact h'.symm
 
 private lemma card_of_isShapeCentralizerFiveB {X : Type*} [Group X]
     (h : IsShapeCentralizerFiveB X) : Nat.card X = 100 := by
@@ -33,19 +27,6 @@ private lemma card_of_isShapeSym_seven {X : Type*} [Group X] (h : IsShapeSym 7 X
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
   norm_num
-
-private lemma card_of_isShapeZ2TimesSym_five {X : Type*} [Group X]
-    (h : IsShapeZ2TimesSym 5 X) : Nat.card X = 240 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod,
-    Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_perm, Nat.card_fin]
-  norm_num
-
-private theorem Gxyz_eq_inf' {G : Type} [Group G] (a t x : G) :
-    Gxyz a t x = Gxy a x ⊓ Gx t := by
-  ext g
-  simp only [mem_Gxyz, mem_Gxy, Subgroup.mem_inf]
-  tauto
 
 theorem five_odd_core_prime (_hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z : G}
     (h : IsF5Type a z) (hCent : FiveCentFacts a z) (hS7 : S7Facts a z) (hGam : GammaFacts a z)
@@ -97,15 +78,15 @@ theorem five_odd_core_prime (_hI : TwoHSInterface) {G : Type} [Group G] [Finite 
       have h1 : orderOf (a * x) = 1 := by rw [hxa, ha2]; exact orderOf_one
       exact hp.ne_one (by rw [← haxord, h1])
     · exfalso
-      have h2 : orderOf (a * x) = 2 := by rw [← isConj_orderOf_eq hx2A.2, h.orderOf_a]
+      have h2 : orderOf (a * x) = 2 := by rw [← orderOf_eq_of_isConj_five hx2A.2, h.orderOf_a]
       exact hp2 (by rw [← haxord, h2])
     · exfalso
-      have h2 : orderOf (a * x) = 2 := by rw [← isConj_orderOf_eq hx2B.2, h.orderOf_z]
+      have h2 : orderOf (a * x) = 2 := by rw [← orderOf_eq_of_isConj_five hx2B.2, h.orderOf_z]
       exact hp2 (by rw [← haxord, h2])
     · exact hx3A
     · exfalso
       have h2 : orderOf ((a * x) ^ 2) = 2 := by
-        rw [← isConj_orderOf_eq hx4A.2, h.orderOf_z]
+        rw [← orderOf_eq_of_isConj_five hx4A.2, h.orderOf_z]
       have h4 : (a * x) ^ 4 = 1 := by
         have h' := pow_orderOf_eq_one ((a * x) ^ 2)
         rw [h2] at h'
@@ -121,7 +102,7 @@ theorem five_odd_core_prime (_hI : TwoHSInterface) {G : Type} [Group G] [Finite 
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hpd2pow))
     · exfalso
       have h2 : orderOf ((a * x) ^ 2) = 2 := by
-        rw [← isConj_orderOf_eq hx4B.2, h.orderOf_a]
+        rw [← orderOf_eq_of_isConj_five hx4B.2, h.orderOf_a]
       have h4 : (a * x) ^ 4 = 1 := by
         have h' := pow_orderOf_eq_one ((a * x) ^ 2)
         rw [h2] at h'
@@ -156,7 +137,7 @@ theorem five_odd_core_prime (_hI : TwoHSInterface) {G : Type} [Group G] [Finite 
     intro t ht
     have ht' : t ∈ orb2A a a ∩ orb2A a x := ht
     have h' := hS7.shape_i x hx3A t ht'
-    rw [← Gxyz_eq_inf' a t x]
+    rw [← s7_shape_Gxyz_inf a t x]
     exact card_of_isShapeZ2TimesSym_five h'
   have hcard5040 : Nat.card ↥(Gxy a x) = 5040 := card_of_isShapeSym_seven (hS7.shape x hx3A)
   obtain ⟨t₀, ht₀⟩ := hSorbit.nonempty

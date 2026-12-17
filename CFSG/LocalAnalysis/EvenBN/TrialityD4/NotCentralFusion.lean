@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.NotCentralPrelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -80,7 +84,7 @@ theorem normalizer_le_normalizer_yamadaR (h : Setup G L f t) (d : TrialityD4Data
     (hRQ : yamadaR d t ≤ Q) :
     normalizer (Q : Set G) ≤ normalizer (yamadaR d t : Set G) := by
   intro n hn
-  refine mem_normalizer_of_conj_mem_D4 fun r hr => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => ?_
   have h1 := h.conj_mem_yamadaR d hQ2 hQC hRQ (c := n⁻¹) (fun r' hr' => by
     rw [inv_inv]
     exact (mem_normalizer_iff.1 hn r').1 (hRQ hr')) r hr
@@ -96,7 +100,7 @@ theorem exists_mul_of_mem_center_yamadaR (h : Setup G L f t) {q : ℕ} (d : Tria
   refine ⟨s, ?_, c, hc, rfl⟩
   rw [← d.S_inf_centralizer_S]
   refine Subgroup.mem_inf.2 ⟨hs, mem_centralizer_iff.2 fun r hr => Subtype.ext ?_⟩
-  have hrR : (r : G) ∈ yamadaR d t := mem_sup_left ⟨r, hr, rfl⟩
+  have hrR : (r : G) ∈ yamadaR d t := Subgroup.mem_sup_left ⟨r, hr, rfl⟩
   have h1 := hzc r hrR
   have h2 : (r : G) * c = c * r := S_commute_kernel d t r ⟨r, hr, rfl⟩ c hc
   have h3 : (s : G) * r * c = r * s * c := by
@@ -110,10 +114,10 @@ theorem exists_mul_of_mem_center_yamadaR (h : Setup G L f t) {q : ℕ} (d : Tria
 theorem exists_conj_eq_mul_of_mem_normalizer (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     {n : G} (hn : n ∈ normalizer (yamadaR d t : Set G)) :
     ∃ v ∈ d.V, n * t * n⁻¹ = t * (v : G) := by
-  have htR : t ∈ yamadaR d t := mem_sup_right h.t_mem_kernel
+  have htR : t ∈ yamadaR d t := Subgroup.mem_sup_right h.t_mem_kernel
   have htc : ∀ r ∈ yamadaR d t, r * t = t * r := fun r hr =>
     mem_centralizer_singleton_iff.1 (h.yamadaR_le_centralizer d hr)
-  obtain ⟨hzR, hzc⟩ := conj_mem_center_of_mem_normalizer_D4 hn htR fun r hr => (htc r hr).symm
+  obtain ⟨hzR, hzc⟩ := conj_mem_center_of_mem_normalizer hn htR fun r hr => (htc r hr).symm
   obtain ⟨v, hv, c, hc, hzvc⟩ := h.exists_mul_of_mem_center_yamadaR d hzR hzc
   have hvc : (v : G) * c = c * v := mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc).1 v v.2
   have hv2 : (v : G) * v = 1 := by
@@ -141,7 +145,7 @@ theorem exists_conj_eq_mul_of_mem_normalizer (h : Setup G L f t) (d : TrialityD4
 theorem normalizer_S_le_normalizer_yamadaR (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q)
     {j : L} (hj : j ∈ normalizer (d.S : Set L)) :
     (j : G) ∈ normalizer (yamadaR d t : Set G) := by
-  refine mem_normalizer_of_conj_mem_D4 fun r hr => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => ?_
   have hr' : r ∈ ((yamadaR d t : Subgroup G) : Set G) := hr
   rw [h.coe_yamadaR d] at hr'
   obtain ⟨_, ⟨s, hs, rfl⟩, c, hc, rfl⟩ := hr'
@@ -155,7 +159,7 @@ theorem normalizer_S_le_normalizer_yamadaR (h : Setup G L f t) {q : ℕ} (d : Tr
       _ = j * s * (j : G)⁻¹ * c := by group
   change (j : G) * ((s : G) * c) * (j : G)⁻¹ ∈ _
   rw [e]
-  exact mul_mem (mem_sup_left ⟨_, (mem_normalizer_iff.1 hj s).1 hs, rfl⟩) (mem_sup_right hc')
+  exact mul_mem (Subgroup.mem_sup_left ⟨_, (mem_normalizer_iff.1 hj s).1 hs, rfl⟩) (Subgroup.mem_sup_right hc')
 
 theorem conj_set_normalizer_yamadaR (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     {n : G} (hn : n ∈ normalizer (yamadaR d t : Set G)) (hnt : n * t * n⁻¹ ≠ t) :
@@ -199,7 +203,7 @@ theorem exists_normalizer_yamadaR_conj_eq (h : Setup G L f t) (d : TrialityD4Dat
   have hC : (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
       centralizer ({y} : Set G) := by
     ext z
-    rw [mem_map_conj_iff_D4, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_map_conj_iff', mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor
     · intro hz
       calc z * y = g * ((g⁻¹ * z * g) * t) * g⁻¹ := by rw [hydef]; group
@@ -222,11 +226,11 @@ theorem exists_normalizer_yamadaR_conj_eq (h : Setup G L f t) (d : TrialityD4Dat
   have hcgQ : ∀ r ∈ yamadaR d t, (c * g)⁻¹ * r * (c * g) ∈ Q := by
     intro r hr
     have h1 := hc r hr
-    rw [mem_map_conj_iff_D4] at h1
+    rw [mem_map_conj_iff'] at h1
     rwa [show g⁻¹ * (c⁻¹ * r * c) * g = (c * g)⁻¹ * r * (c * g) by group] at h1
   have hcgR := h.conj_mem_yamadaR d hQ.isPGroup hQ.le hRQ hcgQ
   have hN : (c * g)⁻¹ ∈ normalizer (yamadaR d t : Set G) :=
-    mem_normalizer_of_conj_mem_D4 fun r hr => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => by
       rw [inv_inv]
       exact hcgR r hr
   refine ⟨c * g, by simpa using inv_mem hN, ?_⟩

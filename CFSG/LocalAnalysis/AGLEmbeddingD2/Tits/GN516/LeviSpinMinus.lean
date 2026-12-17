@@ -33,12 +33,12 @@ theorem nodeLevi_spinMinus_short
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   have h4 : 4 ≤ Nat.card (ShortField b c) := by
-    rw [SpinMinusClosed.card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ Nat.card F ^ 2 := Nat.pow_le_pow_left h2 2
   obtain ⟨φ, hx, hy⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
-  have hS := sl2_isSimpleGroup (k := ShortField b c) h4
+  have hS := Quasithin.H.Om4.sl2_isSimple (K := ShortField b c) h4
   have hx0 : (shortRels n hirr k).x 0 = 1 := RankOneRels.x_zero _
   have hinj : Function.Injective φ := by
     rw [← MonoidHom.ker_eq_bot_iff]

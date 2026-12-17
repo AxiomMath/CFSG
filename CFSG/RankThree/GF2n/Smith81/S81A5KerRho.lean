@@ -34,3 +34,56 @@ theorem rho_smul (c : K) {g g' : GL (Fin 6) K}
     CFSG.LieType.Chevalley.ExteriorCube.cubeEnd_smul_one, smul_mul_assoc, one_mul]
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {K : Type*} [Field K]
+
+public theorem m5a_rho_mul_apply (g h : GL (Fin 6) K) (ξ : Cube K) :
+    rho K (g * h) ξ = rho K g (rho K h ξ) := by
+  rw [rho_mul, mul_apply_eq_comp]
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem qn_rho_mul (g h : GL (Fin 6) K) (ξ : Cube K) :
+    rho K (g * h) ξ = rho K g (rho K h ξ) := by
+  rw [rho_mul, mul_apply_eq_comp]
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {K : Type*} [Field K]
+
+public theorem rho_inv_cancel_apply (c : GL (Fin 6) K) (η : Cube K) :
+    rho K c⁻¹ (rho K c η) = η := by
+  rw [← m5a_rho_mul_apply, inv_mul_cancel, rho_one_scr, one_apply_eq_self]
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem qn_rho_inv_apply (P : GL (Fin 6) K) (x : Cube K) :
+    rho K P (rho K P⁻¹ x) = x := by
+  rw [← qn_rho_mul, mul_inv_cancel, qn_rho_one, one_apply_eq_self]
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {K : Type*} [Field K]
+
+public theorem rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
+    rho K (c * x * c⁻¹) (rho K c η) = rho K c (rho K x η) := by
+  rw [m5a_rho_mul_apply, rho_inv_cancel_apply, m5a_rho_mul_apply]
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube

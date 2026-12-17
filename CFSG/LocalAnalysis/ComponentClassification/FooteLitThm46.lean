@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -40,25 +45,25 @@ theorem mem_coreActionKernel_of_centralizes (h : FooteSec4 G L) (hd : Thm46Data 
     · rw [hD, sup_comm]; exact hd.toThm46Pair.symm.le_normalizer
   have htA : t ∈ normalizer (A : Set G) := by
     have h1 : t⁻¹ ∈ normalizer (A : Set G) := by
-      refine mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨a, ha, rfl⟩
       show t⁻¹ * a * t⁻¹⁻¹ ∈ A
       have h2 := ht a⁻¹ (inv_mem ha)
       rw [inv_inv] at h2
       rw [inv_inv, show t⁻¹ * a * t = t⁻¹ * a * t * a⁻¹ * a by group]
-      exact mul_mem (mem_sup_right h2) ha
+      exact mul_mem (Subgroup.mem_sup_right h2) ha
     simpa using inv_mem h1
   have htM : t ∈ normalizer (M : Set G) := by
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     have hres : M.map (MulAut.conj t).toMonoidHom ≤
         oddResidualIn (M.map (MulAut.conj t).toMonoidHom) := by
       rw [← map_oddResidualIn_hom]
       exact map_mono (hMF.le_oddResidualIn h)
     refine le_of_le_sup_odd hres (hd.oddCoreIn_le_normalizer hM) (odd_card_oddCoreIn D) ?_
-    rw [sup_comm, ← hA, ← map_conj_eq_of_mem_normalizer htA]
+    rw [sup_comm, ← hA, ← map_conj_eq_self htA]
     exact map_mono le_sup_left
   refine ⟨htM, fun j hj => ?_⟩
-  have h1 := ht j⁻¹ (mem_sup_left (inv_mem hj))
+  have h1 := ht j⁻¹ (Subgroup.mem_sup_left (inv_mem hj))
   rw [inv_inv] at h1
   have hjD : j⁻¹ ∈ normalizer ((oddCoreIn D : Subgroup G) : Set G) :=
     mem_normalizer_oddCoreIn (Subgroup.le_normalizer (inv_mem (hMD hj)))
@@ -108,10 +113,10 @@ theorem mem_normalizer_of_sup (h : FooteSec4 G L)
     rwa [show y = x from Subtype.ext hyx] at hy
   have hMX : (M.subgroupOf D).map π ≤ (X₀.subgroupOf D).map π := by
     rintro _ ⟨⟨m, hmD⟩, hm, rfl⟩
-    obtain ⟨x, hx, o, ho, hmo⟩ := hcov m (mem_sup_left hm)
+    obtain ⟨x, hx, o, ho, hmo⟩ := hcov m (Subgroup.mem_sup_left hm)
     have hxA : x ∈ A := by
       rw [show x = m * o⁻¹ by rw [hmo]; group]
-      exact mul_mem (mem_sup_left hm) (mem_sup_right (inv_mem ho))
+      exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right (inv_mem ho))
     refine ⟨⟨x, hAD hxA⟩, mem_inf.mpr ⟨hx, hxA⟩, ?_⟩
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     obtain ⟨o', ho', hoe⟩ := mem_map.mp ho
@@ -142,12 +147,12 @@ theorem mem_normalizer_of_sup (h : FooteSec4 G L)
     have ho : (y : G)⁻¹ * m ∈ oddCoreIn M := hle (mem_inf.mpr ⟨mul_mem (inv_mem hyM) hm,
       ⟨_, hym, by simp⟩⟩)
     rw [show m = (y : G) * ((y : G)⁻¹ * m) by group]
-    exact mul_mem (mem_sup_left hyX₁) (mem_sup_right ho)
+    exact mul_mem (Subgroup.mem_sup_left hyX₁) (Subgroup.mem_sup_right ho)
   have hX₁p : ⁅X₁, X₁⁆ = X₁ := commutator_eq_of_cover hX₁M hX₁res hcovM (hMF.commutator_eq h)
   have hX₁g : X₁.map (MulAut.conj g).toMonoidHom ≤ normalizer (D : Set G) := by
     have hX₁X : X₁ ≤ X := (oddResidualIn_le X₀).trans inf_le_left
     have h1 := map_mono (f := (MulAut.conj g).toMonoidHom) (hX₁X.trans hXg)
-    rwa [map_conj_map_conj_inv] at h1
+    rwa [map_conj_cancel] at h1
   exact hd.mem_normalizer_of_cover h hK hcalc hM hX₁M hX₁p hcovM hX₁g
 
 theorem mem_normalizer_of_centralizes (h : FooteSec4 G L)
@@ -219,7 +224,7 @@ theorem normalizer_ne_top (h : FooteSec4 G L) (hd : Thm46Data L M₁ M₂) :
   · exact hne₁ h2
   obtain ⟨W, hW, hWM⟩ := hd.hM₁.exists_isKleinFour h
   obtain ⟨w, hw, hw1, -⟩ := exists_ne_of_isKleinFour hW 1
-  have hw2 : orderOf w = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hW hw) hw1
+  have hw2 : orderOf w = 2 := orderOf_eq_prime (kleinFour_sq hW hw) hw1
   have hna : ∃ a b : G, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hd.hM₁.exists_mul_ne h
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
@@ -310,7 +315,7 @@ theorem foote_theorem_4_6 (h : FooteSec4 G L) (hA5 : GSThmB.AschbacherTheorem5In
     obtain ⟨a, ha, rfl⟩ := hx
     obtain ⟨b, hb, rfl⟩ := hy
     have h1 : (a * b * a⁻¹ * b⁻¹ : D) ∈ Open.aschbacherThm5OddCore D := by
-      rw [aschbacherThm5OddCore_eq, mem_pPrimeCore_iff_mem_oddCoreIn]
+      rw [GH74.GLS.PU3.Thm5.oddCore_eq, mem_pPrimeCore_iff_mem_oddCoreIn]
       have h2 := hcommM i j hij (commutator_mem_commutator ha hb)
       rw [commutatorElement_def] at h2
       exact h2
@@ -339,7 +344,7 @@ theorem foote_theorem_4_6 (h : FooteSec4 G L) (hA5 : GSThmB.AschbacherTheorem5In
         Open.aschbacherThm5Preimage D (Abar j) := by
     intro x hx i
     have hOx : (oddCoreIn D).map (MulAut.conj x).toMonoidHom = oddCoreIn D :=
-      map_conj_eq_of_mem_normalizer (mem_normalizer_oddCoreIn hx)
+      map_conj_eq_self (mem_normalizer_oddCoreIn hx)
     rw [hpre, Subgroup.map_sup, hOx]
     rcases hp.map_conj_mem h hx (hMi' i) with e | e
     · exact ⟨0, by rw [hpre, e]; rfl⟩
@@ -372,7 +377,7 @@ theorem foote_theorem_4_6 (h : FooteSec4 G L) (hA5 : GSThmB.AschbacherTheorem5In
   obtain ⟨W, hW, hWM⟩ := hM₁.exists_isKleinFour h
   have h3 : 2 ≤ Open.pRank 2 (Mi 0 ⊔ oddCoreIn D) :=
     SectionRank.le_pRank one_lt_two ((hWM.trans (le_of_eq rfl)).trans le_sup_left)
-      ⟨@IsKleinFour.isMulCommutative W _ hW, fun x hx => sq_eq_one_of_isKleinFour hW hx⟩
+      ⟨@IsKleinFour.isMulCommutative W _ hW, fun x hx => kleinFour_sq hW hx⟩
       (by rw [hW.card_four]; norm_num)
   omega
 

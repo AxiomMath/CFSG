@@ -49,7 +49,7 @@ private theorem ftab_aut_rank_l24 {J : Type} [Group J] [Finite J] (hperf : commu
   have hdvd : Nat.card (E.map (ggInducedAut e)) ∣ 120 := by
     rw [← hAutcard]
     exact Subgroup.card_subgroup_dvd_card (E.map (ggInducedAut e))
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hE')
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE')
   have hk1 : k ≤ 1 := by
     by_contra hk1
     have h9 : 3 ^ 2 ∣ 3 ^ k := Nat.pow_dvd_pow 3 (by omega)

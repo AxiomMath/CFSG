@@ -2,40 +2,17 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Alt
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Ronan148V
 
-theorem inner_a5_mem_zpowers {Q : Type} [Group Q] {e x : Q} (he3 : e ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers e) : x = 1 ∨ x = e ∨ x = e⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h3 : e ^ (3 : ℤ) = 1 := by simpa using he3
-  have hk : e ^ k = e ^ (k % 3) := by
-    have hk3 : k = k % 3 + 3 * (k / 3) := by omega
-    conv_lhs => rw [hk3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rw [hk]
-  rcases hr with h | h | h
-  · left
-    rw [h]
-    simp
-  · right
-    left
-    rw [h]
-    simp
-  · right
-    right
-    rw [h]
-    have h21 : e ^ (2 : ℤ) * e = 1 := by
-      rw [← zpow_add_one, show (2 : ℤ) + 1 = 3 by norm_num, h3]
-    exact eq_inv_of_mul_eq_one_left h21
-
 theorem inner_a5_center_eq_bot {H : Type} [Group H] (φ : H ≃* alternatingGroup (Fin 5)) :
     Subgroup.center H = ⊥ := by
   have hmap := Subgroup.map_center_eq φ
-  rw [CFSG.RankThree.PartTwo.Sec14.Ronan148J.center_alternatingGroup_five_eq_bot] at hmap
+  rw [center_alt_five] at hmap
   exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp hmap
 
 def inner_a5_cyc012 : alternatingGroup (Fin 5) :=
@@ -153,7 +130,7 @@ theorem mem_of_inner_a5 {Q : Type} [Group Q] [Finite Q] {Aq Jq Zq : Subgroup Q} 
     have hsmall : ∀ w : ↥Zq, w ≠ 1 → w ^ 3 = 1 → (w : Q) = e ∨ (w : Q) = e⁻¹ := by
       intro w hw1 hw3
       have hw3' : (w : Q) ^ 3 = 1 := by simpa using congrArg Subtype.val hw3
-      rcases inner_a5_mem_zpowers he3 (hZ3 w hw3') with h | h | h
+      rcases eq_one_or_self_or_inv he3 (hZ3 w hw3') with h | h | h
       · exact absurd (Subtype.ext h) hw1
       · exact Or.inl h
       · exact Or.inr h
@@ -181,7 +158,7 @@ theorem mem_of_inner_a5 {Q : Type} [Group Q] [Finite Q] {Aq Jq Zq : Subgroup Q} 
     · exact inner_a5_cyc031_ne_cyc012 h
     · exact inner_a5_cyc031_ne_cyc012_inv h
   have hZe : (z₀ : Q) ∈ Zq := z₀.2
-  rcases inner_a5_mem_zpowers he3 hz₀e with h | h | h
+  rcases eq_one_or_self_or_inv he3 hz₀e with h | h | h
   · exact absurd h hz₀1
   · rw [← h]
     exact hZe

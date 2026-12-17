@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMonDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -86,8 +87,6 @@ theorem omegaPow_ne_zero (k : ZMod 3) : omegaPow k (1, 0) ≠ 0 :=
 theorem nrm_eq_one : ∀ p : ZMod 2 × ZMod 2, p ≠ 0 → nrm p = 1 := by decide
 
 theorem nrm_zero : nrm (0 : ZMod 2 × ZMod 2) = 0 := by decide
-
-theorem zmod2_cases : ∀ ε : ZMod 2, ε = 0 ∨ ε = 1 := by decide
 
 theorem omegaPow_unit_hi : ∀ k : ZMod 3, omegaPow k (0, 1) = thPair (omegaPow k (1, 0)) := by
   decide

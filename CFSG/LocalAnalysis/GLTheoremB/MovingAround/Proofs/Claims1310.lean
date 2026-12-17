@@ -267,7 +267,7 @@ theorem bN0 (c : Cfg' G m B M L0 L L0b d b u0) : b ∈ Subgroup.normalizer (L0b 
     exact h2
 
 theorem u0N0 (c : Cfg' G m B M L0 L L0b d b u0) : u0 ∈ Subgroup.normalizer (L0b : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq, c.hL0b, ← Prop1310a5b.glaPLayer_gLBConj',
+  rw [mem_normalizer_iff_gLBConj_eq, c.hL0b, ← HardMathSupport.Solomon.UniquenessMaximal.layer_gLBConj,
     gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer c.hu0Y)]
 
 theorem bN (c : Cfg' G m B M L0 L L0b d b u0) : b ∈ Subgroup.normalizer (L : Set G) := by
@@ -359,7 +359,7 @@ theorem yorder (c : Cfg' G m B M L0 L L0b d b u0) : orderOf c.yOf = 3 := by
   have hmem : (⟨u0, c.hu0L⟩ : ↥L) ∈ GLAPPrimeCore 3 ↥L := (QuotientGroup.eq_one_iff _).1 hy1
   have hO : u0 ∈ GLAPPrimeCoreOf 3 L := ⟨⟨u0, c.hu0L⟩, hmem, rfl⟩
   exact Prop115.orderOf_ne_of_coprime_card Nat.prime_three hO
-    (Lemma1313.coprime_card_glaPPrimeCoreOf 3 L) c.hu0ord
+    (GLTheoremA.S9.basic_coprime_glaPPrimeCoreOf 3 L) c.hu0ord
 
 theorem hL'comp (c : Cfg' G m B M L0 L L0b d b u0) :
     GLAPComponent 3 (Prop1310a5.fixedSub c.xOf) (barX 3 L L0b) := by
@@ -389,7 +389,7 @@ theorem exists_u_of_mem_A (c : Cfg' G m B M L0 L L0b d b u0) :
   refine Prop1310a5b.closure_pair_induction (P := fun a => ∃ (u : G) (hu : u ∈ Subgroup.closure {u0, b}),
     barAut 3 L ⟨u, c.hUN hu⟩ = a) (a := c.xOf) (b := MulAut.conj c.yOf) ?_ ?_ ?_ ?_ ?_ ha
   · exact ⟨b, hbU, rfl⟩
-  · exact ⟨u0, hu0U, Prop1310a5b.barAut_inner c.hu0L (c.hUN hu0U)⟩
+  · exact ⟨u0, hu0U, HardMathSupport.Solomon.LocalBalance.Lemma53Ns.barAut_conj c.hu0L (c.hUN hu0U)⟩
   · exact ⟨1, one_mem _, map_one _⟩
   · rintro a a' ⟨u, hu, rfl⟩ ⟨u', hu', rfl⟩
     exact ⟨u * u', mul_mem hu hu', map_mul (barAut 3 L)
@@ -405,7 +405,7 @@ theorem barAut_mem_A (c : Cfg' G m B M L0 L L0b d b u0) :
     refine Prop1310a5b.closure_pair_induction (P := fun u => ∃ hN : u ∈ Subgroup.normalizer (L : Set G),
       barAut 3 L ⟨u, hN⟩ ∈ Agrp c.xOf c.yOf) (a := u0) (b := b) ?_ ?_ ?_ ?_ ?_ hu
     · refine ⟨c.u0N, ?_⟩
-      rw [Prop1310a5b.barAut_inner c.hu0L c.u0N]
+      rw [HardMathSupport.Solomon.LocalBalance.Lemma53Ns.barAut_conj c.hu0L c.u0N]
       exact c.hconjyA
     · exact ⟨c.bN, c.hxA⟩
     · exact ⟨one_mem _, by

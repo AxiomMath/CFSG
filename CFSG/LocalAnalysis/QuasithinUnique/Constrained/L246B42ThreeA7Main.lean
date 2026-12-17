@@ -77,7 +77,7 @@ theorem threeA7_core (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * w 
     Nat.card E * Nat.card (fixV E) < Nat.card W := by
   obtain ⟨e⟩ := he
   have hperf : Group.IsPerfect ↥L := hq.1
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have hZodd : Odd (Nat.card (Subgroup.center ↥L)) := by
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
@@ -138,20 +138,20 @@ theorem threeA7_core (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * w 
     have hinv : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers ((z : ↥L) : MulAut W)),
         g u ∈ fixV (Subgroup.zpowers ((z : ↥L) : MulAut W)) := by
       intro g hg u hu
-      rw [mem_fixV_zpowers] at hu ⊢
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
       have := congrArg (fun m : MulAut W => m u) (hzcomm ⟨g, hg⟩)
       simp only [MulAut.mul_apply] at this
       rw [← this, hu]
     rcases hirr.2 _ hinv with h | h
     · intro w hw
-      have hmem : w ∈ fixV (Subgroup.zpowers ((z : ↥L) : MulAut W)) := mem_fixV_zpowers.2 hw
+      have hmem : w ∈ fixV (Subgroup.zpowers ((z : ↥L) : MulAut W)) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hw
       rw [h, Subgroup.mem_bot] at hmem
       exact hmem
     · exfalso
       apply hz1
       ext w
       have hmem : w ∈ fixV (Subgroup.zpowers ((z : ↥L) : MulAut W)) := by rw [h]; trivial
-      exact mem_fixV_zpowers.1 hmem
+      exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hmem
   have hx5' : (x : MulAut W) ^ 5 = 1 := by simpa using congrArg Subtype.val hx5
   have hx1' : (x : MulAut W) ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hyx' : (y : MulAut W) * (x : MulAut W) * (y : MulAut W)⁻¹ = (x : MulAut W) ^ 2 := by

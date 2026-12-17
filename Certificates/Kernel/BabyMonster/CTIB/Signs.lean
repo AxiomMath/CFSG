@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.BabyMonster.Pair.Max2B
 public import Certificates.Kernel.BabyMonster.CTIB.Fourteen
 public import CFSG.Certificates.Kernel.BabyMonster.MaskSound
-public import CFSG.Certificates.Kernel.BabyMonster.CTIBRows.All
 public import CFSG.Certificates.Kernel.BabyMonster.CTIBRows.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.CTIBRows.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.CTIBRows.Check10
@@ -237,20 +236,31 @@ theorem start_bits1 :
     ∀ t < 22, (3015616 : ℕ).testBit t = false → (1178687 : ℕ).testBit t = true := by
   decide +kernel
 
-theorem start_row {m₀ m₁ : ℕ} (hd : Nat.land m₀ m₁ = 0) (h₀ : m₀ < 2 ^ 64) (h₁ : m₁ < 2 ^ 64)
+theorem start_row {st m₀ m₁ : ℕ} (hs : st = Nat.lor m₀ (Nat.mul (spreadRow Max2.vx) m₁)) (hd : Nat.land m₀ m₁ = 0) (h₀ : m₀ < 2 ^ 64) (h₁ : m₁ < 2 ^ 64)
     (hb : ∀ t < 22, m₁.testBit t = false → m₀.testBit t = true) {t : ℕ} (ht : t < 22) :
-    vrow (rowOf (Nat.lor m₀ (Nat.mul (spreadRow Max2.vx) m₁)) t) =
+    vrow (rowOf st t) =
       if m₁.testBit t then e0 ᵥ* XK else e0 := by
+  subst hs
   rw [start_rows hd h₀ h₁ vecN_vx.1 (by omega), vecN_vx.2]
   by_cases h : m₁.testBit t
   · rw [ite_eq_left h, ite_eq_left h]
   · rw [ite_eq_right h, ite_eq_right h, ite_eq_left (hb t ht (Bool.eq_false_of_ne_true h))]
 
+theorem start_row0 {t : ℕ} (ht : t < 22) :
+    vrow (rowOf start0 t) = if (3711077 : ℕ).testBit t then e0 ᵥ* XK else e0 := by
+  exact start_row (by delta start0; with_reducible rfl) (m₀ := 483226) (m₁ := 3711077) (by decide +kernel) (by norm_num) (by norm_num)
+    start_bits0 ht
+
+theorem start_row1 {t : ℕ} (ht : t < 22) :
+    vrow (rowOf start1 t) = if (3015616 : ℕ).testBit t then e0 ᵥ* XK else e0 := by
+  exact start_row (by delta start1; with_reducible rfl) (m₀ := 1178687) (m₁ := 3015616) (by decide +kernel) (by norm_num) (by norm_num)
+    start_bits1 ht
+
 theorem signs_g0 : ∀ t < 22, e0 ᵥ* (G1K * EK t * G1K) =
     e0 ᵥ* qK (signedImg CFSG.Monster.B.Bin.quotRows1 3711077 t) := by
   intro t ht
   have h := rows_SG (sg := 3711077) sg0_all maskOf_lt1 maskOf_bit1
-    (fun t ht => start_row (by decide) (by norm_num) (by norm_num) start_bits0 ht) 21
+    (fun t ht => start_row0 ht) 21
     (by norm_num) t ht
   have e : SG0l.getD 21 0 = Max2.PP0 := Nat.eq_of_beq_eq_true CTIBRows.sg0
   rw [e, rows_PP Max2.wf_G1 ps0_all pp0_check ht] at h
@@ -261,7 +271,7 @@ theorem signs_g1 : ∀ t < 22, e0 ᵥ* (Gi2K * EK t * G2K) =
     e0 ᵥ* qK (signedImg CFSG.Monster.B.Bin.quotRows2 3015616 t) := by
   intro t ht
   have h := rows_SG (sg := 3015616) sg1_all maskOf_lt2 maskOf_bit2
-    (fun t ht => start_row (by decide) (by norm_num) (by norm_num) start_bits1 ht) 21
+    (fun t ht => start_row1 ht) 21
     (by norm_num) t ht
   have e : SG1l.getD 21 0 = Max2.PP1 := Nat.eq_of_beq_eq_true CTIBRows.sg1
   rw [e, rows_PP Max2.wf_G2 ps1_all pp1_check ht] at h

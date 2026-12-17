@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8Cox2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8Cox1
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8R14
+import CFSG.Mathlib.GroupTheory.FreeAbelianGroup
 
 public section
 
@@ -17,45 +18,6 @@ theorem A6_order_check : ∀ g : alternatingGroup (Fin 6), g ^ 4 = 1 ∨ g ^ 3 =
 theorem xd_sq : (xA * dA) * (xA * dA) = 1 :=
   eq_of_repL_eq (repL_mul (repL_mul repL_x repL_dA) (repL_mul repL_x repL_dA)) (repL_one 45)
     (by decide +kernel)
-
-theorem isConj_of_odd_pow {H : Type*} [Group H] {s t : H} (hs : s * s = 1) (ht : t * t = 1)
-    {k : ℕ} (hk : Odd k) (hw : (s * t) ^ k = 1) : IsConj s t := by
-  obtain ⟨m, rfl⟩ := hk
-  set w := s * t with hwdef
-  have hsws : s * w * s⁻¹ = w⁻¹ := by
-    have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-    rw [hsinv, hwdef]
-    have : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    calc s * (s * t) * s = (s * s) * t * s := by group
-      _ = t * s := by rw [hs, one_mul]
-      _ = (s * t)⁻¹ := by rw [mul_inv_rev, ‹t⁻¹ = t›, hsinv]
-  have hpow : ∀ j : ℕ, s * w ^ j * s⁻¹ = (w ^ j)⁻¹ := by
-    intro j
-    calc s * w ^ j * s⁻¹ = (s * w * s⁻¹) ^ j := by rw [conj_pow]
-      _ = (w⁻¹) ^ j := by rw [hsws]
-      _ = (w ^ j)⁻¹ := by rw [inv_pow]
-  refine isConj_iff.2 ⟨w ^ m, ?_⟩
-  have h1 : w ^ m * s * (w ^ m)⁻¹ = w ^ m * (s * (w ^ m)⁻¹ * s⁻¹) * s := by group
-  have h2 : s * (w ^ m)⁻¹ * s⁻¹ = w ^ m := by
-    have := hpow m
-    have h3 : s * (w ^ m)⁻¹ * s⁻¹ = (s * w ^ m * s⁻¹)⁻¹ := by group
-    rw [h3, this, inv_inv]
-  rw [h1, h2]
-  have h4 : w ^ m * w ^ m = w⁻¹ := by
-    have : w ^ (2 * m + 1) = 1 := hw
-    rw [← pow_add]
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ]
-    convert this using 2
-    ring
-  calc w ^ m * w ^ m * s = w⁻¹ * s := by rw [h4]
-    _ = t := by
-      rw [hwdef, mul_inv_rev]
-      have : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-      have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-      rw [this, hsinv]
-      calc t * s * s = t * (s * s) := by group
-        _ = t := by rw [hs, mul_one]
 
 variable {G : Type} [Group G] [Finite G] {M₁ M₂ : Subgroup G} {z : G}
 

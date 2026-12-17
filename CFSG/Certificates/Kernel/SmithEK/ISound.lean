@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.SmithEKI
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Ring.Nat_2
 
 public section
 
@@ -22,10 +26,6 @@ theorem reduceBy_xor : ∀ (E : List (Nat × Nat)) (a b : Nat),
     rw [Nat.testBit_xor]
     cases ha : a.testBit be.1 <;> cases hb : b.testBit be.1 <;> simp <;> ac_nf;
       simp only [Nat.xor_self, Nat.xor_zero]
-
-theorem eq_of_xor_eq_zero {v y : Nat} (h : v ^^^ y = 0) : v = y := by
-  have := congrArg (· ^^^ y) h
-  simpa [Nat.xor_assoc, Nat.xor_self] using this
 
 theorem reduceBy_zero : ∀ (E : List (Nat × Nat)), reduceBy E 0 = 0
   | [] => rfl
@@ -69,12 +69,6 @@ theorem xor_bit_double (b x : Nat) (hb : b < 2) : b ^^^ 2 * x = b + 2 * x := by
   · rw [← Nat.testBit_div_two, ← Nat.testBit_div_two (b + 2 * x), ← Nat.testBit_div_two (2 * x)]
     rw [show b / 2 = 0 by omega, show (b + 2 * x) / 2 = x by omega,
       show 2 * x / 2 = x by omega, Nat.zero_testBit, Bool.false_xor]
-
-theorem two_mul_xor (a b : Nat) : 2 * (a ^^^ b) = 2 * a ^^^ 2 * b := by
-  have h := Nat.shiftLeft_xor_distrib (a := a) (b := b) (i := 1)
-  simp only [Nat.shiftLeft_eq, pow_one] at h
-  rw [Nat.mul_comm 2, Nat.mul_comm 2 a, Nat.mul_comm 2 b]
-  exact h
 
 theorem applyL_pow : ∀ (n v : Nat), v < 2 ^ n → applyL ((List.range n).map (2 ^ ·)) v = v
   | 0, v, hv => by simp at hv; subst hv; rfl
@@ -231,7 +225,7 @@ theorem chkI_of {T : List (List (List (List Nat)))} {P W : List Nat} {Bs : List 
   rw [spanArr_get hk', spanArr_get hl', hT k hk', hT l hl']
   obtain ⟨hbk, -⟩ := spanData_of (hTl (P.getD k 0))
   obtain ⟨-, hsl⟩ := spanData_of (hTl (P.getD l 0))
-  rw [hbk, hsl, ek, hP, getElem!_toArray, getElem!_toArray]
+  rw [hbk, hsl, ek, hP, arr_get, arr_get]
   generalize hEl : (gensL (tvW T (P.getD l 0))).foldl insertVec [] = El at hsl el
   have hBl : Bs.getD l [] = El.map (·.2) := by rw [← el, basL, hEl]
   have hp := hpair k hk' l hl' hkl
@@ -253,7 +247,7 @@ theorem chkI_of {T : List (List (List (List Nat)))} {P W : List Nat} {Bs : List 
   right
   obtain ⟨c, hc, hce⟩ := reduceBy_span El v
   rw [h0, eq_comm] at hce
-  replace hce := eq_of_xor_eq_zero hce
+  replace hce := Nat.eq_of_xor_eq_zero hce
   have mk : (spanM (Bs.getD k [])).testBit v = true := by
     rw [spanM_testBit, List.contains_iff_mem, ← hv]
     exact applyL_mem_spanL _ _ hd'
@@ -307,7 +301,7 @@ theorem isWt_of {W M : List Nat} (hlen : W.length = 891) (hok : wListOK W = true
     have e := hpin i hi
     unfold pinRow at e
     simp only [Bool.and_eq_true, beq_iff_eq] at e
-    have hw : wB i = decW (wData.toList.getD i 0) := by rw [wB_eq, CFSG.SmithL6.Kernel.get0]
+    have hw : wB i = decW (wData.toList.getD i 0) := by rw [wB_eq, get!_nat]
     rw [wtArr_get hi]
     unfold wt
     rw [hw, e.1.1]

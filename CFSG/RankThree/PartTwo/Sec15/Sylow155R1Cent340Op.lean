@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec11.TwoStarProofLFTools
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentSL2
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.PartTwo.Sec11.Item116EiiCoprime
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

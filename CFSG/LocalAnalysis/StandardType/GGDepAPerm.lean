@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepAFrame
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCoxeter
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -103,13 +105,6 @@ theorem ggDepA_pair_zero_symm {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type
     exact finrank_span_singleton ha_ne
   exact hnt G hmem ⟨hfin, hfix⟩
 
-private theorem l05nDP1_ggIntCartan_A (n : ℕ) :
-    GGIntCartan (CoxeterMatrix.A n) (CartanMatrix.A n) := by
-  refine ⟨fun i => by simp [CartanMatrix.A], fun i j hij => ?_⟩
-  have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
-  simp only [CoxeterMatrix.A, CartanMatrix.A, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
 private theorem l05nDP1_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 5 ≤ m + 1)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {h : Fin m → V}
     {α : Fin m → Module.Dual (ZMod p) V} {x : V}
@@ -131,7 +126,7 @@ private theorem l05nDP1_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
   have hCartan : GGIntCartan M (CartanMatrix.A m) := by
     dsimp only [M]
     rw [coxeterMatrix_isFiniteType_A_eq m]
-    exact l05nDP1_ggIntCartan_A m
+    exact ggIntCartan_A m
   have hLift : M.IsLiftable (fun i : Fin m => Module.reflection (hα i)) :=
     isLiftable_reflection_of_intCartan hCartan h α hα hP
   let lift : M.Group →* (V ≃ₗ[ZMod p] V) :=
@@ -318,25 +313,7 @@ theorem ggDepA_perm_embed {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 5 ≤ 
   obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
   exact l05nDP1_perm_embed_aux hp hN F.pair F.x_ker r hr
 
-private lemma l05nDP2_refl_invol {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (r : V ≃ₗ[ZMod p] V) {h : V} {α : Module.Dual (ZMod p) V}
-    (hr : ∀ v, r v = v - α v • h) (hα : α h = 2) : r * r = 1 := by
-  ext v
-  rw [mul_apply_eq_comp, hr (r v), hr v]
-  have hαv : α (v - α v • h) = -α v := by
-    rw [map_sub, map_smul, hα, smul_eq_mul]
-    ring
-  rw [hαv, neg_smul]
-  abel
-
-private lemma l05nDP2_permCongr_swap {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (a b : α) :
-    e.permCongr (Equiv.swap a b) = Equiv.swap (e a) (e b) := by
-  ext x
-  rw [Equiv.permCongr_apply, ← Equiv.symm_trans_swap_trans a b e]
-  rfl
-
-private lemma l05nDP2_adjacent_closure_top (N : ℕ) (h1 : 1 ≤ N) :
+public lemma l05nDP2_adjacent_closure_top (N : ℕ) (h1 : 1 ≤ N) :
     Subgroup.closure (Set.range fun i : Fin (N - 1) =>
       Equiv.swap (ggDepALeft N i) (ggDepARight N i)) = ⊤ := by
   have hfin : (N - 1) + 1 = N := Nat.sub_add_cancel h1
@@ -355,7 +332,7 @@ private lemma l05nDP2_adjacent_closure_top (N : ℕ) (h1 : 1 ≤ N) :
       e.permCongrHom (Equiv.swap i.castSucc i.succ) =
         Equiv.swap (ggDepALeft N i) (ggDepARight N i) := by
     intro i
-    rw [Equiv.permCongrHom_coe, l05nDP2_permCongr_swap e i.castSucc i.succ, hvalL i, hvalR i]
+    rw [Equiv.permCongrHom_coe, permCongr_swap' e i.castSucc i.succ, hvalL i, hvalR i]
   have hset : Set.range (fun i : Fin (N - 1) =>
         Equiv.swap (ggDepALeft N i) (ggDepARight N i)) =
       e.permCongrHom '' Set.range (fun i : Fin (N - 1) =>
@@ -385,7 +362,7 @@ private lemma l05nDP2_adjacent_closure_top (N : ℕ) (h1 : 1 ≤ N) :
         rw [Subgroup.map_top, MonoidHom.range_eq_top]
         exact e.permCongrHom.surjective
 
-private lemma l05nDP2_rho_mem_closure {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+public lemma l05nDP2_rho_mem_closure {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] (r : Fin (N - 1) → (V ≃ₗ[ZMod p] V))
     (ρ : Equiv.Perm (Fin N) →* (V ≃ₗ[ZMod p] V))
     (hρ : ∀ i, ρ (Equiv.swap (ggDepALeft N i) (ggDepARight N i)) = r i)
@@ -404,48 +381,6 @@ private lemma l05nDP2_rho_mem_closure {p N : ℕ} [Fact p.Prime] {V : Type} [Add
     (by rw [map_one]; exact Subgroup.one_mem _)
     (fun x y hx hy ihx ihy => by rw [map_mul]; exact Subgroup.mul_mem _ ihx ihy)
     (fun x hx ih => by rw [map_inv]; exact Subgroup.inv_mem _ ih) hσ
-
-private lemma l05nDP2_closure_preserves {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
-    (r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)) (hr : ∀ i v, r i v = v - α i v • h i)
-    (hii : ∀ i, α i (h i) = 2) :
-    ∀ g ∈ Subgroup.closure (Set.range r),
-      (∀ v ∈ Submodule.span (ZMod p) (Set.range h), g v ∈ Submodule.span (ZMod p) (Set.range h)) ∧
-      (∀ v ∈ Submodule.span (ZMod p) (Set.range h),
-        g⁻¹ v ∈ Submodule.span (ZMod p) (Set.range h)) := by
-  intro g hg
-  refine Subgroup.closure_induction (p := fun x _ =>
-    (∀ v ∈ Submodule.span (ZMod p) (Set.range h), x v ∈ Submodule.span (ZMod p) (Set.range h)) ∧
-    (∀ v ∈ Submodule.span (ZMod p) (Set.range h),
-      x⁻¹ v ∈ Submodule.span (ZMod p) (Set.range h))) ?_ ?_ ?_ ?_ hg
-  · intro x hx
-    obtain ⟨i, rfl⟩ := hx
-    have hinv : (r i)⁻¹ = r i := by
-      rw [inv_eq_iff_mul_eq_one]
-      exact l05nDP2_refl_invol (r i) (hr i) (hii i)
-    refine ⟨?_, ?_⟩
-    · intro v hv
-      rw [hr i v]
-      exact Submodule.sub_mem _ hv (Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-    · intro v hv
-      rw [hinv, hr i v]
-      exact Submodule.sub_mem _ hv (Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-  · refine ⟨?_, ?_⟩
-    · intro v hv; simpa using hv
-    · intro v hv; simpa using hv
-  · intro x y hx hy ihx ihy
-    refine ⟨?_, ?_⟩
-    · intro v hv
-      exact ihx.1 (y v) (ihy.1 v hv)
-    · intro v hv
-      rw [mul_inv_rev]
-      exact ihy.2 (x⁻¹ v) (ihx.2 v hv)
-  · intro x hx ih
-    refine ⟨?_, ?_⟩
-    · exact ih.2
-    · intro v hv
-      rw [inv_inv]
-      exact ih.1 v hv
 
 theorem ggDepA_perm_swap_refl {p N : ℕ} [Fact p.Prime] (_hp : 5 ≤ p) (hN : 5 ≤ N) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {h : Fin (N - 1) → V}
@@ -467,7 +402,7 @@ theorem ggDepA_perm_swap_refl {p N : ℕ} [Fact p.Prime] (_hp : 5 ≤ p) (hN : 5
     rw [Matrix.diag_apply] at hdiag
     rw [hdiag]
     norm_num
-  have hpres := l05nDP2_closure_preserves (p := p) (N := N) (h := h) (α := α) r hr hii
+  have hpres := l05nOB_closure_preserves (p := p) (N := N) (h := h) (α := α) r hr hii
   obtain ⟨c, hc⟩ := isConj_iff.mp (Equiv.Perm.isConj_swap (w := ggDepALeft N i0)
     (x := ggDepARight N i0) (y := a) (z := b) hL0R0 hab)
   refine ⟨ρ c (h i0), (α i0).comp ((ρ c)⁻¹).toLinearMap, ?_, ?_, ?_⟩
@@ -481,5 +416,16 @@ theorem ggDepA_perm_swap_refl {p N : ℕ} [Fact p.Prime] (_hp : 5 ≤ p) (hN : 5
     simp only [map_mul, map_inv, hρ i0, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [mul_apply_eq_comp, mul_apply_eq_comp, hr i0, map_sub, map_smul,
       LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma l6f2_mem_fix {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] (A : Set (V ≃ₗ[ZMod p] V)) (v : V) :
+    v ∈ ggLinFix A ↔ ∀ a ∈ A, a v = v := by
+  rfl
 
 end CFSG.StandardType

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8B14D
 public import CFSG.ClassicalInvolution.Q3.Q3T8B14L
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -123,7 +124,7 @@ theorem hyp51At_vertexA_of_class [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t
   have hΦ : SecData3 (z * t) (exactFamily3 Ω (z * t)) :=
     secData3_exactFamily (Q3T7.inClass3_of_stand3 hs3) hc2 ⟨K, hKt⟩
   have hnab : ∃ a b : G, a * b ≠ b * a := by
-    obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp
       (isClassicalMember3_of_uniqueInvolution hΩu hK hs.hz).not_le_center
     rw [Subgroup.mem_center_iff] at hac
     push Not at hac
@@ -137,7 +138,7 @@ theorem hyp51At_vertexA_of_class [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t
       calc z = z * t * t := by rw [mul_assoc, hs.ht.sq, mul_one]
         _ = t := by rw [h, one_mul])
   have hnc : ¬ ({z * t} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnab hc1
+    not_subset_center_of_ne_one hnab hc1
   have hzC : z ∈ Subgroup.centralizer ({z * t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc z * (z * t) = z * (t * z) := by rw [hzt]
@@ -203,7 +204,7 @@ theorem hyp51At_vertexA_of_class [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t
       rw [← hn1, ← hn1']
       exact e1
     have hN : (D.hom j).range = ⊤ :=
-      eq_top_of_normal_of_quasisimple hSq M.ψ M.surj (range_normal_of_lieSystem D j) hnc'
+      eq_top_of_normal_of_quasisimple hSq M.ψ M.surj (LieSystemData3.range_normal D j) hnc'
     have hψrange : ψ.range = θ.range := by
       have h1 : ψ.range = M.ψ.range.map θ := MonoidHom.range_comp θ M.ψ
       rw [h1, MonoidHom.range_eq_top.mpr M.surj, Subgroup.map_top]

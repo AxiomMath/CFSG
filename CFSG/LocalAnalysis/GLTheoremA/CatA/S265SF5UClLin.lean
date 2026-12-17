@@ -18,7 +18,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -76,7 +75,7 @@ theorem false_of_classicalModel_psl {G : Type} [Group G] [Finite G] {n f : ℕ}
   have h5k : ((5 : ℕ) : k) ≠ 0 := fun h0 =>
     absurd ((CharP.cast_eq_zero_iff k 2 5).1 h0) (by norm_num)
   have hJ' : IsComponentOf (J.map (ψ : G →* projectiveSL n k)) (fixSubgroup (conjAut n k A)) := by
-    rw [hA, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr ψ β]
+    rw [hA, GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k ψ β]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map ψ hJ
   let eJ := J.equivMapOfInjective (ψ : G →* projectiveSL n k) ψ.injective
   have hZJ : Subgroup.center ↥(J.map (ψ : G →* projectiveSL n k)) = ⊥ := by

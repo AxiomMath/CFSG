@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP1
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WPkgDefs
 public import CFSG.Quasithin.Vol2.Ch3E215MF
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WPsl2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,7 +52,7 @@ theorem pkgL2Paired215W
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L₁ := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   refine ⟨(g : G)⁻¹, H.inv_mem g.2, hpair, hc2, hne, ?_⟩
   rcases Nat.lt_or_ge r 2 with hr | hr
   ·

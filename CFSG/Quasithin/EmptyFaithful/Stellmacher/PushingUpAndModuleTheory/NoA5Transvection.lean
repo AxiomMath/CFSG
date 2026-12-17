@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModPack28Proof
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,7 +12,7 @@ open CFSG.Quasithin.F53Mod CFSG.Open CFSG.QuasithinUnique Equiv
 
 theorem noA5Transvection_holds : NoA5Transvection := by
   intro G _ _ X V ψ hψ hker hVQ hXN hV hC s hs hs1 hs2 hsA
-  have hYcomm := isMulCommutative_subgroup_iff.mp hV.1
+  have hYcomm := wsup_isMulCommutative_iff.mp hV.1
   have hsec : IsSec X ⊥ V :=
     { le := bot_le
       normN := hXN

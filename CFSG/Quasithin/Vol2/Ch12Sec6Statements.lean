@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.LinearOrders
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneExist
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -60,17 +63,17 @@ theorem stmt12_6_34_of_elim126 (h1222 : Stmt12_2_2) (helim : Elim126) : Stmt12_6
   obtain ⟨hψker, eZ, -⟩ := SteinbergBM.five_quasisimple_centerless_image hH.quasisimple
     sl_four_zmod_two_nonabelian (QuotientGroup.lift (CFSG.pCore 2 ↥L) φ hO2) hψ
   have hQZ : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) =
-      20160 := (Nat.card_congr eZ.toEquiv).trans card_sl_four_zmod_two
+      20160 := (Nat.card_congr eZ.toEquiv).trans card_SL_four_two
   have hdvd : 20160 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) :=
     hQZ ▸ Subgroup.card_quotient_dvd_card _
   have hLC : Nat.card (↥L ⧸ φ.ker) = 20160 :=
     (Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv).trans
-      card_sl_four_zmod_two
+      card_SL_four_two
   have hinj : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ →
       Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 20160 := fun hZ => by
     rw [hZ] at hψker
     exact (Nat.card_congr (Equiv.ofBijective _ ⟨(MonoidHom.ker_eq_bot_iff _).1 hψker, hψ⟩)).trans
-      card_sl_four_zmod_two
+      card_SL_four_two
   rcases hmod with ⟨n, hn, ⟨e⟩, hnat⟩ | ⟨⟨e⟩, -, -⟩ | ⟨⟨e⟩, -, -⟩ |
       ⟨m, hm5, hm8, ⟨φ', hφ', hker'⟩, halt⟩ | ⟨-, φ', hφ', hker'⟩ | ⟨hU, -⟩ | ⟨-, -, ⟨eA⟩, -, -, -⟩
   · have hZ := center_eq_bot_of_mulEquiv_sl (by omega) e
@@ -78,7 +81,7 @@ theorem stmt12_6_34_of_elim126 (h1222 : Stmt12_2_2) (helim : Elim126) : Stmt12_6
     have hn4 : n = 4 := by
       have h := (Nat.card_congr e.toEquiv).symm.trans hQ4
       rcases hn with rfl | rfl | rfl
-      · rw [card_sl_three_zmod_two] at h
+      · rw [E9P2.FinL3.card_sl3] at h
         omega
       · rfl
       · rw [card_sl_five_zmod_two] at h
@@ -103,7 +106,7 @@ theorem stmt12_6_34_of_elim126 (h1222 : Stmt12_2_2) (helim : Elim126) : Stmt12_6
           rw [hsub]
           rfl
   · exfalso
-    rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two] at hdvd
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hdvd
     omega
   · exfalso
     have h := (Nat.card_congr e.toEquiv).symm.trans (hinj (center_eq_bot_of_mulEquiv_sl
@@ -123,7 +126,7 @@ theorem stmt12_6_34_of_elim126 (h1222 : Stmt12_2_2) (helim : Elim126) : Stmt12_6
     rw [nat_card_alternatingGroup] at hcard
     norm_num [Nat.factorial] at hcard
   · exfalso
-    rw [card_of_lieModel_psu_three_three hU] at hdvd
+    rw [LieModel.card_psu_three_three hU] at hdvd
     omega
   · exfalso
     have h := (Nat.card_congr eA.toEquiv).symm.trans hQZ
@@ -131,3 +134,24 @@ theorem stmt12_6_34_of_elim126 (h1222 : Stmt12_2_2) (helim : Elim126) : Stmt12_6
     norm_num [Nat.factorial] at h
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S126NF
+open CFSG.Open
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G} [IsMulCommutative ↥V]
+
+omit [IsMulCommutative ↥V] in
+public theorem normalizer_L_le' (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
+    (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) :
+    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := by
+  have hyp := hH.hyp
+  rcases h1222 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow with hAlt | h3
+  · exact absurd hAlt hyp.notAlt
+  obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
+  obtain ⟨-, -, hMV, -⟩ := hall V hyp.irrPlus
+  exact hMV.resolve_right hZ
+
+end CFSG.Quasithin.H13.S126NF

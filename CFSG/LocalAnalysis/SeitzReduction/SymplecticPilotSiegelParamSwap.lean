@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSiegelParamField
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwap
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -60,7 +64,7 @@ theorem exists_siegelSwapParam_aux (hset : SeitzSetting G L) {f : ℕ} (hKc : Na
           conjDiagSub (RingHom.id K) diagSp_mem_normalizer_siegelLevi s x.2) =
           ((e.symm (diagSp K n s) : L) : G) * Ψ x * ((e.symm (diagSp K n s) : L) : G)⁻¹) ∧
       (∀ x y : siegelLevi K n, t * Ψ (x, y) * t⁻¹ = Ψ (y, x)) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   subst hX hD
@@ -98,7 +102,7 @@ theorem exists_siegelSwapParam_aux (hset : SeitzSetting G L) {f : ℕ} (hKc : Na
     rw [sq]
     exact hdata.mul_self
   have hBsup : HasBLift (Kc ⊔ Kc.map (MulAut.conj τ).toMonoidHom) :=
-    hBl _ (F4Pilot.commutator_sup_eq_sup_of_perfect hKp hKτp)
+    hBl _ (commutator_sup_eq_of_perfect hKp hKτp)
       (LinearPilot.mem_normalizer_sup_map_conj hτ2 Kc)
       (F4Pilot.sup_conj_le_commutator_zpowers hKp hcomm)
   have hBK : HasBLift Kc := F4Pilot.HasBLift.mono le_sup_left hBsup
@@ -204,7 +208,7 @@ theorem exists_siegelSwapParam_aux (hset : SeitzSetting G L) {f : ℕ} (hKc : Na
     have hg't : g' * t' = t' * g' := Subtype.ext (mem_centralizer_iff.1 htC _ (e.symm _).2)
     have hr : Odd (Nat.card Kˣ) := by
       rw [Nat.card_units]
-      exact LinearPilot.odd_natCard_sub_one
+      exact odd_card_sub_one_of_charTwo
     have hgr : g' ^ Nat.card Kˣ = 1 := Subtype.ext (by
       change ((e.symm (diagSp K n c) : L) : G) ^ Nat.card Kˣ = 1
       have hc : c ^ Nat.card Kˣ = 1 := funext fun i => pow_card_eq_one'
@@ -220,7 +224,7 @@ theorem exists_siegelSwapParam_aux (hset : SeitzSetting G L) {f : ℕ} (hKc : Na
           g' * ι z * g'⁻¹ := fun z => Subtype.ext (by
       change ((e.symm ((conjDiagSub (RingHom.id K) diagSp_mem_normalizer_siegelLevi c z :
         siegelLevi K n) : StatedSp n K) : L) : G) = _
-      rw [coe_conjDiagSub_apply, liftParam_id, map_mul, map_mul, map_inv]
+      rw [coe_conjDiagSub_apply, OmegaPilot.liftParam_id, map_mul, map_mul, map_inv]
       rfl)
     have hφα := UnitaryPilot.swapLift_comp_eq_conj hcH hφK hφ hg'N hg't
       (conjDiagSub (RingHom.id K) diagSp_mem_normalizer_siegelLevi c).toMonoidHom hα

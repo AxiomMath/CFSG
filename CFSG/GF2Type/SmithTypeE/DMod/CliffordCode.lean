@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.Clifford
 public import Certificates.Data.Kernel.SmithD6.Clifford
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -98,22 +99,11 @@ theorem eq_of_xor_of_two_pow {F G : ℕ → ℕ} (hF : ∀ a b, F (a ^^^ b) = F 
   · exact hF0.trans hG0.symm
   · exact h k hk
 
-theorem xor_and_distrib (a b m : ℕ) : (a ^^^ b) &&& m = (a &&& m) ^^^ (b &&& m) := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_and, Nat.testBit_xor]
-  cases a.testBit j <;> cases b.testBit j <;> cases m.testBit j <;> rfl
-
 theorem xor_shiftLeft (a b k : ℕ) : (a ^^^ b) <<< k = (a <<< k) ^^^ (b <<< k) := by
   apply Nat.eq_of_testBit_eq
   intro j
   simp only [Nat.testBit_shiftLeft, Nat.testBit_xor]
   cases decide (j ≥ k) <;> simp
-
-theorem xor_shiftRight (a b k : ℕ) : (a ^^^ b) >>> k = (a >>> k) ^^^ (b >>> k) := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_shiftRight, Nat.testBit_xor]
 
 theorem wedC_xor (i a b : ℕ) : wedC i (a ^^^ b) = wedC i a ^^^ wedC i b := by
   unfold wedC

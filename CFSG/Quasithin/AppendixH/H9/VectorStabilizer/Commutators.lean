@@ -4,6 +4,8 @@ public import CFSG.Quasithin.AppendixH.H9.VectorStabilizer.Action
 public import CFSG.Quasithin.AppendixH.H9.VectorStabilizer.Model
 public import CFSG.Quasithin.AppendixH.H9.VectorStabilizer.Hyperplane
 public import CFSG.Quasithin.AppendixH.H9.GLBasics
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,40 +17,12 @@ open CFSG.Quasithin CFSG.Open
 
 variable {m : ℕ}
 
-private theorem exists_ne_zero_ne_pair (hm : 2 ≤ m) (s : Fin m → ZMod 2) :
-    ∃ r₀ : Fin m → ZMod 2, r₀ ≠ 0 ∧ r₀ ≠ s := by
-  let i0 : Fin m := ⟨0, by omega⟩
-  let i1 : Fin m := ⟨1, by omega⟩
-  have h01 : i0 ≠ i1 := by
-    intro h
-    have := congrArg Fin.val h
-    simp [i0, i1] at this
-  have he0 : (Pi.single i0 (1 : ZMod 2) : Fin m → ZMod 2) ≠ 0 := by
-    intro h
-    have := congrFun h i0
-    simp at this
-  have he1 : (Pi.single i1 (1 : ZMod 2) : Fin m → ZMod 2) ≠ 0 := by
-    intro h
-    have := congrFun h i1
-    simp at this
-  have he01 : (Pi.single i0 (1 : ZMod 2) : Fin m → ZMod 2) ≠ Pi.single i1 1 := by
-    intro h
-    have := congrFun h i0
-    simp [h01] at this
-  by_cases hs : s = Pi.single i0 1
-  · exact ⟨Pi.single i1 1, he1, fun h => he01 (hs ▸ h.symm)⟩
-  · exact ⟨Pi.single i0 1, he0, fun h => hs h.symm⟩
-
-private theorem zmod2_add_add (a b : ZMod 2) : a + (a + b) = b := by
-  revert a b
-  decide
-
 private theorem exists_x_ne (hm : 2 ≤ m) (c' : Fin m → ZMod 2) :
     ∃ x' : Fin m → ZMod 2, x' ≠ 0 ∧ x' + c' ≠ 0 := by
   obtain ⟨x', h1, h2⟩ := exists_ne_zero_ne_pair hm c'
   refine ⟨x', h1, fun h => h2 ?_⟩
   have h3 : x' + c' + c' = c' := by rw [h, zero_add]
-  rw [add_assoc, add_self_vec, add_zero] at h3
+  rw [add_assoc, inv_add_self_fin, add_zero] at h3
   exact h3
 
 theorem exists_mulVec_add_eq (hm : 2 ≤ m) (c : Fin (m + 1) → ZMod 2) :
@@ -73,7 +47,7 @@ theorem exists_mulVec_add_eq (hm : 2 ≤ m) (c : Fin (m + 1) → ZMod 2) :
   | zero =>
     simp [blockGL_val, blockMat_mulVec_zero, hr]
   | succ j =>
-    simp [blockGL_val, blockMat_mulVec_succ, hB, add_comm, zmod2_add_add]
+    simp [blockGL_val, blockMat_mulVec_succ, hB, add_comm, unitri_line_key]
 
 theorem exists_dual_mulVec_add_eq (hm : 2 ≤ m) (c : Fin (m + 1) → ZMod 2) (hc : c 0 = 0) :
     ∃ A ∈ stabGL m, ∃ b : Fin (m + 1) → ZMod 2, b 0 = 0 ∧
@@ -89,7 +63,7 @@ theorem exists_dual_mulVec_add_eq (hm : 2 ≤ m) (c : Fin (m + 1) → ZMod 2) (h
   | succ j =>
     have h := dualGLn_stabGL_mulVec_succ (leviHom_mem (dualGLn m X)) (Matrix.vecCons 0 x') j
     rw [blockHom_leviHom, dualGLn_dualGLn] at h
-    simp [h, hX, add_comm, zmod2_add_add]
+    simp [h, hX, add_comm, unitri_line_key]
 
 
 private theorem comm_gen_V1 (A : GL (Fin (m + 1)) (ZMod 2)) (x₀ : Fin (m + 1) → ZMod 2) :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonParabolic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -87,7 +89,7 @@ theorem mem_omegaG_pJ1412 {T P A : Subgroup G} {j : ℕ} (hr : j + 1 ≤ CFSG.pR
       rw [← this]
       exact hKA hxK
   have hDcard : Nat.card ↥(K ⊔ Subgroup.zpowers e) = 2 ^ (CFSG.pRank 2 T - j) := by
-    have h := card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hinf, Subgroup.card_bot, mul_one, hKcard, hzp] at h
     rw [h, ← pow_succ]
     congr 1
@@ -152,7 +154,7 @@ theorem relIndex_centralizer_le_pow_pJ1412 {T P A : Subgroup G} {j : ℕ} (hPT :
   have hAPle : A ⊓ P ≤ pJ1412 T P j := le_pJ1412 hAP inf_le_right
   have hcomm : ∀ a ∈ A ⊓ P, ∀ w ∈ W, a * w = w * a := fun a ha w hw =>
     (hw.2.1 a (hAPle ha)).symm
-  have hD := card_sup_mul_card_inf_of_commute hcomm
+  have hD := card_sup_mul_card_inf_of_forall_commute hcomm
   have hDel : IsElemTwo ((A ⊓ P) ⊔ W) := isElemTwo_sup hAP.2.1 (isElemTwo_omegaG _) hcomm
   have hDT : (A ⊓ P) ⊔ W ≤ T :=
     sup_le (inf_le_left.trans hA.1) ((omegaG_le _).trans ((pJ1412_le T P j).trans hPT))
@@ -182,7 +184,7 @@ theorem relIndex_centralizer_le_pow_pJ1412 {T P A : Subgroup G} {j : ℕ} (hPT :
     intro a ha
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hA.2.1.1 a ha.1 t htA
-  exact (Subgroup.relIndex_le_of_le_left hcent (relIndex_ne_zero_of_finite _ _)).trans hrel
+  exact (Subgroup.relIndex_le_of_le_left hcent (relIndex_ne_zero_of_finite' _ _)).trans hrel
 
 theorem sup_mem_famG_zero_of_pJ1412 {T P A I : Subgroup G} {j : ℕ} (hPT : P ≤ T)
     (hj : j ≤ CFSG.pRank 2 T) (hA : A ∈ famG T 0) (hAP : A ⊓ P ∈ famG T j)
@@ -199,7 +201,7 @@ theorem sup_mem_famG_zero_of_pJ1412 {T P A I : Subgroup G} {j : ℕ} (hPT : P �
     sup_le (inf_le_left.trans hA.1)
       (hIW.trans ((omegaG_le _).trans ((pJ1412_le T P j).trans hPT)))
   have hle := card_le_two_pow_pRank hDT hDel
-  have hD := card_sup_mul_card_inf_of_commute hcomm
+  have hD := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [hAP.2.2] at hD
   have hBI : (A ⊓ P) ⊓ I ≤ centralizer (A : Set G) ⊓ I := by
     rintro x ⟨⟨hxA, -⟩, hxI⟩

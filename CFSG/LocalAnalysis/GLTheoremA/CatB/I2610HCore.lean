@@ -252,7 +252,7 @@ private theorem card_pSimple_of_pair_diag (X Y : PU) {d₁ : Fin 6 → F4}
       | mul a b ha hb ha3 hb3 =>
           rw [Commute.mul_pow (hcommG a ha b hb) 3, ha3, hb3, one_mul]
     obtain ⟨P₂, hP₂⟩ := CFSG.RankThree.PartOne.Q1327C.exists_unitary_conj_diag_m hF4
-      F4_omega_primitive (by norm_num) (Subgroup.closure ({X, Y} : Set PU)) hcommG hpowG
+      U42Cat.primRoot_omega (by norm_num) (Subgroup.closure ({X, Y} : Set PU)) hcommG hpowG
     have hXcl : X ∈ Subgroup.closure ({X, Y} : Set PU) := Subgroup.subset_closure (by simp)
     have hYcl : Y ∈ Subgroup.closure ({X, Y} : Set PU) := Subgroup.subset_closure (by simp)
     set D₁ : GL6 := ((P₂⁻¹ * X * P₂ : PU) : GL6) with hD₁def

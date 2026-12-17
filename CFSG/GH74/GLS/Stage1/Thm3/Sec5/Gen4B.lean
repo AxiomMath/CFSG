@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Gen4Q
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Stages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec5.Rank5
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm2.Recip
   CFSG.GH74.GLS.Stage1.Thm3.Sec4
 open scoped commutatorElement
-
-theorem mem_normalizer_inf {G : Type} [Group G] {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX x, hY x]
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
 
@@ -55,7 +50,7 @@ theorem false_of_L53_gen4 (hgen4 : Gen4 G) (hII : II4_4_4_center)
     have hKK : u ∈ Subgroup.normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_sup K₁ K₂ ⟨hAK₁ u hu, hAK₂ u hu⟩
     rw [Pz_eq h]
-    exact mem_normalizer_inf hS hKK
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hS hKK
   obtain ⟨d, hdA, q, hqP, haeq⟩ := exists_sq_mul_of_cyclic hPA (fun u hu => hnormP u hu) hcA hAc
     (hM.S_pgroup.to_le hAS) hYA.A_order hYA.a_mem haa
   obtain ⟨k, hk⟩ := hM.S_pgroup (⟨d, hAS hdA⟩ : ↥S)
@@ -64,9 +59,9 @@ theorem false_of_L53_gen4 (hgen4 : Gen4 G) (hII : II4_4_4_center)
     simpa using this
   have hdS : d ∈ Subgroup.normalizer (S : Set G) := Subgroup.le_normalizer (hAS hdA)
   have hd₁ : d ∈ Subgroup.normalizer ((S ⊓ K₁ : Subgroup G) : Set G) :=
-    mem_normalizer_inf hdS (hAK₁ d hdA)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hdS (hAK₁ d hdA)
   have hd₂ : d ∈ Subgroup.normalizer ((S ⊓ K₂ : Subgroup G) : Set G) :=
-    mem_normalizer_inf hdS (hAK₂ d hdA)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hdS (hAK₂ d hdA)
   have ha_sq : (d * d * q) * (d * d * q) = 1 := by rw [← haeq]; exact haa
   have haP : d * d * q ∉ (S ⊓ K₁) ⊔ (S ⊓ K₂) := by
     rw [← haeq]
@@ -81,6 +76,6 @@ theorem false_of_ctr5_L53_gen4 (hgen4 : Gen4 G) (hII : II4_4_4_center)
     (hctr : Ctr5 G z S K₁ K₂ a x) (h53 : L53 z S K₁ K₂ a) : False := by
   obtain ⟨Y, A, hYA⟩ := h53
   exact false_of_L53_gen4 hgen4 hII hq hctr.cfg.std
-    (mul_self_eq_one_of_orderOf_eq_two hctr.elt.inv) hYA
+    (mul_self_of_orderOf_eq_two hctr.elt.inv) hYA
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec5.Rank5

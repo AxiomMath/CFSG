@@ -41,33 +41,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace A3Facts
-
-theorem three_pow_mod_eight (k : ℕ) : 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-  induction k with
-  | zero => left; norm_num
-  | succ k ih => rw [pow_succ]; rcases ih with h | h <;> omega
-
-theorem exists_prime_dvd_two_pow_sub_one {f : ℕ} (hf : 3 ≤ f) :
-    ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ f - 1 ∧ r ≠ 3 := by
-  have h8 : 8 ∣ 2 ^ f := by
-    obtain ⟨k, rfl⟩ : ∃ k, f = k + 3 := ⟨f - 3, by omega⟩
-    rw [pow_add]; exact Dvd.intro_left _ rfl
-  have hge : 8 ≤ 2 ^ f := Nat.le_of_dvd (by positivity) h8
-  have hne : 2 ^ f - 1 ≠ 0 := by omega
-  by_contra hcon
-  push Not at hcon
-  have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (p := 3) hne
-    (fun {d} hd hdvd => hcon d hd hdvd)
-  have hmod : (2 ^ f - 1) % 8 = 7 := by omega
-  have h3 := three_pow_mod_eight (2 ^ f - 1).primeFactorsList.length
-  rw [← hpow] at h3
-  omega
 
 theorem two_pow_add_one_eq_three_pow {f k : ℕ} (h : 2 ^ f + 1 = 3 ^ k) (hf : 2 ≤ f) : f = 3 := by
   have h4 : 4 ∣ 2 ^ f := by

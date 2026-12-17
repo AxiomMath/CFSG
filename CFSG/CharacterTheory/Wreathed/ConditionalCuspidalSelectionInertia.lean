@@ -51,7 +51,7 @@ theorem twist_integrand_classFunction {S : Subgroup Sigma}
   have hr : ∀ z : semilinearInertia (hm := hm) (heven := heven) (hSigma := hSigma) S,
       (⟨(z : SemilinearExtension F b m hm heven Sigma hSigma).right, z.2⟩ : S) = r z :=
     fun _ => rfl
-  rw [hr, hr, classFunction_of_blocksIrr hχ x y, map_mul, map_mul, map_inv, map_mul, map_mul,
+  rw [hr, hr, blocksIrr_classFunction hχ x y, map_mul, map_mul, map_inv, map_mul, map_mul,
     map_inv, mul_comm (ρ (r y)) (ρ (r x)), mul_assoc, mul_inv_cancel, mul_one]
 
 theorem twistInduced_of_top {θ : CentralExtension F b m hm heven → ℂ}

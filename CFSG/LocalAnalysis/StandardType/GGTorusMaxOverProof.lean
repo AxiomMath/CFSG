@@ -18,7 +18,7 @@ theorem tmOver_data_E7 (G : Type) [Group G] [Finite G] (hEm : IsEm 7 (⊤ : Subg
     (hsimple : IsSimpleGroup G) (E : Subgroup G) (hE : IsElemAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 7) : TmOverData G E 7 56 := by
   have hW : Nat.card (WeylGroup Tag.E7) = 2903040 :=
-    CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7'
+    NoOffExc.card_weyl_E7
   have hMcard : Nat.card (Subgroup.normalizer (E : Set G)) = 3 ^ 7 * 2903040 := by
     rw [tmStruct_card_E7 G hEm hsimple E hE hcard, hW]
   have hG := tmAsm_card_E7 G hEm hsimple
@@ -37,7 +37,7 @@ theorem tmOver_data_E7 (G : Type) [Group G] [Finite G] (hEm : IsEm 7 (⊤ : Subg
       (show (1259653636703600996790650798080 : ℕ) ≠ 0 by norm_num)
     have h3 : (1259653636703600996790650798080 : ℕ).factorization 3 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-    rw [hk, hfac, Finsupp.add_apply, h3, add_zero]
+    rw [hk, hfac, add_apply, h3, add_zero]
   · intro q hq hqo
     rw [hidx] at hq
     rcases hqo with hodd | ⟨a, rfl⟩
@@ -68,7 +68,7 @@ theorem tmOver_data_E8 (G : Type) [Group G] [Finite G] (hEm : IsEm 8 (⊤ : Subg
     (hsimple : IsSimpleGroup G) (E : Subgroup G) (hE : IsElemAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 8) : TmOverData G E 8 240 := by
   have hW : Nat.card (WeylGroup Tag.E8) = 696729600 :=
-    CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8'
+    NoOffExc.card_weyl_E8
   have hMcard : Nat.card (Subgroup.normalizer (E : Set G)) = 3 ^ 8 * 696729600 := by
     rw [tmStruct_card_E8 G hEm hsimple E hE hcard, hW]
   have hG := tmAsm_card_E8 G hEm hsimple
@@ -89,7 +89,7 @@ theorem tmOver_data_E8 (G : Type) [Group G] [Finite G] (hEm : IsEm 8 (⊤ : Subg
         norm_num)
     have h3 : (73897791064615528590603056885624799443602704935739140866048000 : ℕ).factorization
         3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-    rw [hk, hfac, Finsupp.add_apply, h3, add_zero]
+    rw [hk, hfac, add_apply, h3, add_zero]
   · intro q hq _
     rw [hidx] at hq
     calc q ≤ 73897791064615528590603056885624799443602704935739140866048000 :=

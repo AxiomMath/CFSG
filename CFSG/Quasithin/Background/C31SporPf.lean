@@ -20,11 +20,11 @@ theorem c31SporStep_of
   have hKX := K_le_sporX (H := H) hK.1
   have hM0ne : img (sporN H K) (conjClosure L M) ≠ ⊥ := fun hb =>
     img_V_ne_bot h h31 (le_bot_iff.mp (hb ▸ img_mono h.V_le))
-  have hsK' : IsSporadic s ↥(img (sporN H K) K) := IsSporadic.of_mulEquiv (kStarEquiv hKX) hsK
+  have hsK' : IsSporadic s ↥(img (sporN H K) K) := isSporadic_congr (kStarEquiv hKX) hsK
   have hJ : s = .J4 → C31SporJ.J4Cond (img (sporN H K) R) (img (sporN H K) M) := by
     rintro rfl
     exact C31SporJ.normalizer_img_le_of_j4 h22 h hK h31
-      (IsSporadic.of_mulEquiv (kEquivKStar hK (center_eq_bot_of_img hK h31 hJ4 hsK')).symm hsK')
+      (isSporadic_congr (kEquivKStar hK (center_eq_bot_of_img hK h31 hJ4 hsK')).symm hsK')
   obtain ⟨hC31, -, -⟩ := hInsp s hsn (↥(sporX H K) ⧸ sporN H K) (img (sporN H K) K)
     (img (sporN H K) (conjClosure L M)) (img (sporN H K) R) (img (sporN H K) M)
     (img (sporN H K) V) (img_K_normal H K) hsK'

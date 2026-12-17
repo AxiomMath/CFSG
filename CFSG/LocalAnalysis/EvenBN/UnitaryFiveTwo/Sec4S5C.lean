@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S5B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +40,7 @@ theorem mem_R_of_comm_mod_commutator_S (h : d.Hyp) {n : G} (hnS : n ∈ normaliz
     exact d.ι_mem_pull_iff.1 this
   have hφtriv : ∀ g ∈ Ssub, g⁻¹ * φ g ∈ ⁅Ssub, Ssub⁆ := fun g hg => by
     have hg' : d.ι g ∈ d.S := ⟨g, hg, rfl⟩
-    have h1 := (mem_normalizer_iff.1 (le_normalizer_commutator_left' d.S d.S (inv_mem hg')) _).1
+    have h1 := (mem_normalizer_iff.1 (le_normalizer_commutator_left d.S d.S (inv_mem hg')) _).1
       (hc _ hg')
     have h2 : d.ι (g⁻¹ * φ g) ∈ ⁅d.S, d.S⁆ := by
       rw [map_mul, map_inv, hφι]
@@ -70,7 +73,7 @@ theorem mem_R_of_comm_mod_commutator_S (h : d.Hyp) {n : G} (hnS : n ∈ normaliz
     rw [h.centralizer_inf_H_eq] at hC'
     have e : n = d.ι s₀ * ((d.ι s₀)⁻¹ * n) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (⟨s₀, hs₀S, rfl⟩ : d.ι s₀ ∈ d.S)) (mem_sup_right hC')
+    exact mul_mem (Subgroup.mem_sup_left (⟨s₀, hs₀S, rfl⟩ : d.ι s₀ ∈ d.S)) (Subgroup.mem_sup_right hC')
   · exfalso
     refine not_conj_fld_trivial_mod_commutator (s := s₀) (fun x hx => ?_) fun x hx => ?_
     · have := hφS x hx
@@ -102,7 +105,7 @@ theorem t_conj_mem_S₃ (h : d.Hyp) {k : G} (hk : k ∈ d.S₃) : d.t * k * d.t 
 
 theorem theta_mem_S₃ (h : d.Hyp) {x : G} (hx : x ∈ d.P₀) : x * d.t * x⁻¹ * d.t ∈ d.S₃ := by
   obtain ⟨hxR, hxC, -, -⟩ := Data.mem_P₀.1 hx
-  have htR : d.t ∈ d.R₃ := h.R_le_R₃ (mem_sup_right (mem_zpowers _))
+  have htR : d.t ∈ d.R₃ := h.R_le_R₃ (Subgroup.mem_sup_right (mem_zpowers _))
   have hy : x * d.t * x⁻¹ ∈ d.R₃ := (mem_normalizer_iff.1 hxR _).1 htR
   rw [h.R₃_eq_S₃_sup] at hy
   rcases (mem_sup_zpowers_iff h.t_mul_t fun k hk => h.t_conj_mem_S₃ hk).1 hy with h1 | h1
@@ -149,7 +152,7 @@ theorem theta_mem_V₃_of_mem_S₃ (h : d.Hyp)
   obtain ⟨s₀, hs₀, v, hv, rfl⟩ : s ∈ (d.S : Set G) * (d.V₃ : Set G) := by
     rw [← hset]
     exact hs
-  have hH : s₀ ∈ d.H := h.R_le_H (mem_sup_left hs₀)
+  have hH : s₀ ∈ d.H := h.R_le_H (Subgroup.mem_sup_left hs₀)
   rw [crossed_mul_of_mem_H hH]
   exact h.conj_mem_V₃ (h.S_le_S₃ hs₀) (h.commutator_S_sup_W_le_V₃ (h.crossed_V₃_mem hK hv))
 
@@ -161,11 +164,11 @@ theorem mem_S₃_of_theta_mem_V₃ (h : d.Hyp)
     refine mem_normalizer_fintype fun y hy => ?_
     have hle : d.V₃ ⊔ zpowers d.t ≤ (d.V₃ ⊔ zpowers d.t).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun v hv => ?_) (zpowers_le.2 ?_)
-      · exact mem_sup_left ((mem_normalizer_iff.1 hxN v).1 hv)
+      · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxN v).1 hv)
       · change x * d.t * x⁻¹ ∈ d.V₃ ⊔ zpowers d.t
         rw [show x * d.t * x⁻¹ = (x * d.t * x⁻¹ * d.t) * d.t by
           rw [mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-        exact mul_mem (mem_sup_left hθ) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left hθ) (Subgroup.mem_sup_right (mem_zpowers _))
     exact hle hy
   rw [h.normalizer_withT_V₃ hK] at hxT
   have hNV : normalizer (d.S : Set G) ⊓ d.H ≤ normalizer (d.V₃ : Set G) := fun n hn =>
@@ -199,7 +202,7 @@ theorem mem_S₃_of_theta_mem_V₃ (h : d.Hyp)
     rwa [← hn_x] at this
   have htS : ∀ k ∈ d.S, d.t * k * d.t ∈ d.S := fun k hk => by
     have hkt : k * d.t = d.t * k :=
-      mem_centralizer_singleton_iff.1 (h.R_le_H (mem_sup_left hk))
+      mem_centralizer_singleton_iff.1 (h.R_le_H (Subgroup.mem_sup_left hk))
     rw [← hkt, mul_assoc, h.t_mul_t, mul_one]
     exact hk
   have hnS' : n ∈ d.S := by
@@ -210,7 +213,7 @@ theorem mem_S₃_of_theta_mem_V₃ (h : d.Hyp)
       have := mul_mem (inv_mem hnC) (S_le_centralizer_W h1)
       rwa [inv_mul_cancel_left] at this
   rw [h.S₃_eq_S_sup_V₃ hK, hxnv]
-  exact mul_mem (mem_sup_left hnS') (mem_sup_right hv)
+  exact mul_mem (Subgroup.mem_sup_left hnS') (Subgroup.mem_sup_right hv)
 
 theorem S₃_le_D₁_sup_D₂ (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹ * v⁻¹ ∈ d.W) :
     d.S₃ ≤ d.D₁ ⊔ d.D₂ := by
@@ -269,7 +272,7 @@ theorem P₀_eq_and_card (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * 
       rw [hu'y, mul_inv_rev, inv_mul_cancel_right]
       exact inv_mem (h.Y_le_V₃ hy)
     refine ⟨⟨u, h.D₁_le_P₀ hK hKY hu⟩ * ⟨u', h.D₂_le_P₀ hK hu'⟩,
-      mul_mem (mem_sup_left hu) (mem_sup_right hu'), ?_⟩
+      mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hu'), ?_⟩
     rw [map_mul, h₁, h₂, ← QuotientGroup.mk_mul]
     refine hmk _ _ _ _ ?_
     change (a₁ * a₂)⁻¹ * g ∈ d.V₃
@@ -316,7 +319,7 @@ theorem P₀_eq_and_card (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * 
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
     obtain ⟨π, -, hπ⟩ := hsurj g
     exact ⟨π, hπ⟩
-  have e1 := card_eq_card_ker_mul_card_range ψ
+  have e1 := orth_card_eq_ker_mul_range ψ
   rw [hkerS, hrange, Subgroup.card_top] at e1
   have e2 : Nat.card (d.S₃.subgroupOf d.P₀) = 2 ^ 16 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS₃P).toEquiv, h.card_S₃]

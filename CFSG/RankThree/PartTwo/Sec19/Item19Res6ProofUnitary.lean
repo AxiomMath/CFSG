@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryField
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaith
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -125,13 +126,13 @@ theorem closure_fix_eq_top_of_mulEquiv_unitary
     rintro _ ⟨y, hy | hy, rfl⟩
     · left
       change c (ψ.symm y) = ψ.symm y
-      rw [Set.mem_ofPred_eq, CFSG.LocalAnalysis.RankThreeTheoremC.SL3CoverGen.congr_apply'] at hy
+      rw [Set.mem_ofPred_eq, congr_apply'] at hy
       have h1 := congrArg ψ.symm hy
       rwa [MulEquiv.symm_apply_apply] at h1
     · right
       rintro _ ⟨φ', hφ', rfl⟩
       change MulAut.congr ψ.symm φ' (ψ.symm y) = ψ.symm y
-      rw [CFSG.LocalAnalysis.RankThreeTheoremC.SL3CoverGen.congr_apply', MulEquiv.symm_symm,
+      rw [congr_apply', MulEquiv.symm_symm,
         MulEquiv.apply_symm_apply, hy φ' hφ']
   rw [eq_top_iff, ← Subgroup.map_top_of_surjective (ψ.symm : unitaryPSU h 3 →* Y)
     ψ.symm.surjective, ← hgen, MonoidHom.map_closure]

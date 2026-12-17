@@ -8,6 +8,7 @@ import Mathlib.GroupTheory.Sylow
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Data.Nat.MaxPowDiv
 import Mathlib.Tactic
+import CFSG.Mathlib.Data.Nat.MaxPowDiv
 
 namespace CFSG
 end CFSG
@@ -38,27 +39,6 @@ open Matrix
 open scoped MatrixGroups
 
 universe u
-
-/-- The Fitting subgroup of a subgroup is nilpotent (as an ambient
-subgroup). -/
-private theorem fittingSubgroupOf_isNilpotent_local
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
-    Group.IsNilpotent (↥(fittingSubgroupOf H)) := by
-  change Group.IsNilpotent (↥((fittingSubgroup (↥H)).map H.subtype))
-  have : Group.IsNilpotent (fittingSubgroup (↥H)) := by infer_instance
-  exact Group.nilpotent_of_mulEquiv
-    (Subgroup.equivMapOfInjective (fittingSubgroup (↥H)) H.subtype H.subtype_injective)
-
-/-- A number prime to `p` dividing `n` divides the `p`-free part of `n`. -/
-private theorem divMaxPow_dvd_of_coprime_dvd
-    (p m n : ℕ) (hcop : Nat.Coprime p m) (h : m ∣ n) :
-    m ∣ n.divMaxPow p := by
-  have hdecomp := Nat.pow_multiplicity_mul_divMaxPow p n
-  rw [← hdecomp] at h
-  have hcop' : Nat.Coprime m (p ^ multiplicity p n) :=
-    hcop.symm.pow_right (multiplicity p n)
-  rw [mul_comm] at h
-  exact hcop'.dvd_of_dvd_mul_right h
 
 /-- In a finite nilpotent group of odd order, if the image of a
 homomorphism is nontrivial, then some element of prime order `p` in the

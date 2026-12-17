@@ -24,18 +24,6 @@ variable {K : Type} [Field K] [Finite K] {A : Type} [Group A]
         ((u⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)
 
 omit [Finite K] in
-theorem isUnitaryU_mul {p f : ℕ} (h : UnitaryFieldData p f K) {M N : Matrix (Fin 4) (Fin 4) K}
-    (hM : IsUnitaryU (p ^ f) M) (hN : IsUnitaryU (p ^ f) N) : IsUnitaryU (p ^ f) (M * N) := by
-  unfold IsUnitaryU at *
-  have e : (M * N).map (· ^ (p ^ f)) = M.map (· ^ (p ^ f)) * N.map (· ^ (p ^ f)) := by
-    have := Matrix.map_mul (f := (h.bar : K →+* K)) (L := M) (M := N)
-    simpa [bar_eq_pow h] using this
-  rw [e, Matrix.transpose_mul]
-  calc (N.map (· ^ (p ^ f)))ᵀ * (M.map (· ^ (p ^ f)))ᵀ * (M * N)
-      = (N.map (· ^ (p ^ f)))ᵀ * ((M.map (· ^ (p ^ f)))ᵀ * M) * N := by simp only [Matrix.mul_assoc]
-    _ = 1 := by rw [hM, Matrix.mul_one, hN]
-
-omit [Finite K] in
 theorem IsLiftU.mul {p f : ℕ} (h : UnitaryFieldData p f K) {α : A →* MulAut ↥(StatedSU 4 (p ^ f) K)} {e g : A}
     {u w : GL (Fin 4) K} (hu : IsLiftU α e u) (hw : IsLiftU α g w) : IsLiftU α (e * g) (u * w) := by
   refine ⟨?_, fun x => ?_⟩

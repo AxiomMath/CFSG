@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LiftTransfer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf6Aut
 public import CFSG.ClassicalInvolution.Q3.Q3T6MainStd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -22,16 +23,6 @@ section Lift
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
 
-theorem satU_eq_of_oddCore_eq_bot {L : Subgroup X} {u : X}
-    (hO : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set X)) = ⊥) :
-    satU (.sl2 3 1) L u = L := by
-  rw [satU_of_isSolvableType solvableType_three, hO, sup_bot_eq]
-
-theorem oddCore_lift_eq_bot {J L : Subgroup X} {u : X} (h : IsLiftOf J L u)
-    (hO : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set X)) = ⊥) :
-    classicalInvolutionOddCore ↥L = ⊥ :=
-  h.member.oddCore_eq_bot_of_centralizer (by rw [Balance.involutionOddCore_eq_oddCoreIn]; exact hO)
-
 theorem map_lift_eq (hΩ : HypOmegaGen Φ) {J L : Subgroup X} {u : X} (hJ : J ∈ Φ)
     (hO : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set X)) = ⊥) (hL : IsLiftOf J L u)
     (σ : X ≃* X) (hσ : ∀ j ∈ J, σ j = j) : L.map σ.toMonoidHom = L := by
@@ -42,7 +33,7 @@ theorem map_lift_eq (hΩ : HypOmegaGen Φ) {J L : Subgroup X} {u : X} (hJ : J �
       member := by simpa [hu] using hL.member.map_mulEquiv σ }
   have h1 := satU_mem_liftFam hJ hL
   have h2 := satU_mem_liftFam hJ hL'
-  rw [satU_eq_of_oddCore_eq_bot hO] at h1 h2
+  rw [Q3DB.satU_three_eq_of_oddCentralizerFree hO] at h1 h2
   exact (liftFam_eq_of_le hΩ h1 h2 hJ hL.le hL'.le).symm
 
 theorem exists_lifted_pair (hΩ : HypOmegaGen Φ) {J₁ J₂ : Subgroup X} (h₁ : J₁ ∈ Φ) (h₂ : J₂ ∈ Φ)
@@ -60,10 +51,10 @@ theorem exists_lifted_pair (hΩ : HypOmegaGen Φ) {J₁ J₂ : Subgroup X} (h₁
   obtain ⟨L₂, hL₂⟩ := hl₂
   have hm₁ : L₁ ∈ liftFam Φ := by
     have := satU_mem_liftFam h₁ hL₁
-    rwa [satU_eq_of_oddCore_eq_bot hO] at this
+    rwa [Q3DB.satU_three_eq_of_oddCentralizerFree hO] at this
   have hm₂ : L₂ ∈ liftFam Φ := by
     have := satU_mem_liftFam h₂ hL₂
-    rwa [satU_eq_of_oddCore_eq_bot hO] at this
+    rwa [Q3DB.satU_three_eq_of_oddCentralizerFree hO] at this
   have hOL₁ := oddCore_lift_eq_bot hL₁ hO
   have hOL₂ := oddCore_lift_eq_bot hL₂ hO
   have hne' : L₁ ≠ L₂ := by
@@ -91,7 +82,7 @@ theorem exists_lifted_pair (hΩ : HypOmegaGen Φ) {J₁ J₂ : Subgroup X} (h₁
     have hsyl : IsSylow2In J L := isSylow2In_of_le_liftFam hΩ hJ hJ2 hmL hL.le
     obtain ⟨e⟩ := hq
     have hJc : Nat.card J = 8 := by
-      rw [Nat.card_congr e.toEquiv, natCard_quaternionGroup_two]
+      rw [Nat.card_congr e.toEquiv, card_quaternion_two]
     obtain ⟨e'⟩ := hL.member.nonempty_equiv_sl2 hOL
     obtain ⟨y, hyL, hy3, hLgen, hyact⟩ := exists_gen_of_sl2 e' hL.le hJc
     have hQn : ∀ l ∈ L, ∀ q ∈ J, l * q * l⁻¹ ∈ J := by

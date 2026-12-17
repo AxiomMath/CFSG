@@ -68,7 +68,7 @@ theorem closure_exc
     rw [h1]
     exact OddKernel.odd_card_restriction_kernel (barMk ↥Y') odd_card_ker_barMk _
   have hker : ρ.ker ≤ ψ.ker :=
-    normal_odd_le_ker ψ hψs (pPrimeCore_quotient_eq_bot ↥K) ρ.ker hρo
+    normal_odd_le_ker ψ hψs (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥K) ρ.ker hρo
   obtain ⟨φ, hφs, hφo, -⟩ := exists_odd_quotient_of_ker_le ρ hρs ψ hψs hker hψo
   have hIC : (Λ.subgroupOf Y').map (barMk ↥Y') ≤
       centralizer ({barMk ↥Y' ⟨x, hxY⟩} : Set (barQ ↥Y')) :=
@@ -82,7 +82,7 @@ theorem closure_exc
   have hK'Y : K' ≤ Y' := hK'p.1.trans (pumpUp_le_centralizer K x')
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hK'Y
   obtain ⟨e2⟩ := hat_equiv_map
-    (Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top)
+    (Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top)
   have heL : Nonempty ((↥K' ⧸ pPrimeCore 2 ↥K') ≃* ↥L) := by
     rcases himg with h | h
     · exact ⟨e1.trans (e2.trans (MulEquiv.subgroupCongr h))⟩

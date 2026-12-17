@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.Sp62Rec.OddClass
 import CFSG.ClassicalInvolution.Sp62Rec.Balance
 import CFSG.ClassicalInvolution.Sp62Rec.OddConj
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,18 +16,6 @@ open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamak
   CFSG.ClassicalInvolution.Balance CFSG.Open
 open scoped Pointwise
 
-
-private theorem eq_one_of_mem_odd_of_mul_self_eq_one {H : Type*} [Group H] (K : Subgroup H)
-    (hK : Odd (Nat.card K)) {x : H} (hx : x ∈ K) (hx2 : x * x = 1) : x = 1 := by
-  by_contra hx1
-  have hp : (⟨x, hx⟩ : K) ^ 2 = 1 := by
-    rw [pow_two]
-    exact Subtype.ext hx2
-  have hne : (⟨x, hx⟩ : K) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
-  have hord : orderOf (⟨x, hx⟩ : K) = 2 := orderOf_eq_prime hp hne
-  have hdvd : orderOf (⟨x, hx⟩ : K) ∣ Nat.card K := orderOf_dvd_natCard _
-  rw [hord] at hdvd
-  exact hK.not_two_dvd_nat hdvd
 
 theorem exists_conj_eq_pi12_or_pi3_B {G : Type} [Group G] [Finite G] {z e : G} {B : Subgroup G}
     (TB : Sylow 2 ↥B) (φ : ↥B →* ↥Hhat) (hφ : Function.Surjective φ) (hK : Odd (Nat.card φ.ker))
@@ -103,7 +93,7 @@ theorem exists_conj_eq_pi12_or_pi3_B {G : Type} [Group G] [Finite G] {z e : G} {
         _ = 1 := by rw [h]; group
     have hker : (⟨z, hzB⟩ : ↥B) ∈ φ.ker := MonoidHom.mem_ker.2 hw1
     have hsq : (⟨z, hzB⟩ : ↥B) * ⟨z, hzB⟩ = 1 := Subtype.ext hz2
-    exact hz1 (congrArg Subtype.val (eq_one_of_mem_odd_of_mul_self_eq_one φ.ker hK hker hsq))
+    exact hz1 (congrArg Subtype.val (caseES_eq_one_of_odd φ.ker hK hker hsq))
   ·
     exfalso
     have hcent : ∀ g : ↥Hhat,
@@ -132,7 +122,7 @@ theorem exists_conj_eq_pi12_or_pi3_B {G : Type} [Group G] [Finite G] {z e : G} {
         _ = (z * z) * (e * e) := by group
         _ = 1 := by rw [hz2, he2, one_mul]
     have hze1 : (⟨z, hzB⟩ : ↥B) * ⟨e, heB⟩ = 1 :=
-      eq_one_of_mem_odd_of_mul_self_eq_one φ.ker hK hzeK hsq
+      caseES_eq_one_of_odd φ.ker hK hzeK hsq
     have hze1' : z * e = 1 := congrArg Subtype.val hze1
     apply hze
     calc z = z * (e * e) := by rw [he2, mul_one]

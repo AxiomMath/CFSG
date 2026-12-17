@@ -3,6 +3,12 @@ module
 public import CFSG.Certificates.Kernel.Spor.CbfsFacts
 public import CFSG.Monster.B.Co2.PermArr
 public import Certificates.Data.CFSGNative.ONSchreier.Vectors
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -30,26 +36,6 @@ theorem pword_prefix {S T Si Ti : Array (Array Nat)} {j : Nat}
     · rw [ite_eq_right hpos, ite_eq_right hpos]
       exact hSi _ (by omega)
 
-private theorem forIn_inv {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_inv R E f hf k (a + 1) b' (by omega) hR
-
-private theorem push_lt {α : Type} [Inhabited α] {a : Array α} {v : α} {k : Nat}
-    (hk : k < a.size) : (a.push v)[k]! = a[k]! := by
-  rw [getElem!_pos _ k (by simp; omega), Array.getElem_push_lt hk, getElem!_pos a k hk]
-
-private theorem push_eq {α : Type} [Inhabited α] {a : Array α} {v : α} :
-    (a.push v)[a.size]! = v := by
-  rw [getElem!_pos _ a.size (by simp), Array.getElem_push_eq]
-
 theorem extendStrong_eq (orig : Array (Array Nat)) (W : Array (List Int)) :
     extendStrong n orig W = (forIn (m := Id) (List.range' orig.size (W.size - orig.size))
       (orig, orig.map (pinvCand n)) fun j s =>
@@ -72,29 +58,29 @@ theorem strongArrs_facts {a0 a1 : Array Nat} {W : Array (List Int)} (h2 : 2 ≤ 
       (strongArrs n a0 a1 W)[1]! = a1 ∧
       ∀ j < W.size, 2 ≤ j → (strongArrs n a0 a1 W)[j]! =
         pword n (strongArrs n a0 a1 W) (pinvs n (strongArrs n a0 a1 W)) W[j]! := by
-  have hI := forIn_inv (ExtInv n a0 a1 W) W.size (fun j s =>
+  have hI := forIn_invS (ExtInv n a0 a1 W) W.size (fun j s =>
       pure (ForInStep.yield (s.1.push (pword n s.1 s.2 W[j]!),
         s.2.push (pinvCand n (pword n s.1 s.2 W[j]!)))))
     (fun j s hj ⟨hj2, h1, h2', hinv, h0, h1', hw⟩ => by
       refine ⟨_, rfl, by omega, by simp [h1], by simp [h2'], fun i hi => ?_, ?_, ?_,
         fun i hi2 hi => ?_⟩
       · by_cases hij : i < j
-        · rw [push_lt (by omega), push_lt (by omega), hinv i hij]
+        · rw [k43_push_lt (by omega), k43_push_lt (by omega), hinv i hij]
         · have e : i = j := by omega
           subst e
-          rw [← h2', push_eq, h2', ← h1, push_eq]
-      · rw [push_lt (by omega), h0]
-      · rw [push_lt (by omega), h1']
+          rw [← h2', BfsReplay.push_eq, h2', ← h1, BfsReplay.push_eq]
+      · rw [k43_push_lt (by omega), h0]
+      · rw [k43_push_lt (by omega), h1']
       · have hagS : ∀ h < i, s.1[h]! = (s.1.push (pword n s.1 s.2 W[j]!))[h]! :=
-          fun h hh => (push_lt (by omega)).symm
+          fun h hh => (k43_push_lt (by omega)).symm
         have hagSi : ∀ h < i, s.2[h]! = (s.2.push (pinvCand n (pword n s.1 s.2 W[j]!)))[h]! :=
-          fun h hh => (push_lt (by omega)).symm
+          fun h hh => (k43_push_lt (by omega)).symm
         by_cases hij : i < j
-        · rw [push_lt (by omega), hw i hi2 hij]
+        · rw [k43_push_lt (by omega), hw i hi2 hij]
           exact pword_prefix hagS hagSi _ (hW i (by omega) hi2)
         · have e : i = j := by omega
           subst e
-          rw [← h1, push_eq, h1]
+          rw [← h1, BfsReplay.push_eq, h1]
           exact pword_prefix hagS hagSi _ (hW i (by omega) hi2))
     (W.size - 2) 2 (#[a0, a1], #[a0, a1].map (pinvCand n)) (by omega)
     ⟨le_rfl, rfl, by simp, fun i hi => by
@@ -111,7 +97,7 @@ theorem strongArrs_facts {a0 a1 : Array Nat} {W : Array (List Int)} (h2 : 2 ≤ 
   refine ⟨hs, h0, h1, fun j hj hj2 => ?_⟩
   rw [hw j hj2 hj]
   refine pword_prefix (fun h _ => rfl) (fun h hh => ?_) _ (hW j hj hj2)
-  rw [hinv h (by omega), pinvs, getElem!_map' _ _ (by omega)]
+  rw [hinv h (by omega), pinvs, getElem!_map_of_lt _ _ (by omega)]
 
 theorem permOfArr_eq (t : Array Nat) :
     CFSG.Monster.B.Co2.permOfArr n t = CFSG.ONSchreier.permOfArr n t := by
@@ -156,7 +142,7 @@ theorem strong_mem {K : Subgroup (Equiv.Perm (Fin n))} {S : Array (Array Nat)}
       obtain ⟨g, hg, hrep⟩ := pword_mem (K := K) (S := S) (Si := pinvs n S) (j := j)
         (fun h hh => ⟨permOfArr n S[h]!, ih h hh (by omega),
           (prep_permOfArr (hinv h (by omega))).1, by
-            rw [pinvs, getElem!_map' _ _ (by omega)]
+            rw [pinvs, getElem!_map_of_lt _ _ (by omega)]
             exact (prep_permOfArr (hinv h (by omega))).2⟩) _ hl
       rw [← he] at hrep
       rw [(prep_permOfArr (hinv j hj)).1.unique hrep]
@@ -304,19 +290,11 @@ theorem arr_append_get {α : Type} [Inhabited α] (idx : List Nat) (f g : Nat �
   · rw [Array.getElem_append_right (by simp; omega), getElem!_pos idx (j - idx.length) (by omega)]
     simp [h]
 
-theorem getD_lt {α : Type} {l : List α} {j : Nat} {d : α} (h : j < l.length) :
-    l.getD j d = l[j] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-
-theorem getD_ge {α : Type} {l : List α} {j : Nat} {d : α} (h : l.length ≤ j) :
-    l.getD j d = d := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none h, Option.getD_none]
-
 theorem list_append_getD (idx : List Nat) (f g : Nat → Equiv.Perm (Fin n)) {j : Nat}
     (hj : j < 2 * idx.length) :
     (idx.map f ++ idx.map g).getD j 1 =
       if j < idx.length then f idx[j]! else g idx[j - idx.length]! := by
-  rw [getD_lt (by simp; omega)]
+  rw [KC.U6Three.getD_lt (by simp; omega)]
   by_cases h : j < idx.length
   · rw [List.getElem_append_left (by simpa using h), getElem!_pos idx j h]
     simp [h]
@@ -326,25 +304,10 @@ theorem list_append_getD (idx : List Nat) (f g : Nat → Equiv.Perm (Fin n)) {j 
 theorem getD_mem {K : Subgroup (Equiv.Perm (Fin n))} {l : List (Equiv.Perm (Fin n))}
     (h : ∀ σ ∈ l, σ ∈ K) (j : Nat) : l.getD j 1 ∈ K := by
   by_cases hj : j < l.length
-  · rw [getD_lt hj]
+  · rw [KC.U6Three.getD_lt hj]
     exact h _ (List.getElem_mem hj)
-  · rw [getD_ge (by omega)]
+  · rw [KC.U6Three.getD_ge (by omega)]
     exact K.one_mem
-
-theorem parBelow_of {m chunks : Nat} {p : Nat → Bool} (h : ∀ i < m, p i = true) :
-    parBelow m chunks p = true := by
-  unfold parBelow
-  rw [List.all_eq_true]
-  intro t ht
-  simp only [List.mem_map, List.mem_range] at ht
-  obtain ⟨c, -, rfl⟩ := ht
-  change allBelowN (m / chunks + 1)
-    (fun k => !(decide (c * (m / chunks + 1) + k < m)) || p (c * (m / chunks + 1) + k)) = true
-  rw [allBelowN_iff]
-  intro k _
-  by_cases hk : c * (m / chunks + 1) + k < m
-  · simp [hk, h _ hk]
-  · simp [hk]
 
 section Levels
 
@@ -581,7 +544,7 @@ theorem psift_ok (H : Hyp n S base G B) (hc : Nat.card G ≤ (cOrbitSizes n S ba
       · rw [hg.2 k' hk', hT.2 k' hk']
       · apply Fin.ext
         rw [tv_pt H hlb _ hk, F.pts_pos _ (g (B _)).2 hk]
-    · rw [getElem!_map' _ _ (by rw [hsz]; exact ht), himg t ht, invs_get hlb,
+    · rw [getElem!_map_of_lt _ _ (by rw [hsz]; exact ht), himg t ht, invs_get hlb,
         trInvApp_eq' H hlb _ _ hk hk _ (Fin.isLt _), Equiv.Perm.mul_apply]
 
 theorem schreier_ok (H : Hyp n S base G B) (hc : Nat.card G ≤ (cOrbitSizes n S base).prod)
@@ -592,7 +555,7 @@ theorem schreier_ok (H : Hyp n S base G B) (hc : Nat.card G ≤ (cOrbitSizes n S
   unfold cschreierOK
   rw [lev_get hi, steps_get hi, invs_get hi]
   have F := lv_facts H hi
-  refine parBelow_of fun h hh => allBelowN_iff.2 fun j hj => ?_
+  refine CH.GKS.parBelow_ofG fun h hh => allBelowN_iff.2 fun j hj => ?_
   obtain ⟨hk, -⟩ := F.closed h hh j hj
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨hk, ?_⟩
@@ -620,7 +583,7 @@ theorem schreier_ok (H : Hyp n S base G B) (hc : Nat.card G ≤ (cOrbitSizes n S
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk' with hk' | rfl
     · rw [hTh.2 k' hk', hσ'.2 k' hk', hTk.2 k' hk']
     · exact hkey.symm
-  · rw [schreierImgs, getElem!_map' _ _ ht, ← H.base_val t ht,
+  · rw [schreierImgs, getElem!_map_of_lt _ _ ht, ← H.base_val t ht,
       trApp_eq' H hi _ _ hh hh _ (Fin.isLt _), hσ.1.apply (Fin.isLt _),
       trInvApp_eq' H hi _ _ hk hk _ (Fin.isLt _), Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
 
@@ -647,7 +610,7 @@ theorem pointChainOK_of_card' {a0 a1 : Array Nat} {W : Array (List Int)}
     rw [hS0, hS1, ← permOfArr_eq, ← permOfArr_eq]
     exact hcard
   have hinvS : ∀ j < S.size, (pinvs n S)[j]! = pinvCand n S[j]! := fun j hj =>
-    getElem!_map' _ _ hj
+    getElem!_map_of_lt _ _ hj
   have hmem := strong_mem (K := Subgroup.closure ({permOfArr n S[0]!, permOfArr n S[1]!} :
       Set (Equiv.Perm (Fin n)))) (W := W) hperm
     (fun j _ hj2 => by

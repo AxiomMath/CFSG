@@ -28,9 +28,9 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Adapters.WholeGroupLayer
 
 public section
 
@@ -137,13 +137,13 @@ theorem localCoreTrivialOn_noninner (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a
       exact congrArg Prod.snd (h1.trans h2.symm)
   have hS : IsSimpleGroup (CFSG.generalizedFitting ↥(signalizerFixedSubgroup δ)) := by
     have := hFS.1
-    rw [CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514.signalizerGeneralizedFitting_eq] at this
+    rw [Adapters.signalizerGeneralizedFitting_eq_foundations] at this
     exact this
   have hnc : ¬ IsMulCommutative (CFSG.generalizedFitting ↥(signalizerFixedSubgroup δ)) := by
     rw [isMulCommutative_iff]
     push Not
     have := hFS.2
-    rw [CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514.signalizerGeneralizedFitting_eq] at this
+    rw [Adapters.signalizerGeneralizedFitting_eq_foundations] at this
     exact this
   exact aschbacherSolvableCore_eq_bot_of_fieldActor hp hZ (fun u v => ringAut_commute u v)
     (ReeTag.F4.reeGammaFieldAutHom K a)

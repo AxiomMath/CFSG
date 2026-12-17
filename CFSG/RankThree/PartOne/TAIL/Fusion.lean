@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.TAIL.Power
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -127,7 +128,7 @@ theorem fusion
           rw [this]
       _ = c ^ j := hg₁
   have hnN : g₁ * x⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    refine mem_normalizer_of_conj_mem (Subgroup.zpowers c) fun y hy => ?_
+    refine ksm_mem_normalizer_of_map_le (Subgroup.zpowers c) fun y hy => ?_
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have : (g₁ * x⁻¹) * c ^ i * (g₁ * x⁻¹)⁻¹ = (c ^ j) ^ i := by
       rw [← hncn, conj_zpow]

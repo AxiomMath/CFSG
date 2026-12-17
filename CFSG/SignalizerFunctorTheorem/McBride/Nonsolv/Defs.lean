@@ -98,3 +98,19 @@ structure KSetting (p : ℕ) (A H : Subgroup G) : Prop where
     A ≤ Subgroup.normalizer (X : Set G)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem mem_zOf_iff {X : Subgroup G} {x : G} :
+    x ∈ zOf X ↔ x ∈ X ∧ ∀ w ∈ X, w * x = x * w := by
+  constructor
+  · rintro ⟨⟨y, hy⟩, hyc, rfl⟩
+    exact ⟨hy, fun w hw => congrArg Subtype.val (Subgroup.mem_center_iff.mp hyc ⟨w, hw⟩)⟩
+  · rintro ⟨hx, hc⟩
+    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hc g g.2), rfl⟩
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv

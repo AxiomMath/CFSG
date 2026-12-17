@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RankOne
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -36,7 +38,7 @@ theorem eq_one_of_mem_center_of_pow_three [Finite K] (hK : Nat.card K = 3)
   have hu3 : (u : K) ^ 3 = 1 := by
     rw [← h1]
     simp [Matrix.diagonal_pow, Matrix.diagonal_apply_eq]
-  have hu1 : u = 1 := Units.ext (eq_one_of_pow_three_eq_one hK hu3)
+  have hu1 : u = 1 := Units.ext (eq_one_of_pow_three_eq_one_of_natCard_three hK hu3)
   apply Subtype.ext
   rw [Subgroup.coe_one, ← hu, hu1, map_one]
 
@@ -45,7 +47,7 @@ theorem mem_longRootSp2_of_orderOf_eq_three [Finite K] (hK : Nat.card K = 3) (k 
     (hx : x ∈ Subgroup.centralizer ({longInv K (m + 1) k} : Set (StatedSp (m + 1) K)))
     (h3 : orderOf x = 3) (hc : ∀ y ∈ complGroup (longInv K (m + 1) k), Commute x y) :
     x ∈ longRootSp2 K (m + 1) k := by
-  have h2 := two_ne_zero_of_card_eq_three hK
+  have h2 := two_ne_zero_of_card_three hK
   have hL := isLongRootSp2_standard (K := K) (n := m + 1) k
   obtain ⟨a, ha, b, hb, rfl⟩ := hL.exists_mul_of_mem_centralizer h2 hx
   have hab : Commute a b := hL.commute_of_mem_complGroup h2 ha hb

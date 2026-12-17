@@ -18,13 +18,6 @@ open Matrix
 abbrev fiveProjective (k : ℕ) (ε π : Bool) : Type :=
   fiveReflectionGroup k ε π ⧸ Subgroup.center (fiveReflectionGroup k ε π)
 
-theorem exists_frame_of_neg_one_mem {k : ℕ} (hk : 4 ≤ k) {ε π : Bool}
-    (hneg : (-1 : GL (Fin (k + 1)) (ZMod 5)) ∈ fiveReflectionGroup k ε π) :
-    ∃ r : Fin (k + 1) → GL (Fin (k + 1)) (ZMod 5),
-      (∀ i, r i ∈ fiveReflections k ε π) ∧ (∀ i j, Commute (r i) (r j)) ∧
-        Function.Injective r ∧ (List.ofFn r).prod = -1 :=
-  exists_frame_of_neg_one_mem_aux hk hneg
-
 theorem mem_center_fiveReflectionGroup_iff {k : ℕ} (hk : 4 ≤ k) (ε π : Bool)
     (g : fiveReflectionGroup k ε π) :
     g ∈ Subgroup.center (fiveReflectionGroup k ε π) ↔

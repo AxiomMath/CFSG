@@ -134,7 +134,7 @@ theorem FiveFrame.exists_rowB [Finite G] (F : FiveFrame α d z)
     rw [hr]
     exact hx
   refine ⟨zpowers d ⊔ F₁, ⟨⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩, ?_⟩,
-    mem_sup_left (mem_zpowers d), sup_le_sup_left hF₁X _⟩
+    Subgroup.mem_sup_left (mem_zpowers d), sup_le_sup_left hF₁X _⟩
   · obtain ⟨q, hq⟩ := hmem _ a.2
     obtain ⟨q', hq'⟩ := hmem _ b.2
     show (a : G) * b = b * a

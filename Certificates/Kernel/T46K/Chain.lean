@@ -9,7 +9,8 @@ public import CFSG.Fischer.UnitaryAction
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Sporadic.Fi22.LocalCertBase
+public import Certificates.Data.Kernel.Fi22.Orb
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 

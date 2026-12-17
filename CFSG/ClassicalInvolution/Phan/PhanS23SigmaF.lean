@@ -9,8 +9,8 @@ namespace CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
 theorem qF_nondegenerate : qF.Nondegenerate := by
   have : Invertible (2 : ZMod 7) := invertibleOfNonzero (by decide)
   unfold qF
-  exact QuadraticMap.nondegenerate_weightedSumSquares (R := ZMod 7)
-    (w := (![1, 1, 1, 1, 1, 1, -1] : Fin 7 → ZMod 7))
+  exact (QuadraticMap.nondegenerate_weightedSumSquares_iff (R := ZMod 7)
+    (w := (![1, 1, 1, 1, 1, 1, -1] : Fin 7 → ZMod 7))).mpr
     (fun i => by
       rw [isRegular_iff_ne_zero]
       fin_cases i <;> decide)

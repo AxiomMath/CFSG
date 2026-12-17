@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88FNonsolv
 import CFSG.HardMathSupport.Lang.E27Lie.TrialityTwo
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofD4N
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -61,7 +63,7 @@ theorem isSolvable_inf_barCentralizer_of_isoGTwoEven_one (hG : G2TwoCentThreeSol
   classical
   set α := Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨d, hdN⟩) with hα
   set β := Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨c, hcN⟩) with hβ
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨g, hg⟩ := hdin
   have hgα : MulAut.conj g = α := hg
   have hβα : β * α = α * β := by
@@ -69,7 +71,7 @@ theorem isSolvable_inf_barCentralizer_of_isoGTwoEven_one (hG : G2TwoCentThreeSol
     exact congrArg (fun x => Sec4.thetaQuotMulAut Y (Sec4.compAction Y x))
       (Subtype.ext hcd)
   have hβg : β g = g := by
-    have h1 := KFacts.mul_mulAutConj_mul_inv β g
+    have h1 := Fischer.mul_conj_mul_inv β g
     rw [hgα, hβα, mul_inv_cancel_right] at h1
     exact (hinj (by rw [hgα]; exact h1)).symm
   have hgH : g ∈ barCentralizer (Subgroup.zpowers c) Y :=

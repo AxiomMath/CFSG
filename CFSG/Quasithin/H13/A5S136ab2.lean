@@ -70,13 +70,6 @@ theorem card_modEq_one_of_fixed {G : Type} [Group G] [Finite G] {P : Subgroup G}
   rw [hfp] at hmod
   simpa using hmod
 
-theorem eq_one_of_pow_two_pow_of_odd {X : Type*} [Monoid X] {a : X} {k m : ℕ}
-    (hk : a ^ 2 ^ k = 1) (hm : a ^ m = 1) (hodd : Odd m) : a = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk) (orderOf_dvd_of_pow_eq_one hm)
-  rw [Nat.Coprime.gcd_eq_one hcop] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
-
 theorem two_pow_eq_one_or_four {n : ℕ} (hn : n ≤ 3) (hmod : 2 ^ n ≡ 1 [MOD 3]) :
     2 ^ n = 1 ∨ 2 ^ n = 4 := by
   have key : ∀ m ≤ 3, 2 ^ m % 3 = 1 % 3 → 2 ^ m = 1 ∨ 2 ^ m = 4 := by decide
@@ -111,7 +104,7 @@ theorem pCoreOf_Gv_ne_bot' : pCoreOf 2 (Subgroup.centralizer ({S.v12} : Set G)) 
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (S.elemAbelian_V.2 _ S.v12_mem_V) S.v12_ne_one
-    exact le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
   intro h
   rw [h, Subgroup.mem_bot] at hvO
   exact S.v12_ne_one hvO
@@ -144,14 +137,14 @@ theorem pCoreOf_L_le_centralizer_V : pCoreOf 2 L ≤ Subgroup.centralizer (V : S
   S.pCoreOf_L_le_pCoreOf_LT.trans (S.cLT ▸ inf_le_right)
 
 theorem pCoreOf_L_le_normalizer_Lv : pCoreOf 2 L ≤ Subgroup.normalizer (S.Lv : Set G) := by
-  refine le_normalizer_oTwoRes fun u hu => ?_
+  refine le_normalizer_oTwoRes_of_le_normalizer fun u hu => ?_
   have huL : u ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hu
   have huG : u ∈ Subgroup.centralizer ({S.v12} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp (S.pCoreOf_L_le_centralizer_V hu) S.v12
       S.v12_mem_V).symm
   set Gv := Subgroup.centralizer ({S.v12} : Set G)
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
   · exact ⟨L.mul_mem (L.mul_mem huL hx.1) (L.inv_mem huL),
       Gv.mul_mem (Gv.mul_mem huG hx.2) (Gv.inv_mem huG)⟩
   · exact ⟨L.mul_mem (L.mul_mem (L.inv_mem huL) hx.1) huL,
@@ -332,7 +325,7 @@ theorem commutator_pCoreOf_L_le_V {K : Subgroup G} (hLvK : S.Lv ≤ K)
           b * ((b⁻¹ * q * b) * x * (b⁻¹ * q * b)⁻¹ * x⁻¹) * b⁻¹ := by group
       rw [e1]
       exact hVN b hb _ (hx _ (hQN b hb q hq))
-    refine B6.mem_normalizer_of_forall_mem (key a ha) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (key a ha) fun x hx => ?_
     simpa using key a⁻¹ (L.inv_mem ha) x hx
   obtain ⟨φ, hφ, hker⟩ := S.exists_alt5
   have hCn : (C.subgroupOf L).Normal :=
@@ -347,9 +340,9 @@ theorem commutator_pCoreOf_L_le_V {K : Subgroup G} (hLvK : S.Lv ≤ K)
       have h2 : (⟨y, hyL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
         rw [← hker]
         exact h1
-      have hyQ : y ∈ Q := (AppC.mem_pCore_iff_mem_blockQ _).mp h2
+      have hyQ : y ∈ Q := (ModA5.mem_pCore_iff_mem_blockQ' _).mp h2
       obtain ⟨j, hj⟩ := hQpow y hyQ
-      exact hy1 (ConfAB.eq_one_of_pow_two_pow_of_odd hj hy3 (by decide))
+      exact hy1 (GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd hj hy3 (by decide))
     · exact h
   have hLle : L ≤ C ⊔ Q := by
     intro x hx
@@ -359,7 +352,7 @@ theorem commutator_pCoreOf_L_le_V {K : Subgroup G} (hLvK : S.Lv ≤ K)
     have hck : c⁻¹ * ⟨x, hx⟩ ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hcx, inv_mul_cancel]
     rw [hker] at hck
-    have hq : ((c⁻¹ * ⟨x, hx⟩ : ↥L) : G) ∈ Q := (AppC.mem_pCore_iff_mem_blockQ _).mp hck
+    have hq : ((c⁻¹ * ⟨x, hx⟩ : ↥L) : G) ∈ Q := (ModA5.mem_pCore_iff_mem_blockQ' _).mp hck
     have e1 : x = (c : G) * ((c⁻¹ * ⟨x, hx⟩ : ↥L) : G) := by simp
     rw [e1]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hq)
@@ -394,7 +387,7 @@ theorem isShort2_of_comm_le (h : ⁅pCoreOf 2 L, L⁆ ≤ V) : IsShort2 L := by
         rw [← QuotientGroup.mk_pow]
         have : (⟨x, hxL⟩ : ↥L) ^ m = 1 := Subtype.ext (by simpa using hxm)
         rw [this, QuotientGroup.mk_one]
-      have h1 := ConfAB.eq_one_of_pow_two_pow_of_odd hk hm' hm
+      have h1 := GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd hk hm' hm
       exact ⟨⟨x, hxL⟩, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
     rw [S.oTwoRes_L] at hle
     rw [eq_top_iff]
@@ -421,7 +414,7 @@ theorem isAltType_of_comm_le (h : ⁅pCoreOf 2 L, L⁆ ≤ V) : IsAltType L 5 :=
   refine ⟨S.rawData5.θ, S.rawData5.surj, ?_, S.rawData5.ψ.toMonoidHom.comp e.toMonoidHom,
     S.rawData5.ψ.surjective.comp e.surjective, ?_, ?_⟩
   · ext x
-    rw [S.rawData5.ker_eq, Subgroup.mem_subgroupOf, AppC.mem_pCore_iff_mem_blockQ]
+    rw [S.rawData5.ker_eq, Subgroup.mem_subgroupOf, ModA5.mem_pCore_iff_mem_blockQ']
     constructor
     · intro hx
       exact inf_pCoreOf_LT_le ⟨x.2, hx⟩
@@ -432,7 +425,7 @@ theorem isAltType_of_comm_le (h : ⁅pCoreOf 2 L, L⁆ ≤ V) : IsAltType L 5 :=
   · intro ℓ u v huv i
     have h2 : e v = conjAct V ⟨ℓ, S.rawData5.hnorm ℓ.2⟩ (e u) := by
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       exact huv
     show ((Multiplicative.toAdd (S.rawData5.ψ (e v)) : ↥Ev) : Fin 5 → ZMod 2) i = _
     rw [h2, S.rawData5.equiv, toAdd_pact, pw_coe]
@@ -474,7 +467,7 @@ theorem false_of_comm_le (h331 : Stmt3_3_1) (h1327 : Stmt13_2_7) (h1336 : Input1
     have h2 : u ∈ conjClosure V S.G1 := le_conjClosure _ _ hu
     exact congrArg Subtype.val (hab.1.is_comm.comm ⟨u, h2⟩ ⟨_, h1⟩)
   refine h1336 G T L V S fun g hg => S.NV_le_M ?_
-  refine B6.mem_normalizer_of_forall_mem (hconj g hg) fun v hv => ?_
+  refine r5e_mem_normalizer_of_conj (hconj g hg) fun v hv => ?_
   simpa using hconj g⁻¹ (S.G1.inv_mem hg) v hv
 
 theorem false_of_alt6 (h331 : Stmt3_3_1) (h1327 : Stmt13_2_7) (h1336 : Input1336)

@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K426Kit
 public import CFSG.Assembly.Defs
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.D4.Facts
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -27,22 +30,6 @@ theorem d4_lines_check :
       transOK2 31 2457 d4Trans d4Lines d4Lines d4Rec d4LevelsA d4ChainABaseArr = true ∧
       allLt 31 (fun j => decide (d4Rec.getD j 0 < 2)) = true :=
   Certificates.certificate9542.2.1
-
-theorem d4_caseA_check :
-    centOKP 3 2457 d4ChainAArrs d4ChainABaseArr d4Lines[0]! d4RelsA d4CAGens d4Keys d4CACert
-      1512 = true :=
-  Certificates.certificate9542.2.2
-
-theorem d4_caseB_check :
-    caseChainOK2P 2457 d4ChainBArrs d4ChainBBaseArr d4ChainBWords d4GenA d4GenB = true ∧
-      centOKP 3 2457 d4ChainBArrs d4ChainBBaseArr d4Lines[1]! d4RelsB d4CBGens d4Keys d4CBCert
-        648 = true :=
-  Certificates.certificate9545
-
-theorem d4_local_check :
-    localOK 2457 2457 d4Lines[0]! d4CACert.pts d4SelfPtA d4PairWitA = true ∧
-      localOK 2457 2457 d4Lines[1]! d4CBCert.pts d4SelfPtB d4PairWitB = true :=
-  Certificates.certificate9544
 
 @[expose] noncomputable def d4A : Equiv.Perm (Fin 2457) := permOfArr 2457 d4GenA
 
@@ -81,7 +68,7 @@ theorem card_d4P : Nat.card d4P = 211341312 := by
 theorem factorization_card_d4P_three :
     (Nat.card d4P).factorization 3 = 4 := by
   rw [card_d4P, show (211341312 : ℕ) = 3 ^ 4 * 2609152 by norm_num]
-  exact factorization_pow_mulG Nat.prime_three (by norm_num)
+  exact factorization_pow_mul Nat.prime_three (by norm_num)
 
 @[expose] noncomputable def d4Q : Subgroup (Equiv.Perm (Fin 2457)) :=
   closure (permsA 2457 d4QGens)
@@ -123,22 +110,13 @@ theorem d4_caseA :
     closure (permsA 2457 d4CAGens) = centralizer {d4X 0} ⊓ d4P ∧
       Nat.card (closure (permsA 2457 d4CAGens)) = 1512 :=
   case_centralizer2P (by norm_num) (by simp [d4ChainAArrs]) d4ChainABase_nodup rep_d4A rep_d4B
-    d4_chain_check.1 (rep_of_validA (d4Lines_valid (by norm_num))) d4Keys_lt d4_caseA_check
+    d4_chain_check.1 (rep_of_validA (d4Lines_valid (by norm_num))) d4Keys_lt CertificateChecks.KernelD4.caseA_ok
 
 theorem d4_caseB :
     closure (permsA 2457 d4CBGens) = centralizer {d4X 1} ⊓ d4P ∧
       Nat.card (closure (permsA 2457 d4CBGens)) = 648 :=
   case_centralizer2P (by norm_num) (by simp [d4ChainBArrs]) d4ChainBBase_nodup rep_d4A rep_d4B
-    d4_caseB_check.1 (rep_of_validA (d4Lines_valid (by norm_num))) d4Keys_lt d4_caseB_check.2
-
-theorem exists_mem_not_mem_zpowers {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE9 : Nat.card E = 9) (t : H) (ht3 : t ^ 3 = 1) : ∃ f ∈ E, f ∉ zpowers t := by
-  by_contra hc
-  push Not at hc
-  have h1 := Subgroup.card_le_of_le (show E ≤ zpowers t from hc)
-  rw [hE9, Nat.card_zpowers] at h1
-  have h2 : orderOf t ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one ht3)
-  omega
+    Certificates.certificate9545.1 (rep_of_validA (d4Lines_valid (by norm_num))) d4Keys_lt Certificates.certificate9545.2
 
 theorem d4_step {gs : Array (Array ℕ)} {c : ArrCert} {x : Array ℕ} {X : Equiv.Perm (Fin 2457)}
     (hx : Rep 2457 x X) (hX3 : X ^ 3 = 1) {fuel : ℕ} {selfPt pairWit : Array ℕ}
@@ -194,6 +172,7 @@ theorem d4_step {gs : Array (Array ℕ)} {c : ArrCert} {x : Array ℕ} {X : Equi
   rw [hD] at hbot
   exact hbot.le
 
+set_option maxRecDepth 100000 in
 theorem d4_k3
     {E W : Subgroup (Equiv.Perm (Fin 2457))} (hEP : E ≤ d4P)
     (hWP : W ≤ d4P) (hEa : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)
@@ -240,11 +219,11 @@ theorem d4_k3
     rcases (by omega : d4Rec.getD j 0 = 0 ∨ d4Rec.getD j 0 = 1) with h | h
     · rw [h] at hvE' ⊢
       exact d4_step (rep_of_validA (d4Lines_valid (by norm_num)))
-        (d4X_cube (by norm_num)) (centOKP_enum d4_caseA_check) d4_local_check.1 d4_caseA.1
+        (d4X_cube (by norm_num)) (centOKP_enum CertificateChecks.KernelD4.caseA_ok) Certificates.certificate9544.1 d4_caseA.1
         hE'P hW'P hE'a hE'9 hW'3 hE'W' he hvE'
     · rw [h] at hvE' ⊢
       exact d4_step (rep_of_validA (d4Lines_valid (by norm_num)))
-        (d4X_cube (by norm_num)) (centOKP_enum d4_caseB_check.2) d4_local_check.2 d4_caseB.1
+        (d4X_cube (by norm_num)) (centOKP_enum Certificates.certificate9545.2) Certificates.certificate9544.2 d4_caseB.1
         hE'P hW'P hE'a hE'9 hW'3 hE'W' he hvE'
   intro y hy
   have hyc : φ y ∈ centralizer ({φ v} : Set (Equiv.Perm (Fin 2457))) :=

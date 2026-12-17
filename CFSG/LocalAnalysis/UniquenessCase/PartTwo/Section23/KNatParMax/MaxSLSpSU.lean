@@ -13,7 +13,6 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherMaximalParabolics
 import CFSG.Quasithin.H13.U4ParPoint
 import CFSG.CGT.Timmesfeld75.Statements
 import CFSG.ClassicalGroups.UnitaryFlag.PointSylow
-import CFSG.Foundations
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.CurtisTits.SpecialLinear
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels

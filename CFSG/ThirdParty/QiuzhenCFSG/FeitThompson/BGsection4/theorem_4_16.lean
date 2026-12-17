@@ -12,6 +12,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_12_c
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_13
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_15
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.gorenstein_5_4_15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -25,22 +27,8 @@ section Main
 
 open scoped FixedPoints commutatorElement
 
-private theorem CFSG.generatorRank_at_least_three_of_elementaryAbelian_card_p3_local
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
-    [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 3) :
-    3 ≤ generatorRank A := by
-  let : CommGroup A := IsMulCommutative.instCommGroup
-  have hcard_dvd : Nat.card A ∣ p ^ Group.rank A := by
-    simpa using card_dvd_exponent_pow_rank' (G := A) (n := p) (fun a =>
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (show Monoid.exponent A ∣ p by simpa using IsElementaryAbelian.exponent_dvd_p p A) a)
-  rw [hA] at hcard_dvd
-  have hle_rank : 3 ≤ Group.rank A := by
-    exact (Nat.pow_dvd_pow_iff_le_right (Nat.Prime.one_lt (Fact.out : Nat.Prime p))).mp hcard_dvd
-  simpa [generatorRank_eq_group_rank] using hle_rank
 
-
-private theorem CFSG.commutatorAction_eq_bot_of_actsTrivially_local
+public theorem CFSG.commutatorAction_eq_bot_of_actsTrivially_local
     {R A : Type*} [Group R] [Group A] [MulDistribMulAction A R]
     (htriv : ActsTrivially (A := A) (G := R)) :
     commutatorAction (A := A) (G := R) = ⊥ := by
@@ -177,7 +165,7 @@ private theorem CFSG.theorem_4_16_large_omega_card_exp
   have hΩrank : groupRank Ω ≤ 2 :=
     (groupRank_le_of_subgroup (R := R) (S := Ω)).trans hrank
   have hΩcard_le : Nat.card Ω ≤ p ^ 3 :=
-    proposition_4_8_a (R := Ω) (p := p) hΩrank hΩexp
+    CFSG.natCard_le_p_cubed_of_groupRank_le_two_and_exponent_p_local (R := Ω) (p := p) hΩrank hΩexp
   obtain ⟨n, hn⟩ := hΩp.exists_card_eq
   have hn_ge_three : 3 ≤ n := by
     have hgt : p ^ 2 < Nat.card Ω := lt_of_not_ge (by simpa [Ω] using hOmega_large)
@@ -208,7 +196,7 @@ private theorem CFSG.theorem_4_16_large_omega_not_commutative
   }
   let : IsElementaryAbelian p Ω := hΩelem
   have hΩgen_three : 3 ≤ generatorRank Ω :=
-    generatorRank_at_least_three_of_elementaryAbelian_card_p3_local
+    CFSG.generatorRank_at_least_three_of_elementaryAbelian_card_p3_for_415
       (p := p) (A := Ω) (by simpa [Ω] using hΩcard)
   have hΩgen_le_rank : generatorRank Ω ≤ groupRank R :=
     generatorRank_le_groupRank_of_isPGroup_abelian_subgroup
@@ -242,8 +230,8 @@ public theorem CFSG.isExtraspecial_of_noncommutative_card_p3_exponent_p
   have hcenter_lt_top : Subgroup.center K < (⊤ : Subgroup K) :=
     lt_of_le_of_ne le_top hcenter_ne_top
   have hcenter_card_lt : Nat.card (Subgroup.center K) < p ^ 3 := by
-    have hlt := natCard_lt_of_subgroup_lt_local (G := K)
-      (H := Subgroup.center K) (K := (⊤ : Subgroup K)) hcenter_lt_top
+    have hlt := SignalizerFunctor.Helpers.subgroup_card_strict_mono (GroupType := K)
+      (smaller := Subgroup.center K) (larger := (⊤ : Subgroup K)) hcenter_lt_top
     simpa [hKcard] using hlt
   have hcenter_p : IsPGroup p (Subgroup.center K) :=
     (Fact.out : IsPGroup p K).to_subgroup (Subgroup.center K)
@@ -370,7 +358,7 @@ private theorem CFSG.omega₁_centralizer_eq_derivedSubgroup_map_of_extraspecial
   let ΩCmap : Subgroup R := ΩC.map C.subtype
   let ZSmap : Subgroup R := (Subgroup.center S).map S.subtype
   have hΩC_le_S : ΩCmap ≤ S := by
-    simpa [ΩCmap, ΩC, C, S] using omega₁_map_subtype_le (G := R) (p := p) C
+    simpa [ΩCmap, ΩC, C, S] using CFSG.omega₁_subgroup_map_le_global (G := R) (p := p) C
   have hΩC_le_C : ΩCmap ≤ C := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
@@ -416,7 +404,7 @@ private theorem CFSG.omega₁_centralizer_eq_derivedSubgroup_map_of_extraspecial
   let : Fact (IsPGroup p C) := ⟨hCp⟩
   let : Nontrivial C := hC_nontriv
   have hΩC_ge_p : p ≤ Nat.card ΩC :=
-    prime_le_natCard_omega₁_of_nontrivial_pGroup (G := C) (p := p)
+    CFSG.prime_le_natCard_omega₁_of_nontrivial_pGroup_early (G := C) (p := p)
   have hΩC_card : Nat.card ΩC = p := le_antisymm hΩC_le_p hΩC_ge_p
   have hΩCmap_card : Nat.card ΩCmap = p := by
     rw [hΩC_card_map, hΩC_card]
@@ -441,7 +429,7 @@ private theorem CFSG.centralizer_omega₁_cyclic_of_extraspecial_omega₁
   let ΩCmap : Subgroup R := ΩC.map C.subtype
   let ZSmap : Subgroup R := (Subgroup.center S).map S.subtype
   have hΩC_le_S : ΩCmap ≤ S := by
-    simpa [ΩCmap, ΩC, C, S] using omega₁_map_subtype_le (G := R) (p := p) C
+    simpa [ΩCmap, ΩC, C, S] using CFSG.omega₁_subgroup_map_le_global (G := R) (p := p) C
   have hΩC_le_C : ΩCmap ≤ C := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
@@ -487,9 +475,9 @@ private theorem CFSG.centralizer_omega₁_cyclic_of_extraspecial_omega₁
   let : Fact (IsPGroup p C) := ⟨hCp⟩
   let : Nontrivial C := hC_nontriv
   have hΩC_ge_p : p ≤ Nat.card ΩC :=
-    prime_le_natCard_omega₁_of_nontrivial_pGroup (G := C) (p := p)
+    CFSG.prime_le_natCard_omega₁_of_nontrivial_pGroup_early (G := C) (p := p)
   have hΩC_card : Nat.card ΩC = p := le_antisymm hΩC_le_p hΩC_ge_p
-  exact isCyclic_of_natCard_omega₁_eq_prime (G := C) (p := p) hpodd hΩC_card
+  exact CFSG.isCyclic_of_natCard_omega₁_eq_prime_early (G := C) (p := p) hpodd hΩC_card
 
 private theorem CFSG.commutator_with_top_lt_of_nontrivial_normal_pSubgroup
     {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime] [Fact (IsPGroup p R)]
@@ -583,11 +571,11 @@ private theorem CFSG.theorem_4_16_noncentral_commutator_card
   obtain ⟨n, hnT⟩ := hT_p.exists_card_eq
   have hn_gt_one : 1 < n := by
     have hcard_gt : p ^ 1 < p ^ n := by
-      simpa [hDcard, hnT] using natCard_lt_of_subgroup_lt_local (G := R) hD_lt_T
+      simpa [hDcard, hnT] using SignalizerFunctor.Helpers.subgroup_card_strict_mono (GroupType := R) hD_lt_T
     exact (Nat.pow_lt_pow_iff_right (Fact.out : Nat.Prime p).one_lt).1 hcard_gt
   have hn_lt_three : n < 3 := by
     have hcard_lt : p ^ n < p ^ 3 := by
-      simpa [hnT, hScard] using natCard_lt_of_subgroup_lt_local (G := R) hT_lt_S
+      simpa [hnT, hScard] using SignalizerFunctor.Helpers.subgroup_card_strict_mono (GroupType := R) hT_lt_S
     exact (Nat.pow_lt_pow_iff_right (Fact.out : Nat.Prime p).one_lt).1 hcard_lt
   have hn_eq_two : n = 2 := by omega
   exact ⟨by simpa [D, T] using hD_le_T, by simpa [T] using hT_lt_S,
@@ -861,7 +849,7 @@ private theorem CFSG.omega₁_centralizer_noncentral_eq_commutator_for_416
     have hTcard' : Nat.card T = p ^ 2 := by
       simpa [T] using hTcard
     have hcard_lt : p ^ 2 < Nat.card U := by
-      simpa [hTcard'] using natCard_lt_of_subgroup_lt_local (G := R) hT_lt_U
+      simpa [hTcard'] using SignalizerFunctor.Helpers.subgroup_card_strict_mono (GroupType := R) hT_lt_U
     exact (not_le_of_gt hcard_lt) hUcard_le
   exact le_antisymm hΩCmap_le_T hT_le_ΩCmap
 
@@ -1174,7 +1162,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
         have hKcard : Nat.card K = p := by
           calc
             Nat.card K = Nat.card (↥(T ⊓ C : Subgroup R)) := by
-              exact natCard_subgroupOf_eq (T ⊓ C : Subgroup R) T inf_le_left
+              exact CFSG.rankThree_card_subgroupOf_eq (T ⊓ C : Subgroup R) T inf_le_left
             _ = p := hT_inf_C_card
         have hquot_card : Nat.card (T ⧸ qT.ker) = p := by
           have hmul :
@@ -1205,14 +1193,14 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
       have hB_card : Nat.card B = p := by
         calc
           Nat.card B = Nat.card Bq := by
-            exact natCard_subgroupOf_eq Bq Q hBq_le_Q
+            exact CFSG.rankThree_card_subgroupOf_eq Bq Q hBq_le_Q
           _ = p := by simpa [Bq] using hTmap_card
       have hB_inv : IsInvariant A Q B := by
         let : IsInvariant A (R ⧸ C) Bq := hBq_inv
         simpa [B, Bq, Q] using isInvariant_subgroupOf Bq Q
       obtain ⟨y, hyS, hy_not_T⟩ :
           ∃ y : R, y ∈ S ∧ y ∉ T :=
-        IsConcreteLE.not_le_iff_exists.mp (not_le_of_gt hT_lt_S)
+        not_le_iff_exists_mem_notMem.mp (not_le_of_gt hT_lt_S)
       let θ : C_T →* T :=
         { toFun := fun c =>
             ⟨⁅y, (c : R)⁆, by
@@ -1239,7 +1227,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
             calc
               ⁅y, ((c * d : C_T) : R)⁆ =
                   ⁅y, (c : R)⁆ * (c : R) * ⁅y, (d : R)⁆ * (c : R)⁻¹ := by
-                simpa using commutator_mul_right y (c : R) (d : R)
+                simpa using commutatorElement_mul_right_eq_mul_conj y (c : R) (d : R)
               _ = ⁅y, (c : R)⁆ * ((c : R) * ⁅y, (d : R)⁆ * (c : R)⁻¹) := by
                 simp [mul_assoc]
               _ = ⁅y, (c : R)⁆ * ⁅y, (d : R)⁆ := by
@@ -1263,7 +1251,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
       have hTsub_card : Nat.card Tsub = p ^ 2 := by
         calc
           Nat.card Tsub = Nat.card T := by
-            exact natCard_subgroupOf_eq T S hT_le_S
+            exact CFSG.rankThree_card_subgroupOf_eq T S hT_le_S
           _ = p ^ 2 := by simpa [T] using hTcard
       have hS_card : Nat.card S = p ^ 3 := by
         simpa [S] using hΩcard
@@ -1531,7 +1519,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
       have hΩX_card : Nat.card (omega₁ (G := X) (p := p)) = p :=
         le_antisymm hΩX_card_le_p hΩX_card_ge_p
       have hXcyc : IsCyclic X :=
-        isCyclic_of_natCard_omega₁_eq_prime (G := X) (p := p) hpodd hΩX_card
+        CFSG.isCyclic_of_natCard_omega₁_eq_prime_early (G := X) (p := p) hpodd hΩX_card
       have hCT_le_TX : C_T ≤ T ⊔ X := by
         let : CommGroup Q := IsMulCommutative.instCommGroup
         let : B.Normal := Subgroup.normal_of_isMulCommutative B
@@ -1595,12 +1583,12 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
             calc
               ⁅s, r⁆ = ⁅s, s0 * x0⁆ := by rw [hsx]
               _ = ⁅s, s0⁆ * s0 * ⁅s, x0⁆ * s0⁻¹ := by
-                simpa using commutator_mul_right s s0 x0
+                simpa using commutatorElement_mul_right_eq_mul_conj s s0 x0
               _ = ⁅s, s0⁆ * (s0 * ⁅s, x0⁆ * s0⁻¹) := by simp [mul_assoc]
           simpa [hcomm_eq] using hprod
         exact hcent_quot (by simpa [T, D] using hT_le_D)
       obtain ⟨z, hzT, hz_not_D⟩ : ∃ z : R, z ∈ T ∧ z ∉ D :=
-        IsConcreteLE.not_le_iff_exists.mp (by simpa [T, D] using hcent_quot)
+        not_le_iff_exists_mem_notMem.mp (by simpa [T, D] using hcent_quot)
       let zT : T := ⟨z, hzT⟩
       let DsubT : Subgroup T := D.subgroupOf T
       have hDsubT_normal : DsubT.Normal :=
@@ -1609,7 +1597,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
       have hDsubT_card : Nat.card DsubT = p := by
         calc
           Nat.card DsubT = Nat.card D := by
-            exact natCard_subgroupOf_eq D T (by simpa [D, T] using hD_le_T)
+            exact CFSG.rankThree_card_subgroupOf_eq D T (by simpa [D, T] using hD_le_T)
           _ = p := hDcard
       have hT_card : Nat.card T = p ^ 2 := by
         simpa [T] using hTcard
@@ -1710,7 +1698,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
           calc
             ⁅x', (tS : R) * (uS : R)⁆ =
                 ⁅x', (tS : R)⁆ * (tS : R) * ⁅x', (uS : R)⁆ * (tS : R)⁻¹ := by
-              simpa using commutator_mul_right x' (tS : R) (uS : R)
+              simpa using commutatorElement_mul_right_eq_mul_conj x' (tS : R) (uS : R)
             _ = (tS : R) * ⁅x', (uS : R)⁆ * (tS : R)⁻¹ := by
               rw [hxt_one]
               simp [mul_assoc]
@@ -1995,7 +1983,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
             (Subgroup.mem_centralizer_iff.mp (hX_le_CT hx0)) t ht
           exact (commutatorElement_eq_one_iff_mul_comm).2 hcent.symm
         have hcomm_eq : ⁅r, t⁆ = ⁅s0, t⁆ := by
-          rw [← hsx, commutator_mul_left, hx0t_one]
+          rw [← hsx, commutatorElement_mul_left_eq_conj_mul, hx0t_one]
           simp
         simpa [hcomm_eq] using hs0tD
       have hxi_ty_one : ⁅x ^ i, ty⁆ = 1 := by
@@ -2015,7 +2003,7 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
           α • ⁅x, y⁆ = ⁅α • x, α • y⁆ := hα_xy_comm
           _ = ⁅x ^ i, y ^ j * ty⁆ := by rw [← hiR, hαy_eq]
           _ = ⁅x ^ i, y ^ j⁆ := by
-            rw [commutator_mul_right, hxi_ty_one]
+            rw [commutatorElement_mul_right_eq_mul_conj, hxi_ty_one]
             simp [mul_assoc]
       let qD : R →* R ⧸ D := QuotientGroup.mk' D
       have hqDxy_center : ⁅qD x, qD y⁆ ∈ Subgroup.center (R ⧸ D) := by

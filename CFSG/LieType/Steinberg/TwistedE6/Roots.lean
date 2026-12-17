@@ -7,22 +7,13 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
 namespace CFSG.LieType.Steinberg.TwistedE6
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minuscule
-
-theorem addMonoidHom_ext_single {m n : ℕ} {f g : (Fin m → ℤ) →+ (Fin n → ℤ)}
-    (h : ∀ l, f (Pi.single l 1) = g (Pi.single l 1)) : f = g := by
-  refine AddMonoidHom.functions_ext _ f g fun l x => ?_
-  have hx : (Pi.single l x : Fin m → ℤ) = x • Pi.single l 1 := by
-    ext j
-    by_cases hj : j = l
-    · subst hj; simp
-    · simp [hj]
-  rw [hx, map_zsmul, map_zsmul, h l]
 
 @[expose] def proj : (Fin (Tag.rank .E6) → ℤ) →+ (Fin (Tag.rank .F4) → ℤ) where
   toFun := orbitSum orbitMap
@@ -248,13 +239,13 @@ theorem twistSign_of_rho_eq {α : Fin (Tag.rank .E6) → ℤ} (hα : IsRoot .E6 
     rfl
 
 theorem twistSign_single (i : Fin (Tag.rank .E6)) : twistSign (Pi.single i 1) = 1 := by
-  rw [← MinData.root_basis i, twistSign_root (lt_of_lt_of_le i.2 MinData.rank_le_length),
+  rw [← Adjoint.root_simple i, twistSign_root (lt_of_lt_of_le i.2 MinData.rank_le_length),
     epsBit_single]
   rfl
 
 theorem twistSign_neg_single (i : Fin (Tag.rank .E6)) : twistSign (-Pi.single i 1) = 1 := by
   rw [← MinData.root_image_self i,
-    twistSign_root (MinData.image_lt (lt_of_lt_of_le i.2 MinData.rank_le_length) i),
+    twistSign_root (Chevalley.RootWalk.rootCertificate_image_lt (lt_of_lt_of_le i.2 MinData.rank_le_length) i),
     epsBit_image_self]
   rfl
 
@@ -291,3 +282,16 @@ theorem map_sigma_rootGroup (θ : k →+* k) (hθ : Function.Surjective θ)
 end Sigma
 
 end CFSG.LieType.Steinberg.TwistedE6
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedE6
+open scoped commutatorElement
+
+public theorem _root_.CFSG.StandardType.LieKnownR2.Short.teCenter_rho_add (a b : Fin (Tag.rank .E6) → ℤ) : rho (a + b) = rho a + rho b :=
+  rhoHom.map_add a b
+
+end CFSG.ClassicalInvolution.RouteD

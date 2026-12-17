@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09TD4G2A
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,16 +24,10 @@ instance td4g2Inn_normal (X : Type) [Group X] : (td4g2Inn X).Normal where
     obtain ⟨g, rfl⟩ := hn
     exact ⟨φ g, MulEquiv.ext fun x => by simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]⟩
 
-theorem td4g2_fix_pow {X : Type} [Group X] {β : MulAut X} {y : X} (hy : β y = y) (k : ℕ) :
-    (β ^ k) y = y := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, hy, ih]
-
 theorem td4g2_fix_apply {X : Type} [Group X] {β : MulAut X} {v x : X} (hv : β v = v)
     (hx : β x = x) (k : ℕ) : (β ^ k * MulAut.conj v) x = v * x * v⁻¹ := by
-  rw [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, td4g2_fix_pow hv,
-    td4g2_fix_pow hx]
+  rw [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hv,
+    HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hx]
 
 theorem td4g2_commute {X : Type} [Group X] (hZ : ∀ z : X, (∀ x, z * x = x * z) → z = 1)
     {β : MulAut X} (hβ3 : β ^ 3 = 1) {k : ℕ} {v : X} {α : MulAut X}
@@ -142,25 +138,6 @@ theorem td4g2_normal_form {f : ℕ} (hf : 1 ≤ f) {σ : K ≃+* K} (hK : Nat.ca
 
 end Normal
 
-theorem td4g2_autFix_conj {X : Type} [Group X] (g α : MulAut X) :
-    Nonempty (↥(CFSG.RankThree.PartTwo.Sec4.autFix (g * α * g⁻¹)) ≃*
-      ↥(CFSG.RankThree.PartTwo.Sec4.autFix α)) := by
-  rw [← CFSG.RankThree.PartTwo.Sec4.mulAut_congr_eq_conj]
-  exact ⟨CFSG.RankThree.PartTwo.Sec4.autFixCongrEquiv g α⟩
-
-theorem td4g2_autFix_inv {X : Type} [Group X] (α : MulAut X) :
-    CFSG.RankThree.PartTwo.Sec4.autFix α⁻¹ = CFSG.RankThree.PartTwo.Sec4.autFix α := by
-  ext x
-  rw [CFSG.RankThree.PartTwo.Sec4.mem_autFix, CFSG.RankThree.PartTwo.Sec4.mem_autFix]
-  constructor
-  · intro h
-    have := congrArg α h
-    rw [MulAut.inv_apply, MulEquiv.apply_symm_apply] at this
-    exact this.symm
-  · intro h
-    rw [MulAut.inv_apply, MulEquiv.symm_apply_eq]
-    exact h.symm
-
 theorem td4g2_catalog_of_fix {q : TauCeti.PrimePower} (hq2 : q.p = 2)
     (hq : 2 < q.card ∧ ¬ 3 ∣ q.card)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (q.p ^ q.exponent) ^ 3) {σ : K ≃+* K}
@@ -180,9 +157,9 @@ theorem td4g2_catalog_of_fix {q : TauCeti.PrimePower} (hq2 : q.p = 2)
     have hiso : Nonempty (↥(CFSG.RankThree.PartTwo.Sec4.autFix β) ≃*
         ↥(CFSG.RankThree.PartTwo.Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ))) := by
       rcases hg with rfl | rfl
-      · exact td4g2_autFix_conj g _
-      · obtain ⟨e⟩ := td4g2_autFix_conj g _
-        exact ⟨e.trans (MulEquiv.subgroupCongr (td4g2_autFix_inv _))⟩
+      · exact K148FTwoH.k2h_autFix_conj g _
+      · obtain ⟨e⟩ := K148FTwoH.k2h_autFix_conj g _
+        exact ⟨e.trans (MulEquiv.subgroupCongr (autFix_inv' _))⟩
     obtain ⟨e⟩ := hiso
     obtain ⟨i, hi, ⟨e'⟩⟩ := td4g2_fixSub_catalog hq hK hσ
     exact ⟨i, hi, ⟨e.trans e'⟩⟩
@@ -243,61 +220,13 @@ theorem td4g2_fix_lift {G : Type} [Group G] [Finite G] (T : Subgroup G) (hT : ¬
   rw [← h2]
   group
 
-theorem td4g2_comp_ne_bot {H : Type} [Group H] [Finite H] {p : ℕ} {Y : Subgroup H}
-    (h : GLAPLayer p Y ≠ ⊥) : ∃ K : Subgroup H, GLAPComponent p Y K ∧ K ≠ ⊥ := by
-  by_contra hc
-  push Not at hc
-  apply h
-  unfold GLAPLayer
-  exact le_bot_iff.1 (sSup_le fun K hK => (hc K hK).le)
-
-theorem td4g2_normalizer_centralizer {G : Type} [Group G] {g b : G} (hgb : g * b = b * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) := by
-  have hb1 : g⁻¹ * b = b * g⁻¹ := by
-    calc g⁻¹ * b = g⁻¹ * (b * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * b) * g⁻¹ := by rw [hgb]
-      _ = b * g⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hh
-    calc g * h * g⁻¹ * b = g * h * (g⁻¹ * b) := by group
-      _ = g * h * (b * g⁻¹) := by rw [hb1]
-      _ = g * (h * b) * g⁻¹ := by group
-      _ = g * (b * h) * g⁻¹ := by rw [hh]
-      _ = (g * b) * h * g⁻¹ := by group
-      _ = (b * g) * h * g⁻¹ := by rw [hgb]
-      _ = b * (g * h * g⁻¹) := by group
-  · intro hh
-    have hgb' : g⁻¹ * b * g = b := by
-      rw [mul_assoc, ← hgb, inv_mul_cancel_left]
-    calc h * b = h * (g⁻¹ * b * g) := by rw [hgb']
-      _ = g⁻¹ * (g * h * g⁻¹ * b) * g := by group
-      _ = g⁻¹ * (b * (g * h * g⁻¹)) * g := by rw [hh]
-      _ = (g⁻¹ * b * g) * h := by group
-      _ = b * h := by rw [hgb']
-
-theorem td4g2_congr_apply {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (φ : MulAut X) (x : X) :
-    MulAut.congr e φ (e x) = e (φ x) := by
-  simp [MulAut.congr_apply]
-
 theorem td4g2_mk_eq_iff {G : Type} [Group G] [Finite G] {L : Subgroup G} (x y : ↥L) :
     (QuotientGroup.mk x : PQuot 3 L) = QuotientGroup.mk y ↔
       (x : G)⁻¹ * (y : G) ∈ GLAPPrimeCoreOf 3 L := by
   rw [QuotientGroup.eq]
-  have h := CFSG.LocalAnalysis.GLTheoremA.CatB.mem_primeCoreOf_iff (p := 3) (L := L) (x⁻¹ * y)
+  have h := HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff (p := 3) (H := L) (x⁻¹ * y)
   rw [← h]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-
-theorem td4g2_core_bot {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (h3 : 3 ∣ Nat.card S) :
-    GLAPPrimeCore 3 S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 S) with h | h
-  · exact h
-  · exfalso
-    have hc : Nat.Coprime 3 (Nat.card (GLAPPrimeCore 3 S)) := CFSG.pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hc
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hc h3
 
 end CFSG.LocalAnalysis.GLTheoremA
 

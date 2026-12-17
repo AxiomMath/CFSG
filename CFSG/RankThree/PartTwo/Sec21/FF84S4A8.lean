@@ -75,10 +75,6 @@ theorem involution_cent_P_key : ∀ g : P8, g * cc = cc * g → g * dd = dd * g 
     rw [hg i]
     exact centVals_key (g 6) c6 d6 (g 7) c7 d7 (g 0) (g 3) hinv hne i
 
-theorem involution_cent_P_eq (g : P8) (h1 : g * cc = cc * g) (h2 : g * dd = dd * g)
-    (h3 : g * g = 1) (h4 : g ≠ 1) : g = swap 6 7 :=
-  involution_cent_P_key g h1 h2 h3 h4
-
 theorem A_cent_P_inv_involution : ∀ g ∈ CenS Pm, orderOf g = 2 → g = Equiv.swap 6 7 := by
   intro g hg ho
   rw [mem_CenS_Pm_iff] at hg
@@ -90,6 +86,6 @@ theorem A_cent_P_inv_involution : ∀ g ∈ CenS Pm, orderOf g = 2 → g = Equiv
     intro h
     rw [h, orderOf_one] at ho
     exact absurd ho (by norm_num)
-  exact involution_cent_P_eq g hg.1 hg.2 hsq hne
+  exact involution_cent_P_key g hg.1 hg.2 hsq hne
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S4

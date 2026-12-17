@@ -170,9 +170,6 @@ theorem locCov_hit {n : ℕ} {pts : Array (Array ℕ)} {reps : Array LocRep} {i 
     rw [Std.HashMap.get?_eq_getElem?, Std.HashMap.getElem?_insert]
     simp
 
-theorem eE_lt_of_valid {n : ℕ} {x : Array ℕ} (h : eltValid n x = true) : eE n x < 2 :=
-  ((eltValid_iff (ZMod 3) x).1 h).2.2.1
-
 theorem locCover_of {n : ℕ} (hn : 0 < n) {pts : Array (Array ℕ)} {reps : Array LocRep}
     (hkey : ∀ i < pts.size, ∀ j < pts.size, eltKey n pts[i]! = eltKey n pts[j]! → i = j)
     (hval : ∀ i < pts.size, eltValid n pts[i]! = true)
@@ -202,8 +199,8 @@ theorem locCover_of {n : ℕ} (hn : 0 < n) {pts : Array (Array ℕ)} {reps : Arr
     have vx := eltValid_eltConj hn (hval si' hsi') (hrep ri' hri').1
     have vt := eltValid_eltConj hn (hval si' hsi') (hrep ri' hri').2
     simp only [hri', hsi', decide_true, Bool.true_and, Bool.and_eq_true]
-    exact ⟨eltEq_of_key (eE_lt_of_valid vx) (eE_lt_of_valid (hval i hi)) k1.symm,
-      eltEq_of_key (eE_lt_of_valid vt) (eE_lt_of_valid (hval j hj)) k2.symm⟩
+    exact ⟨eltEq_of_key (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.Loc.eE_lt_two vx) (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.Loc.eE_lt_two (hval i hi)) k1.symm,
+      eltEq_of_key (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.Loc.eE_lt_two vt) (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.Loc.eE_lt_two (hval j hj)) k2.symm⟩
   · left
     simpa using hc
 

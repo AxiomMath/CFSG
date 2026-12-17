@@ -81,7 +81,7 @@ theorem lemma_15_2_21_one_W {H₁ H₂ : Subgroup G} (hs : Setting152 T Mc M) (h
         _ ≤ conjClosure (oTwoUpper H) Mc ⊔ T := sup_le_sup_right (le_conjClosure _ _) T
     have hTK : T ≤ conjClosure (oTwoUpper H) Mc ⊔ T := le_sup_right
     have h1 : pCoreOf 2 (conjClosure (oTwoUpper H) Mc ⊔ T) ≤ pCoreOf 2 H :=
-      pCoreOf_le_pCoreOf_of_sylow hHK hT2 hH.1.1 (isSylowTwoOf_of_le151 hs.qtfe.sylow hTK).2.2
+      pCoreOf_le_pCoreOf_of_sylow hHK hT2 hH.1.1 (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTK).2.2
     exact h1.trans hQS
   exact ⟨KS_eq_sup152 hP hSyl, fun t ht htS =>
     conjSub_oTwoUpper_eq152 hP hSyl hT2 S_le_T152 hH.1.1 ht htS, hKc',

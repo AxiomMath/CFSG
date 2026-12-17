@@ -17,14 +17,14 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.MaxD2 CFSG.KD.K36K CFSG.KD.CoreD2K
 theorem tab0 : TabRep (unpack 12 4 (GP 0)) (List.formPerm [0, 3] * List.formPerm [2, 9] *
     List.formPerm [4, 10] * List.formPerm [5, 11] : Equiv.Perm (Fin 12)) :=
   ⟨size_u _, fun x => by
-    rw [get_u x.2]
+    rw [SporSch.unpack_getT x.2]
     revert x
     decide +kernel⟩
 
 theorem tab1 : TabRep (unpack 12 4 (GP 1)) (List.formPerm [0, 7, 8] * List.formPerm [1, 2, 3] *
     List.formPerm [4, 11, 10] * List.formPerm [5, 9, 6] : Equiv.Perm (Fin 12)) :=
   ⟨size_u _, fun x => by
-    rw [get_u x.2]
+    rw [SporSch.unpack_getT x.2]
     revert x
     decide +kernel⟩
 

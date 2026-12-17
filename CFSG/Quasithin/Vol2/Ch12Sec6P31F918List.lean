@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.F9
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31F918ListAux
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecFB
 import all CFSG.Milestones.ASVolI.F9
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,24 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.RonanF918 CFSG.LieTy
   S126 S126P31 F126
 open CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
-
-theorem exists_mul_of_mem_sup {G : Type} [Group G] {N F : Subgroup G}
-    (hF : F ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ F) :
-    ∃ c ∈ N, ∃ f ∈ F, x = c * f := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ c ∈ N, ∃ f ∈ F, x = c * f}
-      mul_mem' := by
-        rintro _ _ ⟨c₁, hc₁, f₁, hf₁, rfl⟩ ⟨c₂, hc₂, f₂, hf₂, rfl⟩
-        refine ⟨c₁ * (f₁ * c₂ * f₁⁻¹), N.mul_mem hc₁ ?_, f₁ * f₂, F.mul_mem hf₁ hf₂, by group⟩
-        exact (Subgroup.mem_normalizer_iff.1 (hF hf₁) c₂).1 hc₂
-      one_mem' := ⟨1, N.one_mem, 1, F.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨c, hc, f, hf, rfl⟩
-        refine ⟨f⁻¹ * c⁻¹ * f⁻¹⁻¹, ?_, f⁻¹, F.inv_mem hf, by group⟩
-        exact (Subgroup.mem_normalizer_iff.1 (hF (F.inv_mem hf)) c⁻¹).1 (N.inv_mem hc) }
-  have hN : N ≤ S := fun c hc => ⟨c, hc, 1, F.one_mem, by simp⟩
-  have hF' : F ≤ S := fun f hf => ⟨1, N.one_mem, f, hf, by simp⟩
-  exact (sup_le hN hF') hx
 
 section Setting
 
@@ -46,7 +30,7 @@ theorem hypF_9_18_of (h : HypF918 T V L V₁ Vp H K) :
     · intro hx
       have hx' : x ∈ conjClosure K T ⊔ ((L ⊔ T) ⊓ H) := h.H_eq.le hx
       obtain ⟨c, hc, f, hf, rfl⟩ :=
-        exists_mul_of_mem_sup ((inf_le_right : (L ⊔ T) ⊓ H ≤ H).trans h.K₀_normal) hx'
+        SBd8.mem_sup_of_le_normalizer ((inf_le_right : (L ⊔ T) ⊓ H ≤ H).trans h.K₀_normal) hx'
       exact ⟨c, f, hc, hf, rfl⟩
     · rintro ⟨c, f, hc, hf, rfl⟩
       exact H.mul_mem (h.K₀_le_H hc) hf.2

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 
 public section
@@ -29,23 +34,12 @@ theorem mem_pPrimeGen_of_coprime {Y : Subgroup G} {x : G} (hx : x ∈ Y)
     (h : (orderOf x).Coprime p) : x ∈ pPrimeGen p Y :=
   Subgroup.subset_closure ⟨hx, h⟩
 
-private theorem mem_zpowers_pow_of_coprime_orderOf {x : G} {n : ℕ}
-    (h : Nat.Coprime n (orderOf x)) : x ∈ Subgroup.zpowers (x ^ n) := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr h
-  refine ⟨a, ?_⟩
-  have hxo : x ^ (orderOf x : ℤ) = 1 := by rw [zpow_natCast, pow_orderOf_eq_one]
-  have h1 : x ^ (a * n + b * (orderOf x : ℤ)) = x := by rw [hab, zpow_one]
-  have h2 : x ^ (a * n + b * (orderOf x : ℤ)) = x ^ (a * n) := by
-    rw [zpow_add, mul_comm b, zpow_mul x _ b, hxo, one_zpow, mul_one]
-  calc (x ^ n) ^ a = x ^ (a * n) := by rw [← zpow_natCast, ← zpow_mul, mul_comm]
-    _ = x := h2.symm.trans h1
-
 theorem pPrimeGen_le_of_pow_mem {X N : Subgroup G} (h : ∀ x ∈ X, ∃ k : ℕ, x ^ p ^ k ∈ N) :
     pPrimeGen p X ≤ N := by
   refine (Subgroup.closure_le N).mpr fun x hx => ?_
   obtain ⟨k, hk⟩ := h x hx.1
   have hcop : Nat.Coprime (p ^ k) (orderOf x) := Nat.Coprime.pow_left k hx.2.symm
-  exact (Subgroup.zpowers_le.mpr hk) (mem_zpowers_pow_of_coprime_orderOf hcop)
+  exact (Subgroup.zpowers_le.mpr hk) (A4.mem_zpowers_pow_of_coprime hcop)
 
 theorem exists_pow_mem_pPrimeGen [Finite G] [Fact p.Prime] {X : Subgroup G} {x : G}
     (hx : x ∈ X) : ∃ k : ℕ, x ^ p ^ k ∈ pPrimeGen p X := by
@@ -146,37 +140,16 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom h * g⁻¹ = h := by
-      simp [mul_assoc]
-    rw [this]
-    exact hh
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem conjugate_mul (H : Subgroup G) (g h : G) :
     conjugate H (g * h) = conjugate (conjugate H g) h := by
   ext x
-  simp only [mem_conjugate_iff]
+  simp only [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   rw [show g * h * x * (g * h)⁻¹ = g * (h * x * h⁻¹) * g⁻¹ by group]
-
-theorem conjugate_mono {H K : Subgroup G} (h : H ≤ K) (g : G) : conjugate H g ≤ conjugate K g :=
-  Subgroup.map_mono h
-
-theorem conjugate_eq_self_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjugate H g = H := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hg x).symm
 
 theorem conjugate_le_normalClosure (J : Subgroup G) (g : G) :
     conjugate J g ≤ Subgroup.normalClosure (J : Set G) := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
   have h1 : g * x * g⁻¹ ∈ Subgroup.normalClosure (J : Set G) := Subgroup.subset_normalClosure hx
   have := (Subgroup.normalClosure_normal (s := (J : Set G))).conj_mem _ h1 g⁻¹
   simpa [mul_assoc] using this
@@ -223,21 +196,13 @@ theorem normalClosure_le_of_forall_exists_conjugate_eq {J I : Subgroup G} (hJI :
   obtain ⟨c, hcx⟩ := isConj_iff.mp hc
   obtain ⟨i, hi, hconj⟩ := h c⁻¹
   have hx1 : x ∈ conjugate J c⁻¹ := by
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have : c⁻¹ * x * c⁻¹⁻¹ = a := by rw [← hcx]; group
     rw [this]
     exact ha
-  rw [hconj, mem_conjugate_iff] at hx1
+  rw [hconj, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx1
   have := I.mul_mem (I.mul_mem (I.inv_mem hi) (hJI hx1)) hi
   simpa [mul_assoc] using this
-
-theorem mem_centralizer_of_conjNormal_eq_one {V : Subgroup G} [V.Normal] {g : G}
-    (h : MulAut.conjNormal (H := V) g = 1) : g ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have h1 := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) h
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  exact (mul_inv_eq_iff_eq_mul.mp h1).symm
 
 end Conj
 
@@ -288,7 +253,7 @@ theorem le_conjugate_inv_of_conjugate_le {R X : Subgroup G} {l : G}
       have hBX : A.map X.subtype ≤ X := by
         rintro _ ⟨a, -, rfl⟩
         exact a.2
-      have hB'R : conjugate (A.map X.subtype) l ≤ R := (conjugate_mono hBX l).trans hl
+      have hB'R : conjugate (A.map X.subtype) l ≤ R := (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hBX l).trans hl
       have hBe : IsElementaryAbelian p (A.map X.subtype) := isElementaryAbelian_map hA.1 _
       have hB'e : IsElementaryAbelian p (conjugate (A.map X.subtype) l) :=
         isElementaryAbelian_map hBe _
@@ -297,14 +262,14 @@ theorem le_conjugate_inv_of_conjugate_le {R X : Subgroup G} {l : G}
         rw [Subgroup.card_map_of_injective (MulAut.conj l⁻¹).injective,
           Subgroup.card_map_of_injective X.subtype_injective]
       have hmem : (conjugate (A.map X.subtype) l).subgroupOf R ∈ elemThompsonFamily R p :=
-        ⟨isElementaryAbelian_subgroupOf hB'e, by rw [card_subgroupOf_eq hB'R, hcard, hA.2, hXe]⟩
+        ⟨isElementaryAbelian_subgroupOf hB'e, by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hB'R, hcard, hA.2, hXe]⟩
       have hB'J : conjugate (A.map X.subtype) l ≤ (elemThompson R p).map R.subtype := by
         rw [← Subgroup.map_subgroupOf_eq_of_le hB'R]
         exact Subgroup.map_mono (le_elemThompson hmem)
       intro x hx
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have hx' : l⁻¹ * x * l ∈ conjugate (A.map X.subtype) l := by
-        rw [mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         simpa [mul_assoc] using hx
       simpa using hB'J hx'
 
@@ -363,7 +328,7 @@ theorem qt_nq_frattini_thompson_normal_closure_generation {G : Type*} [Group G] 
       d⁻¹ * l ∈ Subgroup.centralizer (V : Set G) := by
     intro l hl
     obtain ⟨d, hd, h1⟩ := hρ' l (hL' ▸ hl)
-    exact ⟨d, hd, BlueprintB2.mem_centralizer_of_conjNormal_eq_one h1⟩
+    exact ⟨d, hd, mem_centralizer_of_conjNormal_eq_one h1⟩
   have hDC : ∀ l : L, ∃ d ∈ (BlueprintB2.pPrimeGen p I).subgroupOf L,
       d⁻¹ * l ∈ (Subgroup.centralizer (V : Set G)).subgroupOf L := by
     intro l
@@ -381,7 +346,7 @@ theorem qt_nq_frattini_thompson_normal_closure_generation {G : Type*} [Group G] 
       BlueprintB2.pPrimeGen_le I hd, by group⟩
   have hRJ : ∀ r ∈ R, conjugate J r = J := fun r hr => by
     rw [hJ]
-    exact BlueprintB2.conjugate_eq_self_of_mem_normalizer
+    exact SteinbergBS.conjugate_of_mem_normalizer
       (BlueprintB2.le_normalizer_map_elemThompson R hr)
   have hconj := BlueprintB2.forall_exists_conjugate_eq hLR hRJ hQR hLQI
   have hN_le : Subgroup.normalClosure (J : Set G) ≤ I :=

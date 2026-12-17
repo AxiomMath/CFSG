@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,16 +20,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_normalizer_of_mem_normalizer_map {H : Subgroup G} {y δ : G}
-    (h : δ ∈ Subgroup.normalizer ((H.map (MulAut.conj y⁻¹).toMonoidHom : Subgroup G) : Set G)) :
-    y * δ * y⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj] at h ⊢
-  calc H.map (MulAut.conj (y * δ * y⁻¹)).toMonoidHom
-      = ((H.map (MulAut.conj y⁻¹).toMonoidHom).map (MulAut.conj δ).toMonoidHom).map
-          (MulAut.conj y).toMonoidHom := by
-        rw [map_conj_map_conj, map_conj_map_conj, mul_assoc]
-    _ = H := by rw [h, map_conj_inv_map_conj]
 
 variable [Finite G]
 
@@ -58,7 +50,7 @@ theorem le_of_signalizer_plane {p : ℕ} (hp : p.Prime) {D M : Subgroup G} (K : 
   have hDCd : D ≤ Subgroup.centralizer ({d} : Set G) := fun δ hδ =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcommD δ hδ d hdD)
   have hDY : D ≤ Subgroup.normalizer (Y : Set G) := fun δ hδ =>
-    mem_normalizer_inf (hDQ hδ) (Subgroup.le_normalizer (hDCd hδ))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDQ hδ) (Subgroup.le_normalizer (hDCd hδ))
   have hYp : ¬ p ∣ Nat.card Y := hnd inf_le_left
   rw [CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization p hp
     D Y hpD hYp hDY]
@@ -78,7 +70,7 @@ theorem le_of_signalizer_plane {p : ℕ} (hp : p.Prime) {D M : Subgroup G} (K : 
     have hcomp' : IsComponentOf ((K d).map (MulAut.conj y⁻¹).toMonoidHom)
         (Subgroup.centralizer {d}) := by
       have := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj (hcomp d hdD hd1) y⁻¹
-      rwa [map_conj_eq_of_mem (Subgroup.inv_mem _ hyd)] at this
+      rwa [ggRCS_map_conj_eq_of_mem (Subgroup.inv_mem _ hyd)] at this
     have h1 : y * δ * y⁻¹ ∈ Subgroup.normalizer (K d : Set G) :=
       conj_mem_normalizer_of_mem_normalizer_map (hnorm d hdD hd1 _ hcomp' hδ)
     have h2 : δ⁻¹ ∈ Subgroup.normalizer (K d : Set G) :=

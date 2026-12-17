@@ -5,6 +5,10 @@ public import Certificates.Data.CFSGNative.HS.Cert
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import CFSG.Certificates.Kernel.PosTableSound
 public import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Init.GetElem
 
 public section
 
@@ -47,18 +51,6 @@ theorem vIns_eq {β : Type} (d : Nat) (c : Array Nat) (v : Nat) (pos : Array UIn
   unfold vIns
   split <;> rfl
 
-private theorem forIn_inv {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_inv R E f hf k (a + 1) b' (by omega) hR
-
 structure OInv (n d : Nat) (p fo : Nat → Nat) (k m : Nat) (pos : Array UInt32) (pts : Array Nat) :
     Prop where
   pts_eq : pts = ((List.range m).map p).toArray
@@ -69,36 +61,12 @@ structure OInv (n d : Nat) (p fo : Nat → Nat) (k m : Nat) (pos : Array UInt32)
   hit : ∀ y < m, pos[p y]! = UInt32.ofNat y
   miss : ∀ v < 2 ^ d, (∀ y < m, p y ≠ v) → pos[v]! = none32
 
-private theorem ofNat_ne_none {x : Nat} (hx : x < 2 ^ 30) : UInt32.ofNat x ≠ none32 := by
+public theorem ofNat_ne_none {x : Nat} (hx : x < 2 ^ 30) : UInt32.ofNat x ≠ none32 := by
   intro e
   have h := congrArg UInt32.toNat e
   rw [UInt32.toNat_ofNat', Nat.mod_eq_of_lt (by omega)] at h
   have h2 : (none32 ()).toNat = 4294967295 := rfl
   omega
-
-private theorem toArray_get {p : Nat → Nat} {m y : Nat} (hy : y < m) :
-    ((List.range m).map p).toArray[y]! = p y := by
-  rw [getElem!_pos _ y (by simpa using hy)]
-  simp
-
-private theorem toArray_size (p : Nat → Nat) (m : Nat) : ((List.range m).map p).toArray.size = m := by
-  simp
-
-private theorem push_range (p : Nat → Nat) (m : Nat) :
-    (((List.range m).map p).toArray).push (p m) = ((List.range (m + 1)).map p).toArray := by
-  rw [List.range_succ, List.map_append]
-  simp
-
-theorem fo_mono {n : Nat} {fo : Nat → Nat} (h : ∀ y, 1 ≤ y → y + 1 < n → fo y < fo (y + 1)) :
-    ∀ y z, 1 ≤ y → y < z → z < n → fo y < fo z := by
-  intro y z hy hyz hz
-  induction z with
-  | zero => omega
-  | succ z ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hyz with h1 | h1
-    · exact (ih h1 (by omega)).trans (h z (by omega) hz)
-    · subst h1
-      exact h y hy hz
 
 theorem ins_step {n d k m : Nat} {p fo : Nat → Nat} {pos : Array UInt32} {pts : Array Nat} {x : Nat}
     (hn : n < 2 ^ 30) (hlt : ∀ h < n, p h < 2 ^ d) (hinj : ∀ i < n, ∀ j < n, p i = p j → i = j)
@@ -110,7 +78,7 @@ theorem ins_step {n d k m : Nat} {p fo : Nat → Nat} {pos : Array UInt32} {pts 
         (if (pos[p x]! == none32) = true then pts.push (p x) else pts) ∧
       (if (pos[p x]! == none32) = true then pos.set! (p x) (UInt32.ofNat pts.size) else pos)[p x]! =
         UInt32.ofNat x := by
-  have hsz : pts.size = m := by rw [H.pts_eq, toArray_size]
+  have hsz : pts.size = m := by rw [H.pts_eq, rangeArr_size]
   by_cases hc : x < m
   · have hget := H.hit x hc
     have hne : (pos[p x]! == none32) = false := by
@@ -153,7 +121,7 @@ theorem ins_step {n d k m : Nat} {p fo : Nat → Nat} {pos : Array UInt32} {pts 
       rw [Array.getElem!_set!_self _ _ _ (by rw [H.size]; exact hlt x hx), hsz]
     refine ⟨x + 1, ⟨?_, by omega, by omega, fun y hy1 hyn => ?_, by rw [Array.size_set!, H.size],
       fun y hy => ?_, fun v hv hall => ?_⟩, hself⟩
-    · rw [H.pts_eq, push_range]
+    · rw [H.pts_eq, rangeArr_push]
     · constructor
       · intro h
         rcases Nat.lt_succ_iff_lt_or_eq.1 h with h1 | h1
@@ -196,13 +164,13 @@ theorem vOrbitBFS_sim {d n : Nat} {cA cB : Array Nat} {p a b fo sq : Nat → Nat
   have hstep : ∀ j s, j < n → R j s → ∃ s', vBody d cA cB j s = pure (.yield s') ∧ R (j + 1) s' := by
     rintro j ⟨pos, pts, al, be⟩ hj ⟨m, H, hal, hbe⟩
     dsimp only at H hal hbe
-    have hsz : pts.size = m := by rw [H.pts_eq, toArray_size]
+    have hsz : pts.size = m := by rw [H.pts_eq, rangeArr_size]
     have hjm : j < m := by
       rcases Nat.eq_zero_or_pos j with h0 | h0
       · have := H.m_pos
         omega
       · exact (H.disc j h0 hj).2 (by have := (hfo j h0 hj).1; omega)
-    have hv : pts[j]! = p j := by rw [H.pts_eq, toArray_get hjm]
+    have hv : pts[j]! = p j := by rw [H.pts_eq, rangeArr_get hjm]
     have hjlt : j < pts.size := by omega
     unfold vBody
     simp only [hjlt, ite_true, hv, hA j hj, hB j hj, vIns_eq]
@@ -234,7 +202,7 @@ theorem vOrbitBFS_sim {d n : Nat} {cA cB : Array Nat} {p a b fo sq : Nat → Nat
     · rw [Array.getElem!_set!_ne _ _ _ _ (hall 0 (Nat.zero_lt_one)),
         getElem!_pos _ v (by rw [hrs]; exact hv)]
       simp
-  have hend := forIn_inv R n (vBody d cA cB) hstep n 0 _ (by omega) hinit
+  have hend := forIn_invS R n (vBody d cA cB) hstep n 0 _ (by omega) hinit
   rw [Nat.zero_add] at hend
   rw [vOrbitBFS_eq, Std.Legacy.Range.forIn_eq_forIn_range']
   have hr : ([0:n] : Std.Legacy.Range).size = n := by simp [Std.Legacy.Range.size]
@@ -250,19 +218,6 @@ theorem vOrbitBFS_sim {d n : Nat} {cA cB : Array Nat} {p a b fo sq : Nat → Nat
   change VOrbit.mk _ _ _ = _
   rw [← H.pts_eq, ← hal, ← hbe]
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem orB_eq (a b : Bool) : orB a b = (a || b) := by
-  cases a <;> rfl
-
-private theorem pw2_eq' (w : Nat) : pw2 w = 2 ^ w := by
-  change 1 <<< w = 2 ^ w
-  rw [Nat.one_shiftLeft]
-
 theorem cols_eq {d M N : Nat} {cs : List Char} (hb : m1Bind cs d M = true)
     (ht : Nat.beq (trK d M) N = true) :
     transposeRows d (rowsOfPayload d (String.ofList cs)) = unpackR d N := by
@@ -273,7 +228,7 @@ theorem colsAB_eq (D : VecData) {csA csB : List Char} {MA MB NA NB : Nat}
     (hseed : seedK csA csB D.d MA MB NA NB D.expA D.expB = true) :
     (∀ v, vecMulN D.d D.colsA v = vmF D.d NA v) ∧ ∀ v, vecMulN D.d D.colsB v = vmF D.d NB v := by
   unfold seedK at hseed
-  simp only [andB_eq, Bool.and_eq_true] at hseed
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hseed
   obtain ⟨-, -, -, -, hbA, hbB, htA, htB, -, -⟩ := hseed
   have eA : D.colsA = unpackR D.d NA := by
     change transposeRows D.d (rowsOfPayload D.d D.seedA) = _
@@ -289,7 +244,7 @@ theorem orbAt_iff {d n NA NB : Nat} {P AT BT : Nat → Nat} {h : Nat} :
     orbAt d n NA NB P AT BT h = true ↔ lk P 32 h < 2 ^ d ∧ lk AT 32 h < n ∧ lk BT 32 h < n ∧
       lk P 32 (lk AT 32 h) = vmF d NA (lk P 32 h) ∧ lk P 32 (lk BT 32 h) = vmF d NB (lk P 32 h) := by
   unfold orbAt
-  simp only [strictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, pw2_eq']
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, U20.pw2_eq]
 
 theorem seqAt_even (AT BT : Nat → Nat) (h : Nat) : seqAt AT BT (2 * h) = lk AT 32 h := by
   unfold seqAt
@@ -324,14 +279,14 @@ theorem bfsAt_iff {n : Nat} {AT BT FO : Nat → Nat} {h : Nat} :
       (lk AT 32 h = 0 ∨ lk FO 32 (lk AT 32 h) ≤ 2 * h) ∧
       (lk BT 32 h = 0 ∨ lk FO 32 (lk BT 32 h) ≤ 2 * h + 1) := by
   unfold bfsAt
-  simp only [strictB_eq, andB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq,
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq,
     Nat.ble_eq, Nat.beq_eq, Nat.mul_eq, Nat.succ_eq_add_one]
 
 theorem sortAt_iff {n : Nat} {P S IP SP : Nat → Nat} {h : Nat} :
     sortAt n P S IP SP h = true ↔ lk IP 32 h < n ∧ lk S 32 (lk IP 32 h) = lk P 32 h ∧
       lk SP 32 (lk IP 32 h) = h ∧ (n ≤ h + 1 ∨ lk S 32 h < lk S 32 (h + 1)) := by
   unfold sortAt
-  simp only [strictB_eq, andB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq,
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq,
     Nat.ble_eq, Nat.beq_eq, Nat.succ_eq_add_one]
 
 theorem P_inj_of_sort {n : Nat} {P S IP SP : Nat → Nat} (hsort : ∀ h < n, sortAt n P S IP SP h = true) :
@@ -375,7 +330,7 @@ theorem orbit_eq (D : VecData) {csA csB : List Char} {MA MB NA NB : Nat}
       ⟨((List.range D.n).map fun h => lk P 32 h).toArray,
         ((List.range D.n).map fun h => UInt32.ofNat (lk AT 32 h)).toArray,
         ((List.range D.n).map fun h => UInt32.ofNat (lk BT 32 h)).toArray⟩ := by
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, pw2_eq'] at hn
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, U20.pw2_eq] at hn
   have hv0 : lk P 32 0 = D.v0 := Nat.eq_of_beq_eq_true hP0
   obtain ⟨hcA, hcB⟩ := colsAB_eq D hA hB hseed
   change vOrbitBFS D.d D.colsA D.colsB D.v0 D.n = _
@@ -408,13 +363,13 @@ theorem orbit_ok (D : VecData) {csA csB : List Char} {MA MB NA NB : Nat}
     (hsort : ∀ h < D.n, sortAt D.n P S IP SP h = true) :
     vOrbitOK D.d D.n D.colsA D.colsB (D.orbit ()) = true := by
   have hO := orbit_eq D hA hB hseed hn hP0 horb hbfs hsort
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, pw2_eq'] at hn
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, U20.pw2_eq] at hn
   obtain ⟨hcA, hcB⟩ := colsAB_eq D hA hB hseed
   have hinj := P_inj_of_sort hsort
   have hget : ∀ i < D.n, (D.orbit ()).pts[i]! = lk P 32 i := by
     intro i hi
     rw [hO]
-    exact toArray_get hi
+    exact rangeArr_get hi
   have hap : ∀ (f : Nat → Nat), (∀ i < D.n, f i < D.n) → ∀ i < D.n,
       ap ((List.range D.n).map fun h => UInt32.ofNat (f h)).toArray i = f i := by
     intro f hf i hi
@@ -438,11 +393,11 @@ theorem orbit_ok (D : VecData) {csA csB : List Char} {MA MB NA NB : Nat}
   · rw [hO]; exact ha ▸ h2
   · rw [hO]
     dsimp only
-    rw [ha, toArray_get h2, toArray_get hi, hcA, h4]
+    rw [ha, rangeArr_get h2, rangeArr_get hi, hcA, h4]
   · rw [hO]; exact hb ▸ h3
   · rw [hO]
     dsimp only
-    rw [hb, toArray_get h3, toArray_get hi, hcB, h5]
+    rw [hb, rangeArr_get h3, rangeArr_get hi, hcB, h5]
 
 end CFSG.KC.VecK
 

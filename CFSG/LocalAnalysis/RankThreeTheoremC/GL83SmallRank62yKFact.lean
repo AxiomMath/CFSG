@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yCommon
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yBasic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +42,7 @@ theorem sr628_kfact_conclusion (hS : Setting G) (hI : GL83SmallRankInterface G)
   have hNnorm : (N.subgroupOf X).Normal := (normal_subgroupOf_iff_le_normalizer hNX).mpr hXnorm
   have hXN : ¬ X ≤ N := by
     have hlt : N < F₁ := lt_of_le_of_ne hNF fun h => hF₁M (h ▸ hNM)
-    obtain ⟨y, hyF, hyN, hyn⟩ := sr628_exists_mem_normalizer_not_mem hF₁ hlt
+    obtain ⟨y, hyF, hyN, hyn⟩ := kx_exists_mem_normalizer_not_mem_of_lt hF₁ hlt
     refine fun hXN => hyn (hXN ?_)
     rw [hX]
     exact ⟨hyF, hyN⟩
@@ -65,7 +67,7 @@ theorem sr628_kfact_conclusion (hS : Setting G) (hI : GL83SmallRankInterface G)
     intro g hg
     obtain ⟨hgX, hgc⟩ := Subgroup.mem_inf.mp hg
     exact hmemN g (hXF hgX)
-      (hf.normalizer_zpowers_le hS (sr628_centralizer_le_normalizer_zpowers z hgc))
+      (hf.normalizer_zpowers_le hS (ggCentralizer_le_normalizer_zpowers z hgc))
   ·
     exact smallRankInvolutionRankLE_of_localRank hfp _ X (smallRank_localRank_le_three hS hfp hf2)
   ·

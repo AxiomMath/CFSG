@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E1Sec3
 public import CFSG.Quasithin.Background.E1Residual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,21 +15,9 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_of_pow_mem_of_coprime {N : Subgroup G} {x : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ N) (hb : x ^ b ∈ N) : x ∈ N := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one] at h
-  have e : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add]
-    have : (a : ℤ) * Nat.gcdA a b + (b : ℤ) * Nat.gcdB a b = 1 := by
-      simpa using h.symm
-    rw [this, zpow_one]
-  rw [e]
-  exact N.mul_mem (N.zpow_mem ha _) (N.zpow_mem hb _)
-
 theorem mem_of_pow_mem_two_p {N : Subgroup G} {x : G} {p k j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h1 : x ^ p ^ k ∈ N) (h2 : x ^ 2 ^ j ∈ N) : x ∈ N :=
-  mem_of_pow_mem_of_coprime (Nat.Coprime.pow k j
+  mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow k j
     ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)) h1 h2
 
 section Residual
@@ -94,15 +83,6 @@ theorem map_twoResidual {G' : Type*} [Group G'] [Finite G'] (f : G →* G') (J :
     · rintro _ ⟨j, hj, rfl⟩
       obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient J j hj
       exact ⟨k, ⟨_, hk, by rw [map_pow]⟩⟩
-
-theorem twoResidual_mono {U V : Subgroup G} (h : U ≤ V) : twoResidual U ≤ twoResidual V := by
-  have h1 : twoResidual U ≤ U ⊓ twoResidual V := by
-    refine twoResidual_le_of_isTwoQuotient inf_le_left ?_ ?_
-    · exact le_normalizer_inf_of_le_normalizer (h.trans (le_normalizer_twoResidual V))
-    · intro y hy
-      obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient V y (h hy)
-      exact ⟨k, U.pow_mem hy _, hk⟩
-  exact h1.trans inf_le_right
 
 theorem twoResidual_sup_eq {I S : Subgroup G} (hS : S ≤ I) :
     twoResidual (twoResidual I ⊔ S) = twoResidual I := by

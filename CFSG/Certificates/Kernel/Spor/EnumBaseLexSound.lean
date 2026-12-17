@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.EnumBaseLex
 public import CFSG.Certificates.Kernel.Spor.EnumBaseSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,21 +17,21 @@ theorem lexPosK_spec {k cnt : Nat} {PL POS : Nat → Nat} {i : Nat}
     ∀ j < k, r32 POS (i * k + j) = 0 ∨
       lexLtK i j (parOf PL (r32 POS (i * k + j))) (labOf PL (r32 POS (i * k + j))) = false := by
   unfold lexPosK at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun hi hc => ?_, fun j hj => ?_⟩
   · have e : Nat.beq i 0 = false := by rw [beq_eq]; simpa using Nat.pos_iff_ne_zero.1 hi
-    rw [bIf_eq, e, ite_eq_right Bool.false_ne_true, bIf_eq, ite_eq_left (by rw [blt_eq]; exact decide_eq_true hc)]
+    rw [ON.bIfE, e, ite_eq_right Bool.false_ne_true, ON.bIfE, ite_eq_left (by rw [blt_eq_decide]; exact decide_eq_true hc)]
       at h1
     exact h1
   · have hq := allN_spec h2 j hj
-    rw [strictB_eq] at hq
+    rw [KC.C690.gcSB] at hq
     simp only [Nat.add_eq, Nat.mul_eq] at hq
     by_cases e : r32 POS (i * k + j) = 0
     · exact Or.inl e
     · right
       have e' : Nat.beq (r32 POS (i * k + j)) 0 = false := by rw [beq_eq]; simpa using e
-      rw [bIf_eq, e', ite_eq_right Bool.false_ne_true, bIf_eq] at hq
+      rw [ON.bIfE, e', ite_eq_right Bool.false_ne_true, ON.bIfE] at hq
       cases hl : lexLtK i j (parOf PL (r32 POS (i * k + j))) (labOf PL (r32 POS (i * k + j)))
       · rfl
       · rw [hl, ite_eq_left rfl] at hq

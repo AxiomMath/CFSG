@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,36 +13,12 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem uc22main1_pCoreOf_le (K : Subgroup G) : pCoreOf 2 K ≤ K :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem uc22main1_isPGroup_pCoreOf (K : Subgroup G) : IsPGroup 2 (pCoreOf 2 K) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
-
-omit [Finite G] in
-theorem uc22main1_le_pCoreOf {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 P)
-    (hn : ∀ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ P) : P ≤ pCoreOf 2 K := by
-  have hN : (P.subgroupOf K).Normal := ⟨fun x hx k => hn (k : G) k.2 x hx⟩
-  have hQ : IsPGroup 2 (P.subgroupOf K) := hP.comap_subtype
-  have hle : P.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨hN, hQ⟩
-  intro x hx
-  exact ⟨⟨x, hPK hx⟩, hle hx, rfl⟩
-
-omit [Finite G] in
-theorem uc22main1_conj_mem_pCoreOf_self {K : Subgroup G} {k x : G} (hk : k ∈ K)
-    (hx : x ∈ pCoreOf 2 K) : k * x * k⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem y hy ⟨k, hk⟩, rfl⟩
-
-omit [Finite G] in
 theorem uc22main1_conj_mem_pCoreOf {N K : Subgroup G}
     (hnorm : ∀ n ∈ N, ∀ k ∈ K, n * k * n⁻¹ ∈ K) {n x : G} (hn : n ∈ N)
     (hx : x ∈ pCoreOf 2 K) : n * x * n⁻¹ ∈ pCoreOf 2 K := by
   have hPK : (pCoreOf 2 K).map (MulAut.conj n).toMonoidHom ≤ K := by
     rintro _ ⟨y, hy, rfl⟩
-    exact hnorm n hn y (uc22main1_pCoreOf_le K hy)
+    exact hnorm n hn y (uc22p20b_pCoreOf_le K hy)
   have hP2 : IsPGroup 2 ((pCoreOf 2 K).map (MulAut.conj n).toMonoidHom) :=
     (uc22main1_isPGroup_pCoreOf K).map _
   have hPn : ∀ k ∈ K, ∀ y ∈ (pCoreOf 2 K).map (MulAut.conj n).toMonoidHom,
@@ -49,7 +26,7 @@ theorem uc22main1_conj_mem_pCoreOf {N K : Subgroup G}
     rintro k hk _ ⟨y, hy, rfl⟩
     have hk' : n⁻¹ * k * n ∈ K := by simpa using hnorm n⁻¹ (N.inv_mem hn) k hk
     refine ⟨(n⁻¹ * k * n) * y * (n⁻¹ * k * n)⁻¹,
-      uc22main1_conj_mem_pCoreOf_self hk' hy, ?_⟩
+      Quasithin.H13.kzPCoreOfConj_kz3 hk' hy, ?_⟩
     simp only [MulAut.conj_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
     group
   exact uc22main1_le_pCoreOf hPK hP2 hPn ⟨x, hx, rfl⟩
@@ -64,18 +41,18 @@ theorem uc22main1_no_odd_prime_elt {N K : Subgroup G} (hKN : K ≤ N)
   have hcomm : ∀ r ∈ pCoreOf 2 N, x * r = r * x := by
     intro r hr
     have hcR : x * r * x⁻¹ * r⁻¹ ∈ pCoreOf 2 N :=
-      (pCoreOf 2 N).mul_mem (uc22main1_conj_mem_pCoreOf_self (hKN hxK) hr)
+      (pCoreOf 2 N).mul_mem (Quasithin.H13.kzPCoreOfConj_kz3 (hKN hxK) hr)
         ((pCoreOf 2 N).inv_mem hr)
     have hcK : x * r * x⁻¹ * r⁻¹ ∈ K := by
       have e : x * r * x⁻¹ * r⁻¹ = x * (r * x⁻¹ * r⁻¹) := by group
       rw [e]
-      exact K.mul_mem hxK (hnorm r (uc22main1_pCoreOf_le N hr) x⁻¹ (K.inv_mem hxK))
+      exact K.mul_mem hxK (hnorm r (uc22p20b_pCoreOf_le N hr) x⁻¹ (K.inv_mem hxK))
     have hcQ : x * r * x⁻¹ * r⁻¹ ∈ pCoreOf 2 K := by
-      refine uc22main1_le_pCoreOf (K := K) (P := K ⊓ pCoreOf 2 N) inf_le_left
+      refine uc22main1_le_pCoreOf (Y := K) (W := K ⊓ pCoreOf 2 N) inf_le_left
         ((uc22main1_isPGroup_pCoreOf N).to_le inf_le_right) ?_ ⟨hcK, hcR⟩
       intro k hk y hy
       exact ⟨K.mul_mem (K.mul_mem hk hy.1) (K.inv_mem hk),
-        uc22main1_conj_mem_pCoreOf_self (hKN hk) hy.2⟩
+        Quasithin.H13.kzPCoreOfConj_kz3 (hKN hk) hy.2⟩
     generalize hc : x * r * x⁻¹ * r⁻¹ = c at hcR hcQ
     have hxr : x * r * x⁻¹ = c * r := by rw [← hc]; group
     have hcx : c * x = x * c := mem_centralizer_iff.1 hxc c hcQ
@@ -130,47 +107,14 @@ theorem uc22main1_cent_pCoreOf_le {N K : Subgroup G} (hKN : K ≤ N)
   rw [mem_centralizer_iff]
   intro y hy
   have hy' : k⁻¹ * y * k ∈ pCoreOf 2 K := by
-    simpa using uc22main1_conj_mem_pCoreOf_self (K.inv_mem hk) hy
+    simpa using Quasithin.H13.kzPCoreOfConj_kz3 (K.inv_mem hk) hy
   have h := mem_centralizer_iff.1 hx.2 _ hy'
   calc y * (k * x * k⁻¹) = k * ((k⁻¹ * y * k) * x) * k⁻¹ := by group
     _ = k * (x * (k⁻¹ * y * k)) * k⁻¹ := by rw [h]
     _ = (k * x * k⁻¹) * y := by group
 
-omit [Finite G] in
-theorem uc22main1_conj_mem_centralizer {Z : Subgroup G} {n k : G}
-    (hn : n ∈ normalizer (Z : Set G)) (hk : k ∈ centralizer (Z : Set G)) :
-    n * k * n⁻¹ ∈ centralizer (Z : Set G) := by
-  rw [mem_centralizer_iff] at hk ⊢
-  intro z hz
-  have hz' : n⁻¹ * z * n ∈ Z := (mem_normalizer_iff''.1 hn z).1 hz
-  have h := hk _ hz'
-  calc z * (n * k * n⁻¹) = n * ((n⁻¹ * z * n) * k) * n⁻¹ := by group
-    _ = n * (k * (n⁻¹ * z * n)) * n⁻¹ := by rw [h]
-    _ = (n * k * n⁻¹) * z := by group
-
-theorem uc22main1_T_ne_bot (D : Data G) : D.T ≠ ⊥ := by
-  obtain ⟨P, hP1, hP2, hPM⟩ := D.maxLocal.1
-  have hPle : P ≤ D.M := hPM ▸ Subgroup.le_normalizer
-  intro hT
-  exact hP1 (D.sylowM.eq_of_le (hT ▸ bot_le) hPle hP2 |>.trans hT)
-
-theorem uc22main1_Z_ne_bot (D : Data G) : D.Z ≠ ⊥ :=
-  CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_ne_bot D.sylowM.isPGroup
-    (uc22main1_T_ne_bot D)
-
 theorem uc22main1_Z_le_T (D : Data G) : D.Z ≤ D.T :=
   CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le D.T
-
-theorem uc22main1_Z_le_U (D : Data G) : D.Z ≤ D.U := by
-  intro z hz
-  refine Subgroup.mem_iSup_of_mem (1 : D.M) ?_
-  exact ⟨z, hz, by simp⟩
-
-theorem uc22main1_T_le_centralizer (D : Data G) : D.T ≤ centralizer (D.Z : Set G) := by
-  intro t ht
-  rw [mem_centralizer_iff]
-  intro z hz
-  exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht).symm
 
 theorem uc22main1_centralizer_mem_hSet (D : Data G) (hC : ¬ centralizer (D.Z : Set G) ≤ D.M) :
     centralizer (D.Z : Set G) ∈ hSet D.T D.M := by
@@ -179,7 +123,7 @@ theorem uc22main1_centralizer_mem_hSet (D : Data G) (hC : ¬ centralizer (D.Z : 
     ⟨D.Z, uc22main1_Z_ne_bot D,
       D.sylowM.isPGroup.to_le (uc22main1_Z_le_T D), rfl⟩
   exact uc22main1_cent_pCoreOf_le (centralizer_le_normalizer _)
-    (fun _ hn _ hk => uc22main1_conj_mem_centralizer hn hk)
+    (fun _ hn _ hk => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hk)
     (D.standing.charTwo _ hloc)
 
 theorem uc22main1_exists_irr (D : Data G) :
@@ -187,7 +131,7 @@ theorem uc22main1_exists_irr (D : Data G) :
   have : Finite (Subgroup G) := Finite.of_injective _ SetLike.coe_injective
   have : WellFoundedLT (Subgroup G) := Finite.to_wellFoundedLT
   have hU : D.U ≠ ⊥ := fun h =>
-    uc22main1_Z_ne_bot D (le_bot_iff.1 (h ▸ uc22main1_Z_le_U D))
+    uc22main1_Z_ne_bot D (le_bot_iff.1 (h ▸ Data.Z_le_U D))
   obtain ⟨V, hV⟩ := exists_minimal_of_wellFoundedLT
     (fun W : Subgroup G => W ≤ D.U ∧ W ≠ ⊥ ∧ D.M ≤ normalizer (W : Set G))
     ⟨D.U, le_rfl, hU, le_normalizer_uCore D.M D.T⟩
@@ -196,22 +140,6 @@ theorem uc22main1_exists_irr (D : Data G) :
   by_cases hW : W = ⊥
   · exact Or.inl hW
   · exact Or.inr (le_antisymm hWV (hV.2 ⟨hWV.trans hVU, hW, hWM⟩ hWV))
-
-theorem uc22main1_calLOf_nonempty (D : Data G) (h20_4 : S20_4 D) (h1930 : H1930 D)
-    {H : Subgroup G} (hH : H ∈ hSet D.T D.M) : (calLOf D.T D.M H).Nonempty := by
-  by_contra hne
-  rw [Set.not_nonempty_iff_eq_empty] at hne
-  have h := h20_4 h1930 H hH
-  rw [hne, iSup_emptyset, Subgroup.coe_bot] at h
-  apply hH.2.1
-  intro a ha
-  have ha' : a ∈ ({1} : Set G) * ((H ⊓ D.M : Subgroup G) : Set G) := by
-    rw [h]; exact ha
-  obtain ⟨u, hu, b, hb, rfl⟩ := Set.mem_mul.1 ha'
-  rw [Set.mem_singleton_iff] at hu
-  subst hu
-  rw [one_mul]
-  exact hb.2
 
 theorem uc22main1_nParam (D : Data G) (h20_10 : S20_10 D) (h1930 : H1930 D) {L : Subgroup G}
     (hL : L ∈ calLLow D.T D.M) : ∃ n, NParam L n := by

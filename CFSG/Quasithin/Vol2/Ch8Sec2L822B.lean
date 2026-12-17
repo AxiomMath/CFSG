@@ -65,30 +65,6 @@ theorem e214_822 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G}
   rw [← hMI]
   exact hV
 
-theorem star_eq_normalizer_of_borel_822 {T M I : Subgroup G} (hTM : T ⊓ I ≤ M ⊓ I)
-    (hsyl : QuasithinUnique.IsSylowTwoOf (T ⊓ I) I)
-    (hB : E2.IsBorelIn ⊤ (E2.star (M ⊓ I) I (M ⊓ I))) :
-    E2.star (M ⊓ I) I (M ⊓ I) =
-      Subgroup.normalizer (E2.star (M ⊓ I) I (T ⊓ I) : Set (E2.StarQuot (M ⊓ I) I)) := by
-  have := E2P.finite_starQuot (M ⊓ I) I
-  have hS := E2.isSylowTwoOf_star_inf (M := M) hsyl
-  obtain ⟨S, hSsyl, hSeq⟩ := hB
-  have hTM' : E2.star (M ⊓ I) I (T ⊓ I) ≤ E2.star (M ⊓ I) I (M ⊓ I) :=
-    Subgroup.map_mono (Subgroup.subgroupOf_mono I hTM)
-  have hSB : S ≤ E2.star (M ⊓ I) I (M ⊓ I) := by
-    rw [hSeq]
-    exact le_inf le_top Subgroup.le_normalizer
-  have hBN : E2.star (M ⊓ I) I (M ⊓ I) ≤ Subgroup.normalizer (S : Set (E2.StarQuot (M ⊓ I) I)) :=
-    by rw [hSeq]; exact inf_le_right
-  have hTS : E2.star (M ⊓ I) I (T ⊓ I) ≤ S :=
-    E2.le_of_normal_sylow' (B6.isSylowTwoOf_mono hSsyl hSB le_top) hBN hTM' hS.2.1
-  have hTeq : E2.star (M ⊓ I) I (T ⊓ I) = S := by
-    obtain ⟨c, -, hc⟩ := B6.isSylowTwoOf_exists_conj hS hSsyl
-    refine Subgroup.eq_of_le_of_card_ge hTS ?_
-    rw [hc]
-    exact (Subgroup.card_map_of_injective (MulAut.conj c).injective).le
-  rw [hSeq, hTeq, top_inf_eq]
-
 theorem dihedral_commute_sr_822 {m : ℕ} (hm : Odd m) {x : DihedralGroup m} {i : ZMod m}
     (hx : x * DihedralGroup.sr i = DihedralGroup.sr i * x) : x = 1 ∨ x = DihedralGroup.sr i := by
   rcases x with j | j

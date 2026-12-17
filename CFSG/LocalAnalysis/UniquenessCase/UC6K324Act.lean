@@ -23,18 +23,6 @@ section Tools
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_zpowers {p : ℕ} {u : G} (hu : orderOf u = p) :
-    CFSG.Open.IsElemAbelian p (zpowers u) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨i, hi⟩ := mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := mem_zpowers_iff.1 b.2
-    change (a : G) * b = b * a
-    rw [← hi, ← hj]
-    exact (Commute.zpow_zpow_self u i j).eq
-  · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hu, pow_orderOf_eq_one,
-      one_zpow]
-
 theorem card_sup_of_normal_of_inf_eq_bot [Finite G] {N P : Subgroup G} [N.Normal]
     (h : N ⊓ P = ⊥) : Nat.card ↥(N ⊔ P) = Nat.card N * Nat.card P := by
   have h1 := Subgroup.relIndex_mul_card N (N ⊔ P)
@@ -283,7 +271,7 @@ theorem k324_of_simple (hS : K324Simple) (hO : KOutP) : K324 := by
         by_contra hle
         push Not at hle
         have heq : Z = P5 := eq_of_le_of_card_ge le_sup_left hle
-        have hmem : y ∈ P5 := mem_sup_right (mem_zpowers y)
+        have hmem : y ∈ P5 := Subgroup.mem_sup_right (mem_zpowers y)
         rw [← heq] at hmem
         exact hyZ hmem
       rw [hZc, hk] at hlt

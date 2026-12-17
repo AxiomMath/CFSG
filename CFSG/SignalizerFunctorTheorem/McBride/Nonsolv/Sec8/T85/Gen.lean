@@ -1,13 +1,12 @@
 module
 
 public import Mathlib
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L612
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.L84
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.T85.Hat
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.T85.Setup
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -22,17 +21,6 @@ namespace T85
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem sup_le_centralizer_sup {A B C D : Subgroup G} (h₁ : A ≤ Subgroup.centralizer (C : Set G))
-    (h₂ : A ≤ Subgroup.centralizer (D : Set G)) (h₃ : B ≤ Subgroup.centralizer (C : Set G))
-    (h₄ : B ≤ Subgroup.centralizer (D : Set G)) :
-    A ⊔ B ≤ Subgroup.centralizer ((C ⊔ D : Subgroup G) : Set G) := by
-  refine sup_le (Subgroup.le_centralizer_iff.mpr (sup_le ?_ ?_))
-    (Subgroup.le_centralizer_iff.mpr (sup_le ?_ ?_))
-  · exact Subgroup.le_centralizer_iff.mp h₁
-  · exact Subgroup.le_centralizer_iff.mp h₂
-  · exact Subgroup.le_centralizer_iff.mp h₃
-  · exact Subgroup.le_centralizer_iff.mp h₄
 
 theorem isDirectProduct_of_commute {S : Set (Subgroup G)} {W : Subgroup G}
     (hcomm : ∀ J ∈ S, ∀ L ∈ S, J ≠ L → ∀ x ∈ J, ∀ y ∈ L, Commute x y)

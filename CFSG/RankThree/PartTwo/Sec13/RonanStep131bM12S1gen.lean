@@ -1,32 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesPlan2
+import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem s1gen_theta_le {G : Type} [Group G] (Y : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) Y ≤ Y :=
-  Sec6.theta_le Y
-
-theorem s1gen_theta_le_quot {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) Y ≤ Sec4.thetaQuotCentralizer Y :=
-  Sec6.theta_le_thetaQuotCentralizer Y
-
-theorem s1gen_not_dvd {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
-    ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) Y : Subgroup G) :=
-  (Sec6.theta_solvable_and_not_dvd Y).2
-
-theorem s1gen_quot_le_normalizer {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
-    Sec4.thetaQuotCentralizer Y ≤ Subgroup.normalizer (Y : Set G) :=
-  Sec6.thetaQuotCentralizer_le_normalizer Y
-
-theorem s1gen_normalizer_le_quot {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
-    Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (Sec4.thetaQuotCentralizer Y : Set G) :=
-  Sec6.normalizer_le_normalizer_thetaQuotCentralizer Y
 
 theorem s1gen_comm_mem {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
     ∀ k ∈ Sec4.thetaQuotCentralizer Y, ∀ y ∈ Y,
@@ -44,7 +25,7 @@ theorem s1gen_comm_mem {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
 theorem s1gen_holds : S1gen := by
   unfold S1gen
   intro G _ _ Y
-  exact ⟨s1gen_theta_le Y, s1gen_theta_le_quot Y, s1gen_not_dvd Y, s1gen_quot_le_normalizer Y,
+  exact ⟨s1gen_theta_le Y, s1gen_theta_le_quot Y, Sec11.not_three_dvd_card_inSubgroup_theta Y, Sec12.thetaQuotCentralizer_le_normalizer' Y,
     s1gen_normalizer_le_quot Y, s1gen_comm_mem Y⟩
 
 end CFSG.RankThree.PartTwo.Sec13.RonanStep131b

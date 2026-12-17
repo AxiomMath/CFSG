@@ -5,6 +5,8 @@ import CFSG.RankThree.PartOne.S12.Sec158
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S12.Sec12Three
 public import CFSG.RankThree.PartOne.S10.ThetaContract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -84,21 +86,21 @@ theorem layer_ge_of_admissible (hS : SchreierFor InCatalog)
   have hyord : orderOf y = p := by
     rw [← Subgroup.orderOf_coe]
     exact orderOf_eq_prime (hApow x (hDB hxD)) hx1
-  obtain ⟨hJC, hJθ'⟩ := mem_image_map_subtype_iff_of_le.1 hJθ
+  obtain ⟨hJC, hJθ'⟩ := mem_image_map_subtype_iff.1 hJθ
   have hDC : (Subgroup.centralizer ({y} : Set ↥H)).map H.subtype =
       Subgroup.centralizer (D : Set G) := by
     ext g
     rw [← hMD]
     constructor
     · rintro ⟨hh, hhc, rfl⟩
-      rw [Sec158.mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
+      rw [n1_mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
         Subgroup.centralizer_closure, Subgroup.centralizer_closure,
         Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
       refine ⟨Subgroup.mem_centralizer_singleton_iff.1 hh.2, ?_⟩
       have := Subgroup.mem_centralizer_singleton_iff.1 hhc
       exact congrArg Subtype.val this
     · intro hg
-      rw [Sec158.mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
+      rw [n1_mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
         Subgroup.centralizer_closure, Subgroup.centralizer_closure,
         Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff] at hg
       have hgH : g ∈ H := Subgroup.mem_centralizer_singleton_iff.2 hg.1
@@ -109,7 +111,7 @@ theorem layer_ge_of_admissible (hS : SchreierFor InCatalog)
     Sec158.mem_thetaComponentsAt_subgroupOf_of_centralizer hp y hDC hJC hJθ'
   have hsimple : IsSimpleGroup G := h.setup.1
   have hHK : CFSG.IsKGroup ↥H :=
-    h.setup.2.2.1 _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple h.setup.2.1 hb1)
+    h.setup.2.2.1 _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.setup.2.1 hb1)
   have hHE : evenRank ↥H ≤ 3 := (Sec9A.evenRank_subgroup_le _).trans h.evenRank_eq.le
   obtain ⟨L', hL', hJL'⟩ := h82 hS ↥H hHK hHE p hp hp3 y hyord _ hJy
   have hIb : L'.map H.subtype ∈ thetaComponentsAt p b := ⟨L', hL', rfl⟩

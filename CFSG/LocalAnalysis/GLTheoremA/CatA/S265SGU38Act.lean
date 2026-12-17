@@ -27,6 +27,7 @@ import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreRes
 import CFSG.LocalAnalysis.GLTheoremA.S12.Compl123
 import CFSG.Quasithin.Recognition.CertTrialityCheckInputs
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -37,17 +38,6 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.StandardType (markTag markRank markChar markDeg)
-
-private theorem p_exponent_of_card_eight {q : TauCeti.PrimePower} (h : q.card = 8) :
-    q.p = 2 ∧ q.exponent = 3 := by
-  have hp : q.p = 2 := by
-    rw [TauCeti.PrimePower.card_def] at h
-    have h1 : q.p ∣ 2 ^ 3 := by
-      rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h]
-      exact dvd_pow_self q.p (Nat.pos_iff_ne_zero.mp q.exponent_pos)
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
-  rw [TauCeti.PrimePower.card_def, hp] at h
-  exact ⟨hp, Nat.pow_right_injective le_rfl (h.trans (by norm_num) : 2 ^ q.exponent = 2 ^ 3)⟩
 
 section Main
 
@@ -65,7 +55,7 @@ theorem SG.exists_not_innDiagOn_of_u38 {Ω : Type} [Group Ω] [Finite Ω] {S B T
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hNA.comp
   obtain ⟨q, hv, hq8, ⟨e⟩⟩ := CatB.lieIndex_isU3eight hU
-  obtain ⟨hp2, hq3⟩ := p_exponent_of_card_eight hq8
+  obtain ⟨hp2, hq3⟩ := primePower_eq_two_three hq8
   have hLM : CFSG.Blueprint.LieModel (PSimple 3 K) CFSG.Open.StatedLieTag.PSU 3 2 3 := by
     have h1 := CFSG.Models.lieModel_twistedA 2 q hv e
     have hc : TauCeti.ValidLieTypeIndex.characteristic

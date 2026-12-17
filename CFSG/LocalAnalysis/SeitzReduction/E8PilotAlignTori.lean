@@ -15,20 +15,13 @@ local instance e8PilotAlignToriNeZeroRank : NeZero Tag.E8.rank := ⟨by decide�
 
 variable {K : Type} [Field K]
 
-theorem symmetrizedCartan_E8 : Tag.symmetrizedCartan .E8 = Tag.cartan .E8 := by
-  decide +kernel
-
 theorem cartan_E8_transpose : (Tag.cartan .E8).transpose = Tag.cartan .E8 := by
   decide +kernel
-
-theorem cartan_E8_symm (i j : Fin (Tag.rank .E8)) : Tag.cartan .E8 i j = Tag.cartan .E8 j i := by
-  conv_lhs => rw [← cartan_E8_transpose]
-  rfl
 
 theorem iform_single_right_E8 (δ : Fin (Tag.rank .E8) → ℤ) (l : Fin (Tag.rank .E8)) :
     iform δ (Pi.single l 1) = ∑ j, δ j * Tag.cartan .E8 j l := by
   simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, symmetrizedCartan_E8]
+    Finset.mem_univ, ite_true, ComponentClassification.RankTwoExceptional.E8.symmetrizedCartan_e8]
 
 theorem iform_single_single_E8 (i j : Fin (Tag.rank .E8)) :
     iform (Pi.single i 1 : Fin (Tag.rank .E8) → ℤ) (Pi.single j 1) = Tag.cartan .E8 i j := by
@@ -47,21 +40,10 @@ theorem iform_reflect_single_E8 (i j : Fin (Tag.rank .E8)) (δ : Fin (Tag.rank .
       iform δ (Pi.single j 1) - iform δ (Pi.single i 1) * Tag.cartan .E8 i j := by
   have hc : ∑ k, Tag.cartan .E8 i k * δ k = iform δ (Pi.single i 1) := by
     rw [iform_single_right_E8]
-    exact Finset.sum_congr rfl fun k _ => by rw [cartan_E8_symm, mul_comm]
+    exact Finset.sum_congr rfl fun k _ => by rw [StandardType.TableBExc.Three.cartan_symm_E8, mul_comm]
   rw [reflect, sub_eq_add_neg, ← neg_smul, iform_add_left, iform_smul_left,
     iform_single_single_E8, hc]
   ring
-
-theorem abs_iform_le_two {δ γ : Fin (Tag.rank .E8) → ℤ} (hδ : IsRoot .E8 δ) (hγ : IsRoot .E8 γ) :
-    |iform δ γ| ≤ 2 := by
-  have h1 := EPilot.iform_self_nonneg (δ + γ)
-  have h2 := EPilot.iform_self_nonneg (δ - γ)
-  have hδδ := EPilot.iform_self_eq_two (Or.inr (Or.inr rfl)) hδ
-  have hγγ := EPilot.iform_self_eq_two (Or.inr (Or.inr rfl)) hγ
-  rw [iform_add_left, iform_add_right, iform_add_right, iform_comm γ δ] at h1
-  rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm γ δ] at h2
-  rw [abs_le]
-  constructor <;> linarith
 
 end Sum
 
@@ -86,7 +68,7 @@ theorem iform_fundWeight (v : Fin (Tag.rank .E8) → ℤ) (i : Fin (Tag.rank .E8
     have h := congrFun (congrFun cartan_mul_invCartan_transpose k) i
     rw [Matrix.mul_apply, Matrix.one_apply] at h
     simpa only [Matrix.transpose_apply] using h
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_single_right_E8, fundWeight, Finset.mul_sum]
   rw [Finset.sum_comm]
   calc ∑ k, ∑ j, invCartan i j * (v k * Tag.cartan .E8 k j) =
@@ -99,7 +81,7 @@ theorem iform_fundWeight (v : Fin (Tag.rank .E8) → ℤ) (i : Fin (Tag.rank .E8
 
 theorem dvd_apply_of_forall_dvd_iform_single {m : ℤ} {v : Fin (Tag.rank .E8) → ℤ}
     (h : ∀ l, m ∣ iform v (Pi.single l 1)) (i : Fin (Tag.rank .E8)) : m ∣ v i := by
-  rw [← iform_fundWeight v i, F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [← iform_fundWeight v i, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   exact Finset.dvd_sum fun l _ => dvd_mul_of_dvd_right (h l) _
 
 section Adjoint
@@ -170,7 +152,7 @@ end Adjoint
 
 theorem rootChar_corootTuple (δ : Fin (Tag.rank .E8) → ℤ) (c : Kˣ) (v : Fin (Tag.rank .E8) → ℤ) :
     rootChar (corootTuple δ c) v = c ^ iform δ v := by
-  rw [rootChar, F4Pilot.iform_eq_sum_mul_iform_single δ v, ← Finset.prod_zpow_eq_zpow_sum]
+  rw [rootChar, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right δ v, ← Finset.prod_zpow_eq_zpow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [corootTuple, ← zpow_mul, mul_comm]
 

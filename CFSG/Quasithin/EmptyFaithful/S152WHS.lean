@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152WBase
 public import CFSG.Sporadic.SmallOddCore.HSAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -25,7 +27,7 @@ theorem hs_class_card :
     have : tp 3850 r.rep = g⁻¹ * (g * tp 3850 r.rep * g⁻¹) * g := by group
     rw [this]
     exact hsP.mul_mem (hsP.mul_mem (hsP.inv_mem hg) ht) hg
-  rw [card_inf_centralizer_conj hg, hcard]
+  rw [ru_card_inf_centralizer_conj hg, hcard]
   have hmem : (r.outer, r.classSize, r.centOrder) ∈
       hsRows.map (fun r => (r.outer, r.classSize, r.centOrder)) := List.mem_map_of_mem hr
   rw [hmap] at hmem
@@ -42,10 +44,10 @@ theorem atlasClauses_hsP :
     AtlasClauses hsP := by
   have hcard : Nat.card hsP = 44352000 := card_hsP
   have h2part : (Nat.card hsP).factorization 2 = 9 :=
-    factorization_two_of_eq (b := 86625) (by rw [hcard]; norm_num) (by norm_num)
+    OddStandard.AltStdSmall4.factorization_two_of_eq (r := 86625) (by rw [hcard]; norm_num) (by norm_num)
   refine atlasClauses_of_data hs_outer_card_le [7680, 2880] ?_ ?_
   · intro t ht
-    rw [card_centralizer_subtype]
+    rw [card_centralizer_subgroup]
     have := hs_class_card (t : Equiv.Perm (Fin 3850)) t.2 (by rw [Subgroup.orderOf_coe]; exact ht)
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     exact this

@@ -44,7 +44,7 @@ theorem exists_intertwines (hAut : G118.AutA5Input) {H : Subgroup (GLV V)}
   show permAct s⁻¹ (ψ₀ w : Fin 5 → ZMod 2) =
     permAct ((φ γ : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5))
       (permAct s⁻¹ (ψ₀ v : Fin 5 → ZMod 2))
-  rw [h2, hφ₀ γ, ← permAct_mul', ← permAct_mul']
+  rw [h2, hφ₀ γ, ← P4InspEnd.p4inspend_permAct_mul, ← P4InspEnd.p4inspend_permAct_mul]
   congr 1
   group
 
@@ -195,7 +195,7 @@ theorem dcompat {H : Subgroup (GLV V)} {φ : ↥H ≃* ↥(alternatingGroup (Fin
     have h5 : (S (ι b) : Fin 5 → ZMod 2) = permAct s⁻¹ (T (ι b) : Fin 5 → ZMod 2) := by
       rw [hSapp]
       rfl
-    rw [h4, h5, h1, h3, ← permAct_mul', ← permAct_mul']
+    rw [h4, h5, h1, h3, ← P4InspEnd.p4inspend_permAct_mul, ← P4InspEnd.p4inspend_permAct_mul]
     congr 1
     group
   obtain ⟨a, ha⟩ := permCore_five_endo_scalar S hS

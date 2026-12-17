@@ -120,7 +120,7 @@ private theorem card_le_pow_of_fixed_line {K : Type} [Field K] [Finite K] {m : �
     intro p w
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (key p p.2 w)
     have hval : Φ p w = a := by
-      simp only [Φ, ψ, LinearMap.comp_apply, LinearMap.sub_apply, Matrix.toLin'_apply,
+      simp only [Φ, ψ, LinearMap.comp_apply, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         LinearMap.id_apply, LinearMap.smul_apply, LinearMap.proj_apply, smul_eq_mul]
       rw [← ha, Pi.smul_apply, smul_eq_mul, mul_left_comm, inv_mul_cancel₀ hi0, mul_one]
     rw [hval, ← ha]
@@ -139,16 +139,16 @@ private theorem card_le_pow_of_fixed_line {K : Type} [Field K] [Finite K] {m : �
   have hΨ : Function.Injective Ψ := by
     intro p q hpq
     have hΦeq : Φ p = Φ q := congrArg Subtype.val hpq
-    have hM : Matrix.toLin' ((p : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) =
-        Matrix.toLin' ((q : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) := by
+    have hM : ((p : GL (Fin m) K) : Matrix (Fin m) (Fin m) K).mulVecLin =
+        ((q : GL (Fin m) K) : Matrix (Fin m) (Fin m) K).mulVecLin := by
       apply LinearMap.ext
       intro w
       have h1 := hΦ p w
       have h2 := hΦ q w
       rw [hΦeq] at h1
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
       exact sub_left_inj.mp (h1.trans h2.symm)
-    exact Subtype.ext (Units.ext (Matrix.toLin'.injective hM))
+    exact Subtype.ext (Units.ext (Matrix.mulVecLin_injective hM))
   have hdim : Module.finrank K (Submodule.span K {u}).dualAnnihilator = m - 1 := by
     have h1 := Subspace.finrank_add_finrank_dualAnnihilator_eq (Submodule.span K {u})
     rw [finrank_span_singleton hu, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h1
@@ -197,7 +197,7 @@ theorem classicalPointSL : ClassicalPointSLStatement := by
     intro X hLX _ hXinv
     by_cases hX : X ≤ Submodule.span K {u}
     · exact Or.inl (le_antisymm hX hLX)
-    · obtain ⟨x, hxX, hxL⟩ := IsConcreteLE.not_le_iff_exists.mp hX
+    · obtain ⟨x, hxX, hxL⟩ := not_le_iff_exists_mem_notMem.mp hX
       exact Or.inr (eq_top_of_stable X hxX hxL hXinv)
   have key : ∀ p ∈ P, ∀ x : Fin m → K,
       (p : Matrix (Fin m) (Fin m) K) *ᵥ x - x ∈ Submodule.span K {u} :=

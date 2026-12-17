@@ -35,7 +35,7 @@ theorem W_le_CR4 : W ≤ CR4 := fun _ hx =>
 
 theorem factorization_864 : (864 : ℕ).factorization 2 = 5 := by
   have h : (864 : ℕ) = 2 ^ 5 * 27 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 27)]
   simp

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie9Gen
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 
 public section
 
@@ -17,26 +19,6 @@ section DiagNine
 
 variable {K : Type} [Field K]
 
-theorem diagUnits_one' : diagUnits (1 : Kˣ) 1 1 = 1 := by
-  apply Units.ext
-  rw [coe_diagUnits]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem diagUnits_inv' (a b c : Kˣ) : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, diagUnits_mul]
-  apply Units.ext
-  rw [coe_diagUnits, Units.val_one, ← diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
-theorem diagUnits_pow' (a b c : Kˣ) (n : ℕ) : diagUnits a b c ^ n = diagUnits (a ^ n) (b ^ n)
-    (c ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, pow_zero, pow_zero, diagUnits_one']
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, pow_succ, pow_succ, pow_succ]
-
 @[expose] def diagNine (K : Type) [Field K] : Subgroup (GL (Fin 3) K) where
   carrier := {g | ∃ a b c : Kˣ, a ^ 9 = 1 ∧ b ^ 9 = 1 ∧ c ^ 9 = 1 ∧ g = diagUnits a b c}
   mul_mem' := by
@@ -44,11 +26,11 @@ theorem diagUnits_pow' (a b c : Kˣ) (n : ℕ) : diagUnits a b c ^ n = diagUnits
     exact ⟨a * a', b * b', c * c', by rw [mul_pow, ha, ha', one_mul],
       by rw [mul_pow, hb, hb', one_mul], by rw [mul_pow, hc, hc', one_mul],
       diagUnits_mul _ _ _ _ _ _⟩
-  one_mem' := ⟨1, 1, 1, one_pow _, one_pow _, one_pow _, diagUnits_one'.symm⟩
+  one_mem' := ⟨1, 1, 1, one_pow _, one_pow _, one_pow _, Sec12.KS128Move.diagUnits_one.symm⟩
   inv_mem' := by
     rintro _ ⟨a, b, c, ha, hb, hc, rfl⟩
     exact ⟨a⁻¹, b⁻¹, c⁻¹, by rw [inv_pow, ha, inv_one], by rw [inv_pow, hb, inv_one],
-      by rw [inv_pow, hc, inv_one], diagUnits_inv' _ _ _⟩
+      by rw [inv_pow, hc, inv_one], LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv _ _ _⟩
 
 theorem diagUnits_mem_diagNine {a b c : Kˣ} (ha : a ^ 9 = 1) (hb : b ^ 9 = 1) (hc : c ^ 9 = 1) :
     diagUnits a b c ∈ diagNine K :=
@@ -58,7 +40,7 @@ theorem isPGroup_diagNine : IsPGroup 3 (diagNine K) := by
   rintro ⟨_, a, b, c, ha, hb, hc, rfl⟩
   refine ⟨2, Subtype.ext ?_⟩
   change diagUnits a b c ^ 9 = 1
-  rw [diagUnits_pow', ha, hb, hc, diagUnits_one']
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, ha, hb, hc, Sec12.KS128Move.diagUnits_one]
 
 theorem cycThree_mem_normalizer_diagNine :
     (cycThree : GL (Fin 3) K) ∈ Subgroup.normalizer (diagNine K : Set (GL (Fin 3) K)) := by
@@ -87,17 +69,13 @@ theorem isPGroup_diagNine_sup :
   refine ⟨1, Subtype.ext ?_⟩
   change ((cycThree : GL (Fin 3) K) ^ n) ^ 3 ^ 1 = 1
   rw [pow_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast,
-    cycThree_pow_three, _root_.one_zpow]
+    Sec13.RonanItem137PGL.cycThree_cube, _root_.one_zpow]
 
 end DiagNine
 
 section Centralizer
 
 variable {K : Type} [Field K]
-
-theorem eq_zero_of_mul_eq_mul {x a b : K} (hab : a ≠ b) (h : x * a = b * x) : x = 0 := by
-  have h' : x * (a - b) = 0 := by rw [mul_sub, h, mul_comm, sub_self]
-  exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr hab)
 
 theorem offDiag_eq_zero_of_comm_y {l : Kˣ} (hl1 : (l : K) ≠ 1) (hl2 : (l : K) ^ 2 ≠ 1)
     (hl3 : (l : K) ^ 3 ≠ 1) (x : GL (Fin 3) K)
@@ -306,7 +284,7 @@ theorem mk_commutator_cyc_w {l : Kˣ} (hl9 : l ^ 9 = 1) (hτ : ((l : K) ^ 3) ^ 3
           (ProjGenLinGroup.mk (diagUnits l l (l ^ 7)))⁻¹ =
       ProjGenLinGroup.mk (diagTau hτ) := by
   rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, cycThree_conj_diagUnits,
-    diagUnits_inv', diagUnits_mul]
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul]
   refine mk_eq_of_coe_eq_smul (a := (l : K) ^ 3) ?_
   have hl0 : (l : K) ≠ 0 := l.ne_zero
   have h9 : (l : K) ^ 9 = 1 := by rw [← Units.val_pow_eq_pow_val, hl9, Units.val_one]
@@ -317,19 +295,6 @@ theorem mk_commutator_cyc_w {l : Kˣ} (hl9 : l ^ 9 = 1) (hτ : ((l : K) ^ 3) ^ 3
   all_goals first
     | linear_combination h9
     | linear_combination -h9
-
-theorem diagTau_comm_diagUnits {τ : K} (hτ : τ ^ 3 = 1) (a b c : Kˣ) :
-    diagTau hτ * diagUnits a b c = diagUnits a b c * diagTau hτ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagTau_eq_diagonal, coe_diagUnits, diagonal_mul_diagonal,
-    diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
-theorem mk_diagTau_ne_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    ProjGenLinGroup.mk (diagTau hτ) ≠ 1 :=
-  CFSG.RankThree.PartTwo.Sec13.Item138Proof.mk_diagTau_ne_one hτ hτ1
 
 end Elements
 
@@ -399,7 +364,7 @@ theorem threeCentralZ2_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ 
       ProjGenLinGroup.mk (diagUnits l l (l ^ 7)) * ProjGenLinGroup.mk (diagTau hτ) := by
     rw [← map_mul, ← map_mul, diagTau_comm_diagUnits]
   have hFc := mk_fourier_cycThree hτ h3 hs
-  have hd1 := mk_diagTau_ne_one hτ hτ1
+  have hd1 := Sec14.L3PGL.mk_d_ne_one hτ hτ1
   refine threeCentralZ2_of_data hS₀3 (u := y) (v := c) (z := d) (a := c) (b := w) (g := F)
     hyS hcS ?_ hcS hwS ?_ ?_ ?_ ?_
   ·

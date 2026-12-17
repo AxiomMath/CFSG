@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.L52Insp443.Stab
 import CFSG.Certificates.Kernel.Misc.GL52MatProved
 import CFSG.Certificates.Kernel.Misc.GL52Sol
 public import CFSG.Certificates.Kernel.L52Insp443.Cent
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Certificates.Kernel.Misc.GL52MatElimProved
 
 public section
 
@@ -12,9 +14,6 @@ set_option maxRecDepth 20000
 namespace CFSG.KC.L52I
 
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GLM CFSG.Literature.GL52
-
-theorem letB_l52 (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by
-  cases y <;> rfl
 
 theorem nthR_eq : ∀ (L : List Rec) (j : ℕ), nthR L j = L.getD j (0, 0, 0, 0, 0)
   | [], j => by simp [nthR]
@@ -38,7 +37,7 @@ theorem genAt_eq (L : List Rec) (P : ℕ → ℕ → Bool) (s s' : ℕ) (r : Rec
   rfl
 
 theorem unitK_mcode (g : G) : unitK (mcode (g : Mat)) = true := by
-  rw [unitK_iff, rankK_mcode, ← CFSG.KC.Misc.GLM.Ech.isUnit_iff_rank5]
+  rw [unitK_iff, Misc.GLM.rankK_mcode_proved, ← CFSG.KC.Misc.GLM.Ech.isUnit_iff_rank5]
   exact ⟨CFSG.KC.Misc.GLM.Pf.mcode_lt _, g.isUnit⟩
 
 theorem gD_mcode (g : G) : gD (mcode (g : Mat)) = g :=
@@ -65,23 +64,23 @@ theorem orbOK_parts {bs : List ℕ} {L : List Rec} {Pc : ℕ → ℕ → Bool} {
       ∀ r ∈ L, recOK (nthR L 0).1 L.length r = true ∧ genAt L Pc sA sA' r r.2.2.2.1 = true ∧
         genAt L Pc sB sB' r r.2.2.2.2 = true := by
   unfold orbOK at h
-  rw [letB_l52] at h
-  obtain ⟨h1, r2⟩ := and2 h
-  obtain ⟨h2, r3⟩ := and2 r2
-  obtain ⟨h3, h4⟩ := and2 r3
+  rw [Misc.E6Std.letB_eq'] at h
+  obtain ⟨h1, r2⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, r3⟩ := KS.Mat3.andB_true3 r2
+  obtain ⟨h3, h4⟩ := KS.Mat3.andB_true3 r3
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, ?_, fun r hr => ?_⟩
   · rw [← masksR_eq]
     exact (nodupK_iff _).mp h3
-  · obtain ⟨r1, r2⟩ := and2 ((allK_iff _ _).mp h4 r hr)
-    exact ⟨r1, and2 r2⟩
+  · obtain ⟨r1, r2⟩ := KS.Mat3.andB_true3 ((allK_iff _ _).mp h4 r hr)
+    exact ⟨r1, KS.Mat3.andB_true3 r2⟩
 
 theorem recOK_facts {F0 m : ℕ} {r : Rec} (hu : unitK r.2.1 = true) (hu' : unitK r.2.2.1 = true)
     (h : recOK F0 m r = true) :
     gD r.2.2.1 = (gD r.2.1)⁻¹ ∧ actG (gD r.2.1) F0 = r.1 ∧ r.2.2.2.1 < m ∧ r.2.2.2.2 < m := by
   unfold recOK at h
-  obtain ⟨r1, r2⟩ := and2 h
-  obtain ⟨r2, r3⟩ := and2 r2
-  obtain ⟨r3, r4⟩ := and2 r3
+  obtain ⟨r1, r2⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨r2, r3⟩ := KS.Mat3.andB_true3 r2
+  obtain ⟨r3, r4⟩ := KS.Mat3.andB_true3 r3
   refine ⟨gD_inv hu hu' (Nat.eq_of_beq_eq_true r1), ?_, Nat.blt_eq.mp r3, Nat.blt_eq.mp r4⟩
   unfold actG
   rw [mcode_gD hu]
@@ -137,7 +136,7 @@ theorem gen_cover {L : List Rec} {F0 : ℕ} {Pc : ℕ → ℕ → Bool} {Q : Sub
   obtain ⟨q1, q2, qi, -⟩ := rec_at hU hrec ⟨sel (L.get k), hj⟩
   have h := hg _ (List.get_mem L k)
   rw [genAt_eq, nthR_get L hj] at h
-  obtain ⟨g1, g2⟩ := and2 h
+  obtain ⟨g1, g2⟩ := KS.Mat3.andB_true3 h
   rw [orbT.eq_1] at i1 qi
   refine ⟨⟨_, hj⟩, ?_⟩
   simp only [orbT.eq_1, orbF.eq_1]

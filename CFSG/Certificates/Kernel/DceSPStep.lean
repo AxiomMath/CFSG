@@ -7,6 +7,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,9 +19,6 @@ open CFSG.KC.Loop CFSG.KC.HNA.DceS CFSG.Certificates.DceLoop CFSG.Certificates.D
 open scoped Classical
 
 set_option exponentiation.threshold 400
-
-theorem land16_lt (x : ℕ) : Nat.land x 65535 < 65536 :=
-  Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 theorem sD_mkSt {D : ℕ} (hD : D < 65536) (p : ℕ) : sD (mkSt D p) = D := by
   change (D ||| p <<< 16) &&& 65535 = D
@@ -32,8 +31,8 @@ theorem sPi_mkSt {D : ℕ} (hD : D < 65536) (p : ℕ) : sPi (mkSt D p) = p := by
 
 theorem sD_bad : sD bad = 65535 := rfl
 
-theorem rD_lt (R : ℕ) : rD R < 65536 := land16_lt R
-theorem rDp_lt (R : ℕ) : rDp R < 65536 := land16_lt _
+theorem rD_lt (R : ℕ) : rD R < 65536 := land_lt R
+theorem rDp_lt (R : ℕ) : rDp R < 65536 := land_lt _
 
 structure RecGood (ND NO R : ℕ) : Prop where
   d : rD R < ND
